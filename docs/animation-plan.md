@@ -11,6 +11,7 @@ How the units get rigs and animations, who does what, and in what order. The rul
 - [x] The `attack` and `cast` clips retimed to the sim's wind-ups and melee blows (Retiming below).
 - [x] Blows that reach into the room an `attack` or `cast` has ahead of the hex (Blows that reach ahead below).
 - [x] The 19 units furthest from their film versions remade after the films, at every star level, and their rigs checked again (The film look below).
+- [ ] Workflow 3: models and rigs for the 7 monsters and 2 summons (Workflow 3 below).
 
 All 36 units are rigged at 1★: Gimli; in run 2a, Éomer and Sharku on their mounts, Frodo, Sam and Merry, Aragorn, Boromir, Faramir and Beregond, and Balin and Dáin; in run 2b, the Ringwraith, Éowyn and Háma, Legolas, Haldir, Elrond and Galadriel, Gandalf, Saruman and Radagast, Gorbag, Grishnákh, Uglúk, Lurtz and Gothmog, Gamling, Théoden, Khamûl and the Witch-king on their horses, Pippin, Bilbo and Gollum, and Treebeard and Sauron. Run 2c checked them with full boards, a clash check and a play-test, and fixed what it found (Run 2c below). After it, Dáin's two-handed blows were redesigned, Faramir's stun was fixed, and the last blows that swung out of the hex between frames were brought in, so no 1★ model warns now (`art/README.md`, Fitting clips to what a model holds, and Checking clashes).
 
@@ -46,7 +47,7 @@ Then the sim gave abilities their wind-ups and melee blows their delay, and the 
   - `animation.ts` works out which clip each unit plays and how far in, from the events and display time alone.
   - `scene.ts` sets a Three.js `AnimationMixer` to that pose each frame.
   - So pause, step and speed apply to animation too, and the frame rate changes nothing.
-- **Pawns stay** for monsters, summons and any model that is missing or still loading. A model without a rig is drawn static.
+- **Pawns stay** for any model that is missing or still loading; monsters and summons were pawns until Workflow 3. A model without a rig is drawn static.
 
 ## Work and owners
 
@@ -199,6 +200,29 @@ The 19 units whose models were furthest from their film versions were remade aft
 - **Clashes.** `clash.py` on the 1★ and 2★ models, against what `art/README.md` had for them, finds hands meeting the new hair and faces: Aragorn's sword fist at the hair by his cheek (up to 45 mm into his head's hull), Legolas's drawing hand at his braid (7 mm), Dáin's fists at the braided tusks of his moustache (up to 18 mm), Sharku's blade fist at his big right ear (up to 26 mm) and Boromir's horn at his lips (up to 10 mm). Sauron's fist goes 12 mm into his helm's hull, and Lurtz's arrow up to 95 mm into his chest as he falls and his bow fist up to 61 mm into his chest plate's hull as he is dazed, since `fit()` draws it in for the longer bow. Gollum, Grishnákh and Uglúk have none. `art/README.md` gives the frames.
 - **Checks.** Every model is within its budget and size limit, and the models test passes.
 
+## Workflow 3: monsters and summons
+
+The user gave the go-ahead on 25 November 2026 for models of the PvE monsters (`data/monsters.ts`) and the two summons (`data/units.ts`, `SUMMONS`), and decided five things:
+
+1. **Rig kinds:** a figure on foot or Large keeps the 16 bones; a beast with no rider, the warg and the Mûmak, has a mount's bones, driven by the beast half of the mounted clips; the Watcher has tentacle chains and clips of its own (`viewer-spec.md` section 4, Rigs and clips).
+2. **No `cast` without an ability:** the goblins, goblin archers, wargs and both summons never cast, so their models have six clips, and the client plays a model with all the clips its fighter needs.
+3. **Livery:** each monster wears a colour of its own, in `livery.json` as a unit's is; summons wear their faction's (`viewer-spec.md` section 4, Livery).
+4. **The hex:** Large monsters keep to the hex and the room ahead of it as every unit does, for now. The Mûmak is stylised to fit.
+5. **Rigged from the start:** every monster and summon is rigged as it is built, none static first.
+
+Monsters are always 1★, so each has one script, `units/<id>.py`, and no gear or book model. Their looks are in `viewer-spec.md` section 4, Models, drawn from the books.
+
+| Run | What | Owner |
+|---|---|---|
+| 3a | The rig kit reads monsters' and summons' timing (a monster's range from its own stats, its ability from `data/monsters.ts`; summons are melee and have none) and builds a model without `cast`; the goblin and goblin archer from one script, the archer with a bow; the Orc grunt, of Gorbag's family; the Eye's Nazgûl, built on the Ringwraith | `low-poly-artist` |
+| 3a, alongside | The client loads monsters' and summons' models (summons were always pawns), plays a model without `cast` for a fighter with no ability, and colours monsters' livery from `livery.json`; tests | `client-engineer` |
+| 3b | The warg, with Sharku's warg moved into a shared module and a beast style in the clip library from the mount half of the mounted clips; the Cave Troll, Large, on Treebeard's pattern | `low-poly-artist` |
+| 3c | The Balrog: fire as faceted emissive faces, the whip's cone in its cast's room ahead | `low-poly-artist` |
+| 3d | The Mûmak, a Large beast whose Trample dashes; the Watcher, its pool and tentacles | `low-poly-artist` |
+| 3e | The check: every PvE round's board and full boards with summons, `clash.py`, a play-test of the PvE rounds | `low-poly-artist`, `playtester` |
+
+The runs that change the rig kit or the clip library go one at a time, since they share `rig.py`, `clips.py` and `kit.py`, and every roster model must still rebuild byte for byte after each.
+
 ## Risks
 
 - **Blender versions** export differently. Keep to 4.5 LTS. The models test checks the committed files, since CI can't rebuild them.
@@ -214,5 +238,4 @@ The 19 units whose models were furthest from their film versions were remade aft
 - **Smoothness on a real GPU.** Someone, the playtester or the user, plays both pages with full boards on a machine with a GPU. Run 2c only had software WebGL, and so did the 2★ play-test, in which rigging the 2★ models cost about 5 to 7% of the frame rate and 1.5 to 2.3 ms more of the main thread a frame.
 - **The 3★ book models,** still to rig. They stay static for now, as the user chose.
 - Reactions to hits, a second attack, and channelled casts.
-- Models and rigs for monsters and summons, with the user's go-ahead.
 - Sound.
