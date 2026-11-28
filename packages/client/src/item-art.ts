@@ -5,7 +5,7 @@
 import { ITEMS, type ItemId } from '@lotr-tactics/sim';
 import type { RingTier } from './ring.js';
 
-const RING_TIERS: readonly RingTier[] = ['Gift', 'Burden', 'Grip', 'Betrayal'];
+const RING_TIERS: readonly RingTier[] = ['Boon', 'Burden', 'Grip', 'Betrayal'];
 
 /** The URL of an item's art. */
 export function itemArtUrl(id: ItemId): string {
