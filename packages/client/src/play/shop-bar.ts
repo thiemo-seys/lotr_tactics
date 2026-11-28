@@ -4,7 +4,7 @@
 // can be sold is dragged, the bar is framed in gold and offers the sale with its price; dropping the
 // unit on the bar sells it. Buying with the bench full says so over the bench.
 
-import { SHOP, UNITS, XP, completesMerge, isComponent, ownedUnits, type ActionResult, type PlayerView, type Star, type UnitId } from '@lotr-tactics/sim';
+import { SHOP, UNITS, XP, completesMerge, ownedUnits, type ActionResult, type PlayerView, type Star, type UnitId } from '@lotr-tactics/sim';
 import type { PlayFlow } from '../flow.js';
 import { shopOddsView } from '../hud.js';
 import { TRAIT_ICONS } from '../icons.js';
@@ -57,11 +57,11 @@ export class ShopBar {
     });
     setTip(this.lock, () =>
       flow.me().shopLocked
-        ? actionTip('Unlock the shop', 'The shop is locked: it stays the same next round. Unlock it to roll a new one.', null)
+        ? actionTip('Unlock the shop', 'The shop stays the same next round.', null)
         : actionTip('Lock the shop', 'Keep these units in the shop for the next round.', null),
     );
     setTip(this.ready, () => {
-      if (flow.show.kind !== 'planning') return actionTip('Timer', 'The time left in this step. In planning, click it or press Space to be Ready.', null);
+      if (flow.show.kind !== 'planning') return actionTip('Timer', 'The time left in this step.', null);
       const isReady = flow.state!.ready.includes(flow.you);
       return actionTip('Ready', isReady ? 'You are Ready. Planning ends once everyone is.' : 'End your planning now, before the timer runs out.', null, 'Space');
     });
@@ -106,10 +106,8 @@ export class ShopBar {
     const ring = flow.planningRing();
     rebuild(this.items, JSON.stringify([p.items, ring]), () => {
       const chips = [
-        ...(ring === null ? [] : [this.trayChip(ringChip(ring.corruption, 'xl', `Drag onto a unit to ${ring.bearer === null ? 'give it' : 'move'} the Ring.`), 'ring')]),
-        ...p.items.map((id, index) =>
-          this.trayChip(itemChip(id, 'xl', isComponent(id) ? 'Drag onto a unit to give it this item, or onto another component to combine them.' : 'Drag onto a unit to give it this item.'), index),
-        ),
+        ...(ring === null ? [] : [this.trayChip(ringChip(ring.corruption, 'xl'), 'ring')]),
+        ...p.items.map((id, index) => this.trayChip(itemChip(id, 'xl'), index)),
       ];
       return chips.length > 0 ? chips : [el('span', 'tray-empty', 'None yet')];
     });
@@ -196,8 +194,7 @@ function unitCard(id: UnitId, owned: readonly Star[], merges: boolean, result: A
   const ownedText = owned.length === 0 ? '' : `, you have ${owned.length}${mark === 'completes' ? ', buying it makes a 2★' : ''}`;
   card.setAttribute('aria-label', `${def.name}, ${def.cost} gold${ownedText}${buy.ok ? '' : `: ${buy.reason}`}`);
   setEnabled(card, buy.ok);
-  // The card already shows the copies owned and why it can't be bought; the tip only adds what a buy would make.
-  setTip(card, unitTip(id, buy.ok ? (mark === 'completes' ? { text: 'Buying it makes a 2★.', reason: false } : undefined) : { text: buy.reason, reason: true }));
+  setTip(card, unitTip(id, buy.ok ? undefined : { text: buy.reason, reason: true }));
   card.addEventListener('click', () => onBuy(card));
   return card;
 }

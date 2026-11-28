@@ -18,10 +18,11 @@ const ROUND_NAMES = { council: 'Council of Elrond', pvp: 'PvP', pve: 'PvE' } as 
 /** The round type at the end of the tracker, and what the banner under the round on screen calls it. */
 const ROUND_SHORT = { council: 'Council', pvp: 'PvP', pve: 'PvE' } as const;
 const ROUND_BANNERS = { council: 'Council of Elrond', pvp: 'Player fight', pve: 'Monster fight' } as const;
+/** What a Council round adds to its name; a fight's name says it all. */
 const ROUND_HINTS = {
   council: 'Pick a unit and the item it brings, the lowest HP first.',
-  pvp: 'Fight another player. The loser takes damage.',
-  pve: 'Fight monsters for loot.',
+  pvp: null,
+  pve: null,
 } as const;
 
 const element = (id: string) => document.getElementById(id) as HTMLElement;
@@ -57,8 +58,8 @@ export class HudBar {
   constructor(private readonly flow: PlayFlow) {
     dropdown(element('hud-menu'), element('hud-menu-list'));
     const me = () => flow.shownView().me;
-    setTip(this.pill('hp'), () => textTip('Health', `${plural(me().hp, 'HP', 'HP')} left. Lost fights cost HP, and at 0 you are out.`));
-    setTip(this.pill('gold'), () => textTip('Gold', `${plural(me().gold, 'gold', 'gold')}. Spend it on units, rerolls and XP; saving earns interest.`));
+    setTip(this.pill('hp'), () => textTip('Health', `${plural(me().hp, 'HP', 'HP')} left.`));
+    setTip(this.pill('gold'), () => textTip('Gold', `${plural(me().gold, 'gold', 'gold')}. Saving earns interest.`));
     setTip(this.pill('level'), () => {
       const s = this.shownStats();
       const xp = s.xp === null ? (s.topLevel ? 'The top level.' : `XP can be bought from level ${XP.buyFromLevel}.`) : `XP ${s.xp.have} of ${s.xp.need} to the next level.`;
@@ -67,13 +68,13 @@ export class HudBar {
     });
     setTip(this.pill('board'), () => {
       const { board } = this.shownStats();
-      return textTip('Board', `${board.fielded} of ${board.max} units fielded.`, ...(board.room ? ['There is room for a unit from your bench.'] : []));
+      return textTip('Board', `${board.fielded} of ${board.max} units fielded.`);
     });
     setTip(this.pill('waiting'), () => {
       const { waiting } = this.shownStats();
       return waiting.length === 0
         ? null
-        : textTip('Waiting for the bench', `No room on your bench for ${waiting.join(', ')}.`, 'Each goes to the bench as soon as a slot frees up, or merges once you own two copies. Sell a unit or move one to the board to make room.');
+        : textTip('Waiting for the bench', `No room on your bench for ${waiting.join(', ')}.`);
     });
     setTip(this.pill('streak'), () => {
       const streak = this.shownStats().streak;
@@ -81,7 +82,7 @@ export class HudBar {
     });
     setTip(this.ring, () => {
       const ring = flow.planningRing(flow.shownView());
-      return ring === null ? null : ringTip(ring.corruption, ring.bearer === null ? 'Unworn: drag it onto a unit.' : undefined);
+      return ring === null ? null : ringTip(ring.corruption);
     });
     setTip(
       this.mountDoom,
@@ -218,6 +219,6 @@ function roundNode(stage: number, node: StageNode): HTMLElement {
   const when = node.state === 'done' ? 'Played.' : node.state === 'current' ? 'This round.' : 'To come.';
   item.setAttribute('aria-label', `Round ${stage}-${node.round}: ${ROUND_NAMES[node.type]}. ${when}${node.outcome === null ? '' : ` ${node.outcome}.`}`);
   // Whether it is played, on now or to come shows in how it is drawn, so the tip leaves it out.
-  setTip(item, textTip(`Round ${stage}-${node.round} · ${ROUND_NAMES[node.type]}`, ROUND_HINTS[node.type], ...(node.outcome === null ? [] : [`${node.outcome}.`])));
+  setTip(item, textTip(`Round ${stage}-${node.round} · ${ROUND_NAMES[node.type]}`, ...(ROUND_HINTS[node.type] === null ? [] : [ROUND_HINTS[node.type]!]), ...(node.outcome === null ? [] : [`${node.outcome}.`])));
   return item;
 }

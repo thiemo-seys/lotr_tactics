@@ -5,7 +5,6 @@
 
 import {
   GIFTS,
-  ITEMS,
   MONSTERS,
   UNITS,
   baseStats,
@@ -162,11 +161,7 @@ export function ownedUnitTip(unit: OwnedUnit, ring: number | null = null): Tip {
     traits: [def.origin, ...def.classes],
     stats: statLines(stats),
     ability: abilityOf(def.ability, { cost: def.cost, star: unit.star, abilityPower: stats.abilityPower, origin: def.origin }, base),
-    body: [
-      ...(unit.items.length === 0 ? [] : [{ text: `Items: ${unit.items.map((i) => ITEMS[i].name).join(', ')}.` }]),
-      ...(ring === null ? [] : [{ text: `Bears the One Ring, at Corruption ${ring}.` }]),
-    ],
-    note: { text: 'Stats with items, before traits.', reason: false },
+    body: ring === null ? [] : [{ text: `Bears the One Ring, at Corruption ${ring}.` }],
   };
 }
 
@@ -188,7 +183,6 @@ export function fighterTip(unit: UnitState, name: string): Tip {
     ...(roster === null ? {} : { tone: `cost-${roster.cost}`, traits: [roster.origin, ...roster.classes] }),
     stats: [...live, ...statLines(unit.stats).slice(1)],
     ...(ability === null ? {} : { ability }),
-    body: unit.items.length === 0 ? [] : [{ text: `Items: ${unit.items.map((i) => ITEMS[i].name).join(', ')}.` }],
   };
 }
 

@@ -4411,6 +4411,10 @@ body.play #traits {
   margin-left: 44px;
 }
 
+.ghost-caption:empty {
+  display: none;
+}
+
 .drag-ghost.refused .ghost-caption,
 .drag-hint {
   color: #ffc4be;

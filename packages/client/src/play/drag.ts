@@ -7,7 +7,7 @@
 // with its price, and the gold by it shows what the sale brings. A component that would combine,
 // with another component or with one the unit holds, shows the item it would make.
 
-import { ITEMS, UNITS, placeOf, unitAt, type Action, type ItemId, type OwnedUnit, type Place } from '@lotr-tactics/sim';
+import { placeOf, unitAt, type Action, type ItemId, type OwnedUnit, type Place } from '@lotr-tactics/sim';
 import type { PlayFlow } from '../flow.js';
 import { combinesInto } from '../items.js';
 import { placeAtPoint } from '../layout.js';
@@ -171,7 +171,7 @@ export class DragAndDrop {
         this.scene.markPlace(null);
         this.scene.markUnit(null);
         this.shop.markItem(other, result.ok);
-        setText(this.item.caption, made !== null ? `Combine into ${ITEMS[made].name}` : result.ok ? '' : result.reason);
+        setText(this.item.caption, result.ok ? '' : result.reason);
         toggle(this.item.ghost, 'refused', !result.ok);
         this.showPreview(made, x, y);
         return;
@@ -184,11 +184,8 @@ export class DragAndDrop {
       const made = result?.ok === true && target !== null && this.item.item !== 'ring' ? combinesInto(this.flow.me().items[this.item.item]!, target.items) : null;
       this.scene.markPlace(to, result?.ok ?? true);
       this.scene.markUnit(result?.ok === true && target !== null ? target.id : null);
-      const name = target === null ? '' : UNITS[target.unitId].name;
-      setText(
-        this.item.caption,
-        target === null ? 'Drop on a unit' : !result!.ok ? result!.reason : made !== null ? `Give to ${name}, making ${ITEMS[made].name}` : `Give to ${name}`,
-      );
+      // Only a refusal is spelled out: the marked unit and the preview card show the rest.
+      setText(this.item.caption, result !== null && !result.ok ? result.reason : '');
       toggle(this.item.ghost, 'refused', result !== null && !result.ok);
       this.showPreview(made, x, y);
       return;

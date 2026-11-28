@@ -15,7 +15,6 @@ export function frameCapButton(button: HTMLElement): FrameCap {
   setTip(button, () =>
     textTip(
       `Cap at ${CAPPED_FPS} fps`,
-      cap.on ? `On: at most ${CAPPED_FPS} frames a second.` : 'Off: as many frames a second as the screen shows.',
       'Fewer frames spare the graphics card and the battery. Fights play at the same speed either way.',
     ),
   );
