@@ -8,6 +8,8 @@
 /* ---------------------------------------------------------------- Tokens */
 
 :root {
+  /* The side panels' width, and the play page's damage meter's under the traits; narrower in small windows. */
+  --side-width: 214px;
   color-scheme: dark;
 
   /* Surfaces, darkest first */
@@ -3041,7 +3043,7 @@ body.play #banner.draw {
   position: absolute;
   top: 12px;
   z-index: 5;
-  width: 214px;
+  width: var(--side-width);
   max-height: calc(100% - 24px);
   padding: 2px 2px 6px;
   overflow-y: auto;
@@ -5237,8 +5239,8 @@ body.play #traits {
 }
 
 @media (max-width: 1200px) {
-  .side-panel {
-    width: 190px;
+  :root {
+    --side-width: 190px;
   }
 
   #players {
@@ -5284,8 +5286,8 @@ body.play #traits {
     gap: 7px;
   }
 
-  .side-panel {
-    width: 168px;
+  :root {
+    --side-width: 168px;
   }
 
   #players {
@@ -5496,11 +5498,11 @@ body.play #traits {
   box-shadow: var(--shadow-2);
 }
 
-/* On the play page it sits under the trait tracker, as wide as it. */
+/* On the play page it sits under the trait tracker, as wide as it at every window width. */
 body.play .meter {
   top: auto;
   bottom: 12px;
-  width: 214px;
+  width: var(--side-width);
   max-height: min(calc(100% - 24px), 40vh);
 }
 
