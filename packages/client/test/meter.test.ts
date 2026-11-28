@@ -1,6 +1,6 @@
 import { fromOffset, simulateCombat, type CombatEvent, type SpawnEvent } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
-import { meterRows } from '../src/meter.js';
+import { meterRows, meterTotal } from '../src/meter.js';
 
 const hex = fromOffset({ col: 0, row: 0 });
 const spawn = (unit: number, unitId: SpawnEvent['unitId'], team: 'A' | 'B', owner: number | null = null): SpawnEvent => ({
@@ -49,6 +49,12 @@ describe('damage meter', () => {
       { unit: 0, unitId: 'gothmog', star: 1, dead: false, total: 130, parts: [{ part: 'physical', amount: 30 }, { part: 'magic', amount: 100 }] },
       { unit: 1, unitId: 'sam', star: 1, dead: true, total: 50, parts: [{ part: 'true', amount: 50 }] },
     ]);
+  });
+
+  it("totals a team's damage dealt, its summons' included, for the drawer's head", () => {
+    expect(meterTotal(meterRows(events, 'A', 'dealt'))).toBe(180);
+    expect(meterTotal(meterRows(events, 'B', 'dealt'))).toBe(110);
+    expect(meterTotal([])).toBe(0);
   });
 
   it('counts damage taken, with what a summon took in its owner’s row', () => {
