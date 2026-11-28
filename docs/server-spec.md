@@ -257,7 +257,8 @@ The play page (`game-spec.md` section 12) talks to a `Connection`. The connectio
   - `play.html#lobby=CODE` opens the menu with the code filled in.
 - **Lobby screen:**
   - the code, large, and an icon button that copies the join link;
-  - the 8 seats as cards, with names and icons for people, bots and empty seats, the host, and whether each person is connected or away;
+  - the 8 seats as cards, with names and icons for people, bots and empty seats, the host (named in its card's text too), and whether each person is connected or away;
+  - a line under the seats saying that bots will take the empty seats, while there are any, and, for everyone but the host, that they are waiting for the host to start;
   - Start, for the host only;
   - Leave.
 - **The game** works as it does offline, but it follows the server's steps and timers:
