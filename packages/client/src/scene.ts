@@ -38,7 +38,7 @@ import { stoneTiles } from './tiles.js';
 import { LABEL, LARGE_PAWN_SCALE } from './stars.js';
 import { FloatView } from './ui/float.js';
 import { UnitLabel } from './ui/labels.js';
-import { displayName, isLarge } from './units.js';
+import { isLarge } from './units.js';
 
 /**
  * Each half of the board in two shades of stone, alternating by column: the near side's half as A,
@@ -1000,7 +1000,6 @@ export class FightScene {
     const body = this.bodyFor(unitId, star, summon, minor);
 
     const overlay = new UnitLabel({
-      name: minor ? null : displayName(unitId),
       star: summon ? null : star,
       look,
       items,

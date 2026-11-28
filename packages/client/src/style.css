@@ -2307,14 +2307,6 @@ button.timer {
   border-color: rgba(217, 83, 79, 0.5);
 }
 
-.unit-label .name {
-  overflow: hidden;
-  font: 650 10px/1 var(--font-body);
-  color: #f5f0e4;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .unit-label.drop-target .plate {
   border-color: var(--gold-bright);
   box-shadow: 0 0 0 1px var(--gold-bright), 0 0 12px rgba(243, 210, 122, 0.8);
