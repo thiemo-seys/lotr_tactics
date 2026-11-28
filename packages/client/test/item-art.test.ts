@@ -9,7 +9,7 @@ import type { RingTier } from '../src/ring.js';
 
 const ART = new URL('../public/items/', import.meta.url);
 const IDS = Object.keys(ITEMS) as ItemId[];
-const TIERS: readonly RingTier[] = ['Gift', 'Burden', 'Grip', 'Betrayal'];
+const TIERS: readonly RingTier[] = ['Boon', 'Burden', 'Grip', 'Betrayal'];
 const FILES = [...IDS.map((id) => `${id}.svg`), ...TIERS.map((tier) => `one-ring-${tier.toLowerCase()}.svg`)];
 
 /** Checks a file is a standalone SVG on the 64-unit grid whose every `url(#…)` names an id it holds. */

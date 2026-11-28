@@ -1,8 +1,8 @@
 // The One Ring's chip: three designs, each drawn at the four Corruption tiers.
 import { INK, blur, grain, mix, sparkle } from '../kit.mjs';
 
-export const TIERS = { gift: '#f3d27a', burden: '#f2a14a', grip: '#f06a4c', betrayal: '#e0457a' };
-const HEAT = { gift: 0, burden: 1, grip: 2, betrayal: 3 };
+export const TIERS = { boon: '#f3d27a', burden: '#f2a14a', grip: '#f06a4c', betrayal: '#e0457a' };
+const HEAT = { boon: 0, burden: 1, grip: 2, betrayal: 3 };
 
 /** A dark iron frame whose rim and glow take the tier's colour; hotter tiers burn brighter. */
 export function frame(p, tier, inner) {
