@@ -21,8 +21,9 @@ export function renderLobby(flow: PlayFlow): void {
       const you = i === flow.you;
       const away = seat.kind === 'person' && !seat.connected;
       const kindIcon = seat.kind === 'empty' ? 'empty' : seat.kind === 'bot' ? 'bot' : 'person';
-      const status =
-        seat.kind === 'empty' ? 'Open seat' : seat.kind === 'bot' ? 'Bot' : away ? 'Away' : you ? 'You' : 'Connected';
+      const state = seat.kind === 'empty' ? 'Open seat' : seat.kind === 'bot' ? 'Bot' : away ? 'Away' : you ? 'You' : 'Connected';
+      // The host's badge is only an icon, so the text names the host.
+      const status = i === l.host ? `${state} · Host` : state;
       const card = el(
         'li',
         `seat ${seat.kind}${you ? ' you' : ''}${away ? ' away' : ''}`,
@@ -40,7 +41,7 @@ export function renderLobby(flow: PlayFlow): void {
   );
   show(element('start'), l.host === flow.you);
   const people = l.seats.filter((s) => s.kind === 'person').length;
-  const status =
-    l.host === flow.you ? (people < l.seats.length ? 'Bots will take the empty seats.' : 'The lobby is full.') : 'Waiting for the host to start.';
+  const bots = people < l.seats.length ? 'Bots will take the empty seats.' : null;
+  const status = l.host === flow.you ? (bots ?? 'The lobby is full.') : bots === null ? 'Waiting for the host to start.' : `Waiting for the host to start. ${bots}`;
   setText(element('lobby-message'), flow.lobbyMessage === '' ? status : flow.lobbyMessage);
 }
