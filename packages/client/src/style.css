@@ -3212,9 +3212,10 @@ body.play #traits {
 
 .player-row {
   --medal: 56px;
-  --hp: var(--success);
-  --hp-light: #9be3b0;
-  --hp-dark: #2f7a4c;
+  /* A muted forest green at high HP, calmer than the bright --success. */
+  --hp: #4b8d52;
+  --hp-light: #82b37f;
+  --hp-dark: #25502b;
   --arc: var(--hp);
   --plate-bg: linear-gradient(180deg, rgba(var(--shade-hover-rgb), 0.97) 0%, rgba(var(--shade-deep-rgb), 0.97) 100%);
   --plate-border: var(--border-strong);
