@@ -1,4 +1,4 @@
-import { COMPONENTS, GIFT_IDS, ITEM_IDS, ITEMS, UNITS, baseStats, createCombat, type UnitId } from '@lotr-tactics/sim';
+import { COMPONENTS, GIFT_IDS, ITEM_IDS, UNITS, baseStats, createCombat, type UnitId } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
 import { actionTip, fighterTip, giftTip, itemTip, ownedUnitTip, ringTip, traitTip, unitTip } from '../src/tips.js';
 
@@ -72,7 +72,7 @@ describe('tooltips', () => {
     expect(plain.ability!.lines).toEqual(['Deals 405 physical damage to adjacent enemies.', 'Gains a 338 shield for 4s.']);
     const armed = ownedUnitTip({ id: 1, unitId: 'gimli', star: 2, items: ['mail'] }, 3);
     expect(armed.stats![3]).not.toBe(plain.stats![3]);
-    expect(armed.body!.map((l) => l.text)).toEqual([`Items: ${ITEMS.mail.name}.`, 'Bears the One Ring, at Corruption 3.']);
+    expect(armed.body!.map((l) => l.text)).toEqual(['Bears the One Ring, at Corruption 3.']);
   });
 
   it('show a fighting unit as it is now', () => {

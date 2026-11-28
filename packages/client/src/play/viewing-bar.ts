@@ -2,7 +2,6 @@
 // whose board it is, what everyone can see of that player, and the way back to the person's own.
 
 import type { PlayFlow } from '../flow.js';
-import { plural } from '../hud.js';
 import { textTip } from '../tips.js';
 import { itemChip, ringChip } from '../ui/chips.js';
 import { el, icon, kbd, rebuild } from '../ui/dom.js';
@@ -26,7 +25,6 @@ export function renderViewingBar(bar: HTMLElement, flow: PlayFlow): void {
     };
     const back = el('button', 'btn btn-secondary btn-sm viewing-back', icon('leave'), 'Your board', kbd('Esc'));
     back.addEventListener('click', () => flow.viewBoard(null));
-    setTip(back, textTip('Your board', 'Go back to your own board and traits.'));
     const items = [...(unworn === null ? [] : [ringChip(unworn, 'sm')]), ...p.items.map((id) => itemChip(id, 'sm'))];
     return [
       el('span', 'viewing-eyebrow', icon('viewer'), 'Viewing'),
@@ -35,7 +33,7 @@ export function renderViewingBar(bar: HTMLElement, flow: PlayFlow): void {
         'span',
         'viewing-stats',
         stat('hp', null, icon('hp'), String(Math.max(0, p.hp))),
-        stat('level', `Level ${p.level}: ${fielded} of ${plural(p.level, 'unit')} on the board.`, el('b', 'level-badge', String(p.level)), `${fielded}/${p.level}`),
+        stat('level', null, el('b', 'level-badge', String(p.level)), `${fielded}/${p.level}`),
         stat('gold', null, icon('gold'), String(p.gold)),
       ),
       items.length === 0 ? null : el('span', 'viewing-items', ...items),

@@ -35,7 +35,7 @@ export function soundControls(button: HTMLElement, panel: HTMLElement, system: S
   };
   showMuted();
 
-  setTip(button, () => textTip('Sound', settings.muted ? 'Muted.' : `Music ${settings.music}, effects ${settings.effects}.`, 'Mute, or set the volumes.'));
+  setTip(button, () => textTip('Sound', settings.muted ? 'Muted.' : `Music ${settings.music}, effects ${settings.effects}.`));
   // Opens under the button, and closes on a press elsewhere or Escape, like the menu.
   dropdown(button, panel);
   mute.addEventListener('click', (event) => {

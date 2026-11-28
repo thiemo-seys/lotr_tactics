@@ -2,9 +2,7 @@
 // button to copy the join link, and the 8 seats as cards with who sits there.
 
 import type { PlayFlow } from '../flow.js';
-import { textTip } from '../tips.js';
 import { el, icon, rebuild, setText, show } from '../ui/dom.js';
-import { setTip } from '../ui/tooltip.js';
 
 const element = (id: string) => document.getElementById(id) as HTMLElement;
 
@@ -37,9 +35,6 @@ export function renderLobby(flow: PlayFlow): void {
           seat.kind === 'person' ? el('span', `badge ${away ? 'away' : 'online'}`, icon(away ? 'away' : 'connected')) : null,
         ),
       );
-      // The card says who sits there, so only the host's badge and empty seats, which only the host's lobby message explains, need a tip.
-      if (i === l.host) setTip(card, textTip(seat.name, 'The host, who starts the game.'));
-      else if (seat.kind === 'empty') setTip(card, textTip(`Seat ${i + 1}`, 'A bot takes this seat when the game starts.'));
       return card;
     }),
   );

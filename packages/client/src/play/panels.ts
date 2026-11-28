@@ -26,7 +26,7 @@ export function renderCouncil(flow: PlayFlow, now: number): void {
   const waitingFor = flow.councilWaiting().map((seat) => flow.seatName(seat));
   rebuild(status, JSON.stringify([picking, waitingFor]), () =>
     picking
-      ? [icon('council'), el('strong', '', 'Your turn'), el('span', '', 'Pick a unit and what it brings.')]
+      ? [icon('council'), el('strong', '', 'Your turn')]
       : [icon('timer'), el('span', '', `Waiting for ${waitingFor.length > 0 ? waitingFor.join(', ') : 'the others'} to pick…`)],
   );
   status.classList.toggle('your-turn', picking);

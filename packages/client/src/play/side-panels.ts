@@ -30,7 +30,7 @@ export function renderTraits(panel: HTMLElement, team: TrackedTeam, owner: strin
   rebuild(panel, JSON.stringify([rows, owner]), () => [
     el('h3', 'side-title', icon('board'), 'Traits', owner === null ? null : el('span', 'side-owner', icon('viewer'), el('span', '', owner))),
     ...(rows.length === 0
-      ? [el('p', 'side-empty', owner === null ? 'Place units on the board to start traits.' : `${owner} has no units on the board.`)]
+      ? [el('p', 'side-empty', owner === null ? 'No traits yet.' : `${owner} has no units on the board.`)]
       : rows.map((row) => traitRow(row, owner))),
   ]);
 }
@@ -132,18 +132,16 @@ function playerRow(row: PlayerRow, corruption: number, board: RowBoard | null): 
       board.open();
     });
   }
-  const look = board === null || board.shown ? [] : [row.you ? 'Click to go back to your board.' : 'Click to see their board and traits.'];
   setTip(
     item,
     textTip(
       row.name,
       row.placement === 1 ? 'The winner.' : out ? `Out in ${ordinal(row.placement!)} place.` : `${plural(row.hp, 'HP', 'HP')} · level ${row.level}`,
       ...(row.crest === null ? [] : [`Leans on ${TRAITS[row.crest.origin].name}.`]),
-      ...(row.bot ? ['A bot.'] : row.away ? ['Away: a bot plays for them until they are back.'] : []),
+      ...(row.away ? ['Away: a bot plays for them until they are back.'] : []),
       ...(row.streak === null ? [] : [`${plural(row.streak.length, row.streak.kind === 'win' ? 'win' : 'loss', row.streak.kind === 'win' ? 'wins' : 'losses')} in a row.`]),
       ...(row.ringHolder ? [`Holds the One Ring, at Corruption ${corruption}.`] : []),
       ...(row.gifts.length > 0 ? [`Gifts: ${row.gifts.map((g) => GIFTS[g].name).join(', ')}.`] : []),
-      ...look,
     ),
   );
   return item;

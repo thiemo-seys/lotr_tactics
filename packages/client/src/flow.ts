@@ -79,8 +79,8 @@ export interface IncomeLine {
   readonly amount: number;
   /** Its name, short enough to sit under its icon. */
   readonly label: string;
-  /** What it is for. */
-  readonly detail: string;
+  /** What it is for, unless its label says it all. */
+  readonly detail: string | null;
 }
 
 /** What a round does to the person's HP and gold. */
@@ -524,9 +524,9 @@ export function roundChange(round: RoundRecord, me: PlayerView, paid: boolean, g
   const interest = pays ? interestOn(held, me.gifts) : 0;
   const streak = Math.abs(me.streak);
   const lines: IncomeLine[] = [
-    { source: 'win', amount: earned.win, label: 'Win', detail: 'For winning the fight.' },
+    { source: 'win', amount: earned.win, label: 'Win', detail: null },
     { source: me.streak > 0 ? 'winStreak' : 'lossStreak', amount: earned.streak, label: 'Streak', detail: `For ${streak} ${me.streak > 0 ? 'wins' : 'losses'} in a row.` },
-    { source: 'loot', amount: earned.loot, label: 'Loot', detail: 'Dropped by the monsters.' },
+    { source: 'loot', amount: earned.loot, label: 'Loot', detail: null },
     { source: 'rings', amount: earned.rings, label: 'The Seven', detail: 'From the Rings of the Seven on your board.' },
     { source: 'interest', amount: interest, label: 'Interest', detail: `On the ${held} gold you hold as round ${name} starts.` },
     { source: 'base', amount: base, label: 'Income', detail: `Base income as round ${name} starts.` },

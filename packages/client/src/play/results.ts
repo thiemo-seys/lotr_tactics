@@ -112,7 +112,7 @@ function build(r: RoundResults, flow: PlayFlow): { nodes: Node[]; parts: Parts }
 
 function sourceChip(line: IncomeLine): HTMLElement {
   const chip = el('div', `source source-${line.source}`, icon(SOURCE_ICONS[line.source]), el('span', 'name', line.label), el('span', 'amount', `+${line.amount}`));
-  setTip(chip, textTip(`${line.label} · +${line.amount} gold`, line.detail));
+  setTip(chip, textTip(`${line.label} · +${line.amount} gold`, ...(line.detail === null ? [] : [line.detail])));
   return chip;
 }
 
