@@ -1,13 +1,16 @@
 /* global console, process, window */
-// Records the ability-effects study (README.md): every scene in both styles, frame by frame at 30
-// frames a second whatever speed the machine draws at, then the two styles side by side.
+// Records the ability-effects study (README.md): every scene in each style, frame by frame at 30
+// frames a second whatever speed the machine draws at, then the styles side by side.
 //
 //   node packages/client/art/effects-study/record.mjs <out dir> [scene ...] [--width=1280] [--height=720]
 //   node packages/client/art/effects-study/record.mjs <out dir> [scene ...] --stills=0.5,1.2
+//   node packages/client/art/effects-study/record.mjs <out dir> --styles=practical,cinematic,layered
 //
 // --stills writes <scene>-<style>-<seconds>.jpg at those times instead, to check a scene quickly.
+// --styles picks the styles, grounded and punchy by default.
 // Starts Vite on the client, opens the study in headless Chromium and writes, for each scene,
-// <scene>-grounded.mp4, <scene>-punchy.mp4 and <scene>.mp4 (both side by side) with ffmpeg.
+// <scene>-<style>.mp4 for each style and <scene>.mp4 (two or three side by side, four in a grid)
+// with ffmpeg.
 // Playwright isn't one of the repo's dependencies: this uses the copy installed on the machine.
 
 import { execFileSync } from 'node:child_process';
@@ -27,6 +30,7 @@ if (!outDir) throw new Error('usage: record.mjs <out dir> [scene ...]');
 const width = option('width', 1280);
 const height = option('height', 720);
 const FPS = 30;
+const styles = args.find((a) => a.startsWith('--styles='))?.split('=')[1].split(',') ?? ['grounded', 'punchy'];
 const stills = args.find((a) => a.startsWith('--stills='))?.split('=')[1].split(',').map(Number) ?? null;
 
 const server = await createServer({ root: CLIENT, configFile: path.join(CLIENT, 'vite.config.ts'), server: { port: 5199, strictPort: true }, logLevel: 'error' });
@@ -41,7 +45,7 @@ try {
   fs.mkdirSync(outDir, { recursive: true });
   for (const scene of scenes) {
     const videos = [];
-    for (const style of ['grounded', 'punchy']) {
+    for (const style of styles) {
       const duration = await page.evaluate(([s, st]) => window.study.load(s, st), [scene, style]);
       if (stills !== null) {
         for (const t of stills) {
@@ -65,8 +69,13 @@ try {
       console.log(`${scene} ${style}: ${total} frames in ${((Date.now() - started) / 1000).toFixed(0)} s`);
     }
     if (stills !== null) continue;
-    // Side by side; the shorter one holds its last frame.
-    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', videos[0], '-i', videos[1], '-filter_complex', '[0:v]tpad=stop_mode=clone:stop_duration=1[a];[1:v]tpad=stop_mode=clone:stop_duration=1[b];[a][b]hstack=inputs=2:shortest=1[v]', '-map', '[v]', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '22', '-movflags', '+faststart', path.join(outDir, `${scene}.mp4`)]);
+    if (videos.length < 2) continue;
+    // Side by side, or four in a grid; each holds its last frame until the longest ends.
+    const longest = Math.max(...videos.map((v) => Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', v]).toString())));
+    const pads = videos.map((_, i) => `[${i}:v]tpad=stop_mode=clone:stop_duration=${longest.toFixed(2)}[v${i}]`).join(';');
+    const inputs = videos.map((_, i) => `[v${i}]`).join('');
+    const stack = videos.length === 4 ? `${inputs}xstack=inputs=4:layout=0_0|w0_0|0_h0|w0_h0` : `${inputs}hstack=inputs=${videos.length}`;
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...videos.flatMap((v) => ['-i', v]), '-filter_complex', `${pads};${stack},trim=duration=${longest.toFixed(2)}[v]`, '-map', '[v]', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '22', '-movflags', '+faststart', path.join(outDir, `${scene}.mp4`)]);
   }
 } finally {
   await browser.close();

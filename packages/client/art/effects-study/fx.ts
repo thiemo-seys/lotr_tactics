@@ -1,16 +1,27 @@
-// Effects for the ability-effects study (README.md): two styles and the pieces both are built from.
+// Effects for the ability-effects study (README.md): the styles and the pieces they are built from.
 // Every piece is a pure function of the scene's time, so any frame can be drawn on its own and the
 // recordings come out the same each time.
 
 import * as THREE from 'three';
 
-export type StyleName = 'grounded' | 'punchy';
+export type StyleName = 'grounded' | 'punchy' | 'practical' | 'cinematic' | 'layered' | 'combined';
 
 /** What tells the two styles apart. The scenes read these, and branch on `punchy` for the rest. */
 export interface Style {
   readonly name: StyleName;
   readonly label: string;
   readonly punchy: boolean;
+  /**
+   * The film directions (README.md, Film directions): a physical world, where magic is light and
+   * everything else dust, fire, smoke and splinters. `beats` adds the films' devices for big moments
+   * (slow motion, a change of grade, letterbox bars, a push in); `overlay` adds a plain game layer
+   * over it (outlined telegraphs, a ground aim line, status icons, numbers).
+   */
+  readonly film: boolean;
+  readonly beats: boolean;
+  readonly overlay: boolean;
+  /** Whether damage numbers show at all. */
+  readonly showNumbers: boolean;
   /** A hit lights the model up: how bright, for how long, in what colour. */
   readonly flash: { readonly intensity: number; readonly seconds: number; readonly colour: number };
   /** How far a hit pushes the target back, in world units, and over how long. */
@@ -36,6 +47,10 @@ export const STYLES: Record<StyleName, Style> = {
     name: 'grounded',
     label: 'Grounded',
     punchy: false,
+    film: false,
+    beats: false,
+    overlay: false,
+    showNumbers: true,
     flash: { intensity: 0.45, seconds: 0.14, colour: 0xffe2c0 },
     flinch: { distance: 0.1, seconds: 0.22 },
     squash: 0,
@@ -50,6 +65,10 @@ export const STYLES: Record<StyleName, Style> = {
     name: 'punchy',
     label: 'Punchy',
     punchy: true,
+    film: false,
+    beats: false,
+    overlay: false,
+    showNumbers: true,
     flash: { intensity: 1.4, seconds: 0.12, colour: 0xffffff },
     flinch: { distance: 0.22, seconds: 0.2 },
     squash: 0.16,
@@ -60,7 +79,29 @@ export const STYLES: Record<StyleName, Style> = {
     drainBar: true,
     glow: THREE.AdditiveBlending,
   },
+  ...filmStyles(),
 };
+
+/** The three film directions, and B and C together: the same physical world, with layers on top. */
+function filmStyles(): Record<'practical' | 'cinematic' | 'layered' | 'combined', Style> {
+  const world = {
+    punchy: false,
+    film: true,
+    flash: { intensity: 0.3, seconds: 0.12, colour: 0xffe2c0 },
+    flinch: { distance: 0.14, seconds: 0.24 },
+    squash: 0,
+    hitStop: 0,
+    telegraph: false,
+    numbers: { size: 0.42, pop: 0, rise: 0.5, seconds: 0.8 },
+    glow: THREE.NormalBlending,
+  } as const;
+  return {
+    practical: { ...world, name: 'practical', label: 'A · Practical', beats: false, overlay: false, showNumbers: false, shake: 0.05, drainBar: false },
+    cinematic: { ...world, name: 'cinematic', label: 'B · Cinematic beats', beats: true, overlay: false, showNumbers: false, shake: 0.1, drainBar: false },
+    layered: { ...world, name: 'layered', label: 'C · Two layers', beats: false, overlay: true, showNumbers: true, shake: 0.05, drainBar: true, flash: { intensity: 0.55, seconds: 0.1, colour: 0xffffff } },
+    combined: { ...world, name: 'combined', label: 'B + C', beats: true, overlay: true, showNumbers: true, shake: 0.1, drainBar: true, flash: { intensity: 0.55, seconds: 0.1, colour: 0xffffff } },
+  };
+}
 
 /** Something drawn in time: it sets itself up for the scene's time `t`, in seconds. */
 export interface Timed {
@@ -747,5 +788,231 @@ export class Number3D implements Timed {
     const size = n.size * (o.big ? 1.35 : 1) * pop;
     this.sprite.scale.set(size * this.aspect * 0.5, size * 0.5 * (o.style.punchy ? 1 + 0.25 * (1 - easeOut(age / 0.1)) : 1), 1);
     this.sprite.material.opacity = 1 - easeIn((x - 0.6) / 0.4);
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Pieces for the film directions
+
+/** Cracks running out across the ground from a blow, then fading. */
+export class Cracks implements Timed {
+  private readonly cracks: { mesh: THREE.Mesh; from: THREE.Vector3; angle: number; length: number; share: [number, number] }[] = [];
+  private readonly material: THREE.MeshBasicMaterial;
+  constructor(
+    parent: THREE.Object3D,
+    at: THREE.Vector3,
+    private readonly o: { count: number; length: readonly [number, number]; start: number; seconds: number; seed: number; width?: number; colour?: number },
+  ) {
+    this.material = new THREE.MeshBasicMaterial({ color: o.colour ?? 0x1c140c, transparent: true, depthWrite: false });
+    const box = new THREE.BoxGeometry(1, 0.004, 1);
+    for (let i = 0; i < o.count; i++) {
+      const r = (k: number) => hash(o.seed * 7.1 + i, k);
+      let angle = ((i + 0.3 * r(1)) / o.count) * Math.PI * 2;
+      const total = o.length[0] + (o.length[1] - o.length[0]) * r(2);
+      const p = new THREE.Vector3(at.x, 0.035, at.z);
+      for (let k = 0; k < 3; k++) {
+        angle += (r(3 + k) - 0.5) * 0.9;
+        const length = (total / 3) * (0.7 + 0.6 * r(6 + k));
+        const mesh = new THREE.Mesh(box, this.material);
+        mesh.renderOrder = 1;
+        mesh.scale.set((o.width ?? 0.07) * (1 - k * 0.28), 1, length);
+        parent.add(mesh);
+        this.cracks.push({ mesh, from: p.clone(), angle, length, share: [k / 3, (k + 1) / 3] });
+        p.add(new THREE.Vector3(Math.sin(angle) * length, 0, Math.cos(angle) * length));
+      }
+    }
+    this.update(-1);
+  }
+  update(t: number): void {
+    const age = t - this.o.start;
+    const grow = easeOut(age / 0.14);
+    this.material.opacity = 0.85 * (1 - smooth((age - this.o.seconds * 0.5) / (this.o.seconds * 0.5)));
+    for (const c of this.cracks) {
+      const x = clamp01((grow - c.share[0]) / (c.share[1] - c.share[0]));
+      c.mesh.visible = age >= 0 && age < this.o.seconds && x > 0;
+      if (!c.mesh.visible) continue;
+      const length = c.length * x;
+      c.mesh.scale.z = length;
+      c.mesh.rotation.y = c.angle;
+      c.mesh.position.set(c.from.x + (Math.sin(c.angle) * length) / 2, c.from.y, c.from.z + (Math.cos(c.angle) * length) / 2);
+    }
+  }
+}
+
+const HEX_LINE = new THREE.RingGeometry(0.8, 0.86, 6, 1, Math.PI / 2);
+
+/**
+ * The overlay's telegraph: each hex outlined in the caster's side colour, filling from its centre
+ * as the wind-up runs, like a timer, and gone as the ability lands. The same for every ability.
+ */
+export class Telegraph implements Timed {
+  private readonly group = new THREE.Group();
+  private readonly fills: THREE.Mesh[] = [];
+  private readonly fill: THREE.MeshBasicMaterial;
+  private readonly edge: THREE.MeshBasicMaterial;
+  constructor(
+    parent: THREE.Object3D,
+    points: readonly THREE.Vector3[],
+    colour: number,
+    private readonly start: number,
+    private readonly land: number,
+  ) {
+    this.fill = new THREE.MeshBasicMaterial({ color: colour, transparent: true, depthWrite: false });
+    this.edge = new THREE.MeshBasicMaterial({ color: colour, transparent: true, depthWrite: false });
+    for (const p of points) {
+      const edge = new THREE.Mesh(HEX_LINE, this.edge);
+      const fill = new THREE.Mesh(HEX_FILL, this.fill);
+      for (const mesh of [edge, fill]) {
+        mesh.rotation.x = -Math.PI / 2;
+        mesh.position.set(p.x, 0.035, p.z);
+        mesh.renderOrder = 1;
+        this.group.add(mesh);
+      }
+      this.fills.push(fill);
+    }
+    parent.add(this.group);
+    this.update(-1);
+  }
+  update(t: number): void {
+    const fade = 1 - clamp01((t - this.land) / 0.18);
+    this.group.visible = t >= this.start && fade > 0;
+    if (!this.group.visible) return;
+    const x = clamp01((t - this.start) / (this.land - this.start));
+    for (const f of this.fills) f.scale.setScalar(Math.max(0.001, x));
+    this.edge.opacity = 0.9 * fade * Math.min(1, (t - this.start) / 0.08);
+    this.fill.opacity = 0.32 * fade;
+  }
+}
+
+/** The overlay's aim for a single target: a dashed line along the ground and a ring at its feet. */
+export class GroundAim implements Timed {
+  private readonly group = new THREE.Group();
+  private readonly material: THREE.MeshBasicMaterial;
+  constructor(
+    parent: THREE.Object3D,
+    from: THREE.Vector3,
+    to: THREE.Vector3,
+    colour: number,
+    private readonly start: number,
+    private readonly end: number,
+  ) {
+    this.material = new THREE.MeshBasicMaterial({ color: colour, transparent: true, depthWrite: false, side: THREE.DoubleSide });
+    const a = from.clone().setY(0.04);
+    const b = to.clone().setY(0.04);
+    const d = new THREE.Vector3().subVectors(b, a);
+    const length = d.length() - 0.55;
+    const angle = Math.atan2(d.x, d.z);
+    const dashes = Math.floor(length / 0.32);
+    const box = new THREE.BoxGeometry(0.06, 0.004, 0.18);
+    for (let i = 0; i < dashes; i++) {
+      const mesh = new THREE.Mesh(box, this.material);
+      mesh.position.copy(a).addScaledVector(d.clone().normalize(), 0.3 + i * 0.32);
+      mesh.rotation.y = angle;
+      mesh.renderOrder = 1;
+      this.group.add(mesh);
+    }
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.5, 32), this.material);
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.copy(b);
+    ring.renderOrder = 1;
+    this.group.add(ring);
+    parent.add(this.group);
+    this.update(-1);
+  }
+  update(t: number): void {
+    this.group.visible = t >= this.start && t < this.end + 0.12;
+    this.material.opacity = 0.85 * Math.min(1, (t - this.start) / 0.08) * (1 - clamp01((t - this.end) / 0.12));
+  }
+}
+
+export type StatusKind = 'stun' | 'shield' | 'buff';
+const STATUS_COLOURS: Record<StatusKind, string> = { stun: '#ffd34d', shield: '#e9eef5', buff: '#ffb347' };
+const statusTextures = new Map<StatusKind, THREE.Texture>();
+
+/** A round badge with the status's glyph, drawn once. */
+function statusTexture(kind: StatusKind): THREE.Texture {
+  const cached = statusTextures.get(kind);
+  if (cached) return cached;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 96;
+  const g = canvas.getContext('2d')!;
+  const colour = STATUS_COLOURS[kind];
+  g.fillStyle = 'rgba(24,17,12,0.92)';
+  g.beginPath();
+  g.arc(48, 48, 42, 0, Math.PI * 2);
+  g.fill();
+  g.lineWidth = 5;
+  g.strokeStyle = colour;
+  g.stroke();
+  g.fillStyle = colour;
+  g.strokeStyle = colour;
+  g.lineCap = 'round';
+  g.lineJoin = 'round';
+  if (kind === 'stun') {
+    // A spiral: dazed.
+    g.lineWidth = 6;
+    g.beginPath();
+    for (let i = 0; i <= 60; i++) {
+      const a = (i / 60) * Math.PI * 4.2;
+      const r = 4 + (i / 60) * 22;
+      const x = 48 + Math.cos(a) * r;
+      const y = 48 + Math.sin(a) * r;
+      if (i === 0) g.moveTo(x, y);
+      else g.lineTo(x, y);
+    }
+    g.stroke();
+  } else if (kind === 'shield') {
+    g.beginPath();
+    g.moveTo(48, 20);
+    g.lineTo(72, 28);
+    g.quadraticCurveTo(72, 62, 48, 77);
+    g.quadraticCurveTo(24, 62, 24, 28);
+    g.closePath();
+    g.fill();
+  } else {
+    // Two chevrons pointing up: stronger.
+    g.lineWidth = 9;
+    for (const y of [40, 60]) {
+      g.beginPath();
+      g.moveTo(28, y + 8);
+      g.lineTo(48, y - 10);
+      g.lineTo(68, y + 8);
+      g.stroke();
+    }
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  statusTextures.set(kind, texture);
+  return texture;
+}
+
+/** The overlay's status mark: a badge over the health bar, with a bar under it for the time left. */
+export class StatusIcon implements Timed {
+  private readonly badge: THREE.Sprite;
+  private readonly timer: THREE.Sprite;
+  constructor(
+    parent: THREE.Object3D,
+    private readonly o: { above: (t: number) => THREE.Vector3; kind: StatusKind; start: number; end: number; slot?: number },
+  ) {
+    this.badge = new THREE.Sprite(new THREE.SpriteMaterial({ map: statusTexture(o.kind), transparent: true, depthTest: false, depthWrite: false }));
+    this.timer = new THREE.Sprite(new THREE.SpriteMaterial({ color: STATUS_COLOURS[o.kind], transparent: true, depthTest: false, depthWrite: false }));
+    this.badge.renderOrder = 14;
+    this.timer.renderOrder = 14;
+    parent.add(this.badge, this.timer);
+    this.update(-1);
+  }
+  update(t: number): void {
+    const { o } = this;
+    const visible = t >= o.start && t < o.end;
+    this.badge.visible = this.timer.visible = visible;
+    if (!visible) return;
+    const pop = easeOut((t - o.start) / 0.12);
+    const size = 0.38 * (0.5 + 0.5 * pop) * (1 + 0.25 * kick(t - o.start, 0.25, 0.4));
+    const p = o.above(t).add(new THREE.Vector3((o.slot ?? 0) * 0.42, 0.28, 0));
+    this.badge.position.copy(p);
+    this.badge.scale.setScalar(size);
+    const left = 1 - (t - o.start) / (o.end - o.start);
+    this.timer.position.copy(p).add(new THREE.Vector3(0, -0.24, 0));
+    this.timer.scale.set(0.34 * left * pop, 0.035, 1);
   }
 }

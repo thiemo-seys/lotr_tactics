@@ -1,8 +1,8 @@
 // The ability-effects study (README.md): the game's arena, board, lights, grade and rigged models,
-// playing scripted ability timelines in two styles. Not part of the game: the timelines here are
-// proposals, with wind-up and travel times the sim doesn't have yet.
+// playing scripted ability timelines in each style. Not part of the game: the timelines here are
+// scripted, not sim fights.
 //
-// Open /art/effects-study/index.html in `pnpm dev`, with #scene=<name>&style=<grounded|punchy>.
+// Open /art/effects-study/index.html in `pnpm dev`, with #scene=<name>&style=<a style in fx.ts>.
 // `record.mjs` drives it frame by frame through `window.study`.
 
 import * as THREE from 'three';
@@ -14,7 +14,7 @@ import { ATMOSPHERE, LIGHTS } from '../../src/look.js';
 import { copyModel, loadModels, type ModelCopy } from '../../src/models.js';
 import { Post } from '../../src/post.js';
 import { stoneTiles } from '../../src/tiles.js';
-import { STYLES, kick, type Style, type StyleName, type Timed } from './fx.js';
+import { STYLES, kick, smooth, type Style, type StyleName, type Timed } from './fx.js';
 import { SCENES, type SceneDef } from './scenes.js';
 
 // ---------------------------------------------------------------------------------------------
@@ -86,6 +86,12 @@ interface Hit {
   readonly from: THREE.Vector3;
   readonly power: number;
 }
+interface Aura {
+  readonly t0: number;
+  readonly t1: number;
+  readonly colour: THREE.Color;
+  readonly strength: number;
+}
 interface BarKey {
   readonly t: number;
   readonly hp: number;
@@ -114,6 +120,7 @@ export class Actor {
   private readonly clipKeys: ClipKey[] = [{ t: -100, clip: 'idle', speed: 1 }];
   private readonly segments: Segment[] = [];
   private readonly hits: Hit[] = [];
+  private readonly auras: Aura[] = [];
   private readonly bars: BarKey[];
   private readonly materials: THREE.MeshStandardMaterial[] = [];
   /** Each material's own emissive colour, which a hit's flash is added to. */
@@ -197,6 +204,17 @@ export class Actor {
     p.y += this.copy.labelHeight - 0.25;
     return p;
   }
+  /** Just over its health bar, where the overlay's status icons sit. */
+  above(t: number): THREE.Vector3 {
+    const p = this.position(t);
+    p.y += this.copy.labelHeight + 0.1;
+    return p;
+  }
+  /** A light on it from within, from `t0` to `t1`, fading in and out: a buff in the film directions. */
+  aura(t0: number, t1: number, colour: number, strength: number): this {
+    this.auras.push({ t0, t1, colour: new THREE.Color(colour), strength });
+    return this;
+  }
   get height(): number {
     return this.copy.labelHeight;
   }
@@ -278,7 +296,12 @@ export class Actor {
     const s = style.squash * squash;
     this.squash.scale.set(1 + s * 0.5, 1 - s, 1 + s * 0.5);
     // Flash.
-    this.materials.forEach((m, i) => m.emissive.setHex(style.flash.colour).multiplyScalar(flash * style.flash.intensity).add(this.emissive[i]!));
+    const glow = new THREE.Color(0, 0, 0);
+    for (const a of this.auras) {
+      const k = smooth((t - a.t0) / 0.3) * (1 - smooth((t - (a.t1 - 0.4)) / 0.4));
+      if (t >= a.t0 && t < a.t1) glow.add(a.colour.clone().multiplyScalar(k * a.strength * (0.85 + 0.15 * Math.sin(t * 6))));
+    }
+    this.materials.forEach((m, i) => m.emissive.setHex(style.flash.colour).multiplyScalar(flash * style.flash.intensity).add(this.emissive[i]!).add(glow));
 
     // Facing: the way it goes, or towards what it faces.
     let facing: number | null = null;
@@ -385,6 +408,29 @@ export interface Ctx {
   screen(t: number, colour: string, strength: number, seconds?: number): void;
   /** A point light for fire and flashes, already in the scene so it costs no new shader. */
   light(i: number): THREE.PointLight;
+  /** Slow motion: `seconds` of the scene from `t` play at `rate` of real speed. */
+  slow(t: number, seconds: number, rate: number): void;
+  /** A change of grade from `t0` to `t1`, easing in and out over `ramp`: CSS filter amounts, 1 (0 for sepia) for none. */
+  grade(t0: number, t1: number, look: Look, ramp?: number): void;
+  /** Letterbox bars, from `t0` to `t1`. */
+  letterbox(t0: number, t1: number): void;
+  /** The camera pushing in by `amount` of its distance over `t0` to `t1`, held, then easing back from `back`. */
+  push(t0: number, t1: number, back: number, amount: number): void;
+}
+
+export interface Look {
+  readonly saturate?: number;
+  readonly brightness?: number;
+  readonly contrast?: number;
+  readonly sepia?: number;
+}
+
+interface Warp {
+  /** Where it starts, in scene time. */
+  readonly t: number;
+  /** How much scene time it covers, and how much display time it takes. */
+  readonly scene: number;
+  readonly display: number;
 }
 
 interface Built {
@@ -393,12 +439,18 @@ interface Built {
   readonly root: THREE.Group;
   readonly actors: Actor[];
   readonly timed: Timed[];
-  readonly stops: { t: number; d: number }[];
+  /** Stretches of scene time drawn over a different length of display time: hit-stops and slow motion. */
+  readonly warps: Warp[];
+  readonly grades: { t0: number; t1: number; look: Look; ramp: number }[];
+  readonly letterboxes: { t0: number; t1: number }[];
+  readonly pushes: { t0: number; t1: number; back: number; amount: number }[];
   readonly shakes: { t: number; a: number }[];
   readonly screens: { t: number; colour: string; strength: number; seconds: number }[];
   /** Length in display time, with the stops. */
   readonly duration: number;
 }
+
+const bars = [document.getElementById('bar-top')!, document.getElementById('bar-bottom')!];
 
 const container = document.getElementById('view')!;
 const flashEl = document.getElementById('flash')!;
@@ -460,7 +512,10 @@ async function load(name: string, styleName: StyleName): Promise<number> {
   scene.add(root);
   const actors: Actor[] = [];
   const timed: Timed[] = [];
-  const stops: { t: number; d: number }[] = [];
+  const warps: Warp[] = [];
+  const grades: Built['grades'] = [];
+  const letterboxes: Built['letterboxes'] = [];
+  const pushes: Built['pushes'] = [];
   const shakes: { t: number; a: number }[] = [];
   const screens: Built['screens'] = [];
   const ctx: Ctx = {
@@ -478,7 +533,7 @@ async function load(name: string, styleName: StyleName): Promise<number> {
       return t;
     },
     stop(t, scale = 1) {
-      if (style.hitStop > 0) stops.push({ t, d: style.hitStop * scale });
+      if (style.hitStop > 0) warps.push({ t, scene: 0, display: style.hitStop * scale });
     },
     shake(t, scale = 1) {
       if (style.shake > 0) shakes.push({ t, a: style.shake * scale });
@@ -487,6 +542,18 @@ async function load(name: string, styleName: StyleName): Promise<number> {
       screens.push({ t, colour, strength, seconds });
     },
     light: (i) => lights[i]!,
+    slow(t, seconds, rate) {
+      warps.push({ t, scene: seconds, display: seconds / rate });
+    },
+    grade(t0, t1, look, ramp = 0.3) {
+      grades.push({ t0, t1, look, ramp });
+    },
+    letterbox(t0, t1) {
+      letterboxes.push({ t0, t1 });
+    },
+    push(t0, t1, back, amount) {
+      pushes.push({ t0, t1, back, amount });
+    },
   };
   def.build(ctx);
   // Face the nearest of the other side, unless the scene says otherwise.
@@ -496,9 +563,9 @@ async function load(name: string, styleName: StyleName): Promise<number> {
     for (const b of actors) if (b.team !== a.team && (best === null || a.home.distanceTo(b.home) < a.home.distanceTo(best.home))) best = b;
     a.face = best?.home ?? null;
   }
-  stops.sort((a, b) => a.t - b.t);
-  const duration = def.duration + stops.reduce((sum, s) => sum + s.d, 0);
-  built = { def, style, root, actors, timed, stops, shakes, screens, duration };
+  warps.sort((a, b) => a.t - b.t);
+  const duration = def.duration + warps.reduce((sum, w) => sum + w.display - w.scene, 0);
+  built = { def, style, root, actors, timed, warps, grades, letterboxes, pushes, shakes, screens, duration };
   document.getElementById('style')!.textContent = style.label;
   document.getElementById('title')!.textContent = def.title;
   document.getElementById('who')!.textContent = def.who;
@@ -507,16 +574,26 @@ async function load(name: string, styleName: StyleName): Promise<number> {
   return duration;
 }
 
-/** The scene's own time at a display time: display time less the hit-stops before it. */
+/** The scene's own time at a display time, through the hit-stops and slow motion before it. */
 function sceneTime(b: Built, display: number): number {
   let offset = 0;
-  for (const s of b.stops) {
-    const start = s.t + offset;
+  for (const w of b.warps) {
+    const start = w.t + offset;
     if (display < start) break;
-    if (display < start + s.d) return s.t;
-    offset += s.d;
+    if (display < start + w.display) return w.t + ((display - start) * w.scene) / w.display;
+    offset += w.display - w.scene;
   }
   return display - offset;
+}
+
+/** The display time at a scene time. */
+function displayTime(b: Built, t: number): number {
+  return t + b.warps.filter((w) => w.t < t).reduce((sum, w) => sum + (w.display - w.scene) * Math.min(1, (t - w.t) / Math.max(w.scene, 1e-6)), 0);
+}
+
+/** How far into a span from `t0` to `t1` that eases in and out over `ramp`, from 0 to 1. */
+function within(t: number, t0: number, t1: number, ramp: number): number {
+  return smooth((t - t0) / ramp) * (1 - smooth((t - t1) / ramp));
 }
 
 function draw(display: number): void {
@@ -531,12 +608,15 @@ function draw(display: number): void {
   const { position, target } = b.def.camera;
   let shake = 0;
   for (const s of b.shakes) {
-    const ds = s.t + b.stops.filter((x) => x.t < s.t).reduce((sum, x) => sum + x.d, 0);
+    const ds = displayTime(b, s.t);
     const age = display - ds;
     if (age >= 0) shake += s.a * Math.exp(-age * 11) * (age < 0.5 ? 1 : 0);
   }
-  camera.position.set(position[0] + shake * Math.sin(display * 97), position[1] + shake * 0.7 * Math.sin(display * 131 + 1.3), position[2] + shake * 0.4 * Math.sin(display * 71 + 2.1));
   focus.set(target[0], target[1], target[2]);
+  let push = 0;
+  for (const p of b.pushes) push = Math.max(push, p.amount * smooth((t - p.t0) / (p.t1 - p.t0)) * (1 - smooth((t - p.back) / 0.6)));
+  camera.position.set(...position).lerp(focus, push);
+  camera.position.add(new THREE.Vector3(shake * Math.sin(display * 97), shake * 0.7 * Math.sin(display * 131 + 1.3), shake * 0.4 * Math.sin(display * 71 + 2.1)));
   camera.lookAt(focus);
 
   // The whole screen's flash.
@@ -553,6 +633,21 @@ function draw(display: number): void {
   }
   flashEl.style.opacity = String(flash);
   flashEl.style.background = colour;
+
+  // The grade: CSS filters on the canvas, each eased in and out.
+  const look = { saturate: 1, brightness: 1, contrast: 1, sepia: 0 };
+  for (const g of b.grades) {
+    const k = within(t, g.t0, g.t1, g.ramp);
+    if (k <= 0) continue;
+    look.saturate += k * ((g.look.saturate ?? 1) - 1);
+    look.brightness += k * ((g.look.brightness ?? 1) - 1);
+    look.contrast += k * ((g.look.contrast ?? 1) - 1);
+    look.sepia += k * (g.look.sepia ?? 0);
+  }
+  renderer.domElement.style.filter = `saturate(${look.saturate}) brightness(${look.brightness}) contrast(${look.contrast}) sepia(${look.sepia})`;
+  let box = 0;
+  for (const l of b.letterboxes) box = Math.max(box, within(t, l.t0, l.t1, 0.3));
+  for (const bar of bars) bar.style.height = `${(box * 8).toFixed(2)}%`;
 
   post.render(renderer, scene, camera, focus);
 }

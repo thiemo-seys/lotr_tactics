@@ -6,6 +6,8 @@ How abilities, hits and statuses should look in fights, tried in two styles on f
 
 The timelines here are scripted, not sim fights: they show the proposed timings before the sim has them.
 
+**Reopened** on 28 November 2026: the user wants the art to follow the films, so the study now has three film directions too (Film directions below), to choose between.
+
 ## The two styles
 
 | | Grounded | Punchy |
@@ -24,6 +26,21 @@ The timelines here are scripted, not sim fights: they show the proposed timings 
 Both keep the game's conventions: physical numbers orange, magic blue, absorbed grey, team colours on the health bars.
 
 A mix is possible, since the knobs are separate (`STYLES` in `fx.ts`): for example the punchy style's telegraphs, hit flash and stun stars, which help reading a fight, with the grounded style's projectiles, impacts and no shake.
+
+## Film directions
+
+Three directions for effects that feel like the films, built on one physical world. In that world magic is light and everything else is dust, fire, smoke and splinters: nothing is drawn that a camera on set couldn't film. Arrows are dark shafts with barely a streak. Saruman's fire is a small real flame that bursts into billowing fire, a column of black smoke, thrown stones and drifting embers. Gandalf's blow is a blinding white light that cracks the ground and throws the enemy back a step. Théoden's charge throws up dust and clods and flings the Orcs aside. Boromir's horn shows only in dust lifting off the stone and a ripple of air; the allies it reaches glow warmly from within, and his shield is unseen until blows glance off it in sparks. Stuns show in the stun clip alone, with no stars.
+
+| | A · Practical | B · Cinematic beats | C · Two layers |
+|---|---|---|---|
+| Style in `fx.ts` | `practical` | `cinematic` | `layered` |
+| The world | the physical world above | the same | the same |
+| Big moments | a small shake, a short flash | the films' devices: slow motion, a change of grade (the world darkening as Gandalf's light gathers, golden light for the charge), letterbox bars and the camera pushing in; an everyday shot, such as Ranger's shot, gets none | as A |
+| Telegraphs | none | none | each hex outlined in the caster's side colour, filling from its centre as a timer; a dashed line along the ground and a ring for a single target |
+| Statuses | in the world only: the stun clip, a warm glow for buffs, sparks on a shield | as A | as A, and a badge over the health bar for each, with a bar for the time left |
+| Numbers and health | no numbers; the bar drops at once | as A | small numbers, and the bar's draining chunk |
+
+`combined` is B and C together, since the beats and the overlay are separate layers on the same world. A style's `beats` and `overlay` flags switch them; the film branch of each scene is at the end of `scenes.ts`.
 
 ## The scenes
 
@@ -49,7 +66,7 @@ What the scenes use. All are placeholders, to go in `data/` and `docs/design.md`
 
 ## Files
 
-- `index.html`, `study.ts`: the page. In `pnpm dev`, open `/art/effects-study/index.html#scene=fire&style=punchy`. It loops the scene in real time.
-- `fx.ts`: the two styles and the effect pieces (bursts, glows, rings, hex marks, arrows, fireballs, shells, stun stars, chevrons, ribbons, numbers), each a pure function of the scene's time.
+- `index.html`, `study.ts`: the page. In `pnpm dev`, open `/art/effects-study/index.html#scene=fire&style=punchy` (or `practical`, `cinematic`, `layered`, `combined`). It loops the scene in real time.
+- `fx.ts`: the styles and the effect pieces (bursts, glows, rings, hex marks, arrows, fireballs, shells, stun stars, chevrons, ribbons, numbers; for the film directions, cracks, the overlay's telegraphs, ground aim and status badges), each a pure function of the scene's time.
 - `scenes.ts`: the five scenes.
-- `record.mjs <out dir> [scene ...]`: records each scene in both styles at 30 frames a second, however fast the machine draws, and puts them side by side, with ffmpeg. `--stills=0.5,1.2` writes stills instead.
+- `record.mjs <out dir> [scene ...] [--styles=a,b,...]`: records each scene in each style (grounded and punchy unless `--styles` says otherwise) at 30 frames a second, however fast the machine draws, and puts them side by side (four in a grid), with ffmpeg. `--stills=0.5,1.2` writes stills instead.

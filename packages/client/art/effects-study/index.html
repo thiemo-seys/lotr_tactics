@@ -12,6 +12,14 @@
       #style { font-size: 30px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
       body[data-style="grounded"] #style { color: #e9dcc2; }
       body[data-style="punchy"] #style { color: #ffd34d; }
+      body[data-style="practical"] #style { color: #d9c6a3; }
+      body[data-style="cinematic"] #style { color: #f2b66d; }
+      body[data-style="layered"] #style { color: #9cc8f0; }
+      body[data-style="combined"] #style { color: #f0d79c; }
+      .bar { position: absolute; left: 0; right: 0; height: 0; background: #000; pointer-events: none; }
+      #bar-top { top: 0; }
+      #bar-bottom { bottom: 0; }
+      #caption { z-index: 2; }
       #title { font-size: 21px; font-weight: 700; margin-top: 2px; }
       #who { font-size: 14px; opacity: 0.8; margin-top: 2px; }
     </style>
@@ -19,6 +27,8 @@
   <body>
     <div id="view"></div>
     <div id="flash"></div>
+    <div class="bar" id="bar-top"></div>
+    <div class="bar" id="bar-bottom"></div>
     <div id="caption"><div id="style"></div><div id="title"></div><div id="who"></div></div>
     <script type="module" src="./study.ts"></script>
   </body>
