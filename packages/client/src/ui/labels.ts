@@ -1,4 +1,4 @@
-// The overlay above each unit (docs/viewer-spec.md section 4): a name plate with its star badge, the
+// The overlay above each unit (docs/viewer-spec.md section 4): a plate with its star badge, the
 // unit's items and the One Ring, and in fights a health bar framed in its star level's colour, with
 // ticks for chunks of health and the shield after it, a mana bar and status icons. `update` runs every frame, so it only writes to the
 // DOM when a value has changed, and allocates nothing otherwise.
@@ -13,8 +13,6 @@ export const HEALTH_CHUNK = 250;
 const HEALTH_BLOCK = 1000;
 
 export interface LabelOptions {
-  /** Null for the summons that have no name. */
-  readonly name: string | null;
   /** Null for summons, which have no star level. */
   readonly star: Star | null;
   /** The near team (A) or the far one. */
@@ -44,16 +42,12 @@ export class UnitLabel {
 
   constructor(options: LabelOptions) {
     this.element = el('div', `unit-label team-${options.look}`);
-    if (options.name !== null || options.star !== null) {
-      const plate = el('div', 'plate');
-      if (options.name !== null) plate.append(el('span', 'name', options.name));
-      if (options.star !== null) {
-        const badge = el('span', `star-level star-${options.star}`, starBadge(options.star));
-        badge.setAttribute('role', 'img');
-        badge.setAttribute('aria-label', `${options.star} star`);
-        plate.append(badge);
-      }
-      this.element.append(plate);
+    // No name: a unit is known by its model.
+    if (options.star !== null) {
+      const badge = el('span', `star-level star-${options.star}`, starBadge(options.star));
+      badge.setAttribute('role', 'img');
+      badge.setAttribute('aria-label', `${options.star} star`);
+      this.element.append(el('div', 'plate', badge));
     }
     if (options.bars) {
       this.health = el('i', 'fill');

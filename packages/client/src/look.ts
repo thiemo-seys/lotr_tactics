@@ -246,7 +246,7 @@ export const EFFECTS = {
   },
   /** Sparks at a unit an ability reaches, by damage type; more for a big moment. */
   sparks: { physical: 0xffd27a, magic: 0x8ac8ff, true: 0xffffff, count: 8, bigCount: 16, seconds: 0.3, speed: 6 },
-  /** The edges of telegraphs and aim lines: the near side's (A) blue and the far side's red, as the name plates' borders. */
+  /** The edges of telegraphs and aim lines: the near side's (A) blue and the far side's red, as the star plates' borders. */
   sides: { A: 0x4a90d9, B: 0xe0503e },
   /** The glow gathering at a caster through its wind-up, fading out this long after the release. */
   gather: { size: 1.4, fade: 0.1 },
