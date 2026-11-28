@@ -64,8 +64,7 @@ const nameInput = element<HTMLInputElement>('name');
 const codeInput = element<HTMLInputElement>('code');
 const speedButton = element<HTMLButtonElement>('speed');
 const skipButton = element<HTMLButtonElement>('skip');
-const meterButton = element('toggle-meter');
-const meter = new MeterPanel(element('meter'), meterButton, false);
+const meter = new MeterPanel(element('meter'), null, false);
 const frameCap = frameCapButton(element('frame-cap'));
 const sound = new SoundSystem(DEFAULT_SOUND);
 soundControls(element('sound'), element('sound-panel'), sound);
@@ -281,9 +280,7 @@ function render(now: number): void {
   show(traitsPanel, inGame && (planning || step.kind === 'council' || step.kind === 'fight'));
   toggle(document.body, 'in-game', inGame);
   // The damage meter: the person's own fight, while it plays and in its results.
-  const meterFight = inGame ? flow.meterFight() : null;
-  show(meterButton, meterFight !== null);
-  meter.render(meterFight);
+  meter.render(inGame ? flow.meterFight() : null);
   if (!shopping || viewed !== null) drag.cancel();
   let bannerShown = false;
 

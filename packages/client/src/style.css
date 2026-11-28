@@ -5496,11 +5496,86 @@ body.play #traits {
   box-shadow: var(--shadow-2);
 }
 
-/* On the play page it sits under the trait tracker. */
+/* On the play page it sits under the trait tracker, as wide as it. */
 body.play .meter {
   top: auto;
   bottom: 12px;
+  width: 214px;
   max-height: min(calc(100% - 24px), 40vh);
+}
+
+/* A drawer: its head opens and closes it, and it grows upwards from the corner. */
+.meter-drawer {
+  gap: 0;
+  padding: 0;
+}
+
+.meter-handle {
+  position: relative;
+  display: flex;
+  flex: none;
+  gap: 8px;
+  align-items: center;
+  height: 38px;
+  padding: 0 12px;
+  color: inherit;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: inherit;
+}
+
+.meter-handle .side-title {
+  flex: 1;
+  margin: 0;
+}
+
+.meter-handle:hover {
+  background: rgba(255, 220, 170, 0.06);
+}
+
+.meter-drawer.open .meter-handle {
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+
+/* Open, a stitched seam under the head, inside the panel's stitching. */
+.meter-drawer.open .meter-handle::after {
+  position: absolute;
+  right: 9px;
+  bottom: 0;
+  left: 9px;
+  content: '';
+  border-top: 1px dashed var(--stitch);
+}
+
+.meter-sum {
+  font: 600 12.5px/1 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-strong);
+}
+
+.meter-chevron {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--gold);
+  transition: transform var(--fast) var(--ease);
+}
+
+.meter-drawer.open .meter-chevron {
+  transform: rotate(180deg);
+}
+
+.meter-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  padding: 8px 10px 8px;
+}
+
+.meter-drawer:not(.open) .meter-body {
+  display: none;
 }
 
 .meter-head {

@@ -68,3 +68,8 @@ export function meterRows(events: readonly CombatEvent[], team: Team, tab: Meter
     })
     .sort((a, b) => b.total - a.total || a.unit - b.unit);
 }
+
+/** What a team's rows add up to: on the Dealt tab, all the damage the team has dealt so far. */
+export function meterTotal(rows: readonly MeterRow[]): number {
+  return rows.reduce((sum, row) => sum + row.total, 0);
+}

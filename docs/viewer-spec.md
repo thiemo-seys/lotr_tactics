@@ -430,7 +430,7 @@ The parts without Three.js are tested with Vitest:
 - the item art files: every item has one, and the One Ring one per Corruption tier (section 2, Item art), each a standalone SVG on the 64-unit grid whose `url(#…)` references resolve within it, all different, with nothing else in `public/items/`;
 - the 2★ gear model files: every unit's is rigged, with the same checks as a 1★ model's rig but under a gear model's size, and has its 1★ model's bones, each hanging from the same one, and clips as long (section 4, Star levels);
 - the event log text;
-- the damage meter's rows: totals and parts per tab, summons in their owner's row, the Eye's Nazgûl in its own, order and ties;
+- the damage meter's rows: totals and parts per tab, summons in their owner's row, the Eye's Nazgûl in its own, order and ties, and the team's total for the play page's drawer;
 - item and Ring of Power colours and descriptions, Gift descriptions, and the One Ring's;
 - the icons: every trait, Gift tier, round type and label status has one, each trait its own;
 - trait text and the trait tracker's rows;
@@ -450,6 +450,6 @@ A panel on both pages, with one row per unit of a team, showing what it has done
 - **Amounts:** in full: a damage event counts its whole `amount`, including what a shield absorbed and any overkill. A shield counts the amount it gave.
 - **Summons** count for the unit that made them, the `spawn` event's `owner` (`sim-spec.md` section 14): an Orc for the Orc trait's grunts, the caster for an ability's. The Eye's Nazgûl has no owner and gets its own row.
 - **Rows:** every unit of the team that has spawned, those that have done nothing too, most first, ties by unit id. Each row shows the unit's name, star level and total, and a bar as long as its share of the top total, split by damage type in the floating numbers' colours (physical orange, magic blue, true white), or into healing in green and shielding in silver. Dead units are dimmed. Hovering a row lists its parts.
-- **Opening and closing:** a Damage button in the top bar opens and closes it, and so does the panel's close button. It starts closed. Whether it is open and which tab is picked are kept in the browser's local storage, shared by both pages.
-- **Fight viewer:** at the top left, with a switch between teams A and B.
-- **Play page** (`game-spec.md` section 12): at the bottom left, under the trait tracker. Only the person's own fight and team: the button shows while their fight plays and through its results, and the meter follows the fight as it plays, then shows all of it in the results, even if it was skipped. It isn't there in a Council or planning, or in a round when the person had no fight.
+- **Opening and closing:** it starts closed. Whether it is open and which tab is picked are kept in the browser's local storage, shared by both pages.
+- **Fight viewer:** at the top left, with a switch between teams A and B. A Damage button in the top bar opens and closes it, and so does the panel's close button.
+- **Play page** (`game-spec.md` section 12): a drawer at the bottom left, under the trait tracker and as wide as it. Its head is the switch: it shows Damage, the total the person's units have dealt so far and an arrow, and a click opens the drawer upwards from it, with the tabs and rows under the head, or closes it back to the head. There is no button in the top bar and no close button. Only the person's own fight and team: the drawer shows while their fight plays and through its results, and it follows the fight as it plays, then shows all of it in the results, even if it was skipped. It isn't there in a Council or planning, or in a round when the person had no fight.
