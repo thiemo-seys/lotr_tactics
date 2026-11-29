@@ -139,6 +139,57 @@ describe('tooltips', () => {
     expect(monster).toMatchObject({ role: 'Monster', star: null, cost: null, portrait: null, traits: [] });
   });
 
+  it('mark only what buffs and statuses changed since a fighting unit spawned, and show its statuses', () => {
+    // Mail and the Dwarf trait raise Gimli's Armor before the fight: no mark at its start.
+    const combat = createCombat({
+      seed: 3,
+      stage: 2,
+      teams: {
+        A: [
+          { unitId: 'gimli', star: 1, col: 3, row: 3, items: ['mail'] },
+          { unitId: 'dain', star: 1, col: 2, row: 3, items: [] },
+        ],
+        B: [{ unitId: 'goblin', star: 1, col: 3, row: 3, items: [] }],
+      },
+    });
+    const gimli = combat.state.units[0]!;
+    const start = { ...gimli.stats };
+    expect(gimli.stats.armor).toBeGreaterThan(gimli.base.armor);
+    const card = fighterTip(gimli, 'Gimli', combat.events, start).unit!;
+    expect([...card.main, ...card.more].every((s) => s.change === null)).toBe(true);
+    // Slower than at the start reads as lowered; more Armor as raised.
+    const slowed = fighterTip(gimli, 'Gimli', combat.events, { ...start, attackSpeed: start.attackSpeed + 0.2, armor: start.armor - 10 }).unit!;
+    expect(slowed.main[1]).toMatchObject({ label: 'Atk speed', change: 'down' });
+    expect(slowed.more[0]).toMatchObject({ label: 'Armor', change: 'up' });
+    // A 2★ Dáin stuns the Orcs next to him.
+    const fight = createCombat({
+      seed: 3,
+      stage: 2,
+      teams: {
+        A: [{ unitId: 'dain', star: 2, col: 3, row: 3, items: [] }],
+        B: [
+          { unitId: 'lurtz', star: 1, col: 3, row: 3, items: [] },
+          { unitId: 'sharku', star: 1, col: 2, row: 3, items: [] },
+          { unitId: 'ugluk', star: 1, col: 4, row: 3, items: [] },
+        ],
+      },
+    });
+    let stunned = null;
+    for (let i = 0; i < 400 && stunned === null && !fight.isOver(); i++) {
+      fight.step();
+      stunned = fight.state.units.find((u) => u.alive && u.statuses.has('stun')) ?? null;
+    }
+    expect(stunned).not.toBeNull();
+    expect(fighterTip(stunned!, 'Stunned').unit!.statuses).toContainEqual({ icon: 'stun', text: 'Stunned' });
+  });
+
+  it('say three 1★ copies make a 2★ once the fight ends, while they wait on the board', () => {
+    const board = { owned: [1, 1, 1] as const, board: [], gifts: [] };
+    expect(unitTip('sam', undefined, board).unit!.foot).toEqual(['You own 3 · they make a 2★ once the fight ends']);
+    expect(unitTip('sam', undefined, { ...board, owned: [1, 1, 1, 1] }).unit!.foot).toEqual(['You own 4 · 2 more for 2★']);
+    expect(unitTip('sam', undefined, { ...board, owned: [2] }).unit!.foot).toEqual(['You own 1']);
+  });
+
   it('count the caster among allies of its own origin in every unit card', () => {
     // Gothmog is an Orc, so his buff on Orc allies around him includes himself.
     const line = 'Gives itself and Orc allies within 2 hexes +25% Attack Damage for 5s.';

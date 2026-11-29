@@ -306,3 +306,27 @@ describe('what is drawn', () => {
     expect(facing({ x: 1, z: 1 }, { x: 1, z: 1 })).toBeNull();
   });
 });
+
+describe('starting stats', () => {
+  it('keep each unit’s stats as it spawned, for its card, while buffs change them later', () => {
+    const p = new Playback(
+      createCombat({
+        seed: 3,
+        stage: 2,
+        teams: {
+          A: [{ unitId: 'boromir', star: 2, col: 3, row: 3, items: [] }],
+          B: [
+            { unitId: 'lurtz', star: 2, col: 3, row: 3, items: [] },
+            { unitId: 'sharku', star: 2, col: 2, row: 3, items: [] },
+          ],
+        },
+      }),
+    );
+    expect(p.starts.get(0)).toEqual(p.combat.state.units[0]!.stats);
+    const start = { ...p.starts.get(0)! };
+    // Boromir's Horn of Gondor buffs his own Armor; the stats he spawned with stay as they were.
+    for (let i = 0; i < 600 && !p.combat.isOver() && p.combat.state.units[0]!.stats.armor === start.armor; i++) p.step();
+    expect(p.combat.state.units[0]!.stats.armor).toBeGreaterThan(start.armor);
+    expect(p.starts.get(0)).toEqual(start);
+  });
+});

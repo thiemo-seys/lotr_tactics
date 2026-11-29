@@ -56,7 +56,7 @@ showSettings(settings);
 let playback = start();
 hoverUnits(element('view'), scene, (pick) => {
   const unit = pick.kind === 'fight' ? playback.combat.state.units[pick.id] : undefined;
-  return unit?.alive === true ? fighterTip(unit, displayName(unit.unitId), playback.combat.events) : null;
+  return unit?.alive === true ? fighterTip(unit, displayName(unit.unitId), playback.combat.events, playback.starts.get(unit.id)) : null;
 });
 
 element('new-fight').addEventListener('click', () => {
