@@ -4,7 +4,7 @@
 // Gifts under it, as they were in planning while the fight plays (PlayFlow.shownView). A player's
 // row shows their board when clicked. In the compact layout (docs/game-spec.md section 12, Phones and
 // tablets) a trait is its icon and how far it has got, a player their medallion and HP, and the
-// person's Gifts open from a button under the medallions.
+// person's Gifts open from a button at the end of the bottom strip.
 
 import { GIFTS, TRAITS, type PlayerView } from '@lotr-tactics/sim';
 import { ordinal, type PlayFlow, type TrackedTeam } from '../flow.js';
@@ -155,15 +155,21 @@ function playerRow(row: PlayerRow, corruption: number, board: RowBoard | null): 
 let giftsOpen = false;
 
 /**
+ * Opens or closes the compact layout's list of the person's Gifts, from its button at the end of the
+ * bottom strip; whether it is open now.
+ */
+export function toggleGifts(): boolean {
+  giftsOpen = !giftsOpen;
+  document.querySelector('#players .gifts-pop')?.classList.toggle('open', giftsOpen);
+  return giftsOpen;
+}
+
+/**
  * The person's Gifts, each with its tier's icon and what it does when hovered. In the compact layout
- * they are behind a button, which opens and closes them.
+ * they open from a button at the end of the bottom strip (`toggleGifts`).
  */
 function yourGifts(p: PlayerView): HTMLElement[] {
   if (p.gifts.length === 0) return [];
-  const button = el('button', 'btn btn-secondary btn-icon gifts-toggle', icon('brooch'), el('span', 'gifts-count', String(p.gifts.length)));
-  button.type = 'button';
-  button.setAttribute('aria-label', 'Your Gifts');
-  button.setAttribute('aria-expanded', String(giftsOpen));
   const list = el(
     'div',
     `gifts-pop${giftsOpen ? ' open' : ''}`,
@@ -180,10 +186,5 @@ function yourGifts(p: PlayerView): HTMLElement[] {
       }),
     ),
   );
-  button.addEventListener('click', () => {
-    giftsOpen = !giftsOpen;
-    button.setAttribute('aria-expanded', String(giftsOpen));
-    list.classList.toggle('open', giftsOpen);
-  });
-  return [button, list];
+  return [list];
 }
