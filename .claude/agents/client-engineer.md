@@ -31,7 +31,7 @@ You build what players see and touch: the fight viewer (`index.html`) and the pl
   - Avoid allocating in the render loop.
   - Dispose of geometry and materials you remove.
 - **Phones and tablets.** The play page works on desktops, tablets and phones, with a mouse or by touch, landscape only (`game-spec.md` section 12, Phones and tablets). Every change to it has to work on all of them, not only on a desktop:
-  - It fits and can be used at 568 × 320, the smallest phone the spec names, in the compact layout (pages at most 500 CSS pixels tall), as well as at desktop sizes.
+  - It fits and can be used at 568 × 300, the smallest phone screen the spec names, in the compact layout (pages at most 500 CSS pixels tall), as well as at desktop sizes.
   - Anything that hovering or a key does has a way by touch: a tap, a long press, or a button.
   - Touch targets are at least 44 × 44 CSS pixels, and nothing goes under the notch (the safe-area insets).
   - Sizes come from the design system's tokens, with their compact values, rather than one-off media queries.
