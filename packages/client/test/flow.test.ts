@@ -99,11 +99,14 @@ describe('the play flow', () => {
     connection = new LocalConnection(5, { message, closed: () => {} }, { host, autoUpdate: false });
     await flush();
     expect([flow.show.kind, flow.you, flow.inGame]).toEqual(['planning', 0, true]);
+    // No round's results shown yet, so none has cost anything.
+    expect(flow.lastTaken()).toBeNull();
     expect(flow.secondsLeft(host.time)).toBe(Math.ceil(flow.state!.step.ms! / 1000));
 
     let rounds = 0;
     let readies = 0;
     let checked = 0;
+    let hurt = 0;
     // What the last results said the round would do to the person's gold.
     let promised: RoundChange | null = null;
     for (let i = 0; i < 3000 && flow.show.kind !== 'over'; i++) {
@@ -164,6 +167,9 @@ describe('the play flow', () => {
         expect(results.taken).toBe(show.round.damage.find((d) => d.seat === 0)?.amount ?? 0);
         expect(results.change.hp.before - results.change.hp.after).toBe(flow.me().hp > 0 ? results.taken : results.change.hp.before);
         promised = results.change;
+        // The HP tooltip gives what this round, the latest shown, cost.
+        expect(flow.lastTaken()).toBe(results.change.hp.before - results.change.hp.after);
+        hurt += results.change.hp.before > results.change.hp.after ? 1 : 0;
         const before = calls.sent.length;
         flow.update(0, show.until - 1);
         expect(flow.show.kind).toBe('results');
@@ -186,6 +192,8 @@ describe('the play flow', () => {
     expect(rounds).toBeGreaterThan(5);
     expect(readies).toBeGreaterThan(5);
     expect(checked).toBeGreaterThan(5);
+    // Some rounds cost HP, so lastTaken was checked against more than one value.
+    expect(hurt).toBeGreaterThan(0);
     connection.close();
   });
 });
