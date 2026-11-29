@@ -115,6 +115,12 @@ export function streakGold(length: number): number {
   return gold;
 }
 
+/** The bench units the game moves onto the board before a fight: in bench order, as many as the level has room for (section 7.6). */
+export function boardFill(p: Pick<PlayerView, 'bench' | 'board' | 'level'>): OwnedUnit[] {
+  const room = p.level - p.board.filter((u) => u !== null).length;
+  return room <= 0 ? [] : p.bench.filter((u) => u !== null).slice(0, room);
+}
+
 /** The gold the Rings of the Seven on a board bring after a PvP or PvE round (section 9.12). */
 export function ringGold(board: readonly (OwnedUnit | null)[]): number {
   let gold = 0;
@@ -360,11 +366,9 @@ export class Player implements PlayerView {
 
   /** Moves bench units to free board places until the board is full for the level (section 7.6). */
   fillBoard(): void {
-    for (let slot = 0; slot < this.bench.length && this.boardCount() < this.level; slot++) {
-      const unit = this.bench[slot]!;
-      if (unit === null) continue;
+    for (const unit of boardFill(this)) {
       const place = FILL_ORDER.find((p) => unitAt(this, p) === null)!;
-      this.bench[slot] = null;
+      this.bench[this.bench.indexOf(unit)] = null;
       this.setAt(place, unit);
     }
     this.placeWaiting();
