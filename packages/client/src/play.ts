@@ -83,7 +83,8 @@ const scene = new FightScene(view, 'bench');
 const images = preloadImages([...portraitUrls(), ...allItemArtUrls()]);
 const loadProgress = () => addProgress(scene.loadProgress(), images());
 const loadingGate = new LoadingGate();
-const loadingScreen = new LoadingScreen(element('loading'));
+// Everything else on the page is inert under the screen, so neither the pointer nor the keyboard reaches it.
+const loadingScreen = new LoadingScreen(element('loading'), [element('hud'), document.querySelector('main')!, element('player-bar'), element('shop-bar')]);
 let loading = false;
 let connection: Connection | null = null;
 let offline = false;
@@ -200,10 +201,12 @@ requestAnimationFrame(function frame(now) {
     requestAnimationFrame(frame);
     return;
   }
-  const seconds = Math.min((now - last) / 1000, 0.1);
+  const elapsed = (now - last) / 1000;
+  const seconds = Math.min(elapsed, 0.1);
   last = now;
   // A game, or one about to start offline, waits behind the loading screen until loading is done.
-  loading = (pendingSeed !== null || flow.inGame) && !loadingGate.passes(loadProgress(), seconds);
+  // The gate counts real time, so it gives up on time even when frames are slow.
+  loading = (pendingSeed !== null || flow.inGame) && !loadingGate.passes(loadProgress(), elapsed);
   if (!loading && pendingSeed !== null) startOffline(pendingSeed);
   loadingScreen.render(loading ? loadProgress() : null);
   flow.update(seconds, now);
