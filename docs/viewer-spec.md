@@ -41,6 +41,7 @@ packages/client/
   public/items/    one .svg per item, and one per Corruption tier for the One Ring, written by art/items/ and committed, which the item chips show
   public/arenas/   one .glb per arena, built from art/arenas/ and committed (section 3, Arena)
   public/manifest.webmanifest  the play page's web app manifest: landscape, full screen, the name and icons (`game-spec.md` section 12, Phones and tablets)
+  public/icons/    the game's icon, as SVG and rendered to PNG for the manifest and the home screen
   src/
     main.ts        viewer page setup, controls, URL state
     play.ts        play page setup: connections, keys, the frame loop, and which panels show
@@ -55,7 +56,7 @@ packages/client/
     fx.ts          drawing them: one instanced mesh for each kind of piece, made once, and the two lights the effects use
     drawing.ts     when the scene draws a frame, and when pawns swap for their models (no Three.js, no DOM)
     frame-cap.ts   which of the browser's frames run while the frame rate is capped (no Three.js, no DOM)
-    screen.ts      from the page's size, whether it is in portrait and whether it takes the compact layout (no Three.js, no DOM)
+    screen.ts      from the page's size, whether it is in portrait and whether it takes the compact layout, and whether the device is a touch device (no Three.js, no DOM)
     gestures.ts    what a touch is from its pointer events: a tap, a long press, a drag, or two fingers for the camera (no Three.js, no DOM)
     models.ts      loading the models, each file once, and a copy for each unit with its own materials and clips
     stars.ts       which model, scale, label height and colours a star level gets (no Three.js, no DOM)
@@ -90,6 +91,8 @@ packages/client/
       unit-hover.ts  the card for the unit under the pointer in the 3D view
       frame-cap.ts   the button that caps the frame rate, and remembering the choice
       dropdown.ts    a button that opens a list under it (the play page's top-bar menu)
+      touch.ts       fingers' pointer events read by gestures.ts, one touch at a time, handed to tooltips, dragging, the camera and the shop's drawer
+      fullscreen.ts  the Full screen switch, and the landscape lock while full screen
     play/          the play page's parts
       hud-bar.ts      the HUD
       shop-bar.ts     Buy XP, Reroll and Lock, the shop's unit cards with their portraits, the items, Ready on the timer, and selling
@@ -98,7 +101,8 @@ packages/client/
       panels.ts       the Council, the Gift offer, the end, and the fight's banner
       results.ts      a round's results, and their animation of the HP lost and the gold coming in
       menu.ts         the menu and the lobby screen
-      drag.ts         dragging units and items, and what the drop would do
+      drag.ts         dragging units and items, and what the drop would do, by mouse and by touch
+      compact.ts      the portrait cover and the compact layout: moving the overlay's pieces to their compact places, and the room it leaves the board
   test/
 ```
 
@@ -118,7 +122,7 @@ packages/client/
   - Each hex is a stone tile with a bevelled top edge, its top at 0, set in the arena's dark mortar, which shows in the gaps between them. Each is worn stone (tiles.ts): its colour mottled and grained, crossed by a few hairline cracks, darker and chipped towards its edges, with a border carved in from them and pale scuffs, each tile different, worked out in the shader so it needs no image and stays sharp at any zoom (the strengths in look.ts). The tiles are a little translucent (72% opaque), so the paving under them shows through and the board sits in the arena; they are drawn before anything else translucent, such as a fading unit or the drop marker.
   - Team A's half (rows 0–3) and team B's (rows 4–7) are different stone: the half of the side drawn near in pale sandstone, and the other in a darker, redder stone. Each half alternates two shades by column.
   - The bench's tiles are square, of a darker stone, set into the paving in front of the near side.
-- **Camera:** starts behind the near side's back row, looking across the board. The mouse orbits, pans and zooms, within limits (look.ts) that keep it looking down into the arena and never past its edge: at most 60° from straight down, 8 to 24 units from what it looks at, and that point panned along the ground at most 5 from the board's centre. Every view the scene starts with is within them. A double click on the board, off the units, puts the camera back where it started. By touch, one finger off the units turns the camera, two pinch to zoom and pan, and a double tap puts it back. The camera stays where the person puts it: nothing else moves it, from fight to fight or between planning and fights. The play page starts it higher and further back, so the bench in front of the board fits too (`game-spec.md` section 12). In its compact layout, on a phone in landscape, its start is framed for the screen's shape, so the board and the bench fill the room the overlay leaves them, from 568 × 320 to the widest phones (look.ts).
+- **Camera:** starts behind the near side's back row, looking across the board. The mouse orbits, pans and zooms, within limits (look.ts) that keep it looking down into the arena and never past its edge: at most 60° from straight down, 8 to 24 units from what it looks at, and that point panned along the ground at most 5 from the board's centre. Every view the scene starts with is within them. A double click on the board, off the units, puts the camera back where it started. By touch, one finger off the units turns the camera, two pinch to zoom and pan, and a double tap puts it back. The camera stays where the person puts it: nothing else moves it, from fight to fight or between planning and fights. The play page starts it higher and further back, so the bench in front of the board fits too (`game-spec.md` section 12). In its compact layout, on a phone in landscape, its start is framed for the screen's shape, so the board and the bench fill the room the overlay leaves them, from 568 × 300 to the widest phones (look.ts).
   - A fight with team B as the near side is drawn turned half round, so that side stands on the near, pale half. The board is symmetric under the turn.
 
 ### Arena
@@ -453,7 +457,7 @@ How abilities, hits and statuses look: the **punchy** style, chosen on 6 Novembe
   - The current tick, time and overtime.
 - **URL:** the fight settings are kept in the URL hash, for example `#a=full&b=traits&seed=3&stage=2`, so a fight can be shared and reloaded.
 - **Damage meter:** a Damage button next to Log opens and closes the meter (section 8), with a switch between teams A and B, since the viewer takes no side.
-- **Frame rate:** both pages run a frame whenever the browser offers one, as many a second as the screen shows. A 30 fps toggle (in the menu of the play page's top bar, a "30 fps" button next to Log in the viewer) caps them at 30 a second (frame-cap.ts), to spare the GPU and the battery; the browser remembers the choice, for both pages. The cap skips whole frames and the next frame run counts their time, so display time still follows the clock: fights play at the same speed and timers run the same either way. Frames come on a steady grid, a little early allowed, so a 60 Hz screen gets every other frame, and after a long gap the grid starts afresh rather than catching up. It is off by default.
+- **Frame rate:** both pages run a frame whenever the browser offers one, as many a second as the screen shows. A 30 fps toggle (in the menu of the play page's top bar, a "30 fps" button next to Log in the viewer) caps them at 30 a second (frame-cap.ts), to spare the GPU and the battery; the browser remembers the choice, for both pages. The cap skips whole frames and the next frame run counts their time, so display time still follows the clock: fights play at the same speed and timers run the same either way. Frames come on a steady grid, a little early allowed, so a 60 Hz screen gets every other frame, and after a long gap the grid starts afresh rather than catching up. It is off by default, apart from on the play page on a touch device, where it starts on (`game-spec.md` section 12, Phones and tablets).
 - **Event log:** one line per event except moves, with unit names, newest last, coloured by the kind of event, with casts, interrupts, deaths and the end marked. An `interrupt` line names the caster, its ability (from the cast it interrupts) and the unit whose stun interrupted it.
 
 ---
@@ -476,7 +480,7 @@ The parts without Three.js are tested with Vitest:
 - the arena file: within its budget, with its baked occlusion and no normals; the court round the board and bench clear, the band round it low, and nothing under a hex reaching its top (section 3, Arena);
 - the page's size: portrait whenever it is taller than wide, the compact layout at 500 CSS pixels tall and below and not above (screen.ts);
 - touches: a tap, a press held 0.4 seconds as a long press that doesn't tap, a move of 8 CSS pixels as a drag and less as a tap, a second finger turning a press into the camera's and never a tap or a drag, and a cancelled pointer ending the gesture with nothing done (gestures.ts);
-- the camera: every view starts within the limits, the compact layout's planning view among them, with the board and bench inside the room the overlay leaves at 568 × 320 and at 932 × 430, the fog never reaches a unit on the board or the bench, and the whole board and bench are in focus from each view's starting point (look.ts);
+- the camera: every view starts within the limits, the compact layout's planning view among them, with the board and bench inside the room the overlay leaves at 568 × 300 and at 956 × 440 and on phones between, the fog never reaches a unit on the board or the bench, and the whole board and bench are in focus from each view's starting point (look.ts);
 - unit cards (tips.ts, abilities.ts): every unit's card in the shop, its role, traits, stats and ability, a shopper's copies and trait counts, an owned unit's items raising its stats and its traits counted on its owner's board, a fighting unit's bars and the damage it has dealt, a monster's card, and that an ability's parts say the same as its text with each star level's numbers;
 - the portrait files: every unit has one, a square WebP of 384 pixels (section 4, Portraits), and a unit without one gets no portrait's address;
 - the item art files: every item has one, and the One Ring one per Corruption tier (section 2, Item art), each a standalone SVG on the 64-unit grid whose `url(#…)` references resolve within it, all different, with nothing else in `public/items/`;

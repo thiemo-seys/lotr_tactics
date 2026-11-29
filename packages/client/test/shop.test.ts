@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BENCH_FULL, UNITS } from '@lotr-tactics/sim';
-import { saleOffer, shopBuy, shopMark } from '../src/shop.js';
+import { ShopDrawer, saleOffer, shopBuy, shopMark } from '../src/shop.js';
 
 describe('shop cards', () => {
   it('mark a unit the person has, and glow when buying it makes a 2★ at once', () => {
@@ -37,5 +37,37 @@ describe('the sale offered while a unit is dragged', () => {
 
   it("offers nothing when the rules don't allow the sale", () => {
     expect(saleOffer({ unitId: 'merry', star: 1 }, { ok: false, reason: 'Units on the board are fighting.' })).toBeNull();
+  });
+});
+
+describe('the shop drawer', () => {
+  it('opens at the start of each planning step, and stays open while the person buys', () => {
+    const drawer = new ShopDrawer();
+    expect(drawer.open).toBe(false);
+    drawer.step('1-1');
+    expect(drawer.open).toBe(true);
+    // Every frame of the same planning step, buying among them, leaves it as it is.
+    drawer.step('1-1');
+    expect(drawer.open).toBe(true);
+    drawer.close();
+    drawer.step('1-1');
+    expect(drawer.open).toBe(false);
+    // The fights, and then the next round's planning, which opens it again.
+    drawer.step(null);
+    expect(drawer.open).toBe(false);
+    drawer.step('1-2');
+    expect(drawer.open).toBe(true);
+  });
+
+  it('opens and closes on its button, and closes on a tap on the board or a unit to sell', () => {
+    const drawer = new ShopDrawer();
+    drawer.step(null);
+    drawer.toggle();
+    expect(drawer.open).toBe(true);
+    drawer.toggle();
+    expect(drawer.open).toBe(false);
+    drawer.toggle();
+    drawer.close();
+    expect(drawer.open).toBe(false);
   });
 });
