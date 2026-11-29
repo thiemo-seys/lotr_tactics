@@ -36,7 +36,7 @@ export interface MoveEvent {
  * A dash, leap or charge, emitted when its destination is chosen and claimed (section 10.4): at the
  * cast for an ability's, right after the `cast` event, or at tick 0 for a Burglar leap or Rider
  * charge. The unit's hex becomes `to` on `departTick`, and it arrives on `arriveTick`. If the
- * caster dies before `departTick`, it never sets off.
+ * caster dies before `departTick`, or its cast is interrupted (`InterruptEvent`), it never sets off.
  */
 export interface DashEvent {
   readonly type: 'dash';
@@ -143,7 +143,8 @@ export interface CastAim {
 /**
  * A unit casts its ability (section 10.6). Its targets and areas are locked now; the effects land
  * from `releaseTick`, the end of the wind-up, on the `landTick`s of `aims`, and the caster acts
- * again on `readyTick`. Delayed steps come later and have no aim.
+ * again on `readyTick`. Delayed steps come later and have no aim. If an `interrupt` event for it
+ * comes before `releaseTick`, none of this holds and nothing of the cast happens.
  */
 export interface CastEvent {
   readonly type: 'cast';
@@ -154,6 +155,23 @@ export interface CastEvent {
   readonly releaseTick: number;
   readonly readyTick: number;
   readonly aims: readonly CastAim[];
+}
+
+/**
+ * A stun took hold on a caster in its wind-up and interrupted the cast (section 10.6, Interrupts),
+ * right after that stun's `status` event. Nothing of the cast on `castTick` happens: its
+ * `releaseTick`, `readyTick` and `aims`, and the `dash` event of its dash or charge, no longer hold,
+ * and the caster's mana is back at max.
+ */
+export interface InterruptEvent {
+  readonly type: 'interrupt';
+  readonly tick: number;
+  /** The caster. */
+  readonly unit: number;
+  /** The source of the stun that interrupted it. */
+  readonly source: number;
+  /** The tick of the `cast` event it interrupts. */
+  readonly castTick: number;
 }
 
 /** A status starts, or a stun, stun immunity or untargetable is extended. */
@@ -193,6 +211,7 @@ export type CombatEvent =
   | HealEvent
   | ShieldEvent
   | CastEvent
+  | InterruptEvent
   | StatusEvent
   | DeathEvent
   | EndEvent;
