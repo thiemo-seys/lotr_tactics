@@ -7,7 +7,7 @@ import { plural } from '../hud.js';
 import { GIFT_TIER_ICONS, TRAIT_ICONS } from '../icons.js';
 import { TIER_NAMES, giftEffects } from '../gifts.js';
 import { medal } from '../players.js';
-import { actionTip, unitTip } from '../tips.js';
+import { actionTip, shopperOf, unitTip } from '../tips.js';
 import { itemChip, ringChip, traitTag } from '../ui/chips.js';
 import { el, icon, rebuild, setEnabled, setText, show } from '../ui/dom.js';
 import { setTip } from '../ui/tooltip.js';
@@ -62,7 +62,7 @@ function councilCard(flow: PlayFlow, option: CouncilOptionView, corruption: numb
   );
   card.setAttribute('aria-label', `${def.name} with ${option.item === null ? 'the One Ring' : ITEMS[option.item].name}${taken ? `, taken by ${flow.seatName(option.pickedBy!)}` : ''}`);
   setEnabled(card, pick !== null);
-  setTip(card, unitTip(option.unitId, taken ? { text: `Taken by ${flow.seatName(option.pickedBy!)}.`, reason: true } : undefined));
+  setTip(card, () => unitTip(option.unitId, taken ? { text: `Taken by ${flow.seatName(option.pickedBy!)}.`, reason: true } : undefined, shopperOf(flow.me(), option.unitId)));
   if (pick !== null) card.addEventListener('click', pick);
   return card;
 }

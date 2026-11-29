@@ -1,6 +1,6 @@
 import { MONSTERS, UNITS, type Star, type UnitId } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
-import { describeAbility } from '../src/abilities.js';
+import { abilityParts, describeAbility, type AbilityPart } from '../src/abilities.js';
 
 const at = (id: UnitId, star: Star = 1, abilityPower = 100) => describeAbility(UNITS[id].ability, { cost: UNITS[id].cost, star, abilityPower, origin: UNITS[id].origin });
 
@@ -60,5 +60,37 @@ describe('ability text', () => {
     for (const monster of Object.values(MONSTERS)) {
       if (monster.ability !== undefined) expect(describeAbility(monster.ability, { cost: monster.cost, star: 1, abilityPower: 100 }).join('')).not.toMatch(/undefined|NaN/);
     }
+  });
+});
+
+describe('ability parts', () => {
+  const text = (line: readonly AbilityPart[]) => line.map((p) => ('text' in p ? p.text : p.value)).join('');
+
+  it('say the same as the ability text, for every unit at every star level', () => {
+    for (const id of Object.keys(UNITS) as UnitId[]) {
+      const def = UNITS[id];
+      for (const star of [1, 2, 3] as const) {
+        const caster = { cost: def.cost, star, abilityPower: 130, origin: def.origin };
+        expect(abilityParts(def.ability, caster).map(text)).toEqual(describeAbility(def.ability, caster));
+      }
+    }
+  });
+
+  it('give a number that grows with the star level its value at each level, and its damage type', () => {
+    const caster = { cost: UNITS.gimli.cost, star: 2 as Star, abilityPower: 100, origin: UNITS.gimli.origin };
+    const [hit, shield] = abilityParts(UNITS.gimli.ability, caster);
+    expect(hit).toEqual([{ text: 'Deals ' }, { value: '405', stars: ['270', '405', '608'], damage: 'physical' }, { text: ' physical damage to adjacent enemies.' }]);
+    expect(shield).toContainEqual({ value: '338', stars: ['225', '338', '506'] });
+    // The 4s doesn't change with the star level.
+    expect(shield).toContainEqual({ value: '4' });
+    const gandalf = abilityParts(UNITS.gandalf.ability, { cost: 5, star: 1, abilityPower: 100, origin: 'istari' })[0]!;
+    expect(gandalf).toContainEqual({ value: '400', stars: ['400', '600', '900'], damage: 'magic' });
+    expect(gandalf).toContainEqual({ value: '2' });
+  });
+
+  it('leave out the star levels when asked, as for a monster', () => {
+    const ability = UNITS.gimli.ability;
+    const parts = abilityParts(ability, { cost: 3, star: 1, abilityPower: 100 }, false).flat();
+    expect(parts.some((p) => 'stars' in p)).toBe(false);
   });
 });

@@ -1,6 +1,11 @@
 import { COMPONENTS, GIFT_IDS, ITEM_IDS, UNITS, baseStats, createCombat, type UnitId } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
-import { actionTip, fighterTip, giftTip, itemTip, ownedUnitTip, ringTip, traitTip, unitTip } from '../src/tips.js';
+import type { AbilityPart } from '../src/abilities.js';
+import { meterRows } from '../src/meter.js';
+import { ROLES, actionTip, fighterTip, giftTip, itemTip, ownedUnitTip, ringTip, shopperOf, traitTip, unitTip } from '../src/tips.js';
+
+/** An ability's lines as plain sentences. */
+const text = (lines: readonly (readonly AbilityPart[])[]) => lines.map((line) => line.map((p) => ('text' in p ? p.text : p.value)).join(''));
 
 describe('tooltips', () => {
   it('lay out items: recipe, stats and effect from the item data', () => {
@@ -53,52 +58,98 @@ describe('tooltips', () => {
     expect(traitTip('hobbit', { count: 1, level: null, tone: null }, null, units).units).toEqual(units);
   });
 
-  it('describe units by cost, traits and ability', () => {
+  it('describe units by cost, role, traits and ability, in the shop', () => {
     for (const id of Object.keys(UNITS) as UnitId[]) {
+      const def = UNITS[id];
       const tip = unitTip(id);
-      expect(tip.tone).toBe(`cost-${UNITS[id].cost}`);
-      expect(tip.traits).toEqual([UNITS[id].origin, ...UNITS[id].classes]);
-      expect(tip.ability!.name).toBe(UNITS[id].ability.name);
-      expect(tip.ability!.lines.length).toBeGreaterThan(0);
-      expect(tip.stats!.every((s) => !s.includes('NaN'))).toBe(true);
+      const card = tip.unit!;
+      expect(tip.tone).toBe(`cost-${def.cost}`);
+      expect(card).toMatchObject({ portrait: id, name: def.name, role: ROLES[def.classes[0]!], star: 1, cost: def.cost, ring: null, items: [], foot: [] });
+      expect(card.livery).toMatch(/^#[0-9a-f]{6}$/);
+      expect(card.traits.map((t) => t.trait)).toEqual([def.origin, ...def.classes]);
+      expect(card.main.map((s) => s.label)).toEqual(['Health', 'Attack', 'Atk speed', 'Range']);
+      expect(card.ability!.name).toBe(def.ability.name);
+      expect(card.ability!.lines.length).toBeGreaterThan(0);
+      expect(JSON.stringify(tip)).not.toMatch(/NaN|undefined/);
     }
+    const legolas = unitTip('legolas').unit!;
+    expect(legolas.main.map((s) => s.value)).toEqual(['653', '67', '0.75', '4']);
+    expect(legolas.ability!.mana).toEqual({ now: 0, max: 60 });
+    expect(legolas.ability!.lines[0]).toContainEqual({ value: '105', stars: ['105', '158', '236'], damage: 'physical' });
+    expect(unitTip('gimli').unit!.main[3]).toEqual({ label: 'Range', value: 'Melee', change: null });
+  });
+
+  it('tell a shopper the copies they own and what buying adds to their traits', () => {
+    const elf = { id: 1, unitId: 'haldir', star: 1, items: [] } as const;
+    const shopper = { owned: [1, 1] as const, board: [elf, null], gifts: [] };
+    const card = unitTip('legolas', undefined, shopper).unit!;
+    expect(card.foot).toEqual(['You own 2 · 1 more for 2★']);
+    expect(card.traits[0]).toMatchObject({ trait: 'elf', count: '1→2', reaches: true });
+    expect(card.traits[1]).toMatchObject({ trait: 'archer', count: '1→2', reaches: true });
+    // A unit already on the board adds nothing to its traits.
+    const again = unitTip('haldir', undefined, { owned: [1], board: [elf], gifts: [] }).unit!;
+    expect(again.traits[0]).toMatchObject({ count: '1', reaches: false });
+    expect(again.foot).toEqual(['You own 1 · 2 more for 2★']);
+    expect(shopperOf({ board: [elf], bench: [{ ...elf, id: 2, star: 2 }], gifts: [] }, 'haldir').owned).toEqual([1, 2]);
   });
 
   it('show an owned unit at its star level with its items, and its ability at that level', () => {
-    const plain = ownedUnitTip({ id: 1, unitId: 'gimli', star: 2, items: [] });
+    const plain = ownedUnitTip({ id: 1, unitId: 'gimli', star: 2, items: [] }).unit!;
     const base = baseStats(UNITS.gimli, 2);
-    expect(plain).toMatchObject({ title: 'Gimli', subtitle: '2★ · 3-cost unit', tone: 'cost-3', body: [] });
-    expect(plain.stats![0]).toBe(`${base.maxHealth} Health`);
-    expect(plain.ability!.lines).toEqual(['Deals 405 physical damage to adjacent enemies.', 'Gains a 338 shield for 4s.']);
-    const armed = ownedUnitTip({ id: 1, unitId: 'gimli', star: 2, items: ['mail'] }, 3);
-    expect(armed.stats![3]).not.toBe(plain.stats![3]);
-    expect(armed.body!.map((l) => l.text)).toEqual(['Bears the One Ring, at Corruption 3.']);
+    expect(plain).toMatchObject({ name: 'Gimli', star: 2, cost: 3, role: 'Tank', ring: null, foot: [] });
+    expect(plain.main[0]).toEqual({ label: 'Health', value: base.maxHealth.toLocaleString('en-US'), change: null });
+    expect(text(plain.ability!.lines)).toEqual(['Deals 405 physical damage to adjacent enemies.', 'Gains a 338 shield for 4s.']);
+    expect(plain.ability!.mana).toEqual({ now: base.startMana, max: base.maxMana });
+    const armed = ownedUnitTip({ id: 1, unitId: 'gimli', star: 2, items: ['mail'] }, 3).unit!;
+    expect(armed.more[0]).toMatchObject({ label: 'Armor', change: 'up' });
+    expect(armed.items).toEqual(['mail']);
+    expect(armed).toMatchObject({ ring: 3, foot: ['Bears the One Ring, at Corruption 3.'] });
+    const dwarves = [
+      { id: 1, unitId: 'gimli', star: 2, items: [] },
+      { id: 2, unitId: 'dain', star: 1, items: [] },
+    ] as const;
+    const counted = ownedUnitTip(dwarves[0], null, { board: dwarves, gifts: [] }).unit!;
+    expect(counted.traits[0]).toMatchObject({ trait: 'dwarf', count: '2', tone: 'bronze' });
+    expect(counted.traits[1]).toMatchObject({ trait: 'guardian', count: '2' });
   });
 
-  it('show a fighting unit as it is now', () => {
+  it('show a fighting unit as it is now, with what it has dealt and taken', () => {
     const combat = createCombat({
       seed: 1,
       stage: 2,
       teams: { A: [{ unitId: 'gimli', star: 1, col: 3, row: 3, items: [] }], B: [{ unitId: 'goblin', star: 1, col: 3, row: 3, items: [] }] },
     });
+    for (let i = 0; i < 60 && !combat.isOver(); i++) combat.step();
     const [gimli, goblin] = combat.state.units;
-    const tip = fighterTip(gimli!, 'Gimli');
-    expect(tip.stats![0]).toBe(`${gimli!.health}/${gimli!.stats.maxHealth} Health`);
-    expect(tip.ability!.name).toBe('And my axe!');
-    expect(fighterTip(goblin!, 'Moria goblin')).toMatchObject({ subtitle: 'Monster' });
+    const card = fighterTip(gimli!, 'Gimli', combat.events).unit!;
+    expect(card.vitals).toEqual({
+      health: Math.ceil(gimli!.health),
+      maxHealth: Math.round(gimli!.stats.maxHealth),
+      shield: Math.round(gimli!.statuses.shield),
+      mana: Math.floor(gimli!.mana),
+      maxMana: gimli!.base.maxMana,
+    });
+    expect(card.main.map((s) => s.label)).toEqual(['Attack', 'Atk speed', 'Ability pw.', 'Range']);
+    expect(card.ability!.name).toBe('And my axe!');
+    const dealt = meterRows(combat.events, 'A', 'dealt')[0]!.total;
+    expect(card.foot[0]).toContain(`${Math.round(dealt).toLocaleString('en-US')} dealt`);
+    // Without the fight's events there is nothing to tally.
+    expect(fighterTip(gimli!, 'Gimli').unit!.foot).toEqual([]);
+    const monster = fighterTip(goblin!, 'Moria goblin').unit!;
+    expect(monster).toMatchObject({ role: 'Monster', star: null, cost: null, portrait: null, traits: [] });
   });
 
   it('count the caster among allies of its own origin in every unit card', () => {
     // Gothmog is an Orc, so his buff on Orc allies around him includes himself.
     const line = 'Gives itself and Orc allies within 2 hexes +25% Attack Damage for 5s.';
-    expect(unitTip('gothmog').ability!.lines).toContain(line);
-    expect(ownedUnitTip({ id: 1, unitId: 'gothmog', star: 1, items: [] }).ability!.lines).toContain(line);
+    expect(text(unitTip('gothmog').unit!.ability!.lines)).toContain(line);
+    expect(text(ownedUnitTip({ id: 1, unitId: 'gothmog', star: 1, items: [] }).unit!.ability!.lines)).toContain(line);
     const combat = createCombat({
       seed: 1,
       stage: 2,
       teams: { A: [{ unitId: 'gothmog', star: 1, col: 3, row: 3, items: [] }], B: [{ unitId: 'goblin', star: 1, col: 3, row: 3, items: [] }] },
     });
-    expect(fighterTip(combat.state.units[0]!, 'Gothmog').ability!.lines).toContain(line);
+    expect(text(fighterTip(combat.state.units[0]!, 'Gothmog').unit!.ability!.lines)).toContain(line);
   });
 
   it('give a disabled action its reason', () => {

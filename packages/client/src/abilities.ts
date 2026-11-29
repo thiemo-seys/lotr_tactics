@@ -14,6 +14,7 @@ import {
   type AbilityStep,
   type BuffStat,
   type Cost,
+  type DamageType,
   type Effect,
   type OriginId,
   type Selector,
@@ -326,4 +327,51 @@ function upperFirst(text: string): string {
 
 function lowerFirst(text: string): string {
   return text.charAt(0).toLowerCase() + text.slice(1);
+}
+
+/** A piece of an ability's sentence: plain words, or a number, bold on the card. */
+export type AbilityPart =
+  | { readonly text: string }
+  | {
+      /** The number at the caster's star level. */
+      readonly value: string;
+      /** The number at 1★, 2★ and 3★, when it changes with the star level. */
+      readonly stars?: readonly [string, string, string];
+      /** The kind of damage the number deals, if it is damage. */
+      readonly damage?: DamageType;
+    };
+
+const NUMBER = /\d+(?:\.\d+)?%?/g;
+const DAMAGE_AFTER = /^ (physical|magic|true) damage/;
+
+/**
+ * What an ability does, as `describeAbility` says it, cut into words and numbers for a unit card:
+ * a number that changes with the star level carries its value at each level, at the caster's Ability
+ * Power, and a damage number says what kind. Without a star level, such as for a monster, numbers
+ * carry only their value.
+ */
+export function abilityParts(ability: AbilityDef, caster: Caster, byStar = true): AbilityPart[][] {
+  const lines = describeAbility(ability, caster);
+  const others = byStar ? ([1, 2, 3] as const).map((star) => describeAbility(ability, { ...caster, star })) : null;
+  return lines.map((line, i) => {
+    const words = line.split(NUMBER);
+    const numbers = line.match(NUMBER) ?? [];
+    // Each star level's line, if it is the same sentence with other numbers.
+    const levels = others?.map((lines) => lines[i] ?? '');
+    const per = levels?.every((l) => l.split(NUMBER).join('|') === words.join('|')) === true ? levels.map((l) => l.match(NUMBER) ?? []) : null;
+    const parts: AbilityPart[] = [];
+    words.forEach((text, w) => {
+      if (text !== '') parts.push({ text });
+      const value = numbers[w];
+      if (value === undefined) return;
+      const stars = per === null ? null : ([per[0]![w]!, per[1]![w]!, per[2]![w]!] as const);
+      const damage = DAMAGE_AFTER.exec(words[w + 1] ?? '')?.[1] as DamageType | undefined;
+      parts.push({
+        value,
+        ...(stars === null || (stars[0] === stars[1] && stars[1] === stars[2]) ? {} : { stars }),
+        ...(damage === undefined ? {} : { damage }),
+      });
+    });
+    return parts;
+  });
 }

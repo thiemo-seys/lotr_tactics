@@ -160,7 +160,7 @@ function open(element: Element): void {
   if (current !== null && current !== element) current.removeAttribute('aria-describedby');
   current = element;
   element.setAttribute('aria-describedby', 'tooltip');
-  card.className = `tip-card${tip.tone === undefined ? '' : ` tone-${tip.tone}`}`;
+  card.className = `tip-card${tip.tone === undefined ? '' : ` tone-${tip.tone}`}${tip.unit === undefined ? '' : ' unit'}`;
   card.replaceChildren(...render(tip));
   shownKey = live.has(element) ? JSON.stringify(tip) : '';
   card.hidden = false;
