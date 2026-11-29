@@ -211,6 +211,13 @@ export interface FightGold {
   readonly rings: number;
 }
 
+/** A fight decided on screen whose gold isn't paid yet: its gold, and whether the game goes on after its round. */
+export interface DecidedFight {
+  readonly gold: FightGold;
+  /** More than one player is left after the round, so there is a next round. */
+  readonly goesOn: boolean;
+}
+
 /**
  * The gold a player has coming by the start of the next round (game-spec.md sections 8.1 and 9.4):
  * the fight's gold, while this round's fight is still to be paid, then the next round's interest,
@@ -218,11 +225,14 @@ export interface FightGold {
  * Council. Before the fight is decided, the fight's gold is worked out from the round: win and
  * streak gold in PvP, loot in PvE, the Seven's gold in both, with a column for a win and one for a
  * loss in PvP, since a draw counts as a loss. Once it is decided and not yet paid, `decided` gives
- * it from the round's report, in one column: the view's streak then already counts the fight.
+ * it from the round's report, in one column: the view's streak then already counts the fight. If
+ * that round ends the game, no interest or base income comes.
  * Null for a player who is out, or knocked out by the fight on show, with nothing more coming.
  */
-export function incomeView(p: PlayerView, at: RoundAt, decided: FightGold | null = null): IncomeView | null {
+export function incomeView(p: PlayerView, at: RoundAt, fight: DecidedFight | null = null): IncomeView | null {
   if (!stillIn(p, at)) return null;
+  const decided = fight?.gold ?? null;
+  const goesOn = fight?.goesOn ?? true;
   const fighting = at.type !== 'council' && (at.phase === 'planning' || at.phase === 'fight');
   const outcomes: readonly ('win' | 'loss' | null)[] = fighting && decided === null && at.type === 'pvp' ? ['win', 'loss'] : [null];
   // The Seven pay for the board as the fight leaves it, after the game fills it from the bench.
@@ -234,7 +244,7 @@ export function incomeView(p: PlayerView, at: RoundAt, decided: FightGold | null
   );
   const fights = outcomes.map((_, i) => win[i]! + streak[i]! + loot + rings);
   const [stage, round] = nextRound(at.stage, at.round);
-  const pays = roundType(stage, round) !== 'council';
+  const pays = goesOn && roundType(stage, round) !== 'council';
   const interest = fights.map((gold) => (pays ? interestOn(p.gold + gold, p.gifts) : 0));
   const base = pays ? baseIncome(stage, round) : 0;
   const rows: IncomeRow[] = [
@@ -249,7 +259,7 @@ export function incomeView(p: PlayerView, at: RoundAt, decided: FightGold | null
     columns: outcomes.map((o) => (o === 'win' ? 'Win' : o === 'loss' ? 'Loss' : 'Gold')),
     rows: rows.filter((r) => r.amounts.some((a) => a > 0)),
     totals: fights.map((gold, i) => gold + interest[i]! + base),
-    note: pays ? null : `No interest or base income: round ${stage}-${round} is a Council.`,
+    note: pays ? null : goesOn ? `No interest or base income: round ${stage}-${round} is a Council.` : 'No interest or base income: the game ends with this round.',
     interest: interestSteps(p),
   };
 }
@@ -275,14 +285,14 @@ export function streakSteps(streak: Streak): StepsView {
 }
 
 /**
- * What the HP tooltip adds: the HP the last round whose results the person saw cost them, and what
- * losing the next fight costs (design.md section 9: stage damage plus the enemy's survivors by
+ * What the HP tooltip adds: the HP the last round whose results the person saw cost them, and, if
+ * there is a next fight (`goesOn`), what losing it costs (design.md section 9: stage damage plus the enemy's survivors by
  * their stars).
  */
-export function healthLines(p: PlayerView, at: RoundAt, lastTaken: number | null): string[] {
+export function healthLines(p: PlayerView, at: RoundAt, lastTaken: number | null, goesOn = true): string[] {
   const lines: string[] = [];
   if (lastTaken !== null) lines.push(lastTaken > 0 ? `Last round cost you ${plural(lastTaken, 'HP', 'HP')}.` : 'Last round cost you no HP.');
-  if (stillIn(p, at)) {
+  if (stillIn(p, at) && goesOn) {
     const [stage] = at.type === 'council' ? nextRound(at.stage, at.round) : [at.stage];
     const damage = stageDamage(stage);
     const low = SURVIVOR_DAMAGE[0];
