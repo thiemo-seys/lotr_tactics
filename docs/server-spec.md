@@ -65,7 +65,7 @@ packages/server/
     protocol.ts    message types, and checking messages from clients
     view.ts        what a seat sees of the game and of a round
     match.ts       one game: steps, timers, bots and Ready votes
-    lobby.ts       one lobby: seats, host, start, connections
+    lobby.ts       one lobby: seats, lobby host, start, connections
     lobbies.ts     every lobby on a server: codes, joining, closing idle lobbies
     server.ts      the Node server: HTTP, static files and WebSockets
     main.ts        reads PORT and starts the server
@@ -263,8 +263,8 @@ The play page (`game-spec.md` section 12) talks to a `Connection`. The connectio
   - Leave.
 - **The game** works as it does offline, but it follows the server's steps and timers:
   - Ready sends `ready` and shows how many others are still planning.
-  - After a fight and its results, the client sends `ready` and waits for the next step. Skipping the fight brings the results forward. The person can shop until the next step starts.
-  - If the next step starts before the client has finished showing the fight, it moves on to the new step at once.
+  - After a fight and its results, the client sends `ready` and waits for the next match step. Skipping the fight brings the results forward. The person can shop until the next match step starts.
+  - If the next match step starts before the client has finished showing the fight, it moves on to the new match step at once.
   - Names come from the lobby. The players list shows bots, and people who are disconnected.
 - **Offline:** a `LocalConnection` creates a lobby in the page, with one person called You, and starts it at once. Its `Host` uses the browser's clock. With nobody else in the game, Ready and skipping end steps at once, so it plays like the old offline game.
 - **Reconnecting:**
