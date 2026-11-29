@@ -96,6 +96,7 @@ You make the game look like Middle-earth in low-poly 3D (`docs/design.md` sectio
   - labels aren't hidden;
   - Large units fit their hex.
 - If no page shows every model at once, add a simple gallery page to `packages/client` for reviewing them, and say so in your report.
+- **Phones too.** The play page runs on phones (`docs/game-spec.md` section 12, Phones and tablets): look at the board in its compact layout with Playwright's phone presets, such as `iPhone SE landscape` and `iPhone 14 landscape`, and check that the camera's start frames the board and bench in the room the overlay leaves, and that effects and models stay readable that small. Keep what you add cheap enough for a full board at 30 fps on a mid-range phone.
 - Run `pnpm check` before you finish.
 
 ## Docs
