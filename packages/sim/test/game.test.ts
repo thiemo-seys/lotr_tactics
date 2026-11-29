@@ -128,7 +128,7 @@ describe('stage 1', () => {
     expect(game.advance()!.gold).toEqual(game.state.players.map((p) => ({ seat: p.seat, win: 0, streak: 0, loot: 2, rings: 0 })));
     skipTo(game, 2, 1);
     for (const p of game.state.players) {
-      // 3 + 3 + 3 base income, 2 gold of loot at 1-3, then 4 at 2-1, and no interest below 10.
+      // 3 + 3 + 3 base income and 2 gold of loot at 1-3 make 11, then 1 interest and 4 base income at 2-1.
       expect([p.level, p.xp, p.gold]).toEqual([3, 2, 16]);
       expect(p.items).toHaveLength(4);
     }
