@@ -1,16 +1,20 @@
 import type { Host } from '@lotr-tactics/server';
-import type { Action, OwnedUnit, PlayerView, Star } from '@lotr-tactics/sim';
+import { simulateCombat, type Action, type CombatEvent, type OwnedUnit, type PlayerView, type Star } from '@lotr-tactics/sim';
 import { afterEach, describe, expect, it } from 'vitest';
+import { fightBoards } from '../src/boards.js';
 import { LocalConnection } from '../src/connection.js';
 import { PlayFlow } from '../src/flow.js';
 import {
   CUES,
   DEFAULT_SOUND,
+  FIGHT_CUES,
+  FightSounds,
   SoundWatch,
   TICK_FROM,
   actionCue,
   cue,
   cueLength,
+  fightCue,
   listen,
   musicFor,
   note,
@@ -227,6 +231,69 @@ describe('the sounds that follow the game', () => {
     watch.hear(hearing({ step: 'menu', me: null, secondsLeft: null }));
     watch.hear(hearing({ step: 'results' }));
     expect(watch.hear(hearing({ step: 'over', me: out, secondsLeft: null }))).toEqual(['knockedOut']);
+  });
+});
+
+describe('sounds in fights', () => {
+  const heal = (fromAbility: boolean): CombatEvent => ({ type: 'heal', tick: 5, source: 0, target: 1, amount: 40, fromAbility });
+  const shield = (fromAbility: boolean): CombatEvent => ({ type: 'shield', tick: 5, source: 0, target: 1, amount: 40, expiresTick: 50, fromAbility });
+  const status = (kind: Extract<CombatEvent, { type: 'status' }>['status'], fromAbility: boolean): CombatEvent => ({
+    type: 'status',
+    tick: 5,
+    source: 0,
+    target: 1,
+    status: kind,
+    stat: kind === 'buff' ? 'armor' : kind === 'reduce' ? 'magicResist' : null,
+    value: kind === 'slow' || kind === 'reduce' || kind === 'buff' ? 20 : null,
+    expiresTick: 50,
+    fromAbility,
+  });
+  const STATUSES = ['stun', 'stunImmune', 'untargetable', 'slow', 'reduce', 'buff'] as const;
+
+  it('sound the heals, shields and statuses an ability gives, with stun immunity as a buff', () => {
+    expect(fightCue(heal(true))).toBe('heal');
+    expect(fightCue(shield(true))).toBe('shield');
+    expect(STATUSES.map((kind) => fightCue(status(kind, true)))).toEqual(['stun', 'buff', 'untargetable', 'slow', 'reduce', 'buff']);
+    for (const name of Object.values(FIGHT_CUES)) expect(CUES[name], name).toBeDefined();
+  });
+
+  it('keep silent for those from traits, items, Gifts and the One Ring, and for attacks and the rest', () => {
+    expect(fightCue(heal(false))).toBeNull();
+    expect(fightCue(shield(false))).toBeNull();
+    for (const kind of STATUSES) expect(fightCue(status(kind, false)), kind).toBeNull();
+    const others: CombatEvent[] = [
+      { type: 'attack', tick: 1, unit: 0, target: 1, ranged: false, hitTick: 8 },
+      { type: 'damage', tick: 8, source: 0, target: 1, amount: 50, absorbed: 0, damageType: 'physical', crit: true, kind: 'attack' },
+      { type: 'dodge', tick: 8, unit: 1, source: 0 },
+      { type: 'damage', tick: 9, source: 0, target: 1, amount: 90, absorbed: 0, damageType: 'magic', crit: false, kind: 'item' },
+    ];
+    for (const event of others) expect(fightCue(event), event.type).toBeNull();
+  });
+
+  it('are short and quiet, under the interface’s', () => {
+    for (const name of new Set(Object.values(FIGHT_CUES))) {
+      expect(cueLength(CUES[name]), name).toBeLessThanOrEqual(0.6);
+      for (const tone of CUES[name].tones) expect(tone.gain, name).toBeLessThanOrEqual(12);
+      expect(CUES[name].duck, name).toBeUndefined();
+    }
+  });
+
+  it('play as the fight’s events come, each sound once in a frame, and start again with the next fight', () => {
+    const sounds = new FightSounds();
+    const events: CombatEvent[] = [heal(true), heal(true), status('reduce', true), status('reduce', true)];
+    expect(sounds.hear(events)).toEqual(['heal', 'reduce']);
+    expect(sounds.hear(events)).toEqual([]);
+    events.push(shield(false), status('stun', true));
+    expect(sounds.hear(events)).toEqual(['stun']);
+    expect(sounds.hear(null)).toEqual([]);
+    expect(sounds.hear(events)).toEqual(['heal', 'reduce', 'stun']);
+  });
+
+  it('come only from what a real fight’s abilities give', () => {
+    const { events } = simulateCombat({ seed: 3, stage: 3, teams: fightBoards('random', 'random', 3) });
+    const sounded = events.filter((e) => fightCue(e) !== null);
+    expect(sounded.length).toBeGreaterThan(0);
+    for (const e of sounded) expect('fromAbility' in e && e.fromAbility).toBe(true);
   });
 });
 

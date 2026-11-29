@@ -2,7 +2,7 @@
 // does and what the game shows, how each is made from tones and noise, which music track goes with
 // each step, and the settings. No DOM and no Web Audio, so it can be tested; audio.ts plays it.
 
-import { ownedUnits, type Action, type Place, type PlayerView } from '@lotr-tactics/sim';
+import { ownedUnits, type Action, type CombatEvent, type Place, type PlayerView } from '@lotr-tactics/sim';
 import type { Show } from './flow.js';
 
 /** The interface's sounds. */
@@ -34,7 +34,15 @@ export type Cue =
   | 'hurt'
   | 'coin'
   | 'knockedOut'
-  | 'champion';
+  | 'champion'
+  // In fights, for what an ability gives (FIGHT_CUES).
+  | 'heal'
+  | 'shield'
+  | 'stun'
+  | 'slow'
+  | 'buff'
+  | 'reduce'
+  | 'untargetable';
 
 /** The music: calm out of fights, battle in them. */
 export type Track = 'calm' | 'battle';
@@ -273,6 +281,56 @@ export const CUES: Readonly<Record<Cue, CueSound>> = {
       ...bell('G6', 0.62, 6, 1.4),
     ],
   },
+
+  // In fights: soft, short and under the interface's sounds, since a fight has many of them.
+  heal: {
+    tones: [
+      { wave: 'sine', hz: note('A5'), attack: 0.02, decay: 0.35, gain: 9 },
+      { wave: 'sine', hz: note('E6'), at: 0.07, attack: 0.02, decay: 0.4, gain: 8 },
+      { wave: 'sine', hz: note('A6'), at: 0.07, attack: 0.02, decay: 0.25, gain: 3 },
+      { wave: 'noise', hz: 6000, q: 1, attack: 0.06, decay: 0.3, gain: 4 },
+    ],
+  },
+  shield: {
+    tones: [
+      { wave: 'sine', hz: 880, to: 1320, attack: 0.03, decay: 0.35, gain: 9 },
+      { wave: 'sine', hz: 1760, to: 2640, attack: 0.03, decay: 0.25, gain: 4 },
+      { wave: 'noise', hz: 7000, q: 3, attack: 0.04, decay: 0.3, gain: 6 },
+    ],
+  },
+  stun: {
+    tones: [
+      { wave: 'noise', hz: 3000, q: 1.5, attack: 0.001, decay: 0.03, gain: 12 },
+      { wave: 'sine', hz: 1250, attack: 0.002, decay: 0.5, gain: 10 },
+      { wave: 'sine', hz: 1250 * 2.76, attack: 0.002, decay: 0.3, gain: 5 },
+      { wave: 'sine', hz: 1250 * 5.4, attack: 0.002, decay: 0.16, gain: 3 },
+    ],
+  },
+  slow: {
+    tones: [
+      { wave: 'triangle', hz: 520, to: 260, attack: 0.01, decay: 0.35, gain: 11 },
+      { wave: 'noise', hz: 1200, to: 500, q: 2, attack: 0.02, decay: 0.3, gain: 5 },
+    ],
+  },
+  buff: {
+    tones: [
+      { wave: 'triangle', hz: note('D5'), to: note('A5'), attack: 0.01, decay: 0.2, gain: 9 },
+      pluck('A5', 0.08, 8, 0.25),
+      { wave: 'sine', hz: note('D6'), at: 0.08, attack: 0.01, decay: 0.3, gain: 4 },
+    ],
+  },
+  reduce: {
+    tones: [
+      { wave: 'sawtooth', hz: note('G3'), to: note('G3') * 0.9, attack: 0.02, decay: 0.35, gain: 7, lowpass: 600 },
+      { wave: 'sawtooth', hz: note('Ab3'), to: note('Ab3') * 0.9, attack: 0.02, decay: 0.35, gain: 7, lowpass: 600 },
+    ],
+  },
+  untargetable: {
+    tones: [
+      { wave: 'noise', hz: 2500, to: 600, q: 1.2, attack: 0.03, decay: 0.4, gain: 12 },
+      { wave: 'sine', hz: 1200, to: 600, attack: 0.02, decay: 0.3, gain: 4 },
+    ],
+  },
 };
 
 /** How long a sound lasts, in seconds, to its last tone's end. */
@@ -422,6 +480,60 @@ function stars(p: PlayerView): [number, number] {
     else if (unit.star === 3) three++;
   }
   return [two, three];
+}
+
+// Sounds in fights
+
+/** The sounds of the heals, shields and statuses abilities give; stun immunity sounds like a buff. */
+export const FIGHT_CUES = {
+  heal: 'heal',
+  shield: 'shield',
+  stun: 'stun',
+  stunImmune: 'buff',
+  untargetable: 'untargetable',
+  slow: 'slow',
+  reduce: 'reduce',
+  buff: 'buff',
+} as const satisfies Record<string, Cue>;
+
+/**
+ * The sound of a fight's event, or null. Only what an ability gives sounds: heals, shields and
+ * statuses from traits, items, Gifts and the One Ring are silent, and so is everything else for now.
+ */
+export function fightCue(event: CombatEvent): Cue | null {
+  switch (event.type) {
+    case 'heal':
+    case 'shield':
+      return event.fromAbility ? FIGHT_CUES[event.type] : null;
+    case 'status':
+      return event.fromAbility ? FIGHT_CUES[event.status] : null;
+    default:
+      return null;
+  }
+}
+
+/**
+ * The sounds of the person's fight on screen, as its events come: each sound once in a frame, so an
+ * ability that reaches five units, or lowers two resists, sounds once.
+ */
+export class FightSounds {
+  private events: readonly CombatEvent[] | null = null;
+  private read = 0;
+
+  /** The fight's events so far, the same list while it plays, or null out of a fight. */
+  hear(events: readonly CombatEvent[] | null): Cue[] {
+    if (events !== this.events) {
+      this.events = events;
+      this.read = 0;
+    }
+    if (events === null) return [];
+    const cues: Cue[] = [];
+    for (; this.read < events.length; this.read++) {
+      const name = fightCue(events[this.read]!);
+      if (name !== null && !cues.includes(name)) cues.push(name);
+    }
+    return cues;
+  }
 }
 
 // Settings
