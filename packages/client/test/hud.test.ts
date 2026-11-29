@@ -293,7 +293,8 @@ describe('the streak steps', () => {
 describe('the HP tooltip', () => {
   it('leaves out what a loss costs for a player who is out, or when no fight comes', () => {
     expect(healthLines(player({ hp: 0 }), { stage: 2, round: 1, type: 'pvp', phase: 'fight' }, 30)).toEqual(['Last round cost you 30 HP.']);
-    expect(healthLines(player({ hp: 40 }), { stage: 4, round: 2, type: 'pvp', phase: 'fight' }, 0, false)).toEqual(['Last round cost you no HP.']);
+    const ended = { gold: { win: 1, streak: 0, loot: 0, rings: 0 }, goesOn: false };
+    expect(healthLines(player({ hp: 40 }), { stage: 4, round: 2, type: 'pvp', phase: 'fight' }, 0, ended)).toEqual(['Last round cost you no HP.']);
   });
 
   it('gives what the last round cost', () => {
@@ -308,6 +309,16 @@ describe('the HP tooltip', () => {
     );
     expect(stageDamage(1)).toBe(0);
     expect(healthLines(player({ hp: 60 }), planning(1, 2), null).at(-1)).toBe(`Losing a fight in stage 1 costs ${low} to ${high} for each enemy unit left standing, by its stars.`);
+  });
+
+  it("once a stage's last fight is decided, gives what a loss costs in the next stage", () => {
+    const decided = { gold: { win: 0, streak: 0, loot: 0, rings: 0 }, goesOn: true };
+    const last = roundsInStage(2);
+    const survivors = `plus ${SURVIVOR_DAMAGE[0]} to ${SURVIVOR_DAMAGE[SURVIVOR_DAMAGE.length - 1]} for each enemy unit left standing, by its stars.`;
+    const at: RoundAt = { stage: 2, round: last, type: roundType(2, last), phase: 'fight' };
+    // While it plays, the loss on show is this fight's.
+    expect(healthLines(player({ hp: 60 }), at, null).at(-1)).toBe(`Losing a fight in stage 2 costs ${stageDamage(2)}, ${survivors}`);
+    expect(healthLines(player({ hp: 60 }), at, null, decided).at(-1)).toBe(`Losing a fight in stage 3 costs ${stageDamage(3)}, ${survivors}`);
   });
 });
 

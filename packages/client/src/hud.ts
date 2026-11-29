@@ -287,14 +287,16 @@ export function streakSteps(streak: Streak): StepsView {
 
 /**
  * What the HP tooltip adds: the HP the last round whose results the person saw cost them, and, if
- * there is a next fight (`goesOn`), what losing it costs (design.md section 9: stage damage plus the enemy's survivors by
- * their stars).
+ * a fight is to come, what losing it costs (design.md section 9: stage damage plus the enemy's
+ * survivors by their stars). That fight is this round's until it is decided; once it is (`fight`),
+ * or during a Council, it is in the next round, which can be in the next stage, and none comes if
+ * the decided round ends the game.
  */
-export function healthLines(p: PlayerView, at: RoundAt, lastTaken: number | null, goesOn = true): string[] {
+export function healthLines(p: PlayerView, at: RoundAt, lastTaken: number | null, fight: DecidedFight | null = null): string[] {
   const lines: string[] = [];
   if (lastTaken !== null) lines.push(lastTaken > 0 ? `Last round cost you ${plural(lastTaken, 'HP', 'HP')}.` : 'Last round cost you no HP.');
-  if (stillIn(p, at) && goesOn) {
-    const [stage] = at.type === 'council' ? nextRound(at.stage, at.round) : [at.stage];
+  if (stillIn(p, at) && (fight?.goesOn ?? true)) {
+    const [stage] = at.type === 'council' || fight !== null ? nextRound(at.stage, at.round) : [at.stage];
     const damage = stageDamage(stage);
     const low = SURVIVOR_DAMAGE[0];
     const high = SURVIVOR_DAMAGE[SURVIVOR_DAMAGE.length - 1];
