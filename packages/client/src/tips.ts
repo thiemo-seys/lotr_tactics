@@ -6,28 +6,42 @@
 import {
   GIFTS,
   MONSTERS,
+  SUMMONS,
+  TRAITS,
   UNITS,
   baseStats,
   finalStats,
   itemModifiers,
-  type AbilityDef,
+  ownedUnits,
+  teamTraitCounts,
+  traitLevelsOf,
   type BaseStats,
+  type ClassId,
+  type CombatEvent,
   type ComponentId,
+  type Cost,
   type GiftId,
   type ItemId,
   type OwnedUnit,
+  type Owner,
+  type Star,
   type Stats,
+  type SummonId,
+  type TraitHolder,
   type TraitId,
   type UnitId,
   type UnitState,
 } from '@lotr-tactics/sim';
-import { describeAbility, type Caster } from './abilities.js';
+import { abilityParts, type AbilityPart, type Caster } from './abilities.js';
 import { TIER_NAMES, giftEffects } from './gifts.js';
 import { streakSteps, type IncomeRow, type IncomeView, type StepsView, type Streak } from './hud.js';
-import { GIFT_TIER_ICONS, type IconName } from './icons.js';
+import { GIFT_TIER_ICONS, TRAIT_ICONS, type IconName } from './icons.js';
 import { itemInfo } from './items.js';
+import { liveryOf } from './livery.js';
+import { meterRows } from './meter.js';
 import { ringInfo } from './ring.js';
-import { traitInfo, type TraitTone, type TraitUnit } from './traits.js';
+import { traitInfo, traitRows, type TraitTone, type TraitUnit } from './traits.js';
+import { isRosterUnit } from './units.js';
 
 /** What a tooltip's header shows next to its title. */
 export type TipIcon =
@@ -54,12 +68,10 @@ export interface Tip {
   readonly body?: readonly TipLine[];
   /** A trait's breakpoints, with the active one marked. */
   readonly levels?: readonly { readonly count: number; readonly text: string; readonly active: boolean }[];
-  /** A unit's traits. */
-  readonly traits?: readonly TraitId[];
   /** A trait's units, with the copies a player owns. */
   readonly units?: readonly TraitUnit[];
-  /** A unit's ability: its name, the mana it costs, and what it does. */
-  readonly ability?: { readonly name: string; readonly mana: string | null; readonly lines: readonly string[] };
+  /** A unit's card, which takes the place of the rest but the note (docs/viewer-spec.md section 4, Unit cards). */
+  readonly unit?: UnitCard;
   /** Shop odds by unit cost, a row per level. */
   readonly odds?: readonly {
     readonly label: string;
@@ -136,83 +148,262 @@ export function traitTip(
   };
 }
 
-/** A unit as the shop and the Council offer it: its cost, traits, 1★ stats and what its ability does at 1★. */
-export function unitTip(id: UnitId, note?: Tip['note']): Tip {
+/** What a unit's card shows (docs/viewer-spec.md section 4, Unit cards). */
+export interface UnitCard {
+  /** Its portrait, if it is a roster unit; otherwise `emblem` stands in. */
+  readonly portrait: UnitId | null;
+  readonly emblem: IconName;
+  readonly name: string;
+  /** What it does in a fight, from its first class: Tank, Marksman and so on, or Monster or Summon. */
+  readonly role: string;
+  /** Null for monsters and summons. */
+  readonly star: Star | null;
+  readonly cost: Cost | null;
+  /** Its livery colour, `#rrggbb`, behind its portrait. */
+  readonly livery: string;
+  readonly traits: readonly CardTrait[];
+  /** In a fight: Health, shield and mana now. */
+  readonly vitals?: { readonly health: number; readonly maxHealth: number; readonly shield: number; readonly mana: number; readonly maxMana: number };
+  readonly statuses: readonly { readonly icon: IconName; readonly text: string }[];
+  /** Four stats shown large, then the rest small. */
+  readonly main: readonly CardStat[];
+  readonly more: readonly CardStat[];
+  readonly items: readonly ItemId[];
+  /** The One Ring's Corruption on its bearer. */
+  readonly ring: number | null;
+  readonly ability: CardAbility | null;
+  /** Lines at the foot: copies owned in the shop, damage dealt and taken in a fight. */
+  readonly foot: readonly string[];
+}
+
+export interface CardTrait {
+  readonly trait: TraitId;
+  readonly name: string;
+  /** How many count towards it: now, or now and after buying, such as "1→2". */
+  readonly count: string | null;
+  readonly tone: TraitTone | null;
+  /** Buying the unit and placing it would make the trait reach a new level. */
+  readonly reaches: boolean;
+}
+
+export interface CardStat {
+  readonly label: string;
+  readonly value: string;
+  /** Raised or lowered: by items before a fight, by buffs and statuses in one. */
+  readonly change: 'up' | 'down' | null;
+}
+
+export interface CardAbility {
+  readonly name: string;
+  /** The mana it starts with and casts at; in a fight, what it has now. */
+  readonly mana: { readonly now: number; readonly max: number } | null;
+  readonly lines: readonly (readonly AbilityPart[])[];
+}
+
+/** What a unit does in a fight, by its first class. */
+export const ROLES: Readonly<Record<ClassId, string>> = {
+  guardian: 'Tank',
+  archer: 'Marksman',
+  rider: 'Cavalry',
+  burglar: 'Rogue',
+  captain: 'Commander',
+  sorcerer: 'Caster',
+};
+
+/** The player a shop or Council card is shown to: their copies of the unit, their board and their Gifts. */
+export interface Shopper {
+  readonly owned: readonly Star[];
+  readonly board: readonly (TraitHolder | null)[];
+  readonly gifts: readonly GiftId[];
+}
+
+/** A player as a shop or Council card for unit `id` sees them. */
+export function shopperOf(player: Owner & { readonly gifts: readonly GiftId[] }, id: UnitId): Shopper {
+  return { owned: ownedUnits(player).flatMap(({ unit }) => (unit.unitId === id ? [unit.star] : [])), board: player.board, gifts: player.gifts };
+}
+
+/**
+ * A unit as the shop and the Council offer it: its 1★ stats and ability, with the ability's numbers
+ * at each star level, and for `shopper`, the copies they own and what it would add to their traits.
+ */
+export function unitTip(id: UnitId, note?: Tip['note'], shopper?: Shopper): Tip {
   const def = UNITS[id];
   const stats = baseStats(def, 1);
+  const before = shopper === undefined ? null : levelled(shopper.board, shopper.gifts);
+  const after = shopper === undefined || before === null ? null : levelled([...shopper.board, { unitId: id, items: [] }], shopper.gifts);
+  const traits = traitsOf(id).map((trait): CardTrait => {
+    const from = before?.counts[trait] ?? 0;
+    const to = after?.counts[trait] ?? 0;
+    return {
+      trait,
+      name: TRAITS[trait].name,
+      count: shopper === undefined || to === 0 ? null : to > from ? `${from}→${to}` : String(from),
+      tone: null,
+      reaches: (after?.levels[trait] ?? -1) > (before?.levels[trait] ?? -1),
+    };
+  });
   return {
     title: def.name,
-    subtitle: `${def.cost}-cost unit`,
     tone: `cost-${def.cost}`,
-    traits: [def.origin, ...def.classes],
-    stats: statLines(stats),
-    ability: abilityOf(def.ability, { cost: def.cost, star: 1, abilityPower: stats.abilityPower, origin: def.origin }, stats),
+    unit: {
+      ...rosterHead(id, 1),
+      traits,
+      statuses: [],
+      ...plannedStats(stats, stats),
+      items: [],
+      ring: null,
+      ability: { name: def.ability.name, mana: manaOf(stats), lines: abilityParts(def.ability, casterOf(id, 1, stats.abilityPower)) },
+      foot: shopper === undefined ? [] : ownedLine(shopper.owned),
+    },
     ...(note === undefined ? {} : { note }),
   };
 }
 
 /**
  * One of a player's units on the bench or the board: its stats at its star level with its items,
- * before traits, and what its ability does at that level. `ring` is the One Ring's Corruption on its bearer.
+ * before traits, with what the items raised marked, and its ability at that level. `ring` is the One
+ * Ring's Corruption on its bearer, and `owner` the player, for how many count towards its traits.
  */
-export function ownedUnitTip(unit: OwnedUnit, ring: number | null = null): Tip {
+export function ownedUnitTip(unit: OwnedUnit, ring: number | null = null, owner?: { readonly board: readonly (TraitHolder | null)[]; readonly gifts: readonly GiftId[] }): Tip {
   const def = UNITS[unit.unitId];
   const base = baseStats(def, unit.star);
   const stats = finalStats(base, itemModifiers(unit.items));
+  const rows = owner === undefined ? [] : traitRows(owner.board, owner.gifts);
   return {
     title: def.name,
-    subtitle: `${unit.star}★ · ${def.cost}-cost unit`,
     tone: `cost-${def.cost}`,
-    traits: [def.origin, ...def.classes],
-    stats: statLines(stats),
-    ability: abilityOf(def.ability, { cost: def.cost, star: unit.star, abilityPower: stats.abilityPower, origin: def.origin }, base),
-    body: ring === null ? [] : [{ text: `Bears the One Ring, at Corruption ${ring}.` }],
+    unit: {
+      ...rosterHead(unit.unitId, unit.star),
+      traits: traitsOf(unit.unitId).map((trait) => {
+        const row = rows.find((r) => r.trait === trait);
+        return { trait, name: TRAITS[trait].name, count: row === undefined ? null : String(row.count), tone: row?.tone ?? null, reaches: false };
+      }),
+      statuses: [],
+      ...plannedStats(stats, base),
+      items: unit.items,
+      ring,
+      ability: { name: def.ability.name, mana: manaOf(base), lines: abilityParts(def.ability, casterOf(unit.unitId, unit.star, stats.abilityPower)) },
+      foot: ring === null ? [] : [`Bears the One Ring, at Corruption ${ring}.`],
+    },
   };
 }
 
-/** A unit in a fight, as it is now: Health, shield, mana, current stats and its ability at its Ability Power. */
-export function fighterTip(unit: UnitState, name: string): Tip {
-  const roster = Object.hasOwn(UNITS, unit.unitId) ? UNITS[unit.unitId as UnitId] : null;
+/**
+ * A unit in a fight, as it is now: Health, shield, mana and statuses, its current stats with what
+ * buffs and statuses changed marked, its ability at its Ability Power, and from `events`, the fight's
+ * events so far, the damage it has dealt and taken.
+ */
+export function fighterTip(unit: UnitState, name: string, events: readonly CombatEvent[] = []): Tip {
+  const roster = isRosterUnit(unit.unitId) ? UNITS[unit.unitId as UnitId] : null;
   const monster = roster === null && Object.hasOwn(MONSTERS, unit.unitId) ? MONSTERS[unit.unitId as keyof typeof MONSTERS] : null;
+  const summon = roster === null && monster === null && Object.hasOwn(SUMMONS, unit.unitId) ? SUMMONS[unit.unitId as SummonId] : null;
   const def = roster ?? monster;
-  const shield = unit.statuses.shield;
-  const live = [
-    `${Math.ceil(unit.health)}/${Math.round(unit.stats.maxHealth)} Health`,
-    ...(shield > 0 ? [`${Math.round(shield)} Shield`] : []),
-    ...(unit.base.maxMana > 0 ? [`${Math.floor(unit.mana)}/${unit.base.maxMana} Mana`] : []),
+  const { stats, base } = unit;
+  const ability = def?.ability === undefined ? null : def.ability;
+  const head =
+    roster !== null
+      ? rosterHead(roster.id, unit.star)
+      : {
+          portrait: null,
+          emblem: summon !== null ? TRAIT_ICONS[summon.origin] : ('pve' as IconName),
+          name,
+          role: monster !== null ? 'Monster' : 'Summon',
+          star: null,
+          cost: null,
+          livery: hexColour(liveryOf(unit.unitId)),
+        };
+  const statuses = [
+    ...(unit.statuses.has('stun') ? [{ icon: 'stun' as const, text: 'Stunned' }] : []),
+    ...(unit.statuses.has('untargetable') ? [{ icon: 'untargetable' as const, text: 'Untargetable' }] : []),
+    ...(unit.statuses.has('stunImmune') ? [{ icon: 'guardian' as const, text: "Can't be stunned" }] : []),
   ];
-  const ability = def?.ability === undefined ? null : abilityOf(def.ability, { cost: def.cost, star: unit.star, abilityPower: unit.stats.abilityPower, ...(roster === null ? {} : { origin: roster.origin }) }, unit.base, true);
+  const tally = (tab: 'dealt' | 'taken') => meterRows(events, unit.team, tab).find((r) => r.unit === unit.id)?.total ?? null;
+  const dealt = tally('dealt');
+  const taken = tally('taken');
   return {
     title: name,
-    subtitle: roster !== null ? `${unit.star}★ · ${roster.cost}-cost unit` : monster !== null ? 'Monster' : 'Summon',
-    ...(roster === null ? {} : { tone: `cost-${roster.cost}`, traits: [roster.origin, ...roster.classes] }),
-    stats: [...live, ...statLines(unit.stats).slice(1)],
-    ...(ability === null ? {} : { ability }),
+    ...(roster === null ? {} : { tone: `cost-${roster.cost}` }),
+    unit: {
+      ...head,
+      name,
+      traits: roster === null ? [] : traitsOf(roster.id).map((trait) => ({ trait, name: TRAITS[trait].name, count: null, tone: null, reaches: false })),
+      vitals: { health: Math.ceil(unit.health), maxHealth: Math.round(stats.maxHealth), shield: Math.round(unit.statuses.shield), mana: Math.floor(unit.mana), maxMana: base.maxMana },
+      statuses,
+      main: [stat('Attack', stats.attackDamage, base.attackDamage), stat('Atk speed', stats.attackSpeed, base.attackSpeed, 2), stat('Ability pw.', stats.abilityPower, base.abilityPower), range(stats.range)],
+      more: moreStats(stats, base, false),
+      items: unit.items,
+      ring: unit.ring,
+      ability:
+        ability === null || def === null
+          ? null
+          : { name: ability.name, mana: base.maxMana > 0 ? { now: Math.floor(unit.mana), max: base.maxMana } : null, lines: abilityParts(ability, { cost: def.cost, star: unit.star, abilityPower: stats.abilityPower, ...(roster === null ? {} : { origin: roster.origin }) }, roster !== null) },
+      foot: dealt === null ? [] : [`This fight: ${Math.round(dealt).toLocaleString('en-US')} dealt · ${Math.round(taken ?? 0).toLocaleString('en-US')} taken`],
+    },
   };
 }
 
-/** Stats as a unit card lists them. Mana is with the ability. */
-function statLines(stats: Stats): string[] {
+/** A roster unit's portrait, name, role, star level, cost and livery. */
+function rosterHead(id: UnitId, star: Star): Pick<UnitCard, 'portrait' | 'emblem' | 'name' | 'role' | 'star' | 'cost' | 'livery'> {
+  const def = UNITS[id];
+  return { portrait: id, emblem: TRAIT_ICONS[def.origin], name: def.name, role: ROLES[def.classes[0]!], star, cost: def.cost, livery: hexColour(liveryOf(id)) };
+}
+
+function traitsOf(id: UnitId): TraitId[] {
+  return [UNITS[id].origin, ...UNITS[id].classes];
+}
+
+function levelled(board: readonly (TraitHolder | null)[], gifts: readonly GiftId[]) {
+  const counts = teamTraitCounts(board.filter((u) => u !== null), gifts);
+  return { counts, levels: traitLevelsOf(counts) };
+}
+
+function casterOf(id: UnitId, star: Star, abilityPower: number): Caster {
+  return { cost: UNITS[id].cost, star, abilityPower, origin: UNITS[id].origin };
+}
+
+function manaOf(base: BaseStats): CardAbility['mana'] {
+  return base.maxMana <= 0 ? null : { now: base.startMana, max: base.maxMana };
+}
+
+/** Before a fight: Health, Attack Damage, Attack Speed and range large, with what `stats` raised over `base`. */
+function plannedStats(stats: Stats, base: Stats): Pick<UnitCard, 'main' | 'more'> {
+  return {
+    main: [stat('Health', stats.maxHealth, base.maxHealth), stat('Attack', stats.attackDamage, base.attackDamage), stat('Atk speed', stats.attackSpeed, base.attackSpeed, 2), range(stats.range)],
+    more: moreStats(stats, base, true),
+  };
+}
+
+function moreStats(stats: Stats, base: Stats, withPower: boolean): CardStat[] {
   return [
-    `${Math.round(stats.maxHealth)} Health`,
-    `${Math.round(stats.attackDamage)} Attack Damage`,
-    `${stats.attackSpeed.toFixed(2)} Attack Speed`,
-    `${Math.round(stats.armor)} Armor`,
-    `${Math.round(stats.magicResist)} Magic Resist`,
-    ...(stats.abilityPower === 100 ? [] : [`${Math.round(stats.abilityPower)} Ability Power`]),
-    `${Math.round(stats.critChancePct)}% Crit`,
-    ...(stats.dodgePct > 0 ? [`${Math.round(stats.dodgePct)}% Dodge`] : []),
-    stats.range === 1 ? 'Melee' : `Range ${stats.range}`,
+    stat('Armor', stats.armor, base.armor),
+    stat('MR', stats.magicResist, base.magicResist),
+    ...(withPower ? [stat('AP', stats.abilityPower, base.abilityPower)] : []),
+    { ...stat('Crit', stats.critChancePct, base.critChancePct), value: `${Math.round(stats.critChancePct)}%` },
+    ...(stats.dodgePct > 0 ? [{ ...stat('Dodge', stats.dodgePct, base.dodgePct), value: `${Math.round(stats.dodgePct)}%` }] : []),
   ];
 }
 
-/** An ability with the mana it costs; before a fight, with the mana the unit starts with too. */
-function abilityOf(ability: AbilityDef, caster: Caster, base: BaseStats, fighting = false): NonNullable<Tip['ability']> {
-  return {
-    name: ability.name,
-    mana: base.maxMana <= 0 ? null : fighting ? `${base.maxMana} mana` : `${base.startMana}/${base.maxMana} mana`,
-    lines: describeAbility(ability, caster),
-  };
+function stat(label: string, value: number, before: number, digits = 0): CardStat {
+  const shown = digits === 0 ? Math.round(value).toLocaleString('en-US') : value.toFixed(digits);
+  const was = digits === 0 ? Math.round(before) : Number(before.toFixed(digits));
+  const now = digits === 0 ? Math.round(value) : Number(value.toFixed(digits));
+  return { label, value: shown, change: now > was ? 'up' : now < was ? 'down' : null };
+}
+
+function range(hexes: number): CardStat {
+  return { label: 'Range', value: hexes <= 1 ? 'Melee' : String(hexes), change: null };
+}
+
+/** The copies of a unit a player owns, and how many more make the next star level. */
+function ownedLine(owned: readonly Star[]): string[] {
+  if (owned.length === 0) return [];
+  const ones = owned.filter((s) => s === 1).length;
+  const more = ones === 0 ? '' : ` · ${3 - ones} more for 2★`;
+  return [`You own ${owned.length}${more}`];
+}
+
+function hexColour(colour: number): string {
+  return `#${colour.toString(16).padStart(6, '0')}`;
 }
 
 /** A button: what it does, its key, and why it can't be used now. */

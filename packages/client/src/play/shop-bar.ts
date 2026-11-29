@@ -8,7 +8,7 @@ import { SHOP, UNITS, XP, completesMerge, ownedUnits, type ActionResult, type Pl
 import type { PlayFlow } from '../flow.js';
 import { shopOddsView } from '../hud.js';
 import { TRAIT_ICONS } from '../icons.js';
-import { actionTip, unitTip } from '../tips.js';
+import { actionTip, shopperOf, unitTip, type Shopper } from '../tips.js';
 import { shopBuy, shopMark, type SaleOffer, type ShopBuy } from '../shop.js';
 import { portraitUrl } from '../portraits.js';
 import { goldCost, itemChip, ringChip, traitTag } from '../ui/chips.js';
@@ -87,7 +87,7 @@ export class ShopBar {
     rebuild(this.shop, JSON.stringify([p.shop, buys, kinds, owned, merges]), () =>
       p.shop.map((id, slot) => {
         if (id === null) return el('div', 'unit-card empty', icon('board'));
-        return unitCard(id, owned[slot]!, merges[slot]!, buys[slot]!, kinds[slot]!, (card) => this.buy(slot, card));
+        return unitCard(id, owned[slot]!, merges[slot]!, buys[slot]!, kinds[slot]!, (card) => this.buy(slot, card), () => shopperOf(flow.me(), id));
       }),
     );
 
@@ -175,7 +175,15 @@ export class ShopBar {
  * as usual, and a click says so over the bench. A unit the person already has on the bench or the
  * board gets a gold border, which glows when buying it would make a 2★ from two 1★ copies.
  */
-function unitCard(id: UnitId, owned: readonly Star[], merges: boolean, result: ActionResult, kind: ShopBuy, onBuy: (card: HTMLElement) => void): HTMLElement {
+function unitCard(
+  id: UnitId,
+  owned: readonly Star[],
+  merges: boolean,
+  result: ActionResult,
+  kind: ShopBuy,
+  onBuy: (card: HTMLElement) => void,
+  shopper: () => Shopper,
+): HTMLElement {
   const def = UNITS[id];
   // A full bench isn't shown on the card.
   const buy: ActionResult = kind === 'bench-full' ? { ok: true } : result;
@@ -194,7 +202,8 @@ function unitCard(id: UnitId, owned: readonly Star[], merges: boolean, result: A
   const ownedText = owned.length === 0 ? '' : `, you have ${owned.length}${mark === 'completes' ? ', buying it makes a 2★' : ''}`;
   card.setAttribute('aria-label', `${def.name}, ${def.cost} gold${ownedText}${buy.ok ? '' : `: ${buy.reason}`}`);
   setEnabled(card, buy.ok);
-  setTip(card, unitTip(id, buy.ok ? undefined : { text: buy.reason, reason: true }));
+  // Asked for when shown, so its trait counts follow the board.
+  setTip(card, () => unitTip(id, buy.ok ? undefined : { text: buy.reason, reason: true }, shopper()));
   card.addEventListener('click', () => onBuy(card));
   return card;
 }

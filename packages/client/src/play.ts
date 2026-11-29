@@ -116,14 +116,14 @@ hoverUnits(view, scene, (pick) => {
   const step = flow.show;
   if (pick.kind === 'fight') {
     const unit = step.kind === 'fight' ? step.playback.combat.state.units[pick.id] : undefined;
-    return unit?.alive === true ? fighterTip(unit, displayName(unit.unitId)) : null;
+    return unit?.alive === true && step.kind === 'fight' ? fighterTip(unit, displayName(unit.unitId), step.playback.combat.events) : null;
   }
   if (!flow.inGame) return null;
   const owner = flow.viewed() ?? flow.me();
   const unit = ownedUnits(owner).find((u) => u.unit.id === pick.id)?.unit;
   if (unit === undefined) return null;
   const ring = flow.ringOf(owner.seat);
-  return ownedUnitTip(unit, ring?.bearer === unit.id ? ring.corruption : null);
+  return ownedUnitTip(unit, ring?.bearer === unit.id ? ring.corruption : null, owner);
 });
 
 // Menu and lobby

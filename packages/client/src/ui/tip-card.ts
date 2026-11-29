@@ -1,13 +1,15 @@
 // Draws a `Tip` (tips.ts) as the tooltip card's contents: a header with an icon, title and
-// subtitle, then a recipe, stats, traits, text, gold coming in, steps such as interest, trait
-// breakpoints, a trait's units, shop odds and a hint or reason.
+// subtitle, then a recipe, stats, text, gold coming in, steps such as interest, trait
+// breakpoints, a trait's units, shop odds and a hint or reason. A unit's card has its own layout,
+// drawn by unit-card.ts.
 
-import { ITEMS, TRAITS, UNITS } from '@lotr-tactics/sim';
+import { ITEMS, UNITS } from '@lotr-tactics/sim';
 import { TRAIT_ICONS } from '../icons.js';
 import type { Tip, TipIcon } from '../tips.js';
 import type { TraitUnit } from '../traits.js';
 import { itemChip, ringChip, traitBadge } from './chips.js';
 import { el, icon, kbd, starBadge } from './dom.js';
+import { unitCardNodes } from './unit-card.js';
 
 function headerIcon(tipIcon: TipIcon): HTMLElement {
   switch (tipIcon.kind) {
@@ -23,6 +25,7 @@ function headerIcon(tipIcon: TipIcon): HTMLElement {
 }
 
 export function tipCard(tip: Tip): Node[] {
+  if (tip.unit !== undefined) return unitCardNodes(tip.unit, tip.note);
   const nodes: Node[] = [
     el(
       'div',
@@ -43,23 +46,6 @@ export function tipCard(tip: Tip): Node[] {
         el('span', 'plus', '+'),
         itemChip(b!, 'sm', false),
         el('span', '', ITEMS[b!].name),
-      ),
-    );
-  }
-  if (tip.traits !== undefined && tip.traits.length > 0) {
-    nodes.push(el('div', 'tip-traits', ...tip.traits.map((t) => el('span', 'tip-trait', traitBadge(t, null, 'sm'), TRAITS[t].name))));
-  }
-  if (tip.stats !== undefined && tip.stats.length > 0) {
-    nodes.push(el('ul', 'tip-stats', ...tip.stats.map((s) => el('li', '', s))));
-  }
-  if (tip.ability !== undefined) {
-    const { name, mana, lines } = tip.ability;
-    nodes.push(
-      el(
-        'div',
-        'tip-ability',
-        el('div', 'tip-ability-head', icon('ability'), el('span', 'tip-ability-name', name), mana === null ? null : el('span', 'tip-ability-mana', mana)),
-        ...lines.map((line) => el('p', 'tip-ability-text', line)),
       ),
     );
   }

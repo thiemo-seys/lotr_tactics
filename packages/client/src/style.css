@@ -2386,6 +2386,441 @@ button.timer {
   color: var(--danger);
 }
 
+/* ---------------------------------------------------------------- Unit cards: the Hero Banner card for a unit, in the shop, on the board and in fights */
+
+.tip-card.unit {
+  width: 300px;
+  max-width: calc(100vw - 16px);
+  padding: 0;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  border-radius: 12px;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.6),
+    0 0 24px color-mix(in srgb, var(--accent) 18%, transparent),
+    var(--shadow-3);
+}
+
+.uc-banner {
+  position: relative;
+  height: 120px;
+  background: radial-gradient(ellipse at 72% 30%, color-mix(in srgb, var(--livery) 75%, white), var(--livery) 55%, color-mix(in srgb, var(--livery) 55%, black));
+}
+
+/* Fades the portrait into the card: dark on the left for the name, and into the body at the foot. */
+.uc-banner::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--surface) 92%, transparent) 0%, color-mix(in srgb, var(--surface) 55%, transparent) 45%, transparent 70%),
+    linear-gradient(0deg, var(--surface) 0%, transparent 45%);
+}
+
+.uc-portrait {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 170px;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+}
+
+.uc-emblem {
+  position: absolute;
+  top: 18px;
+  right: 34px;
+  color: rgba(255, 250, 240, 0.5);
+}
+
+.uc-emblem .icon {
+  width: 72px;
+  height: 72px;
+}
+
+.uc-gem {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 34px;
+  font: 800 15px/1 var(--font-body);
+  color: var(--gold-ink);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 55%, white), var(--accent));
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
+.uc-titles {
+  position: absolute;
+  top: 13px;
+  left: 14px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-width: 200px;
+}
+
+.uc-role {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  font: 700 10.5px/1.2 var(--font-body);
+  color: color-mix(in srgb, var(--accent) 55%, white);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+
+.uc-stars {
+  letter-spacing: 1px;
+}
+
+.uc-stars.star-1 {
+  color: var(--bronze);
+}
+
+.uc-stars.star-2 {
+  color: var(--silver);
+}
+
+.uc-stars.star-3 {
+  color: var(--star-gold);
+}
+
+.uc-name {
+  font: 700 21px/1.15 var(--font-display);
+  color: var(--text-strong);
+  letter-spacing: 0.02em;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+}
+
+.uc-traits {
+  position: absolute;
+  bottom: 9px;
+  left: 12px;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.uc-trait {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  padding: 3px 9px 3px 6px;
+  font: 600 11.5px/1.1 var(--font-body);
+  color: var(--text);
+  background: rgba(10, 12, 16, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: var(--radius-pill);
+}
+
+.uc-trait .icon {
+  width: 13px;
+  height: 13px;
+}
+
+.uc-count {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.uc-trait.tone-bronze {
+  background: color-mix(in srgb, var(--bronze) 30%, rgba(10, 12, 16, 0.7));
+  border-color: color-mix(in srgb, var(--bronze) 75%, transparent);
+}
+
+.uc-trait.tone-silver {
+  background: color-mix(in srgb, var(--silver) 22%, rgba(10, 12, 16, 0.7));
+  border-color: color-mix(in srgb, var(--silver) 70%, transparent);
+}
+
+.uc-trait.tone-gold {
+  background: color-mix(in srgb, var(--star-gold) 26%, rgba(10, 12, 16, 0.7));
+  border-color: color-mix(in srgb, var(--star-gold) 75%, transparent);
+}
+
+.uc-trait.tone-unique {
+  background: color-mix(in srgb, #c58cf5 26%, rgba(10, 12, 16, 0.7));
+  border-color: color-mix(in srgb, #c58cf5 75%, transparent);
+}
+
+.uc-trait.tone-bronze .uc-count,
+.uc-trait.tone-silver .uc-count,
+.uc-trait.tone-gold .uc-count,
+.uc-trait.tone-unique .uc-count {
+  color: var(--text-strong);
+}
+
+.uc-trait.reaches .uc-count {
+  color: var(--success);
+}
+
+.uc-body {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 8px 12px 12px;
+}
+
+.uc-vitals {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.uc-bar {
+  position: relative;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.5);
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+}
+
+.uc-bar .uc-fill,
+.uc-bar .uc-shield {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+}
+
+.uc-health {
+  height: 18px;
+}
+
+.uc-health .uc-fill {
+  background: linear-gradient(180deg, #6fb0ef, #3b7fc8);
+}
+
+.uc-health .uc-shield {
+  background: linear-gradient(180deg, #f4f7fb, #b9c4d3);
+}
+
+.uc-mana {
+  height: 11px;
+}
+
+.uc-mana .uc-fill,
+.uc-ability-mana .uc-fill {
+  background: var(--mana);
+}
+
+.uc-bar-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px;
+  font: 700 10.5px/1 var(--font-body);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-strong);
+  text-shadow: 0 1px 2px #000;
+}
+
+.uc-mana .uc-bar-label {
+  justify-content: flex-end;
+  font-size: 9.5px;
+}
+
+.uc-statuses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.uc-status {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  padding: 3px 8px 3px 6px;
+  font: 600 11px/1.1 var(--font-body);
+  color: #cfe3ff;
+  background: rgba(98, 174, 240, 0.14);
+  border: 1px solid rgba(98, 174, 240, 0.45);
+  border-radius: var(--radius-sm);
+}
+
+.uc-status .icon {
+  width: 13px;
+  height: 13px;
+}
+
+.uc-main {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2px;
+  text-align: center;
+}
+
+.uc-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.uc-stat b {
+  font: 700 17px/1.2 var(--font-body);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-strong);
+}
+
+.uc-stat span {
+  font: 600 9.5px/1.2 var(--font-body);
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.uc-more {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 8px;
+  font: 500 11px/1.2 var(--font-body);
+  color: var(--text-muted);
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: var(--radius-sm);
+}
+
+.uc-more b {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.uc-stat b.up,
+.uc-more b.up {
+  color: var(--success);
+}
+
+.uc-stat b.down,
+.uc-more b.down {
+  color: var(--danger);
+}
+
+.uc-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.uc-item {
+  display: inline-flex;
+  flex: 1 1 40%;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+  padding: 3px 6px 3px 3px;
+  font: 600 11.5px/1.2 var(--font-body);
+  background: rgba(201, 162, 76, 0.1);
+  border: 1px solid rgba(201, 162, 76, 0.35);
+  border-radius: var(--radius-sm);
+}
+
+.uc-ability {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.uc-ability-head {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.uc-ability-name {
+  flex: 1;
+  font: 700 14px/1.2 var(--font-display);
+  color: #e4dcff;
+  letter-spacing: 0.02em;
+}
+
+.uc-star-tabs {
+  display: inline-flex;
+  overflow: hidden;
+  font: 700 10px/1 var(--font-body);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.uc-star-tabs span {
+  padding: 3px 6px;
+  color: var(--text-dim);
+}
+
+.uc-star-tabs span.on {
+  color: var(--gold-ink);
+  background: var(--accent);
+}
+
+.uc-ability-mana {
+  height: 6px;
+}
+
+.uc-ability-mana .uc-fill {
+  border-radius: 4px;
+}
+
+.uc-ability-mana-text {
+  font: 600 10.5px/1 var(--font-body);
+  font-variant-numeric: tabular-nums;
+  color: #8fb8ff;
+}
+
+.uc-ability-text {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.uc-value {
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.uc-value.physical {
+  color: #f0a35a;
+}
+
+.uc-value.magic {
+  color: #8fb8ff;
+}
+
+.uc-scaled {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-dim);
+}
+
+.uc-slash {
+  margin: 0 1px;
+  opacity: 0.7;
+}
+
+.uc-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-top: 8px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border);
+}
+
+.uc-body .tip-note {
+  margin-top: 0;
+}
+
 /* ---------------------------------------------------------------- Unit labels in the scene */
 
 .unit-label,
