@@ -541,38 +541,56 @@ describe('a caster interrupted', () => {
     expect(events.filter((e) => (e.type === 'status' || e.type === 'damage') && e.source === frodo.id)).toEqual([]);
   });
 
-  it('isn’t interrupted by a stun during its wind-up, which only holds it once it is ready', () => {
+  it('is interrupted by a stun during its wind-up, and casts again afresh when the stun ends', () => {
     const fight = new Fight(input([placed('beregond', 3, 3)], [b('gimli', 3, 4)]));
     const [beregond, gimli] = [unitOf(fight, 'beregond', 'A'), unitOf(fight, 'gimli', 'B')];
     stunUntil(fight, gimli, 14);
     fill(beregond);
     const events = stepTo(fight, 5);
-    // Stunned on 5 until 35.
+    // Stunned on 5 until 35, in the wind-up of the cast on 1 (release 13): an interrupt, and the
+    // mana back at max (sim-spec 10.6, Interrupts).
     fight.applyStatus(gimli.id, beregond.id, { kind: 'stun', seconds: 1 });
-    events.push(...stepTo(fight, 40));
-    expect(abilityHits(events, beregond)).toEqual([[13, gimli.id, 133]]);
-    expect(ofType(events, 'status').filter((e) => e.source === beregond.id).map((e) => [e.tick, e.status, e.expiresTick])).toEqual([[13, 'stun', 43]]);
+    expect(fight.events.slice(-2)).toEqual([
+      { type: 'status', tick: 5, source: gimli.id, target: beregond.id, status: 'stun', stat: null, value: null, expiresTick: 35 },
+      { type: 'interrupt', tick: 5, unit: beregond.id, source: gimli.id, castTick: 1 },
+    ]);
+    expect(beregond.mana).toBe(beregond.base.maxMana);
+    events.push(...stepTo(fight, 50));
+    // The recast on 35 releases on 47 and is ready on 50.
+    expect(castsOf(events)).toMatchObject([
+      { tick: 1, releaseTick: 13 },
+      { tick: 35, releaseTick: 47, readyTick: 50 },
+    ]);
+    expect(abilityHits(events, beregond)).toEqual([[47, gimli.id, 133]]);
+    expect(ofType(events, 'status').filter((e) => e.source === beregond.id).map((e) => [e.tick, e.status, e.expiresTick])).toEqual([[47, 'stun', 77]]);
     expect(actions(events, beregond)).toEqual([
       [1, 'cast'],
-      [35, 'attack'],
+      [35, 'cast'],
+      [50, 'attack'],
     ]);
   });
 
-  it('dashes and strikes on arrival though stunned during its wind-up and its dash', () => {
+  it('never dashes or strikes if stunned during its wind-up, and dashes afresh when the stun ends', () => {
     const fight = new Fight(input([placed('grishnakh', 3, 3)], [b('gimli', 3, 4), b('haldir', 3, 7), b('eomer', 6, 7)]));
     const grishnakh = unitOf(fight, 'grishnakh', 'A');
     for (const unit of fight.state.units) if (unit.team === 'B') stunUntil(fight, unit, 31);
     fill(grishnakh);
     const events = stepTo(fight, 5);
-    // Stunned on 5 until 35: through the wind-up and the whole dash.
+    expect(dashesOf(events)).toMatchObject([{ tick: 1, unit: grishnakh.id, to: at(3, 6), departTick: 12 }]);
+    // Stunned on 5 until 35, in the wind-up of the cast on 1 (release 12).
     fight.applyStatus(grishnakh.id, grishnakh.id, { kind: 'stun', seconds: 1 });
-    events.push(...stepTo(fight, 12));
-    expect(grishnakh.hex).toEqual(at(3, 6));
+    expect(ofType(fight.events, 'interrupt')).toEqual([{ type: 'interrupt', tick: 5, unit: grishnakh.id, source: grishnakh.id, castTick: 1 }]);
+    events.push(...stepTo(fight, 34));
+    expect(grishnakh.hex).toEqual(at(3, 3));
+    expect(abilityHits(events, grishnakh)).toEqual([]);
     events.push(...stepTo(fight, 35));
-    expect(abilityHits(events, grishnakh)).toEqual([[27, unitOf(fight, 'haldir', 'B').id, 233]]);
-    expect(actions(events, grishnakh)).toEqual([
-      [1, 'cast'],
-      [35, 'attack'],
+    expect(castsOf(events).map((c) => [c.tick, c.releaseTick])).toEqual([
+      [1, 12],
+      [35, 46],
+    ]);
+    expect(dashesOf(events).map((d) => [d.tick, d.departTick])).toEqual([
+      [1, 12],
+      [35, 46],
     ]);
   });
 
@@ -966,6 +984,11 @@ describe('whole fights', () => {
     ...[1, 2].map((seed) => mirrorMatch(BOARDS.mixed, seed)),
   ];
 
+  /** Whether a dash or cast by `unit` on `tick` belongs to a cast that was interrupted (sim-spec 10.6, Interrupts). */
+  function interrupted(events: readonly CombatEvent[], unit: number, tick: number): boolean {
+    return ofType(events, 'interrupt').some((e) => e.unit === unit && e.castTick === tick);
+  }
+
   /** Where each unit stands when the queue resolves on each tick, from its spawn, moves (from the tick after) and dashes (on their departTick). */
   function positions(events: readonly CombatEvent[]): (unit: number, tick: number) => Hex | undefined {
     const changes = new Map<number, { tick: number; hex: Hex }[]>();
@@ -979,7 +1002,7 @@ describe('whole fights', () => {
       // A step starts in the units' action step, after the queue's landings that tick (sim-spec 6.4).
       if (e.type === 'move') add(e.unit, e.tick + 1, e.to);
     }
-    for (const e of dashesOf(events)) add(e.unit, e.departTick, e.to);
+    for (const e of dashesOf(events)) if (!interrupted(events, e.unit, e.tick)) add(e.unit, e.departTick, e.to);
     for (const list of changes.values()) list.sort((x, y) => x.tick - y.tick);
     return (unit, tick) => changes.get(unit)?.filter((c) => c.tick <= tick).at(-1)?.hex;
   }
@@ -991,7 +1014,7 @@ describe('whole fights', () => {
     return byUnit || byHex;
   }
 
-  it('times every cast by its wind-up, and holds the caster until it is ready', () => {
+  it('times every cast by its wind-up, and holds the caster until it is ready unless the cast is interrupted', () => {
     let casts = 0;
     for (const fight of FIGHTS) {
       const { events } = simulateCombat(fight);
@@ -1001,6 +1024,7 @@ describe('whole fights', () => {
         const [seconds] = UNIT_TIMING[unitIds.get(cast.unit) as UnitId];
         expect(cast.releaseTick - cast.tick).toBe(WINDUP_TICKS[seconds]);
         expect(cast.readyTick).toBeGreaterThanOrEqual(cast.releaseTick + 3);
+        if (interrupted(events, cast.unit, cast.tick)) continue;
         const acted = events.filter((e) => (e.type === 'attack' || e.type === 'move' || e.type === 'cast') && e.unit === cast.unit && e.tick > cast.tick && e.tick < cast.readyTick);
         expect(acted).toEqual([]);
       }
@@ -1024,7 +1048,7 @@ describe('whole fights', () => {
     for (const fight of FIGHTS) {
       const { events } = simulateCombat(fight);
       const hexAt = positions(events);
-      const casts = castsOf(events);
+      const casts = castsOf(events).filter((c) => !interrupted(events, c.unit, c.tick));
       for (const e of events) {
         if (e.tick === 0) continue;
         const fromCast =

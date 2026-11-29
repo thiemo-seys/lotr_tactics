@@ -211,6 +211,14 @@ interface CastPlan {
   readonly dashes: DashEvent[];
 }
 
+/** A cast whose release hasn't come yet, which a stun can interrupt (section 10.6, Interrupts). */
+interface WindUp {
+  readonly castTick: number;
+  readonly release: number;
+  /** Everything of the cast in the queue, all due on the release or later. */
+  readonly entries: ReadonlySet<QueueEntry>;
+}
+
 /** Something due on a later tick (section 6.4, step 2). */
 type QueueEntry =
   /** A ranged basic attack on its way. */
@@ -248,6 +256,8 @@ export class Fight implements Combat {
   private readonly rng: Rng;
   /** In creation order, which is also the order to resolve entries due on the same tick. */
   private queue: QueueEntry[] = [];
+  /** Each unit's latest cast, while it may still be in its wind-up (section 10.6, Interrupts). */
+  private readonly windUps = new Map<Unit, WindUp>();
   private outcome: Outcome | null = null;
   /** Orc grunts get stronger each stage. */
   private readonly stage: number;
@@ -522,7 +532,8 @@ export class Fight implements Combat {
 
   /**
    * Puts a status on a unit (section 12.1). A stun on a stun-immune unit, or a stun, stun immunity
-   * or untargetable that doesn't outlast the current one, changes nothing and emits no event.
+   * or untargetable that doesn't outlast the current one, changes nothing and emits no event. A
+   * stun that takes hold in a cast's wind-up interrupts the cast (section 10.6, Interrupts).
    */
   applyStatus(sourceId: number, targetId: number, effect: StatusEffect): void {
     const target = this.units[targetId]!;
@@ -535,6 +546,7 @@ export class Fight implements Combat {
       case 'untargetable':
         if (!target.statuses.extend(effect.kind, expiresTick)) return;
         this.events.push({ ...event, stat: null, value: null });
+        if (effect.kind === 'stun') this.interrupt(target, sourceId);
         // Enemies targeting it drop it, and choose again when they next act.
         if (effect.kind === 'untargetable') {
           for (const enemy of this.living(enemyOf(target.team))) if (enemy.target === targetId) enemy.target = null;
@@ -706,7 +718,7 @@ export class Fight implements Combat {
    * selects and locks its units or hexes now; a dash or charge chooses and claims its destination.
    * The dash's departure, the projectiles leaving, the landings, Athelas and delayed steps go into
    * the queue, in that order, and the caster is busy, gaining no mana, until its part is done plus
-   * the recovery.
+   * the recovery, unless a stun interrupts the cast in its wind-up.
    */
   private cast(unit: Unit, ability: AbilityDef): void {
     unit.mana = 0;
@@ -725,9 +737,31 @@ export class Fight implements Combat {
     unit.castingUntil = readyTick;
     this.events.push({ type: 'cast', tick: this.tick, unit: unit.id, ability: ability.name, releaseTick: release, readyTick, aims: plan.aims });
     this.events.push(...plan.dashes);
-    this.queue.push(...plan.goes, ...plan.landings);
-    if (effectsOf(unit, 'healOnCast').length > 0) this.queue.push({ kind: 'athelas', dueTick: release, caster: unit });
-    this.queue.push(...delayed);
+    const entries: QueueEntry[] = [...plan.goes, ...plan.landings];
+    if (effectsOf(unit, 'healOnCast').length > 0) entries.push({ kind: 'athelas', dueTick: release, caster: unit });
+    entries.push(...delayed);
+    this.queue.push(...entries);
+    this.windUps.set(unit, { castTick: this.tick, release, entries: new Set(entries) });
+  }
+
+  /**
+   * A stun has just taken hold on `unit` (section 10.6, Interrupts). If it is in a cast's wind-up,
+   * from the cast tick to the tick before the release, the cast is interrupted: its mana goes back
+   * to max, everything of it still in the queue is dropped, its dash's claim lapses, and the caster
+   * is no longer busy, so the stun alone holds it. A stun on the release tick or later interrupts
+   * nothing. Takes nothing from the generator.
+   */
+  private interrupt(unit: Unit, sourceId: number): void {
+    const windUp = this.windUps.get(unit);
+    if (windUp === undefined || this.tick >= windUp.release) return;
+    this.windUps.delete(unit);
+    this.events.push({ type: 'interrupt', tick: this.tick, unit: unit.id, source: sourceId, castTick: windUp.castTick });
+    unit.mana = unit.base.maxMana;
+    // None of it is due this tick, so none of it is among the entries being resolved now.
+    this.queue = this.queue.filter((e) => !windUp.entries.has(e));
+    unit.claim = null;
+    unit.busyUntil = this.tick;
+    unit.castingUntil = this.tick;
   }
 
   /**
