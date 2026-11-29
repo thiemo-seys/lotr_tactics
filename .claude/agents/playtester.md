@@ -33,6 +33,14 @@ Start with whatever the change you were given touches.
   - Council picks, Gift offers and rerolls, and the One Ring;
   - Ready (Space), fights at each speed, and skipping a fight;
   - the results, the end screen and New game.
+- **On a phone** (`docs/game-spec.md` section 12, Phones and tablets): with Playwright's device presets, which give touch, the screen and the pixel ratio (`iPhone SE landscape` for the smallest, `iPhone 14 landscape`, `Pixel 7 landscape`, and an iPad in landscape for a tablet). Touch with taps and touch-driven pointer events, not the mouse. Try:
+  - portrait, which shows the cover asking for landscape, and turning back;
+  - that everything fits in the compact layout: the top bar, the edges' columns, the bottom strip and the shop drawer, every panel, the menu and the lobby screen, with nothing cut off, overlapping, under the notch or too small to hit;
+  - buying, rerolling, buying XP and Ready by tap;
+  - dragging units between bench and board, selling on the strip, and giving and combining items, by touch;
+  - tooltips by long press and by tap, and closing them;
+  - turning, pinching and resetting the camera;
+  - a whole game, and the frame rate with full boards.
 - **Online** (`docs/server-spec.md` section 10):
   - With two browser contexts, create a lobby in one and join it from the other, with the code or `play.html#lobby=CODE`.
   - Start, and play a few rounds.
@@ -46,7 +54,7 @@ Start with whatever the change you were given touches.
   - HP, gold or levels that don't add up by `docs/design.md`;
   - a unit drawn where the state doesn't put it.
 - Something the specs say should be there that is missing or doesn't work.
-- UI that overlaps, can't be read or can't be clicked at common window sizes.
+- UI that overlaps, can't be read or can't be clicked at common window sizes, or on a phone or tablet in landscape.
 - Anything that stalls, such as a timer that never ends or a fight that never finishes.
 
 ## Report

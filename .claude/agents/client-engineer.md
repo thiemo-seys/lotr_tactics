@@ -30,15 +30,22 @@ You build what players see and touch: the fight viewer (`index.html`) and the pl
   - Draw hexes as instanced meshes.
   - Avoid allocating in the render loop.
   - Dispose of geometry and materials you remove.
+- **Phones and tablets.** The play page works on desktops, tablets and phones, with a mouse or by touch, landscape only (`game-spec.md` section 12, Phones and tablets). Every change to it has to work on all of them, not only on a desktop:
+  - It fits and can be used at 568 × 320, the smallest phone the spec names, in the compact layout (pages at most 500 CSS pixels tall), as well as at desktop sizes.
+  - Anything that hovering or a key does has a way by touch: a tap, a long press, or a button.
+  - Touch targets are at least 44 × 44 CSS pixels, and nothing goes under the notch (the safe-area insets).
+  - Sizes come from the design system's tokens, with their compact values, rather than one-off media queries.
+  - Which layout and which gesture are worked out without the DOM (`screen.ts`, `gestures.ts`), with tests.
 - **URLs.** Keep the URL state working (`viewer-spec.md` section 6, `play.html#seed=7`, `play.html#lobby=CODE`). It's how fights are shared and bugs reproduced.
 
 ## Checking your work
 
 - Run `pnpm check`.
 - Look at it. Run `pnpm dev`, which prints the address, and open the viewer at `/` and the play page at `/play.html`. A change to the scene or the page isn't done until someone has seen it in a browser. If you can't look yourself, say so in your report; the playtester agent can.
+- Look at a change to the play page on a phone too: with Playwright's device presets, such as `iPhone SE landscape`, `iPhone 14 landscape` and `Pixel 7 landscape` (touch, and the phone's pixel ratio), and once in portrait for the cover. Use the preinstalled Playwright; don't install another.
 
 ## Report
 
 - What changed, by file and spec section.
 - Spec changes you need from the sim or the game.
-- Whether you looked at it in a browser, and what you saw.
+- Whether you looked at it in a browser, on a desktop and a phone, and what you saw.
