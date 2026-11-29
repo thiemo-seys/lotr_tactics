@@ -12,6 +12,7 @@ import {
   UNITS,
   XP,
   baseIncome,
+  boardFill,
   interestOn,
   nextRound,
   pveRound,
@@ -218,11 +219,14 @@ export interface FightGold {
  * streak gold in PvP, loot in PvE, the Seven's gold in both, with a column for a win and one for a
  * loss in PvP, since a draw counts as a loss. Once it is decided and not yet paid, `decided` gives
  * it from the round's report, in one column: the view's streak then already counts the fight.
+ * Null for a player who is out, or knocked out by the fight on show, with nothing more coming.
  */
-export function incomeView(p: PlayerView, at: RoundAt, decided: FightGold | null = null): IncomeView {
+export function incomeView(p: PlayerView, at: RoundAt, decided: FightGold | null = null): IncomeView | null {
+  if (!stillIn(p, at)) return null;
   const fighting = at.type !== 'council' && (at.phase === 'planning' || at.phase === 'fight');
   const outcomes: readonly ('win' | 'loss' | null)[] = fighting && decided === null && at.type === 'pvp' ? ['win', 'loss'] : [null];
-  const rings = !fighting ? 0 : decided !== null ? decided.rings : ringGold(p.board);
+  // The Seven pay for the board as the fight leaves it, after the game fills it from the bench.
+  const rings = !fighting ? 0 : decided !== null ? decided.rings : ringGold([...p.board, ...boardFill(p)]);
   const loot = !fighting ? 0 : decided !== null ? decided.loot : at.type === 'pve' ? pveRound(at.stage, at.round).loot.gold : 0;
   const win = outcomes.map((o) => (fighting && decided !== null ? decided.win : o === 'win' ? INCOME.pvpWin : 0));
   const streak = outcomes.map((o) =>
@@ -278,7 +282,7 @@ export function streakSteps(streak: Streak): StepsView {
 export function healthLines(p: PlayerView, at: RoundAt, lastTaken: number | null): string[] {
   const lines: string[] = [];
   if (lastTaken !== null) lines.push(lastTaken > 0 ? `Last round cost you ${plural(lastTaken, 'HP', 'HP')}.` : 'Last round cost you no HP.');
-  if (at.phase !== 'over' && p.placement === null) {
+  if (stillIn(p, at)) {
     const [stage] = at.type === 'council' ? nextRound(at.stage, at.round) : [at.stage];
     const damage = stageDamage(stage);
     const low = SURVIVOR_DAMAGE[0];
@@ -299,4 +303,9 @@ export function nextLevelLine(p: PlayerView): string | null {
   const missing = Math.max(0, need - p.xp);
   const buys = Math.ceil(missing / XP.buyAmount);
   return `${missing} XP to level ${p.level + 1}: Buy XP ${buys === 1 ? 'once' : `${buys} times`}, for ${buys * XP.buyCost} gold.`;
+}
+
+/** Whether a player still has rounds to play: in the game, and not knocked out by the fight step on show, which places them only once it ends. */
+function stillIn(p: PlayerView, at: RoundAt): boolean {
+  return at.phase !== 'over' && p.placement === null && p.hp > 0;
 }
