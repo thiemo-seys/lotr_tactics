@@ -180,7 +180,7 @@ export interface RoundAt {
 export interface StepsView {
   readonly title: string;
   readonly steps: readonly { readonly at: string; readonly gain: string; readonly reached: boolean }[];
-  /** How far the player is from the next step, or how much they have to spare above theirs. */
+  /** What the steps mean for the player now, if the steps don't show it. */
   readonly note: string | null;
 }
 
@@ -238,18 +238,12 @@ export function incomeView(p: PlayerView, at: RoundAt): IncomeView {
   };
 }
 
-/**
- * The interest steps, +1 gold for each 10 held up to the cap a Treasure of Erebor raises, with the
- * steps the gold held now reaches, and the gold to the next step or to spare above the last reached.
- */
+/** The interest steps, +1 gold for each 10 held up to the cap a Treasure of Erebor raises, with the steps the gold held now reaches. */
 export function interestSteps(p: PlayerView): StepsView {
   const per = INCOME.goldPerInterest;
-  const most = interestOn(Number.MAX_SAFE_INTEGER, p.gifts);
   const now = interestOn(p.gold, p.gifts);
-  const steps = Array.from({ length: most }, (_, i) => ({ at: `${(i + 1) * per}`, gain: `+${i + 1}`, reached: i < now }));
-  const spare = now > 0 && p.gold > now * per ? `${p.gold - now * per} to spare above ${now * per}` : null;
-  const more = now < most ? `${(now + 1) * per - p.gold} more gold for +${now + 1}` : null;
-  return { title: 'Interest', steps, note: [more, spare].filter((n) => n !== null).join(' · ') || null };
+  const steps = Array.from({ length: interestOn(Number.MAX_SAFE_INTEGER, p.gifts) }, (_, i) => ({ at: `${(i + 1) * per}`, gain: `+${i + 1}`, reached: i < now }));
+  return { title: 'Interest', steps, note: null };
 }
 
 /** The streak gold steps (design.md section 8), with those the streak reaches, and what its next result in a row brings. */
