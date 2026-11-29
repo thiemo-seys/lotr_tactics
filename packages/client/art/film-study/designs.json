@@ -1,0 +1,923 @@
+[
+  {
+    "id": "aragorn",
+    "name": "Aragorn",
+    "origin": "Gondor",
+    "class": "Captain",
+    "cost": 4,
+    "now": "Clean-shaven, in a Gondor surcoat with the White Tree and a fillet at his brow. The film Aragorn is a weathered, bearded Ranger in dark leather.",
+    "designs": [
+      {
+        "letter": "a",
+        "title": "Strider at Bree",
+        "description": "Shaggy shoulder-length dark hair and a short beard. A long dark leather coat over a jerkin, high boots, and a hooded ranger's cloak in the team colour. He keeps the White Tree banner for his Captain role.",
+        "palette": [
+          "#2b2a26",
+          "#3a2e24",
+          "#5b5a40",
+          "#6b4a2e"
+        ],
+        "tags": []
+      },
+      {
+        "letter": "b",
+        "title": "At the Black Gate",
+        "description": "Black plate with the White Tree embossed in silver on the breast. The beard stays, the hair is swept back, and Andúril is raised. He looks like a king without a crown.",
+        "palette": [
+          "#1d1f24",
+          "#c9ccd2",
+          "#3a2e24",
+          "#5d6a7c"
+        ],
+        "tags": [
+          "star"
+        ]
+      },
+      {
+        "letter": "c",
+        "title": "Paths of the Dead",
+        "description": "The Strider outfit with leather bracers and the hood pulled up, a weathered grey-green cloak, and the banner of the King unfurled behind him.",
+        "palette": [
+          "#4d5244",
+          "#2b2a26",
+          "#8c8f86",
+          "#1d1f24"
+        ],
+        "tags": []
+      }
+    ]
+  },
+  {
+    "id": "boromir",
+    "name": "Boromir",
+    "origin": "Gondor",
+    "class": "Captain",
+    "cost": 3,
+    "now": "Almost a copy of Aragorn: dark hair, clean-shaven, grey Gondor kit. The film Boromir has auburn hair, a beard, and burgundy with fur.",
+    "designs": [
+      {
+        "letter": "a",
+        "title": "With the Fellowship",
+        "description": "Shoulder-length light-brown hair and a short beard. A burgundy tunic under dark leather, a fur-collared cloak, a round shield on his back and the Horn of Gondor on its baldric.",
+        "palette": [
+          "#6e2430",
+          "#3a2a20",
+          "#8a6a4a",
+          "#a5793f"
+        ],
+        "tags": []
+      },
+      {
+        "letter": "b",
+        "title": "Captain at Osgiliath",
+        "description": "Gondor plate with a high collar, bare-headed, the Horn raised to his lips, and the Steward's plain white banner behind him.",
+        "palette": [
+          "#5d6a7c",
+          "#c9ccd2",
+          "#e8e4da",
+          "#a5793f"
+        ],
+        "tags": []
+      },
+      {
+        "letter": "c",
+        "title": "Last stand at Amon Hen",
+        "description": "The Fellowship outfit, torn, with black-fletched arrows in his chest, a dented shield and his sword planted in the ground.",
+        "palette": [
+          "#6e2430",
+          "#3a2a20",
+          "#1a1a1a",
+          "#c9ccd2"
+        ],
+        "tags": [
+          "star"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "eomer",
+    "name": "Éomer",
+    "origin": "Rohan",
+    "class": "Rider",
+    "cost": 3,
+    "now": "His helm is a plain cap with no crest. The film Éomer is known for the long white horsehair plume on his helm.",
+    "designs": [
+      {
+        "letter": "a",
+        "title": "Marshal of the Riddermark",
+        "description": "A helm with a nasal down over his nose, cheek guards and a long white horsehair crest, dark scale armour, a green cloak, long dark-blond hair and stubble.",
+        "palette": [
+          "#e8e4da",
+          "#4a4a44",
+          "#3f6b3a",
+          "#b08a4a"
+        ],
+        "tags": []
+      },
+      {
+        "letter": "b",
+        "title": "Bare-headed after Helm's Deep",
+        "description": "Loose hair, the helm hung from his saddle, leather and mail, the spear held low.",
+        "palette": [
+          "#b08a4a",
+          "#5a4630",
+          "#8c8f86",
+          "#3f6b3a"
+        ],
+        "tags": []
+      },
+      {
+        "letter": "c",
+        "title": "On the Pelennor",
+        "description": "The plumed helm, a round Rohan shield with a gold sunburst and carved horse heads, and a horse with a braided mane.",
+        "palette": [
+          "#e8e4da",
+          "#c9a23a",
+          "#3f6b3a",
+          "#6b4a2e"
+        ],
+        "tags": [
+          "star"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "legolas",
+    "name": "Legolas",
+    "origin": "Elf",
+    "class": "Archer",
+    "cost": 4,
+    "now": "Long dark hair, which the books allow. The film Legolas is known first for his long platinum-blond hair.",
+    "designs": [
+      {
+        "letter": "a",
+        "title": "With the Fellowship",
+        "description": "Long platinum-blond hair with braids at the temples, a green-brown tunic and leather jerkin, twin white knives on his back beside the quiver, and a long Lórien bow.",
+        "palette": [
+          "#e6dcb4",
+          "#4f6b3a",
+          "#5a4630",
+          "#d8d4c8"
+        ],
+        "tags": []
+      },
+      {
+        "letter": "b",
+        "title": "At Helm's Deep",
+        "description": "The same hair, a grey-green elven cloak over a dark tunic, leather bracers, and the bow drawn to his cheek.",
+        "palette": [
+          "#e6dcb4",
+          "#7c8a7a",
+          "#2e3530",
+          "#5a4630"
+        ],
+        "tags": []
+      },
+      {
+        "letter": "c",
+        "title": "Prince of Mirkwood",
+        "description": "From the Hobbit films: a silver-grey scale tunic under a long dark coat, the blond hair, twin knives and a darker Mirkwood bow.",
+        "palette": [
+          "#e6dcb4",
+          "#9aa3a8",
+          "#2f3438",
+          "#4a3a2a"
+        ],
+        "tags": [
+          "star"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "frodo",
+    "name": "Frodo",
+    "origin": "Hobbit",
+    "class": "Burglar",
+    "cost": 2,
+    "now": "Light-brown hair and a capelet in his rust livery. The film Frodo has dark-brown curls and the grey-green Lórien cloak.",
+    "designs": [
+      {
+        "letter": "a",
+        "title": "In the Shire",
+        "description": "Dark-brown curls, a white shirt with braces, a brown waistcoat and a corduroy jacket. No cloak.",
+        "palette": [
+          "#3a2a1e",
+          "#e8e2d2",
+          "#6b4a2e",
+          "#7a6a4a"
+        ],
+        "tags": []
+      },
+      {
+        "letter": "b",
+        "title": "With the Fellowship",
+        "description": "The grey-green elven cloak with the green leaf brooch, and Sting glowing a faint blue in his hand.",
+        "palette": [
+          "#6b7a64",
+          "#3a2a1e",
+          "#4fa3d6",
+          "#3f8a4a"
+        ],
+        "tags": [
+          "livery"
+        ]
+      },
+      {
+        "letter": "c",
+        "title": "In Mordor",
+        "description": "Filthy and gaunt, the cloak in tatters, his shirt torn open on the mithril coat, and the Ring on its chain at his throat.",
+        "palette": [
+          "#5a5a50",
+          "#d6dde3",
+          "#c9a23a",
+          "#3a2a1e"
+        ],
+        "tags": [
+          "star"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sam",
+    "name": "Sam",
+    "origin": "Hobbit",
+    "class": "Guardian",
+    "cost": 1,
+    "now": "Close in spirit with his pack and frying pan, but his hair and capelet are orange. The film Sam is sandy-haired, in the grey-green Lórien cloak.",
+    "designs": [
+      {
+        "letter": "a",
+        "title": "Gardener of Bag End",
+        "description": "Sandy curls, a cream shirt with rolled sleeves, braces, a brown waistcoat, and a straw hat tied to his pack.",
+        "palette": [
+          "#c4a066",
+          "#e8e2d2",
+          "#6b4a2e",
+          "#d6c08a"
+        ],
+        "tags": []
+      },
+      {
+        "letter": "b",
+        "title": "With the Fellowship",
+        "description": "The elven cloak, and the big pack hung with pots, rope and the frying pan. A short sword is drawn.",
+        "palette": [
+          "#6b7a64",
+          "#c4a066",
+          "#6b4a2e",
+          "#3a3a36"
+        ],
+        "tags": [
+          "livery"
+        ]
+      },
+      {
+        "letter": "c",
+        "title": "In Cirith Ungol",
+        "description": "A scavenged orc helm and a too-big jerkin over his own clothes, Sting in one hand and the Phial lit in the other.",
+        "palette": [
+          "#3a3a36",
+          "#5a4630",
+          "#c4a066",
+          "#dfe8f0"
+        ],
+        "tags": [
+          "star"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "merry",
+    "name": "Merry",
+    "origin": "Hobbit",
+    "class": "Burglar",
+    "cost": 1,
+    "now": "Chestnut curls and the shared hobbit capelet. The film Merry wears the Lórien cloak, and later the gear of an esquire of Rohan.",
+    "designs": [
+      {
+        "letter": "a",
+        "title": "In the Shire",
+        "description": "Light-brown curls, a green jacket over a cream shirt, and a knotted scarf.",
+        "palette": [
+          "#8a6a44",
+          "#4f6b3a",
+          "#e8e2d2",
+          "#a35a33"
+        ],
+        "tags": []
+      },
+      {
+        "letter": "b",
+        "title": "With the Fellowship",
+        "description": "The grey-green elven cloak, with his barrow-blade held low.",
+        "palette": [
+          "#6b7a64",
+          "#8a6a44",
+          "#c9ccd2",
+          "#5a4630"
+        ],
+        "tags": [
+          "livery"
+        ]
+      },
+      {
+        "letter": "c",
+        "title": "Esquire of Rohan",
+        "description": "A small Rohan helm, a green cloak, a leather jerkin, and the little horn of the Mark at his belt.",
+        "palette": [
+          "#3f6b3a",
+          "#8c8f86",
+          "#5a4630",
+          "#c9a23a"
+        ],
+        "tags": [
+          "star"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pippin",
+    "name": "Pippin",
+    "origin": "Hobbit",
+    "class": "Archer",
+    "cost": 1,
+    "now": "Blond hair and the shared hobbit capelet. The film Pippin has light-brown curls, and his best-known look is the Citadel guard livery.",
+    "designs": [
+      {
+        "letter": "a",
+        "title": "In the Shire",
+        "description": "Light-brown curls, a rust waistcoat and a blue-grey jacket, with a stone ready in his hand.",
+        "palette": [
+          "#8a6a44",
+          "#a35a33",
+          "#5d6a7c",
+          "#e8e2d2"
+        ],
+        "tags": []
+      },
+      {
+        "letter": "b",
+        "title": "With the Fellowship",
+        "description": "The grey-green elven cloak, a pouch of stones at his belt, and one held up to throw.",
+        "palette": [
+          "#6b7a64",
+          "#8a6a44",
+          "#8c8f86",
+          "#5a4630"
+        ],
+        "tags": [
+          "livery"
+        ]
+      },
+      {
+        "letter": "c",
+        "title": "Guard of the Citadel",
+        "description": "A black surcoat with the silver White Tree, mail, and a small helm with white wings. Very recognisable.",
+        "palette": [
+          "#1d1f24",
+          "#c9ccd2",
+          "#e8e4da",
+          "#8a6a44"
+        ],
+        "tags": [
+          "star"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gollum",
+    "name": "Gollum",
+    "origin": "Hobbit",
+    "class": "Burglar",
+    "cost": 3,
+    "now": "Yellow-green skin and an orange rag tunic. The film Gollum is pale grey, skeletal and almost naked.",
+    "designs": [
+      {
+        "letter": "a",
+        "title": "In the Emyn Muil",
+        "description": "Grey-white skin with ribs and spine showing, a loincloth, a few lank strands of hair and huge pale-blue eyes, crouched on all fours. The team colour moves to the loincloth or a rag round his wrist.",
+        "palette": [
+          "#b8b4a4",
+          "#8e8a7a",
+          "#6a8aa8",
+          "#4a3e30"
+        ],
+        "tags": [
+          "livery"
+        ]
+      },
+      {
+        "letter": "b",
+        "title": "Sméagol",
+        "description": "The same body standing more upright, with rounder, softer eyes and his hands clasped to his chest.",
+        "palette": [
+          "#c4c0b0",
+          "#8e8a7a",
+          "#7ea2c0",
+          "#4a3e30"
+        ],
+        "tags": [
+          "livery"
+        ]
+      },
+      {
+        "letter": "c",
+        "title": "In his cave",
+        "description": "The same body hunched over a raw fish, with a glint of gold held up in one hand.",
+        "palette": [
+          "#b8b4a4",
+          "#6a7a80",
+          "#c9a23a",
+          "#3a3a36"
+        ],
+        "tags": [
+          "livery",
+          "star"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "balin",
+    "name": "Balin",
+    "origin": "Dwarf",
+    "class": "Captain",
+    "cost": 2,
+    "now": "A blue hood, a gold coat and a brass circlet. The film Balin, from the Hobbit films, is bald on top with white tufts, and dressed in burgundy.",
+    "designs": [
+      {
+        "letter": "a",
+        "title": "Thorin's company",
+        "description": "A long white beard, a bald crown with white tufts, a burgundy padded coat, and a walking axe.",
+        "palette": [
+          "#e8e4da",
+          "#6e2430",
+          "#5a4630",
+          "#8c8f86"
+        ],
+        "tags": [
+          "livery"
+        ]
+      },
+      {
+        "letter": "b",
+        "title": "Lord of Moria",
+        "description": "A mail coat with the burgundy coat worn as a mantle, a slim crown, and the standard of Durin, which carries the team colour.",
+        "palette": [
+          "#8c8f86",
+          "#6e2430",
+          "#c9a23a",
+          "#3f5d8a"
+        ],
+        "tags": [
+          "star",
+          "livery"
+        ]
+      },
+      {
+        "letter": "c",
+        "title": "Old warrior",
+        "description": "A heavier build, a ridged dwarf helm pushed back on his head, a fur-lined cloak and a two-handed axe.",
+        "palette": [
+          "#5a5f66",
+          "#6e2430",
+          "#8a6a4a",
+          "#e8e4da"
+        ],
+        "tags": []
+      }
+    ]
+  },
+  {
+    "id": "dain",
+    "name": "Dáin",
+    "origin": "Dwarf",
+    "class": "Guardian",
+    "cost": 4,
+    "now": "An iron-grey beard and a crowned helm. The film Dáin, from the Hobbit films, has red hair and a red beard, and rides a war boar.",
+    "designs": [
+      {
+        "letter": "a",
+        "title": "Lord of the Iron Hills",
+        "description": "A red mohawk-like crest of hair, a red beard with braided, upturned tusks, heavy plate and a war hammer.",
+        "palette": [
+          "#a8442a",
+          "#5a5f66",
+          "#3a3a36",
+          "#c9a23a"
+        ],
+        "tags": []
+      },
+      {
+        "letter": "b",
+        "title": "In his battle helm",
+        "description": "The same, under a squat horned helm with face plates, and a big round shield on his arm.",
+        "palette": [
+          "#5a5f66",
+          "#a8442a",
+          "#2e3236",
+          "#8c8f86"
+        ],
+        "tags": []
+      },
+      {
+        "letter": "c",
+        "title": "On his war boar",
+        "description": "The same, riding an armoured boar. This makes him look like a Rider when his class is Guardian, so it needs a class change or works only as a 3★ look.",
+        "palette": [
+          "#a8442a",
+          "#4a3a2e",
+          "#5a5f66",
+          "#c9a23a"
+        ],
+        "tags": [
+          "clash",
+          "star"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "treebeard",
+    "name": "Treebeard",
+    "origin": "Ent",
+    "class": "Guardian",
+    "cost": 5,
+    "now": "Slim and man-shaped under a cap of leaves. The film Treebeard is a huge, gnarled tree.",
+    "designs": [
+      {
+        "letter": "a",
+        "title": "Oak-like",
+        "description": "A thick trunk body of knotted bark, branch arms, a long beard of moss and twigs, a broad slow face with heavy brows, and leafy branches growing from his crown.",
+        "palette": [
+          "#5a4632",
+          "#3e3226",
+          "#6b7a44",
+          "#8a8a6a"
+        ],
+        "tags": []
+      },
+      {
+        "letter": "b",
+        "title": "Rowan-like",
+        "description": "Taller and thinner, with longer limbs, a narrow bark face and clusters of red berries in his leaves. Still towering, but less bulky.",
+        "palette": [
+          "#6a5a44",
+          "#4f6b3a",
+          "#b33a2a",
+          "#8a8a6a"
+        ],
+        "tags": []
+      },
+      {
+        "letter": "c",
+        "title": "Marching to Isengard",
+        "description": "The oak-like design mid-stride, the boulder raised overhead, roots trailing from his feet and his beard swinging.",
+        "palette": [
+          "#5a4632",
+          "#6b7a44",
+          "#8a8478",
+          "#3e3226"
+        ],
+        "tags": [
+          "star"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sauron",
+    "name": "Sauron",
+    "origin": "Dark Lord",
+    "class": "Captain",
+    "cost": 5,
+    "now": "An iron crown, a red cape and the Eye on his breastplate. The film Sauron is all black spiked iron, with no cape.",
+    "designs": [
+      {
+        "letter": "a",
+        "title": "In the prologue",
+        "description": "Towering black armour, a helm with a spiked crown built into it, a slit visor, the great mace, and a gold Ring on his finger. The team colour becomes a dull ember glow at the joints.",
+        "palette": [
+          "#16171a",
+          "#2c2e33",
+          "#c9a23a",
+          "#7a2a16"
+        ],
+        "tags": [
+          "livery"
+        ]
+      },
+      {
+        "letter": "b",
+        "title": "The Eye",
+        "description": "A flaming eye held between two black spires on a small base, the mace gone.",
+        "palette": [
+          "#16171a",
+          "#f08a2a",
+          "#ffd27a",
+          "#591f16"
+        ],
+        "tags": [
+          "star"
+        ]
+      },
+      {
+        "letter": "c",
+        "title": "The Necromancer",
+        "description": "From the Hobbit films: a shifting figure of flame and smoke with a faint armoured outline inside it.",
+        "palette": [
+          "#1a1a1e",
+          "#e05a1e",
+          "#f3a24a",
+          "#3a3a40"
+        ],
+        "tags": []
+      }
+    ]
+  },
+  {
+    "id": "lurtz",
+    "name": "Lurtz",
+    "origin": "Orc",
+    "class": "Archer",
+    "cost": 2,
+    "now": "An iron helm with the rune of Isengard, and grey-brown skin. The film Lurtz is bald, with the White Hand painted across his face.",
+    "designs": [
+      {
+        "letter": "a",
+        "title": "Hunting at Amon Hen",
+        "description": "Bald, with dark brown-black skin and the White Hand painted across his face, bare-armed with a chest plate, and a huge black bow.",
+        "palette": [
+          "#2a221e",
+          "#e8e4da",
+          "#3a3a36",
+          "#1a1a1a"
+        ],
+        "tags": []
+      },
+      {
+        "letter": "b",
+        "title": "Under a helm",
+        "description": "The same, under the Uruk-hai's face-covering helm with the White Hand painted on it.",
+        "palette": [
+          "#3a3a36",
+          "#e8e4da",
+          "#2a221e",
+          "#5a4630"
+        ],
+        "tags": []
+      },
+      {
+        "letter": "c",
+        "title": "Newly bred",
+        "description": "The bald design smeared with mud, roaring, the bow held across his chest.",
+        "palette": [
+          "#2a221e",
+          "#6a5a44",
+          "#e8e4da",
+          "#1a1a1a"
+        ],
+        "tags": []
+      }
+    ]
+  },
+  {
+    "id": "ugluk",
+    "name": "Uglúk",
+    "origin": "Orc",
+    "class": "Guardian",
+    "cost": 3,
+    "now": "Greenish skin under a helm. The film Uruk-hai are dark-skinned, with long black hair and the White Hand.",
+    "designs": [
+      {
+        "letter": "a",
+        "title": "Leader of the hunt",
+        "description": "Dark skin, a long black mane, the White Hand on his face, studded leather armour and a heavy cleaver.",
+        "palette": [
+          "#2a221e",
+          "#101010",
+          "#e8e4da",
+          "#5a4630"
+        ],
+        "tags": []
+      },
+      {
+        "letter": "b",
+        "title": "Armoured",
+        "description": "The face-covering helm with the White Hand, the White Hand on his shield too, and plate.",
+        "palette": [
+          "#3a3a36",
+          "#e8e4da",
+          "#2a221e",
+          "#6b6a2c"
+        ],
+        "tags": []
+      },
+      {
+        "letter": "c",
+        "title": "Bare-headed veteran",
+        "description": "The mane tied back, scars and a broken tusk, with his round shield still on his arm.",
+        "palette": [
+          "#2a221e",
+          "#101010",
+          "#6a5a44",
+          "#e8e4da"
+        ],
+        "tags": []
+      }
+    ]
+  },
+  {
+    "id": "gothmog",
+    "name": "Gothmog",
+    "origin": "Orc",
+    "class": "Captain",
+    "cost": 4,
+    "now": "A generic orc in red-trimmed armour with a banner. The film Gothmog has a deformed face and a withered arm.",
+    "designs": [
+      {
+        "letter": "a",
+        "title": "At the Pelennor",
+        "description": "Hunched, his face swollen with growths, one drooping eye and a withered left arm, in black armour with a hooked blade raised.",
+        "palette": [
+          "#8a8670",
+          "#2a2a2c",
+          "#6a5a44",
+          "#7a2e22"
+        ],
+        "tags": []
+      },
+      {
+        "letter": "b",
+        "title": "Mounted on a warg",
+        "description": "The same, riding a warg. Like Dáin's boar, this clashes with his Captain class.",
+        "palette": [
+          "#8a8670",
+          "#5a4a3a",
+          "#2a2a2c",
+          "#7a2e22"
+        ],
+        "tags": [
+          "clash"
+        ]
+      },
+      {
+        "letter": "c",
+        "title": "Before the walls",
+        "description": "A black cloak and his pale, scarred head, directing his troops from beside the Morgul banner.",
+        "palette": [
+          "#1d1f24",
+          "#8a8670",
+          "#7a2e22",
+          "#c9ccd2"
+        ],
+        "tags": []
+      }
+    ]
+  },
+  {
+    "id": "gorbag",
+    "name": "Gorbag",
+    "origin": "Orc",
+    "class": "Archer",
+    "cost": 1,
+    "now": "A green goblin archer. The films' Orcs of Mordor and Minas Morgul are paler and more grotesque.",
+    "designs": [
+      {
+        "letter": "a",
+        "title": "Morgul orc",
+        "description": "Pale grey skin, a scarred scalp with patchy hair and scrap armour, keeping the recurved bow for his role.",
+        "palette": [
+          "#9a9a8e",
+          "#3a3a36",
+          "#5a4630",
+          "#c4b48a"
+        ],
+        "tags": []
+      },
+      {
+        "letter": "b",
+        "title": "Hunched",
+        "description": "The same in a ragged hood, teeth bared, with a crooked back.",
+        "palette": [
+          "#9a9a8e",
+          "#4a4a40",
+          "#5a4630",
+          "#2a2a28"
+        ],
+        "tags": []
+      },
+      {
+        "letter": "c",
+        "title": "Morgul archer",
+        "description": "Leaner, under a tall Morgul helm with a crescent crest.",
+        "palette": [
+          "#9a9a8e",
+          "#2c2e33",
+          "#7f9a86",
+          "#5a4630"
+        ],
+        "tags": []
+      }
+    ]
+  },
+  {
+    "id": "grishnakh",
+    "name": "Grishnákh",
+    "origin": "Orc",
+    "class": "Burglar",
+    "cost": 1,
+    "now": "A yellow-green goblin. The film Grishnákh is a pale, bald Mordor orc.",
+    "designs": [
+      {
+        "letter": "a",
+        "title": "Lanky and pale",
+        "description": "Grey-white skin, bald, long arms, a crooked snarl, leather straps and his dagger.",
+        "palette": [
+          "#b0ac9c",
+          "#5a4630",
+          "#3a3a36",
+          "#8f8e3b"
+        ],
+        "tags": []
+      },
+      {
+        "letter": "b",
+        "title": "Sneaking",
+        "description": "The same, crawling low, with a knife held in his teeth.",
+        "palette": [
+          "#b0ac9c",
+          "#3a3a36",
+          "#5a4630",
+          "#c9ccd2"
+        ],
+        "tags": []
+      },
+      {
+        "letter": "c",
+        "title": "Mordor scout",
+        "description": "The same in a hooded leather cape, with wrapped forearms.",
+        "palette": [
+          "#b0ac9c",
+          "#4a3a2a",
+          "#2a2a28",
+          "#8f8e3b"
+        ],
+        "tags": []
+      }
+    ]
+  },
+  {
+    "id": "sharku",
+    "name": "Sharku",
+    "origin": "Orc",
+    "class": "Rider",
+    "cost": 1,
+    "now": "A helmeted orc on his warg. The film Sharku is an old warg-rider with long white hair.",
+    "designs": [
+      {
+        "letter": "a",
+        "title": "Old warg chief",
+        "description": "Long stringy white hair, a wrinkled face, missing teeth, and fur and leather, riding his warg.",
+        "palette": [
+          "#e0dccf",
+          "#7a7464",
+          "#5a4630",
+          "#9c8f74"
+        ],
+        "tags": []
+      },
+      {
+        "letter": "b",
+        "title": "In battle",
+        "description": "The same with a spiked pauldron and a necklace of bones, his blade raised.",
+        "palette": [
+          "#e0dccf",
+          "#3a3a36",
+          "#c4b48a",
+          "#9c8f74"
+        ],
+        "tags": []
+      },
+      {
+        "letter": "c",
+        "title": "Grizzled warg",
+        "description": "The same on a bigger, mangier warg with a scarred muzzle, so the warg matches the films' look too.",
+        "palette": [
+          "#e0dccf",
+          "#5a5246",
+          "#8a7a64",
+          "#2a2a28"
+        ],
+        "tags": []
+      }
+    ]
+  }
+]
