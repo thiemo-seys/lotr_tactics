@@ -293,6 +293,33 @@ describe('casting', () => {
     expect(ofType(fight.step(), 'move').map((e) => e.unit)).toContain(0);
   });
 
+  it('marks the heals, shields and statuses an ability gives as from the ability, and no others', () => {
+    // Elrond heals and buffs, Sam shields, Gollum heals from his stabs, Merry lowers resists.
+    const casts = [
+      castBy([placed('elrond', 3, 0), placed('gimli', 3, 3)], [placed('boromir', 0, 0)], { prepare: (_, find) => Object.assign(find('A', 3, 3), { health: 400 }) }),
+      castBy([placed('sam', 3, 3), placed('haldir', 2, 3)], [placed('gimli', 3, 3)]),
+      castBy([placed('gollum', 3, 3)], [placed('gimli', 3, 3)], { until: 19, ready: 22, prepare: (_, find) => Object.assign(find('A', 3, 3), { health: 100 }) }),
+      castBy([placed('merry', 3, 3)], [placed('gimli', 3, 3)]),
+    ];
+    for (const c of casts) {
+      const given = c.events.filter((e) => e.type === 'heal' || e.type === 'shield' || e.type === 'status');
+      const fromCast = given.filter((e) => e.source === c.caster.id && e.tick > 1);
+      expect(fromCast.length, c.caster.unitId).toBeGreaterThan(0);
+      for (const e of fromCast) expect(e.fromAbility, c.caster.unitId).toBe(true);
+    }
+    // A Guardian's shield and Ent regeneration are not.
+    const fight = new Fight(input([placed('sam', 3, 3), placed('beregond', 2, 3), placed('treebeard', 0, 0)], [placed('gimli', 3, 3)]));
+    const treebeard = fight.state.units.find((u) => u.unitId === 'treebeard')!;
+    Object.assign(treebeard, { health: 1000 });
+    const events = [...fight.events];
+    while (fight.tick < 60) events.push(...fight.step());
+    const guardianShields = ofType(events, 'shield').filter((e) => e.tick === 0);
+    const regen = ofType(events, 'heal').filter((e) => e.target === treebeard.id);
+    expect(guardianShields.length).toBeGreaterThan(0);
+    expect(regen.length).toBeGreaterThan(0);
+    for (const e of [...guardianShields, ...regen]) expect(e.fromAbility).toBe(false);
+  });
+
   it('casts instead of moving when its target is out of range', () => {
     const c = castBy([placed('beregond', 3, 3)], [placed('gimli', 3, 0)]);
     const gimli = c.at('B', 3, 0);

@@ -67,7 +67,7 @@ function expectFading(actual: Pose, clip: ClipName, time: number, from: ClipName
 
 /** A stun on `target` from `tick` until it is gone on `expiresTick`, as the sim's `status` event has it. */
 function stunEvent(target: number, tick: number, expiresTick: number, source: number): CombatEvent {
-  return { type: 'status', tick, source, target, status: 'stun', stat: null, value: null, expiresTick };
+  return { type: 'status', tick, source, target, status: 'stun', stat: null, value: null, expiresTick, fromAbility: true };
 }
 
 /** A unit's `dash` events. */

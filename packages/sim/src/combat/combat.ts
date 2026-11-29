@@ -526,6 +526,7 @@ export class Fight implements Combat {
       stat,
       value: amount,
       expiresTick: null,
+      fromAbility: false,
     });
     this.refreshStats(target);
   }
@@ -535,11 +536,11 @@ export class Fight implements Combat {
    * or untargetable that doesn't outlast the current one, changes nothing and emits no event. A
    * stun that takes hold in a cast's wind-up interrupts the cast (section 10.6, Interrupts).
    */
-  applyStatus(sourceId: number, targetId: number, effect: StatusEffect): void {
+  applyStatus(sourceId: number, targetId: number, effect: StatusEffect, fromAbility = false): void {
     const target = this.units[targetId]!;
     if (!target.alive) return;
     const expiresTick = this.tick + toTicks(effect.seconds);
-    const event = { type: 'status', tick: this.tick, source: sourceId, target: targetId, status: effect.kind, expiresTick } as const;
+    const event = { type: 'status', tick: this.tick, source: sourceId, target: targetId, status: effect.kind, expiresTick, fromAbility } as const;
     switch (effect.kind) {
       case 'stun':
       case 'stunImmune':
@@ -571,14 +572,14 @@ export class Fight implements Combat {
   }
 
   /** Gives a unit a shield, rounded to a whole number (section 4). A shield of 0 isn't added. */
-  addShield(sourceId: number, targetId: number, amount: number, seconds: number): void {
+  addShield(sourceId: number, targetId: number, amount: number, seconds: number, fromAbility = false): void {
     const target = this.units[targetId]!;
     const rounded = Math.round(amount);
     // "Mine!": the Ring's bearer takes no shields from others (section 12.6).
     if (!target.alive || rounded <= 0 || (isGripped(target) && sourceId !== targetId)) return;
     const expiresTick = this.tick + toTicks(seconds);
     target.statuses.addShield(rounded, expiresTick);
-    this.events.push({ type: 'shield', tick: this.tick, source: sourceId, target: targetId, amount: rounded, expiresTick });
+    this.events.push({ type: 'shield', tick: this.tick, source: sourceId, target: targetId, amount: rounded, expiresTick, fromAbility });
   }
 
   /** Removes the statuses and shields that expire this tick (section 6.4, step 1). */
@@ -967,16 +968,16 @@ export class Fight implements Combat {
           break;
         case 'shield': {
           const amount = abilityValue('S', effect.pct, caster.cost, caster.star, caster.stats.abilityPower);
-          for (const target of units) this.addShield(caster.id, target.id, amount, effect.seconds ?? ABILITIES.shieldSeconds);
+          for (const target of units) this.addShield(caster.id, target.id, amount, effect.seconds ?? ABILITIES.shieldSeconds, true);
           break;
         }
         case 'heal': {
           const amount = abilityValue('H', effect.pct, caster.cost, caster.star, caster.stats.abilityPower);
-          for (const target of units) this.heal(caster, target, amount);
+          for (const target of units) this.heal(caster, target, amount, true);
           break;
         }
         case 'healFromDamage':
-          this.heal(caster, caster, (dealt * effect.pct) / 100);
+          this.heal(caster, caster, (dealt * effect.pct) / 100, true);
           break;
         case 'dashAdjacentTo':
         case 'dashThroughLine':
@@ -985,7 +986,7 @@ export class Fight implements Combat {
           for (let i = 0; i < effect.count; i++) this.summon(caster.team, caster, caster.hex, effect.unit, gruntStats(this.stage));
           break;
         default:
-          for (const target of units) this.applyStatus(caster.id, target.id, effect);
+          for (const target of units) this.applyStatus(caster.id, target.id, effect, true);
       }
     }
   }
@@ -1015,12 +1016,12 @@ export class Fight implements Combat {
   }
 
   /** Heals a unit, rounded and capped at max Health (section 9.2). Emits nothing if no Health is restored. */
-  private heal(source: Unit, target: Unit, amount: number): void {
+  private heal(source: Unit, target: Unit, amount: number, fromAbility = false): void {
     if (!target.alive || (isGripped(target) && source !== target)) return;
     const restored = Math.min(Math.round(amount), target.stats.maxHealth - target.health);
     if (restored <= 0) return;
     target.health += restored;
-    this.events.push({ type: 'heal', tick: this.tick, source: source.id, target: target.id, amount: restored });
+    this.events.push({ type: 'heal', tick: this.tick, source: source.id, target: target.id, amount: restored, fromAbility });
   }
 
   /**

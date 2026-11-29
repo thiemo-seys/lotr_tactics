@@ -38,8 +38,8 @@ const events: CombatEvent[] = [
   damage(1, 2, 50, 'true', 20),
   damage(2, 3, 40),
   damage(4, 1, 70),
-  { type: 'heal', tick: 2, source: 1, target: 1, amount: 25 },
-  { type: 'shield', tick: 2, source: 3, target: 0, amount: 60, expiresTick: 100 },
+  { type: 'heal', tick: 2, source: 1, target: 1, amount: 25, fromAbility: false },
+  { type: 'shield', tick: 2, source: 3, target: 0, amount: 60, expiresTick: 100, fromAbility: true },
   { type: 'death', tick: 3, unit: 1 },
 ];
 

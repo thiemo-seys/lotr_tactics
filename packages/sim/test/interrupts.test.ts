@@ -76,7 +76,7 @@ describe('an interrupted cast', () => {
     const tick13 = stepTo(fight, 13);
     events.push(...tick13);
     expect(tick13.filter((e) => e.type !== 'damage' && e.type !== 'attack')).toEqual([
-      { type: 'status', tick: 13, source: beregond.id, target: gandalf.id, status: 'stun', stat: null, value: null, expiresTick: 43 },
+      { type: 'status', tick: 13, source: beregond.id, target: gandalf.id, status: 'stun', stat: null, value: null, expiresTick: 43, fromAbility: true },
       { type: 'interrupt', tick: 13, unit: gandalf.id, source: beregond.id, castTick: 1 },
     ]);
     expect(gandalf.mana).toBe(gandalf.base.maxMana);
