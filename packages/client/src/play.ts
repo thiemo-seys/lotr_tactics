@@ -8,6 +8,8 @@ import { LocalConnection, SocketConnection, savedSeat, socketUrl, type Connectio
 import { PlayFlow, outcomeText } from './flow.js';
 import { SoundSystem } from './audio.js';
 import { yourTeam } from './fights.js';
+import { allItemArtUrls } from './item-art.js';
+import { LoadingGate, addProgress } from './loading.js';
 import { DragAndDrop } from './play/drag.js';
 import { HudBar } from './play/hud-bar.js';
 import { renderLobby, renderMenu } from './play/menu.js';
@@ -16,10 +18,13 @@ import { renderResults } from './play/results.js';
 import { ShopBar } from './play/shop-bar.js';
 import { renderPlayers, renderTraits } from './play/side-panels.js';
 import { renderViewingBar } from './play/viewing-bar.js';
+import { portraitUrls } from './portraits.js';
 import { FightScene } from './scene.js';
 import { DEFAULT_SOUND, SoundWatch, cue, musicFor, type Hearing } from './sound.js';
 import { frameCapButton } from './ui/frame-cap.js';
+import { LoadingScreen } from './ui/loading-screen.js';
 import { MeterPanel } from './ui/meter.js';
+import { preloadImages } from './ui/preload.js';
 import { soundControls } from './ui/sound-panel.js';
 import { blockDisabledClicks, fillIcons, isEnabled, setText, show, toggle } from './ui/dom.js';
 import { fighterTip, ownedUnitTip } from './tips.js';
@@ -72,8 +77,18 @@ const soundWatch = new SoundWatch();
 
 // The board and bench framing in every step, so the board doesn't move between planning and fights.
 const scene = new FightScene(view, 'bench');
+// Everything a game draws loads from the moment the page opens, behind the menu: the scene's models
+// and arena, and the shop's portraits and the item chips' art. A game waits behind the loading
+// screen until it has all settled (game-spec section 12, Loading).
+const images = preloadImages([...portraitUrls(), ...allItemArtUrls()]);
+const loadProgress = () => addProgress(scene.loadProgress(), images());
+const loadingGate = new LoadingGate();
+const loadingScreen = new LoadingScreen(element('loading'));
+let loading = false;
 let connection: Connection | null = null;
 let offline = false;
+/** The seed of an offline game that starts once loading is done. */
+let pendingSeed: number | null = null;
 const flow = new PlayFlow({
   send: (message) => connection?.send(message),
   fight: (playback, team) => {
@@ -156,7 +171,7 @@ speedButton.addEventListener('click', () => {
 });
 skipButton.addEventListener('click', () => flow.skip(performance.now()));
 window.addEventListener('keydown', (event) => {
-  if (event.target instanceof HTMLInputElement) return;
+  if (event.target instanceof HTMLInputElement || loading) return;
   // Escape goes back to the person's own board from another player's.
   if (event.key === 'Escape' && flow.viewed() !== null) {
     flow.viewBoard(null);
@@ -187,6 +202,10 @@ requestAnimationFrame(function frame(now) {
   }
   const seconds = Math.min((now - last) / 1000, 0.1);
   last = now;
+  // A game, or one about to start offline, waits behind the loading screen until loading is done.
+  loading = (pendingSeed !== null || flow.inGame) && !loadingGate.passes(loadProgress(), seconds);
+  if (!loading && pendingSeed !== null) startOffline(pendingSeed);
+  loadingScreen.render(loading ? loadProgress() : null);
   flow.update(seconds, now);
   for (const name of soundWatch.hear(hearing(now))) cue(name);
   sound.want(musicFor(flow.show.kind));
@@ -208,15 +227,26 @@ function startPage(): void {
   else codeInput.value = hash.get('lobby') ?? '';
 }
 
+/**
+ * An offline game, which starts once loading is done, so that its first steps' timers don't run
+ * behind the loading screen.
+ */
 function playOffline(seed: number): void {
   connection?.close();
+  connection = null;
   offline = true;
   flow.reset();
+  pendingSeed = seed;
+}
+
+function startOffline(seed: number): void {
+  pendingSeed = null;
   connection = new LocalConnection(seed, { message: receive, closed: backToMenu });
 }
 
 function goOnline(): Connection {
   connection?.close();
+  pendingSeed = null;
   offline = false;
   flow.reset('Connecting…');
   const socket = new SocketConnection(socketUrl(), { message: receive, closed: backToMenu });
@@ -232,6 +262,7 @@ function leave(): void {
 function backToMenu(message: string): void {
   connection?.close();
   connection = null;
+  pendingSeed = null;
   flow.reset(message);
   history.replaceState(null, '', location.pathname);
 }

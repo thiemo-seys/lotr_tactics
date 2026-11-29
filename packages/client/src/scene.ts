@@ -27,7 +27,8 @@ import { CLIPS, fightFacing, fightPoseInto, newPose, planningPoseInto, sinkDelay
 import { benchToWorld, hexToWorld, type Point } from './layout.js';
 import { ModelSwaps, Redraws } from './drawing.js';
 import type { PlanningRing } from './flow.js';
-import { copyModel, loadModels, modelShader, modelShaders, modelsLoaded, shaderSample, type BowShot, type ModelCopy, type ModelShader, type Muzzle } from './models.js';
+import { copyModel, firstModelsSettled, loadModels, modelShader, modelShaders, modelsLoaded, shaderSample, type BowShot, type ModelCopy, type ModelShader, type Muzzle } from './models.js';
+import type { Progress } from './loading.js';
 import { Effects, shotLook, type HitState, type ScreenState, type Vec3Out } from './effects.js';
 import { FxView, type FxUnits } from './fx.js';
 import { liveryOf } from './livery.js';
@@ -288,6 +289,8 @@ export class FightScene {
   private readonly shaders = new Map<ModelShader, 'compiling' | 'ready'>();
   /** How many of the shaders are ready. */
   private shadersReady = 0;
+  /** Whether the arena has loaded, or failed to. */
+  private arenaSettled = false;
   /** When pawns swap for their models: once their shader is ready, a few a frame. */
   private readonly swaps = new ModelSwaps();
   /**
@@ -379,6 +382,7 @@ export class FightScene {
     // and the first effect that lights the ground compiles nothing (section 5, Effects, Cost).
     this.scene.add(this.fx.group, ...this.fx.lights);
     void loadArena().then((arena) => {
+      this.arenaSettled = true;
       if (arena === null) return;
       this.scene.add(arena);
       this.redraws.change();
@@ -392,6 +396,18 @@ export class FightScene {
     this.resize();
     // Panels such as the shop bar change the container's size without resizing the window.
     new ResizeObserver(() => this.resize()).observe(container);
+  }
+
+  /**
+   * How much of what the scene draws with has loaded, or failed for good, for the play page's loading
+   * screen: every unit's 1★ model, the arena, and the models' shaders, which count once every 1★
+   * model has settled and each shader they need is ready.
+   */
+  loadProgress(): Progress {
+    const models = firstModelsSettled();
+    const settled = models.done >= models.total;
+    const shaders = settled && modelShaders().every((shader) => this.shaders.get(shader) === 'ready');
+    return { done: models.done + (this.arenaSettled ? 1 : 0) + (shaders ? 1 : 0), total: models.total + 2 };
   }
 
   /** The element that takes the mouse, for dragging units. */

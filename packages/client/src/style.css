@@ -133,6 +133,7 @@
   --z-overlay: 20;
   --z-drag: 40;
   --z-tip: 50;
+  --z-loading: 60;
 
   font: 500 13px/1.45 var(--font-body);
   font-feature-settings: 'cv11', 'ss01';
@@ -2766,6 +2767,67 @@ body.play #banner.draw {
   color: var(--parchment-light);
   text-shadow: 0 2px 0 rgba(0, 0, 0, 0.4);
   background: var(--leather);
+}
+
+/* The loading screen over the whole page while a game waits for its models and art (game-spec
+   section 12, Loading). It shows at once and fades out once the game is ready. */
+.loading {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-loading);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  visibility: hidden;
+  background:
+    radial-gradient(70% 60% at 50% 45%, rgba(60, 36, 18, 0.55), rgba(10, 6, 3, 0.98)),
+    #0e0905;
+  opacity: 0;
+  transition:
+    opacity var(--slow) var(--ease),
+    visibility 0s linear var(--slow);
+}
+
+.loading.up {
+  visibility: visible;
+  opacity: 1;
+  transition: none;
+}
+
+.loading-card {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  align-items: stretch;
+  width: min(420px, 100%);
+}
+
+.loading-bar {
+  height: 10px;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.45);
+  border: 2px solid var(--leather-edge);
+  border-radius: 6px;
+  outline: 1px solid rgba(240, 200, 140, 0.3);
+  outline-offset: -1px;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+.loading-bar i {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--gold-gradient);
+  box-shadow: 0 0 10px rgba(243, 210, 122, 0.45);
+  transition: width var(--normal) var(--ease);
+}
+
+.loading-caption {
+  margin: 0;
+  font: 600 13px/1.4 var(--font-display);
+  letter-spacing: 0.04em;
+  color: var(--parchment-deep);
+  text-align: center;
 }
 
 /* The board dimmed and blurred behind the menu and the lobby. */
