@@ -1,14 +1,13 @@
 // The play page's HUD (docs/game-spec.md section 12): at the top, HP, the board count, the streak
 // and the One Ring's status, with the stage tracker in the middle, the stage's rounds as icons by
 // type; at the bottom, by the shop, the level with its XP, gold and a timer that drains and turns
-// urgent. While a unit is offered for sale, the gold shows what the sale brings, then the gold after it. While the person's fight plays, the stats are as they were in its round's planning
+// urgent. While the person's fight plays, the stats are as they were in its round's planning
 // (PlayFlow.shownView), and the tracker shows its round's result only once its results do.
 
 import { RING, roundType } from '@lotr-tactics/sim';
 import type { PlayFlow } from '../flow.js';
 import { healthLines, hudStats, incomeView, nextLevelLine, plural, ringStatus, shopOddsView, stageTrack, timerView, type HudStats, type StageNode } from '../hud.js';
 import { ROUND_ICONS } from '../icons.js';
-import type { SaleOffer } from '../shop.js';
 import { actionTip, goldTip, ringTip, streakTip, textTip } from '../tips.js';
 import { el, icon, rebuild, setText, show, toggle } from '../ui/dom.js';
 import { dropdown } from '../ui/dropdown.js';
@@ -39,11 +38,6 @@ export class HudBar {
   private readonly xpText = this.pill('level').querySelector('.xp-text') as HTMLElement;
   private readonly xpBar = this.pill('level').querySelector('.xp-bar i') as HTMLElement;
   private readonly ring = this.pill('ring-status');
-  private readonly sale = this.pill('gold').querySelector('.sale') as HTMLElement;
-  private readonly salePrice = this.sale.querySelector('.plus') as HTMLElement;
-  private readonly saleTotal = this.sale.querySelector('.total') as HTMLElement;
-  /** The sale on offer while a unit is dragged, and whether the pointer is over the shop bar. */
-  private offer: { readonly sale: SaleOffer; readonly over: boolean } | null = null;
   private readonly mountDoom = element('mount-doom');
   /** The drain bar's width in steps of half a percent, to write it only when it moves. */
   private drained = -1;
@@ -144,7 +138,6 @@ export class HudBar {
     setText(this.value('hp'), `${s.hp}`);
     toggle(this.pill('hp'), 'low', s.hp <= 30);
     setText(this.value('gold'), `${s.gold}`);
-    this.drawSale();
     setText(this.value('level'), `${s.level}`);
     setText(this.xpText, s.xp !== null ? `${s.xp.have}/${s.xp.need} XP` : s.topLevel ? 'Top level' : 'Level');
     show(this.xpBar.parentElement!, s.xp !== null);
@@ -171,30 +164,6 @@ export class HudBar {
       this.ring.dataset.tier = ring.tier.toLowerCase();
     }
     show(this.mountDoom, flow.show.kind === 'planning' && flow.check({ type: 'destroyRing' }).ok);
-  }
-
-  /**
-   * While a unit is offered for sale (ShopBar.offerSale), the gold it brings by the person's gold,
-   * then, while the pointer is over the shop bar (`over`), the gold after the sale; null when none is.
-   */
-  previewSale(offer: SaleOffer | null, over = false): void {
-    this.offer = offer === null ? null : { sale: offer, over };
-    this.drawSale();
-  }
-
-  /**
-   * Draws the sale on offer by the gold, the gold after it from the gold shown now: buying or
-   * rerolling while a unit is dragged changes it, and the HUD draws it again with the new state.
-   */
-  private drawSale(): void {
-    const { offer } = this;
-    const gold = this.pill('gold');
-    show(this.sale, offer !== null);
-    toggle(gold, 'selling', offer !== null);
-    toggle(gold, 'sale-over', offer?.over === true);
-    if (offer === null) return;
-    setText(this.salePrice, `+${offer.sale.price}`);
-    setText(this.saleTotal, `${this.flow.shownView().me.gold + offer.sale.price}`);
   }
 
   /** The person's stats as shown: during their fight, from its planning, with the units that fight on the board. */
