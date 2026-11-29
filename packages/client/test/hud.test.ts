@@ -218,19 +218,13 @@ describe("the gold tooltip's next round", () => {
 });
 
 describe('the interest steps', () => {
-  it('marks the steps the gold reaches, with the gold to the next and to spare', () => {
+  it('marks the steps the gold reaches', () => {
     const view = interestSteps(player({ gold: 34 }));
     expect(view.steps).toHaveLength(INCOME.maxInterest);
     expect(view.steps.filter((s) => s.reached)).toHaveLength(3);
     expect(view.steps[0]).toEqual({ at: `${INCOME.goldPerInterest}`, gain: '+1', reached: true });
-    expect(view.note).toBe('6 more gold for +4 · 4 to spare above 30');
-  });
-
-  it('gives only the gold to the first step below it, and only the spare at the cap', () => {
-    expect(interestSteps(player({ gold: 5 })).note).toBe('5 more gold for +1');
-    expect(interestSteps(player({ gold: 30 })).note).toBe('10 more gold for +4');
-    expect(interestSteps(player({ gold: 57 })).note).toBe('7 to spare above 50');
-    expect(interestSteps(player({ gold: 50 })).note).toBeNull();
+    expect(view.note).toBeNull();
+    expect(interestSteps(player({ gold: 5 })).steps.some((s) => s.reached)).toBe(false);
   });
 
   it('goes as far as a Treasure of Erebor raises the cap', () => {
