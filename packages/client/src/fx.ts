@@ -452,6 +452,7 @@ export class FxView {
     this.drawShots(playback, units, time);
     this.drawRibbons(fx, playback, units, time);
     this.drawBursts(fx, playback, units, time);
+    this.drawFizzles(fx, playback, units, time);
     this.drawGround(fx, playback, time);
     this.drawStatuses(fx, playback, units, time);
     this.drawShards(fx, playback, units, time);
@@ -498,9 +499,12 @@ export class FxView {
       const to = playback.positionInto(this.at, line.target, time);
       this.p2.set(to.x, units.chest(line.target), to.z);
       const width = aimLine.from + (aimLine.to - aimLine.from) * k;
+      // A broken cast's drops to nothing.
+      const left = fx.aimStrength(line, time);
+      if (left <= 0.001) continue;
       // Edged in the side's colour, with the ability's colour down the middle.
-      this.segment(this.sideLines, this.p, this.p2, width, this.sideColour(line.team), 0.25 + 0.6 * k * k, true);
-      this.segment(this.lines, this.p, this.p2, width * 0.5, line.colour, 0.3 + 0.7 * k * k);
+      this.segment(this.sideLines, this.p, this.p2, width, this.sideColour(line.team), (0.25 + 0.6 * k * k) * left, true);
+      this.segment(this.lines, this.p, this.p2, width * 0.5, line.colour, (0.3 + 0.7 * k * k) * left);
     }
   }
 
@@ -769,6 +773,40 @@ export class FxView {
         this.p.set(at.x, units.chest(g.unit), at.z);
       }
       this.glow(this.p, g.size * (0.3 + 0.7 * k), g.colour, k);
+    }
+  }
+
+  /**
+   * A broken cast's fizzle: a few dull sparks from where its glow gathered (drawGathers), which
+   * scatter a little and fall, shrinking, with a faint puff at their heart.
+   */
+  private drawFizzles(fx: Effects, playback: Playback, units: FxUnits, time: number): void {
+    const { fizzle } = EFFECTS.interrupt;
+    for (let n = 0; n < fx.fizzles.length; n++) {
+      const f = fx.fizzles[n]!;
+      if (!live(f, time)) continue;
+      const age = (time - f.start) / T;
+      const x = through(f, time);
+      const { x: ux, z: uz } = playback.positionInto(this.at, f.unit, f.start);
+      const facing = units.facing(f.unit);
+      this.p.set(ux + Math.sin(facing) * 0.25, units.chest(f.unit) + 0.45, uz + Math.cos(facing) * 0.25);
+      this.glow(this.p, 0.7 * (1 + 0.5 * x), f.colour, 0.5 * (1 - easeOut(x)));
+      for (let j = 0; j < f.count; j++) {
+        const key = f.seed * 13.7 + j;
+        const angle = hash(key, 1) * Math.PI * 2;
+        const speed = fizzle.speed * (0.4 + 0.6 * hash(key, 3));
+        const up = 0.3 + 0.5 * hash(key, 2);
+        const drag = 3;
+        const travel = ((1 - Math.exp(-drag * age)) / drag) * speed;
+        this.p2.set(
+          this.p.x + Math.cos(angle) * travel,
+          Math.max(0.02, this.p.y + up * travel - 0.5 * fizzle.gravity * age * age),
+          this.p.z + Math.sin(angle) * travel,
+        );
+        const size = fizzle.size * (0.7 + 0.6 * hash(key, 4)) * (1 - easeIn(x));
+        this.matrix.compose(this.p2, this.q.identity(), this.s.setScalar(size));
+        this.sparks.put(this.matrix, this.colour.setHex(f.colour));
+      }
     }
   }
 

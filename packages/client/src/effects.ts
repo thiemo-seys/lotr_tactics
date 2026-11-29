@@ -20,6 +20,7 @@ import {
   type CombatEvent,
   type DamageType,
   type Hex,
+  type InterruptEvent,
   type Team,
   type UnitState,
 } from '@lotr-tactics/sim';
@@ -39,8 +40,16 @@ export interface Timed {
   end: number;
 }
 
+/**
+ * Something of a cast's wind-up, which drops to nothing over EFFECTS.interrupt.drop from `dropped`,
+ * the tick its cast is interrupted on (section 5, Interrupt); null while it isn't.
+ */
+export interface Droppable extends Timed {
+  dropped: number | null;
+}
+
 /** The glow gathering at a caster through its wind-up, until just after its release. */
-export interface Gather extends Timed {
+export interface Gather extends Droppable {
   readonly unit: number;
   readonly colour: number;
   readonly release: number;
@@ -50,7 +59,7 @@ export interface Gather extends Timed {
  * A hex an enemy aim locked (a telegraph): lit from the cast, building and pulsing faster towards
  * `land`, when it flashes and fades. Its fill is the ability's colour and its edge the caster's side's.
  */
-export interface HexMark extends Timed {
+export interface HexMark extends Droppable {
   readonly x: number;
   readonly z: number;
   readonly land: number;
@@ -60,11 +69,13 @@ export interface HexMark extends Timed {
 }
 
 /** A thin line from a caster to a unit its projectile will fly to, firming up through the wind-up. */
-export interface AimLine extends Timed {
+export interface AimLine extends Droppable {
   readonly source: number;
   readonly target: number;
   readonly colour: number;
   readonly team: Team;
+  /** The cast's release, which it firms up to. */
+  readonly release: number;
 }
 
 /**
@@ -106,6 +117,19 @@ export interface Burst extends Timed {
   readonly seed: number;
   /** A lob's blast, with a big glow at its heart that lights the ground round it. */
   readonly heart: boolean;
+}
+
+/**
+ * A broken cast's fizzle (section 5, Interrupt): a small puff of dull sparks where its caster's glow
+ * gathered, which scatter a little and fall.
+ */
+export interface Fizzle extends Timed {
+  readonly unit: number;
+  /** The ability's colour dulled towards grey and dimmed (`fizzleColour`). */
+  readonly colour: number;
+  readonly count: number;
+  /** Scatters each fizzle's sparks its own way. */
+  readonly seed: number;
 }
 
 /** A glow: at a unit's chest, following it, or at a point at `y`. */
@@ -235,6 +259,28 @@ export interface StunState {
 /** Ticks a hit-stop holds, and then takes to catch up at twice the speed. */
 export const HIT_STOP_TICKS = ticks(EFFECTS.big.hitStop);
 
+/** Ticks a broken cast's telegraph, aim lines and glow take to drop to nothing (section 5, Interrupt). */
+export const DROP_TICKS = ticks(EFFECTS.interrupt.drop);
+
+/**
+ * How much of a wind-up's effect is left at `time`: all of it, unless its cast was interrupted,
+ * from when it drops evenly to nothing over DROP_TICKS.
+ */
+export function dropShare(effect: Droppable, time: number): number {
+  return effect.dropped === null ? 1 : 1 - clamp01((time - effect.dropped) / DROP_TICKS);
+}
+
+/** A fizzle's colour: the ability's, dulled towards grey by EFFECTS.interrupt.fizzle.dull and dimmed to its `dim`. */
+export function fizzleColour(colour: number): number {
+  const { grey, dull, dim } = EFFECTS.interrupt.fizzle;
+  const channel = (shift: number): number => {
+    const c = (colour >> shift) & 0xff;
+    const g = (grey >> shift) & 0xff;
+    return Math.round((c + (g - c) * dull) * dim) << shift;
+  };
+  return channel(16) | channel(8) | channel(0);
+}
+
 /** The look of an ability: from the table by its name, or its damage type's default. */
 export function abilityLook(name: string, damageType: DamageType = 'physical'): AbilityLook {
   return ABILITY_LOOKS[name] ?? EFFECTS.abilityDefault[damageType];
@@ -336,6 +382,7 @@ export class Effects {
   readonly shakes: Shake[] = [];
   readonly hitStops: HitStop[] = [];
   readonly flashes: ScreenFlash[] = [];
+  readonly fizzles: Fizzle[] = [];
   /** How many of the fight's events have been read. */
   private read = 0;
   /** Casts with landings still to come. */
@@ -381,17 +428,21 @@ export class Effects {
     this.shakes,
     this.hitStops,
     this.flashes,
+    this.fizzles,
   ];
 
   // Queries, for the scene to draw a frame. Each writes into what it is given, or returns a number.
 
   /** How bright a telegraphed hex is at `time`: building and pulsing faster towards its landing, then flashing and fading. */
   markInto(out: MarkState, mark: HexMark, time = this.playback.time): MarkState {
-    if (time < mark.land) {
+    // A broken cast's never flashes, though it lands within the drop.
+    if (time < mark.land || mark.dropped !== null) {
       const x = clamp01((time - mark.start) / Math.max(1, mark.land - mark.start));
       const pulse = 0.5 + 0.5 * Math.sin(x * x * 26);
-      out.fill = 0.08 + 0.14 * x + 0.06 * pulse;
-      out.edge = 0.35 + 0.45 * x;
+      // A broken cast's drops to nothing.
+      const left = dropShare(mark, time);
+      out.fill = (0.08 + 0.14 * x + 0.06 * pulse) * left;
+      out.edge = (0.35 + 0.45 * x) * left;
     } else {
       const fade = 1 - easeOut((time - mark.land) / ticks(EFFECTS.telegraph.linger));
       out.fill = 0.55 * fade;
@@ -402,12 +453,19 @@ export class Effects {
 
   /** How firm an aim line is, from 0 as the wind-up starts to 1 at its end. */
   aimFirmness(line: AimLine, time = this.playback.time): number {
-    return clamp01((time - line.start) / Math.max(1, line.end - line.start));
+    return clamp01((time - line.start) / Math.max(1, line.release - line.start));
   }
 
-  /** How strong the glow gathering at a caster is: up through the wind-up, then out just after the release. */
+  /** How much of an aim line shows: all of it, unless its cast was interrupted, when it drops to nothing. */
+  aimStrength(line: AimLine, time = this.playback.time): number {
+    return dropShare(line, time);
+  }
+
+  /** How strong the glow gathering at a caster is: up through the wind-up, then out just after the release, or to nothing as its cast is interrupted. */
   gatherStrength(gather: Gather, time = this.playback.time): number {
-    if (time < gather.release) return easeOut((time - gather.start) / Math.max(1, gather.release - gather.start));
+    if (time < gather.release || gather.dropped !== null) {
+      return easeOut((Math.min(time, gather.release) - gather.start) / Math.max(1, gather.release - gather.start)) * dropShare(gather, time);
+    }
     return 1 - clamp01((time - gather.release) / Math.max(1e-6, gather.end - gather.release));
   }
 
@@ -646,6 +704,9 @@ export class Effects {
           this.statusRing(e.target, 'reduce', EFFECTS.rings.reduce, e.tick, e.expiresTick);
         }
         break;
+      case 'interrupt':
+        this.interrupt(e);
+        break;
       case 'death': {
         const cast = this.casting[e.unit];
         if (cast !== undefined) this.cancel(cast, e.tick);
@@ -705,7 +766,7 @@ export class Effects {
       list.push(effect);
       cast.owned.push({ effect, needs, comes });
     };
-    own(this.gathers, { start: e.tick, end: e.releaseTick + ticks(EFFECTS.gather.fade), unit: e.unit, colour: look.colour, release: e.releaseTick }, Infinity, e.releaseTick);
+    own(this.gathers, { start: e.tick, end: e.releaseTick + ticks(EFFECTS.gather.fade), unit: e.unit, colour: look.colour, release: e.releaseTick, dropped: null }, Infinity, e.releaseTick);
 
     for (const aim of e.aims) {
       // Projectiles and lobs that have left land if the caster dies; strikes, dashes and charges need it.
@@ -735,7 +796,7 @@ export class Effects {
       // Telegraph: the hexes, lit until each lands.
       for (const h of aim.hexes) {
         const { x, z } = hexToWorld(h.hex);
-        own(this.marks, { start: e.tick, end: h.landTick + ticks(EFFECTS.telegraph.linger), x, z, land: h.landTick, colour: look.colour, team }, flies ? e.releaseTick : h.landTick, h.landTick);
+        own(this.marks, { start: e.tick, end: h.landTick + ticks(EFFECTS.telegraph.linger), x, z, land: h.landTick, colour: look.colour, team, dropped: null }, flies ? e.releaseTick : h.landTick, h.landTick);
       }
 
       if (aim.delivery === 'projectile' && aim.units.length > 0) this.projectiles(cast, aim, e, own);
@@ -786,7 +847,7 @@ export class Effects {
     const bounce = aim.select === 'bounce';
     for (let i = 0; i < aim.units.length; i++) {
       const u = aim.units[i]!;
-      if (!bounce || i === 0) own(this.aimLines, { start: e.tick, end: e.releaseTick, source: e.unit, target: u.unit, colour: look.colour, team }, Infinity, e.releaseTick);
+      if (!bounce || i === 0) own(this.aimLines, { start: e.tick, end: e.releaseTick, source: e.unit, target: u.unit, colour: look.colour, team, release: e.releaseTick, dropped: null }, Infinity, e.releaseTick);
       if (bounce) {
         // Hop `i` from the unit before, as that one is reached.
         const start = i === 0 ? e.releaseTick : aim.units[i - 1]!.landTick;
@@ -898,6 +959,33 @@ export class Effects {
     for (const { effect, needs } of cast.owned) if (needs > tick) cut(effect, tick);
     for (const landing of cast.landings) if (landing.needs > tick) landing.done = true;
     this.stopRibbons(cast.unit, tick);
+  }
+
+  /**
+   * A stun took hold in a cast's wind-up on `e.tick` (section 5, Interrupt): its telegraph, aim lines
+   * and glow drop to nothing over DROP_TICKS, its glow breaks into a fizzle, and nothing more of it
+   * comes: no release, ribbon, projectile, lob, impact or big moment.
+   */
+  private interrupt(e: InterruptEvent): void {
+    const i = this.pending.findIndex((c) => c.unit === e.unit && c.tick === e.castTick);
+    if (i < 0) return;
+    const cast = this.pending[i]!;
+    const tick = e.tick;
+    for (const { effect } of cast.owned) {
+      if ('dropped' in effect) {
+        const droppable = effect as Droppable;
+        droppable.dropped = tick;
+        droppable.end = Math.min(droppable.end, tick + DROP_TICKS);
+      } else {
+        cut(effect, tick);
+      }
+    }
+    for (const landing of cast.landings) landing.done = true;
+    this.stopRibbons(cast.unit, tick);
+    this.pending.splice(i, 1);
+    if (this.casting[cast.unit] === cast) this.casting[cast.unit] = undefined;
+    const { fizzle } = EFFECTS.interrupt;
+    this.fizzles.push({ start: tick, end: tick + ticks(fizzle.seconds), unit: cast.unit, colour: fizzleColour(cast.look.colour), count: fizzle.count, seed: this.bursted++ });
   }
 
   /**

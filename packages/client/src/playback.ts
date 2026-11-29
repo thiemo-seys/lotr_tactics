@@ -68,6 +68,11 @@ interface Lunge {
 export interface ActionRecord {
   readonly tick: number;
   readonly cast: boolean;
+  /**
+   * For a cast a stun interrupted in its wind-up, the tick of its `interrupt` event, when its clip
+   * is over (docs/viewer-spec.md section 5, Stunned); null otherwise.
+   */
+  readonly interrupted: number | null;
 }
 
 /**
@@ -115,7 +120,7 @@ interface History {
   team: Team | null;
   /** Where it spawned, which is where it stands until its first step. */
   home: Point | null;
-  readonly actions: { readonly tick: number; cast: boolean }[];
+  readonly actions: { readonly tick: number; cast: boolean; interrupted: number | null }[];
   readonly steps: StepRecord[];
   readonly stuns: { readonly tick: number; endTick: number; readonly starts: number[] }[];
   /** Its melee lunges, in tick order. */
@@ -304,6 +309,16 @@ export class Playback {
           // A stun the unit is immune to, or one that doesn't outlast the current one, has no event.
           if (e.status === 'stun') this.addStun(e.target, e.tick, e.expiresTick ?? Infinity);
           break;
+        case 'interrupt': {
+          // A stun took hold in the cast's wind-up (sim-spec section 10.6, Interrupts): its clip is over,
+          // and its dash or charge, which sets off at the release, still to come, never sets off.
+          const history = this.historyOf(e.unit);
+          const action = history.actions.findLast((a) => a.tick === e.castTick);
+          if (action?.cast === true) action.interrupted = e.tick;
+          const last = history.steps.at(-1);
+          if (last?.dash === true && last.tick > e.tick) history.steps.pop();
+          break;
+        }
         case 'death': {
           const history = this.historyOf(e.unit);
           history.death = e.tick;
@@ -343,7 +358,7 @@ export class Playback {
     const { actions } = this.historyOf(unit);
     const last = actions.at(-1);
     if (last?.tick === tick) last.cast ||= cast;
-    else actions.push({ tick, cast });
+    else actions.push({ tick, cast, interrupted: null });
   }
 
   /**

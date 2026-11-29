@@ -15,8 +15,11 @@ export function unitName(unit: UnitState): string {
   return `${displayName(unit.unitId)} (${unit.team})`;
 }
 
-/** The event as a line of text, or null for moves, which would drown out everything else. */
-export function describe(event: CombatEvent, units: readonly UnitState[]): string | null {
+/**
+ * The event as a line of text, or null for moves, which would drown out everything else. `events`
+ * are the fight's events so far, where an interrupt finds the cast it interrupts, for its ability.
+ */
+export function describe(event: CombatEvent, units: readonly UnitState[], events: readonly CombatEvent[] = []): string | null {
   const name = (id: number) => unitName(units[id]!);
   const until = (tick: number | null) => (tick === null ? 'for the rest of the fight' : `until tick ${tick}`);
   const text = ((): string | null => {
@@ -42,6 +45,12 @@ export function describe(event: CombatEvent, units: readonly UnitState[]): strin
         return `${name(event.source)} shields ${name(event.target)} for ${event.amount} ${until(event.expiresTick)}`;
       case 'cast':
         return `${name(event.unit)} casts ${event.ability}`;
+      case 'interrupt': {
+        const { unit, castTick } = event;
+        const cast = events.findLast((e) => e.type === 'cast' && e.unit === unit && e.tick === castTick);
+        const ability = cast?.type === 'cast' ? cast.ability : 'cast';
+        return `${name(unit)}'s ${ability} is interrupted by ${name(event.source)}`;
+      }
       case 'status': {
         const target = name(event.target);
         switch (event.status) {

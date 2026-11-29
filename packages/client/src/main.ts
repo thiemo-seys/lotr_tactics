@@ -190,7 +190,7 @@ function appendLog(from: Playback, events: readonly CombatEvent[]): void {
   if (events.length === 0) return;
   const units = from.combat.state.units;
   for (const event of events) {
-    const text = describe(event, units);
+    const text = describe(event, units, from.combat.events);
     if (text === null) continue;
     const line = document.createElement('div');
     line.className = `line ${event.type}`;

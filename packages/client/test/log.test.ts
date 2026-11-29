@@ -1,6 +1,6 @@
 import { createCombat, type CombatEvent, type PlacedUnit } from '@lotr-tactics/sim';
 import { describe as group, expect, it } from 'vitest';
-import { PRESETS } from '../src/boards.js';
+import { PRESETS, fightBoards } from '../src/boards.js';
 import { describe, unitName } from '../src/log.js';
 
 const sam: PlacedUnit = { unitId: 'sam', star: 2, col: 3, row: 3, items: [] };
@@ -49,5 +49,17 @@ group('event log', () => {
       [{ type: 'end', tick: 1349, outcome: 'draw' }, '[1349] The fight is a draw'],
     ];
     for (const [event, line] of lines) expect(describe(event, units)).toBe(line);
+  });
+
+  it('names an interrupted caster, its ability from the cast it interrupts, and the unit whose stun interrupted it', () => {
+    // The rings preset against the traits preset, seed 4: team A's Ringwraith casts Black Breath on 149, and team B's
+    // Gandalf stuns him on 161, interrupting it.
+    const fight = createCombat({ seed: 4, stage: 2, teams: fightBoards('rings', 'traits', 4) });
+    while (fight.tick < 161) fight.step();
+    const interrupt = fight.events.find((e) => e.type === 'interrupt')!;
+    expect(interrupt).toEqual({ type: 'interrupt', tick: 161, unit: 3, source: 13, castTick: 149 });
+    expect(describe(interrupt, fight.state.units, fight.events)).toBe("[161] Ringwraith (A)'s Black Breath is interrupted by Gandalf (B)");
+    // Without the events, the cast it interrupts can't be named.
+    expect(describe(interrupt, fight.state.units)).toBe("[161] Ringwraith (A)'s cast is interrupted by Gandalf (B)");
   });
 });
