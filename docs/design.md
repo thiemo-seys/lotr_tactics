@@ -653,6 +653,10 @@ Built from day one to:
 
    If long leaps feel sluggish, the fixed leap time is the one to try next. For balance it matters little: in 1,200 bot games, leaps and charges at 8 hexes a second moved Burglars' and Riders' top-4 rates by about a point, within noise.
 
+4. **Chained interrupts:** *chosen on 29 November 2026: left as they are, to look at again if players notice.* A unit whose cast is interrupted recasts as its stun ends (section 7, Mana and abilities), so a stunner whose own cast comes round just after its stun ends can land each stun in the same unit's next wind-up and keep it from ever casting. Bilbo, with a 2 s stun and a cast every 2.3 s or so, is the one who does it: in 4,000 bot games, about 20 of 474,000 fights. Before interrupts he could already keep one unit stunned most of the fight. If it needs a fix:
+   - *a unit just interrupted can't be interrupted in its next wind-up*: ends every chain, for one more rule;
+   - *a shorter stun for Bilbo*, such as 1.5 s: rarer, but weaker in every fight.
+
 All numbers marked *(placeholder)* will be tuned during balancing.
 
 ---
