@@ -34,6 +34,7 @@ import {
 import { yourFight, yourTeam } from './fights.js';
 import { Playback } from './playback.js';
 import { actionCue, cue } from './sound.js';
+import type { FightGold } from './hud.js';
 import type { StarredHolder } from './traits.js';
 
 /** How long a finished fight stays on screen, in ticks of fight time, before the results. */
@@ -419,6 +420,23 @@ export class PlayFlow {
     const ms = state.step.ms ?? 0;
     this.timerMs = key === this.timerKey ? Math.max(this.timerMs, ms) : ms;
     this.timerKey = key;
+  }
+
+  /**
+   * The gold the person's fight in this round brought, from the round's report, while it is decided
+   * on screen and the fight step hasn't paid it yet: in its results, waiting after them, or watching
+   * it without the planning view that hides its outcome (`shownView`). Null otherwise, when the gold
+   * tooltip works it out for a win and a loss.
+   */
+  decidedGold(): FightGold | null {
+    const { show, state } = this;
+    if (state === null || state.step.kind !== 'fight') return null;
+    if (show.kind !== 'fight' && show.kind !== 'results' && show.kind !== 'waiting') return null;
+    const { round } = show;
+    if (round.stage !== state.stage || round.round !== state.round) return null;
+    if (show.kind === 'fight' && this.shownView() !== state) return null;
+    const earned = round.gold.find((g) => g.seat === this.you);
+    return { win: earned?.win ?? 0, streak: earned?.streak ?? 0, loot: earned?.loot ?? 0, rings: earned?.rings ?? 0 };
   }
 
   /** The HP the last round whose results the person saw cost them, or null before any. */

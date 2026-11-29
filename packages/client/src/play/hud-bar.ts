@@ -64,7 +64,7 @@ export class HudBar {
     });
     setTip(this.pill('gold'), () => {
       const view = flow.shownView();
-      return view.phase === 'over' ? null : goldTip(incomeView(view.me, view));
+      return view.phase === 'over' ? null : goldTip(incomeView(view.me, view, flow.decidedGold()));
     });
     setTip(this.pill('level'), () => {
       const s = this.shownStats();
