@@ -1,13 +1,13 @@
-"""Beasts, in the Faceted style (docs/viewer-spec.md section 4): the warg, which Sharku rides
-(units/sharku.py) and which runs riderless in the Moria warband (units/warg.py), as mounts.py holds
-the horse the other Riders sit on.
+"""Beasts, in the Faceted style (docs/viewer-spec.md section 4): the warg that runs riderless in the
+Moria warband (units/warg.py), built on the warg Sharku rode before he was remade after the films; his
+own is now in units/sharku.py.
 
 warg() builds one, its parts bound to its own bones (mount_..., with a jaw that bites), and returns a
 `Warg`: where a rider sits on it, where his rein is tied and its rig.Mount, which a rider's Rig takes
 (`Rig(kind='mounted', mount=...)`) or a beast's on its own (`Rig(kind='beast', mount=...)`, ../rig.py).
 Its options make the wild one: its head turned or straight and carried low, its tail stiff behind or
 hanging, what it wears round its neck, and a saddle-cloth under a rider or a crest of bristling fur
-down its bare back. With its defaults it is Sharku's, exactly as his script built it.
+down its bare back. With its defaults it is the warg Sharku rode then.
 
 Coordinates are Blender's: z up, the model faces -Y, so its left is +X.
 """
@@ -534,7 +534,7 @@ def warg(materials, turn=TURN, lower=0.0, neck=None, tail=None, back=None):
     low (placed()). `neck` makes what it wears round its neck, in place of Sharku's rag (collar()),
     and returns where on it, before the head turns, a rein would be tied; `tail` is (points, radii,
     tip) for its tail (warg_tail()); and `back` makes what lies on its back, on mount_body, in place
-    of the saddle-cloth (saddle_cloth()). With every option left as it is, it is Sharku's warg."""
+    of the saddle-cloth (saddle_cloth()). With every option left as it is, it is the warg Sharku rode then."""
     M.clear()
     M.update(materials)
     with bone('mount_body'):
