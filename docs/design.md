@@ -175,7 +175,7 @@ Ability numbers are multiples of three base values *(placeholder)*:
 
 ### Ability timing
 
-Every ability winds up before it goes off, and some then travel (section 7, Mana and abilities). The wind-up follows what the unit does: 0.35 s for a dash or charge, 0.4 s for a blow, a shot, a throw or a horn, 0.5 s for a spell or a Large unit's heavy blow or throw, and 0.6 s for the two greatest spells. All times are *(placeholder)*.
+Every ability winds up before it goes off, and some then travel (section 7, Mana and abilities); a stun during the wind-up interrupts it, so a longer wind-up is a bigger window to stun the caster in. The wind-up follows what the unit does: 0.35 s for a dash or charge, 0.4 s for a blow, a shot, a throw or a horn, 0.5 s for a spell or a Large unit's heavy blow or throw, and 0.6 s for the two greatest spells. All times are *(placeholder)*.
 
 | Wind-up | Delivery | Abilities |
 |---|---|---|
@@ -326,7 +326,14 @@ All numbers are *(placeholder)*.
 - Mana is always a whole number.
 - At full mana, the unit casts its ability instead of its next basic attack, even if its target is out of range, then mana resets to 0. No mana is gained while casting.
 - **Wind-up:** a cast starts a wind-up of 0.35 to 0.6 seconds, by ability (section 5, Ability timing). The ability goes off as it ends: effects at the strike land, and projectiles, lobs, dashes and charges set off. The caster does nothing else until its part is done (the wind-up, and any dash or charge), and for 0.1 s after *(placeholders)*.
-- **Interruptions:** a stun doesn't stop a wind-up, dash or charge under way. If the caster dies during its wind-up, the ability doesn't happen, and the mana is spent. A projectile or lob already in the air still lands; a dash or charge cut short by the caster's death strikes no more.
+- **Interruptions:**
+  - *Stuns:* a stun that lands on the caster during its wind-up **interrupts** the ability. Nothing of it happens: nothing lands, no projectile or lob leaves, and a dash or charge doesn't set off. The mana isn't spent: the caster's mana goes back to full, so it casts again, with a new wind-up and fresh aim, as soon as it can act after the stun. A stun delays an ability rather than deleting it.
+  - The wind-up ends as the ability goes off, so a stun at that moment or later doesn't stop it: a projectile or lob in the air still lands, a dash or charge under way goes on, the later of several hits are still struck or loosed, and a later effect such as Frodo's strike after Slip away still comes. The stun holds the caster once its part is done.
+  - While stunned the caster stays at full mana; mana it would gain is lost, as at any full mana. Several stuns in one wind-up interrupt it once, and a stun in the next wind-up interrupts that one too, costing only the time spent winding up.
+  - A unit that can't be stunned (Uglúk after Bred for war, Miruvor) can't be interrupted.
+  - An interrupted ability counts as never cast: nothing that comes after a cast, such as Athelas, happens for it, and nothing that counts casts counts it.
+  - The Rider and Burglar traits' charges and leaps at combat start have no wind-up and aren't abilities, so nothing interrupts them.
+  - *Death:* if the caster dies during its wind-up, the ability doesn't happen, and the mana is spent. A projectile or lob already in the air still lands; a dash or charge cut short by the caster's death strikes no more.
 - **Aim:** targets and areas are chosen at the cast, so players can see where an ability will land. A target that has died or become untargetable by the time the ability reaches it is missed. An area, line or cone stays where it was aimed and hits the enemies standing in it when the ability lands there, so a unit can move out of it, or into it. Effects that come later, such as Frodo's strike after Slip away, are timed from the end of the wind-up and pick their target when they happen.
 - Untargetable units can't be hit by enemy abilities either.
 - Abilities are built from shared building blocks. Most abilities are data combining these; the few that don't fit get custom code.

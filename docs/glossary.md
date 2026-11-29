@@ -132,7 +132,7 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Projectile | Something flying to its target, such as an arrow, stone or bolt. It follows its target and lands when it arrives. | `sim-spec.md` 9, 10.6 |
 | Hit | A blow, projectile or ability hit arriving at its target, when dodge, crit and damage are worked out. | `sim-spec.md` 9 |
 | Land | For a blow, projectile or ability, to reach its target and take effect. | `sim-spec.md` 9, 10.6 |
-| Wasted | A basic attack's blow or projectile that doesn't land. A melee blow is wasted if, when it lands, the attacker or target has died, or the target has become untargetable or left the attacker's Range. A projectile is wasted only if its target is dead or untargetable on arrival: it still lands if its attacker has died. See *wasted, missed, dodged* in section 11. | `sim-spec.md` 9 |
+| Wasted | A basic attack's blow or projectile that doesn't land. A melee blow is wasted if, when it lands, the attacker or target has died, or the target has become untargetable or left the attacker's Range. A projectile is wasted only if its target is dead or untargetable on arrival: it still lands if its attacker has died. See *wasted, missed, dodged, interrupted* in section 11. | `sim-spec.md` 9 |
 | Dodge | A successful dodge roll: the basic attack deals no damage and triggers no on-hit effects. Abilities can't be dodged. | `sim-spec.md` 9 |
 | Crit | A successful crit roll: the damage is multiplied by Crit Damage. | `sim-spec.md` 9 |
 | On hit | Effects triggered by a basic attack hitting, such as the Oakenshield's. | `sim-spec.md` 9 |
@@ -156,7 +156,8 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Ability | A unit's spell or special move, cast at full mana. | `design.md` 5 |
 | Cast | The tick a unit at full mana starts its ability: mana resets to 0, and targets and areas are chosen and locked. | `sim-spec.md` 10.1, 10.6 |
 | Caster | The unit casting an ability. | `sim-spec.md` 10 |
-| Wind-up | The time between the cast and the release. The caster is busy and stays on its hex. | `sim-spec.md` 10.6 |
+| Wind-up | The time between the cast and the release: the ticks from the cast to the one before the release. The caster is busy and stays on its hex. | `sim-spec.md` 10.6 |
+| Interrupt, interrupted (cast) | A stun taking hold on a caster during its wind-up stops the cast: nothing of it happens, as if it had never been cast, and its mana goes back to full. Also the sim's event for it (`interrupt`). Not *cancelled*, which the docs don't use. See *wasted, missed, dodged, interrupted* in section 11. | `design.md` 7; `sim-spec.md` 10.6, 14 |
 | Release | The end of the wind-up: strikes land, projectiles and lobs leave, and dashes and charges set off. | `sim-spec.md` 10.6 |
 | Delivery | How an ability reaches enemies: `strike`, `projectile` or `lob`. Dashes and charges are strikes timed by their movement. | `sim-spec.md` 10.5, 10.6 |
 | Strike | A delivery whose effects land at the release, or as the dash or charge before them arrives. | `sim-spec.md` 10.6 |
@@ -192,8 +193,8 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Term | Meaning | Defined in |
 |---|---|---|
 | Status | A timed state on a unit: stun, stun immunity, slow, reduction, buff or untargetable. Shields follow their own rules. | `sim-spec.md` 12.1 |
-| Stun | No moving, attacking or casting. Moves, wind-ups, dashes and charges already under way still finish. | `sim-spec.md` 12.1 |
-| Stun immunity | New stuns are ignored. | `sim-spec.md` 12.1 |
+| Stun | No moving, attacking or casting. One that takes hold during a wind-up interrupts the cast. Moves already under way still finish, and so do abilities that have gone off: dashes, charges, later hits and what is in flight. | `sim-spec.md` 10.6, 12.1 |
+| Stun immunity | New stuns are ignored, so they interrupt nothing. | `sim-spec.md` 12.1 |
 | Slow | Lower Attack Speed. Only the strongest slow applies. | `sim-spec.md` 12.1 |
 | Reduction (Armor, Magic Resist) | A status lowering Armor or Magic Resist by a percent. Only the strongest of each applies. See section 11. | `sim-spec.md` 12.1 |
 | Buff | A timed stat bonus. Buffs add together. | `sim-spec.md` 12.1 |
@@ -284,7 +285,7 @@ Each of these words has more than one meaning, so the docs always say it as the 
 | **board** | In a fight, the whole 7 × 8 grid; one team's part of it is its **half**. In the game layer, **a player's board** is their half. The **arena** is only the scenery round the board. |
 | **charge** | An ability's ride along a line (`dashThroughLine`). The Rider trait's dash next to its target at tick 0 is a **Rider charge**. |
 | **leap** | Only a Burglar's dash at tick 0. An ability that moves its caster next to a unit **dashes**. |
-| **wasted, missed, dodged** | **Wasted** for a basic attack's blow or projectile that doesn't land, **missed** for a locked unit or hex an ability step doesn't reach, **dodged** for a successful dodge roll. |
+| **wasted, missed, dodged, interrupted** | **Wasted** for a basic attack's blow or projectile that doesn't land, **missed** for a locked unit or hex an ability step doesn't reach, **dodged** for a successful dodge roll, **interrupted** for a whole cast a stun stopped in its wind-up. |
 | **reduction** | A **damage reduction** (the Witch-king's passive, the Mithril Shirt), or an **Armor reduction** or **Magic Resist reduction** (a status). What Armor and Magic Resist do to damage in the pipeline is **resists**. |
 | **range, radius, reach** | **In range** for a target within the unit's Range. **Within *n* hexes**, or **within its radius**, for an area or a continuous effect. *Reach* is a verb: an ability step, heal or shield arriving at a unit, or a unit able to get within range of an enemy. |
 | **holder, bearer** | An item's **holder** is the unit holding it. The One Ring's **holder** is the player who has it. The unit wearing the One Ring or a Ring of Power is its **bearer**, never its holder. |
