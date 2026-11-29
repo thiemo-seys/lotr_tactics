@@ -2,7 +2,7 @@
 (docs/viewer-spec.md section 4).
 
 One of the great evil wolves that run with the goblins of the Misty Mountains, riderless and wild: the
-same warg Sharku rides (../beasts.py, warg()), but a pack animal on the hunt rather than a mount. It
+warg Sharku rode before his remake (../beasts.py, warg()), but a pack animal on the hunt rather than a mount. It
 is darker, a sooty grey-black with a dull buff underside, its back about 0.6 off the ground; it carries
 its head low and straight before it, jaws open on bone fangs and yellow eyes glaring under the brow;
 its hackles stand up in a ragged dark crest from its skull along its bare back to its rump, where
