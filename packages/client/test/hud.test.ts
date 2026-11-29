@@ -201,6 +201,18 @@ describe("the gold tooltip's next round", () => {
     expect(row(incomeView(player({ board }), planning(2, 1)), 'The Seven')).toEqual([3, 3]);
   });
 
+  it("takes a decided fight's gold from the round's report, in one column, not from the streak that already counts it", () => {
+    const at: RoundAt = { stage: 2, round: 1, type: 'pvp', phase: 'fight' };
+    const decided = { win: INCOME.pvpWin, streak: streakGold(3), loot: 0, rings: 0 };
+    const view = incomeView(player({ gold: 34, streak: 3 }), at, decided);
+    expect(view.columns).toHaveLength(1);
+    expect(row(view, 'Streak')).toEqual([streakGold(3)]);
+    expect(row(view, 'Win')).toEqual([INCOME.pvpWin]);
+    const fight = INCOME.pvpWin + streakGold(3);
+    expect(view.totals).toEqual([fight + interestOn(34 + fight, []) + baseIncome(2, 2)]);
+    expect(incomeView(player({ gold: 34, streak: -1 }), at, { win: 0, streak: 0, loot: 0, rings: 0 }).rows.map((r) => r.label)).toEqual(['Interest', 'Base income']);
+  });
+
   it('pays no interest or base income when a Council comes next, and says so', () => {
     expect(roundType(2, 4)).toBe('council');
     const view = incomeView(player({ gold: 30 }), planning(2, 3));

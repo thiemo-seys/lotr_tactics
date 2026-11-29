@@ -132,6 +132,8 @@ describe('the play flow', () => {
         expect(shown.players.map((p) => [p.hp, p.streak, p.placement])).toEqual(planned!.players.map((p) => [p.hp, p.streak, p.placement]));
         expect([shown.me.gold, shown.me.shop, shown.me.bench]).toEqual([flow.state!.me.gold, flow.state!.me.shop, flow.state!.me.bench]);
         expect(flow.shownView()).toBe(shown);
+        // While the fight plays, the gold tooltip doesn't take its gold from the round: that would tell its outcome.
+        expect(flow.decidedGold()).toBeNull();
         expect([planned!.stage, planned!.round]).toEqual([show.round.stage, show.round.round]);
         expect([flow.state!.stage, flow.state!.round, flow.state!.phase]).toEqual([show.round.stage, show.round.round, 'fight']);
         expect(flow.canShop).toBe(flow.state!.me.placement === null);
@@ -142,6 +144,9 @@ describe('the play flow', () => {
         flow.update(1000, host.time);
         expect(flow.show.kind).toBe('results');
         expect(flow.shownView()).toBe(flow.state);
+        // Once it is decided and until the step pays it, its gold comes from the round's report.
+        const earned = show.round.gold.find((g) => g.seat === 0);
+        expect(flow.decidedGold()).toEqual({ win: earned?.win ?? 0, streak: earned?.streak ?? 0, loot: earned?.loot ?? 0, rings: earned?.rings ?? 0 });
         expect(flow.trackedTeam()).toBe(flow.me());
         expect(flow.outcome(show.round.stage, show.round.round)).toBe(flow.results(show.round, false).outcome);
         // The stage tracker is drawn again with it.

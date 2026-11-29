@@ -202,20 +202,32 @@ export interface IncomeView {
   readonly interest: StepsView;
 }
 
+/** The gold a fight brought a player, as the round's report gives it, before the fight step ends and pays it. */
+export interface FightGold {
+  readonly win: number;
+  readonly streak: number;
+  readonly loot: number;
+  readonly rings: number;
+}
+
 /**
  * The gold a player has coming by the start of the next round (game-spec.md sections 8.1 and 9.4):
- * the fight's gold, while this round's fight is still to be paid (win and streak gold in PvP, loot in
- * PvE, the Seven's gold in both), then the next round's interest, on the gold held with the fight's
- * gold in, and its base income, unless the next round is a Council. A PvP fight gives a column for a
- * win and one for a loss, since a draw counts as a loss.
+ * the fight's gold, while this round's fight is still to be paid, then the next round's interest,
+ * on the gold held with the fight's gold in, and its base income, unless the next round is a
+ * Council. Before the fight is decided, the fight's gold is worked out from the round: win and
+ * streak gold in PvP, loot in PvE, the Seven's gold in both, with a column for a win and one for a
+ * loss in PvP, since a draw counts as a loss. Once it is decided and not yet paid, `decided` gives
+ * it from the round's report, in one column: the view's streak then already counts the fight.
  */
-export function incomeView(p: PlayerView, at: RoundAt): IncomeView {
+export function incomeView(p: PlayerView, at: RoundAt, decided: FightGold | null = null): IncomeView {
   const fighting = at.type !== 'council' && (at.phase === 'planning' || at.phase === 'fight');
-  const outcomes: readonly ('win' | 'loss' | null)[] = fighting && at.type === 'pvp' ? ['win', 'loss'] : [null];
-  const rings = fighting ? ringGold(p.board) : 0;
-  const loot = fighting && at.type === 'pve' ? pveRound(at.stage, at.round).loot.gold : 0;
-  const win = outcomes.map((o) => (o === 'win' ? INCOME.pvpWin : 0));
-  const streak = outcomes.map((o) => (o === null ? 0 : streakGold(o === 'win' ? (p.streak > 0 ? p.streak + 1 : 1) : p.streak < 0 ? 1 - p.streak : 1)));
+  const outcomes: readonly ('win' | 'loss' | null)[] = fighting && decided === null && at.type === 'pvp' ? ['win', 'loss'] : [null];
+  const rings = !fighting ? 0 : decided !== null ? decided.rings : ringGold(p.board);
+  const loot = !fighting ? 0 : decided !== null ? decided.loot : at.type === 'pve' ? pveRound(at.stage, at.round).loot.gold : 0;
+  const win = outcomes.map((o) => (fighting && decided !== null ? decided.win : o === 'win' ? INCOME.pvpWin : 0));
+  const streak = outcomes.map((o) =>
+    fighting && decided !== null ? decided.streak : o === null ? 0 : streakGold(o === 'win' ? (p.streak > 0 ? p.streak + 1 : 1) : p.streak < 0 ? 1 - p.streak : 1),
+  );
   const fights = outcomes.map((_, i) => win[i]! + streak[i]! + loot + rings);
   const [stage, round] = nextRound(at.stage, at.round);
   const pays = roundType(stage, round) !== 'council';
