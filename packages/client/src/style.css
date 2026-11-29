@@ -2136,6 +2136,116 @@ button.timer {
   background: var(--accent);
 }
 
+.tip-income {
+  display: grid;
+  grid-template-columns: minmax(96px, auto) repeat(var(--columns, 1), 50px);
+  gap: 3px 0;
+  align-items: center;
+  margin-top: 8px;
+  padding: 5px 7px;
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.tip-income-title,
+.tip-income-column,
+.tip-steps-title {
+  font: 700 9px/1.1 var(--font-body);
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.tip-income-column {
+  text-align: right;
+}
+
+.tip-income-label {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.tip-income-gold {
+  display: inline-flex;
+  gap: 3px;
+  align-items: center;
+  justify-content: flex-end;
+  font: 600 12px/1.2 var(--font-body);
+  font-variant-numeric: tabular-nums;
+  color: var(--gold);
+}
+
+.tip-income-gold.none {
+  color: var(--text-dim);
+}
+
+.tip-income-label.total,
+.tip-income-gold.total {
+  padding-top: 4px;
+  margin-top: 1px;
+  font-weight: 700;
+  color: var(--text-strong);
+  border-top: 1px solid var(--border);
+}
+
+.tip-income-gold.total {
+  color: var(--gold);
+}
+
+.tip-income-gold .icon {
+  width: 12px;
+  height: 12px;
+}
+
+.tip-steps {
+  margin-top: 8px;
+}
+
+.tip-steps ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 0;
+  margin: 4px 0 0;
+  list-style: none;
+}
+
+.tip-steps li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 32px;
+  padding: 3px 4px;
+  font: 600 10.5px/1.15 var(--font-body);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-dim);
+  background: var(--surface-3);
+  border-radius: 4px;
+}
+
+.tip-steps li b {
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.tip-steps li.reached {
+  color: var(--gold-ink);
+  background: var(--accent);
+}
+
+.tip-steps li.reached b {
+  color: var(--gold-ink);
+}
+
+.tip-steps-note {
+  margin: 5px 0 0;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--text-muted);
+}
+
 .tip-odds {
   display: grid;
   grid-template-columns: auto repeat(5, 36px);

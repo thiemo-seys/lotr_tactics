@@ -1,6 +1,36 @@
-import { PLAYER, SHOP, XP, roundType, roundsInStage, type OwnedUnit, type PlayerView } from '@lotr-tactics/sim';
+import {
+  INCOME,
+  PLAYER,
+  SHOP,
+  SURVIVOR_DAMAGE,
+  XP,
+  baseIncome,
+  interestOn,
+  pveRound,
+  roundType,
+  roundsInStage,
+  stageDamage,
+  streakGold,
+  xpForNextLevel,
+  type OwnedUnit,
+  type PlayerView,
+} from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
-import { URGENT_SECONDS, hudStats, ringStatus, shopOddsView, stageTrack, streakOf, timerView } from '../src/hud.js';
+import {
+  URGENT_SECONDS,
+  healthLines,
+  hudStats,
+  incomeView,
+  interestSteps,
+  nextLevelLine,
+  ringStatus,
+  shopOddsView,
+  stageTrack,
+  streakOf,
+  streakSteps,
+  timerView,
+  type RoundAt,
+} from '../src/hud.js';
 
 const unit: OwnedUnit = { id: 1, unitId: 'sam', star: 1, items: [] };
 
@@ -117,5 +147,157 @@ describe('the stage tracker', () => {
 
   it('never shows a result for a round to come', () => {
     expect(stageTrack(1, 1, () => 'Victory').slice(1).every((n) => n.outcome === null)).toBe(true);
+  });
+});
+
+const planning = (stage: number, round: number): RoundAt => ({ stage, round, type: roundType(stage, round), phase: 'planning' });
+const row = (view: ReturnType<typeof incomeView>, label: string) => view.rows.find((r) => r.label === label)?.amounts ?? null;
+
+describe("the gold tooltip's next round", () => {
+  it('splits a PvP round into a win and a loss, with the interest on the gold each would leave', () => {
+    expect(roundType(2, 1)).toBe('pvp');
+    const view = incomeView(player({ gold: 34, streak: 2 }), planning(2, 1));
+    expect(view.columns).toEqual(['Win', 'Loss']);
+    const winGold = INCOME.pvpWin + streakGold(3);
+    expect(row(view, 'Win')).toEqual([INCOME.pvpWin, 0]);
+    expect(row(view, 'Streak')).toEqual([streakGold(3), 0]);
+    expect(row(view, 'Interest')).toEqual([interestOn(34 + winGold, []), interestOn(34, [])]);
+    expect(row(view, 'Base income')).toEqual([baseIncome(2, 2), baseIncome(2, 2)]);
+    expect(view.totals).toEqual([winGold + interestOn(34 + winGold, []) + baseIncome(2, 2), interestOn(34, []) + baseIncome(2, 2)]);
+    expect(view.note).toBeNull();
+  });
+
+  it('counts the win gold towards the next step of interest', () => {
+    const view = incomeView(player({ gold: 39 }), planning(2, 1));
+    expect(row(view, 'Interest')).toEqual([interestOn(39 + INCOME.pvpWin, []), interestOn(39, [])]);
+    expect(row(view, 'Interest')![0]).toBeGreaterThan(row(view, 'Interest')![1]!);
+  });
+
+  it('pays loss streak gold only on a loss that carries the streak on', () => {
+    const view = incomeView(player({ gold: 0, streak: -3 }), planning(2, 1));
+    expect(row(view, 'Streak')).toEqual([0, streakGold(4)]);
+  });
+
+  it('leaves out kinds of gold that bring none', () => {
+    const view = incomeView(player({ gold: 5 }), planning(2, 1));
+    expect(view.rows.map((r) => r.label)).toEqual(['Win', 'Base income']);
+  });
+
+  it("gives one column for a PvE round, with its loot", () => {
+    expect(roundType(1, 3)).toBe('pve');
+    const loot = pveRound(1, 3).loot.gold;
+    const view = incomeView(player({ gold: 20 }), planning(1, 3));
+    expect(view.columns).toHaveLength(1);
+    expect(row(view, 'Win')).toBeNull();
+    expect(row(view, 'Loot')).toEqual(loot > 0 ? [loot] : null);
+    expect(view.totals).toEqual([loot + interestOn(20 + loot, []) + baseIncome(2, 1)]);
+  });
+
+  it("adds the Seven's gold for each on the board, double on a Dwarf", () => {
+    const board = new Array<OwnedUnit | null>(28).fill(null);
+    board[0] = { id: 1, unitId: 'sam', star: 1, items: ['ring-of-the-seven'] };
+    expect(row(incomeView(player({ board }), planning(2, 1)), 'The Seven')).toEqual([1, 1]);
+    board[1] = { id: 2, unitId: 'gimli', star: 1, items: ['ring-of-the-seven'] };
+    expect(row(incomeView(player({ board }), planning(2, 1)), 'The Seven')).toEqual([3, 3]);
+  });
+
+  it('pays no interest or base income when a Council comes next, and says so', () => {
+    expect(roundType(2, 4)).toBe('council');
+    const view = incomeView(player({ gold: 30 }), planning(2, 3));
+    expect(row(view, 'Interest')).toBeNull();
+    expect(row(view, 'Base income')).toBeNull();
+    expect(view.note).toBe('No interest or base income: round 2-4 is a Council.');
+  });
+
+  it('in a Council, has no fight to pay and looks to the round after it', () => {
+    const view = incomeView(player({ gold: 30, streak: 3 }), { stage: 2, round: 4, type: 'council', phase: 'council' });
+    expect(view.columns).toHaveLength(1);
+    expect(view.rows.map((r) => r.label)).toEqual(['Interest', 'Base income']);
+    expect(view.totals).toEqual([interestOn(30, []) + baseIncome(2, 5)]);
+  });
+});
+
+describe('the interest steps', () => {
+  it('marks the steps the gold reaches, with the gold to the next and to spare', () => {
+    const view = interestSteps(player({ gold: 34 }));
+    expect(view.steps).toHaveLength(INCOME.maxInterest);
+    expect(view.steps.filter((s) => s.reached)).toHaveLength(3);
+    expect(view.steps[0]).toEqual({ at: `${INCOME.goldPerInterest}`, gain: '+1', reached: true });
+    expect(view.note).toBe('6 more gold for +4 · 4 to spare above 30');
+  });
+
+  it('gives only the gold to the first step below it, and only the spare at the cap', () => {
+    expect(interestSteps(player({ gold: 5 })).note).toBe('5 more gold for +1');
+    expect(interestSteps(player({ gold: 30 })).note).toBe('10 more gold for +4');
+    expect(interestSteps(player({ gold: 57 })).note).toBe('7 to spare above 50');
+    expect(interestSteps(player({ gold: 50 })).note).toBeNull();
+  });
+
+  it('goes as far as a Treasure of Erebor raises the cap', () => {
+    expect(interestSteps(player({ gifts: ['treasure-of-erebor'] })).steps).toHaveLength(interestOn(Number.MAX_SAFE_INTEGER, ['treasure-of-erebor']));
+  });
+});
+
+describe('the streak steps', () => {
+  it('marks the steps the streak reaches, and what its next result brings', () => {
+    const view = streakSteps({ kind: 'win', length: 3 });
+    expect(view.steps.map((s) => [s.at, s.gain, s.reached])).toEqual([
+      ['2–3', '+1', true],
+      ['4', '+2', false],
+      ['5+', '+3', false],
+    ]);
+    expect(view.note).toBe(`Your next win brings +${streakGold(4)} gold.`);
+  });
+
+  it('says when the next result brings nothing yet', () => {
+    expect(streakGold(1)).toBe(0);
+    expect(streakSteps({ kind: 'loss', length: 0 }).note).toBe('Your next loss brings no streak gold yet.');
+    expect(streakSteps({ kind: 'loss', length: 1 }).steps.every((s) => !s.reached)).toBe(true);
+  });
+});
+
+describe('the HP tooltip', () => {
+  const players = [
+    { seat: 0, hp: 60, placement: null },
+    { seat: 1, hp: 80, placement: null },
+    { seat: 2, hp: 60, placement: null },
+    { seat: 3, hp: 0, placement: 8 },
+  ];
+
+  it('places the person among the players still in, ties and all', () => {
+    expect(healthLines(player({ hp: 60 }), players, planning(2, 1), null)[0]).toBe('Tied 2nd of 3 by HP.');
+    expect(healthLines(player({ seat: 1, hp: 80 }), players, planning(2, 1), null)[0]).toBe('1st of 3 by HP.');
+  });
+
+  it('gives what the last round cost', () => {
+    expect(healthLines(player({ hp: 60 }), players, planning(2, 1), 12)).toContain('Last round cost you 12 HP.');
+    expect(healthLines(player({ hp: 60 }), players, planning(2, 1), 0)).toContain('Last round cost you no HP.');
+  });
+
+  it("gives what a loss costs: the stage's damage and the survivors'", () => {
+    const [low, high] = [SURVIVOR_DAMAGE[0], SURVIVOR_DAMAGE[SURVIVOR_DAMAGE.length - 1]];
+    expect(healthLines(player({ hp: 60 }), players, planning(3, 1), null).at(-1)).toBe(
+      `Losing a fight in stage 3 costs ${stageDamage(3)}, plus ${low} to ${high} for each enemy unit left standing, by its stars.`,
+    );
+    expect(stageDamage(1)).toBe(0);
+    expect(healthLines(player({ hp: 60 }), players, planning(1, 2), null).at(-1)).toBe(`Losing a fight in stage 1 costs ${low} to ${high} for each enemy unit left standing, by its stars.`);
+  });
+});
+
+describe("the level tooltip's next level", () => {
+  it('names the round that brings a level XP cannot buy yet', () => {
+    const auto = XP.automatic.find((a) => a.level === XP.buyFromLevel)!;
+    expect(nextLevelLine(player({ level: XP.buyFromLevel - 1 }))).toBe(`Level ${auto.level} comes at round ${auto.stage}-${auto.round}.`);
+  });
+
+  it('gives the XP still needed and the Buy XP that would get it', () => {
+    const need = xpForNextLevel(4)!;
+    const missing = need - 3;
+    const buys = Math.ceil(missing / XP.buyAmount);
+    expect(nextLevelLine(player({ level: 4, xp: 3 }))).toBe(`${missing} XP to level 5: Buy XP ${buys === 1 ? 'once' : `${buys} times`}, for ${buys * XP.buyCost} gold.`);
+  });
+
+  it('has nothing at the top level', () => {
+    expect(nextLevelLine(player({ level: PLAYER.maxLevel }))).toBeNull();
   });
 });

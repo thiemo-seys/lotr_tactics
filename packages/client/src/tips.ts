@@ -23,6 +23,7 @@ import {
 } from '@lotr-tactics/sim';
 import { describeAbility, type Caster } from './abilities.js';
 import { TIER_NAMES, giftEffects } from './gifts.js';
+import { streakSteps, type IncomeRow, type IncomeView, type StepsView, type Streak } from './hud.js';
 import { GIFT_TIER_ICONS, type IconName } from './icons.js';
 import { itemInfo } from './items.js';
 import { ringInfo } from './ring.js';
@@ -66,6 +67,10 @@ export interface Tip {
     readonly now: boolean;
     readonly trend: readonly ('up' | 'down' | null)[];
   }[];
+  /** Gold coming in by kind, in one column or one for each result of a fight, with the totals. */
+  readonly income?: { readonly title: string; readonly columns: readonly string[]; readonly rows: readonly IncomeRow[]; readonly totals: readonly number[] };
+  /** Steps that pay more the further along them a player is, such as interest, with those reached. */
+  readonly steps?: readonly StepsView[];
   /** A keyboard shortcut. */
   readonly key?: string;
   /** A hint on how to use the thing, or the reason it can't be used now. */
@@ -218,6 +223,22 @@ export function actionTip(title: string, what: string, reason: string | null, ke
     ...(key === undefined ? {} : { key }),
     ...(reason === null ? {} : { note: { text: reason, reason: true } }),
   };
+}
+
+/** The HUD's gold: what the next round brings, by kind, and the interest steps. */
+export function goldTip(income: IncomeView): Tip {
+  const { columns, rows, totals } = income;
+  return {
+    title: 'Gold',
+    ...(income.note === null ? {} : { body: [{ text: income.note }] }),
+    income: { title: 'Next round', columns, rows, totals },
+    steps: [income.interest],
+  };
+}
+
+/** The HUD's streak: the streak gold steps and what the next result in a row brings. */
+export function streakTip(streak: Streak): Tip {
+  return { title: `${streak.kind === 'win' ? 'Win' : 'Loss'} streak · ${streak.length}`, steps: [streakSteps(streak)] };
 }
 
 /** A plain tooltip: a title and lines under it. */
