@@ -160,7 +160,9 @@ export class HudBar {
     const ring = ringStatus(flow.planningRing(view));
     show(this.ring, ring !== null);
     if (ring !== null) {
-      setText(this.value('ring-status'), `${ring.corruption} · ${ring.tier}${ring.unworn ? ' · unworn' : ''}`);
+      // The compact layout's tile shows the Corruption alone; the tier is in its tooltip there.
+      setText(this.value('ring-status'), `${ring.corruption}`);
+      setText(this.ring.querySelector('.ring-tier')!, ` · ${ring.tier}${ring.unworn ? ' · unworn' : ''}`);
       this.ring.dataset.tier = ring.tier.toLowerCase();
     }
     show(this.mountDoom, flow.show.kind === 'planning' && flow.check({ type: 'destroyRing' }).ok);
@@ -192,6 +194,7 @@ function roundNode(stage: number, node: StageNode): HTMLElement {
   const when = node.state === 'done' ? 'Played.' : node.state === 'current' ? 'This round.' : 'To come.';
   item.setAttribute('aria-label', `Round ${stage}-${node.round}: ${ROUND_NAMES[node.type]}. ${when}${node.outcome === null ? '' : ` ${node.outcome}.`}`);
   // Whether it is played, on now or to come shows in how it is drawn, so the tip leaves it out.
-  setTip(item, textTip(`Round ${stage}-${node.round} · ${ROUND_NAMES[node.type]}`, ...(ROUND_HINTS[node.type] === null ? [] : [ROUND_HINTS[node.type]!]), ...(node.outcome === null ? [] : [`${node.outcome}.`])));
+  // The banner's words, which the compact layout's tracker leaves out.
+  setTip(item, textTip(`Round ${stage}-${node.round} · ${ROUND_BANNERS[node.type]}`, ...(ROUND_HINTS[node.type] === null ? [] : [ROUND_HINTS[node.type]!]), ...(node.outcome === null ? [] : [`${node.outcome}.`])));
   return item;
 }

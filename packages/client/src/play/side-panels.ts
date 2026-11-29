@@ -2,7 +2,9 @@
 // the sim's count of the board on screen, the person's or another player's they are looking at, or
 // the person's side while their fight plays, and the players list on the right with the person's
 // Gifts under it, as they were in planning while the fight plays (PlayFlow.shownView). A player's
-// row shows their board when clicked.
+// row shows their board when clicked. In the compact layout (docs/game-spec.md section 12, Phones and
+// tablets) a trait is its icon and how far it has got, a player their medallion and HP, and the
+// person's Gifts open from a button under the medallions.
 
 import { GIFTS, TRAITS, type PlayerView } from '@lotr-tactics/sim';
 import { ordinal, type PlayFlow, type TrackedTeam } from '../flow.js';
@@ -10,7 +12,7 @@ import { plural } from '../hud.js';
 import { GIFT_TIER_ICONS, TRAIT_ICONS } from '../icons.js';
 import { playerRows, type PlayerRow } from '../players.js';
 import { giftTip, textTip, traitTip } from '../tips.js';
-import { traitRows, traitUnits, type TraitRow } from '../traits.js';
+import { traitProgress, traitRows, traitUnits, type TraitRow } from '../traits.js';
 import { traitBadge } from '../ui/chips.js';
 import { el, icon, rebuild } from '../ui/dom.js';
 import { setTip } from '../ui/tooltip.js';
@@ -50,6 +52,7 @@ function traitRow(row: TraitRow, owner: string | null): HTMLElement {
     traitBadge(row.trait, row.tone),
     el('span', 'trait-text', el('span', 'trait-name', row.name), steps),
     el('span', 'trait-count', String(row.count)),
+    el('span', 'trait-progress', traitProgress(row)),
   );
   item.tabIndex = 0;
   item.setAttribute('aria-label', `${row.name}: ${row.count}${row.level === null ? ', not active' : `, active at ${row.breakpoints[row.level]}`}`);
@@ -118,6 +121,7 @@ function playerRow(row: PlayerRow, corruption: number, board: RowBoard | null): 
     el('span', 'medal', crest),
     el('span', 'who', icon(row.bot ? 'bot' : 'person')),
     el('span', 'lvl', String(row.level)),
+    row.placement === null ? el('span', 'medal-hp', String(Math.max(0, row.hp))) : null,
   );
   item.style.setProperty('--hp-share', `${Math.round(row.hpShare * 100)}%`);
   item.tabIndex = 0;
@@ -147,10 +151,22 @@ function playerRow(row: PlayerRow, corruption: number, board: RowBoard | null): 
   return item;
 }
 
-/** The person's Gifts, each with its tier's icon and what it does when hovered. */
+/** Whether the compact layout's list of the person's Gifts is open. */
+let giftsOpen = false;
+
+/**
+ * The person's Gifts, each with its tier's icon and what it does when hovered. In the compact layout
+ * they are behind a button, which opens and closes them.
+ */
 function yourGifts(p: PlayerView): HTMLElement[] {
   if (p.gifts.length === 0) return [];
-  return [
+  const button = el('button', 'btn btn-secondary btn-icon gifts-toggle', icon('brooch'), el('span', 'gifts-count', String(p.gifts.length)));
+  button.type = 'button';
+  button.setAttribute('aria-label', 'Your Gifts');
+  button.setAttribute('aria-expanded', String(giftsOpen));
+  const list = el(
+    'div',
+    `gifts-pop${giftsOpen ? ' open' : ''}`,
     el('h3', 'side-title', icon('brooch'), 'Your Gifts'),
     el(
       'div',
@@ -163,5 +179,11 @@ function yourGifts(p: PlayerView): HTMLElement[] {
         return gift;
       }),
     ),
-  ];
+  );
+  button.addEventListener('click', () => {
+    giftsOpen = !giftsOpen;
+    button.setAttribute('aria-expanded', String(giftsOpen));
+    list.classList.toggle('open', giftsOpen);
+  });
+  return [button, list];
 }

@@ -285,7 +285,8 @@ body.grabbing * {
     transform var(--fast) var(--ease);
 }
 
-.btn:hover {
+:where(body:not(.touch-input)) .btn:hover,
+.btn:active {
   background-color: var(--btn-hover);
   border-color: color-mix(in srgb, var(--btn-border) 70%, white);
 }
@@ -306,8 +307,10 @@ body.grabbing * {
   transform: none;
 }
 
-.btn:disabled:hover,
-.btn[aria-disabled='true']:hover {
+:where(body:not(.touch-input)) .btn:disabled:hover,
+.btn:disabled:active,
+:where(body:not(.touch-input)) .btn[aria-disabled='true']:hover,
+.btn[aria-disabled='true']:active {
   background-color: var(--btn-bg);
   border-color: var(--btn-border);
 }
@@ -327,7 +330,8 @@ body.grabbing * {
   box-shadow: 0 2px 10px rgba(214, 176, 90, 0.25), var(--shadow-1), inset 0 1px 0 rgba(255, 255, 255, 0.45);
 }
 
-.btn-primary:hover {
+:where(body:not(.touch-input)) .btn-primary:hover,
+.btn-primary:active {
   background-image: linear-gradient(180deg, #fde7a2 0%, #e6c063 48%, #c4952f 100%);
   border-color: #fff0c0;
 }
@@ -344,7 +348,8 @@ body.grabbing * {
   box-shadow: none;
 }
 
-.btn-ghost:hover {
+:where(body:not(.touch-input)) .btn-ghost:hover,
+.btn-ghost:active {
   color: var(--text);
   border-color: var(--border);
 }
@@ -428,8 +433,10 @@ kbd {
   color: var(--text-dim);
 }
 
-.input:hover,
-.select:hover {
+:where(body:not(.touch-input)) .input:hover,
+.input:active,
+:where(body:not(.touch-input)) .select:hover,
+.select:active {
   border-color: #50607a;
 }
 
@@ -693,7 +700,8 @@ kbd {
   height: 19px;
 }
 
-.hud-button:hover {
+:where(body:not(.touch-input)) .hud-button:hover,
+.hud-button:active {
   filter: brightness(1.15);
 }
 
@@ -826,7 +834,8 @@ kbd {
   border-radius: 6px;
 }
 
-.hud-menu-item:hover {
+:where(body:not(.touch-input)) .hud-menu-item:hover,
+.hud-menu-item:active {
   background: rgba(255, 220, 170, 0.1);
 }
 
@@ -1329,12 +1338,14 @@ button.timer {
     box-shadow var(--fast) var(--ease);
 }
 
-.player-bar .timer.planning:not([aria-disabled="true"]):hover {
+:where(body:not(.touch-input)) .player-bar .timer.planning:not([aria-disabled="true"]):hover,
+.player-bar .timer.planning:not([aria-disabled="true"]):active {
   transform: translateY(-2px);
   box-shadow: var(--hud-drop), 0 0 0 2px var(--gold-bright), 0 0 16px rgba(243, 210, 122, 0.35);
 }
 
-.player-bar .timer.planning:not([aria-disabled="true"]):hover .ready-part {
+:where(body:not(.touch-input)) .player-bar .timer.planning:not([aria-disabled="true"]):hover .ready-part,
+.player-bar .timer.planning:not([aria-disabled="true"]):active .ready-part {
   color: var(--gold-bright);
 }
 
@@ -1724,7 +1735,8 @@ button.timer {
   touch-action: none;
 }
 
-.chip.draggable:hover {
+:where(body:not(.touch-input)) .chip.draggable:hover,
+.chip.draggable:active {
   transform: translateY(-2px) scale(1.06);
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.55), 0 0 0 1px var(--gold-bright);
 }
@@ -3284,8 +3296,10 @@ body.play .gift-card {
   box-shadow: 0 0 0 2px var(--leather-edge), 0 3px 0 2px #140b05;
 }
 
-body.play .council-card:hover,
-body.play .gift-card:hover {
+:where(body:not(.touch-input)) body.play .council-card:hover,
+body.play .council-card:active,
+:where(body:not(.touch-input)) body.play .gift-card:hover,
+body.play .gift-card:active {
   box-shadow: 0 0 0 2px var(--leather-edge), 0 10px 24px rgba(0, 0, 0, 0.5), 0 0 18px color-mix(in srgb, var(--cost, var(--tier)) 40%, transparent);
 }
 
@@ -4105,11 +4119,13 @@ body.play #traits {
   cursor: pointer;
 }
 
-.player-row.viewable:hover .plate {
+:where(body:not(.touch-input)) .player-row.viewable:hover .plate,
+.player-row.viewable:active .plate {
   filter: brightness(1.15);
 }
 
-.player-row.viewable:hover:not(.you, .shown) {
+:where(body:not(.touch-input)) .player-row.viewable:hover:not(.you, .shown),
+.player-row.viewable:active:not(.you, .shown) {
   --plate-border: var(--border-strong);
 }
 
@@ -4369,13 +4385,16 @@ body.play #traits {
   box-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
 }
 
-.shop-button:hover {
+:where(body:not(.touch-input)) .shop-button:hover,
+.shop-button:active {
   border-color: var(--leather-edge);
   filter: brightness(1.15);
 }
 
-.shop-button:disabled:hover,
-.shop-button[aria-disabled='true']:hover {
+:where(body:not(.touch-input)) .shop-button:disabled:hover,
+.shop-button:disabled:active,
+:where(body:not(.touch-input)) .shop-button[aria-disabled='true']:hover,
+.shop-button[aria-disabled='true']:active {
   border-color: var(--leather-edge);
   filter: none;
 }
@@ -4474,7 +4493,8 @@ body.play #traits {
   --cost: var(--cost-5);
 }
 
-.unit-card:hover {
+:where(body:not(.touch-input)) .unit-card:hover,
+.unit-card:active {
   transform: translateY(-5px);
   box-shadow:
     0 0 0 2px var(--leather-edge),
@@ -4513,7 +4533,8 @@ body.play #traits {
   transition: transform 250ms var(--ease);
 }
 
-.unit-card:hover .art {
+:where(body:not(.touch-input)) .unit-card:hover .art,
+.unit-card:active .art {
   transform: scale(1.07);
 }
 
@@ -4706,7 +4727,8 @@ body.play #traits {
   box-shadow: 0 0 0 2px var(--leather-edge), 0 0 0 4px var(--gold-bright), 0 0 18px rgba(243, 210, 122, 0.55);
 }
 
-.unit-card.has-copy:not([aria-disabled='true']):hover {
+:where(body:not(.touch-input)) .unit-card.has-copy:not([aria-disabled='true']):hover,
+.unit-card.has-copy:not([aria-disabled='true']):active {
   box-shadow:
     0 0 0 2px var(--leather-edge),
     0 0 0 4px var(--gold-bright),
@@ -4803,7 +4825,8 @@ body.play #traits {
 
 /* A slot emptied by a buy. */
 .unit-card.empty,
-.unit-card.empty:hover {
+:where(body:not(.touch-input)) .unit-card.empty:hover,
+.unit-card.empty:active {
   display: grid;
   place-items: center;
   color: rgba(240, 200, 140, 0.22);
@@ -5155,7 +5178,8 @@ body.play #traits {
     box-shadow var(--fast) var(--ease);
 }
 
-.council-card:hover {
+:where(body:not(.touch-input)) .council-card:hover,
+.council-card:active {
   transform: translateY(-3px);
   box-shadow:
     0 10px 24px rgba(0, 0, 0, 0.5),
@@ -5350,7 +5374,8 @@ body.play #traits {
     border-color var(--fast) var(--ease);
 }
 
-.gift-card:hover {
+:where(body:not(.touch-input)) .gift-card:hover,
+.gift-card:active {
   border-color: var(--tier);
   transform: translateY(-3px);
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5), 0 0 20px color-mix(in srgb, var(--tier) 30%, transparent);
@@ -5943,6 +5968,11 @@ body.play #traits {
     height: 122px;
   }
 
+  /* A tablet in landscape, 640 to 760 pixels tall: the eight players still fit under the top bar. */
+  .player-list {
+    gap: 3px;
+  }
+
   .side-title:not(:first-child) {
     margin-top: 10px;
   }
@@ -5953,6 +5983,12 @@ body.play #traits {
 
   .player-row {
     --medal: 50px;
+  }
+}
+
+@media (max-height: 700px) {
+  .player-row {
+    --medal: 44px;
   }
 }
 
@@ -6067,7 +6103,8 @@ body.play #traits {
     color var(--fast) var(--ease);
 }
 
-.segmented span:hover {
+:where(body:not(.touch-input)) .segmented span:hover,
+.segmented span:active {
   color: var(--text);
 }
 
@@ -6163,7 +6200,8 @@ body.play .meter {
   margin: 0;
 }
 
-.meter-handle:hover {
+:where(body:not(.touch-input)) .meter-handle:hover,
+.meter-handle:active {
   background: rgba(255, 220, 170, 0.06);
 }
 
@@ -6266,7 +6304,8 @@ body.play .meter {
   border-radius: var(--radius-sm);
 }
 
-.meter-row:hover,
+:where(body:not(.touch-input)) .meter-row:hover,
+.meter-row:active,
 .meter-row:focus-visible {
   background: var(--surface-2);
 }
@@ -6574,4 +6613,1240 @@ body.play .meter {
   outline: none;
   border-radius: var(--radius-xs);
   box-shadow: var(--focus);
+}
+
+/* ---------------------------------------------------------------- Phones and tablets (game-spec section 12) */
+
+/*
+ * The play page on a touch screen: the safe-area insets keep everything clear of the notch and the
+ * rounded corners, the page neither zooms nor scrolls, and a finger's hit area is at least --hit
+ * square. The compact layout, on a page at most 500 CSS pixels tall (screen.ts), gives these tokens
+ * their compact values, and the pieces below follow them. Its --room-* tokens are the room the
+ * overlay leaves the board, which look.ts's COMPACT_ROOM matches and the camera's start is framed for.
+ */
+body.play {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  /* The smallest area a finger can hit. */
+  --hit: 44px;
+  /* Pinches and double taps go to the board, never to zooming the page. */
+  touch-action: pan-x pan-y;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body.play * {
+  touch-action: pan-x pan-y;
+}
+
+html:has(> body.play) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body.play.compact {
+  /* Space between the overlay and the screen's edge, inside the safe area. */
+  --edge: 6px;
+  /* The top bar's pieces, the bottom strip's, item chips, medallions, and the width of each edge's column. */
+  --c-tile: 38px;
+  --c-strip: 40px;
+  --c-chip: 36px;
+  --c-medal: 40px;
+  --c-col: 88px;
+  --room-top: calc(var(--safe-top) + 46px);
+  --room-right: calc(var(--safe-right) + 100px);
+  --room-bottom: calc(var(--safe-bottom) + 50px);
+  --room-left: calc(var(--safe-left) + 100px);
+  --hud-clear: var(--room-top);
+  --hud-banner-clear: var(--room-top);
+  --side-width: var(--c-col);
+}
+
+/* Clear of the notch in the desktop layout too, on a tablet. */
+body.play #hud {
+  top: var(--safe-top);
+  right: var(--safe-right);
+  left: var(--safe-left);
+}
+
+body.play #traits {
+  left: calc(12px + var(--safe-left));
+}
+
+body.play #players {
+  right: calc(12px + var(--safe-right));
+}
+
+body.play #shop-bar {
+  padding-right: calc(14px + var(--safe-right));
+  padding-bottom: calc(14px + var(--safe-bottom));
+  padding-left: calc(14px + var(--safe-left));
+}
+
+/* On a touch device the page shows no keys: everything they do has a button. */
+body.touch-device kbd {
+  display: none !important;
+}
+
+/* A tooltip opened by touch stays until the next tap, and scrolls inside if it must. */
+.tip-card.pinned {
+  pointer-events: auto;
+  overscroll-behavior: contain;
+}
+
+/* The desktop layout has no compact pieces. */
+#room,
+#left-col,
+#shop-toggle,
+.gifts-toggle,
+.trait-progress,
+.player-row .medal-hp {
+  display: none;
+}
+
+#shop-drawer,
+.gifts-pop {
+  display: contents;
+}
+
+.gifts-pop > .side-title {
+  margin-top: 14px;
+}
+
+.menu-fullscreen {
+  align-self: center;
+}
+
+#hud .ring-status .ring-tier {
+  margin-left: -7px;
+  font-size: 15px;
+  white-space: pre;
+}
+
+/* While the page is taller than wide: a cover asking for landscape, over everything. */
+.portrait-cover {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-loading) + 1);
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background:
+    radial-gradient(80% 60% at 50% 40%, rgba(92, 58, 37, 0.65), rgba(14, 9, 5, 0.98)),
+    #0e0905;
+}
+
+.portrait-card {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  align-items: center;
+  max-width: 300px;
+  padding: 32px 26px;
+  text-align: center;
+  background: var(--leather);
+  border: 2px solid var(--leather-edge);
+  border-radius: 14px;
+  outline: 1.5px dashed var(--stitch);
+  outline-offset: -8px;
+  box-shadow: var(--shadow-3);
+}
+
+.portrait-card h2 {
+  font-size: 20px;
+  line-height: 1.25;
+  color: var(--brass);
+}
+
+.icon.turn-phone {
+  width: 68px;
+  height: 68px;
+  color: var(--brass);
+  animation: turn-phone 2.6s var(--ease) infinite;
+}
+
+@keyframes turn-phone {
+  0%,
+  25% {
+    transform: rotate(0deg);
+  }
+
+  55%,
+  85% {
+    transform: rotate(-90deg);
+  }
+
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+/* ---- The compact layout: a phone in landscape. */
+
+body.play.compact #room {
+  position: absolute;
+  inset: var(--room-top) var(--room-right) var(--room-bottom) var(--room-left);
+  display: block;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/*
+ * A finger's hit area round pieces drawn smaller than it, --hit square with the gaps between them:
+ * it is laid out from inside their 2px leather edge, which it reaches past.
+ */
+body.play.compact :where(.hud-tile, .shop-button, .trait-row, .tray .chip, .player-row .medal)::after {
+  position: absolute;
+  content: '';
+}
+
+body.play.compact .hud-tile::after {
+  inset: calc((var(--c-tile) - var(--hit)) / 2 - 2px);
+}
+
+body.play.compact :is(.shop-button, .player-bar .hud-tile)::after {
+  inset: calc((var(--c-strip) - var(--hit)) / 2 - 2px);
+}
+
+body.play.compact .trait-row::after {
+  inset: -4px;
+}
+
+body.play.compact .tray .chip::after {
+  inset: calc((var(--c-chip) - var(--hit)) / 2);
+}
+
+body.play.compact .player-row .medal::after {
+  inset: calc((var(--c-medal) - var(--hit)) / 2);
+}
+
+/* The top bar: one slim row of small tiles, the stage tracker as seals, and icon buttons. */
+body.play.compact #hud {
+  gap: 6px;
+  padding: 4px calc(var(--edge)) 0;
+}
+
+body.play.compact .hud-side {
+  min-height: var(--c-tile);
+}
+
+/* Pieces a finger's width apart, each with its hit area. */
+body.play.compact #hud .hud-group {
+  flex-wrap: nowrap;
+  gap: calc(var(--hit) - var(--c-tile));
+}
+
+body.play.compact .hud-tile {
+  height: var(--c-tile);
+  gap: 4px;
+  padding: 0 8px 0 7px;
+  font-size: 15px;
+  border-radius: 8px;
+  outline-offset: -5px;
+}
+
+body.play.compact .hud-tile .icon {
+  width: 16px;
+  height: 16px;
+}
+
+body.play.compact :is(.hud-icon, #mount-doom, #skip) {
+  justify-content: center;
+  width: var(--c-tile);
+  padding: 0;
+}
+
+body.play.compact :is(#mount-doom, #skip) .label,
+body.play.compact #hud .ring-status .ring-tier {
+  display: none;
+}
+
+body.play.compact #hud .ring-status .value {
+  font-size: 15px;
+}
+
+body.play.compact .round-track {
+  gap: 0;
+  height: var(--c-tile);
+  padding: 0 9px;
+  border-radius: 8px;
+}
+
+body.play.compact :is(.stage-label, .round-type, .round-banner) {
+  display: none;
+}
+
+body.play.compact .stage-rounds {
+  gap: 7px;
+}
+
+body.play.compact .stage-rounds::before {
+  right: 6px;
+  left: 6px;
+  border-top-width: 2px;
+}
+
+body.play.compact .round-node .round-icon {
+  width: 16px;
+  height: 16px;
+  box-shadow:
+    0 1px 0 rgba(60, 30, 10, 0.4),
+    inset 0 0 0 2px color-mix(in srgb, var(--wax) 80%, black);
+}
+
+body.play.compact .round-node.next .round-icon {
+  border-width: 1.5px;
+}
+
+body.play.compact .round-node .round-icon .icon {
+  width: 9px;
+  height: 9px;
+}
+
+body.play.compact .round-node.current .round-icon {
+  width: 28px;
+  height: 28px;
+  box-shadow:
+    0 2px 0 rgba(60, 30, 10, 0.45),
+    inset 0 0 0 3px color-mix(in srgb, var(--wax) 80%, black),
+    0 0 0 2px rgba(255, 236, 190, 0.9);
+}
+
+body.play.compact .round-node.current .round-icon .icon {
+  width: 15px;
+  height: 15px;
+}
+
+body.play.compact .round-node.current::before {
+  display: none;
+}
+
+body.play.compact .round-result {
+  top: -5px;
+  right: -6px;
+  width: 12px;
+  height: 12px;
+  border-width: 1px;
+}
+
+body.play.compact .round-result .icon {
+  width: 7px;
+  height: 7px;
+}
+
+body.play.compact .hud-menu-list {
+  top: calc(100% + 6px);
+  max-height: calc(100vh - var(--room-top) - 8px);
+  overflow-y: auto;
+}
+
+body.play.compact .hud-menu-item {
+  min-height: var(--hit);
+}
+
+/* Down the left edge: the traits, each its icon and how far it has got, then the items, two columns of chips. */
+body.play.compact #left-col {
+  position: absolute;
+  top: var(--room-top);
+  bottom: var(--room-bottom);
+  left: calc(var(--safe-left) + var(--edge));
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: var(--c-col);
+  pointer-events: none;
+}
+
+/* Room at the foot of the column for the damage meter's button. */
+body.play.compact:has(#meter:not([hidden])) #left-col {
+  bottom: calc(var(--room-bottom) + var(--hit) + 6px);
+}
+
+body.play.compact #left-col > * {
+  pointer-events: auto;
+}
+
+body.play.compact #left-col.resting .tray {
+  visibility: hidden;
+}
+
+body.play.compact #traits {
+  position: static;
+  flex: 0 1 auto;
+  width: auto;
+  min-height: 0;
+  max-height: none;
+  padding: 4px;
+  margin: -4px;
+}
+
+body.play.compact #traits :is(.side-title, .side-empty) {
+  display: none;
+}
+
+body.play.compact .trait-row {
+  position: relative;
+  grid-template-columns: 26px minmax(0, 1fr);
+  gap: 5px;
+  height: 40px;
+  padding: 0 6px 0 5px;
+  margin-bottom: 4px;
+}
+
+body.play.compact .trait-row :is(.trait-text, .trait-count) {
+  display: none;
+}
+
+body.play.compact .trait-progress {
+  display: block;
+  font: 700 13px/1 var(--font-body);
+  font-variant-numeric: tabular-nums;
+  color: var(--tone-colour, var(--text-muted));
+  text-align: center;
+  white-space: nowrap;
+}
+
+body.play.compact .trait-row.inactive .trait-progress {
+  color: var(--text-muted);
+}
+
+body.play.compact .tray {
+  flex: 0 1 auto;
+  width: auto;
+  min-height: 0;
+  padding: 4px;
+}
+
+body.play.compact .tray:has(.tray-empty) {
+  display: none;
+}
+
+body.play.compact .tray-label {
+  display: none;
+}
+
+body.play.compact #items {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: repeat(2, var(--c-chip));
+  gap: 8px;
+  justify-content: center;
+  min-height: 0;
+  max-height: none;
+}
+
+/* A finger drags a chip, or scrolls the column by moving steeply up or down (play/drag.ts). */
+body.play.compact #items .chip {
+  --size: var(--c-chip);
+}
+
+/* Down the right edge: the players as medallions, each with its HP, two to a row, and the person's Gifts behind a button. */
+body.play.compact #players {
+  top: var(--room-top);
+  right: calc(var(--safe-right) + var(--edge));
+  width: var(--c-col);
+  max-height: calc(100% - var(--room-top) - var(--room-bottom));
+  padding: 0;
+  /* On the shortest phones the Gifts button is reached by scrolling the column. */
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+body.play.compact .player-list {
+  display: grid;
+  grid-template-columns: repeat(2, var(--hit));
+  gap: 0;
+  padding: 0;
+}
+
+body.play.compact .player-row {
+  --medal: var(--c-medal);
+  width: var(--hit);
+  height: var(--hit);
+}
+
+body.play.compact .player-row :is(.plate, .who, .lvl) {
+  display: none;
+}
+
+body.play.compact .player-row .medal {
+  top: 2px;
+  left: 2px;
+  padding: 3px;
+}
+
+body.play.compact .player-row.shown:not(.you) {
+  --arc: var(--danger);
+}
+
+body.play.compact .player-row .medal-hp {
+  position: absolute;
+  bottom: -3px;
+  left: 50%;
+  display: block;
+  min-width: 24px;
+  padding: 1px 4px;
+  font: 800 12px/1.1 var(--font-body);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-strong);
+  text-align: center;
+  pointer-events: none;
+  background: rgba(14, 9, 5, 0.88);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  transform: translateX(-50%);
+}
+
+body.play.compact .player-row.you .medal-hp {
+  color: var(--gold-bright);
+  border-color: #e3bc5f;
+}
+
+body.play.compact .player-row.shown:not(.you) .medal-hp {
+  color: #ffc4be;
+  border-color: #c4524e;
+}
+
+body.play.compact .gifts-toggle {
+  position: relative;
+  display: inline-flex;
+  width: var(--hit);
+  height: var(--hit);
+  margin: 6px 0 0 calc(var(--hit) / 2);
+}
+
+body.play.compact .gifts-count {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  min-width: 18px;
+  font: 800 12px/18px var(--font-body);
+  color: var(--gold-ink);
+  text-align: center;
+  background: var(--gold-gradient);
+  border-radius: var(--radius-pill);
+}
+
+body.play.compact .gifts-pop {
+  position: fixed;
+  top: var(--room-top);
+  right: calc(var(--room-right) - var(--edge));
+  display: none;
+  width: 220px;
+  max-height: calc(100% - var(--room-top) - var(--room-bottom));
+  padding: 10px;
+  overflow-y: auto;
+  background: var(--leather);
+  border: 2px solid var(--leather-edge);
+  border-radius: 10px;
+  outline: 1px dashed var(--stitch);
+  outline-offset: -5px;
+  box-shadow: var(--shadow-3);
+}
+
+body.play.compact .gifts-pop.open {
+  display: block;
+}
+
+body.play.compact .gifts-pop > .side-title {
+  margin-top: 0;
+}
+
+/* The bottom strip: the level, gold and timer with Ready, Buy XP and Reroll, and the Shop button. */
+body.play.compact #shop-bar {
+  position: fixed;
+  bottom: calc(var(--safe-bottom) + 4px);
+  left: 50%;
+  display: flex;
+  gap: calc(var(--hit) - var(--c-strip));
+  align-items: center;
+  width: max-content;
+  max-width: calc(100% - 2 * var(--edge));
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  transform: translateX(-50%);
+}
+
+body.play.compact #shop-bar::before,
+body.play.compact .shop-side {
+  display: none;
+}
+
+body.play.compact #shop-bar.resting > #player-bar {
+  visibility: visible;
+}
+
+body.play.compact #player-bar {
+  gap: calc(var(--hit) - var(--c-strip));
+  align-items: center;
+  height: auto;
+  transform: none;
+}
+
+body.play.compact .player-bar .hud-tile {
+  height: var(--c-strip);
+  font-size: 16px;
+}
+
+body.play.compact .player-bar .stat.level {
+  gap: 6px;
+  padding: 0 9px 0 5px;
+}
+
+body.play.compact .player-bar .level-badge {
+  width: 26px;
+  height: 26px;
+  font-size: 14px;
+}
+
+body.play.compact .player-bar .xp-text {
+  font-size: 12px;
+}
+
+body.play.compact .player-bar .timer {
+  padding: 0 10px;
+}
+
+body.play.compact .player-bar .timer .ready-part .label {
+  font-size: 14px;
+}
+
+body.play.compact .shop-actions {
+  flex-direction: row;
+  gap: calc(var(--hit) - var(--c-strip));
+}
+
+body.play.compact .shop-button {
+  position: relative;
+  width: auto;
+  min-width: var(--c-strip);
+  height: var(--c-strip);
+  padding: 0 9px 0 5px;
+  gap: 5px;
+}
+
+/* Icon buttons, whose words are still read out. */
+body.play.compact :is(#buy-xp, #reroll, #shop-toggle, #lock) .label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+body.play.compact #shop-toggle {
+  display: inline-flex;
+  order: 1;
+  justify-content: center;
+  padding: 0;
+}
+
+body.play.compact #shop-toggle[aria-expanded='true'] {
+  --stitch: rgba(255, 214, 140, 0.95);
+  color: #ffe3a3;
+  background: var(--leather-pressed);
+}
+
+/* The shop's drawer, opening upwards from the strip over the bottom of the board, with Lock. */
+body.play.compact #shop-drawer {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  display: flex;
+  gap: 6px;
+  align-items: stretch;
+  width: min(calc(100vw - 2 * var(--edge) - var(--safe-left) - var(--safe-right)), 600px);
+  padding: 7px;
+  visibility: hidden;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 220, 170, 0.08), transparent 60%),
+    linear-gradient(180deg, #3d2618, #22140b);
+  border: 2px solid var(--leather-edge);
+  border-radius: 12px;
+  outline: 1.5px dashed var(--stitch);
+  outline-offset: -6px;
+  box-shadow: var(--shadow-3);
+  opacity: 0;
+  transform: translate(-50%, 12px);
+  transition:
+    opacity var(--fast) var(--ease),
+    transform var(--normal) var(--ease),
+    visibility 0s linear var(--normal);
+}
+
+body.play.compact #shop-bar.drawer-open #shop-drawer {
+  visibility: visible;
+  opacity: 1;
+  transform: translate(-50%, 0);
+  transition:
+    opacity var(--fast) var(--ease),
+    transform var(--normal) var(--ease);
+}
+
+body.play.compact #shop {
+  flex: 1;
+  gap: 6px;
+}
+
+body.play.compact .unit-card {
+  height: 100px;
+}
+
+body.play.compact #lock {
+  flex-direction: column;
+  justify-content: center;
+  width: var(--hit);
+  height: auto;
+  padding: 0;
+}
+
+body.play.compact .unit-card .gem {
+  top: 5px;
+  left: 5px;
+  width: 24px;
+  height: 24px;
+  font-size: 12px;
+}
+
+body.play.compact .unit-card .owned {
+  top: 5px;
+  right: 5px;
+  padding: 2px 3px;
+}
+
+body.play.compact .unit-card .name {
+  right: 5px;
+  bottom: 28px;
+  left: 6px;
+  font-size: 13px;
+}
+
+body.play.compact .unit-card :is(.card-foot, .why) {
+  height: 24px;
+}
+
+body.play.compact .unit-card .card-foot {
+  gap: 8px;
+  justify-content: center;
+  padding: 0 4px;
+}
+
+body.play.compact .unit-card .card-foot .trait-tag span {
+  display: none;
+}
+
+body.play.compact .unit-card .why {
+  padding: 0 5px;
+  font-size: 12px;
+}
+
+/* Selling: the drawer shuts and the whole strip is where a unit is dropped to sell it, under its tag. */
+body.play.compact #shop-bar.offering > :is(#player-bar, .shop-actions, #shop-toggle) {
+  opacity: 0;
+}
+
+body.play.compact #shop-bar.offering {
+  border-radius: 12px;
+  box-shadow: 0 0 0 2px var(--brass), 0 0 24px rgba(240, 201, 135, 0.35);
+}
+
+body.play.compact .sell-offer {
+  inset: -2px;
+  justify-content: center;
+  height: auto;
+  padding: 0 14px 0 10px;
+  font-size: 16px;
+  transform: translateY(6px);
+}
+
+body.play.compact #shop-bar.offering .sell-offer {
+  transform: none;
+}
+
+body.play.compact .sell-offer .icon {
+  width: 20px;
+  height: 20px;
+}
+
+body.play.compact .sell-offer .sell-price {
+  font-size: 20px;
+}
+
+body.play.compact .sell-offer .sep {
+  margin: 8px 0;
+}
+
+/* The damage meter: an icon button at the foot of the left column, opening over the board. */
+body.play.compact .meter {
+  bottom: var(--room-bottom);
+  left: calc(var(--safe-left) + var(--edge));
+  width: var(--hit);
+  max-height: calc(100% - var(--room-top) - var(--room-bottom));
+}
+
+body.play.compact .meter-drawer {
+  flex-direction: column-reverse;
+}
+
+body.play.compact .meter-drawer.open {
+  width: min(260px, calc(100vw - 2 * var(--edge)));
+}
+
+body.play.compact .meter-handle {
+  justify-content: center;
+  width: var(--hit);
+  height: var(--hit);
+  padding: 0;
+}
+
+body.play.compact .meter-handle .side-title {
+  flex: none;
+  gap: 0;
+  font-size: 0;
+}
+
+body.play.compact .meter-handle .side-title .icon {
+  width: 20px;
+  height: 20px;
+}
+
+body.play.compact .meter-handle :is(.meter-sum, .meter-chevron) {
+  display: none;
+}
+
+body.play.compact .meter-body {
+  overflow-y: auto;
+}
+
+/* Buttons and fields a finger can hit. */
+body.play.compact :is(.btn, .input) {
+  min-height: var(--hit);
+}
+
+body.play.compact .btn-icon {
+  min-width: var(--hit);
+}
+
+body.play.compact :is(.eyebrow, .field-label, .divider),
+body.play.compact #menu .version {
+  font-size: 12px;
+}
+
+/* The menu: the title on the left, and on the right the name and the ways to play. */
+body.play.compact :is(#menu, #lobby) {
+  /* Under the top bar, so its sound and menu buttons stay in reach. */
+  top: calc(50% + (var(--room-top) - var(--edge)) / 2);
+  max-height: calc(100% - var(--room-top) - var(--edge));
+}
+
+body.play.compact #menu {
+  display: grid;
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+  gap: 8px 22px;
+  align-items: center;
+  width: min(600px, calc(100% - 2 * var(--edge) - var(--safe-left) - var(--safe-right)));
+  padding: 14px 20px;
+}
+
+body.play.compact #menu > * {
+  grid-column: 2;
+}
+
+body.play.compact #menu .title-block {
+  grid-row: 1 / span 3;
+  grid-column: 1;
+}
+
+body.play.compact #menu .menu-fullscreen {
+  grid-row: 4;
+  grid-column: 1;
+}
+
+body.play.compact #menu .version {
+  grid-row: 5;
+  grid-column: 1;
+  margin: 0;
+}
+
+body.play.compact .game-title {
+  font-size: 30px;
+}
+
+body.play.compact #menu .online {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+body.play.compact #menu .code-input {
+  min-width: 84px;
+}
+
+body.play.compact .flourish {
+  margin-top: 8px;
+}
+
+body.play.compact .flourish i {
+  width: 50px;
+}
+
+/* The lobby: the code, then the seats four to a row. */
+body.play.compact #lobby {
+  width: min(680px, calc(100% - 2 * var(--edge) - var(--safe-left) - var(--safe-right)));
+  padding: 12px 18px;
+  overflow-y: auto;
+}
+
+body.play.compact #lobby .lobby-code {
+  margin-top: 2px;
+  font-size: 28px;
+}
+
+body.play.compact #seats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  margin-top: 6px;
+}
+
+body.play.compact .seat {
+  gap: 6px;
+  padding: 3px 6px;
+}
+
+body.play.compact .seat-icon {
+  width: 26px;
+  height: 26px;
+}
+
+body.play.compact .seat-status {
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body.play.compact .seat-badges {
+  flex-direction: column;
+}
+
+body.play.compact #lobby .message {
+  margin: 4px 0;
+}
+
+/* The timer's hit area reaches past it, and its drain stays inside. */
+body.play.compact .player-bar .timer {
+  overflow: visible;
+}
+
+body.play.compact .player-bar .xp {
+  width: 58px;
+  min-width: 0;
+}
+
+/*
+ * The centre panels, the Council, the Gift offer, a round's results and the end: between the top bar
+ * and the bottom strip and between the edges' columns, so the traits and the players stay in reach,
+ * over the shop's drawer, scrolling inside if they must.
+ */
+body.play.compact :is(#council, #gift-offer, #result) {
+  top: var(--room-top);
+  left: 50%;
+  z-index: calc(var(--z-overlay) + 1);
+  width: min(680px, calc(100% - var(--room-left) - var(--room-right) + var(--edge)));
+  min-width: 0;
+  max-height: calc(100% - var(--room-top) - var(--room-bottom));
+  padding: 10px 14px 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  transform: translateX(-50%);
+}
+
+body.play.compact :is(#council, #gift-offer) .panel-head {
+  margin-bottom: 8px;
+}
+
+body.play.compact :is(#council, #gift-offer) h2 {
+  font-size: 16px;
+}
+
+body.play.compact .turn-banner {
+  margin-bottom: 8px;
+  padding: 5px 10px;
+}
+
+body.play.compact #options {
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 6px;
+}
+
+body.play.compact .council-card .portrait {
+  height: 34px;
+}
+
+body.play.compact .council-card .name {
+  top: 10px;
+  bottom: auto;
+  left: 29px;
+  font-size: 13px;
+}
+
+body.play.compact .council-card .cost-gem {
+  top: 8px;
+  left: 6px;
+  width: 18px;
+  height: 18px;
+  font-size: 12px;
+}
+
+body.play.compact .council-card .traits {
+  gap: 2px 6px;
+  padding: 4px 7px 0;
+  font-size: 12px;
+}
+
+body.play.compact .council-card .traits .trait-tag span {
+  display: none;
+}
+
+body.play.compact .council-card .brings {
+  gap: 6px;
+  padding: 5px 7px 7px;
+}
+
+body.play.compact .council-card .taken-by {
+  font-size: 12px;
+}
+
+body.play.compact #gift-options {
+  gap: 8px;
+}
+
+body.play.compact .gift-card {
+  gap: 4px;
+  padding: 8px 8px 9px;
+}
+
+body.play.compact .gift-icon {
+  width: 26px;
+  height: 26px;
+}
+
+body.play.compact .gift-icon .icon {
+  width: 16px;
+  height: 16px;
+}
+
+body.play.compact .gift-name {
+  font-size: 13px;
+}
+
+body.play.compact .tier-label {
+  font-size: 12px;
+}
+
+/* A round's results: the outcome over the HP on the left and the gold coming in on the right. */
+body.play.compact .results:not(.over) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px 16px;
+  align-items: center;
+}
+
+body.play.compact .results:not(.over) > :is(.result-head, .waiting) {
+  grid-column: 1 / -1;
+}
+
+body.play.compact .result-head {
+  gap: 10px;
+}
+
+body.play.compact .outcome-icon {
+  width: 36px;
+  height: 36px;
+}
+
+body.play.compact .outcome-icon .icon {
+  width: 20px;
+  height: 20px;
+}
+
+body.play.compact .results .outcome {
+  font-size: 22px;
+}
+
+body.play.compact .result-hp {
+  flex-direction: column;
+  gap: 4px;
+  margin: 12px 0 0;
+}
+
+body.play.compact .hp-emblem {
+  width: 66px;
+  height: 66px;
+}
+
+body.play.compact .hp-emblem > .icon {
+  width: 34px;
+  height: 34px;
+}
+
+body.play.compact .hp-text {
+  justify-items: center;
+}
+
+body.play.compact .hp-text .label,
+body.play.compact .source .name {
+  font-size: 12px;
+}
+
+body.play.compact .hp-number {
+  font-size: 26px;
+}
+
+body.play.compact .result-gold {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  border-top: 0;
+}
+
+body.play.compact .purse .bag {
+  width: 40px;
+  height: 40px;
+}
+
+body.play.compact .purse .bag .icon {
+  width: 22px;
+  height: 22px;
+}
+
+body.play.compact .purse-gold {
+  font-size: 20px;
+}
+
+/* The end: the place and the buttons on the left, the standings on the right. */
+body.play.compact .over {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: 6px 16px;
+  align-content: safe center;
+  align-items: center;
+}
+
+body.play.compact .over > * {
+  grid-column: 1;
+}
+
+body.play.compact .over .standings {
+  grid-row: 1 / span 4;
+  grid-column: 2;
+  gap: 3px;
+  margin: 0;
+}
+
+body.play.compact .place-big {
+  margin-top: 0;
+  font-size: 40px;
+}
+
+body.play.compact .place-big .icon {
+  width: 32px;
+  height: 32px;
+}
+
+body.play.compact .panel .over-title {
+  margin-top: 0;
+  font-size: 16px;
+}
+
+body.play.compact .standings li {
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  gap: 8px;
+  padding: 1px 8px;
+  line-height: 1.3;
+}
+
+body.play.compact .standings .rank .icon {
+  width: 16px;
+  height: 16px;
+}
+
+body.play.compact .over .actions {
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* The fight's banner, under the top bar. */
+body.play.compact #banner {
+  top: var(--room-top);
+  padding: 8px 34px;
+  font-size: 20px;
+}
+
+body.play.compact #banner .icon {
+  width: 20px;
+  height: 20px;
+}
+
+body.play.compact #banner .banner-line {
+  width: 28px;
+}
+
+/* The bar over another player's board, between the edges' columns. */
+body.play.compact .viewing-bar {
+  top: var(--room-top);
+  max-width: calc(100% - var(--room-left) - var(--room-right));
+  padding: 3px 3px 3px 10px;
+}
+
+body.play.compact :is(.viewing-eyebrow, .viewing-bar .level-badge) {
+  font-size: 12px;
+}
+
+/* The loading screen. */
+body.play.compact .loading-card {
+  gap: 14px;
+}
+
+/* No text smaller than 12 CSS pixels on a phone. */
+body.play.compact
+  :is(
+    .tip-subtitle,
+    .tip-recipe,
+    .tip-stats li,
+    .tip-ability-mana,
+    .tip-levels b,
+    .tip-steps-title,
+    .tip-steps li,
+    .tip-odds-title,
+    .tip-odds-cost,
+    .tip-odds-level .level-badge,
+    .tip-odds-pct,
+    .tip-note,
+    .tip-unit-name,
+    .tip-unit-cost,
+    .trait-tag,
+    .chip .corruption,
+    .shop-button .free,
+    .ghost-caption,
+    .drag-hint,
+    .combine-preview-label,
+    .side-owner,
+    .meter-star,
+    .xp-text
+  ) {
+  font-size: 12px;
+}
+
+/* Tooltips: at most half the screen wide and as tall as it, scrolling inside, beside what they describe. */
+body.play.compact .tip-card {
+  max-width: 50vw;
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
 }
