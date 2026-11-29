@@ -1,7 +1,8 @@
-// The overlay above each unit (docs/viewer-spec.md section 4): a plate with its star badge, the
-// unit's items and the One Ring, and in fights a health bar framed in its star level's colour, with
-// ticks for chunks of health and the shield after it, a mana bar and status icons. `update` runs every frame, so it only writes to the
-// DOM when a value has changed, and allocates nothing otherwise.
+// The overlay above each unit (docs/viewer-spec.md section 4): a medallion with its star badge, and
+// in fights its health and mana bars in a frame of the same metal, bronze, silver or gold, with more
+// ornament at each star level; ticks for chunks of health and the shield after it; status icons; and
+// the unit's items and the One Ring. `update` runs every frame, so it only writes to the DOM when a
+// value has changed, and allocates nothing otherwise.
 
 import type { ItemId, Star, Team, UnitState } from '@lotr-tactics/sim';
 import { STATUS_ICONS } from '../icons.js';
@@ -42,24 +43,29 @@ export class UnitLabel {
 
   constructor(options: LabelOptions) {
     this.element = el('div', `unit-label team-${options.look}`);
+    // The medallion and the bars' frame, in the star level's metal; a summon's is plain, without one.
+    const gauge = el('div', options.star === null ? 'gauge' : `gauge star-${options.star}`);
     // No name: a unit is known by its model.
     if (options.star !== null) {
-      const badge = el('span', `star-level star-${options.star}`, starBadge(options.star));
-      badge.setAttribute('role', 'img');
-      badge.setAttribute('aria-label', `${options.star} star`);
-      this.element.append(el('div', 'plate', badge));
+      const medal = el('span', 'medal', starBadge(options.star));
+      medal.setAttribute('role', 'img');
+      medal.setAttribute('aria-label', `${options.star} star`);
+      gauge.append(medal);
     }
     if (options.bars) {
       this.health = el('i', 'fill');
       this.shield = el('i', 'shield');
       this.drain = el('i', 'drain');
-      // Framed bronze, silver or gold for its star level; a summon's is plain.
-      this.bar = el('div', options.star === null ? 'bar health' : `bar health star-${options.star}`, this.health, this.shield, this.drain);
-      this.element.append(this.bar);
+      this.bar = el('div', 'bar health', this.health, this.shield, this.drain);
+      const bars = el('div', 'bars', this.bar);
       if (options.mana) {
         this.manaFill = el('i', 'fill');
-        this.element.append(el('div', 'bar mana', this.manaFill));
+        bars.append(el('div', 'bar mana', this.manaFill));
       }
+      gauge.append(el('div', 'frame', bars));
+    }
+    if (gauge.childElementCount > 0) this.element.append(gauge);
+    if (options.bars) {
       const statuses = el('div', 'statuses');
       for (const status of STATUSES) {
         const badge = el('span', `status ${status}`, icon(STATUS_ICONS[status]));
