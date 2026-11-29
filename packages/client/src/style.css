@@ -2403,35 +2403,8 @@ button.timer {
   font-family: var(--font-body);
 }
 
-.unit-label .plate {
-  display: inline-flex;
-  gap: 4px;
-  align-items: center;
-  max-width: 100%;
-  height: 16px;
-  padding: 0 6px;
-  background: rgba(9, 12, 18, 0.8);
-  border: 1px solid rgba(74, 144, 217, 0.45);
-  border-radius: 8px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
-}
-
-.unit-label.team-B .plate {
-  border-color: rgba(217, 83, 79, 0.5);
-}
-
-.unit-label.drop-target .plate {
-  border-color: var(--gold-bright);
-  box-shadow: 0 0 0 1px var(--gold-bright), 0 0 12px rgba(243, 210, 122, 0.8);
-}
-
 /* Star badges (icons.ts): the Star of Elendil in bronze, silver and gold, with a dark edge so it reads
    on any ground, and a soft glow at 3. */
-.star-level {
-  display: inline-flex;
-  flex: none;
-}
-
 .star-badge {
   display: block;
   flex: none;
@@ -2449,61 +2422,161 @@ button.timer {
   height: 11px;
 }
 
-.star-1 {
-  --pip: var(--bronze);
+/* The gauge: a medallion with the star badge, and in fights the health and mana bars in a frame of the
+   same metal, bevelled light, dark, light. Ornament grows with the star level: bronze and plain at 1, a
+   silver gem at the bar's end at 2, and at 3 a heavier gold frame with a bright edge, the gem, a
+   sunburst round the medallion and a glow. A summon's frame is plain, without a medallion. */
+.unit-label .gauge {
+  --metal-hi: #5b606b;
+  --metal: #2c3038;
+  --metal-lo: #14161b;
+  --metal-rim: #3a3f49;
+  --metal-glow: 0 0 0 transparent;
+  --frame: 1px;
+
+  position: relative;
+  display: flex;
+  align-items: center;
 }
 
-.star-2 {
-  --pip: var(--silver);
+.unit-label .gauge.star-1 {
+  --metal-hi: #f2c29a;
+  --metal: #c07f50;
+  --metal-lo: #6e3e20;
+  --metal-rim: #d99a68;
+  --frame: 1.5px;
 }
 
-.star-3 {
-  --pip: var(--star-gold);
+.unit-label .gauge.star-2 {
+  --metal-hi: #fff;
+  --metal: #c3ccd7;
+  --metal-lo: #6f7987;
+  --metal-rim: #e4eaf1;
+  --frame: 2px;
+}
+
+.unit-label .gauge.star-3 {
+  --metal-hi: #fff4c2;
+  --metal: #f2c552;
+  --metal-lo: #94621a;
+  --metal-rim: #ffe08a;
+  --metal-glow: 0 0 7px 1px rgba(246, 206, 100, 0.85);
+  --frame: 2.5px;
+}
+
+.unit-label .medal {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  background:
+    radial-gradient(circle closest-side, #232733 0, #0b0d12 80%, transparent 82%),
+    linear-gradient(180deg, var(--metal-hi), var(--metal) 40%, var(--metal-lo) 60%, var(--metal-rim));
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.85),
+    0 1px 3px rgba(0, 0, 0, 0.6),
+    var(--metal-glow);
+}
+
+.unit-label .medal .star-badge {
+  width: 19px;
+  height: 19px;
+}
+
+/* The bars' frame tucks under the medallion. */
+.unit-label .medal + .frame {
+  margin-left: -7px;
+  padding-left: 7px;
+}
+
+.unit-label .medal + .frame .bars {
+  border-radius: 1px 2px 2px 1px;
+}
+
+/* 3: a sunburst of sixteen rays round the medallion, as its badge has. */
+.unit-label .gauge.star-3 .medal::before {
+  position: absolute;
+  inset: -5px;
+  z-index: -1;
+  content: '';
+  background: repeating-conic-gradient(var(--metal) 0 7deg, transparent 7deg 22.5deg);
+  border-radius: 50%;
+  filter: drop-shadow(0 0 1px #000);
+  mask: radial-gradient(circle closest-side, transparent 60%, #000 62%, #000 90%, transparent 100%);
+}
+
+.unit-label.drop-target .medal {
+  box-shadow:
+    0 0 0 1px var(--gold-bright),
+    0 0 12px rgba(243, 210, 122, 0.8);
+}
+
+.unit-label .frame {
+  position: relative;
+  width: 64px;
+  padding: var(--frame);
+  background: linear-gradient(180deg, var(--metal-hi), var(--metal) 40%, var(--metal-lo) 60%, var(--metal-rim));
+  border-radius: 4px;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.85),
+    0 1px 3px rgba(0, 0, 0, 0.6),
+    var(--metal-glow);
+}
+
+/* 2 and 3: a gem on the bar's end. */
+.unit-label .gauge:is(.star-2, .star-3) .frame::after {
+  position: absolute;
+  top: 50%;
+  right: -5px;
+  width: 8px;
+  height: 8px;
+  margin-top: -4px;
+  content: '';
+  background: linear-gradient(135deg, var(--metal-hi), var(--metal) 45%, var(--metal-lo));
+  border-radius: 1px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.85);
+  transform: rotate(45deg);
+}
+
+/* 3: a bright edge along the top of the frame. */
+.unit-label .gauge.star-3 .frame::before {
+  position: absolute;
+  top: 1px;
+  right: 6px;
+  left: 10px;
+  height: 1px;
+  content: '';
+  background: rgba(255, 250, 220, 0.9);
+  border-radius: 1px;
+}
+
+.unit-label .bars {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 1px;
+  background: #0a0c11;
+  border-radius: 2px;
 }
 
 .unit-label .bar {
   position: relative;
   display: flex;
-  width: 62px;
-  height: 7px;
+  height: 9px;
   overflow: hidden;
-  background: rgba(7, 9, 13, 0.88);
-  border: 1px solid rgba(0, 0, 0, 0.8);
-  border-radius: 2px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+  background: #191c23;
+  border-radius: 1px;
 }
 
 .unit-label .bar i {
   display: block;
   flex: none;
   height: 100%;
-}
-
-/* A unit's star level frames its health bar: bronze at 1, silver at 2 and gold at 3, with a dark
-   edge outside so it reads on any ground. Summons have no star level and keep the plain frame. */
-.unit-label .bar.health[class*='star-'] {
-  height: 11px;
-  border: 2px solid var(--pip);
-  border-radius: 3px;
-  box-shadow:
-    0 0 0 1px rgba(0, 0, 0, 0.75),
-    0 1px 2px rgba(0, 0, 0, 0.55);
-}
-
-.unit-label .bar.health.star-1 {
-  border-color: #9a6a45;
-}
-
-.unit-label .bar.health.star-2 {
-  box-shadow:
-    0 0 0 1px rgba(0, 0, 0, 0.75),
-    0 0 4px rgba(211, 219, 229, 0.6);
-}
-
-.unit-label .bar.health.star-3 {
-  box-shadow:
-    0 0 0 1px rgba(0, 0, 0, 0.75),
-    0 0 7px 1px rgba(243, 210, 122, 0.9);
 }
 
 .unit-label .bar.health .fill {
@@ -2538,8 +2611,7 @@ button.timer {
 }
 
 .unit-label .bar.mana {
-  height: 4px;
-  margin-top: -1px;
+  height: 3px;
 }
 
 .unit-label .bar.mana .fill {

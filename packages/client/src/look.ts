@@ -246,7 +246,7 @@ export const EFFECTS = {
   },
   /** Sparks at a unit an ability reaches, by damage type; more for a big moment. */
   sparks: { physical: 0xffd27a, magic: 0x8ac8ff, true: 0xffffff, count: 8, bigCount: 16, seconds: 0.3, speed: 6 },
-  /** The edges of telegraphs and aim lines: the near side's (A) blue and the far side's red, as the star plates' borders. */
+  /** The edges of telegraphs and aim lines: the near side's (A) blue and the far side's red. */
   sides: { A: 0x4a90d9, B: 0xe0503e },
   /** The glow gathering at a caster through its wind-up, fading out this long after the release. */
   gather: { size: 1.4, fade: 0.1 },
@@ -255,8 +255,8 @@ export const EFFECTS = {
   /** An aim line's width, from the start of the wind-up to its end. */
   aimLine: { from: 0.012, to: 0.032 },
   /**
-   * A lob's arc above the line from caster to landing: low enough that it stays below the name
-   * plates of the units between caster and target from the starting camera, rather than behind them.
+   * A lob's arc above the line from caster to landing: low enough that it stays below the
+   * labels of the units between caster and target from the starting camera, rather than behind them.
    */
   lob: { arc: 1.3, trail: 1.1 },
   /** How much bigger an arrow is drawn than its model, across and along: thick enough to read in a volley. */
