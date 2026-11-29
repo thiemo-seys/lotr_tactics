@@ -265,9 +265,9 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Ready (vote) | A person's vote to end the current match step early. See section 11. | `server-spec.md` 5.1 |
 | View | What one seat is sent of the game, without the hidden information. | `server-spec.md` 6 |
 | Arena (client) | The scenery round the board in the viewer, such as the ruins. See section 11. | `viewer-spec.md` 3 |
-| Model | A unit's 3D model for its star level. | `viewer-spec.md` 4 |
-| Pawn | A placeholder shape drawn for monsters, summons and units whose model is missing or still loading. | `viewer-spec.md` 4 |
-| Livery | The colour a unit's `team` material is painted: its faction's or its own, the same on both sides. | `viewer-spec.md` 4 |
+| Model | A unit's 3D model for its star level, or a monster's or summon's, which is always its 1★ model. | `viewer-spec.md` 4 |
+| Pawn | A placeholder shape drawn for a unit, monster or summon whose model is missing or still loading. | `viewer-spec.md` 4 |
+| Livery | The colour a unit's, monster's or summon's `team` material is painted, the same on both sides: a unit's faction's or its own, a monster's its own, and a summon's its faction's. | `viewer-spec.md` 4 |
 
 ---
 

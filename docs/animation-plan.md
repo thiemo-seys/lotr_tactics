@@ -205,7 +205,7 @@ The 19 units whose models were furthest from their film versions were remade aft
 The user gave the go-ahead on 25 November 2026 for models of the PvE monsters (`data/monsters.ts`) and the two summons (`data/units.ts`, `SUMMONS`), and decided five things:
 
 1. **Rig kinds:** a figure on foot or Large keeps the 16 bones; a beast with no rider, the warg and the Mûmak, has a mount's bones, driven by the beast half of the mounted clips; the Watcher has tentacle chains and clips of its own (`viewer-spec.md` section 4, Rigs and clips).
-2. **No `cast` without an ability:** the goblins, goblin archers, wargs and both summons never cast, so their models have six clips, and the client plays a model with all the clips its fighter needs.
+2. **No `cast` without an ability:** the goblins, goblin archers, wargs and both summons never cast, so their models have six clips, and the client plays a model with all the clips it needs.
 3. **Livery:** each monster wears a colour of its own, in `livery.json` as a unit's is; summons wear their faction's (`viewer-spec.md` section 4, Livery).
 4. **The hex:** Large monsters keep to the hex and the room ahead of it as every unit does, for now. The Mûmak is stylised to fit.
 5. **Rigged from the start:** every monster and summon is rigged as it is built, none static first.
@@ -215,7 +215,7 @@ Monsters are always 1★, so each has one script, `units/<id>.py`, and no gear o
 | Run | What | Owner |
 |---|---|---|
 | 3a | The rig kit reads monsters' and summons' timing (a monster's range from its own stats, its ability from `data/monsters.ts`; summons are melee and have none) and builds a model without `cast`; the goblin and goblin archer from one script, the archer with a bow; the Orc grunt, of Gorbag's family; the Eye's Nazgûl, built on the Ringwraith | `low-poly-artist` |
-| 3a, alongside | The client loads monsters' and summons' models (summons were always pawns), plays a model without `cast` for a fighter with no ability, and colours monsters' livery from `livery.json`; tests | `client-engineer` |
+| 3a, alongside | The client loads monsters' and summons' models (summons were always pawns), plays a model without `cast` for a monster or summon with no ability, and colours monsters' livery from `livery.json`; tests | `client-engineer` |
 | 3b | The warg, with Sharku's warg moved into a shared module and a beast style in the clip library from the mount half of the mounted clips; the Cave Troll, Large, on Treebeard's pattern | `low-poly-artist` |
 | 3c | The Balrog: fire as faceted emissive faces, the whip's cone in its cast's room ahead | `low-poly-artist` |
 | 3d | The Mûmak, a Large beast whose Trample dashes; the Watcher, its pool and tentacles | `low-poly-artist` |
