@@ -34,7 +34,7 @@ export const SHOP = {
 
 export const INCOME = {
   /** Base income in the rounds that differ from `standard`, keyed by "stage-round". */
-  base: { '1-1': 2, '1-2': 2, '1-3': 3, '2-1': 4 } as Readonly<Record<string, number>>,
+  base: { '1-1': 3, '1-2': 3, '1-3': 3, '2-1': 4 } as Readonly<Record<string, number>>,
   standard: 5,
   goldPerInterest: 10,
   maxInterest: 5,

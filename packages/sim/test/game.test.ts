@@ -76,7 +76,7 @@ describe('createGame', () => {
     expect([game.state.stage, game.state.round, game.state.type, game.state.phase]).toEqual([1, 1, 'pve', 'planning']);
     expect(game.state.council).toBeNull();
     for (const p of game.state.players) {
-      expect([p.hp, p.gold, p.level, p.xp, p.streak]).toEqual([100, 2, 2, 0, 0]);
+      expect([p.hp, p.gold, p.level, p.xp, p.streak]).toEqual([100, 3, 2, 0, 0]);
       expect(p.shop.every((id) => id !== null && UNITS[id].cost === 1)).toBe(true);
       const units = p.bench.filter((u) => u !== null);
       expect(units).toHaveLength(1);
@@ -128,8 +128,8 @@ describe('stage 1', () => {
     expect(game.advance()!.gold).toEqual(game.state.players.map((p) => ({ seat: p.seat, win: 0, streak: 0, loot: 2, rings: 0 })));
     skipTo(game, 2, 1);
     for (const p of game.state.players) {
-      // 2 + 2 + 3 base income, 2 gold of loot at 1-3, then 4 at 2-1, and no interest below 10.
-      expect([p.level, p.xp, p.gold]).toEqual([3, 2, 13]);
+      // 3 + 3 + 3 base income, 2 gold of loot at 1-3, then 4 at 2-1, and no interest below 10.
+      expect([p.level, p.xp, p.gold]).toEqual([3, 2, 16]);
       expect(p.items).toHaveLength(4);
     }
   });
