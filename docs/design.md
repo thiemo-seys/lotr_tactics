@@ -542,7 +542,7 @@ An item family with the One Ring at the top. All numbers are *(placeholder)*.
 
 - **Arrival:** from the 2-4 Council of Elrond on, two options at each Council carry a Ring of Power instead of an item component. Each is drawn at random from the rings left, so a ring with more copies left comes up more often.
 - **Copies:** each of the Three once, 7 Rings of the Seven and 9 Rings of the Nine. A ring nobody picks at a Council, or that an eliminated player had, can come up again.
-- **Wearing:** a Ring of Power is an item. The player gives it to a unit, where it takes one of the 3 item slots and stays like any other item (section 6). It never combines. A unit can wear only one Ring of Power; the One Ring doesn't count, as it takes no slot.
+- **Wearing:** a Ring of Power is an item. The player gives it to a unit, where it takes one of the 3 item slots and stays like any other item (section 6). It never combines. A unit can wear only one Ring of Power; the One Ring doesn't count, as it takes no item slot.
 - **Kin:** the Three are 50% stronger on an Elf or an Istari, and the Seven give double on a Dwarf.
 
 | Ring | Family | Effect |
