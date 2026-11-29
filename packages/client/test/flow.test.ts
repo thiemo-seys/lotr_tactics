@@ -107,6 +107,7 @@ describe('the play flow', () => {
     let readies = 0;
     let checked = 0;
     let hurt = 0;
+    let waitedDecided = 0;
     // What the last results said the round would do to the person's gold.
     let promised: RoundChange | null = null;
     for (let i = 0; i < 3000 && flow.show.kind !== 'over'; i++) {
@@ -173,8 +174,15 @@ describe('the play flow', () => {
         const before = calls.sent.length;
         flow.update(0, show.until - 1);
         expect(flow.show.kind).toBe('results');
+        const decided = flow.decidedFight();
         flow.update(0, show.until);
         expect(flow.show.kind).toBe('waiting');
+        // Waiting for the others, the fight is still decided and its gold still unpaid.
+        if (flow.state!.step.kind === 'fight' && flow.state!.stage === show.round.stage && flow.state!.round === show.round.round) {
+          expect(decided).not.toBeNull();
+          expect(flow.decidedFight()).toEqual(decided);
+          waitedDecided++;
+        }
         const sent = calls.sent.slice(before);
         expect(sent).toEqual(flow.me().placement === null ? [{ type: 'ready' }] : []);
         readies += sent.length;
@@ -194,6 +202,7 @@ describe('the play flow', () => {
     expect(checked).toBeGreaterThan(5);
     // Some rounds cost HP, so lastTaken was checked against more than one value.
     expect(hurt).toBeGreaterThan(0);
+    expect(waitedDecided).toBeGreaterThan(5);
     connection.close();
   });
 });
