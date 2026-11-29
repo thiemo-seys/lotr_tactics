@@ -290,10 +290,10 @@ export function ownedUnitTip(unit: OwnedUnit, ring: number | null = null, owner?
 
 /**
  * A unit in a fight, as it is now: Health, shield, mana and statuses, its current stats with what
- * buffs and statuses changed marked, its ability at its Ability Power, and from `events`, the fight's
- * events so far, the damage it has dealt and taken.
+ * buffs and statuses changed since `start`, its stats as it spawned, marked, its ability at its
+ * Ability Power, and from `events`, the fight's events so far, the damage it has dealt and taken.
  */
-export function fighterTip(unit: UnitState, name: string, events: readonly CombatEvent[] = []): Tip {
+export function fighterTip(unit: UnitState, name: string, events: readonly CombatEvent[] = [], start: Stats = unit.stats): Tip {
   const roster = isRosterUnit(unit.unitId) ? UNITS[unit.unitId as UnitId] : null;
   const monster = roster === null && Object.hasOwn(MONSTERS, unit.unitId) ? MONSTERS[unit.unitId as keyof typeof MONSTERS] : null;
   const summon = roster === null && monster === null && Object.hasOwn(SUMMONS, unit.unitId) ? SUMMONS[unit.unitId as SummonId] : null;
@@ -329,8 +329,8 @@ export function fighterTip(unit: UnitState, name: string, events: readonly Comba
       traits: roster === null ? [] : traitsOf(roster.id).map((trait) => ({ trait, name: TRAITS[trait].name, count: null, tone: null, reaches: false })),
       vitals: { health: Math.ceil(unit.health), maxHealth: Math.round(stats.maxHealth), shield: Math.round(unit.statuses.shield), mana: Math.floor(unit.mana), maxMana: base.maxMana },
       statuses,
-      main: [stat('Attack', stats.attackDamage, base.attackDamage), stat('Atk speed', stats.attackSpeed, base.attackSpeed, 2), stat('Ability pw.', stats.abilityPower, base.abilityPower), range(stats.range)],
-      more: moreStats(stats, base, false),
+      main: [stat('Attack', stats.attackDamage, start.attackDamage), stat('Atk speed', stats.attackSpeed, start.attackSpeed, 2), stat('Ability pw.', stats.abilityPower, start.abilityPower), range(stats.range)],
+      more: moreStats(stats, start, false),
       items: unit.items,
       ring: unit.ring,
       ability:
@@ -394,11 +394,15 @@ function range(hexes: number): CardStat {
   return { label: 'Range', value: hexes <= 1 ? 'Melee' : String(hexes), change: null };
 }
 
-/** The copies of a unit a player owns, and how many more make the next star level. */
+/**
+ * The copies of a unit a player owns, and how many more make the next 2★. Three 1★ copies wait on
+ * the board for the fight to end before they merge.
+ */
 function ownedLine(owned: readonly Star[]): string[] {
   if (owned.length === 0) return [];
   const ones = owned.filter((s) => s === 1).length;
-  const more = ones === 0 ? '' : ` · ${3 - ones} more for 2★`;
+  const short = ones % 3;
+  const more = ones === 0 ? '' : short === 0 ? ' · they make a 2★ once the fight ends' : ` · ${3 - short} more for 2★`;
   return [`You own ${owned.length}${more}`];
 }
 

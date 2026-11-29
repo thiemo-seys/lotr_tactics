@@ -116,7 +116,7 @@ hoverUnits(view, scene, (pick) => {
   const step = flow.show;
   if (pick.kind === 'fight') {
     const unit = step.kind === 'fight' ? step.playback.combat.state.units[pick.id] : undefined;
-    return unit?.alive === true && step.kind === 'fight' ? fighterTip(unit, displayName(unit.unitId), step.playback.combat.events) : null;
+    return unit?.alive === true && step.kind === 'fight' ? fighterTip(unit, displayName(unit.unitId), step.playback.combat.events, step.playback.starts.get(unit.id)) : null;
   }
   if (!flow.inGame) return null;
   const owner = flow.viewed() ?? flow.me();
