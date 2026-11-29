@@ -4,7 +4,7 @@
 // bench, since the board is fighting. While dragging, the scene marks where the drop would go, in
 // gold if the game's rules allow it and in red with the reason if not; the rules are the sim's own
 // `checkAction`. From the moment a unit that can be sold is picked up, the shop bar offers the sale
-// with its price, and the gold by it shows what the sale brings. A component that would combine,
+// with its price. A component that would combine,
 // with another component or with one the unit holds, shows the item it would make.
 
 import { placeOf, unitAt, type Action, type ItemId, type OwnedUnit, type Place } from '@lotr-tactics/sim';
@@ -19,7 +19,6 @@ import { itemChip, ringChip } from '../ui/chips.js';
 import { el, setText, show, toggle } from '../ui/dom.js';
 import { tipCard } from '../ui/tip-card.js';
 import { suppressTips } from '../ui/tooltip.js';
-import type { HudBar } from './hud-bar.js';
 import type { ShopBar, TrayItem } from './shop-bar.js';
 
 /** How far the hint sits from the pointer. */
@@ -46,7 +45,6 @@ export class DragAndDrop {
     private readonly scene: FightScene,
     private readonly view: HTMLElement,
     private readonly shop: ShopBar,
-    private readonly hud: HudBar,
     private readonly hint: HTMLElement,
   ) {
     // Capturing on the view runs before the camera controls see the press.
@@ -130,10 +128,9 @@ export class DragAndDrop {
     this.offerSale(false);
   }
 
-  /** Shows the sale for the dragged unit on the shop bar and by the gold, `over` while the pointer is over the bar. */
+  /** Shows the sale for the dragged unit on the shop bar, `over` while the pointer is over the bar. */
   private offerSale(over: boolean): void {
     this.shop.offerSale(this.sale, over);
-    this.hud.previewSale(this.sale, over);
   }
 
   private begin(): void {

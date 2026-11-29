@@ -1245,51 +1245,6 @@ kbd {
   color: var(--gold-bright);
 }
 
-/* While a unit is offered for sale, the gold it brings on a parchment slip, then the gold after the sale. */
-.player-bar .stat.gold.selling {
-  --stitch: var(--brass);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 220, 170, 0.18),
-    var(--hud-drop),
-    0 0 0 3px rgba(240, 201, 135, 0.25),
-    0 0 16px rgba(240, 201, 135, 0.3);
-}
-
-.player-bar .stat.gold .sale {
-  display: inline-flex;
-  gap: 7px;
-  align-items: center;
-  margin-left: 2px;
-}
-
-.player-bar .stat.gold .sale[hidden] {
-  display: none;
-}
-
-.player-bar .stat.gold .sale .plus {
-  padding: 3px 7px;
-  font-size: 15px;
-  color: var(--ink);
-  text-shadow: none;
-  background: linear-gradient(180deg, var(--parchment), var(--parchment-deep));
-  border: 1.5px solid var(--ink);
-  border-radius: 6px;
-}
-
-.player-bar .stat.gold .sale .arrow {
-  font-size: 18px;
-  color: var(--parchment-deep);
-}
-
-.player-bar .stat.gold .sale .total {
-  color: var(--gold-bright);
-}
-
-.player-bar .stat.gold:not(.sale-over) .sale :is(.arrow, .total),
-.player-bar .stat.gold.sale-over .sale .plus {
-  display: none;
-}
-
 .player-bar .timer {
   min-width: 92px;
   background: var(--leather);

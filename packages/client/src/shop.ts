@@ -29,9 +29,7 @@ export function shopBuy(result: ActionResult, ownBench: boolean): ShopBuy {
 }
 
 /**
- * What the shop bar offers while a unit is dragged: its name and the gold it sells for. The gold
- * after the sale is drawn from the person's gold as it is then, which buying or rerolling during the
- * drag changes.
+ * What the shop bar offers while a unit is dragged: its name and the gold it sells for.
  */
 export interface SaleOffer {
   readonly name: string;
