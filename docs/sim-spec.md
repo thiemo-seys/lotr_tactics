@@ -44,6 +44,7 @@ These are not in `design.md` yet. They were chosen to remove ambiguity and can b
 | Mana from damage taken | 6% of post-reduction damage taken, rounded down, max 15 per hit |
 | Casting | Targets and areas are locked at the cast; effects land after the ability's wind-up (0.35–0.6 s), or later if they travel (section 10.6); the caster is busy until its part is done, plus 3 ticks (0.1 s) of recovery |
 | Lobs | Lobbed abilities land 23 ticks (0.75 s) after they leave, whatever the distance |
+| Interrupts | A stun that takes hold on the caster from the cast tick to the tick before `releaseTick` interrupts the cast; one on the release tick doesn't, whichever resolves first in the queue that tick. The interrupted cast's mana goes back to max mana, everything of it still in the queue is dropped, and the caster is free of the cast at once, held only by the stun (section 10.6) |
 | A cast in the queue | Its dash's departure and its projectiles' and lobs' leaving go into the queue at the cast, before its landings, and each happens only if the caster is alive when it resolves (section 10.6) |
 | Multi-hit | An ability's hits come 3 ticks (0.1 s) apart, each arrow its own projectile; the caster is busy until the last has gone (section 10.6) |
 | Monsters' wind-ups | 0.5 s, or 0.35 s for the Mûmak's charge (section 7.6) |
@@ -423,6 +424,7 @@ final      = Math.round(reduced × (1 − target's damage reductions)), at least
   - The effects land after the ability's wind-up, or later if they travel, through the queue. Athelas heals as the wind-up ends (section 10.6).
   - The unit is busy until its part of the cast is done plus a short recovery, and gains no mana from the cast tick until then (section 10.6).
   - The attack cooldown is unchanged.
+- **Interrupts:** a stun that takes hold during the wind-up interrupts the cast. Nothing of it happens, its mana goes back to max mana, and the unit casts again, afresh, at its first act once the stun has ended (section 10.6, Interrupts).
 - **Missing target:** if the ability uses the current target and the unit has none, it first picks one (section 8). If no enemy can be targeted, those steps select nothing; the cast still happens and the mana is spent.
 - **Delayed steps** go into the queue (section 6.4), for example Frodo's strike, timed from the end of the wind-up. They don't run if the caster has died by then (section 10.6).
 
@@ -545,7 +547,7 @@ All of these are computed in the caster's perspective (section 5).
 - The destination is chosen and **claimed** at once: from then on it isn't free to any other unit, for moving, dashing or summoning. A dash from an ability is chosen at the cast and sets off at the end of the wind-up; the caster stays on its own hex until then (section 10.6).
 - When the dash sets off, the unit's hex becomes the destination and its old hex is freed, as when a move starts (section 11).
 - It arrives `ceil(distance × 30 / 6)` ticks later: 5 ticks per hex, at `MOVEMENT.dashHexesPerSecond` (6).
-- A stun doesn't stop a dash under way, nor what lands when it arrives.
+- A stun doesn't stop a dash under way, nor what lands when it arrives. A stun during an ability's wind-up interrupts the cast before its dash sets off, and frees the claimed destination at once (section 10.6, Interrupts).
 - `dash` is emitted when the destination is claimed. A unit that stays put emits nothing.
 
 **dashThroughLine(n)**
@@ -620,8 +622,31 @@ A test checks these tick counts, since they are what `Math.round` gives on the d
 4. The landings go into the queue (section 6.4, step 2), after the cast's setting off and leaving: first the dash's or charge's departure and each projectile's or lob's leaving, each of which happens only if the caster is alive when it resolves; then the steps' landings in step order, and within a step in the selection's order (for a charge, hex by hex from the caster); then Athelas, then any delayed steps. So entries due on one tick resolve in that order.
 
 **During the wind-up** the caster is busy and stays on its hex.
-- A stun doesn't interrupt a wind-up, nor anything after it: the ability goes off at the release as usual, a dash or charge goes on, and the later hits of a multi-hit step are still struck or loosed. A stun still stops the caster acting once it is ready, as any stun does.
+- A stun that takes hold in the wind-up interrupts the cast (Interrupts below).
 - If the caster dies before the release, the ability does nothing more: nothing lands, no dash or charge sets off and its claim is freed, Athelas doesn't heal and delayed steps don't run. The mana stays spent.
+
+**Interrupts.** A cast on tick `t` is **interrupted** by a stun that takes hold on its caster on any tick from `t` to `t + W − 1`, the ticks of the wind-up.
+- **Takes hold:** the stun is put on the caster, with its `status` event. A stun that stun immunity blocks (section 12.1), from Miruvor, Uglúk's Bred for war or anything else, emits nothing and interrupts nothing. A unit is never stunned as it starts a wind-up, since a stunned unit doesn't cast, so any stun that lands in a wind-up and isn't blocked takes hold.
+- **The release tick** isn't in the wind-up. A stun that lands on `t + W` doesn't interrupt the cast, whether it resolves before or after the release in that tick's queue: the ability goes off, and the stun holds the caster once it is ready, as below. So whether a cast is interrupted depends only on ticks, never on the order within one.
+- In practice the first such tick is `t + 1`: stuns land through the queue or at tick 0, never in the act step in which a unit casts (section 6.4).
+- **What an interrupt does,** at once as the stun takes hold, before the stunning step's next effect or the next entry in the queue:
+  1. The `interrupt` event is emitted, right after the stun's `status` event (section 14).
+  2. The caster's mana goes back to its max mana, what it spent at the cast. This is not a mana gain, so the rule of no mana while casting doesn't stop it.
+  3. Everything of the cast still in the queue is dropped: the dash's or charge's departure, the projectiles and lobs leaving, every landing, Athelas and the delayed steps. All of it is due on the release or later, so none of it is due on the tick of the interrupt. Nothing of it happens, and it emits no more events. The crit rolls its landings would have made (Flurry's, Sting's) are never made, as for a caster that dies in its wind-up; the interrupt itself takes nothing from the generator.
+  4. Its locks lapse, and the destination its dash or charge claimed is free again from then on (section 10.4), so another unit can move onto it later that tick. The caster stays on its own hex.
+  5. The caster is no longer busy or casting from that tick, so the stun alone holds it. The `cast` event's `releaseTick`, `readyTick` and `aims`, and the `dash` event of its dash or charge, no longer hold.
+  6. It keeps its target, including one its ability made its target at the cast (section 8, Abilities), and its attack cooldown is unchanged.
+- **While stunned,** the caster is at full mana. What it would gain, from damage taken or the Istari trait, is lost to the cap (section 10.1), as for any unit at full mana.
+- **When the stun ends,** on its `expiresTick`, the caster casts at its first act, as any unit at full mana that isn't stunned or busy does (section 10.1): a new cast with its own wind-up, which chooses and locks afresh from where things then stand, and its own `cast` event. A stun that takes hold in that wind-up interrupts it too; each interrupt costs the caster only the time it spent winding up.
+- **Several stuns:** the first that takes hold interrupts the cast. Later ones on the stunned caster extend the stun only if they last longer (section 12.1) and interrupt nothing more, as there is no cast left to interrupt.
+- **Not interrupted:**
+  - anything from the release on: a dash or charge under way and what lands when it arrives or reaches each hex, the later hits of a multi-hit step, delayed steps (Frodo's strike), and projectiles and lobs that have left. A stun still stops the caster acting once it is ready, as any stun does;
+  - Rider charges and Burglar leaps at tick 0, which aren't casts and have no wind-up (section 12.3);
+  - basic attacks: a melee blow already swung still lands (section 9).
+- **Counting casts:** a cast counts as one only once it goes off at its release. An interrupted cast triggers nothing that comes after a cast (Athelas, section 12.4), and anything that counts casts counts only those that went off. Nothing in the game counts casts today.
+- **With a death:** if the step that would stun the caster kills it first, the stun skips it (section 10.3), so the cast isn't interrupted: the caster died in its wind-up, and its mana stays spent, as above. A caster that is interrupted and then dies is simply dead.
+
+**Example:** Gandalf casts You shall not pass on tick 200. His wind-up is 18 ticks, so the release would be on 218. Beregond's Shield bash lands on him on 210, stunning him until 240: the `status` event, then `interrupt`, both on 210. Gandalf's mana is full again, nothing of the cast lands, and he isn't busy. On 240 the stun ends and he casts again, choosing his target and area afresh, and releases on 258, unless he is stunned again before then. Had the bash landed on 218, his ability would have gone off that tick and the stun would have held him from his ready tick, 221, to 248.
 
 **When a step lands**, its damage, heals, shields and statuses are worked out on that tick, from the caster's stats and the target's then (or the caster's as they were when it died, for a projectile or lob in flight), with that tick's overtime; shields and statuses last from that tick. Sting's crit rolls are made then. The step reaches:
 - a **locked unit** if it is still alive and, for an enemy, still targetable, wherever it now stands; otherwise that unit is missed. A locked ally doesn't need to be targetable. Abilities don't check range, as before.
@@ -661,9 +686,9 @@ A test checks these tick counts, since they are what `Math.round` gives on the d
 
 **Delayed steps** (`delay(s, steps)`) are due `Math.round(s × 30)` ticks after the release, so Frodo strikes as his untargetability ends. They select when they run, not at the cast, and land at once, with no wind-up or delivery of their own. They don't run if the caster has died by then.
 
-**Athelas** heals at the release, after the effects that land then, and not if the caster died during the wind-up (section 12.4).
+**Athelas** heals at the release, after the effects that land then, and not if the caster died during the wind-up or its cast was interrupted (section 12.4).
 
-**Busy and mana:** the caster is busy from the cast until it is ready. It gains no mana from any source on ticks `t` to `ready − 1`, the Istari trait's included (section 12.3). The attack cooldown is unchanged.
+**Busy and mana:** the caster is busy from the cast until it is ready, or until it is interrupted. It gains no mana from any source on ticks `t` to `ready − 1`, the Istari trait's included (section 12.3), or for an interrupted cast to the tick it is interrupted. The attack cooldown is unchanged.
 
 **Example:** Théoden casts on tick 100, with an enemy on the second hex of his line and the third hex free. He locks the 3 line hexes and claims the third. His wind-up is 11 ticks, so on tick 111 he sets off and his hex becomes the third; the charge reaches the first hex on tick 116, the second on 121 (striking and stunning the enemy there, if it is still on it), and the third on 126, when he arrives. He is ready on tick 129.
 
@@ -689,8 +714,8 @@ A test checks these tick counts, since they are what `Math.round` gives on the d
 
 | Status | Rule |
 |---|---|
-| Stun | No moving, attacking or casting. A new stun extends the current one only if it lasts longer. A move already in progress completes, and so do a wind-up, dash or charge, with all that lands from them (section 10.6). A melee blow already swung still lands (section 9). |
-| Stun immunity | New stuns are ignored; a stun already in place runs its course. A new one extends the current one only if it lasts longer. |
+| Stun | No moving, attacking or casting. A new stun extends the current one only if it lasts longer. A stun that takes hold during a wind-up interrupts the cast: nothing of it happens and its mana goes back to max (section 10.6, Interrupts). A move already in progress completes, and so does an ability that has gone off at its release: a dash or charge, later hits, delayed steps, and projectiles and lobs in flight, with all that lands from them (section 10.6). A melee blow already swung still lands (section 9). |
+| Stun immunity | New stuns are ignored, so they interrupt no wind-up either; a stun already in place runs its course. A new one extends the current one only if it lasts longer. |
 | Slow | Only the strongest active slow applies. |
 | Armor / Magic Resist reduction | Only the strongest active reduction per stat applies. |
 | Buff | Buffs add together; each has its own duration. |
@@ -765,7 +790,7 @@ Numbers are from `design.md` section 6, in `data/items.ts`.
 | Elven Rope | Tick 0 | The farthest targetable enemy from the holder, with the section 5 tie-break, is stunned for 3s. |
 | Phial of Galadriel | Continuous | Enemies within 2 hexes of any living holder have their Magic Resist reduced by 30%. It is a Magic Resist reduction, so only the strongest one counts (section 12.1). It is updated with the Nazgûl slow, emits no events, and shows in the unit's stats. |
 | Ent-draught | Static | Its stats include +300 Health. |
-| Athelas | After a cast | At the release of the holder's ability, the end of its wind-up, after the effects that land then, the ally with the lowest Health % at that tick, the holder included, heals 200. It doesn't wait for projectiles, lobs, dashes or charges, and doesn't heal if the holder died during the wind-up (section 10.6). The tie-break is `lowestHealthPctAllies`'s (section 10.3). |
+| Athelas | After a cast | At the release of the holder's ability, the end of its wind-up, after the effects that land then, the ally with the lowest Health % at that tick, the holder included, heals 200. It doesn't wait for projectiles, lobs, dashes or charges, and doesn't heal if the holder died during the wind-up or its cast was interrupted (section 10.6). The tie-break is `lowestHealthPctAllies`'s (section 10.3). |
 | Wizard's Staff | Static | Its stats include +40 Ability Power. |
 
 - **Order:** where several items act at once, they act in the order the unit holds them. Every second, a unit does its Istari mana, then its Ent healing, then its items, then its team's Hands of the King, before the next unit.
@@ -905,6 +930,7 @@ Every event has a `tick`.
 | `heal` | source, target, amount |
 | `shield` | source, target, amount, expiresTick |
 | `cast` | unit, ability (its name), releaseTick (the end of the wind-up), readyTick (when the caster acts again), aims (what each step locked, below; section 10.6) |
+| `interrupt` | unit (the caster), source (the source of the stun that interrupted it), castTick (the tick of the `cast` event it interrupts). Emitted when a stun takes hold in a cast's wind-up, right after that stun's `status` event (section 10.6, Interrupts). Nothing of that cast happens: its `releaseTick`, `readyTick` and `aims`, and the `dash` event of its dash or charge, no longer hold, and the caster's mana is back at max. A unit has at most one cast winding up, so `unit` and `castTick` name it. |
 | `status` | source, target, status (`stun`, `stunImmune`, `untargetable`, `slow`, `reduce` or `buff`), stat (for `reduce` and `buff`, otherwise null), value (the slow or Armor or Magic Resist reduction percent, or the buff amount, otherwise null), expiresTick (null for the Rohan, Archer and item buffs that last the rest of the fight). A reduction of both Armor and Magic Resist emits one event per stat. A stun, stun immunity or untargetable that doesn't outlast the current one emits nothing. |
 | `death` | unit |
 | `end` | outcome |
@@ -925,6 +951,7 @@ Every event has a `tick`.
 
 - `landTick` is when the step would reach that unit or hex. The `damage`, `heal`, `shield` and `status` events of what it reaches come on that tick; a unit or hex it misses has none.
 - If the caster dies before `releaseTick`, nothing in the cast lands, and its `dash` never sets off. If it dies during a dash or charge, nothing still to land from it does. Projectiles and lobs that have left land anyway.
+- If the cast is interrupted, an `interrupt` event with its `castTick` comes before `releaseTick`, and nothing in the cast lands or sets off. Its caster's next `cast` event is a new cast with aims of its own.
 
 ---
 
@@ -956,7 +983,7 @@ Every event has a `tick`.
 - Armor and Magic Resist formula; damage amps; overtime multiplier; shields absorbing first; Witch-king reduction.
 
 **Statuses**
-- Stuns extend only if longer, stun immunity ignores new stuns, and a move, wind-up, dash or charge in progress completes.
+- Stuns extend only if longer, stun immunity ignores new stuns, and a move in progress completes, as does an ability from its release on: a dash or charge, later hits, delayed steps and projectiles and lobs in flight.
 - Only the strongest slow, and the strongest reduction of each stat, applies; buffs add together.
 - Shields absorb earliest-expiring first, then oldest; the damage event reports the absorbed part.
 - Untargetable units are dropped as targets, and projectiles at them are wasted.
@@ -989,7 +1016,7 @@ Every event has a `tick`.
 **Ability timing**
 - Every ability's and monster ability's wind-up and delivery match sections 10.5 and 7.6, and the tick counts match section 10.6: wind-ups of 11, 12, 15 and 18 ticks, a 3-tick recovery, a 23-tick lob, 5 ticks a hex for dashes and charges.
 - Nothing lands at the cast: a strike's effects land at the release, a projectile at `release + ceil(d × 2.5)` with `d` from the cast, following a target that has moved, and a lob 23 ticks after the release.
-- A caster killed during its wind-up: nothing lands, no dash or charge sets off and its claimed hex is free again, no Athelas, no delayed steps, and its mana stays spent. A stun during the wind-up changes nothing.
+- A caster killed during its wind-up: nothing lands, no dash or charge sets off and its claimed hex is free again, no Athelas, no delayed steps, and its mana stays spent.
 - A projectile or lob that has left lands after its caster dies, with the caster's stats at its death; a dash's or charge's effects still to land don't.
 - Locked single targets: one that has died or become untargetable by the landing is missed, and a missed bounce hop doesn't stop the later ones; one that has moved away is still reached, out of range or not.
 - Locked hexes (area, line, cone, within, adjacent): an enemy that moves out before the landing is missed, and one that moves in is reached; a unit in the middle of a move counts on its destination; each unit is reached at most once per step.
@@ -1001,7 +1028,19 @@ Every event has a `tick`.
 - Athelas heals at the release, after the strike's effects and before any projectile lands.
 - Gothmog's grunts, summoned at the release, get his buff.
 - Damage, crits (Sting, Legolas), overtime and the Captain amp are worked out at the landing; shields and statuses expire counting from the landing.
-- The `cast` event's `releaseTick`, `readyTick` and `aims`, and the `dash` event's `departTick` and `arriveTick`, match what then happens: every `damage`, `heal`, `shield` and `status` from a cast comes on a `landTick` of its aims, and positions in `state` change on `departTick`.
+- The `cast` event's `releaseTick`, `readyTick` and `aims`, and the `dash` event's `departTick` and `arriveTick`, match what then happens for every cast that isn't interrupted: every `damage`, `heal`, `shield` and `status` from a cast comes on a `landTick` of its aims, and positions in `state` change on `departTick`.
+
+**Interrupts**
+- A stun that takes hold on any tick of the wind-up, from the tick after the cast to `releaseTick − 1`, interrupts the cast: `interrupt` comes right after the stun's `status` event on that tick, with the caster, the stun's source and the cast's tick; nothing of the cast lands or leaves, no `damage`, `heal`, `shield` or `status` comes from it, no Athelas heals and no delayed step runs (Frodo is never untargetable from it).
+- The interrupted caster's mana is back at max on the tick of the interrupt, it isn't busy, and it casts again, with a new `cast` event and aims chosen afresh, on the tick its stun ends.
+- A dash or charge interrupted in its 0.35 s wind-up (Grishnákh, the Witch-king, Khamûl, Théoden, the Mûmak): it never sets off, the caster stays on its hex, and the claimed destination is free from the tick of the interrupt, so another unit can move onto it.
+- A stun on the release tick doesn't interrupt, whether its landing resolves before or after the caster's release in the queue; a stun after the release doesn't either: a dash or charge goes on, the later hits of Volley, Flurry and My precious are still struck or loosed, Frodo's delayed strike still comes, and projectiles and lobs land. The stun holds the caster from its ready tick.
+- A stun-immune caster (Miruvor, a recast Bred for war) isn't interrupted, and emits no `status` or `interrupt`.
+- Several stuns in one wind-up give one `interrupt`; a caster stunned again in its next wind-up is interrupted again, with its mana back at max each time.
+- A step that kills the caster before its stun lands gives a death in the wind-up, with the mana spent, not an interrupt.
+- While stunned after an interrupt, mana from damage taken and the Istari trait is lost to the cap.
+- Rider charges and Burglar leaps at tick 0 aren't interrupted by tick 0's stuns (Elven Rope, Horn of Helm Hammerhand).
+- **Existing tests this changes,** on purpose: in `test/ability-timing.test.ts`, "a caster interrupted", the cases "isn’t interrupted by a stun during its wind-up" and "dashes and strikes on arrival though stunned during its wind-up and its dash" now expect the opposite, an interrupt, and are rewritten as tests of it. Every fight in which a stun lands in a wind-up plays out differently from that tick, so `test/golden.test.ts`'s hashes of fights and of bot games change, and any scripted scenario or client test built on a real fight (`packages/client/test/animation.test.ts`, `effects.test.ts`, `playback.test.ts`) in which a stun lands in a wind-up needs its pinned events checked. Fights with no stun in a wind-up don't change.
 
 **Monsters**
 - No traits for monsters, while the units next to them keep theirs.
@@ -1010,7 +1049,7 @@ Every event has a `tick`.
 
 **Items**
 - Component and combined item stats, and copies of one item adding up.
-- Each combined item's effect, including its trigger timing: tick 0 order, once-only low-Health triggers, every-second effects, the extra attacks of the Bow of the Galadhrim (a melee holder's blows wasted after an Oakenshield kills it), and Athelas at the release.
+- Each combined item's effect, including its trigger timing: tick 0 order, once-only low-Health triggers, every-second effects, the extra attacks of the Bow of the Galadhrim (a melee holder's blows wasted after an Oakenshield kills it), Athelas at the release and not after an interrupted cast, and Miruvor's holder not interrupted in its first 15 seconds.
 - Crits against a Mithril Shirt holder, abilities critting with Sting, and damage reductions adding up.
 - Invalid items, too many items and items on monsters throw.
 
