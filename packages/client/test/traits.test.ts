@@ -1,6 +1,6 @@
 import { TRAITS, UNITS, type OwnedUnit, type TraitId, type UnitId, type ItemId } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
-import { TRAIT_IDS, traitInfo, traitRows, traitUnits } from '../src/traits.js';
+import { TRAIT_IDS, traitInfo, traitProgress, traitRows, traitUnits } from '../src/traits.js';
 
 let nextId = 1;
 const unit = (unitId: UnitId, items: ItemId[] = []): OwnedUnit => ({ id: nextId++, unitId, star: 1, items });
@@ -96,5 +96,16 @@ describe("a trait's units", () => {
     expect(units.filter((u) => u.id === 'khamul')).toEqual([expect.objectContaining({ nine: false, stars: [1, 1], onBoard: true })]);
     expect(units.filter((u) => u.onBoard).length).toBe(traitRows(board, []).find((r) => r.trait === 'nazgul')!.count);
     expect(traitUnits('dwarf', { board, bench }).find((u) => u.id === 'gimli')).toMatchObject({ stars: [1, 1], nine: false });
+  });
+});
+
+describe("the compact layout's trait tracker", () => {
+  it('gives how many count and the next breakpoint, or the top one once it is reached', () => {
+    expect(traitProgress({ count: 1, breakpoints: [2, 4, 6] })).toBe('1/2');
+    expect(traitProgress({ count: 2, breakpoints: [2, 4, 6] })).toBe('2/4');
+    expect(traitProgress({ count: 3, breakpoints: [2, 4, 6] })).toBe('3/4');
+    expect(traitProgress({ count: 6, breakpoints: [2, 4, 6] })).toBe('6/6');
+    expect(traitProgress({ count: 7, breakpoints: [2, 4, 6] })).toBe('7/6');
+    expect(traitProgress({ count: 1, breakpoints: [1] })).toBe('1/1');
   });
 });

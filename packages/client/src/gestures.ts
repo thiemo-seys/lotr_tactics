@@ -1,0 +1,116 @@
+// What a touch is, from its pointer events (docs/game-spec.md section 12, Phones and tablets): a
+// tap, a long press that shows a tooltip and doesn't tap, a drag of a unit or an item, or two
+// fingers for the camera. Times are in seconds and distances in CSS pixels. No DOM.
+
+/** How long a press is held still before it is a long press, in seconds. */
+export const LONG_PRESS = 0.4;
+
+/** How far a finger moves from where it pressed before the press is a drag, in CSS pixels. */
+export const DRAG_DISTANCE = 8;
+
+/** Two taps this close in time (seconds) and place (CSS pixels) are a double tap. */
+export const DOUBLE_TAP = { gap: 0.3, distance: 24 } as const;
+
+/** How far above the finger a dragged unit or chip, and what it says, are drawn, in CSS pixels, so the finger hides neither. */
+export const TOUCH_LIFT = 56;
+
+/** How far from a small unit's middle a finger still hits it, in CSS pixels: half of a 44-pixel hit area. */
+export const TOUCH_REACH = 22;
+
+/** What a touch under way is: a press not yet decided, a long press, a drag, or the camera's. */
+export type GestureKind = 'press' | 'long' | 'drag' | 'camera';
+
+/**
+ * What a pointer event makes of the touch: it became a long press, a drag or the camera's; it ended
+ * as a tap, as a drag's drop, or otherwise with nothing to do (`end`); or it was cancelled.
+ */
+export type GestureEvent = 'long' | 'drag' | 'camera' | 'tap' | 'drop' | 'end' | 'cancel';
+
+/** A finger on the screen at a moment. */
+export interface Touch {
+  readonly x: number;
+  readonly y: number;
+  readonly t: number;
+}
+
+/**
+ * One touch on the page, from its first finger down until every finger is up: fed the touch's
+ * pointer events by id, it says what each makes of it. A second finger during a press makes it the
+ * camera's, never a tap or a drag; a drag goes on whatever other fingers do.
+ */
+export class Gesture {
+  kind: GestureKind | null = null;
+  private start: Touch & { readonly id: number } = { id: -1, x: 0, y: 0, t: 0 };
+  private readonly fingers = new Set<number>();
+
+  /** A finger goes down. */
+  down(id: number, x: number, y: number, t: number): GestureEvent | null {
+    if (this.kind === null) {
+      this.kind = 'press';
+      this.start = { id, x, y, t };
+      this.fingers.clear();
+      this.fingers.add(id);
+      return null;
+    }
+    this.fingers.add(id);
+    if (this.kind === 'press' || this.kind === 'long') {
+      this.kind = 'camera';
+      return 'camera';
+    }
+    return null;
+  }
+
+  /** A finger moves. The first finger moving far enough from where it pressed starts a drag. */
+  move(id: number, x: number, y: number, t: number): GestureEvent | null {
+    if ((this.kind === 'press' || this.kind === 'long') && id === this.start.id && Math.hypot(x - this.start.x, y - this.start.y) >= DRAG_DISTANCE) {
+      this.kind = 'drag';
+      return 'drag';
+    }
+    return this.time(t);
+  }
+
+  /** The time is now `t`: a press held still long enough becomes a long press. */
+  time(t: number): GestureEvent | null {
+    if (this.kind !== 'press' || t - this.start.t < LONG_PRESS) return null;
+    this.kind = 'long';
+    return 'long';
+  }
+
+  /** A finger lifts. */
+  up(id: number, t: number): GestureEvent | null {
+    if (this.kind === null || !this.fingers.has(id)) return null;
+    this.fingers.delete(id);
+    const kind = this.time(t) === 'long' ? 'long' : this.kind;
+    if (kind === 'camera') {
+      if (this.fingers.size > 0) return null;
+      this.reset();
+      return 'end';
+    }
+    // A press, a long press or a drag ends with its first finger.
+    if (id !== this.start.id) return null;
+    this.reset();
+    return kind === 'press' ? 'tap' : kind === 'drag' ? 'drop' : 'end';
+  }
+
+  /** The browser cancels a finger, such as to scroll: the touch ends with nothing done. */
+  cancel(id: number): GestureEvent | null {
+    if (this.kind === null || !this.fingers.has(id)) return null;
+    this.reset();
+    return 'cancel';
+  }
+
+  /** Where the touch started. */
+  get origin(): Touch {
+    return this.start;
+  }
+
+  private reset(): void {
+    this.kind = null;
+    this.fingers.clear();
+  }
+}
+
+/** Whether a tap at `second` makes a double tap with the one at `first`. */
+export function isDoubleTap(first: Touch | null, second: Touch): boolean {
+  return first !== null && second.t - first.t <= DOUBLE_TAP.gap && Math.hypot(second.x - first.x, second.y - first.y) <= DOUBLE_TAP.distance;
+}

@@ -148,3 +148,12 @@ export function traitUnits(trait: TraitId, owner: { readonly board: Units; reado
   const wearers = new Set([...owner.board, ...(owner.bench ?? [])].flatMap((u) => (u !== null && isUnit(u.unitId) && !has(u.unitId) && wearsNine(u) ? [u.unitId] : [])));
   return [...roster.sort(byCost), ...[...wearers].map((id) => tile(id, true)).sort(byCost)];
 }
+
+/**
+ * How a trait stands in the compact layout's tracker, where a row is only its icon and this: how
+ * many count and the next breakpoint, such as "3/4", or the top breakpoint once it is reached.
+ */
+export function traitProgress(row: Pick<TraitRow, 'count' | 'breakpoints'>): string {
+  const next = row.breakpoints.find((count) => count > row.count) ?? row.breakpoints[row.breakpoints.length - 1]!;
+  return `${row.count}/${next}`;
+}

@@ -41,3 +41,31 @@ export function saleOffer(unit: { readonly unitId: UnitId; readonly star: Star }
   if (!result.ok) return null;
   return { name: UNITS[unit.unitId].name, price: sellPrice(unit) };
 }
+
+/**
+ * Whether the compact layout's shop drawer is open (docs/game-spec.md section 12, Phones and
+ * tablets): it opens at the start of each planning step and stays open while the person buys; its
+ * Shop button opens and closes it, and a tap on the board or picking up a unit that can be sold
+ * closes it, when the strip it opens from becomes the place to sell the unit.
+ */
+export class ShopDrawer {
+  open = false;
+  /** The planning step last seen, by its round, or null outside planning. */
+  private planning: string | null = null;
+
+  /** Follows the page's step: `planning` names the planning step on screen by its round, or is null outside planning. A new one opens the drawer. */
+  step(planning: string | null): void {
+    if (planning !== null && planning !== this.planning) this.open = true;
+    this.planning = planning;
+  }
+
+  /** The Shop button. */
+  toggle(): void {
+    this.open = !this.open;
+  }
+
+  /** A tap on the board, or a unit that can be sold picked up. */
+  close(): void {
+    this.open = false;
+  }
+}

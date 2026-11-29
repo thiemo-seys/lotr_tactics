@@ -3,7 +3,8 @@
 import { BOARD_HEXES, PLAYER } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
 import { benchToWorld, hexToWorld, pointDistance, type Point } from '../src/layout.js';
-import { ATMOSPHERE, BLUR, CAMERA, CAMERA_LIMITS, blurAt, cameraAngles } from '../src/look.js';
+import { ATMOSPHERE, BLUR, CAMERA, CAMERA_LIMITS, COMPACT_ROOM, blurAt, cameraAngles, compactView, framedBox, projectPoint, type CameraView } from '../src/look.js';
+import { SMALLEST_SCREEN } from '../src/screen.js';
 
 /** How far a hex's corners reach from its centre, as the board draws them. */
 const HEX_RADIUS = 0.94;
@@ -18,9 +19,27 @@ function boardReach(from: Point): number {
   return Math.max(...BOARD_HEXES.map((hex) => pointDistance(from, hexToWorld(hex)) + HEX_RADIUS));
 }
 
+/**
+ * Phones in landscape, from the smallest page to the widest phone's whole screen, under the browser's
+ * bars and full screen (docs/game-spec.md section 12, Phones and tablets).
+ */
+const PHONES: readonly (readonly [number, number])[] = [
+  [SMALLEST_SCREEN.width, SMALLEST_SCREEN.height],
+  [568, 320],
+  [756, 308],
+  [756, 352],
+  [838, 390],
+  [945, 396],
+  [932, 430],
+  [956, 440],
+];
+
+/** Every view the scene starts with: the desktop's, and the compact layout's on each phone. */
+const VIEWS: readonly CameraView[] = [...Object.values(CAMERA), ...PHONES.map(([width, height]) => compactView(width, height, COMPACT_ROOM))];
+
 describe('the camera', () => {
   it('starts every view within the limits the mouse is held to, so none jumps when it is first moved', () => {
-    for (const view of Object.values(CAMERA)) {
+    for (const view of VIEWS) {
       const { distance, polar } = cameraAngles(view);
       expect(polar).toBeLessThanOrEqual(CAMERA_LIMITS.maxPolar);
       expect(distance).toBeGreaterThanOrEqual(CAMERA_LIMITS.minDistance);
@@ -46,9 +65,56 @@ describe('the camera', () => {
   });
 });
 
+describe("the compact layout's view", () => {
+  it('frames the board and the bench inside the room the overlay leaves, on every phone', () => {
+    for (const [width, height] of PHONES) {
+      const view = compactView(width, height, COMPACT_ROOM);
+      const [left, top, right, bottom] = framedBox(view, width, height);
+      expect(left).toBeGreaterThanOrEqual(COMPACT_ROOM.left - 0.5);
+      expect(right).toBeLessThanOrEqual(width - COMPACT_ROOM.right + 0.5);
+      expect(top).toBeGreaterThanOrEqual(COMPACT_ROOM.top - 0.5);
+      expect(bottom).toBeLessThanOrEqual(height - COMPACT_ROOM.bottom + 0.5);
+      // Filling it: touching the room's sides or its top and bottom.
+      expect(Math.min(left - COMPACT_ROOM.left, top - COMPACT_ROOM.top)).toBeLessThan(2);
+      // Every hex and bench tile's centre inside the room too, the bench's below the board's.
+      for (const hex of BOARD_HEXES) {
+        const { x, z } = hexToWorld(hex);
+        const [sx, sy] = projectPoint(view, width, height, [x, 0, z])!;
+        expect(sx).toBeGreaterThan(COMPACT_ROOM.left);
+        expect(sx).toBeLessThan(width - COMPACT_ROOM.right);
+        expect(sy).toBeGreaterThan(COMPACT_ROOM.top);
+        expect(sy).toBeLessThan(height - COMPACT_ROOM.bottom);
+      }
+    }
+  });
+
+  it('draws the board bigger on a bigger phone', () => {
+    const near = (width: number, height: number) => {
+      const view = compactView(width, height, COMPACT_ROOM);
+      return projectPoint(view, width, height, [1, 0, 5])![0] - projectPoint(view, width, height, [0, 0, 5])![0];
+    };
+    expect(near(756, 352)).toBeGreaterThan(near(568, 300));
+    expect(near(956, 440)).toBeGreaterThan(near(756, 352));
+  });
+
+  it('projects as the camera draws: what it looks at in the middle, and nearer points lower', () => {
+    const view: CameraView = { position: [0, 10, 10], target: [0, 0, 0] };
+    expect(projectPoint(view, 800, 400, [0, 0, 0])).toEqual([400, 200]);
+    expect(projectPoint(view, 800, 400, [0, 0, 2])![1]).toBeGreaterThan(200);
+    expect(projectPoint(view, 800, 400, [2, 0, 0])![0]).toBeGreaterThan(400);
+    expect(projectPoint(view, 800, 400, [0, 0, 30])).toBeNull();
+  });
+});
+
 describe('blurAt', () => {
   it('leaves the whole board in focus from where each view looks', () => {
-    for (const view of Object.values(CAMERA)) expect(blurAt(boardReach(ground(view.target)))).toBe(0);
+    for (const view of VIEWS) expect(blurAt(boardReach(ground(view.target)))).toBe(0);
+  });
+
+  it("leaves the bench in focus from where the compact layout's views look", () => {
+    for (const view of VIEWS.slice(Object.keys(CAMERA).length)) {
+      for (let slot = 0; slot < PLAYER.benchSize; slot++) expect(blurAt(pointDistance(ground(view.target), benchToWorld(slot)) + BENCH_RADIUS)).toBe(0);
+    }
   });
 
   it("leaves the board and the bench in focus from where the play page's view looks", () => {
