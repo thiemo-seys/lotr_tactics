@@ -4,15 +4,16 @@ levels").
 The 1★ Dáin (dain.py) plus one piece: the short broad sword the Dwarves of the Iron Hills wore
 besides their mattocks ("each of them had also a short broad sword at his side and a round shield
 slung at his back", The Hobbit, "The Clouds Burst"). It hangs behind his left hip in a leather
-scabbard, slung back across the skirt of his hauberk below his shield, its hilt rising at his left
-side behind his elbow: from behind the whole sword reads across his skirt, and from the side its
+scabbard, slung back across his skirt of mail below his shield, its hilt rising at his left side
+behind his elbow: from behind the whole sword reads across his skirt, and from the side its
 broad cross-guard. Main's model hung it at his left side, its cross-guard under his elbow, where the
 rigged arm goes through it (the comment on SWORD_THROAT below). Its cross-guard, pommel, locket and
 chape are `trim`.
 
 Everything else is as at 1★: the team colour on his shield's face, seen from behind, and the tabard
-over his hauberk, seen from the front; `trim` on the clasps on his beard's locks, the belt buckle,
-the shield's rim and boss and the mattock's socket and butt cap; the crown on his helm in gold.
+over the front of his mail, seen from the front; `trim` on the clasps on his beard's locks, the belt
+buckle, the shield's rim and boss and the hammer's socket and butt cap; the rims of his pauldrons in
+gold.
 
 It is rigged as the 1★ is: this script imports dain.py, builds him with the sword behind his hip, bound
 to his hips as the belt it hangs from is (dain.build()), and finishes him with the 1★'s rig, so he
@@ -36,13 +37,13 @@ from kit import GEAR_BUDGET, V, bone, cone, finish, part  # noqa: E402
 
 dain = importlib.import_module('dain')  # the 1★ model, which this one is with his gear
 M = dain.M  # its materials, made as it builds
-block = dain.block  # a tapered bar, as the mattock's head is made of
+block = dain.block  # a tapered bar, as the hammer's head is made of
 
 
 # The gear for 2 stars: a short broad sword at his side ---------------------------------------------
 
 # The scabbard hangs behind his left hip from a frog on the belt, slung back and in across the back of
-# his hauberk's skirt, its broad cross-guard across his side, so the hilt rises at his left side
+# his skirt of mail, its broad cross-guard across his side, so the hilt rises at his left side
 # behind his elbow. Main's model, built before the rig, hung it low at his left side, its hilt forward
 # under his left elbow and its chape 2.5 cm off the ground. Rigged, it rides his hips, and there his
 # left arm went through its hilt: in his blows and his run, as the hand slides on the haft, and all
@@ -61,7 +62,7 @@ GRIP = 0.072  # and the grip, from the guard to the pommel
 
 
 def sword():
-    with bone('hips'):  # hung from the belt, it moves with his hips, as the skirt of his hauberk does
+    with bone('hips'):  # hung from the belt, it moves with his hips, as his skirt of mail does
         sword_parts()
 
 

@@ -1,31 +1,33 @@
 """Frodo Baggins, the Ring-bearer: Hobbit, Burglar, a 2-cost unit (docs/design.md section 5), in the
 Faceted style of Gimli, the reference model (gimli.py, docs/viewer-spec.md section 4).
 
-From the books rather than the films: a hobbit about three and a half feet tall, round in the face
-and the belly, with curly brown hair and no beard, in breeches, a linen shirt and a waistcoat, and no
-shoes, for his feet are big, leather-soled and thatched on top with curling brown hair. Over them
-the elven cloak of Lórien, its hood thrown back, held at the throat by a clasp like a green leaf.
-Sting, the elven blade that is a sword to a hobbit, is held ready, low and forward: plain bright
-steel, with no glow.
+After the films' costume design, as he is at Bag End before the road: a hobbit about three and a half
+feet tall, round in the face and the belly, with dark-brown curls and no beard, in breeches, a white
+linen shirt with braces, a waistcoat, and over it a short corduroy jacket, open at the front, to his
+hips; and no shoes, for his feet are big, leather-soled and thatched on top with curling dark hair. He
+wears no cloak. Sting, the elven blade that is a sword to a hobbit, is held ready, low and forward:
+plain bright steel, with no glow.
 
 Hobbit proportions: 0.88 to the top of his curls, the head a third of that, a round belly, short
 sturdy legs and feet bigger than life, the clearest sign of a hobbit at game size. The team colour
-is the cloak: the hood's cowl round his neck and shoulders, the hood thrown back down his back, its
-dark hollow under his curls, and a short cape to above his knees. From behind, as the near side is
-seen, his curls show above it, his sleeves and Sting beside it and his legs and feet below it.
+is the waistcoat, seen from the front between the jacket's fronts, from the belt up to his chest,
+where the shirt's open collar and the braces show above it; the jacket is a brown-olive, so the
+waistcoat stands out against it. From behind, as the near side is seen, his dark curls show above the
+jacket, his sleeves and Sting beside it and his legs and feet below it.
 
 He is the Hobbits' reference rig (../rig.py), as Gimli is everyone's: every part is bound to the bone
 it moves with and his joints are marked as the parts round them are built. To bend, his body is two
 pieces that meet at the belt, the breeches on his hips and the waistcoat on his spine from inside
-the belt, and each sleeve is two, at the elbow; neither costs a triangle. His cape swings on a bone
-of its own, with the hood thrown back on it. His clips (../clips.py) are a Hobbit's, which the
-other Hobbits follow: a light, quick run on his big feet and the stance he stands in, a slash of
-Sting, and for his cast, Slip away, a duck down and aside into his cloak, the hood drawn up.
+the belt, and each sleeve is two, at the elbow; neither costs a triangle. The jacket and the braces
+ride his spine with the waistcoat. He has the 16 bones. His clips (../clips.py) are a Hobbit's, which
+the other Hobbits follow: a light, quick run on his big feet and the stance he stands in, a slash of
+Sting, and for his cast, Slip away, a duck down and aside, small and curled over Sting, his free
+hand up behind his head.
 
-His fittings, Sting's cross-guard and pommel, the setting behind the leaf clasp, the belt buckle and
-the waistcoat's buttons, use `trim`, which the client colours iron, silver or gold by star level
-(docs/viewer-spec.md section 4, "Star levels"). His 2★ model is frodo-2.py, which imports this
-script and builds him with Faramir's staff in his left hand (build()), and his 3★ model frodo-3.py.
+His fittings, Sting's cross-guard and pommel, the belt buckle and the waistcoat's buttons, use
+`trim`, which the client colours iron, silver or gold by star level (docs/viewer-spec.md section 4,
+"Star levels"). His 2★ model is frodo-2.py, which imports this script and builds him with Faramir's
+staff in his left hand (build()), and his 3★ model frodo-3.py.
 
     blender --background --factory-startup --python-exit-code 1 --python frodo.py [-- <out.glb>]
 
@@ -67,12 +69,10 @@ from rig import Rig, hold, joint  # noqa: E402
 
 # Frodo's own colours (sRGB); the rest come from the kit.
 SKIN = 0xE3B08C  # fair for a hobbit, warm
-HAIR = 0x5C3A23  # curly brown, on his head and the tops of his feet
-SHIRT = 0xD8CDB2  # unbleached linen
-WAISTCOAT = 0x8E7743  # a hobbit's yellow, faded by the road
+HAIR = 0x3A2A1E  # dark-brown curls, on his head and the tops of his feet
+SHIRT = 0xE8E2D2  # white linen
+JACKET = 0x7A6A4A  # brown-olive corduroy
 BREECHES = 0x5A5040  # brown wool
-LEAF = 0x6D8A4F  # the clasp, a green leaf of Lórien
-LINING = 0x434B3C  # the grey-green of an elven cloak, in the shadow inside the hood
 BLADE = 0xCED3D6  # Sting: plain bright steel
 MOUTH = 0x6A4434  # a dark line, not red
 
@@ -85,11 +85,9 @@ def make_materials():
         skin=material('skin', SKIN, roughness=0.85),
         hair=material('hair', HAIR, roughness=0.9),
         shirt=material('shirt', SHIRT, roughness=0.9),
-        waistcoat=material('waistcoat', WAISTCOAT, roughness=0.85),
+        jacket=material('jacket', JACKET, roughness=0.95),
         breeches=material('breeches', BREECHES, roughness=0.9),
         leather=material('leather', LEATHER, roughness=0.85),
-        leaf=material('leaf', LEAF, roughness=0.6),
-        lining=material('lining', LINING, roughness=0.9),
         steel=material('steel', BLADE, roughness=0.4, metallic=0.1),
         trim=trim_material(),  # fittings, recoloured by star
         eyes=material('eyes', EYES, roughness=0.6),
@@ -209,8 +207,10 @@ CHEST = [
     (0.295, 0.148, 0.124, 0.0),  # inside the belt
     (0.405, 0.18, 0.168, -0.036),  # the round belly
     (0.475, 0.158, 0.132, -0.014),  # chest
-    (0.53, 0.128, 0.098, 0.0),  # shoulders, open above under the cowl
+    (0.53, 0.128, 0.098, 0.0),  # shoulders
+    (0.575, 0.062, 0.058, -0.006),  # the shirt's collar, round his neck
 ]
+CHEST_BANDS = [0, 0, 1, 1]  # the waistcoat (the livery) to his chest, then the white shirt
 PELVIS, WAIST = V(0, 0.005, 0.26), V(0, -0.003, 0.305)
 
 
@@ -221,9 +221,10 @@ def torso():
     with bone('hips'):
         part('torso', verts, faces, [M['breeches'], M['leather']], face_mats, inside=lambda c: V(0, -0.01, c.z))
     rings = [ellipse(0, cy, z, rx, ry, 8, 22.5) for z, rx, ry, cy in CHEST]
-    verts, faces, _ = loft(rings)
+    verts, faces, bands = loft(rings)
+    face_mats = [CHEST_BANDS[b] for b in bands]
     with bone('spine'):
-        part('chest', verts, faces, M['waistcoat'], inside=lambda c: V(0, -0.01, c.z))
+        part('chest', verts, faces, [M['team'], M['shirt']], face_mats, inside=lambda c: V(0, -0.01, min(c.z, 0.55)))
     with bone('head'):
         tube('neck', V(0, 0.005, 0.55), V(0, -0.015, 0.64), [(0, 0.048), (1, 0.046)], M['skin'])
     joint('pelvis', PELVIS)
@@ -377,9 +378,10 @@ def arm(side, shoulder, elbow, wrist, up):
     s = side[0]
     with bone(f'upper_arm_{s}'):
         past = 1 + ELBOW / (elbow - shoulder).length
-        tube(f'sleeve-{side}', shoulder, elbow, [(0, 0.05), (past, 0.047)], M['shirt'])
+        tube(f'sleeve-{side}', shoulder, elbow, [(0, 0.054), (past, 0.05)], M['jacket'])
     with bone(f'forearm_{s}'):
-        tube(f'cuff-{side}', elbow, wrist, [(-ELBOW / (wrist - elbow).length, 0.049), (1, 0.04)], M['shirt'])
+        tube(f'cuff-{side}', elbow, wrist, [(-ELBOW / (wrist - elbow).length, 0.052), (0.72, 0.046), (1, 0.041)],
+             [M['jacket'], M['shirt']], [0, 1])
     ahead = (wrist - elbow).normalized()
     up = (up - up.dot(ahead) * ahead).normalized()
     across = ahead.cross(up)
@@ -439,29 +441,44 @@ def blade(fist):
     return guard + STING_LENGTH * STING, width
 
 
-# Team colour: the elven cloak, its hood thrown back -------------------------------------------------
+# The jacket, short and open at the front ----------------------------------------------------------
+
+# Rings from the hem at his hips up to the collar round his neck, each standing a little proud of the
+# body: z, half-width, half-depth, centre y and half the angle of the opening at the front, wide over
+# the belly so the waistcoat shows, narrowing to lapels at the top.
+JACKET_RINGS = [
+    (0.262, 0.166, 0.14, 0.012, 50),  # the hem, over his hips
+    (0.325, 0.182, 0.162, -0.008, 52),  # over the belt
+    (0.405, 0.2, 0.188, -0.034, 46),  # round the belly
+    (0.475, 0.178, 0.152, -0.014, 36),  # the chest
+    (0.53, 0.15, 0.12, 0.0, 30),  # the shoulders
+    (0.578, 0.078, 0.072, -0.002, 34),  # the collar, standing round the neck
+]
+JACKET_POINTS = 9
 
 
-def cowl():
-    # The hood's cowl round his neck and over his shoulders, eight points round from his left (+X);
-    # it rises behind the neck and dips in front to the clasp.
-    neck_z = [0.6, 0.612, 0.62, 0.612, 0.6, 0.585, 0.572, 0.585]
-    neck = ellipse(0, 0.012, 0, 0.088, 0.082, 8, 0, neck_z)
-    dome = ellipse(0, 0.014, 0, 0.165, 0.135, 8, 0, [z - 0.035 for z in neck_z])
-    shoulder_z = [0.515, 0.535, 0.545, 0.535, 0.515, 0.5, 0.495, 0.5]
-    shoulder = ellipse(0, 0.016, 0, 0.22, 0.168, 8, 0, shoulder_z)
-    hem = ellipse(0, 0.016, 0, 0.21, 0.16, 8, 0, [z - 0.04 for z in shoulder_z])
-    verts, faces, _ = loft([hem, shoulder, dome, neck])
-    part('cowl', verts, faces, M['team'], inside=V(0, 0.015, 0.45))
+def jacket():
+    rings = []
+    for z, rx, ry, cy, gap in JACKET_RINGS:
+        ring = []
+        for i in range(JACKET_POINTS):
+            # From the left front edge round the back to the right front edge; the front is at 270.
+            a = math.radians(gap - 90 + (360 - 2 * gap) * i / (JACKET_POINTS - 1))
+            ring.append(V(rx * math.cos(a), cy + ry * math.sin(a), z))
+        rings.append(ring)
+    verts, faces, _ = loft(rings, closed=False)
+    part('jacket', verts, faces, M['jacket'], inside=lambda c: V(0, 0, min(max(c.z, 0.3), 0.5)))
 
-    # The clasp at his throat, a leaf, its two halves folded along the midrib.
-    y = -0.09
-    verts = [V(0, y, 0.585), V(0.022, y, 0.562), V(0, y, 0.538), V(-0.022, y, 0.562), V(0, y - 0.008, 0.562)]
-    part('clasp', verts, [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)], M['leaf'], inside=V(0, 0, 0.56))
-    # Its setting, a rim of metal round the leaf.
-    y = -0.086
-    verts = [V(0, y, 0.594), V(0.03, y, 0.562), V(0, y, 0.529), V(-0.03, y, 0.562)]
-    part('clasp-setting', verts, [(0, 1, 2, 3)], M['trim'], outward=V(0, -1, 0))
+    # His braces, over the white shirt from the top of the waistcoat up over his shoulders.
+    def front(z):
+        t = (z - 0.475) / 0.055
+        return lerp(-0.136, -0.0905, t) - 0.004
+
+    for s in (-1, 1):
+        x0, x1, w = s * 0.046, s * 0.04, 0.009
+        verts = [V(x0 - w, front(0.47), 0.47), V(x0 + w, front(0.47), 0.47), V(x1 + w, front(0.53), 0.53),
+                 V(x1 - w, front(0.53), 0.53)]
+        part(f'brace-{s}', verts, [(0, 1, 2, 3)], M['leather'], outward=V(0, -1, 0.5))
 
 
 def fittings():
@@ -476,65 +493,14 @@ def fittings():
             cone(f'button-{z}', at, at + V(0, -0.016, 0), 0.013, M['trim'], n=4, phase=45, back=at + V(0, 0.01, 0))
 
 
-# The hood, thrown back: its opening lies on his upper back under his curls, the lining showing
-# inside, and below it the hood hangs in a bag to a point. The rim from the nape round to his left
-# (+X), the bottom and his right.
-HOOD_RIM = [V(0, 0.132, 0.6), V(0.064, 0.144, 0.592), V(0.104, 0.186, 0.566), V(0.08, 0.228, 0.542),
-            V(0, 0.246, 0.532), V(-0.08, 0.228, 0.542), V(-0.104, 0.186, 0.566), V(-0.064, 0.144, 0.592)]
-HOOD_HOLLOW = V(0, 0.192, 0.548)  # the bottom of the hollow inside, just clear of the cowl
-HOOD_FLARE = 1.45, 0.03, -0.09  # the bag below the opening: how much wider, further back and lower
-HOOD_POINT = V(0, 0.236, 0.33)
-
-
-def hood():
-    n = len(HOOD_RIM)
-    wide, back, down = HOOD_FLARE
-    bag = [V(wide * p.x, p.y + back, p.z + down) for p in HOOD_RIM]
-    verts, faces, _ = loft([HOOD_RIM, bag])
-    verts.append(HOOD_POINT)
-    faces += [(n + i, n + (i + 1) % n, 2 * n) for i in range(n)]
-    part('hood', verts, faces, M['team'], inside=V(0, 0.15, 0.47))
-    verts = HOOD_RIM + [HOOD_HOLLOW]
-    part('hood-lining', verts, [(i, (i + 1) % n, n) for i in range(n)], M['lining'], outward=V(0, 0.5, 0.87))
-
-
-# The cape from under the cowl to above his knees, behind his arms, in five folds, the hem lowest in
-# the middle of his back; short, so his legs show below it from behind and above. Each level: z in
-# the middle and at the edges, half-width, half-depth, centre y, how far short of the sides it stops
-# (degrees) and how deep the folds are.
-CAPE = [
-    (0.53, 0.51, 0.2, 0.15, 0.02, -8, 0.0),
-    (0.41, 0.42, 0.206, 0.168, 0.022, 4, 0.015),
-    (0.275, 0.3, 0.214, 0.172, 0.026, 10, 0.026),
-]
-CAPE_POINTS = 11
-
-
-def cape():
-    rings = []
-    for middle, edge, rx, ry, cy, spread, fold in CAPE:
-        ring = []
-        for i in range(CAPE_POINTS):
-            a = math.radians(spread + (180 - 2 * spread) * i / (CAPE_POINTS - 1))
-            k = 1 + (fold / ry if i % 2 else 0)
-            z = edge + (middle - edge) * math.sin(a) ** 2
-            ring.append(V(k * rx * math.cos(a), cy + k * ry * math.sin(a), z))
-        rings.append(ring)
-    verts, faces, _ = loft(rings, closed=False)
-    part('cape', verts, faces, M['team'], inside=lambda c: V(0, 0, c.z))
-
-
-# Where his head turns, at the top of the cowl's collar, and the top of his curls.
+# Where his head turns, at the top of the collar, and the top of his curls.
 NECK, CROWN = V(0, 0.0, 0.58), V(0, -0.006, 0.878)
-# The cape hangs from his upper back under the cowl, with the hood on it, so both swing behind him.
-CAPE_TOP, CAPE_HEM = V(0, 0.14, 0.56), V(0, 0.215, 0.285)
 
 # His clips (../clips.py), a Hobbit's: a light, quick run, longer in the stride and higher in the
 # step than the library's for his short legs, a slash of Sting drawn back wide of his curls and
-# followed through ahead of his belly, Slip away, a duck down and aside into his cloak with the hood
-# drawn up, and Sting raised wide of his curls.
+# followed through ahead of his belly, Slip away, a duck down and aside, curled over Sting with his
+# free hand up behind his head, and Sting raised wide of his curls.
 RIG = Rig(
-    bones={'cape': ('spine', 'cape_top', 'cape_hem')},
     clips={
         'idle': ('ready', {}),
         'move': ('run', {'heavy': 0.25, 'stride': 0.7, 'lift': 0.45}),
@@ -562,12 +528,7 @@ def build(staff=None):
     joint('neck', NECK)
     joint('crown', CROWN)
     with bone('spine'):
-        cowl()
-    with bone('cape'):
-        hood()
-        cape()
-    joint('cape_top', CAPE_TOP)
-    joint('cape_hem', CAPE_HEM)
+        jacket()
     fittings()
     fist = arm('left', L_SHOULDER, L_ELBOW, L_WRIST, V(0, 0, 1))
     if staff is not None:

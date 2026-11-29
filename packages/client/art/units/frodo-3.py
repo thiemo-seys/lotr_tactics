@@ -1,28 +1,23 @@
 """Frodo Baggins, the Ring-bearer: Hobbit, Burglar, a 2-cost unit (docs/design.md section 5), in the
 Faceted style of Gimli, the reference model (gimli.py, docs/viewer-spec.md section 4).
 
-From the books rather than the films: a hobbit about three and a half feet tall, round in the face
-and the belly, with curly brown hair and no beard, in breeches, a linen shirt and a waistcoat, and no
-shoes, for his feet are big, leather-soled and thatched on top with curling brown hair. Over them
-the elven cloak of Lórien, its hood thrown back, held at the throat by a clasp like a green leaf.
-Sting, the elven blade that is a sword to a hobbit, is held ready, low and forward: plain bright
-steel, with no glow.
-
-Hobbit proportions: 0.88 to the top of his curls, the head a third of that, a round belly, short
-sturdy legs and feet bigger than life, the clearest sign of a hobbit at game size. The team colour
-is the cloak: the hood's cowl round his neck and shoulders, the hood thrown back down his back, its
-dark hollow under his curls, and a short cape to above his knees. From behind, as the near side is
-seen, his curls show above it, his sleeves and Sting beside it and his legs and feet below it.
-
 His 3★ model, the book moment (docs/viewer-spec.md section 4, "Star levels"): Frodo at his height,
-the same hobbit as frodo.py, with the mithril coat Bilbo gave him in Rivendell glinting
-where the elven cloak opens at the chest. From the books: a shirt of rings of silvered steel, light
-and close-fitting, with a belt of pearls and crystals, worn under his clothes until the road wore
-them away. Here it covers his chest and upper arms and hangs below the belt over his breeches, in
-rows of light and darker rings so it reads as mail; the cloak, longer and fuller, is clasped at the
-throat by a bigger leaf in a metal setting and falls open over his chest. Sting is raised higher,
-plain steel with no glow. The mithril is a muted light silver-grey, metallic 0.15, nothing blue.
-Fittings (the leaf's setting, the buckle, Sting's guard and pommel) use `trim`.
+the same hobbit as frodo.py, after the films' costume design, with the mithril coat Bilbo gave him in
+Rivendell glinting where his waistcoat opens at the chest, under the elven cloak of Lórien. From the
+books: a shirt of rings of silvered steel, light and close-fitting, with a belt of pearls and
+crystals, worn under his clothes until the road wore them away. Here it covers his chest and upper
+arms and hangs below the belt over his breeches, in rows of light and darker rings so it reads as
+mail. His waistcoat hangs open over it, its two fronts either side of his belly. Over them the cloak,
+grey-green as the films have it, falls from a cowl round his shoulders, clasped at the throat by a
+bright green leaf in a metal setting, its hood thrown back, and is swept back off his sword arm.
+Sting is raised higher, plain steel with no glow. The mithril is a muted light silver-grey, metallic
+0.15, nothing blue.
+
+As at 1★, he has dark-brown curls, a round face, the white linen shirt at his forearms, breeches and
+big bare feet, and the team colour is his waistcoat: its fronts on his belly, seen from the front
+between the cowl and the belt, with the mithril between them. From behind, as the near side is seen,
+his curls show above the grey-green cloak, and the mail below it and on his right, where the cloak is
+swept back. Fittings (the leaf's setting, the buckle, Sting's guard and pommel) use `trim`.
 
     blender --background --factory-startup --python-exit-code 1 --python frodo-3.py [-- <out.glb>]
 """
@@ -61,11 +56,12 @@ from kit import (  # noqa: E402
 
 # Frodo's own colours (sRGB); the rest come from the kit.
 SKIN = 0xE3B08C  # fair for a hobbit, warm
-HAIR = 0x5C3A23  # curly brown, on his head and the tops of his feet
-SHIRT = 0xD8CDB2  # unbleached linen
+HAIR = 0x3A2A1E  # dark-brown curls, on his head and the tops of his feet
+SHIRT = 0xE8E2D2  # white linen
 BREECHES = 0x5A5040  # brown wool
-LEAF = 0x6D8A4F  # the clasp, a green leaf of Lórien
-LINING = 0x434B3C  # the grey-green of an elven cloak, in the shadow inside the hood
+LEAF = 0x3F8A4A  # the clasp, a bright green leaf of Lórien, so it reads on the cloak
+CLOAK = 0x6B7A64  # the grey-green elven cloak
+LINING = 0x465041  # the cloak's grey-green, in the shadow inside the hood
 MITHRIL = 0xD2D3CF  # the coat: light, neutral silver-grey, the bright rows of rings
 MAIL = 0x969893  # the rows between, in shadow, so the coat reads as mail
 PEARL = 0xE4DECF  # the belt of pearls
@@ -85,6 +81,7 @@ def make_materials():
         breeches=material('breeches', BREECHES, roughness=0.9),
         leather=material('leather', LEATHER, roughness=0.85),
         leaf=material('leaf', LEAF, roughness=0.6),
+        cloak=material('cloak', CLOAK, roughness=0.9),
         lining=material('lining', LINING, roughness=0.9),
         steel=material('steel', BLADE, roughness=0.4, metallic=0.1),
         mithril=material('mithril', MITHRIL, roughness=0.25, metallic=0.15),
@@ -413,7 +410,7 @@ def sting():
     cone('pommel', end, end - 0.032 * STING, 0.024, M['trim'], n=4, phase=45, back=end + 0.012 * STING)
 
 
-# Team colour: the elven cloak, its hood thrown back -------------------------------------------------
+# The elven cloak, its hood thrown back, and the waistcoat under it ----------------------------------
 
 
 COWL_POINTS = 11
@@ -436,10 +433,10 @@ def open_ring(cy, rx, ry, zs, gap):
     return points
 
 
-# The cloak's fronts, falling from the cowl over his belly either side of the opening, so the mithril
-# shows between them: rings across each front from the opening outwards, from the cowl's hem down,
-# as (z, half-width, half-depth, centre y) of the ellipse they lie on and the angles from the
-# opening to the outer edge (degrees from the front).
+# The waistcoat's fronts, the team colour, hanging open from under the cowl over his belly either
+# side of the opening, so the mithril shows between them: rings across each front from the opening
+# outwards, from under the cowl's hem down, as (z, half-width, half-depth, centre y) of the ellipse
+# they lie on and the angles from the opening to the outer edge (degrees from the front).
 FRONTS = [
     (0.475, 0.205, 0.17, 0.0, 26, 70),
     (0.405, 0.205, 0.19, -0.034, 33, 68),
@@ -472,7 +469,7 @@ def cowl():
     shoulder = open_ring(0.016, 0.22, 0.168, shoulder_z, COWL_GAP)
     hem = open_ring(0.016, 0.21, 0.16, [z - 0.04 for z in shoulder_z], COWL_GAP)
     verts, faces, _ = loft([hem, shoulder, dome, neck], closed=False)
-    part('cowl', verts, faces, M['team'], inside=V(0, 0.015, 0.45))
+    part('cowl', verts, faces, M['cloak'], inside=V(0, 0.015, 0.45))
 
     # The clasp at his throat, a leaf, its two halves folded along the midrib.
     y = -0.098
@@ -501,7 +498,7 @@ def hood():
     verts, faces, _ = loft([HOOD_RIM, bag])
     verts.append(HOOD_POINT)
     faces += [(n + i, n + (i + 1) % n, 2 * n) for i in range(n)]
-    part('hood', verts, faces, M['team'], inside=V(0, 0.15, 0.47))
+    part('hood', verts, faces, M['cloak'], inside=V(0, 0.15, 0.47))
     verts = HOOD_RIM + [HOOD_HOLLOW]
     part('hood-lining', verts, [(i, (i + 1) % n, n) for i in range(n)], M['lining'], outward=V(0, 0.5, 0.87))
 
@@ -531,7 +528,7 @@ def cape():
             ring.append(V(k * rx * math.cos(a), cy + k * ry * math.sin(a), z))
         rings.append(ring)
     verts, faces, _ = loft(rings, closed=False)
-    part('cape', verts, faces, M['team'], inside=lambda c: V(0, 0, c.z))
+    part('cape', verts, faces, M['cloak'], inside=lambda c: V(0, 0, c.z))
 
 
 def main():

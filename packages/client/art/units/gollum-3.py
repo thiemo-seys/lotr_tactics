@@ -2,41 +2,25 @@
 style of Gimli, the reference model (gimli.py, docs/viewer-spec.md section 4), and of Frodo's family
 (frodo.py), which sets the Hobbits' look.
 
-From the books rather than the films: a hobbit of the Stoor kind twisted by the Ring, small, thin and
-slimy, with long thin arms and fingers, large flat feet, a few strands of lank hair, and big round
-pale eyes like lamps, with a faint pale green light in them. He crouches low on bent legs like a
-prowling thing of insect-kind, his left hand flat on the ground and his right lifted with its fingers
-hooked, his head thrust out in front of his shoulders and tipped back to watch his prey, his mouth
-open in a hiss over a few sharp teeth. He has no blade: his weapons are his teeth and his hands (My
-precious, three bites). No Ring.
+The same Gollum as gollum.py, after the films' creature: a hobbit of the Stoor kind wasted by the Ring
+to skin and bone, grey-white from long years kept from the sun, and almost naked, his ribs standing out
+in ridges along his sides and the knobs of his spine down his hunched back, his arms and legs long and
+thin, his fingers thin and bony, his feet long, flat and splayed, a few lank strands of hair on his
+bald head, and huge pale-blue eyes, a rim of white round each, with a small dark pupil. He has no
+blade: his weapons are his teeth and his hands. He wears nothing but a ragged loincloth, a flap in
+front and one behind, with a cord tied round it.
 
-A hobbit, but the lowest of them: 0.64 to the top of his head as he crouches, against Frodo's 0.88,
-his head as big as Frodo's on a thin body, and his feet bigger still, long, flat and splayed. His
-skin is a muted pale grey-green. He has almost nothing on, so the team colour is his rags: a rag
-knotted round his neck, over his shoulders and down his upper back, torn at the hem, with its knot
-and two torn ends under his chin; and a ragged loincloth, a flap hanging in front and one behind.
-From the front his eyes and face show above the knot; from behind and above, as the near side is
-seen, the rag on his back and the loincloth, with his bald head and its strands, his elbows, his
-knees and his big feet round them.
-
-He has no metal worth the name, so his fittings are scraps from the goblins he caught in the dark
-under the Misty Mountains: a toggle pushed through the knot of his rag, a crude buckle on the cord
-he ties round his hips over the loincloth, at the small of his back, and a clip bent round a lock of
-his hair over his left ear. They use `trim`, which the client colours iron, silver or gold by star
-level (docs/viewer-spec.md section 4, "Star levels"): the toggle shows from the front, the buckle
-from behind and the clip from either side.
-
-His 3★ model, the book moment (docs/viewer-spec.md section 4, "Star levels"): the same Gollum as
-gollum.py at the Forbidden Pool below Henneth Annûn (The Two Towers, IV 6). By night he has been
-fishing in the pool, where it is death for a stranger to be found, and he squats on a rock at its
-edge with his catch, muttering to himself over it, heedless of the archers in the dark above him.
-He crouches as he does at 1★, but up on the rock, so he sits higher and there is more of him to
-see. One fish is crosswise in his jaws; another, a fat one, hangs by the head from his right fist,
-held out at his side so its whole shape and its forked tail show from in front and from behind; the
-claws of his left hand hook over the rock's edge. His big pale eyes shine in the dark like lamps,
-brighter than at 1★, a pale green-white, never blue. The fish are dark olive-grey on the back over
-pale flanks, and the rock is wet grey stone. His rags are the team colour, as at 1★, and his scraps
-of goblin metal `trim`. No Ring.
+His 3★ model, the book moment (docs/viewer-spec.md section 4, "Star levels"): Gollum at the Forbidden
+Pool below Henneth Annûn (The Two Towers, IV 6). By night he has been fishing in the pool, where it is
+death for a stranger to be found, and he squats on a rock at its edge with his catch, muttering to
+himself over it, heedless of the archers in the dark above him. He crouches as he does at 1★, but up
+on the rock, so he sits higher and there is more of him to see. One fish is crosswise in his jaws;
+another, a fat one, hangs by the head from his right fist, held out at his side so its whole shape and
+its forked tail show from in front and from behind; the claws of his left hand hook over the rock's
+edge. His huge eyes shine in the dark like lamps, their pale blue brighter than at 1★. The fish are
+dark olive-grey on the back over pale flanks, and the rock is wet grey stone. His loincloth is the team
+colour, as at 1★, and his scraps of goblin metal `trim`: a crude buckle on his cord, at the small of
+his back, and a clip bent round a lock of his hair over his left ear. No Ring.
 
     blender --background --factory-startup --python-exit-code 1 --python gollum-3.py [-- <out.glb>]
 
@@ -61,7 +45,6 @@ from kit import (  # noqa: E402
     ellipse,
     finish,
     loft,
-    lump,
     material,
     nearest_on_line,
     nearest_on_polyline,
@@ -74,10 +57,12 @@ from kit import (  # noqa: E402
 )
 
 # Gollum's own colours (sRGB); the pupils are the kit's EYES.
-SKIN = 0xA6AA8F  # a muted pale grey-green, of something long kept from the sun; a little shiny, slimy
-HAIR = 0x35322A  # a few lank, dark, greasy strands
-EYE = 0xE3EABD  # big pale eyes like lamps...
-GLOW = 0xC9DA90  # ...with a faint pale green light, neither blue nor red
+SKIN = 0xB8B4A4  # grey-white, of something long kept from the sun; a little shiny, slimy
+RIBS = 0x8E8A7A  # the hollows between his ribs and along his spine
+HAIR = 0x4A3E30  # a few lank, dark, greasy strands
+WHITE = 0xD2D8D6  # the whites of his eyes...
+IRIS = 0x8DAFCB  # ...and their huge pale-blue irises
+GLOW = 0x6A8AA8  # a pale-blue light in them, like lamps in the dark
 TEETH = 0xD8D0AE
 MOUTH = 0x2A1E1A  # dark, not red
 CORD = 0x4B3E31  # a twist of dark, greasy string round his hips
@@ -91,9 +76,11 @@ M = {}  # materials by name, made once the scene is reset
 def make_materials():
     M.update(
         team=team_material(),
-        skin=material('skin', SKIN, roughness=0.6),
+        skin=material('skin', SKIN, roughness=0.5),
+        ribs=material('ribs', RIBS, roughness=0.6),
         hair=material('hair', HAIR, roughness=0.5),
-        eyes=material('eyes', EYE, roughness=0.5, emission=GLOW, emission_strength=1.7),  # lamps in the dark
+        white=material('white', WHITE, roughness=0.4),
+        eyes=material('eyes', IRIS, roughness=0.4, emission=GLOW, emission_strength=1.6),  # lamps in the dark
         pupils=material('pupils', EYES, roughness=0.5),
         mouth=material('mouth', MOUTH, roughness=0.8),
         teeth=material('teeth', TEETH, roughness=0.6),
@@ -158,77 +145,50 @@ def bend(root, end, upper, lower, pole):
 # Body --------------------------------------------------------------------------------------------
 
 # Octagons from his seat to the base of his neck, built upright: z, half-width, half-depth and centre
-# y. Thin, with a narrow waist under bony ribs.
+# y. Thin, with a narrow waist under a cage of ribs, as at 1★: each rib a ridge and the hollow above
+# it in shadow, up to the shoulders and closed round the base of his neck.
 TORSO = [
     (0.13, 0.055, 0.05, 0.13),  # under the seat
     (0.185, 0.098, 0.082, 0.125),  # hips
     (0.26, 0.078, 0.066, 0.12),  # thin waist
-    (0.335, 0.108, 0.088, 0.115),  # ribs
-    (0.405, 0.118, 0.08, 0.12),  # shoulders
-    (0.455, 0.055, 0.05, 0.125),  # the base of the neck
+    (0.285, 0.09, 0.075, 0.118),  # the lowest rib
+    (0.302, 0.08, 0.066, 0.118),
+    (0.335, 0.106, 0.085, 0.116),  # a rib
+    (0.352, 0.097, 0.077, 0.116),
+    (0.382, 0.116, 0.086, 0.118),  # a rib
+    (0.405, 0.114, 0.08, 0.12),  # shoulders
+    (0.45, 0.062, 0.056, 0.125),  # round the base of his neck
 ]
+TORSO_BANDS = [0, 0, 0, 0, 1, 0, 1, 0, 0]  # skin, a hollow between ribs
+SPINE = [0.25, 0.29, 0.33, 0.37, 0.41]  # the heights of the knobs of his spine, upright
 NECK = V(0, 0.125, 0.45)  # where the neck leaves the body, before the crouch
 
 
 def torso():
     rings = [ellipse(0, cy, z, rx, ry, 8, 22.5) for z, rx, ry, cy in TORSO]
-    verts, faces, _ = loft(rings)
+    verts, faces, bands = loft(rings)
+    face_mats = [TORSO_BANDS[b] for b in bands]
     faces.append(tuple(range(8)))
-    part('torso', verts, faces, M['skin'], inside=lambda c: V(0, 0.12, min(max(c.z, 0.16), 0.44)))
+    face_mats.append(0)
+    part('torso', verts, faces, [M['skin'], M['ribs']], face_mats,
+         inside=lambda c: V(0, 0.12, min(max(c.z, 0.16), 0.44)))
+    # The knobs of his spine down his back, each a little ridge.
+    for k, z in enumerate(SPINE):
+        rx, ry, cy = torso_at(z)
+        at = V(0, cy + ry * 0.93, z)
+        cone(f'knob-{k}', at - V(0, 0.01, 0), at + V(0, 0.022, 0), 0.016, M['skin'], n=3, phase=90, back=None)
 
 
-# Team colour: a rag knotted round his neck and a ragged loincloth ----------------------------------
+def torso_at(z):
+    """The half-width, half-depth and centre y of the body at height z, upright."""
+    for (z0, *a), (z1, *b) in zip(TORSO, TORSO[1:]):
+        if z0 <= z <= z1:
+            t = (z - z0) / (z1 - z0)
+            return [p + (q - p) * t for p, q in zip(a, b)]
+    raise ValueError(z)
 
 
-def kerchief():
-    """The rag round his neck and over his shoulders, built upright with the body, so that the crouch
-    lays it over his hunched shoulders and down his upper back."""
-    # Eight points round from his left (+X), the third behind him and the seventh in front.
-    n = 8
-    neck = ellipse(0, 0.125, 0.49, 0.066, 0.06, n, 0)
-    dome = ellipse(0, 0.12, 0.445, 0.126, 0.096, n, 0)
-    shoulder = ellipse(0, 0.12, 0.4, 0.172, 0.108, n, 0)
-    hem_z = [0.335, 0.33, 0.325, 0.33, 0.335, 0.37, 0.375, 0.37]
-    hem = ellipse(0, 0.12, 0, 0.168, 0.108, n, 0, hem_z)
-    verts, faces, _ = loft([hem, shoulder, dome, neck])
-    # The point of the rag down his back, torn in two.
-    a, b = len(verts), len(verts) + 1
-    verts += [V(0.03, 0.222, 0.25), V(-0.035, 0.22, 0.268)]
-    mid = len(verts)
-    verts.append(V(0.0, 0.218, 0.29))
-    faces += [(1, 2, mid, a), (2, 3, b, mid)]
-    # Rags hanging from the hem at his sides: the edge they hang from and how far.
-    for i, drop in ((0, 0.05), (3, 0.06), (4, 0.045), (7, 0.04)):
-        p, q = verts[i], verts[(i + 1) % n]
-        middle = (p + q) / 2
-        out = V(middle.x, middle.y - 0.12, 0).normalized()
-        verts.append(middle + 0.012 * out - V(0, 0, drop))
-        faces.append((i, (i + 1) % n, len(verts) - 1))
-    part('kerchief', verts, faces, M['team'], inside=lambda c: V(0, 0.12, min(c.z, 0.42) - 0.05))
-
-
-def knot():
-    """The knot under his chin, a little to his left, and the rag's two torn ends hanging from it."""
-    at = hunched(V(0.03, 0.07, 0.47)) + V(0, -0.01, -0.01)
-    lump('knot', at, (0.032, 0.028, 0.026), M['team'], seed=3, rough=0.15)
-    for k, (end, width) in enumerate(((V(-0.06, -0.012, -0.17), 0.04), (V(0.07, -0.004, -0.13), 0.034))):
-        tip = at + end
-        across = V(1, 0, 0)
-        # Two corners at the top, then the torn end: a point, a notch torn up into it and a point.
-        verts = [at - width * across, at + width * across, tip + 0.9 * width * across + V(0, 0, 0.012),
-                 tip + V(0.1 * width, 0, 0.03), tip - 0.8 * width * across]
-        faces = [(0, 1, 2, 3), (0, 3, 4)]
-        part(f'knot-end-{k}', verts, faces, M['team'], outward=V(0, -1, 0))
-    # A toggle pushed through the knot to hold it, across its front and tipped down to his left,
-    # turned up a little to the light.
-    out = V(0, -1, 0.45).normalized()
-    along = V(1, 0, -0.3)
-    along = (along - along.dot(out) * out).normalized()
-    box('toggle', at + TOGGLE_AT, [out, along, out.cross(along)], TOGGLE, M['trim'], 0.85)
-
-
-TOGGLE_AT = V(-0.004, -0.036, -0.004)  # from the middle of the knot to the middle of the toggle
-TOGGLE = (0.01, 0.048, 0.012)  # its half-sizes: out of the knot, along it and across
+# Team colour: a ragged loincloth -----------------------------------------------------------------
 
 
 # The loincloth's band round his hips, built upright: z, half-width and half-depth of its lower and
@@ -367,17 +327,21 @@ def head():
     def on(tris, x, z, lift):
         return V(x, on_surface(tris, x, z) - lift, z)
 
-    # The eyes: big, round and pale, each a low hexagonal dome with a small dark pupil.
+    # The eyes: huge, round and pale, each a low hexagonal dome on its white, with a small dark pupil.
     for s in (-1, 1):
-        cx, cz, rx, rz = s * 0.047, 0.152, 0.04, 0.043
-        rim = [on(face, cx + rx * math.cos(a), cz + rz * math.sin(a), 0.003)
-               for a in (math.tau * i / 6 for i in range(6))]
-        middle = on(face, cx, cz, 0.013)
+        # Huge: a rim of white round a pale-blue iris.
+        cx, cz, rx, rz = s * 0.05, 0.155, 0.047, 0.05
+        white = [on(face, cx + rx * math.cos(a), cz + rz * math.sin(a), 0.003)
+                 for a in (math.tau * i / 6 for i in range(6))]
+        part(f'eye-white-{s}', white, [tuple(range(6))], M['white'], outward=V(0, -1, 0))
+        rim = [on(face, cx + 0.8 * rx * math.cos(a), cz + 0.8 * rz * math.sin(a), 0.006)
+               for a in (math.tau * (i + 0.5) / 6 for i in range(6))]
+        middle = on(face, cx, cz, 0.016)
         verts = rim + [middle]
         dome = [(i, (i + 1) % 6, 6) for i in range(6)]
         part(f'eye-{s}', verts, dome, M['eyes'], inside=middle + V(0, 0.05, 0))
-        pupil = [middle + V(0.008, -0.002, 0), middle + V(0, -0.002, 0.012), middle + V(-0.008, -0.002, 0),
-                 middle + V(0, -0.002, -0.012)]
+        pupil = [middle + V(0.007, -0.002, 0), middle + V(0, -0.002, 0.009), middle + V(-0.007, -0.002, 0),
+                 middle + V(0, -0.002, -0.009)]
         part(f'pupil-{s}', pupil, [(0, 1, 2, 3)], M['pupils'], outward=V(0, -1, 0))
 
     # A wide mouth, open in a hiss, and a few teeth.
@@ -446,6 +410,8 @@ def head_frame(at):
 
 UPPER_ARM, FOREARM = 0.22, 0.23  # long, thin arms
 THIGH, SHIN = 0.24, 0.25
+ARM = [0.04, 0.031, 0.026]  # their radii at the shoulder, the elbow and the wrist: skin and bone
+LEG = [0.052, 0.037, 0.031]  # and at the hip, the knee and the ankle
 
 
 def hand(name, wrist, ahead, up, inner, fingers):
@@ -461,7 +427,8 @@ def hand(name, wrist, ahead, up, inner, fingers):
 
     box(f'{name}-palm', at(0.04, 0, 0), [ahead, across, up], (0.048, 0.04, 0.016), M['skin'], 0.9)
     for k, (knuckle, middle, tip, r) in enumerate(fingers):
-        bent_tube(f'{name}-finger-{k}', [at(*knuckle), at(*middle)], [r, 0.85 * r], M['skin'], n=4,
+        # Three-sided, thin and bony.
+        bent_tube(f'{name}-finger-{k}', [at(*knuckle), at(*middle)], [0.85 * r, 0.75 * r], M['skin'], n=3,
                   end=at(*tip))
 
 
@@ -491,8 +458,7 @@ def arms(fist, through):
     `through`."""
     shoulder = hunched(V(0.1, 0.12, 0.405))
     elbow = bend(shoulder, L_WRIST, UPPER_ARM, FOREARM, shoulder + V(0.7, 0.3, 0.12))
-    bent_tube('arm-left', [shoulder, elbow, L_WRIST + 0.02 * L_AHEAD.normalized()], [0.048, 0.038, 0.031],
-              M['skin'], n=6)
+    bent_tube('arm-left', [shoulder, elbow, L_WRIST + 0.02 * L_AHEAD.normalized()], ARM, M['skin'], n=6)
     hand('hand-left', L_WRIST, L_AHEAD, L_UP, -1, CLAW)
 
     shoulder = hunched(V(-0.1, 0.12, 0.405))
@@ -506,7 +472,7 @@ def arms(fist, through):
         elbow = bend(shoulder, wrist, UPPER_ARM, FOREARM, pole)
         ahead = (fist - elbow).normalized()
     wrist = fist - FIST * ahead
-    bent_tube('arm-right', [shoulder, elbow, wrist + 0.02 * ahead], [0.048, 0.038, 0.031], M['skin'], n=6)
+    bent_tube('arm-right', [shoulder, elbow, wrist + 0.02 * ahead], ARM, M['skin'], n=6)
     # The fish runs across the palm, so the back of the hand is square to it, and outwards.
     up = Vector(through).normalized().cross(ahead)
     if up.dot(V(-1, 0, 0.3)) < 0:
@@ -640,7 +606,7 @@ def legs():
         hip = hunched(V(sign * 0.065, 0.125, 0.2))
         pole = hip + V(sign * 0.5, -0.4, 0.4)
         knee = bend(hip, ankle, THIGH, SHIN, pole)
-        bent_tube(f'leg-{side}', [hip, knee, ankle], [0.062, 0.044, 0.036], M['skin'], n=6)
+        bent_tube(f'leg-{side}', [hip, knee, ankle], LEG, M['skin'], n=6)
 
 
 # His rock at the pool's edge ---------------------------------------------------------------------
@@ -681,10 +647,8 @@ def main():
     legs()
     before = set(bpy.context.scene.objects)
     torso()
-    kerchief()
     hunch(new_objects(before))
     loincloth()
-    knot()
     # The head on the end of his neck, thrust out in front of his shoulders.
     root = hunched(NECK)
     along = (hunched(NECK + V(0, 0, 0.02)) - root).normalized()

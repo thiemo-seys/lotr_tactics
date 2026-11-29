@@ -6,9 +6,9 @@ armed him for the ride to Gondor (The Return of the King). It is held up before 
 hand, turned out to his left: its face the team colour, so it reads from the front, its rim and boss
 `trim`, and its back of wooden boards, seen past his left side from behind.
 
-Everything else is as at 1★: the team colour on the short cloak thrown back off his shoulders and
-the scarf, and `trim` on his fittings: the blade's cross-guard and pommel, the belt buckle and the
-brooches at his shoulders. The gold damask on the blade is decoration.
+Everything else is as at 1★: the team colour on his scarf, and `trim` on his fittings: the blade's
+cross-guard and pommel, the belt buckle and the buttons down his jacket's edge. The gold damask on
+the blade is decoration.
 
 It is rigged as the 1★ is: this script imports merry.py, builds him with the shield in his guard
 hand, bound to it (merry.build()), and finishes him with the 1★'s rig, so he has the same bones and

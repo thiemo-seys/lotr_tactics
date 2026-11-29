@@ -3,13 +3,14 @@
 of Frodo's family (frodo.py).
 
 His 3★ model, the book moment (docs/viewer-spec.md section 4, "Star levels"): Merry at his height,
-the same hobbit as merry.py in the same knife-fighter's crouch, now esquire of Rohan of the
-household of Meduseld (The Return of the King, V 2) in the livery of the Mark:
+the same hobbit as merry.py, after the films' costume design, in the same knife-fighter's crouch,
+now esquire of Rohan of the household of Meduseld (The Return of the King, V 2) in the livery of the
+Mark:
 
 - A little taller from the Ent-draughts (The Two Towers, III 4): his body, from the ankles to the
   neck, is 8% taller than at 1★; his head and his feet are as they were.
 - The small helm and the round shield Éowyn gave him when she armed him for the ride to Gondor: the
-  helm a rounded steel cap on a band of `trim`, his chestnut curls showing below it at the sides
+  helm a rounded steel cap on a band of `trim`, his light-brown curls showing below it at the sides
   and the back; the shield as at 2★ (merry-2.py), its face the team colour, its rim and boss `trim`.
 - The livery of the Mark in its banner's colours, green and white, over a shirt of bright mail:
   the tunic white over his chest and green below, with a white hem, and mail sleeves.
@@ -19,11 +20,12 @@ household of Meduseld (The Return of the King, V 2) in the livery of the Mark:
   The Scouring of the Shire): its green baldric over his right shoulder and across his chest, it
   hangs from it at his left hip by its mouthpiece, its bell down and out, below his shield.
 
-The team colour is, as at 1★, his short cloak thrown back from his shoulders with its hood bunched on
-his back, seen from behind and above, and its cowl round his neck, where his scarf was; from the
-front, the shield's face as well. Fittings use `trim`: the blade's cross-guard and pommel, the belt
-buckle, the brooches at his shoulders, the helm's band and the shield's rim and boss. The horn is
-all silver, and the gold damask on the blade is decoration.
+The team colour is, as at 1★, his scarf, wound thick round his neck with its long end flung back over
+his left shoulder and down his back, and, from the front, the shield's face as well. Over his
+shoulders, thrown back to free his arms with its hood bunched on his back, is his elven cloak of
+Lórien, grey-green as the films have it, pinned at its corners by two brooches. Fittings use `trim`:
+the blade's cross-guard and pommel, the belt buckle, the brooches, the helm's band and the shield's
+rim and boss. The horn is all silver, and the gold damask on the blade is decoration.
 
     blender --background --factory-startup --python-exit-code 1 --python merry-3.py [-- <out.glb>]
 
@@ -69,7 +71,9 @@ from kit import (  # noqa: E402
 
 # Merry's own colours (sRGB); the rest come from the kit.
 SKIN = 0xE0AA85  # a hobbit's, warm
-HAIR = 0x8A522E  # chestnut, warmer and lighter than Frodo's dark brown
+HAIR = 0x8A6A44  # light brown, as in the films
+BROWS = 0x6E4F30  # darker than his curls, so they show
+GREY_GREEN = 0x6B7A64  # the elven cloak
 BREECHES = 0x6B5843  # brown wool
 LIVERY = 0x40593A  # the green of the Mark, as the field of Éomer King's banner (eomer-3.py): muted
 WHITE = 0xE6E1D4  # the white of the Mark, warm, as Éomer's horse-tail
@@ -89,6 +93,8 @@ def make_materials():
         team=team_material(),
         skin=material('skin', SKIN, roughness=0.85),
         hair=material('hair', HAIR, roughness=0.9),
+        brows=material('brows', BROWS, roughness=0.9),
+        cloak=material('cloak', GREY_GREEN, roughness=0.9),
         livery=material('livery', LIVERY, roughness=0.9),
         white=material('white', WHITE, roughness=0.9),
         mail=material('mail', MAIL, roughness=0.5, metallic=0.1),
@@ -231,7 +237,7 @@ TORSO = [
     (0.29, 0.166, 0.146, -0.012),  # the belt's upper edge, under the belly
     (0.365, 0.182, 0.168, -0.036),  # the round belly
     (0.43, 0.16, 0.134, -0.014),  # chest
-    (0.485, 0.13, 0.1, 0.0),  # shoulders, open above under the cowl
+    (0.485, 0.13, 0.1, 0.0),  # shoulders, open above under the scarf
 ]
 # The livery's tunic: the green of the Mark below the belt and over his belly, and white over his
 # chest.
@@ -303,7 +309,7 @@ def head():
         outline = [V(s * 0.022, 0, 0.713), V(s * 0.072, 0, 0.73), V(s * 0.07, 0, 0.72),
                    V(s * 0.024, 0, 0.703)]
         verts = [V(p.x, on_surface(brow, p.x, p.z) - 0.006, p.z) for p in outline]
-        made.append(part(f'brow-{s}', verts, [(0, 1, 2, 3)], M['hair'], outward=V(0, -1, 0.2)))
+        made.append(part(f'brow-{s}', verts, [(0, 1, 2, 3)], M['brows'], outward=V(0, -1, 0.2)))
 
     # Ears a little pointed, through the curls at the sides.
     for s in (-1, 1):
@@ -325,7 +331,7 @@ def head_ring(z):
     raise ValueError(z)
 
 
-# The curls: a thick mop of chestnut, fuller than Frodo's, from a hairline low at the nape, over the
+# The curls: a thick mop of light brown, fuller than Frodo's, from a hairline low at the nape, over the
 # ears and in a fringe over his brow: its height at angles from his left (+X) round the back.
 HAIRLINE = [(0, 0.712), (45, 0.615), (90, 0.572), (135, 0.615), (180, 0.712), (225, 0.735), (270, 0.752),
             (315, 0.735), (360, 0.712)]
@@ -425,19 +431,27 @@ def helm():
                 inside=lambda c: V(0, HELM_Y, min(max(c.z, 0.75), 0.86)))
 
 
-# Team colour: the short cloak, its cowl and its hood -----------------------------------------------
+# Team colour: the scarf; and the elven cloak and its hood --------------------------------------------
 
 
-def cowl():
-    # The cloak's cowl, wound thick round his neck where his scarf was, over the shoulders and snug
-    # under the chin.
+# The scarf's long end, flung back from his throat over his left shoulder and down his back over the
+# cloak, as at 1★, so the team colour shows from behind: built where the cloak hangs once it swings
+# back from the collar (SWING), a little off it.
+FLUNG = [V(0.06, -0.1, 0.515), V(0.105, 0.0, 0.532), V(0.112, 0.215, 0.465), V(0.105, 0.268, 0.33)]
+FLUNG_RADII = [(0.036, 0.013), (0.04, 0.013), (0.044, 0.012), (0.048, 0.01)]
+
+
+def scarf():
+    # His scarf, as at 1★, wound thick round his neck, over the shoulders and snug under the chin, and
+    # its long end flung back over his shoulder.
     rings = [
         ellipse(0, 0.0, 0.462, 0.145, 0.118, 8, 22.5),
         ellipse(0, -0.008, 0.505, 0.122, 0.108, 8, 22.5),
         ellipse(0, -0.014, 0.548, 0.058, 0.055, 8, 22.5),
     ]
     verts, faces, _ = loft(rings)
-    part('cowl', verts, faces, M['team'], inside=lambda c: V(0, -0.006, c.z))
+    part('scarf', verts, faces, M['team'], inside=lambda c: V(0, -0.006, c.z))
+    bent_tube('scarf-flung', FLUNG, FLUNG_RADII, M['team'], n=4, phase=45, side=V(1, 0, 0), end='cap')
 
 
 # The cloak, thrown back off his shoulders to free his arms: from the collar round the back of his
@@ -465,7 +479,7 @@ def cloak():
             ring.append(V(k * rx * math.cos(a), cy + k * ry * math.sin(a), z))
         rings.append(ring)
     verts, faces, _ = loft(rings, closed=False)
-    made = [part('cloak', verts, faces, M['team'], inside=lambda c: V(0, 0, c.z))]
+    made = [part('cloak', verts, faces, M['cloak'], inside=lambda c: V(0, 0, c.z))]
 
     # The hood thrown back, bunched on his upper back under the collar and ending in a point.
     a, g, b = V(-0.1, 0.13, 0.5), V(0, 0.172, 0.516), V(0.1, 0.13, 0.5)
@@ -473,7 +487,7 @@ def cloak():
     f = V(0, 0.272, 0.335)
     verts = [a, g, b, c, e, d, f]
     faces = [(0, 1, 4, 3), (1, 2, 5, 4), (3, 4, 6), (4, 5, 6)]
-    made.append(part('hood', verts, faces, M['team'], inside=V(0, 0.12, 0.42)))
+    made.append(part('hood', verts, faces, M['cloak'], inside=V(0, 0.12, 0.42)))
 
     # A round brooch at each of its corners, pinning it at his shoulders, facing out and up.
     for s in (-1, 1):
@@ -496,8 +510,8 @@ HORN_LINE = [HORN_ARC[0] + V(HORN_ARC[1] * math.cos(math.radians(a)), k * HORN_D
                              HORN_ARC[1] * math.sin(math.radians(a))) for k, (a, _) in enumerate(HORN)]
 HORN_RADII = [r for _, r in HORN]
 HORN_SIDES = 6
-# Its baldric runs over his right shoulder under the cowl, its ends tied to the mouthpiece: in front
-# from the cowl across his chest and belly, and behind from under the cloak, laid on the torso
+# Its baldric runs over his right shoulder under the scarf, its ends tied to the mouthpiece: in front
+# from the scarf across his chest and belly, and behind from under the cloak, laid on the torso
 # upright: heights, and angles round from his left (+X), counter-clockwise from above, so the front
 # is 270.
 BALDRIC_FRONT = [(0.458, 238), (0.425, 256), (0.385, 276), (0.338, 297), (0.298, 318), (0.276, 334)]
@@ -550,7 +564,7 @@ def horn():
     faces = wind(verts, [(i, (i + 1) % HORN_SIDES, HORN_SIDES) for i in range(HORN_SIDES)], outward=ahead)
     made.append(part('horn-hollow', verts, faces, M['hollow']))
 
-    # The baldric, in front from under the cowl to the mouthpiece, and behind from it to under the
+    # The baldric, in front from under the scarf to the mouthpiece, and behind from it to under the
     # cloak.
     tie = HORN_LINE[0].lerp(HORN_LINE[1], 0.25)
     front = [on_torso(z, a, BALDRIC_LIFT) for z, a in BALDRIC_FRONT] + [(tie, V(1, -0.5, 0.2).normalized())]
@@ -725,7 +739,7 @@ def main():
     lower = set(bpy.context.scene.objects)
     torso()
     lean(head() + [hair(), helm()], NECK, -NOD)
-    cowl()
+    scarf()
     hung = cloak()
     horn()
     upper = [o for o in bpy.context.scene.objects if o not in lower]

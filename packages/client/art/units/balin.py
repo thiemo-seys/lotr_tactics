@@ -1,44 +1,43 @@
 """Balin son of Fundin, Dwarf, Captain: Lord of Moria, in the Faceted style of Gimli, the reference
 model (gimli.py, docs/viewer-spec.md section 4).
 
-From the books rather than the films: an old Dwarf of Thorin's company with a long white beard and a
-hood, who led his people back into Moria and was its lord. Built like Gimli, every form a
-low-segment shape or a hand-placed set of vertices, shaded flat, and of his build: about 1.15 to
-the top of the hood, the head a third of that, shoulders about half his height wide. He wears a
-lord's long coat in dull old gold over mail, a broad brass circlet over his hood, and his beard
-falls in two forks past his belt; his bushy brows droop with age, kinder than Gimli's frown.
+After the films' costume, as he sets out with Thorin's company: an old Dwarf, the eldest of the
+company, kindly and wise, with a long white beard. Built like Gimli, every form a low-segment shape or
+a hand-placed set of vertices, shaded flat, and of his build: about 1.12 to the crown of his head, the
+head a third of that, shoulders about half his height wide. His head is bald on top, a dome of skin,
+with a fringe of white hair round the back and big white tufts standing out over his ears; his bushy
+white brows droop with age, kinder than Gimli's frown, and his beard falls in two forks past his belt.
+He wears a padded coat of burgundy to his knees, quilted in a roll round his barrel chest, its sleeves
+burgundy too, with a thick roll of grey wool round his neck, grey cuffs and a broad brown belt.
 
-The team colour is the hood (the books' scarlet hood) and the short mantle it is cut with, hanging
-in folds over his shoulders, seen from the front, from behind and from above, and his banner. He is
-a Captain: in his left hand he holds the banner of Durin's folk on a pole planted beside him, a pale
-anvil under a crown on the team colour, flying out to his left above his head, so it reads from in
-front and from behind without the pole crossing it; in his right, a bearded axe at the ready. The
-short mantle leaves his coat and mail sleeves to show from behind, round the team colour.
+He is a Captain: in his left hand he holds the banner of Durin's folk on a pole planted beside him, a
+pale anvil under a crown on the team colour, flying out to his left above his head, so it reads from
+in front and from behind without the pole crossing it; in his right, a walking axe, a long haft
+planted by his right foot with a small bearded head at its top. The banner is all of his team colour:
+his coat is his own burgundy, the same on both sides.
 
 He is rigged as Gimli is (gimli.py, the Dwarves' reference rig): every part bound to the bone it
 moves with, his joints marked as the parts round them are built. To bend, his legs are a thigh and a
 shin, as Gimli's, which costs 24 triangles, and his coat is a skirt on his hips and a chest on his
-spine that starts deep inside the belt, so it stays in it as he bends, which costs none; the
-mantle's neck runs well up inside the hood for the same reason. His long beard is in two: the top on
-his head, and the rest on a bone of its own that hangs from his chin, overlapping it by a band (12
-triangles), so it follows his head where it joins his face but keeps hanging down his chest as he
-nods and looks about (clips.hanging()). His clips (../clips.py) are Gimli's, fitted by fit() to the
-standard: a Dwarf's heavy run and the stance he stands in, a chop of the axe and a fall to his
-knees; the standard stays planted as he stands, fights and is stunned, is carried clear of the
-ground as he runs, tips over across his hex as he falls and is lifted as he wins. His cast, Lord of
-Moria, is a Captain's rally to the standard (plant): heaved up and planted again with a stamp, the
-axe thrust high.
+spine that starts deep inside the belt, so it stays in it as he bends, which costs none; the chest
+runs up over his shoulders to his neck under the collar, which rides his spine, and his skull and
+its tufts ride his head. His long beard is in two: the top on his head, and the rest on a bone of its
+own that hangs from his chin, overlapping it by a band (12 triangles), so it follows his head where
+it joins his face but keeps hanging down his chest as he nods and looks about (clips.hanging()). His
+clips (../clips.py) are Gimli's, fitted by fit() to the standard: a Dwarf's heavy run and the stance
+he stands in, a chop of the axe, brought down across his front so the long haft's foot passes beside
+him rather than through him, and a fall to his knees; the standard stays planted as he stands,
+fights and is stunned, is carried clear of the ground as he runs, tips over across his hex as he falls
+and is lifted as he wins. His cast, Lord of Moria, is a Captain's rally to the standard (plant):
+heaved up and planted again with a stamp, the axe thrust high.
 
-His fittings, the point on the banner pole, the axe's pommel and the collar under its head, and the
-studs on his belt, use `trim`, which the client colours iron, silver or gold by star level
-(docs/viewer-spec.md section 4, "Star levels"); from behind the pole's point, the collar and the
-studs on the back of the belt show it, and from in front the point, the axe's fittings and the studs
-either side of his beard. The circlet is a lord's crown, not a fitting, and stays brass. With the
-rig, the studs and the collar would be 27 triangles over the budget, so triangles nobody sees pay
-for them: his chest stops at his shoulders, inside the mantle; his brows are open at the back,
-where they lie on his brow; and the hood has no throat behind his face. His 2★ model is balin-2.py,
-which imports this script and builds him with its jewelled belt in place of the plain one (build()),
-and his 3★ model balin-3.py.
+His fittings, the point on the banner pole, the axe's iron shoe, the point on its top and the collar
+under its head, and the studs on his belt, use `trim`, which the client colours iron, silver or gold
+by star level (docs/viewer-spec.md section 4, "Star levels"); from behind the pole's point, the axe's
+point and collar and the studs on the back of the belt show it, and from in front the points, the
+axe's fittings and the studs either side of his beard. His brows are open at the back, where they lie
+on his brow, since nobody sees there. His 2★ model is balin-2.py, which imports this script and
+builds him with its jewelled belt in place of the plain one (build()), and his 3★ model balin-3.py.
 
     blender --background --factory-startup --python-exit-code 1 --python balin.py [-- <out.glb>]
 
@@ -53,13 +52,11 @@ import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from clips import fit, hanging  # noqa: E402
 from kit import (  # noqa: E402
     BOOTS,
-    BRASS,
     CLOTH,
     EYES,
-    LEATHER,
-    MAIL,
     STEEL,
     WOOD,
     V,
@@ -70,6 +67,7 @@ from kit import (  # noqa: E402
     finish,
     lean,
     loft,
+    lump,
     material,
     newell,
     on_surface,
@@ -81,13 +79,14 @@ from kit import (  # noqa: E402
     tube,
     wind,
 )
-from clips import fit, hanging  # noqa: E402
 from rig import Rig, hold, joint  # noqa: E402
 
 # Balin's own colours (sRGB); the rest come from the kit.
-BEARD = 0xDEDAD1  # white with age
+BEARD = 0xE8E4DA  # white with age: his beard, brows, tufts and the fringe round his head
 SKIN = 0xD9A07E
-COAT = 0x8A7550  # a lord's coat, old gold dulled with wear
+COAT = 0x6E2430  # his padded coat, burgundy
+WOOL = 0x8C8F86  # the grey wool of his collar and cuffs
+BELT = 0x5A4630  # brown leather
 SILVER = 0xE4E3DC  # Durin's anvil and crown on the banner
 
 M = {}  # materials by name, made once the scene is reset
@@ -99,11 +98,10 @@ def make_materials():
         beard=material('beard', BEARD, roughness=0.9),
         skin=material('skin', SKIN, roughness=0.85),
         coat=material('coat', COAT, roughness=0.9),
-        mail=material('mail', MAIL, roughness=0.8, metallic=0.05),
-        leather=material('leather', LEATHER, roughness=0.85),
+        wool=material('wool', WOOL, roughness=0.95),
+        leather=material('leather', BELT, roughness=0.85),
         boots=material('boots', BOOTS, roughness=0.9),
         cloth=material('cloth', CLOTH, roughness=0.9),
-        brass=material('brass', BRASS, roughness=0.55, metallic=0.1),  # the circlet
         trim=trim_material(),  # fittings, recoloured by star
         steel=material('steel', STEEL, roughness=0.5, metallic=0.1),
         wood=material('wood', WOOD, roughness=0.85),
@@ -180,21 +178,23 @@ def legs():
 
 # Coat --------------------------------------------------------------------------------------------
 
-# The coat as a barrel of octagons, from the hem up: z, half-width, half-depth and centre y. The belt
-# is the band between the third and fourth rings. It is in two pieces, which bend at the belt, as
+# The padded coat as a barrel of octagons, from the hem up: z, half-width, half-depth and centre y. The
+# belt is the band between the third and fourth rings. It is in two pieces, which bend at the belt, as
 # Gimli's mail is: the skirt and the belt on his hips, and the chest on his spine, from inside the
-# belt (WAIST) up to his shoulders. It stops there, inside the mantle, which closes over it to the
-# neck and up into the hood, so a band from there to the neck would never be seen.
+# belt (WAIST) up over his shoulders to his neck, under the collar. A roll of padding stands out
+# round his chest, so the coat reads as quilted.
 TORSO = [
-    (0.235, 0.29, 0.252, 0.0),  # the hem, flared over the knees
-    (0.37, 0.258, 0.218, 0.0),  # hips
-    (0.43, 0.272, 0.238, -0.005),  # belt, lower edge
-    (0.505, 0.282, 0.244, -0.005),  # belt, upper edge
+    (0.235, 0.30, 0.262, 0.0),  # the hem, flared over the knees
+    (0.37, 0.268, 0.226, 0.0),  # hips
+    (0.43, 0.28, 0.244, -0.005),  # belt, lower edge
+    (0.505, 0.29, 0.25, -0.005),  # belt, upper edge
 ]
 CHEST = [
     (0.38, 0.244, 0.208, -0.005),  # inside the belt, deep enough to stay in it as he bends
-    (0.615, 0.312, 0.242, 0.0),  # barrel chest
-    (0.715, 0.298, 0.202, 0.01),  # shoulders, inside the mantle
+    (0.585, 0.322, 0.252, 0.0),  # the padded roll round his barrel chest
+    (0.64, 0.31, 0.238, 0.0),  # above it
+    (0.715, 0.30, 0.205, 0.01),  # shoulders
+    (0.79, 0.15, 0.125, 0.02),  # neck, under the collar
 ]
 TORSO_BANDS = [0, 0, 1]  # coat, except the belt
 PELVIS, WAIST = V(0, 0, 0.33), V(0, -0.005, 0.47)
@@ -268,8 +268,8 @@ def features():
 
     # Bushy white brows jutting over the eyes: an arch over each, dipping where they meet over the
     # nose and drooping at the ends with age, kindlier than Gimli's frown. Each section is the top,
-    # the jutting front and the underside, from his right to his left. Their backs lie on his brow
-    # under the hood, so they are left open.
+    # the jutting front and the underside, from his right to his left. Their backs lie on his brow,
+    # so they are left open.
     half = [
         [(-0.15, -0.108, 0.952), (-0.152, -0.176, 0.926), (-0.148, -0.116, 0.902)],
         [(-0.075, -0.124, 0.978), (-0.078, -0.206, 0.954), (-0.075, -0.134, 0.921)],
@@ -282,99 +282,64 @@ def features():
     part('brows', verts, faces, M['beard'], inside=V(0, -0.09, 0.94))
 
 
-# Team colour: the hood and the short mantle it is cut with ---------------------------------------
+# His bald head, the fringe and the tufts over his ears, and his collar --------------------------------
 
-# One garment, as rings of eight from the mantle's hem up to the crown of the hood. Each ring is
-# given by its left half, mirrored to the right: the side, the back corner, the back (y, z), the
-# front corner and the front (y, z). Round the jaw and the eyes the front is drawn back behind the
-# face, so the hood frames it; at the brow it comes forward over it. The mantle is the rings below
-# the neck, the hood those from the neck up.
-HOOD = [
-    ((0.396, 0.03, 0.60), (0.288, 0.252, 0.598), (0.305, 0.585), (0.287, -0.198, 0.628), (-0.248, 0.64)),
-    ((0.41, 0.03, 0.70), (0.296, 0.244, 0.705), (0.30, 0.71), (0.29, -0.19, 0.718), (-0.24, 0.722)),
-    ((0.29, 0.035, 0.775), (0.215, 0.205, 0.785), (0.245, 0.79), (0.205, -0.165, 0.795), (-0.20, 0.80)),
-    ((0.204, 0.03, 0.85), (0.158, 0.18, 0.858), (0.226, 0.862), (0.152, -0.098, 0.85), (-0.03, 0.84)),
-    ((0.198, 0.028, 0.925), (0.152, 0.175, 0.935), (0.212, 0.94), (0.155, -0.11, 0.915), (-0.03, 0.92)),
-    ((0.186, 0.025, 0.995), (0.14, 0.163, 1.005), (0.197, 1.01), (0.13, -0.152, 0.985), (-0.178, 0.975)),
-    ((0.158, 0.035, 1.064), (0.118, 0.155, 1.074), (0.182, 1.079), (0.104, -0.112, 1.057), (-0.136, 1.051)),
-    ((0.098, 0.05, 1.12), (0.072, 0.14, 1.126), (0.152, 1.13), (0.062, -0.05, 1.113), (-0.062, 1.108)),
+# The skull as rings of eight from the neck to the dome, each given by its left half, mirrored to the
+# right, as head_ring() takes it: the side, the back corner, the back (y, z), the front corner and the
+# front (y, z). Round the face its front is drawn back behind the plate of the face; above the brows
+# it is his forehead, on which the backs of his brows lie.
+SKULL = [
+    ((0.12, 0.03, 0.80), (0.09, 0.12, 0.80), (0.15, 0.80), (0.10, -0.05, 0.80), (-0.07, 0.80)),  # in the collar
+    ((0.158, 0.02, 0.89), (0.125, 0.14, 0.895), (0.18, 0.90), (0.14, -0.09, 0.885), (-0.12, 0.88)),  # ears
+    ((0.16, 0.02, 0.975), (0.128, 0.145, 0.985), (0.185, 0.99), (0.122, -0.118, 0.966), (-0.14, 0.962)),
+    ((0.142, 0.025, 1.05), (0.11, 0.13, 1.058), (0.16, 1.06), (0.108, -0.105, 1.04), (-0.126, 1.036)),
+    ((0.098, 0.025, 1.098), (0.074, 0.1, 1.104), (0.112, 1.106), (0.072, -0.07, 1.092), (-0.088, 1.09)),
 ]
-HOOD_PEAK = V(0, 0.105, 1.153)
-HOOD_NECK = 3  # the ring where the hood starts; the mantle tucks up under it
-UNDER_BROW = 4  # the band from the eyes to the brow, whose front is the underside of the brow
-# The mantle hangs in folds: every other point of its rings of sixteen stands out (and at the hem
-# hangs lower), from the hem up to the shoulders.
-MANTLE_FOLD = [(0.032, 0.022), (0.016, 0.0), (0.0, 0.0)]  # out and down, hem, shoulder, upper
-MANTLE_TUCK = 0.07  # how far its neck runs up inside the hood
+SKULL_TOP = V(0, 0.02, 1.124)
+# The white fringe round the back of his head: the faces of the bands from the neck to above his ears
+# that look out to his sides and back (the first four of each band, from his left round the back).
+FRINGE_BANDS = {0, 1}
+FRINGE_FACES = {0, 1, 2, 3}
 
 
-def hood_ring(side, back_corner, back, front_corner, front):
+def head_ring(side, back_corner, back, front_corner, front):
     (sx, sy, sz), (bx, by, bz), (fx, fy, fz) = side, back_corner, front_corner
     return [V(sx, sy, sz), V(bx, by, bz), V(0, back[0], back[1]), V(-bx, by, bz), V(-sx, sy, sz),
             V(-fx, fy, fz), V(0, front[0], front[1]), V(fx, fy, fz)]
 
 
-def inside_garment(c):
-    return V(0, 0.03, c.z - 0.08)
-
-
-def mantle(rings):
-    folded = []
-    for ring, (out, down) in zip(rings[:HOOD_NECK], MANTLE_FOLD):
-        points = []
-        for a, b in zip(ring, ring[1:] + ring[:1]):
-            mid = (a + b) / 2
-            points += [a, mid + out * V(mid.x, mid.y - 0.03, 0).normalized() - V(0, 0, down)]
-        folded.append(points)
-    # Its neck runs up under the hood, out of sight, so the hood's edge lies over it, and far enough
-    # up inside it that it still does as he bows his head.
-    ring = rings[HOOD_NECK]
-    neck = [p for a, b in zip(ring, ring[1:] + ring[:1]) for p in (a, (a + b) / 2)]
-    folded.append([V(0.78 * p.x, 0.03 + 0.78 * (p.y - 0.03), p.z + MANTLE_TUCK) for p in neck])
-    verts, faces, _ = loft(folded)
-    with bone('spine'):
-        part('mantle', verts, faces, M['team'], inside=inside_garment)
-
-
-def hood(rings):
-    with bone('head'):
-        cowl(rings)
-
-
-def cowl(rings):
-    verts, faces, bands = loft(rings[HOOD_NECK:])
-    apex, last = len(verts), (len(rings) - HOOD_NECK - 1) * 8
-    verts.append(HOOD_PEAK)
+def skull():
+    rings = [head_ring(*r) for r in SKULL]
+    verts, faces, bands = loft(rings)
+    face_mats = [1 if b in FRINGE_BANDS and k % 8 in FRINGE_FACES else 0 for k, b in enumerate(bands)]
+    apex, last = len(verts), (len(rings) - 1) * 8
+    verts.append(SKULL_TOP)
     faces += [(last + i, last + (i + 1) % 8, apex) for i in range(8)]
-    bands = [HOOD_NECK + b for b in bands] + [len(rings) - 1] * 8
-    # Every face points away from the inside of the garment, except the two under the brow, which
-    # face down into the face. The two in front of the throat, behind his face and the top of his
-    # beard, are left out: nobody sees them.
-    wound = []
-    for k, (face, band) in enumerate(zip(faces, bands)):
-        if band == HOOD_NECK and k % 8 in (5, 6):
-            continue
-        if band == UNDER_BROW and k % 8 in (5, 6):
-            wound += wind(verts, [face], V(0, 0.05, 1.06))
-        else:
-            wound += wind(verts, [face], inside_garment)
-    part('hood', verts, wound, M['team'])
-
-
-def circlet(rings):
-    # A lord's circlet of brass, round the hood above the brow, lower in front than behind: a broad
-    # band with a rounded face, standing proud of the cloth so it catches the light from above.
-    lo, hi = rings[5], rings[6]
-    band = []
-    for t, proud in ((0.02, 0.012), (0.24, 0.024), (0.48, 0.012)):
-        ring = []
-        for a, b in zip(lo, hi):
-            p = a.lerp(b, t)
-            ring.append(p + proud * V(p.x, p.y - 0.03, 0).normalized())
-        band.append(ring)
-    verts, faces, _ = loft(band)
+    face_mats += [0] * 8
     with bone('head'):
-        part('circlet', verts, faces, M['brass'], inside=lambda c: V(0, 0.03, c.z))
+        part('skull', verts, faces, [M['skin'], M['beard']], face_mats, inside=V(0, 0.02, 0.93))
+        tufts()
+
+
+# The tufts over his ears: white puffs standing out from the sides of his head and swept back a
+# little, so his bald crown reads at game size.
+TUFTS = [((0.198, 0.055, 0.935), (0.075, 0.1, 0.085), 11), ((-0.198, 0.055, 0.935), (0.075, 0.1, 0.085), 12)]
+
+
+def tufts():
+    for k, (centre, radii, seed) in enumerate(TUFTS):
+        lump(f'tuft-{k}', V(*centre), radii, M['beard'], seed, rough=0.22, angles=(0, 0, 0))
+
+
+# His collar: a thick roll of grey wool round his neck, on the coat, under the top of his beard.
+COLLAR = [(0.735, 0.205, 0.175, 0.02), (0.775, 0.228, 0.196, 0.025), (0.835, 0.16, 0.14, 0.03)]
+
+
+def collar():
+    rings = [ellipse(0, cy, z, rx, ry, 8, 22.5) for z, rx, ry, cy in COLLAR]
+    verts, faces, _ = loft(rings)
+    with bone('spine'):
+        part('collar', verts, faces, M['wool'], inside=lambda c: V(0, 0.02, c.z))
 
 
 # Beard ---------------------------------------------------------------------------------------------
@@ -382,7 +347,7 @@ def circlet(rings):
 
 # Long and white, from the cheeks over the belt to his knees, in three locks (a W in section) that part
 # into two forks at the end. Each level runs from his right side across the front to his left: the
-# side, tucked into the hood or the coat, the lock's ridge, the valley and the middle.
+# side, tucked in under his tufts or into the collar, the lock's ridge, the valley and the middle.
 BEARD_LEVELS = [
     [(-0.146, -0.072, 0.935), (-0.142, -0.118, 0.882), (-0.076, -0.158, 0.853), (0.0, -0.172, 0.845)],
     [(-0.182, -0.085, 0.80), (-0.174, -0.218, 0.772), (-0.082, -0.248, 0.766), (0.0, -0.278, 0.760)],
@@ -431,14 +396,15 @@ def beard():
 
 
 def arm(side, shoulder, elbow, wrist, fist, fist_up, thumb=False):
-    """A mail sleeve, the coat's cuff at the elbow, a leather bracer and a big fist closed round a
-    grip running along `fist_up`; the sleeve overlaps the cuff, so it bends at the elbow, as Gimli's."""
+    """A padded sleeve, the coat's forearm from the elbow with a grey cuff, and a big fist closed round
+    a grip running along `fist_up`; the sleeve overlaps the forearm, so it bends at the elbow, as
+    Gimli's."""
     s = side[0]
     with bone(f'upper_arm_{s}'):
-        tube(f'sleeve-{side}', shoulder, elbow, [(0, 0.104), (1.12, 0.084)], M['mail'])
+        tube(f'sleeve-{side}', shoulder, elbow, [(0, 0.108), (1.12, 0.088)], M['coat'])
     with bone(f'forearm_{s}'):
         forearm = [(-0.2, 0.074), (0.3, 0.09), (1.0, 0.082)]
-        tube(f'forearm-{side}', elbow, wrist, forearm, [M['coat'], M['leather']], [0, 1])
+        tube(f'forearm-{side}', elbow, wrist, forearm, [M['coat'], M['wool']], [0, 1])
     ahead = (wrist - elbow).normalized()
     up = (Vector(fist_up) - Vector(fist_up).dot(ahead) * ahead).normalized()
     across = ahead.cross(up)  # away from the body for the right hand
@@ -454,12 +420,14 @@ def arm(side, shoulder, elbow, wrist, fist, fist_up, thumb=False):
     joint(f'fist_{s}', fist)
 
 
-# Axe, in his right hand, at the ready ---------------------------------------------------------------
+# The walking axe, in his right hand ------------------------------------------------------------------
 
 R_SHOULDER, R_ELBOW = V(-0.30, 0.02, 0.64), V(-0.385, 0.0, 0.47)
 R_WRIST, R_FIST = V(-0.392, -0.11, 0.497), V(-0.392, -0.162, 0.505)
-HAFT = V(-0.1, -0.2, 1.0).normalized()  # upright, leaning forward and out a little
+HAFT = V(-0.05, -0.1, 1.0).normalized()  # upright, leaning forward and out a little, its foot on the ground
 BLADE_OUT = V(-math.cos(math.radians(15)), -math.sin(math.radians(15)), 0)
+BUTT_AT, EYE_AT, TOP_AT = -0.488, 0.56, 0.66  # along the haft from his fist: its foot, the head and its top
+BLADE_SCALE = 0.72  # a small head on a long haft, a traveller's axe
 
 # A bearded axe: the blade's outline from the top of the eye out along its straight top edge, down the
 # cutting edge to the hooked beard and back to the eye: (u, v) with u outwards from the haft and v
@@ -480,7 +448,7 @@ def axe():
         axe_parts()
     arm('right', R_SHOULDER, R_ELBOW, R_WRIST, R_FIST, HAFT, thumb=True)
     # Held by the grip, its head up the haft and its edge outwards.
-    eye = R_FIST + 0.47 * HAFT
+    eye = R_FIST + EYE_AT * HAFT
     hold('r', R_FIST, eye, eye + 0.2 * (BLADE_OUT - BLADE_OUT.dot(HAFT) * HAFT).normalized())
 
 
@@ -489,26 +457,24 @@ def axe_parts():
     out = (BLADE_OUT - BLADE_OUT.dot(along) * along).normalized()
     across = out.cross(along)
 
-    tube('haft', grip - 0.17 * along, grip + 0.56 * along, [(0, 0.028), (1, 0.025)], M['wood'])
-    # A pommel below.
-    end = grip - 0.17 * along
-    ring = segment(end, end + along, [(0, 0.036)], 4, 45)[0]
-    verts = ring + [end - 0.04 * along, end + 0.03 * along]
-    faces = [(i, (i + 1) % 4, 4) for i in range(4)] + [(i, (i + 1) % 4, 5) for i in range(4)]
-    part('pommel', verts, faces, M['trim'], inside=end)
+    tube('haft', grip + BUTT_AT * along, grip + TOP_AT * along, [(0, 0.024), (1, 0.022)], M['wood'])
+    # An iron shoe on its foot, and a point on its top.
+    end = grip + BUTT_AT * along
+    tube('shoe', end - 0.005 * along, end + 0.06 * along, [(0, 0.028), (1, 0.03)], M['trim'], n=4, phase=45)
+    top = grip + TOP_AT * along
+    cone('spike', top - 0.01 * along, top + 0.07 * along, 0.03, M['trim'], n=4, phase=45)
 
-    # The socket the head is forged round, closed over the top of the haft, and a collar under it.
-    eye = grip + 0.47 * along
-    collar = [(0, 0.029), (0.5, 0.041), (1, 0.029)]
-    tube('collar', eye - 0.135 * along, eye - 0.075 * along, collar, M['trim'])
-    rings = segment(eye - 0.075 * along, eye + 0.09 * along, [(0, 0.045), (1, 0.04)], 6, 30)
+    # The socket the head is forged round, and a collar under it.
+    eye = grip + EYE_AT * along
+    collar = [(0, 0.026), (0.5, 0.036), (1, 0.026)]
+    tube('collar', eye - 0.11 * along, eye - 0.06 * along, collar, M['trim'])
+    rings = segment(eye - 0.06 * along, eye + 0.07 * along, [(0, 0.036), (1, 0.033)], 6, 30)
     verts, faces, _ = loft(rings)
-    faces += [tuple(range(6)), tuple(range(6, 12))]
     part('socket', verts, faces, M['steel'], inside=eye)
 
     # The blade: the flat by the eye on each side, bevelled to the edge.
     def at(u, v, w):
-        return eye + u * out + v * along + w * across
+        return eye + BLADE_SCALE * (u * out + v * along) + w * across
 
     verts, index = [], []
     for (u, v), t in AXE_BLADE:
@@ -525,7 +491,7 @@ def axe_parts():
     walls = [(index[0][0], index[1][0], index[1][1], index[0][1]), (index[1][0], index[2][0], index[1][1]),
              (index[5][0], index[6][0], index[6][1], index[5][1]), (index[4][0], index[5][0], index[5][1])]
     faces = wind(verts, sides[0], outward=across) + wind(verts, sides[1], outward=-across)
-    faces += wind(verts, walls, inside=eye + 0.12 * out)
+    faces += wind(verts, walls, inside=eye + 0.09 * out)
     part('blade', verts, faces, M['steel'])
 
 
@@ -603,10 +569,17 @@ def banner():
 
 # His clips (../clips.py): Gimli's stance and heavy run, a chop of the axe, and for his cast a rally to
 # the standard, fitted to the standard he holds; his beard hanging from his chin through them all.
+# The walking axe's haft runs on half a metre below his fist, to its foot, so a chop brought down
+# straight ahead of him, as the style has it, drove the foot back through his chest and out between
+# his shoulders as the blow landed and was held. Brought down across his front to his left instead
+# (`out` -45), a little steeper (`steep` 20), the foot passes back beside his right flank, under his
+# elbow, and comes out behind it; drawn back and brought over further out on his right (`wide`,
+# `clear`), his fist and the haft keep clear of his tufts and his beard.
+CHOP = {'out': -45.0, 'steep': 20.0, 'wide': 0.4, 'clear': 0.6}
 CLIPS = hanging(fit({
     'idle': ('ready', {}),
     'move': ('run', {'heavy': 1.0}),
-    'attack': ('chop', {}),
+    'attack': ('chop', CHOP),
     'cast': ('plant', {'rise': 0.26}),
     'stun': ('dazed', {}),
     'death': ('knees', {}),
@@ -627,10 +600,8 @@ def build(girdle=None):
     if girdle is not None:
         girdle()
     head()
-    rings = [hood_ring(*level) for level in HOOD]
-    mantle(rings)
-    hood(rings)
-    circlet(rings)
+    skull()
+    collar()
     beard()
     axe()
     lean([o for o in bpy.context.scene.objects if o not in lower], PIVOT, LEAN)

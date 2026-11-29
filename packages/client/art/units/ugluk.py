@@ -1,41 +1,45 @@
-"""Ugluk, captain of the Uruk-hai of Isengard: an Orc Guardian, in the Faceted style
+"""Uglúk, captain of the Uruk-hai of Isengard: an Orc Guardian, in the Faceted style
 (docs/viewer-spec.md section 4).
 
 Of Gorbag's family (gorbag.py), which sets the Orcs' look: the heavy, jutting jaw with tusks, the
-flat nose, slanted eyes under a shelf of brow and coarse black hair. But an Uruk of Isengard, as the
-books have them: a great Orc, swart, heavy and straight-legged, nearly as tall as a Man and upright
-where the Orcs of Mordor stoop, about 1.4 to the top of his helm; the broadest of the Orcs, with
-thick legs and large hands, and skin of a dark grey-brown. He is armoured in plain black iron, heavy
-and unspiked: a cuirass, broad pauldrons of two lames, bracers, greaves and knee-cops over a skirt of
-mail, and an iron helm with the S-rune of white metal on its brow. He is a Guardian: a tall, curved
-shield held forward on his left arm, bearing the White Hand, and the short, broad-bladed sword of
-the Uruk-hai held upright in his right fist.
+flat nose and slanted eyes under a shelf of brow. But an Uruk of Isengard, as the films' costume and
+creature design have the Uruk-hai, and Uglúk as the leader of their hunt: a great Orc, heavy and
+straight-legged, nearly as tall as a Man and upright where the Orcs of Mordor stoop, about 1.42 to the
+top of his head; the broadest of the Orcs, with thick legs and large hands, and skin of a dark
+brown-black. He is bare-headed, a long black mane falling from his crown down his back to below his
+shoulder blades and a lock from each temple over the front of his shoulders, and the White Hand of
+Saruman is painted across his face in white, as on Lurtz's (lurtz.py): the palm over his nose and
+mouth, the fingers spread up over his eyes and brow to his hairline. He is armoured in studded
+leather, a brown cuirass set with studs across his chest and broad pauldrons of two lames, over a
+skirt of mail, with iron bracers, greaves and knee-cops. He is a Guardian: a tall, curved shield held
+forward on his left arm, bearing the White Hand, and a heavy cleaver held upright in his right fist,
+its broad blade widening to a clipped end, its back thick and its edge out to his right.
 
 The team colour is the shield's face round the White Hand, and his tabard, the livery of Isengard:
-a yoke over his shoulders and a panel down his chest and one down his back nearly to the knees,
-belted at the waist and ragged at the hem. From behind, his ridged helm and pointed ears, the iron
-pauldrons, the sword and the strapped back of the shield show round and above it.
+a ragged panel hanging from his belt before him and one behind, nearly to the knees. From behind, his
+mane, his pointed ears, the studded pauldrons, the cleaver and the back of the shield show round and
+above it.
 
 He is rigged as Gorbag, the Orcs' reference (gorbag.py, ../rig.py), with the Orcs' idle and run, but
 an Uruk's: upright where they stoop, so the same crouch and stride carry him taller, his shield held
-up before him as he runs. He slashes with the broad sword; his cast (Bred for war) braces him low
-behind his shield, thrust up before his face, the sword cocked to strike past it. Stunned, he sways
-and his guard drops; falling, he lays his shield down before him as he kneels; winning, he thrusts
-the sword up.
-His legs bend at the knee, where the thigh and the greave already overlap; his body at the belt,
-where his cuirass now starts inside it; and his tabard there too, its panels cut where the belt
-covers them; so the rig costs no triangles.
+up before him as he runs. He slashes with the cleaver; his cast (Bred for war) braces him low behind
+his shield, thrust up before his face, the cleaver cocked to strike past it. Stunned, he sways and his
+guard drops; falling, he lays his shield down before him as he kneels; winning, he thrusts the
+cleaver up. His mane rides his head above his nape and his spine below it, so it falls from his
+head onto his back as he turns. His legs bend at the knee, where the thigh and the greave already
+overlap; his body at the belt, where his cuirass now starts inside it; and the tabard hangs from the
+belt on his hips; so the rig costs no triangles.
 
 His fittings use `trim`, which the client colours iron, silver or gold by star level
-(docs/viewer-spec.md section 4, "Star levels"): the binding round the shield's rim, the sword's guard
-and pommel, the belt buckle, the rivets on his pauldrons, three on each, and two studs on the back of
-his belt. The S-rune and the White Hand stay white: they are devices, not fittings. His 2★ model is
-ugluk-2.py, which imports this script and builds him with its war-horn hung at his right hip from a
-baldric (build()), and his 3★ model ugluk-3.py.
+(docs/viewer-spec.md section 4, "Star levels"): the binding round the shield's rim, the cleaver's
+guard and pommel, the belt buckle, the rivets on his pauldrons, three on each, and the five studs
+across his chest. The White Hand stays white, on his face and his shield: it is a device, not a
+fitting. His 2★ model is ugluk-2.py, which imports this script and builds him with its war-horn hung
+at his right hip from a baldric (build()), and his 3★ model ugluk-3.py.
 
     blender --background --factory-startup --python-exit-code 1 --python ugluk.py [-- <out.glb>]
 
-Coordinates are Blender's: z up, the model faces -Y, so his right hand, with the sword, is at -X.
+Coordinates are Blender's: z up, the model faces -Y, so his right hand, with the cleaver, is at -X.
 """
 
 import math
@@ -49,6 +53,7 @@ from mathutils import Matrix, Vector
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from kit import (  # noqa: E402
     BOOTS,
+    bent_tube,
     CLOTH,
     EYES,
     LEATHER,
@@ -65,7 +70,6 @@ from kit import (  # noqa: E402
     loft,
     material,
     nearest_on_line,
-    on_surface,
     part,
     reset,
     segment,
@@ -78,11 +82,12 @@ from clips import fit  # noqa: E402
 from rig import Rig, hold, joint  # noqa: E402
 
 # Ugluk's own colours (sRGB); the rest come from the kit.
-SKIN = 0x665647  # swart: a dark grey-brown, darker than the sallow olive of the Orcs of Mordor
-HAIR = 0x221D1A  # coarse and black
+SKIN = 0x30261F  # the films' Uruk-hai: a dark brown-black
+HAIR = 0x131211  # his long black mane
+STUDDED = 0x5A4630  # the studded leather of his cuirass and pauldrons
 IRON = 0x4C5056  # black iron, a dark grey so its facets still show
 BONE = 0xD5CAA8  # his tusks
-PAINT = 0xE4E0D4  # the White Hand on his shield
+PAINT = 0xE4E0D4  # the White Hand, on his face and his shield
 GLARE = 0xC4AA62  # pale yellow eyes, which show on his dark face
 
 M = {}  # materials by name, made once the scene is reset
@@ -98,6 +103,7 @@ def make_materials():
         mail=material('mail', MAIL, roughness=0.8, metallic=0.05),
         steel=material('steel', STEEL, roughness=0.5, metallic=0.1),
         leather=material('leather', LEATHER, roughness=0.85),
+        studded=material('studded-leather', STUDDED, roughness=0.8),
         boots=material('boots', BOOTS, roughness=0.9),
         cloth=material('cloth', CLOTH, roughness=0.9),
         bone=material('bone', BONE, roughness=0.7),
@@ -198,11 +204,12 @@ TORSO_BANDS = [0, 0, 1, 1, 1]  # mail, then iron
 # It is in two pieces, which bend at the belt: the mail skirt on his hips, up to his waist inside the
 # belt, and the cuirass on his spine from a ring inside the belt up, in as many bands as it had.
 INSIDE_BELT = (0.69, 0.214, 0.162, 0.02)
+STUDS = [(-0.12, 0.8), (0.12, 0.8), (-0.19, 0.9), (0.0, 0.92), (0.19, 0.9)]
 
 
 def torso():
     rings = [ellipse(0, cy, z, rx, ry, 8, 22.5) for z, rx, ry, cy in TORSO]
-    mats = [M['mail'], M['iron'], M['skin']]
+    mats = [M['mail'], M['studded'], M['skin']]
 
     def inside(c):
         return V(0, 0.02, min(max(c.z, 0.5), 1.0))
@@ -217,6 +224,9 @@ def torso():
         faces.append(tuple(range(len(verts) - 8, len(verts))))  # the top of the neck
         face_mats.append(2)
         part('cuirass', verts, faces, mats, face_mats, inside=inside)
+        # Studs on its front, in two rows across his chest.
+        for x, z in STUDS:
+            rivet(f'stud-chest-{x}-{z}', V(x, surface(x, z, -1), z), V(x, -1, 0), 0.024, 0.02)
     joint('pelvis', PIVOT)
     joint('waist', V(0, cy, z))
 
@@ -259,10 +269,10 @@ def surface(x, z, side):
 
 
 def tabard():
-    # The livery of Isengard: a yoke round his neck and over his shoulders, in rings of eight from his
-    # left (+X), set like the torso's so the front is points 4 to 7 and the back 3 to 0; and from it a
-    # panel down his chest and one down his back nearly to the knees, each in three facets that follow
-    # the torso's, with a ragged hem.
+    # The livery of Isengard, laid out as a whole tabard: a yoke round his neck and over his shoulders,
+    # in rings of eight from his left (+X), set like the torso's so the front is points 4 to 7 and the
+    # back 3 to 0; and from it a panel down his chest and one down his back nearly to the knees, each in
+    # three facets that follow the torso's, with a ragged hem. He wears only its panels below the belt.
     collar = ellipse(0, 0.03, 1.1, 0.155, 0.145, 8, 22.5)
     yoke_z = [0.985, 0.995, 0.995, 0.985, 0.975, 0.99, 0.99, 0.975]
     yoke = ellipse(0, 0.035, 0, 0.32, 0.215, 8, 22.5, yoke_z)
@@ -295,8 +305,13 @@ def tabard():
             verts.append(mid + V(0, side * 0.01, -drop))
             panel.append((a, b, len(verts) - 1))
         faces += wind(verts, panel, outward=V(0, side, 0))
-    # The yoke and the panels down to the belt go with his chest; below the belt they hang from his hips.
-    split('tabard', verts, faces, M['team'], lambda c: 'spine' if c.z > 0.71 else 'hips')
+    # Only the panels below the belt are kept, hanging from his hips, so the studded leather shows above.
+
+    def centre(f):
+        return sum((Vector(verts[i]) for i in f), Vector()) / len(f)
+
+    faces = [f for f in faces if centre(f).z < 0.71]
+    split('tabard', verts, faces, M['team'], lambda c: 'hips')
 
 
 def rivet(name, at, out, size=0.022, rise=0.018):
@@ -313,10 +328,7 @@ def belt():
         part('belt', verts, faces, M['leather'], inside=V(0, 0.02, 0.71))
         axes = [V(0, -1, 0), V(1, 0, 0), V(0, 0, 1)]
         box('buckle', V(0, -0.188, 0.71), axes, (0.018, 0.045, 0.042), M['trim'], 0.75)
-        # Two studs on its back, where it crosses the tabard, so the trim shows from behind.
-        back = 0.02 + 0.2 * math.sin(math.radians(67.5))  # the flat back face of the octagon
-        for x in (-0.055, 0.055):
-            rivet(f'stud-{x}', V(x, back, 0.71), V(0, 1, 0), 0.024)
+        # The studs on its back are left out: his mane hangs over them.
 
 
 SHOULDERS = {s: V(s * 0.29, 0.04, 0.975) for s in (-1, 1)}  # the middle of each pauldron, upright
@@ -340,7 +352,7 @@ def shell(s):
     verts, faces, _ = loft([lower, upper])
     verts.append(c + tip @ V(0, 0, 0.078))
     faces += [(6 + i, 6 + (i + 1) % 6, 12) for i in range(6)]
-    part(f'pauldron-{s}', verts, faces, M['iron'], inside=c + tip @ V(0, 0, -0.08))
+    part(f'pauldron-{s}', verts, faces, M['studded'], inside=c + tip @ V(0, 0, -0.08))
     # Rivets on the shell, low on three of its faces: in front, outside and behind. Face k spans
     # points k and k + 1, from 30 + 60k to 90 + 60k degrees round from +X.
     for k in ((4, 5, 0) if s > 0 else (3, 2, 1)):
@@ -352,7 +364,7 @@ def shell(s):
             out = -out
         rivet(f'rivet-{s}-{k}', at, out, 0.027, 0.02)
     verts, faces, _ = loft([ring(0.195, 0.182, -0.145), ring(0.155, 0.15, -0.055)])
-    part(f'lame-{s}', verts, faces, M['iron'], inside=c + tip @ V(0, 0, -0.1))
+    part(f'lame-{s}', verts, faces, M['studded'], inside=c + tip @ V(0, 0, -0.1))
 
 
 # Head ----------------------------------------------------------------------------------------------
@@ -360,15 +372,23 @@ def shell(s):
 HEAD = V(0, -0.085, 0.982)  # the middle of the underside of his jaw, placed after the lean
 HEAD_SCALE = 1.15  # the head is drawn big, as Gimli's is, so it reads at game size
 
-# The skull in rings from under the jaw to the brow, as Gorbag's but broader in the jaw: the height of
+# The skull in rings from under the jaw to the crown, as Gorbag's but broader in the jaw: the height of
 # each above HEAD, then the left half of it from HEAD as (x, y): the side, the back corner, the back,
-# the front corner and the front. The helm covers it from the brow up.
+# the front corner and the front. Bare-headed, closed at TOP, under his mane.
 SKULL = [
     (0.0, (0.148, -0.03), (0.092, 0.055), 0.07, (0.13, -0.16), -0.205),  # under the jaw, jutting
     (0.075, (0.16, -0.005), (0.112, 0.09), 0.115, (0.136, -0.15), -0.186),  # the mouth
     (0.165, (0.146, 0.005), (0.112, 0.105), 0.135, (0.12, -0.115), -0.152),  # cheekbones and eyes
-    (0.245, (0.12, 0.015), (0.094, 0.105), 0.13, (0.09, -0.08), -0.1),  # brow and temples
+    (0.245, (0.13, 0.015), (0.1, 0.11), 0.138, (0.09, -0.08), -0.1),  # brow and temples
+    (0.315, (0.12, 0.025), (0.094, 0.108), 0.13, (0.07, -0.056), -0.076),  # the crown
 ]
+TOP = (0, 0.03, 0.385)
+
+
+def hair_face(band, i):
+    """Whether face i of a band of the skull is his hair: round the back from the mouth up, at his
+    temples above the brow, and all over the crown, leaving his forehead bare for the White Hand."""
+    return (band >= 1 and i < 4) or (band == 3 and i in (4, 7))
 
 
 def h(x, y, z):
@@ -379,9 +399,83 @@ def h(x, y, z):
 def head():
     with bone('head'):
         features()
-        helm()
+    mane()
     joint('neck', h(0, 0.05, 0.05))  # at the back of his skull, on his bull neck
-    joint('crown', h(0, 0.0, 0.37))
+    joint('crown', h(*TOP))
+
+
+def triangles(verts, faces):
+    """The faces as triangles of points, fanned from each face's first point."""
+    return [(Vector(verts[f[0]]), Vector(verts[f[i]]), Vector(verts[f[i + 1]]))
+            for f in faces for i in range(1, len(f) - 1)]
+
+
+def frontmost(tris, x, z):
+    """The least y of the triangles under (x, z), seen along y: the front of the head there."""
+    best = None
+    for a, b, c in tris:
+        det = (b.x - a.x) * (c.z - a.z) - (c.x - a.x) * (b.z - a.z)
+        if abs(det) < 1e-12:
+            continue
+        u = ((x - a.x) * (c.z - a.z) - (c.x - a.x) * (z - a.z)) / det
+        v = ((b.x - a.x) * (z - a.z) - (x - a.x) * (b.z - a.z)) / det
+        if u >= -1e-6 and v >= -1e-6 and u + v <= 1 + 1e-6:
+            y = a.y + u * (b.y - a.y) + v * (c.y - a.y)
+            best = y if best is None else min(best, y)
+    if best is None:
+        raise ValueError(f'nothing under ({x}, {z})')
+    return best
+
+
+# The White Hand painted across his face, in the head's measure (x across, z up from under the jaw):
+# the palm over his mouth and chin in rows of (z, half-width), the fingers spread up over his eyes and
+# brow to his hairline, each from its base to its tip with its half-width there, and the thumb out
+# along his right cheek.
+PAINT_PALM = [(0.012, 0.078), (0.05, 0.094), (0.1, 0.1), (0.142, 0.094)]
+PAINT_FINGERS = [
+    ((-0.066, 0.142), (-0.1, 0.27), 0.024, 0.017),
+    ((-0.023, 0.142), (-0.036, 0.305), 0.023, 0.018),
+    ((0.023, 0.142), (0.031, 0.31), 0.023, 0.018),
+    ((0.066, 0.142), (0.096, 0.28), 0.024, 0.017),
+]
+PAINT_THUMB = ((-0.08, 0.06), (-0.135, 0.125), 0.026, 0.018)
+PAINT_LIFT = 0.006  # how far the paint stands proud of his skin
+
+
+def paint(tris):
+    """The White Hand laid on the front of the head (the triangles `tris`)."""
+
+    def at(x, z, lift=PAINT_LIFT):
+        p = h(x, 0, z)
+        return V(p.x, frontmost(tris, p.x, p.z) - lift, p.z)
+
+    verts, faces = [], []
+    rows = []
+    for z, half in PAINT_PALM:
+        rows.append([len(verts) + k for k in range(4)])
+        verts += [at(f * half, z) for f in (-1, -1 / 3, 1 / 3, 1)]
+    for upper, lower in pairwise(rows):
+        faces += [(lower[k], lower[k + 1], upper[k + 1], upper[k]) for k in range(3)]
+    for (bx, bz), (tx, tz), bw, tw in PAINT_FINGERS + [PAINT_THUMB]:
+        along = Vector((tx - bx, tz - bz))
+        steps = max(2, round(along.length / 0.06))
+        across = Vector((-along.y, along.x)).normalized()
+        ahead = along.normalized()
+        previous = None
+        for i in range(steps + 1):
+            t = i / steps
+            cx, cz = bx + t * along.x, bz + t * along.y
+            w = bw + t * (tw - bw)
+            if i == steps:
+                verts.append(at(cx + 0.4 * w * ahead.x, cz + 0.4 * w * ahead.y))
+                faces.append((previous[0], previous[1], len(verts) - 1))
+                break
+            pair = [len(verts), len(verts) + 1]
+            verts += [at(cx - w * across.x, cz - w * across.y), at(cx + w * across.x, cz + w * across.y)]
+            if previous:
+                faces.append((previous[0], previous[1], pair[1], pair[0]))
+            previous = pair
+    part('white-hand-face', verts, faces, M['paint'], outward=V(0, -1, 0))
 
 
 def features():
@@ -391,33 +485,17 @@ def features():
                 (-front_corner[0], front_corner[1]), (0, front), front_corner]
         rings.append([h(x, y, z) for x, y in ring])
     verts, faces, bands = loft(rings)
-    face_mats = [1 if b > 0 and i % 8 < 4 else 0 for i, b in enumerate(bands)]  # hair round the back
+    face_mats = [1 if hair_face(b, i % 8) else 0 for i, b in enumerate(bands)]
     faces.append(tuple(range(8)))  # under the jaw
     face_mats.append(0)
-    part('skull', verts, faces, [M['skin'], M['hair']], face_mats, inside=h(0, -0.03, 0.14))
+    verts.append(h(*TOP))
+    last = len(verts) - 9
+    faces += [(last + i, last + (i + 1) % 8, len(verts) - 1) for i in range(8)]  # the crown
+    face_mats += [1] * 8
+    part('skull', verts, faces, [M['skin'], M['hair']], face_mats, inside=h(0, -0.01, 0.18))
+    surface = triangles(verts, faces)
 
-    def front(band):
-        tris = []
-        for i in (4, 5, 6, 7):
-            a, b = rings[band][i], rings[band][(i + 1) % 8]
-            c, d = rings[band + 1][(i + 1) % 8], rings[band + 1][i]
-            tris += [(a, b, c), (a, c, d)]
-        return tris
-
-    face, jaw = front(1), front(0)
-
-    def on(tris, x, z, lift):
-        """A point of the head at (x, z) laid `lift` proud of the surface `tris`."""
-        p = h(x, 0, z)
-        return V(p.x, on_surface(tris, p.x, p.z) - lift, p.z)
-
-    # Slanted eyes under the brow, pale so they show on his dark face.
-    for s in (-1, 1):
-        outline = ((s * 0.03, 0.125), (s * 0.1, 0.15), (s * 0.07, 0.112))
-        corners = [on(face, x, z, 0.006) for x, z in outline]
-        part(f'eye-{s}', corners, [(0, 1, 2)], M['eyes'], outward=V(0, -1, 0))
-
-    # A heavy shelf of brow, dipping in the middle in a scowl, under the rim of the helm.
+    # A heavy shelf of brow, dipping in the middle in a scowl.
     sections = [
         [h(-0.124, -0.05, 0.2), h(-0.124, -0.13, 0.182), h(-0.124, -0.07, 0.156)],
         [h(0, -0.13, 0.196), h(0, -0.205, 0.163), h(0, -0.155, 0.136)],
@@ -426,80 +504,79 @@ def features():
     verts, faces, _ = loft(sections)
     faces += [(0, 1, 2), (6, 7, 8)]
     part('brow', verts, faces, M['skin'], inside=h(0, -0.09, 0.17))
+    surface += triangles(verts, faces)
 
-    # A flat, broad nose.
+    # A flat, broad nose, painted white with the palm.
     verts = [h(0, -0.156, 0.136), h(0, -0.222, 0.092), h(0.05, -0.166, 0.084), h(-0.05, -0.166, 0.084),
              h(0, -0.18, 0.074)]
     faces = [(0, 2, 1), (0, 1, 3), (2, 4, 1), (4, 3, 1)]
-    part('nose', verts, faces, M['skin'], inside=h(0, -0.14, 0.1))
+    part('nose', verts, faces, M['paint'], inside=h(0, -0.14, 0.1))
+
+    paint(surface)
+
+    def on(x, z, lift):
+        """A point of the head at (x, z) laid `lift` proud of its front, over the paint."""
+        p = h(x, 0, z)
+        return V(p.x, frontmost(surface, p.x, p.z) - lift, p.z)
+
+    # Slanted eyes under the brow, pale so they show on his dark face.
+    for s in (-1, 1):
+        outline = ((s * 0.03, 0.125), (s * 0.1, 0.15), (s * 0.07, 0.112))
+        part(f'eye-{s}', [on(x, z, 0.012) for x, z in outline], [(0, 1, 2)], M['eyes'], outward=V(0, -1, 0))
 
     # A wide, grim mouth, turned down at the corners.
     outline = [(0.1, 0.036), (0.042, 0.058), (-0.042, 0.058), (-0.1, 0.036), (-0.042, 0.044),
                (0.042, 0.044)]
-    verts = [on(jaw, x, z, 0.005) for x, z in outline]
+    verts = [on(x, z, 0.012) for x, z in outline]
     part('mouth', verts, [(0, 1, 5), (1, 2, 4, 5), (2, 3, 4)], M['mouth'], outward=V(0, -1, 0))
+    tusks(on)
 
-    # Tusks from the lower jaw, up past the lip.
+    # Small pointed ears, through his mane.
+    for s in (-1, 1):
+        verts = [h(s * 0.15, -0.02, 0.08), h(s * 0.14, 0.08, 0.1), h(s * 0.14, 0.03, 0.17),
+                 h(s * 0.23, 0.12, 0.2)]
+        middle = sum(verts, Vector()) / 4
+        part(f'ear-{s}', verts, [(0, 2, 3), (2, 1, 3), (1, 0, 3)], M['skin'], inside=middle)
+
+
+def tusks(on):
+    """Tusks from the lower jaw, up past the lip."""
     for s in (-1, 1):
         x = s * 0.09
-        base = on(jaw, x, 0.03, 0.0)
+        base = on(x, 0.03, 0.0)
         y = (base.y - HEAD.y) / HEAD_SCALE
         verts = [h(x - 0.034, y + 0.01, 0.012), h(x + 0.034, y + 0.01, 0.012), h(x, y + 0.05, 0.008),
                  h(x + s * 0.04, y - 0.065, 0.19)]
         middle = sum(verts, Vector()) / 4
         part(f'tusk-{s}', verts, [(0, 1, 3), (1, 2, 3), (2, 0, 3)], M['bone'], inside=middle)
 
-    # Pointed ears, smaller than a Mordor orc's and swept further back, from under the helm.
-    for s in (-1, 1):
-        verts = [h(s * 0.15, -0.02, 0.08), h(s * 0.14, 0.08, 0.1), h(s * 0.14, 0.03, 0.17),
-                 h(s * 0.3, 0.17, 0.25)]
-        middle = sum(verts, Vector()) / 4  # inside the ear, which leans far out from the head
-        part(f'ear-{s}', verts, [(0, 2, 3), (2, 1, 3), (1, 0, 3)], M['skin'], inside=middle)
+
+# His mane: a long black fall from the crown down his back to below his shoulder blades, and a lock
+# either side from his temples down over the front of his shoulders, each from the head (its top,
+# on `head`) down onto his back or chest (on `spine`). Each: its path, and its radii across and deep.
+MANE_FALL = ([V(0, 0.007, 1.33), V(0, 0.115, 1.215), V(0, 0.225, 1.03), V(0, 0.25, 0.86)],
+             [(0.1, 0.06), (0.135, 0.065), (0.165, 0.05), (0.15, 0.04)], V(0, 0.235, 0.7))
+MANE_LOCK = ([V(0.15, -0.075, 1.22), V(0.195, -0.135, 1.05), V(0.19, -0.23, 0.9)],
+             [(0.04, 0.04), (0.042, 0.032), (0.036, 0.026)], V(0.18, -0.245, 0.79))
+MANE_SPLIT = 1.17  # above this height the mane follows his head
 
 
-# The helm: a tall cap of black iron in rings of eight, flat on the brow for the S-rune, over the skull
-# from the brow up. Each ring: the height above HEAD, its half-width, half-depth and centre y.
-HELM = [
-    (0.165, 0.17, 0.188, 0.0),  # the rim, over the brow
-    (0.235, 0.174, 0.19, 0.0),  # the top of the brow-band
-    (0.3, 0.15, 0.166, 0.01),  # the bowl
-    (0.345, 0.092, 0.104, 0.016),  # the crown
-]
-# A ridge along the crown from front to back, so the helm looks forged and shows from above which way
-# he faces: its front and back ends.
-RIDGE = [(0, -0.07, 0.372), (0, 0.1, 0.368)]
-# The S-rune, a zigzag of white metal on the brow-band, from its top down: (x, z) in the head's measure.
-RUNE = [(-0.044, 0.226), (0.034, 0.206), (-0.034, 0.19), (0.044, 0.17)]
-RUNE_WIDTH = 0.013
-
-
-def helm():
-    rings = [[h(p.x, p.y, z) for p in ellipse(0, cy, 0, rx, ry, 8, 22.5)] for z, rx, ry, cy in HELM]
-    verts, faces, _ = loft(rings)
-    # The crown's points are 0 and 7 on his left, 1 and 2 behind, 3 and 4 on his right and 5 and 6 in
-    # front: a gable at each end of the ridge, and a roof down each side.
-    c = (len(HELM) - 1) * 8
-    f, b = len(verts), len(verts) + 1
-    verts += [h(*p) for p in RIDGE]
-    faces += [(c + 5, c + 6, f), (c + 1, c + 2, b), (c + 6, c + 7, f), (c + 7, c, b, f), (c, c + 1, b),
-              (c + 2, c + 3, b), (c + 3, c + 4, f, b), (c + 4, c + 5, f)]
-    part('helm', verts, faces, M['iron'], inside=h(0, 0.0, 0.2))
-
-    # The rune, laid just proud of the brow-band's flat front.
-    z0, _, ry0, _ = HELM[0]
-    z1, _, ry1, _ = HELM[1]
-
-    def on_band(x, z):
-        t = (z - z0) / (z1 - z0)
-        ry = ry0 + t * (ry1 - ry0)
-        return h(x, -0.924 * ry - 0.005, z)
-
-    verts, faces = [], []
-    for k, (x, z) in enumerate(RUNE):
-        verts += [on_band(x, z + RUNE_WIDTH), on_band(x, z - RUNE_WIDTH)]
-        if k:
-            faces.append((2 * k - 2, 2 * k - 1, 2 * k + 1, 2 * k))
-    part('rune', verts, faces, M['steel'], outward=V(0, -1, 0))
+def mane():
+    with bone('spine', follows=lambda p: 'head' if p.z > MANE_SPLIT else None):
+        points, radii, end = MANE_FALL
+        bent_tube('mane', points, radii, M['hair'], n=5, phase=90, side=V(1, 0, 0), end=end)
+        # Ragged ends hanging below it.
+        for k, x in enumerate((-0.11, 0.0, 0.1)):
+            base = [V(x - 0.05, 0.25, 0.83), V(x + 0.05, 0.25, 0.83), V(x, 0.28, 0.84)]
+            tip = V(x * 1.2, 0.245, 0.66 + 0.04 * abs(k - 1))
+            verts = base + [tip]
+            part(f'mane-end-{k}', verts, [(0, 1, 3), (1, 2, 3), (2, 0, 3)], M['hair'],
+                 inside=sum(base, Vector()) / 3 + V(0, 0, 0.01))
+        for s in (-1, 1):
+            points, radii, end = MANE_LOCK
+            flip = V(s, 1, 1)
+            bent_tube(f'lock-{s}', [p * flip for p in points], radii, M['hair'], n=4, side=V(1, 0, 0),
+                      end=end * flip)
 
 
 # Shield, on his left arm ---------------------------------------------------------------------------
@@ -560,12 +637,7 @@ def boards():
     face_mats += [2] * len(STRIPS)
     part('shield', verts, faces, [M['team'], M['trim'], M['wood']], face_mats)
 
-    # Two iron straps across the boards on the back, following their curve.
-    for v in (-0.17, 0.17):
-        verts = [on_shield(u, v + dv, -0.011) for u in (-0.19, -0.07, 0.07, 0.19)
-                 for dv in (-0.024, 0.024)]
-        faces = [(2 * k, 2 * k + 1, 2 * k + 3, 2 * k + 2) for k in range(3)]
-        part('strap', verts, wind(verts, faces, outward=-forward), M['iron'])
+    # The iron straps across the back of the boards are left out, to pay for his mane.
 
     # The White Hand of Saruman, just proud of the face.
     lift = 0.009
@@ -582,39 +654,55 @@ def boards():
     part('white-hand', verts, wind(verts, faces, outward=forward), M['paint'])
 
 
-# The sword, upright in his right fist: short and broad-bladed, as the Uruk-hai's are -----------------
+# The cleaver, upright in his right fist: a heavy chopping blade, broadening to a clipped end ---------
 
 R_FIST = V(-0.44, -0.18, 0.9)
 BLADE = V(-0.07, 0.08, 1.0).normalized()  # up, a little out and back
 
+# The blade in its own plane: u from its back (in towards his head) out to the edge, and v up the haft
+# from his fist. The back is thick and the edge bevelled to nothing.
+SPINE = [(-0.055, 0.08), (-0.06, 0.5)]  # the back, from the heel to its top
+BEVEL = [(0.035, 0.08), (0.07, 0.54)]  # where the edge's bevel starts
+EDGE = [(0.075, 0.06), (0.125, 0.59)]  # the cutting edge, from the heel to the clipped end
+SPINE_T, BEVEL_T = 0.02, 0.013  # half-thickness of the back and at the bevel
 
-def sword():
+
+def cleaver_axes():
+    d = BLADE
+    across = d.cross(V(0, 1, 0)).normalized()  # out to his right, the way the edge faces
+    return d, across, across.cross(d).normalized()
+
+
+def cleaver():
     with bone('hand_r'):
         blade()
-    # Held by the grip in his fist, its point up the blade and an edge out to his right.
-    d = BLADE
-    across = d.cross(V(0, 1, 0)).normalized()
-    point = R_FIST + 0.56 * d
+    # Held by the grip in his fist, up to the clipped end, its edge out to his right.
+    d, across, _ = cleaver_axes()
+    point = R_FIST + EDGE[1][0] * across + EDGE[1][1] * d
     hold('r', R_FIST, point, point + 0.1 * across)
 
 
 def blade():
-    d = BLADE
-    across = d.cross(V(0, 1, 0)).normalized()
-    flat = across.cross(d).normalized()  # square to the flat of the blade
+    d, across, flat = cleaver_axes()
     g = R_FIST
+
+    def at(u, v, w=0.0):
+        return g + u * across + v * d + w * flat
+
     tube('grip', g - 0.08 * d, g + 0.07 * d, [(0, 0.024), (1, 0.024)], M['leather'], n=4)
     cone('pommel', g - 0.085 * d, g - 0.13 * d, 0.036, M['trim'], n=4, back=g - 0.065 * d)
-    box('guard', g + 0.08 * d, [d, across, flat], (0.018, 0.1, 0.03), M['trim'])
-    # A diamond in section, broad and swelling a little before it narrows to the point.
-    stations = [(0.09, 0.044, 0.013), (0.34, 0.054, 0.012), (0.45, 0.044, 0.009)]
-    rings = [[g + t * d + w * across, g + t * d + k * flat, g + t * d - w * across, g + t * d - k * flat]
-             for t, w, k in stations]
-    verts, faces, _ = loft(rings)
-    verts.append(g + 0.56 * d)
-    last = (len(rings) - 1) * 4
-    faces += [(last + i, last + (i + 1) % 4, len(verts) - 1) for i in range(4)]
-    part('blade', verts, faces, M['steel'], inside=nearest_on_line(g, g + d))
+    box('guard', g + 0.075 * d + 0.01 * across, [d, across, flat], (0.016, 0.085, 0.03), M['trim'])
+    verts = []
+    for (su, sv), (bu, bv) in zip(SPINE, BEVEL):
+        verts += [at(su, sv, SPINE_T), at(su, sv, -SPINE_T), at(bu, bv, BEVEL_T), at(bu, bv, -BEVEL_T)]
+    verts += [at(*EDGE[0]), at(*EDGE[1])]
+    # 0-3: the heel's back (front, back) and bevel (front, back); 4-7 the same at the top; 8, 9 the
+    # edge at the heel and at the clipped end.
+    cheeks = [(0, 2, 6, 4), (1, 3, 7, 5)]
+    edges = [(2, 8, 9, 6), (3, 8, 9, 7)]
+    walls = [(0, 4, 5, 1), (4, 6, 9, 7, 5), (0, 2, 8, 3, 1)]
+    faces = wind(verts, cheeks + edges + walls, inside=at(0.02, 0.3))
+    part('cleaver', verts, faces, [M['steel'], M['iron']], [1, 1, 0, 0, 1, 0, 1])
 
 
 # Arms ----------------------------------------------------------------------------------------------
@@ -652,13 +740,13 @@ def arms():
     grip = on_shield(0, 0, -0.072)
     arm('left', left, grip, left + V(0.1, 0.12, -0.35), SHIELD_TURN @ V(0, 0, 1),
         SHIELD_TURN @ V(0, -1, 0))
-    # The sword arm holds the blade up beside him, the elbow down and back.
+    # The cleaver arm holds the blade up beside him, the elbow down and back.
     arm('right', right, R_FIST, right + V(-0.12, 0.2, -0.3), BLADE)
 
 
 # His clips (../clips.py): the Orcs' idle and run, as Gorbag's (gorbag.py), the shield held up as he
-# runs; a forehand slash with the broad sword, and for his cast (Bred for war) a brace behind the
-# shield thrust up before his face. Falling, he lays his shield down before him and holds his sword
+# runs; a forehand slash with the cleaver, and for his cast (Bred for war) a brace behind the
+# shield thrust up before his face. Falling, he lays his shield down before him and holds his cleaver
 # upright beside him, rather than slumping over the shield he would fall into.
 CLIPS = fit({
     'idle': ('ready', {'seconds': 2.0, 'crouch': 0.06}),
@@ -689,7 +777,7 @@ def build(horn=None):
     lean(new_objects(before), PIVOT, LEAN)
     head()
     shield()
-    sword()
+    cleaver()
     arms()
     return Rig(clips=CLIPS)
 

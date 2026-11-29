@@ -4,18 +4,24 @@ The 1★ Legolas (legolas.py) with one piece in place of his own quiver, the qui
 that came with the bow Galadriel gave him, "With it went a quiver of arrows" (The Fellowship of the
 Ring, II 8). It is longer and wider than his own, in the grey of the Galadhrim, with three bands and a
 rim of `trim`, and full: a sheaf of arrows stands out of its mouth above his right shoulder. From
-behind it crosses his cloak from his left hip to his shoulder; from in front its arrows fan out beside
-his head. The bow is the read of his 3★ model (legolas-3.py), so the gear leaves it as it is.
+behind it crosses his back from his left hip to his shoulder, between his twin knives; from in front
+its arrows fan out beside his head. The bow is the read of his 3★ model (legolas-3.py), so the gear
+leaves it as it is.
 
-Everything else is as at 1★: the team colour on his short Lórien cloak and the baldric across his
-chest, and `trim` on his fittings: the leaf clasp, the baldric's buckle and the collars at the bow's
+It lies along his own quiver's line, longer at both ends, so his knives flank it as they flank his
+own. Main hung it 2 cm further out to his right at its foot and 4 cm at its mouth, which, with the
+knives his 1★ model now carries either side of his quiver, swallowed his right knife, sheath and
+handle.
+
+Everything else is as at 1★: the team colour on his tunic and the baldric across his chest, and
+`trim` on his fittings: the baldric's buckle, the guards of his knives and the collars at the bow's
 grip, and now the quiver's bands and rim.
 
 It is rigged as the 1★ is: this script imports legolas.py, builds him with this quiver in place of
 his own, bound to his spine as his own is (legolas.build()), and finishes him with the 1★'s rig, so
 he has the same bones and clips and moves as he does at 1★ (../README.md, Gear models). His shot
-fetches a fresh arrow from where his own quiver's mouth is, which is inside this one, below its
-mouth, so his clips are the 1★'s key for key.
+fetches a fresh arrow from where his own quiver's mouth is, which is inside this one, 10 cm below
+its mouth, so his clips are the 1★'s key for key.
 
     blender --background --factory-startup --python-exit-code 1 --python legolas-2.py [-- <out.glb>]
 
@@ -28,7 +34,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import GEAR_BUDGET, V, finish, frame, loft, material, part, segment, tube  # noqa: E402
+from kit import GEAR_BUDGET, finish, frame, loft, material, part, segment, tube  # noqa: E402
 
 legolas = importlib.import_module('legolas')  # the 1★ model, which this one is with his gear
 M = legolas.M  # his materials, made as he builds
@@ -41,8 +47,10 @@ QUIVER = 0x7D8070  # the grey of the Galadhrim
 # The quiver that came with Galadriel's bow, "a quiver of arrows" (The Fellowship of the Ring, II 8),
 # in place of his own: longer and wider, in the grey of the Galadhrim, banded with trim and full of
 # arrows. It hangs on his back from his left hip to above his right shoulder, so its arrows stand up
-# beside his head. Built upright, before his body turns, as his own quiver is.
-QUIVER_FOOT, QUIVER_TOP = V(0.085, 0.236, 0.72), V(-0.2, 0.19, 1.27)
+# beside his head: on his own quiver's line, between his knives, 8 cm longer at its foot and 10 cm at
+# its mouth. Built upright, before his body turns, as his own quiver is.
+ALONG = (legolas.QUIVER_TOP - legolas.QUIVER_FOOT).normalized()
+QUIVER_FOOT, QUIVER_TOP = legolas.QUIVER_FOOT - 0.08 * ALONG, legolas.QUIVER_TOP + 0.1 * ALONG
 QUIVER_RADII = 0.056, 0.072  # at the foot and the mouth
 QUIVER_BANDS = 0.12, 0.5, 0.86  # how far up it each band is
 # The arrows in it, fanned out of the mouth: across, other way across and how far each leans.

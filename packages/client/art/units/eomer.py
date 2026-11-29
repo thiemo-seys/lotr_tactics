@@ -3,11 +3,15 @@
 Built like Gimli (gimli.py), the reference: every form a low-segment shape or a hand-placed set of
 vertices, shaded flat. The horse reads first, the shared one from ../mounts.py: a compact,
 deep-chested dun with a long head, a crest of dark mane and a sweeping tail, one foreleg raised,
-ready to charge, and nose to tail inside the hex. On it Éomer sits tall in a mail shirt with his
-ash spear upright: a Man, his head about a quarter of his height, under a tall helm with a long
-white horse-tail plume, his flaxen hair long. The team colour is his cloak and the horse's
-saddle-cloth and breast strap, seen from the front, from behind and from above; everything else is
-muted green, gold and earth.
+ready to charge, and nose to tail inside the hex. On it Éomer, Marshal of the Riddermark, sits tall in
+dark scale armour, rows of scales down his breast, with his ash spear upright: a Man, his head about
+a quarter of his height. His helm is tall and round-shouldered on a band of gold, with a ridged nasal
+down over his nose, broad cheek guards to his jaw and a neck guard flared at the back, and from a
+socket on its crown springs a long, full crest of white horsehair, arcing back over the helm and
+falling to his shoulder blades, where it frays into strands. His dark-blond hair falls long from
+under it and his jaw is dark with stubble. The team colour is his cloak and the horse's saddle-cloth
+and breast strap, seen from the front, from behind and from above; everything else is muted green,
+gold and earth.
 
 He is the reference rider (../rig.py, ../clips.py): he and his horse are one model on one armature,
 the horse rigged by horse() with bones of its own (mount_...) and his hips hanging from its body, so
@@ -15,14 +19,14 @@ he rides it. His feet keep to the stirrups and his hands to the spear and the re
 follow the horse's head and his hand. His clips are the library's mounted ones: the horse stands
 with a foreleg raised, gallops a stride a hex, tosses its head as he stabs down with the spear,
 rises and slams down under a harder stab for his cast (Spear thrust), hangs its head when stunned,
-goes down with him, and rears when they win. To bend, his legs are a thigh and a shin and his mail
-a skirt on his hips and a chest on his spine, split at rings they already had, so they cost no
+goes down with him, and rears when they win. To bend, his legs are a thigh and a shin and his scale
+shirt a skirt on his hips and a chest on his spine, split at rings they already had, so they cost no
 triangles; nor do the horse's jointed legs.
 
-His fittings, the belt buckle, the helm's band, the spear's socket and the horse's browband, use
-`trim`, which the client colours iron, silver or gold by star level (docs/viewer-spec.md section 4,
-"Star levels"). His 2★ model is eomer-2.py, which imports this script and builds him with its
-shield on his left arm (build()), and his 3★ model eomer-3.py.
+His fittings, the belt buckle, the helm's band, the crest's socket, the spear's socket and the
+horse's browband, use `trim`, which the client colours iron, silver or gold by star level
+(docs/viewer-spec.md section 4, "Star levels"). His 2★ model is eomer-2.py, which imports this script
+and builds him with its shield on his left arm (build()), and his 3★ model eomer-3.py.
 
     blender --background --factory-startup --python-exit-code 1 --python eomer.py [-- <out.glb>]
 
@@ -43,7 +47,6 @@ from kit import (  # noqa: E402
     BOOTS,
     EYES,
     LEATHER,
-    MAIL,
     MOUNTED_BUDGET,
     STEEL,
     V,
@@ -70,7 +73,9 @@ from rig import Rig, hold, joint  # noqa: E402
 COAT = 0xA8845A  # his horse, a dun
 POINTS = 0x3B2F27  # the dun's dark mane, tail and lower legs
 SKIN = 0xDDA684
-HAIR = 0xD8C38E  # flaxen
+HAIR = 0xB08A4A  # dark blond
+STUBBLE = 0x8E6A4E  # the stubble on his jaw: his skin, darkened
+SCALE = 0x4A4A44  # his dark scale armour
 PLUME = 0xE6E1D4  # the white horse-tail on his helm
 BLAZE = 0xE6E1D4  # the white blaze down the horse's face, the same white
 TUNIC = 0x5A6B44  # the green of Rohan, muted
@@ -82,7 +87,8 @@ def make_materials():
     M.update(
         team=team_material(),
         steel=material('steel', STEEL, roughness=0.5, metallic=0.1),
-        mail=material('mail', MAIL, roughness=0.8, metallic=0.05),
+        scale=material('scale', SCALE, roughness=0.6, metallic=0.1),
+        stubble=material('stubble', STUBBLE, roughness=0.9),
         skin=material('skin', SKIN, roughness=0.85),
         hair=material('hair', HAIR, roughness=0.9),
         plume=material('plume', PLUME, roughness=0.9),
@@ -176,7 +182,7 @@ LEAN = 6  # degrees his body above the saddle leans forward, into the charge
 PIVOT = V(0, 0.05, 0.80)
 LEANING = Matrix.Translation(PIVOT) @ Matrix.Rotation(math.radians(LEAN), 4, 'X') @ Matrix.Translation(-PIVOT)
 
-# The mail shirt as a barrel of octagons: z, half-width, half-depth and centre y. It is in two
+# The scale shirt as a barrel of octagons: z, half-width, half-depth and centre y. It is in two
 # pieces, which bend at the belt: the skirt and the belt on his hips, and the chest on his spine,
 # from a ring inside the belt (WAIST) up to his neck.
 TORSO = [
@@ -190,7 +196,7 @@ CHEST = [
     (1.175, 0.20, 0.118, 0.05),  # shoulders
     (1.245, 0.072, 0.068, 0.06),  # neck
 ]
-TORSO_BANDS = [0, 1]  # mail, then the belt
+TORSO_BANDS = [0, 1]  # scale, then the belt
 PELVIS, WAIST = V(0, 0.05, 0.80), V(0, 0.05, 0.94)
 
 
@@ -199,15 +205,40 @@ def torso():
     verts, faces, bands = loft(rings)
     face_mats = [TORSO_BANDS[b] for b in bands]
     with bone('hips'):
-        part('skirt', verts, faces, [M['mail'], M['leather']], face_mats, inside=lambda c: V(0, 0.05, c.z))
+        part('skirt', verts, faces, [M['scale'], M['leather']], face_mats, inside=lambda c: V(0, 0.05, c.z))
         axes = [V(0, -1, 0), V(1, 0, 0), V(0, 0, 1)]
         box('buckle', V(0, -0.072, 0.94), axes, (0.016, 0.04, 0.034), M['trim'], 0.8)
     rings = [ellipse(0, cy, z, rx, ry, 8, 22.5) for z, rx, ry, cy in CHEST]
     verts, faces, _ = loft(rings)
     with bone('spine'):
-        part('chest', verts, faces, M['mail'], inside=lambda c: V(0, 0.05, c.z))
+        part('chest', verts, faces, M['scale'], inside=lambda c: V(0, 0.05, c.z))
+        # Rows of scales down his breast between the edges of his cloak, each lying proud of the
+        # chest at its point, so the rows catch the light.
+        for row, z in enumerate((1.07, 1.03, 0.99)):
+            for k in range(4):
+                x0, x1 = -0.1 + 0.05 * k, -0.05 + 0.05 * k
+                a, b = V(x0, chest_front(x0, z) - 0.002, z), V(x1, chest_front(x1, z) - 0.002, z)
+                xm = (x0 + x1) / 2
+                tip = V(xm, chest_front(xm, z - 0.045) - 0.01, z - 0.045)
+                part(f'scale-{row}-{k}', [a, b, tip], [(0, 1, 2)], M['scale'], outward=V(0, -1, 0))
     joint('pelvis', PELVIS)
     joint('waist', WAIST)
+
+
+def chest_front(x, z):
+    """The y of the front of his chest (CHEST, octagons with corners at 22.5 + 45k degrees) at x and
+    z: its flat front face, or the face beside it."""
+    for (z0, rx0, ry0, cy0), (z1, rx1, ry1, cy1) in zip(CHEST, CHEST[1:]):
+        if z0 <= z <= z1:
+            t = (z - z0) / (z1 - z0)
+            rx, ry, cy = rx0 + t * (rx1 - rx0), ry0 + t * (ry1 - ry0), cy0 + t * (cy1 - cy0)
+            c, s = math.cos(math.radians(67.5)), math.sin(math.radians(67.5))
+            edge = c * rx  # the front face's half-width; beyond it, the face to 22.5 degrees from the side
+            if abs(x) <= edge:
+                return cy - s * ry
+            f = (abs(x) - edge) / (s * rx - edge)
+            return cy - (s + f * (c - s)) * ry
+    raise ValueError(f'no chest at {z}')
 
 
 # His legs astride the horse: thighs forward and down along the saddle, boots hanging straight.
@@ -241,7 +272,7 @@ def rider_legs():
         joint(f'toe_{side}', heel + 0.08 * Vector(axes[0]).normalized())
 
 
-# Arms: short sleeves of mail, the tunic at the elbow, leather bracers, big fists. The right hand
+# Arms: short sleeves of scale, the tunic at the elbow, leather bracers, big fists. The right hand
 # holds the spear upright beside him; the left holds the reins over the withers.
 R_SHOULDER, R_ELBOW = V(-0.225, 0.05, 1.15), V(-0.30, 0.06, 0.975)
 R_WRIST, R_FIST = V(-0.305, -0.075, 0.99), V(-0.305, -0.128, 0.995)
@@ -253,7 +284,7 @@ SPEAR = V(-0.04, -0.3, 0.95).normalized()  # upright, leaning forward a little
 def arm(side, shoulder, elbow, wrist, fist, fist_up):
     s = side[0]
     with bone(f'upper_arm_{s}'):
-        tube(f'sleeve-{side}', shoulder, elbow, [(0, 0.078), (1.12, 0.064)], M['mail'])
+        tube(f'sleeve-{side}', shoulder, elbow, [(0, 0.078), (1.12, 0.064)], M['scale'])
     with bone(f'forearm_{s}'):
         forearm = [(-0.2, 0.058), (0.3, 0.068), (1.0, 0.06)]
         tube(f'forearm-{side}', elbow, wrist, forearm, [M['tunic'], M['leather']], [0, 1])
@@ -311,28 +342,24 @@ def features():
         verts = [V(x, on_surface(plate, x, z) - 0.005, z) for x, z in corners]
         part(f'eye-{s}', verts, [(0, 1, 2)], M['eyes'], outward=V(0, -1, 0))
 
-    # A straight nose from under the brow to its tip.
-    top, tip = V(0, -0.104, 1.398), V(0, -0.142, 1.33)
-    left, right, under = V(-0.026, -0.108, 1.334), V(0.026, -0.108, 1.334), V(0, -0.116, 1.322)
-    verts = [top, tip, left, right, under]
-    part('nose', verts, [(0, 2, 1), (0, 1, 3), (2, 4, 1), (4, 3, 1)], M['skin'], inside=V(0, -0.08, 1.36))
+    # No nose of his own: the helm's nasal (helm()) comes down over it and stands in for it.
 
-    # Stern brows: a bar under the brim, lower in the middle.
+    # Stern brows: a bar under the brim, lower in the middle, where it ducks back behind the nasal.
     sections = [
-        [V(x, -0.072, 1.414 + dz), V(x, -0.11, 1.398 + dz), V(x, -0.078, 1.384 + dz)]
-        for x, dz in ((-0.088, 0.0), (0, -0.008), (0.088, 0.0))
+        [V(x, -0.072, 1.414 + dz), V(x, y, 1.398 + dz), V(x, -0.078, 1.384 + dz)]
+        for x, dz, y in ((-0.088, 0.0, -0.11), (0, -0.008, -0.098), (0.088, 0.0, -0.11))
     ]
     verts, faces, _ = loft(sections)
     faces += [(0, 1, 2), (6, 7, 8)]
     part('brows', verts, faces, M['hair'], inside=V(0, -0.06, 1.39))
 
-    # A short fair beard along the jaw.
-    upper = [V(-0.099, -0.036, 1.335), V(-0.068, -0.083, 1.283), V(0, -0.105, 1.258), V(0.068, -0.083, 1.283),
-             V(0.099, -0.036, 1.335)]
-    lower = [V(-0.088, -0.022, 1.275), V(-0.056, -0.078, 1.228), V(0, -0.1, 1.204), V(0.056, -0.078, 1.228),
-             V(0.088, -0.022, 1.275)]
+    # Stubble along the jaw, just proud of it.
+    upper = [V(-0.1, -0.036, 1.335), V(-0.066, -0.08, 1.285), V(0, -0.1, 1.262), V(0.066, -0.08, 1.285),
+             V(0.1, -0.036, 1.335)]
+    lower = [V(-0.09, -0.026, 1.28), V(-0.054, -0.07, 1.236), V(0, -0.09, 1.214), V(0.054, -0.07, 1.236),
+             V(0.09, -0.026, 1.28)]
     verts, faces, _ = loft([upper, lower], closed=False)
-    part('beard', verts, faces, M['hair'], inside=lambda c: V(0, 0.0, c.z + 0.02))
+    part('stubble', verts, faces, M['stubble'], inside=lambda c: V(0, 0.0, c.z + 0.02))
 
 
 # A tall helm of eight facets, round-shouldered, on a brass band: z and radius from the brim up.
@@ -350,23 +377,51 @@ def helm():
     face_mats += [1] * 8
     part('helm', verts, faces, [M['trim'], M['steel']], face_mats, inside=V(0, HEAD_Y, 1.42))
 
-    # Cheek-guards hanging from the brim beside his face.
+    # Broad cheek guards hanging from the brim down to his jaw, standing a little off his face.
     for s in (-1, 1):
-        verts = [V(s * 0.121, -0.065, 1.405), V(s * 0.121, 0.055, 1.405), V(s * 0.11, 0.035, 1.3),
-                 V(s * 0.106, -0.052, 1.3)]
-        part(f'cheek-guard-{s}', verts, [(0, 1, 2, 3)], M['steel'], outward=V(s, 0, 0))
+        verts = [V(s * 0.126, -0.078, 1.402), V(s * 0.127, 0.062, 1.402), V(s * 0.124, 0.04, 1.29),
+                 V(s * 0.114, -0.02, 1.25), V(s * 0.112, -0.074, 1.28)]
+        part(f'cheek-guard-{s}', verts, [(0, 1, 2, 3, 4)], M['steel'], outward=V(s, 0, 0))
+
+    # The nasal, the mark of his helm in the films: a ridged bar of steel from the band down over his
+    # nose, lying close along his face so it stays on the middle of it from any side. It costs what the
+    # nose did, which it hides.
+    top_l, top_r, top_ridge = V(-0.02, -0.097, 1.432), V(0.02, -0.097, 1.432), V(0, -0.106, 1.432)
+    bot_l, bot_r, bot_ridge = V(-0.015, -0.124, 1.306), V(0.015, -0.124, 1.306), V(0, -0.137, 1.3)
+    part('nasal', [top_l, top_ridge, top_r, bot_l, bot_ridge, bot_r], [(0, 1, 4, 3), (1, 2, 5, 4)], M['steel'],
+         outward=V(0, -1, 0))
+
+    # A neck guard flared out from the back of the brim.
+    back = [math.radians(a) for a in (20, 55, 90, 125, 160)]
+    brim = [V(0.124 * math.cos(a), HEAD_Y + 0.124 * math.sin(a), 1.402) for a in back]
+    flare = [V(0.146 * math.cos(a), HEAD_Y + 0.156 * math.sin(a), 1.335) for a in back]
+    verts, faces, _ = loft([brim, flare], closed=False)
+    part('neck-guard', verts, faces, M['steel'], inside=V(0, HEAD_Y, 1.42))
+
+    # The socket of trim the crest rises from, on the top of the helm.
+    rings = [ellipse(0, HEAD_Y + 0.012, z, 0.024, 0.03, 4, 45) for z in (1.6, 1.64)]
+    verts, faces, _ = loft(rings)
+    faces.append((4, 5, 6, 7))
+    part('crest-socket', verts, faces, M['trim'], inside=V(0, HEAD_Y + 0.012, 1.62))
 
 
 def plume():
-    # The white horse-tail springs from the crest, arcs back and falls down his back.
-    joints = [V(0, HEAD_Y, 1.61), V(0, 0.09, 1.665), V(0, 0.17, 1.655), V(0.005, 0.245, 1.575),
-              V(0.01, 0.28, 1.45), V(0.012, 0.28, 1.33)]
-    radii = [(0.024, 0.02), (0.036, 0.028), (0.046, 0.032), (0.05, 0.032), (0.046, 0.03), (0.036, 0.026)]
-    limb('plume', joints, radii, M['plume'], n=4, phase=0, side=V(1, 0, 0), tip=V(0.012, 0.265, 1.21))
+    # The long white horsehair crest springs up from its socket, arcs back over the top of the helm and
+    # falls, broad and full, down his back to his shoulder blades, fraying into strands at its end.
+    joints = [V(0, HEAD_Y + 0.012, 1.63), V(0, 0.095, 1.675), V(0, 0.175, 1.645), V(0.004, 0.235, 1.56),
+              V(0.008, 0.265, 1.44), V(0.012, 0.28, 1.31), V(0.014, 0.28, 1.19)]
+    radii = [(0.026, 0.024), (0.05, 0.045), (0.066, 0.058), (0.072, 0.062), (0.07, 0.058), (0.064, 0.05),
+             (0.052, 0.04)]
+    limb('plume', joints, radii, M['plume'], n=5, phase=90, side=V(1, 0, 0), tip=V(0.014, 0.27, 1.1))
+    for k, x in enumerate((-0.048, 0.0, 0.048)):  # strands hanging from its frayed end
+        top = V(0.014 + x, 0.3 - 0.012 * abs(x) / 0.048, 1.21)
+        end = top + V(0.6 * x, -0.01, -0.13 - abs(x))
+        part(f'plume-strand-{k}', [top + V(-0.018, 0, 0), top + V(0.018, 0, 0), end], [(0, 1, 2)], M['plume'],
+             outward=V(0, 1, 0))
 
 
 def hair():
-    # Long flaxen hair from under the helm down over his cloak, in locks.
+    # Long dark-blond hair from under the helm down over his cloak, in locks.
     def level(z, rx, ry, cy, angles, zs=None):
         return [V(rx * math.cos(math.radians(a)), cy + ry * math.sin(math.radians(a)), zs[i] if zs else z)
                 for i, a in enumerate(angles)]
@@ -385,13 +440,6 @@ def hair():
         verts.append(mid + 0.02 * V(mid.x, mid.y - 0.05, 0).normalized() - V(0, 0, 0.07))
         faces.append((start + i, start + i + 1, len(verts) - 1))
     part('hair', verts, faces, M['hair'], inside=lambda c: V(0, 0.0, c.z))
-
-    # A braid from under each cheek-guard down over the front of his cloak, so his fair hair shows
-    # from the front too.
-    for s in (-1, 1):
-        joints = [V(s * 0.105, -0.01, 1.35), V(s * 0.143, -0.112, 1.2), V(s * 0.146, -0.15, 1.085)]
-        limb(f'braid-{s}', joints, [0.024, 0.027, 0.024], M['hair'], n=3, phase=90 * s,
-             tip=V(s * 0.14, -0.152, 1.03))
 
 
 # Team colour: his cloak, a mantle over the shoulders and a cape down his back ---------------------

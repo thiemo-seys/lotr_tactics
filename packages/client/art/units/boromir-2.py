@@ -4,12 +4,13 @@ The 1★ Boromir (boromir.py) plus one piece, his helm, which the books give him
 when Aragorn, Legolas and Gimli lay him in the boat at Parth Galen, "his helm they set beside him"
 (The Two Towers, III 1). It is a helm of Gondor, plain and high-crowned, without the sea-bird wings
 of the Guards of the Citadel: a tall faceted bowl of steel on a brow band of `trim`, low over his
-brow and lower behind, with a neck-guard flaring over his hair. It turns his head from dark hair to
-bright steel, seen from behind as well as from the front.
+brow and lower behind, with a neck-guard flaring over his hair. It turns the top of his head from
+light-brown hair to bright steel, seen from behind as well as from the front, his hair falling from
+under it to his shoulders and his auburn beard below it.
 
-Everything else is as at 1★: the team colour on his mantle and cloak, and `trim` on his fittings: the
-shield's rim and boss, the horn's tip and bands, the sword's guard and pommel, the baldric's mount
-and the belt buckle.
+Everything else is as at 1★: the team colour on his cloak, under its collar of fur, and `trim` on his
+fittings: the shield's rim and boss, the horn's tip and bands, the sword's guard and pommel, the
+baldric's mount and the belt buckle.
 
 It is rigged as the 1★ is: this script imports boromir.py, builds him with the helm over his hair,
 bound to his head as the hair is (boromir.build()), and finishes him with the 1★'s rig, so he has the

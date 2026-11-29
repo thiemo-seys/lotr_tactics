@@ -5,12 +5,12 @@ The 1★ Frodo (frodo.py) plus one piece, the staff Faramir gave him in Ithilien
 (The Two Towers, IV 7, "Journey to the Cross-roads"): a stout staff of polished wood, shod with iron,
 with a carven head through which runs a plaited thong of leather, cut down to a hobbit's height and
 newly shod, and made of lebethron, the fair tree beloved of the woodwrights of Gondor. He holds it in
-his free left hand beside him, so it rises above his curls: beside the cloak from behind, and beside
-him from the front.
+his free left hand beside him, so it rises above his curls, beside him from the front and from
+behind.
 
-Everything else is as at 1★: the team colour on his cloak, and `trim` on his fittings: the staff's
-iron shoe and the collar under its head, Sting's cross-guard and pommel, the setting behind the leaf
-clasp, the belt buckle and the waistcoat's buttons.
+Everything else is as at 1★: the team colour on his waistcoat, between the fronts of his jacket,
+and `trim` on his fittings: the staff's iron shoe and the collar under its head, Sting's cross-guard
+and pommel, the belt buckle and the waistcoat's buttons.
 
 It is rigged as the 1★ is: this script imports frodo.py, builds him with the staff in his left fist,
 bound to his hand as the fist is (frodo.build()), and finishes him with the 1★'s rig, so he has the
@@ -58,7 +58,7 @@ STAFF_WOOD = 0x9C7449  # the staff's polished wood, lighter than his curls so it
 # how far it reaches below the fist and above it. Main drew it upright and planted on the ground, a
 # metre long, with his arm moved in to hold it; on the 1★'s arm, out to his side, the clips swing it
 # about with his free hand: low as he sways dazed (stun), where a planted foot went 12 cm into the
-# ground, up behind his head as he ducks into his cloak (cast), and across him as he falls (death).
+# ground, up behind his head as he ducks (cast), and across him as he falls (death).
 # So it is 0.75 long, its foot held 0.2 below his fist, clear of the ground, and its top 0.55 above,
 # still over his curls; and it leans out a little and back, so that as he ducks it rises over his
 # head and not through it.

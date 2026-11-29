@@ -3,15 +3,17 @@ section 4, "Star levels").
 
 The 1★ Gorbag (gorbag.py) plus one piece, an orc-helm of Minas Morgul, like the orc-helms in the
 Tower of Cirith Ungol (The Return of the King, VI 1): a close-fitting cap of crude iron on a band of
-`trim`, with a beak-like nose-guard and the pale moon of Morgul on its brow. His scalp-lock comes out
-through its crown, bound in its ring, and his ears through its sides. Everything else is as at 1★:
+`trim`, with a beak-like nose-guard and the pale moon of Morgul on its brow. It covers his scarred
+bald crown, his ears come out through its sides, and the scar through his right eye and the ends of
+his patchy wisps show below it. Everything else is as at 1★: the pale grey skin and the scrap armour,
 the team colour on his ragged cowl and his loincloth, and `trim` on his other fittings, the quiver's
 bands, the belt buckle, the vambraces' bands and the ferrules of the bow's grip.
 
-It is rigged as the 1★ is: this script imports gorbag.py, builds him with the helm on his head in
-place of the scalp-lock, bound to his head as the lock is and turned with it on his neck
-(gorbag.build()), and finishes him with the 1★'s rig, so he has the same bones and clips and moves as
-he does at 1★ (../README.md, Gear models).
+It is rigged as the 1★ is: this script imports gorbag.py, builds him with the helm on his head,
+bound to his head as his skull is and turned with it on his neck (gorbag.build()), and finishes him
+with the 1★'s rig, so he has the same bones and clips and moves as he does at 1★ (../README.md, Gear
+models). It is the helm as main drew it, without the scalp-lock main brought out through its crown,
+since the 1★ Gorbag is bald and has none.
 
     blender --background --factory-startup --python-exit-code 1 --python gorbag-2.py [-- <out.glb>]
 
@@ -37,8 +39,8 @@ HEAD_SCALE = gorbag.HEAD_SCALE
 
 # The helm in rings from its rim up, each the outline of the skull at the temples (SKULL's last ring)
 # grown round its middle by a factor: the factor, then the height of the side, the back corner, the
-# back, the front corner and the front. It sits on his brow in front and comes down over his mane
-# behind; its lowest band, between the first two rings, is `trim`.
+# back, the front corner and the front. It sits on his brow in front and comes down over the back of
+# his skull behind; its lowest band, between the first two rings, is `trim`.
 OUTLINE = [(0.118, 0.015), (0.092, 0.105), (0, 0.13), (-0.092, 0.105), (-0.118, 0.015), (-0.088, -0.08),
            (0, -0.1), (0.088, -0.08)]
 OUTLINE_MIDDLE = (0, 0.015)
@@ -60,8 +62,8 @@ def helm_ring(grow, heights):
 
 
 def helm():
-    """The helm, as main drew it, called inside the 1★'s `with bone('head'):` in place of his
-    scalp-lock, so all of it is on his head and turns with it."""
+    """The helm, as main drew it but for the scalp-lock, called inside the 1★'s `with bone('head'):`
+    after his skull, so all of it is on his head and turns with it."""
     rings = [helm_ring(grow, heights) for grow, heights in HELM]
     verts, faces, bands = loft(rings)
     face_mats = [HELM_BANDS[b] for b in bands]
@@ -90,12 +92,6 @@ def helm():
         corners = [(s * 0.006, 0.008), (s * 0.024, 0.01), (s * 0.014, -0.006)]
         verts = [centre + 0.009 * out + HEAD_SCALE * (x * across + z * up) for x, z in corners]
         part(f'helm-moon-eye-{s}', verts, [(0, 1, 2)], M['eyes'], outward=out)
-
-    # His scalp-lock comes out through its crown, bound in its ring, swept back.
-    root = [h(0.032, 0.03, 0.375), h(0, 0.075, 0.37), h(-0.032, 0.03, 0.375), h(0, -0.015, 0.375)]
-    verts = root + [h(0, 0.23, 0.5)]
-    part('scalp-lock', verts, [(i, (i + 1) % 4, 4) for i in range(4)], M['hair'], inside=h(0, 0.03, 0.37))
-    gorbag.lock_ring(root, verts[4])
 
 
 def main():

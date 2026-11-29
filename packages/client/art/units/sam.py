@@ -2,34 +2,32 @@
 of Gimli, the reference model (gimli.py, docs/viewer-spec.md section 4), and of Frodo's family
 (frodo.py): the same build, round face, curls and big bare feet.
 
-From the books rather than the films: Frodo's gardener, a sturdy, plain-spoken hobbit, the stoutest
-of the four, sun-browned, with sandy-brown curls. He carries the heaviest pack of the Company, with
-the cooking gear inside and a coil of the grey elven rope of Lórien strapped on top. He has a short
-sword from the Barrow-downs but no shield, so he guards with what he has: the broader of his two
-pans, raised in his left hand like a buckler, its black iron bottom to the enemy, and the sword
-upright in his right. He stands square on his big bare feet, planted to hold his ground. A working
-hobbit: no waistcoat, a linen shirt with its sleeves rolled to the elbows and the pack's straps over
-it.
+After the films' costume design, as the gardener of Bag End setting out: a sturdy, plain-spoken
+hobbit, the stoutest of the four, sun-browned, with sandy curls. He wears a cream linen shirt with its
+sleeves rolled to the elbows and a waistcoat over it, and no cloak. He carries the heaviest pack of
+the four, with the cooking gear inside, a coil of grey rope strapped on top and his gardener's straw
+hat tied to its back. He has a short sword but no shield, so he guards with what he has: the broader
+of his two pans, raised in his left hand like a buckler, its black iron bottom to the enemy, and the
+sword upright in his right. He stands square on his big bare feet, planted to hold his ground.
 
 Hobbit proportions, as Frodo's, a little broader: 0.88 to the top of his curls, the head a third of
-that, the roundest belly of the four. The team colour is his elven cloak: its cowl round his
-shoulders, seen from the front and above, clasped at the throat with a green leaf; the hood, thrown
-back and bunched at his nape over the pack; and the cloak hanging from his shoulders under the pack to
-above his knees. From behind, as the near side is seen, his sandy curls show above the hood, the pack
-and its rope in the middle of the cloak, and the pan and the sword either side.
+that, the roundest belly of the four. The team colour is his waistcoat, from the belt to his
+shoulders, seen from the front between the pack's straps and from above, with the shirt's open
+collar round his neck. From behind, as the near side is seen, his sandy curls show above the pack,
+the straw hat and the rope on it, and the pan and the sword either side.
 
 He is rigged as Frodo is (frodo.py, the Hobbits' reference rig): every part bound to the bone it moves
 with, his joints marked as the parts round them are built, and his body in two pieces that meet at
 the belt, which costs no triangles; his legs and arms already bend at the knee cuffs and the rolled
-sleeves. His cloak, held to his back by the pack, moves with his spine. His clips (../clips.py) run
-and stand as Frodo's do; he chops with the sword, and for his cast, Loyal, braces behind the pan
-thrust up before him.
+sleeves. He has the 16 bones: the pack sits against his back and moves with his spine, its straps
+lying over his shoulders and down the waistcoat, and the hat with it. His clips (../clips.py) run and
+stand as Frodo's do; he chops with the sword, and for his cast, Loyal, braces behind the pan thrust up
+before him.
 
-His fittings, the sword's cross-guard and pommel, the setting behind the leaf clasp, the buckles on
-the pack's straps and the buckle that fastens its flap, use `trim`, which the client colours iron,
-silver or gold by star level (docs/viewer-spec.md section 4, "Star levels"). His 2★ model is
-sam-2.py, which imports this script and builds him with the hood of his cloak drawn up over his
-head in place of the hood thrown back (build()), and his 3★ model sam-3.py.
+His fittings, the sword's cross-guard and pommel, the buckles on the pack's straps and the buckle
+that fastens its flap, use `trim`, which the client colours iron, silver or gold by star level
+(docs/viewer-spec.md section 4, "Star levels"). His 2★ model is sam-2.py, which imports this script
+and builds him in the grey-green cloak of Lórien (build()), and his 3★ model sam-3.py.
 
     blender --background --factory-startup --python-exit-code 1 --python sam.py [-- <out.glb>]
 
@@ -43,6 +41,7 @@ from itertools import pairwise
 
 import bpy
 from mathutils import Matrix
+from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from kit import (  # noqa: E402
@@ -71,15 +70,15 @@ from rig import Rig, hold, joint  # noqa: E402
 
 # Sam's own colours (sRGB); the rest come from the kit.
 SKIN = 0xDCA27D  # sun-browned, a gardener's
-HAIR = 0xA67D4F  # sandy brown, on his head and the tops of his feet
-BROWS = 0x6B4A2F  # darker than his curls, so they show on his sun-browned face
-SHIRT = 0xD6CAAB  # unbleached linen
+HAIR = 0xC4A066  # sandy curls, on his head and the tops of his feet
+BROWS = 0x8A6A40  # darker than his curls, so they show on his sun-browned face
+SHIRT = 0xE8E2D2  # cream linen
+STRAW = 0xDECB8E  # the hat, paler than his curls
 BREECHES = 0x5F5944  # drab wool
 CANVAS = 0x93805C  # the pack
-ROPE = 0xA4A39A  # the grey elven rope of Lórien
+ROPE = 0xA4A39A  # the coil of grey rope on the pack
 IRON = 0x474543  # the pan, black iron
 BLADE = 0xCED3D6  # plain bright steel
-LEAF = 0x6D8A4F  # the clasp, a green leaf of Lórien
 MOUTH = 0x6A4434  # a dark line, not red
 
 M = {}  # materials by name, made once the scene is reset
@@ -92,6 +91,7 @@ def make_materials():
         hair=material('hair', HAIR, roughness=0.9),
         brows=material('brows', BROWS, roughness=0.9),
         shirt=material('shirt', SHIRT, roughness=0.9),
+        straw=material('straw', STRAW, roughness=0.95),
         breeches=material('breeches', BREECHES, roughness=0.9),
         leather=material('leather', LEATHER, roughness=0.85),
         canvas=material('canvas', CANVAS, roughness=0.9),
@@ -99,7 +99,6 @@ def make_materials():
         iron=material('iron', IRON, roughness=0.6, metallic=0.1),
         steel=material('steel', BLADE, roughness=0.4, metallic=0.1),
         trim=trim_material(),  # fittings, recoloured by star
-        leaf=material('leaf', LEAF, roughness=0.6),
         eyes=material('eyes', EYES, roughness=0.6),
         mouth=material('mouth', MOUTH, roughness=0.8),
     )
@@ -202,7 +201,7 @@ def legs():
 
 # Octagons from the seat of his breeches to the shoulders: z, half-width, half-depth and centre y.
 # Stouter than Frodo: the belly the widest, standing well out in front over the belt. In two pieces,
-# as Frodo's, which bend at the belt: the breeches and the belt on his hips, and the shirt on his
+# as Frodo's, which bend at the belt: the breeches and the belt on his hips, and the waistcoat on his
 # spine, from inside the belt (WAIST) up.
 TORSO = [
     (0.215, 0.138, 0.112, 0.015),  # the seat of his breeches
@@ -213,8 +212,10 @@ TORSO_BANDS = [0, 1]  # breeches, belt
 CHEST = [
     (0.295, 0.166, 0.14, -0.004),  # inside the belt
     (0.405, 0.206, 0.186, -0.044),  # the round belly
-    (0.535, 0.138, 0.104, 0.0),  # shoulders, under the cowl, open above
+    (0.535, 0.138, 0.104, 0.0),  # shoulders
+    (0.585, 0.066, 0.062, -0.006),  # the shirt's collar, round his neck
 ]
+CHEST_BANDS = [0, 0, 1]  # the waistcoat (the livery) to his shoulders, then the shirt's open collar
 PELVIS, WAIST = V(0, 0.005, 0.26), V(0, -0.006, 0.305)
 
 
@@ -225,9 +226,10 @@ def torso():
     with bone('hips'):
         part('torso', verts, faces, [M['breeches'], M['leather']], face_mats, inside=lambda c: V(0, -0.01, c.z))
     rings = [ellipse(0, cy, z, rx, ry, 8, 22.5) for z, rx, ry, cy in CHEST]
-    verts, faces, _ = loft(rings)
+    verts, faces, bands = loft(rings)
+    face_mats = [CHEST_BANDS[b] for b in bands]
     with bone('spine'):
-        part('chest', verts, faces, M['shirt'], inside=lambda c: V(0, -0.01, c.z))
+        part('chest', verts, faces, [M['team'], M['shirt']], face_mats, inside=lambda c: V(0, -0.01, min(c.z, 0.56)))
     with bone('head'):
         tube('neck', V(0, 0.005, 0.55), V(0, -0.015, 0.64), [(0, 0.052), (1, 0.05)], M['skin'])
     joint('pelvis', PELVIS)
@@ -481,67 +483,41 @@ def blade(fist):
     return guard + SWORD_LENGTH * SWORD, -width
 
 
-# Team colour: the elven cloak ---------------------------------------------------------------------
+# The straw hat, tied to the back of his pack ------------------------------------------------------
+
+# The middle of the brim, on the back of the pack below the coil, hung there by its cord: low enough
+# that as he lays himself forward to die (`knees`) the hat ends under four fifths of his height, at
+# 0.67; with its middle up by the coil, it stood 0.75 tall there.
+HAT_AT = V(0.04, 0.342, 0.55)
+HAT_OUT = V(0.2, 1, 0.15).normalized()  # the way the crown points, out from the pack, nearly flat to it
+HAT_BRIM, HAT_CROWN, HAT_HIGH = 0.17, 0.08, 0.065  # the brim's radius, the crown's and its height
+HAT_POINTS = 9
 
 
-def cowl():
-    # The cowl round his neck and over his shoulders, eight points round from his left (+X); it
-    # rises behind the neck and dips in front to the clasp.
-    neck_z = [0.61, 0.622, 0.63, 0.622, 0.61, 0.595, 0.582, 0.595]
-    neck = ellipse(0, 0.01, 0, 0.094, 0.088, 8, 0, neck_z)
-    dome = ellipse(0, 0.008, 0, 0.18, 0.152, 8, 0, [z - 0.036 for z in neck_z])
-    shoulder_z = [0.52, 0.54, 0.55, 0.54, 0.52, 0.505, 0.498, 0.505]
-    shoulder = ellipse(0, 0.004, 0, 0.238, 0.19, 8, 0, shoulder_z)
-    hem = ellipse(0, 0.0, 0, 0.228, 0.196, 8, 0, [z - 0.045 for z in shoulder_z])
-    verts, faces, _ = loft([hem, shoulder, dome, neck])
-    part('cowl', verts, faces, M['team'], inside=V(0, 0.01, 0.45))
+def hat():
+    out = HAT_OUT
+    u = out.cross(V(0, 0, 1)).normalized()
+    w = out.cross(u)
+    n = HAT_POINTS
 
-    # The clasp at his throat, a leaf, its two halves folded along the midrib.
-    y = -0.1
-    verts = [V(0, y, 0.592), V(0.022, y, 0.569), V(0, y, 0.545), V(-0.022, y, 0.569),
-             V(0, y - 0.008, 0.569)]
-    part('clasp', verts, [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)], M['leaf'], inside=V(0, 0, 0.56))
-    # Its setting, a rim of metal round the leaf.
-    y += 0.004
-    verts = [V(0, y, 0.602), V(0.031, y, 0.569), V(0, y, 0.535), V(-0.031, y, 0.569)]
-    part('clasp-setting', verts, [(0, 1, 2, 3)], M['trim'], outward=V(0, -1, 0))
+    def ring(radius, lift, droop=0.0):
+        points = []
+        for i in range(n):
+            a = math.tau * (i + 0.5) / n
+            d = math.cos(a) * u + math.sin(a) * w
+            points.append(HAT_AT + radius * d + (lift - droop * (1 + math.sin(a)) / 2) * out)
+        return points
 
-
-def hood_thrown_back():
-    # The hood, thrown back: caught between his back and the pack, it bunches up at his nape over
-    # the top of the pack. Its edge from his right round the nape to his left, its crest along the
-    # pack's front edge, and its point lying on the pack.
-    a, g, b = V(-0.112, 0.07, 0.598), V(0, 0.1, 0.645), V(0.112, 0.07, 0.598)
-    c, e, d = V(-0.112, 0.176, 0.604), V(0, 0.165, 0.69), V(0.112, 0.176, 0.604)
-    f = V(0, 0.208, 0.632)
-    verts = [a, g, b, c, e, d, f]
-    faces = [(0, 1, 4, 3), (1, 2, 5, 4), (3, 4, 6), (4, 5, 6)]
-    part('hood', verts, faces, M['team'], inside=V(0, 0.12, 0.57))
-
-
-# The cloak from under the cowl to above his knees, close over his back under the pack, in three
-# folds, the hem lowest in the middle. Each level: z in the middle and at the edges, half-width,
-# half-depth, centre y, how far short of the sides it stops (degrees) and how deep the folds are.
-CAPE = [
-    (0.53, 0.51, 0.205, 0.158, 0.012, -8, 0.0),
-    (0.4, 0.41, 0.224, 0.17, 0.012, 4, 0.014),
-    (0.222, 0.255, 0.244, 0.184, 0.024, 10, 0.026),
-]
-CAPE_POINTS = 7
-
-
-def cape():
-    rings = []
-    for middle, edge, rx, ry, cy, spread, fold in CAPE:
-        ring = []
-        for i in range(CAPE_POINTS):
-            a = math.radians(spread + (180 - 2 * spread) * i / (CAPE_POINTS - 1))
-            k = 1 + (fold / ry if i % 2 else 0)
-            z = edge + (middle - edge) * math.sin(a) ** 2
-            ring.append(V(k * rx * math.cos(a), cy + k * ry * math.sin(a), z))
-        rings.append(ring)
-    verts, faces, _ = loft(rings, closed=False)
-    part('cape', verts, faces, M['team'], inside=lambda c: V(0, 0, c.z))
+    # The brim, flat against the pack and its edge turned a little up and away, then the crown, flat
+    # on top.
+    rings = [ring(HAT_BRIM, 0.012, 0.0), ring(HAT_CROWN, 0.0), ring(0.9 * HAT_CROWN, HAT_HIGH)]
+    verts, faces, _ = loft(rings)
+    faces.append(tuple(range(2 * n, 3 * n)))
+    part('hat', verts, faces, M['straw'], inside=lambda c: HAT_AT - 0.02 * out if (c - HAT_AT).dot(out) < 0.02
+         else HAT_AT + 0.02 * out)
+    # Its band round the crown.
+    band = loft([ring(1.02 * HAT_CROWN, 0.008), ring(0.98 * HAT_CROWN, 0.024)])
+    part('hat-band', band[0], band[1], M['leather'], inside=HAT_AT + 0.016 * out)
 
 
 # The pack ----------------------------------------------------------------------------------------
@@ -602,24 +578,48 @@ def pack():
 
     part('coil', verts, faces, M['rope'], inside=core)
 
-    # The straps from the top of the pack over his shoulders, down the cowl and under his arms.
-    for s in (-1, 1):
-        path = [V(s * 0.1, 0.188, 0.612), V(s * 0.11, -0.03, 0.618), V(s * 0.122, -0.15, 0.535),
-                V(s * 0.142, -0.168, 0.455), V(s * 0.18, -0.13, 0.41)]
-        verts = []
-        for p in path:
-            verts += [p + V(-0.02, 0, 0), p + V(0.02, 0, 0)]
-        faces = [(2 * k, 2 * k + 1, 2 * k + 3, 2 * k + 2) for k in range(len(path) - 1)]
-        part(f'strap-{s}', verts, faces, M['leather'], inside=V(s * 0.05, 0.0, 0.45))
-        middle = path[2].lerp(path[3], STRAP_BUCKLE)
-        buckle(f'strap-buckle-{s}', middle, path[3] - path[2], V(0, -1, 0.15))
-
     # The buckle that fastens the flap, at its point on the back of the pack.
     buckle('flap-buckle', V(0, down[0] + 0.002, point + 0.026), V(0, 0, 1), V(0, 1, 0))
 
 
-STRAP_BUCKLE = 0.45  # how far down the strap from the cowl to the belly its buckle is
+# The straps, from the top of the pack over his shoulders and down the waistcoat to under his arms:
+# where each runs on his left (+X), from inside the front of the pack, which sits against his back,
+# over the top of his shoulder and down his chest to the side of his belly, mirrored on his right. All
+# but the first point lie on his chest, STRAP_LIFT off it, with the strap's edges.
+STRAP = [V(0.095, 0.11, 0.582), V(0.104, -0.012, 0.565), V(0.113, -0.078, 0.524), V(0.132, -0.138, 0.455),
+         V(0.17, -0.155, 0.4)]
+STRAP_HALF, STRAP_LIFT = 0.02, 0.005  # half its width, and how far it stands off the waistcoat
+STRAP_BUCKLE = 0.45  # how far down the strap from his shoulder to his chest its buckle is
 BUCKLE = 0.026, 0.022  # half-width and half-height of a buckle
+
+
+def on_chest(tree, p, lift):
+    """The nearest point to p on the chest, `lift` out from it, and the chest's outward normal there."""
+    at, normal, _, _ = tree.find_nearest(p)
+    if normal.dot(V(at.x, at.y, 0)) < 0:
+        normal = -normal
+    return at + lift * normal, normal
+
+
+def straps():
+    rings = [ellipse(0, cy, z, rx, ry, 8, 22.5) for z, rx, ry, cy in CHEST]
+    verts, faces, _ = loft(rings)
+    tree = BVHTree.FromPolygons(verts, faces)
+    for s in (-1, 1):
+        path = [V(s * p.x, p.y, p.z) for p in STRAP]
+        middle = [path[0]] + [on_chest(tree, p, STRAP_LIFT)[0] for p in path[1:]]
+        verts = [path[0] - V(STRAP_HALF, 0, 0), path[0] + V(STRAP_HALF, 0, 0)]
+        for k in range(1, len(middle)):
+            ahead = middle[min(k + 1, len(middle) - 1)] - middle[k - 1]
+            normal = on_chest(tree, middle[k], 0)[1]
+            across = ahead.cross(normal).normalized()
+            if across.x < 0:
+                across = -across
+            verts += [on_chest(tree, middle[k] + d * STRAP_HALF * across, STRAP_LIFT)[0] for d in (-1, 1)]
+        faces = [(2 * k, 2 * k + 1, 2 * k + 3, 2 * k + 2) for k in range(len(path) - 1)]
+        part(f'strap-{s}', verts, faces, M['leather'], inside=V(s * 0.05, 0.0, 0.45))
+        at = middle[2].lerp(middle[3], STRAP_BUCKLE)
+        buckle(f'strap-buckle-{s}', at, middle[3] - middle[2], on_chest(tree, at, 0)[1])
 
 
 def buckle(name, centre, along, out):
@@ -634,7 +634,7 @@ def buckle(name, centre, along, out):
     part(name, verts, [(0, 1, 2, 3)], M['trim'], outward=out)
 
 
-# Where his head turns, at the top of the cowl's collar, and the top of his curls.
+# Where his head turns, at the top of the shirt's collar, and the top of his curls.
 NECK, CROWN = V(0, 0.0, 0.585), V(0, -0.006, 0.876)
 
 # His clips (../clips.py): a Hobbit's run and stance, as Frodo's, the pan held up as he runs, as a
@@ -655,11 +655,16 @@ RIG = Rig(
 )
 
 
-def build(hood=None):
+# The pack's rings, flap and coil, and the hat, are drawn where the pack sat over the cloak he used to
+# wear; with nothing between, it sits against his back, moved forward by PACK_IN at its bottom and by
+# PACK_TIP more at its top, which leans in to his shoulders.
+PACK_IN, PACK_TIP = 0.045, 0.025
+
+
+def build(cloak=None):
     """Makes him in a fresh scene, every part bound to its bone and his joints marked, and returns
-    the rig to finish() him with. His 2★ model (sam-2.py) passes the hood of his cloak drawn up as
-    `hood`, a function that makes it over his curls, before he leans; he wears it bound to his head,
-    in place of the hood thrown back on his spine."""
+    the rig to finish() him with. His 2★ model (sam-2.py) passes its cloak as `cloak`, a function that
+    makes it on his spine, round his shoulders and under the pack, before he leans."""
     reset()
     make_materials()
     legs()
@@ -668,17 +673,18 @@ def build(hood=None):
     with bone('head'):
         head()
         hair()
-        if hood is not None:
-            hood()
     joint('neck', NECK)
     joint('crown', CROWN)
-    # The cloak is held to his back by the pack, so it moves with his spine, as the pack does.
     with bone('spine'):
-        cowl()
-        if hood is None:
-            hood_thrown_back()
-        cape()
+        before = set(bpy.context.scene.objects)
         pack()
+        hat()
+        for obj in set(bpy.context.scene.objects) - before:
+            for v in obj.data.vertices:
+                v.co.y -= PACK_IN + PACK_TIP * (v.co.z - 0.3) / 0.3
+        straps()
+    if cloak is not None:
+        cloak()
     pan()
     sword()
     lean([o for o in bpy.context.scene.objects if o not in lower], HIPS, LEAN)

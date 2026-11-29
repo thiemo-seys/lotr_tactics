@@ -1,17 +1,28 @@
 """Grishnákh, the Orc: a Burglar of Mordor, his 2★ model, with his gear (docs/viewer-spec.md section
 4, "Star levels").
 
-The 1★ Grishnákh (grishnakh.py), in the same crouch with his long knife and curved dagger, plus one
-piece, a bandolier of knives for a knife-fighter. A broad leather strap is slung over his left
-shoulder and across his hump to under his right arm, over the team-colour cape, and three more knives
-ride in it across his back in dark sheaths, their hilts up towards his neck, ready to his hand. From
-behind, as the near side is seen, the strap and the row of knives cross the cape; from in front,
-their hilts rise beyond his hood. Their guards and pommels, like his other fittings, use `trim`.
+The 1★ Grishnákh (grishnakh.py), lanky and pale in the same crouch with his long knife and curved
+dagger, plus one piece, a bandolier of knives for a knife-fighter. A broad leather strap is slung
+over his left shoulder, over the team-colour cape, and down across his bare chest to under his right
+arm, laid over the left strap of his harness there, so his chest still shows two straps crossed;
+across his back it rides higher, over the cape, and three more knives ride in it there in dark
+sheaths, their hilts up towards his neck, ready to his hand. From behind, as the near side is seen,
+the strap and the row of knives cross the cape; from in front, the broad strap crosses his chest and
+the hilts rise behind his left shoulder. Their guards and pommels, like his other fittings, use
+`trim`.
 
 It is rigged as the 1★ is: this script imports grishnakh.py, builds him with the bandolier laid on
-his upright body over the cape and hunched with it (grishnakh.build()), all of it bound to his spine
-as the cape and the jerkin it lies on are, and finishes him with the 1★'s rig, so he has the same
-bones and clips and moves as he does at 1★ (../README.md, Gear models).
+his upright body over the harness and the cape, hunched and drawn out with them (grishnakh.build()),
+all of it bound to his spine as the chest, the harness and the cape it lies on are, and finishes him
+with the 1★'s rig, so he has the same bones and clips and moves as he does at 1★ (../README.md, Gear
+models).
+
+Main drew the bandolier on the hooded, broad-shouldered Grishnákh, its strap round him in one tilted
+loop over the jerkin and the closed cape. The 1★ now goes bare-chested under a harness of two crossed
+straps, which a strap on main's line would have run beside, a few centimetres off the left one, and
+his cape is open in front. So in front the strap follows the harness's left strap, over it, and only
+across his back does it rise, as main's did, to carry the knives over the cape; and the knives are
+built a fifth shorter, since lanky() draws them out a quarter taller with him.
 
     blender --background --factory-startup --python-exit-code 1 --python grishnakh-2.py [-- <out.glb>]
 
@@ -33,25 +44,38 @@ from kit import GEAR_BUDGET, V, bent_tube, bone, box, cone, finish, part, tube  
 
 grishnakh = importlib.import_module('grishnakh')  # the 1★ model, which this one is with its gear
 M = grishnakh.M  # its materials, made as it builds
-CAPE_HEM_Z = grishnakh.CAPE_HEM_Z
 
 
 # The gear for 2 stars: a bandolier of knives ------------------------------------------------------
 #
-# Built on the upright body, as the cape it lies on is, and hunched with it. The strap runs round him
-# in a tilted loop, high over his left shoulder and low under his right arm, laid on whatever is
-# outermost there: over the cape across his back and his chest, and under it at his right side, where
-# it passes below the cape's hem. The knives ride in it across his back, square to it, their hilts
-# up towards his neck: the hunch turns them to face the camera behind him, and their hilts reach up
-# beyond his hood for the camera in front. All of it lies above his belt, on the jerkin and the cape,
-# so it rides his spine with them.
+# Built on the upright body, as the harness and the cape it lies on are, and hunched and drawn out with
+# them. The strap runs round him high over his left shoulder and low under his right arm, laid on
+# whatever is outermost there: over the cape where it is above the cape's hem, and over his bare chest
+# and the harness's left strap, whose line it keeps, where it isn't. Across his back it rises higher
+# than the harness's strap, which goes under the cape there, so it lies on the cape. The knives ride
+# in it across his back, square to it, their hilts up towards his neck: the hunch turns them to face
+# the camera behind him. All of it lies above his belt, on his chest and the cape, so it rides his
+# spine with them.
 
-STRAP_Z, STRAP_RISE = 0.735, 0.09  # the height of the strap's middle, and how far it rises to his left
+STRAP_RISE = 0.1  # how far higher than the harness's left strap it rides across the middle of his back
 STRAP_WIDTH, STRAP_LIFT = 0.072, 0.012  # its width, and how far it stands off what it lies on
 STRAP_STATIONS = 16  # points round the loop, every 22.5 degrees from his left
-KNIVES = [62, 90, 118]  # where the knives ride in it, in degrees round from his left (90 is behind)
-SHEATH = 0.13  # how far each sheath reaches below the strap's middle
-GRIP = 0.09  # the length of each knife's grip, above its guard
+KNIVES = [65, 90, 115]  # where the knives ride in it, in degrees round from his left (90 is behind)
+SHEATH = 0.105  # how far each sheath reaches below the strap's middle, before lanky() draws it out
+GRIP = 0.075  # the length of each knife's grip, above its guard, before lanky() draws it out
+
+
+def strap_z(degrees):
+    """The height of the strap's middle at `degrees` round from his left: the harness's left strap,
+    rising by up to STRAP_RISE across his back."""
+    a = math.radians(degrees)
+    return grishnakh.HARNESS_Z + grishnakh.HARNESS_TILT * math.cos(a) + STRAP_RISE * max(math.sin(a), 0.0) ** 2
+
+
+def hem_at(degrees):
+    """The height of the cape's hem at `degrees` round from his left, as cape() places its points."""
+    _, _, _, _, front_z, back_z = grishnakh.CAPE[0]
+    return front_z + (1 + math.sin(math.radians(degrees))) / 2 * (back_z - front_z)
 
 
 def surface(objects):
@@ -73,32 +97,24 @@ def lay(tree, at, out):
     return hit, (normal if normal.dot(out) > 0 else -normal)
 
 
-def hem_at(degrees):
-    """The height of the cape's hem at `degrees` round from his left, between its eight points."""
-    k = ((degrees - 22.5) % 360) / 45
-    i = int(k)
-    return CAPE_HEM_Z[i % 8] + (CAPE_HEM_Z[(i + 1) % 8] - CAPE_HEM_Z[i % 8]) * (k - i)
-
-
 def strap_point(trees, degrees):
     """The middle of the strap at `degrees` round from his left, lifted off what it lies on, and the
     way out there."""
     a = math.radians(degrees)
-    z = STRAP_Z + STRAP_RISE * math.cos(a)
+    z = strap_z(degrees)
     tree = trees['under'] if z < hem_at(degrees) + 0.01 else trees['over']
     hit, normal = lay(tree, V(0, 0.03, z), V(math.cos(a), math.sin(a), 0))
     return hit + STRAP_LIFT * normal, normal
 
 
 def bandolier():
-    """The bandolier, as main drew it, called inside the 1★'s build after the cape, before the hunch.
-    Main laid it on the 1★'s torso in one piece; rigged, the torso is the breeches and belt on his hips
-    and the jerkin on his spine from a ring inside the belt, so it is laid on both, which are the same
-    surface where the strap and the sheaths lie."""
+    """The bandolier, called inside the 1★'s build after the harness and the cape, before the hunch.
+    It is laid on his bare chest and belt, the breeches on his hips and the chest on his spine from a
+    ring inside the belt, which are one surface where it lies, and on the harness's straps."""
     objects = bpy.data.objects
-    torso = [objects['breeches'], objects['jerkin']]
-    trees = {'over': surface(torso + [objects['cape']]), 'under': surface(torso)}
-    with bone('spine'):  # on the jerkin and the cape, which ride his spine
+    body = [objects['breeches'], objects['chest'], objects['strap-left'], objects['strap-right']]
+    trees = {'over': surface(body + [objects['cape']]), 'under': surface(body)}
+    with bone('spine'):  # on the chest, the harness and the cape, which ride his spine
         stations = [strap_point(trees, 360 * k / STRAP_STATIONS) for k in range(STRAP_STATIONS)]
         verts, faces = [], []
         n = len(stations)

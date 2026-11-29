@@ -6,9 +6,9 @@ shields", The Two Towers, III 2), its boss overlaid with gold like those of the 
 Meduseld (III 6). It is strapped on the forearm whose hand keeps the reins and turned out to his
 left: its face, painted the muted green of Rohan, and its `trim` boss show from the front, and its
 leather back inside the `trim` rim, bound over the edge, shows past his cape from behind. The face is
-plain, leaving the white horse on green to the royal banner of his 3★ (eomer-3.py). His other
-fittings, the belt buckle, the helm's band, the spear's socket and the horse's browband, are `trim`
-too.
+plain, leaving the white horse on green to the royal banner of his 3★ (eomer-3.py), and it stands
+out against his dark scale armour. His other fittings, the belt buckle, the helm's band, the crest's
+socket, the spear's socket and the horse's browband, are `trim` too.
 
 It is rigged as the 1★ is: this script imports eomer.py, builds him and his horse with the shield on
 his left forearm, bound to it (eomer.build()), and finishes them with the 1★'s rig, so they have the

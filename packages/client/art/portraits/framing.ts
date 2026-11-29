@@ -6,15 +6,17 @@ import type { UnitId } from '@lotr-tactics/sim';
  * and `shift` moves it to the right. Each is in lengths of the model's torso, as render.ts frames it.
  */
 export const PORTRAIT_FRAMING: Partial<Record<UnitId, { zoom?: number; lift?: number; shift?: number }>> = {
-  // Orcs that hunch carry their heads low and forward of their hips.
+  // Orcs that hunch carry their heads low and forward of their hips; the lanky Grishnákh and the
+  // upright Lurtz less so.
   gorbag: { lift: -0.1 },
-  grishnakh: { lift: -0.25 },
-  lurtz: { lift: -0.15 },
+  grishnakh: { lift: -0.1 },
+  lurtz: { lift: -0.05 },
   ugluk: { lift: -0.25 },
   gothmog: { lift: -0.2 },
   // Sharku rides a warg, low and leaning.
   sharku: { lift: -0.3 },
-  sauron: { lift: -0.2 },
-  // Treebeard is tall from his crown of leaves to his beard.
-  treebeard: { zoom: 1.25, lift: -0.25 },
+  // Sauron's helm has spikes built into its crown.
+  sauron: { lift: -0.1 },
+  // Treebeard is tall from his crown of branches to his beard.
+  treebeard: { zoom: 1.35, lift: -0.2 },
 };
