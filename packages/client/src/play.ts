@@ -18,7 +18,7 @@ import { renderLobby, renderMenu } from './play/menu.js';
 import { renderBanner, renderCouncil, renderGiftOffer, renderOver } from './play/panels.js';
 import { renderResults } from './play/results.js';
 import { ShopBar } from './play/shop-bar.js';
-import { renderPlayers, renderTraits } from './play/side-panels.js';
+import { renderPlayers, renderTraits, toggleGifts } from './play/side-panels.js';
 import { renderViewingBar } from './play/viewing-bar.js';
 import { portraitUrls } from './portraits.js';
 import { FightScene } from './scene.js';
@@ -155,6 +155,8 @@ onTouch((kind, press) => {
   } else lastTap = press;
 }, 10);
 shopToggle.addEventListener('click', () => drawer.toggle());
+const giftsToggle = element('gifts-toggle');
+giftsToggle.addEventListener('click', () => giftsToggle.setAttribute('aria-expanded', String(toggleGifts())));
 
 // Menu and lobby
 
@@ -350,6 +352,10 @@ function render(now: number): void {
   if (shopToggle.getAttribute('aria-expanded') !== String(drawerOpen)) shopToggle.setAttribute('aria-expanded', String(drawerOpen));
   toggle(leftColumn, 'resting', !shopping);
   show(leftColumn, inGame);
+  // The compact layout's button for the person's Gifts, at the end of the strip, with how many they have.
+  const gifts = inGame ? flow.shownView().me.gifts.length : 0;
+  show(giftsToggle, gifts > 0);
+  setText(giftsToggle.querySelector('.gifts-count')!, String(gifts));
   show(playersPanel, inGame);
   show(traitsPanel, inGame && (planning || step.kind === 'council' || step.kind === 'fight'));
   toggle(document.body, 'in-game', inGame);
