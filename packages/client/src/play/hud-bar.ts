@@ -60,7 +60,7 @@ export class HudBar {
     const me = () => flow.shownView().me;
     setTip(this.pill('hp'), () => {
       const view = flow.shownView();
-      return textTip('Health', ...healthLines(view.me, view.players, view, flow.lastTaken()));
+      return textTip('Health', ...healthLines(view.me, view, flow.lastTaken()));
     });
     setTip(this.pill('gold'), () => {
       const view = flow.shownView();
