@@ -2,34 +2,35 @@
 5), in the Faceted style of Gimli, the reference model (gimli.py, docs/viewer-spec.md section 4), and
 of Frodo's family (frodo.py).
 
-From the books rather than the films: a sensible, bold hobbit of Buckland, with chestnut curls and
-no beard, in breeches and a jerkin over a linen shirt, and no shoes, for his feet are big and
-thatched on top with curling hair. His blade is the one from the Barrow-downs, made by the Men of
-Westernesse: long and leaf-shaped, damasked with serpent-forms in red and gold, kept here to steel
-with gold inlay, so that nothing but the team colour is red. It is the blade that
-wounds the Witch-king. He holds it low and forward in a knife-fighter's crouch, his feet wide, his
-left foot forward and his left hand up before him as a guard.
+After the films' costume design, as he is at home in the Shire: a sensible, bold hobbit of Buckland,
+with light-brown curls and no beard, in breeches, a green jacket open over a cream shirt and a
+knotted scarf, and no shoes, for his feet are big and thatched on top with curling hair. He wears no
+cloak. His blade is the one from the Barrow-downs, made by the Men of Westernesse: long and
+leaf-shaped, damasked with serpent-forms in red and gold, kept here to steel with gold inlay, so that
+nothing but the team colour is red. It is the blade that wounds the Witch-king. He holds it low and
+forward in a knife-fighter's crouch, his feet wide, his left foot forward and his left hand up before
+him as a guard.
 
 Hobbit proportions, as Frodo's: 0.88 standing and lower in the crouch, the head a third of the
-height, a round belly and feet bigger than life. Told apart from the other hobbits by his chestnut
-hair, his green Buckland jerkin, the long leaf-shaped blade and the low, wide crouch. The team colour
-is his short cloak, thrown back off his shoulders to free his arms, with its hood bunched on his
-upper back under his curls, and his scarf, wound round his neck with its ends down his chest. From
-behind, as the near side is seen, his curls show above the cloak, the long blade beside it and his
-green jerkin, his legs and his feet below it.
+height, a round belly and feet bigger than life. Told apart from the other hobbits by his green
+jacket, the scarf, the long leaf-shaped blade and the low, wide crouch. The team colour is the scarf:
+wound round his neck, knotted at his throat on his left with its short end down his chest, and its
+long end flung back over his left shoulder and down his back. From behind, as the near side is seen,
+his curls show above it, the scarf's long end down the middle of his green jacket, the long blade
+beside him, and his legs and his feet below.
 
 He is rigged as Frodo is (frodo.py, the Hobbits' reference rig): every part bound to the bone it moves
-with, and his joints marked as the parts round them are built, so they ride his crouch, the nod of
-his head and the swing of his cloak with them. His body is two pieces that meet at the belt, and each
-sleeve two at the elbow, which costs no triangles. His cloak and its hood swing on a bone of their
-own from the collar. His clips (../clips.py) run and stand as Frodo's do; he slashes with the
-barrow-blade, and for his cast, Barrow-blade, lunges and stabs.
+with, and his joints marked as the parts round them are built, so they ride his crouch and the nod of
+his head with them. His body is two pieces that meet at the belt, and each sleeve two at the elbow,
+which costs no triangles. He has 17 bones: the 16 and a `cape` from the back of his collar, on which
+the scarf's long end swings down his back. His clips (../clips.py) run and stand as Frodo's do; he
+slashes with the barrow-blade, and for his cast, Barrow-blade, lunges and stabs.
 
-His fittings, the blade's cross-guard and pommel, the belt buckle and the two round brooches that
-pin the cloak's corners at his shoulders, use `trim`, which the client colours iron, silver or gold
-by star level (docs/viewer-spec.md section 4, "Star levels"); the gold damask on the blade is
-decoration and stays gold. His 2★ model is merry-2.py, which imports this script and builds him
-with a small round shield on his guard hand (build()), and his 3★ model merry-3.py.
+His fittings, the blade's cross-guard and pommel, the belt buckle and the two buttons down the
+jacket's edge, use `trim`, which the client colours iron, silver or gold by star level
+(docs/viewer-spec.md section 4, "Star levels"); the gold damask on the blade is decoration and stays
+gold. His 2★ model is merry-2.py, which imports this script and builds him with a small round shield
+on his guard hand (build()), and his 3★ model merry-3.py.
 
     blender --background --factory-startup --python-exit-code 1 --python merry.py [-- <out.glb>]
 
@@ -57,6 +58,7 @@ from kit import (  # noqa: E402
     finish,
     lean,
     loft,
+    lump,
     material,
     nearest_on_line,
     nearest_on_polyline,
@@ -71,13 +73,14 @@ from rig import Rig, hold, joint  # noqa: E402
 
 # Merry's own colours (sRGB); the rest come from the kit.
 SKIN = 0xE0AA85  # a hobbit's, warm
-HAIR = 0x8A522E  # chestnut, warmer and lighter than Frodo's dark brown
-SHIRT = 0xD8CDB2  # unbleached linen
-JERKIN = 0x5B6A3E  # Buckland green, olive rather than bottle green
+HAIR = 0x8A6A44  # light brown, as in the films
+SHIRT = 0xE8E2D2  # cream linen
+JACKET = 0x4F6B3A  # a green jacket
 BREECHES = 0x6B5843  # brown wool
 GOLD = 0xC49A45  # the gold damask on the barrow-blade
 BLADE = 0xCED3D6  # bright steel, with no glow
 MOUTH = 0x6A4434  # a dark line, not red
+BROWS = 0x6E4F30  # darker than his curls, so they show
 
 M = {}  # materials by name, made once the scene is reset
 
@@ -88,7 +91,7 @@ def make_materials():
         skin=material('skin', SKIN, roughness=0.85),
         hair=material('hair', HAIR, roughness=0.9),
         shirt=material('shirt', SHIRT, roughness=0.9),
-        jerkin=material('jerkin', JERKIN, roughness=0.9),
+        jacket=material('jacket', JACKET, roughness=0.9),
         breeches=material('breeches', BREECHES, roughness=0.9),
         leather=material('leather', LEATHER, roughness=0.85),
         steel=material('steel', BLADE, roughness=0.4, metallic=0.1),
@@ -96,6 +99,7 @@ def make_materials():
         trim=trim_material(),  # fittings, recoloured by star
         eyes=material('eyes', EYES, roughness=0.6),
         mouth=material('mouth', MOUTH, roughness=0.8),
+        brows=material('brows', BROWS, roughness=0.9),
     )
 
 
@@ -104,7 +108,7 @@ HIPS = V(0, 0, 0.18)  # the pivot of the lean, lower than Frodo's: his knees are
 DROP = 0.035  # how far the upper body, built for hips at 0.215, comes down to them
 NOD = 15  # degrees the head tips back against the lean, to keep his eyes on the enemy
 NECK = V(0, -0.005, 0.55)  # the pivot of the nod, upright
-SWING = 10  # degrees the cloak hangs back from the collar, as he leans
+SWING = 10  # degrees the scarf's long end hangs back from the collar, as he leans
 
 
 def lerp(a, b, t):
@@ -224,17 +228,17 @@ def legs():
 
 # Body --------------------------------------------------------------------------------------------
 
-# Octagons from the seat to the shoulders: z, half-width, half-depth and centre y. The jerkin's
+# Octagons from the seat to the shoulders: z, half-width, half-depth and centre y. The jacket's
 # skirt flares over his hips below the belt, and the belly is the widest, standing out in front. In
-# two pieces, as Frodo's, which bend at the belt: the skirt and the belt on his hips, and the jerkin
+# two pieces, as Frodo's, which bend at the belt: the skirt and the belt on his hips, and the jacket
 # above on his spine, from inside the belt (WAIST) up.
 TORSO = [
     (0.15, 0.13, 0.11, 0.02),  # the seat
-    (0.205, 0.168, 0.142, 0.004),  # the jerkin's skirt, flared over his hips
+    (0.205, 0.168, 0.142, 0.004),  # the jacket's skirt, flared over his hips
     (0.25, 0.155, 0.132, -0.002),  # the belt's lower edge
     (0.29, 0.166, 0.146, -0.012),  # the belt's upper edge, under the belly
 ]
-TORSO_BANDS = [0, 0, 1]  # jerkin, belt
+TORSO_BANDS = [0, 0, 1]  # jacket, belt
 CHEST = [
     (0.26, 0.15, 0.128, -0.004),  # inside the belt
     (0.365, 0.182, 0.168, -0.036),  # the round belly
@@ -250,15 +254,23 @@ def torso():
     verts, faces, bands = loft(rings)
     face_mats = [TORSO_BANDS[b] for b in bands]
     with bone('hips'):
-        part('torso', verts, faces, [M['jerkin'], M['leather']], face_mats,
+        part('torso', verts, faces, [M['jacket'], M['leather']], face_mats,
              inside=lambda c: V(0, -0.01, c.z))
         # The belt buckle, its face smaller than its back so the edges read as a bevel.
         axes = [V(0, -1, -0.15), V(1, 0, 0), V(0, -0.15, 1)]
         box('buckle', V(0, -0.152, 0.27), axes, (0.012, 0.03, 0.022), M['trim'], 0.75)
     rings = [ellipse(0, cy, z, rx, ry, 8, 22.5) for z, rx, ry, cy in CHEST]
-    verts, faces, _ = loft(rings)
+    verts, faces, bands = loft(rings)
+    # The jacket open down the front over the cream shirt, the opening wider at the top, between
+    # its lapels.
+    face_mats = [1 if (k % 8 == 5 or (b == 2 and k % 8 in (4, 6))) else 0 for k, b in enumerate(bands)]
     with bone('spine'):
-        part('chest', verts, faces, M['jerkin'], inside=lambda c: V(0, -0.01, c.z))
+        part('chest', verts, faces, [M['jacket'], M['shirt']], face_mats, inside=lambda c: V(0, -0.01, c.z))
+        # Two brass buttons down the jacket's edge.
+        for z in (0.33, 0.4):
+            at = V(0.075, -0.172 if z > 0.35 else -0.178, z)
+            cone(f'button-{z}', at, at + V(0.01, -0.014, 0), 0.012, M['trim'], n=4, phase=45,
+                 back=at + V(0, 0.01, 0))
     with bone('head'):
         tube('neck', V(0, 0.005, 0.47), V(0, -0.015, 0.58), [(0, 0.048), (1, 0.046)], M['skin'])
     joint('pelvis', PELVIS)
@@ -319,7 +331,7 @@ def head():
         outline = [V(s * 0.022, 0, 0.713), V(s * 0.072, 0, 0.73), V(s * 0.07, 0, 0.72),
                    V(s * 0.024, 0, 0.703)]
         verts = [V(p.x, on_surface(brow, p.x, p.z) - 0.006, p.z) for p in outline]
-        made.append(part(f'brow-{s}', verts, [(0, 1, 2, 3)], M['hair'], outward=V(0, -1, 0.2)))
+        made.append(part(f'brow-{s}', verts, [(0, 1, 2, 3)], M['brows'], outward=V(0, -1, 0.2)))
 
     # Ears a little pointed, through the curls at the sides.
     for s in (-1, 1):
@@ -398,71 +410,35 @@ def hair():
     return part('hair', verts, faces, M['hair'], inside=centre)
 
 
-# Team colour: the scarf, the short cloak and its hood ----------------------------------------------
+# Team colour: the knotted scarf -------------------------------------------------------------------
 
 
 def scarf():
-    # Wound thick round his neck, over the shoulders and snug under the chin.
+    # Wound round his neck, over the top of his shoulders and snug under the chin.
     rings = [
-        ellipse(0, 0.0, 0.462, 0.145, 0.118, 8, 22.5),
-        ellipse(0, -0.008, 0.505, 0.122, 0.108, 8, 22.5),
+        ellipse(0, 0.0, 0.462, 0.14, 0.116, 8, 22.5),
+        ellipse(0, -0.008, 0.505, 0.118, 0.104, 8, 22.5),
         ellipse(0, -0.014, 0.548, 0.058, 0.055, 8, 22.5),
     ]
     verts, faces, _ = loft(rings)
     part('scarf', verts, faces, M['team'], inside=lambda c: V(0, -0.006, c.z))
-    # Its ends, out of the wraps at his throat: the long one down over his chest and belly on his
-    # left, widening, and a short one on his right.
-    ends = [
-        ([V(0.045, -0.1, 0.5), V(0.062, -0.16, 0.44), V(0.072, -0.215, 0.37), V(0.078, -0.226, 0.295)],
-         [(0.034, 0.011), (0.036, 0.011), (0.039, 0.011), (0.042, 0.01)]),
-        ([V(-0.02, -0.11, 0.5), V(-0.035, -0.165, 0.445), V(-0.04, -0.19, 0.4)],
-         [(0.03, 0.01), (0.032, 0.01), (0.034, 0.009)]),
-    ]
-    for k, (path, radii) in enumerate(ends):
-        bent_tube(f'scarf-end-{k}', path, radii, M['team'], n=4, phase=45, side=V(1, 0, 0), end='cap')
+    # The knot, at his throat on his left, and the short end out of it, down over his chest.
+    lump('scarf-knot', V(0.04, -0.112, 0.49), (0.04, 0.03, 0.036), M['team'], seed=5, rough=0.08)
+    path = [V(0.045, -0.13, 0.47), V(0.06, -0.19, 0.41), V(0.068, -0.222, 0.335)]
+    bent_tube('scarf-end', path, [(0.034, 0.011), (0.037, 0.011), (0.041, 0.01)], M['team'], n=4, phase=45,
+              side=V(1, 0, 0), end='cap')
 
 
-# The cloak, thrown back off his shoulders to free his arms: from the collar round the back of his
-# neck to the small of his back, behind his arms, in five folds. Each level: z in the middle and at
-# the edges, half-width, half-depth, centre y, how far short of the sides it stops (degrees) and how
-# deep the folds are.
-CLOAK = [
-    (0.505, 0.46, 0.15, 0.13, 0.025, 12, 0.0),
-    (0.415, 0.4, 0.205, 0.168, 0.04, 5, 0.015),
-    (0.315, 0.345, 0.218, 0.178, 0.05, 8, 0.028),
-]
-CLOAK_POINTS = 11
-COLLAR = V(0, 0.155, 0.505)  # the back of the collar, which the cloak hangs from
-BROOCH, BROOCH_OUT = V(0.152, 0.056, 0.452), V(0.72, 0.1, 0.69)  # on its left corner, and its facing
+# The long end, flung back from the knot over his left shoulder and down his back, where it swings
+# from the back of the collar.
+FLUNG = [V(0.06, -0.1, 0.515), V(0.098, -0.035, 0.528), V(0.1, 0.06, 0.515), V(0.08, 0.135, 0.465),
+         V(0.066, 0.155, 0.38), V(0.06, 0.158, 0.28)]
+FLUNG_RADII = [(0.036, 0.013), (0.04, 0.013), (0.042, 0.013), (0.044, 0.012), (0.046, 0.011), (0.048, 0.01)]
+COLLAR = V(0, 0.155, 0.505)  # the back of the collar, which the scarf's end hangs from
 
 
-def cloak():
-    rings = []
-    for middle, edge, rx, ry, cy, spread, fold in CLOAK:
-        ring = []
-        for i in range(CLOAK_POINTS):
-            a = math.radians(spread + (180 - 2 * spread) * i / (CLOAK_POINTS - 1))
-            k = 1 + (fold / ry if i % 2 else 0)
-            z = edge + (middle - edge) * math.sin(a) ** 2
-            ring.append(V(k * rx * math.cos(a), cy + k * ry * math.sin(a), z))
-        rings.append(ring)
-    verts, faces, _ = loft(rings, closed=False)
-    made = [part('cloak', verts, faces, M['team'], inside=lambda c: V(0, 0, c.z))]
-
-    # The hood thrown back, bunched on his upper back under the collar and ending in a point.
-    a, g, b = V(-0.1, 0.13, 0.5), V(0, 0.172, 0.516), V(0.1, 0.13, 0.5)
-    c, e, d = V(-0.125, 0.163, 0.435), V(0, 0.232, 0.448), V(0.125, 0.163, 0.435)
-    f = V(0, 0.272, 0.335)
-    verts = [a, g, b, c, e, d, f]
-    faces = [(0, 1, 4, 3), (1, 2, 5, 4), (3, 4, 6), (4, 5, 6)]
-    made.append(part('hood', verts, faces, M['team'], inside=V(0, 0.12, 0.42)))
-
-    # A round brooch at each of its corners, pinning it at his shoulders, facing out and up.
-    for s in (-1, 1):
-        out = V(s * BROOCH_OUT.x, BROOCH_OUT.y, BROOCH_OUT.z).normalized()
-        at = V(s * BROOCH.x, BROOCH.y, BROOCH.z)
-        made.append(cone(f'brooch-{s}', at - 0.004 * out, at + 0.014 * out, 0.027, M['trim'], n=6))
-    return made
+def flung_end():
+    return [bent_tube('scarf-flung', FLUNG, FLUNG_RADII, M['team'], n=4, phase=45, side=V(1, 0, 0), end='cap')]
 
 
 # Arms, built where the lean has carried his shoulders ------------------------------------------------
@@ -478,14 +454,16 @@ ELBOW = 0.02  # how far each half of a sleeve reaches past the elbow, inside the
 
 
 def arm(side, shoulder, elbow, wrist, up):
-    """A full linen sleeve gathered at the wrist, in two that overlap at the elbow, as Frodo's, and
+    """A green jacket sleeve with the shirt's cuff at the wrist, in two that overlap at the elbow, as Frodo's, and
     a big fist; `up` is where its thumb points. Returns the middle of the fist."""
     s = side[0]
     with bone(f'upper_arm_{s}'):
         past = 1 + ELBOW / (elbow - shoulder).length
-        tube(f'sleeve-{side}', shoulder, elbow, [(0, 0.05), (past, 0.047)], M['shirt'])
+        tube(f'sleeve-{side}', shoulder, elbow, [(0, 0.05), (past, 0.047)], M['jacket'])
     with bone(f'forearm_{s}'):
-        tube(f'cuff-{side}', elbow, wrist, [(-ELBOW / (wrist - elbow).length, 0.049), (1, 0.04)], M['shirt'])
+        # The jacket's sleeve, with the cream shirt's cuff showing at the wrist.
+        tube(f'cuff-{side}', elbow, wrist, [(-ELBOW / (wrist - elbow).length, 0.049), (0.7, 0.043), (1, 0.042)],
+             [M['jacket'], M['shirt']], band_mats=[0, 1])
     ahead = (wrist - elbow).normalized()
     up = (up - up.dot(ahead) * ahead).normalized()
     across = ahead.cross(up)
@@ -585,9 +563,9 @@ def guard_arm():
 
 
 CROWN = V(0, -0.01, 0.84)  # the top of his curls, upright, before the nod
-# The cloak and its hood hang from the back of the collar, so they swing from there: built upright,
-# its hem in the middle of his back.
-CAPE_HEM = V(0, 0.25, 0.315)
+# The scarf's long end hangs from the back of the collar, so it swings from there: built upright, its
+# end in the middle of his back.
+CAPE_HEM = V(0, 0.2, 0.28)
 
 # His clips (../clips.py): a Hobbit's run and stance, as Frodo's; a slash of the barrow-blade drawn
 # back wide of his curls and followed through ahead of his belly, as Frodo's; Barrow-blade, a lunge
@@ -627,7 +605,7 @@ def build(shield=None):
     with bone('spine'):
         scarf()
     with bone('cape'):
-        hung = cloak()
+        hung = flung_end()
     joint('cape_top', COLLAR)
     hung.append(joint('cape_hem', CAPE_HEM))
     upper = [o for o in bpy.context.scene.objects if o not in lower]

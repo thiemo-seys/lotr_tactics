@@ -1,20 +1,22 @@
 """Boromir's last stand at Parth Galen: Boromir's 3★ model, the book moment (docs/viewer-spec.md
 section 4, "Star levels").
 
-Built on boromir.py, the same Boromir: a Man of heroic proportions with dark hair, in the black of
-Gondor over a long mail coat, the pale baldric across his breast and the team colour on his mantle
-and cloak. In the woods of Parth Galen, holding off the Uruk-hai from Merry and Pippin, he "had
+Built on boromir.py, the same Boromir, as the films' costume design has him with the Fellowship: a
+Man of heroic proportions with light-brown hair to his shoulders, swept back from his brow, and a short
+auburn beard, in a burgundy tunic under a jerkin of dark leather, with burgundy sleeves and leather
+bracers, the tan baldric across his breast and the team colour on his cloak under its collar of fur.
+In the woods of Parth Galen, holding off the Uruk-hai from Merry and Pippin, he "had
 blown his great horn till the woods rang", and at first the Orcs drew back (The Two Towers, III 3);
 when Aragorn found him he was "pierced with many black-feathered arrows" (III 1). Here he stands at
 that height:
 - the Horn of Gondor at his lips, sounding, in his left hand, its bell high beside his head;
-- his round shield brought round from his back onto his left arm, its face to the foe, with
-  black-feathered Orc arrows standing in it rather than in him;
+- his round shield, leather-faced, brought round from his back onto his left arm, its face to the
+  foe, with black-feathered Orc arrows standing in it rather than in him;
 - his long sword raised in his right hand, its outer edge notched;
 - his cloak long, to his ankles, and swept back behind him, so that with the shield off his back,
   his back is all team colour;
 - the belt Galadriel gave him (The Fellowship of the Ring, II 8), which Faramir saw on him "as it
-  were of linked golden leaves" (The Two Towers, IV 5), in place of his leather belt.
+  were of linked golden leaves" (The Two Towers, IV 5), in place of his belt.
 His fittings, the shield's rim and boss, the horn's tip and bands, the sword's guard and pommel, the
 baldric's mount and the buckle, use `trim`, as on the 1★.
 
@@ -36,8 +38,6 @@ from kit import (  # noqa: E402
     BOOTS,
     CLOTH,
     EYES,
-    LEATHER,
-    MAIL,
     STEEL,
     V,
     bent_tube,
@@ -60,13 +60,16 @@ from kit import (  # noqa: E402
     wind,
 )
 
-# Boromir's own colours (sRGB); the rest come from the kit.
+# Boromir's own colours (sRGB), as boromir.py's; the rest come from the kit.
 SKIN = 0xD9A280  # fair
-HAIR = 0x3A2B22  # dark brown
-SABLE = 0x2B2B30  # the black of Gondor, as Aragorn's: his surcoat and the face of his shield
+HAIR = 0x8A6A4A  # light brown
+BEARD = 0x7E5232  # a shade redder: auburn
+BURGUNDY = 0x6E2430  # his tunic and sleeves
+JERKIN = 0x3A2A20  # the dark leather jerkin, bracers and shield
+FUR = 0x6F5A47  # the cloak's collar
 IVORY = 0xD8C9A3  # the horn of a wild ox of Araw
 HOLLOW = 0x3B2E24  # the shadowed inside of its bell
-BUFF = 0xC4B59A  # the pale leather of the baldric
+BUFF = 0xA5793F  # the tan leather of the baldric
 GOLD = 0xBE9A4C  # the belt of gold Galadriel gave him: muted, like the trim at 3 stars
 ARROW = 0x4F3B2A  # the Orc arrows' dark shafts
 FEATHERS = 0x1F1C1C  # and their black feathers
@@ -77,12 +80,13 @@ M = {}  # materials by name, made once the scene is reset
 def make_materials():
     M.update(
         team=team_material(),
-        sable=material('sable', SABLE, roughness=0.9),
+        burgundy=material('burgundy', BURGUNDY, roughness=0.9),
+        jerkin=material('jerkin', JERKIN, roughness=0.8),
+        fur=material('fur', FUR, roughness=1.0),
         steel=material('steel', STEEL, roughness=0.5, metallic=0.1),
-        mail=material('mail', MAIL, roughness=0.8, metallic=0.05),
         skin=material('skin', SKIN, roughness=0.85),
         hair=material('hair', HAIR, roughness=0.9),
-        leather=material('leather', LEATHER, roughness=0.85),
+        beard=material('beard', BEARD, roughness=0.9),
         baldric=material('baldric', BUFF, roughness=0.8),
         boots=material('boots', BOOTS, roughness=0.9),
         cloth=material('cloth', CLOTH, roughness=0.9),
@@ -143,20 +147,22 @@ def legs():
 
 # Body --------------------------------------------------------------------------------------------
 
-# The surcoat over the mail as a barrel of octagons: z, half-width, half-depth and centre y. His mail
-# coat is long, showing below the surcoat's hem to his knees, and the belt is the band between the
+# The jerkin over the tunic as a barrel of octagons: z, half-width, half-depth and centre y. The
+# burgundy tunic shows below the jerkin's skirt to mid-thigh, and the belt is the band between the
 # fourth and fifth rings. A broad chest: he is the strongest of the Men of the Fellowship.
 TORSO = [
-    (0.44, 0.226, 0.192, 0.0),  # the mail's hem
-    (0.505, 0.24, 0.205, 0.0),  # the surcoat's hem, flared over the thighs
-    (0.645, 0.196, 0.15, 0.0),  # hips
-    (0.70, 0.184, 0.138, -0.004),  # belt, lower edge
-    (0.76, 0.19, 0.14, -0.004),  # belt, upper edge
+    (0.44, 0.236, 0.2, 0.0),  # the tunic's hem
+    (0.575, 0.226, 0.186, 0.0),  # the jerkin's hem, over it
+    (0.645, 0.198, 0.152, 0.0),  # hips
+    (0.70, 0.186, 0.14, -0.004),  # belt, lower edge
+    (0.76, 0.19, 0.142, -0.004),  # belt, upper edge
     (0.89, 0.24, 0.165, -0.01),  # chest
     (0.985, 0.232, 0.142, 0.0),  # shoulders
     (1.0, 0.07, 0.066, 0.01),  # neck, under the collar
 ]
-TORSO_BANDS = [2, 0, 0, 1, 0, 0, 0]  # the mail, then the surcoat, except the belt, which is gold
+TORSO_BANDS = [0, 1, 1, 2, 1, 1, 1]  # the tunic, then the jerkin, except the belt, which is gold
+LACED = 5  # the band where the jerkin is laced over the tunic, which shows in a narrow V at his breast
+FRONT = 5  # the face of each octagon that faces straight ahead
 BELT = 3  # the ring at the belt's lower edge
 LEAF = (0.5, 0.024, 0.008)  # each leaf's half-length, as a share of its face's width; its half-height; its rise
 
@@ -165,8 +171,8 @@ def torso():
     """Builds the body and returns it, to lay the baldric on."""
     rings = [ellipse(0, cy, z, rx, ry, 8, 22.5) for z, rx, ry, cy in TORSO]
     verts, faces, bands = loft(rings)
-    face_mats = [TORSO_BANDS[b] for b in bands]
-    body = part('torso', verts, faces, [M['sable'], M['gold'], M['mail']], face_mats,
+    face_mats = [0 if (b == LACED and i % 8 == FRONT) else TORSO_BANDS[b] for i, b in enumerate(bands)]
+    body = part('torso', verts, faces, [M['burgundy'], M['jerkin'], M['gold']], face_mats,
                 inside=lambda c: V(0, 0, c.z))
 
     # The belt of Lórien, "as it were of linked golden leaves": a leaf on each face of it from his
@@ -192,7 +198,7 @@ def torso():
 
     # The belt buckle, its face smaller than its back so the edges read as a bevel.
     axes = [V(0, -1, 0), V(1, 0, 0), V(0, 0, 1)]
-    box('buckle', V(0, -0.142, 0.73), axes, (0.014, 0.032, 0.03), M['trim'], 0.75)
+    box('buckle', V(0, -0.144, 0.73), axes, (0.014, 0.032, 0.03), M['trim'], 0.75)
     return body
 
 
@@ -278,20 +284,23 @@ def baldric(bodies):
 # Head --------------------------------------------------------------------------------------------
 
 # The head as rings of eight from the neck up. Each ring is z, then the left half, mirrored to the
-# right: the side, the back corner, the back's y, the front corner and the front's y. A strong jaw.
+# right: the side, the back corner, the back's y, the front corner and the front's y. A strong jaw,
+# fuller with his short beard.
 HEAD = [
-    (1.03, (0.08, 0.012), (0.058, 0.064), 0.078, (0.056, -0.05), -0.062),  # the neck, in the collar
-    (1.085, (0.104, 0.004), (0.074, 0.076), 0.092, (0.076, -0.09), -0.116),  # under the jaw; the chin
-    (1.16, (0.12, -0.002), (0.093, 0.088), 0.106, (0.09, -0.1), -0.13),  # the mouth
+    (1.03, (0.08, 0.012), (0.058, 0.064), 0.078, (0.06, -0.056), -0.07),  # the neck, in the collar
+    (1.085, (0.106, 0.004), (0.074, 0.076), 0.092, (0.084, -0.098), -0.13),  # under the jaw; the beard
+    (1.16, (0.124, -0.002), (0.093, 0.088), 0.106, (0.092, -0.106), -0.136),  # the mouth
     (1.245, (0.128, 0.002), (0.102, 0.096), 0.118, (0.096, -0.104), -0.126),  # cheekbones and eyes
     (1.315, (0.13, 0.008), (0.104, 0.102), 0.124, (0.094, -0.108), -0.127),  # the brow
     (1.35, (0.128, 0.011), (0.102, 0.102), 0.124, (0.088, -0.102), -0.118),  # the hairline
     (1.39, (0.104, 0.016), (0.084, 0.09), 0.108, (0.072, -0.082), -0.092),  # the top of the head
 ]
 CROWN = V(0, 0.018, 1.428)
-# Which faces of each band are skin, by their place round the ring: 4 to 7 are his right side, the
-# right and left of his face and his left side; the rest are hair.
-SKIN_FACES = [{4, 5, 6, 7}, {4, 5, 6, 7}, {4, 5, 6, 7}, {5, 6}, {5, 6}, set()]
+# Which faces of each band are skin, beard or hair, by their place round the ring: 4 to 7 are his right
+# side, the right and left of his face and his left side; the rest are hair. His beard covers his jaw
+# and chin and runs up his cheeks to his hair.
+SKIN_FACES = [set(), set(), {5, 6}, {5, 6}, {5, 6}, {5, 6}]
+BEARD_FACES = [{4, 5, 6, 7}, {4, 5, 6, 7}, {4, 7}, set(), set(), set()]
 
 
 def head_ring(z, side, back_corner, back_y, front_corner, front_y):
@@ -303,12 +312,13 @@ def head_ring(z, side, back_corner, back_y, front_corner, front_y):
 def head():
     rings = [head_ring(*r) for r in HEAD]
     verts, faces, bands = loft(rings)
-    face_mats = [0 if i % 8 in SKIN_FACES[b] else 1 for i, b in zip(range(len(faces)), bands)]
+    face_mats = [0 if i % 8 in SKIN_FACES[b] else 2 if i % 8 in BEARD_FACES[b] else 1
+                 for i, b in zip(range(len(faces)), bands)]
     apex, last = len(verts), (len(rings) - 1) * 8
     verts.append(CROWN)
     faces += [(last + i, last + (i + 1) % 8, apex) for i in range(8)]
     face_mats += [1] * 8
-    part('head', verts, faces, [M['skin'], M['hair']], face_mats, inside=V(0, 0.0, 1.22))
+    part('head', verts, faces, [M['skin'], M['hair'], M['beard']], face_mats, inside=V(0, 0.0, 1.22))
 
     # The planes of his face, the two either side of the middle, for laying details on.
     face = []
@@ -323,10 +333,10 @@ def head():
         verts = [V(x, on_surface(face, x, z) - 0.004, z) for x, z in corners]
         part(f'eye-{s}', verts, [(0, 1, 2)], M['eyes'], outward=V(0, -1, 0))
 
-    # A firm mouth, a short dark line.
-    corners = [(-0.034, 1.152), (0, 1.156), (0.034, 1.152), (0.028, 1.145), (0, 1.148), (-0.028, 1.145)]
-    verts = [V(x, on_surface(face, x, z) - 0.003, z) for x, z in corners]
-    part('mouth', verts, [(0, 1, 4, 5), (1, 2, 3, 4)], M['eyes'], outward=V(0, -1, 0))
+    # A moustache over his upper lip, its ends drooping into the beard.
+    corners = [(-0.062, 1.13), (-0.028, 1.176), (0, 1.17), (0.028, 1.176), (0.062, 1.13), (0, 1.152)]
+    verts = [V(x, on_surface(face, x, z) - 0.006, z) for x, z in corners]
+    part('moustache', verts, [(0, 1, 2, 5), (5, 2, 3, 4)], M['beard'], outward=V(0, -1, 0))
 
     # A straight, noble nose from under the brow to its tip.
     top, tip = V(0, -0.12, 1.292), V(0, -0.164, 1.198)
@@ -345,34 +355,50 @@ def head():
 
 
 def hair():
-    # Dark hair to his collar, fuller than Aragorn's at the ends, down the back and sides of his head.
-    # Each level runs round him from just in front of his left ear, past the back, to his right.
-    angles = [math.radians(a) for a in (-15, 20, 55, 90, 125, 160, 195)]
-    top = [(0.138, -0.034, 1.35), (0.137, 0.046, 1.362), (0.092, 0.116, 1.376), (0, 0.132, 1.385)]
-    levels = [  # half-width, half-depth, centre y and the height of each point
-        (0.15, 0.142, 0.006, [1.18, 1.17, 1.165, 1.16, 1.165, 1.17, 1.18]),
-        (0.184, 0.176, 0.034, [1.1, 1.055, 1.07, 1.04, 1.07, 1.055, 1.1]),
+    # Light-brown hair to his shoulders, swept back from his brow and falling behind his ears, fuller
+    # than Aragorn's. Each level runs round him from behind his left ear, past the back, to behind his
+    # right ear; the last level is its ends, in loose locks.
+    angles = [math.radians(a) for a in (-24, 2, 28, 52, 72, 90, 108, 128, 152, 178, 204)]
+    top = [(0.128, -0.072, 1.358), (0.146, -0.03, 1.37), (0.15, 0.02, 1.376), (0.134, 0.07, 1.384),
+           (0.1, 0.108, 1.39), (0, 0.136, 1.4)]
+    middle = (0.176, 0.17, 0.012, 1.17)  # half-width, half-depth, centre y and height
+    ends = [  # each lock's reach out from the middle of his head, and its height
+        (0.178, 1.1), (0.214, 1.03), (0.21, 1.06), (0.228, 1.0), (0.214, 1.04), (0.232, 0.99), (0.214, 1.04),
+        (0.228, 1.0), (0.21, 1.06), (0.214, 1.03), (0.178, 1.1),
     ]
-    rings = [[V(*p) for p in top] + [V(-x, y, z) for x, y, z in reversed(top[:-1])]]
-    rings += [[V(rx * math.cos(a), cy + ry * math.sin(a), z) for a, z in zip(angles, zs)] for rx, ry, cy, zs in levels]
+    rx, ry, cy, z = middle
+    rings = [[V(*p) for p in top] + [V(-x, y, zz) for x, y, zz in reversed(top[:-1])]]
+    rings.append([V(rx * math.cos(a), cy + ry * math.sin(a), z + (0.04 if math.sin(a) < 0.2 else 0))
+                  for a in angles])
+    rings.append([V(r * math.cos(a), 0.03 + 0.95 * r * math.sin(a), zz) for a, (r, zz) in zip(angles, ends)])
     verts, faces, _ = loft(rings, closed=False)
     part('hair', verts, faces, M['hair'], inside=lambda c: V(0, 0.0, c.z))
 
+    # Swept back over the top of his head from his brow: two broad locks from the hairline to the
+    # crown, a little proud of it.
+    for s in (-1, 1):
+        verts = [V(0, -0.1, 1.398), V(s * 0.092, -0.1, 1.37), V(s * 0.142, -0.02, 1.38),
+                 V(s * 0.03, 0.07, 1.428)]
+        part(f'lock-{s}', verts, [(0, 1, 2, 3)], M['hair'], outward=V(0, -0.5, 1))
 
-# Team colour: the mantle and the cloak ------------------------------------------------------------
+
+# Team colour: the cloak, with its fur collar --------------------------------------------------------
 
 
 def mantle():
     # Eight points round the neck and the shoulders, starting at his left shoulder (+X); the front
-    # dips at his throat and the back rises behind his neck.
-    neck_z = [1.06, 1.075, 1.09, 1.075, 1.06, 1.035, 1.015, 1.035]
-    neck = ellipse(0, 0.012, 0, 0.098, 0.094, 8, 0, neck_z)
-    dome = ellipse(0, 0.01, 0, 0.235, 0.172, 8, 0, [z - 0.045 for z in neck_z])
-    shoulder_z = [0.955, 0.965, 0.975, 0.965, 0.955, 0.94, 0.925, 0.94]
-    shoulder = ellipse(0, 0.008, 0, 0.31, 0.21, 8, 0, shoulder_z)
-    hem = ellipse(0, 0.008, 0, 0.3, 0.205, 8, 0, [z - 0.07 for z in shoulder_z])
-    verts, faces, _ = loft([hem, shoulder, dome, neck])
-    return part('mantle', verts, faces, M['team'], inside=V(0, 0.01, 0.9))
+    # dips at his throat and the back rises behind his neck. The cloak's top falls over his shoulders
+    # in the team colour, under a thick collar of fur that stands up round his neck, its lower edge
+    # in tufts.
+    neck_z = [1.075, 1.09, 1.105, 1.09, 1.075, 1.045, 1.02, 1.045]
+    neck = ellipse(0, 0.014, 0, 0.112, 0.106, 8, 0, neck_z)
+    ruff = ellipse(0, 0.01, 0, 0.27, 0.208, 8, 0, [z - 0.03 for z in neck_z])
+    shoulder_z = [0.925, 0.975, 0.945, 0.975, 0.925, 0.95, 0.895, 0.95]
+    shoulder = ellipse(0, 0.008, 0, 0.322, 0.222, 8, 0, shoulder_z)
+    hem = ellipse(0, 0.008, 0, 0.3, 0.206, 8, 0, [0.88, 0.9, 0.91, 0.9, 0.88, 0.875, 0.865, 0.875])
+    verts, faces, bands = loft([hem, shoulder, ruff, neck])
+    return part('mantle', verts, faces, [M['team'], M['fur']], [0 if b == 0 else 1 for b in bands],
+                inside=V(0, 0.01, 0.9))
 
 
 def cloak():
@@ -421,9 +447,9 @@ FLETCH = (0.085, 0.03)  # how long the feathers are along the shaft, and how far
 
 def shield():
     # Built facing -Y round the origin, as one profile turned round the axis: from the edge, over the
-    # raised metal rim, down the black face to the metal boss, then turned onto his arm. The rim is a
+    # raised metal rim, down the leather face to the metal boss, then turned onto his arm. The rim is a
     # ridge, so no one point is inside every face: the profile is wound as a whole instead.
-    n = 10
+    n = 8
     profile = [  # radius, y
         (0.25, 0.0),  # outer edge
         (0.243, -0.032),  # crest of the rim
@@ -431,7 +457,7 @@ def shield():
         (0.076, -0.04),  # foot of the boss
         (0.056, -0.086),  # shoulder of the boss
     ]
-    band_mats = [1, 1, 0, 1]  # sable, trim
+    band_mats = [1, 1, 0, 1]  # leather, trim
 
     def ring(r, y):
         angles = (math.tau * (i + 0.5) / n for i in range(n))
@@ -454,7 +480,7 @@ def shield():
     along, up, off = SHIELD_FROM_ELBOW
     centre = elbow(L_SHOULDER, horn_at(HORN_GRIP)[0], L_POLE) + along * edge + up * top + off * out
     verts = [centre + turn @ v for v in verts]
-    part('shield', verts, faces, [M['sable'], M['trim'], M['leather']], face_mats)
+    part('shield', verts, faces, [M['jerkin'], M['trim'], M['jerkin']], face_mats)
 
     for k, (r, angle, lean_out, lean_up, length) in enumerate(ARROWS):
         a = math.radians(angle)
@@ -493,12 +519,12 @@ def elbow(shoulder, fist, pole):
 
 
 def arm(side, shoulder, fist, pole, grip):
-    """A mail sleeve, a steel vambrace and a fist closed round a grip running along `grip`."""
+    """A burgundy sleeve, a leather bracer and a fist closed round a grip running along `grip`."""
     bend = elbow(shoulder, fist, pole)
     wrist = fist + (bend - fist).normalized() * 0.045
-    tube(f'sleeve-{side}', shoulder, bend, [(0, 0.08), (1.1, 0.066)], M['mail'])
+    tube(f'sleeve-{side}', shoulder, bend, [(0, 0.08), (1.1, 0.066)], M['burgundy'])
     forearm = [(-0.15, 0.06), (0.4, 0.072), (1.0, 0.062)]
-    tube(f'forearm-{side}', bend, wrist, forearm, [M['mail'], M['steel']], [0, 1])
+    tube(f'forearm-{side}', bend, wrist, forearm, [M['burgundy'], M['jerkin']], [0, 1])
     along = Vector(grip).normalized()
     ahead = wrist - bend
     ahead = (ahead - ahead.dot(along) * along).normalized()

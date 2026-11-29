@@ -3,13 +3,12 @@
 The 1★ Gollum (gollum.py) plus one piece, the leash of The Two Towers, IV 1, "The Taming of Sméagol".
 Sam's rope of Lórien, grey and silken, is bound round his left ankle, and its long end trails behind
 him over the ground and lies in a loose coil at his left, where it shows from behind and, past his
-knee, from in front. It is the elven rope that burned and froze him as he wailed, so it is pale and
-clean against his slimy skin: a light grey, never blue. The thick rope and its spiral coil are drawn
-bigger than life, so they read at game size.
+knee, from in front. It is the elven rope that burned and froze him as he wailed, the grey of Lórien,
+clean and silky: darker than his grey-white skin, so its turns show round his pale ankle, and never
+blue. The thick rope and its spiral coil are drawn bigger than life, so they read at game size.
 
-Everything else is as at 1★: the team colour on the rag round his shoulders and the loincloth, and
-`trim` on his scraps of goblin metal: the toggle in the rag's knot, the buckle on his cord and the
-clip in his hair.
+Everything else is as at 1★: the team colour on his loincloth, and `trim` on his scraps of goblin
+metal: the buckle on his cord and the clip in his hair.
 
 It is rigged as the 1★ is: this script imports gollum.py, builds him with the rope round his left
 ankle (gollum.build()), and finishes him with the 1★'s rig, so he has the same bones and clips and
@@ -35,7 +34,7 @@ from kit import GEAR_BUDGET, V, bent_tube, bone, finish, material, tube  # noqa:
 gollum = importlib.import_module('gollum')  # the 1★ model, which this one is with its gear
 M = gollum.M  # its materials, made as it builds
 
-ROPE = 0xB4B0A2  # the elven rope: a light, silky grey, a little warm, never blue
+ROPE = 0x868C87  # the elven rope: the grey of Lórien, a little green, never blue; darker than his skin
 
 
 # The gear for 2 stars: the elven rope, tied round his ankle as a leash ----------------------------
@@ -47,10 +46,9 @@ BAND = 0.022, 0.07, 0.05
 TRAIL = [V(0.27, 0.27, 0.03), V(0.38, 0.312, 0.0)]
 # Then it lies in a loose coil at his left, beside him so it shows from in front as well as from
 # behind: a flat spiral round its middle, turning inwards from the outer radius to the inner over
-# the sweep (degrees), from the first angle, with this many points. Nine, where main drew ten: the
-# rigged 1★ is 8 triangles more than the one main built on (his limbs bend in two pieces), and with
-# ten the gear model came to 908, over its budget of 900.
-COIL = V(0.5, 0.2, 0.0), (0.118, 0.045), 90, 470, 9
+# the sweep (degrees), from the first angle, with this many points: ten, as main drew it. (The first
+# rigged 1★ had room for only nine.)
+COIL = V(0.5, 0.2, 0.0), (0.118, 0.045), 90, 470, 10
 ROPE_R = 0.016, 0.022  # the rope's half-thickness, up and across: drawn thick, so it reads
 ROPE_LIE = 0.012  # the height of its middle where it lies on the ground
 HELD = 0.05  # how near the point where it leaves the turns the rope's vertices ride the shin

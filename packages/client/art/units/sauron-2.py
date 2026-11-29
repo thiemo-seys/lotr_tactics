@@ -1,10 +1,11 @@
 """Sauron, the Dark Lord: his 2★ model, with his gear (docs/viewer-spec.md section 4, "Star levels").
 
-The 1★ Sauron (sauron.py) plus one piece, a pair of haute-pieces, tall plates of iron standing up
-from his pauldrons round either side of his neck and helm, their rolled top edges in `trim`. They
-raise his shoulders into a high guard about his head that shows from in front, from behind and from
-above, and leave the head itself for the crown-helm of his 3★ model (sauron-3.py). His other
-fittings use `trim` as on the 1★ model.
+The 1★ Sauron (sauron.py), the towering figure of black spiked iron with no cape, plus one piece, a
+pair of haute-pieces, tall plates of iron standing up from his pauldrons round either side of his
+neck and helm, their rolled top edges in `trim`. They raise his shoulders into a high guard about his
+head that shows from in front, from behind and from above, between the spikes of his pauldrons, and
+leave the head itself for the taller crown-helm of his 3★ model (sauron-3.py). His other fittings use
+`trim` as on the 1★ model.
 
 It is rigged as the 1★ is: this script imports sauron.py, builds him with the haute-pieces standing
 up from his pauldrons and leaned with him (sauron.build()), bound to his spine as the pauldrons are,
@@ -33,23 +34,26 @@ M = sauron.M  # its materials, made as it builds
 
 # The gear for 2 stars: haute-pieces --------------------------------------------------------------
 
-# Each is a plate curved round the side of his neck, its foot sunk in the pauldron and the cape: it
-# runs from HAUTE_ARC[0] to HAUTE_ARC[1] degrees round the neck (0 is straight out to his side, and
-# negative towards his front), and its top arches from HAUTE_TOP[0] at the middle to HAUTE_TOP[1] at
-# the ends. Its cross-section, out from the neck's axis: up the inner face, over the rolled top edge,
-# which is trim, and down the outer face, as (radius, height above or below the top).
+# Each is a plate curved round the side of his neck, its foot sunk in the pauldron: it runs from
+# HAUTE_ARC[0] to HAUTE_ARC[1] degrees round the neck (0 is straight out to his side, and negative
+# towards his front), and its top arches from HAUTE_TOP[0] at the middle to HAUTE_TOP[1] at the ends.
+# Its cross-section, out from the neck's axis: up the inner face, over the rolled top edge, which is
+# trim, and down the outer face, as (radius, height above or below the top). Main drew them from -50
+# to 50 degrees, their ends 1.73 high; on his helm, whose face juts further at its corners, the front
+# of the left one took the helm's cheek 15 mm into it as his head lolls in `stun`. So they end 6
+# degrees further back in front and 2 cm lower at the ends, which leaves the helm 1 mm into it there.
 HAUTE_AXIS = V(0, 0.02, 0)  # the neck's axis, upright through this point
-HAUTE_ARC = (-50, 50)
+HAUTE_ARC = (-44, 50)
 HAUTE_STEPS = 6
 HAUTE_FOOT = 1.45
-HAUTE_TOP = (1.82, 1.73)
+HAUTE_TOP = (1.82, 1.71)
 HAUTE_SECTION = [(0.25, None), (0.25, 0.0), (0.285, 0.014), (0.278, -0.032), (0.272, None)]
 HAUTE_BANDS = [0, 1, 1, 0]  # the inner face, the top edge's two faces, the outer face
 
 
 def haute_pieces():
-    """The haute-pieces, as main drew them, called inside the 1★'s build after the mace, before he
-    leans. They stand up from the pauldrons, so they ride his spine with them."""
+    """The haute-pieces, called inside the 1★'s build after the mace, before his body is raised onto
+    his legs and leans. They stand up from the pauldrons, so they ride his spine with them."""
     n = len(HAUTE_SECTION)
     for side, s in (('right', -1), ('left', 1)):
         verts, sections = [], []

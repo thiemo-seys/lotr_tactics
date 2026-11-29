@@ -1,11 +1,12 @@
 """Aragorn, Gondor, Captain: his 2★ model, with his gear (docs/viewer-spec.md section 4, "Star levels").
 
 The 1★ Aragorn (aragorn.py) plus one piece, the steel spaulders of a captain of the Dúnedain, two
-lames on each shoulder edged in `trim`, which broaden his shoulders out past his mantle.
+lames on each shoulder edged in `trim`, strapped over the sleeves of his long leather coat as the
+Ranger arms for war, which broaden his shoulders out past his cloak.
 
-Everything else is as at 1★: the team colour on his cloak, its hood thrown back over his shoulders as
-a mantle, and `trim` on his fittings: the belt buckle, Andúril's cross-guard and the standard's
-spear-point.
+Everything else is as at 1★: the team colour on his ranger's cloak, over his shoulders, its hood down
+on his back, and down his back to his calves, and `trim` on his fittings: the belt buckle, the
+sword's cross-guard and the standard's spear-point.
 
 It is rigged as the 1★ is: this script imports aragorn.py, builds him with the spaulders on his upper
 arms, bound to them as the sleeves are (aragorn.build()), and finishes him with the 1★'s rig, so he

@@ -3,9 +3,10 @@
 
 The 1★ Balin (balin.py) plus one piece, the jewelled belt of great magnificence Bilbo saw on him when
 he came to Bag End years after the quest (The Hobbit, "The Last Stage"). It is a broad girdle of
-plates in `trim`, set with white gems, in place of his plain belt and its studs, slung on his hips so
-it shows below the mantle from behind, and either side of his beard from in front. His other
-fittings, the point on the banner pole and the axe's pommel and collar, use `trim` too.
+plates in `trim`, set with white gems, in place of his plain brown belt and its studs, slung on his
+hips over his burgundy coat, so it shows all round his back and either side of his beard from in
+front. His other fittings, the point on the banner pole and the walking axe's shoe, point and collar,
+use `trim` too.
 
 Main's model, built before the rig, had him wear it over his beard, as his brother Dwalin wore his
 tucked into a golden belt ("An Unexpected Party"), crossing the beard in front with a lozenge clasp

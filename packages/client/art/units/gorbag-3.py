@@ -1,23 +1,28 @@
 """Gorbag, the Orc: an Archer of Minas Morgul, in the Faceted style (docs/viewer-spec.md section 4).
 
-Squat, broad and stooped, as the books have orcs: about 1.2 to the top of his head as he stands and
-1.35 upright, with long arms, bowed legs and his head thrust forward on a bull neck. A heavy, jutting
-jaw with tusks, a wide mouth, a flat nose, slanted eyes under a shelf of brow, big pointed ears, a
-bald olive pate with a black mane and scalp-lock. Sallow, olive-grey skin, crude iron and leather. He
-draws a short, sharply recurved bow of pale horn, a black-feathered arrow on the string, and a quiver
-of them rides his back. The team colour is his ragged cowl, which hangs in rags over his hump and his
-chest, and his loincloth, whose front flap bears the sign of Minas Morgul: a pale moon with a death's
-face.
+Squat, broad and stooped, as the books have orcs, and pale and scarred, as the films have the orcs of
+Minas Morgul: about 1.2 to the top of his head as he stands and 1.35 upright, with long arms, bowed
+legs and his head thrust forward on a bull neck. A heavy, jutting jaw with tusks, a wide mouth, a
+flat nose, slanted eyes under a shelf of brow, and pointed ears, smaller than a goblin's and swept
+back, the left one torn short. His skin is a pale, dead grey, his bald skull misshapen and scarred,
+with a few patchy wisps of coarse black hair. He wears scrap armour, blackened and mismatched: plates
+lashed on his chest and belly, a crude pauldron of two lames over his bow shoulder, the upper one
+rusted, with two spikes, and a plate hanging from his belt over each thigh. He draws a short, sharply
+recurved bow of pale horn, a black-feathered arrow on the string, and a quiver of them rides his back.
+The team colour is his ragged cowl, which hangs in rags over his hump, long down his back and short in
+front over his plates, and his loincloth, whose front flap bears the sign of Minas Morgul: a pale moon
+with a death's face.
 
 His 3★ model, the book moment (docs/viewer-spec.md section 4, "Star levels"): Gorbag as captain of
 the company from Minas Morgul at the Tower of Cirith Ungol (The Two Towers, IV 10; The Return of the
 King, VI 1), the same orc as gorbag.py with the same bow drawn. He wears a captain's black mail over
-his chest and arms, and the orc-helm of his 2★ model (gorbag-2.py). The war-standard of his company
-rides on a pole at his back: a black banner bearing the sign of Minas Morgul, the Moon disfigured with
-a ghastly face of death, on both faces. It flies out to his right from behind his shoulder, so it
-reads from the front and from behind without hiding his head or his bow. His bow is a great bow,
-longer in the limb. The team colour stays in his cowl and loincloth; fittings, the helm's band and
-the standard's spear-point use `trim`.
+his chest and arms, under his scrap plates and pauldron, and the orc-helm of his 2★ model
+(gorbag-2.py) over his scarred crown, the scar through his right eye and the ends of his wisps
+showing below it. The war-standard of his company rides on a pole at his back: a black banner
+bearing the sign of Minas Morgul, the Moon disfigured with a ghastly face of death, on both faces.
+It flies out to his right from behind his shoulder, so it reads from the front and from behind
+without hiding his head or his bow. His bow is a great bow, longer in the limb. The team colour stays
+in his cowl and loincloth; fittings, the helm's band and the standard's spear-point use `trim`.
 
     blender --background --factory-startup --python-exit-code 1 --python gorbag-3.py [-- <out.glb>]
 
@@ -29,7 +34,7 @@ import os
 import sys
 
 import bpy
-from mathutils import Matrix, Vector
+from mathutils import Matrix, Vector, geometry
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from kit import (  # noqa: E402
@@ -37,7 +42,6 @@ from kit import (  # noqa: E402
     BOOTS,
     CLOTH,
     EYES,
-    LEATHER,
     WOOD,
     V,
     box,
@@ -53,13 +57,17 @@ from kit import (  # noqa: E402
     team_material,
     trim_material,
     tube,
+    wind,
 )
 
 # Gorbag's own colours (sRGB); the rest come from the kit.
-SKIN = 0x7E7A5A  # sallow, olive-grey
-HAIR = 0x25201C  # coarse and black
-IRON = 0x5D6166  # crude, blackened iron, darker than the kit's steel
-HORN = 0xBFAD86  # the pale horn of his bow, and its string
+SKIN = 0x9A9A8E  # pale, dead grey, as the films' Morgul orcs
+HAIR = 0x2A2724  # a few coarse black wisps
+IRON = 0x3A3A36  # scrap iron, blackened and mismatched
+HORN = 0xC4B48A  # the pale horn of his bow, and its string
+LEATHER = 0x5A4630  # grimy straps
+SCAR = 0x6B4E48  # raw, puckered scars
+RUST = 0x7D5238  # a lame of rusted scrap, mismatched with the rest
 BONE = 0xD5CAA8  # his tusks, and the moon on his badge
 FEATHERS = 0x2B2623  # black-feathered arrows
 MAIL = 0x45484D  # a captain's black mail
@@ -82,6 +90,8 @@ def make_materials():
         wood=material('wood', WOOD, roughness=0.85),
         feathers=material('feathers', FEATHERS, roughness=0.95),
         eyes=material('eyes', EYES, roughness=0.6),
+        scar=material('scar', SCAR, roughness=0.8),
+        rust=material('rust', RUST, roughness=0.8),
         trim=trim_material(),  # fittings, recoloured by star
         mail=material('mail', MAIL, roughness=0.45, metallic=0.15),
         banner=material('banner', BANNER, roughness=0.9),
@@ -227,7 +237,7 @@ def cowl():
     hem = ellipse(0, 0.03, 0, 0.305, 0.232, 8, 0, [z - d for z, d in zip(shoulder_z, hem_drop)])
     verts, faces, _ = loft([hem, shoulder, dome, collar])
     # Rags hang from the hem in points of uneven length, down his back and over his chest.
-    drops = [0.1, 0.14, 0.1, 0.15, 0.1, 0.15, 0.17, 0.12]
+    drops = [0.1, 0.14, 0.1, 0.15, 0.1, 0.07, 0.08, 0.06]  # short in front, over his scrap plates
     for i in range(8):
         a, b = hem[i], hem[(i + 1) % 8]
         mid = (a + b) / 2
@@ -235,6 +245,65 @@ def cowl():
         verts.append(mid + 0.012 * out - V(0, 0, drops[i]))
         faces.append((i, (i + 1) % 8, len(verts) - 1))
     part('cowl', verts, faces, M['team'], inside=lambda c: V(0, 0.03, min(c.z, 0.82) - 0.1))
+
+
+def torso_surface(x, z, side=-1):
+    """The point of the upright torso's front (side -1) or back (side 1) at x and height z, on its
+    octagons: flat across the middle face, sloping back round the faces beside it."""
+    for (z0, rx0, ry0, cy0), (z1, rx1, ry1, cy1) in zip(TORSO, TORSO[1:]):
+        if z0 <= z <= z1:
+            break
+    t = (z - z0) / (z1 - z0)
+    rx, ry, cy = rx0 + t * (rx1 - rx0), ry0 + t * (ry1 - ry0), cy0 + t * (cy1 - cy0)
+    flat = 0.383 * rx  # half the middle face
+    y = ry * 0.924 + (-max(abs(x) - flat, 0.0) * ry / rx)
+    return V(x, cy + side * y, z)
+
+
+# Scrap plates lashed over the mail, as at 1★: the corners of each (x, z) on the front of his upright
+# body, and how far proud of it.
+PLATES = [
+    ([(-0.075, 0.545), (0.085, 0.56), (0.095, 0.665), (-0.07, 0.655)], 0.012),
+    ([(-0.165, 0.6), (-0.04, 0.585), (-0.03, 0.7), (-0.16, 0.715)], 0.02),
+    ([(0.06, 0.62), (0.185, 0.64), (0.175, 0.75), (0.055, 0.735)], 0.018),
+]
+
+
+def scrap():
+    """Scrap armour, as at 1★: mismatched plates of blackened iron on his chest and belly, and a crude
+    pauldron of two lames over his bow shoulder, on the cowl, with a spike."""
+    for k, (corners, proud) in enumerate(PLATES):
+        verts = [torso_surface(x, z) - V(0, proud, 0) for x, z in corners]
+        part(f'plate-{k}', verts, [(0, 1, 2, 3)], M['iron'], outward=V(0, -1, 0))
+    # The pauldron: a shell round the shoulder, rows from the top down its outer side, columns from
+    # front to back, the lower lame flaring out from under the upper.
+    centre, out, up, fore = V(0.2, 0.03, 0.805), V(1, 0, 0), V(0, 0, 1), V(0, -1, 0)
+
+    def shell(alpha, beta, radius):
+        a, b = math.radians(alpha), math.radians(beta)
+        d = math.sin(a) * out + math.cos(a) * (math.cos(b) * up + math.sin(b) * fore)
+        return centre + radius * d
+
+    columns = (-62, -30, 0, 30, 62)
+    for name, rows, mat in (('upper', ((5, 0.17), (48, 0.18)), 'rust'), ('lower', ((44, 0.17), (90, 0.195)), 'iron')):
+        rings = [[shell(alpha, beta, r) for beta in columns] for alpha, r in rows]
+        verts, faces, _ = loft(rings, closed=False)
+        part(f'pauldron-{name}', verts, faces, M[mat], inside=centre)
+    for k, (alpha, beta) in enumerate(((28, -25), (28, 25))):
+        top = shell(alpha, beta, 0.175)
+        out_of = (top - centre).normalized()
+        cone(f'pauldron-spike-{k}', top - 0.01 * out_of, top + 0.1 * out_of + V(0.0, 0.03, 0.02), 0.024,
+             M['iron'], n=3, back=None)
+
+
+def tassets():
+    """A scrap plate hanging from the belt over the front of each thigh, as at 1★."""
+    for s, hip, knee in ((1, L_HIP, L_KNEE), (-1, R_HIP, R_KNEE)):
+        down = (knee - hip).normalized()
+        top = [V(s * 0.085, hip.y - 0.17, 0.46), V(s * 0.2, hip.y - 0.1, 0.455)]
+        bottom = [p + 0.17 * down + V(0, -0.035, 0) for p in top]
+        verts = top + [bottom[1], bottom[0]]
+        part(f'tasset-{s}', verts, [(0, 1, 2, 3)], M['iron'], outward=V(0, -1, 0.3))
 
 
 QUIVER_BOTTOM, QUIVER_TOP = V(0.1, 0.29, 0.6), V(-0.1, 0.3, 0.94)
@@ -285,7 +354,7 @@ SKULL = [
     (0.165, (0.142, 0.005), (0.11, 0.105), 0.135, (0.118, -0.115), -0.152),  # cheekbones and eyes
     (0.245, (0.118, 0.015), (0.092, 0.105), 0.13, (0.088, -0.08), -0.1),  # brow and temples
 ]
-CROWN = (0, 0.03, 0.3)
+CROWN = (0.02, 0.05, 0.32)  # the crown pushed up and back to his left: a misshapen skull
 
 
 def h(x, y, z):
@@ -293,18 +362,67 @@ def h(x, y, z):
     return HEAD + HEAD_SCALE * V(x, y, z)
 
 
-def lock_ring(root, tip):
-    """The metal ring that binds a scalp-lock, from its four root points to its tip, near the root."""
-    middle = sum(root, Vector()) / len(root)
-    rings = []
-    for f in LOCK_RING:
-        c = middle.lerp(tip, f)
-        rings.append([c + 1.35 * (p.lerp(tip, f) - c) for p in root])
-    verts, faces, _ = loft(rings)
-    part('lock-ring', verts, faces, M['trim'], inside=nearest_on_path([middle, tip]))
+SKULL_CENTRE = (0, -0.01, 0.15)  # inside the skull, where scars and wisps are found from
 
 
-LOCK_RING = (0.12, 0.3)  # where the ring starts and ends, from the root of the lock to its tip
+def on_skull(tris, direction, lift=0.0):
+    """The point of the skull seen from inside it along `direction` (in the head's own frame), and
+    the way out there, laid `lift` proud of it."""
+    origin = h(*SKULL_CENTRE)
+    d = V(*direction).normalized()
+    best = None
+    for a, b, c in tris:
+        hit = geometry.intersect_ray_tri(a, b, c, d, origin, True)
+        if hit is not None and (best is None or (hit - origin).length < (best - origin).length):
+            best = hit
+    if best is None:
+        raise ValueError(f'nothing of the skull along {direction}')
+    return best + lift * d, d
+
+
+# The scar of his 1★ model's three that shows below the helm, a strip of raw, puckered skin laid on the
+# skull down through his right eye: a line of directions from inside it.
+SCAR_LINE = [(-0.55, -1.0, 0.45), (-0.45, -1.0, 0.05), (-0.5, -1.0, -0.35)]
+SCAR_WIDTH = 0.012
+
+
+def scar(tris):
+    points = [on_skull(tris, d, 0.005) for d in SCAR_LINE]
+    verts = []
+    for i, (p, out) in enumerate(points):
+        ahead = points[min(i + 1, len(points) - 1)][0] - points[max(i - 1, 0)][0]
+        across = ahead.cross(out).normalized()
+        w = SCAR_WIDTH * (0.45 if i in (0, len(points) - 1) else 1.0)
+        verts += [p + w * across, p - w * across]
+    faces = [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(len(points) - 1)]
+    part('scar', verts, faces, M['scar'], inside=h(*SKULL_CENTRE))
+
+
+# His patchy wisps of coarse hair, as at 1★, their ends hanging out below the helm: where each grows
+# from (a direction from inside the skull), and how far it reaches out, back and down from there.
+WISPS = [
+    ((0.8, 0.35, 0.5), 0.05, 0.07, 0.1),
+    ((0.6, 0.7, 0.45), 0.04, 0.09, 0.16),
+    ((-0.75, 0.5, 0.45), 0.05, 0.08, 0.13),
+    ((-0.3, 0.85, 0.55), 0.03, 0.1, 0.2),
+    ((0.15, 0.8, 0.7), 0.04, 0.1, 0.12),
+]
+
+
+def wisps(tris):
+    verts, faces = [], []
+    for direction, out, back, down in WISPS:
+        p, d = on_skull(tris, direction, -0.004)
+        u = d.cross(V(0, 0, 1)).normalized()
+        w = d.cross(u)
+        first = len(verts)
+        verts += [p + 0.02 * u, p - 0.02 * u + 0.012 * w, p - 0.012 * w,
+                  p + out * d + V(0, back, -down)]
+        inside = (verts[first] + verts[first + 1] + verts[first + 2]) / 3
+        inside = inside.lerp(verts[first + 3], 0.05)
+        sides = [(first, first + 1, first + 3), (first + 1, first + 2, first + 3), (first + 2, first, first + 3)]
+        faces += wind(verts, sides, inside=inside)
+    part('wisps', verts, faces, M['hair'])
 
 
 def head():
@@ -314,17 +432,17 @@ def head():
         ring = [side, corner, (0, back), (-corner[0], corner[1]), (-side[0], side[1]),
                 (-front_corner[0], front_corner[1]), (0, front), front_corner]
         rings.append([h(x, y, z) for x, y in ring])
-    verts, faces, bands = loft(rings)
-    # A bald, olive skull with a mane of coarse black hair round the back.
-    face_mats = [1 if b > 0 and i % 8 < 4 else 0 for i, b in enumerate(bands)]
+    verts, faces, _ = loft(rings)
+    # A bald, pale skull, misshapen, its crown pushed up and back to his left (CROWN), under the helm.
     apex = len(verts)
     verts.append(h(*CROWN))
     last = 3 * 8
     faces += [(last + i, last + (i + 1) % 8, apex) for i in range(8)]
-    face_mats += [0] * 8
     faces.append(tuple(range(8)))  # under the jaw
-    face_mats.append(0)
-    part('skull', verts, faces, [M['skin'], M['hair']], face_mats, inside=h(0, -0.03, 0.14))
+    part('skull', verts, faces, M['skin'], inside=h(0, -0.03, 0.14))
+    skull_tris = [(verts[f[0]], verts[f[k]], verts[f[k + 1]]) for f in faces for k in range(1, len(f) - 1)]
+    scar(skull_tris)
+    wisps(skull_tris)
 
     helm()
 
@@ -378,10 +496,10 @@ def head():
                  h(x + s * 0.035, y - 0.05, 0.16)]
         part(f'tusk-{s}', verts, [(0, 1, 3), (1, 2, 3), (2, 0, 3)], M['bone'], inside=h(x, y + 0.01, 0.05))
 
-    # Big pointed ears, swept back and up.
+    # Smaller pointed ears than a goblin's, swept back; the left one torn short.
     for s in (-1, 1):
-        verts = [h(s * 0.128, -0.035, 0.11), h(s * 0.122, 0.07, 0.13), h(s * 0.115, 0.02, 0.225),
-                 h(s * 0.33, 0.1, 0.31)]
+        tip = (s * 0.215, 0.12, 0.2) if s > 0 else (s * 0.255, 0.1, 0.265)
+        verts = [h(s * 0.128, -0.035, 0.11), h(s * 0.122, 0.07, 0.13), h(s * 0.115, 0.02, 0.215), h(*tip)]
         part(f'ear-{s}', verts, [(0, 2, 3), (2, 1, 3), (1, 0, 3)], M['skin'], inside=h(s * 0.1, 0.02, 0.15))
 
     # Built square to his body, then turned on his neck to look along the arrow.
@@ -395,8 +513,8 @@ def head():
 
 # The helm in rings from its rim up, each the outline of the skull at the temples (SKULL's last ring)
 # grown round its middle by a factor: the factor, then the height of the side, the back corner, the
-# back, the front corner and the front. It sits on his brow in front and comes down over his mane
-# behind; its lowest band, between the first two rings, is `trim`.
+# back, the front corner and the front. It sits on his brow in front and comes down over the back of
+# his skull behind; its lowest band, between the first two rings, is `trim`.
 OUTLINE = [(0.118, 0.015), (0.092, 0.105), (0, 0.13), (-0.092, 0.105), (-0.118, 0.015), (-0.088, -0.08),
            (0, -0.1), (0.088, -0.08)]
 OUTLINE_MIDDLE = (0, 0.015)
@@ -447,11 +565,6 @@ def helm():
         verts = [centre + 0.009 * out + HEAD_SCALE * (x * across + z * up) for x, z in corners]
         part(f'helm-moon-eye-{s}', verts, [(0, 1, 2)], M['eyes'], outward=out)
 
-    # His scalp-lock comes out through its crown, bound in its ring, swept back.
-    root = [h(0.032, 0.03, 0.375), h(0, 0.075, 0.37), h(-0.032, 0.03, 0.375), h(0, -0.015, 0.375)]
-    verts = root + [h(0, 0.23, 0.5)]
-    part('scalp-lock', verts, [(i, (i + 1) % 4, 4) for i in range(4)], M['hair'], inside=h(0, 0.03, 0.37))
-    lock_ring(root, verts[4])
 
 
 # The war-standard of Minas Morgul, on a pole at his back -------------------------------------------
@@ -720,10 +833,12 @@ def main():
     before = set(bpy.context.scene.objects)
     torso()
     cowl()
+    scrap()
     quiver()
     hunch(new_objects(before))
     head()
     loincloth()
+    tassets()
     belt_buckle()
     bow()
     arms()

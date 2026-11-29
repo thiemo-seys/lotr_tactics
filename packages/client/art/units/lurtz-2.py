@@ -6,8 +6,8 @@ at Parth Galen "were armed with short broad-bladed swords, not with the curved s
 Orcs" (The Two Towers, III 1). His hangs bare at his left hip through a ring on a strap from his
 belt: a straight, broad blade of plain steel, its flat turned square to his back, so it shows beside
 his leg from in front and from behind, with a heavy cross-guard and pommel of `trim`. The rest of the
-trim is as on the 1★: the helm's brow band, the ring of his scalp-lock, the buckle, the quiver's
-bands, the bracers' bands and the ferrules of the bow's grip.
+trim is as on the 1★: the buckle, the quiver's bands, the bracers' bands and the ferrules of the bow's
+grip.
 
 It is rigged as the 1★ is: this script imports lurtz.py, builds him with the sword hung from his
 belt, bound to his hips with the belt (lurtz.build()), and finishes him with the 1★'s rig, so he has

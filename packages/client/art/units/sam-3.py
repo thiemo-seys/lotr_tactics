@@ -2,31 +2,24 @@
 of Gimli, the reference model (gimli.py, docs/viewer-spec.md section 4), and of Frodo's family
 (frodo.py): the same build, round face, curls and big bare feet.
 
-From the books rather than the films: Frodo's gardener, a sturdy, plain-spoken hobbit, the stoutest
-of the four, sun-browned, with sandy-brown curls. He carries the heaviest pack of the Company, with
-the cooking gear inside and a coil of the grey elven rope of Lórien strapped on top. He has a short
-sword from the Barrow-downs but no shield, so he guards with what he has: the broader of his two
-pans, raised in his left hand like a buckler, its black iron bottom to the enemy, and the sword
-upright in his right. He stands square on his big bare feet, planted to hold his ground. A working
-hobbit: no waistcoat, a linen shirt with its sleeves rolled to the elbows and the pack's straps over
-it.
-
-Hobbit proportions, as Frodo's, a little broader: 0.88 to the top of his curls, the head a third of
-that, the roundest belly of the four. The team colour is his elven cloak: its cowl round his
-shoulders, seen from the front and above, clasped at the throat with a green leaf; the hood, thrown
-back and bunched at his nape over the pack; and the cloak hanging from his shoulders under the pack to
-above his knees. From behind, as the near side is seen, his sandy curls show above the hood, the pack
-and its rope in the middle of the cloak, and the pan and the sword either side.
-
 His 3★ model, the book moment (docs/viewer-spec.md section 4, "Star levels"): Sam against Shelob,
-the same hobbit as sam.py, with his pack, its rope and his cloak. From The Two Towers, IV 10, "The
-Choices of Master Samwise": Frodo lies stung, Sam stands over him with Sting, and as he cries to
-Elbereth in a tongue he does not know, the Phial of Galadriel "blazed suddenly like a white torch in
-his hand. It flamed like a star that leaping from the firmament sears the dark air with intolerable
-light." He holds the star-glass up high in his left hand, its light a star of white rays, and Sting
-ready in his right; the pan is gone from his hand, and his mouth is open in the cry. The light is an
-off-white that glows, as Aragorn's gems do, never blue. Fittings (Sting's guard and pommel, the
-clasp's setting and the buckles) use `trim`.
+the same hobbit as sam.py, after the films' costume design, with his pack, its rope and the elven
+cloak of Lórien. From The Two Towers, IV 10, "The Choices of Master Samwise": Frodo lies stung, Sam
+stands over him with Sting, and as he cries to Elbereth in a tongue he does not know, the Phial of
+Galadriel "blazed suddenly like a white torch in his hand. It flamed like a star that leaping from
+the firmament sears the dark air with intolerable light." He holds the star-glass up high in his left
+hand, its light a star of white rays, and Sting ready in his right; the pan is gone from his hand,
+and his mouth is open in the cry. The light is an off-white that glows, as Aragorn's gems do, never
+blue.
+
+As at 1★, he has sandy curls, a sun-browned face and a cream shirt with its sleeves rolled to the
+elbows, and the team colour is his waistcoat, seen from the front between the cowl and the belt and
+the pack's straps over it. The cloak is grey-green, as at 2★ (sam-2.py) and in the films: its cowl
+round his shoulders under the straps, pinned at his throat with a long bright-green leaf, the hood
+thrown back and bunched at his nape over the pack, and the cloak under the pack to above his knees.
+From behind, as the near side is seen, his sandy curls show above the hood, the pack and its rope in
+the middle of the cloak, and the Phial and Sting either side. Fittings (Sting's guard and pommel, the
+brooch's stem and the buckles) use `trim`.
 
     blender --background --factory-startup --python-exit-code 1 --python sam-3.py [-- <out.glb>]
 
@@ -67,16 +60,17 @@ from kit import (  # noqa: E402
 
 # Sam's own colours (sRGB); the rest come from the kit.
 SKIN = 0xDCA27D  # sun-browned, a gardener's
-HAIR = 0xA67D4F  # sandy brown, on his head and the tops of his feet
-BROWS = 0x6B4A2F  # darker than his curls, so they show on his sun-browned face
-SHIRT = 0xD6CAAB  # unbleached linen
+HAIR = 0xC4A066  # sandy curls, on his head and the tops of his feet
+BROWS = 0x8A6A40  # darker than his curls, so they show on his sun-browned face
+SHIRT = 0xE8E2D2  # cream linen
 BREECHES = 0x5F5944  # drab wool
 CANVAS = 0x93805C  # the pack
 ROPE = 0xA4A39A  # the grey elven rope of Lórien
 IRON = 0x474543  # the pan, black iron
 BLADE = 0xCED3D6  # Sting: plain bright steel, with no glow of its own
 STARLIGHT = 0xF4F2EA  # the Phial's light: white, a little warm, never blue
-LEAF = 0x6D8A4F  # the clasp, a green leaf of Lórien
+LEAF = 0x3F8A4A  # the brooch, a bright green leaf of Lórien, so it reads on the grey-green
+CLOAK = 0x6B7A64  # the grey-green elven cloak
 MOUTH = 0x6A4434  # a dark line, not red
 
 M = {}  # materials by name, made once the scene is reset
@@ -99,6 +93,7 @@ def make_materials():
                            emission_strength=1.0),
         trim=trim_material(),  # fittings, recoloured by star
         leaf=material('leaf', LEAF, roughness=0.6),
+        cloak=material('cloak', CLOAK, roughness=0.9),
         eyes=material('eyes', EYES, roughness=0.6),
         mouth=material('mouth', MOUTH, roughness=0.8),
     )
@@ -197,14 +192,14 @@ TORSO = [
     (0.405, 0.206, 0.186, -0.044),  # the round belly
     (0.535, 0.138, 0.104, 0.0),  # shoulders, under the cowl, open above
 ]
-TORSO_BANDS = [0, 1, 2, 2]  # breeches, belt, shirt
+TORSO_BANDS = [0, 1, 2, 2]  # breeches, belt, waistcoat (the team colour)
 
 
 def torso():
     rings = [ellipse(0, cy, z, rx, ry, 8, 22.5) for z, rx, ry, cy in TORSO]
     verts, faces, bands = loft(rings)
     face_mats = [TORSO_BANDS[b] for b in bands]
-    mats = [M['breeches'], M['leather'], M['shirt']]
+    mats = [M['breeches'], M['leather'], M['team']]
     part('torso', verts, faces, mats, face_mats, inside=lambda c: V(0, -0.01, c.z))
     tube('neck', V(0, 0.005, 0.55), V(0, -0.015, 0.64), [(0, 0.052), (1, 0.05)], M['skin'])
 
@@ -414,7 +409,7 @@ def sting():
     cone('pommel', end, end - 0.032 * STING, 0.024, M['trim'], n=4, phase=45, back=end + 0.012 * STING)
 
 
-# Team colour: the elven cloak ---------------------------------------------------------------------
+# The elven cloak ----------------------------------------------------------------------------------
 
 
 def cowl():
@@ -427,17 +422,18 @@ def cowl():
     shoulder = ellipse(0, 0.004, 0, 0.238, 0.19, 8, 0, shoulder_z)
     hem = ellipse(0, 0.0, 0, 0.228, 0.196, 8, 0, [z - 0.045 for z in shoulder_z])
     verts, faces, _ = loft([hem, shoulder, dome, neck])
-    part('cowl', verts, faces, M['team'], inside=V(0, 0.01, 0.45))
+    part('cowl', verts, faces, M['cloak'], inside=V(0, 0.01, 0.45))
 
-    # The clasp at his throat, a leaf, its two halves folded along the midrib.
-    y = -0.1
-    verts = [V(0, y, 0.592), V(0.022, y, 0.569), V(0, y, 0.545), V(-0.022, y, 0.569),
-             V(0, y - 0.008, 0.569)]
-    part('clasp', verts, [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)], M['leaf'], inside=V(0, 0, 0.56))
-    # Its setting, a rim of metal round the leaf.
-    y += 0.004
-    verts = [V(0, y, 0.602), V(0.031, y, 0.569), V(0, y, 0.535), V(-0.031, y, 0.569)]
-    part('clasp-setting', verts, [(0, 1, 2, 3)], M['trim'], outward=V(0, -1, 0))
+    # The brooch at his throat, a long leaf pointing down, its two halves folded along the midrib,
+    # as at 2★.
+    y = -0.104
+    verts = [V(0, y + 0.004, 0.608), V(0.03, y, 0.574), V(0, y + 0.002, 0.516), V(-0.03, y, 0.574),
+             V(0, y - 0.012, 0.57)]
+    part('brooch', verts, [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)], M['leaf'], inside=V(0, 0, 0.56))
+    # Its stem, a little setting at the top of the leaf.
+    y += 0.006
+    verts = [V(0, y, 0.62), V(0.016, y, 0.602), V(0, y, 0.59), V(-0.016, y, 0.602)]
+    part('brooch-stem', verts, [(0, 1, 2, 3)], M['trim'], outward=V(0, -1, 0))
 
 
 def hood():
@@ -449,7 +445,7 @@ def hood():
     f = V(0, 0.208, 0.632)
     verts = [a, g, b, c, e, d, f]
     faces = [(0, 1, 4, 3), (1, 2, 5, 4), (3, 4, 6), (4, 5, 6)]
-    part('hood', verts, faces, M['team'], inside=V(0, 0.12, 0.57))
+    part('hood', verts, faces, M['cloak'], inside=V(0, 0.12, 0.57))
 
 
 # The cloak from under the cowl to above his knees, close over his back under the pack, in three
@@ -474,7 +470,7 @@ def cape():
             ring.append(V(k * rx * math.cos(a), cy + k * ry * math.sin(a), z))
         rings.append(ring)
     verts, faces, _ = loft(rings, closed=False)
-    part('cape', verts, faces, M['team'], inside=lambda c: V(0, 0, c.z))
+    part('cape', verts, faces, M['cloak'], inside=lambda c: V(0, 0, c.z))
 
 
 # The pack ----------------------------------------------------------------------------------------

@@ -1,10 +1,10 @@
 """Sharku, the Warg-rider: his 2★ model, with his gear (docs/viewer-spec.md section 4, "Star levels").
 
-The 1★ Sharku (sharku.py) on his warg, plus one piece, a round black shield, strapped to his rein arm
-near the elbow with its face turned out to his left and tipped up, so that it shows from in front and
-from behind; its rim and boss are bound in `trim`. The rest of the trim is as on the 1★: the cap's
-brow band, the blade's guard and pommel, the bands at the top of his bracers and the ring his rein is
-tied to.
+The 1★ Sharku (sharku.py), the old white-haired chief on his grizzled warg, plus one piece, a round
+black shield, strapped to his rein arm near the elbow with its face turned out to his left and tipped
+up, so that it shows from in front and from behind, below the white locks over his shoulder; its rim
+and boss are bound in `trim`. The rest of the trim is as on the 1★: the blade's guard and pommel, the
+bands at the top of his bracers and the ring his rein is tied to.
 
 It is rigged as the 1★ is: this script imports sharku.py, builds him and the warg with the shield on
 his left forearm, bound to it (sharku.build()), and finishes them with the 1★'s rig, so they have the
@@ -45,7 +45,8 @@ SHIELD_DOME = 0.03  # how far the middle of the face stands out from its rim
 
 
 def rein_forearm():
-    """His left elbow and fist, as the 1★'s arms() places them."""
+    """His left elbow and fist, as the 1★'s arms() places them, before build() seats him on the warg
+    and the shield with him."""
     left = sharku.hunched(V(0.2, 0.07, 0.99))
     fist = sharku.REIN_FIST
     reach = (fist - left).normalized()

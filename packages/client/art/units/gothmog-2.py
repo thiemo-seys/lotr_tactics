@@ -36,7 +36,7 @@ from kit import GEAR_BUDGET, V, bone, finish, loft, material, part  # noqa: E402
 
 gothmog = importlib.import_module('gothmog')  # the 1★ model, which this one is with its gear
 M = gothmog.M  # its materials, made as it builds
-leaned = gothmog.leaned
+hunched = gothmog.hunched
 
 BLACK = 0x2A2627  # his cloak: black, lifted a little so its folds show
 
@@ -44,7 +44,8 @@ BLACK = 0x2A2627  # his cloak: black, lifted a little so its folds show
 # The gear for 2 stars: a captain's long black cloak ---------------------------------------------
 
 # Rings round his back that the cloak is lofted through, from his left side round to his right: z,
-# half-width, half-depth and centre y, and whether the ring is on the upright body and leans with it.
+# half-width, half-depth and centre y, and whether the ring is on the upright body and leans and hunches
+# with it.
 # The top ring is hidden in his shoulders under the mantle; the next comes out under the mantle's hem
 # behind his belt, inside its rags; the lower two hang straight down, flaring past the skirt to the
 # ground.
@@ -70,7 +71,8 @@ def hung(p):
 
 
 def cloak():
-    """The cloak, as main drew it, called inside the 1★'s build once he leans, after the tabard."""
+    """The cloak, as main drew it, called inside the 1★'s build once he leans and hunches, after the
+    tabard."""
     M['cloak'] = material('cloak', BLACK, roughness=0.95)
     rows = []
     for k, (z, rx, ry, cy, upright) in enumerate(CLOAK_RINGS):
@@ -79,7 +81,7 @@ def cloak():
             a = math.radians(a)
             fold = 1 + (CLOAK_FOLD / rx if k >= 2 and i % 2 else 0)
             p = V(fold * rx * math.cos(a), cy + fold * ry * math.sin(a), CLOAK_HEM[i] if k == 3 else z)
-            row.append(leaned(p) if upright else p)
+            row.append(hunched(p) if upright else p)
         rows.append(row)
     verts, faces, _ = loft(rows, closed=False)
     with bone('spine', follows=hung):

@@ -2,36 +2,25 @@
 style of Gimli, the reference model (gimli.py, docs/viewer-spec.md section 4), and of Frodo's family
 (frodo.py): the same build, round face, curls and big bare feet.
 
-From the books rather than the films: the youngest of the four hobbits, quick and curious, slimmer
-than the others, with light curls the colour of straw and no beard, in breeches and a dark jerkin
-over a linen shirt, and no shoes, for his feet are big and thatched on top with curling hair. Hobbits
-are good shots with a stone, and he has no bow: his ranged weapon is a stone cocked in his right hand
-beside his head, ready to throw, with a bulging pouch of more at his right hip. He stands as a
-thrower winds up, his left foot forward and his throwing shoulder turned back, grinning.
-
-Hobbit proportions, as Frodo's but slimmer: about 0.86 to the top of his curls, the head a third of
-that, a small belly, and feet bigger than life. Told apart from the other hobbits by his straw
-curls, the throwing arm raised beside his head, the cloak worn on one side and the dark jerkin. The
-team colour is his short elven cloak, clasped at the throat with a green leaf and flung back off his
-throwing shoulder, so that it wraps his left side, his left arm under it: seen from the front as its
-collar and the panel across his chest, from above on his shoulders and from behind across his back to
-his seat. From behind, as the near side is seen, his straw curls show above it, the raised arm and
-its stone beside them, the pouch at his hip and his legs and feet below it.
-
 His 3★ model, the book moment (docs/viewer-spec.md section 4, "Star levels"): Pippin as a Guard of
-the Citadel of Minas Tirith, Ernil i Pheriannath, the same hobbit as pippin.py, a little taller from
-the Ent-draughts of Fangorn: his body is longer, so he stands about 5% taller, with his head and feet
-as they were. He wears the black and silver of the Guard (The Return of the King, V 4): a small
-hauberk whose rings are "black as jet", showing below the surcoat and on his upper arms; a short
-black surcoat with the token of the Tree in silver on the breast; and a high-crowned helm "set with a
-silver star in the centre of the circlet". The helm is silver, as the Guards' helms are "wrought of
-mithril" (V 1). The book gives Pippin's own helm small raven-wings, but black wings vanish against
-the board at game size, so it has the small white wings of sea-birds that the Guards wear (V 1). His
-straw curls show under it at the sides and the back. He keeps his grey cloak of Lórien, the team
-colour, clasped with the green leaf and opened a little at the front to show the Tree; the
+the Citadel of Minas Tirith, Ernil i Pheriannath, the same hobbit as pippin.py, after the films'
+costume design, with his light-brown curls, a little taller from the Ent-draughts of Fangorn: his
+body is longer, so he stands about 5% taller, with his head and feet as they were. He wears the black
+and silver of the Guard (The Return of the King, V 4): a small hauberk whose rings are "black as
+jet", showing below the surcoat and on his upper arms, with the cream shirt of his 1★ model at his
+forearms; a short black surcoat with the token of the Tree in silver on the breast; and a
+high-crowned helm "set with a silver star in the centre of the circlet". The helm is silver, as the
+Guards' helms are "wrought of mithril" (V 1). The book gives Pippin's own helm small raven-wings, but
+black wings vanish against the board at game size, so it has the small white wings of sea-birds that
+the Guards wear (V 1). His curls show under it at the sides and the back. He keeps his cloak of
+Lórien, clasped with the green leaf and opened a little at the front to show the Tree; the
 barrow-blade of his 2★ model (pippin-2.py), "the written blade of Westernesse" he fights with before
 the Black Gate (V 10); and the stone cocked to throw. The silver is a light, neutral grey, never blue.
-His fittings, the leaf's setting, the belt buckle, the pouch's ring and the blade's cross-guard and
+
+The team colour is the cloak. At 1★ it is his waistcoat, which the Guard's black covers here, so the
+cloak, flung back off his throwing shoulder and wrapped round his left side, carries it: seen from the
+front as its collar and the panel across his chest, and from behind across his back to his seat. His
+fittings, the leaf's setting, the belt buckle, the pouch's ring and the blade's cross-guard and
 pommel, use `trim`.
 
     blender --background --factory-startup --python-exit-code 1 --python pippin-3.py [-- <out.glb>]
@@ -73,8 +62,8 @@ from kit import (  # noqa: E402
 
 # Pippin's own colours (sRGB); the rest come from the kit.
 SKIN = 0xE6B48F  # fair and young
-HAIR = 0xD4B776  # straw, on his head and the tops of his feet
-SHIRT = 0xD8CDB2  # unbleached linen
+HAIR = 0x8A6A44  # light brown, as in the films, on his head and the tops of his feet
+SHIRT = 0xE8E2D2  # cream linen
 SURCOAT = 0x29282A  # the black of the Guard
 HAUBERK = 0x4B4C4E  # his small hauberk, "black as jet", a shade lighter than the surcoat so it reads
 BREECHES = 0x4A443D  # dark, under the livery
@@ -82,7 +71,7 @@ STONE = 0x9C978C  # warm grey river stones
 LEATHER = 0x8E6B48  # tan: his belt and the pouch
 LEAF = 0x6D8A4F  # the clasp, a green leaf of Lórien
 MOUTH = 0x6A4434  # a dark line, not red
-BROWS = 0x8A6438  # darker than his curls, so they show on his fair face
+BROWS = 0x5E4630  # darker than his curls, so they show on his fair face
 BLADE = 0xCED3D6  # the barrow-blade: plain bright steel
 MITHRIL = 0xC5C7C6  # the helm: light, neutral silver-grey
 SILVER = 0xE4E4E0  # the Tree on his breast and the star on his helm, brighter than the helm

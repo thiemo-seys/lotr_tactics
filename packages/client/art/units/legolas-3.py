@@ -1,8 +1,12 @@
 """Legolas, the Elf: an Archer of the Fellowship, in the Faceted style (docs/viewer-spec.md section 4).
 
 Tall and slim beside the Dwarf: 1.48 to the crown, shoulders about 0.42 across, long legs and a narrow
-waist, long straight dark hair and a smooth, beardless face with pointed ears. Clad in green and brown,
-as the books have him. The team colour is his short Lórien cloak and the baldric across his chest.
+waist, and a smooth, beardless face with pointed ears. Dressed as the films' costume design has him
+with the Fellowship: long platinum-blond hair, with a thin plait from each temple back over the ear and
+a lock falling in front of each shoulder; a green tunic under a leather jerkin, with leather bracers
+on both forearms; and twin long knives with white handles sheathed on his back either side of the
+quiver. The team colour is his tunic, its sleeves and its skirt below the jerkin, and the baldric
+across his chest.
 
 His 3★ model, the book moment (docs/viewer-spec.md section 4, "Star levels"): the same Elf as
 legolas.py, with the bow Galadriel gave him, "a bow such as the Galadhrim used, longer and stouter
@@ -15,9 +19,9 @@ left, his head tipped back to follow the arrow.
 
 The bow is the read: taller than he is, stouter than his own bow and bent further, in pale wood,
 white touched with gold, its grip wrapped in leather between collars of `trim` and its tips capped
-with `trim`, and its string of elf-hair nearly white. He wears his Lórien cloak, and on his back the
-quiver of the Galadhrim that came with the bow, as on his 2★ model (legolas-2.py). His other
-fittings, the clasp, the baldric's buckle and the quiver's bands and rim, use `trim`.
+with `trim`, and its string of elf-hair nearly white. On his back is the quiver of the Galadhrim that
+came with the bow, between his knives, as on his 2★ model (legolas-2.py). His other fittings, the
+baldric's buckle, the guards of his knives and the quiver's bands and rim, use `trim`.
 
     blender --background --factory-startup --python-exit-code 1 --python legolas-3.py [-- <out.glb>]
 
@@ -39,6 +43,7 @@ from kit import (  # noqa: E402
     LEATHER,
     STEEL,
     V,
+    bent_tube,
     box,
     cone,
     finish,
@@ -55,13 +60,15 @@ from kit import (  # noqa: E402
     tube,
 )
 
-# Legolas's own colours (sRGB); the rest come from the kit.
-HAIR = 0x3B2C22  # dark brown
+# Legolas's own colours (sRGB), as legolas.py's; the rest come from the kit.
+HAIR = 0xE6DCB4  # platinum blond
+BRAID = 0xB9A473  # the braids and brows, deeper than his hair so they show on it
 SKIN = 0xE4C1A2  # fair
-TUNIC = 0x5A6943  # forest green
-LEGGINGS = 0x6D5841  # brown
+JERKIN = 0x5A4630  # the leather jerkin over his tunic
+LEGGINGS = 0x4E4434  # dark brown-grey
 ARROW = 0xB28C5C  # the arrows' shafts
 FEATHER = 0xDCD6C8  # grey-white fletching
+IVORY = 0xD8D4C8  # the white handles of his knives
 QUIVER = 0x7D8070  # the grey of the Galadhrim, on the quiver that came with the bow
 GALADHRIM_BOW = 0xE6D7B2  # the great bow of Lórien: pale wood, white touched with gold
 ELF_HAIR = 0xF3F1EB  # its string of elf-hair, nearly white
@@ -74,12 +81,15 @@ def make_materials():
         team=team_material(),
         skin=material('skin', SKIN, roughness=0.85),
         hair=material('hair', HAIR, roughness=0.75),
-        tunic=material('tunic', TUNIC, roughness=0.9),
+        braid=material('braid', BRAID, roughness=0.75),
+        tunic=team_material(),  # his tunic, its sleeves and its skirt, is his team colour
+        jerkin=material('jerkin', JERKIN, roughness=0.8),
         leggings=material('leggings', LEGGINGS, roughness=0.9),
         boots=material('boots', BOOTS, roughness=0.9),
         leather=material('leather', LEATHER, roughness=0.85),
-        wood=material('wood', ARROW, roughness=0.7),
+        shaft=material('shaft', ARROW, roughness=0.7),
         feather=material('feather', FEATHER, roughness=0.9),
+        ivory=material('ivory', IVORY, roughness=0.6),
         quiver=material('quiver', QUIVER, roughness=0.85),
         bow=material('pale-wood', GALADHRIM_BOW, roughness=0.6),
         string=material('elf-hair', ELF_HAIR, roughness=0.5),
@@ -206,8 +216,9 @@ def legs():
 
 # Body, in the torso's frame: facing -Y, turned into the pose by TORSO_YAW ---------------------------
 
-# The tunic as a column of octagons: z, half-width, half-depth and centre y. The belt is the band
-# between the third and fourth rings.
+# The tunic and the jerkin over it as a column of octagons: z, half-width, half-depth and centre y. The
+# tunic's skirt hangs below a dark belt, the band between the third and fourth rings, and the jerkin
+# is over his chest above it.
 TORSO = [
     (0.555, 0.178, 0.135, 0.012),  # the hem, flared over the thighs
     (0.72, 0.14, 0.1, 0.0),  # hips
@@ -217,13 +228,13 @@ TORSO = [
     (1.07, 0.172, 0.097, 0.004),  # shoulders
     (1.135, 0.062, 0.056, 0.008),  # neck
 ]
-TORSO_BANDS = [0, 0, 1, 0, 0, 0]  # tunic, except the belt
+TORSO_BANDS = [0, 0, 1, 2, 2, 2]  # the tunic, the belt, the jerkin
 
 
 def torso():
     rings = [[V(rx * math.cos(a), cy + ry * math.sin(a), z) for a in OCTAGON] for z, rx, ry, cy in TORSO]
     verts, faces, bands = loft(rings)
-    part('torso', verts, faces, [M['tunic'], M['leather']], [TORSO_BANDS[b] for b in bands],
+    part('torso', verts, faces, [M['tunic'], M['boots'], M['jerkin']], [TORSO_BANDS[b] for b in bands],
          inside=lambda c: V(0, 0, c.z))
 
 
@@ -244,8 +255,8 @@ def torso_point(degrees, z, out=0.0):
 
 
 def baldric():
-    # The quiver's strap, in the team colour: from under the cloak at his right shoulder, across his
-    # chest to his left hip and round to the quiver's foot at his back.
+    # The quiver's strap, in the team colour: from behind his right shoulder, across his chest to his
+    # left hip and round to the quiver's foot at his back.
     path = [(202.5, 1.03), (247.5, 0.985), (292.5, 0.905), (337.5, 0.835), (22.5, 0.79), (67.5, 0.765)]
     rows = [[torso_point(a, z + dz, 0.008) for a, z in path] for dz in (-0.034, 0.034)]
     verts, faces, _ = loft(rows, closed=False)
@@ -262,51 +273,14 @@ def baldric():
     box('buckle', centre + 0.006 * out, [out, along, across], (0.008, 0.026, 0.042), M['trim'], 0.75)
 
 
-def clasp():
-    # A leaf of trim at his throat, clasping the cloak's edges together over the top of his tunic.
-    base = V(0, -0.068, 1.1)
-    out = V(0, -0.84, 0.542)  # square to the slope of his chest there
-    cone('clasp', base, base + 0.016 * out, 0.026, M['trim'], n=4, squash=1.6)
-
-
-CLOAK_SPAN = 296.0, 604.0  # degrees from +X: from the front of his left shoulder round his back to his right
-
-
-def arc(rx, ry, cy, heights, fold=0.0, n=11):
-    """n points round the cloak across CLOAK_SPAN, at heights interpolated from (degrees from the
-    middle of his back, z); every other one pushed out by `fold`, for the folds."""
-    start, end = CLOAK_SPAN
-    points = []
-    for i in range(n):
-        a = start + (end - start) * i / (n - 1)
-        d = abs(a - 450.0)
-        for (d0, z0), (d1, z1) in zip(heights, heights[1:]):
-            if d0 <= d <= d1:
-                z = z0 + (z1 - z0) * (d - d0) / (d1 - d0)
-        f = 1 + (fold / ry if i % 2 else 0.0)
-        r = math.radians(a)
-        points.append(V(f * rx * math.cos(r), cy + f * ry * math.sin(r), z))
-    return points
-
-
-def cloak():
-    # A short Lórien cloak, open at the front: over his shoulders and down to his thighs, its edges
-    # either side of the baldric, with his hair and the quiver over it at the back and the bow beside
-    # it.
-    rings = [
-        arc(0.084, 0.076, 0.012, [(0, 1.185), (160, 1.14)]),  # a collar round the neck
-        arc(0.21, 0.126, 0.008, [(0, 1.09), (160, 1.07)]),  # over the shoulders
-        arc(0.226, 0.15, 0.02, [(0, 0.9), (90, 0.92), (160, 0.9)], fold=0.014),
-        arc(0.245, 0.17, 0.035, [(0, 0.585), (55, 0.62), (95, 0.67), (160, 0.65)], fold=0.03),  # the hem
-    ]
-    verts, faces, _ = loft(rings, closed=False)
-    part('cloak', verts, faces, M['team'], inside=lambda c: V(0, 0, c.z))
-
-
 # The quiver that came with the bow, "a quiver of arrows" (The Fellowship of the Ring, II 8): longer
 # and wider than his own, in the grey of the Galadhrim, banded with trim and full of arrows. It hangs on
-# his back from his left hip to above his right shoulder, so its arrows stand up beside his head.
-QUIVER_FOOT, QUIVER_TOP = V(0.085, 0.236, 0.72), V(-0.2, 0.19, 1.27)
+# his back from his left hip to above his right shoulder, so its arrows stand up beside his head: on
+# his own quiver's line (OWN_FOOT to OWN_TOP, as in legolas.py), between his knives, longer at both
+# ends, as on his 2★ model.
+OWN_FOOT, OWN_TOP = V(0.075, 0.232, 0.79), V(-0.115, 0.2, 1.19)
+ALONG = (OWN_TOP - OWN_FOOT).normalized()
+QUIVER_FOOT, QUIVER_TOP = OWN_FOOT - 0.08 * ALONG, OWN_TOP + 0.1 * ALONG
 QUIVER_RADII = 0.056, 0.072  # at the foot and the mouth
 QUIVER_BANDS = 0.12, 0.5, 0.86  # how far up it each band is
 # The arrows in it, fanned out of the mouth: across, other way across and how far each leans.
@@ -336,6 +310,30 @@ def quiver():
         base = top + du * across + dv * other - 0.01 * along
         up = (along + tilt * across + 0.5 * tilt * other).normalized()
         fletching(f'fletching-{k}', base, up, 0.22, 0.03)
+
+
+def knives():
+    # His twin long knives, sheathed on his back either side of the quiver and parallel to it, as they
+    # are either side of his own (legolas.py), their white handles standing up beside its mouth behind
+    # his right shoulder.
+    foot, top = OWN_FOOT, OWN_TOP
+    along = (top - foot).normalized()
+    across = along.cross(V(0, 1, 0)).normalized()  # in the plane of his back, square to the quiver
+    out = across.cross(along).normalized()
+    if out.y < 0:
+        out = -out
+    for k, s in enumerate((-1, 1)):
+        # Splayed a little out from the quiver, so their handles stand clear of its fletching.
+        splay = (along + s * 0.2 * across).normalized()
+        side = s * 0.09 * across + 0.012 * out
+        mouth = top + side - 0.06 * along  # the sheath's mouth, a little below his own quiver's
+        tip = mouth - 0.36 * splay
+        # The sheath, broad at its mouth and narrowing to its tip; flat against his back.
+        box(f'sheath-{k}', (mouth + tip) / 2, [-splay, across, out], (0.18, 0.024, 0.013), M['boots'], 0.45)
+        # A flared guard of trim at its mouth, and the white handle standing out of it.
+        cone(f'guard-{k}', mouth + 0.014 * splay, mouth - 0.03 * splay, 0.038, M['trim'], n=4, phase=45,
+             squash=0.45)
+        box(f'handle-{k}', mouth + 0.09 * splay, [splay, across, out], (0.076, 0.017, 0.014), M['ivory'], 0.75)
 
 
 def fletching(name, base, up, length, width):
@@ -408,11 +406,11 @@ def head():
     faces = [(0, 3, 1), (0, 1, 4), (3, 2, 1), (1, 2, 4)]
     part('nose', verts, faces, M['skin'], inside=V(0, -0.1, 1.3))
 
-    # Fine dark brows, rising to the outside.
+    # Fine brows, rising to the outside.
     for s in (-1, 1):
         verts = [V(s * 0.018, -0.139, 1.364), V(s * 0.088, -0.112, 1.392), V(s * 0.085, -0.104, 1.38),
                  V(s * 0.02, -0.132, 1.353)]
-        part(f'brow-{s}', verts, [(0, 1, 2, 3)], M['hair'], outward=V(0, -1, 0.3))
+        part(f'brow-{s}', verts, [(0, 1, 2, 3)], M['braid'], outward=V(0, -1, 0.3))
 
     # Pointed ears through the hair, swept up and back.
     for s in (-1, 1):
@@ -423,20 +421,39 @@ def head():
 
     tube('neck', V(0, 0.01, 1.08), V(0, -0.004, 1.24), [(0, 0.05), (1, 0.046)], M['skin'])
 
+    temple_braids()
+
+
+def temple_braids():
+    # A thin plait from each temple back over the root of the ear and down behind it into his long
+    # hair, beaded where it is woven.
+    for s in (-1, 1):
+        points = [V(s * 0.1, -0.07, 1.414), V(s * 0.128, -0.022, 1.405), V(s * 0.133, 0.035, 1.37),
+                  V(s * 0.124, 0.075, 1.31), V(s * 0.108, 0.098, 1.25)]
+        bent_tube(f'braid-{s}', points, [0.012, 0.019, 0.013, 0.019, 0.013], M['braid'], n=3, phase=90 * s,
+                  end=V(s * 0.1, 0.104, 1.2))
+
 
 def hair_tail():
-    # Long straight hair from the back of his head down over the cloak to his shoulder blades. The top
-    # turns with his head, the rest lies on his back, so it twists between them.
+    # Long straight hair from the back of his head down his back to below his shoulder blades. The top
+    # is tipped back and turned with his head, the rest lies on his back, so it twists between them.
     top = [head_point(V(0.112 * math.cos(math.radians(a)), 0.006 + 0.116 * math.sin(math.radians(a)), 1.3))
            for a in (10, 50, 90, 130, 170)]
     shoulders = [turned(V(x, y, 1.12), TORSO_YAW) for x, y in
-                 [(0.105, 0.108), (0.056, 0.14), (0.0, 0.15), (-0.056, 0.14), (-0.105, 0.108)]]
-    ends = [turned(V(x, y, 0.98), TORSO_YAW) for x, y in
-            [(0.078, 0.156), (0.04, 0.174), (0.0, 0.18), (-0.04, 0.174), (-0.078, 0.156)]]
+                 [(0.112, 0.092), (0.06, 0.124), (0.0, 0.134), (-0.06, 0.124), (-0.112, 0.092)]]
+    ends = [turned(V(x, y, 0.93), TORSO_YAW) for x, y in
+            [(0.085, 0.12), (0.044, 0.134), (0.0, 0.14), (-0.044, 0.134), (-0.085, 0.12)]]
     verts, faces, _ = loft([top, shoulders, ends], closed=False)
-    verts.append(turned(V(0, 0.19, 0.9), TORSO_YAW))
+    verts.append(turned(V(0, 0.145, 0.84), TORSO_YAW))
     faces += [(10 + i, 11 + i, 15) for i in range(4)]
     part('hair-tail', verts, faces, M['hair'], inside=lambda c: V(0, 0, c.z))
+
+    # A long lock falling from behind each ear over the front of his shoulder.
+    for s in (-1, 1):
+        points = [head_point(V(s * 0.1, 0.012, 1.3)), turned(V(s * 0.128, -0.03, 1.1), TORSO_YAW),
+                  turned(V(s * 0.12, -0.092, 0.97), TORSO_YAW)]
+        bent_tube(f'lock-{s}', points, [(0.03, 0.012), (0.032, 0.012), (0.024, 0.01)], M['hair'], n=3,
+                  end=turned(V(s * 0.115, -0.11, 0.91), TORSO_YAW))
 
 
 # Arms, the bow and the arrow, placed in the pose ----------------------------------------------------
@@ -521,7 +538,7 @@ def bow():
 
     # The arrow, drawn to its head: a shaft from the nock past the grip and a leaf-shaped steel head.
     point = GRIP + REST * BOW_UP + 0.07 * AIM
-    tube('arrow', NOCK - 0.015 * AIM, point, [(0, 0.009), (1, 0.009)], M['wood'], n=3)
+    tube('arrow', NOCK - 0.015 * AIM, point, [(0, 0.009), (1, 0.009)], M['shaft'], n=3)
     socket = [point + 0.026 * side, point + 0.01 * BOW_UP, point - 0.026 * side, point - 0.01 * BOW_UP]
     tip = point + 0.085 * AIM
     verts = socket + [tip]
@@ -548,7 +565,7 @@ def arms():
     level = V(AIM.x, AIM.y, 0).normalized()
     pole = right_shoulder - 0.3 * level + V(-0.08, 0, 0.1)
     elbow = bend(right_shoulder, wrist, UPPER_ARM, FOREARM, pole)
-    limb('right', right_shoulder, elbow, wrist)
+    limb('right', right_shoulder, elbow, wrist, bracer=True)
     ahead = (fist - wrist).normalized()
     up = (V(0, 0, 1) - ahead.z * ahead).normalized()
     box('fist-right', fist, [ahead, up, ahead.cross(up)], (0.042, 0.045, 0.04), M['skin'], 0.85)
@@ -567,9 +584,8 @@ def main():
     before = set(bpy.context.scene.objects)
     torso()
     baldric()
-    cloak()
-    clasp()
     quiver()
+    knives()
     turn(new_objects(before), TORSO_YAW)
     before = set(bpy.context.scene.objects)
     head()

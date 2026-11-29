@@ -4,19 +4,19 @@ The 1★ Uglúk (ugluk.py) plus one piece, the great war-horn a captain of the U
 drive his company on the hunt across Rohan (The Two Towers, III 3). It is a great ox-horn, pale, its
 mouthpiece and the rim of its bell bound in `trim`, hanging at his right hip from a baldric of dark
 leather that runs from under his left pauldron across his chest and his back. It hangs mouthpiece up
-outside his thigh, below his sword arm, its bell down, so it reads beside his leg from in front and
-from behind, and the baldric crosses the tabard on both sides. The fittings of the 1★ use `trim` as
-before.
+outside his thigh, below his cleaver arm, its bell down, so it reads beside his leg from in front and
+from behind, and the baldric crosses his studded cuirass in front and runs under his mane behind. The
+fittings of the 1★ use `trim` as before.
 
 It is rigged as the 1★ is: this script imports ugluk.py, builds him with the baldric and the horn on
 his upright body, leaned with it (ugluk.build()), and finishes him with the 1★'s rig, so he has the
 same bones and clips and moves as he does at 1★ (../README.md, Gear models). The baldric rides his
-spine with the cuirass and the tabard it lies on, down to where it comes over his belt, and from there
-his hips, with the belt and the horn that hangs from it at his hip.
+spine with the cuirass it lies on, down to where it comes over his belt, and from there his hips, with
+the belt and the horn that hangs from it at his hip.
 
     blender --background --factory-startup --python-exit-code 1 --python ugluk-2.py [-- <out.glb>]
 
-Coordinates are Blender's: z up, the model faces -Y, so his right hand, with the sword, is at -X.
+Coordinates are Blender's: z up, the model faces -Y, so his right hand, with the cleaver, is at -X.
 """
 
 import importlib
@@ -41,14 +41,14 @@ HORN = 0xC2AE86  # his war-horn: a great ox-horn, pale and warm
 
 STRAP = 0.028  # half the baldric's width
 # Each run of the baldric, down his chest (side -1) and down his back (side 1), built upright like the
-# tabard it lies on: from under his left pauldron, (x, z), to his right side over the belt.
+# cuirass it lies on: from under his left pauldron, (x, z), to his right side over the belt.
 STRAP_RUN = ((0.2, 0.975), (-0.205, 0.705))
-STRAP_OFF = 0.026  # how far it stands off the torso, over the tabard
+STRAP_OFF = 0.026  # how far it stands off the torso, over the studs on his chest
 BELT_RING = (0.25, 0.2, 0.02)  # the belt's half-width, half-depth and centre y, from belt()
 BELT_Z = (0.66, 0.76)  # where the baldric rides over the belt
 HANG = V(-0.255, 0.025, 0.655)  # where the two runs meet at his right hip, and the horn hangs
 # The horn, from its mouthpiece down to its bell: its centre line and radius at each ring. It curves
-# out from his thigh and back in, so it hangs clear of his leg and his sword arm.
+# out from his thigh and back in, so it hangs clear of his leg and his cleaver arm.
 HORN_LINE = [V(-0.262, 0.025, 0.676), V(-0.274, 0.025, 0.646), V(-0.316, 0.027, 0.572),
              V(-0.345, 0.03, 0.485), V(-0.345, 0.034, 0.4), V(-0.336, 0.036, 0.35)]
 HORN_RADII = [0.016, 0.02, 0.031, 0.045, 0.06, 0.072]
@@ -77,7 +77,7 @@ def facet(x, z):
 
 def strap_run(side):
     """Points down one run of the baldric, on the torso and over the belt, with a point wherever it
-    crosses a crease of the torso, so it never dips under the tabard."""
+    crosses a crease of the torso, so it never dips into the cuirass."""
     (x0, z0), (x1, z1) = STRAP_RUN
 
     def at(t):
@@ -105,7 +105,7 @@ def strap_run(side):
 
 def on_belt(p):
     """The bone a point of the baldric follows: his hips where it comes over the belt and down to
-    the horn, as the belt does, and otherwise his spine, with the cuirass and the tabard."""
+    the horn, as the belt does, and otherwise his spine, with the cuirass."""
     return 'hips' if p.z < BELT_Z[1] else None
 
 
