@@ -61,7 +61,7 @@ export class ShopBar {
         : actionTip('Lock the shop', 'Keep these units in the shop for the next round.', null),
     );
     setTip(this.ready, () => {
-      if (flow.show.kind !== 'planning') return actionTip('Timer', 'The time left in this step.', null);
+      if (flow.show.kind !== 'planning') return null;
       const isReady = flow.state!.ready.includes(flow.you);
       return actionTip('Ready', isReady ? 'You are Ready. Planning ends once everyone is.' : 'End your planning now, before the timer runs out.', null, 'Space');
     });

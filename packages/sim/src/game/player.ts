@@ -115,6 +115,18 @@ export function streakGold(length: number): number {
   return gold;
 }
 
+/** The gold the Rings of the Seven on a board bring after a PvP or PvE round (section 9.12). */
+export function ringGold(board: readonly (OwnedUnit | null)[]): number {
+  let gold = 0;
+  for (const unit of board) {
+    if (unit === null) continue;
+    for (const { effect, pct } of itemEffects(unit.items, UNITS[unit.unitId].origin)) {
+      if (effect.kind === 'goldPerRound') gold += Math.floor((effect.gold * pct) / 100);
+    }
+  }
+  return gold;
+}
+
 export class Player implements PlayerView {
   hp: number = PLAYER.startingHp;
   gold = 0;
@@ -433,14 +445,7 @@ export class Player implements PlayerView {
 
   /** The Seven's gold: for each Ring of the Seven on a board unit, more on its kin (section 9.12). */
   ringGold(): number {
-    let gold = 0;
-    for (const unit of this.board) {
-      if (unit === null) continue;
-      for (const { effect, pct } of itemEffects(unit.items, UNITS[unit.unitId].origin)) {
-        if (effect.kind === 'goldPerRound') gold += Math.floor((effect.gold * pct) / 100);
-      }
-    }
-    return gold;
+    return ringGold(this.board);
   }
 
   /** Removes an owned unit for good: its copies go back to the pool and its items to the player. */

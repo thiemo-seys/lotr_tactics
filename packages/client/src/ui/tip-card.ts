@@ -1,6 +1,6 @@
 // Draws a `Tip` (tips.ts) as the tooltip card's contents: a header with an icon, title and
-// subtitle, then a recipe, stats, traits, text, trait breakpoints, a trait's units, shop odds and a
-// hint or reason.
+// subtitle, then a recipe, stats, traits, text, gold coming in, steps such as interest, trait
+// breakpoints, a trait's units, shop odds and a hint or reason.
 
 import { ITEMS, TRAITS, UNITS } from '@lotr-tactics/sim';
 import { TRAIT_ICONS } from '../icons.js';
@@ -64,6 +64,33 @@ export function tipCard(tip: Tip): Node[] {
     );
   }
   for (const line of tip.body ?? []) nodes.push(el('p', line.bad === true ? 'tip-text bad' : 'tip-text', line.text));
+  if (tip.income !== undefined) {
+    const { title, columns, rows, totals } = tip.income;
+    const gold = (amount: number) => (amount > 0 ? `+${amount}` : '–');
+    const cell = (className: string, text: string) => el('span', className, text);
+    const table = el(
+      'div',
+      'tip-income',
+      cell('tip-income-title', title),
+      ...columns.map((c) => cell('tip-income-column', columns.length === 1 ? '' : c)),
+      ...rows.flatMap((row) => [cell('tip-income-label', row.label), ...row.amounts.map((a) => cell(a > 0 ? 'tip-income-gold' : 'tip-income-gold none', gold(a)))]),
+      cell('tip-income-label total', 'Total'),
+      ...totals.map((t) => el('span', 'tip-income-gold total', icon('gold'), gold(t))),
+    );
+    table.style.setProperty('--columns', String(columns.length));
+    nodes.push(table);
+  }
+  for (const steps of tip.steps ?? []) {
+    nodes.push(
+      el(
+        'div',
+        'tip-steps',
+        el('span', 'tip-steps-title', steps.title),
+        el('ol', '', ...steps.steps.map((step) => el('li', step.reached ? 'reached' : '', el('b', '', step.at), el('span', '', step.gain)))),
+        steps.note === null ? null : el('p', 'tip-steps-note', steps.note),
+      ),
+    );
+  }
   if (tip.levels !== undefined && tip.levels.length > 0) {
     nodes.push(el('ol', 'tip-levels', ...tip.levels.map((l) => el('li', l.active ? 'active' : '', el('b', '', String(l.count)), el('span', '', l.text)))));
   }

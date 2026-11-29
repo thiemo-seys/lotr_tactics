@@ -1,9 +1,34 @@
 // What the play page's HUD shows (docs/game-spec.md section 12): the person's stats as the game's
-// view gives them, the streak, the timer and the One Ring's status. No Three.js or DOM, so it can
-// be tested.
+// view gives them, the streak, the timer and the One Ring's status, and what their tooltips add:
+// the gold the next round brings, the interest and streak steps, what a loss costs and what the next
+// level takes. No Three.js or DOM, so it can be tested.
 
-import { GIFTS, PLAYER, UNITS, XP, roundType, roundsInStage, shopOdds, shopOddsLevel, xpForNextLevel, type PlayerView, type RoundType, type TraitHolder } from '@lotr-tactics/sim';
-import type { PlanningRing } from './flow.js';
+import {
+  GIFTS,
+  INCOME,
+  PLAYER,
+  STREAK_GOLD,
+  SURVIVOR_DAMAGE,
+  UNITS,
+  XP,
+  baseIncome,
+  interestOn,
+  nextRound,
+  pveRound,
+  ringGold,
+  roundType,
+  roundsInStage,
+  shopOdds,
+  shopOddsLevel,
+  stageDamage,
+  streakGold,
+  xpForNextLevel,
+  type Phase,
+  type PlayerView,
+  type RoundType,
+  type TraitHolder,
+} from '@lotr-tactics/sim';
+import { ordinal, type PlanningRing } from './flow.js';
 import { ringTier, type RingTier } from './ring.js';
 
 /** Consecutive PvP wins or losses. */
@@ -141,4 +166,142 @@ export function stageTrack(stage: number, round: number, outcome: (stage: number
 /** A whole number of HP or damage as the HUD writes it. */
 export function plural(n: number, one: string, many = `${one}s`): string {
   return `${n} ${n === 1 ? one : many}`;
+}
+
+/** Where the game is: the round, its type and its phase, as the view gives them. */
+export interface RoundAt {
+  readonly stage: number;
+  readonly round: number;
+  readonly type: RoundType;
+  readonly phase: Phase;
+}
+
+/** Steps on a scale that pays more the further along it a player is: interest by gold held, streak gold by length. */
+export interface StepsView {
+  readonly title: string;
+  readonly steps: readonly { readonly at: string; readonly gain: string; readonly reached: boolean }[];
+  /** How far the player is from the next step, or how much they have to spare above theirs. */
+  readonly note: string | null;
+}
+
+/** One kind of gold in the next round's income, with its amount in each column. */
+export interface IncomeRow {
+  readonly label: string;
+  readonly amounts: readonly number[];
+}
+
+/** The gold the person has coming by the start of the next round, as the gold tooltip shows it. */
+export interface IncomeView {
+  /** One column if what comes in doesn't hang on a fight's result, otherwise if they win and if they lose. */
+  readonly columns: readonly string[];
+  /** The kinds of gold that bring any, in the order they are paid. */
+  readonly rows: readonly IncomeRow[];
+  readonly totals: readonly number[];
+  /** Why no interest or base income comes, if none does: a Council is next. */
+  readonly note: string | null;
+  readonly interest: StepsView;
+}
+
+/**
+ * The gold a player has coming by the start of the next round (game-spec.md sections 8.1 and 9.4):
+ * the fight's gold, while this round's fight is still to be paid (win and streak gold in PvP, loot in
+ * PvE, the Seven's gold in both), then the next round's interest, on the gold held with the fight's
+ * gold in, and its base income, unless the next round is a Council. A PvP fight gives a column for a
+ * win and one for a loss, since a draw counts as a loss.
+ */
+export function incomeView(p: PlayerView, at: RoundAt): IncomeView {
+  const fighting = at.type !== 'council' && (at.phase === 'planning' || at.phase === 'fight');
+  const outcomes: readonly ('win' | 'loss' | null)[] = fighting && at.type === 'pvp' ? ['win', 'loss'] : [null];
+  const rings = fighting ? ringGold(p.board) : 0;
+  const loot = fighting && at.type === 'pve' ? pveRound(at.stage, at.round).loot.gold : 0;
+  const win = outcomes.map((o) => (o === 'win' ? INCOME.pvpWin : 0));
+  const streak = outcomes.map((o) => (o === null ? 0 : streakGold(o === 'win' ? (p.streak > 0 ? p.streak + 1 : 1) : p.streak < 0 ? 1 - p.streak : 1)));
+  const fights = outcomes.map((_, i) => win[i]! + streak[i]! + loot + rings);
+  const [stage, round] = nextRound(at.stage, at.round);
+  const pays = roundType(stage, round) !== 'council';
+  const interest = fights.map((gold) => (pays ? interestOn(p.gold + gold, p.gifts) : 0));
+  const base = pays ? baseIncome(stage, round) : 0;
+  const rows: IncomeRow[] = [
+    { label: 'Win', amounts: win },
+    { label: 'Streak', amounts: streak },
+    { label: 'Loot', amounts: outcomes.map(() => loot) },
+    { label: 'The Seven', amounts: outcomes.map(() => rings) },
+    { label: 'Interest', amounts: interest },
+    { label: 'Base income', amounts: outcomes.map(() => base) },
+  ];
+  return {
+    columns: outcomes.map((o) => (o === 'win' ? 'Win' : o === 'loss' ? 'Loss' : 'Gold')),
+    rows: rows.filter((r) => r.amounts.some((a) => a > 0)),
+    totals: fights.map((gold, i) => gold + interest[i]! + base),
+    note: pays ? null : `No interest or base income: round ${stage}-${round} is a Council.`,
+    interest: interestSteps(p),
+  };
+}
+
+/**
+ * The interest steps, +1 gold for each 10 held up to the cap a Treasure of Erebor raises, with the
+ * steps the gold held now reaches, and the gold to the next step or to spare above the last reached.
+ */
+export function interestSteps(p: PlayerView): StepsView {
+  const per = INCOME.goldPerInterest;
+  const most = interestOn(Number.MAX_SAFE_INTEGER, p.gifts);
+  const now = interestOn(p.gold, p.gifts);
+  const steps = Array.from({ length: most }, (_, i) => ({ at: `${(i + 1) * per}`, gain: `+${i + 1}`, reached: i < now }));
+  const spare = now > 0 && p.gold > now * per ? `${p.gold - now * per} to spare above ${now * per}` : null;
+  const more = now < most ? `${(now + 1) * per - p.gold} more gold for +${now + 1}` : null;
+  return { title: 'Interest', steps, note: [more, spare].filter((n) => n !== null).join(' · ') || null };
+}
+
+/** The streak gold steps (design.md section 8), with those the streak reaches, and what its next result in a row brings. */
+export function streakSteps(streak: Streak): StepsView {
+  const steps = STREAK_GOLD.map((step, i) => {
+    const next = STREAK_GOLD[i + 1];
+    const at = next === undefined ? `${step.from}+` : next.from - 1 > step.from ? `${step.from}–${next.from - 1}` : `${step.from}`;
+    return { at, gain: `+${step.gold}`, reached: streak.length >= step.from };
+  });
+  const gold = streakGold(streak.length + 1);
+  const result = streak.kind === 'win' ? 'win' : 'loss';
+  return { title: 'Streak gold', steps, note: gold > 0 ? `Your next ${result} brings +${gold} gold.` : `Your next ${result} brings no streak gold yet.` };
+}
+
+/**
+ * What the HP tooltip adds: where the person stands among the players still in by HP, the HP the
+ * last round whose results they saw cost them, and what losing the next fight costs (design.md
+ * section 9: stage damage plus the enemy's survivors by their stars).
+ */
+export function healthLines(
+  p: PlayerView,
+  players: readonly { readonly seat: number; readonly hp: number; readonly placement: number | null }[],
+  at: RoundAt,
+  lastTaken: number | null,
+): string[] {
+  const lines: string[] = [];
+  if (p.placement === null) {
+    const living = players.filter((o) => o.placement === null);
+    const above = living.filter((o) => o.seat !== p.seat && o.hp > p.hp).length;
+    const tied = living.some((o) => o.seat !== p.seat && o.hp === p.hp);
+    lines.push(`${tied ? 'Tied ' : ''}${ordinal(above + 1)} of ${living.length} by HP.`);
+  }
+  if (lastTaken !== null) lines.push(lastTaken > 0 ? `Last round cost you ${plural(lastTaken, 'HP', 'HP')}.` : 'Last round cost you no HP.');
+  if (at.phase !== 'over' && p.placement === null) {
+    const [stage] = at.type === 'council' ? nextRound(at.stage, at.round) : [at.stage];
+    const damage = stageDamage(stage);
+    const low = SURVIVOR_DAMAGE[0];
+    const high = SURVIVOR_DAMAGE[SURVIVOR_DAMAGE.length - 1];
+    const survivors = `${low} to ${high} for each enemy unit left standing, by its stars`;
+    lines.push(damage > 0 ? `Losing a fight in stage ${stage} costs ${damage}, plus ${survivors}.` : `Losing a fight in stage ${stage} costs ${survivors}.`);
+  }
+  return lines;
+}
+
+/** What the next level takes: the XP still needed and the Buy XP that would get it, or the round that brings it. */
+export function nextLevelLine(p: PlayerView): string | null {
+  if (p.level >= PLAYER.maxLevel) return null;
+  const auto = XP.automatic.find((a) => a.level > p.level);
+  if (p.level < XP.buyFromLevel && auto !== undefined) return `Level ${auto.level} comes at round ${auto.stage}-${auto.round}.`;
+  const need = xpForNextLevel(p.level);
+  if (need === null) return null;
+  const missing = Math.max(0, need - p.xp);
+  const buys = Math.ceil(missing / XP.buyAmount);
+  return `${missing} XP to level ${p.level + 1}: Buy XP ${buys === 1 ? 'once' : `${buys} times`}, for ${buys * XP.buyCost} gold.`;
 }

@@ -421,6 +421,13 @@ export class PlayFlow {
     this.timerKey = key;
   }
 
+  /** The HP the last round whose results the person saw cost them, or null before any. */
+  lastTaken(): number | null {
+    let last: RoundChange | undefined;
+    for (const change of this.changes.values()) last = change;
+    return last === undefined ? null : last.hp.before - last.hp.after;
+  }
+
   /** The round on screen: a fight's or its results', otherwise the game's own. */
   shownRound(): { readonly stage: number; readonly round: number } {
     const { show } = this;

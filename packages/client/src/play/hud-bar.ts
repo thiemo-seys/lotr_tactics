@@ -4,12 +4,12 @@
 // urgent. While a unit is offered for sale, the gold shows what the sale brings, then the gold after it. While the person's fight plays, the stats are as they were in its round's planning
 // (PlayFlow.shownView), and the tracker shows its round's result only once its results do.
 
-import { RING, XP, roundType } from '@lotr-tactics/sim';
+import { RING, roundType } from '@lotr-tactics/sim';
 import type { PlayFlow } from '../flow.js';
-import { hudStats, plural, ringStatus, shopOddsView, stageTrack, timerView, type HudStats, type StageNode } from '../hud.js';
+import { healthLines, hudStats, incomeView, nextLevelLine, plural, ringStatus, shopOddsView, stageTrack, timerView, type HudStats, type StageNode } from '../hud.js';
 import { ROUND_ICONS } from '../icons.js';
 import type { SaleOffer } from '../shop.js';
-import { actionTip, ringTip, textTip } from '../tips.js';
+import { actionTip, goldTip, ringTip, streakTip, textTip } from '../tips.js';
 import { el, icon, rebuild, setText, show, toggle } from '../ui/dom.js';
 import { dropdown } from '../ui/dropdown.js';
 import { setTip } from '../ui/tooltip.js';
@@ -58,17 +58,20 @@ export class HudBar {
   constructor(private readonly flow: PlayFlow) {
     dropdown(element('hud-menu'), element('hud-menu-list'));
     const me = () => flow.shownView().me;
-    setTip(this.pill('hp'), () => textTip('Health', `${plural(me().hp, 'HP', 'HP')} left.`));
-    setTip(this.pill('gold'), () => textTip('Gold', `${plural(me().gold, 'gold', 'gold')}. Saving earns interest.`));
+    setTip(this.pill('hp'), () => {
+      const view = flow.shownView();
+      return textTip('Health', ...healthLines(view.me, view.players, view, flow.lastTaken()));
+    });
+    setTip(this.pill('gold'), () => {
+      const view = flow.shownView();
+      return view.phase === 'over' ? null : goldTip(incomeView(view.me, view));
+    });
     setTip(this.pill('level'), () => {
       const s = this.shownStats();
-      const xp = s.xp === null ? (s.topLevel ? 'The top level.' : `XP can be bought from level ${XP.buyFromLevel}.`) : `XP ${s.xp.have} of ${s.xp.need} to the next level.`;
+      const next = nextLevelLine(me());
       const odds = shopOddsView(me());
-      return { ...textTip(`Level ${s.level}`, `Up to ${plural(s.level, 'unit')} on the board.`, xp, ...(odds.note === null ? [] : [odds.note])), odds: odds.rows };
-    });
-    setTip(this.pill('board'), () => {
-      const { board } = this.shownStats();
-      return textTip('Board', `${board.fielded} of ${board.max} units fielded.`);
+      const lines = [...(next === null ? [] : [next]), ...(odds.note === null ? [] : [odds.note])];
+      return { ...textTip(`Level ${s.level}`, ...lines), ...(s.topLevel ? { subtitle: 'The top level' } : {}), odds: odds.rows };
     });
     setTip(this.pill('waiting'), () => {
       const { waiting } = this.shownStats();
@@ -78,7 +81,7 @@ export class HudBar {
     });
     setTip(this.pill('streak'), () => {
       const streak = this.shownStats().streak;
-      return streak === null ? null : textTip(streak.kind === 'win' ? 'Win streak' : 'Loss streak', `${plural(streak.length, streak.kind === 'win' ? 'win' : 'loss', streak.kind === 'win' ? 'wins' : 'losses')} in a row against players.`);
+      return streak === null ? null : streakTip(streak);
     });
     setTip(this.ring, () => {
       const ring = flow.planningRing(flow.shownView());
