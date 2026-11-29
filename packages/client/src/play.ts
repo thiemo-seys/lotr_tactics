@@ -10,6 +10,8 @@ import { SoundSystem } from './audio.js';
 import { yourTeam } from './fights.js';
 import { allItemArtUrls } from './item-art.js';
 import { LoadingGate, addProgress } from './loading.js';
+import { isDoubleTap, TOUCH_REACH, type Touch } from './gestures.js';
+import { ScreenLayout } from './play/compact.js';
 import { DragAndDrop } from './play/drag.js';
 import { HudBar } from './play/hud-bar.js';
 import { renderLobby, renderMenu } from './play/menu.js';
@@ -20,8 +22,10 @@ import { renderPlayers, renderTraits } from './play/side-panels.js';
 import { renderViewingBar } from './play/viewing-bar.js';
 import { portraitUrls } from './portraits.js';
 import { FightScene } from './scene.js';
+import { ShopDrawer } from './shop.js';
 import { DEFAULT_SOUND, SoundWatch, cue, musicFor, type Hearing } from './sound.js';
 import { frameCapButton } from './ui/frame-cap.js';
+import { fullscreenSwitch } from './ui/fullscreen.js';
 import { LoadingScreen } from './ui/loading-screen.js';
 import { MeterPanel } from './ui/meter.js';
 import { preloadImages } from './ui/preload.js';
@@ -32,6 +36,7 @@ import { tipCard } from './ui/tip-card.js';
 import { hoverUnits } from './ui/unit-hover.js';
 import { displayName } from './units.js';
 import { initTooltips, updateTip } from './ui/tooltip.js';
+import { initTouch, onTouch } from './ui/touch.js';
 import './style.css';
 
 const NAME_KEY = 'lotr-tactics-name';
@@ -39,6 +44,8 @@ const NAME_KEY = 'lotr-tactics-name';
 const element = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 fillIcons(document);
 setText(element('version'), `v${__APP_VERSION__}`);
+// Fingers' taps, long presses, drags and the camera (game-spec section 12, Phones and tablets).
+initTouch();
 initTooltips(tipCard);
 // A click on a button, or a soft "no" on a disabled one, before disabled clicks are stopped.
 // Buttons whose action has its own sound, and cards, which send actions, play that instead.
@@ -70,13 +77,21 @@ const codeInput = element<HTMLInputElement>('code');
 const speedButton = element<HTMLButtonElement>('speed');
 const skipButton = element<HTMLButtonElement>('skip');
 const meter = new MeterPanel(element('meter'), null, false);
-const frameCap = frameCapButton(element('frame-cap'));
 const sound = new SoundSystem(DEFAULT_SOUND);
 soundControls(element('sound'), element('sound-panel'), sound);
 const soundWatch = new SoundWatch();
 
 // The board and bench framing in every step, so the board doesn't move between planning and fights.
 const scene = new FightScene(view, 'bench');
+// The page's shape: the portrait cover, and the compact layout on a phone in landscape.
+const layout = new ScreenLayout(scene);
+// On a touch device the 30 fps cap starts on, until the person chooses.
+const frameCap = frameCapButton(element('frame-cap'), layout.touchDevice);
+fullscreenSwitch([element('fullscreen'), element('menu-fullscreen')], layout.touchDevice);
+/** The compact layout's shop drawer, which opens upwards from the bottom strip. */
+const drawer = new ShopDrawer();
+const leftColumn = element('left-col');
+const shopToggle = element('shop-toggle');
 // Everything a game draws loads from the moment the page opens, behind the menu: the scene's models
 // and arena, and the shop's portraits and the item chips' art. A game waits behind the loading
 // screen until it has all settled (game-spec section 12, Loading).
@@ -107,6 +122,8 @@ const shop = new ShopBar(
   (item, event) => drag.startItem(item, event),
   () => {
     cue('denied');
+    // The note over the bench is under the compact layout's drawer, which makes way for it.
+    drawer.close();
     scene.showBenchFull();
   },
 );
@@ -125,6 +142,19 @@ hoverUnits(view, scene, (pick) => {
   const ring = flow.ringOf(owner.seat);
   return ownedUnitTip(unit, ring?.bearer === unit.id ? ring.corruption : null, owner);
 });
+
+// By touch, a tap on the board closes the shop's drawer, and a double tap off the units puts the
+// camera back. A tap that only closes a tooltip doesn't get here.
+let lastTap: Touch | null = null;
+onTouch((kind, press) => {
+  if (kind !== 'tap' || !view.contains(press.target)) return;
+  drawer.close();
+  if (isDoubleTap(lastTap, press) && scene.unitNear(press.x, press.y, press.target, TOUCH_REACH) === null) {
+    scene.resetCamera();
+    lastTap = null;
+  } else lastTap = press;
+}, 10);
+shopToggle.addEventListener('click', () => drawer.toggle());
 
 // Menu and lobby
 
@@ -308,8 +338,18 @@ function render(now: number): void {
   show(speedButton, step.kind === 'fight');
   show(skipButton, step.kind === 'fight');
   show(element('leave-game'), inGame);
-  // Out of a game only, so the top bar keeps one row and its height in a fight.
-  show(element('to-viewer'), !inGame);
+  // Out of a game only, so the top bar keeps one row and its height in a fight; and the fight
+  // viewer is a desktop tool, so not in the compact layout.
+  show(element('to-viewer'), !inGame && !layout.shape.compact);
+  // The compact layout's drawer: open at the start of each planning step, shut while a unit that
+  // can be sold is dragged, when the strip it opens from is where to sell it.
+  drawer.step(planning ? `${flow.shownRound().stage}-${flow.shownRound().round}` : null);
+  if (drag.selling) drawer.close();
+  const drawerOpen = shopping && drawer.open;
+  toggle(shop.bar, 'drawer-open', drawerOpen);
+  if (shopToggle.getAttribute('aria-expanded') !== String(drawerOpen)) shopToggle.setAttribute('aria-expanded', String(drawerOpen));
+  toggle(leftColumn, 'resting', !shopping);
+  show(leftColumn, inGame);
   show(playersPanel, inGame);
   show(traitsPanel, inGame && (planning || step.kind === 'council' || step.kind === 'fight'));
   toggle(document.body, 'in-game', inGame);

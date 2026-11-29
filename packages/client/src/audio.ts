@@ -30,9 +30,9 @@ export class SoundSystem {
 
   constructor(private settings: SoundSettings) {
     listen((name) => this.play(name));
-    // Browsers start sound only after the person presses something.
+    // Browsers start sound only after the person presses something: by touch, as the finger lifts.
     const start = () => this.start();
-    for (const type of ['pointerdown', 'keydown'] as const) window.addEventListener(type, start, { capture: true });
+    for (const type of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'] as const) window.addEventListener(type, start, { capture: true });
     document.addEventListener('visibilitychange', () => {
       if (this.context === null) return;
       if (document.hidden) void this.context.suspend();
