@@ -99,7 +99,7 @@ interface UnitView {
   readonly look: Team;
   /** Summons, which have no star level. */
   readonly summon: boolean;
-  /** Summons without a name, which have no name plate and are smaller pawns. */
+  /** Summons other than the Eye's Nazgûl, which are smaller pawns. */
   readonly minor: boolean;
   /** The unit's id: its index in the fight, or its owned unit's id while planning. */
   readonly key: number;
@@ -997,7 +997,7 @@ export class FightScene {
   /**
    * A unit's model for its star level, or a pawn until it has loaded, with its label
    * above it, facing the other team, its health bar coloured as the near (`look` A) or far team's. Summons have no
-   * star badge, and those other than the Eye's Nazgûl no name plate, and are smaller pawns until their models load. `bars` adds health, mana and
+   * medallion, and those other than the Eye's Nazgûl are smaller pawns until their models load. `bars` adds health, mana and
    * statuses for fights.
    */
   private createView(
