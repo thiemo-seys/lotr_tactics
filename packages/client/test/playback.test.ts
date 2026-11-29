@@ -167,6 +167,27 @@ describe('what is drawn', () => {
     expect(p.position(dash.unit)).toEqual(hexToWorld(p.combat.state.units[dash.unit]!.hex));
   });
 
+  it('never sets off a dash whose cast is interrupted, and keeps it on its hex', () => {
+    // Team A against a random team B, seed 8: team B's Théoden (id 14) casts Forth Eorlingas! on 161, a charge from
+    // (1, 4) to (4, 1) to set off on 172; team A's Dáin stuns him on 164, interrupting it (sim-spec 10.6), until 209,
+    // when he casts it again, to set off on 220.
+    const p = new Playback(createCombat({ seed: 8, stage: 2, teams: fightBoards('full', 'random', 8) }));
+    p.playing = false;
+    while (p.combat.tick < 163) p.step();
+    expect(p.combat.state.units[14]).toMatchObject({ unitId: 'theoden', team: 'B' });
+    const dash = p.combat.events.find((e): e is DashEvent => e.type === 'dash' && e.unit === 14 && e.tick === 161)!;
+    expect(dash).toMatchObject({ from: { q: 1, r: 4 }, to: { q: 4, r: 1 }, departTick: 172, arriveTick: 187 });
+    const from = hexToWorld(dash.from);
+    // Until the interrupt it is still to set off.
+    expect(p.history(14).steps.at(-1)).toMatchObject({ tick: 172, endTick: 187, dash: true });
+    const interrupt = p.step().find((e) => e.type === 'interrupt');
+    expect(interrupt).toEqual({ type: 'interrupt', tick: 164, unit: 14, source: 1, castTick: 161 });
+    expect(p.history(14).steps.filter((s) => s.tick > 100)).toEqual([]);
+    while (p.combat.tick < 215) p.step();
+    expect(p.history(14).steps.filter((s) => s.tick > 100)).toEqual([expect.objectContaining({ tick: 220, dash: true })]);
+    for (const time of [164, 172, 180, 187, 200, 215]) expect(p.position(14, time)).toEqual(from);
+  });
+
   it('stops a unit that dies mid-step where it was when it died, so it breaks up there', () => {
     // As in the test above, Sam (id 0) starts walking on tick 1; here he dies halfway through the step.
     const fight = createCombat({ seed: 1, stage: 2, teams: { A: [placed('sam', 3, 0)], B: [placed('gimli', 3, 0)] } });

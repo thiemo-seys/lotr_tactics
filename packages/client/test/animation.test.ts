@@ -754,6 +754,65 @@ describe('an attack or cast on the tick a stun starts', () => {
   });
 });
 
+describe('a cast a stun interrupts', () => {
+  /** The full preset against the items preset, seed 1: team B's Dáin (id 10) casts Iron Hills on 192 and is interrupted on 197. */
+  const dainFight = () => combat(PRESETS.full, PRESETS.items);
+
+  /** The events of team B's Dáin's interrupted cast, and of his stretch of stuns after it, as `dainFight` has them. */
+  function expectDainInterrupted(p: Playback): void {
+    expect(p.combat.state.units[10]).toMatchObject({ unitId: 'dain', team: 'B' });
+    expect(p.combat.events.find((e) => e.type === 'cast' && e.unit === 10 && e.tick === 192)).toMatchObject({ ability: 'Iron Hills', releaseTick: 204 });
+    expect(p.combat.events.filter((e) => e.type === 'interrupt')).toContainEqual({ type: 'interrupt', tick: 197, unit: 10, source: 1, castTick: 192 });
+    // Team A's Dáin (id 1) stuns him on 197 until 242, and Gandalf (id 7) on 208, which carries it on to 268.
+    expect(startingWithin(stunsOf(p, 10), 150, 280)).toEqual([
+      [197, 242],
+      [208, 268],
+    ]);
+    expect(within(ticksOf(p, 'attack', 10), 180, 268)).toEqual([]);
+    expect(startingWithin(stepsOf(p, 10), 150, 300)).toEqual([]);
+  }
+
+  it('plays stun from the interrupt’s tick, fading in over the cast', () => {
+    const p = finished(dainFight());
+    expectDainInterrupted(p);
+    expect(within(ticksOf(p, 'cast', 10), 150, 268)).toEqual([192, 268]);
+    // The cast cuts in at full weight on 192, and plays until the interrupt on 197, 5 ticks in, though its 21-tick
+    // clip would run to 213.
+    expectPlaying(pose(p, 10, 192), 'cast', 0);
+    expectPlaying(pose(p, 10, 196.5), 'cast', 4.5 / 30);
+    // Stun takes over on 197, fading in over the cast, which carries on: 1.5 ticks in at 198.5, halfway.
+    expectFading(pose(p, 10, 197), 'stun', 0, 'cast', 5 / 30, 0);
+    expectFading(pose(p, 10, 198.5), 'stun', 1.5 / 30, 'cast', 6.5 / 30, 0.5);
+    expectPlaying(pose(p, 10, 200), 'stun', 3 / 30);
+    // Timed from 197 through Gandalf's stun: 33 ticks in at 230, 1.1 s, wrapped at 0.8 s: 0.3 s.
+    expectPlaying(pose(p, 10, 230), 'stun', 33 / 30 - 0.8);
+    // Free on 268, with his mana back at its max, he casts afresh, cutting in at full weight.
+    expectPlaying(pose(p, 10, 268), 'cast', 0);
+  });
+
+  it('doesn’t bring the interrupted cast back once the stun has ended', () => {
+    // A cast clip of 5 s, which would run to 342, past the stun, as an action a stun hides comes back. The sim's
+    // fights recast as the stun ends, which would hide the clip coming back, so here Dáin's cast on 268 is taken out.
+    const long: ClipLengths = { ...LENGTHS, cast: 5 };
+    const recast = (e: CombatEvent) => e.type === 'cast' && e.unit === 10 && e.tick === 268;
+    const p = finished(without(dainFight(), recast));
+    expectDainInterrupted(p);
+    expect(within(ticksOf(p, 'cast', 10), 150, 290)).toEqual([192]);
+    expect(fightPose(p, 10, long, { time: 230 })).toMatchObject({ clip: 'stun', from: null });
+    // Free on 268, he idles, fading in over the stun, 71.5 ticks in at 268.5, 2.3833 s, wrapped twice: 0.7833 s.
+    const idle = (t: number) => (t / 30 + 0.37 * 10) % 2.4;
+    const fading = fightPose(p, 10, long, { time: 268.5 });
+    expect(fading).toMatchObject({ clip: 'idle', from: { clip: 'stun' } });
+    expect(fading.time).toBeCloseTo(idle(268.5), 9);
+    expect(fading.from?.time).toBeCloseTo(71.5 / 30 - 1.6, 9);
+    expect(fading.weight).toBeCloseTo(0.5 / 3, 9);
+    expect(fightPose(p, 10, long, { time: 275 })).toMatchObject({ clip: 'idle', from: null });
+    // Without the interrupt, the cast would come back as the stun ends, fading in: 83 ticks in at 275.
+    const uninterrupted = finished(without(dainFight(), (e) => recast(e) || e.type === 'interrupt'));
+    expect(fightPose(uninterrupted, 10, long, { time: 275 })).toMatchObject({ clip: 'cast', time: 83 / 30 });
+  });
+});
+
 describe('death', () => {
   it('plays from the unit’s death, over what it was doing, and holds on its last frame', () => {
     const p = walkingDuel();
@@ -1339,6 +1398,29 @@ describe('facing', () => {
  * The fight, with more events, each on its tick: after the sim's own events, or just before the attack of the unit it
  * is about. Only for ticks after 0.
  */
+/** The fight without the events `drop` picks, as if the sim had never made them. */
+function without(fight: Combat, drop: (e: CombatEvent) => boolean): Combat {
+  const events: CombatEvent[] = fight.events.filter((e) => !drop(e));
+  return {
+    get tick() {
+      return fight.tick;
+    },
+    get state() {
+      return fight.state;
+    },
+    get events() {
+      return events;
+    },
+    step() {
+      const stepped = fight.step().filter((e) => !drop(e));
+      events.push(...stepped);
+      return stepped;
+    },
+    isOver: () => fight.isOver(),
+    result: () => fight.result(),
+  };
+}
+
 function withEvents(fight: Combat, extras: readonly CombatEvent[], beforeAttack = false): Combat {
   const events: CombatEvent[] = [...fight.events];
   return {

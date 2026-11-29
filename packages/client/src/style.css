@@ -6431,6 +6431,12 @@ body.play .meter {
   background: rgba(214, 176, 90, 0.07);
 }
 
+#log .line.interrupt {
+  color: #c9b5ff;
+  border-left-color: #8f78d8;
+  background: rgba(150, 120, 230, 0.08);
+}
+
 #log .line.death {
   color: #ff9a92;
   border-left-color: var(--danger);

@@ -187,10 +187,15 @@ function classify(out: Segment, history: UnitHistory, won: number | null, length
 
   const action = latest(history.actions, t, just);
   const actionClip = action?.cast === true ? 'cast' : 'attack';
-  // A model without a `cast` clip is a fighter with no ability, which never casts: were one to, it
-  // would play on as if it hadn't, rather than ask for a clip it hasn't got.
+  // A model without a `cast` clip is a monster or summon with no ability, which never casts: were one
+  // to, it would play on as if it hadn't, rather than ask for a clip it hasn't got. An interrupted
+  // cast's clip is over on the interrupt's tick, where its stun takes over: it doesn't come back once
+  // the stun has ended.
   const actionLength = lengths[actionClip];
-  const actionEnd = action === undefined || actionLength === undefined ? -Infinity : action.tick + actionLength * TICKS_PER_SECOND;
+  const actionEnd =
+    action === undefined || actionLength === undefined
+      ? -Infinity
+      : Math.min(action.tick + actionLength * TICKS_PER_SECOND, action.interrupted ?? Infinity);
   const acting = action !== undefined && lasts(actionEnd, t, just);
 
   // 3. Stunned. A stunned unit can't act, so an action on a tick a stun of the stretch starts on came

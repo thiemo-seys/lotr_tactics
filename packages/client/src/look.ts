@@ -252,6 +252,13 @@ export const EFFECTS = {
   gather: { size: 1.4, fade: 0.1 },
   /** A telegraphed hex flashes for this long after it lands. */
   telegraph: { linger: 0.35 },
+  /**
+   * A cast a stun interrupts in its wind-up (section 5, Interrupt): its telegraph, aim lines and glow
+   * drop to nothing over `drop` seconds, and its glow breaks into a fizzle: `count` sparks, fewer and
+   * smaller than an impact's, in the ability's colour dulled `dull` of the way to `grey` and dimmed to
+   * `dim` of its brightness, which scatter out at up to `speed` and fall under `gravity` over `seconds`.
+   */
+  interrupt: { drop: 0.1, fizzle: { seconds: 0.3, count: 6, speed: 1.6, gravity: 7, size: 0.035, grey: 0x8c8a86, dull: 0.6, dim: 0.65 } },
   /** An aim line's width, from the start of the wind-up to its end. */
   aimLine: { from: 0.012, to: 0.032 },
   /**
