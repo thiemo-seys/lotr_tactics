@@ -110,6 +110,9 @@ const models = new Map<string, Model | null>();
 /** Files asked for, loaded or not. */
 const requested = new Set<string>();
 let loaded = 0;
+/** The 1★ models `loadModels` asked for, and how many of them have loaded or failed. */
+const firstModels = new Set<string>();
+let firstSettled = 0;
 let loader: GLTFLoader | null = null;
 /** The shaders the models loaded so far need, in the order first needed, and the first model to need each. */
 const shaders: ModelShader[] = [];
@@ -122,8 +125,18 @@ const samples = new Map<ModelShader, Model>();
 export function loadModels(): void {
   for (const id of Object.keys(UNITS) as UnitId[]) {
     const name = pickModel(id, 1, AVAILABLE);
-    if (name !== null) load(name, id);
+    if (name === null) continue;
+    firstModels.add(name);
+    load(name, id);
   }
+}
+
+/**
+ * How many of the 1★ models `loadModels` started have loaded or failed, of how many. The play page's
+ * loading screen waits for them all.
+ */
+export function firstModelsSettled(): { readonly done: number; readonly total: number } {
+  return { done: firstSettled, total: firstModels.size };
 }
 
 /** How many models have loaded so far. The scene swaps pawns for models when it goes up. */
@@ -196,6 +209,9 @@ function load(name: string, unitId: UnitState['unitId']): void {
     .catch((error: unknown) => {
       models.set(name, null);
       console.warn(`The model ${name} didn't load, so its unit is drawn as a pawn.`, error);
+    })
+    .finally(() => {
+      if (firstModels.has(name)) firstSettled++;
     });
 }
 

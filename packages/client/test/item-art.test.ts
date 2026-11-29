@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { ITEMS, type ItemId } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
-import { itemArtUrl, oneRingArtUrl } from '../src/item-art.js';
+import { allItemArtUrls, itemArtUrl, oneRingArtUrl } from '../src/item-art.js';
 import type { RingTier } from '../src/ring.js';
 
 // The item chips' art (docs/viewer-spec.md section 2, Item art): SVGs in public/items, written by
@@ -41,5 +41,10 @@ describe('item art', () => {
     expect(itemArtUrl('anduril')).toMatch(/items\/anduril\.svg$/);
     expect(itemArtUrl('ring-of-the-nine')).toMatch(/items\/ring-of-the-nine\.svg$/);
     expect(oneRingArtUrl('Betrayal')).toMatch(/items\/one-ring-betrayal\.svg$/);
+  });
+
+  it('is all listed for the loading screen, every file once', () => {
+    const names = allItemArtUrls().map((url) => url.slice(url.lastIndexOf('/') + 1));
+    expect(names.sort()).toEqual([...FILES].sort());
   });
 });
