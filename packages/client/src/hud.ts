@@ -28,7 +28,7 @@ import {
   type RoundType,
   type TraitHolder,
 } from '@lotr-tactics/sim';
-import { ordinal, type PlanningRing } from './flow.js';
+import type { PlanningRing } from './flow.js';
 import { ringTier, type RingTier } from './ring.js';
 
 /** Consecutive PvP wins or losses. */
@@ -259,23 +259,12 @@ export function streakSteps(streak: Streak): StepsView {
 }
 
 /**
- * What the HP tooltip adds: where the person stands among the players still in by HP, the HP the
- * last round whose results they saw cost them, and what losing the next fight costs (design.md
- * section 9: stage damage plus the enemy's survivors by their stars).
+ * What the HP tooltip adds: the HP the last round whose results the person saw cost them, and what
+ * losing the next fight costs (design.md section 9: stage damage plus the enemy's survivors by
+ * their stars).
  */
-export function healthLines(
-  p: PlayerView,
-  players: readonly { readonly seat: number; readonly hp: number; readonly placement: number | null }[],
-  at: RoundAt,
-  lastTaken: number | null,
-): string[] {
+export function healthLines(p: PlayerView, at: RoundAt, lastTaken: number | null): string[] {
   const lines: string[] = [];
-  if (p.placement === null) {
-    const living = players.filter((o) => o.placement === null);
-    const above = living.filter((o) => o.seat !== p.seat && o.hp > p.hp).length;
-    const tied = living.some((o) => o.seat !== p.seat && o.hp === p.hp);
-    lines.push(`${tied ? 'Tied ' : ''}${ordinal(above + 1)} of ${living.length} by HP.`);
-  }
   if (lastTaken !== null) lines.push(lastTaken > 0 ? `Last round cost you ${plural(lastTaken, 'HP', 'HP')}.` : 'Last round cost you no HP.');
   if (at.phase !== 'over' && p.placement === null) {
     const [stage] = at.type === 'council' ? nextRound(at.stage, at.round) : [at.stage];

@@ -251,30 +251,18 @@ describe('the streak steps', () => {
 });
 
 describe('the HP tooltip', () => {
-  const players = [
-    { seat: 0, hp: 60, placement: null },
-    { seat: 1, hp: 80, placement: null },
-    { seat: 2, hp: 60, placement: null },
-    { seat: 3, hp: 0, placement: 8 },
-  ];
-
-  it('places the person among the players still in, ties and all', () => {
-    expect(healthLines(player({ hp: 60 }), players, planning(2, 1), null)[0]).toBe('Tied 2nd of 3 by HP.');
-    expect(healthLines(player({ seat: 1, hp: 80 }), players, planning(2, 1), null)[0]).toBe('1st of 3 by HP.');
-  });
-
   it('gives what the last round cost', () => {
-    expect(healthLines(player({ hp: 60 }), players, planning(2, 1), 12)).toContain('Last round cost you 12 HP.');
-    expect(healthLines(player({ hp: 60 }), players, planning(2, 1), 0)).toContain('Last round cost you no HP.');
+    expect(healthLines(player({ hp: 60 }), planning(2, 1), 12)).toContain('Last round cost you 12 HP.');
+    expect(healthLines(player({ hp: 60 }), planning(2, 1), 0)).toContain('Last round cost you no HP.');
   });
 
   it("gives what a loss costs: the stage's damage and the survivors'", () => {
     const [low, high] = [SURVIVOR_DAMAGE[0], SURVIVOR_DAMAGE[SURVIVOR_DAMAGE.length - 1]];
-    expect(healthLines(player({ hp: 60 }), players, planning(3, 1), null).at(-1)).toBe(
+    expect(healthLines(player({ hp: 60 }), planning(3, 1), null).at(-1)).toBe(
       `Losing a fight in stage 3 costs ${stageDamage(3)}, plus ${low} to ${high} for each enemy unit left standing, by its stars.`,
     );
     expect(stageDamage(1)).toBe(0);
-    expect(healthLines(player({ hp: 60 }), players, planning(1, 2), null).at(-1)).toBe(`Losing a fight in stage 1 costs ${low} to ${high} for each enemy unit left standing, by its stars.`);
+    expect(healthLines(player({ hp: 60 }), planning(1, 2), null).at(-1)).toBe(`Losing a fight in stage 1 costs ${low} to ${high} for each enemy unit left standing, by its stars.`);
   });
 });
 
