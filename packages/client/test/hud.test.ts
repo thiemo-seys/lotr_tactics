@@ -223,6 +223,8 @@ describe("the gold tooltip's next round", () => {
     expect(row(incomeView(player({ level: 3, board, bench }), planning(2, 1))!, 'The Seven')).toEqual([1, 1]);
     // Room for one: only Pippin, who is first on the bench.
     expect(row(incomeView(player({ level: 2, board, bench }), planning(2, 1))!, 'The Seven')).toBeNull();
+    // In the fight step the board is already filled: a level bought then moves nobody on.
+    expect(row(incomeView(player({ level: 3, board, bench }), { ...planning(2, 1), phase: 'fight' })!, 'The Seven')).toBeNull();
   });
 
   it('has nothing for a player who is out, or whom the fight on show knocked out', () => {

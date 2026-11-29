@@ -235,8 +235,9 @@ export function incomeView(p: PlayerView, at: RoundAt, fight: DecidedFight | nul
   const goesOn = fight?.goesOn ?? true;
   const fighting = at.type !== 'council' && (at.phase === 'planning' || at.phase === 'fight');
   const outcomes: readonly ('win' | 'loss' | null)[] = fighting && decided === null && at.type === 'pvp' ? ['win', 'loss'] : [null];
-  // The Seven pay for the board as the fight leaves it, after the game fills it from the bench.
-  const rings = !fighting ? 0 : decided !== null ? decided.rings : ringGold([...p.board, ...boardFill(p)]);
+  // The Seven pay for the board as the fight leaves it. In planning the game is still to fill it from
+  // the bench; in the fight step it has, and a level bought then fills nothing more.
+  const rings = !fighting ? 0 : decided !== null ? decided.rings : ringGold(at.phase === 'fight' ? p.board : [...p.board, ...boardFill(p)]);
   const loot = !fighting ? 0 : decided !== null ? decided.loot : at.type === 'pve' ? pveRound(at.stage, at.round).loot.gold : 0;
   const win = outcomes.map((o) => (fighting && decided !== null ? decided.win : o === 'win' ? INCOME.pvpWin : 0));
   const streak = outcomes.map((o) =>
