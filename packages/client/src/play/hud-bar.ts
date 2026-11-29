@@ -60,11 +60,11 @@ export class HudBar {
     const me = () => flow.shownView().me;
     setTip(this.pill('hp'), () => {
       const view = flow.shownView();
-      return textTip('Health', ...healthLines(view.me, view, flow.lastTaken()));
+      return textTip('Health', ...healthLines(view.me, view, flow.lastTaken(), flow.decidedFight()?.goesOn ?? true));
     });
     setTip(this.pill('gold'), () => {
       const view = flow.shownView();
-      const income = incomeView(view.me, view, flow.decidedGold());
+      const income = incomeView(view.me, view, flow.decidedFight());
       return income === null ? null : goldTip(income);
     });
     setTip(this.pill('level'), () => {

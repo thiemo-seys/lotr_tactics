@@ -203,14 +203,14 @@ describe("the gold tooltip's next round", () => {
 
   it("takes a decided fight's gold from the round's report, in one column, not from the streak that already counts it", () => {
     const at: RoundAt = { stage: 2, round: 1, type: 'pvp', phase: 'fight' };
-    const decided = { win: INCOME.pvpWin, streak: streakGold(3), loot: 0, rings: 0 };
+    const decided = { gold: { win: INCOME.pvpWin, streak: streakGold(3), loot: 0, rings: 0 }, goesOn: true };
     const view = incomeView(player({ gold: 34, streak: 3 }), at, decided)!;
     expect(view.columns).toHaveLength(1);
     expect(row(view, 'Streak')).toEqual([streakGold(3)]);
     expect(row(view, 'Win')).toEqual([INCOME.pvpWin]);
     const fight = INCOME.pvpWin + streakGold(3);
     expect(view.totals).toEqual([fight + interestOn(34 + fight, []) + baseIncome(2, 2)]);
-    expect(incomeView(player({ gold: 34, streak: -1 }), at, { win: 0, streak: 0, loot: 0, rings: 0 })!.rows.map((r) => r.label)).toEqual(['Interest', 'Base income']);
+    expect(incomeView(player({ gold: 34, streak: -1 }), at, { gold: { win: 0, streak: 0, loot: 0, rings: 0 }, goesOn: true })!.rows.map((r) => r.label)).toEqual(['Interest', 'Base income']);
   });
 
   it("counts the Seven on a bench unit that the game moves onto the board before the fight", () => {
@@ -229,6 +229,14 @@ describe("the gold tooltip's next round", () => {
     expect(incomeView(player({ placement: 5 }), planning(2, 1))).toBeNull();
     expect(incomeView(player({ hp: 0 }), { stage: 2, round: 1, type: 'pvp', phase: 'fight' })).toBeNull();
     expect(incomeView(player({}), { stage: 2, round: 1, type: 'pvp', phase: 'over' })).toBeNull();
+  });
+
+  it('pays no interest or base income after the round that ends the game, and says so', () => {
+    const at: RoundAt = { stage: 4, round: 2, type: 'pvp', phase: 'fight' };
+    const view = incomeView(player({ gold: 40, streak: 4 }), at, { gold: { win: INCOME.pvpWin, streak: streakGold(4), loot: 0, rings: 0 }, goesOn: false })!;
+    expect(view.rows.map((r) => r.label)).toEqual(['Win', 'Streak']);
+    expect(view.totals).toEqual([INCOME.pvpWin + streakGold(4)]);
+    expect(view.note).toBe('No interest or base income: the game ends with this round.');
   });
 
   it('pays no interest or base income when a Council comes next, and says so', () => {
@@ -281,8 +289,9 @@ describe('the streak steps', () => {
 });
 
 describe('the HP tooltip', () => {
-  it('leaves out what a loss costs for a player who is out', () => {
+  it('leaves out what a loss costs for a player who is out, or when no fight comes', () => {
     expect(healthLines(player({ hp: 0 }), { stage: 2, round: 1, type: 'pvp', phase: 'fight' }, 30)).toEqual(['Last round cost you 30 HP.']);
+    expect(healthLines(player({ hp: 40 }), { stage: 4, round: 2, type: 'pvp', phase: 'fight' }, 0, false)).toEqual(['Last round cost you no HP.']);
   });
 
   it('gives what the last round cost', () => {
