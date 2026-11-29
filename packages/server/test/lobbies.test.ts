@@ -123,7 +123,7 @@ describe('starting', () => {
     say(clients[0]!, { type: 'act', action: { type: 'equip', item: 0, to: { bench: 0 } } });
     expect(clients[0]!.last('state')!.state.me.bench[0]!.items).toHaveLength(1);
     say(clients[0]!, { type: 'act', action: { type: 'reroll' } });
-    expect(clients[0]!.last('state')!.state.me.gold).toBe(0);
+    expect(clients[0]!.last('state')!.state.me.gold).toBe(1);
     expect(clients[0]!.last('round')).toBeUndefined();
     say(clients[0]!, { type: 'ready' });
     expect(clients[0]!.last('round')).toBeDefined();

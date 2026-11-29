@@ -362,7 +362,7 @@ All numbers are *(placeholder)*.
 
 ### Gold
 
-- **Base income:** 2 / 2 / 3 gold in rounds 1-1 to 1-3, 4 gold at 2-1, then 5 gold every round.
+- **Base income:** 3 gold in each of rounds 1-1 to 1-3, 4 gold at 2-1, then 5 gold every round.
 - **Interest:** +1 gold for every 10 gold held, up to +5 at 50 gold.
 - **Streaks** (win or loss):
 

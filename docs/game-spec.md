@@ -218,7 +218,7 @@ Items are in `design.md` section 6 and `data/items.ts`.
 At the start of every PvP and PvE round, in this order:
 
 1. **Interest:** 1 gold per 10 gold held, up to 5, or 3 more with Treasure of Erebor.
-2. **Base income:** 2 at 1-1, 2 at 1-2, 3 at 1-3, 4 at 2-1, then 5.
+2. **Base income:** 3 at 1-1, 3 at 1-2, 3 at 1-3, 4 at 2-1, then 5.
 
 ### 8.2 Fight gold
 

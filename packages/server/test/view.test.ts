@@ -43,7 +43,7 @@ describe('views', () => {
     expect(t.match.act(0, { type: 'reroll' }).ok).toBe(true);
     timeOut(t);
     expect([start.phase, t.match.view(0).phase]).toEqual(['planning', 'fight']);
-    expect([start.me.gold, t.match.view(0).me.gold]).toEqual([2, 0]);
+    expect([start.me.gold, t.match.view(0).me.gold]).toEqual([3, 1]);
   });
 
   it('send rounds without events, and replaying a fight gives the recorded result', () => {

@@ -94,6 +94,8 @@ describe('the Seven', () => {
       // The board is full for level 3, so Sam stays on the bench.
       field(game, 0, 'sam', { bench: 0 }, { items: items.sam });
       expect(playerOf(game, 0).level).toBe(3);
+      // Little enough gold that the Seven's gold can't reach an interest step before the next round.
+      playerOf(game, 0).gold = 0;
       const report = game.advance()!;
       return [playerOf(game, 0).gold, report.gold.find((g) => g.seat === 0)?.rings ?? 0];
     };

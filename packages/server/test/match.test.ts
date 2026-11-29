@@ -34,7 +34,7 @@ describe('Match steps', () => {
     expect(view.me.bench.filter((u) => u !== null)).toHaveLength(1);
     expect(view.me.items).toHaveLength(1);
     expect(view.me.shop.every((id) => id !== null)).toBe(true);
-    expect(view.me.gold).toBe(2);
+    expect(view.me.gold).toBe(3);
     // The bots have put their units on the board.
     for (const p of t.match.game.state.players.slice(1)) expect(p.board.filter((u) => u !== null).length).toBeGreaterThanOrEqual(1);
     // Bots get no messages.
@@ -50,9 +50,9 @@ describe('Match steps', () => {
 
   it('moves on to 1-2 planning, with the bots having planned', () => {
     const start = testMatch(2, [0]);
-    // Bots buy a unit at 1-1 with their 2 gold; the person still has theirs.
-    for (const p of start.match.game.state.players.slice(1)) expect(p.gold).toBeLessThan(2);
-    expect(start.match.view(0).me.gold).toBe(2);
+    // Bots buy a unit at 1-1 with their 3 gold; the person still has theirs.
+    for (const p of start.match.game.state.players.slice(1)) expect(p.gold).toBeLessThan(3);
+    expect(start.match.view(0).me.gold).toBe(3);
     const t = toPlanning(2);
     const view = last(t.inbox[0]!, 'state')!.state;
     expect([view.stage, view.round, view.step]).toEqual([1, 2, { kind: 'planning', ms: TIMERS.planning * 1000 }]);
@@ -172,22 +172,22 @@ describe('Ready votes', () => {
 describe('Seats', () => {
   it("plays a disconnected person's seat with its bot, until they rejoin", () => {
     const t = testMatch(10, [0]);
-    expect(t.match.game.state.players[0]!.gold).toBe(2);
+    expect(t.match.game.state.players[0]!.gold).toBe(3);
     t.match.setConnected(0, false);
-    // The bot plans at once: it buys a unit with the seat's 2 gold.
-    expect(t.match.game.state.players[0]!.gold).toBeLessThan(2);
+    // The bot plans at once: it buys a unit with the seat's 3 gold.
+    expect(t.match.game.state.players[0]!.gold).toBeLessThan(3);
     t.inbox[0]!.length = 0;
     timeOut(t);
     expect(t.inbox[0]).toEqual([]);
     t.match.setConnected(0, true);
     // Rejoining mid-fight sends the round, then the state.
     expect(t.inbox[0]!.map((m) => m.type)).toEqual(['round', 'state']);
-    // The bot leaves the seat alone from now on: 1-2 brings only its income, 2 gold.
+    // The bot leaves the seat alone from now on: 1-2 brings only its income, 3 gold.
     const before = t.match.view(0).me;
     timeOut(t);
     expect([t.match.stepKind, t.match.game.state.round]).toEqual(['planning', 2]);
     const after = t.match.view(0).me;
-    expect(after.gold).toBe(before.gold + 2);
+    expect(after.gold).toBe(before.gold + 3);
     expect([after.bench, after.board]).toEqual([before.bench, before.board]);
   });
 
