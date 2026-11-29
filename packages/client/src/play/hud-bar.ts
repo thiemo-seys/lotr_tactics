@@ -72,7 +72,7 @@ export class HudBar {
       const next = nextLevelLine(me());
       const odds = shopOddsView(me());
       const lines = [...(next === null ? [] : [next]), ...(odds.note === null ? [] : [odds.note])];
-      return { ...textTip(`Level ${s.level}`, ...lines), ...(s.topLevel ? { subtitle: 'The top level' } : {}), odds: odds.rows };
+      return { ...textTip(`Level ${s.level}`, ...lines), odds: odds.rows };
     });
     setTip(this.pill('waiting'), () => {
       const { waiting } = this.shownStats();

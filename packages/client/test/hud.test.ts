@@ -233,6 +233,18 @@ describe("the gold tooltip's next round", () => {
     expect(incomeView(player({}), { stage: 2, round: 1, type: 'pvp', phase: 'over' })).toBeNull();
   });
 
+  it("takes a decided PvE fight's loot and the Seven's gold from the round's report, with the interest on them", () => {
+    const loot = pveRound(1, 3).loot.gold + 3;
+    const rings = 2;
+    const at: RoundAt = { ...planning(1, 3), phase: 'fight' };
+    const view = incomeView(player({ gold: 25 }), at, { gold: { win: 0, streak: 0, loot, rings }, goesOn: true })!;
+    expect(view.columns).toHaveLength(1);
+    expect(row(view, 'Loot')).toEqual([loot]);
+    expect(row(view, 'The Seven')).toEqual([rings]);
+    expect(row(view, 'Interest')).toEqual([interestOn(25 + loot + rings, [])]);
+    expect(view.totals).toEqual([loot + rings + interestOn(25 + loot + rings, []) + baseIncome(2, 1)]);
+  });
+
   it('pays no interest or base income after the round that ends the game, and says so', () => {
     const at: RoundAt = { stage: 4, round: 2, type: 'pvp', phase: 'fight' };
     const view = incomeView(player({ gold: 40, streak: 4 }), at, { gold: { win: INCOME.pvpWin, streak: streakGold(4), loot: 0, rings: 0 }, goesOn: false })!;
