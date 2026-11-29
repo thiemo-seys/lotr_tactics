@@ -330,7 +330,7 @@ Which clip (section 4, Rigs and clips) each unit's model plays, and how far into
 - **Planning:** on the planning board and bench, units play `idle` in real time, staggered by 0.37 s × their id.
 - **Reduced motion:** when the system asks for it, `idle` and `stun` hold their first frame. `move`, `attack`, `cast`, `death` and `victory` still play, since they show what happens.
 - **Static models,** such as today's 3★ ones, **and pawns** have no clips, and are drawn as before: turning, lunging and fading, and dying as above (Death). Monsters and summons are pawns only while their models are missing or loading (section 4, In the viewer).
-- **Without `cast`:** a model with the six clips without `cast`, a monster's or summon's with no ability, is never asked for it. Such a fighter never casts; were it to, it would play on as if it hadn't.
+- **Without `cast`:** a model with the six clips without `cast`, a monster's or summon's with no ability, is never asked for it. Such a monster or summon never casts; were it to, it would play on as if it hadn't.
 - **API,** which the tests use:
 
 ```ts
@@ -343,7 +343,7 @@ export type ClipLengths = ClipSet<number>;
 /** How long a fade between two clips lasts, in ticks. */
 export const FADE_TICKS = 3;
 
-/** The clips a fighter's model needs to play them: all seven for one that casts, or the six without `cast`. */
+/** The clips a unit's, monster's or summon's model needs to play them: all seven for one that casts, or the six without `cast`. */
 export function clipsNeeded(casts: boolean): readonly ClipName[];
 
 export interface Pose {
@@ -457,8 +457,8 @@ The parts without Three.js are tested with Vitest:
 - the frame rate cap: every frame while off; 30 a second while on at 60, 120 and 144 Hz, on a steady grid, with frames a little early or late; a frame up to 2 ms early runs; every frame of a slower screen; no burst after a long gap; switching on and off from the next frame;
 - when the scene draws a frame (a fight as its display time moves, planning while a unit idles and motion isn't reduced, otherwise only after a change), and that pawns swap for their models only once a shader is ready, at most 3 a frame, and again as more load;
 - which effects are live at a display time and how far through (effects.ts): telegraphs and aim lines through a wind-up, a cast whose caster dies in its wind-up, projectiles and lobs in flight as their caster dies landing with their impacts, nothing of a cast still to come as the fight ends, projectiles (one a hit for several hits, and a bounce's hops) and lobs to their landings, a charge's ribbon between its ticks, impacts (a cone's sweep over its hexes, an ally wave's dimness), hits (flash, a hit while still flashing flashing less, push, squash, the draining chunk, popping numbers) and big moments (shake, hit-stop, the screen flash) and small abilities without them, status marks and their end as their unit dies, shards, reduced motion, that every ability has a look, a ranged basic attack's sparks as its shot lands, that every unit and monster with range has a shot look, and that frames between ticks keep the same lists;
-- which clip each unit plays at a display time and how far into it, fades and cuts, an action before a stun on the same tick, reduced motion, planning's `idle`, dying units breaking up from halfway through their clip (`sinkDelay`), and which way units face as they move, dash and turn back (section 5, Animation); the clips a fighter's model needs, seven or the six without `cast`, and that a model without `cast` is never asked for it, through a goblin's whole fight and even for a cast it should never have;
-- which fighters have an ability, and that monsters and summons are drawn with their 1★ model (units.ts);
+- which clip each unit plays at a display time and how far into it, fades and cuts, an action before a stun on the same tick, reduced motion, planning's `idle`, dying units breaking up from halfway through their clip (`sinkDelay`), and which way units face as they move, dash and turn back (section 5, Animation); the clips a unit's, monster's or summon's model needs, seven or the six without `cast`, and that a model without `cast` is never asked for it, through a goblin's whole fight and even for a cast it should never have;
+- which units, monsters and summons have an ability, and that monsters and summons are drawn with their 1★ model (units.ts);
 - the livery: every faction, roster unit, monster and summon in `livery.json` and nothing else, a roster unit in its own faction or a colour, each monster in a colour of its own and each summon in its faction's (livery.ts);
 - the 1★ model files: every unit has one, a single mesh with a `team` material on it, and every one is rigged: one skinned mesh with the 16 bones within the budget, `root` at the origin with every bone below it, exactly the seven clips at their lengths keyed on whole frames, loops that end where they start, one bone per vertex, under its size, its attack striking and its cast's hits on the sim's ticks, as its armature's extras `strike` and `hits` give them, with each clip playing on past them (section 4, Rigs and clips), and its `reach` in its armature's extras (section 4, Models), and, for a ranged unit, its `muzzle` ahead of it, above the ground and within its reach, and none for a melee unit (section 4, Rigs and clips);
 - the arena file: within its budget, with its baked occlusion and no normals; the court round the board and bench clear, the band round it low, and nothing under a hex reaching its top (section 3, Arena);
