@@ -1,6 +1,8 @@
 // What a touch is, from its pointer events (docs/game-spec.md section 12, Phones and tablets): a
 // tap, a long press that shows a tooltip and doesn't tap, a drag of a unit or an item, or two
-// fingers for the camera. Times are in seconds and distances in CSS pixels. No DOM.
+// fingers for the camera. Times are in seconds and distances in CSS pixels. No DOM. A touch is timed
+// by when its events happened (the events' time stamps), not by when the page got round to them, so
+// a slow frame that hands the page a lift late doesn't make a tap a long press.
 
 /** How long a press is held still before it is a long press, in seconds. */
 export const LONG_PRESS = 0.4;
@@ -74,6 +76,14 @@ export class Gesture {
     if (this.kind !== 'press' || t - this.start.t < LONG_PRESS) return null;
     this.kind = 'long';
     return 'long';
+  }
+
+  /**
+   * How long from `t` until the press under way becomes a long press if held still, in seconds, at
+   * least 0; null if no press is waiting to be one. The page checks again (`time`) when it is due.
+   */
+  longPressDue(t: number): number | null {
+    return this.kind === 'press' ? Math.max(0, this.start.t + LONG_PRESS - t) : null;
   }
 
   /** A finger lifts. */

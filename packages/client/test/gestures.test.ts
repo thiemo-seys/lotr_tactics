@@ -32,6 +32,23 @@ describe('Gesture', () => {
     expect(run([(g) => g.down(1, 100, 100, 0), (g) => g.move(1, 103, 100, 0.2), (g) => g.move(1, 102, 101, 0.41), (g) => g.up(1, 0.5)])).toEqual(['long', 'end']);
   });
 
+  it('times a press by when its events happened, so a lift handled late is still a tap', () => {
+    const gesture = new Gesture();
+    gesture.down(1, 100, 100, 10);
+    // Handled 0.3 s after it happened, the press is due to be a long press 0.1 s later.
+    expect(gesture.longPressDue(10.3)).toBeCloseTo(0.1);
+    // A slow frame: the long press's check comes 0.6 s after the press, but the lift, which happened
+    // 0.1 s after it, is handled first, by its own time.
+    expect(gesture.up(1, 10.1)).toBe('tap');
+    expect(gesture.time(10.6)).toBeNull();
+    expect(gesture.longPressDue(10.6)).toBeNull();
+    // Overdue is due at once.
+    gesture.down(2, 100, 100, 20);
+    expect(gesture.longPressDue(21)).toBe(0);
+    expect(gesture.time(21)).toBe('long');
+    expect(gesture.longPressDue(21)).toBeNull();
+  });
+
   it('lets a long press still become a drag', () => {
     expect(run([(g) => g.down(1, 100, 100, 0), (g) => g.time(0.5), (g) => g.move(1, 130, 100, 0.6), (g) => g.up(1, 0.7)])).toEqual(['long', 'drag', 'drop']);
   });
