@@ -144,7 +144,7 @@ Our cards have no art, so the three choices read alike at a glance.
 
 ![Figure 13. The Council](../screenshots/mobile-vs-tft/13-council.webp)
 
-*Figure 13. A Council round.* Nine options fit without scrolling, each with its cost, name, trait icons and the item it brings, and who took it. TFT's equivalent, the carousel (Shared Draft), is played on the board: you walk your Little Legend to a champion. Ours is a panel, which is faster to read and easier on a small screen. It loses the carousel's spectacle and the race between players.
+*Figure 13. The Council at 2-4, on your turn.* Nine options fit without scrolling. Each shows its cost, name, trait icons and the item it brings, and the bot that took it. The traits, the players and the bench stay in view. The same countdown, 292, appears twice: in the panel's header and on the strip. One of them could go. TFT's equivalent, the carousel (Shared Draft), is played on the board: you walk your Little Legend to a champion. Ours is a panel, which is faster to read and easier on a small screen. It loses the carousel's spectacle and the race between players.
 
 ### Round results
 
@@ -185,8 +185,9 @@ In order of how much they'd help:
 
    TFT doesn't let the camera turn at all.
 5. **Fix the cut-off "Not enough…" label** on compact cards (figure 5): a gold icon with a strike-through, or "No gold", fits.
-6. **Look at unit size on phones.** The planning camera could frame the player's half and the bench more tightly in the compact layout. The opponent's half is empty in planning anyway. This would also help with recommendation 1.
-7. **Check on real devices,** with the iPhone notch and Safari's bars. `docs/game-spec.md` already notes this is only checked in emulation.
+6. **Show the Council's countdown once** (figure 13). Space is tight in the compact layout, and the strip's timer is enough.
+7. **Look at unit size on phones.** The planning camera could frame the player's half and the bench more tightly in the compact layout. The opponent's half is empty in planning anyway. This would also help with recommendation 1.
+8. **Check on real devices,** with the iPhone notch and Safari's bars. `docs/game-spec.md` already notes this is only checked in emulation.
 
 ## Sources
 
