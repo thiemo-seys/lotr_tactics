@@ -6601,7 +6601,7 @@ body.play .meter {
   opacity: 0.45;
 }
 
-/* The play page's sound button and its list under it, like the menu: mute, and the music and effects volumes. */
+/* The play page's sound button and its list under it, like the menu: mute, the music and effects volumes, and the battle music. */
 #sound .icon.sound-off,
 #sound[data-muted='true'] .icon.sound-on {
   display: none;
@@ -6649,6 +6649,45 @@ body.play .meter {
 .sound-slider:focus-visible {
   outline: none;
   border-radius: var(--radius-xs);
+  box-shadow: var(--focus);
+}
+
+/* The choice of battle music: a segmented switch across the slider's column and the value's. */
+.sound-choice {
+  grid-template-columns: 58px 1fr;
+}
+
+.sound-options {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  padding: 2px;
+  border: 1.5px solid var(--leather-edge);
+  border-radius: 6px;
+}
+
+.sound-option {
+  height: 26px;
+  padding: 0 8px;
+  font: 700 12.5px/1 var(--font-display);
+  color: var(--parchment-light);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 4px;
+}
+
+:where(body:not(.touch-input)) .sound-option:hover {
+  background: rgba(255, 220, 170, 0.1);
+}
+
+.sound-option[aria-pressed='true'] {
+  color: var(--leather-edge);
+  background: var(--brass);
+}
+
+.sound-option:focus-visible {
+  outline: none;
   box-shadow: var(--focus);
 }
 
@@ -6785,6 +6824,14 @@ body.touch-device kbd {
 
   body.play:not(.compact) .btn-icon {
     min-width: var(--hit);
+  }
+
+  body.play:not(.compact) .sound-choice {
+    height: auto;
+  }
+
+  body.play:not(.compact) .sound-option {
+    min-height: var(--hit);
   }
 }
 
@@ -7098,6 +7145,14 @@ body.play.compact .hud-menu-list {
 }
 
 body.play.compact .hud-menu-item {
+  min-height: var(--hit);
+}
+
+body.play.compact .sound-choice {
+  height: auto;
+}
+
+body.play.compact .sound-option {
   min-height: var(--hit);
 }
 

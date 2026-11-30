@@ -41,6 +41,22 @@ export type Track = 'calm' | 'battle';
 
 export const TRACKS: readonly Track[] = ['calm', 'battle'];
 
+/** The battle music the person can choose, in the order the settings list them; the first is the default. */
+export type BattleMusic = 'clash' | 'charge';
+
+export const BATTLE_MUSIC: readonly { readonly id: BattleMusic; readonly name: string }[] = [
+  { id: 'clash', name: 'Clash' },
+  { id: 'charge', name: 'Charge' },
+];
+
+/** A music file in `public/music`, without `.mp3`. */
+export type MusicFile = 'calm' | `battle-${BattleMusic}`;
+
+/** The file that plays for a track: the battle music the settings choose, for battle. */
+export function musicFile(track: Track, settings: SoundSettings): MusicFile {
+  return track === 'calm' ? 'calm' : `battle-${settings.battle}`;
+}
+
 export type Wave = 'sine' | 'triangle' | 'square' | 'sawtooth' | 'noise';
 
 /**
@@ -431,9 +447,11 @@ export interface SoundSettings {
   /** Volumes, in whole percents. */
   readonly music: number;
   readonly effects: number;
+  /** The music that plays in fights. */
+  readonly battle: BattleMusic;
 }
 
-export const DEFAULT_SOUND: SoundSettings = { muted: false, music: 50, effects: 70 };
+export const DEFAULT_SOUND: SoundSettings = { muted: false, music: 50, effects: 70, battle: 'clash' };
 
 /** Settings as saved in the browser, or the defaults for anything missing or out of range. */
 export function readSettings(saved: string | null): SoundSettings {
@@ -449,6 +467,7 @@ export function readSettings(saved: string | null): SoundSettings {
     muted: typeof raw.muted === 'boolean' ? raw.muted : DEFAULT_SOUND.muted,
     music: volume(raw.music, DEFAULT_SOUND.music),
     effects: volume(raw.effects, DEFAULT_SOUND.effects),
+    battle: BATTLE_MUSIC.find((m) => m.id === raw.battle)?.id ?? DEFAULT_SOUND.battle,
   };
 }
 
