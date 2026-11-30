@@ -1,8 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { BENCH_FULL, UNITS } from '@lotr-tactics/sim';
-import { SOFT_HYPHEN, ShopDrawer, saleOffer, shopBuy, shopMark, syllableBreaks } from '../src/shop.js';
+import { SOFT_HYPHEN, ShopDrawer, cardReason, saleOffer, shopBuy, shopMark, syllableBreaks } from '../src/shop.js';
 
 describe('shop cards', () => {
+  it("give a refusal's reason without its full stop, and short enough for the compact layout's cards", () => {
+    expect(cardReason('Not enough gold.')).toBe('Not enough gold');
+    expect(cardReason('Not enough gold.', true)).toBe('No gold');
+    expect(cardReason(BENCH_FULL, true)).toBe(BENCH_FULL.replace(/\.$/, ''));
+  });
+
   it('mark a unit the person has, and glow when buying it makes a 2★ at once', () => {
     expect(shopMark([], false)).toBe('none');
     expect(shopMark([1], false)).toBe('owned');

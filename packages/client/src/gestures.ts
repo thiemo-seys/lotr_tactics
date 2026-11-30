@@ -10,6 +10,12 @@ export const LONG_PRESS = 0.4;
 /** How far a finger moves from where it pressed before the press is a drag, in CSS pixels. */
 export const DRAG_DISTANCE = 8;
 
+/**
+ * How far one finger off the units moves from where it pressed before it turns the camera, in CSS
+ * pixels: further than a drag needs, so a drag that misses its unit by a little doesn't tip the board.
+ */
+export const CAMERA_TURN_DISTANCE = 24;
+
 /** Two taps this close in time (seconds) and place (CSS pixels) are a double tap. */
 export const DOUBLE_TAP = { gap: 0.3, distance: 24 } as const;
 
@@ -135,4 +141,29 @@ export class Gesture {
 /** Whether a tap at `second` makes a double tap with the one at `first`. */
 export function isDoubleTap(first: Touch | null, second: Touch): boolean {
   return first !== null && second.t - first.t <= DOUBLE_TAP.gap && Math.hypot(second.x - first.x, second.y - first.y) <= DOUBLE_TAP.distance;
+}
+
+/**
+ * Holds back a lone finger's moves from the camera until it has gone `CAMERA_TURN_DISTANCE` from
+ * where it pressed; two fingers, which pinch and pan, pass at once. Fed the camera's touch pointer
+ * events, `move` says whether the camera may see each move.
+ */
+export class TurnHold {
+  private readonly starts = new Map<number, { x: number; y: number; free: boolean }>();
+
+  down(id: number, x: number, y: number): void {
+    this.starts.set(id, { x, y, free: false });
+  }
+
+  move(id: number, x: number, y: number): boolean {
+    const start = this.starts.get(id);
+    if (start === undefined || this.starts.size > 1 || start.free) return true;
+    if (Math.hypot(x - start.x, y - start.y) < CAMERA_TURN_DISTANCE) return false;
+    start.free = true;
+    return true;
+  }
+
+  up(id: number): void {
+    this.starts.delete(id);
+  }
 }

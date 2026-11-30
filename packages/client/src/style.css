@@ -922,6 +922,11 @@ kbd {
   color: var(--ink);
 }
 
+/* The round on screen as stage-number, in the compact layout only, where the label and banner don't fit. */
+.round-number {
+  display: none;
+}
+
 .stage-rounds {
   position: relative;
   display: flex;
@@ -4669,6 +4674,16 @@ body.play #traits {
   border-top: 1px solid rgba(0, 0, 0, 0.6);
 }
 
+/* The compact layout's narrow cards give the short reason, the others the full one. */
+.unit-card .why-short,
+body.play.compact .unit-card .why-long {
+  display: none;
+}
+
+body.play.compact .unit-card .why-short {
+  display: inline;
+}
+
 /* A reason too long for the card ends in an ellipsis. */
 .unit-card .why > span {
   min-width: 0;
@@ -5328,6 +5343,21 @@ body.play #traits {
 
 #gift-offer .panel-head {
   margin-bottom: 10px;
+}
+
+#gift-offer .panel-actions {
+  display: flex;
+  flex: none;
+  gap: 6px;
+}
+
+/* The hidden Gift offer's way back, where the offer stood. */
+.gift-reopen {
+  position: absolute;
+  top: var(--hud-banner-clear, 12px);
+  left: 50%;
+  z-index: var(--z-panel);
+  transform: translateX(-50%);
 }
 
 #gift-offer h2 {
@@ -6972,6 +7002,17 @@ body.play.compact :is(.stage-label, .round-type, .round-banner) {
   display: none;
 }
 
+body.play.compact .round-number {
+  display: block;
+  padding-right: 8px;
+  margin-right: 8px;
+  font: 700 15px/1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  white-space: nowrap;
+  border-right: 3px double rgba(90, 58, 30, 0.55);
+}
+
 body.play.compact .stage-rounds {
   gap: 7px;
 }
@@ -7712,6 +7753,11 @@ body.play.compact :is(#council, #gift-offer, #result) {
   transform: translateX(-50%);
 }
 
+/* The strip's timer counts the Council down, so the panel doesn't again. */
+body.play.compact #council-timer {
+  display: none;
+}
+
 body.play.compact :is(#council, #gift-offer) .panel-head {
   margin-bottom: 8px;
 }
@@ -7873,14 +7919,36 @@ body.play.compact #gift-offer h2 > .icon {
   display: none;
 }
 
-/* Reroll as an icon button, as the strip's is, so the title keeps its line at 568 x 300. */
-body.play.compact #reroll-gifts {
+/* Once the camera has been moved, the way to put it back, in the room's top left corner. */
+.reset-view {
+  display: none;
+}
+
+body.play.compact .reset-view {
+  position: absolute;
+  top: calc(var(--room-top) + 4px);
+  left: calc(var(--room-left) + 4px);
+  z-index: var(--z-panel);
+  display: inline-flex;
+}
+
+body.play.compact .reset-view[hidden] {
+  display: none;
+}
+
+body.play.compact .gift-reopen {
+  top: calc(var(--room-top) + 4px);
+  z-index: calc(var(--z-overlay) + 1);
+}
+
+/* Reroll and Hide as icon buttons, as the strip's are, so the title keeps its line at 568 x 300. */
+body.play.compact :is(#reroll-gifts, #hide-gifts) {
   flex: none;
   min-width: var(--hit);
   padding: 0;
 }
 
-body.play.compact #reroll-gifts .label {
+body.play.compact :is(#reroll-gifts, #hide-gifts) .label {
   display: none;
 }
 
