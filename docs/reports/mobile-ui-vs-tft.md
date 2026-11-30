@@ -7,9 +7,9 @@ A comparison of the play page's compact layout (`docs/game-spec.md` section 12, 
 The two layouts are close relatives. Both games keep the board in the middle of the screen. Traits run down the left edge and the other players down the right. A stage tracker sits at the top, and a shop opens over the bottom of the board. The differences are in the details:
 
 1. **Our open shop hides the whole bench.** When the shop drawer is open, all nine bench slots are under it (figure 1). The drawer opens at the start of every planning, so you buy without seeing what you already own. Merges are the exception: a card that would complete one is lit up. TFT also opens its shop by itself each round. Its shop is a strip along the bottom edge, with Buy XP and Reroll inside it.
-2. **We show the round as seals, not as numbers.** TFT's tracker reads "3-2". Ours shows the current round as a large seal and the rest of the stage as small seals. The words appear only in a tooltip (figure 1), so on a phone you can't read off which round it is.
+2. **We show the round as seals, not as numbers.** TFT's tracker reads "3-2". Ours shows the current round as a large seal and the rest of the stage as small seals. The words appear only in a tooltip (figure 4), so on a phone you can't read off which round it is.
 3. **Selling is clearer in our game than in TFT.** While you drag a unit, our whole bottom strip turns into "Sell Háma +1" (figure 3). TFT has been fixing sell zones on mobile in 2026 and has a clearer sell indicator targeted for patch 19.2.
-4. **A Gift offer covers the board, while TFT's augment screen can be minimised.** Our Gift cards are text only, with one reroll for the whole offer (figure 10). TFT's augment cards each have an icon and their own reroll, and the screen has a minimise button so you can keep arranging units behind it.
+4. **A Gift offer covers the board, while TFT's augment screen can be minimised.** Our Gift cards are text only, with one reroll for the whole offer (figure 12). TFT's augment cards each have an icon and their own reroll, and the screen has a minimise button so you can keep arranging units behind it.
 5. **One finger on an empty part of the board turns our camera.** TFT's mobile camera is essentially fixed. A missed drag on our board can tilt the view (figure 6), and a double tap is the only way back.
 6. **Our units are small.** On an iPhone 16 in Safari, a 1★ unit is about 30 CSS pixels tall and a front-row hex about 35 wide. The top bar, the strip and the two edge columns take a good share of the 343-pixel height.
 7. **Some things we do better or differently.** We have a Ready button and fight speed and skip controls; TFT runs on fixed timers. There is an explicit "Viewing Bot 3 · Your board" bar when you look at another player's board. There is no tactician to steer and no loot orbs to pick up: items go straight into the tray.
@@ -19,7 +19,7 @@ The recommendations at the end are ordered by how much they would help.
 ## Method
 
 **This game:**
-- The play page ran offline against 7 bots (`play.html#seed=7`) in Chromium, using Playwright's *iPhone 16 landscape* profile. That profile is 734 × 343 CSS pixels, Safari's room in landscape with its bars showing, with touch and a mobile user agent, captured at 2× (figures 1 to 11). Figure 12 is the full screen of a home-screen web app, 852 × 393. Figure 13 is the smallest supported screen, 568 × 300.
+- The play page ran offline against 7 bots (`play.html#seed=7`) in Chromium, using Playwright's *iPhone 16 landscape* profile. That profile is 734 × 343 CSS pixels, Safari's room in landscape with its bars showing, with touch and a mobile user agent, captured at 2× (figures 1 to 14). The iPhone 16 is one of the supported phones (`docs/game-spec.md` section 12), and this is the size the spec says to check it at. Figure 15 is the full screen of a home-screen web app, 852 × 393, and figure 16 the smallest supported screen, 568 × 300.
 - All touches were real touch events: taps, long presses and drags.
 - Chromium doesn't emulate the notch, so the safe-area insets are 0 here. On a real iPhone the left and right columns move in by the inset.
 - WebKit isn't installed in this environment, so this is not Safari's renderer.
@@ -61,7 +61,7 @@ The schematics below use the same colours for the same jobs:
 | Fight controls | None (live multiplayer). | Speed and Skip. |
 | Damage | A sword icon opens the combat stats; mobile also has a combat recap. | A meter handle at the foot of the left column opens a drawer. |
 | Camera | Essentially fixed; pinch to zoom *(source: fan wiki, 2020)*. | One finger off the units turns it; two fingers pinch and pan; a double tap resets. |
-| Orientation | Landscape only. | Landscape only, with a cover screen in portrait (figure 14). |
+| Orientation | Landscape only. | Landscape only, with a cover screen in portrait (figure 17). |
 
 ## Walkthrough
 
@@ -72,6 +72,10 @@ The schematics below use the same colours for the same jobs:
 *Figure 1. Round 1-1 with the shop drawer open.* The drawer covers the bottom third of the board, and the bench is entirely beneath it. The five cards are large: portrait, cost gem, name and trait icons. The strip below holds the level, gold, the timer with Ready, Buy XP (greyed out), Reroll and the Shop button.
 
 TFT's mobile shop also opens on its own at the start of every round (Riot's mobile announcement). Riot's *Follow the Fix* lists two open mobile issues: "owned champions are easy to miss in the shop" and "the Planning banner covers the mobile shop". Our cards do mark a merge (figure 4), which helps with the first. Nothing on our card says how many copies you already own short of a merge.
+
+![Figure 1b. A card that would merge](../screenshots/mobile-vs-tft/02b-merge-hint.webp)
+
+*Figure 1b. Two Pippins bought.* The third Pippin's card has a gold frame and a ★★ badge, because buying it makes a 2★ Pippin. This is the one place the shop shows what you own.
 
 ![Figure 2. Planning, shop drawer closed](../screenshots/mobile-vs-tft/02-planning-shop-closed.webp)
 
