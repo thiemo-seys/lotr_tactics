@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BENCH_FULL, UNITS } from '@lotr-tactics/sim';
-import { ShopDrawer, saleOffer, shopBuy, shopMark } from '../src/shop.js';
+import { SOFT_HYPHEN, ShopDrawer, saleOffer, shopBuy, shopMark, syllableBreaks } from '../src/shop.js';
 
 describe('shop cards', () => {
   it('mark a unit the person has, and glow when buying it makes a 2★ at once', () => {
@@ -37,6 +37,33 @@ describe('the sale offered while a unit is dragged', () => {
 
   it("offers nothing when the rules don't allow the sale", () => {
     expect(saleOffer({ unitId: 'merry', star: 1 }, { ok: false, reason: 'Units on the board are fighting.' })).toBeNull();
+  });
+});
+
+describe("a shop card's name", () => {
+  const shown = (name: string) => syllableBreaks(name).replaceAll(SOFT_HYPHEN, '-');
+
+  it('may break between syllables, and nowhere else', () => {
+    expect(shown('Grishnákh')).toBe('Grish-nákh');
+    expect(shown('Beregond')).toBe('Be-re-gond');
+    expect(shown('Gorbag')).toBe('Gor-bag');
+    expect(shown('Ringwraith')).toBe('Ring-wraith');
+    expect(shown('Galadriel')).toBe('Ga-la-driel');
+    expect(shown('Théoden')).toBe('Théo-den');
+    expect(shown('Treebeard')).toBe('Tree-beard');
+    expect(shown('Pippin')).toBe('Pip-pin');
+  });
+
+  it('keeps two letters each side of a break, and leaves short names, spaces and hyphens as they are', () => {
+    expect(shown('Sam')).toBe('Sam');
+    expect(shown('Aragorn')).toBe('Ara-gorn');
+    expect(shown('Uglúk')).toBe('Uglúk');
+    expect(shown('Witch-king')).toBe('Witch-king');
+    expect(shown('Gríma Wormtongue')).toBe('Grí-ma Worm-ton-gue');
+  });
+
+  it('reads as the name itself', () => {
+    for (const { name } of Object.values(UNITS)) expect(syllableBreaks(name).replaceAll(SOFT_HYPHEN, '')).toBe(name);
   });
 });
 

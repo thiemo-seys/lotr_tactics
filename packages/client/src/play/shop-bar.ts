@@ -9,7 +9,7 @@ import type { PlayFlow } from '../flow.js';
 import { shopOddsView } from '../hud.js';
 import { TRAIT_ICONS } from '../icons.js';
 import { actionTip, shopperOf, unitTip, type Shopper } from '../tips.js';
-import { shopBuy, shopMark, type SaleOffer, type ShopBuy } from '../shop.js';
+import { shopBuy, shopMark, syllableBreaks, type SaleOffer, type ShopBuy } from '../shop.js';
 import { portraitUrl } from '../portraits.js';
 import { goldCost, itemChip, ringChip, traitTag } from '../ui/chips.js';
 import { el, icon, rebuild, setEnabled, setText, starBadge, toggle } from '../ui/dom.js';
@@ -196,7 +196,8 @@ function unitCard(
     el('span', 'portrait', portrait === null ? icon(TRAIT_ICONS[def.origin], 'emblem') : portraitImage(portrait)),
     el('span', 'gem', String(def.cost)),
     owned.length === 0 ? null : ownedBadge(owned),
-    el('span', 'name', def.name),
+    // Too long for the card on the smallest phones, the name breaks between syllables.
+    el('span', 'name', syllableBreaks(def.name)),
     buy.ok ? el('span', 'card-foot', ...[def.origin, ...def.classes].map(traitTag)) : el('span', 'why', el('span', '', buy.reason.replace(/\.$/, ''))),
   );
   const ownedText = owned.length === 0 ? '' : `, you have ${owned.length}${mark === 'completes' ? ', buying it makes a 2★' : ''}`;
