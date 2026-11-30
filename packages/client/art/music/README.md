@@ -32,7 +32,17 @@ It is a battle loop in the manner of the old handheld monster-battle games, with
 | 25–32 | The build: a climbing trombone figure, spiccato violins and a piccolo run |
 | 33–40 | The hook in full, with a tom fill back into the top |
 
-To change the music, edit the phrases and chords in `battle.py` and run `pnpm music`.
+To change the music, edit the phrases and chords in `battle.py` and run `pnpm music`. `score.py` holds what the scores share: the note grid, the MIDI writer and the render.
+
+Four other battle variants are being tried against it. Each script writes `public/music/battle.mp3` when run, or the file it is given:
+
+| Script | Variant |
+|---|---|
+| `battle.py` | 1, the handheld loop above, in the game now |
+| `battle_gallop.py` | 2, a 6/8 gallop with a fiddle tune in D Dorian and a horn theme, 112 dotted quarters a minute, 60 seconds |
+| `battle_march.py` | 3, a heavy dotted march in C minor, horns and trombones, a forge bell, 112 BPM, 69 seconds |
+| `battle_woodland.py` | 4, a light skirmish in E minor, harp, flute and a cello theme, 140 BPM, 69 seconds |
+| `battle_shadow.py` | 5, a dark Phrygian grind in C minor, trombones, tremolo strings and a 3-3-2 war-drum groove, 132 BPM, 65 seconds |
 
 ## Prompt
 
