@@ -76,6 +76,16 @@ export class DragAndDrop {
     window.addEventListener('pointerup', (event) => this.drop(event));
     window.addEventListener('pointercancel', () => this.cancel());
     onTouch((kind, _press, event) => this.touched(kind, event));
+    // A new touch starts afresh. A press from an earlier one can still be waiting: a tap that another
+    // part of the page acted on, such as one that only closed a tooltip, never reaches touched().
+    // Capturing on the document runs before the board and the tray take the new press.
+    document.addEventListener(
+      'pointerdown',
+      (event) => {
+        if (event.pointerType === 'touch' && event.isPrimary && event.isTrusted) this.dropPending();
+      },
+      { capture: true },
+    );
     this.preview.hidden = true;
     document.body.append(this.preview);
   }
