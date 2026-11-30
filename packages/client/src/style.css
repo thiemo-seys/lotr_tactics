@@ -3730,7 +3730,7 @@ body.play #traits {
 
 #players {
   right: 12px;
-  width: 184px;
+  width: 152px;
 }
 
 .side-title {
@@ -3870,7 +3870,7 @@ body.play #traits {
 }
 
 .player-row {
-  --medal: 56px;
+  --medal: 46px;
   /* A muted forest green at high HP, calmer than the bright --success. */
   --hp: #4b8d52;
   --hp-light: #82b37f;
@@ -3898,12 +3898,12 @@ body.play #traits {
 
 .player-row .plate {
   position: absolute;
-  inset: 4px 0 4px calc(var(--medal) * 0.4);
+  inset: 3px 0 3px calc(var(--medal) * 0.4);
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
   justify-content: center;
-  padding: 0 11px 0 calc(var(--medal) * 0.6 + 7px);
+  padding: 0 9px 0 calc(var(--medal) * 0.6 + 6px);
   background: var(--plate-bg);
   border: 2px solid var(--plate-border);
   border-radius: var(--radius-pill);
@@ -3926,7 +3926,7 @@ body.play #traits {
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  font: 700 12px/1.15 var(--font-display);
+  font: 700 11px/1.15 var(--font-display);
   color: var(--text);
   letter-spacing: 0.04em;
   text-overflow: ellipsis;
@@ -3986,8 +3986,8 @@ body.play #traits {
 }
 
 .player-row .hp-num {
-  min-width: 20px;
-  font: 800 13px/1 var(--font-body);
+  min-width: 18px;
+  font: 800 12px/1 var(--font-body);
   font-variant-numeric: tabular-nums;
   color: var(--text-strong);
   text-shadow: 0 1px 2px #000;
@@ -3995,7 +3995,7 @@ body.play #traits {
 
 .player-row .hp-bar {
   flex: 1;
-  height: 6px;
+  height: 5px;
   overflow: hidden;
   background: rgba(0, 0, 0, 0.5);
   border-radius: 4px;
@@ -4034,7 +4034,7 @@ body.play #traits {
   left: 0;
   width: var(--medal);
   height: var(--medal);
-  padding: 4px;
+  padding: 3px;
   background: conic-gradient(var(--arc) 0 var(--hp-share), rgba(255, 255, 255, 0.13) var(--hp-share) 100%);
   border-radius: 50%;
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.6);
@@ -4082,23 +4082,23 @@ body.play #traits {
 .player-row .who {
   top: -3px;
   left: -3px;
-  width: 20px;
-  height: 20px;
+  width: 17px;
+  height: 17px;
   color: #eaf2ff;
   background: #2c5a92;
 }
 
 .player-row .who .icon {
-  width: 12px;
-  height: 12px;
+  width: 10px;
+  height: 10px;
 }
 
 .player-row .lvl {
-  top: calc(var(--medal) - 19px);
-  left: calc(var(--medal) - 19px);
-  width: 22px;
-  height: 22px;
-  font: 800 11px/1 var(--font-body);
+  top: calc(var(--medal) - 16px);
+  left: calc(var(--medal) - 16px);
+  width: 19px;
+  height: 19px;
+  font: 800 10px/1 var(--font-body);
   color: var(--gold-ink);
   background: var(--gold-gradient);
 }
@@ -5937,11 +5937,11 @@ body.play.compact .unit-card .why-short {
   }
 
   #players {
-    width: 172px;
+    width: 144px;
   }
 
   .player-row {
-    --medal: 50px;
+    --medal: 42px;
   }
 
   #council,
@@ -5984,11 +5984,11 @@ body.play.compact .unit-card .why-short {
   }
 
   #players {
-    width: 160px;
+    width: 136px;
   }
 
   .player-row {
-    --medal: 46px;
+    --medal: 40px;
   }
 
   .stat.level .xp {
@@ -6019,13 +6019,13 @@ body.play.compact .unit-card .why-short {
   }
 
   .player-row {
-    --medal: 50px;
+    --medal: 42px;
   }
 }
 
 @media (max-height: 700px) {
   .player-row {
-    --medal: 44px;
+    --medal: 40px;
   }
 }
 
