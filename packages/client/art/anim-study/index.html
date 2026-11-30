@@ -1,0 +1,381 @@
+<title>Gimli Animation Study</title>
+<meta charset="utf-8">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+  /* Layout: a header with one row of controls, then a grid of six stages, each a 3D view over its
+     name, what it does and a strip timing its victory against the second the game holds a fight's end.
+     The palette is the game's own (packages/client/src/style.css): dark slate, parchment text, brass. */
+  :root {
+    --bg: #0b0f15;
+    --surface: #151b25;
+    --stage: #1b2431;
+    --border: #2a3444;
+    --border-strong: #3b4860;
+    --text: #ede7d8;
+    --text-muted: #aab2bf;
+    --text-dim: #8e98a8;
+    --brass: #f0c987;
+    --gold: #d6b05a;
+    --gold-ink: #1e1606;
+    --danger: #ec6a67;
+    --display: 'Cinzel', 'Trajan Pro', Georgia, serif;
+    --body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    color-scheme: dark;
+  }
+  html, body { background: var(--bg); color: var(--text); }
+  body {
+    font-family: var(--body);
+    font-size: 15px;
+    line-height: 1.5;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 28px 48px;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; display: grid; gap: 22px; }
+  header { display: grid; gap: 10px; }
+  h1 {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: clamp(26px, 4vw, 38px);
+    letter-spacing: 0.02em;
+    margin: 0;
+    text-wrap: balance;
+    color: var(--text);
+  }
+  .lede { margin: 0; color: var(--text-muted); max-width: 68ch; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+  .group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .group > span {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--text-dim);
+  }
+  .seg { display: inline-flex; border: 1px solid var(--border-strong); border-radius: 8px; overflow: hidden; }
+  .seg button, .btn {
+    font: 500 13px/1 var(--body);
+    color: var(--text);
+    background: var(--surface);
+    border: 0;
+    padding: 9px 12px;
+    cursor: pointer;
+  }
+  .seg button + button { border-left: 1px solid var(--border-strong); }
+  .seg button[aria-pressed="true"] { background: var(--gold); color: var(--gold-ink); }
+  .btn { border: 1px solid var(--border-strong); border-radius: 8px; }
+  button:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+  .grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+  .card {
+    display: grid; grid-template-rows: auto 1fr; min-width: 0;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+  }
+  .card.today { border-style: dashed; }
+  .view { aspect-ratio: 4 / 4.2; max-width: 100%; touch-action: pan-y; cursor: grab; position: relative; }
+  .view .loading {
+    position: absolute; inset: 0; display: grid; place-items: center; color: var(--text-dim); font-size: 13px;
+  }
+  .info { padding: 14px 16px 16px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+  .title { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  h2 { font-family: var(--display); font-weight: 600; font-size: 20px; margin: 0; letter-spacing: 0.03em; }
+  .size { font-size: 12px; color: var(--text-dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .size.over { color: var(--danger); }
+  dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; font-size: 13.5px; }
+  dt { color: var(--brass); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; padding-top: 2px; }
+  dd { margin: 0; color: var(--text-muted); }
+  .strip { display: grid; gap: 4px; margin-top: 4px; }
+  .track { position: relative; height: 6px; background: var(--stage); border-radius: 3px; }
+  .fill { position: absolute; inset: 0 auto 0 0; background: var(--gold); border-radius: 3px; width: 0; }
+  .cut { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--danger); }
+  .legend { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+  .legend b { color: var(--danger); font-weight: 500; }
+  footer { color: var(--text-dim); font-size: 13px; max-width: 75ch; }
+  footer code { color: var(--text-muted); }
+  #gl { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+</style>
+
+<canvas id="gl"></canvas>
+<div class="wrap">
+  <header>
+    <h1>Gimli Animation Study</h1>
+    <p class="lede">Five livelier takes on Gimli's idle and victory, next to the ones he has today. Drag any stage to turn them all.</p>
+    <div class="controls" role="toolbar" aria-label="Playback">
+      <div class="group"><span id="l-mode">Play</span>
+        <div class="seg" aria-labelledby="l-mode">
+          <button id="m-end" data-mode="end" aria-pressed="true">Fight's end</button>
+          <button id="m-idle" data-mode="idle" aria-pressed="false">Idle</button>
+          <button id="m-victory" data-mode="victory" aria-pressed="false">Victory</button>
+        </div>
+      </div>
+      <div class="group"><span id="l-cam">Camera</span>
+        <div class="seg" aria-labelledby="l-cam">
+          <button id="c-close" data-cam="close" aria-pressed="true">Close</button>
+          <button id="c-near" data-cam="near" aria-pressed="false">Your board</button>
+          <button id="c-far" data-cam="far" aria-pressed="false">Their board</button>
+        </div>
+      </div>
+      <div class="group"><span id="l-speed">Speed</span>
+        <div class="seg" aria-labelledby="l-speed">
+          <button id="s-1" data-speed="1" aria-pressed="true">1×</button>
+          <button id="s-half" data-speed="0.5" aria-pressed="false">½×</button>
+          <button id="s-quarter" data-speed="0.25" aria-pressed="false">¼×</button>
+        </div>
+      </div>
+      <button class="btn" id="pause">Pause</button>
+      <button class="btn" id="restart">Restart</button>
+    </div>
+  </header>
+
+  <main class="grid" id="grid"></main>
+
+  <footer>
+    Built from <code>packages/client/art/anim-study/</code>: each model is Gimli with one style's <code>idle</code> and <code>victory</code>, his other five clips as they ship. "Fight's end" plays two seconds of idle, then fades into the victory over 0.1 s as the viewer does. The red mark on each strip is where the game's fight clock stops today, one second after the fight ends. The board stays on screen through the results and the wait for the other fights, at least seven seconds, but the units freeze in whatever pose they have reached, so a longer victory needs the client to keep their animation running after the fight. Sizes are against Gimli's 200 KB limit.
+  </footer>
+</div>
+
+<script type="importmap">
+  { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"
+  } }
+</script>
+<script type="module">
+  import * as THREE from 'three';
+  import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+  const LIVERY = 0x8a3b2a; // Gimli's, from livery.json
+  const TRIM = 0x6b6f74; // iron, a 1★ unit's trim (stars.ts)
+  const LIMIT_KB = 200;
+  const IDLE_LEAD = 2.0; // seconds of idle before the fight ends, in "Fight's end"
+  const FADE = 0.1; // the viewer's 3-tick fade
+  const HOLD = 1.6; // seconds a finished victory holds before it plays again
+  const SHOWN = 1.0; // how long the fight's clock runs on after it ends, today (playback.ts, AFTERGLOW_TICKS)
+  const STRIP = 3.0; // the strip's length in seconds
+
+  const STYLES = [
+    { id: 'today', name: 'Today', kb: 182.1, today: true,
+      idle: 'Two small breaths and a slight shift of weight, axe ready.',
+      victory: 'A dip, then the axe thrust up and held.' },
+    { id: 'bold', name: 'Bold', kb: 188.3,
+      idle: "Today's idle turned up: deep breaths that lift the shoulders, a big shift of weight, a long look round.",
+      victory: 'A crouch and a leap, axe thrust up; he lands, pumps it twice and holds it high, shield arm flung wide.' },
+    { id: 'swagger', name: 'Swagger', kb: 194.9,
+      idle: 'Axe propped on his shoulder, chest out, rocking on his heels and hefting the axe as he looks about.',
+      victory: 'Plants the axe head down to lean on, hand on hip, and throws his head back in a belly laugh.' },
+    { id: 'berserker', name: 'Berserker', kb: 186.3,
+      idle: 'A low, wide crouch, bouncing on his toes, axe cocked by his head and shield up, eyes darting.',
+      victory: 'Arms flung wide in a roar that shakes him, then the axe beaten twice on the shield and raised.' },
+    { id: 'bounce', name: 'Bounce', kb: 189.6,
+      idle: 'A springy bob in time, rolling side to side, axe and shield swinging like pendulums.',
+      victory: 'A hop with the axe thrown up, the axe twirled twice at his side, then a hero\'s pose, feet wide.' },
+    { id: 'warden', name: 'Warden', kb: 201.0,
+      idle: 'Axe stood head down by his boot, a hand on its butt, a slow look across the field, a knock of the axe.',
+      victory: 'Three stamps, right, left, right, the axe thrust up on each, then a last war cry, head back.' },
+  ];
+
+  const state = { mode: 'end', cam: 'close', speed: 1, paused: matchMedia('(prefers-reduced-motion: reduce)').matches,
+    t: 0, yaw: 0 };
+  window.study = state; // for scripted screenshots: study.t = 2.5 shows that moment
+
+  // Cards ------------------------------------------------------------------------------------------
+  const grid = document.getElementById('grid');
+  for (const s of STYLES) {
+    const card = document.createElement('article');
+    card.className = 'card' + (s.today ? ' today' : '');
+    card.innerHTML = `
+      <div class="view" aria-label="${s.name}: Gimli animated"><div class="loading">Loading…</div></div>
+      <div class="info">
+        <div class="title"><h2>${s.name}</h2>
+          <span class="size${s.kb > LIMIT_KB ? ' over' : ''}">${s.kb.toFixed(1)} KB</span></div>
+        <dl><dt>Idle</dt><dd>${s.idle}</dd><dt>Victory</dt><dd>${s.victory}</dd></dl>
+        <div class="strip" aria-hidden="true">
+          <div class="track"><div class="fill"></div><div class="cut" style="left:${(SHOWN / STRIP) * 100}%"></div></div>
+          <div class="legend"><span class="len">victory –</span><b>game freezes at ${SHOWN.toFixed(1)} s</b></div>
+        </div>
+      </div>`;
+    grid.append(card);
+    s.view = card.querySelector('.view');
+    s.fill = card.querySelector('.fill');
+    s.len = card.querySelector('.len');
+  }
+
+  // Controls ---------------------------------------------------------------------------------------
+  function pick(attr, key, parse = (v) => v) {
+    const buttons = document.querySelectorAll(`[data-${attr}]`);
+    for (const b of buttons) b.addEventListener('click', () => {
+      for (const o of buttons) o.setAttribute('aria-pressed', String(o === b));
+      state[key] = parse(b.dataset[attr]);
+      if (key === 'mode') state.t = 0;
+    });
+  }
+  pick('mode', 'mode');
+  pick('cam', 'cam');
+  pick('speed', 'speed', Number);
+  const pause = document.getElementById('pause');
+  const syncPause = () => { pause.textContent = state.paused ? 'Play' : 'Pause'; };
+  pause.addEventListener('click', () => { state.paused = !state.paused; syncPause(); });
+  document.getElementById('restart').addEventListener('click', () => { state.t = 0; });
+  syncPause();
+
+  // Drag any stage to turn every model.
+  let drag = null;
+  grid.addEventListener('pointerdown', (e) => {
+    if (!e.target.closest('.view')) return;
+    drag = { x: e.clientX, yaw: state.yaw };
+    e.target.closest('.view').setPointerCapture(e.pointerId);
+  });
+  grid.addEventListener('pointermove', (e) => {
+    if (drag) state.yaw = drag.yaw + (e.clientX - drag.x) * 0.012;
+  });
+  for (const ev of ['pointerup', 'pointercancel']) grid.addEventListener(ev, () => { drag = null; });
+
+  // Scenes -----------------------------------------------------------------------------------------
+  const canvas = document.getElementById('gl');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setClearColor(0x000000, 0);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+
+  const hexShape = new THREE.Shape();
+  for (let i = 0; i <= 6; i++) {
+    const a = (Math.PI / 3) * i + Math.PI / 6;
+    const p = [Math.cos(a) * 0.94, Math.sin(a) * 0.94];
+    if (i === 0) hexShape.moveTo(...p); else hexShape.lineTo(...p);
+  }
+  const hexGeometry = new THREE.ShapeGeometry(hexShape).rotateX(-Math.PI / 2);
+  const hexMaterial = new THREE.MeshStandardMaterial({ color: 0x3a4a60, roughness: 0.95 });
+  const rimGeometry = new THREE.RingGeometry(0.94, 0.985, 6, 1, Math.PI / 6).rotateX(-Math.PI / 2);
+  const rimMaterial = new THREE.MeshBasicMaterial({ color: 0x55667f });
+
+  const loader = new GLTFLoader();
+  // A model's bytes in base64 in a .json file, where .glb isn't served (the published page), or its .glb.
+  async function loadModel(id) {
+    let bytes;
+    const json = await fetch(`models/gimli-${id}.json`).catch(() => null);
+    if (json?.ok) {
+      const text = atob((await json.json()).glb);
+      bytes = Uint8Array.from(text, (c) => c.charCodeAt(0)).buffer;
+    } else {
+      const glb = await fetch(`models/gimli-${id}.glb`);
+      if (!glb.ok) throw new Error(`no model for ${id}`);
+      bytes = await glb.arrayBuffer();
+    }
+    return loader.parseAsync(bytes, '');
+  }
+  for (const s of STYLES) {
+    const scene = new THREE.Scene();
+    scene.add(new THREE.HemisphereLight(0xfff1da, 0x5e4b3a, 1.55));
+    const sun = new THREE.DirectionalLight(0xffe6c0, 1.9);
+    sun.position.set(-7, 13, 9).normalize().multiplyScalar(6);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(1024, 1024);
+    Object.assign(sun.shadow.camera, { left: -1.6, right: 1.6, top: 1.6, bottom: -1.6, near: 1, far: 14 });
+    sun.shadow.bias = -0.0005;
+    scene.add(sun);
+    const hex = new THREE.Mesh(hexGeometry, hexMaterial);
+    hex.receiveShadow = true;
+    scene.add(hex, new THREE.Mesh(rimGeometry, rimMaterial));
+    const turn = new THREE.Group();
+    scene.add(turn);
+    s.scene = scene;
+    s.turn = turn;
+    s.camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
+    loadModel(s.id).then((gltf) => {
+      const model = gltf.scene;
+      model.traverse((o) => {
+        if (!o.isMesh) return;
+        o.castShadow = true;
+        o.frustumCulled = false;
+        const mats = Array.isArray(o.material) ? o.material : [o.material];
+        for (const m of mats) {
+          if (m.name === 'team') m.color.setHex(LIVERY);
+          if (m.name === 'trim') m.color.setHex(TRIM);
+        }
+      });
+      turn.add(model);
+      const mixer = new THREE.AnimationMixer(model);
+      const clip = (name) => gltf.animations.find((a) => a.name === name);
+      s.mixer = mixer;
+      s.idleAction = mixer.clipAction(clip('idle'));
+      s.victoryAction = mixer.clipAction(clip('victory'));
+      s.victoryAction.setLoop(THREE.LoopOnce, 1);
+      s.victoryAction.clampWhenFinished = true;
+      s.idleAction.play();
+      s.victoryAction.play();
+      s.len.textContent = `victory ${s.victoryAction.getClip().duration.toFixed(1)} s`;
+      s.view.querySelector('.loading')?.remove();
+    }).catch(() => {
+      s.view.querySelector('.loading').textContent = 'Could not load the model';
+    });
+  }
+
+  // Playback ---------------------------------------------------------------------------------------
+  // The cycle each mode plays, in seconds, the same for every stage so they stay in step.
+  function cycle() {
+    const longest = Math.max(...STYLES.map((s) => s.victoryAction?.getClip().duration ?? 0));
+    if (state.mode === 'idle') return Infinity;
+    if (state.mode === 'victory') return longest + HOLD;
+    return IDLE_LEAD + longest + HOLD;
+  }
+
+  function pose(s, t) {
+    const idleLength = s.idleAction.getClip().duration;
+    const victoryLength = s.victoryAction.getClip().duration;
+    let since = -1; // seconds since the fight ended; below 0 while idling
+    if (state.mode === 'victory') since = t;
+    if (state.mode === 'end') since = t - IDLE_LEAD;
+    const w = since < 0 ? 0 : Math.min(1, since / FADE);
+    s.idleAction.time = t % idleLength;
+    s.idleAction.setEffectiveWeight(state.mode === 'victory' ? 0 : 1 - w);
+    s.victoryAction.time = Math.max(0, Math.min(since, victoryLength - 1e-4));
+    s.victoryAction.setEffectiveWeight(state.mode === 'victory' ? 1 : w);
+    s.mixer.update(0);
+    const shown = since < 0 ? 0 : Math.min(since, victoryLength);
+    s.fill.style.width = `${(shown / STRIP) * 100}%`;
+  }
+
+  const CAMERAS = {
+    close: { polar: 72, azimuth: -28, distance: 4.6, look: 0.62 },
+    near: { polar: 45, azimuth: 180, distance: 5.6, look: 0.5 },
+    far: { polar: 45, azimuth: 0, distance: 5.6, look: 0.5 },
+  };
+
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.1, (now - last) / 1000);
+    last = now;
+    if (!state.paused) state.t += dt * state.speed;
+    const length = cycle();
+    if (state.t >= length) state.t %= length;
+
+    renderer.setSize(innerWidth, innerHeight, false);
+    renderer.setScissorTest(false);
+    renderer.clear();
+    renderer.setScissorTest(true);
+    const c = CAMERAS[state.cam];
+    for (const s of STYLES) {
+      const r = s.view.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) continue;
+      if (s.mixer) pose(s, state.t);
+      s.turn.rotation.y = state.yaw;
+      const polar = THREE.MathUtils.degToRad(c.polar);
+      const az = THREE.MathUtils.degToRad(c.azimuth);
+      s.camera.position.set(
+        c.distance * Math.sin(polar) * Math.sin(az),
+        c.look + c.distance * Math.cos(polar),
+        c.distance * Math.sin(polar) * Math.cos(az));
+      s.camera.lookAt(0, c.look, 0);
+      s.camera.aspect = r.width / r.height;
+      s.camera.updateProjectionMatrix();
+      const y = innerHeight - r.bottom;
+      renderer.setViewport(r.left, y, r.width, r.height);
+      renderer.setScissor(r.left, y, r.width, r.height);
+      renderer.setClearColor(0x1b2431, 1);
+      renderer.clear();
+      renderer.render(s.scene, s.camera);
+    }
+    renderer.setClearColor(0x000000, 0);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+</script>
