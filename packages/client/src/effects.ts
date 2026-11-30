@@ -159,7 +159,7 @@ export interface Scorch extends Timed {
   readonly z: number;
 }
 
-/** A hit, from a `damage` event: the target flashes, is pushed and squashes, and its bar drains. */
+/** A hit, from a `damage` event: the target is pushed and squashes, and its bar drains. */
 export interface Hit extends Timed {
   readonly target: number;
   readonly source: number;
@@ -167,12 +167,6 @@ export interface Hit extends Timed {
   readonly lost: number;
   /** What a shield absorbed, which ripples the shell. */
   readonly absorbed: number;
-  /**
-   * How white it flashes at first, from 0 to 1: all the way, unless the unit was hit less than
-   * EFFECTS.hit.flashRecover before, when it flashes as far as that share of it, so a volley doesn't
-   * keep it white.
-   */
-  readonly flash: number;
 }
 
 /** A thin ring under a unit while a buff, slow or reduction lasts. A reduction's darkens the ground. */
@@ -210,8 +204,6 @@ export interface ScreenFlash extends Timed {
 
 /** How a hit leaves a unit at a moment (`hitInto`). */
 export interface HitState {
-  /** How white it flashes, from 0 to 1. */
-  flash: number;
   /** How far it is pushed, along the ground. */
   x: number;
   z: number;
@@ -391,8 +383,6 @@ export class Effects {
   private readonly casting: (CastFx | undefined)[] = [];
   /** Counts bursts, to scatter each one's sparks its own way. */
   private bursted = 0;
-  /** The tick each unit was last hit on, by unit id, for how far a new hit flashes it. */
-  private readonly lastHit: number[] = [];
   /** Ranged basic attacks still in flight, whose landing sparks at the target if it hits. */
   private readonly shots: { readonly source: number; readonly target: number; readonly hitTick: number }[] = [];
 
@@ -491,15 +481,13 @@ export class Effects {
     return 1 - smooth((time - ribbon.arrive) / Math.max(1e-6, ribbon.end - ribbon.arrive));
   }
 
-  /** How a unit's hits leave it at `time`: its flash, push, squash and its shell's ripple. */
+  /** How a unit's hits leave it at `time`: its push, squash and its shell's ripple. */
   hitInto(out: HitState, unit: number, time = this.playback.time): HitState {
-    out.flash = 0;
     out.x = 0;
     out.z = 0;
     out.squash = 0;
     out.ripple = 0;
     const { hit } = EFFECTS;
-    const flashTicks = ticks(hit.flashSeconds);
     const pushTicks = ticks(hit.pushSeconds);
     const squashTicks = ticks(hit.squashSeconds);
     const rippleTicks = ticks(EFFECTS.shield.ripple);
@@ -510,8 +498,6 @@ export class Effects {
       if (h.target !== unit) continue;
       const age = time - h.start;
       if (age < 0) continue;
-      // The strongest flash, not their sum: a hit that comes while the unit still flashes flashes less (Hit, flash).
-      if (age < flashTicks) out.flash = Math.max(out.flash, h.flash * (1 - age / flashTicks) ** 2);
       if (!this.still) out.squash = Math.max(out.squash, kick(age, squashTicks, 0.25));
       if (h.absorbed > 0) out.ripple = Math.max(out.ripple, kick(age, rippleTicks, 0.1));
       const push = kick(age, pushTicks, 0.18);
@@ -669,11 +655,8 @@ export class Effects {
       }
       case 'damage': {
         const { hit, drain, shield } = EFFECTS;
-        const lasts = ticks(Math.max(hit.pushSeconds, hit.squashSeconds, hit.flashSeconds, drain.hold + drain.seconds, shield.ripple));
-        const since = e.tick - (this.lastHit[e.target] ?? -Infinity);
-        this.lastHit[e.target] = e.tick;
-        const flash = clamp01(since / ticks(hit.flashRecover));
-        this.hits.push({ start: e.tick, end: e.tick + lasts, target: e.target, source: e.source, lost: e.amount - e.absorbed, absorbed: e.absorbed, flash });
+        const lasts = ticks(Math.max(hit.pushSeconds, hit.squashSeconds, drain.hold + drain.seconds, shield.ripple));
+        this.hits.push({ start: e.tick, end: e.tick + lasts, target: e.target, source: e.source, lost: e.amount - e.absorbed, absorbed: e.absorbed });
         if (e.kind === 'ability') this.reach(e.source, e.target, e.tick, e.damageType);
         else if (e.kind === 'attack') this.shotLands(e.source, e.target, e.tick);
         break;

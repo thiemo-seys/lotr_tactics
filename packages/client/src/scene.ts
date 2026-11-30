@@ -73,9 +73,6 @@ const MARKER_COLOURS = { ok: 0xf3d27a, no: 0xe35d5b } as const;
 /** How high a pawn's chest is, before the pawn is scaled: where projectiles leave it and strike it. */
 const PAWN_CHEST = 0.9;
 
-/** The colour a hit flashes a unit with (effects.ts, hitInto). */
-const FLASH_COLOUR = new THREE.Color(0xffffff);
-
 /** The longest the models wait for a shader to compile in the background, in milliseconds. */
 const COMPILE_WAIT_MS = 3000;
 
@@ -163,8 +160,6 @@ interface Body {
   readonly animator: Animator | null;
   /** Fades the whole body, for untargetable and dying units. */
   fade(opacity: number): void;
-  /** Lights the whole body up white by `amount`, for a hit's flash. */
-  flash(amount: number): void;
   /** Makes a body taken off the scene ready to show again, unfaded and posed afresh. */
   reset(): void;
   dispose(): void;
@@ -252,7 +247,7 @@ export class FightScene {
   private effects: Effects | null = null;
   private readonly fx = new FxView();
   /** How a hit leaves the unit being drawn, written afresh for each, and each unit's shell's ripple. */
-  private readonly hit: HitState = { flash: 0, x: 0, z: 0, squash: 0, ripple: 0 };
+  private readonly hit: HitState = { x: 0, z: 0, squash: 0, ripple: 0 };
   private readonly ripples: number[] = [];
   /** The camera's shake this frame, and the screen's flash. */
   private readonly shake: Vec3Out = { x: 0, y: 0, z: 0 };
@@ -986,13 +981,12 @@ export class FightScene {
 
       const position = playback.positionInto(this.at, id);
       const lunge = playback.lungeInto(this.lunge, id);
-      // A hit flashes it, pushes it away from the source and squashes it (effects.ts).
+      // A hit pushes it away from the source and squashes it (effects.ts).
       const hit = effects.hitInto(this.hit, id);
       this.ripples[id] = hit.ripple;
       view.group.position.set(position.x + lunge.x + hit.x, 0, position.z + lunge.z + hit.z);
       const squash = EFFECTS.hit.squash * hit.squash;
       view.squash.scale.set(1 + squash / 2, 1 - squash, 1 + squash / 2);
-      body.flash(EFFECTS.hit.flashIntensity * hit.flash);
       // The way it goes while it steps or dashes, otherwise towards its target; with nowhere to face,
       // and once dead, the way it last faced.
       const angle = fightFacing(playback, id, unit.target, body.aim, body.bow?.line ?? 0);
@@ -1293,12 +1287,8 @@ function pawnBody(scale: number): Body {
     muzzle: null,
     animator: null,
     fade: (opacity) => (material.opacity = opacity),
-    flash: (amount) => {
-      if (material.emissive.r !== amount) material.emissive.setScalar(amount);
-    },
     reset: () => {
       material.opacity = 1;
-      material.emissive.setScalar(0);
     },
     dispose: () => material.dispose(),
   };
@@ -1325,10 +1315,8 @@ function modelBody(copy: ModelCopy, unitId: UnitState['unitId'], star: Star): Bo
     muzzle: copy.muzzle,
     animator,
     fade: (opacity) => copy.fade(opacity),
-    flash: (amount) => copy.flash(amount, FLASH_COLOUR),
     reset: () => {
       copy.fade(1);
-      copy.flash(0, FLASH_COLOUR);
       animator?.reset();
     },
     dispose: () => {

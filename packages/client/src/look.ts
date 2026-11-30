@@ -486,13 +486,8 @@ export const EFFECTS = {
   wave: { seconds: 0.5, strength: 0.4 },
   /** A glow at a unit an ability reaches. */
   impactGlow: { seconds: 0.18, size: 1, bigSize: 1.6 },
-  /**
-   * Every hit: a white flash, a push away from the source and back, a squash that springs back. The
-   * flash peaks at `flashIntensity`, light added over the model, so its shading and livery still show.
-   * A hit `flashRecover` or more after the unit's last one flashes it fully; a sooner one, only that
-   * share of the way, so a volley doesn't keep it white.
-   */
-  hit: { flashSeconds: 4 / 30, flashIntensity: 0.55, flashRecover: 0.3, push: 0.22, pushSeconds: 6 / 30, squash: 0.16, squashSeconds: 0.22 },
+  /** Every hit: a push away from the source and back, and a squash that springs back. */
+  hit: { push: 0.22, pushSeconds: 6 / 30, squash: 0.16, squashSeconds: 0.22 },
   /** The health bar's pale chunk for health just lost: it holds, then drains. */
   drain: { hold: 0.25, seconds: 0.35 },
   /** Floating numbers pop in from this many times their size over `seconds`. */
