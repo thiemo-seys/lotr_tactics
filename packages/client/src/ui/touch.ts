@@ -4,7 +4,7 @@
 // drawer. A tap is otherwise a click, which the browser sends itself; a long press, or a tap that
 // only closes a tooltip, keeps its click from happening. Mouse and pen events pass by untouched.
 
-import { Gesture, LONG_PRESS, type GestureEvent, type Touch } from '../gestures.js';
+import { Gesture, type GestureEvent, type Touch } from '../gestures.js';
 
 /** A touch under way: what its first finger pressed, and where and when. */
 export interface Press extends Touch {
@@ -54,14 +54,13 @@ export function initTouch(): void {
     (event) => {
       if (event.pointerType !== 'touch' || !event.isTrusted) return;
       const first = gesture.kind === null;
-      const result = gesture.down(event.pointerId, event.clientX, event.clientY, performance.now() / 1000);
+      const t = seconds(event);
+      const result = gesture.down(event.pointerId, event.clientX, event.clientY, t);
       if (first) {
-        press = { target: event.target as Element, x: event.clientX, y: event.clientY, t: performance.now() / 1000, pointerId: event.pointerId };
+        press = { target: event.target as Element, x: event.clientX, y: event.clientY, t, pointerId: event.pointerId };
         wasLong = false;
         window.clearTimeout(timer);
-        timer = window.setTimeout(() => {
-          if (gesture.time(performance.now() / 1000) === 'long') emit('long', null);
-        }, LONG_PRESS * 1000 + 10);
+        timer = window.setTimeout(checkLong, (gesture.longPressDue(now()) ?? 0) * 1000 + 10);
       }
       if (result !== null) emit(result, event);
     },
@@ -71,7 +70,7 @@ export function initTouch(): void {
     'pointermove',
     (event) => {
       if (event.pointerType !== 'touch' || !event.isTrusted || gesture.kind === null) return;
-      const result = gesture.move(event.pointerId, event.clientX, event.clientY, performance.now() / 1000);
+      const result = gesture.move(event.pointerId, event.clientX, event.clientY, seconds(event));
       if (result !== null) emit(result, event);
     },
     { capture: true },
@@ -80,7 +79,7 @@ export function initTouch(): void {
     'pointerup',
     (event) => {
       if (event.pointerType !== 'touch' || !event.isTrusted) return;
-      const result = gesture.up(event.pointerId, performance.now() / 1000);
+      const result = gesture.up(event.pointerId, seconds(event));
       if (result !== null) end(result, event);
     },
     { capture: true },
@@ -113,6 +112,23 @@ export function initTouch(): void {
   document.addEventListener('touchstart', () => {}, { passive: true });
   // No pinch zooms the page in Safari, which leaves `touch-action` to the page's scrolling.
   document.addEventListener('gesturestart', (event) => event.preventDefault());
+}
+
+/** The page's clock, in seconds. */
+const now = () => performance.now() / 1000;
+
+/** When a pointer event happened, in seconds on the page's clock. */
+const seconds = (event: Event) => event.timeStamp / 1000;
+
+/**
+ * The time is up for a long press, unless the finger lifted in time: the check waits for the next
+ * frame, before which the browser hands the page any lift it holds, timed when it happened.
+ */
+function checkLong(): void {
+  requestAnimationFrame(() => {
+    if (gesture.time(now()) === 'long') emit('long', null);
+    else if (gesture.kind === 'press') timer = window.setTimeout(checkLong, (gesture.longPressDue(now()) ?? 0) * 1000 + 10);
+  });
 }
 
 function end(result: GestureEvent, event: PointerEvent): void {
