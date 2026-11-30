@@ -131,6 +131,8 @@
   /* Layers */
   --z-panel: 10;
   --z-overlay: 20;
+  /* A bar with one of its dropdowns open: over the shop's drawer and the panels, under a drag. */
+  --z-dropdown: 30;
   --z-drag: 40;
   --z-tip: 50;
   --z-loading: 60;
@@ -799,6 +801,11 @@ kbd {
 /* The menu: Leave, the fight viewer and the frame cap. */
 .hud-menu {
   position: relative;
+}
+
+/* An open menu or Sound panel is over everything else on the page, the shop's drawer and the results among them. */
+.topbar:has(.hud-menu-list:not([hidden])) {
+  z-index: var(--z-dropdown);
 }
 
 .hud-menu-list {
@@ -6725,6 +6732,83 @@ body.touch-device kbd {
   white-space: pre;
 }
 
+/*
+ * By touch in the desktop layout too, a tablet's or a laptop's touch screen: a finger's hit area round
+ * pieces drawn smaller than --hit, from their middle, and buttons and fields --hit tall.
+ */
+@media (any-pointer: coarse) {
+  body.play:not(.compact) :is(.shop-button, .trait-row) {
+    position: relative;
+  }
+
+  body.play:not(.compact) :where(.hud-tile, .shop-button, .trait-row, .round-node)::after,
+  body.play:not(.compact) .meter-handle::before {
+    position: absolute;
+    inset: min(0px, calc(50% - var(--hit) / 2));
+    content: '';
+  }
+
+  body.play:not(.compact) :is(.btn, .input):not(.shop-button),
+  body.play:not(.compact) .hud-menu-item {
+    min-height: var(--hit);
+  }
+
+  body.play:not(.compact) .btn-icon {
+    min-width: var(--hit);
+  }
+}
+
+/* No text smaller than 12 CSS pixels on a phone or a tablet: the desktop layout's small print, by touch. */
+body.play.touch-device
+  :where(
+    .eyebrow,
+    .field-label,
+    .divider,
+    .stage-eyebrow,
+    .xp-text,
+    .player-bar .xp-text,
+    .chip .corruption,
+    .trait-tag,
+    .trait-steps,
+    .tip-subtitle,
+    .tip-recipe,
+    .tip-stats li,
+    .tip-ability-mana,
+    .tip-levels b,
+    .tip-steps-title,
+    .tip-steps li,
+    .tip-odds-title,
+    .tip-odds-cost,
+    .tip-odds-level .level-badge,
+    .tip-odds-pct,
+    .tip-note,
+    .tip-unit-name,
+    .tip-unit-cost,
+    .seat-status,
+    .player-row .badge,
+    .player-row .place,
+    .player-row .lvl,
+    .side-owner,
+    .viewing-eyebrow,
+    .viewing-stat .level-badge,
+    .shop-button .free,
+    .unit-card .why,
+    .tray-label,
+    .ghost-caption,
+    .drag-hint,
+    .combine-preview-label,
+    .council-card .cost-gem,
+    .council-card .taken-by,
+    .tier-label,
+    .hp-text .label,
+    .source .name,
+    .meter-star
+  ),
+body.play.touch-device .chip.lg .corruption,
+body.play.touch-device #menu .version {
+  font-size: 12px;
+}
+
 /* While the page is taller than wide: a cover asking for landscape, over everything. */
 .portrait-cover {
   position: fixed;
@@ -6921,6 +7005,26 @@ body.play.compact .round-node.current .round-icon .icon {
 
 body.play.compact .round-node.current::before {
   display: none;
+}
+
+/*
+ * A seal's hit area: the bar's height, and across its share of the track, since a stage's seven
+ * rounds a finger's width apart wouldn't fit the top bar of a phone; the round on screen's is the
+ * full --hit square, over its neighbours'.
+ */
+body.play.compact .round-node::after {
+  position: absolute;
+  top: calc(50% - var(--hit) / 2);
+  right: -3.5px;
+  bottom: calc(50% - var(--hit) / 2);
+  left: -3.5px;
+  content: '';
+}
+
+body.play.compact .round-node.current::after {
+  right: calc(50% - var(--hit) / 2);
+  left: calc(50% - var(--hit) / 2);
+  z-index: 1;
 }
 
 body.play.compact .round-result {
@@ -7340,14 +7444,20 @@ body.play.compact .unit-card .owned {
   padding: 2px 3px;
 }
 
+/* A name too long for the card, on the narrowest phones, goes onto a second line, between syllables (shop.ts). */
 body.play.compact .unit-card .name {
-  right: 3px;
+  right: 2px;
   bottom: 26px;
-  left: 4px;
+  left: 3px;
+  display: -webkit-box;
   overflow: hidden;
   font-size: 12px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.05;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 body.play.compact .unit-card :is(.card-foot, .why) {
@@ -7550,15 +7660,14 @@ body.play.compact .seat-icon {
   height: 26px;
 }
 
+/* A seat's status in full, over two lines if it must; its badges, which the status says in words, are left out. */
 body.play.compact .seat-status {
-  overflow: hidden;
   font-size: 12px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.25;
 }
 
 body.play.compact .seat-badges {
-  flex-direction: column;
+  display: none;
 }
 
 body.play.compact #lobby .message {
@@ -7608,15 +7717,15 @@ body.play.compact .turn-banner {
 
 /*
  * The Council: the title, whose turn it is and the timer on one line, then the nine options in rows
- * of three or more, each its cost and name, its traits' icons, and the item it brings as a chip, so
- * they all fit from 568 x 300.
+ * of three or more, each its name across the top, and under it its cost, its traits' icons and the
+ * item it brings as a chip, so they all fit from 568 x 300 with their names whole.
  */
 body.play.compact #council {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: 6px 10px;
   align-items: center;
-  padding: 8px 12px 10px;
+  padding: 8px 12px;
 }
 
 body.play.compact #council .panel-head {
@@ -7653,11 +7762,11 @@ body.play.compact #council .turn-banner > span {
 body.play.compact #options {
   grid-column: 1 / -1;
   grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
-  gap: 5px;
+  gap: 4px;
 }
 
 body.play.compact .council-card {
-  height: 44px;
+  height: 46px;
 }
 
 body.play.compact .council-card .portrait {
@@ -7672,10 +7781,13 @@ body.play.compact .council-card .portrait > .icon {
 
 body.play.compact .council-card .traits {
   position: absolute;
-  bottom: 4px;
-  left: 28px;
-  gap: 4px;
+  right: 30px;
+  bottom: 6px;
+  left: 26px;
+  flex-wrap: nowrap;
+  gap: 3px;
   padding: 0;
+  overflow: hidden;
 }
 
 body.play.compact .council-card .traits .trait-tag .icon {
@@ -7685,10 +7797,9 @@ body.play.compact .council-card .traits .trait-tag .icon {
 
 body.play.compact .council-card .brings {
   position: absolute;
-  top: 50%;
-  right: 5px;
+  right: 4px;
+  bottom: 2px;
   padding: 0;
-  transform: translateY(-50%);
 }
 
 body.play.compact .council-card .brings-name {
@@ -7702,7 +7813,7 @@ body.play.compact .council-card.taken .traits {
 
 body.play.compact .council-card .taken-by {
   top: auto;
-  right: 31px;
+  right: 30px;
   bottom: 3px;
   left: 26px;
   max-width: none;
@@ -7711,10 +7822,10 @@ body.play.compact .council-card .taken-by {
 }
 
 body.play.compact .council-card .name {
-  top: 6px;
-  right: 32px;
+  top: 5px;
+  right: 6px;
   bottom: auto;
-  left: 28px;
+  left: 6px;
   overflow: hidden;
   font-size: 13px;
   text-overflow: ellipsis;
@@ -7722,8 +7833,9 @@ body.play.compact .council-card .name {
 }
 
 body.play.compact .council-card .cost-gem {
-  top: 6px;
-  left: 6px;
+  top: auto;
+  bottom: 4px;
+  left: 5px;
   width: 18px;
   height: 18px;
   font-size: 12px;
@@ -7737,77 +7849,123 @@ body.play.compact .council-card .taken-by {
   font-size: 12px;
 }
 
-body.play.compact #gift-options {
+/*
+ * The Gift offer: the title, tier and Reroll on one line, then the three Gifts, each its name over
+ * what it does. Their tier's icon, the same on all three, is left to the tier's label.
+ */
+body.play.compact #gift-offer h2 {
   gap: 8px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+body.play.compact #gift-offer h2 > .icon {
+  display: none;
+}
+
+/* Reroll as an icon button, as the strip's is, so the title keeps its line at 568 x 300. */
+body.play.compact #reroll-gifts {
+  flex: none;
+  min-width: var(--hit);
+  padding: 0;
+}
+
+body.play.compact #reroll-gifts .label {
+  display: none;
+}
+
+body.play.compact #gift-options {
+  gap: 6px;
 }
 
 body.play.compact .gift-card {
-  gap: 4px;
-  padding: 8px 8px 9px;
+  gap: 3px;
+  justify-content: center;
+  padding: 6px 6px 7px;
 }
 
 body.play.compact .gift-icon {
-  width: 26px;
-  height: 26px;
-}
-
-body.play.compact .gift-icon .icon {
-  width: 16px;
-  height: 16px;
+  display: none;
 }
 
 body.play.compact .gift-name {
   font-size: 13px;
+  line-height: 1.15;
+}
+
+body.play.compact .gift-effects {
+  gap: 2px;
+  line-height: 1.3;
 }
 
 body.play.compact .tier-label {
   font-size: 12px;
 }
 
-/* A round's results: the outcome over the HP on the left and the gold coming in on the right. */
+/*
+ * A round's results, laid out wide and short so they fit without scrolling from 568 x 300: the HP on
+ * the left, and on the right the outcome over the gold coming in, its sources beside the purse.
+ */
 body.play.compact .results:not(.over) {
   display: grid;
+  grid-template-areas:
+    'hp head'
+    'hp gold'
+    'wait wait';
   grid-template-columns: auto minmax(0, 1fr);
-  gap: 8px 16px;
+  gap: 6px 14px;
   align-items: center;
-}
-
-body.play.compact .results:not(.over) > :is(.result-head, .waiting) {
-  grid-column: 1 / -1;
+  padding-top: 8px;
+  padding-bottom: 8px;
 }
 
 body.play.compact .result-head {
+  grid-area: head;
   gap: 10px;
 }
 
+body.play.compact .results .eyebrow {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 body.play.compact .outcome-icon {
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
 }
 
 body.play.compact .outcome-icon .icon {
-  width: 20px;
-  height: 20px;
+  width: 19px;
+  height: 19px;
 }
 
 body.play.compact .results .outcome {
-  font-size: 22px;
+  margin-top: 2px;
+  font-size: 21px;
 }
 
 body.play.compact .result-hp {
   flex-direction: column;
-  gap: 4px;
-  margin: 12px 0 0;
+  grid-area: hp;
+  gap: 2px;
+  margin: 0;
 }
 
 body.play.compact .hp-emblem {
-  width: 66px;
-  height: 66px;
+  width: 60px;
+  height: 60px;
 }
 
 body.play.compact .hp-emblem > .icon {
-  width: 34px;
-  height: 34px;
+  width: 30px;
+  height: 30px;
+}
+
+/* The HP's loss rises over the top of the emblem, inside the panel. */
+body.play.compact .hp-change {
+  top: 14px;
+  font-size: 20px;
 }
 
 body.play.compact .hp-text {
@@ -7823,27 +7981,61 @@ body.play.compact .hp-number {
   font-size: 26px;
 }
 
+body.play.compact :is(.result-gold, .result-out) {
+  grid-area: gold;
+}
+
 body.play.compact .result-gold {
-  flex-direction: column;
-  align-items: stretch;
-  gap: 8px;
+  align-items: center;
+  gap: 10px;
   padding: 0;
   margin: 0;
   border-top: 0;
 }
 
+body.play.compact .result-out {
+  padding-top: 0;
+  margin-top: 0;
+  border-top: 0;
+}
+
+body.play.compact .result-gold .sources {
+  gap: 6px;
+}
+
+/* Each source its icon beside its name over its amount. */
+body.play.compact .source {
+  grid-template-columns: auto auto;
+  column-gap: 6px;
+  row-gap: 0;
+  align-items: center;
+  justify-items: start;
+  min-width: 0;
+  padding: 3px 9px 3px 7px;
+  line-height: 1.2;
+}
+
+body.play.compact .source .icon {
+  grid-row: 1 / span 2;
+}
+
 body.play.compact .purse .bag {
-  width: 40px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
 }
 
 body.play.compact .purse .bag .icon {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
 }
 
 body.play.compact .purse-gold {
   font-size: 20px;
+}
+
+body.play.compact .results .waiting {
+  grid-area: wait;
+  margin: 0;
 }
 
 /* The end: the place and the buttons on the left, the standings on the right. */

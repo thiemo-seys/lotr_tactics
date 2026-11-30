@@ -22,8 +22,8 @@ export function renderLobby(flow: PlayFlow): void {
       const away = seat.kind === 'person' && !seat.connected;
       const kindIcon = seat.kind === 'empty' ? 'empty' : seat.kind === 'bot' ? 'bot' : 'person';
       const state = seat.kind === 'empty' ? 'Open seat' : seat.kind === 'bot' ? 'Bot' : away ? 'Away' : you ? 'You' : 'Connected';
-      // The host's badge is only an icon, so the text names the host.
-      const status = i === l.host ? `${state} · Host` : state;
+      // The host's badge is only an icon, so the text names the host; on a narrow seat "· Host" goes onto a line of its own.
+      const status = i === l.host ? `${state} ·\u00a0Host` : state;
       const card = el(
         'li',
         `seat ${seat.kind}${you ? ' you' : ''}${away ? ' away' : ''}`,

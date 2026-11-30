@@ -42,6 +42,50 @@ export function saleOffer(unit: { readonly unitId: UnitId; readonly star: Star }
   return { name: UNITS[unit.unitId].name, price: sellPrice(unit) };
 }
 
+/** Letters that are vowels in a name, accented ones among them; a "y" is one except at the start of a word. */
+const VOWELS = new Set('aeiouyáéíóúâêîôûäëïöü');
+
+/** Pairs of consonants a syllable can start with, which a break between syllables keeps together. */
+const ONSETS = new Set(['bl', 'br', 'ch', 'cl', 'cr', 'dr', 'dw', 'fl', 'fr', 'gl', 'gr', 'gw', 'kh', 'ph', 'pl', 'pr', 'sc', 'sh', 'sk', 'sl', 'sm', 'sn', 'sp', 'st', 'sw', 'th', 'tr', 'tw', 'wh', 'wr']);
+
+/** A soft hyphen: where a line may break inside a word, showing a hyphen if it does. */
+export const SOFT_HYPHEN = '\u00ad';
+
+/**
+ * A unit's name with a soft hyphen between its syllables, so a shop card too narrow for it on the
+ * smallest phones breaks it onto two lines where it reads well: "Grish-nákh", "Bere-gond", rather
+ * than anywhere. Between two vowels, a lone consonant starts the next syllable (Be-re-gond); of two
+ * or more, the next syllable takes the last, or the last two where they can start one together
+ * (Gor-bag, Grish-nákh, Ring-wraith, Gala-driel). Each side of a break keeps at least two letters;
+ * spaces and hyphens break as they are.
+ */
+export function syllableBreaks(name: string): string {
+  return name.replace(/\p{L}+/gu, (word) => {
+    const lower = word.toLowerCase();
+    const vowel = (i: number) => VOWELS.has(lower[i]!) && (i > 0 || lower[i] !== 'y');
+    const breaks: number[] = [];
+    let i = 0;
+    while (i < lower.length && !vowel(i)) i++;
+    while (i < lower.length) {
+      while (i < lower.length && vowel(i)) i++;
+      const start = i;
+      while (i < lower.length && !vowel(i)) i++;
+      // The consonants between this vowel and the next, if there is a next.
+      if (i === lower.length || i === start) continue;
+      const cluster = lower.slice(start, i);
+      const at = cluster.length === 1 ? start : ONSETS.has(cluster.slice(-2)) ? i - 2 : i - 1;
+      if (at >= 2 && word.length - at >= 2) breaks.push(at);
+    }
+    let out = '';
+    let from = 0;
+    for (const at of breaks) {
+      out += word.slice(from, at) + SOFT_HYPHEN;
+      from = at;
+    }
+    return out + word.slice(from);
+  });
+}
+
 /**
  * Whether the compact layout's shop drawer is open (docs/game-spec.md section 12, Phones and
  * tablets): it opens at the start of each planning step and stays open while the person buys; its
