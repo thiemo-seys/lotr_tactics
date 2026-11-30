@@ -559,6 +559,18 @@ The play page, `play.html` in `packages/client`, next to the fight viewer (`view
   - whether any of the device's pointers is coarse (`(any-pointer: coarse)`): the desktop layout's hit areas grow to 44 × 44;
   - whether each press comes from a finger (the pointer event's type): how the press is read, below.
   - **Smallest screen:** 568 × 300 CSS pixels: as narrow as a small phone in landscape, and as short as the room phones such as the Pixel 10 and the Galaxy Z Flip 7, and the Galaxy Z Fold 7's cover screen, leave the page under the browser's bars (308 pixels). Everything on the page works there and can be read, without the page scrolling or zooming. A screen narrower than that, such as the Flip 7's small outer screen, isn't supported, but the page still draws, without errors.
+  - **Supported phones:** the page supports the phones most people play on, not only the newest: the best-selling phones of the last two years, cheap ones as much as flagships, and the older phones still among the most used on the web. Most mobile players are on Android (Newzoo expects about 2.3 billion Android players and 0.8 billion iOS players in 2026), so the budget Android phones count as much as the iPhones. Every supported phone fits and plays the whole game in landscape, in its own browser, and the weakest of them sets the performance target (Performance, below). The list follows the sales: it is checked once a year, and a phone that leaves the best-sellers stays on it while it is still among the most used screens. As of November 2026, from Counterpoint's global top 10 for the first half of 2026 and StatCounter's most common mobile screens:
+
+    | Phone | Screen, CSS pixels | Why | Check with |
+    |---|---|---|---|
+    | iPhone 17, 17 Pro | 402 × 874 | the best-selling phones of 2026 | `iPhone 17 landscape` (756 × 352) |
+    | iPhone 17 Pro Max | 440 × 956 | top 10 | `iPhone 17 Pro Max landscape` (838 × 390) |
+    | iPhone 17e, iPhone 16 | 390 × 844, 393 × 852 | top 10 | `iPhone 17e landscape` (726 × 340), `iPhone 16 landscape` (734 × 343) |
+    | iPhone 11 to 15 | 414 × 896, 390 × 844, 393 × 852 | still among the most used: 414 × 896 is the most common phone screen on the web | `iPhone 11 landscape` (800 × 364), `iPhone 13 landscape` (750 × 342) |
+    | Galaxy A07, Redmi A5 | 360 × 800, about 360 × 820 | budget best-sellers, the weakest graphics on the list; 360 × 800 is the second most common phone screen | `Pixel 10 landscape` (756 × 308), the same class of screen |
+    | Galaxy A17, Galaxy S26, S26 Ultra | 384 × 832 | best-selling Android phones; the S26 Ultra led them in the second quarter | `Pixel 10 landscape` resized to 788 × 332 |
+
+    The Android sizes come from each phone's panel and the pixel ratio Samsung and Xiaomi usually give it (2 for HD+, 2.8125 for FHD+), and the landscape sizes from Chrome's bar, about 52 pixels; Playwright has no presets for them, so they are to be confirmed on a device. Every one is at least as big as the smallest screen.
   - **Landscape only:** while the page is taller than it is wide, a screen in the Banner & Seal look covers it, with a phone turning on its side and "Turn your device to landscape". The game goes on behind it, as it does while the tab is hidden: online at the server's pace, and offline too, since the match runner keeps the timers. Where the browser can, the page locks itself to landscape while it is full screen (`screen.orientation.lock`).
   - **Full screen:** on a touch device, the menu and the top bar's menu have a Full screen switch, where the browser has the Fullscreen API. iPhone Safari has none for pages; there, adding the game to the home screen does it: the page's web app manifest (`public/manifest.webmanifest`) asks for landscape and full screen, with the game's name and icon.
   - **The page** doesn't zoom or scroll: pinches and double taps go to the board. Everything stays clear of the notch and rounded corners (the safe-area insets, with `viewport-fit=cover`). No text is smaller than 12 CSS pixels in the compact layout or on a touch device.
@@ -579,7 +591,7 @@ The play page, `play.html` in `packages/client`, next to the fight viewer (`view
     - **Camera:** one finger off the units turns the camera, two pinch to zoom and pan, within the same limits; a double tap on the board, off the units, puts it back.
     - **Keys:** on a touch device the page shows no keys on its buttons or in tooltips (D, F, Space, Escape). Everything they do has a button.
     - Sound starts with the first tap.
-  - **Performance:** the page draws at most two device pixels per CSS pixel. On a touch device the 30 fps cap starts on, unless the person has chosen. A full board plays smoothly at 30 fps on a mid-range phone.
+  - **Performance:** the page draws at most two device pixels per CSS pixel. On a touch device the 30 fps cap starts on, unless the person has chosen. A full board plays smoothly at 30 fps on the weakest supported phone, a budget phone such as the Galaxy A07.
   - **The fight viewer** (`index.html`) is a tool for tuning and stays a desktop page: the play page's menu links to it only outside the compact layout.
 - **Seed:** from the URL (`play.html#seed=7`), which starts an offline game straight away, or random from the menu's Play against bots.
 
