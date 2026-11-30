@@ -33,7 +33,7 @@ Start with whatever the change you were given touches.
   - Council picks, Gift offers and rerolls, and the One Ring;
   - Ready (Space), fights at each speed, and skipping a fight;
   - the results, the end screen and New game.
-- **On a phone** (`docs/game-spec.md` section 12, Phones and tablets): with Playwright's device presets, which give touch, the screen and the pixel ratio (`iPhone SE landscape` for the smallest, `iPhone 14 landscape`, `Pixel 7 landscape`, and an iPad in landscape for a tablet). Touch with taps and touch-driven pointer events, not the mouse. Try:
+- **On a phone** (`docs/game-spec.md` section 12, Phones and tablets): on the supported phones (`docs/game-spec.md` section 12, Phones and tablets, Supported phones), with the Playwright presets or sizes the list gives, which give touch, the screen and the pixel ratio: a budget Android size (`Pixel 10 landscape`) and an iPhone (`iPhone 17 landscape`) every time, others from the list in turn, `iPhone SE landscape` resized to 568 × 300 for the smallest screen, and an iPad in landscape for a tablet. Touch with taps and touch-driven pointer events, not the mouse. Try:
   - portrait, which shows the cover asking for landscape, and turning back;
   - that everything fits in the compact layout: the top bar, the edges' columns, the bottom strip and the shop drawer, every panel, the menu and the lobby screen, with nothing cut off, overlapping, under the notch or too small to hit;
   - buying, rerolling, buying XP and Ready by tap;

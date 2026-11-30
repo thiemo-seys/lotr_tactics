@@ -23,7 +23,7 @@ Status: early design. Numbers marked *(placeholder)* are starting points for tun
 | Unit upgrades | Merging: 3 copies of a 1★ make a 2★; 3 copies of a 2★ make a 3★ |
 | Story transformations | No (units do not evolve into other characters) |
 | Roster | Sandbox: good and evil characters can share a board; 36 units in the first set |
-| Platform | Browser, on desktops, tablets and phones, with a mouse or by touch; landscape only (`game-spec.md` section 12, Phones and tablets) |
+| Platform | Browser, on desktops, tablets and phones, with a mouse or by touch; landscape only. The phones supported are the most popular, budget Android phones as much as iPhones (`game-spec.md` section 12, Phones and tablets, Supported phones) |
 | Rendering | Three.js |
 | Art style | Low-poly 3D models in the Faceted style: flat-shaded facets, grounded heroic proportions, and a muted palette in which the livery, in the unit's faction's colour or one of its own, is the only saturated part; units look the same on both sides, and their health bars, green for the person's and red for the opponent's, tell the sides apart ([`viewer-spec.md`](viewer-spec.md) section 4) |
 | Lobby size | 8 players |
