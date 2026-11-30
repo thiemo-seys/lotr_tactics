@@ -112,8 +112,10 @@ export class HudBar {
       tracked.outcomes = flow.outcomesShown;
       const type = roundType(stage, round);
       const track = stageTrack(stage, round, (s, r) => flow.outcome(s, r));
-      rebuild(this.round, JSON.stringify(track), () => [
+      rebuild(this.round, JSON.stringify([stage, track]), () => [
         el('span', 'stage-label', el('span', 'stage-eyebrow', 'Stage'), el('span', 'stage-number', String(stage))),
+        // The compact layout has no room for the stage's label or the banner, so it writes the round as TFT does.
+        el('span', 'round-number', `${stage}-${round}`),
         el('ol', 'stage-rounds', ...track.map((node) => roundNode(stage, node))),
         el('span', `round-type ${type}`, icon(ROUND_ICONS[type]), ROUND_SHORT[type]),
       ]);

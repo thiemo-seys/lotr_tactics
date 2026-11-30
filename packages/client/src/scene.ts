@@ -29,11 +29,12 @@ import { ModelSwaps, Redraws } from './drawing.js';
 import type { PlanningRing } from './flow.js';
 import { copyModel, firstModelsSettled, loadModels, modelShader, modelShaders, modelsLoaded, shaderSample, type BowShot, type ModelCopy, type ModelShader, type Muzzle } from './models.js';
 import type { Progress } from './loading.js';
+import { TurnHold } from './gestures.js';
 import { Effects, shotLook, type HitState, type ScreenState, type Vec3Out } from './effects.js';
 import { FxView, type FxUnits } from './fx.js';
 import { liveryOf } from './livery.js';
 import { EFFECT_TICKS, FLOATING_TEXT, type FloatingText, type MutablePoint, type Playback } from './playback.js';
-import { ATMOSPHERE, BENCH_NOTE_HEIGHT, CAMERA, CAMERA_FOV, CAMERA_LIMITS, EFFECTS, LIGHTS, MAX_PIXEL_RATIO, PAWN_COLOUR, compactView, type CameraView, type Framing, type Room } from './look.js';
+import { ATMOSPHERE, BENCH_NOTE_HEIGHT, CAMERA, CAMERA_FOV, CAMERA_GLIDE, CAMERA_LIMITS, EFFECTS, LIGHTS, MAX_PIXEL_RATIO, PAWN_COLOUR, compactView, framesIn, type CameraView, type Focus, type Framing, type Room } from './look.js';
 import { Post } from './post.js';
 import { stoneTiles } from './tiles.js';
 import { LABEL, LARGE_PAWN_SCALE, MINOR_PAWN_SCALE } from './stars.js';
@@ -217,8 +218,18 @@ export class FightScene {
    * null for the framing's own view (docs/viewer-spec.md section 3).
    */
   private room: Room | null = null;
+  /** What the compact layout's starting view frames: the whole board, or its near half for planning. */
+  private focus: Focus = 'whole';
+  /** The room above the shop's drawer, while it is open in planning, which the view keeps to where it fits. */
+  private above: Room | null = null;
   /** Whether the person has moved the camera since it was put where it starts. */
   private moved = false;
+  /** Whether a press on the board is under way, which the controls turn the camera for. */
+  private pressing = false;
+  /** Whether the page itself is putting the camera somewhere, which isn't the person moving it. */
+  private aiming = false;
+  /** The camera easing from one start to another, by the page's clock in milliseconds, or null. */
+  private glide: { from: CameraView; to: CameraView; start: number } | null = null;
   /**
    * Everything that belongs to the current fight, or the planning board's units. Turned half round
    * for a fight with team B near.
@@ -367,8 +378,30 @@ export class FightScene {
     this.controls.maxDistance = CAMERA_LIMITS.maxDistance;
     this.controls.maxTargetRadius = CAMERA_LIMITS.maxPan;
     this.controls.screenSpacePanning = false;
-    this.controls.addEventListener('change', () => this.redraws.change());
-    this.controls.addEventListener('start', () => (this.moved = true));
+    // The person has moved the camera once a press of theirs changes it, not when it only presses:
+    // a tap on the board, which closes the drawer, leaves the start to follow the page.
+    this.controls.addEventListener('change', () => {
+      this.redraws.change();
+      if (this.pressing && !this.aiming) {
+        this.moved = true;
+        this.glide = null;
+      }
+    });
+    this.controls.addEventListener('end', () => (this.pressing = false));
+    // One finger off the units turns the camera only once it has gone a little way, so a drag that
+    // misses its unit doesn't tip the board (docs/game-spec.md section 12, Touch). The hold sits on
+    // the container, whose capture comes before the controls on the label layer inside it.
+    const hold = new TurnHold();
+    container.addEventListener('pointerdown', (event) => event.pointerType === 'touch' && hold.down(event.pointerId, event.clientX, event.clientY), { capture: true });
+    container.addEventListener(
+      'pointermove',
+      (event) => {
+        if (event.pointerType === 'touch' && this.controls.enabled && !hold.move(event.pointerId, event.clientX, event.clientY)) event.stopPropagation();
+      },
+      { capture: true },
+    );
+    for (const type of ['pointerup', 'pointercancel'] as const) container.addEventListener(type, (event) => hold.up(event.pointerId), { capture: true });
+    this.controls.addEventListener('start', () => (this.pressing = true));
     this.reducedMotion.addEventListener('change', () => this.redraws.change());
     // A WebGL context restored after it was lost starts with a cleared canvas, as a resize does, so
     // the frame is drawn again, even where nothing moves: a paused or finished fight, or the results.
@@ -435,33 +468,75 @@ export class FightScene {
 
   /** Puts the camera back where it starts. */
   resetCamera(): void {
+    this.glide = null;
     this.aim(this.startView());
     this.moved = false;
     this.redraws.change();
   }
 
+  /** Whether the person has moved the camera from where it starts, so the page can offer to put it back. */
+  get cameraMoved(): boolean {
+    return this.moved;
+  }
+
   /**
    * Frames the camera's start for the room the page's compact layout leaves the board, or with null
-   * for the framing's own view. A camera the person hasn't moved goes there at once; one they have
-   * stays where they put it, and goes there when they put it back.
+   * for the framing's own view, and for what it frames there: the whole board, or the near half in
+   * planning. A camera the person hasn't moved goes there, easing when only what it frames or the
+   * room's bottom changed; one they have stays where they put it, and goes there when they put it back.
    */
-  frameRoom(room: Room | null): void {
-    const same = room === this.room || (room !== null && this.room !== null && (Object.keys(room) as (keyof Room)[]).every((side) => room[side] === this.room![side]));
-    if (same) return;
+  frameRoom(room: Room | null, focus: Focus = 'whole', above: Room | null = null): void {
+    const sameRoom = (a: Room | null, b: Room | null) => a === b || (a !== null && b !== null && (Object.keys(a) as (keyof Room)[]).every((side) => a[side] === b[side]));
+    if (sameRoom(room, this.room) && sameRoom(above, this.above) && focus === this.focus) return;
+    const ease = this.room !== null && room !== null;
     this.room = room;
-    this.restart();
+    this.above = above;
+    this.focus = focus;
+    this.restart(ease);
   }
 
-  /** Where the camera starts: its framing's view, or one framed for the compact layout's room. */
+  /**
+   * Where the camera starts: its framing's view, or one framed for the compact layout's room, or
+   * for the smaller room above the shop's drawer where what it frames fits there.
+   */
   private startView(): CameraView {
     const { clientWidth: width, clientHeight: height } = this.container;
-    return this.room === null || width === 0 || height === 0 ? CAMERA[this.framing] : compactView(width, height, this.room);
+    if (this.room === null || width === 0 || height === 0) return CAMERA[this.framing];
+    if (this.above !== null) {
+      const view = compactView(width, height, this.above, this.focus);
+      if (framesIn(view, width, height, this.above, this.focus)) return view;
+    }
+    return compactView(width, height, this.room, this.focus);
   }
 
-  /** Puts a camera the person hasn't moved where it now starts, after the view's size or room changed. */
-  private restart(): void {
+  /**
+   * Puts a camera the person hasn't moved where it now starts, after the view's size, room or focus
+   * changed: at once, or easing there (`ease`) unless the person asks for less motion.
+   */
+  private restart(ease = false): void {
     if (this.moved) return;
-    this.aim(this.startView());
+    const to = this.startView();
+    if (!ease || this.reducedMotion.matches) {
+      this.glide = null;
+      this.aim(to);
+    } else {
+      const { target } = this.controls;
+      const from: CameraView = { position: [this.camera.position.x, this.camera.position.y, this.camera.position.z], target: [target.x, target.y, target.z] };
+      this.glide = { from, to, start: performance.now() };
+    }
+    this.redraws.change();
+  }
+
+  /** Moves an easing camera on to where it is at `now`, and ends the ease when it gets there. */
+  private stepGlide(now: number): void {
+    const glide = this.glide;
+    if (glide === null) return;
+    const t = Math.min(1, (now - glide.start) / (CAMERA_GLIDE * 1000));
+    // Ease out: quick to start, settling gently.
+    const k = 1 - (1 - t) * (1 - t) * (1 - t);
+    const mix = (a: readonly number[], b: readonly number[]) => [0, 1, 2].map((i) => a[i]! + (b[i]! - a[i]!) * k) as unknown as readonly [number, number, number];
+    this.aim({ position: mix(glide.from.position, glide.to.position), target: mix(glide.from.target, glide.to.target) });
+    if (t >= 1) this.glide = null;
     this.redraws.change();
   }
 
@@ -682,9 +757,11 @@ export class FightScene {
 
   /** Puts the camera at a view: behind the near side's back row, as the framing or the room places it. */
   private aim({ position, target }: CameraView): void {
+    this.aiming = true;
     this.camera.position.set(position[0], position[1], position[2]);
     this.controls.target.set(target[0], target[1], target[2]);
     this.controls.update();
+    this.aiming = false;
   }
 
   /** A new, empty layer in place of one, with its labels taken out of the page. */
@@ -749,6 +826,7 @@ export class FightScene {
    */
   render(): void {
     this.swapInModels();
+    this.stepGlide(performance.now());
     if (!this.redraws.due(this.playback, this.idlers, this.reducedMotion.matches)) return;
     this.frame++;
     // The camera first, as the effects' billboards face it.

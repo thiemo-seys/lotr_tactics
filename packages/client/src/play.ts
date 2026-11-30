@@ -155,8 +155,21 @@ onTouch((kind, press) => {
   } else lastTap = press;
 }, 10);
 shopToggle.addEventListener('click', () => drawer.toggle());
+// The compact layout's way to put a moved camera back, besides a double tap on the board.
+const resetView = element('reset-view');
+resetView.addEventListener('click', () => scene.resetCamera());
 const giftsToggle = element('gifts-toggle');
 giftsToggle.addEventListener('click', () => giftsToggle.setAttribute('aria-expanded', String(toggleGifts())));
+// The Gift offer can be hidden to see and arrange the board behind it, as TFT's augments can, until
+// the person brings it back or the offer changes.
+const showGifts = element('show-gifts');
+let hiddenOffer: string | null = null;
+element('hide-gifts').addEventListener('click', () => {
+  hiddenOffer = JSON.stringify(flow.me().giftOffer);
+});
+showGifts.addEventListener('click', () => {
+  hiddenOffer = null;
+});
 
 // Menu and lobby
 
@@ -334,7 +347,10 @@ function render(now: number): void {
   show(shop.bar, inGame);
   toggle(shop.bar, 'resting', !shopping);
   show(council, step.kind === 'council');
-  show(giftPanel, inGame && planning && flow.state!.me.giftOffer !== null && viewed === null);
+  const giftOffer = inGame && planning && viewed === null ? flow.state!.me.giftOffer : null;
+  const giftHidden = giftOffer !== null && hiddenOffer === JSON.stringify(giftOffer);
+  show(giftPanel, giftOffer !== null && !giftHidden);
+  show(showGifts, giftHidden);
   show(viewingBar, viewed !== null);
   show(result, step.kind === 'results' || step.kind === 'waiting' || step.kind === 'over');
   show(speedButton, step.kind === 'fight');
@@ -353,6 +369,10 @@ function render(now: number): void {
   const drawerOpen = shopping && drawer.open;
   toggle(shop.bar, 'drawer-open', drawerOpen);
   if (shopToggle.getAttribute('aria-expanded') !== String(drawerOpen)) shopToggle.setAttribute('aria-expanded', String(drawerOpen));
+  // The compact layout frames the near half and the bench for planning and the Council, above the
+  // drawer while it is open, and the whole board for fights.
+  layout.frame(inGame && (planning || step.kind === 'council') ? 'near' : 'whole', drawerOpen);
+  show(resetView, inGame && layout.shape.compact && scene.cameraMoved);
   toggle(leftColumn, 'resting', !shopping);
   show(leftColumn, inGame);
   // The compact layout's button for the person's Gifts, at the end of the strip, with how many they have.

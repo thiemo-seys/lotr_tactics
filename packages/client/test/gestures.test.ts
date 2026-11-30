@@ -1,7 +1,7 @@
 // What a touch is from its pointer events (docs/game-spec.md section 12, Phones and tablets; docs/viewer-spec.md section 7).
 
 import { describe, expect, it } from 'vitest';
-import { DOUBLE_TAP, DRAG_DISTANCE, Gesture, LONG_PRESS, isDoubleTap, type GestureEvent } from '../src/gestures.js';
+import { CAMERA_TURN_DISTANCE, DOUBLE_TAP, DRAG_DISTANCE, Gesture, LONG_PRESS, TurnHold, isDoubleTap, type GestureEvent } from '../src/gestures.js';
 
 /** Every event a gesture gives, in order, leaving out the nulls. */
 function run(steps: ((g: Gesture) => GestureEvent | null)[]): GestureEvent[] {
@@ -119,5 +119,33 @@ describe('isDoubleTap', () => {
     expect(isDoubleTap({ x: 100, y: 100, t: 1 }, { x: 110, y: 105, t: 1.2 })).toBe(true);
     expect(isDoubleTap({ x: 100, y: 100, t: 1 }, { x: 100, y: 100, t: 1 + DOUBLE_TAP.gap + 0.01 })).toBe(false);
     expect(isDoubleTap({ x: 100, y: 100, t: 1 }, { x: 100 + DOUBLE_TAP.distance + 1, y: 100, t: 1.1 })).toBe(false);
+  });
+});
+
+describe('TurnHold', () => {
+  it("holds a lone finger's moves back from the camera until it has gone further than a drag needs", () => {
+    expect(CAMERA_TURN_DISTANCE).toBeGreaterThan(DRAG_DISTANCE);
+    const hold = new TurnHold();
+    hold.down(1, 100, 100);
+    expect(hold.move(1, 100 + DRAG_DISTANCE, 100)).toBe(false);
+    expect(hold.move(1, 100 + CAMERA_TURN_DISTANCE - 1, 100)).toBe(false);
+    expect(hold.move(1, 100 + CAMERA_TURN_DISTANCE, 100)).toBe(true);
+    // Once it turns the camera, it goes on doing so, even back near where it pressed.
+    expect(hold.move(1, 101, 100)).toBe(true);
+    hold.up(1);
+    hold.down(1, 100, 100);
+    expect(hold.move(1, 105, 100)).toBe(false);
+  });
+
+  it('lets two fingers, which pinch and pan, through at once', () => {
+    const hold = new TurnHold();
+    hold.down(1, 100, 100);
+    hold.down(2, 200, 100);
+    expect(hold.move(1, 102, 100)).toBe(true);
+    expect(hold.move(2, 198, 100)).toBe(true);
+  });
+
+  it('passes moves of a finger it never saw go down', () => {
+    expect(new TurnHold().move(7, 0, 0)).toBe(true);
   });
 });

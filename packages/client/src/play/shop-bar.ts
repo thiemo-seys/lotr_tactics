@@ -9,7 +9,7 @@ import type { PlayFlow } from '../flow.js';
 import { shopOddsView } from '../hud.js';
 import { TRAIT_ICONS } from '../icons.js';
 import { actionTip, shopperOf, unitTip, type Shopper } from '../tips.js';
-import { shopBuy, shopMark, syllableBreaks, type SaleOffer, type ShopBuy } from '../shop.js';
+import { cardReason, shopBuy, shopMark, syllableBreaks, type SaleOffer, type ShopBuy } from '../shop.js';
 import { portraitUrl } from '../portraits.js';
 import { goldCost, itemChip, ringChip, traitTag } from '../ui/chips.js';
 import { el, icon, rebuild, setEnabled, setText, starBadge, toggle } from '../ui/dom.js';
@@ -198,7 +198,7 @@ function unitCard(
     owned.length === 0 ? null : ownedBadge(owned),
     // Too long for the card on the smallest phones, the name breaks between syllables.
     el('span', 'name', syllableBreaks(def.name)),
-    buy.ok ? el('span', 'card-foot', ...[def.origin, ...def.classes].map(traitTag)) : el('span', 'why', el('span', '', buy.reason.replace(/\.$/, ''))),
+    buy.ok ? el('span', 'card-foot', ...[def.origin, ...def.classes].map(traitTag)) : el('span', 'why', el('span', 'why-long', cardReason(buy.reason)), el('span', 'why-short', cardReason(buy.reason, true))),
   );
   const ownedText = owned.length === 0 ? '' : `, you have ${owned.length}${mark === 'completes' ? ', buying it makes a 2★' : ''}`;
   card.setAttribute('aria-label', `${def.name}, ${def.cost} gold${ownedText}${buy.ok ? '' : `: ${buy.reason}`}`);

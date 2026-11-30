@@ -1,9 +1,9 @@
 // The camera's limits, the fog and the blur round the board (docs/viewer-spec.md section 3).
 
-import { BOARD_HEXES, PLAYER } from '@lotr-tactics/sim';
+import { BOARD_HEXES, BOARD_ROWS, PLAYER, TEAM_ROWS, toOffset } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
 import { benchToWorld, hexToWorld, pointDistance, type Point } from '../src/layout.js';
-import { ATMOSPHERE, BLUR, CAMERA, CAMERA_LIMITS, COMPACT_ROOM, blurAt, cameraAngles, compactView, framedBox, projectPoint, type CameraView } from '../src/look.js';
+import { ATMOSPHERE, BLUR, CAMERA, CAMERA_LIMITS, COMPACT_ROOM, blurAt, cameraAngles, compactView, framedBox, framesIn, projectPoint, type CameraView, type Room } from '../src/look.js';
 import { SMALLEST_SCREEN } from '../src/screen.js';
 
 /** How far a hex's corners reach from its centre, as the board draws them. */
@@ -15,8 +15,8 @@ const BENCH_RADIUS = 0.7 * Math.SQRT2;
 const ground = (point: readonly [number, number, number]): Point => ({ x: point[0], z: point[2] });
 
 /** How far the furthest point of the board reaches from a point on the ground. */
-function boardReach(from: Point): number {
-  return Math.max(...BOARD_HEXES.map((hex) => pointDistance(from, hexToWorld(hex)) + HEX_RADIUS));
+function boardReach(from: Point, rows = BOARD_ROWS): number {
+  return Math.max(...BOARD_HEXES.filter((hex) => toOffset(hex).row < rows).map((hex) => pointDistance(from, hexToWorld(hex)) + HEX_RADIUS));
 }
 
 /**
@@ -27,6 +27,7 @@ const PHONES: readonly (readonly [number, number])[] = [
   [SMALLEST_SCREEN.width, SMALLEST_SCREEN.height],
   [568, 320],
   [756, 308],
+  [734, 343],
   [756, 352],
   [838, 390],
   [945, 396],
@@ -34,8 +35,20 @@ const PHONES: readonly (readonly [number, number])[] = [
   [956, 440],
 ];
 
-/** Every view the scene starts with: the desktop's, and the compact layout's on each phone. */
-const VIEWS: readonly CameraView[] = [...Object.values(CAMERA), ...PHONES.map(([width, height]) => compactView(width, height, COMPACT_ROOM))];
+/**
+ * The room the compact layout leaves the near half and the bench while the shop's drawer is open in
+ * planning, at its tallest: the drawer's cards and padding above the strip.
+ */
+const DRAWER_ROOM: Room = { ...COMPACT_ROOM, bottom: COMPACT_ROOM.bottom + 6 + 116 };
+
+/** The views of the whole board the scene starts with: the desktop's, and the compact layout's for fights on each phone. */
+const WHOLE_VIEWS: readonly CameraView[] = [...Object.values(CAMERA), ...PHONES.map(([width, height]) => compactView(width, height, COMPACT_ROOM))];
+
+/** The compact layout's planning views on each phone, of the near half and the bench, with the drawer shut and open. */
+const NEAR_VIEWS: readonly CameraView[] = PHONES.flatMap(([width, height]) => [compactView(width, height, COMPACT_ROOM, 'near'), compactView(width, height, DRAWER_ROOM, 'near')]);
+
+/** Every view the scene starts with. */
+const VIEWS: readonly CameraView[] = [...WHOLE_VIEWS, ...NEAR_VIEWS];
 
 describe('the camera', () => {
   it('starts every view within the limits the mouse is held to, so none jumps when it is first moved', () => {
@@ -88,6 +101,28 @@ describe("the compact layout's view", () => {
     }
   });
 
+  it('frames the near half and the bench in planning on every phone, and above the open drawer on phones at least 340 pixels tall', () => {
+    for (const [width, height] of PHONES) {
+      const rooms = height >= 340 ? [COMPACT_ROOM, DRAWER_ROOM] : [COMPACT_ROOM];
+      for (const room of rooms) {
+        const view = compactView(width, height, room, 'near');
+        expect(framesIn(view, width, height, room, 'near')).toBe(true);
+        // Every bench tile's centre is above the strip, or the drawer.
+        for (let slot = 0; slot < PLAYER.benchSize; slot++) {
+          const { x, z } = benchToWorld(slot);
+          expect(projectPoint(view, width, height, [x, 0, z])![1]).toBeLessThan(height - room.bottom);
+        }
+      }
+    }
+  });
+
+  it('draws units in planning, drawer shut, at least as big as in fights', () => {
+    const size = (view: CameraView, width: number, height: number) => projectPoint(view, width, height, [0, 0, 5])![1] - projectPoint(view, width, height, [0, 2, 5])![1];
+    for (const [width, height] of PHONES) {
+      expect(size(compactView(width, height, COMPACT_ROOM, 'near'), width, height)).toBeGreaterThanOrEqual(size(compactView(width, height, COMPACT_ROOM), width, height));
+    }
+  });
+
   it('draws the board bigger on a bigger phone', () => {
     const near = (width: number, height: number) => {
       const view = compactView(width, height, COMPACT_ROOM);
@@ -107,8 +142,12 @@ describe("the compact layout's view", () => {
 });
 
 describe('blurAt', () => {
-  it('leaves the whole board in focus from where each view looks', () => {
-    for (const view of VIEWS) expect(blurAt(boardReach(ground(view.target)))).toBe(0);
+  it('leaves the whole board in focus from where each view of it looks', () => {
+    for (const view of WHOLE_VIEWS) expect(blurAt(boardReach(ground(view.target)))).toBe(0);
+  });
+
+  it("leaves the near half in focus from where the compact layout's planning views look", () => {
+    for (const view of NEAR_VIEWS) expect(blurAt(boardReach(ground(view.target), TEAM_ROWS))).toBe(0);
   });
 
   it("leaves the bench in focus from where the compact layout's views look", () => {

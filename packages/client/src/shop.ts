@@ -4,6 +4,15 @@
 import { BENCH_FULL, UNITS, sellPrice, type ActionResult, type Star, type UnitId } from '@lotr-tactics/sim';
 
 /**
+ * A refusal's reason as a shop card shows it: without its full stop, and, for the compact layout's
+ * narrow cards, as short as says it (`short`), the card's tooltip giving it in full.
+ */
+export function cardReason(reason: string, short = false): string {
+  if (short && reason === 'Not enough gold.') return 'No gold';
+  return reason.replace(/\.$/, '');
+}
+
+/**
  * How a shop card is marked, from the star levels of the person's copies of its unit on the bench
  * and the board and whether buying it merges at once (the sim's `completesMerge`): `none` without
  * a copy, `owned` with one, and `completes` when buying it makes a 2★ from two 1★ copies now.
