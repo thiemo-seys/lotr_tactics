@@ -6784,6 +6784,16 @@ body.play.touch-device
     .tip-note,
     .tip-unit-name,
     .tip-unit-cost,
+    .uc-role,
+    .uc-trait,
+    .uc-bar-label,
+    .uc-status,
+    .uc-stat span,
+    .uc-more,
+    .uc-item,
+    .uc-star-tabs,
+    .uc-ability-mana-text,
+    .uc-foot,
     .seat-status,
     .player-row .badge,
     .player-row .place,
@@ -8139,6 +8149,16 @@ body.play.compact
     .tip-note,
     .tip-unit-name,
     .tip-unit-cost,
+    .uc-role,
+    .uc-trait,
+    .uc-bar-label,
+    .uc-status,
+    .uc-stat span,
+    .uc-more,
+    .uc-item,
+    .uc-star-tabs,
+    .uc-ability-mana-text,
+    .uc-foot,
     .trait-tag,
     .chip .corruption,
     .shop-button .free,
@@ -8157,4 +8177,14 @@ body.play.compact .tip-card {
   max-width: 50vw;
   max-height: calc(100vh - 16px);
   overflow-y: auto;
+}
+
+/* A unit's card: a shorter banner and tighter body, so it fits the shortest screen without scrolling. */
+body.play.compact .uc-banner {
+  height: 84px;
+}
+
+body.play.compact .uc-body {
+  gap: 6px;
+  padding: 6px 10px 9px;
 }
