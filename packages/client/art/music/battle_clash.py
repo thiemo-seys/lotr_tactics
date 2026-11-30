@@ -1,11 +1,11 @@
-"""The battle track: variant 1, a handheld-battle loop in Middle-earth colours.
+"""Battle music: Clash, a handheld-battle loop in Middle-earth colours.
 
 A looping battle theme in the manner of the old handheld monster-battle games: fast, short
 four-bar phrases, a catchy hook that keeps coming back, a driving bass, and a loop of about a
 minute. It is coloured like Middle-earth rather than like a chip: horns, low strings, taiko and
 timpani, a fiddle, a piccolo for the whistle. D minor, with A major as the dominant.
 
-    python3 packages/client/art/music/battle.py [out.mp3]
+    python3 packages/client/art/music/battle_clash.py [out.mp3]
 
 Rendered by `score.py`, which says what it needs.
 """
@@ -217,7 +217,7 @@ def compose():
 
 
 def main():
-    render(compose(), sys.argv[1] if len(sys.argv) > 1 else MUSIC / 'battle.mp3')
+    render(compose(), sys.argv[1] if len(sys.argv) > 1 else MUSIC / 'battle-clash.mp3')
 
 
 if __name__ == '__main__':

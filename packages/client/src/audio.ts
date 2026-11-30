@@ -3,13 +3,13 @@
 // plays when is worked out in sound.ts; this only makes it heard.
 
 import musicFiles from 'virtual:music';
-import { CROSSFADE, CUE_GAP, CUES, TRACKS, cueLength, listen, volumeGain, type Cue, type SoundSettings, type Tone, type Track } from './sound.js';
+import { CROSSFADE, CUE_GAP, CUES, TRACKS, cueLength, listen, musicFile, volumeGain, type Cue, type MusicFile, type SoundSettings, type Tone, type Track } from './sound.js';
 
 /** A track's state: not asked for yet, loading, ready, or with no file to play. */
 type Loaded = { state: 'loading' } | { state: 'ready'; buffer: AudioBuffer } | { state: 'missing' };
 
 interface Playing {
-  readonly track: Track;
+  readonly file: MusicFile;
   readonly source: AudioBufferSourceNode;
   readonly gain: GainNode;
 }
@@ -22,7 +22,7 @@ export class SoundSystem {
   /** Lowers the music under the big stings. */
   private duck!: GainNode;
   private noise!: AudioBuffer;
-  private readonly tracks = new Map<Track, Loaded>();
+  private readonly files = new Map<MusicFile, Loaded>();
   private playing: Playing | null = null;
   private wanted: Track | null = null;
   /** When each sound last started, in the context's time, so the same sound can't pile up. */
@@ -42,8 +42,15 @@ export class SoundSystem {
 
   /** Changes the settings, which take effect at once. */
   set(settings: SoundSettings): void {
+    const battle = this.settings.battle;
     this.settings = settings;
     if (this.context === null) return;
+    // A new choice of battle music loads now, so the next fight starts with it, and crossfades to
+    // it at once if a fight is on.
+    if (settings.battle !== battle) {
+      this.load(this.context, musicFile('battle', settings));
+      this.follow();
+    }
     const now = this.context.currentTime;
     this.master.gain.setTargetAtTime(settings.muted ? 0 : 1, now, 0.03);
     this.effects.gain.setTargetAtTime(volumeGain(settings.effects), now, 0.03);
@@ -93,18 +100,18 @@ export class SoundSystem {
     this.noise = noiseBuffer(context);
     this.set(this.settings);
     // Both tracks load now, so the first fight's music starts with it.
-    for (const track of TRACKS) this.load(context, track);
+    for (const track of TRACKS) this.load(context, musicFile(track, this.settings));
     this.follow();
   }
 
-  /** Loads the wanted track if need be, and crossfades to it once it is ready. */
+  /** Loads the wanted track's file if need be, and crossfades to it once it is ready. */
   private follow(): void {
     const context = this.context;
-    const track = this.wanted;
-    if (context === null || track === null) return;
-    const loaded = this.tracks.get(track);
+    if (context === null || this.wanted === null) return;
+    const file = musicFile(this.wanted, this.settings);
+    const loaded = this.files.get(file);
     if (loaded === undefined) {
-      this.load(context, track);
+      this.load(context, file);
       return;
     }
     if (loaded.state !== 'ready') {
@@ -112,7 +119,7 @@ export class SoundSystem {
       if (loaded.state === 'missing') this.fadeOut(context.currentTime);
       return;
     }
-    if (this.playing?.track === track) return;
+    if (this.playing?.file === file) return;
     const now = context.currentTime;
     this.fadeOut(now);
     const source = context.createBufferSource();
@@ -123,7 +130,7 @@ export class SoundSystem {
     gain.gain.linearRampToValueAtTime(1, now + CROSSFADE);
     source.connect(gain).connect(this.music);
     source.start(now);
-    this.playing = { track, source, gain };
+    this.playing = { file, source, gain };
   }
 
   private fadeOut(now: number): void {
@@ -137,22 +144,23 @@ export class SoundSystem {
     old.source.onended = () => old.gain.disconnect();
   }
 
-  private load(context: AudioContext, track: Track): void {
-    if (!musicFiles.includes(track)) {
-      this.tracks.set(track, { state: 'missing' });
+  private load(context: AudioContext, file: MusicFile): void {
+    if (this.files.has(file)) return;
+    if (!musicFiles.includes(file)) {
+      this.files.set(file, { state: 'missing' });
       this.follow();
       return;
     }
-    this.tracks.set(track, { state: 'loading' });
-    fetch(`${import.meta.env.BASE_URL}music/${track}.mp3`)
+    this.files.set(file, { state: 'loading' });
+    fetch(`${import.meta.env.BASE_URL}music/${file}.mp3`)
       .then((response) => {
         if (!response.ok) throw new Error(`${response.status}`);
         return response.arrayBuffer();
       })
       .then((data) => context.decodeAudioData(data))
       .then(
-        (buffer) => this.tracks.set(track, { state: 'ready', buffer }),
-        () => this.tracks.set(track, { state: 'missing' }),
+        (buffer) => this.files.set(file, { state: 'ready', buffer }),
+        () => this.files.set(file, { state: 'missing' }),
       )
       .finally(() => this.follow());
   }

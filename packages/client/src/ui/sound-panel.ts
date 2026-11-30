@@ -1,8 +1,8 @@
-// The play page's sound button and its panel (docs/game-spec.md section 12, Sound): mute, and the
-// music and effects volumes, remembered in the browser.
+// The play page's sound button and its panel (docs/game-spec.md section 12, Sound): mute, the
+// music and effects volumes and the choice of battle music, remembered in the browser.
 
 import type { SoundSystem } from '../audio.js';
-import { readSettings, type SoundSettings } from '../sound.js';
+import { BATTLE_MUSIC, readSettings, type SoundSettings } from '../sound.js';
 import { textTip } from '../tips.js';
 import { el, icon } from './dom.js';
 import { dropdown } from './dropdown.js';
@@ -20,20 +20,34 @@ export function soundControls(button: HTMLElement, panel: HTMLElement, system: S
   mute.type = 'button';
   const music = slider('Music', settings.music);
   const effects = slider('Effects', settings.effects);
-  panel.replaceChildren(mute, music.field, effects.field);
+  // The battle music, one of a few pieces, like a segmented switch.
+  const choices = BATTLE_MUSIC.map(({ id, name }) => {
+    const button = el('button', 'sound-option', name);
+    button.type = 'button';
+    button.addEventListener('click', (event) => {
+      change({ battle: id });
+      if (event.detail > 0) button.blur();
+    });
+    return { id, button };
+  });
+  const battle = el('div', 'sound-field sound-choice', el('span', 'sound-label', 'Battle'), el('div', 'sound-options', ...choices.map((c) => c.button)));
+  battle.setAttribute('role', 'group');
+  battle.setAttribute('aria-label', 'Battle music');
+  panel.replaceChildren(mute, music.field, effects.field, battle);
 
-  const showMuted = () => {
+  const show = () => {
     button.dataset.muted = String(settings.muted);
     mute.setAttribute('aria-pressed', String(settings.muted));
     panel.classList.toggle('is-muted', settings.muted);
+    for (const choice of choices) choice.button.setAttribute('aria-pressed', String(choice.id === settings.battle));
   };
   const change = (next: Partial<SoundSettings>, keep = true) => {
     settings = { ...settings, ...next };
     system.set(settings);
-    showMuted();
+    show();
     if (keep) save(settings);
   };
-  showMuted();
+  show();
 
   setTip(button, () => textTip('Sound', settings.muted ? 'Muted.' : `Music ${settings.music}, effects ${settings.effects}.`));
   // Opens under the button, and closes on a press elsewhere or Escape, like the menu.

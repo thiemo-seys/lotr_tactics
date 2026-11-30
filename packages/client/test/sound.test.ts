@@ -5,6 +5,7 @@ import { LocalConnection } from '../src/connection.js';
 import { PlayFlow } from '../src/flow.js';
 import {
   CUES,
+  BATTLE_MUSIC,
   DEFAULT_SOUND,
   SoundWatch,
   TICK_FROM,
@@ -12,6 +13,7 @@ import {
   cue,
   cueLength,
   listen,
+  musicFile,
   musicFor,
   note,
   readSettings,
@@ -70,6 +72,13 @@ describe('the music', () => {
   it('is calm out of fights and battle from a fight through its results', () => {
     expect((['menu', 'lobby', 'council', 'planning', 'over'] as const).map(musicFor)).toEqual(['calm', 'calm', 'calm', 'calm', 'calm']);
     expect((['fight', 'results', 'waiting'] as const).map(musicFor)).toEqual(['battle', 'battle', 'battle']);
+  });
+
+  it('plays the battle music the settings choose in fights, and the one calm track out of them', () => {
+    expect(BATTLE_MUSIC.map((m) => m.id)).toEqual(['clash', 'charge']);
+    expect(musicFile('battle', DEFAULT_SOUND)).toBe('battle-clash');
+    expect(musicFile('battle', { ...DEFAULT_SOUND, battle: 'charge' })).toBe('battle-charge');
+    expect(musicFile('calm', { ...DEFAULT_SOUND, battle: 'charge' })).toBe('calm');
   });
 });
 
@@ -231,16 +240,19 @@ describe('the sounds that follow the game', () => {
 });
 
 describe('sound settings', () => {
-  it('start unmuted, with music at 50 and effects at 70', () => {
-    expect(readSettings(null)).toEqual({ muted: false, music: 50, effects: 70 });
+  it('start unmuted, with music at 50, effects at 70 and Clash in fights', () => {
+    expect(readSettings(null)).toEqual({ muted: false, music: 50, effects: 70, battle: 'clash' });
     expect(DEFAULT_SOUND).toEqual(readSettings(null));
   });
 
   it('read back what was saved, and the defaults for anything unreadable or out of range', () => {
-    expect(readSettings(JSON.stringify({ muted: true, music: 20, effects: 100 }))).toEqual({ muted: true, music: 20, effects: 100 });
+    expect(readSettings(JSON.stringify({ muted: true, music: 20, effects: 100, battle: 'charge' }))).toEqual({ muted: true, music: 20, effects: 100, battle: 'charge' });
+    expect(readSettings(JSON.stringify({ battle: 'march' }))).toEqual(DEFAULT_SOUND);
+    // Settings saved before the choice was there keep their volumes and get the default.
+    expect(readSettings(JSON.stringify({ muted: true, music: 20, effects: 100 }))).toEqual({ muted: true, music: 20, effects: 100, battle: 'clash' });
     expect(readSettings('not json')).toEqual(DEFAULT_SOUND);
     expect(readSettings('null')).toEqual(DEFAULT_SOUND);
-    expect(readSettings(JSON.stringify({ muted: 'yes', music: 250, effects: -3 }))).toEqual({ muted: false, music: 100, effects: 0 });
+    expect(readSettings(JSON.stringify({ muted: 'yes', music: 250, effects: -3 }))).toEqual({ muted: false, music: 100, effects: 0, battle: 'clash' });
     expect(readSettings(JSON.stringify({ music: 33.4 }))).toEqual({ ...DEFAULT_SOUND, music: 33 });
   });
 
