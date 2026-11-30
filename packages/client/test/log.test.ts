@@ -31,17 +31,17 @@ group('event log', () => {
         { type: 'dash', tick: 5, unit: 0, from: units[0]!.hex, to: units[1]!.hex, departTick: 17, arriveTick: 37 },
         '[5] Sam (A) dashes to (3, 4)',
       ],
-      [{ type: 'shield', tick: 5, source: 0, target: 0, amount: 150, expiresTick: 125 }, '[5] Sam (A) shields Sam (A) for 150 until tick 125'],
+      [{ type: 'shield', tick: 5, source: 0, target: 0, amount: 150, expiresTick: 125, fromAbility: true }, '[5] Sam (A) shields Sam (A) for 150 until tick 125'],
       [
-        { type: 'status', tick: 6, source: 1, target: 0, status: 'stun', stat: null, value: null, expiresTick: 36 },
+        { type: 'status', tick: 6, source: 1, target: 0, status: 'stun', stat: null, value: null, expiresTick: 36, fromAbility: true },
         '[6] Sam (A) is stunned until tick 36',
       ],
       [
-        { type: 'status', tick: 7, source: 0, target: 0, status: 'buff', stat: 'attackSpeedPct', value: 10, expiresTick: null },
+        { type: 'status', tick: 7, source: 0, target: 0, status: 'buff', stat: 'attackSpeedPct', value: 10, expiresTick: null, fromAbility: false },
         '[7] Sam (A) gains 10% Attack Speed for the rest of the fight',
       ],
       [
-        { type: 'status', tick: 8, source: 1, target: 0, status: 'reduce', stat: 'armor', value: 30, expiresTick: 128 },
+        { type: 'status', tick: 8, source: 1, target: 0, status: 'reduce', stat: 'armor', value: 30, expiresTick: 128, fromAbility: true },
         '[8] Sam (A) loses 30% Armor until tick 128',
       ],
       [{ type: 'death', tick: 9, unit: 1 }, '[9] Sam (B) dies'],

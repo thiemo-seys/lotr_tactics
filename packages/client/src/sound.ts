@@ -34,7 +34,15 @@ export type Cue =
   | 'hurt'
   | 'coin'
   | 'knockedOut'
-  | 'champion';
+  | 'champion'
+  // In fights, for what an ability gives (fight-sound.ts).
+  | 'heal'
+  | 'shield'
+  | 'stun'
+  | 'slow'
+  | 'buff'
+  | 'reduce'
+  | 'untargetable';
 
 /** The music: calm out of fights, battle in them. */
 export type Track = 'calm' | 'battle';
@@ -271,6 +279,56 @@ export const CUES: Readonly<Record<Cue, CueSound>> = {
       brass('E5', 0.5, 6, 1.6),
       ...bell('C6', 0.5, 10, 1.8),
       ...bell('G6', 0.62, 6, 1.4),
+    ],
+  },
+
+  // In fights: soft, short and under the interface's sounds, since a fight has many of them.
+  heal: {
+    tones: [
+      { wave: 'sine', hz: note('A5'), attack: 0.02, decay: 0.35, gain: 9 },
+      { wave: 'sine', hz: note('E6'), at: 0.07, attack: 0.02, decay: 0.4, gain: 8 },
+      { wave: 'sine', hz: note('A6'), at: 0.07, attack: 0.02, decay: 0.25, gain: 3 },
+      { wave: 'noise', hz: 6000, q: 1, attack: 0.06, decay: 0.3, gain: 4 },
+    ],
+  },
+  shield: {
+    tones: [
+      { wave: 'sine', hz: 880, to: 1320, attack: 0.03, decay: 0.35, gain: 9 },
+      { wave: 'sine', hz: 1760, to: 2640, attack: 0.03, decay: 0.25, gain: 4 },
+      { wave: 'noise', hz: 7000, q: 3, attack: 0.04, decay: 0.3, gain: 6 },
+    ],
+  },
+  stun: {
+    tones: [
+      { wave: 'noise', hz: 3000, q: 1.5, attack: 0.001, decay: 0.03, gain: 12 },
+      { wave: 'sine', hz: 1250, attack: 0.002, decay: 0.5, gain: 10 },
+      { wave: 'sine', hz: 1250 * 2.76, attack: 0.002, decay: 0.3, gain: 5 },
+      { wave: 'sine', hz: 1250 * 5.4, attack: 0.002, decay: 0.16, gain: 3 },
+    ],
+  },
+  slow: {
+    tones: [
+      { wave: 'triangle', hz: 520, to: 260, attack: 0.01, decay: 0.35, gain: 11 },
+      { wave: 'noise', hz: 1200, to: 500, q: 2, attack: 0.02, decay: 0.3, gain: 5 },
+    ],
+  },
+  buff: {
+    tones: [
+      { wave: 'triangle', hz: note('D5'), to: note('A5'), attack: 0.01, decay: 0.2, gain: 9 },
+      pluck('A5', 0.08, 8, 0.25),
+      { wave: 'sine', hz: note('D6'), at: 0.08, attack: 0.01, decay: 0.3, gain: 4 },
+    ],
+  },
+  reduce: {
+    tones: [
+      { wave: 'sawtooth', hz: note('G3'), to: note('G3') * 0.9, attack: 0.02, decay: 0.35, gain: 7, lowpass: 600 },
+      { wave: 'sawtooth', hz: note('Ab3'), to: note('Ab3') * 0.9, attack: 0.02, decay: 0.35, gain: 7, lowpass: 600 },
+    ],
+  },
+  untargetable: {
+    tones: [
+      { wave: 'noise', hz: 2500, to: 600, q: 1.2, attack: 0.03, decay: 0.4, gain: 12 },
+      { wave: 'sine', hz: 1200, to: 600, attack: 0.02, decay: 0.3, gain: 4 },
     ],
   },
 };

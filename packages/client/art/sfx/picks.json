@@ -1,0 +1,14 @@
+{
+  "bow-windup": 1,
+  "bow-release": 3,
+  "bow-hit": 3,
+  "blade-hit": 3,
+  "fire-windup": 3,
+  "fire-release": 1,
+  "fire-hit": 2,
+  "shadow-release": 2,
+  "stone-hit": 1,
+  "troll-swing": 2,
+  "horn-call": 3,
+  "death-shatter": 2
+}

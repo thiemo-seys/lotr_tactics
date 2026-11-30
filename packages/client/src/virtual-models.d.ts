@@ -15,3 +15,9 @@ declare module 'virtual:music' {
   const files: readonly string[];
   export default files;
 }
+
+/** The names, without `.mp3`, of the fights' sound files in `public/sfx` (from the plugin in vite.config.ts). */
+declare module 'virtual:sfx' {
+  const files: readonly string[];
+  export default files;
+}

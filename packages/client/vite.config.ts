@@ -10,7 +10,8 @@ const VERSION = (JSON.parse(readFileSync(new URL('../../package.json', import.me
  * the client asks only for files that exist: `virtual:models` for the models in `public/models`, so a
  * unit without one is drawn as a pawn without a failed request (docs/viewer-spec.md section 4),
  * `virtual:portraits` for the unit cards' portraits in `public/portraits`, and `virtual:music` for the
- * music tracks in `public/music` (docs/game-spec.md section 12, Sound), which may have no folder yet.
+ * music tracks in `public/music` and `virtual:sfx` for the fights' sound files in `public/sfx`
+ * (docs/game-spec.md section 12, Sound), either of which may have no folder yet.
  * In the dev server, the list is read again on the next page load after a file is added or removed.
  */
 function fileList(id: string, folder: string, extension: string): Plugin {
@@ -45,7 +46,7 @@ function fileList(id: string, folder: string, extension: string): Plugin {
 export default defineConfig({
   // Relative asset paths, so the built client works from any folder.
   base: './',
-  plugins: [fileList('virtual:models', 'models', '.glb'), fileList('virtual:portraits', 'portraits', '.webp'), fileList('virtual:music', 'music', '.mp3')],
+  plugins: [fileList('virtual:models', 'models', '.glb'), fileList('virtual:portraits', 'portraits', '.webp'), fileList('virtual:music', 'music', '.mp3'), fileList('virtual:sfx', 'sfx', '.mp3')],
   define: { __APP_VERSION__: JSON.stringify(VERSION) },
   // pnpm dev runs the game server next to Vite (docs/server-spec.md section 3).
   server: { proxy: { '/ws': { target: 'ws://localhost:8080', ws: true } } },

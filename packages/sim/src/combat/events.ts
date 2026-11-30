@@ -90,6 +90,8 @@ export interface HealEvent {
   readonly source: number;
   readonly target: number;
   readonly amount: number;
+  /** An effect of the source's ability, rather than of a trait, item, Gift or the One Ring. */
+  readonly fromAbility: boolean;
 }
 
 export interface ShieldEvent {
@@ -100,6 +102,8 @@ export interface ShieldEvent {
   readonly amount: number;
   /** The shield is gone from the start of this tick, if damage hasn't used it up first. */
   readonly expiresTick: number;
+  /** An effect of the source's ability, rather than of a trait, item, Gift or the One Ring. */
+  readonly fromAbility: boolean;
 }
 
 /** A unit a cast's step locked, and the tick the step reaches it (section 14, Aims). */
@@ -187,6 +191,8 @@ export interface StatusEvent {
   readonly value: number | null;
   /** The status is gone from the start of this tick; null if it lasts the rest of the fight (trait buffs). */
   readonly expiresTick: number | null;
+  /** An effect of the source's ability, rather than of a trait, item, Gift or the One Ring. */
+  readonly fromAbility: boolean;
 }
 
 export interface DeathEvent {

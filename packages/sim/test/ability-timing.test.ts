@@ -551,7 +551,7 @@ describe('a caster interrupted', () => {
     // mana back at max (sim-spec 10.6, Interrupts).
     fight.applyStatus(gimli.id, beregond.id, { kind: 'stun', seconds: 1 });
     expect(fight.events.slice(-2)).toEqual([
-      { type: 'status', tick: 5, source: gimli.id, target: beregond.id, status: 'stun', stat: null, value: null, expiresTick: 35 },
+      { type: 'status', tick: 5, source: gimli.id, target: beregond.id, status: 'stun', stat: null, value: null, expiresTick: 35, fromAbility: false },
       { type: 'interrupt', tick: 5, unit: beregond.id, source: gimli.id, castTick: 1 },
     ]);
     expect(beregond.mana).toBe(beregond.base.maxMana);

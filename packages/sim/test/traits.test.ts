@@ -294,6 +294,7 @@ describe('traits during the fight', () => {
       stat: 'attackSpeedPct',
       value: 3,
       expiresTick: null,
+      fromAbility: false,
     });
     // 1 + 30 / (0.75 × 1.03) = 39.8, then + 30 / (0.75 × 1.06) = 77.6.
     const attacks = ofType(fight.events, 'attack').filter((e) => e.unit === pippin.id);
@@ -314,7 +315,7 @@ describe('traits during the fight', () => {
     const [hama, eomer] = [unitOf(fight, 'hama'), unitOf(fight, 'eomer')];
     expect(events.slice(0, 2)).toEqual([
       { type: 'death', tick: 8, unit: hama.id },
-      { type: 'status', tick: 8, source: hama.id, target: eomer.id, status: 'buff', stat: 'attackSpeedPct', value: 10, expiresTick: null },
+      { type: 'status', tick: 8, source: hama.id, target: eomer.id, status: 'buff', stat: 'attackSpeedPct', value: 10, expiresTick: null, fromAbility: false },
     ]);
     expect(eomer.stats.attackSpeed).toBeCloseTo(eomer.base.attackSpeed * 1.1, 10);
     // Without the trait, nothing happens.
