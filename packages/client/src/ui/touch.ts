@@ -79,8 +79,10 @@ export function initTouch(): void {
     'pointerup',
     (event) => {
       if (event.pointerType !== 'touch' || !event.isTrusted) return;
-      const result = gesture.up(event.pointerId, seconds(event));
-      if (result !== null) end(result, event);
+      for (const result of gesture.lift(event.pointerId, seconds(event))) {
+        if (result === 'long') emit(result, event);
+        else end(result, event);
+      }
     },
     { capture: true },
   );

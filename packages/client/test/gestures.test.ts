@@ -49,6 +49,28 @@ describe('Gesture', () => {
     expect(gesture.longPressDue(21)).toBeNull();
   });
 
+  it('reads a press that only its lift shows to be long as a long press and then its end, never a tap', () => {
+    const gesture = new Gesture();
+    gesture.down(1, 100, 100, 0);
+    // The long press's check hasn't come round yet when the finger lifts at 0.41 s.
+    expect(gesture.lift(1, 0.41)).toEqual(['long', 'end']);
+    // A quick lift is a tap, a drag's lift its drop, a long press's only its end, and a finger the touch doesn't know nothing.
+    gesture.down(1, 100, 100, 1);
+    expect(gesture.lift(1, 1.1)).toEqual(['tap']);
+    gesture.down(1, 100, 100, 2);
+    gesture.move(1, 120, 100, 2.1);
+    expect(gesture.lift(1, 2.6)).toEqual(['drop']);
+    gesture.down(1, 100, 100, 3);
+    expect(gesture.time(3.45)).toBe('long');
+    expect(gesture.lift(1, 3.6)).toEqual(['end']);
+    expect(gesture.lift(1, 3.7)).toEqual([]);
+    // Two fingers: the camera's, which ends with its last finger and is never long.
+    gesture.down(1, 100, 100, 4);
+    gesture.down(2, 200, 100, 4.1);
+    expect(gesture.lift(1, 4.6)).toEqual([]);
+    expect(gesture.lift(2, 4.7)).toEqual(['end']);
+  });
+
   it('lets a long press still become a drag', () => {
     expect(run([(g) => g.down(1, 100, 100, 0), (g) => g.time(0.5), (g) => g.move(1, 130, 100, 0.6), (g) => g.up(1, 0.7)])).toEqual(['long', 'drag', 'drop']);
   });

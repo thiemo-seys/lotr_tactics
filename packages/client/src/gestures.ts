@@ -102,6 +102,18 @@ export class Gesture {
     return kind === 'press' ? 'tap' : kind === 'drag' ? 'drop' : 'end';
   }
 
+  /**
+   * A finger lifts at `t`: what that makes of the touch, in order. A press held long enough that only
+   * its lift shows it is a long press all the same, then its end, never a tap.
+   */
+  lift(id: number, t: number): GestureEvent[] {
+    const events: GestureEvent[] = [];
+    if (this.fingers.has(id) && this.time(t) === 'long') events.push('long');
+    const ended = this.up(id, t);
+    if (ended !== null) events.push(ended);
+    return events;
+  }
+
   /** The browser cancels a finger, such as to scroll: the touch ends with nothing done. */
   cancel(id: number): GestureEvent | null {
     if (this.kind === null || !this.fingers.has(id)) return null;
