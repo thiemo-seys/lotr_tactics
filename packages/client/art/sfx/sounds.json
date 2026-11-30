@@ -1,0 +1,86 @@
+[
+  {
+    "id": "bow-windup",
+    "family": "Bow",
+    "moment": "wind-up",
+    "prompt": "A wooden longbow being drawn back, the string creaking under tension.",
+    "seconds": 0.6
+  },
+  {
+    "id": "bow-release",
+    "family": "Bow",
+    "moment": "release",
+    "prompt": "A longbow string released: a sharp twang and the arrow whooshing away.",
+    "seconds": 0.6
+  },
+  {
+    "id": "bow-hit",
+    "family": "Bow",
+    "moment": "landing",
+    "prompt": "An arrow striking hard into a leather and wood shield: a solid thunk.",
+    "seconds": 0.5
+  },
+  {
+    "id": "blade-hit",
+    "family": "Blade",
+    "moment": "landing",
+    "prompt": "A steel sword slashing across chainmail: a sharp metallic slash.",
+    "seconds": 0.6
+  },
+  {
+    "id": "fire-windup",
+    "family": "Fire",
+    "moment": "wind-up",
+    "prompt": "Flames crackling and building as a fire spell gathers, rising roar.",
+    "seconds": 0.6
+  },
+  {
+    "id": "fire-release",
+    "family": "Fire",
+    "moment": "release",
+    "prompt": "A ball of fire launched: a deep whoomp of igniting air.",
+    "seconds": 0.6
+  },
+  {
+    "id": "fire-hit",
+    "family": "Fire (Fire of Orthanc)",
+    "moment": "landing",
+    "prompt": "A great fireball bursting on stone: an explosion of flame and crackling embers.",
+    "seconds": 1.2
+  },
+  {
+    "id": "shadow-release",
+    "family": "Shadow (Black Breath)",
+    "moment": "release",
+    "prompt": "A cold, ghostly rush of dark wind with a breathy hiss, eerie, no words.",
+    "seconds": 0.9
+  },
+  {
+    "id": "stone-hit",
+    "family": "Stone (Boulder)",
+    "moment": "landing",
+    "prompt": "A heavy boulder crashing onto stone: rock cracking and debris scattering.",
+    "seconds": 1.0
+  },
+  {
+    "id": "troll-swing",
+    "family": "Large swing (Cave Troll)",
+    "moment": "landing",
+    "prompt": "A huge troll's stone club smashing down onto the ground: a heavy thud, cracking stone, a low rumble.",
+    "seconds": 1.0
+  },
+  {
+    "id": "horn-call",
+    "family": "Rallying",
+    "moment": "release",
+    "prompt": "A short, deep blast of an old war horn, echoing off stone walls.",
+    "seconds": 1.5
+  },
+  {
+    "id": "death-shatter",
+    "family": "Death",
+    "moment": "landing",
+    "prompt": "A small stone statue shattering into shards and crumbling to rubble.",
+    "seconds": 0.8
+  }
+]

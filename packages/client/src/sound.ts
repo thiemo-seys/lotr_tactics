@@ -2,7 +2,7 @@
 // does and what the game shows, how each is made from tones and noise, which music track goes with
 // each step, and the settings. No DOM and no Web Audio, so it can be tested; audio.ts plays it.
 
-import { ownedUnits, type Action, type CombatEvent, type Place, type PlayerView } from '@lotr-tactics/sim';
+import { ownedUnits, type Action, type Place, type PlayerView } from '@lotr-tactics/sim';
 import type { Show } from './flow.js';
 
 /** The interface's sounds. */
@@ -35,7 +35,7 @@ export type Cue =
   | 'coin'
   | 'knockedOut'
   | 'champion'
-  // In fights, for what an ability gives (FIGHT_CUES).
+  // In fights, for what an ability gives (fight-sound.ts).
   | 'heal'
   | 'shield'
   | 'stun'
@@ -480,60 +480,6 @@ function stars(p: PlayerView): [number, number] {
     else if (unit.star === 3) three++;
   }
   return [two, three];
-}
-
-// Sounds in fights
-
-/** The sounds of the heals, shields and statuses abilities give; stun immunity sounds like a buff. */
-export const FIGHT_CUES = {
-  heal: 'heal',
-  shield: 'shield',
-  stun: 'stun',
-  stunImmune: 'buff',
-  untargetable: 'untargetable',
-  slow: 'slow',
-  reduce: 'reduce',
-  buff: 'buff',
-} as const satisfies Record<string, Cue>;
-
-/**
- * The sound of a fight's event, or null. Only what an ability gives sounds: heals, shields and
- * statuses from traits, items, Gifts and the One Ring are silent, and so is everything else for now.
- */
-export function fightCue(event: CombatEvent): Cue | null {
-  switch (event.type) {
-    case 'heal':
-    case 'shield':
-      return event.fromAbility ? FIGHT_CUES[event.type] : null;
-    case 'status':
-      return event.fromAbility ? FIGHT_CUES[event.status] : null;
-    default:
-      return null;
-  }
-}
-
-/**
- * The sounds of the person's fight on screen, as its events come: each sound once in a frame, so an
- * ability that reaches five units, or lowers two resists, sounds once.
- */
-export class FightSounds {
-  private events: readonly CombatEvent[] | null = null;
-  private read = 0;
-
-  /** The fight's events so far, the same list while it plays, or null out of a fight. */
-  hear(events: readonly CombatEvent[] | null): Cue[] {
-    if (events !== this.events) {
-      this.events = events;
-      this.read = 0;
-    }
-    if (events === null) return [];
-    const cues: Cue[] = [];
-    for (; this.read < events.length; this.read++) {
-      const name = fightCue(events[this.read]!);
-      if (name !== null && !cues.includes(name)) cues.push(name);
-    }
-    return cues;
-  }
 }
 
 // Settings

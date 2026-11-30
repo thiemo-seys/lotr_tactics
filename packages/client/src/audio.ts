@@ -1,8 +1,10 @@
 // Plays the play page's sound with Web Audio (docs/game-spec.md section 12, Sound): the interface's
-// sounds, made from the tones in sound.ts, and the music tracks, crossfading between them. What
-// plays when is worked out in sound.ts; this only makes it heard.
+// sounds, made from the tones in sound.ts, the fights' sound files, and the music tracks, crossfading
+// between them. What plays when is worked out in sound.ts and fight-sound.ts; this only makes it heard.
 
 import musicFiles from 'virtual:music';
+import sfxFiles from 'virtual:sfx';
+import { SAMPLES, SAMPLE_GAIN, type FightSound, type Sample } from './fight-sound.js';
 import { CROSSFADE, CUE_GAP, CUES, TRACKS, cueLength, listen, volumeGain, type Cue, type SoundSettings, type Tone, type Track } from './sound.js';
 
 /** A track's state: not asked for yet, loading, ready, or with no file to play. */
@@ -26,7 +28,11 @@ export class SoundSystem {
   private playing: Playing | null = null;
   private wanted: Track | null = null;
   /** When each sound last started, in the context's time, so the same sound can't pile up. */
-  private readonly lastPlayed = new Map<Cue, number>();
+  private readonly lastPlayed = new Map<Cue | Sample, number>();
+  /** The fights' sound files that have loaded. */
+  private readonly samples = new Map<Sample, AudioBuffer>();
+  /** Wind-ups playing, by caster, until their release. */
+  private readonly windups = new Map<number, { readonly source: AudioBufferSourceNode; readonly gain: GainNode }>();
 
   constructor(private settings: SoundSettings) {
     listen((name) => this.play(name));
@@ -76,6 +82,46 @@ export class SoundSystem {
     }
   }
 
+  /** Plays what a fight gives: a synthesised sound, a file, or the end of a wind-up. */
+  fight(sound: FightSound): void {
+    if (sound.kind === 'cue') {
+      this.play(sound.cue);
+      return;
+    }
+    const context = this.context;
+    if (context === null) return;
+    const now = context.currentTime;
+    if (sound.kind === 'stop') {
+      const windup = this.windups.get(sound.caster);
+      if (windup === undefined) return;
+      this.windups.delete(sound.caster);
+      windup.gain.gain.setTargetAtTime(0, now, 0.02);
+      windup.source.stop(now + 0.15);
+      return;
+    }
+    const buffer = this.samples.get(sound.sample);
+    if (buffer === undefined || context.state !== 'running' || this.settings.muted || this.settings.effects === 0) return;
+    const last = this.lastPlayed.get(sound.sample);
+    if (last !== undefined && now - last < CUE_GAP) return;
+    this.lastPlayed.set(sound.sample, now);
+    const source = context.createBufferSource();
+    source.buffer = buffer;
+    // A slightly different pitch each time, so repeats don't sound like a machine.
+    source.playbackRate.value = 0.95 + Math.random() * 0.1;
+    const gain = context.createGain();
+    gain.gain.value = SAMPLE_GAIN[sound.sample] / 100;
+    source.connect(gain).connect(this.effects);
+    source.start(now);
+    source.onended = () => {
+      gain.disconnect();
+      if (sound.caster !== undefined && this.windups.get(sound.caster)?.source === source) this.windups.delete(sound.caster);
+    };
+    if (sound.caster !== undefined) {
+      this.windups.get(sound.caster)?.source.stop();
+      this.windups.set(sound.caster, { source, gain });
+    }
+  }
+
   private start(): void {
     if (this.context !== null) {
       if (this.context.state === 'suspended' && !document.hidden) void this.context.resume();
@@ -92,8 +138,9 @@ export class SoundSystem {
     this.music.connect(this.duck).connect(this.master);
     this.noise = noiseBuffer(context);
     this.set(this.settings);
-    // Both tracks load now, so the first fight's music starts with it.
+    // Both tracks load now, so the first fight's music starts with it, and the fights' sounds too.
     for (const track of TRACKS) this.load(context, track);
+    for (const sample of SAMPLES) this.loadSample(context, sample);
     this.follow();
   }
 
@@ -135,6 +182,20 @@ export class SoundSystem {
     old.gain.gain.linearRampToValueAtTime(0, now + CROSSFADE);
     old.source.stop(now + CROSSFADE + 0.05);
     old.source.onended = () => old.gain.disconnect();
+  }
+
+  private loadSample(context: AudioContext, sample: Sample): void {
+    if (!sfxFiles.includes(sample)) return;
+    fetch(`${import.meta.env.BASE_URL}sfx/${sample}.mp3`)
+      .then((response) => {
+        if (!response.ok) throw new Error(`${response.status}`);
+        return response.arrayBuffer();
+      })
+      .then((data) => context.decodeAudioData(data))
+      .then(
+        (buffer) => this.samples.set(sample, buffer),
+        () => undefined,
+      );
   }
 
   private load(context: AudioContext, track: Track): void {

@@ -272,6 +272,7 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Touch device | A device whose main pointer can't hover and is coarse, such as a phone or a tablet without a trackpad: the play page hides its keys, offers Full screen and starts the 30 fps cap on. A laptop with a touch screen isn't one. | `game-spec.md` 12 |
 | Pawn | A placeholder shape drawn for a unit, monster or summon whose model is missing or still loading. | `viewer-spec.md` 4 |
 | Livery | The colour a unit's, monster's or summon's `team` material is painted, the same on both sides: a unit's faction's or its own, a monster's its own, and a summon's its faction's. | `viewer-spec.md` 4 |
+| Sound family | The group of abilities that share sounds in a fight, such as Bow or Fire: one file each for the wind-up, the release and the landing, where it has them. | `docs/sound-plan.md`; `game-spec.md` 12 |
 
 ---
 

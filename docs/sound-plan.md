@@ -4,9 +4,12 @@ How fights get their sound, what makes a sound and what stays silent, and how th
 
 ## Status
 
-- [x] Synthesised sounds for the heals, shields and statuses an ability gives, in the person's fight on the play page (`FightSounds` in `sound.ts`, from the `fromAbility` of `heal`, `shield` and `status` events, `sim-spec.md` section 14).
+- [x] Synthesised sounds for the heals, shields and statuses an ability gives, in the person's fight on the play page (`FightSounds` in `fight-sound.ts`, from the `fromAbility` of `heal`, `shield` and `status` events, `sim-spec.md` section 14).
+- [x] The module that times sound files to the fight (`fight-sound.ts`), and `audio.ts` playing them.
+- [x] A trial kit of 12 sounds from ElevenLabs' free plan (`packages/client/art/sfx/`): the Bow and Fire families whole, Blade's and Stone's landings, Shadow's and Rallying's releases, a Large swing (also Blunt's landing for now) and a death. The user found them rough; they are a start, to judge in the game.
+- [ ] Better takes, or better prompts, for the trial kit, and files for the families and moments still silent: Light, Wild and Ward, and the wind-ups and releases of Blade, Blunt and Stone.
+- [ ] Big moments, panning, and the Large fighters' own swings.
 - [ ] The two music tracks, from the prompts in `packages/client/art/music/README.md`.
-- [ ] The sound files for abilities, deaths, big moments and Large fighters' basic attacks (Sound files below), and the module that times them to the fight (Timing below).
 - [ ] Signature sounds for the headline abilities.
 
 ## What sounds
@@ -23,7 +26,7 @@ Only what matters makes a sound, so a fight with 16 units doesn't turn into nois
 
 ## Sound families
 
-An ability sounds like its family, unless it has a signature sound of its own. An ability missing from the table sounds like its damage type (physical, magic or true), so a new ability is never silent, as `ABILITY_LOOKS` falls back for its look.
+An ability sounds like its family, unless it has a signature sound of its own. Every ability has a family (`ABILITY_FAMILIES` in `fight-sound.ts`), and a test fails for one that has none, so a new ability is never silent by being left out. Warg bite is Wild.
 
 | Family | Abilities | Wind-up, release, landing |
 |---|---|---|
@@ -52,8 +55,8 @@ A module without the DOM or Web Audio, like `effects.ts`, reads the same events 
 - `packages/client/art/sfx/README.md`, like the music's: a style line at the head of every prompt so the kit sounds like one world, one row per file with its prompt and length limit, what a file needs (mono, trimmed, one loudness, small MP3s), and which tool, plan and date made each.
 - Several takes per prompt, with the pick for each in a `picks.json`, as the item art does.
 - A `pnpm sfx` script that trims, levels and converts the picks into `packages/client/public/sfx/`, and can also generate the takes from the prompts through the tool's API.
-- The page plays a sound only if its file is there, as it does the music, with a synthesised sound for its family meanwhile.
-- **Licence:** commercial use needs a paid plan, and the terms limit sharing the sounds as standalone samples, which a public repository may come close to. Check the current terms before generating, and note the plan.
+- The page plays a sound only if its file is there, as it does the music; a family or moment without one is silent.
+- **Licence:** commercial use needs a paid plan, and the terms limit sharing the sounds as standalone samples. The trial kit was made on the free plan, for personal use: the game is not for profit and isn't shared. Generate again on a paid plan before any release, and note the plan in the README's licence log.
 
 ## Later
 

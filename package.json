@@ -18,7 +18,8 @@
     "balance": "pnpm --filter @lotr-tactics/sim balance",
     "models": "pnpm --filter @lotr-tactics/client models",
     "portraits": "pnpm --filter @lotr-tactics/client portraits",
-    "items": "pnpm --filter @lotr-tactics/client items"
+    "items": "pnpm --filter @lotr-tactics/client items",
+    "sfx": "pnpm --filter @lotr-tactics/client sfx"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
