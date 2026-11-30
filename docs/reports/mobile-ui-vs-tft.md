@@ -6,7 +6,7 @@ A comparison of the play page's compact layout (`docs/game-spec.md` section 12, 
 
 The two layouts are close relatives. Both games keep the board in the middle of the screen. Traits run down the left edge and the other players down the right. A stage tracker sits at the top, and a shop opens over the bottom of the board. The differences are in the details:
 
-1. **Our open shop hides the whole bench.** When the shop drawer is open, all nine bench slots are under it (figure 1). The drawer opens at the start of every planning, so you buy without seeing what you already own. Merges are the exception: a card that would complete one is lit up. TFT also opens its shop by itself each round. Its shop is a strip along the bottom edge, with Buy XP and Reroll inside it.
+1. **Our open shop hides the whole bench.** When the shop drawer is open, all nine bench slots are under it (figure 1). The drawer opens at the start of every planning, so you buy without seeing what you already own. Merges are the exception: a card that would complete one is lit up. TFT's shop also opens by itself each round. Whether it hides TFT's bench as fully is worth checking on a device.
 2. **We show the round as seals, not as numbers.** TFT's tracker reads "3-2". Ours shows the current round as a large seal and the rest of the stage as small seals. The words appear only in a tooltip (figure 4), so on a phone you can't read off which round it is.
 3. **Selling is clearer in our game than in TFT.** While you drag a unit, our whole bottom strip turns into "Sell Háma +1" (figure 3). TFT has been fixing sell zones on mobile in 2026 and has a clearer sell indicator targeted for patch 19.2.
 4. **A Gift offer covers the board, while TFT's augment screen can be minimised.** Our Gift cards are text only, with one reroll for the whole offer (figure 12). TFT's augment cards each have an icon and their own reroll, and the screen has a minimise button so you can keep arranging units behind it.
@@ -19,11 +19,11 @@ The recommendations at the end are ordered by how much they would help.
 ## Method
 
 **This game:**
-- The play page ran offline against 7 bots (`play.html#seed=7`) in Chromium, using Playwright's *iPhone 16 landscape* profile. That profile is 734 × 343 CSS pixels, Safari's room in landscape with its bars showing, with touch and a mobile user agent, captured at 2× (figures 1 to 14). The iPhone 16 is one of the supported phones (`docs/game-spec.md` section 12), and this is the size the spec says to check it at. Figure 15 is the full screen of a home-screen web app, 852 × 393, and figure 16 the smallest supported screen, 568 × 300.
-- All touches were real touch events: taps, long presses and drags.
+- The play page ran offline against 7 bots (`play.html#seed=7`) in Chromium, using Playwright's *iPhone 16 landscape* profile. That profile is 734 × 343 CSS pixels, Safari's room in landscape with its bars showing, with touch and a mobile user agent, captured at 2× (figures 1 to 13). The iPhone 16 is one of the supported phones (`docs/game-spec.md` section 12), and this is the size the spec says to check it at. Figure 14 is the full screen of a home-screen web app, 852 × 393, and figure 15 the smallest supported screen, 568 × 300.
+- All touches were real touch events: taps and drags.
 - Chromium doesn't emulate the notch, so the safe-area insets are 0 here. On a real iPhone the left and right columns move in by the inset.
 - WebKit isn't installed in this environment, so this is not Safari's renderer.
-- The planning, Council and Gift timers were lengthened in a local copy of `packages/server/src/config.ts` so that each screen stayed up long enough to capture. That's why the timers in the screenshots read in the hundreds of seconds. Nothing else was changed, and the change isn't committed.
+- The planning, Council and Gift timers were lengthened in the copy of `packages/server/src/config.ts` that the browser loaded, so that each screen stayed up long enough to capture. That's why the timers in the screenshots read in the hundreds of seconds. Nothing else was changed, and nothing of it is committed.
 
 **TFT:**
 - TFT is a native app, and there's no phone in this environment to run it on. I haven't put TFT's screenshots in this repository.
@@ -61,7 +61,7 @@ The schematics below use the same colours for the same jobs:
 | Fight controls | None (live multiplayer). | Speed and Skip. |
 | Damage | A sword icon opens the combat stats; mobile also has a combat recap. | A meter handle at the foot of the left column opens a drawer. |
 | Camera | Essentially fixed; pinch to zoom *(source: fan wiki, 2020)*. | One finger off the units turns it; two fingers pinch and pan; a double tap resets. |
-| Orientation | Landscape only. | Landscape only, with a cover screen in portrait (figure 17). |
+| Orientation | Landscape only. | Landscape only, with a cover screen in portrait (figure 16). |
 
 ## Walkthrough
 
@@ -71,7 +71,7 @@ The schematics below use the same colours for the same jobs:
 
 *Figure 1. Round 1-1 with the shop drawer open.* The drawer covers the bottom third of the board, and the bench is entirely beneath it. The five cards are large: portrait, cost gem, name and trait icons. The strip below holds the level, gold, the timer with Ready, Buy XP (greyed out), Reroll and the Shop button.
 
-TFT's mobile shop also opens on its own at the start of every round (Riot's mobile announcement). Riot's *Follow the Fix* lists two open mobile issues: "owned champions are easy to miss in the shop" and "the Planning banner covers the mobile shop". Our cards do mark a merge (figure 4), which helps with the first. Nothing on our card says how many copies you already own short of a merge.
+TFT's mobile shop also opens on its own at the start of every round (Riot's mobile announcement). Riot's *Follow the Fix* lists two open mobile issues: "owned champions are easy to miss in the shop" and "the Planning banner covers the mobile shop". Our cards do mark a merge (figures 1b and 4), which helps with the first. Nothing on our card says how many copies you already own short of a merge.
 
 ![Figure 1b. A card that would merge](../screenshots/mobile-vs-tft/02b-merge-hint.webp)
 
@@ -109,7 +109,7 @@ TFT's "3-2" is easier to read than our seals. On our page, the seals' meaning is
 
 ![Figure 7. A unit's card](../screenshots/mobile-vs-tft/07-unit-card.webp)
 
-*Figure 7. A tap on a unit shows its card.* The card holds its stats, ability and traits, placed beside the unit. In TFT a press on a champion opens its info panel at the side of the screen *(unconfirmed on mobile)*.
+*Figure 7. A tap on Háma on the bench shows his card,* beside him. The card holds his role, traits, stats, ability with its mana bar and star-level numbers. It takes about half the screen's width and most of its height, which the spec allows for the compact layout. It stays until the next tap. In TFT a press on a champion opens its info panel at the side of the screen *(unconfirmed on mobile)*.
 
 ![Figure 8. Trait tooltip](../screenshots/mobile-vs-tft/08-trait-tip.webp)
 
@@ -129,7 +129,7 @@ TFT's "3-2" is easier to read than our seals. On our page, the seals' meaning is
 
 ![Figure 11. The damage meter on a phone](../screenshots/mobile-vs-tft/11-fight-meter.webp)
 
-*Figure 11. The damage meter's drawer, opened from the left column.* TFT opens its combat stats from a sword icon. They show your team first and expand to the enemy's.
+*Figure 11. The damage meter's drawer, opened from the blade button in the left column,* over the left of the board, with Dealt, Taken and Healing tabs. TFT opens its combat stats from a sword icon. They show your team first and expand to the enemy's.
 
 ### Gifts of Lothlórien and the Council
 
@@ -146,25 +146,19 @@ Our cards have no art, so the three choices read alike at a glance.
 
 *Figure 13. The Council at 2-4, on your turn.* Nine options fit without scrolling. Each shows its cost, name, trait icons and the item it brings, and the bot that took it. The traits, the players and the bench stay in view. The same countdown, 292, appears twice: in the panel's header and on the strip. One of them could go. TFT's equivalent, the carousel (Shared Draft), is played on the board: you walk your Little Legend to a champion. Ours is a panel, which is faster to read and easier on a small screen. It loses the carousel's spectacle and the race between players.
 
-### Round results
-
-![Figure 14. Round results](../screenshots/mobile-vs-tft/14-results.webp)
-
-*Figure 14. A round's results, between the top bar and the strip.* TFT has no separate results panel between rounds. The HP change shows in the player list, and mobile has a combat recap.
-
 ### Other screen sizes
 
-![Figure 15. Full screen on iPhone 16](../screenshots/mobile-vs-tft/15-fullscreen-852x393.webp)
+![Figure 14. Full screen on iPhone 16](../screenshots/mobile-vs-tft/14-fullscreen-852x393.webp)
 
-*Figure 15. The same page at 852 × 393, as a home-screen web app with no Safari bars.* iPhone Safari has no Fullscreen API for pages, so this size needs the home-screen install. TFT always has the full screen. In Safari the page loses 50 pixels of height to the bars, about 13% of the height.
+*Figure 14. The same page at 852 × 393, as a home-screen web app with no Safari bars.* iPhone Safari has no Fullscreen API for pages, so this size needs the home-screen install. TFT always has the full screen. In Safari the page loses 50 pixels of height to the bars, about 13% of the height.
 
-![Figure 16. The smallest supported screen](../screenshots/mobile-vs-tft/16-smallest-568x300.webp)
+![Figure 15. The smallest supported screen](../screenshots/mobile-vs-tft/15-smallest-568x300.webp)
 
-*Figure 16. The smallest supported screen, 568 × 300.*
+*Figure 15. The smallest supported screen, 568 × 300.*
 
-![Figure 17. Portrait cover](../screenshots/mobile-vs-tft/17-portrait.webp)
+![Figure 16. Portrait cover](../screenshots/mobile-vs-tft/16-portrait.webp)
 
-*Figure 17. Held upright, the page shows a cover asking you to turn the phone.* TFT is landscape only too.
+*Figure 16. Held upright, the page shows a cover asking you to turn the phone.* TFT is landscape only too.
 
 ## Recommendations
 
