@@ -2,6 +2,24 @@
 
 A comparison of the play page's compact layout (`docs/game-spec.md` section 12, Phones and tablets) with Teamfight Tactics' mobile app, made on 30 November 2026 from `main` at `45f2969`. The screenshots are of this game on an emulated iPhone 16. TFT appears only as a schematic, for the reasons given under Method.
 
+## Status
+
+The compact layout has since taken up recommendations 1 to 7 (`docs/game-spec.md` section 12, Phones and tablets; `docs/viewer-spec.md` section 3):
+1. In planning the camera frames the near half and the bench. While the shop's drawer is open, they sit above it on screens at least about 340 pixels tall, the iPhone 16 in Safari among them, so the bench shows while you shop. Below that, the drawer still covers the bench.
+2. The stage tracker writes the round, such as "2-4".
+3. The Gift offer has a Hide button and a "Choose a Gift" button to bring it back.
+4. One finger has to move 24 pixels before it turns the camera, and a "Reset view" button appears once the camera has moved.
+5. A card you can't afford says "No gold".
+6. The Council's countdown is on the strip only.
+7. Units are drawn bigger in planning with the drawer shut. This is limited by the bench's width, so the gain is small.
+
+Not done:
+- a reroll for each Gift: that is a rule change for `docs/design.md`;
+- an icon for each Gift: that is art work;
+- recommendation 8, checking on real devices.
+
+The screenshots below show the layout as it was before these changes.
+
 ## Summary
 
 The two layouts are close relatives. Both games keep the board in the middle of the screen. Traits run down the left edge and the other players down the right. A stage tracker sits at the top, and a shop opens over the bottom of the board. The differences are in the details:
