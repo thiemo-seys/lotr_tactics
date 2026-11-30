@@ -59,6 +59,51 @@ describe('the shop drawer', () => {
     expect(drawer.open).toBe(true);
   });
 
+  it('shuts when the fight starts, and can be opened again during it', () => {
+    const drawer = new ShopDrawer();
+    drawer.step('2-1');
+    expect(drawer.open).toBe(true);
+    // Planning ends and the fight starts with the drawer left open: it shuts.
+    drawer.step(null);
+    expect(drawer.open).toBe(false);
+    // The person opens it to buy while the fight plays; it stays open.
+    drawer.toggle();
+    drawer.step(null);
+    expect(drawer.open).toBe(true);
+    // The next planning step opens it as ever.
+    drawer.close();
+    drawer.step('2-2');
+    expect(drawer.open).toBe(true);
+  });
+
+  it('stays shut while a Gift offer or a Council is up, and opens once the Gift is chosen', () => {
+    const drawer = new ShopDrawer();
+    // A planning step that starts with a Gift offer.
+    drawer.step('2-1', true);
+    expect(drawer.open).toBe(false);
+    expect(drawer.held).toBe(true);
+    // Its button does nothing while the offer is up.
+    drawer.toggle();
+    drawer.step('2-1', true);
+    expect(drawer.open).toBe(false);
+    // The Gift chosen, the drawer opens, once, and its button works again.
+    drawer.step('2-1', false);
+    expect(drawer.open).toBe(true);
+    expect(drawer.held).toBe(false);
+    drawer.toggle();
+    drawer.step('2-1', false);
+    expect(drawer.open).toBe(false);
+    // A Council, outside planning: shut, even if it was open.
+    drawer.toggle();
+    drawer.step(null, true);
+    expect(drawer.open).toBe(false);
+    drawer.toggle();
+    expect(drawer.open).toBe(false);
+    // Planning after the Council opens it.
+    drawer.step('2-5', false);
+    expect(drawer.open).toBe(true);
+  });
+
   it('opens and closes on its button, and closes on a tap on the board or a unit to sell', () => {
     const drawer = new ShopDrawer();
     drawer.step(null);

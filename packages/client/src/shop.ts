@@ -46,22 +46,41 @@ export function saleOffer(unit: { readonly unitId: UnitId; readonly star: Star }
  * Whether the compact layout's shop drawer is open (docs/game-spec.md section 12, Phones and
  * tablets): it opens at the start of each planning step and stays open while the person buys; its
  * Shop button opens and closes it, and a tap on the board or picking up a unit that can be sold
- * closes it, when the strip it opens from becomes the place to sell the unit.
+ * closes it, when the strip it opens from becomes the place to sell the unit. It shuts when planning
+ * ends and the fight starts, and stays shut while a Gift offer or a Council is up, opening once the
+ * Gift is chosen if the planning step began under the offer.
  */
 export class ShopDrawer {
   open = false;
+  /** Whether a Gift offer or a Council is up, which keeps the drawer shut and its button from opening it. */
+  held = false;
   /** The planning step last seen, by its round, or null outside planning. */
   private planning: string | null = null;
+  /** Whether the drawer opens once the offer it is held shut for is dealt with. */
+  private due = false;
 
-  /** Follows the page's step: `planning` names the planning step on screen by its round, or is null outside planning. A new one opens the drawer. */
-  step(planning: string | null): void {
-    if (planning !== null && planning !== this.planning) this.open = true;
+  /**
+   * Follows the page's step: `planning` names the planning step on screen by its round, or is null
+   * outside planning; `offer` is whether a Gift offer or a Council is up. A new planning step opens
+   * the drawer, once no offer is up; the end of one shuts it.
+   */
+  step(planning: string | null, offer = false): void {
+    if (planning !== this.planning) {
+      this.due = planning !== null;
+      if (planning === null) this.open = false;
+    }
     this.planning = planning;
+    this.held = offer;
+    if (offer) this.open = false;
+    else if (this.due) {
+      this.open = true;
+      this.due = false;
+    }
   }
 
-  /** The Shop button. */
+  /** The Shop button, which does nothing while an offer is up. */
   toggle(): void {
-    this.open = !this.open;
+    if (!this.held) this.open = !this.open;
   }
 
   /** A tap on the board, or a unit that can be sold picked up. */

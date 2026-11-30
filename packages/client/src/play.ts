@@ -30,7 +30,7 @@ import { LoadingScreen } from './ui/loading-screen.js';
 import { MeterPanel } from './ui/meter.js';
 import { preloadImages } from './ui/preload.js';
 import { soundControls } from './ui/sound-panel.js';
-import { blockDisabledClicks, fillIcons, isEnabled, setText, show, toggle } from './ui/dom.js';
+import { blockDisabledClicks, fillIcons, isEnabled, setEnabled, setText, show, toggle } from './ui/dom.js';
 import { fighterTip, ownedUnitTip } from './tips.js';
 import { tipCard } from './ui/tip-card.js';
 import { hoverUnits } from './ui/unit-hover.js';
@@ -343,9 +343,12 @@ function render(now: number): void {
   // Out of a game only, so the top bar keeps one row and its height in a fight; and the fight
   // viewer is a desktop tool, so not in the compact layout.
   show(element('to-viewer'), !inGame && !layout.shape.compact);
-  // The compact layout's drawer: open at the start of each planning step, shut while a unit that
-  // can be sold is dragged, when the strip it opens from is where to sell it.
-  drawer.step(planning ? `${flow.shownRound().stage}-${flow.shownRound().round}` : null);
+  // The compact layout's drawer: open at the start of each planning step and shut when the fight
+  // starts, shut while a Gift offer or a Council is up, and while a unit that can be sold is
+  // dragged, when the strip it opens from is where to sell it.
+  const offer = step.kind === 'council' || (inGame && planning && flow.state!.me.giftOffer !== null);
+  drawer.step(planning ? `${flow.shownRound().stage}-${flow.shownRound().round}` : null, offer);
+  setEnabled(shopToggle, !drawer.held);
   if (drag.selling) drawer.close();
   const drawerOpen = shopping && drawer.open;
   toggle(shop.bar, 'drawer-open', drawerOpen);
