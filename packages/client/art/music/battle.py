@@ -1,4 +1,4 @@
-"""The battle track, composed as a score and rendered with FluidSynth.
+"""The battle track: variant 1, a handheld-battle loop in Middle-earth colours.
 
 A looping battle theme in the manner of the old handheld monster-battle games: fast, short
 four-bar phrases, a catchy hook that keeps coming back, a driving bass, and a loop of about a
@@ -7,31 +7,15 @@ timpani, a fiddle, a piccolo for the whistle. D minor, with A major as the domin
 
     python3 packages/client/art/music/battle.py [out.mp3]
 
-Writes the score as MIDI, renders it with FluidSynth and the FluidR3 General MIDI soundfont
-(MIT licence), cuts one seamless pass out of the middle of three so the reverb tail of the end
-rings into the start, evens the loudness to -16 LUFS and encodes an MP3 with ffmpeg. Needs
-`fluidsynth`, `ffmpeg` and the soundfont (Debian and Ubuntu: `apt-get install fluidsynth
-fluid-soundfont-gm ffmpeg`). Python's standard library only; the humanising is seeded, so the
-same script gives the same file.
+Rendered by `score.py`, which says what it needs.
 """
 
-import json
-import random
-import re
-import struct
-import subprocess
 import sys
-import tempfile
-from pathlib import Path
+
+from score import CRASH, KICK, MUSIC, SNARE, TOM_HIGH, TOM_LOW, TOM_MID, Score, pitch, render
 
 BPM = 152
 BARS = 40
-PPQ = 480
-STEP = PPQ // 4  # one sixteenth
-BAR = STEP * 16
-RATE = 44100
-SOUNDFONT = '/usr/share/sounds/sf2/FluidR3_GM.sf2'
-OUT = Path(__file__).resolve().parents[2] / 'public' / 'music' / 'battle.mp3'
 
 # Channel, General MIDI program (0-based), pan (0 left, 64 centre, 127 right), reverb send.
 PARTS = {
@@ -46,72 +30,6 @@ PARTS = {
     'timpani': (8, 47, 64, 50),
     'drums': (9, 48, 64, 40),  # the orchestral kit
 }
-
-NOTE = re.compile(r'([A-G])(#|b)?(-?\d)')
-SEMITONE = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}
-
-
-def pitch(name):
-    """MIDI note number of a note name such as 'D4', 'Bb3' or 'C#5' (C4 = 60)."""
-    m = NOTE.fullmatch(name)
-    if m is None:
-        raise ValueError(name)
-    letter, accidental, octave = m.groups()
-    shift = {'#': 1, 'b': -1}.get(accidental, 0)
-    return 12 * (int(octave) + 1) + SEMITONE[letter] + shift
-
-
-class Score:
-    def __init__(self, seed=7):
-        self.events = []  # (tick, order, bytes): order puts note-offs before note-ons
-        self.rand = random.Random(seed)
-
-    def note(self, part, name, start, length, velocity, gate=0.9, jitter=True):
-        """A note `length` sixteenths long from `start`, in sixteenths from the top."""
-        channel = PARTS[part][0]
-        key = pitch(name) if isinstance(name, str) else name
-        on = start * STEP
-        off = on + max(1, int(length * STEP * gate))
-        if jitter:
-            on += self.rand.randint(0, 6)
-            velocity += self.rand.randint(-6, 6)
-        velocity = max(1, min(127, velocity))
-        self.events.append((on, 1, bytes([0x90 | channel, key, velocity])))
-        self.events.append((off, 0, bytes([0x80 | channel, key, 0])))
-
-    def phrase(self, part, bar, notes, velocity, octave=0, gate=0.9):
-        """Notes as (name, start, length) in sixteenths within the bar, shifted by `octave`."""
-        for name, start, length in notes:
-            self.note(part, pitch(name) + 12 * octave, bar * 16 + start, length, velocity, gate)
-
-    def midi(self):
-        """The score as a type 0 standard MIDI file."""
-        head = []
-        tempo = round(60_000_000 / BPM)
-        head.append((0, 0, b'\xff\x51\x03' + tempo.to_bytes(3, 'big')))
-        for channel, program, pan, reverb in PARTS.values():
-            head.append((0, 0, bytes([0xC0 | channel, program])))
-            head.append((0, 0, bytes([0xB0 | channel, 10, pan])))
-            head.append((0, 0, bytes([0xB0 | channel, 91, reverb])))
-            head.append((0, 0, bytes([0xB0 | channel, 93, 0])))
-        events = head + sorted(self.events, key=lambda e: (e[0], e[1]))
-        track = bytearray()
-        last = 0
-        for tick, _, data in events:
-            track += varlen(tick - last) + data
-            last = tick
-        track += varlen(0) + b'\xff\x2f\x00'
-        return b'MThd' + struct.pack('>IHHH', 6, 0, 1, PPQ) + b'MTrk' + struct.pack('>I', len(track)) + track
-
-
-def varlen(value):
-    out = [value & 0x7F]
-    value >>= 7
-    while value:
-        out.append(0x80 | (value & 0x7F))
-        value >>= 7
-    return bytes(reversed(out))
-
 
 # --- The music --------------------------------------------------------------------------------
 
@@ -181,10 +99,6 @@ BUILD = [
 # The piccolo's run up into the return of the hook, over the last two bars of the build.
 RUN = ['A4', 'Bb4', 'C#5', 'D5', 'E5', 'F5', 'G5', 'A5', 'Bb5', 'C#6', 'D6', 'E6', 'F6', 'E6', 'D6', 'C#6']
 
-# Drum kit notes (General MIDI): concert bass drum, concert snare, crash, toms.
-KICK, SNARE, CRASH, TOM_LOW, TOM_MID, TOM_HIGH = 35, 38, 49, 41, 45, 48
-
-
 def chord_bar(score, bar, chord, section):
     """Bass, ostinato, timpani and drums for one bar."""
     root, tones = CHORDS[chord]
@@ -253,7 +167,7 @@ def fill(score, bar):
 
 
 def compose():
-    score = Score()
+    score = Score(PARTS, BPM, BARS)
     bar = 0
     # A: the hook on the horns, plain.
     for i, chord in enumerate(HOOK_CHORDS):
@@ -302,44 +216,8 @@ def compose():
     return score
 
 
-def looped(score, times):
-    """The score played `times` times end to end."""
-    out = Score()
-    length = BARS * BAR
-    for n in range(times):
-        out.events += [(tick + n * length, order, data) for tick, order, data in score.events]
-    return out
-
-
-def run(*args):
-    subprocess.run(args, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
-
-
 def main():
-    out = Path(sys.argv[1]) if len(sys.argv) > 1 else OUT
-    out.parent.mkdir(parents=True, exist_ok=True)
-    score = compose()
-    with tempfile.TemporaryDirectory() as tmp:
-        tmp = Path(tmp)
-        mid, wav, cut = tmp / 'battle.mid', tmp / 'battle.wav', tmp / 'cut.wav'
-        mid.write_bytes(looped(score, 3).midi())
-        run('fluidsynth', '-ni', '-q', '-g', '0.6', '-r', str(RATE),
-            '-o', 'synth.reverb.room-size=0.55', '-o', 'synth.reverb.level=0.6',
-            '-o', 'synth.chorus.active=0', '-F', str(wav), SOUNDFONT, str(mid))
-        # One pass from the middle, cut to the sample, so the end rings on into the start.
-        pass_samples = round(BARS * 4 * 60 / BPM * RATE)
-        run('ffmpeg', '-y', '-i', str(wav), '-af',
-            f'atrim=start_sample={pass_samples}:end_sample={2 * pass_samples},asetpts=N/SR/TB', str(cut))
-        # Measure, then even the loudness to -16 LUFS in one linear gain.
-        probe = subprocess.run(
-            ['ffmpeg', '-i', str(cut), '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json', '-f', 'null', '-'],
-            check=True, capture_output=True, text=True).stderr
-        m = json.loads(probe[probe.rindex('{'):probe.rindex('}') + 1])
-        norm = (f"loudnorm=I=-16:TP=-1.5:LRA=11:linear=true:measured_I={m['input_i']}:"
-                f"measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}")
-        run('ffmpeg', '-y', '-i', str(cut), '-af', f'{norm},aresample={RATE}',
-            '-c:a', 'libmp3lame', '-b:a', '160k', '-ar', str(RATE), str(out))
-    print(f'{out} ({pass_samples / RATE:.1f} s)')
+    render(compose(), sys.argv[1] if len(sys.argv) > 1 else MUSIC / 'battle.mp3')
 
 
 if __name__ == '__main__':
