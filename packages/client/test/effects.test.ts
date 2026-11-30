@@ -65,7 +65,7 @@ function withDeath(unit: number, tick: number): (fight: Combat) => Combat {
 
 const mark = (): MarkState => ({ fill: 0, edge: 0 });
 const flight = (): MissileState => ({ fromX: 0, fromZ: 0, toX: 0, toZ: 0, share: 0 });
-const hitState = (): HitState => ({ flash: 0, x: 0, z: 0, squash: 0, ripple: 0 });
+const hitState = (): HitState => ({ x: 0, z: 0, squash: 0, ripple: 0 });
 
 describe('ability looks', () => {
   it('has a colour for every unit’s and monster’s ability, and a projectile for those it looses or lobs', () => {
@@ -563,7 +563,7 @@ describe('impact', () => {
 });
 
 describe('hits', () => {
-  it('flashes, pushes and squashes the target, and holds then drains its lost health', () => {
+  it('pushes and squashes the target without flashing it, and holds then drains its lost health', () => {
     const { p, fx } = fight('duel', 'duel', 1);
     let hit: DamageEvent | undefined;
     while (hit === undefined) {
@@ -572,10 +572,9 @@ describe('hits', () => {
     }
     const { target, tick } = hit;
     const lost = hit.amount - hit.absorbed;
-    const out = hitState();
-    fx.hitInto(out, target, tick);
-    expect(out.flash).toBe(1);
-    expect(fx.hitInto(hitState(), target, tick + 4).flash).toBe(0);
+    // No white flash: a hit leaves a unit's look as it was (viewer-spec section 5, Hit).
+    expect(fx.hitInto(hitState(), target, tick)).not.toHaveProperty('flash');
+    expect(EFFECTS.hit).not.toHaveProperty('flashIntensity');
     // Pushed 0.22 away at its furthest, and back over 6 ticks.
     const pushes = [1, 1.5, 2, 3].map((dt) => {
       const s = fx.hitInto(hitState(), target, tick + dt);
@@ -594,40 +593,6 @@ describe('hits', () => {
     expect(fx.drain(target, tick + 0.2 * T)).toBe(lost);
     expect(fx.drain(target, tick + (0.25 + 0.175) * T)).toBeCloseTo(lost / 2, 6);
     expect(fx.drain(target, tick + 0.6 * T)).toBe(0);
-  });
-
-  it('flashes a unit hit again while it still flashes only part of the way, so a volley doesn’t keep it white', () => {
-    // Legolas's Flurry: 5 arrows into one unit, hitGap ticks apart.
-    const { p, fx } = fight('tanks', 'archers', 1);
-    const cast = toCast(p, fx, 'Flurry');
-    const aim = cast.aims[0]!;
-    const target = aim.units[0]!.unit;
-    const first = aim.units[0]!.landTick;
-    const last = first + (aim.hits - 1) * aim.hitGap;
-    stepTo(p, fx, last + 1);
-    const hits = fx.hits.filter((h) => h.target === target && h.source === cast.unit);
-    expect(hits.length).toBe(aim.hits);
-    // Each arrow after the first flashes it only as far as the share of the recovery time since the last hit.
-    for (const h of hits.slice(1)) expect(h.flash).toBeLessThanOrEqual(aim.hitGap / (EFFECTS.hit.flashRecover * T) + 1e-9);
-    // Through the volley, after the first arrow's flash, it never sits at the peak: the strongest of the flashes, not their sum.
-    let most = 0;
-    let total = 0;
-    let samples = 0;
-    for (let t = first + EFFECTS.hit.flashSeconds * T; t <= last + EFFECTS.hit.flashSeconds * T; t += 0.25) {
-      const flash = fx.hitInto(hitState(), target, t).flash;
-      most = Math.max(most, flash);
-      total += flash;
-      samples++;
-    }
-    expect(most).toBeLessThan(0.5);
-    expect(total / samples).toBeLessThan(0.2);
-    // A hit once the unit has recovered flashes it fully again.
-    expect(fx.hitInto(hitState(), target, first).flash).toBe(1);
-  });
-
-  it('flashes white at most at an intensity that leaves the model’s shading and livery showing', () => {
-    expect(EFFECTS.hit.flashIntensity).toBeGreaterThanOrEqual(0.4);
-    expect(EFFECTS.hit.flashIntensity).toBeLessThanOrEqual(0.6);
   });
 
   it('pops numbers in from 1.7 times their size to their size over 4 ticks', () => {
@@ -698,7 +663,7 @@ describe('big moments', () => {
     const target = fx.hitStops.find((s) => s.units[0] === cast.unit)!.units[1]!;
     const out = fx.hitInto(hitState(), target, land + 1);
     expect(out.squash).toBe(0);
-    expect(out.flash).toBeGreaterThan(0);
+    expect(Math.hypot(out.x, out.z)).toBeGreaterThan(0);
     expect(fx.marks.length).toBeGreaterThan(0);
     expect(fx.bursts.length).toBeGreaterThan(0);
   });
