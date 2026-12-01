@@ -1106,8 +1106,9 @@ export class FightScene {
         const pose = fightPoseInto(this.pose, playback, id, animator.lengths, effects.poseTime(id), still);
         animator.pose(pose);
         // A winner's label rises as `victory` fades in, ahead of the weapon it raises, if it doesn't
-        // clear it already.
+        // clear it already, and comes down as idle fades in over it.
         if (pose.clip === 'victory') labelHeight += body.labelRise * pose.weight;
+        else if (pose.fromClip === 'victory') labelHeight += body.labelRise * (1 - pose.weight);
       }
       view.label.position.y = labelHeight;
 

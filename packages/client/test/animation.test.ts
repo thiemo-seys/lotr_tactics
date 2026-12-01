@@ -10,7 +10,7 @@ import {
   type Star,
 } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
-import { CLIPS, FADE_TICKS, clipsNeeded, fightFacing, fightPose, planningPose, sinkDelay, type ClipLengths, type ClipName, type Pose } from '../src/animation.js';
+import { CLIPS, FADE_TICKS, VICTORY_GAP_TICKS, VICTORY_HOLD_TICKS, VICTORY_STAGGER_TICKS, clipsNeeded, fightFacing, fightPose, planningPose, sinkDelay, victoryGap, type ClipLengths, type ClipName, type Pose } from '../src/animation.js';
 import { Effects } from '../src/effects.js';
 import { EFFECTS } from '../src/look.js';
 import { PRESETS } from '../src/boards.js';
@@ -897,6 +897,42 @@ describe('victory', () => {
     expectPlaying(pose(p, 1, 410), 'death', 0.4);
   });
 
+  it('holds its last frame a moment, gives way to idle, and comes back after its gap, round and round', () => {
+    const p = sauronSweeps();
+    expect(endOf(p)).toEqual({ tick: 405, outcome: 'B' });
+    expect([VICTORY_HOLD_TICKS, VICTORY_GAP_TICKS, VICTORY_STAGGER_TICKS]).toEqual([36, 240, 9]);
+    // The second Gimli (id 2) idles 240 + (14 mod 10) × 9 = 276 ticks between victories. His 15-tick victory and its
+    // 36-tick hold show for 51 ticks, from 405 until 456, so a round lasts 327 ticks.
+    expect(victoryGap(2)).toBe(276);
+    expectPlaying(pose(p, 2, 455.5), 'victory', 0.5);
+    // Idle fades in over the held victory from 456, running on as it always does: 2 × 0.37 = 0.74 s ahead.
+    const idle = (t: number): number => (t / 30 + 0.74) % 2.4;
+    expectFading(pose(p, 2, 457), 'idle', idle(457), 'victory', 0.5, 1 / 3);
+    expectPlaying(pose(p, 2, 600), 'idle', idle(600));
+    expectPlaying(pose(p, 2, 731.5), 'idle', idle(731.5));
+    // The victory comes back on 732, fading in over idle, from its start.
+    expectFading(pose(p, 2, 733), 'victory', 1 / 30, 'idle', idle(733), 1 / 3);
+    expectPlaying(pose(p, 2, 740), 'victory', 8 / 30);
+    expectPlaying(pose(p, 2, 782.5), 'victory', 0.5);
+    expectFading(pose(p, 2, 784), 'idle', idle(784), 'victory', 0.5, 1 / 3);
+    // And again on 1059.
+    expectPlaying(pose(p, 2, 1058), 'idle', idle(1058));
+    expectPlaying(pose(p, 2, 1062), 'victory', 3 / 30);
+  });
+
+  it('comes back at a different time for each winner', () => {
+    const gaps = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(victoryGap);
+    expect(new Set(gaps).size).toBe(10);
+    expect(Math.min(...gaps)).toBe(VICTORY_GAP_TICKS);
+    expect(Math.max(...gaps)).toBe(VICTORY_GAP_TICKS + 9 * VICTORY_STAGGER_TICKS);
+  });
+
+  it('plays once and holds with reduced motion', () => {
+    const p = sauronSweeps();
+    expectPlaying(pose(p, 2, 500, true), 'victory', 0.5);
+    expectPlaying(pose(p, 2, 740, true), 'victory', 0.5);
+  });
+
   it('comes before a stun', () => {
     const p = presets('rings', 'traits', 20);
     // With seed 20, team A's Gimli (id 0) is stunned by team B's Gandalf (id 13) on 438 until 498, well after his last
@@ -1038,11 +1074,11 @@ describe('display time', () => {
         live.advance(1 / 60);
         expect(poses(live)).toEqual(before);
         live.step();
-        seen.push({ time: live.time, poses: poses(live) });
+        seen.push({ time: live.poseTime, poses: poses(live) });
         live.playing = true;
       }
       live.advance(1 / 60);
-      seen.push({ time: live.time, poses: poses(live) });
+      seen.push({ time: live.poseTime, poses: poses(live) });
     }
     expect(live.combat.isOver()).toBe(true);
     // Other playbacks, run to the end at once and only then asked, give the same answers: about every one of those

@@ -3,8 +3,9 @@
 // events. A pose depends only on the time and the events up to it, so pausing, single steps and the
 // speed control move animation as they move everything else, the frame rate changes nothing, and any
 // earlier time gives the pose it gave then. The time is the playback's pose time, which is display
-// time until the fight's afterglow ends and runs on after it, so the winners' victory plays out. No
-// Three.js and no DOM, so it can be tested.
+// time until the fight's afterglow ends and runs on after it, so the winners' victory plays out, holds
+// its last frame a moment, gives way to idle and comes back now and then. No Three.js and no DOM, so it
+// can be tested.
 
 import { TICKS_PER_SECOND } from '@lotr-tactics/sim';
 import { facing, type MutablePoint, type Playback, type StepRecord, type UnitHistory } from './playback.js';
@@ -63,6 +64,23 @@ export interface PoseBuffer {
 /** How much further on each unit's idle is, in seconds per id, so units don't breathe together. */
 const IDLE_STAGGER = 0.37;
 
+/** How long a winner holds the last frame of its victory before it gives way to idle, in ticks. */
+export const VICTORY_HOLD_TICKS = 36;
+
+/** How long a winner idles before its victory comes back, in ticks, before its own stagger. */
+export const VICTORY_GAP_TICKS = 240;
+
+/** How much longer each winner idles than the base gap, in ticks per step of its stagger (0 to 9 steps). */
+export const VICTORY_STAGGER_TICKS = 9;
+
+/**
+ * How long a winner idles between its victories, in ticks: the base gap and a stagger from its id, so
+ * the winners don't cheer together.
+ */
+export function victoryGap(unit: number): number {
+  return VICTORY_GAP_TICKS + ((unit * 7) % 10) * VICTORY_STAGGER_TICKS;
+}
+
 /** How much faster than its own pace a dash or charge plays `move`, from the start of the clip. */
 const DASH_PACE = 2;
 
@@ -100,7 +118,9 @@ export function fightPoseInto(
   // The winners are the living units of the winning team: a dead one plays its death first.
   const won = ended !== null && ended.outcome === history.team ? ended.tick : null;
   const idleOffset = IDLE_STAGGER * unit;
-  const now = classify(current, history, won, lengths, time, false);
+  // With reduced motion a victory plays once and holds, without coming back.
+  const gap = still ? Infinity : victoryGap(unit);
+  const now = classify(current, history, won, gap, lengths, time, false);
   out.clip = now.clip;
   out.time = timeInto(now, time, lengths, idleOffset, still);
   out.fromClip = null;
@@ -110,7 +130,7 @@ export function fightPoseInto(
   if (into < FADE_TICKS && !cutsIn(now)) {
     // A new clip fades in over the one before, which carries on as it would have. The same clip
     // starting again, a step following a step or a stun carried on, cuts without a fade.
-    const before = classify(previous, history, won, lengths, now.shown, true);
+    const before = classify(previous, history, won, gap, lengths, now.shown, true);
     if (before.clip !== now.clip) {
       out.fromClip = before.clip;
       out.fromTime = timeInto(before, time, lengths, idleOffset, still);
@@ -179,12 +199,13 @@ function cutsIn(segment: Segment): boolean {
  * applies. With `just` it is what played just before `t`, which a fade carries on from: what
  * started before `t`, and what lasted until `t` or later.
  */
-function classify(out: Segment, history: UnitHistory, won: number | null, lengths: ClipLengths, t: number, just: boolean): Segment {
+function classify(out: Segment, history: UnitHistory, won: number | null, gap: number, lengths: ClipLengths, t: number, just: boolean): Segment {
   // 1. Dead.
   const { death } = history;
   if (death !== null && started(death, t, just)) return set(out, 'death', false, death, death, death);
-  // 2. Won.
-  if (won !== null && started(won, t, just)) return set(out, 'victory', false, won, won, won);
+  // 2. Won: victory from the end, held on its last frame for a moment, then idle for `gap` ticks, and
+  // round again; with no gap, victory once and held.
+  if (won !== null && started(won, t, just)) return winning(out, won, gap, lengths, t, just);
 
   const action = latest(history.actions, t, just);
   const actionClip = action?.cast === true ? 'cast' : 'attack';
@@ -226,6 +247,19 @@ function classify(out: Segment, history: UnitHistory, won: number | null, length
 
   // 5. Otherwise idle, since the last of these ended.
   return set(out, 'idle', false, 0, 0, Math.max(0, actionEnd, stepEnd, stunEnd));
+}
+
+/** What a winner plays at `t`, or just before it: its victory, played and held, or idle between two of them. */
+function winning(out: Segment, won: number, gap: number, lengths: ClipLengths, t: number, just: boolean): Segment {
+  if (gap === Infinity) return set(out, 'victory', false, won, won, won);
+  const shown = lengths.victory * TICKS_PER_SECOND + VICTORY_HOLD_TICKS;
+  const period = shown + gap;
+  // The last victory to start by `t`, or just before it.
+  const round = just ? Math.ceil((t - won) / period) - 1 : Math.floor((t - won) / period);
+  const start = won + round * period;
+  const end = start + shown;
+  if (lasts(end, t, just)) return set(out, 'victory', false, start, end, start);
+  return set(out, 'idle', false, 0, 0, end);
 }
 
 /** How far into a segment's clip a unit is at display time `t`, in seconds, carrying on past the segment's end. */
