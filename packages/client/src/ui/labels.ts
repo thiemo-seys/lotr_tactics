@@ -91,8 +91,8 @@ export class UnitLabel {
     }
     if (options.items.length > 0 || options.ring !== null) {
       const row = el('div', 'items');
-      if (options.ring !== null) row.append(ringChip(options.ring, 'sm'));
-      for (const id of options.items) row.append(itemChip(id, 'sm'));
+      if (options.ring !== null) row.append(ringChip(options.ring));
+      for (const id of options.items) row.append(itemChip(id));
       this.element.append(row);
     }
   }
