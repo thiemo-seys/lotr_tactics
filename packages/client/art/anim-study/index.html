@@ -128,7 +128,7 @@
   <main class="grid" id="grid"></main>
 
   <footer>
-    Built from <code>packages/client/art/anim-study/</code>: each model is Gimli with one style's <code>idle</code> and <code>victory</code>, his other five clips as they ship. "Fight's end" plays two seconds of idle, then fades into the victory over 0.1 s as the viewer does. The mark on each strip is where the play page's results open over the middle of the board, one second after the fight ends. The finished fight stays on screen behind them and through the wait for the other fights, at least seven seconds, with its units' clips running on, so every victory here plays out in full. Sizes are against Gimli's 200 KB limit.
+    Built from <code>packages/client/art/anim-study/</code>: each model is Gimli with one style's <code>idle</code> and <code>victory</code>, his other five clips as they ship. "Fight's end" plays two seconds of idle, then fades into the victory over 0.1 s as the viewer does. Every stage loops on its own length: a finished victory holds for 0.6 s, then blends back into the start. The mark on each strip is where the play page's results open over the middle of the board, one second after the fight ends. The finished fight stays on screen behind them and through the wait for the other fights, at least seven seconds, with its units' clips running on, so every victory here plays out in full. Sizes are against Gimli's 200 KB limit.
   </footer>
 </div>
 
@@ -147,7 +147,8 @@
   const LIMIT_KB = 200;
   const IDLE_LEAD = 2.0; // seconds of idle before the fight ends, in "Fight's end"
   const FADE = 0.1; // the viewer's 3-tick fade
-  const HOLD = 1.6; // seconds a finished victory holds before it plays again
+  const HOLD = 0.6; // seconds a finished victory holds before it loops
+  const BLEND = 0.25; // seconds a loop takes to blend from the held pose back into its start
   const SHOWN = 1.0; // when the play page's results open over the finished fight (TIMERS.fightHold)
   const STRIP = 3.0; // the strip's length in seconds
 
@@ -298,10 +299,15 @@
       s.mixer = mixer;
       s.idleAction = mixer.clipAction(clip('idle'));
       s.victoryAction = mixer.clipAction(clip('victory'));
-      s.victoryAction.setLoop(THREE.LoopOnce, 1);
-      s.victoryAction.clampWhenFinished = true;
+      // A second copy of the victory, held on its last frame, for a loop to blend back from.
+      s.heldAction = mixer.clipAction(clip('victory').clone());
+      for (const action of [s.victoryAction, s.heldAction]) {
+        action.setLoop(THREE.LoopOnce, 1);
+        action.clampWhenFinished = true;
+      }
       s.idleAction.play();
       s.victoryAction.play();
+      s.heldAction.play();
       s.len.textContent = `victory ${s.victoryAction.getClip().duration.toFixed(1)} s`;
       s.view.querySelector('.loading')?.remove();
     }).catch(() => {
@@ -310,25 +316,34 @@
   }
 
   // Playback ---------------------------------------------------------------------------------------
-  // The cycle each mode plays, in seconds, the same for every stage so they stay in step.
-  function cycle() {
-    const longest = Math.max(...STYLES.map((s) => s.victoryAction?.getClip().duration ?? 0));
-    if (state.mode === 'idle') return Infinity;
-    if (state.mode === 'victory') return longest + HOLD;
-    return IDLE_LEAD + longest + HOLD;
-  }
-
+  // Each stage loops on its own length: the idle on its own; a victory, or two seconds of idle and
+  // then the victory, holding its last pose for HOLD and then blending back into the start (BLEND).
   function pose(s, t) {
     const idleLength = s.idleAction.getClip().duration;
     const victoryLength = s.victoryAction.getClip().duration;
-    let since = -1; // seconds since the fight ended; below 0 while idling
-    if (state.mode === 'victory') since = t;
-    if (state.mode === 'end') since = t - IDLE_LEAD;
-    const w = since < 0 ? 0 : Math.min(1, since / FADE);
     s.idleAction.time = t % idleLength;
-    s.idleAction.setEffectiveWeight(state.mode === 'victory' ? 0 : 1 - w);
+    s.victoryAction.time = 0;
+    s.heldAction.time = victoryLength - 1e-4;
+    if (state.mode === 'idle') {
+      s.idleAction.setEffectiveWeight(1);
+      s.victoryAction.setEffectiveWeight(0);
+      s.heldAction.setEffectiveWeight(0);
+      s.mixer.update(0);
+      s.fill.style.width = '0%';
+      return;
+    }
+    const lead = state.mode === 'end' ? IDLE_LEAD : 0;
+    const period = lead + victoryLength + HOLD;
+    const loop = Math.floor(t / period);
+    const into = t - loop * period;
+    const since = into - lead; // seconds since the fight ended; below 0 while idling
+    // The last loop's held pose, blending away as this one starts.
+    const back = loop > 0 && into < BLEND ? 1 - into / BLEND : 0;
+    const w = state.mode === 'victory' ? 1 : since < 0 ? 0 : Math.min(1, since / FADE);
+    s.idleAction.setEffectiveWeight((1 - w) * (1 - back));
     s.victoryAction.time = Math.max(0, Math.min(since, victoryLength - 1e-4));
-    s.victoryAction.setEffectiveWeight(state.mode === 'victory' ? 1 : w);
+    s.victoryAction.setEffectiveWeight(w * (1 - back));
+    s.heldAction.setEffectiveWeight(back);
     s.mixer.update(0);
     const shown = since < 0 ? 0 : Math.min(since, victoryLength);
     s.fill.style.width = `${(shown / STRIP) * 100}%`;
@@ -345,8 +360,6 @@
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
     if (!state.paused) state.t += dt * state.speed;
-    const length = cycle();
-    if (state.t >= length) state.t %= length;
 
     renderer.setSize(innerWidth, innerHeight, false);
     renderer.setScissorTest(false);
