@@ -639,6 +639,19 @@ describe('big moments', () => {
     expect(fx.poseTime(bystander, land + 1)).toBe(land + 1);
   });
 
+  it('poses units by the playback’s pose time by default, which runs on after the afterglow', () => {
+    const { p, fx } = fight('duel', 'duel', 1);
+    p.playing = true;
+    while (!p.combat.isOver()) p.advance(1 / TICKS_PER_SECOND);
+    fx.update();
+    p.advance(3);
+    // Display time stopped 30 ticks after the end; the winner's clips run on with the pose time.
+    expect(p.time).toBe(p.combat.tick + 30);
+    expect(p.poseTime).toBeGreaterThan(p.time + 30);
+    const winner = p.combat.state.units.findIndex((u) => u.alive);
+    expect(fx.poseTime(winner)).toBe(p.poseTime);
+  });
+
   it('keeps a small ability small: no shake, hit-stop or flash', () => {
     const { p, fx } = fight('tanks', 'items', 1);
     const cast = toCast(p, fx, 'Shield bash');
