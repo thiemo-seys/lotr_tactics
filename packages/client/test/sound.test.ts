@@ -206,17 +206,13 @@ describe('the sounds that follow the game', () => {
     expect(watch.hear(hearing())).toEqual([]);
   });
 
-  it('level up, and chime for a 2★ and a bigger chime for a 3★', () => {
+  it('level up, and leave the merges’ bells to their star-ups', () => {
     const watch = new SoundWatch();
     watch.hear(hearing({ me: player(3, [1, 1]) }));
     expect(watch.hear(hearing({ me: player(4, [1, 1]) }))).toEqual(['levelUp']);
-    expect(watch.hear(hearing({ me: player(4, [2]) }))).toEqual(['star2']);
+    // The bells play as the star-up swaps the model or cracks the shell (starup.ts), not as the view comes.
     expect(watch.hear(hearing({ me: player(4, [2]) }))).toEqual([]);
-    // Three 2★ copies make a 3★: fewer 2★ units, but a 3★ is the one heard.
     watch.hear(hearing({ me: player(4, [2, 2, 2]) }));
-    expect(watch.hear(hearing({ me: player(4, [3]) }))).toEqual(['star3']);
-    // Selling a 2★ makes no sound here; the sale's own sound plays as it is sent.
-    watch.hear(hearing({ me: player(4, [2, 3]) }));
     expect(watch.hear(hearing({ me: player(4, [3]) }))).toEqual([]);
   });
 

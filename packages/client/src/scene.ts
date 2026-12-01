@@ -27,17 +27,18 @@ import { CLIPS, fightFacing, fightPoseInto, newPose, planningPoseInto, sinkDelay
 import { benchToWorld, hexToWorld, type Point } from './layout.js';
 import { ModelSwaps, Redraws } from './drawing.js';
 import type { PlanningRing } from './flow.js';
-import { copyModel, firstModelsSettled, loadModels, modelShader, modelShaders, modelsLoaded, shaderSample, type BowShot, type ModelCopy, type ModelShader, type Muzzle } from './models.js';
+import { copyModel, firstModelsSettled, loadModels, modelShader, modelShaders, modelsLoaded, shaderSample, type BowShot, type ModelCopy, type ModelShader, type Muzzle, type Shell } from './models.js';
 import type { Progress } from './loading.js';
 import { TurnHold } from './gestures.js';
 import { Effects, shotLook, type HitState, type ScreenState, type Vec3Out } from './effects.js';
-import { FxView, type FxUnits } from './fx.js';
+import { FxView, type FxUnits, type StarUpPieces } from './fx.js';
 import { liveryOf } from './livery.js';
 import { EFFECT_TICKS, FLOATING_TEXT, type FloatingText, type MutablePoint, type Playback } from './playback.js';
-import { ATMOSPHERE, BENCH_NOTE_HEIGHT, CAMERA, CAMERA_FOV, CAMERA_GLIDE, CAMERA_LIMITS, EFFECTS, LIGHTS, MAX_PIXEL_RATIO, PAWN_COLOUR, compactView, framesIn, type CameraView, type Focus, type Framing, type Room } from './look.js';
+import { ATMOSPHERE, BENCH_NOTE_HEIGHT, CAMERA, CAMERA_FOV, CAMERA_GLIDE, CAMERA_LIMITS, EFFECTS, LIGHTS, MAX_PIXEL_RATIO, PAWN_COLOUR, STAR_UP, compactView, framesIn, type CameraView, type Focus, type Framing, type Room } from './look.js';
 import { Post } from './post.js';
 import { stoneTiles } from './tiles.js';
 import { LABEL, LARGE_PAWN_SCALE, MINOR_PAWN_SCALE } from './stars.js';
+import { StarUps, drawnStar, newStarUpFrame, starUpInto, type PlayerUnits, type StarUp } from './starup.js';
 import { FloatView } from './ui/float.js';
 import { UnitLabel } from './ui/labels.js';
 import { isLarge, modelStar } from './units.js';
@@ -76,11 +77,8 @@ const PAWN_CHEST = 0.9;
 /** The longest the models wait for a shader to compile in the background, in milliseconds. */
 const COMPILE_WAIT_MS = 3000;
 
-/** A player's board and bench, as their view gives them. */
-export interface PlanningBoard {
-  readonly board: readonly (OwnedUnit | null)[];
-  readonly bench: readonly (OwnedUnit | null)[];
-}
+/** A player's board and bench, as their view gives them, with whose they are. */
+export type PlanningBoard = PlayerUnits;
 
 interface UnitView {
   /**
@@ -91,7 +89,10 @@ interface UnitView {
   /** Holds the body, and squashes it as a hit lands. */
   readonly squash: THREE.Group;
   readonly unitId: UnitState['unitId'];
-  readonly star: Star;
+  /** The star level it is drawn at: its own, or the old one until its star-up's swap. */
+  star: Star;
+  /** Its own star level. */
+  readonly owned: Star;
   /** The team whose half it faces from. */
   readonly team: Team;
   readonly look: Team;
@@ -104,6 +105,19 @@ interface UnitView {
   body: Body;
   readonly label: CSS2DObject;
   readonly overlay: UnitLabel;
+  /** What its star-up adds (section 4, Star-up), and whether it shows one, to put back once it is over. */
+  starUp: StarUpParts | null;
+}
+
+/** What a star-up adds to a unit's view while it plays. */
+interface StarUpParts {
+  /** Under reduced motion, the old model, fading out over the new one. */
+  old: Body | null;
+  /** At 3★, the shell, and its own copy of the shell material. */
+  shell: Shell | null;
+  shellMaterial: THREE.MeshStandardMaterial | null;
+  /** How long its hit-stop has held it so far, which holds the unit's idle. */
+  held: number;
 }
 
 /** What draws an effect, marked with the last frame its effect was in the playback's lists (`sync`). */
@@ -160,6 +174,10 @@ interface Body {
   readonly animator: Animator | null;
   /** Fades the whole body, for untargetable and dying units. */
   fade(opacity: number): void;
+  /** Lights it from within in a colour, for a star-up; 0 puts it back. */
+  glow(colour: number, strength: number): void;
+  /** A star-up's shell: a copy of it in `material`, which follows its pose. */
+  shell(material: THREE.Material): Shell;
   /** Makes a body taken off the scene ready to show again, unfaded and posed afresh. */
   reset(): void;
   dispose(): void;
@@ -291,6 +309,38 @@ export class FightScene {
   private planning = new Map<number, UnitView>();
   /** The bench and One Ring the bench was last built for during a fight. */
   private benchKey = '';
+  /** The view of the person the bench was last seen in during a fight, so an unchanged one isn't compared again. */
+  private benchFor: PlanningBoard | null = null;
+  /** The star-ups playing on the planning board and bench, or the bench during a fight (section 4, Star-up). */
+  private readonly starUps = new StarUps();
+  /** What draws each star-up (fx.ts), by star-up, and the ones drawn this frame. */
+  private readonly starUpPieces = new Map<StarUp, StarUpPieces>();
+  private readonly starUpList: StarUpPieces[] = [];
+  /** A star-up at a moment, worked out for a view made while it plays (drawnStar). */
+  private readonly starUpScratch = newStarUpFrame();
+  /** The star-ups' bells due this frame. */
+  private readonly bells: Star[] = [];
+  /** Whether the last frame drawn showed a star-up, so the frame after the last one ends is drawn too. */
+  private starUpShown = false;
+  /**
+   * The material a star-up's shell is drawn in: gold, lit from within. Each shell has its own copy,
+   * which shares its shader, compiled as the scene starts (`compileEffects`) and with the models'.
+   */
+  private readonly shellMaterial = new THREE.MeshStandardMaterial({
+    color: STAR_UP.colours[3],
+    emissive: STAR_UP.colours[3],
+    emissiveIntensity: STAR_UP.shell.glow,
+    flatShading: true,
+    roughness: 0.35,
+    metalness: 0.2,
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+  });
+  /** Where a star-up's kept copy stands, as the frame is drawn. */
+  private readonly worldAt = new THREE.Vector3();
+  /** Plays a star-up's bell for the star level it reaches: the play page's sound. */
+  onStarUpBell: ((star: Star) => void) | null = null;
   /** Each unit's view by its group, to find the unit a ray hits from the mesh it hits (`viewAt`). */
   private readonly viewOf = new WeakMap<THREE.Object3D, UnitView>();
   private planningKey = '';
@@ -551,10 +601,18 @@ export class FightScene {
 
   /**
    * During a fight, shows the person's bench, which they can still use while it plays; `ring`
-   * marks the One Ring's bearer among them.
+   * marks the One Ring's bearer among them. A merge on the bench plays its star-up, without shake or
+   * hit-stop while the fight plays; one on the board, made as the fight phase ends, waits for the
+   * planning board.
    */
-  showBench(bench: readonly (OwnedUnit | null)[], force = false, ring: PlanningRing | null = null): void {
+  showBench(player: PlanningBoard, force = false, ring: PlanningRing | null = null): void {
     if (this.playback === null) return;
+    if (player !== this.benchFor) {
+      this.benchFor = player;
+      const seeing = { benchOnly: true, calm: !this.playback.combat.isOver(), still: this.reducedMotion.matches, sound: true };
+      this.starUps.see(player, performance.now() / 1000, seeing);
+    }
+    const bench = player.bench;
     const key = JSON.stringify([bench, ring]);
     if (!force && key === this.benchKey) return;
     this.benchKey = key;
@@ -588,6 +646,8 @@ export class FightScene {
       return;
     }
     this.planningFor = { player, bearer, corruption, look };
+    // Merges since the last view of the same player play their star-ups; another player's without sound.
+    this.starUps.see(player, performance.now() / 1000, { benchOnly: false, calm: false, still: this.reducedMotion.matches, sound: look === 'A' });
     const key = JSON.stringify([player.board, player.bench, ring, look]);
     if (!force && this.playback === null && key === this.planningKey) return;
     this.clear();
@@ -602,10 +662,14 @@ export class FightScene {
     });
   }
 
-  /** Adds a view of one of a player's own units at a point, to a layer. */
+  /**
+   * Adds a view of one of a player's own units at a point, to a layer: at its old star level while
+   * its star-up hasn't reached its swap.
+   */
   private addOwn(unit: OwnedUnit, at: Point, ring: PlanningRing | null, look: Team, layer: THREE.Group): void {
     const corruption = ring !== null && ring.bearer === unit.id ? ring.corruption : null;
-    const view = this.createView(unit.id, unit.unitId, unit.star, 'A', look, false, unit.items, corruption);
+    const star = drawnStar(this.starUps.of(unit.id), unit.star, performance.now() / 1000, this.starUpScratch);
+    const view = this.createView(unit.id, unit.unitId, star, 'A', look, false, unit.items, corruption, false, false, unit.star);
     view.group.position.set(at.x, 0, at.z);
     layer.add(view.group);
     this.planning.set(unit.id, view);
@@ -616,6 +680,8 @@ export class FightScene {
    * no frame is drawn until something changes. The play page shows it behind the menu and the lobby.
    */
   showBoard(): void {
+    // A new game's first view is no merge.
+    this.starUps.forget();
     if (this.playback === null && this.planningKey === '') return;
     this.clear();
     // The next planning view is built afresh, even from the same view of the player.
@@ -623,8 +689,9 @@ export class FightScene {
     this.side = 'A';
   }
 
-  /** Moves a planning unit to a point, lifted, while it is dragged. */
+  /** Moves a planning unit to a point, lifted, while it is dragged. Dragging it ends its star-up at once. */
   drag(unitId: number, point: Point): void {
+    this.starUps.end(unitId);
     this.planning.get(unitId)?.group.position.set(point.x, 0.4, point.z);
     this.redraws.change();
   }
@@ -775,6 +842,7 @@ export class FightScene {
   private clearBench(): void {
     for (const [id, view] of this.planning) {
       if (view.group.parent !== this.benchLayer) continue;
+      this.dropStarUp(view);
       this.retired.push(view.body);
       this.planning.delete(id);
       if (this.marked === id) this.marked = null;
@@ -785,10 +853,14 @@ export class FightScene {
   /** Removes the fight or planning units, and the bench's. */
   private clear(): void {
     for (const view of this.units) this.retired.push(view.body);
-    for (const view of this.planning.values()) this.retired.push(view.body);
+    for (const view of this.planning.values()) {
+      this.dropStarUp(view);
+      this.retired.push(view.body);
+    }
     this.fightLayer = this.replaceLayer(this.fightLayer);
     this.benchLayer = this.replaceLayer(this.benchLayer);
     this.benchKey = '';
+    this.benchFor = null;
     this.labelSizes.disconnect();
     this.playback = null;
     this.effects = null;
@@ -821,28 +893,52 @@ export class FightScene {
    */
   render(): void {
     this.swapInModels();
-    this.stepGlide(performance.now());
-    if (!this.redraws.due(this.playback, this.idlers, this.reducedMotion.matches)) return;
+    const now = performance.now();
+    this.stepGlide(now);
+    const seconds = now / 1000;
+    // A star-up's bell plays on time, whether or not this frame is drawn.
+    for (const star of this.starUps.bellsInto(this.bells, seconds)) this.onStarUpBell?.(star);
+    this.starUps.update(seconds);
+    const still = this.reducedMotion.matches;
+    if (!this.redraws.due(this.playback, this.idlers, still, this.starUps.list.length > 0 || this.starUpShown)) return;
     this.frame++;
     // The camera first, as the effects' billboards face it.
     this.controls.update();
     const { playback, effects } = this;
-    if (playback !== null && effects !== null) {
-      effects.still = this.reducedMotion.matches;
+    const fight = playback !== null && effects !== null;
+    if (fight) {
+      effects.still = still;
       effects.update();
       this.updateUnits(playback, effects);
       this.updateTexts(playback, effects);
-      this.fx.draw(effects, playback, this.fxUnits, this.camera);
       effects.shakeInto(this.shake);
       effects.screenInto(this.screen);
     } else {
-      this.fx.hide();
       this.shake.x = this.shake.y = this.shake.z = 0;
       this.screen.strength = 0;
     }
     this.showScreenFlash();
-    // The planning board and bench, or the bench during a fight.
-    this.updatePlanning();
+    // The planning board and bench, or the bench during a fight, with their star-ups.
+    this.updateStarUps(seconds);
+    this.updatePlanning(seconds);
+    const starUps = this.starUpList;
+    this.starUpShown = starUps.length > 0;
+    if (fight || starUps.length > 0) {
+      this.fx.begin(this.camera);
+      if (fight) this.fx.drawFight(effects, playback, this.fxUnits);
+      this.fx.drawStarUps(starUps);
+      this.fx.end();
+    } else {
+      this.fx.hide();
+    }
+    // A 3★ star-up's hammer blow and crack shake the camera, as a big moment does.
+    let shake = 0;
+    for (let i = 0; i < starUps.length; i++) if (starUps[i]!.shown && starUps[i]!.frame.shake > shake) shake = starUps[i]!.frame.shake;
+    if (shake > 0 && !still) {
+      this.shake.x += shake * Math.sin(seconds * 97);
+      this.shake.y += shake * 0.7 * Math.sin(seconds * 131 + 1.3);
+      this.shake.z += shake * 0.4 * Math.sin(seconds * 71 + 2.1);
+    }
     // A big moment shakes the camera for this frame only, never the controls' state.
     const { position } = this.camera;
     position.x += this.shake.x;
@@ -868,6 +964,8 @@ export class FightScene {
   private compileEffects(): void {
     this.renderer.setRenderTarget(this.post.target);
     this.renderer.compile(this.fx.group, this.camera, this.scene);
+    // A pawn's star-up shell; a model's is compiled with the model's shader (`compileShaders`).
+    this.renderer.compile(pawnBody(1).shell(this.shellMaterial).object, this.camera, this.scene);
     this.renderer.setRenderTarget(null);
   }
 
@@ -1009,20 +1107,185 @@ export class FightScene {
   }
 
   /**
-   * Planning units idle in real time, each further on by its id. Counts the ones that do, which
-   * hold still under reduced motion, so planning is drawn every frame only while one moves.
+   * Planning units idle in real time, each further on by its id; a star-up's hit-stop holds its
+   * unit's idle, and its shell follows its pose. Counts the ones that idle, which hold still under
+   * reduced motion, so planning is drawn every frame only while one moves.
    */
-  private updatePlanning(): void {
-    const seconds = performance.now() / 1000;
+  private updatePlanning(seconds: number): void {
     const still = this.reducedMotion.matches;
     let idlers = 0;
     for (const view of this.planning.values()) {
+      const parts = view.starUp;
+      const time = parts === null ? seconds : seconds - parts.held;
       const { animator } = view.body;
-      if (animator === null) continue;
-      animator.pose(planningPoseInto(this.pose, animator.lengths, seconds, view.key, still));
-      idlers++;
+      if (animator !== null) {
+        animator.pose(planningPoseInto(this.pose, animator.lengths, time, view.key, still));
+        idlers++;
+      }
+      if (parts === null) continue;
+      const old = parts.old?.animator;
+      if (old != null) old.pose(planningPoseInto(this.pose, old.lengths, time, view.key, still));
+      parts.shell?.follow();
     }
     this.idlers = idlers;
+  }
+
+  /**
+   * Plays the star-ups (section 4, Star-up; starup.ts) on the views of their kept copies: each drawn
+   * at its old star level until its swap, then its new one, squashed, glowing, in its shell at 3★,
+   * its medallion turning; and where fx.ts draws their pieces. A view whose star-up is over or ended
+   * is put back as its unit is.
+   */
+  private updateStarUps(seconds: number): void {
+    const list = this.starUpList;
+    // Views can only be showing one if the last frame drew one.
+    const showing = this.starUpShown;
+    list.length = 0;
+    for (const starUp of this.starUps.list) {
+      let pieces = this.starUpPieces.get(starUp);
+      if (pieces === undefined) {
+        pieces = { starUp, frame: newStarUpFrame(), shown: false, placed: false, x: 0, z: 0, chest: 0, sources: new Float32Array(3 * starUp.spent.length) };
+        this.starUpPieces.set(starUp, pieces);
+      }
+      list.push(pieces);
+      starUpInto(pieces.frame, starUp, seconds);
+      const view = this.planning.get(starUp.id);
+      pieces.shown = view !== undefined;
+      if (view !== undefined) this.showStarUp(view, pieces);
+    }
+    if (this.starUpPieces.size > list.length) {
+      for (const starUp of this.starUpPieces.keys()) if (this.starUps.of(starUp.id) !== starUp) this.starUpPieces.delete(starUp);
+    }
+    if (!showing) return;
+    for (const view of this.planning.values()) if (view.starUp !== null && this.starUps.of(view.key) === undefined) this.endStarUp(view);
+  }
+
+  /** Shows a kept copy's star-up at the moment its pieces' frame gives, and says where its pieces go. */
+  private showStarUp(view: UnitView, pieces: StarUpPieces): void {
+    const { starUp, frame: f } = pieces;
+    const parts = (view.starUp ??= { old: null, shell: null, shellMaterial: null, held: 0 });
+    parts.held = f.held;
+    if (f.star !== view.star) this.restar(view, f.star);
+    // Under reduced motion, the old model fades out as the new one fades in.
+    if (f.oldFade >= 0) {
+      if (parts.old === null) {
+        parts.old = this.bodyFor(view.unitId, starUp.from, view.minor);
+        parts.old.turn.rotation.y = facingOf(view.body) - parts.old.aim;
+        view.squash.add(parts.old.object);
+      }
+      parts.old.fade(f.oldFade);
+    } else {
+      this.dropOld(view);
+    }
+    view.body.fade(f.newFade);
+    const q = f.squash;
+    view.squash.scale.set(1 + q / 2, 1 - q, 1 + q / 2);
+    view.body.glow(STAR_UP.colours[starUp.to === 3 ? 3 : 2], f.glow);
+    if (f.shell >= 0) {
+      if (parts.shell === null) {
+        parts.shellMaterial = this.shellMaterial.clone();
+        parts.shell = view.body.shell(parts.shellMaterial);
+        // Drawn after the model, which it closes round.
+        parts.shell.object.traverse((node) => (node.renderOrder = 1));
+        view.squash.add(parts.shell.object);
+      }
+      const { object } = parts.shell;
+      object.rotation.y = view.body.turn.rotation.y;
+      object.scale.setScalar(view.body.turn.scale.x * f.shell);
+      parts.shellMaterial!.opacity = f.shellOpacity;
+      parts.shellMaterial!.emissiveIntensity = f.shellGlow;
+    } else {
+      this.dropShell(view);
+    }
+    view.overlay.setStar(f.badge);
+    view.overlay.turn(f.medalTurn, f.medalPop, f.rays, f.raysScale, f.raysTurn);
+    view.group.getWorldPosition(this.worldAt);
+    pieces.x = this.worldAt.x;
+    pieces.z = this.worldAt.z;
+    pieces.chest = view.body.chest;
+    if (!pieces.placed) this.placeSources(pieces);
+  }
+
+  /**
+   * Where a star-up's shards set off from: where each spent copy stood, on the board or bench, or for
+   * one from outside them, below the screen's bottom edge, under the shop, in line with the kept copy.
+   */
+  private placeSources(pieces: StarUpPieces): void {
+    pieces.placed = true;
+    const { spent } = pieces.starUp;
+    const { shards } = STAR_UP;
+    for (let c = 0; c < spent.length; c++) {
+      const place = spent[c]!.place;
+      let x: number;
+      let y: number = shards.rise;
+      let z: number;
+      if (place === null) {
+        // From the point on the ground under the bottom edge, in line with the kept copy, and further on towards the camera.
+        const ndc = this.worldAt.set(pieces.x, 0, pieces.z).project(this.camera);
+        this.raycaster.setFromCamera(new THREE.Vector2(ndc.x, -1), this.camera);
+        const hit = this.raycaster.ray.intersectPlane(this.ground, new THREE.Vector3()) ?? new THREE.Vector3(pieces.x, 0, pieces.z + 6);
+        const towards = new THREE.Vector3(this.camera.position.x - hit.x, 0, this.camera.position.z - hit.z).normalize();
+        x = hit.x + towards.x * shards.below;
+        z = hit.z + towards.z * shards.below;
+        y = 0;
+      } else {
+        ({ x, z } = 'bench' in place ? benchToWorld(place.bench) : hexToWorld(fromPlacement('A', place)));
+      }
+      pieces.sources[3 * c] = x;
+      pieces.sources[3 * c + 1] = y;
+      pieces.sources[3 * c + 2] = z;
+    }
+  }
+
+  /** Puts a view whose star-up is over, or ended, back as its unit is. */
+  private endStarUp(view: UnitView): void {
+    this.dropStarUp(view);
+    if (view.star !== view.owned) this.restar(view, view.owned);
+    view.body.fade(1);
+    view.body.glow(0, 0);
+    view.squash.scale.set(1, 1, 1);
+    view.overlay.setStar(view.owned);
+    view.overlay.turn(0, 1, 0);
+    this.redraws.change();
+  }
+
+  /** Takes off what a star-up added to a view: the old model fading out, and the shell. */
+  private dropStarUp(view: UnitView): void {
+    if (view.starUp === null) return;
+    this.dropOld(view);
+    this.dropShell(view);
+    view.starUp = null;
+  }
+
+  private dropOld(view: UnitView): void {
+    const parts = view.starUp;
+    if (parts?.old == null) return;
+    view.squash.remove(parts.old.object);
+    this.retired.push(parts.old);
+    parts.old = null;
+  }
+
+  private dropShell(view: UnitView): void {
+    const parts = view.starUp;
+    if (parts?.shell == null) return;
+    view.squash.remove(parts.shell.object);
+    parts.shell.dispose();
+    parts.shellMaterial?.dispose();
+    parts.shell = null;
+    parts.shellMaterial = null;
+  }
+
+  /** Draws a view at another star level: its model for it, or a pawn until that is ready, and its label's height. */
+  private restar(view: UnitView, star: Star): void {
+    const facing = facingOf(view.body);
+    view.squash.remove(view.body.object);
+    this.retired.push(view.body);
+    view.body = this.bodyFor(view.unitId, star, view.minor);
+    view.body.turn.rotation.y = facing - view.body.aim;
+    view.squash.add(view.body.object);
+    view.label.position.y = view.body.labelHeight;
+    view.star = star;
+    this.redraws.change();
   }
 
   /**
@@ -1058,15 +1321,17 @@ export class FightScene {
       // The copy is never drawn, nor disposed of, so the renderer keeps the shader even while no model
       // that needs it is on screen. A shader that fails shows when a model is drawn, as it would anyway.
       const copy = shaderSample(shader);
+      // With a star-up's shell of it, so the first shell compiles nothing either.
+      const sample = new THREE.Group().add(copy.object, copy.shell(this.shellMaterial).object);
       // Compiled for what the scene is drawn into (post.ts), not the canvas, or the first real draw
       // would need another program and compile it then. Both calls choose the program at once.
       this.renderer.setRenderTarget(this.post.target);
       if (this.renderer.extensions.has('KHR_parallel_shader_compile')) {
-        this.renderer.compileAsync(copy.object, this.camera, this.scene).then(ready, ready);
+        this.renderer.compileAsync(sample, this.camera, this.scene).then(ready, ready);
         // In case it never says so, as when the WebGL context is lost meanwhile.
         setTimeout(ready, COMPILE_WAIT_MS);
       } else {
-        this.renderer.compile(copy.object, this.camera, this.scene);
+        this.renderer.compile(sample, this.camera, this.scene);
         // Ready once this frame is over, so units added later in it are pawns as well.
         queueMicrotask(ready);
       }
@@ -1144,6 +1409,7 @@ export class FightScene {
     ring: number | null,
     bars = false,
     mana = false,
+    owned: Star = star,
   ): UnitView {
     const minor = summon && unitId !== 'eye-nazgul';
     const body = this.bodyFor(unitId, star, minor);
@@ -1167,7 +1433,7 @@ export class FightScene {
     squash.add(body.object);
     group.add(squash, label);
     stand(body, team);
-    const view: UnitView = { group, squash, unitId, star, team, look, summon, minor, key, body, label, overlay };
+    const view: UnitView = { group, squash, unitId, star, owned, team, look, summon, minor, key, body, label, overlay, starUp: null };
     this.viewOf.set(group, view);
     return view;
   }
@@ -1287,8 +1553,19 @@ function pawnBody(scale: number): Body {
     muzzle: null,
     animator: null,
     fade: (opacity) => (material.opacity = opacity),
+    glow: (colour, strength) => {
+      material.emissive.setHex(colour).multiplyScalar(strength);
+    },
+    shell: (shellMaterial) => {
+      const copy = object.clone();
+      copy.traverse((node) => {
+        if (node instanceof THREE.Mesh) node.material = shellMaterial;
+      });
+      return { object: copy, follow: () => {}, dispose: () => {} };
+    },
     reset: () => {
       material.opacity = 1;
+      material.emissive.setHex(0);
     },
     dispose: () => material.dispose(),
   };
@@ -1315,8 +1592,11 @@ function modelBody(copy: ModelCopy, unitId: UnitState['unitId'], star: Star): Bo
     muzzle: copy.muzzle,
     animator,
     fade: (opacity) => copy.fade(opacity),
+    glow: (colour, strength) => copy.glow(colour, strength),
+    shell: (material) => copy.shell(material),
     reset: () => {
       copy.fade(1);
+      copy.glow(0, 0);
       animator?.reset();
     },
     dispose: () => {

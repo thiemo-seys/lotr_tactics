@@ -2,7 +2,7 @@
 // does and what the game shows, how each is made from tones and noise, which music track goes with
 // each step, and the settings. No DOM and no Web Audio, so it can be tested; audio.ts plays it.
 
-import { ownedUnits, type Action, type Place, type PlayerView } from '@lotr-tactics/sim';
+import { type Action, type Place, type PlayerView } from '@lotr-tactics/sim';
 import type { Show } from './flow.js';
 
 /** The interface's sounds. */
@@ -438,13 +438,8 @@ export class SoundWatch {
     if (fight?.over === true) this.endFight(fight, cues);
     if (lastFight !== null && lastFight.id !== fight?.id) this.endFight(lastFight, cues);
 
-    if (last?.me != null && last.me.seat === now.me.seat) {
-      if (now.me.level > last.me.level) cues.push('levelUp');
-      const [two, three] = stars(now.me);
-      const [twoBefore, threeBefore] = stars(last.me);
-      if (three > threeBefore) cues.push('star3');
-      else if (two > twoBefore) cues.push('star2');
-    }
+    // The star-ups' bells play from the scene, as each swaps its model or cracks its shell.
+    if (last?.me != null && last.me.seat === now.me.seat && now.me.level > last.me.level) cues.push('levelUp');
 
     const s = now.secondsLeft;
     if (s !== null && s >= 1 && s <= TICK_FROM && s !== last?.secondsLeft && (now.step === 'planning' || now.step === 'council')) {
@@ -463,17 +458,6 @@ export class SoundWatch {
     this.ended = fight.id;
     cues.push(fight.outcome === 'Victory' ? 'victory' : fight.outcome === 'Defeat' ? 'defeat' : 'draw');
   }
-}
-
-/** How many of a player's units are at 2★ and at 3★, on the bench and the board. */
-function stars(p: PlayerView): [number, number] {
-  let two = 0;
-  let three = 0;
-  for (const { unit } of ownedUnits(p)) {
-    if (unit.star === 2) two++;
-    else if (unit.star === 3) three++;
-  }
-  return [two, three];
 }
 
 // Settings

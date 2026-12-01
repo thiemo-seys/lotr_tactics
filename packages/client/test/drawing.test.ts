@@ -64,6 +64,13 @@ describe('when the scene draws a frame', () => {
     expect(redraws.due(p, 0, false)).toBe(true);
   });
 
+  it('draws every frame while a star-up plays, under reduced motion too', () => {
+    const redraws = new Redraws();
+    redraws.due(null, 0, true);
+    expect(frames(3, () => redraws.due(null, 0, true, true))).toEqual([true, true, true]);
+    expect(frames(2, () => redraws.due(null, 0, true, false))).toEqual([false, false]);
+  });
+
   it('draws again after a change, such as a resize or a WebGL context restored, which clear the canvas', () => {
     const redraws = new Redraws();
     const p = fight();

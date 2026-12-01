@@ -518,3 +518,52 @@ export const EFFECTS = {
   /** Dust thrown up behind a charge, a puff every `every` seconds of it. */
   dust: { colour: 0x8a7660, every: 0.1, seconds: 0.8, size: 0.2 },
 } as const;
+
+/**
+ * The star-up (docs/viewer-spec.md section 4, Star-up), "Gathering + Forge": its times in seconds
+ * from its start, sizes in world units, and colours, silver at 2★ and gold at 3★. starup.ts works out
+ * what is live and how far through from them, and fx.ts and scene.ts draw it.
+ *
+ * - `stagger`: how far apart merges found in one view start, in the order of their places.
+ * - `shards`: each spent copy's shards: `count` of them, each setting off up to `delay` after the
+ *   first and flying `seconds`, up to `arc` above the straight line at the middle of its arc and
+ *   `wander` to its side there, from `spread` round where the copy stood, `rise` above the ground,
+ *   into the kept copy's chest; `size` across. One from outside the board and bench comes from
+ *   `below` the screen's bottom edge, in world units at the ground.
+ * - `brace` (2★): the kept copy squashes `squash` and glows `glow` over `seconds`, from `at`.
+ * - `swap`: when the new model takes the old one's place at 2★; at 3★ the crack does.
+ * - `spring`: the new model springs up `up` and settles over `seconds`, from a squash of `from`.
+ * - `glow`: the new model's glow, from `strength`, fading over `seconds`.
+ * - `flash`: a flash at the kept copy's chest, as wide as given for each star level, over `seconds`.
+ * - `rings`: hex-shaped rings on the ground from `from` out to each of `to`, each `gap` behind the
+ *   one before, over `seconds` (the second `later` longer).
+ * - `medal`: the label's medallion turns `turn` degrees, swaps its badge edge-on, and turns back
+ *   over `seconds`, swelling by `pop`; rays burst behind it from the swap, over `raySeconds`, out to
+ *   `rays` times their size.
+ * - `shell` (3★): the kept copy's model in gold, lit from within at `glow`, shrinking from `from` to
+ *   `to` times its size over `seconds`, from `at`.
+ * - `blow` (3★): one hammer blow at `at`: `sparks` sparks over `sparkSeconds`, the shell pulsing to
+ *   `pulse` over `pulseSeconds`, a squash of `squash` over `seconds`, and a shake of `shake`
+ *   dying away over `shakeSeconds`.
+ * - `crack` (3★): at `at`, after a hit-stop of `hitStop`: `shards` gold shards fly out over
+ *   `seconds`, and the camera shakes by `shake` over `shakeSeconds`.
+ * - `pillar` (3★): a pillar of light `height` tall and `radius` wide, which thins and fades over `seconds`.
+ * - `still`: under reduced motion, the old model fades out as the new one fades in over `seconds`.
+ */
+export const STAR_UP = {
+  stagger: 0.25,
+  colours: { 2: 0xdfe6ee, 3: 0xf3d27a },
+  shards: { 2: 11, 3: 18, delay: 0.12, seconds: { 2: 0.4, 3: 0.5 }, arc: [0.9, 1.7], wander: 0.6, spread: 0.32, rise: 0.6, size: [0.055, 0.11], below: 1.5 },
+  brace: { at: 0.32, seconds: 0.24, squash: 0.14, glow: 0.6 },
+  swap: 0.6,
+  spring: { 2: { from: 0.14, up: 0.14 }, 3: { from: 0, up: 0.18 }, seconds: 0.45 },
+  glow: { 2: 1.1, 3: 1, seconds: 0.45 },
+  flash: { 2: 1.9, 3: 2.5, seconds: 0.32 },
+  rings: { 2: [1.15], 3: [1.7, 2.6], from: 0.3, gap: 0.12, seconds: 0.5, later: 0.1 },
+  medal: { 2: { turn: 90, pop: 0.2, rays: 1 }, 3: { turn: 450, pop: 0.35, rays: 1.5 }, seconds: { 2: 0.34, 3: 0.5 }, raySeconds: { 2: 0.42, 3: 0.6 } },
+  shell: { at: 0.3, seconds: 0.32, from: 1.3, to: 1.07, glow: 0.55 },
+  blow: { at: 0.7, sparks: 14, sparkSeconds: 0.5, pulse: 1.85, pulseSeconds: 0.2, squash: 0.11, seconds: 0.16, shake: 0.04, shakeSeconds: 0.2 },
+  crack: { at: 0.94, hitStop: 0.09, shards: 36, seconds: 0.8, shake: 0.09, shakeSeconds: 0.4 },
+  pillar: { height: 5.5, radius: 0.55, seconds: 0.85 },
+  still: { seconds: 0.3 },
+} as const;

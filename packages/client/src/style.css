@@ -2930,6 +2930,27 @@ button.timer {
   mask: radial-gradient(circle closest-side, transparent 60%, #000 62%, #000 90%, transparent 100%);
 }
 
+/* A star-up's burst of rays behind the medallion (ui/labels.ts, turn), in the new star level's metal,
+   faded and grown by the star-up. */
+.unit-label .medal-rays {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  z-index: 0;
+  width: 72px;
+  height: 72px;
+  margin: -36px 0 0 -36px;
+  pointer-events: none;
+  background: repeating-conic-gradient(var(--metal-rim) 0deg 5deg, transparent 5deg 22.5deg);
+  border-radius: 50%;
+  opacity: 0;
+  mask: radial-gradient(circle, #000 18%, transparent 68%);
+}
+
+.unit-label .gauge.star-3 .medal-rays {
+  background: repeating-conic-gradient(#f3d27a 0deg 5deg, transparent 5deg 22.5deg);
+}
+
 .unit-label.drop-target .medal {
   box-shadow:
     0 0 0 1px var(--gold-bright),

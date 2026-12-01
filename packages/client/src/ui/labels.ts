@@ -2,7 +2,8 @@
 // in fights its health and mana bars in a frame of the same metal, bronze, silver or gold, with more
 // ornament at each star level; ticks for chunks of health and the shield after it; status icons; and
 // the unit's items and the One Ring. `update` runs every frame, so it only writes to the DOM when a
-// value has changed, and allocates nothing otherwise.
+// value has changed, and allocates nothing otherwise; so does `turn`, the medallion's turn in a
+// star-up (section 4, Star-up), with the burst of rays behind it.
 
 import type { ItemId, Star, Team, UnitState } from '@lotr-tactics/sim';
 import { STATUS_ICONS } from '../icons.js';
@@ -38,19 +39,30 @@ export class UnitLabel {
   private readonly drain: HTMLElement | null = null;
   private readonly manaFill: HTMLElement | null = null;
   private readonly statusIcons: HTMLElement[] = [];
+  private readonly gauge: HTMLElement;
+  private readonly medal: HTMLElement | null = null;
+  /** The burst of rays behind the medallion in a star-up, made on its first. */
+  private rays: HTMLElement | null = null;
+  /** The star level the medallion and frame show. */
+  private star: Star | null;
   /** What the DOM shows now. */
   private shown = { health: -1, shield: -1, total: -1, mana: -1, statuses: -1, drain: -1 };
+  /** The medallion's turn and size, and its rays' opacity, size and turn, as the DOM shows them. */
+  private readonly turned = { turn: 0, pop: 1, rays: 0, raysScale: 1, raysTurn: 0 };
 
   constructor(options: LabelOptions) {
     this.element = el('div', `unit-label team-${options.look}`);
+    this.star = options.star;
     // The medallion and the bars' frame, in the star level's metal; a summon's is plain, without one.
     const gauge = el('div', options.star === null ? 'gauge' : `gauge star-${options.star}`);
+    this.gauge = gauge;
     // No name: a unit is known by its model.
     if (options.star !== null) {
       const medal = el('span', 'medal', starBadge(options.star));
       medal.setAttribute('role', 'img');
       medal.setAttribute('aria-label', `${options.star} star`);
       gauge.append(medal);
+      this.medal = medal;
     }
     if (options.bars) {
       this.health = el('i', 'fill');
@@ -83,6 +95,43 @@ export class UnitLabel {
       for (const id of options.items) row.append(itemChip(id, 'sm'));
       this.element.append(row);
     }
+  }
+
+  /** Shows another star level: the medallion's badge and the metal of the medallion and frame. */
+  setStar(star: Star): void {
+    const medal = this.medal;
+    if (medal === null || star === this.star) return;
+    this.gauge.classList.replace(`star-${this.star}`, `star-${star}`);
+    this.star = star;
+    medal.querySelector('.star-badge')?.replaceWith(starBadge(star));
+    medal.setAttribute('aria-label', `${star} star`);
+  }
+
+  /**
+   * Turns the medallion `turn` degrees about its upright, `pop` times its size, with its rays behind
+   * it at `rays` opacity, `raysScale` times their size and turned `raysTurn` degrees, as a star-up
+   * has it (starup.ts); 0, 1, 0 puts it back as it was.
+   */
+  turn(turn: number, pop: number, rays: number, raysScale = 1, raysTurn = 0): void {
+    const medal = this.medal;
+    if (medal === null) return;
+    const shown = this.turned;
+    if (turn !== shown.turn || pop !== shown.pop) {
+      shown.turn = turn;
+      shown.pop = pop;
+      medal.style.transform = turn === 0 && pop === 1 ? '' : `perspective(60px) rotateY(${turn.toFixed(1)}deg) scale(${pop.toFixed(3)})`;
+    }
+    if (rays === shown.rays && raysScale === shown.raysScale && raysTurn === shown.raysTurn) return;
+    shown.rays = rays;
+    shown.raysScale = raysScale;
+    shown.raysTurn = raysTurn;
+    if (this.rays === null) {
+      if (rays <= 0) return;
+      this.rays = el('i', 'medal-rays');
+      this.gauge.prepend(this.rays);
+    }
+    this.rays.style.opacity = rays > 0 ? rays.toFixed(3) : '0';
+    this.rays.style.transform = `scale(${raysScale.toFixed(3)}) rotate(${raysTurn.toFixed(1)}deg)`;
   }
 
   /**

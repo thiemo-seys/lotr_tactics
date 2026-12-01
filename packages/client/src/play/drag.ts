@@ -135,7 +135,7 @@ export class DragAndDrop {
    */
   private redrawOwn(): void {
     const p = this.flow.me();
-    if (this.scene.showsFight) this.scene.showBench(p.bench, true, this.flow.planningRing());
+    if (this.scene.showsFight) this.scene.showBench(p, true, this.flow.planningRing());
     else if (this.flow.show.kind === 'planning') this.scene.showPlanning(p, true, this.flow.planningRing());
   }
 
