@@ -1,0 +1,486 @@
+<title>Berserker Roster Study</title>
+<meta charset="utf-8">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+  /* Layout: a header with the playback controls, the roster as chips in rows by cost, then the picked
+     unit's three stages side by side: today's model and its two options, each over its notes and a
+     strip timing its victory against the results opening. The game's own palette (style.css). */
+  :root {
+    --bg: #0b0f15;
+    --surface: #151b25;
+    --stage: #1b2431;
+    --border: #2a3444;
+    --border-strong: #3b4860;
+    --text: #ede7d8;
+    --text-muted: #aab2bf;
+    --text-dim: #8e98a8;
+    --brass: #f0c987;
+    --gold: #d6b05a;
+    --gold-ink: #1e1606;
+    --danger: #ec6a67;
+    --display: 'Cinzel', 'Trajan Pro', Georgia, serif;
+    --body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    color-scheme: dark;
+  }
+  html, body { background: var(--bg); color: var(--text); }
+  body {
+    font-family: var(--body);
+    font-size: 15px;
+    line-height: 1.5;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 28px 48px;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; display: grid; gap: 22px; }
+  header { display: grid; gap: 10px; }
+  h1 {
+    font-family: var(--display); font-weight: 700; font-size: clamp(26px, 4vw, 38px);
+    letter-spacing: 0.02em; margin: 0; text-wrap: balance;
+  }
+  .lede { margin: 0; color: var(--text-muted); max-width: 70ch; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+  .group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .group > span, .cost-label {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--text-dim);
+  }
+  .seg { display: inline-flex; border: 1px solid var(--border-strong); border-radius: 8px; overflow: hidden; }
+  .seg button, .btn {
+    font: 500 13px/1 var(--body); color: var(--text); background: var(--surface);
+    border: 0; padding: 9px 12px; cursor: pointer;
+  }
+  .seg button + button { border-left: 1px solid var(--border-strong); }
+  .seg button[aria-pressed="true"] { background: var(--gold); color: var(--gold-ink); }
+  .btn { border: 1px solid var(--border-strong); border-radius: 8px; }
+  button:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+
+  .roster { display: grid; gap: 8px; }
+  .cost-row { display: grid; grid-template-columns: 4.5rem 1fr; gap: 10px; align-items: start; }
+  .cost-label { padding-top: 7px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+  .chip {
+    font: 500 13px/1 var(--body); color: var(--text); background: var(--surface);
+    border: 1px solid var(--border); border-radius: 999px; padding: 7px 12px 7px 9px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 7px;
+  }
+  .chip i { width: 9px; height: 9px; border-radius: 50%; background: var(--swatch); box-shadow: 0 0 0 1px #0006; }
+  .chip.pending { color: var(--text-dim); border-style: dashed; }
+  .chip[aria-pressed="true"] { border-color: var(--gold); background: #2a2414; }
+
+  .unit { display: grid; gap: 14px; min-width: 0; }
+  .unit-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; }
+  .unit-head h2 { font-family: var(--display); font-weight: 700; font-size: 28px; margin: 0; letter-spacing: 0.03em; }
+  .unit-head .meta { color: var(--text-dim); font-size: 13px; }
+  .unit-head .step { display: flex; gap: 8px; }
+
+  .grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+  .card {
+    display: grid; grid-template-rows: auto 1fr; min-width: 0;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+  }
+  .card.today { border-style: dashed; }
+  .view { aspect-ratio: 4 / 4.2; max-width: 100%; touch-action: pan-y; cursor: grab; position: relative; }
+  .view .note {
+    position: absolute; inset: 0; display: grid; place-items: center; color: var(--text-dim); font-size: 13px;
+    text-align: center; padding: 16px;
+  }
+  .info { padding: 14px 16px 16px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+  .title { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  h3 { font-family: var(--display); font-weight: 600; font-size: 20px; margin: 0; letter-spacing: 0.03em; }
+  h3 small { font-family: var(--body); font-size: 12px; color: var(--text-dim); letter-spacing: 0.08em; text-transform: uppercase; margin-right: 6px; }
+  .size { font-size: 12px; color: var(--text-dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .size.over { color: var(--danger); }
+  dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; font-size: 13.5px; }
+  dt { color: var(--brass); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; padding-top: 2px; }
+  dd { margin: 0; color: var(--text-muted); }
+  .strip { display: grid; gap: 4px; margin-top: 4px; }
+  .track { position: relative; height: 6px; background: var(--stage); border-radius: 3px; }
+  .fill { position: absolute; inset: 0 auto 0 0; background: var(--gold); border-radius: 3px; width: 0; }
+  .cut { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--text); }
+  .legend { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+  .legend b { color: var(--text-muted); font-weight: 500; }
+  footer { color: var(--text-dim); font-size: 13px; max-width: 75ch; }
+  footer code { color: var(--text-muted); }
+  #gl { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+  @media (max-width: 520px) { .cost-row { grid-template-columns: 1fr; gap: 4px; } .cost-label { padding-top: 0; } }
+</style>
+
+<canvas id="gl"></canvas>
+<div class="wrap">
+  <header>
+    <h1>Berserker Roster Study</h1>
+    <p class="lede">Two Berserker options for every unit, next to the idle and victory it has today: A carries Gimli's Berserker over to the unit, B gives the same energy in the unit's own way. Pick a unit; drag a stage to turn it.</p>
+    <div class="controls" role="toolbar" aria-label="Playback">
+      <div class="group"><span id="l-mode">Play</span>
+        <div class="seg" aria-labelledby="l-mode">
+          <button id="m-end" data-mode="end" aria-pressed="true">Fight's end</button>
+          <button id="m-idle" data-mode="idle" aria-pressed="false">Idle</button>
+          <button id="m-victory" data-mode="victory" aria-pressed="false">Victory</button>
+        </div>
+      </div>
+      <div class="group"><span id="l-cam">Camera</span>
+        <div class="seg" aria-labelledby="l-cam">
+          <button id="c-close" data-cam="close" aria-pressed="true">Close</button>
+          <button id="c-near" data-cam="near" aria-pressed="false">Your board</button>
+          <button id="c-far" data-cam="far" aria-pressed="false">Their board</button>
+        </div>
+      </div>
+      <div class="group"><span id="l-speed">Speed</span>
+        <div class="seg" aria-labelledby="l-speed">
+          <button id="s-1" data-speed="1" aria-pressed="true">1×</button>
+          <button id="s-half" data-speed="0.5" aria-pressed="false">½×</button>
+          <button id="s-quarter" data-speed="0.25" aria-pressed="false">¼×</button>
+        </div>
+      </div>
+      <button class="btn" id="pause">Pause</button>
+      <button class="btn" id="restart">Restart</button>
+    </div>
+  </header>
+
+  <nav class="roster" id="roster" aria-label="Units"></nav>
+
+  <section aria-labelledby="unit-name" class="unit">
+    <div class="unit-head">
+      <h2 id="unit-name">Loading…</h2>
+      <div class="step">
+        <span class="meta" id="unit-meta"></span>
+        <button class="btn" id="prev" aria-label="Previous unit">← Previous</button>
+        <button class="btn" id="next" aria-label="Next unit">Next →</button>
+      </div>
+    </div>
+    <div class="grid" id="stages"></div>
+  </section>
+
+  <footer>
+    Built from <code>packages/client/art/anim-study/roster/</code>: each option is the unit's model with that option's <code>idle</code> and <code>victory</code>, its other clips as they ship. "Fight's end" plays two seconds of idle, then fades into the victory over 0.1 s as the game does. Each stage loops on its own length: a finished victory holds for 0.6 s, then blends back into the start. The mark on each strip is where the play page's results open over the board, one second after the fight ends; the fight stays on screen behind them and its victories play out in full. Sizes are against each model's limit, 200 KB on foot and 300 KB for a Rider or a Large unit. ← and → step through the units.
+  </footer>
+</div>
+
+<script type="importmap">
+  { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"
+  } }
+</script>
+<script type="module">
+  import * as THREE from 'three';
+  import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+  const TRIM = 0x6b6f74; // iron, a 1★ unit's trim (stars.ts)
+  const IDLE_LEAD = 2.0; // seconds of idle before the fight ends, in "Fight's end"
+  const FADE = 0.1; // the game's 3-tick fade
+  const HOLD = 0.6; // seconds a finished victory holds before it loops
+  const BLEND = 0.25; // seconds a loop takes to blend from the held pose back into its start
+  const SHOWN = 1.0; // when the play page's results open over the finished fight (TIMERS.fightHold)
+  const STRIP = 3.0; // the strip's length in seconds
+
+  const state = { mode: 'end', cam: 'close', speed: 1, paused: matchMedia('(prefers-reduced-motion: reduce)').matches,
+    t: 0, yaw: 0, unit: null };
+  window.study = state; // for scripted screenshots: study.t = 2.5 shows that moment
+
+  // Stages: today's model and the two options, each its own scene ---------------------------------
+  const canvas = document.getElementById('gl');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setClearColor(0x000000, 0);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+
+  const hexShape = new THREE.Shape();
+  for (let i = 0; i <= 6; i++) {
+    const a = (Math.PI / 3) * i + Math.PI / 6;
+    const p = [Math.cos(a) * 0.94, Math.sin(a) * 0.94];
+    if (i === 0) hexShape.moveTo(...p); else hexShape.lineTo(...p);
+  }
+  const hexGeometry = new THREE.ShapeGeometry(hexShape).rotateX(-Math.PI / 2);
+  const hexMaterial = new THREE.MeshStandardMaterial({ color: 0x3a4a60, roughness: 0.95 });
+  const rimGeometry = new THREE.RingGeometry(0.94, 0.985, 6, 1, Math.PI / 6).rotateX(-Math.PI / 2);
+  const rimMaterial = new THREE.MeshBasicMaterial({ color: 0x55667f });
+
+  const grid = document.getElementById('stages');
+  const stages = ['today', 'a', 'b'].map((key) => {
+    const card = document.createElement('article');
+    card.className = 'card' + (key === 'today' ? ' today' : '');
+    card.innerHTML = `
+      <div class="view"><div class="note">Loading…</div></div>
+      <div class="info">
+        <div class="title"><h3></h3><span class="size"></span></div>
+        <dl><dt>Idle</dt><dd class="idle"></dd><dt>Victory</dt><dd class="victory"></dd></dl>
+        <div class="strip" aria-hidden="true">
+          <div class="track"><div class="fill"></div><div class="cut" style="left:${(SHOWN / STRIP) * 100}%"></div></div>
+          <div class="legend"><span class="len"></span><b>results open at ${SHOWN.toFixed(1)} s</b></div>
+        </div>
+      </div>`;
+    grid.append(card);
+    const scene = new THREE.Scene();
+    scene.add(new THREE.HemisphereLight(0xfff1da, 0x5e4b3a, 1.55));
+    const sun = new THREE.DirectionalLight(0xffe6c0, 1.9);
+    sun.position.set(-7, 13, 9).normalize().multiplyScalar(8);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(1024, 1024);
+    Object.assign(sun.shadow.camera, { left: -2.2, right: 2.2, top: 2.2, bottom: -2.2, near: 1, far: 20 });
+    sun.shadow.bias = -0.0005;
+    scene.add(sun);
+    const hex = new THREE.Mesh(hexGeometry, hexMaterial);
+    hex.receiveShadow = true;
+    scene.add(hex, new THREE.Mesh(rimGeometry, rimMaterial));
+    const turn = new THREE.Group();
+    scene.add(turn);
+    return {
+      key, card, scene, turn, camera: new THREE.PerspectiveCamera(30, 1, 0.1, 60),
+      view: card.querySelector('.view'), note: card.querySelector('.note'),
+      title: card.querySelector('h3'), size: card.querySelector('.size'),
+      idleText: card.querySelector('.idle'), victoryText: card.querySelector('.victory'),
+      fill: card.querySelector('.fill'), len: card.querySelector('.len'),
+      shown: null, // the model on show: { model, mixer, idle, victory, held, height }
+    };
+  });
+
+  // Models ---------------------------------------------------------------------------------------
+  const loader = new GLTFLoader();
+  const models = new Map(); // by URL, so a unit seen again needn't load again
+
+  // A model's bytes in base64 in a .json file, where .glb isn't served (the published page), or its .glb.
+  async function fetchModel(urls) {
+    for (const url of urls) {
+      const response = await fetch(url).catch(() => null);
+      if (!response?.ok) continue;
+      if (url.endsWith('.json')) {
+        const text = atob((await response.json()).glb);
+        return Uint8Array.from(text, (c) => c.charCodeAt(0)).buffer;
+      }
+      return response.arrayBuffer();
+    }
+    throw new Error('not built yet');
+  }
+
+  function modelFor(unit, key) {
+    const urls = key === 'today'
+      ? [`models/${unit.id}-today.json`, `../../../public/models/${unit.id}.glb`]
+      : [`models/${unit.id}-${key}.json`, `models/${unit.id}-${key}.glb`];
+    const id = `${unit.id}-${key}`;
+    if (!models.has(id)) {
+      models.set(id, fetchModel(urls).then((bytes) => loader.parseAsync(bytes, '')).then((gltf) => {
+        const model = gltf.scene;
+        model.traverse((o) => {
+          if (!o.isMesh) return;
+          o.castShadow = true;
+          o.frustumCulled = false;
+          for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+            if (m.name === 'team') m.color.set(unit.livery);
+            if (m.name === 'trim') m.color.setHex(TRIM);
+          }
+        });
+        const box = new THREE.Box3().setFromObject(model);
+        const mixer = new THREE.AnimationMixer(model);
+        const clip = (name) => gltf.animations.find((a) => a.name === name);
+        const idle = mixer.clipAction(clip('idle'));
+        const victory = mixer.clipAction(clip('victory'));
+        // A second copy of the victory, held on its last frame, for a loop to blend back from.
+        const held = mixer.clipAction(clip('victory').clone());
+        for (const action of [victory, held]) {
+          action.setLoop(THREE.LoopOnce, 1);
+          action.clampWhenFinished = true;
+        }
+        for (const action of [idle, victory, held]) action.play();
+        return { model, mixer, idle, victory, held, height: box.max.y, width: Math.max(box.max.x - box.min.x, box.max.z - box.min.z) };
+      }));
+    }
+    return models.get(id);
+  }
+
+  // The roster -----------------------------------------------------------------------------------
+  let roster = [];
+  const chips = new Map();
+  const ready = (unit) => unit.options.length === 2;
+
+  function buildRoster() {
+    const nav = document.getElementById('roster');
+    for (const cost of [...new Set(roster.map((u) => u.cost))]) {
+      const row = document.createElement('div');
+      row.className = 'cost-row';
+      row.innerHTML = `<span class="cost-label">${cost} gold</span><div class="chips"></div>`;
+      for (const unit of roster.filter((u) => u.cost === cost)) {
+        const chip = document.createElement('button');
+        chip.className = 'chip' + (ready(unit) ? '' : ' pending');
+        chip.style.setProperty('--swatch', unit.livery);
+        chip.setAttribute('aria-pressed', 'false');
+        chip.innerHTML = `<i></i>${unit.name}`;
+        chip.addEventListener('click', () => { location.hash = unit.id; });
+        row.querySelector('.chips').append(chip);
+        chips.set(unit.id, chip);
+      }
+      nav.append(row);
+    }
+  }
+
+  const kb = (bytes) => (bytes / 1000).toFixed(1);
+
+  function show(unit) {
+    state.unit = unit;
+    state.t = 0;
+    for (const [id, chip] of chips) chip.setAttribute('aria-pressed', String(id === unit.id));
+    document.getElementById('unit-name').textContent = unit.name;
+    const kind = { foot: 'on foot', mounted: 'Rider', large: 'Large' }[unit.kind] ?? unit.kind;
+    document.getElementById('unit-meta').textContent = `${unit.cost} gold · ${kind}`;
+    for (const stage of stages) {
+      const option = stage.key === 'today' ? null : unit.options.find((o) => o.key === stage.key);
+      const facts = stage.key === 'today' ? unit.today : option;
+      stage.title.innerHTML = stage.key === 'today' ? 'Today' : `<small>${stage.key.toUpperCase()}</small>${option?.name ?? 'Not built yet'}`;
+      stage.idleText.textContent = stage.key === 'today' ? 'The library’s idle, as it ships.' : option?.idle ?? '';
+      stage.victoryText.textContent = stage.key === 'today' ? 'The library’s victory, as it ships.' : option?.victory ?? '';
+      stage.size.textContent = facts ? `${kb(facts.bytes)} of ${kb(unit.limit)} KB` : '';
+      stage.size.classList.toggle('over', Boolean(facts) && facts.bytes > unit.limit);
+      stage.len.textContent = facts ? `victory ${facts.seconds.victory.toFixed(1)} s` : '';
+      if (stage.shown) stage.turn.remove(stage.shown.model);
+      stage.shown = null;
+      stage.note.hidden = false;
+      stage.note.textContent = facts ? 'Loading…' : 'Not built yet';
+      if (!facts) continue;
+      modelFor(unit, stage.key).then((shown) => {
+        if (state.unit !== unit) return;
+        stage.shown = shown;
+        stage.turn.add(shown.model);
+        stage.note.hidden = true;
+      }).catch(() => { if (state.unit === unit) stage.note.textContent = 'Could not load the model'; });
+    }
+  }
+
+  function route() {
+    const unit = roster.find((u) => u.id === location.hash.slice(1)) ?? roster.find((u) => u.id === 'gimli') ?? roster[0];
+    show(unit);
+  }
+
+  function step(by) {
+    const i = roster.indexOf(state.unit);
+    location.hash = roster[(i + by + roster.length) % roster.length].id;
+  }
+
+  // Controls -------------------------------------------------------------------------------------
+  function pick(attr, key, parse = (v) => v) {
+    const buttons = document.querySelectorAll(`[data-${attr}]`);
+    for (const b of buttons) b.addEventListener('click', () => {
+      for (const o of buttons) o.setAttribute('aria-pressed', String(o === b));
+      state[key] = parse(b.dataset[attr]);
+      if (key === 'mode') state.t = 0;
+    });
+  }
+  pick('mode', 'mode');
+  pick('cam', 'cam');
+  pick('speed', 'speed', Number);
+  const pause = document.getElementById('pause');
+  const syncPause = () => { pause.textContent = state.paused ? 'Play' : 'Pause'; };
+  pause.addEventListener('click', () => { state.paused = !state.paused; syncPause(); });
+  document.getElementById('restart').addEventListener('click', () => { state.t = 0; });
+  document.getElementById('prev').addEventListener('click', () => step(-1));
+  document.getElementById('next').addEventListener('click', () => step(1));
+  addEventListener('keydown', (e) => {
+    if (e.target.closest?.('input, textarea')) return;
+    if (e.key === 'ArrowLeft') step(-1);
+    if (e.key === 'ArrowRight') step(1);
+  });
+  addEventListener('hashchange', route);
+  syncPause();
+
+  // Drag any stage to turn every model.
+  let drag = null;
+  grid.addEventListener('pointerdown', (e) => {
+    if (!e.target.closest('.view')) return;
+    drag = { x: e.clientX, yaw: state.yaw };
+    e.target.closest('.view').setPointerCapture(e.pointerId);
+  });
+  grid.addEventListener('pointermove', (e) => { if (drag) state.yaw = drag.yaw + (e.clientX - drag.x) * 0.012; });
+  for (const ev of ['pointerup', 'pointercancel']) grid.addEventListener(ev, () => { drag = null; });
+
+  // Playback -------------------------------------------------------------------------------------
+  // Each stage loops on its own length: the idle on its own; a victory, or two seconds of idle and
+  // then the victory, holding its last pose for HOLD and then blending back into the start (BLEND).
+  function pose(shown, stage, t) {
+    const idleLength = shown.idle.getClip().duration;
+    const victoryLength = shown.victory.getClip().duration;
+    shown.idle.time = t % idleLength;
+    shown.victory.time = 0;
+    shown.held.time = victoryLength - 1e-4;
+    if (state.mode === 'idle') {
+      shown.idle.setEffectiveWeight(1);
+      shown.victory.setEffectiveWeight(0);
+      shown.held.setEffectiveWeight(0);
+      shown.mixer.update(0);
+      stage.fill.style.width = '0%';
+      return;
+    }
+    const lead = state.mode === 'end' ? IDLE_LEAD : 0;
+    const period = lead + victoryLength + HOLD;
+    const loop = Math.floor(t / period);
+    const into = t - loop * period;
+    const since = into - lead; // seconds since the fight ended; below 0 while idling
+    const back = loop > 0 && into < BLEND ? 1 - into / BLEND : 0; // the last loop's held pose, blending away
+    const w = state.mode === 'victory' ? 1 : since < 0 ? 0 : Math.min(1, since / FADE);
+    shown.idle.setEffectiveWeight((1 - w) * (1 - back));
+    shown.victory.time = Math.max(0, Math.min(since, victoryLength - 1e-4));
+    shown.victory.setEffectiveWeight(w * (1 - back));
+    shown.held.setEffectiveWeight(back);
+    shown.mixer.update(0);
+    stage.fill.style.width = `${((since < 0 ? 0 : Math.min(since, victoryLength)) / STRIP) * 100}%`;
+  }
+
+  // Each camera frames the unit by its height and width, so a Hobbit and an Ent each fill the stage.
+  const CAMERAS = {
+    close: { polar: 72, azimuth: -28, distance: 3.9, look: 0.54 },
+    near: { polar: 45, azimuth: 180, distance: 4.6, look: 0.42 },
+    far: { polar: 45, azimuth: 0, distance: 4.6, look: 0.42 },
+  };
+
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.1, (now - last) / 1000);
+    last = now;
+    if (!state.paused) state.t += dt * state.speed;
+    renderer.setSize(innerWidth, innerHeight, false);
+    renderer.setScissorTest(false);
+    renderer.clear();
+    renderer.setScissorTest(true);
+    const c = CAMERAS[state.cam];
+    // The unit's size, from today's model, so its three stages are framed alike.
+    const today = stages[0].shown ?? stages[1].shown ?? stages[2].shown;
+    const size = today ? Math.max(today.height, today.width * 0.8, 1.15) : 1.15;
+    const height = today ? today.height : 1.15;
+    for (const stage of stages) {
+      const r = stage.view.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) continue;
+      if (stage.shown) pose(stage.shown, stage, state.t);
+      stage.turn.rotation.y = state.yaw;
+      const polar = THREE.MathUtils.degToRad(c.polar);
+      const az = THREE.MathUtils.degToRad(c.azimuth);
+      const distance = c.distance * (0.35 + 0.65 * size); // nearer for a big unit than its size alone would put it
+      const look = c.look * height;
+      stage.camera.position.set(
+        distance * Math.sin(polar) * Math.sin(az),
+        look + distance * Math.cos(polar),
+        distance * Math.sin(polar) * Math.cos(az));
+      stage.camera.lookAt(0, look, 0);
+      stage.camera.aspect = r.width / r.height;
+      stage.camera.updateProjectionMatrix();
+      const y = innerHeight - r.bottom;
+      renderer.setViewport(r.left, y, r.width, r.height);
+      renderer.setScissor(r.left, y, r.width, r.height);
+      renderer.setClearColor(0x1b2431, 1);
+      renderer.clear();
+      renderer.render(stage.scene, stage.camera);
+    }
+    renderer.setClearColor(0x000000, 0);
+    requestAnimationFrame(frame);
+  }
+
+  fetch('manifest.json')
+    .then((response) => response.json())
+    .then((manifest) => {
+      roster = manifest.units;
+      buildRoster();
+      route();
+      requestAnimationFrame(frame);
+    })
+    .catch(() => { document.getElementById('unit-name').textContent = 'Could not load the roster'; });
+</script>

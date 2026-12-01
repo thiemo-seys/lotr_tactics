@@ -1,0 +1,580 @@
+{
+ "units": [
+  {
+   "id": "sam",
+   "name": "Sam",
+   "cost": 1,
+   "kind": "foot",
+   "limit": 200000,
+   "livery": "#844929",
+   "today": {
+    "bytes": 182264,
+    "seconds": {
+     "idle": 2.4,
+     "victory": 0.8
+    }
+   },
+   "options": []
+  },
+  {
+   "id": "merry",
+   "name": "Merry",
+   "cost": 1,
+   "kind": "foot",
+   "limit": 200000,
+   "livery": "#a35a33",
+   "today": {
+    "bytes": 188344,
+    "seconds": {
+     "idle": 2.4,
+     "victory": 0.8
+    }
+   },
+   "options": []
+  },
+  {
+   "id": "pippin",
+   "name": "Pippin",
+   "cost": 1,
+   "kind": "foot",
+   "limit": 200000,
+   "livery": "#c57144",
+   "today": {
+    "bytes": 180976,
+    "seconds": {
+     "idle": 2.4,
+     "victory": 0.8
+    }
+   },
+   "options": []
+  },
+  {
+   "id": "beregond",
+   "name": "Beregond",
+   "cost": 1,
+   "kind": "foot",
+   "limit": 200000,
+   "livery": "#5d6a7c",
+   "today": {
+    "bytes": 183860,
+    "seconds": {
+     "idle": 2.4,
+     "victory": 0.8
+    }
+   },
+   "options": []
+  },
+  {
+   "id": "hama",
+   "name": "Háma",
+   "cost": 1,
+   "kind": "foot",
+   "limit": 200000,
+   "livery": "#3f6b3a",
+   "today": {
+    "bytes": 182756,
+    "seconds": {
+     "idle": 2.4,
+     "victory": 0.8
+    }
+   },
+   "options": []
+  },
+  {
+   "id": "grishnakh",
+   "name": "Grishnákh",
+   "cost": 1,
+   "kind": "foot",
+   "limit": 200000,
+   "livery": "#8f8e3b",
+   "today": {
+    "bytes": 162064,
+    "seconds": {
+     "idle": 2,
+     "victory": 0.8
+    }
+   },
+   "options": []
+  },
+  {
+   "id": "sharku",
+   "name": "Sharku",
+   "cost": 1,
+   "kind": "mounted",
+   "limit": 300000,
+   "livery": "#9c8f74",
+   "today": {
+    "bytes": 270276,
+    "seconds": {
+     "idle": 2,
+     "victory": 1
+    }
+   },
+   "options": []
+  },
+  {
+   "id": "gorbag",
+   "name": "Gorbag",
+   "cost": 1,
+   "kind": "foot",
+   "limit": 200000,
+   "livery": "#7f9a86",
+   "today": {
+    "bytes": 186960,
+    "seconds": {
+     "idle": 2,
+     "victory": 0.8
+    }
+   },
+   "options": []
+  },
+  {
+   "id": "frodo",
+   "name": "Frodo",
+   "cost": 2,
+   "kind": "foot",
+   "limit": 200000,
+   "livery": "#844929",
+   "today": {
+    "bytes": 176208,
+    "seconds": {
+     "idle": 2.4,
+     "victory": 0.8
+    }
+   },
+   "options": []
+  },
+  {
+   "id": "haldir",
+   "name": "Haldir",
+   "cost": 2,
+   "kind": "foot",
+   "limit": 200000,
+   "livery": "#8c9590",
+   "today": {
+    "bytes": 186520,
+    "seconds": {
+     "idle": 2.4,
+     "victory": 0.8
+    }
+   },
+   "options": []
+  },
+  {
+   "id": "faramir",
+   "name": "Faramir",
+   "cost": 2,
+   "kind": "foot",
+   "limit": 200000,
+   "livery": "#4a5e3a",
+   "today": {
+    "bytes": 181928,
+    "seconds": {
+     "idle": 2.4,
+     "victory": 0.8
+    }
+   },
+   "options": []
+  },
+  {
+   "id": "gamling",
+   "name": "Gamling",
+   "cost": 2,
+   "kind": "mounted",
+   "limit": 300000,
+   "livery": "#3f6b3a",
+   "today": {
+    "bytes": 286100,
+    "seconds": {
+     "idle": 2,
+     "victory": 1
+    }
+   },
+   "options": []
+  },
+  {
+   "id": "balin",
+   "name": "Balin",
+   "cost": 2,
+   "kind": "foot",
+   "limit": 200000,
+   "livery": "#3f5d8a",
+   "today": {
+    "bytes": 182760,
+    "seconds": {
+     "idle": 2.4,
+     "victory": 0.8
+    }
+   },
+   "options": []
+  },
+  {
+   "id": "lurtz",
+   "name": "Lurtz",
+   "cost": 2,
+   "kind": "foot",
+   "limit": 200000,
+   "livery": "#6b6a2c",
+   "today": {
+    "bytes": 181848,
+    "seconds": {
+     "idle": 2,
+     "victory": 0.8
+    }
+   },
+   "options": []
+  },
+  {
+   "id": "radagast",
+   "name": "Radagast",
+   "cost": 2,
+   "kind": "foot",
+   "limit": 200000,
+   "livery": "#7a5530",
+   "today": {
+    "bytes": 199492,
+    "seconds": {
+     "idle": 2.4,
+     "victory": 0.8
+    }
+   },
+   "options": []
+  },
+  {
+   "id": "ringwraith",
+   "name": "Ringwraith",
+   "cost": 2,
+   "kind": "foot",
+   "limit": 200000,
+   "livery": "#25252a",
+   "today": {
+    "bytes": 171480,
+    "seconds": {
+     "idle": 2.4,
+     "victory": 0.8
+    }
+   },
+   "options": []
+  },
+  {
+   "id": "bilbo",
+   "name": "Bilbo",
+   "cost": 3,
+   "kind": "foot",
+   "limit": 200000,
+   "livery": "#b8902f",
+   "today": {
+    "bytes": 183900,
+    "seconds": {
+     "idle": 2.4,
+     "victory": 0.8
+    }
+   },
+   "options": []
+  },
+  {
+   "id": "gollum",
+   "name": "Gollum",
+   "cost": 3,
+   "kind": "foot",
+   "limit": 200000,
+   "livery": "#844929",
+   "today": {
+    "bytes": 177600,
+    "seconds": {
+     "idle": 2.4,
+     "victory": 0.8
+    }
+   },
+   "options": []
+  },
+  {
+   "id": "gimli",
+   "name": "Gimli",
+   "cost": 3,
+   "kind": "foot",
+   "limit": 200000,
+   "livery": "#8a3b2a",
+   "today": {
+    "bytes": 182124,
+    "seconds": {
+     "idle": 2.4,
+     "victory": 0.8
+    }
+   },
+   "options": []
+  },
+  {
+   "id": "boromir",
+   "name": "Boromir",
+   "cost": 3,
+   "kind": "foot",
+   "limit": 200000,
+   "livery": "#4c5665",
+   "today": {
+    "bytes": 183020,
+    "seconds": {
+     "idle": 2.4,
+     "victory": 0.8
+    }
+   },
+   "options": []
+  },
+  {
+   "id": "eomer",
+   "name": "Éomer",
+   "cost": 3,
+   "kind": "mounted",
+   "limit": 300000,
+   "livery": "#2f512c",
+   "today": {
+    "bytes": 271508,
+    "seconds": {
+     "idle": 2,
+     "victory": 1
+    }
+   },
+   "options": []
+  },
+  {
+   "id": "eowyn",
+   "name": "Éowyn",
+   "cost": 3,
+   "kind": "foot",
+   "limit": 200000,
+   "livery": "#c8c4bc",
+   "today": {
+    "bytes": 178192,
+    "seconds": {
+     "idle": 2.4,
+     "victory": 0.8
+    }
+   },
+   "options": []
+  },
+  {
+   "id": "ugluk",
+   "name": "Uglúk",
+   "cost": 3,
+   "kind": "foot",
+   "limit": 200000,
+   "livery": "#6b6a2c",
+   "today": {
+    "bytes": 180672,
+    "seconds": {
+     "idle": 2,
+     "victory": 0.8
+    }
+   },
+   "options": []
+  },
+  {
+   "id": "khamul",
+   "name": "Khamûl",
+   "cost": 3,
+   "kind": "mounted",
+   "limit": 300000,
+   "livery": "#6e1f26",
+   "today": {
+    "bytes": 260152,
+    "seconds": {
+     "idle": 2,
+     "victory": 1
+    }
+   },
+   "options": []
+  },
+  {
+   "id": "legolas",
+   "name": "Legolas",
+   "cost": 4,
+   "kind": "foot",
+   "limit": 200000,
+   "livery": "#4f6b3a",
+   "today": {
+    "bytes": 188432,
+    "seconds": {
+     "idle": 2.4,
+     "victory": 0.8
+    }
+   },
+   "options": []
+  },
+  {
+   "id": "elrond",
+   "name": "Elrond",
+   "cost": 4,
+   "kind": "foot",
+   "limit": 200000,
+   "livery": "#7a2f3a",
+   "today": {
+    "bytes": 173888,
+    "seconds": {
+     "idle": 2.4,
+     "victory": 0.8
+    }
+   },
+   "options": []
+  },
+  {
+   "id": "aragorn",
+   "name": "Aragorn",
+   "cost": 4,
+   "kind": "foot",
+   "limit": 200000,
+   "livery": "#6a5536",
+   "today": {
+    "bytes": 174768,
+    "seconds": {
+     "idle": 2.4,
+     "victory": 0.8
+    }
+   },
+   "options": []
+  },
+  {
+   "id": "theoden",
+   "name": "Théoden",
+   "cost": 4,
+   "kind": "mounted",
+   "limit": 300000,
+   "livery": "#b8922e",
+   "today": {
+    "bytes": 278700,
+    "seconds": {
+     "idle": 2,
+     "victory": 1
+    }
+   },
+   "options": []
+  },
+  {
+   "id": "dain",
+   "name": "Dáin",
+   "cost": 4,
+   "kind": "foot",
+   "limit": 200000,
+   "livery": "#5a5f66",
+   "today": {
+    "bytes": 183164,
+    "seconds": {
+     "idle": 2.4,
+     "victory": 0.8
+    }
+   },
+   "options": []
+  },
+  {
+   "id": "saruman",
+   "name": "Saruman",
+   "cost": 4,
+   "kind": "foot",
+   "limit": 200000,
+   "livery": "#c9c6be",
+   "today": {
+    "bytes": 189252,
+    "seconds": {
+     "idle": 2.4,
+     "victory": 0.8
+    }
+   },
+   "options": []
+  },
+  {
+   "id": "gothmog",
+   "name": "Gothmog",
+   "cost": 4,
+   "kind": "foot",
+   "limit": 200000,
+   "livery": "#7a2e22",
+   "today": {
+    "bytes": 180360,
+    "seconds": {
+     "idle": 2,
+     "victory": 0.8
+    }
+   },
+   "options": []
+  },
+  {
+   "id": "gandalf",
+   "name": "Gandalf",
+   "cost": 5,
+   "kind": "foot",
+   "limit": 200000,
+   "livery": "#8a8c8e",
+   "today": {
+    "bytes": 190468,
+    "seconds": {
+     "idle": 2.4,
+     "victory": 0.8
+    }
+   },
+   "options": []
+  },
+  {
+   "id": "galadriel",
+   "name": "Galadriel",
+   "cost": 5,
+   "kind": "foot",
+   "limit": 200000,
+   "livery": "#a7adaa",
+   "today": {
+    "bytes": 176044,
+    "seconds": {
+     "idle": 2.4,
+     "victory": 0.8
+    }
+   },
+   "options": []
+  },
+  {
+   "id": "witch-king",
+   "name": "Witch-king",
+   "cost": 5,
+   "kind": "mounted",
+   "limit": 300000,
+   "livery": "#383840",
+   "today": {
+    "bytes": 266408,
+    "seconds": {
+     "idle": 2,
+     "victory": 1
+    }
+   },
+   "options": []
+  },
+  {
+   "id": "treebeard",
+   "name": "Treebeard",
+   "cost": 5,
+   "kind": "large",
+   "limit": 300000,
+   "livery": "#4f6b3a",
+   "today": {
+    "bytes": 292312,
+    "seconds": {
+     "idle": 2.6,
+     "victory": 0.8
+    }
+   },
+   "options": []
+  },
+  {
+   "id": "sauron",
+   "name": "Sauron",
+   "cost": 5,
+   "kind": "large",
+   "limit": 300000,
+   "livery": "#591f16",
+   "today": {
+    "bytes": 223528,
+    "seconds": {
+     "idle": 2.8,
+     "victory": 0.8
+    }
+   },
+   "options": []
+  }
+ ]
+}
