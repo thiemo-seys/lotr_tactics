@@ -3,9 +3,9 @@ his other five clips as they are in units/gimli.py.
 
     blender --background --factory-startup --python-exit-code 1 --python build_gimli.py -- <out.glb> <style>
 
-The study's clips are longer than the rig kit allows (rig.LENGTHS: idle 1.5 to 3 s, victory 0.5 to
-1 s), and a longer clip is a bigger file, so this script widens the limits for its own build only:
-idle to 4 s, victory to 3 s, and a figure on foot to 260,000 bytes.
+Some of the study's idles are longer than the rig kit allows (rig.LENGTHS: 1.5 to 3 s), and a longer
+clip is a bigger file, so this script widens the limits for its own build only: idle to 4 s, and a
+figure on foot to 260,000 bytes.
 """
 
 import importlib
@@ -19,7 +19,6 @@ sys.path[:0] = [ART, os.path.join(ART, 'units'), HERE]
 import rig as rig_kit  # noqa: E402
 
 rig_kit.LENGTHS['idle'] = (1.5, 4.0)
-rig_kit.LENGTHS['victory'] = (0.5, 3.0)
 rig_kit.MAX_BYTES['foot'] = 260_000  # the longer clips cost bytes: the README records each model's size
 
 from kit import finish  # noqa: E402

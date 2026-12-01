@@ -85,9 +85,9 @@
   .strip { display: grid; gap: 4px; margin-top: 4px; }
   .track { position: relative; height: 6px; background: var(--stage); border-radius: 3px; }
   .fill { position: absolute; inset: 0 auto 0 0; background: var(--gold); border-radius: 3px; width: 0; }
-  .cut { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--danger); }
+  .cut { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--text); }
   .legend { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
-  .legend b { color: var(--danger); font-weight: 500; }
+  .legend b { color: var(--text-muted); font-weight: 500; }
   footer { color: var(--text-dim); font-size: 13px; max-width: 75ch; }
   footer code { color: var(--text-muted); }
   #gl { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
@@ -128,7 +128,7 @@
   <main class="grid" id="grid"></main>
 
   <footer>
-    Built from <code>packages/client/art/anim-study/</code>: each model is Gimli with one style's <code>idle</code> and <code>victory</code>, his other five clips as they ship. "Fight's end" plays two seconds of idle, then fades into the victory over 0.1 s as the viewer does. The red mark on each strip is where the game's fight clock stops today, one second after the fight ends. The board stays on screen through the results and the wait for the other fights, at least seven seconds, but the units freeze in whatever pose they have reached, so a longer victory needs the client to keep their animation running after the fight. Sizes are against Gimli's 200 KB limit.
+    Built from <code>packages/client/art/anim-study/</code>: each model is Gimli with one style's <code>idle</code> and <code>victory</code>, his other five clips as they ship. "Fight's end" plays two seconds of idle, then fades into the victory over 0.1 s as the viewer does. The mark on each strip is where the play page's results open over the middle of the board, one second after the fight ends. The finished fight stays on screen behind them and through the wait for the other fights, at least seven seconds, with its units' clips running on, so every victory here plays out in full. Sizes are against Gimli's 200 KB limit.
   </footer>
 </div>
 
@@ -148,7 +148,7 @@
   const IDLE_LEAD = 2.0; // seconds of idle before the fight ends, in "Fight's end"
   const FADE = 0.1; // the viewer's 3-tick fade
   const HOLD = 1.6; // seconds a finished victory holds before it plays again
-  const SHOWN = 1.0; // how long the fight's clock runs on after it ends, today (playback.ts, AFTERGLOW_TICKS)
+  const SHOWN = 1.0; // when the play page's results open over the finished fight (TIMERS.fightHold)
   const STRIP = 3.0; // the strip's length in seconds
 
   const STYLES = [
@@ -189,7 +189,7 @@
         <dl><dt>Idle</dt><dd>${s.idle}</dd><dt>Victory</dt><dd>${s.victory}</dd></dl>
         <div class="strip" aria-hidden="true">
           <div class="track"><div class="fill"></div><div class="cut" style="left:${(SHOWN / STRIP) * 100}%"></div></div>
-          <div class="legend"><span class="len">victory –</span><b>game freezes at ${SHOWN.toFixed(1)} s</b></div>
+          <div class="legend"><span class="len">victory –</span><b>results open at ${SHOWN.toFixed(1)} s</b></div>
         </div>
       </div>`;
     grid.append(card);
