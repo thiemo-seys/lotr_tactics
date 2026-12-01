@@ -1,0 +1,4 @@
+{
+  "a": { "name": "Berserker", "idle": "A low, wide crouch, bouncing on his toes, the cleaver cocked by his head and the shield up, eyes darting.", "victory": "Arms flung wide in a roar that shakes him, then the cleaver beaten twice on the shield's face and raised." },
+  "b": { "name": "Fighting Uruk-hai", "idle": "Standing tall, he stamps on the spot, left then right, punching the shield out as each foot lands, the cleaver rolling at his side and his head swinging to glare round him.", "victory": "Two stamps, each with the shield bashed out at the fallen foe, the cleaver thrust up and pumped twice as he bellows, then brought down to point at the next foe." }
+}

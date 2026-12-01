@@ -1,0 +1,4 @@
+{
+  "a": { "name": "Berserker", "idle": "A low, wide crouch, bouncing on his toes, the knife cocked by his head and the dagger held out before him, eyes darting.", "victory": "Both blades flung wide in a roar that shakes him, then the knife beaten twice across the dagger and raised." },
+  "b": { "name": "Sneak", "idle": "Low and creeping, weaving from side to side like a snake, his blades circling and flicking out in turn, his head darting about and lifting to sniff.", "victory": "Gloating over the fallen foe, he whets the knife twice along the dagger, holds it up to admire it, and cackles, hunched and shaking, in a leering crouch." }
+}
