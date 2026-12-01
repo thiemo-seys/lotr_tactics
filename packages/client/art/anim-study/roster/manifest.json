@@ -14,7 +14,30 @@
      "victory": 0.8
     }
    },
-   "options": []
+   "options": [
+    {
+     "key": "a",
+     "name": "Berserker",
+     "idle": "Crouched low and wide, bouncing on his big feet, the sword cocked by his head and the pan up like a shield, his head darting from foe to foe.",
+     "victory": "Arms flung wide in a roar that shakes him, then the sword beaten twice on the pan with a clang, and raised high with the pan beside it.",
+     "bytes": 186916,
+     "seconds": {
+      "idle": 1.6,
+      "victory": 2.3
+     }
+    },
+    {
+     "key": "b",
+     "name": "Getting the hang of this",
+     "idle": "Squared up and stubborn, he swings the pan down at the foe like a club, jabs the sword out twice, then stamps and sets his chin.",
+     "victory": "The pan heaved high and brought down with a clang on a foe's head, held up and looked at with two nods, then hoisted high, the sword's fist on his hip.",
+     "bytes": 199796,
+     "seconds": {
+      "idle": 2.8,
+      "victory": 2.6
+     }
+    }
+   ]
   },
   {
    "id": "merry",
@@ -142,7 +165,30 @@
      "victory": 0.8
     }
    },
-   "options": []
+   "options": [
+    {
+     "key": "a",
+     "name": "Berserker",
+     "idle": "Crouched low and wide, bouncing on his big feet, Sting cocked by his head and his free hand up before him, his head darting from foe to foe.",
+     "victory": "Arms flung wide in a roar that shakes him, then Sting slashed down across him and backhanded up and out, and thrust up high.",
+     "bytes": 181580,
+     "seconds": {
+      "idle": 1.6,
+      "victory": 2.4
+     }
+    },
+    {
+     "key": "b",
+     "name": "Ring-bearer",
+     "idle": "Wary and crouched, Sting held out, he snaps a look over each shoulder, hunches over the Ring with his hand at his chest, then lifts Sting before his eyes to see whether it glows.",
+     "victory": "Sting raised to the light, then his hand closes on the Ring and he hunches over it, trembling, before he throws it off, head back, Sting thrust high and his fist on his heart.",
+     "bytes": 195324,
+     "seconds": {
+      "idle": 3.2,
+      "victory": 2.6
+     }
+    }
+   ]
   },
   {
    "id": "haldir",
@@ -206,7 +252,30 @@
      "victory": 0.8
     }
    },
-   "options": []
+   "options": [
+    {
+     "key": "a",
+     "name": "Berserker",
+     "idle": "A low, wide crouch, bouncing on his toes, the walking axe cocked out by his shoulder and circling, Durin's standard planted in his other hand, his head darting from foe to foe.",
+     "victory": "A roar that shakes him, the standard heaved up and the axe flung wide, then the standard driven into the ground twice with a stamp, and the axe thrust up high.",
+     "bytes": 188520,
+     "seconds": {
+      "idle": 1.6,
+      "victory": 2.4
+     }
+    },
+    {
+     "key": "b",
+     "name": "Lord of Moria",
+     "idle": "Rallying his kin: the axe pointed at the foe, a look back over his shoulder beckoning them on, then the standard heaved up and thumped down with a stamp and a nod.",
+     "victory": "The standard heaved up and waved high from side to side, the axe raised with it, then planted with a stamp, and a deep, courtly bow with the axe swept out wide: at your service.",
+     "bytes": 209532,
+     "seconds": {
+      "idle": 3.6,
+      "victory": 2.8
+     }
+    }
+   ]
   },
   {
    "id": "lurtz",
@@ -270,7 +339,30 @@
      "victory": 0.8
     }
    },
-   "options": []
+   "options": [
+    {
+     "key": "a",
+     "name": "Berserker",
+     "idle": "Crouched low and wide, bouncing on his big feet, the knife cocked by his head and his riddling hand up before him, his head darting from foe to foe.",
+     "victory": "Arms flung wide in a roar that shakes him, then two quick stabs straight ahead, and the knife thrust up high, his finger raised beside it.",
+     "bytes": 188892,
+     "seconds": {
+      "idle": 1.6,
+      "victory": 2.3
+     }
+    },
+    {
+     "key": "b",
+     "name": "Riddler",
+     "idle": "Bobbing on his heels with his head cocking from side to side, he taps his temple twice, wags a finger at the foe and pats his pocket with a sly look, the knife swaying low.",
+     "victory": "A jig of two hops with a foot kicked up on each, a sweeping bow to the crowd as at his party, then up with the knife flourished high and his finger raised: he has a riddle.",
+     "bytes": 206572,
+     "seconds": {
+      "idle": 3.2,
+      "victory": 2.7
+     }
+    }
+   ]
   },
   {
    "id": "gollum",
@@ -302,7 +394,30 @@
      "victory": 0.8
     }
    },
-   "options": []
+   "options": [
+    {
+     "key": "a",
+     "name": "Berserker",
+     "idle": "A low, wide crouch, bouncing on his toes, axe cocked by his head and shield up, eyes darting.",
+     "victory": "Arms flung wide in a roar that shakes him, then the axe beaten twice on the shield and raised.",
+     "bytes": 186344,
+     "seconds": {
+      "idle": 1.6,
+      "victory": 2.2
+     }
+    },
+    {
+     "key": "b",
+     "name": "Spoiling for a fight",
+     "idle": "Feet wide and rocking into it, he cuts the air with his axe, punches his shield out at the foe, cuts again and stamps, his head nodding into every blow.",
+     "victory": "A finishing blow heaved from far back down across his front, a stamp on the fallen foe, then he turns to boast of the count, the axe shaken high and the shield arm thrown wide.",
+     "bytes": 197448,
+     "seconds": {
+      "idle": 2.4,
+      "victory": 2.6
+     }
+    }
+   ]
   },
   {
    "id": "boromir",
@@ -462,7 +577,30 @@
      "victory": 0.8
     }
    },
-   "options": []
+   "options": [
+    {
+     "key": "a",
+     "name": "Berserker",
+     "idle": "A low, wide crouch, bouncing on his iron-shod toes, the hammer cocked in both hands with its head high over his left shoulder, his head darting from foe to foe.",
+     "victory": "The hammer heaved up in one fist and the other flung wide in a roar that shakes him, then the haft beaten twice on the iron plate of his forearm, and the hammer thrust up high.",
+     "bytes": 189692,
+     "seconds": {
+      "idle": 1.6,
+      "victory": 2.5
+     }
+    },
+    {
+     "key": "b",
+     "name": "Ironfoot",
+     "idle": "Pawing the ground like a boar, a stamp of each iron-shod foot, the hammer hefted twice in his hands, then his neck cracked to one side and the other.",
+     "victory": "His head drawn back and a headbutt with the body thrown in behind it, a shake of the head, then the hammer slung on his shoulder, a fist on his hip, and a laugh with his head thrown back.",
+     "bytes": 202912,
+     "seconds": {
+      "idle": 3,
+      "victory": 2.7
+     }
+    }
+   ]
   },
   {
    "id": "saruman",

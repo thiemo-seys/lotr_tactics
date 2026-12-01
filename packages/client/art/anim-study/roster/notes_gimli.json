@@ -1,0 +1,4 @@
+{
+  "a": { "name": "Berserker", "idle": "A low, wide crouch, bouncing on his toes, axe cocked by his head and shield up, eyes darting.", "victory": "Arms flung wide in a roar that shakes him, then the axe beaten twice on the shield and raised." },
+  "b": { "name": "Spoiling for a fight", "idle": "Feet wide and rocking into it, he cuts the air with his axe, punches his shield out at the foe, cuts again and stamps, his head nodding into every blow.", "victory": "A finishing blow heaved from far back down across his front, a stamp on the fallen foe, then he turns to boast of the count, the axe shaken high and the shield arm thrown wide." }
+}
