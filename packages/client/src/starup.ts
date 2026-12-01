@@ -40,7 +40,7 @@ export interface StarUp extends Merge {
   readonly calm: boolean;
   /** Reduced motion: the old model fades out as the new one fades in, and nothing else. */
   readonly still: boolean;
-  /** Whether its bell plays: not for another player's board. */
+  /** Whether its bell can play here: not on another player's board. */
   readonly sound: boolean;
   /** Whether its bell has played. */
   rung: boolean;
@@ -132,6 +132,14 @@ export function findMerges(before: PlayerUnits, after: PlayerUnits): Merge[] {
 export class StarUps {
   private last: { readonly seat: number; readonly units: Snapshot } | null = null;
   private readonly byId = new Map<number, StarUp>();
+  /** The person's own last view, whichever board is drawn, for their merges' bells. */
+  private own: { readonly view: PlayerUnits; readonly units: Snapshot } | null = null;
+  /** The person's merges whose bells haven't rung: their kept copies' ids, and their new star levels. */
+  private readonly owed = new Map<number, Star>();
+  /** The kept copies of the drawn player's merges waiting for the board to be drawn. */
+  private readonly held = new Set<number>();
+  /** When the next star-up can start, so star-ups found one view after another still start 0.25 s apart. */
+  private nextStart = -Infinity;
   /** The star-ups started and not yet over, in the order they start. */
   readonly list: StarUp[] = [];
 
@@ -153,28 +161,49 @@ export class StarUps {
       const starUp = this.list[i]!;
       if (after.get(starUp.id)?.star !== starUp.to) this.remove(i);
     }
-    let order = 0;
+    this.held.clear();
     for (const merge of diff(last.units, after)) {
       if (seeing.benchOnly && !('bench' in merge.place)) {
         // Not drawn yet: compared again, as it was, with the next view, until the board is drawn.
         after.set(merge.id, last.units.get(merge.id)!);
         for (const copy of merge.spent) if (copy.id !== null) after.set(copy.id, last.units.get(copy.id)!);
+        this.held.add(merge.id);
         continue;
       }
       const old = this.byId.get(merge.id);
       if (old !== undefined) this.remove(this.list.indexOf(old));
-      const starUp: StarUp = { ...merge, start: now + order * STAR_UP.stagger, calm: seeing.calm, still: seeing.still, sound: seeing.sound, rung: false };
-      order++;
+      const start = Math.max(now, this.nextStart);
+      this.nextStart = start + STAR_UP.stagger;
+      const starUp: StarUp = { ...merge, start, calm: seeing.calm, still: seeing.still, sound: seeing.sound, rung: false };
       this.byId.set(merge.id, starUp);
       this.list.push(starUp);
     }
     this.last = { seat: view.seat, units: after };
   }
 
+  /**
+   * The person's own view, given whichever board is drawn and before it is: their merges since
+   * their last view owe a bell. One whose star-up plays on their board rings at its swap or crack;
+   * one that can't be shown, or whose star-up ends before then, rings at once.
+   */
+  hear(view: PlayerUnits): void {
+    if (this.own?.view === view) return;
+    const after = snapshot(view);
+    const own = this.own;
+    this.own = { view, units: after };
+    if (own === null || own.view.seat !== view.seat) {
+      this.owed.clear();
+      return;
+    }
+    for (const merge of diff(own.units, after)) this.owed.set(merge.id, merge.to);
+  }
+
   /** Forgets the last view, as for a new game, and stops every star-up. */
   forget(): void {
     this.stopAll();
     this.last = null;
+    this.own = null;
+    this.owed.clear();
   }
 
   /** The star-up of a kept copy, if one is playing or waiting to. */
@@ -193,13 +222,26 @@ export class StarUps {
     for (let i = this.list.length - 1; i >= 0; i--) if (now - this.list[i]!.start >= starUpLength(this.list[i]!)) this.remove(i);
   }
 
-  /** The bells due by `now` that haven't played, each once: the new star levels, in `out`. */
+  /**
+   * The bells due by `now` that haven't played, each once: the new star levels, in `out`. Each of
+   * the person's merges rings once: at its star-up's swap or crack, or at once when none plays it
+   * there or will, as for one ended early or one made while another player's board is drawn.
+   */
   bellsInto(out: Star[], now: number): Star[] {
     out.length = 0;
     for (const starUp of this.list) {
       if (starUp.rung || !starUp.sound || now - starUp.start < bellAt(starUp)) continue;
       starUp.rung = true;
+      if (this.owed.get(starUp.id) !== starUp.to) continue;
+      this.owed.delete(starUp.id);
       out.push(starUp.to);
+    }
+    const ownDrawn = this.last !== null && this.own !== null && this.last.seat === this.own.view.seat;
+    for (const [id, star] of this.owed) {
+      const starUp = this.byId.get(id);
+      if (ownDrawn && ((starUp !== undefined && starUp.sound && !starUp.rung && starUp.to === star) || this.held.has(id))) continue;
+      this.owed.delete(id);
+      out.push(star);
     }
     return out;
   }
@@ -212,6 +254,7 @@ export class StarUps {
   private stopAll(): void {
     this.list.length = 0;
     this.byId.clear();
+    this.held.clear();
   }
 }
 
