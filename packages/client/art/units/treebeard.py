@@ -12,11 +12,12 @@ crown and inside his hex.
 Team colour is on his leaves: the crown of branches on his head and the leafy twigs on his shoulders
 and his arms. The moss on his shoulders and the ends of his beard are a mossy green of their own.
 
-He is rigged (../rig.py) as a Large unit, with three bones of his own: his beard, which hangs from his
-chin and sways after him, the crown of branches on his head, which sways after it, and the boulder,
-which leaves his hand when he hurls it and is torn up again from the ground (../clips.py, swaying()
-and heave). His legs bend at the knee and his trunk at the waist, where each runs on inside the next,
-and his arms at the elbow; slow and heavy, he strides long and low on his root-like feet.
+He is rigged (../rig.py) as a Large unit, with three bones of his own: his beard, which hangs from
+his chin and sways after him, the crown of branches on his head, which sways after it, and the
+boulder, which leaves his hand when he hurls it and is torn up again from the ground (../clips.py,
+swaying() and heave). His legs bend at the knee and his trunk at the waist, where each runs on
+inside the next, and his arms at the elbow; slow and heavy, he strides long and low on his root-like
+feet. His idle and victory are his own (../character/treebeard.py; ../README.md, Idle and victory).
 
 An Ent wears no buckles or clasps, so his trim grows on him: patches of lichen on his bark, on the
 plates of his trunk and legs and the back of his head. They use `trim`, which the client colours
@@ -727,12 +728,11 @@ def open_hand():
     arm('left', L_SHOULDER, L_ELBOW, L_WRIST, palm + 0.2 * ahead)
 
 
-# His clips (../clips.py): slow and heavy. He stands breathing slow, the boulder held ready; strides
-# long and low, the boulder carried up and his free arm swinging; swats with his open left hand; hurls
-# the boulder for his cast and tears up another from the ground (heave); sways, dazed, the boulder
-# sagging; sinks to his knees as he falls, the boulder rolled out before him; and holds it up high as
-# he wins. His beard hangs from his chin as he bows and rears, and it and his crown sway after him
-# (swaying()).
+# His clips (../clips.py): slow and heavy. He strides long and low, the boulder carried up and his
+# free arm swinging; swats with his open left hand; hurls the boulder for his cast and tears up
+# another from the ground (heave); sways, dazed, the boulder sagging; and sinks to his knees as he
+# falls, the boulder rolled out before him. His beard hangs from his chin as he bows and rears, and
+# it and his crown sway after him (swaying()).
 CLIPS = swaying(swaying(fit({
     'move': ('run', {'seconds': 0.6, 'heavy': 1.0, 'stride': 0.45, 'lift': 0.18, 'lean': 6.0}),
     'attack': ('swing', {'hand': 'l', 'ahead': 0.35}),

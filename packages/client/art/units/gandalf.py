@@ -24,11 +24,11 @@ which step out from under the hem. His long beard hangs from his chin on a bone 
 as Balin's does (balin.py, hanging()), so it hangs down his chest as his head nods. His left hand
 stays on Glamdring's hilt as he stands, runs and shoots (resting()).
 
-The Istari's idle and run are his: an old man's slow breath over his staff, and a short, low run
-under the robe with the staff carried upright. He points his staff at the foe to shoot (point); for
-his cast (You shall not pass) he heaves it up high and strikes it down on the ground before him, his
-other hand thrust out at the foe (bar); and he holds it up high as he wins. Splitting the robe, the
-cloak and the beard costs 52 triangles, which the budget had room for.
+The Istari's run is his: a short, low run under the robe with the staff carried upright. He points
+his staff at the foe to shoot (point); for his cast (You shall not pass) he heaves it up high and
+strikes it down on the ground before him, his other hand thrust out at the foe (bar). His idle and
+victory are his own (../character/gandalf.py; ../README.md, Idle and victory). Splitting the robe,
+the cloak and the beard costs 52 triangles, which the budget had room for.
 
 His fittings use `trim`, which the client colours iron, silver or gold by star level
 (docs/viewer-spec.md section 4, "Star levels"): Glamdring's cross-guard and pommel and the locket
@@ -659,20 +659,20 @@ def sheathed(hilt=True):
     part('pommel', verts, faces, M['trim'], inside=pommel)
 
 
-# His clips (../clips.py), the Istari's: an old man's slow breath over his staff, planted beside him
-# (fit(pole='r')), and a short, low run under the robe with the staff carried upright; the staff
-# pointed at the foe for each shot; for his cast (You shall not pass) the staff heaved up high and
-# struck down on the ground before him, his other hand thrust out at the foe; dazed, he leans on it;
-# falling, he sinks to his knees into his robes as it falls across his hex; and he holds it up high
-# as he wins. His left hand rests on Glamdring's hilt as he stands, runs and shoots (resting()); his
-# beard hangs from his chin (hanging()) and the robe below his knees hangs plumb under him (robed()).
+# His clips (../clips.py), the Istari's, fitted to the staff planted beside him (fit(pole='r')): a
+# short, low run under the robe with the staff carried upright; the staff pointed at the foe for
+# each shot; for his cast (You shall not pass) the staff heaved up high and struck down on the
+# ground before him, his other hand thrust out at the foe; dazed, he leans on it; and falling, he
+# sinks to his knees into his robes as it falls across his hex. His left hand rests on Glamdring's
+# hilt as he stands, runs and shoots (resting()); his beard hangs from his chin (hanging()) and the
+# robe below his knees hangs plumb under him (robed()).
 CLIPS = robed(hanging(resting(fit({
     'move': ('run', {'heavy': 0.2, 'stride': 0.4, 'lift': 0.2, 'lean': 8.0, 'off': 'steady'}),
     'attack': ('point', {}),
     'cast': ('bar', {}),
     'stun': ('dazed', {}),
     'death': ('knees', {'slump': 0.8, 'dropped': True, 'behind': -0.06}),
-}, pole='r', free=('attack', 'cast', 'victory'), ahead=1.0))))
+}, pole='r', free=('attack', 'cast'), ahead=1.0))))
 RIG = Rig(bones={'robe': ('root', 'robe_top', 'robe_foot'), 'beard': ('head', 'beard_root', 'beard_tip')}, clips=CLIPS)
 
 

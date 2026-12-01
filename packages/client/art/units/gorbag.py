@@ -17,18 +17,18 @@ death's face.
 
 He is the Orcs' reference rig (../rig.py), which Grishnakh, Ugluk, Lurtz and Gothmog follow: every
 part is bound to the bone it moves with, the stoop is in the rest pose, and his clips come from the
-library (../clips.py), fitted by fit() to the bow he stands drawn with. The Orcs' idle and run are
-his: a restless, low crouch, breathing quick, and a low, scuttling run, the knees well bent and the
-body thrust forward over them. He is an archer at the draw (../README.md): the middle of the string
-and the nocked arrow follow bones of their own, so the string stays in his fingers as he stands and
-runs. He draws to under his chin, so his shot flies his hand out past his shoulder and fetches the
-next arrow over it from the quiver on his back (anchor 'chin'); his cast (Volley) is three arrows
-loosed as fast as he can nock them. Stunned or winning, he lets the string down and keeps the arrow
-in his fingers: dazed, his bow droops; as he wins, he holds it aloft. Falling, he goes down on his
+library (../clips.py), fitted by fit() to the bow he stands drawn with. The Orcs' run is his: a low,
+scuttling run, the knees well bent and the body thrust forward over them. He is an archer at the
+draw (../README.md): the middle of the string and the nocked arrow follow bones of their own, so the
+string stays in his fingers as he stands and runs. He draws to under his chin, so his shot flies his
+hand out past his shoulder and fetches the next arrow over it from the quiver on his back (anchor
+'chin'); his cast (Volley) is three arrows loosed as fast as he can nock them. Stunned, he lets the
+string down and keeps the arrow in his fingers, and his bow droops. Falling, he goes down on his
 knees over his bow, held upright in his left hand, and reaches to the ground with his right, as
-Legolas does. His legs bend at the knee where the thigh and shin already meet, his arms at the
-elbow, and his body at the belt, where the jerkin starts inside it, so the rig costs no triangles.
-His scrap plates and pauldron ride his spine with the jerkin and the cowl they lie on, and the plates
+Legolas does. His idle and victory are his own (../character/gorbag.py; ../README.md, Idle and
+victory). His legs bend at the knee where the thigh and shin already meet, his arms at the elbow,
+and his body at the belt, where the jerkin starts inside it, so the rig costs no triangles. His
+scrap plates and pauldron ride his spine with the jerkin and the cowl they lie on, and the plates
 over his thighs his hips with the belt they hang from.
 
 His fittings, the binding of the quiver's mouth and the band round its foot, the belt buckle, the
@@ -775,12 +775,11 @@ def arms():
     arm('right', right, NOCK - 0.02 * aim - 0.03 * up, right + V(-0.3, 0.12, 0.05), up)
 
 
-# His clips (../clips.py), the Orcs' idle and run with the bow kept drawn: a restless low crouch,
-# breathing quick, and a low, scuttling run. His shot looses from the draw under his chin, so his hand
-# flies out past his shoulder and fetches the next arrow from his back well out from his head
-# (anchor 'chin'); his cast is a volley of three arrows, the hand snapping out and down to his side
-# from each, low enough that it comes back to the string under his jutting jaw rather than through it.
-# Stunned, the bow droops halfway to his hip; as he wins, he holds it aloft.
+# His clips (../clips.py), the Orcs' run with the bow kept drawn: a low, scuttling run. His shot
+# looses from the draw under his chin, so his hand flies out past his shoulder and fetches the next
+# arrow from his back well out from his head (anchor 'chin'); his cast is a volley of three arrows,
+# the hand snapping out and down to his side from each, low enough that it comes back to the string
+# under his jutting jaw rather than through it. Stunned, the bow droops halfway to his hip.
 CLIPS = fit({
     'move': ('run', {'hand': 'l', 'seconds': 0.43, 'heavy': 0.7, 'stride': 0.3, 'lift': 0.25, 'lean': 6.0,
                      'carry': 'steady'}),

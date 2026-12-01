@@ -21,15 +21,16 @@ moves with, his joints marked as the parts round them are built. To bend, his le
 shin, as Gimli's, which costs 24 triangles, and his coat is a skirt on his hips and a chest on his
 spine that starts deep inside the belt, so it stays in it as he bends, which costs none; the chest
 runs up over his shoulders to his neck under the collar, which rides his spine, and his skull and
-its tufts ride his head. His long beard is in two: the top on his head, and the rest on a bone of its
-own that hangs from his chin, overlapping it by a band (12 triangles), so it follows his head where
-it joins his face but keeps hanging down his chest as he nods and looks about (clips.hanging()). His
-clips (../clips.py) are Gimli's, fitted by fit() to the standard: a Dwarf's heavy run and the stance
-he stands in, a chop of the axe, brought down across his front so the long haft's foot passes beside
-him rather than through him, and a fall to his knees; the standard stays planted as he stands,
-fights and is stunned, is carried clear of the ground as he runs, tips over across his hex as he falls
-and is lifted as he wins. His cast, Lord of Moria, is a Captain's rally to the standard (plant):
-heaved up and planted again with a stamp, the axe thrust high.
+its tufts ride his head. His long beard is in two: the top on his head, and the rest on a bone of
+its own that hangs from his chin, overlapping it by a band (12 triangles), so it follows his head
+where it joins his face but keeps hanging down his chest as he nods and looks about
+(clips.hanging()). His clips (../clips.py) are Gimli's, fitted by fit() to the standard: a Dwarf's
+heavy run, a chop of the axe, brought down across his front so the long haft's foot passes beside
+him rather than through him, and a fall to his knees; the standard stays planted as he fights and is
+stunned, is carried clear of the ground as he runs and tips over across his hex as he falls. His
+cast, Lord of Moria, is a Captain's rally to the standard (plant): heaved up and planted again with
+a stamp, the axe thrust high. His idle and victory are his own (../character/balin.py; ../README.md,
+Idle and victory).
 
 His fittings, the point on the banner pole, the axe's iron shoe, the point on its top and the collar
 under its head, and the studs on his belt, use `trim`, which the client colours iron, silver or gold
@@ -567,9 +568,9 @@ def banner():
         part(name, verts, DEVICE_FACES, M['silver'], outward=normal)
 
 
-# His clips (../clips.py): Gimli's stance and heavy run, a chop of the axe, and for his cast a rally to
-# the standard, fitted to the standard he holds; his beard hanging from his chin through them all.
-# The walking axe's haft runs on half a metre below his fist, to its foot, so a chop brought down
+# His clips (../clips.py): Gimli's heavy run, a chop of the axe, and for his cast a rally to the
+# standard, fitted to the standard he holds; his beard hanging from his chin through them all. The
+# walking axe's haft runs on half a metre below his fist, to its foot, so a chop brought down
 # straight ahead of him, as the style has it, drove the foot back through his chest and out between
 # his shoulders as the blow landed and was held. Brought down across his front to his left instead
 # (`out` -45), a little steeper (`steep` 20), the foot passes back beside his right flank, under his

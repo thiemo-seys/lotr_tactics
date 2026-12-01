@@ -15,14 +15,14 @@ where the shirt's open collar and the braces show above it; the jacket is a brow
 waistcoat stands out against it. From behind, as the near side is seen, his dark curls show above the
 jacket, his sleeves and Sting beside it and his legs and feet below it.
 
-He is the Hobbits' reference rig (../rig.py), as Gimli is everyone's: every part is bound to the bone
-it moves with and his joints are marked as the parts round them are built. To bend, his body is two
-pieces that meet at the belt, the breeches on his hips and the waistcoat on his spine from inside
-the belt, and each sleeve is two, at the elbow; neither costs a triangle. The jacket and the braces
-ride his spine with the waistcoat. He has the 16 bones. His clips (../clips.py) are a Hobbit's, which
-the other Hobbits follow: a light, quick run on his big feet and the stance he stands in, a slash of
-Sting, and for his cast, Slip away, a duck down and aside, small and curled over Sting, his free
-hand up behind his head.
+He is the Hobbits' reference rig (../rig.py), as Gimli is everyone's: every part is bound to the
+bone it moves with and his joints are marked as the parts round them are built. To bend, his body is
+two pieces that meet at the belt, the breeches on his hips and the waistcoat on his spine from
+inside the belt, and each sleeve is two, at the elbow; neither costs a triangle. The jacket and the
+braces ride his spine with the waistcoat. He has the 16 bones. His clips (../clips.py) are a
+Hobbit's, which the other Hobbits follow: a light, quick run on his big feet, a slash of Sting, and
+for his cast, Slip away, a duck down and aside, small and curled over Sting, his free hand up behind
+his head. His idle and victory are his own (../character/frodo.py; ../README.md, Idle and victory).
 
 His fittings, Sting's cross-guard and pommel, the belt buckle and the waistcoat's buttons, use
 `trim`, which the client colours iron, silver or gold by star level (docs/viewer-spec.md section 4,
@@ -498,8 +498,8 @@ NECK, CROWN = V(0, 0.0, 0.58), V(0, -0.006, 0.878)
 
 # His clips (../clips.py), a Hobbit's: a light, quick run, longer in the stride and higher in the
 # step than the library's for his short legs, a slash of Sting drawn back wide of his curls and
-# followed through ahead of his belly, Slip away, a duck down and aside, curled over Sting with his
-# free hand up behind his head, and Sting raised wide of his curls.
+# followed through ahead of his belly, and Slip away, a duck down and aside, curled over Sting with
+# his free hand up behind his head.
 RIG = Rig(
     clips={
         'move': ('run', {'heavy': 0.25, 'stride': 0.7, 'lift': 0.45}),

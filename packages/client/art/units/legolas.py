@@ -11,17 +11,17 @@ its skirt below the jerkin, and the baldric across his chest.
 
 He is the Elves' reference rig (../rig.py), which Haldir, Elrond and Galadriel follow: every part is
 bound to the bone it moves with, and his clips come from the library (../clips.py), fitted by fit()
-to the bow he holds half drawn. The Elves' idle and run are his: a calm stance, breathing slowly, and
-a light, upright run with long strides, unlike the Dwarves' heavy one. He is an archer at the draw
-(../README.md): the middle of the string and the nocked arrow follow bones of their own, so the
-string is kept in his fingers as he stands and runs. His shot draws him fully from the half draw he
-stands at before the loose, puts the loosed arrow away in the quiver on his back (the viewer's arrow
-flies in its place) and draws a fresh one over his shoulder. His cast (Flurry) is five arrows loosed
-as fast as he can nock them. Stunned or winning, he lets the string down and keeps the arrow in his
-fingers: dazed, his bow droops; as he wins, he holds it aloft. Falling, he sinks to his knees leaning on
-his bow, the arrow on its string. His legs and arms bend at the knee and elbow where their tubes
-already met, his tunic at the belt, and his long hair and the locks before his shoulders hang from
-his head down his back and chest, so the rig costs no triangles.
+to the bow he holds half drawn. The Elves' run is his: a light, upright run with long strides,
+unlike the Dwarves' heavy one. He is an archer at the draw (../README.md): the middle of the string
+and the nocked arrow follow bones of their own, so the string is kept in his fingers as he stands
+and runs. His shot draws him fully from the half draw he stands at before the loose, puts the loosed
+arrow away in the quiver on his back (the viewer's arrow flies in its place) and draws a fresh one
+over his shoulder. His cast (Flurry) is five arrows loosed as fast as he can nock them. Stunned, he
+lets the string down and keeps the arrow in his fingers, and his bow droops. Falling, he sinks to
+his knees leaning on his bow, the arrow on its string. His idle and victory are his own
+(../character/legolas.py; ../README.md, Idle and victory). His legs and arms bend at the knee and
+elbow where their tubes already met, his tunic at the belt, and his long hair and the locks before
+his shoulders hang from his head down his back and chest, so the rig costs no triangles.
 
 His fittings, the baldric's buckle, the bands round the quiver, the guards of his knives and the
 collars either side of the bow's grip, use `trim`, which the client colours iron, silver or gold by
@@ -631,13 +631,13 @@ def limb(side, shoulder, elbow, wrist, fist, bracer=False):
     joint(f'fist_{s}', fist)
 
 
-# His clips (../clips.py), the Elves' idle and run with the bow kept half drawn: a calm stance and a
-# light, upright run with long strides. His shot draws him fully before the loose, and as he draws to
-# under his chin, ahead of his face, his hand flies out past his shoulder and fetches the next arrow
-# well out from his head (anchor='chin'); his cast is a flurry of arrows, the hand snapping out to his
-# side from each. Stunned, the bow droops halfway to his hip; as he wins, he holds it aloft. Falling, he
-# kneels on his bow, upright in his hand, his drawing hand reaching to the ground: his drawing hand
-# rests across his chest, so dropped by his knee it would pass through it as he slumps.
+# His clips (../clips.py), the Elves' run with the bow kept half drawn: a light, upright run with
+# long strides. His shot draws him fully before the loose, and as he draws to under his chin, ahead
+# of his face, his hand flies out past his shoulder and fetches the next arrow well out from his
+# head (anchor='chin'); his cast is a flurry of arrows, the hand snapping out to his side from each.
+# Stunned, the bow droops halfway to his hip. Falling, he kneels on his bow, upright in his hand,
+# his drawing hand reaching to the ground: his drawing hand rests across his chest, so dropped by
+# his knee it would pass through it as he slumps.
 CLIPS = fit({
     'move': ('run', {'hand': 'l', 'heavy': 0.1, 'stride': 0.42, 'lift': 0.32, 'lean': 6.0, 'carry': 'steady'}),
     'attack': ('shot', {'drawn': True, 'deeper': 1.0, 'anchor': 'chin'}),

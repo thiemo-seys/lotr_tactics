@@ -24,15 +24,15 @@ saddle-cloth and the rag knotted round its throat, seen from in front, from behi
 his white hair, the fur on his shoulders and the blade show above it, and the warg's tail and
 quarters below it.
 
-He and the warg are rigged as one (../rig.py, ../clips.py), as Éomer and his horse are (eomer.py, the
-reference rider): the warg has bones of its own (mount_..., with a jaw that bites) and his hips hang
-from its body. His clips are the library's mounted ones: the warg stands breathing, lopes low with
-its back rocking, a bound a hex, tosses its head as he cuts down with his blade, bites for his cast
-(Warg bite), hangs its head and sways when stunned, goes down with him and rears when they win. To bend,
-the warg's legs are each three parts and his jerkin two, split at rings they already had, so they
-cost no triangles, and the warg's fangs and fur are split between the bones they follow. To keep to
-the budget, the warg leaves out faces nobody sees: its back under the saddle-cloth and him, and the
-flat of its belly.
+He and the warg are rigged as one (../rig.py, ../clips.py), as Éomer and his horse are (eomer.py,
+the reference rider): the warg has bones of its own (mount_..., with a jaw that bites) and his hips
+hang from its body. His clips are the library's mounted ones: the warg lopes low with its back
+rocking, a bound a hex, tosses its head as he cuts down with his blade, bites for his cast (Warg
+bite), hangs its head and sways when stunned, and goes down with him. His idle and victory are his
+own (../character/sharku.py; ../README.md, Idle and victory). To bend, the warg's legs are each
+three parts and his jerkin two, split at rings they already had, so they cost no triangles, and the
+warg's fangs and fur are split between the bones they follow. To keep to the budget, the warg leaves
+out faces nobody sees: its back under the saddle-cloth and him, and the flat of its belly.
 
 His fittings, the blade's guard and pommel, the bands at the top of his bracers and the ring his rein
 is tied to at the warg's throat, use `trim`, which the client colours iron, silver or gold by star
@@ -1142,8 +1142,6 @@ def legs():
 # His clips (../clips.py), the library's mounted ones, the warg's run a low, bounding lope and his cast
 # the warg's bite. As his cut comes over the top the blade is turned in across his front and further
 # down (across, early), so it passes level pointing ahead rather than out past his hex between frames.
-# The victory's rear takes 1.0 s rather than the style's 1.2, so the warg is down and standing by the
-# time the fight's playback stops, 1 s after the end.
 CLIPS = tweened({
     'move': ('gallop', {'bound': 1.0, 'lean': 4.0, 'carry': 0.0, 'tail': -14.0}),
     'attack': ('cut', {'across': 40.0, 'early': 15.0}),

@@ -16,13 +16,13 @@ shoulders, seen from the front between the pack's straps and from above, with th
 collar round his neck. From behind, as the near side is seen, his sandy curls show above the pack,
 the straw hat and the rope on it, and the pan and the sword either side.
 
-He is rigged as Frodo is (frodo.py, the Hobbits' reference rig): every part bound to the bone it moves
-with, his joints marked as the parts round them are built, and his body in two pieces that meet at
-the belt, which costs no triangles; his legs and arms already bend at the knee cuffs and the rolled
-sleeves. He has the 16 bones: the pack sits against his back and moves with his spine, its straps
-lying over his shoulders and down the waistcoat, and the hat with it. His clips (../clips.py) run and
-stand as Frodo's do; he chops with the sword, and for his cast, Loyal, braces behind the pan thrust up
-before him.
+He is rigged as Frodo is (frodo.py, the Hobbits' reference rig): every part bound to the bone it
+moves with, his joints marked as the parts round them are built, and his body in two pieces that
+meet at the belt, which costs no triangles; his legs and arms already bend at the knee cuffs and the
+rolled sleeves. He has the 16 bones: the pack sits against his back and moves with his spine, its
+straps lying over his shoulders and down the waistcoat, and the hat with it. His clips (../clips.py)
+run as Frodo's do; he chops with the sword, and for his cast, Loyal, braces behind the pan thrust up
+before him. His idle and victory are his own (../character/sam.py; ../README.md, Idle and victory).
 
 His fittings, the sword's cross-guard and pommel, the buckles on the pack's straps and the buckle
 that fastens its flap, use `trim`, which the client colours iron, silver or gold by star level
@@ -637,11 +637,10 @@ def buckle(name, centre, along, out):
 # Where his head turns, at the top of the shirt's collar, and the top of his curls.
 NECK, CROWN = V(0, 0.0, 0.585), V(0, -0.006, 0.876)
 
-# His clips (../clips.py): a Hobbit's run and stance, as Frodo's, the pan held up as he runs, as a
-# shield; an overhand chop of the sword, drawn back and brought over wide of his curls, past them
-# rather than through his face (clear); for Loyal the
-# pan thrust up before him, braced behind it; the sword laid down a little higher as he falls, so its
-# broad guard stays out of the ground; and the sword raised wide of his curls.
+# His clips (../clips.py): a Hobbit's run, as Frodo's, the pan held up as he runs, as a shield; an
+# overhand chop of the sword, drawn back and brought over wide of his curls, past them rather than
+# through his face (clear); for Loyal the pan thrust up before him, braced behind it; and the sword
+# laid down a little higher as he falls, so its broad guard stays out of the ground.
 RIG = Rig(
     clips={
         'move': ('run', {'heavy': 0.25, 'stride': 0.7, 'lift': 0.45, 'off': 'high'}),

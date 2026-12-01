@@ -15,11 +15,12 @@ behind as well.
 It is the Nazgûl's reference rig (../rig.py, ../clips.py), which Khamûl and the Witch-king follow:
 the hood is the head, and the robe to the ground bends at the waist and below the knees. The cloak
 and the grey robe are in three pieces: the chest on the spine, from a ring inside the waist; the
-skirt on the hips, down to a ring inside the robe below the knees; and the robe below the knees, with
-its ragged hem, on a bone of its own, `robe`, which hangs plumb under the body, twists after the
-knees as it strides and rests on the ground as the body sinks into it (robed()), so the run doesn't
-glide and the death goes down into its own robes. The legs are hidden but for the boots, which show
-under the hem as it runs. The sleeves bend at the elbow, the upper sleeve carried on past it.
+skirt on the hips, down to a ring inside the robe below the knees; and the robe below the knees,
+with its ragged hem, on a bone of its own, `robe`, which hangs plumb under the body, twists after
+the knees as it strides and rests on the ground as the body sinks into it (robed()), so the run
+doesn't glide and the death goes down into its own robes. The legs are hidden but for the boots,
+which show under the hem as it runs. The sleeves bend at the elbow, the upper sleeve carried on past
+it. Its idle and victory are its own (../character/ringwraith.py; ../README.md, Idle and victory).
 
 Its fittings, the lozenge clasp at the throat, the Morgul-knife's guard and pommel, the buckle of the
 belt cinching the cloak at the waist and two bosses pinning the mantle on the shoulders, use `trim`,
@@ -552,11 +553,11 @@ def fittings():
             cone(f'boss-{s}', at - 0.004 * normal, at + 0.036 * normal, 0.04, M['trim'], n=6, back=None)
 
 
-# Its clips (../clips.py): the Nazgûl's. It stands hunched, breathing slow, and runs low with its hood
-# thrust ahead and its claw reaching, the boots striding under the hem; stabs with the Morgul-knife,
-# thrust out and to its side so the blow shows past it from behind; reaches out with the Black Breath
-# (grasp); and sinks down into its own robes as it dies. The robe below the knees hangs plumb, twists
-# with the stride and rests on the ground (robed()).
+# Its clips (../clips.py): the Nazgûl's. It runs low with its hood thrust ahead and its claw
+# reaching, the boots striding under the hem; stabs with the Morgul-knife, thrust out and to its
+# side so the blow shows past it from behind; reaches out with the Black Breath (grasp); and sinks
+# down into its own robes as it dies. The robe below the knees hangs plumb, twists with the stride
+# and rests on the ground (robed()).
 CLIPS = robed(fit({
     'move': ('run', {'heavy': 0.3, 'stride': 0.6, 'lift': 0.18, 'lean': 16.0, 'off': 'high'}),
     'attack': ('thrust', {'out': 20.0, 'wide': 0.3}),

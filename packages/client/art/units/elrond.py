@@ -15,16 +15,17 @@ lowest at the back, so it shows from the front, from behind and from above. His 
 over it at the back, and the circlet, the staff, the raised hand, the wide sleeves and the plum robe
 below it keep him recognisable from behind.
 
-He is rigged as Legolas, the Elves' reference (legolas.py, ../rig.py), with the Elves' calm idle and
-light run. His robe to the ground is in three pieces, as the Ringwraith's is (ringwraith.py): the
-chest on the spine, from a ring inside the girdle; the skirt on the hips, down to a ring inside the
-robe below the knees; and the robe below the knees on a bone of its own, `robe`, which hangs plumb
-under him, twists after his knees as he strides and rests on the ground as he sinks into it
-(../clips.py, robed()), so his run doesn't glide and his death goes down into his robes. His legs are
-hidden but for the toes of his shoes, which show under the hem as he strides. The staff stays planted
-as he stands and fights, is carried as he runs, falls across his hex as he falls and is lifted as he
-wins. He looses his bolts from his open hand, thrust out at the foe (bolt); his cast (Healer of
-Rivendell) heaves the staff up and strikes it down as his open hand goes up in blessing (plant).
+He is rigged as Legolas, the Elves' reference (legolas.py, ../rig.py), with the Elves' light run.
+His robe to the ground is in three pieces, as the Ringwraith's is (ringwraith.py): the chest on the
+spine, from a ring inside the girdle; the skirt on the hips, down to a ring inside the robe below
+the knees; and the robe below the knees on a bone of its own, `robe`, which hangs plumb under him,
+twists after his knees as he strides and rests on the ground as he sinks into it (../clips.py,
+robed()), so his run doesn't glide and his death goes down into his robes. His legs are hidden but
+for the toes of his shoes, which show under the hem as he strides. The staff stays planted as he
+fights, is carried as he runs and falls across his hex as he falls. He looses his bolts from his
+open hand, thrust out at the foe (bolt); his cast (Healer of Rivendell) heaves the staff up and
+strikes it down as his open hand goes up in blessing (plant). His idle and victory are his own
+(../character/elrond.py; ../README.md, Idle and victory).
 
 His fittings, the clasp of his mantle, the clasp of his girdle, a clasp binding his hair between his
 shoulders, and the band under the staff's head and the ferrule at its foot, use `trim`, which the
@@ -571,12 +572,11 @@ def leaf(name, base, out):
     part(name, verts, faces, M['silver'], outward=out)
 
 
-# His clips (../clips.py): the Elves' idle and run, as Legolas's (legolas.py), his open hand raised as
-# he stands and his staff planted beside him (fit(pole='l')), carried as he runs; his bolt thrust out
-# from the open hand; for his cast, the staff heaved up and struck down as the hand goes up high in
-# blessing; dazed, the hand drops; falling, he sinks to his knees into his robes as the staff falls
-# across his hex; winning, he raises his hand and lifts the staff. The robe below his knees hangs plumb
-# under him through all of them (robed()).
+# His clips (../clips.py): the Elves' run, as Legolas's (legolas.py), his staff (fit(pole='l'))
+# carried as he runs; his bolt thrust out from the open hand; for his cast, the staff heaved up and
+# struck down as the hand goes up high in blessing; dazed, the hand drops; falling, he sinks to his
+# knees into his robes as the staff falls across his hex. The robe below his knees hangs plumb under
+# him through all of them (robed()).
 CLIPS = robed(fit({
     'move': ('run', {'heavy': 0.1, 'stride': 0.42, 'lift': 0.32, 'lean': 6.0}),
     'attack': ('bolt', {}),

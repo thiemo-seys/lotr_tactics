@@ -20,14 +20,15 @@ hanging in front down between his knees and one behind. From the front his eyes 
 his hands; from behind and above, as the near side is seen, the loincloth under his ridged back, with
 his bald head and its strands, his elbows, his knees and his big feet round them.
 
-He is rigged on the 16 bones every model has (../rig.py). His arms and legs are two pieces each, which
-bend at the elbow and the knee: the upper closed in a bony point just past it and the lower starting
-inside that, 24 triangles in all, since his limbs fold too far for open tubes to hide their ends. His
-body bends at the thin waist, the seat on his hips and the ribs on his spine from a ring inside it,
-closed round the base of his neck; the knobs of his spine ride his spine and the loincloth his hips.
-He moves as a creature, not as a Hobbit (../clips.py): crouched and watching, his left hand flat on
-the ground; a low scuttle with that hand pawing along; a claw raked down at the foe; three bites for
-his cast, My precious; dazed on all fours; his claw raised high; and a death flat on his belly.
+He is rigged on the 16 bones every model has (../rig.py). His arms and legs are two pieces each,
+which bend at the elbow and the knee: the upper closed in a bony point just past it and the lower
+starting inside that, 24 triangles in all, since his limbs fold too far for open tubes to hide their
+ends. His body bends at the thin waist, the seat on his hips and the ribs on his spine from a ring
+inside it, closed round the base of his neck; the knobs of his spine ride his spine and the
+loincloth his hips. He moves as a creature, not as a Hobbit (../clips.py): a low scuttle with his
+left hand pawing along; a claw raked down at the foe; three bites for his cast, My precious; dazed
+on all fours; and a death flat on his belly. His idle and victory are his own
+(../character/gollum.py; ../README.md, Idle and victory).
 
 He has no metal worth the name, so his fittings are scraps from the goblins he caught in the dark
 under the Misty Mountains: a crude buckle on the cord he ties round his hips over the loincloth, at
@@ -69,7 +70,6 @@ from kit import (  # noqa: E402
     trim_material,
     tube,
 )
-from clips import paw_down  # noqa: E402
 from rig import Rig, joint  # noqa: E402
 
 # Gollum's own colours (sRGB); the pupils are the kit's EYES.
@@ -572,18 +572,17 @@ def legs(leash=None):
 SHIFT = V(0, 0.07, 0)  # the whole figure, moved so that his footprint is centred on the origin
 
 
-# His clips (../clips.py), a creature's rather than a Hobbit's: crouched and watching, his left hand
-# flat on the ground; a low, quick scuttle, that hand pawing along like a third foot; his claw raked
-# down at the foe, and for his cast, My precious, three bites; dazed on all fours; his claw raised
-# high with the hand still down (paw_down()); and a death flat on his belly.
+# His clips (../clips.py), a creature's rather than a Hobbit's: a low, quick scuttle, his left hand
+# pawing along like a third foot; his claw raked down at the foe, and for his cast, My precious,
+# three bites; dazed on all fours; and a death flat on his belly.
 RIG = Rig(
-    clips=paw_down({
+    clips={
         'move': ('scuttle', {}),
         'attack': ('rake', {}),
         'cast': ('bites', {}),
         'stun': ('cowed', {}),
         'death': ('sprawl', {}),
-    }, held=('victory',)),
+    },
 )
 
 

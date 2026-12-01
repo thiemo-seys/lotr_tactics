@@ -20,15 +20,15 @@ a ragged panel hanging from his belt before him and one behind, nearly to the kn
 mane, his pointed ears, the studded pauldrons, the cleaver and the back of the shield show round and
 above it.
 
-He is rigged as Gorbag, the Orcs' reference (gorbag.py, ../rig.py), with the Orcs' idle and run, but
-an Uruk's: upright where they stoop, so the same crouch and stride carry him taller, his shield held
-up before him as he runs. He slashes with the cleaver; his cast (Bred for war) braces him low behind
-his shield, thrust up before his face, the cleaver cocked to strike past it. Stunned, he sways and his
-guard drops; falling, he lays his shield down before him as he kneels; winning, he thrusts the
-cleaver up. His mane rides his head above his nape and his spine below it, so it falls from his
-head onto his back as he turns. His legs bend at the knee, where the thigh and the greave already
-overlap; his body at the belt, where his cuirass now starts inside it; and the tabard hangs from the
-belt on his hips; so the rig costs no triangles.
+He is rigged as Gorbag, the Orcs' reference (gorbag.py, ../rig.py), with the Orcs' run, but an
+Uruk's: upright where they stoop, so the same stride carries him taller, his shield held up before
+him as he runs. He slashes with the cleaver; his cast (Bred for war) braces him low behind his
+shield, thrust up before his face, the cleaver cocked to strike past it. Stunned, he sways and his
+guard drops; falling, he lays his shield down before him as he kneels. His idle and victory are his
+own (../character/ugluk.py; ../README.md, Idle and victory). His mane rides his head above his nape
+and his spine below it, so it falls from his head onto his back as he turns. His legs bend at the
+knee, where the thigh and the greave already overlap; his body at the belt, where his cuirass now
+starts inside it; and the tabard hangs from the belt on his hips; so the rig costs no triangles.
 
 His fittings use `trim`, which the client colours iron, silver or gold by star level
 (docs/viewer-spec.md section 4, "Star levels"): the binding round the shield's rim, the cleaver's
@@ -744,10 +744,10 @@ def arms():
     arm('right', right, R_FIST, right + V(-0.12, 0.2, -0.3), BLADE)
 
 
-# His clips (../clips.py): the Orcs' idle and run, as Gorbag's (gorbag.py), the shield held up as he
-# runs; a forehand slash with the cleaver, and for his cast (Bred for war) a brace behind the
-# shield thrust up before his face. Falling, he lays his shield down before him and holds his cleaver
-# upright beside him, rather than slumping over the shield he would fall into.
+# His clips (../clips.py): the Orcs' run, as Gorbag's (gorbag.py), the shield held up as he runs; a
+# forehand slash with the cleaver, and for his cast (Bred for war) a brace behind the shield thrust
+# up before his face. Falling, he lays his shield down before him and holds his cleaver upright
+# beside him, rather than slumping over the shield he would fall into.
 CLIPS = fit({
     'move': ('run', {'seconds': 0.43, 'heavy': 0.7, 'stride': 0.3, 'lift': 0.25, 'lean': 6.0, 'off': 'high'}),
     'attack': ('swing', {}),

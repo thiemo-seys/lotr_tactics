@@ -20,11 +20,12 @@ behind, as the near side is seen, his white curls show above it, his raised hand
 either side of it, and his waistcoat and breeches below it.
 
 He is rigged as Frodo is (frodo.py, ../rig.py), the Hobbits' reference rig. To bend, his body is two
-pieces that meet under his belly, the breeches and the waistcoat's lower band on his hips and the rest
-of the waistcoat on his spine from a ring deep inside that band, and each sleeve is two, at the elbow;
-neither costs a triangle. Dwalin's hood swings behind him on a bone of its own, `cape`; the short cape
-rides his spine. His clips (../clips.py) are a Hobbit's, with a quick stab of the knife, drawn back
-wide of his round belly, and for his cast, Riddles in the Dark, a stab under his raised finger.
+pieces that meet under his belly, the breeches and the waistcoat's lower band on his hips and the
+rest of the waistcoat on his spine from a ring deep inside that band, and each sleeve is two, at the
+elbow; neither costs a triangle. Dwalin's hood swings behind him on a bone of its own, `cape`; the
+short cape rides his spine. His clips (../clips.py) are a Hobbit's, with a quick stab of the knife,
+drawn back wide of his round belly, and for his cast, Riddles in the Dark, a stab under his raised
+finger. His idle and victory are his own (../character/bilbo.py; ../README.md, Idle and victory).
 
 His fittings, the waistcoat's buttons, the clasp at his throat, the hood's tassel and the knife's
 cross-guard and pommel, use `trim`, which the client colours iron, silver or gold by star level
@@ -615,9 +616,9 @@ HEAD_TURN, CROWN = V(0, -0.005, 0.585), V(0, -0.004, 0.856)
 # him; the short cape over his shoulders rides his spine.
 CAPE_TOP, CAPE_HEM = V(0, 0.13, 0.6), HOOD_POINT
 
-# His clips (../clips.py), a Hobbit's, as Frodo's (frodo.py): his stance and his light, quick run on
-# his big feet, a quick stab of the knife drawn back wide of his round belly, and for his cast, Riddles
-# in the Dark, a lunging stab under his raised finger.
+# His clips (../clips.py), a Hobbit's, as Frodo's (frodo.py): his light, quick run on his big feet,
+# a quick stab of the knife drawn back wide of his round belly, and for his cast, Riddles in the
+# Dark, a lunging stab under his raised finger.
 RIG = Rig(
     bones={'cape': ('spine', 'cape_top', 'cape_hem')},
     clips={

@@ -15,9 +15,9 @@ fire banked under iron. The slit of his visor burns brighter, an ember of its ow
 
 He is rigged (../rig.py) as a Large unit, with the 16 bones every model has and none of his own: he
 wears no cape or robe. His legs show and bend at the knee, and the front lames of his skirt ride his
-thighs as tassets do, the rest of it his hips. He strikes overhand with the mace, down before him onto
-the foe in the next hex, sweeps it round in a great level arc for his cast (Sweep), and holds it high
-as he wins.
+thighs as tassets do, the rest of it his hips. He strikes overhand with the mace, down before him
+onto the foe in the next hex, and sweeps it round in a great level arc for his cast (Sweep). His
+idle and victory are his own (../character/sauron.py; ../README.md, Idle and victory).
 
 His fittings use `trim`, which the client colours iron, silver or gold by star level
 (docs/viewer-spec.md section 4, "Star levels"): the mace's collar and pommel. The Ring stays gold,
@@ -460,14 +460,13 @@ def mace_parts():
     box('thumb-right', centre, [ahead, up, across], (0.06, 0.03, 0.026), M['black'], 0.7)
 
 
-# His clips (../clips.py): slow and heavy. He stands breathing slow, the mace upright and the hand
-# raised; strides heavily, the hand held up; strikes overhand with the mace, up and back over his
-# shoulder, high over his head and down before him onto the foe in the next hex (onto), his right
-# shoulder driven forward and his body bowed into the blow, which, with the lunge the client gives a
-# melee blow, lands the mace's head on a Man's head and shoulder there; sweeps it round in a great
-# level arc for his cast (Sweep); sways, dazed, the mace sagging; sinks to his knees as he falls, the
-# mace laid before him and the hand dropping by his knee; and holds the mace high as he wins. fit()
-# keeps the mace in each clip's room between frames too (between).
+# His clips (../clips.py): slow and heavy. He strides heavily, the hand held up; strikes overhand
+# with the mace, up and back over his shoulder, high over his head and down before him onto the foe
+# in the next hex (onto), his right shoulder driven forward and his body bowed into the blow, which,
+# with the lunge the client gives a melee blow, lands the mace's head on a Man's head and shoulder
+# there; sweeps it round in a great level arc for his cast (Sweep); sways, dazed, the mace sagging;
+# and sinks to his knees as he falls, the mace laid before him and the hand dropping by his knee.
+# fit() keeps the mace in each clip's room between frames too (between).
 CLIPS = fit({
     'move': ('run', {'heavy': 0.6, 'stride': 0.4, 'lift': 0.2, 'lean': 8.0, 'off': 'high'}),
     'attack': ('smash', {'onto': True}),

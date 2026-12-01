@@ -18,17 +18,17 @@ colour is the banner, which bears the sign of Morgul on both faces, a pale moon 
 the ragged mantle round his neck, under his pauldrons and down his back; and the ragged tabard
 hanging from his belt.
 
-He is rigged as Gorbag, the Orcs' reference (gorbag.py, ../rig.py), with the Orcs' idle and run, his
-hunch in his rest pose as Gorbag's stoop is, and as Aragorn (aragorn.py) carries the standard of
-Gondor he carries the war-banner (../clips.py, fit(pole=...)): it stays planted while he stands,
-fights and is stunned, is carried clear of the ground as he runs, tips over across his hex as he
-falls and is lifted as he wins. He hacks straight down with the hooked blade, bringing it over and
-back out past his head and ears, his elbow leading it down; his cast (Unleash the Orcs) heaves the
-banner up and stamps it down again as he thrusts the blade high, calling the Orcs on, as Balin rallies
-his Dwarves. Falling, he sinks to his knees with the blade upright beside him as the banner topples
-across his hex. His legs bend at the knee, where the thigh and the greave already overlap, his arms
-at the elbow, and his body at the belt, where his cuirass now starts inside it, so the rig costs no
-triangles.
+He is rigged as Gorbag, the Orcs' reference (gorbag.py, ../rig.py), with the Orcs' run, his hunch in
+his rest pose as Gorbag's stoop is, and as Aragorn (aragorn.py) carries the standard of Gondor he
+carries the war-banner (../clips.py, fit(pole=...)): it stays planted while he fights and is
+stunned, is carried clear of the ground as he runs and tips over across his hex as he falls. He
+hacks straight down with the hooked blade, bringing it over and back out past his head and ears, his
+elbow leading it down; his cast (Unleash the Orcs) heaves the banner up and stamps it down again as
+he thrusts the blade high, calling the Orcs on, as Balin rallies his Dwarves. Falling, he sinks to
+his knees with the blade upright beside him as the banner topples across his hex. His idle and
+victory are his own (../character/gothmog.py; ../README.md, Idle and victory). His legs bend at the
+knee, where the thigh and the greave already overlap, his arms at the elbow, and his body at the
+belt, where his cuirass now starts inside it, so the rig costs no triangles.
 
 His fittings, the rims of his pauldrons, his belt buckle, the band binding the hooked blade to its
 haft and its pommel, and the standard's spear-point and the finials of its cross-bar, use `trim`,
@@ -649,10 +649,10 @@ def standard():
     turn(new_objects(before), POLE_FOOT, BANNER_TURN)
 
 
-# His clips (../clips.py): the Orcs' idle and run, as Gorbag's (gorbag.py), fitted by fit() to the
-# banner he holds as Aragorn holds his standard; a hack down with the hooked blade, and for his cast
-# (Unleash the Orcs) a Captain's rally to the banner, heaved up and stamped down as the blade goes up,
-# as Balin's (balin.py). Dazed, he lets the blade he holds up hang by his hip.
+# His clips (../clips.py): the Orcs' run, as Gorbag's (gorbag.py), fitted by fit() to the banner he
+# holds as Aragorn holds his standard; a hack down with the hooked blade, and for his cast (Unleash
+# the Orcs) a Captain's rally to the banner, heaved up and stamped down as the blade goes up, as
+# Balin's (balin.py). Dazed, he lets the blade he holds up hang by his hip.
 #
 # The blade is long, held up by his big head and its swept-back ears, and fit() draws a blade that
 # would reach out of the hex in towards him. So the hack is steep, the blade cleaving straight down
@@ -661,12 +661,12 @@ def standard():
 # ears (wide, clear), the blade still pointing ahead as his fist comes back (lift), so its pommel
 # passes outside his chest. His elbow leads it down (elbow), coming a quarter of the way forward and
 # down the frame before the blow, so his arm turns less as it lands: his hunch carries his shoulder
-# lower and further forward than an upright Orc's, and without it the blade swung out past the side of
-# his hex between those frames, and drawing it in there (between) took its hook 5 mm into the ground
-# as it lands. In his rally the blade goes up well out from his head (out), and as he wins he holds it
-# up beside his head rather than over it (out). Falling, he keeps the blade upright beside him as the
-# banner topples (knees with the banner hand as its weapon hand: holding() lays the banner down, and
-# the blade is in the hand it rests upright), rather than laying it down in front of him.
+# lower and further forward than an upright Orc's, and without it the blade swung out past the side
+# of his hex between those frames, and drawing it in there (between) took its hook 5 mm into the
+# ground as it lands. In his rally the blade goes up well out from his head (out). Falling, he keeps
+# the blade upright beside him as the banner topples (knees with the banner hand as its weapon hand:
+# holding() lays the banner down, and the blade is in the hand it rests upright), rather than laying
+# it down in front of him.
 CLIPS = fit({
     'move': ('run', {'seconds': 0.43, 'heavy': 0.7, 'stride': 0.3, 'lift': 0.25, 'lean': 6.0}),
     'attack': ('chop', {'wide': 0.5, 'steep': 60.0, 'out': 40.0, 'clear': 0.7, 'lift': 80.0, 'elbow': 0.25}),
