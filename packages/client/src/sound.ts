@@ -49,8 +49,8 @@ export const BATTLE_MUSIC: readonly { readonly id: BattleMusic; readonly name: s
   { id: 'gallop', name: 'Gallop' },
 ];
 
-/** A music file in `public/music`, without `.mp3`. */
-export type MusicFile = 'calm' | `battle-${BattleMusic}`;
+/** A music file in `public/music`, without `.mp3`: the tracks, and the call to arms as a fight starts. */
+export type MusicFile = 'calm' | `battle-${BattleMusic}` | 'fight-start';
 
 /** The file that plays for a track: the battle music the settings choose, for battle. */
 export function musicFile(track: Track, settings: SoundSettings): MusicFile {
@@ -229,6 +229,7 @@ export const CUES: Readonly<Record<Cue, CueSound>> = {
   },
   tick: { tones: [{ wave: 'sine', hz: 1100, attack: 0.001, decay: 0.04, gain: 14 }] },
   tickLast: { tones: [{ wave: 'sine', hz: 1500, attack: 0.001, decay: 0.06, gain: 20 }] },
+  // In place of the call to arms, when the music is off or its file isn't there (audio.ts).
   fightStart: {
     duck: 40,
     tones: [
@@ -300,7 +301,41 @@ export function cueLength(sound: CueSound): number {
 export const CUE_GAP = 0.03;
 
 /** How long the music takes to cross from one track to the other, in seconds. */
-export const CROSSFADE = 1.5;
+export const CROSSFADE = 2.5;
+
+/** The call to arms that plays once as a fight starts, leading into the battle music. */
+export const CALL_TO_ARMS: MusicFile = 'fight-start';
+
+/**
+ * Seconds into the call to arms at which the battle music comes in, as its last chord, on the dominant,
+ * lets go and the battle music's first chord answers it (`art/music/fight_start.py`).
+ */
+export const CALL_ENTRY = 4;
+
+/** How long the calm music takes to fade out under the call to arms, in seconds. */
+export const CALL_FADE = 0.8;
+
+/**
+ * Whether the call to arms plays as the music turns from `last` to `next`: when the calm music gives way
+ * to a fight's, not when the page opens on a fight already playing.
+ */
+export function callToArmsFor(last: Track | null, next: Track): boolean {
+  return last === 'calm' && next === 'battle';
+}
+
+/** Whether a track picks up where it left off: calm does, so it isn't heard from the top each round; battle starts from the top each fight. */
+export function resumes(file: MusicFile): boolean {
+  return file === 'calm';
+}
+
+/**
+ * A gain along an equal-power fade from `from` to `to`, at `t` from 0 to 1 of the way, so two tracks
+ * crossing keep the same loudness throughout instead of dipping in the middle.
+ */
+export function fadeGain(from: number, to: number, t: number): number {
+  const x = Math.min(1, Math.max(0, t));
+  return to >= from ? from + (to - from) * Math.sin((x * Math.PI) / 2) : to + (from - to) * Math.cos((x * Math.PI) / 2);
+}
 
 /** The track for a step of the play page: battle for fights and their results, calm otherwise. */
 export function musicFor(step: Show['kind']): Track {
@@ -397,7 +432,6 @@ export class SoundWatch {
     const cues: Cue[] = [];
     const fight = now.fight;
     const lastFight = last?.fight ?? null;
-    if (fight !== null && fight.id !== lastFight?.id) cues.push('fightStart');
     // The fight's sting as it ends, or as it is skipped before it does.
     if (fight?.over === true) this.endFight(fight, cues);
     if (lastFight !== null && lastFight.id !== fight?.id) this.endFight(lastFight, cues);
