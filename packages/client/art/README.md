@@ -927,7 +927,7 @@ pnpm portraits frodo sam  # some
 ```
 
 - `portraits/portraits.mjs` serves the client with Vite, opens `portraits/index.html` in headless Chromium, with the Playwright installed on the machine as `board.mjs` uses, and writes what it draws.
-- `portraits/render.ts` loads the models with the client's own `src/models.ts`, in their livery and trim, poses a rigged one in its `idle` clip and frames its head and shoulders from its `head` and `hips` bones. `SPAN` and `LIFT` at its top set how much of the model shows and where.
+- `portraits/render.ts` loads the models with the client's own `src/models.ts`, in their livery and trim, draws a rigged one in its rest pose, as built, so a portrait doesn't change when a clip does, and frames its head and shoulders from its `head` and `hips` bones. `SPAN` and `LIFT` at its top set how much of the model shows and where.
 - `portraits/framing.ts` moves or zooms the frame for a unit the bones frame badly, such as an Orc that hunches. Judge a change on the cards in the client (`pnpm dev`), where the card crops the square image to its own shape and lays the name over its foot.
 
 ## Arenas
