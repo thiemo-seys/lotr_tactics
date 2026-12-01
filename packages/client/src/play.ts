@@ -23,7 +23,7 @@ import { renderViewingBar } from './play/viewing-bar.js';
 import { portraitUrls } from './portraits.js';
 import { FightScene } from './scene.js';
 import { ShopDrawer } from './shop.js';
-import { DEFAULT_SOUND, SoundWatch, cue, musicFor, type Hearing } from './sound.js';
+import { DEFAULT_SOUND, SoundWatch, cue, type Hearing } from './sound.js';
 import { frameCapButton } from './ui/frame-cap.js';
 import { fullscreenSwitch } from './ui/fullscreen.js';
 import { LoadingScreen } from './ui/loading-screen.js';
@@ -256,7 +256,7 @@ requestAnimationFrame(function frame(now) {
   loadingScreen.render(loading ? loadProgress() : null);
   flow.update(seconds, now);
   for (const name of soundWatch.hear(hearing(now))) cue(name);
-  sound.want(musicFor(flow.show.kind));
+  sound.want(flow.show.kind);
   render(now);
   scene.render();
   updateTip();

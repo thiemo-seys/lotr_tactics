@@ -316,11 +316,13 @@ export const CALL_ENTRY = 4;
 export const CALL_FADE = 0.8;
 
 /**
- * Whether the call to arms plays as the music turns from `last` to `next`: when the calm music gives way
- * to a fight's, not when the page opens on a fight already playing.
+ * Whether the call to arms plays as the music turns from `last` to the battle music for the step
+ * `next`: when the calm music gives way to the person's own fight. Not when the page opens on a fight
+ * already playing, and not for a person who is out, whose rounds go from the end straight to their
+ * results, with no fight of their own.
  */
-export function callToArmsFor(last: Track | null, next: Track): boolean {
-  return last === 'calm' && next === 'battle';
+export function callToArmsFor(last: Track | null, next: Show['kind']): boolean {
+  return last === 'calm' && next === 'fight';
 }
 
 /** Whether a track picks up where it left off: calm does, so it isn't heard from the top each round; battle starts from the top each fight. */

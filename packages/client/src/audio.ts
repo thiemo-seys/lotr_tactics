@@ -17,6 +17,7 @@ import {
   callToArmsFor,
   listen,
   musicFile,
+  musicFor,
   resumes,
   volumeGain,
   type Cue,
@@ -25,6 +26,7 @@ import {
   type Tone,
   type Track,
 } from './sound.js';
+import type { Show } from './flow.js';
 
 /** A track's state: not asked for yet, loading, ready, or with no file to play. */
 type Loaded = { state: 'loading' } | { state: 'ready'; buffer: AudioBuffer } | { state: 'missing' };
@@ -97,12 +99,13 @@ export class SoundSystem {
     this.music.gain.setTargetAtTime(volumeGain(settings.music), now, 0.03);
   }
 
-  /** The track the page wants now, which plays once its file has loaded. */
-  want(track: Track): void {
+  /** The track the page wants now for its step, which plays once its file has loaded. */
+  want(step: Show['kind']): void {
+    const track = musicFor(step);
     if (this.wanted === track) return;
     const last = this.wanted;
     this.wanted = track;
-    if (callToArmsFor(last, track)) this.callToFight();
+    if (callToArmsFor(last, step)) this.callToFight();
     else if (this.context !== null) this.stopCallToArms(this.context.currentTime);
     this.follow();
   }

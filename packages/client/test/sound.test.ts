@@ -84,11 +84,16 @@ describe('the music', () => {
     expect(musicFile('calm', { ...DEFAULT_SOUND, battle: 'gallop' })).toBe('calm');
   });
 
-  it('sounds the call to arms when the calm music gives way to a fight’s, and only then', () => {
-    expect(callToArmsFor('calm', 'battle')).toBe(true);
-    expect(callToArmsFor(null, 'battle')).toBe(false);
-    expect(callToArmsFor('battle', 'calm')).toBe(false);
-    expect(callToArmsFor(null, 'calm')).toBe(false);
+  it('sounds the call to arms when the calm music gives way to the person’s fight, and only then', () => {
+    expect(callToArmsFor('calm', 'fight')).toBe(true);
+    // Opening on a fight already playing.
+    expect(callToArmsFor(null, 'fight')).toBe(false);
+    // A person who is out goes from the end straight to each round's results, with no fight of their own.
+    expect(musicFor('results')).toBe('battle');
+    expect(callToArmsFor(musicFor('over'), 'results')).toBe(false);
+    expect(callToArmsFor('calm', 'waiting')).toBe(false);
+    expect(callToArmsFor('battle', 'planning')).toBe(false);
+    expect(callToArmsFor(null, 'menu')).toBe(false);
   });
 
   it('picks the calm music up where it left off, and starts the battle music from the top', () => {
