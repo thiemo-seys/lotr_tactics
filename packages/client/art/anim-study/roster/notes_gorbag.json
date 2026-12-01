@@ -1,0 +1,4 @@
+{
+  "a": { "name": "Berserker", "idle": "A low, wide crouch, bouncing on his toes, the drawn bow swinging from foe to foe as his chest turns, eyes darting.", "victory": "The bow and the arrow hand flung wide in a roar that shakes him, then the bow thrust at the foe twice and held aloft." },
+  "b": { "name": "Jeer", "idle": "A bow-legged waddle from foot to foot, the drawn bow snapping from one target to the next, his head bobbing in a cackle.", "victory": "He leans in and jabs the arrow at the fallen foe twice, beats his chest with it, cackles with the bow shaken over his head, then leers down at the foe, the arrow pointed at it." }
+}

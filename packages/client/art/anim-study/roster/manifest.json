@@ -209,7 +209,30 @@
      "victory": 0.8
     }
    },
-   "options": []
+   "options": [
+    {
+     "key": "a",
+     "name": "Berserker",
+     "idle": "A low, wide crouch, bouncing on his toes, the knife cocked by his head and the dagger held out before him, eyes darting.",
+     "victory": "Both blades flung wide in a roar that shakes him, then the knife beaten twice across the dagger and raised.",
+     "bytes": 169072,
+     "seconds": {
+      "idle": 1.6,
+      "victory": 2.2
+     }
+    },
+    {
+     "key": "b",
+     "name": "Sneak",
+     "idle": "Low and creeping, weaving from side to side like a snake, his blades circling and flicking out in turn, his head darting about and lifting to sniff.",
+     "victory": "Gloating over the fallen foe, he whets the knife twice along the dagger, holds it up to admire it, and cackles, hunched and shaking, in a leering crouch.",
+     "bytes": 179568,
+     "seconds": {
+      "idle": 2.4,
+      "victory": 2.8
+     }
+    }
+   ]
   },
   {
    "id": "sharku",
@@ -241,7 +264,30 @@
      "victory": 0.8
     }
    },
-   "options": []
+   "options": [
+    {
+     "key": "a",
+     "name": "Berserker",
+     "idle": "A low, wide crouch, bouncing on his toes, the drawn bow swinging from foe to foe as his chest turns, eyes darting.",
+     "victory": "The bow and the arrow hand flung wide in a roar that shakes him, then the bow thrust at the foe twice and held aloft.",
+     "bytes": 195668,
+     "seconds": {
+      "idle": 1.6,
+      "victory": 2.2
+     }
+    },
+    {
+     "key": "b",
+     "name": "Jeer",
+     "idle": "A bow-legged waddle from foot to foot, the drawn bow snapping from one target to the next, his head bobbing in a cackle.",
+     "victory": "He leans in and jabs the arrow at the fallen foe twice, beats his chest with it, cackles with the bow shaken over his head, then leers down at the foe, the arrow pointed at it.",
+     "bytes": 205188,
+     "seconds": {
+      "idle": 2.4,
+      "victory": 2.6
+     }
+    }
+   ]
   },
   {
    "id": "frodo",
@@ -429,7 +475,30 @@
      "victory": 0.8
     }
    },
-   "options": []
+   "options": [
+    {
+     "key": "a",
+     "name": "Berserker",
+     "idle": "A low, wide crouch, bouncing on his toes, the drawn great bow swinging from foe to foe as his chest turns, eyes darting.",
+     "victory": "The bow and the arrow hand flung wide in a roar that shakes him, then the bow thrust at the foe twice and held aloft.",
+     "bytes": 190696,
+     "seconds": {
+      "idle": 1.6,
+      "victory": 2.2
+     }
+    },
+    {
+     "key": "b",
+     "name": "Hunter",
+     "idle": "A slow, heavy stalk, his weight rolling from foot to foot and his shoulders heaving with snarling breaths, the drawn bow tracking one foe across the field.",
+     "victory": "Still at the draw, he rears back with the bow flung up, stamps forward into a bellow over the fallen foe, then draws deeper, slow and deliberate, aimed down at it to finish it.",
+     "bytes": 205132,
+     "seconds": {
+      "idle": 3.2,
+      "victory": 2.6
+     }
+    }
+   ]
   },
   {
    "id": "radagast",
@@ -734,7 +803,30 @@
      "victory": 0.8
     }
    },
-   "options": []
+   "options": [
+    {
+     "key": "a",
+     "name": "Berserker",
+     "idle": "A low, wide crouch, bouncing on his toes, the cleaver cocked by his head and the shield up, eyes darting.",
+     "victory": "Arms flung wide in a roar that shakes him, then the cleaver beaten twice on the shield's face and raised.",
+     "bytes": 187696,
+     "seconds": {
+      "idle": 1.6,
+      "victory": 2.2
+     }
+    },
+    {
+     "key": "b",
+     "name": "Fighting Uruk-hai",
+     "idle": "Standing tall, he stamps on the spot, left then right, punching the shield out as each foot lands, the cleaver rolling at his side and his head swinging to glare round him.",
+     "victory": "Two stamps, each with the shield bashed out at the fallen foe, the cleaver thrust up and pumped twice as he bellows, then brought down to point at the next foe.",
+     "bytes": 198176,
+     "seconds": {
+      "idle": 2.4,
+      "victory": 2.8
+     }
+    }
+   ]
   },
   {
    "id": "khamul",
@@ -977,7 +1069,30 @@
      "victory": 0.8
     }
    },
-   "options": []
+   "options": [
+    {
+     "key": "a",
+     "name": "Berserker",
+     "idle": "A low, wide crouch, bouncing on his toes beside his planted banner, the hooked blade cocked by his head and circling, eyes darting.",
+     "victory": "The blade flung wide and the banner heaved up in a roar that shakes him, then the banner pounded on the ground twice as the blade is thrust up with each, and held high.",
+     "bytes": 188824,
+     "seconds": {
+      "idle": 1.6,
+      "victory": 2.4
+     }
+    },
+    {
+     "key": "b",
+     "name": "The general",
+     "idle": "Hunched and leering, his weight rolling onto the banner and back, he sweeps the blade out across the field to send his Orcs on, and draws it back to his shoulder with a jeer.",
+     "victory": "The blade pointed down at the fallen foe, then the banner rocked to and fro as he laughs, head thrown back, and the blade swept up to point on at the next foe.",
+     "bytes": 204008,
+     "seconds": {
+      "idle": 3.2,
+      "victory": 2.8
+     }
+    }
+   ]
   },
   {
    "id": "gandalf",
@@ -1126,7 +1241,30 @@
      "victory": 0.8
     }
    },
-   "options": []
+   "options": [
+    {
+     "key": "a",
+     "name": "Berserker",
+     "idle": "A low, wide stance sinking and surging twice a loop with a giant's weight, the mace cocked back over his shoulder and circling, the clawed Ring hand thrust out at the foe.",
+     "victory": "Arms flung wide in a roar that shakes his whole iron frame, then the mace's haft beaten twice into his open palm, and the mace held high.",
+     "bytes": 233428,
+     "seconds": {
+      "idle": 2.4,
+      "victory": 2.6
+     }
+    },
+    {
+     "key": "b",
+     "name": "The Dark Lord",
+     "idle": "Searching like the Eye, his head sweeping slowly across the field as his weight rolls from foot to foot, the mace on his shoulder and the Ring hand held out, turned slowly over as if crushing what it holds.",
+     "victory": "Rising to his full height, the Ring hand thrust high over his head, then brought slowly down, palm down, as he looms over the fallen and bows his head to it, the mace lifted behind him.",
+     "bytes": 244104,
+     "seconds": {
+      "idle": 3.6,
+      "victory": 2.8
+     }
+    }
+   ]
   }
  ]
 }

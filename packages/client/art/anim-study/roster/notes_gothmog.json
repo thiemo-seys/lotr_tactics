@@ -1,0 +1,4 @@
+{
+  "a": { "name": "Berserker", "idle": "A low, wide crouch, bouncing on his toes beside his planted banner, the hooked blade cocked by his head and circling, eyes darting.", "victory": "The blade flung wide and the banner heaved up in a roar that shakes him, then the banner pounded on the ground twice as the blade is thrust up with each, and held high." },
+  "b": { "name": "The general", "idle": "Hunched and leering, his weight rolling onto the banner and back, he sweeps the blade out across the field to send his Orcs on, and draws it back to his shoulder with a jeer.", "victory": "The blade pointed down at the fallen foe, then the banner rocked to and fro as he laughs, head thrown back, and the blade swept up to point on at the next foe." }
+}
