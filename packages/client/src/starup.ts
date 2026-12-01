@@ -136,6 +136,8 @@ export class StarUps {
   private own: { readonly view: PlayerUnits; readonly units: Snapshot } | null = null;
   /** The person's merges whose bells haven't rung: their kept copies' ids, and their new star levels. */
   private readonly owed = new Map<number, Star>();
+  /** Bells owed to ring at once: a merge whose kept copy merged again before its bell. */
+  private readonly due: Star[] = [];
   /** The kept copies of the drawn player's merges waiting for the board to be drawn. */
   private readonly held = new Set<number>();
   /** When the next star-up can start, so star-ups found one view after another still start 0.25 s apart. */
@@ -162,8 +164,12 @@ export class StarUps {
       if (after.get(starUp.id)?.star !== starUp.to) this.remove(i);
     }
     this.held.clear();
-    for (const merge of diff(last.units, after)) {
-      if (seeing.benchOnly && !('bench' in merge.place)) {
+    const merges = diff(last.units, after);
+    // A merge kept on the board is one made as the fight phase ends: the merges on the bench made
+    // with it wait for the board too, so they all play in the order of their places.
+    const waiting = seeing.benchOnly && merges.some((merge) => !('bench' in merge.place));
+    for (const merge of merges) {
+      if (waiting) {
         // Not drawn yet: compared again, as it was, with the next view, until the board is drawn.
         after.set(merge.id, last.units.get(merge.id)!);
         for (const copy of merge.spent) if (copy.id !== null) after.set(copy.id, last.units.get(copy.id)!);
@@ -193,9 +199,14 @@ export class StarUps {
     this.own = { view, units: after };
     if (own === null || own.view.seat !== view.seat) {
       this.owed.clear();
+      this.due.length = 0;
       return;
     }
-    for (const merge of diff(own.units, after)) this.owed.set(merge.id, merge.to);
+    for (const merge of diff(own.units, after)) {
+      const owed = this.owed.get(merge.id);
+      if (owed !== undefined) this.due.push(owed);
+      this.owed.set(merge.id, merge.to);
+    }
   }
 
   /** Forgets the last view, as for a new game, and stops every star-up. */
@@ -204,6 +215,7 @@ export class StarUps {
     this.last = null;
     this.own = null;
     this.owed.clear();
+    this.due.length = 0;
   }
 
   /** The star-up of a kept copy, if one is playing or waiting to. */
@@ -229,6 +241,8 @@ export class StarUps {
    */
   bellsInto(out: Star[], now: number): Star[] {
     out.length = 0;
+    out.push(...this.due);
+    this.due.length = 0;
     for (const starUp of this.list) {
       if (starUp.rung || !starUp.sound || now - starUp.start < bellAt(starUp)) continue;
       starUp.rung = true;
