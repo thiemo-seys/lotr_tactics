@@ -42,11 +42,11 @@ export type Track = 'calm' | 'battle';
 export const TRACKS: readonly Track[] = ['calm', 'battle'];
 
 /** The battle music the person can choose, in the order the settings list them; the first is the default. */
-export type BattleMusic = 'clash' | 'charge';
+export type BattleMusic = 'clash' | 'gallop';
 
 export const BATTLE_MUSIC: readonly { readonly id: BattleMusic; readonly name: string }[] = [
   { id: 'clash', name: 'Clash' },
-  { id: 'charge', name: 'Charge' },
+  { id: 'gallop', name: 'Gallop' },
 ];
 
 /** A music file in `public/music`, without `.mp3`. */
