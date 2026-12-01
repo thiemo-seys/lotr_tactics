@@ -34,3 +34,13 @@ Each unit has two files here, written for this study:
 - `./check.sh <id> <chest material>[,<material>...] [--targets=...]` checks clashes, next to today's model.
 - `blender --background --factory-startup --python-exit-code 1 --python ../../preview.py -- models/<id>-a.glb <out dir> --clips=idle,victory --size=180` renders contact sheets (`--frames=` picks frames). Add `--livery=#rrggbb` with the unit's colour from `manifest.json`, since `<id>-a` is no unit's name and would get the default livery.
 - `python3 manifest.py` writes `manifest.json` for the page, `index.html`, which plays today's model and both options of the unit picked.
+
+## Where it got to
+
+All 36 units have both options, built by six artists working in parallel, one group each: the Dwarves and Hobbits, the other Hobbits with Gollum and Gondor, the archers with Rohan and the Ringwraith, the Istari and Elves with Treebeard, the Orcs with Sauron, and the Riders. Every model rebuilds from its `clips_<id>.py` byte for byte, with no warning about the hex or the ground, and no option clashes deeper than its unit's shipped model does in its other clips. Some clip helpers are shared between units, so a file can't be dropped on its own: the Hobbits' and Dwarves' in `clips_frodo.py`, the archers' in `clips_faramir.py`, the staff-holders' in `clips_gandalf.py`, and the Riders' in `clips_eomer.py`.
+
+What the chosen options will need before they ship:
+
+- **Bytes.** Longer clips cost about 8 to 10 KB a second on a Rider or a Large unit, and a little less on foot. 18 units have an option over their real limit, within this study's 30%: on foot, the B options of Merry, Beregond, Gorbag, Haldir, Faramir, Balin, Lurtz, Bilbo, Legolas, Dáin, Saruman, Gothmog and Gandalf (201 to 216 KB of 200), and both of Radagast's (207 and 221 KB); Éomer's B, both of Théoden's and both of Gamling's (up to 322 KB of 300); and both of Treebeard's (313 and 317 KB of 300). Shorter idles, raised limits or compressed animation would bring them in.
+- **Readability at the game's camera.** Under a robe or gown the crouch barely shows, so the casters' Berserkers read through the bounce, the arms and the staff. Khamûl and the Witch-king are black on black. A staff or long weapon tipped towards the front nearly vanishes down the camera's line of sight, so the idles tip them out to the side. The Riders' A and B victories both rear, told apart by the rider's gesture.
+- **Fit.** Faramir's and Haldir's Berserker idles hold the string a fifth off full draw rather than at half draw, which put Faramir's hand through his face; Dáin's hammer is beaten on his forearm plate, since one-handed it can't reach the ground in the hex; Balin's banner waves only a little, for the same reason.
