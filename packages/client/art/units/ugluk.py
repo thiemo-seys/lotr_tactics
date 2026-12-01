@@ -749,13 +749,11 @@ def arms():
 # shield thrust up before his face. Falling, he lays his shield down before him and holds his cleaver
 # upright beside him, rather than slumping over the shield he would fall into.
 CLIPS = fit({
-    'idle': ('ready', {'seconds': 2.0, 'crouch': 0.06}),
     'move': ('run', {'seconds': 0.43, 'heavy': 0.7, 'stride': 0.3, 'lift': 0.25, 'lean': 6.0, 'off': 'high'}),
     'attack': ('swing', {}),
     'cast': ('brace', {}),
     'stun': ('dazed', {}),
     'death': ('knees', {'hand': 'l', 'slump': 0.6}),
-    'victory': ('raise', {}),
 }, between=True)
 
 

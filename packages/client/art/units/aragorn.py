@@ -534,13 +534,11 @@ def banner():
 # turned further down there (early) and lifted back a frame later (slow), and the rally's was turned
 # down and out a frame early (lead), so the sword didn't swing out of his hex between frames.
 CLIPS = fit({
-    'idle': ('ready', {}),
     'move': ('run', {'heavy': 0.3, 'lean': 10.0}),
     'attack': ('chop', {'steep': 22.0, 'out': 40.0}),
     'cast': ('rally', {'steep': 22.0, 'out': 40.0}),
     'stun': ('dazed', {'low': 1.0}),
     'death': ('knees', {}),
-    'victory': ('raise', {}),
 }, pole='l', between=True)
 
 

@@ -1,0 +1,104 @@
+"""Gothmog's idle and victory, "The general" (../README.md, Idle and victory).
+
+- idle: Hunched and leering, his weight rolling onto the banner and back, he sweeps the blade out
+  across the field to send his Orcs on, and draws it back to his shoulder with a jeer.
+- victory: The blade pointed down at the fallen foe, then the banner rocked to and fro as he laughs,
+  head thrown back, and the blade swept up to point on at the next foe.
+
+Chosen as option B of the roster study (../anim-study/roster/).
+"""
+
+import math
+
+from clips import Body, Keys, Pole, arc, fit, frames_for, sweep_dir, wave
+from rig import Clip, V
+from character.common import axe_up, bob, feet
+
+
+HAND = 'r'
+
+
+POLE = 'l'
+
+
+OUT = 0.4  # how far out from his shoulder the blade goes up, past his big head and ears (raise's `out`)
+
+
+def blade_at(b, phi, rise, x, y, z):
+    """The blade held out level-ish round the front (sweep_dir()), its fist at a point by the shoulder."""
+    aim, face = sweep_dir(phi, rise)
+    return b.arm(b.hand, b.near(x, y, z), b.rig.aim(b.hand, aim, face), (0.9, 0.2, -0.3))
+
+
+def command_idle(rig, hand=HAND, seconds=3.2):
+    """Hunched and leering, his weight rolling onto the banner and back; once a loop the blade swept
+    out from his shoulder, round across the field before him as if sending his Orcs on, and drawn back
+    up to his shoulder; the head following it, then turning back with a jeer."""
+    b = Body(rig, hand)
+    n = frames_for(seconds)
+    leg = b.leg
+    rest = b.near(0.4, -0.2, 0.25)
+    cock = b.rig.aim(hand, *arc(-25))
+
+    def pose(f):
+        u = f / n
+        roll = wave(f, n, 1, 0.25)  # onto the banner (his left) on the rise
+        sweep = max(0.0, math.sin(math.pi * min(max((u - 0.1) / 0.55, 0.0), 1.0))) ** 1.5  # out and back
+        across = min(max((u - 0.18) / 0.4, 0.0), 1.0)  # how far round the sweep has gone
+        jeer = bob(f, n, 1, 0.75 - 0.0) ** 6
+        ch = feet(b, V(0.02, 0, 0), V(-0.02, 0, 0.03 * max(0.0, roll) ** 2))
+        ch['hips_at'] = V(0.07 * leg * roll, -0.02 * leg * sweep, -0.08 * leg + 0.015 * leg * roll)
+        ch['hips'] = V(2 + 3 * sweep, -5.0 * roll, -4.0 * sweep + 6.0 * (across - 0.5) * sweep)
+        ch['spine'] = V(6 + 6.0 * sweep + 4.0 * jeer, 5.0 * roll, b.yaw(-14 * sweep + 26 * across * sweep))
+        ch['head'] = V(-8 - 10.0 * jeer + 4.0 * sweep, -4.0 * roll + 10 * jeer, b.yaw(-10 * sweep + 20 * across * sweep))
+        phi = 215 + 75 * across  # from out to his right round to ahead
+        out = blade_at(b, phi, 55, 0.45 + 0.15 * sweep, -0.2 - 0.25 * sweep, 0.25 - 0.1 * sweep)
+        aim = cock.slerp(out[f'hand_{hand}_aim'], sweep)
+        ch.update(b.arm(hand, rest.lerp(out[f'hand_{hand}_at'], sweep), aim, (0.9, 0.3, -0.4)))
+        return ch
+
+    return Clip(n, pose, loop=True)
+
+
+def general_victory(rig, hand=HAND, seconds=2.8):
+    """The blade pointed down at the fallen foe; then the banner heaved up and rocked to and fro as he
+    laughs, head thrown back and shaking; then planted, and the blade swept up and out to point on at
+    the next foe, held."""
+    b = Body(rig, hand)
+    p = Pole(rig, POLE)
+    n = frames_for(seconds)
+    leg = b.leg
+    down = b.arm(hand, b.near(0.55, -0.3, -0.15), b.rig.aim(hand, *arc(150, b.yaw(-25))), (0.9, 0.2, -0.3))
+    toward, away = V(-0.5, -0.85, 0), V(0.5, 0.85, 0)
+    k = Keys(lag={'head': 1, 'cape': 2})
+    k.key(0, **b.still())
+    k.key(0, **p.planted())
+    k.key(7, 'out', hips_at=V(0, -0.02 * leg, -0.08 * leg), spine=V(14, 0, b.yaw(-8)), head=V(-14, 0, 0), **down)
+    k.key(12, spine=V(16, 0, b.yaw(-8)), head=V(-16, 0, b.yaw(-6)), **down)
+    k.key(15, **blade_at(b, 200, 60, 0.5, -0.1, 0.15))
+    k.key(18, 'smooth', hips_at=V(0, 0, -0.03 * leg), spine=V(-6, 0, b.yaw(6)), head=V(-20, 0, 0),
+          **axe_up(b, 0.6, -15, out=OUT), **p.leaning(p.butt + V(0, 0, 0.12), 0, toward))
+    for i, f in enumerate(range(22, 54, 4)):
+        s = 1 if i % 2 else -1
+        fade = 1.0 - 0.4 * i / 8
+        k.key(f, hips_at=V(0, 0, (-0.03 + 0.012 * s * fade) * leg), spine=V(-12 + 3 * s * fade, 3 * s, b.yaw(6)),
+              head=V(-28 + 6 * s * fade, 0, 4 * s * fade), cape=V(8 + 3 * s, 0, 0),
+              **p.leaning(p.butt + V(0, 0, 0.1), 11 * fade, toward if s > 0 else away))
+    k.key(58, 'in', hips_at=V(0, 0, -0.08 * leg), spine=V(4, 0, 0), head=V(-10, 0, 0), **p.planted(),
+          **axe_up(b, 0.7, 20, out=OUT))
+    aim, face = arc(40, b.yaw(-15))
+    point = b.arm(hand, b.near(0.5, -0.4, 0.35), b.rig.aim(hand, aim, face), (0.9, 0.2, -0.3))
+    k.key(66, 'out', hips_at=V(0, -0.02 * leg, -0.05 * leg), spine=V(6, 0, b.yaw(-10)), head=V(-12, 0, b.yaw(-6)),
+          cape=V(4, 0, 0), **point)
+    k.key(n, hips_at=V(0, -0.02 * leg, -0.05 * leg), spine=V(5, 0, b.yaw(-10)), head=V(-11, 0, b.yaw(-6)),
+          cape=V(0, 0, 0))
+    return Clip(n, k)
+
+
+def fitted(idle, victory):
+    clips = fit({'idle': idle, 'victory': victory}, pole=POLE, free=('victory',), between=True)
+    return {'idle': clips['idle'], 'victory': clips['victory']}
+
+
+# Its idle and victory, as its Rig takes them (rig.py, Rig.build()).
+CLIPS = fitted(command_idle, general_victory)

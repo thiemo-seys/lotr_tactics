@@ -515,13 +515,11 @@ def star(mount):
 # the fight's playback stops, 1 s after the end. His beard and hair hang from his head in every one
 # (hanging()), and fit() keeps the great horn inside the hex.
 CLIPS = hanging(hanging(fit({
-    'idle': ('saddle', {'hand': 'l'}),
     'move': ('gallop', {'hand': 'l'}),
     'attack': ('trample', {'hand': 'l'}),
     'cast': ('sound', {'hand': 'l'}),
     'stun': ('reel', {'hand': 'l', 'low': 1.0}),
     'death': ('fall', {'hand': 'l', 'roll': -1.0}),
-    'victory': ('rear', {'hand': 'l', 'out': 0.35, 'seconds': 1.0}),
 }, between=True)), bone='hair')
 
 

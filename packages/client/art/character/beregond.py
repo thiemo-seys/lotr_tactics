@@ -1,0 +1,95 @@
+"""Beregond's idle and victory, "Citadel Guard" (../README.md, Idle and victory).
+
+- idle: Braced low behind the tall shield, peering over its rim, shoving it forward and stabbing
+  over it.
+- victory: The shield lifted and grounded with a stamp, the sword to his brow in salute, then thrust
+  up with a cry.
+
+Chosen as option B of the roster study (../anim-study/roster/).
+"""
+
+import math
+
+from clips import Body, Keys, arc, fit, frames_for, wave
+from rig import Clip, V
+from character.common import axe_up, bump, feet
+
+
+def square(b):
+    """The shield hand's turn holding the shield upright, its face to the front."""
+    return b.aim((0.08, 0.0, 1.0), (0.0, -1.0, 0.0), b.off)
+
+
+def wall_idle(rig, hand='r', seconds=2.8):
+    """Braced low behind the tall shield, the left foot forward, peering over its rim: the shield
+    shoved forward twice a loop with his weight behind it, and between the shoves the sword, cocked
+    over the rim, stabbed out over it and drawn back; the head bobbing to look over the rim."""
+    b = Body(rig, hand)
+    n = frames_for(seconds)
+    leg = b.leg
+    face = square(b)
+
+    def pose(f):
+        shove = bump(f, 0.06 * n, 0.26 * n) + bump(f, 0.52 * n, 0.72 * n)
+        stab = bump(f, 0.30 * n, 0.46 * n)
+        bounce = 0.5 - 0.5 * math.cos(math.tau * 4 * f / n)
+        ch = feet(b, V(0.03, -0.05, 0), V(-0.04, 0.05, 0))
+        ch['hips_at'] = V(0.015 * leg * wave(f, n, 1), -0.1 * leg * shove, -0.13 * leg + 0.025 * leg * bounce)
+        ch['hips'] = V(4 + 3 * shove, 0, b.yaw(-8) + 4.0 * wave(f, n, 1))
+        ch['spine'] = V(12 + 8 * shove - 2 * bounce, 2.0 * wave(f, n, 1), b.yaw(-6) + b.yaw(10) * stab)
+        ch['head'] = V(-18 - 6 * shove + 2 * bounce, 0, b.yaw(6) + 10.0 * wave(f, n, 2, 0.2))
+        ch['cape'] = V(-4 + 10 * shove, 0, 0)
+        ch.update(b.arm(b.off, b.near(-0.15, -0.58 - 0.38 * shove, -0.32 + 0.04 * shove + 0.02 * bounce, b.off), face,
+                        (0.8, 0.1, -0.6)))
+        cocked = b.near(0.25, -0.2, 0.3)
+        thrust = b.near(0.1, -0.85, 0.22)
+        at = cocked.lerp(thrust, stab)
+        aim, edge = arc(58 + 26 * stab)
+        ch.update(b.arm(hand, at, b.rig.aim(hand, aim, edge), (0.9, 0.3, -0.2)))
+        return ch
+
+    return Clip(n, pose, loop=True)
+
+
+def salute_victory(rig, hand='r', seconds=2.6):
+    """The tall shield lifted and grounded before him with a stamp of the left foot; then the sword
+    brought up before his face in salute, the body drawn up straight; then thrust up high with a cry,
+    head back, the shield still grounded, held."""
+    b = Body(rig, hand)
+    n = frames_for(seconds)
+    leg = b.leg
+    off = b.off
+    rest_wrist = rig.joint(f'wrist_{off}')
+    low = rig.lowest(b.still(), [f'hand_{off}'])  # the shield's foot as it rests
+    ground = V(rest_wrist.x - 0.02, rest_wrist.y - 0.12, rest_wrist.z - low + 0.004)
+    lifted = ground + V(0, 0.04, 0.6)
+    k = Keys(lag={'head': 1, 'cape': 2})
+    k.key(0, **b.still())
+    k.key(0, **{f'hand_{off}_world': 1.0, f'hand_{off}_at': rest_wrist})
+    k.key(7, hips_at=V(0, 0.02 * leg, -0.07 * leg), spine=V(6, 0, 0), head=V(-4, 0, 0), cape=V(-4, 0, 0),
+          **{f'hand_{off}_at': lifted}, **feet(b, V(0, 0.02, 0.1 * leg), None),
+          **b.arm(hand, b.wrist(hand, 0.0, 0.05, 0.05), b.tip(-10)))
+    k.key(12, 'in', hips_at=V(0, -0.03 * leg, -0.1 * leg), spine=V(12, 0, 0), head=V(-8, 0, 0), cape=V(8, 0, 0),
+          **{f'hand_{off}_at': ground}, **feet(b))
+    k.key(17, 'out', hips_at=V(0, -0.01 * leg, -0.05 * leg), spine=V(4, 0, 0), head=V(-4, 0, 0), cape=V(2, 0, 0))
+    # The salute: the hilt before his face, the blade straight up.
+    brow = b.arm(hand, b.near(-0.32, -0.62, 0.38), b.rig.aim(hand, V(0, 0.08, 1), V(b.side, 0, 0)), (0.9, 0.1, -0.4))
+    k.key(26, hips_at=V(0, 0, 0.0), spine=V(-5, 0, 0), head=V(-3, 0, 0), cape=V(0, 0, 0), **brow)
+    k.key(40, hips_at=V(0, 0, 0.005 * leg), spine=V(-6, 0, 0), head=V(-4, 0, 0), **brow)
+    # A gather, then the sword thrust up with a cry.
+    k.key(43, hips_at=V(0, 0, -0.02 * leg), spine=V(0, 0, 0), head=V(-2, 0, 0),
+          **b.arm(hand, b.near(-0.05, -0.9, 0.1), b.rig.aim(hand, *arc(40)), (0.9, 0.1, -0.4)))
+    k.key(46, hips_at=V(0, 0, -0.06 * leg), spine=V(6, 0, b.yaw(-4)), head=V(2, 0, 0), cape=V(-4, 0, 0),
+          **b.arm(hand, b.near(0.4, -0.5, 0.1), b.rig.aim(hand, *arc(15)), (0.9, 0.2, -0.3)))
+    k.key(53, 'out', hips_at=V(0, 0, 0.01 * leg), spine=V(-14, 0, b.yaw(3)), head=V(-26, 0, 0), cape=V(14, 0, 0),
+          **axe_up(b, 0.98, -6, out=0.1))
+    for i, f in enumerate(range(56, 66, 3)):
+        s = 1 if i % 2 else -1
+        k.key(f, spine=V(-14, 2 * s, b.yaw(3)), head=V(-26, -2 * s, 2 * s), cape=V(12 + 2 * s, 0, 0))
+    k.key(n, hips_at=V(0, 0, 0), spine=V(-11, 0, b.yaw(3)), head=V(-18, 0, 0), cape=V(5, 0, 0),
+          **axe_up(b, 0.96, 0, out=0.1))
+    return Clip(n, k)
+
+
+# Its idle and victory, as its Rig takes them (rig.py, Rig.build()).
+CLIPS = fit({'idle': wall_idle, 'victory': salute_victory})

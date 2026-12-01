@@ -640,13 +640,11 @@ def horn():
 # His clips (../clips.py), as Aragorn's, Gondor's reference (aragorn.py): the same idle and run. Dazed,
 # he lets the horn he holds up hang by his hip.
 CLIPS = fit({
-    'idle': ('ready', {}),
     'move': ('run', {'heavy': 0.3, 'lean': 10.0, 'off': 'high'}),
     'attack': ('swing', {'ahead': 0.25}),
     'cast': ('horn', {}),
     'stun': ('dazed', {'off_low': 1.0}),
     'death': ('knees', {'dropped': True}),
-    'victory': ('raise', {}),
 }, between=True)
 
 

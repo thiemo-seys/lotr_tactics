@@ -782,7 +782,6 @@ def arms():
 # from each, low enough that it comes back to the string under his jutting jaw rather than through it.
 # Stunned, the bow droops halfway to his hip; as he wins, he holds it aloft.
 CLIPS = fit({
-    'idle': ('ready', {'hand': 'l', 'seconds': 2.0, 'crouch': 0.06}),
     'move': ('run', {'hand': 'l', 'seconds': 0.43, 'heavy': 0.7, 'stride': 0.3, 'lift': 0.25, 'lean': 6.0,
                      'carry': 'steady'}),
     'attack': ('shot', {'drawn': True, 'anchor': 'chin', 'snap': (0.16, -0.04, 0.0), 'point': 35.0, 'gather': 0.3}),
@@ -790,7 +789,6 @@ CLIPS = fit({
                         'point': 35.0}),
     'stun': ('dazed', {'hand': 'l', 'low': 0.45, 'droop': 0.8}),
     'death': ('knees', {'hand': 'r', 'slump': 0.7}),
-    'victory': ('aloft', {}),
 }, bow='l', between=True)
 BONES = {'string': ('hand_l', 'nock', 'loose'), 'arrow': ('hand_l', 'nock', 'arrow_point')}
 

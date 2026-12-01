@@ -621,13 +621,11 @@ CAPE_TOP, CAPE_HEM = V(0, 0.13, 0.6), HOOD_POINT
 RIG = Rig(
     bones={'cape': ('spine', 'cape_top', 'cape_hem')},
     clips={
-        'idle': ('ready', {}),
         'move': ('run', {'heavy': 0.25, 'stride': 0.7, 'lift': 0.45, 'off': 'steady'}),
         'attack': ('thrust', {'wide': 0.45, 'out': 20.0}),
         'cast': ('riddle', {}),
         'stun': ('dazed', {'off_low': 1.0}),
         'death': ('knees', {'dropped': True, 'slump': 0.75}),
-        'victory': ('raise', {'out': 0.35}),
     },
 )
 

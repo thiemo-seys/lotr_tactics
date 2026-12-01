@@ -577,13 +577,11 @@ def banner():
 # `clear`), his fist and the haft keep clear of his tufts and his beard.
 CHOP = {'out': -45.0, 'steep': 20.0, 'wide': 0.4, 'clear': 0.6}
 CLIPS = hanging(fit({
-    'idle': ('ready', {}),
     'move': ('run', {'heavy': 1.0}),
     'attack': ('chop', CHOP),
     'cast': ('plant', {'rise': 0.26}),
     'stun': ('dazed', {}),
     'death': ('knees', {}),
-    'victory': ('raise', {}),
 }, pole='l', free=('cast',)))
 
 

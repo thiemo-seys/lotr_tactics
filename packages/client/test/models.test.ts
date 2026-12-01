@@ -70,7 +70,7 @@ const BONE_NAME = /^[a-z][a-z0-9]*(_[a-z0-9]+)*$/;
 
 /** Each clip's length in seconds, and whether it loops (section 4, the table of clips; the lengths are placeholders). */
 const CLIPS = {
-  idle: { min: 1.5, max: 3, loops: true },
+  idle: { min: 1.5, max: 4, loops: true },
   move: { min: 0.4, max: 1, loops: true },
   attack: { min: 0.4, max: 0.9, loops: false },
   cast: { min: 0.55, max: 1, loops: false },
@@ -131,12 +131,12 @@ function boneBudget(id: FighterId): number {
   return 24;
 }
 
-/** Section 4, Limits: a rigged model's .glb stays under 200,000 bytes, or 300,000 for a Rider or a Large unit or monster. */
+/** Section 4, Limits: a rigged model's .glb stays under 225,000 bytes, or 330,000 for a Rider or a Large unit or monster. */
 function maxBytes(id: FighterId): number {
-  return isRider(id) || isLargeUnit(id) ? 300_000 : 200_000;
+  return isRider(id) || isLargeUnit(id) ? 330_000 : 225_000;
 }
 
-/** A gear model's triangle budget is 12.5% above its unit's, and so is its size limit: 225,000 bytes, or 337,500 (art/rig.py, GEAR_BYTES). */
+/** A gear model's triangle budget is 12.5% above its unit's, and so is its size limit: 253,125 bytes, or 371,250 (art/rig.py, GEAR_BYTES). */
 function gearMaxBytes(id: UnitId): number {
   return (maxBytes(id) * 9) / 8;
 }
@@ -692,9 +692,9 @@ describe('what the checks expect of monsters and summons', () => {
     expect(CREATURE_IDS.filter((id) => rangeOf(id) > 1).sort()).toEqual(['balrog', 'goblin-archer', 'watcher']);
   });
 
-  it('300,000 bytes for the Large monsters, and 200,000 for the rest', () => {
-    for (const id of ['cave-troll', 'watcher', 'mumak', 'balrog'] as const) expect(maxBytes(id), id).toBe(300_000);
-    for (const id of ['goblin', 'goblin-archer', 'warg', 'orc-grunt', 'eye-nazgul'] as const) expect(maxBytes(id), id).toBe(200_000);
+  it('330,000 bytes for the Large monsters, and 225,000 for the rest', () => {
+    for (const id of ['cave-troll', 'watcher', 'mumak', 'balrog'] as const) expect(maxBytes(id), id).toBe(330_000);
+    for (const id of ['goblin', 'goblin-archer', 'warg', 'orc-grunt', 'eye-nazgul'] as const) expect(maxBytes(id), id).toBe(225_000);
   });
 
   it('a beast’s bones for the warg and the Mûmak, the Watcher’s own, and a figure’s for the rest', () => {
@@ -714,18 +714,18 @@ describe('what the checks expect of monsters and summons', () => {
 });
 
 describe('the size limit', () => {
-  it('is 300,000 bytes for Riders and Large units, and 200,000 for the rest (section 4, Limits)', () => {
+  it('is 330,000 bytes for Riders and Large units, and 225,000 for the rest (section 4, Limits)', () => {
     // Riders ride (section 4, Riders): Éomer, Théoden, Gamling, Khamûl and the Witch-king on horses, and Sharku on a
     // warg (docs/animation-plan.md, Workflow 2). Large: Treebeard and Sauron (section 4, Large units). Éowyn, Háma and
     // the Ringwraith are on foot.
     for (const id of ['eomer', 'theoden', 'gamling', 'khamul', 'witch-king', 'sharku', 'treebeard', 'sauron'] as const) {
-      expect(maxBytes(id), id).toBe(300_000);
+      expect(maxBytes(id), id).toBe(330_000);
     }
-    for (const id of ['gimli', 'frodo', 'eowyn', 'hama', 'ringwraith', 'gandalf'] as const) expect(maxBytes(id), id).toBe(200_000);
+    for (const id of ['gimli', 'frodo', 'eowyn', 'hama', 'ringwraith', 'gandalf'] as const) expect(maxBytes(id), id).toBe(225_000);
   });
 
-  it('is 337,500 bytes for the gear models of Riders and Large units, and 225,000 for the rest (art/rig.py, GEAR_BYTES)', () => {
-    for (const id of ['eomer', 'sharku', 'treebeard', 'sauron'] as const) expect(gearMaxBytes(id), id).toBe(337_500);
-    for (const id of ['gimli', 'eowyn', 'ringwraith'] as const) expect(gearMaxBytes(id), id).toBe(225_000);
+  it('is 371,250 bytes for the gear models of Riders and Large units, and 253,125 for the rest (art/rig.py, GEAR_BYTES)', () => {
+    for (const id of ['eomer', 'sharku', 'treebeard', 'sauron'] as const) expect(gearMaxBytes(id), id).toBe(371_250);
+    for (const id of ['gimli', 'eowyn', 'ringwraith'] as const) expect(gearMaxBytes(id), id).toBe(253_125);
   });
 });

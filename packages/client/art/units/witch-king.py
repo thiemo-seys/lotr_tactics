@@ -670,13 +670,11 @@ def reins(mount):
 # the hex. The victory's rear takes 1.0 s rather than the style's 1.2, so the horse is down and
 # standing by the time the fight's playback stops, 1 s after the end.
 CLIPS = fit({
-    'idle': ('saddle', {'breath': 0.8, 'sway': 0.6}),
     'move': ('gallop', {}),
     'attack': ('cut', {}),
     'cast': ('leap', {}),
     'stun': ('reel', {'low': 1.0}),
     'death': ('fall', {'roll': -1.0}),
-    'victory': ('rear', {'out': 0.35, 'seconds': 1.0}),
 }, between=True)
 
 

@@ -537,13 +537,11 @@ def axe_parts():
 RIG = Rig(
     bones={'cape': ('spine', 'cape_top', 'cape_hem')},
     clips=tweened({
-        'idle': ('ready', {}),
         'move': ('run', {'heavy': 1.0}),
         'attack': ('chop', {}),
         'cast': ('sweep', {'guard': True}),
         'stun': ('dazed', {}),
         'death': ('knees', {}),
-        'victory': ('raise', {}),
     }),
 )
 

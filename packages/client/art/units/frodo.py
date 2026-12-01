@@ -502,13 +502,11 @@ NECK, CROWN = V(0, 0.0, 0.58), V(0, -0.006, 0.878)
 # free hand up behind his head, and Sting raised wide of his curls.
 RIG = Rig(
     clips={
-        'idle': ('ready', {}),
         'move': ('run', {'heavy': 0.25, 'stride': 0.7, 'lift': 0.45}),
         'attack': ('swing', {'wide': 0.2, 'ahead': 0.35}),
         'cast': ('duck', {}),
         'stun': ('dazed', {}),
         'death': ('knees', {}),
-        'victory': ('raise', {'out': 0.35}),
     },
 )
 

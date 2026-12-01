@@ -536,13 +536,11 @@ def hammer_parts():
 # his beard and clear of his head (`beard`); kept in his hex by fit(), his left hand kept on the haft
 # by both_hands() and his beard hanging from his chin.
 CLIPS = hanging(both_hands(fit({
-    'idle': ('ready', {}),
     'move': ('run', {'heavy': 1.0}),
     'attack': ('smite', {'beard': True}),
     'cast': ('slam', {'beard': True}),
     'stun': ('dazed', {'low': 1.0}),
     'death': ('knees', {'dropped': True}),
-    'victory': ('raise', {'out': 0.45, 'lean': 20.0}),
 }, between=True)))
 
 

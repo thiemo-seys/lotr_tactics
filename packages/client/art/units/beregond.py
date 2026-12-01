@@ -621,13 +621,11 @@ def arms():
 
 # His clips (../clips.py), as Aragorn's, Gondor's reference (aragorn.py): the same idle and run.
 CLIPS = fit({
-    'idle': ('ready', {}),
     'move': ('run', {'heavy': 0.3, 'lean': 10.0, 'off': 'high'}),
     'attack': ('thrust', {'guard': True, 'out': 25.0}),
     'cast': ('bash', {}),
     'stun': ('dazed', {}),
     'death': ('knees', {'slump': 0.7}),
-    'victory': ('raise', {'out': 0.3}),
 })
 
 

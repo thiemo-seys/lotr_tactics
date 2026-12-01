@@ -574,13 +574,11 @@ def open_arm():
 # her open hand dropping by her knee; winning, she holds it up high. The gown below her knees hangs plumb
 # under her through all of them (robed()).
 CLIPS = robed(fit({
-    'idle': ('ready', {'breath': 0.8, 'sway': 0.7, 'crouch': 0.02}),
     'move': ('run', {'heavy': 0.1, 'stride': 0.42, 'lift': 0.32, 'lean': 6.0}),
     'attack': ('bolt', {}),
     'cast': ('beacon', {}),
     'stun': ('dazed', {'low': 0.6}),
     'death': ('knees', {'dropped': True}),
-    'victory': ('raise', {'out': 0.2}),
 }))
 
 

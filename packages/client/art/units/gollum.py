@@ -578,13 +578,11 @@ SHIFT = V(0, 0.07, 0)  # the whole figure, moved so that his footprint is centre
 # high with the hand still down (paw_down()); and a death flat on his belly.
 RIG = Rig(
     clips=paw_down({
-        'idle': ('lurk', {}),
         'move': ('scuttle', {}),
         'attack': ('rake', {}),
         'cast': ('bites', {}),
         'stun': ('cowed', {}),
         'death': ('sprawl', {}),
-        'victory': ('raise', {'out': 0.5}),
     }, held=('victory',)),
 )
 

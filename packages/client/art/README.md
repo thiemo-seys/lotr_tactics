@@ -11,6 +11,8 @@ The game's 3D models of units, monsters and summons, in the Faceted style (`docs
 - `preview.py`: renders a model with Cycles for review, in its unit's livery and from every side, or a rigged model's clips as contact sheets; `--livery=#rrggbb` tries a colour that isn't in `livery.json` yet.
 - `livery.py`: each unit's livery colour, from `packages/client/src/livery.json`, which the client reads too, for `preview.py`; `python3 livery.py <model.glb>` prints a model's unit and colour. A model's unit is its file's name without `.glb` and a star level's `-2` or `-3`; a file named after no unit, such as a study's, gets the default livery.
 - `clash.py`: checks a rigged model's clips for what its hands carry passing through its head or its chest (Checking clashes below).
+- `character/`: each unit's `idle` and `victory`, in its own character (Idle and victory below), a module per unit.
+- `anim-study/`: the two studies that chose them, kept as they were: Gimli in five styles, then every unit in two (`anim-study/README.md`, `anim-study/roster/README.md`).
 - `units/`: three scripts per unit, named by its id: `<id>.py`, `<id>-2.py` and `<id>-3.py`, one for each star level. Gimli (`gimli.py`) is the reference model and the reference rig, and each people has one that the others follow: Frodo for Hobbits, Legolas for Elves, Aragorn for Gondor, Éomer for Rohan, Gandalf for the Istari, Gorbag for Orcs and the Ringwraith for the Nazgûl. Monsters and summons have one script each, `<id>.py`, since they are always 1★ (Monsters and summons below): so far `goblin.py`, `goblin-archer.py`, `orc-grunt.py`, `eye-nazgul.py`, `warg.py`, `cave-troll.py` and `balrog.py`.
 - `arena.py` and `arenas/`: the arena the board stands in (Arenas below).
 - `style-study/`: the study that chose the style, kept as it was.
@@ -766,6 +768,14 @@ Each style was tuned on the units that use it: Gimli's on him; `swing`, `duck`, 
 Nothing goes under the ground. A foot placed on it rises by `sole_lift()`, measured on the foot's own parts, so every corner of its sole stays out of the ground as it rolls. A keyed clip that brings the body down to the ground, as `knees` does, is wrapped in `grounded()`, which stops the feet and the hips where their parts touch it instead of letting them pass through.
 
 The clips ease so they read as weight, not machinery: a wind-up from frame 0, which shows since `attack` and `cast` start at full weight rather than fading in, a blow that gathers speed into the strike with the body behind it, a rebound and a hold, then a slow recovery to the rest pose, which every one-shot clip but `death` and `victory` ends in. A bone that stays at rest all through a clip gets no track in it. The root never moves: the viewer moves the model.
+
+### Idle and victory
+
+The 36 units take `idle` and `victory` from `character/<id>.py` (with `_` for `-`), not from the styles above: each module's `CLIPS` gives the two as a unit's Rig takes them, wrapped as its script wraps its other clips, and `Rig.build()` takes them where the script gives none of its own (`rig.character_clips()`), so a unit's 1★ model and its 2★ gear model share them. They are in the unit's own character and big enough to read at the game's camera (`docs/viewer-spec.md` section 4, Rigs and clips): Sam swinging his pan, Gandalf commanding, Gollum gleeful over his precious, Legolas leaping into a spin, Treebeard marching on Isengard, a Rider's mount that can't stand still. They were chosen in a study (`anim-study/roster/`), whose README says what each does and what still reads weakly. An idle lasts 1.5 to 4 s and a victory up to 3 s, and their files are bigger for it (`rig.MAX_BYTES`).
+
+- Each module's docstring says what its idle and victory do. Some hold helpers other units import: `frodo.py` the Hobbits' and Dwarves', `faramir.py` the archers', `gandalf.py` those with a staff, and `eomer.py` the Riders'; `common.py` the helpers several share.
+- The monsters and summons keep the library's styles, named in their scripts. A unit's script that names its own `idle` or `victory` keeps it, as a study's build does.
+- The per-unit sections above, and the tables of clips and sizes in them, give the idles, victories and file sizes the units had before; their other clips are as they say.
 
 ### Timing
 

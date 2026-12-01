@@ -736,14 +736,12 @@ def arms():
 # which rests under his jaw in front of his chest, sags a little in front of it rather than swinging
 # back into it (off_back); as he wins, he holds the bow aloft.
 CLIPS = fit({
-    'idle': ('ready', {'hand': 'l', 'seconds': 2.0, 'crouch': 0.06}),
     'move': ('run', {'hand': 'l', 'seconds': 0.43, 'heavy': 0.7, 'stride': 0.3, 'lift': 0.25, 'lean': 6.0,
                      'carry': 'steady'}),
     'attack': ('shot', {'drawn': True, 'wide': 0.3}),
     'cast': ('shot', {'wide': 0.3}),
     'stun': ('dazed', {'hand': 'l', 'low': 0.8, 'droop': 0.5, 'off_back': 0.0}),
     'death': ('knees', {'hand': 'l', 'dropped': True}),
-    'victory': ('aloft', {}),
 }, bow='l')
 BONES = {'string': ('hand_l', 'nock', 'loose'), 'arrow': ('hand_l', 'nock', 'arrow_point')}
 
