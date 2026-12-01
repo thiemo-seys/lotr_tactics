@@ -827,6 +827,22 @@ describe('death', () => {
     expectPlaying(pose(p, 0, 770), 'death', 0.4);
   });
 
+  it('plays out by the pose time, which runs on after the afterglow, when it lasts longer', () => {
+    const p = new Playback(combat([placed('sauron', 3, 3)], [placed('gimli', 3, 3), placed('gimli', 4, 3)]));
+    while (!p.combat.isOver()) p.advance(1 / TICKS_PER_SECOND);
+    expect(endOf(p)).toEqual({ tick: 405, outcome: 'B' });
+    const long: ClipLengths = { ...LENGTHS, victory: 2 };
+    // A second and a half after the end, display time stopped at the afterglow's end, a second in.
+    p.advance(1.5);
+    expect(p.time).toBe(435);
+    expectPlaying(fightPose(p, 2, long), 'victory', 1.5);
+    expectPlaying(fightPose(p, 2, long, { time: p.time }), 'victory', 1);
+    // Then held on its last frame; the dead Gimli's death long since held on its last.
+    p.advance(1);
+    expectPlaying(fightPose(p, 2, long), 'victory', 2);
+    expectPlaying(fightPose(p, 1, long), 'death', 0.4);
+  });
+
   it('comes before a stun', () => {
     const p = gandalfWaits();
     // Gimli (id 1) dies on 492, stunned by You shall not pass since 486 until 546.

@@ -20,7 +20,7 @@ function frames(count: number, draw: () => boolean): boolean[] {
 }
 
 describe('when the scene draws a frame', () => {
-  it('draws a fight in each frame its display time moves, and a paused or finished one no more', () => {
+  it('draws a fight in each frame its display time moves, a finished one while its clips run on, and a paused one no more', () => {
     const redraws = new Redraws();
     const p = fight();
     expect(redraws.due(p, 0, false)).toBe(true);
@@ -38,11 +38,14 @@ describe('when the scene draws a frame', () => {
     p.step();
     expect(redraws.due(p, 0, false)).toBe(true);
 
-    // Display time runs on a little past the end, then stops.
+    // Display time runs on a little past the end, then stops; the units' clips run on after it.
     p.playing = true;
     while (!p.combat.isOver()) p.advance(1);
     p.advance(10);
+    expect(p.time).toBe(p.combat.tick + 30);
     expect(redraws.due(p, 0, false)).toBe(true);
+    expect(frames(3, next)).toEqual([true, true, true]);
+    p.playing = false;
     expect(frames(3, next)).toEqual([false, false, false]);
   });
 

@@ -76,6 +76,36 @@ describe('Playback timing', () => {
     expect(p.time).toBeLessThanOrEqual(end + 30);
     expect(p.step()).toEqual([]);
   });
+
+  it('runs pose time with display time, then on past the afterglow, no faster than normal speed after the end', () => {
+    const p = playback(PRESETS.duel, PRESETS.duel);
+    p.speed = 4;
+    p.advance(1);
+    expect(p.poseTime).toBe(p.time);
+    p.playing = false;
+    p.step();
+    expect([p.time, p.poseTime]).toEqual([p.combat.tick, p.combat.tick]);
+    p.playing = true;
+    while (!p.combat.isOver()) p.advance(1 / 60);
+    const end = p.combat.tick;
+    const ended = p.poseTime;
+    // At 4×, half a second after the end is 15 ticks, at normal speed, for display time and pose time alike.
+    p.advance(0.5);
+    expect(p.poseTime).toBeCloseTo(ended + 15, 9);
+    expect(p.time).toBeCloseTo(Math.min(ended + 15, end + 30), 9);
+    // Display time stops at the afterglow's end; pose time runs on.
+    p.advance(2);
+    expect(p.time).toBe(end + 30);
+    expect(p.poseTime).toBeCloseTo(ended + 75, 9);
+    // Slower than normal speed stays slow, and paused it stops.
+    p.speed = 0.25;
+    p.advance(1);
+    expect(p.poseTime).toBeCloseTo(ended + 82.5, 9);
+    p.playing = false;
+    p.advance(1);
+    expect(p.poseTime).toBeCloseTo(ended + 82.5, 9);
+    expect(p.time).toBe(end + 30);
+  });
 });
 
 describe('what is drawn', () => {

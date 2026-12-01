@@ -1,9 +1,10 @@
 // Which clip each unit's model plays at a display time, and how far into it, and which way each
 // unit faces (docs/viewer-spec.md section 5, Animation), from what Playback recorded of the fight's
-// events. A pose depends only on the display time and the events up to it, so pausing, single steps
-// and the speed control move animation as they move everything else, the frame rate changes
-// nothing, and any earlier time gives the pose it gave then. No Three.js and no DOM, so it can be
-// tested.
+// events. A pose depends only on the time and the events up to it, so pausing, single steps and the
+// speed control move animation as they move everything else, the frame rate changes nothing, and any
+// earlier time gives the pose it gave then. The time is the playback's pose time, which is display
+// time until the fight's afterglow ends and runs on after it, so the winners' victory plays out. No
+// Three.js and no DOM, so it can be tested.
 
 import { TICKS_PER_SECOND } from '@lotr-tactics/sim';
 import { facing, type MutablePoint, type Playback, type StepRecord, type UnitHistory } from './playback.js';
@@ -43,7 +44,7 @@ export interface Pose {
 }
 
 export interface PoseOptions {
-  /** Display time in ticks: the playback's own by default. Any time up to it works. */
+  /** The time in ticks: the playback's pose time by default (Playback.poseTime). Any time up to it works. */
   readonly time?: number;
   /** Reduced motion: `idle` and `stun` hold their first frame. */
   readonly still?: boolean;
@@ -73,7 +74,7 @@ const TURN_TICKS = 3;
 
 /** What a unit plays at a display time in a fight. */
 export function fightPose(playback: Playback, unit: number, lengths: ClipLengths, options: PoseOptions = {}): Pose {
-  return toPose(fightPoseInto(newPose(), playback, unit, lengths, options.time ?? playback.time, options.still ?? false));
+  return toPose(fightPoseInto(newPose(), playback, unit, lengths, options.time ?? playback.poseTime, options.still ?? false));
 }
 
 /** What a unit plays on the planning board or bench, `seconds` of real time in, staggered by `key`, the unit's id. */
@@ -91,7 +92,7 @@ export function fightPoseInto(
   playback: Playback,
   unit: number,
   lengths: ClipLengths,
-  time = playback.time,
+  time = playback.poseTime,
   still = false,
 ): PoseBuffer {
   const history = playback.history(unit);

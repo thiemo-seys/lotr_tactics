@@ -97,7 +97,7 @@ LENGTHS = {
     'cast': (0.55, 1.0),
     'stun': (0.5, 1.5),
     'death': (0.3, 0.5),
-    'victory': (0.5, 1.0),  # within the second the viewer and the play page hold a fight's end
+    'victory': (0.5, 3.0),  # it plays on after the fight, while the finished fight stays on screen
 }
 LOOPS = ('idle', 'move', 'stun')
 # When an attack strikes and a cast is at its height follow the sim (docs/viewer-spec.md section 4, Rigs and

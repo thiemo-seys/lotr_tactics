@@ -142,6 +142,12 @@ const lungeTo: MutablePoint = { x: 0, z: 0 };
 export class Playback {
   /** Display time in ticks: the last tick processed, plus how far into the next one playback is. */
   time = 0;
+  /**
+   * The time units' clips follow, in ticks (docs/viewer-spec.md section 5, Animation): display time
+   * until the afterglow ends, then running on for as long as the playback is advanced, so that the
+   * winners' `victory`, and anyone else's `idle`, play out while the finished fight stays on screen.
+   */
+  poseTime = 0;
   speed = 1;
   playing = true;
   projectiles: Projectile[] = [];
@@ -162,7 +168,10 @@ export class Playback {
    */
   advance(seconds: number): readonly CombatEvent[] {
     if (!this.playing) return NO_EVENTS;
-    this.time += seconds * TICKS_PER_SECOND * this.speed;
+    // Once the fight has ended, its afterglow and the clips after it play no faster than normal
+    // speed, so a fight watched at 2× or 4× still ends with its victory at its own pace.
+    this.poseTime += seconds * TICKS_PER_SECOND * (this.combat.isOver() ? Math.min(this.speed, 1) : this.speed);
+    this.time = this.poseTime;
     let events = NO_EVENTS;
     while (!this.combat.isOver() && this.combat.tick + 1 <= this.time) events = events.length === 0 ? this.stepOnce() : events.concat(this.stepOnce());
     if (this.combat.isOver()) this.time = Math.min(this.time, this.combat.tick + AFTERGLOW_TICKS);
@@ -175,6 +184,7 @@ export class Playback {
     if (this.combat.isOver()) return [];
     const events = this.stepOnce();
     this.time = this.combat.tick;
+    this.poseTime = this.time;
     this.prune();
     return events;
   }
