@@ -102,7 +102,7 @@ The user approved Gimli and decided, from what the play-test found (`viewer-spec
 2. **Cuts:** `attack`, `cast` and a dash's held stride start at full weight. The 3-tick fade blended away most of the chop's wind-up. Every other change still fades. With dashes that take time, the design has since dropped the held stride: a dash will run `move` from when it sets off (`viewer-spec.md` section 5).
 3. **Death:** the sink and fade start halfway through the `death` clip, so a body is fading when another unit steps into its hex, which happened in a third of deaths. (The effects have since replaced the sink with shards at the same point: `viewer-spec.md` section 5, Effects.)
 4. **Stun:** an attack or cast on the tick a stun starts plays before the stun shows.
-5. **Size:** under 200,000 bytes, or 300,000 for Riders and Large units, which have more triangles and bones.
+5. **Size:** under 200,000 bytes, or 300,000 for Riders and Large units, which have more triangles and bones. (Workflow 4 has since raised them to 225,000 and 330,000, for its longer idles and victories.)
 6. **Liveliness:** `idle` and `victory` stay as subtle as Gimli's. (Workflow 4 has since made them livelier, at the user's wish.)
 
 ## Workflow 2: the other 35
