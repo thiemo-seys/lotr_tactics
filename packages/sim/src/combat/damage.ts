@@ -1,10 +1,10 @@
 // Damage and the rolls of a basic attack (docs/sim-spec.md sections 9 and 9.1).
 // Percentages are whole numbers, multiplied together and divided once (section 4).
 
-import { MANA, TICKS_PER_SECOND, TIMING } from '../data/rules.js';
+import { MANA, OVERTIME } from '../data/rules.js';
 import type { DamageType } from '../data/units.js';
 import { roll, type Rng } from '../rng.js';
-import { OVERTIME_START_TICK } from './time.js';
+import { overtimeSeconds } from './time.js';
 
 export interface AttackRoll {
   readonly dodged: boolean;
@@ -22,8 +22,7 @@ export function rollAttack(rng: Rng, critChancePct: number, dodgePct: number): A
 
 /** The overtime damage multiplier for a tick: 100 before overtime, then +10 per full second of it. */
 export function overtimePct(tick: number): number {
-  if (tick < OVERTIME_START_TICK) return 100;
-  return 100 + TIMING.overtimeDamagePctPerSecond * Math.floor((tick - OVERTIME_START_TICK) / TICKS_PER_SECOND);
+  return 100 + OVERTIME.damagePctPerSecond * overtimeSeconds(tick);
 }
 
 export interface DamageModifiers {

@@ -31,7 +31,14 @@ import { actionOrder, firstTeam, startingSlots } from './order.js';
 import { abilityValue, combineModifiers, eyeStats, finalStats, gruntStats, type BaseStats, type Stats } from './stats.js';
 import type { StatusKind, StatusState } from './statuses.js';
 import { chooseTarget, type TargetingRules } from './targeting.js';
-import { LAST_TICK, toTicks } from './time.js';
+import {
+  LAST_TICK,
+  OVERTIME_START_TICK,
+  overtimeAttackSpeedPct,
+  overtimeCrowdControlCutPct,
+  overtimeHealShieldCutPct,
+  toTicks,
+} from './time.js';
 import { activeTrait, type TraitLevels } from './traits.js';
 
 export interface PlacedUnit {
@@ -281,6 +288,7 @@ export class Fight implements Combat {
     // Section 6.4. Once a team is wiped out, nothing else is processed.
     const first = firstTeam(this.rng);
     this.expireStatuses();
+    this.rampOvertime();
     this.updateAuras();
     this.resolveQueue();
     if (this.outcome === null && this.tick % TICKS_PER_SECOND === 0) this.regenerate(first);
@@ -538,7 +546,10 @@ export class Fight implements Combat {
   applyStatus(sourceId: number, targetId: number, effect: StatusEffect): void {
     const target = this.units[targetId]!;
     if (!target.alive) return;
-    const expiresTick = this.tick + toTicks(effect.seconds);
+    // Overtime shortens stuns and slows (section 6.1).
+    const crowdControl = effect.kind === 'stun' || effect.kind === 'slow';
+    const seconds = crowdControl ? (effect.seconds * (100 - overtimeCrowdControlCutPct(this.tick))) / 100 : effect.seconds;
+    const expiresTick = this.tick + toTicks(seconds);
     const event = { type: 'status', tick: this.tick, source: sourceId, target: targetId, status: effect.kind, expiresTick } as const;
     switch (effect.kind) {
       case 'stun':
@@ -573,12 +584,18 @@ export class Fight implements Combat {
   /** Gives a unit a shield, rounded to a whole number (section 4). A shield of 0 isn't added. */
   addShield(sourceId: number, targetId: number, amount: number, seconds: number): void {
     const target = this.units[targetId]!;
-    const rounded = Math.round(amount);
+    const rounded = Math.round((amount * (100 - overtimeHealShieldCutPct(this.tick))) / 100);
     // "Mine!": the Ring's bearer takes no shields from others (section 12.6).
     if (!target.alive || rounded <= 0 || (isGripped(target) && sourceId !== targetId)) return;
     const expiresTick = this.tick + toTicks(seconds);
     target.statuses.addShield(rounded, expiresTick);
     this.events.push({ type: 'shield', tick: this.tick, source: sourceId, target: targetId, amount: rounded, expiresTick });
+  }
+
+  /** On each full second of overtime, gives every living unit its larger Attack Speed bonus (section 6.1). */
+  private rampOvertime(): void {
+    if (this.tick <= OVERTIME_START_TICK || (this.tick - OVERTIME_START_TICK) % TICKS_PER_SECOND !== 0) return;
+    for (const unit of this.living()) this.refreshStats(unit);
   }
 
   /** Removes the statuses and shields that expire this tick (section 6.4, step 1). */
@@ -595,7 +612,7 @@ export class Fight implements Combat {
       combineModifiers(unit.staticBonus, unit.statuses.modifiers(), {
         slowPct: unit.auraSlowPct,
         magicResistReductionPct: unit.auraShredPct,
-        attackSpeedPct: unit.auraHastePct,
+        attackSpeedPct: unit.auraHastePct + overtimeAttackSpeedPct(this.tick),
       }),
     );
   }
@@ -1017,7 +1034,8 @@ export class Fight implements Combat {
   /** Heals a unit, rounded and capped at max Health (section 9.2). Emits nothing if no Health is restored. */
   private heal(source: Unit, target: Unit, amount: number): void {
     if (!target.alive || (isGripped(target) && source !== target)) return;
-    const restored = Math.min(Math.round(amount), target.stats.maxHealth - target.health);
+    const received = (amount * (100 - overtimeHealShieldCutPct(this.tick))) / 100;
+    const restored = Math.min(Math.round(received), target.stats.maxHealth - target.health);
     if (restored <= 0) return;
     target.health += restored;
     this.events.push({ type: 'heal', tick: this.tick, source: source.id, target: target.id, amount: restored });
@@ -1035,6 +1053,8 @@ export class Fight implements Combat {
     const unit = createSummon(this.units.length, team, slot, unitId, hex, base);
     // It acts from the next tick, though an ability's summons appear in the queue, before units act.
     unit.busyUntil = this.tick + 1;
+    // One summoned in overtime has its Attack Speed bonus from the start (section 6.1).
+    if (overtimeAttackSpeedPct(this.tick) > 0) this.refreshStats(unit);
     this.addUnit(unit, owner);
     return unit;
   }

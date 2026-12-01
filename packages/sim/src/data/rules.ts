@@ -6,8 +6,18 @@ export const TICKS_PER_SECOND = 30;
 export const TIMING = {
   fightSeconds: 30,
   overtimeSeconds: 15,
-  /** Extra damage for each full second of overtime. */
-  overtimeDamagePctPerSecond: 10,
+} as const;
+
+/** What each full second of overtime does (section 6.1). */
+export const OVERTIME = {
+  damagePctPerSecond: 10,
+  attackSpeedPctPerSecond: 10,
+  /** Less healing and shielding received, up to the maximum. */
+  healShieldCutPctPerSecond: 10,
+  maxHealShieldCutPct: 70,
+  /** Shorter stuns and slows, up to the maximum. */
+  crowdControlCutPctPerSecond: 10,
+  maxCrowdControlCutPct: 70,
 } as const;
 
 export const MOVEMENT = {
