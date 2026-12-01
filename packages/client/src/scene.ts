@@ -940,10 +940,11 @@ export class FightScene {
     } else {
       this.fx.hide();
     }
-    // A 3★ star-up's hammer blow and crack shake the camera, as a big moment does.
+    // A 3★ star-up's hammer blow and crack shake the camera, as a big moment does, but never while
+    // a fight plays, as one that started in planning would as the fight starts.
     let shake = 0;
     for (let i = 0; i < starUps.length; i++) if (starUps[i]!.shown && starUps[i]!.frame.shake > shake) shake = starUps[i]!.frame.shake;
-    if (shake > 0 && !still) {
+    if (shake > 0 && !still && !(fight && !playback.combat.isOver())) {
       this.shake.x += shake * Math.sin(seconds * 97);
       this.shake.y += shake * 0.7 * Math.sin(seconds * 131 + 1.3);
       this.shake.z += shake * 0.4 * Math.sin(seconds * 71 + 2.1);
