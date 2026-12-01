@@ -241,7 +241,9 @@ Each unit's B is now its `idle` and `victory`, in a module of its own in `art/ch
 
 A victory longer than a second needed the client to play it out: units' clips now follow a pose time that runs on after the fight's afterglow, while the finished fight stays on screen through its results (`viewer-spec.md` section 5, Animation).
 
-Still open (Later below): the shop's portraits are posed in the old idles, and what reads weakly at the game's camera, which the study's README records: the crouch under a robe, Khamûl and the Witch-king black on black, and Riders whose two victories both rear.
+The shop's portraits, which had been posed 0.4 s into each unit's `idle`, now draw the model in its rest pose, so they no longer change with its clips (`viewer-spec.md` section 4, Portraits).
+
+Still open: what reads weakly at the game's camera, which the study's README records: the crouch under a robe, Khamûl and the Witch-king black on black, and Riders whose two victories both rear.
 
 ## Risks
 
@@ -257,7 +259,6 @@ Still open (Later below): the shop's portraits are posed in the old idles, and w
 
 - **Smoothness on a real GPU.** Someone, the playtester or the user, plays both pages with full boards on a machine with a GPU. Run 2c only had software WebGL, and so did the 2★ play-test, in which rigging the 2★ models cost about 5 to 7% of the frame rate and 1.5 to 2.3 ms more of the main thread a frame.
 - **The 3★ book models,** still to rig. They stay static for now, as the user chose.
-- **The shop's portraits** are posed 0.4 s into each unit's `idle` (`viewer-spec.md` section 4, Portraits), the idles Workflow 4 replaced. `pnpm portraits` renders them again from the new ones; someone should look at them before they are committed, since a new idle may be mid-swing at 0.4 s.
 - **A stun during a wind-up.** The sim lets a wind-up go off through a stun (`sim-spec.md` section 9), but the client plays `stun` over a cast that started before it (`viewer-spec.md` section 5, Animation), so the Balrog's whip, the Watcher's Tentacles or the Mûmak's gore can land while the model stands dazed. Likewise an `attack` one or two ticks before a `cast` is cut short by it, so its blow lands unseen. Which clip should win is for the user.
 - **Cross-fades out of the room.** Each clip keeps to its room, but a cross-fade between two, or a hit-stop's catch-up, can take a Large model a little past it for a tick, or up to 3 cm into the board (the Mûmak from `move` into `idle`).
 - Reactions to hits, a second attack, and channelled casts.

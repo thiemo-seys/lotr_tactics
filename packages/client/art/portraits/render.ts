@@ -1,7 +1,7 @@
 // Renders each unit's portrait for the shop's unit cards (docs/viewer-spec.md section 4, Portraits),
 // in the page that art/portraits/portraits.mjs opens in headless Chromium. It loads the models the way
-// the game does (src/models.ts), so a portrait has the unit's livery and trim, and poses a rigged model
-// in its idle clip. The camera frames the head and shoulders from the model's `head` bone, turned a
+// the game does (src/models.ts), so a portrait has the unit's livery and trim, and draws a rigged model
+// in its rest pose, as built, so a portrait doesn't change when a clip does. The camera frames the head and shoulders from the model's `head` bone, turned a
 // little to the left, on a clear background: the card draws the backdrop.
 
 import * as THREE from 'three';
@@ -13,8 +13,6 @@ import { PORTRAIT_FRAMING } from './framing.js';
 const TURN = 0.45;
 /** The camera's vertical field of view in degrees: narrow, so the figure isn't distorted. */
 const FOV = 24;
-/** How far into its idle clip the model is posed, in seconds. */
-const IDLE_AT = 0.4;
 /** How much of the model the portrait shows, top to bottom, in lengths of its torso. */
 const SPAN = 2.7;
 /** How far above the base of its head the portrait is centred, in lengths of its torso. */
@@ -50,11 +48,6 @@ function portrait(id: UnitId, size: number, quality: number): string | null {
   lights(scene);
   scene.add(copy.object);
   copy.model.rotation.y = TURN;
-  if (copy.clips !== null) {
-    const mixer = new THREE.AnimationMixer(copy.model);
-    mixer.clipAction(copy.clips.idle).play();
-    mixer.update(IDLE_AT);
-  }
   copy.object.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(copy.object);
   const framing = PORTRAIT_FRAMING[id] ?? {};
