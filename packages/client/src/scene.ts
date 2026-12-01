@@ -609,7 +609,7 @@ export class FightScene {
     if (this.playback === null) return;
     if (player !== this.benchFor) {
       this.benchFor = player;
-      const seeing = { benchOnly: true, calm: !this.playback.combat.isOver(), still: this.reducedMotion.matches, sound: true };
+      const seeing = { benchOnly: true, calm: !this.playback.combat.isOver(), still: this.reducedMotion.matches };
       this.starUps.see(player, performance.now() / 1000, seeing);
     }
     const bench = player.bench;
@@ -646,8 +646,8 @@ export class FightScene {
       return;
     }
     this.planningFor = { player, bearer, corruption, look };
-    // Merges since the last view of the same player play their star-ups; another player's without sound.
-    this.starUps.see(player, performance.now() / 1000, { benchOnly: false, calm: false, still: this.reducedMotion.matches, sound: look === 'A' });
+    // Merges since the last view of the same player play their star-ups; only the person's own ring (hearOwn).
+    this.starUps.see(player, performance.now() / 1000, { benchOnly: false, calm: false, still: this.reducedMotion.matches });
     const key = JSON.stringify([player.board, player.bench, ring, look]);
     if (!force && this.playback === null && key === this.planningKey) return;
     this.clear();

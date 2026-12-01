@@ -43,8 +43,6 @@ export interface StarUp extends Merge {
   calm: boolean;
   /** Reduced motion: the old model fades out as the new one fades in, and nothing else. */
   readonly still: boolean;
-  /** Whether its bell can play here: not on another player's board. */
-  readonly sound: boolean;
   /** Whether its bell has played. */
   rung: boolean;
 }
@@ -59,7 +57,6 @@ export interface Seeing {
   /** A fight plays: no shake or hit-stop. */
   readonly calm: boolean;
   readonly still: boolean;
-  readonly sound: boolean;
 }
 
 interface Entry {
@@ -185,7 +182,7 @@ export class StarUps {
       if (old !== undefined) this.remove(this.list.indexOf(old));
       const start = Math.max(now, this.nextStart);
       this.nextStart = start + STAR_UP.stagger;
-      const starUp: StarUp = { ...merge, start, calm: seeing.calm, still: seeing.still, sound: seeing.sound, rung: false };
+      const starUp: StarUp = { ...merge, start, calm: seeing.calm, still: seeing.still, rung: false };
       this.byId.set(merge.id, starUp);
       this.list.push(starUp);
     }
@@ -249,7 +246,7 @@ export class StarUps {
     out.push(...this.due);
     this.due.length = 0;
     for (const starUp of this.list) {
-      if (starUp.rung || !starUp.sound || now - starUp.start < bellAt(starUp)) continue;
+      if (starUp.rung || now - starUp.start < bellAt(starUp)) continue;
       starUp.rung = true;
       if (this.owed.get(starUp.id) !== starUp.to) continue;
       this.owed.delete(starUp.id);
@@ -258,7 +255,7 @@ export class StarUps {
     const ownDrawn = this.last !== null && this.own !== null && this.last.seat === this.own.view.seat;
     for (const [id, star] of this.owed) {
       const starUp = this.byId.get(id);
-      if (ownDrawn && ((starUp !== undefined && starUp.sound && !starUp.rung && starUp.to === star) || this.held.has(id))) continue;
+      if (ownDrawn && ((starUp !== undefined && !starUp.rung && starUp.to === star) || this.held.has(id))) continue;
       this.owed.delete(id);
       out.push(star);
     }

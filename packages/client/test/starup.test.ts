@@ -20,12 +20,12 @@ function view(seat: number, board: Record<number, OwnedUnit> = {}, bench: Record
   };
 }
 
-const PLANNING: Seeing = { benchOnly: false, calm: false, still: false, sound: true };
-const FIGHT: Seeing = { benchOnly: true, calm: true, still: false, sound: true };
+const PLANNING: Seeing = { benchOnly: false, calm: false, still: false };
+const FIGHT: Seeing = { benchOnly: true, calm: true, still: false };
 
 /** A star-up as `StarUps` starts one, at time 0. */
 function starUp(to: Star, options: Partial<StarUp> = {}): StarUp {
-  return { id: 1, unitId: 'gimli', from: (to - 1) as Star, to, place: { bench: 0 }, spent: [], start: 0, calm: false, still: false, sound: true, rung: false, ...options };
+  return { id: 1, unitId: 'gimli', from: (to - 1) as Star, to, place: { bench: 0 }, spent: [], start: 0, calm: false, still: false, rung: false, ...options };
 }
 
 function at(s: StarUp, time: number) {
@@ -203,9 +203,9 @@ describe('playing star-ups', () => {
     expect(starUps.bellsInto(bells, 1.25 + STAR_UP.crack.at + STAR_UP.crack.hitStop + 0.001)).toEqual([3]);
     expect(starUps.bellsInto(bells, 5)).toEqual([]);
 
-    // Another player's board plays without sound.
+    // Another player's merges ring nothing: only the person's own views owe bells.
     const quiet = new StarUps();
-    const other = { ...PLANNING, sound: false };
+    const other = PLANNING;
     quiet.hear(view(0, {}, { 0: unit(9, 'sam') }));
     quiet.see(view(4, {}, { 0: unit(1, 'gimli'), 1: unit(2, 'gimli') }), 0, other);
     quiet.see(view(4, {}, { 0: unit(1, 'gimli', 2) }), 1, other);
@@ -216,12 +216,12 @@ describe('playing star-ups', () => {
   it("rings the person's own merge once, at once, while another player's star-up with the same kept copy id plays", () => {
     const starUps = new StarUps();
     const bells: Star[] = [];
-    const other = { ...PLANNING, sound: false };
+    const other = PLANNING;
     starUps.hear(view(0, {}, { 0: unit(1, 'frodo'), 1: unit(2, 'frodo') }));
     starUps.see(view(4, {}, { 0: unit(1, 'gimli'), 1: unit(2, 'gimli') }), 0, other);
     starUps.hear(view(0, {}, { 0: unit(1, 'frodo', 2) }));
     starUps.see(view(4, {}, { 0: unit(1, 'gimli', 2) }), 1, other);
-    expect(starUps.of(1)).toMatchObject({ unitId: 'gimli', sound: false });
+    expect(starUps.of(1)).toMatchObject({ unitId: 'gimli' });
     expect(starUps.bellsInto(bells, 1)).toEqual([2]);
     expect(starUps.bellsInto(bells, 1 + STAR_UP.swap)).toEqual([]);
   });
@@ -243,7 +243,7 @@ describe('playing star-ups', () => {
     expect(starUps.bellsInto(bells, 45)).toEqual([]);
   });
 
-  it('turns a star-up started in planning calm as a fight starts, if its shell has not cracked yet', () => {
+  it('turns a star-up started in planning calm as a fight starts, if its hit-stop has not begun', () => {
     const starUps = new StarUps();
     const bench = { 0: unit(1, 'gimli', 2), 1: unit(2, 'gimli', 2), 2: unit(3, 'gimli', 2), 3: unit(5, 'sam', 2), 4: unit(6, 'sam', 2), 5: unit(7, 'sam', 2) };
     starUps.see(view(0, {}, bench), 0, PLANNING);
@@ -256,6 +256,16 @@ describe('playing star-ups', () => {
     expect(early!.calm).toBe(false);
     expect(late!.calm).toBe(true);
     expect(bellAt(late!)).toBe(STAR_UP.crack.at);
+
+    // One the fight finds inside its hit-stop keeps it, so it doesn't jump.
+    const held = new StarUps();
+    held.see(view(0, {}, bench), 0, PLANNING);
+    held.see(view(0, {}, { 0: unit(1, 'gimli', 3), 3: unit(5, 'sam', 3) }), 1, PLANNING);
+    const [first, second] = held.list;
+    held.see(view(0, {}, { 0: unit(1, 'gimli', 3), 3: unit(5, 'sam', 3) }), 1 + STAR_UP.crack.at + STAR_UP.crack.hitStop / 2, FIGHT);
+    expect(first!.calm).toBe(false);
+    expect(second!.calm).toBe(true);
+    expect(at(first!, 1 + STAR_UP.crack.at + STAR_UP.crack.hitStop / 2).held).toBeGreaterThan(0);
   });
 
   it('rings the bell of a star-up ended before its swap, once', () => {
@@ -287,7 +297,7 @@ describe('playing star-ups', () => {
     expect(starUps.bellsInto(bells, 30.1)).toEqual([]);
     // Planning opens on another player's board: no star-up, and the bell rings at once.
     starUps.hear(merged);
-    starUps.see(view(5, {}, { 0: unit(8, 'sam') }), 40, { ...PLANNING, sound: false });
+    starUps.see(view(5, {}, { 0: unit(8, 'sam') }), 40, PLANNING);
     expect(starUps.bellsInto(bells, 40)).toEqual([2]);
 
     // A merge made while that board stays on screen rings at once too.
