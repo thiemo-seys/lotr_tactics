@@ -29,9 +29,10 @@ describe('victorOf', () => {
     expect(victorOf(fight('pve', 'B', { B: [{ unitId: 'goblin', star: 1 }] }), 0)?.seat).toBeNull();
   });
 
-  it('shows the strongest survivor: by cost, then star level, then the first', () => {
+  it('shows the strongest survivor: by cost, then star level, then the first in action-slot order', () => {
     const won = (B: Survivor[]) => victorOf(fight('pvp', 'B', { B }), 0)?.unit;
     expect(won([{ unitId: 'sam', star: 3 }, { unitId: 'aragorn', star: 1 }])).toEqual({ unitId: 'aragorn', star: 1 });
+    expect(won([{ unitId: 'aragorn', star: 1 }, { unitId: 'sam', star: 3 }])).toEqual({ unitId: 'aragorn', star: 1 });
     expect(won([{ unitId: 'sam', star: 1 }, { unitId: 'sam', star: 2 }])).toEqual({ unitId: 'sam', star: 2 });
     expect(won([{ unitId: 'sam', star: 1 }, { unitId: 'pippin', star: 1 }])).toEqual({ unitId: 'sam', star: 1 });
     expect(victorOf(fight('pve', 'B', { B: [{ unitId: 'goblin', star: 1 }, { unitId: 'cave-troll', star: 1 }] }), 0)?.unit?.unitId).toBe('cave-troll');

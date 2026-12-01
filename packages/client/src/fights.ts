@@ -23,8 +23,8 @@ export interface Victor {
 }
 
 /**
- * Who beat a seat in its fight, if the other side won: the opponent, and its strongest survivor,
- * by cost, then star level, then the first in slot order.
+ * Who beat a seat in its fight, if the other side won: the opponent, and its strongest survivor
+ * (summons aren't survivors), by cost, then star level, then the first in action-slot order.
  */
 export function victorOf(fight: FightRecord, seat: number): Victor | null {
   const team = yourTeam(fight, seat);

@@ -165,6 +165,8 @@ describe('the play flow', () => {
         const results = flow.results(show.round, false);
         expect([results.stage, results.round]).toEqual([show.round.stage, show.round.round]);
         expect(['Victory', 'Defeat', 'Draw', 'No fight']).toContain(results.outcome);
+        // Only a Defeat shows who won it.
+        expect(results.victor !== null).toBe(results.outcome === 'Defeat');
         expect(results.taken).toBe(show.round.damage.find((d) => d.seat === 0)?.amount ?? 0);
         expect(results.change.hp.before - results.change.hp.after).toBe(flow.me().hp > 0 ? results.taken : results.change.hp.before);
         promised = results.change;
@@ -385,14 +387,17 @@ describe('round results', () => {
     };
     const results = flow.results(round, false);
     expect(results).toMatchObject({ stage: 3, round: 2, type: 'pvp', outcome: 'Defeat', taken: 6, knockedOut: null, waiting: false });
+    // Seat 1 played away, as team B, and lost to seat 0, of whose units none survived.
+    expect(results.victor).toEqual({ seat: 0, unit: null });
     expect(flow.results({ ...round, eliminated: [2, 1, 4], places: [6, 7, 8] }, false).knockedOut).toBe(7);
   });
 
   it('say when there was no fight of yours, and wait only while you are in', () => {
     const round: RoundRecord = { stage: 3, round: 2, fights: [fight(2, 3, 'draw')], damage: [], gold: [], eliminated: [], places: [] };
-    expect(inGame([null, null, null, null]).results(round, true)).toMatchObject({ outcome: 'No fight', taken: 0, knockedOut: null, waiting: true });
+    expect(inGame([null, null, null, null]).results(round, true)).toMatchObject({ outcome: 'No fight', taken: 0, knockedOut: null, waiting: true, victor: null });
     expect(inGame([null, 4, null, null], 4).results(round, true).waiting).toBe(false);
-    expect(inGame([null, null, null, null]).results({ ...round, fights: [fight(1, 3, 'draw')] }, false).outcome).toBe('Draw');
+    expect(inGame([null, null, null, null]).results({ ...round, fights: [fight(1, 3, 'draw')] }, false)).toMatchObject({ outcome: 'Draw', victor: null });
+    expect(inGame([null, null, null, null]).results({ ...round, fights: [fight(1, 3, 'A')] }, false)).toMatchObject({ outcome: 'Victory', victor: null });
   });
 });
 
