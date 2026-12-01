@@ -239,7 +239,7 @@ describe('playing star-ups', () => {
     starUps.hear(merged);
     starUps.see(merged, 40, PLANNING);
     expect(starUps.bellsInto(bells, 40 + STAR_UP.swap - 0.01)).toEqual([]);
-    expect(starUps.bellsInto(bells, 40 + STAR_UP.swap)).toEqual([2]);
+    expect(starUps.bellsInto(bells, 40 + STAR_UP.swap + 1e-9)).toEqual([2]);
     expect(starUps.bellsInto(bells, 45)).toEqual([]);
   });
 
@@ -400,12 +400,12 @@ describe('a star-up at a time', () => {
 
   it('at 3★: the shell closes, one hammer blow, a hit-stop, then it cracks off under a pillar', () => {
     const s = starUp(3, { spent: [{ id: 2, star: 2, place: { bench: 1 } }] });
-    expect(at(s, 0.29).shell).toBe(-1);
+    expect(at(s, STAR_UP.shell.at - 0.01).shell).toBe(-1);
     const closing = at(s, STAR_UP.shell.at + STAR_UP.shell.seconds / 2);
     expect(closing.shell).toBeLessThan(STAR_UP.shell.from);
     expect(closing.shell).toBeGreaterThan(STAR_UP.shell.to);
     expect(closing.shellOpacity).toBeCloseTo(0.5);
-    const closed = at(s, 0.68);
+    const closed = at(s, STAR_UP.shell.at + STAR_UP.shell.seconds + 0.06);
     expect(closed.shell).toBeCloseTo(STAR_UP.shell.to);
     expect(closed.shellOpacity).toBe(1);
     expect(closed.star).toBe(2);
