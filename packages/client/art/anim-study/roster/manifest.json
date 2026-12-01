@@ -445,7 +445,30 @@
      "victory": 0.8
     }
    },
-   "options": []
+   "options": [
+    {
+     "key": "a",
+     "name": "Berserker",
+     "idle": "A low, wide battle stance, bouncing on his toes, the staff gripped high and the bird on his fist held out at the foe like a falconer's, ready to loose.",
+     "victory": "Staff and bird flung wide in a roar that shakes him, then the staff slammed twice on the ground before him, and raised high.",
+     "bytes": 207144,
+     "seconds": {
+      "idle": 1.8,
+      "victory": 2.4
+     }
+    },
+    {
+     "key": "b",
+     "name": "Bird-tongue",
+     "idle": "Twitchy and birdlike, hopping from foot to foot, pecking and cocking his head, chattering to the bird on his fist as he rocks on his staff.",
+     "victory": "A jig from foot to foot, the staff waved round overhead and the bird tossed up off his fist and caught, ending in a grin with staff and bird held up.",
+     "bytes": 220848,
+     "seconds": {
+      "idle": 2.4,
+      "victory": 2.8
+     }
+    }
+   ]
   },
   {
    "id": "ringwraith",
@@ -782,7 +805,30 @@
      "victory": 0.8
     }
    },
-   "options": []
+   "options": [
+    {
+     "key": "a",
+     "name": "Berserker",
+     "idle": "A low, wide battle stance, light on his toes, the staff raised like a weapon and the open hand held up palm out to ward, eyes darting.",
+     "victory": "Staff and open hand flung wide in a roar that shakes him, then the staff slammed twice on the ground before him, and raised high.",
+     "bytes": 182252,
+     "seconds": {
+      "idle": 1.8,
+      "victory": 2.4
+     }
+    },
+    {
+     "key": "b",
+     "name": "Lord of Imladris",
+     "idle": "The staff planted, the open hand held out palm first to ward and swept slowly across the field as he turns after it, thrust out at each end.",
+     "victory": "A deep bow, then the hand swept up from his knee to high over his head in a blessing as he rises, the staff lifted with it and struck down.",
+     "bytes": 195596,
+     "seconds": {
+      "idle": 3,
+      "victory": 2.6
+     }
+    }
+   ]
   },
   {
    "id": "aragorn",
@@ -892,7 +938,30 @@
      "victory": 0.8
     }
    },
-   "options": []
+   "options": [
+    {
+     "key": "a",
+     "name": "Berserker",
+     "idle": "A low, wide battle stance, bouncing on his toes, the staff gripped high and tipped out like a raised weapon, the palantir held out before him like a shield.",
+     "victory": "Staff and palantir flung wide in a roar that shakes him, then the staff slammed twice on the ground before him, and raised high.",
+     "bytes": 198104,
+     "seconds": {
+      "idle": 1.8,
+      "victory": 2.4
+     }
+    },
+    {
+     "key": "b",
+     "name": "The White Hand",
+     "idle": "Bowed into the palantir held up before his face, then he looks up and sweeps the staff across the field, choosing his prey, and sets it down.",
+     "victory": "Palantir and staff raised high together, the staff planted with a crack, then he draws himself up, turned half away from the fallen, chin raised in disdain.",
+     "bytes": 215712,
+     "seconds": {
+      "idle": 3.2,
+      "victory": 2.8
+     }
+    }
+   ]
   },
   {
    "id": "gothmog",
@@ -924,7 +993,30 @@
      "victory": 0.8
     }
    },
-   "options": []
+   "options": [
+    {
+     "key": "a",
+     "name": "Berserker",
+     "idle": "A low, wide battle stance, bouncing on his toes, the staff gripped high and tipped out like a raised weapon, the other hand up to cast, eyes darting.",
+     "victory": "Arms flung wide in a roar that shakes him, then the staff heaved up and slammed twice on the ground before him, and raised high.",
+     "bytes": 198700,
+     "seconds": {
+      "idle": 1.8,
+      "victory": 2.4
+     }
+    },
+    {
+     "key": "b",
+     "name": "Command",
+     "idle": "A stern watch over the field, leaning on his staff with his hand on Glamdring, the head sweeping from side to side; once a loop he draws himself up and strikes the staff down.",
+     "victory": "The staff raised high at full stretch, its light over the field, then planted with a crack and leant on, a hand on his hip, as a great laugh shakes him.",
+     "bytes": 214508,
+     "seconds": {
+      "idle": 3,
+      "victory": 2.8
+     }
+    }
+   ]
   },
   {
    "id": "galadriel",
@@ -940,7 +1032,30 @@
      "victory": 0.8
     }
    },
-   "options": []
+   "options": [
+    {
+     "key": "a",
+     "name": "Berserker",
+     "idle": "A low, wide crouch, bouncing on her toes, the star-glass cocked high by her head like a weapon and the open hand held out to ward, eyes darting.",
+     "victory": "Light and hand flung wide in a roar that shakes her, then the light thrust out at the foe twice with a stamp, and held high.",
+     "bytes": 184416,
+     "seconds": {
+      "idle": 1.8,
+      "victory": 2.4
+     }
+    },
+    {
+     "key": "b",
+     "name": "Lady of Light",
+     "idle": "She seems to float, rising, sinking and swaying, the light carried round in a slow circle before her and her other hand weaving under it.",
+     "victory": "Bowed over the light, she rises tall with both arms flung up, head back, as the power shakes her, then sinks back to calm, the light held to her breast.",
+     "bytes": 198000,
+     "seconds": {
+      "idle": 3.2,
+      "victory": 2.8
+     }
+    }
+   ]
   },
   {
    "id": "witch-king",
@@ -972,7 +1087,30 @@
      "victory": 0.8
     }
    },
-   "options": []
+   "options": [
+    {
+     "key": "a",
+     "name": "Berserker",
+     "idle": "Braced wide and low, swaying in slow, heavy dips, the boulder cocked back by his shoulder and his open hand reaching for the foe.",
+     "victory": "A great roar with both arms flung up that slowly shakes him, then the boulder heaved up and hammered down twice before him, and raised high.",
+     "bytes": 313088,
+     "seconds": {
+      "idle": 3,
+      "victory": 3
+     }
+    },
+    {
+     "key": "b",
+     "name": "Slow rage",
+     "idle": "An Ent roused: slow, deep breaths that swell his trunk, a glowering lean over the field, and once a loop a root-foot lifted high and stamped down.",
+     "victory": "The march on Isengard: a great stamp with each foot, then a \"Hoom\" with his head thrown back and both arms raised like branches, the boulder high.",
+     "bytes": 316892,
+     "seconds": {
+      "idle": 3.2,
+      "victory": 3
+     }
+    }
+   ]
   },
   {
    "id": "sauron",

@@ -1,0 +1,4 @@
+{
+  "a": { "name": "Berserker", "idle": "A low, wide battle stance, light on his toes, the staff raised like a weapon and the open hand held up palm out to ward, eyes darting.", "victory": "Staff and open hand flung wide in a roar that shakes him, then the staff slammed twice on the ground before him, and raised high." },
+  "b": { "name": "Lord of Imladris", "idle": "The staff planted, the open hand held out palm first to ward and swept slowly across the field as he turns after it, thrust out at each end.", "victory": "A deep bow, then the hand swept up from his knee to high over his head in a blessing as he rises, the staff lifted with it and struck down." }
+}
