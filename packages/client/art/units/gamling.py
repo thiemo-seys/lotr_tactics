@@ -17,13 +17,14 @@ hand, white hair, a crowned helm and a grey.
 He is rigged as Éomer is (eomer.py, the reference rider): he and his horse are one model on one
 armature, the horse rigged by horse() with bones of its own (mount_...) and his hips hanging from
 its body. His clips are the library's mounted ones, his left hand, with the horn, leading: the horse
-stands, gallops a stride a hex, hangs its head when stunned, goes down with him and rears when they
-win. With no weapon in his hands, he fights with his horse, which rears and strikes down with its
-forefeet (trample); his cast, the Horn of the Hornburg, sets the horn to his lips as the horse
-half-rears (sound). To bend, his legs are a thigh and a shin and his body a skirt on his hips and a
-chest on his spine, split at rings they already had, so they cost no triangles. His long beard and
-hair hang on bones of their own from his head (clips.hanging()), so they stay on his chest and back
-as his head nods; his cape has its own bone too.
+gallops a stride a hex, hangs its head when stunned and goes down with him. With no weapon in his
+hands, he fights with his horse, which rears and strikes down with its forefeet (trample); his cast,
+the Horn of the Hornburg, sets the horn to his lips as the horse half-rears (sound). His idle and
+victory are his own (../character/gamling.py; ../README.md, Idle and victory). To bend, his legs are
+a thigh and a shin and his body a skirt on his hips and a chest on his spine, split at rings they
+already had, so they cost no triangles. His long beard and hair hang on bones of their own from his
+head (clips.hanging()), so they stay on his chest and back as his head nods; his cape has its own
+bone too.
 
 His fittings, the helm's band and spike, the horn's bands, the two round brooches that pin his cloak
 on his shoulders and the horse's browband, use `trim`, which the client colours iron, silver or gold
@@ -509,11 +510,8 @@ def star(mount):
 # His clips (../clips.py): the library's mounted ones, led by the hand with the horn, with his horse
 # striking out for his attack (trample) and the horn sounded for his cast (sound). Stunned, he lets
 # the horn down by his thigh; his horse's head, turned to its right, curls further round to its
-# right as it falls (a negative roll), rather than sweeping across the front. When they win he holds
-# the horn up far enough out (out) that its mouthpiece, which points in at him, clears his helm, and
-# the rear takes 1.0 s rather than the style's 1.2, so the horse is down and standing by the time
-# the fight's playback stops, 1 s after the end. His beard and hair hang from his head in every one
-# (hanging()), and fit() keeps the great horn inside the hex.
+# right as it falls (a negative roll), rather than sweeping across the front. His beard and hair
+# hang from his head in every one (hanging()), and fit() keeps the great horn inside the hex.
 CLIPS = hanging(hanging(fit({
     'move': ('gallop', {'hand': 'l'}),
     'attack': ('trample', {'hand': 'l'}),

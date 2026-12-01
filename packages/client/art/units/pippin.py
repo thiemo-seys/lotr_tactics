@@ -20,9 +20,10 @@ seat, the raised arm and its stone beside them, the pouch at his hip and his leg
 He is rigged as Frodo is (frodo.py, ../rig.py), the Hobbits' reference rig. To bend, his body is two
 pieces that meet at the belt, the breeches, the belt and the jacket's skirt on his hips and the
 jacket and waistcoat on his spine from a ring inside the belt, and each sleeve is two, at the elbow;
-neither costs a triangle. The stone is on a bone of its own, `stone`, so it can be thrown and wait in
-the pouch while he fetches another (../clips.py, Stone). His clips are a Hobbit's, with a stone thrown
-overhand and, for his cast, Stone toss, one skimmed side-arm to skip from foe to foe.
+neither costs a triangle. The stone is on a bone of its own, `stone`, so it can be thrown and wait
+in the pouch while he fetches another (../clips.py, Stone). His clips are a Hobbit's, with a stone
+thrown overhand and, for his cast, Stone toss, one skimmed side-arm to skip from foe to foe. His
+idle and victory are his own (../character/pippin.py; ../README.md, Idle and victory).
 
 His fittings, the belt buckle, the waistcoat's buttons and the ring that gathers the pouch's neck,
 use `trim`, which the client colours iron, silver or gold by star level (docs/viewer-spec.md section 4,
@@ -482,11 +483,10 @@ def pouch():
 # Where his head turns, inside the shirt's collar, and the top of his curls.
 NECK, CROWN = V(0, 0.0, 0.575), V(0, -0.006, 0.86)
 
-# His clips (../clips.py), a Hobbit's, as Frodo's (frodo.py): his stance and his light, quick run on
-# his big feet, the stone carried cocked by his head; a stone thrown overhand from it, and for his cast,
-# Stone toss, a stone skimmed side-arm to skip from foe to foe, each then a fresh stone fetched from the
-# pouch; his empty left hand falling out by his knee as he dies, rather than into his belly; and the
-# stone raised wide of his curls.
+# His clips (../clips.py), a Hobbit's, as Frodo's (frodo.py): his light, quick run on his big feet,
+# the stone carried cocked by his head; a stone thrown overhand from it, and for his cast, Stone
+# toss, a stone skimmed side-arm to skip from foe to foe, each then a fresh stone fetched from the
+# pouch; and his empty left hand falling out by his knee as he dies, rather than into his belly.
 RIG = Rig(
     bones={'stone': ('hand_r', 'stone_mid', 'stone_top')},
     clips={

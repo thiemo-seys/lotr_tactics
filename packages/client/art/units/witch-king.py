@@ -22,11 +22,11 @@ armature, and in the Ringwraith's way (ringwraith.py, the Nazgûl's reference): 
 crown are his head, turning inside the mantle's collar, the mantle rides his spine, and his sleeves
 bend at the elbow. His cloak and the hauberk in its opening bend at a ring inside the waist, at
 rings they had, so the rig costs no triangles; his skirts ride his hips over the horse's back, his
-boots his shins. His clips are the library's mounted ones: the horse stands still as he breathes
-slow, gallops a stride a hex, tosses its head as he brings the mace down, goes down with him and
-rears when they win;
-his cast, Morgul mace, is a leap (leap): the horse sinks on its haunches and springs, and comes down
-with a crash as he slams the mace down beside it.
+boots his shins. His clips are the library's mounted ones: the horse gallops a stride a hex, tosses
+its head as he brings the mace down and goes down with him; his cast, Morgul mace, is a leap (leap):
+the horse sinks on its haunches and springs, and comes down with a crash as he slams the mace down
+beside it. His idle and victory are his own (../character/witch_king.py; ../README.md, Idle and
+victory).
 
 His fittings use `trim`, which the client colours iron, silver or gold by star level
 (docs/viewer-spec.md section 4, "Star levels"): the mace's pommel, a band on its haft and the socket
@@ -663,12 +663,10 @@ def reins(mount):
             part(f'rein-{s}', verts, [(0, 1, 4, 3), (1, 2, 5, 4)], M['leather'], outward=V(s, 0, 0))
 
 
-# His clips (../clips.py): the library's mounted ones, breathing slow and still as the Ringwraith
-# stands, with the leap for his cast and the mace lowered to his thigh when he is stunned. His
-# horse's head, turned to its right, curls further round to its right as it falls (a negative roll),
-# rather than sweeping across the front. fit() draws the great mace in where it would reach out of
-# the hex. The victory's rear takes 1.0 s rather than the style's 1.2, so the horse is down and
-# standing by the time the fight's playback stops, 1 s after the end.
+# His clips (../clips.py): the library's mounted ones, with the leap for his cast and the mace
+# lowered to his thigh when he is stunned. His horse's head, turned to its right, curls further
+# round to its right as it falls (a negative roll), rather than sweeping across the front. fit()
+# draws the great mace in where it would reach out of the hex.
 CLIPS = fit({
     'move': ('gallop', {}),
     'attack': ('cut', {}),

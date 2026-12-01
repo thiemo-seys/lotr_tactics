@@ -13,15 +13,15 @@ for him, the White Tree on black.
 
 He is Gondor's reference rig (../rig.py), which Boromir, Faramir and Beregond follow: every part is
 bound to the bone it moves with, his cloak hangs from a bone of its own, and his clips come from the
-library (../clips.py), fitted by fit() to the long blade and the standard he holds. Gondor's idle
-and run are his: standing as built, breathing, and a Man's light run, the sword carried high. The
-standard stays planted while he stands, fights and is stunned, is carried clear of the ground as he
-runs, tips over across his hex as he falls and is lifted as he wins. He chops with his sword,
-cleaving down and out to his right so the blow shows past him from behind too; his cast (Andúril) is
-a Captain's rally, a great blow cleaving down and out to his right as the chop does, so the long
-blade stays clear of his body, and then the sword thrust high. To bend, his boots are a foot and a
-shaft at the ring round the ankle and his coat a skirt and a chest at the belt, both split at rings
-they already had, so they cost no triangles.
+library (../clips.py), fitted by fit() to the long blade and the standard he holds. Gondor's run is
+his: a Man's light run, the sword carried high. The standard stays planted while he fights and is
+stunned, is carried clear of the ground as he runs and tips over across his hex as he falls. He
+chops with his sword, cleaving down and out to his right so the blow shows past him from behind too;
+his cast (Andúril) is a Captain's rally, a great blow cleaving down and out to his right as the chop
+does, so the long blade stays clear of his body, and then the sword thrust high. His idle and
+victory are his own (../character/aragorn.py; ../README.md, Idle and victory). To bend, his boots
+are a foot and a shaft at the ring round the ankle and his coat a skirt and a chest at the belt,
+both split at rings they already had, so they cost no triangles.
 
 His fittings, the belt buckle, the sword's cross-guard and the standard's spear-point, use `trim`,
 which the client colours iron, silver or gold by star level (docs/viewer-spec.md section 4, "Star

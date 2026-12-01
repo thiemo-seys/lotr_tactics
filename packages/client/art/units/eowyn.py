@@ -18,12 +18,13 @@ down her back to the hips, seen from the front, from behind and from above. Her 
 cape, so from behind she is gold as much as the team's colour.
 
 She is rigged as Rohan on foot (../rig.py, ../clips.py), in the family of Éomer, Rohan's reference
-rider (eomer.py), and moving as a Man does, with Aragorn's idle and run (aragorn.py). Her boots bend
-at the ring round the ankle and her mail at the belt, both split at rings they already had; her
-thighs, which the kirtle hid, are added as hose, so a stride or a kneel shows legs rather than empty
-boots (24 triangles). Her hair, her locks and her short cloak ride her spine, so her head turns
-within her hair. She chops with her sword and her cast (Shieldmaiden) is a parry and a riposte:
-the shield up before her face, then the sword driven past it and up at the enemy (riposte).
+rider (eomer.py), and moving as a Man does, with Aragorn's run (aragorn.py). Her idle and victory
+are her own (../character/eowyn.py; ../README.md, Idle and victory). Her boots bend at the ring
+round the ankle and her mail at the belt, both split at rings they already had; her thighs, which
+the kirtle hid, are added as hose, so a stride or a kneel shows legs rather than empty boots (24
+triangles). Her hair, her locks and her short cloak ride her spine, so her head turns within her
+hair. She chops with her sword and her cast (Shieldmaiden) is a parry and a riposte: the shield up
+before her face, then the sword driven past it and up at the enemy (riposte).
 
 Her fittings, the shield's boss and rim, the sword's cross-guard and pommel, the belt buckle and the
 two round brooches that pin her cloak on her shoulders, use `trim`, which the client colours iron,
@@ -550,17 +551,16 @@ LEAN = 4  # degrees her body above the hips leans forward, into the fight
 NECK = V(0, 0.012, 1.02)  # where her head turns, in the mantle's collar
 CROWN = V(0, 0.015, 1.414)  # the top of her head, on the parting
 
-# Her clips (../clips.py): Rohan on foot, as a Man moves, with Aragorn's idle and run (aragorn.py), the
-# shield held up as she runs as Beregond's is (beregond.py). She chops with her sword, from high over
-# her shoulder, wide of her hair, down and out to her right so the blow shows past her from behind,
-# over the top with her elbow up by her head as the style has it, the sword passing level ahead of
-# her on its way down, in the room an attack has ahead of her hex (docs/viewer-spec.md section 4,
-# Size; when it had to keep to the hex, her elbow led the blade down a frame early, the blade turned
-# further down there and lifted back a frame later: elbow, early, slow); her cast (Shieldmaiden) is a
-# parry and a riposte:
-# the shield up before her face, then the sword driven past it and up at the enemy. Stunned, the
-# raised sword droops to her hip; she dies on her knees with her shield still before her, and wins
-# with the sword held high.
+# Her clips (../clips.py): Rohan on foot, as a Man moves, with Aragorn's run (aragorn.py), the
+# shield held up as she runs as Beregond's is (beregond.py). She chops with her sword, from high
+# over her shoulder, wide of her hair, down and out to her right so the blow shows past her from
+# behind, over the top with her elbow up by her head as the style has it, the sword passing level
+# ahead of her on its way down, in the room an attack has ahead of her hex (docs/viewer-spec.md
+# section 4, Size; when it had to keep to the hex, her elbow led the blade down a frame early, the
+# blade turned further down there and lifted back a frame later: elbow, early, slow); her cast
+# (Shieldmaiden) is a parry and a riposte: the shield up before her face, then the sword driven past
+# it and up at the enemy. Stunned, the raised sword droops to her hip, and she dies on her knees
+# with her shield still before her.
 CLIPS = fit({
     'move': ('run', {'heavy': 0.3, 'lean': 10.0, 'off': 'high'}),
     'attack': ('chop', {'wide': 0.2, 'steep': 10.0, 'out': 25.0}),

@@ -16,13 +16,14 @@ The team colour is the shield's face and his short cloak, a mantle over the shou
 down his back to the hips. From behind, his crested helm, his hair falling over the mantle, the
 spear and the shield's rim show round and above it.
 
-He is rigged as Rohan on foot (../rig.py, ../clips.py), as Éowyn is (eowyn.py): Aragorn's idle and
-run, and the shield held up as he runs. His boots bend at the ring round the ankle and at the top
-of the cuff, where his leg goes into it, and his mail coat at the belt, all at rings they already
-had, so the rig costs no triangles; his cape hangs from a bone of its own and his hair and braids
-ride his spine, so his helm turns within them. The spear is a pole stood beside him, as Aragorn's
-standard is (fit(pole='r')); he thrusts it up over his shield, its point raised and turned out so
-the long shaft stays in the hex and the blow shows from in front and behind.
+He is rigged as Rohan on foot (../rig.py, ../clips.py), as Éowyn is (eowyn.py): Aragorn's run, and
+the shield held up as he runs. His idle and victory are his own (../character/hama.py; ../README.md,
+Idle and victory). His boots bend at the ring round the ankle and at the top of the cuff, where his
+leg goes into it, and his mail coat at the belt, all at rings they already had, so the rig costs no
+triangles; his cape hangs from a bone of its own and his hair and braids ride his spine, so his helm
+turns within them. The spear is a pole stood beside him, as Aragorn's standard is (fit(pole='r'));
+he thrusts it up over his shield, its point raised and turned out so the long shaft stays in the hex
+and the blow shows from in front and behind.
 
 His fittings, the helm's band, the shield's boss, the belt buckle, the spear's socket and the two
 round brooches that pin his cloak on his shoulders, use `trim`, which the client colours iron,
@@ -582,21 +583,21 @@ def spear_parts(fist):
 
 NECK = V(0, 0.01, 1.03)  # where his head turns, in the mantle's collar
 
-# His clips (../clips.py): Rohan on foot, as a Man moves, with Aragorn's idle and run (aragorn.py), the
+# His clips (../clips.py): Rohan on foot, as a Man moves, with Aragorn's run (aragorn.py), the
 # shield held up as he runs as Beregond's is (beregond.py). The spear is a pole stood beside him, as
-# Aragorn's standard is (fit(pole='r')): planted as he stands, is stunned and braces, carried as he
-# runs, toppling as he falls. He thrusts it up over his shield and out to his right, its point raised
-# so the long shaft stays in the hex and turned out so the thrust shows from in front and behind, the
-# shield kept still before him; his cast (Doorward) braces behind the shield
-# thrust up before his face, the spear planted. He dies on his knees, slumping less than most over the
-# big shield he rests before him, and wins with the spear held high.
+# Aragorn's standard is (fit(pole='r')): planted as he is stunned and braces, carried as he runs,
+# toppling as he falls. He thrusts it up over his shield and out to his right, its point raised so
+# the long shaft stays in the hex and turned out so the thrust shows from in front and behind, the
+# shield kept still before him; his cast (Doorward) braces behind the shield thrust up before his
+# face, the spear planted. He dies on his knees, slumping less than most over the big shield he
+# rests before him.
 CLIPS = fit({
     'move': ('run', {'heavy': 0.3, 'lean': 10.0, 'off': 'high'}),
     'attack': ('thrust', {'guard': True, 'rise': 55.0, 'out': 35.0, 'wide': 0.15}),
     'cast': ('brace', {}),
     'stun': ('dazed', {}),
     'death': ('knees', {'slump': 0.6}),
-}, pole='r', free=('attack', 'victory'), between=True)
+}, pole='r', free=('attack',), between=True)
 
 
 def build(spaulders=None):

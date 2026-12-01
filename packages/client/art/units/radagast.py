@@ -15,22 +15,22 @@ About 1.45 to the hat's brim; the crown, the staff and the birds go higher. The 
 hat, seen from every side and from above, and a sash round his middle knotted at his right hip, its
 ends hanging down his robe. The birds stay greys and browns, and everything else is earth and moss.
 
-He is rigged as Gandalf, the Istari's reference (gandalf.py, ../rig.py), with the Istari's idle and
-run, his staff planted beside him in his left hand (fit(pole='l')). His robe to the ground is in three
+He is rigged as Gandalf, the Istari's reference (gandalf.py, ../rig.py), with the Istari's run, his
+staff planted beside him in his left hand (fit(pole='l')). His robe to the ground is in three
 pieces, as Gandalf's is: the chest on the spine, from a ring inside the sash; the skirt and the sash
 on the hips, down inside the robe below the knees; and the robe below the knees, with its ragged
 hem, on a bone of its own, `robe`, which hangs plumb under him, twists after his knees as he strides
 and rests on the ground as he sinks into it (robed()). His legs are hidden but for the boots, which
-step out from under the hem. His beard is short enough to stay on his head. The bird on his fist sits
-on a bone of its own, `bird`, so it can fly. The split costs 24 triangles, paid for with 26 nobody
-sees: the robe's band from the shoulders to the neck, under the mantle, and the staff's ring inside
-his fist.
+step out from under the hem. His beard is short enough to stay on his head. The bird on his fist
+sits on a bone of its own, `bird`, so it can fly. The split costs 24 triangles, paid for with 26
+nobody sees: the robe's band from the shoulders to the neck, under the mantle, and the staff's ring
+inside his fist.
 
 He points his staff at the foe to shoot (point), as Gandalf does. For his cast (Flock) he calls his
 birds down on the foe: crouched over the staff with his fist drawn in, he flings both up, the staff
 high and the fist thrown up before his face, and the bird on it leaps off and flies out and up
-towards the foe, circles back and lands on his fist again (flock). He holds the staff up high as he
-wins.
+towards the foe, circles back and lands on his fist again (flock). His idle and victory are his own
+(../character/radagast.py; ../README.md, Idle and victory).
 
 His few fittings, a brooch on the hat's band, the ring his sash is drawn through beside the knot, the
 clasp of the herb pouch's flap, and the staff's ferrule and a band binding it below its fork, use
@@ -692,20 +692,20 @@ def branch():
     return top
 
 
-# His clips (../clips.py): the Istari's idle and run, as Gandalf's (gandalf.py), his staff planted
-# beside him in his left hand (fit(pole='l')) and carried upright as he runs, the bird on his fist held
-# up before him; the staff pointed at the foe for each shot; for his cast (Flock) the staff and the fist
-# flung up as the bird flies off to the foe and back; dazed, he leans on the staff; falling, he sinks
-# to his knees into his robe as it falls beside him; and he holds it up high as he wins. fit() keeps
-# the staff in each clip's room between frames too (between), where it would swing out past the side
-# of his hex as it comes over to point ahead. The robe below his knees hangs plumb under him (robed()).
+# His clips (../clips.py): the Istari's run, as Gandalf's (gandalf.py), his staff planted beside him
+# in his left hand (fit(pole='l')) and carried upright as he runs, the bird on his fist held up
+# before him; the staff pointed at the foe for each shot; for his cast (Flock) the staff and the
+# fist flung up as the bird flies off to the foe and back; dazed, he leans on the staff; falling, he
+# sinks to his knees into his robe as it falls beside him. fit() keeps the staff in each clip's room
+# between frames too (between), where it would swing out past the side of his hex as it comes over
+# to point ahead. The robe below his knees hangs plumb under him (robed()).
 CLIPS = robed(fit({
     'move': ('run', {'hand': 'l', 'heavy': 0.2, 'stride': 0.4, 'lift': 0.2, 'lean': 8.0, 'off': 'steady'}),
     'attack': ('point', {'hand': 'l'}),
     'cast': ('flock', {'hand': 'l'}),
     'stun': ('dazed', {'hand': 'l'}),
     'death': ('knees', {'hand': 'l', 'slump': 0.8, 'dropped': True, 'behind': -0.06}),
-}, pole='l', free=('attack', 'cast', 'victory'), ahead=1.0, between=True))
+}, pole='l', free=('attack', 'cast'), ahead=1.0, between=True))
 RIG = Rig(bones={'robe': ('root', 'robe_top', 'robe_foot'), 'bird': ('hand_r', 'bird_seat', 'bird_top')}, clips=CLIPS)
 
 

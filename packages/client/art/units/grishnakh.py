@@ -15,15 +15,15 @@ stab. The team colour is the short ragged cape over his shoulders and hump, open
 chest and harness show, seen from in front, from behind and from above; from behind, his arms and
 both blades show round it, and his harness and belt below it.
 
-He is rigged as Gorbag, the Orcs' reference (gorbag.py, ../rig.py), with the Orcs' idle and run: a
-restless low crouch and a low, scuttling run, both blades swinging. He stabs with the long knife,
-driven straight out from his hip; his cast (Sneak) is a lunging stab with his whole crooked body
-behind it, as he darts in on the weakest. Stunned, he sways and his blades droop; falling, he drops
-to his knees and the knife falls in front of him; winning, he brandishes it. His legs and arms are
-each one bent tube as they were built, in two pieces that overlap at the knee and the elbow, the
-upper a little wider past the joint and the lower starting inside it, so they bend without a gap and
-cost no triangles; his body bends at the belt, and his harness and cape ride his spine with his
-chest.
+He is rigged as Gorbag, the Orcs' reference (gorbag.py, ../rig.py), with the Orcs' low, scuttling
+run, both blades swinging. He stabs with the long knife, driven straight out from his hip; his cast
+(Sneak) is a lunging stab with his whole crooked body behind it, as he darts in on the weakest.
+Stunned, he sways and his blades droop; falling, he drops to his knees and the knife falls in front
+of him. His idle and victory are his own (../character/grishnakh.py; ../README.md, Idle and
+victory). His legs and arms are each one bent tube as they were built, in two pieces that overlap at
+the knee and the elbow, the upper a little wider past the joint and the lower starting inside it, so
+they bend without a gap and cost no triangles; his body bends at the belt, and his harness and cape
+ride his spine with his chest.
 
 His fittings, the blades' cross-guards and pommels, the belt buckle, the studs on the back of his
 belt and the rings where his straps cross, use `trim`, which the client colours iron, silver or gold
@@ -581,7 +581,7 @@ def arms():
         hold(side[0], fist, point, point + 0.1 * toward)
 
 
-# His clips (../clips.py): the Orcs' idle and run, as Gorbag's (gorbag.py), both blades swinging as he
+# His clips (../clips.py): the Orcs' run, as Gorbag's (gorbag.py), both blades swinging as he
 # scuttles; a stab of the long knife, driven out from his hip, and for his cast (Sneak) a lunging stab
 # with his whole crooked body behind it, at the full stretch of his arm and nearly level, into the room
 # a cast has ahead of his hex (docs/viewer-spec.md section 4, Size; it rose more and reached less when

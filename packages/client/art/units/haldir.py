@@ -11,18 +11,19 @@ side; Haldir's raised bow and high elbow are his own outline, from in front and 
 quiver hangs at his right hip. The team colour is his long cloak, its hood thrown back as a mantle
 over his shoulders, and the sash at his waist.
 
-He is rigged as Legolas, the Elves' reference (legolas.py, ../rig.py), with the Elves' calm idle and
-light run, and he is an archer at the draw (../README.md): the middle of the string and the nocked
-arrow follow bones of their own, so he stands and runs at full draw, the string in his fingers. His
-shot snaps the string straight and puts the loosed arrow away in his quiver (the viewer's arrow flies
-in its place); as the quiver hangs at his right hip, his hand goes down to it for a fresh arrow, which
-comes up out of it point first, and nocks it (quiver='hip'). His cast (Lórien volley) is three arrows
-loosed one after another, turning from one foe to the next. Stunned or winning, he lets the string down
-and keeps the arrow in his fingers; falling, he drops bow and arrow together. His fist rests against
-the corner of his jaw rather than in it, so it clears his face as he moves. His long cloak hangs from
-a bone of its own, so it streams behind him as he runs; his legs and arms bend where their tubes
-already met and his tunic at the sash, and his long hair hangs from his head down his back, so the rig
-costs no triangles.
+He is rigged as Legolas, the Elves' reference (legolas.py, ../rig.py), with the Elves' light run,
+and he is an archer at the draw (../README.md): the middle of the string and the nocked arrow follow
+bones of their own, so he stands and runs at full draw, the string in his fingers. His shot snaps
+the string straight and puts the loosed arrow away in his quiver (the viewer's arrow flies in its
+place); as the quiver hangs at his right hip, his hand goes down to it for a fresh arrow, which
+comes up out of it point first, and nocks it (quiver='hip'). His cast (Lórien volley) is three
+arrows loosed one after another, turning from one foe to the next. Stunned, he lets the string down
+and keeps the arrow in his fingers; falling, he drops bow and arrow together. His idle and victory
+are his own (../character/haldir.py; ../README.md, Idle and victory). His fist rests against the
+corner of his jaw rather than in it, so it clears his face as he moves. His long cloak hangs from a
+bone of its own, so it streams behind him as he runs; his legs and arms bend where their tubes
+already met and his tunic at the sash, and his long hair hangs from his head down his back, so the
+rig costs no triangles.
 
 His fittings use `trim`, which the client colours iron, silver or gold by star level
 (docs/viewer-spec.md section 4, "Star levels"): the leaf that clasps his cloak at the throat, the
@@ -674,14 +675,12 @@ def marks(s, shoulder, elbow, wrist, fist):
     joint(f'fist_{s}', fist)
 
 
-# His clips (../clips.py): the Elves' idle and run, as Legolas's (legolas.py), with the bow kept drawn;
-# the shot from the draw he stands at, a fresh arrow drawn from the quiver at his hip; for his cast,
+# His clips (../clips.py): the Elves' run, as Legolas's (legolas.py), with the bow kept drawn; the
+# shot from the draw he stands at, a fresh arrow drawn from the quiver at his hip; for his cast,
 # Lórien volley, whose three arrows leave together at its release (the sim's nearestEnemies(3)), a
 # heavy shot: the bow raised high for a long volley and held, loosed with a harder kick, and a fresh
-# arrow fetched from his hip (once a flurry of three, one after another, which the sim no longer has);
-# and an
-# archer's victory, the bow held aloft, his drawing hand clenched out in front of his chest, which is
-# turned under it. Stunned, the bow droops towards his hip and his drawing hand hangs at his side.
+# arrow fetched from his hip (once a flurry of three, one after another, which the sim no longer
+# has). Stunned, the bow droops towards his hip and his drawing hand hangs at his side.
 CLIPS = fit({
     'move': ('run', {'hand': 'l', 'heavy': 0.1, 'stride': 0.42, 'lift': 0.32, 'lean': 6.0, 'carry': 'steady'}),
     'attack': ('shot', {'drawn': True, 'quiver': 'hip'}),

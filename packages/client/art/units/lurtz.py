@@ -14,18 +14,18 @@ rides his back. The team colour is his short ragged cape, open at the front, and
 his war-kilt before and behind; the White Hand is on the front flap, small and pale, as Gorbag bears
 the Moon of Morgul on his, and again between his shoulder blades.
 
-He is rigged as Gorbag, the Orcs' reference (gorbag.py, ../rig.py), with the Orcs' idle and run, but
-an Uruk's: upright where they stoop, so the same crouch and stride carry him taller. He is an archer
-at the draw (../README.md), as Faramir (faramir.py) is: the middle of the string and the nocked arrow
-follow bones of their own, so he stands and runs with the great bow drawn. Its top tips only a little
-to his right, so the long stave clears his face. His shot snaps the string straight, flies his hand
-back past his ear and fetches a fresh arrow over his shoulder from the quiver on his back, the loosed
-one put away in it (the viewer's arrow flies in its place); his cast (Piercing arrow) is a heavier
-shot, raised for a long flight. Stunned or winning, he lets the string down and keeps the arrow in
-his fingers: dazed, his bow hangs by his hip; as he wins, he holds it aloft.
-Falling, he drops bow and arrow together. His legs bend at the knee, where the thigh and the shin
-already overlap, his arms at the elbow, and his body at the belt, where the plate on his chest now
-starts inside it, so the rig costs no triangles.
+He is rigged as Gorbag, the Orcs' reference (gorbag.py, ../rig.py), with the Orcs' run, but an
+Uruk's: upright where they stoop, so the same stride carries him taller. He is an archer at the draw
+(../README.md), as Faramir (faramir.py) is: the middle of the string and the nocked arrow follow
+bones of their own, so he stands and runs with the great bow drawn. Its top tips only a little to
+his right, so the long stave clears his face. His shot snaps the string straight, flies his hand
+back past his ear and fetches a fresh arrow over his shoulder from the quiver on his back, the
+loosed one put away in it (the viewer's arrow flies in its place); his cast (Piercing arrow) is a
+heavier shot, raised for a long flight. Stunned, he lets the string down and keeps the arrow in his
+fingers, his bow hanging by his hip. Falling, he drops bow and arrow together. His idle and victory
+are his own (../character/lurtz.py; ../README.md, Idle and victory). His legs bend at the knee,
+where the thigh and the shin already overlap, his arms at the elbow, and his body at the belt, where
+the plate on his chest now starts inside it, so the rig costs no triangles.
 
 His fittings use `trim`, which the client colours iron, silver or gold by star level
 (docs/viewer-spec.md section 4, "Star levels"): the belt buckle, the bands round the quiver, the band
@@ -728,13 +728,12 @@ def arms():
     arm('right', right, fist, NOCK - 0.4 * aim + V(0, 0, 0.15), up, 'iron')
 
 
-# His clips (../clips.py): the Orcs' idle and run, as Gorbag's (gorbag.py), with the bow kept drawn;
-# Faramir's shot from the draw, the hand flying back past his ear, and for his cast (Piercing arrow) a
-# heavier shot raised for a long flight, the fresh arrow brought up from the quiver close by his head
-# (wide), so its long shaft doesn't swing out of his hex between frames. Stunned, the bow hangs low by
-# his hip and his drawing hand,
-# which rests under his jaw in front of his chest, sags a little in front of it rather than swinging
-# back into it (off_back); as he wins, he holds the bow aloft.
+# His clips (../clips.py): the Orcs' run, as Gorbag's (gorbag.py), with the bow kept drawn;
+# Faramir's shot from the draw, the hand flying back past his ear, and for his cast (Piercing arrow)
+# a heavier shot raised for a long flight, the fresh arrow brought up from the quiver close by his
+# head (wide), so its long shaft doesn't swing out of his hex between frames. Stunned, the bow hangs
+# low by his hip and his drawing hand, which rests under his jaw in front of his chest, sags a
+# little in front of it rather than swinging back into it (off_back).
 CLIPS = fit({
     'move': ('run', {'hand': 'l', 'seconds': 0.43, 'heavy': 0.7, 'stride': 0.3, 'lift': 0.25, 'lean': 6.0,
                      'carry': 'steady'}),

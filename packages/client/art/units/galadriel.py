@@ -14,15 +14,16 @@ and her girdle, whose long ends hang down the front of the gown. Her deep-gold h
 mantle to her waist, and the white gown spreads below it, so from behind she is gold and white as
 much as the team's colour.
 
-She is rigged as Legolas, the Elves' reference (legolas.py, ../rig.py), with the Elves' calm idle and
-light run, and her gown to the ground as Elrond's robe is (elrond.py): the bodice on the spine, from
-inside the girdle; the skirt and the girdle on the hips, down to a ring inside the gown below the
-knees; and the gown below the knees, with its train, on a bone of its own, `robe`, which hangs plumb
-under her, twists after her knees as she strides and rests on the ground as she sinks into it
-(../clips.py, robed()). Her legs are hidden; small pale slippers, their toes showing under the hem,
-step out from under it as she runs, so the run doesn't glide. She looses her bolts from the star-glass,
-thrust out at the foe (bolt); her cast (Light of the Eldar) gathers it in to her breast and lifts it
-high over her head (beacon).
+She is rigged as Legolas, the Elves' reference (legolas.py, ../rig.py), with the Elves' light run,
+and her gown to the ground as Elrond's robe is (elrond.py): the bodice on the spine, from inside the
+girdle; the skirt and the girdle on the hips, down to a ring inside the gown below the knees; and
+the gown below the knees, with its train, on a bone of its own, `robe`, which hangs plumb under her,
+twists after her knees as she strides and rests on the ground as she sinks into it (../clips.py,
+robed()). Her legs are hidden; small pale slippers, their toes showing under the hem, step out from
+under it as she runs, so the run doesn't glide. She looses her bolts from the star-glass, thrust out
+at the foe (bolt); her cast (Light of the Eldar) gathers it in to her breast and lifts it high over
+her head (beacon). Her idle and victory are her own (../character/galadriel.py; ../README.md, Idle
+and victory).
 
 Her fittings use `trim`, which the client colours iron, silver or gold by star level
 (docs/viewer-spec.md section 4, "Star levels"): from in front, the two brooches and the chain that
@@ -568,11 +569,11 @@ def open_arm():
     joint('fist_l', hand + 0.054 * fingers)
 
 
-# Her clips (../clips.py): the Elves' idle and run, as Legolas's (legolas.py), the star-glass held up as
-# she runs; her bolt thrust out from it; for her cast, the star-glass drawn in and lifted high; dazed,
-# it sinks towards her hip; falling, she sinks to her knees into her gown, the light laid before her and
-# her open hand dropping by her knee; winning, she holds it up high. The gown below her knees hangs plumb
-# under her through all of them (robed()).
+# Her clips (../clips.py): the Elves' run, as Legolas's (legolas.py), the star-glass held up as she
+# runs; her bolt thrust out from it; for her cast, the star-glass drawn in and lifted high; dazed,
+# it sinks towards her hip; falling, she sinks to her knees into her gown, the light laid before her
+# and her open hand dropping by her knee. The gown below her knees hangs plumb under her through all
+# of them (robed()).
 CLIPS = robed(fit({
     'move': ('run', {'heavy': 0.1, 'stride': 0.42, 'lift': 0.32, 'lean': 6.0}),
     'attack': ('bolt', {}),

@@ -7,10 +7,11 @@ nearly as wide as he is tall. A muted, earthy palette in which only the team col
 his hood, cape and shield face.
 
 He is the reference rig too (../rig.py): every part is bound to the bone it moves with, his joints
-are marked as the parts round them are built, and his clips come from the library (../clips.py),
-his cast from a sweep of his axe with his shield brought up after it ("And my axe!"). To bend at
-the knee and the belt, his legs are a thigh and a shin and his mail is two pieces, paid for by
-dropping the band of mail hidden under his mantle and the caps of the axe's socket.
+are marked as the parts round them are built, and his clips come from the library (../clips.py), his
+cast from a sweep of his axe with his shield brought up after it ("And my axe!"). His idle and
+victory are his own (../character/gimli.py; ../README.md, Idle and victory). To bend at the knee and
+the belt, his legs are a thigh and a shin and his mail is two pieces, paid for by dropping the band
+of mail hidden under his mantle and the caps of the axe's socket.
 
 His fittings, the helmet's band, the belt buckle, the shield's rim and boss, and the axe's finial,
 socket and pommel, use `trim`, which the client colours iron, silver or gold by star level

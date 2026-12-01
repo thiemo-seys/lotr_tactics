@@ -12,15 +12,15 @@ is muted green, gold, grey and earth.
 
 He is rigged as Éomer is (eomer.py, the reference rider): he and Snowmane are one model on one
 armature, the horse rigged by horse() with bones of its own (mount_...) and his hips hanging from
-its body. His clips are the library's mounted ones (../clips.py): Snowmane stands with a foreleg
-raised, gallops a stride a hex, tosses its head as he cuts down with Herugrim, hangs its head when
-stunned, goes down with him, and rears when they win. His cast, Forth Eorlingas!, is a charge
-(charge): Snowmane springs and stretches out at full gallop as he levels Herugrim at the line, and
-lands as he drives it through; then he lifts it high again. To bend, his legs are a thigh and a shin
-and his mail a skirt on his hips and a chest on his spine, split at rings they already had, so they
-cost no triangles. His long beard and his long hair hang on bones of their own from his head
-(clips.hanging()), so they stay on his chest and his back as his head nods; his cape has its own
-bone too.
+its body. His clips are the library's mounted ones (../clips.py): Snowmane gallops a stride a hex,
+tosses its head as he cuts down with Herugrim, hangs its head when stunned and goes down with him.
+His cast, Forth Eorlingas!, is a charge (charge): Snowmane springs and stretches out at full gallop
+as he levels Herugrim at the line, and lands as he drives it through; then he lifts it high again.
+His idle and victory are his own (../character/theoden.py; ../README.md, Idle and victory). To bend,
+his legs are a thigh and a shin and his mail a skirt on his hips and a chest on his spine, split at
+rings they already had, so they cost no triangles. His long beard and his long hair hang on bones of
+their own from his head (clips.hanging()), so they stay on his chest and his back as his head nods;
+his cape has its own bone too.
 
 His fittings, Herugrim's guard and pommel, the clasps of his cloak, the belt buckle, the shield's
 rim, the stirrups and the horse's browband, use `trim`, which the client colours iron, silver or
@@ -538,9 +538,7 @@ def reins(mount):
 # lowered to his thigh when he is stunned; his beard and hair hang from his head in every one
 # (hanging()). Snowmane's head, turned to its right, curls further round to its right as it falls
 # (a negative roll), rather than sweeping across the front, so it stays in the hex. fit() draws
-# Herugrim in where it would reach out of the hex, as it is levelled in the charge. The victory's
-# rear takes 1.0 s rather than the style's 1.2, so Snowmane is down and standing by the time the
-# fight's playback stops, 1 s after the end.
+# Herugrim in where it would reach out of the hex, as it is levelled in the charge.
 CLIPS = hanging(hanging(fit({
     'move': ('gallop', {}),
     'attack': ('cut', {}),

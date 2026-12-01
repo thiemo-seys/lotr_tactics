@@ -24,22 +24,22 @@ He is rigged as Gimli is (gimli.py, the Dwarves' reference rig): every part boun
 moves with, his joints marked as the parts round them are built. To bend, his legs are a thigh and a
 shin, as Gimli's, which costs 24 triangles; his mail skirt and belt are on his hips and his
 breastplate on his spine, starting deep inside the belt, and his spine bends about the back of his
-waist, so the back of his armour stays closed under his shield as he slumps; neither costs a triangle.
-His crest and his braided tusks ride his head, and each pauldron its upper arm. The forks of his
-beard hang from his chin on a bone of their own, as Balin's beard does (clips.hanging()), and his
-shield goes with his back. The hammer is in his right fist, and his left hand keeps hold of the haft
-wherever it goes, sliding along it as far as it must to reach (clips.both_hands()). His clips
-(../clips.py) are Gimli's stance and heavy run, the hammer held across him in both hands; a
-two-handed blow (smite), heaved up on his left and brought down across his front, landing low on his
-left before him; and for his cast, Iron Hills, a greater one (slam), heaved higher as he rises and
-slammed into the ground as he drops behind it. From his right fist to its head the haft is as long as
-his hex's radius, and his arms are short for his long beard, so both blows keep before his beard
-(`beard`): his right hand beside it, his left past it, the haft across in front of it, and his head
-held up as he leans in, so his hands and the haft only graze his braided tusks and the front of his
-beard (art/README.md, Checking clashes); the blows land beside him, showing from behind past his shield. Dazed, he lets it down to hang from
-his right hand by his hip, clear of his mail; he falls to his knees and slumps over them as Gimli
-does, letting go of it; and he raises it high in his right hand, out from his shoulder and leaning
-out a little, so its butt clears his crest, as he wins. To fold his elbows to the haft, his sleeves
+waist, so the back of his armour stays closed under his shield as he slumps; neither costs a
+triangle. His crest and his braided tusks ride his head, and each pauldron its upper arm. The forks
+of his beard hang from his chin on a bone of their own, as Balin's beard does (clips.hanging()), and
+his shield goes with his back. The hammer is in his right fist, and his left hand keeps hold of the
+haft wherever it goes, sliding along it as far as it must to reach (clips.both_hands()). His clips
+(../clips.py) are Gimli's heavy run, the hammer held across him in both hands; a two-handed blow
+(smite), heaved up on his left and brought down across his front, landing low on his left before
+him; and for his cast, Iron Hills, a greater one (slam), heaved higher as he rises and slammed into
+the ground as he drops behind it. From his right fist to its head the haft is as long as his hex's
+radius, and his arms are short for his long beard, so both blows keep before his beard (`beard`):
+his right hand beside it, his left past it, the haft across in front of it, and his head held up as
+he leans in, so his hands and the haft only graze his braided tusks and the front of his beard
+(art/README.md, Checking clashes); the blows land beside him, showing from behind past his shield.
+Dazed, he lets it down to hang from his right hand by his hip, clear of his mail; he falls to his
+knees and slumps over them as Gimli does, letting go of it. His idle and victory are his own
+(../character/dain.py; ../README.md, Idle and victory). To fold his elbows to the haft, his sleeves
 are closed past them, which costs 8 triangles.
 
     blender --background --factory-startup --python-exit-code 1 --python dain.py [-- <out.glb>]
@@ -531,10 +531,10 @@ def hammer_parts():
     return centre, out
 
 
-# His clips (../clips.py): Gimli's stance and heavy run, the hammer in both hands; a two-handed blow
-# heaved up on his left and, for his cast, a greater one slammed into the ground, both kept before
-# his beard and clear of his head (`beard`); kept in his hex by fit(), his left hand kept on the haft
-# by both_hands() and his beard hanging from his chin.
+# His clips (../clips.py): Gimli's heavy run, the hammer in both hands; a two-handed blow heaved up
+# on his left and, for his cast, a greater one slammed into the ground, both kept before his beard
+# and clear of his head (`beard`); kept in his hex by fit(), his left hand kept on the haft by
+# both_hands() and his beard hanging from his chin.
 CLIPS = hanging(both_hands(fit({
     'move': ('run', {'heavy': 1.0}),
     'attack': ('smite', {'beard': True}),

@@ -9,20 +9,19 @@ draws a great bow to the full for his heavy shot, aimed a little upward and to h
 shows its curve to the game's camera from behind and in front, and long arrows stand out of the
 quiver on his back. The team colour is his hooded cloak, the hood up.
 
-He is rigged as Aragorn, Gondor's reference (aragorn.py, ../rig.py), with Gondor's idle and run, and
-he is the archer the library's drawn shot was made on (../clips.py, An archer at the draw): he
-stands, breathes and runs at full draw, the drawing hand kept on the string; the middle of the
-string and the nocked arrow follow bones of their own, so his shot snaps the string straight, puts
-the loosed arrow away in the quiver (the viewer's arrow flies in its place), and draws a fresh one
-from it, swinging it up past his shoulder clear of his hood, nocks it and draws again. His cast
-(Ranger's shot) is a heavier shot, raised for the farthest foe. Stunned or winning, he lets the
-string down and keeps the arrow in his fingers: dazed, his bow droops, and his drawing hand comes
-down off the string before his chest, the arrow pointing down past the bow, clear of his chest and
-his mask and inside his hex (clips.let_down()); as he wins, he holds it aloft at arm's length,
-upright on its string so its curve shows from behind. Falling, his bow arm sags back and down as
-his knees give, so the bow's top, falling forward, stays in his hex, and he drops bow and arrow
-together. His legs and arms bend at the knee and elbow rings they already had, and his
-tunic at the belt, so the rig costs no triangles.
+He is rigged as Aragorn, Gondor's reference (aragorn.py, ../rig.py), with Gondor's run, and he is
+the archer the library's drawn shot was made on (../clips.py, An archer at the draw): he stands,
+breathes and runs at full draw, the drawing hand kept on the string; the middle of the string and
+the nocked arrow follow bones of their own, so his shot snaps the string straight, puts the loosed
+arrow away in the quiver (the viewer's arrow flies in its place), and draws a fresh one from it,
+swinging it up past his shoulder clear of his hood, nocks it and draws again. His cast (Ranger's
+shot) is a heavier shot, raised for the farthest foe. Stunned, he lets the string down and keeps the
+arrow in his fingers: his bow droops, and his drawing hand comes down off the string before his
+chest, the arrow pointing down past the bow, clear of his chest and his mask and inside his hex
+(clips.let_down()). Falling, his bow arm sags back and down as his knees give, so the bow's top,
+falling forward, stays in his hex, and he drops bow and arrow together. His idle and victory are his
+own (../character/faramir.py; ../README.md, Idle and victory). His legs and arms bend at the knee
+and elbow rings they already had, and his tunic at the belt, so the rig costs no triangles.
 
 His fittings, the belt buckle, the clasp at the throat of his cloak, the buckle of the quiver's strap
 on his breast, the quiver's mouth and its shod foot, and the bands either side of the bow's grip, use
@@ -587,13 +586,12 @@ def arms():
         box('fist-right', fist, [ahead, up, ahead.cross(up)], (0.046, 0.05, 0.044), M['gauntlet'], 0.85)
 
 
-# His clips (../clips.py): Gondor's idle and run, as Aragorn's (aragorn.py), with the bow kept drawn,
-# the shot from the draw he stands at, for his cast a heavy shot raised high at the farthest foe, and
-# an archer's victory, the bow held aloft and the drawing hand clenched in front of his chest
-# rather than in it. Stunned, the bow droops halfway to his hip and the drawing hand comes down off
-# the string, out before his chest, the arrow in its fingers turned down past the bow (`off_ahead`).
-# Falling, his bow arm sags back and down as his knees give (`fall`), so the bow's top stays in his
-# hex between frames.
+# His clips (../clips.py): Gondor's run, as Aragorn's (aragorn.py), with the bow kept drawn, the
+# shot from the draw he stands at, and for his cast a heavy shot raised high at the farthest foe.
+# Stunned, the bow droops halfway to his hip and the drawing hand comes down off the string, out
+# before his chest, the arrow in its fingers turned down past the bow (`off_ahead`). Falling, his
+# bow arm sags back and down as his knees give (`fall`), so the bow's top stays in his hex between
+# frames.
 CLIPS = fit({
     'move': ('run', {'hand': 'l', 'heavy': 0.3, 'lean': 10.0, 'carry': 'steady'}),
     'attack': ('shot', {'drawn': True}),

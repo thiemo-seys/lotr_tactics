@@ -14,13 +14,14 @@ which crosses his breast from his left hip and goes over his right shoulder. The
 cloak: over his shoulders under a thick collar of fur, and down his back to his calves, under the
 shield.
 
-He is rigged as Aragorn, Gondor's reference (aragorn.py, ../rig.py): Gondor's idle and run, the horn
-held up as he runs, a forehand slash with the sword, followed through ahead of him so his fist
-stays out of his chest, and for his cast (Horn of Gondor) the horn put to
-his lips and sounded, his head thrown back, the sword held out to the side. Dazed, he lets the horn
-hang from his hand by his hip, and as he dies it falls from his hand. His boots bend at the ankle
-ring and his jerkin at the belt, split at rings they already had, so the rig costs no triangles;
-the baldric that crosses the belt follows his hips below it and his chest above.
+He is rigged as Aragorn, Gondor's reference (aragorn.py, ../rig.py): Gondor's run, the horn held up
+as he runs, a forehand slash with the sword, followed through ahead of him so his fist stays out of
+his chest, and for his cast (Horn of Gondor) the horn put to his lips and sounded, his head thrown
+back, the sword held out to the side. Dazed, he lets the horn hang from his hand by his hip, and as
+he dies it falls from his hand. His idle and victory are his own (../character/boromir.py;
+../README.md, Idle and victory). His boots bend at the ankle ring and his jerkin at the belt, split
+at rings they already had, so the rig costs no triangles; the baldric that crosses the belt follows
+his hips below it and his chest above.
 
 Beside the other Men of Gondor he is the horn, the burgundy, the fur collar and the round shield, and
 his light-brown hair and beard set him apart from Aragorn's dark ones: Aragorn holds his sword high
@@ -637,8 +638,8 @@ def horn():
     part('horn-hollow', verts, faces, M['hollow'])
 
 
-# His clips (../clips.py), as Aragorn's, Gondor's reference (aragorn.py): the same idle and run. Dazed,
-# he lets the horn he holds up hang by his hip.
+# His clips (../clips.py), as Aragorn's, Gondor's reference (aragorn.py): the same run. Dazed, he
+# lets the horn he holds up hang by his hip.
 CLIPS = fit({
     'move': ('run', {'heavy': 0.3, 'lean': 10.0, 'off': 'high'}),
     'attack': ('swing', {'ahead': 0.25}),

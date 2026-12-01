@@ -16,12 +16,12 @@ gold and earth.
 He is the reference rider (../rig.py, ../clips.py): he and his horse are one model on one armature,
 the horse rigged by horse() with bones of its own (mount_...) and his hips hanging from its body, so
 he rides it. His feet keep to the stirrups and his hands to the spear and the reins, whose ends
-follow the horse's head and his hand. His clips are the library's mounted ones: the horse stands
-with a foreleg raised, gallops a stride a hex, tosses its head as he stabs down with the spear,
-rises and slams down under a harder stab for his cast (Spear thrust), hangs its head when stunned,
-goes down with him, and rears when they win. To bend, his legs are a thigh and a shin and his scale
-shirt a skirt on his hips and a chest on his spine, split at rings they already had, so they cost no
-triangles; nor do the horse's jointed legs.
+follow the horse's head and his hand. His clips are the library's mounted ones: the horse gallops a
+stride a hex, tosses its head as he stabs down with the spear, rises and slams down under a harder
+stab for his cast (Spear thrust), hangs its head when stunned and goes down with him. His idle and
+victory are his own (../character/eomer.py; ../README.md, Idle and victory). To bend, his legs are a
+thigh and a shin and his scale shirt a skirt on his hips and a chest on his spine, split at rings
+they already had, so they cost no triangles; nor do the horse's jointed legs.
 
 His fittings, the belt buckle, the helm's band, the crest's socket, the spear's socket and the
 horse's browband, use `trim`, which the client colours iron, silver or gold by star level
@@ -546,8 +546,6 @@ def reins(mount):
 
 
 # His clips (../clips.py), the library's mounted ones: the horse on its own bones and he riding it.
-# The victory's rear takes 1.0 s rather than the style's 1.2, so the horse is down and standing by
-# the time the fight's playback stops, 1 s after the end.
 CLIPS = tweened({
     'move': ('gallop', {}),
     'attack': ('spear', {}),

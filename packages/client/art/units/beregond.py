@@ -13,12 +13,12 @@ Tree on it, and an arming sword ready in his right hand, held low with its point
 colour is also on his short cloak, a mantle over the shoulders and a cape down his back to the hips;
 from behind, his helm and wings, the sword and the shield's rim show round and above it.
 
-He is rigged as Aragorn, Gondor's reference (aragorn.py, ../rig.py): Gondor's idle and run, the
-shield held up as he runs, a thrust past the shield, which stays before him, and for his cast
-(Shield bash) the shield drawn in and driven forward with his whole weight behind it. His legs, one
-loft from the sole to the hose, bend at the ankle ring and at the top of the greave, and his surcoat
-at the belt, split at rings they already had, so the rig costs no triangles: he has only seven to
-spare.
+He is rigged as Aragorn, Gondor's reference (aragorn.py, ../rig.py): Gondor's run, the shield held
+up as he runs, a thrust past the shield, which stays before him, and for his cast (Shield bash) the
+shield drawn in and driven forward with his whole weight behind it. His idle and victory are his own
+(../character/beregond.py; ../README.md, Idle and victory). His legs, one loft from the sole to the
+hose, bend at the ankle ring and at the top of the greave, and his surcoat at the belt, split at
+rings they already had, so the rig costs no triangles: he has only seven to spare.
 
 His fittings, the belt buckle, the sword's guard and pommel and the binding round the shield's rim,
 use `trim`, which the client colours iron, silver or gold by star level (docs/viewer-spec.md section
@@ -619,7 +619,7 @@ def arms():
     arm('right', R_SHOULDER, R_FIST, R_SHOULDER + V(-0.2, -0.02, -0.3), BLADE)
 
 
-# His clips (../clips.py), as Aragorn's, Gondor's reference (aragorn.py): the same idle and run.
+# His clips (../clips.py), as Aragorn's, Gondor's reference (aragorn.py): the same run.
 CLIPS = fit({
     'move': ('run', {'heavy': 0.3, 'lean': 10.0, 'off': 'high'}),
     'attack': ('thrust', {'guard': True, 'out': 25.0}),

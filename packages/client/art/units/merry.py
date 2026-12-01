@@ -19,12 +19,13 @@ long end flung back over his left shoulder and down his back. From behind, as th
 his curls show above it, the scarf's long end down the middle of his green jacket, the long blade
 beside him, and his legs and his feet below.
 
-He is rigged as Frodo is (frodo.py, the Hobbits' reference rig): every part bound to the bone it moves
-with, and his joints marked as the parts round them are built, so they ride his crouch and the nod of
-his head with them. His body is two pieces that meet at the belt, and each sleeve two at the elbow,
-which costs no triangles. He has 17 bones: the 16 and a `cape` from the back of his collar, on which
-the scarf's long end swings down his back. His clips (../clips.py) run and stand as Frodo's do; he
-slashes with the barrow-blade, and for his cast, Barrow-blade, lunges and stabs.
+He is rigged as Frodo is (frodo.py, the Hobbits' reference rig): every part bound to the bone it
+moves with, and his joints marked as the parts round them are built, so they ride his crouch and the
+nod of his head with them. His body is two pieces that meet at the belt, and each sleeve two at the
+elbow, which costs no triangles. He has 17 bones: the 16 and a `cape` from the back of his collar,
+on which the scarf's long end swings down his back. His clips (../clips.py) run as Frodo's do; he
+slashes with the barrow-blade, and for his cast, Barrow-blade, lunges and stabs. His idle and
+victory are his own (../character/merry.py; ../README.md, Idle and victory).
 
 His fittings, the blade's cross-guard and pommel, the belt buckle and the two buttons down the
 jacket's edge, use `trim`, which the client colours iron, silver or gold by star level
@@ -567,14 +568,13 @@ CROWN = V(0, -0.01, 0.84)  # the top of his curls, upright, before the nod
 # end in the middle of his back.
 CAPE_HEM = V(0, 0.2, 0.28)
 
-# His clips (../clips.py): a Hobbit's run and stance, as Frodo's; a slash of the barrow-blade drawn
+# His clips (../clips.py): a Hobbit's run, as Frodo's; a slash of the barrow-blade drawn
 # back wide of his curls and followed through ahead of his belly, as Frodo's; Barrow-blade, a lunge
 # that drives it home from wide by his hip, clear of his belly, at the full stretch of his arm and
 # rising a little, the long blade reaching into the room a cast has ahead of his hex
 # (docs/viewer-spec.md section 4, Size; it rose more, short of the hex's edge, when it had to keep to
-# the hex); dazed with it barely drooping, since his crouch holds it low already; his
-# empty guard hand falling out by his knee as he dies, rather than into his belly; and the blade
-# raised wide of his curls.
+# the hex); dazed with it barely drooping, since his crouch holds it low already; and his empty
+# guard hand falling out by his knee as he dies, rather than into his belly.
 RIG = Rig(
     bones={'cape': ('spine', 'cape_top', 'cape_hem')},
     clips={

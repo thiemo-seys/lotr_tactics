@@ -14,22 +14,23 @@ of his robe on either side of the beard. His long white hair falls over the cape
 from behind he is a white-haired wizard in a white robe as much as the team's colour. Everything
 else is white, black and skin.
 
-He is rigged as Gandalf, the Istari's reference (gandalf.py, ../rig.py), with the Istari's idle and
-run, his staff planted beside him (fit(pole='r')). His robe to the ground is in three pieces, as
-Gandalf's is: the chest on the spine, from a ring inside the girdle; the skirt and the girdle on the
-hips, down inside the robe below the knees; and the robe below the knees on a bone of its own,
-`robe`, which hangs plumb under him, twists after his knees as he strides and rests on the ground as
-he sinks into it (robed()). His legs are hidden but for the toes of his shoes, which step out from
-under the hem. His long beard hangs from his chin on a bone of its own, `beard` (hanging()), with the
-black strands on it. The stole bends at the girdle: its top on the spine, down over the girdle, and
-its ends on the hips, from under it. The hair that falls down his back lies on the spine, its top
-following his head. Splitting the robe costs 24 triangles and the band tucked under the beard's top
-12; the stole and the girdle bend at bands they already had.
+He is rigged as Gandalf, the Istari's reference (gandalf.py, ../rig.py), with the Istari's run, his
+staff planted beside him (fit(pole='r')). His robe to the ground is in three pieces, as Gandalf's
+is: the chest on the spine, from a ring inside the girdle; the skirt and the girdle on the hips,
+down inside the robe below the knees; and the robe below the knees on a bone of its own, `robe`,
+which hangs plumb under him, twists after his knees as he strides and rests on the ground as he
+sinks into it (robed()). His legs are hidden but for the toes of his shoes, which step out from
+under the hem. His long beard hangs from his chin on a bone of its own, `beard` (hanging()), with
+the black strands on it. The stole bends at the girdle: its top on the spine, down over the girdle,
+and its ends on the hips, from under it. The hair that falls down his back lies on the spine, its
+top following his head. Splitting the robe costs 24 triangles and the band tucked under the beard's
+top 12; the stole and the girdle bend at bands they already had.
 
 He points his staff at the foe to shoot (point), as Gandalf does. For his cast (Fire of Orthanc, an
 explosion on the farthest enemy) he raises the staff high overhead as he bows his head to the
 palantir held up before his face, seeking the farthest foe, then sweeps the staff over and down to
-point at it far off, hurling the fire (hurl). He holds the staff up high as he wins.
+point at it far off, hurling the fire (hurl). His idle and victory are his own
+(../character/saruman.py; ../README.md, Idle and victory).
 
 His fittings, the clasps on the cape's front edges, the cup and knop at the staff's head and the
 ferrule at its foot, and the cup the palantir sits in, use `trim`, which the client colours iron,
@@ -619,20 +620,20 @@ def palantir():
         lump('palantir', globe, GLOBE_R, M['palantir'], seed=3, rough=0.0, angles=(10, 20, 0))
 
 
-# His clips (../clips.py): the Istari's idle and run, as Gandalf's (gandalf.py), his staff planted
-# beside him (fit(pole='r')) and carried upright as he runs, the palantir held before him; the staff
-# pointed at the foe for each shot; for his cast (Fire of Orthanc) the staff raised high as he seeks the
-# farthest foe in the palantir, then swept down to point at it far off; dazed, he leans on it; falling,
-# he sinks to his knees into his robe as it falls beside him and the palantir drops by his knee; and
-# he holds it up high as he wins. His beard hangs from his chin (hanging()) and the robe below his
-# knees hangs plumb under him (robed()).
+# His clips (../clips.py): the Istari's run, as Gandalf's (gandalf.py), his staff planted beside him
+# (fit(pole='r')) and carried upright as he runs, the palantir held before him; the staff pointed at
+# the foe for each shot; for his cast (Fire of Orthanc) the staff raised high as he seeks the
+# farthest foe in the palantir, then swept down to point at it far off; dazed, he leans on it;
+# falling, he sinks to his knees into his robe as it falls beside him and the palantir drops by his
+# knee. His beard hangs from his chin (hanging()) and the robe below his knees hangs plumb under him
+# (robed()).
 CLIPS = robed(hanging(fit({
     'move': ('run', {'heavy': 0.2, 'stride': 0.4, 'lift': 0.2, 'lean': 8.0, 'off': 'steady'}),
     'attack': ('point', {}),
     'cast': ('hurl', {}),
     'stun': ('dazed', {}),
     'death': ('knees', {'slump': 0.8, 'dropped': True, 'behind': -0.06}),
-}, pole='r', free=('attack', 'cast', 'victory'), ahead=1.0)))
+}, pole='r', free=('attack', 'cast'), ahead=1.0)))
 RIG = Rig(bones={'robe': ('root', 'robe_top', 'robe_foot'), 'beard': ('head', 'beard_root', 'beard_tip')}, clips=CLIPS)
 
 
