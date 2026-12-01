@@ -67,8 +67,8 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Income | The gold paid at the start of each PvP and PvE round: interest, then base income. | `game-spec.md` 8.1 |
 | Interest | Gold paid for the gold a player holds, up to a cap. | `game-spec.md` 8.1 |
 | Fight gold | Win and streak gold from a PvP fight, paid when the fight phase ends. | `game-spec.md` 8.2 |
-| Loot | What a PvE round gives every living player: components and sometimes gold. | `game-spec.md` 9.7 |
-| Starting kit | The 1★ unit and the item component each player is given before 1-1. | `game-spec.md` 9.1 |
+| Loot | What a PvE round gives every living player: components, sometimes gold, and at 4-7 a Smith's Tongs. | `game-spec.md` 9.7 |
+| Starting kit | The 1★ unit, the item component and the Smith's Tongs each player is given before 1-1. | `game-spec.md` 9.1 |
 | Filling the board | Before each fight, bench units moving onto the board up to the player's level. | `game-spec.md` 7.6 |
 
 ## 3. Board, positions and geometry
@@ -232,7 +232,9 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Lone component | A component on a unit that hasn't yet combined. A unit never holds more than one. | `design.md` 6 |
 | Holder (item) | The unit that holds an item. See section 11. | `sim-spec.md` 12.4 |
 | Player's items | The items a player holds that aren't on a unit. | `game-spec.md` 5, 7.7 |
-| Give (an item) | To move an item from the player's items onto a unit. Only selling the unit takes it off again. | `game-spec.md` 7.7 |
+| Give (an item) | To move an item from the player's items onto a unit. Only selling the unit or Smith's Tongs take it off again. | `game-spec.md` 7.7 |
+| Take off (items) | To move every item a unit holds back to the player's items, in the order it held them: what selling the unit and Smith's Tongs do. Not used of the One Ring, which is moved by giving it to another bearer. | `design.md` 6; `game-spec.md` 7.5, 7.7 |
+| Smith's Tongs | A player's tool for taking off every item one of their units holds while keeping the unit. A count on the player (`tongs`), not an item: it takes no item slot and never combines. Each use spends one. | `design.md` 6; `game-spec.md` 7.7 |
 | Gift | One of the Gifts of Lothlórien: a lasting bonus a player picks. | `design.md` 9 |
 | Tier (Gift) | Silver, Gold or Mithril. See *tier* in section 11. | `design.md` 9 |
 | Offer | The 3 Gifts of a tier a player chooses between. | `game-spec.md` 9.10 |
