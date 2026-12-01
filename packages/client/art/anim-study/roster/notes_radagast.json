@@ -1,0 +1,4 @@
+{
+  "a": { "name": "Berserker", "idle": "A low, wide battle stance, bouncing on his toes, the staff gripped high and the bird on his fist held out at the foe like a falconer's, ready to loose.", "victory": "Staff and bird flung wide in a roar that shakes him, then the staff slammed twice on the ground before him, and raised high." },
+  "b": { "name": "Bird-tongue", "idle": "Twitchy and birdlike, hopping from foot to foot, pecking and cocking his head, chattering to the bird on his fist as he rocks on his staff.", "victory": "A jig from foot to foot, the staff waved round overhead and the bird tossed up off his fist and caught, ending in a grin with staff and bird held up." }
+}
