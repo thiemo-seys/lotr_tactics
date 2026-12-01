@@ -273,7 +273,7 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Pawn | A placeholder shape drawn for a unit, monster or summon whose model is missing or still loading. | `viewer-spec.md` 4 |
 | Livery | The colour a unit's, monster's or summon's `team` material is painted, the same on both sides: a unit's faction's or its own, a monster's its own, and a summon's its faction's. | `viewer-spec.md` 4 |
 | Call to arms | The short brass call the play page's music plays as the calm music gives way to the person's own fight, leading into the battle music. The fanfare is only the end-of-game sound for 1st place. | `game-spec.md` 12 |
-| Victor (results) | In a Defeat's results, the unit shown as having beaten the person: the strongest the other side has left standing, by cost, then star level, then the first. | `game-spec.md` 12 |
+| Victor (results) | In a Defeat's results, the unit shown as having beaten the person: the other side's strongest survivor, by cost, then star level, then the first in action-slot order. Summons aren't survivors, so a win with only summons alive shows none. | `game-spec.md` 12 |
 
 ---
 
