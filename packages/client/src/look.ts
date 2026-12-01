@@ -554,7 +554,7 @@ export const STAR_UP = {
   stagger: 0.25,
   colours: { 2: 0xdfe6ee, 3: 0xf3d27a },
   shards: { 2: 11, 3: 18, delay: 0.12, seconds: { 2: 0.4, 3: 0.5 }, arc: [0.9, 1.7], wander: 0.6, spread: 0.32, rise: 0.6, size: [0.055, 0.11], below: 1.5 },
-  brace: { at: 0.32, seconds: 0.24, squash: 0.14, glow: 0.6 },
+  brace: { at: 0.32, seconds: 0.24, squash: 0.14, glow: 0.4 },
   swap: 0.6,
   spring: { 2: { from: 0.14, up: 0.14 }, 3: { from: 0, up: 0.18 }, seconds: 0.45 },
   glow: { 2: 1.1, 3: 1, seconds: 0.45 },
