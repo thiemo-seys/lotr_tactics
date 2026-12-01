@@ -256,6 +256,39 @@ describe('playing star-ups', () => {
     expect(starUps.bellsInto(bells, 43)).toEqual([]);
   });
 
+  it('holds the merges on the bench made as the fight phase ends with those on the board, so the board plays first', () => {
+    const starUps = new StarUps();
+    const planned = view(0, { 2: unit(1, 'gimli') }, { 0: unit(3, 'gimli'), 1: unit(4, 'gimli'), 2: unit(5, 'sam'), 3: unit(6, 'sam'), 4: unit(7, 'sam') });
+    starUps.see(planned, 0, PLANNING);
+    const merged = view(0, { 2: unit(1, 'gimli', 2) }, { 2: unit(5, 'sam', 2) });
+    starUps.see(merged, 30, FIGHT);
+    expect(starUps.list).toEqual([]);
+    starUps.see(merged, 30, PLANNING);
+    expect(starUps.list.map((s) => [s.id, s.start, s.calm])).toEqual([
+      [1, 30, false],
+      [5, 30 + STAR_UP.stagger, false],
+    ]);
+  });
+
+  it('rings the bell of a merge whose kept copy merges again before it rings, at once', () => {
+    const starUps = new StarUps();
+    const bells: Star[] = [];
+    const views = [
+      view(0, { 0: unit(1, 'gimli') }, { 0: unit(2, 'gimli'), 1: unit(3, 'gimli', 2), 2: unit(4, 'gimli', 2) }),
+      view(0, { 0: unit(1, 'gimli', 2) }, { 1: unit(3, 'gimli', 2), 2: unit(4, 'gimli', 2) }),
+      view(0, { 0: unit(1, 'gimli', 3) }, {}),
+    ];
+    views.forEach((v, i) => {
+      starUps.hear(v);
+      starUps.see(v, i * 0.1, PLANNING);
+    });
+    expect(starUps.bellsInto(bells, 0.25)).toEqual([2]);
+    const three = starUps.of(1)!;
+    expect(starUps.bellsInto(bells, three.start + bellAt(three) - 0.01)).toEqual([]);
+    expect(starUps.bellsInto(bells, three.start + bellAt(three) + 0.001)).toEqual([3]);
+    expect(starUps.bellsInto(bells, 10)).toEqual([]);
+  });
+
   it('starts star-ups found by views one after another 0.25 s apart too', () => {
     const starUps = new StarUps();
     starUps.see(view(0, {}, { 0: unit(1, 'gimli'), 1: unit(2, 'gimli'), 2: unit(3, 'sam'), 3: unit(4, 'sam') }), 0, PLANNING);
