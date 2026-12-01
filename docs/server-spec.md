@@ -223,7 +223,7 @@ interface SeatView {
 ```
 
 - Anything the client sends that isn't allowed gets `refused` with a reason, and changes nothing. Examples: a message that doesn't match `ClientMessage`, an unknown code, a full or started lobby, `start` from someone who isn't the lobby host, or an action the game refuses.
-- `act` is refused outside the `council` and `planning` steps, and from seats that are out.
+- `act` is refused in the `over` step and from seats that are out. In a fight step the game's rules allow only shopping, the bench and the player's items, and refuse anything that touches the board (section 5.1, `game-spec.md` section 9.4).
 - After `joined`, the server sends `lobby`. Once the game has started, it also sends `state`, and during a fight step, the `round` first. A person who rejoins mid-fight can therefore play the fight from the start.
 - `left` is sent after `leave`, when the lobby closes, and when the same seat rejoins from another connection.
 
@@ -289,7 +289,7 @@ The play page (`game-spec.md` section 12) talks to a `Connection`. The connectio
 **Match**
 - Steps and their timers with a fake `Host`: a Council turn, planning, the fight step, and the next round.
 - Planning ends early when every connected person is Ready, and not when nobody is connected.
-- Actions are refused during a fight step.
+- During a fight step, shopping and actions on the bench are allowed, and actions that touch the board are refused.
 - Bots act for empty seats and for disconnected people, and stop when the person rejoins.
 - Once every person is out, the game finishes at once with places 1 to 8 given out.
 - A match with one person who is always Ready plays to the end.

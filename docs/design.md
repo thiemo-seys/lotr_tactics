@@ -273,7 +273,7 @@ A combined item gives the stats of both its components, plus its effect.
 
 ### Smith's Tongs
 
-The smith's tool for taking items back off a unit, so a player who keeps an early carry for its traits can move its items to the carry they find later. All numbers are *(placeholder)*.
+The smith's tool for taking items back off a unit, so a player who keeps an early unit for its traits can move its items to a stronger unit they find later. All numbers are *(placeholder)*.
 
 - **Getting them:** each player starts with 1, and every living player gets 1 more in the loot of the 4-7 PvE round (section 9).
 - **Using them:** a Smith's Tongs used on one of the player's units takes off every item the unit holds and gives them back to the player, in the order the unit held them, as selling it would. The unit stays where it is. Combined items come off whole, a lone component as a component, and a Ring of Power like any other item. The One Ring stays on its bearer: it takes no item slot, and its holder can already move it.
