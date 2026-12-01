@@ -1,0 +1,4 @@
+{
+  "a": { "name": "Berserker", "idle": "A low, wide crouch, bouncing on his toes, the walking axe cocked out by his shoulder and circling, Durin's standard planted in his other hand, his head darting from foe to foe.", "victory": "A roar that shakes him, the standard heaved up and the axe flung wide, then the standard driven into the ground twice with a stamp, and the axe thrust up high." },
+  "b": { "name": "Lord of Moria", "idle": "Rallying his kin: the axe pointed at the foe, a look back over his shoulder beckoning them on, then the standard heaved up and thumped down with a stamp and a nod.", "victory": "The standard heaved up and waved high from side to side, the axe raised with it, then planted with a stamp, and a deep, courtly bow with the axe swept out wide: at your service." }
+}

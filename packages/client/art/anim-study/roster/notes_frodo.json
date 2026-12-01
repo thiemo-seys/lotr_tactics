@@ -1,0 +1,4 @@
+{
+  "a": { "name": "Berserker", "idle": "Crouched low and wide, bouncing on his big feet, Sting cocked by his head and his free hand up before him, his head darting from foe to foe.", "victory": "Arms flung wide in a roar that shakes him, then Sting slashed down across him and backhanded up and out, and thrust up high." },
+  "b": { "name": "Ring-bearer", "idle": "Wary and crouched, Sting held out, he snaps a look over each shoulder, hunches over the Ring with his hand at his chest, then lifts Sting before his eyes to see whether it glows.", "victory": "Sting raised to the light, then his hand closes on the Ring and he hunches over it, trembling, before he throws it off, head back, Sting thrust high and his fist on his heart." }
+}

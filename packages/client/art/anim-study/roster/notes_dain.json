@@ -1,0 +1,4 @@
+{
+  "a": { "name": "Berserker", "idle": "A low, wide crouch, bouncing on his iron-shod toes, the hammer cocked in both hands with its head high over his left shoulder, his head darting from foe to foe.", "victory": "The hammer heaved up in one fist and the other flung wide in a roar that shakes him, then the haft beaten twice on the iron plate of his forearm, and the hammer thrust up high." },
+  "b": { "name": "Ironfoot", "idle": "Pawing the ground like a boar, a stamp of each iron-shod foot, the hammer hefted twice in his hands, then his neck cracked to one side and the other.", "victory": "His head drawn back and a headbutt with the body thrown in behind it, a shake of the head, then the hammer slung on his shoulder, a fist on his hip, and a laugh with his head thrown back." }
+}
