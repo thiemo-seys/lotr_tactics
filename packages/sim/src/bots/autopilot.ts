@@ -2,6 +2,7 @@
 // seat, picking in Council turns and planning in an order that starts one seat later each round.
 // The server runs the seats nobody plays; the balance runner and tests run every seat.
 
+import { BOT, type BotTuning } from '../data/bots.js';
 import { createGame, type Game, type GameState, type RoundReport } from '../game/game.js';
 import { Bot } from './bot.js';
 
@@ -13,11 +14,13 @@ export class Autopilot {
   /** Planning phases so far, so bots take turns at planning first. */
   private plannings = 0;
 
+  /** `tuning` gives each seat's bot the numbers it plays by, `BOT` unless a balance run compares others. */
   constructor(
     private readonly game: Game,
     seed: number,
+    tuning: (seat: number) => BotTuning = () => BOT,
   ) {
-    this.bots = Array.from({ length: game.state.players.length }, (_, seat) => new Bot(seat, seed));
+    this.bots = Array.from({ length: game.state.players.length }, (_, seat) => new Bot(seat, seed, tuning(seat)));
   }
 
   /**
@@ -66,14 +69,18 @@ export class Autopilot {
   }
 }
 
-/** Plays a whole game with a bot in every seat, showing `afterPlanning` the state each round as `playUntil` does. */
+/**
+ * Plays a whole game with a bot in every seat, showing `afterPlanning` the state each round as
+ * `playUntil` does, with each seat's numbers from `tuning` if given.
+ */
 export function playBotGame(
   seed: number,
   players = 8,
   afterPlanning?: (state: GameState) => void,
+  tuning?: (seat: number) => BotTuning,
 ): { game: Game; bots: readonly Bot[]; reports: RoundReport[] } {
   const game = createGame({ seed, players });
-  const autopilot = new Autopilot(game, seed);
+  const autopilot = new Autopilot(game, seed, tuning);
   const reports = autopilot.playUntil(undefined, afterPlanning);
   return { game, bots: autopilot.bots, reports };
 }

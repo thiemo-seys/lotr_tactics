@@ -46,6 +46,11 @@ export const BOT = {
   /** How much a Ring of Power adds to a Council option's score. */
   ringOfPowerWant: 40,
   /**
+   * A bot uses Smith's Tongs on a unit holding at least this many items that they no longer suit.
+   * More than a unit can hold (3) and it never uses them.
+   */
+  tongsMinItems: 2,
+  /**
    * The unit each component and Ring of Power goes to. A combined item goes where its first
    * component would; a ring goes to a unit of its kin first.
    */
@@ -63,3 +68,6 @@ export const BOT = {
     'ring-of-the-nine': 'attacker',
   } as Readonly<Record<ComponentId | RingOfPowerId, ItemRole>>,
 } as const;
+
+/** The numbers a bot plays by. */
+export type BotTuning = typeof BOT;

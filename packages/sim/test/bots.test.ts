@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { Autopilot, playBotGame } from '../src/bots/autopilot.js';
 import { Bot } from '../src/bots/bot.js';
-import { UNITS } from '../src/data/units.js';
+import type { ItemId } from '../src/data/items.js';
+import { UNITS, type UnitId } from '../src/data/units.js';
 import { createGame, type Game } from '../src/game/game.js';
-import { boardPlace } from '../src/game/places.js';
+import { boardPlace, ownedUnits } from '../src/game/places.js';
 import { copiesIn } from '../src/game/pool.js';
 import { playerOf, poolOf, skipTo } from './fixtures.js';
 
@@ -113,6 +114,94 @@ describe('bots', () => {
     expect(itemsOf('saruman')).toEqual(['star-of-elendil']);
     expect(itemsOf('legolas')).toEqual([]);
     expect(me.items).toEqual([]);
+  });
+
+  describe("use Smith's Tongs (section 11)", () => {
+    /**
+     * Seat 0 of a 2-player game at 2-1, level 4, with Legolas, Gimli, Saruman and Aragorn (its
+     * attacker, with Captain as a focus trait) and any other units on its bench, holding the given
+     * items, and the given number of Smith's Tongs.
+     */
+    function setup(tongs: number, held: Partial<Record<UnitId, ItemId[]>>, extra: UnitId[] = []) {
+      const { game, bots } = botsUntil(6, 2, 1, 2);
+      const me = playerOf(game, 0);
+      const pool = poolOf(game);
+      me.returnEverything();
+      me.level = 4;
+      me.tongs = tongs;
+      for (const [slot, id] of (['legolas', 'gimli', 'saruman', 'aragorn', ...extra] as const).entries()) {
+        pool.take(id, copiesIn(1));
+        me.bench[slot] = { id: 500 + slot, unitId: id, star: 1, items: [...(held[id] ?? [])] };
+      }
+      const itemsOf = (id: UnitId) => ownedUnits(me).find((o) => o.unit.unitId === id)!.unit.items;
+      const onBench = (id: UnitId) => ownedUnits(me).some((o) => o.unit.unitId === id && 'bench' in o.place);
+      return { game, bot: bots[0]!, me, itemsOf, onBench };
+    }
+
+    it('take the items off a board unit its first item no longer suits and give them to the unit they go to now', () => {
+      const { game, bot, me, itemsOf } = setup(2, { legolas: ['black-arrow', 'blade'] });
+      bot.plan(game);
+      expect(bot.focus).toContain('captain');
+      // Blades go to the attacker, Aragorn, not Legolas.
+      expect(itemsOf('aragorn')).toEqual(['black-arrow', 'blade']);
+      expect(itemsOf('legolas')).toEqual([]);
+      expect(me.items).toEqual([]);
+      expect(me.tongs).toBe(1);
+    });
+
+    it('move a ring to its kin, and give its other items back by role', () => {
+      const { game, bot, me, itemsOf } = setup(1, { aragorn: ['narya', 'blade'] });
+      bot.plan(game);
+      // Narya prefers an Elf or Istari; the Blade still goes to the attacker.
+      expect(itemsOf('aragorn')).toEqual(['blade']);
+      expect([...itemsOf('legolas'), ...itemsOf('saruman')]).toEqual(['narya']);
+      expect(me.tongs).toBe(0);
+    });
+
+    it('take the items off a bench unit', () => {
+      // With Sam too, Saruman is left on the bench.
+      const { game, bot, me, itemsOf, onBench } = setup(1, { saruman: ['orcrist', 'bow'] }, ['sam']);
+      bot.plan(game);
+      expect(onBench('saruman')).toBe(true);
+      expect(itemsOf('saruman')).toEqual([]);
+      // Orcrist (Blade + Mail) and the Bow go to the attacker.
+      expect(itemsOf('aragorn')).toEqual(['orcrist', 'bow']);
+      expect(me.tongs).toBe(0);
+    });
+
+    it('keep them for a unit holding fewer items, one its items suit, and one whose items have nowhere better to go', () => {
+      const { game, bot, me, itemsOf } = setup(1, {
+        // One item only.
+        legolas: ['black-arrow'],
+        // The attacker's own items, and the tank's: both suit their holders.
+        aragorn: ['anduril', 'sting', 'herugrim'],
+        gimli: ['mithril-shirt', 'phial'],
+        // Blades belong with the attacker, but he is full.
+        saruman: ['glamdring', 'blade'],
+      });
+      bot.plan(game);
+      expect(me.tongs).toBe(1);
+      expect(itemsOf('legolas')).toEqual(['black-arrow']);
+      expect(itemsOf('aragorn')).toEqual(['anduril', 'sting', 'herugrim']);
+      expect(itemsOf('gimli')).toEqual(['mithril-shirt', 'phial']);
+      expect(itemsOf('saruman')).toEqual(['glamdring', 'blade']);
+    });
+
+    it('use at most one a round, on a board unit before a bench unit', () => {
+      const { game, bot, me, itemsOf, onBench } = setup(2, { legolas: ['black-arrow', 'blade'], saruman: ['orcrist', 'bow'] }, ['sam']);
+      bot.plan(game);
+      expect(onBench('saruman')).toBe(true);
+      expect(me.tongs).toBe(1);
+      expect(itemsOf('legolas')).toEqual([]);
+      expect(itemsOf('aragorn')).toEqual(['black-arrow', 'blade']);
+      expect(itemsOf('saruman')).toEqual(['orcrist', 'bow']);
+    });
+
+    it('do nothing without them', () => {
+      const { game, bot, itemsOf } = setup(0, { legolas: ['black-arrow', 'blade'] });
+      bot.plan(game);
+      expect(itemsOf('legolas')).toEqual(['black-arrow', 'blade']);
+    });
   });
 
   it('use items in whole games', () => {
