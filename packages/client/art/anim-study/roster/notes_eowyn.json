@@ -1,0 +1,4 @@
+{
+  "a": { "name": "Berserker", "idle": "A low, wide crouch, bouncing on her toes, the sword cocked by her head and the shield up, eyes darting.", "victory": "Arms flung wide in a cry that shakes her, then the sword beaten twice on the shield and raised." },
+  "b": { "name": "Shieldmaiden", "idle": "A duellist's guard behind the shield, rocking forward and back over her front foot, the sword's point circling at the foe's face.", "victory": "The sword raised before her face in salute, swept round in a great circle at her side, then a stamp forward and the sword thrust high, head thrown back." }
+}

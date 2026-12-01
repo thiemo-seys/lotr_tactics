@@ -1,0 +1,4 @@
+{
+  "a": { "name": "Berserker", "idle": "A low, wide crouch, bouncing, the Morgul-knife cocked by its hood and the claw up before it, the hood darting from foe to foe.", "victory": "Arms flung wide in a shriek that shakes it, then the knife struck twice across its forearm and raised." },
+  "b": { "name": "Hunter", "idle": "Hunched low and swaying, the hood thrust out and casting about for the scent in quick jerks, the claw groping ahead and snapping shut, the knife twitching low.", "victory": "Rears up to its full height, arms spread like black wings, and shrieks; then stoops and stabs the knife down at the fallen, the claw clenched, and looms there." }
+}

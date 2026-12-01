@@ -1,0 +1,4 @@
+{
+  "a": { "name": "Berserker", "idle": "A low, wide crouch, bouncing on his toes, the bow up before him and an arrow on the string, the draw eased and tugged with each bounce, eyes darting.", "victory": "Arms flung wide in a roar that shakes him, bow in one fist and arrow in the other, then the bow thrust up twice with a stamp and held high." },
+  "b": { "name": "Ranger", "idle": "Crouched in ambush at full draw, the aim snapping from foe to foe and held on each, the head turning a beat ahead of the bow.", "victory": "Rises and looks back over his shoulder, thrusting the arrow up to signal his men, then turns to the field with the bow and the arrow raised high and wide." }
+}
