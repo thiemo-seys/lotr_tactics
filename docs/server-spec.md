@@ -161,6 +161,7 @@ interface StepView {
 type PublicPlayer = Omit<PlayerView, 'shop' | 'shopLocked' | 'xp' | 'giftOffer' | 'giftRerolled'>;
 ```
 
+- The rest of a `PlayerView` is public: everyone sees each player's board, bench, items and how many Smith's Tongs they have (`tongs`, `game-spec.md` section 7.7).
 - A round is sent as a `RoundRecord`. This is a `RoundReport` whose fight results leave out their events, which are long and can be replayed from the input. A client replays a fight with `createCombat(fight.input)`.
 - `ms` counts from when the message was sent, so clients don't need clocks that agree with the server.
 
@@ -294,7 +295,7 @@ The play page (`game-spec.md` section 12) talks to a `Connection`. The connectio
 - A match with one person who is always Ready plays to the end.
 
 **Views**
-- A view hides other players' shops, shop locks, XP and Gift offers, the pool and the seed.
+- A view hides other players' shops, shop locks, XP and Gift offers, the pool and the seed, and shows their items and Smith's Tongs.
 - Round records leave out events, and replaying a fight's input gives the recorded result.
 
 **Lobbies and protocol**

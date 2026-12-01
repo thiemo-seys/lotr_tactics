@@ -262,7 +262,7 @@ A combined item gives the stats of both its components, plus its effect.
 - Each player starts with a component, and PvE rounds and the Council of Elrond give more (section 9). A player keeps them until they give them to a unit.
 - A unit holds up to 3 items. Giving a component to a unit that already holds a lone component combines the two into the recipe's item, so a unit never holds more than one lone component.
 - During planning, and while the fights play, two components the player holds can also be combined into the recipe's item before giving it to a unit.
-- Items can't be taken off a unit. Selling the unit gives its items back to the player.
+- Items can't be taken off a unit, except with Smith's Tongs (below). Selling the unit gives its items back to the player too.
 - When copies merge, the merged unit gets their items. Any beyond 3 go back to the player.
 - Units on the bench keep their items; only units on the board fight with them.
 - Summons and PvE monsters carry no items.
@@ -270,6 +270,16 @@ A combined item gives the stats of both its components, plus its effect.
 - Item numbers don't scale with Ability Power or star level.
 - An eliminated player's items are lost.
 - Rings of Power (section 9) are items too, with a few rules of their own.
+
+### Smith's Tongs
+
+The smith's tool for taking items back off a unit, so a player who keeps an early carry for its traits can move its items to the carry they find later. All numbers are *(placeholder)*.
+
+- **Getting them:** each player starts with 1, and every living player gets 1 more in the loot of the 4-7 PvE round (section 9).
+- **Using them:** a Smith's Tongs used on one of the player's units takes off every item the unit holds and gives them back to the player, in the order the unit held them, as selling it would. The unit stays where it is. Combined items come off whole, a lone component as a component, and a Ring of Power like any other item. The One Ring stays on its bearer: it takes no item slot, and its holder can already move it.
+- **When:** whenever the player could give that unit an item: on the board or the bench during planning, and only on the bench while the fights play (section 8, Shop).
+- Each use spends one. A unit that holds no items can't be chosen, so none is wasted.
+- Smith's Tongs aren't items: they take no item slot, never combine, and do nothing until used. A player can have any number. An eliminated player's are lost.
 
 ---
 
@@ -388,8 +398,8 @@ All numbers are *(placeholder)*.
 - A reroll costs 2 gold.
 - Buying a third copy merges it immediately, even if the bench is full.
 - A unit gained with no room on the bench, from the Council of Elrond or a Gift, waits for room instead of being lost: it goes to the bench as soon as a bench slot frees up, or merges as soon as the player owns two copies. Units waiting for room don't fight and can't be moved or sold.
-- **During fights**, as in TFT, players can still buy, reroll, buy XP, lock the shop, and use their bench and items: move and sell bench units, give items to them and combine components. The board stays as it fought: board units can't be moved, sold or given items until the fight ends. Copies on the bench still merge at once, but copies on the board wait: a purchase that would merge with a copy on the board stays on the bench until the fight ends, and the merge happens then. With a full bench, such a purchase isn't allowed. Gifts and the One Ring wait for planning. A player the fight knocks out can shop too, and is out once it ends.
-- The gold a fight earns (win and streak gold, PvE loot and the Seven's gold) and PvE loot items arrive when the fights end, so they can't be spent during the fight that earns them, and they count towards the next round's interest.
+- **During fights**, as in TFT, players can still buy, reroll, buy XP, lock the shop, and use their bench and items: move and sell bench units, give items to them or take their items off with Smith's Tongs, and combine components. The board stays as it fought: board units can't be moved, sold, given items or have their items taken off until the fight ends. Copies on the bench still merge at once, but copies on the board wait: a purchase that would merge with a copy on the board stays on the bench until the fight ends, and the merge happens then. With a full bench, such a purchase isn't allowed. Gifts and the One Ring wait for planning. A player the fight knocks out can shop too, and is out once it ends.
+- The gold a fight earns (win and streak gold, PvE loot and the Seven's gold) and PvE loot items and Smith's Tongs arrive when the fights end, so they can't be spent during the fight that earns them, and they count towards the next round's interest.
 
 ### Levels
 
@@ -430,7 +440,7 @@ With 5–8 units per cost tier (TFT has about 13), a specific unit appears in th
 
 **Stage 1:**
 
-- Before 1-1, each player is given a random 1-cost unit and a random item component.
+- Before 1-1, each player is given a random 1-cost unit, a random item component and a Smith's Tongs (section 6).
 - 1-1 to 1-3: PvE. The game opens straight on 1-1's planning, with the starting unit, a shop and the first income, so there is no round spent only placing the starting unit.
 
 **Stage 2 onwards** (7 rounds per stage):
@@ -549,7 +559,7 @@ An item family with the One Ring at the top. All numbers are *(placeholder)*.
 
 - **Arrival:** from the 2-4 Council of Elrond on, two options at each Council carry a Ring of Power instead of an item component. Each is drawn at random from the rings left, so a ring with more copies left comes up more often.
 - **Copies:** each of the Three once, 7 Rings of the Seven and 9 Rings of the Nine. A ring nobody picks at a Council, or that an eliminated player had, can come up again.
-- **Wearing:** a Ring of Power is an item. The player gives it to a unit, where it takes one of the 3 item slots and stays like any other item (section 6). It never combines. A unit can wear only one Ring of Power; the One Ring doesn't count, as it takes no item slot.
+- **Wearing:** a Ring of Power is an item. The player gives it to a unit, where it takes one of the 3 item slots and stays like any other item, until the unit is sold or Smith's Tongs take it off (section 6). It never combines. A unit can wear only one Ring of Power; the One Ring doesn't count, as it takes no item slot.
 - **Kin:** the Three are 50% stronger on an Elf or an Istari, and the Seven give double on a Dwarf.
 
 | Ring | Family | Effect |
@@ -573,7 +583,7 @@ An item family with the One Ring at the top. All numbers are *(placeholder)*.
 | 5-7 | Mûmak |
 | 6-7 onwards | The Balrog, stronger each time |
 
-PvE rounds drop item components and gold.
+PvE rounds drop item components and gold, and 4-7 a Smith's Tongs too (section 6).
 
 ### Player HP and damage
 
