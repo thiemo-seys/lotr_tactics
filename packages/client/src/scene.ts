@@ -23,7 +23,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DObject, CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
 import { loadArena } from './arena.js';
-import { CLIPS, fightFacing, fightPoseInto, newPose, planningPoseInto, sinkDelay, type ClipLengths, type ClipSet, type PoseBuffer } from './animation.js';
+import { CLIPS, fightFacing, fightPoseInto, labelLift, newPose, planningPoseInto, sinkDelay, type ClipLengths, type ClipSet, type PoseBuffer } from './animation.js';
 import { benchToWorld, hexToWorld, type Point } from './layout.js';
 import { ModelSwaps, Redraws } from './drawing.js';
 import type { PlanningRing } from './flow.js';
@@ -1107,8 +1107,7 @@ export class FightScene {
         animator.pose(pose);
         // A winner's label rises as `victory` fades in, ahead of the weapon it raises, if it doesn't
         // clear it already, and comes down as idle fades in over it.
-        if (pose.clip === 'victory') labelHeight += body.labelRise * pose.weight;
-        else if (pose.fromClip === 'victory') labelHeight += body.labelRise * (1 - pose.weight);
+        labelHeight += labelLift(pose, body.labelRise);
       }
       view.label.position.y = labelHeight;
 

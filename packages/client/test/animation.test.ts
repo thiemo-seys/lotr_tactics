@@ -10,7 +10,7 @@ import {
   type Star,
 } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
-import { CLIPS, FADE_TICKS, VICTORY_GAP_TICKS, VICTORY_HOLD_TICKS, VICTORY_STAGGER_TICKS, clipsNeeded, fightFacing, fightPose, planningPose, sinkDelay, victoryGap, type ClipLengths, type ClipName, type Pose } from '../src/animation.js';
+import { CLIPS, FADE_TICKS, VICTORY_GAP_TICKS, VICTORY_HOLD_TICKS, VICTORY_STAGGER_TICKS, clipsNeeded, fightFacing, fightPose, fightPoseInto, labelLift, newPose, planningPose, sinkDelay, victoryGap, type ClipLengths, type ClipName, type Pose } from '../src/animation.js';
 import { Effects } from '../src/effects.js';
 import { EFFECTS } from '../src/look.js';
 import { PRESETS } from '../src/boards.js';
@@ -918,6 +918,22 @@ describe('victory', () => {
     // And again on 1059.
     expectPlaying(pose(p, 2, 1058), 'idle', idle(1058));
     expectPlaying(pose(p, 2, 1062), 'victory', 3 / 30);
+  });
+
+  it('lifts the label as victory fades in and while it plays, and lets it down as idle fades in over it', () => {
+    const p = sauronSweeps();
+    const lift = (t: number): number => labelLift(fightPoseInto(newPose(), p, 2, LENGTHS, t), 0.6);
+    // Fading in over the attack at 406, a third of the way.
+    expect(lift(406)).toBeCloseTo(0.2, 9);
+    // Held at 455.5, all of it; idle a third of the way in at 457, two thirds of it; none once idle plays.
+    expect(lift(455.5)).toBeCloseTo(0.6, 9);
+    expect(lift(457)).toBeCloseTo(0.4, 9);
+    expect(lift(460)).toBe(0);
+    // Rising again as the victory comes back over idle on 732.
+    expect(lift(733)).toBeCloseTo(0.2, 9);
+    expect(lift(740)).toBeCloseTo(0.6, 9);
+    // Nobody else's label is lifted: the dead Gimli's.
+    expect(labelLift(fightPoseInto(newPose(), p, 1, LENGTHS, 500), 0.6)).toBe(0);
   });
 
   it('comes back at a different time for each winner', () => {

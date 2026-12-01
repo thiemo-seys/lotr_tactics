@@ -141,6 +141,17 @@ export function fightPoseInto(
 }
 
 /**
+ * How far a winner's label is lifted, of `rise`, the most it needs to clear its victory pose
+ * (stars.ts, victoryRise): all of it as `victory` fades in and while it plays, and the rest of it as
+ * `idle` fades in over it.
+ */
+export function labelLift(pose: PoseBuffer, rise: number): number {
+  if (pose.clip === 'victory') return rise * pose.weight;
+  if (pose.fromClip === 'victory') return rise * (1 - pose.weight);
+  return 0;
+}
+
+/**
  * How long after its death a unit breaks into shards, in seconds, for Effects.shardsShare: halfway
  * through its death clip, or at once for a model or pawn without one.
  */
