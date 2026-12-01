@@ -37,6 +37,8 @@ export type Action =
   | { readonly type: 'equip'; readonly item: number; readonly to: Place }
   /** Combines the player's component at `item` with the one at `with`, whose place the combined item takes. */
   | { readonly type: 'combine'; readonly item: number; readonly with: number }
+  /** Spends a Smith's Tongs to take every item off the unit at `from`. */
+  | { readonly type: 'removeItems'; readonly from: Place }
   /** Takes the Gift at this index of the player's offer. */
   | { readonly type: 'gift'; readonly option: number }
   | { readonly type: 'rerollGifts' }
@@ -164,8 +166,8 @@ class GameImpl implements Game, GameState {
   readonly players: Player[];
   private readonly rng: Rng;
   private nextUnitId = 0;
-  /** Gold and items the fights earned, paid when the fight phase ends (section 9.4). */
-  private earned: { readonly player: Player; win: number; streak: number; loot: number; rings: number; readonly items: ItemId[] }[] = [];
+  /** Gold, items and Smith's Tongs the fights earned, paid when the fight phase ends (section 9.4). */
+  private earned: { readonly player: Player; win: number; streak: number; loot: number; rings: number; readonly items: ItemId[]; tongs: number }[] = [];
   /** The players this round's fights knocked out, best place first, placed when the fight phase ends (section 9.9). */
   private knockedOut: Player[] = [];
 
@@ -215,6 +217,8 @@ class GameImpl implements Game, GameState {
         return player.equip(action.item, action.to);
       case 'combine':
         return player.combineItems(action.item, action.with);
+      case 'removeItems':
+        return player.removeItems(action.from);
       case 'gift':
         return player.pickGift(action.option);
       case 'rerollGifts':
@@ -261,8 +265,8 @@ class GameImpl implements Game, GameState {
   }
 
   /**
-   * Ends the fight phase: the merges that waited for the board are made, the fights' gold and loot
-   * are paid, the players they knocked out are placed, and the next round starts, unless the game
+   * Ends the fight phase: the merges that waited for the board are made, the fights' gold, loot and
+   * Smith's Tongs are paid, the players they knocked out are placed, and the next round starts, unless the game
    * is over.
    */
   private endFights(): void {
@@ -273,9 +277,10 @@ class GameImpl implements Game, GameState {
   }
 
   private payEarnings(): void {
-    for (const { player, win, streak, loot, rings, items } of this.earned) {
+    for (const { player, win, streak, loot, rings, items, tongs } of this.earned) {
       player.gold += win + streak + loot + rings;
       player.items.push(...items);
+      player.tongs += tongs;
     }
     this.earned = [];
   }
@@ -284,7 +289,7 @@ class GameImpl implements Game, GameState {
   private earnings(player: Player): GameImpl['earned'][number] {
     let entry = this.earned.find((e) => e.player === player);
     if (entry === undefined) {
-      entry = { player, win: 0, streak: 0, loot: 0, rings: 0, items: [] };
+      entry = { player, win: 0, streak: 0, loot: 0, rings: 0, items: [], tongs: 0 };
       this.earned.push(entry);
     }
     return entry;
@@ -324,12 +329,13 @@ class GameImpl implements Game, GameState {
     if (tier !== undefined) for (const player of this.living()) player.offerGifts(tier);
   }
 
-  /** Each player, in seat order, gets a random 1★ unit and component (section 9.1). */
+  /** Each player, in seat order, gets a random 1★ unit and component, and the kit's Smith's Tongs, which draw nothing (section 9.1). */
   private giveStartingKits(): void {
     for (const player of this.players) {
       const costs = STARTING_KIT.costs.filter((cost) => this.pool.countOfCost(cost) > 0);
       if (costs.length > 0) player.gain(this.pool.takeOfCost(costs[randomInt(this.rng, costs.length)]!, this.rng));
       for (let i = 0; i < STARTING_KIT.components; i++) player.items.push(COMPONENTS[randomInt(this.rng, COMPONENTS.length)]!);
+      player.tongs += STARTING_KIT.tongs;
     }
   }
 
@@ -483,6 +489,8 @@ class GameImpl implements Game, GameState {
         const earned = this.earnings(player);
         for (let i = 0; i < loot.components; i++) earned.items.push(COMPONENTS[randomInt(this.rng, COMPONENTS.length)]!);
         earned.loot += loot.gold;
+        // Smith's Tongs are fixed, and draw nothing.
+        earned.tongs += loot.tongs;
       }
     }
     for (const player of living.filter((p) => !p.eliminated)) this.earnings(player).rings += player.ringGold();
@@ -521,7 +529,7 @@ class GameImpl implements Game, GameState {
     const left = this.living().length - out.length;
     out.forEach((player, i) => {
       player.placement = left + 1 + i;
-      // Rings of Power go back to the supply; the other items are lost.
+      // Rings of Power go back to the supply; the other items and Smith's Tongs are lost.
       for (const id of player.ringsOfPower()) this.ringSupply.putBack(id);
       player.returnEverything();
       this.ring.holderOut(player.seat);

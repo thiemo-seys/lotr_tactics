@@ -16,10 +16,14 @@ export const STAGE_DAMAGE: readonly number[] = [0, 2, 5, 8, 10, 12, 17];
 /** Damage for each surviving enemy unit at 1★, 2★ and 3★. */
 export const SURVIVOR_DAMAGE = [1, 2, 3] as const;
 
-/** What each player starts the game with: a random 1★ unit of one of these costs and random item components (game-spec.md section 9.1). */
+/**
+ * What each player starts the game with: a random 1★ unit of one of these costs, random item
+ * components and Smith's Tongs, which draw nothing (game-spec.md sections 7.7 and 9.1).
+ */
 export const STARTING_KIT = {
   costs: [1] as readonly Cost[],
   components: 1,
+  tongs: 1,
 } as const;
 
 export const COUNCIL = {

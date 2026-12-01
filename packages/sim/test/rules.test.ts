@@ -32,6 +32,7 @@ function view(changes: Partial<PlayerView> = {}): PlayerView {
     shop: ['sam', null, null, null, null],
     shopLocked: false,
     items: [],
+    tongs: 0,
     gifts: [],
     giftOffer: null,
     giftRerolled: false,
@@ -123,6 +124,30 @@ describe('checking actions', () => {
     expect(reason(p, { type: 'combine', item: 1, with: 1 })).toBe("An item can't combine with itself.");
     expect(reason(p, { type: 'combine', item: 0, with: 2 })).toBe('Only two components combine.');
     expect(reason(p, { type: 'combine', item: 3, with: 1 })).toBe('Only two components combine.');
+  });
+
+  it("takes items off with Smith's Tongs: the place's reasons where equip gives them, during a Council and once out", () => {
+    // game-spec 7.7, step 1, and the order settled there: in planning, Smith's Tongs, then the place, the unit and its items.
+    const p = view({ tongs: 1, board: board(owned(1, 'sam', ['blade']), owned(2, 'merry')) });
+    const sam = { col: 0, row: 0 };
+    const merry = { col: 1, row: 0 };
+    const removeItems = (from: unknown): Action => ({ type: 'removeItems', from: from as { bench: number } });
+    expect(reason(p, removeItems(sam))).toBe('ok');
+    expect(reason(p, removeItems({ bench: 9 }))).toBe('There is no such place.');
+    expect(reason(p, removeItems({ col: 7, row: 0 }))).toBe('There is no such place.');
+    expect(reason(p, removeItems(null))).toBe('There is no such place.');
+    expect(reason(p, removeItems(merry))).toBe('That unit holds no items.');
+    expect(reason({ ...p, tongs: 0 }, removeItems({ bench: 9 }))).toBe("You have no Smith's Tongs.");
+    // While the fights play, as for equip: the place first, so a board place is refused as fighting
+    // whatever else is wrong, then the checks of 7.7.
+    const fight: ActionContext = { ...PLANNING, phase: 'fight' };
+    expect(reason({ ...p, tongs: 0 }, removeItems(sam), fight)).toBe('Units on the board are fighting.');
+    expect(reason({ ...p, tongs: 0 }, removeItems({ bench: 9 }), fight)).toBe('There is no such place.');
+    expect(reason({ ...p, tongs: 0 }, removeItems({ bench: 0 }), fight)).toBe("You have no Smith's Tongs.");
+    expect(reason(p, removeItems({ bench: 0 }), fight)).toBe('There is no unit there.');
+    // The reasons every other action gives during a Council and for a player who is out.
+    expect(reason(p, removeItems(sam), { ...PLANNING, phase: 'council' })).toBe('Units can only be bought and moved during planning.');
+    expect(reason({ ...p, placement: 5 }, removeItems(sam))).toBe('That player is out of the game.');
   });
 
   it('picks and rerolls Gifts only from an offer, rerolling once', () => {

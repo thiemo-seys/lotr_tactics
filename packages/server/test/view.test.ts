@@ -13,7 +13,10 @@ describe('views', () => {
       expect(p).not.toHaveProperty('shop');
       expect(p).not.toHaveProperty('shopLocked');
       expect(p).not.toHaveProperty('xp');
+      // Everyone sees how many Smith's Tongs each player has (section 6; game-spec section 2).
+      expect(p.tongs).toBe(1);
     }
+    expect(view.me.tongs).toBe(1);
     expect(view.ring).toEqual({ state: 'waiting', holder: null, bearer: null, corruption: 0, hobbitFights: 0 });
     const json = JSON.stringify(view);
     expect(json).not.toContain('pool');

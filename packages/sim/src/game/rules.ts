@@ -56,6 +56,8 @@ export function checkAction(player: PlayerView, context: ActionContext, action: 
       return checkEquip(player, action.item, action.to);
     case 'combine':
       return checkCombine(player, action.item, action.with);
+    case 'removeItems':
+      return checkRemoveItems(player, action.from);
     case 'gift':
       return checkGift(player, action.option);
     case 'rerollGifts':
@@ -91,6 +93,9 @@ function checkDuringFights(player: PlayerView, action: Action): ActionResult {
       return onBench(action.to) ?? checkEquip(player, action.item, action.to);
     case 'combine':
       return checkCombine(player, action.item, action.with);
+    case 'removeItems':
+      // As for giving an item: the place first, then the checks of section 7.7.
+      return onBench(action.from) ?? checkRemoveItems(player, action.from);
     case 'gift':
     case 'rerollGifts':
     case 'ring':
@@ -191,6 +196,19 @@ export function checkCombine(player: PlayerView, item: number, other: number): A
   if (!isIndex(item, player.items.length) || !isIndex(other, player.items.length)) return fail('There is no such item.');
   if (item === other) return fail("An item can't combine with itself.");
   if (!isComponent(player.items[item]!) || !isComponent(player.items[other]!)) return fail('Only two components combine.');
+  return OK;
+}
+
+/**
+ * Smith's Tongs taking every item off a unit on the bench or the board (section 7.7): the player
+ * must have one, and the unit at the place must hold an item. The One Ring isn't one of its items.
+ */
+export function checkRemoveItems(player: PlayerView, from: Place): ActionResult {
+  if (player.tongs < 1) return fail("You have no Smith's Tongs.");
+  if (!isPlace(from)) return fail('There is no such place.');
+  const unit = unitAt(player, from);
+  if (unit === null) return fail('There is no unit there.');
+  if (unit.items.length === 0) return fail('That unit holds no items.');
   return OK;
 }
 

@@ -57,6 +57,7 @@ export function publicPlayer(p: PlayerView): PublicPlayer {
     board: [...p.board],
     waiting: [...p.waiting],
     items: [...p.items],
+    tongs: p.tongs,
     gifts: [...p.gifts],
     freeRerolls: p.freeRerolls,
     recentOpponents: [...p.recentOpponents],

@@ -210,7 +210,9 @@ Items are in `design.md` section 6 and `data/items.ts`.
 - Combined items and Rings of Power never combine. Off a unit, only two components the player holds combine, as above.
 - **Smith's Tongs:** the starting kit and the 4-7 loot add to the player's count (9.1, 9.7; `design.md` section 6). They aren't items: they take no item slot, never combine and can't be given to a unit. Getting them draws nothing from any generator.
 - **Taking items off** a unit on the bench or the board, during planning, or on the bench while the fights play (9.4), with the `removeItems` action:
-  1. The player must have a Smith's Tongs, or it fails with "You have no Smith's Tongs."; there must be a unit at the place, or it fails with "There is no unit there."; and the unit must hold an item, or it fails with "That unit holds no items.". The One Ring isn't one of a unit's items, so a bearer with no other item holds none.
+  1. The player must have a Smith's Tongs, or it fails with "You have no Smith's Tongs."; the place must be a bench slot or a board place, or it fails with "There is no such place."; there must be a unit at the place, or it fails with "There is no unit there."; and the unit must hold an item, or it fails with "That unit holds no items.". The One Ring isn't one of a unit's items, so a bearer with no other item holds none.
+     - **Refusals in that order**, the first that applies. While the fights play, the place is checked first, as for giving an item: a place that doesn't exist fails with "There is no such place." and a board place with "Units on the board are fighting." (9.4), whatever else is wrong; then the checks above.
+     - **Other refusals** give the reasons every other action gives: during a Council, "Units can only be bought and moved during planning."; for an eliminated player, "That player is out of the game.".
   2. Every item the unit holds goes to the end of the player's items, in the order it held them, as on selling (7.5): combined items whole, a lone component as a component, and Rings of Power like any other item.
   3. The player has one Smith's Tongs fewer. The unit keeps its place, its numeric id and the One Ring if it bears it (9.11).
 - Items move with their unit. Only selling the unit (7.5) or Smith's Tongs take them off.
@@ -313,7 +315,7 @@ During planning, living players act in any order: buy, sell, reroll, buy XP, loc
 ### 9.7 PvE rounds
 
 - Each PvE round has a fixed board of monsters (`data/pve.ts`). Monsters are units for the sim with no traits and no cost (9.8).
-- **Loot:** every living player gets the round's loot, whether they win or lose. Components are drawn evenly from the six with the game generator; Smith's Tongs (`loot.tongs` in `data/pve.ts`, 0 where the table shows none) draw nothing.
+- **Loot:** every living player gets the round's loot, whether they win or lose. Components are drawn evenly from the six with the game generator; Smith's Tongs (`loot.tongs` in `data/pve.ts`, a field every PvE round has, 0 where the table shows none) draw nothing.
 
   | Round | Monsters | Loot |
   |---|---|---|
