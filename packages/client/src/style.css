@@ -3103,7 +3103,7 @@ button.timer {
 }
 
 .unit-label .chip {
-  --size: 28px;
+  --size: 24px;
   pointer-events: auto;
 }
 
