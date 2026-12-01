@@ -816,8 +816,8 @@ export class FightScene {
   }
 
   /**
-   * Draws a frame, if it has something new to show: a fight whose display time has moved, planning
-   * units idling, or a change. Otherwise the canvas keeps the last one.
+   * Draws a frame, if it has something new to show: a fight whose pose time has moved, after its
+   * afterglow too, planning units idling, or a change. Otherwise the canvas keeps the last one.
    */
   render(): void {
     this.swapInModels();
@@ -994,7 +994,7 @@ export class FightScene {
       body.fade(unit.statuses.has('untargetable') ? UNTARGETABLE_OPACITY : 1);
       let labelHeight = body.labelHeight;
       if (animator !== null) {
-        // A big moment's hit-stop holds its pose, then catches it up.
+        // A big moment's hit-stop holds its pose, then catches it up. After the fight, the clips run on.
         const pose = fightPoseInto(this.pose, playback, id, animator.lengths, effects.poseTime(id), still);
         animator.pose(pose);
         // A winner's label rises as `victory` fades in, ahead of the weapon it raises, if it doesn't

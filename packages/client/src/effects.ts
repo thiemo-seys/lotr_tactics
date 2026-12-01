@@ -536,11 +536,12 @@ export class Effects {
   }
 
   /**
-   * The display time a unit's clip is posed at: `time`, except through a big moment's hit-stop that
-   * holds it, which holds its pose for HIT_STOP_TICKS from the moment, then catches it up at twice
-   * the speed, so it is back in step HIT_STOP_TICKS later. Under reduced motion, `time`.
+   * The time a unit's clip is posed at: `time`, the playback's pose time (Playback.poseTime), except
+   * through a big moment's hit-stop that holds it, which holds its pose for HIT_STOP_TICKS from the
+   * moment, then catches it up at twice the speed, so it is back in step HIT_STOP_TICKS later. Under
+   * reduced motion, `time`.
    */
-  poseTime(unit: number, time = this.playback.time): number {
+  poseTime(unit: number, time = this.playback.poseTime): number {
     if (this.still) return time;
     for (let i = this.hitStops.length - 1; i >= 0; i--) {
       const stop = this.hitStops[i]!;

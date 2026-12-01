@@ -76,7 +76,7 @@ const CLIPS = {
   cast: { min: 0.55, max: 1, loops: false },
   stun: { min: 0.5, max: 1.5, loops: true },
   death: { min: 0.3, max: 0.5, loops: false },
-  victory: { min: 0.5, max: 1, loops: false },
+  victory: { min: 0.5, max: 3, loops: false },
 } as const;
 type Clip = keyof typeof CLIPS;
 

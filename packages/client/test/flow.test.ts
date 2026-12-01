@@ -268,6 +268,39 @@ describe("while the person's fight plays", () => {
     expect(flow.shownView()).toBe(next);
   });
 
+  it("run the finished fight's clips on through its results and the wait after them, but not a fight skipped before its end", () => {
+    const watch = () => {
+      const { flow } = recorded();
+      flow.receive({ type: 'state', state: state('planning', 2, 1, 100) }, 0);
+      flow.receive({ type: 'round', round: record(0, 1) }, 10);
+      flow.receive({ type: 'state', state: state('fight', 2, 1, 93) }, 10);
+      if (flow.show.kind !== 'fight') throw new Error('The fight should be on screen.');
+      return { flow, playback: flow.show.playback };
+    };
+    const { flow, playback } = watch();
+    while (flow.show.kind === 'fight') flow.update(1 / 60, 20);
+    expect(flow.show.kind).toBe('results');
+    const end = playback.combat.tick;
+    expect(playback.time).toBeGreaterThanOrEqual(end + 30);
+    const opened = playback.poseTime;
+    flow.update(0.5, 30);
+    expect(playback.poseTime).toBeCloseTo(opened + 15, 9);
+    expect(playback.time).toBe(end + 30);
+    flow.update(0, 20 + TIMERS.results * 1000);
+    expect(flow.show.kind).toBe('waiting');
+    flow.update(0.5, 30 + TIMERS.results * 1000);
+    expect(playback.poseTime).toBeCloseTo(opened + 30, 9);
+
+    // Skipped before its end, it stays as it was.
+    const skipped = watch();
+    skipped.flow.update(0.2, 15);
+    skipped.flow.skip(20);
+    expect(skipped.playback.combat.isOver()).toBe(false);
+    const left = [skipped.playback.time, skipped.playback.poseTime];
+    skipped.flow.update(1, 30);
+    expect([skipped.playback.time, skipped.playback.poseTime]).toEqual(left);
+  });
+
   it('keep the gold the results showed as they opened when the person spends while they are on screen', () => {
     const { flow } = recorded();
     // Two players, so the game goes on to 2-2 and pays its income.

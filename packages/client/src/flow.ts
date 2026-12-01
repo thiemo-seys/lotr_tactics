@@ -151,6 +151,12 @@ export class PlayFlow {
   private changes = new Map<string, RoundChange>();
   /** The whole of the person's last fight, for the damage meter after it, worked out once. */
   private recap: { round: RoundRecord; events: readonly CombatEvent[] } | null = null;
+  /**
+   * The person's finished fight, which stays on screen through its results and the wait after them
+   * with its units' clips running on (docs/viewer-spec.md section 5, Animation); null when they had
+   * none, or skipped it before its end, which leaves it as it was.
+   */
+  private finished: Playback | null = null;
 
   constructor(private readonly hooks: FlowHooks) {}
 
@@ -217,17 +223,23 @@ export class PlayFlow {
     }
   }
 
-  /** Time passes: the fight plays on, and once the results have been shown the person is Ready for the next step. */
+  /**
+   * Time passes: the fight plays on, its units' clips run on through its results and the wait after
+   * them, and once the results have been shown the person is Ready for the next step.
+   */
   update(seconds: number, now: number): void {
     const { show } = this;
     if (show.kind === 'fight') {
       const { combat } = show.playback;
       show.playback.advance(seconds);
       if (combat.isOver() && show.playback.time >= combat.tick + FIGHT_END_TICKS) this.showResults(show.round, now);
-    } else if (show.kind === 'results' && now >= show.until) {
-      this.show = { kind: 'waiting', round: show.round };
-      // Finished watching; people who are out don't count.
-      if (this.state?.me.placement === null) this.hooks.send({ type: 'ready' });
+    } else if (show.kind === 'results' || show.kind === 'waiting') {
+      this.finished?.advance(seconds);
+      if (show.kind === 'results' && now >= show.until) {
+        this.show = { kind: 'waiting', round: show.round };
+        // Finished watching; people who are out don't count.
+        if (this.state?.me.placement === null) this.hooks.send({ type: 'ready' });
+      }
     }
   }
 
@@ -502,6 +514,7 @@ export class PlayFlow {
   private startRound(round: RoundRecord, now: number): void {
     // After the fights, the next Council or planning starts on the person's own board.
     this.boardSeat = null;
+    this.finished = null;
     const fight = yourFight(round, this.you);
     if (fight === null) {
       this.showResults(round, now);
@@ -523,6 +536,8 @@ export class PlayFlow {
   }
 
   private showResults(round: RoundRecord, now: number): void {
+    const { show } = this;
+    this.finished = show.kind === 'fight' && show.playback.combat.isOver() ? show.playback : null;
     const fight = yourFight(round, this.you);
     const key = `${round.stage}-${round.round}`;
     if (fight !== null) this.outcomes.set(key, outcomeText(fight.result.outcome, yourTeam(fight, this.you)));

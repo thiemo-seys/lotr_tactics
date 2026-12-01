@@ -17,12 +17,15 @@ const SWAPS_PER_FRAME = 3;
  */
 export class Redraws {
   /**
-   * Something on screen has changed besides a fight's display time and planning units' idling: the
+   * Something on screen has changed besides a fight's time and planning units' idling: the
    * camera, the units, a dragged unit or the marker; or the canvas has been cleared, which a resize
    * and a restored WebGL context both do.
    */
   private changed = true;
-  /** The fight the last frame drawn showed, and its display time; null while planning. */
+  /**
+   * The fight the last frame drawn showed, and its pose time (Playback.poseTime), which moves with
+   * display time and runs on after the fight's afterglow; null while planning.
+   */
   private fight: Playback | null = null;
   private time = -1;
 
@@ -32,17 +35,17 @@ export class Redraws {
   }
 
   /**
-   * Whether to draw a frame showing `fight` at its display time, or, with `fight` null, the planning
+   * Whether to draw a frame showing `fight` at its pose time, or, with `fight` null, the planning
    * board and bench (or the board alone), where `idlers` units, on the bench during a fight too,
    * play `idle` unless `still`, reduced motion, holds them on its first frame. If so, the frame
    * counts as drawn.
    */
   due(fight: Playback | null, idlers: number, still: boolean): boolean {
-    const moving = fight !== this.fight || (fight !== null && fight.time !== this.time) || (idlers > 0 && !still);
+    const moving = fight !== this.fight || (fight !== null && fight.poseTime !== this.time) || (idlers > 0 && !still);
     if (!moving && !this.changed) return false;
     this.changed = false;
     this.fight = fight;
-    this.time = fight === null ? -1 : fight.time;
+    this.time = fight === null ? -1 : fight.poseTime;
     return true;
   }
 }

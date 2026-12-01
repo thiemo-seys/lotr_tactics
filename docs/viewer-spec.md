@@ -196,7 +196,7 @@ Each unit, monster and summon gets its own model in the **Faceted** art style, c
   - When the views are rebuilt (planning gives way to a fight, a fight to planning, a restart, a drop), each copy taken off goes to the next view of the same unit at the same star level, on either side, unfaded and posed afresh, rather than being copied again. Copies not taken up are disposed of once the next frame is drawn.
   - A rigged model's meshes get bounds that hold every pose of its clips: a sphere round the column `reach` from its centre and as high as its `attack`, `cast` and `victory` reach, with 10% to spare, so hovering finds a part in any pose.
   - A full board, 9 units a side plus summons, stays smooth:
-    - A frame is drawn only when something on screen changes: the fight's display time, planning units idling (not under reduced motion, when `idle` holds still), the camera, the size, the units, a dragged unit or the marker. A WebGL context restored after it was lost clears the canvas, as a resize does, so the frame is drawn again.
+    - A frame is drawn only when something on screen changes: the fight's pose time (section 5, Animation), which moves with display time and runs on after the fight, planning units idling (not under reduced motion, when `idle` holds still), the camera, the size, the units, a dragged unit or the marker. A WebGL context restored after it was lost clears the canvas, as a resize does, so the frame is drawn again.
     - On frames between ticks the client's own code allocates nothing and writes to the page only what has changed. Three.js and the sim's ticks still allocate.
     - What is removed is disposed of.
 
@@ -248,7 +248,7 @@ Every unit's 1★ model is rigged and carries its own animations, as every monst
 | `cast` | from each cast | once | 0.55 to 1 s | its ability, at its height at the end of its wind-up, 0.35 to 0.6 s in, and for several hits each 0.1 s after the last |
 | `stun` | while stunned | loops | 0.5 to 1.5 s | dazed: swaying, weapon lowered |
 | `death` | from its death | once | 0.3 to 0.5 s | falls, ending low and still inside its hex |
-| `victory` | the winners, after the end | once, then holds | 0.5 to 1 s | weapon raised |
+| `victory` | the winners, after the end | once, then holds | 0.5 to 3 s | weapon raised |
 
 - Each clip fits the unit: the attack swings, thrusts, shoots or throws its own weapon, and the cast fits its ability (`design.md` section 5). A looping clip ends where it starts.
 - A clip turns bones. It moves the hips, or a rider's `mount_body`, and the bones of a model's own that it places: `robe`, `string`, `arrow`, `stone`, `bird` and `boulder`. It has no track for a bone that stays at rest all through it, and none moves `root`, since the viewer places the model.
@@ -288,6 +288,7 @@ A unit's star level shows four ways at once, chosen from a study of Frodo, Arago
 
 - The viewer creates the fight with `createCombat` and calls `step()` once per tick, at 30 ticks per second times the speed.
 - **Display time** is the last tick processed plus the fraction of the next one, so motion is smooth between ticks.
+- **The afterglow:** after the fight's end, display time runs on for 30 ticks, so effects can finish, then stops. It runs no faster than normal speed, whatever the speed control says: at 2× or 4× it slows to 1×, and 0.25× or 0.5× stays as it is.
 - **What is drawn at a display time:**
   - **Positions:** a `move` is interpolated from `from` to `to` between its tick and `arriveTick`. A `dash` is interpolated the same way between its `departTick` and `arriveTick`: before it sets off, through the wind-up, the unit stands on `from`. A unit that dies stays where it was on the tick it died, part-way through a move or dash too. A unit that dies, or whose fight ends, or whose cast is interrupted (an `interrupt` event, `sim-spec.md` section 10.6), before its dash sets off never sets off, and stays on `from`.
   - **Projectiles:** a ranged `attack` fires from the attacker's position at that moment. Its projectile leaves 3 ticks later, as the shooter's `attack` clip looses the shot (section 4), or a tick before it lands if that is sooner, and flies to the target, landing on `hitTick`.
@@ -309,11 +310,11 @@ A unit's star level shows four ways at once, chosen from a study of Frodo, Arago
 
 ### Animation
 
-Which clip (section 4, Rigs and clips) each unit's model plays, and how far into it, is worked out in animation.ts from the fight's events. It follows display time, so pausing, single steps and the speed control move animation as they move everything else, and the frame rate changes nothing. The events say all of it, including when a blow lands (`hitTick`), when a cast goes off (`releaseTick`) and when a dash sets off (`departTick`) (`sim-spec.md` section 14).
+Which clip (section 4, Rigs and clips) each unit's model plays, and how far into it, is worked out in animation.ts from the fight's events. It follows the playback's **pose time**: display time while the fight plays and through its afterglow (section 5, Playback), then running on at the afterglow's pace for as long as the playback plays, so the winners' `victory` and anyone else's `idle` play out while the finished fight stays on screen: in the viewer until another fight is loaded, and on the play page through the results and the wait after them (`game-spec.md` section 12). A fight skipped before its end stays as it was. So pausing, single steps and the speed control move animation as they move everything else, and the frame rate changes nothing. The events say all of it, including when a blow lands (`hitTick`), when a cast goes off (`releaseTick`) and when a dash sets off (`departTick`) (`sim-spec.md` section 14).
 
-- **What a unit plays** at display time `t`, in ticks: the first of these that applies.
+- **What a unit plays** at pose time `t`, in ticks: the first of these that applies.
   1. **Dead:** `death`, from its `death` event.
-  2. **Won:** `victory`, from the `end` event, for the living units of the winning team. Nobody plays it after a draw. It lasts at most a second (section 4), so it has played out by the time the viewer stops, a second after the end, and before the play page shows the results, after the second the finished fight stays on screen (`server-spec.md` section 5.3).
+  2. **Won:** `victory`, from the `end` event, for the living units of the winning team. Nobody plays it after a draw. It can last up to 3 seconds (section 4), longer than the afterglow, and plays on by the pose time: on the play page the results open over the finished fight a second after its end, and the fight stays on screen behind them, then through the wait for the other fights, at least 7 seconds in all (`server-spec.md` section 5.3).
   3. **Stunned:** `stun`, from the tick a stun starts until its `expiresTick`, from the `status` events. A stun that starts while another lasts, or on the tick it ends, carries it on without restarting. An `attack` or `cast` on a tick a stun starts on plays out first, and `stun` shows once its clip ends: a stunned unit can't act, so the action came before the stun on that tick.
      - A stun that interrupts a cast (its `interrupt` event) always comes after the cast's tick, so `stun` takes over from `cast` on the interrupt's tick, fading in over it as usual (Fades below), and the interrupted cast's clip is over: it doesn't come back when the stun ends, as an action a stun hid otherwise does (Cuts below). Its dash or charge never sets off, so no `move` plays for it.
   4. **Acting or moving,** whichever started last, or the action if they started on the same tick:
@@ -367,13 +368,13 @@ export interface Pose {
 }
 
 export interface PoseOptions {
-  /** Display time in ticks: the playback's own by default. Any time up to it works. */
+  /** The time in ticks: the playback's pose time by default (`Playback.poseTime`). Any time up to it works. */
   readonly time?: number;
   /** Reduced motion: `idle` and `stun` hold their first frame. */
   readonly still?: boolean;
 }
 
-/** What a unit plays at a display time in a fight. */
+/** What a unit plays at a pose time in a fight. */
 export function fightPose(playback: Playback, unit: number, lengths: ClipLengths, options?: PoseOptions): Pose;
 
 /** What a unit plays on the planning board or bench, `seconds` of real time in, staggered by `key`, the unit's id. */
@@ -466,12 +467,12 @@ The parts without Three.js are tested with Vitest:
 - the hex layout;
 - random boards, which are valid and the same for the same seed;
 - the PvE round boards: one for each round in `PVE_ROUNDS`, the game's monsters for that round at 1★ without items on the data's hexes, the same on either side, and a fight against each that plays to its end with them on either side;
-- playback timing, interpolated positions and projectiles, a unit that dies mid-move or mid-dash staying where it died, a dash the fight ends before, or whose cast is interrupted, never setting off, floating texts on a unit starting clear of each other, and that frames between ticks keep the same lists of effects and events, so they allocate nothing;
+- playback timing, the afterglow at no more than normal speed and the pose time running on after it, paused too, interpolated positions and projectiles, a unit that dies mid-move or mid-dash staying where it died, a dash the fight ends before, or whose cast is interrupted, never setting off, floating texts on a unit starting clear of each other, and that frames between ticks keep the same lists of effects and events, so they allocate nothing;
 - that a floating number pops in on its inner element, never the one `CSS2DRenderer` positions (ui/float.ts);
 - the frame rate cap: every frame while off; 30 a second while on at 60, 120 and 144 Hz, on a steady grid, with frames a little early or late; a frame up to 2 ms early runs; every frame of a slower screen; no burst after a long gap; switching on and off from the next frame;
-- when the scene draws a frame (a fight as its display time moves, planning while a unit idles and motion isn't reduced, otherwise only after a change), and that pawns swap for their models only once a shader is ready, at most 3 a frame, and again as more load;
+- when the scene draws a frame (a fight as its pose time moves, after its afterglow too, planning while a unit idles and motion isn't reduced, otherwise only after a change), and that pawns swap for their models only once a shader is ready, at most 3 a frame, and again as more load;
 - which effects are live at a display time and how far through (effects.ts): telegraphs and aim lines through a wind-up, a cast whose caster dies in its wind-up, a cast interrupted in its wind-up (its telegraph, aim lines and glow ending over 3 ticks from the interrupt, the fizzle, and nothing more of it, its dash or charge included), projectiles and lobs in flight as their caster dies landing with their impacts, nothing of a cast still to come as the fight ends, projectiles (one a hit for several hits, and a bounce's hops) and lobs to their landings, a charge's ribbon between its ticks, impacts (a cone's sweep over its hexes, an ally wave's dimness), hits (flash, a hit while still flashing flashing less, push, squash, the draining chunk, popping numbers) and big moments (shake, hit-stop, the screen flash) and small abilities without them, status marks and their end as their unit dies, shards, reduced motion, that every ability has a look, a ranged basic attack's sparks as its shot lands, that every unit and monster with range has a shot look, and that frames between ticks keep the same lists;
-- which clip each unit plays at a display time and how far into it, fades and cuts, an action before a stun on the same tick, `stun` taking over from an interrupted cast and the cast not coming back after the stun, reduced motion, planning's `idle`, dying units breaking up from halfway through their clip (`sinkDelay`), and which way units face as they move, dash and turn back (section 5, Animation); the clips a unit's, monster's or summon's model needs, seven or the six without `cast`, and that a model without `cast` is never asked for it, through a goblin's whole fight and even for a cast it should never have;
+- which clip each unit plays at a pose time and how far into it, a victory longer than the afterglow playing out after it, fades and cuts, an action before a stun on the same tick, `stun` taking over from an interrupted cast and the cast not coming back after the stun, reduced motion, planning's `idle`, dying units breaking up from halfway through their clip (`sinkDelay`), and which way units face as they move, dash and turn back (section 5, Animation); the clips a unit's, monster's or summon's model needs, seven or the six without `cast`, and that a model without `cast` is never asked for it, through a goblin's whole fight and even for a cast it should never have;
 - which units, monsters and summons have an ability, and that monsters and summons are drawn with their 1★ model (units.ts);
 - the livery: every faction, roster unit, monster and summon in `livery.json` and nothing else, a roster unit in its own faction or a colour, each monster in a colour of its own and each summon in its faction's (livery.ts);
 - the 1★ model files: every unit has one, a single mesh with a `team` material on it, and every one is rigged: one skinned mesh with the 16 bones within the budget, `root` at the origin with every bone below it, exactly the seven clips at their lengths keyed on whole frames, loops that end where they start, one bone per vertex, under its size, its attack striking and its cast's hits on the sim's ticks, as its armature's extras `strike` and `hits` give them, with each clip playing on past them (section 4, Rigs and clips), and its `reach` in its armature's extras (section 4, Models), and, for a ranged unit, its `muzzle` ahead of it, above the ground and within its reach, and none for a melee unit (section 4, Rigs and clips);
