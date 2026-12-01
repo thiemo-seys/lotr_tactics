@@ -75,10 +75,10 @@ describe('the music', () => {
   });
 
   it('plays the battle music the settings choose in fights, and the one calm track out of them', () => {
-    expect(BATTLE_MUSIC.map((m) => m.id)).toEqual(['clash', 'charge']);
+    expect(BATTLE_MUSIC.map((m) => m.id)).toEqual(['clash', 'gallop']);
     expect(musicFile('battle', DEFAULT_SOUND)).toBe('battle-clash');
-    expect(musicFile('battle', { ...DEFAULT_SOUND, battle: 'charge' })).toBe('battle-charge');
-    expect(musicFile('calm', { ...DEFAULT_SOUND, battle: 'charge' })).toBe('calm');
+    expect(musicFile('battle', { ...DEFAULT_SOUND, battle: 'gallop' })).toBe('battle-gallop');
+    expect(musicFile('calm', { ...DEFAULT_SOUND, battle: 'gallop' })).toBe('calm');
   });
 });
 
@@ -246,7 +246,7 @@ describe('sound settings', () => {
   });
 
   it('read back what was saved, and the defaults for anything unreadable or out of range', () => {
-    expect(readSettings(JSON.stringify({ muted: true, music: 20, effects: 100, battle: 'charge' }))).toEqual({ muted: true, music: 20, effects: 100, battle: 'charge' });
+    expect(readSettings(JSON.stringify({ muted: true, music: 20, effects: 100, battle: 'gallop' }))).toEqual({ muted: true, music: 20, effects: 100, battle: 'gallop' });
     expect(readSettings(JSON.stringify({ battle: 'march' }))).toEqual(DEFAULT_SOUND);
     // Settings saved before the choice was there keep their volumes and get the default.
     expect(readSettings(JSON.stringify({ muted: true, music: 20, effects: 100 }))).toEqual({ muted: true, music: 20, effects: 100, battle: 'clash' });

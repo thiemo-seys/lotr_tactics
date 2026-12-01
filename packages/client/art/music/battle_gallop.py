@@ -1,10 +1,10 @@
-"""Battle music: Charge, a gallop.
+"""Battle music: Gallop.
 
 Riders on the plain: a 6/8 gallop in the low strings, war drums on the beats, a fiddle tune in D
-Dorian over it and a broad horn theme in the middle. Less a game loop than a charge.
+Dorian over it and a broad horn theme in the middle. Less a game loop than a cavalry run.
 56 bars of 6/8, 112 dotted quarters a minute, about 60 seconds.
 
-    python3 packages/client/art/music/battle_charge.py [out.mp3]
+    python3 packages/client/art/music/battle_gallop.py [out.mp3]
 """
 
 import sys
@@ -168,4 +168,4 @@ def compose():
 
 
 if __name__ == '__main__':
-    render(compose(), sys.argv[1] if len(sys.argv) > 1 else MUSIC / 'battle-charge.mp3')
+    render(compose(), sys.argv[1] if len(sys.argv) > 1 else MUSIC / 'battle-gallop.mp3')

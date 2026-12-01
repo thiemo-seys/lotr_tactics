@@ -6,7 +6,7 @@ The play page's music (`docs/game-spec.md` section 12, Sound) is kept in `packag
 |---|---|
 | `calm.mp3` | The menu, the lobby, Councils, planning and the end of a game |
 | `battle-clash.mp3` | Fights and their results, if the person picked Clash in the sound settings (the default) |
-| `battle-charge.mp3` | Fights and their results, if the person picked Charge |
+| `battle-gallop.mp3` | Fights and their results, if the person picked Gallop |
 
 The page crossfades between them over 1.5 seconds and loops each, so each track should loop without a seam.
 
@@ -35,7 +35,7 @@ To change a piece, edit its phrases and chords and run `pnpm music`, which rende
 | 25–32 | The build: a climbing trombone figure, spiccato violins and a piccolo run |
 | 33–40 | The hook in full, with a tom fill back into the top |
 
-**Charge** (`battle_charge.py`): riders on the plain, a gallop in 6/8 with a fiddle tune in D Dorian over it and a broad horn theme in the middle: 56 bars at 112 dotted quarters a minute, 60 seconds.
+**Gallop** (`battle_gallop.py`): riders on the plain, a gallop in 6/8 with a fiddle tune in D Dorian over it and a broad horn theme in the middle: 56 bars at 112 dotted quarters a minute, 60 seconds.
 
 | Bars | Section |
 |---|---|
@@ -61,4 +61,4 @@ Three more pieces were tried and dropped: a heavy march, a woodland skirmish and
 |---|---|---|---|
 | `calm.mp3` | | | Not generated yet |
 | `battle-clash.mp3` | Composed in `battle_clash.py`, rendered with FluidSynth and FluidR3 GM (MIT) | 2026-11-30 | 63 s, −16.5 LUFS |
-| `battle-charge.mp3` | Composed in `battle_charge.py`, rendered with FluidSynth and FluidR3 GM (MIT) | 2026-11-30 | 60 s, −16.5 LUFS |
+| `battle-gallop.mp3` | Composed in `battle_gallop.py`, rendered with FluidSynth and FluidR3 GM (MIT) | 2026-11-30 | 60 s, −16.5 LUFS |
