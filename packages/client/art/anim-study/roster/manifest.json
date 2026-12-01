@@ -248,7 +248,30 @@
      "victory": 1
     }
    },
-   "options": []
+   "options": [
+    {
+     "key": "a",
+     "name": "Berserker",
+     "idle": "The warg pawing, snarling and tossing its head under him as he crouches over its neck, bouncing, the blade cocked by his head, head darting.",
+     "victory": "The warg rears, jaws wide, as he roars with his arms flung wide, shaking; down with a stamp, the blade pumped up twice, and held high.",
+     "bytes": 290604,
+     "seconds": {
+      "idle": 2,
+      "victory": 2.4
+     }
+    },
+    {
+     "key": "b",
+     "name": "Warg-chief",
+     "idle": "The warg stalking low, slinking from side to side with its jaws snapping, as he sits back cackling, shoulders shaking, waving the blade in loose circles.",
+     "victory": "The warg sits back on its haunches and howls as he cackles and shakes, waving the blade round over his head, then holds it up.",
+     "bytes": 292588,
+     "seconds": {
+      "idle": 2.4,
+      "victory": 2.4
+     }
+    }
+   ]
   },
   {
    "id": "gorbag",
@@ -420,7 +443,30 @@
      "victory": 1
     }
    },
-   "options": []
+   "options": [
+    {
+     "key": "a",
+     "name": "Berserker",
+     "idle": "The horse stamping, tossing and sidling under him as he crouches forward, bouncing in the saddle, the great horn cocked out by his head like a club, head darting.",
+     "victory": "The horse rears as he roars with his arms flung wide, shaking; down with a stamp, the horn pumped up twice with a stamp each, and held high.",
+     "bytes": 304724,
+     "seconds": {
+      "idle": 2,
+      "victory": 2.4
+     }
+    },
+    {
+     "key": "b",
+     "name": "Horn of the Hornburg",
+     "idle": "He twists in the saddle to look over each shoulder, then puts the horn to his lips for two short blasts, head back, as the horse stamps and tosses at each.",
+     "victory": "The horse half-rears as he sounds the horn long, head thrown back, stamping under the call; then the horn swung up and held high.",
+     "bytes": 321772,
+     "seconds": {
+      "idle": 3,
+      "victory": 2.6
+     }
+    }
+   ]
   },
   {
    "id": "balin",
@@ -748,7 +794,30 @@
      "victory": 1
     }
    },
-   "options": []
+   "options": [
+    {
+     "key": "a",
+     "name": "Berserker",
+     "idle": "The horse stamping, tossing its head and sidling under him as he crouches over its neck, bouncing in the saddle, spear cocked back over his shoulder, head darting.",
+     "victory": "The horse rears as he roars with his arms flung wide, shaking; down with a stamp, the spear pumped up twice with a stamp each, and held high.",
+     "bytes": 290940,
+     "seconds": {
+      "idle": 2,
+      "victory": 2.4
+     }
+    },
+    {
+     "key": "b",
+     "name": "Marshal",
+     "idle": "The horse wheeling this way and that under him, stepping round and tossing its head, as he shakes the spear aloft on each turn.",
+     "victory": "A full wheel on the haunches with the spear shaken high, a rear as he thrusts it up with a cry, then down with a stamp and the spear thrust up and on at the foe.",
+     "bytes": 302320,
+     "seconds": {
+      "idle": 3,
+      "victory": 2.6
+     }
+    }
+   ]
   },
   {
    "id": "eowyn",
@@ -842,7 +911,30 @@
      "victory": 1
     }
    },
-   "options": []
+   "options": [
+    {
+     "key": "a",
+     "name": "Berserker",
+     "idle": "The black horse stamping, tossing and sidling under him as he crouches forward, bouncing in the saddle, the sword cocked wide of his hood, the hood darting.",
+     "victory": "The horse rears as he roars with the sword and the claw flung wide, shaking; down with a stamp, the sword pumped up twice, and held high.",
+     "bytes": 279632,
+     "seconds": {
+      "idle": 2,
+      "victory": 2.4
+     }
+    },
+    {
+     "key": "b",
+     "name": "The hunter",
+     "idle": "The horse casting about with its head low like a hound, pawing, as he hunches forward, the hood sweeping the field, snapping round and sniffing, the sword held low.",
+     "victory": "The horse rears and wheels as he throws back his hood and shrieks, shuddering, claw raised; down with a stamp, then he leans out and points the sword at the next prey.",
+     "bytes": 293968,
+     "seconds": {
+      "idle": 3,
+      "victory": 2.6
+     }
+    }
+   ]
   },
   {
    "id": "legolas",
@@ -975,7 +1067,30 @@
      "victory": 1
     }
    },
-   "options": []
+   "options": [
+    {
+     "key": "a",
+     "name": "Berserker",
+     "idle": "Snowmane stamping, tossing and sidling under him as he crouches forward, bouncing in the saddle, Herugrim cocked by his crown, head darting.",
+     "victory": "Snowmane rears as he roars with sword and shield flung wide, shaking; down with a stamp, Herugrim beaten twice on the golden shield, and raised.",
+     "bytes": 300348,
+     "seconds": {
+      "idle": 2,
+      "victory": 2.4
+     }
+    },
+    {
+     "key": "b",
+     "name": "Forth Eorlingas",
+     "idle": "Snowmane stepping high in place, neck arched, as the King rides the line, Herugrim held aloft and swept across the front as he calls to it.",
+     "victory": "Snowmane surges forward a stride as he points Herugrim at the foe, pulls up into a half-rear as he whirls it overhead, then the sword raised to the sky with his cry.",
+     "bytes": 307776,
+     "seconds": {
+      "idle": 2.4,
+      "victory": 2.5
+     }
+    }
+   ]
   },
   {
    "id": "dain",
@@ -1186,7 +1301,30 @@
      "victory": 1
     }
    },
-   "options": []
+   "options": [
+    {
+     "key": "a",
+     "name": "Berserker",
+     "idle": "The black horse stamping, tossing and sidling under him as he crouches forward, bouncing in the saddle, the mace cocked by his crown, the fire held up, the hood darting.",
+     "victory": "The horse rears as he roars with the mace and the fire flung wide, shaking; down with a stamp, the mace beaten down twice past its shoulder, and raised.",
+     "bytes": 285596,
+     "seconds": {
+      "idle": 2,
+      "victory": 2.4
+     }
+    },
+    {
+     "key": "b",
+     "name": "Lord of the Nazgûl",
+     "idle": "The horse stamping heavily, its head low and swinging, as he thrusts the pale fire up and out at the foe twice a loop, the mace drawn back, the hood fixing on one foe and another.",
+     "victory": "The horse half-rears, pawing, as he whirls the mace twice round at his side; down with a heavy stamp, then the fire thrust out at the foe under the mace held high.",
+     "bytes": 295464,
+     "seconds": {
+      "idle": 2.8,
+      "victory": 2.6
+     }
+    }
+   ]
   },
   {
    "id": "treebeard",
