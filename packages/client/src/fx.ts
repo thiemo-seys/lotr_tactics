@@ -21,8 +21,9 @@ import {
   type Vec3Out,
 } from './effects.js';
 import { BOARD_EXTENT } from './layout.js';
-import { EFFECTS, type ShotLook } from './look.js';
+import { EFFECTS, STAR_UP, type ShotLook } from './look.js';
 import type { MutablePoint, Playback } from './playback.js';
+import { shardShare, type StarUp, type StarUpFrame } from './starup.js';
 
 const T = TICKS_PER_SECOND;
 
@@ -56,6 +57,25 @@ export interface FxUnits {
   shielded(unit: number): boolean;
   /** How far its shell ripples now (effects.ts, hitInto). */
   ripple(unit: number): number;
+}
+
+/**
+ * A star-up to draw (docs/viewer-spec.md section 4, Star-up; starup.ts): how far through it is, and
+ * where its pieces are, in the scene's own frame, not the fight's turned one. The scene fills it in.
+ */
+export interface StarUpPieces {
+  readonly starUp: StarUp;
+  readonly frame: StarUpFrame;
+  /** Whether its kept copy is on screen, which its pieces gather into and burst from. */
+  shown: boolean;
+  /** Whether the scene has worked out `sources`, which it does once, as the kept copy is first on screen. */
+  placed: boolean;
+  /** Where the kept copy stands, and the height of its chest. */
+  x: number;
+  z: number;
+  chest: number;
+  /** Where each spent copy's shards set off from: x, y and z for each, in the order of its spent copies. */
+  readonly sources: Float32Array;
 }
 
 /**
@@ -295,6 +315,7 @@ const CAPACITY = {
   shards: 480,
   dust: 160,
   ribbons: 64,
+  hexRings: 16,
 } as const;
 
 /** How many glowing copies trail a fireball or bolt, and how far apart they are in ticks. */
@@ -332,6 +353,8 @@ export class FxView {
   private readonly shards: Layer;
   private readonly dust: Layer;
   private readonly ribbons: Layer;
+  /** Hex-shaped rings on the ground, for star-ups. */
+  private readonly hexRings: Layer;
   private readonly layers: Layer[];
 
   // Scratch, so a frame allocates nothing.
@@ -340,6 +363,8 @@ export class FxView {
   private readonly q = new THREE.Quaternion();
   private readonly spin = new THREE.Quaternion();
   private readonly billboard = new THREE.Quaternion();
+  /** From the scene's frame into the group's, which turns with the fight: for star-ups, placed in the scene's. */
+  private readonly unturn = new THREE.Quaternion();
   private readonly e = new THREE.Euler();
   private readonly p = new THREE.Vector3();
   private readonly p2 = new THREE.Vector3();
@@ -392,6 +417,8 @@ export class FxView {
     this.shards = new Layer(new THREE.TetrahedronGeometry(1, 0), faceted(), CAPACITY.shards);
     this.dust = new Layer(new THREE.IcosahedronGeometry(1, 0), faceted({ transparent: true, opacity: 0.35, depthWrite: false }), CAPACITY.dust, 2);
     this.ribbons = new Layer(flatOn(new THREE.PlaneGeometry(1, 1)), light({ side: THREE.DoubleSide }), CAPACITY.ribbons, 3);
+    // Its corners towards ±z, as the board's hexes have them.
+    this.hexRings = new Layer(flatOn(new THREE.RingGeometry(0.84, 1, 6, 1, Math.PI / 2)), light({ side: THREE.DoubleSide }), CAPACITY.hexRings, 2);
     this.layers = [
       this.glows,
       this.sparks,
@@ -413,6 +440,7 @@ export class FxView {
       this.shards,
       this.dust,
       this.ribbons,
+      this.hexRings,
     ];
     for (const layer of this.layers) this.group.add(layer.mesh);
   }
@@ -435,16 +463,25 @@ export class FxView {
     return true;
   }
 
-  /** Fills every layer from the effects live at the playback's display time. */
-  draw(fx: Effects, playback: Playback, units: FxUnits, camera: THREE.Camera): void {
+  /** Starts a frame: every layer empty, and the lights out. Then `drawFight` and `drawStarUps` fill them, and `end`. */
+  begin(camera: THREE.Camera): void {
     this.drawn = true;
-    const time = playback.time;
     // Billboards face the camera from inside the turned group.
-    this.billboard.copy(this.group.quaternion).invert().multiply(camera.quaternion);
+    this.unturn.copy(this.group.quaternion).invert();
+    this.billboard.copy(this.unturn).multiply(camera.quaternion);
     for (let i = 0; i < this.layers.length; i++) this.layers[i]!.begin();
     this.lights[0].intensity = 0;
     this.lights[1].intensity = 0;
+  }
 
+  /** Ends a frame, sending what the layers hold to the GPU. */
+  end(): void {
+    for (let i = 0; i < this.layers.length; i++) this.layers[i]!.end();
+  }
+
+  /** Fills the layers from the fight's effects live at the playback's display time. */
+  drawFight(fx: Effects, playback: Playback, units: FxUnits): void {
+    const time = playback.time;
     this.drawGathers(fx, playback, units, time);
     this.drawMarks(fx, time);
     this.drawAimLines(fx, playback, units, time);
@@ -456,8 +493,130 @@ export class FxView {
     this.drawGround(fx, playback, time);
     this.drawStatuses(fx, playback, units, time);
     this.drawShards(fx, playback, units, time);
+  }
 
-    for (let i = 0; i < this.layers.length; i++) this.layers[i]!.end();
+  /**
+   * Fills the layers with the star-ups' pieces (docs/viewer-spec.md section 4, Star-up): the spent
+   * copies' shards gathering into the kept copy, the flash, the hex rings, the hammer blow's sparks,
+   * the shell's shards as it cracks, and the pillar. Placed in the scene's frame, so the ones on the
+   * bench stay there while a fight with team B near is turned round.
+   */
+  drawStarUps(list: readonly StarUpPieces[]): void {
+    for (let n = 0; n < list.length; n++) {
+      const pieces = list[n]!;
+      if (pieces.shown) this.drawStarUp(pieces);
+    }
+  }
+
+  private drawStarUp({ starUp, frame: f, x, z, chest, sources }: StarUpPieces): void {
+    const big = starUp.to === 3;
+    const tier = big ? 3 : 2;
+    const colour = STAR_UP.colours[tier];
+    const { shards } = STAR_UP;
+    const id = starUp.id % 1000;
+    if (f.gathering) {
+      // Each spent copy's shards arc from where it stood into the kept copy's chest.
+      for (let c = 0; c < starUp.spent.length; c++) {
+        const sx = sources[3 * c]!;
+        const sy = sources[3 * c + 1]!;
+        const sz = sources[3 * c + 2]!;
+        for (let i = 0; i < shards[tier]; i++) {
+          const u = shardShare(starUp, f.local, c, i);
+          if (u < 0) continue;
+          const key = id * 0.37 + c * 17.3 + i;
+          const e = smooth(u);
+          const lift = 4 * e * (1 - e);
+          const arc = shards.arc[0] + (shards.arc[1] - shards.arc[0]) * hash(key, 1);
+          const fromX = sx + (hash(key, 2) - 0.5) * 2 * shards.spread;
+          const fromY = sy + (hash(key, 3) - 0.5) * 0.65;
+          const fromZ = sz + (hash(key, 4) - 0.5) * 2 * shards.spread;
+          const toX = x + (hash(key, 5) - 0.5) * 0.24;
+          const toY = chest + (hash(key, 6) - 0.4) * 0.3;
+          const toZ = z + (hash(key, 7) - 0.5) * 0.24;
+          this.p.set(
+            fromX + (toX - fromX) * e + (hash(key, 8) - 0.5) * 2 * shards.wander * lift,
+            fromY + (toY - fromY) * e + arc * lift,
+            fromZ + (toZ - fromZ) * e + (hash(key, 9) - 0.5) * 2 * shards.wander * lift,
+          );
+          this.e.set(hash(key, 10) * 24 * u, hash(key, 11) * 24 * u, hash(key, 12) * 6);
+          this.q.setFromEuler(this.e);
+          const grow = u < 0.12 ? u / 0.12 : u > 0.85 ? (1 - u) / 0.15 : 1;
+          const size = (shards.size[0] + (shards.size[1] - shards.size[0]) * hash(key, 13)) * grow;
+          this.colour.setHex(colour);
+          if (i % 3 === 2) this.colour.multiplyScalar(0.7);
+          this.shard(this.p, this.q, size);
+        }
+      }
+    }
+    if (f.flash >= 0) {
+      this.p.set(x, chest, z).applyQuaternion(this.unturn);
+      this.glow(this.p, STAR_UP.flash[tier] * (0.35 + 0.65 * easeOut(f.flash)), colour, 1.3 * (1 - f.flash) ** 2);
+    }
+    const { rings } = STAR_UP;
+    for (let i = 0; i < f.rings.length; i++) {
+      const r = f.rings[i]!;
+      if (r < 0) continue;
+      const to = rings[tier][i] ?? rings[tier][0];
+      this.p.set(x, GROUND.ring + 0.01, z).applyQuaternion(this.unturn);
+      this.flat(this.hexRings, this.p.x, this.p.y, this.p.z, rings.from + (to - rings.from) * easeOut(r), 0, colour, 0.95 * (1 - r) ** 1.4);
+    }
+    if (f.sparks >= 0) {
+      // The hammer blow's sparks fly from the shell, with a glow where it strikes.
+      const { blow } = STAR_UP;
+      const age = f.sparks;
+      const k = age / blow.sparkSeconds;
+      for (let i = 0; i < blow.sparks; i++) {
+        const key = id * 0.53 + i;
+        const angle = hash(key, 1) * Math.PI * 2;
+        const speed = 1.2 + 1.4 * hash(key, 2);
+        const up = 1.5 + 1.7 * hash(key, 3);
+        this.p.set(x + Math.cos(angle) * speed * age, chest + 0.1 + up * age - 6 * age * age, z + Math.sin(angle) * speed * age).applyQuaternion(this.unturn);
+        this.matrix.compose(this.p, this.q.identity(), this.s.setScalar((0.025 + 0.02 * hash(key, 4)) * (1 - k)));
+        this.sparks.put(this.matrix, this.colour.setHex(colour));
+      }
+      this.p.set(x, chest + 0.1, z).applyQuaternion(this.unturn);
+      this.glow(this.p, 1.3, colour, 1.2 * (1 - k) ** 2);
+    }
+    if (f.crack >= 0) {
+      // The shell cracks off into shards that fly out, fall and shrink away.
+      const tau = f.crack * STAR_UP.crack.seconds;
+      for (let i = 0; i < STAR_UP.crack.shards; i++) {
+        const key = id * 0.71 + i;
+        const angle = hash(key, 1) * Math.PI * 2;
+        const speed = (1.4 + 1.8 * hash(key, 2)) * 1.25;
+        const up = (1 + 2.2 * hash(key, 3)) * 1.25;
+        this.p.set(
+          x + (hash(key, 4) - 0.5) * 0.4 + Math.cos(angle) * speed * tau,
+          Math.max(0.06, chest * 0.85 + (hash(key, 5) - 0.45) * 0.8 + up * tau - 4.9 * tau * tau),
+          z + (hash(key, 6) - 0.5) * 0.4 + Math.sin(angle) * speed * tau,
+        );
+        this.e.set(hash(key, 7) * 14 * tau, hash(key, 8) * 14 * tau, hash(key, 9) * 14 * tau);
+        this.q.setFromEuler(this.e);
+        this.colour.setHex(colour);
+        if (i % 3 === 2) this.colour.multiplyScalar(0.7);
+        this.shard(this.p, this.q, (0.05 + 0.07 * hash(key, 10)) * (1 - f.crack * f.crack));
+      }
+    }
+    if (f.pillar >= 0) {
+      // A pillar of light: it shoots up, then thins and fades, with a white core.
+      const { height, radius } = STAR_UP.pillar;
+      const u = f.pillar;
+      const grow = easeOut(Math.min(1, u / 0.18));
+      const thin = u < 0.18 ? 1 : 1 - 0.75 * smooth((u - 0.18) / 0.82);
+      this.p.set(x, (height * grow) / 2, z).applyQuaternion(this.unturn);
+      this.matrix.compose(this.p, this.q.identity(), this.s.set(radius * thin, height * grow, radius * thin));
+      this.lines.put(this.matrix, this.colour.setHex(colour).multiplyScalar(0.55 * (1 - u)));
+      this.matrix.compose(this.p, this.q, this.s.set(radius * 0.4 * thin, height * grow, radius * 0.4 * thin));
+      this.lines.put(this.matrix, this.colour.setHex(0xffffff).multiplyScalar(0.7 * (1 - u)));
+    }
+  }
+
+  /** A star-up's shard at a point in the scene's frame, in `this.colour`. */
+  private shard(at: THREE.Vector3, turn: THREE.Quaternion, size: number): void {
+    if (size <= 0.001) return;
+    at.applyQuaternion(this.unturn);
+    this.matrix.compose(at, turn, this.s.setScalar(size));
+    this.shards.put(this.matrix, this.colour);
   }
 
   private drawGathers(fx: Effects, playback: Playback, units: FxUnits, time: number): void {

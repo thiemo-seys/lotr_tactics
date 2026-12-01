@@ -505,6 +505,19 @@ function lengthsOf(clips: ClipSet<THREE.AnimationClip>): ClipLengths {
   return lengths as ClipLengths;
 }
 
+/**
+ * A star-up's shell (docs/viewer-spec.md section 4, Star-up): a copy of a unit's model in one
+ * material, its bones following the model's, so it closes round the unit as it stands.
+ */
+export interface Shell {
+  /** What the scene adds next to the model: the copy, at the model's scale and facing. */
+  readonly object: THREE.Object3D;
+  /** Poses its bones as the model's are. */
+  follow(): void;
+  /** Frees what is its own: its skeleton's bone texture. Its material is the scene's. */
+  dispose(): void;
+}
+
 /** One unit's copy of its model. */
 export class ModelCopy {
   /** What the scene adds to the unit's group: the model. */
@@ -532,6 +545,9 @@ export class ModelCopy {
   private readonly materials: readonly THREE.MeshStandardMaterial[];
   private readonly skeletons: readonly THREE.Skeleton[];
   private opacity = 1;
+  /** Each material's own emissive colour, kept while a star-up's glow is laid over it; null until one is. */
+  private emissives: THREE.Color[] | null = null;
+  private glowing = { colour: 0, strength: 0 };
 
   constructor(model: Model, star: Star) {
     this.clips = model.clips;
@@ -580,6 +596,59 @@ export class ModelCopy {
     if (opacity === this.opacity) return;
     this.opacity = opacity;
     for (const material of this.materials) material.opacity = opacity;
+  }
+
+  /**
+   * Lights every material from within in `colour` at `strength`, over its own emissive colour, as a
+   * star-up's glow does; 0 puts it back as it was. Only uniforms change, so no shader is built.
+   */
+  glow(colour: number, strength: number): void {
+    const glowing = this.glowing;
+    if (colour === glowing.colour && strength === glowing.strength) return;
+    glowing.colour = colour;
+    glowing.strength = strength;
+    this.emissives ??= this.materials.map((material) => material.emissive.clone().multiplyScalar(material.emissiveIntensity));
+    for (let i = 0; i < this.materials.length; i++) {
+      const material = this.materials[i]!;
+      material.emissive.setHex(colour).multiplyScalar(strength).add(this.emissives[i]!);
+      material.emissiveIntensity = 1;
+    }
+  }
+
+  /** A star-up's shell: a copy of the model in `material`, with bones of its own that follow the model's. */
+  shell(material: THREE.Material): Shell {
+    const skinned = this.skeletons.length > 0;
+    const copy = skinned ? cloneRig(this.model) : this.model.clone();
+    const skeletons = new Set<THREE.Skeleton>();
+    copy.traverse((node) => {
+      if (!(node instanceof THREE.Mesh)) return;
+      node.material = material;
+      if (node instanceof THREE.SkinnedMesh) {
+        skeletons.add(node.skeleton);
+        node.frustumCulled = false;
+      }
+    });
+    const from: THREE.Object3D[] = [];
+    const to: THREE.Object3D[] = [];
+    pair(this.model, copy, (a, b) => {
+      if (a instanceof THREE.Bone) {
+        from.push(a);
+        to.push(b);
+      }
+    });
+    return {
+      object: copy,
+      follow: () => {
+        for (let i = 0; i < from.length; i++) {
+          to[i]!.position.copy(from[i]!.position);
+          to[i]!.quaternion.copy(from[i]!.quaternion);
+          to[i]!.scale.copy(from[i]!.scale);
+        }
+      },
+      dispose: () => {
+        for (const skeleton of skeletons) skeleton.dispose();
+      },
+    };
   }
 
   /** Frees what is the copy's own: its materials and its skeleton's bone texture. */

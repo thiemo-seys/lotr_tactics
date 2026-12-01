@@ -37,11 +37,12 @@ export class Redraws {
   /**
    * Whether to draw a frame showing `fight` at its pose time, or, with `fight` null, the planning
    * board and bench (or the board alone), where `idlers` units, on the bench during a fight too,
-   * play `idle` unless `still`, reduced motion, holds them on its first frame. If so, the frame
-   * counts as drawn.
+   * play `idle` unless `still`, reduced motion, holds them on its first frame; and every frame while
+   * a star-up plays (`starUps`), under reduced motion too, where it fades one model into the next.
+   * If so, the frame counts as drawn.
    */
-  due(fight: Playback | null, idlers: number, still: boolean): boolean {
-    const moving = fight !== this.fight || (fight !== null && fight.poseTime !== this.time) || (idlers > 0 && !still);
+  due(fight: Playback | null, idlers: number, still: boolean, starUps = false): boolean {
+    const moving = fight !== this.fight || (fight !== null && fight.poseTime !== this.time) || (idlers > 0 && !still) || starUps;
     if (!moving && !this.changed) return false;
     this.changed = false;
     this.fight = fight;

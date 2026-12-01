@@ -83,6 +83,8 @@ const soundWatch = new SoundWatch();
 
 // The board and bench framing in every step, so the board doesn't move between planning and fights.
 const scene = new FightScene(view, 'bench');
+// A star-up's bell, as its 2★ model swaps in or its 3★ shell cracks off (viewer-spec section 4, Star-up).
+scene.onStarUpBell = (star) => cue(star === 3 ? 'star3' : 'star2');
 // The page's shape: the portrait cover, and the compact layout on a phone in landscape.
 const layout = new ScreenLayout(scene);
 // On a touch device the 30 fps cap starts on, until the person chooses.
@@ -408,7 +410,7 @@ function render(now: number): void {
   // During a fight the person's own bench stays on screen, even while they look at another board.
   if (shopping) shop.render(p, viewed === null || scene.showsFight);
   // The person's bench stays on screen while the fights play, and can be used.
-  if (scene.showsFight) scene.showBench(p.bench, false, flow.planningRing());
+  if (scene.showsFight) scene.showBench(p, false, flow.planningRing());
   if (planning) {
     showBoard();
     renderGiftOffer(flow);
