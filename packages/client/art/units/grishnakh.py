@@ -591,13 +591,11 @@ def arms():
 # and the style's full droop asked for his dagger hand further down than his arm reaches, where fit()
 # could only lift it most of the way out of the ground (3.3 mm under, in 13 frames).
 CLIPS = fit({
-    'idle': ('ready', {'seconds': 2.0, 'crouch': 0.06}),
     'move': ('run', {'seconds': 0.43, 'heavy': 0.7, 'stride': 0.3, 'lift': 0.25, 'lean': 6.0, 'carry': 'pump'}),
     'attack': ('thrust', {'out': 20.0, 'wide': 0.2}),
     'cast': ('lunge', {'reach': 1.0, 'rise': 10.0, 'wide': 0.4}),
     'stun': ('dazed', {'droop': 0.4}),
     'death': ('knees', {'lay': 0.12}),
-    'victory': ('raise', {'out': 0.4}),
 }, between=True)
 
 

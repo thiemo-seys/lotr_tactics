@@ -591,13 +591,11 @@ NECK = V(0, 0.01, 1.03)  # where his head turns, in the mantle's collar
 # thrust up before his face, the spear planted. He dies on his knees, slumping less than most over the
 # big shield he rests before him, and wins with the spear held high.
 CLIPS = fit({
-    'idle': ('ready', {}),
     'move': ('run', {'heavy': 0.3, 'lean': 10.0, 'off': 'high'}),
     'attack': ('thrust', {'guard': True, 'rise': 55.0, 'out': 35.0, 'wide': 0.15}),
     'cast': ('brace', {}),
     'stun': ('dazed', {}),
     'death': ('knees', {'slump': 0.6}),
-    'victory': ('raise', {'out': 0.3}),
 }, pole='r', free=('attack', 'victory'), between=True)
 
 

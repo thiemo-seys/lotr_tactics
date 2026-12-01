@@ -595,13 +595,11 @@ def arms():
 # Falling, his bow arm sags back and down as his knees give (`fall`), so the bow's top stays in his
 # hex between frames.
 CLIPS = fit({
-    'idle': ('ready', {'hand': 'l'}),
     'move': ('run', {'hand': 'l', 'heavy': 0.3, 'lean': 10.0, 'carry': 'steady'}),
     'attack': ('shot', {'drawn': True}),
     'cast': ('shot', {}),
     'stun': ('dazed', {'hand': 'l', 'low': 0.6, 'off_ahead': 0.3}),
     'death': ('knees', {'hand': 'l', 'dropped': True, 'fall': (0.0, 0.15, -0.25)}),
-    'victory': ('aloft', {'clench': (0.06, -0.12, -0.4)}),
 }, bow='l', between=True)
 BONES = {'string': ('hand_l', 'nock', 'loose'), 'arrow': ('hand_l', 'nock', 'arrow_point')}
 

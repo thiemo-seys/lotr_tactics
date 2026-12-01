@@ -667,13 +667,11 @@ def sheathed(hilt=True):
 # as he wins. His left hand rests on Glamdring's hilt as he stands, runs and shoots (resting()); his
 # beard hangs from his chin (hanging()) and the robe below his knees hangs plumb under him (robed()).
 CLIPS = robed(hanging(resting(fit({
-    'idle': ('ready', {'breath': 0.8, 'sway': 0.7, 'crouch': 0.02}),
     'move': ('run', {'heavy': 0.2, 'stride': 0.4, 'lift': 0.2, 'lean': 8.0, 'off': 'steady'}),
     'attack': ('point', {}),
     'cast': ('bar', {}),
     'stun': ('dazed', {}),
     'death': ('knees', {'slump': 0.8, 'dropped': True, 'behind': -0.06}),
-    'victory': ('raise', {'out': 0.45}),
 }, pole='r', free=('attack', 'cast', 'victory'), ahead=1.0))))
 RIG = Rig(bones={'robe': ('root', 'robe_top', 'robe_foot'), 'beard': ('head', 'beard_root', 'beard_tip')}, clips=CLIPS)
 

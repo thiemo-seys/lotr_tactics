@@ -683,13 +683,11 @@ def marks(s, shoulder, elbow, wrist, fist):
 # archer's victory, the bow held aloft, his drawing hand clenched out in front of his chest, which is
 # turned under it. Stunned, the bow droops towards his hip and his drawing hand hangs at his side.
 CLIPS = fit({
-    'idle': ('ready', {'hand': 'l', 'breath': 0.8, 'sway': 0.7, 'crouch': 0.02}),
     'move': ('run', {'hand': 'l', 'heavy': 0.1, 'stride': 0.42, 'lift': 0.32, 'lean': 6.0, 'carry': 'steady'}),
     'attack': ('shot', {'drawn': True, 'quiver': 'hip'}),
     'cast': ('shot', {'quiver': 'hip', 'rise': 10.0}),
     'stun': ('dazed', {'hand': 'l', 'low': 0.6, 'off_low': 0.6}),
     'death': ('knees', {'hand': 'l', 'dropped': True}),
-    'victory': ('aloft', {'clench': (0.35, -0.1, -0.3)}),
 }, bow='l', between=True)
 BONES = {
     'cape': ('spine', 'cape_top', 'cape_hem'),

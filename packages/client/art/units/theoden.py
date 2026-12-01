@@ -542,13 +542,11 @@ def reins(mount):
 # rear takes 1.0 s rather than the style's 1.2, so Snowmane is down and standing by the time the
 # fight's playback stops, 1 s after the end.
 CLIPS = hanging(hanging(fit({
-    'idle': ('saddle', {}),
     'move': ('gallop', {}),
     'attack': ('cut', {}),
     'cast': ('charge', {}),
     'stun': ('reel', {'low': 1.0}),
     'death': ('fall', {'roll': -1.0}),
-    'victory': ('rear', {'seconds': 1.0}),
 }, between=True)), bone='hair')
 
 

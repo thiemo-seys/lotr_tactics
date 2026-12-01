@@ -490,13 +490,11 @@ NECK, CROWN = V(0, 0.0, 0.575), V(0, -0.006, 0.86)
 RIG = Rig(
     bones={'stone': ('hand_r', 'stone_mid', 'stone_top')},
     clips={
-        'idle': ('ready', {}),
         'move': ('run', {'heavy': 0.25, 'stride': 0.7, 'lift': 0.45, 'carry': 'steady'}),
         'attack': ('pelt', {}),
         'cast': ('skim', {}),
         'stun': ('dazed', {'low': 0.6}),
         'death': ('knees', {'dropped': True}),
-        'victory': ('raise', {'out': 0.35}),
     },
 )
 

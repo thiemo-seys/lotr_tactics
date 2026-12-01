@@ -578,13 +578,11 @@ CAPE_HEM = V(0, 0.2, 0.28)
 RIG = Rig(
     bones={'cape': ('spine', 'cape_top', 'cape_hem')},
     clips={
-        'idle': ('ready', {}),
         'move': ('run', {'heavy': 0.25, 'stride': 0.7, 'lift': 0.45}),
         'attack': ('swing', {'wide': 0.2, 'ahead': 0.35}),
         'cast': ('lunge', {'reach': 1.0, 'rise': 10, 'wide': 0.5}),
         'stun': ('dazed', {'droop': 0.1}),
         'death': ('knees', {'dropped': True}),
-        'victory': ('raise', {'out': 0.35}),
     },
 )
 

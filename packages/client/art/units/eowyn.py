@@ -562,13 +562,11 @@ CROWN = V(0, 0.015, 1.414)  # the top of her head, on the parting
 # raised sword droops to her hip; she dies on her knees with her shield still before her, and wins
 # with the sword held high.
 CLIPS = fit({
-    'idle': ('ready', {}),
     'move': ('run', {'heavy': 0.3, 'lean': 10.0, 'off': 'high'}),
     'attack': ('chop', {'wide': 0.2, 'steep': 10.0, 'out': 25.0}),
     'cast': ('riposte', {}),
     'stun': ('dazed', {'low': 1.0}),
     'death': ('knees', {'slump': 0.8}),
-    'victory': ('raise', {'out': 0.3}),
 }, between=True)
 
 

@@ -1145,13 +1145,11 @@ def legs():
 # The victory's rear takes 1.0 s rather than the style's 1.2, so the warg is down and standing by the
 # time the fight's playback stops, 1 s after the end.
 CLIPS = tweened({
-    'idle': ('saddle', {}),
     'move': ('gallop', {'bound': 1.0, 'lean': 4.0, 'carry': 0.0, 'tail': -14.0}),
     'attack': ('cut', {'across': 40.0, 'early': 15.0}),
     'cast': ('bite', {}),
     'stun': ('reel', {}),
     'death': ('fall', {}),
-    'victory': ('rear', {'rear': 0.6, 'seconds': 1.0}),
 })
 
 

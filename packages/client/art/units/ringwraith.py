@@ -558,13 +558,11 @@ def fittings():
 # (grasp); and sinks down into its own robes as it dies. The robe below the knees hangs plumb, twists
 # with the stride and rests on the ground (robed()).
 CLIPS = robed(fit({
-    'idle': ('ready', {'breath': 0.8, 'sway': 0.6}),
     'move': ('run', {'heavy': 0.3, 'stride': 0.6, 'lift': 0.18, 'lean': 16.0, 'off': 'high'}),
     'attack': ('thrust', {'out': 20.0, 'wide': 0.3}),
     'cast': ('grasp', {}),
     'stun': ('dazed', {}),
     'death': ('knees', {'dropped': True}),
-    'victory': ('raise', {'out': 0.35}),
 }))
 
 

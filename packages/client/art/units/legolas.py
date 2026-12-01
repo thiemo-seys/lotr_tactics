@@ -639,13 +639,11 @@ def limb(side, shoulder, elbow, wrist, fist, bracer=False):
 # kneels on his bow, upright in his hand, his drawing hand reaching to the ground: his drawing hand
 # rests across his chest, so dropped by his knee it would pass through it as he slumps.
 CLIPS = fit({
-    'idle': ('ready', {'hand': 'l', 'breath': 0.8, 'sway': 0.7, 'crouch': 0.02}),
     'move': ('run', {'hand': 'l', 'heavy': 0.1, 'stride': 0.42, 'lift': 0.32, 'lean': 6.0, 'carry': 'steady'}),
     'attack': ('shot', {'drawn': True, 'deeper': 1.0, 'anchor': 'chin'}),
     'cast': ('flurry', {'snap': (0.14, -0.02, 0.02)}),
     'stun': ('dazed', {'hand': 'l', 'low': 0.6}),
     'death': ('knees', {'hand': 'r'}),
-    'victory': ('aloft', {}),
 }, bow='l')
 BONES = {'string': ('hand_l', 'nock', 'loose'), 'arrow': ('hand_l', 'nock', 'arrow_point')}
 

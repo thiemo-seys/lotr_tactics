@@ -549,13 +549,11 @@ def reins(mount):
 # The victory's rear takes 1.0 s rather than the style's 1.2, so the horse is down and standing by
 # the time the fight's playback stops, 1 s after the end.
 CLIPS = tweened({
-    'idle': ('saddle', {}),
     'move': ('gallop', {}),
     'attack': ('spear', {}),
     'cast': ('spear', {}),
     'stun': ('reel', {}),
     'death': ('fall', {}),
-    'victory': ('rear', {'seconds': 1.0}),
 })
 
 

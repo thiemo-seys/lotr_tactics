@@ -644,13 +644,11 @@ NECK, CROWN = V(0, 0.0, 0.585), V(0, -0.006, 0.876)
 # broad guard stays out of the ground; and the sword raised wide of his curls.
 RIG = Rig(
     clips={
-        'idle': ('ready', {}),
         'move': ('run', {'heavy': 0.25, 'stride': 0.7, 'lift': 0.45, 'off': 'high'}),
         'attack': ('chop', {'wide': 0.3, 'clear': 0.2}),
         'cast': ('brace', {}),
         'stun': ('dazed', {}),
         'death': ('knees', {'lay': 0.34}),
-        'victory': ('raise', {'out': 0.35}),
     },
 )
 

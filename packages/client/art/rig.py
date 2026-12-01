@@ -47,6 +47,7 @@ degrees about the armature's own axes, in the rest pose, relative to the parent 
 Coordinates are Blender's: z up, the model faces -Y, its left is +X.
 """
 
+import importlib
 import math
 import os
 import re
@@ -91,7 +92,7 @@ CREATURES = ('large-creature',)
 # The clips, in order, with their lengths in seconds and whether they loop (placeholders).
 CLIPS = ('idle', 'move', 'attack', 'cast', 'stun', 'death', 'victory')
 LENGTHS = {
-    'idle': (1.5, 3.0),
+    'idle': (1.5, 4.0),
     'move': (0.4, 1.0),
     'attack': (0.4, 0.9),
     'cast': (0.55, 1.0),
@@ -108,10 +109,10 @@ LOOPS = ('idle', 'move', 'stun')
 # viewer's, so the clips keep in step with them.
 STRIKE = 7  # the frame a melee attack's blow lands on, as the sim has it today (timing() reads it)
 SHOT = 3  # the frame a ranged attack's shot leaves on
-MAX_BYTES = {'foot': 200_000, 'large': 300_000, 'mounted': 300_000, 'beast': 200_000,
-             'large-beast': 300_000, 'large-creature': 300_000}  # a rigged model's .glb, by kind (placeholders)
+MAX_BYTES = {'foot': 225_000, 'large': 330_000, 'mounted': 330_000, 'beast': 225_000,
+             'large-beast': 330_000, 'large-creature': 330_000}  # a rigged model's .glb, by kind (placeholders)
 # A rigged gear model (<id>-2, README.md, Gear models) has a triangle budget 12.5% above its 1★ model's, and
-# as much more room: 225,000 bytes on foot and 337,500 for a Large or mounted model (placeholders).
+# as much more room: 253,125 bytes on foot and 371,250 for a Large or mounted model (placeholders).
 GEAR_BYTES = {kind: limit * 9 // 8 for kind, limit in MAX_BYTES.items()}
 FLOOR = -1e-4  # how far under the ground a frame may reach before it warns: rounding, no more
 # The client shows the poses between frames too (docs/viewer-spec.md section 5), which finish() checks
@@ -177,6 +178,17 @@ class Timing:
     def wanted(self) -> tuple:
         """The clips its model has, in order: all of CLIPS, or without `cast` for a fighter with no ability."""
         return CLIPS if self.ability else tuple(c for c in CLIPS if c != 'cast')
+
+
+def character_clips(unit: str) -> dict:
+    """A unit's idle and victory in its own character, `{clip: spec}` from character/<id>.py (README.md,
+    Idle and victory), for Rig.build() to take where its script gives none of its own; nothing for a
+    unit without a module there, such as a monster or a summon."""
+    module = unit.replace('-', '_')
+    if not os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'character', f'{module}.py')):
+        return {}
+    clips = importlib.import_module(f'character.{module}').CLIPS
+    return {name: clips[name] for name in ('idle', 'victory')}
 
 
 def ticks(seconds: float) -> int:
@@ -814,7 +826,10 @@ class Rig:
         """Builds the armature and binds `model` to it, makes and checks the clips, and warns about
         frames that reach outside the hex."""
         self.height = height
-        self.timing = timing(re.sub(r'-[23]$', '', model.name))  # its unit's: gimli's for gimli-2
+        unit = re.sub(r'-[23]$', '', model.name)  # gimli's for gimli-2
+        self.timing = timing(unit)
+        for name, spec in character_clips(unit).items():  # its idle and victory, unless the script gives them
+            self.specs.setdefault(name, spec)
         self._check_bones()
         self.check_parts([model])
         self._measure(model)
