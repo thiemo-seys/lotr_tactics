@@ -48,6 +48,7 @@ function player(over: Partial<PlayerView>): PlayerView {
     shop: [],
     shopLocked: false,
     items: [],
+    tongs: 0,
     gifts: [],
     giftOffer: null,
     giftRerolled: false,

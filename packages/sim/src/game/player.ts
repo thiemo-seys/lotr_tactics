@@ -23,6 +23,7 @@ import {
   checkGift,
   checkLock,
   checkMove,
+  checkRemoveItems,
   checkReroll,
   checkRerollGifts,
   checkSell,
@@ -59,6 +60,8 @@ export interface PlayerView {
   readonly shopLocked: boolean;
   /** Items not on a unit, in the order the player got them. */
   readonly items: readonly ItemId[];
+  /** How many Smith's Tongs the player has, a count apart from their items (section 7.7). */
+  readonly tongs: number;
   /** Gifts of Lothlórien picked so far, in order (section 9.10). */
   readonly gifts: readonly GiftId[];
   /** The Gifts on offer, or null when there is no offer. */
@@ -145,6 +148,8 @@ export class Player implements PlayerView {
   readonly shop: (UnitId | null)[] = new Array<UnitId | null>(SHOP.size).fill(null);
   shopLocked = false;
   readonly items: ItemId[] = [];
+  /** Given by the starting kit and the 4-7 loot (sections 9.1 and 9.7). */
+  tongs = 0;
   readonly gifts: GiftId[] = [];
   giftOffer: GiftId[] | null = null;
   giftRerolled = false;
@@ -235,6 +240,21 @@ export class Player implements PlayerView {
     const items = addItem(unit.items, this.items[item]!)!;
     this.items.splice(item, 1);
     this.setAt(to, { ...unit, items });
+    return OK;
+  }
+
+  /**
+   * Spends a Smith's Tongs to take every item off a unit on the bench or the board: they go to the
+   * end of the player's items in the order the unit held them, and the unit keeps its place, its
+   * id and the One Ring if it bears it (section 7.7).
+   */
+  removeItems(from: Place): ActionResult {
+    const check = checkRemoveItems(this, from);
+    if (!check.ok) return check;
+    const unit = unitAt(this, from)!;
+    this.items.push(...unit.items);
+    this.setAt(from, { ...unit, items: [] });
+    this.tongs--;
     return OK;
   }
 
@@ -463,7 +483,7 @@ export class Player implements PlayerView {
     this.placeWaiting();
   }
 
-  /** Puts every owned unit and the shop back in the pool, for an eliminated player. Their items are lost. */
+  /** Puts every owned unit and the shop back in the pool, for an eliminated player. Their items and Smith's Tongs are lost. */
   returnEverything(): void {
     for (const units of [this.bench, this.board]) {
       units.forEach((unit, i) => {
@@ -475,6 +495,7 @@ export class Player implements PlayerView {
     this.waiting.length = 0;
     this.returnShop();
     this.items.length = 0;
+    this.tongs = 0;
     this.gifts.length = 0;
     this.giftOffer = null;
     this.giftTier = null;

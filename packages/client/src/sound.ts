@@ -362,8 +362,10 @@ export function actionCue(action: Action, allowed: boolean): Cue {
       return 'buyXp';
     case 'lock':
       return 'lock';
+    // Smith's Tongs share the item sound until the client gives them one of their own.
     case 'equip':
     case 'ring':
+    case 'removeItems':
       return 'equip';
     case 'combine':
       return 'forge';
