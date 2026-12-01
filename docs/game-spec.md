@@ -98,6 +98,7 @@ packages/sim/src/
   test/
 packages/sim/scripts/
   balance.ts        runs many bot games and prints statistics
+  versus.ts         plays bots with two sets of numbers head to head
 ```
 
 ---
@@ -507,10 +508,11 @@ function createGame(config: GameConfig): Game;   // throws on an invalid config
   - If that unit can't take the item, the next strongest board unit that can; if none can, the bot keeps it.
 - **Council:** the option that completes a pair or merge, then one of its focus traits, then the highest cost. A Ring of Power adds 40 to an option's score.
 - **Rings of Power:** given with the other items, in order. Each ring prefers a board unit of its kin, an Elf or Istari for the Three and a Dwarf for the Seven; otherwise Narya and the Nine go to the attacker, Nenya and the Seven to the tank, and Vilya to the caster.
-- **Smith's Tongs:** a bot uses them to move items off a unit they no longer suit. After arranging its board and before giving out its items, a bot with Smith's Tongs looks for a unit holding at least 2 items (`data/bots.ts`) that is on its bench, or on its board but isn't the unit its first item's role picks now, its attacker, caster or tank, or the kin a ring prefers (Items and Rings of Power, above), board units first, then the bench, each in order. It takes the first such unit's items off, then gives out its items as usual, so they go to its attacker, caster and tank as they now are. It uses at most one a round, and keeps the rest.
+- **Smith's Tongs:** a bot uses them to move items off a unit they no longer suit. After arranging its board and before giving out its items, a bot with Smith's Tongs looks for a unit holding at least 2 items (`tongsMinItems` in `data/bots.ts`) that is on its bench, or on its board where its first item would now go to another unit: the first of the board units of a ring's kin, then the unit the item's role picks, its attacker, caster or tank (Items and Rings of Power, above), that is the unit itself or can take the item. A board unit whose first item no such unit can take keeps its items, so a Smith's Tongs isn't spent to scatter them. It looks at board units first, then the bench, each in order, and asks `checkAction` as for any action. It takes the first such unit's items off, then gives out its items as usual, so they go to its attacker, caster and tank as they now are. It uses at most one a round, and keeps the rest. It draws nothing from its generator.
 - **The One Ring:** in a Council, a bot at or below 60 HP wants the Ring's option over any other; above it, it never takes the Ring. A bot holding the Ring gives it to a Hobbit on its board if it has one, otherwise to its attacker (section 11, Items), whenever the Ring has no bearer on the board. It destroys the Ring as soon as it can, unless it has a ring of the Three or the Nine.
 - **Gifts:** at the start of planning, a bot with an offer scores each Gift: a crest of one of its focus traits highest, then combat Gifts, then economy Gifts, which it values more while its HP is high. It rerolls once if no option scores well enough, then takes the best, the first if tied. The scores are in `data/bots.ts`.
 - **Balance runner:** `pnpm balance [games] [first seed]` (`scripts/balance.ts`) plays many 8-bot games and prints the game length, PvE win rates by round, and for each stage the players alive and eliminated, with the living players' average HP, level and gold after planning in its first round. Then the average final place, top-4 rate and win rate of each unit, active trait and item on players' final boards, each Gift, and each pair of focus traits.
+- **Head to head:** `pnpm --filter @lotr-tactics/sim versus [games] [first seed] [changes]` (`scripts/versus.ts`) plays 8-bot games with bots playing by `data/bots.ts` in half the seats and by the same numbers with `changes`, a JSON object of its top-level fields, in the other half, alternating seats from game to game, and prints each side's average place, top-4 rate and win rate. A `Bot`, and the `Autopilot` for each seat, take the numbers they play by, `data/bots.ts` unless given others.
 - The numbers bots play by are in `data/bots.ts`. They tune the bots, not the game.
 
 ---
@@ -664,5 +666,5 @@ The play page, `play.html` in `packages/client`, next to the fight viewer (`view
 
 **Bots and performance**
 - 8 bots finish a game. Every place from 1 to 8 is given out once, and games end around stage 6 on average.
-- A bot with Smith's Tongs takes the items off a unit holding 2 or more, on its bench or on its board where its first item's role or ring no longer picks it, and gives them out to the units they now go to (section 11).
+- A bot with Smith's Tongs takes the items off a unit holding 2 or more, on its bench or on its board where its first item would now go to another unit, by role or to a ring's kin, and gives them out to the units they now go to; it keeps them for a unit holding fewer, one its first item suits, and one whose first item no other unit can take; it uses at most one a round, board units first (section 11).
 - A full 8-bot game takes under 2 seconds in Node.

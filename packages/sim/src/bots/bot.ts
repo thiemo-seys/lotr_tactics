@@ -1,17 +1,17 @@
 // A bot that plays one seat through the same actions as a person (docs/game-spec.md section 11).
 
 import { isBoundToTheOne, isRingOfPower } from '../combat/items.js';
-import { BOT, type ItemRole } from '../data/bots.js';
+import { BOT, type BotTuning, type ItemRole } from '../data/bots.js';
 import { SHOP, XP } from '../data/economy.js';
 import { GIFTS, type GiftId } from '../data/gifts.js';
 import { ITEMS, type ItemId } from '../data/items.js';
 import { TRAITS, type ClassId, type TraitId } from '../data/traits.js';
 import { UNITS, type UnitId } from '../data/units.js';
 import type { Game } from '../game/game.js';
-import { TEAM_ROWS, ownedUnits, placeOf, samePlace, unitAt, type BoardPlace, type OwnedUnit } from '../game/places.js';
+import { TEAM_ROWS, ownedUnits, placeOf, samePlace, unitAt, type BoardPlace, type OwnedUnit, type Place } from '../game/places.js';
 import type { PlayerView } from '../game/player.js';
 import { copiesIn } from '../game/pool.js';
-import { addItem } from '../game/rules.js';
+import { addItem, checkAction } from '../game/rules.js';
 import { createRng, deriveSeed } from '../rng.js';
 
 /** Bots' random streams start here (game-spec.md section 4). */
@@ -29,6 +29,9 @@ const PREFERRED_ROW: Readonly<Record<ClassId, number>> = {
   sorcerer: 0,
 };
 
+/** A unit the bot owns, with where it is. */
+type Placed = { unit: OwnedUnit; place: Place };
+
 /** Columns from the middle out. */
 const COLUMN_ORDER = [3, 2, 4, 1, 5, 0, 6];
 
@@ -38,9 +41,9 @@ function traitsOf(unitId: UnitId): TraitId[] {
 }
 
 /** The role of an item: its own for a component or a Ring of Power, its first component's for a combined item. */
-function itemRole(item: ItemId): ItemRole {
+function itemRole(item: ItemId, tuning: BotTuning): ItemRole {
   const recipe = ITEMS[item].recipe;
-  return BOT.itemRoles[recipe === null ? (item as keyof typeof BOT.itemRoles) : recipe[0]];
+  return tuning.itemRoles[recipe === null ? (item as keyof BotTuning['itemRoles']) : recipe[0]];
 }
 
 /** Whether a unit is of an item's kin: a Ring of Power is stronger on it (section 9.12). */
@@ -61,9 +64,11 @@ export class Bot {
   constructor(
     readonly seat: number,
     seed: number,
+    /** The numbers it plays by: `BOT`, unless a balance run compares other numbers. */
+    private readonly tuning: BotTuning = BOT,
   ) {
     const rng = createRng(deriveSeed(seed, BOT_STREAM + seat));
-    this.taste = new Map(TRAIT_IDS.map((trait) => [trait, rng() * BOT.tasteWeight]));
+    this.taste = new Map(TRAIT_IDS.map((trait) => [trait, rng() * this.tuning.tasteWeight]));
   }
 
   /** Plays one planning phase. */
@@ -74,13 +79,14 @@ export class Bot {
     this.level(game);
     this.buy(game);
     if (this.shouldRoll(game)) {
-      for (let i = 0; i < BOT.maxRerollsPerRound && this.me(game).gold - SHOP.rerollCost >= this.rollFloor(game); i++) {
+      for (let i = 0; i < this.tuning.maxRerollsPerRound && this.me(game).gold - SHOP.rerollCost >= this.rollFloor(game); i++) {
         if (!game.act(this.seat, { type: 'reroll' }).ok) break;
         this.buy(game);
       }
     }
     this.tidyBench(game);
     this.arrange(game);
+    this.useTongs(game);
     this.equip(game);
     this.bearRing(game);
   }
@@ -94,8 +100,8 @@ export class Bot {
     let best = -1;
     let bestScore = -Infinity;
     council.options.forEach((option, i) => {
-      const ring = me.hp <= BOT.ringTakeBelowHp ? BOT.want.merge + 1 : -Infinity;
-      const ringOfPower = option.item !== null && isRingOfPower(option.item) ? BOT.ringOfPowerWant : 0;
+      const ring = me.hp <= this.tuning.ringTakeBelowHp ? this.tuning.want.merge + 1 : -Infinity;
+      const ringOfPower = option.item !== null && isRingOfPower(option.item) ? this.tuning.ringOfPowerWant : 0;
       const score = option.pickedBy !== null ? -Infinity : option.ring ? ring : this.want(me, option.unitId) + ringOfPower;
       if (score > bestScore) {
         best = i;
@@ -114,16 +120,16 @@ export class Bot {
       return { option: scores.indexOf(top), score: top };
     };
     if (this.me(game).giftOffer === null) return;
-    if (best().score < BOT.gifts.rerollBelow && !this.me(game).giftRerolled) game.act(this.seat, { type: 'rerollGifts' });
+    if (best().score < this.tuning.gifts.rerollBelow && !this.me(game).giftRerolled) game.act(this.seat, { type: 'rerollGifts' });
     const { option } = best();
     if (option >= 0) game.act(this.seat, { type: 'gift', option });
   }
 
   private giftScore(game: Game, gift: GiftId): number {
     const { combat } = GIFTS[gift];
-    if (combat?.crest !== undefined) return this.focus.includes(combat.crest) ? BOT.gifts.focusCrest : BOT.gifts.otherCrest;
-    if (combat !== undefined) return BOT.gifts.combat;
-    return BOT.gifts.economy + (this.me(game).hp >= BOT.gifts.greedHp ? BOT.gifts.greedBonus : 0);
+    if (combat?.crest !== undefined) return this.focus.includes(combat.crest) ? this.tuning.gifts.focusCrest : this.tuning.gifts.otherCrest;
+    if (combat !== undefined) return this.tuning.gifts.combat;
+    return this.tuning.gifts.economy + (this.me(game).hp >= this.tuning.gifts.greedHp ? this.tuning.gifts.greedBonus : 0);
   }
 
   private me(game: Game): PlayerView {
@@ -131,36 +137,36 @@ export class Bot {
   }
 
   private goldFloor(game: Game): number {
-    if (this.me(game).hp < BOT.panicHp) return 0;
-    return BOT.goldFloor[Math.min(game.state.stage, BOT.goldFloor.length) - 1]!;
+    if (this.me(game).hp < this.tuning.panicHp) return 0;
+    return this.tuning.goldFloor[Math.min(game.state.stage, this.tuning.goldFloor.length) - 1]!;
   }
 
   private rollFloor(game: Game): number {
-    return this.me(game).hp < BOT.panicHp ? 0 : BOT.rollFloor;
+    return this.me(game).hp < this.tuning.panicHp ? 0 : this.tuning.rollFloor;
   }
 
   private targetLevel(game: Game): number {
     const { stage, round } = game.state;
     let level = 1;
-    for (const target of BOT.levelTargets) if (stage > target.stage || (stage === target.stage && round >= target.round)) level = target.level;
+    for (const target of this.tuning.levelTargets) if (stage > target.stage || (stage === target.stage && round >= target.round)) level = target.level;
     return level;
   }
 
   private shouldRoll(game: Game): boolean {
     const me = this.me(game);
-    if (me.hp < BOT.panicHp && game.state.stage >= 2) return true;
-    return game.state.stage >= BOT.rollFromStage && me.level >= this.targetLevel(game);
+    if (me.hp < this.tuning.panicHp && game.state.stage >= 2) return true;
+    return game.state.stage >= this.tuning.rollFromStage && me.level >= this.targetLevel(game);
   }
 
   /** Picks the traits to build around: those with the most units owned, plus taste. */
   private chooseFocus(game: Game): void {
     const { stage } = game.state;
-    if (stage < BOT.focusFromStage || stage === this.focusStage) return;
+    if (stage < this.tuning.focusFromStage || stage === this.focusStage) return;
     this.focusStage = stage;
     const ids = new Set(ownedUnits(this.me(game)).map((o) => o.unit.unitId));
     const score = new Map(TRAIT_IDS.map((trait) => [trait, this.taste.get(trait)!]));
     for (const id of ids) for (const trait of traitsOf(id)) score.set(trait, score.get(trait)! + 1);
-    this.focus = [...TRAIT_IDS].sort((a, b) => score.get(b)! - score.get(a)!).slice(0, BOT.focusTraits);
+    this.focus = [...TRAIT_IDS].sort((a, b) => score.get(b)! - score.get(a)!).slice(0, this.tuning.focusTraits);
   }
 
   private level(game: Game): void {
@@ -172,19 +178,19 @@ export class Bot {
   /** How much the bot wants another copy of a unit. */
   private want(me: PlayerView, unitId: UnitId): number {
     const copies = ownedUnits(me).filter((o) => o.unit.unitId === unitId);
-    if (copies.filter((o) => o.unit.star === 1).length >= 2) return BOT.want.merge;
-    let score = UNITS[unitId].cost * BOT.want.perCost;
-    if (copies.some((o) => o.unit.star < 3)) score += BOT.want.copy;
-    for (const trait of traitsOf(unitId)) if (this.focus.includes(trait)) score += BOT.want.focusTrait;
+    if (copies.filter((o) => o.unit.star === 1).length >= 2) return this.tuning.want.merge;
+    let score = UNITS[unitId].cost * this.tuning.want.perCost;
+    if (copies.some((o) => o.unit.star < 3)) score += this.tuning.want.copy;
+    for (const trait of traitsOf(unitId)) if (this.focus.includes(trait)) score += this.tuning.want.focusTrait;
     return score;
   }
 
   /** How much the bot wants to keep a unit it owns. */
   private worth(me: PlayerView, unit: OwnedUnit): number {
-    let score = UNITS[unit.unitId].cost * copiesIn(unit.star) * BOT.want.perCost;
+    let score = UNITS[unit.unitId].cost * copiesIn(unit.star) * this.tuning.want.perCost;
     const twin = ownedUnits(me).some((o) => o.unit !== unit && o.unit.unitId === unit.unitId && o.unit.star === unit.star);
-    if (twin) score += BOT.want.copy;
-    for (const trait of traitsOf(unit.unitId)) if (this.focus.includes(trait)) score += BOT.want.focusTrait;
+    if (twin) score += this.tuning.want.copy;
+    for (const trait of traitsOf(unit.unitId)) if (this.focus.includes(trait)) score += this.tuning.want.focusTrait;
     return score;
   }
 
@@ -195,10 +201,10 @@ export class Bot {
       if (unitId === null || unitId === undefined) continue;
       const cost = UNITS[unitId].cost;
       const score = this.want(me, unitId);
-      const merges = score >= BOT.want.merge;
+      const merges = score >= this.tuning.want.merge;
       const needed = ownedUnits(me).length < me.level;
       const affordable = me.gold >= cost && (merges || needed || me.gold - cost >= this.goldFloor(game));
-      if (!affordable || (score < BOT.buyThreshold && !needed)) continue;
+      if (!affordable || (score < this.tuning.buyThreshold && !needed)) continue;
       if (!merges && !me.bench.includes(null) && !this.sellWorst(game, score)) continue;
       game.act(this.seat, { type: 'buy', slot });
     }
@@ -222,8 +228,8 @@ export class Bot {
   }
 
   private tidyBench(game: Game): void {
-    while (this.me(game).bench.filter((u) => u === null).length < BOT.freeBenchSlots) {
-      if (!this.sellWorst(game, BOT.want.copy)) return;
+    while (this.me(game).bench.filter((u) => u === null).length < this.tuning.freeBenchSlots) {
+      if (!this.sellWorst(game, this.tuning.want.copy)) return;
     }
   }
 
@@ -280,28 +286,62 @@ export class Bot {
     return this.worth(me, unit) * 10 - unit.id / 1e6;
   }
 
+  /** Its board units, strongest first, and which of them is its attacker, caster and tank (section 11, Items). */
+  private holders(me: PlayerView): { board: Placed[]; holders: Record<ItemRole, Placed | undefined> } {
+    const board = ownedUnits(me)
+      .filter((o) => !('bench' in o.place))
+      .sort((a, b) => this.strength(me, b.unit) - this.strength(me, a.unit));
+    const attacker = board.find((o) => !hasClass(o.unit, 'guardian') && !hasClass(o.unit, 'sorcerer'));
+    const holders = {
+      attacker,
+      caster: board.find((o) => hasClass(o.unit, 'sorcerer')) ?? attacker,
+      tank: board.find((o) => hasClass(o.unit, 'guardian')) ?? board.find((o) => 'row' in o.place && o.place.row === TEAM_ROWS - 1),
+    };
+    return { board, holders };
+  }
+
+  /** The units an item goes to first, in order: board units of its kin, then its role's holder. */
+  private preferredFor(item: ItemId, board: readonly Placed[], holders: Record<ItemRole, Placed | undefined>): Placed[] {
+    const preferred = holders[itemRole(item, this.tuning)];
+    return [...board.filter((o) => isKin(item, o.unit)), ...(preferred === undefined ? [] : [preferred])];
+  }
+
+  /**
+   * Uses one Smith's Tongs, if it has any, on the first unit holding at least `tongsMinItems`
+   * items that they no longer suit (section 11): any on the bench, or one on the board that its
+   * first item would now go past, to a unit of the ring's kin or the role's holder that can take
+   * it. Board units first, then the bench, each in order. At most one a round.
+   */
+  private useTongs(game: Game): void {
+    const me = this.me(game);
+    if (me.tongs < 1) return;
+    const { board, holders } = this.holders(me);
+    const misplaced = ({ unit, place }: Placed): boolean => {
+      if ('bench' in place) return true;
+      const first = unit.items[0]!;
+      const goesTo = this.preferredFor(first, board, holders).find((o) => o.unit === unit || addItem(o.unit.items, first) !== null);
+      return goesTo !== undefined && goesTo.unit !== unit;
+    };
+    const target = ownedUnits(me).find(
+      (o) =>
+        o.unit.items.length >= this.tuning.tongsMinItems &&
+        checkAction(me, game.state, { type: 'removeItems', from: o.place }).ok &&
+        misplaced(o),
+    );
+    if (target !== undefined) game.act(this.seat, { type: 'removeItems', from: target.place });
+  }
+
   /**
    * Gives each of its items, in order, to a board unit by the item's role (section 11): the
    * attacker, caster or tank, or else the strongest board unit that can take it.
    */
   private equip(game: Game): void {
-    const me = this.me(game);
-    const board = ownedUnits(me)
-      .filter((o) => !('bench' in o.place))
-      .sort((a, b) => this.strength(me, b.unit) - this.strength(me, a.unit));
+    const { board, holders } = this.holders(this.me(game));
     if (board.length === 0) return;
-    const attacker = board.find((o) => !hasClass(o.unit, 'guardian') && !hasClass(o.unit, 'sorcerer'));
-    const holders: Record<ItemRole, (typeof board)[number] | undefined> = {
-      attacker,
-      caster: board.find((o) => hasClass(o.unit, 'sorcerer')) ?? attacker,
-      tank: board.find((o) => hasClass(o.unit, 'guardian')) ?? board.find((o) => 'row' in o.place && o.place.row === TEAM_ROWS - 1),
-    };
     for (let i = 0; i < this.me(game).items.length; ) {
       const item = this.me(game).items[i]!;
-      const kin = board.filter((o) => isKin(item, o.unit));
-      const preferred = holders[itemRole(item)];
       // Units get new items as this goes, so look at each one as it is now.
-      const holder = [...kin, ...(preferred === undefined ? [] : [preferred]), ...board].find(
+      const holder = [...this.preferredFor(item, board, holders), ...board].find(
         (o) => addItem(unitAt(this.me(game), o.place)!.items, item) !== null,
       );
       // A given item leaves the list, so the next one takes its index.
