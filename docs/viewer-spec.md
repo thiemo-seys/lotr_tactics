@@ -60,6 +60,7 @@ packages/client/
     gestures.ts    what a touch is from its pointer events: a tap, a long press, a drag, or two fingers for the camera (no Three.js, no DOM)
     models.ts      loading the models, each file once, and a copy for each unit with its own materials and clips
     stars.ts       which model, scale, label height and colours a star level gets (no Three.js, no DOM)
+    starup.ts      which units of a player's view have just gone up a star level, the copies they took, and how far each star-up has got (section 4, Star-up; no Three.js, no DOM)
     look.ts        the camera's views and limits, the arena, lights, fog, blur, grade, the tiles' stone pattern, and the effects' colours, sizes and times (no Three.js, no DOM)
     arena.ts       loading the arena
     post.ts        the blur, grade and vignette laid over each frame
@@ -280,7 +281,32 @@ A unit's star level shows four ways at once, chosen from a study of Frodo, Arago
   - The height is worked out once, as the model loads, with each clip posed on every frame and halfway to the next. The label holds still at it through planning and fights.
   - A winner's rises as `victory` fades in, to clear the highest point of its victory pose the same way, if it doesn't already.
   - A pawn's label sits 1.8 above the ground, times the pawn's scale.
-- **No glow:** a star level never shows as an aura or light on the model or the board, which would read as an ability's effect; the 3★ gauge's glow is in the overlay only.
+- **No glow:** a star level never shows as an aura or light on the model or the board, which would read as an ability's effect; the 3★ gauge's glow is in the overlay only. The star-up's light (Star-up below) is a moment, gone with it.
+
+### Star-up
+
+When a merge takes a unit up a star level, the merged unit plays the **star-up** where it stands, on the board or the bench: the spent copies' shards gather into it and it comes up as its new model, and at 3★ the shards close into a gold shell first, which cracks off. Chosen on 1 December 2026 from six options, played side by side on a stand-in model, as "Gathering + Forge". Times, sizes and counts are in `look.ts` *(placeholders)*; what is live, and how far through, is worked out without Three.js in `starup.ts`, and `fx.ts` draws it, with the effects' instanced meshes.
+
+- **Seeing one:** the client compares each view of a player's board and bench with the last view of the same player, by owned units' numeric ids (`game-spec.md` section 5), since a merge keeps one copy's id (`game-spec.md` section 7.3). A unit whose id is in both views at a higher star level has merged; it is the **kept copy**. Its **spent copies** are the copies of the same unit gone from the view at a lower star level than its new one, each where it stood. A copy that was never on the board or bench (bought, picked at a Council, from a Gift, or waiting for room) has no place, so its shards come from below the screen's bottom edge, under the shop, in line with the kept copy. Turning to another player's board, a fight giving way to planning for a different player, or a new game is no merge: only two views of the same player are compared.
+- **Cascades:** a unit that goes up two levels between views, 1★ to 3★, plays one 3★ star-up, with the shards of every spent copy.
+- **When:** as the view showing the merge is drawn: in planning, and on the bench while a fight plays, since copies on the bench merge then (`game-spec.md` section 9.4), right away. Merges that waited for the fight phase to end (`game-spec.md` section 7.3) play once the planning board is up, one after another 0.25 s apart, in the order of the kept copies' places: board hexes first, in row then column order in the player's perspective, then bench slots.
+- **Before its swap,** the kept copy is drawn as it was: its old model, trim, scale and label. It turns into its new one at the swap, below. The spent copies are gone from the view, so they are not drawn: their shards burst from where they stood.
+- **2★,** about 0.9 s *(placeholders)*:
+  - 0 s: the spent copies break into faceted shards in silver, 11 for each copy, which arc through the air into the kept copy's chest over 0.4 s, each setting off up to 0.12 s after the first, up to 0.9 to 1.7 above the straight line at the middle of its arc.
+  - From 0.32 s, as they land, the kept copy braces: it squashes 14% over 0.24 s and glows in silver.
+  - 0.6 s, the **swap:** a flash in silver, the new model, which springs up 14% and settles over 0.45 s as its glow fades, a hex-shaped ring on the ground out to 1.15, and the label's medallion turns edge-on, swaps to the new badge and turns back over 0.34 s, with a burst of rays behind it.
+- **3★,** about 1.4 s *(placeholders)*:
+  - 0 s: the spent copies break into gold shards, 18 for each copy, which arc into the kept copy over 0.5 s.
+  - 0.3 s: the shards close into a **shell:** the kept copy's model in gold, lit from within, shrinking from 1.3 times its size to 1.07 over 0.32 s, so it hides the model.
+  - 0.7 s: one **hammer blow:** sparks from the shell, which pulses brighter, a squash of 11%, and the camera shakes by 0.04.
+  - 0.94 s: a **hit-stop** of 0.09 s, then the shell **cracks off** into 36 gold shards that fly out, fall and shrink away, with the new model inside, springing up 18% and settling. A gold flash, a pillar of light 5.5 tall that thins and fades over 0.85 s, two hex-shaped rings out to 1.7 and 2.6, the second 0.12 s behind, a camera shake of 0.09, and the medallion turns a full turn and a quarter, swaps to the gold badge and turns back over 0.5 s, with a gold burst of rays.
+- **Hit-stop and shake:** the hit-stop holds the star-up and its unit's idle where they are; nothing else stops. The shake moves the camera for the frame only, as a big moment's does (section 5, Effects), never the controls' state. While a fight plays, a star-up on the bench leaves out its shake and hit-stop, which would read as the fight's.
+- **Sound:** the `star2` bell plays at a 2★ swap and the `star3` bell as a 3★ shell cracks off, not as the view comes (`game-spec.md` section 12, Sound). Star-ups on another player's board play without sound.
+- **Another player's board:** the same star-up, when the person is looking at it as it merges.
+- **Interrupted:** a star-up follows its kept copy by its id, so a view drawn again while it plays (a unit moved, an item given, another merge) carries it on where the unit now stands. If the kept copy is gone (sold, or merged again into another copy), its star-up stops and the new view is drawn as it is; a kept copy that merges again starts a new star-up. Dragging the kept copy ends its star-up at once.
+- **Pawns:** a unit drawn as a pawn plays the star-up too, with its pawn in place of the models and the shell.
+- **Reduced motion:** the spent copies' places show nothing, and the kept copy's old model fades out as its new one fades in over 0.3 s, while the medallion swaps. No shards, shell, flash, pillar, rings, squash, shake or hit-stop. The bells still play.
+- **Cost:** the shards, flash, rings, sparks and pillar are pieces of the effects' instanced meshes (section 5, Effects), and the shell is a copy of the kept copy's model with one shared material made once, so a star-up compiles no new shader.
 
 ---
 
@@ -492,6 +518,7 @@ The parts without Three.js are tested with Vitest:
 - trait text and the trait tracker's rows;
 - tooltip content, the HUD's values, the players list's rows, a round's results and the timer, and what the HUD, the players list and the trait tracker show while the person's fight plays;
 - the model a star level uses, falling back to the level below, its scale within the hex, and its label height: 1.8 above the ground, clear of the attack and cast clips, and a winner's rise to clear its victory pose (stars.ts);
+- star-ups (starup.ts): a merge found by its kept copy's id and its spent copies by unit, star level and place, a copy from outside the board and bench, a cascade as one 3★ star-up, no star-up between views of different players, waiting merges 0.25 s apart in place order, what is live at a time and how far through for 2★ and 3★, the hit-stop holding it, no shake or hit-stop while a fight plays, a star-up carried on after the view is drawn again and stopped when its kept copy is gone, the bells' times, and reduced motion;
 - what an ability does in words (abilities.ts), how a shop card marks a unit the person has, and that a full bench shows on a click rather than on the card (shop.ts), the stage tracker's rounds (hud.ts), and that a round's result reaches the stage tracker only once its results have been shown, and that the gold its results show coming in is the gold the next match step starts with (flow.ts).
 
 The Three.js scene and the pages are checked by building them and looking at them in a browser.
