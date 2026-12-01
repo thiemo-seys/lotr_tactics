@@ -58,7 +58,6 @@ These are not in `design.md` yet. They were chosen to remove ambiguity and can b
 | Eliminated players | Their units go back to the pool; their items are lost |
 | Items held | No limit on the items a player holds off their units |
 | Giving items | During planning, to units on the bench or the board; while the fights play, to units on the bench (9.4) |
-| Smith's Tongs from loot | Held back with the loot's components, and given when the fight phase ends (9.4) |
 | Other players' Smith's Tongs | Everyone sees how many each player has, as they see the items each holds |
 | A merge with more than 3 items | The kept copy's items first, then the others' in the order the copies are found; the rest go back to the player |
 | Gift offers | Rolled from each player's own Gift generator, so one player's rerolls don't change another's offer |
@@ -446,7 +445,8 @@ type ActionResult = { ok: true } | { ok: false; reason: string };
 interface Game {
   readonly state: GameState;                 // read-only: round, phase, players, pool, Council
   act(seat: number, action: Action): ActionResult;
-  advance(): RoundReport | null;             // ends planning, or the current Council group's turn
+  advance(): RoundReport | null;             // ends planning and runs the fights, the current Council group's turn, or the fight phase
+  fight(): RoundReport;                      // ends planning and runs the fights, staying in the fight phase (9.4)
   isOver(): boolean;
 }
 
@@ -479,9 +479,9 @@ interface FightReport {
 function createGame(config: GameConfig): Game;   // throws on an invalid config
 ```
 
-- `state.phase` is `council`, `planning` or `over`.
+- `state.phase` is `council`, `planning`, `fight` or `over`.
 - An action that isn't allowed returns `ok: false` with a reason and changes nothing. A client can send an action that was valid a moment ago, so this is not an error.
-- `advance()` returns a report when it ends planning, and `null` when it ends a Council group's turn.
+- `advance()` returns a report when it ends planning, and `null` when it ends a Council group's turn or the fight phase.
 - A client replays a fight from its report with `createCombat(report.input)`.
 
 ---
@@ -505,7 +505,7 @@ function createGame(config: GameConfig): Game;   // throws on an invalid config
   - If that unit can't take the item, the next strongest board unit that can; if none can, the bot keeps it.
 - **Council:** the option that completes a pair or merge, then one of its focus traits, then the highest cost. A Ring of Power adds 40 to an option's score.
 - **Rings of Power:** given with the other items, in order. Each ring prefers a board unit of its kin, an Elf or Istari for the Three and a Dwarf for the Seven; otherwise Narya and the Nine go to the attacker, Nenya and the Seven to the tank, and Vilya to the caster.
-- **Smith's Tongs:** a bot uses them to move its items to a new carry. After arranging its board and before giving out its items, a bot with Smith's Tongs looks for a unit holding at least 2 items (`data/bots.ts`) that is on its bench, or on its board but isn't the unit its first item's role picks now, its attacker, caster or tank, or the kin a ring prefers (Items and Rings of Power, above), board units first, then the bench, each in order. It takes the first such unit's items off, then gives out its items as usual, so they go to its attacker, caster and tank as they now are. It uses at most one a round, and keeps the rest.
+- **Smith's Tongs:** a bot uses them to move items off a unit they no longer suit. After arranging its board and before giving out its items, a bot with Smith's Tongs looks for a unit holding at least 2 items (`data/bots.ts`) that is on its bench, or on its board but isn't the unit its first item's role picks now, its attacker, caster or tank, or the kin a ring prefers (Items and Rings of Power, above), board units first, then the bench, each in order. It takes the first such unit's items off, then gives out its items as usual, so they go to its attacker, caster and tank as they now are. It uses at most one a round, and keeps the rest.
 - **The One Ring:** in a Council, a bot at or below 60 HP wants the Ring's option over any other; above it, it never takes the Ring. A bot holding the Ring gives it to a Hobbit on its board if it has one, otherwise to its attacker (section 11, Items), whenever the Ring has no bearer on the board. It destroys the Ring as soon as it can, unless it has a ring of the Three or the Nine.
 - **Gifts:** at the start of planning, a bot with an offer scores each Gift: a crest of one of its focus traits highest, then combat Gifts, then economy Gifts, which it values more while its HP is high. It rerolls once if no option scores well enough, then takes the best, the first if tied. The scores are in `data/bots.ts`.
 - **Balance runner:** `pnpm balance [games] [first seed]` (`scripts/balance.ts`) plays many 8-bot games and prints the game length, PvE win rates by round, and for each stage the players alive and eliminated, with the living players' average HP, level and gold after planning in its first round. Then the average final place, top-4 rate and win rate of each unit, active trait and item on players' final boards, each Gift, and each pair of focus traits.
@@ -662,5 +662,5 @@ The play page, `play.html` in `packages/client`, next to the fight viewer (`view
 
 **Bots and performance**
 - 8 bots finish a game. Every place from 1 to 8 is given out once, and games end around stage 6 on average.
-- A bot with Smith's Tongs takes the items off a unit holding 2 or more that its items' roles no longer pick, and gives them to the units they now pick.
+- A bot with Smith's Tongs takes the items off a unit holding 2 or more, on its bench or on its board where its first item's role or ring no longer picks it, and gives them out to the units they now go to (section 11).
 - A full 8-bot game takes under 2 seconds in Node.
