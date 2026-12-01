@@ -1681,6 +1681,11 @@ button.timer {
   border-radius: 50%;
 }
 
+/* Smith's Tongs' count, on an iron badge to match their frame. */
+.chip.tongs {
+  --tier: #b9c0ca;
+}
+
 /* The One Ring's Corruption badge takes its tier's colour; the art burns hotter at each tier. */
 .chip.one-ring {
   --tier: var(--ring-boon);
@@ -1698,7 +1703,8 @@ button.timer {
   --tier: var(--ring-betrayal);
 }
 
-.chip .corruption {
+.chip .corruption,
+.chip .count {
   position: absolute;
   right: -5px;
   bottom: -5px;
@@ -1713,7 +1719,8 @@ button.timer {
   border-radius: 7px;
 }
 
-.chip.sm .corruption {
+.chip.sm .corruption,
+.chip.sm .count {
   right: -4px;
   bottom: -4px;
   min-width: 10px;
@@ -1723,14 +1730,16 @@ button.timer {
   line-height: 8px;
 }
 
-.chip.lg .corruption {
+.chip.lg .corruption,
+.chip.lg .count {
   min-width: 16px;
   height: 16px;
   font-size: 10.5px;
   line-height: 14px;
 }
 
-.chip.xl .corruption {
+.chip.xl .corruption,
+.chip.xl .count {
   right: -4px;
   bottom: -4px;
   min-width: 19px;
@@ -1875,6 +1884,10 @@ button.timer {
 .tip-card.tone-component,
 .tip-card.tone-combined {
   --accent: #c9a24c;
+}
+
+.tip-card.tone-tongs {
+  --accent: #b9c0ca;
 }
 
 .tip-card.tone-ring-of-power,
@@ -7297,6 +7310,7 @@ body.play.touch-device
     .xp-text,
     .player-bar .xp-text,
     .chip .corruption,
+    .chip .count,
     .trait-tag,
     .trait-steps,
     .tip-subtitle,
@@ -7344,6 +7358,7 @@ body.play.touch-device
     .meter-star
   ),
 body.play.touch-device .chip.lg .corruption,
+body.play.touch-device .chip.lg .count,
 body.play.touch-device #menu .version {
   font-size: 12px;
 }
@@ -8740,6 +8755,7 @@ body.play.compact
     .uc-foot,
     .trait-tag,
     .chip .corruption,
+    .chip .count,
     .shop-button .free,
     .ghost-caption,
     .drag-hint,

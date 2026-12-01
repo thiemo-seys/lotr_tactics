@@ -17,6 +17,7 @@ export type Cue =
   | 'pickup'
   | 'place'
   | 'equip'
+  | 'unequip'
   | 'forge'
   | 'gift'
   | 'pick'
@@ -186,6 +187,16 @@ export const CUES: Readonly<Record<Cue, CueSound>> = {
       { wave: 'sine', hz: 1760, attack: 0.002, decay: 0.25, gain: 11 },
       { wave: 'sine', hz: 4400, attack: 0.002, decay: 0.12, gain: 6 },
       { wave: 'noise', hz: 6000, q: 1, attack: 0.001, decay: 0.02, gain: 8 },
+    ],
+  },
+  // Smith's Tongs: the iron jaws clack shut, then the items drop back into the tray.
+  unequip: {
+    tones: [
+      { wave: 'noise', hz: 2200, q: 3, attack: 0.001, decay: 0.03, gain: 18 },
+      { wave: 'sine', hz: 620, to: 560, attack: 0.002, decay: 0.12, gain: 13 },
+      { wave: 'sine', hz: 1490, attack: 0.002, decay: 0.07, gain: 6 },
+      ...clink(2349, 0.11, 9),
+      ...clink(1976, 0.18, 8),
     ],
   },
   forge: {
@@ -362,11 +373,11 @@ export function actionCue(action: Action, allowed: boolean): Cue {
       return 'buyXp';
     case 'lock':
       return 'lock';
-    // Smith's Tongs share the item sound until the client gives them one of their own.
     case 'equip':
     case 'ring':
-    case 'removeItems':
       return 'equip';
+    case 'removeItems':
+      return 'unequip';
     case 'combine':
       return 'forge';
     case 'gift':

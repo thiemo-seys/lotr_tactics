@@ -1,6 +1,7 @@
 // Dragging while planning (docs/game-spec.md section 12): units between the bench and the board,
-// onto the shop bar to sell them, the person's items and the One Ring onto units, and a component
-// onto another of the person's components to combine them. While the fights play, the same on the
+// onto the shop bar to sell them, the person's items and the One Ring onto units, Smith's Tongs onto
+// a unit to take its items off, and a component onto another of the person's components to combine
+// them. While the fights play, the same on the
 // bench, since the board is fighting. While dragging, the scene marks where the drop would go, in
 // gold if the game's rules allow it and in red with the reason if not; the rules are the sim's own
 // `checkAction`. From the moment a unit that can be sold is picked up, the shop bar offers the sale
@@ -10,7 +11,7 @@
 // it once it moves far enough (gestures.ts), and the dragged unit or chip, and what it says, are
 // drawn above the finger; a second finger instead hands the touch to the camera.
 
-import { placeOf, unitAt, type Action, type ItemId, type OwnedUnit, type Place } from '@lotr-tactics/sim';
+import { placeOf, unitAt, type ItemId, type OwnedUnit, type Place } from '@lotr-tactics/sim';
 import type { PlayFlow } from '../flow.js';
 import { combinesInto } from '../items.js';
 import { placeAtPoint } from '../layout.js';
@@ -19,12 +20,13 @@ import { cue } from '../sound.js';
 import { TOUCH_LIFT, TOUCH_REACH, type GestureEvent } from '../gestures.js';
 import type { FightScene } from '../scene.js';
 import { itemTip } from '../tips.js';
-import { itemChip, ringChip } from '../ui/chips.js';
+import { combinesWith, trayAction, type TrayItem } from '../tray.js';
+import { itemChip, ringChip, tongsChip } from '../ui/chips.js';
 import { el, setText, show, toggle } from '../ui/dom.js';
 import { tipCard } from '../ui/tip-card.js';
 import { suppressTips } from '../ui/tooltip.js';
 import { currentPress, onTouch } from '../ui/touch.js';
-import type { ShopBar, TrayItem } from './shop-bar.js';
+import type { ShopBar } from './shop-bar.js';
 
 /** How far the hint sits from the pointer. */
 const HINT_OFFSET = { x: 16, y: 18 };
@@ -95,7 +97,7 @@ export class DragAndDrop {
     return this.unit !== null && this.sale !== null;
   }
 
-  /** Starts dragging one of the person's items or the Ring from the tray: at once with the mouse, and once a finger moves far enough by touch. */
+  /** Starts dragging one of the person's items, the Ring or Smith's Tongs from the tray: at once with the mouse, and once a finger moves far enough by touch. */
   startItem(item: TrayItem, event: PointerEvent): void {
     if (!this.canDrag() || event.button !== 0 || this.unit !== null || this.item !== null) return;
     if (event.pointerType === 'touch') {
@@ -107,7 +109,9 @@ export class DragAndDrop {
   }
 
   private beginItem(item: TrayItem, event: PointerEvent): void {
-    const chip = item === 'ring' ? ringChip(this.flow.state!.ring.corruption, 'xl', false) : itemChip(this.flow.me().items[item]!, 'xl', false);
+    const p = this.flow.me();
+    const chip =
+      item === 'tongs' ? tongsChip(p.tongs, 'xl', false) : item === 'ring' ? ringChip(this.flow.state!.ring.corruption, 'xl', false) : itemChip(p.items[item]!, 'xl', false);
     const caption = el('span', 'ghost-caption');
     const ghost = el('div', 'drag-ghost', chip, caption);
     document.body.append(ghost);
@@ -292,9 +296,9 @@ export class DragAndDrop {
       this.shop.markItem(null);
       const to = this.overView(x, y) ? this.unitPlaceAt(x, y) : null;
       const target = to === null ? null : unitAt(this.flow.me(), to);
-      const result = to === null ? null : this.flow.check(this.itemAction(this.item.item, to));
+      const result = to === null ? null : this.flow.check(trayAction(this.item.item, to));
       // A component given to a unit that holds a lone component combines with it.
-      const made = result?.ok === true && target !== null && this.item.item !== 'ring' ? combinesInto(this.flow.me().items[this.item.item]!, target.items) : null;
+      const made = result?.ok === true && target !== null && typeof this.item.item === 'number' ? combinesInto(this.flow.me().items[this.item.item]!, target.items) : null;
       this.scene.markPlace(to, result?.ok ?? true);
       this.scene.markUnit(result?.ok === true && target !== null ? target.id : null);
       // Only a refusal is spelled out: the marked unit and the preview card show the rest.
@@ -343,7 +347,7 @@ export class DragAndDrop {
         return;
       }
       const to = this.overView(x, y) ? this.unitPlaceAt(x, y) : null;
-      if (to !== null) this.flow.act(this.itemAction(item, to));
+      if (to !== null) this.flow.act(trayAction(item, to));
       return;
     }
     if (this.unit === null) return;
@@ -368,15 +372,9 @@ export class DragAndDrop {
     toggle(this.view, 'can-grab', canGrab);
   }
 
-  /** Another of the person's items under the pointer, that a dragged item would combine with; the Ring combines with nothing. */
+  /** Another of the person's items under the pointer, that a dragged item would combine with; the Ring and Smith's Tongs combine with nothing. */
   private combineWith(item: TrayItem, x: number, y: number): number | null {
-    if (item === 'ring') return null;
-    const other = this.shop.itemAt(x, y);
-    return other === null || other === item ? null : other;
-  }
-
-  private itemAction(item: TrayItem, to: Place): Action {
-    return item === 'ring' ? { type: 'ring', to } : { type: 'equip', item, to };
+    return typeof item === 'number' ? combinesWith(item, this.shop.itemAt(x, y)) : null;
   }
 
   /**

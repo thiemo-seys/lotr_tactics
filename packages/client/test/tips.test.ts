@@ -2,7 +2,8 @@ import { COMPONENTS, GIFT_IDS, ITEM_IDS, UNITS, baseStats, createCombat, type Un
 import { describe, expect, it } from 'vitest';
 import type { AbilityPart } from '../src/abilities.js';
 import { meterRows } from '../src/meter.js';
-import { ROLES, actionTip, fighterTip, giftTip, itemTip, ownedUnitTip, ringTip, shopperOf, traitTip, unitTip } from '../src/tips.js';
+import { tongsLines } from '../src/items.js';
+import { ROLES, actionTip, fighterTip, giftTip, itemTip, ownedUnitTip, ringTip, shopperOf, tongsTip, traitTip, unitTip } from '../src/tips.js';
 
 /** An ability's lines as plain sentences. */
 const text = (lines: readonly (readonly AbilityPart[])[]) => lines.map((line) => line.map((p) => ('text' in p ? p.text : p.value)).join(''));
@@ -29,6 +30,15 @@ describe('tooltips', () => {
     expect(tip).toMatchObject({ title: 'The One Ring', subtitle: 'Corruption 8 · Grip', tone: 'ring-grip' });
     expect(tip.body!.filter((l) => l.bad).length).toBe(2);
     expect(ringTip(0).body!.some((l) => l.bad)).toBe(false);
+  });
+
+  it("give Smith's Tongs their own chip and what they do, without their count or a hint", () => {
+    expect(tongsTip()).toEqual({
+      icon: { kind: 'tongs' },
+      title: "Smith's Tongs",
+      tone: 'tongs',
+      body: tongsLines().map((text) => ({ text })),
+    });
   });
 
   it('give Gifts their tier and every effect', () => {

@@ -1,12 +1,15 @@
 // Small pieces both pages show: item and ring chips, trait badges and costs. An item's chip is its
 // art (item-art.ts): a part in a bronze frame, a finished item in a gold one, a Ring of Power in a
-// round one; the One Ring's burns hotter at each Corruption tier and carries its Corruption.
+// round one; the One Ring's burns hotter at each Corruption tier and carries its Corruption. Smith's
+// Tongs, which aren't an item, have a chip of the same kind in a plain iron frame, with their count.
 
 import { ITEMS, TRAITS, isComponent, isRingOfPower, type ItemId, type TraitId } from '@lotr-tactics/sim';
 import { TRAIT_ICONS } from '../icons.js';
-import { itemArtUrl, oneRingArtUrl } from '../item-art.js';
+import { itemArtUrl, oneRingArtUrl, tongsArtUrl } from '../item-art.js';
+import { TONGS_NAME } from '../items.js';
 import { ringTier } from '../ring.js';
-import { itemTip, ringTip } from '../tips.js';
+import { itemTip, ringTip, tongsTip } from '../tips.js';
+import { tongsCount } from '../tray.js';
 import type { TraitTone } from '../traits.js';
 import { el, icon } from './dom.js';
 import { setTip } from './tooltip.js';
@@ -41,6 +44,16 @@ export function ringChip(corruption: number, size: ChipSize = 'md', hint: string
   chip.setAttribute('role', 'img');
   chip.setAttribute('aria-label', `The One Ring, Corruption ${corruption}`);
   if (hint !== false) setTip(chip, ringTip(corruption, hint === '' ? undefined : hint));
+  return chip;
+}
+
+/** Smith's Tongs' chip, with how many there are in its corner when there are more than one. `false` leaves the tooltip out. */
+export function tongsChip(count: number, size: ChipSize = 'md', tip = true): HTMLElement {
+  const shown = tongsCount(count);
+  const chip = el('span', `chip tongs ${size}`, art(tongsArtUrl()), shown === null ? null : el('b', 'count', shown));
+  chip.setAttribute('role', 'img');
+  chip.setAttribute('aria-label', count > 1 ? `${TONGS_NAME}, ${count}` : TONGS_NAME);
+  if (tip) setTip(chip, tongsTip());
   return chip;
 }
 
