@@ -170,7 +170,30 @@
      "victory": 0.8
     }
    },
-   "options": []
+   "options": [
+    {
+     "key": "a",
+     "name": "Berserker",
+     "idle": "A low, wide crouch, bouncing on his toes, the spear cocked high by his head with its point at the foe, the shield up, eyes darting.",
+     "victory": "Arms flung wide in a roar that shakes him, then the spear's shaft beaten twice on the shield's rim and the spear thrust high.",
+     "bytes": 186980,
+     "seconds": {
+      "idle": 1.6,
+      "victory": 2.2
+     }
+    },
+    {
+     "key": "b",
+     "name": "Doorward",
+     "idle": "Barring the door behind his shield, the spear planted beside him, its butt knocked on the ground twice a loop, his head lifting in challenge after each.",
+     "victory": "Three knocks of the spear on the ground, a stamp and a shout on each, as the guard calls at the door; then the spear thrust high and the shield raised.",
+     "bytes": 198672,
+     "seconds": {
+      "idle": 2.8,
+      "victory": 2.6
+     }
+    }
+   ]
   },
   {
    "id": "grishnakh",
@@ -273,7 +296,30 @@
      "victory": 0.8
     }
    },
-   "options": []
+   "options": [
+    {
+     "key": "a",
+     "name": "Berserker",
+     "idle": "A low, wide crouch, bouncing on his toes, the bow up before him and an arrow on the string, the draw eased and tugged with each bounce, eyes darting.",
+     "victory": "Arms flung wide in a roar that shakes him, bow in one fist and arrow in the other, then the bow thrust up twice with a stamp and held high.",
+     "bytes": 194044,
+     "seconds": {
+      "idle": 1.6,
+      "victory": 2.2
+     }
+    },
+    {
+     "key": "b",
+     "name": "March-warden",
+     "idle": "Tall and stern, the great bow lifted from a level aim to a high volley, drawn deeper and held as he leans back into it, then lowered, the gaze sweeping the field.",
+     "victory": "The bow held out level before him with his head bowed over it, then swept up and held level over his head, chest out, the cloak streaming.",
+     "bytes": 208616,
+     "seconds": {
+      "idle": 3,
+      "victory": 2.6
+     }
+    }
+   ]
   },
   {
    "id": "faramir",
@@ -289,7 +335,30 @@
      "victory": 0.8
     }
    },
-   "options": []
+   "options": [
+    {
+     "key": "a",
+     "name": "Berserker",
+     "idle": "A low, wide crouch, bouncing on his toes, the bow up before him and an arrow on the string, the draw eased and tugged with each bounce, eyes darting.",
+     "victory": "Arms flung wide in a roar that shakes him, bow in one fist and arrow in the other, then the bow thrust up twice with a stamp and held high.",
+     "bytes": 189160,
+     "seconds": {
+      "idle": 1.6,
+      "victory": 2.2
+     }
+    },
+    {
+     "key": "b",
+     "name": "Ranger",
+     "idle": "Crouched in ambush at full draw, the aim snapping from foe to foe and held on each, the head turning a beat ahead of the bow.",
+     "victory": "Rises and looks back over his shoulder, thrusting the arrow up to signal his men, then turns to the field with the bow and the arrow raised high and wide.",
+     "bytes": 202920,
+     "seconds": {
+      "idle": 3.2,
+      "victory": 2.4
+     }
+    }
+   ]
   },
   {
    "id": "gamling",
@@ -392,7 +461,30 @@
      "victory": 0.8
     }
    },
-   "options": []
+   "options": [
+    {
+     "key": "a",
+     "name": "Berserker",
+     "idle": "A low, wide crouch, bouncing, the Morgul-knife cocked by its hood and the claw up before it, the hood darting from foe to foe.",
+     "victory": "Arms flung wide in a shriek that shakes it, then the knife struck twice across its forearm and raised.",
+     "bytes": 174600,
+     "seconds": {
+      "idle": 1.6,
+      "victory": 2.2
+     }
+    },
+    {
+     "key": "b",
+     "name": "Hunter",
+     "idle": "Hunched low and swaying, the hood thrust out and casting about for the scent in quick jerks, the claw groping ahead and snapping shut, the knife twitching low.",
+     "victory": "Rears up to its full height, arms spread like black wings, and shrieks; then stoops and stabs the knife down at the fallen, the claw clenched, and looms there.",
+     "bytes": 191924,
+     "seconds": {
+      "idle": 3.2,
+      "victory": 2.6
+     }
+    }
+   ]
   },
   {
    "id": "bilbo",
@@ -580,7 +672,30 @@
      "victory": 0.8
     }
    },
-   "options": []
+   "options": [
+    {
+     "key": "a",
+     "name": "Berserker",
+     "idle": "A low, wide crouch, bouncing on her toes, the sword cocked by her head and the shield up, eyes darting.",
+     "victory": "Arms flung wide in a cry that shakes her, then the sword beaten twice on the shield and raised.",
+     "bytes": 182124,
+     "seconds": {
+      "idle": 1.6,
+      "victory": 2.2
+     }
+    },
+    {
+     "key": "b",
+     "name": "Shieldmaiden",
+     "idle": "A duellist's guard behind the shield, rocking forward and back over her front foot, the sword's point circling at the foe's face.",
+     "victory": "The sword raised before her face in salute, swept round in a great circle at her side, then a stamp forward and the sword thrust high, head thrown back.",
+     "bytes": 189292,
+     "seconds": {
+      "idle": 2.4,
+      "victory": 2.4
+     }
+    }
+   ]
   },
   {
    "id": "ugluk",
@@ -628,7 +743,30 @@
      "victory": 0.8
     }
    },
-   "options": []
+   "options": [
+    {
+     "key": "a",
+     "name": "Berserker",
+     "idle": "A low, wide crouch, bouncing on his toes, the bow up before him and the arrow at the half draw, tugged deeper with each bounce, eyes darting.",
+     "victory": "Arms flung wide in a roar that shakes him, bow in one fist and arrow in the other, then the bow thrust up twice with a stamp and held high.",
+     "bytes": 195672,
+     "seconds": {
+      "idle": 1.6,
+      "victory": 2.2
+     }
+    },
+    {
+     "key": "b",
+     "name": "Poise",
+     "idle": "Light on his feet, the weight flicking from toe to toe, the half-drawn bow gliding from foe to foe with the head a beat ahead.",
+     "victory": "A light leap in which he spins once on the spot, landing low, then rising into a hero's pose: the bow up and out, the arrow swept back behind him.",
+     "bytes": 203700,
+     "seconds": {
+      "idle": 2.4,
+      "victory": 2.2
+     }
+    }
+   ]
   },
   {
    "id": "elrond",

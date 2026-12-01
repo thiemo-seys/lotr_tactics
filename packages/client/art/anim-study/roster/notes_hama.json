@@ -1,0 +1,4 @@
+{
+  "a": { "name": "Berserker", "idle": "A low, wide crouch, bouncing on his toes, the spear cocked high by his head with its point at the foe, the shield up, eyes darting.", "victory": "Arms flung wide in a roar that shakes him, then the spear's shaft beaten twice on the shield's rim and the spear thrust high." },
+  "b": { "name": "Doorward", "idle": "Barring the door behind his shield, the spear planted beside him, its butt knocked on the ground twice a loop, his head lifting in challenge after each.", "victory": "Three knocks of the spear on the ground, a stamp and a shout on each, as the guard calls at the door; then the spear thrust high and the shield raised." }
+}

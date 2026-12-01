@@ -1,0 +1,4 @@
+{
+  "a": { "name": "Berserker", "idle": "A low, wide crouch, bouncing on his toes, the bow up before him and an arrow on the string, the draw eased and tugged with each bounce, eyes darting.", "victory": "Arms flung wide in a roar that shakes him, bow in one fist and arrow in the other, then the bow thrust up twice with a stamp and held high." },
+  "b": { "name": "March-warden", "idle": "Tall and stern, the great bow lifted from a level aim to a high volley, drawn deeper and held as he leans back into it, then lowered, the gaze sweeping the field.", "victory": "The bow held out level before him with his head bowed over it, then swept up and held level over his head, chest out, the cloak streaming." }
+}

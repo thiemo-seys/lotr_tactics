@@ -1,0 +1,4 @@
+{
+  "a": { "name": "Berserker", "idle": "A low, wide crouch, bouncing on his toes, the bow up before him and the arrow at the half draw, tugged deeper with each bounce, eyes darting.", "victory": "Arms flung wide in a roar that shakes him, bow in one fist and arrow in the other, then the bow thrust up twice with a stamp and held high." },
+  "b": { "name": "Poise", "idle": "Light on his feet, the weight flicking from toe to toe, the half-drawn bow gliding from foe to foe with the head a beat ahead.", "victory": "A light leap in which he spins once on the spot, landing low, then rising into a hero's pose: the bow up and out, the arrow swept back behind him." }
+}
