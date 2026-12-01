@@ -689,6 +689,15 @@ export class FightScene {
     this.side = 'A';
   }
 
+  /**
+   * The person's own view, whichever board is on screen, given before the board or bench is shown:
+   * each of their merges rings its bell once, at its star-up's swap or crack, or at once when it
+   * can't be shown (viewer-spec section 4, Star-up).
+   */
+  hearOwn(player: PlanningBoard): void {
+    this.starUps.hear(player);
+  }
+
   /** Moves a planning unit to a point, lifted, while it is dragged. Dragging it ends its star-up at once. */
   drag(unitId: number, point: Point): void {
     this.starUps.end(unitId);

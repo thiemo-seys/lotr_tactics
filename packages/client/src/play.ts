@@ -401,6 +401,7 @@ function render(now: number): void {
   }
 
   const p = flow.me();
+  scene.hearOwn(p);
   // The board on screen: the person's own in blue, or the one they are looking at in red.
   const showBoard = () => {
     if (viewed === null) scene.showPlanning(p, false, flow.planningRing());
@@ -409,8 +410,10 @@ function render(now: number): void {
   if (viewed !== null) renderViewingBar(viewingBar, flow);
   // During a fight the person's own bench stays on screen, even while they look at another board.
   if (shopping) shop.render(p, viewed === null || scene.showsFight);
-  // The person's bench stays on screen while the fights play, and can be used.
-  if (scene.showsFight) scene.showBench(p, false, flow.planningRing());
+  // The person's bench stays on screen while the fights play, and can be used. Once the board takes
+  // over from the fight, it alone shows the merges made as the fight phase ended, in place order.
+  const boardShown = planning || step.kind === 'council';
+  if (scene.showsFight && !boardShown) scene.showBench(p, false, flow.planningRing());
   if (planning) {
     showBoard();
     renderGiftOffer(flow);

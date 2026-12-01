@@ -186,8 +186,12 @@ describe('playing star-ups', () => {
   it('rings each bell once, at a 2★ swap and as a 3★ shell cracks off after its hit-stop, and none for another player', () => {
     const starUps = new StarUps();
     const bells: Star[] = [];
-    starUps.see(view(0, {}, { 0: unit(1, 'gimli'), 1: unit(2, 'gimli'), 3: unit(5, 'sam', 2), 4: unit(6, 'sam', 2), 5: unit(7, 'sam', 2) }), 0, PLANNING);
-    starUps.see(view(0, {}, { 0: unit(1, 'gimli', 2), 3: unit(5, 'sam', 3) }), 1, PLANNING);
+    const before = view(0, {}, { 0: unit(1, 'gimli'), 1: unit(2, 'gimli'), 3: unit(5, 'sam', 2), 4: unit(6, 'sam', 2), 5: unit(7, 'sam', 2) });
+    const after = view(0, {}, { 0: unit(1, 'gimli', 2), 3: unit(5, 'sam', 3) });
+    starUps.hear(before);
+    starUps.see(before, 0, PLANNING);
+    starUps.hear(after);
+    starUps.see(after, 1, PLANNING);
     const [two, three] = starUps.list;
     expect(two).toMatchObject({ to: 2, start: 1 });
     expect(three).toMatchObject({ to: 3, start: 1 + STAR_UP.stagger });
@@ -199,13 +203,68 @@ describe('playing star-ups', () => {
     expect(starUps.bellsInto(bells, 1.25 + STAR_UP.crack.at + STAR_UP.crack.hitStop + 0.001)).toEqual([3]);
     expect(starUps.bellsInto(bells, 5)).toEqual([]);
 
-    // Another player's board plays without sound.
+    // Another player's board plays without sound, even for a kept copy with the same id as one of the person's.
     const quiet = new StarUps();
     const other = { ...PLANNING, sound: false };
+    const mine = view(0, {}, { 0: unit(1, 'gimli'), 1: unit(2, 'gimli') });
+    quiet.hear(mine);
     quiet.see(view(4, {}, { 0: unit(1, 'gimli'), 1: unit(2, 'gimli') }), 0, other);
+    quiet.hear(mine);
     quiet.see(view(4, {}, { 0: unit(1, 'gimli', 2) }), 1, other);
     expect(quiet.list).toHaveLength(1);
     expect(quiet.bellsInto(bells, 3)).toEqual([]);
+  });
+
+  it('rings the bell of a star-up ended before its swap, once', () => {
+    const starUps = new StarUps();
+    const bells: Star[] = [];
+    const before = view(0, {}, { 0: unit(1, 'gimli'), 1: unit(2, 'gimli') });
+    const after = view(0, {}, { 0: unit(1, 'gimli', 2) });
+    for (const [v, t] of [[before, 0], [after, 1]] as const) {
+      starUps.hear(v);
+      starUps.see(v, t, PLANNING);
+    }
+    expect(starUps.bellsInto(bells, 1.1)).toEqual([]);
+    // Picked up before its swap.
+    starUps.end(1);
+    expect(starUps.bellsInto(bells, 1.2)).toEqual([2]);
+    expect(starUps.bellsInto(bells, 1 + STAR_UP.swap)).toEqual([]);
+  });
+
+  it("rings the person's merges made while another player's board is drawn, and those that waited for a board that never came", () => {
+    const starUps = new StarUps();
+    const bells: Star[] = [];
+    const planned = view(0, { 9: unit(1, 'gimli') }, { 0: unit(3, 'gimli'), 1: unit(4, 'gimli') });
+    starUps.hear(planned);
+    starUps.see(planned, 0, PLANNING);
+    // Merged as the fight phase ends, kept on the board: it waits for the planning board.
+    const merged = view(0, { 9: unit(1, 'gimli', 2) }, {});
+    starUps.hear(merged);
+    starUps.see(merged, 30, FIGHT);
+    expect(starUps.bellsInto(bells, 30.1)).toEqual([]);
+    // Planning opens on another player's board: no star-up, and the bell rings at once.
+    starUps.hear(merged);
+    starUps.see(view(5, {}, { 0: unit(8, 'sam') }), 40, { ...PLANNING, sound: false });
+    expect(starUps.bellsInto(bells, 40)).toEqual([2]);
+
+    // A merge made while that board stays on screen rings at once too.
+    const again = view(0, { 9: unit(1, 'gimli', 2) }, { 0: unit(6, 'frodo'), 1: unit(7, 'frodo') });
+    starUps.hear(again);
+    expect(starUps.bellsInto(bells, 41)).toEqual([]);
+    starUps.hear(view(0, { 9: unit(1, 'gimli', 2) }, { 0: unit(6, 'frodo', 2) }));
+    expect(starUps.bellsInto(bells, 42)).toEqual([2]);
+    expect(starUps.bellsInto(bells, 43)).toEqual([]);
+  });
+
+  it('starts star-ups found by views one after another 0.25 s apart too', () => {
+    const starUps = new StarUps();
+    starUps.see(view(0, {}, { 0: unit(1, 'gimli'), 1: unit(2, 'gimli'), 2: unit(3, 'sam'), 3: unit(4, 'sam') }), 0, PLANNING);
+    starUps.see(view(0, {}, { 0: unit(1, 'gimli', 2), 2: unit(3, 'sam'), 3: unit(4, 'sam') }), 5, PLANNING);
+    starUps.see(view(0, {}, { 0: unit(1, 'gimli', 2), 2: unit(3, 'sam', 2) }), 5.1, PLANNING);
+    expect(starUps.list.map((s) => [s.id, s.start])).toEqual([
+      [1, 5],
+      [3, 5 + STAR_UP.stagger],
+    ]);
   });
 });
 
