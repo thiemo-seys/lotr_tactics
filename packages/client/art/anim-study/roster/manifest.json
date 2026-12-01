@@ -53,7 +53,30 @@
      "victory": 0.8
     }
    },
-   "options": []
+   "options": [
+    {
+     "key": "a",
+     "name": "Berserker",
+     "idle": "A low, wide crouch, bouncing on his toes, the barrow-blade cocked wide of his curls and his guard fist up, eyes darting.",
+     "victory": "Arms flung wide in a roar that shakes him, then the flat of the blade beaten twice on his guard forearm and raised.",
+     "bytes": 192568,
+     "seconds": {
+      "idle": 1.6,
+      "victory": 2.2
+     }
+    },
+    {
+     "key": "b",
+     "name": "Knife-fighter",
+     "idle": "Weaving from foot to foot on his toes, the blade held low and forward, feinting quick jabs and beckoning the foe on.",
+     "victory": "The stab that brought down the Witch-king, driven home from his hip; then the blade to his brow in an esquire's salute, and up on a hop.",
+     "bytes": 201416,
+     "seconds": {
+      "idle": 2.4,
+      "victory": 2.5
+     }
+    }
+   ]
   },
   {
    "id": "pippin",
@@ -69,7 +92,30 @@
      "victory": 0.8
     }
    },
-   "options": []
+   "options": [
+    {
+     "key": "a",
+     "name": "Berserker",
+     "idle": "A low, wide crouch, bouncing on his toes, the stone cocked behind his head and circling, his left hand up to aim.",
+     "victory": "Arms flung wide in a roar that shakes him, then the stone smacked twice into his palm and thrust up high.",
+     "bytes": 184908,
+     "seconds": {
+      "idle": 1.6,
+      "victory": 2.2
+     }
+    },
+    {
+     "key": "b",
+     "name": "Cheek",
+     "idle": "Rocking on his heels, a hand on his hip, tossing the stone up and catching it, his eyes following it.",
+     "victory": "A jig from foot to foot, the stone flung high and caught over his head, then a showman's ta-da, head on one side.",
+     "bytes": 196516,
+     "seconds": {
+      "idle": 2.4,
+      "victory": 2.6
+     }
+    }
+   ]
   },
   {
    "id": "beregond",
@@ -85,7 +131,30 @@
      "victory": 0.8
     }
    },
-   "options": []
+   "options": [
+    {
+     "key": "a",
+     "name": "Berserker",
+     "idle": "A low, wide crouch, bouncing on his toes, the sword cocked by his helm and the tall shield up, eyes darting.",
+     "victory": "Arms flung wide in a roar that shakes him, then the sword beaten twice on the shield and raised.",
+     "bytes": 188084,
+     "seconds": {
+      "idle": 1.6,
+      "victory": 2.2
+     }
+    },
+    {
+     "key": "b",
+     "name": "Citadel Guard",
+     "idle": "Braced low behind the tall shield, peering over its rim, shoving it forward and stabbing over it.",
+     "victory": "The shield lifted and grounded with a stamp, the sword to his brow in salute, then thrust up with a cry.",
+     "bytes": 200968,
+     "seconds": {
+      "idle": 2.8,
+      "victory": 2.6
+     }
+    }
+   ]
   },
   {
    "id": "hama",
@@ -378,7 +447,30 @@
      "victory": 0.8
     }
    },
-   "options": []
+   "options": [
+    {
+     "key": "a",
+     "name": "Berserker",
+     "idle": "Sunk in a frog's crouch, bouncing on his haunches, the claw cocked by his head and the paw on the ground, eyes darting.",
+     "victory": "Reared up on his haunches with both arms flung wide in a hiss that shakes him, then both hands slapped twice on the ground, and the claw raised.",
+     "bytes": 182828,
+     "seconds": {
+      "idle": 1.6,
+      "victory": 2.2
+     }
+    },
+    {
+     "key": "b",
+     "name": "Precious",
+     "idle": "Sat up on his haunches, rubbing his hands together before his chest and rocking eagerly, his head bobbing and tipping as he gloats.",
+     "victory": "Two gleeful hops, arms flung out; then his hands clutched to his chest and a cackle, head thrown back, that shakes him.",
+     "bytes": 192060,
+     "seconds": {
+      "idle": 2.4,
+      "victory": 2.6
+     }
+    }
+   ]
   },
   {
    "id": "gimli",
@@ -433,7 +525,30 @@
      "victory": 0.8
     }
    },
-   "options": []
+   "options": [
+    {
+     "key": "a",
+     "name": "Berserker",
+     "idle": "A low, wide crouch, bouncing on his toes, the sword cocked by his head and the horn held up before him, eyes darting.",
+     "victory": "Arms flung wide in a roar that shakes him, then the flat of the sword beaten twice on his bracer, and raised.",
+     "bytes": 187244,
+     "seconds": {
+      "idle": 1.6,
+      "victory": 2.2
+     }
+    },
+    {
+     "key": "b",
+     "name": "Horn of Gondor",
+     "idle": "Loosening his sword arm, the blade swung in a figure of eight at his side, his weight rocking with it, chin up.",
+     "victory": "The horn to his lips and the sword thrust up in a long blast that shakes him, then both arms flung up high, the horn in his fist.",
+     "bytes": 197532,
+     "seconds": {
+      "idle": 2.4,
+      "victory": 2.5
+     }
+    }
+   ]
   },
   {
    "id": "eomer",
@@ -545,7 +660,30 @@
      "victory": 0.8
     }
    },
-   "options": []
+   "options": [
+    {
+     "key": "a",
+     "name": "Berserker",
+     "idle": "A low, wide crouch, bouncing on his toes, the sword cocked by his head, the standard planted beside him, eyes darting.",
+     "victory": "The sword flung wide and the standard lifted in a roar that shakes him, then the standard slammed twice on the ground and the sword raised.",
+     "bytes": 178988,
+     "seconds": {
+      "idle": 1.6,
+      "victory": 2.2
+     }
+    },
+    {
+     "key": "b",
+     "name": "Strider",
+     "idle": "Stalking low from foot to foot, the sword held out with its point up at the foe and circling, his eyes steady on it.",
+     "victory": "The sword swept round over his head, then pointed at the foe as he steps in and tips the standard forward: a command to advance, held.",
+     "bytes": 193360,
+     "seconds": {
+      "idle": 2.8,
+      "victory": 2.6
+     }
+    }
+   ]
   },
   {
    "id": "theoden",
