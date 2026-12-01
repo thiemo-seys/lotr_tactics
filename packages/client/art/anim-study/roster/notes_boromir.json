@@ -1,0 +1,4 @@
+{
+  "a": {"name": "Berserker", "idle": "A low, wide crouch, bouncing on his toes, the sword cocked by his head and the horn held up before him, eyes darting.", "victory": "Arms flung wide in a roar that shakes him, then the flat of the sword beaten twice on his bracer, and raised."},
+  "b": {"name": "Horn of Gondor", "idle": "Loosening his sword arm, the blade swung in a figure of eight at his side, his weight rocking with it, chin up.", "victory": "The horn to his lips and the sword thrust up in a long blast that shakes him, then both arms flung up high, the horn in his fist."}
+}

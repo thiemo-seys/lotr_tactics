@@ -1,0 +1,4 @@
+{
+  "a": {"name": "Berserker", "idle": "A low, wide crouch, bouncing on his toes, the sword cocked by his helm and the tall shield up, eyes darting.", "victory": "Arms flung wide in a roar that shakes him, then the sword beaten twice on the shield and raised."},
+  "b": {"name": "Citadel Guard", "idle": "Braced low behind the tall shield, peering over its rim, shoving it forward and stabbing over it.", "victory": "The shield lifted and grounded with a stamp, the sword to his brow in salute, then thrust up with a cry."}
+}

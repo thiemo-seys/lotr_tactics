@@ -1,0 +1,4 @@
+{
+  "a": {"name": "Berserker", "idle": "A low, wide crouch, bouncing on his toes, the sword cocked by his head, the standard planted beside him, eyes darting.", "victory": "The sword flung wide and the standard lifted in a roar that shakes him, then the standard slammed twice on the ground and the sword raised."},
+  "b": {"name": "Strider", "idle": "Stalking low from foot to foot, the sword held out with its point up at the foe and circling, his eyes steady on it.", "victory": "The sword swept round over his head, then pointed at the foe as he steps in and tips the standard forward: a command to advance, held."}
+}
