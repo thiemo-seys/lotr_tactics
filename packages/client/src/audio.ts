@@ -1,9 +1,30 @@
 // Plays the play page's sound with Web Audio (docs/game-spec.md section 12, Sound): the interface's
-// sounds, made from the tones in sound.ts, and the music tracks, crossfading between them. What
-// plays when is worked out in sound.ts; this only makes it heard.
+// sounds, made from the tones in sound.ts, and the music: the tracks, crossfading between them, and
+// the call to arms as a fight starts, leading into the battle music. What plays when is worked out in
+// sound.ts; this only makes it heard.
 
 import musicFiles from 'virtual:music';
-import { CROSSFADE, CUE_GAP, CUES, TRACKS, cueLength, listen, musicFile, volumeGain, type Cue, type MusicFile, type SoundSettings, type Tone, type Track } from './sound.js';
+import {
+  CROSSFADE,
+  CUE_GAP,
+  CUES,
+  CALL_TO_ARMS,
+  CALL_ENTRY,
+  CALL_FADE,
+  TRACKS,
+  cueLength,
+  fadeGain,
+  callToArmsFor,
+  listen,
+  musicFile,
+  resumes,
+  volumeGain,
+  type Cue,
+  type MusicFile,
+  type SoundSettings,
+  type Tone,
+  type Track,
+} from './sound.js';
 
 /** A track's state: not asked for yet, loading, ready, or with no file to play. */
 type Loaded = { state: 'loading' } | { state: 'ready'; buffer: AudioBuffer } | { state: 'missing' };
@@ -12,7 +33,23 @@ interface Playing {
   readonly file: MusicFile;
   readonly source: AudioBufferSourceNode;
   readonly gain: GainNode;
+  /** The context's time at which it plays from `offset` seconds into its file. */
+  readonly from: number;
+  readonly offset: number;
 }
+
+/** The call to arms as a fight starts, and when it started in the context's time. */
+interface CallToArms {
+  readonly source: AudioBufferSourceNode;
+  readonly gain: GainNode;
+  readonly at: number;
+}
+
+/** How many straight steps an equal-power fade is drawn with. */
+const FADE_STEPS = 16;
+
+/** A short ramp where a track comes in at full volume, so it doesn't click. */
+const DECLICK = 0.02;
 
 export class SoundSystem {
   private context: AudioContext | null = null;
@@ -24,6 +61,9 @@ export class SoundSystem {
   private noise!: AudioBuffer;
   private readonly files = new Map<MusicFile, Loaded>();
   private playing: Playing | null = null;
+  private callToArms: CallToArms | null = null;
+  /** Where each track that resumes left off, in seconds into its file. */
+  private readonly positions = new Map<MusicFile, number>();
   private wanted: Track | null = null;
   /** When each sound last started, in the context's time, so the same sound can't pile up. */
   private readonly lastPlayed = new Map<Cue, number>();
@@ -60,7 +100,10 @@ export class SoundSystem {
   /** The track the page wants now, which plays once its file has loaded. */
   want(track: Track): void {
     if (this.wanted === track) return;
+    const last = this.wanted;
     this.wanted = track;
+    if (callToArmsFor(last, track)) this.callToFight();
+    else if (this.context !== null) this.stopCallToArms(this.context.currentTime);
     this.follow();
   }
 
@@ -99,9 +142,48 @@ export class SoundSystem {
     this.music.connect(this.duck).connect(this.master);
     this.noise = noiseBuffer(context);
     this.set(this.settings);
-    // Both tracks load now, so the first fight's music starts with it.
+    // Both tracks and the call to arms load now, so the first fight's music starts with it.
     for (const track of TRACKS) this.load(context, musicFile(track, this.settings));
+    this.load(context, CALL_TO_ARMS);
     this.follow();
+  }
+
+  /**
+   * The call to arms as a fight starts: the calm music fades out under it, and the battle music comes
+   * in as it ends (`follow`). With the music off or the call to arms's file missing, the effects' short
+   * call plays in its place.
+   */
+  private callToFight(): void {
+    const context = this.context;
+    if (context === null || context.state !== 'running') return;
+    const loaded = this.files.get(CALL_TO_ARMS);
+    if (this.settings.muted || this.settings.music === 0 || loaded?.state !== 'ready') {
+      this.play('fightStart');
+      return;
+    }
+    const now = context.currentTime;
+    this.stopCallToArms(now);
+    this.fadeOut(now, CALL_FADE);
+    const source = context.createBufferSource();
+    source.buffer = loaded.buffer;
+    const gain = context.createGain();
+    source.connect(gain).connect(this.music);
+    source.start(now);
+    const call: CallToArms = { source, gain, at: now };
+    source.onended = () => {
+      gain.disconnect();
+      if (this.callToArms === call) this.callToArms = null;
+    };
+    this.callToArms = call;
+  }
+
+  /** Fades the call to arms out, if it is playing: the fight was left before it ended. */
+  private stopCallToArms(now: number): void {
+    const call = this.callToArms;
+    if (call === null) return;
+    this.callToArms = null;
+    fade(call.gain.gain, call.gain.gain.value, 0, now, CROSSFADE);
+    call.source.stop(now + CROSSFADE + 0.05);
   }
 
   /** Loads the wanted track's file if need be, and crossfades to it once it is ready. */
@@ -116,31 +198,38 @@ export class SoundSystem {
     }
     if (loaded.state !== 'ready') {
       // Nothing to play for this step: the other track fades out.
-      if (loaded.state === 'missing') this.fadeOut(context.currentTime);
+      if (loaded.state === 'missing') this.fadeOut(context.currentTime, CROSSFADE);
       return;
     }
     if (this.playing?.file === file) return;
     const now = context.currentTime;
-    this.fadeOut(now);
+    this.fadeOut(now, CROSSFADE);
     const source = context.createBufferSource();
     source.buffer = loaded.buffer;
     source.loop = true;
     const gain = context.createGain();
     gain.gain.setValueAtTime(0, now);
-    gain.gain.linearRampToValueAtTime(1, now + CROSSFADE);
+    // After the call to arms, the battle music comes in at full volume on its first beat, as the
+    // call's last chord lets go; otherwise it crosses with the track before it.
+    const entry = this.callToArms === null ? null : this.callToArms.at + CALL_ENTRY;
+    const from = entry !== null && entry > now ? entry : now;
+    fade(gain.gain, 0, 1, from, from === entry ? DECLICK : CROSSFADE);
+    const offset = resumes(file) ? (this.positions.get(file) ?? 0) % loaded.buffer.duration : 0;
     source.connect(gain).connect(this.music);
-    source.start(now);
-    this.playing = { file, source, gain };
+    source.start(from, offset);
+    this.playing = { file, source, gain, from, offset };
   }
 
-  private fadeOut(now: number): void {
+  /** Fades out the track playing, over `length` seconds, remembering where it was if it resumes. */
+  private fadeOut(now: number, length: number): void {
     const old = this.playing;
     if (old === null) return;
     this.playing = null;
-    old.gain.gain.cancelScheduledValues(now);
-    old.gain.gain.setValueAtTime(old.gain.gain.value, now);
-    old.gain.gain.linearRampToValueAtTime(0, now + CROSSFADE);
-    old.source.stop(now + CROSSFADE + 0.05);
+    if (resumes(old.file) && old.source.buffer !== null) {
+      this.positions.set(old.file, (old.offset + Math.max(0, now - old.from)) % old.source.buffer.duration);
+    }
+    fade(old.gain.gain, old.gain.gain.value, 0, now, length);
+    old.source.stop(now + length + 0.05);
     old.source.onended = () => old.gain.disconnect();
   }
 
@@ -164,6 +253,16 @@ export class SoundSystem {
       )
       .finally(() => this.follow());
   }
+}
+
+/**
+ * Fades a gain from `from` to `to` over `length` seconds from `start`, along the equal-power curve
+ * drawn in straight steps, replacing any fade it was on.
+ */
+function fade(param: AudioParam, from: number, to: number, start: number, length: number): void {
+  param.cancelScheduledValues(start);
+  param.setValueAtTime(from, start);
+  for (let i = 1; i <= FADE_STEPS; i++) param.linearRampToValueAtTime(fadeGain(from, to, i / FADE_STEPS), start + (length * i) / FADE_STEPS);
 }
 
 /** A gentle limiter before the speakers, so sounds that land together don't clip. */

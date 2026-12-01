@@ -140,6 +140,38 @@ def render(score, out, room=0.55, level=0.6):
     print(f'{out} ({score.seconds():.1f} s)')
 
 
+def render_once(score, out, tail=2.5, room=0.55, level=0.6, loudness=-16):
+    """
+    Renders the score once to an MP3 at `out`, for a piece that plays once rather than looping: the
+    score's length and then `tail` seconds for its last notes and the reverb to ring out.
+    """
+    out = Path(out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    # A silent controller change on a spare channel at the end, so FluidSynth renders the tail.
+    length = score.bars * score.bar_steps * STEP + round(tail * score.bpm / 60 * PPQ)
+    score.events.append((length, 0, bytes([0xBF, 7, 0])))
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        mid, wav, cut = tmp / 'score.mid', tmp / 'score.wav', tmp / 'cut.wav'
+        mid.write_bytes(score.midi(1))
+        run('fluidsynth', '-ni', '-q', '-g', '0.6', '-r', str(RATE),
+            '-o', f'synth.reverb.room-size={room}', '-o', f'synth.reverb.level={level}',
+            '-o', 'synth.chorus.active=0', '-F', str(wav), SOUNDFONT, str(mid))
+        samples = round((score.seconds() + tail) * RATE)
+        # Cut to the length, fading the last half second so the reverb ends in silence.
+        run('ffmpeg', '-y', '-i', str(wav), '-af',
+            f'atrim=end_sample={samples},asetpts=N/SR/TB,afade=t=out:st={score.seconds() + tail - 0.5}:d=0.5', str(cut))
+        probe = subprocess.run(
+            ['ffmpeg', '-i', str(cut), '-af', f'loudnorm=I={loudness}:TP=-1.5:LRA=11:print_format=json', '-f', 'null', '-'],
+            check=True, capture_output=True, text=True).stderr
+        m = json.loads(probe[probe.rindex('{'):probe.rindex('}') + 1])
+        norm = (f"loudnorm=I={loudness}:TP=-1.5:LRA=11:linear=true:measured_I={m['input_i']}:"
+                f"measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}")
+        run('ffmpeg', '-y', '-i', str(cut), '-af', f'{norm},aresample={RATE}',
+            '-c:a', 'libmp3lame', '-b:a', '160k', '-ar', str(RATE), str(out))
+    print(f'{out} ({score.seconds():.1f} s and {tail:.1f} s of tail)')
+
+
 CHORD = re.compile(r'([A-G][#b]?)(m?)')
 
 

@@ -12,11 +12,14 @@ import {
   actionCue,
   cue,
   cueLength,
+  fadeGain,
+  callToArmsFor,
   listen,
   musicFile,
   musicFor,
   note,
   readSettings,
+  resumes,
   volumeGain,
   type Cue,
   type Hearing,
@@ -79,6 +82,33 @@ describe('the music', () => {
     expect(musicFile('battle', DEFAULT_SOUND)).toBe('battle-clash');
     expect(musicFile('battle', { ...DEFAULT_SOUND, battle: 'gallop' })).toBe('battle-gallop');
     expect(musicFile('calm', { ...DEFAULT_SOUND, battle: 'gallop' })).toBe('calm');
+  });
+
+  it('sounds the call to arms when the calm music gives way to a fight’s, and only then', () => {
+    expect(callToArmsFor('calm', 'battle')).toBe(true);
+    expect(callToArmsFor(null, 'battle')).toBe(false);
+    expect(callToArmsFor('battle', 'calm')).toBe(false);
+    expect(callToArmsFor(null, 'calm')).toBe(false);
+  });
+
+  it('picks the calm music up where it left off, and starts the battle music from the top', () => {
+    expect(resumes('calm')).toBe(true);
+    expect(resumes('battle-clash')).toBe(false);
+    expect(resumes('battle-gallop')).toBe(false);
+    expect(resumes('fight-start')).toBe(false);
+  });
+
+  it('crosses tracks at an even loudness', () => {
+    expect(fadeGain(0, 1, 0)).toBe(0);
+    expect(fadeGain(0, 1, 1)).toBeCloseTo(1);
+    expect(fadeGain(0.6, 0, 0)).toBeCloseTo(0.6);
+    expect(fadeGain(0.6, 0, 1)).toBeCloseTo(0);
+    for (const t of [0.1, 0.25, 0.5, 0.75, 0.9]) {
+      // The power of the two tracks together stays that of one at full volume.
+      expect(fadeGain(0, 1, t) ** 2 + fadeGain(1, 0, t) ** 2).toBeCloseTo(1);
+      expect(fadeGain(0, 1, t)).toBeGreaterThan(fadeGain(0, 1, t - 0.05));
+    }
+    expect(fadeGain(0, 1, 2)).toBeCloseTo(1);
   });
 });
 
@@ -193,11 +223,11 @@ describe('the sounds that follow the game', () => {
     expect(watch.hear(hearing({ step: 'council', secondsLeft: 4 }))).toEqual(['tick']);
   });
 
-  it('sound a horn as the person’s fight starts and a sting as it ends, once', () => {
+  it('leave the start of the person’s fight to the music, and sound a sting as it ends, once', () => {
     const watch = new SoundWatch();
     const id = {};
     watch.hear(hearing());
-    expect(watch.hear(hearing({ step: 'fight', fight: { id, outcome: 'Victory', over: false }, secondsLeft: null }))).toEqual(['fightStart']);
+    expect(watch.hear(hearing({ step: 'fight', fight: { id, outcome: 'Victory', over: false }, secondsLeft: null }))).toEqual([]);
     expect(watch.hear(hearing({ step: 'fight', fight: { id, outcome: 'Victory', over: false }, secondsLeft: null }))).toEqual([]);
     expect(watch.hear(hearing({ step: 'fight', fight: { id, outcome: 'Victory', over: true }, secondsLeft: null }))).toEqual(['victory']);
     expect(watch.hear(hearing({ step: 'fight', fight: { id, outcome: 'Victory', over: true }, secondsLeft: null }))).toEqual([]);
