@@ -203,16 +203,59 @@ describe('playing star-ups', () => {
     expect(starUps.bellsInto(bells, 1.25 + STAR_UP.crack.at + STAR_UP.crack.hitStop + 0.001)).toEqual([3]);
     expect(starUps.bellsInto(bells, 5)).toEqual([]);
 
-    // Another player's board plays without sound, even for a kept copy with the same id as one of the person's.
+    // Another player's board plays without sound.
     const quiet = new StarUps();
     const other = { ...PLANNING, sound: false };
-    const mine = view(0, {}, { 0: unit(1, 'gimli'), 1: unit(2, 'gimli') });
-    quiet.hear(mine);
+    quiet.hear(view(0, {}, { 0: unit(9, 'sam') }));
     quiet.see(view(4, {}, { 0: unit(1, 'gimli'), 1: unit(2, 'gimli') }), 0, other);
-    quiet.hear(mine);
     quiet.see(view(4, {}, { 0: unit(1, 'gimli', 2) }), 1, other);
     expect(quiet.list).toHaveLength(1);
     expect(quiet.bellsInto(bells, 3)).toEqual([]);
+  });
+
+  it("rings the person's own merge once, at once, while another player's star-up with the same kept copy id plays", () => {
+    const starUps = new StarUps();
+    const bells: Star[] = [];
+    const other = { ...PLANNING, sound: false };
+    starUps.hear(view(0, {}, { 0: unit(1, 'frodo'), 1: unit(2, 'frodo') }));
+    starUps.see(view(4, {}, { 0: unit(1, 'gimli'), 1: unit(2, 'gimli') }), 0, other);
+    starUps.hear(view(0, {}, { 0: unit(1, 'frodo', 2) }));
+    starUps.see(view(4, {}, { 0: unit(1, 'gimli', 2) }), 1, other);
+    expect(starUps.of(1)).toMatchObject({ unitId: 'gimli', sound: false });
+    expect(starUps.bellsInto(bells, 1)).toEqual([2]);
+    expect(starUps.bellsInto(bells, 1 + STAR_UP.swap)).toEqual([]);
+  });
+
+  it('rings a merge held back for the planning board at its swap once the board is drawn, once', () => {
+    const starUps = new StarUps();
+    const bells: Star[] = [];
+    const planned = view(0, { 9: unit(1, 'gimli') }, { 0: unit(3, 'gimli'), 1: unit(4, 'gimli') });
+    starUps.hear(planned);
+    starUps.see(planned, 0, PLANNING);
+    const merged = view(0, { 9: unit(1, 'gimli', 2) }, {});
+    starUps.hear(merged);
+    starUps.see(merged, 30, FIGHT);
+    expect(starUps.bellsInto(bells, 35)).toEqual([]);
+    starUps.hear(merged);
+    starUps.see(merged, 40, PLANNING);
+    expect(starUps.bellsInto(bells, 40 + STAR_UP.swap - 0.01)).toEqual([]);
+    expect(starUps.bellsInto(bells, 40 + STAR_UP.swap)).toEqual([2]);
+    expect(starUps.bellsInto(bells, 45)).toEqual([]);
+  });
+
+  it('turns a star-up started in planning calm as a fight starts, if its shell has not cracked yet', () => {
+    const starUps = new StarUps();
+    const bench = { 0: unit(1, 'gimli', 2), 1: unit(2, 'gimli', 2), 2: unit(3, 'gimli', 2), 3: unit(5, 'sam', 2), 4: unit(6, 'sam', 2), 5: unit(7, 'sam', 2) };
+    starUps.see(view(0, {}, bench), 0, PLANNING);
+    starUps.see(view(0, {}, { 0: unit(1, 'gimli', 3), 3: unit(5, 'sam', 3) }), 1, PLANNING);
+    const [early, late] = starUps.list;
+    expect(late!.start).toBe(1 + STAR_UP.stagger);
+    // The fight starts with Gimli's shell cracked and Sam's not yet.
+    const now = 1 + STAR_UP.crack.at + STAR_UP.crack.hitStop + 0.01;
+    starUps.see(view(0, {}, { 0: unit(1, 'gimli', 3), 3: unit(5, 'sam', 3) }), now, FIGHT);
+    expect(early!.calm).toBe(false);
+    expect(late!.calm).toBe(true);
+    expect(bellAt(late!)).toBe(STAR_UP.crack.at);
   });
 
   it('rings the bell of a star-up ended before its swap, once', () => {

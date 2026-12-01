@@ -36,8 +36,11 @@ export interface Merge {
 export interface StarUp extends Merge {
   /** When it starts, in seconds of the page's clock. */
   readonly start: number;
-  /** Whether a fight plays as it does: no shake or hit-stop, which would read as the fight's. */
-  readonly calm: boolean;
+  /**
+   * Whether a fight plays as it does: no shake or hit-stop, which would read as the fight's. A
+   * star-up started in planning turns calm as a fight starts, if its shell hasn't cracked yet.
+   */
+  calm: boolean;
   /** Reduced motion: the old model fades out as the new one fades in, and nothing else. */
   readonly still: boolean;
   /** Whether its bell can play here: not on another player's board. */
@@ -162,6 +165,8 @@ export class StarUps {
     for (let i = this.list.length - 1; i >= 0; i--) {
       const starUp = this.list[i]!;
       if (after.get(starUp.id)?.star !== starUp.to) this.remove(i);
+      // Before its crack, no hit-stop has held it, so turning calm moves nothing already played.
+      else if (seeing.calm && !starUp.calm && now - starUp.start < STAR_UP.crack.at) starUp.calm = true;
     }
     this.held.clear();
     const merges = diff(last.units, after);
