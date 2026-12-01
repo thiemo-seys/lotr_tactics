@@ -45,9 +45,9 @@ packages/client/
   src/
     main.ts        viewer page setup, controls, URL state
     play.ts        play page setup: connections, keys, the frame loop, and which panels show
-    flow.ts        the play page's steps from the game's messages, what it sends back, the timer, a round's results with what it does to the person's HP and gold, what the HUD shows while a fight plays, and whose board is on screen (no Three.js, no DOM)
+    flow.ts        the play page's steps from the game's messages, what it sends back, the timer, a round's results with what it does to the person's HP and gold and who beat them (fights.ts), what the HUD shows while a fight plays, and whose board is on screen (no Three.js, no DOM)
     connection.ts  offline and WebSocket connections to a game (server-spec.md section 10)
-    fights.ts      which fight in a round is the person's
+    fights.ts      which fight in a round is the person's, which team they played, and who beat them
     boards.ts      preset, PvE round and random boards
     layout.ts      hex and bench positions, and finding the place under a point
     playback.ts    stepping the fight, what to draw at a moment, and what each unit has done, for animation.ts (no Three.js, no DOM)
@@ -99,7 +99,7 @@ packages/client/
       side-panels.ts  the trait tracker, and the players list with the person's Gifts
       viewing-bar.ts  the bar over another player's board, and the way back to the person's own
       panels.ts       the Council, the Gift offer, the end, and the fight's banner
-      results.ts      a round's results, and their animation of the HP lost and the gold coming in
+      results.ts      a round's results, and their animation: the outcome's own entrance, the victor of a Defeat, the HP lost, the gold coming in and the fade
       menu.ts         the menu and the lobby screen
       drag.ts         dragging units and items, and what the drop would do, by mouse and by touch
       compact.ts      the portrait cover and the compact layout: moving the overlay's pieces to their compact places, and the room it leaves the board

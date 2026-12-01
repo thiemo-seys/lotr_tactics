@@ -31,7 +31,7 @@ import {
   type RoundRecord,
   type ServerMessage,
 } from '@lotr-tactics/server';
-import { yourFight, yourTeam } from './fights.js';
+import { victorOf, yourFight, yourTeam, type Victor } from './fights.js';
 import { Playback } from './playback.js';
 import { actionCue, cue } from './sound.js';
 import type { DecidedFight } from './hud.js';
@@ -106,6 +106,8 @@ export interface RoundResults {
   readonly change: RoundChange;
   /** The place the person finishes in, if this round knocks them out, or null. */
   readonly knockedOut: number | null;
+  /** Who beat the person, for a Defeat: the opponent and their strongest unit left standing; null otherwise. */
+  readonly victor: Victor | null;
   /** The results have been shown and the page waits for the others. */
   readonly waiting: boolean;
 }
@@ -467,6 +469,7 @@ export class PlayFlow {
       taken: round.damage.find((d) => d.seat === you)?.amount ?? 0,
       change: this.changes.get(`${round.stage}-${round.round}`) ?? this.roundChange(round),
       knockedOut: out === -1 ? null : (round.places[out] ?? null),
+      victor: fight === null ? null : victorOf(fight, you),
       waiting: waiting && state!.me.placement === null,
     };
   }
