@@ -299,7 +299,8 @@ describe('traits during the fight', () => {
     const attacks = ofType(fight.events, 'attack').filter((e) => e.unit === pippin.id);
     expect(attacks.slice(0, 3).map((e) => e.tick)).toEqual([1, 40, 78]);
     expect(attacks.length).toBeGreaterThan(15);
-    expect(pippin.stats.attackSpeed).toBeCloseTo(0.75 * 1.45, 10);
+    // 15 stacks of 3%, and 14 full seconds of overtime by the last tick at 10% each.
+    expect(pippin.stats.attackSpeed).toBeCloseTo(0.75 * (1 + 0.45 + 1.4), 10);
   });
 
   it('Rohan: when a Rohan unit falls, the other Rohan units gain Attack Speed for the rest of the fight', () => {

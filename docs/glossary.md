@@ -105,7 +105,7 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Tick | The sim's time step, a thirtieth of a second. | `sim-spec.md` 6.1 |
 | Tick 0, combat start | The tick that only sets up the fight. Units start acting at tick 1. | `sim-spec.md` 6.2 |
 | Normal time | Ticks 0 to 899. | `sim-spec.md` 6.1 |
-| Overtime | Ticks 900 to 1349, in which all damage ramps up. | `sim-spec.md` 6.1, 9.1 |
+| Overtime | Ticks 900 to 1349, in which each full second raises damage and Attack Speed and cuts healing, shields and the duration of stuns and slows. | `sim-spec.md` 6.1, 9.1 |
 | Every second | On ticks 30, 60, 90 and so on. | `sim-spec.md` 6.4 |
 | Action slot | A unit's rank within its team, which sets its place in the action order. Called *slot* in the specs and code. See section 11. | `sim-spec.md` 6.3 |
 | Action order | The order units act in each tick: by action slot, with the team the generator picks first for that tick going first within each slot. | `sim-spec.md` 6.3 |

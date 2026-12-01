@@ -969,19 +969,19 @@ describe('victory', () => {
   });
 
   it('isn’t played by anyone after a draw', () => {
-    const p = finished(combat([placed('elrond', 3, 3)], [placed('elrond', 3, 3)]));
+    const shirt: ItemId[] = ['mithril-shirt'];
+    const p = finished(combat([placed('elrond', 3, 3, 1, shirt)], [placed('elrond', 3, 3, 1, shirt)]));
     expect(unitsOf(p)).toEqual(['elrond', 'elrond']);
-    // Both Elronds are alive when time runs out on 1349 (sim-spec 6.1), having last attacked on 1317 and not been stunned.
+    // Both Elronds are alive when time runs out on 1349 (sim-spec 6.1), having last attacked on 1349 and not been stunned.
     expect(endOf(p)).toEqual({ tick: 1349, outcome: 'draw' });
-    expect(ticksOf(p, 'attack', 0).at(-1)).toBe(1317);
-    expect(ticksOf(p, 'attack', 1).at(-1)).toBe(1317);
-    expect(ticksOf(p, 'cast', 0).at(-1)).toBeLessThan(1317);
-    expect(ticksOf(p, 'cast', 1).at(-1)).toBeLessThan(1317);
+    expect(ticksOf(p, 'attack', 0).at(-1)).toBe(1349);
+    expect(ticksOf(p, 'attack', 1).at(-1)).toBe(1349);
+    expect(ticksOf(p, 'cast', 0).at(-1)).toBeLessThan(1329);
+    expect(ticksOf(p, 'cast', 1).at(-1)).toBeLessThan(1329);
     expect([...stunsOf(p, 0), ...stunsOf(p, 1)]).toEqual([]);
-    // Their attack clips ended on 1344, so at 1359 they idle: 1359 / 30 = 45.3 s, wrapped at 2.4 s: 2.1 s;
-    // and 45.3 + 0.37 = 45.67 s, wrapped: 0.07 s.
-    expectPlaying(pose(p, 0, 1359), 'idle', 45.3 - 18 * 2.4);
-    expectPlaying(pose(p, 1, 1359), 'idle', 45.67 - 19 * 2.4);
+    // Their last attack clips play on after the end, with no victory: 10 ticks in at 1359.
+    expectPlaying(pose(p, 0, 1359), 'attack', 10 / 30);
+    expectPlaying(pose(p, 1, 1359), 'attack', 10 / 30);
   });
 });
 

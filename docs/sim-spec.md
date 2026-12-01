@@ -49,7 +49,7 @@ These are not in `design.md` yet. They were chosen to remove ambiguity and can b
 | Multi-hit | An ability's hits come 3 ticks (0.1 s) apart, each arrow its own projectile; the caster is busy until the last has gone (section 10.6) |
 | Monsters' wind-ups | 0.5 s, or 0.35 s for the Mûmak's charge (section 7.6) |
 | Dashes, leaps and charges | 6 hexes per second (5 ticks per hex); the destination is claimed when it is chosen, and the unit's position becomes it when it sets off; busy until it arrives plus 3 ticks (0.1 s) |
-| Overtime | +10% damage per full second of overtime |
+| Overtime | Per full second of overtime: +10% damage, +10% Attack Speed, −10% healing and shielding received (at most −70%) and −10% to the duration of stuns and slows (at most −70%) |
 | Attack Speed limits | Minimum 0.2, maximum 5.0 |
 | Dodge limit | Maximum 60% |
 | Orc grunts | Health 300 + 100 per stage after 1; Attack Damage 30 + 10 per stage after 1 |
@@ -184,6 +184,11 @@ When candidates tie, prefer in this order:
 - 30 ticks per second. Data stores durations in seconds; convert with `Math.round(seconds × 30)`.
 - Normal time: ticks 0–899 (30 s). Overtime: ticks 900–1349 (15 s).
 - If the fight hasn't ended after tick 1349, the outcome is a draw.
+- **Overtime ramp.** Let `n = floor((tick − 900) / 30)` during overtime, otherwise 0: the full seconds of overtime, 0 on ticks 900–929 and 14 on the last. On each tick, `n` gives (numbers in `OVERTIME` in `data/rules.ts`):
+  - damage × (1 + 0.1 × n) (section 9.1);
+  - +10 × n % Attack Speed, added to the unit's other % bonuses (section 7.4). Every living unit's stats are recomputed in step 1 of ticks 930, 960, …, 1320 (section 6.4), and a summon that spawns in overtime has the bonus from the start;
+  - healing and shields received × (1 − min(0.1 × n, 0.7)) (sections 9.2 and 12.1);
+  - stuns and slows applied that tick last `Math.round(s × 30 × (1 − min(0.1 × n, 0.7)))` ticks instead of `s × 30` (section 12.1). Other statuses keep their full duration, and statuses already in place aren't shortened.
 
 ### 6.2 Tick 0: combat start
 
@@ -215,7 +220,7 @@ Tick 0 takes one number from the generator to pick the first team for the leaps,
 
 First, pick the team that goes first this tick (section 6.3). Then:
 
-1. **Expire** statuses and shields whose `expiresTick` is the current tick, then update the Nazgûl slow, the Phial of Galadriel's Magic Resist reduction and Narya's Attack Speed from the units' current hexes (sections 12.3, 12.4 and 12.7).
+1. **Expire** statuses and shields whose `expiresTick` is the current tick; on each full second of overtime, recompute every living unit's stats for its Attack Speed (section 6.1); then update the Nazgûl slow, the Phial of Galadriel's Magic Resist reduction and Narya's Attack Speed from the units' current hexes (sections 12.3, 12.4 and 12.7).
 2. **Resolve the queue:** everything due this tick, ordered by due tick, then by creation order: melee blows and projectiles (section 9), abilities' landings, dashes setting off and arriving, charges reaching each hex, Athelas and delayed steps (section 10.6), and Rider charge damage (section 12.3).
 3. **Every second**, on ticks 30, 60, 90, …: Istari mana, Ent, Elven Cloak and Hands of the King healing, Dragon-helm damage, and Nenya and Vilya when theirs are due (sections 12.3 to 12.5 and 12.7).
 4. **Act:** each living unit in action order. A unit that is stunned or busy (moving, winding up or recovering from a cast, dashing or recovering from a dash) does nothing. Otherwise:
@@ -274,7 +279,7 @@ Every unit also has Ability Power 100, Crit Chance 25%, Crit Damage 140% and Dod
 |---|---|
 | Max Health | base + flat bonuses (e.g. Hobbit, Lembas) |
 | Attack Damage | base × (1 + sum of % bonuses) |
-| Attack Speed | base × (1 + sum of % bonuses) × (1 − strongest slow), clamped to 0.2–5.0 |
+| Attack Speed | base × (1 + sum of % bonuses, overtime's included) × (1 − strongest slow), clamped to 0.2–5.0 |
 | Armor / Magic Resist | (base + flat bonuses) × (1 − strongest reduction) |
 | Ability Power | 100 + flat bonuses |
 | Crit Chance | 25% + bonuses, max 100% |
@@ -392,7 +397,7 @@ final      = Math.round(reduced × (1 − target's damage reductions)), at least
   - Dwarf against a Large target
   - Black Arrow, against a target with more max Health than the source
   - The Last Alliance and The Fellowship, for the source's team
-- **Overtime** = 1 + 0.1 × floor((tick − 900) / 30) during overtime, otherwise 1.
+- **Overtime** = 1 + 0.1 × floor((tick − 900) / 30) during overtime, otherwise 1 (section 6.1).
 - **Target's damage reductions** add together, up to 100%: the Witch-king's passive (50% against Gondor and Rohan sources other than Éowyn) and the Mithril Shirt.
 - **Shields** absorb `final` first, earliest-expiring shield first, then the oldest. The rest comes off Health.
 - **Defender mana gain:**
@@ -408,6 +413,7 @@ final      = Math.round(reduced × (1 − target's damage reductions)), at least
 ### 9.2 Healing
 
 - Applies to every heal: `heal`, `healFromDamage`, Ent regeneration and item heals.
+- In overtime, the amount is cut first (section 6.1).
 - Round to a whole number when applied (section 4), then cap at max Health. Anything above max Health is lost.
 - The `heal` event's `amount` is the Health actually restored. Emit no event if that is 0.
 
@@ -724,7 +730,8 @@ A test checks these tick counts, since they are what `Math.round` gives on the d
 
 - **Timing:** a status applied on tick `t` for `s` seconds has `expiresTick = t + Math.round(s × 30)` and is removed at the start of that tick (section 6.4, step 1). A unit stunned for 1 s on tick 10 acts again on tick 40. A status or shield from an ability is applied when the ability lands on the unit, not at the cast (section 10.6).
 - **Stats** are recomputed whenever a buff, slow, or Armor or Magic Resist reduction starts or ends (section 7.4). An attack's cooldown uses the Attack Speed at the moment it fires.
-- **Shields** are rounded to a whole number when applied (section 4). A shield that rounds to 0 isn't added.
+- **Shields** are cut in overtime (section 6.1), then rounded to a whole number when applied (section 4). A shield that rounds to 0 isn't added.
+- **Overtime** shortens stuns and slows applied in it (section 6.1).
 
 ### 12.2 Trait counting
 
@@ -1070,6 +1077,7 @@ Every event has a `tick`.
 **End of combat**
 - A team wipe ends the fight immediately.
 - Draw at the time limit.
+- Overtime: each full second adds 10% Attack Speed, and cuts healing and shields received and the duration of new stuns and slows by 10%, up to 70%; other statuses keep their duration.
 - Survivor list excludes summons.
 
 **Determinism**

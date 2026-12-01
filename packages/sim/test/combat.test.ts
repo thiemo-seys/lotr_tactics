@@ -4,7 +4,13 @@ import { finalDamage, manaFromDamage, overtimePct } from '../src/combat/damage.j
 import type { CombatEvent } from '../src/combat/events.js';
 import { actionOrder, firstTeam, startingSlots } from '../src/combat/order.js';
 import { baseStats, finalStats, type Stats } from '../src/combat/stats.js';
-import { LAST_TICK, OVERTIME_START_TICK } from '../src/combat/time.js';
+import {
+  LAST_TICK,
+  OVERTIME_START_TICK,
+  overtimeAttackSpeedPct,
+  overtimeCrowdControlCutPct,
+  overtimeHealShieldCutPct,
+} from '../src/combat/time.js';
 import { UNITS, type UnitId } from '../src/data/units.js';
 import { boardIndex, distance, fromOffset } from '../src/hex.js';
 import { createRng } from '../src/rng.js';
@@ -104,6 +110,83 @@ describe('createCombat', () => {
     expect(sam!.stats.maxHealth).toBe(1170);
     expect(sam!).toMatchObject({ alive: true, health: 1170, mana: 30, summon: false });
     expect(legolas!).toMatchObject({ health: baseStats(UNITS.legolas, 1).maxHealth, mana: 0 });
+  });
+});
+
+describe('overtime', () => {
+  /**
+   * Sam (A) and Gimli (B) side by side. Sam is stunned for the whole fight behind a shield that
+   * outlasts it, and Gimli is stunned too unless `gimliActs`.
+   */
+  function quiet(gimliActs = false): { fight: Fight; sam: UnitState; gimli: UnitState } {
+    const fight = new Fight(DUEL);
+    const [sam, gimli] = fight.state.units as [UnitState, UnitState];
+    fight.applyStatus(sam.id, sam.id, { kind: 'stun', seconds: 45 });
+    fight.addShield(sam.id, sam.id, 1_000_000, 45);
+    if (!gimliActs) fight.applyStatus(gimli.id, gimli.id, { kind: 'stun', seconds: 45 });
+    return { fight, sam, gimli };
+  }
+
+  it('ramps up by 10% for each full second, with the cuts stopping at 70%', () => {
+    for (const [tick, seconds] of [[899, 0], [900, 0], [929, 0], [930, 1], [1109, 6], [1110, 7], [1349, 14]] as const) {
+      expect(overtimeAttackSpeedPct(tick)).toBe(10 * seconds);
+      expect(overtimeHealShieldCutPct(tick)).toBe(Math.min(10 * seconds, 70));
+      expect(overtimeCrowdControlCutPct(tick)).toBe(Math.min(10 * seconds, 70));
+    }
+  });
+
+  it('adds 10% Attack Speed for each full second', () => {
+    const { fight, sam } = quiet();
+    const base = sam.stats.attackSpeed;
+    stepTo(fight, 929);
+    expect(sam.stats.attackSpeed).toBeCloseTo(base, 10);
+    stepTo(fight, 930);
+    expect(sam.stats.attackSpeed).toBeCloseTo(base * 1.1, 10);
+    stepTo(fight, LAST_TICK);
+    expect(sam.stats.attackSpeed).toBeCloseTo(base * 2.4, 10);
+  });
+
+  it('cuts the shields units receive by 10% for each full second, up to 70%', () => {
+    const { fight, sam } = quiet();
+    const shields = (tick: number) => {
+      stepTo(fight, tick);
+      fight.addShield(sam.id, sam.id, 1000, 4);
+      return fight.events.at(-1);
+    };
+    expect(shields(900)).toMatchObject({ type: 'shield', amount: 1000 });
+    expect(shields(960)).toMatchObject({ type: 'shield', amount: 800 });
+    expect(shields(1110)).toMatchObject({ type: 'shield', amount: 300 });
+    expect(shields(1200)).toMatchObject({ type: 'shield', amount: 300 });
+  });
+
+  it('cuts the healing units receive by 10% for each full second, up to 70%', () => {
+    const { fight, sam } = quiet();
+    const unit = sam as { health: number };
+    const heal = (fight as unknown as { heal(source: UnitState, target: UnitState, amount: number): void }).heal.bind(fight);
+    const heals = (tick: number) => {
+      stepTo(fight, tick);
+      unit.health = 1;
+      heal(sam, sam, 100);
+      return sam.health - 1;
+    };
+    expect(heals(900)).toBe(100);
+    expect(heals(990)).toBe(70);
+    expect(heals(1200)).toBe(30);
+  });
+
+  it('shortens stuns and slows by 10% for each full second, up to 70%, but not other statuses', () => {
+    const { fight, gimli } = quiet(true);
+    const applied = (tick: number, effect: Parameters<Fight['applyStatus']>[2]) => {
+      stepTo(fight, tick);
+      fight.applyStatus(gimli.id, gimli.id, effect);
+      const event = fight.events.at(-1)!;
+      return event.type === 'status' && event.tick === tick ? event.expiresTick! - tick : null;
+    };
+    expect(applied(960, { kind: 'stun', seconds: 1 })).toBe(24);
+    expect(applied(1000, { kind: 'slow', pct: 30, seconds: 1 })).toBe(21);
+    expect(applied(1200, { kind: 'stun', seconds: 1 })).toBe(9);
+    expect(applied(1260, { kind: 'stunImmune', seconds: 1 })).toBe(30);
+    expect(applied(1300, { kind: 'buff', stat: 'armor', amount: 10, seconds: 1 })).toBe(30);
   });
 });
 

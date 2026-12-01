@@ -130,8 +130,8 @@ describe('golden hashes', () => {
         "crests": "8302d71",
         "gifts": "9b9db467",
         "itemsAgainstTraits": "637d1e28",
-        "mirrors": "a81512f",
-        "monsters": "4c691db4",
+        "mirrors": "e3196550",
+        "monsters": "7df6881f",
         "oneRing": "2f213a17",
         "ringsOfPower": "19e536da",
         "stackedItems": "a93b8637",
@@ -166,8 +166,8 @@ describe('golden hashes', () => {
     expect(games).toMatchInlineSnapshot(`
       [
         "16a781db",
-        "3c37feb5",
-        "c0e5eb3e",
+        "dfe3d33c",
+        "c5a21576",
       ]
     `);
   });
