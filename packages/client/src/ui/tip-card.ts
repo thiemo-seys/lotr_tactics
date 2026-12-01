@@ -7,7 +7,7 @@ import { ITEMS, UNITS } from '@lotr-tactics/sim';
 import { TRAIT_ICONS } from '../icons.js';
 import type { Tip, TipIcon } from '../tips.js';
 import type { TraitUnit } from '../traits.js';
-import { itemChip, ringChip, traitBadge } from './chips.js';
+import { itemChip, ringChip, tongsChip, traitBadge } from './chips.js';
 import { el, icon, kbd, starBadge } from './dom.js';
 import { unitCardNodes } from './unit-card.js';
 
@@ -19,6 +19,8 @@ function headerIcon(tipIcon: TipIcon): HTMLElement {
       return itemChip(tipIcon.id, 'lg', false);
     case 'ring':
       return ringChip(tipIcon.corruption, 'lg', false);
+    case 'tongs':
+      return tongsChip(1, 'lg', false);
     case 'trait':
       return traitBadge(tipIcon.trait, tipIcon.tone, 'lg');
   }

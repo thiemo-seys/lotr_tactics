@@ -1,5 +1,5 @@
 // The shop bar while planning and while the fights play (docs/game-spec.md section 12): Buy XP, Reroll and Lock, the shop's
-// unit cards with their portraits, and the person's items and the One Ring to drag onto units. Ready is on the timer
+// unit cards with their portraits, and the person's Smith's Tongs, items and the One Ring to drag onto units. Ready is on the timer
 // above the bar, which this draws too, since it changes with the same state. While a unit that
 // can be sold is dragged, the bar is framed in gold and offers the sale with its price; dropping the
 // unit on the bar sells it. Buying with the bench full says so over the bench.
@@ -11,14 +11,12 @@ import { TRAIT_ICONS } from '../icons.js';
 import { actionTip, shopperOf, unitTip, type Shopper } from '../tips.js';
 import { cardReason, shopBuy, shopMark, syllableBreaks, type SaleOffer, type ShopBuy } from '../shop.js';
 import { portraitUrl } from '../portraits.js';
-import { goldCost, itemChip, ringChip, traitTag } from '../ui/chips.js';
+import { trayContents, type TrayItem } from '../tray.js';
+import { goldCost, itemChip, ringChip, tongsChip, traitTag } from '../ui/chips.js';
 import { el, icon, rebuild, setEnabled, setText, starBadge, toggle } from '../ui/dom.js';
 import { dismissTip, setTip } from '../ui/tooltip.js';
 
 const element = (id: string) => document.getElementById(id) as HTMLElement;
-
-/** What the person drags from the tray: one of their items by index, or the One Ring. */
-export type TrayItem = number | 'ring';
 
 export class ShopBar {
   readonly bar = element('shop-bar');
@@ -104,11 +102,10 @@ export class ShopBar {
     setText(this.lockLabel, locked ? 'Locked' : 'Lock');
 
     const ring = flow.planningRing();
-    rebuild(this.items, JSON.stringify([p.items, ring]), () => {
-      const chips = [
-        ...(ring === null ? [] : [this.trayChip(ringChip(ring.corruption, 'xl'), 'ring')]),
-        ...p.items.map((id, index) => this.trayChip(itemChip(id, 'xl'), index)),
-      ];
+    rebuild(this.items, JSON.stringify([p.items, p.tongs, ring]), () => {
+      const chips = trayContents(p, ring !== null).map((item) =>
+        this.trayChip(item === 'tongs' ? tongsChip(p.tongs, 'xl') : item === 'ring' ? ringChip(ring!.corruption, 'xl') : itemChip(p.items[item]!, 'xl'), item),
+      );
       return chips.length > 0 ? chips : [el('span', 'tray-empty', 'None yet')];
     });
 
@@ -160,7 +157,7 @@ export class ShopBar {
   }
 
   private trayChip(chip: HTMLElement, item: TrayItem): HTMLElement {
-    if (item !== 'ring') chip.dataset.item = String(item);
+    if (typeof item === 'number') chip.dataset.item = String(item);
     chip.classList.add('draggable');
     chip.tabIndex = 0;
     chip.addEventListener('pointerdown', (event) => this.drag(item, event));

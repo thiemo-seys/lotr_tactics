@@ -1,6 +1,6 @@
 import { COMBINED_ITEM_IDS, COMPONENTS, ITEM_IDS, ITEMS, RING_OF_POWER_IDS } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
-import { COMPONENT_COLOURS, RING_COLOURS, combinesInto, itemColours, itemInfo, itemText } from '../src/items.js';
+import { COMPONENT_COLOURS, RING_COLOURS, TONGS_NAME, combinesInto, itemColours, itemInfo, itemText, tongsLines } from '../src/items.js';
 
 describe('the item a dragged component makes', () => {
   it('names the recipe of two components, either way round', () => {
@@ -63,5 +63,21 @@ describe('item display', () => {
     for (const id of COMPONENTS) expect(itemInfo(id).stats.length).toBeGreaterThan(0);
     for (const id of COMBINED_ITEM_IDS) expect(itemInfo(id).recipe).toEqual(ITEMS[id].recipe);
     for (const id of RING_OF_POWER_IDS) expect(itemInfo(id).effect).not.toBeNull();
+  });
+});
+
+describe("Smith's Tongs' description", () => {
+  it('says what they do and that the One Ring stays on', () => {
+    expect(TONGS_NAME).toBe("Smith's Tongs");
+    const lines = tongsLines();
+    expect(lines.some((line) => /every item off a unit/.test(line) && line.includes('Rings of Power included'))).toBe(true);
+    expect(lines).toContain('The One Ring stays on its bearer.');
+  });
+
+  it('leaves out the count and how to use them, which the chip and the drop show', () => {
+    for (const line of tongsLines()) {
+      expect(line).not.toMatch(/\d/);
+      expect(line).not.toMatch(/\b(drag|drop|click|tap)\b/i);
+    }
   });
 });

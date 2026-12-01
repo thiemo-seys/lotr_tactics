@@ -36,7 +36,7 @@ import { abilityParts, type AbilityPart, type Caster } from './abilities.js';
 import { TIER_NAMES, giftEffects } from './gifts.js';
 import { streakSteps, type IncomeRow, type IncomeView, type StepsView, type Streak } from './hud.js';
 import { GIFT_TIER_ICONS, TRAIT_ICONS, type IconName } from './icons.js';
-import { itemInfo } from './items.js';
+import { TONGS_NAME, itemInfo, tongsLines } from './items.js';
 import { liveryOf } from './livery.js';
 import { meterRows } from './meter.js';
 import { ringInfo } from './ring.js';
@@ -48,6 +48,7 @@ export type TipIcon =
   | { readonly kind: 'icon'; readonly name: IconName }
   | { readonly kind: 'item'; readonly id: ItemId }
   | { readonly kind: 'ring'; readonly corruption: number }
+  | { readonly kind: 'tongs' }
   | { readonly kind: 'trait'; readonly trait: TraitId; readonly tone: TraitTone | null };
 
 export interface TipLine {
@@ -113,6 +114,14 @@ export function ringTip(corruption: number, hint?: string): Tip {
     body: [...info.effects.map((e) => ({ text: e.text, bad: e.drawback })), { text: info.note }],
     ...(hint === undefined ? {} : { note: { text: hint, reason: false } }),
   };
+}
+
+/**
+ * Smith's Tongs' chip: what they do and that the One Ring stays on. Their count is on the chip, and a
+ * refused drop says why where it is dropped, so neither is here (docs/game-spec.md section 12, Tooltips).
+ */
+export function tongsTip(): Tip {
+  return { icon: { kind: 'tongs' }, title: TONGS_NAME, tone: 'tongs', body: tongsLines().map((text) => ({ text })) };
 }
 
 export function giftTip(id: GiftId): Tip {

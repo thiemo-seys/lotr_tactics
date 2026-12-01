@@ -130,6 +130,7 @@ describe('action sounds', () => {
       [{ type: 'lock', locked: true }, 'lock'],
       [{ type: 'equip', item: 0, to: bench }, 'equip'],
       [{ type: 'ring', to: bench }, 'equip'],
+      [{ type: 'removeItems', from: bench }, 'unequip'],
       [{ type: 'combine', item: 0, with: 1 }, 'forge'],
       [{ type: 'gift', option: 1 }, 'gift'],
       [{ type: 'pick', option: 1 }, 'pick'],
@@ -139,6 +140,10 @@ describe('action sounds', () => {
       expect(actionCue(action, true)).toBe(name);
       expect(actionCue(action, false)).toBe('denied');
     }
+  });
+
+  it("give Smith's Tongs a sound of their own, not the item sound", () => {
+    expect(CUES.unequip.tones).not.toEqual(CUES.equip.tones);
   });
 
   it('put a unit down quietly when it is dropped back where it was', () => {

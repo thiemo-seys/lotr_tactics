@@ -201,3 +201,19 @@ export function itemText(id: ItemId): string {
     ...(info.kin === null ? [] : [info.kin]),
   ].join('\n');
 }
+
+/** Smith's Tongs' name. They aren't an item, but show among the person's items (docs/design.md section 6). */
+export const TONGS_NAME = "Smith's Tongs";
+
+/**
+ * What Smith's Tongs do, a line each, for their chip's tooltip: what using them does and that the
+ * One Ring stays on (docs/game-spec.md section 12, Tooltips). How many the player has is on the
+ * chip, so it isn't here.
+ */
+export function tongsLines(): readonly string[] {
+  return [
+    "Takes every item off a unit, Rings of Power included, back to its owner's items. The unit stays where it is.",
+    'The One Ring stays on its bearer.',
+    'Each use spends one.',
+  ];
+}

@@ -44,14 +44,17 @@ export const rays = (cx, cy, n, long, short, w, fill, opacity) => {
 
 /**
  * The frame round a drawing: a part in bronze with rivets, a finished item in gold with filigree corners
- * and gems in its second colour, a Ring of Power round in gold with four gems. `a` and `b` tint the
+ * and gems in its second colour, a Ring of Power round in gold with four gems, and a tool (Smith's
+ * Tongs, which aren't an item) a plain square one in iron, with nothing in its corners. `a` and `b` tint the
  * background (a in the light at the top left, b further out). The drawing sits on the 64 grid; the
  * well is x, y 5 to 59 (round: radius 26 about 32, 32).
  */
 export function frame(p, kind, a, b, inner) {
   const rimStops = kind === 'component'
     ? ['#e3b48a', '#9a6238', '#4a2c16', '#a87148', '#3a2210']
-    : ['#fff0b5', '#d9a441', '#7a5212', '#e9be5c', '#5e3d0b'];
+    : kind === 'tool'
+      ? ['#b9c0ca', '#5c636e', '#23272e', '#6f7782', '#16191e']
+      : ['#fff0b5', '#d9a441', '#7a5212', '#e9be5c', '#5e3d0b'];
   const defs = `<defs><linearGradient id="${p}rim" x1="0" y1="0" x2="1" y2="1">${rimStops.map((c, i) => `<stop offset="${i / 4}" stop-color="${c}"/>`).join('')}</linearGradient>
     <radialGradient id="${p}bg" cx=".42" cy=".36" r=".78"><stop offset="0" stop-color="${a}" stop-opacity=".95"/><stop offset=".55" stop-color="${b}" stop-opacity=".55"/><stop offset="1" stop-color="#07040a"/></radialGradient>
     <radialGradient id="${p}vig" cx=".5" cy=".5" r=".72"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".75"/></radialGradient>
@@ -75,7 +78,9 @@ export function frame(p, kind, a, b, inner) {
       <circle cx="32" cy="32" r="26.4" fill="none" stroke="rgba(0,0,0,.8)" stroke-width="1.1"/>
       ${g(32, 3.2)}${g(60.8, 32)}${g(32, 60.8)}${g(3.2, 32)}`;
   }
-  const corner = kind === 'combined'
+  const corner = kind === 'tool'
+    ? () => ''
+    : kind === 'combined'
     ? (t) => `<g transform="${t}"><path d="M3.5 15C3.5 8 8 3.5 15 3.5" fill="none" stroke="url(#${p}rim)" stroke-width="2.6"/><path d="M7 7c3.2-.6 5.6.6 6.6 3.2-2.4-.8-4.4-.6-5.6 1.2C7.2 9.8 6.8 8.4 7 7z" fill="url(#${p}rim)" stroke="#2a1804" stroke-width=".6"/><circle cx="6.2" cy="6.2" r="2.4" fill="url(#${p}fgem)" stroke="#2a1804" stroke-width=".7"/><circle cx="5.5" cy="5.4" r=".7" fill="#fff" opacity=".9"/></g>`
     : (t) => `<g transform="${t}"><circle cx="6.6" cy="6.6" r="1.9" fill="url(#${p}rim)" stroke="#1a0e05" stroke-width=".6"/><circle cx="6.1" cy="6.1" r=".55" fill="#fff" opacity=".5"/></g>`;
   return `${defs}
