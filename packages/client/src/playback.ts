@@ -2,7 +2,7 @@
 // (docs/viewer-spec.md section 5). It also keeps what each unit did, for animation.ts to work out
 // which clip it plays at any display time. No Three.js and no DOM, so it can be tested.
 
-import { TICKS_PER_SECOND, type Combat, type CombatEvent, type DamageType, type Outcome, type Stats, type Team } from '@lotr-tactics/sim';
+import { TICKS_PER_SECOND, type Combat, type CombatEvent, type DamageType, type Outcome, type SpawnEvent, type Stats, type Team } from '@lotr-tactics/sim';
 import { hexToWorld, pointDistance, type Point } from './layout.js';
 
 /** A point the scene writes into, so drawing a frame allocates nothing. */
@@ -157,6 +157,8 @@ export class Playback {
   private readonly histories: History[] = [];
   /** Each unit's stats as it spawned, for its card to mark what buffs and statuses have changed since. */
   readonly starts = new Map<number, Stats>();
+  /** How each unit spawned, for where one of the person's fighters stands in the game (tray.ts). */
+  readonly spawns = new Map<number, SpawnEvent>();
 
   constructor(readonly combat: Combat) {
     this.record(combat.events);
@@ -281,6 +283,7 @@ export class Playback {
           const history = this.historyOf(e.unit);
           history.team = e.team;
           history.home = hexToWorld(e.hex);
+          this.spawns.set(e.unit, e);
           const unit = this.combat.state.units[e.unit];
           if (unit !== undefined) this.starts.set(e.unit, { ...unit.stats });
           break;

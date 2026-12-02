@@ -1,15 +1,16 @@
 // Dragging while planning (docs/game-spec.md section 12): units between the bench and the board,
 // onto the shop bar to sell them, the person's items and the One Ring onto units, Smith's Tongs onto
 // a unit to take its items off, and a component onto another of the person's components to combine
-// them. While the fights play, the same on the
-// bench, since the board is fighting. While dragging, the scene marks where the drop would go, in
-// gold if the game's rules allow it and in red with the reason if not; the rules are the sim's own
-// `checkAction`. From the moment a unit that can be sold is picked up, the shop bar offers the sale
-// with its price. A component that would combine,
-// with another component or with one the unit holds, shows the item it would make. By touch
-// (docs/game-spec.md section 12, Phones and tablets), a finger that presses a unit or an item drags
-// it once it moves far enough (gestures.ts), and the dragged unit or chip, and what it says, are
-// drawn above the finger; a second finger instead hands the touch to the camera.
+// them. While the fights play, the same on the bench, since the board is fighting: a chip dragged
+// onto one of the person's units on the board, as it fights or on the hex where it stands in the
+// game, is refused there with the rules' reason. While dragging, the scene marks where the drop
+// would go, in gold if the game's rules allow it and in red with the reason if not; the rules are the
+// sim's own `checkAction`. From the moment a unit that can be sold is picked up, the shop bar offers
+// the sale with its price. A component that would combine, with another component or with one the
+// unit holds, shows the item it would make. By touch (docs/game-spec.md section 12, Phones and
+// tablets), a finger that presses a unit or an item drags it once it moves far enough (gestures.ts),
+// and the dragged unit or chip, and what it says, are drawn above the finger; a second finger
+// instead hands the touch to the camera.
 
 import { placeOf, unitAt, type ItemId, type OwnedUnit, type Place } from '@lotr-tactics/sim';
 import type { PlayFlow } from '../flow.js';
@@ -20,7 +21,8 @@ import { cue } from '../sound.js';
 import { TOUCH_LIFT, TOUCH_REACH, type GestureEvent } from '../gestures.js';
 import type { FightScene } from '../scene.js';
 import { itemTip } from '../tips.js';
-import { combinesWith, trayAction, type TrayItem } from '../tray.js';
+import { yourTeam } from '../fights.js';
+import { canPickUp, combinesWith, fighterPlace, trayAction, trayTarget, type TrayItem } from '../tray.js';
 import { itemChip, ringChip, tongsChip } from '../ui/chips.js';
 import { el, setText, show, toggle } from '../ui/dom.js';
 import { tipCard } from '../ui/tip-card.js';
@@ -294,7 +296,7 @@ export class DragAndDrop {
         return;
       }
       this.shop.markItem(null);
-      const to = this.overView(x, y) ? this.unitPlaceAt(x, y) : null;
+      const to = this.overView(x, y) ? this.trayPlaceAt(x, y) : null;
       const target = to === null ? null : unitAt(this.flow.me(), to);
       const result = to === null ? null : this.flow.check(trayAction(this.item.item, to));
       // A component given to a unit that holds a lone component combines with it.
@@ -346,7 +348,7 @@ export class DragAndDrop {
         this.flow.act({ type: 'combine', item: item as number, with: other });
         return;
       }
-      const to = this.overView(x, y) ? this.unitPlaceAt(x, y) : null;
+      const to = this.overView(x, y) ? this.trayPlaceAt(x, y) : null;
       if (to !== null) this.flow.act(trayAction(item, to));
       return;
     }
@@ -419,9 +421,9 @@ export class DragAndDrop {
   }
 
   /**
-   * The place of the person's unit under the mouse: its pawn, or else the hex or bench tile. Only
-   * the bench while the fights play: the units on the board are fighting. A finger also hits a unit
-   * within its reach (`touch`).
+   * The place of the person's unit under the mouse that a press picks up: its pawn, or else the hex or
+   * bench tile. Only the bench while the fights play: the units on the board are fighting. A finger
+   * also hits a unit within its reach (`touch`).
    */
   private unitPlaceAt(clientX: number, clientY: number, touch = false): Place | null {
     const near = touch ? this.scene.unitNear(clientX, clientY, null, TOUCH_REACH) : null;
@@ -431,6 +433,22 @@ export class DragAndDrop {
     const point = pawn !== null ? null : this.scene.groundPoint(clientX, clientY);
     const place = pawn ?? (point === null ? null : placeAtPoint(point));
     if (place === null || unitAt(p, place) === null) return null;
-    return this.now() === 'planning' || 'bench' in place ? place : null;
+    return canPickUp(place, this.now() === 'planning') ? place : null;
+  }
+
+  /**
+   * The place of the person's unit a chip dragged from the tray is over: its pawn, one of their
+   * fighters, or else the hex or bench tile, on the board while the fights play too, so the rules can
+   * refuse a drop there and say why.
+   */
+  private trayPlaceAt(clientX: number, clientY: number): Place | null {
+    const p = this.flow.me();
+    const pick = this.scene.unitAt(clientX, clientY);
+    const show = this.flow.show;
+    const own = pick?.kind === 'planning' ? placeOf(p, pick.id) : null;
+    const fighter = pick?.kind === 'fight' && show.kind === 'fight' ? fighterPlace(show.playback.spawns.get(pick.id), yourTeam(show.fight, this.flow.you)) : null;
+    const point = own !== null || fighter !== null ? null : this.scene.groundPoint(clientX, clientY);
+    const ground = point === null ? null : placeAtPoint(point);
+    return trayTarget({ own, fighter, ground }, (place) => unitAt(p, place) !== null);
   }
 }
