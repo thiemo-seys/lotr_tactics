@@ -3,7 +3,7 @@ import { createCombat, Fight, simulateCombat, type Combat, type CombatResult, ty
 import { finalDamage, manaFromDamage, overtimePct } from '../src/combat/damage.js';
 import type { CombatEvent } from '../src/combat/events.js';
 import { actionOrder, firstTeam, startingSlots } from '../src/combat/order.js';
-import { baseStats, finalStats, type Stats } from '../src/combat/stats.js';
+import { baseStats, finalStats, gruntStats, type BaseStats, type Stats } from '../src/combat/stats.js';
 import {
   LAST_TICK,
   OVERTIME_START_TICK,
@@ -144,6 +144,16 @@ describe('overtime', () => {
     expect(sam.stats.attackSpeed).toBeCloseTo(base * 1.1, 10);
     stepTo(fight, LAST_TICK);
     expect(sam.stats.attackSpeed).toBeCloseTo(base * 2.4, 10);
+  });
+
+  it('gives a summon that spawns in overtime its Attack Speed bonus from the start', () => {
+    const { fight, sam } = quiet();
+    type Summon = (team: 'A', owner: UnitState, near: UnitState['hex'], unitId: 'orc-grunt', base: BaseStats) => UnitState | null;
+    const summon = (fight as unknown as { summon: Summon }).summon.bind(fight);
+    // Partway through the second full second of overtime, so no ramp has recomputed it since.
+    stepTo(fight, 945);
+    const grunt = summon('A', sam, sam.hex, 'orc-grunt', gruntStats(2))!;
+    expect(grunt.stats.attackSpeed).toBeCloseTo(finalStats(gruntStats(2), {}).attackSpeed * 1.1, 10);
   });
 
   it('cuts the shields units receive by 10% for each full second, up to 70%', () => {
