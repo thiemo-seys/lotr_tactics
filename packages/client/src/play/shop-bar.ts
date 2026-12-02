@@ -186,16 +186,19 @@ function unitCard(
   const buy: ActionResult = kind === 'bench-full' ? { ok: true } : result;
   const mark = shopMark(owned, merges);
   const portrait = portraitUrl(id);
+  const traits = [def.origin, ...def.classes];
+  // Three traits take two rows on a card too narrow for them in one (style.css).
+  const many = buy.ok && traits.length > 2;
   const card = el(
     'button',
-    `unit-card cost-${def.cost}${mark === 'none' ? '' : ' has-copy'}${mark === 'completes' ? ' completes-star' : ''}`,
+    `unit-card cost-${def.cost}${mark === 'none' ? '' : ' has-copy'}${mark === 'completes' ? ' completes-star' : ''}${many ? ' many-traits' : ''}`,
     // Without a portrait, the unit's origin stands in.
     el('span', 'portrait', portrait === null ? icon(TRAIT_ICONS[def.origin], 'emblem') : portraitImage(portrait)),
     el('span', 'gem', String(def.cost)),
     owned.length === 0 ? null : ownedBadge(owned),
     // Too long for the card on the smallest phones, the name breaks between syllables.
     el('span', 'name', syllableBreaks(def.name)),
-    buy.ok ? el('span', 'card-foot', ...[def.origin, ...def.classes].map(traitTag)) : el('span', 'why', el('span', 'why-long', cardReason(buy.reason)), el('span', 'why-short', cardReason(buy.reason, true))),
+    buy.ok ? el('span', 'card-foot', ...traits.map(traitTag)) : el('span', 'why', el('span', 'why-long', cardReason(buy.reason)), el('span', 'why-short', cardReason(buy.reason, true))),
   );
   const ownedText = owned.length === 0 ? '' : `, you have ${owned.length}${mark === 'completes' ? ', buying it makes a 2★' : ''}`;
   card.setAttribute('aria-label', `${def.name}, ${def.cost} gold${ownedText}${buy.ok ? '' : `: ${buy.reason}`}`);

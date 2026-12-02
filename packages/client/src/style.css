@@ -4758,6 +4758,29 @@ body.play.compact .unit-card .why-short {
   }
 }
 
+/*
+ * Three traits are too many for one row on a card of middling width, as at 1280 × 720: the origin
+ * goes above the classes, each with its name, and the unit's name moves up to make room. A wider card
+ * keeps them in one row, and a narrow one, or any in the compact layout, names them by icon only.
+ */
+@container (140px < width < 230px) {
+  body.play:not(.compact) .unit-card.many-traits .name {
+    bottom: 44px;
+  }
+
+  body.play:not(.compact) .unit-card.many-traits .card-foot {
+    flex-wrap: wrap;
+    gap: 2px var(--space-2);
+    align-content: center;
+    height: 38px;
+    padding: 3px var(--space-2) 0;
+  }
+
+  body.play:not(.compact) .unit-card.many-traits .card-foot .trait-tag:first-child {
+    flex-basis: 100%;
+  }
+}
+
 .unit-card[aria-disabled='true'] {
   cursor: not-allowed;
   border-color: color-mix(in srgb, var(--cost) 40%, #2a1a10);
