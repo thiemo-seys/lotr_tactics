@@ -1,0 +1,437 @@
+# Roster Plan
+
+A blueprint for growing the roster from 36 units and 16 traits to 45 units and 18 traits, and for fixing what a design review found in the units and traits we have. It is a plan, not the rules: `design.md` keeps describing what is built, and each slice below moves its part of this plan into `design.md` and the specs as it lands. Terms are used as `glossary.md` defines them; the new ones are listed under Knock-on changes, to go into the glossary with the slice that brings them.
+
+All numbers here are *(placeholder)*, written as `design.md` writes them: ability values as multiples of D, S and H, percents as whole numbers and durations in seconds. None of them is tuned; that is the balance analyst's work once a slice is built.
+
+## Status
+
+- [ ] The user answers the open questions at the end, first of all the Captain's lane (it is proposed, not yet confirmed) and the Sage class.
+- [ ] Slice A: the existing 36 units, with no new models: templates and ranges, the trait rewrites that need no new units, cost moves, changed abilities and the building blocks they need.
+- [ ] Slice B: the evil side: Isengard and Mordor, the Sage class, and Gríma, Shagrat, the Mouth of Sauron and the Olog-hai.
+- [ ] Slice C: the cost gaps: Glóin, Alatar, Bandobras Took and Arwen.
+- [ ] Slice D: Shelob.
+- [ ] Later, once the roster has settled: traits that carry something across rounds, and Bonds (`design.md` section 13).
+
+---
+
+## Goals
+
+Each problem the review found, and how the plan answers it.
+
+1. **Top breakpoints need every member.** Every non-unique trait has at least one member more than its top breakpoint, except Nazgûl, which the Ring of the Nine and its crest are there to fill (Target traits). Two players can share a trait without both losing it.
+2. **Cost gaps.** Hobbit and Burglar reach 4-cost through Frodo and Burglar 5-cost through Shelob; Sorcerer gains a 1-cost (Gríma) and a 3-cost (Alatar) and has 3 of 8 members at 5-cost instead of 3 of 6; Elf and Dwarf gain 1-costs (Haldir moves down, Glóin is new); Archer gains a 3-cost (Faramir and Uglúk) and a 5-cost (Legolas); Gríma's magic damage and Glóin's true damage end the all-physical 1-cost tier.
+3. **Hobbit and Burglar fight each other.** The Hobbit trait is rewritten: Hobbits start the fight overlooked until they first deal damage, so a Burglar Hobbit that leaps into the backline is hidden there until it strikes.
+4. **One body per class.** Each unit has its own template, two templates are added (Bruiser and Support), and units have Range 1, 2, 3 or 4. Range-2 fighters strike with blows (long melee), and range 3 is used by throwers and supports.
+5. **Repeated verbs.** Self and ally shields go from 8 to 1 (Galadriel's), stuns from 8 to 4 (Beregond, Bilbo, Gandalf, Shelob), and the abilities gain knockback, pull, swap, throw, taunt, execute, mana drain, silence, cheat death (Grace), anti-heal (Wounded), poison, true damage, a damage-dealt debuff (Despair) and scaling within a fight. Heals go from 1 unit to 4.
+6. **Large is dead text in PvP.** The Dwarf trait's bonus is against enemies with more max Health than the Dwarf, which every fight has, and Large gains a rule of its own: Large units can't be displaced. Two new units (the Olog-hai and Shelob) are Large.
+7. **A thin evil side.** 16 of 45 units serve the Shadow (Isengard 5, Mordor 7, Nazgûl 3, Sauron), 17 with Gollum: 38%, from 11 of 36.
+8. **Traits only act in the fight.** Unchanged here: traits with state across rounds, and Bonds, come after the roster settles (Status, Later).
+9. **Too much moves at combat start; Captains lift the wrong units.** Burglars keep their leap at combat start, and Riders now charge 2 seconds into the fight, so the openings come in two beats. Captains lift the allies in their lane behind them, where the carries stand (proposed; Open questions). Ability dashes (Grishnákh, the Witch-king) already come with their first casts, after both. Elven Rope and the Horn of Helm Hammerhand are stuns, not movement, and stay at combat start.
+10. **Low trait density.** 102 trait memberships over 45 units, 2.27 a unit, from 2.06, with 12 units of three traits (from 2), through the new Sage class and more two-class units.
+
+---
+
+## Target traits
+
+18 traits: 11 origins (2 unique) and 7 classes. Changes from `design.md` section 4 are marked: **unchanged**, **changed** (saying what) or **new**.
+
+### Origins
+
+| Origin | Units | Breakpoints | Effect | |
+|---|---|---|---|---|
+| Hobbit | 7 | 2/4/6 | Hobbits gain +100 / +250 / +450 Health and start the fight **overlooked** for up to 3 / 5 / 8 seconds: enemies can't choose them as a target, nor pick them with an ability that picks units, until they first deal damage or an ally next to them dies. Abilities that hit an area, line or cone still hit them | **Changed:** the overlooked rule replaces the old targeting rule; less Health; a 7th member |
+| Elf | 5 | 2/4 | Elves gain +20% / +45% Attack Speed, plus 20% Dodge at 4 | Unchanged effect; members change |
+| Dwarf | 4 | 2/3 | Dwarves gain +30 / +60 Armor and deal +20% / +40% damage to enemies with more max Health than themselves | **Changed:** the bonus is against more max Health, not Large; a 4th member |
+| Gondor | 4 | 2/3 | All front-row allies gain +20 / +40 Armor and Magic Resist | **Changed:** breakpoints 2/4 become 2/3 |
+| Rohan | 5 | 2/4 | Each time a Rohan unit falls, the other Rohan units gain +10% / +25% Attack Speed (stacks) | Unchanged |
+| Istari | 3 | 2 | Istari gain +5 mana once per second | **Changed:** Saruman leaves for Isengard and Alatar joins; one breakpoint, 2 |
+| Isengard | 5 | 2/4 | Isengard units deal +10% / +20% damage, and enemies they damage are **Wounded** for 3 seconds: they receive 40% less healing | **New** |
+| Mordor | 7 | 2/4/6 | 1 / 2 / 4 Orc grunts spawn at combat start; grunts get stronger each stage | **Changed:** the Orc origin renamed; Isengard's four leave, four new units join |
+| Nazgûl | 3 | 2/3 | Enemies within 2 hexes of a Nazgûl attack 15% / 30% slower | Unchanged (no spare; see below) |
+| Ent (unique) | 1 | 1 | Treebeard is Large and regenerates 2% max Health per second | Unchanged |
+| Dark Lord (unique) | 1 | 1 | Sauron is Large; your Mordor and Nazgûl units, Orc grunts included, deal +15% damage | **Changed:** Mordor for Orc; Isengard is left out |
+
+**Isengard, Mordor, the grunts and the Dark Lord.**
+
+- **Orc grunts belong to Mordor.** The trait's grunts and Gothmog's are Mordor's rank and file (Gothmog's at the Pelennor). The summon keeps its name and stats and takes the Mordor origin. Isengard gets no grunts: its effect is its own.
+- **Isengard is not the Dark Lord's.** Saruman sought the Ring for himself and his Uruk-hai served the White Hand, not the Eye, so Sauron's bonus reaches Mordor and the Nazgûl but not Isengard. It also keeps Sauron from being the one 5-cost every evil board wants: an Isengard board and a Mordor board play differently and pay for different things.
+- **Isengard's Wound** is fire and industry against growing things: it answers healers (Elrond, Aragorn, Sam, Arwen's Grace, Vilya, Glamdring, Gollum) and the Ent's regeneration, so Saruman against Treebeard is a counter on the board as in the books.
+
+**Nazgûl has no spare.** The Nine are the only named Nazgûl we can field as units (the Witch-king and Khamûl, and the Ringwraith for the rest), and a fourth would be a second generic wraith. The trait is the one built to be filled from outside: the Ring of the Nine makes its bearer a Nazgûl, with 9 copies in the supply, and the Ringwraiths' Call crest adds one more. A player on Nazgûl reaches 3 with two of the units and a ring or the crest, so two players can share it. If that proves too thin, a fourth Nazgûl (a fell beast's rider) is the later fix (Open questions).
+
+**Istari has one breakpoint.** With three members its top breakpoint is 2, so it has a spare as the user asked. Its single bonus is between the old 2 and 3 *(placeholder)*.
+
+### Classes
+
+| Class | Units | Breakpoints | Effect | |
+|---|---|---|---|---|
+| Guardian | 10 | 2/4/6 | Guardians start combat with a 200 / 400 / 700 shield for 8 seconds | Unchanged effect; members change |
+| Archer | 7 | 2/4/6 | Archers gain +3% / +6% / +10% Attack Speed per attack, up to 15 stacks | Unchanged effect; a 7th member |
+| Rider | 8 | 2/4/6 | 2 seconds into the fight, Riders charge their target, dealing 100 / 220 / 400 bonus physical damage on arrival | **Changed:** the charge comes at 2 seconds, not at combat start |
+| Burglar | 7 | 2/4/6 | Burglars leap to the enemy backline at combat start, target the farthest enemy, and gain +20% / +45% / +75% Crit Damage | Unchanged effect; a 7th member |
+| Captain | 10 | 2/4/6 | Allies in a Captain's **lane** deal +10% / +20% / +35% damage | **Changed (proposed, not yet confirmed):** the lane behind the Captain replaces adjacency |
+| Sorcerer | 8 | 2/4/6 | Sorcerers gain +20 / +45 / +80 Ability Power | Unchanged effect; members change |
+| Sage | 7 | 2/4/6 | When a Sage's ability goes off, allies within 2 hexes gain 10 / 20 / 35 mana | **New** |
+
+**Rider charge at 2 seconds, not on the first cast.** At 2 seconds every Rider charges at once, one beat after the Burglars' leap, so a player sees the leaps, then the charge, and can place against both. A first-cast charge would come at a different moment for each Rider, set by its mana and by Gifts and items (Gandalf's Fireworks, the Palantír), mostly 6 or more attacks in, when the lines have long met; and three Riders' abilities are charges or dashes already (Khamûl, Théoden, the Witch-king), so it would double their movement. The rule: from 2 seconds on, at its first act when not stunned or busy, each Rider charges its target once, as the Rider charge does today (`sim-spec.md` section 12.3), the bonus damage landing on arrival; one already next to its target deals it at once. It is still not an ability, so nothing interrupts it.
+
+**The Captain's lane** (proposed). A Captain lifts the allies straight behind it, so a Captain in the front row lifts the carries behind it rather than the frontliners beside it.
+
+- **Lane:** the hexes behind the Captain, in its team's own perspective, whose centres are no more than half a hex to its left or right. One row back that is the two hexes behind it, two rows back the one hex straight behind, three rows back the two behind that: a band one or two hexes wide down to the back row. A front-row Captain's lane is 5 hexes, and a back-row Captain's is empty.
+- **On the grid:** a hex is in the lane if the Captain reaches it in *k* steps back, each step one of the two neighbour directions towards its own back row, with the number of left and right steps differing by at most one. In axial coordinates for team A, the back directions are (0, −1) and (+1, −1); each moves the hex half a hex left or right, which is why the band zigzags. Team B uses its own perspective (`sim-spec.md` section 5), so both sides are mirrors.
+- **Checked** when damage is dealt, from the hexes then, as adjacency is now. The Captain itself isn't in its lane, summons in it are, and several Captains don't stack.
+- "Column" isn't used for it, since a column on an odd-r offset grid zigzags differently on odd and even rows.
+
+**Sage** is the support class this roster lacked: the wise of the White Council and its rivals, and their counsellors (Gríma, Bilbo, Arwen, Elrond, the Mouth of Sauron, Galadriel, Saruman). Its mana lets a carry cast sooner, a verb no class has. It counts only abilities that go off at their release, so an interrupted cast gives nothing (`design.md` section 7, Interruptions). Adding a class is a big call, so it is an open question; without it the roster's density is about 2.13.
+
+**Large** units take one hex, as now, and **can't be displaced**: knockback, pull, swap and throw leave them where they are (their damage and other effects still land). Large units: Treebeard, Sauron, the Olog-hai and Shelob, and the big PvE monsters.
+
+### Members by cost
+
+Each trait's members by cost, its top breakpoint and its spare (members beyond the top breakpoint).
+
+| Trait | 1-cost | 2-cost | 3-cost | 4-cost | 5-cost | Units | Top | Spare |
+|---|---|---|---|---|---|---|---|---|
+| Hobbit | Sam, Pippin | Merry, Bandobras | Bilbo, Gollum | Frodo | | 7 | 6 | 1 |
+| Elf | Haldir | | Arwen | Elrond | Legolas, Galadriel | 5 | 4 | 1 |
+| Dwarf | Glóin | Balin | Gimli | Dáin | | 4 | 3 | 1 |
+| Gondor | Beregond | | Boromir, Faramir | | Aragorn | 4 | 3 | 1 |
+| Rohan | Háma | Gamling | Éomer | Théoden, Éowyn | | 5 | 4 | 1 |
+| Istari | | Radagast | Alatar | | Gandalf | 3 | 2 | 1 |
+| Isengard | Gríma | Lurtz, Sharku | Uglúk | | Saruman | 5 | 4 | 1 |
+| Mordor | Grishnákh, Gorbag | Shagrat | | Gothmog, Olog-hai, Mouth of Sauron | Shelob | 7 | 6 | 1 |
+| Nazgûl | | Ringwraith | | Khamûl | Witch-king | 3 | 3 | 0 (Ring of the Nine) |
+| Ent | | | | | Treebeard | 1 | 1 | unique |
+| Dark Lord | | | | | Sauron | 1 | 1 | unique |
+| Guardian | Sam, Beregond, Háma | Shagrat | Gimli, Boromir | Dáin, Olog-hai, Éowyn | Treebeard | 10 | 6 | 4 |
+| Archer | Pippin, Gorbag, Haldir | Lurtz | Faramir, Uglúk | | Legolas | 7 | 6 | 1 |
+| Rider | | Bandobras, Gamling, Sharku | Éomer, Arwen | Théoden, Khamûl | Witch-king | 8 | 6 | 2 |
+| Burglar | Grishnákh | Merry, Ringwraith | Bilbo, Gollum | Frodo | Shelob | 7 | 6 | 1 |
+| Captain | Glóin | Balin, Shagrat | Boromir, Faramir, Uglúk | Théoden, Gothmog | Aragorn, Sauron | 10 | 6 | 4 |
+| Sorcerer | Gríma | Radagast | Alatar | Elrond, Mouth of Sauron | Gandalf, Witch-king, Saruman | 8 | 6 | 2 |
+| Sage | Gríma | | Bilbo, Arwen | Elrond, Mouth of Sauron | Galadriel, Saruman | 7 | 6 | 1 |
+
+- **Both sides in every class:** Guardian (Shagrat, the Olog-hai), Archer (Gorbag, Lurtz, Uglúk), Rider (Sharku, Khamûl, the Witch-king), Burglar (Grishnákh, the Ringwraith, Gollum, Shelob), Captain (Shagrat, Uglúk, Gothmog, Sauron), Sorcerer (Gríma, the Mouth, the Witch-king, Saruman), Sage (Gríma, the Mouth, Saruman).
+- **Three-trait units (12):** Gríma, Shagrat, Bilbo, Boromir, Uglúk, Faramir, Arwen, Elrond, Théoden, the Mouth of Sauron, the Witch-king and Saruman.
+- **Gaps left on purpose:** no 5-cost Hobbit, Dwarf or Rohan (Théoden and Éowyn are their 4-cost tops), no 1-cost Rider (Háma stays the Doorward), no 4-cost Archer and no 2-cost Sage. Guardian and Captain are broad on purpose, since every board wants a front and every board can use a Captain.
+
+---
+
+## Target roster
+
+45 units, 9 at each cost. Ability damage is physical unless marked magic or true. The wind-up and delivery follow `design.md` section 5, Ability timing: 0.35 s for a dash or charge, 0.4 s for a blow, shot, throw or horn, 0.5 s for a spell or a Large unit's heavy blow or throw, 0.6 s for the two greatest spells. "Swap", "pull" and "throw" mark a strike or lob that also moves units (New mechanics). Templates are in the next section; Range is the unit's own, and a range-2 unit on a melee template strikes with blows (long melee).
+
+The last column says what changed from `design.md` section 5: **new**, **unchanged**, or **changed** and how. A change of origin from Orc to Mordor alone isn't counted as a change to the unit.
+
+### 1-cost
+
+| Unit | Origin | Classes | Template | Range | Ability | Wind-up, delivery | |
+|---|---|---|---|---|---|---|---|
+| Sam | Hobbit | Guardian | Tank | 1 | **Loyal:** swaps places with the ally with the lowest Health % within 2 hexes, and heals it for 0.8 H | 0.4 s strike, swap | Changed: a swap and a heal for the two shields |
+| Pippin | Hobbit | Archer | Archer | 3 | **Stone toss:** a stone that bounces between 3 enemies up to 3 hexes apart, 0.7 D each | 0.4 s projectile | Changed: Range 3, a thrower |
+| Beregond | Gondor | Guardian | Tank | 1 | **Shield bash:** damages the target for 1.0 D and stuns it for 1s | 0.4 s strike | Unchanged |
+| Háma | Rohan | Guardian | Tank | 1 | **Doorward:** gains +40 Armor for 5s and strikes the target for 0.8 D | 0.4 s strike | Changed: a blow for the shield |
+| Grishnákh | Mordor | Burglar | Skirmisher | 1 | **Sneak:** dashes to the lowest-health enemy and stabs it for 1.2 D; if that leaves it below 15% Health, it is executed | 0.35 s dash | Changed: execute |
+| Gorbag | Mordor | Archer | Archer | 4 | **Volley:** 3 quick arrows at the target, 0.4 D each | 0.4 s projectile | Unchanged |
+| Haldir | Elf | Archer | Archer | 4 | **Lórien volley:** an arrow at each of the 3 nearest enemies, 0.7 D each | 0.4 s projectile | Changed: 2-cost to 1-cost |
+| Glóin | Dwarf | Captain | Bruiser | 1 | **Cleaving blow:** strikes the target for 0.9 D true damage | 0.4 s strike | New |
+| Gríma | Isengard | Sorcerer, Sage | Support | 3 | **Wormtongue:** whispers poison to the enemy with the most mana: 0.8 D magic damage, and it loses 40 mana | 0.5 s strike | New |
+
+### 2-cost
+
+| Unit | Origin | Classes | Template | Range | Ability | Wind-up, delivery | |
+|---|---|---|---|---|---|---|---|
+| Merry | Hobbit | Burglar | Skirmisher | 1 | **Barrow-blade:** stabs the target for 1.0 D and lowers its Armor and Magic Resist by 30% for 4s, 60% on a Nazgûl | 0.4 s strike | Changed: 1-cost to 2-cost; more against Nazgûl, for the blade that broke the Witch-king's spell |
+| Bandobras | Hobbit | Rider | Bruiser | 1 | **Bullroarer:** swings his club at the target for 1.2 D and knocks it back 2 hexes | 0.4 s strike | New |
+| Gamling | Rohan | Rider | Fighter | 1 | **Horn of the Hornburg:** allies within 2 hexes gain +30% Attack Speed for 4s | 0.4 s strike | Unchanged |
+| Balin | Dwarf | Captain | Bruiser | 1 | **Lord of Moria:** strikes the target for 1.0 D; Dwarves within 2 hexes gain +30% Attack Speed for 4s | 0.4 s strike | Changed: a blow and a Dwarf rally for the shields |
+| Lurtz | Isengard | Archer | Archer | 4 | **Piercing arrow:** 1.0 D to every enemy in a line through the target, up to the board edge | 0.4 s projectile | Changed: Isengard |
+| Sharku | Isengard | Rider | Fighter | 1 | **Warg bite:** damages the target for 1.0 D; it attacks 30% slower for 3s | 0.4 s strike | Changed: 1-cost to 2-cost; Isengard |
+| Radagast | Istari | Sorcerer | Caster | 3 | **Flock:** 0.8 D magic damage to the target and enemies next to it; enemies hit attack 25% slower for 3s | 0.5 s lob | Changed: Range 3 |
+| Ringwraith | Nazgûl | Burglar | Skirmisher | 1 | **Black Breath:** 1.2 D magic damage to the target, and it is silenced for 3s | 0.5 s projectile | Changed: a silence for the stun |
+| Shagrat | Mordor | Guardian, Captain | Tank | 1 | **Captain of the Tower:** 0.7 D to adjacent enemies, and he gains +20 Armor and Magic Resist for the rest of the fight (stacks) | 0.4 s strike | New |
+
+### 3-cost
+
+| Unit | Origin | Classes | Template | Range | Ability | Wind-up, delivery | |
+|---|---|---|---|---|---|---|---|
+| Bilbo | Hobbit | Burglar, Sage | Skirmisher | 1 | **Riddles in the Dark:** stuns the target for 2s and stabs it for 1.0 D | 0.4 s strike | Changed: Sage added |
+| Gollum | Hobbit | Burglar | Skirmisher | 1 | **My precious:** 3 bites at the target, 0.4 D each, healing for 50% of the damage dealt | 0.4 s strike | Unchanged |
+| Gimli | Dwarf | Guardian | Bruiser | 1 | **And my axe!:** 0.9 D to all adjacent enemies; each one it kills gives him +15% Attack Damage for the rest of the fight | 0.4 s strike | Changed: his tally for the shield |
+| Boromir | Gondor | Captain, Guardian | Bruiser | 1 | **Horn of Gondor:** enemies within 2 hexes are taunted for 2s; allies within 2 hexes gain +25 Armor and Magic Resist for 5s | 0.4 s strike | Changed: a taunt for the shield; Guardian added |
+| Éomer | Rohan | Rider | Fighter | 2 | **Spear thrust:** 1.0 D to every enemy in a 4-hex line through the target | 0.4 s strike | Changed: Range 2, long melee |
+| Uglúk | Isengard | Archer, Captain | Archer | 3 | **Bred for war:** Isengard allies within 2 hexes, Uglúk included, can't be stunned for 3s and gain +25% Attack Speed for 4s | 0.4 s strike | Changed: Archer and Captain for Guardian, with the Uruk-hai's yew bow; a rally for the shield |
+| Faramir | Gondor | Archer, Captain | Archer | 4 | **Ranger's shot:** a heavy shot at the farthest enemy for 1.5 D | 0.4 s projectile | Changed: 2-cost to 3-cost; Captain added |
+| Arwen | Elf | Rider, Sage | Fighter | 1 | **Evenstar:** the ally with the lowest Health % gains Grace for 5s: the next time it would die, it is left at 1 Health and heals 1.0 H | 0.5 s strike | New |
+| Alatar | Istari | Sorcerer | Caster | 4 | **Blue fire:** a bolt that bounces between 4 enemies up to 2 hexes apart, 0.6 D magic damage each | 0.5 s projectile | New |
+
+### 4-cost
+
+| Unit | Origin | Classes | Template | Range | Ability | Wind-up, delivery | |
+|---|---|---|---|---|---|---|---|
+| Elrond | Elf | Sorcerer, Sage | Support | 3 | **Healer of Rivendell:** heals the 2 allies with the lowest Health % for 1.0 H and gives them +30 Magic Resist for 4s | 0.5 s strike | Changed: Sage added; Support, Range 3 |
+| Théoden | Rohan | Rider, Captain | Fighter | 1 | **Forth Eorlingas!:** rides through a 3-hex line; 1.0 D to enemies hit, and knocks them back 1 hex | 0.35 s charge | Changed: a knockback for the stun |
+| Dáin | Dwarf | Guardian | Tank | 1 | **Iron Hills:** slams the ground; 0.9 D to adjacent enemies, and they attack 40% slower for 3s | 0.4 s strike | Changed: a slow for the stun |
+| Gothmog | Mordor | Captain | Bruiser | 1 | **Unleash the Orcs:** summons 2 Orc grunts; Mordor allies within 2 hexes gain +25% Attack Damage for 5s | 0.4 s strike | Changed: Mordor allies for Orcs |
+| Frodo | Hobbit | Burglar | Skirmisher | 1 | **Slip away:** untargetable for 2s, then strikes the target with Sting for 1.5 D, ×1.5 against Mordor and Isengard units | 0.4 s strike | Changed: 2-cost to 4-cost; Sting's bonus against the Enemy's servants |
+| Olog-hai | Mordor | Guardian | Bruiser | 1 | Large. **Troll's grip:** seizes the farthest enemy within 3 hexes, drags it next to him and smashes it for 1.2 D | 0.5 s strike, pull | New |
+| Éowyn | Rohan | Guardian | Fighter | 1 | **Shieldmaiden:** strikes the target for 1.3 D, double against Nazgûl, and gains +30 Armor and Magic Resist for 4s | 0.4 s strike | Changed: 3-cost to 4-cost; a buff for the shield |
+| Khamûl | Nazgûl | Rider | Fighter | 1 | **Shadow ride:** charges through a 3-hex line for 0.9 D magic damage; enemies hit attack 25% slower for 3s | 0.35 s charge | Changed: 3-cost to 4-cost |
+| Mouth of Sauron | Mordor | Sorcerer, Sage | Support | 3 | **The Herald's tokens:** 0.8 D magic damage to the target and enemies next to it, and they fall into Despair for 4s: they deal 25% less damage | 0.5 s strike | New |
+
+### 5-cost
+
+| Unit | Origin | Classes | Template | Range | Ability | Wind-up, delivery | |
+|---|---|---|---|---|---|---|---|
+| Legolas | Elf | Archer | Archer | 4 | **Flurry:** 5 arrows at the target, 0.3 D each; each can crit | 0.4 s projectile | Changed: 4-cost to 5-cost |
+| Gandalf | Istari | Sorcerer | Caster | 4 | **You shall not pass:** 1.0 D magic damage to enemies within 2 hexes of the target, and a 2s stun | 0.6 s strike | Unchanged |
+| Galadriel | Elf | Sage | Support | 3 | **Light of the Eldar:** shields all allies for 0.5 S; 0.8 D magic damage to enemies within 3 hexes | 0.6 s strike | Changed: Sage for Sorcerer; Support, Range 3 |
+| Witch-king | Nazgûl | Rider, Sorcerer | Fighter | 1 | **Morgul mace:** dashes next to the enemy with the most health; 1.0 D magic damage to adjacent enemies, and they attack 30% slower for 3s. **Passive:** takes 50% less damage from Gondor and Rohan units, except Éowyn | 0.35 s dash | Unchanged |
+| Treebeard | Ent | Guardian | Tank | 2 | Large. **Hoom, hom!:** picks up the target and throws it onto the largest group of enemies; 1.0 D to it and to enemies next to where it lands. A Large target is too big to lift, so he throws a boulder there instead | 0.5 s lob, throw | Changed: a throw for the boulder's stun; Range 2, long melee |
+| Sauron | Dark Lord | Captain | Bruiser | 2 | Large. **Sweep:** mace swing in a 6-hex cone; 1.2 D, and enemies hit are knocked back 2 hexes | 0.5 s strike | Changed: a knockback for the stun, as his mace scatters the Last Alliance; Range 2, long melee |
+| Aragorn | Gondor | Captain | Fighter | 1 | **Andúril:** strikes the target for 1.4 D; the 2 allies with the lowest Health % heal 0.6 H | 0.4 s strike | Changed: 4-cost to 5-cost; "the hands of the king are the hands of a healer", for the Attack Damage buff |
+| Saruman | Isengard | Sorcerer, Sage | Caster | 4 | **Blasting fire:** 1.0 D true damage to the farthest enemy and its neighbours | 0.5 s lob | Changed: 4-cost to 5-cost; Isengard and Sage for Istari; the fire of Orthanc that broke the Deeping Wall, as true damage |
+| Shelob | Mordor | Burglar | Bruiser | 1 | Large. **Sting of Shelob:** paralyses the target for 1.5s (a stun) and poisons it: 0.4 D true damage a second for 4s, and it is Wounded while poisoned | 0.5 s strike | New |
+
+### What the abilities add up to
+
+- **Shields** on the caster or its allies: Galadriel only, from 8. The Guardian trait, items and Gifts still shield.
+- **Stuns:** Beregond, Bilbo, Gandalf and Shelob, from 8, so an interrupt still has its stunners at 1, 3, 5 and 5 cost.
+- **Heals:** Elrond, Sam, Aragorn and Arwen, from Elrond alone, with Gollum's healing from damage. Isengard's Wound and Shelob's poison answer them.
+- **New verbs:** knockback (Bandobras, Théoden, Sauron), pull (the Olog-hai), swap (Sam), throw (Treebeard), taunt (Boromir), execute (Grishnákh), mana drain (Gríma), silence (the Ringwraith), cheat death (Arwen's Grace), anti-heal (Isengard, Shelob), poison (Shelob), true damage (Glóin, Saruman, Shelob), a damage debuff (the Mouth's Despair), and scaling within a fight (Gimli, Shagrat).
+- **Cross-board counters**, kept and added: Éowyn against Nazgûl, the Witch-king's passive, the Ring of the Nine and the Eye's Nazgûl as before; Merry's Barrow-blade against Nazgûl; Frodo's Sting against Mordor and Isengard; Isengard's Wound against healers and the Ent; Dwarves against bigger foes; the Mouth's Despair and the Ringwraith's silence against carries; Gríma's drain against casters; displacement against everything but Large units.
+
+---
+
+## Templates
+
+Each unit names its own template, rather than taking its first class's. Values are for a 1★, 1-cost unit *(placeholder)*; the first five are today's.
+
+| Template | Health | Attack Damage | Attack Speed | Range | Armor / Magic Resist | Mana (start/max) | Attacks with | Units |
+|---|---|---|---|---|---|---|---|---|
+| Tank | 650 | 45 | 0.60 | 1 | 40 | 30/90 | blows | Sam, Beregond, Háma, Shagrat, Dáin, Treebeard |
+| Bruiser (new) | 700 | 55 | 0.65 | 1 | 30 | 10/80 | blows | Glóin, Bandobras, Balin, Gimli, Boromir, Gothmog, Olog-hai, Sauron, Shelob |
+| Fighter | 600 | 55 | 0.70 | 1 | 30 | 0/60 | blows | Gamling, Sharku, Éomer, Arwen, Théoden, Éowyn, Khamûl, Witch-king, Aragorn |
+| Skirmisher | 500 | 55 | 0.80 | 1 | 20 | 0/50 | blows | Grishnákh, Merry, Ringwraith, Bilbo, Gollum, Frodo |
+| Archer | 450 | 46 | 0.75 | 4 | 15 | 0/60 | projectiles | Pippin, Gorbag, Haldir, Lurtz, Uglúk, Faramir, Legolas |
+| Caster | 450 | 35 | 0.65 | 4 | 15 | 20/70 | projectiles | Radagast, Alatar, Gandalf, Saruman |
+| Support (new) | 500 | 35 | 0.60 | 3 | 20 | 40/80 | projectiles | Gríma, Elrond, the Mouth of Sauron, Galadriel |
+
+- **Bruiser:** more Health and damage than a Tank, less Armor and Magic Resist, and a long mana bar, for the units that hold the front by hitting: Gimli, Boromir, the trolls and the Large.
+- **Support:** casts early (40 of 80 mana) from the second row, sturdier than a Caster, weak in its attacks.
+- **Range** is the template's unless the unit sets its own, from 1 to 4 (Target roster). In this plan: Range 2 for Éomer's spear, Treebeard's long arms and Sauron's mace; Range 3 for Pippin's stones, Radagast, Uglúk and the Supports; Range 4 for the rest of the ranged units.
+- **Long melee:** a unit on a melee template (Tank, Bruiser, Fighter, Skirmisher) attacks with blows whatever its Range, landing 0.22 s after the attack fires if the target is still within its Range (`design.md` section 7, Attacks); a unit on a ranged template fires projectiles. So Éomer, Treebeard and Sauron strike from 2 hexes. Monsters keep their own stats and attacks (the Balrog and the Watcher still fire at Range 2).
+- Cost scaling, star multipliers and the ±10% tweak for character are as now.
+
+---
+
+## New mechanics the sim needs
+
+Everything the plan needs from the sim, one line each. None of it draws from the fight's generator, so no stream changes; every geometric choice is made in the acting team's own perspective (`sim-spec.md` section 5). 30 items: 5 are data only (marked), the other 25 are engine work.
+
+**Units and stats**
+
+1. A `template` on each unit definition, replacing "the first class picks the template" (`CLASS_TEMPLATE`); `sim-spec.md` section 7. *(data only, with a small change where stats are derived)*
+2. The Bruiser and Support templates. *(data only)*
+3. A `range` on a unit that overrides its template's. *(data only)*
+4. Long melee: a melee-template unit with Range 2 attacks with blows, checked against its Range when the blow lands (`sim-spec.md` section 9).
+5. Large units can't be displaced: knockback, pull, swap and throw don't move them, and the step's other effects still land.
+
+**Traits**
+
+6. **Overlooked** status (Hobbit): set at tick 0 for the trait's seconds; while it lasts the unit isn't chosen as a target (`sim-spec.md` section 8) or locked by enemy unit selectors, while hex selectors still reach it; it ends when the unit first deals damage of any kind, or when an ally next to it dies. The Eye's Nazgûl sees through it on the One Ring's bearer. It replaces the Hobbit targeting rule.
+7. **Wounded** status: healing received is cut by a percent; only the strongest applies, and a new one refreshes it.
+8. Isengard: a damage amp, and every damage an Isengard unit deals Wounds the target.
+9. The Orc origin becomes `mordor`, the grunts' origin with it, and the Dark Lord amp asks for Mordor or Nazgûl.
+10. Dwarf: the amp is against targets with more max Health than the Dwarf, the same test as the Black Arrow's, in place of Large.
+11. Gondor's and Istari's breakpoints. *(data only)*
+12. Rider charge at 2 seconds: from tick 60, at its first act when not stunned or busy, each Rider charges once, as at tick 0 today; it leaves tick 0's step 7 (`sim-spec.md` section 6.2).
+13. The Captain's lane: a geometry function (`hex.ts`) for the hexes behind a hex in a team's perspective, used in place of adjacency in the Captain amp.
+14. Sage: when an ability goes off at its release, allies within 2 hexes of a living Sage caster gain the trait's mana. It is the first rule that counts casts (`sim-spec.md` section 10.6, Counting casts).
+
+**Selectors**
+
+15. `highestManaEnemy` (Gríma), with the tie-break of `highestHealthEnemy`.
+16. `lowestHealthPctAllyWithin(r)`, excluding the caster (Sam).
+17. `farthestEnemyWithin(r)` (the Olog-hai).
+
+**Effects and statuses**
+
+18. `knockback(n)`: moves each unit hit up to *n* hexes straight away from the caster (from a charge's starting hex for a charge), stopping before a hex that isn't free or is off the board, at dash speed. The moved unit is busy while it moves, and claims its new hex at once.
+19. `pull`: moves the unit to the free hex next to the caster nearest it, at dash speed; the rest of the step lands when it arrives.
+20. `swap`: the caster and an ally exchange hexes, both moving at dash speed, both hexes claimed at the cast.
+21. `throw`: lifts the unit and lands it on a free hex in or next to a chosen area (`bestClusterHex`), as a lob, 0.75 s after the release; the step's damage lands on it and the area on landing. A Large target isn't moved and the area is struck alone.
+22. **Displacement and casts:** being moved isn't a stun, so it interrupts nothing. A unit moved in its wind-up still goes off at its release, with its locks as they were (Open questions).
+23. **Taunt** status: the taunted unit's target is the taunter while the taunter lives and is targetable; a newer taunt replaces an older one.
+24. `execute(pct)`: after the step's damage, a living target below *pct*% of its max Health dies, past any shield, and the kill is the caster's.
+25. `drainMana(n)`: the target loses *n* mana, not below 0.
+26. **Silence** status: the unit can't start a cast; its mana still fills; a silence doesn't interrupt a wind-up already under way.
+27. **Grace** status: the first damage that would bring the unit to 0 Health leaves it at 1, and it heals the given H; then Grace ends.
+28. `poison(mult, s, type)`: damage every second for *s* seconds through the queue, kind `ability`, and Wounded while it lasts.
+29. **Despair** status: the unit's damage dealt is cut by a percent, applied with the damage amps in the pipeline (`sim-spec.md` section 9.1); only the strongest applies.
+30. Ability buffs for the rest of the fight (Shagrat), a buff for each kill a step makes (Gimli), `bonusVs` naming several origins (Frodo), and a reduction with a bonus against an origin (Merry).
+
+**Events.** The fight's events gain a `displace` event (the unit, its path and arrival tick) for knockbacks, pulls, swaps and throws, a `drain` event, a mark on a `death` that an execute caused and on a Grace that saved a unit, and `status` events for overlooked, wounded, taunted, silenced, Grace, poisoned and Despair, so the client can show them (`sim-spec.md` section 14).
+
+---
+
+## Art and client cost
+
+**New models: 9**, each with its 1★ model rigged with seven clips, a 2★ gear model and a 3★ book model, as the other 36 have (`animation-plan.md`), and a portrait (`pnpm portraits`).
+
+| Unit | Rig | What it looks like |
+|---|---|---|
+| Gríma | on foot, robed | Stooped, pale and thin, lank black hair, black robes with a fur collar; his cast a lean in to whisper, his attack a flick of a thrown knife |
+| Glóin | on foot, Dwarf | Gimli's father and the pattern for him: stout, a forked grey-red beard, a broad axe and a travelling cloak |
+| Bandobras Took | mounted (horse) | A hobbit big enough to ride a horse, on a smaller horse than the Men's, with a wooden club; his cast a full swing |
+| Shagrat | on foot | A big Orc of Cirith Ungol with long arms and the Eye's red on his shield, of Gorbag's family |
+| Arwen | mounted (horse) | On white Asfaloth, dark-haired, with the sword Hadhafang; her cast a raised hand with the Evenstar's light |
+| Alatar | on foot, robed | A wizard in sea-blue with a staff, on Gandalf's and Radagast's pattern |
+| Mouth of Sauron | on foot, robed | Tall, in black armour, a helm that hides all but a huge mouth; his cast holds up the tokens |
+| Olog-hai | Large figure | An armoured troll with a war-hammer, on the Cave Troll's pattern; his cast a reach-and-drag |
+| Shelob | a new kind, Large | A huge spider: body, abdomen and eight legs of two or three bones; her clips all her own, as the Watcher's are; her cast a sting from the abdomen |
+
+Shelob is the costliest: a new rig kind and clips (the Watcher's `'large-creature'` is the precedent). The mounted ones use the horse in `art/mounts.py`.
+
+**Existing models:**
+
+- **Uglúk** gains a yew bow at every star level, and his attack becomes the drawn shot with a muzzle; his cast a rallying shout.
+- **Long melee** (Éomer, Treebeard, Sauron): their blows land on a unit 2 hexes away, beyond an attack's room ahead (1.3, `viewer-spec.md` section 4, Size). The client lengthens their lunge, or their attack clips reach further ahead; the art and client engineers pick.
+- **Casts that change** mostly keep their clips: Treebeard's heave throws a unit instead of a boulder (the client draws the unit along the lob's arc), Sauron's sweep, Théoden's charge, Boromir's horn and Dáin's slam fit as they are. Sam's swap runs `move`; Háma's and Balin's blows use a strike. Since wind-ups don't change, no clip needs retiming.
+- **Displaced units** play `stun` while they slide or fly, with no new clip.
+- **Livery** (`livery.json`, `viewer-spec.md` section 4): a new faction, `isengard`, in the White Hand's pale white on black for Lurtz, Uglúk and Gríma, Saruman keeping his own white and Sharku his own; `orc` renamed `mordor`, its colour kept. Lurtz's and Uglúk's portraits are rendered again.
+
+**Client:**
+
+- Status marks and effects (`effects.ts`, `fx.ts`) for overlooked (a soft shadow, unlike the Ring's invisibility), Wounded, poisoned, silenced, taunted (a line to the taunter), Grace, Despair and an execute, and playback of displacement (`playback.ts`, `animation.ts`).
+- Text: every changed ability's line (`abilities.ts`), the new and changed traits' tooltips (`traits.ts`), event-log lines (`log.ts`), unit cards with their Range.
+- Trait icons (`icons.ts`) for Isengard (the White Hand), Mordor (the Orc icon kept or the Eye) and Sage (a book).
+- The trait tracker shows 18 traits; the viewer's unit picker 45 units.
+
+---
+
+## Knock-on changes
+
+**Gifts of Lothlórien** (`design.md` section 9):
+
+- **Crests.** "Pits of Isengard" is today the Orc crest; it becomes the Isengard crest, and Mordor gets a new Mithril crest, "The Black Gate". Sage gets a Gold crest, "The Red Book" (Bilbo's book of lore). Gondor's and Istari's crests now fill a top breakpoint one unit lower, which balance runs should watch.
+- **Elven Rope** stuns the farthest targetable enemy, so it passes over an overlooked Hobbit. The Horn of Helm Hammerhand stuns everyone as before, the Hobbits too.
+- **The Fellowship** counts distinct origins: up to 11, from 10.
+
+**Rings of Power:**
+
+- **The Three** keep Elf and Istari as kin: Saruman loses it by leaving the Istari, Alatar gains it.
+- **The Seven's** kin gains Glóin.
+- **The Nine** are unchanged. An Isengard bearer becomes a Nazgûl too and so gets the Dark Lord's bonus, bound to Sauron by the ring.
+
+**The One Ring:**
+
+- Hobbit bearers are now 7 units, Bandobras and a 4-cost Frodo among them; slower Corruption and Mount Doom are as before.
+- A Hobbit bearer is both invisible (3 s) and overlooked; invisibility is the stronger, and the Eye's Nazgûl sees through both.
+- Sam softens the drawbacks if he starts the fight next to the bearer, as now; his swap may move him away later, which doesn't matter, since the drawback level is set at combat start.
+- Gollum steals by surviving, and overlooked helps him survive, so balance runs should watch how often the Ring is stolen.
+
+**PvE:** monsters have no traits, so nothing in `data/pve.ts` changes. The Dwarves' amp still covers the big monsters, which all have more max Health than a Dwarf. Large monsters can't be displaced; goblins and wargs can, and can be taunted, silenced, drained and put in Despair.
+
+**Bots** (`game-spec.md` section 11, `data/bots.ts`):
+
+- Placement by template and Range instead of class: melee templates at the front, Range 3 and 4 at the back, Captains in front of their carries if the lane is confirmed.
+- Item roles by template: the attacker is the strongest unit that isn't a Tank, Caster or Support; Staffs go to the strongest Caster or Support.
+- Focus traits include Isengard, Mordor and Sage.
+
+**Unit pool and shop** (`design.md` section 8): with copies per cost unchanged (22, 20, 17, 10, 9), the pool grows from 587 to 702 copies. The note under Unit pool becomes: with 9 units per cost tier (TFT has about 13), a specific unit appears in the shop about 1.4 times as often as in TFT, from about twice. Whether copies per unit change is for the balance analyst.
+
+**`design.md`:** section 2 (the roster's size: 45 units), section 4 (traits, members, the Large rule), section 5 (units, Ability timing, Stat templates: a template per unit), section 7 (Targeting: the overlooked rule for the Hobbit rule; Attacks: long melee; abilities' building blocks), and section 13: Larger roster is done once slice D lands, and Bonds and traits with state across rounds stay parked.
+
+**Specs:** `sim-spec.md` sections 2, 6.2, 7.1 to 7.5, 8, 9, 9.1, 10.3 to 10.6, 12.1, 12.3, 12.6 and 15; `game-spec.md` sections 9.10, 11 and 12 (the trait tracker); `viewer-spec.md` sections 4 and 5. `server-spec.md` needs nothing: no new information is hidden from any player.
+
+**Glossary,** when each slice lands:
+
+- **New terms:** *overlooked*; *Wounded*; *lane* (a Captain's); *long melee*; *displace*, with *knockback*, *pull*, *swap* and *throw*; *taunt*; *execute*; *drain* (mana); *silence*; *Grace*; *poison*; *Despair*; *Bruiser* and *Support* (templates); *Sage* needs no entry, as content names don't.
+- **Changed:** *stat template* (each unit's own); *charge* (2), the Rider charge, at 2 seconds; *Orc grunt* (the Mordor trait's); *Large* (can't be displaced); *unique trait* as before.
+- **Words kept apart:** *reach* stays a verb (an ability step arriving), so a range-2 fighter has long melee, not reach; *column* isn't used for the lane; *Council* isn't used for the Sage or its crest, to keep the Council round's name apart.
+
+---
+
+## Slices, in order
+
+Each slice is a working game: `pnpm check` passes, the docs match, and a balance run shows nothing broken. The flow for each is the usual one (`CLAUDE.md`, Agents): the design-keeper moves the slice into `design.md` and the specs, then tests from the spec, the sim, the client and the art, then the determinism auditor, a play-test and a balance run.
+
+### Slice A: the existing 36, no new models
+
+- **`design.md`:** templates per unit, with the Bruiser and Support templates and the ranges; long melee; the Hobbit (overlooked), Dwarf, Gondor and Rider rules; the Captain's lane once the user confirms it; Large can't be displaced. Cost moves: Haldir to 1, Merry and Sharku to 2, Faramir to 3, Frodo, Éowyn and Khamûl to 4, Legolas, Aragorn and Saruman to 5, so the tiers are 7, 7, 7, 7 and 8 until the new units come. Faramir gains Captain and Boromir Guardian. Changed abilities: Sam, Háma, Grishnákh, Merry, Balin, the Ringwraith, Gimli, Boromir, Théoden, Dáin, Frodo, Éowyn, Treebeard, Sauron, Aragorn and Saruman's Blasting fire.
+- **Sim:** mechanics 1 to 6, 10, 11 (Gondor's breakpoints), 12, 13, 16, 18, 20 to 24, 26 and 30, and the events.
+- **Client:** ability and trait text, the overlooked, taunted and silenced marks, displacement and throws in playback, long melee's lunge, the log; bots' placement and item roles.
+- **Art:** none new; the long-melee blows checked at game size.
+
+### Slice B: the evil side
+
+- **`design.md`:** Isengard (Saruman, Lurtz, Uglúk, Sharku, Gríma), Mordor for Orc (with Shagrat, the Mouth of Sauron and the Olog-hai), the Dark Lord's new wording, Istari at one breakpoint with Gandalf and Radagast until Alatar comes, Uglúk as Archer and Captain, and the Sage class (Gríma, Bilbo, Elrond, the Mouth, Galadriel, Saruman: 6 until Arwen, so no spare for one slice). The Isengard, Mordor and Sage crests.
+- **Sim:** mechanics 7 to 9, 11 (Istari's breakpoint), 14, 15, 17, 19, 25 and 29.
+- **Client:** the Isengard, Mordor and Sage icons and text, Wounded and Despair marks, the livery.
+- **Art:** Gríma, Shagrat, the Mouth of Sauron, the Olog-hai; Uglúk's bow. Tiers: 8, 8, 7, 9, 8.
+
+### Slice C: the cost gaps
+
+- **`design.md`:** Glóin, Alatar, Bandobras Took and Arwen; Istari and Sage reach their spares.
+- **Sim:** mechanic 27 (Grace).
+- **Client:** the Grace mark and the save.
+- **Art:** Glóin, Alatar, Bandobras on his horse, Arwen on Asfaloth. Tiers: 9, 9, 9, 9, 8.
+
+### Slice D: Shelob
+
+- **`design.md`:** Shelob; Mordor reaches its spare and Burglar its 5-cost; `design.md` section 13's Larger roster is done.
+- **Sim:** mechanic 28 (poison).
+- **Client:** the poison mark.
+- **Art:** Shelob's new rig kind and clips. Tiers: 9 at every cost.
+
+### Later
+
+Traits that carry state across rounds, and Bonds (`design.md` section 13), once the roster has been played and tuned.
+
+---
+
+## Open questions
+
+1. **The Captain's lane** (proposed, not yet confirmed). Options:
+   - *the lane behind the Captain* (this plan): a front-row Captain lifts the carries behind it, and placing a Captain becomes a choice of which carries to stack behind it; a new geometry to learn and show;
+   - *adjacency, as now*: familiar, but it mostly lifts other frontliners;
+   - *the lane and the adjacent hexes*: lifts more, and is harder to read.
+
+   Recommendation: the lane behind, with the client lighting the lane while a Captain is dragged.
+2. **The Sage class.** Options:
+   - *add Sage* (this plan): density 2.27 and a support class for the new Support template, at the cost of an 18th trait, an icon and a crest;
+   - *no seventh class*: its seven members keep their other traits, density about 2.13, with fewer bridges between comps;
+   - *Sage with another effect*, such as stronger heals and shields: simpler, but heals are what Isengard's Wound counters.
+
+   Recommendation: add Sage with the mana effect.
+3. **Overlooked and areas.** Options:
+   - *areas, lines and cones still hit an overlooked Hobbit* (this plan): it reads as "not noticed", not "invisible", and keeps the One Ring's invisibility special;
+   - *nothing hits it*: the untargetable status as it is, simpler, and much stronger.
+
+   Recommendation: areas still hit. Its durations (3 / 5 / 8 s) are placeholders.
+4. **Displacement during a wind-up.** Options:
+   - *it doesn't interrupt* (this plan): stuns stay the one interrupt, and the rule stays simple;
+   - *it interrupts like a stun*: more counterplay, and more chains like the one in `design.md` section 12, item 4.
+
+   Recommendation: it doesn't interrupt.
+5. **The Rider charge's target at 2 seconds.** Options:
+   - *its target* (this plan): the charge as today, later;
+   - *a flank*, the farthest enemy within 3 hexes: more striking, more rules.
+
+   Recommendation: its target, and look again once it has been played.
+6. **Uglúk as an archer-captain.** Options:
+   - *give him the Uruk-hai's yew bow* (this plan): Archer gets its seventh member and the evil side its archer-captain, for a bow on three models;
+   - *keep him a Guardian*: no art, but Archer has no spare unless its breakpoints change.
+
+   Recommendation: the bow.
+7. **Deep-lore characters.** Bandobras "Bullroarer" Took (from the Prologue and *The Hobbit*) and Alatar (a Blue Wizard, from *Unfinished Tales*) are less known than the rest. Alternatives: Fredegar Bolger for the Hobbit, who doesn't fight; Pallando, or the two Blue Wizards as one unit, for the Istari. Recommendation: Bandobras and Alatar.
+8. **Shelob's origin.** Options:
+   - *Mordor* (this plan): she lies on its border, fills Mordor's spare and gets the Dark Lord's bonus;
+   - *a third unique origin*: truer to her, since she serves none but herself, but Mordor would then need another unit.
+
+   Recommendation: Mordor.
+9. **Nazgûl without a spare**, filled by the Ring of the Nine and its crest (this plan), or a fourth Nazgûl (a fell beast's rider) later. Recommendation: the rings for now.
+10. **Isengard and the Dark Lord.** Leaving Isengard out of Sauron's bonus (this plan) makes the two evil powers different comps; including it makes Sauron the 5-cost for every evil board. Recommendation: left out.
+11. **The Mouth of Sauron on foot** (this plan) or on his horse, as in the book and film; mounted he would look like a Rider and isn't one. Recommendation: on foot.
