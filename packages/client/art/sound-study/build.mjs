@@ -17,9 +17,12 @@ const { build } = await import(load.resolve('vite'));
 const outDir = path.resolve(process.argv[2] ?? '');
 if (!process.argv[2]) throw new Error('usage: build.mjs <out dir>');
 
-// The fighters the staged fights use, from takes.ts's `at(...)` placements.
+// The fighters the staged fights use, from takes.ts's `at(...)` placements, and the models they
+// need besides, such as summons', from its `extraModels`.
 const takes = fs.readFileSync(path.join(import.meta.dirname, 'takes.ts'), 'utf8');
-const ids = [...new Set([...takes.matchAll(/at\('([a-z-]+)'/g)].map((m) => m[1]))].sort();
+const placed = [...takes.matchAll(/at\('([a-z-]+)'/g)].map((m) => m[1]);
+const extra = [...takes.matchAll(/extraModels: \[([^\]]*)\]/g)].flatMap((m) => [...m[1].matchAll(/'([a-z-]+)'/g)].map((n) => n[1]));
+const ids = [...new Set([...placed, ...extra])].sort();
 
 const pub = fs.mkdtempSync(path.join(os.tmpdir(), 'sound-study-'));
 fs.mkdirSync(path.join(pub, 'models'));
