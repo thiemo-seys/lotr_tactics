@@ -732,6 +732,7 @@ export const STUDY: readonly StudyUnit[] = [
 
   {
     id: 'haldir',
+    chosen: 4,
     colour: '#d4ecb0',
     does: 'Looses three arrows at once, one at each of the three nearest enemies.',
     chips: ['2-cost', 'wind-up 0.4 s', 'projectiles', 'three targets'],
@@ -776,6 +777,7 @@ export const STUDY: readonly StudyUnit[] = [
   },
   {
     id: 'gimli',
+    chosen: 2,
     colour: '#ffa040',
     does: 'Swings his axe round, striking every enemy beside him, then shields himself.',
     chips: ['3-cost', 'wind-up 0.4 s', 'area round him', 'shield'],
@@ -815,6 +817,7 @@ export const STUDY: readonly StudyUnit[] = [
   },
   {
     id: 'treebeard',
+    chosen: 0,
     colour: '#b8a070',
     does: 'Hurls a boulder onto the thickest cluster of enemies: damage, and a 1.5 s stun on everyone it lands on. A Large unit.',
     chips: ['5-cost', 'wind-up 0.5 s', 'lob', 'area, stun', 'Large'],
@@ -859,6 +862,7 @@ export const STUDY: readonly StudyUnit[] = [
   },
   {
     id: 'khamul',
+    chosen: 1,
     colour: '#8fdcb0',
     does: 'Rides through a line of 3 hexes, striking each enemy on it with magic damage and slowing it by 25% for 3 s.',
     chips: ['3-cost', 'wind-up 0.35 s', 'charge', 'slow'],
@@ -903,6 +907,7 @@ export const STUDY: readonly StudyUnit[] = [
   },
   {
     id: 'bilbo',
+    chosen: 4,
     colour: '#c8a8ff',
     does: 'Stuns his target for 2 s, then strikes it.',
     chips: ['3-cost', 'wind-up 0.4 s', 'strike', 'stun'],
