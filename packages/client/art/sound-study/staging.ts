@@ -44,10 +44,16 @@ export function timing(u: StudyUnit): Timing {
   const gap = Math.max(0, ...aims.map((a) => a.hitGap));
   const releases = Array.from({ length: hits }, (_, k) => s(cast.releaseTick + k * gap));
   const impacts = new Set<number>();
-  if (aims.some((a) => a.delivery === 'charge' || a.delivery === 'dash')) {
-    // A charge strikes each enemy as it reaches it, and a dash when it arrives: each blow is the
-    // ability's damage from the caster, read from the fight as it plays on.
-    while (!combat.isOver() && combat.tick < cast.releaseTick + STRIKE_WINDOW) {
+  const moving = aims.some((a) => a.delivery === 'charge' || a.delivery === 'dash');
+  // A single shot that lands on several enemies one after another, a bounce's or a piercing line's.
+  const passing = aims.some((a) => a.delivery === 'projectile' && a.hits === 1 && a.units.length + a.hexes.length > 1);
+  if (moving || passing) {
+    // A charge strikes each enemy as it reaches it, a dash when it arrives, and a bounce or a line
+    // each enemy it passes: each blow is the ability's damage from the caster, read from the fight
+    // as it plays on, to the shot's last landing.
+    const last = Math.max(...aims.flatMap((a) => [...a.units, ...a.hexes].map((x) => x.landTick)));
+    const until = moving ? cast.releaseTick + STRIKE_WINDOW : last + 1;
+    while (!combat.isOver() && combat.tick < until) {
       for (const e of combat.step()) if (e.type === 'damage' && e.source === caster && e.kind === 'ability') impacts.add(e.tick);
     }
   } else {

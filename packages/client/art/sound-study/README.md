@@ -6,7 +6,7 @@ Every take is built only from what the play page's interface sounds already use:
 
 ## Chosen
 
-On 3 December 2026, one take for each unit of both rounds, marked `chosen` in `takes.ts`.
+On 3 December 2026, one take for each unit of the first two rounds, marked `chosen` in `takes.ts`. The third round, Pippin, Lurtz, Gollum, Aragorn and Sauron, has none chosen yet.
 
 | Unit | Ability | Take |
 |---|---|---|
@@ -23,15 +23,15 @@ On 3 December 2026, one take for each unit of both rounds, marked `chosen` in `t
 
 ## How it plays
 
-Each unit's cast is a short staged fight in the sim: its staging in `takes.ts`, with the caster set to full mana by hand so it casts on the first tick, and for Elrond two allies set to 45% of their Health so the heal has something to do. Gothmog's summoned Orc grunts are loaded through `extraModels`. The view is the game's `FightScene` and `Playback`, so it shows the real models, clips, telegraphs, projectiles, impacts and numbers.
+Each unit's cast is a short staged fight in the sim: its staging in `takes.ts`, with the caster set to full mana by hand so it casts on the first tick, and for Elrond two allies, and Gollum himself, set to 45% of their Health so the heal has something to do. Gothmog's summoned Orc grunts are loaded through `extraModels`. The view is the game's `FightScene` and `Playback`, so it shows the real models, clips, telegraphs, projectiles, impacts and numbers.
 
 A take has three parts, each timed from its own moment of the cast, read from the real `cast` event:
 
 - **cast**: from the cast, through the wind-up;
 - **release**: from each hit's release, `releaseTick` plus the aim's `hitGap` for each later hit of a multi-hit ability;
-- **impact**: from each hit's landing, the aims' `landTick`s; for a charge or dash (Théoden, the Witch-king), each blow of the ability's damage as the fight plays on, since a charge strikes each enemy as it reaches it; for a delayed step (Frodo's strike), its delay after the release.
+- **impact**: from each hit's landing, the aims' `landTick`s; for a charge or dash (Théoden, the Witch-king) and for a single shot that lands on several enemies in turn (Pippin's bounce, Lurtz's line), each blow of the ability's damage as the fight plays on; for a delayed step (Frodo's strike), its delay after the release.
 
-A release that leads to several impacts, a charge's, lasts until the last of them.
+A release that leads to several impacts, a charge's or a bounce's, lasts until the last of them.
 
 The fight follows the audio clock, so what is seen and heard stay together. The fight view and the score under it stay in view beside the unit tabs and their takes, so a take plays over the whole cast while it is chosen; on a phone the view stays pinned at the top. The score draws the take's tones as pitch over time, with loudness as thickness.
 
@@ -47,6 +47,11 @@ The fight follows the audio clock, so what is seen and heard stay together. The 
 | Gothmog | Unleash the Orcs | two summons, and a buff on Orcs around him |
 | Galadriel | Light of the Eldar | a shield on every ally, and damage around her |
 | Witch-king | Morgul mace | a dash to the enemy with the most Health, and a blow round him |
+| Pippin | Stone toss | a projectile bouncing between three enemies |
+| Lurtz | Piercing arrow | a projectile through a line to the board's edge |
+| Gollum | My precious | three hits on one enemy, healing from the damage |
+| Aragorn | Andúril | a strike, and a buff on allies around him |
+| Sauron | Sweep | a cone, with stuns, from a Large unit |
 
 ## Files
 
