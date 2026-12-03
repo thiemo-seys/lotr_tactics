@@ -6,7 +6,7 @@ Every take is built only from what the play page's interface sounds already use:
 
 ## Chosen
 
-On 3 December 2026, one take for each unit of the first three rounds, marked `chosen` in `takes.ts`. The fourth round, Haldir, Gimli, Treebeard, Khamûl and Bilbo, has none chosen yet.
+On 3 December 2026, one take for each unit of all four rounds, marked `chosen` in `takes.ts`.
 
 | Unit | Ability | Take |
 |---|---|---|
@@ -25,6 +25,11 @@ On 3 December 2026, one take for each unit of the first three rounds, marked `ch
 | Gollum | My precious | Gollum, gollum |
 | Aragorn | Andúril | Flame of the West |
 | Sauron | Sweep | The Eye |
+| Haldir | Lórien volley | Silent marksmen |
+| Gimli | And my axe! | Forge and anvil |
+| Treebeard | Boulder | Creaking wood |
+| Khamûl | Shadow ride | Shadow rush |
+| Bilbo | Riddles in the Dark | Clever trick |
 
 ## How it plays
 
