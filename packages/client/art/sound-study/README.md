@@ -6,7 +6,7 @@ Every take is built only from what the play page's interface sounds already use:
 
 ## Chosen
 
-On 3 December 2026, one take for each unit of all four rounds, marked `chosen` in `takes.ts`.
+On 3 December 2026, one take for each unit of the first four rounds, marked `chosen` in `takes.ts`. The fifth round, Faramir, Radagast, the Ringwraith, Grishnákh and Merry, has none chosen yet.
 
 | Unit | Ability | Take |
 |---|---|---|
@@ -33,13 +33,13 @@ On 3 December 2026, one take for each unit of all four rounds, marked `chosen` i
 
 ## How it plays
 
-Each unit's cast is a short staged fight in the sim: its staging in `takes.ts`, with the caster set to full mana by hand so it casts on the first tick, and for Elrond two allies, and Gollum himself, set to 45% of their Health so the heal has something to do. Treebeard's goblins are held in place by allies to fight, so his boulder has them to land on. Gothmog's summoned Orc grunts are loaded through `extraModels`. The view is the game's `FightScene` and `Playback`, so it shows the real models, clips, telegraphs, projectiles, impacts and numbers.
+Each unit's cast is a short staged fight in the sim: its staging in `takes.ts`, with the caster set to full mana by hand so it casts on the first tick, and for Elrond two allies, and Gollum himself, set to 45% of their Health so the heal has something to do. Treebeard's and Radagast's goblins are held in place by allies to fight, so the boulder and the flock have them to land on. Gothmog's summoned Orc grunts are loaded through `extraModels`. The view is the game's `FightScene` and `Playback`, so it shows the real models, clips, telegraphs, projectiles, impacts and numbers.
 
 A take has three parts, each timed from its own moment of the cast, read from the real `cast` event:
 
 - **cast**: from the cast, through the wind-up;
 - **release**: from each hit's release, `releaseTick` plus the aim's `hitGap` for each later hit of a multi-hit ability;
-- **impact**: from each hit's landing, the aims' `landTick`s; for a charge or dash (Théoden, Khamûl, the Witch-king) and for a single shot that lands on several enemies in turn (Pippin's bounce, Lurtz's line, Haldir's three arrows), each blow of the ability's damage as the fight plays on; for a delayed step (Frodo's strike), its delay after the release.
+- **impact**: from each hit's landing, the aims' `landTick`s; for a charge or dash (Théoden, Khamûl, the Witch-king, Grishnákh) and for a single shot that lands on several enemies in turn (Pippin's bounce, Lurtz's line, Haldir's three arrows), each blow of the ability's damage as the fight plays on; for a delayed step (Frodo's strike), its delay after the release.
 
 A release that leads to several impacts, a charge's or a bounce's, lasts until the last of them.
 
@@ -67,6 +67,11 @@ The fight follows the audio clock, so what is seen and heard stay together. The 
 | Treebeard | Boulder | a lob onto the thickest cluster, with stuns, from a Large unit |
 | Khamûl | Shadow ride | a charge through a line, slowing each enemy it reaches |
 | Bilbo | Riddles in the Dark | a stun, then a strike |
+| Faramir | Ranger's shot | a projectile at the farthest enemy |
+| Radagast | Flock | a lob onto an area, with slows |
+| Ringwraith | Black Breath | a projectile, with a stun |
+| Grishnákh | Sneak | a dash to the enemy with the least Health, and a strike |
+| Merry | Barrow-blade | a strike that lowers armour and magic resist |
 
 ## Files
 
