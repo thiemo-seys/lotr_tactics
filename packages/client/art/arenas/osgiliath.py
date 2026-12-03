@@ -1,35 +1,34 @@
-"""Option 1, Osgiliath at dusk: today's ruined court, but on the bank of the Anduin. The paving
+"""Osgiliath at dusk: today's ruined court, but on the bank of the Anduin. The paving
 gives way to grass and reeds, the river runs along the far side and the left, a broken bridge
 crosses it, and ruined towers stand on the far bank against a dusk sky. Warm stone, green grass and
 cool blue water, under a low orange sun."""
 
 import math
-import random
-
 import os
+import random
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import (
+HERE = os.path.dirname(os.path.abspath(__file__))
+# Its own folder too, for the ruins' columns, walls and statue.
+sys.path[:0] = [os.path.join(HERE, '..'), HERE]
+from arena import (  # noqa: E402
     FLOOR_TOP,
     Layout,
-    V,
     block,
     box_distance,
+    finish_arena,
     frustum,
     ground,
-    material,
     on_board_or_bench,
-    reset,
     rock,
-    run,
     slab_floor,
     smooth,
     tuft,
     water,
     zone,
 )
-import ruins
+from kit import V, material, reset  # noqa: E402
+import ruins  # noqa: E402
 
 WATER_Z = -0.95
 
@@ -202,4 +201,5 @@ def scatter(M, layout):
 
 
 if __name__ == '__main__':
-    run(build, 'osgiliath')
+    build()
+    finish_arena('osgiliath')

@@ -1,4 +1,4 @@
-"""Option 5, the slopes of Orodruin: the board on a floor of cracked black basalt in the ash-wastes
+"""The slopes of Orodruin: the board on a floor of cracked black basalt in the ash-wastes
 of Mordor, glowing rivers of fire in the ground round it, jagged spurs of rock and the iron spikes
 of Orc banners, Mount Doom burning on one side and the tower of Barad-dûr in the haze beyond. Dark
 and red, the fire lighting the units from below the smoke."""
@@ -8,28 +8,25 @@ import os
 import random
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import (  # noqa: E402
+sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')]
+from arena import (  # noqa: E402
     FLOOR_TOP,
     Layout,
-    V,
     block,
     box_distance,
     cone,
+    finish_arena,
     frustum,
     ground,
-    material,
     mountain,
     on_board_or_bench,
-    part,
-    reset,
     rock,
-    run,
     slab_floor,
     smooth,
     water,
     zone,
 )
+from kit import V, material, part, reset  # noqa: E402
 
 FLOOR = (12.0, 12.0)
 LAVA_Z = -0.75
@@ -218,4 +215,5 @@ def scatter(M, layout):
 
 
 if __name__ == '__main__':
-    run(build, 'mordor')
+    build()
+    finish_arena('mordor')

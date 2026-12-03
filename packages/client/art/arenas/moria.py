@@ -1,4 +1,4 @@
-"""Option 3, the Dwarrowdelf: the board on a platform of dark polished stone in the great halls of
+"""The Dwarrowdelf: the board on a platform of dark polished stone in the great halls of
 Moria, its edges dropping sheer into darkness, narrow bridges running out to vast square pillars
 that rise out of the deep and up past the light, fire in braziers round the platform, and lines of
 inlaid silver in the floor. Dark and cool, with the warm firelight on the units."""
@@ -7,20 +7,17 @@ import os
 import random
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import (  # noqa: E402
+sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')]
+from arena import (  # noqa: E402
     FLOOR_TOP,
-    V,
     block,
+    finish_arena,
     flame,
-    material,
     on_board_or_bench,
-    part,
-    reset,
     rock,
-    run,
     zone,
 )
+from kit import V, material, part, reset  # noqa: E402
 
 PLATFORM = (14.4, 14.4)  # six flags of 2.4 each way from the middle
 DEEP = -36.0
@@ -174,4 +171,5 @@ def scatter(M):
 
 
 if __name__ == '__main__':
-    run(build, 'moria')
+    build()
+    finish_arena('moria')

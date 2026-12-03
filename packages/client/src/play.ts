@@ -24,6 +24,7 @@ import { portraitUrls } from './portraits.js';
 import { FightScene } from './scene.js';
 import { ShopDrawer } from './shop.js';
 import { DEFAULT_SOUND, SoundWatch, cue, type Hearing } from './sound.js';
+import { arenaMenu, savedArena } from './ui/arena-choice.js';
 import { frameCapButton } from './ui/frame-cap.js';
 import { fullscreenSwitch } from './ui/fullscreen.js';
 import { LoadingScreen } from './ui/loading-screen.js';
@@ -82,7 +83,9 @@ soundControls(element('sound'), element('sound-panel'), sound);
 const soundWatch = new SoundWatch();
 
 // The board and bench framing in every step, so the board doesn't move between planning and fights.
-const scene = new FightScene(view, 'bench');
+const scene = new FightScene(view, 'bench', savedArena());
+// The arena round the board, the person's choice at the end of the menu.
+arenaMenu(element('hud-menu-list'), scene);
 // A star-up's bell, as its 2★ model swaps in or its 3★ shell cracks off (viewer-spec section 4, Star-up).
 scene.onStarUpBell = (star) => cue(star === 3 ? 'star3' : 'star2');
 // The page's shape: the portrait cover, and the compact layout on a phone in landscape.

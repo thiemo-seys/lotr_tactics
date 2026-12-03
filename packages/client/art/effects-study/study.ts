@@ -10,7 +10,7 @@ import { BOARD_HEXES, TEAM_ROWS, fromOffset, toOffset, type Star, type UnitId } 
 import { CLIPS, type ClipName } from '../../src/animation.js';
 import { loadArena } from '../../src/arena.js';
 import { hexToWorld } from '../../src/layout.js';
-import { ATMOSPHERE, LIGHTS } from '../../src/look.js';
+import { ARENAS, DEFAULT_ARENA } from '../../src/look.js';
 import { copyModel, loadModels, type ModelCopy } from '../../src/models.js';
 import { Post } from '../../src/post.js';
 import { stoneTiles } from '../../src/tiles.js';
@@ -415,6 +415,7 @@ const lights = [0, 1].map(() => {
   return light;
 });
 
+const { atmosphere: ATMOSPHERE, lights: LIGHTS } = ARENAS[DEFAULT_ARENA];
 scene.background = new THREE.Color(ATMOSPHERE.colour);
 scene.fog = new THREE.Fog(ATMOSPHERE.colour, ATMOSPHERE.fogNear, ATMOSPHERE.fogFar);
 scene.add(new THREE.HemisphereLight(LIGHTS.sky, LIGHTS.ground, LIGHTS.ambient));
@@ -435,7 +436,7 @@ window.addEventListener('resize', resize);
 resize();
 
 loadModels();
-const arena = loadArena().then((object) => {
+const arena = loadArena(DEFAULT_ARENA).then((object) => {
   if (object !== null) scene.add(object);
 });
 

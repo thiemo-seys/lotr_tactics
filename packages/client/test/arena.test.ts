@@ -1,10 +1,10 @@
-// The committed arena in public/arenas (docs/viewer-spec.md section 3, Arena; section 7).
+// The committed arenas in public/arenas (docs/viewer-spec.md section 3, Arena; section 7).
 
 import { BOARD_HEXES } from '@lotr-tactics/sim';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { hexToWorld } from '../src/layout.js';
-import { ARENA } from '../src/look.js';
+import { ARENA_IDS, arenaOf, ARENAS, DEFAULT_ARENA, type ArenaId } from '../src/look.js';
 
 /** The arena's triangle budget (placeholder; art/arena.py, ARENA_BUDGET). */
 const BUDGET = 48000;
@@ -34,9 +34,9 @@ interface Gltf {
   readonly bufferViews: readonly { readonly byteOffset?: number; readonly byteStride?: number }[];
 }
 
-/** The arena's .glb: a 12-byte header, then a JSON chunk and a binary chunk. */
-function load(): { json: Gltf; bin: DataView } {
-  const file = readFileSync(new URL(`../public/arenas/${ARENA}.glb`, import.meta.url));
+/** An arena's .glb: a 12-byte header, then a JSON chunk and a binary chunk. */
+function load(id: ArenaId): { json: Gltf; bin: DataView } {
+  const file = readFileSync(new URL(`../public/arenas/${id}.glb`, import.meta.url));
   const data = new DataView(file.buffer, file.byteOffset, file.byteLength);
   expect(data.getUint32(0, true)).toBe(0x46546c67);
   expect(data.getUint32(4, true)).toBe(2);
@@ -50,7 +50,7 @@ function load(): { json: Gltf; bin: DataView } {
     if (type === 0x004e4942) bin = new DataView(file.buffer, file.byteOffset + start, length);
     at = start + length;
   }
-  if (json === null || bin === null) throw new Error(`${ARENA}.glb has no JSON or no binary chunk.`);
+  if (json === null || bin === null) throw new Error(`${id}.glb has no JSON or no binary chunk.`);
   return { json, bin };
 }
 
@@ -70,8 +70,21 @@ function positions(gltf: { json: Gltf; bin: DataView }, index: number): [number,
   return points;
 }
 
-describe(`the arena (${ARENA})`, () => {
-  const gltf = load();
+describe('the arenas', () => {
+  it('start as the ruins, and take only a choice that names one', () => {
+    expect(DEFAULT_ARENA).toBe('ruins');
+    expect(ARENA_IDS).toEqual(['ruins', 'osgiliath', 'edoras', 'moria', 'lothlorien', 'mordor']);
+    expect(arenaOf('mordor')).toBe('mordor');
+    for (const saved of [null, undefined, '', 'gondolin', 'toString', '__proto__']) expect(arenaOf(saved)).toBe(DEFAULT_ARENA);
+  });
+
+  it('each have a name of their own', () => {
+    expect(new Set(ARENA_IDS.map((id) => ARENAS[id].name)).size).toBe(ARENA_IDS.length);
+  });
+});
+
+describe.each(ARENA_IDS)('the arena %s', (id) => {
+  const gltf = load(id);
   const primitives = gltf.json.meshes.flatMap((mesh) => mesh.primitives);
 
   it('is within its triangle budget', () => {
