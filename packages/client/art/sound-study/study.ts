@@ -18,7 +18,7 @@ const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getEleme
 /** Real time before the staged fight starts moving, so the cast isn't the first thing drawn. */
 const LEAD = 0.35;
 /** How long the view runs on after the sound has died away. */
-const TAIL = 0.8;
+const TAIL = 1.5;
 
 // ---------------------------------------------------------------------------------------------
 // Staging and timing
@@ -220,43 +220,47 @@ function playTone(c: AudioContext, t: Tone, now: number, f: number): void {
 // The page
 
 const PICKS_KEY = 'ability-sound-picks';
-let picks: Record<string, number> = {};
+// The takes chosen so far are the picks to start from, until the person picks in this browser.
+let picks: Record<string, number> = Object.fromEntries(STUDY.flatMap((u) => (u.chosen === undefined ? [] : [[u.id, u.chosen]])));
 try {
-  picks = JSON.parse(localStorage.getItem(PICKS_KEY) ?? '{}') as Record<string, number>;
+  const kept = localStorage.getItem(PICKS_KEY);
+  if (kept !== null) picks = JSON.parse(kept) as Record<string, number>;
 } catch {
-  picks = {};
+  // Picks last only as long as the page.
 }
-let cur = { u: 0, k: 0 };
+let cur = { u: 0, k: picks[STUDY[0]!.id] ?? 0 };
 
 const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z" fill="currentColor"/></svg>';
-$('units').innerHTML = STUDY.map((u, ui) => {
+
+/** The chosen unit's ability and takes, on the right. */
+function renderUnit(): void {
+  const u = STUDY[cur.u]!;
   const unit = UNITS[u.id];
-  const takes = u.takes
+  $('right').style.setProperty('--c', u.colour);
+  $('uinfo').innerHTML = `<div class="ab">${unit.ability.name}</div><p>${u.does}</p><div class="chips">${u.chips.map((c) => `<span>${c}</span>`).join('')}</div>`;
+  $('takes').innerHTML = u.takes
     .map(
-      (t, ti) =>
-        `<div class="take" data-u="${ui}" data-k="${ti}"><button class="play" data-u="${ui}" data-k="${ti}" aria-label="Play ${t.name}"><div class="mini"><svg data-u="${ui}" data-k="${ti}" aria-hidden="true"></svg></div><b>${t.name}</b><small>${t.idea}</small></button><button class="pick" data-u="${ui}" data-k="${ti}" aria-label="Pick ${t.name} for ${unit.name}" aria-pressed="false">${STAR}</button></div>`,
+      (t, k) =>
+        `<div class="take" data-k="${k}"><button class="play" data-k="${k}"><div class="mini"><svg data-k="${k}" aria-hidden="true"></svg></div><span><b>${t.name}${u.chosen === k ? '<span class="badge">Chosen</span>' : ''}</b><small>${t.idea}</small></span></button><button class="pick" data-k="${k}" aria-label="Pick ${t.name} for ${unit.name}" aria-pressed="false">${STAR}</button></div>`,
     )
     .join('');
-  return `<section class="band unit" id="${u.id}" style="--c:${u.colour}"><div class="wrap ugrid">
-    <div class="uinfo"><h2>${unit.name}</h2><div class="ab">${unit.ability.name}</div><p>${u.does}</p><div class="chips">${u.chips.map((c) => `<span>${c}</span>`).join('')}</div></div>
-    <div class="takes">${takes}</div></div></section>`;
-}).join('');
+}
 
 function drawAll(): void {
   const u = STUDY[cur.u]!;
   const take = u.takes[cur.k]!;
+  $('tabs').innerHTML = STUDY.map(
+    (x, i) =>
+      `<button class="tab" role="tab" data-u="${i}" aria-selected="${i === cur.u}" tabindex="${i === cur.u ? 0 : -1}" style="--c:${x.colour}">${UNITS[x.id].name}${picks[x.id] !== undefined ? STAR : ''}</button>`,
+  ).join('');
   $('panel').style.setProperty('--c', u.colour);
   $('sTitle').textContent = take.name;
   $('sWho').textContent = `${UNITS[u.id].name}, ${UNITS[u.id].ability.name}`;
-  $('sIdea').textContent = take.idea;
   draw($<HTMLElement>('big') as unknown as SVGSVGElement, build(cur.u, take), false);
-  for (const svg of document.querySelectorAll<SVGSVGElement>('.mini svg')) {
-    const ui = Number(svg.dataset.u);
-    draw(svg, build(ui, STUDY[ui]!.takes[Number(svg.dataset.k)]!), true);
-  }
-  for (const el of document.querySelectorAll<HTMLElement>('.take')) el.classList.toggle('on', Number(el.dataset.u) === cur.u && Number(el.dataset.k) === cur.k);
-  for (const el of document.querySelectorAll<HTMLElement>('.pick')) el.setAttribute('aria-pressed', String(picks[STUDY[Number(el.dataset.u)]!.id] === Number(el.dataset.k)));
-  $('picks').innerHTML = STUDY.map((u) => `<div><span>${UNITS[u.id].name}</span><span>${picks[u.id] !== undefined ? u.takes[picks[u.id]!]!.name : 'none yet'}</span></div>`).join('');
+  for (const svg of document.querySelectorAll<SVGSVGElement>('.mini svg')) draw(svg, build(cur.u, u.takes[Number(svg.dataset.k)]!), true);
+  for (const el of document.querySelectorAll<HTMLElement>('.take')) el.classList.toggle('on', Number(el.dataset.k) === cur.k);
+  for (const el of document.querySelectorAll<HTMLElement>('.pick')) el.setAttribute('aria-pressed', String(picks[u.id] === Number(el.dataset.k)));
+  $('picks').innerHTML = STUDY.map((x) => `<div><span>${UNITS[x.id].name}</span><span>${picks[x.id] !== undefined ? x.takes[picks[x.id]!]!.name : 'none yet'}</span></div>`).join('');
 }
 
 // Where the page is shared from a host that serves the models from elsewhere, `assets.json` beside
@@ -346,11 +350,31 @@ async function copy(text: string): Promise<void> {
   }
 }
 
+/** Shows a unit's takes and its staged fight, at its pick. */
+function selectUnit(ui: number): void {
+  cur = { u: ui, k: picks[STUDY[ui]!.id] ?? 0 };
+  renderUnit();
+  drawAll();
+  show(ui);
+}
+
+function selectTake(k: number): void {
+  cur = { u: cur.u, k };
+  drawAll();
+  play();
+}
+
 document.addEventListener('click', (e) => {
   const target = e.target as HTMLElement;
+  const tab = target.closest<HTMLElement>('.tab');
+  if (tab !== null) {
+    selectUnit(Number(tab.dataset.u));
+    document.querySelector<HTMLElement>('.tab[aria-selected="true"]')?.focus();
+    return;
+  }
   const pick = target.closest<HTMLElement>('.pick');
   if (pick !== null) {
-    const id = STUDY[Number(pick.dataset.u)]!.id;
+    const id = STUDY[cur.u]!.id;
     const k = Number(pick.dataset.k);
     if (picks[id] === k) delete picks[id];
     else picks[id] = k;
@@ -363,12 +387,7 @@ document.addEventListener('click', (e) => {
     return;
   }
   const button = target.closest<HTMLElement>('.play');
-  if (button !== null) {
-    cur = { u: Number(button.dataset.u), k: Number(button.dataset.k) };
-    drawAll();
-    play();
-    $('stage').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
-  }
+  if (button !== null) selectTake(Number(button.dataset.k));
 });
 $('replay').addEventListener('click', play);
 $('copy').addEventListener('click', () => {
@@ -382,13 +401,23 @@ $('copy').addEventListener('click', () => {
   void copy(parts.join('\n'));
 });
 $('copyPicks').addEventListener('click', () => void copy(STUDY.map((u) => `${UNITS[u.id].name} (${UNITS[u.id].ability.name}): ${picks[u.id] !== undefined ? u.takes[picks[u.id]!]!.name : 'no pick'}`).join('\n')));
+// Space plays the take again, up and down play the take above or below, and left and right go
+// from unit to unit.
 document.addEventListener('keydown', (e) => {
-  if (e.code === 'Space' && (e.target as HTMLElement).closest('button, input') === null) {
-    e.preventDefault();
-    play();
-  }
+  const target = e.target as HTMLElement;
+  if (target.closest('input, summary') !== null || e.altKey || e.ctrlKey || e.metaKey) return;
+  const takes = STUDY[cur.u]!.takes.length;
+  if (e.code === 'Space' && target.closest('button') === null) play();
+  else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') selectTake((cur.k + (e.key === 'ArrowDown' ? 1 : takes - 1)) % takes);
+  else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+    const onTab = target.closest('.tab') !== null;
+    selectUnit((cur.u + (e.key === 'ArrowRight' ? 1 : STUDY.length - 1)) % STUDY.length);
+    if (onTab) document.querySelector<HTMLElement>('.tab[aria-selected="true"]')?.focus();
+  } else return;
+  e.preventDefault();
 });
 new ResizeObserver(() => drawAll()).observe($('panel'));
+renderUnit();
 drawAll();
 show(0);
 // For checking the page in a headless browser: where the shown fight is, and its staging.

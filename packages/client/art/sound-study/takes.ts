@@ -27,6 +27,8 @@ export interface StudyUnit {
   /** Units of team A that start at this share of their health, so a heal has something to do. */
   readonly hurt?: { readonly units: readonly UnitId[]; readonly pct: number };
   readonly takes: readonly Take[];
+  /** The take chosen for it, by its index in `takes`, once one has been (README.md, Chosen). */
+  readonly chosen?: number;
 }
 
 // ---- Helpers, as in src/sound.ts
@@ -64,6 +66,7 @@ const at = (unitId: PlacedUnit['unitId'], col: number, row: number): PlacedUnit 
 export const STUDY: readonly StudyUnit[] = [
   {
     id: 'gandalf',
+    chosen: 0,
     colour: '#9fd0ff',
     does: 'Strikes the ground: magic damage to every enemy within 2 hexes of his target, who are stunned for 2 s.',
     chips: ['5-cost', 'wind-up 0.6 s', 'strike', 'area, stun'],
@@ -103,6 +106,7 @@ export const STUDY: readonly StudyUnit[] = [
   },
   {
     id: 'legolas',
+    chosen: 0,
     colour: '#e8f0ff',
     does: 'Five arrows at his target, loosed 0.1 s apart, each its own projectile that can crit.',
     chips: ['5 hits', 'wind-up 0.4 s', 'projectile', '12 hexes/s'],
@@ -154,6 +158,7 @@ export const STUDY: readonly StudyUnit[] = [
   },
   {
     id: 'elrond',
+    chosen: 1,
     colour: '#9cf0b0',
     does: 'Heals the two allies with the lowest share of their health, and raises their magic resist by 30 for 4 s.',
     chips: ['4-cost', 'wind-up 0.5 s', 'heal 2 allies', 'buff'],
@@ -200,6 +205,7 @@ export const STUDY: readonly StudyUnit[] = [
   },
   {
     id: 'frodo',
+    chosen: 0,
     colour: '#d8e4ff',
     does: 'Turns untargetable for 2 s, then strikes his target. The strike is a delayed step, 2 s after the release.',
     chips: ['3-cost', 'wind-up 0.4 s', 'untargetable 2 s', 'delayed strike'],
@@ -244,6 +250,7 @@ export const STUDY: readonly StudyUnit[] = [
   },
   {
     id: 'saruman',
+    chosen: 0,
     colour: '#ff7a2a',
     does: 'Lobs fire at the farthest enemy: magic damage to it and every enemy next to it. A lob always lands 0.75 s after it leaves.',
     chips: ['4-cost', 'wind-up 0.5 s', 'lob 0.75 s', 'area'],
