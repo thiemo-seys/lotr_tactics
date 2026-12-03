@@ -1,8 +1,20 @@
 # Ability-sound study
 
-What abilities could sound like, tried on five units whose abilities work differently, with five synthesized takes each, played over the game's own fight viewer. Fights are silent today (`docs/game-spec.md` section 12, Sound); this study is for choosing a direction before any of it goes into the game. Nothing is chosen yet.
+What abilities could sound like, tried on five units whose abilities work differently, with five synthesized takes each, played over the game's own fight viewer. Fights are silent today (`docs/game-spec.md` section 12, Sound); this study is for choosing a direction before any of it goes into the game.
 
 Every take is built only from what the play page's interface sounds already use: the `Tone` of `src/sound.ts` (sine, triangle, square and sawtooth waves and band-passed noise, each with a pitch glide, an attack, a decay and an optional low-pass), so a chosen take can go into the game as data.
+
+## Chosen
+
+On 3 December 2026, one take for each of the first five units, marked `chosen` in `takes.ts`:
+
+| Unit | Ability | Take |
+|---|---|---|
+| Gandalf | You shall not pass | Staff on stone |
+| Legolas | Flurry | Bowstring rhythm |
+| Elrond | Healer of Rivendell | Rivendell waters |
+| Frodo | Slip away | Ring slips on |
+| Saruman | Fire of Orthanc | Fireball arc |
 
 ## How it plays
 
@@ -14,7 +26,7 @@ A take has three parts, each timed from its own moment of the cast, read from th
 - **release**: from each hit's release, `releaseTick` plus the aim's `hitGap` for each later hit of a multi-hit ability;
 - **impact**: from each hit's landing, the aims' `landTick`s, or for a delayed step (Frodo's strike) its delay after the release.
 
-The fight follows the audio clock, so what is seen and heard stay together. The score beside the view draws the take's tones as pitch over time, with loudness as thickness.
+The fight follows the audio clock, so what is seen and heard stay together. The fight view and the score under it stay in view beside the unit tabs and their takes, so a take plays over the whole cast while it is chosen; on a phone the view stays pinned at the top. The score draws the take's tones as pitch over time, with loudness as thickness.
 
 | Unit | Ability | Shape |
 |---|---|---|
@@ -26,6 +38,6 @@ The fight follows the audio clock, so what is seen and heard stay together. The 
 
 ## Files
 
-- `index.html`, `study.ts`: the page. In `pnpm dev`, open `/art/sound-study/index.html`. `window.study.at(unit, seconds)` shows a unit's staged fight that far in, without sound, for stills.
+- `index.html`, `study.ts`: the page. In `pnpm dev`, open `/art/sound-study/index.html`. Up and down play the take above or below, left and right go from unit to unit, and Space plays the take again. Picks start at the chosen takes and are kept in the browser. `window.study.at(unit, seconds)` shows a unit's staged fight that far in, without sound, for stills.
 - `takes.ts`: the five units, their stagings and their takes.
-- `build.mjs <out dir>`: builds the page to stand alone, with only the models its stagings use and the arena.
+- `build.mjs <out dir>`: builds the page to stand alone, with only the models its stagings use and the arena. Where a host serves the models from elsewhere, an `assets.json` beside the page maps each one's path, such as `models/gandalf.glb`, to its URL.

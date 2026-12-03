@@ -6,38 +6,36 @@
     <meta name="color-scheme" content="dark" />
     <title>Ability sound study</title>
     <style>
-      /* VOICE work: a sound designer's listening sheet, in the game's own look (src/style.css)
-         IDEA a score beside the fight: the real cast plays in the viewer while its sound is drawn as a score
-         PICTURE the game's fight view, staging the chosen unit's cast, with the take's score beside it
+      /* VOICE work: a sound designer's listening desk, in the game's own look (src/style.css)
+         IDEA a mixing desk: the fight on the monitor, the takes on the console beside it
+         PICTURE the game's fight view, staging the chosen unit's cast, with the take's score under it
          COLOUR the game's slate and gold; each ability in its effect colour from look.ts
          TYPE Cinzel for names, Inter for the rest, both bundled with the game
-         LAYOUT the view and the score side by side, then a band per unit with its five takes; on a phone, stacked */
+         LAYOUT laptop: view and score held in a column on the left, unit tabs and takes on the right;
+                phone: the view pinned at the top, the takes scrolling under it */
       html, body.study { height: auto; }
-      body.study { display: block; overflow: auto; overflow-x: clip; font: 16px/1.55 var(--font-body); }
+      body.study { display: block; overflow: auto; overflow-x: clip; font: 16px/1.5 var(--font-body); }
       body.study * { min-width: 0; }
       .study h1, .study h2 { color: var(--text-strong); letter-spacing: 0; line-height: 1.08; }
-      .study h1 { font-size: clamp(30px, 4vw, 44px); text-wrap: balance; }
-      .study h2 { font-size: 24px; }
-      .band { padding: clamp(20px, 3vw, 40px) max(4vw, 16px); }
-      .wrap { max-width: 1320px; margin: 0 auto; }
-      header.band { padding-bottom: 14px; background: linear-gradient(180deg, #141a24, var(--bg)); }
-      .top { display: flex; flex-wrap: wrap; gap: 14px 40px; align-items: end; justify-content: space-between; }
-      .lede { margin: 8px 0 0; color: var(--text-muted); max-width: 70ch; }
-      .vary { display: flex; align-items: center; gap: 10px; color: var(--text-muted); font-size: 15px; min-height: 44px; }
+      .study h1 { font-size: clamp(26px, 2.6vw, 34px); }
+      .study h2 { font-size: 22px; }
+      .app { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(360px, 1fr); gap: 14px 18px; padding: 14px max(2vw, 16px) 28px; max-width: 1680px; margin: 0 auto; }
+      .head { grid-column: 2; grid-row: 1; display: flex; flex-wrap: wrap; gap: 8px 32px; align-items: center; justify-content: space-between; }
+      .head p { margin: 4px 0 0; color: var(--text-muted); font-size: 15px; max-width: 80ch; }
+      .vary { display: flex; flex: none; align-items: center; gap: 10px; color: var(--text-muted); font-size: 15px; min-height: 44px; }
       .vary input { accent-color: var(--gold); width: 20px; height: 20px; }
-      .duo { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; }
-      .stage { position: relative; min-height: 420px; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); background: #2a2018; }
+      .left { grid-column: 1; grid-row: 1 / span 2; position: sticky; top: 12px; align-self: start; height: calc(100svh - 24px); max-height: 940px; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 12px; z-index: 1; }
+      .stage { position: relative; min-height: 0; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); background: #2a2018; }
       .stage .stage-note { position: absolute; left: 14px; bottom: 12px; z-index: 2; font-size: 14px; color: var(--text); background: rgba(11, 15, 21, 0.75); padding: 4px 10px; border-radius: 6px; }
-      .sheet { background: var(--bg-2); border: 1px solid var(--border); border-radius: 10px; display: flex; flex-direction: column; }
-      .phead { padding: 16px 18px 4px; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: start; justify-content: space-between; }
+      .sheet { background: var(--bg-2); border: 1px solid var(--border); border-radius: 10px; }
+      .phead { padding: 12px 16px 0; display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; justify-content: space-between; }
       .phead h2 { color: var(--c); }
-      .sheet-who { color: var(--text-muted); font-size: 15px; margin-top: 4px; }
-      .idea { margin: 6px 18px 0; color: var(--text); max-width: 60ch; }
-      .fig { position: relative; flex: 1; min-height: 230px; margin-top: 8px; }
+      .sheet-who { color: var(--text-muted); font-size: 14px; margin-top: 2px; }
+      .fig { position: relative; height: 190px; }
       .fig > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
       .fig text { font: 13px var(--font-body); fill: var(--text-dim); paint-order: stroke; stroke: var(--bg-2); stroke-width: 4px; }
       .fig text.ph { fill: var(--text); font-weight: 600; }
-      .key { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 10px 18px 14px; border-top: 1px solid var(--border); color: var(--text-dim); font-size: 13px; }
+      .key { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 6px 16px 10px; border-top: 1px solid var(--border); color: var(--text-dim); font-size: 13px; }
       .key i { display: inline-block; width: 20px; height: 8px; border-radius: 4px; margin-right: 6px; vertical-align: middle; }
       .btns { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
       .b { min-height: 44px; padding: 0 18px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text); font: 600 15px var(--font-body); cursor: pointer; }
@@ -45,83 +43,91 @@
       .b.gold { background: var(--gold-gradient); color: var(--gold-ink); border-color: var(--gold-deep); }
       .study button:focus-visible, .study input:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 2px; }
       .toast { color: var(--gold-bright); font-size: 14px; }
-      .unit { border-top: 1px solid var(--border); }
-      .ugrid { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 20px 32px; }
-      .uinfo h2 { color: var(--c); }
-      .uinfo .ab { font-weight: 600; color: var(--text-strong); margin: 6px 0 4px; }
-      .uinfo p { margin: 0; color: var(--text-muted); font-size: 15px; }
-      .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-      .chips span { font-size: 13px; padding: 3px 9px; border-radius: 99px; background: var(--surface-2); border: 1px solid var(--border); white-space: nowrap; }
-      .takes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
-      .take { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; display: flex; flex-direction: column; }
-      .take.on { border-color: var(--c); box-shadow: 0 0 0 1px var(--c) inset; }
-      .take .play { all: unset; cursor: pointer; display: flex; flex-direction: column; gap: 6px; padding: 10px 12px 14px; border-radius: 10px; flex: 1; }
+      .right { grid-column: 2; grid-row: 2; display: flex; flex-direction: column; gap: 14px; }
+      .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+      .tab { min-height: 44px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text-muted); font: 700 15px var(--font-display); cursor: pointer; display: flex; align-items: center; gap: 7px; }
+      .tab:hover { background: var(--surface-2); color: var(--text); }
+      .tab[aria-selected='true'] { color: var(--c); border-color: var(--c); background: var(--surface-2); }
+      .tab svg { width: 14px; height: 14px; color: var(--gold-bright); }
+      .uinfo .ab { font-weight: 600; color: var(--text-strong); }
+      .uinfo p { margin: 2px 0 0; color: var(--text-muted); font-size: 15px; }
+      .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+      .chips span { font-size: 13px; padding: 2px 9px; border-radius: 99px; background: var(--surface-2); border: 1px solid var(--border); white-space: nowrap; }
+      .takes { display: flex; flex-direction: column; gap: 8px; }
+      .take { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+      .take.on { border-color: var(--c); box-shadow: 0 0 0 1px var(--c) inset; background: var(--surface-2); }
+      .take .play { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 12px; align-items: center; padding: 10px 50px 10px 10px; border-radius: 10px; }
       .take .play:hover { background: var(--surface-2); }
       .take .play:focus-visible { outline: 2px solid var(--gold-bright); }
-      .mini { position: relative; height: 56px; border-radius: 6px; background: var(--bg-2); overflow: hidden; }
+      .mini { position: relative; height: 52px; border-radius: 6px; background: var(--bg-2); overflow: hidden; }
       .mini svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-      .take b { font-weight: 600; color: var(--text-strong); font-size: 15px; padding-right: 38px; }
-      .take small { font-size: 14px; color: var(--text-muted); line-height: 1.45; }
-      .pick { position: absolute; right: 4px; top: 62px; width: 44px; height: 44px; border: 0; background: none; color: var(--text-dim); display: grid; place-items: center; border-radius: 8px; cursor: pointer; }
+      .take b { display: block; font-weight: 600; color: var(--text-strong); font-size: 15px; }
+      .take small { display: block; font-size: 14px; color: var(--text-muted); line-height: 1.4; margin-top: 2px; }
+      .badge { font-size: 12px; font-weight: 600; color: var(--gold-ink); background: var(--gold); border-radius: 99px; padding: 1px 8px; margin-left: 8px; vertical-align: 2px; }
+      .pick { position: absolute; right: 3px; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border: 0; background: none; color: var(--text-dim); display: grid; place-items: center; border-radius: 8px; cursor: pointer; }
       .pick:hover, .pick[aria-pressed='true'] { color: var(--gold-bright); }
       .pick svg { width: 20px; height: 20px; }
-      .notes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px 48px; }
-      .notes ul { margin: 12px 0 0; padding-left: 20px; color: var(--text-muted); }
-      .notes li { margin-bottom: 8px; }
-      .notes li b { color: var(--text); font-weight: 600; }
-      #picks { margin: 12px 0 14px; color: var(--text-muted); }
+      .foot { border-top: 1px solid var(--border); padding-top: 14px; }
+      #picks { margin: 8px 0 12px; color: var(--text-muted); font-size: 15px; }
       #picks div { display: flex; gap: 10px; }
       #picks div span:first-child { color: var(--text); min-width: 6em; }
-      @media (max-width: 1100px) { .takes { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); } }
-      @media (max-width: 900px) { .duo, .ugrid, .notes { grid-template-columns: minmax(0, 1fr); } .stage { min-height: 0; aspect-ratio: 4 / 3; } }
+      details { margin-top: 14px; color: var(--text-muted); font-size: 15px; }
+      summary { cursor: pointer; color: var(--text); font-weight: 600; min-height: 32px; }
+      details ul { margin: 8px 0 0; padding-left: 20px; }
+      details li { margin-bottom: 6px; }
+      details li b { color: var(--text); font-weight: 600; }
+      @media (max-width: 1000px) {
+        .app { grid-template-columns: minmax(0, 1fr); padding-top: 10px; }
+        .head, .right { grid-column: 1; grid-row: auto; }
+        .left { display: contents; }
+        .stage { position: sticky; top: 0; z-index: 2; height: min(40svh, 64vw); box-shadow: 0 6px 0 var(--bg); }
+        .fig { height: 110px; }
+        .key { display: none; }
+      }
+      @media (max-width: 1000px) and (max-height: 560px) { .stage { position: relative; } }
       @media (prefers-reduced-motion: reduce) { #head { display: none; } }
     </style>
   </head>
   <body class="study">
-    <header class="band">
-      <div class="wrap top">
+    <div class="app">
+      <header class="head">
         <div>
           <h1>Ability sound study</h1>
-          <p class="lede">Five units with different kinds of ability, five synthesized takes each, built only from what <code>sound.ts</code> plays. Each cast is a staged fight in the game's own viewer, and each take is timed from its real wind-up, release and landings.</p>
+          <p>Each take plays over its unit's real cast in the game's fight viewer, timed from the wind-up, each release and each landing. Takes are built only from what <code>sound.ts</code> plays.</p>
         </div>
         <label class="vary" for="vary"><input id="vary" type="checkbox" checked /> Vary pitch ±4%</label>
-      </div>
-    </header>
-    <main>
-      <section class="band" style="padding-top: 6px">
-        <div class="wrap duo">
-          <div class="stage" id="stage"><div id="view"></div><div class="stage-note" id="loading"></div></div>
-          <div class="sheet" id="panel">
-            <div class="phead">
-              <div><h2 id="sTitle"></h2><div class="sheet-who" id="sWho"></div></div>
-              <div class="btns"><button class="b gold" id="replay">Play</button><button class="b" id="copy">Copy tones</button><span class="toast" id="toast" aria-live="polite"></span></div>
-            </div>
-            <p class="idea" id="sIdea"></p>
-            <div class="fig"><svg id="big" aria-label="The take's tones drawn as pitch over time"></svg></div>
-            <div class="key"><span><i style="background: var(--c)"></i>Tone, gliding as drawn</span><span><i style="background: rgba(237, 231, 216, 0.35)"></i>Noise band, wider for a lower Q</span><span>Thickness is loudness</span></div>
+      </header>
+      <div class="left">
+        <div class="stage" id="stage"><div id="view"></div><div class="stage-note" id="loading"></div></div>
+        <div class="sheet" id="panel">
+          <div class="phead">
+            <div><h2 id="sTitle"></h2><div class="sheet-who" id="sWho"></div></div>
+            <div class="btns"><button class="b gold" id="replay">Play</button><button class="b" id="copy">Copy tones</button><span class="toast" id="toast" aria-live="polite"></span></div>
           </div>
+          <div class="fig"><svg id="big" aria-label="The take's tones drawn as pitch over time"></svg></div>
+          <div class="key"><span><i style="background: var(--c)"></i>Tone, gliding as drawn</span><span><i style="background: rgba(237, 231, 216, 0.35)"></i>Noise band, wider for a lower Q</span><span>Thickness is loudness</span></div>
         </div>
-      </section>
-      <div id="units"></div>
-      <section class="band unit">
-        <div class="wrap notes">
-          <div>
-            <h2>Your picks</h2>
-            <div id="picks"></div>
-            <button class="b" id="copyPicks">Copy picks</button>
-          </div>
-          <div>
-            <h2>Wiring them in</h2>
+      </div>
+      <main class="right" id="right">
+        <div class="tabs" role="tablist" aria-label="Units" id="tabs"></div>
+        <div class="uinfo" id="uinfo"></div>
+        <div class="takes" id="takes"></div>
+        <div class="foot">
+          <h2>Picks</h2>
+          <div id="picks"></div>
+          <button class="b" id="copyPicks">Copy picks</button>
+          <details>
+            <summary>Wiring them in</summary>
             <ul>
               <li><b>The cast event knows everything.</b> It carries <code>releaseTick</code> and each aim's <code>landTick</code> and <code>hitGap</code>, so all three parts can be scheduled at the cast, as this page does, with Frodo's delayed strike read from his ability.</li>
               <li><b>An interrupt cancels what hasn't played.</b> Fade the cast part over 50 ms and drop the release and impacts; the fizzle takes over.</li>
               <li><b>Frequent casters need variety.</b> Legolas fires a five-arrow run every few seconds; a small pitch spread per cast stops it sounding like a loop.</li>
               <li><b>Sixteen units share one mix.</b> Cap the ability sounds playing at once, keep 1- and 2-cost ones quiet, and let a 5-cost's impact duck the rest, as the music already ducks for cues.</li>
             </ul>
-          </div>
+          </details>
         </div>
-      </section>
-    </main>
+      </main>
+    </div>
     <script type="module" src="./study.ts"></script>
   </body>
 </html>
