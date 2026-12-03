@@ -14,7 +14,8 @@ The game's 3D models of units, monsters and summons, in the Faceted style (`docs
 - `character/`: each unit's `idle` and `victory`, in its own character (Idle and victory below), a module per unit.
 - `anim-study/`: the two studies that chose them, kept as they were: Gimli in five styles, then every unit in two (`anim-study/README.md`, `anim-study/roster/README.md`).
 - `units/`: three scripts per unit, named by its id: `<id>.py`, `<id>-2.py` and `<id>-3.py`, one for each star level. Gimli (`gimli.py`) is the reference model and the reference rig, and each people has one that the others follow: Frodo for Hobbits, Legolas for Elves, Aragorn for Gondor, Éomer for Rohan, Gandalf for the Istari, Gorbag for Orcs and the Ringwraith for the Nazgûl. Monsters and summons have one script each, `<id>.py`, since they are always 1★ (Monsters and summons below): so far `goblin.py`, `goblin-archer.py`, `orc-grunt.py`, `eye-nazgul.py`, `warg.py`, `cave-troll.py` and `balrog.py`.
-- `arena.py` and `arenas/`: the arena the board stands in (Arenas below).
+- `arena.py` and `arenas/`: the arenas the board stands in (Arenas below).
+- `arena-study/`: the study that built the five arenas after the ruins, with its comparison page and a script that renders any arena in the fight viewer.
 - `style-study/`: the study that chose the style, kept as it was.
 - `star-study/`: the study that chose how star levels show, with its comparison page, kept as it was; [`star-study/ROLLOUT.md`](star-study/ROLLOUT.md) is how every unit got its 2★ and 3★ models.
 - `film-study/`: the study that remade the 19 units furthest from their film versions after the films' costume and creature design, never an actor's likeness, with three designs each, kept as it was; [`film-study/ROLLOUT.md`](film-study/ROLLOUT.md) is which design each unit got and how it became its models at all three star levels.
@@ -932,13 +933,18 @@ pnpm portraits frodo sam  # some
 
 ## Arenas
 
-The arena is the ground the board stands on and what stands round it (`docs/viewer-spec.md` section 3, Arena). Each is a Blender script in `arenas/`, named by its id, that exports `packages/client/public/arenas/<id>.glb`, committed like the models; `packages/client/src/look.ts` names the one the client loads. `pnpm models` builds them with the models, and `pnpm models <id>` one alone:
+The arena is the ground the board stands on and what stands round it (`docs/viewer-spec.md` section 3, Arena). Each is a Blender script in `arenas/`, named by its id, that exports `packages/client/public/arenas/<id>.glb`, committed like the models; `ARENAS` in `packages/client/src/look.ts` lists them, with each one's lights, fog and grade, and the person picks the one the client loads. `pnpm models` builds them with the models, and `pnpm models <id>` one alone:
 
 ```bash
 pnpm models ruins
 ```
 
-- `arena.py`: what arenas share: where the board is and the room an arena leaves round it (`COURT`, `LOW_BAND` and `zone()`), the floor's height (`FLOOR_TOP`, below the hexes' tops at 0), shapes for squared and broken stone (`block()`, `drum()`, `rock()`, `hex_prism()`, `hex_frame()`) and grass (`tuft()`), and `finish_arena()`, which joins the arena, checks its budget (`ARENA_BUDGET`) and materials as `finish()` does a model's, bakes ambient occlusion into its vertex colours with Cycles, and exports it without normals, since the client shades it flat. The same script builds the same file, byte for byte.
+- `arena.py`: what arenas share: where the board is and the room an arena leaves round it (`COURT`, `LOW_BAND` and `zone()`), the floor's height (`FLOOR_TOP`, below the hexes' tops at 0), shapes for squared and broken stone (`block()`, `drum()`, `rock()`, `hex_prism()`, `hex_frame()`) and grass (`tuft()`), and shapes for open country (`ground()`, `slab_floor()`, `cone()`, `frustum()`, `blob()`, `water()`, `mountain()`, `pine()`, `leaves()`) and fire (`flame()`), and `finish_arena()`, which joins the arena, checks its budget (`ARENA_BUDGET`) and materials as `finish()` does a model's, bakes ambient occlusion into its vertex colours with Cycles, and exports it without normals, since the client shades it flat. The same script builds the same file, byte for byte.
 - `arenas/ruins.py`: the ruins, a court of old Gondor gone to grass: paving in four shades, under the board too, since its hexes are translucent, with frames of mortar along the hexes' edges (`hex_frame()`), broken columns on plinths with their drums fallen at their feet, walls fallen to rubble, fallen columns, the plinths of two fallen kings, boulders, rubble, loose stones and grass, on all four sides, since the camera looks from behind either team's back row.
+- `arenas/osgiliath.py`: the ruins' court on the bank of the Anduin at dusk, reusing the ruins' columns, walls and statue: grass and reeds, the river, a broken bridge, ruined towers and cypresses across the water.
+- `arenas/edoras.py`: a paved terrace on a green hilltop, golden grassland, a great hall's gable with gilded horse-head beams, green banners and the White Mountains.
+- `arenas/moria.py`: a dark stone platform over a sheer drop, bridges to vast pillars, braziers and glowing silver inlay.
+- `arenas/lothlorien.py`: a glade of pale elven stone among mallorn trunks, golden leaves, elanor and niphredil, lanterns and a flet.
+- `arenas/mordor.py`: cracked black basalt, rivers of fire and glowing cracks, jagged spurs and Orc stakes, Mount Doom and Barad-dûr.
 
 Blender's −Y is the game's +Z, towards team A's back row. Keep the court round the board and the bench clear and the band round it low; `packages/client/test/arena.test.ts` checks both, and that nothing under a hex reaches its top. To judge an arena, look at it in the client (`pnpm dev`), from both sides and in planning, since the blur, grade and fog are the client's (`src/post.ts`).

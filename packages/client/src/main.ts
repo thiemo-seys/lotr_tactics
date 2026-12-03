@@ -5,6 +5,7 @@ import { BOARD_GROUPS, boardLabel, fightBoards, isBoardChoice, type BoardChoice 
 import { describe } from './log.js';
 import { Playback } from './playback.js';
 import { FightScene } from './scene.js';
+import { arenaSelect, savedArena } from './ui/arena-choice.js';
 import { el, fillIcons, icon, rebuild, setText, show, toggle } from './ui/dom.js';
 import { fighterTip } from './tips.js';
 import { frameCapButton } from './ui/frame-cap.js';
@@ -55,7 +56,8 @@ for (const select of [boardA, boardB]) {
     select.append(group);
   }
 }
-const scene = new FightScene(element('view'));
+const scene = new FightScene(element('view'), 'board', savedArena());
+arenaSelect(element<HTMLSelectElement>('arena'), scene);
 let settings = readSettings();
 showSettings(settings);
 let playback = start();

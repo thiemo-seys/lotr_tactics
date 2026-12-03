@@ -226,32 +226,12 @@ export const CAMERA_LIMITS = { maxPolar: 1.05, minDistance: 8, maxDistance: 24, 
 /** How high over the bench, in world units, the note that it is full stands (docs/game-spec.md section 12). */
 export const BENCH_NOTE_HEIGHT = 2.6;
 
-/** The arena the board stands in: a .glb in public/arenas, built from packages/client/art/arenas. */
-export const ARENA = 'ruins';
-
-/**
- * Colour round the arena: the background, which the fog fades into, and the fog's range in world
- * units from the camera. It starts past the board's far corner from any camera the limits allow, so
- * it never dims a unit.
- */
-export const ATMOSPHERE = { colour: 0x2a2018, fogNear: 43, fogFar: 85 } as const;
-
 /**
  * The colour of the pawns, on both sides alike: a unit looks the same whichever side it fights for,
  * and only the colour of its health bar tells the sides apart (docs/viewer-spec.md section 4). The
  * models' livery colours are in livery.ts.
  */
 export const PAWN_COLOUR = 0x8a8378;
-
-/** Warm, low sunlight from the near left, and a warm sky over a brown ground. */
-export const LIGHTS = {
-  sky: 0xfff1da,
-  ground: 0x5e4b3a,
-  ambient: 1.55,
-  sun: 0xffe6c0,
-  sunIntensity: 1.9,
-  sunFrom: [-7, 13, 9] as Vec3,
-} as const;
 
 /**
  * The blur round the board, as a lens with a shallow focus has it: none within `inner` of what the
@@ -261,20 +241,93 @@ export const LIGHTS = {
 export const BLUR = { inner: 11, outer: 20, maxRadius: 8 } as const;
 
 /**
- * The grade laid over the frame, in display colours: warmth multiplies red, green and blue; then
- * saturation and contrast. The board and units get `centre` of it, so the livery and health bars stay true, and
- * the rest of the arena all of it, as the blur grows. The vignette darkens the corners to
- * `1 - vignette`.
+ * How an arena is lit and coloured. `atmosphere`: the background, which the fog fades into, and the
+ * fog's range in world units from the camera, which starts past the board's far corner from any
+ * camera the limits allow, so it never dims a unit. `lights`: a sky over a ground, and a sun from
+ * `sunFrom`. `grade`, laid over the frame in display colours: warmth multiplies red, green and blue;
+ * then saturation and contrast. The board and units get `centre` of it, so the livery and health
+ * bars stay true, and the rest of the arena all of it, as the blur grows. The vignette darkens the
+ * corners to `1 - vignette`, from `vignetteInner` to `vignetteOuter` of the way out.
  */
-export const GRADE = {
-  warmth: [1.05, 1.0, 0.88] as Vec3,
-  saturation: 0.86,
-  contrast: 1.06,
-  centre: 0.35,
-  vignette: 0.42,
-  vignetteInner: 0.35,
-  vignetteOuter: 0.95,
-} as const;
+export interface ArenaLook {
+  /** Its name in the settings. */
+  readonly name: string;
+  readonly atmosphere: { readonly colour: number; readonly fogNear: number; readonly fogFar: number };
+  readonly lights: {
+    readonly sky: number;
+    readonly ground: number;
+    readonly ambient: number;
+    readonly sun: number;
+    readonly sunIntensity: number;
+    readonly sunFrom: Vec3;
+  };
+  readonly grade: {
+    readonly warmth: Vec3;
+    readonly saturation: number;
+    readonly contrast: number;
+    readonly centre: number;
+    readonly vignette: number;
+    readonly vignetteInner: number;
+    readonly vignetteOuter: number;
+  };
+}
+
+/**
+ * The arenas the board can stand in (docs/viewer-spec.md section 3, Arena), each a .glb in
+ * public/arenas built from packages/client/art/arenas/<id>.py, in the order the settings list them.
+ * Which one is drawn is the person's choice; it changes nothing in a fight.
+ */
+export const ARENAS = {
+  ruins: {
+    name: 'Ruins',
+    atmosphere: { colour: 0x2a2018, fogNear: 43, fogFar: 85 },
+    lights: { sky: 0xfff1da, ground: 0x5e4b3a, ambient: 1.55, sun: 0xffe6c0, sunIntensity: 1.9, sunFrom: [-7, 13, 9] },
+    grade: { warmth: [1.05, 1.0, 0.88], saturation: 0.86, contrast: 1.06, centre: 0.35, vignette: 0.42, vignetteInner: 0.35, vignetteOuter: 0.95 },
+  },
+  osgiliath: {
+    name: 'Osgiliath',
+    atmosphere: { colour: 0x353254, fogNear: 43, fogFar: 100 },
+    lights: { sky: 0xc6caff, ground: 0x5a4a3a, ambient: 1.45, sun: 0xffb468, sunIntensity: 2.1, sunFrom: [-12, 8, 6] },
+    grade: { warmth: [1.04, 1.0, 0.94], saturation: 0.95, contrast: 1.06, centre: 0.35, vignette: 0.42, vignetteInner: 0.35, vignetteOuter: 0.95 },
+  },
+  edoras: {
+    name: 'Edoras',
+    atmosphere: { colour: 0xa7c3c8, fogNear: 43, fogFar: 175 },
+    lights: { sky: 0xeff8ff, ground: 0x6a6834, ambient: 1.6, sun: 0xfff4de, sunIntensity: 2.0, sunFrom: [-7, 13, 9] },
+    grade: { warmth: [1.02, 1.0, 0.96], saturation: 0.98, contrast: 1.05, centre: 0.35, vignette: 0.32, vignetteInner: 0.4, vignetteOuter: 1.0 },
+  },
+  moria: {
+    name: 'Moria',
+    atmosphere: { colour: 0x0e1117, fogNear: 43, fogFar: 95 },
+    lights: { sky: 0x9fb0cc, ground: 0x3a2618, ambient: 1.35, sun: 0xffae66, sunIntensity: 2.3, sunFrom: [-9, 10, 7] },
+    grade: { warmth: [1.0, 1.0, 0.97], saturation: 0.92, contrast: 1.1, centre: 0.35, vignette: 0.5, vignetteInner: 0.3, vignetteOuter: 0.95 },
+  },
+  lothlorien: {
+    name: 'Lothlórien',
+    atmosphere: { colour: 0x2b3d44, fogNear: 43, fogFar: 95 },
+    lights: { sky: 0xe8f1ff, ground: 0x3e5236, ambient: 1.55, sun: 0xfff0c4, sunIntensity: 1.9, sunFrom: [-8, 14, 6] },
+    grade: { warmth: [1.0, 1.0, 1.0], saturation: 0.95, contrast: 1.05, centre: 0.35, vignette: 0.4, vignetteInner: 0.35, vignetteOuter: 0.95 },
+  },
+  mordor: {
+    name: 'Mordor',
+    atmosphere: { colour: 0x3a1610, fogNear: 43, fogFar: 150 },
+    lights: { sky: 0xffb08a, ground: 0x4a1c10, ambient: 1.45, sun: 0xffc49a, sunIntensity: 2.0, sunFrom: [-9, 11, 7] },
+    grade: { warmth: [1.05, 0.98, 0.92], saturation: 0.95, contrast: 1.08, centre: 0.35, vignette: 0.48, vignetteInner: 0.32, vignetteOuter: 0.95 },
+  },
+} as const satisfies Record<string, ArenaLook>;
+
+export type ArenaId = keyof typeof ARENAS;
+
+/** Every arena, in the order the settings list them. */
+export const ARENA_IDS = Object.keys(ARENAS) as readonly ArenaId[];
+
+/** The arena until the person chooses one. */
+export const DEFAULT_ARENA: ArenaId = 'ruins';
+
+/** A remembered choice, such as one read from the browser, as an arena: the default if it names none. */
+export function arenaOf(saved: string | null | undefined): ArenaId {
+  return saved !== null && saved !== undefined && Object.hasOwn(ARENAS, saved) ? (saved as ArenaId) : DEFAULT_ARENA;
+}
 
 /** How far a camera view's position is from its target, and its angle from straight down, in radians. */
 export function cameraAngles(view: { position: Vec3; target: Vec3 }): { distance: number; polar: number } {

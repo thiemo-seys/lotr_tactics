@@ -5,7 +5,7 @@
 
 import * as THREE from 'three';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
-import { BLUR, GRADE } from './look.js';
+import { ARENAS, BLUR, DEFAULT_ARENA, type ArenaLook } from './look.js';
 
 /** Works out, from the depth buffer, how far along the ground from the focus a pixel is, and so how blurred it is. */
 const BLUR_MASK = /* glsl */ `
@@ -127,13 +127,13 @@ export class Post {
     this.grade = new THREE.ShaderMaterial({
       uniforms: {
         tColour: { value: this.down.texture },
-        warmth: { value: new THREE.Vector3(...GRADE.warmth) },
-        saturation: { value: GRADE.saturation },
-        contrast: { value: GRADE.contrast },
-        centre: { value: GRADE.centre },
-        vignette: { value: GRADE.vignette },
-        vignetteInner: { value: GRADE.vignetteInner },
-        vignetteOuter: { value: GRADE.vignetteOuter },
+        warmth: { value: new THREE.Vector3() },
+        saturation: { value: 1 },
+        contrast: { value: 1 },
+        centre: { value: 1 },
+        vignette: { value: 0 },
+        vignetteInner: { value: 0 },
+        vignetteOuter: { value: 1 },
         aspect: { value: 1 },
         ...mask(),
       },
@@ -142,6 +142,19 @@ export class Post {
       depthTest: false,
       depthWrite: false,
     });
+    this.setGrade(ARENAS[DEFAULT_ARENA].grade);
+  }
+
+  /** Grades each frame as an arena has it (look.ts, ArenaLook). */
+  setGrade(grade: ArenaLook['grade']): void {
+    const u = this.grade.uniforms;
+    (u.warmth!.value as THREE.Vector3).set(...grade.warmth);
+    u.saturation!.value = grade.saturation;
+    u.contrast!.value = grade.contrast;
+    u.centre!.value = grade.centre;
+    u.vignette!.value = grade.vignette;
+    u.vignetteInner!.value = grade.vignetteInner;
+    u.vignetteOuter!.value = grade.vignetteOuter;
   }
 
   /**

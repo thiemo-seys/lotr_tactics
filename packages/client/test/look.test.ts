@@ -3,7 +3,7 @@
 import { BOARD_HEXES, BOARD_ROWS, PLAYER, TEAM_ROWS, toOffset } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
 import { benchToWorld, hexToWorld, pointDistance, type Point } from '../src/layout.js';
-import { ATMOSPHERE, BLUR, CAMERA, CAMERA_LIMITS, COMPACT_ROOM, blurAt, cameraAngles, compactView, framedBox, framesIn, projectPoint, type CameraView, type Room } from '../src/look.js';
+import { ARENA_IDS, ARENAS, BLUR, CAMERA, CAMERA_LIMITS, COMPACT_ROOM, blurAt, cameraAngles, compactView, framedBox, framesIn, projectPoint, type CameraView, type Room } from '../src/look.js';
 import { SMALLEST_SCREEN } from '../src/screen.js';
 
 /** How far a hex's corners reach from its centre, as the board draws them. */
@@ -61,7 +61,7 @@ describe('the camera', () => {
     }
   });
 
-  it('never sees the fog on a unit: it starts past the furthest unit, on the board or the bench, from anywhere the camera can go', () => {
+  it("never sees an arena's fog on a unit: it starts past the furthest unit, on the board or the bench, from anywhere the camera can go", () => {
     // How far a unit can stand from the board's centre, to the corner of its hex or bench tile.
     const centre = { x: 0, z: 0 };
     let reach = boardReach(centre);
@@ -74,7 +74,11 @@ describe('the camera', () => {
     const { maxDistance, maxPolar, maxPan } = CAMERA_LIMITS;
     const across = maxDistance * Math.sin(maxPolar) + maxPan + reach;
     const up = maxDistance * Math.cos(maxPolar);
-    expect(ATMOSPHERE.fogNear).toBeGreaterThan(Math.hypot(across, up));
+    for (const id of ARENA_IDS) {
+      const { fogNear, fogFar } = ARENAS[id].atmosphere;
+      expect(fogNear, id).toBeGreaterThan(Math.hypot(across, up));
+      expect(fogFar, id).toBeGreaterThan(fogNear);
+    }
   });
 });
 

@@ -34,7 +34,7 @@ import { Effects, shotLook, type HitState, type ScreenState, type Vec3Out } from
 import { FxView, type FxUnits, type StarUpPieces } from './fx.js';
 import { liveryOf } from './livery.js';
 import { EFFECT_TICKS, FLOATING_TEXT, type FloatingText, type MutablePoint, type Playback } from './playback.js';
-import { ATMOSPHERE, BENCH_NOTE_HEIGHT, CAMERA, CAMERA_FOV, CAMERA_GLIDE, CAMERA_LIMITS, EFFECTS, LIGHTS, MAX_PIXEL_RATIO, PAWN_COLOUR, STAR_UP, compactView, framesIn, type CameraView, type Focus, type Framing, type Room } from './look.js';
+import { ARENAS, BENCH_NOTE_HEIGHT, CAMERA, CAMERA_FOV, CAMERA_GLIDE, CAMERA_LIMITS, DEFAULT_ARENA, EFFECTS, MAX_PIXEL_RATIO, PAWN_COLOUR, STAR_UP, compactView, framesIn, type ArenaId, type ArenaLook, type CameraView, type Focus, type Framing, type Room } from './look.js';
 import { Post } from './post.js';
 import { stoneTiles } from './tiles.js';
 import { LABEL, LARGE_PAWN_SCALE, MINOR_PAWN_SCALE } from './stars.js';
@@ -354,6 +354,12 @@ export class FightScene {
   private shadersReady = 0;
   /** Whether the arena has loaded, or failed to. */
   private arenaSettled = false;
+  /** The arena the person chose, and the one drawn, which follows it once it has loaded. */
+  private arenaChosen: ArenaId = DEFAULT_ARENA;
+  private arenaDrawn: THREE.Object3D | null = null;
+  /** The arena's sky over its ground, and its sun (look.ts, ArenaLook). */
+  private readonly sky = new THREE.HemisphereLight();
+  private readonly sun = new THREE.DirectionalLight();
   /** When pawns swap for their models: once their shader is ready, a few a frame. */
   private readonly swaps = new ModelSwaps();
   /**
@@ -405,6 +411,7 @@ export class FightScene {
   constructor(
     private readonly container: HTMLElement,
     private readonly framing: Framing = 'board',
+    arena: ArenaId = DEFAULT_ARENA,
   ) {
     // Units are pawns until their models arrive.
     loadModels();
@@ -458,21 +465,15 @@ export class FightScene {
       if (this.unitAt(event.clientX, event.clientY, event.target) === null) this.resetCamera();
     });
 
-    this.scene.background = new THREE.Color(ATMOSPHERE.colour);
-    this.scene.fog = new THREE.Fog(ATMOSPHERE.colour, ATMOSPHERE.fogNear, ATMOSPHERE.fogFar);
-    this.scene.add(new THREE.HemisphereLight(LIGHTS.sky, LIGHTS.ground, LIGHTS.ambient));
-    const sun = new THREE.DirectionalLight(LIGHTS.sun, LIGHTS.sunIntensity);
-    sun.position.set(...LIGHTS.sunFrom);
-    this.scene.add(sun);
+    // The background, fog and lights are the arena's (setArena), set as it arrives.
+    this.scene.background = new THREE.Color();
+    this.scene.fog = new THREE.Fog(0, 1, 2);
+    this.scene.add(this.sky, this.sun);
+    this.light(ARENAS[arena]);
     // The effects' lights are in the scene from the start, unlit, so every shader is built with them
     // and the first effect that lights the ground compiles nothing (section 5, Effects, Cost).
     this.scene.add(this.fx.group, ...this.fx.lights);
-    void loadArena().then((arena) => {
-      this.arenaSettled = true;
-      if (arena === null) return;
-      this.scene.add(arena);
-      this.redraws.change();
-    });
+    this.setArena(arena);
     this.buildBoard();
     this.buildBench();
     this.buildBenchNote();
@@ -484,6 +485,41 @@ export class FightScene {
     new ResizeObserver(() => this.resize()).observe(container);
   }
 
+
+  /**
+   * Stands the board in another arena (docs/viewer-spec.md section 3, Arena). The one drawn stays
+   * until the new one has loaded, then the arena, its background, fog, lights and grade change
+   * together. It changes nothing in a fight.
+   */
+  setArena(id: ArenaId): void {
+    this.arenaChosen = id;
+    void loadArena(id).then((arena) => {
+      // Another chosen while this one loaded.
+      if (this.arenaChosen !== id) return;
+      this.arenaSettled = true;
+      if (this.arenaDrawn !== null) this.scene.remove(this.arenaDrawn);
+      this.arenaDrawn = arena;
+      if (arena !== null) this.scene.add(arena);
+      this.light(ARENAS[id]);
+      this.redraws.change();
+    });
+  }
+
+  /** The background, fog, lights and grade of an arena. */
+  private light({ atmosphere, lights, grade }: ArenaLook): void {
+    (this.scene.background as THREE.Color).setHex(atmosphere.colour);
+    const fog = this.scene.fog as THREE.Fog;
+    fog.color.setHex(atmosphere.colour);
+    fog.near = atmosphere.fogNear;
+    fog.far = atmosphere.fogFar;
+    this.sky.color.setHex(lights.sky);
+    this.sky.groundColor.setHex(lights.ground);
+    this.sky.intensity = lights.ambient;
+    this.sun.color.setHex(lights.sun);
+    this.sun.intensity = lights.sunIntensity;
+    this.sun.position.set(...lights.sunFrom);
+    this.post.setGrade(grade);
+  }
   /**
    * How much of what the scene draws with has loaded, or failed for good, for the play page's loading
    * screen: every unit's 1★ model, the arena, and the models' shaders, which count once every 1★

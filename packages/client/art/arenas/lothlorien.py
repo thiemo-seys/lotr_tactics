@@ -1,4 +1,4 @@
-"""Option 4, the woods of Lothlórien: the board on a floor of pale elven stone in a glade, ringed by
+"""The woods of Lothlórien: the board on a floor of pale elven stone in a glade, ringed by
 the vast silver-grey trunks of mallorn trees with their roots flaring into the grass, golden leaves
 in the canopy above and fallen all over the ground, white and gold flowers, and silver lanterns on
 slender posts glowing blue-white. Cool, soft and bright, with gold for warmth."""
@@ -8,27 +8,25 @@ import os
 import random
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import (  # noqa: E402
+sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')]
+from arena import (  # noqa: E402
     FLOOR_TOP,
     Layout,
-    V,
     blob,
     block,
     box_distance,
     cone,
+    finish_arena,
     frustum,
     ground,
     leaves,
-    material,
     on_board_or_bench,
-    reset,
-    run,
     slab_floor,
     smooth,
     tuft,
     zone,
 )
+from kit import V, material, reset  # noqa: E402
 
 FLOOR = (10.0, 11.0)
 
@@ -107,7 +105,7 @@ def trees(M, layout):
         base = mallorn(M, layout, f'mallorn{k}', x, y, r, 100 + k)
         if k == 1:
             # A flet round this one, high up, with a white rail.
-            from common import ellipse
+            from kit import ellipse
             from kit import part
 
             z = base.z + 7.5
@@ -187,4 +185,5 @@ def floor_cover(M, layout):
 
 
 if __name__ == '__main__':
-    run(build, 'lothlorien')
+    build()
+    finish_arena('lothlorien')

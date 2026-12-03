@@ -1,18 +1,31 @@
-// The arena the board stands in (docs/viewer-spec.md section 3, Arena): one static .glb from
+// The arenas the board stands in (docs/viewer-spec.md section 3, Arena): each one static .glb from
 // public/arenas, built in Blender from packages/client/art/arenas, its faces shaded flat and darkened
-// by the occlusion baked into its vertex colours. It only sets the scene, so a missing or broken file
-// leaves the board on the background colour.
+// by the occlusion baked into its vertex colours. An arena only sets the scene, so a missing or broken
+// file leaves the board on the background colour.
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { ARENA } from './look.js';
+import type { ArenaId } from './look.js';
 
-/** Loads the arena, ready to add to the scene; null if it didn't load. */
-export async function loadArena(): Promise<THREE.Object3D | null> {
+/** Each arena as it loads, once. */
+const loading = new Map<ArenaId, Promise<THREE.Object3D | null>>();
+
+/** Loads an arena, once, ready to add to the scene; null if it didn't load. */
+export function loadArena(id: ArenaId): Promise<THREE.Object3D | null> {
+  let arena = loading.get(id);
+  if (arena === undefined) {
+    arena = load(id);
+    loading.set(id, arena);
+  }
+  return arena;
+}
+
+async function load(id: ArenaId): Promise<THREE.Object3D | null> {
   try {
     // Relative to the page, so the built client works from any folder.
-    const gltf = await new GLTFLoader().loadAsync(`${import.meta.env.BASE_URL}arenas/${ARENA}.glb`);
+    const gltf = await new GLTFLoader().loadAsync(`${import.meta.env.BASE_URL}arenas/${id}.glb`);
     const arena = gltf.scene;
+    arena.name = `arena:${id}`;
     arena.traverse((object) => {
       if (!(object instanceof THREE.Mesh)) return;
       // Exported without normals: every face is shaded flat, as the models are.
@@ -27,7 +40,7 @@ export async function loadArena(): Promise<THREE.Object3D | null> {
     });
     return arena;
   } catch (error: unknown) {
-    console.warn(`The arena ${ARENA} didn't load, so the board stands on the background.`, error);
+    console.warn(`The arena ${id} didn't load, so the board stands on the background.`, error);
     return null;
   }
 }
