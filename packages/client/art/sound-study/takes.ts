@@ -10,7 +10,10 @@ export interface Take {
   readonly idea: string;
   /** From the cast, through the wind-up. */
   readonly cast: readonly Tone[];
-  /** From the release of hit `k`; `travel` is that hit's time to its impact, in seconds. */
+  /**
+   * From the release of hit `k`; `travel` is that hit's time to its impact, in seconds, or for a single
+   * release with several impacts, such as a charge, the time to the last.
+   */
   readonly release?: (k: number, travel: number) => readonly Tone[];
   /** From the impact of hit `k`. */
   readonly impact: (k: number) => readonly Tone[];
@@ -24,6 +27,8 @@ export interface StudyUnit {
   readonly chips: readonly string[];
   /** The staged fight: the caster first, at full mana, then the rest of each team. */
   readonly teams: { readonly A: readonly PlacedUnit[]; readonly B: readonly PlacedUnit[] };
+  /** Models the staging needs that aren't placed in it, such as its summons'. */
+  readonly extraModels?: readonly string[];
   /** Units of team A that start at this share of their health, so a heal has something to do. */
   readonly hurt?: { readonly units: readonly UnitId[]; readonly pct: number };
   readonly takes: readonly Take[];
@@ -290,6 +295,215 @@ export const STUDY: readonly StudyUnit[] = [
         cast: [N(250, null, 1, 0, 0.4, 0.08, 6)],
         release: () => [N(400, null, 1, 0, 0.04, 0.2, 20), T('sine', 140, 280, 0, 0.02, 0.15, 14)],
         impact: () => [N(2500, null, 0.8, 0, 0.001, 0.05, 26), T('sine', 120, 45, 0, 0.003, 0.25, 32), N(4000, null, 1, 0, 0.02, 0.3, 7)],
+      },
+    ],
+  },
+
+  // ---- The second round
+
+  {
+    id: 'boromir',
+    colour: '#ffc94d',
+    does: 'Sounds the horn: armor and magic resist up by 25 for 5 s for allies within 2 hexes, and a shield for himself.',
+    chips: ['3-cost', 'wind-up 0.4 s', 'buff allies', 'shield'],
+    teams: { A: [at('boromir', 3, 3), at('gimli', 2, 3), at('sam', 4, 3), at('legolas', 3, 1)], B: [at('goblin', 2, 3), at('goblin', 3, 3), at('goblin', 4, 3)] },
+    takes: [
+      {
+        name: 'Great horn',
+        idea: 'A deep breath, then the horn: a long call that bends up into its note, its fifth above, and a drum.',
+        cast: [N(400, 900, 1, 0, 0.35, 0.08, 10)],
+        impact: () => [T('sawtooth', 130, 147, 0, 0.08, 1.4, 16, 1100), brass('A3', 0.05, 8, 1.2, 1200), T('sawtooth', 147, null, 0.45, 0.06, 0.9, 6, 700), ...drum(0, 28)],
+      },
+      {
+        name: 'Echo off the stone',
+        idea: 'One horn note, then its echoes coming back three times, each softer and duller, as off the walls of Amon Hen.',
+        cast: [N(500, 1000, 1.2, 0, 0.35, 0.06, 8)],
+        impact: () => [brass('A2', 0, 16, 0.7, 1300), brass('E3', 0, 8, 0.6, 1300), ...[0.32, 0.64, 0.96].map((t, i) => brass('A2', t, 10 - i * 3, 0.55, 900 - i * 200))],
+      },
+      {
+        name: 'Call and shield',
+        idea: 'A two-note call, low then a fifth up, and a ringing clang of metal as his shield comes up.',
+        cast: [N(450, 950, 1, 0, 0.35, 0.06, 8)],
+        impact: () => [brass('D3', 0, 14, 0.35, 1200), brass('A3', 0.28, 14, 0.9, 1300), T('sine', 1210, null, 0.3, 0.002, 0.6, 9), T('sine', 1870, null, 0.3, 0.002, 0.4, 6), T('sine', 2630, null, 0.3, 0.002, 0.25, 4), N(3000, null, 1, 0.3, 0.001, 0.04, 14)],
+      },
+      {
+        name: 'Shield wall',
+        idea: 'Less horn, more armour: a short blast, then a clank of plate for each ally braced, over a low thud.',
+        cast: [N(350, 800, 1, 0, 0.3, 0.08, 7)],
+        impact: () => [brass('D3', 0, 12, 0.3, 1000), T('sine', 110, 50, 0, 0.003, 0.3, 30), ...[0.12, 0.22, 0.34].flatMap((t, i) => [N(2400 + i * 300, null, 3, t, 0.001, 0.06, 16), T('sine', 900 + i * 150, null, t, 0.002, 0.15, 6)])],
+      },
+      {
+        name: 'Cloven horn',
+        idea: 'A raw, buzzing horn with a crack in it, two pitches beating against each other, and the breath behind it.',
+        cast: [N(600, 1300, 2, 0, 0.35, 0.06, 9)],
+        impact: () => [T('square', 147, null, 0, 0.06, 1.1, 10, 900), T('square', 150, null, 0, 0.06, 1.1, 9, 900), T('sawtooth', 74, null, 0, 0.08, 1, 8, 500), N(900, 500, 2, 0, 0.05, 0.9, 8)],
+      },
+    ],
+  },
+  {
+    id: 'theoden',
+    colour: '#ffd34d',
+    does: 'Charges through the 3 hexes in a line through his target, striking and stunning for 1 s each enemy he reaches.',
+    chips: ['4-cost', 'wind-up 0.35 s', 'charge', 'stun'],
+    teams: { A: [at('theoden', 3, 3), at('gimli', 1, 3), at('legolas', 5, 0)], B: [at('goblin', 3, 2), at('goblin', 2, 2), at('goblin', 3, 1)] },
+    takes: [
+      {
+        name: 'Gallop',
+        idea: 'A short horn blast, then hoofbeats for the whole charge, and a crash as each enemy is ridden down.',
+        cast: [N(500, 1100, 1, 0, 0.3, 0.05, 8)],
+        release: (_k, t) => [brass('G3', 0, 12, 0.35, 1400), ...Array.from({ length: Math.max(2, Math.round(t / 0.11)) }, (_, i) => T('sine', 120, 60, i * 0.11 + (i % 2) * 0.03, 0.002, 0.07, 18))],
+        impact: () => [N(1200, null, 0.6, 0, 0.001, 0.12, 30), T('sine', 150, 60, 0, 0.002, 0.2, 30)],
+      },
+      {
+        name: 'War cry',
+        idea: 'The shout itself, a rough chord of voices rising, then heavy thuds as the charge hits home.',
+        cast: [T('sawtooth', note('A2'), note('C3'), 0, 0.2, 0.25, 9, 1000), T('sawtooth', note('E3'), note('G3'), 0, 0.2, 0.25, 7, 1100)],
+        release: (_k, t) => [N(600, 1200, 1, 0, 0.05, Math.max(t, 0.1), 8)],
+        impact: () => [T('sine', 110, 45, 0, 0.002, 0.25, 34), N(700, null, 0.8, 0, 0.001, 0.08, 22)],
+      },
+      {
+        name: 'Horns of the Mark',
+        idea: 'Two horns blare as he sets off and hold through the charge; each blow crashes, with a small ring for the stun.',
+        cast: [N(450, 1000, 1, 0, 0.3, 0.05, 7)],
+        release: (_k, t) => [brass('E3', 0, 12, Math.max(t, 0.3) + 0.2, 1500), brass('B3', 0, 9, Math.max(t, 0.3) + 0.2, 1500)],
+        impact: () => [N(1300, null, 0.6, 0, 0.001, 0.1, 26), T('sine', 140, 55, 0, 0.002, 0.2, 26), ...bell('E6', 0.04, 4, 0.5)],
+      },
+      {
+        name: 'Thunder of hooves',
+        idea: 'A low rumble that swells as the riders gather speed, broken by a crash at each enemy.',
+        cast: [N(160, null, 0.8, 0, 0.3, 0.1, 12)],
+        release: (_k, t) => [N(150, 220, 0.6, 0, Math.max(t, 0.1) * 0.8, 0.4, 28), T('sine', 55, null, 0, Math.max(t, 0.1) * 0.8, 0.4, 18)],
+        impact: () => [N(1000, null, 0.5, 0, 0.001, 0.14, 30), T('sine', 130, 50, 0, 0.002, 0.22, 28)],
+      },
+      {
+        name: 'Spear and crash',
+        idea: 'Plain and quick: a rush of air for the charge, and a crunch with a clink of metal for each blow.',
+        cast: [N(3000, null, 4, 0.2, 0.002, 0.03, 6)],
+        release: (_k, t) => [N(800, 2500, 1, 0, 0.03, Math.max(t, 0.1), 12)],
+        impact: () => [N(900, null, 1, 0, 0.001, 0.07, 26), T('sine', 180, 60, 0, 0.002, 0.12, 26), T('sine', 2400, null, 0, 0.001, 0.08, 6)],
+      },
+    ],
+  },
+  {
+    id: 'gothmog',
+    colour: '#e06a2a',
+    does: 'Summons two Orc grunts beside him, then raises the attack damage of the Orcs within 2 hexes by 25% for 5 s.',
+    chips: ['4-cost', 'wind-up 0.4 s', 'summon 2', 'buff Orcs'],
+    teams: { A: [at('gothmog', 3, 2), at('ugluk', 3, 3), at('gorbag', 2, 1)], B: [at('beregond', 3, 3), at('gimli', 2, 3), at('legolas', 4, 1)] },
+    extraModels: ['orc-grunt'],
+    takes: [
+      {
+        name: 'War drums',
+        idea: 'Two drum beats through the wind-up, three heavy ones as the Orcs appear, and a growling rise for the buff.',
+        cast: [...drum(0, 22), ...drum(0.2, 24)],
+        impact: () => [...drum(0, 34), ...drum(0.14, 30), ...drum(0.28, 34), T('sawtooth', 55, 82, 0.05, 0.3, 0.6, 9, 300)],
+      },
+      {
+        name: 'Orc horn',
+        idea: 'A low horn a half step out of tune with itself, and two thumps of the ground as the grunts come up.',
+        cast: [brass('Bb2', 0, 9, 0.45, 700), brass('B2', 0, 8, 0.45, 700)],
+        impact: () => [N(300, null, 0.8, 0, 0.002, 0.2, 26), T('sine', 100, 40, 0, 0.002, 0.25, 30), N(300, null, 0.8, 0.12, 0.002, 0.2, 24), T('sine', 95, 40, 0.12, 0.002, 0.25, 28)],
+      },
+      {
+        name: 'Whip crack',
+        idea: 'A swish and a whip crack to drive them on, then a gruff "hrah!" from the ranks and a drum.',
+        cast: [N(800, 4000, 1, 0.1, 0.18, 0.02, 10), N(3000, null, 0.5, 0.3, 0.001, 0.03, 30)],
+        impact: () => [N(500, 380, 2, 0, 0.02, 0.18, 22), N(900, 700, 3, 0, 0.02, 0.15, 12), N(500, 380, 2, 0.16, 0.02, 0.16, 18), ...drum(0, 26)],
+      },
+      {
+        name: 'Earth splits',
+        idea: 'A rumble rising from below, a crack, two bursts of dirt for the grunts and a dark tritone underneath.',
+        cast: [N(120, 260, 0.7, 0, 0.38, 0.05, 18)],
+        impact: () => [N(2200, null, 0.5, 0, 0.001, 0.05, 30), N(500, null, 0.8, 0.05, 0.002, 0.25, 22), N(500, null, 0.8, 0.17, 0.002, 0.25, 20), T('sawtooth', note('C2'), null, 0, 0.05, 1, 9, 400), T('sawtooth', note('Gb2'), null, 0, 0.05, 1, 8, 400)],
+      },
+      {
+        name: 'Iron and anger',
+        idea: 'A blade scraping on stone through the wind-up, an anvil clang as they come, and a growl.',
+        cast: [N(2500, 1200, 6, 0, 0.05, 0.35, 10)],
+        impact: () => [T('sine', 520, null, 0, 0.002, 0.7, 12), T('sine', 1340, null, 0, 0.002, 0.45, 8), T('sine', 2210, null, 0, 0.002, 0.3, 5), ...drum(0, 26), T('sawtooth', 60, 75, 0.05, 0.2, 0.5, 8, 300)],
+      },
+    ],
+  },
+  {
+    id: 'galadriel',
+    colour: '#e8f4ff',
+    does: 'Shields every ally for 50, and deals magic damage to every enemy within 3 hexes.',
+    chips: ['5-cost', 'wind-up 0.6 s', 'shield all', 'area'],
+    teams: { A: [at('galadriel', 3, 1), at('gimli', 2, 3), at('boromir', 4, 3), at('legolas', 5, 0)], B: [at('goblin', 2, 3), at('goblin', 3, 3), at('goblin', 4, 3), at('goblin', 3, 1)] },
+    takes: [
+      {
+        name: 'Phial light',
+        idea: 'Crystal notes come faster and faster through the wind-up, and burst into a bright E major chord and a flash of air.',
+        cast: [...[0, 0.16, 0.28, 0.37, 0.44, 0.5, 0.55].map((t, i) => T('sine', note(['E6', 'B6', 'G#6', 'E7', 'B6', 'E7', 'G#7'][i] ?? 'E6'), null, t, 0.003, 0.2, 4 + i * 0.6)), N(8000, null, 1, 0, 0.55, 0.05, 4)],
+        impact: () => [...bell('E5', 0, 9, 1.6), ...bell('B5', 0.01, 8, 1.5), ...bell('E6', 0.02, 7, 1.4), ...bell('G#6', 0.03, 6, 1.3), N(9000, 4000, 1, 0, 0.005, 0.7, 12), T('sine', 82, 41, 0, 0.003, 0.5, 20)],
+      },
+      {
+        name: 'Mirror water',
+        idea: 'Drops falling into still water through the wind-up, then a wide calm wash and a ping of glass.',
+        cast: [0.05, 0.22, 0.36, 0.48].map((t, i) => T('sine', [1400, 1100, 1250, 950][i] ?? 1000, ([1400, 1100, 1250, 950][i] ?? 1000) * 0.6, t, 0.002, 0.12, 8)),
+        impact: () => [T('triangle', note('E4'), null, 0, 0.08, 1.6, 8), T('triangle', note('B4'), null, 0, 0.08, 1.5, 7), T('sine', note('G#5'), null, 0, 0.08, 1.4, 5), T('sine', 3320, null, 0.02, 0.002, 0.8, 6), N(2500, null, 1.5, 0, 0.15, 1, 6)],
+      },
+      {
+        name: 'Terrible and fair',
+        idea: 'Beauty with a threat in it: a pure rising tone, then a bright chord over a dark low drone and a clashing shimmer.',
+        cast: [T('sine', 660, 1320, 0, 0.5, 0.15, 8), T('sawtooth', note('D2'), null, 0.2, 0.35, 0.1, 6, 300)],
+        impact: () => [...bell('D5', 0, 8, 1.4), ...bell('A5', 0.01, 7, 1.3), ...bell('F#6', 0.02, 6, 1.2), T('sawtooth', note('D2'), null, 0, 0.05, 1.5, 10, 350), T('sine', note('G#6'), null, 0.1, 0.1, 1, 3), N(6000, null, 2, 0, 0.1, 0.9, 5)],
+      },
+      {
+        name: 'Choir of Lórien',
+        idea: 'High voices gather on an E major chord and open out as the light goes out from her.',
+        cast: ['E5', 'G#5', 'B5'].map((n) => T('triangle', note(n), null, 0, 0.55, 0.1, 6)),
+        impact: () => [...['E5', 'G#5', 'B5', 'E6'].map((n, i) => T('triangle', note(n), null, 0, 0.03, 1.6, [9, 8, 8, 6][i] ?? 6)), N(7000, null, 1, 0, 0.2, 1, 5)],
+      },
+      {
+        name: 'Starlight pulse',
+        idea: 'Short and clear: one pulse outwards, a rush of air and a rising zing, and a spark for each enemy struck.',
+        cast: [T('sine', 1500, null, 0.3, 0.25, 0.05, 4)],
+        impact: () => [N(2000, 8000, 0.8, 0, 0.005, 0.5, 14), T('sine', 1500, 3000, 0, 0.005, 0.35, 9), ...[0.05, 0.09, 0.14, 0.18].map((t) => T('sine', 4186, null, t, 0.001, 0.1, 5))],
+      },
+    ],
+  },
+  {
+    id: 'witch-king',
+    colour: '#9ae06a',
+    does: 'Rides to the enemy with the most health and strikes every enemy beside him: magic damage, and slowed by 30% for 3 s.',
+    chips: ['5-cost', 'wind-up 0.35 s', 'dash', 'area, slow'],
+    teams: { A: [at('witch-king', 3, 2), at('gimli', 3, 3)], B: [at('goblin', 3, 3), at('cave-troll', 3, 1), at('goblin', 2, 1), at('goblin', 4, 1)] },
+    takes: [
+      {
+        name: 'Nazgûl shriek',
+        idea: 'A rising shriek through the wind-up, a dark rush as he rides, and a heavy mace blow with a sickly, out-of-tune ring.',
+        cast: [T('sawtooth', 1400, 2200, 0, 0.1, 0.3, 7, 3200), N(3000, 4500, 3, 0, 0.1, 0.3, 8)],
+        release: (_k, t) => [N(400, 900, 1, 0, 0.05, Math.max(t, 0.1), 10)],
+        impact: () => [T('sine', 90, 35, 0, 0.003, 0.4, 36), N(800, null, 0.7, 0, 0.001, 0.1, 22), T('sine', 330, null, 0.02, 0.01, 0.9, 6), T('sine', 349, null, 0.02, 0.01, 0.9, 6)],
+      },
+      {
+        name: 'Morgul cold',
+        idea: 'A hiss of cold wind as he rides, and on the blow a glassy cluster of close notes that hangs like frost.',
+        cast: [N(6000, 3000, 2, 0, 0.3, 0.1, 6)],
+        release: (_k, t) => [N(2500, 1500, 1.5, 0, 0.05, Math.max(t, 0.1), 8)],
+        impact: () => [T('sine', 1975, null, 0, 0.003, 1.2, 6), T('sine', 2093, null, 0, 0.003, 1.2, 6), T('sine', 2217, null, 0, 0.003, 1.1, 5), T('sine', 100, 40, 0, 0.003, 0.3, 28), N(1200, null, 0.8, 0, 0.001, 0.06, 16)],
+      },
+      {
+        name: 'Iron mace',
+        idea: 'All weight: two hoofbeats as he closes, then a crushing low blow, a clank of iron and a crunch.',
+        cast: [N(300, 700, 1, 0.1, 0.2, 0.05, 6)],
+        release: (_k, t) => [0, Math.max(t, 0.1) * 0.5].map((at2) => T('sine', 110, 55, at2, 0.002, 0.08, 18)),
+        impact: () => [T('sine', 70, 25, 0, 0.003, 0.6, 44), N(600, null, 0.6, 0, 0.001, 0.14, 30), T('sine', 640, null, 0, 0.002, 0.3, 8), T('sine', 1710, null, 0, 0.002, 0.2, 5), N(2500, null, 2, 0.04, 0.001, 0.06, 12)],
+      },
+      {
+        name: 'Black breath',
+        idea: 'A long, cold breath in through the wind-up, out on the blow, with a falling tone for the slow it leaves.',
+        cast: [N(300, 700, 2, 0, 0.3, 0.1, 12)],
+        release: (_k, t) => [N(500, 300, 2, 0, 0.05, Math.max(t, 0.1), 6)],
+        impact: () => [N(900, 200, 1, 0, 0.01, 0.8, 18), T('sine', 95, 40, 0, 0.003, 0.35, 32), T('sine', 400, 150, 0.05, 0.01, 0.9, 8)],
+      },
+      {
+        name: 'Fell voice',
+        idea: 'A diminished chord of low voices swells as he winds up; the blow lands with it cut short and a shriek trailing off.',
+        cast: [T('sawtooth', note('D2'), null, 0, 0.3, 0.1, 7, 600), T('sawtooth', note('F2'), null, 0, 0.3, 0.1, 6, 600), T('sawtooth', note('Ab2'), null, 0, 0.3, 0.1, 6, 600)],
+        release: (_k, t) => [N(600, null, 1, 0, 0.05, Math.max(t, 0.1), 6)],
+        impact: () => [T('sine', 85, 35, 0, 0.003, 0.4, 34), brass('D3', 0, 8, 0.4, 900), brass('Ab3', 0, 7, 0.4, 900), T('sawtooth', 2000, 1200, 0.08, 0.02, 0.6, 4, 3000)],
       },
     ],
   },

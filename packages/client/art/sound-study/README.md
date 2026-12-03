@@ -1,12 +1,12 @@
 # Ability-sound study
 
-What abilities could sound like, tried on five units whose abilities work differently, with five synthesized takes each, played over the game's own fight viewer. Fights are silent today (`docs/game-spec.md` section 12, Sound); this study is for choosing a direction before any of it goes into the game.
+What abilities could sound like, tried on units whose abilities work differently, five synthesized takes each, in rounds of five units, played over the game's own fight viewer. Fights are silent today (`docs/game-spec.md` section 12, Sound); this study is for choosing a direction before any of it goes into the game.
 
 Every take is built only from what the play page's interface sounds already use: the `Tone` of `src/sound.ts` (sine, triangle, square and sawtooth waves and band-passed noise, each with a pitch glide, an attack, a decay and an optional low-pass), so a chosen take can go into the game as data.
 
 ## Chosen
 
-On 3 December 2026, one take for each of the first five units, marked `chosen` in `takes.ts`:
+On 3 December 2026, one take for each unit of the first round, marked `chosen` in `takes.ts`. The second round, Boromir, Théoden, Gothmog, Galadriel and the Witch-king, has none chosen yet.
 
 | Unit | Ability | Take |
 |---|---|---|
@@ -18,13 +18,15 @@ On 3 December 2026, one take for each of the first five units, marked `chosen` i
 
 ## How it plays
 
-Each unit's cast is a short staged fight in the sim: its staging in `takes.ts`, with the caster set to full mana by hand so it casts on the first tick, and for Elrond two allies set to 45% of their Health so the heal has something to do. The view is the game's `FightScene` and `Playback`, so it shows the real models, clips, telegraphs, projectiles, impacts and numbers.
+Each unit's cast is a short staged fight in the sim: its staging in `takes.ts`, with the caster set to full mana by hand so it casts on the first tick, and for Elrond two allies set to 45% of their Health so the heal has something to do. Gothmog's summoned Orc grunts are loaded through `extraModels`. The view is the game's `FightScene` and `Playback`, so it shows the real models, clips, telegraphs, projectiles, impacts and numbers.
 
 A take has three parts, each timed from its own moment of the cast, read from the real `cast` event:
 
 - **cast**: from the cast, through the wind-up;
 - **release**: from each hit's release, `releaseTick` plus the aim's `hitGap` for each later hit of a multi-hit ability;
-- **impact**: from each hit's landing, the aims' `landTick`s, or for a delayed step (Frodo's strike) its delay after the release.
+- **impact**: from each hit's landing, the aims' `landTick`s; for a charge or dash (Théoden, the Witch-king), each blow of the ability's damage as the fight plays on, since a charge strikes each enemy as it reaches it; for a delayed step (Frodo's strike), its delay after the release.
+
+A release that leads to several impacts, a charge's, lasts until the last of them.
 
 The fight follows the audio clock, so what is seen and heard stay together. The fight view and the score under it stay in view beside the unit tabs and their takes, so a take plays over the whole cast while it is chosen; on a phone the view stays pinned at the top. The score draws the take's tones as pitch over time, with loudness as thickness.
 
@@ -35,9 +37,15 @@ The fight follows the audio clock, so what is seen and heard stay together. The 
 | Elrond | Healer of Rivendell | a heal and a buff on two allies |
 | Frodo | Slip away | untargetable for 2 s, then a delayed strike |
 | Saruman | Fire of Orthanc | a lob onto an area |
+| Boromir | Horn of Gondor | buffs on allies around him, and a shield |
+| Théoden | Forth Eorlingas! | a charge through a line, striking each enemy it reaches |
+| Gothmog | Unleash the Orcs | two summons, and a buff on Orcs around him |
+| Galadriel | Light of the Eldar | a shield on every ally, and damage around her |
+| Witch-king | Morgul mace | a dash to the enemy with the most Health, and a blow round him |
 
 ## Files
 
-- `index.html`, `study.ts`: the page. In `pnpm dev`, open `/art/sound-study/index.html`. Up and down play the take above or below, left and right go from unit to unit, and Space plays the take again. Picks start at the chosen takes and are kept in the browser. `window.study.at(unit, seconds)` shows a unit's staged fight that far in, without sound, for stills.
-- `takes.ts`: the five units, their stagings and their takes.
+- `index.html`, `study.ts`: the page. In `pnpm dev`, open `/art/sound-study/index.html`. Up and down play the take above or below, left and right go from unit to unit, and Space plays the take again. Picks start at the chosen takes and are kept in the browser; the page opens on the first unit with none chosen. `window.study.at(unit, seconds)` shows a unit's staged fight that far in, without sound, for stills.
+- `takes.ts`: the units, their stagings and their takes.
+- `staging.ts`: a unit's staged fight, and its timing read from the `cast` event; no DOM, so a script can check a staging.
 - `build.mjs <out dir>`: builds the page to stand alone, with only the models its stagings use and the arena. Where a host serves the models from elsewhere, an `assets.json` beside the page maps each one's path, such as `models/gandalf.glb`, to its URL.

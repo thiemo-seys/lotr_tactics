@@ -7,66 +7,19 @@
 // Not part of the game: the fights here are staged by setting a unit's mana by hand.
 
 import * as THREE from 'three';
-import { TICKS_PER_SECOND, UNITS, createCombat, type CastEvent, type Combat, type UnitState } from '@lotr-tactics/sim';
+import { TICKS_PER_SECOND, UNITS } from '@lotr-tactics/sim';
 import { Playback } from '../../src/playback.js';
 import { FightScene } from '../../src/scene.js';
 import type { Tone } from '../../src/sound.js';
 import '../../src/style.css';
-import { STUDY, type StudyUnit, type Take } from './takes.js';
+import { stage, timing } from './staging.js';
+import { STUDY, type Take } from './takes.js';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 /** Real time before the staged fight starts moving, so the cast isn't the first thing drawn. */
 const LEAD = 0.35;
 /** How long the view runs on after the sound has died away. */
 const TAIL = 1.5;
-
-// ---------------------------------------------------------------------------------------------
-// Staging and timing
-
-type Writable = { -readonly [K in keyof UnitState]: UnitState[K] };
-
-/** The unit's staged fight: created, with its caster at full mana and any hurt allies hurt. */
-function stage(u: StudyUnit): { combat: Combat; caster: number } {
-  const combat = createCombat({ seed: 1, stage: 2, teams: u.teams });
-  const units = combat.state.units as unknown as Writable[];
-  const caster = units.find((x) => x.team === 'A' && x.unitId === u.id);
-  if (caster === undefined) throw new Error(`No ${u.id} in the staging`);
-  caster.mana = caster.base.maxMana;
-  for (const x of units) if (x.team === 'A' && u.hurt?.units.includes(x.unitId as never) === true) x.health = Math.round((x.stats.maxHealth * u.hurt.pct) / 100);
-  return { combat, caster: caster.id };
-}
-
-/** When each part of the cast happens, in seconds from the fight's start. */
-interface Timing {
-  readonly cast: number;
-  readonly releases: readonly number[];
-  readonly impacts: readonly number[];
-}
-
-/** Runs the staged fight to the caster's first cast and reads its timing from the event. */
-function timing(u: StudyUnit): Timing {
-  const { combat, caster } = stage(u);
-  let cast: CastEvent | undefined;
-  while (cast === undefined && !combat.isOver() && combat.tick < 60) {
-    cast = combat.step().find((e): e is CastEvent => e.type === 'cast' && e.unit === caster);
-  }
-  if (cast === undefined) throw new Error(`${u.id} didn't cast`);
-  const s = (tick: number) => tick / TICKS_PER_SECOND;
-  const delays = UNITS[u.id].ability.steps.flatMap((step) => ('delaySeconds' in step ? [step.delaySeconds] : []));
-  const enemy = cast.aims.filter((a) => a.side === 'enemy');
-  // What lands on enemies; a heal's on allies; Frodo's strike is a delayed step, which has no aim.
-  const aims = enemy.length > 0 ? enemy : delays.length > 0 ? [] : cast.aims;
-  const hits = Math.max(1, ...aims.map((a) => a.hits));
-  const gap = Math.max(0, ...aims.map((a) => a.hitGap));
-  const releases = Array.from({ length: hits }, (_, k) => s(cast.releaseTick + k * gap));
-  const impacts = new Set<number>();
-  for (const aim of aims) {
-    const lands = [...aim.units.map((x) => x.landTick), ...aim.hexes.map((x) => x.landTick)];
-    if (lands.length > 0) for (let k = 0; k < aim.hits; k++) impacts.add(Math.min(...lands) + k * aim.hitGap);
-  }
-  for (const d of delays) impacts.add(cast.releaseTick + Math.round(d * TICKS_PER_SECOND));
-  return { cast: s(cast.tick), releases, impacts: [...impacts].sort((a, b) => a - b).map(s) };
-}
 
 const TIMINGS = STUDY.map(timing);
 
@@ -88,7 +41,8 @@ function build(i: number, take: Take): Built {
   const rel = t.releases.map((r) => r - t.cast);
   const imp = t.impacts.map((x) => x - t.cast);
   const tones: Tone[] = [...take.cast];
-  rel.forEach((r, k) => take.release !== undefined && tones.push(...shift(take.release(k, (imp[k] ?? r) - r), r)));
+  // A hit's release lasts to its impact; a single release with several impacts, a charge's, to the last.
+  rel.forEach((r, k) => take.release !== undefined && tones.push(...shift(take.release(k, ((rel.length === 1 ? imp.at(-1) : imp[k]) ?? r) - r), r)));
   imp.forEach((x, k) => tones.push(...shift(take.impact(k), x)));
   const first = imp[0] ?? 0;
   const strike = rel[0] === first;
@@ -228,7 +182,9 @@ try {
 } catch {
   // Picks last only as long as the page.
 }
-let cur = { u: 0, k: picks[STUDY[0]!.id] ?? 0 };
+// The page opens on the first unit with no take chosen yet.
+const FIRST = Math.max(0, STUDY.findIndex((u) => u.chosen === undefined));
+let cur = { u: FIRST, k: picks[STUDY[FIRST]!.id] ?? 0 };
 
 const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z" fill="currentColor"/></svg>';
 
@@ -394,7 +350,7 @@ $('copy').addEventListener('click', () => {
   const u = STUDY[cur.u]!;
   const take = u.takes[cur.k]!;
   const t = TIMINGS[cur.u]!;
-  const travel = (t.impacts[0] ?? 0) - (t.releases[0] ?? 0);
+  const travel = ((t.releases.length === 1 ? t.impacts.at(-1) : t.impacts[0]) ?? 0) - (t.releases[0] ?? 0);
   const parts = [`// ${UNITS[u.id].name}, ${UNITS[u.id].ability.name}: ${take.name}. Each part is timed from its own moment of the cast.`, `cast: ${fmt(take.cast)}`];
   if (take.release !== undefined) parts.push(`release: ${fmt(take.release(0, travel))}`);
   parts.push(`impact: ${fmt(take.impact(0))}`);
@@ -419,7 +375,7 @@ document.addEventListener('keydown', (e) => {
 new ResizeObserver(() => drawAll()).observe($('panel'));
 renderUnit();
 drawAll();
-show(0);
+show(FIRST);
 // For checking the page in a headless browser: where the shown fight is, and its staging.
 // `at(unit, seconds)` shows a unit's staged fight that far in, silently, for stills.
 function at(ui: number, seconds: number): void {
