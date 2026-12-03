@@ -516,6 +516,7 @@ export const STUDY: readonly StudyUnit[] = [
 
   {
     id: 'pippin',
+    chosen: 4,
     colour: '#e8c890',
     does: 'Throws a stone that bounces from enemy to enemy, three in all, up to 3 hexes a hop.',
     chips: ['1-cost', 'wind-up 0.4 s', 'projectile', 'bounces'],
@@ -563,6 +564,7 @@ export const STUDY: readonly StudyUnit[] = [
   },
   {
     id: 'lurtz',
+    chosen: 0,
     colour: '#ff7a3c',
     does: 'Looses an arrow that flies through its target to the edge of the board, striking every enemy on the line.',
     chips: ['2-cost', 'wind-up 0.4 s', 'projectile', 'pierces a line'],
@@ -607,6 +609,7 @@ export const STUDY: readonly StudyUnit[] = [
   },
   {
     id: 'gollum',
+    chosen: 0,
     colour: '#f0c040',
     does: 'Bites and claws his target three times, healing himself by half the damage dealt.',
     chips: ['3-cost', 'wind-up 0.4 s', 'three hits', 'heals himself'],
@@ -647,6 +650,7 @@ export const STUDY: readonly StudyUnit[] = [
   },
   {
     id: 'aragorn',
+    chosen: 0,
     colour: '#cfe6ff',
     does: 'Strikes his target with Andúril, and allies within 2 hexes deal 25% more attack damage for 4 s.',
     chips: ['4-cost', 'wind-up 0.4 s', 'strike', 'buff allies'],
@@ -686,6 +690,7 @@ export const STUDY: readonly StudyUnit[] = [
   },
   {
     id: 'sauron',
+    chosen: 1,
     colour: '#ff5a1e',
     does: 'Sweeps his mace through a cone in front of him: damage, and a 1 s stun on everyone it strikes. A Large unit.',
     chips: ['5-cost', 'wind-up 0.5 s', 'cone', 'stun', 'Large'],

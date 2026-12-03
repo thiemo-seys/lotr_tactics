@@ -6,7 +6,7 @@ Every take is built only from what the play page's interface sounds already use:
 
 ## Chosen
 
-On 3 December 2026, one take for each unit of the first two rounds, marked `chosen` in `takes.ts`. The third round, Pippin, Lurtz, Gollum, Aragorn and Sauron, has none chosen yet.
+On 3 December 2026, one take for each unit of all three rounds, marked `chosen` in `takes.ts`.
 
 | Unit | Ability | Take |
 |---|---|---|
@@ -20,6 +20,11 @@ On 3 December 2026, one take for each unit of the first two rounds, marked `chos
 | Gothmog | Unleash the Orcs | War drums |
 | Galadriel | Light of the Eldar | Phial light |
 | Witch-king | Morgul mace | Iron mace |
+| Pippin | Stone toss | Sling whirr |
+| Lurtz | Piercing arrow | Uruk longbow |
+| Gollum | My precious | Gollum, gollum |
+| Aragorn | Andúril | Flame of the West |
+| Sauron | Sweep | The Eye |
 
 ## How it plays
 
