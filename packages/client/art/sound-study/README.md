@@ -6,7 +6,7 @@ Every take is built only from what the play page's interface sounds already use:
 
 ## Chosen
 
-On 3 December 2026, one take for each unit of the first round, marked `chosen` in `takes.ts`. The second round, Boromir, Théoden, Gothmog, Galadriel and the Witch-king, has none chosen yet.
+On 3 December 2026, one take for each unit of both rounds, marked `chosen` in `takes.ts`.
 
 | Unit | Ability | Take |
 |---|---|---|
@@ -15,6 +15,11 @@ On 3 December 2026, one take for each unit of the first round, marked `chosen` i
 | Elrond | Healer of Rivendell | Rivendell waters |
 | Frodo | Slip away | Ring slips on |
 | Saruman | Fire of Orthanc | Fireball arc |
+| Boromir | Horn of Gondor | Cloven horn |
+| Théoden | Forth Eorlingas! | Horns of the Mark |
+| Gothmog | Unleash the Orcs | War drums |
+| Galadriel | Light of the Eldar | Phial light |
+| Witch-king | Morgul mace | Iron mace |
 
 ## How it plays
 
@@ -45,7 +50,7 @@ The fight follows the audio clock, so what is seen and heard stay together. The 
 
 ## Files
 
-- `index.html`, `study.ts`: the page. In `pnpm dev`, open `/art/sound-study/index.html`. Up and down play the take above or below, left and right go from unit to unit, and Space plays the take again. Picks start at the chosen takes and are kept in the browser; the page opens on the first unit with none chosen. `window.study.at(unit, seconds)` shows a unit's staged fight that far in, without sound, for stills.
+- `index.html`, `study.ts`: the page. In `pnpm dev`, open `/art/sound-study/index.html`. Up and down play the take above or below, left and right go from unit to unit, and Space plays the take again. Picks start at the chosen takes and are kept in the browser; the page opens on the first unit with none chosen, or on the first unit once all have one. `window.study.at(unit, seconds)` shows a unit's staged fight that far in, without sound, for stills.
 - `takes.ts`: the units, their stagings and their takes.
 - `staging.ts`: a unit's staged fight, and its timing read from the `cast` event; no DOM, so a script can check a staging.
 - `build.mjs <out dir>`: builds the page to stand alone, with only the models its stagings use and the arena. Where a host serves the models from elsewhere, an `assets.json` beside the page maps each one's path, such as `models/gandalf.glb`, to its URL.

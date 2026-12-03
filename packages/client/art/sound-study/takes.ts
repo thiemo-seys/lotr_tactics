@@ -303,6 +303,7 @@ export const STUDY: readonly StudyUnit[] = [
 
   {
     id: 'boromir',
+    chosen: 4,
     colour: '#ffc94d',
     does: 'Sounds the horn: armor and magic resist up by 25 for 5 s for allies within 2 hexes, and a shield for himself.',
     chips: ['3-cost', 'wind-up 0.4 s', 'buff allies', 'shield'],
@@ -342,6 +343,7 @@ export const STUDY: readonly StudyUnit[] = [
   },
   {
     id: 'theoden',
+    chosen: 2,
     colour: '#ffd34d',
     does: 'Charges through the 3 hexes in a line through his target, striking and stunning for 1 s each enemy he reaches.',
     chips: ['4-cost', 'wind-up 0.35 s', 'charge', 'stun'],
@@ -386,6 +388,7 @@ export const STUDY: readonly StudyUnit[] = [
   },
   {
     id: 'gothmog',
+    chosen: 0,
     colour: '#e06a2a',
     does: 'Summons two Orc grunts beside him, then raises the attack damage of the Orcs within 2 hexes by 25% for 5 s.',
     chips: ['4-cost', 'wind-up 0.4 s', 'summon 2', 'buff Orcs'],
@@ -426,6 +429,7 @@ export const STUDY: readonly StudyUnit[] = [
   },
   {
     id: 'galadriel',
+    chosen: 0,
     colour: '#e8f4ff',
     does: 'Shields every ally for 50, and deals magic damage to every enemy within 3 hexes.',
     chips: ['5-cost', 'wind-up 0.6 s', 'shield all', 'area'],
@@ -465,6 +469,7 @@ export const STUDY: readonly StudyUnit[] = [
   },
   {
     id: 'witch-king',
+    chosen: 2,
     colour: '#9ae06a',
     does: 'Rides to the enemy with the most health and strikes every enemy beside him: magic damage, and slowed by 30% for 3 s.',
     chips: ['5-cost', 'wind-up 0.35 s', 'dash', 'area, slow'],
