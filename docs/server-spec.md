@@ -161,6 +161,7 @@ interface StepView {
 type PublicPlayer = Omit<PlayerView, 'shop' | 'shopLocked' | 'xp' | 'giftOffer' | 'giftRerolled'>;
 ```
 
+- The forge of Erebor's heat, `PlayerView.forgeHeat` (`game-spec.md` section 5), is a player field everyone sees: `PublicPlayer` passes it on as it is, so the trait tracker can show it on another player's board.
 - A round is sent as a `RoundRecord`. This is a `RoundReport` whose fight results leave out their events, which are long and can be replayed from the input. A client replays a fight with `createCombat(fight.input)`.
 - `ms` counts from when the message was sent, so clients don't need clocks that agree with the server.
 

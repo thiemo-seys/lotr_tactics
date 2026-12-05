@@ -64,6 +64,7 @@ These are not in `design.md` yet. They were chosen to remove ambiguity and can b
 | Gift units with no room | Wait for room, like a Council unit (7.2) |
 | Rings of Power at a Council | On the last two options that don't bring the One Ring |
 | An eliminated player's Rings of Power | Back to the supply, while their other items are lost |
+| The forge of Erebor's components | Drawn after every player's PvE loot, for each player above 0 HP in seat order (9.9) |
 
 ---
 
@@ -107,7 +108,7 @@ packages/sim/scripts/
 - The game is a function of its config and the ordered list of calls made on it. Replaying the same calls gives the same game, so a server can be authoritative and a client can follow along.
 - Randomness comes from seeded generators, each with its own stream so that one choice can't shift another:
   - each player's **shop generator**, used only for that player's shop rolls, so one player's rerolls don't change what another player's shop rolls;
-  - the **game generator**, for the starting kits, matchmaking, fight seeds, Council options, their Rings of Power and pick order, loot, automatic Council picks and ties for final places;
+  - the **game generator**, for the starting kits, matchmaking, fight seeds, Council options, their Rings of Power and pick order, loot, the forge of Erebor's components, automatic Council picks and ties for final places;
   - each player's **Gift generator**, for that player's Gift offers, rerolls, automatic picks and the random rewards of their Gifts.
 - Each stream's seed is `deriveSeed(seed, stream)`, a fixed integer hash of the game seed and the stream number: 0 for the game generator, 1 + seat for shop generators, 20 + seat for Gift generators. Bots use streams from 100 upwards for their own choices.
 - A fight's seed is a 32-bit integer drawn from the game generator.
@@ -128,6 +129,7 @@ Each player has:
 - **Items:** the items they hold that aren't on a unit, in the order they got them, with an item combined from two of them in the place of the one it was combined into (7.7): components, combined items and Rings of Power.
 - **Gifts:** the Gifts they have picked, in order; their current Gift offer, if any, and whether they have rerolled it; and the free rerolls left this round (section 9.10).
 - **Recent opponents:** the last 3 players they fought, for matchmaking.
+- **Heat** (`forgeHeat`): the forge of Erebor's heat (`design.md` section 4), from 0, a whole number. It rises at the start of the player's own fight while their Dwarf trait is active (9.4) and is spent 4 at a time on components (9.9); nothing else changes it. Everyone sees it (`server-spec.md` section 6).
 - **Final place** (`placement`): set when they are eliminated or win.
 
 An owned unit is a unit id, a star level, a game-wide numeric id and the items it holds (section 7.7). The numeric id lets a client follow a unit as it moves or merges.
@@ -271,11 +273,11 @@ During planning, living players act in any order: buy, sell, reroll, buy XP, loc
 
 ### 9.4 Fights
 
-1. Every living player's board is filled from the bench (7.6). Then a Ring without a bearer equips itself (9.11).
+1. Every living player's board is filled from the bench (7.6). Then a Ring without a bearer equips itself (9.11). Then the **forge of Erebor:** every living player in seat order whose Dwarf trait is active, counted as fights count it (`teamTraitCounts` and `traitLevelsOf` on their board's units and their Gifts, `sim-spec.md` section 12.2, so crests count), gains its heat: 1 at the first breakpoint, 2 at the second (`data/traits.ts`). Each living player has one fight of their own each PvP or PvE round, so this is once a round; a ghost of their board raises nothing. It draws nothing from any generator.
 2. **PvE round:** each living player fights the round's monsters. The player is team A.
 3. **PvP round:** players are paired (9.5). In each pair the first player is team A.
 4. Fights run in pairing order with `simulateCombat`. Each gets a new seed from the game generator, and the current stage as its stage. Units carry their items, and each team its Gifts; a ghost carries copies of its owner's. While a player holds the One Ring, every fight gets its Corruption as `oneRingCorruption`, for the Nine (9.12).
-5. The results apply at once (9.9): damage, streaks, the One Ring, recent opponents. Two parts are worked out now, with every draw in the same order as before, but held back until the fight phase ends: the gold and items the fights earn, win and streak gold (8.2), PvE loot (9.7) and the Seven's gold (9.12); and who is knocked out, in what order and to which places (9.9, step 6), which the round's report gives.
+5. The results apply at once (9.9): damage, streaks, the One Ring, recent opponents. Two parts are worked out now, with every draw in the same order as before, but held back until the fight phase ends: the gold and items the fights earn, win and streak gold (8.2), PvE loot (9.7), the forge's components (9.9) and the Seven's gold (9.12); and who is knocked out, in what order and to which places (9.9, step 6), which the round's report gives.
 6. **Fight phase:** the game stays in the round, in phase `fight`, until the driver advances it. Every player still in, including players the fights knocked out, may buy, reroll, buy XP, lock, combine components, and move, sell and give items to units on the bench, between bench slots only. A move, sale or item that touches a board place fails with "Units on the board are fighting."; a Gift pick or reroll, giving the One Ring and Mount Doom fail with "Wait for the fights to finish.". Copies on the bench merge at once; a purchase that would merge with a board copy goes to the bench and waits (7.2). When the driver advances, the waiting merges are made (7.3), then the held gold and items are paid, then the knocked-out players are placed, losing anything they bought in the meantime to the pool (9.9, steps 6 and 7), then the next round starts (9.2), unless the game is over. A game that the fights end has its fight phase too, and is over once it ends.
 
 ### 9.5 Matchmaking
@@ -305,7 +307,7 @@ During planning, living players act in any order: buy, sell, reroll, buy XP, loc
 
 ### 9.7 PvE rounds
 
-- Each PvE round has a fixed board of monsters (`data/pve.ts`). Monsters are units for the sim with no traits and no cost (9.8).
+- Each PvE round has a fixed board of monsters (`data/pve.ts`). Monsters are units for the sim with no traits. They have no shop cost: their only cost is the one their abilities scale by (9.8).
 - **Loot:** every living player gets the round's loot, whether they win or lose. Components are drawn evenly from the six with the game generator.
 
   | Round | Monsters | Loot |
@@ -334,7 +336,7 @@ During planning, living players act in any order: buy, sell, reroll, buy XP, loc
 | The Balrog | yes | 6000 | 180 | 0.70 | 2 | 60 | 60 | 0 / 70 |
 
 - **The Balrog** gains 25% Health and Attack Damage for each stage after 6.
-- Abilities use the building blocks of `sim-spec.md` section 10, with a wind-up and delivery as units' have (`sim-spec.md` section 7.6). Their values scale like a unit of the given cost:
+- Abilities use the building blocks of `sim-spec.md` section 10, with a wind-up and delivery as units' have (`sim-spec.md` section 7.6). Their values scale like a unit of the given cost, which nothing else reads, the Nazgûl's prey included (`sim-spec.md` section 12.3):
 
   | Monster | Cost for scaling | Ability |
   |---|---|---|
@@ -352,7 +354,7 @@ After all the round's fights:
 
 1. **PvP:** fight gold and streaks (8.2) for both players. A ghost fight does this for the real player only.
 2. **Damage:** a player who loses a fight, or draws one, takes stage damage plus 1, 2 or 3 for each surviving enemy unit at 1★, 2★ or 3★ (`design.md` section 9). Stage damage at stage 1 is 0. In a PvP draw both players take damage. A ghost owner takes none.
-3. **Loot** on PvE rounds (9.7), then **the Seven's gold** (9.12), for players above 0 HP.
+3. **Loot** on PvE rounds (9.7), then **the forge's components**, then **the Seven's gold** (9.12), for players above 0 HP. For the forge, each such player in seat order, while their heat is at least 4, spends 4 heat and gets a component, drawn evenly from the six with the game generator after every player's loot. The components are held with the round's other items and paid when the fight phase ends (9.4, step 6). A player at 0 HP or below, knocked out, draws none. The draw is new in the game generator's stream: no fight seed moves, as the round's fights have already drawn theirs, but games with Dwarves play out differently from that round on.
 4. **The One Ring:** Hobbit fights, then stealing (9.11).
 5. **Recent opponents** (9.5).
 6. **Eliminations:** every player at 0 HP or below is eliminated, in the order and places settled now, when the fight phase ends (9.4). Their bench, board, waiting units and shop go back to the pool, their Rings of Power to the supply (9.12), and their other items are lost. They take the lowest places still free, ordered by higher HP after the damage, then higher HP before it, then a seeded draw. A Ring they held waits for the next Council (9.11).
@@ -486,12 +488,13 @@ function createGame(config: GameConfig): Game;   // throws on an invalid config
   - **Buying:** prefer units that complete a pair or a merge, then units of the bot's two focus traits, then higher costs.
   - **Rolling:** at the target level from stage 4, or when below 40 HP, reroll with the gold above a lower floor.
   - **Selling:** when the bench is full, sell the least useful unit that isn't part of a pair.
-  - **Board:** the strongest units up to the level, by cost and star. Guardians at the front, Riders, Captains and Burglars behind them, Archers and Sorcerers at the back.
-- **Focus traits:** chosen at 2-1 from the units the bot owns, with a seeded preference so bots in one lobby play different comps.
+  - **Board:** the strongest units up to the level, by cost and star, placed by stat template and Range (`design.md` section 5): Tanks and Bruisers at the front, Fighters and Skirmishers behind them, units with Range 3 or 4 at the back. A Captain stands in the file it should lead (`design.md` section 4): a melee Captain in front of the bot's attacker (Items below), a ranged Captain behind its front line.
+  - **Guarding the prey:** while another living player's board has the Nazgûl trait active, the bot keeps the unit that would be the prey (`preyOf`, `sim-spec.md` section 14) out of its front row, behind a frontliner, where it can.
+- **Focus traits:** chosen at the start of each stage from stage 2 on (`BOT.focusFromStage`), from the units the bot owns, with a seeded preference so bots in one lobby play different comps. Dwarf is worth more to a bot the earlier in the game it can start it, for the forge of Erebor's heat, and heat already in the forge argues for keeping it.
 - **Items:** after arranging its board, the bot gives each of its items, in order, to a board unit by the item's role:
-  - Blades and Bows to its **attacker**: the strongest board unit that isn't a Guardian or a Sorcerer.
-  - Staffs to its **caster**: the strongest Sorcerer, otherwise the attacker.
-  - Mail, Cloaks and Lembas to its **tank**: the strongest Guardian, otherwise the strongest unit in the front row.
+  - Blades and Bows to its **attacker**: the strongest board unit that isn't on a Tank, Caster or Support template.
+  - Staffs to its **caster**: the strongest Caster or Support, otherwise the attacker.
+  - Mail, Cloaks and Lembas to its **tank**: the strongest Tank, otherwise the strongest unit in the front row.
   - A combined item has the role of its first component, in the order Blade, Bow, Mail, Cloak, Lembas, Staff.
   - If that unit can't take the item, the next strongest board unit that can; if none can, the bot keeps it.
 - **Council:** the option that completes a pair or merge, then one of its focus traits, then the highest cost. A Ring of Power adds 40 to an option's score.
@@ -516,6 +519,8 @@ The play page, `play.html` in `packages/client`, next to the fight viewer (`view
     - and the person's items, in a tray sunk into the leather, as large chips (`viewer-spec.md` section 2, Item art), two rows of them before it scrolls.
     - While a unit that can be sold is dragged, the bar's stitching turns to brass and a parchment tag offers the sale, turning to gold wax over the bar (Drag and drop, below). The bar works in planning and while the person's fight and its results are on screen, until the next match step (9.4). In a Council the bar keeps its place, empty, so the board's view keeps its size.
   - **Trait tracker:** on the left, every trait on the board on screen as fights count them, the person's or the one they are looking at (below), from the sim's `teamTraitCounts` and `traitLevelsOf` (`sim-spec.md` section 12.2), so crest Gifts and the Nine's Nazgûl count. Each trait shows its icon, name, how many count, and its breakpoints with the one reached marked. Active traits come first, coloured by trait level: bronze, then silver, gold at the top breakpoint, and a look of their own for the one-unit traits. The rest are greyed. Hovering a trait says what it does at each breakpoint, from the trait data, and shows every unit with the trait, by cost then name, then for the Nazgûl the player's other units wearing a Ring of the Nine, marked with the ring, framed by cost: lit when a copy is on that board, dimmer when copies are only on the bench, greyed when none are owned, with a star badge per copy owned, at its star level.
+    - **The forge's heat:** the Dwarf trait shows the forge of Erebor's heat towards its next component, such as 3 of 4, set apart from the trait's count, from that board's player (`forgeHeat`, section 5): the person's, or the player they are looking at. It shows on the Dwarf row whenever the tracker lists it, active or not, since the heat is kept.
+    - **The prey:** on another player's board in planning, with their Nazgûl trait active, the trait's tooltip names the person's unit their Nazgûl would hunt, from the sim's `preyOf` on the person's board and Gifts (`sim-spec.md` section 14), or says there is none. It is the prey as things stand; the One Ring equipping itself before the fights can change it.
   - **Tooltips:** items, the One Ring, Rings of Power, Gifts, traits, unit cards and buttons show a card when hovered or focused: name, recipe, stats and effect from the data, or what a button does and why it can't be used now. Tooltips, captions and other helper text don't say how to use the page or repeat what is already on screen, or what the person can read off it at a glance, such as their place by HP from the players list or the gold to the next step of interest from the steps: they give what isn't shown, and why something can't be done. A line that only restates its tile, or tells the person something obvious, is left out, and an element with nothing to add has no tooltip. A unit's card is the exception: it is the same whole card wherever it shows (`viewer-spec.md` section 4, Unit cards), so it names the unit, its cost, traits and items even where the shop card or the unit's label shows them too. The level and Buy XP show the shop odds by cost, as the shop rolls them with any Mirror of Galadriel, for the level now and the next level when its odds differ, marking which go up or down. The HUD's stats give what their tiles don't:
     - gold: the gold the next round brings, by kind in the order it is paid: the fight's gold while this round's fight is still to be paid (win and streak gold in PvP, loot in PvE, the Seven's gold on the board as the game fills it from the bench before the fight (7.6), in both), then the next round's interest, on the gold held with the fight's gold in (`interestOn`), and its base income (8.1), with the total. A PvP round has a column for a win and one for a loss, since a draw counts as a loss and win gold can reach another step of interest. Once the person's fight is decided on screen, in its results or while waiting after them, and until the fight step ends and pays it, the fight's gold comes from the round's report (`RoundGold`) in one column, since the view's streak already counts the fight; while the fight plays, the columns stay, so the tip doesn't give its outcome away. A person who is out, or whom the fight on show knocks out, has no gold tooltip, since nothing more comes; When a Council comes next, or the round leaves one player or none so that there is no next round (as the results work it out), there is no interest or base income, and the tip says so. Under it, the interest steps, one for each 10 gold up to the cap (more with a Treasure of Erebor), those the gold held reaches marked;
     - the streak: the streak gold steps (8.2), those it reaches marked, and the streak gold its next result in a row brings;
@@ -525,6 +530,7 @@ The play page, `play.html` in `packages/client`, next to the fight viewer (`view
   - **Units:** hovering one of the units on the board or bench on screen, the person's or another player's, shows its card: its star level, traits with how many of its owner's board count towards them, stats at its star level with its items, before traits, its items, its ability with its mana and what it does at that star level, and the One Ring if it bears it; its items are on its label too. In a fight, the card shows the unit as it is now (`viewer-spec.md` section 4).
 - **Drag and drop** moves units between the bench and the board, swapping with a unit already there; dropping a unit on the shop bar sells it. Dragging one of the person's items onto a unit gives it to that unit, and dragging a component onto another of their components combines the two (7.7). While the fights play, only units on the bench can be picked up and given items, and a drop on the board is marked red with the rules' reason. A drag ends when planning or the fight step does.
   - While a unit is dragged, a marker on the board or bench shows where it would go, in gold if `checkAction` allows the move and in red, with its reason by the pointer, if not.
+  - While a Captain is dragged over the board, or the pointer is on a Captain on the board on screen, its file lights (`viewer-spec.md` section 5, The Captain's file).
   - From the moment a unit that `checkAction` lets the person sell is picked up, the shop bar is framed in brass, its contents dim, and a parchment tag in its middle reads "Sell" and the unit's name with the gold it sells for (7.5, the sim's `sellPrice`). Over the bar, where dropping sells it, the tag turns to gold wax and the bar glows, with the same words. The shop stays readable under the frame.
   - While an item or the Ring is dragged, the unit it would go to is marked; if it can't go there, the dragged chip says why. Over another of the person's items, that item is marked, in gold if the two combine and in red if not, with the reason on the chip. Wherever a dragged component would combine, over another component or over a unit that holds a lone component, a card of the item it would make shows over the pointer, as its tooltip would.
   - The pointer is a hand over the person's units, and grabs while dragging.
@@ -626,6 +632,11 @@ The play page, `play.html` in `packages/client`, next to the fight viewer (`view
 - Corruption by round, every other round for Hobbits; Consumed at 10; equipping itself; giving and moving it; selling and merging the bearer.
 - Hobbit fights, destroying it and its reward, stealing by a surviving Gollum, and the holder's elimination.
 
+**The forge of Erebor**
+- Heat rises by 1 or 2 at the start of each round's fight with the Dwarf trait active at that level, crests included, in PvP and PvE rounds alike, never in a Council and never for a ghost of the player's board; never lost while the trait is inactive.
+- At 4 heat or more, 4 are spent for each component, drawn with the game generator after every player's loot, in seat order, only for players above 0 HP, and paid when the fight phase ends; a round with no forge components draws exactly as before.
+- `forgeHeat` is in every player's public view.
+
 **Rings of Power**
 - Two at each Council from 2-4, drawn from the supply, never on the One Ring's option; unpicked ones back to the supply.
 - One per unit, when given and when merging; the Seven's gold, double on a Dwarf; the One's Corruption in every fight while it is held.
@@ -649,4 +660,5 @@ The play page, `play.html` in `packages/client`, next to the fight viewer (`view
 
 **Bots and performance**
 - 8 bots finish a game. Every place from 1 to 8 is given out once, and games end around stage 6 on average.
+- Bots place Tanks and Bruisers at the front and units with Range 3 or 4 at the back, and give Staffs to a Caster or Support and Blades and Bows to a unit that isn't on a Tank, Caster or Support template.
 - A full 8-bot game takes under 2 seconds in Node.
