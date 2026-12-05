@@ -319,7 +319,7 @@ class GameImpl implements Game, GameState {
     for (const player of this.living()) {
       for (const auto of XP.automatic) if (auto.stage === this.stage && auto.round === this.round) player.reachLevel(auto.level);
       player.collectIncome(baseIncome(this.stage, this.round));
-      if (this.stage >= XP.perRoundFromStage) player.addXp(XP.perRound + player.giftXp());
+      if (this.stage >= XP.perRoundFromStage) player.addRoundXp(XP.perRound);
       player.startRound();
     }
     const refreshing = this.living().filter((p) => !p.shopLocked);

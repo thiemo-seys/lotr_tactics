@@ -50,6 +50,7 @@ function player(over: Partial<PlayerView>): PlayerView {
     items: [],
     tongs: 0,
     gifts: [],
+    giftRecords: [],
     giftOffer: null,
     giftRerolled: false,
     freeRerolls: 0,

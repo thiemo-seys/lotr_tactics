@@ -59,6 +59,7 @@ export function publicPlayer(p: PlayerView): PublicPlayer {
     items: [...p.items],
     tongs: p.tongs,
     gifts: [...p.gifts],
+    giftRecords: p.giftRecords.map((r) => ({ ...r, items: [...r.items], units: [...r.units] })),
     freeRerolls: p.freeRerolls,
     recentOpponents: [...p.recentOpponents],
     placement: p.placement,

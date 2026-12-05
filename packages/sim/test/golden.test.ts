@@ -127,14 +127,14 @@ describe('golden hashes', () => {
     };
     expect(hashes).toMatchInlineSnapshot(`
       {
-        "crests": "8302d71",
-        "gifts": "9b9db467",
-        "itemsAgainstTraits": "637d1e28",
-        "mirrors": "e3196550",
-        "monsters": "7df6881f",
-        "oneRing": "2f213a17",
-        "ringsOfPower": "19e536da",
-        "stackedItems": "a93b8637",
+        "crests": "4b668bd3",
+        "gifts": "573c2e70",
+        "itemsAgainstTraits": "14331549",
+        "mirrors": "3a104afe",
+        "monsters": "112d7107",
+        "oneRing": "1e1a58fa",
+        "ringsOfPower": "c971b3ff",
+        "stackedItems": "8ea06a17",
       }
     `);
   });

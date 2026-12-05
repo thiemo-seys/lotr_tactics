@@ -207,7 +207,7 @@ describe('statuses in a fight', () => {
   it('takes damage off shields first, earliest-expiring first, until they expire', () => {
     const fight = new Fight(DUEL);
     fight.addShield(0, 0, 100.4, 4);
-    expect(fight.events.at(-1)).toEqual({ type: 'shield', tick: 0, source: 0, target: 0, amount: 100, expiresTick: 120 });
+    expect(fight.events.at(-1)).toEqual({ type: 'shield', tick: 0, source: 0, target: 0, amount: 100, expiresTick: 120, gift: null });
     // A shield that rounds to 0 isn't added.
     const eventCount = fight.events.length;
     fight.addShield(0, 0, 0.4, 4);

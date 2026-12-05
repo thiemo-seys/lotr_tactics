@@ -54,6 +54,7 @@ These are not in `design.md` yet. They were chosen to remove ambiguity and can b
 | Dodge limit | Maximum 60% |
 | Orc grunts | Health 300 + 100 per stage after 1; Attack Damage 30 + 10 per stage after 1 |
 | Random generator | mulberry32 |
+| Mana Gifts' `gift` events | A Gift's mana reaches the team's units whose starting mana is below their max mana; with more than one mana Gift, each lists every such unit, whichever of them fills it to the cap. A Gift with stats and mana (Wisdom of the Istari) lists the units either reaches (section 12.5, Gift events) |
 
 ---
 
@@ -925,6 +926,10 @@ function simulateCombat(input: CombatInput): CombatResult;   // runs to the end
 // Trait counts and levels as a fight works them out (section 12.2), for showing a board's traits.
 function teamTraitCounts(units: { unitId: string; items: ItemId[] }[], gifts: GiftId[]): Partial<Record<TraitId, number>>;
 function traitLevelsOf(counts: Partial<Record<TraitId, number>>): Partial<Record<TraitId, number>>;   // 0 at a trait's first breakpoint
+
+// What a team's Gifts give as a fight works it out (section 12.5), for showing a board before a fight.
+function giftStatModifiers(gifts: GiftId[], row: number): StatModifiers;   // the stats they give a unit placed in `row`, own perspective (3 front, 0 back)
+function teamGiftAmpPct(gifts: GiftId[], units: { unitId: string; items: ItemId[] }[]): number;   // The Last Alliance and The Fellowship's damage amp for a board's units
 ```
 
 The client creates the same combat, plays tick 0's events from `events`, then calls `step()` once per tick, reading `state` for health and mana bars and using events for animations.

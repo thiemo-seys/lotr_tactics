@@ -1,7 +1,7 @@
 // The combat simulation: createCombat / step / result (docs/sim-spec.md sections 6, 13 and 14).
 
 import { ABILITIES, ATTACKS, MANA, MOVEMENT, TICKS_PER_SECOND } from '../data/rules.js';
-import { GIFTS, type GiftCombat, type GiftId } from '../data/gifts.js';
+import { GIFTS, type GiftId } from '../data/gifts.js';
 import { MAX_ITEMS, type ItemEffect, type ItemId } from '../data/items.js';
 import { RING } from '../data/ring.js';
 import { MONSTERS, type FighterId } from '../data/monsters.js';
@@ -23,7 +23,20 @@ import type { Star, Team } from '../types.js';
 import { dashHex, isHexSelector, lineDashHex, select, selectsAllies, standingOn, summonHex, type Selection } from './abilities.js';
 import { finalDamage, manaFromDamage, overtimePct, rollAttack } from './damage.js';
 import type { AimDelivery, CastAim, CombatEvent, DamageEvent, DashEvent, Outcome } from './events.js';
-import { HALF_ROWS, createSummon, createUnit, effectsOf, giftAmpPct, hasOrigin, isSummonId, isUnitId, teamSetup, type Unit } from './fighters.js';
+import {
+  HALF_ROWS,
+  createSummon,
+  createUnit,
+  effectsOf,
+  giftAmpPct,
+  giftReaches,
+  hasOrigin,
+  isSummonId,
+  isUnitId,
+  teamSetup,
+  type TeamGift,
+  type Unit,
+} from './fighters.js';
 import { isItemId, isRingOfPower } from './items.js';
 import { auraField, damageAmpPct, damageReductionPct, isCritImmune, isGripped, type AmpContext, type Auras } from './modifiers.js';
 import { MOVE_TICKS, planMove } from './movement.js';
@@ -255,7 +268,7 @@ export class Fight implements Combat {
   private readonly units: Unit[] = [];
   private readonly traits: Record<Team, TraitLevels> = { A: {}, B: {} };
   /** The fight effects of each team's Gifts (section 12.5). */
-  private readonly gifts: Record<Team, readonly GiftCombat[]> = { A: [], B: [] };
+  private readonly gifts: Record<Team, readonly TeamGift[]> = { A: [], B: [] };
   /** What each team's damage amps depend on beyond the source and the target, set at tick 0. */
   private readonly ampContexts = {} as Record<Team, AmpContext>;
   /** The One Ring's Corruption while a player holds it, for the Nine; 0 otherwise. */
@@ -323,6 +336,7 @@ export class Fight implements Combat {
   /** Tick 0 (section 6.2). */
   private start(input: CombatInput): void {
     // 1–2. Units, with their static trait, item and Gift bonuses and the Gondor front-row bonus.
+    const rows = new Map<Unit, number>();
     for (const team of TEAMS) {
       const placements = input.teams[team];
       const setup = teamSetup(placements, input.gifts?.[team] ?? []);
@@ -331,7 +345,9 @@ export class Fight implements Combat {
       const slots = startingSlots(placements);
       const bySlot = placements.map((p, i) => ({ p, slot: slots[i]! })).sort((a, b) => a.slot - b.slot);
       for (const { p, slot } of bySlot) {
-        this.addUnit(createUnit(p, { id: this.units.length, team, slot, stage: input.stage, setup, placements }));
+        const unit = createUnit(p, { id: this.units.length, team, slot, stage: input.stage, setup, placements });
+        rows.set(unit, p.row);
+        this.addUnit(unit);
       }
       this.ampContexts[team] = {
         traits: setup.traits,
@@ -339,6 +355,14 @@ export class Fight implements Combat {
         oneRingCorruption: this.oneRingCorruption,
         units: this.units,
       };
+    }
+    // The Gifts that gave units stats or mana, team A's first, each team's in the order of its
+    // Gifts. Events only (section 12.5, Gift events).
+    for (const team of TEAMS) {
+      for (const gift of this.gifts[team]) {
+        const reached = this.units.filter((u) => u.team === team && giftReaches(gift, rows.get(u)!, u.base));
+        if (reached.length > 0) this.giftEvent(team, gift.id, reached);
+      }
     }
 
     // 3. Guardian shields.
@@ -349,11 +373,17 @@ export class Fight implements Combat {
       }
     }
 
-    // 4. Gifts and items at combat start, unit by unit in slot order, team A's first. The unit's
-    // items act in the order it holds them, whatever their kind.
+    // 4. Gifts and items at combat start, unit by unit in slot order, team A's first, after the
+    // `gift` events of each team's Light of Valinor. The unit's items act in the order it holds
+    // them, whatever their kind.
+    for (const team of TEAMS) {
+      for (const gift of this.gifts[team]) {
+        if (gift.startShield !== undefined) this.giftEvent(team, gift.id, this.living(team));
+      }
+    }
     for (const unit of this.units) {
-      for (const { startShield } of this.gifts[unit.team]) {
-        if (startShield !== undefined) this.addShield(unit.id, unit.id, startShield.amount, startShield.seconds);
+      for (const { id, startShield } of this.gifts[unit.team]) {
+        if (startShield !== undefined) this.addShield(unit.id, unit.id, startShield.amount, startShield.seconds, id);
       }
       for (const state of unit.effects) {
         const { effect } = state;
@@ -408,13 +438,15 @@ export class Fight implements Combat {
       }
     }
 
-    // 9. Horn of Helm Hammerhand: every enemy is stunned, team A's Horn first. The team's first
-    // unit in slot order is the source.
+    // 9. Horn of Helm Hammerhand: every enemy is stunned, team A's Horn first, after its `gift`
+    // event. The team's first unit in slot order is the source.
     for (const team of TEAMS) {
       const source = this.living(team)[0];
-      for (const { stunEnemiesSeconds } of this.gifts[team]) {
+      for (const { id, stunEnemiesSeconds } of this.gifts[team]) {
         if (stunEnemiesSeconds === undefined || source === undefined) continue;
-        for (const enemy of this.living(enemyOf(team))) this.applyStatus(source.id, enemy.id, { kind: 'stun', seconds: stunEnemiesSeconds });
+        const enemies = this.living(enemyOf(team));
+        if (enemies.length > 0) this.giftEvent(team, id, enemies);
+        for (const enemy of enemies) this.applyStatus(source.id, enemy.id, { kind: 'stun', seconds: stunEnemiesSeconds });
       }
     }
 
@@ -489,8 +521,8 @@ export class Fight implements Combat {
         }
       }
       // Hands of the King.
-      for (const { regenPct } of this.gifts[unit.team]) {
-        if (regenPct !== undefined && !unit.summon) this.heal(unit, unit, (unit.stats.maxHealth * regenPct) / 100);
+      for (const { id, regenPct } of this.gifts[unit.team]) {
+        if (regenPct !== undefined && !unit.summon) this.heal(unit, unit, (unit.stats.maxHealth * regenPct) / 100, id);
       }
     }
   }
@@ -581,15 +613,18 @@ export class Fight implements Combat {
     this.refreshStats(target);
   }
 
-  /** Gives a unit a shield, rounded to a whole number (section 4). A shield of 0 isn't added. */
-  addShield(sourceId: number, targetId: number, amount: number, seconds: number): void {
+  /**
+   * Gives a unit a shield, rounded to a whole number (section 4). A shield of 0 isn't added. `gift`
+   * is the Gift that gives it, for its event (section 12.5, Gift events).
+   */
+  addShield(sourceId: number, targetId: number, amount: number, seconds: number, gift: GiftId | null = null): void {
     const target = this.units[targetId]!;
     const rounded = Math.round((amount * (100 - overtimeHealShieldCutPct(this.tick))) / 100);
     // "Mine!": the Ring's bearer takes no shields from others (section 12.6).
     if (!target.alive || rounded <= 0 || (isGripped(target) && sourceId !== targetId)) return;
     const expiresTick = this.tick + toTicks(seconds);
     target.statuses.addShield(rounded, expiresTick);
-    this.events.push({ type: 'shield', tick: this.tick, source: sourceId, target: targetId, amount: rounded, expiresTick });
+    this.events.push({ type: 'shield', tick: this.tick, source: sourceId, target: targetId, amount: rounded, expiresTick, gift });
   }
 
   /** On each full second of overtime, gives every living unit its larger Attack Speed bonus (section 6.1). */
@@ -1031,14 +1066,17 @@ export class Fight implements Combat {
     return this.dealDamage(caster, target, raw, effect.type, crit, 'ability');
   }
 
-  /** Heals a unit, rounded and capped at max Health (section 9.2). Emits nothing if no Health is restored. */
-  private heal(source: Unit, target: Unit, amount: number): void {
+  /**
+   * Heals a unit, rounded and capped at max Health (section 9.2). Emits nothing if no Health is
+   * restored. `gift` is the Gift that gives it, for its event (section 12.5, Gift events).
+   */
+  private heal(source: Unit, target: Unit, amount: number, gift: GiftId | null = null): void {
     if (!target.alive || (isGripped(target) && source !== target)) return;
     const received = (amount * (100 - overtimeHealShieldCutPct(this.tick))) / 100;
     const restored = Math.min(Math.round(received), target.stats.maxHealth - target.health);
     if (restored <= 0) return;
     target.health += restored;
-    this.events.push({ type: 'heal', tick: this.tick, source: source.id, target: target.id, amount: restored });
+    this.events.push({ type: 'heal', tick: this.tick, source: source.id, target: target.id, amount: restored, gift });
   }
 
   /**
@@ -1251,6 +1289,11 @@ export class Fight implements Combat {
 
   private targetableEnemies(unit: Unit): Unit[] {
     return this.living(enemyOf(unit.team)).filter(isTargetable);
+  }
+
+  /** A `gift` event: a team's Gift acts at tick 0 on these units, in action-slot order (section 12.5, Gift events). */
+  private giftEvent(team: Team, gift: GiftId, units: readonly Unit[]): void {
+    this.events.push({ type: 'gift', tick: this.tick, team, gift, units: units.map((u) => u.id) });
   }
 
   private addUnit(unit: Unit, owner: Unit | null = null): void {
