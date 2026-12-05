@@ -5,6 +5,7 @@
 import { RING } from '../data/ring.js';
 import { distance, type Hex } from '../hex.js';
 import type { Team } from '../types.js';
+import type { OriginId } from '../data/traits.js';
 import { effectsOf, isNazgul, type Unit } from './fighters.js';
 import { activeTrait, type TraitLevels } from './traits.js';
 
@@ -20,13 +21,39 @@ export interface AmpContext {
   readonly units: readonly Unit[];
 }
 
+/** What a source's standing amp depends on in the source itself (section 9.1). */
+export interface AmpSource {
+  readonly origin: OriginId | null;
+  /** Whether it counts as a Nazgûl: by origin, or wearing a Ring of the Nine. */
+  readonly nazgul: boolean;
+  /** The One Ring's Corruption if it bears the Ring, otherwise null. */
+  readonly ring: number | null;
+  /** The damage amp its Rings of the Nine give for each point of the One Ring's Corruption. */
+  readonly ninePctPerCorruption: number;
+}
+
 /**
- * The sum of the damage amps on a source against a target (section 9.1): Captain, Dark Lord and
- * Dwarf traits, Black Arrows, Gifts, the One Ring's Corruption on its bearer, and the Nine.
+ * The part of a source's damage amp that holds for every hit, whatever it hits and wherever it
+ * stands (section 9.1): Dark Lord on an Orc or Nazgûl, Gifts, the One Ring's Corruption on its
+ * bearer, and the Nine. The client shows it on a unit's card.
  */
-export function damageAmpPct(source: Unit, target: Unit, { traits, giftAmpPct, oneRingCorruption, units }: AmpContext): number {
-  const captain = activeTrait(traits, 'captain');
+export function standingAmpPct(source: AmpSource, { traits, giftAmpPct, oneRingCorruption }: Omit<AmpContext, 'units'>): number {
   const darkLord = activeTrait(traits, 'dark-lord');
+  return (
+    (darkLord !== undefined && (source.origin === 'orc' || source.nazgul) ? darkLord.damageAmpPct : 0) +
+    giftAmpPct +
+    (source.ring ?? 0) * RING.damagePctPerCorruption +
+    source.ninePctPerCorruption * oneRingCorruption
+  );
+}
+
+/**
+ * The sum of the damage amps on a source against a target (section 9.1): its standing amp
+ * (`standingAmpPct`), and the Captain and Dwarf traits and Black Arrows.
+ */
+export function damageAmpPct(source: Unit, target: Unit, context: AmpContext): number {
+  const { traits, units } = context;
+  const captain = activeTrait(traits, 'captain');
   const dwarf = activeTrait(traits, 'dwarf');
   const nextToCaptain =
     captain !== undefined &&
@@ -36,15 +63,12 @@ export function damageAmpPct(source: Unit, target: Unit, { traits, giftAmpPct, o
     0,
   );
   // The Nine grow with the One Ring's Corruption.
-  const ninePct = effectsOf(source, 'nazgul').reduce((pct, { effect }) => pct + effect.damagePctPerCorruption * oneRingCorruption, 0);
+  const ninePctPerCorruption = effectsOf(source, 'nazgul').reduce((pct, { effect }) => pct + effect.damagePctPerCorruption, 0);
   return (
+    standingAmpPct({ origin: source.origin, nazgul: isNazgul(source), ring: source.ring, ninePctPerCorruption }, context) +
     (nextToCaptain ? captain.damageAmpPct : 0) +
-    (darkLord !== undefined && (source.origin === 'orc' || isNazgul(source)) ? darkLord.damageAmpPct : 0) +
     (dwarf !== undefined && source.origin === 'dwarf' && target.large ? dwarf.damageVsLargePct : 0) +
-    blackArrows +
-    giftAmpPct +
-    (source.ring ?? 0) * RING.damagePctPerCorruption +
-    ninePct
+    blackArrows
   );
 }
 

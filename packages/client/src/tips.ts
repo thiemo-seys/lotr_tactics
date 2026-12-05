@@ -5,12 +5,11 @@
 
 import {
   GIFTS,
-  ITEMS,
   MONSTERS,
-  RING,
   SUMMONS,
   TRAITS,
   UNITS,
+  ampSourceOf,
   baseStats,
   combineModifiers,
   finalStats,
@@ -18,6 +17,7 @@ import {
   itemModifiers,
   ownedUnits,
   perspective,
+  standingAmpPct,
   teamGiftAmpPct,
   teamTraitCounts,
   toOffset,
@@ -31,6 +31,7 @@ import {
   type GiftRecord,
   type GiftTier,
   type ItemId,
+  type OriginId,
   type OwnedUnit,
   type Owner,
   type Place,
@@ -385,7 +386,7 @@ interface StandingAmp {
 /** What a unit brings to its amp: what it is, its origin, its items and the One Ring's Corruption if it bears it. */
 interface AmpHolder {
   readonly unitId: TraitHolder['unitId'];
-  readonly origin: string | null;
+  readonly origin: OriginId | null;
   readonly items: readonly ItemId[];
   readonly ring: number | null;
 }
@@ -400,15 +401,9 @@ interface AmpHolder {
 function standingAmp(unit: AmpHolder, team: { readonly gifts: readonly GiftId[]; readonly units: readonly TraitHolder[] } | null, oneRingCorruption: number): StandingAmp {
   const gift = team === null ? 0 : teamGiftAmpPct(team.gifts, team.units);
   const ampGifts = team === null ? [] : team.gifts.filter((id) => teamGiftAmpPct([id], team.units) > 0);
-  const nine = unit.items.reduce((pct, id) => {
-    const effect = ITEMS[id].effect;
-    return pct + (effect?.kind === 'nazgul' ? effect.damagePctPerCorruption * oneRingCorruption : 0);
-  }, 0);
-  const nazgul = unit.origin === 'nazgul' || unit.items.some((id) => ITEMS[id].effect?.kind === 'nazgul');
-  const darkLordLevel = team === null ? undefined : traitLevelsOf(teamTraitCounts(team.units, team.gifts))['dark-lord'];
-  const darkLord = darkLordLevel !== undefined && (unit.origin === 'orc' || nazgul) ? TRAITS['dark-lord'].levels[darkLordLevel]!.damageAmpPct : 0;
-  const ring = (unit.ring ?? 0) * RING.damagePctPerCorruption;
-  return { total: gift + darkLord + ring + nine, gift, tier: highestTier(ampGifts) };
+  const traits = team === null ? {} : traitLevelsOf(teamTraitCounts(team.units, team.gifts));
+  const total = standingAmpPct(ampSourceOf(unit.origin, unit.items, unit.ring), { traits, giftAmpPct: gift, oneRingCorruption });
+  return { total, gift, tier: highestTier(ampGifts) };
 }
 
 /** What a fight's input gives its units' cards: each team's Gifts and starting units, and the One Ring's Corruption for the Nine. */

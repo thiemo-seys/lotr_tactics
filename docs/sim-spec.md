@@ -930,6 +930,10 @@ function traitLevelsOf(counts: Partial<Record<TraitId, number>>): Partial<Record
 // What a team's Gifts give as a fight works it out (section 12.5), for showing a board before a fight.
 function giftStatModifiers(gifts: GiftId[], row: number): StatModifiers;   // the stats they give a unit placed in `row`, own perspective (3 front, 0 back)
 function teamGiftAmpPct(gifts: GiftId[], units: { unitId: string; items: ItemId[] }[]): number;   // The Last Alliance and The Fellowship's damage amp for a board's units
+// The part of a unit's damage amp that holds for every hit (section 9.1): Dark Lord on an Orc or Nazgûl, Gifts, the One Ring's Corruption on its bearer and the Nine.
+// damageAmpPct adds the Captain, Dwarf and Black Arrows to it in a fight; the client shows it on a unit's card.
+function standingAmpPct(source: AmpSource, context: { traits: TraitLevels; giftAmpPct: number; oneRingCorruption: number }): number;
+function ampSourceOf(origin: OriginId | null, items: ItemId[], ring: number | null): AmpSource;   // what a unit brings to it, as a fight counts it
 ```
 
 The client creates the same combat, plays tick 0's events from `events`, then calls `step()` once per tick, reading `state` for health and mana bars and using events for animations.
