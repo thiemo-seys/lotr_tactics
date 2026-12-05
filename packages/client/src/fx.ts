@@ -9,19 +9,24 @@ import { TICKS_PER_SECOND, type Team } from '@lotr-tactics/sim';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import {
+  TEAM_HALVES,
   easeIn,
   easeOut,
   hash,
   kick,
   smooth,
+  sweepLight,
+  type ColumnState,
   type Effects,
+  type GiftRingState,
   type MarkState,
   type MissileState,
   type StunState,
+  type SweepState,
   type Vec3Out,
 } from './effects.js';
 import { BOARD_EXTENT } from './layout.js';
-import { EFFECTS, STAR_UP, type ShotLook } from './look.js';
+import { EFFECTS, GIFT_FX, STAR_UP, type ShotLook } from './look.js';
 import type { MutablePoint, Playback } from './playback.js';
 import { shardShare, type StarUp, type StarUpFrame } from './starup.js';
 
@@ -296,11 +301,27 @@ function shellEdgeGeometry(): THREE.BufferGeometry {
   return mergeGeometries(parts)!;
 }
 
+/**
+ * Colours a geometry's vertices from 1 to 0 along an axis, from `from` to `to` on it, for pieces of
+ * light that fade along their length; the instance's colour multiplies it.
+ */
+function fading(geometry: THREE.BufferGeometry, axis: 'x' | 'y', from: number, to: number): THREE.BufferGeometry {
+  const position = geometry.attributes.position!;
+  const colours = new Float32Array(position.count * 3);
+  for (let i = 0; i < position.count; i++) {
+    const v = axis === 'x' ? position.getX(i) : position.getY(i);
+    const k = Math.max(0, Math.min(1, (v - to) / (from - to)));
+    colours[3 * i] = colours[3 * i + 1] = colours[3 * i + 2] = k * k;
+  }
+  geometry.setAttribute('color', new THREE.BufferAttribute(colours, 3));
+  return geometry;
+}
+
 /** How many pieces of each kind can be on screen at once; more are left out. */
 const CAPACITY = {
   glows: 320,
   sparks: 900,
-  marks: 160,
+  marks: 240,
   edges: 200,
   rings: 40,
   scorches: 8,
@@ -316,6 +337,11 @@ const CAPACITY = {
   dust: 160,
   ribbons: 64,
   hexRings: 16,
+  sweeps: 4,
+  giftRings: 40,
+  giftShards: 400,
+  columns: 40,
+  hornRings: 12,
 } as const;
 
 /** How many glowing copies trail a fireball or bolt, and how far apart they are in ticks. */
@@ -355,6 +381,19 @@ export class FxView {
   private readonly ribbons: Layer;
   /** Hex-shaped rings on the ground, for star-ups. */
   private readonly hexRings: Layer;
+  // Gifts at tick 0 (docs/viewer-spec.md section 5, Effects, Gifts).
+  /** Stat Gifts' bands of light across a team's half, bright at the head. */
+  private readonly sweeps: Layer;
+  /** Twelve-sided rings at the feet of the units stat Gifts reached: a bright core over a painted edge. */
+  private readonly giftRings: Layer;
+  private readonly giftRingEdges: Layer;
+  /** Mana Gifts' fireworks: faceted shards streaking out over a unit's head. */
+  private readonly giftShards: Layer;
+  /** Light of Valinor's hexagonal columns, fading towards the top. */
+  private readonly columns: Layer;
+  /** The Horn's faceted rings on the ground, and the low walls over them, fading upwards. */
+  private readonly hornRings: Layer;
+  private readonly hornWalls: Layer;
   private readonly layers: Layer[];
 
   // Scratch, so a frame allocates nothing.
@@ -385,6 +424,9 @@ export class FxView {
   /** A shot's start and colour, for its trail. */
   private readonly shotTrail = { start: 0, colour: 0 };
   private readonly stun: StunState = { age: 0, left: 0 };
+  private readonly sweep: SweepState = { head: 0, dir: 1, speed: 0, strength: 0 };
+  private readonly giftRing: GiftRingState = { size: 0, strength: 0 };
+  private readonly column: ColumnState = { bottom: 0, width: 1, strength: 0, landing: -1 };
   /** The side drawn as the near one, whose edges are blue (EFFECTS.sides). */
   side: Team = 'A';
   private drawn = false;
@@ -419,6 +461,21 @@ export class FxView {
     this.ribbons = new Layer(flatOn(new THREE.PlaneGeometry(1, 1)), light({ side: THREE.DoubleSide }), CAPACITY.ribbons, 3);
     // Its corners towards ±z, as the board's hexes have them.
     this.hexRings = new Layer(flatOn(new THREE.RingGeometry(0.84, 1, 6, 1, Math.PI / 2)), light({ side: THREE.DoubleSide }), CAPACITY.hexRings, 2);
+    // Gifts. The band, and the Horn's rings and walls, stop at the board's edge, as shockwaves do.
+    const sweepMaterial = light({ side: THREE.DoubleSide, vertexColors: true });
+    withBoardFade(sweepMaterial);
+    this.sweeps = new Layer(fading(flatOn(new THREE.PlaneGeometry(1, 1, 8, 1)), 'x', 0.5, -0.5), sweepMaterial, CAPACITY.sweeps, 1);
+    const ring = GIFT_FX.ring;
+    this.giftRingEdges = new Layer(flatOn(new THREE.RingGeometry(0.84 - ring.edge, 1 + ring.edge, 12)), paint(), CAPACITY.giftRings, 2, true);
+    this.giftRings = new Layer(flatOn(new THREE.RingGeometry(0.84, 1, 12)), light({ side: THREE.DoubleSide }), CAPACITY.giftRings, 2);
+    this.giftShards = new Layer(new THREE.OctahedronGeometry(1, 0), new THREE.MeshBasicMaterial(), CAPACITY.giftShards);
+    this.columns = new Layer(fading(new THREE.CylinderGeometry(1, 1, 1, 6, 1, true).translate(0, 0.5, 0), 'y', 0, 1), light({ side: THREE.DoubleSide, vertexColors: true }), CAPACITY.columns, 5);
+    const hornMaterial = light({ side: THREE.DoubleSide });
+    withBoardFade(hornMaterial);
+    this.hornRings = new Layer(flatOn(new THREE.RingGeometry(1 - GIFT_FX.horn.width, 1, 24)), hornMaterial, CAPACITY.hornRings, 2);
+    const wallMaterial = light({ side: THREE.DoubleSide, vertexColors: true });
+    withBoardFade(wallMaterial);
+    this.hornWalls = new Layer(fading(new THREE.CylinderGeometry(1, 1, 1, 24, 1, true).translate(0, 0.5, 0), 'y', 0, 1), wallMaterial, CAPACITY.hornRings, 2);
     this.layers = [
       this.glows,
       this.sparks,
@@ -441,6 +498,13 @@ export class FxView {
       this.dust,
       this.ribbons,
       this.hexRings,
+      this.sweeps,
+      this.giftRingEdges,
+      this.giftRings,
+      this.giftShards,
+      this.columns,
+      this.hornRings,
+      this.hornWalls,
     ];
     for (const layer of this.layers) this.group.add(layer.mesh);
   }
@@ -493,6 +557,7 @@ export class FxView {
     this.drawGround(fx, playback, time);
     this.drawStatuses(fx, playback, units, time);
     this.drawShards(fx, playback, units, time);
+    this.drawGifts(fx, playback, units, time);
   }
 
   /**
@@ -1066,6 +1131,123 @@ export class FxView {
         this.shards.put(this.matrix, this.colour);
       }
     }
+  }
+
+  /**
+   * The Gifts that acted at tick 0 (docs/viewer-spec.md section 5, Effects, Gifts): stat Gifts' sweeps
+   * lighting the hexes of their half and the rings at their units' feet, mana Gifts' fireworks, Light
+   * of Valinor's columns and the Horn's rings. effects.ts says what shows under reduced motion.
+   */
+  private drawGifts(fx: Effects, playback: Playback, units: FxUnits, time: number): void {
+    const { sweep, ring, mana, column, horn } = GIFT_FX;
+    for (let n = 0; n < fx.giftSweeps.length; n++) {
+      const s = fx.giftSweeps[n]!;
+      const state = fx.sweepInto(this.sweep, s, this.side, time);
+      if (state.strength <= 0) continue;
+      const half = TEAM_HALVES[s.team];
+      // The band, its head bright, trailing behind it.
+      const depth = Math.abs(half.back - half.middle);
+      this.flat(this.sweeps, state.head - (state.dir * sweep.band) / 2, GROUND.mark + 0.004, (half.back + half.middle) / 2, 1, state.dir > 0 ? 0 : Math.PI, s.colour, sweep.strength * state.strength, sweep.band, depth);
+      // Each hex of the half lights as the head passes it.
+      for (let i = 0; i < half.hexes.length; i++) {
+        const h = half.hexes[i]!;
+        const l = sweepLight(state, h.x);
+        if (l <= 0) continue;
+        this.flat(this.marks, h.x, GROUND.mark, h.z, 1, 0, s.colour, sweep.hex * l);
+        this.paintFlat(this.edges, h.x, GROUND.mark + 0.002, h.z, 1, this.deep(s.colour, sweep.edgeLightness), sweep.edgeOpacity * l);
+      }
+    }
+    for (let n = 0; n < fx.giftRings.length; n++) {
+      const r = fx.giftRings[n]!;
+      const state = fx.giftRingInto(this.giftRing, r, this.side, time);
+      if (state.strength <= 0.001) continue;
+      const { x, z } = playback.positionInto(this.at, r.unit, time);
+      this.paintFlat(this.giftRingEdges, x, GROUND.status + 0.003, z, state.size, this.deep(r.colour, ring.edgeLightness), ring.edgeOpacity * state.strength);
+      this.flat(this.giftRings, x, GROUND.status + 0.005, z, state.size, 0, r.colour, ring.strength * state.strength);
+    }
+    for (let n = 0; n < fx.giftSparks.length; n++) {
+      const f = fx.giftSparks[n]!;
+      const age = fx.giftSparksAge(f, time);
+      if (age < 0) continue;
+      const { x, z } = playback.positionInto(this.at, f.unit, time);
+      const chest = units.chest(f.unit);
+      const top = chest / 0.85 + mana.above;
+      if (age < mana.rise) {
+        // A mote rising from its chest.
+        this.p.set(x, chest + (top - chest) * easeOut(age / mana.rise), z);
+        this.matrix.compose(this.p, this.q.identity(), this.s.setScalar(mana.size * 1.2));
+        this.sparks.put(this.matrix, this.colour.setHex(0xffffff).lerp(this.tint.setHex(f.colour), 0.5));
+        this.glow(this.p, 0.45, f.colour, 0.9);
+        continue;
+      }
+      // Bursting over its head, the sparks flying out every way and falling.
+      const t = age - mana.rise;
+      const life = mana.seconds - mana.rise;
+      this.p.set(x, top, z);
+      this.glow(this.p, mana.flash * (0.6 + 0.4 * easeOut(t / 0.12)), f.colour, 1.2 * (1 - easeOut(t / (0.5 * life))));
+      for (let j = 0; j < mana.count; j++) {
+        const key = f.seed * 13.7 + j;
+        const pieceLife = life * (0.6 + 0.4 * hash(key, 5));
+        const k = t / pieceLife;
+        if (k >= 1) continue;
+        const angle = hash(key, 1) * Math.PI * 2;
+        const rise = 2 * hash(key, 2) - 0.6;
+        const across = Math.sqrt(Math.max(0, 1 - rise * rise));
+        const speed = mana.speed * (0.55 + 0.45 * hash(key, 3));
+        const drag = 3;
+        const travel = ((1 - Math.exp(-drag * t)) / drag) * speed;
+        this.p2.set(x + Math.cos(angle) * across * travel, Math.max(0.05, top + rise * travel - 0.5 * mana.gravity * t * t), z + Math.sin(angle) * across * travel);
+        // A faceted shard streaking the way it flies.
+        const v = speed * Math.exp(-drag * t);
+        this.d.set(Math.cos(angle) * across * v, rise * v - mana.gravity * t, Math.sin(angle) * across * v);
+        if (this.d.lengthSq() < 1e-8) this.d.set(0, -1, 0);
+        this.q.setFromUnitVectors(FORWARD, this.d.normalize());
+        const size = mana.size * (0.7 + 0.6 * hash(key, 4)) * (1 - easeIn(k));
+        this.matrix.compose(this.p2, this.q, this.s.set(size, size, size * mana.stretch));
+        // Every third a paler cut, so the burst twinkles.
+        this.colour.setHex(f.colour);
+        if (j % 3 === 0) this.colour.lerp(this.tint.setHex(0xffffff), 0.6);
+        this.giftShards.put(this.matrix, this.colour);
+      }
+    }
+    for (let n = 0; n < fx.giftColumns.length; n++) {
+      const c = fx.giftColumns[n]!;
+      const state = fx.columnInto(this.column, c, time);
+      if (state.strength <= 0.001) continue;
+      const { x, z } = playback.positionInto(this.at, c.unit, time);
+      const length = column.height - state.bottom;
+      if (length > 0.01) {
+        const radius = column.radius * state.width;
+        this.p.set(x, state.bottom, z);
+        this.matrix.compose(this.p, this.q.identity(), this.s.set(radius, length, radius));
+        this.columns.put(this.matrix, this.colour.setHex(column.colour).multiplyScalar(column.strength * state.strength));
+        this.matrix.compose(this.p, this.q, this.s.set(radius * column.core, length, radius * column.core));
+        this.columns.put(this.matrix, this.colour.setHex(0xfff6dc).multiplyScalar(1.4 * column.strength * state.strength));
+      }
+      if (state.landing >= 0) {
+        // Where it lands: a flash, and its hex lit gold.
+        const k = state.landing;
+        this.p.set(x, 0.35, z);
+        this.glow(this.p, column.glow * (0.6 + 0.4 * k), column.colour, k * k);
+        this.flat(this.marks, x, GROUND.mark, z, 1, 0, column.colour, 0.45 * k);
+      }
+    }
+    for (let n = 0; n < fx.hornRings.length; n++) {
+      const r = fx.hornRings[n]!;
+      const state = fx.hornRingInto(this.giftRing, r, time);
+      if (state.strength <= 0.001) continue;
+      const colour = GIFT_FX.tiers.mithril;
+      this.flat(this.hornRings, r.x, GROUND.ring, r.z, state.size, 0, colour, state.strength);
+      this.p.set(r.x, 0, r.z);
+      this.matrix.compose(this.p, this.q.identity(), this.s.set(state.size, horn.wall, state.size));
+      this.hornWalls.put(this.matrix, this.colour.setHex(colour).multiplyScalar(0.55 * state.strength));
+    }
+  }
+
+  /** A deep cut of a colour, its hue and saturation at `lightness`, painted under light so it reads on pale stone. */
+  private deep(colour: number, lightness: number): number {
+    this.tint.setHex(colour).getHSL(this.hsl);
+    return this.tint.setHSL(this.hsl.h, this.hsl.s, lightness).getHex();
   }
 
   // Placing pieces
