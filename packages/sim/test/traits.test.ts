@@ -267,7 +267,7 @@ describe('traits during the fight', () => {
     const { fight, events } = fallen('eomer');
     const [hama, eomer] = [unitOf(fight, 'hama'), unitOf(fight, 'eomer')];
     expect(events.slice(0, 2)).toEqual([
-      { type: 'death', tick: 8, unit: hama.id },
+      { type: 'death', tick: 8, unit: hama.id, executedBy: null },
       expect.objectContaining({ type: 'status', tick: 8, target: eomer.id, status: 'buff', stat: 'attackSpeedPct', value: 5, expiresTick: null, trait: 'rohan' }),
     ]);
     expect(eomer.stats.attackSpeed).toBeCloseTo(eomer.base.attackSpeed * 1.05, 10);

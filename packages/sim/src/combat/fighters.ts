@@ -63,7 +63,7 @@ export type Unit = { -readonly [K in Exclude<keyof UnitState, 'statuses'>]: Unit
   claim: Hex | null;
   /** Empty for summons and monsters. */
   readonly classes: readonly ClassId[];
-  /** Treebeard, Sauron and the big monsters (design.md section 4). */
+  /** Treebeard, Sauron and the big monsters (design.md section 4). They can't be displaced (section 10.6). */
   readonly large: boolean;
   /** The unit's shop cost, which the Nazgûl's prey goes by; 0 for monsters and summons, whose cost only scales abilities (section 12.3). */
   readonly shopCost: number;
@@ -87,6 +87,10 @@ export type Unit = { -readonly [K in Exclude<keyof UnitState, 'statuses'>]: Unit
   readonly betrayUntil: number;
   /** The Eye's Nazgûl targets the Ring's bearer while it lives, even while untargetable. */
   hunts: Unit | null;
+  /** While `taunter` is set, the tick the taunt expires (section 12.1, Taunt). */
+  tauntUntil: number;
+  /** The tick the unit's latest displacement arrives; an interrupt doesn't free it before then (section 10.6, Displacement). */
+  displacedUntil: number;
 };
 
 type EffectsByKind = { readonly [K in ItemEffect['kind']]?: readonly ItemEffectState<Extract<ItemEffect, { kind: K }>>[] };
@@ -339,6 +343,9 @@ function startOfFight() {
     auraHastePct: 0,
     archerStacks: 0,
     hunts: null,
+    taunter: null,
+    tauntUntil: 0,
+    displacedUntil: 0,
   };
 }
 

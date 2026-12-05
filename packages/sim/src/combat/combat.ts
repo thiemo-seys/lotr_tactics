@@ -17,12 +17,23 @@ import {
   type Selector,
   type SummonId,
 } from '../data/units.js';
-import { BOARD_COLS, boardIndex, distance, hexEquals, isOnBoard, neighbours, type Hex } from '../hex.js';
+import { BOARD_COLS, boardIndex, compareHexes, distance, hexEquals, isOnBoard, knockbackPath, neighbours, type Hex } from '../hex.js';
 import { createRng, type Rng } from '../rng.js';
 import type { Star, Team } from '../types.js';
-import { dashHex, isHexSelector, lineDashHex, select, selectsAllies, standingOn, summonHex, type Selection } from './abilities.js';
+import {
+  bestClusterHex,
+  dashHex,
+  isHexSelector,
+  lineDashHex,
+  nearestFreeHex,
+  select,
+  selectsAllies,
+  standingOn,
+  summonHex,
+  type Selection,
+} from './abilities.js';
 import { finalDamage, manaFromDamage, overtimePct, rollAttack } from './damage.js';
-import type { AimDelivery, CastAim, CombatEvent, DamageEvent, DashEvent, Outcome, StatusEvent } from './events.js';
+import type { AimDelivery, CastAim, CombatEvent, DamageEvent, DashEvent, DisplaceEvent, Outcome, ShrugEvent, StatusEvent } from './events.js';
 import {
   HALF_ROWS,
   createSummon,
@@ -120,8 +131,10 @@ export interface UnitState {
   readonly items: readonly ItemId[];
   /** The One Ring's Corruption on its bearer; null for every other unit. */
   readonly ring: number | null;
-  /** The stuns a Hobbit's stout heart can still shrug off (section 12.3); 0 for every other unit. */
+  /** The control effects a Hobbit's stout heart can still shrug off (section 12.3); 0 for every other unit. */
   readonly shrugs: number;
+  /** The id of the unit that taunts it, while a taunt holds; null otherwise (section 12.1, Taunt). */
+  readonly taunter: number | null;
 }
 
 /** An ability effect that puts a status on a unit (section 12.1). */
@@ -176,6 +189,18 @@ function dashTicks(hexes: number): number {
   return Math.ceil((hexes * TICKS_PER_SECOND) / MOVEMENT.dashHexesPerSecond);
 }
 
+/**
+ * A hex a cast's swap or throw has claimed until its release (section 10.4): not free to any unit
+ * but those in `freeTo`. It lapses at the release, when the cast is interrupted, or with its caster's
+ * death.
+ */
+interface Claim {
+  readonly hex: Hex;
+  readonly kind: 'swap' | 'throw';
+  readonly caster: Unit;
+  readonly freeTo: readonly Unit[];
+}
+
 /** One of a cast's projectiles or lobs: it lands only if it left, which needs the caster alive then (section 10.6). */
 interface Shot {
   loosed: boolean;
@@ -190,6 +215,8 @@ interface LockedStep {
   readonly reached: Set<Unit>[];
   /** Locked units a hit has missed, or that have died: the hits after that do nothing to them. */
   readonly stopped: Set<Unit>;
+  /** For a charge, the hex its line starts from, which its knockback pushes away from; null otherwise (section 10.4). */
+  readonly pushFrom: Hex | null;
 }
 
 /** A step landing on some of what it locked, on one tick (section 10.6). */
@@ -227,7 +254,9 @@ interface CastPlan {
   strikeTick: number;
   /** When the caster's part of the cast ends. */
   partEnd: number;
-  /** The dash's departure and the projectiles leaving, which go into the queue before the landings. */
+  /** The hex a throw earlier in the cast chose to land its unit on, for `area` around `throwLanding` (section 10.4). */
+  throwLanding: Hex | null;
+  /** The dash's departure, the swap's setting off, the throw's lift and the projectiles leaving, which go into the queue before the landings. */
   readonly goes: QueueEntry[];
   readonly landings: QueueEntry[];
   readonly aims: CastAim[];
@@ -251,6 +280,31 @@ type QueueEntry =
   | { readonly kind: 'blow'; readonly dueTick: number; readonly source: Unit; readonly target: Unit; readonly damagePct: number }
   /** A cast's dash or charge sets off at the release, if the caster is alive (section 10.6). */
   | { readonly kind: 'depart'; readonly dueTick: number; readonly unit: Unit; readonly to: Hex }
+  /** A cast's swap sets off at the release, if the caster and the ally are alive (section 10.6, Swaps). */
+  | {
+      readonly kind: 'swap';
+      readonly dueTick: number;
+      readonly caster: Unit;
+      readonly ally: Unit;
+      /** The ally's hex at the cast, which the caster claimed. */
+      readonly to: Hex;
+      /** The caster's hex at the cast, held for the ally. */
+      readonly back: Hex;
+      readonly arriveTick: number;
+      readonly claims: readonly Claim[];
+    }
+  /** A throw lifts its unit at the release, if it still can (section 10.6, Throws). */
+  | {
+      readonly kind: 'lift';
+      readonly dueTick: number;
+      readonly caster: Unit;
+      /** The unit the step locked, if any. */
+      readonly unit: Unit | null;
+      readonly to: Hex;
+      /** The claim on the landing hex; null if none was made (no unit, a Large one, or no free hex). */
+      readonly claim: Claim | null;
+      readonly arriveTick: number;
+    }
   /** A cast's projectile or lob leaves, if the caster is alive (section 10.6). */
   | { readonly kind: 'loose'; readonly dueTick: number; readonly caster: Unit; readonly shot: Shot }
   /** A cast's step lands (section 10.6). */
@@ -292,6 +346,8 @@ export class Fight implements Combat {
   private queue: QueueEntry[] = [];
   /** Each unit's latest cast, while it may still be in its wind-up (section 10.6, Interrupts). */
   private readonly windUps = new Map<Unit, WindUp>();
+  /** The hexes casts' swaps and throws have claimed until their release (section 10.4). */
+  private claims: Claim[] = [];
   private outcome: Outcome | null = null;
   /** Orc grunts get stronger each stage. */
   private readonly stage: number;
@@ -487,9 +543,9 @@ export class Fight implements Combat {
   }
 
   /**
-   * A Rider's flank charge (section 12.3), its whole act: to the farthest enemy within reach that is
-   * targetable to it and has a free hex next to it, the prey first for a hunting Nazgûl, otherwise
-   * its current target. The enemy becomes its target, and it dashes next to it, setting off at once.
+   * A Rider's flank charge (section 12.3), its whole act: to its taunter if it is taunted, otherwise
+   * the farthest enemy within reach that is targetable to it and has a free hex next to it, the prey
+   * first for a hunting Nazgûl, otherwise its current target. The enemy becomes its target, and it dashes next to it, setting off at once.
    * If it ends next to the enemy, the trait damage, which can't crit or be dodged, lands when it
    * arrives, or at once if it didn't move. Returns false, and does nothing, if it can't choose an
    * enemy, so it tries again at its next act.
@@ -501,9 +557,11 @@ export class Fight implements Combat {
     const hasRoom = (enemy: Unit) => neighbours(unit.team, enemy.hex).some((hex) => isOnBoard(hex) && isFree(hex));
     const within = this.targetableEnemies(unit).filter((e) => distance(unit.hex, e.hex) <= rider.reach && hasRoom(e));
     const prey = this.preyHuntedBy(unit);
+    // A taunted Rider charges its taunter, its target, whether or not it is within reach (section 12.3).
     const enemy =
+      (unit.taunter !== null ? this.ensureTarget(unit) : null) ??
       (prey !== null && within.includes(prey) ? prey : null) ??
-      this.selectFor(unit, { kind: 'farthestEnemyWithin', radius: rider.reach }, unit.hex, within).units[0] ??
+      this.selectFor(unit, { kind: 'farthestEnemyWithin', radius: rider.reach }, { enemies: within }).units[0] ??
       this.ensureTarget(unit);
     if (enemy === null) return false;
     unit.flankCharged = true;
@@ -622,11 +680,12 @@ export class Fight implements Combat {
   }
 
   /**
-   * Puts a status on a unit (section 12.1). A stun on a stun-immune unit, or a stun, stun immunity
-   * or untargetable that doesn't outlast the current one, changes nothing and emits no event. A
-   * Hobbit with a shrug left shrugs off an enemy's stun instead, with a `shrug` event (section 12.3,
-   * Stout hearts). A stun that takes hold in a cast's wind-up interrupts the cast (section 10.6,
-   * Interrupts).
+   * Puts a status on a unit (section 12.1). A stun on a stun-immune unit, or a stun, stun immunity,
+   * untargetable or silence that doesn't outlast the current one, changes nothing and emits no
+   * event. A taunt replaces the current one, unless its taunter is untargetable to the unit. A Hobbit
+   * with a shrug left shrugs off an enemy's stun, silence or taunt instead, with a `shrug` event
+   * (section 12.3, Stout hearts). A stun that takes hold in a cast's wind-up interrupts the cast
+   * (section 10.6, Interrupts).
    */
   applyStatus(sourceId: number, targetId: number, effect: StatusEffect): void {
     const target = this.units[targetId]!;
@@ -646,20 +705,36 @@ export class Fight implements Combat {
     };
     switch (effect.kind) {
       case 'stun':
+      case 'silence':
       case 'stunImmune':
-      case 'untargetable':
-        // Stun immunity comes first, so a stun it blocks spends no shrug.
-        if (effect.kind === 'stun' && !target.statuses.has('stunImmune') && this.shrugsOff(target, sourceId)) return;
+      case 'untargetable': {
+        // Stun immunity comes first, so a stun it blocks spends no shrug. It doesn't block a silence.
+        const control = effect.kind === 'silence' || (effect.kind === 'stun' && !target.statuses.has('stunImmune'));
+        if (control && this.shrugsOff(target, sourceId, effect.kind)) return;
         if (!target.statuses.extend(effect.kind, expiresTick)) return;
         this.events.push({ ...event, stat: null, value: null });
         if (effect.kind === 'stun') this.interrupt(target, sourceId);
-        // Enemies targeting it drop it, and choose again when they next act, unless they see through it.
+        // Enemies targeting it drop it, and choose again when they next act, unless they see through
+        // it, and the taunts it put on them end.
         if (effect.kind === 'untargetable') {
           for (const enemy of this.living(enemyOf(target.team))) {
-            if (enemy.target === targetId && !this.targetableTo(enemy, target)) enemy.target = null;
+            if (this.targetableTo(enemy, target)) continue;
+            if (enemy.taunter === targetId) this.endTaunt(enemy);
+            if (enemy.target === targetId) enemy.target = null;
           }
         }
         return;
+      }
+      case 'taunt': {
+        // One whose taunter is already untargetable to the unit doesn't take hold, and spends no shrug.
+        if (!this.targetableTo(target, this.units[sourceId]!) || this.shrugsOff(target, sourceId, 'taunt')) return;
+        // It replaces the current one, whatever their lengths, and the unit turns on its taunter at once.
+        target.taunter = sourceId;
+        target.tauntUntil = expiresTick;
+        target.target = sourceId;
+        this.events.push({ ...event, stat: null, value: null });
+        return;
+      }
       case 'slow':
         target.statuses.addSlow(effect.pct, expiresTick);
         this.events.push({ ...event, stat: null, value: effect.pct });
@@ -681,14 +756,61 @@ export class Fight implements Combat {
   }
 
   /**
-   * Stout hearts (section 12.3): a Hobbit with a shrug left spends one on a stun from the enemy team,
-   * which then doesn't take hold, and emits a `shrug` event in its place. Returns whether it did.
+   * Stout hearts (section 12.3): a Hobbit with a shrug left spends one on a control effect from the
+   * enemy team (a stun, silence, taunt, knockback or throw), which then doesn't take hold, and emits
+   * a `shrug` event in its place. Returns whether it did.
    */
-  private shrugsOff(target: Unit, sourceId: number): boolean {
+  private shrugsOff(target: Unit, sourceId: number, status: ShrugEvent['status']): boolean {
     if (target.shrugs <= 0 || this.units[sourceId]!.team === target.team) return false;
     target.shrugs--;
-    this.events.push({ type: 'shrug', tick: this.tick, unit: target.id, source: sourceId, status: 'stun', left: target.shrugs });
+    this.events.push({ type: 'shrug', tick: this.tick, unit: target.id, source: sourceId, status, left: target.shrugs });
     return true;
+  }
+
+  /**
+   * A taunt ends (section 12.1): at its expiry, or early as its taunter dies or becomes untargetable
+   * to the unit. The unit's target is cleared, so it chooses afresh at its next act (section 8,
+   * Keeping a target). Emits nothing.
+   */
+  private endTaunt(unit: Unit): void {
+    unit.taunter = null;
+    unit.tauntUntil = 0;
+    unit.target = null;
+  }
+
+  /**
+   * Moves a unit to the last hex of `path`, as an ability displaces it (section 10.6, Displacement):
+   * its hex is the new one from now, and it is busy until it arrives, or longer if it already was.
+   * Emits its `displace` event. Takes nothing from the generator.
+   */
+  private displace(unit: Unit, source: Unit, kind: DisplaceEvent['kind'], path: readonly Hex[], arriveTick: number): void {
+    unit.hex = path[path.length - 1]!;
+    unit.displacedUntil = Math.max(unit.displacedUntil, arriveTick);
+    unit.busyUntil = Math.max(unit.busyUntil, arriveTick);
+    this.events.push({ type: 'displace', tick: this.tick, unit: unit.id, source: source.id, kind, path, departTick: this.tick, arriveTick });
+  }
+
+  /**
+   * A knockback of up to `hexes` lands on the units a step reaches (section 10.4, Knockback), away
+   * from `origin`: farthest from it first, then by the section 5 tie-break in the caster's
+   * perspective, each path worked out after the units before it have moved. A unit on `origin`, a
+   * Large one or one with no room isn't moved and spends no shrug; a Hobbit may shrug it off.
+   */
+  private knockBack(caster: Unit, hexes: number, units: readonly Unit[], origin: Hex): void {
+    const order = units
+      .filter((u) => u.alive && !hexEquals(u.hex, origin))
+      .sort((a, b) => distance(origin, b.hex) - distance(origin, a.hex) || compareHexes(caster.team, a.hex, b.hex));
+    for (const unit of order) {
+      if (!unit.alive || unit.large) continue;
+      const isFree = this.isFreeFor(unit);
+      const path: Hex[] = [];
+      for (const hex of knockbackPath(caster.team, origin, unit.hex, hexes)) {
+        if (!isOnBoard(hex) || !isFree(hex)) break;
+        path.push(hex);
+      }
+      if (path.length === 0 || this.shrugsOff(unit, caster.id, 'knockback')) continue;
+      this.displace(unit, caster, 'knockback', [unit.hex, ...path], this.tick + dashTicks(path.length));
+    }
   }
 
   /**
@@ -711,10 +833,12 @@ export class Fight implements Combat {
     for (const unit of this.living()) this.refreshStats(unit);
   }
 
-  /** Removes the statuses and shields that expire this tick (section 6.4, step 1). */
+  /** Removes the statuses, taunts and shields that expire this tick (section 6.4, step 1). */
   private expireStatuses(): void {
     for (const unit of this.units) {
-      if (unit.alive && unit.statuses.expire(this.tick)) this.refreshStats(unit);
+      if (!unit.alive) continue;
+      if (unit.statuses.expire(this.tick)) this.refreshStats(unit);
+      if (unit.taunter !== null && unit.tauntUntil <= this.tick) this.endTaunt(unit);
     }
   }
 
@@ -761,6 +885,25 @@ export class Fight implements Combat {
         const { unit } = entry;
         unit.claim = null;
         if (unit.alive) unit.hex = entry.to;
+        return;
+      }
+      case 'swap': {
+        // Both claims lapse now. With the caster or the ally dead, nothing moves.
+        this.claims = this.claims.filter((c) => !entry.claims.includes(c));
+        const { caster, ally } = entry;
+        if (!caster.alive || !ally.alive) return;
+        const from = { caster: caster.hex, ally: ally.hex };
+        if (!hexEquals(from.caster, entry.to)) this.displace(caster, caster, 'swap', [from.caster, entry.to], entry.arriveTick);
+        if (!hexEquals(from.ally, entry.back)) this.displace(ally, caster, 'swap', [from.ally, entry.back], entry.arriveTick);
+        return;
+      }
+      case 'lift': {
+        // The claim lapses now: the unit takes the hex as it is lifted, or nobody does.
+        const { caster, unit, claim } = entry;
+        this.claims = this.claims.filter((c) => c !== claim);
+        if (!caster.alive || claim === null || unit === null || unit.large || !this.targetableTo(caster, unit)) return;
+        if (this.shrugsOff(unit, caster.id, 'throw')) return;
+        this.displace(unit, caster, 'throw', [unit.hex, entry.to], entry.arriveTick);
         return;
       }
       case 'loose':
@@ -818,7 +961,8 @@ export class Fight implements Combat {
     }
     // The flank charge is the whole act, even at full mana (section 12.3).
     if (this.flankDue(unit) && this.flankCharge(unit)) return;
-    if (unit.ability !== null && unit.mana >= unit.base.maxMana) {
+    // A silenced unit at full mana acts as one below it, its mana held at max (section 10.1).
+    if (unit.ability !== null && unit.mana >= unit.base.maxMana && !unit.statuses.has('silence')) {
       this.cast(unit, unit.ability);
       return;
     }
@@ -867,7 +1011,17 @@ export class Fight implements Combat {
   private cast(unit: Unit, ability: AbilityDef): void {
     unit.mana = 0;
     const release = this.tick + toTicks(ability.windupSeconds);
-    const plan: CastPlan = { release, origin: unit.hex, strikeTick: release, partEnd: release, goes: [], landings: [], aims: [], dashes: [] };
+    const plan: CastPlan = {
+      release,
+      origin: unit.hex,
+      strikeTick: release,
+      partEnd: release,
+      throwLanding: null,
+      goes: [],
+      landings: [],
+      aims: [],
+      dashes: [],
+    };
     const delayed: QueueEntry[] = [];
     ability.steps.forEach((step, index) => {
       if ('delaySeconds' in step) {
@@ -892,9 +1046,10 @@ export class Fight implements Combat {
   /**
    * A stun has just taken hold on `unit` (section 10.6, Interrupts). If it is in a cast's wind-up,
    * from the cast tick to the tick before the release, the cast is interrupted: its mana goes back
-   * to max, everything of it still in the queue is dropped, its dash's claim lapses, and the caster
-   * is no longer busy, so the stun alone holds it. A stun on the release tick or later interrupts
-   * nothing. Takes nothing from the generator.
+   * to max, everything of it still in the queue is dropped, its dash's, swap's and throw's claims
+   * lapse, and the caster is no longer busy, so the stun alone holds it, and any displacement still
+   * under way. A stun on the release tick or later interrupts nothing. Takes nothing from the
+   * generator.
    */
   private interrupt(unit: Unit, sourceId: number): void {
     const windUp = this.windUps.get(unit);
@@ -905,7 +1060,8 @@ export class Fight implements Combat {
     // None of it is due this tick, so none of it is among the entries being resolved now.
     this.queue = this.queue.filter((e) => !windUp.entries.has(e));
     unit.claim = null;
-    unit.busyUntil = this.tick;
+    this.claims = this.claims.filter((c) => c.caster !== unit);
+    unit.busyUntil = Math.max(this.tick, unit.displacedUntil);
     unit.castingUntil = this.tick;
   }
 
@@ -915,9 +1071,30 @@ export class Fight implements Combat {
    */
   private lockStep(unit: Unit, abilityDelivery: Delivery, step: Extract<AbilityStep, { select: Selector }>, index: number, plan: CastPlan): void {
     const { release } = plan;
-    const selection = this.selectFor(unit, step.select, plan.origin);
+    const swaps = step.effects.some((e) => e.kind === 'swap');
+    const selection = this.selectFor(unit, step.select, {
+      origin: plan.origin,
+      throwLanding: plan.throwLanding,
+      // For a swap, an ally whose hex another cast's swap has claimed or holds isn't a candidate, and
+      // a caster whose own hex one has has none, so two swaps never send two units to one hex.
+      ...(swaps
+        ? {
+            allies: this.swapClaimedByOther(unit, unit.hex)
+              ? []
+              : this.living(unit.team).filter((ally) => !this.swapClaimedByOther(unit, ally.hex)),
+          }
+        : {}),
+    });
     const byHex = isHexSelector(step.select);
-    const locked: LockedStep = { selector: step.select, enemy: !selectsAllies(step.select), reached: [], stopped: new Set() };
+    const charge = step.effects.some((e) => e.kind === 'dashThroughLine');
+    const locked: LockedStep = {
+      selector: step.select,
+      enemy: !selectsAllies(step.select),
+      reached: [],
+      stopped: new Set(),
+      // A charge's knockback pushes away from where its line starts, the caster's hex at the cast.
+      pushFrom: charge ? plan.origin : null,
+    };
     const hits = step.effects.reduce((n, e) => (e.kind === 'damage' ? Math.max(n, e.hits ?? 1) : n), 1);
     const gap = (hit: number) => hit * HIT_GAP_TICKS;
     const isDash = (e: Effect) => e.kind === 'dashAdjacentTo' || e.kind === 'dashThroughLine';
@@ -949,9 +1126,19 @@ export class Fight implements Combat {
     };
     const hexOf = (target: Unit | Hex): Hex => ('id' in target ? target.hex : target);
 
+    if (swaps) this.claimSwap(unit, plan, selection.units[0]);
     let delivery: AimDelivery;
     const dashAt = step.effects.findIndex((e) => e.kind === 'dashAdjacentTo');
-    if (dashAt >= 0) {
+    const throws = step.effects.find((e) => e.kind === 'throw');
+    if (throws !== undefined) {
+      // The unit is lifted at the release and lands with the lob (section 10.6, Throws). Any other
+      // effects of the step land on it then.
+      delivery = 'throw';
+      const landTick = release + LOB_TICKS;
+      this.claimThrow(unit, plan, throws.near.radius, selection.units[0] ?? null, landTick);
+      for (const u of selection.units) firstLand.set(u, landTick);
+      if (step.effects.some((e) => e.kind !== 'throw')) landAll(() => landTick, this.loose(unit, plan, hits));
+    } else if (dashAt >= 0) {
       // A dash to a unit, which becomes the caster's target at the cast (section 8). The effects
       // after it, and the later steps, land when it arrives.
       delivery = 'dash';
@@ -971,7 +1158,7 @@ export class Fight implements Combat {
       }
       plan.strikeTick = arriveTick;
       plan.partEnd = Math.max(plan.partEnd, arriveTick + gap(hits - 1));
-    } else if (step.effects.some((e) => e.kind === 'dashThroughLine')) {
+    } else if (charge) {
       // A charge strikes each hex of its line as it reaches it, 5 ticks a hex from the release.
       delivery = 'charge';
       const from = plan.origin;
@@ -1037,6 +1224,48 @@ export class Fight implements Combat {
     return arriveTick;
   }
 
+  /**
+   * A swap's claims at the cast (section 10.6, Swaps): unless the ally is Large, the caster claims
+   * the hex the ally stands on and holds its own for the ally, and both set off at the release,
+   * arriving 5 ticks a hex later. The caster's part ends then.
+   */
+  private claimSwap(unit: Unit, plan: CastPlan, ally: Unit | undefined): void {
+    if (ally === undefined || ally === unit || ally.large) return;
+    const arriveTick = plan.release + dashTicks(distance(unit.hex, ally.hex));
+    const freeTo = [unit, ally];
+    const claims: Claim[] = [
+      { hex: ally.hex, kind: 'swap', caster: unit, freeTo },
+      { hex: unit.hex, kind: 'swap', caster: unit, freeTo },
+    ];
+    this.claims.push(...claims);
+    plan.goes.push({ kind: 'swap', dueTick: plan.release, caster: unit, ally, to: ally.hex, back: unit.hex, arriveTick, claims });
+    plan.partEnd = Math.max(plan.partEnd, arriveTick);
+  }
+
+  /**
+   * Whether another cast's swap has claimed `hex` or holds it, so a swap can't take the ally on it, and
+   * a caster on it can't swap at all (section 10.3).
+   */
+  private swapClaimedByOther(caster: Unit, hex: Hex): boolean {
+    return this.claims.some((c) => c.kind === 'swap' && c.caster !== caster && c.caster.alive && hexEquals(c.hex, hex));
+  }
+
+  /**
+   * A throw's landing hex at the cast (section 10.4, Throw): the free hex nearest `bestClusterHex`,
+   * counted without the unit to be thrown, claimed unless there is no unit, it is Large or no hex is
+   * free (then the landing hex is the centre itself). Its lift goes into the queue at the release.
+   */
+  private claimThrow(unit: Unit, plan: CastPlan, radius: number, thrown: Unit | null, arriveTick: number): void {
+    const enemies = this.targetableEnemies(unit).filter((e) => e !== thrown);
+    const centre = bestClusterHex(unit.team, enemies, radius, this.ensureTarget(unit)?.hex ?? null);
+    const free = nearestFreeHex(unit.team, centre, this.isFreeFor(null));
+    const to = free ?? centre;
+    const claim: Claim | null = thrown !== null && !thrown.large && free !== null ? { hex: to, kind: 'throw', caster: unit, freeTo: [unit] } : null;
+    if (claim !== null) this.claims.push(claim);
+    plan.throwLanding = to;
+    plan.goes.push({ kind: 'lift', dueTick: plan.release, caster: unit, unit: thrown, to, claim, arriveTick });
+  }
+
   /** A projectile or lob for each hit, loosed 3 ticks apart from the release while the caster lives (section 10.6). */
   private loose(caster: Unit, plan: CastPlan, hits: number): Shot[] {
     return Array.from({ length: hits }, (_, hit) => {
@@ -1070,7 +1299,7 @@ export class Fight implements Combat {
         return reachable;
       });
     }
-    this.applyEffects(caster, landing.effects, targets);
+    this.applyEffects(caster, landing.effects, targets, step.pushFrom ?? caster.hex);
   }
 
   /** Delayed steps (section 10.6): they select when they run and land at once. */
@@ -1110,9 +1339,10 @@ export class Fight implements Combat {
   /**
    * Applies a step's effects (section 10.3): each in turn to every unit it reaches that is still
    * alive, before the next. Each `damage` is one hit; `healFromDamage` heals from what they dealt.
-   * Dashes and charges were set up at the cast.
+   * A knockback pushes away from `pushFrom`, the caster's hex unless the step is a charge's.
+   * Dashes, charges, swaps and throws were set up at the cast and move units at the release.
    */
-  private applyEffects(caster: Unit, effects: readonly Effect[], units: readonly Unit[]): void {
+  private applyEffects(caster: Unit, effects: readonly Effect[], units: readonly Unit[], pushFrom: Hex = caster.hex): void {
     /** Damage dealt so far, for `healFromDamage`. */
     let dealt = 0;
     for (const effect of effects) {
@@ -1138,6 +1368,18 @@ export class Fight implements Combat {
           break;
         case 'dashAdjacentTo':
         case 'dashThroughLine':
+        case 'swap':
+        case 'throw':
+          break;
+        case 'knockback':
+          this.knockBack(caster, effect.hexes, units, pushFrom);
+          break;
+        case 'execute':
+          // Not damage: past any shield, with no `damage` event, and the kill is the caster's.
+          for (const target of units) {
+            if (this.outcome !== null) return;
+            if (target.alive && target.health * 100 < target.stats.maxHealth * effect.belowPct) this.kill(target, caster, undefined, true);
+          }
           break;
         case 'summon':
           for (let i = 0; i < effect.count; i++) this.summon(caster.team, caster, caster.hex, effect.unit, gruntStats(this.stage));
@@ -1149,16 +1391,22 @@ export class Fight implements Combat {
   }
 
   /**
-   * The units a selector picks for a unit, as for its ability, measuring from `origin` (section
-   * 10.3), among `enemies`: by default the enemies targetable to it.
+   * The units a selector picks for a unit, as for its ability (section 10.3), measuring from
+   * `origin` (by default its hex), among `enemies` (by default those targetable to it) and `allies`
+   * (by default its living allies). `throwLanding` is an earlier throw's landing hex in the cast.
    */
-  private selectFor(unit: Unit, selector: Selector, origin: Hex = unit.hex, enemies: readonly Unit[] = this.targetableEnemies(unit)): Selection<Unit> {
+  private selectFor(
+    unit: Unit,
+    selector: Selector,
+    options: { origin?: Hex; enemies?: readonly Unit[]; allies?: readonly Unit[]; throwLanding?: Hex | null } = {},
+  ): Selection<Unit> {
     return select(selector, {
       caster: unit,
-      allies: this.living(unit.team),
-      enemies,
+      allies: options.allies ?? this.living(unit.team),
+      enemies: options.enemies ?? this.targetableEnemies(unit),
       target: () => this.ensureTarget(unit),
-      origin,
+      origin: options.origin ?? unit.hex,
+      throwLanding: options.throwLanding ?? null,
     });
   }
 
@@ -1209,8 +1457,9 @@ export class Fight implements Combat {
 
   /**
    * A hex on the board is free if no living unit stands on it or has claimed it for a dash or
-   * charge still winding up (section 10.4). With `mover`, its own hex counts as free. Callers check
-   * that the hex is on the board.
+   * charge still winding up, and no living caster's swap or throw has claimed it for its release
+   * (section 10.4). With `mover`, its own hex and the claims made for it count as free. Callers
+   * check that the hex is on the board.
    */
   private isFreeFor(mover: Unit | null): (hex: Hex) => boolean {
     const taken = new Set<number>();
@@ -1218,6 +1467,9 @@ export class Fight implements Combat {
       if (!u.alive || u === mover) continue;
       taken.add(boardIndex(u.hex));
       if (u.claim !== null) taken.add(boardIndex(u.claim));
+    }
+    for (const c of this.claims) {
+      if (c.caster.alive && (mover === null || !c.freeTo.includes(mover))) taken.add(boardIndex(c.hex));
     }
     return (hex) => !taken.has(boardIndex(hex));
   }
@@ -1343,14 +1595,16 @@ export class Fight implements Combat {
   }
 
   /**
-   * The unit dies at once and frees its hex (section 9.1), then the on-death hooks run: the tide of
-   * battle, Andúril, the kill buff of the ability step that killed it, and, if it was a prey and the
-   * fight isn't over, the next prey.
+   * The unit dies at once and frees its hex (section 9.1), and the taunts it put on enemies end;
+   * then the on-death hooks run: the tide of battle, Andúril, the kill buff of the ability step that
+   * killed it, and, if it was a prey and the fight isn't over, the next prey. `executed` marks an
+   * execute's kill (section 10.3), whose `death` event names the killer.
    */
-  private kill(unit: Unit, killer: Unit, killBuff?: KillBuff): void {
+  private kill(unit: Unit, killer: Unit, killBuff?: KillBuff, executed = false): void {
     unit.alive = false;
     unit.health = 0;
-    this.events.push({ type: 'death', tick: this.tick, unit: unit.id });
+    for (const u of this.units) if (u.alive && u.taunter === unit.id) this.endTaunt(u);
+    this.events.push({ type: 'death', tick: this.tick, unit: unit.id, executedBy: executed ? killer.id : null });
     // The tide of battle: a non-summon falling, on either team, gives every living Rohan unit of
     // each team with the trait Attack Speed for the rest of the fight, team A's first, each team in
     // action-slot order. It comes even on the death that ends the fight.
@@ -1384,9 +1638,18 @@ export class Fight implements Combat {
 
   /**
    * The unit's target, choosing a new one if it has none or the old one is no longer targetable
-   * (section 8). The Eye's Nazgûl keeps to the Ring's bearer while it lives (section 12.6).
+   * (section 8). A taunted unit's is its taunter, ahead of every other rule; the Eye's Nazgûl keeps
+   * to the Ring's bearer while it lives (section 12.6).
    */
   private ensureTarget(unit: Unit): Unit | null {
+    if (unit.taunter !== null) {
+      const taunter = this.units[unit.taunter]!;
+      if (this.targetableTo(unit, taunter)) {
+        unit.target = taunter.id;
+        return taunter;
+      }
+      this.endTaunt(unit);
+    }
     if (unit.hunts?.alive === true) {
       unit.target = unit.hunts.id;
       return unit.hunts;

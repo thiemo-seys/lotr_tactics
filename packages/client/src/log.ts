@@ -83,7 +83,7 @@ export function describe(event: CombatEvent, units: readonly UnitState[], events
         break;
       }
       case 'shrug':
-        return `${name(event.unit)} shrugs off ${name(event.source)}'s stun (${event.left} ${event.left === 1 ? 'shrug' : 'shrugs'} left)`;
+        return `${name(event.unit)} shrugs off ${name(event.source)}'s ${event.status} (${event.left} ${event.left === 1 ? 'shrug' : 'shrugs'} left)`;
       case 'prey':
         return `Team ${event.team}'s Nazgûl hunt ${name(event.unit)}`;
       case 'death':

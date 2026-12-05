@@ -435,7 +435,7 @@ export const ABILITY_LOOKS: Readonly<Record<string, AbilityLook>> = {
   'You shall not pass': { colour: 0x9fd0ff },
   'Light of the Eldar': { colour: 0xe8f4ff },
   'Morgul mace': { colour: 0x9ae06a },
-  Boulder: { colour: 0xb8a070, projectile: 'stone' },
+  'Hoom, hom!': { colour: 0xb8a070, projectile: 'stone' },
   Sweep: { colour: 0xff5a1e },
   // Monsters
   Smash: { colour: 0xd09050 },

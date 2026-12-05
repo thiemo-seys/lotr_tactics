@@ -21,18 +21,30 @@ describe('ability text', () => {
   });
 
   it('says once what several steps or effects share', () => {
-    // Two steps with the same shield, a shared duration, and two buffs of one size.
-    expect(at('sam')).toEqual(['Gives itself and the nearest ally a 150 shield for 4s.']);
+    // Two steps with the same shield (Sam's Loyal before slice A2), a shared duration, and two buffs of one size.
+    const shields = { name: 'Loyal', windupSeconds: 0.4, delivery: 'strike', steps: [
+      { select: { kind: 'self' }, effects: [{ kind: 'shield', pct: 60 }] },
+      { select: { kind: 'nearestAlly' }, effects: [{ kind: 'shield', pct: 60 }] },
+    ] } as const;
+    expect(describeAbility(shields, { cost: 1, star: 1, abilityPower: 100 })).toEqual(['Gives itself and the nearest ally a 150 shield for 4s.']);
     expect(at('ugluk')).toEqual(["Gains a 375 shield and can't be stunned for 4s."]);
     expect(at('eowyn')[1]).toBe('Gains +30 Armor and Magic Resist for 4s.');
-    expect(at('boromir')[0]).toBe('Gives itself and allies within 2 hexes +25 Armor and Magic Resist for 5s.');
+    expect(at('boromir')[1]).toBe('Gives itself and allies within 2 hexes +25 Armor and Magic Resist for 5s.');
   });
 
   it('leads with a dash', () => {
-    // Sneak is 1.4 D (design.md section 5).
-    expect(at('grishnakh')).toEqual(['Dashes to the enemy with the least Health and deals 280 physical damage to it.']);
+    // Sneak is 1.2 D, with an execute below 15% (design.md section 5).
+    expect(at('grishnakh')).toEqual(['Dashes to the enemy with the least Health, deals 240 physical damage to it and executes it if left below 15% Health.']);
     expect(at('khamul')).toEqual(['Dashes along a 3-hex line, dealing 315 magic damage to enemies on it and slowing their Attack Speed by 25% for 3s.']);
     expect(at('witch-king')[0]).toBe('Dashes to the enemy with the most Health, then deals 400 magic damage to adjacent enemies and slows their Attack Speed by 30% for 3s.');
+  });
+
+  it('describes slice A2’s control effects, displacements and execute', () => {
+    expect(at('sam')).toEqual(['Swaps places with the most wounded ally within 2 hexes and heals it for 160.']);
+    expect(at('ringwraith')).toEqual(['Deals 300 magic damage to its target and silences it for 3s.']);
+    expect(at('boromir')).toEqual(['Taunts enemies within 2 hexes for 2s.', 'Gives itself and allies within 2 hexes +25 Armor and Magic Resist for 5s.']);
+    expect(at('theoden')).toEqual(['Dashes along a 3-hex line, dealing 350 physical damage to enemies on it and knocking them back 1 hex.']);
+    expect(at('sauron')).toEqual(['Deals 480 physical damage to enemies in a cone towards its target and knocks them back 2 hexes.']);
   });
 
   it('describes hits, bounces, delays, summons and passives', () => {
@@ -40,7 +52,7 @@ describe('ability text', () => {
     expect(at('legolas')).toEqual(['Hits its target 5 times for 120 physical damage each (can crit).']);
     expect(at('pippin')).toEqual(['Deals 140 physical damage to its target, bouncing to up to 2 more enemies.']);
     expect(at('frodo')).toEqual(['Becomes untargetable for 2s, then deals 525 physical damage to its target (×1.5 against Orc).']);
-    expect(at('treebeard')).toEqual(['Deals 400 physical damage to the biggest group of enemies (1-hex radius) and stuns them for 1.5s.']);
+    expect(at('treebeard')).toEqual(['Throws its target onto the biggest group of enemies.', 'Deals 400 physical damage to the thrown enemy and enemies next to it.']);
     expect(at('gothmog')).toEqual(['Summons 2 Orc grunts.', 'Gives itself and Orc allies within 2 hexes +25% Attack Damage for 5s.']);
     expect(at('witch-king').at(-1)).toBe('Passive: takes 50% less damage from Gondor and Rohan units, except Éowyn.');
   });
@@ -85,8 +97,8 @@ describe('ability parts', () => {
   });
 
   it('give a number that grows with the star level its value at each level, and its damage type', () => {
-    const caster = { cost: UNITS.boromir.cost, star: 2 as Star, abilityPower: 100, origin: UNITS.boromir.origin };
-    const [, shield] = abilityParts(UNITS.boromir.ability, caster);
+    const caster = { cost: UNITS.ugluk.cost, star: 2 as Star, abilityPower: 100, origin: UNITS.ugluk.origin };
+    const [shield] = abilityParts(UNITS.ugluk.ability, caster);
     expect(shield).toContainEqual({ value: '563', stars: ['375', '563', '844'] });
     // The 4s doesn't change with the star level.
     expect(shield).toContainEqual({ value: '4' });

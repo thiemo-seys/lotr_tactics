@@ -39,7 +39,7 @@ function killOnTick8(fight: Fight, killer: UnitState, victim: UnitState): Combat
   for (const unit of fight.state.units) if (unit !== killer) stunUntil(fight, unit, 100);
   Object.assign(victim, { health: 1 });
   const events = stepTo(fight, 8);
-  expect(ofType(events, 'death')).toEqual([{ type: 'death', tick: 8, unit: victim.id }]);
+  expect(ofType(events, 'death')).toEqual([{ type: 'death', tick: 8, unit: victim.id, executedBy: null }]);
   return events;
 }
 

@@ -1,6 +1,8 @@
 // Stout hearts, the Hobbit trait (docs/design.md section 4, docs/sim-spec.md sections 6.2, 10.6,
 // 12.1, 12.3 and 14): each Hobbit shrugs off its first 1 / 2 / 3 stuns, with a `shrug` event in
 // place of the stun's `status`; stun immunity comes first; a shrugged stun interrupts nothing.
+// Slice A2: the other control effects, a silence, a taunt, a knockback and a throw, are shrugged the
+// same way (sim-spec 10.6, Displacement, 12.3 and 15, "Stout hearts on the other control effects").
 //
 // Boards are in board coordinates: `b` places a team B unit by its board hex (sim-spec 5).
 
@@ -10,7 +12,8 @@ import type { CombatEvent } from '../src/combat/events.js';
 import type { ItemId } from '../src/data/items.js';
 import type { UnitId } from '../src/data/units.js';
 import type { Team } from '../src/types.js';
-import { castsOf, hashEvents, input, ofType, placed, stepTo } from './helpers.js';
+import { castsOf, displacesOf, hashEvents, input, ofType, placed, shrugEventsOf, statusesOf, stepTo, taunterOf } from './helpers.js';
+import { fromOffset, type Hex } from '../src/hex.js';
 
 const b = (unitId: UnitId, col: number, row: number, items: readonly ItemId[] = []): PlacedUnit => placed(unitId, 6 - col, 7 - row, 1, items);
 
@@ -173,6 +176,144 @@ describe('stout hearts: interrupts', () => {
     const { events, merry, beregond, merryAbility } = windUp('gimli');
     expect(ofType(events, 'interrupt')).toEqual([{ type: 'interrupt', tick: 13, unit: merry.id, source: beregond.id, castTick: 5 }]);
     expect(merryAbility).toEqual([]);
+  });
+});
+
+/** Board offset coordinates. */
+const at = (col: number, row: number): Hex => fromOffset({ col, row });
+
+describe('stout hearts: the other control effects (slice A2)', () => {
+  /**
+   * The first unit of `A`, on (3, 3), casts on tick 1, everyone else stunned by themselves (a stun
+   * from a unit's own team isn't shrugged), unless `awake` names it. Team B is Merry on (3, 4), next to
+   * the caster, and Pippin on (3, 7) by default: two Hobbits, so 1 shrug each and +100 Health (design.md
+   * section 4). Merry is a 2-cost skirmisher: 675 Health, Armor and Magic Resist 20 + 5 = 25.
+   */
+  function control(
+    A: readonly PlacedUnit[],
+    until: number,
+    options: { B?: readonly PlacedUnit[]; awake?: readonly UnitId[]; prepare?: (fight: Fight) => void } = {},
+  ) {
+    const fight = new Fight(input(A, options.B ?? [b('merry', 3, 4), b('pippin', 3, 7)]));
+    const caster = unitOf(fight, A[0]!.unitId as UnitId, 'A');
+    for (const unit of fight.state.units) {
+      if (unit !== caster && !options.awake?.includes(unit.unitId as UnitId)) stunUntil(fight, unit, 400);
+    }
+    options.prepare?.(fight);
+    Object.assign(caster, { mana: caster.base.maxMana });
+    const events = stepTo(fight, until);
+    const merry = fight.state.units.find((u) => u.unitId === 'merry');
+    return { fight, caster, merry: merry!, events };
+  }
+
+  const abilityHits = (events: readonly CombatEvent[], source: UnitState) =>
+    ofType(events, 'damage').flatMap((e) => (e.source === source.id && e.kind === 'ability' ? [[e.tick, e.target, e.amount]] : []));
+
+  it('shrugs off the Ringwraith’s silence, with a `shrug` naming it, the shadow’s damage still landing', () => {
+    // Black Breath: release 1 + 15 = 16, 1 hex of flight, lands on 19 (sim-spec 10.6). 1.2 D magic at
+    // cost 2 is 300: 300 × 100 / 125 = 240 on Merry.
+    const { caster, merry, events } = control([placed('ringwraith', 3, 3)], 19);
+    expect(abilityHits(events, caster)).toEqual([[19, merry.id, 240]]);
+    expect(shrugEventsOf(events)).toEqual([{ type: 'shrug', tick: 19, unit: merry.id, source: caster.id, status: 'silence', left: 0 }]);
+    expect(statusesOf(events, 'silence')).toEqual([]);
+    expect(shrugsOf(merry)).toBe(0);
+  });
+
+  it('shrugs off a silence even with stun immunity: Miruvor doesn’t block a silence', () => {
+    // Merry holds Miruvor, stun immunity for 15 s from the start, so he is left awake (a stun would
+    // be blocked anyway). Stun immunity stops a stun only (sim-spec 12.3, step 1), so the silence
+    // reaches his stout heart and is shrugged.
+    const { caster, merry, events } = control([placed('ringwraith', 3, 3)], 19, {
+      B: [b('merry', 3, 4, ['miruvor']), b('pippin', 3, 7)],
+      awake: ['merry'],
+    });
+    expect(shrugEventsOf(events)).toEqual([{ type: 'shrug', tick: 19, unit: merry.id, source: caster.id, status: 'silence', left: 0 }]);
+    expect(statusesOf(events, 'silence')).toEqual([]);
+  });
+
+  it('shrugs off Boromir’s taunt: no `taunt` status and no taunter', () => {
+    // Horn of Gondor: release 1 + 12 = 13; Merry is 1 away, within 2.
+    const { caster, merry, events } = control([placed('boromir', 3, 3)], 13);
+    expect(shrugEventsOf(events)).toEqual([{ type: 'shrug', tick: 13, unit: merry.id, source: caster.id, status: 'taunt', left: 0 }]);
+    expect(statusesOf(events, 'taunt')).toEqual([]);
+    expect(taunterOf(merry)).toBeNull();
+    // The rest of the step lands: his own Armor and Magic Resist.
+    expect(ofType(events, 'status').filter((e) => e.target === caster.id && e.status === 'buff').map((e) => [e.tick, e.stat, e.value])).toEqual([
+      [13, 'armor', 25],
+      [13, 'magicResist', 25],
+    ]);
+  });
+
+  it('spends no shrug on a taunt whose taunter is untargetable to the Hobbit', () => {
+    // Boromir untargetable from tick 0 for 1 s, past his release on 13 (sim-spec 12.3, step 1).
+    const { merry, events } = control([placed('boromir', 3, 3)], 13, {
+      prepare: (fight) => {
+        const boromir = unitOf(fight, 'boromir', 'A');
+        fight.applyStatus(boromir.id, boromir.id, { kind: 'untargetable', seconds: 1 });
+      },
+    });
+    expect(shrugEventsOf(events)).toEqual([]);
+    expect(statusesOf(events, 'taunt')).toEqual([]);
+    expect(shrugsOf(merry)).toBe(1);
+    expect(taunterOf(merry)).toBeNull();
+  });
+
+  it('shrugs off Sauron’s knockback: no `displace`, the sweep’s damage still landing', () => {
+    // Sweep: release 1 + 15 = 16. 1.2 D at cost 5 is 480: 480 × 100 / 125 = 384 on Merry. Pushed from
+    // (3, 3), axial (2, 3), he would go towards (2, 5) and (2, 6), both free (sim-spec 10.4), so the
+    // knockback would move him: it is shrugged.
+    const { caster, merry, events } = control([placed('sauron', 3, 3)], 16);
+    expect(abilityHits(events, caster)).toEqual([[16, merry.id, 384]]);
+    expect(shrugEventsOf(events)).toEqual([{ type: 'shrug', tick: 16, unit: merry.id, source: caster.id, status: 'knockback', left: 0 }]);
+    expect(displacesOf(events)).toEqual([]);
+    expect(merry.hex).toEqual(at(3, 4));
+  });
+
+  it('spends no shrug on a knockback with no room', () => {
+    // Théoden on (3, 3) charges through Merry on (2, 5), 2 away: his line runs (3, 4), (2, 5), (2, 6),
+    // and he dashes to (2, 6), the farthest free, from his release on 12 (sim-spec 10.4). He reaches
+    // Merry on 12 + 2 × 5 = 22. Pushed from (3, 3), axial (2, 3), with v = (−2, 2), Merry's one hex
+    // back is (2, 6), Théoden's since 12: no room, so no displacement and no shrug. 1.0 D at cost 4
+    // is 350: 350 × 100 / 125 = 280. Pippin on (6, 7) is off the line.
+    const { caster, merry, events } = control([placed('theoden', 3, 3)], 22, { B: [b('merry', 2, 5), b('pippin', 6, 7)] });
+    expect(abilityHits(events, caster)).toEqual([[22, merry.id, 280]]);
+    expect(shrugEventsOf(events)).toEqual([]);
+    expect(displacesOf(events)).toEqual([]);
+    expect(shrugsOf(merry)).toBe(1);
+  });
+
+  it('shrugs off Treebeard’s throw: the Hobbit stays put and the boulder lands on the area anyway', () => {
+    // Merry on (3, 4), the nearest enemy, is the target. Without him, only Pippin on (3, 7), axial
+    // (0, 7), counts: every hex within 1 of him scores 1, and the nearest Merry, axial (1, 4), are
+    // (3, 6) and (4, 6), 2 away; (3, 6) has the lower column: the centre, free, so the landing hex
+    // (sim-spec 10.4, Throw). Release 16, the shrug in place of the `displace`; the lob lands on 39 on
+    // the hexes within 1 of (3, 6): Pippin, not Merry, 2 away. 1.0 D at cost 5 is 400: 400 × 100 /
+    // 115 = 347.83 → 348 on Pippin (a 1-cost archer, Armor 15).
+    const { fight, caster, merry, events } = control([placed('treebeard', 3, 3)], 39);
+    const pippin = unitOf(fight, 'pippin', 'B');
+    expect(castsOf(events)[0]!.aims[1]!.centre).toEqual(at(3, 6));
+    expect(shrugEventsOf(events)).toEqual([{ type: 'shrug', tick: 16, unit: merry.id, source: caster.id, status: 'throw', left: 0 }]);
+    expect(displacesOf(events)).toEqual([]);
+    expect(merry.hex).toEqual(at(3, 4));
+    expect(abilityHits(events, caster)).toEqual([[39, pippin.id, 348]]);
+  });
+
+  it('never shrugs Sam’s swap: a Hobbit ally is moved with no shrug spent', () => {
+    // Sam and Pippin on team A: 1 shrug each. Pippin on (2, 3), 1 away, on 100 of 550 Health, is the
+    // lowest Health % ally within 2. Loyal: release 1 + 12 = 13, both setting off then and arriving
+    // 13 + 5 = 18 (sim-spec 10.6, Swaps).
+    const fight = new Fight(input([placed('sam', 3, 3), placed('pippin', 2, 3)], [b('gimli', 3, 4)]));
+    const [sam, pippin] = [unitOf(fight, 'sam', 'A'), unitOf(fight, 'pippin', 'A')];
+    for (const unit of fight.state.units) if (unit !== sam) stunUntil(fight, unit, 400);
+    Object.assign(pippin, { health: 100 });
+    Object.assign(sam, { mana: sam.base.maxMana });
+    const events = stepTo(fight, 18);
+    expect(displacesOf(events).map((e) => [e.tick, e.unit, e.kind, e.path, e.arriveTick])).toEqual([
+      [13, sam.id, 'swap', [at(3, 3), at(2, 3)], 18],
+      [13, pippin.id, 'swap', [at(2, 3), at(3, 3)], 18],
+    ]);
+    expect(shrugEventsOf(events)).toEqual([]);
+    expect(shrugsOf(pippin)).toBe(1);
   });
 });
 

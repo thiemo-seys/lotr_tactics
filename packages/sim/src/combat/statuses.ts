@@ -1,5 +1,6 @@
 // The statuses on one unit (docs/sim-spec.md section 12.1): stuns, stun immunity, untargetable,
-// slows, Armor and Magic Resist reductions, buffs and shields.
+// silences, slows, Armor and Magic Resist reductions, buffs and shields. A taunt names its taunter,
+// so the fight keeps it on the unit (combat.ts).
 //
 // Times are ticks. A status is active until the start of its `expiresTick`, when step 1 of the
 // tick removes it (section 6.4).
@@ -8,11 +9,11 @@ import type { BuffStat } from '../data/units.js';
 import type { StatModifiers } from './stats.js';
 
 /** Statuses that are on or off. A new one extends the current one only if it lasts longer. */
-export type TimedStatus = 'stun' | 'stunImmune' | 'untargetable';
+export type TimedStatus = 'stun' | 'stunImmune' | 'untargetable' | 'silence';
 
 export type ReducibleStat = 'armor' | 'magicResist';
 
-export type StatusKind = TimedStatus | 'slow' | 'reduce' | 'buff';
+export type StatusKind = TimedStatus | 'taunt' | 'slow' | 'reduce' | 'buff';
 
 /** The read-only view of a unit's statuses, for the renderer. */
 export interface StatusState {
@@ -43,11 +44,11 @@ interface Shield extends Expiring {
   amount: number;
 }
 
-const TIMED_STATUSES: readonly TimedStatus[] = ['stun', 'stunImmune', 'untargetable'];
+const TIMED_STATUSES: readonly TimedStatus[] = ['stun', 'stunImmune', 'untargetable', 'silence'];
 
 export class Statuses implements StatusState {
   /** The expiry tick of each timed status, or 0 when it isn't active. */
-  private readonly timers: Record<TimedStatus, number> = { stun: 0, stunImmune: 0, untargetable: 0 };
+  private readonly timers: Record<TimedStatus, number> = { stun: 0, stunImmune: 0, untargetable: 0, silence: 0 };
   private readonly slows: Slow[] = [];
   private readonly reductions: Reduction[] = [];
   private readonly buffs: Buff[] = [];
@@ -66,7 +67,8 @@ export class Statuses implements StatusState {
 
   /**
    * Starts or extends a timed status. Returns false if nothing changed: the unit already has it
-   * for at least as long, or it is a stun and the unit is immune to stuns.
+   * for at least as long, or it is a stun and the unit is immune to stuns. Stun immunity doesn't
+   * block a silence.
    */
   extend(status: TimedStatus, expiresTick: number): boolean {
     if (status === 'stun' && this.has('stunImmune')) return false;

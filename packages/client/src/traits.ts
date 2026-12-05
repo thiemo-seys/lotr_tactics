@@ -57,9 +57,9 @@ const ELF_DODGE_AT = TRAITS.elf.breakpoints[TRAITS.elf.levels.findIndex((v) => v
 
 const RULES: { readonly [K in TraitId]: TraitText<TraitValues[K]> } = {
   hobbit: {
-    rule: "Stout hearts: a shrugged stun doesn't take hold, so it interrupts nothing; the rest of the ability still lands.",
-    effect: 'Hobbits gain Health, and each shrugs off the first few stuns an enemy puts on it.',
-    value: (v) => `+${v.health} Health, ${v.shrugs} ${v.shrugs === 1 ? 'stun' : 'stuns'}`,
+    rule: "Stout hearts: a shrugged stun, silence, taunt, knockback or throw doesn't take hold, so a shrugged stun interrupts nothing; the rest of the ability still lands.",
+    effect: 'Hobbits gain Health, and each shrugs off the first few control effects an enemy puts on it.',
+    value: (v) => `+${v.health} Health, ${v.shrugs} ${v.shrugs === 1 ? 'control effect' : 'control effects'}`,
   },
   elf: {
     effect: `Elves gain Attack Speed${ELF_DODGE_AT === undefined ? '' : `, and Dodge from ${ELF_DODGE_AT}`}.`,

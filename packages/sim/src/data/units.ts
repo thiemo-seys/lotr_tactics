@@ -68,11 +68,28 @@ export type UnitSelector =
   /** Excludes the caster. */
   | { readonly kind: 'nearestAlly' };
 
+/** The hex an earlier step's `throw` chose to land its unit on (sim-spec 10.4, Throw). */
+export interface ThrowLanding {
+  readonly kind: 'throwLanding';
+}
+
+/** The hex with the most targetable enemies within `radius` (sim-spec 10.4). */
+export interface BestClusterHex {
+  readonly kind: 'bestClusterHex';
+  readonly radius: number;
+}
+
 /** Selects the units a step's effects apply to. Geometry is in docs/sim-spec.md section 10.4. */
 export type Selector =
   | UnitSelector
   | { readonly kind: 'nearestEnemies'; readonly count: number }
   | { readonly kind: 'lowestHealthPctAllies'; readonly count: number }
+  /**
+   * The ally with the lowest Health % within `radius` hexes of the caster; the caster is one of the
+   * candidates only with `self` (sim-spec 10.3). For a `swap`, an ally whose hex another cast's swap
+   * has claimed or holds isn't a candidate.
+   */
+  | { readonly kind: 'lowestHealthPctAllyWithin'; readonly radius: number; readonly self: boolean }
   | { readonly kind: 'allAllies' }
   /** Includes the caster. With `origin`, only allies of that origin. */
   | { readonly kind: 'alliesWithin'; readonly radius: number; readonly origin?: OriginId }
@@ -80,11 +97,11 @@ export type Selector =
   | { readonly kind: 'adjacentEnemies' }
   /** Around the caster. */
   | { readonly kind: 'enemiesWithin'; readonly radius: number }
-  /** Enemies within `radius` of a unit, or of the hex with the most enemies around it. */
+  /** Enemies within `radius` of a unit, of the hex with the most enemies around it, or of an earlier step's throw's landing hex. */
   | {
       readonly kind: 'area';
       readonly radius: number;
-      readonly around: UnitSelector | { readonly kind: 'bestClusterHex'; readonly radius: number };
+      readonly around: UnitSelector | BestClusterHex | ThrowLanding;
     }
   /** Enemies on the line from the caster through its target. */
   | { readonly kind: 'line'; readonly length: number | 'edge' }
@@ -147,7 +164,23 @@ export type Effect =
    */
   | { readonly kind: 'dashThroughLine' }
   /** Placed next to the caster on its own half (docs/sim-spec.md section 10.3). */
-  | { readonly kind: 'summon'; readonly unit: SummonId; readonly count: number };
+  | { readonly kind: 'summon'; readonly unit: SummonId; readonly count: number }
+  /** The unit's target is the caster until the taunt ends (sim-spec 12.1, Taunt). */
+  | { readonly kind: 'taunt'; readonly seconds: number }
+  /** The unit can't start a cast (sim-spec 12.1, Silence). */
+  | { readonly kind: 'silence'; readonly seconds: number }
+  /** Pushes each unit the step reaches up to `hexes` away from the knockback's origin (sim-spec 10.4, Knockback). */
+  | { readonly kind: 'knockback'; readonly hexes: number }
+  /** The caster and the one ally the step selects trade hexes (sim-spec 10.6, Swaps). */
+  | { readonly kind: 'swap' }
+  /**
+   * Lifts the one enemy the step selects at the release and lands it with the lob on the free hex
+   * nearest `near` (sim-spec 10.4 and 10.6, Throws). A later step's `area` around `throwLanding`
+   * strikes round it.
+   */
+  | { readonly kind: 'throw'; readonly near: BestClusterHex }
+  /** Each unit the step reaches that is left alive below `belowPct`% of its max Health dies (sim-spec 10.3). */
+  | { readonly kind: 'execute'; readonly belowPct: number };
 
 export type AbilityStep =
   | { readonly select: Selector; readonly effects: readonly Effect[] }
@@ -189,7 +222,7 @@ export interface UnitDef {
   readonly template: TemplateId;
   /** The unit's own Range, from 1 to 4, in place of its template's. */
   readonly range?: number;
-  /** Treebeard and Sauron. No fight rule reads it. */
+  /** Treebeard and Sauron. They can't be displaced (sim-spec 10.6, Displacement); no other fight rule reads it. */
   readonly large?: boolean;
   /** Per-unit adjustments in percent, up to `MAX_STAT_TWEAK_PCT` either way. */
   readonly statTweaks?: Readonly<Partial<Record<TweakableStat, number>>>;
@@ -209,22 +242,18 @@ const TARGET: UnitSelector = { kind: 'target' };
 const FARTHEST_ENEMY: UnitSelector = { kind: 'farthestEnemy' };
 const LOWEST_HEALTH_ENEMY: UnitSelector = { kind: 'lowestHealthEnemy' };
 const HIGHEST_HEALTH_ENEMY: UnitSelector = { kind: 'highestHealthEnemy' };
-const NEAREST_ALLY: UnitSelector = { kind: 'nearestAlly' };
 const ALL_ALLIES: Selector = { kind: 'allAllies' };
 const ADJACENT_ENEMIES: Selector = { kind: 'adjacentEnemies' };
 const CONE: Selector = { kind: 'cone' };
 
 const nearestEnemies = (count: number): Selector => ({ kind: 'nearestEnemies', count });
 const lowestHealthPctAllies = (count: number): Selector => ({ kind: 'lowestHealthPctAllies', count });
+const lowestHealthPctAllyWithin = (radius: number, self: boolean): Selector => ({ kind: 'lowestHealthPctAllyWithin', radius, self });
 const alliesWithin = (radius: number, origin?: OriginId): Selector =>
   origin ? { kind: 'alliesWithin', radius, origin } : { kind: 'alliesWithin', radius };
 const enemiesWithin = (radius: number): Selector => ({ kind: 'enemiesWithin', radius });
 const area = (radius: number, around: UnitSelector): Selector => ({ kind: 'area', radius, around });
-const areaAtBestCluster = (radius: number): Selector => ({
-  kind: 'area',
-  radius,
-  around: { kind: 'bestClusterHex', radius },
-});
+const areaAtThrowLanding = (radius: number): Selector => ({ kind: 'area', radius, around: { kind: 'throwLanding' } });
 const lineThroughTarget = (length: number | 'edge'): Selector => ({ kind: 'line', length });
 const bounce = (count: number, jump: number): Selector => ({ kind: 'bounce', count, jump });
 
@@ -257,6 +286,12 @@ const stunImmune = (seconds: number): Effect => ({ kind: 'stunImmune', seconds }
 const DASH_ADJACENT: Effect = { kind: 'dashAdjacentTo' };
 const DASH_THROUGH_LINE: Effect = { kind: 'dashThroughLine' };
 const summon = (unit: SummonId, count: number): Effect => ({ kind: 'summon', unit, count });
+const taunt = (seconds: number): Effect => ({ kind: 'taunt', seconds });
+const silence = (seconds: number): Effect => ({ kind: 'silence', seconds });
+const knockback = (hexes: number): Effect => ({ kind: 'knockback', hexes });
+const SWAP: Effect = { kind: 'swap' };
+const throwNearBestCluster = (radius: number): Effect => ({ kind: 'throw', near: { kind: 'bestClusterHex', radius } });
+const execute = (belowPct: number): Effect => ({ kind: 'execute', belowPct });
 
 // Steps
 
@@ -273,7 +308,7 @@ export const UNITS: Readonly<Record<UnitId, UnitDef>> = {
     origin: 'hobbit',
     classes: ['guardian'],
     template: 'tank',
-    ability: { name: 'Loyal', windupSeconds: 0.4, delivery: 'strike', steps: [step(SELF, shield(60)), step(NEAREST_ALLY, shield(60))] },
+    ability: { name: 'Loyal', windupSeconds: 0.4, delivery: 'strike', steps: [step(lowestHealthPctAllyWithin(2, false), SWAP, heal(80))] },
   },
   merry: {
     id: 'merry',
@@ -322,7 +357,7 @@ export const UNITS: Readonly<Record<UnitId, UnitDef>> = {
     origin: 'orc',
     classes: ['burglar'],
     template: 'skirmisher',
-    ability: { name: 'Sneak', windupSeconds: 0.35, delivery: 'strike', steps: [step(LOWEST_HEALTH_ENEMY, DASH_ADJACENT, damage(140))] },
+    ability: { name: 'Sneak', windupSeconds: 0.35, delivery: 'strike', steps: [step(LOWEST_HEALTH_ENEMY, DASH_ADJACENT, damage(120), execute(15))] },
   },
   sharku: {
     id: 'sharku',
@@ -419,7 +454,7 @@ export const UNITS: Readonly<Record<UnitId, UnitDef>> = {
     origin: 'nazgul',
     classes: ['burglar'],
     template: 'skirmisher',
-    ability: { name: 'Black Breath', windupSeconds: 0.5, delivery: 'projectile', steps: [step(TARGET, damage(120, 'magic'), stun(1.5))] },
+    ability: { name: 'Black Breath', windupSeconds: 0.5, delivery: 'projectile', steps: [step(TARGET, damage(120, 'magic'), silence(3))] },
   },
   bilbo: {
     id: 'bilbo',
@@ -463,7 +498,7 @@ export const UNITS: Readonly<Record<UnitId, UnitDef>> = {
     template: 'bruiser',
     ability: {
       name: 'Horn of Gondor', windupSeconds: 0.4, delivery: 'strike',
-      steps: [step(alliesWithin(2), buff('armor', 25, 5), buff('magicResist', 25, 5)), step(SELF, shield(100))],
+      steps: [step(enemiesWithin(2), taunt(2)), step(alliesWithin(2), buff('armor', 25, 5), buff('magicResist', 25, 5))],
     },
   },
   eomer: {
@@ -554,7 +589,7 @@ export const UNITS: Readonly<Record<UnitId, UnitDef>> = {
     template: 'fighter',
     ability: {
       name: 'Forth Eorlingas!', windupSeconds: 0.35, delivery: 'strike',
-      steps: [step(lineThroughTarget(3), damage(100), stun(1), DASH_THROUGH_LINE)],
+      steps: [step(lineThroughTarget(3), damage(100), knockback(1), DASH_THROUGH_LINE)],
     },
   },
   dain: {
@@ -631,7 +666,11 @@ export const UNITS: Readonly<Record<UnitId, UnitDef>> = {
     template: 'tank',
     range: 2,
     large: true,
-    ability: { name: 'Boulder', windupSeconds: 0.5, delivery: 'lob', steps: [step(areaAtBestCluster(1), damage(100), stun(1.5))] },
+    ability: {
+      name: 'Hoom, hom!', windupSeconds: 0.5, delivery: 'lob',
+      // The throw chooses where its unit lands; the area round that hex is struck with the lob.
+      steps: [step(TARGET, throwNearBestCluster(1)), step(areaAtThrowLanding(1), damage(100))],
+    },
   },
   sauron: {
     id: 'sauron',
@@ -642,7 +681,7 @@ export const UNITS: Readonly<Record<UnitId, UnitDef>> = {
     template: 'bruiser',
     range: 2,
     large: true,
-    ability: { name: 'Sweep', windupSeconds: 0.5, delivery: 'strike', steps: [step(CONE, damage(120), stun(1))] },
+    ability: { name: 'Sweep', windupSeconds: 0.5, delivery: 'strike', steps: [step(CONE, damage(120), knockback(2))] },
   },
 };
 
