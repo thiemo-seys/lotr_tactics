@@ -48,9 +48,12 @@ interface Pending {
   readonly gain: number;
   readonly releaseTick: number;
   /** Releases still to play: their tick, their hit's index, and the ticks to their landing. */
-  readonly releases: { readonly tick: number; readonly k: number; readonly travel: number }[];
-  /** Landings still to play, known at the cast, in order. */
-  readonly impacts: number[];
+  releases: { readonly tick: number; readonly k: number; readonly travel: number }[];
+  /**
+   * Landings still to play, known at the cast, in order: their tick, and the tick by which the caster
+   * must still be alive for them to land: a shot's release, or a strike's or a delayed step's own tick.
+   */
+  impacts: { readonly tick: number; readonly needs: number }[];
   /** For a dash, a charge, a bounce or a piercing line, the tick to which its hits are listened for. */
   readonly struckUntil: number | null;
   lastStruck: number;
@@ -93,7 +96,16 @@ export class AbilityWatch {
       } else if (event.type === 'interrupt') {
         this.cut(`${event.unit}@${event.castTick}`, stop);
       } else if (event.type === 'death') {
-        for (const cast of this.casts.values()) if (cast.unit === event.unit && cast.releaseTick > event.tick) this.cut(cast.key, stop);
+        // A caster that dies in its wind-up is cut off. One that dies after its release looses no
+        // more shots, and its strikes and delayed steps don't land, but what it has loosed still does.
+        for (const cast of this.casts.values()) {
+          if (cast.unit !== event.unit) continue;
+          if (cast.releaseTick > event.tick) this.cut(cast.key, stop);
+          else {
+            cast.releases = cast.releases.filter((r) => r.tick <= event.tick);
+            cast.impacts = cast.impacts.filter((i) => i.needs <= event.tick);
+          }
+        }
       } else if (event.type === 'damage' && event.kind === 'ability') {
         for (const cast of this.casts.values()) {
           const { struckUntil } = cast;
@@ -109,7 +121,7 @@ export class AbilityWatch {
         const { k, travel } = cast.releases.shift()!;
         if (cast.sound.release) part(cast, cast.sound.release(k, travel / TICKS_PER_SECOND / fight.speed));
       }
-      while (cast.impacts.length > 0 && cast.impacts[0]! <= fight.time) {
+      while (cast.impacts.length > 0 && cast.impacts[0]!.tick <= fight.time) {
         cast.impacts.shift();
         part(cast, cast.sound.impact(cast.k++));
       }
@@ -133,29 +145,37 @@ export class AbilityWatch {
     if (unitId === undefined || !Object.hasOwn(ABILITY_SOUNDS, unitId) || this.casts.size >= ABILITY_VOICES) return null;
     const id = unitId as UnitId;
     const delays = UNITS[id].ability.steps.flatMap((step) => ('delaySeconds' in step ? [Math.round(step.delaySeconds * TICKS_PER_SECOND)] : []));
-    // What lands on enemies; a heal's or a shield's on allies; a delayed step has no aim.
+    // What lands on enemies; when nothing does and there is no delayed step, what lands on allies; a
+    // delayed step has no aim.
     const enemy = event.aims.filter((a) => a.side === 'enemy');
     const aims = enemy.length > 0 ? enemy : delays.length > 0 ? [] : event.aims;
     const hits = Math.max(1, ...aims.map((a) => a.hits));
     const gap = Math.max(0, ...aims.map((a) => a.hitGap));
     const lands = aims.flatMap((a) => (a.units.length > 0 ? a.units : a.hexes).map((x) => x.landTick));
     const last = Math.max(event.releaseTick, ...lands);
-    // A dash or charge strikes as it arrives at each enemy, and a single shot that passes through
-    // several, a bounce or a piercing line, as it reaches each: its landings are its hits as they come.
+    // A dash or charge strikes as it arrives at each enemy, and a projectile with several targets for
+    // one shot, such as a bounce, a piercing line or a volley, as it reaches each: its landings are
+    // its hits as they come.
     const moving = aims.some((a) => a.delivery === 'charge' || a.delivery === 'dash');
     const passing = aims.some((a) => a.delivery === 'projectile' && a.hits === 1 && a.units.length + a.hexes.length > 1);
-    const impacts = new Set<number>();
+    // Each landing's tick, and the tick by which the caster must be alive for it to land.
+    const impacts = new Map<number, number>();
+    const add = (tick: number, needs: number) => impacts.set(tick, Math.min(needs, impacts.get(tick) ?? needs));
     if (!moving && !passing) {
       for (const aim of aims) {
         const ticks = [...aim.units, ...aim.hexes].map((x) => x.landTick);
-        if (ticks.length > 0) for (let k = 0; k < aim.hits; k++) impacts.add(Math.min(...ticks) + k * aim.hitGap);
+        if (ticks.length === 0) continue;
+        for (let k = 0; k < aim.hits; k++) {
+          const tick = Math.min(...ticks) + k * aim.hitGap;
+          add(tick, aim.delivery === 'strike' ? tick : event.releaseTick + k * aim.hitGap);
+        }
       }
     }
-    for (const delay of delays) impacts.add(event.releaseTick + delay);
-    const landings = [...impacts].sort((a, b) => a - b);
+    for (const delay of delays) add(event.releaseTick + delay, event.releaseTick + delay);
+    const landings = [...impacts].map(([tick, needs]) => ({ tick, needs })).sort((a, b) => a.tick - b.tick);
     const releases = Array.from({ length: hits }, (_, k) => {
       const tick = event.releaseTick + k * gap;
-      const lands = hits === 1 ? (landings.at(-1) ?? last) : (landings[k] ?? tick);
+      const lands = hits === 1 ? (landings.at(-1)?.tick ?? last) : (landings[k]?.tick ?? tick);
       return { tick, k, travel: Math.max(0, lands - tick) };
     });
     const cast: Pending = {
