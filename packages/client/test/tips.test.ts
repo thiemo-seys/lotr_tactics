@@ -61,12 +61,14 @@ describe('tooltips', () => {
     // An active trait's card wears the trait's own colour, whatever level it has reached.
     expect(tip).toMatchObject({ accent: TRAIT_COLOURS.guardian, icon: { kind: 'trait', trait: 'guardian', active: true } });
     expect(traitTip('guardian', { count: 2, level: 0 }).accent).toBe(TRAIT_COLOURS.guardian);
-    expect(tip.levels!.map((l) => [l.count, l.active])).toEqual([
-      [2, false],
-      [4, true],
-      [6, false],
+    // The level reached replaces those below it, which are passed; those above are still ahead.
+    expect(tip.levels!.map((l) => [l.count, l.active, l.passed])).toEqual([
+      [2, false, true],
+      [4, true, false],
+      [6, false, false],
     ]);
-    expect(traitTip('guardian').levels!.every((l) => !l.active)).toBe(true);
+    expect(traitTip('guardian').levels!.every((l) => !l.active && !l.passed)).toBe(true);
+    expect(traitTip('guardian', { count: 1, level: null }).levels!.every((l) => !l.passed)).toBe(true);
     expect(traitTip('hobbit', { count: 1, level: null })).toMatchObject({ icon: { active: false } });
     expect(traitTip('hobbit', { count: 1, level: null }).accent).toBeUndefined();
     // The sentence once, then each breakpoint's numbers.
