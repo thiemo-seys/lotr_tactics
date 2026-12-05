@@ -1,6 +1,6 @@
 import { TRAITS, UNITS, type OwnedUnit, type TraitId, type UnitId, type ItemId } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
-import { TRAIT_IDS, crestNeeds, forgeEmbers, forgeProgress, huntedUnit, traitInfo, traitProgress, traitRows, traitUnits } from '../src/traits.js';
+import { TRAIT_COLOURS, TRAIT_IDS, crestNeeds, forgeEmbers, forgeProgress, huntedUnit, nextBreakpoint, traitInfo, traitRows, traitUnits } from '../src/traits.js';
 
 let nextId = 1;
 const unit = (unitId: UnitId, items: ItemId[] = []): OwnedUnit => ({ id: nextId++, unitId, star: 1, items });
@@ -69,7 +69,7 @@ describe("the trait tracker's crests", () => {
   it('give a crest with no unit of its trait a greyed waiting row, last, that counts nothing', () => {
     const rows = traitRows([unit('gimli'), unit('dain')], ['horse-lords']);
     const rider = rows.find((r) => r.trait === 'rider')!;
-    expect(rider).toMatchObject({ count: 0, units: 0, level: null, tone: null, crest: { gift: 'horse-lords', tier: 'gold' }, waiting: true });
+    expect(rider).toMatchObject({ count: 0, units: 0, level: null, next: 2, crest: { gift: 'horse-lords', tier: 'gold' }, waiting: true });
     expect(rows.at(-1)).toBe(rider);
     expect(crestNeeds('rider')).toBe('Needs one Rider on the board');
     expect(crestNeeds('guardian')).toBe('Needs one Guardian on the board');
@@ -83,23 +83,25 @@ describe('the trait tracker', () => {
     const board = [unit('sam'), unit('sam'), unit('merry'), null, unit('ringwraith'), unit('boromir', ['ring-of-the-nine'])];
     const rows = traitRows(board, ['shire-folk']);
     const byTrait = Object.fromEntries(rows.map((r) => [r.trait, r]));
-    expect(byTrait.hobbit).toMatchObject({ count: 3, level: 0, tone: 'bronze', breakpoints: [2, 4, 6] });
-    expect(byTrait.nazgul).toMatchObject({ count: 2, level: 0, tone: 'bronze' });
+    expect(byTrait.hobbit).toMatchObject({ count: 3, level: 0, next: 4, breakpoints: [2, 4, 6] });
+    expect(byTrait.nazgul).toMatchObject({ count: 2, level: 0, next: 3 });
     expect(byTrait.burglar).toMatchObject({ count: 2, level: 0 });
-    expect(byTrait.gondor).toMatchObject({ count: 1, level: null, tone: null });
+    expect(byTrait.gondor).toMatchObject({ count: 1, level: null, next: 2 });
     expect(byTrait.elf).toBeUndefined();
   });
 
-  it('puts active traits first, by tone and then count, and the rest by count', () => {
+  it('puts active traits first, the furthest up their breakpoints first, then count, and the rest by count', () => {
     const elves: UnitId[] = ['legolas', 'haldir', 'elrond', 'galadriel'];
     const board = [...elves.map((id) => unit(id)), unit('treebeard'), unit('gimli'), unit('dain'), unit('frodo')];
     const rows = traitRows(board, []);
-    const tones = rows.map((r) => r.tone);
-    expect(rows[0]).toMatchObject({ trait: 'ent', tone: 'unique' });
-    expect(rows.find((r) => r.trait === 'elf')).toMatchObject({ count: 4, level: 1, tone: 'gold' });
-    expect(rows.find((r) => r.trait === 'dwarf')).toMatchObject({ count: 2, level: 0, tone: 'bronze' });
-    const firstInactive = tones.indexOf(null);
-    expect(tones.slice(firstInactive).every((t) => t === null)).toBe(true);
+    // Elves and the Ent are at their top breakpoints, the Elves with more units; the Dwarves at their first.
+    expect(rows.slice(0, 3).map((r) => [r.trait, r.level, r.next])).toEqual([
+      ['elf', 1, null],
+      ['ent', 0, null],
+      ['dwarf', 0, 3],
+    ]);
+    const firstInactive = rows.findIndex((r) => r.level === null);
+    expect(rows.slice(firstInactive).every((r) => r.level === null)).toBe(true);
     const inactive = rows.slice(firstInactive).map((r) => r.count);
     expect(inactive).toEqual([...inactive].sort((a, b) => b - a));
   });
@@ -152,14 +154,35 @@ describe("a trait's units", () => {
   });
 });
 
-describe("the compact layout's trait tracker", () => {
-  it('gives how many count and the next breakpoint, or the top one once it is reached', () => {
-    expect(traitProgress({ count: 1, breakpoints: [2, 4, 6] })).toBe('1/2');
-    expect(traitProgress({ count: 2, breakpoints: [2, 4, 6] })).toBe('2/4');
-    expect(traitProgress({ count: 3, breakpoints: [2, 4, 6] })).toBe('3/4');
-    expect(traitProgress({ count: 6, breakpoints: [2, 4, 6] })).toBe('6/6');
-    expect(traitProgress({ count: 7, breakpoints: [2, 4, 6] })).toBe('7/6');
-    expect(traitProgress({ count: 1, breakpoints: [1] })).toBe('1/1');
+describe("the trait tracker's count", () => {
+  it('goes up to the next breakpoint, and stands alone once the top one is reached', () => {
+    expect(nextBreakpoint(0, [2, 4, 6])).toBe(2);
+    expect(nextBreakpoint(1, [2, 4, 6])).toBe(2);
+    expect(nextBreakpoint(2, [2, 4, 6])).toBe(4);
+    expect(nextBreakpoint(3, [2, 4, 6])).toBe(4);
+    expect(nextBreakpoint(6, [2, 4, 6])).toBeNull();
+    expect(nextBreakpoint(7, [2, 4, 6])).toBeNull();
+    expect(nextBreakpoint(1, [1])).toBeNull();
+  });
+});
+
+describe("traits' colours", () => {
+  it('give each trait a colour of its own', () => {
+    expect(Object.keys(TRAIT_COLOURS).sort()).toEqual([...TRAIT_IDS].sort());
+    for (const colour of Object.values(TRAIT_COLOURS)) expect(colour).toMatch(/^#[0-9a-f]{6}$/);
+    expect(new Set(Object.values(TRAIT_COLOURS)).size).toBe(TRAIT_IDS.length);
+  });
+
+  it('are light enough for dark ink on them', () => {
+    // Relative luminance, from the sRGB channels.
+    const luminance = (hex: string) => {
+      const [r, g, b] = [1, 3, 5].map((i) => {
+        const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+        return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+    };
+    for (const [trait, colour] of Object.entries(TRAIT_COLOURS)) expect(luminance(colour), trait).toBeGreaterThan(0.2);
   });
 });
 

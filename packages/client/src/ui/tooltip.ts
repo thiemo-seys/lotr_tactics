@@ -263,6 +263,8 @@ function open(element: Element, byTouch = false): void {
   current = element;
   element.setAttribute('aria-describedby', 'tooltip');
   card.className = `tip-card${tip.tone === undefined ? '' : ` tone-${tip.tone}`}${tip.unit === undefined ? '' : ' unit'}${byTouch ? ' pinned' : ''}`;
+  if (tip.accent === undefined) card.style.removeProperty('--accent');
+  else card.style.setProperty('--accent', tip.accent);
   pinned = byTouch;
   card.replaceChildren(...render(tip));
   card.scrollTop = 0;

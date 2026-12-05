@@ -10,6 +10,7 @@ import { itemChip, ringChip } from './chips.js';
 import { el, icon } from './dom.js';
 import { ITEMS, TRAITS } from '@lotr-tactics/sim';
 import { TRAIT_ICONS } from '../icons.js';
+import { TRAIT_COLOURS } from '../traits.js';
 
 export function unitCardNodes(card: UnitCard, note: Tip['note']): Node[] {
   return [
@@ -42,15 +43,18 @@ function banner(card: UnitCard): HTMLElement {
       : el(
           'div',
           'uc-traits',
-          ...card.traits.map((t) =>
-            el(
+          ...card.traits.map((t) => {
+            const tag = el(
               'span',
-              `uc-trait${t.tone === null ? '' : ` tone-${t.tone}`}${t.reaches ? ' reaches' : ''}`,
+              `uc-trait${t.active ? ' active' : ''}${t.reaches ? ' reaches' : ''}`,
               icon(TRAIT_ICONS[t.trait]),
               el('span', 'uc-trait-name', TRAITS[t.trait].name),
               t.count === null ? null : el('span', 'uc-count', t.count),
-            ),
-          ),
+            );
+            // An active trait wears its own colour, as in the trait tracker.
+            if (t.active) tag.style.setProperty('--trait', TRAIT_COLOURS[t.trait]);
+            return tag;
+          }),
         ),
   );
   head.style.setProperty('--livery', card.livery);

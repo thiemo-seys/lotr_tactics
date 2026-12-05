@@ -2,6 +2,7 @@ import { COMPONENTS, GIFT_IDS, ITEM_IDS, MELEE_TEMPLATES, RING, TRAITS, UNITS, b
 import { describe, expect, it } from 'vitest';
 import type { AbilityPart } from '../src/abilities.js';
 import { meterRows } from '../src/meter.js';
+import { TRAIT_COLOURS } from '../src/traits.js';
 import { tongsLines } from '../src/items.js';
 import { ROLES, actionTip, fighterTip, giftBadgeTip, giftTip, itemTip, ownedUnitTip, ringTip, shopperOf, tongsTip, traitTip, unitTip, type UnitCard } from '../src/tips.js';
 
@@ -52,20 +53,23 @@ describe('tooltips', () => {
   });
 
   it('show each trait breakpoint and mark the active one', () => {
-    const tip = traitTip('guardian', { count: 4, level: 1, tone: 'silver' });
+    const tip = traitTip('guardian', { count: 4, level: 1 });
     expect(tip.subtitle).toBe('Class · 4 on your board');
-    expect(traitTip('guardian', { count: 2, level: 0, tone: 'bronze' }, 'Bot 3').subtitle).toBe('Class · 2 on Bot 3\'s board');
-    expect(tip.tone).toBe('trait-silver');
+    expect(traitTip('guardian', { count: 2, level: 0 }, 'Bot 3').subtitle).toBe('Class · 2 on Bot 3\'s board');
+    // An active trait's card wears the trait's own colour, whatever level it has reached.
+    expect(tip).toMatchObject({ accent: TRAIT_COLOURS.guardian, icon: { kind: 'trait', trait: 'guardian', active: true } });
+    expect(traitTip('guardian', { count: 2, level: 0 }).accent).toBe(TRAIT_COLOURS.guardian);
     expect(tip.levels!.map((l) => [l.count, l.active])).toEqual([
       [2, false],
       [4, true],
       [6, false],
     ]);
     expect(traitTip('guardian').levels!.every((l) => !l.active)).toBe(true);
-    expect(traitTip('hobbit', { count: 1, level: null, tone: null }).tone).toBeUndefined();
+    expect(traitTip('hobbit', { count: 1, level: null })).toMatchObject({ icon: { active: false } });
+    expect(traitTip('hobbit', { count: 1, level: null }).accent).toBeUndefined();
     expect(traitTip('guardian').units).toBeUndefined();
     const units = [{ id: 'sam', name: 'Sam', cost: 1, stars: [1], onBoard: true, nine: false }] as const;
-    expect(traitTip('hobbit', { count: 1, level: null, tone: null }, null, units).units).toEqual(units);
+    expect(traitTip('hobbit', { count: 1, level: null }, null, units).units).toEqual(units);
   });
 
   it('name the person’s unit another player’s Nazgûl would hunt, or that there is none, only when asked', () => {
@@ -135,8 +139,8 @@ describe('tooltips', () => {
       { id: 2, unitId: 'dain', star: 1, items: [] },
     ] as const;
     const counted = ownedUnitTip(dwarves[0], null, { board: dwarves, gifts: [] }).unit!;
-    expect(counted.traits[0]).toMatchObject({ trait: 'dwarf', count: '2', tone: 'bronze' });
-    expect(counted.traits[1]).toMatchObject({ trait: 'guardian', count: '2' });
+    expect(counted.traits[0]).toMatchObject({ trait: 'dwarf', count: '2', active: true });
+    expect(counted.traits[1]).toMatchObject({ trait: 'guardian', count: '2', active: true });
   });
 
   it('show a fighting unit as it is now, with what it has dealt and taken', () => {

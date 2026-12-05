@@ -66,14 +66,10 @@
   --tier-gold: #e9bb4b;
   --tier-mithril: #7fe0f2;
 
-  /* Star levels and trait tones */
+  /* Star levels */
   --bronze: #cf9061;
   --silver: #d3dbe5;
   --star-gold: #f3d27a;
-  --tone-bronze: linear-gradient(160deg, #eab27f, #a5643a);
-  --tone-silver: linear-gradient(160deg, #f4f7fb, #9aa7b8);
-  --tone-gold: linear-gradient(160deg, #ffe593, #c28f22);
-  --tone-unique: linear-gradient(160deg, #ffd6fb 0%, #c58cf5 45%, #6fb8f6 100%);
 
   /* The One Ring's tiers */
   --ring-boon: #f3d27a;
@@ -1808,9 +1804,9 @@ button.timer {
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.55), 0 0 0 1px var(--gold-bright);
 }
 
-/* A trait's icon on a hexagon in its tone; grey while the trait isn't active. */
+/* A trait's icon on a hexagon in the trait's own colour (--trait, set on it); grey while the trait isn't active. */
 .trait-badge {
-  --tone: #2c3544;
+  --face: #2c3544;
   --ink: #a9b3c3;
   display: inline-flex;
   flex: none;
@@ -1819,7 +1815,7 @@ button.timer {
   width: 28px;
   height: 31px;
   color: var(--ink);
-  background: var(--tone);
+  background: var(--face);
   clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
 }
 
@@ -1829,24 +1825,9 @@ button.timer {
   stroke-width: 2;
 }
 
-.trait-badge.tone-bronze {
-  --tone: var(--tone-bronze);
-  --ink: #2a1607;
-}
-
-.trait-badge.tone-silver {
-  --tone: var(--tone-silver);
-  --ink: #1b2330;
-}
-
-.trait-badge.tone-gold {
-  --tone: var(--tone-gold);
-  --ink: #2a1c02;
-}
-
-.trait-badge.tone-unique {
-  --tone: var(--tone-unique);
-  --ink: #2a1238;
+.trait-badge.active {
+  --face: linear-gradient(160deg, color-mix(in srgb, var(--trait) 62%, white), var(--trait) 45%, color-mix(in srgb, var(--trait) 62%, black));
+  --ink: color-mix(in srgb, var(--trait) 22%, #0a0806);
 }
 
 .trait-badge.sm {
@@ -1962,22 +1943,6 @@ button.timer {
 
 .tip-card.tone-tier-mithril {
   --accent: var(--tier-mithril);
-}
-
-.tip-card.tone-trait-bronze {
-  --accent: var(--bronze);
-}
-
-.tip-card.tone-trait-silver {
-  --accent: var(--silver);
-}
-
-.tip-card.tone-trait-gold {
-  --accent: var(--star-gold);
-}
-
-.tip-card.tone-trait-unique {
-  --accent: #c58cf5;
 }
 
 .tip-card.tone-cost-1 {
@@ -2575,30 +2540,17 @@ button.timer {
   color: var(--text-muted);
 }
 
-.uc-trait.tone-bronze {
-  background: color-mix(in srgb, var(--bronze) 30%, rgba(10, 12, 16, 0.7));
-  border-color: color-mix(in srgb, var(--bronze) 75%, transparent);
+/* An active trait in its own colour (--trait, set on it), as in the trait tracker. */
+.uc-trait.active {
+  background: color-mix(in srgb, var(--trait) 26%, rgba(10, 12, 16, 0.7));
+  border-color: color-mix(in srgb, var(--trait) 75%, transparent);
 }
 
-.uc-trait.tone-silver {
-  background: color-mix(in srgb, var(--silver) 22%, rgba(10, 12, 16, 0.7));
-  border-color: color-mix(in srgb, var(--silver) 70%, transparent);
+.uc-trait.active .icon {
+  color: var(--trait);
 }
 
-.uc-trait.tone-gold {
-  background: color-mix(in srgb, var(--star-gold) 26%, rgba(10, 12, 16, 0.7));
-  border-color: color-mix(in srgb, var(--star-gold) 75%, transparent);
-}
-
-.uc-trait.tone-unique {
-  background: color-mix(in srgb, #c58cf5 26%, rgba(10, 12, 16, 0.7));
-  border-color: color-mix(in srgb, #c58cf5 75%, transparent);
-}
-
-.uc-trait.tone-bronze .uc-count,
-.uc-trait.tone-silver .uc-count,
-.uc-trait.tone-gold .uc-count,
-.uc-trait.tone-unique .uc-count {
+.uc-trait.active .uc-count {
   color: var(--text-strong);
 }
 
@@ -3465,13 +3417,14 @@ body.play .side-empty {
   outline-offset: -5px;
 }
 
-body.play .trait-row:not(.inactive) {
-  border-color: var(--leather-edge);
-  box-shadow: inset 3px 0 0 var(--tone-colour), inset 0 1px 0 rgba(255, 220, 170, 0.1), 0 2px 0 #140b05;
+body.play .trait-row.active {
+  border-color: color-mix(in srgb, var(--trait) 30%, var(--leather-edge));
+  box-shadow: inset 3px 0 0 var(--trait), inset 0 1px 0 rgba(255, 220, 170, 0.1), 0 2px 0 #140b05;
 }
 
-body.play .trait-steps b.reached {
-  color: var(--ink);
+body.play .trait-row.top {
+  border-color: color-mix(in srgb, var(--trait) 65%, var(--leather-edge));
+  box-shadow: inset 3px 0 0 var(--trait), inset 0 1px 0 rgba(255, 220, 170, 0.1), 0 2px 0 #140b05, 0 0 10px color-mix(in srgb, var(--trait) 30%, transparent);
 }
 
 body.play .player-row {
@@ -3965,38 +3918,29 @@ body.play #traits {
   border-radius: var(--radius);
 }
 
+/*
+ * A trait's row: its badge, its name, and how many count over the next breakpoint, all in the trait's
+ * own colour (--trait, set on the row) while it is active, more strongly at its top breakpoint.
+ */
 .trait-row {
   display: grid;
   grid-template-columns: 28px minmax(0, 1fr) auto;
   gap: 9px;
   align-items: center;
   margin-bottom: 4px;
-  padding: 5px 10px 5px 6px;
+  padding: 4px 10px 4px 6px;
   background: var(--glass);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow-1);
 }
 
-.trait-row.tone-bronze {
-  --tone-colour: var(--bronze);
+.trait-row.active {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--trait) 16%, rgba(var(--shade-rgb), 0.9)), rgba(var(--shade-rgb), 0.88) 75%);
 }
 
-.trait-row.tone-silver {
-  --tone-colour: var(--silver);
-}
-
-.trait-row.tone-gold {
-  --tone-colour: var(--star-gold);
-}
-
-.trait-row.tone-unique {
-  --tone-colour: #d6a6ff;
-}
-
-.trait-row:not(.inactive) {
-  background: linear-gradient(90deg, color-mix(in srgb, var(--tone-colour) 18%, rgba(var(--shade-rgb), 0.9)), rgba(var(--shade-rgb), 0.88) 75%);
-  border-color: color-mix(in srgb, var(--tone-colour) 45%, var(--border));
+.trait-row.top {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--trait) 30%, rgba(var(--shade-rgb), 0.9)), color-mix(in srgb, var(--trait) 8%, rgba(var(--shade-rgb), 0.88)) 85%);
 }
 
 .trait-text {
@@ -4018,43 +3962,25 @@ body.play #traits {
   color: var(--text-muted);
 }
 
-.trait-steps {
-  display: flex;
-  gap: 3px;
-  align-items: center;
-  font: 600 10.5px/1 var(--font-body);
-  color: var(--text-dim);
-}
-
-.trait-steps i {
-  font-style: normal;
-  color: var(--text-dim);
-}
-
-.trait-steps b {
-  font-weight: 700;
-}
-
-.trait-steps b.passed {
-  color: var(--text-muted);
-}
-
-.trait-steps b.reached {
-  padding: 1px 4px;
-  color: #12161d;
-  background: var(--tone-colour, var(--gold));
-  border-radius: 3px;
-}
-
 .trait-count {
-  min-width: 18px;
-  font: 800 15px/1 var(--font-body);
+  display: inline-flex;
+  gap: 1px;
+  align-items: baseline;
   font-variant-numeric: tabular-nums;
-  color: var(--tone-colour, var(--text-muted));
-  text-align: right;
+  white-space: nowrap;
 }
 
-.trait-row.inactive .trait-count {
+.trait-count b {
+  font: 800 15px/1 var(--font-body);
+  color: var(--trait);
+}
+
+.trait-next {
+  font: 700 11px/1 var(--font-body);
+  color: var(--text-dim);
+}
+
+.trait-row.inactive .trait-count b {
   color: var(--text-muted);
 }
 
@@ -4080,6 +4006,11 @@ body.play #traits {
 /* The embers stand in for the numbers in the compact layout only. */
 .trait-heat .heat-embers {
   display: none;
+}
+
+.trait-count .crest-pip {
+  align-self: center;
+  margin-right: 5px;
 }
 
 /* A player's row: a medallion with their crest, ringed by their HP, over a plate with their name,
@@ -7198,24 +7129,29 @@ body.play .meter {
   border-left: 1px solid var(--border-strong);
 }
 
-/* A trait's units in its tooltip: framed by cost, lit when on the board, dimmer when only on the bench, greyed when not owned. */
+/*
+ * A trait's units in its tooltip: each its portrait in a frame of its cost's colour, as the shop's
+ * cards have it, with its name over the portrait's foot, its cost on a gem and a star per copy owned.
+ * In full colour and lit when on the board, darkened in a dashed frame when only on the bench, greyed
+ * when not owned.
+ */
 .tip-units {
   display: grid;
-  grid-template-columns: repeat(4, 66px);
-  gap: 5px;
+  grid-template-columns: repeat(4, 64px);
+  gap: 6px;
   margin-top: 10px;
 }
 
 .tip-unit {
   --cost: var(--cost-1);
   position: relative;
-  height: 44px;
+  height: 62px;
   overflow: hidden;
   background:
-    radial-gradient(120% 120% at 90% 10%, color-mix(in srgb, var(--cost) 40%, transparent), transparent 65%),
-    linear-gradient(165deg, color-mix(in srgb, var(--cost) 28%, var(--card-face)) 0%, var(--card-face) 75%);
+    radial-gradient(90% 80% at 50% 30%, color-mix(in srgb, var(--cost) 45%, transparent), transparent 75%),
+    linear-gradient(180deg, color-mix(in srgb, var(--cost) 25%, var(--card-face)), var(--card-face));
   border: 2px solid var(--cost);
-  border-radius: 7px;
+  border-radius: 8px;
 }
 
 .tip-unit.cost-2 {
@@ -7234,24 +7170,49 @@ body.play .meter {
   --cost: var(--cost-5);
 }
 
-.tip-unit .emblem {
+.tip-unit-face {
   position: absolute;
-  right: -6px;
-  bottom: -4px;
-  width: 36px;
-  height: 36px;
+  inset: 0;
+}
+
+.tip-unit-face img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 18%;
+}
+
+/* Darkens the portrait's foot, so the name reads over it. */
+.tip-unit-face::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  background: linear-gradient(180deg, transparent 45%, rgba(10, 6, 3, 0.9) 92%);
+}
+
+/* A unit without a portrait shows its origin. */
+.tip-unit-face .emblem {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: 34px;
+  height: 34px;
   color: color-mix(in srgb, var(--cost) 55%, white);
-  opacity: 0.3;
+  opacity: 0.5;
+  transform: translateX(-50%);
 }
 
 .tip-unit-name {
   position: absolute;
+  right: 3px;
   bottom: 3px;
-  left: 5px;
-  max-width: calc(100% - 8px);
+  left: 3px;
+  z-index: 1;
   overflow: hidden;
-  font: 700 10.5px/1.1 var(--font-display);
+  font: 700 10.5px/1.1 var(--font-body);
   color: #fff;
+  text-align: center;
   text-overflow: ellipsis;
   white-space: nowrap;
   text-shadow: 0 1px 2px #000;
@@ -7260,37 +7221,55 @@ body.play .meter {
 .tip-unit-cost {
   position: absolute;
   top: 3px;
-  left: 4px;
-  font: 700 10px/1 var(--font-body);
-  color: var(--gold);
+  left: 3px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  font: 800 9.5px/1 var(--font-body);
+  color: #120c06;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--cost) 55%, white), var(--cost));
+  border-radius: 50%;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
 }
 
 .tip-unit .owned {
   position: absolute;
-  top: 4px;
-  right: 4px;
+  top: 3px;
+  right: 3px;
+  z-index: 1;
   display: flex;
-  gap: 3px;
+  gap: 2px;
+  filter: drop-shadow(0 1px 1px #000);
 }
 
 .tip-unit .chip {
   position: absolute;
-  top: 14px;
+  top: 18px;
   right: 3px;
+  z-index: 1;
 }
 
 .tip-unit.on-board {
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.85), 0 0 10px color-mix(in srgb, var(--cost) 60%, transparent);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.75), 0 0 10px color-mix(in srgb, var(--cost) 65%, transparent);
 }
 
 .tip-unit.on-bench {
-  opacity: 0.8;
   border-style: dashed;
 }
 
+.tip-unit.on-bench img {
+  filter: brightness(0.6) saturate(0.7);
+}
+
 .tip-unit.missing {
-  filter: grayscale(1);
-  opacity: 0.45;
+  border-color: #4a4f58;
+  opacity: 0.55;
+}
+
+.tip-unit.missing :is(img, .emblem, .tip-unit-cost) {
+  filter: grayscale(1) brightness(0.65);
 }
 
 /* The play page's sound button and its list under it, like the menu: mute, the music and effects volumes, and the battle music. */
@@ -7469,7 +7448,6 @@ body.touch-device kbd {
 #left-col,
 #shop-toggle,
 .gifts-toggle,
-.trait-progress,
 .player-row .medal-hp {
   display: none;
 }
@@ -7539,7 +7517,7 @@ body.play.touch-device
     .chip .corruption,
     .chip .count,
     .trait-tag,
-    .trait-steps,
+    .trait-next,
     .tip-subtitle,
     .tip-recipe,
     .tip-stats li,
@@ -7900,21 +7878,22 @@ body.play.compact .trait-row {
   margin-bottom: 4px;
 }
 
-body.play.compact .trait-row :is(.trait-text, .trait-count) {
+/* A row is its badge and its count; a crest's pip shows only while it waits, in place of the count. */
+body.play.compact .trait-row .trait-text,
+body.play.compact .trait-row:not(.waiting) .crest-pip {
   display: none;
 }
 
-body.play.compact .trait-progress {
-  display: block;
-  font: 700 13px/1 var(--font-body);
-  font-variant-numeric: tabular-nums;
-  color: var(--tone-colour, var(--text-muted));
-  text-align: center;
-  white-space: nowrap;
+body.play.compact .trait-count {
+  justify-content: center;
 }
 
-body.play.compact .trait-row.inactive .trait-progress {
-  color: var(--text-muted);
+body.play.compact .trait-count b {
+  font-size: 13px;
+}
+
+body.play.compact .trait-count .crest-pip {
+  margin: 0;
 }
 
 /* The forge's heat, on a line of its own under the count: the anvil and an ember for each heat a
@@ -9277,19 +9256,15 @@ body.play.compact .uc-ability-text {
   height: 10px;
 }
 
-.trait-count {
-  white-space: nowrap;
-}
-
-/* A crest whose trait has no unit on the board: greyed, with what it needs in place of the breakpoints. */
+/* A crest whose trait has no unit on the board: greyed, with what it needs under its name in place of the count. */
 .trait-row.waiting {
   opacity: 0.8;
   border-style: dashed;
 }
 
-.trait-row.waiting .trait-needs {
-  font-weight: 600;
-  white-space: normal;
+.trait-needs {
+  font: 600 10.5px/1.2 var(--font-body);
+  color: var(--text-dim);
 }
 
 /* A unit card's Gift parts: small after the stat, in the highest tier's colour; and the amp. */
