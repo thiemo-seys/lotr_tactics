@@ -174,8 +174,9 @@ export function giftBadgeTip(badge: GiftBadge): Tip {
 }
 
 /**
- * A trait, and how many of a player's units count towards it if it is on their board: the person's,
- * or `owner`'s. `units` lists the trait's units with the copies that player owns.
+ * A trait, and its level if it is on a player's board: the person's, or `owner`'s, whom the subtitle
+ * names after the trait's kind. How many count isn't repeated, since the trait's row shows it.
+ * `units` lists the trait's units with the copies that player owns.
  */
 export function traitTip(
   trait: TraitId,
@@ -191,7 +192,7 @@ export function traitTip(
   return {
     icon: { kind: 'trait', trait, active: (counted?.level ?? null) !== null },
     title: info.name,
-    subtitle: counted === undefined ? info.kind : `${info.kind} · ${counted.count} on ${owner === null ? 'your' : `${owner}'s`} board`,
+    subtitle: counted === undefined || owner === null ? info.kind : `${info.kind} · ${owner}'s board`,
     ...((counted?.level ?? null) === null ? {} : { accent: TRAIT_COLOURS[trait] }),
     body: [...(info.rule === null ? [] : [{ text: info.rule }]), ...hunt],
     levels: info.levels.map((l, i) => ({ count: l.count, text: l.text, active: counted?.level === i })),

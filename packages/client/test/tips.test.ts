@@ -54,8 +54,10 @@ describe('tooltips', () => {
 
   it('show each trait breakpoint and mark the active one', () => {
     const tip = traitTip('guardian', { count: 4, level: 1 });
-    expect(tip.subtitle).toBe('Class · 4 on your board');
-    expect(traitTip('guardian', { count: 2, level: 0 }, 'Bot 3').subtitle).toBe('Class · 2 on Bot 3\'s board');
+    // The count is on the trait's row, so the subtitle gives the kind, and whose board it is if not the person's.
+    expect(tip.subtitle).toBe('Class');
+    expect(traitTip('guardian', { count: 2, level: 0 }, 'Bot 3').subtitle).toBe('Class · Bot 3\'s board');
+    expect(traitTip('hobbit').subtitle).toBe('Origin');
     // An active trait's card wears the trait's own colour, whatever level it has reached.
     expect(tip).toMatchObject({ accent: TRAIT_COLOURS.guardian, icon: { kind: 'trait', trait: 'guardian', active: true } });
     expect(traitTip('guardian', { count: 2, level: 0 }).accent).toBe(TRAIT_COLOURS.guardian);
