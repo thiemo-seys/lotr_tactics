@@ -9,7 +9,7 @@
 // A design is a name such as mordor-3, read from out/mordor-3.glb; `now` renders today's arena.
 // Writes <design>-fight.jpg, <design>-low.jpg and <design>-close.jpg, and prints the time the page
 // took to load the arena and the time a frame's work took once it had (its callback, then
-// gl.finish() for the drawing to be done), both measured in headless Chromium with a
+// reading back a pixel for the drawing to be done), both measured in headless Chromium with a
 // software renderer, so only useful to compare designs with each other.
 //
 // The viewer shades arenas flat (src/arena.ts). A design exported with normals (hd.py) is drawn
@@ -67,7 +67,8 @@ try {
       page.on('pageerror', (e) => console.error(`${name} page error:`, e.message));
       page.on('console', (m) => m.type() === 'warning' && /arena/.test(m.text()) && console.error(`${name}:`, m.text()));
       await page.addInitScript(() => localStorage.setItem('lotr-tactics-arena', 'mordor'));
-      // Times each frame's work: its callback, then gl.finish() so the drawing is done, not just queued.
+      // Times each frame's work: its callback, then reading back a pixel so the drawing is done, not just
+      // queued (gl.finish() doesn't wait for Chromium's GPU process).
       await page.addInitScript(() => {
         const contexts = [];
         const getContext = HTMLCanvasElement.prototype.getContext;
@@ -76,15 +77,17 @@ try {
           if (context !== null && /webgl/.test(args[0]) && !contexts.includes(context)) contexts.push(context);
           return context;
         };
-        const frames = [];
+        // Several callbacks can run in one frame: their times are added up under the frame's timestamp.
+        const frames = new Map();
+        const pixel = new Uint8Array(4);
         window.__frames = frames;
         const raf = window.requestAnimationFrame.bind(window);
         window.requestAnimationFrame = (callback) =>
           raf((now) => {
             const start = performance.now();
             callback(now);
-            for (const context of contexts) context.finish();
-            frames.push(performance.now() - start);
+            for (const context of contexts) context.readPixels(0, 0, 1, 1, context.RGBA, context.UNSIGNED_BYTE, pixel);
+            frames.set(now, (frames.get(now) ?? 0) + performance.now() - start);
           });
       });
       let requested = 0;
@@ -121,9 +124,9 @@ try {
       // Then the frame time with the fight playing again: paused, the viewer draws nothing new.
       await page.keyboard.press('Space');
       const frame = await page.evaluate(async () => {
-        const from = window.__frames.length;
+        window.__frames.clear();
         await new Promise((done) => setTimeout(done, 1500));
-        const times = window.__frames.slice(from).sort((a, b) => a - b);
+        const times = [...window.__frames.values()].sort((a, b) => a - b);
         return times.length === 0 ? NaN : times[Math.floor(times.length / 2)];
       });
       console.log(`wrote ${file} (${(glb.length / 1e6).toFixed(1)} MB, served in ${served - requested} ms, frame work ${frame.toFixed(0)} ms (median) in software)`);
