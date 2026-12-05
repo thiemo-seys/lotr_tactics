@@ -272,6 +272,13 @@ export interface ArenaLook {
   };
 }
 
+/** Mordor's fog, lights and grade, which its three arenas share. */
+const MORDOR = {
+  atmosphere: { colour: 0x3a1610, fogNear: 43, fogFar: 150 },
+  lights: { sky: 0xffb08a, ground: 0x4a1c10, ambient: 1.45, sun: 0xffc49a, sunIntensity: 2.0, sunFrom: [-9, 11, 7] },
+  grade: { warmth: [1.05, 0.98, 0.92], saturation: 0.95, contrast: 1.08, centre: 0.35, vignette: 0.48, vignetteInner: 0.32, vignetteOuter: 0.95 },
+} as const;
+
 /**
  * The arenas the board can stand in (docs/viewer-spec.md section 3, Arena), each a .glb in
  * public/arenas built from packages/client/art/arenas/<id>.py, in the order the settings list them.
@@ -308,12 +315,11 @@ export const ARENAS = {
     lights: { sky: 0xe8f1ff, ground: 0x3e5236, ambient: 1.55, sun: 0xfff0c4, sunIntensity: 1.9, sunFrom: [-8, 14, 6] },
     grade: { warmth: [1.0, 1.0, 1.0], saturation: 0.95, contrast: 1.05, centre: 0.35, vignette: 0.4, vignetteInner: 0.35, vignetteOuter: 0.95 },
   },
-  mordor: {
-    name: 'Mordor',
-    atmosphere: { colour: 0x3a1610, fogNear: 43, fogFar: 150 },
-    lights: { sky: 0xffb08a, ground: 0x4a1c10, ambient: 1.45, sun: 0xffc49a, sunIntensity: 2.0, sunFrom: [-9, 11, 7] },
-    grade: { warmth: [1.05, 0.98, 0.92], saturation: 0.95, contrast: 1.08, centre: 0.35, vignette: 0.48, vignetteInner: 0.32, vignetteOuter: 0.95 },
-  },
+  mordor: { name: 'Mordor', ...MORDOR },
+  // Two high-poly versions of Mordor, under its lights, while playtesting picks one of the three: the
+  // Mordor study's design 2 and its refinement 2b (art/mordor-study/), named after them.
+  'mordor-fine': { name: 'Mordor 2', ...MORDOR },
+  'mordor-refined': { name: 'Mordor 2b', ...MORDOR },
 } as const satisfies Record<string, ArenaLook>;
 
 export type ArenaId = keyof typeof ARENAS;

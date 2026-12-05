@@ -6,8 +6,11 @@ import { describe, expect, it } from 'vitest';
 import { hexToWorld } from '../src/layout.js';
 import { ARENA_IDS, arenaOf, ARENAS, DEFAULT_ARENA, type ArenaId } from '../src/look.js';
 
-/** The arena's triangle budget (placeholder; art/arena.py, ARENA_BUDGET). */
+/** An arena's triangle budget (placeholder; art/arena.py, ARENA_BUDGET). */
 const BUDGET = 48000;
+
+/** The high-poly versions of Mordor, being playtested, have a bigger one (their scripts' CEILING). */
+const HIGH_POLY_BUDGET: Partial<Record<ArenaId, number>> = { 'mordor-fine': 250000, 'mordor-refined': 250000 };
 
 /**
  * Where the arena leaves room, as |x| and |z| in the game (art/arena.py, COURT and LOW_BAND): the
@@ -73,8 +76,9 @@ function positions(gltf: { json: Gltf; bin: DataView }, index: number): [number,
 describe('the arenas', () => {
   it('start as the ruins, and take only a choice that names one', () => {
     expect(DEFAULT_ARENA).toBe('ruins');
-    expect(ARENA_IDS).toEqual(['ruins', 'osgiliath', 'edoras', 'moria', 'lothlorien', 'mordor']);
+    expect(ARENA_IDS).toEqual(['ruins', 'osgiliath', 'edoras', 'moria', 'lothlorien', 'mordor', 'mordor-fine', 'mordor-refined']);
     expect(arenaOf('mordor')).toBe('mordor');
+    expect(arenaOf('mordor-refined')).toBe('mordor-refined');
     for (const saved of [null, undefined, '', 'gondolin', 'toString', '__proto__']) expect(arenaOf(saved)).toBe(DEFAULT_ARENA);
   });
 
@@ -90,7 +94,7 @@ describe.each(ARENA_IDS)('the arena %s', (id) => {
   it('is within its triangle budget', () => {
     let triangles = 0;
     for (const primitive of primitives) triangles += gltf.json.accessors[primitive.indices!]!.count / 3;
-    expect(triangles).toBeLessThanOrEqual(BUDGET);
+    expect(triangles).toBeLessThanOrEqual(HIGH_POLY_BUDGET[id] ?? BUDGET);
   });
 
   it('has its baked occlusion and no normals, so the client shades it flat', () => {
