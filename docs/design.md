@@ -61,16 +61,38 @@ Each unit has one origin and one or two classes. All numbers are *(placeholder)*
 
 | Origin | Units | Breakpoints | Effect |
 |---|---|---|---|
-| Hobbit | 6 | 2/4/6 | Enemies target other units first while a non-Hobbit ally is next to the Hobbit. Hobbits gain +150 / +350 / +600 Health |
+| Hobbit | 6 | 2/4/6 | Hobbits gain +100 / +250 / +450 Health and have **stout hearts**: each Hobbit shrugs off the first 1 / 2 / 3 stuns an enemy puts on it in a fight. A shrugged stun doesn't take hold, so it interrupts nothing; the rest of the ability, its damage, slows and the like, still lands |
 | Elf | 4 | 2/4 | Elves gain +20% / +45% Attack Speed, plus 20% Dodge at 4 |
-| Dwarf | 3 | 2/3 | Dwarves gain +30 / +60 Armor and deal +20% / +40% damage to Large units |
-| Gondor | 4 | 2/4 | All front-row allies gain +20 / +45 Armor and Magic Resist |
-| Rohan | 5 | 2/4 | Each time a Rohan unit falls, the other Rohan units gain +10% / +25% Attack Speed (stacks) |
-| Istari | 3 | 2/3 | Istari gain +3 / +6 mana once per second |
+| Dwarf | 3 | 2/3 | Dwarves gain +30 / +60 Armor. **The forge of Erebor:** each round your fight starts with Dwarves active, the forge gains 1 / 2 heat, which you keep for the rest of the game; every 4 heat, it makes you a random item component |
+| Gondor | 4 | 2/3 | All front-row allies gain +20 / +40 Armor and Magic Resist |
+| Rohan | 5 | 2/4 | **The tide of battle:** each time a unit falls, an ally or an enemy, Rohan units gain +5% / +12% Attack Speed for the rest of the fight (stacks). Summons falling don't count |
+| Istari | 3 | 2 | **Growing power:** each time an Istari's ability goes off, every Istari gains +12 Ability Power for the rest of the fight (stacks) |
 | Orc | 6 | 2/4/6 | 1 / 2 / 4 Orc grunts spawn at combat start; grunts get stronger each stage |
-| Nazgûl | 3 | 2/3 | Enemies within 2 hexes of a Nazgûl attack 15% / 30% slower |
+| Nazgûl | 3 | 2/3 | **Hunters of the Ring:** at combat start the Nazgûl mark their **prey**: the enemy bearing the One Ring, or else the enemy holding the most items. Nazgûl go for the prey and deal it +20% / +40% damage, +40% / +80% if it bears the One Ring, and they see through the Ring's invisibility |
 | Ent (unique) | 1 | 1 | Treebeard is Large and regenerates 2% max Health per second |
 | Dark Lord (unique) | 1 | 1 | Sauron is Large; your Orcs and Nazgûl deal +15% damage |
+
+- **Stout hearts:** stun immunity comes first, so a stun Miruvor blocks spends no shrug, and the shrugs wait for later stuns. Every stun counts, from abilities, items and Gifts alike (Elven Rope, the Horn of Helm Hammerhand).
+- **Growing power:** the gain comes as the ability goes off, so an interrupted cast gives nothing (section 7, Mana and abilities). Every Istari means every living Istari on the team, the caster included.
+
+### The forge of Erebor
+
+The Dwarves' trait makes items across a game: the smiths of Erebor.
+
+- **Heat** belongs to the player, not to units. At the start of each round's fight, the player's own and not a ghost of their board, the forge gains 1 heat with 2 Dwarves counted (crests included) or 2 with 3. PvE fights count.
+- **It is never lost.** With the trait inactive, the forge waits.
+- **Every 4 heat** the forge spends them and makes a random item component, which arrives with the gold and items the fights earn, when the fights end (section 8, Shop), for a player still above 0 HP.
+- **Shown:** the trait tracker shows the heat on the Dwarf trait, the player's and, on another player's board, theirs.
+
+### Hunters of the Ring
+
+The Nine seeking the Ring: the Nazgûl trait answers the choice of which unit carries the items with a threat a player can read before the fight.
+
+- **The prey:** at combat start, the enemy bearing the One Ring; else the enemy holding the most items in its item slots (combined items, a lone component and a Ring of Power; the One Ring takes no slot and doesn't count). Ties go to the higher cost, then the higher star level, then the higher max Health, then action order. Monsters hold no items, and their cost only scales their abilities, so in PvE the prey is the monster with the most max Health, then the first in action order. When the prey dies, the next enemy by the same rule becomes the prey. Summons are never prey.
+- **Going for it:** whenever a Nazgûl chooses a target, it chooses the prey if it can be targeted and reached, ahead of the Burglar rule, so the Ringwraith's opening leap goes to the prey. A Nazgûl Rider's flank charge goes to the prey if it is within 3 hexes with a free hex next to it. The Witch-king's Morgul mace still dashes to the enemy with the most health, so the three don't all fall on one unit at once.
+- **The damage** counts all damage a Nazgûl deals to the prey, its abilities' included. Bearers of the Nine are Nazgûl (section 9), so they hunt too, and so does the Eye's Nazgûl.
+- **Seeing through:** Nazgûl can target the One Ring's bearer while it is invisible, their blows land on it and their abilities reach it, as the Eye's Nazgûl's do (section 9).
+- **Shown:** the prey wears a mark for the whole fight, and the trait's tooltip, read on an opponent's board in planning, names the unit it would hunt.
 
 ### Classes
 
@@ -78,83 +100,89 @@ Every class has members from both sides.
 
 | Class | Units | Breakpoints | Effect |
 |---|---|---|---|
-| Guardian | 8 | 2/4/6 | Guardians start combat with a 200 / 400 / 700 shield for 8 seconds |
+| Guardian | 9 | 2/4/6 | Guardians start combat with a 200 / 400 / 700 shield for 8 seconds |
 | Archer | 6 | 2/4/6 | Archers gain +3% / +6% / +10% Attack Speed per attack, up to 15 stacks |
-| Rider | 6 | 2/4/6 | Riders charge their target at combat start, dealing 100 / 220 / 400 bonus physical damage on arrival |
+| Rider | 6 | 2/4/6 | **The flank charge:** 2 seconds into the fight, each Rider charges the farthest enemy within 3 hexes of it, dealing 100 / 220 / 400 bonus physical damage on arrival, and makes it its target |
 | Burglar | 6 | 2/4/6 | Burglars leap to the enemy backline at combat start, target the farthest enemy, and gain +20% / +45% / +75% Crit Damage |
-| Captain | 6 | 2/4/6 | Allies next to a Captain deal +10% / +20% / +35% damage |
+| Captain | 7 | 2/4/6 | Allies in a Captain's **file** deal +10% / +20% / +35% damage |
 | Sorcerer | 6 | 2/4/6 | Sorcerers gain +20 / +45 / +80 Ability Power |
+
+- **The flank charge:** from 2 seconds on, at its first act when it isn't stunned or busy, each Rider picks the farthest enemy within 3 hexes of it that has a free hex next to it, charges to that hex and makes that enemy its target; the bonus damage lands on arrival. With no such enemy, it charges its current target instead; one already next to the enemy it picks deals the damage at once. So the openings come in two beats: the Burglars' leaps to the back line at combat start, then the Riders' charges into the second line. A flank charge isn't an ability, so nothing interrupts it.
+- **The file:** the band of hexes running straight in front of a Captain and behind it, across the whole board, whose centres are no more than half a hex to its left or right: one row away the two hexes ahead or behind, two rows away the one straight ahead or behind, and so on. In the front row a Captain lifts the carries behind it, in the back row the frontliners ahead of it. It is checked when damage is dealt, so a file moves with its Captain. The Captain itself isn't in its file, summons in it are, and several Captains don't stack. In planning, the client lights a Captain's file while it is dragged, and while the pointer is on it.
 
 ### Large
 
-A unit tag for Treebeard, Sauron and the big PvE enemies (Cave Troll, Watcher in the Water, Mûmak, Balrog). Large units take up one hex like every other unit. Dwarves deal bonus damage to Large units.
+A unit tag for Treebeard, Sauron and the big PvE enemies (Cave Troll, Watcher in the Water, Mûmak, Balrog). Large units take up one hex like every other unit. No trait reads it; a Large unit's heavy blow or throw winds up longer (section 5, Ability timing).
 
 ---
 
 ## 5. Units
 
-36 units across 5 cost tiers. Ability damage is physical unless marked as magic. D, S and H in the ability text are explained under *Ability values* below. All ability numbers are *(placeholder)*.
+36 units across 5 cost tiers: 7 at each of costs 1 to 4 and 8 at cost 5. Ability damage is physical unless marked as magic or true. D, S and H in the ability text are explained under *Ability values* below. Each unit names its stat template and its Range (Stat templates below). All ability numbers are *(placeholder)*.
 
 ### 1-cost
 
-| Unit | Origin | Class | Ability |
-|---|---|---|---|
-| Sam | Hobbit | Guardian | **Loyal:** shields himself and the nearest ally for 0.6 S each |
-| Merry | Hobbit | Burglar | **Barrow-blade:** stabs the target for 1.0 D and lowers its Armor and Magic Resist by 30% for 4s |
-| Pippin | Hobbit | Archer | **Stone toss:** a stone that bounces between 3 enemies up to 3 hexes apart, 0.7 D each |
-| Beregond | Gondor | Guardian | **Shield bash:** damages the target for 1.0 D and stuns it for 1s |
-| Háma | Rohan | Guardian | **Doorward:** gains +30 Armor for 5s and a 0.8 S shield |
-| Grishnákh | Orc | Burglar | **Sneak:** dashes to the lowest-health enemy and stabs it for 1.4 D |
-| Sharku | Orc | Rider | **Warg bite:** damages the target for 1.0 D; it attacks 30% slower for 3s |
-| Gorbag | Orc | Archer | **Volley:** 3 quick arrows at the target, 0.4 D each |
+| Unit | Origin | Class | Template | Range | Ability |
+|---|---|---|---|---|---|
+| Sam | Hobbit | Guardian | Tank | 1 | **Loyal:** shields himself and the nearest ally for 0.6 S each |
+| Pippin | Hobbit | Archer | Archer | 3 | **Stone toss:** a stone that bounces between 3 enemies up to 3 hexes apart, 0.7 D each |
+| Beregond | Gondor | Guardian | Tank | 1 | **Shield bash:** damages the target for 1.0 D and stuns it for 1s |
+| Háma | Rohan | Guardian | Tank | 1 | **Doorward:** gains +40 Armor for 5s and strikes the target for 0.8 D |
+| Grishnákh | Orc | Burglar | Skirmisher | 1 | **Sneak:** dashes to the lowest-health enemy and stabs it for 1.4 D |
+| Gorbag | Orc | Archer | Archer | 4 | **Volley:** 3 quick arrows at the target, 0.4 D each |
+| Haldir | Elf | Archer | Archer | 4 | **Lórien volley:** an arrow at each of the 3 nearest enemies, 0.7 D each |
 
 ### 2-cost
 
-| Unit | Origin | Class | Ability |
-|---|---|---|---|
-| Frodo | Hobbit | Burglar | **Slip away:** untargetable for 2s, then strikes the target with Sting for 1.3 D |
-| Haldir | Elf | Archer | **Lórien volley:** an arrow at each of the 3 nearest enemies, 0.7 D each |
-| Faramir | Gondor | Archer | **Ranger's shot:** a heavy shot at the farthest enemy for 1.5 D |
-| Gamling | Rohan | Rider | **Horn of the Hornburg:** allies within 2 hexes gain +30% Attack Speed for 4s |
-| Balin | Dwarf | Captain | **Lord of Moria:** shields himself and adjacent allies for 0.6 S each |
-| Lurtz | Orc | Archer | **Piercing arrow:** 1.0 D to every enemy in a line through the target, up to the board edge |
-| Radagast | Istari | Sorcerer | **Flock:** 0.8 D magic damage to the target and enemies next to it; enemies hit attack 25% slower for 3s |
-| Ringwraith | Nazgûl | Burglar | **Black Breath:** 1.2 D magic damage to the target and a 1.5s stun |
+| Unit | Origin | Class | Template | Range | Ability |
+|---|---|---|---|---|---|
+| Merry | Hobbit | Burglar | Skirmisher | 1 | **Barrow-blade:** stabs the target for 1.0 D and lowers its Armor and Magic Resist by 30% for 4s, 60% on a Nazgûl |
+| Gamling | Rohan | Rider | Fighter | 1 | **Horn of the Hornburg:** allies within 2 hexes gain +30% Attack Speed for 4s |
+| Balin | Dwarf | Captain | Bruiser | 1 | **Lord of Moria:** strikes the target for 1.0 D; Dwarves within 2 hexes gain +30% Attack Speed for 4s |
+| Lurtz | Orc | Archer | Archer | 4 | **Piercing arrow:** 1.0 D to every enemy in a line through the target, up to the board edge |
+| Sharku | Orc | Rider | Fighter | 1 | **Warg bite:** damages the target for 1.0 D; it attacks 30% slower for 3s |
+| Radagast | Istari | Sorcerer | Caster | 3 | **Flock:** 0.8 D magic damage to the target and enemies next to it; enemies hit attack 25% slower for 3s |
+| Ringwraith | Nazgûl | Burglar | Skirmisher | 1 | **Black Breath:** 1.2 D magic damage to the target and a 1.5s stun |
 
 ### 3-cost
 
-| Unit | Origin | Class | Ability |
-|---|---|---|---|
-| Bilbo | Hobbit | Burglar | **Riddles in the Dark:** stuns the target for 2s and stabs it for 1.0 D |
-| Gollum | Hobbit | Burglar | **My precious:** 3 bites at the target, 0.4 D each, healing for 50% of the damage dealt |
-| Gimli | Dwarf | Guardian | **And my axe!:** 0.9 D to all adjacent enemies, and gains a 0.6 S shield |
-| Boromir | Gondor | Captain | **Horn of Gondor:** allies within 2 hexes gain +25 Armor and Magic Resist for 5s; he gains a 1.0 S shield |
-| Éomer | Rohan | Rider | **Spear thrust:** 1.0 D to every enemy in a 4-hex line through the target |
-| Éowyn | Rohan | Guardian | **Shieldmaiden:** gains a 0.6 S shield, then strikes the target for 1.2 D; double damage against Nazgûl |
-| Uglúk | Orc | Guardian | **Bred for war:** gains a 1.0 S shield and can't be stunned for 4s |
-| Khamûl | Nazgûl | Rider | **Shadow ride:** charges through a 3-hex line for 0.9 D magic damage; enemies hit attack 25% slower for 3s |
+| Unit | Origin | Class | Template | Range | Ability |
+|---|---|---|---|---|---|
+| Bilbo | Hobbit | Burglar | Skirmisher | 1 | **Riddles in the Dark:** stuns the target for 2s and stabs it for 1.0 D |
+| Gollum | Hobbit | Burglar | Skirmisher | 1 | **My precious:** 3 bites at the target, 0.4 D each, healing for 50% of the damage dealt |
+| Gimli | Dwarf | Guardian | Bruiser | 1 | **And my axe!:** 0.9 D to all adjacent enemies; each one it kills gives him +15% Attack Damage for the rest of the fight |
+| Boromir | Gondor | Captain, Guardian | Bruiser | 1 | **Horn of Gondor:** allies within 2 hexes gain +25 Armor and Magic Resist for 5s; he gains a 1.0 S shield |
+| Éomer | Rohan | Rider | Fighter | 2 | **Spear thrust:** 1.0 D to every enemy in a 4-hex line through the target |
+| Uglúk | Orc | Guardian | Tank | 1 | **Bred for war:** gains a 1.0 S shield and can't be stunned for 4s |
+| Faramir | Gondor | Archer, Captain | Archer | 4 | **Ranger's shot:** a heavy shot at the farthest enemy for 1.5 D |
 
 ### 4-cost
 
-| Unit | Origin | Class | Ability |
-|---|---|---|---|
-| Legolas | Elf | Archer | **Flurry:** 5 arrows at the target, 0.3 D each; each can crit |
-| Elrond | Elf | Sorcerer | **Healer of Rivendell:** heals the 2 allies with the lowest Health % for 1.0 H and gives them +30 Magic Resist for 4s |
-| Aragorn | Gondor | Captain | **Andúril:** strikes the target for 1.3 D; allies within 2 hexes gain +25% Attack Damage for 4s |
-| Théoden | Rohan | Rider, Captain | **Forth Eorlingas!:** rides through a 3-hex line; 1.0 D and a 1s stun to enemies hit |
-| Dáin | Dwarf | Guardian | **Iron Hills:** slams the ground; 0.9 D and a 1.5s stun to adjacent enemies |
-| Saruman | Istari | Sorcerer | **Fire of Orthanc:** 1.2 D magic explosion on the farthest enemy and its neighbours |
-| Gothmog | Orc | Captain | **Unleash the Orcs:** summons 2 Orc grunts; Orcs within 2 hexes gain +25% Attack Damage for 5s |
+| Unit | Origin | Class | Template | Range | Ability |
+|---|---|---|---|---|---|
+| Elrond | Elf | Sorcerer | Support | 3 | **Healer of Rivendell:** heals the 2 allies with the lowest Health % for 1.0 H and gives them +30 Magic Resist for 4s |
+| Théoden | Rohan | Rider, Captain | Fighter | 1 | **Forth Eorlingas!:** rides through a 3-hex line; 1.0 D and a 1s stun to enemies hit |
+| Dáin | Dwarf | Guardian | Tank | 1 | **Iron Hills:** slams the ground; 0.9 D to adjacent enemies, and they attack 40% slower for 3s |
+| Gothmog | Orc | Captain | Bruiser | 1 | **Unleash the Orcs:** summons 2 Orc grunts; Orcs within 2 hexes gain +25% Attack Damage for 5s |
+| Frodo | Hobbit | Burglar | Skirmisher | 1 | **Slip away:** untargetable for 2s, then strikes the target with Sting for 1.5 D, ×1.5 against Orc units |
+| Éowyn | Rohan | Guardian | Fighter | 1 | **Shieldmaiden:** strikes the target for 1.3 D, double against Nazgûl, and gains +30 Armor and Magic Resist for 4s |
+| Khamûl | Nazgûl | Rider | Fighter | 1 | **Shadow ride:** charges through a 3-hex line for 0.9 D magic damage; enemies hit attack 25% slower for 3s |
 
 ### 5-cost
 
-| Unit | Origin | Class | Ability |
-|---|---|---|---|
-| Gandalf | Istari | Sorcerer | **You shall not pass:** 1.0 D magic damage to enemies within 2 hexes of the target, and a 2s stun |
-| Galadriel | Elf | Sorcerer | **Light of the Eldar:** shields all allies for 0.5 S; 0.8 D magic damage to enemies within 3 hexes |
-| Witch-king | Nazgûl | Rider, Sorcerer | **Morgul mace:** dashes next to the enemy with the most health; 1.0 D magic damage to adjacent enemies, and they attack 30% slower for 3s. **Passive:** takes 50% less damage from Gondor and Rohan units, except Éowyn |
-| Treebeard | Ent | Guardian | **Boulder:** throws a boulder at the largest group of enemies; 1.0 D and a 1.5s stun to a hex and its neighbours |
-| Sauron | Dark Lord | Captain | **Sweep:** mace swing in a 6-hex cone; 1.2 D and a 1s stun to enemies hit |
+| Unit | Origin | Class | Template | Range | Ability |
+|---|---|---|---|---|---|
+| Legolas | Elf | Archer | Archer | 4 | **Flurry:** 5 arrows at the target, 0.3 D each; each can crit |
+| Gandalf | Istari | Sorcerer | Caster | 4 | **You shall not pass:** 1.0 D magic damage to enemies within 2 hexes of the target, and a 2s stun |
+| Galadriel | Elf | Sorcerer | Support | 3 | **Light of the Eldar:** shields all allies for 0.5 S; 0.8 D magic damage to enemies within 3 hexes |
+| Witch-king | Nazgûl | Rider, Sorcerer | Fighter | 1 | **Morgul mace:** dashes next to the enemy with the most health; 1.0 D magic damage to adjacent enemies, and they attack 30% slower for 3s. **Passive:** takes 50% less damage from Gondor and Rohan units, except Éowyn |
+| Treebeard | Ent | Guardian | Tank | 2 | **Boulder:** throws a boulder at the largest group of enemies; 1.0 D and a 1.5s stun to a hex and its neighbours |
+| Sauron | Dark Lord | Captain | Bruiser | 2 | **Sweep:** mace swing in a 6-hex cone; 1.2 D and a 1s stun to enemies hit |
+| Aragorn | Gondor | Captain | Fighter | 1 | **Andúril:** strikes the target for 1.4 D; the 2 allies with the lowest Health % heal 0.6 H |
+| Saruman | Istari | Sorcerer | Caster | 4 | **Blasting fire:** 1.0 D true damage to the farthest enemy and its neighbours |
+
+- **Against an origin:** Merry's 60%, Frodo's ×1.5 and Éowyn's double damage go by the target's origin, so a Ring of the Nine's bearer counts as a Nazgûl (section 9), and Orc grunts as Orc units.
+- **Gimli's tally:** each enemy the blow kills gives him the buff, which stacks.
 
 ### Ability values
 
@@ -184,7 +212,7 @@ Every ability winds up before it goes off, and some then travel (section 7, Mana
 | 0.4 s | strike | Loyal (Sam), Barrow-blade (Merry), Shield bash (Beregond), Doorward (Háma), Warg bite (Sharku), Slip away (Frodo), Horn of the Hornburg (Gamling), Lord of Moria (Balin), Riddles in the Dark (Bilbo), My precious (Gollum), And my axe! (Gimli), Horn of Gondor (Boromir), Spear thrust (Éomer), Shieldmaiden (Éowyn), Bred for war (Uglúk), Andúril (Aragorn), Iron Hills (Dáin), Unleash the Orcs (Gothmog) |
 | 0.4 s | projectile | Stone toss (Pippin), Volley (Gorbag), Lórien volley (Haldir), Ranger's shot (Faramir), Piercing arrow (Lurtz), Flurry (Legolas) |
 | 0.5 s | projectile | Black Breath (Ringwraith) |
-| 0.5 s | lob | Flock (Radagast), Fire of Orthanc (Saruman), Boulder (Treebeard) |
+| 0.5 s | lob | Flock (Radagast), Blasting fire (Saruman), Boulder (Treebeard) |
 | 0.5 s | strike | Healer of Rivendell (Elrond), Sweep (Sauron) |
 | 0.6 s | strike | You shall not pass (Gandalf), Light of the Eldar (Galadriel) |
 
@@ -198,16 +226,22 @@ Every ability winds up before it goes off, and some then travel (section 7, Mana
 
 ### Stat templates
 
-Each unit uses the template of its first class. Values are for a 1★, 1-cost unit *(placeholder)*.
+Each unit names its own template, in the unit tables above. Values are for a 1★, 1-cost unit *(placeholder)*.
 
-| Role | Classes | Health | Attack Damage | Attack Speed | Range | Armor / Magic Resist | Mana (start/max) |
+| Template | Health | Attack Damage | Attack Speed | Range | Armor / Magic Resist | Mana (start/max) | Attacks with |
 |---|---|---|---|---|---|---|---|
-| Tank | Guardian | 650 | 45 | 0.60 | 1 | 40 | 30/90 |
-| Fighter | Rider, Captain | 600 | 55 | 0.70 | 1 | 30 | 0/60 |
-| Skirmisher | Burglar | 500 | 55 | 0.80 | 1 | 20 | 0/50 |
-| Archer | Archer | 450 | 46 | 0.75 | 4 | 15 | 0/60 |
-| Caster | Sorcerer | 450 | 35 | 0.65 | 4 | 15 | 20/70 |
+| Tank | 650 | 45 | 0.60 | 1 | 40 | 30/90 | blows |
+| Bruiser | 700 | 55 | 0.65 | 1 | 30 | 10/80 | blows |
+| Fighter | 600 | 55 | 0.70 | 1 | 30 | 0/60 | blows |
+| Skirmisher | 500 | 55 | 0.80 | 1 | 20 | 0/50 | blows |
+| Archer | 450 | 46 | 0.75 | 4 | 15 | 0/60 | projectiles |
+| Caster | 450 | 35 | 0.65 | 4 | 15 | 20/70 | projectiles |
+| Support | 500 | 35 | 0.60 | 3 | 20 | 40/80 | projectiles |
 
+- **Bruiser:** more Health and damage than a Tank, less Armor and Magic Resist, and a long mana bar, for units that hold the front by hitting.
+- **Support:** casts early (40 of 80 mana) from the second row, sturdier than a Caster, weak in its attacks.
+- **Melee and ranged templates:** Tank, Bruiser, Fighter and Skirmisher are melee templates, whose units strike with blows whatever their Range; Archer, Caster and Support are ranged templates, whose units fire projectiles.
+- **Range** is the template's unless the unit sets its own, from 1 to 4: Pippin's stones and Radagast have Range 3, as the Supports do, and Éomer's spear, Treebeard's long arms and Sauron's mace Range 2, so they strike with blows from 2 hexes (long melee, section 7, Attacks).
 - Each cost step above 1 adds +15% Health and Attack Damage and +5 Armor and Magic Resist.
 - Each unit can be adjusted by up to ±10% for character (e.g. a tankier Gimli, a faster Legolas).
 - Star multipliers from section 7 apply on top.
@@ -302,7 +336,7 @@ All numbers are *(placeholder)*.
 | Health | | 500–1000 |
 | Attack Damage | Damage per basic attack | 40–80 |
 | Attack Speed | Attacks per second | 0.6–0.9 |
-| Range | In hexes; 1 = melee | 1–4 |
+| Range | In hexes; a unit on a melee template strikes with blows at any Range (section 5, Stat templates) | 1–4 |
 | Armor | Reduces physical damage | 20–60 |
 | Magic Resist | Reduces magic damage | 20–60 |
 | Ability Power | Multiplier on ability damage, shields and heals | 100 for every unit |
@@ -340,12 +374,12 @@ All numbers are *(placeholder)*.
   - *Stuns:* a stun that lands on the caster during its wind-up **interrupts** the ability. Nothing of it happens: nothing lands, no projectile or lob leaves, and a dash or charge doesn't set off. The mana isn't spent: the caster's mana goes back to full, so it casts again, with a new wind-up and fresh aim, as soon as it can act after the stun. A stun delays an ability rather than deleting it.
   - The wind-up ends as the ability goes off, so a stun at that moment or later doesn't stop it: a projectile or lob in the air still lands, a dash or charge under way goes on, the later of several hits are still struck or loosed, and a later effect such as Frodo's strike after Slip away still comes. The stun holds the caster once its part is done.
   - While stunned the caster stays at full mana; mana it would gain is lost, as at any full mana. Several stuns in one wind-up interrupt it once, and a stun in the next wind-up interrupts that one too, costing only the time spent winding up.
-  - A unit that can't be stunned (Uglúk after Bred for war, Miruvor) can't be interrupted.
-  - An interrupted ability counts as never cast: nothing that comes after a cast, such as Athelas, happens for it, and nothing that counts casts counts it.
-  - The Rider and Burglar traits' charges and leaps at combat start have no wind-up and aren't abilities, so nothing interrupts them.
+  - A unit that can't be stunned (Uglúk after Bred for war, Miruvor) can't be interrupted, and nor can a Hobbit while its stout heart shrugs the stun off (section 4).
+  - An interrupted ability counts as never cast: nothing that comes after a cast, such as Athelas, happens for it, and nothing that counts casts, such as the Istari's growing power, counts it.
+  - The Burglars' leaps at combat start and the Riders' flank charges have no wind-up and aren't abilities, so nothing interrupts them.
   - *Death:* if the caster dies during its wind-up, the ability doesn't happen, and the mana is spent. A projectile or lob already in the air still lands; a dash or charge cut short by the caster's death strikes no more.
 - **Aim:** targets and areas are chosen at the cast, so players can see where an ability will land. A target that has died or become untargetable by the time the ability reaches it is missed. An area, line or cone stays where it was aimed and hits the enemies standing in it when the ability lands there, so a unit can move out of it, or into it. Effects that come later, such as Frodo's strike after Slip away, are timed from the end of the wind-up and pick their target when they happen.
-- Untargetable units can't be hit by enemy abilities either.
+- Untargetable units can't be hit by enemy abilities either. The One Ring's bearer is the exception: the Nazgûl hunting it and the Eye's Nazgûl see through its invisibility (section 9).
 - Abilities are built from shared building blocks. Most abilities are data combining these; the few that don't fit get custom code.
   - **Shapes:** single target, area, line, cone, bounce
   - **Effects:** damage (including multi-hit), stun, slow, shield, heal, buff, debuff (lower Armor / Magic Resist), untargetable, dash, summon
@@ -355,18 +389,19 @@ All numbers are *(placeholder)*.
 
 - A unit targets the nearest enemy by hex distance. Ties are broken by a fixed order.
 - It keeps that target until the target dies or becomes untargetable.
-- Active traits and some abilities override the default. With the Burglar trait, Burglars target the farthest enemy. With the Hobbit trait, enemies prefer other targets while a non-Hobbit ally is next to a Hobbit. Without their trait, Burglars and Hobbits follow the default rules.
+- Active traits and some abilities override the default. With the Nazgûl trait, Nazgûl target their prey if they can reach it (section 4, Hunters of the Ring), ahead of the Burglar rule. With the Burglar trait, Burglars target the farthest enemy. A Rider's flank charge makes the enemy it charges its target. Without their trait, Nazgûl and Burglars follow the default rules.
 
 ### Movement
 
 - If its target is out of range, a unit moves one hex at a time along the shortest free path to the nearest hex within range.
 - Only one unit can stand on a hex. A unit claims the next hex when it starts moving into it, and a dash or charge claims where it will end as soon as that is chosen, at the cast.
-- All units move at one hex per 0.5 seconds. Dashes, leaps and charges, from abilities and from the Rider and Burglar traits at combat start, move at 6 hexes a second *(placeholder)*. The traits' charges and leaps set off at once, with no wind-up.
+- All units move at one hex per 0.5 seconds. Dashes, leaps and charges, from abilities, the Burglars' leaps at combat start and the Riders' flank charges 2 seconds in, move at 6 hexes a second *(placeholder)*. The leaps and flank charges set off at once, with no wind-up.
 - Units act one at a time each tick, in an order set by their starting position and the fight's seeded random generator. This keeps the simulation deterministic, and fair to both sides when their units act on the same tick.
 
 ### Attacks
 
 - Attacks fire on a timer set by Attack Speed.
+- A unit on a melee template strikes with blows, and one on a ranged template fires projectiles (section 5, Stat templates). A melee unit with Range 2 strikes from 2 hexes: **long melee**, a spear, long arms or a great mace rather than a shot. Monsters and summons strike with blows at Range 1 and fire projectiles beyond.
 - A melee blow lands 0.22 seconds *(placeholder)* after the attack starts, as the swing connects. It is wasted if by then the attacker has died, or the target has died, become untargetable or moved out of the attacker's Range. Ranged attacks fire a projectile and the damage lands when it arrives; a projectile whose target has died is wasted. A projectile still lands if its attacker has died.
 - The attacker gains its mana as the attack starts, even if the blow or projectile is then wasted. Dodge and crit are rolled when it lands.
 - Resolution order for a basic attack: dodge roll → crit roll → resists → damage → mana gain.
@@ -399,7 +434,7 @@ All numbers are *(placeholder)*.
 - Buying a third copy merges it immediately, even if the bench is full.
 - A unit gained with no room on the bench, from the Council of Elrond or a Gift, waits for room instead of being lost: it goes to the bench as soon as a bench slot frees up, or merges as soon as the player owns two copies. Units waiting for room don't fight and can't be moved or sold.
 - **During fights**, as in TFT, players can still buy, reroll, buy XP, lock the shop, and use their bench and items: move and sell bench units, give items to them or take their items off with Smith's Tongs, and combine components. The board stays as it fought: board units can't be moved, sold, given items or have their items taken off until the fight ends. Copies on the bench still merge at once, but copies on the board wait: a purchase that would merge with a copy on the board stays on the bench until the fight ends, and the merge happens then. With a full bench, such a purchase isn't allowed. Gifts and the One Ring wait for planning. A player the fight knocks out can shop too, and is out once it ends.
-- The gold a fight earns (win and streak gold, PvE loot and the Seven's gold) and PvE loot items and Smith's Tongs arrive when the fights end, so they can't be spent during the fight that earns them, and they count towards the next round's interest.
+- The gold a fight earns (win and streak gold, PvE loot and the Seven's gold), PvE loot items and Smith's Tongs, and the forge of Erebor's components (section 4) arrive when the fights end, so they can't be spent during the fight that earns them, and they count towards the next round's interest.
 
 ### Levels
 
@@ -430,7 +465,7 @@ Copies of each unit in the shared pool:
 
 A 3★ needs 9 copies, so a 3★ 5-cost takes every copy in the game.
 
-With 5–8 units per cost tier (TFT has about 13), a specific unit appears in the shop about twice as often as in TFT, making 3★ units easier and contested units more common. This is accepted for the first version; the fix is a larger roster (see section 13).
+With 7 or 8 units per cost tier (TFT has about 13), a specific unit appears in the shop about 1.6 to 1.9 times as often as in TFT, making 3★ units easier and contested units more common. This is accepted for the first version; the fix is a larger roster (see section 13).
 
 ---
 
@@ -534,6 +569,7 @@ One per lobby. Its power grows the longer it is worn, but so do its drawbacks. A
 - **Arrival:** from the 3-4 Council of Elrond on, one option is Bilbo carrying the Ring instead of an item component. Lowest-HP players pick first as usual, and nobody is forced to take it: a pick made because time ran out never takes the Ring. If nobody takes it, it comes back at the next Council.
 - **Bearer:** the holder gives the Ring to one of their units during planning and can move it to another. It doesn't use an item slot. If the Ring has no bearer when a fight starts, it equips itself on a random unit on the board.
 - **Base power:** the bearer is invisible (cannot be targeted) for the first 3 seconds of each fight.
+- **The Nazgûl's prey:** against a board with the Nazgûl trait active, the bearer is the Nazgûl's first prey (section 4, Hunters of the Ring): they go for it, see through its invisibility, and deal it double the trait's damage. Against other boards it is as above.
 - **Corruption** rises by 1 at the start of each round the Ring has a bearer. Hobbit bearers gain it only every other round. Each point gives the bearer +10% damage, and the drawbacks stack:
 
   | Corruption | Tier | Damage | Drawback added |
@@ -568,7 +604,7 @@ An item family with the One Ring at the top. All numbers are *(placeholder)*.
 | Nenya, the Ring of Adamant | The Three | At combat start and every 6 seconds, the bearer and allies within 2 hexes gain a 120 shield for 6 seconds (180 on an Elf or Istari) |
 | Vilya, the Ring of Air | The Three | Every 2 seconds, the ally with the lowest Health % heals 80 (120 on an Elf or Istari) |
 | Ring of the Seven | The Seven | After each PvP or PvE round, gain 1 gold if the bearer is on your board (2 on a Dwarf) |
-| Ring of the Nine | The Nine | The bearer is a Nazgûl as well as its own origin: it counts towards the Nazgûl trait and gets everything Nazgûl get, from the trait's slow to Sauron's bonus and Éowyn's double damage. While a player holds the One Ring, the bearer also deals 5% more damage per point of the One Ring's Corruption |
+| Ring of the Nine | The Nine | The bearer is a Nazgûl as well as its own origin: it counts towards the Nazgûl trait and gets everything Nazgûl get, from the trait's hunt (it hunts the prey with the Nazgûl) to Sauron's bonus, Éowyn's double damage and Merry's Barrow-blade. While a player holds the One Ring, the bearer also deals 5% more damage per point of the One Ring's Corruption |
 
 - **The One and the rest:** when the One Ring is destroyed in Mount Doom, the Three fade and the Nine are undone. Every one of them leaves the game, from units and players alike, and no Council offers them again. The Seven are untouched. Destroying the Ring is a blow to everyone who wears the Three or the Nine, the destroyer included.
 
@@ -677,7 +713,7 @@ These are deliberately left out of the base game and will be revisited once it i
 
 ### Larger roster
 
-Grow from 36 units to about 45–50 (9–10 per cost tier) so that specific units appear in the shop about as often as in TFT.
+Grow from 36 units to about 45–50 (9–10 per cost tier) so that specific units appear in the shop about as often as in TFT. Under way in [`roster-plan.md`](roster-plan.md), which grows the roster to 45 units and 18 traits in slices; this document describes only what each slice has brought.
 
 ### Bonds
 
