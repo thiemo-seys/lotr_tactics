@@ -57,6 +57,16 @@ These are not in `design.md` yet. They were chosen to remove ambiguity and can b
 | Dodge limit | Maximum 60% |
 | Orc grunts | Health 300 + 100 per stage after 1; Attack Damage 30 + 10 per stage after 1 |
 | Random generator | mulberry32 |
+| Knockback direction | The neighbour direction whose vector has the largest dot product with the vector from the knockback's origin to the unit, worked out in whole numbers in axial coordinates; ties to the earlier direction in the caster's perspective order (section 10.4) |
+| Knockback order | Within one landing, the units a knockback reaches move farthest from its origin first, then by the section 5 tie-break in the caster's perspective, so a unit behind doesn't block one in front (section 10.4) |
+| A displacement with no room | A knockback that can't move a unit even one hex does nothing: no `displace` event, and a Hobbit spends no shrug on it (sections 10.4 and 12.3) |
+| Displaced units | Move at dash speed, 5 ticks a hex; a throw takes the lob's 23 ticks. The unit's hex becomes its new hex as it sets off, and it is busy until it arrives, with no recovery, whatever else happens to it meanwhile. A move, dash or charge under way is cut short, the unit displaced from the hex it had claimed; what the dash or charge lands still lands at its ticks (section 10.6, Displacement) |
+| A displacement in a wind-up | The cast keeps everything it worked out at the cast: its locks, its landing ticks, `releaseTick`, `readyTick` and its dash's or charge's destination and arrival, which sets off from the caster's hex at the release (section 10.6, Displacement) |
+| Swap | The caster claims the ally's hex at the cast and the hex it stands on is held for the ally; at the release both set off, each arriving `5 × d` ticks later with `d` their distance at the cast. With the ally dead by the release, nothing moves and the claims lapse (section 10.6, Swaps) |
+| Throw | The landing hex is chosen and claimed at the cast: the free hex nearest `bestClusterHex(r)` counted without the unit thrown. The unit is lifted at the release, if the step reaches it then, and lands with the lob, 23 ticks later; otherwise the claim lapses at the release and the lob lands alone (section 10.6, Throws) |
+| Taunt | Checked at each act: a taunted unit's target is its taunter if the taunter is targetable to it and it can reach it. A taunt ends at its expiry, or early when the taunter dies or becomes untargetable to the taunted unit; either way the unit's target is cleared as it ends, and it chooses afresh by the usual rules at its next act (section 8, Keeping a target) |
+| Silence and taunt in overtime | Not shortened: overtime shortens only stuns and slows (section 6.1) |
+| Execute | No `damage` event: the unit's Health goes to 0 and its `death` event names the executor in `executedBy`; the on-death hooks run with the caster as the killer (section 10.3) |
 | Mana Gifts' `gift` events | A Gift's mana reaches the team's units whose starting mana is below their max mana; with more than one mana Gift, each lists every such unit, whichever of them fills it to the cap. A Gift with stats and mana (Wisdom of the Istari) lists the units either reaches (section 12.5, Gift events) |
 
 ---
@@ -172,6 +182,7 @@ Use axial (q, r) internally for maths:
 - neighbour order in pathfinding
 - facing direction
 - lines and cones
+- knockback direction (section 10.4)
 
 As a result, a board fighting its own mirror image behaves identically on both sides.
 
@@ -239,12 +250,12 @@ Tick 0 takes one number from the generator to pick the first team for the leaps 
 First, pick the team that goes first this tick (section 6.3). Then:
 
 1. **Expire** statuses and shields whose `expiresTick` is the current tick; on each full second of overtime, recompute every living unit's stats for its Attack Speed (section 6.1); then update the Phial of Galadriel's Magic Resist reduction and Narya's Attack Speed from the units' current hexes (sections 12.4 and 12.7).
-2. **Resolve the queue:** everything due this tick, ordered by due tick, then by creation order: blows and projectiles (section 9), abilities' landings, dashes setting off and arriving, charges reaching each hex, Athelas, growing power and delayed steps (section 10.6), and flank charge damage (section 12.3).
+2. **Resolve the queue:** everything due this tick, ordered by due tick, then by creation order: blows and projectiles (section 9), abilities' landings, dashes and swaps setting off and arriving, thrown units lifted, charges reaching each hex, Athelas, growing power and delayed steps (section 10.6), and flank charge damage (section 12.3).
 3. **Every second**, on ticks 30, 60, 90, …: Ent, Elven Cloak and Hands of the King healing, Dragon-helm damage, and Nenya and Vilya when theirs are due (sections 12.3 to 12.5 and 12.7).
-4. **Act:** each living unit in action order. A unit that is stunned or busy (moving, winding up or recovering from a cast, dashing or recovering from a dash) does nothing. Otherwise:
+4. **Act:** each living unit in action order. A unit that is stunned or busy (moving, winding up or recovering from a cast, dashing or recovering from a dash, or being displaced) does nothing. Otherwise:
    1. If it is a Rider whose flank charge is due (from tick 60, section 12.3): the flank charge, and nothing else this act.
-   2. If mana ≥ max mana: cast its ability (section 10).
-   3. Else make sure it has a target (section 8).
+   2. If mana ≥ max mana and it isn't silenced: cast its ability (section 10).
+   3. Else make sure it has a target (section 8; a taunted unit's is its taunter).
    4. If the target is in range: basic attack when its cooldown is up (section 9).
    5. Else: move one hex (section 11).
 5. **End check:** after every death, check whether a team has no living units left (section 13).
@@ -267,7 +278,7 @@ Each definition holds:
 - origin and classes
 - `template`: its stat template (section 7.2), named by the unit, as `design.md` section 5's unit tables give it. The classes don't choose it.
 - `range`: optional, the unit's own Range, from 1 to 4, in place of its template's (`design.md` section 5: 3 for Pippin and Radagast, 2 for Éomer, Treebeard and Sauron)
-- `large` flag: Treebeard and Sauron. Large units take up one hex like every other unit. No fight rule reads it.
+- `large` flag: Treebeard and Sauron. Large units take up one hex like every other unit. They can't be displaced (section 10.6, Displacement); no other fight rule reads it.
 - optional stat tweaks, for the per-unit ±10% from `design.md` (none are set yet)
 - ability
 
@@ -332,7 +343,7 @@ PvE monsters (`data/monsters.ts`, from `game-spec.md` section 9.8) can be placed
 - They are always 1★. Their stats are given directly, not from a template, and their ability values scale like a unit of their listed cost. That cost only scales their abilities: they have no shop cost, and no other rule reads it, the Nazgûl's prey included (section 12.3).
 - Their basic attacks are blows at Range 1 and projectiles at Range 2 or more (section 9).
 - A monster can grow by a percent of Health and Attack Damage for each stage after a given one (the Balrog).
-- Some are Large (`design.md` section 4).
+- Some are Large (`design.md` section 4), and can't be displaced. Every monster, Large or not, can be stunned, silenced, taunted and executed.
 - They count as survivors for player damage, as 1★ units.
 - Their abilities (`game-spec.md` section 9.8) have a wind-up and delivery like units' (section 10.6), in `data/monsters.ts`:
 
@@ -351,6 +362,7 @@ PvE monsters (`data/monsters.ts`, from `game-spec.md` section 9.8) can be placed
 
 The first of these that applies:
 
+- **A taunted unit** targets its taunter, while the taunt holds (section 12.1, Taunt) and the taunter is targetable to it. This comes ahead of every rule below, the Eye's Nazgûl's and the prey included. When the taunt takes hold, the unit's target becomes the taunter at once; while it holds, the unit's target is the taunter whenever the unit makes sure of it (section 6.4, step 4.3), and whenever a rule asks for its target: a cast's `target` selector and a flank charge (section 12.3). A bearer in Betrayal still attacks its allies for its 3 seconds (section 12.6), and a taunt that outlasts them holds from then.
 - **The Eye's Nazgûl** targets the One Ring's bearer while it lives, and a bearer in Betrayal chooses no enemy target in its first 3 seconds (section 12.6).
 - **Nazgûl**, while their team's Nazgûl trait is active: their team's prey (section 12.3, Hunters of the Ring), if it is targetable to them. This comes ahead of the Burglar rule, so a Nazgûl Burglar's leap at tick 0 goes to the prey.
 - **Burglars**, while their team's Burglar trait is active: the farthest targetable enemy, with the tie-break from section 5.
@@ -360,15 +372,15 @@ Without their trait, Nazgûl and Burglars follow the default rule. "Targetable" 
 
 ### Keeping a target
 
-A unit keeps its target until the target dies or becomes untargetable. So a Nazgûl that has a target other than the prey keeps it; once the prey dies, those that targeted it choose again, and take the new prey.
+A unit keeps its target until the target dies or becomes untargetable. So a Nazgûl that has a target other than the prey keeps it; once the prey dies, those that targeted it choose again, and take the new prey. A taunt is the exception: when it ends, at its `expiresTick` (section 6.4, step 1) or early as its taunter dies or becomes untargetable to the unit (section 12.1), the unit's target is cleared, whatever it then is, and it chooses afresh by the rules above at its next act (section 6.4, step 4.3), so a unit that has been taunted doesn't stay on its taunter. A taunt replaced by a newer one hasn't ended: the target becomes the new taunter.
 
 ### Unreachable targets
 
-If a unit can't find a path to any hex within range of its target, it switches to the target it would choose (by the rules above) among the enemies it can reach: those already in range, and those with a path to a hex in range. If the new target is in range, the unit doesn't move this tick. If it can't reach any enemy, it waits and tries again next tick. So a Nazgûl goes for the prey only if it can reach it: if it can't, it switches to the target the Burglar or default rule gives among the enemies it can reach.
+If a unit can't find a path to any hex within range of its target, it switches to the target it would choose (by the rules above) among the enemies it can reach: those already in range, and those with a path to a hex in range. If the new target is in range, the unit doesn't move this tick. If it can't reach any enemy, it waits and tries again next tick. So a Nazgûl goes for the prey only if it can reach it: if it can't, it switches to the target the Burglar or default rule gives among the enemies it can reach. A taunted unit that can't reach its taunter likewise switches to the target the rules after the taunt give among the enemies it can reach; at its next act the taunt makes the taunter its target again, so it goes back to the taunter as soon as it can reach it.
 
 ### Abilities and the flank charge
 
-Abilities that dash to a specific enemy (Grishnákh, the Witch-king) make that enemy the caster's new target, at the cast. A Rider's flank charge makes the enemy it charges the Rider's target (section 12.3).
+Abilities that dash to a specific enemy (Grishnákh, the Witch-king) make that enemy the caster's new target, at the cast; a taunted caster's target is its taunter again at its next act. A Rider's flank charge makes the enemy it charges the Rider's target (section 12.3), and a taunted Rider charges its taunter.
 
 ---
 
@@ -433,8 +445,8 @@ final      = Math.round(reduced × (1 − target's damage reductions)), at least
 - **Defender mana gain:**
   - `Math.floor(final × 6 / 100)`, where `final` is absorbed plus health damage, capped at 15 per hit.
   - Nobody gains mana from any source while casting: from the cast tick until the caster is ready again (section 10.6).
-- **Death:** at Health ≤ 0 the unit dies immediately.
-  - Its hex is freed.
+- **Death:** at Health ≤ 0 the unit dies immediately, or when an execute kills it (section 10.3, `execute`).
+  - Its hex is freed, with any claim it holds, and the taunts it has put on enemies end (section 12.1).
   - Emit `death` and run on-death hooks: the tide of battle (section 12.3), then Andúril for the source (section 12.4), then a kill buff of the ability step that killed it (Gimli's, section 10.3), then, if the unit was a prey, the next prey (section 12.3).
 - **After the damage**, if the fight isn't over:
   - a target that is still alive checks its Orcrist and Herugrim (section 12.4);
@@ -455,7 +467,7 @@ final      = Math.round(reduced × (1 − target's damage reductions)), at least
 
 - Mana is always a whole number: start and max values, +10 per attack and damage mana rounded down (section 9.1).
 - Mana is capped at max mana; anything beyond is lost.
-- **When mana ≥ max:** when it acts, a unit that isn't stunned or busy casts, even if its target is out of range.
+- **When mana ≥ max:** when it acts, a unit that isn't stunned, silenced or busy casts, even if its target is out of range. A silenced unit at full mana acts as a unit below full mana does: it makes sure of its target, attacks and moves (section 6.4, step 4); its mana stays at max, and what it would gain is lost to the cap. It casts at its first act once the silence has ended (section 12.1).
   - Mana resets to 0, the ability's targets and areas are chosen and locked, and a `cast` event is emitted.
   - The effects land after the ability's wind-up, or later if they travel, through the queue. Athelas heals as the wind-up ends (section 10.6).
   - The unit is busy until its part of the cast is done plus a short recovery, and gains no mana from the cast tick until then (section 10.6).
@@ -478,7 +490,7 @@ From `design.md` section 5. Each ability number in the table in section 10.5 is 
   - Cost factor = 1 + 0.25 × (cost − 1).
   - Star factor = `[1, 1.5, 2.25]` for 1★ / 2★ / 3★.
 - Ability Power is applied here only; the damage pipeline (section 9.1) does not apply it again.
-- Durations, stun lengths and buff sizes do **not** scale with star level.
+- Durations, stun lengths, buff sizes, knockback distances and execute thresholds do **not** scale with star level.
 - Ability damage can't crit unless the ability says so, or the caster holds Sting (section 12.4).
 - Ability shields last 4 seconds unless stated otherwise, from when they land.
 
@@ -497,12 +509,13 @@ Model abilities as data: a list of **ability steps** (*steps* for short in secti
 - `farthestEnemyWithin(r)`: the farthest enemy within `r` hexes of the caster. No ability uses it yet; the flank charge does (section 12.3)
 - `nearestAlly`: excludes self
 - `lowestHealthPctAllies(n)`
+- `lowestHealthPctAllyWithin(r, self)`: the ally with the lowest Health % within `r` hexes of the caster; with `self` false the caster is left out (Sam's swap), with `self` true it is one of the candidates (Arwen's Evenstar, in a later slice). For a `swap`, an ally whose hex another cast has claimed or holds for its own swap (a second Sam's) isn't a candidate
 - `allAllies`
 - `alliesWithin(r, origin?)`: includes self; with an origin, only allies of that origin (Gothmog's Orcs, Balin's Dwarves)
 - `adjacentAllies`
 - `adjacentEnemies`
 - `enemiesWithin(r)`: around self
-- `area(r)`: around the selected hex or unit
+- `area(r)`: around the selected hex or unit, or around `throwLanding`, the hex an earlier step's `throw` chose to land its unit on (section 10.4, Throw)
 - `line(n | edge)`
 - `cone`
 - `bounce(n, jump)`
@@ -511,13 +524,13 @@ Model abilities as data: a list of **ability steps** (*steps* for short in secti
 How selectors pick:
 
 - **Unit and hex selectors.** Selectors pick at the cast, and lock what they pick until the step lands (section 10.6):
-  - **unit selectors** lock units: `self`, `target`, `farthestEnemy`, `farthestEnemyWithin`, `lowestHealthEnemy`, `highestHealthEnemy`, `nearestEnemies`, `nearestAlly`, `lowestHealthPctAllies`, `allAllies` and `bounce` (the whole chain);
+  - **unit selectors** lock units: `self`, `target`, `farthestEnemy`, `farthestEnemyWithin`, `lowestHealthEnemy`, `highestHealthEnemy`, `nearestEnemies`, `nearestAlly`, `lowestHealthPctAllies`, `lowestHealthPctAllyWithin`, `allAllies` and `bounce` (the whole chain);
   - **hex selectors** lock the hexes on the board that they cover, and reach the units standing on them when the step lands: `area`, `line`, `cone`, `enemiesWithin`, `adjacentEnemies`, `alliesWithin` and `adjacentAllies`.
 - Enemy selectors only consider enemies targetable to the caster, so untargetable units are never hit by enemy abilities, apart from the One Ring's bearer by the Nazgûl hunting it (section 12.3). The Nazgûl's prey and Burglar targeting (section 8) only apply when a unit chooses its target, so they affect `target` but no other selector.
 - **Ties:**
   - `farthestEnemy`, `farthestEnemyWithin`, `nearestEnemies` and `nearestAlly`: the section 5 tie-break in the caster's perspective.
   - `lowestHealthEnemy` and `highestHealthEnemy`: the enemy nearer the caster, then the section 5 tie-break.
-  - `lowestHealthPctAllies` includes the caster and compares Health / max Health exactly; ties go to the ally nearer the caster, then the section 5 tie-break.
+  - `lowestHealthPctAllies` includes the caster and compares Health / max Health exactly; ties go to the ally nearer the caster, then the section 5 tie-break. `lowestHealthPctAllyWithin` uses the same order among the living allies within its radius, measured from the caster's hex (or its dash's destination, section 10.6), the caster among them only with `self`.
   - `bounce`: the enemy nearer the last one hit, then the section 5 tie-break.
 - **Order:** a multi-unit selection is in action-slot order, except `nearestEnemies` (nearest first), `lowestHealthPctAllies` (lowest first), `line` (from the caster outwards) and `bounce` (in hit order).
 
@@ -542,6 +555,14 @@ A step applies each effect in turn to every selected unit before the next effect
   - Neighbours are tried in the caster's perspective direction order. The fallback takes the free hex nearest the caster, then the section 5 tie-break.
   - A summon takes the team's next action slot and the next id (section 6.3), and acts from the next tick.
 - `delay(s, steps)`: a step of its own that runs `steps` `s` seconds after the end of the wind-up, through the queue (section 10.6)
+- `taunt(s)`: the unit is taunted by the caster for `s` seconds (section 12.1): its target is the caster until the taunt ends, and then it chooses afresh (section 8, Keeping a target)
+- `silence(s)`: the unit can't start a cast for `s` seconds (section 12.1)
+- `knockback(n)`: each unit the step reaches is pushed up to `n` hexes away from the knockback's origin, the caster's hex as the step lands or, in a charge, the hex the charge's line starts from (section 10.4, Knockback). It applies to every unit the step reaches on that tick, in the knockback's own order (section 10.4), not the selection's. A Large unit isn't moved, nor one with no room; a Hobbit may shrug it off (section 12.3).
+- `swap`: with a `lowestHealthPctAllyWithin` selector (or any unit selector that picks one ally), the caster and that ally trade hexes (section 10.6, Swaps). A Large ally isn't moved, and the step's other effects still land on it.
+- `throw(near)`: with a unit selector that picks one enemy (Treebeard's `target`), lifts it at the release and lands it with the lob on the hex `near` gives, `bestClusterHex(r)` (sections 10.4 and 10.6, Throws). A later step of the ability strikes the area round that hex with `area(r)` around `throwLanding`. A Large unit isn't lifted; a Hobbit may shrug it off (section 12.3).
+- `execute(pct)`: each unit the step reaches that is still alive when this effect comes, after the step's damage, with `Health × 100 < max Health × pct`, dies (section 9.1, Death): past any shield, with no `damage` event, its `death` event naming the caster in `executedBy`, and the on-death hooks run with the caster as the killer, so it is the caster's kill (Andúril, section 12.4). It isn't damage and isn't a control effect: nothing shrugs or blocks it, and it reaches Large units, monsters and summons alike. (So nothing that acts on damage stops it; Grace, which comes in a later slice, is meant to stop only damage, so an execute goes through it, `roster-plan.md` Open questions, 12.) It doesn't run on a unit the step missed.
+
+Each new effect's numbers are on it in `data/units.ts`: `{ kind: 'taunt', seconds }`, `{ kind: 'silence', seconds }`, `{ kind: 'knockback', hexes }`, `{ kind: 'swap' }`, `{ kind: 'throw', near: { kind: 'bestClusterHex', radius } }` and `{ kind: 'execute', belowPct }`; the selector is `{ kind: 'lowestHealthPctAllyWithin', radius, self }`, and the area's centre `{ kind: 'throwLanding' }`.
 
 **Passives:** always-on rules attached to the unit (the Witch-king).
 
@@ -593,20 +614,34 @@ All of these are computed in the caster's perspective (section 5).
 - The destination is the farthest free hex among the first `n` line hexes, or the caster's own hex if none is free.
 - The charge strikes every enemy on those `n` hexes as it reaches each one, including any beyond the destination (section 10.6).
 
-**Free hex:** on the board, with no living unit on it and not claimed by a moving or dashing unit, nor by a dash still winding up.
+**Knockback** (`knockback(n)`, as the step lands on a unit `U` standing on hex `H`):
+- **Origin `O`:** the caster's hex as the step lands; for a step with `dashThroughLine`, the hex the charge's line starts from, the caster's hex at the cast. A unit on `O` itself isn't moved.
+- **Direction:** of the six neighbour directions, the one closest to the line from `O` through `H`: in the caster's perspective (section 5), with `v = H − O` and each direction `d` in axial coordinates, the one with the largest `2·d.q·v.q + 2·d.r·v.r + d.q·v.r + d.r·v.q` (twice the dot product of their vectors on the plane, in whole numbers, since every direction is as long); ties go to the earlier direction in perspective order, as for facing. No trig, so it is the same on every engine.
+- **Path:** the hexes `H + k·d` for `k` = 1, 2, …, `n`, taken one by one, stopping before the first that is off the board or isn't free to `U` (Free hex below). The unit moves `m` hexes, from 0 to `n`. With `m` = 0 it isn't moved, emits nothing, and isn't displaced, so it spends no shrug.
+- **Order:** within one landing, the units reached are moved one at a time, farthest from `O` first, then by the section 5 tie-break in the caster's perspective, each path worked out after the units before it have moved, so a unit behind clears the way for one in front. The step's earlier effects (its damage) have all landed first, on every unit, as for any effect (section 10.3); a unit they killed isn't moved.
+- Then the unit is displaced along its path (section 10.6, Displacement).
+
+**Throw** (`throw(near)`, at the cast):
+- **The centre:** `bestClusterHex(r)` (above), scoring every hex by the targetable enemies within `r` other than the step's unit, the one to be thrown (Large or not, so a boulder flies to the same place), with the same ties: the hex closest to the caster's target, then the section 5 tie-break.
+- **The landing hex:** the free hex nearest the centre, then by the section 5 tie-break in the caster's perspective, the centre itself if it is free. Neither the thrown unit's hex nor the caster's counts as free for it, though each is free to its own unit for a move. It is claimed at once, as a dash's destination is (Dashes above), unless the step selected no unit or a Large one, which isn't lifted: then the landing hex is chosen the same way and nothing is claimed, so the boulder lands on the hexes a thrown unit would have. If no hex is free, the landing hex is the centre itself and nothing is claimed.
+- `area(r)` around `throwLanding`, in a later step of the ability, locks the hexes within `r` of the landing hex, so the aims show where the unit and the blow will land.
+
+**Swap** (`swap`, at the cast): the caster claims the hex its ally stands on, and the caster's own hex, which it stands on until the release, is held for the ally, so neither is free to any other unit until the release. A Large ally claims nothing. When the claims lapse is in section 10.6, Swaps.
+
+**Free hex:** on the board, with no living unit on it and not claimed by a moving or dashing unit, nor by a dash, swap or throw still to set off. A unit's own hex and its own claim are free to it, as for any move or dash.
 
 ### 10.5 Ability parameters
 
-The same numbers as `design.md` section 5, written as selectors and effects. Wind-up and delivery are timed in section 10.6; "dash" and "charge" mark a `strike` timed by its `dashAdjacentTo` or `dashThroughLine`.
+The same numbers as `design.md` section 5, written as selectors and effects. Wind-up and delivery are timed in section 10.6; "dash" and "charge" mark a `strike` timed by its `dashAdjacentTo` or `dashThroughLine`, and "swap" and "throw" a `strike` or `lob` that also moves units (section 10.6, Swaps and Throws).
 
 | Unit | Wind-up | Delivery | Steps |
 |---|---|---|---|
-| **Sam** | 0.4 s | strike | `self` and `nearestAlly`: shield 0.6 S |
+| **Sam** | 0.4 s | strike, swap | `lowestHealthPctAllyWithin(2)`, without self: swap; heal 0.8 H |
 | **Merry** | 0.4 s | strike | `target`: damage 1.0 D physical; reduce Armor and Magic Resist by 30% for 4s, `bonusVs(nazgul, 60)` |
 | **Pippin** | 0.4 s | projectile | `bounce(3, 3)` from target: damage 0.7 D physical each |
 | **Beregond** | 0.4 s | strike | `target`: damage 1.0 D physical; stun 1s |
 | **Háma** | 0.4 s | strike | `self`: +40 Armor for 5s; `target`: damage 0.8 D physical |
-| **Grishnákh** | 0.35 s | strike, dash | `lowestHealthEnemy`: dash next to it; damage 1.4 D physical |
+| **Grishnákh** | 0.35 s | strike, dash | `lowestHealthEnemy`: dash next to it; damage 1.2 D physical; execute below 15% |
 | **Sharku** | 0.4 s | strike | `target`: damage 1.0 D physical; slow 30% for 3s |
 | **Gorbag** | 0.4 s | projectile | `target`: damage 0.4 D physical × 3 hits |
 | **Frodo** | 0.4 s | strike | `self`: untargetable 2s; after 2s, `target`: damage 1.5 D physical, `bonusVs(orc, 150)` |
@@ -616,11 +651,11 @@ The same numbers as `design.md` section 5, written as selectors and effects. Win
 | **Balin** | 0.4 s | strike | `target`: damage 1.0 D physical; Dwarf-origin `alliesWithin(2)`: +30% Attack Speed for 4s |
 | **Lurtz** | 0.4 s | projectile | `line(edge)` through target: damage 1.0 D physical to each enemy |
 | **Radagast** | 0.5 s | lob | `area(1)` around target: damage 0.8 D magic; slow 25% for 3s |
-| **Ringwraith** | 0.5 s | projectile | `target`: damage 1.2 D magic; stun 1.5s |
+| **Ringwraith** | 0.5 s | projectile | `target`: damage 1.2 D magic; silence 3s |
 | **Bilbo** | 0.4 s | strike | `target`: stun 2s; damage 1.0 D physical |
 | **Gollum** | 0.4 s | strike | `target`: damage 0.4 D physical × 3 hits; heal self for 50% of the damage dealt |
 | **Gimli** | 0.4 s | strike | `adjacentEnemies`: damage 0.9 D physical, `killBuff(attackDamage, +15%)` |
-| **Boromir** | 0.4 s | strike | `alliesWithin(2)`: +25 Armor and Magic Resist for 5s; `self`: shield 1.0 S |
+| **Boromir** | 0.4 s | strike | `enemiesWithin(2)`: taunt 2s; `alliesWithin(2)`: +25 Armor and Magic Resist for 5s |
 | **Éomer** | 0.4 s | strike | `line(4)` through target: damage 1.0 D physical |
 | **Éowyn** | 0.4 s | strike | `target`: damage 1.3 D physical, `bonusVs(nazgul, 200)`; `self`: +30 Armor and Magic Resist for 4s |
 | **Uglúk** | 0.4 s | strike | `self`: shield 1.0 S; stun immunity for 4s |
@@ -628,15 +663,15 @@ The same numbers as `design.md` section 5, written as selectors and effects. Win
 | **Legolas** | 0.4 s | projectile | `target`: damage 0.3 D physical × 5 hits; each hit can crit |
 | **Elrond** | 0.5 s | strike | `lowestHealthPctAllies(2)`: heal 1.0 H; +30 Magic Resist for 4s |
 | **Aragorn** | 0.4 s | strike | `target`: damage 1.4 D physical; `lowestHealthPctAllies(2)`: heal 0.6 H |
-| **Théoden** | 0.35 s | strike, charge | `dashThroughLine(3)`: damage 1.0 D physical; stun 1s |
+| **Théoden** | 0.35 s | strike, charge | `dashThroughLine(3)`: damage 1.0 D physical; knockback 1 hex |
 | **Dáin** | 0.4 s | strike | `adjacentEnemies`: damage 0.9 D physical; slow 40% for 3s |
 | **Saruman** | 0.5 s | lob | `area(1)` around `farthestEnemy`: damage 1.0 D true (Fire of Orthanc) |
 | **Gothmog** | 0.4 s | strike | `summon(orc-grunt, 2)` (placement in section 10.3); Orc-origin `alliesWithin(2)`: +25% Attack Damage for 5s |
 | **Gandalf** | 0.6 s | strike | `area(2)` around target: damage 1.0 D magic; stun 2s |
 | **Galadriel** | 0.6 s | strike | `allAllies`: shield 0.5 S; `enemiesWithin(3)`: damage 0.8 D magic |
 | **Witch-king** | 0.35 s | strike, dash | `highestHealthEnemy`: dash next to it; `adjacentEnemies`: damage 1.0 D magic; slow 30% for 3s. **Passive:** takes 50% less damage from Gondor- and Rohan-origin sources, except Éowyn |
-| **Treebeard** | 0.5 s | lob | `area(1)` around `bestClusterHex(1)`: damage 1.0 D physical; stun 1.5s |
-| **Sauron** | 0.5 s | strike | `cone`: damage 1.2 D physical; stun 1s |
+| **Treebeard** | 0.5 s | lob, throw | `target`: throw near `bestClusterHex(1)`; `area(1)` around `throwLanding`: damage 1.0 D physical (Hoom, hom!) |
+| **Sauron** | 0.5 s | strike | `cone`: damage 1.2 D physical; knockback 2 hexes |
 
 ### 10.6 Wind-up and delivery
 
@@ -656,13 +691,13 @@ A test checks these tick counts, since they are what `Math.round` gives on the d
 
 **At the cast** (tick `t`, as the caster acts, section 6.4, step 4):
 1. Mana resets to 0.
-2. Each step that isn't delayed selects in turn, and what it selects is locked: units for unit selectors, hexes for hex selectors (section 10.3). A dash or charge chooses and claims its destination (section 10.4), and the steps after it measure from that hex, as if the caster stood there: the Witch-king's `adjacentEnemies` are the hexes round where he will land.
+2. Each step that isn't delayed selects in turn, and what it selects is locked: units for unit selectors, hexes for hex selectors (section 10.3). A dash or charge chooses and claims its destination (section 10.4), and the steps after it measure from that hex, as if the caster stood there: the Witch-king's `adjacentEnemies` are the hexes round where he will land. A swap claims its two hexes, and a throw chooses and claims its landing hex, which the later `area` around `throwLanding` locks round (section 10.4).
 3. The `cast` event is emitted, with what each step locked and when it lands (section 14), then the `dash` event of any dash or charge.
-4. The landings go into the queue (section 6.4, step 2), after the cast's setting off and leaving: first the dash's or charge's departure and each projectile's or lob's leaving, each of which happens only if the caster is alive when it resolves; then the steps' landings in step order, and within a step in the selection's order (for a charge, hex by hex from the caster); then Athelas, then growing power (section 12.3), then any delayed steps. So entries due on one tick resolve in that order.
+4. The landings go into the queue (section 6.4, step 2), after the cast's setting off and leaving: first the dash's or charge's departure, the swap's setting off, the throw's lift and each projectile's or lob's leaving, each of which happens only if the caster is alive when it resolves; then the steps' landings in step order, and within a step in the selection's order (for a charge, hex by hex from the caster); then Athelas, then growing power (section 12.3), then any delayed steps. So entries due on one tick resolve in that order.
 
-**During the wind-up** the caster is busy and stays on its hex.
-- A stun that takes hold in the wind-up interrupts the cast (Interrupts below).
-- If the caster dies before the release, the ability does nothing more: nothing lands, no dash or charge sets off and its claim is freed, Athelas doesn't heal and delayed steps don't run. The mana stays spent.
+**During the wind-up** the caster is busy and stays on its hex, unless it is displaced (Displacement below).
+- A stun that takes hold in the wind-up interrupts the cast (Interrupts below). No other control effect does: a silence, a taunt or a displacement in the wind-up leaves the cast to go off at its release.
+- If the caster dies before the release, the ability does nothing more: nothing lands, no dash, charge or swap sets off and no unit is thrown, their claims are freed, Athelas doesn't heal and delayed steps don't run. The mana stays spent.
 
 **Interrupts.** A cast on tick `t` is **interrupted** by a stun that takes hold on its caster on any tick from `t` to `t + W − 1`, the ticks of the wind-up.
 - **Takes hold:** the stun is put on the caster, with its `status` event. A stun that stun immunity blocks (section 12.1), from Miruvor, Uglúk's Bred for war or anything else, emits nothing and interrupts nothing, and nor does one a Hobbit's stout heart shrugs off (section 12.3), which emits its `shrug` event. A unit is never stunned as it starts a wind-up, since a stunned unit doesn't cast, so any stun that lands in a wind-up and isn't blocked takes hold.
@@ -672,7 +707,7 @@ A test checks these tick counts, since they are what `Math.round` gives on the d
   1. The `interrupt` event is emitted, right after the stun's `status` event (section 14).
   2. The caster's mana goes back to its max mana, what it spent at the cast. This is not a mana gain, so the rule of no mana while casting doesn't stop it.
   3. Everything of the cast still in the queue is dropped: the dash's or charge's departure, the projectiles and lobs leaving, every landing, Athelas, growing power and the delayed steps. All of it is due on the release or later, so none of it is due on the tick of the interrupt. Nothing of it happens, and it emits no more events. The crit rolls its landings would have made (Flurry's, Sting's) are never made, as for a caster that dies in its wind-up; the interrupt itself takes nothing from the generator.
-  4. Its locks lapse, and the destination its dash or charge claimed is free again from then on (section 10.4), so another unit can move onto it later that tick. The caster stays on its own hex.
+  4. Its locks lapse, and the destination its dash or charge claimed, the hexes its swap claimed and the landing hex its throw claimed are free again from then on (section 10.4), so another unit can move onto them later that tick. The caster stays on its own hex.
   5. The caster is no longer busy or casting from that tick, so the stun alone holds it. The `cast` event's `releaseTick`, `readyTick` and `aims`, and the `dash` event of its dash or charge, no longer hold.
   6. It keeps its target, including one its ability made its target at the cast (section 8, Abilities and the flank charge), and its attack cooldown is unchanged.
 - **While stunned,** the caster is at full mana. What it would gain, from damage taken, is lost to the cap (section 10.1), as for any unit at full mana.
@@ -702,7 +737,7 @@ A test checks these tick counts, since they are what `Math.round` gives on the d
 
 - **The caster and its allies:** steps that select the caster or its allies always land as a `strike`, whatever the ability's delivery. A delivery is how an ability reaches enemies.
 - **In flight:** a projectile or lob that has left still lands if the caster dies, as a ranged attack does (section 9).
-- `projectile` goes with unit selectors and lines, and `lob` with hex selectors; a `lob` ability with a step on enemies chosen by a unit selector is invalid data.
+- `projectile` goes with unit selectors and lines, and `lob` with hex selectors; a `lob` ability with a step on enemies chosen by a unit selector is invalid data, unless that step's only effect is a `throw` (Throws below).
 
 **Multi-hit** (`damage` with `hits` above 1: Volley, Flurry, My precious):
 - The hits are `G = Math.round(ABILITIES.multiHitSeconds × 30)` = 3 ticks (0.1 s) apart. Hit `k`, from 0, is struck, or loosed as its own projectile, at `release + kG`, and lands `kG` ticks after the step's landing on that unit: at `release + kG` for a strike, and at `release + ceil(d × 30 / 12) + kG` for a projectile, `d` measured at the cast as for the first.
@@ -723,6 +758,31 @@ A test checks these tick counts, since they are what `Math.round` gives on the d
 - The caster's hex becomes its destination at the release, and it arrives at `release + 5 × distance(from, to)`. Its part ends when the charge reaches its last hex, at `release + 5n`, wherever it stopped.
 - If the caster dies during the charge, the hexes it hasn't reached aren't struck.
 
+**Displacement** (`knockback`, `swap`, `throw`): an ability moving a unit to another hex, not by the unit's own move or dash. A knockback or a throw is an enemy's, a control effect (section 12.3, Stout hearts); a swap is an ally's.
+- **Large first:** a Large unit is never displaced. A `knockback`, `swap` or `throw` leaves it where it is, emits nothing and claims nothing, and the step's other effects land on it as usual. This comes before stout hearts, so it spends no shrug.
+- **Stout hearts:** a knockback or throw that would move a Hobbit with a shrug left is shrugged off instead (section 12.3): it doesn't move, and a `shrug` event comes in place of the `displace` event. A knockback that would move it 0 hexes isn't a displacement and spends nothing (section 10.4, Knockback). A swap is never shrugged.
+- **Moving:** as the unit sets off, its hex becomes its new hex and the old one is freed, as when a move starts (section 11). It arrives `5 × m` ticks later for `m` hexes moved (`MOVEMENT.dashHexesPerSecond`), or with the lob, 23 ticks after the release, for a throw. A `displace` event is emitted as it sets off, with its path (section 14).
+- **Busy:** the unit is busy from setting off until it arrives, with no recovery, so it acts again on its arrival tick if nothing else holds it. Its busy time becomes the later of its arrival and what it already had: a caster displaced in its wind-up or recovery stays busy until its cast's ready tick too, and an interrupt, which frees a caster from its cast, doesn't free it from its displacement.
+- **What it keeps:** its target, its mana (a displacement gives and takes none), its attack cooldown and its statuses. A blow it has swung lands if the target is within its Range of its new hex when the blow lands (section 9). A move under way is cut short: the unit already stood on the move's destination (section 11) and is displaced from there. So is a dash or charge under way, whose destination it already stood on; what lands when the dash arrives or the charge reaches each hex still lands at those ticks on its locked units and hexes, since abilities don't check range, and so does a flank charge's damage on its enemy.
+- **In a wind-up:** a displacement isn't a stun, so it interrupts nothing. The cast keeps everything worked out at the cast: its locked units and hexes (the hexes round the caster stay round the hex it stood on), the `landTick`s of its aims, its `releaseTick` and `readyTick`, and its dash's or charge's claimed destination and arrival tick. At the release the dash or charge sets off from the hex the caster then stands on; projectiles and lobs leave from it, with their flight times from the cast.
+- **Where it stands:** from the tick it sets off, a displaced unit stands on its new hex for every rule, as a moving unit stands on the hex it has claimed: hex selectors, ranges, adjacency, the Captain's file and Gondor's front row, which was set at tick 0 and doesn't change.
+- None of this draws from the generator.
+
+**Example:** Sauron casts Sweep on tick 300. On 315 his cone lands on two enemies: Éomer next to him and Legolas 2 hexes away behind Éomer, both in the cone's middle direction. The damage lands on both, then the knockback, Legolas first as the farther: the two hexes beyond him are free, so he is pushed 2 hexes, setting off on 315 and arriving on 325; then Éomer, whose first hex beyond is now free, as Legolas has left it, and whose second is the one Legolas now stands on, so he is pushed 1 hex, arriving on 320. Each is busy until he arrives.
+
+**Swaps** (`swap`: Sam's Loyal):
+- **At the cast:** the step locks its ally. Unless it is Large, the caster claims the hex `A` the ally stands on and holds its own hex `S` for the ally (section 10.4), and with `d` the distance from `S` to `A`, the caster's part ends at `release + 5d`. With a Large ally, or no ally within the radius, nothing is claimed and the caster's part ends at the release, as for any strike.
+- **At the release,** if the caster and the ally are alive: the caster sets off from the hex it stands on for `A`, and the ally from the hex it stands on for `S`, each with a `displace` event of kind `swap`, the caster's first. Both arrive at `release + 5d`, as worked out at the cast, wherever they set off from. The ally is busy until then (Displacement above); the caster is busy until its ready tick.
+- **Then** the step's other effects land, as a strike on an ally does: Sam's heal, on the ally where it is going.
+- If the ally has died by the release, nothing moves and both claims lapse; a Large ally is never moved, and the heal lands on it where it stands. The caster's ready tick stays as the cast worked it out.
+- The ally's own claims, such as its dash's in its own wind-up, are unaffected: it sets off for its dash's destination from `S` at its own release.
+
+**Throws** (`throw(near)`: Treebeard's Hoom, hom!):
+- **At the cast:** the throw's step locks its unit, the target; the landing hex is chosen and claimed (section 10.4, Throw), and the later `area(1)` around `throwLanding` locks the hexes round it.
+- **At the release,** as the lob leaves: the unit is lifted if the step reaches it (alive and targetable to the caster), it isn't Large, a landing hex was claimed for it, and it doesn't shrug the throw off. Then its hex becomes the landing hex, with a `displace` event of kind `throw` whose path is its hex and the landing hex, and it arrives with the lob, 23 ticks later, busy until then. Otherwise it stays where it is and the claim on the landing hex lapses, and the lob flies alone, as a boulder.
+- **At the landing,** 23 ticks after the release, the area's step reaches the targetable enemies standing on its hexes, as any lob's does. The thrown unit has stood on the landing hex since the release, so it is among them, and is reached once, like any unit. So the target takes the damage only if it was thrown, or if it stands in the area anyway.
+- The caster's part ends at the release, as for any lob. A unit thrown before the caster dies still lands, and the lob still lands, as a lob in flight does.
+
 **Delayed steps** (`delay(s, steps)`) are due `Math.round(s × 30)` ticks after the release, so Frodo strikes as his untargetability ends. They select when they run, not at the cast, and land at once, with no wind-up or delivery of their own. They don't run if the caster has died by then.
 
 **Athelas** heals at the release, after the effects that land then, and not if the caster died during the wind-up or its cast was interrupted (section 12.4).
@@ -731,7 +791,7 @@ A test checks these tick counts, since they are what `Math.round` gives on the d
 
 **Busy and mana:** the caster is busy from the cast until it is ready, or until it is interrupted. It gains no mana from any source on ticks `t` to `ready − 1`, or for an interrupted cast to the tick it is interrupted. The attack cooldown is unchanged.
 
-**Example:** Théoden casts on tick 100, with an enemy on the second hex of his line and the third hex free. He locks the 3 line hexes and claims the third. His wind-up is 11 ticks, so on tick 111 he sets off and his hex becomes the third; the charge reaches the first hex on tick 116, the second on 121 (striking and stunning the enemy there, if it is still on it), and the third on 126, when he arrives. He is ready on tick 129.
+**Example:** Théoden casts on tick 100, with an enemy on the second hex of his line and the third hex free. He locks the 3 line hexes and claims the third. His wind-up is 11 ticks, so on tick 111 he sets off and his hex becomes the third; the charge reaches the first hex on tick 116, the second on 121 (striking the enemy there, if it is still on it, and knocking it back 1 hex if the hex beyond it, away from his starting hex, is free; on a straight line that is the third, which Théoden has stood on since 111, so the enemy stays), and the third on 126, when he arrives. He is ready on tick 129.
 
 ---
 
@@ -743,7 +803,8 @@ A test checks these tick counts, since they are what `Math.round` gives on the d
   - Neighbours are visited in perspective direction order.
   - The goal is the first hex found, at the smallest depth, that is within Range of the target.
   - The unit moves to the first hex on that path.
-- **Claiming:** when a move starts, the unit's position becomes the destination immediately. The old hex is freed and the new hex is occupied, so two units can never move onto the same hex. The renderer animates over the 15 ticks. A hex claimed by a dash or charge (section 10.4), including one still winding up, isn't free either, so pathfinding goes round it.
+- **Claiming:** when a move starts, the unit's position becomes the destination immediately. The old hex is freed and the new hex is occupied, so two units can never move onto the same hex. The renderer animates over the 15 ticks. A hex claimed by a dash or charge (section 10.4), including one still winding up, or by a swap or throw still to set off, isn't free either, so pathfinding goes round it.
+- **Displaced:** a knockback, swap or throw moves a unit at dash speed, or with a lob, taking its new hex as it sets off; a move under way is cut short, and the unit moves on from the hex it had claimed (section 10.6, Displacement).
 - **Re-planning:** the path is recomputed at every move, because targets move.
 - **No path:** see section 8.
 
@@ -757,16 +818,19 @@ A test checks these tick counts, since they are what `Math.round` gives on the d
 |---|---|
 | Stun | No moving, attacking or casting. A new stun extends the current one only if it lasts longer. A Hobbit with shrugs left shrugs it off instead (section 12.3, Stout hearts). A stun that takes hold during a wind-up interrupts the cast: nothing of it happens and its mana goes back to max (section 10.6, Interrupts). A move already in progress completes, and so does an ability that has gone off at its release: a dash or charge, later hits, delayed steps, and projectiles and lobs in flight, with all that lands from them (section 10.6). A melee blow already swung still lands (section 9). |
 | Stun immunity | New stuns are ignored, so they interrupt no wind-up either; a stun already in place runs its course. It comes before a Hobbit's stout heart, so a stun it blocks spends no shrug. A new one extends the current one only if it lasts longer. |
+| Silence | The unit can't start a cast (section 10.1): at full mana it makes sure of its target, attacks and moves instead, its mana held at max, and it casts at its first act once the silence has ended. It stops nothing already started: a cast in its wind-up still goes off at its release, with all that comes after it. A new silence extends the current one only if it lasts longer. Stun immunity doesn't block it. A Hobbit with shrugs left shrugs it off instead (section 12.3, Stout hearts). It has no effect on a unit with no ability, but takes hold all the same. |
+| Taunt | The unit's target is its **taunter**, the taunt's source, while the taunt holds (section 8). A new taunt replaces the current one, whatever their lengths or taunters, with its own `status` event. The taunt ends at its `expiresTick` (section 6.4, step 1), or early, with no event, the moment its taunter dies or becomes untargetable to the taunted unit, as targets are dropped (Untargetable below). However it ends, the unit's target is cleared then, and it chooses afresh by the usual rules at its next act (section 8, Keeping a target). A taunt whose taunter is already untargetable to the unit doesn't take hold, emits nothing and spends no shrug. Stun immunity doesn't block it. A Hobbit with shrugs left shrugs it off instead (section 12.3, Stout hearts). `combat.state` gives each unit's taunter, as `taunter`, while a taunt holds, and null otherwise. |
 | Slow | Only the strongest active slow applies. |
 | Armor / Magic Resist reduction | Only the strongest active reduction per stat applies. |
 | Buff | Buffs add together; each has its own duration. |
 | Shield | Separate instances, each with its own amount and expiry. Damage takes the earliest-expiring shield first, then the oldest (section 9.1). |
-| Untargetable | Can't be chosen as a target. Enemies currently targeting it drop it at once and choose again when they next act. While it lasts, projectiles and melee blows at it are wasted, and enemy abilities that locked it miss it (sections 9 and 10.6). The One Ring's bearer is the exception: to the Eye's Nazgûl (section 12.6) and the Nazgûl hunting it (section 12.3) it stays targetable. A new one extends the current one only if it lasts longer. |
+| Untargetable | Can't be chosen as a target. Enemies currently targeting it drop it at once and choose again when they next act, and the taunts it put on them end. While it lasts, projectiles and melee blows at it are wasted, and enemy abilities that locked it miss it (sections 9 and 10.6). The One Ring's bearer is the exception: to the Eye's Nazgûl (section 12.6) and the Nazgûl hunting it (section 12.3) it stays targetable. A new one extends the current one only if it lasts longer. |
 
 - **Timing:** a status applied on tick `t` for `s` seconds has `expiresTick = t + Math.round(s × 30)` and is removed at the start of that tick (section 6.4, step 1). A unit stunned for 1 s on tick 10 acts again on tick 40. A status or shield from an ability is applied when the ability lands on the unit, not at the cast (section 10.6).
 - **Stats** are recomputed whenever a buff, slow, or Armor or Magic Resist reduction starts or ends (section 7.4). An attack's cooldown uses the Attack Speed at the moment it fires.
 - **Shields** are cut in overtime (section 6.1), then rounded to a whole number when applied (section 4). A shield that rounds to 0 isn't added.
-- **Overtime** shortens stuns and slows applied in it (section 6.1).
+- **Overtime** shortens stuns and slows applied in it (section 6.1), not silences or taunts.
+- **Control effects:** stuns, silences, taunts and an enemy's displacements, knockbacks and throws (section 10.6, Displacement), are the control effects a Hobbit's stout heart shrugs off (section 12.3). A displacement isn't a status: it has no duration, and shows as a `displace` event.
 
 ### 12.2 Trait counting
 
@@ -783,7 +847,7 @@ Numbers are from `design.md` section 4. Where a trait lists several values, they
 
 | Trait | When | Behaviour |
 |---|---|---|
-| Hobbit | Tick 0; stuns | Hobbits gain flat max Health and start at full Health, and get the trait level's shrugs (Stout hearts below). |
+| Hobbit | Tick 0; control effects | Hobbits gain flat max Health and start at full Health, and get the trait level's shrugs (Stout hearts below). |
 | Elf | Static | Elves gain Attack Speed %; at 4, also +20% Dodge. |
 | Dwarf | Static | Dwarves gain flat Armor. The forge of Erebor acts outside the fight (`game-spec.md` sections 9.4 and 9.9); the sim does nothing for it. |
 | Gondor | Tick 0 | All allies placed in their team's row 3, Gondor or not, gain flat Armor and Magic Resist for the whole fight. Summons don't. |
@@ -805,11 +869,13 @@ The numbers, such as the flank charge's 2 seconds and 3 hexes and the shrugs at 
 **Stout hearts** (Hobbit)
 
 - **Shrugs:** at tick 0, step 1, each Hobbit on a team whose Hobbit trait is active gets the trait level's shrugs: 1, 2 or 3. Each Hobbit has its own. A Hobbit is a unit with the Hobbit origin, whatever ring it wears. `combat.state` gives each unit's shrugs left as its `shrugs` field (0 for any other unit).
-- **When a stun would take hold** on a Hobbit (section 12.1), in this order:
-  1. If it has stun immunity, the stun is ignored, as for any unit, and spends no shrug.
-  2. Otherwise, if it has a shrug left, one is spent and the stun doesn't take hold: no stun, no `status` event, and no interrupt of a wind-up (section 10.6). A `shrug` event is emitted in their place (section 14). The rest of the ability step, its damage and other effects, lands as usual.
-  3. With no shrug left, the stun takes hold as usual.
-- **Every stun counts:** from an ability or a monster's ability, Elven Rope and the Horn of Helm Hammerhand alike, all of them from the enemy team. Only a stun whose source is on the other team is shrugged: no rule stuns an ally, but one applied from the Hobbit's own team, as tests do, takes hold. A Hobbit with a shrug left is never stunned, so a shrug is never spent on a stun that would only fail to outlast one in place. A stun shortened by overtime is shrugged like any other.
+- **Control effects:** a stun, a silence, a taunt, a knockback or a throw (section 12.1). A swap is an ally's, and never shrugged.
+- **When a control effect would take hold** on a Hobbit (sections 10.6 and 12.1), in this order:
+  1. If an immunity stops it, it is ignored, as for any unit, and spends no shrug: stun immunity (Miruvor, Bred for war) for a stun. No Hobbit is Large, the immunity to displacement. A knockback that would move it 0 hexes, or a taunt whose taunter is untargetable to it, isn't one, so it spends nothing either.
+  2. Otherwise, if it has a shrug left, one is spent and the effect doesn't take hold: no stun, silence or taunt and no `status` event, no move and no `displace` event, and no interrupt of a wind-up (section 10.6). A `shrug` event is emitted in their place (section 14), naming what it shrugged off. The rest of the ability step, its damage and other effects, lands as usual; a thrown Hobbit that shrugs stays where it is, and the lob still lands on its area (section 10.6, Throws).
+  3. With no shrug left, the effect takes hold as usual.
+- **Every control effect counts:** from an ability or a monster's ability, Elven Rope and the Horn of Helm Hammerhand alike, all of them from the enemy team. Only an effect whose source is on the other team is shrugged: no rule puts a control effect on an ally, but one applied from the Hobbit's own team, as tests do, takes hold. A Hobbit with a shrug left is never stunned, silenced or taunted, so a shrug is never spent on one that would only fail to outlast one in place. An effect shortened by overtime is shrugged like any other.
+- **Several in one step:** each control effect is shrugged on its own, one shrug each, in the order the step applies them (section 10.3).
 
 **The tide of battle** (Rohan)
 
@@ -844,7 +910,7 @@ While a team's Nazgûl trait is active, its Nazgûl hunt a **prey** on the other
 
 While its team's Rider trait is active, each Rider charges once a fight, at its first act from tick 60 (2 seconds) on at which it isn't stunned or busy (section 6.4, step 4). A bearer in Betrayal charges at its first such act after its 3 seconds of Betrayal (section 12.6). The charge is the whole act: the Rider doesn't cast, attack or move in it, even at full mana, and casts at its first act once it is ready.
 
-1. **Whom:** the farthest enemy within 3 hexes of the Rider that is targetable to it and has a free hex next to it (`farthestEnemyWithin(3)` with that condition, and `farthestEnemy`'s tie-break: the section 5 tie-break in the Rider's perspective). The Rider's own hex counts as free, so an enemy next to it qualifies. A Nazgûl Rider on a team whose Nazgûl trait is active takes its team's prey instead, if the prey meets the same conditions.
+1. **Whom:** the farthest enemy within 3 hexes of the Rider that is targetable to it and has a free hex next to it (`farthestEnemyWithin(3)` with that condition, and `farthestEnemy`'s tie-break: the section 5 tie-break in the Rider's perspective). The Rider's own hex counts as free, so an enemy next to it qualifies. A Nazgûl Rider on a team whose Nazgûl trait is active takes its team's prey instead, if the prey meets the same conditions. A taunted Rider takes its taunter, ahead of the prey, if the taunter meets them; if it doesn't, step 2 charges the taunter, its target (section 8).
 2. **Otherwise** it charges its current target, first choosing one (section 8, Choosing a target) if it has none. If it can't choose one, it doesn't charge in this act and tries again at its next.
 3. **The charge:** the enemy becomes the Rider's target. The Rider dashes next to it (section 10.4, `dashAdjacentTo`): it claims the destination and sets off at once, its hex becoming the destination, with a `dash` event of kind `flank` and `departTick` this tick, and arrives `5 × distance` ticks later. It is busy until it arrives plus 3 ticks (`MOVEMENT.dashRecoverySeconds`, 0.1 s), even if it couldn't move.
 4. **The damage:** if the destination is next to the enemy, which it always is for an enemy chosen in step 1, the trait's bonus physical damage lands when the Rider arrives, through the queue (section 6.4, step 2), on that enemy if it is still alive and targetable to the Rider, wherever it now stands, and if the Rider is still alive, since one that dies on the way never arrives. A Rider already next to the enemy doesn't move, emits no `dash`, and deals the damage at once, in its act; it is still busy for the 3 ticks of step 3, so a charge at tick 60 lets it attack at tick 63 at the earliest. This trait damage can't crit or be dodged.
@@ -863,7 +929,7 @@ Numbers are from `design.md` section 6, in `data/items.ts`.
 
 | Item | When | Behaviour |
 |---|---|---|
-| Andúril | On a kill | When the holder deals the damage that kills a unit, it gains +15% Attack Damage for the rest of the fight. |
+| Andúril | On a kill | When the holder kills a unit, by dealing the damage that kills it or by executing it (section 10.3), it gains +15% Attack Damage for the rest of the fight. |
 | Black Arrow | Damage | A 30% damage amp when the target's max Health is higher than the holder's. |
 | Orcrist | After damage | The first time the holder is alive with Health below 50% of its max Health after taking damage, it becomes untargetable for 1s and gains +40% Attack Speed for the rest of the fight. |
 | Sting | Static; casting | Its stats include +25% Crit Chance. Each hit of the holder's ability damage rolls a crit, as if it had `canCrit`, when it lands (section 10.6). |
@@ -997,7 +1063,7 @@ interface CombatResult {
 
 interface Combat {
   readonly tick: number;           // the last tick processed; creating the combat processes tick 0
-  readonly state: CombatState;     // units, positions, health, mana, statuses, shrugs left as `shrugs` (read-only for the renderer)
+  readonly state: CombatState;     // units, positions, health, mana, statuses (silence among them), shrugs left as `shrugs`, the taunter of a taunted unit as `taunter` (read-only for the renderer)
   readonly events: CombatEvent[];  // every event so far, including tick 0's
   step(): CombatEvent[];           // process the next tick and return its events; throws once the fight is over
   isOver(): boolean;
@@ -1036,7 +1102,8 @@ Every event has a `tick`.
 |---|---|
 | `spawn` | unit, unitId, team, hex, star, summon, owner (for a summon, the id of the unit it is credited to: the Orc a trait grunt was spread to, or the caster of a `summon` ability; null for placed units and the Eye's Nazgûl) |
 | `move` | unit, from, to, arriveTick |
-| `dash` | unit, from, to, departTick (when the unit's hex becomes `to` and it sets off), arriveTick, kind (`ability`, `leap` or `flank`). Emitted when the destination is chosen and claimed (section 10.4): at the cast for an ability's dash or charge, right after the `cast` event, with `departTick` its release; at tick 0 for a Burglar leap, with `departTick` 0; in its act for a Rider's flank charge, with `departTick` that tick. A unit that stays put emits none. |
+| `dash` | unit, from, to, departTick (when the unit's hex becomes `to` and it sets off), arriveTick, kind (`ability`, `leap` or `flank`). Emitted when the destination is chosen and claimed (section 10.4): at the cast for an ability's dash or charge, right after the `cast` event, with `departTick` its release; at tick 0 for a Burglar leap, with `departTick` 0; in its act for a Rider's flank charge, with `departTick` that tick. A unit that stays put emits none. If the caster is displaced in its wind-up, it sets off from the hex it then stands on rather than `from`, still on `departTick` and arriving on `arriveTick` (section 10.6, Displacement). |
+| `displace` | unit, source (the caster whose ability moved it), kind (`knockback`, `swap` or `throw`), path (the hexes it passes, in board coordinates, from the hex it sets off from to the one it ends on: every hex for a knockback, the two ends for a swap or throw), departTick (this tick: the unit's hex is the last of `path` from now), arriveTick. Emitted as it sets off (section 10.6, Displacement): a knockback's as the step lands, a swap's two at the release, the caster's first, a throw's at the release. None for a unit that isn't moved: Large, shrugged, a knockback with no room, or a throw or swap that didn't happen. |
 | `attack` | unit, target, ranged, hitTick (a melee blow's, 7 ticks after the attack, or a ranged attack's projectile's arrival; section 9). A blow or projectile that is wasted emits nothing more; one that lands emits its `dodge` or `damage` on `hitTick`. |
 | `dodge` | unit (defender), source |
 | `damage` | source, target, amount (the final damage, including any absorbed part), absorbed, damageType, crit, kind (`attack`, `ability`, `trait` or `item`) |
@@ -1045,10 +1112,10 @@ Every event has a `tick`.
 | `gift` | team, gift (its id), units (the units it acts on, by id in action-slot order). Emitted at tick 0 for the Gifts that act then (section 12.5, Gift events). |
 | `cast` | unit, ability (its name), releaseTick (the end of the wind-up), readyTick (when the caster acts again), aims (what each step locked, below; section 10.6) |
 | `interrupt` | unit (the caster), source (the source of the stun that interrupted it), castTick (the tick of the `cast` event it interrupts). Emitted when a stun takes hold in a cast's wind-up, right after that stun's `status` event (section 10.6, Interrupts). Nothing of that cast happens: its `releaseTick`, `readyTick` and `aims`, and the `dash` event of its dash or charge, no longer hold, and the caster's mana is back at max. A unit has at most one cast winding up, so `unit` and `castTick` name it. |
-| `status` | source, target, status (`stun`, `stunImmune`, `untargetable`, `slow`, `reduce` or `buff`), stat (for `reduce` and `buff`, otherwise null), value (the slow or Armor or Magic Resist reduction percent, or the buff amount, otherwise null), expiresTick (null for the buffs that last the rest of the fight: the tide of battle's, growing power's, the Archer's, Gimli's tally and the items'), trait (the trait that gave it: `rohan`, `istari` or `archer` for their stacks, otherwise null). A reduction of both Armor and Magic Resist emits one event per stat. A stun, stun immunity or untargetable that doesn't outlast the current one emits nothing. |
-| `shrug` | unit (the Hobbit), source (the unit whose stun it shrugged off), status (`stun`, what it shrugged off), left (the shrugs it has left). Emitted in place of the stun's `status` event (section 12.3, Stout hearts). |
+| `status` | source, target, status (`stun`, `stunImmune`, `untargetable`, `silence`, `taunt`, `slow`, `reduce` or `buff`; for a `taunt`, `source` is the taunter), stat (for `reduce` and `buff`, otherwise null), value (the slow or Armor or Magic Resist reduction percent, or the buff amount, otherwise null), expiresTick (null for the buffs that last the rest of the fight: the tide of battle's, growing power's, the Archer's, Gimli's tally and the items'), trait (the trait that gave it: `rohan`, `istari` or `archer` for their stacks, otherwise null). A reduction of both Armor and Magic Resist emits one event per stat. A stun, stun immunity, untargetable or silence that doesn't outlast the current one emits nothing; a taunt always replaces the current one, with its event. A taunt that ends early, as its taunter dies or becomes untargetable to the unit, emits nothing more: `state.taunter` goes to null (section 12.1). |
+| `shrug` | unit (the Hobbit), source (the unit whose control effect it shrugged off), status (what it shrugged off: `stun`, `silence`, `taunt`, `knockback` or `throw`), left (the shrugs it has left). Emitted in place of the effect's `status` or `displace` event (section 12.3, Stout hearts). |
 | `prey` | team (the hunting team), unit (its new prey). Emitted at tick 0, step 6, and when a prey dies and another becomes the prey, right after that death's on-death hooks (section 12.3, Hunters of the Ring). |
-| `death` | unit |
+| `death` | unit, executedBy (the caster whose `execute` killed it, or null for any other death; section 10.3). An execute emits no `damage` event, so its `death` is how the client knows. |
 | `end` | outcome |
 
 **Aims.** A `cast` event's `aims` has one entry for each of the ability's steps that isn't delayed, in step order, so the client can show where an ability will land while it winds up and travels:
@@ -1058,16 +1125,18 @@ Every event has a `tick`.
 | step | The step's index in the ability's steps. Delayed steps have no aim. |
 | select | The selector's kind (section 10.3): `self`, `target`, `area`, `line`, `bounce` and so on. |
 | side | `enemy` or `ally`: whom the step affects. |
-| delivery | How the step lands: `strike` (at the release, or when a dash before it arrives), `projectile`, `lob`, `dash` (a step with `dashAdjacentTo`, its unit the one dashed to) or `charge` (a step with `dashThroughLine`). Steps on the caster and allies are always `strike` (section 10.6). |
+| delivery | How the step lands: `strike` (at the release, or when a dash before it arrives), `projectile`, `lob`, `dash` (a step with `dashAdjacentTo`, its unit the one dashed to), `charge` (a step with `dashThroughLine`) or `throw` (a step with `throw`, its unit the one to be thrown, with the lob's landing as its `landTick`). Steps on the caster and allies are always `strike` (section 10.6), Sam's swap among them. |
 | units | For a unit selector, the locked units in the selection's order (section 10.3), each as `{ unit, landTick }`: the tick the step reaches it, or for a step whose unit is dashed to, the dash's arrival. Empty for a hex selector. |
 | hexes | For a hex selector, the locked hexes on the board, in board coordinates, each as `{ hex, landTick }`: a line's or charge's from the caster outwards, a cone's in the order of section 10.4, others by board row, then column. Off-board hexes of a `line(n)` are left out. Empty for a unit selector. |
 | hits | The number of hits of a `damage` with `hits` in the step (1 otherwise). The hits after the first reach each unit `hitGap` ticks apart after its `landTick`. |
 | hitGap | Ticks between hits: 3 (section 10.6, Multi-hit), or 0 for a step with one hit. |
-| centre | For `area`, the hex it is around; for `enemiesWithin`, `alliesWithin`, `adjacentEnemies` and `adjacentAllies`, the caster's hex or, after a dash, its destination. Null otherwise. |
+| centre | For `area`, the hex it is around (for `area` around `throwLanding`, the throw's landing hex); for `enemiesWithin`, `alliesWithin`, `adjacentEnemies` and `adjacentAllies`, the caster's hex or, after a dash, its destination. Null otherwise. |
 
 - `landTick` is when the step would reach that unit or hex. The `damage`, `heal`, `shield` and `status` events of what it reaches come on that tick; a unit or hex it misses has none.
 - If the caster dies before `releaseTick`, nothing in the cast lands, and its `dash` never sets off. If it dies during a dash or charge, nothing still to land from it does. Projectiles and lobs that have left land anyway.
 - If the cast is interrupted, an `interrupt` event with its `castTick` comes before `releaseTick`, and nothing in the cast lands or sets off. Its caster's next `cast` event is a new cast with aims of its own.
+- A `throw` aim's unit is lifted at the release only if the throw takes hold then (section 10.6, Throws), with its `displace` event; otherwise nothing comes of that aim, and the area's aim still lands. A swap's moves show only in its `displace` events at the release.
+- A displacement in the wind-up changes none of the aims or ticks (section 10.6, Displacement).
 
 ---
 
@@ -1122,6 +1191,7 @@ Every event has a `tick`.
 - Burglar leaps at tick 0: no wind-up, the hex claimed and taken at tick 0, arrival 5 ticks a hex later, busy until 3 ticks after that; a Horn of Helm Hammerhand stun doesn't stop them.
 - The flank charge: no Rider moves at tick 0; each charges once, at its first act from tick 60 at which it isn't stunned or busy (later if stunned or moving then, after Betrayal for a bearer), even at full mana, casting at its next act; to the farthest enemy within 3 hexes with a free hex next to it, with the section 5 tie-break in each side's perspective, or else its current target; the enemy becomes its target; a `dash` of kind `flank`; the bonus damage on arrival, or at once for a Rider already next to it, on that enemy wherever it now is if alive and targetable, and none for a fallback charge that doesn't end next to its target; a stun after it sets off doesn't stop it; a Nazgûl Rider with Hunters of the Ring active charges the prey if it qualifies.
 - Stout hearts: each Hobbit gets 1, 2 or 3 shrugs at tick 0 by the trait level, none without the trait; a stun from an ability, Elven Rope or the Horn of Helm Hammerhand spends one, with a `shrug` event and no `status`, the rest of the step still landing; a shrugged stun in a wind-up interrupts nothing; stun immunity comes first and spends none (Miruvor); once the shrugs are spent, stuns take hold.
+- Stout hearts on the other control effects: a silence (the Ringwraith), a taunt (Boromir), a knockback (Théoden, Sauron) and a throw (Treebeard) each spend a shrug, with a `shrug` event naming it and no `status` or `displace`, the rest of the step landing (the thrown Hobbit stays put and the lob still lands on its area); a knockback with no room and a taunt whose taunter is untargetable to it spend none; Sam's swap moves a Hobbit ally with no shrug spent.
 - The tide of battle: every non-summon death on either team, monsters included, gives every living Rohan unit on each team with the trait a fight-long Attack Speed stack with its `status` event; a summon's death gives none.
 - Growing power: each Istari cast that goes off gives every living Istari ally, the caster included, a fight-long Ability Power stack at the release, after the strike's effects and Athelas, so its own strike doesn't have it and its lob or projectile does; an interrupted cast, or one whose caster dies in its wind-up, gives none; Istari gain no mana from the trait.
 - Hunters of the Ring: the prey at tick 0 (the Ring's bearer, then most items, then cost, star level, max Health and action slot; in PvE most max Health, then action slot; never a summon), a `prey` event, a new prey when it dies; the amp on all of a Nazgûl's damage to it, larger on the Ring's bearer, the Eye's Nazgûl's and the Nine's bearers' included; Nazgûl targeting and hitting the invisible bearer with blows, projectiles and abilities; no Nazgûl slow.
@@ -1137,8 +1207,19 @@ Every event has a `tick`.
 - Only abilities that say so can crit; the Witch-king's passive halves damage from Gondor and Rohan sources other than Éowyn.
 - Healing stops at max Health, and the `heal` event reports only the Health restored.
 - Gothmog's grunts go next to him on his own half, fall back to the nearest free hex on his half, and don't appear when his half is full.
-- One scripted scenario per unit, checking targets, damage and statuses, and the ticks they land on, the changed abilities among them: Háma's buff and blow, Merry's 60% on a Nazgûl, Balin's blow and Attack Speed for Dwarves only, Gimli's buff for each enemy his step kills and none for a kill by his attacks, Dáin's slow, Frodo's ×1.5 against Orcs and grunts, Éowyn's buff, Aragorn's heal on the 2 allies with the lowest Health %, and the Fire of Orthanc's true damage.
+- One scripted scenario per unit, checking targets, damage and statuses, and the ticks they land on, the changed abilities among them: Háma's buff and blow, Merry's 60% on a Nazgûl, Balin's blow and Attack Speed for Dwarves only, Gimli's buff for each enemy his step kills and none for a kill by his attacks, Dáin's slow, Frodo's ×1.5 against Orcs and grunts, Éowyn's buff, Aragorn's heal on the 2 allies with the lowest Health %, and the Fire of Orthanc's true damage; and slice A2's: Sam's swap and heal, Grishnákh's execute, the Ringwraith's silence, Boromir's taunt and buff, Théoden's and Sauron's knockbacks and Treebeard's throw, none of which stuns any more.
 - `preyOf` names the unit a fight makes the prey, for each team.
+
+**Control effects, displacement and execute**
+- Silence: a silenced unit at full mana doesn't cast but makes sure of its target, attacks and moves, with its mana held at max, and casts at its first act after the silence ends; a silence landing in a wind-up doesn't stop the cast; a new silence extends only if longer, with a `status` event of `silence`; stun immunity doesn't block it.
+- Taunt: as it takes hold, the unit's target becomes the taunter, ahead of the prey, the Burglar rule and the Eye's Nazgûl's rule, with a `status` event of `taunt` whose source is the taunter and `state.taunter` set; a newer taunt replaces an older, shorter or not; it ends early, `state.taunter` going null, when the taunter dies or becomes untargetable to the unit (Orcrist), and one whose taunter is already untargetable doesn't take hold; when it ends, at its expiry or early, the unit's target is cleared and it chooses afresh by the usual rules at its next act, so a taunter still alive and targetable is kept only if those rules choose it again (a unit with a nearer enemy turns to it), while a taunt replaced by a newer one moves the target to the new taunter; a taunted unit that can't reach its taunter switches among the enemies it can reach and goes back once it can; a taunted caster's `target` selector picks the taunter; a taunted Grishnákh dashes to his `lowestHealthEnemy` and targets the taunter again at his next act; a taunted Rider's flank charge goes to the taunter.
+- Knockback: the direction by the whole-number dot product, ties to the earlier direction, the same in team B's mirrored perspective; the path stops before a hex that is taken, claimed (a dash winding up) or off the board; a unit with no room isn't moved, with no event; within one landing, the farthest unit moves first (the example in section 10.6); the unit's hex changes as it sets off, it arrives 5 ticks a hex later and is busy until then with no recovery; a unit in the middle of a move is knocked on from its destination; Théoden's knockback pushes away from the start of his line; a Large unit takes the damage and isn't moved.
+- Swap: Sam claims the ally's hex at the cast and his own is held for it, so no other unit moves, dashes or is summoned onto either; at the release two `displace` events of kind `swap`, Sam's first, both arriving `5d` ticks later with `d` from the cast, and the heal on the ally; an ally that moved in the wind-up goes to Sam's old hex from where it stands; an ally that died leaves Sam where he is, with both claims free; a Large ally is healed and not moved; an interrupted or dead Sam frees both claims; Sam's `readyTick` matches.
+- Throw: the landing hex is the free hex nearest `bestClusterHex(1)` counted without the target, claimed at the cast, with an aim of `throw` on the target and the area's hexes round the landing hex; at the release the target is lifted, with a `displace` of kind `throw`, its hex the landing hex from then, and at release + 23 the area's damage reaches it and the enemies next to it, it once; a Large target, or one that has died or become untargetable by the release, isn't lifted, the claim lapses and the same area is struck; the claim is freed if Treebeard is interrupted or dies in his wind-up; a `lob` ability whose unit-selector step has only a `throw` is valid data.
+- Displacement in a wind-up: it interrupts nothing; the cast goes off at its release with its locks, `landTick`s and `readyTick` as at the cast, and its dash or charge sets off from the caster's new hex for its claimed destination, arriving on the `dash` event's `arriveTick`; a caster displaced and then interrupted stays busy until its displacement arrives.
+- Execute: Grishnákh's stab that leaves its target alive below 15% of its max Health kills it, past a shield, with no `damage` event for it and a `death` with `executedBy` Grishnákh; Andúril on Grishnákh, the tide of battle and a new prey follow as for any kill; at 15% or more, or on a unit the step missed, nothing; Large units, monsters and summons are executed too.
+- `lowestHealthPctAllyWithin(r, self)`: the lowest Health % among living allies within `r`, with `lowestHealthPctAllies`'s ties, the caster left out without `self`; none if no ally is within `r`.
+- **Existing tests this changes,** on purpose: scenarios and ability-timing tests that used the stuns of Théoden, Sauron, Treebeard and the Ringwraith, or Sam's and Boromir's shields, or Grishnákh's 1.4 D (interrupt tests among them: a stun in a wind-up now comes from Beregond, Bilbo, Gandalf, Elven Rope or the Horn); `test/golden.test.ts`'s hashes of fights and bot games, as every fight with one of the seven units plays differently; and client tests pinned to a real fight's events with one of them.
 
 **Ability timing**
 - Every ability's and monster ability's wind-up and delivery match sections 10.5 and 7.6, and the tick counts match section 10.6: wind-ups of 11, 12, 15 and 18 ticks, a 3-tick recovery, a 23-tick lob, 5 ticks a hex for dashes and charges.
@@ -1205,6 +1286,7 @@ Every event has a `tick`.
 - The same input gives an identical event log; compare a hash of the log.
 - The stat templates, costs, traits and abilities of `design.md` sections 4 and 5 change most fights on purpose, so `test/golden.test.ts`'s hashes of fights and bot games change with them, and client tests pinned to a real fight's events need checking. Tick 0 still takes its one number for the leaps (section 6.2), so a fight's stream moves only where these rules change what happens.
 - A different seed can give a different result when crits or dodges are involved.
+- Slice A2's control effects, displacements and execute take nothing from the generator, so a fight's stream moves only where they change what happens (a crit or dodge rolled on a different hit), and a fight without the seven changed units plays as before.
 
 **Fairness**
 - A board fighting its own mirror wins close to 50% over 1,000 seeds: between 45% and 55% of the fights that aren't draws, for each test board.

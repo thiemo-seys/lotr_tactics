@@ -9,7 +9,7 @@ All numbers here are *(placeholder)*, written as `design.md` writes them: abilit
 - [x] The traits are rethought one by one with the user (Traits still to rethink): Hobbit (stout hearts), Rider (the flank charge), Sage (feeding the carry), Nazgûl (Hunters of the Ring), Captain (its file), Isengard (the breeding pits), Istari (growing power), Dwarf (the forge of Erebor) and Rohan (the tide of battle).
 - [x] The user answers the open questions at the end: all settled, the last eight by taking the recommendations.
 - [x] Slice A1: the existing 36 units' rules and stats, with no new models: templates and ranges, long melee, cost moves, the trait rewrites that need no new units and no new ability effects, and the changed abilities built from effects the sim has. Built in the docs, the sim, the server and the client, with the bots' placement and item roles by template and Range, their Captains in the files they should lead, guarding the unit that would be prey and valuing Dwarf for the forge, and play-tested in a browser; its numbers are untuned, for a balance pass.
-- [ ] Slice A2: the new ability effects (displacement, taunt, execute, silence) and the abilities and rules that use them.
+- [ ] Slice A2: the new ability effects (displacement, taunt, execute, silence) and the abilities and rules that use them. Its docs are written; building it is next.
 - [ ] Slice B: the evil side: Isengard and Mordor, the Sage class, and Gríma, Shagrat, the Mouth of Sauron and the Olog-hai.
 - [ ] Slice C: the cost gaps: Glóin, Alatar, Bandobras Took and Arwen.
 - [ ] Slice D: Shelob.
@@ -203,7 +203,7 @@ The last column says what changed from `design.md` section 5: **new**, **unchang
 | Éomer | Rohan | Rider | Fighter | 2 | **Spear thrust:** 1.0 D to every enemy in a 4-hex line through the target | 0.4 s strike | Changed: Range 2, long melee |
 | Uglúk | Isengard | Archer, Captain | Archer | 3 | **Bred for war:** Isengard allies within 2 hexes, Uglúk included, can't be stunned for 3s and gain +25% Attack Speed for 4s | 0.4 s strike | Changed: Archer and Captain for Guardian, with the Uruk-hai's yew bow: Archer, Range 3; a rally for the shield |
 | Faramir | Gondor | Archer, Captain | Archer | 4 | **Ranger's shot:** a heavy shot at the farthest enemy for 1.5 D | 0.4 s projectile | Changed: 2-cost to 3-cost; Captain added |
-| Arwen | Elf | Rider, Sage | Fighter | 1 | **Evenstar:** the ally within 2 hexes of her, herself included, with the lowest Health % gains Grace for 5s: the next time it would die, it is left at 1 Health and heals 1.0 H | 0.5 s strike | New |
+| Arwen | Elf | Rider, Sage | Fighter | 1 | **Evenstar:** the ally within 2 hexes of her, herself included, with the lowest Health % gains Grace for 5s: the next time damage would bring it to 0 Health, it is left at 1 Health and heals 1.0 H (an execute, which isn't damage, goes through Grace) | 0.5 s strike | New |
 | Alatar | Istari | Sorcerer | Caster | 4 | **Blue fire:** a bolt that bounces between 4 enemies up to 2 hexes apart, 0.6 D magic damage each | 0.5 s projectile | New |
 
 ### 4-cost
@@ -307,7 +307,7 @@ Everything the plan needs from the sim, one line each. None of it draws from the
 24. `execute(pct)`: after the ability step's damage, a living target below *pct*% of its max Health dies, past any shield, and the kill is the caster's.
 25. `drainMana(n)`: the target loses *n* mana, not below 0.
 26. **Silence** status: the unit can't start a cast; its mana still fills; a silence doesn't interrupt a wind-up already under way.
-27. **Grace** status: the first damage that would bring the unit to 0 Health leaves it at 1, and it heals the given H; then Grace ends.
+27. **Grace** status: the first damage that would bring the unit to 0 Health leaves it at 1, and it heals the given H; then Grace ends. Only damage: an execute (24) isn't damage, so it kills a unit with Grace, and Grace stays unspent on it (Open questions, 12).
 28. `poison(mult, s, type)`: damage every second for *s* seconds through the queue, kind `ability`, and Wounded while it lasts.
 29. **Despair** status: the unit's damage dealt is cut by a percent, applied with the damage amps in the pipeline (`sim-spec.md` section 9.1); only the strongest applies.
 30. Ability buffs for the rest of the fight (Shagrat), a buff for each kill an ability step makes (Gimli), `bonusVs` naming several origins (Frodo), and an Armor and Magic Resist reduction with a bonus against an origin (Merry).
@@ -428,6 +428,7 @@ Everything for the existing 36 that the sim's present ability effects can carry,
 - **Sim:** mechanics 5, 16, 18, 20 to 24 and 26, stout hearts extended (6), and the `displace` event and the marks for an execute, a taunt and a silence.
 - **Client:** the changed abilities' text, displacement and throws in playback, the taunted and silenced marks, the execute, the log.
 - **Art:** none new; Treebeard's heave carries a unit along the lob's arc.
+- **Docs: written.** `design.md` (sections 4, 5 and 7), `sim-spec.md`, `viewer-spec.md` and `glossary.md` describe this slice, ready to build; the slice is ticked when it is built.
 
 ### Slice B: the evil side
 
@@ -440,7 +441,7 @@ Everything for the existing 36 that the sim's present ability effects can carry,
 ### Slice C: the cost gaps
 
 - **`design.md`:** Glóin, Alatar, Bandobras Took and Arwen; Hobbit, Elf, Dwarf, Istari, Rider and Sage reach their spares.
-- **Sim:** mechanic 27 (Grace).
+- **Sim:** mechanic 27 (Grace), which an execute goes through (Open questions, 12).
 - **Client:** the Grace mark and the save.
 - **Art:** Glóin, Alatar, Bandobras on his horse, Arwen on Asfaloth. Cost tiers: 9, 9, 9, 9, 8.
 
@@ -521,3 +522,8 @@ Elf, Gondor, Mordor, Ent, Dark Lord, Guardian, Archer, Burglar and Sorcerer are 
 9. **Nazgûl without a spare**, filled by the Ring of the Nine and its crest (this plan), or a fourth Nazgûl (a fell beast's rider) later. *Chosen by the user:* the rings for now, as recommended.
 10. **Isengard and the Dark Lord.** Leaving Isengard out of Sauron's bonus (this plan) makes the two evil powers different comps; including it makes Sauron the 5-cost for every evil board. *Chosen by the user:* left out, as recommended.
 11. **The Mouth of Sauron on foot** (this plan) or on his horse, as in the book and film; mounted he would look like a Rider and isn't one. *Chosen by the user:* on foot, as recommended.
+12. **An execute and Grace.** Slice A2 makes an execute a death with no damage (`sim-spec.md` section 10.3), and the plan worded Grace two ways: the Evenstar saved its ally "the next time it would die", which an execute is, while mechanic 27 had Grace act on "the first damage that would bring the unit to 0 Health", which an execute isn't. Options:
+    - *Grace saves from an execute too*: the Evenstar's old wording, and Grishnákh's execute has an answer, as stout hearts are the answer to control effects;
+    - *an execute goes through Grace*, as it goes past shields: Grace stops only damage, an execute stays a sure kill and counters Grace.
+
+    *Chosen by the user:* an execute goes through Grace. Grace stops only damage, so an execute kills a unit with Grace and leaves Grace unspent; mechanic 27 and the Evenstar's text say so, for slice C.

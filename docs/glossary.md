@@ -89,8 +89,8 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Neighbours | The 6 hexes adjacent to a hex, in a fixed direction order. | `sim-spec.md` 5 |
 | Within *n* hexes | At distance *n* or less. | `sim-spec.md` 10.3 |
 | In range | At a distance no greater than the unit's Range from its target. | `sim-spec.md` 9 |
-| Free hex | A hex on the board with no living unit on it, not claimed by a moving or dashing unit, nor by a dash still winding up. | `sim-spec.md` 10.4 |
-| Claim | To reserve a hex for a move or dash so that no other unit can take it. A moving unit stands on the hex it has claimed. An ability's dash claims its destination at the cast, while the caster stays on its own hex until the release. | `sim-spec.md` 10.4, 10.6, 11 |
+| Free hex | A hex on the board with no living unit on it, not claimed by a moving or dashing unit, nor by a dash, swap or throw still to set off. | `sim-spec.md` 10.4 |
+| Claim | To reserve a hex for a move, dash or displacement so that no other unit can take it. A moving unit stands on the hex it has claimed. An ability's dash claims its destination at the cast, while the caster stays on its own hex until the release, and so do a swap its two hexes and a throw its landing hex. | `sim-spec.md` 10.4, 10.6, 11 |
 | Tie-break | The fixed order that settles ties: lower row, then lower column in the acting team's perspective, then lower action slot. | `sim-spec.md` 5 |
 | Facing direction | The neighbour direction closest to the target, used for cones. | `sim-spec.md` 10.4 |
 | Line | Hexes on a straight hex line from the caster through its target and beyond it. | `sim-spec.md` 10.4 |
@@ -98,7 +98,8 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Area | A hex and every hex within *r* of it. | `sim-spec.md` 10.3 |
 | Bounce | A chain of hits, each on the nearest enemy not yet hit within a jump of the last. | `sim-spec.md` 10.4 |
 | File | A Captain's band of hexes straight in front of it and behind it, in its team's own perspective and across the whole board, whose centres are no more than half a hex to its left or right. Not *column* or *lane*. | `design.md` 4; `sim-spec.md` 5 |
-| Large | A tag for Treebeard, Sauron and the big monsters. Large units still take up one hex. | `design.md` 4 |
+| Large | A tag for Treebeard, Sauron and the big monsters. Large units still take up one hex, and can't be displaced. | `design.md` 4; `sim-spec.md` 10.6 |
+| Knockback direction | The neighbour direction closest to the line from a knockback's origin through the unit it pushes, in the caster's perspective, found by a whole-number dot product. | `sim-spec.md` 10.4 |
 
 ## 4. Time and acting
 
@@ -112,7 +113,7 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Action slot | A unit's rank within its team, which sets its place in the action order. Called *slot* in the specs and code. See section 11. | `sim-spec.md` 6.3 |
 | Action order | The order units act in each tick: by action slot, with the team the generator picks first for that tick going first within each slot. | `sim-spec.md` 6.3 |
 | Act | A unit's turn in the tick: cast, find a target, attack or move. | `sim-spec.md` 6.4 |
-| Busy | Unable to act because the unit is moving, winding up, dashing or recovering. A busy unit isn't stunned. | `sim-spec.md` 6.4, 10.6 |
+| Busy | Unable to act because the unit is moving, winding up, dashing, recovering or being displaced. A busy unit isn't stunned. | `sim-spec.md` 6.4, 10.6 |
 | Queue | Everything due on a later tick, such as blows, projectiles, landings, dash departures and delayed steps, resolved at the start of that tick in a fixed order. | `sim-spec.md` 6.4 |
 | Due | Scheduled in the queue for a given tick. | `sim-spec.md` 6.4 |
 | Living | Alive: Health above 0. A living unit counts towards a fight going on, summons included. | `sim-spec.md` 9.1, 13 |
@@ -151,7 +152,7 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Damage reduction | A percent decrease to damage taken, applied after resists. Reductions add together, up to 100%. See *reduction* in section 11. | `sim-spec.md` 9.1 |
 | Absorbed | The part of damage a shield takes instead of Health. | `sim-spec.md` 9.1 |
 | Source | The unit that deals damage, a heal or a status. | `sim-spec.md` 14 |
-| Kill | Dealing the damage that brings a unit's Health to 0 or below. | `sim-spec.md` 12.4 |
+| Kill | Dealing the damage that brings a unit's Health to 0 or below, or executing it. | `sim-spec.md` 10.3, 12.4 |
 | Mana | What fills towards an ability. Always a whole number, capped at max mana. | `sim-spec.md` 10.1 |
 | Full mana | Mana at or above max mana. The unit casts at its next act. | `sim-spec.md` 10.1 |
 | Heal | Restoring Health, never above max Health. | `sim-spec.md` 9.2 |
@@ -164,9 +165,9 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Ability | A unit's spell or special move, cast at full mana. | `design.md` 5 |
 | Cast | The tick a unit at full mana starts its ability: mana resets to 0, and targets and areas are chosen and locked. | `sim-spec.md` 10.1, 10.6 |
 | Caster | The unit casting an ability. | `sim-spec.md` 10 |
-| Wind-up | The time between the cast and the release: the ticks from the cast to the one before the release. The caster is busy and stays on its hex. | `sim-spec.md` 10.6 |
+| Wind-up | The time between the cast and the release: the ticks from the cast to the one before the release. The caster is busy and stays on its hex, unless it is displaced. | `sim-spec.md` 10.6 |
 | Interrupt, interrupted (cast) | A stun taking hold on a caster during its wind-up stops the cast: nothing of it happens, as if it had never been cast, and its mana goes back to full. Also the sim's event for it (`interrupt`). Not *cancelled*, which the docs don't use. See *wasted, missed, dodged, interrupted* in section 11. | `design.md` 7; `sim-spec.md` 10.6, 14 |
-| Release | The end of the wind-up: strikes land, projectiles and lobs leave, and dashes and charges set off. | `sim-spec.md` 10.6 |
+| Release | The end of the wind-up: strikes land, projectiles and lobs leave, dashes, charges and swaps set off, and a thrown unit is lifted. | `sim-spec.md` 10.6 |
 | Delivery | How an ability reaches enemies: `strike`, `projectile` or `lob`. Dashes and charges are strikes timed by their movement. | `sim-spec.md` 10.5, 10.6 |
 | Strike | A delivery whose effects land at the release, or as the dash or charge before them arrives. | `sim-spec.md` 10.6 |
 | Lob | A delivery that lands on its locked hexes a fixed time after the release, whatever the distance. | `sim-spec.md` 10.6 |
@@ -183,7 +184,13 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Unit selector | A selector that locks units, which the ability step reaches wherever they now stand. | `sim-spec.md` 10.3 |
 | Hex selector | A selector that locks hexes, reaching the units standing on them when the ability step lands. | `sim-spec.md` 10.3 |
 | Lock | To fix, at the cast, the units or hexes an ability step will reach. | `sim-spec.md` 10.3, 10.6 |
-| Effect | What a step does to each unit it reaches: damage, stun, slow, shield, heal, buff, reduction, untargetable, stun immunity, dash, summon or delay. | `sim-spec.md` 10.3 |
+| Effect | What a step does to each unit it reaches: damage, stun, slow, shield, heal, buff, reduction, untargetable, stun immunity, dash, summon, delay, taunt, silence, knockback, swap, throw or execute. | `sim-spec.md` 10.3 |
+| Displacement, displace | An ability moving a unit to another hex, not by the unit's own move or dash: a knockback, a swap or a throw. The unit takes its new hex as it sets off and is busy until it arrives. Large units can't be displaced. An enemy's displacement is a control effect; a swap, an ally's, isn't. Also the sim's event for it (`displace`). | `design.md` 7; `sim-spec.md` 10.6, 14 |
+| Knockback, knock back | A displacement pushing an enemy up to a number of hexes straight away from the caster, or from where its charge started, stopping before a hex that isn't free. The client's small push on every hit (`viewer-spec.md` 5) moves no unit and isn't one. | `design.md` 7; `sim-spec.md` 10.4, 10.6 |
+| Swap | A displacement in which the caster and an ally trade hexes (Sam's). | `design.md` 7; `sim-spec.md` 10.6 |
+| Throw (effect) | A displacement that lifts an enemy and lands it with the ability's lob on a hex chosen at the cast (Treebeard's). See *throw* in section 11. | `design.md` 7; `sim-spec.md` 10.4, 10.6 |
+| Landing hex | Where a throw lands its unit: the free hex nearest the cluster the ability chose, claimed at the cast. | `sim-spec.md` 10.4 |
+| Execute | An effect after an ability's damage: a unit left alive below a percent of its max Health dies at once, past any shield, as the caster's kill. Not damage, and not a control effect. | `design.md` 7; `sim-spec.md` 10.3 |
 | Reach | For an ability step, to arrive at a locked unit or hex and apply its effects. | `sim-spec.md` 10.6 |
 | Missed | A locked unit that an ability step doesn't reach, because it has died or, for an enemy, become untargetable, or because it stepped out of a locked hex. See section 11. | `sim-spec.md` 10.6 |
 | Multi-hit | A damage effect with several hits, 3 ticks apart: Volley, Flurry and My precious. | `sim-spec.md` 10.6 |
@@ -200,7 +207,11 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 
 | Term | Meaning | Defined in |
 |---|---|---|
-| Status | A timed state on a unit: stun, stun immunity, slow, reduction, buff or untargetable. Shields follow their own rules. | `sim-spec.md` 12.1 |
+| Status | A timed state on a unit: stun, stun immunity, silence, taunt, slow, reduction, buff or untargetable. Shields follow their own rules. A displacement isn't a status. | `sim-spec.md` 12.1 |
+| Control effect | A stun, a silence, a taunt or an enemy's displacement (a knockback or a throw): what a Hobbit's stout heart shrugs off. Only a stun interrupts. | `design.md` 7; `sim-spec.md` 12.1, 12.3 |
+| Silence | Can't start a cast; mana still fills, and the unit attacks and moves. It doesn't stop a cast already winding up. | `design.md` 7; `sim-spec.md` 12.1 |
+| Taunt | The taunted unit's target is its taunter, ahead of every other targeting rule, while it lasts. A newer taunt replaces the older; it ends early when the taunter dies or becomes untargetable to the unit. However it ends, the unit drops its target and chooses afresh. | `design.md` 7; `sim-spec.md` 8, 12.1 |
+| Taunter | The unit whose taunt a taunted unit is under (`taunter` in `combat.state`). | `sim-spec.md` 12.1 |
 | Stun | No moving, attacking or casting. One that takes hold during a wind-up interrupts the cast. Moves already under way still finish, and so do abilities that have gone off: dashes, charges, later hits and what is in flight. | `sim-spec.md` 10.6, 12.1 |
 | Stun immunity | New stuns are ignored, so they interrupt nothing. | `sim-spec.md` 12.1 |
 | Slow | Lower Attack Speed. Only the strongest slow applies. | `sim-spec.md` 12.1 |
@@ -228,8 +239,8 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Trait level | Which of a trait's breakpoints is active. See *level* in section 11. | `sim-spec.md` 12.2, 14 |
 | Crest | A Gift that counts as one more unit towards a trait, as long as the team has at least one unit with it. | `design.md` 9; `sim-spec.md` 12.2 |
 | Orc grunt | The Orc trait's and Gothmog's summon. | `sim-spec.md` 7.5 |
-| Stout hearts | The Hobbit trait's effect: each Hobbit shrugs off the first stuns an enemy puts on it in a fight. | `design.md` 4; `sim-spec.md` 12.3 |
-| Shrug, shrug off | For a Hobbit with stout hearts, to spend one of its shrugs so that a stun doesn't take hold, the rest of the ability still landing. Also the count it has left (*shrugs*) and the sim's event for it (`shrug`). | `design.md` 4; `sim-spec.md` 12.3, 14 |
+| Stout hearts | The Hobbit trait's effect: each Hobbit shrugs off the first control effects an enemy puts on it in a fight. | `design.md` 4; `sim-spec.md` 12.3 |
+| Shrug, shrug off | For a Hobbit with stout hearts, to spend one of its shrugs so that a control effect doesn't take hold, the rest of the ability still landing. Also the count it has left (*shrugs*) and the sim's event for it (`shrug`). | `design.md` 4; `sim-spec.md` 12.3, 14 |
 | Forge of Erebor | The Dwarf trait's forge, which makes a player item components across a game from its heat. | `design.md` 4; `game-spec.md` 9.4, 9.9 |
 | Heat | The forge of Erebor's counter, belonging to the player (`forgeHeat`): raised at the start of each round's own fight while the Dwarf trait is active, never lost, and spent on components. | `design.md` 4; `game-spec.md` 5, 9.4, 9.9 |
 | Tide of battle | The Rohan trait's effect: an Attack Speed stack for Rohan units each time a non-summon unit falls, on either side. | `design.md` 4; `sim-spec.md` 12.3 |
@@ -334,6 +345,8 @@ Each of these words has more than one meaning, so the docs always say it as the 
 | **board** | In a fight, the whole 7 × 8 grid; one team's part of it is its **half**. In the game layer, **a player's board** is their half. The **arena** is only the scenery round the board. |
 | **charge** | An ability's ride along a line (`dashThroughLine`). The Rider trait's dash, 2 seconds into a fight, is the **flank charge**; *Rider charge*, its old name for a dash at tick 0, isn't used. |
 | **leap** | Only a Burglar's dash at tick 0. An ability that moves its caster next to a unit **dashes**. |
+| **throw** | The **throw** effect, or a unit **thrown**, is only the displacement that lifts a unit and lands it with a lob (Treebeard's). In Ability timing, "a throw" is how a thrown stone or boulder winds up, a 0.4 s or, for a Large unit, 0.5 s wind-up; say "a thrown stone" or "a boulder" where it could be read as the effect. |
+| **displace, move** | A unit **moves** by itself, one hex at a time (a `move`), or **dashes**; it is **displaced** when an ability moves it by a knockback, swap or throw. *Moved* alone, in prose, covers both. |
 | **wasted, missed, dodged, interrupted** | **Wasted** for a basic attack's blow or projectile that doesn't land, **missed** for a locked unit or hex an ability step doesn't reach, **dodged** for a successful dodge roll, **interrupted** for a whole cast a stun stopped in its wind-up. |
 | **reduction** | A **damage reduction** (the Witch-king's passive, the Mithril Shirt), or an **Armor reduction** or **Magic Resist reduction** (a status). What Armor and Magic Resist do to damage in the pipeline is **resists**. |
 | **range, radius, reach** | **In range** for a target within the unit's Range. **Within *n* hexes**, or **within its radius**, for an area or a continuous effect. *Reach* is a verb: an ability step, heal or shield arriving at a unit, or a unit able to get within range of an enemy. |
@@ -345,4 +358,4 @@ Each of these words has more than one meaning, so the docs always say it as the 
 | **unit card, shop card** | A **unit card** is a unit's own card, its tooltip. A tile in the shop's slots is a **shop card**, never a unit card. |
 | **fight, combat** | **Fight** in prose. *Combat* only in code names and the phrase *combat start*. |
 
-These stay as they are, since the context always tells them apart: **copy** (a unit a player owns at any star level, or a unit's worth of the pool, so a 2★ unit is 3 copies), **lock** (the shop lock, or an ability step fixing what it will reach at the cast), **roll** (a shop roll, or a roll against a chance), **draw** (a fight's outcome, or a random draw), **Health** and **HP** (a unit's and a player's), and **invisible** (only the One Ring's untargetability) and **untargetable** (everything else).
+These stay as they are, since the context always tells them apart: **copy** (a unit a player owns at any star level, or a unit's worth of the pool, so a 2★ unit is 3 copies), **lock** (the shop lock, or an ability step fixing what it will reach at the cast), **roll** (a shop roll, or a roll against a chance), **draw** (a fight's outcome, or a random draw), **swap** (Sam's swap in a fight, or two units swapping places on a player's bench and board), **Health** and **HP** (a unit's and a player's), and **invisible** (only the One Ring's untargetability) and **untargetable** (everything else).
