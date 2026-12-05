@@ -286,6 +286,8 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Match step | What the match is in: `council`, `planning`, `fight` or `over`. See *step* in section 11. | `server-spec.md` 5.1 |
 | Ready (vote) | A person's vote to end the current match step early. See section 11. | `server-spec.md` 5.1 |
 | View | What one seat is sent of the game, without the hidden information. | `server-spec.md` 6 |
+| Game version | The game's version, such as 0.2.0: the root `package.json`'s, shown on the menu, raised when a version is released and listed in `CHANGELOG.md`. | `server-spec.md` 10 |
+| Protocol version | The version of what a client and the server must agree on to play online, a whole number separate from the game version (`PROTOCOL_VERSION`), shown beside it on the menu and listed in `PROTOCOL-CHANGELOG.md`. | `server-spec.md` 8 |
 | Arena (client) | The scenery round the board in the viewer, one of eight the person picks, such as the ruins. It never changes a fight. See section 11. | `viewer-spec.md` 3 |
 | Model | A unit's 3D model for its star level, or a monster's or summon's, which is always its 1★ model. | `viewer-spec.md` 4 |
 | Compact layout | The play page's layout for pages at most 500 CSS pixels tall, phones in landscape: the top bar, the edges' columns and a slim bottom strip with the shop in a drawer. | `game-spec.md` 12 |

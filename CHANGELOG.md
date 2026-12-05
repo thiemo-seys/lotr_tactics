@@ -1,0 +1,45 @@
+# Changelog
+
+What changes in the game for the people who play it: new content, changed rules and numbers, and fixes. Changes that don't show in the game, such as refactors, tests, docs and tooling, get no line. The protocol between the client and the server has its own version and changelog, `PROTOCOL-CHANGELOG.md`.
+
+## How to keep it
+
+- A change someone would notice in the game adds its line under the unreleased version, in the same commit.
+- Group lines by area, in this order, and leave out an area with no lines:
+  - **Units**: the roster and units' stats and abilities.
+  - **Traits**
+  - **Items**, with Smith's Tongs.
+  - **Gifts of Lothlórien**
+  - **The One Ring and the Rings of Power**
+  - **Shop, economy and rounds**: the pool, gold, XP, the schedule, Councils and damage to players.
+  - **PvE rounds**: monsters and loot.
+  - **Bots**: how bots play.
+  - **Interface**: the play page and the fight viewer, their panels, tooltips, controls and layouts.
+  - **Art and animation**: models, clips, arenas, effects and item art.
+  - **Sound and music**
+  - **Online play**: lobbies, matches and what people see of them.
+- Start each line with a tag, and list a section's lines in this order:
+  - **New**: something that wasn't in the game.
+  - **Changed**: works differently.
+  - **Buff** or **Nerf**: a number made better or worse for whoever has the thing, with the old and new values, such as `Gimli: Armor 40 → 45`. Every number change gets a line, placeholders included.
+  - **Removed**: taken out of the game.
+  - **Fix**: a bug fixed.
+- Write lines for a player: what changed in the game, not in the code. Use content names from `docs/design.md` and terms from `docs/glossary.md`.
+
+## Versions
+
+- The version is the `version` in the root `package.json`, which the play page's menu shows.
+- While the game is at 0.x, a release that adds or changes content or rules raises the minor version (0.2.0 to 0.3.0); one with only fixes raises the patch (0.2.0 to 0.2.1).
+- The unreleased version's heading says `(unreleased)`. To release it, replace that with the release date, as `(2027-01-15)`, set the root `package.json` to its number in the same commit, and open the next version above it.
+
+---
+
+## 0.2.0 (unreleased)
+
+### Interface
+
+- **New** The menu shows the protocol version beside the game's version, as `v0.1.0 · protocol 1`.
+
+## 0.1.0
+
+The game as it stood when this changelog started, not listed here.

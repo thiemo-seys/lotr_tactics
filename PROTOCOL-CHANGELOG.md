@@ -1,0 +1,31 @@
+# Protocol changelog
+
+Changes to what the client and the server must agree on to play online (`docs/server-spec.md` section 8). The protocol has its own version, `PROTOCOL_VERSION` in `packages/server/src/protocol.ts`, a whole number that is separate from the game's version in `CHANGELOG.md`. A game release can leave the protocol as it was, as one that only changes the interface does.
+
+## What changes the protocol
+
+A change that would make a client and a server built from before and after it disagree. That covers more than the messages, because the client runs the same sim and game rules as the server:
+
+- **Messages**: a message added, removed or changed in `ClientMessage` or `ServerMessage`, or in the types they carry: `LobbyView`, `SeatView`, `MatchView`, `RoundRecord`, and the sim's types inside them, such as `Action`.
+- **Meaning**: a value whose meaning changes, such as a field that counts something else or a reason the server now sends.
+- **Content**: a unit, trait, item, Gift, ring or monster added or removed, or its id changed, since the views carry ids the client looks up.
+- **Fights**: a sim change that makes any fight play out differently, since the client replays each fight from its input in `RoundRecord`, and showing a different fight from the one the server decided is a bug.
+- **Rules**: a change to which actions the game allows (`game/rules.ts`), since the client asks it before sending one.
+
+A client-only change, such as to a panel, a model or a sound, doesn't change the protocol.
+
+## How to keep it
+
+- A change to the protocol raises `PROTOCOL_VERSION` by one, unless the unreleased version below has already raised it, and adds its line under that version, in the same commit.
+- Start each line with a tag from the list above (**Messages**, **Meaning**, **Content**, **Fights**, **Rules**), say what changed, and for a message, which way it goes.
+- When a game version is released, the unreleased protocol version's heading names it: `(game 0.2.0)`.
+
+---
+
+## Version 2 (unreleased)
+
+Nothing yet: `PROTOCOL_VERSION` is still 1.
+
+## Version 1 (game 0.1.0)
+
+The protocol as it stood when this changelog started, not listed here.
