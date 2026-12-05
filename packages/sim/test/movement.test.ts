@@ -107,6 +107,28 @@ describe('planMove', () => {
     expect(plan).toEqual({ target: near, step: null });
   });
 
+  describe('for a Nazgûl hunting a prey (section 12.3)', () => {
+    it('switches to the enemy it would choose without the prey when the prey is walled in', () => {
+      const prey = enemy('prey', o(6, 7));
+      const guards = [enemy('guard1', o(6, 6)), enemy('guard2', o(5, 7))];
+      const all = [prey, ...guards];
+      const plan = planMove('A', o(3, 3), 1, prey, all, { farthest: false, prey }, freeExcept(all.map((e) => e.hex)));
+      expect(plan?.target.name).toBe('guard1');
+      expect(plan?.step).not.toBeNull();
+    });
+
+    it('switches to the prey, not the nearest enemy, when its target is walled in and the prey can be reached', () => {
+      const trapped = enemy('trapped', o(6, 7));
+      const guards = [enemy('guard1', o(6, 6)), enemy('guard2', o(5, 7))];
+      const prey = enemy('prey', o(0, 7));
+      const all = [trapped, ...guards, prey];
+      expect(distance(o(3, 3), prey.hex)).toBeGreaterThan(distance(o(3, 3), guards[0]!.hex));
+      const plan = planMove('A', o(3, 3), 1, trapped, all, { farthest: false, prey }, freeExcept(all.map((e) => e.hex)));
+      expect(plan?.target.name).toBe('prey');
+      expect(distance(plan!.step!, prey.hex)).toBeLessThan(distance(o(3, 3), prey.hex));
+    });
+  });
+
   it('waits when it can reach no enemy', () => {
     const target = enemy('target', o(3, 7));
     // The unit at (0, 0) is boxed in by allies.
