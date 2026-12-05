@@ -6,9 +6,13 @@
 // animation.ts picks if it is rigged, and as pawns until then.
 
 import {
+  BOARD_COLS,
   BOARD_HEXES,
+  GIFTS,
   PLAYER,
   TEAM_ROWS,
+  TICKS_PER_SECOND,
+  boardIndex,
   boardPlace,
   fromPlacement,
   toOffset,
@@ -32,14 +36,18 @@ import type { Progress } from './loading.js';
 import { TurnHold } from './gestures.js';
 import { Effects, shotLook, type HitState, type ScreenState, type Vec3Out } from './effects.js';
 import { FxView, type FxUnits, type StarUpPieces } from './fx.js';
+import { giftManaOf, type GiftMana } from './callouts.js';
+import type { GiftRow } from './gifts.js';
 import { liveryOf } from './livery.js';
+import { icon } from './ui/dom.js';
 import { EFFECT_TICKS, FLOATING_TEXT, type FloatingText, type MutablePoint, type Playback } from './playback.js';
-import { ARENAS, BENCH_NOTE_HEIGHT, CAMERA, CAMERA_FOV, CAMERA_GLIDE, CAMERA_LIMITS, DEFAULT_ARENA, EFFECTS, MAX_PIXEL_RATIO, PAWN_COLOUR, STAR_UP, compactView, framesIn, type ArenaId, type ArenaLook, type CameraView, type Focus, type Framing, type Room } from './look.js';
+import { ARENAS, BENCH_NOTE_HEIGHT, GIFT_ROWS, CAMERA, CAMERA_FOV, CAMERA_GLIDE, CAMERA_LIMITS, DEFAULT_ARENA, EFFECTS, MAX_PIXEL_RATIO, PAWN_COLOUR, STAR_UP, compactView, framesIn, type ArenaId, type ArenaLook, type CameraView, type Focus, type Framing, type Room } from './look.js';
 import { Post } from './post.js';
 import { stoneTiles } from './tiles.js';
 import { LABEL, LARGE_PAWN_SCALE, MINOR_PAWN_SCALE } from './stars.js';
 import { StarUps, drawnStar, newStarUpFrame, starUpInto, type PlayerUnits, type StarUp } from './starup.js';
 import { FloatView } from './ui/float.js';
+import { CalloutView } from './ui/callouts.js';
 import { UnitLabel } from './ui/labels.js';
 import { isLarge, modelStar } from './units.js';
 
@@ -67,6 +75,9 @@ const TEXT_GAP = 2;
 
 /** Opacity of an untargetable unit. */
 const UNTARGETABLE_OPACITY = 0.35;
+
+/** No Gift mana, for a scene without a fight. */
+const NO_GIFT_MANA: ReadonlyMap<number, GiftMana> = new Map();
 
 /** The drop marker's colours: where a drag can go, and where it can't. */
 const MARKER_COLOURS = { ok: 0xf3d27a, no: 0xe35d5b } as const;
@@ -406,6 +417,16 @@ export class FightScene {
   private readonly ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
   /** The note over the bench that says it is full, shown for a moment by its CSS. */
   private readonly benchNote = document.createElement('div');
+  /**
+   * The tags at the left end of the rows row Gifts reach, while a unit is dragged in planning, one
+   * for each row a Gift can reach, made on first use; and what they and the board's tint last showed.
+   */
+  private readonly giftRowTags: { readonly object: CSS2DObject; readonly element: HTMLElement }[] = [];
+  private giftRowsShown = '';
+  /** The plaques naming the fight's Gifts as their events play, over the view. */
+  private readonly callouts: CalloutView;
+  /** The mana each fighting unit's Gifts gave it, by unit id, tinted on its label until its first cast. */
+  private giftMana: ReadonlyMap<number, GiftMana> = NO_GIFT_MANA;
   private readonly raycaster = new THREE.Raycaster();
 
   constructor(
@@ -467,6 +488,7 @@ export class FightScene {
 
     // The background, fog and lights are the arena's (setArena), set as it arrives.
     this.scene.background = new THREE.Color();
+    this.callouts = new CalloutView(container);
     this.scene.fog = new THREE.Fog(0, 1, 2);
     this.scene.add(this.sky, this.sun);
     this.light(ARENAS[arena]);
@@ -630,6 +652,9 @@ export class FightScene {
     this.playback = playback;
     this.effects = new Effects(playback);
     this.side = side;
+    // What the fight's Gifts show in the page: a plaque for each, and the mana they gave (section 5, Effects, Gifts).
+    this.callouts.show(playback.combat.events, side);
+    this.giftMana = giftManaOf(playback.combat.events, playback.combat.state.units);
     this.fightLayer.rotation.y = side === 'B' ? Math.PI : 0;
     this.fx.group.rotation.y = this.fightLayer.rotation.y;
     this.fx.side = side;
@@ -754,6 +779,71 @@ export class FightScene {
     const colour = ok ? MARKER_COLOURS.ok : MARKER_COLOURS.no;
     this.markerOutline.color.setHex(colour);
     this.markerFill.color.setHex(colour);
+  }
+
+  /**
+   * Lights the rows of the person's board that their row Gifts reach, while they drag a unit in
+   * planning (docs/game-spec.md section 12, Drag and drop): each row's hexes in its tier's colour,
+   * with a tag at its left end naming the Gifts. None puts the board back.
+   */
+  markGiftRows(rows: readonly GiftRow[]): void {
+    const key = rows.map((r) => `${r.row}:${r.tier}:${r.gifts.join(',')}`).join('|');
+    if (key === this.giftRowsShown) return;
+    this.giftRowsShown = key;
+    this.tintBoard();
+    const stone = new THREE.Color();
+    const tint = new THREE.Color();
+    rows.forEach((giftRow, i) => {
+      tint.setHex(GIFT_ROWS.colours[giftRow.tier]);
+      let left = Infinity;
+      let z = 0;
+      for (let col = 0; col < BOARD_COLS; col++) {
+        const hex = fromPlacement('A', { col, row: giftRow.row });
+        const index = boardIndex(hex);
+        this.board.getColorAt(index, stone);
+        this.board.setColorAt(index, stone.lerp(tint, GIFT_ROWS.tint));
+        const at = hexToWorld(hex);
+        if (at.x < left) {
+          left = at.x;
+          z = at.z;
+        }
+      }
+      const tag = this.giftRowTag(i);
+      tag.element.className = `gift-row-tag tier-${giftRow.tier}`;
+      tag.element.replaceChildren(icon('brooch'), giftRow.gifts.map((id) => GIFTS[id].name).join(' · '));
+      // Left of the row, or, in the compact layout, over its left end, clear of the side columns.
+      const compact = this.room !== null;
+      tag.object.center.set(compact ? 0 : 1, 0.5);
+      tag.object.position.set(left - (compact ? GIFT_ROWS.tagInset : GIFT_ROWS.tagGap), 0.05, z);
+      tag.object.visible = true;
+    });
+    for (let i = rows.length; i < this.giftRowTags.length; i++) this.giftRowTags[i]!.object.visible = false;
+    this.board.instanceColor!.needsUpdate = true;
+    this.redraws.change();
+  }
+
+  /** The tag for the `i`th lit row, made the first time it is needed. */
+  private giftRowTag(i: number): { readonly object: CSS2DObject; readonly element: HTMLElement } {
+    let tag = this.giftRowTags[i];
+    if (tag === undefined) {
+      const element = document.createElement('div');
+      const object = new CSS2DObject(element);
+      this.scene.add(object);
+      tag = { object, element };
+      this.giftRowTags[i] = tag;
+    }
+    return tag;
+  }
+
+  /**
+   * Where a place on the person's board or bench is on the page, in CSS pixels, a little above the
+   * ground, for what flies to it, such as a Gift's units.
+   */
+  placeOnScreen(place: Place): { x: number; y: number } {
+    const { x, z } = 'bench' in place ? benchToWorld(place.bench) : hexToWorld(fromPlacement('A', place));
+    const point = new THREE.Vector3(x, 0.6, z).project(this.camera);
+    const rect = this.container.getBoundingClientRect();
+    return { x: rect.left + ((point.x + 1) / 2) * rect.width, y: rect.top + ((1 - point.y) / 2) * rect.height };
   }
 
   /** Marks the label of the planning unit a dragged item would go to, or none. */
@@ -907,6 +997,8 @@ export class FightScene {
     this.benchKey = '';
     this.benchFor = null;
     this.labelSizes.disconnect();
+    this.callouts.clear();
+    this.giftMana = NO_GIFT_MANA;
     this.playback = null;
     this.effects = null;
     this.ripples.length = 0;
@@ -954,6 +1046,7 @@ export class FightScene {
     if (fight) {
       effects.still = still;
       effects.update();
+      this.callouts.update(playback.time / TICKS_PER_SECOND, still);
       this.updateUnits(playback, effects);
       this.updateTexts(playback, effects);
       effects.shakeInto(this.shake);
@@ -1434,6 +1527,9 @@ export class FightScene {
   private createUnit(unit: UnitState): UnitView {
     const look = unit.team === this.side ? 'A' : 'B';
     const view = this.createView(unit.id, unit.unitId, unit.star, unit.team, look, unit.summon, unit.items, unit.ring, true, unit.base.maxMana > 0);
+    // The part of its mana bar a Gift gave stays tinted until its first cast (section 5, Effects, Gifts).
+    const giftMana = this.giftMana.get(unit.id);
+    if (giftMana !== undefined) view.overlay.tintGiftMana(giftMana);
     this.fightLayer.add(view.group);
     return view;
   }

@@ -1,9 +1,9 @@
-import { COMPONENTS, GIFT_IDS, ITEM_IDS, UNITS, baseStats, createCombat, type UnitId } from '@lotr-tactics/sim';
+import { COMPONENTS, GIFT_IDS, ITEM_IDS, RING, TRAITS, UNITS, baseStats, createCombat, type CombatInput, type GiftId, type UnitId } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
 import type { AbilityPart } from '../src/abilities.js';
 import { meterRows } from '../src/meter.js';
 import { tongsLines } from '../src/items.js';
-import { ROLES, actionTip, fighterTip, giftTip, itemTip, ownedUnitTip, ringTip, shopperOf, tongsTip, traitTip, unitTip } from '../src/tips.js';
+import { ROLES, actionTip, fighterTip, giftBadgeTip, giftTip, itemTip, ownedUnitTip, ringTip, shopperOf, tongsTip, traitTip, unitTip, type UnitCard } from '../src/tips.js';
 
 /** An ability's lines as plain sentences. */
 const text = (lines: readonly (readonly AbilityPart[])[]) => lines.map((line) => line.map((p) => ('text' in p ? p.text : p.value)).join(''));
@@ -221,5 +221,94 @@ describe('tooltips', () => {
       note: { text: 'Not enough gold.', reason: true },
     });
     expect(actionTip('Ready', 'End planning.', null).note).toBeUndefined();
+  });
+});
+
+describe("unit cards' Gift parts and amp", () => {
+  const gimli = { id: 1, unitId: 'gimli', star: 1, items: [] } as const;
+  const legolas = { id: 2, unitId: 'legolas', star: 1, items: [] } as const;
+  const front = { row: 3, col: 3 };
+  const back = { row: 0, col: 3 };
+  const owner = (gifts: GiftId[]) => ({ board: [gimli, legolas], gifts });
+  const stat = (card: UnitCard, label: string) => [...card.main, ...card.more].find((s) => s.label === label);
+
+  it('count the Gifts that reach a board unit’s row, with their part after each stat, in its own units', () => {
+    const base = baseStats(UNITS.gimli, 1);
+    const card = ownedUnitTip(gimli, null, owner(['beorns-honey', 'shield-wall', 'swift-as-the-wind']), front).unit!;
+    expect(stat(card, 'Health')).toEqual({ label: 'Health', value: (base.maxHealth + 120).toLocaleString('en-US'), change: null, gift: { value: '+120', tier: 'silver' } });
+    expect(stat(card, 'Armor')).toMatchObject({ value: String(base.armor + 20), gift: { value: '+20', tier: 'silver' } });
+    expect(stat(card, 'MR')!.gift).toEqual({ value: '+20', tier: 'silver' });
+    // +10% Attack Speed shows in Attack Speed's own units.
+    expect(stat(card, 'Atk speed')!.gift).toEqual({ value: `+${(base.attackSpeed / 10).toFixed(2)}`, tier: 'silver' });
+    expect(stat(card, 'Attack')!.gift).toBeUndefined();
+    // In the back row, Shield Wall doesn't reach it, and High Ground does.
+    const behind = ownedUnitTip(gimli, null, owner(['shield-wall', 'high-ground']), back).unit!;
+    expect(stat(behind, 'Armor')!.gift).toBeUndefined();
+    expect(stat(behind, 'Attack')!.gift).toMatchObject({ tier: 'silver' });
+  });
+
+  it('give a bench unit none, and keep items green', () => {
+    const bench = ownedUnitTip(gimli, null, owner(['beorns-honey', 'march-of-the-ents']), { bench: 0 }).unit!;
+    expect([...bench.main, ...bench.more].every((s) => s.gift === undefined)).toBe(true);
+    const armed = ownedUnitTip({ ...gimli, items: ['mail'] }, null, owner(['shield-wall', 'march-of-the-ents']), front).unit!;
+    // Mail raised the Armor, so it stays green, with the Gifts' part in the highest tier's colour.
+    expect(stat(armed, 'Armor')).toMatchObject({ change: 'up', gift: { value: '+50', tier: 'mithril' } });
+    expect(stat(armed, 'Health')).toMatchObject({ change: null, gift: { value: '+300', tier: 'mithril' } });
+  });
+
+  it('end the small strip with the amp, when there is one, and the Gifts’ part of it', () => {
+    expect(stat(ownedUnitTip(gimli, null, owner([]), front).unit!, 'Amp')).toBeUndefined();
+    // The Last Alliance's 8%, and The Fellowship's 4% for each of the board's two origins.
+    const amped = ownedUnitTip(gimli, null, owner(['last-alliance', 'fellowship']), front).unit!;
+    expect(amped.more.at(-1)).toEqual({ label: 'Amp', value: '16%', change: null, gift: { value: '+16%', tier: 'mithril' } });
+    // On the bench, the team's amps don't count; the One Ring's on its bearer does, without a Gift's part.
+    expect(stat(ownedUnitTip(gimli, null, owner(['last-alliance']), { bench: 0 }).unit!, 'Amp')).toBeUndefined();
+    expect(stat(ownedUnitTip(gimli, 3, owner(['last-alliance']), { bench: 0 }).unit!, 'Amp')).toEqual({ label: 'Amp', value: `${3 * RING.damagePctPerCorruption}%`, change: null });
+    // Dark Lord on an Orc, and the Nine with the One Ring's Corruption.
+    const lurtz = { id: 3, unitId: 'lurtz', star: 1, items: [] } as const;
+    const sauron = { id: 4, unitId: 'sauron', star: 1, items: [] } as const;
+    const dark = ownedUnitTip(lurtz, null, { board: [lurtz, sauron], gifts: [] }, front).unit!;
+    expect(stat(dark, 'Amp')).toEqual({ label: 'Amp', value: `${TRAITS['dark-lord'].levels[0]!.damageAmpPct}%`, change: null });
+    expect(stat(ownedUnitTip(gimli, null, owner([]), front).unit!, 'Amp')).toBeUndefined();
+    const wraith = { ...gimli, items: ['ring-of-the-nine'] } as const;
+    expect(stat(ownedUnitTip(wraith, null, owner([]), front, 4).unit!, 'Amp')!.value).toBe('20%');
+  });
+
+  it('show a fighting unit’s Gift part from the row it started in, and its amp', () => {
+    const input = {
+      seed: 1,
+      stage: 2,
+      teams: { A: [{ unitId: 'gimli', star: 1, col: 3, row: 3, items: [] }, { unitId: 'legolas', star: 1, col: 3, row: 0, items: [] }], B: [{ unitId: 'goblin', star: 1, col: 3, row: 3, items: [] }] },
+      gifts: { A: ['shield-wall', 'lore-of-the-wise', 'fellowship'], B: [] },
+    } as const satisfies CombatInput;
+    const combat = createCombat(input);
+    const [front, back] = combat.state.units;
+    const card = fighterTip(front!, 'Gimli', combat.events, front!.stats, input).unit!;
+    expect(stat(card, 'Armor')!.gift).toEqual({ value: '+20', tier: 'silver' });
+    expect(stat(card, 'Ability pw.')!.gift).toEqual({ value: '+15', tier: 'silver' });
+    expect(stat(card, 'Amp')).toEqual({ label: 'Amp', value: '8%', change: null, gift: { value: '+8%', tier: 'mithril' } });
+    const behind = fighterTip(back!, 'Legolas', combat.events, back!.stats, input).unit!;
+    expect(stat(behind, 'Armor')!.gift).toBeUndefined();
+    // A monster and a card without the fight's input have none.
+    expect([...fighterTip(front!, 'Gimli', combat.events).unit!.more].some((s) => s.gift !== undefined)).toBe(false);
+  });
+});
+
+describe('Gift tooltips', () => {
+  it('end with what a random Gift drew, from its record', () => {
+    const record = { gift: 'pocketses', gold: 0, xp: 0, rerolls: 0, items: ['blade', 'bow'], units: [] } as const;
+    expect(giftTip('pocketses', record).drawn).toEqual({ items: ['blade', 'bow'], units: [] });
+    expect(giftTip('bilbos-purse', { ...record, gift: 'bilbos-purse', gold: 12, items: [] }).drawn).toBeUndefined();
+    expect(giftTip('pocketses').drawn).toBeUndefined();
+  });
+
+  it("name each Gift a HUD badge stands for, with its effect", () => {
+    expect(giftBadgeTip({ piece: 'gold', tier: 'gold', gifts: ['treasure-of-erebor'] })).toEqual(giftTip('treasure-of-erebor'));
+    const tip = giftBadgeTip({ piece: 'level', tier: 'mithril', gifts: ['road-goes-ever-on', 'mirror-of-galadriel'] });
+    expect(tip).toMatchObject({ tone: 'tier-mithril' });
+    expect(tip.body!.map((l) => l.text)).toEqual([
+      'The Road Goes Ever On: Gain 2 more XP every round.',
+      'Mirror of Galadriel: Your shop rolls with the odds of one level higher.',
+    ]);
   });
 });

@@ -18,6 +18,7 @@ import { HudBar } from './play/hud-bar.js';
 import { renderLobby, renderMenu } from './play/menu.js';
 import { renderBanner, renderCouncil, renderGiftOffer, renderOver } from './play/panels.js';
 import { renderResults } from './play/results.js';
+import { RewardFlights } from './play/rewards.js';
 import { ShopBar } from './play/shop-bar.js';
 import { renderPlayers, renderTraits, toggleGifts } from './play/side-panels.js';
 import { renderViewingBar } from './play/viewing-bar.js';
@@ -135,19 +136,24 @@ const shop = new ShopBar(
   },
 );
 const drag = new DragAndDrop(flow, scene, view, shop, element('drag-hint'));
+const rewards = new RewardFlights(scene);
 // Hovering a unit shows its stats and ability: in a fight as it is now, and in planning with its items.
 hoverUnits(view, scene, (pick) => {
   const step = flow.show;
   if (pick.kind === 'fight') {
     const unit = step.kind === 'fight' ? step.playback.combat.state.units[pick.id] : undefined;
-    return unit?.alive === true && step.kind === 'fight' ? fighterTip(unit, displayName(unit.unitId), step.playback.combat.events, step.playback.starts.get(unit.id)) : null;
+    return unit?.alive === true && step.kind === 'fight'
+      ? fighterTip(unit, displayName(unit.unitId), step.playback.combat.events, step.playback.starts.get(unit.id), step.fight.input)
+      : null;
   }
   if (!flow.inGame) return null;
   const owner = flow.viewed() ?? flow.me();
-  const unit = ownedUnits(owner).find((u) => u.unit.id === pick.id)?.unit;
-  if (unit === undefined) return null;
+  const owned = ownedUnits(owner).find((u) => u.unit.id === pick.id);
+  if (owned === undefined) return null;
   const ring = flow.ringOf(owner.seat);
-  return ownedUnitTip(unit, ring?.bearer === unit.id ? ring.corruption : null, owner);
+  const held = flow.state!.ring;
+  // On the board, its card counts its owner's Gifts that reach its row; the Nine grow with the One Ring's Corruption while it is held.
+  return ownedUnitTip(owned.unit, ring?.bearer === owned.unit.id ? ring.corruption : null, owner, owned.place, held.state === 'held' ? held.corruption : 0);
 });
 
 // By touch, a tap on the board closes the shop's drawer, and a double tap off the units puts the
@@ -343,6 +349,8 @@ function hearing(now: number): Hearing {
 
 function render(now: number): void {
   const { inGame, show: step } = flow;
+  // A Gift just picked flies its reward from its card, before the offer is put away.
+  rewards.watch(inGame ? flow.me() : null);
   const planning = step.kind === 'planning';
   // Another player's board, when the person is looking at one instead of their own.
   const viewed = inGame ? flow.viewed() : null;
@@ -393,6 +401,7 @@ function render(now: number): void {
   // The damage meter: the person's own fight, while it plays and in its results.
   meter.render(inGame ? flow.meterFight() : null);
   if (!shopping || viewed !== null) drag.cancel();
+  else drag.frame();
   let bannerShown = false;
 
   if (step.kind === 'menu') renderMenu(flow);
@@ -443,7 +452,7 @@ function render(now: number): void {
   show(banner, bannerShown);
   // The board on screen, or the person's side while their fight plays.
   if (!traitsPanel.hidden) renderTraits(traitsPanel, viewed ?? flow.trackedTeam(), viewed === null ? null : flow.seatName(viewed.seat));
-  renderPlayers(playersPanel, flow);
+  renderPlayers(playersPanel, flow, drag.planned);
 }
 
 function randomSeed(): number {

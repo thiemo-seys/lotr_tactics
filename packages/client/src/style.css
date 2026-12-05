@@ -8851,3 +8851,420 @@ body.play.compact .uc-body {
   gap: 6px;
   padding: 6px 10px 9px;
 }
+
+/* ---------------------------------------------------------------- Gifts made clear (game-spec section 12, Gifts; viewer-spec sections 4, 5 and 8) */
+
+/* A brooch badge on the corner of a HUD piece a lasting Gift changes, in the highest tier's colour. */
+#reroll {
+  position: relative;
+  overflow: visible;
+}
+
+.gift-badge {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  color: var(--tier);
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--tier) 40%, #2a1a10), #1a0f08 75%);
+  border: 1.5px solid var(--tier);
+  border-radius: 50%;
+  box-shadow: 0 0 8px color-mix(in srgb, var(--tier) 55%, transparent), 0 2px 0 #140b05;
+  cursor: help;
+}
+
+.gift-badge .icon {
+  width: 12px;
+  height: 12px;
+}
+
+/* A finger's hit area round the tiles' badges; the Reroll button's keeps to its brooch, so a tap by it still rerolls. */
+@media (any-pointer: coarse) {
+  :is(#stat-level, #stat-gold) .gift-badge::before {
+    position: absolute;
+    inset: calc(50% - var(--hit) / 2);
+    content: '';
+  }
+}
+
+/* What a Gift's chip ends with: a lasting Gift's total so far, or The Fellowship's amp. */
+/* The name and the value share the row down to their longest words, and The Fellowship's change
+   breaks after its arrow rather than run into the name. */
+.gift-chip-name {
+  min-width: min-content;
+}
+
+.gift-value {
+  display: inline-flex;
+  flex: 0 1 auto;
+  gap: 2px;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: min-content;
+  margin-left: auto;
+  white-space: nowrap;
+  font: 800 11.5px/1 var(--font-body);
+  font-variant-numeric: tabular-nums;
+  color: var(--tier);
+}
+
+.gift-value .icon {
+  width: 12px;
+  height: 12px;
+  color: var(--gold-bright);
+}
+
+.gift-value i {
+  font-style: normal;
+  color: var(--text-dim);
+}
+
+.gift-value.change {
+  flex-wrap: wrap;
+  column-gap: 4px;
+}
+
+.gift-value b.up {
+  color: var(--success);
+}
+
+.gift-value b.down {
+  color: var(--danger);
+}
+
+/* A total that grows swells and settles over 0.4 s. */
+.gift-value.swell {
+  animation: gift-swell 0.4s var(--ease);
+}
+
+@keyframes gift-swell {
+  40% {
+    transform: scale(1.45);
+    filter: brightness(1.5);
+  }
+}
+
+/* A crest's +1, apart from the units: a pip in its tier's colour with the brooch. */
+.crest-pip {
+  display: inline-flex;
+  gap: 1px;
+  align-items: center;
+  margin-left: 4px;
+  padding: 1px 4px 1px 2px;
+  font: 800 10.5px/1 var(--font-body);
+  color: var(--tier);
+  vertical-align: 2px;
+  background: color-mix(in srgb, var(--tier) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tier) 55%, transparent);
+  border-radius: var(--radius-pill);
+}
+
+.crest-pip .icon {
+  width: 10px;
+  height: 10px;
+}
+
+.trait-count {
+  white-space: nowrap;
+}
+
+/* A crest whose trait has no unit on the board: greyed, with what it needs in place of the breakpoints. */
+.trait-row.waiting {
+  opacity: 0.8;
+  border-style: dashed;
+}
+
+.trait-row.waiting .trait-needs {
+  font-weight: 600;
+  white-space: normal;
+}
+
+/* A unit card's Gift parts: small after the stat, in the highest tier's colour; and the amp. */
+.uc-more {
+  flex-wrap: wrap;
+  row-gap: 3px;
+}
+
+.uc-gift {
+  margin-left: 2px;
+  font: 700 10px/1 var(--font-body);
+  font-variant-numeric: tabular-nums;
+  color: var(--tier);
+  white-space: nowrap;
+}
+
+.uc-stat .uc-gift {
+  font-size: 11px;
+  vertical-align: 2px;
+}
+
+.uc-more .uc-amp b {
+  color: #ffb36b;
+}
+
+/* What Gifts gave in the meter: hatched in the Gift's tier colour, after the rest. */
+.meter-bar .part-gift {
+  background: repeating-linear-gradient(135deg, var(--tier) 0 2px, color-mix(in srgb, var(--tier) 35%, transparent) 2px 4px);
+}
+
+/* What a Gift drew, at the end of its tooltip: each item's chip with its name, each unit's portrait framed by cost. */
+.tip-drawn {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 10px;
+  align-items: center;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+}
+
+.tip-drawn-title {
+  width: 100%;
+  font: 700 10px/1 var(--font-body);
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.tip-drawn-item {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  font: 600 12px/1.2 var(--font-body);
+  color: var(--text);
+}
+
+.drawn-face {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  overflow: hidden;
+  color: var(--cost);
+  background: color-mix(in srgb, var(--cost) 22%, var(--surface-2));
+  border: 2px solid var(--cost);
+  border-radius: 6px;
+}
+
+.drawn-face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+:is(.tip-drawn-item, .reward-unit).cost-1 {
+  --cost: var(--cost-1);
+}
+
+:is(.tip-drawn-item, .reward-unit).cost-2 {
+  --cost: var(--cost-2);
+}
+
+:is(.tip-drawn-item, .reward-unit).cost-3 {
+  --cost: var(--cost-3);
+}
+
+:is(.tip-drawn-item, .reward-unit).cost-4 {
+  --cost: var(--cost-4);
+}
+
+:is(.tip-drawn-item, .reward-unit).cost-5 {
+  --cost: var(--cost-5);
+}
+
+/* The tag at the left end of a row a row Gift reaches, while a unit is dragged in planning. */
+.gift-row-tag {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  padding: 3px 9px 3px 6px;
+  font: 700 12px/1.2 var(--font-display);
+  color: var(--tier);
+  white-space: nowrap;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(26, 15, 8, 0.92), color-mix(in srgb, var(--tier) 22%, rgba(26, 15, 8, 0.92)));
+  border: 1.5px solid var(--tier);
+  border-radius: 999px 4px 4px 999px;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--tier) 45%, transparent), 0 2px 0 #140b05;
+}
+
+.gift-row-tag .icon {
+  width: 13px;
+  height: 13px;
+}
+
+/* The plaques naming a fight's Gifts as their events play: the near side's at the bottom left, the far side's at the top left. */
+.gift-callouts {
+  position: absolute;
+  inset: 0;
+  z-index: 100000;
+  pointer-events: none;
+}
+
+.gift-callout-stack {
+  position: absolute;
+  left: 16px;
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+}
+
+.gift-callout-stack.near {
+  bottom: 16px;
+  flex-direction: column-reverse;
+}
+
+.gift-callout-stack.far {
+  top: 16px;
+  flex-direction: column;
+}
+
+.gift-callout {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  padding: 6px 13px 6px 9px;
+  font: 700 13px/1.1 var(--font-display);
+  color: var(--parchment-light);
+  white-space: nowrap;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6);
+  visibility: hidden;
+  background: var(--leather);
+  border: 2px solid var(--leather-edge);
+  border-left: 4px solid var(--tier);
+  border-radius: 6px 12px 12px 6px;
+  outline: 1px dashed var(--stitch);
+  outline-offset: -5px;
+  box-shadow: 0 0 14px color-mix(in srgb, var(--tier) 35%, transparent), var(--hud-drop);
+  will-change: transform, opacity;
+}
+
+.gift-callout .icon {
+  width: 16px;
+  height: 16px;
+  color: var(--tier);
+}
+
+/* On the play page: right of the traits and the meter, and clear of the top bar. */
+body.play .gift-callout-stack {
+  left: calc(var(--side-width) + 26px + var(--safe-left, 0px));
+}
+
+body.play .gift-callout-stack.far {
+  top: calc(var(--hud-clear) + 4px);
+}
+
+body.play.compact .gift-callout-stack {
+  gap: 3px;
+  left: var(--room-left);
+}
+
+body.play.compact .gift-callout-stack.far {
+  top: var(--room-top);
+}
+
+body.play.compact .gift-callout-stack.near {
+  bottom: var(--room-bottom);
+}
+
+/* On a phone they are smaller and closer, to cover less of the board. */
+body.play.compact .gift-callout {
+  gap: 5px;
+  padding: 3px 9px 3px 6px;
+  font-size: 11px;
+  outline-offset: -4px;
+}
+
+body.play.compact .gift-callout .icon {
+  width: 13px;
+  height: 13px;
+}
+
+/* The part of a unit's mana bar a Gift gave, tinted in its tier's colour until its first cast. */
+.unit-label .bar.mana {
+  position: relative;
+}
+
+.unit-label .bar.mana .gift-mana {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--tier);
+  box-shadow: 0 0 4px var(--tier);
+}
+
+/* A Gift's reward arriving: the picked card folding into a spark, and what it gave flying to its place. */
+.reward-fold {
+  position: fixed;
+  z-index: var(--z-drag);
+  margin: 0;
+  pointer-events: none;
+}
+
+.reward-spark {
+  position: fixed;
+  z-index: var(--z-drag);
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  color: #fff;
+  pointer-events: none;
+  background: radial-gradient(circle, #fff 0%, var(--tier) 30%, color-mix(in srgb, var(--tier) 30%, transparent) 55%, transparent 72%);
+  border-radius: 50%;
+}
+
+.reward-spark .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.reward-flight {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: var(--z-drag);
+  pointer-events: none;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.6));
+}
+
+.reward-gold {
+  display: inline-flex;
+  gap: 3px;
+  align-items: center;
+  padding: 4px 8px 4px 5px;
+  font: 800 14px/1 var(--font-body);
+  color: var(--gold-ink);
+  background: var(--gold-gradient);
+  border-radius: var(--radius-pill);
+}
+
+.reward-unit {
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--cost) 25%, var(--surface-2));
+  border: 2.5px solid var(--cost);
+  border-radius: 8px;
+}
+
+.reward-unit img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.reward-ring {
+  position: fixed;
+  z-index: var(--z-drag);
+  width: 70px;
+  height: 70px;
+  pointer-events: none;
+  border: 3px solid var(--gold-bright);
+  border-radius: 50%;
+  box-shadow: 0 0 16px var(--gold-bright);
+}

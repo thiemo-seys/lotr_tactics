@@ -80,7 +80,7 @@ export function playerRows(
  * traits first. Null when no origin counts, as on an empty board.
  */
 export function crestOf(board: readonly (TraitHolder | null)[], gifts: readonly GiftId[]): Crest | null {
-  const row = traitRows(board, gifts).find((r) => TRAITS[r.trait].kind === 'origin');
+  const row = traitRows(board, gifts).find((r) => TRAITS[r.trait].kind === 'origin' && !r.waiting);
   if (row === undefined) return null;
   const origin = row.trait as OriginId;
   return { origin, colour: LIVERY.factions[origin] };

@@ -99,3 +99,47 @@ describe('damage meter', () => {
     expect(rows[0]!.total).toBe(dealt.reduce((sum, e) => sum + (e.type === 'damage' ? e.amount : 0), 0));
   });
 });
+
+describe("the meter's Gift part", () => {
+  it("counts heals and shields a Gift gave as a part of their own, after the rest, by Gift", () => {
+    const withGifts: CombatEvent[] = [
+      spawn(0, 'gothmog', 'A'),
+      spawn(1, 'sam', 'A'),
+      { type: 'shield', tick: 0, source: 0, target: 0, amount: 200, expiresTick: 240, gift: 'light-of-valinor' },
+      { type: 'shield', tick: 0, source: 1, target: 1, amount: 200, expiresTick: 240, gift: 'light-of-valinor' },
+      { type: 'heal', tick: 30, source: 0, target: 0, amount: 12, gift: 'hands-of-the-king' },
+      { type: 'heal', tick: 30, source: 0, target: 1, amount: 40, gift: null },
+      { type: 'heal', tick: 60, source: 0, target: 0, amount: 12, gift: 'hands-of-the-king' },
+    ];
+    expect(meterRows(withGifts, 'A', 'healing')).toEqual([
+      {
+        unit: 0,
+        unitId: 'gothmog',
+        star: 1,
+        dead: false,
+        total: 264,
+        parts: [
+          { part: 'heal', amount: 40 },
+          { part: 'gift', amount: 24, gift: 'hands-of-the-king' },
+          { part: 'gift', amount: 200, gift: 'light-of-valinor' },
+        ],
+      },
+      { unit: 1, unitId: 'sam', star: 1, dead: false, total: 200, parts: [{ part: 'gift', amount: 200, gift: 'light-of-valinor' }] },
+    ]);
+    // Only the Healing tab has them.
+    expect(meterRows(withGifts, 'A', 'dealt').every((row) => row.parts.length === 0)).toBe(true);
+  });
+
+  it('follows a real fight with Gifts', () => {
+    const fight = simulateCombat({
+      seed: 3,
+      stage: 2,
+      teams: { A: [{ unitId: 'gimli', star: 1, col: 3, row: 3, items: [] }], B: [{ unitId: 'sam', star: 1, col: 3, row: 3, items: [] }] },
+      gifts: { A: ['light-of-valinor', 'hands-of-the-king'], B: [] },
+    });
+    const [gimli] = meterRows(fight.events, 'A', 'healing');
+    const gifts = gimli!.parts.filter((p) => p.part === 'gift').map((p) => p.gift);
+    expect(gifts[0]).toBe('hands-of-the-king');
+    expect(gifts).toContain('light-of-valinor');
+  });
+});

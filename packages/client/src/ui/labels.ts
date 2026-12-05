@@ -6,6 +6,7 @@
 // star-up (section 4, Star-up), with the burst of rays behind it.
 
 import type { ItemId, Star, Team, UnitState } from '@lotr-tactics/sim';
+import { castSpent, type GiftMana } from '../callouts.js';
 import { STATUS_ICONS } from '../icons.js';
 import { itemChip, ringChip } from './chips.js';
 import { el, icon, starBadge } from './dom.js';
@@ -38,6 +39,8 @@ export class UnitLabel {
   /** The pale chunk after the bar for health just lost, which holds and drains (viewer-spec section 5, Effects). */
   private readonly drain: HTMLElement | null = null;
   private readonly manaFill: HTMLElement | null = null;
+  /** The part of the mana bar a Gift gave, tinted in its tier's colour until the unit's first cast. */
+  private giftTint: HTMLElement | null = null;
   private readonly statusIcons: HTMLElement[] = [];
   private readonly gauge: HTMLElement;
   private readonly medal: HTMLElement | null = null;
@@ -95,6 +98,21 @@ export class UnitLabel {
       for (const id of options.items) row.append(itemChip(id));
       this.element.append(row);
     }
+  }
+
+  /**
+   * Tints the part of the mana bar a Gift gave, from the unit's own starting mana to what it starts
+   * with, in the tier's colour, until its first cast (docs/viewer-spec.md section 5, Effects, Gifts).
+   */
+  tintGiftMana(part: GiftMana): void {
+    const bar = this.manaFill?.parentElement;
+    if (bar === undefined || bar === null) return;
+    this.giftTint?.remove();
+    const tint = el('i', `gift-mana tier-${part.tier}`);
+    tint.style.left = `${(100 * part.from) / part.max}%`;
+    tint.style.width = `${(100 * (part.to - part.from)) / part.max}%`;
+    bar.append(tint);
+    this.giftTint = tint;
   }
 
   /** Shows another star level: the medallion's badge and the metal of the medallion and frame. */
@@ -161,6 +179,11 @@ export class UnitLabel {
     shown.shield = shield;
     shown.total = total;
     if (this.manaFill !== null && unit.mana !== shown.mana) {
+      // A cast spends the mana, and the Gift's part with it.
+      if (this.giftTint !== null && shown.mana >= 0 && castSpent(shown.mana, unit.mana)) {
+        this.giftTint.remove();
+        this.giftTint = null;
+      }
       shown.mana = unit.mana;
       this.manaFill.style.width = `${(100 * unit.mana) / unit.base.maxMana}%`;
     }

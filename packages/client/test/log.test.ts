@@ -63,3 +63,16 @@ group('event log', () => {
     expect(describe(interrupt, fight.state.units)).toBe("[161] Ringwraith (A)'s cast is interrupted by Gandalf (B)");
   });
 });
+
+group("the event log's Gift lines", () => {
+  it('names the Gift, its team and the units it acts on, and a Gift heal or shield', () => {
+    const fight = createCombat({ seed: 1, stage: 2, teams: { A: [sam, { ...sam, unitId: 'frodo', col: 2 }], B: PRESETS.duel }, gifts: { A: ['beorns-honey'], B: ['horn-of-helm'] } });
+    const lines = fight.events.flatMap((e) => (e.type === 'gift' ? [describe(e, fight.state.units)] : []));
+    // Units in action-slot order.
+    expect(lines).toEqual(["[0] Team A's Beorn's Honey acts on Frodo (A), Sam (A)", "[0] Team B's Horn of Helm Hammerhand acts on Frodo (A), Sam (A)"]);
+    expect(describe({ type: 'heal', tick: 30, source: 0, target: 0, amount: 12, gift: 'hands-of-the-king' }, units)).toBe('[30] Sam (A) heals Sam (A) for 12 (Hands of the King)');
+    expect(describe({ type: 'shield', tick: 0, source: 0, target: 0, amount: 200, expiresTick: 240, gift: 'light-of-valinor' }, units)).toBe(
+      '[0] Sam (A) shields Sam (A) for 200 until tick 240 (Light of Valinor)',
+    );
+  });
+});
