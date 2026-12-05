@@ -6,13 +6,14 @@
 // tablets) a trait is its icon and how far it has got, a player their medallion and HP, and the
 // person's Gifts open from a button at the end of the bottom strip.
 
-import { GIFTS, TRAITS, type PlayerView } from '@lotr-tactics/sim';
+import { GIFTS, TRAITS, type GiftId, type GiftRecord, type Place, type PlayerView } from '@lotr-tactics/sim';
+import { fellowshipChange, lastingTotal, totalText, type AmpChange } from '../gifts.js';
 import { ordinal, type PlayFlow, type TrackedTeam } from '../flow.js';
 import { plural } from '../hud.js';
 import { GIFT_TIER_ICONS, TRAIT_ICONS } from '../icons.js';
 import { playerRows, type PlayerRow } from '../players.js';
 import { giftTip, textTip, traitTip } from '../tips.js';
-import { traitProgress, traitRows, traitUnits, type TraitRow } from '../traits.js';
+import { crestNeeds, traitProgress, traitRows, traitUnits, type TraitRow } from '../traits.js';
 import { traitBadge } from '../ui/chips.js';
 import { el, icon, rebuild } from '../ui/dom.js';
 import { setTip } from '../ui/tooltip.js';
@@ -38,45 +39,60 @@ export function renderTraits(panel: HTMLElement, team: TrackedTeam, owner: strin
 }
 
 function traitRow(row: TraitRow, owner: string | null): HTMLElement {
-  const steps = el(
-    'span',
-    'trait-steps',
-    ...row.breakpoints.flatMap((count, i) => [
-      ...(i > 0 ? [el('i', '', '›')] : []),
-      el('b', i === row.level ? 'reached' : count <= row.count ? 'passed' : '', String(count)),
-    ]),
-  );
+  // A crest with no unit of its trait says what it needs in place of the breakpoints.
+  const steps = row.waiting
+    ? el('span', 'trait-steps trait-needs', crestNeeds(row.trait))
+    : el(
+        'span',
+        'trait-steps',
+        ...row.breakpoints.flatMap((count, i) => [
+          ...(i > 0 ? [el('i', '', '›')] : []),
+          el('b', i === row.level ? 'reached' : count <= row.count ? 'passed' : '', String(count)),
+        ]),
+      );
+  // A crest's +1 shows apart from the units, as a pip in its tier's colour.
+  const pip = row.crest === null ? null : el('span', `crest-pip tier-${row.crest.tier}`, icon('brooch'), '+1');
   const item = el(
     'div',
-    `trait-row ${row.tone === null ? 'inactive' : `tone-${row.tone}`}`,
+    `trait-row ${row.tone === null ? 'inactive' : `tone-${row.tone}`}${row.waiting ? ' waiting' : ''}`,
     traitBadge(row.trait, row.tone),
     el('span', 'trait-text', el('span', 'trait-name', row.name), steps),
-    el('span', 'trait-count', String(row.count)),
-    el('span', 'trait-progress', traitProgress(row)),
+    el('span', 'trait-count', row.waiting ? null : String(row.units), pip),
+    // The compact layout's column gives how many count, the crest's +1 among them, or a waiting crest's pip alone.
+    el('span', 'trait-progress', row.waiting ? pip!.cloneNode(true) : traitProgress(row)),
   );
   item.tabIndex = 0;
-  item.setAttribute('aria-label', `${row.name}: ${row.count}${row.level === null ? ', not active' : `, active at ${row.breakpoints[row.level]}`}`);
+  const crest = row.crest === null ? '' : `, ${row.waiting ? 'a crest waiting for one' : 'one of them a crest'}`;
+  item.setAttribute('aria-label', `${row.name}: ${row.count}${crest}${row.level === null ? ', not active' : `, active at ${row.breakpoints[row.level]}`}`);
   // The rows are rebuilt only when the counts change, so the trait's units are read from the board
   // and bench on screen when hovered: buying or benching a unit changes them without changing a row.
   setTip(item, () => traitTip(row.trait, row, owner, tracked.team === null ? undefined : traitUnits(row.trait, tracked.team)));
   return item;
 }
 
-let listed: { state: unknown; lobby: unknown; viewing: string } = { state: null, lobby: null, viewing: '' };
+let listed: { state: unknown; lobby: unknown; viewing: string; move: string } = { state: null, lobby: null, viewing: '', move: '' };
 
-/** The players list, in standings order, with the person's Gifts under it. Clicking a player shows their board. */
-export function renderPlayers(panel: HTMLElement, flow: PlayFlow): void {
+/** A unit being dragged in planning, and where the drop would put it, which The Fellowship's chip shows the amp after. */
+export type DragMove = { readonly from: Place; readonly to: Place } | null;
+
+/**
+ * The players list, in standings order, with the person's Gifts under it. Clicking a player shows
+ * their board. `move` is a unit's drop the person is dragging towards, for The Fellowship's chip.
+ */
+export function renderPlayers(panel: HTMLElement, flow: PlayFlow, move: DragMove = null): void {
   // As it was in planning while the person's fight plays, so it doesn't give the outcome away.
   const s = flow.shownView();
   // Which boards can be looked at, and whose is on screen.
   const viewing = `${flow.canViewBoards}-${flow.viewed()?.seat ?? flow.you}`;
-  if (listed.state === s && listed.lobby === flow.lobby && listed.viewing === viewing) return;
-  listed = { state: s, lobby: flow.lobby, viewing };
+  const moveKey = JSON.stringify(move);
+  if (listed.state === s && listed.lobby === flow.lobby && listed.viewing === viewing && listed.move === moveKey) return;
+  listed = { state: s, lobby: flow.lobby, viewing, move: moveKey };
   const rows = playerRows(s.players, flow.lobby?.seats, flow.you, s.ring, (seat) => flow.seatName(seat));
   const shown = flow.viewed()?.seat ?? flow.you;
   // Rebuilding the rows would lose the keyboard's place in the list, so it is given back after.
   const focused = panel.contains(document.activeElement) ? (document.activeElement as HTMLElement).dataset.seat : undefined;
-  rebuild(panel, JSON.stringify([rows, s.ring.corruption, s.me.gifts, viewing]), () => [
+  const amp = s.me.gifts.includes('fellowship') ? fellowshipChange(s.me, move) : null;
+  rebuild(panel, JSON.stringify([rows, s.ring.corruption, s.me.gifts, s.me.giftRecords, amp, viewing]), () => [
     el(
       'div',
       'player-list',
@@ -85,7 +101,7 @@ export function renderPlayers(panel: HTMLElement, flow: PlayFlow): void {
         return playerRow(row, s.ring.corruption, view);
       }),
     ),
-    ...yourGifts(s.me),
+    ...yourGifts(s.me, amp),
   ]);
   if (focused !== undefined) panel.querySelector<HTMLElement>(`.player-row[data-seat="${focused}"]`)?.focus();
 }
@@ -164,11 +180,16 @@ export function toggleGifts(): boolean {
   return giftsOpen;
 }
 
+/** The total each lasting Gift's chip last showed, so one that grows swells (docs/game-spec.md section 12, What a lasting Gift has given). */
+const shownTotals = new Map<GiftId, number>();
+
 /**
- * The person's Gifts, each with its tier's icon and what it does when hovered. In the compact layout
+ * The person's Gifts, each with its tier's icon and what it does when hovered, with what it drew if
+ * it drew at random. A lasting Gift's chip ends with what it has given so far, swelling as it grows,
+ * and The Fellowship's with its amp now, and what a unit's drop would make it. In the compact layout
  * they open from a button at the end of the bottom strip (`toggleGifts`).
  */
-function yourGifts(p: PlayerView): HTMLElement[] {
+function yourGifts(p: PlayerView, amp: AmpChange | null): HTMLElement[] {
   if (p.gifts.length === 0) return [];
   const list = el(
     'div',
@@ -177,14 +198,33 @@ function yourGifts(p: PlayerView): HTMLElement[] {
     el(
       'div',
       'gift-list',
-      ...p.gifts.map((id) => {
+      ...p.gifts.map((id, i) => {
         const tier = GIFTS[id].tier;
-        const gift = el('div', `gift-chip tier-${tier}`, icon(GIFT_TIER_ICONS[tier]), el('span', '', GIFTS[id].name));
+        const record = p.giftRecords[i];
+        const gift = el('div', `gift-chip tier-${tier}`, icon(GIFT_TIER_ICONS[tier]), el('span', 'gift-chip-name', GIFTS[id].name), giftValue(id, record, amp));
         gift.tabIndex = 0;
-        setTip(gift, giftTip(id));
+        setTip(gift, giftTip(id, record));
         return gift;
       }),
     ),
   );
   return [list];
+}
+
+/** What a Gift's chip ends with: a lasting Gift's total so far, or The Fellowship's amp; nothing for the rest. */
+function giftValue(id: GiftId, record: GiftRecord | undefined, amp: AmpChange | null): HTMLElement | null {
+  if (id === 'fellowship' && amp !== null) {
+    const now = `+${amp.now}%`;
+    if (amp.after === null) return el('span', 'gift-value', now);
+    // Where the row is narrow, what it would become goes under what it is.
+    return el('span', 'gift-value change', el('span', '', now, el('i', '', ' →')), el('b', amp.after > amp.now ? 'up' : 'down', `+${amp.after}%`));
+  }
+  const total = record === undefined ? null : lastingTotal(record);
+  const amount = total?.amount ?? 0;
+  const before = shownTotals.get(id);
+  shownTotals.set(id, amount);
+  if (total === null) return null;
+  const value = el('span', `gift-value${before !== undefined && amount > before ? ' swell' : ''}`, total.kind === 'gold' ? icon('gold') : null, totalText(total));
+  value.setAttribute('aria-label', total.kind === 'gold' ? `${total.amount} gold so far` : `${total.amount} XP so far`);
+  return value;
 }

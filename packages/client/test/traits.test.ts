@@ -1,6 +1,6 @@
 import { TRAITS, UNITS, type OwnedUnit, type TraitId, type UnitId, type ItemId } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
-import { TRAIT_IDS, traitInfo, traitProgress, traitRows, traitUnits } from '../src/traits.js';
+import { TRAIT_IDS, crestNeeds, traitInfo, traitProgress, traitRows, traitUnits } from '../src/traits.js';
 
 let nextId = 1;
 const unit = (unitId: UnitId, items: ItemId[] = []): OwnedUnit => ({ id: nextId++, unitId, star: 1, items });
@@ -22,6 +22,29 @@ describe('trait text', () => {
     expect(traitInfo('orc').levels.map((l) => l.text)[0]).toBe('An Orc grunt spawns at combat start.');
     expect(traitInfo('burglar')).toMatchObject({ kind: 'Class', rule: expect.stringContaining('farthest enemy') });
     expect(traitInfo('ent')).toMatchObject({ kind: 'Origin', rule: 'Treebeard is Large.' });
+  });
+});
+
+describe("the trait tracker's crests", () => {
+  it("count the units, then the crest's +1 as a pip in its tier's colour", () => {
+    const board = [unit('sam'), unit('merry'), unit('gimli')];
+    const rows = traitRows(board, ['shire-folk', 'guard-of-the-citadel']);
+    const hobbit = rows.find((r) => r.trait === 'hobbit')!;
+    expect(hobbit).toMatchObject({ count: 3, units: 2, level: 0, crest: { gift: 'shire-folk', tier: 'mithril' }, waiting: false });
+    // Sam and Gimli are Guardians, so the gold crest counts one more.
+    expect(rows.find((r) => r.trait === 'guardian')).toMatchObject({ units: 2, count: 3, crest: { gift: 'guard-of-the-citadel', tier: 'gold' } });
+    expect(rows.find((r) => r.trait === 'dwarf')).toMatchObject({ units: 1, count: 1, crest: null, waiting: false });
+  });
+
+  it('give a crest with no unit of its trait a greyed waiting row, last, that counts nothing', () => {
+    const rows = traitRows([unit('gimli'), unit('dain')], ['horse-lords']);
+    const rider = rows.find((r) => r.trait === 'rider')!;
+    expect(rider).toMatchObject({ count: 0, units: 0, level: null, tone: null, crest: { gift: 'horse-lords', tier: 'gold' }, waiting: true });
+    expect(rows.at(-1)).toBe(rider);
+    expect(crestNeeds('rider')).toBe('Needs one Rider on the board');
+    expect(crestNeeds('guardian')).toBe('Needs one Guardian on the board');
+    // On an empty board, the crest still waits.
+    expect(traitRows([null], ['horse-lords']).map((r) => [r.trait, r.waiting])).toEqual([['rider', true]]);
   });
 });
 
@@ -51,8 +74,8 @@ describe('the trait tracker', () => {
     expect(inactive).toEqual([...inactive].sort((a, b) => b - a));
   });
 
-  it('is empty for an empty board', () => {
-    expect(traitRows([null, null], ['shire-folk'])).toEqual([]);
+  it('is empty for an empty board without crests', () => {
+    expect(traitRows([null, null], [])).toEqual([]);
     const lone: TraitId[] = traitRows([unit('sam')], []).map((r) => r.trait);
     expect(lone.sort()).toEqual(['guardian', 'hobbit']);
   });

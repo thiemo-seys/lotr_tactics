@@ -1,6 +1,6 @@
 // One line of text per fight event, for the event log (docs/viewer-spec.md section 6).
 
-import { toOffset, type CombatEvent, type Hex, type UnitState } from '@lotr-tactics/sim';
+import { GIFTS, toOffset, type CombatEvent, type GiftId, type Hex, type UnitState } from '@lotr-tactics/sim';
 import { displayName } from './units.js';
 
 const STAT_NAMES = {
@@ -22,6 +22,7 @@ export function unitName(unit: UnitState): string {
 export function describe(event: CombatEvent, units: readonly UnitState[], events: readonly CombatEvent[] = []): string | null {
   const name = (id: number) => unitName(units[id]!);
   const until = (tick: number | null) => (tick === null ? 'for the rest of the fight' : `until tick ${tick}`);
+  const by = (gift: GiftId | null) => (gift === null ? '' : ` (${GIFTS[gift].name})`);
   const text = ((): string | null => {
     switch (event.type) {
       case 'spawn':
@@ -40,9 +41,11 @@ export function describe(event: CombatEvent, units: readonly UnitState[], events
         return `${name(event.source)} deals ${event.amount} ${event.damageType} damage to ${name(event.target)}${by}${notes.length > 0 ? `, ${notes.join(', ')}` : ''}`;
       }
       case 'heal':
-        return `${name(event.source)} heals ${name(event.target)} for ${event.amount}`;
+        return `${name(event.source)} heals ${name(event.target)} for ${event.amount}${by(event.gift)}`;
       case 'shield':
-        return `${name(event.source)} shields ${name(event.target)} for ${event.amount} ${until(event.expiresTick)}`;
+        return `${name(event.source)} shields ${name(event.target)} for ${event.amount} ${until(event.expiresTick)}${by(event.gift)}`;
+      case 'gift':
+        return `Team ${event.team}'s ${GIFTS[event.gift].name} acts on ${event.units.length === 0 ? 'no unit' : event.units.map(name).join(', ')}`;
       case 'cast':
         return `${name(event.unit)} casts ${event.ability}`;
       case 'interrupt': {

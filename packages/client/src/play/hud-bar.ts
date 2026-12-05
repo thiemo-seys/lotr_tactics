@@ -4,11 +4,12 @@
 // urgent. While the person's fight plays, the stats are as they were in its round's planning
 // (PlayFlow.shownView), and the tracker shows its round's result only once its results do.
 
-import { RING, roundType } from '@lotr-tactics/sim';
+import { GIFTS, RING, roundType } from '@lotr-tactics/sim';
 import type { PlayFlow } from '../flow.js';
 import { healthLines, hudStats, incomeView, nextLevelLine, plural, ringStatus, shopOddsView, stageTrack, timerView, type HudStats, type StageNode } from '../hud.js';
 import { ROUND_ICONS } from '../icons.js';
-import { actionTip, goldTip, ringTip, streakTip, textTip } from '../tips.js';
+import { giftBadges, type BadgedPiece } from '../gifts.js';
+import { actionTip, giftBadgeTip, goldTip, ringTip, streakTip, textTip } from '../tips.js';
 import { el, icon, rebuild, setText, show, toggle } from '../ui/dom.js';
 import { dropdown } from '../ui/dropdown.js';
 import { setTip } from '../ui/tooltip.js';
@@ -49,8 +50,26 @@ export class HudBar {
    */
   private readonly tracked = { stage: -1, round: -1, outcomes: -1 };
 
+  /**
+   * The brooch badges on the pieces lasting Gifts change: Reroll, the level and the gold, each in the
+   * colour of the highest tier among its Gifts, naming them when hovered (game-spec section 12, Gift badges).
+   */
+  private readonly badges: Readonly<Record<BadgedPiece, HTMLElement>> = {
+    reroll: giftBadge(element('reroll'), false),
+    level: giftBadge(this.pill('level'), true),
+    gold: giftBadge(this.pill('gold'), true),
+  };
+  /** The badges' Gifts as last drawn. */
+  private badged = '';
+
   constructor(private readonly flow: PlayFlow) {
     dropdown(element('hud-menu'), element('hud-menu-list'));
+    for (const piece of ['reroll', 'level', 'gold'] as const) {
+      setTip(this.badges[piece], () => {
+        const badge = giftBadges(flow.shownView().me.gifts).find((b) => b.piece === piece);
+        return badge === undefined ? null : giftBadgeTip(badge);
+      });
+    }
     const me = () => flow.shownView().me;
     setTip(this.pill('hp'), () => {
       const view = flow.shownView();
@@ -168,6 +187,20 @@ export class HudBar {
       this.ring.dataset.tier = ring.tier.toLowerCase();
     }
     show(this.mountDoom, flow.show.kind === 'planning' && flow.check({ type: 'destroyRing' }).ok);
+
+    const badges = giftBadges(view.me.gifts);
+    const badged = JSON.stringify(badges);
+    if (badged !== this.badged) {
+      this.badged = badged;
+      for (const piece of ['reroll', 'level', 'gold'] as const) {
+        const badge = badges.find((b) => b.piece === piece);
+        const element = this.badges[piece];
+        show(element, badge !== undefined);
+        if (badge === undefined) continue;
+        element.className = `gift-badge tier-${badge.tier}`;
+        element.setAttribute('aria-label', `Changed by ${badge.gifts.map((id) => GIFTS[id].name).join(' and ')}`);
+      }
+    }
   }
 
   /** The person's stats as shown: during their fight, from its planning, with the units that fight on the board. */
@@ -199,4 +232,25 @@ function roundNode(stage: number, node: StageNode): HTMLElement {
   // The banner's words, which the compact layout's tracker leaves out.
   setTip(item, textTip(`Round ${stage}-${node.round} · ${ROUND_BANNERS[node.type]}`, ...(ROUND_HINTS[node.type] === null ? [] : [ROUND_HINTS[node.type]!]), ...(node.outcome === null ? [] : [`${node.outcome}.`])));
   return item;
+}
+
+/**
+ * A brooch badge on the corner of a HUD piece, hidden until a lasting Gift changes the piece. On a
+ * button, a click on the badge is the badge's, not the button's, and it takes no focus of its own,
+ * since a button holds nothing focusable; by touch, a long press on it shows its tooltip.
+ */
+function giftBadge(piece: HTMLElement, focusable: boolean): HTMLElement {
+  const badge = el('span', 'gift-badge', icon('brooch'));
+  badge.hidden = true;
+  badge.setAttribute('role', 'img');
+  if (focusable) badge.tabIndex = 0;
+  else {
+    badge.dataset.sound = 'own';
+    badge.addEventListener('click', (event) => {
+      event.stopPropagation();
+      event.preventDefault();
+    });
+  }
+  piece.append(badge);
+  return badge;
 }

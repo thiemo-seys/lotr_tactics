@@ -3,8 +3,8 @@
 // team's damage so far, opens and closes it. It remembers whether it was open and which tab was
 // picked. What it shows comes from meter.ts.
 
-import type { CombatEvent, Team } from '@lotr-tactics/sim';
-import { METER_TABS, meterRows, meterTotal, type MeterPart, type MeterRow, type MeterTab } from '../meter.js';
+import { GIFTS, type CombatEvent, type Team } from '@lotr-tactics/sim';
+import { METER_TABS, meterRows, meterTotal, type MeterPart, type MeterRow, type MeterShare, type MeterTab } from '../meter.js';
 import { textTip } from '../tips.js';
 import { displayName } from '../units.js';
 import { el, icon, rebuild, setText, show, toggle } from './dom.js';
@@ -18,6 +18,7 @@ const PART_NAMES: Record<MeterPart, string> = {
   true: 'True',
   heal: 'Healing',
   shield: 'Shielding',
+  gift: 'Gifts',
 };
 
 /** What the meter shows: a fight's events so far, and the team whose units are listed. */
@@ -150,8 +151,9 @@ export class MeterPanel {
 function meterRow(row: MeterRow, most: number): HTMLElement {
   const name = displayName(row.unitId);
   const bar = el('span', 'meter-bar');
-  for (const { part, amount } of row.parts) {
-    const share = el('i', `part-${part}`);
+  for (const { part, amount, gift } of row.parts) {
+    // What a Gift gave is hatched in its tier's colour.
+    const share = el('i', gift === undefined ? `part-${part}` : `part-gift tier-${GIFTS[gift].tier}`);
     share.style.width = `${(amount / most) * 100}%`;
     bar.append(share);
   }
@@ -164,8 +166,13 @@ function meterRow(row: MeterRow, most: number): HTMLElement {
   );
   item.tabIndex = 0;
   item.setAttribute('aria-label', `${name}: ${amountText(row.total)}`);
-  setTip(item, textTip(name, ...(row.parts.length === 0 ? ['Nothing yet.'] : row.parts.map(({ part, amount }) => `${PART_NAMES[part]}: ${amountText(amount)}`))));
+  setTip(item, textTip(name, ...(row.parts.length === 0 ? ['Nothing yet.'] : row.parts.map((share) => `${partName(share)}: ${amountText(share.amount)}`))));
   return item;
+}
+
+/** A part's name: its kind, or the Gift that gave it. */
+function partName({ part, gift }: MeterShare): string {
+  return gift === undefined ? PART_NAMES[part] : GIFTS[gift].name;
 }
 
 function amountText(amount: number): string {

@@ -655,3 +655,19 @@ export const STAR_UP = {
   pillar: { height: 5.5, radius: 0.55, seconds: 1.15 },
   still: { seconds: 0.3 },
 } as const;
+
+// ---- Gifts made clear: row Gifts lighting their rows while a unit is dragged (client-engineer's block).
+
+/**
+ * While the person drags a unit in planning, each row a row Gift reaches (docs/game-spec.md section
+ * 12, Drag and drop) has its hexes' stone mixed `tint` of the way to its tier's colour, `colours`, the
+ * --tier-* tokens of style.css; its tag stands `tagGap` to the left of the row's leftmost hex. In the
+ * compact layout, where the side columns cover the board's sides, it starts `tagInset` left of that
+ * hex's centre instead, at its edge, and lies over the row.
+ */
+export const GIFT_ROWS = {
+  tint: 0.62,
+  colours: { silver: 0xcfd8e3, gold: 0xe9bb4b, mithril: 0x7fe0f2 },
+  tagGap: 0.7,
+  tagInset: 0.75,
+} as const;

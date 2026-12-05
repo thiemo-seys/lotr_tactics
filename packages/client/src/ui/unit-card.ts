@@ -91,11 +91,16 @@ function manaBar(now: number, max: number, className: string): HTMLElement {
 }
 
 function mainStat(stat: CardStat): HTMLElement {
-  return el('div', 'uc-stat', el('b', change(stat), stat.value), el('span', '', stat.label));
+  return el('div', 'uc-stat', el('b', change(stat), stat.value, giftPart(stat)), el('span', '', stat.label));
 }
 
 function moreStat(stat: CardStat): HTMLElement {
-  return el('span', '', `${stat.label} `, el('b', change(stat), stat.value));
+  return el('span', stat.label === 'Amp' ? 'uc-amp' : '', `${stat.label} `, el('b', change(stat), stat.value), giftPart(stat));
+}
+
+/** What Gifts add to a stat, small after it in the highest tier's colour among them. */
+function giftPart(stat: CardStat): HTMLElement | null {
+  return stat.gift === undefined ? null : el('small', `uc-gift tier-${stat.gift.tier}`, stat.gift.value);
 }
 
 function change(stat: CardStat): string {

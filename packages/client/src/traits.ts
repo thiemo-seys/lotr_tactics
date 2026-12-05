@@ -4,12 +4,14 @@
 // tested.
 
 import {
+  GIFTS,
   ITEMS,
   TRAITS,
   UNITS,
   teamTraitCounts,
   traitLevelsOf,
   type GiftId,
+  type GiftTier,
   type TraitHolder,
   type Cost,
   type Star,
@@ -79,6 +81,12 @@ export interface TraitRow {
   /** The active level's index into `breakpoints`, or null if the trait isn't active. */
   readonly level: number | null;
   readonly tone: TraitTone | null;
+  /** How many of them are units, without a crest's +1. */
+  readonly units: number;
+  /** The crest Gift that adds one more, with its tier, or null (docs/game-spec.md section 12, Crests). */
+  readonly crest: { readonly gift: GiftId; readonly tier: GiftTier } | null;
+  /** A crest whose trait has no unit on the board, so it counts nothing yet. */
+  readonly waiting: boolean;
 }
 
 const TONE_RANK: Readonly<Record<TraitTone, number>> = { unique: 3, gold: 2, silver: 1, bronze: 0 };
@@ -95,14 +103,22 @@ function tone(breakpoints: readonly number[], level: number | null): TraitTone |
  * traits come first, highest tone first, then the rest by how many count.
  */
 export function traitRows(board: readonly (TraitHolder | null)[], gifts: readonly GiftId[]): TraitRow[] {
-  const counts = teamTraitCounts(board.filter((u) => u !== null), gifts);
+  const units = board.filter((u) => u !== null);
+  const counts = teamTraitCounts(units, gifts);
+  const unitCounts = teamTraitCounts(units, []);
   const levels = traitLevelsOf(counts);
+  const crests = new Map(gifts.flatMap((gift) => {
+    const trait = GIFTS[gift].combat?.crest;
+    return trait === undefined ? [] : [[trait, { gift, tier: GIFTS[gift].tier }] as const];
+  }));
   const rows = TRAIT_IDS.flatMap((trait): TraitRow[] => {
+    const crest = crests.get(trait) ?? null;
     const count = counts[trait];
-    if (count === undefined) return [];
     const { name, breakpoints } = TRAITS[trait];
+    // A crest with no unit of its trait counts nothing, but waits in a row of its own.
+    if (count === undefined) return crest === null ? [] : [{ trait, name, count: 0, breakpoints, level: null, tone: null, units: 0, crest, waiting: true }];
     const level = levels[trait] ?? null;
-    return [{ trait, name, count, breakpoints, level, tone: tone(breakpoints, level) }];
+    return [{ trait, name, count, breakpoints, level, tone: tone(breakpoints, level), units: unitCounts[trait] ?? 0, crest, waiting: false }];
   });
   const rank = (row: TraitRow) => (row.tone === null ? -1 : TONE_RANK[row.tone]);
   return rows.sort((a, b) => rank(b) - rank(a) || b.count - a.count || a.name.localeCompare(b.name));
@@ -156,4 +172,9 @@ export function traitUnits(trait: TraitId, owner: { readonly board: Units; reado
 export function traitProgress(row: Pick<TraitRow, 'count' | 'breakpoints'>): string {
   const next = row.breakpoints.find((count) => count > row.count) ?? row.breakpoints[row.breakpoints.length - 1]!;
   return `${row.count}/${next}`;
+}
+
+/** What a crest's waiting row says in place of its breakpoints: the trait's one unit it needs. */
+export function crestNeeds(trait: TraitId): string {
+  return `Needs one ${TRAITS[trait].name} on the board`;
 }

@@ -1,6 +1,6 @@
 // The fight viewer page: controls, URL state and the frame loop (docs/viewer-spec.md section 6).
 
-import { LAST_TICK, OVERTIME_START_TICK, TICKS_PER_SECOND, createCombat, type CombatEvent } from '@lotr-tactics/sim';
+import { LAST_TICK, OVERTIME_START_TICK, TICKS_PER_SECOND, createCombat, type CombatEvent, type CombatInput } from '@lotr-tactics/sim';
 import { BOARD_GROUPS, boardLabel, fightBoards, isBoardChoice, type BoardChoice } from './boards.js';
 import { describe } from './log.js';
 import { Playback } from './playback.js';
@@ -59,11 +59,13 @@ for (const select of [boardA, boardB]) {
 const scene = new FightScene(element('view'), 'board', savedArena());
 arenaSelect(element<HTMLSelectElement>('arena'), scene);
 let settings = readSettings();
+/** The fight's input, for its units' cards. */
+let input: CombatInput = { seed: 0, stage: 1, teams: { A: [], B: [] } };
 showSettings(settings);
 let playback = start();
 hoverUnits(element('view'), scene, (pick) => {
   const unit = pick.kind === 'fight' ? playback.combat.state.units[pick.id] : undefined;
-  return unit?.alive === true ? fighterTip(unit, displayName(unit.unitId), playback.combat.events, playback.starts.get(unit.id)) : null;
+  return unit?.alive === true ? fighterTip(unit, displayName(unit.unitId), playback.combat.events, playback.starts.get(unit.id), input) : null;
 });
 
 element('new-fight').addEventListener('click', () => {
@@ -119,13 +121,8 @@ requestAnimationFrame(function frame(now) {
 });
 
 function start(): Playback {
-  const next = new Playback(
-    createCombat({
-      seed: settings.seed,
-      stage: settings.stage,
-      teams: fightBoards(settings.a, settings.b, settings.seed),
-    }),
-  );
+  input = { seed: settings.seed, stage: settings.stage, teams: fightBoards(settings.a, settings.b, settings.seed) };
+  const next = new Playback(createCombat(input));
   next.speed = speed();
   showPlaying(true);
   scene.show(next);

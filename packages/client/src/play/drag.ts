@@ -14,6 +14,7 @@
 
 import { placeOf, unitAt, type ItemId, type OwnedUnit, type Place } from '@lotr-tactics/sim';
 import type { PlayFlow } from '../flow.js';
+import { giftRows } from '../gifts.js';
 import { combinesInto } from '../items.js';
 import { placeAtPoint } from '../layout.js';
 import { saleOffer, type SaleOffer } from '../shop.js';
@@ -66,6 +67,8 @@ export class DragAndDrop {
   /** The card of the item a dragged component would make where it is now, and which item it shows. */
   private readonly preview: HTMLElement = el('div', 'tip-card combine-preview');
   private previewing: ItemId | null = null;
+  /** The move the dragged unit would make where it is now, in planning, if the rules allow it. */
+  private moving: { readonly from: Place; readonly to: Place } | null = null;
 
   constructor(
     private readonly flow: PlayFlow,
@@ -97,6 +100,11 @@ export class DragAndDrop {
   /** Whether a unit that can be sold is being dragged, which the shop's strip offers to sell. */
   get selling(): boolean {
     return this.unit !== null && this.sale !== null;
+  }
+
+  /** The move a unit dragged in planning would make if dropped now, when the rules allow it, for The Fellowship's chip. */
+  get planned(): { readonly from: Place; readonly to: Place } | null {
+    return this.moving;
   }
 
   /** Starts dragging one of the person's items, the Ring or Smith's Tongs from the tray: at once with the mouse, and once a finger moves far enough by touch. */
@@ -151,6 +159,14 @@ export class DragAndDrop {
   }
 
   /**
+   * Each frame: cancels a drag whose time has ended, such as one from planning as the fights start,
+   * so the rows its Gifts lit and the move it would make go with it.
+   */
+  frame(): void {
+    this.cutOff();
+  }
+
+  /**
    * Cancels a drag whose time has ended, planning or the fights, which the next frame would cancel
    * too: the pointer can move or be released between the game's message that ends it and that
    * frame. Whether it did.
@@ -193,6 +209,8 @@ export class DragAndDrop {
     this.begin(event);
     this.sale = saleOffer(picked.unit, this.flow.check({ type: 'sell', from: picked.from }));
     this.offerSale(false);
+    // In planning, the rows the person's row Gifts reach glow, so the drop shows whether it gets them.
+    if (this.time === 'planning') this.scene.markGiftRows(giftRows(this.flow.me().gifts));
   }
 
   /** What a touch does to a press on a unit or item: a drag once it moves, the camera's with a second finger, otherwise nothing. */
@@ -260,6 +278,8 @@ export class DragAndDrop {
     this.scene.cameraControls = true;
     this.scene.markPlace(null);
     this.scene.markUnit(null);
+    this.scene.markGiftRows([]);
+    this.moving = null;
     this.sale = null;
     this.offerSale(false);
     this.shop.markItem(null);
@@ -320,11 +340,13 @@ export class DragAndDrop {
     this.offerSale(overShop);
     if (overShop) {
       this.scene.markPlace(null);
+      this.moving = null;
       show(this.hint, false);
       return;
     }
     const to = point === null ? null : placeAtPoint(point);
     const result = to === null ? null : this.flow.check({ type: 'move', from: this.unit.from, to });
+    this.moving = to !== null && result?.ok === true && this.time === 'planning' ? { from: this.unit.from, to } : null;
     this.scene.markPlace(to, result?.ok ?? true);
     this.showHint(result !== null && !result.ok ? result.reason : null, x, y);
   }
