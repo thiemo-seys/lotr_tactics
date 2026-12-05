@@ -6,7 +6,7 @@ All numbers here are *(placeholder)*, written as `design.md` writes them: abilit
 
 ## Status
 
-- [ ] The traits are rethought one by one with the user (Traits still to rethink): Hobbit (stout hearts), Rider (the flank charge) and Sage (feeding the carry) are settled; Nazgûl is next.
+- [ ] The traits are rethought one by one with the user (Traits still to rethink): Hobbit (stout hearts), Rider (the flank charge) Sage (feeding the carry) and Nazgûl (Hunters of the Ring) are settled; Captain is next.
 - [ ] The user answers the open questions at the end, first of all the Captain's lane (it is proposed, not yet confirmed).
 - [ ] Slice A: the existing 36 units, with no new models: templates and ranges, the trait rewrites that need no new units, cost moves, changed abilities and the building blocks they need.
 - [ ] Slice B: the evil side: Isengard and Mordor, the Sage class, and Gríma, Shagrat, the Mouth of Sauron and the Olog-hai.
@@ -49,7 +49,7 @@ Each problem the review found, and how the plan answers it.
 | Istari | 3 | 2 | Istari gain +5 mana once per second | **Changed:** Saruman leaves for Isengard and Alatar joins; one breakpoint, 2 |
 | Isengard | 5 | 2/4 | Isengard units deal +10% / +20% damage, and enemies they damage are **Wounded** for 3 seconds: they receive 40% less healing | **New** |
 | Mordor | 7 | 2/4/6 | 1 / 2 / 4 Orc grunts spawn at combat start; grunts get stronger each stage | **Changed:** the Orc origin renamed; Isengard's four leave, four new units join |
-| Nazgûl | 3 | 2/3 | Enemies within 2 hexes of a Nazgûl attack 15% / 30% slower | Unchanged (no spare; see below) |
+| Nazgûl | 3 | 2/3 | **Hunters of the Ring:** at combat start the Nazgûl mark their **prey**: the enemy bearing the One Ring, or else the enemy holding the most items. Nazgûl go for the prey and deal it +20% / +40% damage, +40% / +80% if it bears the One Ring, and they see through the Ring's invisibility | **Changed:** the hunt replaces the slow aura (no spare; see below) |
 | Ent (unique) | 1 | 1 | Treebeard is Large and regenerates 2% max Health per second | Unchanged |
 | Dark Lord (unique) | 1 | 1 | Sauron is Large; your Mordor and Nazgûl units, Orc grunts included, deal +15% damage | **Changed:** Mordor for Orc; Isengard is left out |
 
@@ -58,6 +58,14 @@ Each problem the review found, and how the plan answers it.
 - **Orc grunts belong to Mordor.** The trait's grunts and Gothmog's are Mordor's rank and file (Gothmog's at the Pelennor). The summon keeps its name and stats and takes the Mordor origin. Isengard gets no grunts: its effect is its own.
 - **Isengard is not the Dark Lord's.** Saruman sought the Ring for himself and his Uruk-hai served the White Hand, not the Eye, so Sauron's bonus reaches Mordor and the Nazgûl but not Isengard. It also keeps Sauron from being the one 5-cost every evil board wants: an Isengard board and a Mordor board play differently and pay for different things.
 - **Isengard's Wound** is fire and industry against growing things: it answers healers (Elrond, Aragorn, Sam, Arwen's Grace, Vilya, Glamdring, Gollum) and the Ent's regeneration, so Saruman against Treebeard is a counter on the board as in the books.
+
+**Hunters of the Ring** (chosen by the user, over *dread*, which would have cut the mana of enemies near a Nazgûl and been no fun to play against). The aura's slow, 30% at 3, cancelled the slows in Khamûl's and the Witch-king's own abilities, since only the strongest slow counts; the hunt cancels nothing, and slows fall from seven sources to five. It is the Nine seeking the Ring, and it answers the biggest choice a player makes, which unit carries the items, with a threat they can read before the fight and play around: spread the items, give a decoy the most, or guard the carry with a taunt or a Hobbit's stout heart.
+
+- **The prey:** at combat start, the enemy bearing the One Ring; else the enemy holding the most items, counted as for Sage (Sage, below); ties go to the higher cost, then the higher star level, then the higher max Health, then action order. Monsters have no cost and hold no items, so in PvE the prey is the monster with the most max Health. When the prey dies, the next enemy by the same rule becomes the prey. Summons are never prey.
+- **Going for it:** whenever a Nazgûl chooses a target, it chooses the prey if it can be targeted and reached (`sim-spec.md` section 8, Unreachable targets), ahead of the Burglar rule, so the Ringwraith's opening leap goes to the prey; a Nazgûl Rider's flank charge goes to the prey if it is within 3 hexes. The Witch-king's Morgul mace still dashes to the enemy with the most health, so the three don't all fall on one unit at once.
+- **The damage amp** counts all damage a Nazgûl deals to the prey, its abilities' included. Ring of the Nine wearers are Nazgûl, so they hunt too.
+- **Seeing through:** Nazgûl can target the One Ring's bearer while it is invisible, and their blows and abilities reach it, as the Eye's Nazgûl's do (`sim-spec.md` section 12.6).
+- **Shown** on both screens: the prey wears a mark for the whole fight, and the trait's tooltip, read on an opponent's board in planning, names the unit it would hunt.
 
 **Nazgûl has no spare.** The Nine are the only named Nazgûl we can field as units (the Witch-king and Khamûl, and the Ringwraith for the rest), and a fourth would be a second generic wraith. The trait is the one built to be filled from outside: the Ring of the Nine makes its bearer a Nazgûl, with 9 copies in the supply, and the Ringwraiths' Call crest adds one more. A player on Nazgûl reaches 3 with two of the units and a ring or the crest, so two players can share it. If that proves too thin, a fourth Nazgûl (a fell beast's rider) is the later fix (Open questions).
 
@@ -240,7 +248,7 @@ Each unit names its own template, rather than taking its first class's. Values a
 
 ## New mechanics the sim needs
 
-Everything the plan needs from the sim, one line each. None of it draws from the fight's generator, so no stream changes; every geometric choice is made in the acting team's own perspective (`sim-spec.md` section 5). 30 items: 5 are data only (marked), the other 25 are engine work.
+Everything the plan needs from the sim, one line each. None of it draws from the fight's generator, so no stream changes; every geometric choice is made in the acting team's own perspective (`sim-spec.md` section 5). 31 items: 5 are data only (marked), the other 26 are engine work.
 
 **Units and stats**
 
@@ -284,6 +292,8 @@ Everything the plan needs from the sim, one line each. None of it draws from the
 29. **Despair** status: the unit's damage dealt is cut by a percent, applied with the damage amps in the pipeline (`sim-spec.md` section 9.1); only the strongest applies.
 30. Ability buffs for the rest of the fight (Shagrat), a buff for each kill a step makes (Gimli), `bonusVs` naming several origins (Frodo), and a reduction with a bonus against an origin (Merry).
 
+31. **Hunters of the Ring** (Nazgûl): at tick 0 and on the prey's death, choose the prey (the One Ring's bearer, else the most items, with Sage's count; ties: cost, star level, max Health, action order); Nazgûl choose it as their target when they can reach it, ahead of the Burglar rule, and a Nazgûl Rider's flank charge goes to it within 3 hexes; a damage amp on it, doubled on the Ring's bearer; Nazgûl ignore the bearer's invisibility, as the Eye's Nazgûl does. A `prey` event names it. It replaces the Nazgûl aura and its per-tick update (`sim-spec.md` section 12.3).
+
 **Events.** The fight's events gain a `displace` event (the unit, its path and arrival tick) for knockbacks, pulls, swaps and throws, a `drain` event, a mark on a `death` that an execute caused and on a Grace that saved a unit, a `shrug` event for a Hobbit's stout heart, and `status` events for wounded, taunted, silenced, Grace, poisoned and Despair, so the client can show them (`sim-spec.md` section 14).
 
 ---
@@ -316,6 +326,7 @@ Shelob is the costliest: a new rig kind and clips (the Watcher's `'large-creatur
 
 **Client:**
 
+- The Nazgûl's mark on their prey, and the prey named in the Nazgûl tooltip on an opponent's board.
 - A thread of light from a Sage to the unit it feeds, and the flank charge's ribbon to the second line.
 - Status marks and effects (`effects.ts`, `fx.ts`) for a shrug (a brief flare where the stun or push would have landed, and a pip under the health bar for each shrug left), Wounded, poisoned, silenced, taunted (a line to the taunter), Grace, Despair and an execute, and playback of displacement (`playback.ts`, `animation.ts`).
 - Text: every changed ability's line (`abilities.ts`), the new and changed traits' tooltips (`traits.ts`), event-log lines (`log.ts`), unit cards with their Range.
@@ -336,11 +347,12 @@ Shelob is the costliest: a new rig kind and clips (the Watcher's `'large-creatur
 
 - **The Three** keep Elf and Istari as kin: Saruman loses it by leaving the Istari, Alatar gains it.
 - **The Seven's** kin gains Glóin.
-- **The Nine** are unchanged. An Isengard bearer becomes a Nazgûl too and so gets the Dark Lord's bonus, bound to Sauron by the ring.
+- **The Nine** are unchanged. An Isengard bearer becomes a Nazgûl too and so gets the Dark Lord's bonus, bound to Sauron by the ring; any bearer of the Nine now hunts the prey with the Nazgûl.
 
 **The One Ring:**
 
 - Hobbit bearers are now 7 units, Bandobras and a 4-cost Frodo among them; slower Corruption and Mount Doom are as before.
+- **The bearer is the Nazgûl's first prey**, and they see through its invisibility: bearing the Ring against a Nazgûl board is a real risk, with the Eye's Nazgûl on top. Against other boards it is as before.
 - A Hobbit bearer is invisible for 3 s as before and has its shrugs; the Eye's Nazgûl's attacks are blows, not control effects, so stout hearts don't stop it.
 - Sam softens the drawbacks if he starts the fight next to the bearer, as now; his swap may move him away later, which doesn't matter, since the drawback level is set at combat start.
 - Gollum steals by surviving; stout hearts help him a little against stuns, so balance runs should watch how often the Ring is stolen.
@@ -349,6 +361,7 @@ Shelob is the costliest: a new rig kind and clips (the Watcher's `'large-creatur
 
 **Bots** (`game-spec.md` section 11, `data/bots.ts`):
 
+- Against a Nazgûl board, guard the unit that would be prey; not giving the One Ring to a unit when the next opponent has Nazgûl is a later refinement.
 - Placement by template and Range instead of class: melee templates at the front, Range 3 and 4 at the back, Captains in front of their carries if the lane is confirmed.
 - Item roles by template: the attacker is the strongest unit that isn't a Tank, Caster or Support; Staffs go to the strongest Caster or Support.
 - Focus traits include Isengard, Mordor and Sage.
@@ -361,7 +374,7 @@ Shelob is the costliest: a new rig kind and clips (the Watcher's `'large-creatur
 
 **Glossary,** when each slice lands:
 
-- **New terms:** *control effect* (a stun, silence, taunt or displacement); *stout hearts* and *shrug* (the Hobbit trait's); *Wounded*; *lane* (a Captain's); *long melee*; *displace*, with *knockback*, *pull*, *swap* and *throw*; *taunt*; *execute*; *drain* (mana); *silence*; *Grace*; *poison*; *Despair*; *Bruiser* and *Support* (templates); *feed* (Sage's mana to the ally holding the most items); *Sage* needs no entry, as content names don't.
+- **New terms:** *control effect* (a stun, silence, taunt or displacement); *stout hearts* and *shrug* (the Hobbit trait's); *Wounded*; *lane* (a Captain's); *long melee*; *displace*, with *knockback*, *pull*, *swap* and *throw*; *taunt*; *execute*; *drain* (mana); *silence*; *Grace*; *poison*; *Despair*; *Bruiser* and *Support* (templates); *feed* (Sage's mana to the ally holding the most items); *prey* (the enemy the Nazgûl hunt), with *Hunters of the Ring*; *Sage* needs no entry, as content names don't.
 - **Changed:** *stat template* (each unit's own); *charge* (2), the Rider charge, now the *flank charge*, at 2 seconds and at the farthest enemy within 3 hexes; *Orc grunt* (the Mordor trait's); *Large* (can't be displaced); *unique trait* as before.
 - **Words kept apart:** *reach* stays a verb (an ability step arriving), so a range-2 fighter has long melee, not reach; *column* isn't used for the lane; *Council* isn't used for the Sage or its crest, to keep the Council round's name apart.
 
@@ -374,7 +387,7 @@ Each slice is a working game: `pnpm check` passes, the docs match, and a balance
 ### Slice A: the existing 36, no new models
 
 - **`design.md`:** templates per unit, with the Bruiser and Support templates and the ranges; long melee; the Hobbit (stout hearts), Dwarf, Gondor and Rider rules; the Captain's lane once the user confirms it; Large can't be displaced. Cost moves: Haldir to 1, Merry and Sharku to 2, Faramir to 3, Frodo, Éowyn and Khamûl to 4, Legolas, Aragorn and Saruman to 5, so the tiers are 7, 7, 7, 7 and 8 until the new units come. Faramir gains Captain and Boromir Guardian. Changed abilities: Sam, Háma, Grishnákh, Merry, Balin, the Ringwraith, Gimli, Boromir, Théoden, Dáin, Frodo, Éowyn, Treebeard, Sauron, Aragorn and Saruman's Blasting fire.
-- **Sim:** mechanics 1 to 6, 10, 11 (Gondor's breakpoints), 12, 13, 16, 17 (for the flank charge), 18, 20 to 24, 26 and 30, and the events.
+- **Sim:** mechanics 1 to 6, 10, 11 (Gondor's breakpoints), 12, 13, 16, 17 (for the flank charge), 18, 20 to 24, 26, 30 and 31, with the item count Sage's rule shares (14), and the events.
 - **Client:** ability and trait text, the shrug flare and pips, the taunted and silenced marks, displacement and throws in playback, long melee's lunge, the log; bots' placement and item roles.
 - **Art:** none new; the long-melee blows checked at game size.
 
@@ -407,12 +420,12 @@ Traits that carry state across rounds, and Bonds (`design.md` section 13), once 
 
 ## Traits still to rethink
 
-A second review of the 18 traits above, on design alone, found these. Hobbit was the first, and is settled (stout hearts), and so is the first item below. The rest are open, worked through with the user in this order; the tables above still show the draft until each is settled.
+A second review of the 18 traits above, on design alone, found these. Hobbit was the first, and is settled (stout hearts), and so are the first two items below. The rest are open, worked through with the user in this order; the tables above still show the draft until each is settled.
 
 1. **Sage, Rider and their shared members.** *Settled:* the flank charge for Rider, feeding the carry for Sage, and Arwen's Evenstar on the allies near her (Target traits). What they were:
    - *Sage:* its mana reached allies within 2 hexes, but Bilbo leaps into the enemy backline and Arwen charges, so on two of its seven it reached no one; it gave mana as Istari does; and Sages filled each other's mana, so a group of them cast faster and faster.
    - *Rider:* a Rider already charged the nearest enemy, where it was walking anyway, and at 2 seconds it was mostly beside its target, so the class came down to bonus damage once a fight; and Arwen, a support, was thrown into the front line.
-2. **Nazgûl.** Only the strongest slow counts, so the aura's slow (30% at 3) cancels the slows in Khamûl's and the Witch-king's own abilities, and any other slow near a Nazgûl. The plan has seven sources of slow, too many of one effect.
+2. **Nazgûl.** *Settled: Hunters of the Ring* (Target traits). It was: only the strongest slow counts, so the aura's slow (30% at 3) cancelled the slows in Khamûl's and the Witch-king's own abilities, and any other slow near a Nazgûl. With seven sources of slow, that was too many of one effect.
 3. **Captain.** Faramir and Uglúk are ranged Captains in the back row, where the lane behind them is empty.
 4. **Isengard.** Its Wound does nothing against a board without healing, the fault Large had, and its damage bonus is generic. It is the natural home for a trait that carries something across rounds (the forges and breeding pits).
 5. **Istari.** Three members and one breakpoint leave little to build towards, and its mana repeats Sage's.
