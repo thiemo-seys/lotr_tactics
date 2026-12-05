@@ -13,8 +13,9 @@ import type { CombatEvent } from '../src/combat/events.js';
 import type { Unit } from '../src/combat/fighters.js';
 import type { ItemId } from '../src/data/items.js';
 import type { UnitId } from '../src/data/units.js';
-import { fromOffset, hexEquals, knockbackPath, mirror, type Hex } from '../src/hex.js';
-import type { Team } from '../src/types.js';
+import { boardIndex, fromOffset, hexEquals, knockbackPath, mirror, type Hex } from '../src/hex.js';
+import { createRng } from '../src/rng.js';
+import type { Star, Team } from '../src/types.js';
 import { castsOf, input, ofType, placed, stepTo } from './helpers.js';
 
 /** A hex by its board (col, row). */
@@ -409,6 +410,26 @@ describe('swap', () => {
     ]);
     expect(ofType(events, 'shrug')).toEqual([]);
     expect(shrugsOf(friend)).toBe(1);
+  });
+  it('never leaves two units on one hex when the ally is displaced before the swap and then charges', () => {
+    // From the determinism audit, with its stream of draws: Sam casts Loyal on Théoden, claiming
+    // Théoden's hex for himself and holding his own for Théoden; Sauron knocks Théoden off his hex; he
+    // casts Forth Eorlingas!, whose charge must not end on the hex claimed for Sam, or after the swap
+    // both stand on it (sim-spec 10.4, Swap, and section 11).
+    const board = (units: readonly (readonly [UnitId, number, number, Star, ...ItemId[]])[]): PlacedUnit[] =>
+      units.map(([unitId, col, row, star, ...items]) => placed(unitId, col, row, star, items));
+    const A = board([['treebeard', 1, 2, 2], ['boromir', 2, 0, 2], ['theoden', 6, 2, 2, 'orcrist'], ['boromir', 0, 2, 2], ['sam', 0, 1, 3], ['balin', 4, 2, 1, 'galadhrim-bow'], ['grishnakh', 0, 3, 1], ['ringwraith', 1, 0, 2], ['theoden', 1, 1, 3]]);
+    const B = board([['sauron', 0, 0, 2], ['grishnakh', 3, 3, 2], ['gandalf', 2, 1, 1, 'kings-banner'], ['sauron', 1, 2, 3, 'miruvor'], ['grishnakh', 5, 3, 2], ['sauron', 3, 2, 2, 'sting'], ['radagast', 0, 1, 2], ['ringwraith', 2, 2, 3]]);
+    const fight = new Fight({ ...input(A, B), seed: 15, stage: 3 });
+    const draws = createRng(15 * 7919 + 13);
+    (fight as unknown as { rng: () => number }).rng = () => draws();
+    const swapped = new Set<number>();
+    for (let tick = 1; tick <= 3000 && !fight.isOver(); tick++) {
+      for (const e of fight.step()) if (e.type === 'displace' && e.kind === 'swap') swapped.add(e.unit);
+      const hexes = fight.state.units.filter((u) => u.alive).map((u) => boardIndex(u.hex));
+      expect(new Set(hexes).size, `tick ${tick}`).toBe(hexes.length);
+    }
+    expect(swapped.size).toBeGreaterThan(0);
   });
 });
 
