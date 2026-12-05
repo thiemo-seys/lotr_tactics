@@ -153,6 +153,22 @@ describe('a new prey', () => {
     expect(ringwraith.target).toBe(haldir.id);
   });
 
+  it('takes the hunt’s amp over from the prey that died', () => {
+    // As above, but Haldir stands next to the Ringwraith too, so his next blows go to Haldir, the
+    // new prey, with the amp of two Nazgûl.
+    const fight = new Fight(input([placed('ringwraith', 3, 3), placed('khamul', 0, 0)], [b('sam', 3, 4, ['blade', 'bow']), b('haldir', 4, 4, ['blade']), b('legolas', 6, 7)]));
+    const [ringwraith, sam, haldir] = [unitOf(fight, 'ringwraith', 'A'), unitOf(fight, 'sam', 'B'), unitOf(fight, 'haldir', 'B')];
+    expect(distance(ringwraith.hex, haldir.hex)).toBe(1);
+    for (const unit of fight.state.units) if (unit !== ringwraith) stunUntil(fight, unit, 200);
+    Object.assign(sam, { health: 1 });
+    const events = stepTo(fight, 150);
+    expect(preyEvents(events).at(-1)).toMatchObject({ tick: 8, unit: haldir.id });
+    const hit = ofType(events, 'damage').find((e) => e.source === ringwraith.id && e.target === haldir.id && e.kind === 'attack')!;
+    expect(hit.tick).toBeGreaterThan(8);
+    const raw = (ringwraith.stats.attackDamage * (hit.crit ? ringwraith.stats.critDamagePct : 100)) / 100;
+    expect(hit.amount).toBe(finalDamage(raw, 'physical', haldir.stats, { ampPct: 20, overtimePct: 100, reductionPct: 0 }));
+  });
+
   it('doesn’t come once the fight is over', () => {
     const fight = new Fight(input([placed('ringwraith', 3, 3), placed('khamul', 0, 0)], [b('sam', 3, 4, ['blade'])]));
     Object.assign(unitOf(fight, 'sam', 'B'), { health: 1 });
@@ -225,6 +241,25 @@ describe('the hunt’s damage', () => {
 });
 
 describe('seeing through the One Ring', () => {
+  it('sees through untargetability only on the One Ring’s bearer: a prey without it is dropped like any enemy', () => {
+    // Gimli, the prey by his items, and Sam both stand next to the Ringwraith; Gimli turns
+    // untargetable for 3 seconds before anyone acts.
+    const hunt = (ring: boolean) => {
+      const fight = new Fight(input([placed('ringwraith', 3, 3), placed('khamul', 0, 0)], [{ ...b('gimli', 3, 4, ['blade', 'bow']), ...(ring ? { ring: 0 } : {}) }, b('sam', 4, 4)]));
+      const [ringwraith, gimli, sam] = [unitOf(fight, 'ringwraith', 'A'), unitOf(fight, 'gimli', 'B'), unitOf(fight, 'sam', 'B')];
+      expect([distance(ringwraith.hex, gimli.hex), distance(ringwraith.hex, sam.hex)]).toEqual([1, 1]);
+      expect(preyEvents(fight.events).map((e) => e.unit)).toEqual([gimli.id]);
+      for (const unit of fight.state.units) if (unit !== ringwraith) stunUntil(fight, unit, 100);
+      fight.applyStatus(gimli.id, gimli.id, { kind: 'untargetable', seconds: 3 });
+      const events = stepTo(fight, 60);
+      const struck = ofType(events, 'attack').filter((e) => e.unit === ringwraith.id).map((e) => fight.state.units[e.target]!.unitId);
+      return [...new Set(struck)];
+    };
+    expect(hunt(false)).toEqual(['sam']);
+    // The same prey bearing the Ring stays in sight.
+    expect(hunt(true)).toEqual(['gimli']);
+  });
+
   it('lets a hunting Nazgûl’s abilities reach the invisible bearer', () => {
     // Black Breath, cast on tick 1, releases on 16 and flies 1 hex: it lands on 19 (sim-spec 10.6).
     const hunt = (partner: UnitId) => {
