@@ -1002,10 +1002,10 @@ export class Fight implements Combat {
   private claimSwap(unit: Unit, plan: CastPlan, ally: Unit | undefined): void {
     if (ally === undefined || ally === unit || ally.large) return;
     const arriveTick = plan.release + dashTicks(distance(unit.hex, ally.hex));
-    const freeTo = [unit, ally];
+    // Each hex is free only to the unit going there, and to the one on it until it leaves (isFreeFor).
     const claims: Claim[] = [
-      { hex: ally.hex, kind: 'swap', caster: unit, freeTo },
-      { hex: unit.hex, kind: 'swap', caster: unit, freeTo },
+      { hex: ally.hex, kind: 'swap', caster: unit, freeTo: [unit] },
+      { hex: unit.hex, kind: 'swap', caster: unit, freeTo: [ally] },
     ];
     this.claims.push(...claims);
     plan.goes.push({ kind: 'swap', dueTick: plan.release, caster: unit, ally, to: ally.hex, back: unit.hex, arriveTick, claims });
@@ -1228,8 +1228,8 @@ export class Fight implements Combat {
   /**
    * A hex on the board is free if no living unit stands on it or has claimed it for a dash or
    * charge still winding up, and no living caster's swap or throw has claimed it for its release
-   * (section 10.4). With `mover`, its own hex and the claims made for it count as free. Callers
-   * check that the hex is on the board.
+   * (section 10.4). With `mover`, its own hex and the claims made for it count as free, and a claimed
+   * hex it stands on stays free to it until it leaves. Callers check that the hex is on the board.
    */
   private isFreeFor(mover: Unit | null): (hex: Hex) => boolean {
     const taken = new Set<number>();
@@ -1239,7 +1239,7 @@ export class Fight implements Combat {
       if (u.claim !== null) taken.add(boardIndex(u.claim));
     }
     for (const c of this.claims) {
-      if (c.caster.alive && (mover === null || !c.freeTo.includes(mover))) taken.add(boardIndex(c.hex));
+      if (c.caster.alive && (mover === null || !(c.freeTo.includes(mover) || hexEquals(mover.hex, c.hex)))) taken.add(boardIndex(c.hex));
     }
     return (hex) => !taken.has(boardIndex(hex));
   }
