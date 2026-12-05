@@ -1128,6 +1128,21 @@ describe('slice A1 marks', () => {
     expect(fx.stacks(13, 'rohan')).toBe(0);
   });
 
+  it('glows no Istari as reached by the ability whose cast gave it growing power', () => {
+    const { p, fx } = rohirrim();
+    stepTo(p, fx, 208);
+    // Gandalf (13) and Saruman (15) gain growing power on 205 and 208, as Gandalf's and Saruman's
+    // abilities go off; only the units those abilities hit glow in their colour.
+    const stacked = p.combat.events.filter((e) => e.type === 'status' && e.trait === 'istari' && e.tick <= 208);
+    expect(stacked.length).toBeGreaterThan(0);
+    for (const e of stacked) {
+      if (e.type !== 'status') continue;
+      const hit = p.combat.events.some((d) => d.type === 'damage' && d.tick === e.tick && d.source === e.source && d.target === e.target);
+      expect(hit).toBe(false);
+      expect(fx.glows.filter((g) => g.unit === e.target && g.start === e.tick && g.size === 1.6)).toEqual([]);
+    }
+  });
+
   it('counts no other buffs for the rest of the fight as stacks, such as the Archer trait’s', () => {
     const { p, fx } = fight('archers', 'rings', 1);
     stepTo(p, fx, 400);
