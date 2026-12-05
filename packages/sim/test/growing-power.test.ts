@@ -41,21 +41,21 @@ describe('growing power', () => {
   });
 
   it('gives every living Istari +12 Ability Power at the release, in action-slot order, and its lob lands with it', () => {
-    // Saruman casts Blasting fire on tick 1: a 0.5 s wind-up, so the release is on 16 and the lob
+    // Saruman casts Fire of Orthanc on tick 1: a 0.5 s wind-up, so the release is on 16 and the lob
     // lands on 39 (sim-spec 10.6). Slots by column: Saruman (3, 0) is 0, Radagast (4, 0) 1.
     const fight = new Fight(input([placed('saruman', 3, 0), placed('radagast', 4, 0)], [b('gimli', 3, 4)]));
     const [saruman, radagast, gimli] = [unitOf(fight, 'saruman', 'A'), unitOf(fight, 'radagast', 'A'), unitOf(fight, 'gimli', 'B')];
     stunUntil(fight, gimli, 100);
     fill(saruman);
     const events = stepTo(fight, 39);
-    expect(castsOf(events).filter((e) => e.unit === saruman.id)).toMatchObject([{ tick: 1, ability: 'Blasting fire', releaseTick: 16 }]);
+    expect(castsOf(events).filter((e) => e.unit === saruman.id)).toMatchObject([{ tick: 1, ability: 'Fire of Orthanc', releaseTick: 16 }]);
     expect(istariStacks(events)).toEqual([
       expect.objectContaining({ tick: 16, target: saruman.id, status: 'buff', stat: 'abilityPower', value: 12, expiresTick: null, trait: 'istari' }),
       expect.objectContaining({ tick: 16, target: radagast.id, status: 'buff', stat: 'abilityPower', value: 12, expiresTick: null, trait: 'istari' }),
     ]);
     // 100 + 20 (Sorcerer, two Sorcerers) + 12.
     expect([saruman.stats.abilityPower, radagast.stats.abilityPower]).toEqual([132, 132]);
-    // Blasting fire, 1.0 D true at cost 5, worked out when it lands: 200 × 2 × 132 / 100 = 528 (sim-spec 10.2).
+    // Fire of Orthanc, 1.0 D true at cost 5, worked out when it lands: 200 × 2 × 132 / 100 = 528 (sim-spec 10.2).
     expect(ofType(events, 'damage').filter((e) => e.source === saruman.id && e.kind === 'ability').map((e) => [e.tick, e.target, e.amount, e.damageType])).toEqual([
       [39, gimli.id, 528, 'true'],
     ]);

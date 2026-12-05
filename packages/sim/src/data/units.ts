@@ -573,7 +573,7 @@ export const UNITS: Readonly<Record<UnitId, UnitDef>> = {
     origin: 'istari',
     classes: ['sorcerer'],
     template: 'caster',
-    ability: { name: 'Blasting fire', windupSeconds: 0.5, delivery: 'lob', steps: [step(area(1, FARTHEST_ENEMY), damage(100, 'true'))] },
+    ability: { name: 'Fire of Orthanc', windupSeconds: 0.5, delivery: 'lob', steps: [step(area(1, FARTHEST_ENEMY), damage(100, 'true'))] },
   },
   gothmog: {
     id: 'gothmog',

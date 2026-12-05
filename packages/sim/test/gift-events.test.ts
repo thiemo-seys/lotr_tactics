@@ -163,7 +163,7 @@ describe('gift events', () => {
       );
     const fights = FIGHT_GIFTS.flatMap((id) => [1, 2, 3].map((seed) => withGifts(input(BOARDS.traits, BOARDS.full, seed), [id])));
     const hashed = hash(fights.map((fight) => hash(withoutGiftEvents(simulateCombat(fight).events))).join(','));
-    expect(hashed).toMatchInlineSnapshot(`"847c2851"`);
+    expect(hashed).toMatchInlineSnapshot(`"c6e33acb"`);
   });
 });
 
