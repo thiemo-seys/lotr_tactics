@@ -3,7 +3,7 @@
 // person's actions back. The HUD, shop bar, panels and dragging are drawn by the modules in play/.
 
 import { ownedUnits } from '@lotr-tactics/sim';
-import type { ServerMessage } from '@lotr-tactics/server';
+import { PROTOCOL_VERSION, type ServerMessage } from '@lotr-tactics/server';
 import { LocalConnection, SocketConnection, savedSeat, socketUrl, type Connection } from './connection.js';
 import { PlayFlow, outcomeText } from './flow.js';
 import { AbilityWatch } from './ability-watch.js';
@@ -47,7 +47,7 @@ const NAME_KEY = 'lotr-tactics-name';
 
 const element = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 fillIcons(document);
-setText(element('version'), `v${__APP_VERSION__}`);
+setText(element('version'), `v${__APP_VERSION__} · protocol ${PROTOCOL_VERSION}`);
 // Fingers' taps, long presses, drags and the camera (game-spec section 12, Phones and tablets).
 initTouch();
 initTooltips(tipCard);

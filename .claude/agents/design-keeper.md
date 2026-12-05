@@ -30,6 +30,7 @@ You look after the project's documents:
 4. A default that a spec sets but `design.md` doesn't belongs in that spec's "Defaults set by this spec" table.
 5. Check that the Status section of `CLAUDE.md` still describes what's built.
 6. Check that changed doc text uses terms as `docs/glossary.md` defines them, and that a new term, or a new meaning for one, has been added to it.
+7. Check that a change someone would notice in the game has its line under the unreleased version in `CHANGELOG.md`, and that one that changes the protocol, as `PROTOCOL-CHANGELOG.md` defines it, raised `PROTOCOL_VERSION` and has its line there.
 
 ## Finding contradictions
 
@@ -47,6 +48,7 @@ Read the docs side by side for the area you were given. Look for:
   - a stale section reference;
   - an out-of-date Status line;
   - a glossary entry for a term the docs already use one way, or a stale section reference in the glossary.
+  - a missing changelog line, or a missing protocol version raise, for a change already made.
 - **Don't make new decisions.** Code and docs can disagree outside the change being checked. When it isn't clear which side is intended, report it instead of picking one.
 - **Write like the docs already do:**
   - short, plain sentences;

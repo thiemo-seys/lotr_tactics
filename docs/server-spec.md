@@ -185,6 +185,8 @@ type PublicPlayer = Omit<PlayerView, 'shop' | 'shopLocked' | 'xp' | 'giftOffer' 
 
 JSON text messages over one WebSocket.
 
+The protocol has a version of its own, `PROTOCOL_VERSION` in `protocol.ts`, separate from the game's version, and shown beside it on the menu (section 10, Menu). It goes up by one with each change that a client and a server built from either side of it would disagree on: the messages and the types they carry, but also content ids, fights (the client replays each fight from its input) and which actions the game allows. `PROTOCOL-CHANGELOG.md` lists what counts and each version's changes. Nothing checks the version yet.
+
 **Client to server**
 
 ```ts
@@ -253,7 +255,7 @@ The play page (`game-spec.md` section 12) talks to a `Connection`. The connectio
   - Play against bots, the main button;
   - Create lobby;
   - Join, with a code field;
-  - the game's version at the bottom, such as `v0.1.0`: the `version` in the root `package.json`, set by hand and built into the client.
+  - the game's version and the protocol version at the bottom, such as `v0.1.0 · protocol 1`: the `version` in the root `package.json`, set by hand when a version is released (`CHANGELOG.md`), and `PROTOCOL_VERSION` (section 8), both built into the client.
 - **Links:**
   - `play.html#seed=7` starts an offline game with that seed straight away, as before.
   - `play.html#lobby=CODE` opens the menu with the code filled in.
