@@ -6,13 +6,13 @@ All numbers here are *(placeholder)*, written as `design.md` writes them: abilit
 
 ## Status
 
-- [ ] The traits are rethought one by one with the user (Traits still to rethink): Hobbit (stout hearts), Rider (the flank charge), Sage (feeding the carry), Nazgûl (Hunters of the Ring) and Captain (its file) are settled; Isengard is next.
+- [ ] The traits are rethought one by one with the user (Traits still to rethink): Hobbit (stout hearts), Rider (the flank charge), Sage (feeding the carry), Nazgûl (Hunters of the Ring), Captain (its file) and Isengard (the breeding pits) are settled; Istari and Dwarf are next.
 - [ ] The user answers the open questions at the end; those on Captain, Sage, stout hearts and the flank charge are settled.
 - [ ] Slice A: the existing 36 units, with no new models: templates and ranges, the trait rewrites that need no new units, cost moves, changed abilities and the building blocks they need.
 - [ ] Slice B: the evil side: Isengard and Mordor, the Sage class, and Gríma, Shagrat, the Mouth of Sauron and the Olog-hai.
 - [ ] Slice C: the cost gaps: Glóin, Alatar, Bandobras Took and Arwen.
 - [ ] Slice D: Shelob.
-- [ ] Later, once the roster has settled: traits that carry something across rounds, and Bonds (`design.md` section 13).
+- [ ] Later, once the roster has settled: more traits that carry something across rounds (Isengard's pits are the first; a Dwarf forge is a candidate), and Bonds (`design.md` section 13).
 
 ---
 
@@ -27,7 +27,7 @@ Each problem the review found, and how the plan answers it.
 5. **Repeated verbs.** Self and ally shields go from 8 to 1 (Galadriel's), stuns from 8 to 4 (Beregond, Bilbo, Gandalf, Shelob), and the abilities gain knockback, pull, swap, throw, taunt, execute, mana drain, silence, cheat death (Grace), anti-heal (Wounded), poison, true damage, a damage-dealt debuff (Despair) and scaling within a fight. Heals go from 1 unit to 4.
 6. **Large is dead text in PvP.** The Dwarf trait's bonus is against enemies with more max Health than the Dwarf, which every fight has, and Large gains a rule of its own: Large units can't be displaced. Two new units (the Olog-hai and Shelob) are Large.
 7. **A thin evil side.** 16 of 45 units serve the Shadow (Isengard 5, Mordor 7, Nazgûl 3, Sauron), 17 with Gollum: 38%, from 11 of 36.
-8. **Traits only act in the fight.** Unchanged here: traits with state across rounds, and Bonds, come after the roster settles (Status, Later).
+8. **Traits only act in the fight.** Isengard's breeding pits carry stacks from round to round, the first trait to build across a game; more such traits, and Bonds, come after the roster settles (Status, Later).
 9. **Too much moves at combat start; Captains lift the wrong units.** Burglars keep their leap at combat start, and Riders now charge 2 seconds into the fight, at the farthest enemy within 3 hexes, so the openings come in two beats and reach two depths: the Burglars the back line, the Riders the second. Captains lift the allies in their file, the band of hexes straight in front of and behind them: a front-line Captain lifts the carries behind it, a back-row Captain the frontliners ahead of it. Ability dashes (Grishnákh, the Witch-king) already come with their first casts, after both. Elven Rope and the Horn of Helm Hammerhand are stuns, not movement, and stay at combat start.
 10. **Low trait density.** 102 trait memberships over 45 units, 2.27 a unit, from 2.06, with 12 units of three traits (from 2), through the new Sage class and more two-class units.
 
@@ -47,7 +47,7 @@ Each problem the review found, and how the plan answers it.
 | Gondor | 4 | 2/3 | All front-row allies gain +20 / +40 Armor and Magic Resist | **Changed:** breakpoints 2/4 become 2/3 |
 | Rohan | 5 | 2/4 | Each time a Rohan unit falls, the other Rohan units gain +10% / +25% Attack Speed (stacks) | Unchanged |
 | Istari | 3 | 2 | Istari gain +5 mana once per second | **Changed:** Saruman leaves for Isengard and Alatar joins; one breakpoint, 2 |
-| Isengard | 5 | 2/4 | Isengard units deal +10% / +20% damage, and enemies they damage are **Wounded** for 3 seconds: they receive 40% less healing | **New** |
+| Isengard | 5 | 2/4 | **The breeding pits:** each round your fight starts with Isengard active, the pits gain 1 / 2 stacks, which you keep for the rest of the game. While the trait is active, Isengard units deal +1% damage and have +15 Health for each stack | **New** |
 | Mordor | 7 | 2/4/6 | 1 / 2 / 4 Orc grunts spawn at combat start; grunts get stronger each stage | **Changed:** the Orc origin renamed; Isengard's four leave, four new units join |
 | Nazgûl | 3 | 2/3 | **Hunters of the Ring:** at combat start the Nazgûl mark their **prey**: the enemy bearing the One Ring, or else the enemy holding the most items. Nazgûl go for the prey and deal it +20% / +40% damage, +40% / +80% if it bears the One Ring, and they see through the Ring's invisibility | **Changed:** the hunt replaces the slow aura (no spare; see below) |
 | Ent (unique) | 1 | 1 | Treebeard is Large and regenerates 2% max Health per second | Unchanged |
@@ -57,7 +57,11 @@ Each problem the review found, and how the plan answers it.
 
 - **Orc grunts belong to Mordor.** The trait's grunts and Gothmog's are Mordor's rank and file (Gothmog's at the Pelennor). The summon keeps its name and stats and takes the Mordor origin. Isengard gets no grunts: its effect is its own.
 - **Isengard is not the Dark Lord's.** Saruman sought the Ring for himself and his Uruk-hai served the White Hand, not the Eye, so Sauron's bonus reaches Mordor and the Nazgûl but not Isengard. It also keeps Sauron from being the one 5-cost every evil board wants: an Isengard board and a Mordor board play differently and pay for different things.
-- **Isengard's Wound** is fire and industry against growing things: it answers healers (Elrond, Aragorn, Sam, Arwen's Grace, Vilya, Glamdring, Gollum) and the Ent's regeneration, so Saruman against Treebeard is a counter on the board as in the books.
+- **The breeding pits** (chosen by the user). Saruman breeds his army round by round, so Isengard is the first trait that builds across a game: start it early and keep feeding it, or come to it late and weak. An earlier draft gave Isengard a damage amp and a **Wound** (less healing received), but the Wound did nothing against a board without healing, the fault Large had, and the amp was generic. The Wound stays on Shelob's poison; making items, the other candidate for a trait that builds across rounds, is kept for the Dwarves (Traits still to rethink).
+  - **Stacks** belong to the player, not to units. At the start of each round's fight, the player's own and not a ghost of their board, the pits gain 1 stack with 2 Isengard counted (crests included) or 2 stacks with 4, before the fight, so the first fight with Isengard already has its stack. PvE fights count.
+  - **They are never lost,** but act only while the trait is active, so selling into another comp pauses the pits rather than emptying them. A ghost of the player's board fights with the player's stacks.
+  - **Shown:** the trait tracker shows the stacks on the Isengard trait, the player's and, on another player's board, theirs, so others can watch an army grow.
+  - The numbers (1 / 2 stacks a round, +1% damage and +15 Health a stack, no cap) are placeholders; a cap is the balance analyst's call.
 
 **Hunters of the Ring** (chosen by the user, over *dread*, which would have cut the mana of enemies near a Nazgûl and been no fun to play against). The aura's slow, 30% at 3, cancelled the slows in Khamûl's and the Witch-king's own abilities, since only the strongest slow counts; the hunt cancels nothing, and slows fall from seven sources to five. It is the Nine seeking the Ring, and it answers the biggest choice a player makes, which unit carries the items, with a threat they can read before the fight and play around: spread the items, give a decoy the most, or guard the carry with a taunt or a Hobbit's stout heart.
 
@@ -219,9 +223,9 @@ The last column says what changed from `design.md` section 5: **new**, **unchang
 
 - **Shields** on the caster or its allies: Galadriel only, from 8. The Guardian trait, items and Gifts still shield.
 - **Stuns:** Beregond, Bilbo, Gandalf and Shelob, from 8, so an interrupt still has its stunners at 1, 3, 5 and 5 cost.
-- **Heals:** Elrond, Sam, Aragorn and Arwen, from Elrond alone, with Gollum's healing from damage. Isengard's Wound and Shelob's poison answer them.
-- **New verbs:** knockback (Bandobras, Théoden, Sauron), pull (the Olog-hai), swap (Sam), throw (Treebeard), taunt (Boromir), execute (Grishnákh), mana drain (Gríma), silence (the Ringwraith), cheat death (Arwen's Grace), anti-heal (Isengard, Shelob), poison (Shelob), true damage (Glóin, Saruman, Shelob), a damage debuff (the Mouth's Despair), and scaling within a fight (Gimli, Shagrat).
-- **Cross-board counters**, kept and added: Éowyn against Nazgûl, the Witch-king's passive, the Ring of the Nine and the Eye's Nazgûl as before; Merry's Barrow-blade against Nazgûl; Frodo's Sting against Mordor and Isengard; Isengard's Wound against healers and the Ent; Dwarves against bigger foes; the Mouth's Despair and the Ringwraith's silence against carries; Gríma's drain against casters; displacement against everything but Large units.
+- **Heals:** Elrond, Sam, Aragorn and Arwen, from Elrond alone, with Gollum's healing from damage. Shelob's poisoned Wound answers them.
+- **New verbs:** knockback (Bandobras, Théoden, Sauron), pull (the Olog-hai), swap (Sam), throw (Treebeard), taunt (Boromir), execute (Grishnákh), mana drain (Gríma), silence (the Ringwraith), cheat death (Arwen's Grace), anti-heal (Shelob), poison (Shelob), true damage (Glóin, Saruman, Shelob), a damage debuff (the Mouth's Despair), and scaling within a fight (Gimli, Shagrat).
+- **Cross-board counters**, kept and added: Éowyn against Nazgûl, the Witch-king's passive, the Ring of the Nine and the Eye's Nazgûl as before; Merry's Barrow-blade against Nazgûl; Frodo's Sting against Mordor and Isengard; Shelob's Wound against healers; Dwarves against bigger foes; the Mouth's Despair and the Ringwraith's silence against carries; Gríma's drain against casters; displacement against everything but Large units.
 
 ---
 
@@ -262,8 +266,8 @@ Everything the plan needs from the sim, one line each. None of it draws from the
 **Traits**
 
 6. **Stout hearts** (Hobbit): at tick 0 each Hobbit gets the trait's count of shrugs. When an enemy's stun, silence, taunt or displacement would take hold on it, one shrug is spent instead and the effect doesn't take hold; the rest of that ability's step still lands. Immunities come first and spend nothing: stun immunity (Miruvor, Bred for war) and Large against displacement. An ally's effect (Sam's swap) is never shrugged. Each shrug emits a `shrug` event. It replaces the Hobbit targeting rule (`sim-spec.md` section 8), and shrugs whichever control effects are built: stuns and the slice A ones (mechanics 18, 20, 21, 23 and 26) at first, pulls with slice B.
-7. **Wounded** status: healing received is cut by a percent; only the strongest applies, and a new one refreshes it.
-8. Isengard: a damage amp, and every damage an Isengard unit deals Wounds the target.
+7. **Wounded** status (Shelob's poison): healing received is cut by a percent; only the strongest applies, and a new one refreshes it.
+8. Isengard, the breeding pits: the stacks are game state on the player (`game/player.ts`), raised at the start of the round's fight while the trait is active (`game-spec.md` section 9.4) and passed into the fight with the team, as its Gifts are, a ghost carrying its owner's; in the fight, Isengard units get the stacks' damage amp and max Health while the trait is active. The trait tracker's counts (`teamTraitCounts`) gain the stacks.
 9. The Orc origin becomes `mordor`, the grunts' origin with it, and the Dark Lord amp asks for Mordor or Nazgûl.
 10. Dwarf: the amp is against targets with more max Health than the Dwarf, the same test as the Black Arrow's, in place of Large.
 11. Gondor's and Istari's breakpoints. *(data only)*
@@ -365,13 +369,13 @@ Shelob is the costliest: a new rig kind and clips (the Watcher's `'large-creatur
 - Against a Nazgûl board, guard the unit that would be prey; not giving the One Ring to a unit when the next opponent has Nazgûl is a later refinement.
 - Placement by template and Range instead of class: melee templates at the front, Range 3 and 4 at the back, melee Captains in front of their carries, ranged Captains behind their frontliners, each in the file it should lead.
 - Item roles by template: the attacker is the strongest unit that isn't a Tank, Caster or Support; Staffs go to the strongest Caster or Support.
-- Focus traits include Isengard, Mordor and Sage.
+- Focus traits include Isengard, Mordor and Sage; Isengard is worth more the earlier a bot starts it, and its stacks argue for keeping it.
 
 **Unit pool and shop** (`design.md` section 8): with copies per cost unchanged (22, 20, 17, 10, 9), the pool grows from 587 to 702 copies. The note under Unit pool becomes: with 9 units per cost tier (TFT has about 13), a specific unit appears in the shop about 1.4 times as often as in TFT, from about twice. Whether copies per unit change is for the balance analyst.
 
 **`design.md`:** section 2 (the roster's size: 45 units), section 4 (traits, members, the Large rule), section 5 (units, Ability timing, Stat templates: a template per unit), section 7 (Targeting: the Hobbit rule goes; Statuses: control effects and stout hearts; Attacks: long melee; abilities' building blocks), and section 13: Larger roster is done once slice D lands, and Bonds and traits with state across rounds stay parked.
 
-**Specs:** `sim-spec.md` sections 2, 6.2, 7.1 to 7.5, 8, 9, 9.1, 10.3 to 10.6, 12.1, 12.3, 12.6 and 15; `game-spec.md` sections 9.10, 11 and 12 (the trait tracker); `viewer-spec.md` sections 4 and 5. `server-spec.md` needs nothing: no new information is hidden from any player.
+**Specs:** `sim-spec.md` sections 2, 6.2, 7.1 to 7.5, 8, 9, 9.1, 10.3 to 10.6, 12.1, 12.3, 12.6 and 15; `game-spec.md` sections 5 (the pits' stacks on a player), 9.4, 9.10, 11 and 12 (the trait tracker); `viewer-spec.md` sections 4 and 5. `server-spec.md` needs only a line: the pits' stacks are a player field everyone sees, which `PublicPlayer` passes on as it is.
 
 **Glossary,** when each slice lands:
 
@@ -395,8 +399,8 @@ Each slice is a working game: `pnpm check` passes, the docs match, and a balance
 ### Slice B: the evil side
 
 - **`design.md`:** Isengard (Saruman, Lurtz, Uglúk, Sharku, Gríma), Mordor for Orc (with Shagrat, the Mouth of Sauron and the Olog-hai), the Dark Lord's new wording, Istari at one breakpoint with Gandalf and Radagast until Alatar comes, Uglúk as Archer and Captain, and the Sage class (Gríma, Bilbo, Elrond, the Mouth, Galadriel, Saruman: 6 until Arwen, so no spare for one slice). The Isengard, Mordor and Sage crests.
-- **Sim:** mechanics 7 to 9, 11 (Istari's breakpoint), 14, 15, 19, 25 and 29.
-- **Client:** the Isengard, Mordor and Sage icons and text, Wounded and Despair marks, the livery.
+- **Sim:** mechanics 8, 9, 11 (Istari's breakpoint), 14, 15, 19, 25 and 29.
+- **Client:** the Isengard, Mordor and Sage icons and text, the pits' stacks on the trait tracker, the Despair mark, the livery.
 - **Art:** Gríma, Shagrat, the Mouth of Sauron, the Olog-hai; Uglúk's bow. Tiers: 8, 8, 7, 9, 8.
 
 ### Slice C: the cost gaps
@@ -409,8 +413,8 @@ Each slice is a working game: `pnpm check` passes, the docs match, and a balance
 ### Slice D: Shelob
 
 - **`design.md`:** Shelob; Mordor reaches its spare and Burglar its 5-cost; `design.md` section 13's Larger roster is done.
-- **Sim:** mechanic 28 (poison).
-- **Client:** the poison mark.
+- **Sim:** mechanics 7 (Wounded) and 28 (poison).
+- **Client:** the poison and Wounded marks.
 - **Art:** Shelob's new rig kind and clips. Tiers: 9 at every cost.
 
 ### Later
@@ -421,16 +425,16 @@ Traits that carry state across rounds, and Bonds (`design.md` section 13), once 
 
 ## Traits still to rethink
 
-A second review of the 18 traits above, on design alone, found these. Hobbit was the first, and is settled (stout hearts), and so are the first three items below. The rest are open, worked through with the user in this order; the tables above still show the draft until each is settled.
+A second review of the 18 traits above, on design alone, found these. Hobbit was the first, and is settled (stout hearts), and so are the first four items below. The rest are open, worked through with the user in this order; the tables above still show the draft until each is settled.
 
 1. **Sage, Rider and their shared members.** *Settled:* the flank charge for Rider, feeding the carry for Sage, and Arwen's Evenstar on the allies near her (Target traits). What they were:
    - *Sage:* its mana reached allies within 2 hexes, but Bilbo leaps into the enemy backline and Arwen charges, so on two of its seven it reached no one; it gave mana as Istari does; and Sages filled each other's mana, so a group of them cast faster and faster.
    - *Rider:* a Rider already charged the nearest enemy, where it was walking anyway, and at 2 seconds it was mostly beside its target, so the class came down to bonus damage once a fight; and Arwen, a support, was thrown into the front line.
 2. **Nazgûl.** *Settled: Hunters of the Ring* (Target traits). It was: only the strongest slow counts, so the aura's slow (30% at 3) cancelled the slows in Khamûl's and the Witch-king's own abilities, and any other slow near a Nazgûl. With seven sources of slow, that was too many of one effect.
 3. **Captain.** *Settled: the file* (Target traits). It was: Faramir and Uglúk are ranged Captains in the back row, where the lane behind them was empty.
-4. **Isengard.** Its Wound does nothing against a board without healing, the fault Large had, and its damage bonus is generic. It is the natural home for a trait that carries something across rounds (the forges and breeding pits).
+4. **Isengard.** *Settled: the breeding pits* (Target traits). It was: its Wound did nothing against a board without healing, the fault Large had, and its damage bonus was generic.
 5. **Istari.** Three members and one breakpoint leave little to build towards, and its mana repeats Sage's.
-6. **Dwarf.** Damage against enemies with more max Health than the Dwarf shrinks as Dwarves gain stars, and is hard to read in a fight.
+6. **Dwarf.** Damage against enemies with more max Health than the Dwarf shrinks as Dwarves gain stars, and is hard to read in a fight. A forge that makes items across rounds (Erebor, the Seven) is the idea set aside for it.
 7. **Rohan.** It acts only as Rohan units die, and then for the few left; in a fight it is winning, it does nothing.
 
 Elf, Gondor, Mordor, Ent, Dark Lord, Guardian, Archer, Burglar and Sorcerer are sound as they are. Gondor's effect is the Shield Wall Gift's, and Mordor's grunts don't strengthen its units, both minor.
@@ -450,7 +454,7 @@ Elf, Gondor, Mordor, Ent, Dark Lord, Guardian, Archer, Burglar and Sorcerer are 
 2. **The Sage class.** Options:
    - *add Sage* (this plan): density 2.27 and a support class for the new Support template, at the cost of an 18th trait, an icon and a crest;
    - *no seventh class*: its seven members keep their other traits, density about 2.13, with fewer bridges between comps;
-   - *Sage with another effect*, such as stronger heals and shields: simpler, but heals are what Isengard's Wound counters.
+   - *Sage with another effect*, such as stronger heals and shields: simpler, but heals are what Shelob's Wound counters.
 
    *Chosen by the user:* add Sage, with its mana feeding the carry (Target traits).
 3. **What stout hearts shrug off.** *Chosen: stout hearts, by the user.* Still open is which effects count. Options:
