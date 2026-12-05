@@ -40,7 +40,10 @@ These are not in `design.md` yet. They were chosen to remove ambiguity and can b
 | Action order | Units act one at a time in action-slot order; each tick, the seeded generator picks which team goes first within each action slot |
 | Movement | 15 ticks per hex; position updates at the start of the move |
 | Projectiles | Ranged attacks and projectile abilities; 12 hexes per second, following their target |
-| Melee blows | Land 7 ticks (0.22 s) after the attack fires, if the attacker is alive and the target still targetable and in range |
+| Blows | Land 7 ticks (0.22 s) after the attack fires, if the attacker is alive and the target still targetable and in range |
+| Flank charge | The charge is the Rider's whole act, even at full mana; a Rider that can't choose a target waits and charges at a later act (section 12.3) |
+| Growing power | Comes at the release, after the effects that land then and Athelas, so the cast's own strikes don't have it (section 12.3) |
+| A trait acting for both teams at once | Where a rule acts for both teams at once (the tide of battle, the prey at tick 0), team A's units first, each team in action-slot order |
 | Mana from damage taken | 6% of post-reduction damage taken, rounded down, max 15 per hit |
 | Casting | Targets and areas are locked at the cast; effects land after the ability's wind-up (0.35–0.6 s), or later if they travel (section 10.6); the caster is busy until its part is done, plus 3 ticks (0.1 s) of recovery |
 | Lobs | Lobbed abilities land 23 ticks (0.75 s) after they leave, whatever the distance |
@@ -68,7 +71,7 @@ These are not in `design.md` yet. They were chosen to remove ambiguity and can b
 ```
 packages/sim/
   src/
-    hex.ts            coordinates, distance, neighbours, lines, cones, mirroring
+    hex.ts            coordinates, distance, neighbours, lines, cones, files, mirroring
     rng.ts            seeded random generator
     types.ts          shared types such as Team and Star
     data/
@@ -169,6 +172,17 @@ Use axial (q, r) internally for maths:
 
 As a result, a board fighting its own mirror image behaves identically on both sides.
 
+### File
+
+A Captain lifts the allies in its **file** (section 12.3): the hexes in front of its hex and behind it, in its team's own perspective and across the whole board, whose centres are no more than half a hex to its left or right.
+
+- **In axial coordinates,** hex `h` is in the file of hex `c` if `h.r ≠ c.r` and `|2 × (h.q − c.q) + (h.r − c.r)| ≤ 1`, and `h` is on the board.
+- So one row away the file is the two hexes ahead or behind, two rows away the one hex straight ahead or behind, three rows away the two beyond that, and so on: a band one or two hexes wide that zigzags. In team A's perspective the forward neighbour directions are `(0, +1)` and `(−1, +1)` and the back ones `(0, −1)` and `(+1, −1)`; a hex `k` rows away is in the file if a path of `k` of them leads to it, using the leftward and rightward one equally often, or one of them once more.
+- A front-row Captain's file is 5 hexes on its own half, and runs on into the enemy's.
+- The hex itself isn't in its file, nor is any other hex in its row.
+- The condition is unchanged by the 180° turn that maps team B's perspective onto the board (`dq` and `dr` both change sign), so team B's files are mirrors of team A's. Work it out in the acting team's perspective all the same, as every geometric choice is.
+- `hex.ts` gives it, as `inFile(c, h)`.
+
 ### Tie-break order
 
 When candidates tie, prefer in this order:
@@ -195,25 +209,25 @@ When candidates tie, prefer in this order:
 
 Tick 0 only sets up the fight; units start acting at tick 1.
 
-1. Create units with derived stats (section 7), including static trait, item and Gift bonuses, and Gift mana. After the `spawn` events, a `gift` event for each Gift that gave the team's units stats or mana, team A's first, each team's in the order of its Gifts (section 12.5).
+1. Create units with derived stats (section 7), including static trait, item and Gift bonuses, and Gift mana, and give each Hobbit its shrugs (section 12.3, Stout hearts). After the `spawn` events, a `gift` event for each Gift that gave the team's units stats or mana, team A's first, each team's in the order of its Gifts (section 12.5).
 2. **Gondor:** front-row bonus for allies in their team's row 3.
 3. **Guardian:** shields.
 4. **Gifts, items and the Ring at combat start**, unit by unit in action-slot order, team A's first, after a `gift` event for each team's Light of Valinor, team A's first: the team's Light of Valinor shield, then the unit's Star of Elendil and Nenya shields, King's Banner buffs and Miruvor stun immunity, in the order it holds them, then the Ring's invisibility on its bearer (sections 12.4 to 12.7).
 5. **Orc:** spawn grunts, team A's first. Then **the Eye's Nazgûl**, if the other team bears the Ring (section 12.6).
-6. **Burglar:** leaps, in action order. Each sets off at once and lands later (section 12.3).
-7. **Rider:** charges, in action order. Each sets off at once, and its bonus damage lands when it arrives (section 12.3).
+6. **Nazgûl:** each team with the trait active chooses its prey, team A's first, each with a `prey` event (section 12.3, Hunters of the Ring).
+7. **Burglar:** leaps, in action order. Each sets off at once and lands later (section 12.3).
 8. **Elven Rope:** stuns, in action order.
 9. **Horn of Helm Hammerhand:** stuns every enemy, team A's Horn first, each Horn's `gift` event before its stuns (section 12.5).
-10. **Nazgûl, the Phial of Galadriel and Narya:** set the slow and the Magic Resist reduction on enemies within their radius, and Narya's Attack Speed on allies within its radius (sections 12.3, 12.4 and 12.7).
+10. **The Phial of Galadriel and Narya:** set the Magic Resist reduction on enemies within their radius, and Narya's Attack Speed on allies within its radius (sections 12.4 and 12.7).
 
-Tick 0 takes one number from the generator to pick the first team for the leaps, charges and Elven Rope stuns (section 6.3), whether or not anyone leaps or charges.
+Tick 0 takes one number from the generator to pick the first team for the leaps and Elven Rope stuns (section 6.3), whether or not anyone leaps. The Riders' flank charges no longer come at tick 0 (section 12.3), but the draw stays, so a fight without Riders takes the same numbers as before.
 
 ### 6.3 Action order
 
 - Each unit has an **action slot** (`slot`): its rank within its team.
   - Initial units are ranked by own-perspective row (front first), then by column.
   - Summons get the next free action slot when they spawn.
-- Each tick, before anything else, the seeded generator picks the team that goes first within each action slot: team A if `rng() < 0.5`, otherwise team B. Units then act sorted by action slot, with the first team's unit before the other team's. Tick 0's leaps and charges use the same rule.
+- Each tick, before anything else, the seeded generator picks the team that goes first within each action slot: team A if `rng() < 0.5`, otherwise team B. Units then act sorted by action slot, with the first team's unit before the other team's. Tick 0's leaps use the same rule.
   - Why not a fixed alternation: units with the same attack speed attack on ticks of the same parity (a 50-tick cooldown fires on ticks 1, 51, 101, …), so the same team would always strike first. With team B first on odd ticks, B won 68% of mirrored 1 v 1 duels and 88% of mirrored archer fights.
 - Each unit also has a unique numeric `id` for identity and events. Ids are given in creation order: team A's starting units by action slot, then team B's, then summons as they spawn.
 
@@ -221,14 +235,15 @@ Tick 0 takes one number from the generator to pick the first team for the leaps,
 
 First, pick the team that goes first this tick (section 6.3). Then:
 
-1. **Expire** statuses and shields whose `expiresTick` is the current tick; on each full second of overtime, recompute every living unit's stats for its Attack Speed (section 6.1); then update the Nazgûl slow, the Phial of Galadriel's Magic Resist reduction and Narya's Attack Speed from the units' current hexes (sections 12.3, 12.4 and 12.7).
-2. **Resolve the queue:** everything due this tick, ordered by due tick, then by creation order: melee blows and projectiles (section 9), abilities' landings, dashes setting off and arriving, charges reaching each hex, Athelas and delayed steps (section 10.6), and Rider charge damage (section 12.3).
-3. **Every second**, on ticks 30, 60, 90, …: Istari mana, Ent, Elven Cloak and Hands of the King healing, Dragon-helm damage, and Nenya and Vilya when theirs are due (sections 12.3 to 12.5 and 12.7).
+1. **Expire** statuses and shields whose `expiresTick` is the current tick; on each full second of overtime, recompute every living unit's stats for its Attack Speed (section 6.1); then update the Phial of Galadriel's Magic Resist reduction and Narya's Attack Speed from the units' current hexes (sections 12.4 and 12.7).
+2. **Resolve the queue:** everything due this tick, ordered by due tick, then by creation order: blows and projectiles (section 9), abilities' landings, dashes setting off and arriving, charges reaching each hex, Athelas, growing power and delayed steps (section 10.6), and flank charge damage (section 12.3).
+3. **Every second**, on ticks 30, 60, 90, …: Ent, Elven Cloak and Hands of the King healing, Dragon-helm damage, and Nenya and Vilya when theirs are due (sections 12.3 to 12.5 and 12.7).
 4. **Act:** each living unit in action order. A unit that is stunned or busy (moving, winding up or recovering from a cast, dashing or recovering from a dash) does nothing. Otherwise:
-   1. If mana ≥ max mana: cast its ability (section 10).
-   2. Else make sure it has a target (section 8).
-   3. If the target is in range: basic attack when its cooldown is up (section 9).
-   4. Else: move one hex (section 11).
+   1. If it is a Rider whose flank charge is due (from tick 60, section 12.3): the flank charge, and nothing else this act.
+   2. If mana ≥ max mana: cast its ability (section 10).
+   3. Else make sure it has a target (section 8).
+   4. If the target is in range: basic attack when its cooldown is up (section 9).
+   5. Else: move one hex (section 11).
 5. **End check:** after every death, check whether a team has no living units left (section 13).
 
 ---
@@ -247,8 +262,9 @@ Each definition holds:
 
 - id, display name, cost
 - origin and classes
-- template: the role of its first class
-- `large` flag: Treebeard and Sauron. Large units take up one hex like every other unit.
+- `template`: its stat template (section 7.2), named by the unit, as `design.md` section 5's unit tables give it. The classes don't choose it.
+- `range`: optional, the unit's own Range, from 1 to 4, in place of its template's (`design.md` section 5: 3 for Pippin and Radagast, 2 for Éomer, Treebeard and Sauron)
+- `large` flag: Treebeard and Sauron. Large units take up one hex like every other unit. No fight rule reads it.
 - optional stat tweaks, for the per-unit ±10% from `design.md` (none are set yet)
 - ability
 
@@ -256,13 +272,17 @@ Each definition holds:
 
 1★ values for a 1-cost unit:
 
-| Template | Classes | Health | Attack Damage | Attack Speed | Range | Armor | Magic Resist | Mana start / max |
+| Template | Health | Attack Damage | Attack Speed | Range | Armor | Magic Resist | Mana start / max | Attacks with |
 |---|---|---|---|---|---|---|---|---|
-| Tank | Guardian | 650 | 45 | 0.60 | 1 | 40 | 40 | 30 / 90 |
-| Fighter | Rider, Captain | 600 | 55 | 0.70 | 1 | 30 | 30 | 0 / 60 |
-| Skirmisher | Burglar | 500 | 55 | 0.80 | 1 | 20 | 20 | 0 / 50 |
-| Archer | Archer | 450 | 46 | 0.75 | 4 | 15 | 15 | 0 / 60 |
-| Caster | Sorcerer | 450 | 35 | 0.65 | 4 | 15 | 15 | 20 / 70 |
+| Tank | 650 | 45 | 0.60 | 1 | 40 | 40 | 30 / 90 | blows |
+| Bruiser | 700 | 55 | 0.65 | 1 | 30 | 30 | 10 / 80 | blows |
+| Fighter | 600 | 55 | 0.70 | 1 | 30 | 30 | 0 / 60 | blows |
+| Skirmisher | 500 | 55 | 0.80 | 1 | 20 | 20 | 0 / 50 | blows |
+| Archer | 450 | 46 | 0.75 | 4 | 15 | 15 | 0 / 60 | projectiles |
+| Caster | 450 | 35 | 0.65 | 4 | 15 | 15 | 20 / 70 | projectiles |
+| Support | 500 | 35 | 0.60 | 3 | 20 | 20 | 40 / 80 | projectiles |
+
+- Tank, Bruiser, Fighter and Skirmisher are the **melee templates**: their units strike with blows whatever their Range (section 9). Archer, Caster and Support are the **ranged templates**: their units fire projectiles.
 
 Every unit also has Ability Power 100, Crit Chance 25%, Crit Damage 140% and Dodge 0%.
 
@@ -271,7 +291,8 @@ Every unit also has Ability Power 100, Crit Chance 25%, Crit Damage 140% and Dod
 - **Health and Attack Damage:** template × (1 + 0.15 × (cost − 1)) × 1.8^(star − 1). Round to whole numbers.
   - Compute 1.8^(star − 1) as a lookup `[1, 1.8, 3.24]`, not with `Math.pow`.
 - **Armor and Magic Resist:** template + 5 × (cost − 1).
-- **Attack Speed, Range and Mana:** taken from the template unchanged.
+- **Attack Speed and Mana:** taken from the template unchanged.
+- **Range:** the unit's own `range` if it has one, otherwise the template's.
 - Apply stat tweaks last, before rounding.
 
 ### 7.4 Final stats with modifiers
@@ -305,9 +326,10 @@ Grunts don't count toward traits and don't count as survivors for player damage.
 PvE monsters (`data/monsters.ts`, from `game-spec.md` section 9.8) can be placed like units:
 
 - They have no origin or classes, so they have no traits, don't count toward traits, and get no trait bonuses. They do get statuses, and other units' damage amps and damage reductions apply to them as usual.
-- They are always 1★. Their stats are given directly, not from a template, and their ability values scale like a unit of their listed cost.
+- They are always 1★. Their stats are given directly, not from a template, and their ability values scale like a unit of their listed cost. That cost only scales their abilities: they have no shop cost, and no other rule reads it, the Nazgûl's prey included (section 12.3).
+- Their basic attacks are blows at Range 1 and projectiles at Range 2 or more (section 9).
 - A monster can grow by a percent of Health and Attack Damage for each stage after a given one (the Balrog).
-- Some are Large, so Dwarves deal bonus damage to them.
+- Some are Large (`design.md` section 4).
 - They count as survivors for player damage, as 1★ units.
 - Their abilities (`game-spec.md` section 9.8) have a wind-up and delivery like units' (section 10.6), in `data/monsters.ts`:
 
@@ -324,24 +346,26 @@ PvE monsters (`data/monsters.ts`, from `game-spec.md` section 9.8) can be placed
 
 ### Choosing a target
 
-- **Default:** the nearest targetable enemy by hex distance, with the tie-break from section 5.
-- **Burglars**, while their team's Burglar trait is active: the farthest targetable enemy, with the same tie-break.
-- **Hobbit rule**, while the Hobbits' team has the Hobbit trait active:
-  - While choosing, enemies skip any Hobbit that currently has a non-Hobbit ally next to it. Any living ally counts, including summons and untargetable units.
-  - If every candidate would be skipped, ignore the rule.
-- Without their trait, Burglars and Hobbits follow the default rules.
+The first of these that applies:
+
+- **The Eye's Nazgûl** targets the One Ring's bearer while it lives, and a bearer in Betrayal chooses no enemy target in its first 3 seconds (section 12.6).
+- **Nazgûl**, while their team's Nazgûl trait is active: their team's prey (section 12.3, Hunters of the Ring), if it is targetable to them. This comes ahead of the Burglar rule, so a Nazgûl Burglar's leap at tick 0 goes to the prey.
+- **Burglars**, while their team's Burglar trait is active: the farthest targetable enemy, with the tie-break from section 5.
+- **Default:** the nearest targetable enemy by hex distance, with the same tie-break.
+
+Without their trait, Nazgûl and Burglars follow the default rule. "Targetable" is from the chooser's side (section 9): to a Nazgûl hunting it, the One Ring's bearer is targetable while it is invisible (section 12.3).
 
 ### Keeping a target
 
-A unit keeps its target until the target dies or becomes untargetable.
+A unit keeps its target until the target dies or becomes untargetable. So a Nazgûl that has a target other than the prey keeps it; once the prey dies, those that targeted it choose again, and take the new prey.
 
 ### Unreachable targets
 
-If a unit can't find a path to any hex within range of its target, it switches to the target it would choose (by the rules above) among the enemies it can reach: those already in range, and those with a path to a hex in range. If the new target is in range, the unit doesn't move this tick. If it can't reach any enemy, it waits and tries again next tick.
+If a unit can't find a path to any hex within range of its target, it switches to the target it would choose (by the rules above) among the enemies it can reach: those already in range, and those with a path to a hex in range. If the new target is in range, the unit doesn't move this tick. If it can't reach any enemy, it waits and tries again next tick. So a Nazgûl goes for the prey only if it can reach it: if it can't, it switches to the target the Burglar or default rule gives among the enemies it can reach.
 
-### Abilities
+### Abilities and the flank charge
 
-Abilities that dash to a specific enemy (Grishnákh, the Witch-king) make that enemy the caster's new target, at the cast.
+Abilities that dash to a specific enemy (Grishnákh, the Witch-king) make that enemy the caster's new target, at the cast. A Rider's flank charge makes the enemy it charges the Rider's target (section 12.3).
 
 ---
 
@@ -357,13 +381,14 @@ Abilities that dash to a specific enemy (Grishnákh, the Witch-king) make that e
   - Archers gain a stack (section 12), and so does a Grond holder (section 12.4). The cooldown after that attack already counts them.
   - A holder of the Bow of the Galadhrim fires extra attacks at other enemies (section 12.4).
   - Nothing else happens yet: dodge, crit, damage and on-hit effects wait for the hit (below).
-- **Melee (Range 1):** a blow, which lands at `hitTick = now + Math.round(0.22 × 30)` = `now + 7` (`ATTACKS.meleeHitSeconds`), as the swing connects.
+- **Blows or projectiles:** a unit on a melee template (section 7.2) strikes with blows whatever its Range, so one with Range 2 strikes from 2 hexes (**long melee**: Éomer, Treebeard and Sauron); a unit on a ranged template fires projectiles. Monsters (section 7.6) and summons have no template: they strike with blows at Range 1 and fire projectiles at Range 2 or more. *Melee* and *ranged* below mean the unit that strikes with blows and the one that fires projectiles.
+- **Melee:** a blow, which lands at `hitTick = now + Math.round(0.22 × 30)` = `now + 7` (`ATTACKS.meleeHitSeconds`), as the swing connects.
   - It lands only if, at that tick, the attacker is alive, the target is alive and targetable, and the target is within the attacker's Range of its hex (hexes as claimed, section 11). Otherwise it is wasted and emits nothing.
-  - "Targetable" is from the attacker's side: an ally the One Ring's bearer attacks in Betrayal is always targetable to it, and the Eye's Nazgûl's blows at the bearer land through its invisibility (section 12.6).
+  - "Targetable" is from the attacker's side: an ally the One Ring's bearer attacks in Betrayal is always targetable to it, and the blows of the Eye's Nazgûl (section 12.6) and of the Nazgûl hunting the bearer (section 12.3) land on the bearer through its invisibility.
   - The swing doesn't hold the attacker: it isn't busy, and may cast or move before the blow lands, as a ranged attacker may after it shoots.
-- **Ranged (Range ≥ 2):**
+- **Ranged:**
   - Fires a projectile that resolves at `now + ceil(distance × 30 / 12)`.
-  - If the target is dead or untargetable on arrival, the projectile is wasted.
+  - If the target is dead or untargetable to the attacker on arrival, the projectile is wasted.
   - If the attacker has died, the projectile still lands, using the attacker's stats as they were when it died.
 - A blow or projectile resolves through the queue (section 6.4, step 2), and the hit is worked out then, with the attacker's stats at that tick.
 
@@ -382,7 +407,7 @@ The same pipeline is used for attacks, abilities, and trait and item damage.
 ```
 raw        = attack: AttackDamage × (crit ? CritDamage : 1)
              ability: value (section 10.2, already includes Ability Power) × ability-specific multiplier (e.g. Éowyn ×2 vs Nazgûl)
-             trait (Rider charge): flat value
+             trait (the flank charge): flat value
              item: the item's value (section 12.4)
 amplified  = raw × (1 + sum of damage amps) × overtime
 reduced    = physical: amplified × 100 / (100 + Armor)
@@ -393,9 +418,9 @@ final      = Math.round(reduced × (1 − target's damage reductions)), at least
 
 - **Damage amps** add together:
   - the One Ring's Corruption, on its bearer
-  - Captain adjacency
+  - Captain, for a source in a Captain's file (section 12.3)
   - Dark Lord
-  - Dwarf against a Large target
+  - Hunters of the Ring, for a Nazgûl source against its team's prey (section 12.3)
   - Black Arrow, against a target with more max Health than the source
   - The Last Alliance and The Fellowship, for the source's team
 - **Overtime** = 1 + 0.1 × floor((tick − 900) / 30) during overtime, otherwise 1 (section 6.1).
@@ -406,7 +431,7 @@ final      = Math.round(reduced × (1 − target's damage reductions)), at least
   - Nobody gains mana from any source while casting: from the cast tick until the caster is ready again (section 10.6).
 - **Death:** at Health ≤ 0 the unit dies immediately.
   - Its hex is freed.
-  - Emit `death` and run on-death hooks: Rohan, then Andúril for the source (section 12.4).
+  - Emit `death` and run on-death hooks: the tide of battle (section 12.3), then Andúril for the source (section 12.4), then a kill buff of the ability step that killed it (Gimli's, section 10.3), then, if the unit was a prey, the next prey (section 12.3).
 - **After the damage**, if the fight isn't over:
   - a target that is still alive checks its Orcrist and Herugrim (section 12.4);
   - a source holding Glamdring heals (section 12.4).
@@ -424,7 +449,7 @@ final      = Math.round(reduced × (1 − target's damage reductions)), at least
 
 ### 10.1 Casting
 
-- Mana is always a whole number: start and max values, +10 per attack, damage mana rounded down (section 9.1) and Istari mana in whole amounts (section 12.3).
+- Mana is always a whole number: start and max values, +10 per attack and damage mana rounded down (section 9.1).
 - Mana is capped at max mana; anything beyond is lost.
 - **When mana ≥ max:** when it acts, a unit that isn't stunned or busy casts, even if its target is out of range.
   - Mana resets to 0, the ability's targets and areas are chosen and locked, and a `cast` event is emitted.
@@ -465,10 +490,11 @@ Model abilities as data: a list of **ability steps** (*steps* for short in secti
 - `lowestHealthEnemy`: lowest current Health
 - `highestHealthEnemy`: highest current Health
 - `nearestEnemies(n)`
+- `farthestEnemyWithin(r)`: the farthest enemy within `r` hexes of the caster. No ability uses it yet; the flank charge does (section 12.3)
 - `nearestAlly`: excludes self
 - `lowestHealthPctAllies(n)`
 - `allAllies`
-- `alliesWithin(r, origin?)`: includes self; with an origin, only allies of that origin (Gothmog)
+- `alliesWithin(r, origin?)`: includes self; with an origin, only allies of that origin (Gothmog's Orcs, Balin's Dwarves)
 - `adjacentAllies`
 - `adjacentEnemies`
 - `enemiesWithin(r)`: around self
@@ -481,11 +507,11 @@ Model abilities as data: a list of **ability steps** (*steps* for short in secti
 How selectors pick:
 
 - **Unit and hex selectors.** Selectors pick at the cast, and lock what they pick until the step lands (section 10.6):
-  - **unit selectors** lock units: `self`, `target`, `farthestEnemy`, `lowestHealthEnemy`, `highestHealthEnemy`, `nearestEnemies`, `nearestAlly`, `lowestHealthPctAllies`, `allAllies` and `bounce` (the whole chain);
+  - **unit selectors** lock units: `self`, `target`, `farthestEnemy`, `farthestEnemyWithin`, `lowestHealthEnemy`, `highestHealthEnemy`, `nearestEnemies`, `nearestAlly`, `lowestHealthPctAllies`, `allAllies` and `bounce` (the whole chain);
   - **hex selectors** lock the hexes on the board that they cover, and reach the units standing on them when the step lands: `area`, `line`, `cone`, `enemiesWithin`, `adjacentEnemies`, `alliesWithin` and `adjacentAllies`.
-- Enemy selectors only consider targetable enemies, so untargetable units are never hit by enemy abilities. The Hobbit rule and Burglar targeting (section 8) only apply when a unit chooses its target, so they affect `target` but no other selector.
+- Enemy selectors only consider enemies targetable to the caster, so untargetable units are never hit by enemy abilities, apart from the One Ring's bearer by the Nazgûl hunting it (section 12.3). The Nazgûl's prey and Burglar targeting (section 8) only apply when a unit chooses its target, so they affect `target` but no other selector.
 - **Ties:**
-  - `farthestEnemy`, `nearestEnemies` and `nearestAlly`: the section 5 tie-break in the caster's perspective.
+  - `farthestEnemy`, `farthestEnemyWithin`, `nearestEnemies` and `nearestAlly`: the section 5 tie-break in the caster's perspective.
   - `lowestHealthEnemy` and `highestHealthEnemy`: the enemy nearer the caster, then the section 5 tie-break.
   - `lowestHealthPctAllies` includes the caster and compares Health / max Health exactly; ties go to the ally nearer the caster, then the section 5 tie-break.
   - `bounce`: the enemy nearer the last one hit, then the section 5 tie-break.
@@ -495,13 +521,15 @@ How selectors pick:
 
 A step applies each effect in turn to every selected unit before the next effect, skipping units that have died. With timing (section 10.6), "every selected unit" is every unit the step reaches on the tick it lands; a step that reaches units on several ticks, such as a bounce, a piercing arrow or a charge, applies its effects in turn on each of those ticks.
 
-- `damage(mult, type, hits = 1, canCrit = false)`: each hit runs the damage pipeline (section 9.1) and emits its own `damage` event, and with `canCrit` rolls its own crit. A crit against a Mithril Shirt holder deals normal damage. The hits come 3 ticks apart (section 10.6, Multi-hit) and stop if the target dies.
+- `damage(mult, type, hits = 1, canCrit = false, bonusVs?, killBuff?)`: each hit runs the damage pipeline (section 9.1) and emits its own `damage` event, and with `canCrit` rolls its own crit. A crit against a Mithril Shirt holder deals normal damage. The hits come 3 ticks apart (section 10.6, Multi-hit) and stop if the target dies.
+  - `bonusVs(origins, pct)`: against a target of any of the listed origins, the raw damage is multiplied by `pct`% (section 9.1): Éowyn's 200 against Nazgûl, Frodo's 150 against Orcs. A Ring of the Nine's bearer counts as a Nazgûl (section 12.7), and Orc grunts are Orcs (section 7.5).
+  - `killBuff(stat, amount)`: each unit the step's damage kills gives the caster a buff of `amount` to `stat` for the rest of the fight, as the unit dies (section 9.1, Death), with a `status` event with `expiresTick` null: Gimli's +15% Attack Damage. Kills by anything else, the caster's basic attacks included, don't count.
 - `stun(s)`
 - `slow(pct, s)`: reduces Attack Speed
 - `shield(mult, s = 4)`
 - `heal(mult)` and `healFromDamage(pct)`: capped at max Health (section 9.2). `healFromDamage` heals the caster `pct`% of each hit's damage as that hit lands, including any part shields absorbed (section 10.6, Multi-hit).
 - `buff(stat, amount, s)`
-- `reduce(stats, pct, s)`: lowers Armor and/or Magic Resist
+- `reduce(stats, pct, s, bonusVs?)`: lowers Armor and/or Magic Resist. With `bonusVs(origins, pct)`, a target of any of those origins gets that percent instead: Merry's 60 against a Nazgûl
 - `untargetable(s)`
 - `stunImmune(s)`
 - `dashAdjacentTo(unit)`: the step's later effects, and the ability's later steps, land when the dash arrives (sections 10.4 and 10.6)
@@ -550,7 +578,7 @@ All of these are computed in the caster's perspective (section 5).
 - If nothing is free, the caster stays.
 - Ties go to the hex closer to the caster, then the section 5 tie-break. The caster's own hex counts as free, so a caster already next to the unit stays.
 
-**Dashes** (abilities' dashes and charges, and the Burglar leaps and Rider charges at tick 0, section 12.3):
+**Dashes** (abilities' dashes and charges, the Burglar leaps at tick 0 and the Riders' flank charges, section 12.3):
 - The destination is chosen and **claimed** at once: from then on it isn't free to any other unit, for moving, dashing or summoning. A dash from an ability is chosen at the cast and sets off at the end of the wind-up; the caster stays on its own hex until then (section 10.6).
 - When the dash sets off, the unit's hex becomes the destination and its old hex is freed, as when a move starts (section 11).
 - It arrives `ceil(distance × 30 / 6)` ticks later: 5 ticks per hex, at `MOVEMENT.dashHexesPerSecond` (6).
@@ -570,35 +598,35 @@ The same numbers as `design.md` section 5, written as selectors and effects. Win
 | Unit | Wind-up | Delivery | Steps |
 |---|---|---|---|
 | **Sam** | 0.4 s | strike | `self` and `nearestAlly`: shield 0.6 S |
-| **Merry** | 0.4 s | strike | `target`: damage 1.0 D physical; reduce Armor and Magic Resist by 30% for 4s |
+| **Merry** | 0.4 s | strike | `target`: damage 1.0 D physical; reduce Armor and Magic Resist by 30% for 4s, `bonusVs(nazgul, 60)` |
 | **Pippin** | 0.4 s | projectile | `bounce(3, 3)` from target: damage 0.7 D physical each |
 | **Beregond** | 0.4 s | strike | `target`: damage 1.0 D physical; stun 1s |
-| **Háma** | 0.4 s | strike | `self`: shield 0.8 S; +30 Armor for 5s |
+| **Háma** | 0.4 s | strike | `self`: +40 Armor for 5s; `target`: damage 0.8 D physical |
 | **Grishnákh** | 0.35 s | strike, dash | `lowestHealthEnemy`: dash next to it; damage 1.4 D physical |
 | **Sharku** | 0.4 s | strike | `target`: damage 1.0 D physical; slow 30% for 3s |
 | **Gorbag** | 0.4 s | projectile | `target`: damage 0.4 D physical × 3 hits |
-| **Frodo** | 0.4 s | strike | `self`: untargetable 2s; after 2s, `target`: damage 1.3 D physical |
+| **Frodo** | 0.4 s | strike | `self`: untargetable 2s; after 2s, `target`: damage 1.5 D physical, `bonusVs(orc, 150)` |
 | **Haldir** | 0.4 s | projectile | `nearestEnemies(3)`: damage 0.7 D physical each |
 | **Faramir** | 0.4 s | projectile | `farthestEnemy`: damage 1.5 D physical |
 | **Gamling** | 0.4 s | strike | `alliesWithin(2)`: +30% Attack Speed for 4s |
-| **Balin** | 0.4 s | strike | `self` and `adjacentAllies`: shield 0.6 S each |
+| **Balin** | 0.4 s | strike | `target`: damage 1.0 D physical; Dwarf-origin `alliesWithin(2)`: +30% Attack Speed for 4s |
 | **Lurtz** | 0.4 s | projectile | `line(edge)` through target: damage 1.0 D physical to each enemy |
 | **Radagast** | 0.5 s | lob | `area(1)` around target: damage 0.8 D magic; slow 25% for 3s |
 | **Ringwraith** | 0.5 s | projectile | `target`: damage 1.2 D magic; stun 1.5s |
 | **Bilbo** | 0.4 s | strike | `target`: stun 2s; damage 1.0 D physical |
 | **Gollum** | 0.4 s | strike | `target`: damage 0.4 D physical × 3 hits; heal self for 50% of the damage dealt |
-| **Gimli** | 0.4 s | strike | `adjacentEnemies`: damage 0.9 D physical; `self`: shield 0.6 S |
+| **Gimli** | 0.4 s | strike | `adjacentEnemies`: damage 0.9 D physical, `killBuff(attackDamage, +15%)` |
 | **Boromir** | 0.4 s | strike | `alliesWithin(2)`: +25 Armor and Magic Resist for 5s; `self`: shield 1.0 S |
 | **Éomer** | 0.4 s | strike | `line(4)` through target: damage 1.0 D physical |
-| **Éowyn** | 0.4 s | strike | `self`: shield 0.6 S; `target`: damage 1.2 D physical, ×2 against Nazgûl-origin targets |
+| **Éowyn** | 0.4 s | strike | `target`: damage 1.3 D physical, `bonusVs(nazgul, 200)`; `self`: +30 Armor and Magic Resist for 4s |
 | **Uglúk** | 0.4 s | strike | `self`: shield 1.0 S; stun immunity for 4s |
 | **Khamûl** | 0.35 s | strike, charge | `dashThroughLine(3)`: damage 0.9 D magic; slow 25% for 3s |
 | **Legolas** | 0.4 s | projectile | `target`: damage 0.3 D physical × 5 hits; each hit can crit |
 | **Elrond** | 0.5 s | strike | `lowestHealthPctAllies(2)`: heal 1.0 H; +30 Magic Resist for 4s |
-| **Aragorn** | 0.4 s | strike | `target`: damage 1.3 D physical; `alliesWithin(2)`: +25% Attack Damage for 4s |
+| **Aragorn** | 0.4 s | strike | `target`: damage 1.4 D physical; `lowestHealthPctAllies(2)`: heal 0.6 H |
 | **Théoden** | 0.35 s | strike, charge | `dashThroughLine(3)`: damage 1.0 D physical; stun 1s |
-| **Dáin** | 0.4 s | strike | `adjacentEnemies`: damage 0.9 D physical; stun 1.5s |
-| **Saruman** | 0.5 s | lob | `area(1)` around `farthestEnemy`: damage 1.2 D magic |
+| **Dáin** | 0.4 s | strike | `adjacentEnemies`: damage 0.9 D physical; slow 40% for 3s |
+| **Saruman** | 0.5 s | lob | `area(1)` around `farthestEnemy`: damage 1.0 D true (Blasting fire) |
 | **Gothmog** | 0.4 s | strike | `summon(orc-grunt, 2)` (placement in section 10.3); Orc-origin `alliesWithin(2)`: +25% Attack Damage for 5s |
 | **Gandalf** | 0.6 s | strike | `area(2)` around target: damage 1.0 D magic; stun 2s |
 | **Galadriel** | 0.6 s | strike | `allAllies`: shield 0.5 S; `enemiesWithin(3)`: damage 0.8 D magic |
@@ -626,38 +654,38 @@ A test checks these tick counts, since they are what `Math.round` gives on the d
 1. Mana resets to 0.
 2. Each step that isn't delayed selects in turn, and what it selects is locked: units for unit selectors, hexes for hex selectors (section 10.3). A dash or charge chooses and claims its destination (section 10.4), and the steps after it measure from that hex, as if the caster stood there: the Witch-king's `adjacentEnemies` are the hexes round where he will land.
 3. The `cast` event is emitted, with what each step locked and when it lands (section 14), then the `dash` event of any dash or charge.
-4. The landings go into the queue (section 6.4, step 2), after the cast's setting off and leaving: first the dash's or charge's departure and each projectile's or lob's leaving, each of which happens only if the caster is alive when it resolves; then the steps' landings in step order, and within a step in the selection's order (for a charge, hex by hex from the caster); then Athelas, then any delayed steps. So entries due on one tick resolve in that order.
+4. The landings go into the queue (section 6.4, step 2), after the cast's setting off and leaving: first the dash's or charge's departure and each projectile's or lob's leaving, each of which happens only if the caster is alive when it resolves; then the steps' landings in step order, and within a step in the selection's order (for a charge, hex by hex from the caster); then Athelas, then growing power (section 12.3), then any delayed steps. So entries due on one tick resolve in that order.
 
 **During the wind-up** the caster is busy and stays on its hex.
 - A stun that takes hold in the wind-up interrupts the cast (Interrupts below).
 - If the caster dies before the release, the ability does nothing more: nothing lands, no dash or charge sets off and its claim is freed, Athelas doesn't heal and delayed steps don't run. The mana stays spent.
 
 **Interrupts.** A cast on tick `t` is **interrupted** by a stun that takes hold on its caster on any tick from `t` to `t + W − 1`, the ticks of the wind-up.
-- **Takes hold:** the stun is put on the caster, with its `status` event. A stun that stun immunity blocks (section 12.1), from Miruvor, Uglúk's Bred for war or anything else, emits nothing and interrupts nothing. A unit is never stunned as it starts a wind-up, since a stunned unit doesn't cast, so any stun that lands in a wind-up and isn't blocked takes hold.
+- **Takes hold:** the stun is put on the caster, with its `status` event. A stun that stun immunity blocks (section 12.1), from Miruvor, Uglúk's Bred for war or anything else, emits nothing and interrupts nothing, and nor does one a Hobbit's stout heart shrugs off (section 12.3), which emits its `shrug` event. A unit is never stunned as it starts a wind-up, since a stunned unit doesn't cast, so any stun that lands in a wind-up and isn't blocked takes hold.
 - **The release tick** isn't in the wind-up. A stun that lands on `t + W` doesn't interrupt the cast, whether it resolves before or after the release in that tick's queue: the ability goes off, and the stun holds the caster once it is ready, as below. So whether a cast is interrupted depends only on ticks, never on the order within one.
 - In practice the first such tick is `t + 1`: stuns land through the queue or at tick 0, never in the act step in which a unit casts (section 6.4).
 - **What an interrupt does,** at once as the stun takes hold, before the stunning step's next effect or the next entry in the queue:
   1. The `interrupt` event is emitted, right after the stun's `status` event (section 14).
   2. The caster's mana goes back to its max mana, what it spent at the cast. This is not a mana gain, so the rule of no mana while casting doesn't stop it.
-  3. Everything of the cast still in the queue is dropped: the dash's or charge's departure, the projectiles and lobs leaving, every landing, Athelas and the delayed steps. All of it is due on the release or later, so none of it is due on the tick of the interrupt. Nothing of it happens, and it emits no more events. The crit rolls its landings would have made (Flurry's, Sting's) are never made, as for a caster that dies in its wind-up; the interrupt itself takes nothing from the generator.
+  3. Everything of the cast still in the queue is dropped: the dash's or charge's departure, the projectiles and lobs leaving, every landing, Athelas, growing power and the delayed steps. All of it is due on the release or later, so none of it is due on the tick of the interrupt. Nothing of it happens, and it emits no more events. The crit rolls its landings would have made (Flurry's, Sting's) are never made, as for a caster that dies in its wind-up; the interrupt itself takes nothing from the generator.
   4. Its locks lapse, and the destination its dash or charge claimed is free again from then on (section 10.4), so another unit can move onto it later that tick. The caster stays on its own hex.
   5. The caster is no longer busy or casting from that tick, so the stun alone holds it. The `cast` event's `releaseTick`, `readyTick` and `aims`, and the `dash` event of its dash or charge, no longer hold.
-  6. It keeps its target, including one its ability made its target at the cast (section 8, Abilities), and its attack cooldown is unchanged.
-- **While stunned,** the caster is at full mana. What it would gain, from damage taken or the Istari trait, is lost to the cap (section 10.1), as for any unit at full mana.
+  6. It keeps its target, including one its ability made its target at the cast (section 8, Abilities and the flank charge), and its attack cooldown is unchanged.
+- **While stunned,** the caster is at full mana. What it would gain, from damage taken, is lost to the cap (section 10.1), as for any unit at full mana.
 - **When the stun ends,** on its `expiresTick`, the caster casts at its first act, as any unit at full mana that isn't stunned or busy does (section 10.1): a new cast with its own wind-up, which chooses and locks afresh from where things then stand, and its own `cast` event. A stun that takes hold in that wind-up interrupts it too; each interrupt costs the caster only the time it spent winding up.
 - **Several stuns:** the first that takes hold interrupts the cast. Later ones on the stunned caster extend the stun only if they last longer (section 12.1) and interrupt nothing more, as there is no cast left to interrupt.
 - **Not interrupted:**
   - anything from the release on: a dash or charge under way and what lands when it arrives or reaches each hex, the later hits of a multi-hit step, delayed steps (Frodo's strike), and projectiles and lobs that have left. A stun still stops the caster acting once it is ready, as any stun does;
-  - Rider charges and Burglar leaps at tick 0, which aren't casts and have no wind-up (section 12.3);
+  - Burglar leaps at tick 0 and the Riders' flank charges, which aren't casts and have no wind-up (section 12.3);
   - basic attacks: a melee blow already swung still lands (section 9).
-- **Counting casts:** a cast counts as one only once it goes off at its release. An interrupted cast triggers nothing that comes after a cast (Athelas, section 12.4), and anything that counts casts counts only those that went off. Nothing in the game counts casts today.
+- **Counting casts:** a cast counts as one only once it goes off at its release. An interrupted cast triggers nothing that comes after a cast (Athelas, section 12.4), and anything that counts casts counts only those that went off. Growing power counts them (section 12.3).
 - **With a death:** if the step that would stun the caster kills it first, the stun skips it (section 10.3), so the cast isn't interrupted: the caster died in its wind-up, and its mana stays spent, as above. A caster that is interrupted and then dies is simply dead.
 
 **Example:** Gandalf casts You shall not pass on tick 200. His wind-up is 18 ticks, so the release would be on 218. Beregond's Shield bash lands on him on 210, stunning him until 240: the `status` event, then `interrupt`, both on 210. Gandalf's mana is full again, nothing of the cast lands, and he isn't busy. On 240 the stun ends and he casts again, choosing his target and area afresh, and releases on 258, unless he is stunned again before then. Had the bash landed on 218, his ability would have gone off that tick and the stun would have held him from his ready tick, 221, to 248.
 
 **When a step lands**, its damage, heals, shields and statuses are worked out on that tick, from the caster's stats and the target's then (or the caster's as they were when it died, for a projectile or lob in flight), with that tick's overtime; shields and statuses last from that tick. Sting's crit rolls are made then. The step reaches:
-- a **locked unit** if it is still alive and, for an enemy, still targetable, wherever it now stands; otherwise that unit is missed. A locked ally doesn't need to be targetable. Abilities don't check range, as before.
-- on a **locked hex**, the units of the step's side standing on it then: targetable enemies for enemy selectors, living allies for ally selectors (and only Orcs for Gothmog's). A unit stands on the hex it has claimed (section 11), so one in the middle of a move stands on its destination. A unit that has moved out of the hexes is missed, and one that has moved in is reached.
+- a **locked unit** if it is still alive and, for an enemy, still targetable to the caster, wherever it now stands; otherwise that unit is missed. A locked ally doesn't need to be targetable. Abilities don't check range, as before.
+- on a **locked hex**, the units of the step's side standing on it then: enemies targetable to the caster for enemy selectors, living allies for ally selectors (and only allies of the origin for Gothmog's and Balin's). A unit stands on the hex it has claimed (section 11), so one in the middle of a move stands on its destination. A unit that has moved out of the hexes is missed, and one that has moved in is reached.
 - each unit at most once per step, even if it moves on into a later hex of a line or charge.
 
 **Deliveries**
@@ -695,7 +723,9 @@ A test checks these tick counts, since they are what `Math.round` gives on the d
 
 **Athelas** heals at the release, after the effects that land then, and not if the caster died during the wind-up or its cast was interrupted (section 12.4).
 
-**Busy and mana:** the caster is busy from the cast until it is ready, or until it is interrupted. It gains no mana from any source on ticks `t` to `ready − 1`, the Istari trait's included (section 12.3), or for an interrupted cast to the tick it is interrupted. The attack cooldown is unchanged.
+**Growing power** acts at the release, after Athelas, and not if the caster died during the wind-up or its cast was interrupted (section 12.3).
+
+**Busy and mana:** the caster is busy from the cast until it is ready, or until it is interrupted. It gains no mana from any source on ticks `t` to `ready − 1`, or for an interrupted cast to the tick it is interrupted. The attack cooldown is unchanged.
 
 **Example:** Théoden casts on tick 100, with an enemy on the second hex of his line and the third hex free. He locks the 3 line hexes and claims the third. His wind-up is 11 ticks, so on tick 111 he sets off and his hex becomes the third; the charge reaches the first hex on tick 116, the second on 121 (striking and stunning the enemy there, if it is still on it), and the third on 126, when he arrives. He is ready on tick 129.
 
@@ -721,13 +751,13 @@ A test checks these tick counts, since they are what `Math.round` gives on the d
 
 | Status | Rule |
 |---|---|
-| Stun | No moving, attacking or casting. A new stun extends the current one only if it lasts longer. A stun that takes hold during a wind-up interrupts the cast: nothing of it happens and its mana goes back to max (section 10.6, Interrupts). A move already in progress completes, and so does an ability that has gone off at its release: a dash or charge, later hits, delayed steps, and projectiles and lobs in flight, with all that lands from them (section 10.6). A melee blow already swung still lands (section 9). |
-| Stun immunity | New stuns are ignored, so they interrupt no wind-up either; a stun already in place runs its course. A new one extends the current one only if it lasts longer. |
+| Stun | No moving, attacking or casting. A new stun extends the current one only if it lasts longer. A Hobbit with shrugs left shrugs it off instead (section 12.3, Stout hearts). A stun that takes hold during a wind-up interrupts the cast: nothing of it happens and its mana goes back to max (section 10.6, Interrupts). A move already in progress completes, and so does an ability that has gone off at its release: a dash or charge, later hits, delayed steps, and projectiles and lobs in flight, with all that lands from them (section 10.6). A melee blow already swung still lands (section 9). |
+| Stun immunity | New stuns are ignored, so they interrupt no wind-up either; a stun already in place runs its course. It comes before a Hobbit's stout heart, so a stun it blocks spends no shrug. A new one extends the current one only if it lasts longer. |
 | Slow | Only the strongest active slow applies. |
 | Armor / Magic Resist reduction | Only the strongest active reduction per stat applies. |
 | Buff | Buffs add together; each has its own duration. |
 | Shield | Separate instances, each with its own amount and expiry. Damage takes the earliest-expiring shield first, then the oldest (section 9.1). |
-| Untargetable | Can't be chosen as a target. Enemies currently targeting it drop it at once and choose again when they next act. While it lasts, projectiles and melee blows at it are wasted, and enemy abilities that locked it miss it (sections 9 and 10.6), apart from the Eye's Nazgûl's blows at the Ring's bearer (section 12.6). A new one extends the current one only if it lasts longer. |
+| Untargetable | Can't be chosen as a target. Enemies currently targeting it drop it at once and choose again when they next act. While it lasts, projectiles and melee blows at it are wasted, and enemy abilities that locked it miss it (sections 9 and 10.6). The One Ring's bearer is the exception: to the Eye's Nazgûl (section 12.6) and the Nazgûl hunting it (section 12.3) it stays targetable. A new one extends the current one only if it lasts longer. |
 
 - **Timing:** a status applied on tick `t` for `s` seconds has `expiresTick = t + Math.round(s × 30)` and is removed at the start of that tick (section 6.4, step 1). A unit stunned for 1 s on tick 10 acts again on tick 40. A status or shield from an ability is applied when the ability lands on the unit, not at the cast (section 10.6).
 - **Stats** are recomputed whenever a buff, slow, or Armor or Magic Resist reduction starts or ends (section 7.4). An attack's cooldown uses the Attack Speed at the moment it fires.
@@ -749,22 +779,71 @@ Numbers are from `design.md` section 4. Where a trait lists several values, they
 
 | Trait | When | Behaviour |
 |---|---|---|
-| Hobbit | Tick 0; targeting | Hobbits gain flat max Health and start at full Health. The targeting rule is in section 8. |
+| Hobbit | Tick 0; stuns | Hobbits gain flat max Health and start at full Health, and get the trait level's shrugs (Stout hearts below). |
 | Elf | Static | Elves gain Attack Speed %; at 4, also +20% Dodge. |
-| Dwarf | Static; damage | Dwarves gain flat Armor and a damage amp against Large targets. |
+| Dwarf | Static | Dwarves gain flat Armor. The forge of Erebor acts outside the fight (`game-spec.md` sections 9.4 and 9.9); the sim does nothing for it. |
 | Gondor | Tick 0 | All allies placed in their team's row 3, Gondor or not, gain flat Armor and Magic Resist for the whole fight. Summons don't. |
-| Rohan | On death | When a non-summon Rohan unit dies, every other living Rohan ally gains a permanent Attack Speed % buff (stacks). Right after the `death` event, each buff emits a `status` event with `expiresTick` null. |
-| Istari | Every 30 ticks | Istari gain the trait's mana per second in one go, on ticks 30, 60, 90, …, in action order. A unit that is casting on that tick gets none: from its cast tick until it is ready again, wind-up and recovery included (section 10.6). |
+| Rohan | On death | The tide of battle (below). |
+| Istari | At a release | Growing power (below). |
 | Orc | Tick 0 | Spawn 1 / 2 / 4 grunts. Spread them round-robin across Orc units in action-slot order, each on a free hex next to that Orc on its own half. Otherwise use the nearest free hex on its own half. |
-| Nazgûl | Continuous | Enemies within 2 hexes of any living Nazgûl are slowed. It doesn't stack with itself; the strongest-slow rule applies. It is updated at the start of each tick (section 6.4, step 1) and at the end of tick 0, emits no events, and shows in the unit's stats. |
-| Ent | Every 30 ticks | Treebeard heals 2% of max Health, in action order with the Istari. He is Large. |
+| Nazgûl | Tick 0; targeting; damage | Hunters of the Ring (below). |
+| Ent | Every 30 ticks | Treebeard heals 2% of max Health, in action order. He is Large. |
 | Dark Lord | Damage | Allies with Orc or Nazgûl origin, including grunts, get a +15% damage amp. Sauron is Large. |
 | Guardian | Tick 0 | Guardians gain a shield that lasts 8 seconds. |
 | Archer | On attack | Each basic attack an Archer fires gives it an Attack Speed % stack for the rest of the fight, up to 15 stacks. Each stack emits a `status` event with `expiresTick` null. |
-| Rider | Tick 0 | Each Rider picks its target (section 8, so the nearest enemy) and dashes next to it (section 10.4), with no wind-up: it claims its destination and sets off at tick 0, its hex becoming the destination at once, and arrives `5 × distance` ticks later. If the destination is next to the target, the bonus physical damage lands when it arrives, through the queue, on that target if it is still alive and targetable, wherever it now stands, and if the Rider is still alive, since one that dies on the way never arrives; a Rider already next to its target doesn't move and deals it at once, at tick 0. This trait damage can't crit or be dodged. A stun doesn't stop the charge or its damage. The Rider is busy until it arrives plus 3 ticks (`MOVEMENT.dashRecoverySeconds`, 0.1 s), even if it couldn't move. |
-| Burglar | Tick 0; targeting | Each Burglar picks its target (section 8, so the farthest enemy) and leaps next to it (section 10.4), as a Rider charges: no wind-up, setting off at tick 0 and arriving `5 × distance` ticks later. It is busy until it arrives plus 3 ticks, even if it couldn't move. Burglars gain Crit Damage and use farthest-enemy targeting. |
-| Captain | Damage | A unit, summons included, that deals damage while standing next to a living allied Captain (not itself) gets the damage amp. It is checked when the damage is dealt, from the unit's hex at that moment. Several Captains don't stack. |
+| Rider | From tick 60 | The flank charge (below). |
+| Burglar | Tick 0; targeting | Each Burglar picks its target (section 8, so the prey for a Nazgûl hunting one, otherwise the farthest enemy) and leaps next to it (section 10.4), with no wind-up: it claims its destination and sets off at tick 0, its hex becoming the destination at once, and arrives `5 × distance` ticks later. It is busy until it arrives plus 3 ticks (`MOVEMENT.dashRecoverySeconds`, 0.1 s), even if it couldn't move. Burglars gain Crit Damage and use farthest-enemy targeting. |
+| Captain | Damage | A unit, summons included, that deals damage while standing in the file (section 5, File) of a living allied Captain (not itself) gets the damage amp. It is checked when the damage is dealt, from both units' hexes at that moment, so a file moves with its Captain. Several Captains don't stack. |
 | Sorcerer | Static | Sorcerers gain flat Ability Power. |
+
+The numbers, such as the flank charge's 2 seconds and 3 hexes and the shrugs at each breakpoint, are in `data/traits.ts`.
+
+**Stout hearts** (Hobbit)
+
+- **Shrugs:** at tick 0, step 1, each Hobbit on a team whose Hobbit trait is active gets the trait level's shrugs: 1, 2 or 3. Each Hobbit has its own. A Hobbit is a unit with the Hobbit origin, whatever ring it wears. `combat.state` gives each unit's shrugs left (0 for any other unit).
+- **When a stun would take hold** on a Hobbit (section 12.1), in this order:
+  1. If it has stun immunity, the stun is ignored, as for any unit, and spends no shrug.
+  2. Otherwise, if it has a shrug left, one is spent and the stun doesn't take hold: no stun, no `status` event, and no interrupt of a wind-up (section 10.6). A `shrug` event is emitted in their place (section 14). The rest of the ability step, its damage and other effects, lands as usual.
+  3. With no shrug left, the stun takes hold as usual.
+- **Every stun counts:** from an ability or a monster's ability, Elven Rope and the Horn of Helm Hammerhand alike, all of them from the enemy team. A Hobbit with a shrug left is never stunned, so a shrug is never spent on a stun that would only fail to outlast one in place. A stun shortened by overtime is shrugged like any other.
+
+**The tide of battle** (Rohan)
+
+- **On death:** when a non-summon unit dies, on either team, monsters included, every living Rohan unit on each team whose Rohan trait is active gains the trait level's Attack Speed % as a buff for the rest of the fight (stacks, no cap). Summons dying, Orc grunts and the Eye's Nazgûl, give nothing.
+- It comes right after the `death` event (section 9.1, Death): team A's Rohan units first, each team in action-slot order, each buff with a `status` event with `expiresTick` null and `trait` `rohan` (section 14).
+
+**Growing power** (Istari)
+
+- **At a release:** when an Istari's cast goes off at its release, while its team's Istari trait is active, every living Istari on its team, the caster included, gains the trait's Ability Power as a buff for the rest of the fight (stacks, no cap), in action-slot order, each with a `status` event with `expiresTick` null and `trait` `istari`.
+- **Only casts that go off** count (section 10.6, Counting casts): an interrupted cast, or one whose caster dies in its wind-up, gives nothing. It goes into the queue at the cast, after Athelas, due on the release tick, and is dropped with the rest of an interrupted cast.
+- **Timing:** it comes after the effects that land at the release and after Athelas, so the cast's own strikes don't have it. Its projectiles and lobs, whose values are worked out when they land (section 10.6), do.
+- An Istari is a unit with the Istari origin. No ring makes a unit one.
+
+**Hunters of the Ring** (Nazgûl)
+
+While a team's Nazgûl trait is active, its Nazgûl hunt a **prey** on the other team. A Nazgûl is any unit that counts as one (section 12.7): the Nazgûl-origin units, a Ring of the Nine's bearer and the Eye's Nazgûl.
+
+- **Choosing the prey,** among the other team's living non-summon units:
+  1. the One Ring's bearer, if it is among them;
+  2. else the one holding the most items: the ids in its `items`, so components, combined items and Rings of Power (the One Ring takes no item slot and doesn't count);
+  3. ties to the higher cost, then the higher star level, then the higher max Health as the unit started the fight (section 7.4, with its trait, item and Gift bonuses and any Burden), then the lower action slot.
+  - Monsters hold no items, and their cost only scales their abilities (section 7.6), so among monsters the prey is the one with the most max Health, then the lower action slot.
+  - Summons are never prey.
+- **When:** at tick 0, step 6, for each team with the trait active, team A's first. Again when the prey dies: right after its `death` event and the other on-death hooks (section 9.1), among the units then living, if the fight isn't over. With no non-summon enemy left there is no prey. Each new prey emits a `prey` event (section 14); the prey doesn't change for anything else, such as becoming untargetable.
+- **Going for it:** a Nazgûl choosing a target chooses the prey if it is targetable to it, ahead of the Burglar rule (section 8), and goes for another enemy only if it can't reach the prey (section 8, Unreachable targets). A Nazgûl Rider's flank charge goes to the prey if it qualifies (The flank charge below). The Witch-king's Morgul mace still dashes to the `highestHealthEnemy` and makes it his target (section 8, Abilities and the flank charge).
+- **The damage amp:** all damage a Nazgûl deals to its team's prey, of any kind (`attack`, `ability`, `trait` or `item`), gets the trait level's amp (section 9.1), or the larger amp while the prey bears the One Ring.
+- **Seeing through:** the One Ring's bearer is targetable to the Nazgûl of a team whose trait is active, as it is to the Eye's Nazgûl (section 12.6): they can choose it while it is invisible, their blows and projectiles at it aren't wasted, and their abilities' selectors and landings reach it (sections 9 and 10.6). As for the Eye's Nazgûl, this holds while the bearer is untargetable for any reason.
+- **The Eye's Nazgûl** is a Nazgûl, so it has the amp too. Its own rule comes first in targeting (section 12.6), and while the bearer lives, the bearer is the prey anyway.
+
+**The flank charge** (Rider)
+
+While its team's Rider trait is active, each Rider charges once a fight, at its first act from tick 60 (2 seconds) on at which it isn't stunned or busy (section 6.4, step 4). A bearer in Betrayal charges at its first such act after its 3 seconds of Betrayal (section 12.6). The charge is the whole act: the Rider doesn't cast, attack or move in it, even at full mana, and casts at its first act once it is ready.
+
+1. **Whom:** the farthest enemy within 3 hexes of the Rider that is targetable to it and has a free hex next to it (`farthestEnemyWithin(3)` with that condition, and `farthestEnemy`'s tie-break: the section 5 tie-break in the Rider's perspective). The Rider's own hex counts as free, so an enemy next to it qualifies. A Nazgûl Rider on a team whose Nazgûl trait is active takes its team's prey instead, if the prey meets the same conditions.
+2. **Otherwise** it charges its current target, first choosing one (section 8, Choosing a target) if it has none. If it can't choose one, it doesn't charge in this act and tries again at its next.
+3. **The charge:** the enemy becomes the Rider's target. The Rider dashes next to it (section 10.4, `dashAdjacentTo`): it claims the destination and sets off at once, its hex becoming the destination, with a `dash` event of kind `flank` and `departTick` this tick, and arrives `5 × distance` ticks later. It is busy until it arrives plus 3 ticks (`MOVEMENT.dashRecoverySeconds`, 0.1 s), even if it couldn't move.
+4. **The damage:** if the destination is next to the enemy, which it always is for an enemy chosen in step 1, the trait's bonus physical damage lands when the Rider arrives, through the queue (section 6.4, step 2), on that enemy if it is still alive and targetable to the Rider, wherever it now stands, and if the Rider is still alive, since one that dies on the way never arrives. A Rider already next to the enemy doesn't move, emits no `dash`, and deals the damage at once, in its act. This trait damage can't crit or be dodged.
+5. **Not an ability:** it has no wind-up, gives no mana and leaves the attack cooldown as it is. A stun doesn't stop it once it has set off, nor its damage, and nothing interrupts it.
 
 ### 12.4 Items
 
@@ -796,12 +875,12 @@ Numbers are from `design.md` section 6, in `data/items.ts`.
 | Star of Elendil | Tick 0 | The holder and its adjacent allies gain a 300 shield that lasts 8 seconds. |
 | Elven Cloak | Every 30 ticks | The holder heals 2% of its max Health. |
 | Elven Rope | Tick 0 | The farthest targetable enemy from the holder, with the section 5 tie-break, is stunned for 3s. |
-| Phial of Galadriel | Continuous | Enemies within 2 hexes of any living holder have their Magic Resist reduced by 30%. It is a Magic Resist reduction, so only the strongest one counts (section 12.1). It is updated with the Nazgûl slow, emits no events, and shows in the unit's stats. |
+| Phial of Galadriel | Continuous | Enemies within 2 hexes of any living holder have their Magic Resist reduced by 30%. It is a Magic Resist reduction, so only the strongest one counts (section 12.1). It is updated at the start of each tick (section 6.4, step 1) and at the end of tick 0, emits no events, and shows in the unit's stats. |
 | Ent-draught | Static | Its stats include +300 Health. |
 | Athelas | After a cast | At the release of the holder's ability, the end of its wind-up, after the effects that land then, the ally with the lowest Health % at that tick, the holder included, heals 200. It doesn't wait for projectiles, lobs, dashes or charges, and doesn't heal if the holder died during the wind-up or its cast was interrupted (section 10.6). The tie-break is `lowestHealthPctAllies`'s (section 10.3). |
 | Wizard's Staff | Static | Its stats include +40 Ability Power. |
 
-- **Order:** where several items act at once, they act in the order the unit holds them. Every second, a unit does its Istari mana, then its Ent healing, then its items, then its team's Hands of the King, before the next unit.
+- **Order:** where several items act at once, they act in the order the unit holds them. Every second, a unit does its Ent healing, then its items, then its team's Hands of the King, before the next unit.
 - **Low Health:** Orcrist and Herugrim check after every damage the holder takes, not after a heal or a shield expiring.
 
 ### 12.5 Gifts of Lothlórien
@@ -840,13 +919,13 @@ Numbers are from `design.md` section 9, in `data/ring.ts`. A placed unit with `r
 
 - **Drawback level:** the Corruption the drawbacks use. It is the Corruption, or 2 lower if Sam is placed next to the bearer on its team.
 - **Damage:** the bearer gets a damage amp of 10% per point of Corruption (section 9.1). Sam doesn't change it.
-- **Invisibility:** at tick 0 (section 6.2, step 4) the bearer becomes untargetable for 3 seconds.
+- **Invisibility:** at tick 0 (section 6.2, step 4) the bearer becomes untargetable for 3 seconds, apart from to the Eye's Nazgûl (below) and the Nazgûl hunting it (section 12.3), who see through it. Against a team with the Nazgûl trait active, the bearer is that team's prey.
 - **Burden**, from drawback level 4: the bearer's max Health is lowered by 5% per point above 3, when it is created, after every other bonus: a flat bonus of `−round(max Health × pct / 100)`. It starts at full Health.
 - **Grip**, from drawback level 7: heals and shields from any source other than the bearer itself do nothing to it, and emit no event.
 - **Betrayal**, at drawback level 9: for the first 3 seconds (ticks 1 to 90), the bearer neither casts nor moves, nor chooses an enemy target. When its cooldown is up and an ally (not itself) is within its Range, it attacks the nearest ally, by the section 5 tie-break, as a basic attack (section 9). Otherwise it waits.
 - **The Eye's Nazgûl:** when one team has a bearer and the other team placed at least one unit that isn't a monster, the other team gets the summon `eye-nazgul` at tick 0, step 5, after its grunts.
   - It is placed like a summon of the bearer (section 10.3), but on its own team's half: the first free hex next to the bearer on that half, in its team's neighbour order, otherwise the free hex on its half nearest the bearer. It doesn't appear if its half is full.
-  - Nazgûl origin, no classes and no ability. It counts as a living unit, like a grunt, but not for traits or player damage.
+  - Nazgûl origin, no classes and no ability. It counts as a living unit, like a grunt, but not for traits or player damage. Being a Nazgûl, it gets the Dark Lord amp and, on a team whose Nazgûl trait is active, the hunt's amp on the prey (section 12.3).
   - Health 500 + 100 per point of Corruption, Attack Damage 40 + 10 per point, Attack Speed 0.8, Range 1, Armor and Magic Resist 30.
   - While the bearer is alive, the bearer is its target, even while untargetable. Its attacks on the bearer land as usual: its blows aren't wasted for the bearer's invisibility (section 9). Once the bearer dies, it targets like any unit.
 
@@ -859,10 +938,10 @@ Rings of Power are items in `data/items.ts`, from `design.md` section 9. A place
 
 | Ring | When | Behaviour |
 |---|---|---|
-| Narya | Continuous | Allies within 2 hexes of a living bearer, the bearer and summons included, gain +20% Attack Speed. With two Naryas on a team, only the strongest counts. It is updated with the Nazgûl slow, emits no events, and shows in the unit's stats. |
+| Narya | Continuous | Allies within 2 hexes of a living bearer, the bearer and summons included, gain +20% Attack Speed. With two Naryas on a team, only the strongest counts. It is updated with the Phial of Galadriel (section 12.4), emits no events, and shows in the unit's stats. |
 | Nenya | Tick 0; every 6 seconds | At tick 0 (section 6.2, step 4) and on ticks 180, 360, 540, …, the bearer and its allies within 2 hexes, in action-slot order, gain a 120 shield that lasts 6 seconds. |
 | Vilya | Every 2 seconds | On ticks 60, 120, 180, …, the ally with the lowest Health %, the bearer included, heals 80. The tie-break is `lowestHealthPctAllies`'s (section 10.3). |
-| Ring of the Nine | Trait counting; continuous; damage | The bearer is a Nazgûl as well as its own origin, for everything that asks whether a unit is a Nazgûl: trait counting (section 12.2), the Nazgûl slow it spreads, the Dark Lord amp, Éowyn's bonus against Nazgûl and The Fellowship's origin count. While `CombatInput.oneRingCorruption` is set, the bearer gets a damage amp of 5% per point of it (section 9.1). |
+| Ring of the Nine | Trait counting; continuous; damage | The bearer is a Nazgûl as well as its own origin, for everything that asks whether a unit is a Nazgûl: trait counting (section 12.2), Hunters of the Ring (it hunts the prey, section 12.3), the Dark Lord amp, Éowyn's and Merry's bonuses against Nazgûl and The Fellowship's origin count. While `CombatInput.oneRingCorruption` is set, the bearer gets a damage amp of 5% per point of it (section 9.1). |
 
 - **Order:** Nenya and Vilya act among the unit's items, in the order it holds them (section 12.4).
 - **Grip:** Nenya's shields and Vilya's heals don't reach the One Ring's bearer at Grip unless it wears the ring itself (section 12.6).
@@ -913,7 +992,7 @@ interface CombatResult {
 
 interface Combat {
   readonly tick: number;           // the last tick processed; creating the combat processes tick 0
-  readonly state: CombatState;     // units, positions, health, mana, statuses (read-only for the renderer)
+  readonly state: CombatState;     // units, positions, health, mana, statuses, shrugs left (read-only for the renderer)
   readonly events: CombatEvent[];  // every event so far, including tick 0's
   step(): CombatEvent[];           // process the next tick and return its events; throws once the fight is over
   isOver(): boolean;
@@ -934,6 +1013,9 @@ function teamGiftAmpPct(gifts: GiftId[], units: { unitId: string; items: ItemId[
 // damageAmpPct adds the Captain, Dwarf and Black Arrows to it in a fight; the client shows it on a unit's card.
 function standingAmpPct(source: AmpSource, context: { traits: TraitLevels; giftAmpPct: number; oneRingCorruption: number }): number;
 function ampSourceOf(origin: OriginId | null, items: ItemId[], ring: number | null): AmpSource;   // what a unit brings to it, as a fight counts it
+// The unit the other team's Nazgûl would make their prey at tick 0 against this team (section 12.3), as an index
+// into `units`, or null if it has none: worked out as a fight does, max Health and action slots included.
+function preyOf(units: PlacedUnit[], gifts: GiftId[]): number | null;
 ```
 
 The client creates the same combat, plays tick 0's events from `events`, then calls `step()` once per tick, reading `state` for health and mana bars and using events for animations.
@@ -948,7 +1030,7 @@ Every event has a `tick`.
 |---|---|
 | `spawn` | unit, unitId, team, hex, star, summon, owner (for a summon, the id of the unit it is credited to: the Orc a trait grunt was spread to, or the caster of a `summon` ability; null for placed units and the Eye's Nazgûl) |
 | `move` | unit, from, to, arriveTick |
-| `dash` | unit, from, to, departTick (when the unit's hex becomes `to` and it sets off), arriveTick. Emitted when the destination is chosen and claimed (section 10.4): at the cast for an ability's dash or charge, right after the `cast` event, with `departTick` its release; at tick 0 for a Burglar leap or Rider charge, with `departTick` 0. A unit that stays put emits none. |
+| `dash` | unit, from, to, departTick (when the unit's hex becomes `to` and it sets off), arriveTick, kind (`ability`, `leap` or `flank`). Emitted when the destination is chosen and claimed (section 10.4): at the cast for an ability's dash or charge, right after the `cast` event, with `departTick` its release; at tick 0 for a Burglar leap, with `departTick` 0; in its act for a Rider's flank charge, with `departTick` that tick. A unit that stays put emits none. |
 | `attack` | unit, target, ranged, hitTick (a melee blow's, 7 ticks after the attack, or a ranged attack's projectile's arrival; section 9). A blow or projectile that is wasted emits nothing more; one that lands emits its `dodge` or `damage` on `hitTick`. |
 | `dodge` | unit (defender), source |
 | `damage` | source, target, amount (the final damage, including any absorbed part), absorbed, damageType, crit, kind (`attack`, `ability`, `trait` or `item`) |
@@ -957,7 +1039,9 @@ Every event has a `tick`.
 | `gift` | team, gift (its id), units (the units it acts on, by id in action-slot order). Emitted at tick 0 for the Gifts that act then (section 12.5, Gift events). |
 | `cast` | unit, ability (its name), releaseTick (the end of the wind-up), readyTick (when the caster acts again), aims (what each step locked, below; section 10.6) |
 | `interrupt` | unit (the caster), source (the source of the stun that interrupted it), castTick (the tick of the `cast` event it interrupts). Emitted when a stun takes hold in a cast's wind-up, right after that stun's `status` event (section 10.6, Interrupts). Nothing of that cast happens: its `releaseTick`, `readyTick` and `aims`, and the `dash` event of its dash or charge, no longer hold, and the caster's mana is back at max. A unit has at most one cast winding up, so `unit` and `castTick` name it. |
-| `status` | source, target, status (`stun`, `stunImmune`, `untargetable`, `slow`, `reduce` or `buff`), stat (for `reduce` and `buff`, otherwise null), value (the slow or Armor or Magic Resist reduction percent, or the buff amount, otherwise null), expiresTick (null for the Rohan, Archer and item buffs that last the rest of the fight). A reduction of both Armor and Magic Resist emits one event per stat. A stun, stun immunity or untargetable that doesn't outlast the current one emits nothing. |
+| `status` | source, target, status (`stun`, `stunImmune`, `untargetable`, `slow`, `reduce` or `buff`), stat (for `reduce` and `buff`, otherwise null), value (the slow or Armor or Magic Resist reduction percent, or the buff amount, otherwise null), expiresTick (null for the buffs that last the rest of the fight: the tide of battle's, growing power's, the Archer's, Gimli's tally and the items'), trait (the trait that gave it: `rohan`, `istari` or `archer` for their stacks, otherwise null). A reduction of both Armor and Magic Resist emits one event per stat. A stun, stun immunity or untargetable that doesn't outlast the current one emits nothing. |
+| `shrug` | unit (the Hobbit), source (the unit whose stun it shrugged off), status (`stun`, what it shrugged off), left (the shrugs it has left). Emitted in place of the stun's `status` event (section 12.3, Stout hearts). |
+| `prey` | team (the hunting team), unit (its new prey). Emitted at tick 0, step 6, and when a prey dies and another becomes the prey, right after that death's on-death hooks (section 12.3, Hunters of the Ring). |
 | `death` | unit |
 | `end` | outcome |
 
@@ -987,6 +1071,7 @@ Every event has a `tick`.
 - Offset ↔ axial conversion, distance and neighbours.
 - The B mirror mapping is a rotation: it preserves adjacency and distance.
 - Lines and cones produce the expected hexes.
+- A hex's file: two hexes one row away, one two rows away, two three rows away, none in its own row, nothing off the board; 5 hexes on its own half for a front-row hex; the same files in team B's mirrored perspective.
 
 **Movement**
 - Pathing around blockers.
@@ -995,13 +1080,16 @@ Every event has a `tick`.
 
 **Targeting**
 - Nearest enemy, with tie-breaks.
-- Hobbit rule, including the fallback when every candidate is skipped.
 - Burglar farthest-enemy targeting.
+- Nazgûl with their trait active choose the prey ahead of the Burglar rule, a Nazgûl Burglar leaps to it at tick 0, one that can't reach it switches to the Burglar or default choice among those it can reach, and those targeting a prey that dies take the new prey; without the trait they follow the default rule.
+- No Hobbit targeting rule: enemies target a Hobbit next to a non-Hobbit ally as any other unit.
 - Choosing again after the target becomes untargetable.
 
 **Attacks and damage**
 - Attack cooldown timing.
 - Projectile travel and wasted projectiles.
+- Units on melee templates strike with blows and those on ranged templates fire projectiles, whatever their Range: Éomer, Treebeard and Sauron's blows land from 2 hexes, and are wasted if the target is beyond their Range of 2 when they land; monsters and summons by their Range.
+- A unit's Range is its own `range` if it has one (Pippin, Radagast, Éomer, Treebeard, Sauron), otherwise its template's; the Bruiser's and Support's stats match section 7.2.
 - Melee blows land 7 ticks after the attack, with `hitTick` set to that tick; mana, Archer, Grond and Palantír gains come at the attack, and dodge, crit, damage, defender mana and the Oakenshield at the blow.
 - A melee blow is wasted, with no event, if by then the attacker has died, the target has died or become untargetable, or it has moved out of the attacker's Range; one at a target that moved and is still in range lands. The Eye's Nazgûl's blows land on the invisible bearer, and Betrayal's on allies.
 - A melee attacker isn't held by its swing: it can cast or move before its blow lands, and the blow still lands if the target is in range.
@@ -1017,7 +1105,6 @@ Every event has a `tick`.
 
 **Mana**
 - Gain per attack and per hit, including rounding down and the cap.
-- Istari gain mana only on ticks 30, 60, 90, …, and none if they are casting on that tick, from the cast tick to the tick before they are ready, wind-up included.
 - No gain while casting, from the cast tick until the caster is ready.
 - Casting at full mana, resetting to 0 at the cast, busy until ready: release plus 3 ticks for a strike, projectile or lob (15 ticks with a 0.4 s wind-up), arrival plus 3 for a dash, the charge's last hex plus 3 for a charge.
 
@@ -1026,7 +1113,14 @@ Every event has a `tick`.
 
 **Traits**
 - Each trait at each breakpoint.
-- Rider charges and Burglar leaps at tick 0: no wind-up, the hex claimed and taken at tick 0, arrival 5 ticks a hex later, busy until 3 ticks after that; the Rider's damage lands on arrival, on its tick-0 target wherever it now is if it is alive and targetable, or at tick 0 for a Rider already next to it; a Horn of Helm Hammerhand stun doesn't stop it.
+- Burglar leaps at tick 0: no wind-up, the hex claimed and taken at tick 0, arrival 5 ticks a hex later, busy until 3 ticks after that; a Horn of Helm Hammerhand stun doesn't stop them.
+- The flank charge: no Rider moves at tick 0; each charges once, at its first act from tick 60 at which it isn't stunned or busy (later if stunned or moving then, after Betrayal for a bearer), even at full mana, casting at its next act; to the farthest enemy within 3 hexes with a free hex next to it, with the section 5 tie-break in each side's perspective, or else its current target; the enemy becomes its target; a `dash` of kind `flank`; the bonus damage on arrival, or at once for a Rider already next to it, on that enemy wherever it now is if alive and targetable, and none for a fallback charge that doesn't end next to its target; a stun after it sets off doesn't stop it; a Nazgûl Rider with Hunters of the Ring active charges the prey if it qualifies.
+- Stout hearts: each Hobbit gets 1, 2 or 3 shrugs at tick 0 by the trait level, none without the trait; a stun from an ability, Elven Rope or the Horn of Helm Hammerhand spends one, with a `shrug` event and no `status`, the rest of the step still landing; a shrugged stun in a wind-up interrupts nothing; stun immunity comes first and spends none (Miruvor); once the shrugs are spent, stuns take hold.
+- The tide of battle: every non-summon death on either team, monsters included, gives every living Rohan unit on each team with the trait a fight-long Attack Speed stack with its `status` event; a summon's death gives none.
+- Growing power: each Istari cast that goes off gives every living Istari ally, the caster included, a fight-long Ability Power stack at the release, after the strike's effects and Athelas, so its own strike doesn't have it and its lob or projectile does; an interrupted cast, or one whose caster dies in its wind-up, gives none; Istari gain no mana from the trait.
+- Hunters of the Ring: the prey at tick 0 (the Ring's bearer, then most items, then cost, star level, max Health and action slot; in PvE most max Health, then action slot; never a summon), a `prey` event, a new prey when it dies; the amp on all of a Nazgûl's damage to it, larger on the Ring's bearer, the Eye's Nazgûl's and the Nine's bearers' included; Nazgûl targeting and hitting the invisible bearer with blows, projectiles and abilities; no Nazgûl slow.
+- The Captain amp for a unit in a living allied Captain's file, from the hexes when the damage is dealt, and not for one beside it out of the file; summons in the file get it; several Captains don't stack.
+- The Dwarf trait gives Armor and no damage against Large units.
 - Duplicate units count once; summons don't count.
 - `teamTraitCounts` counts crests and the Nine's Nazgûl, never monsters, and with `traitLevelsOf` gives exactly the levels a fight's teams start with.
 
@@ -1037,7 +1131,8 @@ Every event has a `tick`.
 - Only abilities that say so can crit; the Witch-king's passive halves damage from Gondor and Rohan sources other than Éowyn.
 - Healing stops at max Health, and the `heal` event reports only the Health restored.
 - Gothmog's grunts go next to him on his own half, fall back to the nearest free hex on his half, and don't appear when his half is full.
-- One scripted scenario per unit, checking targets, damage and statuses, and the ticks they land on.
+- One scripted scenario per unit, checking targets, damage and statuses, and the ticks they land on, the changed abilities among them: Háma's buff and blow, Merry's 60% on a Nazgûl, Balin's blow and Attack Speed for Dwarves only, Gimli's buff for each enemy his step kills and none for a kill by his attacks, Dáin's slow, Frodo's ×1.5 against Orcs and grunts, Éowyn's buff, Aragorn's heal on the 2 allies with the lowest Health %, and Blasting fire's true damage.
+- `preyOf` names the unit a fight makes the prey, for each team.
 
 **Ability timing**
 - Every ability's and monster ability's wind-up and delivery match sections 10.5 and 7.6, and the tick counts match section 10.6: wind-ups of 11, 12, 15 and 18 ticks, a 3-tick recovery, a 23-tick lob, 5 ticks a hex for dashes and charges.
@@ -1064,13 +1159,13 @@ Every event has a `tick`.
 - A stun-immune caster (Miruvor, a recast Bred for war) isn't interrupted, and emits no `status` or `interrupt`.
 - Several stuns in one wind-up give one `interrupt`; a caster stunned again in its next wind-up is interrupted again, with its mana back at max each time.
 - A step that kills the caster before its stun lands gives a death in the wind-up, with the mana spent, not an interrupt.
-- While stunned after an interrupt, mana from damage taken and the Istari trait is lost to the cap.
-- Rider charges and Burglar leaps at tick 0 aren't interrupted by tick 0's stuns (Elven Rope, Horn of Helm Hammerhand).
+- While stunned after an interrupt, mana from damage taken is lost to the cap.
+- Burglar leaps at tick 0 aren't interrupted by tick 0's stuns (Elven Rope, Horn of Helm Hammerhand), and a flank charge isn't by a stun after it sets off.
 - **Existing tests this changes,** on purpose: in `test/ability-timing.test.ts`, "a caster interrupted", the cases "isn’t interrupted by a stun during its wind-up" and "dashes and strikes on arrival though stunned during its wind-up and its dash" now expect the opposite, an interrupt, and are rewritten as tests of it. Every fight in which a stun lands in a wind-up plays out differently from that tick, so `test/golden.test.ts`'s hashes of fights and of bot games change, and any scripted scenario or client test built on a real fight (`packages/client/test/animation.test.ts`, `effects.test.ts`, `playback.test.ts`) in which a stun lands in a wind-up needs its pinned events checked. Fights with no stun in a wind-up don't change.
 
 **Monsters**
 - No traits for monsters, while the units next to them keep theirs.
-- Only 1★; the Balrog's growth per stage; Dwarf bonus damage against Large monsters.
+- Only 1★; the Balrog's growth per stage; their cost scaling their abilities and nothing else.
 - Each monster ability; monsters count as survivors.
 
 **Items**
@@ -1091,7 +1186,7 @@ Every event has a `tick`.
 
 **Rings of Power**
 - Narya's Attack Speed on allies within its radius as they move, Nenya's shields at tick 0 and every 6 seconds, and Vilya's heals every 2 seconds, each 150% on an Elf or Istari.
-- A Ring of the Nine counting towards Nazgûl, spreading the slow, getting the Dark Lord amp and Éowyn's bonus, and its damage amp by the One Ring's Corruption.
+- A Ring of the Nine counting towards Nazgûl, hunting the prey, getting the Dark Lord amp and Éowyn's and Merry's bonuses, and its damage amp by the One Ring's Corruption.
 - The Seven change nothing in the fight; two Rings of Power on a unit and a bad `oneRingCorruption` throw.
 
 **End of combat**
@@ -1102,6 +1197,7 @@ Every event has a `tick`.
 
 **Determinism**
 - The same input gives an identical event log; compare a hash of the log.
+- The stat templates, costs, traits and abilities of `design.md` sections 4 and 5 change most fights on purpose, so `test/golden.test.ts`'s hashes of fights and bot games change with them, and client tests pinned to a real fight's events need checking. Tick 0 still takes its one number for the leaps (section 6.2), so a fight's stream moves only where these rules change what happens.
 - A different seed can give a different result when crits or dodges are involved.
 
 **Fairness**

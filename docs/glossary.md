@@ -96,6 +96,7 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Cone | The 6 hexes in front of the caster in its facing direction. | `sim-spec.md` 10.4 |
 | Area | A hex and every hex within *r* of it. | `sim-spec.md` 10.3 |
 | Bounce | A chain of hits, each on the nearest enemy not yet hit within a jump of the last. | `sim-spec.md` 10.4 |
+| File | A Captain's band of hexes straight in front of it and behind it, in its team's own perspective and across the whole board, whose centres are no more than half a hex to its left or right. Not *column* or *lane*. | `design.md` 4; `sim-spec.md` 5 |
 | Large | A tag for Treebeard, Sauron and the big monsters. Large units still take up one hex. | `design.md` 4 |
 
 ## 4. Time and acting
@@ -123,9 +124,14 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Term | Meaning | Defined in |
 |---|---|---|
 | Health | A **unit's** life. Max Health is its cap. Not the same as a player's HP. | `design.md` 7 |
-| Stat template | The base stats of a role (Tank, Fighter, Skirmisher, Archer, Caster), taken from a unit's first class. | `design.md` 5; `sim-spec.md` 7.2 |
+| Stat template | The base stats of a role: Tank, Bruiser, Fighter, Skirmisher, Archer, Caster or Support. Each unit names its own; its classes don't choose it. | `design.md` 5; `sim-spec.md` 7.2 |
+| Bruiser | The stat template for units that hold the front by hitting: more Health and damage than a Tank, less Armor and Magic Resist. | `design.md` 5; `sim-spec.md` 7.2 |
+| Support | The ranged stat template that casts early from the second row. | `design.md` 5; `sim-spec.md` 7.2 |
+| Melee template, ranged template | Tank, Bruiser, Fighter and Skirmisher are melee templates, whose units strike with blows at any Range; Archer, Caster and Support are ranged templates, whose units fire projectiles. | `design.md` 5; `sim-spec.md` 7.2 |
+| Melee unit, ranged unit | A unit that strikes with blows, or fires projectiles: by its template, or for a monster or summon by its Range (blows at 1). | `sim-spec.md` 9 |
+| Long melee | A melee unit with Range 2 striking with blows from 2 hexes, such as Éomer. Not *reach*, which is a verb. | `design.md` 7; `sim-spec.md` 9 |
 | Resist | Armor or Magic Resist. | `design.md` 7 |
-| Basic attack | An attack made on the Attack Speed timer: a blow for melee units, a projectile for ranged ones. | `sim-spec.md` 9 |
+| Basic attack | An attack made on the Attack Speed timer: a blow for melee units, a projectile for ranged ones, whatever their Range. | `sim-spec.md` 9 |
 | Fire (an attack) | The moment a basic attack starts, when the cooldown is ready. Mana and stacks are gained then. | `sim-spec.md` 9 |
 | Cooldown | The time until a unit's next basic attack. Once it has passed, the cooldown is up. | `sim-spec.md` 9 |
 | Blow | A melee basic attack's hit, landing a fixed time after the attack fires. | `sim-spec.md` 9 |
@@ -162,8 +168,8 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Delivery | How an ability reaches enemies: `strike`, `projectile` or `lob`. Dashes and charges are strikes timed by their movement. | `sim-spec.md` 10.5, 10.6 |
 | Strike | A delivery whose effects land at the release, or as the dash or charge before them arrives. | `sim-spec.md` 10.6 |
 | Lob | A delivery that lands on its locked hexes a fixed time after the release, whatever the distance. | `sim-spec.md` 10.6 |
-| Dash | Fast movement to a chosen hex, from an ability or a trait at tick 0. The umbrella term for leaps and charges too. | `sim-spec.md` 10.4 |
-| Charge | (1) An ability's ride along a line, striking each enemy on it as it reaches them (`dashThroughLine`). (2) A Rider's dash next to its target at tick 0. See section 11. | `sim-spec.md` 10.6, 12.3 |
+| Dash | Fast movement to a chosen hex, from an ability, a Burglar's leap at tick 0 or a Rider's flank charge. The umbrella term for leaps and charges too. | `sim-spec.md` 10.4 |
+| Charge | (1) An ability's ride along a line, striking each enemy on it as it reaches them (`dashThroughLine`). (2) A Rider's flank charge. See section 11. | `sim-spec.md` 10.6, 12.3 |
 | Leap | A Burglar's dash next to its target at tick 0. See section 11. | `sim-spec.md` 12.3 |
 | Set off | To start a dash or charge: the unit's hex becomes the destination. | `sim-spec.md` 10.4 |
 | Arrive | To finish a dash. What waits on the dash lands then. | `sim-spec.md` 10.6 |
@@ -186,7 +192,7 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | D, S, H | The base values for ability damage, shields and heals. An ability's number is a multiple of one. | `design.md` 5; `sim-spec.md` 10.2 |
 | Cost factor, star factor | The multipliers that scale an ability's value by the unit's cost and star level. | `sim-spec.md` 10.2 |
 | Summon | A unit created during a fight: Orc grunts and the Eye's Nazgûl. Summons don't count towards traits or as survivors. Also the effect that creates one. | `sim-spec.md` 7.5, 10.3, 12.6 |
-| Monster | A unit on a PvE board: no traits, always 1★, stats given directly. | `sim-spec.md` 7.6; `game-spec.md` 9.8 |
+| Monster | A unit on a PvE board: no traits, always 1★, stats given directly, and a cost only for scaling its ability, never a shop cost. | `sim-spec.md` 7.6; `game-spec.md` 9.8 |
 
 ## 7. Statuses
 
@@ -201,10 +207,10 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Fight-long | Lasting until the fight ends, with no expiry tick. | `sim-spec.md` 12.4 |
 | Shield | An amount that absorbs damage before Health, with its own expiry. | `sim-spec.md` 12.1 |
 | Untargetable | Can't be chosen as a target or hit by enemy abilities, and blows and projectiles at it are wasted. | `sim-spec.md` 12.1 |
-| Targetable | Not untargetable, as the attacker's side sees it. The One Ring's bearer is targetable to the Eye's Nazgûl, and an ally to its bearer in Betrayal. | `sim-spec.md` 9 |
-| Invisible | The One Ring's untargetability on its bearer at the start of a fight. The Eye's Nazgûl sees through it. | `design.md` 9; `sim-spec.md` 12.6 |
+| Targetable | Not untargetable, as the attacker sees it. The One Ring's bearer is targetable to the Eye's Nazgûl and to the Nazgûl hunting it, and an ally to its bearer in Betrayal. | `sim-spec.md` 9, 12.3 |
+| Invisible | The One Ring's untargetability on its bearer at the start of a fight. The Eye's Nazgûl and the Nazgûl hunting the bearer see through it. | `design.md` 9; `sim-spec.md` 12.3, 12.6 |
 | Expiry | The tick a status or shield is removed: at the start of that tick. | `sim-spec.md` 12.1 |
-| Continuous effect | An effect on units within a radius of a living source, updated every tick: the Nazgûl slow, the Phial of Galadriel and Narya. Called *auras* in code (`combat/modifiers.ts`). | `sim-spec.md` 12.3, 12.4, 12.7 |
+| Continuous effect | An effect on units within a radius of a living source, updated every tick: the Phial of Galadriel and Narya. Called *auras* in code (`combat/modifiers.ts`). The Nazgûl slow, the Nazgûl trait's old effect, is gone. | `sim-spec.md` 12.4, 12.7 |
 
 ## 8. Traits
 
@@ -220,6 +226,15 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Trait level | Which of a trait's breakpoints is active. See *level* in section 11. | `sim-spec.md` 12.2, 14 |
 | Crest | A Gift that counts as one more unit towards a trait, as long as the team has at least one unit with it. | `design.md` 9; `sim-spec.md` 12.2 |
 | Orc grunt | The Orc trait's and Gothmog's summon. | `sim-spec.md` 7.5 |
+| Stout hearts | The Hobbit trait's effect: each Hobbit shrugs off the first stuns an enemy puts on it in a fight. | `design.md` 4; `sim-spec.md` 12.3 |
+| Shrug, shrug off | For a Hobbit with stout hearts, to spend one of its shrugs so that a stun doesn't take hold, the rest of the ability still landing. Also the count it has left (*shrugs*) and the sim's event for it (`shrug`). | `design.md` 4; `sim-spec.md` 12.3, 14 |
+| Forge of Erebor | The Dwarf trait's forge, which makes a player item components across a game from its heat. | `design.md` 4; `game-spec.md` 9.4, 9.9 |
+| Heat | The forge of Erebor's counter, belonging to the player (`forgeHeat`): raised at the start of each round's own fight while the Dwarf trait is active, never lost, and spent on components. | `design.md` 4; `game-spec.md` 5, 9.4, 9.9 |
+| Tide of battle | The Rohan trait's effect: an Attack Speed stack for Rohan units each time a non-summon unit falls, on either side. | `design.md` 4; `sim-spec.md` 12.3 |
+| Growing power | The Istari trait's effect: an Ability Power stack for every living Istari ally each time an Istari's ability goes off. | `design.md` 4; `sim-spec.md` 12.3 |
+| Hunters of the Ring | The Nazgûl trait's effect: the Nazgûl go for their prey, deal it more damage and see through the One Ring's invisibility. | `design.md` 4; `sim-spec.md` 12.3 |
+| Prey | The enemy a team's Nazgûl hunt: the One Ring's bearer, else the enemy holding the most items, chosen at tick 0 and again when it dies. Never a summon. Also the sim's event for it (`prey`). | `design.md` 4; `sim-spec.md` 12.3, 14 |
+| Flank charge | The Rider trait's effect: from 2 seconds into a fight, each Rider's one charge at the farthest enemy within 3 hexes, or else its target, with bonus damage on arrival. It isn't an ability. | `design.md` 4; `sim-spec.md` 12.3 |
 
 ## 9. Items, Gifts and rings
 
@@ -301,7 +316,7 @@ Each of these words has more than one meaning, so the docs always say it as the 
 | **level** | Bare *level* is a player's level. Otherwise **star level**, **trait level** or **drawback level**. |
 | **placement** | A unit put on the board for a fight (`PlacedUnit`). A player's rank is their **final place**, though the code calls it `placement`. |
 | **board** | In a fight, the whole 7 × 8 grid; one team's part of it is its **half**. In the game layer, **a player's board** is their half. The **arena** is only the scenery round the board. |
-| **charge** | An ability's ride along a line (`dashThroughLine`). The Rider trait's dash next to its target at tick 0 is a **Rider charge**. |
+| **charge** | An ability's ride along a line (`dashThroughLine`). The Rider trait's dash, 2 seconds into a fight, is the **flank charge**; *Rider charge*, its old name for a dash at tick 0, isn't used. |
 | **leap** | Only a Burglar's dash at tick 0. An ability that moves its caster next to a unit **dashes**. |
 | **wasted, missed, dodged, interrupted** | **Wasted** for a basic attack's blow or projectile that doesn't land, **missed** for a locked unit or hex an ability step doesn't reach, **dodged** for a successful dodge roll, **interrupted** for a whole cast a stun stopped in its wind-up. |
 | **reduction** | A **damage reduction** (the Witch-king's passive, the Mithril Shirt), or an **Armor reduction** or **Magic Resist reduction** (a status). What Armor and Magic Resist do to damage in the pipeline is **resists**. |

@@ -8,7 +8,7 @@ All numbers here are *(placeholder)*, written as `design.md` writes them: abilit
 
 - [x] The traits are rethought one by one with the user (Traits still to rethink): Hobbit (stout hearts), Rider (the flank charge), Sage (feeding the carry), Nazgûl (Hunters of the Ring), Captain (its file), Isengard (the breeding pits), Istari (growing power), Dwarf (the forge of Erebor) and Rohan (the tide of battle).
 - [x] The user answers the open questions at the end: all settled, the last eight by taking the recommendations.
-- [ ] Slice A1: the existing 36 units' rules and stats, with no new models: templates and ranges, long melee, cost moves, the trait rewrites that need no new units and no new ability effects, and the changed abilities built from effects the sim has.
+- [ ] Slice A1: the existing 36 units' rules and stats, with no new models: templates and ranges, long melee, cost moves, the trait rewrites that need no new units and no new ability effects, and the changed abilities built from effects the sim has. Its docs are written; building it is next.
 - [ ] Slice A2: the new ability effects (displacement, taunt, execute, silence) and the abilities and rules that use them.
 - [ ] Slice B: the evil side: Isengard and Mordor, the Sage class, and Gríma, Shagrat, the Mouth of Sauron and the Olog-hai.
 - [ ] Slice C: the cost gaps: Glóin, Alatar, Bandobras Took and Arwen.
@@ -420,6 +420,7 @@ Everything for the existing 36 that the sim's present ability effects can carry,
 - **Client:** ability and trait text, the trait tracker's heat, the Nazgûl's prey mark, the flank charge's ribbon, the shrug flare and pips, Istari and Rohan stacks, long melee's lunge, the Captain's file lit in planning, the log.
 - **Bots:** placement and item roles by template and Range; guarding the unit that would be prey; Dwarf worth more the earlier it starts.
 - **Art:** none new; the long-melee blows checked at game size.
+- **Docs: written.** `design.md` (sections 4, 5, 7, 8, 9 and 13), `sim-spec.md`, `game-spec.md`, `viewer-spec.md`, `server-spec.md` and `glossary.md` describe this slice, ready to build; the slice is ticked when it is built.
 
 ### Slice A2: the new ability effects
 
