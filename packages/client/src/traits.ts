@@ -40,48 +40,72 @@ interface Whose {
 
 const YOURS: Whose = { you: 'you', your: 'your' };
 
-/** What a trait does: a rule that holds at every level, if any, and what each level gives, for whoever's board it is. */
-const RULES: { readonly [K in TraitId]: { readonly rule?: string | ((whose: Whose) => string); readonly level: (values: TraitValues[K], whose: Whose) => string } } = {
+/**
+ * What a trait does, for whoever's board it is: a rule that holds at every level, if any; then, for
+ * a trait with several levels, what they give in one sentence, `effect`, and each level's own
+ * numbers, `value`, so the sentence isn't repeated for each (docs/game-spec.md section 12, Trait
+ * tracker); for a trait with one level, `level`, the whole of what it gives.
+ */
+type Rule = string | ((whose: Whose) => string);
+type TraitText<V> =
+  | { readonly rule?: Rule; readonly effect: Rule; readonly value: (values: V) => string }
+  | { readonly rule?: Rule; readonly level: (values: V, whose: Whose) => string };
+
+const GUARDIAN = TRAITS.guardian.levels[0]!;
+const ARCHER = TRAITS.archer.levels[0]!;
+const ELF_DODGE_AT = TRAITS.elf.breakpoints[TRAITS.elf.levels.findIndex((v) => v.dodgePct > 0)];
+
+const RULES: { readonly [K in TraitId]: TraitText<TraitValues[K]> } = {
   hobbit: {
     rule: "Stout hearts: a shrugged stun doesn't take hold, so it interrupts nothing; the rest of the ability still lands.",
-    level: (v) => `Hobbits gain +${v.health} Health and each shrugs off the first ${v.shrugs === 1 ? 'stun' : `${v.shrugs} stuns`} an enemy puts on it.`,
+    effect: 'Hobbits gain Health, and each shrugs off the first few stuns an enemy puts on it.',
+    value: (v) => `+${v.health} Health, ${v.shrugs} ${v.shrugs === 1 ? 'stun' : 'stuns'}`,
   },
-  elf: { level: (v) => `Elves gain +${v.attackSpeedPct}% Attack Speed${v.dodgePct > 0 ? ` and ${v.dodgePct}% Dodge` : ''}.` },
+  elf: {
+    effect: `Elves gain Attack Speed${ELF_DODGE_AT === undefined ? '' : `, and Dodge from ${ELF_DODGE_AT}`}.`,
+    value: (v) => `+${v.attackSpeedPct}% Attack Speed${v.dodgePct > 0 ? `, ${v.dodgePct}% Dodge` : ''}`,
+  },
   dwarf: {
     rule: (w) => `The forge of Erebor: every ${FORGE.heatPerComponent} heat makes ${w.you} a random item component. Heat is kept for the rest of the game.`,
-    level: (v, w) => `Dwarves gain +${v.armor} Armor, and the forge gains ${v.forgeHeat} heat each round ${w.your} fight starts.`,
+    effect: (w) => `Dwarves gain Armor, and the forge gains heat each round ${w.your} fight starts.`,
+    value: (v) => `+${v.armor} Armor, ${v.forgeHeat} heat`,
   },
-  gondor: { level: (v) => `All front-row allies gain +${v.armor} Armor and +${v.magicResist} Magic Resist.` },
+  gondor: { effect: 'All front-row allies gain Armor and Magic Resist.', value: (v) => `+${v.armor} Armor, +${v.magicResist} Magic Resist` },
   rohan: {
     rule: "The tide of battle: summons falling don't count.",
-    level: (v) => `Each time a unit falls, an ally or an enemy, Rohan units gain +${v.attackSpeedPctPerDeath}% Attack Speed for the rest of the fight, stacking.`,
+    effect: 'Each time a unit falls, an ally or an enemy, Rohan units gain Attack Speed for the rest of the fight, stacking.',
+    value: (v) => `+${v.attackSpeedPctPerDeath}%`,
   },
   istari: {
     rule: 'Growing power: an interrupted cast gives nothing.',
     level: (v) => `Each time an Istari's ability goes off, every Istari gains +${v.abilityPowerPerCast} Ability Power for the rest of the fight, stacking.`,
   },
-  orc: { rule: 'Grunts get stronger each stage.', level: (v) => `${v.grunts === 1 ? 'An Orc grunt spawns' : `${v.grunts} Orc grunts spawn`} at combat start.` },
+  orc: { rule: 'Grunts get stronger each stage.', effect: 'Orc grunts spawn at combat start.', value: (v) => `${v.grunts} ${v.grunts === 1 ? 'grunt' : 'grunts'}` },
   nazgul: {
     rule: "Hunters of the Ring: at combat start the Nazgûl mark their prey, the enemy bearing the One Ring, or else the enemy holding the most items. Nazgûl go for it, and see through the Ring's invisibility.",
-    level: (v) => `Nazgûl deal the prey +${v.preyAmpPct}% damage, or +${v.ringBearerAmpPct}% if it bears the One Ring.`,
+    effect: 'Nazgûl deal the prey more damage, and more still if it bears the One Ring.',
+    value: (v) => `+${v.preyAmpPct}%, or +${v.ringBearerAmpPct}% on the Ring's bearer`,
   },
   ent: { rule: 'Treebeard is Large.', level: (v) => `Treebeard regenerates ${v.regenPctPerSecond}% of his max Health every second.` },
   'dark-lord': { rule: 'Sauron is Large.', level: (v, w) => `${capital(w.your)} Orcs and Nazgûl deal ${v.damageAmpPct}% more damage.` },
-  guardian: { level: (v) => `Guardians start combat with a ${v.shield} shield for ${v.shieldSeconds} seconds.` },
-  archer: { level: (v) => `Archers gain +${v.attackSpeedPctPerStack}% Attack Speed with each attack, up to ${v.maxStacks} times.` },
+  guardian: { effect: `Guardians start combat with a shield for ${GUARDIAN.shieldSeconds} seconds.`, value: (v) => String(v.shield) },
+  archer: { effect: `Archers gain Attack Speed with each attack, up to ${ARCHER.maxStacks} times.`, value: (v) => `+${v.attackSpeedPctPerStack}%` },
   rider: {
     rule: `The flank charge: ${RIDER.fromSeconds} seconds into the fight, each Rider charges the farthest enemy within ${RIDER.reach} hexes of it and makes it its target.`,
-    level: (v) => `The charge deals ${v.chargeDamage} bonus physical damage on arrival.`,
+    effect: 'The charge deals bonus physical damage on arrival.',
+    value: (v) => String(v.chargeDamage),
   },
   burglar: {
     rule: 'Burglars leap to the enemy backline at combat start and target the farthest enemy.',
-    level: (v) => `Burglars gain +${v.critDamagePct}% Crit Damage.`,
+    effect: 'Burglars gain Crit Damage.',
+    value: (v) => `+${v.critDamagePct}%`,
   },
   captain: {
     rule: "A Captain's file runs straight ahead of it and behind it, across the board. Several Captains don't stack.",
-    level: (v) => `Allies in a Captain's file deal ${v.damageAmpPct}% more damage.`,
+    effect: "Allies in a Captain's file deal more damage.",
+    value: (v) => `+${v.damageAmpPct}%`,
   },
-  sorcerer: { level: (v) => `Sorcerers gain +${v.abilityPower} Ability Power.` },
+  sorcerer: { effect: 'Sorcerers gain Ability Power.', value: (v) => `+${v.abilityPower}` },
 };
 
 export interface TraitInfo {
@@ -89,20 +113,25 @@ export interface TraitInfo {
   readonly kind: 'Origin' | 'Class';
   /** What the trait does at every level, if anything. */
   readonly rule: string | null;
-  /** Each breakpoint: the units it needs and what it gives. */
+  /** What its levels give, without their numbers, for a trait with several; null for a trait with one, whose level says it all. */
+  readonly effect: string | null;
+  /** Each breakpoint: the units it needs and what it gives: its numbers after `effect`, or the whole sentence. */
   readonly levels: readonly { readonly count: number; readonly text: string }[];
 }
+
+const said = (rule: Rule | undefined, whose: Whose): string | null => (rule === undefined ? null : typeof rule === 'string' ? rule : rule(whose));
 
 /** A trait's name, kind, rule and what each breakpoint gives, from the trait data. */
 export function traitInfo(trait: TraitId, owner: string | null = null): TraitInfo {
   const def = TRAITS[trait];
-  const rules = RULES[trait] as { readonly rule?: string | ((whose: Whose) => string); readonly level: (values: unknown, whose: Whose) => string };
+  const text = RULES[trait] as TraitText<unknown>;
   const whose = owner === null ? YOURS : { you: owner, your: `${owner}'s` };
   return {
     name: def.name,
     kind: def.kind === 'origin' ? 'Origin' : 'Class',
-    rule: rules.rule === undefined ? null : typeof rules.rule === 'string' ? rules.rule : rules.rule(whose),
-    levels: def.breakpoints.map((count, i) => ({ count, text: rules.level(def.levels[i], whose) })),
+    rule: said(text.rule, whose),
+    effect: 'effect' in text ? said(text.effect, whose) : null,
+    levels: def.breakpoints.map((count, i) => ({ count, text: 'effect' in text ? text.value(def.levels[i]) : text.level(def.levels[i], whose) })),
   };
 }
 

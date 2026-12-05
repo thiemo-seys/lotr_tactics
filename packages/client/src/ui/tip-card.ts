@@ -83,6 +83,7 @@ export function tipCard(tip: Tip): Node[] {
       ),
     );
   }
+  if (tip.effect !== undefined) nodes.push(el('p', 'tip-text', tip.effect));
   if (tip.levels !== undefined && tip.levels.length > 0) {
     nodes.push(el('ol', 'tip-levels', ...tip.levels.map((l) => el('li', l.active ? 'active' : '', el('b', '', String(l.count)), el('span', '', l.text)))));
   }
