@@ -80,7 +80,7 @@ describe('ability looks', () => {
   it('gives an ability not in the table its damage type’s look: physical gold, magic blue-white', () => {
     expect(abilityLook('Not an ability', 'physical')).toBe(EFFECTS.abilityDefault.physical);
     expect(abilityLook('Not an ability', 'magic')).toBe(EFFECTS.abilityDefault.magic);
-    expect(abilityLook('Blasting fire', 'magic')).toBe(ABILITY_LOOKS['Blasting fire']);
+    expect(abilityLook('Fire of Orthanc', 'magic')).toBe(ABILITY_LOOKS['Fire of Orthanc']);
   });
 });
 
@@ -144,9 +144,9 @@ describe('wind-up', () => {
 
   it('gathers a glow at the caster through the wind-up, gone just after the release', () => {
     const { p, fx } = fight('tanks', 'mixed', 1);
-    const cast = toCast(p, fx, 'Blasting fire');
+    const cast = toCast(p, fx, 'Fire of Orthanc');
     const gather = fx.gathers.find((g) => g.unit === cast.unit)!;
-    expect(gather).toMatchObject({ start: cast.tick, release: cast.releaseTick, colour: ABILITY_LOOKS['Blasting fire']!.colour });
+    expect(gather).toMatchObject({ start: cast.tick, release: cast.releaseTick, colour: ABILITY_LOOKS['Fire of Orthanc']!.colour });
     expect(fx.gatherStrength(gather, cast.tick)).toBe(0);
     expect(fx.gatherStrength(gather, cast.releaseTick)).toBe(1);
     expect(fx.gatherStrength(gather, gather.end)).toBe(0);
@@ -340,21 +340,21 @@ describe('a caster dying with its projectiles or lobs in flight', () => {
   });
 
   it('lands a lob whose caster dies in its flight, with its sparks, the big moment and the screen flash', () => {
-    // Saruman's Blasting fire (tanks against mixed, seed 1): a 0.5 s wind-up, released on 205, landing on 228.
+    // Saruman's Fire of Orthanc (tanks against mixed, seed 1): a 0.5 s wind-up, released on 205, landing on 228.
     // Here he dies on 206, just after it has left.
     const probe = fight('tanks', 'mixed', 1);
-    const cast = toCast(probe.p, probe.fx, 'Blasting fire');
+    const cast = toCast(probe.p, probe.fx, 'Fire of Orthanc');
     const land = cast.aims[0]!.hexes[0]!.landTick;
     const death = cast.releaseTick + 1;
     const { p, fx } = fight('tanks', 'mixed', 1, withDeath(cast.unit, death));
-    toCast(p, fx, 'Blasting fire');
+    toCast(p, fx, 'Fire of Orthanc');
     stepTo(p, fx, death);
     const lob = fx.missiles.find((m) => m.from === cast.unit && m.lob)!;
     expect(lob).toMatchObject({ start: cast.releaseTick, end: land });
     const events = stepTo(p, fx, land);
     const reached = events.filter((e): e is DamageEvent => e.type === 'damage' && e.source === cast.unit && e.kind === 'ability' && e.tick === land).map((e) => e.target);
     expect(reached.length).toBeGreaterThan(0);
-    const colour = ABILITY_LOOKS['Blasting fire']!.colour;
+    const colour = ABILITY_LOOKS['Fire of Orthanc']!.colour;
     for (const unit of reached) expect(fx.bursts).toContainEqual(expect.objectContaining({ unit, start: land, colour: EFFECTS.sparks.true }));
     // The blast, the scorch, and the big moment: shake, hit-stop and the screen's flash.
     expect(fx.bursts).toContainEqual(expect.objectContaining({ unit: null, start: land, heart: true }));
@@ -472,14 +472,14 @@ describe('travel', () => {
 
   it('lobs to the aim’s centre in an arc, landing with its hexes, and leaves a scorch', () => {
     const { p, fx } = fight('tanks', 'mixed', 1);
-    const cast = toCast(p, fx, 'Blasting fire');
+    const cast = toCast(p, fx, 'Fire of Orthanc');
     const aim = cast.aims[0]!;
     const centre = hexToWorld(aim.centre!);
     const land = aim.hexes[0]!.landTick;
     expect(fx.missiles.filter((m) => m.from === cast.unit)).toEqual([expect.objectContaining({ kind: 'fireball', lob: true, to: null, toX: centre.x, toZ: centre.z, start: cast.releaseTick, end: land })]);
     expect(fx.scorches).toContainEqual(expect.objectContaining({ x: centre.x, z: centre.z, start: land }));
     // The telegraph holds until the lob lands.
-    const marks = fx.marks.filter((m) => m.start === cast.tick && m.colour === ABILITY_LOOKS['Blasting fire']!.colour);
+    const marks = fx.marks.filter((m) => m.start === cast.tick && m.colour === ABILITY_LOOKS['Fire of Orthanc']!.colour);
     expect(marks.length).toBe(aim.hexes.length);
     expect(marks.every((m) => m.land === land)).toBe(true);
   });

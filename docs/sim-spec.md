@@ -626,7 +626,7 @@ The same numbers as `design.md` section 5, written as selectors and effects. Win
 | **Aragorn** | 0.4 s | strike | `target`: damage 1.4 D physical; `lowestHealthPctAllies(2)`: heal 0.6 H |
 | **Théoden** | 0.35 s | strike, charge | `dashThroughLine(3)`: damage 1.0 D physical; stun 1s |
 | **Dáin** | 0.4 s | strike | `adjacentEnemies`: damage 0.9 D physical; slow 40% for 3s |
-| **Saruman** | 0.5 s | lob | `area(1)` around `farthestEnemy`: damage 1.0 D true (Blasting fire) |
+| **Saruman** | 0.5 s | lob | `area(1)` around `farthestEnemy`: damage 1.0 D true (Fire of Orthanc) |
 | **Gothmog** | 0.4 s | strike | `summon(orc-grunt, 2)` (placement in section 10.3); Orc-origin `alliesWithin(2)`: +25% Attack Damage for 5s |
 | **Gandalf** | 0.6 s | strike | `area(2)` around target: damage 1.0 D magic; stun 2s |
 | **Galadriel** | 0.6 s | strike | `allAllies`: shield 0.5 S; `enemiesWithin(3)`: damage 0.8 D magic |
@@ -1133,7 +1133,7 @@ Every event has a `tick`.
 - Only abilities that say so can crit; the Witch-king's passive halves damage from Gondor and Rohan sources other than Éowyn.
 - Healing stops at max Health, and the `heal` event reports only the Health restored.
 - Gothmog's grunts go next to him on his own half, fall back to the nearest free hex on his half, and don't appear when his half is full.
-- One scripted scenario per unit, checking targets, damage and statuses, and the ticks they land on, the changed abilities among them: Háma's buff and blow, Merry's 60% on a Nazgûl, Balin's blow and Attack Speed for Dwarves only, Gimli's buff for each enemy his step kills and none for a kill by his attacks, Dáin's slow, Frodo's ×1.5 against Orcs and grunts, Éowyn's buff, Aragorn's heal on the 2 allies with the lowest Health %, and Blasting fire's true damage.
+- One scripted scenario per unit, checking targets, damage and statuses, and the ticks they land on, the changed abilities among them: Háma's buff and blow, Merry's 60% on a Nazgûl, Balin's blow and Attack Speed for Dwarves only, Gimli's buff for each enemy his step kills and none for a kill by his attacks, Dáin's slow, Frodo's ×1.5 against Orcs and grunts, Éowyn's buff, Aragorn's heal on the 2 allies with the lowest Health %, and the Fire of Orthanc's true damage.
 - `preyOf` names the unit a fight makes the prey, for each team.
 
 **Ability timing**

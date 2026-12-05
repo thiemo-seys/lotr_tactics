@@ -131,9 +131,9 @@ describe('golden hashes', () => {
     expect(hashes).toMatchInlineSnapshot(`
       {
         "crests": "9e66594a",
-        "gifts": "8bdac7f",
-        "itemsAgainstTraits": "65acfde4",
-        "mirrors": "24fd08b8",
+        "gifts": "a7e987cf",
+        "itemsAgainstTraits": "255ae942",
+        "mirrors": "bb5bdcbb",
         "monsters": "422614ca",
         "oneRing": "6e6b7199",
         "ringsOfPower": "ce67cb22",

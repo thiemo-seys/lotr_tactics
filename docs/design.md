@@ -179,7 +179,7 @@ A unit tag for Treebeard, Sauron and the big PvE enemies (Cave Troll, Watcher in
 | Treebeard | Ent | Guardian | Tank | 2 | **Boulder:** throws a boulder at the largest group of enemies; 1.0 D and a 1.5s stun to a hex and its neighbours |
 | Sauron | Dark Lord | Captain | Bruiser | 2 | **Sweep:** mace swing in a 6-hex cone; 1.2 D and a 1s stun to enemies hit |
 | Aragorn | Gondor | Captain | Fighter | 1 | **Andúril:** strikes the target for 1.4 D; the 2 allies with the lowest Health % heal 0.6 H |
-| Saruman | Istari | Sorcerer | Caster | 4 | **Blasting fire:** 1.0 D true damage to the farthest enemy and its neighbours |
+| Saruman | Istari | Sorcerer | Caster | 4 | **Fire of Orthanc:** 1.0 D true damage to the farthest enemy and its neighbours |
 
 - **Against an origin:** Merry's 60%, Frodo's ×1.5 and Éowyn's double damage go by the target's origin, so a Ring of the Nine's bearer counts as a Nazgûl (section 9), and Orc grunts as Orc units.
 - **Gimli's tally:** each enemy the blow kills gives him the buff, which stacks.
@@ -212,7 +212,7 @@ Every ability winds up before it goes off, and some then travel (section 7, Mana
 | 0.4 s | strike | Loyal (Sam), Barrow-blade (Merry), Shield bash (Beregond), Doorward (Háma), Warg bite (Sharku), Slip away (Frodo), Horn of the Hornburg (Gamling), Lord of Moria (Balin), Riddles in the Dark (Bilbo), My precious (Gollum), And my axe! (Gimli), Horn of Gondor (Boromir), Spear thrust (Éomer), Shieldmaiden (Éowyn), Bred for war (Uglúk), Andúril (Aragorn), Iron Hills (Dáin), Unleash the Orcs (Gothmog) |
 | 0.4 s | projectile | Stone toss (Pippin), Volley (Gorbag), Lórien volley (Haldir), Ranger's shot (Faramir), Piercing arrow (Lurtz), Flurry (Legolas) |
 | 0.5 s | projectile | Black Breath (Ringwraith) |
-| 0.5 s | lob | Flock (Radagast), Blasting fire (Saruman), Boulder (Treebeard) |
+| 0.5 s | lob | Flock (Radagast), Fire of Orthanc (Saruman), Boulder (Treebeard) |
 | 0.5 s | strike | Healer of Rivendell (Elrond), Sweep (Sauron) |
 | 0.6 s | strike | You shall not pass (Gandalf), Light of the Eldar (Galadriel) |
 

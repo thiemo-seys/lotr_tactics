@@ -417,7 +417,7 @@ export const ABILITY_LOOKS: Readonly<Record<string, AbilityLook>> = {
   Andúril: { colour: 0xcfe6ff },
   'Forth Eorlingas!': { colour: 0xffd34d },
   'Iron Hills': { colour: 0xff8a3c },
-  'Blasting fire': { colour: 0xff7a2a, projectile: 'fireball' },
+  'Fire of Orthanc': { colour: 0xff7a2a, projectile: 'fireball' },
   'Unleash the Orcs': { colour: 0xe06a2a },
   // 5-cost
   'You shall not pass': { colour: 0x9fd0ff },

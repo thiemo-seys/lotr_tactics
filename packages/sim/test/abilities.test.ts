@@ -814,7 +814,7 @@ describe('abilities', () => {
     expect(statuses(c)).toEqual(hit.map((u) => [13, u.id, 'slow', null, 40, 103]));
   });
 
-  it('Saruman lobs Blasting fire, true damage, at the farthest enemy and the enemies next to it', () => {
+  it('Saruman lobs Fire of Orthanc, true damage, at the farthest enemy and the enemies next to it', () => {
     // Release 16, landing 39. design.md section 5: 1.0 D true at cost 5 is 400, which neither Armor nor
     // Magic Resist lowers.
     const c = castBy(
@@ -823,7 +823,7 @@ describe('abilities', () => {
       { until: 39 },
     );
     const hit = [c.at('B', 2, 0), c.at('B', 3, 0)];
-    expect(c.events[0]).toMatchObject({ type: 'cast', ability: 'Blasting fire' });
+    expect(c.events[0]).toMatchObject({ type: 'cast', ability: 'Fire of Orthanc' });
     expect(damages(c)).toEqual(hit.map((u) => [39, u.id, 400]));
     expect(ofType(c.events, 'damage').map((e) => e.damageType)).toEqual(['true', 'true']);
   });

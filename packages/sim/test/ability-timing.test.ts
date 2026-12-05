@@ -620,7 +620,7 @@ describe('a caster interrupted', () => {
 
   it('lands a lob that has left after the caster dies', () => {
     // Saruman's lob leaves on 16 and lands on Éomer, the farthest enemy, on 39. Gimli's blow from
-    // tick 18 kills him on 25. Blasting fire is 1.0 D true at cost 5: 200 × 2 = 400, which no Magic
+    // tick 18 kills him on 25. Fire of Orthanc is 1.0 D true at cost 5: 200 × 2 = 400, which no Magic
     // Resist lowers (design.md section 5).
     const fight = new Fight(input([placed('saruman', 3, 3), placed('sam', 0, 0)], [b('gimli', 3, 4), b('eomer', 3, 7)]));
     const saruman = unitOf(fight, 'saruman', 'A');
