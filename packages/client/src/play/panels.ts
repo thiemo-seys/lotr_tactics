@@ -102,22 +102,23 @@ export function renderGiftOffer(flow: PlayFlow): void {
 
 // The end of the game
 
-export function renderOver(panel: HTMLElement, flow: PlayFlow, offline: boolean, actions: { newGame: () => void; menu: () => void }): void {
+/** The end of the game; `alone` offers a new game against bots, for a person who had only bots to play. */
+export function renderOver(panel: HTMLElement, flow: PlayFlow, alone: boolean, actions: { newGame: () => void; menu: () => void }): void {
   const s = flow.state!;
   const placement = s.me.placement!;
   const finished = s.step.kind === 'over';
   const order = standings(s.players);
   const seats = flow.lobby?.seats;
-  rebuild(panel, JSON.stringify(['over', placement, finished, offline, order.map((p) => [p.seat, p.placement, p.hp]), seats]), () => {
+  rebuild(panel, JSON.stringify(['over', placement, finished, alone, order.map((p) => [p.seat, p.placement, p.hp]), seats]), () => {
     panel.className = `panel over${placement === 1 ? ' won' : ''}`;
     const prize = medal(placement);
     const buttons = el(
       'div',
       'actions',
-      offline ? el('button', 'btn btn-primary', icon('pvp'), 'New game') : null,
-      el('button', offline ? 'btn btn-secondary' : 'btn btn-primary', icon('leave'), 'Back to menu'),
+      alone ? el('button', 'btn btn-primary', icon('pvp'), 'New game') : null,
+      el('button', alone ? 'btn btn-secondary' : 'btn btn-primary', icon('leave'), 'Back to menu'),
     );
-    const [again, back] = offline ? [buttons.children[0]!, buttons.children[1]!] : [null, buttons.children[0]!];
+    const [again, back] = alone ? [buttons.children[0]!, buttons.children[1]!] : [null, buttons.children[0]!];
     again?.addEventListener('click', actions.newGame);
     back.addEventListener('click', actions.menu);
     return [

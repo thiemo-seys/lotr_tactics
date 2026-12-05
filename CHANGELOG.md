@@ -40,6 +40,11 @@ What changes in the game for the people who play it: new content, changed rules 
 
 - **New** The menu shows the protocol version beside the game's version, as `v0.1.0 · protocol 1`.
 
+### Online play
+
+- **Changed** Play against bots is played on the game server, as a lobby with you alone in it that starts at once, so it needs the server like any other game. A reload rejoins it. `play.html#bots` starts one straight away.
+- **Removed** Offline games against bots, which ran in the page, and the `play.html#seed=7` links that started one.
+
 ## 0.1.0
 
 The game as it stood when this changelog started, not listed here.

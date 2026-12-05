@@ -1,19 +1,10 @@
-import { TIMERS, type ClientMessage, type FightRecord, type Host, type LobbyView, type MatchView, type RoundRecord, type ServerMessage } from '@lotr-tactics/server';
+import { TIMERS, type ClientMessage, type FightRecord, type LobbyView, type MatchView, type RoundRecord, type ServerMessage } from '@lotr-tactics/server';
 import { simulateCombat, type CombatEvent, type PlayerView, type Team } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
-import { LocalConnection } from '../src/connection.js';
 import { yourFight, yourTeam } from '../src/fights.js';
 import { PlayFlow, coinValues, forgedFor, ordinal, outcomeText, roundChange, standings, type FlowHooks, type RoundChange } from '../src/flow.js';
 import { traitRows } from '../src/traits.js';
-
-/** A host whose clock only moves when the test moves it. */
-function fakeHost(): Host & { time: number } {
-  let tokens = 0;
-  return { time: 0, now() { return this.time; }, random: () => 0.5, token: () => `token-${++tokens}` };
-}
-
-/** Lets the messages queued as microtasks arrive. */
-const flush = () => new Promise((done) => setTimeout(done, 0));
+import { ServerGame, fakeHost, flush } from './server-game.js';
 
 /** A flow that records what it asks of the page. */
 function recorded(send: (message: ClientMessage) => void = () => {}) {
@@ -60,7 +51,7 @@ describe('the play flow', () => {
   it("shows the forge's heat as it stood in planning through the fight step, until the step pays its component", async () => {
     const host = fakeHost();
     let view: MatchView | null = null;
-    const connection = new LocalConnection(5, { message: (m) => (m.type === 'state' ? (view = m.state) : undefined), closed: () => {} }, { host, autoUpdate: false });
+    const connection = new ServerGame(5, { message: (m) => (m.type === 'state' ? (view = m.state) : undefined), closed: () => {} }, host);
     await flush();
     connection.close();
     const base = view!;
@@ -78,6 +69,16 @@ describe('the play flow', () => {
     // A fight step whose planning the page didn't see shows the latest.
     flow.receive({ type: 'state', state: at('fight', 4, 1) }, 0);
     expect(flow.forgeHeat()).toBe(1);
+  });
+
+  it('knows a game in which the person is alone with bots, which ends offering another against bots', () => {
+    const { flow } = recorded();
+    expect(flow.alone).toBe(false);
+    flow.receive({ type: 'lobby', lobby: lobby(true) }, 0);
+    expect(flow.alone).toBe(false);
+    const bot = { kind: 'bot', name: 'Bot 1', connected: false } as const;
+    flow.receive({ type: 'lobby', lobby: { ...lobby(true), seats: [{ kind: 'person', name: 'Ann', connected: true }, bot, { ...bot, name: 'Bot 2' }] } }, 0);
+    expect(flow.alone).toBe(true);
   });
 
   it('sends only picks in a Council, and nothing outside the game', () => {
@@ -109,9 +110,9 @@ describe('the play flow', () => {
     expect(calls.fights).toEqual([]);
   });
 
-  it('plays an offline game: your fight from your side, then the results, then Ready once while still in', async () => {
+  it('plays a game against bots: your fight from your side, then the results, then Ready once while still in', async () => {
     const host = fakeHost();
-    let connection: LocalConnection | null = null;
+    let connection: ServerGame | null = null;
     const { flow, calls } = recorded((message) => connection!.send(message));
     // The last view from planning, which the HUD keeps showing while the fight plays.
     let planned: MatchView | null = null;
@@ -119,7 +120,7 @@ describe('the play flow', () => {
       if (m.type === 'state' && m.state.step.kind === 'planning') planned = m.state;
       flow.receive(m, host.time);
     };
-    connection = new LocalConnection(5, { message, closed: () => {} }, { host, autoUpdate: false });
+    connection = new ServerGame(5, { message, closed: () => {} }, host);
     await flush();
     expect([flow.show.kind, flow.you, flow.inGame]).toEqual(['planning', 0, true]);
     // No round's results shown yet, so none has cost anything.
@@ -580,11 +581,11 @@ describe("other players' boards", () => {
     expect([flow.ringOf(2), flow.planningRing()]).toEqual([null, null]);
   });
 
-  it('shows the boards and traits of the bots in an offline game, as the game has them', async () => {
+  it('shows the boards and traits of the bots in a game against them, as the game has them', async () => {
     const host = fakeHost();
-    let connection: LocalConnection | null = null;
+    let connection: ServerGame | null = null;
     const { flow } = recorded((message) => connection!.send(message));
-    connection = new LocalConnection(7, { message: (m) => flow.receive(m, host.time), closed: () => {} }, { host, autoUpdate: false });
+    connection = new ServerGame(7, { message: (m) => flow.receive(m, host.time), closed: () => {} }, host);
     await flush();
     let looked = 0;
     let activeTraits = 0;
@@ -623,9 +624,9 @@ describe("other players' boards", () => {
 describe('the damage meter', () => {
   it('follows each of your fights as it plays, then has the whole of it through the results and waiting, even when skipped', async () => {
     const host = fakeHost();
-    let connection: LocalConnection | null = null;
+    let connection: ServerGame | null = null;
     const { flow } = recorded((message) => connection!.send(message));
-    connection = new LocalConnection(5, { message: (m) => flow.receive(m, host.time), closed: () => {} }, { host, autoUpdate: false });
+    connection = new ServerGame(5, { message: (m) => flow.receive(m, host.time), closed: () => {} }, host);
     await flush();
     /** The whole of each of the person's fights so far, as the meter had it after the fight. */
     const recaps: (readonly CombatEvent[])[] = [];

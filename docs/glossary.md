@@ -282,7 +282,7 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Lobby host | The person who created the lobby and can start it. See *host* in section 11. | `server-spec.md` 2 |
 | `Host` | The interface that gives the browser-safe server code its time and randomness. See section 11. | `server-spec.md` 4 |
 | Seat | One of a lobby's or game's player positions, numbered from 0. A person or a bot plays it. | `server-spec.md` 5.2 |
-| Match runner, match | What runs one game online or offline: its steps, timers, bots and Ready votes (`Match`). | `server-spec.md` 5 |
+| Match runner, match | What runs one game on the game server: its steps, timers, bots and Ready votes (`Match`). | `server-spec.md` 5 |
 | Match step | What the match is in: `council`, `planning`, `fight` or `over`. See *step* in section 11. | `server-spec.md` 5.1 |
 | Ready (vote) | A person's vote to end the current match step early. See section 11. | `server-spec.md` 5.1 |
 | View | What one seat is sent of the game, without the hidden information. | `server-spec.md` 6 |

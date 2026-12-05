@@ -4,7 +4,7 @@
 
 import { ownedUnits } from '@lotr-tactics/sim';
 import { PROTOCOL_VERSION, type ServerMessage } from '@lotr-tactics/server';
-import { LocalConnection, SocketConnection, savedSeat, socketUrl, type Connection } from './connection.js';
+import { SocketConnection, againstBots, savedSeat, socketUrl, type Connection } from './connection.js';
 import { PlayFlow, outcomeText } from './flow.js';
 import { AbilityWatch } from './ability-watch.js';
 import { SoundSystem } from './audio.js';
@@ -113,9 +113,10 @@ const loadingGate = new LoadingGate();
 const loadingScreen = new LoadingScreen(element('loading'), [element('hud'), document.querySelector('main')!, element('player-bar'), element('shop-bar')]);
 let loading = false;
 let connection: Connection | null = null;
-let offline = false;
-/** The seed of an offline game that starts once loading is done. */
-let pendingSeed: number | null = null;
+/** The game is one against bots, started from the menu, whose lobby has no link to share. */
+let botsGame = false;
+/** A game against bots waits to start on the server until loading is done. */
+let pendingBots = false;
 const flow = new PlayFlow({
   send: (message) => connection?.send(message),
   fight: (playback, team) => {
@@ -124,7 +125,7 @@ const flow = new PlayFlow({
   },
   menu: backToMenu,
   joined: (code) => {
-    if (!offline) history.replaceState(null, '', `#lobby=${code}`);
+    if (!botsGame) history.replaceState(null, '', `#lobby=${code}`);
   },
 });
 const hud = new HudBar(flow);
@@ -191,7 +192,7 @@ showGifts.addEventListener('click', () => {
 
 nameInput.value = readName();
 nameInput.addEventListener('change', () => saveName(nameInput.value));
-element('play-bots').addEventListener('click', () => playOffline(randomSeed()));
+element('play-bots').addEventListener('click', playBots);
 element('create').addEventListener('click', () => goOnline().send({ type: 'create', name: nameInput.value }));
 element('join').addEventListener('click', () => {
   const code = codeInput.value.trim();
@@ -265,10 +266,10 @@ requestAnimationFrame(function frame(now) {
   const elapsed = (now - last) / 1000;
   const seconds = Math.min(elapsed, 0.1);
   last = now;
-  // A game, or one about to start offline, waits behind the loading screen until loading is done.
+  // A game, or one against bots about to start, waits behind the loading screen until loading is done.
   // The gate counts real time, so it gives up on time even when frames are slow.
-  loading = (pendingSeed !== null || flow.inGame) && !loadingGate.passes(loadProgress(), elapsed);
-  if (!loading && pendingSeed !== null) startOffline(pendingSeed);
+  loading = (pendingBots || flow.inGame) && !loadingGate.passes(loadProgress(), elapsed);
+  if (!loading && pendingBots) startBots();
   loadingScreen.render(loading ? loadProgress() : null);
   flow.update(seconds, now);
   for (const name of soundWatch.hear(hearing(now))) cue(name);
@@ -284,37 +285,39 @@ requestAnimationFrame(function frame(now) {
 
 // Connections
 
-/** An offline game from the URL, a seat to rejoin, or the menu. */
+/** A game against bots from the URL, a seat to rejoin, or the menu. */
 function startPage(): void {
   const hash = new URLSearchParams(location.hash.slice(1));
-  const seed = Number(hash.get('seed'));
   const seat = savedSeat();
-  if (Number.isInteger(seed) && seed !== 0) playOffline(seed);
-  else if (seat !== null) goOnline().send({ type: 'rejoin', ...seat });
+  if (hash.has('bots')) {
+    // Once it has started, a reload rejoins it rather than starting another.
+    history.replaceState(null, '', location.pathname);
+    playBots();
+  } else if (seat !== null) goOnline().send({ type: 'rejoin', ...seat });
   else codeInput.value = hash.get('lobby') ?? '';
 }
 
 /**
- * An offline game, which starts once loading is done, so that its first steps' timers don't run
- * behind the loading screen.
+ * A game against bots: a lobby on the server with the person alone in it, started at once. It
+ * starts once loading is done, so that its first steps' timers don't run behind the loading screen.
  */
-function playOffline(seed: number): void {
+function playBots(): void {
   connection?.close();
   connection = null;
-  offline = true;
   flow.reset();
-  pendingSeed = seed;
+  pendingBots = true;
 }
 
-function startOffline(seed: number): void {
-  pendingSeed = null;
-  connection = new LocalConnection(seed, { message: receive, closed: backToMenu });
+function startBots(): void {
+  const socket = goOnline();
+  botsGame = true;
+  for (const message of againstBots(nameInput.value)) socket.send(message);
 }
 
 function goOnline(): Connection {
   connection?.close();
-  pendingSeed = null;
-  offline = false;
+  pendingBots = false;
+  botsGame = false;
   flow.reset('Connecting…');
   const socket = new SocketConnection(socketUrl(), { message: receive, closed: backToMenu });
   connection = socket;
@@ -322,14 +325,14 @@ function goOnline(): Connection {
 }
 
 function leave(): void {
-  if (!offline) connection?.send({ type: 'leave' });
+  connection?.send({ type: 'leave' });
   backToMenu('');
 }
 
 function backToMenu(message: string): void {
   connection?.close();
   connection = null;
-  pendingSeed = null;
+  pendingBots = false;
   flow.reset(message);
   history.replaceState(null, '', location.pathname);
 }
@@ -360,7 +363,8 @@ function render(now: number): void {
   // Another player's board, when the person is looking at one instead of their own.
   const viewed = inGame ? flow.viewed() : null;
   show(menu, step.kind === 'menu');
-  show(lobbyPanel, step.kind === 'lobby');
+  // A game against bots is started as soon as its lobby is made, so its lobby isn't shown.
+  show(lobbyPanel, step.kind === 'lobby' && !botsGame);
   show(backdrop, step.kind === 'menu' || step.kind === 'lobby');
   // The shop works in planning and while the fights play. In a game the bar keeps its place at
   // other times, empty, so the board's view keeps its size.
@@ -446,10 +450,10 @@ function render(now: number): void {
   } else if (step.kind === 'results' || step.kind === 'waiting') {
     renderResults(result, flow, step.round, step.kind === 'waiting');
   } else if (step.kind === 'over') {
-    renderOver(result, flow, offline, {
+    renderOver(result, flow, flow.alone, {
       newGame: () => {
-        history.replaceState(null, '', location.pathname);
-        playOffline(randomSeed());
+        leave();
+        playBots();
       },
       menu: leave,
     });
@@ -465,10 +469,6 @@ function render(now: number): void {
     renderTraits(traitsPanel, viewed ?? flow.trackedTeam(), viewed === null ? null : flow.seatName(viewed.seat), heat, hunt);
   }
   renderPlayers(playersPanel, flow, drag.planned);
-}
-
-function randomSeed(): number {
-  return Math.floor(Math.random() * 0x7fffffff) + 1;
 }
 
 function readName(): string {

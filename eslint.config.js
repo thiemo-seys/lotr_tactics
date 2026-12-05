@@ -6,8 +6,8 @@ import tseslint from 'typescript-eslint';
 // These are the only Math functions it may use; the others can differ between engines.
 const ALLOWED_MATH = ['floor', 'ceil', 'round', 'trunc', 'min', 'max', 'abs', 'sqrt', 'imul'];
 const WHY = 'the sim must be deterministic (docs/sim-spec.md section 4)';
-// The server's game code also runs in the browser for offline games (docs/server-spec.md section 3).
-const BROWSER_SAFE = 'it also runs in the browser; only server.ts and main.ts may use Node (docs/server-spec.md section 3)';
+// The server's game code is also imported by the client (docs/server-spec.md section 3).
+const BROWSER_SAFE = 'the client imports it too; only server.ts and main.ts may use Node (docs/server-spec.md section 3)';
 
 export default defineConfig(
   { ignores: ['**/node_modules/', '**/dist/', '**/coverage/'] },

@@ -4,7 +4,7 @@ A browser-based, 8-player auto battler in the style of Teamfight Tactics, with c
 
 ## Status
 
-Playable: whole games against bots in the browser, and online lobbies of up to 8 people with bots in the empty seats. Numbers are placeholders until balancing.
+Playable: whole games on the game server, against 7 bots or in lobbies of up to 8 people with bots in the empty seats. Numbers are placeholders until balancing.
 
 ## Docs
 

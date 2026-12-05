@@ -307,6 +307,11 @@ export class PlayFlow {
     return this.state !== null && this.show.kind !== 'menu' && this.show.kind !== 'lobby';
   }
 
+  /** The person is the only one in the lobby, with bots in every other seat, as in a game against bots. */
+  get alone(): boolean {
+    return this.lobby !== null && this.lobby.seats.filter((s) => s.kind === 'person').length === 1;
+  }
+
   me(): PlayerView {
     return this.state!.me;
   }

@@ -16,7 +16,7 @@ Implementation spec for online play: lobbies, a server that runs games authorita
 - What each player is allowed to see, and the messages between client and server.
 - Disconnecting and rejoining. A bot plays the seat while its person is away.
 - A Node server: WebSockets, plus the built client served from the same port.
-- The play page gains a menu, a lobby screen and online games. Offline games against 7 bots run the same match runner in the browser.
+- The play page gains a menu, a lobby screen and online games. A game against 7 bots is a lobby on the server with one person in it, started at once.
 
 **Out of scope (later)**
 
@@ -39,7 +39,7 @@ These are not in `design.md` yet. They were chosen to remove ambiguity and can b
 | Joining | With a 5-character code, or a link to `play.html#lobby=CODE`. No public lobby list |
 | Lobby host | The person who created the lobby. If the lobby host leaves before the start, the person in the lowest seat becomes lobby host |
 | Starting | The lobby host starts with 1 to 8 people. Nobody can join after the start |
-| Council turn | 15 seconds for each group, as in the offline game. Bots pick at once |
+| Council turn | 15 seconds for each group. Bots pick at once |
 | Planning | 30 seconds (`design.md` section 9), or 45 in a round with a Gift offer. It ends early once every connected person still in the game is Ready |
 | Fight step | The round's longest fight, plus 1 second, 4 seconds of results and 2 seconds of slack. It ends early once every connected person still in the game has finished watching |
 | Disconnecting | The seat's bot plays it until the person rejoins |
@@ -48,13 +48,13 @@ These are not in `design.md` yet. They were chosen to remove ambiguity and can b
 | Idle lobbies | Closed after 60 seconds with nobody connected |
 | Hidden information | Other players' shops, shop locks, XP and Gift offers, the pool and the seed |
 | Names | 1 to 20 characters. Bots are named Bot 1, Bot 2 and so on, in seat order |
-| Offline games | The same match runner in the browser, with one person and 7 bots, and no server |
+| Games against bots | A lobby on the server with one person in it, started at once, so bots take the other 7 seats. There are no offline games |
 
 ---
 
 ## 3. Package layout
 
-`packages/server`, the third package in `design.md` section 10. Everything except `server.ts` and `main.ts` uses neither Node nor the DOM, so the client can run it in the browser for offline games. ESLint enforces this: no Node or `ws` imports and no `process`, `Buffer`, `Date` or timers outside those two files. Time and randomness come in through a `Host` object (section 4).
+`packages/server`, the third package in `design.md` section 10. Everything except `server.ts` and `main.ts` uses neither Node nor the DOM, so the client can import it, for the protocol, the views and the timers, and its tests can run lobbies in-process. ESLint enforces this: no Node or `ws` imports and no `process`, `Buffer`, `Date` or timers outside those two files. Time and randomness come in through a `Host` object (section 4).
 
 ```
 packages/server/
@@ -90,7 +90,7 @@ interface Host {
 }
 ```
 
-- The Node server uses `performance.now`, `crypto.randomInt` and `crypto.randomUUID`. An offline game uses `performance.now`, `Math.random` and `crypto.randomUUID`.
+- The Node server uses `performance.now`, `crypto.randomInt` and `crypto.randomUUID`.
 - Nothing has its own timers. The owner calls `update()` about every 100 ms, which runs anything whose time has come. Tests use a fake `Host` and move its clock forward.
 - A game's seed comes from `random`. It is never sent to clients.
 
@@ -113,7 +113,7 @@ The match is always in one step:
 
 - **Entering a step:**
   - **Council:** bots in the current group pick at once. If that completes the group, the next group starts.
-  - **Planning:** bots plan, in an order that rotates by one seat each round, as in the offline game.
+  - **Planning:** bots plan, in an order that rotates by one seat each round.
 - **Early ends:** a step ends early only if at least one connected person still in the game counts towards it. With nobody connected, steps run on their timers.
 - **Ready** applies to the current step and resets when the next one starts. In planning it means "end planning". In a fight step it means "I've finished watching". It can't be taken back.
 - **During a fight step** the game is in its fight phase (`game-spec.md` section 9.4): people can shop and use their bench, and the game's rules refuse anything that touches the board. Planning ends with `fight()`, and the fight step with `advance()`, which pays the fights' gold and loot and starts the next round: its income, and new shops.
@@ -248,7 +248,7 @@ interface SeatView {
 
 ## 10. Client
 
-The play page (`game-spec.md` section 12) talks to a `Connection`. The connection sends `ClientMessage`s and delivers `ServerMessage`s, either from a WebSocket or from a match running in the page. The page shows only what the messages tell it. `session.ts` is replaced by the connections.
+The play page (`game-spec.md` section 12) talks to a `Connection`. The connection sends `ClientMessage`s and delivers `ServerMessage`s, from a WebSocket to the game server, which runs every game. The page shows only what the messages tell it. `session.ts` is replaced by the connections.
 
 - **Menu**, shown when `play.html` opens without a hash, over the board dimmed and blurred, under the game's title. The board is empty behind it and behind the lobby screen, since leaving a game clears it, so nothing there moves or is drawn. The menu has:
   - a name field, remembered in local storage;
@@ -257,7 +257,7 @@ The play page (`game-spec.md` section 12) talks to a `Connection`. The connectio
   - Join, with a code field;
   - the game's version and the protocol version at the bottom, such as `v0.1.0 · protocol 1`: the `version` in the root `package.json`, set by hand when a version is released (`CHANGELOG.md`), and `PROTOCOL_VERSION` (section 8), both built into the client.
 - **Links:**
-  - `play.html#seed=7` starts an offline game with that seed straight away, as before.
+  - `play.html#bots` starts a game against bots straight away, as Play against bots does, and takes `#bots` off the URL so that a reload rejoins the game instead of starting another.
   - `play.html#lobby=CODE` opens the menu with the code filled in.
 - **Lobby screen:**
   - the code, large, and an icon button that copies the join link;
@@ -265,18 +265,18 @@ The play page (`game-spec.md` section 12) talks to a `Connection`. The connectio
   - a line under the seats saying that bots will take the empty seats, while there are any, and, for everyone but the lobby host, that they are waiting for the lobby host to start;
   - Start, for the lobby host only;
   - Leave.
-- **The game** works as it does offline, but it follows the server's steps and timers:
+- **The game** follows the server's steps and timers:
   - Ready sends `ready` and shows how many others are still planning.
   - After a fight and its results, the client sends `ready` and waits for the next match step. Skipping the fight brings the results forward. The person can shop until the next match step starts.
   - If the next match step starts before the client has finished showing the fight, it moves on to the new match step at once.
   - Names come from the lobby. The players list shows bots, and people who are disconnected.
-- **Offline:** a `LocalConnection` creates a lobby in the page, with one person called You, and starts it at once. Its `Host` uses the browser's clock. With nobody else in the game, Ready and skipping end steps at once, so it plays like the old offline game.
+- **Against bots:** Play against bots sends `create` with the person's name and then `start`, once loading is done (`game-spec.md` section 12, Loading), so the person is alone in the lobby and bots take the other 7 seats. Its lobby screen isn't shown and its code isn't put in the URL, since nobody can join a started game. With nobody else in the game, Ready and skipping end steps at once. It needs the game server, as every game does: without it, the menu says it can't be reached.
 - **Reconnecting:**
   - The client keeps the code and token in session storage.
   - If the WebSocket closes during a game, the client reconnects after 1, 2, 4 and 8 seconds and rejoins.
   - Reloading the page rejoins too.
   - If the lobby is gone, the client returns to the menu with a message.
-- **Game over:** the final standings with names, and Back to menu. A person who is out sees their place and the live standings until the game ends.
+- **Game over:** the final standings with names, and Back to menu. A person who was alone in the lobby with bots also gets New game, which leaves and starts another game against bots. A person who is out sees their place and the live standings until the game ends.
 
 ---
 
@@ -312,5 +312,5 @@ The play page (`game-spec.md` section 12) talks to a `Connection`. The connectio
 - Two WebSocket clients on a real server join one lobby, start, and see the same Council.
 
 **Client**
-- An offline game through `LocalConnection` reaches its end.
+- A game against bots, started with the messages Play against bots sends, puts the person in seat 0 with bots in the other 7 and reaches its end.
 - In a browser, two pages play the first rounds of a game in one lobby with no console errors.
