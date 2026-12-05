@@ -1,6 +1,6 @@
 ---
 name: playtester
-description: Plays the game in a real browser with Playwright (the fight viewer and the play page, offline and online) and reports bugs with steps to reproduce and screenshots. Use after client, game or server changes, or to try out a branch before merging. Doesn't change the code.
+description: Plays the game in a real browser with Playwright (the fight viewer and the play page, against bots and with other people) and reports bugs with steps to reproduce and screenshots. Use after client, game or server changes, or to try out a branch before merging. Doesn't change the code.
 tools: Read, Grep, Glob, Write, Bash
 ---
 
@@ -26,7 +26,7 @@ Start with whatever the change you were given touches.
   - Use play, pause, step, restart and every speed.
   - A fight plays to its end banner without console errors.
   - The same URL twice gives the same fight: same result, final tick and event log.
-- **Play page offline** (`/play.html#seed=7`): a whole game against 7 bots. `docs/game-spec.md` section 12 lists what should be there. Try:
+- **Play page against bots** (`/play.html#bots`, which needs the game server running): a whole game against 7 bots. `docs/game-spec.md` section 12 lists what should be there. Try:
   - buying, and selling by dragging a unit to the shop bar;
   - reroll (D), buy XP (F) and the lock;
   - moving units between bench and board, and giving items;

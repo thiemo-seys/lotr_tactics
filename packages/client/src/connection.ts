@@ -1,8 +1,8 @@
 // How the play page talks to a game (docs/server-spec.md section 10): a WebSocket to the game
-// server, or lobbies running in the page for offline games. No Three.js and no DOM apart from
-// WebSocket and session storage, so the offline connection can be tested.
+// server, which runs every game, those against bots too. No Three.js and no DOM apart from
+// WebSocket and session storage.
 
-import { Lobbies, SERVER, type Client, type ClientMessage, type Host, type ServerMessage } from '@lotr-tactics/server';
+import type { ClientMessage, ServerMessage } from '@lotr-tactics/server';
 
 export interface ConnectionEvents {
   message(message: ServerMessage): void;
@@ -16,50 +16,15 @@ export interface Connection {
   close(): void;
 }
 
-const browserHost: Host = {
-  now: () => performance.now(),
-  random: () => Math.random(),
-  token: () => crypto.randomUUID(),
-};
-
-export interface LocalOptions {
-  readonly host?: Host;
-  /** False to run the timers only through `update()`, for tests. */
-  readonly autoUpdate?: boolean;
-}
-
-/** An offline game: one person, called You, and 7 bots, in a lobby that runs in the page. */
-export class LocalConnection implements Connection {
-  private readonly lobbies: Lobbies;
-  private readonly client: Client;
-  private readonly timer: ReturnType<typeof setInterval> | null;
-
-  constructor(seed: number, events: ConnectionEvents, options: LocalOptions = {}) {
-    this.lobbies = new Lobbies(options.host ?? browserHost, { seed: () => seed });
-    this.client = {
-      // Through JSON and a moment later, as messages from a server would arrive.
-      send: (message) => {
-        const copy = JSON.parse(JSON.stringify(message)) as ServerMessage;
-        queueMicrotask(() => events.message(copy));
-      },
-    };
-    this.timer = options.autoUpdate === false ? null : setInterval(() => this.update(), SERVER.updateSeconds * 1000);
-    this.send({ type: 'create', name: 'You' });
-    this.send({ type: 'start' });
-  }
-
-  send(message: ClientMessage): void {
-    this.lobbies.receive(this.client, JSON.stringify(message));
-  }
-
-  /** Runs the match's timers. */
-  update(): void {
-    this.lobbies.update();
-  }
-
-  close(): void {
-    if (this.timer !== null) clearInterval(this.timer);
-  }
+/**
+ * The menu's Play against bots: a lobby on the server with the person alone in it, started at once,
+ * so bots take the other 7 seats.
+ */
+export function againstBots(name: string): ClientMessage[] {
+  return [
+    { type: 'create', name },
+    { type: 'start' },
+  ];
 }
 
 /** A seat to rejoin: the lobby code and the token from `joined`. */
@@ -155,7 +120,7 @@ export class SocketConnection implements Connection {
       this.events.closed(
         this.connected
           ? 'Lost the connection to the game server.'
-          : "Can't reach the game server. Online play needs it running: pnpm dev or pnpm start.",
+          : "Can't reach the game server. Every game needs it running: pnpm dev or pnpm start.",
       );
     });
   }

@@ -1,7 +1,7 @@
 import type { Host } from '@lotr-tactics/server';
 import type { Action, OwnedUnit, PlayerView, Star } from '@lotr-tactics/sim';
 import { afterEach, describe, expect, it } from 'vitest';
-import { LocalConnection } from '../src/connection.js';
+import { ServerGame } from './server-game.js';
 import { PlayFlow } from '../src/flow.js';
 import {
   CUES,
@@ -173,7 +173,7 @@ describe('action sounds', () => {
     const heard: Cue[] = [];
     listen((name) => heard.push(name));
     const sent: string[] = [];
-    let connection: LocalConnection | null = null;
+    let connection: ServerGame | null = null;
     const flow = new PlayFlow({
       send: (m) => {
         sent.push(m.type === 'act' ? m.action.type : m.type);
@@ -183,7 +183,7 @@ describe('action sounds', () => {
       menu: () => {},
       joined: () => {},
     });
-    connection = new LocalConnection(5, { message: (m) => flow.receive(m, time), closed: () => {} }, { host, autoUpdate: false });
+    connection = new ServerGame(5, { message: (m) => flow.receive(m, time), closed: () => {} }, host);
     await new Promise((done) => setTimeout(done, 0));
     expect(flow.show.kind).toBe('planning');
     heard.length = 0;

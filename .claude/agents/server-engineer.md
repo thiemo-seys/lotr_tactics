@@ -13,7 +13,7 @@ You build online play in `packages/server`. It decides who plays each seat, when
 ## Rules
 
 - **No game rules here.** They belong in the game layer in `packages/sim`. If the server needs something the game doesn't offer, report what's needed for the game spec rather than building it here.
-- **Browser-safe.** Everything except `server.ts` and `main.ts` also runs in the browser for offline games.
+- **Browser-safe.** Everything except `server.ts` and `main.ts` is imported by the client, and the client's tests run lobbies in-process.
   - No Node APIs. Time and randomness come only from the `Host` (`server-spec.md` section 4).
   - ESLint blocks Node imports and `process`, `Buffer`, `Date`, `setTimeout` and `setInterval`. It doesn't block `Math.random`, `performance` or the global `crypto`, so watch for those yourself.
 - **No timers of its own.** The owner calls `update()` about every 100 ms (`server-spec.md` section 4).
