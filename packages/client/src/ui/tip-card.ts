@@ -53,6 +53,7 @@ export function tipCard(tip: Tip): Node[] {
       ),
     );
   }
+  if (tip.stats !== undefined && tip.stats.length > 0) nodes.push(el('ul', 'tip-stats', ...tip.stats.map((s) => el('li', '', s))));
   for (const line of tip.body ?? []) nodes.push(el('p', line.bad === true ? 'tip-text bad' : 'tip-text', line.text));
   if (tip.drawn !== undefined) nodes.push(drawnList(tip.drawn));
   if (tip.income !== undefined) {
