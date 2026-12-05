@@ -6,8 +6,8 @@ All numbers here are *(placeholder)*, written as `design.md` writes them: abilit
 
 ## Status
 
-- [ ] The traits are rethought one by one with the user (Traits still to rethink): Hobbit (stout hearts), Rider (the flank charge) Sage (feeding the carry) and Nazgûl (Hunters of the Ring) are settled; Captain is next.
-- [ ] The user answers the open questions at the end, first of all the Captain's lane (it is proposed, not yet confirmed).
+- [ ] The traits are rethought one by one with the user (Traits still to rethink): Hobbit (stout hearts), Rider (the flank charge), Sage (feeding the carry), Nazgûl (Hunters of the Ring) and Captain (its file) are settled; Isengard is next.
+- [ ] The user answers the open questions at the end; those on Captain, Sage, stout hearts and the flank charge are settled.
 - [ ] Slice A: the existing 36 units, with no new models: templates and ranges, the trait rewrites that need no new units, cost moves, changed abilities and the building blocks they need.
 - [ ] Slice B: the evil side: Isengard and Mordor, the Sage class, and Gríma, Shagrat, the Mouth of Sauron and the Olog-hai.
 - [ ] Slice C: the cost gaps: Glóin, Alatar, Bandobras Took and Arwen.
@@ -28,7 +28,7 @@ Each problem the review found, and how the plan answers it.
 6. **Large is dead text in PvP.** The Dwarf trait's bonus is against enemies with more max Health than the Dwarf, which every fight has, and Large gains a rule of its own: Large units can't be displaced. Two new units (the Olog-hai and Shelob) are Large.
 7. **A thin evil side.** 16 of 45 units serve the Shadow (Isengard 5, Mordor 7, Nazgûl 3, Sauron), 17 with Gollum: 38%, from 11 of 36.
 8. **Traits only act in the fight.** Unchanged here: traits with state across rounds, and Bonds, come after the roster settles (Status, Later).
-9. **Too much moves at combat start; Captains lift the wrong units.** Burglars keep their leap at combat start, and Riders now charge 2 seconds into the fight, at the farthest enemy within 3 hexes, so the openings come in two beats and reach two depths: the Burglars the back line, the Riders the second. Captains lift the allies in their lane behind them, where the carries stand (proposed; Open questions). Ability dashes (Grishnákh, the Witch-king) already come with their first casts, after both. Elven Rope and the Horn of Helm Hammerhand are stuns, not movement, and stay at combat start.
+9. **Too much moves at combat start; Captains lift the wrong units.** Burglars keep their leap at combat start, and Riders now charge 2 seconds into the fight, at the farthest enemy within 3 hexes, so the openings come in two beats and reach two depths: the Burglars the back line, the Riders the second. Captains lift the allies in their file, the band of hexes straight in front of and behind them: a front-line Captain lifts the carries behind it, a back-row Captain the frontliners ahead of it. Ability dashes (Grishnákh, the Witch-king) already come with their first casts, after both. Elven Rope and the Horn of Helm Hammerhand are stuns, not movement, and stay at combat start.
 10. **Low trait density.** 102 trait memberships over 45 units, 2.27 a unit, from 2.06, with 12 units of three traits (from 2), through the new Sage class and more two-class units.
 
 ---
@@ -79,7 +79,7 @@ Each problem the review found, and how the plan answers it.
 | Archer | 7 | 2/4/6 | Archers gain +3% / +6% / +10% Attack Speed per attack, up to 15 stacks | Unchanged effect; a 7th member |
 | Rider | 8 | 2/4/6 | 2 seconds into the fight, each Rider charges the farthest enemy within 3 hexes of it, dealing 100 / 220 / 400 bonus physical damage on arrival, and makes it its target | **Changed:** the **flank charge**, at 2 seconds and at the second line, not at combat start and at the nearest enemy |
 | Burglar | 7 | 2/4/6 | Burglars leap to the enemy backline at combat start, target the farthest enemy, and gain +20% / +45% / +75% Crit Damage | Unchanged effect; a 7th member |
-| Captain | 10 | 2/4/6 | Allies in a Captain's **lane** deal +10% / +20% / +35% damage | **Changed (proposed, not yet confirmed):** the lane behind the Captain replaces adjacency |
+| Captain | 10 | 2/4/6 | Allies in a Captain's **file** deal +10% / +20% / +35% damage | **Changed:** the file, in front of and behind the Captain, replaces adjacency |
 | Sorcerer | 8 | 2/4/6 | Sorcerers gain +20 / +45 / +80 Ability Power | Unchanged effect; members change |
 | Sage | 7 | 2/4/6 | When a Sage's ability goes off, the non-Sage ally holding the most items gains 10 / 20 / 35 mana, wherever it stands | **New** |
 
@@ -90,12 +90,13 @@ Each problem the review found, and how the plan answers it.
 - **Why not on the first cast:** a first-cast charge would come at a different moment for each Rider, set by its mana and by Gifts and items (Gandalf's Fireworks, the Palantír), mostly 6 or more attacks in; and three Riders' abilities are charges or dashes already (Khamûl, Théoden, the Witch-king), so it would double their movement.
 - **Arwen,** a support among the Riders, rides into the second line with the rest, so her Evenstar reaches the allies within 2 hexes of her: she saves the frontliners she rides with.
 
-**The Captain's lane** (proposed). A Captain lifts the allies straight behind it, so a Captain in the front row lifts the carries behind it rather than the frontliners beside it.
+**The Captain's file** (chosen by the user). A Captain lifts the allies in its file, the band of hexes running straight in front of it and behind it, so a Captain leads a file of the board: in the front row it lifts the carries behind it, in the back row (Faramir, Uglúk) the frontliners ahead of it, and in between both. Adjacency, as today, mostly lifted other frontliners; a lane behind the Captain alone, an earlier draft, left the ranged Captains in the back row lifting no one.
 
-- **Lane:** the hexes behind the Captain, in its team's own perspective, whose centres are no more than half a hex to its left or right. One row back that is the two hexes behind it, two rows back the one hex straight behind, three rows back the two behind that: a band one or two hexes wide down to the back row. A front-row Captain's lane is 5 hexes, and a back-row Captain's is empty.
-- **On the grid:** a hex is in the lane if the Captain reaches it in *k* steps back, each step one of the two neighbour directions towards its own back row, with the number of left and right steps differing by at most one. In axial coordinates for team A, the back directions are (0, −1) and (+1, −1); each moves the hex half a hex left or right, which is why the band zigzags. Team B uses its own perspective (`sim-spec.md` section 5), so both sides are mirrors.
-- **Checked** when damage is dealt, from the hexes then, as adjacency is now. The Captain itself isn't in its lane, summons in it are, and several Captains don't stack.
-- "Column" isn't used for it, since a column on an odd-r offset grid zigzags differently on odd and even rows.
+- **File:** the hexes in front of and behind the Captain, in its team's own perspective and across the whole board, whose centres are no more than half a hex to its left or right. One row away that is the two hexes ahead or behind, two rows away the one hex straight ahead or behind, three rows away the two beyond that: a band one or two hexes wide. A front-row Captain's file is 5 hexes on its own half, and runs on into the enemy's, where Burglars and Riders fight.
+- **On the grid:** a hex is in the file if the Captain reaches it in *k* steps all forward or all back, each step one of the two neighbour directions that way, with the number of left and right steps differing by at most one. In axial coordinates for team A, the back directions are (0, −1) and (+1, −1), the forward ones (0, +1) and (−1, +1); each moves the hex half a hex left or right, which is why the band zigzags. Team B uses its own perspective (`sim-spec.md` section 5), so both sides are mirrors.
+- **Checked** when damage is dealt, from the hexes then, as adjacency is now, so a file moves with its Captain. The Captain itself isn't in its file, summons in it are, and several Captains don't stack.
+- **Shown:** the client lights a Captain's file while it is dragged in planning, and while the pointer is on it.
+- "Column" isn't used for it, since a column on an odd-r offset grid zigzags differently on odd and even rows; "lane" was the earlier draft's word.
 
 **Sage** is the support class this roster lacked: the wise of the White Council and its rivals, and their counsellors (Gríma, Bilbo, Arwen, Elrond, the Mouth of Sauron, Galadriel, Saruman). Its mana lets a carry cast sooner, a verb no class has. Its effect, **feeding the carry**, was chosen by the user over mana to the allies near the Sage, which on Bilbo (who leaps) and Arwen (who charges) reached no one, and which let Sages fill each other's mana so that a group of them cast faster and faster.
 
@@ -267,7 +268,7 @@ Everything the plan needs from the sim, one line each. None of it draws from the
 10. Dwarf: the amp is against targets with more max Health than the Dwarf, the same test as the Black Arrow's, in place of Large.
 11. Gondor's and Istari's breakpoints. *(data only)*
 12. The flank charge: from tick 60, at its first act when not stunned or busy, each Rider charges once at the farthest enemy within 3 hexes with a free hex next to it, or else at its current target, as at tick 0 today; it leaves tick 0's step 7 (`sim-spec.md` section 6.2). It uses `farthestEnemyWithin(r)`, the Olog-hai's selector (17), which slice A then brings.
-13. The Captain's lane: a geometry function (`hex.ts`) for the hexes behind a hex in a team's perspective, used in place of adjacency in the Captain amp.
+13. The Captain's file: a geometry function (`hex.ts`) for the hexes in front of and behind a hex in a team's perspective, used in place of adjacency in the Captain amp.
 14. Sage, feeding the carry: when a Sage's ability goes off at its release, the living non-Sage ally holding the most items (ties: cost, star level, action order) gains the trait's mana. It is the first rule that counts casts (`sim-spec.md` section 10.6, Counting casts), and the first to choose a unit by the items it holds; a `feed` event names the Sage and the unit fed.
 
 **Selectors**
@@ -362,7 +363,7 @@ Shelob is the costliest: a new rig kind and clips (the Watcher's `'large-creatur
 **Bots** (`game-spec.md` section 11, `data/bots.ts`):
 
 - Against a Nazgûl board, guard the unit that would be prey; not giving the One Ring to a unit when the next opponent has Nazgûl is a later refinement.
-- Placement by template and Range instead of class: melee templates at the front, Range 3 and 4 at the back, Captains in front of their carries if the lane is confirmed.
+- Placement by template and Range instead of class: melee templates at the front, Range 3 and 4 at the back, melee Captains in front of their carries, ranged Captains behind their frontliners, each in the file it should lead.
 - Item roles by template: the attacker is the strongest unit that isn't a Tank, Caster or Support; Staffs go to the strongest Caster or Support.
 - Focus traits include Isengard, Mordor and Sage.
 
@@ -374,9 +375,9 @@ Shelob is the costliest: a new rig kind and clips (the Watcher's `'large-creatur
 
 **Glossary,** when each slice lands:
 
-- **New terms:** *control effect* (a stun, silence, taunt or displacement); *stout hearts* and *shrug* (the Hobbit trait's); *Wounded*; *lane* (a Captain's); *long melee*; *displace*, with *knockback*, *pull*, *swap* and *throw*; *taunt*; *execute*; *drain* (mana); *silence*; *Grace*; *poison*; *Despair*; *Bruiser* and *Support* (templates); *feed* (Sage's mana to the ally holding the most items); *prey* (the enemy the Nazgûl hunt), with *Hunters of the Ring*; *Sage* needs no entry, as content names don't.
+- **New terms:** *control effect* (a stun, silence, taunt or displacement); *stout hearts* and *shrug* (the Hobbit trait's); *Wounded*; *file* (a Captain's); *long melee*; *displace*, with *knockback*, *pull*, *swap* and *throw*; *taunt*; *execute*; *drain* (mana); *silence*; *Grace*; *poison*; *Despair*; *Bruiser* and *Support* (templates); *feed* (Sage's mana to the ally holding the most items); *prey* (the enemy the Nazgûl hunt), with *Hunters of the Ring*; *Sage* needs no entry, as content names don't.
 - **Changed:** *stat template* (each unit's own); *charge* (2), the Rider charge, now the *flank charge*, at 2 seconds and at the farthest enemy within 3 hexes; *Orc grunt* (the Mordor trait's); *Large* (can't be displaced); *unique trait* as before.
-- **Words kept apart:** *reach* stays a verb (an ability step arriving), so a range-2 fighter has long melee, not reach; *column* isn't used for the lane; *Council* isn't used for the Sage or its crest, to keep the Council round's name apart.
+- **Words kept apart:** *reach* stays a verb (an ability step arriving), so a range-2 fighter has long melee, not reach; *column* and *lane* aren't used for the file; *Council* isn't used for the Sage or its crest, to keep the Council round's name apart.
 
 ---
 
@@ -386,7 +387,7 @@ Each slice is a working game: `pnpm check` passes, the docs match, and a balance
 
 ### Slice A: the existing 36, no new models
 
-- **`design.md`:** templates per unit, with the Bruiser and Support templates and the ranges; long melee; the Hobbit (stout hearts), Dwarf, Gondor and Rider rules; the Captain's lane once the user confirms it; Large can't be displaced. Cost moves: Haldir to 1, Merry and Sharku to 2, Faramir to 3, Frodo, Éowyn and Khamûl to 4, Legolas, Aragorn and Saruman to 5, so the tiers are 7, 7, 7, 7 and 8 until the new units come. Faramir gains Captain and Boromir Guardian. Changed abilities: Sam, Háma, Grishnákh, Merry, Balin, the Ringwraith, Gimli, Boromir, Théoden, Dáin, Frodo, Éowyn, Treebeard, Sauron, Aragorn and Saruman's Blasting fire.
+- **`design.md`:** templates per unit, with the Bruiser and Support templates and the ranges; long melee; the Hobbit (stout hearts), Dwarf, Gondor and Rider rules; the Captain's file; Large can't be displaced. Cost moves: Haldir to 1, Merry and Sharku to 2, Faramir to 3, Frodo, Éowyn and Khamûl to 4, Legolas, Aragorn and Saruman to 5, so the tiers are 7, 7, 7, 7 and 8 until the new units come. Faramir gains Captain and Boromir Guardian. Changed abilities: Sam, Háma, Grishnákh, Merry, Balin, the Ringwraith, Gimli, Boromir, Théoden, Dáin, Frodo, Éowyn, Treebeard, Sauron, Aragorn and Saruman's Blasting fire.
 - **Sim:** mechanics 1 to 6, 10, 11 (Gondor's breakpoints), 12, 13, 16, 17 (for the flank charge), 18, 20 to 24, 26, 30 and 31, with the item count Sage's rule shares (14), and the events.
 - **Client:** ability and trait text, the shrug flare and pips, the taunted and silenced marks, displacement and throws in playback, long melee's lunge, the log; bots' placement and item roles.
 - **Art:** none new; the long-melee blows checked at game size.
@@ -420,13 +421,13 @@ Traits that carry state across rounds, and Bonds (`design.md` section 13), once 
 
 ## Traits still to rethink
 
-A second review of the 18 traits above, on design alone, found these. Hobbit was the first, and is settled (stout hearts), and so are the first two items below. The rest are open, worked through with the user in this order; the tables above still show the draft until each is settled.
+A second review of the 18 traits above, on design alone, found these. Hobbit was the first, and is settled (stout hearts), and so are the first three items below. The rest are open, worked through with the user in this order; the tables above still show the draft until each is settled.
 
 1. **Sage, Rider and their shared members.** *Settled:* the flank charge for Rider, feeding the carry for Sage, and Arwen's Evenstar on the allies near her (Target traits). What they were:
    - *Sage:* its mana reached allies within 2 hexes, but Bilbo leaps into the enemy backline and Arwen charges, so on two of its seven it reached no one; it gave mana as Istari does; and Sages filled each other's mana, so a group of them cast faster and faster.
    - *Rider:* a Rider already charged the nearest enemy, where it was walking anyway, and at 2 seconds it was mostly beside its target, so the class came down to bonus damage once a fight; and Arwen, a support, was thrown into the front line.
 2. **Nazgûl.** *Settled: Hunters of the Ring* (Target traits). It was: only the strongest slow counts, so the aura's slow (30% at 3) cancelled the slows in Khamûl's and the Witch-king's own abilities, and any other slow near a Nazgûl. With seven sources of slow, that was too many of one effect.
-3. **Captain.** Faramir and Uglúk are ranged Captains in the back row, where the lane behind them is empty.
+3. **Captain.** *Settled: the file* (Target traits). It was: Faramir and Uglúk are ranged Captains in the back row, where the lane behind them was empty.
 4. **Isengard.** Its Wound does nothing against a board without healing, the fault Large had, and its damage bonus is generic. It is the natural home for a trait that carries something across rounds (the forges and breeding pits).
 5. **Istari.** Three members and one breakpoint leave little to build towards, and its mana repeats Sage's.
 6. **Dwarf.** Damage against enemies with more max Health than the Dwarf shrinks as Dwarves gain stars, and is hard to read in a fight.
@@ -438,12 +439,14 @@ Elf, Gondor, Mordor, Ent, Dark Lord, Guardian, Archer, Burglar and Sorcerer are 
 
 ## Open questions
 
-1. **The Captain's lane** (proposed, not yet confirmed). Options:
-   - *the lane behind the Captain* (this plan): a front-row Captain lifts the carries behind it, and placing a Captain becomes a choice of which carries to stack behind it; a new geometry to learn and show;
-   - *adjacency, as now*: familiar, but it mostly lifts other frontliners;
-   - *the lane and the adjacent hexes*: lifts more, and is harder to read.
+1. **The Captain's reach.** Options were:
+   - *the file, in front of and behind the Captain*: one band to read, and ranged Captains in the back row lift the frontliners ahead of them;
+   - *the lane behind the Captain* (the first draft): left Faramir and Uglúk lifting no one;
+   - *the lane and the adjacent hexes*: lifts more, and is harder to read;
+   - *melee Captains only*: loses two three-trait units;
+   - *adjacency, as now*: mostly lifts other frontliners.
 
-   Recommendation: the lane behind, with the client lighting the lane while a Captain is dragged.
+   *Chosen by the user:* the file (Target traits).
 2. **The Sage class.** Options:
    - *add Sage* (this plan): density 2.27 and a support class for the new Support template, at the cost of an 18th trait, an icon and a crest;
    - *no seventh class*: its seven members keep their other traits, density about 2.13, with fewer bridges between comps;
