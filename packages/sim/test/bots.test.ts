@@ -238,39 +238,43 @@ describe('bots', () => {
   });
 
   describe('guard the unit that would be prey', () => {
-    // game-spec 11, Guarding the prey. Gimli holds the most items, so he would be the prey (design 4,
-    // Hunters of the Ring); a Bruiser, he would stand in the front row with the two Tanks.
-    function setUp(opponent: readonly UnitId[]) {
+    // game-spec 11, Guarding the prey. The unit holding the most items would be the prey (design 4,
+    // Hunters of the Ring). Only Tanks and Bruisers start in the front row by their template; with
+    // eight Fighters and Skirmishers, the one that doesn't fit in the row behind, the weakest, does too.
+    function setUp(opponent: readonly UnitId[], units: readonly UnitId[], carrier: UnitId) {
       const game = createGame({ seed: 6, players: 2 });
       skipTo(game, 2, 1);
       const me = playerOf(game, 0);
       me.returnEverything();
       playerOf(game, 1).returnEverything();
-      me.level = 4;
-      field(game, 0, 'gimli', { bench: 0 }, { items: ['blade', 'bow'] });
-      field(game, 0, 'beregond', { bench: 1 });
-      field(game, 0, 'hama', { bench: 2 });
-      field(game, 0, 'merry', { bench: 3 });
+      me.level = units.length;
+      me.gold = 0;
+      // On the board from the start, in the back rows, so the bot doesn't sell one off its bench to buy.
+      units.forEach((id, i) => field(game, 0, id, { col: i % 7, row: i < 7 ? 0 : 1 }, id === carrier ? { items: ['blade', 'bow'] } : {}));
       opponent.forEach((id, col) => field(game, 1, id, { col, row: 3 }));
       new Bot(0, 6).plan(game);
       const rows = boardRows(game, 0);
-      const gimli = rows.find((b) => b.unit.unitId === 'gimli')!;
+      expect(rows).toHaveLength(units.length);
+      const prey = rows.find((b) => b.unit.unitId === carrier)!;
       const hexOf = (b: (typeof rows)[number]) => fromPlacement('A', boardPlace(game.state.players[0]!.board.indexOf(b.unit)));
-      const guards = rows.filter((b) => b.row === 3 && distance(hexOf(b), hexOf(gimli)) === 1);
-      return { gimli, guards, rows };
+      const guards = rows.filter((b) => b.row === 3 && distance(hexOf(b), hexOf(prey)) === 1);
+      return { prey, guards };
     }
+    const crowd = ['grishnakh', 'merry', 'theoden', 'gamling', 'bilbo', 'gollum', 'eomer', 'eowyn'] as const;
 
     it('behind a frontliner while another player has the Nazgûl trait active', () => {
-      const { gimli, guards, rows } = setUp(['ringwraith', 'khamul']);
-      expect(rows).toHaveLength(4);
-      expect(gimli.row).toBe(2);
+      // Gamling, a Fighter, can't hold the front as prey.
+      const { prey, guards } = setUp(['ringwraith', 'khamul'], crowd, 'gamling');
+      expect(prey.row).toBe(2);
       expect(guards.length).toBeGreaterThan(0);
-      // Merry, a melee unit, swaps places with him and holds the front.
-      expect(rows.find((b) => b.unit.unitId === 'merry')!.row).toBe(3);
     });
 
     it('but not while nobody has it active', () => {
-      expect(setUp(['ringwraith', 'sam']).gimli.row).toBe(3);
+      expect(setUp(['ringwraith', 'sam'], crowd, 'gamling').prey.row).toBe(3);
+    });
+
+    it('but not a Tank or Bruiser, which holds the front itself', () => {
+      expect(setUp(['ringwraith', 'khamul'], ['gimli', 'beregond', 'gamling', 'legolas'], 'gimli').prey.row).toBe(3);
     });
   });
 

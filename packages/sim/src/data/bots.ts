@@ -1,6 +1,7 @@
 // How bots play (docs/game-spec.md section 11). These tune the bots, not the game.
 
 import type { ComponentId, RingOfPowerId } from './items.js';
+import type { TemplateId } from './templates.js';
 
 type Widen<T> = T extends boolean
   ? boolean
@@ -54,9 +55,11 @@ export const BOT = {
   dwarfPerHeat: 0.3,
   /**
    * While another living player's board has the Nazgûl trait active, a bot keeps the unit that would
-   * be their prey out of its front row, behind a frontliner.
+   * be their prey out of its front row, behind a frontliner, unless the prey is on one of these
+   * templates and so holds the front itself.
    */
   guardPrey: true,
+  preyHoldsFront: ['tank', 'bruiser'] as readonly TemplateId[],
   /**
    * How much an ally in a Captain's file counts when the bot chooses the Captain's column: 1 for any
    * ally, `lead` for those it should lead, the attacker for a melee Captain and frontliners for a
