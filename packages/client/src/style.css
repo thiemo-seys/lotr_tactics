@@ -5848,22 +5848,6 @@ body.play #result.outcome-defeat .outcome.landed::after {
   pointer-events: none;
 }
 
-/* No damage: a quiet line over the heart instead. */
-.hp-change.unhurt {
-  position: absolute;
-  top: -6px;
-  left: 42px;
-  z-index: 1;
-  margin: 0;
-  font: 800 14px/1 var(--font-body);
-  color: #7fe0a2;
-  white-space: nowrap;
-  background: none;
-  filter: none;
-  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.7), 0 0 10px rgba(0, 0, 0, 0.7);
-  transform: translate(-50%, -14px);
-}
-
 /* A Defeat's victor: the unit that beat the person over a dark vortex, taunting, with the opponent's name under it. */
 .result-victor {
   position: relative;
@@ -8630,11 +8614,6 @@ body.play.compact .hp-emblem > .icon {
 
 body.play.compact .hp-change {
   font-size: 30px;
-}
-
-body.play.compact .hp-change.unhurt {
-  left: 25px;
-  font-size: 12px;
 }
 
 /* The victor sits in the row, smaller, beside the HP. */
