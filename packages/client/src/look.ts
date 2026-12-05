@@ -573,6 +573,41 @@ export const EFFECTS = {
 } as const;
 
 /**
+ * How the Gifts that act at tick 0 look in a fight (docs/viewer-spec.md section 5, Effects, Gifts),
+ * from their `gift` events; effects.ts works out what is live and fx.ts draws it. Times in seconds,
+ * sizes in world units.
+ *
+ * - `tiers`: each Gift tier's colour, as the `--tier-*` tokens in style.css.
+ * - `sweep` (stat Gifts): one band of light a team crossing its half left to right on screen over
+ *   `seconds`, from `pad` past one side of the board to `pad` past the other: a soft strip `band` wide
+ *   at `strength`, its head bright, and behind it each hex of the half lighting to `hex` as the head
+ *   passes and fading over `hexFade`, its edge painted in a deep cut of the colour (`edgeLightness`)
+ *   at up to `edgeOpacity`, so a silver one reads on pale stone.
+ * - `ring` (stat Gifts): a twelve-sided ring at the feet of each unit listed, as the sweep passes it
+ *   (at once under reduced motion), swelling from `from` to `to` across over the first `swell` of
+ *   `seconds` and fading over the rest; a bright core at `strength` over a painted edge `edge` wider.
+ * - `mana`: fireworks over each unit listed: a mote rises from its chest to `above` its head over
+ *   `rise`, then bursts into `count` faceted sparks streaking out at up to `speed` and falling under
+ *   `gravity`, `size` across and `stretch` times that long, gone `seconds` from the start, with a
+ *   flash `flash` across.
+ * - `column` (Light of Valinor): a hexagonal column of warm gold `height` tall and `radius` wide, at
+ *   `strength`, drops onto each unit listed over `drop`, with a pale core `core` of its width, then
+ *   thins to `thin` of its width and fades, gone `seconds` from the start; a glow `glow` across where
+ *   it lands, and its hex lit.
+ * - `horn` (Horn of Helm Hammerhand): `count` rings, `gap` apart, each rolling out over `seconds`
+ *   from the middle of the Horn team's back edge across the enemy half, a thin band `width` of its
+ *   radius on the ground with a low wall `wall` tall over it, fading upwards, at `strength`.
+ */
+export const GIFT_FX = {
+  tiers: { silver: 0xcfd8e3, gold: 0xe9bb4b, mithril: 0x7fe0f2 },
+  sweep: { seconds: 0.6, band: 1.1, pad: 1.6, hex: 0.5, hexFade: 0.15, strength: 0.5, edgeLightness: 0.42, edgeOpacity: 0.75 },
+  ring: { seconds: 0.8, swell: 0.3, from: 0.35, to: 0.82, strength: 0.95, edge: 0.06, edgeLightness: 0.3, edgeOpacity: 0.7 },
+  mana: { seconds: 0.75, rise: 0.14, above: 0.35, count: 16, speed: 2.2, gravity: 3.2, size: 0.035, stretch: 3.5, flash: 1.2 },
+  column: { seconds: 0.6, drop: 0.1, height: 3.6, radius: 0.36, core: 0.4, thin: 0.25, strength: 0.4, colour: 0xffcf6a, glow: 1.8 },
+  horn: { count: 3, gap: 0.3, seconds: 1, width: 0.018, wall: 0.45, strength: 0.9 },
+} as const;
+
+/**
  * The star-up (docs/viewer-spec.md section 4, Star-up), "Gathering + Forge": its times in seconds
  * from its start, sizes in world units, and colours, silver at 2★ and gold at 3★. starup.ts works out
  * what is live and how far through from them, and fx.ts and scene.ts draw it.

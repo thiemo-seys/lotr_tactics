@@ -1,11 +1,11 @@
 // Which effects are live at a display time, and how far through (docs/viewer-spec.md section 5, Effects).
 
-import { CLASS_TEMPLATE, MONSTERS, TEMPLATES, TICKS_PER_SECOND, UNITS, createCombat, type AttackEvent, type CastEvent, type Combat, type CombatEvent, type DamageEvent } from '@lotr-tactics/sim';
+import { CLASS_TEMPLATE, GIFTS, MONSTERS, TEMPLATES, TICKS_PER_SECOND, UNITS, createCombat, type AttackEvent, type CastEvent, type Combat, type CombatEvent, type DamageEvent, type GiftEvent, type GiftId, type GiftTier } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
 import { fightBoards, type BoardChoice } from '../src/boards.js';
-import { DROP_TICKS, Effects, HIT_STOP_TICKS, abilityLook, fizzleColour, shotLook, type HitState, type StatusRing, type MarkState, type MissileState, type ScreenState, type StunState, type Vec3Out } from '../src/effects.js';
-import { hexToWorld } from '../src/layout.js';
-import { ABILITY_LOOKS, EFFECTS, SHOT_LOOKS } from '../src/look.js';
+import { DROP_TICKS, Effects, HIT_STOP_TICKS, TEAM_HALVES, abilityLook, fizzleColour, shotLook, sweepHead, sweepLight, sweepShareAt, type ColumnState, type GiftRingState, type SweepState, type HitState, type StatusRing, type MarkState, type MissileState, type ScreenState, type StunState, type Vec3Out } from '../src/effects.js';
+import { BOARD_EXTENT, hexToWorld } from '../src/layout.js';
+import { ABILITY_LOOKS, EFFECTS, GIFT_FX, SHOT_LOOKS } from '../src/look.js';
 import { Playback } from '../src/playback.js';
 
 const T = TICKS_PER_SECOND;
@@ -817,5 +817,178 @@ describe('deaths and frames', () => {
     fx.update();
     expect(fx.hits).toBe(lists[2]);
     expect(fx.hits.every((h) => h.end > p.time)).toBe(true);
+  });
+});
+
+describe('Gifts', () => {
+  const ringState = (): GiftRingState => ({ size: 0, strength: 0 });
+  const sweepState = (): SweepState => ({ head: 0, dir: 1, speed: 0, strength: 0 });
+  const columnState = (): ColumnState => ({ bottom: 0, width: 1, strength: 0, landing: -1 });
+  const seconds = (s: number): number => s * T;
+
+  /** A fight with Gifts on both sides: stat Gifts of two tiers, a mana Gift, Light of Valinor and the Horn, and the three with no mark. */
+  function giftFight(gifts: { A: GiftId[]; B: GiftId[] } = GIFTED): { p: Playback; fx: Effects; events: GiftEvent[] } {
+    const p = new Playback(createCombat({ seed: 1, stage: 2, teams: fightBoards('full', 'traits', 1), gifts }));
+    p.playing = false;
+    const events = p.combat.events.filter((e): e is GiftEvent => e.type === 'gift');
+    return { p, fx: new Effects(p), events };
+  }
+  const GIFTED: { A: GiftId[]; B: GiftId[] } = {
+    A: ['beorns-honey', 'shield-wall', 'gandalfs-fireworks', 'light-of-valinor'],
+    B: ['high-ground', 'wisdom-of-the-istari', 'horn-of-helm', 'hands-of-the-king', 'last-alliance', 'fellowship'],
+  };
+
+  it('sweeps each team’s half once, in the highest tier’s colour among its stat Gifts, over 0.6 s', () => {
+    const { fx } = giftFight();
+    expect(fx.giftSweeps.map((s) => [s.team, s.colour, s.start, s.end])).toEqual([
+      ['A', GIFT_FX.tiers.silver, 0, seconds(GIFT_FX.sweep.seconds)],
+      ['B', GIFT_FX.tiers.mithril, 0, seconds(GIFT_FX.sweep.seconds)],
+    ]);
+  });
+
+  it('sweeps left to right on screen, whichever side is near, lighting each hex as its head passes', () => {
+    const { fx } = giftFight();
+    const sweep = fx.giftSweeps[0]!;
+    // Team A near: +x is right on screen. Team B near: the fight is turned half round, so −x is.
+    const early = fx.sweepInto(sweepState(), sweep, 'A', 3).head;
+    const late = fx.sweepInto(sweepState(), sweep, 'A', 12).head;
+    expect(late).toBeGreaterThan(early);
+    expect(fx.sweepInto(sweepState(), sweep, 'B', 12).head).toBeCloseTo(-late, 6);
+    // It starts off the board's left and ends off its right.
+    expect(sweepHead(0, 'A')).toBeLessThan(-BOARD_EXTENT.x);
+    expect(sweepHead(1, 'A') - GIFT_FX.sweep.band).toBeGreaterThan(BOARD_EXTENT.x);
+    expect(sweepShareAt(-3, 'A')).toBeLessThan(sweepShareAt(3, 'A'));
+    expect(sweepShareAt(-3, 'B')).toBeGreaterThan(sweepShareAt(3, 'B'));
+    // A hex ahead of the head is dark; one just behind it lit; one far behind it dark again.
+    const state = fx.sweepInto(sweepState(), sweep, 'A', 9);
+    expect(sweepLight(state, state.head + 0.5)).toBe(0);
+    expect(sweepLight(state, state.head - 0.6)).toBeGreaterThan(0.5);
+    expect(sweepLight(state, state.head - 8)).toBe(0);
+    // Gone once it has crossed.
+    expect(fx.sweepInto(sweepState(), sweep, 'A', seconds(GIFT_FX.sweep.seconds)).strength).toBe(0);
+    // The team's half: its own four rows, team A's nearest the camera (+z), team B's beyond the middle.
+    expect(TEAM_HALVES.A.hexes).toHaveLength(28);
+    expect(TEAM_HALVES.A.hexes.every((h) => h.z > 0)).toBe(true);
+    expect(TEAM_HALVES.B.hexes.every((h) => h.z < 0)).toBe(true);
+  });
+
+  it('rings the feet of each unit its stat Gifts list, once, in the highest tier among those that list it', () => {
+    const { fx, events } = giftFight();
+    const stat = events.filter((e) => GIFTS[e.gift].combat?.stats !== undefined);
+    const expected = new Map<number, number>();
+    const rank = { silver: 0, gold: 1, mithril: 2 } as const;
+    const tiers = new Map<number, GiftTier>();
+    for (const e of stat) {
+      for (const unit of e.units) {
+        const tier = GIFTS[e.gift].tier;
+        if (!tiers.has(unit) || rank[tier] > rank[tiers.get(unit)!]) tiers.set(unit, tier);
+      }
+    }
+    for (const [unit, tier] of tiers) expected.set(unit, GIFT_FX.tiers[tier]);
+    // High Ground lists team B's back row and Wisdom of the Istari every unit: both mithril where they meet.
+    expect(stat.map((e) => e.gift)).toEqual(['beorns-honey', 'shield-wall', 'high-ground', 'wisdom-of-the-istari']);
+    expect(new Map(fx.giftRings.map((r) => [r.unit, r.colour]))).toEqual(expected);
+    expect(fx.giftRings).toHaveLength(expected.size);
+    expect(fx.giftRings.filter((r) => r.team === 'B').every((r) => r.colour === GIFT_FX.tiers.mithril)).toBe(true);
+  });
+
+  it('swells each ring in and fades it over 0.8 s from when the sweep passes its unit, or at once under reduced motion', () => {
+    const { p, fx } = giftFight();
+    const rings = fx.giftRings.filter((r) => r.team === 'A');
+    const left = rings.reduce((a, b) => (b.x < a.x ? b : a));
+    const right = rings.reduce((a, b) => (b.x > a.x ? b : a));
+    const arrives = (x: number): number => sweepShareAt(x, 'A') * seconds(GIFT_FX.sweep.seconds);
+    // The leftmost lights first.
+    expect(arrives(left.x)).toBeLessThan(arrives(right.x));
+    expect(fx.giftRingInto(ringState(), right, 'A', arrives(right.x) - 0.5).strength).toBe(0);
+    const at = (s: number): GiftRingState => fx.giftRingInto(ringState(), right, 'A', arrives(right.x) + seconds(s));
+    expect(at(0.02).size).toBeLessThan(at(0.2).size);
+    expect(at(0.2).size).toBeLessThanOrEqual(GIFT_FX.ring.to);
+    expect(at(0.2).strength).toBeGreaterThan(0.8);
+    expect(at(0.6).strength).toBeLessThan(at(0.3).strength);
+    expect(at(GIFT_FX.ring.seconds).strength).toBe(0);
+    // It is in its list until it has faded, and gone after.
+    expect(right.end).toBeGreaterThanOrEqual(arrives(right.x) + seconds(GIFT_FX.ring.seconds));
+    // Reduced motion: no sweep, and the rings come at once, all together.
+    fx.still = true;
+    expect(fx.giftRingInto(ringState(), right, 'A', seconds(0.2)).strength).toBeGreaterThan(0.8);
+    expect(fx.giftRingInto(ringState(), left, 'A', seconds(0.2)).strength).toBeCloseTo(fx.giftRingInto(ringState(), right, 'A', seconds(0.2)).strength, 6);
+    expect(fx.giftRingInto(ringState(), right, 'A', seconds(GIFT_FX.ring.seconds)).strength).toBe(0);
+    p.time = 1;
+    expect(fx.sweepInto(sweepState(), fx.giftSweeps[0]!, 'A').strength).toBe(0);
+  });
+
+  it('sets off fireworks over each unit a mana Gift lists, in its tier colour, and none under reduced motion', () => {
+    const { fx, events } = giftFight();
+    const mana = events.filter((e) => GIFTS[e.gift].combat?.startMana !== undefined);
+    expect(mana.map((e) => e.gift)).toEqual(['gandalfs-fireworks', 'wisdom-of-the-istari']);
+    expect(fx.giftSparks.map((s) => [s.unit, s.colour])).toEqual(mana.flatMap((e) => e.units.map((u) => [u, GIFT_FX.tiers[GIFTS[e.gift].tier]])));
+    const sparks = fx.giftSparks[0]!;
+    expect(sparks.end - sparks.start).toBeCloseTo(seconds(GIFT_FX.mana.seconds), 6);
+    expect(fx.giftSparksAge(sparks, 6)).toBeCloseTo(0.2, 6);
+    expect(fx.giftSparksAge(sparks, sparks.end)).toBe(-1);
+    fx.still = true;
+    expect(fx.giftSparksAge(sparks, 6)).toBe(-1);
+  });
+
+  it('drops a column of gold onto each unit Light of Valinor lists, fading over 0.6 s, and none under reduced motion', () => {
+    const { fx, events } = giftFight();
+    const light = events.find((e) => e.gift === 'light-of-valinor')!;
+    expect(light.team).toBe('A');
+    expect(fx.giftColumns.map((c) => c.unit)).toEqual(light.units);
+    const column = fx.giftColumns[0]!;
+    expect(column.end - column.start).toBeCloseTo(seconds(GIFT_FX.column.seconds), 6);
+    const { drop, height } = GIFT_FX.column;
+    const at = (s: number): ColumnState => fx.columnInto(columnState(), column, seconds(s));
+    // Its foot falls from the top to the ground, then it lands, thins and fades.
+    expect(at(0.01).bottom).toBeGreaterThan(at(drop * 0.8).bottom);
+    expect(at(0.01).bottom).toBeLessThanOrEqual(height);
+    expect(at(drop).bottom).toBeCloseTo(0, 6);
+    expect(at(drop * 0.5).landing).toBe(-1);
+    expect(at(drop).landing).toBeCloseTo(1, 6);
+    expect(at(0.5).width).toBeLessThan(at(drop).width);
+    expect(at(0.5).strength).toBeLessThan(at(drop).strength);
+    expect(at(GIFT_FX.column.seconds).strength).toBe(0);
+    fx.still = true;
+    expect(at(drop).strength).toBe(0);
+  });
+
+  it('rolls three mithril rings from the middle of the Horn team’s back edge across the enemy half, 0.3 s apart, and none under reduced motion', () => {
+    const { fx } = giftFight();
+    const { horn } = GIFT_FX;
+    expect(fx.hornRings.map((r) => [r.team, r.start, r.end])).toEqual(
+      [0, 1, 2].map((i) => ['B', seconds(i * horn.gap), seconds(i * horn.gap + horn.seconds)]),
+    );
+    // Team B's back edge is the far edge of the board, past its own back row.
+    const ring = fx.hornRings[0]!;
+    expect(ring.z).toBeCloseTo(-BOARD_EXTENT.z, 6);
+    expect(Math.abs(ring.x)).toBeLessThan(1);
+    expect({ x: ring.x, z: ring.z }).toEqual(TEAM_HALVES.B.backCentre);
+    // It rolls past every hex of team A's half.
+    for (const h of TEAM_HALVES.A.hexes) expect(Math.hypot(h.x - ring.x, h.z - ring.z)).toBeLessThan(ring.to);
+    const at = (s: number): GiftRingState => fx.hornRingInto(ringState(), ring, seconds(s));
+    expect(at(0.2).size).toBeLessThan(at(0.6).size);
+    expect(at(0.2).strength).toBeGreaterThan(at(0.9).strength);
+    expect(at(horn.seconds).strength).toBe(0);
+    // In the Horn team's own perspective: team A's rolls from the near edge.
+    const { fx: mirrored } = giftFight({ A: ['horn-of-helm'], B: [] });
+    expect(mirrored.hornRings[0]!.z).toBeCloseTo(BOARD_EXTENT.z, 6);
+    expect(mirrored.hornRings[0]!.x).toBeCloseTo(-ring.x, 6);
+    fx.still = true;
+    expect(at(0.2).strength).toBe(0);
+  });
+
+  it('shows nothing for Hands of the King, The Last Alliance and The Fellowship', () => {
+    const { fx } = giftFight({ A: ['hands-of-the-king', 'last-alliance', 'fellowship'], B: ['hands-of-the-king'] });
+    for (const list of [fx.giftSweeps, fx.giftRings, fx.giftSparks, fx.giftColumns, fx.hornRings]) expect(list).toHaveLength(0);
+  });
+
+  it('drops each Gift’s effects once they are over, keeping the same lists', () => {
+    const { p, fx } = giftFight();
+    const lists = [fx.giftSweeps, fx.giftRings, fx.giftSparks, fx.giftColumns, fx.hornRings];
+    expect(lists.every((l) => l.length > 0)).toBe(true);
+    stepTo(p, fx, seconds(2));
+    lists.forEach((list, i) => expect([fx.giftSweeps, fx.giftRings, fx.giftSparks, fx.giftColumns, fx.hornRings][i]).toBe(list));
+    expect(lists.every((l) => l.length === 0)).toBe(true);
   });
 });

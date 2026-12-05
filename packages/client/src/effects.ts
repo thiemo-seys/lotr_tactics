@@ -8,10 +8,14 @@
 // No Three.js and no DOM, so it can be tested.
 
 import {
+  BOARD_COLS,
+  GIFTS,
   MONSTERS,
+  TEAM_ROWS,
   TICKS_PER_SECOND,
   UNITS,
   distance,
+  fromPlacement,
   type AbilityDef,
   type AbilityStep,
   type BuffStat,
@@ -19,13 +23,15 @@ import {
   type CastEvent,
   type CombatEvent,
   type DamageType,
+  type GiftEvent,
+  type GiftTier,
   type Hex,
   type InterruptEvent,
   type Team,
   type UnitState,
 } from '@lotr-tactics/sim';
-import { hexToWorld, type Point } from './layout.js';
-import { ABILITY_LOOKS, EFFECTS, SHOT_LOOKS, type AbilityLook, type ProjectileKind, type ShotLook } from './look.js';
+import { BOARD_EXTENT, hexToWorld, type Point } from './layout.js';
+import { ABILITY_LOOKS, EFFECTS, GIFT_FX, SHOT_LOOKS, type AbilityLook, type ProjectileKind, type ShotLook } from './look.js';
 import type { MutablePoint, Playback } from './playback.js';
 
 const T = TICKS_PER_SECOND;
@@ -248,6 +254,140 @@ export interface StunState {
   left: number;
 }
 
+// Gifts at tick 0 (section 5, Effects, Gifts), from their `gift` events.
+
+/**
+ * A team's stat Gifts' band of light, sweeping across its half left to right on screen. One a team,
+ * in the colour of the highest tier among the stat Gifts of its tick.
+ */
+export interface GiftSweep extends Timed {
+  readonly team: Team;
+  tier: GiftTier;
+  colour: number;
+}
+
+/**
+ * A ring at the feet of a unit a stat Gift reached, swelling in and fading as the sweep passes it.
+ * One a unit, in the colour of the highest tier among the stat Gifts that listed it.
+ */
+export interface GiftRing extends Timed {
+  readonly unit: number;
+  readonly team: Team;
+  /** Where it stood across the board as its Gift came, which decides when the sweep passes it. */
+  readonly x: number;
+  tier: GiftTier;
+  colour: number;
+}
+
+/** Fireworks over a unit a mana Gift reached, in the Gift's tier colour. */
+export interface GiftSparks extends Timed {
+  readonly unit: number;
+  readonly colour: number;
+  /** Scatters each burst's sparks its own way. */
+  readonly seed: number;
+}
+
+/** Light of Valinor's column of light, dropping onto a unit as its shield comes. */
+export interface GiftColumn extends Timed {
+  readonly unit: number;
+}
+
+/** One of the Horn of Helm Hammerhand's rings, rolling out from the middle of its team's back edge. */
+export interface HornRing extends Timed {
+  readonly team: Team;
+  readonly x: number;
+  readonly z: number;
+  /** How far it rolls: past the far edge of the enemy half. */
+  readonly to: number;
+}
+
+/** A sweep at a moment (`sweepInto`): where its head is across the board, which way it goes, and how bright it is. */
+export interface SweepState {
+  /** The x of its bright head, in the fight's frame. */
+  head: number;
+  /** +1 if it moves towards +x in the fight's frame, −1 towards −x. */
+  dir: number;
+  /** World units a tick it moves. */
+  speed: number;
+  /** 0 when it doesn't show: not live, or under reduced motion. */
+  strength: number;
+}
+
+/** A ring at a unit's feet, or a Horn's ring, at a moment: how big across and how bright. */
+export interface GiftRingState {
+  size: number;
+  strength: number;
+}
+
+/** Light of Valinor's column at a moment (`columnInto`). */
+export interface ColumnState {
+  /** The height of its foot, falling from the top to the ground as it drops. */
+  bottom: number;
+  /** Its width, from 1 as it lands to GIFT_FX.column.thin as it fades. */
+  width: number;
+  /** How bright it is, 0 when it doesn't show. */
+  strength: number;
+  /** How far its landing's flash is, 1 as it lands to 0; below 0 before it lands. */
+  landing: number;
+}
+
+/** A team's half of the board (section 5, Gifts): its hexes' centres, and the line its back edge runs along. */
+export interface TeamHalf {
+  readonly hexes: readonly Point[];
+  /** The z of the board's middle line, and of the outer edge of the team's back row. */
+  readonly middle: number;
+  readonly back: number;
+  /** The middle of its back edge, where the Horn's rings roll out from. */
+  readonly backCentre: Point;
+}
+
+/** Each team's half, in its own perspective: its back row is its row 0. */
+export const TEAM_HALVES: Readonly<Record<Team, TeamHalf>> = { A: teamHalf('A'), B: teamHalf('B') };
+
+function teamHalf(team: Team): TeamHalf {
+  const hexes: Point[] = [];
+  for (let row = 0; row < TEAM_ROWS; row++) for (let col = 0; col < BOARD_COLS; col++) hexes.push(hexToWorld(fromPlacement(team, { col, row })));
+  const backRow = hexes.slice(0, BOARD_COLS);
+  const backZ = backRow[0]!.z;
+  const sign = Math.sign(backZ);
+  const back = backZ + sign;
+  const x = backRow.reduce((sum, h) => sum + h.x, 0) / backRow.length;
+  return { hexes, middle: 0, back, backCentre: { x, z: back } };
+}
+
+const TIER_RANK: Readonly<Record<GiftTier, number>> = { silver: 0, gold: 1, mithril: 2 };
+
+/** How far a sweep's head travels: from `pad` past one side of the board to its band past the other, with `pad`. */
+const SWEEP_PATH = 2 * (BOARD_EXTENT.x + GIFT_FX.sweep.pad) + GIFT_FX.sweep.band;
+
+/**
+ * The x a sweep's head is at, `share` of the way through it, in the fight's frame, for the team
+ * drawn as the near side: left to right on screen, which is +x with team A near and −x with team B
+ * near, as the fight is turned half round for it.
+ */
+export function sweepHead(share: number, near: Team): number {
+  const dir = near === 'A' ? 1 : -1;
+  return dir * (-(BOARD_EXTENT.x + GIFT_FX.sweep.pad) + share * SWEEP_PATH);
+}
+
+/** How far through a sweep its head reaches `x`, from 0 to 1. */
+export function sweepShareAt(x: number, near: Team): number {
+  const dir = near === 'A' ? 1 : -1;
+  return clamp01((dir * x + BOARD_EXTENT.x + GIFT_FX.sweep.pad) / SWEEP_PATH);
+}
+
+/**
+ * How brightly a sweep lights a hex at `x` across the board, from 0 to 1: nothing before its head
+ * reaches it, then lit, fading over GIFT_FX.sweep.hexFade behind it.
+ */
+export function sweepLight(state: SweepState, x: number): number {
+  if (state.strength <= 0) return 0;
+  const behind = (state.head - x) * state.dir;
+  if (behind < 0) return 0;
+  const seconds = behind / Math.max(1e-6, state.speed) / T;
+  return state.strength * Math.min(1, behind / 0.35) * (1 - clamp01(seconds / GIFT_FX.sweep.hexFade));
+}
+
 /** Ticks a hit-stop holds, and then takes to catch up at twice the speed. */
 export const HIT_STOP_TICKS = ticks(EFFECTS.big.hitStop);
 
@@ -375,6 +515,11 @@ export class Effects {
   readonly hitStops: HitStop[] = [];
   readonly flashes: ScreenFlash[] = [];
   readonly fizzles: Fizzle[] = [];
+  readonly giftSweeps: GiftSweep[] = [];
+  readonly giftRings: GiftRing[] = [];
+  readonly giftSparks: GiftSparks[] = [];
+  readonly giftColumns: GiftColumn[] = [];
+  readonly hornRings: HornRing[] = [];
   /** How many of the fight's events have been read. */
   private read = 0;
   /** Casts with landings still to come. */
@@ -419,6 +564,11 @@ export class Effects {
     this.hitStops,
     this.flashes,
     this.fizzles,
+    this.giftSweeps,
+    this.giftRings,
+    this.giftSparks,
+    this.giftColumns,
+    this.hornRings,
   ];
 
   // Queries, for the scene to draw a frame. Each writes into what it is given, or returns a number.
@@ -634,10 +784,85 @@ export class Effects {
     return (time - death - ticks(delaySeconds)) / ticks(EFFECTS.shards.seconds);
   }
 
+  // Gifts (section 5, Effects, Gifts). Under reduced motion only the rings at the feet show.
+
+  /**
+   * Where a team's sweep is at `time`, for the team drawn as the near side (`near`), which decides
+   * which way is left to right on screen. Its strength is 0 when it doesn't show.
+   */
+  sweepInto(out: SweepState, sweep: GiftSweep, near: Team, time = this.playback.time): SweepState {
+    const share = (time - sweep.start) / Math.max(1e-6, sweep.end - sweep.start);
+    out.dir = near === 'A' ? 1 : -1;
+    out.head = sweepHead(clamp01(share), near);
+    out.speed = SWEEP_PATH / Math.max(1e-6, sweep.end - sweep.start);
+    out.strength = this.still || share < 0 || share >= 1 ? 0 : 1;
+    return out;
+  }
+
+  /**
+   * How a ring at a unit's feet is at `time`: it swells in from GIFT_FX.ring.from to `to` across and
+   * fades, over GIFT_FX.ring.seconds from when the sweep passes the unit, or from its Gift under
+   * reduced motion, where the sweep doesn't show.
+   */
+  giftRingInto(out: GiftRingState, ring: GiftRing, near: Team, time = this.playback.time): GiftRingState {
+    const { ring: look, sweep } = GIFT_FX;
+    const delay = this.still ? 0 : sweepShareAt(ring.x, near) * ticks(sweep.seconds);
+    const x = (time - ring.start - delay) / ticks(look.seconds);
+    if (x < 0 || x >= 1) {
+      out.size = 0;
+      out.strength = 0;
+      return out;
+    }
+    const swell = easeOut(x / look.swell);
+    out.size = look.from + (look.to - look.from) * swell;
+    out.strength = Math.min(1, x / (0.4 * look.swell)) * (1 - easeIn((x - look.swell) / (1 - look.swell)));
+    return out;
+  }
+
+  /** Seconds since a mana Gift's fireworks set off, or −1 when they don't show (reduced motion). */
+  giftSparksAge(sparks: GiftSparks, time = this.playback.time): number {
+    if (this.still || time < sparks.start || time >= sparks.end) return -1;
+    return (time - sparks.start) / T;
+  }
+
+  /** Light of Valinor's column at `time`: dropping, then thinning and fading. Nothing under reduced motion. */
+  columnInto(out: ColumnState, column: GiftColumn, time = this.playback.time): ColumnState {
+    const { drop, height, thin } = GIFT_FX.column;
+    const age = time - column.start;
+    out.bottom = height;
+    out.width = 1;
+    out.strength = 0;
+    out.landing = -1;
+    if (this.still || age < 0 || time >= column.end) return out;
+    const dropTicks = ticks(drop);
+    out.bottom = height * (1 - easeIn(age / dropTicks));
+    const after = clamp01((age - dropTicks) / Math.max(1e-6, column.end - column.start - dropTicks));
+    out.width = 1 - (1 - thin) * smooth(after);
+    out.strength = Math.min(1, 0.4 + age / dropTicks) * (1 - after) ** 1.5;
+    out.landing = age < dropTicks ? -1 : 1 - after;
+    return out;
+  }
+
+  /** One of the Horn's rings at `time`: rolling out and fading. Nothing under reduced motion. */
+  hornRingInto(out: GiftRingState, ring: HornRing, time = this.playback.time): GiftRingState {
+    const x = (time - ring.start) / Math.max(1e-6, ring.end - ring.start);
+    if (this.still || x < 0 || x >= 1) {
+      out.size = 0;
+      out.strength = 0;
+      return out;
+    }
+    out.size = 0.3 + (ring.to - 0.3) * (1 - (1 - x) ** 1.6);
+    out.strength = GIFT_FX.horn.strength * Math.min(1, x * 12) * (1 - easeIn(x));
+    return out;
+  }
+
   // Recording
 
   private record(e: CombatEvent): void {
     switch (e.type) {
+      case 'gift':
+        this.gift(e);
+        break;
       case 'attack':
         if (e.ranged) this.shots.push({ source: e.unit, target: e.target, hitTick: e.hitTick });
         break;
@@ -702,6 +927,58 @@ export class Effects {
         break;
       default:
         break;
+    }
+  }
+
+  /**
+   * A Gift acting at tick 0 (section 5, Effects, Gifts): by what it gives, as the Gift data says. Stat
+   * Gifts share one sweep a team and one ring a unit, in the highest tier's colour among them; mana
+   * Gifts set off fireworks, Light of Valinor drops its columns, and the Horn rolls its rings. A Gift
+   * with stats and mana does both. Hands of the King, The Last Alliance and The Fellowship emit none.
+   */
+  private gift(e: GiftEvent): void {
+    const def = GIFTS[e.gift];
+    const combat = def.combat;
+    if (combat === undefined) return;
+    const { tier } = def;
+    const colour = GIFT_FX.tiers[tier];
+    const { tick } = e;
+    const higher = (effect: { tier: GiftTier; colour: number }): void => {
+      if (TIER_RANK[tier] <= TIER_RANK[effect.tier]) return;
+      effect.tier = tier;
+      effect.colour = colour;
+    };
+    if (combat.stats !== undefined) {
+      const { sweep, ring } = GIFT_FX;
+      const shared = this.giftSweeps.find((s) => s.team === e.team && s.start === tick);
+      if (shared === undefined) this.giftSweeps.push({ start: tick, end: tick + ticks(sweep.seconds), team: e.team, tier, colour });
+      else higher(shared);
+      for (const unit of e.units) {
+        const own = this.giftRings.find((r) => r.unit === unit && r.start === tick);
+        if (own !== undefined) {
+          higher(own);
+          continue;
+        }
+        const { x } = this.playback.positionInto(at, unit, tick);
+        this.giftRings.push({ start: tick, end: tick + ticks(sweep.seconds + ring.seconds), unit, team: e.team, x, tier, colour });
+      }
+    }
+    if (combat.startMana !== undefined) {
+      for (const unit of e.units) this.giftSparks.push({ start: tick, end: tick + ticks(GIFT_FX.mana.seconds), unit, colour, seed: this.bursted++ });
+    }
+    if (combat.startShield !== undefined) {
+      for (const unit of e.units) this.giftColumns.push({ start: tick, end: tick + ticks(GIFT_FX.column.seconds), unit });
+    }
+    if (combat.stunEnemiesSeconds !== undefined) {
+      const { horn } = GIFT_FX;
+      const { backCentre } = TEAM_HALVES[e.team];
+      const enemy = TEAM_HALVES[e.team === 'A' ? 'B' : 'A'];
+      let far = 0;
+      for (const h of enemy.hexes) far = Math.max(far, Math.hypot(h.x - backCentre.x, h.z - backCentre.z));
+      for (let i = 0; i < horn.count; i++) {
+        const start = tick + ticks(i * horn.gap);
+        this.hornRings.push({ start, end: start + ticks(horn.seconds), team: e.team, x: backCentre.x, z: backCentre.z, to: far + HEX_REACH });
+      }
     }
   }
 
