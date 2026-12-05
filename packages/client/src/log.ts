@@ -8,7 +8,11 @@ const STAT_NAMES = {
   attackSpeedPct: 'Attack Speed',
   armor: 'Armor',
   magicResist: 'Magic Resist',
+  abilityPower: 'Ability Power',
 } as const;
+
+/** Whose a trait's stack is, for a `status` event that names its trait. */
+const STACK_NAMES = { rohan: 'the tide of battle', istari: 'growing power', archer: 'the Archer trait' } as const;
 
 /** A unit's name and team, such as "Sam (A)". */
 export function unitName(unit: UnitState): string {
@@ -29,8 +33,11 @@ export function describe(event: CombatEvent, units: readonly UnitState[], events
         return `${name(event.unit)}${event.summon ? '' : ` ★${event.star}`} ${event.summon ? 'appears' : 'starts'} at ${hexText(event.hex)}`;
       case 'move':
         return null;
-      case 'dash':
-        return `${name(event.unit)} dashes to ${hexText(event.to)}`;
+      case 'dash': {
+        if (event.kind !== 'flank') return `${name(event.unit)} ${event.kind === 'leap' ? 'leaps' : 'dashes'} to ${hexText(event.to)}`;
+        const target = flankTarget(event.unit, event.tick, units, events);
+        return `${name(event.unit)} makes a flank charge to ${hexText(event.to)}${target === null ? '' : ` at ${name(target)}`}`;
+      }
       case 'attack':
         return `${name(event.unit)} ${event.ranged ? 'shoots at' : 'attacks'} ${name(event.target)}`;
       case 'dodge':
@@ -69,11 +76,16 @@ export function describe(event: CombatEvent, units: readonly UnitState[], events
             return `${target} loses ${event.value}% ${STAT_NAMES[event.stat!]} ${until(event.expiresTick)}`;
           case 'buff': {
             const percent = event.stat === 'attackDamagePct' || event.stat === 'attackSpeedPct' ? '%' : '';
-            return `${target} gains ${event.value}${percent} ${STAT_NAMES[event.stat!]} ${until(event.expiresTick)}`;
+            const from = event.trait === null ? '' : ` from ${STACK_NAMES[event.trait]}`;
+            return `${target} gains ${event.value}${percent} ${STAT_NAMES[event.stat!]}${from} ${until(event.expiresTick)}`;
           }
         }
         break;
       }
+      case 'shrug':
+        return `${name(event.unit)} shrugs off ${name(event.source)}'s stun (${event.left} ${event.left === 1 ? 'shrug' : 'shrugs'} left)`;
+      case 'prey':
+        return `Team ${event.team}'s Nazgûl hunt ${name(event.unit)}`;
       case 'death':
         return `${name(event.unit)} dies`;
       case 'end':
@@ -82,6 +94,16 @@ export function describe(event: CombatEvent, units: readonly UnitState[], events
     return null;
   })();
   return text === null ? null : `[${event.tick}] ${text}`;
+}
+
+/**
+ * The enemy a flank charge goes for: the charge's bonus damage on arrival, the Rider's trait damage
+ * from its `dash` tick on, names it once it has come; until then the sim has made it the Rider's
+ * target, which the state shows as the log is written, on the dash's tick.
+ */
+function flankTarget(unit: number, tick: number, units: readonly UnitState[], events: readonly CombatEvent[]): number | null {
+  const hit = events.find((e) => e.type === 'damage' && e.source === unit && e.kind === 'trait' && e.tick >= tick);
+  return hit?.type === 'damage' ? hit.target : (units[unit]?.target ?? null);
 }
 
 function hexText(hex: Hex): string {

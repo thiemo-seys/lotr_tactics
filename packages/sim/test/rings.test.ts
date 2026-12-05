@@ -129,11 +129,14 @@ describe('the Nine', () => {
     expect(traitLevels(['gimli', 'ringwraith'], [], nine).dwarf).toBeUndefined();
   });
 
-  it('make their bearer spread the Nazgûl slow', () => {
+  it('make their bearer a Nazgûl, which slows no enemy near it', () => {
+    // design.md section 4: the Nazgûl trait is Hunters of the Ring, with no slow; the Nine's bearer
+    // and the Ringwraith make it active, and Beregond, next to the bearer, keeps his Attack Speed.
     const enemy = (items: readonly ('ring-of-the-nine' | 'blade')[]) =>
       unitOf(new Fight(input([placed('gimli', 3, 3, 1, items), placed('ringwraith', 2, 0)], [placed('beregond', 3, 3)])), 'beregond', 'B');
     const plain = enemy([]);
-    expect(enemy(['ring-of-the-nine']).stats.attackSpeed).toBeCloseTo((plain.stats.attackSpeed * 85) / 100);
+    expect(enemy(['ring-of-the-nine']).stats.attackSpeed).toBe(plain.stats.attackSpeed);
+    expect(plain.stats.attackSpeed).toBe(plain.base.attackSpeed);
   });
 
   it("give their bearer Sauron's amp, and 5% damage per point of the One Ring's Corruption while it is held", () => {

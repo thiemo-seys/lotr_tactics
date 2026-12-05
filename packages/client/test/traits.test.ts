@@ -1,6 +1,6 @@
 import { TRAITS, UNITS, type OwnedUnit, type TraitId, type UnitId, type ItemId } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
-import { TRAIT_IDS, crestNeeds, traitInfo, traitProgress, traitRows, traitUnits } from '../src/traits.js';
+import { TRAIT_IDS, crestNeeds, forgeProgress, huntedUnit, traitInfo, traitProgress, traitRows, traitUnits } from '../src/traits.js';
 
 let nextId = 1;
 const unit = (unitId: UnitId, items: ItemId[] = []): OwnedUnit => ({ id: nextId++, unitId, star: 1, items });
@@ -16,12 +16,37 @@ describe('trait text', () => {
         expect(text.endsWith('.')).toBe(true);
       }
     }
-    expect(traitInfo('hobbit').levels.map((l) => l.text)).toEqual(['Hobbits gain +150 Health.', 'Hobbits gain +350 Health.', 'Hobbits gain +600 Health.']);
+    expect(traitInfo('hobbit').levels.map((l) => l.text)).toEqual([
+      'Hobbits gain +100 Health and each shrugs off the first stun an enemy puts on it.',
+      'Hobbits gain +250 Health and each shrugs off the first 2 stuns an enemy puts on it.',
+      'Hobbits gain +450 Health and each shrugs off the first 3 stuns an enemy puts on it.',
+    ]);
     expect(traitInfo('elf').levels[1]!.text).toBe('Elves gain +45% Attack Speed and 20% Dodge.');
     expect(traitInfo('elf').levels[0]!.text).toBe('Elves gain +20% Attack Speed.');
     expect(traitInfo('orc').levels.map((l) => l.text)[0]).toBe('An Orc grunt spawns at combat start.');
     expect(traitInfo('burglar')).toMatchObject({ kind: 'Class', rule: expect.stringContaining('farthest enemy') });
     expect(traitInfo('ent')).toMatchObject({ kind: 'Origin', rule: 'Treebeard is Large.' });
+  });
+
+  it('says what the A1 traits do: the forge, the tide of battle, growing power, the hunt, the flank charge and the file', () => {
+    expect(traitInfo('dwarf')).toMatchObject({ rule: expect.stringContaining('every 4 heat makes you a random item component') });
+    expect(traitInfo('dwarf').levels.map((l) => l.text)).toEqual([
+      'Dwarves gain +30 Armor, and the forge gains 1 heat each round your fight starts.',
+      'Dwarves gain +60 Armor, and the forge gains 2 heat each round your fight starts.',
+    ]);
+    expect(traitInfo('rohan').levels[1]!.text).toBe('Each time a unit falls, an ally or an enemy, Rohan units gain +12% Attack Speed for the rest of the fight, stacking.');
+    expect(traitInfo('istari').levels[0]!.text).toBe("Each time an Istari's ability goes off, every Istari gains +12 Ability Power for the rest of the fight, stacking.");
+    expect(traitInfo('nazgul').levels.map((l) => l.text)).toEqual([
+      'Nazgûl deal the prey +20% damage, or +40% if it bears the One Ring.',
+      'Nazgûl deal the prey +40% damage, or +80% if it bears the One Ring.',
+    ]);
+    expect(traitInfo('nazgul').rule).toContain('the enemy bearing the One Ring, or else the enemy holding the most items');
+    expect(traitInfo('rider').rule).toBe('The flank charge: 2 seconds into the fight, each Rider charges the farthest enemy within 3 hexes of it and makes it its target.');
+    expect(traitInfo('rider').levels[2]!.text).toBe('The charge deals 400 bonus physical damage on arrival.');
+    expect(traitInfo('captain').levels[0]!.text).toBe("Allies in a Captain's file deal 10% more damage.");
+    // Nothing is left of the rules A1 replaced.
+    const all = TRAIT_IDS.map((t) => JSON.stringify(traitInfo(t))).join(' ');
+    expect(all).not.toMatch(/Large units|mana every second|attack \d+% slower|next to a Captain|target other units first/);
   });
 });
 
@@ -112,8 +137,8 @@ describe("a trait's units", () => {
     const extra = units.filter((u) => u.nine);
     expect(units.slice(-extra.length)).toEqual(extra);
     expect(extra.map((u) => [u.id, u.stars, u.onBoard])).toEqual([
-      ['frodo', [1], false],
       ['gimli', [1], true],
+      ['frodo', [1], false],
     ]);
     // Khamûl is a Nazgûl anyway, so the ring adds no tile for him.
     expect(units.filter((u) => u.id === 'khamul')).toEqual([expect.objectContaining({ nine: false, stars: [1, 1], onBoard: true })]);
@@ -130,5 +155,34 @@ describe("the compact layout's trait tracker", () => {
     expect(traitProgress({ count: 6, breakpoints: [2, 4, 6] })).toBe('6/6');
     expect(traitProgress({ count: 7, breakpoints: [2, 4, 6] })).toBe('7/6');
     expect(traitProgress({ count: 1, breakpoints: [1] })).toBe('1/1');
+  });
+});
+
+describe("the forge's heat and the Nazgûl's prey", () => {
+  it('shows the forge of Erebor’s heat towards its next component on the Dwarf row only', () => {
+    expect(forgeProgress('dwarf', 0)).toBe('0/4');
+    expect(forgeProgress('dwarf', 3)).toBe('3/4');
+    expect(forgeProgress('dwarf', null)).toBeNull();
+    expect(forgeProgress('elf', 3)).toBeNull();
+  });
+
+  it('names the unit another player’s Nazgûl would hunt on the person’s board, from the sim’s preyOf', () => {
+    const empty = Array<OwnedUnit | null>(28).fill(null);
+    expect(huntedUnit(empty, [], null, 2)).toBeNull();
+    const board = [...empty];
+    const sam = unit('sam');
+    const gimli = unit('gimli', ['blade', 'staff']);
+    const legolas = unit('legolas', ['bow']);
+    board[3] = sam;
+    board[10] = gimli;
+    board[24] = legolas;
+    // The enemy holding the most items.
+    expect(huntedUnit(board, [], null, 2)).toBe(gimli);
+    // The One Ring's bearer before anyone.
+    expect(huntedUnit(board, [], { bearer: sam.id, corruption: 2 }, 2)).toBe(sam);
+    // The Ring held without a bearer changes nothing.
+    expect(huntedUnit(board, [], { bearer: null, corruption: 2 }, 2)).toBe(gimli);
+    // The bench is never hunted.
+    expect(huntedUnit([...empty.slice(0, 3), sam, ...empty.slice(4)], [], null, 2)).toBe(sam);
   });
 });

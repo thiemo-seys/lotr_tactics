@@ -20,31 +20,36 @@ function team(side: Team, placements: readonly PlacedUnit[], firstId = 0): Unit[
 const NONE: Omit<AmpContext, 'units'> = { traits: {}, giftAmpPct: 0, oneRingCorruption: 0 };
 
 describe('damage amps', () => {
-  it('come from a living Captain next to the source while the trait is active', () => {
-    const [legolas, aragorn, boromir] = team('A', [placed('legolas', 3, 3), placed('aragorn', 2, 3), placed('boromir', 0, 0)]);
+  it('come from a living Captain whose file holds the source while the trait is active', () => {
+    // Legolas on (3, 3), axial (2, 3); Aragorn right behind him on (3, 2), axial (2, 2): in his file
+    // (sim-spec 5, File). Boromir on (0, 0), axial (0, 0), is in neither's file.
+    const [legolas, aragorn, boromir] = team('A', [placed('legolas', 3, 3), placed('aragorn', 3, 2), placed('boromir', 0, 0)]);
     const [target] = team('B', [placed('sam', 3, 3)], 3);
     const traits: TraitLevels = { captain: 0 };
     const captain = activeTrait(traits, 'captain')!.damageAmpPct;
     const units = [legolas!, aragorn!, boromir!, target!];
     expect(damageAmpPct(legolas!, target!, { ...NONE, traits, units })).toBe(captain);
-    // Boromir is a Captain too, but not next to Legolas; a Captain doesn't amp itself.
+    // Boromir is a Captain too, but not in Aragorn's file; a Captain doesn't amp itself.
     expect(damageAmpPct(boromir!, target!, { ...NONE, traits, units })).toBe(0);
     expect(damageAmpPct(legolas!, target!, { ...NONE, units })).toBe(0);
     aragorn!.alive = false;
     expect(damageAmpPct(legolas!, target!, { ...NONE, traits, units })).toBe(0);
+    // Next to him but in his row, beside him, is no file.
+    const [beside, captainBeside, other] = team('A', [placed('legolas', 3, 3), placed('aragorn', 2, 3), placed('boromir', 0, 0)]);
+    expect(damageAmpPct(beside!, target!, { ...NONE, traits, units: [beside!, captainBeside!, other!, target!] })).toBe(0);
   });
 
-  it('add up Black Arrows against healthier targets, Dwarves against large ones, Gifts, the Ring and the Nine', () => {
+  it('add up Black Arrows against healthier targets, Gifts, the Ring and the Nine, with nothing for Dwarves against Large units', () => {
     const [gimli] = team('A', [placed('gimli', 3, 3, 1, ['black-arrow', 'ring-of-the-nine'])]);
     const [sam, treebeard] = team('B', [placed('sam', 3, 3), placed('treebeard', 2, 3)], 1);
     const units = [gimli!, sam!, treebeard!];
     const arrow = (ITEMS['black-arrow'].effect as { pct: number }).pct;
     const nine = (ITEMS['ring-of-the-nine'].effect as { damagePctPerCorruption: number }).damagePctPerCorruption;
-    const dwarf = activeTrait({ dwarf: 0 }, 'dwarf')!.damageVsLargePct;
     expect(sam!.stats.maxHealth).toBeLessThan(gimli!.stats.maxHealth);
     expect(damageAmpPct(gimli!, sam!, { ...NONE, units })).toBe(0);
     expect(damageAmpPct(gimli!, treebeard!, { ...NONE, units })).toBe(arrow);
-    expect(damageAmpPct(gimli!, treebeard!, { ...NONE, traits: { dwarf: 0 }, units })).toBe(arrow + dwarf);
+    // design.md section 4: the Dwarf trait no longer amps damage against Large units.
+    expect(damageAmpPct(gimli!, treebeard!, { ...NONE, traits: { dwarf: 0 }, units })).toBe(arrow);
     expect(damageAmpPct(gimli!, sam!, { ...NONE, giftAmpPct: 8, oneRingCorruption: 3, units })).toBe(8 + 3 * nine);
     const [bearer] = team('A', [{ ...placed('aragorn', 3, 3), ring: 4 }]);
     expect(damageAmpPct(bearer!, sam!, { ...NONE, units })).toBe(4 * RING.damagePctPerCorruption);
@@ -113,23 +118,26 @@ describe("the One Ring's grip", () => {
 });
 
 describe('auras', () => {
-  it('slow enemies near a Nazgûl, cut their Magic Resist near a Phial, and hasten allies near Narya', () => {
+  it('cut enemies’ Magic Resist near a Phial and hasten allies near Narya, with no slow near the Nazgûl', () => {
     const A = team('A', [placed('ringwraith', 3, 3), placed('khamul', 4, 3), placed('gandalf', 3, 0, 1, ['narya']), placed('legolas', 0, 0)]);
     const B = team('B', [placed('sam', 3, 3, 1, ['phial']), placed('gimli', 0, 0)], A.length);
-    const traits = { A: { nazgul: 0 }, B: {} };
-    const aurasOn = auraField([...A, ...B], traits);
-    const nazgul = activeTrait(traits.A, 'nazgul')!;
+    // The auras no longer read the traits: the Nazgûl trait slows nobody, active or not.
+    const aurasOn = auraField([...A, ...B]);
     const phial = (ITEMS.phial.effect as { pct: number }).pct;
     const narya = (ITEMS.narya.effect as { pct: number }).pct * 1.5;
     const [ringwraith, khamul, gandalf, legolas] = A;
     const [sam, gimli] = B;
-    // Sam faces the Nazgûl across the middle; Gimli is far away in B's back corner.
-    expect(aurasOn(sam!)).toEqual({ slowPct: nazgul.slowPct, shredPct: 0, hastePct: 0 });
-    expect(aurasOn(gimli!)).toEqual({ slowPct: 0, shredPct: 0, hastePct: 0 });
-    for (const near of [ringwraith, khamul]) expect(aurasOn(near!)).toEqual({ slowPct: 0, shredPct: phial, hastePct: 0 });
+    const slowOn = (unit: Unit) => (aurasOn(unit) as { slowPct?: number }).slowPct ?? 0;
+    // Sam faces the Nazgûl across the middle, but the Nazgûl trait slows nobody now (design.md
+    // section 4, Hunters of the Ring); Gimli is far away in B's back corner.
+    expect(aurasOn(sam!)).toMatchObject({ shredPct: 0, hastePct: 0 });
+    expect(slowOn(sam!)).toBe(0);
+    expect(aurasOn(gimli!)).toMatchObject({ shredPct: 0, hastePct: 0 });
+    for (const near of [ringwraith, khamul]) {
+      expect(aurasOn(near!)).toMatchObject({ shredPct: phial, hastePct: 0 });
+      expect(slowOn(near!)).toBe(0);
+    }
     expect(aurasOn(gandalf!).hastePct).toBe(narya);
     expect(aurasOn(legolas!).hastePct).toBe(0);
-    // Without the trait active, no slow.
-    expect(auraField([...A, ...B], { A: {}, B: {} })(sam!).slowPct).toBe(0);
   });
 });

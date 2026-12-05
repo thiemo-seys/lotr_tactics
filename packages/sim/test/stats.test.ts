@@ -3,7 +3,8 @@ import { abilityValue, baseStats, finalStats, gruntStats, type Stats } from '../
 import { UNITS } from '../src/data/units.js';
 
 describe('baseStats', () => {
-  it('uses the template of the first class for a 1★ 1-cost unit', () => {
+  it('uses the unit’s own template for a 1★ 1-cost unit', () => {
+    // Sam is a Tank (design.md section 5).
     expect(baseStats(UNITS.sam, 1)).toEqual({
       maxHealth: 650,
       attackDamage: 45,
@@ -45,21 +46,24 @@ describe('baseStats', () => {
     // 450 × 1.15 = 517.5 and 450 × 1.15 × 1.8 = 931.5, which floating-point multiplication would
     // round down. The Archer template's Attack Damage is 46 (design.md section 5, Stat templates):
     // 46 × 1.15 = 52.9 and 46 × 1.15 × 1.8 = 95.22.
-    expect(baseStats(UNITS.haldir, 1)).toMatchObject({ maxHealth: 518, attackDamage: 53 });
-    expect(baseStats(UNITS.haldir, 2)).toMatchObject({ maxHealth: 932, attackDamage: 95 });
-    // A half in Attack Damage: the Fighter template's 55 × 1.3 = 71.5 for a 3-cost.
+    // Lurtz is a 2-cost Archer (design.md section 5).
+    expect(baseStats(UNITS.lurtz, 1)).toMatchObject({ maxHealth: 518, attackDamage: 53 });
+    expect(baseStats(UNITS.lurtz, 2)).toMatchObject({ maxHealth: 932, attackDamage: 95 });
+    // A half in Attack Damage: the Bruiser template's 55 × 1.3 = 71.5 for a 3-cost (Boromir).
     expect(baseStats(UNITS.boromir, 1)).toMatchObject({ attackDamage: 72 });
   });
 
-  it('uses only the first class for units with two', () => {
-    // The Witch-king is a Rider first, so he is a melee fighter despite being a Sorcerer.
+  it('takes the template from the unit, not from its classes', () => {
+    // The Witch-king is a Fighter, so he is melee despite being a Sorcerer; Faramir, an Archer and a
+    // Captain, is an Archer with Range 4 (sim-spec 7.2).
     expect(baseStats(UNITS['witch-king'], 1)).toMatchObject({ range: 1, startMana: 0, maxMana: 60 });
+    expect(baseStats(UNITS.faramir, 1)).toMatchObject({ range: 4, attackSpeed: 0.75, startMana: 0, maxMana: 60 });
   });
 
   it('applies stat tweaks before rounding', () => {
-    const tweaked = { ...UNITS.gimli, statTweaks: { health: 10, attackSpeed: -10, armor: 10 } };
+    const tweaked = { ...UNITS.ugluk, statTweaks: { health: 10, attackSpeed: -10, armor: 10 } };
     const stats = baseStats(tweaked, 1);
-    // 650 × 1.3 × 1.1 = 929.5
+    // Uglúk, a 3-cost Tank (design.md section 5): 650 × 1.3 × 1.1 = 929.5
     expect(stats.maxHealth).toBe(930);
     expect(stats.attackSpeed).toBeCloseTo(0.54, 12);
     expect(stats.armor).toBeCloseTo(55, 12);

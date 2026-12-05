@@ -89,17 +89,19 @@ describe('gifts in the fight', () => {
   });
 
   it('Horn of Helm Hammerhand: stuns every enemy for 1.5 seconds, unless it is immune', () => {
+    // No two Hobbits, whose stout hearts would shrug the stuns off (sim-spec 12.3).
     const fight = new Fight(
-      withGifts(input(board, [placed('sam', 3, 3), placed('merry', 2, 3, 1, ['miruvor']), placed('pippin', 0, 0)]), ['horn-of-helm']),
+      withGifts(input(board, [placed('beregond', 3, 3), placed('merry', 2, 3, 1, ['miruvor']), placed('haldir', 0, 0)]), ['horn-of-helm']),
     );
     const stuns = ofType(fight.events, 'status').filter((e) => e.status === 'stun');
     const stunned = stuns.map((e) => fight.state.units[e.target]!.unitId).sort();
-    expect(stunned).toEqual(['pippin', 'sam']);
+    expect(stunned).toEqual(['beregond', 'haldir']);
     expect(stuns.every((e) => e.expiresTick === 45 && fight.state.units[e.source]!.team === 'A')).toBe(true);
   });
 
   it('Hands of the King: units heal 1% of max Health every second', () => {
-    const fight = new Fight(withGifts(input([placed('sam', 3, 3)], [placed('gimli', 3, 3, 2)]), ['hands-of-the-king']));
+    // Uglúk, a 3-cost Tank, lets Sam live to tick 300 (Gimli, a Bruiser now, would kill him first).
+    const fight = new Fight(withGifts(input([placed('sam', 3, 3)], [placed('ugluk', 3, 3, 2)]), ['hands-of-the-king']));
     const sam = unitOf(fight, 'sam');
     const heals = ofType(stepTo(fight, 300), 'heal').filter((e) => e.target === sam.id && e.source === sam.id && e.amount <= 7);
     expect(heals.length).toBeGreaterThan(0);

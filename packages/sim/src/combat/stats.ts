@@ -6,7 +6,6 @@
 import { RING } from '../data/ring.js';
 import { ABILITIES, STAT_LIMITS } from '../data/rules.js';
 import {
-  CLASS_TEMPLATE,
   COST_SCALING,
   ORC_GRUNT_STATS,
   SHARED_STATS,
@@ -85,9 +84,9 @@ export function combineModifiers(...parts: readonly Partial<StatModifiers>[]): S
   return combined;
 }
 
-/** Stats for a unit at a star level, before traits, buffs and statuses (section 7.3). */
+/** Stats for a unit at a star level, before traits, buffs and statuses (section 7.3): from its own template, and its own Range if it has one. */
 export function baseStats(unit: UnitDef, star: Star): BaseStats {
-  const template = TEMPLATES[CLASS_TEMPLATE[unit.classes[0]]];
+  const template = TEMPLATES[unit.template];
   const tweaks = unit.statTweaks ?? {};
   const costSteps = unit.cost - 1;
   const scalePct = (100 + COST_SCALING.healthAndDamagePct * costSteps) * STAR_PCT[star - 1]!;
@@ -96,7 +95,7 @@ export function baseStats(unit: UnitDef, star: Star): BaseStats {
     maxHealth: Math.round((template.health * scalePct * (100 + (tweaks.health ?? 0))) / 1_000_000),
     attackDamage: Math.round((template.attackDamage * scalePct * (100 + (tweaks.attackDamage ?? 0))) / 1_000_000),
     attackSpeed: (template.attackSpeed * (100 + (tweaks.attackSpeed ?? 0))) / 100,
-    range: template.range,
+    range: unit.range ?? template.range,
     armor: ((template.armor + resistBonus) * (100 + (tweaks.armor ?? 0))) / 100,
     magicResist: ((template.magicResist + resistBonus) * (100 + (tweaks.magicResist ?? 0))) / 100,
     abilityPower: SHARED_STATS.abilityPower,

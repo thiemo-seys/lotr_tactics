@@ -1,8 +1,8 @@
-import { TICKS_PER_SECOND, createCombat, type Combat, type DashEvent, type PlacedUnit, type UnitId } from '@lotr-tactics/sim';
+import { TICKS_PER_SECOND, createCombat, distance, type Combat, type DashEvent, type PlacedUnit, type UnitId } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
 import { PRESETS, fightBoards } from '../src/boards.js';
 import { hexToWorld, lerpPoint } from '../src/layout.js';
-import { EFFECT_TICKS, Playback, SHOT_DELAY_TICKS, FLOATING_TEXT, facing, textOffset, type FloatingText } from '../src/playback.js';
+import { EFFECT_TICKS, Playback, SHOT_DELAY_TICKS, FLOATING_TEXT, facing, lungeShare, textOffset, type FloatingText } from '../src/playback.js';
 
 function placed(unitId: UnitId, col: number, row: number): PlacedUnit {
   return { unitId, star: 1, col, row, items: [] };
@@ -12,7 +12,7 @@ function playback(A: readonly PlacedUnit[], B: readonly PlacedUnit[], seed = 1):
   return new Playback(createCombat({ seed, stage: 2, teams: { A, B } }));
 }
 
-/** Khamûl (id 0) against two Gimlis, seed 1: he casts Shadow ride on 174 and dashes away. */
+/** Khamûl (id 0) against two Gimlis, seed 1: he casts Shadow ride on 149 and dashes away. */
 function khamulRides(): Combat {
   return createCombat({ seed: 1, stage: 2, teams: { A: [placed('khamul', 3, 3)], B: [placed('gimli', 3, 3), placed('gimli', 4, 3)] } });
 }
@@ -125,50 +125,50 @@ describe('what is drawn', () => {
   });
 
   it('holds a dashing unit on its hex through the wind-up, then moves it from departTick to arriveTick', () => {
-    // Khamûl (id 0) casts Shadow ride on 174, choosing a hex 3 away. His wind-up ends on 185, when he sets off, and he
-    // arrives on 200, at 5 ticks a hex (sim-spec 10.6); the dash comes with the cast (sim-spec 14).
+    // Khamûl (id 0) casts Shadow ride on 149, choosing a hex 3 away. His wind-up ends on 160, when he sets off, and he
+    // arrives on 175, at 5 ticks a hex (sim-spec 10.6); the dash comes with the cast (sim-spec 14).
     const p = new Playback(khamulRides());
     p.playing = false;
-    while (p.combat.tick < 174) p.step();
+    while (p.combat.tick < 149) p.step();
     const dash = p.combat.events.find((e) => e.type === 'dash' && e.unit === 0);
-    if (dash?.type !== 'dash') throw new Error('Khamûl should dash on 174.');
-    expect(dash).toMatchObject({ tick: 174, departTick: 185, arriveTick: 200 });
+    if (dash?.type !== 'dash') throw new Error('Khamûl should dash on 149.');
+    expect(dash).toMatchObject({ tick: 149, departTick: 160, arriveTick: 175 });
     const from = hexToWorld(dash.from);
     const to = hexToWorld(dash.to);
     // Section 5, Positions: on `from` until it sets off, even once the dash is known.
-    for (const time of [170, 174, 180, 184.5]) expect(p.position(0, time)).toEqual(from);
-    while (p.combat.tick < 210) p.step();
-    for (const time of [174, 180, 184.5, 185]) expect(p.position(0, time)).toEqual(from);
-    // Then evenly to `to`, arriving on 200.
+    for (const time of [145, 149, 155, 159.5]) expect(p.position(0, time)).toEqual(from);
+    while (p.combat.tick < 185) p.step();
+    for (const time of [149, 155, 159.5, 160]) expect(p.position(0, time)).toEqual(from);
+    // Then evenly to `to`, arriving on 175.
     for (const share of [0.25, 0.5, 0.9]) {
-      const at = p.position(0, 185 + 15 * share);
+      const at = p.position(0, 160 + 15 * share);
       expect(at.x).toBeCloseTo(lerpPoint(from, to, share).x, 10);
       expect(at.z).toBeCloseTo(lerpPoint(from, to, share).z, 10);
     }
-    expect(p.position(0, 200)).toEqual(to);
-    expect(p.position(0, 210)).toEqual(to);
-    expect(p.history(0).steps).toEqual([{ tick: 185, endTick: 200, dash: true, from, to }]);
+    expect(p.position(0, 175)).toEqual(to);
+    expect(p.position(0, 185)).toEqual(to);
+    expect(p.history(0).steps).toEqual([{ tick: 160, endTick: 175, dash: true, from, to }]);
   });
 
   it('never sets off a dash whose unit dies before departTick, and keeps one whose unit dies after', () => {
-    // As above, with a death added before Khamûl sets off, on 180, or after, on 190. A unit that dies during its wind-up
+    // As above, with a death added before Khamûl sets off, on 155, or after, on 165. A unit that dies during its wind-up
     // never sets off (sim-spec 14), and stays on its hex. (Here the sim's state, which the playback reads, has him set
     // off either way; he does only if the death comes after.)
     for (const [deathTick, sets] of [
-      [180, false],
-      [190, true],
+      [155, false],
+      [165, true],
     ] as const) {
       const p = new Playback(withDeath(khamulRides(), 0, deathTick));
       p.playing = false;
-      while (p.combat.tick < 210) p.step();
+      while (p.combat.tick < 185) p.step();
       const dash = p.combat.events.find((e) => e.type === 'dash' && e.unit === 0);
-      if (dash?.type !== 'dash') throw new Error('Khamûl should dash on 174.');
+      if (dash?.type !== 'dash') throw new Error('Khamûl should dash on 149.');
       const from = hexToWorld(dash.from);
       const to = hexToWorld(dash.to);
-      expect(p.position(0, 184)).toEqual(from);
+      expect(p.position(0, 159)).toEqual(from);
       // One that dies on the way stops where it was when it died, a third of the way along.
       const stopped = sets ? lerpPoint(from, to, 1 / 3) : from;
-      for (const time of [deathTick, 200, 210]) {
+      for (const time of [deathTick, 175, 185]) {
         expect(p.position(0, time).x).toBeCloseTo(stopped.x, 10);
         expect(p.position(0, time).z).toBeCloseTo(stopped.z, 10);
       }
@@ -177,12 +177,14 @@ describe('what is drawn', () => {
   });
 
   it('never sets off a dash whose wind-up the fight ends in, though display time runs on', () => {
-    // Théoden casts Forth Eorlingas! on 217 (tanks against rings, seed 1), to charge on 228; an ally ends the fight
-    // on 227, so the sim never sets him off (sim-spec 13), and the afterglow runs on past 228.
-    const p = new Playback(createCombat({ seed: 1, stage: 2, teams: fightBoards('tanks', 'rings', 1) }));
+    // Théoden (id 5) casts Forth Eorlingas! on 219 (tanks against rings, seed 4), to charge on 230; an ally ends the
+    // fight on 223, so the sim never sets him off (sim-spec 13), and the afterglow runs on past 230.
+    const p = new Playback(createCombat({ seed: 4, stage: 2, teams: fightBoards('tanks', 'rings', 4) }));
     p.playing = false;
     let dash: DashEvent | undefined;
-    while (dash === undefined) dash = p.step().find((e): e is DashEvent => e.type === 'dash' && e.departTick > e.tick);
+    while (dash === undefined && !p.combat.isOver()) dash = p.step().find((e): e is DashEvent => e.type === 'dash' && e.unit === 5 && e.departTick > e.tick);
+    if (dash === undefined) throw new Error('Théoden should cast Forth Eorlingas!.');
+    expect(dash).toMatchObject({ tick: 219, departTick: 230 });
     const from = hexToWorld(dash.from);
     expect(p.history(dash.unit).steps.at(-1)).toMatchObject({ tick: dash.departTick, dash: true });
     p.playing = true;
@@ -198,24 +200,24 @@ describe('what is drawn', () => {
   });
 
   it('never sets off a dash whose cast is interrupted, and keeps it on its hex', () => {
-    // Team A against a random team B, seed 8: team B's Théoden (id 14) casts Forth Eorlingas! on 161, a charge from
-    // (1, 4) to (4, 1) to set off on 172; team A's Dáin stuns him on 164, interrupting it (sim-spec 10.6), until 209,
-    // when he casts it again, to set off on 220.
-    const p = new Playback(createCombat({ seed: 8, stage: 2, teams: fightBoards('full', 'random', 8) }));
+    // The full preset against the items preset, seed 6: team B's Théoden (id 13) casts Forth Eorlingas! on 268, a
+    // charge from (3, 2) to (0, 2) to set off on 279; team A's Théoden stuns him on 273, interrupting it (sim-spec
+    // 10.6), until 303, when he casts it again, to set off on 314.
+    const p = new Playback(createCombat({ seed: 6, stage: 2, teams: fightBoards('full', 'items', 6) }));
     p.playing = false;
-    while (p.combat.tick < 163) p.step();
-    expect(p.combat.state.units[14]).toMatchObject({ unitId: 'theoden', team: 'B' });
-    const dash = p.combat.events.find((e): e is DashEvent => e.type === 'dash' && e.unit === 14 && e.tick === 161)!;
-    expect(dash).toMatchObject({ from: { q: 1, r: 4 }, to: { q: 4, r: 1 }, departTick: 172, arriveTick: 187 });
+    while (p.combat.tick < 272) p.step();
+    expect(p.combat.state.units[13]).toMatchObject({ unitId: 'theoden', team: 'B' });
+    const dash = p.combat.events.find((e): e is DashEvent => e.type === 'dash' && e.unit === 13 && e.tick === 268)!;
+    expect(dash).toMatchObject({ from: { q: 3, r: 2 }, to: { q: 0, r: 2 }, departTick: 279, arriveTick: 294 });
     const from = hexToWorld(dash.from);
     // Until the interrupt it is still to set off.
-    expect(p.history(14).steps.at(-1)).toMatchObject({ tick: 172, endTick: 187, dash: true });
+    expect(p.history(13).steps.at(-1)).toMatchObject({ tick: 279, endTick: 294, dash: true });
     const interrupt = p.step().find((e) => e.type === 'interrupt');
-    expect(interrupt).toEqual({ type: 'interrupt', tick: 164, unit: 14, source: 1, castTick: 161 });
-    expect(p.history(14).steps.filter((s) => s.tick > 100)).toEqual([]);
-    while (p.combat.tick < 215) p.step();
-    expect(p.history(14).steps.filter((s) => s.tick > 100)).toEqual([expect.objectContaining({ tick: 220, dash: true })]);
-    for (const time of [164, 172, 180, 187, 200, 215]) expect(p.position(14, time)).toEqual(from);
+    expect(interrupt).toEqual({ type: 'interrupt', tick: 273, unit: 13, source: 4, castTick: 268 });
+    expect(p.history(13).steps.filter((s) => s.tick > 200)).toEqual([]);
+    while (p.combat.tick < 310) p.step();
+    expect(p.history(13).steps.filter((s) => s.tick > 200)).toEqual([expect.objectContaining({ tick: 314, dash: true })]);
+    for (const time of [273, 279, 285, 294, 300, 310]) expect(p.position(13, time)).toEqual(from);
   });
 
   it('stops a unit that dies mid-step where it was when it died, so it breaks up there', () => {
@@ -349,6 +351,30 @@ describe('what is drawn', () => {
       }
     }
     expect(stacked).toBeGreaterThan(0);
+  });
+
+  it('lunges a long-melee blow at a target 2 hexes away further, so it ends as close as a blow at a neighbour', () => {
+    // At a neighbour, √3 away, the lunge goes 0.3 of the way; at 2 hexes it goes far enough to leave the same gap.
+    const hex = Math.sqrt(3);
+    expect(lungeShare(hex)).toBeCloseTo(0.3, 9);
+    expect(lungeShare(1)).toBeCloseTo(0.3, 9);
+    expect(lungeShare(2 * hex)).toBeCloseTo(0.65, 9);
+    expect((1 - lungeShare(2 * hex)) * 2 * hex).toBeCloseTo((1 - lungeShare(hex)) * hex, 9);
+    // Éomer (id 0), whose Range is 2, strikes Legolas from 2 hexes away, with a blow landing on 38.
+    const p = playback([placed('eomer', 3, 3)], [placed('legolas', 3, 0)]);
+    p.playing = false;
+    while (p.combat.tick < 38) p.step();
+    const attack = p.combat.events.find((e) => e.type === 'attack' && e.unit === 0);
+    expect(attack).toMatchObject({ tick: 31, target: 1, ranged: false, hitTick: 38 });
+    expect(distance(p.combat.state.units[0]!.hex, p.combat.state.units[1]!.hex)).toBe(2);
+    // At its height on the blow, it stands 0.7 of a hex's width from Legolas, as a blow at a neighbour does.
+    const from = p.position(0);
+    const to = p.position(1);
+    const lunge = p.lungeOffset(0, 38);
+    expect(Math.hypot(to.x - from.x, to.z - from.z)).toBeCloseTo(2 * hex, 6);
+    expect(Math.hypot(to.x - from.x - lunge.x, to.z - from.z - lunge.z)).toBeCloseTo(0.7 * hex, 6);
+    // And not before or after it.
+    expect(p.lungeOffset(0, 38 - EFFECT_TICKS.lunge / 2 - 0.5)).toEqual({ x: 0, z: 0 });
   });
 
   it('turns units to face a point, about the vertical axis', () => {

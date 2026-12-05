@@ -2,10 +2,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import {
   ABILITIES,
   ATTACKS,
-  CLASS_TEMPLATE,
   MONSTERS,
   SUMMONS,
-  TEMPLATES,
+  MELEE_TEMPLATES,
   TICKS_PER_SECOND,
   UNITS,
   toTicks,
@@ -117,11 +116,15 @@ function abilityOf(id: FighterId): AbilityDef | undefined {
   return undefined;
 }
 
-/** Its attack's range: a roster unit's from the template of its first class, a monster's its own, and a summon's 1, as summons are melee. */
-function rangeOf(id: FighterId): number {
-  if (isUnit(id)) return TEMPLATES[CLASS_TEMPLATE[UNITS[id].classes[0]!]].range;
-  if (isMonster(id)) return MONSTERS[id].stats.range;
-  return 1;
+/**
+ * Whether it fires projectiles rather than striking with blows: a roster unit by its stat template, whatever its Range
+ * (long melee strikes with blows from 2 hexes), a monster by a Range of 2 or more, and never a summon, as summons are
+ * melee (section 4, Rigs and clips).
+ */
+function firesShots(id: FighterId): boolean {
+  if (isUnit(id)) return !MELEE_TEMPLATES.has(UNITS[id].template);
+  if (isMonster(id)) return MONSTERS[id].stats.range >= 2;
+  return false;
 }
 
 /** At most 24 bones on foot, 32 for a Large unit or monster and 40 for a mounted one (section 4, Bones). */
@@ -347,10 +350,10 @@ function armatureOf(model: Glb): GltfNode {
  * When a unit's attack strikes and its cast is at its height, in ticks, each a frame of its clip (section 4, Rigs and
  * clips): a melee blow lands 7 ticks after the attack (the sim's hitTick) and a ranged attack's shot leaves when the
  * viewer looses it; an ability's hits are struck or loosed at its release, its wind-up after the cast, and every 3
- * ticks after for several hits (sim-spec section 10.6). A unit uses the template of its first class.
+ * ticks after for several hits (sim-spec section 10.6). A unit strikes or shoots by its template.
  */
 function timingOf(id: FighterId): { strike: number; hits: number[] } {
-  const strike = rangeOf(id) === 1 ? toTicks(ATTACKS.meleeHitSeconds) : SHOT_DELAY_TICKS;
+  const strike = !firesShots(id) ? toTicks(ATTACKS.meleeHitSeconds) : SHOT_DELAY_TICKS;
   const ability = abilityOf(id);
   // A monster or summon with no ability never casts, and its model has no cast to strike in.
   if (ability === undefined) return { strike, hits: [] };
@@ -493,7 +496,7 @@ function checkRigged(name: string, id: FighterId, limit: number, what: string): 
   // into the armature's extras as `muzzle`, in the model's own frame facing +z; a melee attack has none.
   it('carries a muzzle ahead of it, above the ground and within its reach, if it attacks from range', () => {
     const { extras } = armatureOf(glb(name));
-    if (rangeOf(id) === 1) {
+    if (!firesShots(id)) {
       expect(extras?.muzzle, 'a melee unit has no muzzle').toBeUndefined();
       return;
     }
@@ -689,7 +692,7 @@ describe('what the checks expect of monsters and summons', () => {
   });
 
   it('a muzzle for those that attack from range, the goblin archer, the Watcher and the Balrog, and none for summons', () => {
-    expect(CREATURE_IDS.filter((id) => rangeOf(id) > 1).sort()).toEqual(['balrog', 'goblin-archer', 'watcher']);
+    expect(CREATURE_IDS.filter((id) => firesShots(id)).sort()).toEqual(['balrog', 'goblin-archer', 'watcher']);
   });
 
   it('330,000 bytes for the Large monsters, and 225,000 for the rest', () => {

@@ -192,7 +192,7 @@ function appendLog(from: Playback, events: readonly CombatEvent[]): void {
     const text = describe(event, units, from.combat.events);
     if (text === null) continue;
     const line = document.createElement('div');
-    line.className = `line ${event.type}`;
+    line.className = event.type === 'dash' && event.kind === 'flank' ? 'line dash flank' : `line ${event.type}`;
     line.textContent = text;
     log.append(line);
   }

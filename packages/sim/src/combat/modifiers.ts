@@ -3,7 +3,7 @@
 // the One Ring's grip on its bearer. Pure queries over the units; the fight applies them.
 
 import { RING } from '../data/ring.js';
-import { distance, type Hex } from '../hex.js';
+import { distance, inFile, type Hex } from '../hex.js';
 import type { Team } from '../types.js';
 import type { OriginId } from '../data/traits.js';
 import { effectsOf, isNazgul, type Unit } from './fighters.js';
@@ -17,8 +17,10 @@ export interface AmpContext {
   readonly giftAmpPct: number;
   /** The One Ring's Corruption while a player holds it, for the Nine; 0 otherwise. */
   readonly oneRingCorruption: number;
-  /** Every unit in the fight, for the Captain's neighbours. */
+  /** Every unit in the fight, for the Captains' files. */
   readonly units: readonly Unit[];
+  /** The source team's prey, while its Nazgûl trait is active and it has one (section 12.3, Hunters of the Ring). */
+  readonly prey?: Unit | null;
 }
 
 /** What a source's standing amp depends on in the source itself (section 9.1). */
@@ -49,15 +51,19 @@ export function standingAmpPct(source: AmpSource, { traits, giftAmpPct, oneRingC
 
 /**
  * The sum of the damage amps on a source against a target (section 9.1): its standing amp
- * (`standingAmpPct`), and the Captain and Dwarf traits and Black Arrows.
+ * (`standingAmpPct`), the Captain and Nazgûl traits, and Black Arrows.
  */
 export function damageAmpPct(source: Unit, target: Unit, context: AmpContext): number {
-  const { traits, units } = context;
+  const { traits, units, prey = null } = context;
   const captain = activeTrait(traits, 'captain');
-  const dwarf = activeTrait(traits, 'dwarf');
-  const nextToCaptain =
+  const nazgul = activeTrait(traits, 'nazgul');
+  // A living allied Captain, other than the source, whose file holds the source now (section 5, File).
+  const inCaptainsFile =
     captain !== undefined &&
-    units.some((u) => u.alive && u.team === source.team && u !== source && u.classes.includes('captain') && distance(u.hex, source.hex) === 1);
+    units.some((u) => u.alive && u.team === source.team && u !== source && u.classes.includes('captain') && inFile(u.hex, source.hex));
+  // Hunters of the Ring: a Nazgûl's damage to its team's prey, more on the One Ring's bearer.
+  const huntPct =
+    nazgul === undefined || target !== prey || !isNazgul(source) ? 0 : target.ring !== null ? nazgul.ringBearerAmpPct : nazgul.preyAmpPct;
   const blackArrows = effectsOf(source, 'ampVsHealthier').reduce(
     (pct, { effect }) => pct + (target.stats.maxHealth > source.stats.maxHealth ? effect.pct : 0),
     0,
@@ -66,8 +72,8 @@ export function damageAmpPct(source: Unit, target: Unit, context: AmpContext): n
   const ninePctPerCorruption = effectsOf(source, 'nazgul').reduce((pct, { effect }) => pct + effect.damagePctPerCorruption, 0);
   return (
     standingAmpPct({ origin: source.origin, nazgul: isNazgul(source), ring: source.ring, ninePctPerCorruption }, context) +
-    (nextToCaptain ? captain.damageAmpPct : 0) +
-    (dwarf !== undefined && source.origin === 'dwarf' && target.large ? dwarf.damageVsLargePct : 0) +
+    (inCaptainsFile ? captain.damageAmpPct : 0) +
+    huntPct +
     blackArrows
   );
 }
@@ -91,14 +97,13 @@ export function isGripped(unit: Unit): boolean {
   return unit.ring !== null && unit.drawback >= RING.gripFrom;
 }
 
-/** The auras on a unit: the Nazgûl slow and the Phial's Magic Resist reduction from enemies, and Narya's Attack Speed from allies. */
+/** The auras on a unit: the Phial's Magic Resist reduction from enemies, and Narya's Attack Speed from allies. */
 export interface Auras {
-  readonly slowPct: number;
   readonly shredPct: number;
   readonly hastePct: number;
 }
 
-const NO_AURAS: Auras = { slowPct: 0, shredPct: 0, hastePct: 0 };
+const NO_AURAS: Auras = { shredPct: 0, hastePct: 0 };
 
 const noAuras = (): Auras => NO_AURAS;
 
@@ -111,29 +116,25 @@ interface AuraSource {
 
 /** What a team's living units spread around them. */
 interface TeamAuras {
-  /** The Nazgûl slow while the team's trait is active, from the hexes of its living Nazgûl. */
-  readonly slow: { readonly pct: number; readonly radius: number; readonly from: readonly Hex[] } | null;
   readonly phials: readonly AuraSource[];
   readonly naryas: readonly AuraSource[];
 }
 
 /**
- * The auras around the living units (sections 12.3, 12.4 and 12.7): the Nazgûl slow on enemies
- * within reach of a living Nazgûl, while its team's trait is active; the strongest Phial of
- * Galadriel on enemies within its reach; and the strongest Narya on allies within its reach, the
- * holder included. Returns the auras on a unit. It runs every tick, so a fight with no auras
- * allocates nothing.
+ * The auras around the living units (sections 12.4 and 12.7): the strongest Phial of Galadriel on
+ * enemies within its reach, and the strongest Narya on allies within its reach, the holder
+ * included. Returns the auras on a unit. It runs every tick, so a fight with no auras allocates
+ * nothing.
  */
-export function auraField(living: readonly Unit[], traits: { readonly [T in Team]: TraitLevels }): (unit: Unit) => Auras {
-  const A = teamAuras(living, 'A', traits.A);
-  const B = teamAuras(living, 'B', traits.B);
+export function auraField(living: readonly Unit[]): (unit: Unit) => Auras {
+  const A = teamAuras(living, 'A');
+  const B = teamAuras(living, 'B');
   if (A === null && B === null) return noAuras;
   return (unit) => {
     const allies = unit.team === 'A' ? A : B;
     const enemies = unit.team === 'A' ? B : A;
     if (allies === null && enemies === null) return NO_AURAS;
     return {
-      slowPct: enemies?.slow != null && enemies.slow.from.some((hex) => distance(hex, unit.hex) <= enemies.slow!.radius) ? enemies.slow.pct : 0,
       shredPct: strongest(enemies?.phials, unit),
       hastePct: strongest(allies?.naryas, unit),
     };
@@ -141,19 +142,16 @@ export function auraField(living: readonly Unit[], traits: { readonly [T in Team
 }
 
 /** A team's aura sources, in one pass over the living units, or null if it spreads none. */
-function teamAuras(living: readonly Unit[], team: Team, traits: TraitLevels): TeamAuras | null {
-  const nazgul = activeTrait(traits, 'nazgul');
-  const wraiths: Hex[] = [];
+function teamAuras(living: readonly Unit[], team: Team): TeamAuras | null {
   const phials: AuraSource[] = [];
   const naryas: AuraSource[] = [];
   for (const u of living) {
     if (u.team !== team) continue;
-    if (nazgul !== undefined && isNazgul(u)) wraiths.push(u.hex);
     for (const { effect, pct } of effectsOf(u, 'magicResistAura')) phials.push({ hex: u.hex, radius: effect.radius, pct: (effect.pct * pct) / 100 });
     for (const { effect, pct } of effectsOf(u, 'attackSpeedAura')) naryas.push({ hex: u.hex, radius: effect.radius, pct: (effect.pct * pct) / 100 });
   }
-  if (wraiths.length === 0 && phials.length === 0 && naryas.length === 0) return null;
-  return { slow: nazgul === undefined ? null : { pct: nazgul.slowPct, radius: nazgul.radius, from: wraiths }, phials, naryas };
+  if (phials.length === 0 && naryas.length === 0) return null;
+  return { phials, naryas };
 }
 
 /** The strongest of the auras that reach a unit, or 0. */

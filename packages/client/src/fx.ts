@@ -25,7 +25,7 @@ import {
   type SweepState,
   type Vec3Out,
 } from './effects.js';
-import { BOARD_EXTENT } from './layout.js';
+import { BOARD_EXTENT, type Point } from './layout.js';
 import { EFFECTS, GIFT_FX, STAR_UP, type ShotLook } from './look.js';
 import type { MutablePoint, Playback } from './playback.js';
 import { shardShare, type StarUp, type StarUpFrame } from './starup.js';
@@ -561,6 +561,21 @@ export class FxView {
   }
 
   /**
+   * Fills the layers with a Captain's file in planning (docs/viewer-spec.md section 5, The Captain's
+   * file): its hexes on the half on screen, lit faintly in their own colour, under the drop marker.
+   * `points` are their centres in the scene's frame.
+   */
+  drawFile(points: readonly Point[]): void {
+    const { file } = EFFECTS;
+    for (let i = 0; i < points.length; i++) {
+      const { x, z } = points[i]!;
+      this.p2.set(x, 0, z).applyQuaternion(this.unturn);
+      this.flat(this.marks, this.p2.x, GROUND.mark, this.p2.z, 1, 0, file.colour, file.fill);
+      this.paintFlat(this.edges, this.p2.x, GROUND.mark + 0.002, this.p2.z, 1, file.colour, file.edge);
+    }
+  }
+
+  /**
    * Fills the layers with the star-ups' pieces (docs/viewer-spec.md section 4, Star-up): the spent
    * copies' shards gathering into the kept copy, the flash, the hex rings, the hammer blow's sparks,
    * the shell's shards as it cracks, and the pillar. Placed in the scene's frame, so the ones on the
@@ -1081,6 +1096,25 @@ export class FxView {
         this.q.setFromEuler(this.e);
         this.matrix.compose(this.p, this.q, this.s.setScalar(stun.size * grow));
         this.stars.put(this.matrix, this.colour.setHex(0xffffff));
+      }
+    }
+    // A Hobbit's gold flare where a stun's stars would have circled, as it shrugs the stun off: a glow
+    // swelling and fading, and a ring of sparks flying out round its head.
+    const { shrug } = EFFECTS;
+    for (let n = 0; n < fx.shrugFlares.length; n++) {
+      const f = fx.shrugFlares[n]!;
+      if (!live(f, time)) continue;
+      const x = through(f, time);
+      const { x: ux, z: uz } = playback.positionInto(this.at, f.unit, time);
+      const head = units.chest(f.unit) / 0.85 + 0.3;
+      this.p.set(ux, head, uz);
+      this.glow(this.p, shrug.size * (0.5 + 0.5 * easeOut(x)), shrug.colour, 1.2 * (1 - easeIn(x)));
+      for (let i = 0; i < shrug.count; i++) {
+        const a = ((i + hash(f.seed, i)) / shrug.count) * Math.PI * 2;
+        const out = stun.radius * 0.6 + shrug.speed * easeOut(x) * (shrug.seconds * 0.5);
+        this.p2.set(ux + Math.cos(a) * out, head + 0.1 * easeOut(x), uz + Math.sin(a) * out);
+        this.matrix.compose(this.p2, this.q.identity(), this.s.setScalar(0.07 * (1 - easeIn(x))));
+        this.sparks.put(this.matrix, this.colour.setHex(shrug.colour));
       }
     }
     // A shell round a shielded unit, while it has a shield.

@@ -417,7 +417,7 @@ export const ABILITY_LOOKS: Readonly<Record<string, AbilityLook>> = {
   Andúril: { colour: 0xcfe6ff },
   'Forth Eorlingas!': { colour: 0xffd34d },
   'Iron Hills': { colour: 0xff8a3c },
-  'Fire of Orthanc': { colour: 0xff7a2a, projectile: 'fireball' },
+  'Blasting fire': { colour: 0xff7a2a, projectile: 'fireball' },
   'Unleash the Orcs': { colour: 0xe06a2a },
   // 5-cost
   'You shall not pass': { colour: 0x9fd0ff },
@@ -562,8 +562,29 @@ export const EFFECTS = {
   stun: { colour: 0xffd34d, count: 3, size: 0.13, radius: 0.36, turnsPerSecond: 1, grow: 0.15 },
   /** The thin ring under a unit while a buff lasts, in its stat's colour. */
   buff: {
-    colours: { attackDamagePct: 0xff8a4a, attackSpeedPct: 0xffd34d, armor: 0xffc94d, magicResist: 0xb89cff },
+    colours: { attackDamagePct: 0xff8a4a, attackSpeedPct: 0xffd34d, armor: 0xffc94d, magicResist: 0xb89cff, abilityPower: 0x7fc8ff },
   },
+  /**
+   * A Rider's flank charge (section 5, The flank charge): its ribbon, and the dust behind it, as an
+   * ability's charge has, in the Rider trait's colour, the horsemen's green-gold.
+   */
+  flank: { colour: 0xc8e070 },
+  /**
+   * The Nazgûl's prey (section 5, The prey): a mark over its label for the rest of the fight, in the
+   * hunting side's colour (`sides`), which grows in over `grow` seconds and pulses gently, `pulse`
+   * times a second.
+   */
+  prey: { grow: 0.25, pulse: 0.8 },
+  /**
+   * A Hobbit shrugging off a stun (section 5, Shrugs): a brief gold flare at its head, where the
+   * stun's stars would have circled, `size` across, over `seconds`, with `count` motes thrown out.
+   */
+  shrug: { colour: 0xffe08a, seconds: 0.3, size: 1.1, count: 6, speed: 2.4 },
+  /**
+   * The Captain's file in planning (section 5, The Captain's file): its hexes lit faintly in this
+   * colour, a pale steel blue apart from the drop marker's gold and red, `fill` and `edge` strong.
+   */
+  file: { colour: 0xd8e4ff, fill: 0.16, edge: 0.55 },
   /** Thin rings under slowed and reduced units, icy blue and dark red. */
   rings: { slow: 0x9fd8ff, reduce: 0x8a1f1a, grow: 0.15 },
   /**

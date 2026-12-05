@@ -8,7 +8,7 @@ import { combineModifiers } from '../src/combat/stats.js';
 import { GIFTS, GIFT_IDS, type GiftId } from '../src/data/gifts.js';
 import type { UnitId } from '../src/data/units.js';
 import type { Team } from '../src/types.js';
-import { BOARDS, hash, input, ofType, placed, stepTo } from './helpers.js';
+import { BOARDS, hash, input, ofType, placed } from './helpers.js';
 
 function withGifts(fightInput: CombatInput, A: readonly GiftId[], B: readonly GiftId[] = []): CombatInput {
   return { ...fightInput, gifts: { A, B } };
@@ -111,8 +111,9 @@ describe('gift events', () => {
   });
 
   it('name Horn of Helm Hammerhand just before its stuns, with every living enemy, summons and the stun-immune too', () => {
-    // Grishnákh brings an Orc grunt with him, and Merry's Miruvor makes him immune.
-    const B = [placed('grishnakh', 3, 3), placed('ugluk', 4, 3), placed('merry', 2, 3, 1, ['miruvor']), placed('pippin', 0, 0)];
+    // Grishnákh brings an Orc grunt with him, and Merry's Miruvor makes him immune. Merry is the only
+    // Hobbit, so no stout heart shrugs a stun off.
+    const B = [placed('grishnakh', 3, 3), placed('ugluk', 4, 3), placed('merry', 2, 3, 1, ['miruvor']), placed('haldir', 0, 0)];
     const fight = new Fight(withGifts(input(board, B), ['horn-of-helm'], ['horn-of-helm']));
     const events = fight.events;
     const horns = ofType(events, 'gift');
@@ -132,7 +133,7 @@ describe('gift events', () => {
 
   it('mark Hands of the King’s heals, and leave every other heal and shield unmarked', () => {
     const fight = new Fight(withGifts(input([placed('sam', 3, 3)], [placed('gimli', 3, 3, 2)]), ['hands-of-the-king']));
-    const heals = ofType(stepTo(fight, 300), 'heal');
+    const heals = ofType(runOut(fight), 'heal');
     const hands = heals.filter((e) => e.gift === 'hands-of-the-king');
     expect(hands.length).toBeGreaterThan(0);
     expect(hands.every((e) => e.tick % 30 === 0 && e.source === e.target && fight.state.units[e.target]!.team === 'A')).toBe(true);
@@ -162,7 +163,7 @@ describe('gift events', () => {
       );
     const fights = FIGHT_GIFTS.flatMap((id) => [1, 2, 3].map((seed) => withGifts(input(BOARDS.traits, BOARDS.full, seed), [id])));
     const hashed = hash(fights.map((fight) => hash(withoutGiftEvents(simulateCombat(fight).events))).join(','));
-    expect(hashed).toMatchInlineSnapshot(`"9b9db467"`);
+    expect(hashed).toMatchInlineSnapshot(`"847c2851"`);
   });
 });
 

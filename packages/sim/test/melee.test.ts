@@ -35,7 +35,8 @@ function landed(events: readonly CombatEvent[], source: UnitState): [number, str
 
 describe('melee blows', () => {
   it('land 7 ticks after the attack, with mana at the attack and the defender’s mana at the blow', () => {
-    // Sam (A, id 0) and Gimli (B, id 1) side by side. Both start with 30 mana.
+    // Sam (A, id 0) and Gimli (B, id 1) side by side. Sam, a Tank, starts with 30 mana; Gimli, a
+    // Bruiser, with 10 (sim-spec 7.2).
     const fight = new Fight(input([placed('sam', 3, 3)], [placed('gimli', 3, 3)]));
     const [sam, gimli] = fight.state.units as [UnitState, UnitState];
     const tick1 = fight.step();
@@ -46,16 +47,16 @@ describe('melee blows', () => {
       ]),
     );
     expect(tick1.filter((e) => e.type === 'damage' || e.type === 'dodge')).toEqual([]);
-    expect([sam.mana, gimli.mana]).toEqual([40, 40]);
+    expect([sam.mana, gimli.mana]).toEqual([40, 20]);
     const before = stepTo(fight, 7);
     expect(before.filter((e) => e.type === 'damage' || e.type === 'dodge')).toEqual([]);
-    expect([sam.mana, gimli.mana]).toEqual([40, 40]);
+    expect([sam.mana, gimli.mana]).toEqual([40, 20]);
     const tick8 = fight.step();
     const taken = (unit: UnitState) => ofType(tick8, 'damage').filter((e) => e.target === unit.id);
     expect(taken(sam)).toHaveLength(1);
     expect(taken(gimli)).toHaveLength(1);
     expect(sam.mana).toBe(40 + manaFromDamage(taken(sam)[0]!.amount));
-    expect(gimli.mana).toBe(40 + manaFromDamage(taken(gimli)[0]!.amount));
+    expect(gimli.mana).toBe(20 + manaFromDamage(taken(gimli)[0]!.amount));
   });
 
   it('roll dodge at the blow', () => {
@@ -160,8 +161,8 @@ describe('melee blows', () => {
   it('give Palantír mana at the attack', () => {
     const fight = new Fight(input([placed('gimli', 3, 3, 1, ['palantir'])], [placed('sam', 3, 3)]));
     stepTo(fight, 1);
-    // 30 to start, 10 for the attack and 5 for the Palantír; Sam's blow hasn't landed yet.
-    expect(unitOf(fight, 'gimli', 'A').mana).toBe(45);
+    // 10 to start (Bruiser), 10 for the attack and 5 for the Palantír; Sam's blow hasn't landed yet.
+    expect(unitOf(fight, 'gimli', 'A').mana).toBe(25);
   });
 
   it('set off the Oakenshield at the blow', () => {

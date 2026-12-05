@@ -71,8 +71,8 @@ describe('monsters in a fight', () => {
     const [, goblin, sam] = combat.state.units;
     expect(goblin!.origin).toBeNull();
     expect(goblin!.stats.maxHealth).toBe(350);
-    // Sam and Merry make the Hobbit trait active; the goblin doesn't count towards anything.
-    expect(sam!.stats.maxHealth).toBe(650 + 150);
+    // Sam and Merry make the Hobbit trait active (+100, design.md section 4); the goblin doesn't count towards anything.
+    expect(sam!.stats.maxHealth).toBe(650 + 100);
   });
 
   it('count as survivors for player damage', () => {
@@ -87,7 +87,8 @@ describe('monsters in a fight', () => {
     expect(() => createCombat(input([], [{ ...monster('goblin', 3, 3), unitId: 'orc' as MonsterId }]))).toThrow(/unknown unit/);
   });
 
-  it('take bonus damage from Dwarves when Large', () => {
+  it('take no bonus damage from Dwarves when Large', () => {
+    // design.md section 4: the Dwarf trait is Armor and the forge of Erebor, with no amp against Large.
     const dwarves = [placed('gimli', 3, 3), placed('dain', 2, 3)];
     const firstHit = (target: MonsterId) => {
       const fight = new Fight(input(dwarves, [monster(target, 3, 3)]));
@@ -98,8 +99,7 @@ describe('monsters in a fight', () => {
     const { hit, fight } = firstHit('cave-troll');
     const [gimli, , troll] = fight.state.units;
     const raw = (gimli!.stats.attackDamage * (hit!.crit ? 140 : 100)) / 100;
-    expect(hit!.amount).toBe(finalDamage(raw, 'physical', troll!.stats, { ampPct: 20, overtimePct: 100, reductionPct: 0 }));
-    expect(hit!.amount).toBeGreaterThan(finalDamage(raw, 'physical', troll!.stats, { ampPct: 0, overtimePct: 100, reductionPct: 0 }));
+    expect(hit!.amount).toBe(finalDamage(raw, 'physical', troll!.stats, { ampPct: 0, overtimePct: 100, reductionPct: 0 }));
   });
 });
 
@@ -107,10 +107,11 @@ describe('monster abilities', () => {
   const effects = (id: MonsterId): Effect[] => MONSTERS[id].ability!.steps.flatMap((s) => ('effects' in s ? s.effects : []));
 
   // Monsters' wind-ups are 0.5 s, 15 ticks, or 0.35 s, 11, for the Mûmak (sim-spec 7.6), so a cast on
-  // tick 1 releases on 16, or 12.
+  // tick 1 releases on 16, or 12. Their targets aren't Hobbits, whose stout hearts would shrug the
+  // stuns off (sim-spec 12.3).
 
   it('Cave Troll: Smash damages and stuns adjacent enemies at its release', () => {
-    const { events } = castBy(monster('cave-troll', 3, 3), [placed('sam', 3, 3), placed('merry', 2, 3), placed('legolas', 3, 0)], 16);
+    const { events } = castBy(monster('cave-troll', 3, 3), [placed('beregond', 3, 3), placed('hama', 2, 3), placed('legolas', 3, 0)], 16);
     expect(castsOf(events)).toMatchObject([{ type: 'cast', ability: 'Smash', releaseTick: 16, readyTick: 19 }]);
     const value = abilityValue('D', 100, 3, 1, 100);
     expect(value).toBe(300);
@@ -126,7 +127,7 @@ describe('monster abilities', () => {
   });
 
   it('Watcher in the Water: Tentacles hit the target and the enemies next to it', () => {
-    const { events, fight } = castBy(monster('watcher', 3, 3), [placed('sam', 3, 3), placed('merry', 2, 3), placed('legolas', 3, 0)], 16);
+    const { events, fight } = castBy(monster('watcher', 3, 3), [placed('beregond', 3, 3), placed('hama', 2, 3), placed('legolas', 3, 0)], 16);
     expect(castsOf(events)).toMatchObject([{ type: 'cast', ability: 'Tentacles', releaseTick: 16, readyTick: 19 }]);
     const target = fight.state.units[0]!.target;
     expect(ofType(events, 'damage').every((e) => e.tick === 16)).toBe(true);
@@ -137,10 +138,10 @@ describe('monster abilities', () => {
   });
 
   it('Mûmak: Trample rides through a line, damaging and stunning', () => {
-    // The line from (3, 3) through Sam on (3, 4) runs (3, 4), (2, 5), (2, 6); Merry on (3, 5) and
-    // Pippin on (3, 6) are off it. Release 12: Sam is struck on 17, and the Mûmak arrives on the
+    // The line from (3, 3) through Beregond on (3, 4) runs (3, 4), (2, 5), (2, 6); Háma on (3, 5) and
+    // Uglúk on (3, 6) are off it. Release 12: Beregond is struck on 17, and the Mûmak arrives on the
     // farthest free hex, (2, 6), 3 hexes away, on 27; ready on 30.
-    const { events } = castBy(monster('mumak', 3, 3), [placed('sam', 3, 3), placed('merry', 3, 2), placed('pippin', 3, 1)], 27);
+    const { events } = castBy(monster('mumak', 3, 3), [placed('beregond', 3, 3), placed('hama', 3, 2), placed('ugluk', 3, 1)], 27);
     expect(castsOf(events)).toMatchObject([{ type: 'cast', ability: 'Trample', releaseTick: 12, readyTick: 30 }]);
     expect(ofType(events, 'damage').map((e) => [e.tick, e.target])).toEqual([[17, 1]]);
     expect(ofType(events, 'status').filter((e) => e.status === 'stun').map((e) => [e.tick, e.target])).toEqual([[17, 1]]);
@@ -148,7 +149,7 @@ describe('monster abilities', () => {
   });
 
   it('The Balrog: Whip of flame deals magic damage in a cone and stuns', () => {
-    const { events } = castBy(monster('balrog', 3, 3), [placed('sam', 3, 3), placed('merry', 2, 3), placed('pippin', 4, 3)], 16);
+    const { events } = castBy(monster('balrog', 3, 3), [placed('beregond', 3, 3), placed('hama', 2, 3), placed('ugluk', 4, 3)], 16);
     expect(castsOf(events)).toMatchObject([{ type: 'cast', ability: 'Whip of flame', releaseTick: 16, readyTick: 19 }]);
     const damage = ofType(events, 'damage');
     expect(damage.length).toBeGreaterThan(0);

@@ -5,13 +5,18 @@
 
 import {
   GIFTS,
+  FORGE,
   ITEMS,
   TRAITS,
   UNITS,
+  boardPlace,
+  preyOf,
   teamTraitCounts,
   traitLevelsOf,
   type GiftId,
   type GiftTier,
+  type OwnedUnit,
+  type PlacedUnit,
   type TraitHolder,
   type Cost,
   type Star,
@@ -22,29 +27,49 @@ import {
 
 export const TRAIT_IDS = Object.keys(TRAITS) as TraitId[];
 
+const RIDER = TRAITS.rider.levels[0]!;
+
 /** What a trait does: a rule that holds at every level, if any, and what each level gives. */
 const RULES: { readonly [K in TraitId]: { readonly rule?: string; readonly level: (values: TraitValues[K]) => string } } = {
   hobbit: {
-    rule: 'Enemies target other units first while a non-Hobbit ally is next to the Hobbit.',
-    level: (v) => `Hobbits gain +${v.health} Health.`,
+    rule: "Stout hearts: a shrugged stun doesn't take hold, so it interrupts nothing; the rest of the ability still lands.",
+    level: (v) => `Hobbits gain +${v.health} Health and each shrugs off the first ${v.shrugs === 1 ? 'stun' : `${v.shrugs} stuns`} an enemy puts on it.`,
   },
   elf: { level: (v) => `Elves gain +${v.attackSpeedPct}% Attack Speed${v.dodgePct > 0 ? ` and ${v.dodgePct}% Dodge` : ''}.` },
-  dwarf: { level: (v) => `Dwarves gain +${v.armor} Armor and deal ${v.damageVsLargePct}% more damage to Large units.` },
+  dwarf: {
+    rule: `The forge of Erebor: every ${FORGE.heatPerComponent} heat makes you a random item component. Heat is kept for the rest of the game.`,
+    level: (v) => `Dwarves gain +${v.armor} Armor, and the forge gains ${v.forgeHeat} heat each round your fight starts.`,
+  },
   gondor: { level: (v) => `All front-row allies gain +${v.armor} Armor and +${v.magicResist} Magic Resist.` },
-  rohan: { level: (v) => `Each time a Rohan unit falls, the other Rohan units gain +${v.attackSpeedPctPerDeath}% Attack Speed, stacking.` },
-  istari: { level: (v) => `Istari gain ${v.manaPerSecond} mana every second.` },
+  rohan: {
+    rule: "The tide of battle: summons falling don't count.",
+    level: (v) => `Each time a unit falls, an ally or an enemy, Rohan units gain +${v.attackSpeedPctPerDeath}% Attack Speed for the rest of the fight, stacking.`,
+  },
+  istari: {
+    rule: 'Growing power: an interrupted cast gives nothing.',
+    level: (v) => `Each time an Istari's ability goes off, every Istari gains +${v.abilityPowerPerCast} Ability Power for the rest of the fight, stacking.`,
+  },
   orc: { rule: 'Grunts get stronger each stage.', level: (v) => `${v.grunts === 1 ? 'An Orc grunt spawns' : `${v.grunts} Orc grunts spawn`} at combat start.` },
-  nazgul: { level: (v) => `Enemies within ${v.radius} hexes of a Nazgûl attack ${v.slowPct}% slower.` },
+  nazgul: {
+    rule: "Hunters of the Ring: at combat start the Nazgûl mark their prey, the enemy bearing the One Ring, or else the enemy holding the most items. Nazgûl go for it, and see through the Ring's invisibility.",
+    level: (v) => `Nazgûl deal the prey +${v.preyAmpPct}% damage, or +${v.ringBearerAmpPct}% if it bears the One Ring.`,
+  },
   ent: { rule: 'Treebeard is Large.', level: (v) => `Treebeard regenerates ${v.regenPctPerSecond}% of his max Health every second.` },
   'dark-lord': { rule: 'Sauron is Large.', level: (v) => `Your Orcs and Nazgûl deal ${v.damageAmpPct}% more damage.` },
   guardian: { level: (v) => `Guardians start combat with a ${v.shield} shield for ${v.shieldSeconds} seconds.` },
   archer: { level: (v) => `Archers gain +${v.attackSpeedPctPerStack}% Attack Speed with each attack, up to ${v.maxStacks} times.` },
-  rider: { level: (v) => `Riders charge their target at combat start, dealing ${v.chargeDamage} bonus physical damage on arrival.` },
+  rider: {
+    rule: `The flank charge: ${RIDER.fromSeconds} seconds into the fight, each Rider charges the farthest enemy within ${RIDER.reach} hexes of it and makes it its target.`,
+    level: (v) => `The charge deals ${v.chargeDamage} bonus physical damage on arrival.`,
+  },
   burglar: {
     rule: 'Burglars leap to the enemy backline at combat start and target the farthest enemy.',
     level: (v) => `Burglars gain +${v.critDamagePct}% Crit Damage.`,
   },
-  captain: { level: (v) => `Allies next to a Captain deal ${v.damageAmpPct}% more damage.` },
+  captain: {
+    rule: "A Captain's file runs straight ahead of it and behind it, across the board. Several Captains don't stack.",
+    level: (v) => `Allies in a Captain's file deal ${v.damageAmpPct}% more damage.`,
+  },
   sorcerer: { level: (v) => `Sorcerers gain +${v.abilityPower} Ability Power.` },
 };
 
@@ -169,6 +194,38 @@ export function traitUnits(trait: TraitId, owner: { readonly board: Units; reado
  * How a trait stands in the compact layout's tracker, where a row is only its icon and this: how
  * many count and the next breakpoint, such as "3/4", or the top breakpoint once it is reached.
  */
+/**
+ * The forge of Erebor's heat towards its next component, as the Dwarf trait's row shows it, such as
+ * "3/4" (game-spec section 12, The forge's heat); null for every other trait, or with no heat known.
+ */
+export function forgeProgress(trait: TraitId, heat: number | null): string | null {
+  return trait === 'dwarf' && heat !== null ? `${heat}/${FORGE.heatPerComponent}` : null;
+}
+
+/**
+ * The person's unit another player's Nazgûl would make their prey (game-spec section 12, The prey),
+ * from the sim's `preyOf` on the person's board, as fight input, and their Gifts: `bearer` is the
+ * unit bearing the One Ring, with its Corruption. Null if the board has none. It is the prey as
+ * things stand; the One Ring equipping itself before the fights can change it.
+ */
+export function huntedUnit(
+  board: readonly (OwnedUnit | null)[],
+  gifts: readonly GiftId[],
+  ring: { readonly bearer: number | null; readonly corruption: number } | null,
+  stage: number,
+): OwnedUnit | null {
+  const owned: OwnedUnit[] = [];
+  const placed: PlacedUnit[] = [];
+  board.forEach((unit, slot) => {
+    if (unit === null) return;
+    const place: PlacedUnit = { unitId: unit.unitId, star: unit.star, ...boardPlace(slot), items: [...unit.items] };
+    owned.push(unit);
+    placed.push(ring !== null && ring.bearer === unit.id ? { ...place, ring: ring.corruption } : place);
+  });
+  const prey = preyOf(placed, gifts, stage);
+  return prey === null ? null : (owned[prey] ?? null);
+}
+
 export function traitProgress(row: Pick<TraitRow, 'count' | 'breakpoints'>): string {
   const next = row.breakpoints.find((count) => count > row.count) ?? row.breakpoints[row.breakpoints.length - 1]!;
   return `${row.count}/${next}`;

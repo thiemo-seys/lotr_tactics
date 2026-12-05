@@ -49,7 +49,8 @@ export interface MovePlan<C> {
 
 /**
  * Plans the move of a unit that is out of range of its target. If no path leads within range of
- * the target, the unit switches to the target it would choose among the enemies it can reach.
+ * the target, the unit switches to the target it would choose among the enemies it can reach: its
+ * prey if it hunts one and can reach it, otherwise by the Burglar or default rule (section 8).
  * Returns null when it can reach no enemy, so it waits.
  */
 export function planMove<C extends Candidate>(
@@ -58,7 +59,6 @@ export function planMove<C extends Candidate>(
   range: number,
   target: C,
   candidates: readonly C[],
-  enemyTeam: readonly Candidate[],
   rules: TargetingRules,
   isFree: (hex: Hex) => boolean,
 ): MovePlan<C> | null {
@@ -68,7 +68,7 @@ export function planMove<C extends Candidate>(
 
   const inRange = (c: C) => distance(from, c.hex) <= range;
   const reachable = candidates.filter((c) => inRange(c) || stepTowards(reach, c.hex, range) !== null);
-  const next = chooseTarget(team, from, reachable, enemyTeam, rules);
+  const next = chooseTarget(team, from, reachable, rules);
   if (next === null) return null;
   return { target: next, step: inRange(next) ? null : stepTowards(reach, next.hex, range) };
 }

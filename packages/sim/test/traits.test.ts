@@ -13,10 +13,14 @@ function unitOf(fight: Fight, unitId: string, team: Team = 'A'): UnitState {
   return fight.state.units.find((u) => u.unitId === unitId && u.team === team)!;
 }
 
-/** The first basic attack `attacker` lands, with the damage it should deal given its damage amp. */
-function firstHit(fightInput: CombatInput, attacker: UnitId, ampPct: number) {
+/**
+ * The first basic attack `attacker` lands, with the damage it should deal given its damage amp. With
+ * `still`, everyone else is stunned until it lands, so nobody moves first.
+ */
+function firstHit(fightInput: CombatInput, attacker: UnitId, ampPct: number, still = false) {
   const fight = new Fight(fightInput);
   const source = unitOf(fight, attacker);
+  if (still) for (const unit of fight.state.units) if (unit !== source) fight.applyStatus(unit.id, unit.id, { kind: 'stun', seconds: 1 });
   // Melee blows from tick 1 land on 8 (sim-spec 9).
   const events = stepTo(fight, 8);
   const hit = ofType(events, 'damage').find((e) => e.source === source.id && e.kind === 'attack')!;
@@ -27,12 +31,13 @@ function firstHit(fightInput: CombatInput, attacker: UnitId, ampPct: number) {
 
 describe('trait levels and bonuses', () => {
   it('gives the values of the active level, or nothing', () => {
-    expect(activeTrait({ hobbit: 1 }, 'hobbit')).toEqual({ health: 350 });
+    // design.md section 4: Hobbit +100 / +250 / +450 Health.
+    expect(activeTrait({ hobbit: 1 }, 'hobbit')).toMatchObject({ health: 250 });
     expect(activeTrait({}, 'hobbit')).toBeUndefined();
   });
 
   it('gives each static bonus at each breakpoint, only to units with the trait', () => {
-    expect([0, 1, 2].map((level) => traitModifiers(UNITS.sam, { hobbit: level }, false).health)).toEqual([150, 350, 600]);
+    expect([0, 1, 2].map((level) => traitModifiers(UNITS.sam, { hobbit: level }, false).health)).toEqual([100, 250, 450]);
     expect(traitModifiers(UNITS.gimli, { hobbit: 2 }, false).health).toBe(0);
     expect([0, 1].map((level) => traitModifiers(UNITS.legolas, { elf: level }, false))).toMatchObject([
       { attackSpeedPct: 20, dodgePct: 0 },
@@ -49,9 +54,10 @@ describe('trait levels and bonuses', () => {
   });
 
   it('gives the Gondor bonus to any ally in the front row, Gondor or not', () => {
+    // design.md section 4: Gondor 2/3, +20 / +40 Armor and Magic Resist.
     expect([0, 1].map((level) => traitModifiers(UNITS.gimli, { gondor: level }, true))).toMatchObject([
       { armor: 20, magicResist: 20 },
-      { armor: 45, magicResist: 45 },
+      { armor: 40, magicResist: 40 },
     ]);
     expect(traitModifiers(UNITS.beregond, { gondor: 1 }, false)).toMatchObject({ armor: 0, magicResist: 0 });
     // A front-row Dwarf gets both.
@@ -73,13 +79,15 @@ describe('traits at combat start', () => {
     const fight = new Fight(input([placed('sam', 3, 3), placed('merry', 2, 3), placed('gimli', 0, 0)], [placed('eomer', 3, 3)]));
     for (const id of ['sam', 'merry']) {
       const hobbit = unitOf(fight, id);
-      expect(hobbit.stats.maxHealth).toBe(hobbit.base.maxHealth + 150);
+      // 2 Hobbits: +100 Health (design.md section 4).
+      expect(hobbit.stats.maxHealth).toBe(hobbit.base.maxHealth + 100);
       expect(hobbit.health).toBe(hobbit.stats.maxHealth);
     }
     expect(unitOf(fight, 'gimli').stats.maxHealth).toBe(unitOf(fight, 'gimli').base.maxHealth);
   });
 
   it('Gondor: front-row allies gain Armor and Magic Resist; the back row doesn’t', () => {
+    // Beregond and Faramir: 2 Gondor units, the first breakpoint, +20.
     const fight = new Fight(input([placed('beregond', 3, 3), placed('gimli', 2, 3), placed('faramir', 3, 0)], [placed('eomer', 3, 3)]));
     for (const [id, bonus] of [
       ['beregond', 20],
@@ -127,8 +135,8 @@ describe('traits at combat start', () => {
     const [merry, grishnakh] = [unitOf(fight, 'merry'), unitOf(fight, 'grishnakh')];
     const burglars = [merry, grishnakh];
     expect(dashesOf(fight.events)).toEqual([
-      { type: 'dash', tick: 0, unit: grishnakh.id, from: fromOffset({ col: 2, row: 3 }), to: fromOffset({ col: 3, row: 6 }), departTick: 0, arriveTick: 15 },
-      { type: 'dash', tick: 0, unit: merry.id, from: fromOffset({ col: 3, row: 3 }), to: fromOffset({ col: 4, row: 6 }), departTick: 0, arriveTick: 15 },
+      { type: 'dash', tick: 0, unit: grishnakh.id, from: fromOffset({ col: 2, row: 3 }), to: fromOffset({ col: 3, row: 6 }), departTick: 0, arriveTick: 15, kind: 'leap' },
+      { type: 'dash', tick: 0, unit: merry.id, from: fromOffset({ col: 3, row: 3 }), to: fromOffset({ col: 4, row: 6 }), departTick: 0, arriveTick: 15, kind: 'leap' },
     ]);
     for (const burglar of burglars) {
       expect(distance(burglar.hex, haldir.hex)).toBe(1);
@@ -139,78 +147,6 @@ describe('traits at combat start', () => {
     const acted = (e: (typeof events)[number]) => (e.type === 'attack' || e.type === 'move') && burglars.some((b) => b.id === e.unit);
     expect(events.filter((e) => acted(e) && e.tick < 18)).toEqual([]);
     expect(events.filter((e) => acted(e) && e.tick === 18)).toHaveLength(2);
-  });
-
-  /** Sharku and Gamling charge from (2, 0) and (4, 0) to (2, 3) and (3, 3), next to Gimli on (3, 4): 3 hexes each, landing on 15. */
-  const RIDERS = input([placed('sharku', 2, 0), placed('gamling', 4, 0)], [placed('gimli', 3, 3), placed('haldir', 3, 0)]);
-
-  it('Rider: Riders charge at tick 0 next to the nearest enemy, deal trait damage that can’t crit on arrival, and act 3 ticks later', () => {
-    const fight = new Fight(RIDERS);
-    const gimli = unitOf(fight, 'gimli', 'B');
-    const [sharku, gamling] = [unitOf(fight, 'sharku'), unitOf(fight, 'gamling')];
-    const riders = [sharku, gamling];
-    expect(dashesOf(fight.events)).toEqual([
-      { type: 'dash', tick: 0, unit: sharku.id, from: fromOffset({ col: 2, row: 0 }), to: fromOffset({ col: 2, row: 3 }), departTick: 0, arriveTick: 15 },
-      { type: 'dash', tick: 0, unit: gamling.id, from: fromOffset({ col: 4, row: 0 }), to: fromOffset({ col: 3, row: 3 }), departTick: 0, arriveTick: 15 },
-    ]);
-    // The hexes are taken at tick 0, but nothing is dealt until they arrive.
-    for (const rider of riders) expect(distance(rider.hex, gimli.hex)).toBe(1);
-    expect(ofType(fight.events, 'damage')).toEqual([]);
-    const events = stepTo(fight, 18);
-    // 100 physical against Armor 50, on 15.
-    const charges = ofType(events, 'damage').filter((e) => e.kind === 'trait');
-    expect(charges.map((e) => [e.tick, e.source, e.target, e.amount, e.crit])).toEqual(riders.map((r) => [15, r.id, gimli.id, 67, false]));
-    expect(ofType(events, 'attack').filter((e) => e.tick < 18 && riders.some((r) => r.id === e.unit))).toEqual([]);
-    expect(ofType(events, 'attack').filter((e) => e.tick === 18 && riders.some((r) => r.id === e.unit))).toHaveLength(2);
-  });
-
-  it('Rider: a Horn of Helm Hammerhand stun stops neither the charge nor its damage', () => {
-    const fight = new Fight({ ...RIDERS, gifts: { A: [], B: ['horn-of-helm'] } });
-    const [sharku, gamling] = [unitOf(fight, 'sharku'), unitOf(fight, 'gamling')];
-    expect(ofType(fight.events, 'status').filter((e) => e.status === 'stun').map((e) => e.target).sort()).toEqual([sharku.id, gamling.id].sort());
-    const charges = ofType(stepTo(fight, 15), 'damage').filter((e) => e.kind === 'trait');
-    expect(charges.map((e) => [e.tick, e.source])).toEqual([
-      [15, sharku.id],
-      [15, gamling.id],
-    ]);
-  });
-
-  it('Rider: no charge damage on a target that has become untargetable by the arrival', () => {
-    const fight = new Fight(RIDERS);
-    const gimli = unitOf(fight, 'gimli', 'B');
-    fight.applyStatus(gimli.id, gimli.id, { kind: 'untargetable', seconds: 1 });
-    expect(ofType(stepTo(fight, 20), 'damage').filter((e) => e.kind === 'trait')).toEqual([]);
-  });
-
-  it('Rider: a Rider already next to its target stays put and deals its damage at tick 0', () => {
-    // Gimli on (3, 4) is next to both (2, 3) and (3, 3). Neither moves, so neither emits a dash;
-    // both are busy until 0 + 3 and act on tick 3.
-    const fight = new Fight(input([placed('sharku', 2, 3), placed('gamling', 3, 3)], [placed('gimli', 3, 3)]));
-    const gimli = unitOf(fight, 'gimli', 'B');
-    const riders = [unitOf(fight, 'sharku'), unitOf(fight, 'gamling')];
-    expect(dashesOf(fight.events)).toEqual([]);
-    expect(ofType(fight.events, 'damage').map((e) => [e.tick, e.target, e.amount, e.kind])).toEqual(riders.map(() => [0, gimli.id, 67, 'trait']));
-    const events = stepTo(fight, 3);
-    expect(ofType(events, 'attack').filter((e) => riders.some((r) => r.id === e.unit)).map((e) => e.tick)).toEqual([3, 3]);
-  });
-
-  it('ends the fight on the arrival that wipes a team out', () => {
-    // Four Riders charge for 220 each: 176 against Frodo's Armor 25, and his 575 Health takes four.
-    // Next to Frodo on (3, 7): Sharku and Gamling land on (3, 6) and (4, 6), 6 hexes, on 30; Éomer
-    // and Khamûl on (2, 7) and (4, 7), 7 hexes, on 35.
-    const riders = [placed('sharku', 1, 0), placed('gamling', 2, 0), placed('eomer', 4, 0), placed('khamul', 5, 0)];
-    const fight = new Fight(input(riders, [placed('frodo', 3, 0)]));
-    expect(fight.isOver()).toBe(false);
-    while (!fight.isOver()) fight.step();
-    const charges = ofType(fight.events, 'damage').filter((e) => e.kind === 'trait');
-    expect(charges.map((e) => [e.tick, e.amount])).toEqual([
-      [30, 176],
-      [30, 176],
-      [35, 176],
-      [35, 176],
-    ]);
-    expect(ofType(fight.events, 'end')).toEqual([{ type: 'end', tick: 35, outcome: 'A' }]);
-    expect(fight.result()).toMatchObject({ outcome: 'A', finalTick: 35 });
   });
 });
 
@@ -223,8 +159,9 @@ describe('traits during the fight', () => {
     }
   });
 
-  it('Dwarf: Dwarves gain Armor and deal more damage to Large units only', () => {
-    const vsLarge = firstHit(input([placed('gimli', 3, 3), placed('dain', 0, 0)], [placed('treebeard', 3, 3)]), 'gimli', 20);
+  it('Dwarf: Dwarves gain Armor, and deal no more damage to Large units than to others', () => {
+    // design.md section 4: the Dwarf trait is +30 / +60 Armor and the forge of Erebor; no amp against Large.
+    const vsLarge = firstHit(input([placed('gimli', 3, 3), placed('dain', 0, 0)], [placed('treebeard', 3, 3)]), 'gimli', 0);
     expect(vsLarge.amount).toBe(vsLarge.expected);
     const vsSmall = firstHit(input([placed('gimli', 3, 3), placed('dain', 0, 0)], [placed('beregond', 3, 3)]), 'gimli', 0);
     expect(vsSmall.amount).toBe(vsSmall.expected);
@@ -232,14 +169,21 @@ describe('traits during the fight', () => {
     expect(gimli.stats.armor).toBe(gimli.base.armor + 30);
   });
 
-  it('Captain: a unit next to an allied Captain deals more damage; several Captains don’t stack', () => {
-    // Merry fights Gimli with Balin and Boromir, both Captains, next to him or far away.
-    const nextToBoth = firstHit(
-      input([placed('merry', 3, 3), placed('balin', 2, 3), placed('boromir', 4, 3)], [placed('gimli', 3, 3)]),
+  it('Captain: a unit in an allied Captain’s file deals more damage; several Captains don’t stack; beside isn’t enough', () => {
+    // Merry on (3, 3), axial (2, 3), fights Gimli with Balin and Boromir, both Captains (sim-spec 5, File).
+    // Behind him on (3, 2) and (4, 2), axial (2, 2) and (3, 2): |2 dq + dr| is 1 for both, so he is
+    // in both files, +10% once. The file is checked when the blow lands (sim-spec 12.3), so the
+    // Captains are stunned until then, or they would walk out of it.
+    const inBoth = firstHit(
+      input([placed('merry', 3, 3), placed('balin', 3, 2), placed('boromir', 4, 2)], [placed('gimli', 3, 3)]),
       'merry',
       10,
+      true,
     );
-    expect(nextToBoth.amount).toBe(nextToBoth.expected);
+    expect(inBoth.amount).toBe(inBoth.expected);
+    // Beside him in his row, next to him but in neither file: nothing.
+    const beside = firstHit(input([placed('merry', 3, 3), placed('balin', 2, 3), placed('boromir', 4, 3)], [placed('gimli', 3, 3)]), 'merry', 0, true);
+    expect(beside.amount).toBe(beside.expected);
     const alone = firstHit(input([placed('merry', 3, 3), placed('balin', 0, 0), placed('boromir', 6, 0)], [placed('gimli', 3, 3)]), 'merry', 0);
     expect(alone.amount).toBe(alone.expected);
   });
@@ -252,7 +196,9 @@ describe('traits during the fight', () => {
   });
 
   it('Sorcerer: Sorcerers gain Ability Power, which scales their abilities', () => {
-    const fight = new Fight(input([placed('radagast', 3, 0), placed('elrond', 2, 0)], [placed('gimli', 3, 3)]));
+    // Radagast has Range 3 (design.md section 5): on (3, 1), axial (3, 1), he is 3 from Gimli on board
+    // (3, 4), axial (1, 4).
+    const fight = new Fight(input([placed('radagast', 3, 1), placed('elrond', 2, 0)], [placed('gimli', 3, 3)]));
     const radagast = unitOf(fight, 'radagast');
     expect(radagast.stats.abilityPower).toBe(120);
     Object.assign(radagast, { mana: radagast.base.maxMana });
@@ -264,19 +210,23 @@ describe('traits during the fight', () => {
     expect(hit.amount).toBe(finalDamage(abilityValue('D', 80, 2, 1, 120), 'magic', gimli.stats, { ampPct: 0, overtimePct: 100, reductionPct: 0 }));
   });
 
-  it('Nazgûl: enemies within 2 of a Nazgûl are slowed, without stacking, and the strongest slow wins', () => {
+  it('Nazgûl: enemies near the Nazgûl aren’t slowed; only the strongest slow applies', () => {
+    // The Nazgûl trait is Hunters of the Ring now, with no slow (design.md section 4).
     const fight = new Fight(input([placed('ringwraith', 3, 3), placed('khamul', 2, 3)], [placed('gimli', 3, 3), placed('haldir', 3, 0)]));
-    const [gimli, haldir] = [unitOf(fight, 'gimli', 'B'), unitOf(fight, 'haldir', 'B')];
-    // Both Nazgûl are next to Gimli; Haldir is out of reach.
-    expect(gimli.stats.attackSpeed).toBeCloseTo(0.6 * 0.85, 10);
-    expect(haldir.stats.attackSpeed).toBe(haldir.base.attackSpeed);
+    const gimli = unitOf(fight, 'gimli', 'B');
+    // Both Nazgûl are next to Gimli, a Bruiser: Attack Speed 0.65 (sim-spec 7.2).
+    expect(gimli.stats.attackSpeed).toBe(gimli.base.attackSpeed);
+    expect(gimli.base.attackSpeed).toBeCloseTo(0.65, 10);
     fight.applyStatus(0, gimli.id, { kind: 'slow', pct: 10, seconds: 3 });
-    expect(gimli.stats.attackSpeed).toBeCloseTo(0.6 * 0.85, 10);
+    expect(gimli.stats.attackSpeed).toBeCloseTo(0.65 * 0.9, 10);
     fight.applyStatus(0, gimli.id, { kind: 'slow', pct: 30, seconds: 3 });
-    expect(gimli.stats.attackSpeed).toBeCloseTo(0.6 * 0.7, 10);
+    expect(gimli.stats.attackSpeed).toBeCloseTo(0.65 * 0.7, 10);
+    fight.applyStatus(0, gimli.id, { kind: 'slow', pct: 20, seconds: 3 });
+    expect(gimli.stats.attackSpeed).toBeCloseTo(0.65 * 0.7, 10);
   });
 
   it('Archer: each attack gives an Archer a permanent Attack Speed stack, up to 15, counted in the next cooldown', () => {
+    // Pippin has Range 3: on (3, 1), axial (3, 1), he is 3 from Gimli on board (3, 4), axial (1, 4).
     const fight = new Fight(input([placed('pippin', 3, 1), placed('gorbag', 4, 1)], [placed('gimli', 3, 3)]));
     const [pippin, gimli] = [unitOf(fight, 'pippin'), unitOf(fight, 'gimli', 'B')];
     // Gimli stands still behind a shield that outlasts the fight, so the Archers keep shooting.
@@ -294,6 +244,7 @@ describe('traits during the fight', () => {
       stat: 'attackSpeedPct',
       value: 3,
       expiresTick: null,
+      trait: 'archer',
     });
     // 1 + 30 / (0.75 × 1.03) = 39.8, then + 30 / (0.75 × 1.06) = 77.6.
     const attacks = ofType(fight.events, 'attack').filter((e) => e.unit === pippin.id);
@@ -303,7 +254,9 @@ describe('traits during the fight', () => {
     expect(pippin.stats.attackSpeed).toBeCloseTo(0.75 * (1 + 0.45 + 1.4), 10);
   });
 
-  it('Rohan: when a Rohan unit falls, the other Rohan units gain Attack Speed for the rest of the fight', () => {
+  it('Rohan: when a unit falls, the living Rohan units gain Attack Speed for the rest of the fight', () => {
+    // Háma and Éomer: 2 Rohan units, the first breakpoint, +5% a death (design.md section 4; more in
+    // tide-of-battle.test.ts).
     const fallen = (ally: UnitId) => {
       const fight = new Fight(input([placed('hama', 3, 3), placed(ally, 0, 0)], [placed('gimli', 3, 3)]));
       Object.assign(unitOf(fight, 'hama'), { health: 1 });
@@ -315,30 +268,11 @@ describe('traits during the fight', () => {
     const [hama, eomer] = [unitOf(fight, 'hama'), unitOf(fight, 'eomer')];
     expect(events.slice(0, 2)).toEqual([
       { type: 'death', tick: 8, unit: hama.id },
-      { type: 'status', tick: 8, source: hama.id, target: eomer.id, status: 'buff', stat: 'attackSpeedPct', value: 10, expiresTick: null },
+      expect.objectContaining({ type: 'status', tick: 8, target: eomer.id, status: 'buff', stat: 'attackSpeedPct', value: 5, expiresTick: null, trait: 'rohan' }),
     ]);
-    expect(eomer.stats.attackSpeed).toBeCloseTo(eomer.base.attackSpeed * 1.1, 10);
+    expect(eomer.stats.attackSpeed).toBeCloseTo(eomer.base.attackSpeed * 1.05, 10);
     // Without the trait, nothing happens.
     expect(ofType(fallen('beregond').events, 'status')).toEqual([]);
-  });
-
-  it('Istari: Istari gain mana on ticks 30, 60, 90, …, but not while casting', () => {
-    const fight = new Fight(input([placed('radagast', 3, 0), placed('saruman', 4, 0)], [placed('gimli', 3, 3)]));
-    const [radagast, saruman, gimli] = [unitOf(fight, 'radagast'), unitOf(fight, 'saruman'), unitOf(fight, 'gimli', 'B')];
-    // Nobody can attack, so mana only comes from the trait.
-    fight.applyStatus(gimli.id, gimli.id, { kind: 'stun', seconds: 45 });
-    fight.applyStatus(gimli.id, gimli.id, { kind: 'untargetable', seconds: 45 });
-    stepTo(fight, 29);
-    expect([radagast.mana, saruman.mana]).toEqual([20, 20]);
-    stepTo(fight, 30);
-    expect([radagast.mana, saruman.mana]).toEqual([23, 23]);
-    // Saruman casts on tick 51, at nothing: release 66, ready 69, so he gets nothing on tick 60.
-    stepTo(fight, 50);
-    Object.assign(saruman, { mana: saruman.base.maxMana });
-    stepTo(fight, 60);
-    expect([radagast.mana, saruman.mana]).toEqual([26, 0]);
-    stepTo(fight, 90);
-    expect([radagast.mana, saruman.mana]).toEqual([29, 3]);
   });
 
   it('Ent: Treebeard heals 2% of his max Health every second, up to max Health', () => {

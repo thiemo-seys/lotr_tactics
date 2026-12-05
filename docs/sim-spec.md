@@ -180,8 +180,8 @@ A Captain lifts the allies in its **file** (section 12.3): the hexes in front of
 - So one row away the file is the two hexes ahead or behind, two rows away the one hex straight ahead or behind, three rows away the two beyond that, and so on: a band one or two hexes wide that zigzags. In team A's perspective the forward neighbour directions are `(0, +1)` and `(−1, +1)` and the back ones `(0, −1)` and `(+1, −1)`; a hex `k` rows away is in the file if a path of `k` of them leads to it, using the leftward and rightward one equally often, or one of them once more.
 - A front-row Captain's file is 5 hexes on its own half, and runs on into the enemy's.
 - The hex itself isn't in its file, nor is any other hex in its row.
-- The condition is unchanged by the 180° turn that maps team B's perspective onto the board (`dq` and `dr` both change sign), so team B's files are mirrors of team A's. Work it out in the acting team's perspective all the same, as every geometric choice is.
-- `hex.ts` gives it, as `inFile(c, h)`.
+- The condition is unchanged by the 180° turn that maps team B's perspective onto the board (`dq` and `dr` both change sign), so team B's files are mirrors of team A's, and the same test in board coordinates gives the same answer for both teams.
+- `hex.ts` gives it, as `inFile(c, h)`. It takes no team, unlike the other geometric functions, because of that symmetry.
 
 ### Tie-break order
 
@@ -800,21 +800,22 @@ The numbers, such as the flank charge's 2 seconds and 3 hexes and the shrugs at 
 
 **Stout hearts** (Hobbit)
 
-- **Shrugs:** at tick 0, step 1, each Hobbit on a team whose Hobbit trait is active gets the trait level's shrugs: 1, 2 or 3. Each Hobbit has its own. A Hobbit is a unit with the Hobbit origin, whatever ring it wears. `combat.state` gives each unit's shrugs left (0 for any other unit).
+- **Shrugs:** at tick 0, step 1, each Hobbit on a team whose Hobbit trait is active gets the trait level's shrugs: 1, 2 or 3. Each Hobbit has its own. A Hobbit is a unit with the Hobbit origin, whatever ring it wears. `combat.state` gives each unit's shrugs left as its `shrugs` field (0 for any other unit).
 - **When a stun would take hold** on a Hobbit (section 12.1), in this order:
   1. If it has stun immunity, the stun is ignored, as for any unit, and spends no shrug.
   2. Otherwise, if it has a shrug left, one is spent and the stun doesn't take hold: no stun, no `status` event, and no interrupt of a wind-up (section 10.6). A `shrug` event is emitted in their place (section 14). The rest of the ability step, its damage and other effects, lands as usual.
   3. With no shrug left, the stun takes hold as usual.
-- **Every stun counts:** from an ability or a monster's ability, Elven Rope and the Horn of Helm Hammerhand alike, all of them from the enemy team. A Hobbit with a shrug left is never stunned, so a shrug is never spent on a stun that would only fail to outlast one in place. A stun shortened by overtime is shrugged like any other.
+- **Every stun counts:** from an ability or a monster's ability, Elven Rope and the Horn of Helm Hammerhand alike, all of them from the enemy team. Only a stun whose source is on the other team is shrugged: no rule stuns an ally, but one applied from the Hobbit's own team, as tests do, takes hold. A Hobbit with a shrug left is never stunned, so a shrug is never spent on a stun that would only fail to outlast one in place. A stun shortened by overtime is shrugged like any other.
 
 **The tide of battle** (Rohan)
 
 - **On death:** when a non-summon unit dies, on either team, monsters included, every living Rohan unit on each team whose Rohan trait is active gains the trait level's Attack Speed % as a buff for the rest of the fight (stacks, no cap). Summons dying, Orc grunts and the Eye's Nazgûl, give nothing.
-- It comes right after the `death` event (section 9.1, Death): team A's Rohan units first, each team in action-slot order, each buff with a `status` event with `expiresTick` null and `trait` `rohan` (section 14).
+- It comes right after the `death` event (section 9.1, Death): team A's Rohan units first, each team in action-slot order, each buff with a `status` event with `expiresTick` null, `trait` `rohan` and `source` the unit that died (section 14).
+- **The death that ends the fight** gives its stacks like any other, with their `status` events, before the fight ends (section 13).
 
 **Growing power** (Istari)
 
-- **At a release:** when an Istari's cast goes off at its release, while its team's Istari trait is active, every living Istari on its team, the caster included, gains the trait's Ability Power as a buff for the rest of the fight (stacks, no cap), in action-slot order, each with a `status` event with `expiresTick` null and `trait` `istari`.
+- **At a release:** when an Istari's cast goes off at its release, while its team's Istari trait is active, every living Istari on its team, the caster included, gains the trait's Ability Power as a buff on the `abilityPower` stat for the rest of the fight (stacks, no cap), in action-slot order, each with a `status` event with `expiresTick` null, `trait` `istari` and `source` the caster.
 - **Only casts that go off** count (section 10.6, Counting casts): an interrupted cast, or one whose caster dies in its wind-up, gives nothing. It goes into the queue at the cast, after Athelas, due on the release tick, and is dropped with the rest of an interrupted cast.
 - **Timing:** it comes after the effects that land at the release and after Athelas, so the cast's own strikes don't have it. Its projectiles and lobs, whose values are worked out when they land (section 10.6), do.
 - An Istari is a unit with the Istari origin. No ring makes a unit one.
@@ -842,7 +843,7 @@ While its team's Rider trait is active, each Rider charges once a fight, at its 
 1. **Whom:** the farthest enemy within 3 hexes of the Rider that is targetable to it and has a free hex next to it (`farthestEnemyWithin(3)` with that condition, and `farthestEnemy`'s tie-break: the section 5 tie-break in the Rider's perspective). The Rider's own hex counts as free, so an enemy next to it qualifies. A Nazgûl Rider on a team whose Nazgûl trait is active takes its team's prey instead, if the prey meets the same conditions.
 2. **Otherwise** it charges its current target, first choosing one (section 8, Choosing a target) if it has none. If it can't choose one, it doesn't charge in this act and tries again at its next.
 3. **The charge:** the enemy becomes the Rider's target. The Rider dashes next to it (section 10.4, `dashAdjacentTo`): it claims the destination and sets off at once, its hex becoming the destination, with a `dash` event of kind `flank` and `departTick` this tick, and arrives `5 × distance` ticks later. It is busy until it arrives plus 3 ticks (`MOVEMENT.dashRecoverySeconds`, 0.1 s), even if it couldn't move.
-4. **The damage:** if the destination is next to the enemy, which it always is for an enemy chosen in step 1, the trait's bonus physical damage lands when the Rider arrives, through the queue (section 6.4, step 2), on that enemy if it is still alive and targetable to the Rider, wherever it now stands, and if the Rider is still alive, since one that dies on the way never arrives. A Rider already next to the enemy doesn't move, emits no `dash`, and deals the damage at once, in its act. This trait damage can't crit or be dodged.
+4. **The damage:** if the destination is next to the enemy, which it always is for an enemy chosen in step 1, the trait's bonus physical damage lands when the Rider arrives, through the queue (section 6.4, step 2), on that enemy if it is still alive and targetable to the Rider, wherever it now stands, and if the Rider is still alive, since one that dies on the way never arrives. A Rider already next to the enemy doesn't move, emits no `dash`, and deals the damage at once, in its act; it is still busy for the 3 ticks of step 3, so a charge at tick 60 lets it attack at tick 63 at the earliest. This trait damage can't crit or be dodged.
 5. **Not an ability:** it has no wind-up, gives no mana and leaves the attack cooldown as it is. A stun doesn't stop it once it has set off, nor its damage, and nothing interrupts it.
 
 ### 12.4 Items
@@ -992,7 +993,7 @@ interface CombatResult {
 
 interface Combat {
   readonly tick: number;           // the last tick processed; creating the combat processes tick 0
-  readonly state: CombatState;     // units, positions, health, mana, statuses, shrugs left (read-only for the renderer)
+  readonly state: CombatState;     // units, positions, health, mana, statuses, shrugs left as `shrugs` (read-only for the renderer)
   readonly events: CombatEvent[];  // every event so far, including tick 0's
   step(): CombatEvent[];           // process the next tick and return its events; throws once the fight is over
   isOver(): boolean;
@@ -1010,12 +1011,13 @@ function traitLevelsOf(counts: Partial<Record<TraitId, number>>): Partial<Record
 function giftStatModifiers(gifts: GiftId[], row: number): StatModifiers;   // the stats they give a unit placed in `row`, own perspective (3 front, 0 back)
 function teamGiftAmpPct(gifts: GiftId[], units: { unitId: string; items: ItemId[] }[]): number;   // The Last Alliance and The Fellowship's damage amp for a board's units
 // The part of a unit's damage amp that holds for every hit (section 9.1): Dark Lord on an Orc or Nazgûl, Gifts, the One Ring's Corruption on its bearer and the Nine.
-// damageAmpPct adds the Captain, Dwarf and Black Arrows to it in a fight; the client shows it on a unit's card.
+// damageAmpPct adds the Captain's file, the Nazgûl's hunt and Black Arrows to it in a fight; the client shows it on a unit's card.
 function standingAmpPct(source: AmpSource, context: { traits: TraitLevels; giftAmpPct: number; oneRingCorruption: number }): number;
 function ampSourceOf(origin: OriginId | null, items: ItemId[], ring: number | null): AmpSource;   // what a unit brings to it, as a fight counts it
 // The unit the other team's Nazgûl would make their prey at tick 0 against this team (section 12.3), as an index
 // into `units`, or null if it has none: worked out as a fight does, max Health and action slots included.
-function preyOf(units: PlacedUnit[], gifts: GiftId[]): number | null;
+// `stage` (default 1) scales monsters' max Health as in a fight (section 7.6). Exported from the package.
+function preyOf(units: PlacedUnit[], gifts: GiftId[], stage?: number): number | null;
 ```
 
 The client creates the same combat, plays tick 0's events from `events`, then calls `step()` once per tick, reading `state` for health and mana bars and using events for animations.

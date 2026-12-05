@@ -14,7 +14,7 @@ describe('Pool', () => {
   it('starts with the copies from docs/design.md section 8', () => {
     const pool = new Pool();
     for (const id of UNIT_IDS) expect(pool.count(id)).toBe(POOL_COPIES[UNITS[id].cost]);
-    expect(COSTS.map((cost) => pool.countOfCost(cost))).toEqual([8 * 22, 8 * 20, 8 * 17, 7 * 10, 5 * 9]);
+    expect(COSTS.map((cost) => pool.countOfCost(cost))).toEqual([7 * 22, 7 * 20, 7 * 17, 7 * 10, 8 * 9]);
   });
 
   it('takes and puts back copies, and refuses to take more than it has', () => {
@@ -66,9 +66,9 @@ describe('shop rolls', () => {
 
   it('picks units of a cost by their copies left', () => {
     const pool = new Pool();
-    for (const id of UNIT_IDS) if (UNITS[id].cost === 1 && id !== 'merry') pool.take(id, pool.count(id));
+    for (const id of UNIT_IDS) if (UNITS[id].cost === 1 && id !== 'sam') pool.take(id, pool.count(id));
     const rng = createRng(9);
-    for (let i = 0; i < 22; i++) expect(pool.rollShopSlot(1, rng)).toBe('merry');
+    for (let i = 0; i < 22; i++) expect(pool.rollShopSlot(1, rng)).toBe('sam');
     expect(pool.rollShopSlot(1, rng)).toBeNull();
   });
 

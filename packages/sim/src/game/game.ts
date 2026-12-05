@@ -1,12 +1,15 @@
 // A whole game: rounds, fights, damage and placement (docs/game-spec.md sections 9 and 10).
 
 import { simulateCombat, type CombatInput, type CombatResult, type PlacedUnit } from '../combat/combat.js';
+import { teamTraitCounts } from '../combat/fighters.js';
+import { activeTrait, traitLevelsOf } from '../combat/traits.js';
 import { XP } from '../data/economy.js';
 import { COMBINED_ITEM_IDS, isBoundToTheOne, isRingOfPower } from '../combat/items.js';
 import { GIFT_ROUNDS } from '../data/gifts.js';
 import { RING } from '../data/ring.js';
 import { COMPONENTS, type ItemId } from '../data/items.js';
 import { COUNCIL, MATCHMAKING, STARTING_KIT, type RoundType } from '../data/rounds.js';
+import { FORGE } from '../data/traits.js';
 import { UNITS, type Cost, type UnitId } from '../data/units.js';
 import { createRng, deriveSeed, randomInt, randomSeed, shuffle, type Rng } from '../rng.js';
 import { pickGroups, rollCouncilOptions, type CouncilOption } from './council.js';
@@ -445,6 +448,7 @@ class GameImpl implements Game, GameState {
     const living = this.living();
     for (const player of living) player.fillBoard();
     this.equipRing();
+    this.heatForges(living);
     const fights: FightReport[] = [];
     const run = (kind: FightReport['kind'], home: Player, away: Player | null, B: readonly PlacedUnit[]) => {
       const input: CombatInput = {
@@ -493,6 +497,13 @@ class GameImpl implements Game, GameState {
         earned.tongs += loot.tongs;
       }
     }
+    // The forge of Erebor's components, after every player's loot, in seat order.
+    for (const player of living.filter((p) => !p.eliminated)) {
+      while (player.forgeHeat >= FORGE.heatPerComponent) {
+        player.forgeHeat -= FORGE.heatPerComponent;
+        this.earnings(player).items.push(COMPONENTS[randomInt(this.rng, COMPONENTS.length)]!);
+      }
+    }
     for (const player of living.filter((p) => !p.eliminated)) this.earnings(player).rings += player.ringGold();
     this.ring.afterFights(fights, (seat) => this.players[seat]!.firstOnBoard('gollum')?.id ?? null);
     for (const { kind, home, away } of fights) {
@@ -520,6 +531,17 @@ class GameImpl implements Game, GameState {
       eliminated: this.knockedOut.map((p) => p.seat),
       places: this.knockedOut.map((_, i) => left + 1 + i),
     };
+  }
+
+  /**
+   * The forge of Erebor (section 9.4, step 1): every living player in seat order whose Dwarf trait
+   * is active, counted as fights count it, gains its heat for the round's fight. Draws nothing.
+   */
+  private heatForges(living: readonly Player[]): void {
+    for (const player of living) {
+      const dwarf = activeTrait(traitLevelsOf(teamTraitCounts(player.placements(), player.gifts)), 'dwarf');
+      if (dwarf !== undefined) player.forgeHeat += dwarf.forgeHeat;
+    }
   }
 
   /** Places the players knocked out this round and ends the game if one or none is left (section 9.9). */

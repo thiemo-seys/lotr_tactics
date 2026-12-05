@@ -19,19 +19,25 @@ export type TraitId = OriginId | ClassId;
 
 /** The values a trait gives at one breakpoint. */
 export interface TraitLevels {
-  hobbit: { health: number };
+  /** Stout hearts: each Hobbit shrugs off its first `shrugs` stuns from the enemy team. */
+  hobbit: { health: number; shrugs: number };
   elf: { attackSpeedPct: number; dodgePct: number };
-  dwarf: { armor: number; damageVsLargePct: number };
+  /** The forge of Erebor: the heat a player's fight gains with the trait active (game-spec 9.4). */
+  dwarf: { armor: number; forgeHeat: number };
   gondor: { armor: number; magicResist: number };
+  /** The tide of battle: Attack Speed for every non-summon death, on either team. */
   rohan: { attackSpeedPctPerDeath: number };
-  istari: { manaPerSecond: number };
+  /** Growing power: Ability Power for every Istari cast that goes off. */
+  istari: { abilityPowerPerCast: number };
   orc: { grunts: number };
-  nazgul: { slowPct: number; radius: number };
+  /** Hunters of the Ring: the damage amp on the prey, and on a prey bearing the One Ring. */
+  nazgul: { preyAmpPct: number; ringBearerAmpPct: number };
   ent: { regenPctPerSecond: number };
   'dark-lord': { damageAmpPct: number };
   guardian: { shield: number; shieldSeconds: number };
   archer: { attackSpeedPctPerStack: number; maxStacks: number };
-  rider: { chargeDamage: number };
+  /** The flank charge: once, from `fromSeconds` in, to the farthest enemy within `reach` hexes. */
+  rider: { chargeDamage: number; fromSeconds: number; reach: number };
   burglar: { critDamagePct: number };
   captain: { damageAmpPct: number };
   sorcerer: { abilityPower: number };
@@ -51,7 +57,11 @@ export const TRAITS: { readonly [K in TraitId]: TraitDef<TraitLevels[K]> } = {
     name: 'Hobbit',
     kind: 'origin',
     breakpoints: [2, 4, 6],
-    levels: [{ health: 150 }, { health: 350 }, { health: 600 }],
+    levels: [
+      { health: 100, shrugs: 1 },
+      { health: 250, shrugs: 2 },
+      { health: 450, shrugs: 3 },
+    ],
   },
   elf: {
     name: 'Elf',
@@ -67,30 +77,30 @@ export const TRAITS: { readonly [K in TraitId]: TraitDef<TraitLevels[K]> } = {
     kind: 'origin',
     breakpoints: [2, 3],
     levels: [
-      { armor: 30, damageVsLargePct: 20 },
-      { armor: 60, damageVsLargePct: 40 },
+      { armor: 30, forgeHeat: 1 },
+      { armor: 60, forgeHeat: 2 },
     ],
   },
   gondor: {
     name: 'Gondor',
     kind: 'origin',
-    breakpoints: [2, 4],
+    breakpoints: [2, 3],
     levels: [
       { armor: 20, magicResist: 20 },
-      { armor: 45, magicResist: 45 },
+      { armor: 40, magicResist: 40 },
     ],
   },
   rohan: {
     name: 'Rohan',
     kind: 'origin',
     breakpoints: [2, 4],
-    levels: [{ attackSpeedPctPerDeath: 10 }, { attackSpeedPctPerDeath: 25 }],
+    levels: [{ attackSpeedPctPerDeath: 5 }, { attackSpeedPctPerDeath: 12 }],
   },
   istari: {
     name: 'Istari',
     kind: 'origin',
-    breakpoints: [2, 3],
-    levels: [{ manaPerSecond: 3 }, { manaPerSecond: 6 }],
+    breakpoints: [2],
+    levels: [{ abilityPowerPerCast: 12 }],
   },
   orc: {
     name: 'Orc',
@@ -103,8 +113,8 @@ export const TRAITS: { readonly [K in TraitId]: TraitDef<TraitLevels[K]> } = {
     kind: 'origin',
     breakpoints: [2, 3],
     levels: [
-      { slowPct: 15, radius: 2 },
-      { slowPct: 30, radius: 2 },
+      { preyAmpPct: 20, ringBearerAmpPct: 40 },
+      { preyAmpPct: 40, ringBearerAmpPct: 80 },
     ],
   },
   ent: {
@@ -143,7 +153,11 @@ export const TRAITS: { readonly [K in TraitId]: TraitDef<TraitLevels[K]> } = {
     name: 'Rider',
     kind: 'class',
     breakpoints: [2, 4, 6],
-    levels: [{ chargeDamage: 100 }, { chargeDamage: 220 }, { chargeDamage: 400 }],
+    levels: [
+      { chargeDamage: 100, fromSeconds: 2, reach: 3 },
+      { chargeDamage: 220, fromSeconds: 2, reach: 3 },
+      { chargeDamage: 400, fromSeconds: 2, reach: 3 },
+    ],
   },
   burglar: {
     name: 'Burglar',
@@ -164,3 +178,9 @@ export const TRAITS: { readonly [K in TraitId]: TraitDef<TraitLevels[K]> } = {
     levels: [{ abilityPower: 20 }, { abilityPower: 45 }, { abilityPower: 80 }],
   },
 };
+
+/** The forge of Erebor, the Dwarf trait outside the fight (game-spec 9.4 and 9.9). */
+export const FORGE = {
+  /** Heat spent on each item component the forge makes. */
+  heatPerComponent: 4,
+} as const;

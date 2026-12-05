@@ -36,7 +36,7 @@ describe('shop cards', () => {
 describe('the sale offered while a unit is dragged', () => {
   it('names the unit and its price as the sim pays it', () => {
     const cost = UNITS.gimli.cost;
-    expect(saleOffer({ unitId: 'merry', star: 1 }, { ok: true })).toEqual({ name: 'Merry', price: 1 });
+    expect(saleOffer({ unitId: 'sam', star: 1 }, { ok: true })).toEqual({ name: 'Sam', price: 1 });
     expect(saleOffer({ unitId: 'gimli', star: 2 }, { ok: true })).toEqual({ name: 'Gimli', price: 3 * cost });
     expect(saleOffer({ unitId: 'gimli', star: 3 }, { ok: true })?.price).toBe(9 * cost);
   });

@@ -95,10 +95,11 @@ describe('team trait counts', () => {
       placed('ringwraith', 3, 2),
       placed('boromir', 1, 3, 1, ['ring-of-the-nine']),
     ];
-    expect(teamTraitCounts(board, [])).toEqual({ hobbit: 2, guardian: 1, burglar: 2, nazgul: 2, gondor: 1, captain: 1 });
+    // Sam and Boromir are Guardians (design.md section 5).
+    expect(teamTraitCounts(board, [])).toEqual({ hobbit: 2, guardian: 2, burglar: 2, nazgul: 2, gondor: 1, captain: 1 });
     expect(teamTraitCounts(board, ['shire-folk', 'burglars-contract', 'horse-lords'])).toEqual({
       hobbit: 3,
-      guardian: 1,
+      guardian: 2,
       burglar: 3,
       nazgul: 2,
       gondor: 1,
