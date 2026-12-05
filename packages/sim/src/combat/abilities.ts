@@ -41,6 +41,8 @@ export interface SelectionContext<U extends AbilityUnit> {
    * where it will be (section 10.6). Defaults to the caster's hex.
    */
   readonly origin?: Hex;
+  /** The landing hex an earlier step's `throw` chose in this cast, for `area` around `throwLanding` (section 10.4, Throw). */
+  readonly throwLanding?: Hex | null;
 }
 
 export interface Selection<U> {
@@ -79,6 +81,7 @@ export function selectsAllies(selector: Selector): boolean {
     case 'self':
     case 'nearestAlly':
     case 'lowestHealthPctAllies':
+    case 'lowestHealthPctAllyWithin':
     case 'allAllies':
     case 'alliesWithin':
     case 'adjacentAllies':
@@ -116,10 +119,13 @@ export function select<U extends AbilityUnit>(selector: Selector, ctx: Selection
     case 'nearestEnemies':
       return units(byDistance(caster.team, origin, enemies).slice(0, selector.count));
     case 'lowestHealthPctAllies':
+      return units([...allies].sort((a, b) => lowerHealthPctFirst(caster.team, origin, a, b)).slice(0, selector.count));
+    case 'lowestHealthPctAllyWithin':
       return units(
-        [...allies]
-          .sort((a, b) => a.health * b.stats.maxHealth - b.health * a.stats.maxHealth || closerFirst(caster.team, origin, a, b))
-          .slice(0, selector.count),
+        allies
+          .filter((u) => (selector.self || u !== caster) && distance(origin, u.hex) <= selector.radius)
+          .sort((a, b) => lowerHealthPctFirst(caster.team, origin, a, b))
+          .slice(0, 1),
       );
     case 'allAllies':
       return units(bySlot(allies));
@@ -138,7 +144,9 @@ export function select<U extends AbilityUnit>(selector: Selector, ctx: Selection
       const centre =
         around.kind === 'bestClusterHex'
           ? bestClusterHex(caster.team, enemies, around.radius, ctx.target()?.hex ?? null)
-          : (selectUnit(around, ctx)?.hex ?? null);
+          : around.kind === 'throwLanding'
+            ? (ctx.throwLanding ?? null)
+            : (selectUnit(around, ctx)?.hex ?? null);
       return centre === null ? shape(selector, [], null) : shape(selector, hexesWithin(centre, selector.radius), centre);
     }
     case 'line': {
@@ -244,6 +252,20 @@ export function dashHex(team: Team, caster: Hex, unit: Hex, isFree: (hex: Hex) =
   return free.sort((a, b) => distance(a, unit) - distance(b, unit) || order(a, b))[0] ?? null;
 }
 
+/**
+ * The free hex on the board nearest `centre`, `centre` itself if it is free, with the section 5
+ * tie-break in the team's perspective; null if none is free. A throw lands its unit there (section
+ * 10.4, Throw).
+ */
+export function nearestFreeHex(team: Team, centre: Hex, isFree: (hex: Hex) => boolean): Hex | null {
+  let best: Hex | null = null;
+  for (const hex of BOARD_HEXES) {
+    if (!isFree(hex)) continue;
+    if (best === null || (distance(hex, centre) - distance(best, centre) || compareHexes(team, hex, best)) < 0) best = hex;
+  }
+  return best;
+}
+
 /** Where `dashThroughLine` ends: the farthest free hex on the line, or null. */
 export function lineDashHex(hexes: readonly Hex[], isFree: (hex: Hex) => boolean): Hex | null {
   return hexes.findLast((hex) => isOnBoard(hex) && isFree(hex)) ?? null;
@@ -276,6 +298,11 @@ function byDistance<U extends AbilityUnit>(team: Team, from: Hex, list: readonly
 
 function fartherFirst(team: Team, from: Hex, a: AbilityUnit, b: AbilityUnit): number {
   return distance(from, b.hex) - distance(from, a.hex) || compareHexes(team, a.hex, b.hex);
+}
+
+/** Lower Health / max Health first, compared exactly; ties to the unit nearer `from`, then the section 5 tie-break. */
+function lowerHealthPctFirst(team: Team, from: Hex, a: AbilityUnit, b: AbilityUnit): number {
+  return a.health * b.stats.maxHealth - b.health * a.stats.maxHealth || closerFirst(team, from, a, b);
 }
 
 function closerFirst(team: Team, from: Hex, a: AbilityUnit, b: AbilityUnit): number {

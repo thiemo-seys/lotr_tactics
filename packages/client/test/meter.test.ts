@@ -40,7 +40,7 @@ const events: CombatEvent[] = [
   damage(4, 1, 70),
   { type: 'heal', tick: 2, source: 1, target: 1, amount: 25, gift: null },
   { type: 'shield', tick: 2, source: 3, target: 0, amount: 60, expiresTick: 100, gift: null },
-  { type: 'death', tick: 3, unit: 1 },
+  { type: 'death', tick: 3, unit: 1, executedBy: null },
 ];
 
 describe('damage meter', () => {

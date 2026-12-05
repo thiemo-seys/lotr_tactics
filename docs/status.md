@@ -20,11 +20,11 @@ Everything in scope in `sim-spec.md` section 1 is built.
 | Seeded generator | built | `sim-spec.md` 4 | `rng.ts` |
 | Data files | built | `sim-spec.md` 2, 7 | `data/` |
 | Stats | built | `sim-spec.md` 7 | `combat/stats.ts` |
-| Combat loop: tick 0, action order, events, end of combat | built | `sim-spec.md` 6, 13, 14 | `combat/combat.ts`, `combat/events.ts`; units as they start a fight in `combat/fighters.ts`; damage amps, reductions and auras in `combat/modifiers.ts` |
+| Combat loop: tick 0, action order, events, end of combat | built | `sim-spec.md` 6, 13, 14 | `combat/combat.ts`, `combat/events.ts`; its input, result and state types in `combat/interface.ts`, checking its input in `combat/validate.ts`, the queue and what a cast sets up in `combat/queue.ts`; units as they start a fight in `combat/fighters.ts`; damage amps, reductions and auras in `combat/modifiers.ts` |
 | Targeting and movement | built | `sim-spec.md` 8, 11 | `combat/targeting.ts`, `combat/movement.ts` |
 | Basic attacks, damage and mana | built | `sim-spec.md` 9, 10 | `combat/damage.ts` |
 | Statuses: stuns, slows, buffs, reductions, shields, untargetable | built | `sim-spec.md` 12.1 | `combat/statuses.ts` |
-| Abilities | built | `sim-spec.md` 10 | `combat/abilities.ts` (selectors, placement), `combat/combat.ts` (casting, effects) |
+| Abilities | built | `sim-spec.md` 10 | `data/ability-types.ts` (the selectors, effects and steps abilities are written in), `combat/abilities.ts` (selectors, placement), `combat/combat.ts` (casting, effects) |
 | Wind-up and travel times, melee blows that land as the swing connects | built | `sim-spec.md` 9, 10.6 | `combat/combat.ts`; numbers in `data/rules.ts`, each ability's wind-up and delivery in `data/units.ts` and `data/monsters.ts` |
 | Interrupts: a stun in a wind-up stops the cast, spending no mana | built | `design.md` 7, Mana and abilities; `sim-spec.md` 10.6, Interrupts | `combat/combat.ts`, the `interrupt` event in `combat/events.ts` |
 | Traits | built | `sim-spec.md` 12.2, 12.3 | `combat/traits.ts` (counting, static bonuses), `combat/combat.ts` (the rest) |

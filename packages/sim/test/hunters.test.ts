@@ -147,7 +147,7 @@ describe('a new prey', () => {
     const events = stepTo(fight, 9);
     const death = events.findIndex((e) => e.type === 'death');
     expect(events.slice(death, death + 2)).toEqual([
-      { type: 'death', tick: 8, unit: sam.id },
+      { type: 'death', tick: 8, unit: sam.id, executedBy: null },
       { type: 'prey', tick: 8, team: 'A', unit: haldir.id },
     ]);
     expect(ringwraith.target).toBe(haldir.id);

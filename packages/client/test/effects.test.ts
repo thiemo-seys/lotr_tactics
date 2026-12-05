@@ -53,7 +53,7 @@ function withDeath(unit: number, tick: number): (fight: Combat) => Combat {
       },
       step() {
         const stepped = fight.step();
-        if (fight.tick === tick) stepped.push({ type: 'death', tick, unit });
+        if (fight.tick === tick) stepped.push({ type: 'death', tick, unit, executedBy: null });
         events.push(...stepped);
         return stepped;
       },
@@ -180,19 +180,19 @@ describe('an interrupted cast', () => {
   const channels = (colour: number) => [(colour >> 16) & 0xff, (colour >> 8) & 0xff, colour & 0xff];
 
   it('drops its telegraph and glow to nothing over 3 ticks, fizzles, and shows nothing more', () => {
-    // The full preset against the items preset, seed 1: team A's Dáin (id 1) casts Iron Hills on 206 at the six hexes
-    // round him, to land on its release, 218; team B's Gandalf (id 16) stuns him on 208, interrupting it.
+    // The full preset against the items preset, seed 1: team A's Dáin (id 1) casts Iron Hills on 202 at the six hexes
+    // round him, to land on its release, 214; team B's Gandalf (id 16) stuns him on 208, interrupting it.
     const { p, fx } = fight('full', 'items', 1);
     const cast = toCast(p, fx, 'Iron Hills', 1);
-    expect(cast).toMatchObject({ tick: 206, releaseTick: 218 });
+    expect(cast).toMatchObject({ tick: 202, releaseTick: 214 });
     const look = ABILITY_LOOKS.dain!;
     const aim = cast.aims[0]!;
-    const marks = fx.marks.filter((m) => m.start === 206 && m.colour === look.colour);
+    const marks = fx.marks.filter((m) => m.start === 202 && m.colour === look.colour && m.team === 'A');
     expect(marks.length).toBe(aim.hexes.length);
-    const gather = fx.gathers.find((g) => g.unit === 1 && g.start === 206)!;
+    const gather = fx.gathers.find((g) => g.unit === 1 && g.start === 202)!;
     expect(gather).toBeDefined();
     const events = stepTo(p, fx, 208);
-    expect(events).toContainEqual({ type: 'interrupt', tick: 208, unit: 1, source: 16, castTick: 206 });
+    expect(events).toContainEqual({ type: 'interrupt', tick: 208, unit: 1, source: 16, castTick: 202 });
     expect(DROP_TICKS).toBe(3);
     // Each drops evenly from what it showed to nothing over 3 ticks from the interrupt: half by 209.5, ended by 211.
     for (const m of [...marks, gather]) expect(m).toMatchObject({ dropped: 208, end: 211 });
@@ -218,7 +218,7 @@ describe('an interrupted cast', () => {
     expect(fx.gathers).not.toContain(gather);
     stepTo(p, fx, Math.ceil(fizzle.end));
     expect(fx.fizzles).not.toContain(fizzle);
-    // Nothing of it lands: no shockwave or blast round him, no big moment, until he casts again on 280.
+    // Nothing of it lands: no shockwave or blast round him and no big moment; he dies on 247, still stunned.
     const centre = hexToWorld(aim.centre!);
     const rings = new Set<number>();
     const blasts = new Set<number>();
@@ -233,79 +233,79 @@ describe('an interrupted cast', () => {
   });
 
   it('keeps dropping the hexes and glow of a cast interrupted a tick before it lands, with no flash', () => {
-    // The full preset against itself, seed 5: team B's Dáin (id 10) casts Iron Hills on 268, to land on its release,
-    // 280; team A's Théoden (id 4) stuns him on 279, interrupting it, so the drop runs on past the landing it would have had.
-    const { p, fx } = fight('full', 'full', 5);
-    stepTo(p, fx, 267);
+    // The full preset against the items preset, seed 1: team B's Dáin (id 10) casts Iron Hills on 197, to land on its
+    // release, 209; team A's Gandalf (id 7) stuns him on 208, interrupting it, so the drop runs on past the landing it
+    // would have had.
+    const { p, fx } = fight('full', 'items', 1);
+    stepTo(p, fx, 196);
     const cast = toCast(p, fx, 'Iron Hills', 10);
-    expect(cast).toMatchObject({ tick: 268, releaseTick: 280 });
-    // Team A's Dáin casts Iron Hills on the same tick; these are team B's.
-    const marks = fx.marks.filter((m) => m.start === 268 && m.colour === ABILITY_LOOKS.dain!.colour && m.team === 'B');
+    expect(cast).toMatchObject({ tick: 197, releaseTick: 209 });
+    const marks = fx.marks.filter((m) => m.start === 197 && m.colour === ABILITY_LOOKS.dain!.colour && m.team === 'B');
     expect(marks.length).toBe(cast.aims[0]!.hexes.length);
-    expect(marks.every((m) => m.land === 280)).toBe(true);
-    const gather = fx.gathers.find((g) => g.unit === 10 && g.start === 268)!;
-    expect(stepTo(p, fx, 279)).toContainEqual({ type: 'interrupt', tick: 279, unit: 10, source: 4, castTick: 268 });
-    for (const m of [...marks, gather]) expect(m).toMatchObject({ dropped: 279, end: 282 });
-    // Past 280, the mark goes on dropping from where its wind-up had got to, and the glow from its strength at the
-    // release: a third of the way down by 280, two thirds by 281.
+    expect(marks.every((m) => m.land === 209)).toBe(true);
+    const gather = fx.gathers.find((g) => g.unit === 10 && g.start === 197)!;
+    expect(stepTo(p, fx, 208)).toContainEqual({ type: 'interrupt', tick: 208, unit: 10, source: 7, castTick: 197 });
+    for (const m of [...marks, gather]) expect(m).toMatchObject({ dropped: 208, end: 211 });
+    // Past 209, the mark goes on dropping from where its wind-up had got to, and the glow from its strength at the
+    // release: a third of the way down by 209, two thirds by 210.
     const m = marks[0]!;
-    const atLanding = fx.markInto(mark(), { ...m, dropped: null }, 279.999);
+    const atLanding = fx.markInto(mark(), { ...m, dropped: null }, 208.999);
     for (const [time, left] of [
-      [280, 2 / 3],
-      [281, 1 / 3],
+      [209, 2 / 3],
+      [210, 1 / 3],
     ] as const) {
       expect(fx.markInto(mark(), m, time).fill).toBeCloseTo(atLanding.fill * left, 2);
       expect(fx.markInto(mark(), m, time).edge).toBeCloseTo(atLanding.edge * left, 2);
       expect(fx.gatherStrength(gather, time)).toBeCloseTo(left, 10);
     }
-    expect(fx.markInto(mark(), m, 280).fill).toBeLessThan(0.55 / 2);
+    expect(fx.markInto(mark(), m, 209).fill).toBeLessThan(0.55 / 2);
   });
 
   it('drops its aim line to nothing over 3 ticks, and looses no projectile', () => {
-    // The full preset against the rings preset, seed 1: team B's Ringwraith (id 12) casts Black Breath on 205, to loose
-    // it on 220; team A's Gandalf (id 7) stuns him on 208, interrupting it.
-    const { p, fx } = fight('full', 'rings', 1);
-    const cast = toCast(p, fx, 'Black Breath', 12);
-    expect(cast).toMatchObject({ tick: 205, releaseTick: 220 });
+    // The full preset against the rohirrim preset, seed 1: team B's Legolas (id 15) casts Flurry on 202, to loose its
+    // arrows from 214; team A's Gandalf (id 7) stuns him on 208, interrupting it.
+    const { p, fx } = fight('full', 'rohirrim', 1);
+    const cast = toCast(p, fx, 'Flurry', 15);
+    expect(cast).toMatchObject({ tick: 202, releaseTick: 214 });
     const target = cast.aims[0]!.units[0]!.unit;
-    const line = fx.aimLines.find((l) => l.source === 12)!;
-    expect(line).toMatchObject({ start: 205, end: 220, target, release: 220, dropped: null });
-    expect(fx.missiles.filter((x) => x.from === 12).length).toBe(1);
-    expect(stepTo(p, fx, 208)).toContainEqual({ type: 'interrupt', tick: 208, unit: 12, source: 7, castTick: 205 });
+    const line = fx.aimLines.find((l) => l.source === 15)!;
+    expect(line).toMatchObject({ start: 202, end: 214, target, release: 214, dropped: null });
+    expect(fx.missiles.filter((x) => x.from === 15).length).toBeGreaterThan(0);
+    expect(stepTo(p, fx, 208)).toContainEqual({ type: 'interrupt', tick: 208, unit: 15, source: 7, castTick: 202 });
     expect(line).toMatchObject({ dropped: 208, end: 211 });
-    // It firms up as before, 3 of 15 ticks at the interrupt, and drops to nothing over 3 ticks: half by 209.5.
-    expect(fx.aimFirmness(line, 208)).toBeCloseTo(3 / 15, 10);
+    // It firms up as before, 6 of 12 ticks at the interrupt, and drops to nothing over 3 ticks: half by 209.5.
+    expect(fx.aimFirmness(line, 208)).toBeCloseTo(6 / 12, 10);
     expect(fx.aimStrength(line, 207)).toBe(1);
     expect(fx.aimStrength(line, 209.5)).toBeCloseTo(0.5, 10);
     expect(fx.aimStrength(line, 211)).toBe(0);
-    expect(fx.fizzles).toContainEqual(expect.objectContaining({ unit: 12, start: 208 }));
-    // Its projectile never leaves, and nothing lands on its target.
-    expect(fx.missiles.filter((x) => x.from === 12)).toEqual([]);
+    expect(fx.fizzles).toContainEqual(expect.objectContaining({ unit: 15, start: 208 }));
+    // Its arrows never leave, and nothing lands on its target.
+    expect(fx.missiles.filter((x) => x.from === 15)).toEqual([]);
     stepTo(p, fx, 235);
-    expect(fx.missiles.filter((x) => x.from === 12)).toEqual([]);
-    expect(fx.aimLines.filter((l) => l.source === 12)).toEqual([]);
-    expect(p.combat.events.filter((e) => e.type === 'damage' && e.source === 12 && e.kind === 'ability')).toEqual([]);
+    expect(fx.missiles.filter((x) => x.from === 15)).toEqual([]);
+    expect(fx.aimLines.filter((l) => l.source === 15)).toEqual([]);
+    expect(p.combat.events.filter((e) => e.type === 'damage' && e.source === 15 && e.kind === 'ability')).toEqual([]);
   });
 
   it('never trails a ribbon for a charge that never sets off, and keeps its reduced-motion fizzle', () => {
-    // The full preset against the items preset, seed 6: team B's Théoden (id 13) casts Forth Eorlingas! on 268, to
-    // charge from 279; team A's Théoden stuns him on 273, interrupting it. Under reduced motion.
-    const { p, fx } = fight('full', 'items', 6);
+    // The traits preset against the rohirrim preset, seed 3: team B's Théoden (id 12) casts Forth Eorlingas! on 207, to
+    // charge from 218; team A's Gandalf (id 6) stuns him on 208, interrupting it. Under reduced motion.
+    const { p, fx } = fight('traits', 'rohirrim', 3);
     fx.still = true;
-    toCast(p, fx, 'Forth Eorlingas!', 13);
-    const ribbon = fx.ribbons.find((r) => r.unit === 13)!;
-    expect(ribbon).toMatchObject({ start: 279 });
-    const marks = fx.marks.filter((m) => m.start === 268 && m.colour === ABILITY_LOOKS.theoden!.colour);
+    toCast(p, fx, 'Forth Eorlingas!', 12);
+    const ribbon = fx.ribbons.find((r) => r.unit === 12)!;
+    expect(ribbon).toMatchObject({ start: 218 });
+    const marks = fx.marks.filter((m) => m.start === 207 && m.colour === ABILITY_LOOKS.theoden!.colour && m.team === 'B');
     expect(marks.length).toBe(3);
-    stepTo(p, fx, 273);
+    stepTo(p, fx, 208);
     expect(ribbon.end).toBeLessThanOrEqual(ribbon.start);
     expect(fx.ribbons).not.toContain(ribbon);
-    for (const m of marks) expect(m).toMatchObject({ dropped: 273, end: 276 });
-    expect(fx.fizzles).toContainEqual(expect.objectContaining({ unit: 13, start: 273 }));
-    // Nothing of the charge until he casts it again on 303.
-    while (p.combat.tick < 300) {
+    for (const m of marks) expect(m).toMatchObject({ dropped: 208, end: 211 });
+    expect(fx.fizzles).toContainEqual(expect.objectContaining({ unit: 12, start: 208 }));
+    // Nothing of the charge until he casts it again on 268.
+    while (p.combat.tick < 265) {
       stepTo(p, fx, p.combat.tick + 1);
-      expect(fx.ribbons.filter((r) => r.unit === 13)).toEqual([]);
+      expect(fx.ribbons.filter((r) => r.unit === 12)).toEqual([]);
     }
     expect(fx.marks.filter((x) => marks.includes(x))).toEqual([]);
   });
@@ -561,14 +561,21 @@ describe('impact', () => {
   });
 
   it('sends a wave over the ground from the caster for an ally aim, dimmer than a shockwave, and a glow at each ally reached', () => {
+    // Horn of Gondor's second step buffs the allies round Boromir; its first taunts the enemies round him, with a
+    // shockwave of its own.
     const { p, fx } = fight('tanks', 'mixed', 1);
     const cast = toCast(p, fx, 'Horn of Gondor');
-    const centre = hexToWorld(cast.aims[0]!.centre!);
-    expect(fx.rings.filter((r) => r.colour === ABILITY_LOOKS.boromir!.colour)).toEqual([expect.objectContaining({ x: centre.x, z: centre.z, start: cast.releaseTick, strength: EFFECTS.wave.strength })]);
+    const allyAim = cast.aims[1]!;
+    expect(allyAim.side).toBe('ally');
+    const centre = hexToWorld(allyAim.centre!);
+    const waves = fx.rings.filter((r) => r.colour === ABILITY_LOOKS.boromir!.colour && r.strength === EFFECTS.wave.strength);
+    expect(waves).toEqual([expect.objectContaining({ x: centre.x, z: centre.z, start: cast.releaseTick })]);
     expect(EFFECTS.wave.strength).toBeLessThan(1);
     const events = stepTo(p, fx, cast.releaseTick);
-    const buffed = new Set(events.filter((e) => e.type === 'status' && e.source === cast.unit).map((e) => (e.type === 'status' ? e.target : -1)));
-    expect(new Set(fx.glows.filter((g) => g.start === cast.releaseTick && g.colour === ABILITY_LOOKS.boromir!.colour).map((g) => g.unit))).toEqual(buffed);
+    const team = p.combat.state.units[cast.unit]!.team;
+    const buffed = new Set(events.filter((e) => e.type === 'status' && e.source === cast.unit && e.status === 'buff').map((e) => (e.type === 'status' ? e.target : -1)));
+    const glowing = fx.glows.flatMap((g) => (g.start === cast.releaseTick && g.colour === ABILITY_LOOKS.boromir!.colour && g.unit !== null ? [g.unit] : []));
+    expect(new Set(glowing.filter((u) => p.combat.state.units[u]!.team === team))).toEqual(buffed);
   });
 });
 
@@ -663,7 +670,7 @@ describe('big moments', () => {
   });
 
   it('keeps a small ability small: no shake, hit-stop or flash', () => {
-    const { p, fx } = fight('tanks', 'items', 1);
+    const { p, fx } = fight('full', 'items', 1);
     const cast = toCast(p, fx, 'Shield bash');
     stepTo(p, fx, cast.releaseTick + 1);
     expect(fx.shakes.filter((s) => s.start === cast.releaseTick)).toEqual([]);
@@ -730,7 +737,7 @@ describe('statuses', () => {
   });
 
   it('ends every status mark of a unit as it dies: buff, slow and reduction rings', () => {
-    // Sam dies on 186 under Merry's reduction, and Háma on 132 with a buff's ring under him (tanks against traits, seed 2).
+    // Sam dies on 189 under Merry's reduction, and Háma on 132 with a buff's ring under him (tanks against traits, seed 2).
     const { p, fx } = fight('tanks', 'traits', 2);
     const shrink = EFFECTS.rings.grow * T;
     const cut: StatusRing[] = [];
@@ -756,14 +763,15 @@ describe('statuses', () => {
     }
     const sam = p.combat.state.units.findIndex((u) => u.unitId === 'sam' && u.team === 'A');
     const hama = p.combat.state.units.findIndex((u) => u.unitId === 'hama' && u.team === 'A');
-    expect([p.history(sam).death, p.history(hama).death]).toEqual([186, 132]);
-    expect(cut).toContainEqual(expect.objectContaining({ unit: sam, kind: 'reduce', end: 186 + shrink }));
+    expect([p.history(sam).death, p.history(hama).death]).toEqual([189, 132]);
+    expect(cut).toContainEqual(expect.objectContaining({ unit: sam, kind: 'reduce', end: 189 + shrink }));
     expect(cut).toContainEqual(expect.objectContaining({ unit: hama, kind: 'buff', end: 132 + shrink }));
   });
 
   it('puts a shell round a shielded unit until its shield expires, popping as it comes', () => {
-    const { p, fx } = fight('duel', 'duel', 1);
-    const cast = toCast(p, fx, 'Loyal');
+    // Galadriel's Light of the Eldar shields all her allies, none of whom has a shield then (random boards, seed 4).
+    const { p, fx } = fight('random', 'random', 4);
+    const cast = toCast(p, fx, 'Light of the Eldar');
     const events = stepTo(p, fx, cast.releaseTick);
     const shields = events.filter((e) => e.type === 'shield' && e.source === cast.unit);
     expect(shields.length).toBeGreaterThan(0);
@@ -1037,21 +1045,21 @@ describe('slice A1 marks', () => {
   it('marks the prey from its prey event until it dies, then moves the mark to the new prey', () => {
     const { p, fx } = rohirrim();
     stepTo(p, fx, 1);
-    // Team B's Nazgûl hunt Aragorn (4) from tick 0, and Éomer (5) once Aragorn dies, on 293.
+    // Team B's Nazgûl hunt Aragorn (4) from tick 0, and Éomer (5) once Aragorn dies, on 311.
     expect(p.combat.events.filter((e) => e.type === 'prey')).toEqual([{ type: 'prey', tick: 0, team: 'B', unit: 4 }]);
     expect(fx.preyHunter(4)).toBe('B');
     expect(fx.preyHunter(5)).toBeNull();
     // Nobody hunts team B's units: team A has no Nazgûl.
     for (let unit = 7; unit < 16; unit++) expect(fx.preyHunter(unit)).toBeNull();
-    stepTo(p, fx, 292);
+    stepTo(p, fx, 310);
     expect(fx.preyHunter(4)).toBe('B');
-    stepTo(p, fx, 293);
-    expect(p.combat.events.filter((e) => e.type === 'prey').at(-1)).toEqual({ type: 'prey', tick: 293, team: 'B', unit: 5 });
+    stepTo(p, fx, 311);
+    expect(p.combat.events.filter((e) => e.type === 'prey').at(-1)).toEqual({ type: 'prey', tick: 311, team: 'B', unit: 5 });
     expect(fx.preyHunter(4)).toBeNull();
     expect(fx.preyHunter(5)).toBe('B');
     expect(fx.preys.map((m) => m.unit)).toEqual([5]);
     // Until Éomer dies with the fight's end.
-    stepTo(p, fx, 352);
+    stepTo(p, fx, 402);
     expect(fx.preyHunter(5)).toBeNull();
     expect(fx.preys).toEqual([]);
   });
@@ -1080,8 +1088,8 @@ describe('slice A1 marks', () => {
     expect(ring.pulse).toBe(-1);
     fx.still = false;
     // Gone once the prey dies, with the mark.
-    stepTo(p, fx, 293);
-    expect(fx.preyRingInto(ring, mark, 293)).toBe(false);
+    stepTo(p, fx, 311);
+    expect(fx.preyRingInto(ring, mark, 311)).toBe(false);
   });
 
   it('flares gold at a Hobbit’s head as it shrugs off a stun, and puts out one of its pips', () => {

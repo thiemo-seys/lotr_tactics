@@ -441,8 +441,10 @@ describe('fight invariants', () => {
 
   it('runs every basic attack through the damage pipeline, with the stats of the moment and overtime', () => {
     // Boards with no trait that changes stats or damage: the tanks only get Guardian shields, and
-    // the mixed board activates no trait, but Boromir buffs Armor and Magic Resist.
-    const plainFights = [BOARDS.mixed, BOARDS.tanks].flatMap((board) =>
+    // the mixed board activates no trait, but Boromir buffs Armor and Magic Resist. With Uglúk's
+    // shield and stun immunity in place of Gimli, the tank fights reach overtime.
+    const longTanks = [placed('sam', 2, 3), placed('ugluk', 3, 3), placed('hama', 4, 3)];
+    const plainFights = [BOARDS.mixed, BOARDS.tanks, longTanks].flatMap((board) =>
       [1, 2, 3, 4].map((seed) => {
         const combat = createCombat(mirrorMatch(board, seed));
         return { units: combat.state.units, result: run(combat) };

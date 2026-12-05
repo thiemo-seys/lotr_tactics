@@ -229,6 +229,18 @@ function partOf(effect: Effect, self: boolean, units: Units, caster: Caster): Pa
       const name = SUMMONS[effect.unit].name;
       return { verb: ['summons', 'summoning'], words: () => `${effect.count} ${name}${effect.count === 1 ? '' : 's'}` };
     }
+    case 'taunt':
+      return { verb: ['taunts', 'taunting'], words: () => units.get(), seconds: effect.seconds };
+    case 'silence':
+      return { verb: ['silences', 'silencing'], words: () => units.get(), seconds: effect.seconds };
+    case 'knockback':
+      return { verb: ['knocks', 'knocking'], words: () => `${units.get()} back ${hexes(effect.hexes)}` };
+    case 'swap':
+      return { verb: ['swaps places with', 'swapping places with'], words: () => units.get() };
+    case 'throw':
+      return { verb: ['throws', 'throwing'], words: () => `${units.get()} onto the biggest group of enemies` };
+    case 'execute':
+      return { verb: ['executes', 'executing'], words: () => `${units.get()} if left below ${effect.belowPct}% Health` };
     case 'buff':
     case 'dashAdjacentTo':
     case 'dashThroughLine':
@@ -259,6 +271,8 @@ function selectorText(select: Selector, caster: Caster): { readonly text: string
       return select.count === 1 ? { text: 'the nearest enemy', plural: false } : many(`the ${select.count} nearest enemies`);
     case 'lowestHealthPctAllies':
       return select.count === 1 ? { text: 'the most wounded ally', plural: false } : many(`the ${select.count} most wounded allies`);
+    case 'lowestHealthPctAllyWithin':
+      return { text: `the most wounded ${select.self ? 'unit, itself or an ally,' : 'ally'} within ${hexes(select.radius)}`, plural: false };
     case 'allAllies':
       return many('all allies');
     case 'alliesWithin': {
@@ -276,6 +290,9 @@ function selectorText(select: Selector, caster: Caster): { readonly text: string
     case 'area': {
       const around = select.around;
       if (around.kind === 'bestClusterHex') return many(`the biggest group of enemies (${select.radius}-hex radius)`);
+      if (around.kind === 'throwLanding') {
+        return many(select.radius === 1 ? 'the thrown enemy and enemies next to it' : `enemies within ${hexes(select.radius)} of where it lands`);
+      }
       if (around.kind === 'self') return many(`enemies within ${hexes(select.radius)}`);
       const unit = unitText(around);
       return many(select.radius === 1 && around.kind !== 'nearestAlly' ? `${unit} and enemies next to it` : `enemies within ${hexes(select.radius)} of ${unit}`);

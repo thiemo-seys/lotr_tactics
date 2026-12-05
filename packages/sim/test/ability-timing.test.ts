@@ -145,11 +145,13 @@ describe('timing data', () => {
     }
   });
 
-  it('has no lob with an enemy step chosen by a unit selector, and no projectile with a hex selector other than a line', () => {
+  it('has no lob with an enemy step chosen by a unit selector, unless its only effect is a throw, and no projectile with a hex selector other than a line', () => {
     const enemyUnitSelectors = ['target', 'farthestEnemy', 'lowestHealthEnemy', 'highestHealthEnemy', 'nearestEnemies', 'bounce'];
     const enemyHexSelectors = ['area', 'cone', 'enemiesWithin', 'adjacentEnemies'];
-    const stepsOf = (steps: readonly AbilityStep[]): { select: { kind: string } }[] =>
-      steps.flatMap((s) => ('select' in s ? [s] : stepsOf(s.steps)));
+    // A step whose only effect is a throw lifts its unit with the lob (sim-spec 10.6, Throws).
+    const onlyThrows = (s: { effects: readonly { kind: string }[] }) => s.effects.length > 0 && s.effects.every((e) => e.kind === 'throw');
+    const stepsOf = (steps: readonly AbilityStep[]): { select: { kind: string }; effects: readonly { kind: string }[] }[] =>
+      steps.flatMap((s) => ('select' in s ? (onlyThrows(s) ? [] : [s]) : stepsOf(s.steps)));
     const abilities = [...Object.values(UNITS), ...Object.values(MONSTERS)].flatMap((def) =>
       def.ability === undefined ? [] : [{ id: def.id, ability: def.ability }],
     );
@@ -240,9 +242,9 @@ describe('release and ready', () => {
     const rest = stepTo(fight, 12);
     expect(grishnakh.hex).toEqual(at(3, 6));
     rest.push(...stepTo(fight, 30));
-    // Sneak's 1.4 D (design.md section 5) at cost 1 is 280, against Haldir's Armor 15 (Archer, cost 1):
-    // 243.48 → 243.
-    expect(abilityHits([...windUp, ...rest], grishnakh)).toEqual([[27, haldir.id, 243]]);
+    // Sneak's 1.2 D (design.md section 5) at cost 1 is 240, against Haldir's Armor 15 (Archer, cost 1):
+    // 208.70 → 209.
+    expect(abilityHits([...windUp, ...rest], grishnakh)).toEqual([[27, haldir.id, 209]]);
     expect(actions([...tick1, ...windUp, ...rest], grishnakh)).toEqual([
       [1, 'cast'],
       [30, 'attack'],
@@ -271,9 +273,12 @@ describe('release and ready', () => {
       [17, gimli.id, 250],
       [27, haldir.id, 304],
     ]);
-    expect(ofType(events, 'status').filter((e) => e.source === theoden.id).map((e) => [e.tick, e.target, e.status, e.expiresTick])).toEqual([
-      [17, gimli.id, 'stun', 47],
-      [27, haldir.id, 'stun', 57],
+    // No stuns: the knockback pushes away from (3, 3), where the line starts. Gimli's hex beyond is
+    // (2, 5), which Théoden has stood on since 12, so he stays; Haldir goes on to (1, 7), arriving on
+    // 27 + 5 = 32 (sim-spec 10.4, Knockback).
+    expect(ofType(events, 'status').filter((e) => e.source === theoden.id)).toEqual([]);
+    expect(ofType(events, 'displace').map((e) => [e.tick, e.unit, e.kind, e.path, e.arriveTick])).toEqual([
+      [27, haldir.id, 'knockback', [at(2, 6), at(1, 7)], 32],
     ]);
     expect(actions(events, theoden)).toEqual([[30, 'attack']]);
   });

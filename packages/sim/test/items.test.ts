@@ -147,13 +147,14 @@ describe('items at combat start', () => {
 
 describe('items in the fight', () => {
   it('Andúril: each kill gives +15% Attack Damage for the rest of the fight', () => {
-    const { fight, events } = runAll(input([placed('gimli', 3, 3, 3, ['anduril'])], [placed('sam', 3, 3), placed('merry', 2, 3)]));
-    const gimli = unitOf(fight, 'gimli');
+    // Dáin rather than Gimli, whose own tally for a kill by his ability is the same buff.
+    const { fight, events } = runAll(input([placed('dain', 3, 3, 3, ['anduril'])], [placed('sam', 3, 3), placed('merry', 2, 3)]));
+    const dain = unitOf(fight, 'dain');
     const deaths = ofType(events, 'death');
     expect(deaths).toHaveLength(2);
-    const gained = buffs(events, gimli.id, 'attackDamagePct', 15);
+    const gained = buffs(events, dain.id, 'attackDamagePct', 15);
     expect(gained.map((e) => e.tick)).toEqual(deaths.map((e) => e.tick));
-    expect(gained.every((e) => e.expiresTick === null && e.source === gimli.id)).toBe(true);
+    expect(gained.every((e) => e.expiresTick === null && e.source === dain.id)).toBe(true);
     // Each buff comes right after its death, before the fight ends.
     for (const buff of gained) expect(events[events.indexOf(buff) - 1]).toMatchObject({ type: 'death' });
   });
@@ -246,7 +247,7 @@ describe('items in the fight', () => {
   });
 
   it('Grond: +5% Attack Speed per attack, up to 20 stacks', () => {
-    const { fight, events } = runAll(input([placed('gimli', 3, 3, 3, ['grond', 'elven-cloak'])], [placed('sam', 3, 3, 3, ['ent-draught', 'ent-draught', 'elven-cloak'])]));
+    const { fight, events } = runAll(input([placed('gimli', 3, 3, 3, ['grond', 'elven-cloak'])], [placed('ugluk', 3, 3, 3, ['ent-draught', 'ent-draught', 'elven-cloak'])]));
     const gimli = unitOf(fight, 'gimli');
     const attacks = ofType(events, 'attack').filter((e) => e.unit === gimli.id);
     expect(attacks.length).toBeGreaterThan(20);

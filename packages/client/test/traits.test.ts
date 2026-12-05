@@ -27,8 +27,8 @@ describe('trait text', () => {
         expect(info.levels[0]!.text.endsWith('.')).toBe(true);
       }
     }
-    expect(traitInfo('hobbit')).toMatchObject({ effect: 'Hobbits gain Health, and each shrugs off the first few stuns an enemy puts on it.' });
-    expect(traitInfo('hobbit').levels.map((l) => l.text)).toEqual(['+100 Health, 1 stun', '+250 Health, 2 stuns', '+450 Health, 3 stuns']);
+    expect(traitInfo('hobbit')).toMatchObject({ effect: 'Hobbits gain Health, and each shrugs off the first few control effects an enemy puts on it.' });
+    expect(traitInfo('hobbit').levels.map((l) => l.text)).toEqual(['+100 Health, 1 control effect', '+250 Health, 2 control effects', '+450 Health, 3 control effects']);
     expect(traitInfo('elf')).toMatchObject({ effect: 'Elves gain Attack Speed, and Dodge from 4.' });
     expect(traitInfo('elf').levels.map((l) => l.text)).toEqual(['+20% Attack Speed', '+45% Attack Speed, 20% Dodge']);
     expect(traitInfo('orc')).toMatchObject({ effect: 'Orc grunts spawn at combat start.' });

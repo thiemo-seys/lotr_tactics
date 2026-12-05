@@ -36,6 +36,22 @@ What changes in the game for the people who play it: new content, changed rules 
 
 ## 0.2.0 (unreleased)
 
+### Units
+
+- **New** Large units can't be knocked back, swapped or thrown; the rest of the ability still lands.
+- **Changed** Sam's Loyal swaps places with the ally with the lowest Health % within 2 hexes and heals it for 0.8 H, in place of shielding himself and the nearest ally.
+- **Changed** Grishnákh's Sneak executes an enemy it leaves below 15% Health.
+- **Changed** The Ringwraith's Black Breath silences its target for 3 s in place of a 1.5 s stun.
+- **Changed** Boromir's Horn of Gondor taunts enemies within 2 hexes for 2 s in place of his shield.
+- **Changed** Théoden's Forth Eorlingas! knocks the enemies it hits back 1 hex in place of a 1 s stun.
+- **Changed** Treebeard's ability is Hoom, hom!: he throws his target onto the largest group of enemies, for 1.0 D to it and to the enemies next to where it lands, in place of Boulder's 1.5 s stun. A Large target is too big to lift, so he throws a boulder there instead.
+- **Changed** Sauron's Sweep knocks the enemies it hits back 2 hexes in place of a 1 s stun.
+- **Nerf** Grishnákh's Sneak: 1.4 D → 1.2 D.
+
+### Traits
+
+- **Changed** Hobbit: stout hearts shrug off the first control effects an enemy puts on a Hobbit, silences, taunts, knockbacks and throws as well as stuns.
+
 ### Interface
 
 - **New** The menu shows the protocol version beside the game's version, as `v0.1.0 · protocol 1`.

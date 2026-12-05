@@ -54,6 +54,29 @@ export interface DashEvent {
 }
 
 /**
+ * An ability moves a unit to another hex, not by its own move or dash (section 10.6, Displacement):
+ * a knockback as the step lands, a swap's two at the release (the caster's first), a throw at the
+ * release. The unit's hex is the last of `path` from `departTick`, this tick, and it is busy until
+ * `arriveTick`. None for a unit that isn't moved: Large, shrugged, with no room, or a throw or swap
+ * that didn't happen.
+ */
+export interface DisplaceEvent {
+  readonly type: 'displace';
+  readonly tick: number;
+  readonly unit: number;
+  /** The caster whose ability moved it. */
+  readonly source: number;
+  readonly kind: 'knockback' | 'swap' | 'throw';
+  /**
+   * The hexes it passes, in board coordinates, from the hex it sets off from to the one it ends on:
+   * every hex for a knockback, the two ends for a swap or throw.
+   */
+  readonly path: readonly Hex[];
+  readonly departTick: number;
+  readonly arriveTick: number;
+}
+
+/**
  * A basic attack fires. A melee blow lands on `hitTick`, 7 ticks later, and a ranged attack's
  * projectile arrives then (section 9). One that is wasted emits nothing more; one that lands emits
  * its `dodge` or `damage` on `hitTick`.
@@ -138,8 +161,11 @@ export interface AimHex {
   readonly landTick: number;
 }
 
-/** How a step lands (section 14, Aims). Steps on the caster and its allies are always `strike`. */
-export type AimDelivery = 'strike' | 'projectile' | 'lob' | 'dash' | 'charge';
+/**
+ * How a step lands (section 14, Aims). Steps on the caster and its allies are always `strike`. A
+ * `throw` step's unit is the one to be thrown, its `landTick` the lob's landing.
+ */
+export type AimDelivery = 'strike' | 'projectile' | 'lob' | 'dash' | 'charge' | 'throw';
 
 /** What one of a cast's steps locked, and when it lands (section 14, Aims). */
 export interface CastAim {
@@ -160,7 +186,10 @@ export interface CastAim {
   readonly hits: number;
   /** Ticks between hits, after the first's `landTick`: 0 for a step with one hit. */
   readonly hitGap: number;
-  /** For `area`, the hex it is around; for the selectors round the caster, its hex or its dash's destination. Null otherwise. */
+  /**
+   * For `area`, the hex it is around (around `throwLanding`, the throw's landing hex); for the
+   * selectors round the caster, its hex or its dash's destination. Null otherwise.
+   */
   readonly centre: Hex | null;
 }
 
@@ -198,10 +227,15 @@ export interface InterruptEvent {
   readonly castTick: number;
 }
 
-/** A status starts, or a stun, stun immunity or untargetable is extended. */
+/**
+ * A status starts, or a stun, stun immunity, untargetable or silence is extended. A taunt always
+ * replaces the current one, with its event; one that ends early, as its taunter dies or becomes
+ * untargetable to the unit, emits nothing more (section 12.1).
+ */
 export interface StatusEvent {
   readonly type: 'status';
   readonly tick: number;
+  /** For a `taunt`, the taunter. */
   readonly source: number;
   readonly target: number;
   readonly status: StatusKind;
@@ -216,17 +250,18 @@ export interface StatusEvent {
 }
 
 /**
- * A Hobbit's stout heart shrugged off a stun, in place of the stun's `status` event (section 12.3,
- * Stout hearts). The stun didn't take hold, so it interrupted nothing.
+ * A Hobbit's stout heart shrugged off an enemy's control effect, in place of its `status` or
+ * `displace` event (section 12.3, Stout hearts). It didn't take hold, so a stun interrupted nothing.
  */
 export interface ShrugEvent {
   readonly type: 'shrug';
   readonly tick: number;
   /** The Hobbit. */
   readonly unit: number;
-  /** The unit whose stun it shrugged off. */
+  /** The unit whose control effect it shrugged off. */
   readonly source: number;
-  readonly status: 'stun';
+  /** What it shrugged off. */
+  readonly status: 'stun' | 'silence' | 'taunt' | 'knockback' | 'throw';
   /** The shrugs it has left. */
   readonly left: number;
 }
@@ -248,6 +283,11 @@ export interface DeathEvent {
   readonly type: 'death';
   readonly tick: number;
   readonly unit: number;
+  /**
+   * The caster whose `execute` killed it, or null for any other death (section 10.3). An execute
+   * emits no `damage` event, so this is how the client knows.
+   */
+  readonly executedBy: number | null;
 }
 
 export interface EndEvent {
@@ -260,6 +300,7 @@ export type CombatEvent =
   | SpawnEvent
   | MoveEvent
   | DashEvent
+  | DisplaceEvent
   | AttackEvent
   | DodgeEvent
   | DamageEvent
