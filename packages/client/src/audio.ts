@@ -10,6 +10,7 @@ import {
   CROSSFADE,
   CUE_GAP,
   CUES,
+  MIX,
   CALL_TO_ARMS,
   CALL_ENTRY,
   CALL_FADE,
@@ -110,9 +111,10 @@ export class SoundSystem {
     }
     const now = this.context.currentTime;
     this.master.gain.setTargetAtTime(settings.muted ? 0 : 1, now, 0.03);
-    this.effects.gain.setTargetAtTime(volumeGain(settings.effects), now, 0.03);
-    this.abilities.gain.setTargetAtTime(volumeGain(settings.abilities), now, 0.03);
-    this.music.gain.setTargetAtTime(volumeGain(settings.music), now, 0.03);
+    // The Effects volume sets both the interface's sounds and the ability sounds, each at its place in the mix.
+    this.effects.gain.setTargetAtTime(MIX.effects * volumeGain(settings.effects), now, 0.03);
+    this.abilities.gain.setTargetAtTime(MIX.abilities * volumeGain(settings.effects), now, 0.03);
+    this.music.gain.setTargetAtTime(MIX.music * volumeGain(settings.music), now, 0.03);
   }
 
   /** The track the page wants now for its step, which plays once its file has loaded. */
@@ -160,7 +162,7 @@ export class SoundSystem {
       setTimeout(() => voice.gain.disconnect(), (ABILITY_FADE + 0.1) * 1000);
     }
     // Sounds already playing finish; new ones aren't started while nothing can be heard.
-    const silent = context.state !== 'running' || this.settings.muted || this.settings.abilities === 0;
+    const silent = context.state !== 'running' || this.settings.muted || this.settings.effects === 0;
     for (const part of hearing.play) {
       if (silent) continue;
       let voice = this.voices.get(part.cast);
@@ -381,12 +383,16 @@ function playTone(context: BaseAudioContext, out: AudioNode, noise: AudioBuffer,
  * each in turn, and for checking how loud it is.
  */
 export function renderCue(name: Cue, sampleRate = 44100): Promise<AudioBuffer> {
-  const sound = CUES[name];
-  const context = new OfflineAudioContext(1, Math.ceil((cueLength(sound) + 0.1) * sampleRate), sampleRate);
+  return renderTones(CUES[name].tones, sampleRate);
+}
+
+/** Tones rendered offline at full volume, as they would play, such as a cast's ability sound, for checking how loud they are. */
+export function renderTones(tones: readonly Tone[], sampleRate = 44100): Promise<AudioBuffer> {
+  const context = new OfflineAudioContext(1, Math.ceil((cueLength({ tones }) + 0.1) * sampleRate), sampleRate);
   const out = context.createGain();
   out.connect(limiter(context));
   const noise = noiseBuffer(context);
-  for (const tone of sound.tones) playTone(context, out, noise, tone, 0);
+  for (const tone of tones) playTone(context, out, noise, tone, 0);
   return context.startRendering();
 }
 

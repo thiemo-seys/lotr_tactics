@@ -2,8 +2,9 @@ import { TICKS_PER_SECOND, UNITS, type CastEvent, type CombatEvent } from '@lotr
 import { describe, expect, it } from 'vitest';
 import { stage, timing } from '../art/sound-study/staging.js';
 import { STUDY } from '../art/sound-study/takes.js';
+import { ABILITY_LEVELS } from '../src/ability-levels.js';
 import { ABILITY_SOUNDS } from '../src/ability-sounds.js';
-import { ABILITY_GAIN, ABILITY_VOICES, AbilityWatch, type AbilityPart, type Watched } from '../src/ability-watch.js';
+import { ABILITY_VOICES, AbilityWatch, type AbilityPart, type Watched } from '../src/ability-watch.js';
 import { Playback } from '../src/playback.js';
 import type { Tone } from '../src/sound.js';
 
@@ -29,6 +30,16 @@ describe('ability sounds', () => {
         for (const travel of [0, 0.3, 1.5]) valid(sound.release?.(k, travel) ?? []);
       }
     }
+  });
+
+  it('each have a level, which lifts the quiet takes and lowers the loud ones', () => {
+    expect(Object.keys(ABILITY_LEVELS).sort()).toEqual(Object.keys(UNITS).sort());
+    const levels = Object.values(ABILITY_LEVELS);
+    expect(Math.min(...levels)).toBeGreaterThan(25);
+    expect(Math.max(...levels)).toBeLessThan(400);
+    // A level above 100 lifts a quiet take, and one below lowers a loud one; the loudest takes are the big units'.
+    expect(ABILITY_LEVELS.gollum).toBeGreaterThan(100);
+    expect(ABILITY_LEVELS.gandalf).toBeLessThan(100);
   });
 
   it('are the takes chosen in the ability-sound study', () => {
@@ -72,7 +83,7 @@ describe('the ability watch', () => {
       });
       expect(heard[0]!.part.tones).toEqual(sound.cast);
       expect(heard.at(-1)!.part.tones, u.id).toEqual(sound.impact(t.impacts.length - 1));
-      expect(heard[0]!.part.gain).toBe(ABILITY_GAIN[UNITS[u.id].cost]);
+      expect(heard[0]!.part.gain).toBe(ABILITY_LEVELS[u.id]);
     }
   });
 

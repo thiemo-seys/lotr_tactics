@@ -479,30 +479,42 @@ export interface SoundSettings {
   readonly muted: boolean;
   /** Volumes, in whole percents. */
   readonly music: number;
+  /** The interface's sounds and the units' ability sounds in fights. */
   readonly effects: number;
-  /** The units' ability sounds in fights. */
-  readonly abilities: number;
   /** The music that plays in fights. */
   readonly battle: BattleMusic;
 }
 
-export const DEFAULT_SOUND: SoundSettings = { muted: false, music: 50, effects: 70, abilities: 60, battle: 'clash' };
+export const DEFAULT_SOUND: SoundSettings = { muted: false, music: 80, effects: 80, battle: 'clash' };
+
+/**
+ * How loud each kind of sound is at a volume of 100, as a gain, so that the volumes can all start at
+ * the same place: the music sits under the sounds, and a fight's ability sounds a little above the
+ * battle music's own level (docs/game-spec.md section 12, Sound).
+ */
+export const MIX = { music: 0.39, effects: 0.77, abilities: 1.5 } as const;
+
+/**
+ * Which way of saving the settings this is. Volumes saved before it, when each had its own default
+ * and no mix, mean something else now, so they are dropped for the defaults.
+ */
+export const SETTINGS_VERSION = 2;
 
 /** Settings as saved in the browser, or the defaults for anything missing or out of range. */
 export function readSettings(saved: string | null): SoundSettings {
-  let raw: Partial<Record<keyof SoundSettings, unknown>> = {};
+  let raw: Partial<Record<keyof SoundSettings | 'version', unknown>> = {};
   try {
     const parsed: unknown = JSON.parse(saved ?? '{}');
     if (typeof parsed === 'object' && parsed !== null) raw = parsed;
   } catch {
     // Unreadable: the defaults.
   }
-  const volume = (value: unknown, fallback: number) => (typeof value === 'number' && Number.isFinite(value) ? Math.round(Math.min(100, Math.max(0, value))) : fallback);
+  const current = raw.version === SETTINGS_VERSION;
+  const volume = (value: unknown, fallback: number) => (current && typeof value === 'number' && Number.isFinite(value) ? Math.round(Math.min(100, Math.max(0, value))) : fallback);
   return {
     muted: typeof raw.muted === 'boolean' ? raw.muted : DEFAULT_SOUND.muted,
     music: volume(raw.music, DEFAULT_SOUND.music),
     effects: volume(raw.effects, DEFAULT_SOUND.effects),
-    abilities: volume(raw.abilities, DEFAULT_SOUND.abilities),
     battle: BATTLE_MUSIC.find((m) => m.id === raw.battle)?.id ?? DEFAULT_SOUND.battle,
   };
 }

@@ -1,10 +1,11 @@
 // When each part of a unit's ability sound plays in the fight on screen (docs/game-spec.md section 12,
 // Sound, Ability sounds): the cast part at the cast, the release part at each release, and the impact
 // part as each hit lands, each as display time reaches its tick, so they stay with what is seen at any
-// speed. An interrupted cast, or one whose caster dies in its wind-up, is cut off. No DOM and no Web
-// Audio, so it can be tested; audio.ts plays what this decides.
+// speed, each at its unit's level (ability-levels.ts). An interrupted cast, or one whose caster dies in
+// its wind-up, is cut off. No DOM and no Web Audio, so it can be tested; audio.ts plays what this decides.
 
-import { TICKS_PER_SECOND, UNITS, type CastEvent, type CombatEvent, type Cost, type UnitId } from '@lotr-tactics/sim';
+import { TICKS_PER_SECOND, UNITS, type CastEvent, type CombatEvent, type UnitId } from '@lotr-tactics/sim';
+import { ABILITY_LEVELS } from './ability-levels.js';
 import { ABILITY_SOUNDS, type AbilitySound } from './ability-sounds.js';
 import { cueLength, type Tone } from './sound.js';
 
@@ -13,9 +14,6 @@ export const ABILITY_VOICES = 6;
 
 /** How long a cut-off cast takes to fade out, in seconds. */
 export const ABILITY_FADE = 0.05;
-
-/** How loud a unit's ability sound is, by its cost, in whole percents, so the cheap units sit under the big ones. */
-export const ABILITY_GAIN: Readonly<Record<Cost, number>> = { 1: 60, 2: 70, 3: 80, 4: 90, 5: 100 };
 
 /** How long after a dash's or charge's release its blows are listened for, in ticks, at most. */
 const STRUCK_WINDOW = 3 * TICKS_PER_SECOND;
@@ -161,7 +159,7 @@ export class AbilityWatch {
       key: `${event.unit}@${event.tick}`,
       unit: event.unit,
       sound: ABILITY_SOUNDS[id],
-      gain: ABILITY_GAIN[UNITS[id].cost],
+      gain: ABILITY_LEVELS[id],
       releaseTick: event.releaseTick,
       releases,
       impacts: landings,
