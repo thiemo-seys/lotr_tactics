@@ -328,7 +328,7 @@ export type ArenaId = keyof typeof ARENAS;
 export const ARENA_IDS = Object.keys(ARENAS) as readonly ArenaId[];
 
 /** The arena until the person chooses one. */
-export const DEFAULT_ARENA: ArenaId = 'ruins';
+export const DEFAULT_ARENA: ArenaId = 'mordor-refined';
 
 /** A remembered choice, such as one read from the browser, as an arena: the default if it names none. */
 export function arenaOf(saved: string | null | undefined): ArenaId {
