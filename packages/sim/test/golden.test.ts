@@ -65,16 +65,19 @@ const CRESTS = GIFT_IDS.flatMap((id) => {
 });
 
 /**
- * Team A for a crest: one unit short of its trait's second breakpoint, so the trait is active with
- * at least two units holding it (Rohan acts only on the others) and the crest raises its level,
- * then two units without the trait next to them, for traits such as Captain that act on
- * neighbours.
+ * Team A for a crest: one unit short of its trait's second breakpoint, or its first for a trait
+ * with one (Istari), so the crest raises its level or makes it active, along the front row, for
+ * Gondor, then two units without the trait behind the first two, in their files (sim-spec 5,
+ * File), for Captain. The holders are the last in the roster's order, so that a lone Istari
+ * (Gandalf) lives to cast.
  */
 function crestBoard(trait: TraitId): PlacedUnit[] {
-  const breakpoint = TRAITS[trait].breakpoints[1]!;
-  const holders = UNIT_IDS.filter((id) => hasTrait(UNITS[id], trait)).slice(0, breakpoint - 1);
+  const { breakpoints } = TRAITS[trait];
+  const breakpoint = breakpoints[Math.min(1, breakpoints.length - 1)]!;
+  const withTrait = UNIT_IDS.filter((id) => hasTrait(UNITS[id], trait));
+  const holders = withTrait.slice(withTrait.length - (breakpoint - 1));
   const others = UNIT_IDS.filter((id) => !hasTrait(UNITS[id], trait)).slice(0, 2);
-  return [...holders, ...others].map((id, col) => placed(id, col, 3));
+  return [...holders.map((id, col) => placed(id, col, 3)), ...others.map((id, col) => placed(id, col, 2))];
 }
 
 /** A crest's fights against the full board, with the crest or without it. */
@@ -127,14 +130,14 @@ describe('golden hashes', () => {
     };
     expect(hashes).toMatchInlineSnapshot(`
       {
-        "crests": "8302d71",
-        "gifts": "9b9db467",
-        "itemsAgainstTraits": "637d1e28",
-        "mirrors": "e3196550",
-        "monsters": "7df6881f",
-        "oneRing": "2f213a17",
-        "ringsOfPower": "19e536da",
-        "stackedItems": "a93b8637",
+        "crests": "b8f63be2",
+        "gifts": "847c2851",
+        "itemsAgainstTraits": "7d1b6b74",
+        "mirrors": "24cda17f",
+        "monsters": "90aa620",
+        "oneRing": "279383cc",
+        "ringsOfPower": "f827d864",
+        "stackedItems": "3474ea66",
       }
     `);
   });
@@ -165,9 +168,9 @@ describe('golden hashes', () => {
     });
     expect(games).toMatchInlineSnapshot(`
       [
-        "16a781db",
-        "dfe3d33c",
-        "c5a21576",
+        "378fa33d",
+        "6d3e06d7",
+        "ca1a4238",
       ]
     `);
   });

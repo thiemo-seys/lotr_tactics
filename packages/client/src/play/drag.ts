@@ -11,6 +11,7 @@
 // drawn above the finger; a second finger instead hands the touch to the camera.
 
 import { placeOf, unitAt, type Action, type ItemId, type OwnedUnit, type Place } from '@lotr-tactics/sim';
+import { isCaptain } from '../captain-file.js';
 import type { PlayFlow } from '../flow.js';
 import { combinesInto } from '../items.js';
 import { placeAtPoint } from '../layout.js';
@@ -254,6 +255,7 @@ export class DragAndDrop {
     this.scene.cameraControls = true;
     this.scene.markPlace(null);
     this.scene.markUnit(null);
+    this.scene.markFile(null);
     this.sale = null;
     this.offerSale(false);
     this.shop.markItem(null);
@@ -314,12 +316,15 @@ export class DragAndDrop {
     this.offerSale(overShop);
     if (overShop) {
       this.scene.markPlace(null);
+      this.scene.markFile(null);
       show(this.hint, false);
       return;
     }
     const to = point === null ? null : placeAtPoint(point);
     const result = to === null ? null : this.flow.check({ type: 'move', from: this.unit.from, to });
     this.scene.markPlace(to, result?.ok ?? true);
+    // A Captain dragged over the board lights the file it would lead (viewer-spec section 5, The Captain's file).
+    this.scene.markFile(to !== null && !('bench' in to) && isCaptain(this.unit.unit.unitId) ? to : null);
     this.showHint(result !== null && !result.ok ? result.reason : null, x, y);
   }
 

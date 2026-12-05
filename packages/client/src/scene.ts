@@ -12,6 +12,7 @@ import {
   boardPlace,
   fromPlacement,
   toOffset,
+  type BoardPlace,
   type ItemId,
   type OwnedUnit,
   type Place,
@@ -24,7 +25,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DObject, CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
 import { loadArena } from './arena.js';
 import { CLIPS, fightFacing, fightPoseInto, labelLift, newPose, planningPoseInto, sinkDelay, type ClipLengths, type ClipSet, type PoseBuffer } from './animation.js';
-import { benchToWorld, hexToWorld, type Point } from './layout.js';
+import { benchToWorld, hexToWorld, placeAtPoint, type Point } from './layout.js';
+import { fileOf, isCaptain } from './captain-file.js';
 import { ModelSwaps, Redraws } from './drawing.js';
 import type { PlanningRing } from './flow.js';
 import { copyModel, firstModelsSettled, loadModels, modelShader, modelShaders, modelsLoaded, shaderSample, type BowShot, type ModelCopy, type ModelShader, type Muzzle, type Shell } from './models.js';
@@ -40,7 +42,7 @@ import { stoneTiles } from './tiles.js';
 import { LABEL, LARGE_PAWN_SCALE, MINOR_PAWN_SCALE } from './stars.js';
 import { StarUps, drawnStar, newStarUpFrame, starUpInto, type PlayerUnits, type StarUp } from './starup.js';
 import { FloatView } from './ui/float.js';
-import { UnitLabel } from './ui/labels.js';
+import { UnitLabel, type LabelMarks } from './ui/labels.js';
 import { isLarge, modelStar } from './units.js';
 
 /**
@@ -388,6 +390,8 @@ export class FightScene {
   /** Where a unit, text or ring is drawn, and a unit's lunge, written afresh for each likewise. */
   private readonly at: MutablePoint = { x: 0, z: 0 };
   private readonly lunge: MutablePoint = { x: 0, z: 0 };
+  /** What a fighting unit's label marks, written afresh for each likewise. */
+  private readonly marks: LabelMarks = { prey: null, shrugs: 0, istari: 0, rohan: 0 };
   private readonly reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   /** Where a dragged unit or item would go while planning. */
   private readonly marker = new THREE.Group();
@@ -397,6 +401,14 @@ export class FightScene {
   private readonly tileMarker = new THREE.Group();
   /** The planning unit whose label is marked as where a dragged item would go. */
   private marked: number | null = null;
+  /**
+   * The board places whose Captain's file lights (section 5, The Captain's file): a dragged Captain's,
+   * which comes first, and the one under the pointer or whose card shows. Null for none.
+   */
+  private readonly fileFrom: { drag: BoardPlace | null; point: BoardPlace | null } = { drag: null, point: null };
+  /** The centres of the lit file's hexes, worked out when it changes. */
+  private filePoints: Point[] = [];
+  private fileKey = '';
   private readonly ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
   /** The note over the bench that says it is full, shown for a moment by its CSS. */
   private readonly benchNote = document.createElement('div');
@@ -720,6 +732,44 @@ export class FightScene {
     this.markerFill.color.setHex(colour);
   }
 
+  /**
+   * Lights the file of a dragged Captain over a board place (section 5, The Captain's file), or with
+   * null, stops; the drag's file comes before the pointer's.
+   */
+  markFile(place: BoardPlace | null): void {
+    this.fileFrom.drag = place;
+    this.showFile();
+  }
+
+  /**
+   * Lights the file of the planning Captain whose label `label` is, such as the one whose card shows,
+   * if it stands on the board; with null, or anything else, the pointer's file goes.
+   */
+  markFileOf(label: Element | null): void {
+    let place: BoardPlace | null = null;
+    if (label !== null && this.playback === null) {
+      for (const view of this.planning.values()) {
+        if (view.overlay.element !== label || !isCaptain(view.unitId)) continue;
+        this.at.x = view.group.position.x;
+        this.at.z = view.group.position.z;
+        const at = placeAtPoint(this.at);
+        if (at !== null && !('bench' in at)) place = at;
+        break;
+      }
+    }
+    this.fileFrom.point = place;
+    this.showFile();
+  }
+
+  private showFile(): void {
+    const place = this.playback === null ? (this.fileFrom.drag ?? this.fileFrom.point) : null;
+    const key = place === null ? '' : `${place.col},${place.row}`;
+    if (key === this.fileKey) return;
+    this.fileKey = key;
+    this.filePoints = place === null ? [] : fileOf(place).map((p) => hexToWorld(fromPlacement('A', p)));
+    this.redraws.change();
+  }
+
   /** Marks the label of the planning unit a dragged item would go to, or none. */
   markUnit(unitId: number | null): void {
     if (unitId === this.marked) return;
@@ -932,9 +982,11 @@ export class FightScene {
     this.updatePlanning(seconds);
     const starUps = this.starUpList;
     this.starUpShown = starUps.length > 0;
-    if (fight || starUps.length > 0) {
+    const file = fight ? [] : this.filePoints;
+    if (fight || starUps.length > 0 || file.length > 0) {
       this.fx.begin(this.camera);
       if (fight) this.fx.drawFight(effects, playback, this.fxUnits);
+      this.fx.drawFile(file);
       this.fx.drawStarUps(starUps);
       this.fx.end();
     } else {
@@ -1112,7 +1164,16 @@ export class FightScene {
       view.label.position.y = labelHeight;
 
       view.label.visible = unit.alive;
-      if (unit.alive) view.overlay.update(unit, effects.drain(id));
+      if (unit.alive) {
+        // The prey's mark in the colour of the side hunting it, as drawn.
+        const marks = this.marks;
+        const hunter = effects.preyHunter(id);
+        marks.prey = hunter === null ? null : hunter === this.side ? 'A' : 'B';
+        marks.shrugs = effects.shrugsLeft(id);
+        marks.istari = effects.stacks(id, 'istari');
+        marks.rohan = effects.stacks(id, 'rohan');
+        view.overlay.update(unit, effects.drain(id), marks);
+      }
     }
   }
 

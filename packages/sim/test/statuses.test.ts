@@ -102,8 +102,8 @@ function ticksOf(events: readonly CombatEvent[], type: 'attack' | 'move', unit: 
   return ofType(events, type).flatMap((e) => (e.unit === unit ? [e.tick] : []));
 }
 
-/** Sam (A, id 0) and Gimli (B, id 1) side by side, so they only attack. */
-const DUEL = input([placed('sam', 3, 3)], [placed('gimli', 3, 3)]);
+/** Sam (A, id 0) and Uglúk (B, id 1), a 3-cost Tank (design.md section 5), side by side, so they only attack. */
+const DUEL = input([placed('sam', 3, 3)], [placed('ugluk', 3, 3)]);
 
 describe('statuses in a fight', () => {
   it('stops a stunned unit acting until the start of the stun’s expiry tick', () => {
@@ -118,6 +118,7 @@ describe('statuses in a fight', () => {
       stat: null,
       value: null,
       expiresTick: 60,
+      trait: null,
     });
     // A shorter stun changes nothing.
     const eventCount = fight.events.length;
@@ -143,7 +144,7 @@ describe('statuses in a fight', () => {
 
   it('lets a step under way finish, then holds the unit until the stun ends', () => {
     // Far apart, so both walk towards each other.
-    const fight = new Fight(input([placed('sam', 3, 0)], [placed('gimli', 3, 0)]));
+    const fight = new Fight(input([placed('sam', 3, 0)], [placed('ugluk', 3, 0)]));
     const move = ofType(fight.step(), 'move').find((e) => e.unit === 0)!;
     expect(move).toMatchObject({ tick: 1, arriveTick: 16 });
     fight.applyStatus(1, 0, { kind: 'stun', seconds: 1 });
@@ -156,15 +157,15 @@ describe('statuses in a fight', () => {
     fight.applyStatus(0, 1, { kind: 'slow', pct: 50, seconds: 3 });
     fight.applyStatus(0, 1, { kind: 'slow', pct: 25, seconds: 5 });
     expect(fight.events.at(-1)).toMatchObject({ type: 'status', status: 'slow', stat: null, value: 25, expiresTick: 150 });
-    const gimli = fight.state.units[1]!;
-    expect(gimli.stats.attackSpeed).toBe(0.3);
+    const ugluk = fight.state.units[1]!;
+    expect(ugluk.stats.attackSpeed).toBe(0.3);
 
     const events = stepTo(fight, 89);
-    expect(gimli.stats.attackSpeed).toBe(0.3);
+    expect(ugluk.stats.attackSpeed).toBe(0.3);
     stepTo(fight, 90);
-    expect(gimli.stats.attackSpeed).toBeCloseTo(0.45, 10);
+    expect(ugluk.stats.attackSpeed).toBeCloseTo(0.45, 10);
     events.push(...stepTo(fight, 200));
-    expect(gimli.stats.attackSpeed).toBe(0.6);
+    expect(ugluk.stats.attackSpeed).toBe(0.6);
     // 1 + 30 / 0.3 = 101, then 101 + 30 / 0.45 = 167.67, then 168 + 30 / 0.6 = 218.
     expect(ticksOf(events, 'attack', 1)).toEqual([1, 101, 168]);
   });
@@ -178,8 +179,8 @@ describe('statuses in a fight', () => {
       ['armor', 30, 60],
       ['magicResist', 30, 60],
     ]);
-    const gimli = fight.state.units[1]!;
-    expect([gimli.stats.armor, gimli.stats.magicResist]).toEqual([25, 35]);
+    const ugluk = fight.state.units[1]!;
+    expect([ugluk.stats.armor, ugluk.stats.magicResist]).toEqual([25, 35]);
 
     // Sam's 45 Attack Damage (63 on a crit) against Armor 25 until tick 120, then 50. He attacks on
     // 1, 51, 101 and 151, and his blows land 7 ticks later (sim-spec 9).
@@ -189,7 +190,7 @@ describe('statuses in a fight', () => {
       const expected = hit.tick < 120 ? (hit.crit ? 50 : 36) : hit.crit ? 42 : 30;
       expect(hit.amount).toBe(expected);
     }
-    expect([gimli.stats.armor, gimli.stats.magicResist]).toEqual([50, 50]);
+    expect([ugluk.stats.armor, ugluk.stats.magicResist]).toEqual([50, 50]);
   });
 
   it('adds buffs together, each ending on its own', () => {
@@ -216,7 +217,7 @@ describe('statuses in a fight', () => {
     const sam = fight.state.units[0]!;
     let shield = 100;
     let health = sam.health;
-    // Gimli attacks on 1, 51, 101 and 151; his blows land 7 ticks later (sim-spec 9).
+    // Uglúk attacks on 1, 51, 101 and 151; his blows land 7 ticks later (sim-spec 9).
     const hits = ofType(stepTo(fight, 200), 'damage').filter((e) => e.target === 0);
     expect(hits.map((h) => h.tick)).toEqual([8, 58, 108, 158]);
     for (const hit of hits) {
@@ -232,7 +233,7 @@ describe('statuses in a fight', () => {
   it('gives the defender mana from damage its shield absorbed', () => {
     const fight = new Fight(DUEL);
     fight.addShield(0, 0, 1000, 4);
-    // Gimli's blow from tick 1 lands on 8 (sim-spec 9).
+    // Uglúk's blow from tick 1 lands on 8 (sim-spec 9).
     const hit = ofType(stepTo(fight, 8), 'damage').find((e) => e.target === 0)!;
     expect(hit.tick).toBe(8);
     expect(hit.absorbed).toBe(hit.amount);
@@ -242,8 +243,8 @@ describe('statuses in a fight', () => {
   });
 
   it('makes enemies drop an untargetable unit at once and choose another target', () => {
-    // Sam (id 0) starts next to Gimli (id 1); Legolas (id 2) stands at the back.
-    const fight = new Fight(input([placed('sam', 3, 3)], [placed('gimli', 3, 3), placed('legolas', 3, 0)]));
+    // Sam (id 0) starts next to Uglúk (id 1); Legolas (id 2) stands at the back.
+    const fight = new Fight(input([placed('sam', 3, 3)], [placed('ugluk', 3, 3), placed('legolas', 3, 0)]));
     const sam = fight.state.units[0]!;
     stepTo(fight, 1);
     expect(sam.target).toBe(1);
@@ -254,7 +255,7 @@ describe('statuses in a fight', () => {
     const events = stepTo(fight, 2);
     expect(sam.target).toBe(2);
     expect(ticksOf(events, 'move', 0)).toEqual([2]);
-    // It keeps its new target after the status ends, while Gimli keeps attacking.
+    // It keeps its new target after the status ends, while Uglúk keeps attacking.
     events.push(...stepTo(fight, 60));
     expect(sam.target).toBe(2);
     expect(ofType(events, 'damage').some((e) => e.source === 0 && e.target === 1)).toBe(false);

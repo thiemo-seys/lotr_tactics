@@ -60,14 +60,24 @@ describe('wind-up and delivery', () => {
   });
 });
 
-describe('Rider charges', () => {
+describe('flank charges', () => {
   it('deal no damage from a Rider that dies before it arrives', () => {
-    // Sharku and Gamling charge next to Gimli and arrive on 15 (as in the traits tests).
-    const fight = new Fight(input([placed('sharku', 2, 0), placed('gamling', 4, 0)], [placed('gimli', 3, 3), placed('haldir', 3, 0)]));
-    const [sharku, gamling] = [unitOf(fight, 'sharku', 'A'), unitOf(fight, 'gamling', 'A')];
-    // Nothing can reach Sharku on the way, so stand in for a death.
-    Object.assign(sharku, { alive: false });
-    const charges = ofType(stepTo(fight, 15), 'damage').filter((e) => e.kind === 'trait');
-    expect(charges.map((e) => [e.tick, e.source])).toEqual([[15, gamling.id]]);
+    // As in flank-charge.test.ts: Sharku on (2, 3), with Gamling far off for the trait, charges Haldir
+    // on (2, 6) at tick 60 and arrives on (1, 5) on 70, for 100 against Armor 15: 87 (sim-spec 12.3).
+    // Everyone else is stunned until 300.
+    const charge = (dies: boolean) => {
+      const fight = new Fight(input([placed('sharku', 2, 3), placed('gamling', 6, 0)], [b('gimli', 4, 4), b('haldir', 2, 6), b('legolas', 4, 6)]));
+      const [sharku, haldir] = [unitOf(fight, 'sharku', 'A'), unitOf(fight, 'haldir', 'B')];
+      for (const unit of fight.state.units) stunUntil(fight, unit, unit === sharku ? 60 : 300);
+      const events = stepTo(fight, 60);
+      expect(dashesOf(events).map((e) => [e.unit, e.departTick, e.arriveTick])).toEqual([[sharku.id, 60, 70]]);
+      expect(sharku.target).toBe(haldir.id);
+      // Nothing can reach Sharku on the way, so stand in for a death.
+      if (dies) Object.assign(sharku, { alive: false });
+      events.push(...stepTo(fight, 75));
+      return ofType(events, 'damage').filter((e) => e.kind === 'trait').map((e) => [e.tick, e.source, e.target, e.amount]);
+    };
+    expect(charge(false)).toHaveLength(1);
+    expect(charge(true)).toEqual([]);
   });
 });

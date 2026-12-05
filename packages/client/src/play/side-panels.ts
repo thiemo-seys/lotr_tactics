@@ -6,38 +6,56 @@
 // tablets) a trait is its icon and how far it has got, a player their medallion and HP, and the
 // person's Gifts open from a button at the end of the bottom strip.
 
-import { GIFTS, TRAITS, type PlayerView } from '@lotr-tactics/sim';
+import { GIFTS, TRAITS, type OwnedUnit, type PlayerView } from '@lotr-tactics/sim';
 import { ordinal, type PlayFlow, type TrackedTeam } from '../flow.js';
 import { plural } from '../hud.js';
 import { GIFT_TIER_ICONS, TRAIT_ICONS } from '../icons.js';
 import { playerRows, type PlayerRow } from '../players.js';
 import { giftTip, textTip, traitTip } from '../tips.js';
-import { traitProgress, traitRows, traitUnits, type TraitRow } from '../traits.js';
+import { forgeProgress, traitProgress, traitRows, traitUnits, type TraitRow } from '../traits.js';
 import { traitBadge } from '../ui/chips.js';
 import { el, icon, rebuild } from '../ui/dom.js';
 import { setTip } from '../ui/tooltip.js';
 
 /** What the trait tracker last showed: a new team comes with each state from the game, and each fight. */
-let tracked: { team: TrackedTeam | null; owner: string | null } = { team: null, owner: null };
+let tracked: { team: TrackedTeam | null; owner: string | null; heat: number | null; hunt: (() => OwnedUnit | null) | null } = {
+  team: null,
+  owner: null,
+  heat: null,
+  hunt: null,
+};
 
 /**
  * The trait tracker: every trait on a board, or the person's side in a fight, active ones first.
- * `owner` names the player whose board it is when it isn't the person's own.
+ * `owner` names the player whose board it is when it isn't the person's own, and `heat` is that
+ * player's forge of Erebor's heat, which the Dwarf row shows. On another player's board in planning,
+ * `hunt` gives the person's unit their Nazgûl would hunt, for the Nazgûl trait's tooltip.
  */
-export function renderTraits(panel: HTMLElement, team: TrackedTeam, owner: string | null = null): void {
-  if (team === tracked.team && owner === tracked.owner) return;
-  tracked = { team, owner };
+export function renderTraits(
+  panel: HTMLElement,
+  team: TrackedTeam,
+  owner: string | null = null,
+  heat: number | null = null,
+  hunt: (() => OwnedUnit | null) | null = null,
+): void {
+  if (team === tracked.team && owner === tracked.owner && heat === tracked.heat) {
+    tracked.hunt = hunt;
+    return;
+  }
+  tracked = { team, owner, heat, hunt };
   const rows = traitRows(team.board, team.gifts);
   panel.setAttribute('aria-label', owner === null ? 'Traits on your board' : `Traits on ${owner}'s board`);
-  rebuild(panel, JSON.stringify([rows, owner]), () => [
+  rebuild(panel, JSON.stringify([rows, owner, heat]), () => [
     el('h3', 'side-title', icon('board'), 'Traits', owner === null ? null : el('span', 'side-owner', icon('viewer'), el('span', '', owner))),
     ...(rows.length === 0
       ? [el('p', 'side-empty', owner === null ? 'No traits yet.' : `${owner} has no units on the board.`)]
-      : rows.map((row) => traitRow(row, owner))),
+      : rows.map((row) => traitRow(row, owner, heat))),
   ]);
 }
 
-function traitRow(row: TraitRow, owner: string | null): HTMLElement {
+function traitRow(row: TraitRow, owner: string | null, heat: number | null): HTMLElement {
+  // The forge's heat, on the Dwarf row, set apart from the count.
+  const forge = forgeProgress(row.trait, heat);
   const steps = el(
     'span',
     'trait-steps',
@@ -53,12 +71,18 @@ function traitRow(row: TraitRow, owner: string | null): HTMLElement {
     el('span', 'trait-text', el('span', 'trait-name', row.name), steps),
     el('span', 'trait-count', String(row.count)),
     el('span', 'trait-progress', traitProgress(row)),
+    forge === null ? null : el('span', 'trait-heat', icon('forge'), forge),
   );
   item.tabIndex = 0;
-  item.setAttribute('aria-label', `${row.name}: ${row.count}${row.level === null ? ', not active' : `, active at ${row.breakpoints[row.level]}`}`);
+  item.setAttribute(
+    'aria-label',
+    `${row.name}: ${row.count}${row.level === null ? ', not active' : `, active at ${row.breakpoints[row.level]}`}${forge === null ? '' : `, forge heat ${forge}`}`,
+  );
   // The rows are rebuilt only when the counts change, so the trait's units are read from the board
   // and bench on screen when hovered: buying or benching a unit changes them without changing a row.
-  setTip(item, () => traitTip(row.trait, row, owner, tracked.team === null ? undefined : traitUnits(row.trait, tracked.team)));
+  // On another player's board, their active Nazgûl's tooltip names the person's unit they would hunt.
+  const hunts = () => (row.trait === 'nazgul' && row.level !== null && tracked.hunt !== null ? tracked.hunt() : undefined);
+  setTip(item, () => traitTip(row.trait, row, owner, tracked.team === null ? undefined : traitUnits(row.trait, tracked.team), hunts()));
   return item;
 }
 

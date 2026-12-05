@@ -58,13 +58,22 @@ describe('tooltips', () => {
     expect(traitTip('hobbit', { count: 1, level: null, tone: null }, null, units).units).toEqual(units);
   });
 
+  it('name the person’s unit another player’s Nazgûl would hunt, or that there is none, only when asked', () => {
+    const counted = { count: 2, level: 0, tone: 'bronze' } as const;
+    const texts = (tip: ReturnType<typeof traitTip>) => tip.body!.map((p) => ('text' in p ? p.text : ''));
+    const rule = texts(traitTip('nazgul', counted, 'Bot 3'));
+    expect(rule).toHaveLength(1);
+    expect(texts(traitTip('nazgul', counted, 'Bot 3', undefined, { unitId: 'gimli', star: 2 }))).toEqual([...rule, 'Their Nazgûl would hunt your 2★ Gimli.']);
+    expect(texts(traitTip('nazgul', counted, 'Bot 3', undefined, null))).toEqual([...rule, 'Their Nazgûl would find no prey on your board.']);
+  });
+
   it('describe units by cost, role, traits and ability, in the shop', () => {
     for (const id of Object.keys(UNITS) as UnitId[]) {
       const def = UNITS[id];
       const tip = unitTip(id);
       const card = tip.unit!;
       expect(tip.tone).toBe(`cost-${def.cost}`);
-      expect(card).toMatchObject({ portrait: id, name: def.name, role: ROLES[def.classes[0]!], star: 1, cost: def.cost, ring: null, items: [], foot: [] });
+      expect(card).toMatchObject({ portrait: id, name: def.name, role: ROLES[def.template], star: 1, cost: def.cost, ring: null, items: [], foot: [] });
       expect(card.livery).toMatch(/^#[0-9a-f]{6}$/);
       expect(card.traits.map((t) => t.trait)).toEqual([def.origin, ...def.classes]);
       expect(card.main.map((s) => s.label)).toEqual(['Health', 'Attack', 'Atk speed', 'Range']);
@@ -73,9 +82,13 @@ describe('tooltips', () => {
       expect(JSON.stringify(tip)).not.toMatch(/NaN|undefined/);
     }
     const legolas = unitTip('legolas').unit!;
-    expect(legolas.main.map((s) => s.value)).toEqual(['653', '67', '0.75', '4']);
+    expect(legolas.main.map((s) => s.value)).toEqual(['720', '74', '0.75', '4']);
     expect(legolas.ability!.mana).toEqual({ now: 0, max: 60 });
-    expect(legolas.ability!.lines[0]).toContainEqual({ value: '105', stars: ['105', '158', '236'], damage: 'physical' });
+    expect(legolas.ability!.lines[0]).toContainEqual({ value: '120', stars: ['120', '180', '270'], damage: 'physical' });
+    // The role names the unit's stat template, not its class.
+    expect(unitTip('eomer').unit!).toMatchObject({ role: 'Fighter' });
+    expect(unitTip('elrond').unit!).toMatchObject({ role: 'Support' });
+    expect(unitTip('eomer').unit!.main[3]).toEqual({ label: 'Range', value: '2', change: null });
     expect(unitTip('gimli').unit!.main[3]).toEqual({ label: 'Range', value: 'Melee', change: null });
   });
 
@@ -96,9 +109,9 @@ describe('tooltips', () => {
   it('show an owned unit at its star level with its items, and its ability at that level', () => {
     const plain = ownedUnitTip({ id: 1, unitId: 'gimli', star: 2, items: [] }).unit!;
     const base = baseStats(UNITS.gimli, 2);
-    expect(plain).toMatchObject({ name: 'Gimli', star: 2, cost: 3, role: 'Tank', ring: null, foot: [] });
+    expect(plain).toMatchObject({ name: 'Gimli', star: 2, cost: 3, role: 'Bruiser', ring: null, foot: [] });
     expect(plain.main[0]).toEqual({ label: 'Health', value: base.maxHealth.toLocaleString('en-US'), change: null });
-    expect(text(plain.ability!.lines)).toEqual(['Deals 405 physical damage to adjacent enemies.', 'Gains a 338 shield for 4s.']);
+    expect(text(plain.ability!.lines)).toEqual(['Deals 405 physical damage to adjacent enemies; each enemy it kills gives it +15% Attack Damage for the rest of the fight.']);
     expect(plain.ability!.mana).toEqual({ now: base.startMana, max: base.maxMana });
     const armed = ownedUnitTip({ id: 1, unitId: 'gimli', star: 2, items: ['mail'] }, 3).unit!;
     expect(armed.more[0]).toMatchObject({ label: 'Armor', change: 'up' });
@@ -161,12 +174,12 @@ describe('tooltips', () => {
     const slowed = fighterTip(gimli, 'Gimli', combat.events, { ...start, attackSpeed: start.attackSpeed + 0.2, armor: start.armor - 10 }).unit!;
     expect(slowed.main[1]).toMatchObject({ label: 'Atk speed', change: 'down' });
     expect(slowed.more[0]).toMatchObject({ label: 'Armor', change: 'up' });
-    // A 2★ Dáin stuns the Orcs next to him.
+    // A 2★ Gandalf stuns the Orcs round his target.
     const fight = createCombat({
       seed: 3,
       stage: 2,
       teams: {
-        A: [{ unitId: 'dain', star: 2, col: 3, row: 3, items: [] }],
+        A: [{ unitId: 'gandalf', star: 2, col: 3, row: 3, items: [] }],
         B: [
           { unitId: 'lurtz', star: 1, col: 3, row: 3, items: [] },
           { unitId: 'sharku', star: 1, col: 2, row: 3, items: [] },

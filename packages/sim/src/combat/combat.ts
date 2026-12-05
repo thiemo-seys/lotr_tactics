@@ -5,7 +5,7 @@ import { GIFTS, type GiftCombat, type GiftId } from '../data/gifts.js';
 import { MAX_ITEMS, type ItemEffect, type ItemId } from '../data/items.js';
 import { RING } from '../data/ring.js';
 import { MONSTERS, type FighterId } from '../data/monsters.js';
-import type { OriginId } from '../data/traits.js';
+import type { OriginId, TraitId } from '../data/traits.js';
 import {
   UNITS,
   type AbilityDef,
@@ -17,13 +17,26 @@ import {
   type Selector,
   type SummonId,
 } from '../data/units.js';
-import { BOARD_COLS, boardIndex, distance, hexEquals, isOnBoard, type Hex } from '../hex.js';
+import { BOARD_COLS, boardIndex, distance, hexEquals, isOnBoard, neighbours, type Hex } from '../hex.js';
 import { createRng, type Rng } from '../rng.js';
 import type { Star, Team } from '../types.js';
 import { dashHex, isHexSelector, lineDashHex, select, selectsAllies, standingOn, summonHex, type Selection } from './abilities.js';
 import { finalDamage, manaFromDamage, overtimePct, rollAttack } from './damage.js';
-import type { AimDelivery, CastAim, CombatEvent, DamageEvent, DashEvent, Outcome } from './events.js';
-import { HALF_ROWS, createSummon, createUnit, effectsOf, giftAmpPct, hasOrigin, isSummonId, isUnitId, teamSetup, type Unit } from './fighters.js';
+import type { AimDelivery, CastAim, CombatEvent, DamageEvent, DashEvent, Outcome, StatusEvent } from './events.js';
+import {
+  HALF_ROWS,
+  createSummon,
+  createUnit,
+  effectsOf,
+  giftAmpPct,
+  hasOrigin,
+  isNazgul,
+  isSummonId,
+  isUnitId,
+  preyAmong,
+  teamSetup,
+  type Unit,
+} from './fighters.js';
 import { isItemId, isRingOfPower } from './items.js';
 import { auraField, damageAmpPct, damageReductionPct, isCritImmune, isGripped, type AmpContext, type Auras } from './modifiers.js';
 import { MOVE_TICKS, planMove } from './movement.js';
@@ -105,6 +118,8 @@ export interface UnitState {
   readonly items: readonly ItemId[];
   /** The One Ring's Corruption on its bearer; null for every other unit. */
   readonly ring: number | null;
+  /** The stuns a Hobbit's stout heart can still shrug off (section 12.3); 0 for every other unit. */
+  readonly shrugs: number;
 }
 
 /** An ability effect that puts a status on a unit (section 12.1). */
@@ -143,7 +158,7 @@ const HIT_GAP_TICKS = toTicks(ABILITIES.multiHitSeconds);
 /** How long after a melee attack fires its blow lands (section 9). */
 const MELEE_HIT_TICKS = toTicks(ATTACKS.meleeHitSeconds);
 
-/** How long a Burglar or Rider stays busy after its leap or charge at combat start arrives (section 12.3). */
+/** How long a Burglar or Rider stays busy after its leap or flank charge arrives (section 12.3). */
 const DASH_RECOVERY_TICKS = toTicks(MOVEMENT.dashRecoverySeconds);
 
 /** The holder and its adjacent allies, for items at combat start (section 12.4). */
@@ -240,10 +255,18 @@ type QueueEntry =
   | { readonly kind: 'landing'; readonly dueTick: number; readonly landing: Landing }
   /** Athelas heals at the release (section 12.4). */
   | { readonly kind: 'athelas'; readonly dueTick: number; readonly caster: Unit }
+  /** Growing power at the release of an Istari's cast (section 12.3). */
+  | { readonly kind: 'growing'; readonly dueTick: number; readonly caster: Unit }
   /** Ability steps after a delay. */
   | { readonly kind: 'delayed'; readonly dueTick: number; readonly caster: Unit; readonly steps: readonly AbilityStep[] }
-  /** A Rider's charge damage, when it arrives (section 12.3). */
-  | { readonly kind: 'charge'; readonly dueTick: number; readonly source: Unit; readonly target: Unit; readonly damage: number };
+  /** A Rider's flank charge damage, when it arrives (section 12.3). */
+  | { readonly kind: 'flank'; readonly dueTick: number; readonly source: Unit; readonly target: Unit; readonly damage: number };
+
+/** The traits whose stacks a `status` event names (section 14). */
+type StackTrait = Extract<TraitId, 'rohan' | 'istari' | 'archer'>;
+
+/** A kill buff an ability's damage carries (section 10.3, `killBuff`). */
+type KillBuff = NonNullable<Extract<Effect, { kind: 'damage' }>['killBuff']>;
 
 /**
  * The fight itself. Code outside the package uses it through `createCombat`; abilities and traits
@@ -256,8 +279,10 @@ export class Fight implements Combat {
   private readonly traits: Record<Team, TraitLevels> = { A: {}, B: {} };
   /** The fight effects of each team's Gifts (section 12.5). */
   private readonly gifts: Record<Team, readonly GiftCombat[]> = { A: [], B: [] };
-  /** What each team's damage amps depend on beyond the source and the target, set at tick 0. */
+  /** What each team's damage amps depend on beyond the source and the target, set at tick 0 and when a prey changes. */
   private readonly ampContexts = {} as Record<Team, AmpContext>;
+  /** Each team's prey, while its Nazgûl trait is active and it has one (section 12.3, Hunters of the Ring). */
+  private readonly prey: Record<Team, Unit | null> = { A: null, B: null };
   /** The One Ring's Corruption while a player holds it, for the Nine; 0 otherwise. */
   private readonly oneRingCorruption: number;
   private readonly rng: Rng;
@@ -389,16 +414,14 @@ export class Fight implements Combat {
       if (eye !== null) eye.hunts = bearer;
     }
 
-    // 6–7. Burglar leaps, then Rider charges, each in action order.
+    // 6. Each team with the Nazgûl trait active marks its prey, team A's first.
+    for (const team of TEAMS) if (this.traits[team].nazgul !== undefined) this.markPrey(team);
+
+    // 7. Burglar leaps, in action order. The number for the first team is taken whether or not
+    // anyone leaps, as when the Riders charged at tick 0 too, so fights without Riders draw as before.
     const first = firstTeam(this.rng);
-    const withClass = (trait: 'burglar' | 'rider') =>
-      this.units.filter((u) => u.classes.includes(trait) && activeTrait(this.traits[u.team], trait) !== undefined);
-    for (const unit of actionOrder(withClass('burglar'), first)) this.leap(unit);
-    for (const unit of actionOrder(withClass('rider'), first)) {
-      if (this.outcome !== null) return;
-      if (unit.alive) this.charge(unit, activeTrait(this.traits[unit.team], 'rider')!.chargeDamage);
-    }
-    if (this.outcome !== null) return;
+    const burglars = this.units.filter((u) => u.classes.includes('burglar') && activeTrait(this.traits[u.team], 'burglar') !== undefined);
+    for (const unit of actionOrder(burglars, first)) this.leap(unit);
 
     // 8. Elven Rope stuns, in action order.
     for (const unit of actionOrder(this.units.filter((u) => u.alive && effectsOf(u, 'startStun').length > 0), first)) {
@@ -418,7 +441,7 @@ export class Fight implements Combat {
       }
     }
 
-    // 10. The Nazgûl slow, the Phial of Galadriel and Narya.
+    // 10. The Phial of Galadriel and Narya.
     this.updateAuras();
     this.checkWipe();
   }
@@ -430,48 +453,83 @@ export class Fight implements Combat {
   private leap(unit: Unit): void {
     const target = this.ensureTarget(unit);
     if (target === null) return;
-    const arriveTick = this.dashNow(unit, dashHex(unit.team, unit.hex, target.hex, this.isFreeFor(unit)));
+    const arriveTick = this.dashNow(unit, dashHex(unit.team, unit.hex, target.hex, this.isFreeFor(unit)), 'leap');
     unit.busyUntil = arriveTick + DASH_RECOVERY_TICKS;
   }
 
-  /**
-   * A Rider's charge at combat start: next to its target, the nearest enemy, as a Burglar leaps. If
-   * it ends next to the target, its trait damage, which can't crit or be dodged, lands when it
-   * arrives, or at once if it didn't move (section 12.3).
-   */
-  private charge(unit: Unit, damage: number): void {
-    const target = this.ensureTarget(unit);
-    if (target === null) return;
-    const arriveTick = this.dashNow(unit, dashHex(unit.team, unit.hex, target.hex, this.isFreeFor(unit)));
-    unit.busyUntil = arriveTick + DASH_RECOVERY_TICKS;
-    if (distance(unit.hex, target.hex) !== 1) return;
-    if (arriveTick === this.tick) this.dealDamage(unit, target, damage, 'physical', false, 'trait');
-    else this.queue.push({ kind: 'charge', dueTick: arriveTick, source: unit, target, damage });
+  /** Whether a Rider's flank charge is due at this act: once a fight, from tick 60, while its team's trait is active (section 12.3). */
+  private flankDue(unit: Unit): boolean {
+    const rider = activeTrait(this.traits[unit.team], 'rider');
+    return rider !== undefined && !unit.flankCharged && unit.classes.includes('rider') && this.tick >= toTicks(rider.fromSeconds);
   }
 
   /**
-   * A leap or charge at combat start, which sets off at once (section 10.4): the unit's hex becomes
-   * the destination now. Returns the tick it arrives, now if it stays put.
+   * A Rider's flank charge (section 12.3), its whole act: to the farthest enemy within reach that is
+   * targetable to it and has a free hex next to it, the prey first for a hunting Nazgûl, otherwise
+   * its current target. The enemy becomes its target, and it dashes next to it, setting off at once.
+   * If it ends next to the enemy, the trait damage, which can't crit or be dodged, lands when it
+   * arrives, or at once if it didn't move. Returns false, and does nothing, if it can't choose an
+   * enemy, so it tries again at its next act.
    */
-  private dashNow(unit: Unit, to: Hex | null): number {
+  private flankCharge(unit: Unit): boolean {
+    const rider = activeTrait(this.traits[unit.team], 'rider')!;
+    const isFree = this.isFreeFor(unit);
+    // The Rider's own hex counts as free, so an enemy next to it qualifies.
+    const hasRoom = (enemy: Unit) => neighbours(unit.team, enemy.hex).some((hex) => isOnBoard(hex) && isFree(hex));
+    const within = this.targetableEnemies(unit).filter((e) => distance(unit.hex, e.hex) <= rider.reach && hasRoom(e));
+    const prey = this.preyHuntedBy(unit);
+    const enemy =
+      (prey !== null && within.includes(prey) ? prey : null) ??
+      this.selectFor(unit, { kind: 'farthestEnemyWithin', radius: rider.reach }, unit.hex, within).units[0] ??
+      this.ensureTarget(unit);
+    if (enemy === null) return false;
+    unit.flankCharged = true;
+    unit.target = enemy.id;
+    const arriveTick = this.dashNow(unit, dashHex(unit.team, unit.hex, enemy.hex, isFree), 'flank');
+    unit.busyUntil = arriveTick + DASH_RECOVERY_TICKS;
+    if (distance(unit.hex, enemy.hex) !== 1) return true;
+    if (arriveTick === this.tick) this.dealDamage(unit, enemy, rider.chargeDamage, 'physical', false, 'trait');
+    else this.queue.push({ kind: 'flank', dueTick: arriveTick, source: unit, target: enemy, damage: rider.chargeDamage });
+    return true;
+  }
+
+  /**
+   * A leap or flank charge, which sets off at once (section 10.4): the unit's hex becomes the
+   * destination now. Returns the tick it arrives, now if it stays put.
+   */
+  private dashNow(unit: Unit, to: Hex | null, kind: 'leap' | 'flank'): number {
     if (to === null || hexEquals(to, unit.hex)) return this.tick;
     const arriveTick = this.tick + dashTicks(distance(unit.hex, to));
-    this.events.push({ type: 'dash', tick: this.tick, unit: unit.id, from: unit.hex, to, departTick: this.tick, arriveTick });
+    this.events.push({ type: 'dash', tick: this.tick, unit: unit.id, from: unit.hex, to, departTick: this.tick, arriveTick, kind });
     unit.hex = to;
     return arriveTick;
   }
 
   /**
-   * Istari mana, Ent healing, the Elven Cloak, Dragon-helm, Nenya and Vilya, and Hands of the King,
-   * on ticks 30, 60, 90, … in action order (section 6.4, step 3).
+   * A team's Nazgûl mark their prey among the other team's living non-summon units, with a `prey`
+   * event if there is one (section 12.3, Hunters of the Ring).
+   */
+  private markPrey(team: Team): void {
+    const prey = preyAmong(this.living(enemyOf(team)));
+    this.prey[team] = prey;
+    this.ampContexts[team] = { ...this.ampContexts[team], prey };
+    if (prey !== null) this.events.push({ type: 'prey', tick: this.tick, team, unit: prey.id });
+  }
+
+  /** The prey a unit hunts: its team's, if it is a Nazgûl and its team's Nazgûl trait is active. */
+  private preyHuntedBy(unit: Unit): Unit | null {
+    return isNazgul(unit) && this.traits[unit.team].nazgul !== undefined ? this.prey[unit.team] : null;
+  }
+
+  /**
+   * Ent healing, the Elven Cloak, Dragon-helm, Nenya and Vilya, and Hands of the King, on ticks 30,
+   * 60, 90, … in action order (section 6.4, step 3).
    */
   private regenerate(first: Team): void {
     for (const unit of actionOrder(this.living(), first)) {
       if (this.outcome !== null) return;
       // A Dragon-helm can kill a unit before its turn.
       if (!unit.alive) continue;
-      const istari = activeTrait(this.traits[unit.team], 'istari');
-      if (istari !== undefined && unit.origin === 'istari') this.gainMana(unit, istari.manaPerSecond);
       const ent = activeTrait(this.traits[unit.team], 'ent');
       if (ent !== undefined && unit.origin === 'ent') this.heal(unit, unit, (unit.stats.maxHealth * ent.regenPctPerSecond) / 100);
       // The unit's items act in the order it holds them, whatever their kind.
@@ -496,20 +554,18 @@ export class Fight implements Combat {
   }
 
   /**
-   * The Nazgûl slow and the Phial of Galadriel's Magic Resist reduction on enemies within reach of
-   * a living Nazgûl or Phial holder, and Narya's Attack Speed on allies within reach of a living
-   * bearer (sections 12.3, 12.4 and 12.7).
+   * The Phial of Galadriel's Magic Resist reduction on enemies within reach of a living holder, and
+   * Narya's Attack Speed on allies within reach of a living bearer (sections 12.4 and 12.7).
    */
   private updateAuras(): void {
     const living = this.living();
-    const aurasOn = auraField(living, this.traits);
+    const aurasOn = auraField(living);
     for (const unit of living) this.setAuras(unit, aurasOn(unit));
   }
 
   /** Sets the auras on a unit, and refreshes its stats if any changed. */
-  private setAuras(unit: Unit, { slowPct, shredPct, hastePct }: Auras): void {
-    if (slowPct === unit.auraSlowPct && shredPct === unit.auraShredPct && hastePct === unit.auraHastePct) return;
-    unit.auraSlowPct = slowPct;
+  private setAuras(unit: Unit, { shredPct, hastePct }: Auras): void {
+    if (shredPct === unit.auraShredPct && hastePct === unit.auraHastePct) return;
     unit.auraShredPct = shredPct;
     unit.auraHastePct = hastePct;
     this.refreshStats(unit);
@@ -522,8 +578,11 @@ export class Fight implements Combat {
     }
   }
 
-  /** A buff for the rest of the fight, from the Rohan and Archer traits (section 12.3) or an item (section 12.4). */
-  private addPermanentBuff(source: Unit, target: Unit, stat: BuffStat, amount: number): void {
+  /**
+   * A buff for the rest of the fight: a stack of the tide of battle, growing power or the Archer
+   * trait (section 12.3), named by `trait`, or from an item (section 12.4) or a kill (Gimli's tally).
+   */
+  private addPermanentBuff(source: Unit, target: Unit, stat: BuffStat, amount: number, trait: StackTrait | null = null): void {
     target.statuses.addBuff(stat, amount, Infinity);
     this.events.push({
       type: 'status',
@@ -534,6 +593,7 @@ export class Fight implements Combat {
       stat,
       value: amount,
       expiresTick: null,
+      trait,
     });
     this.refreshStats(target);
   }
@@ -541,7 +601,9 @@ export class Fight implements Combat {
   /**
    * Puts a status on a unit (section 12.1). A stun on a stun-immune unit, or a stun, stun immunity
    * or untargetable that doesn't outlast the current one, changes nothing and emits no event. A
-   * stun that takes hold in a cast's wind-up interrupts the cast (section 10.6, Interrupts).
+   * Hobbit with a shrug left shrugs off an enemy's stun instead, with a `shrug` event (section 12.3,
+   * Stout hearts). A stun that takes hold in a cast's wind-up interrupts the cast (section 10.6,
+   * Interrupts).
    */
   applyStatus(sourceId: number, targetId: number, effect: StatusEffect): void {
     const target = this.units[targetId]!;
@@ -550,35 +612,60 @@ export class Fight implements Combat {
     const crowdControl = effect.kind === 'stun' || effect.kind === 'slow';
     const seconds = crowdControl ? (effect.seconds * (100 - overtimeCrowdControlCutPct(this.tick))) / 100 : effect.seconds;
     const expiresTick = this.tick + toTicks(seconds);
-    const event = { type: 'status', tick: this.tick, source: sourceId, target: targetId, status: effect.kind, expiresTick } as const;
+    const event: Omit<StatusEvent, 'stat' | 'value'> = {
+      type: 'status',
+      tick: this.tick,
+      source: sourceId,
+      target: targetId,
+      status: effect.kind,
+      expiresTick,
+      trait: null,
+    };
     switch (effect.kind) {
       case 'stun':
       case 'stunImmune':
       case 'untargetable':
+        // Stun immunity comes first, so a stun it blocks spends no shrug.
+        if (effect.kind === 'stun' && !target.statuses.has('stunImmune') && this.shrugsOff(target, sourceId)) return;
         if (!target.statuses.extend(effect.kind, expiresTick)) return;
         this.events.push({ ...event, stat: null, value: null });
         if (effect.kind === 'stun') this.interrupt(target, sourceId);
-        // Enemies targeting it drop it, and choose again when they next act.
+        // Enemies targeting it drop it, and choose again when they next act, unless they see through it.
         if (effect.kind === 'untargetable') {
-          for (const enemy of this.living(enemyOf(target.team))) if (enemy.target === targetId) enemy.target = null;
+          for (const enemy of this.living(enemyOf(target.team))) {
+            if (enemy.target === targetId && !this.targetableTo(enemy, target)) enemy.target = null;
+          }
         }
         return;
       case 'slow':
         target.statuses.addSlow(effect.pct, expiresTick);
         this.events.push({ ...event, stat: null, value: effect.pct });
         break;
-      case 'reduce':
+      case 'reduce': {
+        const pct = effect.bonusVs !== undefined && effect.bonusVs.origins.some((o) => hasOrigin(target, o)) ? effect.bonusVs.pct : effect.pct;
         for (const stat of effect.stats) {
-          target.statuses.addReduction(stat, effect.pct, expiresTick);
-          this.events.push({ ...event, stat, value: effect.pct });
+          target.statuses.addReduction(stat, pct, expiresTick);
+          this.events.push({ ...event, stat, value: pct });
         }
         break;
+      }
       case 'buff':
         target.statuses.addBuff(effect.stat, effect.amount, expiresTick);
         this.events.push({ ...event, stat: effect.stat, value: effect.amount });
         break;
     }
     this.refreshStats(target);
+  }
+
+  /**
+   * Stout hearts (section 12.3): a Hobbit with a shrug left spends one on a stun from the enemy team,
+   * which then doesn't take hold, and emits a `shrug` event in its place. Returns whether it did.
+   */
+  private shrugsOff(target: Unit, sourceId: number): boolean {
+    if (target.shrugs <= 0 || this.units[sourceId]!.team === target.team) return false;
+    target.shrugs--;
+    this.events.push({ type: 'shrug', tick: this.tick, unit: target.id, source: sourceId, status: 'stun', left: target.shrugs });
+    return true;
   }
 
   /** Gives a unit a shield, rounded to a whole number (section 4). A shield of 0 isn't added. */
@@ -605,12 +692,11 @@ export class Fight implements Combat {
     }
   }
 
-  /** Recomputes a unit's stats after its statuses, the Nazgûl slow, the Phial's reduction or Narya on it change (section 7.4). */
+  /** Recomputes a unit's stats after its statuses, the Phial's reduction or Narya on it change (section 7.4). */
   private refreshStats(unit: Unit): void {
     unit.stats = finalStats(
       unit.base,
       combineModifiers(unit.staticBonus, unit.statuses.modifiers(), {
-        slowPct: unit.auraSlowPct,
         magicResistReductionPct: unit.auraShredPct,
         attackSpeedPct: unit.auraHastePct + overtimeAttackSpeedPct(this.tick),
       }),
@@ -619,7 +705,8 @@ export class Fight implements Combat {
 
   /**
    * Resolves everything due this tick, in creation order (section 6.4, step 2): blows and
-   * projectiles, casts' dashes, projectiles and landings, Athelas, delayed steps and Rider charges.
+   * projectiles, casts' dashes, projectiles and landings, Athelas, growing power, delayed steps and
+   * flank charges.
    */
   private resolveQueue(): void {
     while (this.outcome === null) {
@@ -636,9 +723,9 @@ export class Fight implements Combat {
   private resolve(entry: QueueEntry): void {
     switch (entry.kind) {
       case 'projectile':
-        // A projectile at a target that died or became untargetable is wasted. One whose attacker
-        // died still lands.
-        if (isTargetable(entry.target)) this.hit(entry.source, entry.target, entry.damagePct);
+        // A projectile at a target that died or became untargetable to the attacker is wasted. One
+        // whose attacker died still lands.
+        if (this.targetableTo(entry.source, entry.target)) this.hit(entry.source, entry.target, entry.damagePct);
         return;
       case 'blow':
         if (this.blowLands(entry.source, entry.target)) this.hit(entry.source, entry.target, entry.damagePct);
@@ -659,13 +746,16 @@ export class Fight implements Combat {
       case 'athelas':
         if (entry.caster.alive) this.athelas(entry.caster);
         return;
+      case 'growing':
+        if (entry.caster.alive) this.growPower(entry.caster);
+        return;
       case 'delayed':
         // Delayed steps belong to the caster's ability, so they don't happen once it has died.
         if (entry.caster.alive) this.runDelayed(entry.caster, entry.steps);
         return;
-      case 'charge':
+      case 'flank':
         // A Rider that died on the way never arrives.
-        if (entry.source.alive && isTargetable(entry.target)) {
+        if (entry.source.alive && this.targetableTo(entry.source, entry.target)) {
           this.dealDamage(entry.source, entry.target, entry.damage, 'physical', false, 'trait');
         }
         return;
@@ -674,12 +764,22 @@ export class Fight implements Combat {
 
   /**
    * Whether a melee blow lands (section 9): the attacker is alive, and the target is alive, still
-   * targetable to it and within its Range. An ally it attacks in Betrayal is always targetable to
-   * it, and so is the Ring's bearer to the Eye's Nazgûl.
+   * targetable to it and within its Range.
    */
   private blowLands(source: Unit, target: Unit): boolean {
-    if (!source.alive || !target.alive || distance(source.hex, target.hex) > source.stats.range) return false;
-    return target.team === source.team || source.hunts === target || isTargetable(target);
+    return source.alive && distance(source.hex, target.hex) <= source.stats.range && this.targetableTo(source, target);
+  }
+
+  /**
+   * Whether `unit` is targetable to `viewer` (sections 9 and 12.1): alive and not untargetable. An
+   * ally the One Ring's bearer attacks in Betrayal is always targetable to it, and the bearer is
+   * targetable, whatever makes it untargetable, to the Eye's Nazgûl and to the Nazgûl of a team whose
+   * Nazgûl trait is active (sections 12.3 and 12.6).
+   */
+  private targetableTo(viewer: Unit, unit: Unit): boolean {
+    if (!unit.alive) return false;
+    if (unit.team === viewer.team || !unit.statuses.has('untargetable')) return true;
+    return unit.ring !== null && (viewer.hunts === unit || (isNazgul(viewer) && this.traits[viewer.team].nazgul !== undefined));
   }
 
   /** A unit's action for the tick (section 6.4, step 4). */
@@ -690,6 +790,8 @@ export class Fight implements Combat {
       this.betray(unit);
       return;
     }
+    // The flank charge is the whole act, even at full mana (section 12.3).
+    if (this.flankDue(unit) && this.flankCharge(unit)) return;
     if (unit.ability !== null && unit.mana >= unit.base.maxMana) {
       this.cast(unit, unit.ability);
       return;
@@ -704,7 +806,6 @@ export class Fight implements Combat {
         unit.stats.range,
         target,
         this.targetableEnemies(unit),
-        this.living(enemyOf(unit.team)),
         this.targetingRules(unit),
         this.isFreeFor(unit),
       );
@@ -733,9 +834,9 @@ export class Fight implements Combat {
   /**
    * Casts an ability (sections 10.1 and 10.6). Mana resets to 0, and each step that isn't delayed
    * selects and locks its units or hexes now; a dash or charge chooses and claims its destination.
-   * The dash's departure, the projectiles leaving, the landings, Athelas and delayed steps go into
-   * the queue, in that order, and the caster is busy, gaining no mana, until its part is done plus
-   * the recovery, unless a stun interrupts the cast in its wind-up.
+   * The dash's departure, the projectiles leaving, the landings, Athelas, growing power and delayed
+   * steps go into the queue, in that order, and the caster is busy, gaining no mana, until its part
+   * is done plus the recovery, unless a stun interrupts the cast in its wind-up.
    */
   private cast(unit: Unit, ability: AbilityDef): void {
     unit.mana = 0;
@@ -756,6 +857,7 @@ export class Fight implements Combat {
     this.events.push(...plan.dashes);
     const entries: QueueEntry[] = [...plan.goes, ...plan.landings];
     if (effectsOf(unit, 'healOnCast').length > 0) entries.push({ kind: 'athelas', dueTick: release, caster: unit });
+    if (unit.origin === 'istari' && this.traits[unit.team].istari !== undefined) entries.push({ kind: 'growing', dueTick: release, caster: unit });
     entries.push(...delayed);
     this.queue.push(...entries);
     this.windUps.set(unit, { castTick: this.tick, release, entries: new Set(entries) });
@@ -903,7 +1005,7 @@ export class Fight implements Combat {
     if (to === null || hexEquals(to, unit.hex)) return plan.release;
     const arriveTick = plan.release + dashTicks(distance(unit.hex, to));
     unit.claim = to;
-    plan.dashes.push({ type: 'dash', tick: this.tick, unit: unit.id, from: unit.hex, to, departTick: plan.release, arriveTick });
+    plan.dashes.push({ type: 'dash', tick: this.tick, unit: unit.id, from: unit.hex, to, departTick: plan.release, arriveTick, kind: 'ability' });
     plan.goes.push({ kind: 'depart', dueTick: plan.release, unit, to });
     plan.origin = to;
     return arriveTick;
@@ -937,7 +1039,7 @@ export class Fight implements Combat {
     } else {
       targets = landing.units.filter((u) => {
         if (step.stopped.has(u)) return false;
-        const reachable = u.alive && (!step.enemy || isTargetable(u));
+        const reachable = u.alive && (!step.enemy || this.targetableTo(caster, u));
         if (!reachable) step.stopped.add(u);
         return reachable;
       });
@@ -963,6 +1065,19 @@ export class Fight implements Combat {
       if (this.outcome !== null) return;
       const ally = this.selectFor(unit, { kind: 'lowestHealthPctAllies', count: 1 }).units[0];
       if (ally !== undefined) this.heal(unit, ally, effect.amount);
+    }
+  }
+
+  /**
+   * Growing power (section 12.3): at the release of an Istari's cast that went off, every living
+   * Istari on its team, the caster included, gains Ability Power for the rest of the fight, in
+   * action-slot order.
+   */
+  private growPower(caster: Unit): void {
+    const istari = activeTrait(this.traits[caster.team], 'istari');
+    if (istari === undefined) return;
+    for (const ally of this.living(caster.team)) {
+      if (ally.origin === 'istari') this.addPermanentBuff(caster, ally, 'abilityPower', istari.abilityPowerPerCast, 'istari');
     }
   }
 
@@ -1007,12 +1122,15 @@ export class Fight implements Combat {
     }
   }
 
-  /** The units a selector picks for a unit, as for its ability, measuring from `origin` (section 10.3). */
-  private selectFor(unit: Unit, selector: Selector, origin: Hex = unit.hex): Selection<Unit> {
+  /**
+   * The units a selector picks for a unit, as for its ability, measuring from `origin` (section
+   * 10.3), among `enemies`: by default the enemies targetable to it.
+   */
+  private selectFor(unit: Unit, selector: Selector, origin: Hex = unit.hex, enemies: readonly Unit[] = this.targetableEnemies(unit)): Selection<Unit> {
     return select(selector, {
       caster: unit,
       allies: this.living(unit.team),
-      enemies: this.targetableEnemies(unit),
+      enemies,
       target: () => this.ensureTarget(unit),
       origin,
     });
@@ -1024,11 +1142,12 @@ export class Fight implements Combat {
    */
   private abilityDamage(caster: Unit, target: Unit, effect: Extract<Effect, { kind: 'damage' }>): number {
     const value = abilityValue('D', effect.pct, caster.cost, caster.star, caster.stats.abilityPower);
-    const bonusPct = effect.bonusVs !== undefined && hasOrigin(target, effect.bonusVs.origin) ? effect.bonusVs.multiplierPct : 100;
+    const { bonusVs } = effect;
+    const bonusPct = bonusVs !== undefined && bonusVs.origins.some((o) => hasOrigin(target, o)) ? bonusVs.pct : 100;
     const canCrit = effect.canCrit === true || effectsOf(caster, 'abilityCrit').length > 0;
     const crit = canCrit && rollAttack(this.rng, caster.stats.critChancePct, 0).crit && !isCritImmune(target);
     const raw = (value * bonusPct * (crit ? caster.stats.critDamagePct : 100)) / 10_000;
-    return this.dealDamage(caster, target, raw, effect.type, crit, 'ability');
+    return this.dealDamage(caster, target, raw, effect.type, crit, 'ability', effect.killBuff);
   }
 
   /** Heals a unit, rounded and capped at max Health (section 9.2). Emits nothing if no Health is restored. */
@@ -1082,7 +1201,7 @@ export class Fight implements Combat {
     const archer = activeTrait(this.traits[unit.team], 'archer');
     if (archer !== undefined && unit.classes.includes('archer') && unit.archerStacks < archer.maxStacks) {
       unit.archerStacks++;
-      this.addPermanentBuff(unit, unit, 'attackSpeedPct', archer.attackSpeedPctPerStack);
+      this.addPermanentBuff(unit, unit, 'attackSpeedPct', archer.attackSpeedPctPerStack, 'archer');
     }
     for (const state of effectsOf(unit, 'stackOnAttack')) {
       const { effect } = state;
@@ -1109,12 +1228,12 @@ export class Fight implements Combat {
   }
 
   /**
-   * Fires one basic attack at `target` (section 9): emits its `attack` event and queues its melee
-   * blow, which lands 7 ticks later, or its projectile. `damagePct` is 50 for the extra attacks of
-   * a Bow of the Galadhrim.
+   * Fires one basic attack at `target` (section 9): emits its `attack` event and queues its blow,
+   * which lands 7 ticks later, for a unit that strikes with blows whatever its Range, or its
+   * projectile. `damagePct` is 50 for the extra attacks of a Bow of the Galadhrim.
    */
   private fire(unit: Unit, target: Unit, damagePct: number): void {
-    const ranged = unit.stats.range >= 2;
+    const ranged = !unit.melee;
     const hitTick = this.tick + (ranged ? flightTicks(distance(unit.hex, target.hex)) : MELEE_HIT_TICKS);
     this.events.push({ type: 'attack', tick: this.tick, unit: unit.id, target: target.id, ranged, hitTick });
     this.queue.push({ kind: ranged ? 'projectile' : 'blow', dueTick: hitTick, source: unit, target, damagePct });
@@ -1139,8 +1258,16 @@ export class Fight implements Combat {
     }
   }
 
-  /** Runs the damage pipeline (section 9.1) and returns the final damage. */
-  private dealDamage(source: Unit, target: Unit, raw: number, damageType: DamageType, crit: boolean, kind: DamageEvent['kind']): number {
+  /** Runs the damage pipeline (section 9.1) and returns the final damage. `killBuff` is the source's if this damage kills. */
+  private dealDamage(
+    source: Unit,
+    target: Unit,
+    raw: number,
+    damageType: DamageType,
+    crit: boolean,
+    kind: DamageEvent['kind'],
+    killBuff?: KillBuff,
+  ): number {
     const amount = finalDamage(raw, damageType, target.stats, {
       ampPct: damageAmpPct(source, target, this.ampContexts[source.team]),
       overtimePct: overtimePct(this.tick),
@@ -1161,7 +1288,7 @@ export class Fight implements Combat {
       kind,
     });
     this.gainMana(target, manaFromDamage(amount));
-    if (target.health <= 0) this.kill(target, source);
+    if (target.health <= 0) this.kill(target, source, killBuff);
     else if (this.outcome === null) this.checkLowHealth(target);
     // Glamdring.
     for (const { effect } of effectsOf(source, 'healOnDamage')) {
@@ -1186,21 +1313,36 @@ export class Fight implements Combat {
     }
   }
 
-  /** The unit dies at once and frees its hex (section 9.1), then on-death traits and items run. */
-  private kill(unit: Unit, killer: Unit): void {
+  /**
+   * The unit dies at once and frees its hex (section 9.1), then the on-death hooks run: the tide of
+   * battle, Andúril, the kill buff of the ability step that killed it, and, if it was a prey and the
+   * fight isn't over, the next prey.
+   */
+  private kill(unit: Unit, killer: Unit, killBuff?: KillBuff): void {
     unit.alive = false;
     unit.health = 0;
     this.events.push({ type: 'death', tick: this.tick, unit: unit.id });
-    // Rohan: the other living Rohan units of its team gain Attack Speed for the rest of the fight.
-    const rohan = activeTrait(this.traits[unit.team], 'rohan');
-    if (rohan !== undefined && !unit.summon && unit.origin === 'rohan') {
-      for (const ally of this.living(unit.team)) {
-        if (ally.origin === 'rohan') this.addPermanentBuff(unit, ally, 'attackSpeedPct', rohan.attackSpeedPctPerDeath);
+    // The tide of battle: a non-summon falling, on either team, gives every living Rohan unit of
+    // each team with the trait Attack Speed for the rest of the fight, team A's first, each team in
+    // action-slot order. It comes even on the death that ends the fight.
+    if (!unit.summon) {
+      for (const team of TEAMS) {
+        const rohan = activeTrait(this.traits[team], 'rohan');
+        if (rohan === undefined) continue;
+        for (const ally of this.living(team)) {
+          if (ally.origin === 'rohan') this.addPermanentBuff(unit, ally, 'attackSpeedPct', rohan.attackSpeedPctPerDeath, 'rohan');
+        }
       }
     }
     // Andúril.
     for (const { effect } of effectsOf(killer, 'buffOnKill')) {
       if (killer.alive) this.addPermanentBuff(killer, killer, effect.stat, effect.amount);
+    }
+    // Gimli's tally.
+    if (killBuff !== undefined && killer.alive) this.addPermanentBuff(killer, killer, killBuff.stat, killBuff.amount);
+    // Hunters of the Ring: the next prey.
+    if (!this.wipedOut()) {
+      for (const team of TEAMS) if (this.prey[team] === unit) this.markPrey(team);
     }
     this.checkWipe();
   }
@@ -1221,20 +1363,15 @@ export class Fight implements Combat {
       return unit.hunts;
     }
     const current = unit.target === null ? null : this.units[unit.target]!;
-    if (current !== null && isTargetable(current)) return current;
-    const chosen = chooseTarget(
-      unit.team,
-      unit.hex,
-      this.targetableEnemies(unit),
-      this.living(enemyOf(unit.team)),
-      this.targetingRules(unit),
-    );
+    if (current !== null && this.targetableTo(unit, current)) return current;
+    const chosen = chooseTarget(unit.team, unit.hex, this.targetableEnemies(unit), this.targetingRules(unit));
     unit.target = chosen?.id ?? null;
     return chosen;
   }
 
+  /** A hunting Nazgûl goes for its prey, ahead of the Burglar rule (section 8). */
   private targetingRules(unit: Unit): TargetingRules {
-    return { farthest: unit.targetsFarthest, hobbitRule: this.traits[enemyOf(unit.team)].hobbit !== undefined };
+    return { farthest: unit.targetsFarthest, prey: this.preyHuntedBy(unit) };
   }
 
   /** Starts a step (section 11): the unit occupies the new hex at once and is busy until it arrives. */
@@ -1249,8 +1386,9 @@ export class Fight implements Combat {
     return this.units.filter((u) => u.alive && (team === undefined || u.team === team));
   }
 
+  /** The living enemies targetable to a unit, in id order. */
   private targetableEnemies(unit: Unit): Unit[] {
-    return this.living(enemyOf(unit.team)).filter(isTargetable);
+    return this.living(enemyOf(unit.team)).filter((u) => this.targetableTo(unit, u));
   }
 
   private addUnit(unit: Unit, owner: Unit | null = null): void {
@@ -1275,6 +1413,11 @@ export class Fight implements Combat {
     if (!aliveA || !aliveB) this.end(aliveA ? 'A' : aliveB ? 'B' : 'draw');
   }
 
+  /** Whether a team has no living units, so the fight is over or about to end. */
+  private wipedOut(): boolean {
+    return TEAMS.some((team) => !this.units.some((u) => u.alive && u.team === team));
+  }
+
   private end(outcome: Outcome): void {
     this.outcome = outcome;
     this.events.push({ type: 'end', tick: this.tick, outcome });
@@ -1294,10 +1437,6 @@ export function simulateCombat(input: CombatInput): CombatResult {
 
 function enemyOf(team: Team): Team {
   return team === 'A' ? 'B' : 'A';
-}
-
-function isTargetable(unit: Unit): boolean {
-  return unit.alive && !unit.statuses.has('untargetable');
 }
 
 function isCorruption(value: number): boolean {

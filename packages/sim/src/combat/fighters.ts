@@ -7,16 +7,18 @@ import { GIFTS, type GiftCombat, type GiftId } from '../data/gifts.js';
 import { ITEMS, type ItemEffect, type ItemId } from '../data/items.js';
 import { MONSTERS, type FighterId, type MonsterId } from '../data/monsters.js';
 import { RING } from '../data/ring.js';
+import { MELEE_TEMPLATES } from '../data/templates.js';
 import type { ClassId, OriginId } from '../data/traits.js';
 import { SUMMONS, UNITS, type AbilityDef, type Cost, type SummonId, type UnitDef, type UnitId } from '../data/units.js';
 import { BOARD_ROWS, distance, fromPlacement, type Hex } from '../hex.js';
 import type { Star, Team } from '../types.js';
 import type { PlacedUnit, UnitState } from './combat.js';
 import { itemEffects, itemModifiers } from './items.js';
+import { startingSlots } from './order.js';
 import { baseStats, combineModifiers, finalStats, monsterStats, type BaseStats, type StatModifiers } from './stats.js';
 import { Statuses } from './statuses.js';
 import { toTicks } from './time.js';
-import { traitCounts, traitLevelsOf, traitModifiers, type TraitCounts, type TraitLevels } from './traits.js';
+import { activeTrait, traitCounts, traitLevelsOf, traitModifiers, type TraitCounts, type TraitLevels } from './traits.js';
 
 /** Each team's half of the board is this many rows deep. */
 export const HALF_ROWS = BOARD_ROWS / 2;
@@ -36,6 +38,13 @@ export type Unit = { -readonly [K in Exclude<keyof UnitState, 'statuses'>]: Unit
   readonly statuses: Statuses;
   /** The unit can't act before this tick. */
   busyUntil: number;
+  /**
+   * The unit strikes with blows (section 9): a unit on a melee template whatever its Range, or a
+   * monster or summon with Range 1. Otherwise it fires projectiles.
+   */
+  readonly melee: boolean;
+  /** A Rider has made its flank charge this fight (section 12.3). */
+  flankCharged: boolean;
   /** A Burglar with its team's Burglar trait active, so it targets the farthest enemy. */
   targetsFarthest: boolean;
   /** The first tick the next basic attack can fire. Can be a fraction. */
@@ -55,17 +64,17 @@ export type Unit = { -readonly [K in Exclude<keyof UnitState, 'statuses'>]: Unit
   readonly classes: readonly ClassId[];
   /** Treebeard, Sauron and the big monsters (design.md section 4). */
   readonly large: boolean;
+  /** The unit's shop cost, which the Nazgûl's prey goes by; 0 for monsters and summons, whose cost only scales abilities (section 12.3). */
+  readonly shopCost: number;
   /** Bonuses from traits and items that hold for the whole fight (sections 12.3 and 12.4). */
   readonly staticBonus: Partial<StatModifiers>;
   /** The effects of the unit's items, in the order it holds them. */
   readonly effects: readonly ItemEffectState[];
   /** The same effects grouped by kind, each group in holding order, for `effectsOf`. */
   readonly effectsByKind: EffectsByKind;
-  /** The Nazgûl slow on this unit, updated at the start of each tick. */
-  auraSlowPct: number;
-  /** The Phial of Galadriel's Magic Resist reduction on this unit, updated with the Nazgûl slow. */
+  /** The Phial of Galadriel's Magic Resist reduction on this unit, updated at the start of each tick. */
   auraShredPct: number;
-  /** Narya's Attack Speed on this unit, updated with the Nazgûl slow. */
+  /** Narya's Attack Speed on this unit, updated with the Phial. */
   auraHastePct: number;
   /** Wears a Ring of the Nine, so it is a Nazgûl as well as its own origin (section 12.7). */
   readonly wraith: boolean;
@@ -138,8 +147,9 @@ export interface Arrival {
 
 /**
  * A starting unit or monster (section 6.2, steps 1 and 2): its stats with its static trait, item
- * and Gift bonuses, the Gondor front-row bonus and Gift mana, and on the One Ring's bearer the
- * Burden and Betrayal from its Corruption, less Sam's relief (section 12.6).
+ * and Gift bonuses, the Gondor front-row bonus and Gift mana, a Hobbit's shrugs (section 12.3,
+ * Stout hearts), and on the One Ring's bearer the Burden and Betrayal from its Corruption, less
+ * Sam's relief (section 12.6).
  */
 export function createUnit(p: PlacedUnit, { id, team, slot, stage, setup, placements }: Arrival): Unit {
   const fighter = isUnitId(p.unitId)
@@ -157,6 +167,7 @@ export function createUnit(p: PlacedUnit, { id, team, slot, stage, setup, placem
   }
   const stats = finalStats(base, staticBonus);
   const effects = itemEffects(p.items, fighter.origin).map(({ effect, pct }) => ({ effect, pct, uses: 0 }));
+  const hobbit = fighter.origin === 'hobbit' ? activeTrait(setup.traits, 'hobbit') : undefined;
   return {
     ...startOfFight(),
     id,
@@ -172,8 +183,11 @@ export function createUnit(p: PlacedUnit, { id, team, slot, stage, setup, placem
     base,
     stats,
     targetsFarthest: setup.traits.burglar !== undefined && fighter.classes.includes('burglar'),
+    melee: fighter.melee,
+    shrugs: hobbit?.shrugs ?? 0,
     ability: fighter.ability,
     cost: fighter.cost,
+    shopCost: fighter.shopCost,
     classes: fighter.classes,
     large: fighter.large,
     staticBonus,
@@ -204,8 +218,11 @@ export function createSummon(id: number, team: Team, slot: number, unitId: Summo
     base,
     stats: finalStats(base, {}),
     targetsFarthest: false,
+    melee: base.range < 2,
+    shrugs: 0,
     ability: null,
     cost: 1,
+    shopCost: 0,
     classes: [],
     large: false,
     staticBonus: {},
@@ -219,6 +236,49 @@ export function createSummon(id: number, team: Team, slot: number, unitId: Summo
   };
 }
 
+/**
+ * The prey a team's Nazgûl would hunt among `units`, the other team's units (section 12.3, Hunters
+ * of the Ring): among the living non-summon units, the One Ring's bearer; else the one holding the
+ * most items; ties to the higher shop cost, star level and max Health, then the lower action slot.
+ * Max Health doesn't change in a fight, so it is the max Health the unit started with. Null if
+ * there is none.
+ */
+export function preyAmong(units: readonly Unit[]): Unit | null {
+  let best: Unit | null = null;
+  for (const u of units) {
+    if (!u.alive || u.summon) continue;
+    if (best === null || comparePrey(u, best) < 0) best = u;
+  }
+  return best;
+}
+
+/** Negative when `a` makes the better prey. */
+function comparePrey(a: Unit, b: Unit): number {
+  const bearer = (u: Unit) => (u.ring === null ? 0 : 1);
+  return (
+    bearer(b) - bearer(a) ||
+    b.items.length - a.items.length ||
+    b.shopCost - a.shopCost ||
+    b.star - a.star ||
+    b.stats.maxHealth - a.stats.maxHealth ||
+    a.slot - b.slot
+  );
+}
+
+/**
+ * The unit the other team's Nazgûl would make their prey at tick 0 against a board (sim-spec
+ * section 14), as an index into `units`, or null if it has none. It works the units out as a fight
+ * does, with their traits, items, Gifts and any Burden, and their action slots. Monsters grow with
+ * the stage (`stage`, 1 if left out).
+ */
+export function preyOf(units: readonly PlacedUnit[], gifts: readonly GiftId[], stage = 1): number | null {
+  const setup = teamSetup(units, gifts);
+  const slots = startingSlots(units);
+  const created = units.map((p, i) => createUnit(p, { id: i, team: 'A', slot: slots[i]!, stage, setup, placements: units }));
+  const prey = preyAmong(created);
+  return prey === null ? null : prey.id;
+}
+
 /** What every unit starts a fight with, whatever it is. */
 function startOfFight() {
   return {
@@ -229,7 +289,7 @@ function startOfFight() {
     nextAttackTick: 1,
     castingUntil: 0,
     claim: null,
-    auraSlowPct: 0,
+    flankCharged: false,
     auraShredPct: 0,
     auraHastePct: 0,
     archerStacks: 0,
@@ -280,7 +340,11 @@ interface Fighter {
   readonly classes: readonly ClassId[];
   readonly ability: AbilityDef | null;
   readonly cost: Cost;
+  /** 0 for monsters. */
+  readonly shopCost: number;
   readonly large: boolean;
+  /** Strikes with blows rather than firing projectiles (section 9). */
+  readonly melee: boolean;
 }
 
 function unitFighter(def: UnitDef, star: Star, levels: TraitLevels, inFrontRow: boolean, items: readonly ItemId[]): Fighter {
@@ -291,21 +355,26 @@ function unitFighter(def: UnitDef, star: Star, levels: TraitLevels, inFrontRow: 
     classes: def.classes,
     ability: def.ability,
     cost: def.cost,
+    shopCost: def.cost,
     large: def.large === true,
+    melee: MELEE_TEMPLATES.has(def.template),
   };
 }
 
 /** Monsters have no traits (game-spec.md section 9.8). */
 function monsterFighter(id: MonsterId, stage: number): Fighter {
   const def = MONSTERS[id];
+  const base = monsterStats(def, stage);
   return {
-    base: monsterStats(def, stage),
+    base,
     staticBonus: {},
     origin: null,
     classes: [],
     ability: def.ability ?? null,
     cost: def.cost,
+    shopCost: 0,
     large: def.large === true,
+    melee: base.range < 2,
   };
 }
 

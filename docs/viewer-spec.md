@@ -50,6 +50,7 @@ packages/client/
     fights.ts      which fight in a round is the person's, which team they played, and who beat them
     boards.ts      preset, PvE round and random boards
     layout.ts      hex and bench positions, and finding the place under a point
+    captain-file.ts  which places on the half on screen a Captain's file lights in planning (section 5, The Captain's file; no Three.js, no DOM)
     playback.ts    stepping the fight, what to draw at a moment, and what each unit has done, for animation.ts (no Three.js, no DOM)
     animation.ts   which clip each unit plays at a display time, and how far into it (no Three.js, no DOM)
     effects.ts     which effects of abilities, hits and statuses are live at a display time, and how far through (section 5, Effects; no Three.js, no DOM)
@@ -487,7 +488,7 @@ In planning on the play page (`game-spec.md` section 12, Drag and drop), a Capta
 ## 6. Controls
 
 - **Fight:** team A board, team B board, seed, stage, and a New fight button.
-  - Presets: duel, tanks, archers, mixed, full, items (all 21 combined items), ring (a One Ring bearer), rings (the Three, the Seven and the Nine), stars (Frodo, Aragorn and Éomer at 1★, 2★ and 3★, for star levels on models), traits.
+  - Presets: duel, tanks, archers, mixed, full, items (all 21 combined items), ring (a One Ring bearer), rings (the Three, the Seven and the Nine), stars (Frodo, Aragorn and Éomer at 1★, 2★ and 3★, for star levels on models), rohirrim (two Hobbits with the Rohirrim: Riders, the tide of battle and two Captains; against traits with seed 2, Sam shrugs off a stun), traits.
   - PvE rounds: `pve-1-1`, `pve-1-2`, `pve-1-3`, `pve-2-7`, `pve-3-7`, `pve-4-7`, `pve-5-7` and `pve-later`, one for each round in the sim's `PVE_ROUNDS` (`data/pve.ts`, `game-spec.md` section 9.7) and built from it, so they follow the data: the round's monsters as the game places them, 1★ and without items, on its hexes in the team's own perspective, so they fit either side. The pickers list them in a group of their own, as "PvE 1-1" to "PvE later". For example `#a=full&b=pve-later` is the Balrog's round. The stage is still the one picked.
   - Random: 7 units with star levels from 1 to 3 and up to 3 random items each, placed at random on their half, from the seed and the team.
 - **Playback:**

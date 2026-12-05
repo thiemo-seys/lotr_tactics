@@ -78,12 +78,12 @@ describe('stepTowards', () => {
 });
 
 describe('planMove', () => {
-  const rules = { farthest: false, hobbitRule: false };
+  const rules = { farthest: false };
   const enemy = (name: string, hex: Hex): Candidate & { name: string } => ({ name, hex, slot: 0, origin: 'orc' });
 
   it('steps towards the target when it can', () => {
     const target = enemy('target', o(3, 7));
-    const plan = planMove('A', o(3, 3), 1, target, [target], [target], rules, freeExcept([target.hex]));
+    const plan = planMove('A', o(3, 3), 1, target, [target], rules, freeExcept([target.hex]));
     expect(plan?.target).toBe(target);
     expect(distance(plan!.step!, o(3, 3))).toBe(1);
   });
@@ -93,7 +93,7 @@ describe('planMove', () => {
     // (6, 7) only touches (6, 6) and (5, 7).
     const guards = [enemy('guard1', o(6, 6)), enemy('guard2', o(5, 7))];
     const all = [trapped, ...guards];
-    const plan = planMove('A', o(3, 3), 1, trapped, all, all, rules, freeExcept(all.map((e) => e.hex)));
+    const plan = planMove('A', o(3, 3), 1, trapped, all, rules, freeExcept(all.map((e) => e.hex)));
     expect(plan?.target.name).toBe('guard1');
     expect(plan?.step).not.toBeNull();
   });
@@ -103,14 +103,14 @@ describe('planMove', () => {
     const near = enemy('near', o(3, 4));
     const guards = [enemy('guard1', o(6, 6)), enemy('guard2', o(5, 7))];
     const all = [trapped, near, ...guards];
-    const plan = planMove('A', o(3, 3), 1, trapped, all, all, rules, freeExcept(all.map((e) => e.hex)));
+    const plan = planMove('A', o(3, 3), 1, trapped, all, rules, freeExcept(all.map((e) => e.hex)));
     expect(plan).toEqual({ target: near, step: null });
   });
 
   it('waits when it can reach no enemy', () => {
     const target = enemy('target', o(3, 7));
     // The unit at (0, 0) is boxed in by allies.
-    const plan = planMove('A', o(0, 0), 1, target, [target], [target], rules, freeExcept([o(1, 0), o(0, 1), target.hex]));
+    const plan = planMove('A', o(0, 0), 1, target, [target], rules, freeExcept([o(1, 0), o(0, 1), target.hex]));
     expect(plan).toBeNull();
   });
 });

@@ -1,12 +1,14 @@
 // The overlay above each unit (docs/viewer-spec.md section 4): a medallion with its star badge, and
 // in fights its health and mana bars in a frame of the same metal, bronze, silver or gold, with more
 // ornament at each star level; ticks for chunks of health and the shield after it; status icons; and
-// the unit's items and the One Ring. `update` runs every frame, so it only writes to the DOM when a
+// the unit's items and the One Ring; in fights the Nazgûl's mark on their prey, a Hobbit's pips for
+// the shrugs it has left, and the stacks of growing power and the tide of battle (section 4, Overlay;
+// section 5, The prey). `update` runs every frame, so it only writes to the DOM when a
 // value has changed, and allocates nothing otherwise; so does `turn`, the medallion's turn in a
 // star-up (section 4, Star-up), with the burst of rays behind it.
 
 import type { ItemId, Star, Team, UnitState } from '@lotr-tactics/sim';
-import { STATUS_ICONS } from '../icons.js';
+import { STATUS_ICONS, TRAIT_ICONS } from '../icons.js';
 import { itemChip, ringChip } from './chips.js';
 import { el, icon, starBadge } from './dom.js';
 
@@ -27,6 +29,23 @@ export interface LabelOptions {
   readonly mana: boolean;
 }
 
+/** What a fighting unit's label marks besides its bars, from effects.ts, as of the frame drawn. */
+export interface LabelMarks {
+  /** The side whose Nazgûl hunt it as their prey, as drawn (`look`: A near, B far), or null. */
+  prey: Team | null;
+  /** The shrugs a Hobbit's stout heart has left. */
+  shrugs: number;
+  /** Its stacks of growing power and of the tide of battle. */
+  istari: number;
+  rohan: number;
+}
+
+/** No marks, for a label updated without any. */
+const NO_MARKS: LabelMarks = { prey: null, shrugs: 0, istari: 0, rohan: 0 };
+
+const STACKS = ['istari', 'rohan'] as const;
+const STACK_NAMES = { istari: 'Growing power', rohan: 'The tide of battle' } as const;
+
 const STATUSES = ['stun', 'stunImmune', 'untargetable'] as const;
 const STATUS_NAMES = { stun: 'Stunned', stunImmune: "Can't be stunned", untargetable: 'Untargetable' } as const;
 
@@ -39,6 +58,14 @@ export class UnitLabel {
   private readonly drain: HTMLElement | null = null;
   private readonly manaFill: HTMLElement | null = null;
   private readonly statusIcons: HTMLElement[] = [];
+  private readonly statusRow: HTMLElement | null = null;
+  private readonly bars: HTMLElement | null = null;
+  /** The Nazgûl's mark over the label while the unit is their prey. */
+  private readonly preyMark: HTMLElement | null = null;
+  /** A Hobbit's pips under its health bar, made on its first update with a shrug left. */
+  private pips: HTMLElement[] | null = null;
+  /** The stacks' counts, each made on its first stack: its badge and its number. */
+  private readonly stackBadges: Record<(typeof STACKS)[number], { badge: HTMLElement; count: Text } | null> = { istari: null, rohan: null };
   private readonly gauge: HTMLElement;
   private readonly medal: HTMLElement | null = null;
   /** The burst of rays behind the medallion in a star-up, made on its first. */
@@ -46,7 +73,7 @@ export class UnitLabel {
   /** The star level the medallion and frame show. */
   private star: Star | null;
   /** What the DOM shows now. */
-  private shown = { health: -1, shield: -1, total: -1, mana: -1, statuses: -1, drain: -1 };
+  private shown = { health: -1, shield: -1, total: -1, mana: -1, statuses: -1, drain: -1, prey: '' as Team | '', shrugs: -1, istari: 0, rohan: 0 };
   /** The medallion's turn and size, and its rays' opacity, size and turn, as the DOM shows them. */
   private readonly turned = { turn: 0, pop: 1, rays: 0, raysScale: 1, raysTurn: 0 };
 
@@ -74,6 +101,7 @@ export class UnitLabel {
         this.manaFill = el('i', 'fill');
         bars.append(el('div', 'bar mana', this.manaFill));
       }
+      this.bars = bars;
       gauge.append(el('div', 'frame', bars));
     }
     if (gauge.childElementCount > 0) this.element.append(gauge);
@@ -87,7 +115,13 @@ export class UnitLabel {
         statuses.append(badge);
         this.statusIcons.push(badge);
       }
-      this.element.append(statuses);
+      this.statusRow = statuses;
+      const prey = el('div', 'prey', icon(TRAIT_ICONS.nazgul));
+      prey.setAttribute('role', 'img');
+      prey.setAttribute('aria-label', 'Prey of the Nazgûl');
+      prey.hidden = true;
+      this.preyMark = prey;
+      this.element.append(prey, statuses);
     }
     if (options.items.length > 0 || options.ring !== null) {
       const row = el('div', 'items');
@@ -138,8 +172,9 @@ export class UnitLabel {
    * Shows a fighting unit's health, shield, mana and statuses, and `drain`, the health it has just
    * lost that its draining chunk shows (effects.ts).
    */
-  update(unit: UnitState, drain = 0): void {
+  update(unit: UnitState, drain = 0, marks: LabelMarks = NO_MARKS): void {
     if (this.bar === null) return;
+    this.mark(marks);
     const shield = unit.statuses.shield;
     const total = Math.max(unit.stats.maxHealth, unit.health + shield);
     const shown = this.shown;
@@ -169,6 +204,56 @@ export class UnitLabel {
     if (statuses !== shown.statuses) {
       shown.statuses = statuses;
       for (let i = 0; i < STATUSES.length; i++) this.statusIcons[i]!.hidden = (statuses & (1 << i)) === 0;
+    }
+  }
+
+  /** Shows the prey's mark, a Hobbit's pips and the stacks' counts, writing only what has changed. */
+  private mark(marks: LabelMarks): void {
+    const shown = this.shown;
+    const prey = marks.prey ?? '';
+    if (prey !== shown.prey && this.preyMark !== null) {
+      shown.prey = prey;
+      this.preyMark.hidden = prey === '';
+      this.preyMark.classList.toggle('hunted-A', prey === 'A');
+      this.preyMark.classList.toggle('hunted-B', prey === 'B');
+    }
+    if (marks.shrugs !== shown.shrugs) {
+      // As many pips as it started the fight with, each going out as a shrug spends it.
+      if (this.pips === null && marks.shrugs > 0 && this.bars !== null) {
+        const row = el('div', 'pips');
+        row.setAttribute('role', 'img');
+        this.pips = [];
+        for (let i = 0; i < marks.shrugs; i++) {
+          const pip = el('i', 'pip');
+          row.append(pip);
+          this.pips.push(pip);
+        }
+        this.bars.append(row);
+      }
+      shown.shrugs = marks.shrugs;
+      if (this.pips !== null) {
+        for (let i = 0; i < this.pips.length; i++) this.pips[i]!.classList.toggle('spent', i >= marks.shrugs);
+        this.pips[0]!.parentElement!.setAttribute('aria-label', `${marks.shrugs} shrug${marks.shrugs === 1 ? '' : 's'} left`);
+      }
+    }
+    for (const trait of STACKS) {
+      const count = marks[trait];
+      if (count === shown[trait] || this.statusRow === null) continue;
+      shown[trait] = count;
+      let stack = this.stackBadges[trait];
+      if (stack === null) {
+        if (count <= 0) continue;
+        const number = document.createTextNode('');
+        const badge = el('span', `stack ${trait}`, icon(TRAIT_ICONS[trait]));
+        badge.append(number);
+        badge.setAttribute('role', 'img');
+        this.statusRow.append(badge);
+        stack = { badge, count: number };
+        this.stackBadges[trait] = stack;
+      }
+      stack.badge.hidden = count <= 0;
+      stack.count.data = String(count);
+      stack.badge.setAttribute('aria-label', `${STACK_NAMES[trait]}: ${count}`);
     }
   }
 }

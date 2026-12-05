@@ -76,7 +76,7 @@ describe('an interrupted cast', () => {
     const tick13 = stepTo(fight, 13);
     events.push(...tick13);
     expect(tick13.filter((e) => e.type !== 'damage' && e.type !== 'attack')).toEqual([
-      { type: 'status', tick: 13, source: beregond.id, target: gandalf.id, status: 'stun', stat: null, value: null, expiresTick: 43 },
+      { type: 'status', tick: 13, source: beregond.id, target: gandalf.id, status: 'stun', stat: null, value: null, expiresTick: 43, trait: null },
       { type: 'interrupt', tick: 13, unit: gandalf.id, source: beregond.id, castTick: 1 },
     ]);
     expect(gandalf.mana).toBe(gandalf.base.maxMana);
@@ -286,20 +286,23 @@ describe('not interrupted', () => {
     expect(ofType(events, 'status').filter((e) => e.target === ugluk.id).map((e) => [e.tick, e.status])).toEqual([[28, 'stunImmune']]);
   });
 
-  it('Rider charges and Burglar leaps at tick 0, by the Horn of Helm Hammerhand’s stuns', () => {
-    // Sharku and Gamling charge, and Merry and Grishnákh leap, as tick 0's Horn stuns them all.
+  it('Burglar leaps at tick 0, by the Horn of Helm Hammerhand’s stuns, and no Rider charge then', () => {
+    // Merry and Grishnákh leap as tick 0's Horn stuns them all; Sharku and Gamling, Riders, don't
+    // move at tick 0, since the flank charge comes from tick 60 (sim-spec 6.2 and 12.3).
     const fight = new Fight({
       ...input([placed('sharku', 2, 0), placed('gamling', 4, 0), placed('merry', 1, 0), placed('grishnakh', 5, 0)], [placed('gimli', 3, 3), placed('haldir', 3, 0)]),
       gifts: { A: [], B: ['horn-of-helm'] },
     });
-    const movers = ['sharku', 'gamling', 'merry', 'grishnakh'].map((id) => unitOf(fight, id as UnitId, 'A'));
+    const all = ['sharku', 'gamling', 'merry', 'grishnakh'].map((id) => unitOf(fight, id as UnitId, 'A'));
+    const burglars = all.slice(2);
     const stunned = ofType(fight.events, 'status').filter((e) => e.status === 'stun').map((e) => e.target);
-    expect(stunned).toEqual(expect.arrayContaining(movers.map((u) => u.id)));
-    expect(dashesOf(fight.events).map((d) => d.unit).sort()).toEqual(movers.map((u) => u.id).sort());
+    expect(stunned).toEqual(expect.arrayContaining(all.map((u) => u.id)));
+    expect(dashesOf(fight.events).map((d) => d.unit).sort()).toEqual(burglars.map((u) => u.id).sort());
+    for (const dash of dashesOf(fight.events)) expect(dash.kind).toBe('leap');
     const events = [...fight.events, ...stepTo(fight, 30)];
     expect(ofType(events, 'interrupt')).toEqual([]);
     for (const dash of dashesOf(fight.events)) expect(hexEquals(fight.state.units[dash.unit]!.hex, dash.to)).toBe(true);
-    expect(ofType(events, 'damage').filter((e) => e.kind === 'trait').map((e) => e.source)).toEqual(movers.slice(0, 2).map((u) => u.id));
+    expect(ofType(events, 'damage').filter((e) => e.kind === 'trait')).toEqual([]);
   });
 });
 

@@ -257,7 +257,8 @@ describe('targeting and movement', () => {
     // Ids: sam 0, legolas 1, gimli 2, saruman 3. Nobody starts in range.
     const a = [placed('sam', 3, 0), placed('legolas', 0, 0)];
     const b = [placed('gimli', 3, 0), placed('saruman', 6, 0)];
-    // Tick 0 takes the first number from the generator for its leaps and charges; tick 1 the second.
+    // Tick 0 takes the first number from the generator for its leaps and Elven Rope stuns, whether or
+    // not anyone leaps; tick 1 the second (sim-spec 6.2).
     const tick1First = (seed: number) => {
       const rng = createRng(seed);
       firstTeam(rng);
@@ -294,16 +295,17 @@ describe('targeting and movement', () => {
     }
   });
 
-  it('applies the Hobbit rule only while the defending team has the Hobbit trait', () => {
-    // Legolas is 4 hexes from both Sam and Haldir, and Sam comes first in the tie-break.
-    // Haldir stands next to Sam and is in range of Legolas, so he doesn't move away.
+  it('has no Hobbit rule: a guarded Hobbit is targeted like anyone else, with the Hobbit trait or without', () => {
+    // sim-spec 8: the old Hobbit rule is gone. Legolas on (3, 0), axial (3, 0), is 4 hexes from both
+    // Sam on board (3, 4), axial (1, 4), and Haldir on board (4, 4), axial (2, 4), and Sam comes first
+    // in the tie-break (lower column in A's perspective). Merry makes the Hobbit trait active.
     const legolas = [placed('legolas', 3, 0)];
     const withTrait = createCombat(input(legolas, [placed('sam', 3, 3), placed('haldir', 2, 3), placed('merry', 0, 0)]));
     const withoutTrait = createCombat(input(legolas, [placed('sam', 3, 3), placed('haldir', 2, 3), placed('hama', 0, 0)]));
     withTrait.step();
     withoutTrait.step();
     const targetOf = (c: typeof withTrait) => c.state.units[c.state.units[0]!.target!]!.unitId;
-    expect(targetOf(withTrait)).toBe('haldir');
+    expect(targetOf(withTrait)).toBe('sam');
     expect(targetOf(withoutTrait)).toBe('sam');
   });
 
@@ -325,18 +327,22 @@ describe('basic attacks', () => {
   }
 
   it('fires on tick 1, then every 30 / Attack Speed ticks, keeping the fraction', () => {
-    // Boromir has Attack Speed 0.7 (42.86 ticks), Gimli 0.6 (50 ticks).
+    // Boromir and Gimli are Bruisers, Attack Speed 0.65 (sim-spec 7.2): 30 / 0.65 = 46.15 ticks, up at
+    // 47.15 → 48, then 48 + 46.15 = 94.15 → 95, then 141.15 → 142 (sim-spec 9). Neither reaches its
+    // 80 max mana in four attacks, so neither casts.
     const events = run(createCombat(input([placed('boromir', 3, 3)], [placed('gimli', 3, 3)]))).events;
-    expect(attackTicks(events, 0).slice(0, 4)).toEqual([1, 44, 87, 130]);
-    expect(attackTicks(events, 1).slice(0, 4)).toEqual([1, 51, 101, 151]);
+    expect(attackTicks(events, 0).slice(0, 4)).toEqual([1, 48, 95, 142]);
+    expect(attackTicks(events, 1).slice(0, 4)).toEqual([1, 48, 95, 142]);
   });
 
   it('deals physical damage reduced by Armor, with crits', () => {
-    // Sam has 45 Attack Damage, Gimli 59 (45 × 1.3 = 58.5); Armor 40 and 50; Crit Damage 140%.
+    // Sam, a 1-cost Tank, has 45 Attack Damage and Armor 40; Gimli, a 3-cost Bruiser, 72 (55 × 1.3 =
+    // 71.5) and Armor 40 (30 + 5 × 2) (sim-spec 7.2); Crit Damage 140%. Sam: 45 × 100 / 140 = 32.1 → 32,
+    // crit 63 × 100 / 140 = 45. Gimli: 72 × 100 / 140 = 51.4 → 51, crit 100.8 × 100 / 140 = 72.
     const events = run(createCombat(DUEL)).events;
     const hits = events.flatMap((e) => (e.type === 'damage' && e.kind === 'attack' && e.tick < OVERTIME_START_TICK ? [e] : []));
     for (const hit of hits) {
-      const expected = hit.source === 0 ? (hit.crit ? 42 : 30) : hit.crit ? 59 : 42;
+      const expected = hit.source === 0 ? (hit.crit ? 45 : 32) : hit.crit ? 72 : 51;
       expect(hit).toMatchObject({ amount: expected, damageType: 'physical' });
     }
     expect(hits.some((h) => h.crit)).toBe(true);
@@ -348,12 +354,13 @@ describe('basic attacks', () => {
     const combat = createCombat(DUEL);
     combat.step();
     const [sam, gimli] = combat.state.units;
-    expect([sam!.mana, gimli!.mana]).toEqual([40, 40]);
+    // Sam, a Tank, starts on 30 mana; Gimli, a Bruiser, on 10 (sim-spec 7.2).
+    expect([sam!.mana, gimli!.mana]).toEqual([40, 20]);
     const tick8 = stepTo(combat, 8).filter((e) => e.tick === 8);
     const taken = (unit: number) => tick8.flatMap((e) => (e.type === 'damage' && e.target === unit ? [e.amount] : []));
     expect(taken(0)).toHaveLength(1);
     expect(sam!.mana).toBe(30 + 10 + manaFromDamage(taken(0)[0]!));
-    expect(gimli!.mana).toBe(30 + 10 + manaFromDamage(taken(1)[0]!));
+    expect(gimli!.mana).toBe(10 + 10 + manaFromDamage(taken(1)[0]!));
   });
 
   it('never lets mana go above max mana', () => {

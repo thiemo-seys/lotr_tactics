@@ -27,8 +27,22 @@ export const FLOATING_TEXT = { rise: 0.9, gap: 0.32 } as const;
 /** How far past the final tick display time runs, so effects can finish. */
 const AFTERGLOW_TICKS = 30;
 
-/** How far a melee attacker lunges towards its target, as a share of the distance. */
+/** How far a melee attacker lunges towards its target, as a share of the distance, at least. */
 const LUNGE_SHARE = 0.3;
+
+/** How far apart neighbouring hexes' centres are, in world units. */
+const HEX_SPACING = Math.sqrt(3);
+
+/**
+ * How far a melee lunge goes at its height, as a share of the distance `apart` from attacker to
+ * target: LUNGE_SHARE of it at a neighbour, and further for a long-melee blow at a target farther
+ * off (docs/viewer-spec.md section 5, Melee attacks), so it ends as close to the target as a blow at
+ * a neighbour does and the weapon meets it.
+ */
+export function lungeShare(apart: number): number {
+  if (apart <= HEX_SPACING) return LUNGE_SHARE;
+  return Math.max(LUNGE_SHARE, 1 - ((1 - LUNGE_SHARE) * HEX_SPACING) / apart);
+}
 
 /**
  * How long after a ranged attack its projectile leaves: the attack clip looses the shot 3 ticks in
@@ -238,7 +252,7 @@ export class Playback {
     if (progress < 0 || progress >= 1) return out;
     const from = this.positionInto(lungeFrom, unit, time);
     const to = this.positionInto(lungeTo, lunge.target, time);
-    const share = Math.sin(Math.PI * progress) * LUNGE_SHARE;
+    const share = Math.sin(Math.PI * progress) * lungeShare(Math.hypot(to.x - from.x, to.z - from.z));
     out.x = (to.x - from.x) * share;
     out.z = (to.z - from.z) * share;
     return out;

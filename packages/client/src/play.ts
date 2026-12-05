@@ -32,10 +32,11 @@ import { preloadImages } from './ui/preload.js';
 import { soundControls } from './ui/sound-panel.js';
 import { blockDisabledClicks, fillIcons, isEnabled, setEnabled, setText, show, toggle } from './ui/dom.js';
 import { fighterTip, ownedUnitTip } from './tips.js';
+import { huntedUnit } from './traits.js';
 import { tipCard } from './ui/tip-card.js';
 import { hoverUnits } from './ui/unit-hover.js';
 import { displayName } from './units.js';
-import { initTooltips, updateTip } from './ui/tooltip.js';
+import { initTooltips, tipShown, updateTip } from './ui/tooltip.js';
 import { initTouch, onTouch } from './ui/touch.js';
 import './style.css';
 
@@ -260,6 +261,8 @@ requestAnimationFrame(function frame(now) {
   for (const name of soundWatch.hear(hearing(now))) cue(name);
   sound.want(flow.show.kind);
   render(now);
+  // A Captain whose card shows, under the pointer or from a tap or long press, lights its file.
+  scene.markFileOf(tipShown());
   scene.render();
   updateTip();
   requestAnimationFrame(frame);
@@ -436,7 +439,13 @@ function render(now: number): void {
   }
   show(banner, bannerShown);
   // The board on screen, or the person's side while their fight plays.
-  if (!traitsPanel.hidden) renderTraits(traitsPanel, viewed ?? flow.trackedTeam(), viewed === null ? null : flow.seatName(viewed.seat));
+  if (!traitsPanel.hidden) {
+    // The forge's heat of the board's player: the one looked at, or the person.
+    const heat = flow.inGame ? (viewed ?? flow.shownView().me).forgeHeat : null;
+    // On another player's board, whom of the person's their Nazgûl would hunt, worked out when asked.
+    const hunt = viewed === null || !flow.canViewBoards ? null : () => huntedUnit(flow.me().board, flow.me().gifts, flow.planningRing(), flow.shownView().stage);
+    renderTraits(traitsPanel, viewed ?? flow.trackedTeam(), viewed === null ? null : flow.seatName(viewed.seat), heat, hunt);
+  }
   renderPlayers(playersPanel, flow);
 }
 

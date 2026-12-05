@@ -61,6 +61,7 @@ export function publicPlayer(p: PlayerView): PublicPlayer {
     freeRerolls: p.freeRerolls,
     recentOpponents: [...p.recentOpponents],
     placement: p.placement,
+    forgeHeat: p.forgeHeat,
   };
 }
 

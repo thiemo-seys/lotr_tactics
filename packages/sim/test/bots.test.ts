@@ -72,7 +72,7 @@ describe('bots', () => {
     }
   });
 
-  it('put Guardians at the front and Archers and Sorcerers at the back', () => {
+  it('place units by template and Range: Bruisers at the front, Fighters behind them, Archers and Casters at the back', () => {
     const { game, bots } = botsUntil(6, 2, 1, 2);
     const me = playerOf(game, 0);
     const pool = poolOf(game);
@@ -88,6 +88,37 @@ describe('bots', () => {
     expect(rowOf('aragorn')).toBe(2);
     expect(rowOf('legolas')).toBe(0);
     expect(rowOf('saruman')).toBe(0);
+  });
+
+  it('place by template and Range, not by class, and give items by template', () => {
+    // game-spec 11, Board: Tanks and Bruisers at the front, Fighters and Skirmishers behind them,
+    // Range 3 or 4 at the back. Gimli is a Bruiser (row 3); Éowyn a Fighter and a Guardian (row 2);
+    // Elrond a Support with Range 3 and Pippin an Archer with his own Range 3 (row 0) (sim-spec 7.2).
+    // None is a Captain.
+    const { game, bots } = botsUntil(6, 2, 1, 2);
+    const me = playerOf(game, 0);
+    const pool = poolOf(game);
+    me.returnEverything();
+    me.level = 4;
+    for (const [slot, id] of (['pippin', 'gimli', 'elrond', 'eowyn'] as const).entries()) {
+      pool.take(id, copiesIn(1));
+      me.bench[slot] = { id: 600 + slot, unitId: id, star: 1, items: [] };
+    }
+    // game-spec 11, Items: the Staff to the strongest Caster or Support, Elrond; the Blade to the
+    // strongest unit not on a Tank, Caster or Support template, Éowyn (cost 4, ahead of Gimli at 3);
+    // the Mail to the strongest Tank, and with none, the strongest unit in the front row, Gimli.
+    me.items.push('staff', 'blade', 'mail');
+    bots[0]!.plan(game);
+    const rowOf = (id: string) => boardRows(game, 0).find((b) => b.unit.unitId === id)?.row;
+    expect(rowOf('gimli')).toBe(3);
+    expect(rowOf('eowyn')).toBe(2);
+    expect(rowOf('elrond')).toBe(0);
+    expect(rowOf('pippin')).toBe(0);
+    const itemsOf = (id: string) => boardRows(game, 0).find((b) => b.unit.unitId === id)!.unit.items;
+    expect(itemsOf('elrond')).toEqual(['staff']);
+    expect(itemsOf('eowyn')).toEqual(['blade']);
+    expect(itemsOf('gimli')).toEqual(['mail']);
+    expect(itemsOf('pippin')).toEqual([]);
   });
 
   it('give items to their attacker, caster and tank by role', () => {

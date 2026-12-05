@@ -80,6 +80,19 @@ export const PRESETS = {
     placed('frodo', 3, 1, 2),
     placed('frodo', 4, 1, 3),
   ],
+  /**
+   * Two Hobbits, whose stout hearts shrug off stuns, with the Rohirrim: Théoden and Éomer, Riders who
+   * make the flank charge, Háma for the tide of battle, and Théoden and Aragorn as Captains.
+   */
+  rohirrim: [
+    placed('sam', 2, 3),
+    placed('hama', 3, 3),
+    placed('merry', 4, 3),
+    placed('theoden', 2, 2),
+    placed('aragorn', 3, 2),
+    placed('eomer', 4, 2),
+    placed('legolas', 3, 0),
+  ],
   traits: [
     placed('khamul', 2, 3),
     placed('eomer', 3, 3),

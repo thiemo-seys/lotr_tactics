@@ -28,20 +28,20 @@ group('event log', () => {
       ],
       [{ type: 'cast', tick: 5, unit: 0, ability: 'Loyal', releaseTick: 17, readyTick: 20, aims: [] }, '[5] Sam (A) casts Loyal'],
       [
-        { type: 'dash', tick: 5, unit: 0, from: units[0]!.hex, to: units[1]!.hex, departTick: 17, arriveTick: 37 },
+        { type: 'dash', tick: 5, unit: 0, from: units[0]!.hex, to: units[1]!.hex, departTick: 17, arriveTick: 37, kind: 'ability' },
         '[5] Sam (A) dashes to (3, 4)',
       ],
       [{ type: 'shield', tick: 5, source: 0, target: 0, amount: 150, expiresTick: 125 }, '[5] Sam (A) shields Sam (A) for 150 until tick 125'],
       [
-        { type: 'status', tick: 6, source: 1, target: 0, status: 'stun', stat: null, value: null, expiresTick: 36 },
+        { type: 'status', tick: 6, source: 1, target: 0, status: 'stun', stat: null, value: null, expiresTick: 36, trait: null },
         '[6] Sam (A) is stunned until tick 36',
       ],
       [
-        { type: 'status', tick: 7, source: 0, target: 0, status: 'buff', stat: 'attackSpeedPct', value: 10, expiresTick: null },
+        { type: 'status', tick: 7, source: 0, target: 0, status: 'buff', stat: 'attackSpeedPct', value: 10, expiresTick: null, trait: null },
         '[7] Sam (A) gains 10% Attack Speed for the rest of the fight',
       ],
       [
-        { type: 'status', tick: 8, source: 1, target: 0, status: 'reduce', stat: 'armor', value: 30, expiresTick: 128 },
+        { type: 'status', tick: 8, source: 1, target: 0, status: 'reduce', stat: 'armor', value: 30, expiresTick: 128, trait: null },
         '[8] Sam (A) loses 30% Armor until tick 128',
       ],
       [{ type: 'death', tick: 9, unit: 1 }, '[9] Sam (B) dies'],
@@ -52,14 +52,42 @@ group('event log', () => {
   });
 
   it('names an interrupted caster, its ability from the cast it interrupts, and the unit whose stun interrupted it', () => {
-    // The rings preset against the traits preset, seed 4: team A's Ringwraith casts Black Breath on 149, and team B's
-    // Gandalf stuns him on 161, interrupting it.
-    const fight = createCombat({ seed: 4, stage: 2, teams: fightBoards('rings', 'traits', 4) });
-    while (fight.tick < 161) fight.step();
+    // The items preset against the stars preset, seed 4: team B's Éomer casts Spear thrust on 139, and team A's
+    // Beregond stuns him on 149, interrupting it.
+    const fight = createCombat({ seed: 4, stage: 2, teams: fightBoards('items', 'stars', 4) });
+    while (fight.tick < 149) fight.step();
     const interrupt = fight.events.find((e) => e.type === 'interrupt')!;
-    expect(interrupt).toEqual({ type: 'interrupt', tick: 161, unit: 3, source: 13, castTick: 149 });
-    expect(describe(interrupt, fight.state.units, fight.events)).toBe("[161] Ringwraith (A)'s Black Breath is interrupted by Gandalf (B)");
+    expect(interrupt).toEqual({ type: 'interrupt', tick: 149, unit: 9, source: 2, castTick: 139 });
+    expect(describe(interrupt, fight.state.units, fight.events)).toBe("[149] Éomer (B)'s Spear thrust is interrupted by Beregond (A)");
     // Without the events, the cast it interrupts can't be named.
-    expect(describe(interrupt, fight.state.units)).toBe("[161] Ringwraith (A)'s cast is interrupted by Gandalf (B)");
+    expect(describe(interrupt, fight.state.units)).toBe("[149] Éomer (B)'s cast is interrupted by Beregond (A)");
+  });
+
+  it('names a shrugging Hobbit, the unit whose stun it shrugged off and the shrugs it has left', () => {
+    expect(describe({ type: 'shrug', tick: 40, unit: 0, source: 1, status: 'stun', left: 1 }, units)).toBe("[40] Sam (A) shrugs off Sam (B)'s stun (1 shrug left)");
+    expect(describe({ type: 'shrug', tick: 41, unit: 0, source: 1, status: 'stun', left: 0 }, units)).toBe("[41] Sam (A) shrugs off Sam (B)'s stun (0 shrugs left)");
+  });
+
+  it('names the prey and the side hunting it, a flank charge and the enemy it goes for, and a leap', () => {
+    expect(describe({ type: 'prey', tick: 0, team: 'B', unit: 0 }, units)).toBe("[0] Team B's Nazgûl hunt Sam (A)");
+    // The mixed preset against the traits preset, seed 1: team B's Sharku charges Boromir 2 seconds in.
+    const fight = createCombat({ seed: 1, stage: 2, teams: fightBoards('mixed', 'traits', 1) });
+    while (fight.tick < 60) fight.step();
+    const charge = fight.events.find((e) => e.type === 'dash' && e.kind === 'flank')!;
+    // As the log is written, on the charge's tick, the Rider's target names the enemy it goes for.
+    expect(describe(charge, fight.state.units, fight.events)).toBe('[60] Sharku (B) makes a flank charge to (3, 2) at Boromir (A)');
+    while (!fight.isOver()) fight.step();
+    // Later, the charge's damage on arrival names it.
+    expect(describe(charge, fight.state.units, fight.events)).toBe('[60] Sharku (B) makes a flank charge to (3, 2) at Boromir (A)');
+    const leap = { type: 'dash', tick: 0, unit: 0, from: units[0]!.hex, to: units[1]!.hex, departTick: 0, arriveTick: 20, kind: 'leap' } as const;
+    expect(describe(leap, units)).toBe('[0] Sam (A) leaps to (3, 4)');
+  });
+
+  it("says whose stack a trait's buff is", () => {
+    const stack = (trait: 'istari' | 'rohan', stat: 'abilityPower' | 'attackSpeedPct', value: number): CombatEvent => ({
+      type: 'status', tick: 90, source: 0, target: 0, status: 'buff', stat, value, expiresTick: null, trait,
+    });
+    expect(describe(stack('istari', 'abilityPower', 12), units)).toBe('[90] Sam (A) gains 12 Ability Power from growing power for the rest of the fight');
+    expect(describe(stack('rohan', 'attackSpeedPct', 5), units)).toBe('[90] Sam (A) gains 5% Attack Speed from the tide of battle for the rest of the fight');
   });
 });

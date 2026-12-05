@@ -16,7 +16,6 @@ import {
   teamTraitCounts,
   traitLevelsOf,
   type BaseStats,
-  type ClassId,
   type CombatEvent,
   type ComponentId,
   type Cost,
@@ -27,6 +26,7 @@ import {
   type Star,
   type Stats,
   type SummonId,
+  type TemplateId,
   type TraitHolder,
   type TraitId,
   type UnitId,
@@ -41,7 +41,7 @@ import { liveryOf } from './livery.js';
 import { meterRows } from './meter.js';
 import { ringInfo } from './ring.js';
 import { traitInfo, traitRows, type TraitTone, type TraitUnit } from './traits.js';
-import { isRosterUnit } from './units.js';
+import { displayName, isRosterUnit } from './units.js';
 
 /** What a tooltip's header shows next to its title. */
 export type TipIcon =
@@ -135,14 +135,18 @@ export function traitTip(
   counted?: { readonly count: number; readonly level: number | null; readonly tone: TraitTone | null },
   owner: string | null = null,
   units?: readonly TraitUnit[],
+  prey?: { readonly unitId: UnitId; readonly star: Star } | null,
 ): Tip {
   const info = traitInfo(trait);
+  // On another player's board with their Nazgûl active: whom of the person's they would hunt.
+  const hunt =
+    prey === undefined ? [] : [{ text: prey === null ? 'Their Nazgûl would find no prey on your board.' : `Their Nazgûl would hunt your ${prey.star}★ ${displayName(prey.unitId)}.` }];
   return {
     icon: { kind: 'trait', trait, tone: counted?.tone ?? null },
     title: info.name,
     subtitle: counted === undefined ? info.kind : `${info.kind} · ${counted.count} on ${owner === null ? 'your' : `${owner}'s`} board`,
     ...(counted === undefined || counted.tone === null ? {} : { tone: `trait-${counted.tone}` }),
-    body: info.rule === null ? [] : [{ text: info.rule }],
+    body: [...(info.rule === null ? [] : [{ text: info.rule }]), ...hunt],
     levels: info.levels.map((l, i) => ({ count: l.count, text: l.text, active: counted?.level === i })),
     ...(units === undefined || units.length === 0 ? {} : { units }),
   };
@@ -154,7 +158,7 @@ export interface UnitCard {
   readonly portrait: UnitId | null;
   readonly emblem: IconName;
   readonly name: string;
-  /** What it does in a fight, from its first class: Tank, Marksman and so on, or Monster or Summon. */
+  /** What it does in a fight, from its stat template: Tank, Bruiser and so on, or Monster or Summon. */
   readonly role: string;
   /** Null for monsters and summons. */
   readonly star: Star | null;
@@ -200,14 +204,15 @@ export interface CardAbility {
   readonly lines: readonly (readonly AbilityPart[])[];
 }
 
-/** What a unit does in a fight, by its first class. */
-export const ROLES: Readonly<Record<ClassId, string>> = {
-  guardian: 'Tank',
-  archer: 'Marksman',
-  rider: 'Cavalry',
-  burglar: 'Rogue',
-  captain: 'Commander',
-  sorcerer: 'Caster',
+/** What a unit does in a fight: its stat template's name (docs/viewer-spec.md section 4, Unit cards). */
+export const ROLES: Readonly<Record<TemplateId, string>> = {
+  tank: 'Tank',
+  bruiser: 'Bruiser',
+  fighter: 'Fighter',
+  skirmisher: 'Skirmisher',
+  archer: 'Archer',
+  caster: 'Caster',
+  support: 'Support',
 };
 
 /** The player a shop or Council card is shown to: their copies of the unit, their board and their Gifts. */
@@ -345,7 +350,7 @@ export function fighterTip(unit: UnitState, name: string, events: readonly Comba
 /** A roster unit's portrait, name, role, star level, cost and livery. */
 function rosterHead(id: UnitId, star: Star): Pick<UnitCard, 'portrait' | 'emblem' | 'name' | 'role' | 'star' | 'cost' | 'livery'> {
   const def = UNITS[id];
-  return { portrait: id, emblem: TRAIT_ICONS[def.origin], name: def.name, role: ROLES[def.classes[0]!], star, cost: def.cost, livery: hexColour(liveryOf(id)) };
+  return { portrait: id, emblem: TRAIT_ICONS[def.origin], name: def.name, role: ROLES[def.template], star, cost: def.cost, livery: hexColour(liveryOf(id)) };
 }
 
 function traitsOf(id: UnitId): TraitId[] {

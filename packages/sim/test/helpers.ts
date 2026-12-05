@@ -47,7 +47,7 @@ export const BOARDS = {
     placed('gandalf', 3, 0, 1, ['wizards-staff', 'athelas', 'sting']),
     placed('haldir', 6, 0, 1, ['blade', 'staff']),
   ],
-  /** Riders charge, Burglars leap, Nazgûl slow, an Orc grunt spawns and the Istari gain mana. */
+  /** Riders make flank charges, Burglars leap, the Nazgûl hunt their prey, an Orc grunt spawns and the Istari grow in power. */
   traits: [
     placed('khamul', 2, 3),
     placed('eomer', 3, 3),
@@ -108,6 +108,8 @@ export type TimedCast = Extract<CombatEvent, { type: 'cast' }> & {
 export type TimedDash = Extract<CombatEvent, { type: 'dash' }> & {
   readonly departTick: number;
   readonly arriveTick: number;
+  /** What the dash is: an ability's dash or charge, a Burglar's leap or a Rider's flank charge. */
+  readonly kind: 'ability' | 'leap' | 'flank';
 };
 
 /** The `cast` events, read with their timing fields. */
