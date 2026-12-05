@@ -946,5 +946,6 @@ pnpm models ruins
 - `arenas/moria.py`: a dark stone platform over a sheer drop, bridges to vast pillars, braziers and glowing silver inlay.
 - `arenas/lothlorien.py`: a glade of pale elven stone among mallorn trunks, golden leaves, elanor and niphredil, lanterns and a flet.
 - `arenas/mordor.py`: cracked black basalt, rivers of fire and glowing cracks, jagged spurs and Orc stakes, Mount Doom and Barad-dûr.
+- `arenas/mordor-fine.py` and `arenas/mordor-refined.py`: two high-poly versions of Mordor, Mordor 2 and Mordor 2b in the settings, from the Mordor study (`mordor-study/`, its designs 2 and 2b), being playtested against it, each within a budget of 250,000 triangles (`CEILING`, passed to `finish_arena()`) instead of `ARENA_BUDGET`. Each is built into a few accumulators rather than one Blender object per part, so it builds in under half a minute.
 
 Blender's −Y is the game's +Z, towards team A's back row. Keep the court round the board and the bench clear and the band round it low; `packages/client/test/arena.test.ts` checks both, and that nothing under a hex reaches its top. To judge an arena, look at it in the client (`pnpm dev`), from both sides and in planning, since the blur, grade and fog are the client's (`src/post.ts`).

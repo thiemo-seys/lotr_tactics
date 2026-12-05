@@ -47,6 +47,13 @@ beside the original for before and after:
 - Mount Doom and Barad-dûr cut to plain silhouettes (10,200 triangles to 2,600), since no camera
   sees them.
 
+## In the game
+
+Designs 2 and 2b went into the game beside today's Mordor, for playtesting to pick one of the
+three: `../arenas/mordor-fine.py` (Mordor 2 in the settings) and `../arenas/mordor-refined.py`
+(Mordor 2b), built with `finish_arena()` and a budget of 250,000 triangles. Those are now the scripts
+to change; `mordor-2.py` and `mordor-2b.py` here stay as they were picked.
+
 ## What it found
 
 - From the fight camera the gains stop at about design 2: past it the board and its floor look
