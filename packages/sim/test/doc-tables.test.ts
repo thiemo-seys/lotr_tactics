@@ -46,14 +46,14 @@ describe('generating the tables', () => {
   });
 
   it('keeps hand-written ability text and reports its numbers that differ from the data', () => {
-    const stale = text.replace('for 0.6 S each', 'for 0.7 S each');
+    const stale = text.replace('heals it for 0.8 H', 'heals it for 0.9 H');
     const result = updateDoc(design, stale);
-    expect(result.text).toContain('for 0.7 S each');
+    expect(result.text).toContain('heals it for 0.9 H');
     expect(result.problems).toHaveLength(now.problems.length + 2);
     expect(result.problems).toEqual(
       expect.arrayContaining([
-        expect.stringContaining("the ability text for Sam gives 0.7, which the data doesn't have"),
-        expect.stringContaining('the ability text for Sam leaves out 0.6 from the data'),
+        expect.stringContaining("the ability text for Sam gives 0.9, which the data doesn't have"),
+        expect.stringContaining('the ability text for Sam leaves out 0.8 from the data'),
       ]),
     );
   });

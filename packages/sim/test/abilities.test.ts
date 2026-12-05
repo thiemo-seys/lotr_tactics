@@ -389,12 +389,29 @@ describe('casting', () => {
 // on 16 and 0.6 s on 19 (sim-spec 10.6). Shields last 4 s (120 ticks) and statuses their own
 // time, counted from the tick they land.
 describe('abilities', () => {
-  it('Sam shields himself and the nearest ally', () => {
-    const c = castBy([placed('sam', 3, 3), placed('haldir', 2, 3), placed('eomer', 0, 0)], [placed('gimli', 3, 3)]);
-    expect(shields(c)).toEqual([
-      [13, c.caster.id, 150, 133],
-      [13, c.at('A', 2, 3).id, 150, 133],
+  it('Sam swaps places with the ally with the lowest Health % within 2 and heals it', () => {
+    // Release 13; Haldir is 1 hex away, so both arrive on 18 and Sam is ready on 21 (sim-spec 10.6,
+    // Swaps). Éomer is out of reach, though lower.
+    let haldir!: UnitState;
+    const c = castBy([placed('sam', 3, 3), placed('haldir', 2, 3), placed('eomer', 0, 0)], [placed('gimli', 3, 3)], {
+      until: 21,
+      ready: 21,
+      prepare: (fight, find) => {
+        haldir = find('A', 2, 3);
+        Object.assign(haldir, { health: haldir.health - 300 });
+        const eomer = find('A', 0, 0);
+        Object.assign(eomer, { health: 1 });
+      },
+    });
+    expect(ofType(c.events, 'displace')).toEqual([
+      { type: 'displace', tick: 13, unit: c.caster.id, source: c.caster.id, kind: 'swap', path: [at(3, 3), at(2, 3)], departTick: 13, arriveTick: 18 },
+      { type: 'displace', tick: 13, unit: haldir.id, source: c.caster.id, kind: 'swap', path: [at(2, 3), at(3, 3)], departTick: 13, arriveTick: 18 },
     ]);
+    // Loyal heals 0.8 H: 160 at cost 1.
+    expect(heals(c)).toEqual([[13, haldir.id, c.value('H', 80)]]);
+    expect(c.value('H', 80)).toBe(160);
+    expect(shields(c)).toEqual([]);
+    expect([c.caster.hex, haldir.hex]).toEqual([at(2, 3), at(3, 3)]);
   });
 
   it('Merry damages the target and lowers its Armor and Magic Resist', () => {
@@ -472,10 +489,25 @@ describe('abilities', () => {
     ]);
     // The dash event comes right after the cast event.
     expect(c.events[1]!.type).toBe('dash');
-    // Sneak is 1.4 D (design.md section 5): 280 at cost 1, against Haldir's Armor 15 (Archer, cost 1):
-    // 243.48 → 243.
-    expect(damages(c)).toEqual([[27, haldir.id, 243]]);
+    // Sneak is 1.2 D (design.md section 5): 240 at cost 1, against Haldir's Armor 15 (Archer, cost 1):
+    // 208.70 → 209. It leaves him at 241 of 450, not below 15%, so he isn't executed.
+    expect(damages(c)).toEqual([[27, haldir.id, 209]]);
+    expect(ofType(c.events, 'death')).toEqual([]);
     expect(c.caster.target).toBe(haldir.id);
+  });
+
+  it('Grishnákh executes the enemy his stab leaves below 15% of its max Health', () => {
+    // Haldir at 270: the 209 stab leaves 61 of 450, below 67.5, so he dies at once, with no damage
+    // event for it, and his death names Grishnákh (sim-spec 10.3, execute).
+    const c = castBy([placed('grishnakh', 3, 3)], [placed('gimli', 3, 3), placed('haldir', 3, 0), placed('eomer', 0, 0)], {
+      until: 27,
+      ready: 30,
+      prepare: (_, find) => Object.assign(find('B', 3, 0), { health: 270 }),
+    });
+    const haldir = c.fight.state.units.find((u) => u.unitId === 'haldir')!;
+    expect(damages(c)).toEqual([[27, haldir.id, 209]]);
+    expect(ofType(c.events, 'death')).toEqual([{ type: 'death', tick: 27, unit: haldir.id, executedBy: c.caster.id }]);
+    expect(haldir.alive).toBe(false);
   });
 
   it('Sharku damages and slows the target', () => {
@@ -584,14 +616,15 @@ describe('abilities', () => {
     expect(statuses(c)).toEqual(hit.map((u) => [39, u.id, 'slow', null, 25, 129]));
   });
 
-  it('Ringwraith deals magic damage and stuns the target', () => {
+  it('Ringwraith deals magic damage and silences the target', () => {
     // Release 16, and 1 hex of flight: 19. Ready on 16 + 3 = 19.
     const c = castBy([placed('ringwraith', 3, 3)], [placed('gimli', 3, 3)], { until: 19 });
     const gimli = c.at('B', 3, 3);
     // Black Breath is 1.2 D magic (design.md section 5): 300 at cost 2, against Magic Resist 40:
-    // 214.29 → 214.
+    // 214.29 → 214. The silence lasts 3 s: until 19 + 90 = 109. No stun.
     expect(damages(c)).toEqual([[19, gimli.id, 214]]);
-    expect(statuses(c)).toEqual([[19, gimli.id, 'stun', null, null, 64]]);
+    expect(statuses(c)).toEqual([[19, gimli.id, 'silence', null, null, 109]]);
+    expect(gimli.statuses.has('silence')).toBe(true);
   });
 
   it('Bilbo stuns the target, then stabs it', () => {
@@ -675,14 +708,26 @@ describe('abilities', () => {
     expect(ofType(events, 'status').filter((e) => e.target === gimli.id)).toEqual([]);
   });
 
-  it('Boromir gives allies within 2 Armor and Magic Resist, and shields himself', () => {
-    const c = castBy([placed('boromir', 3, 3), placed('haldir', 2, 3), placed('gimli', 0, 0)], [placed('eomer', 3, 3)]);
+  it('Boromir taunts enemies within 2 and gives allies within 2 Armor and Magic Resist', () => {
+    // The taunt lasts 2 s: until 13 + 60 = 73. Haldir (B) at 3 hexes isn't taunted.
+    const c = castBy(
+      [placed('boromir', 3, 3), placed('haldir', 2, 3), placed('gimli', 0, 0)],
+      [placed('eomer', 3, 3), placed('legolas', 2, 2), placed('haldir', 3, 1)],
+    );
+    const [eomer, legolas, haldirB] = [c.at('B', 3, 3), c.at('B', 2, 2), c.at('B', 3, 1)];
+    expect(distance(c.caster.hex, legolas.hex)).toBe(2);
+    expect(distance(c.caster.hex, haldirB.hex)).toBe(3);
     const buffed = [c.at('A', 2, 3), c.caster];
     expect(statuses(c)).toEqual([
+      [13, eomer.id, 'taunt', null, null, 73],
+      [13, legolas.id, 'taunt', null, null, 73],
       ...buffed.map((u) => [13, u.id, 'buff', 'armor', 25, 163]),
       ...buffed.map((u) => [13, u.id, 'buff', 'magicResist', 25, 163]),
     ]);
-    expect(shields(c)).toEqual([[13, c.caster.id, 375, 133]]);
+    expect(ofType(c.events, 'status').filter((e) => e.status === 'taunt').every((e) => e.source === c.caster.id)).toBe(true);
+    expect([eomer.taunter, legolas.taunter, haldirB.taunter]).toEqual([c.caster.id, c.caster.id, null]);
+    expect([eomer.target, legolas.target]).toEqual([c.caster.id, c.caster.id]);
+    expect(shields(c)).toEqual([]);
   });
 
   it('Éomer hits the enemies on the first 4 hexes of the line through the target', () => {
@@ -787,22 +832,29 @@ describe('abilities', () => {
     expect(statuses(c)).toEqual([]);
   });
 
-  it('Théoden rides through 3 hexes, damaging and stunning the enemies as he reaches them, and ends on the farthest free one', () => {
+  it('Théoden rides through 3 hexes, damaging the enemies as he reaches them and knocking them back, and ends on the farthest free one', () => {
     // The sim-spec 10.6 example: release 12, line hexes on 17, 22 and 27; he arrives on (2, 5), 2 hexes away,
-    // on 22, and rams Haldir on the hex past it on 27. Ready on 30.
+    // on 22, and rams Haldir on the hex past it on 27. Ready on 30. The knockback pushes away from
+    // his starting hex, (3, 3): Gimli's hex beyond, (2, 5), is the one Théoden has stood on since 12,
+    // so Gimli stays; Haldir is pushed on to (1, 7), arriving 5 ticks later. No stuns.
+    let gimli!: UnitState;
+    let haldir!: UnitState;
     const c = castBy([placed('theoden', 3, 3)], [placed('gimli', 3, 3), placed('haldir', 4, 1), placed('radagast', 2, 2)], {
       until: 27,
       ready: 30,
+      prepare: (_, find) => {
+        [gimli, haldir] = [find('B', 3, 3), find('B', 4, 1)];
+      },
     });
-    const [gimli, haldir] = [c.at('B', 3, 3), c.at('B', 4, 1)];
     expect(damages(c)).toEqual([
       [17, gimli.id, c.damage(gimli, 100)],
       [27, haldir.id, c.damage(haldir, 100)],
     ]);
-    expect(statuses(c)).toEqual([
-      [17, gimli.id, 'stun', null, null, 47],
-      [27, haldir.id, 'stun', null, null, 57],
+    expect(statuses(c)).toEqual([]);
+    expect(ofType(c.events, 'displace')).toEqual([
+      { type: 'displace', tick: 27, unit: haldir.id, source: c.caster.id, kind: 'knockback', path: [at(2, 6), at(1, 7)], departTick: 27, arriveTick: 32 },
     ]);
+    expect([gimli.hex, haldir.hex]).toEqual([at(3, 4), at(1, 7)]);
     expect(c.events[1]).toEqual({ type: 'dash', tick: 1, unit: c.caster.id, from: at(3, 3), to: at(2, 5), departTick: 12, arriveTick: 22, kind: 'ability' });
   });
 
@@ -878,26 +930,50 @@ describe('abilities', () => {
     expect(c.caster.target).toBe(gimli.id);
   });
 
-  it('Treebeard lobs a boulder at the biggest group of enemies', () => {
-    // Release 16, landing 39; the stun lasts 1.5 s.
+  it('Treebeard throws his target onto the biggest group of enemies, and strikes it and those next to where it lands', () => {
+    // His target is Gimli, next to him. Without Gimli, the three on board row 7 are the biggest
+    // group, round (3, 7); the free hex nearest it, by the section 5 order, is (3, 6). Gimli is lifted
+    // at the release, 16, and lands with the lob on 39, with Haldir on (3, 7) and Radagast on (2, 7)
+    // next to him; Éomer on (4, 7) is 2 hexes away. No stuns.
+    let gimli!: UnitState;
     const c = castBy(
       [placed('treebeard', 3, 3)],
-      [placed('gimli', 6, 3), placed('haldir', 3, 1), placed('eomer', 2, 1), placed('radagast', 3, 0)],
-      { until: 39 },
+      [placed('gimli', 3, 3), placed('eomer', 2, 0), placed('haldir', 3, 0), placed('radagast', 4, 0)],
+      { until: 39, prepare: (_, find) => (gimli = find('B', 3, 3)) },
     );
-    const hit = [c.at('B', 2, 1), c.at('B', 3, 1), c.at('B', 3, 0)];
+    const [haldir, radagast] = [c.at('B', 3, 0), c.at('B', 4, 0)];
+    expect(c.events[0]).toMatchObject({ ability: 'Hoom, hom!' });
+    const [throwAim, areaAim] = castsOf(c.events)[0]!.aims;
+    expect(throwAim).toMatchObject({ step: 0, select: 'target', side: 'enemy', delivery: 'throw', units: [{ unit: gimli.id, landTick: 39 }], hexes: [] });
+    expect(areaAim).toMatchObject({ step: 1, select: 'area', side: 'enemy', delivery: 'lob', centre: at(3, 6) });
+    expect(ofType(c.events, 'displace')).toEqual([
+      { type: 'displace', tick: 16, unit: gimli.id, source: c.caster.id, kind: 'throw', path: [at(3, 4), at(3, 6)], departTick: 16, arriveTick: 39 },
+    ]);
+    const hit = [gimli, haldir, radagast];
     expect(damages(c)).toEqual(hit.map((u) => [39, u.id, c.damage(u, 100)]));
-    expect(statuses(c)).toEqual(hit.map((u) => [39, u.id, 'stun', null, null, 84]));
+    expect(statuses(c)).toEqual([]);
+    expect(gimli.hex).toEqual(at(3, 6));
   });
 
-  it('Sauron sweeps the cone in front of him, damaging and stunning', () => {
+  it('Sauron sweeps the cone in front of him, damaging the enemies in it and knocking them back 2 hexes, the farthest first', () => {
+    // Éomer, 2 hexes away, goes first, to (1, 7); then Gimli, whose way Éomer has cleared, to
+    // (2, 6); then Haldir, straight on from his side of the cone, to (5, 6). Each arrives 10 ticks
+    // later, on 26. No stuns.
+    let units!: UnitState[];
     const c = castBy(
       [placed('sauron', 3, 3)],
       [placed('gimli', 3, 3), placed('haldir', 2, 3), placed('eomer', 4, 2), placed('radagast', 3, 1)],
+      { prepare: (_, find) => (units = [find('B', 2, 3), find('B', 3, 3), find('B', 4, 2)]) },
     );
-    const hit = [c.at('B', 2, 3), c.at('B', 3, 3), c.at('B', 4, 2)];
-    expect(damages(c)).toEqual(hit.map((u) => [16, u.id, c.damage(u, 120)]));
-    expect(statuses(c)).toEqual(hit.map((u) => [16, u.id, 'stun', null, null, 46]));
+    const [haldir, gimli, eomer] = units;
+    expect(damages(c)).toEqual([haldir, gimli, eomer].map((u) => [16, u!.id, c.damage(u!, 120)]));
+    expect(statuses(c)).toEqual([]);
+    const knockback = (u: UnitState, path: Hex[]) => ({ type: 'displace', tick: 16, unit: u.id, source: c.caster.id, kind: 'knockback', path, departTick: 16, arriveTick: 26 });
+    expect(ofType(c.events, 'displace')).toEqual([
+      knockback(eomer!, [at(2, 5), at(2, 6), at(1, 7)]),
+      knockback(gimli!, [at(3, 4), at(2, 5), at(2, 6)]),
+      knockback(haldir!, [at(4, 4), at(4, 5), at(5, 6)]),
+    ]);
   });
 
   it('has a scenario for every unit', () => {

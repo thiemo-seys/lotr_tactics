@@ -32,7 +32,7 @@ function withDeath(fight: Combat, unit: number, tick: number): Combat {
     },
     step() {
       const stepped = fight.step();
-      if (fight.tick === tick) stepped.push({ type: 'death', tick, unit });
+      if (fight.tick === tick) stepped.push({ type: 'death', tick, unit, executedBy: null });
       events.push(...stepped);
       return stepped;
     },
@@ -200,24 +200,25 @@ describe('what is drawn', () => {
   });
 
   it('never sets off a dash whose cast is interrupted, and keeps it on its hex', () => {
-    // The full preset against the items preset, seed 6: team B's Théoden (id 13) casts Forth Eorlingas! on 268, a
-    // charge from (3, 2) to (0, 2) to set off on 279; team A's Théoden stuns him on 273, interrupting it (sim-spec
-    // 10.6), until 303, when he casts it again, to set off on 314.
-    const p = new Playback(createCombat({ seed: 6, stage: 2, teams: fightBoards('full', 'items', 6) }));
+    // The rings preset against the items preset, seed 3: team B's Théoden (id 11) casts Forth Eorlingas! on 377, a
+    // charge from (3, 2) to (3, 0) to set off on 388; team A's Gandalf (id 5) stuns him on 383, interrupting it
+    // (sim-spec 10.6), until 443, when he casts it again, to set off on 454.
+    const p = new Playback(createCombat({ seed: 3, stage: 2, teams: fightBoards('rings', 'items', 3) }));
     p.playing = false;
-    while (p.combat.tick < 272) p.step();
-    expect(p.combat.state.units[13]).toMatchObject({ unitId: 'theoden', team: 'B' });
-    const dash = p.combat.events.find((e): e is DashEvent => e.type === 'dash' && e.unit === 13 && e.tick === 268)!;
-    expect(dash).toMatchObject({ from: { q: 3, r: 2 }, to: { q: 0, r: 2 }, departTick: 279, arriveTick: 294 });
+    while (p.combat.tick < 382) p.step();
+    expect(p.combat.state.units[11]).toMatchObject({ unitId: 'theoden', team: 'B' });
+    expect(p.combat.state.units[5]).toMatchObject({ unitId: 'gandalf', team: 'A' });
+    const dash = p.combat.events.find((e): e is DashEvent => e.type === 'dash' && e.unit === 11 && e.tick === 377)!;
+    expect(dash).toMatchObject({ from: { q: 3, r: 2 }, to: { q: 3, r: 0 }, departTick: 388, arriveTick: 398 });
     const from = hexToWorld(dash.from);
     // Until the interrupt it is still to set off.
-    expect(p.history(13).steps.at(-1)).toMatchObject({ tick: 279, endTick: 294, dash: true });
-    const interrupt = p.step().find((e) => e.type === 'interrupt');
-    expect(interrupt).toEqual({ type: 'interrupt', tick: 273, unit: 13, source: 4, castTick: 268 });
-    expect(p.history(13).steps.filter((s) => s.tick > 200)).toEqual([]);
-    while (p.combat.tick < 310) p.step();
-    expect(p.history(13).steps.filter((s) => s.tick > 200)).toEqual([expect.objectContaining({ tick: 314, dash: true })]);
-    for (const time of [273, 279, 285, 294, 300, 310]) expect(p.position(13, time)).toEqual(from);
+    expect(p.history(11).steps.at(-1)).toMatchObject({ tick: 388, endTick: 398, dash: true });
+    const interrupt = p.step().find((e) => e.type === 'interrupt' && e.unit === 11);
+    expect(interrupt).toEqual({ type: 'interrupt', tick: 383, unit: 11, source: 5, castTick: 377 });
+    expect(p.history(11).steps.filter((s) => s.tick > 377)).toEqual([]);
+    while (p.combat.tick < 450) p.step();
+    expect(p.history(11).steps.filter((s) => s.tick > 377)).toEqual([expect.objectContaining({ tick: 454, dash: true })]);
+    for (const time of [383, 388, 393, 398, 420, 450]) expect(p.position(11, time)).toEqual(from);
   });
 
   it('stops a unit that dies mid-step where it was when it died, so it breaks up there', () => {

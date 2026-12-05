@@ -1,4 +1,4 @@
-import type { Combat, CombatInput, PlacedUnit } from '../src/combat/combat.js';
+import type { Combat, CombatInput, Fight, PlacedUnit, StatusEffect, UnitState } from '../src/combat/combat.js';
 import type { CombatEvent } from '../src/combat/events.js';
 import type { ItemId } from '../src/data/items.js';
 import type { UnitId } from '../src/data/units.js';
@@ -89,7 +89,7 @@ export interface Aim {
   readonly step: number;
   readonly select: string;
   readonly side: 'enemy' | 'ally';
-  readonly delivery: 'strike' | 'projectile' | 'lob' | 'dash' | 'charge';
+  readonly delivery: 'strike' | 'projectile' | 'lob' | 'dash' | 'charge' | 'throw';
   readonly units: readonly AimUnit[];
   readonly hexes: readonly AimHex[];
   readonly hits: number;
@@ -132,4 +132,61 @@ export function hash(text: string): string {
 /** A hash of an event log. */
 export function hashEvents(events: readonly CombatEvent[]): string {
   return hash(JSON.stringify(events));
+}
+
+/**
+ * A `displace` event (sim-spec section 14): a knockback, swap or throw moving `unit` along `path`,
+ * in board coordinates, from `departTick` (this tick) to `arriveTick`. Read through a type of its
+ * own, so these tests compile before the event is declared.
+ */
+export interface Displace {
+  readonly type: 'displace';
+  readonly tick: number;
+  readonly unit: number;
+  readonly source: number;
+  readonly kind: 'knockback' | 'swap' | 'throw';
+  readonly path: readonly Hex[];
+  readonly departTick: number;
+  readonly arriveTick: number;
+}
+
+/** The `displace` events. */
+export function displacesOf(events: readonly CombatEvent[]): Displace[] {
+  return events.filter((e) => (e as { readonly type: string }).type === 'displace') as unknown as Displace[];
+}
+
+/** The `status` events of one kind, read as a string so that `silence` and `taunt` compile too. */
+export function statusesOf(events: readonly CombatEvent[], status: string): Extract<CombatEvent, { type: 'status' }>[] {
+  return ofType(events, 'status').filter((e) => (e.status as string) === status);
+}
+
+/** The `shrug` events, with `status` read as a string (sim-spec 14: stun, silence, taunt, knockback or throw). */
+export function shrugEventsOf(events: readonly CombatEvent[]): (Omit<Extract<CombatEvent, { type: 'shrug' }>, 'status'> & { readonly status: string })[] {
+  return ofType(events, 'shrug');
+}
+
+/** A `death` event with its `executedBy` (sim-spec 14): the caster whose execute killed it, or null. */
+export type Death = Extract<CombatEvent, { type: 'death' }> & { readonly executedBy: number | null };
+
+/** The `death` events, with `executedBy`. */
+export function deathsOf(events: readonly CombatEvent[]): Death[] {
+  return ofType(events, 'death') as Death[];
+}
+
+/** The unit's taunter while a taunt holds, null otherwise (`state.taunter`, sim-spec 12.1 and 14). */
+export function taunterOf(unit: UnitState): number | null {
+  return (unit as unknown as { readonly taunter: number | null }).taunter;
+}
+
+/** The shrugs a unit has left (`state.shrugs`, sim-spec 12.3). */
+export function shrugsLeft(unit: UnitState): number {
+  return unit.shrugs;
+}
+
+/**
+ * Puts a taunt or silence on `target` from `source`, as an ability's effect would (sim-spec 10.3
+ * and 12.1). The statuses of slice A2 aren't among `StatusEffect`'s kinds yet, hence the cast.
+ */
+export function applyControl(fight: Fight, source: UnitState, target: UnitState, kind: 'taunt' | 'silence', seconds: number): void {
+  fight.applyStatus(source.id, target.id, { kind, seconds } as unknown as StatusEffect);
 }

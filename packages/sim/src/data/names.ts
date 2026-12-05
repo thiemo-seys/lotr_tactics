@@ -49,7 +49,7 @@ export const UNIT_NAMES: { readonly [K in UnitId]: { readonly name: string; read
   gandalf: { name: 'Gandalf', ability: 'You shall not pass' },
   galadriel: { name: 'Galadriel', ability: 'Light of the Eldar' },
   'witch-king': { name: 'Witch-king', ability: 'Morgul mace' },
-  treebeard: { name: 'Treebeard', ability: 'Boulder' },
+  treebeard: { name: 'Treebeard', ability: 'Hoom, hom!' },
   sauron: { name: 'Sauron', ability: 'Sweep' },
 };
 

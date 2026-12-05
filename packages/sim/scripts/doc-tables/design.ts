@@ -49,8 +49,9 @@ const onlyUnit = (origin: OriginId) => unitsWith(origin).map((u) => u.name).join
 const TRAIT_EFFECTS: { readonly [K in TraitId]: () => string } = {
   hobbit: () =>
     `Hobbits gain ${slash(values('hobbit', (l) => l.health), '+')} Health and have **stout hearts**: each Hobbit shrugs off the first ` +
-    `${slash(values('hobbit', (l) => l.shrugs))} stuns an enemy puts on it in a fight. A shrugged stun doesn't take hold, so it ` +
-    `interrupts nothing; the rest of the ability, its damage, slows and the like, still lands`,
+    `${slash(values('hobbit', (l) => l.shrugs))} control effects an enemy puts on it in a fight. A **control effect** is a stun, ` +
+    `a silence, a taunt or a displacement (a knockback or a throw; section 7, Control effects). A shrugged effect doesn't take ` +
+    `hold, so a stun shrugged in a wind-up interrupts nothing; the rest of the ability, its damage, slows and the like, still lands`,
   elf: () => {
     const dodge = TRAITS.elf.levels.flatMap((l, i) => (l.dodgePct > 0 ? [`${l.dodgePct}% Dodge at ${TRAITS.elf.breakpoints[i]}`] : []));
     return `Elves gain ${slash(values('elf', (l) => l.attackSpeedPct), '+', '%')} Attack Speed${dodge.length > 0 ? `, plus ${and(dodge)}` : ''}`;

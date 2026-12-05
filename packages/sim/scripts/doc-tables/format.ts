@@ -94,6 +94,7 @@ const CONE_HEXES = 6;
 function selectorNumbers(select: Selector | UnitSelector): number[] {
   switch (select.kind) {
     case 'farthestEnemyWithin':
+    case 'lowestHealthPctAllyWithin':
     case 'alliesWithin':
     case 'enemiesWithin':
       return [select.radius];
@@ -101,7 +102,7 @@ function selectorNumbers(select: Selector | UnitSelector): number[] {
     case 'lowestHealthPctAllies':
       return [select.count];
     case 'area':
-      return [select.radius, ...('radius' in select.around ? [select.around.radius] : selectorNumbers(select.around))];
+      return [select.radius, ...('radius' in select.around ? [select.around.radius] : select.around.kind === 'throwLanding' ? [] : selectorNumbers(select.around))];
     case 'line':
       return select.length === 'edge' ? [] : [select.length];
     case 'cone':
@@ -161,6 +162,19 @@ export function abilityNumbers(ability: AbilityDef): { allowed: Set<number>; req
             break;
           case 'summon':
             need(effect.count);
+            break;
+          case 'taunt':
+          case 'silence':
+            need(effect.seconds);
+            break;
+          case 'knockback':
+            need(effect.hexes);
+            break;
+          case 'execute':
+            need(effect.belowPct);
+            break;
+          case 'throw':
+            allow(effect.near.radius);
             break;
           default:
             break;

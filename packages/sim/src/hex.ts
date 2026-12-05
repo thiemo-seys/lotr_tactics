@@ -192,6 +192,30 @@ export function cone(team: Team, origin: Hex, toward: Hex): Hex[] {
   ].map((hex) => perspective(team, hex));
 }
 
+/**
+ * The hexes a knockback of up to `hexes` would push a unit on `hex` through, away from `origin`
+ * (section 10.4, Knockback): `hex + k·d` for k = 1 to `hexes`, which may be off the board. The
+ * direction `d` is the neighbour direction closest to the line from `origin` through `hex`, chosen
+ * in the team's perspective by the largest `2·d.q·v.q + 2·d.r·v.r + d.q·v.r + d.r·v.q` with
+ * `v = hex − origin` (twice the dot product on the plane, in whole numbers), ties to the earlier
+ * direction. Empty if `hex` is `origin`.
+ */
+export function knockbackPath(team: Team, origin: Hex, hex: Hex, hexes: number): Hex[] {
+  const from = perspective(team, hex);
+  const v = subtract(from, perspective(team, origin));
+  if (v.q === 0 && v.r === 0) return [];
+  let best = DIRECTIONS[0]!;
+  let bestScore = -Infinity;
+  for (const d of DIRECTIONS) {
+    const score = 2 * d.q * v.q + 2 * d.r * v.r + d.q * v.r + d.r * v.q;
+    if (score > bestScore) {
+      best = d;
+      bestScore = score;
+    }
+  }
+  return Array.from({ length: hexes }, (_, k) => perspective(team, add(from, scale(best, k + 1))));
+}
+
 /** The index of the direction whose neighbour is closest to `toward`. Ties go to the earlier direction. */
 function facing(origin: Hex, toward: Hex): number {
   let best = 0;

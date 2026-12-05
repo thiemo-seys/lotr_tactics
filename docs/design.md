@@ -76,7 +76,7 @@ Each unit has one origin and one or two classes. All numbers are *(placeholder)*
 
 | Origin | Units | Breakpoints | Effect |
 |---|---|---|---|
-| Hobbit | 6 | 2/4/6 | Hobbits gain +100 / +250 / +450 Health and have **stout hearts**: each Hobbit shrugs off the first 1 / 2 / 3 stuns an enemy puts on it in a fight. A shrugged stun doesn't take hold, so it interrupts nothing; the rest of the ability, its damage, slows and the like, still lands |
+| Hobbit | 6 | 2/4/6 | Hobbits gain +100 / +250 / +450 Health and have **stout hearts**: each Hobbit shrugs off the first 1 / 2 / 3 control effects an enemy puts on it in a fight. A **control effect** is a stun, a silence, a taunt or a displacement (a knockback or a throw; section 7, Control effects). A shrugged effect doesn't take hold, so a stun shrugged in a wind-up interrupts nothing; the rest of the ability, its damage, slows and the like, still lands |
 | Elf | 4 | 2/4 | Elves gain +20% / +45% Attack Speed, plus 20% Dodge at 4 |
 | Dwarf | 3 | 2/3 | Dwarves gain +30 / +60 Armor. **The forge of Erebor:** each round your fight starts with Dwarves active, the forge gains 1 / 2 heat, which you keep for the rest of the game; every 4 heat, it makes you a random item component |
 | Gondor | 4 | 2/3 | All front-row allies gain +20 / +40 Armor and Magic Resist |
@@ -89,7 +89,7 @@ Each unit has one origin and one or two classes. All numbers are *(placeholder)*
 
 <!-- /data:origins -->
 
-- **Stout hearts:** stun immunity comes first, so a stun Miruvor blocks spends no shrug, and the shrugs wait for later stuns. Every stun counts, from abilities, items and Gifts alike (Elven Rope, the Horn of Helm Hammerhand).
+- **Stout hearts:** immunities come first, so a stun Miruvor blocks spends no shrug, and the shrugs wait for later control effects. Every control effect from an enemy counts, from abilities, items and Gifts alike (Elven Rope, the Horn of Helm Hammerhand). An ally's effect is never shrugged, so Sam's swap moves a Hobbit as it moves anyone. A knockback with no room to move the Hobbit does nothing, so it spends no shrug.
 - **Growing power:** the gain comes as the ability goes off, so an interrupted cast gives nothing (section 7, Mana and abilities). Every Istari means every living Istari on the team, the caster included.
 
 ### The forge of Erebor
@@ -133,7 +133,10 @@ Every class has members from both sides.
 
 ### Large
 
-A unit tag for Treebeard, Sauron and the big PvE enemies (Cave Troll, Watcher in the Water, Mûmak, Balrog). Large units take up one hex like every other unit. No trait reads it; a Large unit's heavy blow or throw winds up longer (section 5, Ability timing).
+A unit tag for Treebeard, Sauron and the big PvE enemies (Cave Troll, Watcher in the Water, Mûmak, Balrog). Large units take up one hex like every other unit.
+
+- **Large units can't be displaced:** knockbacks, swaps and throws leave them where they are, and the rest of the ability, its damage and the like, still lands as usual (section 7, Control effects); a Large unit Treebeard would throw stays put, and his boulder strikes where it would have landed (section 5). They can still be stunned, silenced and taunted.
+- No trait reads it; a Large unit's heavy blow or throw winds up longer (section 5, Ability timing).
 
 ---
 
@@ -147,11 +150,11 @@ A unit tag for Treebeard, Sauron and the big PvE enemies (Cave Troll, Watcher in
 
 | Unit | Origin | Class | Template | Range | Ability |
 |---|---|---|---|---|---|
-| Sam | Hobbit | Guardian | Tank | 1 | **Loyal:** shields himself and the nearest ally for 0.6 S each |
+| Sam | Hobbit | Guardian | Tank | 1 | **Loyal:** swaps places with the ally with the lowest Health % within 2 hexes, and heals it for 0.8 H |
 | Pippin | Hobbit | Archer | Archer | 3 | **Stone toss:** a stone that bounces between 3 enemies up to 3 hexes apart, 0.7 D each |
 | Beregond | Gondor | Guardian | Tank | 1 | **Shield bash:** damages the target for 1.0 D and stuns it for 1s |
 | Háma | Rohan | Guardian | Tank | 1 | **Doorward:** gains +40 Armor for 5s and strikes the target for 0.8 D |
-| Grishnákh | Orc | Burglar | Skirmisher | 1 | **Sneak:** dashes to the lowest-health enemy and stabs it for 1.4 D |
+| Grishnákh | Orc | Burglar | Skirmisher | 1 | **Sneak:** dashes to the lowest-health enemy and stabs it for 1.2 D; if that leaves it below 15% Health, it is executed |
 | Gorbag | Orc | Archer | Archer | 4 | **Volley:** 3 quick arrows at the target, 0.4 D each |
 | Haldir | Elf | Archer | Archer | 4 | **Lórien volley:** an arrow at each of the 3 nearest enemies, 0.7 D each |
 
@@ -169,7 +172,7 @@ A unit tag for Treebeard, Sauron and the big PvE enemies (Cave Troll, Watcher in
 | Lurtz | Orc | Archer | Archer | 4 | **Piercing arrow:** 1.0 D to every enemy in a line through the target, up to the board edge |
 | Sharku | Orc | Rider | Fighter | 1 | **Warg bite:** damages the target for 1.0 D; it attacks 30% slower for 3s |
 | Radagast | Istari | Sorcerer | Caster | 3 | **Flock:** 0.8 D magic damage to the target and enemies next to it; enemies hit attack 25% slower for 3s |
-| Ringwraith | Nazgûl | Burglar | Skirmisher | 1 | **Black Breath:** 1.2 D magic damage to the target and a 1.5s stun |
+| Ringwraith | Nazgûl | Burglar | Skirmisher | 1 | **Black Breath:** 1.2 D magic damage to the target, and it is silenced for 3s |
 
 <!-- /data:units-2 -->
 
@@ -182,7 +185,7 @@ A unit tag for Treebeard, Sauron and the big PvE enemies (Cave Troll, Watcher in
 | Bilbo | Hobbit | Burglar | Skirmisher | 1 | **Riddles in the Dark:** stuns the target for 2s and stabs it for 1.0 D |
 | Gollum | Hobbit | Burglar | Skirmisher | 1 | **My precious:** 3 bites at the target, 0.4 D each, healing for 50% of the damage dealt |
 | Gimli | Dwarf | Guardian | Bruiser | 1 | **And my axe!:** 0.9 D to all adjacent enemies; each one it kills gives him +15% Attack Damage for the rest of the fight |
-| Boromir | Gondor | Captain, Guardian | Bruiser | 1 | **Horn of Gondor:** allies within 2 hexes gain +25 Armor and Magic Resist for 5s; he gains a 1.0 S shield |
+| Boromir | Gondor | Captain, Guardian | Bruiser | 1 | **Horn of Gondor:** enemies within 2 hexes are taunted for 2s; allies within 2 hexes gain +25 Armor and Magic Resist for 5s |
 | Éomer | Rohan | Rider | Fighter | 2 | **Spear thrust:** 1.0 D to every enemy in a 4-hex line through the target |
 | Uglúk | Orc | Guardian | Tank | 1 | **Bred for war:** gains a 1.0 S shield and can't be stunned for 4s |
 | Faramir | Gondor | Archer, Captain | Archer | 4 | **Ranger's shot:** a heavy shot at the farthest enemy for 1.5 D |
@@ -196,7 +199,7 @@ A unit tag for Treebeard, Sauron and the big PvE enemies (Cave Troll, Watcher in
 | Unit | Origin | Class | Template | Range | Ability |
 |---|---|---|---|---|---|
 | Elrond | Elf | Sorcerer | Support | 3 | **Healer of Rivendell:** heals the 2 allies with the lowest Health % for 1.0 H and gives them +30 Magic Resist for 4s |
-| Théoden | Rohan | Rider, Captain | Fighter | 1 | **Forth Eorlingas!:** rides through a 3-hex line; 1.0 D and a 1s stun to enemies hit |
+| Théoden | Rohan | Rider, Captain | Fighter | 1 | **Forth Eorlingas!:** rides through a 3-hex line; 1.0 D to enemies hit, and knocks them back 1 hex |
 | Dáin | Dwarf | Guardian | Tank | 1 | **Iron Hills:** slams the ground; 0.9 D to adjacent enemies, and they attack 40% slower for 3s |
 | Gothmog | Orc | Captain | Bruiser | 1 | **Unleash the Orcs:** summons 2 Orc grunts; Orcs within 2 hexes gain +25% Attack Damage for 5s |
 | Frodo | Hobbit | Burglar | Skirmisher | 1 | **Slip away:** untargetable for 2s, then strikes the target with Sting for 1.5 D, ×1.5 against Orc units |
@@ -215,8 +218,8 @@ A unit tag for Treebeard, Sauron and the big PvE enemies (Cave Troll, Watcher in
 | Gandalf | Istari | Sorcerer | Caster | 4 | **You shall not pass:** 1.0 D magic damage to enemies within 2 hexes of the target, and a 2s stun |
 | Galadriel | Elf | Sorcerer | Support | 3 | **Light of the Eldar:** shields all allies for 0.5 S; 0.8 D magic damage to enemies within 3 hexes |
 | Witch-king | Nazgûl | Rider, Sorcerer | Fighter | 1 | **Morgul mace:** dashes next to the enemy with the most health; 1.0 D magic damage to adjacent enemies, and they attack 30% slower for 3s. **Passive:** takes 50% less damage from Gondor and Rohan units, except Éowyn |
-| Treebeard | Ent | Guardian | Tank | 2 | **Boulder:** throws a boulder at the largest group of enemies; 1.0 D and a 1.5s stun to a hex and its neighbours |
-| Sauron | Dark Lord | Captain | Bruiser | 2 | **Sweep:** mace swing in a 6-hex cone; 1.2 D and a 1s stun to enemies hit |
+| Treebeard | Ent | Guardian | Tank | 2 | **Hoom, hom!:** picks up the target and throws it onto the largest group of enemies; 1.0 D to it and to enemies next to where it lands. A Large target is too big to lift, so he throws a boulder there instead |
+| Sauron | Dark Lord | Captain | Bruiser | 2 | **Sweep:** mace swing in a 6-hex cone; 1.2 D, and enemies hit are knocked back 2 hexes |
 | Aragorn | Gondor | Captain | Fighter | 1 | **Andúril:** strikes the target for 1.4 D; the 2 allies with the lowest Health % heal 0.6 H |
 | Saruman | Istari | Sorcerer | Caster | 4 | **Fire of Orthanc:** 1.0 D true damage to the farthest enemy and its neighbours |
 
@@ -224,6 +227,8 @@ A unit tag for Treebeard, Sauron and the big PvE enemies (Cave Troll, Watcher in
 
 - **Against an origin:** Merry's 60%, Frodo's ×1.5 and Éowyn's double damage go by the target's origin, so a Ring of the Nine's bearer counts as a Nazgûl (section 9), and Orc grunts as Orc units.
 - **Gimli's tally:** each enemy the blow kills gives him the buff, which stacks.
+- **Sam's swap:** the ally is any but Sam himself, at any Health. With no ally within 2 hexes, nothing happens. A Large ally can't be moved, so it is healed where it stands and Sam stays; an ally that dies before the swap leaves Sam where he is.
+- **Hoom, hom!:** the largest group is counted without the unit he throws. A target that is Large, has died or become untargetable by the time he lifts it, or is a Hobbit whose stout heart shrugs the throw off, stays where it is, and the boulder lands on the same hexes instead.
 
 ### Ability values
 
@@ -243,12 +248,12 @@ Ability numbers are multiples of three base values *(placeholder)*:
   - Cost factor: 1 + 0.25 per cost above 1 (1.0 / 1.25 / 1.5 / 1.75 / 2.0).
   - Star factor: 1 / 1.5 / 2.25 at 1★ / 2★ / 3★.
 - Example at 100 Ability Power: Beregond's 1.0 D at 1★ is 200 damage before resists; Gandalf's 1.0 D at 3★ is 200 × 2.0 × 2.25 = 900.
-- Durations, stun lengths and buff sizes don't scale with star level.
+- Durations, stun lengths, buff sizes, knockback distances and execute thresholds don't scale with star level.
 - Ability shields last 4 seconds unless stated otherwise.
 
 ### Ability timing
 
-Every ability winds up before it goes off, and some then travel (section 7, Mana and abilities); a stun during the wind-up interrupts it, so a longer wind-up is a bigger window to stun the caster in. The wind-up follows what the unit does: 0.35 s for a dash or charge, 0.4 s for a blow, a shot, a throw or a horn, 0.5 s for a spell or a Large unit's heavy blow or throw, and 0.6 s for the two greatest spells. All times are *(placeholder)*.
+Every ability winds up before it goes off, and some then travel (section 7, Mana and abilities); a stun during the wind-up interrupts it, so a longer wind-up is a bigger window to stun the caster in. Other control effects don't interrupt (section 7, Control effects). The wind-up follows what the unit does: 0.35 s for a dash or charge, 0.4 s for a blow, a shot, a throw or a horn, 0.5 s for a spell or a Large unit's heavy blow or throw, and 0.6 s for the two greatest spells. All times are *(placeholder)*.
 
 <!-- data:ability-timing -->
 
@@ -260,16 +265,18 @@ Every ability winds up before it goes off, and some then travel (section 7, Mana
 | 0.4 s | projectile | Stone toss (Pippin), Volley (Gorbag), Lórien volley (Haldir), Ranger's shot (Faramir), Piercing arrow (Lurtz), Flurry (Legolas) |
 | 0.5 s | strike | Healer of Rivendell (Elrond), Sweep (Sauron) |
 | 0.5 s | projectile | Black Breath (Ringwraith) |
-| 0.5 s | lob | Flock (Radagast), Fire of Orthanc (Saruman), Boulder (Treebeard) |
+| 0.5 s | lob | Flock (Radagast), Fire of Orthanc (Saruman), Hoom, hom! (Treebeard) |
 | 0.6 s | strike | You shall not pass (Gandalf), Light of the Eldar (Galadriel) |
 
 <!-- /data:ability-timing -->
 
 - **Strike:** the effects land as the wind-up ends.
 - **Projectile:** an arrow, stone or shadow that flies at 12 hexes a second, the speed of ranged attacks, and follows its target. A volley sends one at each enemy it picked, a bounce hops from one to the next, and a piercing arrow strikes each enemy on its line as it reaches it.
-- **Lob:** a fireball, boulder or swooping flock that lands on the hexes it was aimed at 0.75 s after it leaves, however far it goes.
+- **Lob:** a fireball, boulder or swooping flock that lands on the hexes it was aimed at 0.75 s after it leaves, however far it goes. A unit Treebeard throws flies with it, lifted as it leaves and landing as it lands.
 - **Dash:** the unit moves at 6 hexes a second, and the rest of the ability lands when it arrives.
 - **Charge:** the unit rides its line at 6 hexes a second, striking each enemy on it as it reaches it.
+- **Knockback:** a unit knocked back slides away at 6 hexes a second as the blow or charge strikes it (section 7, Control effects).
+- **Swap:** at the cast Sam claims the hex the ally stands on and holds his own for it; at the release he moves to the ally's hex and the ally to his, both at 6 hexes a second, and the heal lands then.
 - **Several hits** (Volley, Flurry, My precious) come 0.1 s apart: one arrow after another, each flying on its own, or one stab after another. The caster keeps at it until the last has gone *(placeholder)*.
 - Shields, heals and buffs on the caster and its allies always land as the wind-up ends.
 
@@ -429,13 +436,14 @@ All numbers are *(placeholder)*.
 - A unit gains 10 mana per basic attack.
 - When hit, a unit gains mana equal to a share of the damage taken, rounded down and capped per hit.
 - Mana is always a whole number.
-- At full mana, the unit casts its ability instead of its next basic attack, even if its target is out of range, then mana resets to 0. No mana is gained while casting.
+- At full mana, the unit casts its ability instead of its next basic attack, even if its target is out of range, then mana resets to 0. No mana is gained while casting. A silenced unit doesn't cast (Control effects below).
 - **Wind-up:** a cast starts a wind-up of 0.35 to 0.6 seconds, by ability (section 5, Ability timing). The ability goes off as it ends: effects at the strike land, and projectiles, lobs, dashes and charges set off. The caster does nothing else until its part is done (the wind-up, and any dash or charge), and for 0.1 s after *(placeholders)*.
 - **Interruptions:**
   - *Stuns:* a stun that lands on the caster during its wind-up **interrupts** the ability. Nothing of it happens: nothing lands, no projectile or lob leaves, and a dash or charge doesn't set off. The mana isn't spent: the caster's mana goes back to full, so it casts again, with a new wind-up and fresh aim, as soon as it can act after the stun. A stun delays an ability rather than deleting it.
   - The wind-up ends as the ability goes off, so a stun at that moment or later doesn't stop it: a projectile or lob in the air still lands, a dash or charge under way goes on, the later of several hits are still struck or loosed, and a later effect such as Frodo's strike after Slip away still comes. The stun holds the caster once its part is done.
   - While stunned the caster stays at full mana; mana it would gain is lost, as at any full mana. Several stuns in one wind-up interrupt it once, and a stun in the next wind-up interrupts that one too, costing only the time spent winding up.
   - A unit that can't be stunned (Uglúk after Bred for war, Miruvor) can't be interrupted, and nor can a Hobbit while its stout heart shrugs the stun off (section 4).
+  - *Other control effects* interrupt nothing: a cast whose wind-up has begun still goes off if the caster is silenced, taunted or displaced in it (Control effects below).
   - An interrupted ability counts as never cast: nothing that comes after a cast, such as Athelas, happens for it, and nothing that counts casts, such as the Istari's growing power, counts it.
   - The Burglars' leaps at combat start and the Riders' flank charges have no wind-up and aren't abilities, so nothing interrupts them.
   - *Death:* if the caster dies during its wind-up, the ability doesn't happen, and the mana is spent. A projectile or lob already in the air still lands; a dash or charge cut short by the caster's death strikes no more.
@@ -443,20 +451,39 @@ All numbers are *(placeholder)*.
 - Untargetable units can't be hit by enemy abilities either. The One Ring's bearer is the exception: the Nazgûl hunting it and the Eye's Nazgûl see through its invisibility (section 9).
 - Abilities are built from shared building blocks. Most abilities are data combining these; the few that don't fit get custom code.
   - **Shapes:** single target, area, line, cone, bounce
-  - **Effects:** damage (including multi-hit), stun, slow, shield, heal, buff, debuff (lower Armor / Magic Resist), untargetable, dash, summon
+  - **Effects:** damage (including multi-hit), stun, slow, shield, heal, buff, debuff (lower Armor / Magic Resist), untargetable, dash, summon, knockback, swap, throw, taunt, silence, execute
   - **Passives:** always-on effects such as the Witch-king's damage reduction
+
+### Control effects
+
+A **control effect** takes a unit's choices from it for a while: a stun, a silence, a taunt or an enemy's displacement (a knockback or a throw). A Hobbit's stout heart shrugs off the first ones an enemy puts on it (section 4). All numbers are *(placeholder)*.
+
+- **Stun:** the unit can't move, attack or cast. A stun that takes hold in a wind-up interrupts the cast (Mana and abilities above); it is the only control effect that interrupts.
+- **Silence:** the unit can't start a cast. Its mana still fills; at full mana it attacks and moves as usual, and it casts at its first chance once the silence ends. A cast whose wind-up has already begun still goes off. A new silence lengthens the one in place only if it lasts longer.
+- **Stun immunity** (Miruvor, Bred for war) stops only stuns: a unit that can't be stunned can still be silenced, taunted and displaced.
+- **Taunt:** the taunted unit targets the unit that taunted it, its **taunter**, ahead of every other targeting rule (Targeting below). A newer taunt replaces the one in place, longer or not. The taunt ends early if the taunter dies or becomes untargetable to the taunted unit. However it ends, at its time or early, the unit drops its target and picks afresh by the usual rules, so it doesn't stay on the taunter.
+- **Displacement:** an ability moving a unit to another hex, not by the unit's own move or dash:
+  - a **knockback** pushes an enemy up to its distance straight away from the caster (from where a charge started, for a charge), hex by hex, stopping before a hex that is taken or off the board, so a unit with no room isn't moved. Of the units one blow knocks back, the farthest from the caster goes first, so the ones in front have room;
+  - a **throw** lifts an enemy and lands it with the lob, on the hex chosen at the cast (Treebeard);
+  - a **swap** trades the hexes of the caster and an ally (Sam). It is an ally's, so it isn't a control effect and nothing shrugs it.
+- **How displaced units move:** at 6 hexes a second, a thrown one in the lob's 0.75 s. Each takes its new hex as it sets off, can't act until it arrives, and keeps its target and its mana.
+  - **Large** units are never displaced (section 4); the rest of the ability still lands as usual.
+  - *Not a stun:* a unit displaced in its wind-up still casts at its release, aimed as it was: its targets and areas stay where they were chosen, and a dash or charge sets off from where it now stands to the hex it chose.
+- **Execute:** once an ability's damage has landed, an enemy it leaves alive below a share of its max Health (15% for Grishnákh) dies at once, past any shield, and the kill is the caster's. It isn't damage and it isn't a control effect: stout hearts don't stop it, and Large units are executed like any other.
+- **Overtime** shortens stuns and slows, not silences or taunts (Board and timing above).
 
 ### Targeting
 
 - A unit targets the nearest enemy by hex distance. Ties are broken by a fixed order.
 - It keeps that target until the target dies or becomes untargetable.
 - Active traits and some abilities override the default. With the Nazgûl trait, Nazgûl target their prey if they can reach it (section 4, Hunters of the Ring), ahead of the Burglar rule. With the Burglar trait, Burglars target the farthest enemy. A Rider's flank charge makes the enemy it charges its target. Without their trait, Nazgûl and Burglars follow the default rules.
+- **A taunt** comes ahead of all of these: a taunted unit targets its taunter while the taunt lasts, if it can reach it, and a taunted Rider's flank charge goes to the taunter. If it can't reach the taunter, it targets as if untaunted among the enemies it can reach, and turns back to the taunter once it can. When the taunt ends it picks a new target afresh (Control effects above).
 
 ### Movement
 
 - If its target is out of range, a unit moves one hex at a time along the shortest free path to the nearest hex within range.
-- Only one unit can stand on a hex. A unit claims the next hex when it starts moving into it, and a dash or charge claims where it will end as soon as that is chosen, at the cast.
-- All units move at one hex per 0.5 seconds. Dashes, leaps and charges, from abilities, the Burglars' leaps at combat start and the Riders' flank charges 2 seconds in, move at 6 hexes a second *(placeholder)*. The leaps and flank charges set off at once, with no wind-up.
+- Only one unit can stand on a hex. A unit claims the next hex when it starts moving into it, and a dash or charge claims where it will end as soon as that is chosen, at the cast; so do a throw and a swap, for the hexes they move units to. A knocked-back unit takes its new hex as the knockback strikes.
+- All units move at one hex per 0.5 seconds. Dashes, leaps and charges, from abilities, the Burglars' leaps at combat start and the Riders' flank charges 2 seconds in, move at 6 hexes a second *(placeholder)*, and so do knocked-back and swapped units; a thrown unit flies with the lob. The leaps and flank charges set off at once, with no wind-up.
 - Units act one at a time each tick, in an order set by their starting position and the fight's seeded random generator. This keeps the simulation deterministic, and fair to both sides when their units act on the same tick.
 
 ### Attacks

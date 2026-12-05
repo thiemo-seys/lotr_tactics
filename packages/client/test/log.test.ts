@@ -44,7 +44,7 @@ group('event log', () => {
         { type: 'status', tick: 8, source: 1, target: 0, status: 'reduce', stat: 'armor', value: 30, expiresTick: 128, trait: null },
         '[8] Sam (A) loses 30% Armor until tick 128',
       ],
-      [{ type: 'death', tick: 9, unit: 1 }, '[9] Sam (B) dies'],
+      [{ type: 'death', tick: 9, unit: 1, executedBy: null }, '[9] Sam (B) dies'],
       [{ type: 'end', tick: 9, outcome: 'A' }, '[9] Team A wins'],
       [{ type: 'end', tick: 1349, outcome: 'draw' }, '[1349] The fight is a draw'],
     ];
@@ -63,9 +63,10 @@ group('event log', () => {
     expect(describe(interrupt, fight.state.units)).toBe("[149] Éomer (B)'s cast is interrupted by Beregond (A)");
   });
 
-  it('names a shrugging Hobbit, the unit whose stun it shrugged off and the shrugs it has left', () => {
+  it('names a shrugging Hobbit, the unit whose control effect it shrugged off, the effect and the shrugs it has left', () => {
     expect(describe({ type: 'shrug', tick: 40, unit: 0, source: 1, status: 'stun', left: 1 }, units)).toBe("[40] Sam (A) shrugs off Sam (B)'s stun (1 shrug left)");
     expect(describe({ type: 'shrug', tick: 41, unit: 0, source: 1, status: 'stun', left: 0 }, units)).toBe("[41] Sam (A) shrugs off Sam (B)'s stun (0 shrugs left)");
+    expect(describe({ type: 'shrug', tick: 42, unit: 0, source: 1, status: 'knockback', left: 2 }, units)).toBe("[42] Sam (A) shrugs off Sam (B)'s knockback (2 shrugs left)");
   });
 
   it('names the prey and the side hunting it, a flank charge and the enemy it goes for, and a leap', () => {
