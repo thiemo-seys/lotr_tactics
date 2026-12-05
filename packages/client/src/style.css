@@ -2139,6 +2139,11 @@ button.timer {
   color: var(--text-strong);
 }
 
+/* A level below the one reached, which replaces it. */
+.tip-levels li.passed {
+  opacity: 0.45;
+}
+
 .tip-levels li.active b {
   color: var(--gold-ink);
   background: var(--accent);

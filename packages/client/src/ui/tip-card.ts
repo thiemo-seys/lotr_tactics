@@ -85,7 +85,7 @@ export function tipCard(tip: Tip): Node[] {
   }
   if (tip.effect !== undefined) nodes.push(el('p', 'tip-text', tip.effect));
   if (tip.levels !== undefined && tip.levels.length > 0) {
-    nodes.push(el('ol', 'tip-levels', ...tip.levels.map((l) => el('li', l.active ? 'active' : '', el('b', '', String(l.count)), el('span', '', l.text)))));
+    nodes.push(el('ol', 'tip-levels', ...tip.levels.map((l) => el('li', l.active ? 'active' : l.passed ? 'passed' : '', el('b', '', String(l.count)), el('span', '', l.text)))));
   }
   if (tip.units !== undefined && tip.units.length > 0) nodes.push(el('div', 'tip-units', ...tip.units.map(traitUnitTile)));
   if (tip.odds !== undefined && tip.odds.length > 0) {

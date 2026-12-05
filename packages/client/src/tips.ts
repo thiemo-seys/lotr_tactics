@@ -85,8 +85,8 @@ export interface Tip {
   readonly body?: readonly TipLine[];
   /** What a trait's levels give, without their numbers, which its breakpoints then give. */
   readonly effect?: string;
-  /** A trait's breakpoints, with the active one marked. */
-  readonly levels?: readonly { readonly count: number; readonly text: string; readonly active: boolean }[];
+  /** A trait's breakpoints, with the active one marked and those below it, which it replaces, passed. */
+  readonly levels?: readonly { readonly count: number; readonly text: string; readonly active: boolean; readonly passed: boolean }[];
   /** A trait's units, with the copies a player owns. */
   readonly units?: readonly TraitUnit[];
   /** What a Gift drew at random when picked: its items and units. */
@@ -198,7 +198,7 @@ export function traitTip(
     ...((counted?.level ?? null) === null ? {} : { accent: TRAIT_COLOURS[trait] }),
     body: [...(info.rule === null ? [] : [{ text: info.rule }]), ...hunt],
     ...(info.effect === null ? {} : { effect: info.effect }),
-    levels: info.levels.map((l, i) => ({ count: l.count, text: l.text, active: counted?.level === i })),
+    levels: info.levels.map((l, i) => ({ count: l.count, text: l.text, active: counted?.level === i, passed: i < (counted?.level ?? -1) })),
     ...(units === undefined || units.length === 0 ? {} : { units }),
   };
 }
