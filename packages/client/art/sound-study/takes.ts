@@ -1196,6 +1196,7 @@ export const STUDY: readonly StudyUnit[] = [
   },
   {
     id: 'hama',
+    chosen: 0,
     colour: '#ffc94d',
     does: 'Shields himself, and his armor is up by 30 for 5 s.',
     chips: ['1-cost', 'wind-up 0.4 s', 'shield', 'armor'],
@@ -1223,6 +1224,7 @@ export const STUDY: readonly StudyUnit[] = [
   },
   {
     id: 'balin',
+    chosen: 2,
     colour: '#9fc0ff',
     does: 'Shields himself and every ally beside him.',
     chips: ['2-cost', 'wind-up 0.4 s', 'shield', 'allies beside him'],
@@ -1250,6 +1252,7 @@ export const STUDY: readonly StudyUnit[] = [
   },
   {
     id: 'eowyn',
+    chosen: 2,
     colour: '#fff0c0',
     does: 'Shields herself and strikes her target for 120% of her attack damage, doubled against the Nazgûl. Staged against the Witch-king.',
     chips: ['3-cost', 'wind-up 0.4 s', 'shield', 'strike', 'more vs Nazgûl'],
@@ -1277,6 +1280,7 @@ export const STUDY: readonly StudyUnit[] = [
   },
   {
     id: 'ugluk',
+    chosen: 0,
     colour: '#d04a2a',
     does: 'Shields himself and can\'t be stunned for 4 s.',
     chips: ['3-cost', 'wind-up 0.4 s', 'shield', 'stun immune'],
@@ -1304,6 +1308,7 @@ export const STUDY: readonly StudyUnit[] = [
   },
   {
     id: 'beregond',
+    chosen: 1,
     colour: '#dfe6f0',
     does: 'Bashes his target with his shield for 100% of his attack damage and stuns it for 1 s.',
     chips: ['1-cost', 'wind-up 0.4 s', 'strike', 'stun'],
@@ -1331,6 +1336,7 @@ export const STUDY: readonly StudyUnit[] = [
   },
   {
     id: 'dain',
+    chosen: 2,
     colour: '#ff8a3c',
     does: 'Strikes every enemy beside him for 90% of his attack damage and stuns them for 1.5 s.',
     chips: ['4-cost', 'wind-up 0.4 s', 'area round him', 'stun'],
@@ -1358,6 +1364,7 @@ export const STUDY: readonly StudyUnit[] = [
   },
   {
     id: 'gamling',
+    chosen: 0,
     colour: '#ffd34d',
     does: 'Sounds the horn: allies within 2 hexes attack 30% faster for 4 s.',
     chips: ['2-cost', 'wind-up 0.4 s', 'buff allies', 'attack speed'],
@@ -1385,6 +1392,7 @@ export const STUDY: readonly StudyUnit[] = [
   },
   {
     id: 'sharku',
+    chosen: 0,
     colour: '#e0573e',
     does: 'His warg bites his target for 100% of his attack damage and slows it by 30% for 3 s.',
     chips: ['1-cost', 'wind-up 0.4 s', 'strike', 'slow'],
@@ -1412,6 +1420,7 @@ export const STUDY: readonly StudyUnit[] = [
   },
   {
     id: 'gorbag',
+    chosen: 1,
     colour: '#e08a3c',
     does: 'Looses three arrows at his target, 0.1 s apart, each for 40% of his attack damage.',
     chips: ['1-cost', 'wind-up 0.4 s', 'projectiles', 'three hits'],
@@ -1442,6 +1451,7 @@ export const STUDY: readonly StudyUnit[] = [
   },
   {
     id: 'eomer',
+    chosen: 0,
     colour: '#d8e070',
     does: 'Thrusts his spear through a line of 4 hexes, striking every enemy on it for 100% of his attack damage.',
     chips: ['3-cost', 'wind-up 0.4 s', 'strike', 'line'],
