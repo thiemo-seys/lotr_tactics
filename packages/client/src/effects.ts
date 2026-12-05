@@ -983,7 +983,9 @@ export class Effects {
         break;
       }
       case 'status':
-        this.reach(e.source, e.target, e.tick, null);
+        // A buff for the rest of the fight comes from a trait or an item, such as growing power's
+        // stack on an Istari as the caster's ability goes off, never from what the ability reaches.
+        if (e.expiresTick !== null) this.reach(e.source, e.target, e.tick, null);
         if (e.trait === 'istari' || e.trait === 'rohan') (this.stackTicks[e.trait][e.target] ??= []).push(e.tick);
         // A dead unit shows no status (and the sim gives it none); its marks ended as it died.
         if (this.dead(e.target, e.tick)) break;
