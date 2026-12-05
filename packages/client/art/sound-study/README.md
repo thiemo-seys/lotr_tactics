@@ -6,7 +6,7 @@ Every take is built only from what the play page's interface sounds already use:
 
 ## Chosen
 
-One take for each unit of all five rounds, marked `chosen` in `takes.ts`: the first four rounds on 3 December 2026, the fifth on 5 December. The last round, Sam, Háma, Balin, Éowyn, Uglúk, Beregond, Dáin, Gamling, Sharku, Gorbag and Éomer, has none chosen yet.
+One take for each unit but Sam, marked `chosen` in `takes.ts`: the first four rounds on 3 December 2026, the fifth and the last on 5 December. None of Sam's three takes was chosen.
 
 | Unit | Ability | Take |
 |---|---|---|
@@ -35,6 +35,16 @@ One take for each unit of all five rounds, marked `chosen` in `takes.ts`: the fi
 | Ringwraith | Black Breath | Dread |
 | Grishnákh | Sneak | Knife in the dark |
 | Merry | Barrow-blade | Armour cracks |
+| Háma | Doorward | Horn at the door |
+| Balin | Lord of Moria | Old lord's call |
+| Éowyn | Shieldmaiden | Rohan steel |
+| Uglúk | Bred for war | Bred for war |
+| Beregond | Shield bash | Tower guard |
+| Dáin | Iron Hills | Mattock |
+| Gamling | Horn of the Hornburg | Horn of the Hornburg |
+| Sharku | Warg bite | Warg pounce |
+| Gorbag | Volley | Crude shafts |
+| Éomer | Spear thrust | Horns and spear |
 
 ## How it plays
 
