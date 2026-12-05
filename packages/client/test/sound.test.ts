@@ -276,19 +276,19 @@ describe('the sounds that follow the game', () => {
 });
 
 describe('sound settings', () => {
-  it('start unmuted, with music at 50, effects at 70 and Clash in fights', () => {
-    expect(readSettings(null)).toEqual({ muted: false, music: 50, effects: 70, battle: 'clash' });
+  it('start unmuted, with music at 50, effects at 70, abilities at 60 and Clash in fights', () => {
+    expect(readSettings(null)).toEqual({ muted: false, music: 50, effects: 70, abilities: 60, battle: 'clash' });
     expect(DEFAULT_SOUND).toEqual(readSettings(null));
   });
 
   it('read back what was saved, and the defaults for anything unreadable or out of range', () => {
-    expect(readSettings(JSON.stringify({ muted: true, music: 20, effects: 100, battle: 'gallop' }))).toEqual({ muted: true, music: 20, effects: 100, battle: 'gallop' });
+    expect(readSettings(JSON.stringify({ muted: true, music: 20, effects: 100, abilities: 40, battle: 'gallop' }))).toEqual({ muted: true, music: 20, effects: 100, abilities: 40, battle: 'gallop' });
     expect(readSettings(JSON.stringify({ battle: 'march' }))).toEqual(DEFAULT_SOUND);
-    // Settings saved before the choice was there keep their volumes and get the default.
-    expect(readSettings(JSON.stringify({ muted: true, music: 20, effects: 100 }))).toEqual({ muted: true, music: 20, effects: 100, battle: 'clash' });
+    // Settings saved before a choice or a volume was there keep the rest and get its default.
+    expect(readSettings(JSON.stringify({ muted: true, music: 20, effects: 100 }))).toEqual({ muted: true, music: 20, effects: 100, abilities: 60, battle: 'clash' });
     expect(readSettings('not json')).toEqual(DEFAULT_SOUND);
     expect(readSettings('null')).toEqual(DEFAULT_SOUND);
-    expect(readSettings(JSON.stringify({ muted: 'yes', music: 250, effects: -3 }))).toEqual({ muted: false, music: 100, effects: 0, battle: 'clash' });
+    expect(readSettings(JSON.stringify({ muted: 'yes', music: 250, effects: -3, abilities: 'loud' }))).toEqual({ muted: false, music: 100, effects: 0, abilities: 60, battle: 'clash' });
     expect(readSettings(JSON.stringify({ music: 33.4 }))).toEqual({ ...DEFAULT_SOUND, music: 33 });
   });
 

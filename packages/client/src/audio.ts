@@ -1,9 +1,11 @@
 // Plays the play page's sound with Web Audio (docs/game-spec.md section 12, Sound): the interface's
-// sounds, made from the tones in sound.ts, and the music: the tracks, crossfading between them, and
-// the call to arms as a fight starts, leading into the battle music. What plays when is worked out in
-// sound.ts; this only makes it heard.
+// sounds, made from the tones in sound.ts, the units' ability sounds in fights (ability-sounds.ts), and
+// the music: the tracks, crossfading between them, and the call to arms as a fight starts, leading
+// into the battle music. What plays when is worked out in sound.ts and ability-watch.ts; this only
+// makes it heard.
 
 import musicFiles from 'virtual:music';
+import { ABILITY_FADE, type AbilityHearing } from './ability-watch.js';
 import {
   CROSSFADE,
   CUE_GAP,
@@ -53,10 +55,21 @@ const FADE_STEPS = 16;
 /** A short ramp where a track comes in at full volume, so it doesn't click. */
 const DECLICK = 0.02;
 
+/** How far each cast's ability sound is pitched up or down at random, so a unit casting often doesn't sound like a loop. */
+const ABILITY_SPREAD = 0.04;
+
+/** One cast's ability sound: its own gain, so it can be cut off, its pitch, and when its last tone ends. */
+interface Voice {
+  readonly gain: GainNode;
+  readonly pitch: number;
+  end: number;
+}
+
 export class SoundSystem {
   private context: AudioContext | null = null;
   private master!: GainNode;
   private effects!: GainNode;
+  private abilities!: GainNode;
   private music!: GainNode;
   /** Lowers the music under the big stings. */
   private duck!: GainNode;
@@ -69,6 +82,8 @@ export class SoundSystem {
   private wanted: Track | null = null;
   /** When each sound last started, in the context's time, so the same sound can't pile up. */
   private readonly lastPlayed = new Map<Cue, number>();
+  /** The casts whose ability sounds are playing, by cast. */
+  private readonly voices = new Map<string, Voice>();
 
   constructor(private settings: SoundSettings) {
     listen((name) => this.play(name));
@@ -96,6 +111,7 @@ export class SoundSystem {
     const now = this.context.currentTime;
     this.master.gain.setTargetAtTime(settings.muted ? 0 : 1, now, 0.03);
     this.effects.gain.setTargetAtTime(volumeGain(settings.effects), now, 0.03);
+    this.abilities.gain.setTargetAtTime(volumeGain(settings.abilities), now, 0.03);
     this.music.gain.setTargetAtTime(volumeGain(settings.music), now, 0.03);
   }
 
@@ -129,6 +145,43 @@ export class SoundSystem {
     }
   }
 
+  /** Plays the parts of ability sounds due this frame, and cuts off the casts that ended early. */
+  hearAbilities(hearing: AbilityHearing): void {
+    const context = this.context;
+    if (context === null) return;
+    const now = context.currentTime;
+    for (const key of hearing.stop) {
+      const voice = this.voices.get(key);
+      if (voice === undefined) continue;
+      this.voices.delete(key);
+      voice.gain.gain.cancelScheduledValues(now);
+      voice.gain.gain.setValueAtTime(voice.gain.gain.value, now);
+      voice.gain.gain.linearRampToValueAtTime(0, now + ABILITY_FADE);
+      setTimeout(() => voice.gain.disconnect(), (ABILITY_FADE + 0.1) * 1000);
+    }
+    // Sounds already playing finish; new ones aren't started while nothing can be heard.
+    const silent = context.state !== 'running' || this.settings.muted || this.settings.abilities === 0;
+    for (const part of hearing.play) {
+      if (silent) continue;
+      let voice = this.voices.get(part.cast);
+      if (voice === undefined) {
+        const gain = context.createGain();
+        gain.gain.value = part.gain / 100;
+        gain.connect(this.abilities);
+        voice = { gain, pitch: 1 + (Math.random() * 2 - 1) * ABILITY_SPREAD, end: now };
+        this.voices.set(part.cast, voice);
+      }
+      for (const tone of part.tones) playTone(context, voice.gain, this.noise, tone, now, voice.pitch);
+      voice.end = Math.max(voice.end, now + cueLength({ tones: part.tones }));
+    }
+    // A cast whose sound has ended lets go of its gain.
+    for (const [key, voice] of this.voices) {
+      if (voice.end > now - 1) continue;
+      this.voices.delete(key);
+      voice.gain.disconnect();
+    }
+  }
+
   private start(): void {
     if (this.context !== null) {
       if (this.context.state === 'suspended' && !document.hidden) void this.context.resume();
@@ -140,6 +193,8 @@ export class SoundSystem {
     this.master.connect(limiter(context));
     this.effects = context.createGain();
     this.effects.connect(this.master);
+    this.abilities = context.createGain();
+    this.abilities.connect(this.master);
     this.music = context.createGain();
     this.duck = context.createGain();
     this.music.connect(this.duck).connect(this.master);
@@ -280,8 +335,8 @@ function limiter(context: BaseAudioContext): DynamicsCompressorNode {
   return node;
 }
 
-/** Plays one tone of a sound into `out`, starting `now` plus its `at`. */
-function playTone(context: BaseAudioContext, out: AudioNode, noise: AudioBuffer, tone: Tone, now: number): void {
+/** Plays one tone of a sound into `out`, starting `now` plus its `at`, its pitch times `pitch`. */
+function playTone(context: BaseAudioContext, out: AudioNode, noise: AudioBuffer, tone: Tone, now: number, pitch = 1): void {
   const start = now + (tone.at ?? 0);
   const end = start + tone.attack + tone.decay;
   const gain = context.createGain();
@@ -298,7 +353,7 @@ function playTone(context: BaseAudioContext, out: AudioNode, noise: AudioBuffer,
     const band = context.createBiquadFilter();
     band.type = 'bandpass';
     band.Q.value = tone.q ?? 1;
-    glide(band.frequency, tone, start, end);
+    glide(band.frequency, tone, start, end, pitch);
     band.connect(into);
     buffer.connect(band);
     source = buffer;
@@ -312,7 +367,7 @@ function playTone(context: BaseAudioContext, out: AudioNode, noise: AudioBuffer,
     }
     const oscillator = context.createOscillator();
     oscillator.type = tone.wave;
-    glide(oscillator.frequency, tone, start, end);
+    glide(oscillator.frequency, tone, start, end, pitch);
     oscillator.connect(into);
     source = oscillator;
   }
@@ -335,10 +390,10 @@ export function renderCue(name: Cue, sampleRate = 44100): Promise<AudioBuffer> {
   return context.startRendering();
 }
 
-/** Sets a pitch or a band's centre, gliding to `to` by the tone's end if it has one. */
-function glide(param: AudioParam, tone: Tone, start: number, end: number): void {
-  param.setValueAtTime(tone.hz, start);
-  if (tone.to !== undefined) param.exponentialRampToValueAtTime(tone.to, end);
+/** Sets a pitch or a band's centre, times `pitch`, gliding to `to` by the tone's end if it has one. */
+function glide(param: AudioParam, tone: Tone, start: number, end: number, pitch: number): void {
+  param.setValueAtTime(tone.hz * pitch, start);
+  if (tone.to !== undefined) param.exponentialRampToValueAtTime(tone.to * pitch, end);
 }
 
 /** A second of white noise, looped by the sounds that use it. */

@@ -98,7 +98,7 @@ export function note(name: string): number {
 }
 
 /** A bell: a pure tone with two fainter, shorter overtones. */
-function bell(name: string, at: number, gain: number, decay: number): Tone[] {
+export function bell(name: string, at: number, gain: number, decay: number): Tone[] {
   const hz = note(name);
   return [
     { wave: 'sine', hz, at, attack: 0.004, decay, gain },
@@ -108,12 +108,12 @@ function bell(name: string, at: number, gain: number, decay: number): Tone[] {
 }
 
 /** A plucked note, soft and bright. */
-function pluck(name: string, at: number, gain: number, decay: number): Tone {
+export function pluck(name: string, at: number, gain: number, decay: number): Tone {
   return { wave: 'triangle', hz: note(name), at, attack: 0.006, decay, gain };
 }
 
 /** A brass note: a sawtooth softened by a low-pass, rising slowly. */
-function brass(name: string, at: number, gain: number, decay: number, lowpass = 1400): Tone {
+export function brass(name: string, at: number, gain: number, decay: number, lowpass = 1400): Tone {
   return { wave: 'sawtooth', hz: note(name), at, attack: 0.05, decay, gain, lowpass };
 }
 
@@ -126,7 +126,7 @@ function clink(hz: number, at: number, gain: number): Tone[] {
 }
 
 /** A low drum. */
-function drum(at: number, gain: number): Tone[] {
+export function drum(at: number, gain: number): Tone[] {
   return [
     { wave: 'sine', hz: 90, to: 45, at, attack: 0.003, decay: 0.35, gain },
     { wave: 'noise', hz: 180, q: 0.7, at, attack: 0.002, decay: 0.12, gain: gain * 0.6 },
@@ -480,11 +480,13 @@ export interface SoundSettings {
   /** Volumes, in whole percents. */
   readonly music: number;
   readonly effects: number;
+  /** The units' ability sounds in fights. */
+  readonly abilities: number;
   /** The music that plays in fights. */
   readonly battle: BattleMusic;
 }
 
-export const DEFAULT_SOUND: SoundSettings = { muted: false, music: 50, effects: 70, battle: 'clash' };
+export const DEFAULT_SOUND: SoundSettings = { muted: false, music: 50, effects: 70, abilities: 60, battle: 'clash' };
 
 /** Settings as saved in the browser, or the defaults for anything missing or out of range. */
 export function readSettings(saved: string | null): SoundSettings {
@@ -500,6 +502,7 @@ export function readSettings(saved: string | null): SoundSettings {
     muted: typeof raw.muted === 'boolean' ? raw.muted : DEFAULT_SOUND.muted,
     music: volume(raw.music, DEFAULT_SOUND.music),
     effects: volume(raw.effects, DEFAULT_SOUND.effects),
+    abilities: volume(raw.abilities, DEFAULT_SOUND.abilities),
     battle: BATTLE_MUSIC.find((m) => m.id === raw.battle)?.id ?? DEFAULT_SOUND.battle,
   };
 }

@@ -1,0 +1,132 @@
+import { TICKS_PER_SECOND, UNITS, type CastEvent, type CombatEvent } from '@lotr-tactics/sim';
+import { describe, expect, it } from 'vitest';
+import { stage, timing } from '../art/sound-study/staging.js';
+import { STUDY } from '../art/sound-study/takes.js';
+import { ABILITY_SOUNDS } from '../src/ability-sounds.js';
+import { ABILITY_GAIN, ABILITY_VOICES, AbilityWatch, type AbilityPart, type Watched } from '../src/ability-watch.js';
+import { Playback } from '../src/playback.js';
+import type { Tone } from '../src/sound.js';
+
+const valid = (tones: readonly Tone[]) => {
+  for (const t of tones) {
+    expect(t.hz).toBeGreaterThan(0);
+    if (t.to !== undefined) expect(t.to).toBeGreaterThan(0);
+    expect(t.at ?? 0).toBeGreaterThanOrEqual(0);
+    expect(t.attack).toBeGreaterThan(0);
+    expect(t.decay).toBeGreaterThan(0);
+    expect(t.gain).toBeGreaterThan(0);
+    expect(t.gain).toBeLessThanOrEqual(60);
+  }
+};
+
+describe('ability sounds', () => {
+  it('give every unit of the roster a sound, made of tones that start, rise and die away', () => {
+    expect(Object.keys(ABILITY_SOUNDS).sort()).toEqual(Object.keys(UNITS).sort());
+    for (const sound of Object.values(ABILITY_SOUNDS)) {
+      valid(sound.cast);
+      for (let k = 0; k < 5; k++) {
+        valid(sound.impact(k));
+        for (const travel of [0, 0.3, 1.5]) valid(sound.release?.(k, travel) ?? []);
+      }
+    }
+  });
+
+  it('are the takes chosen in the ability-sound study', () => {
+    for (const u of STUDY) {
+      const take = u.takes[u.chosen!]!;
+      const sound = ABILITY_SOUNDS[u.id];
+      expect(sound.cast, u.id).toEqual(take.cast);
+      expect(sound.release === undefined, u.id).toBe(take.release === undefined);
+      for (let k = 0; k < 5; k++) {
+        expect(sound.impact(k), u.id).toEqual(take.impact(k));
+        for (const travel of [0, 0.3, 1.5]) expect(sound.release?.(k, travel), u.id).toEqual(take.release?.(k, travel));
+      }
+    }
+  });
+});
+
+/** Plays a fight frame by frame at 60 frames a second, with the parts the watch plays and when, in ticks. */
+function listen(playback: Playback, seconds: number, speed = 1): { time: number; part: AbilityPart }[] {
+  playback.speed = speed;
+  const watch = new AbilityWatch();
+  const heard: { time: number; part: AbilityPart }[] = [];
+  for (let frame = 0; frame < seconds * 60; frame++) {
+    const events = playback.advance(1 / 60);
+    for (const part of watch.hear(playback, events).play) heard.push({ time: playback.time, part });
+  }
+  return heard;
+}
+
+describe('the ability watch', () => {
+  it("plays each part of a cast as the fight reaches it: the cast, each release and each landing, as the study's staged fights time them", () => {
+    for (const u of STUDY) {
+      const t = timing(u);
+      const sound = ABILITY_SOUNDS[u.id];
+      const expected = [t.cast, ...(sound.release ? t.releases : []), ...t.impacts].map((s) => s * TICKS_PER_SECOND).sort((a, b) => a - b);
+      // The first cast only: the staged fight plays on after it.
+      const heard = listen(new Playback(stage(u).combat), t.impacts.at(-1)! + 0.5).filter((h) => h.part.cast === `${stage(u).caster}@${Math.round(t.cast * TICKS_PER_SECOND)}`);
+      expect(heard.map((h) => h.time).length, u.id).toBe(expected.length);
+      heard.forEach((h, i) => {
+        expect(h.time, `${u.id} part ${i}`).toBeGreaterThanOrEqual(expected[i]! - 1e-9);
+        expect(h.time, `${u.id} part ${i}`).toBeLessThan(expected[i]! + 0.5 + 1e-9);
+      });
+      expect(heard[0]!.part.tones).toEqual(sound.cast);
+      expect(heard.at(-1)!.part.tones, u.id).toEqual(sound.impact(t.impacts.length - 1));
+      expect(heard[0]!.part.gain).toBe(ABILITY_GAIN[UNITS[u.id].cost]);
+    }
+  });
+
+  it('keeps the parts with what is seen at 4×, and times a release that lasts to its landing at that speed', () => {
+    const saruman = STUDY.find((u) => u.id === 'saruman')!;
+    const t = timing(saruman);
+    const heard = listen(new Playback(stage(saruman).combat), (t.impacts[0]! + 0.5) / 4, 4);
+    const lob = heard.find((h) => h.time >= t.releases[0]! * TICKS_PER_SECOND && h.time < t.impacts[0]! * TICKS_PER_SECOND)!;
+    expect(lob.part.tones).toEqual(ABILITY_SOUNDS.saruman.release!(0, (t.impacts[0]! - t.releases[0]!) / 4));
+    expect(heard.at(-1)!.time).toBeGreaterThanOrEqual(t.impacts[0]! * TICKS_PER_SECOND);
+  });
+
+  // Casts written out, for what staged fights can't easily show.
+  const units = [{ unitId: 'gandalf' }, { unitId: 'legolas' }, { unitId: 'goblin' }, ...Array.from({ length: 8 }, () => ({ unitId: 'sam' }))];
+  const fight = (time: number): Watched => ({ combat: { state: { units } }, time, speed: 1 });
+  const cast = (unit: number, tick: number, releaseTick = tick + 12): CastEvent => ({ type: 'cast', tick, unit, ability: '', releaseTick, readyTick: releaseTick + 6, aims: [] });
+
+  it('cuts off an interrupted cast and drops the rest of it', () => {
+    const watch = new AbilityWatch();
+    const f = fight(1);
+    expect(watch.hear(f, [cast(0, 1)]).play).toHaveLength(1);
+    const cut = watch.hear(f, [{ type: 'interrupt', tick: 5, unit: 0, source: 2, castTick: 1 }]);
+    expect(cut.stop).toEqual(['0@1']);
+    expect(watch.hear(fight(40), []).play).toHaveLength(0);
+    expect(watch.sounding).toBe(0);
+  });
+
+  it('cuts off a cast whose caster dies in its wind-up, but not one already released', () => {
+    const watch = new AbilityWatch();
+    watch.hear(fight(1), [cast(0, 1)]);
+    expect(watch.hear(fight(5), [{ type: 'death', tick: 5, unit: 0 } as CombatEvent]).stop).toEqual(['0@1']);
+    const later = new AbilityWatch();
+    later.hear(fight(1), [cast(1, 1, 3)]);
+    later.hear(fight(3), []);
+    expect(later.hear(fight(4), [{ type: 'death', tick: 4, unit: 1 } as CombatEvent]).stop).toEqual([]);
+  });
+
+  it('is silent for monsters', () => {
+    expect(new AbilityWatch().hear(fight(1), [cast(2, 1)]).play).toHaveLength(0);
+  });
+
+  it(`sounds at most ${ABILITY_VOICES} casts at once`, () => {
+    const watch = new AbilityWatch();
+    const heard = watch.hear(fight(1), units.map((_, i) => cast(i, 1)).filter((c) => c.unit !== 2));
+    expect(heard.play).toHaveLength(ABILITY_VOICES);
+    expect(watch.sounding).toBe(ABILITY_VOICES);
+  });
+
+  it('stops everything when the fight on screen changes or goes', () => {
+    const watch = new AbilityWatch();
+    const f = fight(1);
+    watch.hear(f, [cast(0, 1), cast(1, 1)]);
+    expect(watch.hear(null, []).stop).toEqual(['0@1', '1@1']);
+    watch.hear(f, [cast(0, 1)]);
+    expect(watch.hear(fight(1), []).stop).toEqual(['0@1']);
+  });
+});

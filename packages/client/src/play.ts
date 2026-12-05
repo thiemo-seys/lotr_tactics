@@ -6,6 +6,7 @@ import { ownedUnits } from '@lotr-tactics/sim';
 import type { ServerMessage } from '@lotr-tactics/server';
 import { LocalConnection, SocketConnection, savedSeat, socketUrl, type Connection } from './connection.js';
 import { PlayFlow, outcomeText } from './flow.js';
+import { AbilityWatch } from './ability-watch.js';
 import { SoundSystem } from './audio.js';
 import { yourTeam } from './fights.js';
 import { allItemArtUrls } from './item-art.js';
@@ -81,6 +82,7 @@ const meter = new MeterPanel(element('meter'), null, false);
 const sound = new SoundSystem(DEFAULT_SOUND);
 soundControls(element('sound'), element('sound-panel'), sound);
 const soundWatch = new SoundWatch();
+const abilityWatch = new AbilityWatch();
 
 // The board and bench framing in every step, so the board doesn't move between planning and fights.
 const scene = new FightScene(view, 'bench', savedArena());
@@ -261,6 +263,7 @@ requestAnimationFrame(function frame(now) {
   loadingScreen.render(loading ? loadProgress() : null);
   flow.update(seconds, now);
   for (const name of soundWatch.hear(hearing(now))) cue(name);
+  sound.hearAbilities(abilityWatch.hear(flow.show.kind === 'fight' ? flow.show.playback : null, flow.fightEvents));
   sound.want(flow.show.kind);
   render(now);
   scene.render();

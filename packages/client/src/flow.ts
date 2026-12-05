@@ -151,6 +151,8 @@ export class PlayFlow {
   private changes = new Map<string, RoundChange>();
   /** The whole of the person's last fight, for the damage meter after it, worked out once. */
   private recap: { round: RoundRecord; events: readonly CombatEvent[] } | null = null;
+  /** The events the fight on screen processed in the last `update`, for its ability sounds. */
+  fightEvents: readonly CombatEvent[] = [];
   /**
    * The person's finished fight, which stays on screen through its results and the wait after them
    * with its units' clips running on (docs/viewer-spec.md section 5, Animation); null when they had
@@ -229,9 +231,10 @@ export class PlayFlow {
    */
   update(seconds: number, now: number): void {
     const { show } = this;
+    this.fightEvents = [];
     if (show.kind === 'fight') {
       const { combat } = show.playback;
-      show.playback.advance(seconds);
+      this.fightEvents = show.playback.advance(seconds);
       if (combat.isOver() && show.playback.time >= combat.tick + FIGHT_END_TICKS) this.showResults(show.round, now);
     } else if (show.kind === 'results' || show.kind === 'waiting') {
       this.finished?.advance(seconds);
