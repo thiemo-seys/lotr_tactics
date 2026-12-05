@@ -7,7 +7,7 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "dev": "tsx watch src/main.ts",
+    "dev": "tsx watch src/main.ts --chosen-seeds",
     "start": "tsx src/main.ts",
     "typecheck": "tsc",
     "test": "vitest run"

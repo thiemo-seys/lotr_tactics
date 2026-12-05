@@ -303,6 +303,8 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Livery | The colour a unit's, monster's or summon's `team` material is painted, the same on both sides: a unit's faction's or its own, a monster's its own, and a summon's its faction's. | `viewer-spec.md` 4 |
 | Ability sound | A unit's sound for its ability in the play page's fights, in three parts played as the fight reaches each moment: the cast part at the cast, the release part at each release, and the impact part as each hit lands, at a level for each unit that evens out how loud the takes are. | `game-spec.md` 12 |
 | Call to arms | The short brass call the play page's music plays as the calm music gives way to the person's own fight, leading into the battle music. The fanfare is only the end-of-game sound for 1st place. | `game-spec.md` 12 |
+| Fight link | A link to the fight viewer holding a fight's input and the game's version it was played in, which the play page copies for the person's fight, for a bug report, and the viewer plays again. | `viewer-spec.md` 6 |
+| Chosen seed | A game's seed asked for by the lobby's creator, as with `play.html#bots&seed=7`, which only a server started with `--chosen-seeds` takes, for development. | `server-spec.md` 9 |
 | Victor (results) | In a Defeat's results, the unit shown as having beaten the person: the other side's strongest survivor, by cost, then star level, then the first in action-slot order. Summons aren't survivors, so a win with only summons alive shows none. | `game-spec.md` 12 |
 
 ---

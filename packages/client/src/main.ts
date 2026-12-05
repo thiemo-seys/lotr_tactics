@@ -2,6 +2,7 @@
 
 import { LAST_TICK, OVERTIME_START_TICK, TICKS_PER_SECOND, createCombat, type CombatEvent, type CombatInput } from '@lotr-tactics/sim';
 import { BOARD_GROUPS, boardLabel, fightBoards, isBoardChoice, type BoardChoice } from './boards.js';
+import { linkNote, readFightLink, type LinkedFight } from './fight-link.js';
 import { describe } from './log.js';
 import { Playback } from './playback.js';
 import { FightScene } from './scene.js';
@@ -13,7 +14,7 @@ import { MeterPanel } from './ui/meter.js';
 import { tipCard } from './ui/tip-card.js';
 import { hoverUnits } from './ui/unit-hover.js';
 import { displayName } from './units.js';
-import { initTooltips, updateTip } from './ui/tooltip.js';
+import { initTooltips, setTip, updateTip } from './ui/tooltip.js';
 import './style.css';
 
 interface Settings {
@@ -59,6 +60,11 @@ for (const select of [boardA, boardB]) {
 const scene = new FightScene(element('view'), 'board', savedArena());
 arenaSelect(element<HTMLSelectElement>('arena'), scene);
 let settings = readSettings();
+// A fight from a link the play page copied, played instead of the boards chosen above until New
+// fight (section 6, Fight links).
+const link = readFightLink(new URLSearchParams(location.hash.slice(1)));
+let linked: LinkedFight | null = link !== null && 'input' in link ? link : null;
+showLink(link);
 /** The fight's input, for its units' cards. */
 let input: CombatInput = { seed: 0, stage: 1, teams: { A: [], B: [] } };
 showSettings(settings);
@@ -75,6 +81,8 @@ element('new-fight').addEventListener('click', () => {
     seed: toInteger(seedInput.value, DEFAULTS.seed),
     stage: Math.max(1, toInteger(stageInput.value, DEFAULTS.stage)),
   };
+  linked = null;
+  showLink(null);
   showSettings(settings);
   history.replaceState(null, '', `#${new URLSearchParams({ a: settings.a, b: settings.b, seed: String(settings.seed), stage: String(settings.stage) })}`);
   playback = start();
@@ -121,7 +129,7 @@ requestAnimationFrame(function frame(now) {
 });
 
 function start(): Playback {
-  input = { seed: settings.seed, stage: settings.stage, teams: fightBoards(settings.a, settings.b, settings.seed) };
+  input = linked?.input ?? { seed: settings.seed, stage: settings.stage, teams: fightBoards(settings.a, settings.b, settings.seed) };
   const next = new Playback(createCombat(input));
   next.speed = speed();
   showPlaying(true);
@@ -215,8 +223,28 @@ function readSettings(): Settings {
 function showSettings({ a, b, seed, stage }: Settings): void {
   boardA.value = a;
   boardB.value = b;
-  seedInput.value = String(seed);
-  stageInput.value = String(stage);
+  // A linked fight's seed and stage, so New fight can play the chosen boards in its conditions.
+  seedInput.value = String(linked?.input.seed ?? seed);
+  stageInput.value = String(linked?.input.stage ?? stage);
+}
+
+/** Where the fight on screen came from, if a link: a game, an older version's game, or a link that is broken. */
+function showLink(from: ReturnType<typeof readFightLink>): void {
+  const note = element('linked');
+  const shown = linkNote(from, __APP_VERSION__);
+  show(note, shown !== null);
+  if (shown === null) return;
+  setText(note.querySelector('.label')!, shown.text);
+  toggle(note, 'broken', shown.tone === 'broken');
+  toggle(note, 'older', shown.tone === 'older');
+  note.setAttribute('aria-label', shown.text);
+  // Where the top bar is too narrow for the note's label, as for the brand's, the tip says it.
+  const narrow = matchMedia('(max-width: 1500px)');
+  setTip(note, () => {
+    const body = shown.tip === null ? undefined : [{ text: shown.tip.text, bad: shown.tone === 'broken' }];
+    if (narrow.matches) return { title: shown.tip?.title ?? shown.text, body };
+    return shown.tip === null ? null : { title: shown.tip.title, body };
+  });
 }
 
 /** A 32-bit integer from user input, or the fallback. */

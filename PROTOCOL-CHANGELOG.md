@@ -22,6 +22,10 @@ A client-only change, such as to a panel, a model or a sound, doesn't change the
 
 ---
 
+## Version 2 (unreleased)
+
+- **Messages** `create` (client to server) takes an optional `seed`, a whole number from 0 to 2³² − 1, for the game's seed. A server started with `--chosen-seeds` plays it; any other refuses the `create` with "This server doesn't take chosen seeds." A `create` with a seed that isn't one is malformed.
+
 ## Version 1 (game 0.1.0)
 
 The protocol as it stood when this changelog started, not listed here.

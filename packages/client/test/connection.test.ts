@@ -1,5 +1,6 @@
 import type { MatchView, ServerMessage } from '@lotr-tactics/server';
 import { describe, expect, it } from 'vitest';
+import { againstBots, linkSeed } from '../src/connection.js';
 import { yourFight, yourTeam } from '../src/fights.js';
 import { ServerGame, fakeHost, flush } from './server-game.js';
 
@@ -52,5 +53,13 @@ describe('a game against bots', () => {
     expect(over.step.kind).toBe('over');
     expect(over.players.map((p) => p.placement).sort()).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
     expect(fights).toBeGreaterThan(5);
+  });
+});
+
+describe('a game against bots from a link', () => {
+  it('asks for a seed only when the link gives one that can be a seed', () => {
+    expect(againstBots('Ann')).toEqual([{ type: 'create', name: 'Ann' }, { type: 'start' }]);
+    expect(againstBots('Ann', 7)).toEqual([{ type: 'create', name: 'Ann', seed: 7 }, { type: 'start' }]);
+    expect([null, '', '7', '0', '4294967295', '4294967296', '-1', '1.5', '7x', ' 7'].map(linkSeed)).toEqual([null, null, 7, 0, 4294967295, null, null, null, null, null]);
   });
 });

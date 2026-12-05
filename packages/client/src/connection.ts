@@ -18,13 +18,20 @@ export interface Connection {
 
 /**
  * The menu's Play against bots: a lobby on the server with the person alone in it, started at once,
- * so bots take the other 7 seats.
+ * so bots take the other 7 seats. A seed chooses the game's, on a server that takes chosen seeds.
  */
-export function againstBots(name: string): ClientMessage[] {
+export function againstBots(name: string, seed: number | null = null): ClientMessage[] {
   return [
-    { type: 'create', name },
+    seed === null ? { type: 'create', name } : { type: 'create', name, seed },
     { type: 'start' },
   ];
+}
+
+/** A game seed from a link, such as the 7 of `play.html#bots&seed=7`, or null for none or one that can't be a seed. */
+export function linkSeed(text: string | null): number | null {
+  if (text === null || !/^\d+$/.test(text)) return null;
+  const seed = Number(text);
+  return seed < 0x100000000 ? seed : null;
 }
 
 /** A seat to rejoin: the lobby code and the token from `joined`. */

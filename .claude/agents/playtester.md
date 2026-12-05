@@ -26,13 +26,14 @@ Start with whatever the change you were given touches.
   - Use play, pause, step, restart and every speed.
   - A fight plays to its end banner without console errors.
   - The same URL twice gives the same fight: same result, final tick and event log.
-- **Play page against bots** (`/play.html#bots`, which needs the game server running): a whole game against 7 bots. `docs/game-spec.md` section 12 lists what should be there. Try:
+- **Play page against bots** (`/play.html#bots&seed=7`, which needs the game server running; `pnpm dev`'s takes chosen seeds, so the same seed gives the same start, and with `pnpm start` leave the seed out): a whole game against 7 bots. Give the seed in your report. `docs/game-spec.md` section 12 lists what should be there. Try:
   - buying, and selling by dragging a unit to the shop bar;
   - reroll (D), buy XP (F) and the lock;
   - moving units between bench and board, and giving items;
   - Council picks, Gift offers and rerolls, and the One Ring;
   - Ready (Space), fights at each speed, and skipping a fight;
   - the results, the end screen and New game.
+  - Copy fight link in the top bar's menu during a fight, and the link in the fight viewer: the same fight, with its note. Attach a fight link to any bug in a fight.
 - **On a phone** (`docs/game-spec.md` section 12, Phones and tablets): on the supported phones (`docs/game-spec.md` section 12, Phones and tablets, Supported phones), with the Playwright presets or sizes the list gives, which give touch, the screen and the pixel ratio: a budget Android size (`Pixel 10 landscape`) and an iPhone (`iPhone 17 landscape`) every time, others from the list in turn, `iPhone SE landscape` resized to 568 × 300 for the smallest screen, and an iPad in landscape for a tablet. Touch with taps and touch-driven pointer events, not the mouse. Try:
   - portrait, which shows the cover asking for landscape, and turning back;
   - that everything fits in the compact layout: the top bar, the edges' columns, the bottom strip and the shop drawer, every panel, the menu and the lobby screen, with nothing cut off, overlapping, under the notch or too small to hit;

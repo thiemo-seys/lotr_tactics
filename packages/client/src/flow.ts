@@ -15,6 +15,7 @@ import {
   type Action,
   type ActionResult,
   type CombatEvent,
+  type CombatInput,
   type GiftId,
   type ItemId,
   type Outcome,
@@ -300,6 +301,14 @@ export class PlayFlow {
     if (fight === null) return null;
     if (this.recap?.round !== show.round) this.recap = { round: show.round, events: simulateCombat(fight.input).events };
     return { events: this.recap.events, team: yourTeam(fight, this.you) };
+  }
+
+  /** The input of the person's fight while it plays and in its results, for a fight link; null when they had none. */
+  fightInput(): CombatInput | null {
+    const { show } = this;
+    if (show.kind === 'fight') return show.fight.input;
+    if (show.kind !== 'results' && show.kind !== 'waiting') return null;
+    return yourFight(show.round, this.you)?.input ?? null;
   }
 
   /** Whether a game is on screen, rather than the menu or a lobby. */

@@ -26,6 +26,8 @@ export interface ServerOptions {
   readonly port: number;
   /** The built client to serve, or null to serve no files. */
   readonly clientDir: string | null;
+  /** Whether a lobby's creator may choose its game's seed, for development. Off by default. */
+  readonly chosenSeeds?: boolean;
 }
 
 export interface RunningServer {
@@ -49,7 +51,7 @@ const CONTENT_TYPES: Readonly<Record<string, string>> = {
 };
 
 export function startServer(options: ServerOptions): Promise<RunningServer> {
-  const lobbies = new Lobbies(nodeHost);
+  const lobbies = new Lobbies(nodeHost, { chosenSeeds: options.chosenSeeds === true });
   const root = options.clientDir === null ? null : resolve(options.clientDir);
   const http = createServer((request, response) => {
     if (request.method !== 'GET' && request.method !== 'HEAD') {

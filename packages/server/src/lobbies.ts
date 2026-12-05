@@ -9,6 +9,11 @@ import { parseClientMessage, type ClientMessage } from './protocol.js';
 export interface LobbiesOptions {
   /** The seed for each new lobby's game. By default, a random one from the host. */
   readonly seed?: () => number;
+  /**
+   * Whether `create` may choose its game's seed, to replay a game's start. Off by default, since the
+   * seed is hidden information (docs/server-spec.md section 9).
+   */
+  readonly chosenSeeds?: boolean;
 }
 
 export class Lobbies {
@@ -63,8 +68,9 @@ export class Lobbies {
     }
     switch (message.type) {
       case 'create': {
+        if (message.seed !== undefined && this.options.chosenSeeds !== true) return "This server doesn't take chosen seeds.";
         if (this.lobbies.size >= LOBBY.maxLobbies) return 'The server is full. Try again later.';
-        const lobby = new Lobby(this.newCode(), this.host, this.newSeed());
+        const lobby = new Lobby(this.newCode(), this.host, message.seed ?? this.newSeed());
         this.lobbies.set(lobby.code, lobby);
         return this.enter(client, lobby, lobby.join(client, message.name));
       }

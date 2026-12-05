@@ -18,7 +18,8 @@ export function dropdown(button: HTMLElement, list: HTMLElement): void {
   });
   list.addEventListener('click', (event) => {
     const item = (event.target as Element).closest('a, button');
-    if (item !== null && !item.hasAttribute('aria-pressed')) set(false);
+    // A switch, or an item that shows what it did, such as Copy fight link, keeps the list open.
+    if (item !== null && !item.hasAttribute('aria-pressed') && !item.hasAttribute('data-stay')) set(false);
   });
   document.addEventListener('pointerdown', (event) => {
     const target = event.target as Node;

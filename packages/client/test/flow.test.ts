@@ -123,6 +123,7 @@ describe('the play flow', () => {
     connection = new ServerGame(5, { message, closed: () => {} }, host);
     await flush();
     expect([flow.show.kind, flow.you, flow.inGame]).toEqual(['planning', 0, true]);
+    expect(flow.fightInput()).toBeNull();
     // No round's results shown yet, so none has cost anything.
     expect(flow.lastTaken()).toBeNull();
     expect(flow.secondsLeft(host.time)).toBe(Math.ceil(flow.state!.step.ms! / 1000));
@@ -153,6 +154,8 @@ describe('the play flow', () => {
         rounds++;
         expect(calls.fights.at(-1)).toBe(yourTeam(show.fight, 0));
         expect(show.fight).toBe(yourFight(show.round, 0));
+        // A fight link carries the fight as it plays, and in its results.
+        expect(flow.fightInput()).toBe(show.fight.input);
         // The fight step's view has the fights' outcome in it, but the HUD shows HP, streaks and
         // places as they were planned; the rest is live, since the person can shop.
         const shown = flow.shownView();
@@ -171,6 +174,7 @@ describe('the play flow', () => {
         const outcomes = flow.outcomesShown;
         flow.update(1000, host.time);
         expect(flow.show.kind).toBe('results');
+        expect(flow.fightInput()).toBe(show.fight.input);
         expect(flow.shownView()).toBe(flow.state);
         // Once it is decided and until the step pays it, its gold comes from the round's report.
         const earned = show.round.gold.find((g) => g.seat === 0);
