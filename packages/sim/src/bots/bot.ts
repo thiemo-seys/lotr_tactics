@@ -337,6 +337,9 @@ export class Bot {
     const prey = this.prey(game);
     const front = TEAM_ROWS - 1;
     if (prey === null || prey.row !== front) return;
+    // A Tank or Bruiser prey holds the front itself; only a prey that can't is pulled back.
+    const preyUnit = unitAt(me, prey);
+    if (preyUnit !== null && this.tuning.preyHoldsFront.includes(templateOf(preyUnit))) return;
     const hexOf = (place: BoardPlace) => fromPlacement('A', place);
     let best: { place: BoardPlace; rank: number } | null = null;
     for (const col of COLUMN_ORDER) {
