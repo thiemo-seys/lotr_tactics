@@ -6,7 +6,7 @@ import type { StudyUnit } from './takes.js';
 
 type Writable = { -readonly [K in keyof UnitState]: UnitState[K] };
 
-/** The unit's staged fight: created, with its caster at full mana and any hurt allies hurt. */
+/** The unit's staged fight: created, with its caster at full mana, and any hurt allies and weakened enemies at their share of their health. */
 export function stage(u: StudyUnit): { combat: Combat; caster: number } {
   const combat = createCombat({ seed: 1, stage: 2, teams: u.teams });
   const units = combat.state.units as unknown as Writable[];
@@ -14,6 +14,7 @@ export function stage(u: StudyUnit): { combat: Combat; caster: number } {
   if (caster === undefined) throw new Error(`No ${u.id} in the staging`);
   caster.mana = caster.base.maxMana;
   for (const x of units) if (x.team === 'A' && u.hurt?.units.includes(x.unitId as never) === true) x.health = Math.round((x.stats.maxHealth * u.hurt.pct) / 100);
+  for (const x of units) if (x.team === 'B' && u.weakened?.units.includes(x.unitId as never) === true) x.health = Math.round((x.stats.maxHealth * u.weakened.pct) / 100);
   return { combat, caster: caster.id };
 }
 
