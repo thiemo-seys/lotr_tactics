@@ -378,7 +378,9 @@ export class Fight implements Combat {
     // them, whatever their kind.
     for (const team of TEAMS) {
       for (const gift of this.gifts[team]) {
-        if (gift.startShield !== undefined) this.giftEvent(team, gift.id, this.living(team));
+        if (gift.startShield === undefined) continue;
+        const shielded = this.living(team);
+        if (shielded.length > 0) this.giftEvent(team, gift.id, shielded);
       }
     }
     for (const unit of this.units) {

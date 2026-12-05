@@ -105,6 +105,11 @@ describe('gift events', () => {
     expect(gifts[1]! + 1).toBe(events.indexOf(valinor[0]!));
   });
 
+  it('name no Light of Valinor for a team with no units', () => {
+    const fight = new Fight({ ...withGifts(input([], enemies), ['light-of-valinor'], ['light-of-valinor']) });
+    expect(giftEvents(fight.events)).toEqual([{ team: 'B', gift: 'light-of-valinor', units: idsOf(fight, 'B') }]);
+  });
+
   it('name Horn of Helm Hammerhand just before its stuns, with every living enemy, summons and the stun-immune too', () => {
     // Grishnákh brings an Orc grunt with him, and Merry's Miruvor makes him immune.
     const B = [placed('grishnakh', 3, 3), placed('ugluk', 4, 3), placed('merry', 2, 3, 1, ['miruvor']), placed('pippin', 0, 0)];

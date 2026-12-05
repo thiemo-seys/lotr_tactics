@@ -31,6 +31,8 @@ describe('the players list', () => {
     // With no faction active, the first the trait tracker lists.
     expect(crestOf([unit('sam'), unit('beregond')], [])?.origin).toBe('gondor');
     expect(crestOf([null, null], [])).toBeNull();
+    // A crest with no unit of its trait on the board only waits: it gives no crest.
+    expect(crestOf([null, null], ['shire-folk'])).toBeNull();
   });
 
   it('bands HP and gives the top three medals', () => {

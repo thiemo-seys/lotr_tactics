@@ -78,7 +78,17 @@ describe("a mana Gift's tint", () => {
   });
 
   it('reads only gift events', () => {
-    const events: CombatEvent[] = [{ type: 'gift', tick: 0, team: 'A', gift: 'gandalfs-fireworks', units: [] }];
-    expect(giftManaOf(events, []).size).toBe(0);
+    const combat = createCombat(input(['gandalfs-fireworks']));
+    const units = combat.state.units;
+    const reached = units.filter((u) => u.team === 'A' && u.base.maxMana > 0 && u.base.startMana < u.base.maxMana).map((u) => u.id);
+    const other = units.find((u) => !reached.includes(u.id) && u.base.maxMana > 0 && u.base.startMana < u.base.maxMana)!;
+    expect(reached.length).toBeGreaterThan(0);
+    const events: CombatEvent[] = [
+      // Events that name a unit and a Gift, even a mana Gift, but aren't `gift` events: they add no mana to tint.
+      { type: 'heal', tick: 0, source: other.id, target: other.id, amount: 50, gift: 'gandalfs-fireworks' },
+      { type: 'shield', tick: 0, source: other.id, target: other.id, amount: 50, expiresTick: 40, gift: 'light-of-valinor' },
+      { type: 'gift', tick: 0, team: 'A', gift: 'gandalfs-fireworks', units: reached },
+    ];
+    expect([...giftManaOf(events, units).keys()]).toEqual(reached);
   });
 });
