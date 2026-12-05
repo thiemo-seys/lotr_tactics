@@ -143,6 +143,10 @@ describe('tooltips', () => {
     const counted = ownedUnitTip(dwarves[0], null, { board: dwarves, gifts: [] }).unit!;
     expect(counted.traits[0]).toMatchObject({ trait: 'dwarf', count: '2', active: true });
     expect(counted.traits[1]).toMatchObject({ trait: 'guardian', count: '2', active: true });
+    // A trait counted on the board but below its first breakpoint doesn't wear its colour.
+    const alone = ownedUnitTip(dwarves[0], null, { board: [dwarves[0]], gifts: [] }).unit!;
+    expect(alone.traits[0]).toMatchObject({ trait: 'dwarf', count: '1', active: false });
+    expect(alone.traits[1]).toMatchObject({ trait: 'guardian', count: '1', active: false });
   });
 
   it('show a fighting unit as it is now, with what it has dealt and taken', () => {
