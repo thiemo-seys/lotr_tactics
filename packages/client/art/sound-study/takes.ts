@@ -949,6 +949,7 @@ export const STUDY: readonly StudyUnit[] = [
 
   {
     id: 'faramir',
+    chosen: 3,
     colour: '#ffd56a',
     does: 'Shoots the enemy farthest from him, wherever it stands, for 150% of his attack damage.',
     chips: ['2-cost', 'wind-up 0.4 s', 'projectile', 'farthest enemy'],
@@ -993,6 +994,7 @@ export const STUDY: readonly StudyUnit[] = [
   },
   {
     id: 'radagast',
+    chosen: 4,
     colour: '#b6d97a',
     does: 'Sends a flock of birds onto his target and the hexes round it: magic damage, and slowed by 25% for 3 s.',
     chips: ['2-cost', 'wind-up 0.5 s', 'lob', 'area, slow'],
@@ -1037,6 +1039,7 @@ export const STUDY: readonly StudyUnit[] = [
   },
   {
     id: 'ringwraith',
+    chosen: 3,
     colour: '#9fe6c0',
     does: 'Breathes a bolt of the Black Breath at his target: magic damage, and stunned for 1.5 s.',
     chips: ['2-cost', 'wind-up 0.5 s', 'projectile', 'stun'],
@@ -1081,6 +1084,7 @@ export const STUDY: readonly StudyUnit[] = [
   },
   {
     id: 'grishnakh',
+    chosen: 2,
     colour: '#a6c75a',
     does: 'Darts to the enemy with the least health and stabs it for 140% of his attack damage.',
     chips: ['1-cost', 'wind-up 0.35 s', 'dash', 'weakest enemy'],
@@ -1123,6 +1127,7 @@ export const STUDY: readonly StudyUnit[] = [
   },
   {
     id: 'merry',
+    chosen: 2,
     colour: '#bfe0ff',
     does: 'Strikes his target with his barrow-blade, and its armour and magic resist are down by 30 for 4 s.',
     chips: ['1-cost', 'wind-up 0.4 s', 'strike', 'lowers resists'],

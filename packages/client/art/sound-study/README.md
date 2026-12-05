@@ -6,7 +6,7 @@ Every take is built only from what the play page's interface sounds already use:
 
 ## Chosen
 
-On 3 December 2026, one take for each unit of the first four rounds, marked `chosen` in `takes.ts`. The fifth round, Faramir, Radagast, the Ringwraith, Grishnákh and Merry, has none chosen yet.
+One take for each unit of all five rounds, marked `chosen` in `takes.ts`: the first four rounds on 3 December 2026, the fifth on 5 December.
 
 | Unit | Ability | Take |
 |---|---|---|
@@ -30,6 +30,11 @@ On 3 December 2026, one take for each unit of the first four rounds, marked `cho
 | Treebeard | Boulder | Creaking wood |
 | Khamûl | Shadow ride | Shadow rush |
 | Bilbo | Riddles in the Dark | Clever trick |
+| Faramir | Ranger's shot | Steady aim |
+| Radagast | Flock | Earthy puff |
+| Ringwraith | Black Breath | Dread |
+| Grishnákh | Sneak | Knife in the dark |
+| Merry | Barrow-blade | Armour cracks |
 
 ## How it plays
 
