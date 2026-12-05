@@ -1,12 +1,12 @@
 # Ability-sound study
 
-What abilities could sound like, tried on units whose abilities work differently, five synthesized takes each, in rounds of five units, played over the game's own fight viewer. Fights are silent today (`docs/game-spec.md` section 12, Sound); this study is for choosing a direction before any of it goes into the game.
+What abilities could sound like, for every unit of the roster, played over the game's own fight viewer: five rounds of five units, each with five synthesized takes, chosen for abilities that work differently, then a last round of the eleven whose abilities are like ones already chosen, with three takes each, the first built on the pick for the nearest ability so that like abilities sound alike. Fights are silent today (`docs/game-spec.md` section 12, Sound); this study is for choosing a direction before any of it goes into the game.
 
 Every take is built only from what the play page's interface sounds already use: the `Tone` of `src/sound.ts` (sine, triangle, square and sawtooth waves and band-passed noise, each with a pitch glide, an attack, a decay and an optional low-pass), so a chosen take can go into the game as data.
 
 ## Chosen
 
-One take for each unit of all five rounds, marked `chosen` in `takes.ts`: the first four rounds on 3 December 2026, the fifth on 5 December.
+One take for each unit of all five rounds, marked `chosen` in `takes.ts`: the first four rounds on 3 December 2026, the fifth on 5 December. The last round, Sam, Háma, Balin, Éowyn, Uglúk, Beregond, Dáin, Gamling, Sharku, Gorbag and Éomer, has none chosen yet.
 
 | Unit | Ability | Take |
 |---|---|---|
@@ -38,7 +38,7 @@ One take for each unit of all five rounds, marked `chosen` in `takes.ts`: the fi
 
 ## How it plays
 
-Each unit's cast is a short staged fight in the sim: its staging in `takes.ts`, with the caster set to full mana by hand so it casts on the first tick, and for Elrond two allies, and Gollum himself, set to 45% of their Health so the heal has something to do. Treebeard's and Radagast's goblins are held in place by allies to fight, so the boulder and the flock have them to land on. Gothmog's summoned Orc grunts are loaded through `extraModels`. The view is the game's `FightScene` and `Playback`, so it shows the real models, clips, telegraphs, projectiles, impacts and numbers.
+Each unit's cast is a short staged fight in the sim: its staging in `takes.ts`, with the caster set to full mana by hand so it casts on the first tick, and for Elrond two allies, and Gollum himself, set to 45% of their Health so the heal has something to do. Éowyn's target is the Witch-king, since her blow is doubled against the Nazgûl. Treebeard's and Radagast's goblins are held in place by allies to fight, so the boulder and the flock have them to land on. Gothmog's summoned Orc grunts are loaded through `extraModels`. The view is the game's `FightScene` and `Playback`, so it shows the real models, clips, telegraphs, projectiles, impacts and numbers.
 
 A take has three parts, each timed from its own moment of the cast, read from the real `cast` event:
 
@@ -77,6 +77,17 @@ The fight follows the audio clock, so what is seen and heard stay together. The 
 | Ringwraith | Black Breath | a projectile, with a stun |
 | Grishnákh | Sneak | a dash to the enemy with the least Health, and a strike |
 | Merry | Barrow-blade | a strike that lowers armour and magic resist |
+| Sam | Loyal | a shield on himself and his nearest ally |
+| Háma | Doorward | a shield and armor on himself |
+| Balin | Lord of Moria | a shield on himself and the allies beside him |
+| Éowyn | Shieldmaiden | a shield on herself, and a strike doubled against the Nazgûl |
+| Uglúk | Bred for war | a shield on himself, and immunity to stuns |
+| Beregond | Shield bash | a strike, with a stun |
+| Dáin | Iron Hills | a blow on every enemy beside him, with stuns |
+| Gamling | Horn of the Hornburg | attack speed for allies around him |
+| Sharku | Warg bite | a strike, with a slow |
+| Gorbag | Volley | three projectiles, 0.1 s apart |
+| Éomer | Spear thrust | a strike through a line |
 
 ## Files
 
