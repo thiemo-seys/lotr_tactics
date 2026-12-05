@@ -7892,6 +7892,11 @@ body.play.compact .trait-count b {
   font-size: 13px;
 }
 
+/* The next breakpoint, at the compact layout's smallest text. */
+body.play.compact .trait-next {
+  font-size: 12px;
+}
+
 body.play.compact .trait-count .crest-pip {
   margin: 0;
 }
