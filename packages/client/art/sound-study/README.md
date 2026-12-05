@@ -1,12 +1,12 @@
 # Ability-sound study
 
-The study that chose each unit's ability sound, now in the game (`docs/game-spec.md` section 12, Sound, Ability sounds): what abilities could sound like, for every unit of the roster, played over the game's own fight viewer: five rounds of five units, each with five synthesized takes, chosen for abilities that work differently, then a sixth round of the eleven whose abilities are like ones already chosen, with three takes each, the first built on the pick for the nearest ability so that like abilities sound alike. A seventh round picks again for five units whose abilities slice A1 of `docs/roster-plan.md` changed in their shape, so that their takes were made for what they no longer do: Háma, Balin, Dáin, Gimli and Aragorn (see the seventh round below).
+The study that chose each unit's ability sound, now in the game (`docs/game-spec.md` section 12, Sound, Ability sounds): what abilities could sound like, for every unit of the roster, played over the game's own fight viewer: five rounds of five units, each with five synthesized takes, chosen for abilities that work differently, then a sixth round of the eleven whose abilities are like ones already chosen, with three takes each, the first built on the pick for the nearest ability so that like abilities sound alike. A seventh round picked again for five units whose abilities slice A1 of `docs/roster-plan.md` changed in their shape, so that their takes were made for what they no longer do: Háma, Balin, Dáin, Gimli and Aragorn, and kept the takes they had (see the seventh round below).
 
 Every take is built only from what the play page's interface sounds already use: the `Tone` of `src/sound.ts` (sine, triangle, square and sawtooth waves and band-passed noise, each with a pitch glide, an attack, a decay and an optional low-pass), so a chosen take goes into the game as data: the chosen takes are in `src/ability-sounds.ts`, and `test/ability-sounds.test.ts` checks they are the same as here and that the game plays each part when this page does. A take changed here is changed there too. The takes range over about 30 dB, so in the game each plays at a level that moves it half the way to the median take's loudness; `levels.mjs` measures the takes in headless Chromium and writes the levels to `src/ability-levels.ts`, and it is run again after a take changes.
 
 ## Chosen
 
-One take for every unit, marked `chosen` in `takes.ts`: the first four rounds on 3 December 2026, the fifth and the sixth on 5 December. The seventh round's five keep theirs, here and in the game, until new ones are picked.
+One take for every unit, marked `chosen` in `takes.ts`: the first four rounds on 3 December 2026, the fifth and the sixth on 5 December. The seventh round, also on 5 December, kept the five's takes.
 
 | Unit | Ability | Take |
 |---|---|---|
@@ -49,7 +49,7 @@ One take for every unit, marked `chosen` in `takes.ts`: the first four rounds on
 
 ## The seventh round
 
-Slice A1 of `docs/roster-plan.md` changed some units' abilities after their takes were chosen. Where only numbers, a bonus against an origin or a minor part changed (Merry, Frodo, Saruman's Fire of Orthanc, now true damage, and Éowyn), the take still fits and stays. Five changed in what a listener hears, so their round picks again:
+Slice A1 of `docs/roster-plan.md` changed some units' abilities after their takes were chosen. Where only numbers, a bonus against an origin or a minor part changed (Merry, Frodo, Saruman's Fire of Orthanc, now true damage, and Éowyn), the take still fits and stays. Five changed in what a listener hears, so their round picked again:
 
 - Háma: was a shield and armor on himself; now armor, then a blow on his target. The current take crashes for a shield.
 - Balin: was shields on himself and the allies beside him; now a blow, then Attack Speed for Dwarves within 2 hexes. The current take is a chant as shields come up.
@@ -57,7 +57,7 @@ Slice A1 of `docs/roster-plan.md` changed some units' abilities after their take
 - Gimli: still a blow on every enemy beside him, with no shield; each enemy it kills gives him Attack Damage for the fight. The current take has a bellows whoosh for the shield.
 - Aragorn: still a strike, then a heal on the two allies with the lowest Health % in place of a buff on allies around him. The current take lifts the allies with a brass chord.
 
-Each has its current take first, marked Current, then four takes for the ability as it is now; their other takes from earlier rounds, made for the old abilities, are dropped, and are in the history. Picks are kept under a new key in the browser, since picks kept by index would point at the new takes. Like abilities are built on the picks for them, as in the sixth round: Háma's horns on Théoden's, the slow's sinking tone on Radagast's, the heal's chord on Elrond's, Attack Speed on Gamling's horn, and Gimli's and Dáin's anvils on each other. A take plays the same whether or not Gimli's blow kills, since a take's parts are timed from the cast, its releases and its landings, not from what they do. Their takes still in the game are their current ones (`src/ability-sounds.ts`), so the levels in `src/ability-levels.ts` stand until a new take is picked and `levels.mjs` run again.
+Each has its current take first, then four takes for the ability as it is now; their other takes from earlier rounds, made for the old abilities, are dropped, and are in the history. Picks are kept under a new key in the browser, since picks kept by index would point at the new takes. Like abilities are built on the picks for them, as in the sixth round: Háma's horns on Théoden's, the slow's sinking tone on Radagast's, the heal's chord on Elrond's, Attack Speed on Gamling's horn, and Gimli's and Dáin's anvils on each other. A take plays the same whether or not Gimli's blow kills, since a take's parts are timed from the cast, its releases and its landings, not from what they do. The current take was picked again for all five, so `src/ability-sounds.ts` and the levels in `src/ability-levels.ts` stand as they were, and the four new takes for each stay here, not chosen.
 
 ## How it plays
 
@@ -114,7 +114,7 @@ The fight follows the audio clock, so what is seen and heard stay together. The 
 
 ## Files
 
-- `index.html`, `study.ts`: the page. In `pnpm dev`, open `/art/sound-study/index.html`. Up and down play the take above or below, left and right go from unit to unit, and Space plays the take again. Picks start at the chosen takes, but for the seventh round's, and are kept in the browser; the page opens on the first unit with none chosen, or once all have one, on the first unit picking again. `window.study.at(unit, seconds)` shows a unit's staged fight that far in, without sound, for stills.
+- `index.html`, `study.ts`: the page. In `pnpm dev`, open `/art/sound-study/index.html`. Up and down play the take above or below, left and right go from unit to unit, and Space plays the take again. Picks start at the chosen takes, but for a unit picking again since its ability changed, and are kept in the browser; the page opens on the first unit with none chosen, or once all have one, on the first unit picking again. `window.study.at(unit, seconds)` shows a unit's staged fight that far in, without sound, for stills.
 - `takes.ts`: the units, their stagings and their takes; a unit picking again since its ability changed says what it was (`changed`).
 - `staging.ts`: a unit's staged fight, and its timing read from the `cast` event; no DOM, so a script can check a staging.
 - `build.mjs <out dir>`: builds the page to stand alone, with only the models its stagings use and the arena. Where a host serves the models from elsewhere, an `assets.json` beside the page maps each one's path, such as `models/gandalf.glb`, to its URL.
