@@ -7,14 +7,18 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import type { ArenaId } from './look.js';
 
-/** Each arena as it loads, once. */
+/** Each arena as it loads, or once it has. */
 const loading = new Map<ArenaId, Promise<THREE.Object3D | null>>();
 
-/** Loads an arena, once, ready to add to the scene; null if it didn't load. */
+/** Loads an arena, once, ready to add to the scene; null if it didn't load, and then the next call tries again. */
 export function loadArena(id: ArenaId): Promise<THREE.Object3D | null> {
   let arena = loading.get(id);
   if (arena === undefined) {
-    arena = load(id);
+    arena = load(id).then((loaded) => {
+      // A failure isn't remembered, so picking the arena again tries again.
+      if (loaded === null) loading.delete(id);
+      return loaded;
+    });
     loading.set(id, arena);
   }
   return arena;
