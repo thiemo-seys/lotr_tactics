@@ -1327,7 +1327,6 @@ export const STUDY: readonly StudyUnit[] = [
   {
     id: 'hama',
     chosen: 0,
-    changed: 'a shield and armor on himself',
     colour: '#ffc94d',
     does: 'His armor is up by 40 for 5 s, then he strikes his target for 80% of his attack damage.',
     chips: ['wind-up 0.4 s', 'armor', 'strike'],
@@ -1368,7 +1367,6 @@ export const STUDY: readonly StudyUnit[] = [
   {
     id: 'balin',
     chosen: 0,
-    changed: 'a shield on himself and the allies beside him',
     colour: '#9fc0ff',
     does: 'Strikes his target for 100% of his attack damage, then Dwarves within 2 hexes, himself among them, attack 30% faster for 4 s. Staged with Gimli and Dáin beside him.',
     chips: ['wind-up 0.4 s', 'strike', 'buff Dwarves', 'attack speed'],
@@ -1409,7 +1407,6 @@ export const STUDY: readonly StudyUnit[] = [
   {
     id: 'dain',
     chosen: 0,
-    changed: 'a blow on every enemy beside him, with stuns',
     colour: '#ff8a3c',
     does: 'Slams the ground, striking every enemy beside him for 90% of his attack damage, and they attack 40% slower for 3 s.',
     chips: ['wind-up 0.4 s', 'area round him', 'slow'],
@@ -1450,7 +1447,6 @@ export const STUDY: readonly StudyUnit[] = [
   {
     id: 'gimli',
     chosen: 0,
-    changed: 'a blow on every enemy beside him, and a shield',
     colour: '#ffa040',
     does: 'Swings his axe round, striking every enemy beside him for 90% of his attack damage; each enemy it kills gives him 15% more attack damage for the rest of the fight. Staged with a goblin archer beside him at half its health, so the blow kills it.',
     chips: ['wind-up 0.4 s', 'area round him', 'kills raise his AD'],
@@ -1492,7 +1488,6 @@ export const STUDY: readonly StudyUnit[] = [
   {
     id: 'aragorn',
     chosen: 0,
-    changed: 'a strike, and a buff on allies around him',
     colour: '#cfe6ff',
     does: 'Strikes his target with Andúril for 140% of his attack damage, then heals the two allies with the lowest share of their health. Staged with two allies at 45% of their health.',
     chips: ['wind-up 0.4 s', 'strike', 'heal 2 allies'],
