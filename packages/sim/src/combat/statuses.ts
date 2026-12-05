@@ -138,7 +138,7 @@ export class Statuses implements StatusState {
 
   /** The stat modifiers from buffs, slows and reductions (section 7.4). */
   modifiers(): Partial<StatModifiers> {
-    const bonuses: Record<BuffStat, number> = { attackDamagePct: 0, attackSpeedPct: 0, armor: 0, magicResist: 0 };
+    const bonuses: Record<BuffStat, number> = { attackDamagePct: 0, attackSpeedPct: 0, armor: 0, magicResist: 0, abilityPower: 0 };
     for (const buff of this.buffs) bonuses[buff.stat] += buff.amount;
     return {
       ...bonuses,

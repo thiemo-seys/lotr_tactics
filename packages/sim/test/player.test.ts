@@ -52,7 +52,8 @@ describe('buying', () => {
     give(player, pool, { bench: 0 }, 'gimli');
     stock(player, pool, 2, 'frodo');
     expect(player.buy(2)).toEqual({ ok: true });
-    expect(player.gold).toBe(8);
+    // Frodo is a 4-cost (design.md section 5).
+    expect(player.gold).toBe(6);
     expect(player.shop[2]).toBeNull();
     expect(player.bench[1]).toMatchObject({ unitId: 'frodo', star: 1 });
   });

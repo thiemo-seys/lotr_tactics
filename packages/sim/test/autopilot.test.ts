@@ -35,9 +35,11 @@ describe('the turn counter', () => {
 
 describe('the autopilot', () => {
   it("says whether the bots' picks ended the Council turn", () => {
-    const game = createGame({ seed: 4, players: 4 });
+    // Seed 1's groups are [1, 3] then [0, 2]: the second pick ends the first group, and seats 0
+    // and 2 have had their turn by then, so the second group goes on.
+    const game = createGame({ seed: 1, players: 4 });
     skipTo(game, 2, 4);
-    const autopilot = new Autopilot(game, 4);
+    const autopilot = new Autopilot(game, 1);
     const [first] = game.state.council!.groups;
     // Seat `first[1]` is left to pick, so the group's turn goes on.
     expect(autopilot.pick((seat) => seat !== first![1])).toBe(false);

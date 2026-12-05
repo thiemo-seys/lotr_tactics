@@ -5,7 +5,8 @@ import { BOT, type BotTuning, type ItemRole } from '../data/bots.js';
 import { SHOP, XP } from '../data/economy.js';
 import { GIFTS, type GiftId } from '../data/gifts.js';
 import { ITEMS, type ItemId } from '../data/items.js';
-import { TRAITS, type ClassId, type TraitId } from '../data/traits.js';
+import { TEMPLATES, type TemplateId } from '../data/templates.js';
+import { TRAITS, type TraitId } from '../data/traits.js';
 import { UNITS, type UnitId } from '../data/units.js';
 import type { Game } from '../game/game.js';
 import { TEAM_ROWS, ownedUnits, placeOf, samePlace, unitAt, type BoardPlace, type OwnedUnit, type Place } from '../game/places.js';
@@ -19,18 +20,26 @@ const BOT_STREAM = 100;
 
 const TRAIT_IDS = Object.keys(TRAITS) as TraitId[];
 
-/** The row each class prefers, in the player's perspective: 3 is the front. */
-const PREFERRED_ROW: Readonly<Record<ClassId, number>> = {
-  guardian: 3,
-  rider: 2,
-  captain: 2,
-  burglar: 2,
+/**
+ * The row each stat template prefers, in the player's perspective: 3 is the front. Tanks and
+ * Bruisers at the front, Fighters and Skirmishers behind them, and the templates with Range 3 or 4
+ * at the back (section 11).
+ */
+const PREFERRED_ROW: Readonly<Record<TemplateId, number>> = {
+  tank: 3,
+  bruiser: 3,
+  fighter: 2,
+  skirmisher: 2,
   archer: 0,
-  sorcerer: 0,
+  caster: 0,
+  support: 0,
 };
 
 /** A unit the bot owns, with where it is. */
 type Placed = { unit: OwnedUnit; place: Place };
+
+/** The templates that aren't an attacker's: a bot's attacker is on none of them (section 11, Items). */
+const NOT_ATTACKERS: ReadonlySet<TemplateId> = new Set(['tank', 'caster', 'support']);
 
 /** Columns from the middle out. */
 const COLUMN_ORDER = [3, 2, 4, 1, 5, 0, 6];
@@ -51,8 +60,16 @@ function isKin(item: ItemId, unit: OwnedUnit): boolean {
   return ITEMS[item].ringOfPower?.kin?.origins.includes(UNITS[unit.unitId].origin) === true;
 }
 
-function hasClass(unit: OwnedUnit, trait: ClassId): boolean {
-  return UNITS[unit.unitId].classes.includes(trait);
+function templateOf(unit: OwnedUnit): TemplateId {
+  return UNITS[unit.unitId].template;
+}
+
+function isAttacker(unit: OwnedUnit): boolean {
+  return !NOT_ATTACKERS.has(templateOf(unit));
+}
+
+function isCaster(unit: OwnedUnit): boolean {
+  return templateOf(unit) === 'caster' || templateOf(unit) === 'support';
 }
 
 export class Bot {
@@ -233,7 +250,7 @@ export class Bot {
     }
   }
 
-  /** Puts the strongest units on the board and lines them up by class (section 11). */
+  /** Puts the strongest units on the board and lines them up by template and Range (section 11). */
   private arrange(game: Game): void {
     const me = this.me(game);
     const chosen = ownedUnits(me)
@@ -276,7 +293,7 @@ export class Bot {
     if (board.some((o) => o.unit.id === ring.bearer)) return;
     const holder =
       board.find((o) => UNITS[o.unit.unitId].origin === 'hobbit') ??
-      board.find((o) => !hasClass(o.unit, 'guardian') && !hasClass(o.unit, 'sorcerer')) ??
+      board.find((o) => isAttacker(o.unit)) ??
       board[0];
     if (holder !== undefined) game.act(this.seat, { type: 'ring', to: holder.place });
   }
@@ -291,11 +308,11 @@ export class Bot {
     const board = ownedUnits(me)
       .filter((o) => !('bench' in o.place))
       .sort((a, b) => this.strength(me, b.unit) - this.strength(me, a.unit));
-    const attacker = board.find((o) => !hasClass(o.unit, 'guardian') && !hasClass(o.unit, 'sorcerer'));
+    const attacker = board.find((o) => isAttacker(o.unit));
     const holders = {
       attacker,
-      caster: board.find((o) => hasClass(o.unit, 'sorcerer')) ?? attacker,
-      tank: board.find((o) => hasClass(o.unit, 'guardian')) ?? board.find((o) => 'row' in o.place && o.place.row === TEAM_ROWS - 1),
+      caster: board.find((o) => isCaster(o.unit)) ?? attacker,
+      tank: board.find((o) => templateOf(o.unit) === 'tank') ?? board.find((o) => 'row' in o.place && o.place.row === TEAM_ROWS - 1),
     };
     return { board, holders };
   }
@@ -350,7 +367,7 @@ export class Bot {
   }
 }
 
-/** Board places for units: each class in its preferred row, from the middle out, spilling to the nearest row. */
+/** Board places for units: each template in its preferred row, from the middle out, spilling to the nearest row. */
 function layout(units: readonly OwnedUnit[]): Map<number, BoardPlace> {
   const taken = new Set<string>();
   const places = new Map<number, BoardPlace>();
@@ -371,6 +388,9 @@ function layout(units: readonly OwnedUnit[]): Map<number, BoardPlace> {
   return places;
 }
 
+/** A unit's preferred row by its template; a unit with its own Range of 3 or more goes to the back. */
 function preferredRow(unit: OwnedUnit): number {
-  return Math.min(TEAM_ROWS - 1, PREFERRED_ROW[UNITS[unit.unitId].classes[0]]);
+  const def = UNITS[unit.unitId];
+  const range = def.range ?? TEMPLATES[def.template].range;
+  return range >= 3 ? 0 : Math.min(TEAM_ROWS - 1, PREFERRED_ROW[def.template]);
 }

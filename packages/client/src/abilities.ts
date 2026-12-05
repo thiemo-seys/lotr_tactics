@@ -12,6 +12,7 @@ import {
   abilityValue,
   type AbilityDef,
   type AbilityStep,
+  type BonusVs,
   type BuffStat,
   type Cost,
   type DamageType,
@@ -27,6 +28,7 @@ const BUFF_NAMES: Readonly<Record<BuffStat, { readonly name: string; readonly pc
   attackSpeedPct: { name: 'Attack Speed', pct: true },
   armor: { name: 'Armor', pct: false },
   magicResist: { name: 'Magic Resist', pct: false },
+  abilityPower: { name: 'Ability Power', pct: false },
 };
 
 /** How strong a caster's ability is: its cost and star level scale it, and Ability Power multiplies it. */
@@ -190,12 +192,15 @@ function partOf(effect: Effect, self: boolean, units: Units, caster: Caster): Pa
       const hits = effect.hits ?? 1;
       const notes = [
         effect.canCrit === true ? ' (can crit)' : '',
-        effect.bonusVs === undefined ? '' : ` (${times(effect.bonusVs.multiplierPct)} against ${TRAITS[effect.bonusVs.origin].name})`,
+        effect.bonusVs === undefined ? '' : ` (${times(effect.bonusVs.pct)} against ${originsText(effect.bonusVs)})`,
       ].join('');
       const amount = `${value('D', effect.pct)} ${effect.type} damage`;
+      // Gimli's tally: "…; each enemy it kills gives it +15% Attack Damage for the rest of the fight".
+      const kill = effect.killBuff;
+      const tally = kill === undefined ? '' : `; each enemy it kills gives it +${kill.amount}${BUFF_NAMES[kill.stat].pct ? '%' : ''} ${BUFF_NAMES[kill.stat].name} for the rest of the fight`;
       return hits > 1
-        ? { verb: ['hits', 'hitting'], words: () => `${units.get()} ${hits} times for ${amount} each${notes}` }
-        : { verb: ['deals', 'dealing'], words: () => `${amount} to ${units.get()}${notes}` };
+        ? { verb: ['hits', 'hitting'], words: () => `${units.get()} ${hits} times for ${amount} each${notes}${tally}` }
+        : { verb: ['deals', 'dealing'], words: () => `${amount} to ${units.get()}${notes}${tally}` };
     }
     case 'stun':
       return { verb: ['stuns', 'stunning'], words: () => units.get(), seconds: effect.seconds };
@@ -209,7 +214,8 @@ function partOf(effect: Effect, self: boolean, units: Units, caster: Caster): Pa
       return { verb: ['heals', 'healing'], words: () => `itself for ${effect.pct}% of the damage dealt` };
     case 'reduce': {
       const stats = effect.stats.map((s) => (s === 'armor' ? 'Armor' : 'Magic Resist')).join(' and ');
-      return { verb: ['lowers', 'lowering'], words: () => `${units.their(stats)} by ${effect.pct}%`, seconds: effect.seconds };
+      const bonus = effect.bonusVs === undefined ? '' : ` (${effect.bonusVs.pct}% against ${originsText(effect.bonusVs)})`;
+      return { verb: ['lowers', 'lowering'], words: () => `${units.their(stats)} by ${effect.pct}%${bonus}`, seconds: effect.seconds };
     }
     case 'untargetable':
       return self
@@ -300,6 +306,8 @@ function unitText(select: UnitSelector): string {
       return 'its target';
     case 'farthestEnemy':
       return 'the farthest enemy';
+    case 'farthestEnemyWithin':
+      return `the farthest enemy within ${hexes(select.radius)}`;
     case 'lowestHealthEnemy':
       return 'the enemy with the least Health';
     case 'highestHealthEnemy':
@@ -307,6 +315,11 @@ function unitText(select: UnitSelector): string {
     case 'nearestAlly':
       return 'the nearest ally';
   }
+}
+
+/** The origins a bonus is against, by their trait names: "Nazgûl", "Orc and Nazgûl". */
+function originsText(bonus: BonusVs): string {
+  return bonus.origins.map((o) => TRAITS[o].name).join(' and ');
 }
 
 function times(multiplierPct: number): string {

@@ -297,7 +297,8 @@ describe('casting', () => {
     const c = castBy([placed('beregond', 3, 3)], [placed('gimli', 3, 0)]);
     const gimli = c.at('B', 3, 0);
     expect(distance(c.caster.hex, gimli.hex)).toBe(4);
-    expect(damages(c)).toEqual([[13, gimli.id, 133]]);
+    // 1.0 D at cost 1 is 200, against Gimli's Armor 40 (Bruiser, cost 3): 142.86 → 143.
+    expect(damages(c)).toEqual([[13, gimli.id, 143]]);
     expect(ofType(c.events, 'move')).toEqual([]);
   });
 
@@ -399,12 +400,26 @@ describe('abilities', () => {
   it('Merry damages the target and lowers its Armor and Magic Resist', () => {
     const c = castBy([placed('merry', 3, 3)], [placed('gimli', 3, 3), placed('haldir', 2, 3)]);
     const gimli = c.at('B', 3, 3);
-    expect(damages(c)).toEqual([[13, gimli.id, 133]]);
+    // 1.0 D at cost 2 is 250, against Gimli's Armor 40: 178.57 → 179; then 40 × 0.7 = 28.
+    expect(damages(c)).toEqual([[13, gimli.id, 179]]);
     expect(statuses(c)).toEqual([
       [13, gimli.id, 'reduce', 'armor', 30, 133],
       [13, gimli.id, 'reduce', 'magicResist', 30, 133],
     ]);
-    expect([gimli.stats.armor, gimli.stats.magicResist]).toEqual([35, 35]);
+    expect([gimli.stats.armor, gimli.stats.magicResist]).toEqual([28, 28]);
+  });
+
+  it('Merry lowers a Nazgûl’s Armor and Magic Resist by 60%', () => {
+    // design.md section 5: 60% on a Nazgûl. The Ringwraith, a 2-cost Skirmisher, has Armor and Magic
+    // Resist 25: 250 × 100 / 125 = 200, then 25 × 0.4 = 10.
+    const c = castBy([placed('merry', 3, 3)], [placed('ringwraith', 3, 3)]);
+    const wraith = c.at('B', 3, 3);
+    expect(damages(c)).toEqual([[13, wraith.id, 200]]);
+    expect(statuses(c)).toEqual([
+      [13, wraith.id, 'reduce', 'armor', 60, 133],
+      [13, wraith.id, 'reduce', 'magicResist', 60, 133],
+    ]);
+    expect([wraith.stats.armor, wraith.stats.magicResist]).toEqual([10, 10]);
   });
 
   it('Pippin’s stone bounces from the target to the nearest enemy within 3, three times, each hop landing in turn', () => {
@@ -426,16 +441,22 @@ describe('abilities', () => {
   it('Beregond damages and stuns the target, choosing one first', () => {
     const c = castBy([placed('beregond', 3, 3)], [placed('gimli', 3, 3)]);
     const gimli = c.at('B', 3, 3);
-    expect(damages(c)).toEqual([[13, gimli.id, 133]]);
+    // 200 against Armor 40: 143.
+    expect(damages(c)).toEqual([[13, gimli.id, 143]]);
     expect(statuses(c)).toEqual([[13, gimli.id, 'stun', null, null, 43]]);
     expect(c.caster.target).toBe(gimli.id);
   });
 
-  it('Háma shields himself and gains Armor', () => {
+  it('Háma gains Armor and strikes the target', () => {
+    // design.md section 5: +40 Armor for 5 s, then 0.8 D at cost 1 = 160, against Gimli's Armor 40:
+    // 114.29 → 114. No shield. His own Armor: 40 + 40 = 80.
     const c = castBy([placed('hama', 3, 3)], [placed('gimli', 3, 3)]);
-    expect(shields(c)).toEqual([[13, c.caster.id, 200, 133]]);
-    expect(statuses(c)).toEqual([[13, c.caster.id, 'buff', 'armor', 30, 163]]);
-    expect(c.caster.stats.armor).toBe(70);
+    const gimli = c.at('B', 3, 3);
+    expect(shields(c)).toEqual([]);
+    expect(c.events.slice(1).map((e) => e.type)).toEqual(['status', 'damage']);
+    expect(statuses(c)).toEqual([[13, c.caster.id, 'buff', 'armor', 40, 163]]);
+    expect(damages(c)).toEqual([[13, gimli.id, 114]]);
+    expect(c.caster.stats.armor).toBe(80);
   });
 
   it('Grishnákh dashes next to the enemy with the lowest Health and strikes it when he arrives', () => {
@@ -447,21 +468,23 @@ describe('abilities', () => {
     });
     const haldir = c.at('B', 3, 0);
     expect(dashesOf(c.events)).toEqual([
-      { type: 'dash', tick: 1, unit: c.caster.id, from: at(3, 3), to: at(3, 6), departTick: 12, arriveTick: 27 },
+      { type: 'dash', tick: 1, unit: c.caster.id, from: at(3, 3), to: at(3, 6), departTick: 12, arriveTick: 27, kind: 'ability' },
     ]);
     // The dash event comes right after the cast event.
     expect(c.events[1]!.type).toBe('dash');
-    // Sneak is 1.4 D (design.md section 5): 280 at cost 1, against Armor 20.
-    expect(damages(c)).toEqual([[27, haldir.id, 233]]);
+    // Sneak is 1.4 D (design.md section 5): 280 at cost 1, against Haldir's Armor 15 (Archer, cost 1):
+    // 243.48 → 243.
+    expect(damages(c)).toEqual([[27, haldir.id, 243]]);
     expect(c.caster.target).toBe(haldir.id);
   });
 
   it('Sharku damages and slows the target', () => {
     const c = castBy([placed('sharku', 3, 3)], [placed('gimli', 3, 3)]);
     const gimli = c.at('B', 3, 3);
-    expect(damages(c)).toEqual([[13, gimli.id, 133]]);
+    // 1.0 D at cost 2 is 250, against Armor 40: 179. Gimli, a Bruiser, attacks at 0.65 × 0.7 = 0.455.
+    expect(damages(c)).toEqual([[13, gimli.id, 179]]);
     expect(statuses(c)).toEqual([[13, gimli.id, 'slow', null, 30, 103]]);
-    expect(gimli.stats.attackSpeed).toBeCloseTo(0.42, 10);
+    expect(gimli.stats.attackSpeed).toBeCloseTo(0.455, 10);
   });
 
   it('Gorbag shoots the target three times, the arrows 3 ticks apart', () => {
@@ -469,10 +492,11 @@ describe('abilities', () => {
     // ceil(2.5) = 3 ticks: they land on 16, 19 and 22. The last leaves on 19, so he is ready on 22.
     const c = castBy([placed('gorbag', 3, 3)], [placed('gimli', 3, 3)], { until: 22, ready: 22 });
     const gimli = c.at('B', 3, 3);
+    // 0.4 D at cost 1 is 80, against Armor 40: 57.14 → 57.
     expect(damages(c)).toEqual([
-      [16, gimli.id, 53],
-      [19, gimli.id, 53],
-      [22, gimli.id, 53],
+      [16, gimli.id, 57],
+      [19, gimli.id, 57],
+      [22, gimli.id, 57],
     ]);
   });
 
@@ -486,7 +510,17 @@ describe('abilities', () => {
     // Gimli's stun ends on 14, but he can't target Frodo until the start of tick 73.
     expect(ofType(later, 'attack').filter((e) => e.unit === gimli.id).map((e) => e.tick)).toEqual([73]);
     const strike = ofType(later, 'damage').filter((e) => e.kind === 'ability');
-    expect(strike).toMatchObject([{ tick: 73, source: c.caster.id, target: gimli.id, amount: c.damage(gimli, 130) }]);
+    // Sting is 1.5 D at cost 4: 200 × 1.5 × 1.75 = 525, against Gimli's Armor 40: 375.
+    expect(strike).toMatchObject([{ tick: 73, source: c.caster.id, target: gimli.id, amount: 375 }]);
+    expect(c.damage(gimli, 150)).toBe(375);
+  });
+
+  it('Frodo’s Sting deals ×1.5 against Orc units', () => {
+    // 525 × 1.5 = 787.5, against Uglúk's Armor 50 (Tank, cost 3): 525.
+    const c = castBy([placed('frodo', 3, 3)], [placed('ugluk', 3, 3)]);
+    const ugluk = c.at('B', 3, 3);
+    const strike = ofType(stepTo(c.fight, 73), 'damage').filter((e) => e.kind === 'ability');
+    expect(strike).toMatchObject([{ tick: 73, source: c.caster.id, target: ugluk.id, amount: 525 }]);
   });
 
   it('Haldir shoots the three nearest enemies, each arrow landing by its distance', () => {
@@ -501,10 +535,11 @@ describe('abilities', () => {
   });
 
   it('Faramir shoots the farthest enemy', () => {
-    // Eomer and Radagast are both 5 away; Radagast comes first in the tie-break. 375 × 100 / 120 = 312.5 rounds up.
+    // Eomer and Radagast are both 5 away; Radagast comes first in the tie-break. Faramir is a 3-cost:
+    // 1.5 D is 450, against Armor 20: 375.
     // The arrow lands on 13 + ceil(5 × 30 / 12) = 26.
     const c = castBy([placed('faramir', 3, 3)], [placed('gimli', 3, 3), placed('eomer', 0, 0), placed('radagast', 6, 0)], { until: 26 });
-    expect(damages(c)).toEqual([[26, c.at('B', 6, 0).id, 313]]);
+    expect(damages(c)).toEqual([[26, c.at('B', 6, 0).id, 375]]);
   });
 
   it('Gamling speeds up allies within 2, himself included', () => {
@@ -517,13 +552,17 @@ describe('abilities', () => {
     );
   });
 
-  it('Balin shields himself and adjacent allies', () => {
-    // 0.6 S at cost 2 is 187.5, which rounds to 188.
-    const c = castBy([placed('balin', 3, 3), placed('haldir', 2, 3), placed('radagast', 1, 3)], [placed('eomer', 3, 3)]);
-    expect(shields(c)).toEqual([
-      [13, c.caster.id, 188, 133],
-      [13, c.at('A', 2, 3).id, 188, 133],
-    ]);
+  it('Balin strikes the target and speeds up the Dwarves within 2, himself included', () => {
+    // design.md section 5: 1.0 D at cost 2 is 250, against Éomer's Armor 40 (Fighter, cost 3):
+    // 178.57 → 179. Gimli, next to him, gains +30% Attack Speed for 4 s, and so does Balin; Haldir,
+    // no Dwarf, doesn't; Dáin on (0, 0) is 5 away. Allies by column, as for Gamling.
+    const c = castBy(
+      [placed('balin', 3, 3), placed('gimli', 2, 3), placed('haldir', 4, 3), placed('dain', 0, 0)],
+      [placed('eomer', 3, 3)],
+    );
+    expect(shields(c)).toEqual([]);
+    expect(damages(c)).toEqual([[13, c.at('B', 3, 3).id, 179]]);
+    expect(statuses(c)).toEqual([c.at('A', 2, 3), c.caster].map((u) => [13, u.id, 'buff', 'attackSpeedPct', 30, 133]));
   });
 
   it('Lurtz shoots every enemy on the line through the target, to the edge, reaching each hex by its distance', () => {
@@ -549,8 +588,9 @@ describe('abilities', () => {
     // Release 16, and 1 hex of flight: 19. Ready on 16 + 3 = 19.
     const c = castBy([placed('ringwraith', 3, 3)], [placed('gimli', 3, 3)], { until: 19 });
     const gimli = c.at('B', 3, 3);
-    // Black Breath is 1.2 D magic (design.md section 5): 300 at cost 2, against Magic Resist 50.
-    expect(damages(c)).toEqual([[19, gimli.id, 200]]);
+    // Black Breath is 1.2 D magic (design.md section 5): 300 at cost 2, against Magic Resist 40:
+    // 214.29 → 214.
+    expect(damages(c)).toEqual([[19, gimli.id, 214]]);
     expect(statuses(c)).toEqual([[19, gimli.id, 'stun', null, null, 64]]);
   });
 
@@ -559,7 +599,8 @@ describe('abilities', () => {
     const gimli = c.at('B', 3, 3);
     expect(c.events.slice(1).map((e) => e.type)).toEqual(['status', 'damage']);
     expect(statuses(c)).toEqual([[13, gimli.id, 'stun', null, null, 73]]);
-    expect(damages(c)).toEqual([[13, gimli.id, 200]]);
+    // 1.0 D at cost 3 is 300, against Armor 40: 214.
+    expect(damages(c)).toEqual([[13, gimli.id, 214]]);
   });
 
   it('Gollum stabs three times, 3 ticks apart, healing for half of each stab, up to max Health', () => {
@@ -575,31 +616,63 @@ describe('abilities', () => {
       });
     const c = wounded(200);
     const gimli = c.at('B', 3, 3);
-    // 0.4 D at cost 3 is 120, 80 against Armor 50; half of each stab is 40.
+    // 0.4 D at cost 3 is 120, 85.71 → 86 against Armor 40; half of each stab is 43.
     expect(damages(c)).toEqual([
-      [13, gimli.id, 80],
-      [16, gimli.id, 80],
-      [19, gimli.id, 80],
+      [13, gimli.id, 86],
+      [16, gimli.id, 86],
+      [19, gimli.id, 86],
     ]);
     expect(heals(c)).toEqual([
-      [13, c.caster.id, 40],
-      [16, c.caster.id, 40],
-      [19, c.caster.id, 40],
+      [13, c.caster.id, 43],
+      [16, c.caster.id, 43],
+      [19, c.caster.id, 43],
     ]);
     expect(c.events.slice(1).map((e) => e.type)).toEqual(['damage', 'heal', 'damage', 'heal', 'damage', 'heal']);
-    // 50 missing: 40, then the last 10, then nothing to restore.
+    // 50 missing: 43, then the last 7, then nothing to restore.
     expect(heals(wounded(50))).toEqual([
-      [13, c.caster.id, 40],
-      [16, c.caster.id, 10],
+      [13, c.caster.id, 43],
+      [16, c.caster.id, 7],
     ]);
     expect(heals(wounded(0))).toEqual([]);
   });
 
-  it('Gimli hits adjacent enemies and shields himself', () => {
+  it('Gimli hits adjacent enemies, with no shield', () => {
     const c = castBy([placed('gimli', 3, 3)], [placed('eomer', 3, 3), placed('haldir', 2, 3), placed('radagast', 3, 2)]);
     const hit = [c.at('B', 2, 3), c.at('B', 3, 3)];
     expect(damages(c)).toEqual(hit.map((u) => [13, u.id, c.damage(u, 90)]));
-    expect(shields(c)).toEqual([[13, c.caster.id, 225, 133]]);
+    expect(shields(c)).toEqual([]);
+    expect(statuses(c)).toEqual([]);
+  });
+
+  it('Gimli gains +15% Attack Damage for the rest of the fight for each enemy his ability kills', () => {
+    // design.md section 5, Gimli's tally: Éomer and Haldir, next to him on 1 Health, both fall to the
+    // blow; Radagast, 2 away, isn't hit. Two stacks, with no expiry.
+    const c = castBy([placed('gimli', 3, 3)], [placed('eomer', 3, 3), placed('haldir', 2, 3), placed('radagast', 3, 2)], {
+      prepare: (_, find) => {
+        for (const [col, row] of [
+          [3, 3],
+          [2, 3],
+        ] as const)
+          Object.assign(find('B', col, row), { health: 1 });
+      },
+    });
+    expect(ofType(c.events, 'death')).toHaveLength(2);
+    expect(statuses(c)).toEqual([
+      [13, c.caster.id, 'buff', 'attackDamagePct', 15, null],
+      [13, c.caster.id, 'buff', 'attackDamagePct', 15, null],
+    ]);
+  });
+
+  it('Gimli gains nothing for a kill by a basic attack', () => {
+    // His blow from tick 1 lands on 8 (sim-spec 9) and kills Haldir, on 1 Health.
+    const fight = new Fight(input([placed('gimli', 3, 3)], [placed('haldir', 2, 3), placed('radagast', 3, 2)]));
+    const [gimli, haldir, radagast] = fight.state.units as [UnitState, UnitState, UnitState];
+    fight.applyStatus(radagast.id, radagast.id, { kind: 'stun', seconds: 1 });
+    fight.applyStatus(haldir.id, haldir.id, { kind: 'stun', seconds: 1 });
+    Object.assign(haldir, { health: 1 });
+    const events = stepTo(fight, 20);
+    expect(ofType(events, 'death')).toMatchObject([{ tick: 8, unit: haldir.id }]);
+    expect(ofType(events, 'status').filter((e) => e.target === gimli.id)).toEqual([]);
   });
 
   it('Boromir gives allies within 2 Armor and Magic Resist, and shields himself', () => {
@@ -621,12 +694,20 @@ describe('abilities', () => {
     expect(damages(c)).toEqual(hit.map((u) => [13, u.id, c.damage(u, 100)]));
   });
 
-  it('Éowyn shields herself and strikes the target, for double damage against a Nazgûl', () => {
-    const nazgul = castBy([placed('eowyn', 3, 3)], [placed('ringwraith', 3, 3)]);
-    expect(shields(nazgul)).toEqual([[13, nazgul.caster.id, 225, 133]]);
-    expect(damages(nazgul)).toEqual([[13, nazgul.at('B', 3, 3).id, 576]]);
+  it('Éowyn strikes the target, for double damage against a Nazgûl, and gains Armor and Magic Resist', () => {
+    // design.md section 5: 1.3 D at cost 4 is 455; double against the Ringwraith's Armor 25: 910 × 100
+    // / 125 = 728; against Gimli's Armor 40: 325. Then +30 Armor and Magic Resist for 4 s, no shield.
+    // The blow kills the Ringwraith (575 Health); Haldir, far off, keeps the fight going, since nothing
+    // more is processed once a team is wiped out (sim-spec 13).
+    const nazgul = castBy([placed('eowyn', 3, 3)], [placed('ringwraith', 3, 3), placed('haldir', 0, 0)]);
+    expect(shields(nazgul)).toEqual([]);
+    expect(damages(nazgul)).toEqual([[13, nazgul.at('B', 3, 3).id, 728]]);
+    expect(statuses(nazgul)).toEqual([
+      [13, nazgul.caster.id, 'buff', 'armor', 30, 133],
+      [13, nazgul.caster.id, 'buff', 'magicResist', 30, 133],
+    ]);
     const dwarf = castBy([placed('eowyn', 3, 3)], [placed('gimli', 3, 3)]);
-    expect(damages(dwarf)).toEqual([[13, dwarf.at('B', 3, 3).id, 240]]);
+    expect(damages(dwarf)).toEqual([[13, dwarf.at('B', 3, 3).id, 325]]);
   });
 
   it('Uglúk shields himself and can’t be stunned for 4 seconds', () => {
@@ -652,7 +733,7 @@ describe('abilities', () => {
       [17, gimli.id, 'slow', null, 25, 107],
       [22, haldir.id, 'slow', null, 25, 112],
     ]);
-    expect(c.events[1]).toEqual({ type: 'dash', tick: 1, unit: c.caster.id, from: at(3, 3), to: at(2, 6), departTick: 12, arriveTick: 27 });
+    expect(c.events[1]).toEqual({ type: 'dash', tick: 1, unit: c.caster.id, from: at(3, 3), to: at(2, 6), departTick: 12, arriveTick: 27, kind: 'ability' });
   });
 
   it('Legolas shoots the target five times, 3 ticks apart, and each arrow can crit', () => {
@@ -662,8 +743,8 @@ describe('abilities', () => {
       const c = castBy([placed('legolas', 3, 3)], [placed('gimli', 3, 3)], { seed, until: 28, ready: 28 });
       const hits = ofType(c.events, 'damage');
       expect(hits.map((h) => h.tick)).toEqual([16, 19, 22, 25, 28]);
-      // 0.3 D at cost 4 is 105, or 147 on a crit, against Armor 50.
-      for (const hit of hits) expect(hit.amount).toBe(hit.crit ? 98 : 70);
+      // Legolas is a 5-cost: 0.3 D is 120, or 168 on a crit, against Armor 40: 85.71 → 86, or 120.
+      for (const hit of hits) expect(hit.amount).toBe(hit.crit ? 120 : 86);
       crits += hits.filter((h) => h.crit).length;
     }
     expect(crits).toBeGreaterThan(0);
@@ -675,12 +756,13 @@ describe('abilities', () => {
       [placed('boromir', 0, 0)],
       {
         prepare: (_, find) => {
-          Object.assign(find('A', 3, 3), { health: 422 }); // 50% of 845
+          Object.assign(find('A', 3, 3), { health: 455 }); // 50% of 910
           Object.assign(find('A', 2, 3), { health: 546 }); // 70% of 780
         },
       },
     );
     const [gimli, eomer] = [c.at('A', 3, 3), c.at('A', 2, 3)];
+    // 1.0 H at cost 4 is 350: all of it for Gimli, and the 234 Éomer is missing.
     expect(heals(c)).toEqual([
       [16, gimli.id, 350],
       [16, eomer.id, 234],
@@ -688,10 +770,21 @@ describe('abilities', () => {
     expect(statuses(c)).toEqual([gimli, eomer].map((u) => [16, u.id, 'buff', 'magicResist', 30, 136]));
   });
 
-  it('Aragorn strikes the target and gives allies within 2 Attack Damage', () => {
-    const c = castBy([placed('aragorn', 3, 3), placed('haldir', 2, 3), placed('gimli', 0, 0)], [placed('eomer', 3, 3)]);
-    expect(damages(c)).toEqual([[13, c.at('B', 3, 3).id, 325]]);
-    expect(statuses(c)).toEqual([c.at('A', 2, 3), c.caster].map((u) => [13, u.id, 'buff', 'attackDamagePct', 25, 133]));
+  it('Aragorn strikes the target and heals the two allies with the lowest Health %', () => {
+    // design.md section 5: Aragorn is a 5-cost: 1.4 D is 560, against Éomer's Armor 40: 400. 0.6 H is
+    // 240, to Haldir on 200 of 450 (44%) and Gimli, far off, on 637 of 910 (70%); Aragorn is full.
+    const c = castBy([placed('aragorn', 3, 3), placed('haldir', 2, 3), placed('gimli', 0, 0)], [placed('eomer', 3, 3)], {
+      prepare: (_, find) => {
+        Object.assign(find('A', 2, 3), { health: 200 });
+        Object.assign(find('A', 0, 0), { health: 637 });
+      },
+    });
+    expect(damages(c)).toEqual([[13, c.at('B', 3, 3).id, 400]]);
+    expect(heals(c)).toEqual([
+      [13, c.at('A', 2, 3).id, 240],
+      [13, c.at('A', 0, 0).id, 240],
+    ]);
+    expect(statuses(c)).toEqual([]);
   });
 
   it('Théoden rides through 3 hexes, damaging and stunning the enemies as he reaches them, and ends on the farthest free one', () => {
@@ -710,25 +803,29 @@ describe('abilities', () => {
       [17, gimli.id, 'stun', null, null, 47],
       [27, haldir.id, 'stun', null, null, 57],
     ]);
-    expect(c.events[1]).toEqual({ type: 'dash', tick: 1, unit: c.caster.id, from: at(3, 3), to: at(2, 5), departTick: 12, arriveTick: 22 });
+    expect(c.events[1]).toEqual({ type: 'dash', tick: 1, unit: c.caster.id, from: at(3, 3), to: at(2, 5), departTick: 12, arriveTick: 22, kind: 'ability' });
   });
 
-  it('Dáin damages and stuns adjacent enemies', () => {
+  it('Dáin damages and slows adjacent enemies', () => {
+    // design.md section 5: 0.9 D, and they attack 40% slower for 3 s: until 13 + 90 = 103. No stun.
     const c = castBy([placed('dain', 3, 3)], [placed('eomer', 3, 3), placed('haldir', 2, 3), placed('radagast', 3, 2)]);
     const hit = [c.at('B', 2, 3), c.at('B', 3, 3)];
     expect(damages(c)).toEqual(hit.map((u) => [13, u.id, c.damage(u, 90)]));
-    expect(statuses(c)).toEqual(hit.map((u) => [13, u.id, 'stun', null, null, 58]));
+    expect(statuses(c)).toEqual(hit.map((u) => [13, u.id, 'slow', null, 40, 103]));
   });
 
-  it('Saruman lobs fire at the farthest enemy and the enemies next to it', () => {
-    // Release 16, landing 39.
+  it('Saruman lobs Blasting fire, true damage, at the farthest enemy and the enemies next to it', () => {
+    // Release 16, landing 39. design.md section 5: 1.0 D true at cost 5 is 400, which neither Armor nor
+    // Magic Resist lowers.
     const c = castBy(
       [placed('saruman', 3, 3)],
       [placed('gimli', 3, 3), placed('eomer', 3, 0), placed('haldir', 2, 0), placed('radagast', 3, 2)],
       { until: 39 },
     );
     const hit = [c.at('B', 2, 0), c.at('B', 3, 0)];
-    expect(damages(c)).toEqual(hit.map((u) => [39, u.id, c.damage(u, 120, 'magic')]));
+    expect(c.events[0]).toMatchObject({ type: 'cast', ability: 'Blasting fire' });
+    expect(damages(c)).toEqual(hit.map((u) => [39, u.id, 400]));
+    expect(ofType(c.events, 'damage').map((e) => e.damageType)).toEqual(['true', 'true']);
   });
 
   it('Gothmog summons two grunts next to him at the release, then gives Orcs within 2 Attack Damage', () => {
@@ -774,7 +871,7 @@ describe('abilities', () => {
     });
     const [gimli, eomer] = [c.at('B', 3, 0), c.at('B', 2, 1)];
     expect(dashesOf(c.events)).toEqual([
-      { type: 'dash', tick: 1, unit: c.caster.id, from: at(3, 3), to: at(3, 6), departTick: 12, arriveTick: 27 },
+      { type: 'dash', tick: 1, unit: c.caster.id, from: at(3, 3), to: at(3, 6), departTick: 12, arriveTick: 27, kind: 'ability' },
     ]);
     expect(damages(c)).toEqual([eomer, gimli].map((u) => [27, u.id, c.damage(u, 100, 'magic')]));
     expect(statuses(c)).toEqual([eomer, gimli].map((u) => [27, u.id, 'slow', null, 30, 117]));

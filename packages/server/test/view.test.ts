@@ -25,6 +25,15 @@ describe('views', () => {
     expect(last(t.inbox[2]!, 'state')!.state.you).toBe(2);
   });
 
+  it('show every player the forge of Erebor’s heat, from 0', () => {
+    // server-spec 6: PublicPlayer passes PlayerView.forgeHeat on as it is (game-spec 5).
+    const t = testMatch(25, [0, 2]);
+    const view = t.match.view(0);
+    expect(view.me.forgeHeat).toBe(0);
+    expect(view.players.map((p) => p.forgeHeat)).toEqual(view.players.map(() => 0));
+    expect(view.players).toHaveLength(8);
+  });
+
   it("hide other players' Gift offers", () => {
     const t = testMatch(24, [0]);
     while (!(t.match.game.state.stage === 2 && t.match.stepKind === 'planning')) timeOut(t);

@@ -6,6 +6,7 @@
 // docs is `damage(120)` and "0.6 S" is `shield(60)`. Other percentages are whole numbers too, and
 // durations are in seconds.
 
+import type { TemplateId } from './templates.js';
 import type { ClassId, OriginId } from './traits.js';
 
 export type UnitId =
@@ -58,6 +59,8 @@ export type UnitSelector =
   /** The caster's current target. */
   | { readonly kind: 'target' }
   | { readonly kind: 'farthestEnemy' }
+  /** The farthest enemy within `radius` hexes of the caster. No ability uses it yet; the flank charge does. */
+  | { readonly kind: 'farthestEnemyWithin'; readonly radius: number }
   /** Lowest current Health. */
   | { readonly kind: 'lowestHealthEnemy' }
   /** Highest current Health. */
@@ -90,7 +93,14 @@ export type Selector =
   /** Starts at the caster's target. */
   | { readonly kind: 'bounce'; readonly count: number; readonly jump: number };
 
-export type BuffStat = 'attackDamagePct' | 'attackSpeedPct' | 'armor' | 'magicResist';
+export type BuffStat = 'attackDamagePct' | 'attackSpeedPct' | 'armor' | 'magicResist' | 'abilityPower';
+
+/** A bigger effect against targets of any of these origins (sim-spec 10.3, `bonusVs`). */
+export interface BonusVs {
+  readonly origins: readonly OriginId[];
+  /** For damage, the multiplier on the raw damage; for a reduction, the percent in its place. */
+  readonly pct: number;
+}
 
 export type Effect =
   | {
@@ -100,8 +110,10 @@ export type Effect =
       readonly type: DamageType;
       readonly hits?: number;
       readonly canCrit?: boolean;
-      /** Damage multiplier against targets of one origin, e.g. Éowyn against Nazgûl. */
-      readonly bonusVs?: { readonly origin: OriginId; readonly multiplierPct: number };
+      /** A damage multiplier against targets of these origins, e.g. Éowyn's 200 against Nazgûl. */
+      readonly bonusVs?: BonusVs;
+      /** Each unit this damage kills gives the caster this buff for the rest of the fight (Gimli's tally). */
+      readonly killBuff?: { readonly stat: BuffStat; readonly amount: number };
     }
   | { readonly kind: 'stun'; readonly seconds: number }
   /** Reduces Attack Speed. */
@@ -119,6 +131,8 @@ export type Effect =
       readonly stats: readonly ('armor' | 'magicResist')[];
       readonly pct: number;
       readonly seconds: number;
+      /** A target of these origins gets `bonusVs.pct` instead, e.g. Merry's 60 against a Nazgûl. */
+      readonly bonusVs?: BonusVs;
     }
   | { readonly kind: 'untargetable'; readonly seconds: number }
   | { readonly kind: 'stunImmune'; readonly seconds: number }
@@ -170,8 +184,12 @@ export interface UnitDef {
   readonly name: string;
   readonly cost: Cost;
   readonly origin: OriginId;
-  /** The first class picks the stat template. */
   readonly classes: readonly [ClassId, ...ClassId[]];
+  /** The unit's stat template (sim-spec 7.2), named by the unit; its classes don't choose it. */
+  readonly template: TemplateId;
+  /** The unit's own Range, from 1 to 4, in place of its template's. */
+  readonly range?: number;
+  /** Treebeard and Sauron. No fight rule reads it. */
   readonly large?: boolean;
   /** Per-unit adjustments in percent, up to `MAX_STAT_TWEAK_PCT` either way. */
   readonly statTweaks?: Readonly<Partial<Record<TweakableStat, number>>>;
@@ -193,7 +211,6 @@ const LOWEST_HEALTH_ENEMY: UnitSelector = { kind: 'lowestHealthEnemy' };
 const HIGHEST_HEALTH_ENEMY: UnitSelector = { kind: 'highestHealthEnemy' };
 const NEAREST_ALLY: UnitSelector = { kind: 'nearestAlly' };
 const ALL_ALLIES: Selector = { kind: 'allAllies' };
-const ADJACENT_ALLIES: Selector = { kind: 'adjacentAllies' };
 const ADJACENT_ENEMIES: Selector = { kind: 'adjacentEnemies' };
 const CONE: Selector = { kind: 'cone' };
 
@@ -213,7 +230,7 @@ const bounce = (count: number, jump: number): Selector => ({ kind: 'bounce', cou
 
 // Effects
 
-type DamageOptions = Partial<Pick<Extract<Effect, { kind: 'damage' }>, 'hits' | 'canCrit' | 'bonusVs'>>;
+type DamageOptions = Partial<Pick<Extract<Effect, { kind: 'damage' }>, 'hits' | 'canCrit' | 'bonusVs' | 'killBuff'>>;
 
 const damage = (pct: number, type: DamageType = 'physical', options: DamageOptions = {}): Effect => ({
   kind: 'damage',
@@ -227,12 +244,14 @@ const shield = (pct: number): Effect => ({ kind: 'shield', pct });
 const heal = (pct: number): Effect => ({ kind: 'heal', pct });
 const healFromDamage = (pct: number): Effect => ({ kind: 'healFromDamage', pct });
 const buff = (stat: BuffStat, amount: number, seconds: number): Effect => ({ kind: 'buff', stat, amount, seconds });
-const reduceResists = (pct: number, seconds: number): Effect => ({
+const reduceResists = (pct: number, seconds: number, bonusVs?: BonusVs): Effect => ({
   kind: 'reduce',
   stats: ['armor', 'magicResist'],
   pct,
   seconds,
+  ...(bonusVs === undefined ? {} : { bonusVs }),
 });
+const against = (origins: readonly OriginId[], pct: number): BonusVs => ({ origins, pct });
 const untargetable = (seconds: number): Effect => ({ kind: 'untargetable', seconds });
 const stunImmune = (seconds: number): Effect => ({ kind: 'stunImmune', seconds });
 const DASH_ADJACENT: Effect = { kind: 'dashAdjacentTo' };
@@ -245,7 +264,7 @@ const step = (select: Selector, ...effects: Effect[]): AbilityStep => ({ select,
 const after = (delaySeconds: number, ...steps: AbilityStep[]): AbilityStep => ({ delaySeconds, steps });
 
 export const UNITS: Readonly<Record<UnitId, UnitDef>> = {
-  // 1-cost
+  // In the order of sim-spec section 7.1; their costs are in design.md section 5.
 
   sam: {
     id: 'sam',
@@ -253,15 +272,20 @@ export const UNITS: Readonly<Record<UnitId, UnitDef>> = {
     cost: 1,
     origin: 'hobbit',
     classes: ['guardian'],
+    template: 'tank',
     ability: { name: 'Loyal', windupSeconds: 0.4, delivery: 'strike', steps: [step(SELF, shield(60)), step(NEAREST_ALLY, shield(60))] },
   },
   merry: {
     id: 'merry',
     name: 'Merry',
-    cost: 1,
+    cost: 2,
     origin: 'hobbit',
     classes: ['burglar'],
-    ability: { name: 'Barrow-blade', windupSeconds: 0.4, delivery: 'strike', steps: [step(TARGET, damage(100), reduceResists(30, 4))] },
+    template: 'skirmisher',
+    ability: {
+      name: 'Barrow-blade', windupSeconds: 0.4, delivery: 'strike',
+      steps: [step(TARGET, damage(100), reduceResists(30, 4, against(['nazgul'], 60)))],
+    },
   },
   pippin: {
     id: 'pippin',
@@ -269,6 +293,8 @@ export const UNITS: Readonly<Record<UnitId, UnitDef>> = {
     cost: 1,
     origin: 'hobbit',
     classes: ['archer'],
+    template: 'archer',
+    range: 3,
     ability: { name: 'Stone toss', windupSeconds: 0.4, delivery: 'projectile', steps: [step(bounce(3, 3), damage(70))] },
   },
   beregond: {
@@ -277,6 +303,7 @@ export const UNITS: Readonly<Record<UnitId, UnitDef>> = {
     cost: 1,
     origin: 'gondor',
     classes: ['guardian'],
+    template: 'tank',
     ability: { name: 'Shield bash', windupSeconds: 0.4, delivery: 'strike', steps: [step(TARGET, damage(100), stun(1))] },
   },
   hama: {
@@ -285,7 +312,8 @@ export const UNITS: Readonly<Record<UnitId, UnitDef>> = {
     cost: 1,
     origin: 'rohan',
     classes: ['guardian'],
-    ability: { name: 'Doorward', windupSeconds: 0.4, delivery: 'strike', steps: [step(SELF, shield(80), buff('armor', 30, 5))] },
+    template: 'tank',
+    ability: { name: 'Doorward', windupSeconds: 0.4, delivery: 'strike', steps: [step(SELF, buff('armor', 40, 5)), step(TARGET, damage(80))] },
   },
   grishnakh: {
     id: 'grishnakh',
@@ -293,14 +321,16 @@ export const UNITS: Readonly<Record<UnitId, UnitDef>> = {
     cost: 1,
     origin: 'orc',
     classes: ['burglar'],
+    template: 'skirmisher',
     ability: { name: 'Sneak', windupSeconds: 0.35, delivery: 'strike', steps: [step(LOWEST_HEALTH_ENEMY, DASH_ADJACENT, damage(140))] },
   },
   sharku: {
     id: 'sharku',
     name: 'Sharku',
-    cost: 1,
+    cost: 2,
     origin: 'orc',
     classes: ['rider'],
+    template: 'fighter',
     ability: { name: 'Warg bite', windupSeconds: 0.4, delivery: 'strike', steps: [step(TARGET, damage(100), slow(30, 3))] },
   },
   gorbag: {
@@ -309,33 +339,37 @@ export const UNITS: Readonly<Record<UnitId, UnitDef>> = {
     cost: 1,
     origin: 'orc',
     classes: ['archer'],
+    template: 'archer',
     ability: { name: 'Volley', windupSeconds: 0.4, delivery: 'projectile', steps: [step(TARGET, damage(40, 'physical', { hits: 3 }))] },
   },
-
-  // 2-cost
-
   frodo: {
     id: 'frodo',
     name: 'Frodo',
-    cost: 2,
+    cost: 4,
     origin: 'hobbit',
     classes: ['burglar'],
-    ability: { name: 'Slip away', windupSeconds: 0.4, delivery: 'strike', steps: [step(SELF, untargetable(2)), after(2, step(TARGET, damage(130)))] },
+    template: 'skirmisher',
+    ability: {
+      name: 'Slip away', windupSeconds: 0.4, delivery: 'strike',
+      steps: [step(SELF, untargetable(2)), after(2, step(TARGET, damage(150, 'physical', { bonusVs: against(['orc'], 150) })))],
+    },
   },
   haldir: {
     id: 'haldir',
     name: 'Haldir',
-    cost: 2,
+    cost: 1,
     origin: 'elf',
     classes: ['archer'],
+    template: 'archer',
     ability: { name: 'Lórien volley', windupSeconds: 0.4, delivery: 'projectile', steps: [step(nearestEnemies(3), damage(70))] },
   },
   faramir: {
     id: 'faramir',
     name: 'Faramir',
-    cost: 2,
+    cost: 3,
     origin: 'gondor',
-    classes: ['archer'],
+    classes: ['archer', 'captain'],
+    template: 'archer',
     ability: { name: "Ranger's shot", windupSeconds: 0.4, delivery: 'projectile', steps: [step(FARTHEST_ENEMY, damage(150))] },
   },
   gamling: {
@@ -344,6 +378,7 @@ export const UNITS: Readonly<Record<UnitId, UnitDef>> = {
     cost: 2,
     origin: 'rohan',
     classes: ['rider'],
+    template: 'fighter',
     ability: { name: 'Horn of the Hornburg', windupSeconds: 0.4, delivery: 'strike', steps: [step(alliesWithin(2), buff('attackSpeedPct', 30, 4))] },
   },
   balin: {
@@ -352,7 +387,11 @@ export const UNITS: Readonly<Record<UnitId, UnitDef>> = {
     cost: 2,
     origin: 'dwarf',
     classes: ['captain'],
-    ability: { name: 'Lord of Moria', windupSeconds: 0.4, delivery: 'strike', steps: [step(SELF, shield(60)), step(ADJACENT_ALLIES, shield(60))] },
+    template: 'bruiser',
+    ability: {
+      name: 'Lord of Moria', windupSeconds: 0.4, delivery: 'strike',
+      steps: [step(TARGET, damage(100)), step(alliesWithin(2, 'dwarf'), buff('attackSpeedPct', 30, 4))],
+    },
   },
   lurtz: {
     id: 'lurtz',
@@ -360,6 +399,7 @@ export const UNITS: Readonly<Record<UnitId, UnitDef>> = {
     cost: 2,
     origin: 'orc',
     classes: ['archer'],
+    template: 'archer',
     ability: { name: 'Piercing arrow', windupSeconds: 0.4, delivery: 'projectile', steps: [step(lineThroughTarget('edge'), damage(100))] },
   },
   radagast: {
@@ -368,6 +408,8 @@ export const UNITS: Readonly<Record<UnitId, UnitDef>> = {
     cost: 2,
     origin: 'istari',
     classes: ['sorcerer'],
+    template: 'caster',
+    range: 3,
     ability: { name: 'Flock', windupSeconds: 0.5, delivery: 'lob', steps: [step(area(1, TARGET), damage(80, 'magic'), slow(25, 3))] },
   },
   ringwraith: {
@@ -376,17 +418,16 @@ export const UNITS: Readonly<Record<UnitId, UnitDef>> = {
     cost: 2,
     origin: 'nazgul',
     classes: ['burglar'],
+    template: 'skirmisher',
     ability: { name: 'Black Breath', windupSeconds: 0.5, delivery: 'projectile', steps: [step(TARGET, damage(120, 'magic'), stun(1.5))] },
   },
-
-  // 3-cost
-
   bilbo: {
     id: 'bilbo',
     name: 'Bilbo',
     cost: 3,
     origin: 'hobbit',
     classes: ['burglar'],
+    template: 'skirmisher',
     ability: { name: 'Riddles in the Dark', windupSeconds: 0.4, delivery: 'strike', steps: [step(TARGET, stun(2), damage(100))] },
   },
   gollum: {
@@ -395,6 +436,7 @@ export const UNITS: Readonly<Record<UnitId, UnitDef>> = {
     cost: 3,
     origin: 'hobbit',
     classes: ['burglar'],
+    template: 'skirmisher',
     ability: {
       name: 'My precious', windupSeconds: 0.4, delivery: 'strike',
       steps: [step(TARGET, damage(40, 'physical', { hits: 3 }), healFromDamage(50))],
@@ -406,14 +448,19 @@ export const UNITS: Readonly<Record<UnitId, UnitDef>> = {
     cost: 3,
     origin: 'dwarf',
     classes: ['guardian'],
-    ability: { name: 'And my axe!', windupSeconds: 0.4, delivery: 'strike', steps: [step(ADJACENT_ENEMIES, damage(90)), step(SELF, shield(60))] },
+    template: 'bruiser',
+    ability: {
+      name: 'And my axe!', windupSeconds: 0.4, delivery: 'strike',
+      steps: [step(ADJACENT_ENEMIES, damage(90, 'physical', { killBuff: { stat: 'attackDamagePct', amount: 15 } }))],
+    },
   },
   boromir: {
     id: 'boromir',
     name: 'Boromir',
     cost: 3,
     origin: 'gondor',
-    classes: ['captain'],
+    classes: ['captain', 'guardian'],
+    template: 'bruiser',
     ability: {
       name: 'Horn of Gondor', windupSeconds: 0.4, delivery: 'strike',
       steps: [step(alliesWithin(2), buff('armor', 25, 5), buff('magicResist', 25, 5)), step(SELF, shield(100))],
@@ -425,19 +472,22 @@ export const UNITS: Readonly<Record<UnitId, UnitDef>> = {
     cost: 3,
     origin: 'rohan',
     classes: ['rider'],
+    template: 'fighter',
+    range: 2,
     ability: { name: 'Spear thrust', windupSeconds: 0.4, delivery: 'strike', steps: [step(lineThroughTarget(4), damage(100))] },
   },
   eowyn: {
     id: 'eowyn',
     name: 'Éowyn',
-    cost: 3,
+    cost: 4,
     origin: 'rohan',
     classes: ['guardian'],
+    template: 'fighter',
     ability: {
       name: 'Shieldmaiden', windupSeconds: 0.4, delivery: 'strike',
       steps: [
-        step(SELF, shield(60)),
-        step(TARGET, damage(120, 'physical', { bonusVs: { origin: 'nazgul', multiplierPct: 200 } })),
+        step(TARGET, damage(130, 'physical', { bonusVs: against(['nazgul'], 200) })),
+        step(SELF, buff('armor', 30, 4), buff('magicResist', 30, 4)),
       ],
     },
   },
@@ -447,28 +497,28 @@ export const UNITS: Readonly<Record<UnitId, UnitDef>> = {
     cost: 3,
     origin: 'orc',
     classes: ['guardian'],
+    template: 'tank',
     ability: { name: 'Bred for war', windupSeconds: 0.4, delivery: 'strike', steps: [step(SELF, shield(100), stunImmune(4))] },
   },
   khamul: {
     id: 'khamul',
     name: 'Khamûl',
-    cost: 3,
+    cost: 4,
     origin: 'nazgul',
     classes: ['rider'],
+    template: 'fighter',
     ability: {
       name: 'Shadow ride', windupSeconds: 0.35, delivery: 'strike',
       steps: [step(lineThroughTarget(3), damage(90, 'magic'), slow(25, 3), DASH_THROUGH_LINE)],
     },
   },
-
-  // 4-cost
-
   legolas: {
     id: 'legolas',
     name: 'Legolas',
-    cost: 4,
+    cost: 5,
     origin: 'elf',
     classes: ['archer'],
+    template: 'archer',
     ability: { name: 'Flurry', windupSeconds: 0.4, delivery: 'projectile', steps: [step(TARGET, damage(30, 'physical', { hits: 5, canCrit: true }))] },
   },
   elrond: {
@@ -477,6 +527,7 @@ export const UNITS: Readonly<Record<UnitId, UnitDef>> = {
     cost: 4,
     origin: 'elf',
     classes: ['sorcerer'],
+    template: 'support',
     ability: {
       name: 'Healer of Rivendell', windupSeconds: 0.5, delivery: 'strike',
       steps: [step(lowestHealthPctAllies(2), heal(100), buff('magicResist', 30, 4))],
@@ -485,12 +536,13 @@ export const UNITS: Readonly<Record<UnitId, UnitDef>> = {
   aragorn: {
     id: 'aragorn',
     name: 'Aragorn',
-    cost: 4,
+    cost: 5,
     origin: 'gondor',
     classes: ['captain'],
+    template: 'fighter',
     ability: {
       name: 'Andúril', windupSeconds: 0.4, delivery: 'strike',
-      steps: [step(TARGET, damage(130)), step(alliesWithin(2), buff('attackDamagePct', 25, 4))],
+      steps: [step(TARGET, damage(140)), step(lowestHealthPctAllies(2), heal(60))],
     },
   },
   theoden: {
@@ -499,6 +551,7 @@ export const UNITS: Readonly<Record<UnitId, UnitDef>> = {
     cost: 4,
     origin: 'rohan',
     classes: ['rider', 'captain'],
+    template: 'fighter',
     ability: {
       name: 'Forth Eorlingas!', windupSeconds: 0.35, delivery: 'strike',
       steps: [step(lineThroughTarget(3), damage(100), stun(1), DASH_THROUGH_LINE)],
@@ -510,15 +563,17 @@ export const UNITS: Readonly<Record<UnitId, UnitDef>> = {
     cost: 4,
     origin: 'dwarf',
     classes: ['guardian'],
-    ability: { name: 'Iron Hills', windupSeconds: 0.4, delivery: 'strike', steps: [step(ADJACENT_ENEMIES, damage(90), stun(1.5))] },
+    template: 'tank',
+    ability: { name: 'Iron Hills', windupSeconds: 0.4, delivery: 'strike', steps: [step(ADJACENT_ENEMIES, damage(90), slow(40, 3))] },
   },
   saruman: {
     id: 'saruman',
     name: 'Saruman',
-    cost: 4,
+    cost: 5,
     origin: 'istari',
     classes: ['sorcerer'],
-    ability: { name: 'Fire of Orthanc', windupSeconds: 0.5, delivery: 'lob', steps: [step(area(1, FARTHEST_ENEMY), damage(120, 'magic'))] },
+    template: 'caster',
+    ability: { name: 'Blasting fire', windupSeconds: 0.5, delivery: 'lob', steps: [step(area(1, FARTHEST_ENEMY), damage(100, 'true'))] },
   },
   gothmog: {
     id: 'gothmog',
@@ -526,21 +581,20 @@ export const UNITS: Readonly<Record<UnitId, UnitDef>> = {
     cost: 4,
     origin: 'orc',
     classes: ['captain'],
+    template: 'bruiser',
     ability: {
       name: 'Unleash the Orcs', windupSeconds: 0.4, delivery: 'strike',
       // Summon first, so the new grunts get the buff.
       steps: [step(SELF, summon('orc-grunt', 2)), step(alliesWithin(2, 'orc'), buff('attackDamagePct', 25, 5))],
     },
   },
-
-  // 5-cost
-
   gandalf: {
     id: 'gandalf',
     name: 'Gandalf',
     cost: 5,
     origin: 'istari',
     classes: ['sorcerer'],
+    template: 'caster',
     ability: { name: 'You shall not pass', windupSeconds: 0.6, delivery: 'strike', steps: [step(area(2, TARGET), damage(100, 'magic'), stun(2))] },
   },
   galadriel: {
@@ -549,6 +603,7 @@ export const UNITS: Readonly<Record<UnitId, UnitDef>> = {
     cost: 5,
     origin: 'elf',
     classes: ['sorcerer'],
+    template: 'support',
     ability: {
       name: 'Light of the Eldar', windupSeconds: 0.6, delivery: 'strike',
       steps: [step(ALL_ALLIES, shield(50)), step(enemiesWithin(3), damage(80, 'magic'))],
@@ -560,6 +615,7 @@ export const UNITS: Readonly<Record<UnitId, UnitDef>> = {
     cost: 5,
     origin: 'nazgul',
     classes: ['rider', 'sorcerer'],
+    template: 'fighter',
     ability: {
       name: 'Morgul mace', windupSeconds: 0.35, delivery: 'strike',
       steps: [step(HIGHEST_HEALTH_ENEMY, DASH_ADJACENT), step(ADJACENT_ENEMIES, damage(100, 'magic'), slow(30, 3))],
@@ -572,6 +628,8 @@ export const UNITS: Readonly<Record<UnitId, UnitDef>> = {
     cost: 5,
     origin: 'ent',
     classes: ['guardian'],
+    template: 'tank',
+    range: 2,
     large: true,
     ability: { name: 'Boulder', windupSeconds: 0.5, delivery: 'lob', steps: [step(areaAtBestCluster(1), damage(100), stun(1.5))] },
   },
@@ -581,6 +639,8 @@ export const UNITS: Readonly<Record<UnitId, UnitDef>> = {
     cost: 5,
     origin: 'dark-lord',
     classes: ['captain'],
+    template: 'bruiser',
+    range: 2,
     large: true,
     ability: { name: 'Sweep', windupSeconds: 0.5, delivery: 'strike', steps: [step(CONE, damage(120), stun(1))] },
   },

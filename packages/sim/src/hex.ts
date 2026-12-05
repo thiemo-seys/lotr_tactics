@@ -122,6 +122,19 @@ export function compareHexes(team: Team, a: Hex, b: Hex): number {
   return team === 'A' ? order : -order;
 }
 
+/**
+ * Whether board hex `h` is in the file of hex `c` (section 5, File): in front of `c` or behind it,
+ * across the whole board, its centre no more than half a hex to the left or right. Never `c` itself
+ * or a hex in its row, and only hexes on the board. The condition is unchanged by the 180° turn
+ * between the teams' perspectives (`dq` and `dr` both change sign), so it needs no team: team B's
+ * files are the mirrors of team A's.
+ */
+export function inFile(c: Hex, h: Hex): boolean {
+  const dq = h.q - c.q;
+  const dr = h.r - c.r;
+  return dr !== 0 && Math.abs(2 * dq + dr) <= 1 && isOnBoard(h);
+}
+
 /** How far a line is extended past its target, in hexes (section 10.4). */
 const LINE_REACH = 16;
 

@@ -109,6 +109,26 @@ export interface Ribbon extends Timed {
   readonly colour: number;
 }
 
+/**
+ * The mark a team's Nazgûl put on their prey (section 5, The prey): from its `prey` event until it
+ * dies, or a new `prey` event of the same team moves it; Infinity until then.
+ */
+export interface PreyMark extends Timed {
+  readonly unit: number;
+  /** The hunting team, whose side's colour it is drawn in. */
+  readonly team: Team;
+}
+
+/** A Hobbit's gold flare at its head as it shrugs off a stun (section 5, Shrugs). */
+export interface ShrugFlare extends Timed {
+  readonly unit: number;
+  /** Scatters each flare's sparks its own way. */
+  readonly seed: number;
+}
+
+/** The trait stacks a unit's label counts (section 4, Overlay): growing power and the tide of battle. */
+export type StackTrait = 'istari' | 'rohan';
+
 /** A burst of sparks: at a unit's chest where it stood at `start`, or at a point at `y`. */
 export interface Burst extends Timed {
   readonly unit: number | null;
@@ -520,6 +540,8 @@ export class Effects {
   readonly giftSparks: GiftSparks[] = [];
   readonly giftColumns: GiftColumn[] = [];
   readonly hornRings: HornRing[] = [];
+  readonly preys: PreyMark[] = [];
+  readonly shrugFlares: ShrugFlare[] = [];
   /** How many of the fight's events have been read. */
   private read = 0;
   /** Casts with landings still to come. */
@@ -530,6 +552,10 @@ export class Effects {
   private bursted = 0;
   /** Ranged basic attacks still in flight, whose landing sparks at the target if it hits. */
   private readonly shots: { readonly source: number; readonly target: number; readonly hitTick: number }[] = [];
+  /** The ticks of each unit's `shrug` events, by unit id. */
+  private readonly shrugTicks: number[][] = [];
+  /** The ticks of each unit's stacks of growing power and the tide of battle, by trait, then unit id. */
+  private readonly stackTicks: Record<StackTrait, number[][]> = { istari: [], rohan: [] };
 
   constructor(readonly playback: Playback) {
     this.update();
@@ -569,6 +595,8 @@ export class Effects {
     this.giftSparks,
     this.giftColumns,
     this.hornRings,
+    this.preys,
+    this.shrugFlares,
   ];
 
   // Queries, for the scene to draw a frame. Each writes into what it is given, or returns a number.
@@ -629,6 +657,39 @@ export class Effects {
   /** How much of a ribbon shows: 1 while its charge rides, fading once it arrives. */
   ribbonStrength(ribbon: Ribbon, time = this.playback.time): number {
     return 1 - smooth((time - ribbon.arrive) / Math.max(1e-6, ribbon.end - ribbon.arrive));
+  }
+
+  /** The team hunting a unit as its prey at `time`, or null if it isn't one (section 5, The prey). */
+  preyHunter(unit: number, time = this.playback.time): Team | null {
+    for (let i = 0; i < this.preys.length; i++) {
+      const prey = this.preys[i]!;
+      if (prey.unit === unit && prey.start <= time && time < prey.end) return prey.team;
+    }
+    return null;
+  }
+
+  /**
+   * How many shrugs a Hobbit's stout heart has left at `time` (section 4, Overlay): what it has now,
+   * in `combat.state`, and the shrugs it spent after `time`.
+   */
+  shrugsLeft(unit: number, time = this.playback.time): number {
+    let left = this.playback.combat.state.units[unit]?.shrugs ?? 0;
+    const spent = this.shrugTicks[unit];
+    if (spent !== undefined) for (let i = 0; i < spent.length; i++) if (spent[i]! > time) left++;
+    return left;
+  }
+
+  /**
+   * A unit's stacks of growing power (Istari) or the tide of battle (Rohan) at `time`: one for each
+   * `status` event with that trait it has had (section 4, Overlay). The Archer trait's and other
+   * buffs for the rest of the fight count for nothing here.
+   */
+  stacks(unit: number, trait: StackTrait, time = this.playback.time): number {
+    const ticks = this.stackTicks[trait][unit];
+    if (ticks === undefined) return 0;
+    let count = 0;
+    for (let i = 0; i < ticks.length; i++) if (ticks[i]! <= time) count++;
+    return count;
   }
 
   /** How a unit's hits leave it at `time`: its push, squash and its shell's ripple. */
@@ -870,6 +931,11 @@ export class Effects {
         this.cast(e);
         break;
       case 'dash': {
+        // A Rider's flank charge leaves a ribbon in the Rider trait's colour, and dust (section 5, The flank charge).
+        if (e.kind === 'flank') {
+          if (e.arriveTick > e.departTick) this.ribbons.push({ start: e.departTick, end: e.arriveTick + ticks(EFFECTS.ribbon.fade), arrive: e.arriveTick, unit: e.unit, colour: EFFECTS.flank.colour });
+          break;
+        }
         // A charge's ribbon, from its cast.
         const cast = this.casting[e.unit];
         if (cast?.charge === true && cast.tick === e.tick) {
@@ -885,6 +951,8 @@ export class Effects {
         this.hits.push({ start: e.tick, end: e.tick + lasts, target: e.target, source: e.source, lost: e.amount - e.absorbed, absorbed: e.absorbed });
         if (e.kind === 'ability') this.reach(e.source, e.target, e.tick, e.damageType);
         else if (e.kind === 'attack') this.shotLands(e.source, e.target, e.tick);
+        // Trait damage is a flank charge's, which lands with an impact's sparks.
+        else if (e.kind === 'trait') this.impact(e.target, e.tick, e.damageType);
         break;
       }
       case 'heal':
@@ -902,6 +970,7 @@ export class Effects {
       }
       case 'status':
         this.reach(e.source, e.target, e.tick, null);
+        if (e.trait === 'istari' || e.trait === 'rohan') (this.stackTicks[e.trait][e.target] ??= []).push(e.tick);
         // A dead unit shows no status (and the sim gives it none); its marks ended as it died.
         if (this.dead(e.target, e.tick)) break;
         // Buffs for the rest of the fight (traits and items) show nothing.
@@ -916,10 +985,22 @@ export class Effects {
       case 'interrupt':
         this.interrupt(e);
         break;
+      case 'shrug':
+        (this.shrugTicks[e.unit] ??= []).push(e.tick);
+        this.shrugFlares.push({ start: e.tick, end: e.tick + ticks(EFFECTS.shrug.seconds), unit: e.unit, seed: this.bursted++ });
+        break;
+      case 'prey':
+        // A new prey takes the mark from the team's last.
+        for (const prey of this.preys) if (prey.team === e.team) prey.end = Math.min(prey.end, Math.max(prey.start, e.tick));
+        this.preys.push({ start: e.tick, end: Infinity, unit: e.unit, team: e.team });
+        break;
       case 'death': {
         const cast = this.casting[e.unit];
         if (cast !== undefined) this.cancel(cast, e.tick);
         this.endStatuses(e.unit, e.tick);
+        // A Rider dying on its flank charge stops there.
+        this.stopRibbons(e.unit, e.tick);
+        for (const prey of this.preys) if (prey.unit === e.unit) prey.end = Math.min(prey.end, Math.max(prey.start, e.tick));
         break;
       }
       case 'end':
@@ -1162,6 +1243,13 @@ export class Effects {
     const end = tick + ticks(impact.seconds);
     this.bursts.push({ start: tick, end, unit: target, x: 0, y: 0, z: 0, colour, count: impact.count, speed: impact.speed, seed: this.bursted++, heart: false });
     this.glows.push({ start: tick, end, unit: target, x: 0, y: 0, z: 0, colour, size: impact.glow });
+  }
+
+  /** An impact's sparks and glow at a unit hit on `tick` outside an ability: a flank charge's. */
+  private impact(unit: number, tick: number, type: DamageType): void {
+    const { sparks, impactGlow } = EFFECTS;
+    this.bursts.push({ start: tick, end: tick + ticks(sparks.seconds), unit, x: 0, y: 0, z: 0, colour: sparks[type], count: sparks.count, speed: sparks.speed, seed: this.bursted++, heart: false });
+    this.glows.push({ start: tick, end: tick + ticks(impactGlow.seconds), unit, x: 0, y: 0, z: 0, colour: 0xfff0d0, size: impactGlow.size });
   }
 
   /** Settles the landings of the ticks processed: sparks and glows at the units they reached, and the big moments. */

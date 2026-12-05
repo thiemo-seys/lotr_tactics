@@ -4,6 +4,7 @@ import type { GiftId } from '../data/gifts.js';
 import type { FighterId } from '../data/monsters.js';
 import type { BuffStat, DamageType, Selector, SummonId } from '../data/units.js';
 import type { Hex } from '../hex.js';
+import type { TraitId } from '../data/traits.js';
 import type { Star, Team } from '../types.js';
 import type { StatusKind } from './statuses.js';
 
@@ -35,9 +36,10 @@ export interface MoveEvent {
 
 /**
  * A dash, leap or charge, emitted when its destination is chosen and claimed (section 10.4): at the
- * cast for an ability's, right after the `cast` event, or at tick 0 for a Burglar leap or Rider
- * charge. The unit's hex becomes `to` on `departTick`, and it arrives on `arriveTick`. If the
- * caster dies before `departTick`, or its cast is interrupted (`InterruptEvent`), it never sets off.
+ * cast for an ability's, right after the `cast` event; at tick 0 for a Burglar's leap; in its act for
+ * a Rider's flank charge. The unit's hex becomes `to` on `departTick`, and it arrives on
+ * `arriveTick`. If the caster dies before `departTick`, or its cast is interrupted
+ * (`InterruptEvent`), it never sets off.
  */
 export interface DashEvent {
   readonly type: 'dash';
@@ -47,6 +49,8 @@ export interface DashEvent {
   readonly to: Hex;
   readonly departTick: number;
   readonly arriveTick: number;
+  /** An ability's dash or charge, a Burglar's leap at tick 0, or a Rider's flank charge. */
+  readonly kind: 'ability' | 'leap' | 'flank';
 }
 
 /**
@@ -205,8 +209,39 @@ export interface StatusEvent {
   readonly stat: BuffStat | null;
   /** A slow's or reduction's percent, or a buff's amount; null for the other statuses. */
   readonly value: number | null;
-  /** The status is gone from the start of this tick; null if it lasts the rest of the fight (trait buffs). */
+  /** The status is gone from the start of this tick; null if it lasts the rest of the fight (trait, item and kill buffs). */
   readonly expiresTick: number | null;
+  /** The trait whose stack this is: the tide of battle's, growing power's or the Archer's; null otherwise. */
+  readonly trait: Extract<TraitId, 'rohan' | 'istari' | 'archer'> | null;
+}
+
+/**
+ * A Hobbit's stout heart shrugged off a stun, in place of the stun's `status` event (section 12.3,
+ * Stout hearts). The stun didn't take hold, so it interrupted nothing.
+ */
+export interface ShrugEvent {
+  readonly type: 'shrug';
+  readonly tick: number;
+  /** The Hobbit. */
+  readonly unit: number;
+  /** The unit whose stun it shrugged off. */
+  readonly source: number;
+  readonly status: 'stun';
+  /** The shrugs it has left. */
+  readonly left: number;
+}
+
+/**
+ * A team's Nazgûl mark a new prey (section 12.3, Hunters of the Ring): at tick 0, and when a prey
+ * dies and another takes its place.
+ */
+export interface PreyEvent {
+  readonly type: 'prey';
+  readonly tick: number;
+  /** The hunting team. */
+  readonly team: Team;
+  /** Its new prey. */
+  readonly unit: number;
 }
 
 export interface DeathEvent {
@@ -234,5 +269,7 @@ export type CombatEvent =
   | CastEvent
   | InterruptEvent
   | StatusEvent
+  | ShrugEvent
+  | PreyEvent
   | DeathEvent
   | EndEvent;

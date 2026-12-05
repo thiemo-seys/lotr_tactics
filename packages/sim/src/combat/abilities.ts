@@ -32,7 +32,7 @@ export interface SelectionContext<U extends AbilityUnit> {
   readonly caster: U;
   /** Living allies, the caster included. */
   readonly allies: readonly U[];
-  /** Targetable enemies. */
+  /** Enemies targetable to the caster. */
   readonly enemies: readonly U[];
   /** The caster's target, choosing one first if it has none (section 10.1). */
   readonly target: () => U | null;
@@ -106,6 +106,7 @@ export function select<U extends AbilityUnit>(selector: Selector, ctx: Selection
     case 'self':
     case 'target':
     case 'farthestEnemy':
+    case 'farthestEnemyWithin':
     case 'lowestHealthEnemy':
     case 'highestHealthEnemy':
     case 'nearestAlly': {
@@ -167,8 +168,9 @@ export function select<U extends AbilityUnit>(selector: Selector, ctx: Selection
 
 /**
  * The units of `candidates` standing on `hexes`, for a hex selector (section 10.6): in line order
- * for a line, otherwise in slot order, and only Orcs for `alliesWithin` with that origin. Pass the
- * targetable enemies for an enemy selector, or the living allies for an ally selector.
+ * for a line, otherwise in slot order, and only allies of that origin for `alliesWithin` with one
+ * (Gothmog's Orcs, Balin's Dwarves). Pass the enemies targetable to the caster for an enemy
+ * selector, or the living allies for an ally selector.
  */
 export function standingOn<U extends AbilityUnit>(selector: HexSelector, hexes: readonly Hex[], candidates: readonly U[]): U[] {
   const origin = selector.kind === 'alliesWithin' ? selector.origin : undefined;
@@ -192,9 +194,11 @@ function selectUnit<U extends AbilityUnit>(selector: UnitSelector, ctx: Selectio
     case 'target':
       return ctx.target();
     case 'farthestEnemy':
+      return first(enemies, (a, b) => fartherFirst(caster.team, origin, a, b));
+    case 'farthestEnemyWithin':
       return first(
-        enemies,
-        (a, b) => distance(origin, b.hex) - distance(origin, a.hex) || compareHexes(caster.team, a.hex, b.hex),
+        enemies.filter((u) => distance(origin, u.hex) <= selector.radius),
+        (a, b) => fartherFirst(caster.team, origin, a, b),
       );
     case 'lowestHealthEnemy':
       return first(enemies, (a, b) => a.health - b.health || closerFirst(caster.team, origin, a, b));
@@ -268,6 +272,10 @@ export function onOwnHalf(team: Team, hex: Hex): boolean {
 /** Nearest to `from` first, with the section 5 tie-break in the caster's perspective. */
 function byDistance<U extends AbilityUnit>(team: Team, from: Hex, list: readonly U[]): U[] {
   return [...list].sort((a, b) => closerFirst(team, from, a, b));
+}
+
+function fartherFirst(team: Team, from: Hex, a: AbilityUnit, b: AbilityUnit): number {
+  return distance(from, b.hex) - distance(from, a.hex) || compareHexes(team, a.hex, b.hex);
 }
 
 function closerFirst(team: Team, from: Hex, a: AbilityUnit, b: AbilityUnit): number {

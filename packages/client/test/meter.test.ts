@@ -88,7 +88,7 @@ describe('damage meter', () => {
       stage: 2,
       teams: {
         A: [{ unitId: 'gothmog', star: 3, col: 3, row: 3, items: [] }],
-        B: [{ unitId: 'gimli', star: 1, col: 3, row: 3, items: [] }],
+        B: [{ unitId: 'gimli', star: 2, col: 3, row: 3, items: [] }],
       },
     });
     const dealt = result.events.filter((e) => e.type === 'damage' && result.events.some((s) => s.type === 'spawn' && s.unit === e.source && s.team === 'A'));

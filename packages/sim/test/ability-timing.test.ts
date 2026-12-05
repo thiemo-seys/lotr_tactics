@@ -192,8 +192,9 @@ describe('release and ready', () => {
     fill(faramir);
     const events = stepTo(fight, 26);
     expect(castsOf(events)).toMatchObject([{ tick: 1, releaseTick: 13, readyTick: 16 }]);
-    // 1.5 D at cost 2 is 375 physical, against Armor 20: 312.5, which rounds to 313.
-    expect(abilityHits(events, faramir)).toEqual([[26, radagast.id, 313]]);
+    // Faramir is a 3-cost now: 1.5 D × 1.5 = 450 physical, against Radagast's Armor 20 (Caster, cost
+    // 2): 375 (sim-spec 10.2).
+    expect(abilityHits(events, faramir)).toEqual([[26, radagast.id, 375]]);
     expect(actions(events, faramir)).toEqual([
       [1, 'cast'],
       [16, 'attack'],
@@ -201,8 +202,9 @@ describe('release and ready', () => {
   });
 
   it('a lob lands 23 ticks after the release, whatever the distance', () => {
+    // Radagast has Range 3, so both are in range and he attacks once ready.
     for (const [row, hexes] of [
-      [0, 4],
+      [1, 3],
       [3, 1],
     ] as const) {
       const fight = new Fight(input([placed('radagast', 3, row)], [b('gimli', 3, 4)]));
@@ -211,9 +213,10 @@ describe('release and ready', () => {
       stunUntil(fight, gimli, 40);
       fill(radagast);
       const events = stepTo(fight, 39);
-      // Release 1 + 15 = 16, landing 16 + 23 = 39, ready 19. 0.8 D at cost 2 is 200 magic, against Magic Resist 50.
+      // Release 1 + 15 = 16, landing 16 + 23 = 39, ready 19. 0.8 D at cost 2 is 200 magic, against
+      // Gimli's Magic Resist 40 (Bruiser, cost 3): 142.86 → 143.
       expect(castsOf(events)).toMatchObject([{ tick: 1, releaseTick: 16, readyTick: 19 }]);
-      expect(abilityHits(events, radagast)).toEqual([[39, gimli.id, 133]]);
+      expect(abilityHits(events, radagast)).toEqual([[39, gimli.id, 143]]);
       expect(actions(events, radagast)).toEqual([
         [1, 'cast'],
         [19, 'attack'],
@@ -230,15 +233,16 @@ describe('release and ready', () => {
     fill(grishnakh);
     const tick1 = fight.step();
     expect(castsOf(tick1)).toMatchObject([{ tick: 1, releaseTick: 12, readyTick: 30 }]);
-    expect(dashesOf(tick1)).toEqual([{ type: 'dash', tick: 1, unit: grishnakh.id, from: at(3, 3), to: at(3, 6), departTick: 12, arriveTick: 27 }]);
+    expect(dashesOf(tick1)).toEqual([{ type: 'dash', tick: 1, unit: grishnakh.id, from: at(3, 3), to: at(3, 6), departTick: 12, arriveTick: 27, kind: 'ability' }]);
     expect(grishnakh.target).toBe(haldir.id);
     const windUp = stepTo(fight, 11);
     expect(grishnakh.hex).toEqual(at(3, 3));
     const rest = stepTo(fight, 12);
     expect(grishnakh.hex).toEqual(at(3, 6));
     rest.push(...stepTo(fight, 30));
-    // Sneak's 1.4 D (design.md section 5) at cost 1 is 280, against Armor 20.
-    expect(abilityHits([...windUp, ...rest], grishnakh)).toEqual([[27, haldir.id, 233]]);
+    // Sneak's 1.4 D (design.md section 5) at cost 1 is 280, against Haldir's Armor 15 (Archer, cost 1):
+    // 243.48 → 243.
+    expect(abilityHits([...windUp, ...rest], grishnakh)).toEqual([[27, haldir.id, 243]]);
     expect(actions([...tick1, ...windUp, ...rest], grishnakh)).toEqual([
       [1, 'cast'],
       [30, 'attack'],
@@ -255,16 +259,17 @@ describe('release and ready', () => {
     fill(theoden);
     const tick1 = fight.step();
     expect(castsOf(tick1)).toMatchObject([{ tick: 1, releaseTick: 12, readyTick: 30 }]);
-    expect(dashesOf(tick1)).toEqual([{ type: 'dash', tick: 1, unit: theoden.id, from: at(3, 3), to: at(2, 5), departTick: 12, arriveTick: 22 }]);
+    expect(dashesOf(tick1)).toEqual([{ type: 'dash', tick: 1, unit: theoden.id, from: at(3, 3), to: at(2, 5), departTick: 12, arriveTick: 22, kind: 'ability' }]);
     stepTo(fight, 11);
     expect(theoden.hex).toEqual(at(3, 3));
     const events = stepTo(fight, 12);
     expect(theoden.hex).toEqual(at(2, 5));
     events.push(...stepTo(fight, 30));
-    // 1.0 D at cost 4 is 350 physical: 233 against Armor 50, 292 against Armor 20.
+    // 1.0 D at cost 4 is 350 physical: 250 against Gimli's Armor 40 (Bruiser, cost 3), 304.35 → 304
+    // against Haldir's Armor 15 (Archer, cost 1).
     expect(abilityHits(events, theoden)).toEqual([
-      [17, gimli.id, 233],
-      [27, haldir.id, 292],
+      [17, gimli.id, 250],
+      [27, haldir.id, 304],
     ]);
     expect(ofType(events, 'status').filter((e) => e.source === theoden.id).map((e) => [e.tick, e.target, e.status, e.expiresTick])).toEqual([
       [17, gimli.id, 'stun', 47],
@@ -359,7 +364,8 @@ describe('what a cast locks', () => {
     const events = stepTo(fight, 13);
     expect(ofType(events, 'move').filter((e) => e.unit === gimli.id)).toMatchObject([{ tick: 2, to: at(3, 5) }]);
     expect(distance(beregond.hex, gimli.hex)).toBe(2);
-    expect(abilityHits(events, beregond)).toEqual([[13, gimli.id, 133]]);
+    // 1.0 D at cost 1 is 200, against Gimli's Armor 40 (Bruiser, cost 3): 142.86 → 143.
+    expect(abilityHits(events, beregond)).toEqual([[13, gimli.id, 143]]);
   });
 
   it('times a projectile by the distance at the cast, and follows its target as it moves', () => {
@@ -401,7 +407,8 @@ describe('what a cast locks', () => {
     const events = stepTo(fight, 27);
     expect(dashesOf(events)).toMatchObject([{ tick: 1, to: at(2, 5), departTick: 12, arriveTick: 22 }]);
     expect(ofType(events, 'move').filter((e) => e.unit === beregond.id)).toMatchObject([{ tick: 2, from: at(3, 4), to: at(2, 3) }]);
-    expect(abilityHits(events, theoden)).toEqual([[27, haldir.id, 292]]);
+    // 350 against Haldir's Armor 15 (Archer, cost 1): 304.35 → 304.
+    expect(abilityHits(events, theoden)).toEqual([[27, haldir.id, 304]]);
   });
 
   it('reaches an enemy once per step, though it moves on into a later hex of the charge', () => {
@@ -448,9 +455,9 @@ describe('what a cast locks', () => {
     expect(beregond.hex).toEqual(at(2, 5));
     expect(beregond.alive).toBe(true);
     events.push(...stepTo(fight, 29));
-    // 0.9 D at cost 3 (10.2): 200 × 0.9 × 1.5 = 270 magic, against Magic Resist 40 (Tank, cost 1,
-    // 7.2): 270 × 100 / 140 = 192.86, which rounds to 193. Once, on 17, and nothing on 22.
-    expect(abilityHits(events, khamul)).toEqual([[17, beregond.id, 193]]);
+    // Khamûl is a 4-cost now: 0.9 D at cost 4 (10.2) is 200 × 0.9 × 1.75 = 315 magic, against Magic
+    // Resist 40 (Tank, cost 1, 7.2): 315 × 100 / 140 = 225. Once, on 17, and nothing on 22.
+    expect(abilityHits(events, khamul)).toEqual([[17, beregond.id, 225]]);
     // One slow: 25% for 3 s, from 17 to 17 + 90 = 107 (12.1).
     expect(ofType(events, 'status').filter((e) => e.source === khamul.id).map((e) => [e.tick, e.target, e.status, e.value, e.expiresTick])).toEqual([
       [17, beregond.id, 'slow', 25, 107],
@@ -551,7 +558,7 @@ describe('a caster interrupted', () => {
     // mana back at max (sim-spec 10.6, Interrupts).
     fight.applyStatus(gimli.id, beregond.id, { kind: 'stun', seconds: 1 });
     expect(fight.events.slice(-2)).toEqual([
-      { type: 'status', tick: 5, source: gimli.id, target: beregond.id, status: 'stun', stat: null, value: null, expiresTick: 35 },
+      { type: 'status', tick: 5, source: gimli.id, target: beregond.id, status: 'stun', stat: null, value: null, expiresTick: 35, trait: null },
       { type: 'interrupt', tick: 5, unit: beregond.id, source: gimli.id, castTick: 1 },
     ]);
     expect(beregond.mana).toBe(beregond.base.maxMana);
@@ -561,7 +568,8 @@ describe('a caster interrupted', () => {
       { tick: 1, releaseTick: 13 },
       { tick: 35, releaseTick: 47, readyTick: 50 },
     ]);
-    expect(abilityHits(events, beregond)).toEqual([[47, gimli.id, 133]]);
+    // 200 against Gimli's Armor 40: 143.
+    expect(abilityHits(events, beregond)).toEqual([[47, gimli.id, 143]]);
     expect(ofType(events, 'status').filter((e) => e.source === beregond.id).map((e) => [e.tick, e.status, e.expiresTick])).toEqual([[47, 'stun', 77]]);
     expect(actions(events, beregond)).toEqual([
       [1, 'cast'],
@@ -606,12 +614,14 @@ describe('a caster interrupted', () => {
     fill(faramir);
     const events = stepTo(fight, 30);
     expect(ofType(events, 'death')).toMatchObject([{ tick: 20, unit: faramir.id }]);
-    expect(abilityHits(events, faramir)).toEqual([[26, unitOf(fight, 'radagast', 'B').id, 313]]);
+    // 450 against Armor 20: 375, as above.
+    expect(abilityHits(events, faramir)).toEqual([[26, unitOf(fight, 'radagast', 'B').id, 375]]);
   });
 
   it('lands a lob that has left after the caster dies', () => {
     // Saruman's lob leaves on 16 and lands on Éomer, the farthest enemy, on 39. Gimli's blow from
-    // tick 18 kills him on 25. 1.2 D at cost 4 is 420 magic, against Magic Resist 40: 300.
+    // tick 18 kills him on 25. Blasting fire is 1.0 D true at cost 5: 200 × 2 = 400, which no Magic
+    // Resist lowers (design.md section 5).
     const fight = new Fight(input([placed('saruman', 3, 3), placed('sam', 0, 0)], [b('gimli', 3, 4), b('eomer', 3, 7)]));
     const saruman = unitOf(fight, 'saruman', 'A');
     Object.assign(saruman, { health: 1 });
@@ -621,7 +631,7 @@ describe('a caster interrupted', () => {
     fill(saruman);
     const events = stepTo(fight, 40);
     expect(ofType(events, 'death')).toMatchObject([{ tick: 25, unit: saruman.id }]);
-    expect(abilityHits(events, saruman)).toEqual([[39, unitOf(fight, 'eomer', 'B').id, 300]]);
+    expect(abilityHits(events, saruman)).toEqual([[39, unitOf(fight, 'eomer', 'B').id, 400]]);
   });
 
   it('lands nothing after a dash whose caster dies on the way', () => {
@@ -653,7 +663,8 @@ describe('a caster interrupted', () => {
     fill(theoden);
     const events = stepTo(fight, 30);
     expect(ofType(events, 'death')).toMatchObject([{ tick: 23, unit: theoden.id }]);
-    expect(abilityHits(events, theoden)).toEqual([[17, gimli.id, 233]]);
+    // 350 against Gimli's Armor 40: 250.
+    expect(abilityHits(events, theoden)).toEqual([[17, gimli.id, 250]]);
   });
 });
 
@@ -666,7 +677,8 @@ describe('multi-hit', () => {
     fill(gorbag);
     const events = stepTo(fight, 22);
     expect(castsOf(events)).toMatchObject([{ tick: 1, releaseTick: 13, readyTick: 22 }]);
-    expect(abilityHits(events, gorbag)).toEqual([16, 19, 22].map((tick) => [tick, gimli.id, 53]));
+    // 0.4 D at cost 1 is 80, against Gimli's Armor 40: 57.14 → 57.
+    expect(abilityHits(events, gorbag)).toEqual([16, 19, 22].map((tick) => [tick, gimli.id, 57]));
     expect(actions(events, gorbag)).toEqual([
       [1, 'cast'],
       [22, 'attack'],
@@ -682,7 +694,7 @@ describe('multi-hit', () => {
     fill(gorbag);
     const events = stepTo(fight, 25);
     expect(ofType(events, 'death')).toMatchObject([{ tick: 16, unit: gimli.id }]);
-    expect(abilityHits(events, gorbag)).toEqual([[16, gimli.id, 53]]);
+    expect(abilityHits(events, gorbag)).toEqual([[16, gimli.id, 57]]);
   });
 
   it('loses the arrows not yet loosed when the caster dies, and lands those already loosed', () => {
@@ -696,14 +708,15 @@ describe('multi-hit', () => {
     fill(gorbag);
     const events = stepTo(fight, 30);
     expect(ofType(events, 'death')).toMatchObject([{ tick: 14, unit: gorbag.id }]);
-    expect(abilityHits(events, gorbag)).toEqual([[16, gimli.id, 53]]);
+    expect(abilityHits(events, gorbag)).toEqual([[16, gimli.id, 57]]);
   });
 });
 
 describe('delayed steps', () => {
   it('are due from the release and choose their target when they run', () => {
     // Frodo's strike is due on 13 + 60 = 73. Gimli, his target, turns untargetable on 60, so Frodo
-    // chooses Haldir, whom the strike hits wherever he is: 1.3 D at cost 2 is 325, against Armor 20.
+    // chooses Haldir, whom the strike hits wherever he is: Frodo is a 4-cost now, so Sting's 1.5 D is
+    // 200 × 1.5 × 1.75 = 525, against Haldir's Armor 15 (Archer, cost 1): 456.52 → 457.
     const fight = new Fight(input([placed('frodo', 3, 3)], [b('gimli', 3, 4), b('haldir', 3, 7)]));
     const frodo = unitOf(fight, 'frodo', 'A');
     const [gimli, haldir] = [unitOf(fight, 'gimli', 'B'), unitOf(fight, 'haldir', 'B')];
@@ -716,7 +729,7 @@ describe('delayed steps', () => {
     expect(ofType(events, 'status').filter((e) => e.source === frodo.id).map((e) => [e.tick, e.status, e.expiresTick])).toEqual([
       [13, 'untargetable', 73],
     ]);
-    expect(abilityHits(events, frodo)).toEqual([[73, haldir.id, 271]]);
+    expect(abilityHits(events, frodo)).toEqual([[73, haldir.id, 457]]);
   });
 });
 
@@ -758,27 +771,12 @@ describe('busy and mana', () => {
     expect(manaFromDamage(hit.amount)).toBeGreaterThan(0);
     expect(hama.mana).toBe(0);
   });
-
-  it('gives the Istari no mana on a whole second during the recovery', () => {
-    // Saruman casts on 13: release 28, ready 31. Tick 30 is in his recovery, so only Radagast gains 3.
-    const fight = new Fight(input([placed('radagast', 3, 0), placed('saruman', 4, 0)], [b('gimli', 3, 4)]));
-    const [radagast, saruman, gimli] = [unitOf(fight, 'radagast', 'A'), unitOf(fight, 'saruman', 'A'), unitOf(fight, 'gimli', 'B')];
-    // Nobody can attack, so mana only comes from the trait.
-    fight.applyStatus(gimli.id, gimli.id, { kind: 'stun', seconds: 45 });
-    fight.applyStatus(gimli.id, gimli.id, { kind: 'untargetable', seconds: 45 });
-    stepTo(fight, 12);
-    fill(saruman);
-    expect(castsOf(stepTo(fight, 13))).toMatchObject([{ tick: 13, unit: saruman.id, releaseTick: 28, readyTick: 31 }]);
-    stepTo(fight, 30);
-    expect([radagast.mana, saruman.mana]).toEqual([23, 0]);
-    stepTo(fight, 60);
-    expect([radagast.mana, saruman.mana]).toEqual([26, 3]);
-  });
 });
 
 describe('worked out at the landing', () => {
   it('applies the overtime of the landing tick', () => {
-    // Cast on 925 (overtime ×1.0), landing on 937 (×1.1): 200 × 1.1 = 220 physical against Armor 50, 146.67 → 147.
+    // Cast on 925 (overtime ×1.0), landing on 937 (×1.1): 200 × 1.1 = 220 physical against Gimli's
+    // Armor 40, 157.14 → 157.
     const fight = new Fight(input([placed('beregond', 3, 3)], [b('gimli', 3, 4)]));
     const [beregond, gimli] = [unitOf(fight, 'beregond', 'A'), unitOf(fight, 'gimli', 'B')];
     stunUntil(fight, beregond, 925);
@@ -787,15 +785,19 @@ describe('worked out at the landing', () => {
     fill(beregond);
     const events = stepTo(fight, 937);
     expect(castsOf(events)).toMatchObject([{ tick: 925, releaseTick: 937 }]);
-    expect(abilityHits(events, beregond)).toEqual([[937, gimli.id, 147]]);
+    expect(abilityHits(events, beregond)).toEqual([[937, gimli.id, 157]]);
   });
 
-  it('applies the Captain amp only if a Captain stands next to the caster at the landing', () => {
-    // Balin and Boromir make the Captain trait active (+10%). Balin stands next to Beregond. With
-    // Haldir stunned, Balin lives: 200 × 1.1 = 220 against Armor 50, 146.67 → 147. Otherwise Haldir,
-    // next to Balin, shoots him on tick 1 and kills him on 4, before the release on 13: 133.
+  it('applies the Captain amp only if the caster stands in a Captain’s file at the landing', () => {
+    // Balin and Boromir make the Captain trait active (+10%). Beregond on (3, 2), axial (2, 2), is
+    // right behind Balin on (3, 3), axial (2, 3): in his file (sim-spec 5, File); Boromir on (0, 0)
+    // is far off it. Beregond's target is Gimli on (3, 4), axial (1, 4), 2 away, ahead of Haldir on
+    // (4, 4), as far, by column; Shield bash strikes him all the same. With Haldir stunned, Balin
+    // lives: 200 × 1.1 = 220 against Gimli's Armor 40, 157.14 → 157. Otherwise Haldir, next to Balin,
+    // shoots him on tick 1 and the arrow kills him on 1 + ceil(2.5) = 4, before the release on 13:
+    // 200 × 100 / 140 = 142.86 → 143.
     const strike = (balinDies: boolean) => {
-      const fight = new Fight(input([placed('beregond', 3, 3), placed('balin', 2, 3), placed('boromir', 0, 0)], [b('gimli', 3, 4), b('haldir', 2, 4)]));
+      const fight = new Fight(input([placed('beregond', 3, 2), placed('balin', 3, 3), placed('boromir', 0, 0)], [b('gimli', 3, 4), b('haldir', 4, 4)]));
       const [beregond, balin, gimli, haldir] = [
         unitOf(fight, 'beregond', 'A'),
         unitOf(fight, 'balin', 'A'),
@@ -811,8 +813,8 @@ describe('worked out at the landing', () => {
       expect(ofType(events, 'death').map((e) => [e.tick, e.unit])).toEqual(balinDies ? [[4, balin.id]] : []);
       return abilityHits(events, beregond).map(([tick, target, amount]) => [tick, target === gimli.id ? 'gimli' : target, amount]);
     };
-    expect(strike(false)).toEqual([[13, 'gimli', 147]]);
-    expect(strike(true)).toEqual([[13, 'gimli', 133]]);
+    expect(strike(false)).toEqual([[13, 'gimli', 157]]);
+    expect(strike(true)).toEqual([[13, 'gimli', 143]]);
   });
 });
 
@@ -928,11 +930,11 @@ describe('cast and dash events', () => {
     ]);
   });
 
-  it('adjacent enemies around the caster, then the caster itself', () => {
-    const { cast, caster } = castOnTick1([placed('gimli', 3, 3)], [b('eomer', 3, 4)]);
+  it('adjacent enemies around the caster', () => {
+    // Gimli's And my axe! has one step now, with its kill buff, and no shield on himself (sim-spec 10.5).
+    const { cast } = castOnTick1([placed('gimli', 3, 3)], [b('eomer', 3, 4)]);
     expect(cast.aims).toEqual([
       aim({ step: 0, select: 'adjacentEnemies', side: 'enemy', delivery: 'strike', hexes: hexes(13, [3, 2], [4, 2], [2, 3], [4, 3], [3, 4], [4, 4]), centre: at(3, 3) }),
-      aim({ step: 1, select: 'self', side: 'ally', delivery: 'strike', units: [{ unit: caster.id, landTick: 13 }] }),
     ]);
   });
 
@@ -1037,7 +1039,10 @@ describe('whole fights', () => {
       const { events } = simulateCombat(fight);
       for (const dash of dashesOf(events)) {
         expect(dash.arriveTick - dash.departTick).toBe(5 * distance(dash.from, dash.to));
-        if (dash.tick === 0) expect(dash.departTick).toBe(0);
+        // Leaps set off at tick 0 and flank charges on the tick of the Rider's act, with no cast
+        // (sim-spec 12.3); a dash from an ability on its cast's release.
+        if (dash.kind === 'leap') expect([dash.tick, dash.departTick]).toEqual([0, 0]);
+        else if (dash.kind === 'flank') expect(dash.departTick).toBe(dash.tick);
         else expect(castsOf(events).find((c) => c.tick === dash.tick && c.unit === dash.unit)?.releaseTick).toBe(dash.departTick);
       }
     }

@@ -3154,6 +3154,104 @@ button.timer {
   color: #c9b5ff;
 }
 
+/* Stacks of growing power and the tide of battle (labels.ts): the trait's icon and its count. */
+.unit-label .stack {
+  display: inline-flex;
+  gap: 1px;
+  align-items: center;
+  height: 15px;
+  padding: 0 3px 0 2px;
+  font: 700 10px/1 var(--font-body);
+  font-variant-numeric: tabular-nums;
+  color: #f4efe2;
+  background: rgba(7, 9, 13, 0.85);
+  border: 1px solid currentColor;
+  border-radius: 8px;
+}
+
+.unit-label .stack .icon {
+  width: 11px;
+  height: 11px;
+}
+
+.unit-label .stack.istari {
+  color: #9fd0ff;
+}
+
+.unit-label .stack.rohan {
+  color: #b9dc8c;
+}
+
+/* The Nazgûl's mark over their prey (viewer-spec.md section 5, The prey), in the hunting side's colour:
+   blue for the near side, red for the far one. */
+.unit-label .prey {
+  --hunt: #4a90d9;
+
+  display: flex;
+  order: -2;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  color: var(--hunt);
+  background: radial-gradient(circle, rgba(7, 9, 13, 0.95) 55%, rgba(7, 9, 13, 0.7));
+  border: 2px solid var(--hunt);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.8),
+    0 0 8px var(--hunt);
+  animation: prey-pulse 1.6s ease-in-out infinite;
+}
+
+.unit-label .prey.hunted-B {
+  --hunt: #e0503e;
+}
+
+.unit-label .prey .icon {
+  width: 15px;
+  height: 15px;
+  stroke-width: 2.2;
+}
+
+@keyframes prey-pulse {
+  50% {
+    box-shadow:
+      0 0 0 1px rgba(0, 0, 0, 0.8),
+      0 0 14px var(--hunt);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .unit-label .prey {
+    animation: none;
+  }
+}
+
+/* A Hobbit's shrugs left (labels.ts), under the health bar: gold pips, each going out as it is spent. */
+.unit-label .pips {
+  display: flex;
+  gap: 2px;
+  justify-content: flex-start;
+  padding: 1px 0 0 1px;
+}
+
+.unit-label .pip {
+  display: block;
+  width: 5px;
+  height: 5px;
+  background: linear-gradient(180deg, #fff1b8, #e0b040);
+  border-radius: 50%;
+  box-shadow: 0 0 2px rgba(255, 224, 138, 0.8);
+  transition:
+    background 0.3s,
+    box-shadow 0.3s;
+}
+
+.unit-label .pip.spent {
+  background: #2a2d34;
+  box-shadow: inset 0 0 0 1px #5a5e66;
+}
+
 .unit-label .items {
   display: flex;
   gap: 2px;
@@ -3937,6 +4035,25 @@ body.play #traits {
 
 .trait-row.inactive .trait-count {
   color: var(--text-muted);
+}
+
+/* The forge of Erebor's heat on the Dwarf row (traits.ts), set apart from the count: a line of its
+   own under the name, in forge orange. */
+.trait-heat {
+  display: inline-flex;
+  grid-column: 2 / -1;
+  gap: 3px;
+  align-items: center;
+  justify-self: start;
+  margin-top: -4px;
+  font: 700 10.5px/1 var(--font-body);
+  font-variant-numeric: tabular-nums;
+  color: #f0a35a;
+}
+
+.trait-heat .icon {
+  width: 13px;
+  height: 13px;
 }
 
 /* A player's row: a medallion with their crest, ringed by their HP, over a plate with their name,
@@ -6985,6 +7102,20 @@ body.play .meter {
   background: rgba(150, 120, 230, 0.08);
 }
 
+#log .line.dash.flank {
+  color: #c8e070;
+}
+
+#log .line.shrug {
+  color: #ffe08a;
+}
+
+#log .line.prey {
+  color: #d9d4e6;
+  border-left-color: #6f6a7c;
+  background: rgba(37, 37, 42, 0.35);
+}
+
 #log .line.death {
   color: #ff9a92;
   border-left-color: var(--danger);
@@ -7740,6 +7871,25 @@ body.play.compact .trait-progress {
 
 body.play.compact .trait-row.inactive .trait-progress {
   color: var(--text-muted);
+}
+
+/* The forge's heat, as a small tag on the Dwarf row's corner. */
+body.play.compact .trait-heat {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  gap: 1px;
+  margin: 0;
+  padding: 1px 3px;
+  font-size: 9.5px;
+  background: rgba(20, 11, 5, 0.92);
+  border: 1px solid #8a5a2c;
+  border-radius: 6px;
+}
+
+body.play.compact .trait-heat .icon {
+  width: 10px;
+  height: 10px;
 }
 
 body.play.compact .tray {

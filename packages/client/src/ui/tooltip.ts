@@ -194,6 +194,11 @@ export function suppressTips(on: boolean): void {
   if (on) hideTip();
 }
 
+/** The element whose tip shows now, if any: a unit's label for its card, by pointer or by touch. */
+export function tipShown(): Element | null {
+  return current;
+}
+
 export function hideTip(): void {
   if (current !== null) current.removeAttribute('aria-describedby');
   current = null;

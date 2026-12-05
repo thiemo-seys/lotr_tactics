@@ -22,9 +22,9 @@ describe('units', () => {
     for (const [key, summon] of Object.entries(SUMMONS)) expect(summon.id).toBe(key);
   });
 
-  it('has 8 / 8 / 8 / 7 / 5 units per cost, as in docs/design.md section 5', () => {
+  it('has 7 / 7 / 7 / 7 / 8 units per cost, as in docs/design.md section 5', () => {
     const perCost = [1, 2, 3, 4, 5].map((cost) => ROSTER.filter((u) => u.cost === cost).length);
-    expect(perCost).toEqual([8, 8, 8, 7, 5]);
+    expect(perCost).toEqual([7, 7, 7, 7, 8]);
   });
 
   it('marks only Treebeard and Sauron as Large', () => {
@@ -83,11 +83,12 @@ describe('traits', () => {
       nazgul: 3,
       ent: 1,
       'dark-lord': 1,
-      guardian: 8,
+      // Boromir is a Captain and a Guardian, Faramir an Archer and a Captain (design.md section 5).
+      guardian: 9,
       archer: 6,
       rider: 6,
       burglar: 6,
-      captain: 6,
+      captain: 7,
       sorcerer: 6,
     });
   });
