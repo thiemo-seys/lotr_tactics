@@ -194,15 +194,15 @@ When candidates tie, prefer in this order:
 
 Tick 0 only sets up the fight; units start acting at tick 1.
 
-1. Create units with derived stats (section 7), including static trait, item and Gift bonuses, and Gift mana.
+1. Create units with derived stats (section 7), including static trait, item and Gift bonuses, and Gift mana. After the `spawn` events, a `gift` event for each Gift that gave the team's units stats or mana, team A's first, each team's in the order of its Gifts (section 12.5).
 2. **Gondor:** front-row bonus for allies in their team's row 3.
 3. **Guardian:** shields.
-4. **Gifts, items and the Ring at combat start**, unit by unit in action-slot order, team A's first: the team's Light of Valinor shield, then the unit's Star of Elendil and Nenya shields, King's Banner buffs and Miruvor stun immunity, in the order it holds them, then the Ring's invisibility on its bearer (sections 12.4 to 12.7).
+4. **Gifts, items and the Ring at combat start**, unit by unit in action-slot order, team A's first, after a `gift` event for each team's Light of Valinor, team A's first: the team's Light of Valinor shield, then the unit's Star of Elendil and Nenya shields, King's Banner buffs and Miruvor stun immunity, in the order it holds them, then the Ring's invisibility on its bearer (sections 12.4 to 12.7).
 5. **Orc:** spawn grunts, team A's first. Then **the Eye's Nazgûl**, if the other team bears the Ring (section 12.6).
 6. **Burglar:** leaps, in action order. Each sets off at once and lands later (section 12.3).
 7. **Rider:** charges, in action order. Each sets off at once, and its bonus damage lands when it arrives (section 12.3).
 8. **Elven Rope:** stuns, in action order.
-9. **Horn of Helm Hammerhand:** stuns every enemy, team A's Horn first (section 12.5).
+9. **Horn of Helm Hammerhand:** stuns every enemy, team A's Horn first, each Horn's `gift` event before its stuns (section 12.5).
 10. **Nazgûl, the Phial of Galadriel and Narya:** set the slow and the Magic Resist reduction on enemies within their radius, and Narya's Attack Speed on allies within its radius (sections 12.3, 12.4 and 12.7).
 
 Tick 0 takes one number from the generator to pick the first team for the leaps, charges and Elven Rope stuns (section 6.3), whether or not anyone leaps or charges.
@@ -824,6 +824,15 @@ Gifts are in `data/gifts.ts`, from `design.md` section 9. `CombatInput.gifts` li
 | The Fellowship | Damage | A damage amp of 4% for each distinct origin among the team's units at tick 0, for every unit of the team, summons included. Monsters have no origin. |
 | Crests | Trait counting | One more unit towards the crest's trait, if the team counts at least one (section 12.2). |
 
+**Gift events.** So the client can say which Gift did what (`viewer-spec.md` section 5, Effects), the sim names the Gifts that act at tick 0 and the heals and shields that Gifts give. These are events only: they take nothing from the generator and change no fight.
+
+- A `gift` event (section 14) for each Gift that acts at tick 0, listing the units it acts on, by id in action-slot order (section 6.3):
+  - **stats and mana** (Beorn's Honey, Swift as the Wind, Shield Wall, High Ground, Lore of the Wise, March of the Ents, Gandalf's Fireworks, Wisdom of the Istari): the team's units that got them, after the `spawn` events (section 6.2, step 1), team A's first, each team's in the order of its Gifts. A Gift that reached no unit, such as Shield Wall with nobody in the front row, emits none.
+  - **Light of Valinor:** the team's units, before the shields of section 6.2, step 4, team A's first.
+  - **Horn of Helm Hammerhand:** every living enemy unit, summons included, just before its stuns (section 6.2, step 9), stun-immune ones too; only those it stuns get a `status` event.
+- Gifts that act through the fight (Hands of the King, The Last Alliance, The Fellowship) and crests emit no `gift` event.
+- Every `heal` and `shield` event has a `gift` field: `hands-of-the-king` on Hands of the King's heals, `light-of-valinor` on Light of Valinor's shields, and null on all others.
+
 ### 12.6 The One Ring
 
 Numbers are from `design.md` section 9, in `data/ring.ts`. A placed unit with `ring` set is the Ring's bearer, and `ring` is the Ring's Corruption, from 0 to 9. At most one unit in a fight bears it.
@@ -934,8 +943,9 @@ Every event has a `tick`.
 | `attack` | unit, target, ranged, hitTick (a melee blow's, 7 ticks after the attack, or a ranged attack's projectile's arrival; section 9). A blow or projectile that is wasted emits nothing more; one that lands emits its `dodge` or `damage` on `hitTick`. |
 | `dodge` | unit (defender), source |
 | `damage` | source, target, amount (the final damage, including any absorbed part), absorbed, damageType, crit, kind (`attack`, `ability`, `trait` or `item`) |
-| `heal` | source, target, amount |
-| `shield` | source, target, amount, expiresTick |
+| `heal` | source, target, amount, gift (the Gift that gave it, or null; section 12.5) |
+| `shield` | source, target, amount, expiresTick, gift (the Gift that gave it, or null; section 12.5) |
+| `gift` | team, gift (its id), units (the units it acts on, by id in action-slot order). Emitted at tick 0 for the Gifts that act then (section 12.5, Gift events). |
 | `cast` | unit, ability (its name), releaseTick (the end of the wind-up), readyTick (when the caster acts again), aims (what each step locked, below; section 10.6) |
 | `interrupt` | unit (the caster), source (the source of the stun that interrupted it), castTick (the tick of the `cast` event it interrupts). Emitted when a stun takes hold in a cast's wind-up, right after that stun's `status` event (section 10.6, Interrupts). Nothing of that cast happens: its `releaseTick`, `readyTick` and `aims`, and the `dash` event of its dash or charge, no longer hold, and the caster's mana is back at max. A unit has at most one cast winding up, so `unit` and `castTick` name it. |
 | `status` | source, target, status (`stun`, `stunImmune`, `untargetable`, `slow`, `reduce` or `buff`), stat (for `reduce` and `buff`, otherwise null), value (the slow or Armor or Magic Resist reduction percent, or the buff amount, otherwise null), expiresTick (null for the Rohan, Archer and item buffs that last the rest of the fight). A reduction of both Armor and Magic Resist emits one event per stat. A stun, stun immunity or untargetable that doesn't outlast the current one emits nothing. |
@@ -1064,6 +1074,7 @@ Every event has a `tick`.
 - Each combat Gift's effect, for the right units: all, front row or back row; starting mana capped at max mana; the Horn's stuns and stun immunity; damage amps, including The Fellowship's origin count.
 - Crests raise a trait's level only when the team has the trait.
 - Gifts that act outside the fight change nothing in it.
+- Gift events: a `gift` event for each Gift that acts at tick 0, at its place in tick 0, with its units in action-slot order, none for a Gift that reached no unit; `gift` set on Hands of the King's heals and Light of Valinor's shields, null on other heals and shields; and a fight with Gifts plays out the same as before the events were added.
 
 **The One Ring**
 - The bearer's invisibility and damage; Burden, Grip and Betrayal at their drawback levels, and Sam lowering them by 2.

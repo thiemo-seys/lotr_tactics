@@ -240,6 +240,10 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Offer | The 3 Gifts of a tier a player chooses between. | `game-spec.md` 9.10 |
 | Pick | To take one option: a Gift from an offer, or a unit from a Council. | `game-spec.md` 9.6, 9.10 |
 | Automatic pick | A random pick made for a player who hasn't picked when time runs out. It never takes the One Ring. | `game-spec.md` 9.6, 9.10 |
+| Lasting Gift | A Gift that keeps acting outside fights after it is picked: free rerolls, shop odds, interest or XP each round. | `game-spec.md` 9.10 |
+| Row Gift | A Gift whose stats reach only the units in one row: Shield Wall the front row, High Ground the back row. | `sim-spec.md` 12.5 |
+| Record (Gift) | What one of a player's Gifts has given so far: gold, XP, free rerolls, items and units (`giftRecords`). Only shown, never read by the game. | `game-spec.md` 9.10 |
+| Gift event | A fight's `gift` event, naming a Gift that acted at tick 0 and the units it acted on. | `sim-spec.md` 12.5, 14 |
 | The One Ring, the Ring | The single Ring per game that grows stronger and more dangerous the longer it is worn. | `design.md` 9 |
 | Holder (One Ring) | The player who has the One Ring. See section 11. | `game-spec.md` 9.11 |
 | Bearer | The unit that wears the One Ring, or a Ring of Power. | `design.md` 9; `sim-spec.md` 12.6, 12.7 |
