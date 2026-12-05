@@ -4,7 +4,8 @@
 
 import { ownedUnits } from '@lotr-tactics/sim';
 import { PROTOCOL_VERSION, type ServerMessage } from '@lotr-tactics/server';
-import { SocketConnection, againstBots, savedSeat, socketUrl, type Connection } from './connection.js';
+import { SocketConnection, againstBots, linkSeed, savedSeat, socketUrl, type Connection } from './connection.js';
+import { fightLink } from './fight-link.js';
 import { PlayFlow, outcomeText } from './flow.js';
 import { AbilityWatch } from './ability-watch.js';
 import { SoundSystem } from './audio.js';
@@ -115,8 +116,8 @@ let loading = false;
 let connection: Connection | null = null;
 /** The game is one against bots, started from the menu, whose lobby has no link to share. */
 let botsGame = false;
-/** A game against bots waits to start on the server until loading is done. */
-let pendingBots = false;
+/** A game against bots waits to start on the server until loading is done: false, or its seed, null for a random one. */
+let pendingBots: false | { readonly seed: number | null } = false;
 const flow = new PlayFlow({
   send: (message) => connection?.send(message),
   fight: (playback, team) => {
@@ -192,7 +193,7 @@ showGifts.addEventListener('click', () => {
 
 nameInput.value = readName();
 nameInput.addEventListener('change', () => saveName(nameInput.value));
-element('play-bots').addEventListener('click', playBots);
+element('play-bots').addEventListener('click', () => playBots());
 element('create').addEventListener('click', () => goOnline().send({ type: 'create', name: nameInput.value }));
 element('join').addEventListener('click', () => {
   const code = codeInput.value.trim();
@@ -210,6 +211,22 @@ element('start').addEventListener('click', () => connection?.send({ type: 'start
 element('leave-lobby').addEventListener('click', leave);
 element('leave-game').addEventListener('click', () => {
   if (flow.show.kind === 'over' || confirm('Leave this game? A bot will play your seat for the rest of it.')) leave();
+});
+// A link to the fight viewer with the person's fight, for a bug report (viewer-spec section 6, Fight links).
+const copyFight = element('copy-fight');
+let copiedFight: ReturnType<typeof setTimeout> | undefined;
+copyFight.addEventListener('click', () => {
+  const input = flow.fightInput();
+  if (input === null) return;
+  const link = fightLink(new URL('./index.html', location.href).href, input, __APP_VERSION__);
+  // The clipboard needs a secure page, such as localhost; otherwise show the link to copy by hand.
+  const byHand = () => void prompt('Copy the fight link:', link);
+  if (navigator.clipboard === undefined) return byHand();
+  void navigator.clipboard.writeText(link).then(() => {
+    setText(copyFight.querySelector('.label')!, 'Fight link copied');
+    clearTimeout(copiedFight);
+    copiedFight = setTimeout(() => setText(copyFight.querySelector('.label')!, 'Copy fight link'), 2000);
+  }, byHand);
 });
 element('copy-link').addEventListener('click', () => {
   if (flow.lobby === null) return;
@@ -268,8 +285,8 @@ requestAnimationFrame(function frame(now) {
   last = now;
   // A game, or one against bots about to start, waits behind the loading screen until loading is done.
   // The gate counts real time, so it gives up on time even when frames are slow.
-  loading = (pendingBots || flow.inGame) && !loadingGate.passes(loadProgress(), elapsed);
-  if (!loading && pendingBots) startBots();
+  loading = (pendingBots !== false || flow.inGame) && !loadingGate.passes(loadProgress(), elapsed);
+  if (!loading && pendingBots !== false) startBots(pendingBots.seed);
   loadingScreen.render(loading ? loadProgress() : null);
   flow.update(seconds, now);
   for (const name of soundWatch.hear(hearing(now))) cue(name);
@@ -292,7 +309,7 @@ function startPage(): void {
   if (hash.has('bots')) {
     // Once it has started, a reload rejoins it rather than starting another.
     history.replaceState(null, '', location.pathname);
-    playBots();
+    playBots(linkSeed(hash.get('seed')));
   } else if (seat !== null) goOnline().send({ type: 'rejoin', ...seat });
   else codeInput.value = hash.get('lobby') ?? '';
 }
@@ -301,17 +318,17 @@ function startPage(): void {
  * A game against bots: a lobby on the server with the person alone in it, started at once. It
  * starts once loading is done, so that its first steps' timers don't run behind the loading screen.
  */
-function playBots(): void {
+function playBots(seed: number | null = null): void {
   connection?.close();
   connection = null;
   flow.reset();
-  pendingBots = true;
+  pendingBots = { seed };
 }
 
-function startBots(): void {
+function startBots(seed: number | null): void {
   const socket = goOnline();
   botsGame = true;
-  for (const message of againstBots(nameInput.value)) socket.send(message);
+  for (const message of againstBots(nameInput.value, seed)) socket.send(message);
 }
 
 function goOnline(): Connection {
@@ -381,6 +398,7 @@ function render(now: number): void {
   show(speedButton, step.kind === 'fight');
   show(skipButton, step.kind === 'fight');
   show(element('leave-game'), inGame);
+  show(copyFight, flow.fightInput() !== null);
   // Out of a game only, so the top bar keeps one row and its height in a fight; and the fight
   // viewer is a desktop tool, so not in the compact layout.
   show(element('to-viewer'), !inGame && !layout.shape.compact);

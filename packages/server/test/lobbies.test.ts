@@ -218,6 +218,26 @@ describe('closing lobbies', () => {
     say(late, { type: 'create', name: 'Late' });
     expect(late.last('refused')!.reason).toBe('The server is full. Try again later.');
   });
+
+  it('plays a chosen seed only on a server that takes chosen seeds', () => {
+    const { lobbies, say } = setup();
+    const refused = new FakeClient();
+    say(refused, { type: 'create', name: 'Frodo', seed: 7 });
+    expect(refused.inbox).toEqual([{ type: 'refused', request: 'create', reason: "This server doesn't take chosen seeds." }]);
+    expect(lobbies.count).toBe(0);
+
+    // The same chosen seed gives the same game, and the server's own seed for the lobby isn't drawn.
+    const firstShop = (seed: number | undefined, randomSeed: number) => {
+      const lobbies = new Lobbies(new FakeHost(), { chosenSeeds: true, seed: () => randomSeed });
+      const client = new FakeClient();
+      lobbies.receive(client, JSON.stringify({ type: 'create', name: 'Frodo', seed }));
+      lobbies.receive(client, JSON.stringify({ type: 'start' }));
+      return client.last('state')!.state.me.shop;
+    };
+    expect(firstShop(7, 1)).toEqual(firstShop(7, 2));
+    expect(firstShop(7, 1)).not.toEqual(firstShop(undefined, 1));
+    expect(firstShop(undefined, 7)).toEqual(firstShop(7, 1));
+  });
 });
 
 describe('messages', () => {
@@ -232,6 +252,10 @@ describe('messages', () => {
       { type: 'join' },
       { type: 'join', code: 5, name: 'x' },
       { type: 'create', name: 'x'.repeat(201) },
+      { type: 'create', name: 'x', seed: 1.5 },
+      { type: 'create', name: 'x', seed: -1 },
+      { type: 'create', name: 'x', seed: 0x100000000 },
+      { type: 'create', name: 'x', seed: '7' },
       { type: 'act' },
       { type: 'act', action: 5 },
       { type: 'act', action: { slot: 0 } },

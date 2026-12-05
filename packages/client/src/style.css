@@ -9563,3 +9563,28 @@ body.play.compact .gift-callout .icon {
   border-radius: 50%;
   box-shadow: 0 0 16px var(--gold-bright);
 }
+
+/* The fight viewer's note on a fight from a link (viewer-spec section 6, Fight links). */
+.pill.linked {
+  flex: none;
+  white-space: nowrap;
+}
+
+@media (max-width: 1500px) {
+  .pill.linked .label {
+    display: none;
+  }
+
+  .pill.linked {
+    padding: 0 8px;
+  }
+}
+
+.pill.linked.older {
+  border-color: var(--warning);
+}
+
+.pill.linked.broken {
+  color: var(--danger);
+  border-color: var(--danger);
+}

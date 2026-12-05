@@ -8,10 +8,11 @@ import type { MatchView, RoundRecord } from './view.js';
  * that a client and a server built from either side of it would disagree on, listed in `PROTOCOL-CHANGELOG.md`.
  * Nothing checks it yet.
  */
-export const PROTOCOL_VERSION = 1;
+export const PROTOCOL_VERSION = 2;
 
 export type ClientMessage =
-  | { readonly type: 'create'; readonly name: string }
+  /** `seed` chooses the game's seed, on a server that takes chosen seeds (docs/server-spec.md section 9). */
+  | { readonly type: 'create'; readonly name: string; readonly seed?: number }
   | { readonly type: 'join'; readonly code: string; readonly name: string }
   | { readonly type: 'rejoin'; readonly code: string; readonly token: string }
   | { readonly type: 'start' }
@@ -58,7 +59,9 @@ export function parseClientMessage(text: string): ClientMessage | null {
   if (!isRecord(data)) return null;
   switch (data.type) {
     case 'create':
-      return isText(data.name) ? { type: 'create', name: data.name } : null;
+      if (!isText(data.name)) return null;
+      if (data.seed === undefined) return { type: 'create', name: data.name };
+      return isSeed(data.seed) ? { type: 'create', name: data.name, seed: data.seed } : null;
     case 'join':
       return isText(data.code) && isText(data.name) ? { type: 'join', code: data.code, name: data.name } : null;
     case 'rejoin':
@@ -77,6 +80,11 @@ export function parseClientMessage(text: string): ClientMessage | null {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/** A game seed: a whole number that fits in 32 bits without a sign. */
+function isSeed(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value < 0x100000000;
 }
 
 function isText(value: unknown): value is string {

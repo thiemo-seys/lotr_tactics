@@ -191,7 +191,7 @@ The protocol has a version of its own, `PROTOCOL_VERSION` in `protocol.ts`, sepa
 
 ```ts
 type ClientMessage =
-  | { type: 'create'; name: string }
+  | { type: 'create'; name: string; seed?: number }   // seed: a whole number from 0 to 2³² − 1, on a server that takes chosen seeds (section 9)
   | { type: 'join'; code: string; name: string }
   | { type: 'rejoin'; code: string; token: string }
   | { type: 'start' }
@@ -241,6 +241,7 @@ interface SeatView {
   - A connection that sends more than 100 messages in 5 seconds is closed.
   - Connections are pinged every 30 seconds and dropped if they don't answer.
 - A dropped connection counts as a disconnect (section 5.2).
+- **Chosen seeds:** started with `--chosen-seeds`, the server lets `create` choose the game's seed, so a game's start (its shops, Councils and PvE rounds, and the bots) can be played again, for development and the playtester. The person's own actions still make each game its own. `pnpm dev` starts the server with it; for a built server, `pnpm --filter @lotr-tactics/server start --chosen-seeds`. It is off otherwise, since the seed is hidden information (section 2): a `create` with a seed is refused with "This server doesn't take chosen seeds." The seed is still never sent to clients.
 - SIGINT and SIGTERM close the server, which ends every game.
 - **Deployment:** the `Dockerfile` builds the client and runs the server from its source with `tsx`, as the `node` user, on `PORT`. `compose.yaml` runs it behind Caddy (`Caddyfile`), which serves HTTPS for the domain in `DOMAIN`, redirects HTTP, passes `/ws` through, compresses text and `.glb` models, and caches the hashed files in `/assets/` for a year. Only Caddy's ports 80 and 443 are open on the machine. The steps are in `README.md`.
 
@@ -257,7 +258,7 @@ The play page (`game-spec.md` section 12) talks to a `Connection`. The connectio
   - Join, with a code field;
   - the game's version and the protocol version at the bottom, such as `v0.1.0 · protocol 1`: the `version` in the root `package.json`, set by hand when a version is released (`CHANGELOG.md`), and `PROTOCOL_VERSION` (section 8), both built into the client.
 - **Links:**
-  - `play.html#bots` starts a game against bots straight away, as Play against bots does, and takes `#bots` off the URL so that a reload rejoins the game instead of starting another.
+  - `play.html#bots` starts a game against bots straight away, as Play against bots does, and takes `#bots` off the URL so that a reload rejoins the game instead of starting another. `play.html#bots&seed=7` asks for seed 7, on a server that takes chosen seeds (section 9); a seed that can't be one, such as `-1` or `7x`, is left out.
   - `play.html#lobby=CODE` opens the menu with the code filled in.
 - **Lobby screen:**
   - the code, large, and an icon button that copies the join link;
@@ -306,6 +307,7 @@ The play page (`game-spec.md` section 12) talks to a `Connection`. The connectio
 - The lobby host passing on, starting by the lobby host only, and bots taking the empty seats.
 - Rejoining with a token, a wrong token, and dropping the older connection.
 - Idle lobbies closing.
+- A chosen seed refused by a server that doesn't take them, and on one that does, the same game for the same seed without drawing a seed of the server's own; seeds that aren't whole numbers from 0 to 2³² − 1 are malformed.
 - Malformed messages are refused without changing anything.
 
 **Server**
