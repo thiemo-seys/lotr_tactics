@@ -15,16 +15,31 @@ than a pebble in the court round the board and bench, nothing above the knee in 
 
 ## The tiers
 
-| Design | Fidelity | Triangles | Shading |
-|---|---|---|---|
-| `mordor-1.py` | Faceted, refined | about 100,000 | flat, as today |
-| `mordor-2.py` | Faceted, fine | about 250,000 | flat |
-| `mordor-3.py` | Sculpted | about 500,000 | smooth ground, ash and lava; hard props flat |
-| `mordor-4.py` | Detailed | about 1,000,000 | smooth, with hard edges on rock |
-| `mordor-5.py` | Cinematic | about 2,000,000 | smooth, with hard edges on rock |
+| Design | Fidelity | Ceiling | Built | File | Shading |
+|---|---|---|---|---|---|
+| `mordor-1.py` | Faceted, refined | 100,000 | 84,436 | 1.8 MB | flat, as today |
+| `mordor-2.py` | Faceted, fine | 250,000 | 235,893 | 5.2 MB | flat |
+| `mordor-3.py` | Sculpted | 500,000 | 486,764 | 14.2 MB | smooth ground, ash and lava; slabs and made things flat |
+| `mordor-4.py` | Detailed | 1,000,000 | 940,830 | 27.3 MB | smooth, edges sharper than 38° kept hard |
+| `mordor-5.py` | Cinematic | 2,000,000 | 1,851,573 | 69.0 MB | smooth, edges sharper than 36° kept hard |
 
-The triangle counts are each design's ceiling, passed to `finish_hd()`. The results page
-(`results/index.html`) gives each design's real count, file size and load time.
+The ceiling is each design's budget, passed to `finish_hd()`. Every design builds the same bytes
+each time. The comparison page (`index.html`) shows them in the viewer, with a wipe between any two,
+and gives each one's load, frame and build time.
+
+## What it found
+
+- From the fight camera the gains stop at about design 2: past it the board and its floor look
+  much the same, and the extra detail shows in the low and close views, at the floor's ragged edge
+  and in the lava.
+- In software rendering, a frame of today's arena takes about 0.36 s, most of it the blur and grade
+  over the whole screen; design 5 takes about 1.05 s. Its file takes about 1.6 s to arrive even
+  from the same machine.
+- None of the game's cameras sees Mount Doom or Barad-dûr: the camera draws nothing past 100 units
+  (`src/scene.ts`) and can't tilt to the horizon (`CAMERA_LIMITS` in `src/look.ts`), and both
+  stand 90 to 100 units out. The designs spend 3,000 to 173,000 triangles on them.
+- Colour comes per face, since the vertex colours hold the baked occlusion: on the fine smooth
+  grids of designs 3 to 5, where two colours meet, the edge shows small stair-steps up close.
 
 ## Files
 
@@ -36,10 +51,11 @@ The triangle counts are each design's ceiling, passed to `finish_hd()`. The resu
   not on the PATH) and prints each one's summary and build time.
 - `render.mjs <out dir> <design> ... [--port=N]`: renders designs in the real fight viewer, each
   served in place of `public/arenas/mordor.glb`, from the fight camera, the arena study's low view
-  and a close view of the far edge of the floor; `now` renders today's arena. The viewer shades
+  and a close view of the far edge of the floor; `now` renders today's arena. It prints the file's
+  size and load time and the time a frame takes to draw, in software. The viewer shades
   arenas flat; for these renders only, a mesh exported with normals is drawn with them.
-- `renders/`: each design's three pictures, as `.jpg`.
-- `results/`: the comparison page.
+- `renders/`: each design's three pictures, and today's arena's (`now-*.jpg`), as `.jpg`.
+- `index.html`: the comparison page.
 - `out/`: the built `.glb` files and build logs, left out of git; the larger designs are tens of
   megabytes.
 
