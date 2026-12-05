@@ -4555,13 +4555,17 @@ body.play #traits {
   --tier: var(--tier-mithril);
 }
 
-/* The shop bar while planning. */
+/*
+ * The shop bar while planning. Its cards stop growing at about their width at 1920 × 1080, and on a wider
+ * screen, such as an ultrawide, the bar's contents stay together in its middle instead of stretching them.
+ */
 #shop-bar {
   position: relative;
   z-index: var(--z-overlay);
   display: grid;
-  grid-template-columns: 164px minmax(0, 1fr) auto;
+  grid-template-columns: 164px minmax(0, 1440px) auto;
   gap: 14px;
+  justify-content: center;
   align-items: stretch;
   padding: 18px 14px 14px;
   background:
