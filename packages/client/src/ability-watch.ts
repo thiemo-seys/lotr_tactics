@@ -15,7 +15,7 @@ export const ABILITY_VOICES = 6;
 /** How long a cut-off cast takes to fade out, in seconds. */
 export const ABILITY_FADE = 0.05;
 
-/** How long after a dash's or charge's release its blows are listened for, in ticks, at most. */
+/** How long after a dash's or charge's release its hits are listened for, in ticks, at most. */
 const STRUCK_WINDOW = 3 * TICKS_PER_SECOND;
 
 /** A part of one cast's sound, to play now. */
@@ -51,7 +51,7 @@ interface Pending {
   readonly releases: { readonly tick: number; readonly k: number; readonly travel: number }[];
   /** Landings still to play, known at the cast, in order. */
   readonly impacts: number[];
-  /** For a dash, a charge, a bounce or a piercing line, the tick to which its blows are listened for. */
+  /** For a dash, a charge, a bounce or a piercing line, the tick to which its hits are listened for. */
   readonly struckUntil: number | null;
   lastStruck: number;
   /** The next landing's index. */
@@ -116,7 +116,10 @@ export class AbilityWatch {
       const listening = cast.struckUntil !== null && fight.time <= cast.struckUntil;
       if (cast.releases.length === 0 && cast.impacts.length === 0 && !listening && fight.time >= cast.holdUntil) this.casts.delete(cast.key);
     }
-    return play.length === 0 && stop.length === 0 ? NOTHING : { play, stop };
+    // A cast cut off in the frame it started in, such as by a stun a tick into its wind-up at 4×, plays nothing.
+    const cut = new Set(stop);
+    const heard = play.filter((p) => !cut.has(p.cast));
+    return heard.length === 0 && stop.length === 0 ? NOTHING : { play: heard, stop };
   }
 
   /** How many casts are sounding or still to sound. */
@@ -138,7 +141,7 @@ export class AbilityWatch {
     const lands = aims.flatMap((a) => (a.units.length > 0 ? a.units : a.hexes).map((x) => x.landTick));
     const last = Math.max(event.releaseTick, ...lands);
     // A dash or charge strikes as it arrives at each enemy, and a single shot that passes through
-    // several, a bounce or a piercing line, as it reaches each: its landings are its blows as they come.
+    // several, a bounce or a piercing line, as it reaches each: its landings are its hits as they come.
     const moving = aims.some((a) => a.delivery === 'charge' || a.delivery === 'dash');
     const passing = aims.some((a) => a.delivery === 'projectile' && a.hits === 1 && a.units.length + a.hexes.length > 1);
     const impacts = new Set<number>();

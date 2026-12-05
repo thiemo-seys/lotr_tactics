@@ -98,27 +98,52 @@ describe('the ability watch', () => {
 
   // Casts written out, for what staged fights can't easily show.
   const units = [{ unitId: 'gandalf' }, { unitId: 'legolas' }, { unitId: 'goblin' }, ...Array.from({ length: 8 }, () => ({ unitId: 'sam' }))];
-  const fight = (time: number): Watched => ({ combat: { state: { units } }, time, speed: 1 });
+  // One fight per test, its time moved on between calls, as a playback's is: a new object would be a new fight.
+  const fight = (time: number): Watched & { time: number } => ({ combat: { state: { units } }, time, speed: 1 });
   const cast = (unit: number, tick: number, releaseTick = tick + 12): CastEvent => ({ type: 'cast', tick, unit, ability: '', releaseTick, readyTick: releaseTick + 6, aims: [] });
+
+  const impactAt = (tick: number): CastEvent => ({
+    ...cast(0, 1),
+    aims: [{ side: 'enemy', delivery: 'strike', units: [{ unit: 2, landTick: tick }], hexes: [], hits: 1, hitGap: 0 }] as unknown as CastEvent['aims'],
+  });
 
   it('cuts off an interrupted cast and drops the rest of it', () => {
     const watch = new AbilityWatch();
     const f = fight(1);
-    expect(watch.hear(f, [cast(0, 1)]).play).toHaveLength(1);
+    expect(watch.hear(f, [impactAt(13)]).play).toHaveLength(1);
+    f.time = 5;
     const cut = watch.hear(f, [{ type: 'interrupt', tick: 5, unit: 0, source: 2, castTick: 1 }]);
     expect(cut.stop).toEqual(['0@1']);
-    expect(watch.hear(fight(40), []).play).toHaveLength(0);
+    f.time = 40;
+    expect(watch.hear(f, []).play).toHaveLength(0);
     expect(watch.sounding).toBe(0);
+  });
+
+  it('plays nothing of a cast cut off in the frame it started in', () => {
+    const watch = new AbilityWatch();
+    const f = fight(2);
+    const heard = watch.hear(f, [cast(0, 1), { type: 'interrupt', tick: 2, unit: 0, source: 2, castTick: 1 }, cast(1, 1)]);
+    expect(heard.play.map((p) => p.cast)).toEqual(['1@1']);
+    expect(heard.stop).toEqual(['0@1']);
+    const dies = new AbilityWatch();
+    expect(dies.hear(fight(2), [cast(0, 1), { type: 'death', tick: 2, unit: 0 } as CombatEvent]).play).toHaveLength(0);
   });
 
   it('cuts off a cast whose caster dies in its wind-up, but not one already released', () => {
     const watch = new AbilityWatch();
-    watch.hear(fight(1), [cast(0, 1)]);
-    expect(watch.hear(fight(5), [{ type: 'death', tick: 5, unit: 0 } as CombatEvent]).stop).toEqual(['0@1']);
+    const f = fight(1);
+    watch.hear(f, [impactAt(13)]);
+    f.time = 5;
+    expect(watch.hear(f, [{ type: 'death', tick: 5, unit: 0 } as CombatEvent]).stop).toEqual(['0@1']);
+    f.time = 20;
+    expect(watch.hear(f, []).play).toHaveLength(0);
     const later = new AbilityWatch();
-    later.hear(fight(1), [cast(1, 1, 3)]);
-    later.hear(fight(3), []);
-    expect(later.hear(fight(4), [{ type: 'death', tick: 4, unit: 1 } as CombatEvent]).stop).toEqual([]);
+    const g = fight(1);
+    later.hear(g, [impactAt(13)]);
+    g.time = 13;
+    expect(later.hear(g, []).play).toHaveLength(1);
+    g.time = 14;
+    expect(later.hear(g, [{ type: 'death', tick: 14, unit: 0 } as CombatEvent]).stop).toEqual([]);
   });
 
   it('is silent for monsters', () => {
