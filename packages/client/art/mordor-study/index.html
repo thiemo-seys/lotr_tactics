@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mordor in High Poly</title>
+<link rel="artifact-thumbnail" href="renders/mordor-5-close.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE work: a comparison to choose from, in the game's own look
+   IDEA a smith's gauge: the same arena held at six levels of fidelity, today's included
+   PICTURE the game's own render, full width, with a wipe between any two levels
+   COLOUR the game's slate ground and gold (src/style.css), lava orange for cost
+   TYPE Cinzel for names, Inter for everything else
+   LAYOUT finding across the top; the wipe viewer full width; cost rows; one row per design; choice bar */
+:root{color-scheme:dark;--bg:#0b0f15;--surface:#151b25;--surface2:#1b2230;--line:#2a3444;--line2:#3b4860;--ink:#ede7d8;--strong:#fffaf0;--muted:#aab2bf;--gold:#d6b05a;--gold2:#f3d27a;--goldink:#1e1606;--lava:#ff6a1f;--display:'Cinzel',Georgia,serif;--body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(24px,4vw,48px) max(16px,4vw) 140px;display:grid;gap:clamp(28px,4vw,48px)}
+h1{font:700 clamp(30px,4.6vw,46px)/1.08 var(--display);color:var(--strong);margin:0;letter-spacing:.01em;text-wrap:balance}
+h2{font:700 clamp(20px,2.4vw,26px)/1.15 var(--display);color:var(--strong);margin:0}
+h3{font:700 20px/1.2 var(--display);color:var(--strong);margin:0}
+p{margin:0}
+.lede{color:var(--muted);max-width:72ch}
+header{display:grid;gap:12px}
+.viewer{display:grid;gap:12px}
+.stage{position:relative;aspect-ratio:1600/838;border-radius:10px;overflow:hidden;background:var(--surface2);touch-action:pan-y;user-select:none}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+#imgA{clip-path:inset(0 calc(100% - var(--cut,50%)) 0 0)}
+.handle{position:absolute;top:0;bottom:0;left:var(--cut,50%);width:2px;margin-left:-1px;background:var(--gold2);box-shadow:0 0 0 1px rgba(0,0,0,.4);pointer-events:none}
+.handle::after{content:'';position:absolute;top:50%;left:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:var(--gold2);box-shadow:0 2px 10px rgba(0,0,0,.5)}
+.tag{position:absolute;top:10px;padding:5px 10px;border-radius:6px;background:rgba(11,15,21,.82);color:var(--strong);font:600 13px/1.2 var(--body);pointer-events:none;white-space:nowrap}
+#tagA{left:10px}#tagB{right:10px}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px 24px;align-items:center}
+.group{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.group>span{color:var(--muted);font-size:14px;width:3.6em}
+.group button{font:500 14px/1 var(--body);color:var(--muted);background:var(--surface2);border:1px solid var(--line);border-radius:999px;min-height:40px;padding:0 14px;cursor:pointer}
+.group button[aria-pressed=true]{color:var(--goldink);background:var(--gold);border-color:var(--gold)}
+button:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.range{width:100%;accent-color:var(--gold)}
+.costs{display:grid;gap:14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{color:var(--muted);font-weight:500}
+th:first-child,td:first-child{text-align:left}
+td:first-child{color:var(--strong);font-weight:600}
+.bar{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.bar i{display:block;height:8px;border-radius:4px;background:var(--lava);min-width:2px}
+.bar b{font-weight:500;font-variant-numeric:tabular-nums;min-width:5.4em}
+.note{color:var(--muted);font-size:14px;max-width:80ch}
+.designs{display:grid;gap:20px}
+.design{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;padding:18px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.design.chosen{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.design img{width:100%;border-radius:8px;display:block}
+.info{display:grid;gap:12px;align-content:start}
+.meta{color:var(--gold);font-size:14px;font-weight:600}
+.watch{color:var(--muted);font-size:14px}
+.choose{justify-self:start;font:600 14px/1 var(--body);color:var(--goldink);background:linear-gradient(180deg,#f6dc8e,#dcb456 48%,#b98a2f);border:0;border-radius:8px;min-height:44px;padding:0 18px;cursor:pointer}
+.design.chosen .choose{background:transparent;color:var(--gold2);box-shadow:inset 0 0 0 1px var(--gold)}
+.bar-foot{position:fixed;left:0;right:0;bottom:0;background:rgba(14,18,25,.95);border-top:1px solid var(--line);padding:12px max(16px,4vw) calc(12px + env(safe-area-inset-bottom,0px))}
+.bar-in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center}
+.bar-in strong{font:700 16px/1.2 var(--display);color:var(--gold2)}
+.bar-in input{flex:1 1 240px;font:16px var(--body);color:var(--ink);background:var(--surface2);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 12px}
+.save{font:600 14px/1 var(--body);color:var(--strong);background:#232c3b;border:1px solid var(--line2);border-radius:8px;min-height:44px;padding:0 16px;cursor:pointer}
+.status{font-size:13px;color:var(--muted)}
+@media(max-width:760px){.design{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){th,td{padding:7px 4px;font-size:13px}.nm{display:none}.bar i{display:none}.bar b{min-width:0}.group>span{width:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Mordor in high poly: the fight camera stops seeing gains at about 250,000 triangles</h1>
+    <p class="lede">Five designs of the slopes of Orodruin, each built in Blender at a higher level of fidelity, drawn by the game's own fight viewer with its lights, fog, blur and grade, the same fight paused at the same moment. Drag across the picture to wipe between any two. Up to design 2 the floor and lava gain a lot; beyond it the gains are in the close view, while the file grows to 69 MB.</p>
+  </header>
+
+  <section class="viewer" aria-label="Compare two designs">
+    <div class="stage" id="stage">
+      <img id="imgB" alt="">
+      <img id="imgA" alt="">
+      <div class="handle" aria-hidden="true"></div>
+      <span class="tag" id="tagA"></span><span class="tag" id="tagB"></span>
+    </div>
+    <input class="range" id="cut" type="range" min="0" max="100" value="50" aria-label="Wipe position">
+    <div class="controls">
+      <div class="group" role="group" aria-label="Left design" id="pickA"><span>Left</span></div>
+      <div class="group" role="group" aria-label="Right design" id="pickB"><span>Right</span></div>
+      <div class="group" role="group" aria-label="Camera" id="pickV"><span>Camera</span></div>
+    </div>
+  </section>
+
+  <section class="costs" aria-labelledby="costs-h">
+    <h2 id="costs-h">What each level costs</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Design</th><th>Triangles</th><th>File</th><th>Load</th><th>Frame</th><th>Build</th></tr></thead>
+      <tbody id="costRows"></tbody>
+    </table></div>
+    <p class="note">Load and frame times come from headless Chromium drawing in software, so they only compare the designs with each other: a real graphics card draws every one of them far faster. Load is the time to receive the file and frame the time to draw one frame, each the median over the three cameras, frames timed with the fight playing; most of today's 0.36 s is the blur and grade over the whole screen. Builds were timed one at a time. Today's arena keeps to the game's budget of 48,000 triangles; every design here is over it.</p>
+  </section>
+
+  <section class="designs" aria-labelledby="designs-h">
+    <h2 id="designs-h">The designs</h2>
+    <div id="cards" class="designs"></div>
+    <p class="note">None of the game's cameras can see Mount Doom or Barad-dûr: the camera draws nothing past 100 units and can't tilt up to the horizon, and both stand 90 to 100 units out in the fog. The designs spend 3,000 to 173,000 triangles on them, and that budget could go nearer the board.</p>
+  </section>
+</div>
+
+<div class="bar-foot" role="region" aria-label="Your choice">
+  <div class="bar-in">
+    <span id="picked">No design chosen yet.</span>
+    <input id="note" type="text" maxlength="400" placeholder="Anything to change, e.g. design 2 with design 4's lava" aria-label="Note">
+    <button class="save" id="save" type="button">Save note</button>
+    <span class="status" id="status" aria-live="polite"></span>
+  </div>
+</div>
+
+<script>
+{
+  const LEVELS = [
+    { id: 'now', name: 'Today', short: 'Today', tris: 21716, mb: 0.5, load: 15, frame: 358, build: 3, shading: 'Flat' },
+    { id: 'mordor-1', name: 'Faceted, refined', short: '1', tris: 84436, mb: 1.8, load: 42, frame: 442, build: 9, shading: 'Flat',
+      story: "Today's arena with the same big flat facets, finished by hand. Basalt slabs in six tones with bevelled, chipped edges; where a crack crosses a slab it splits it over a recessed fissure with a glowing floor. The rivers of fire get terraced banks, a hot yellow thread and rafts of crust; the spurs become strata-banded shards with a snapped face and scree; ribcages, bones and broken spears lie beyond the band.",
+      watch: 'Still plainly low-poly, and the easiest to take into the game: about four times today’s triangles.' },
+    { id: 'mordor-2', name: 'Faceted, fine', short: '2', tris: 235893, mb: 5.2, load: 115, frame: 578, build: 17, shading: 'Flat',
+      story: 'Still flat-shaded, but every surface broken into many small planes, like a hand-made diorama. Slabs with chiselled bevels and cracked-off corners, some split in two; branching cracks sunk between charred lips; lava rafts of crust split by glowing seams between banks that step down in shelves; fractured layered spurs with ash drifted against them; broken Orc shields, helms and spears, and stakes with chains.',
+      watch: 'Lava is its biggest share (63,000 triangles); thinning the crust rafts is the easiest way to get triangles back.' },
+    { id: 'mordor-3', name: 'Sculpted', short: '3', tris: 486764, mb: 14.2, load: 335, frame: 629, build: 24, shading: 'Smooth ground, ash and lava; flat slabs',
+      story: 'The first to leave the flat look: rolling, smooth-shaded ash with wind-cut dunes drifting over the floor’s ragged edge, rivers that swell and carry rounded crust plates between smooth lips of cooled rock. The slabs stay crisp and flat with worn, rounded edges; cracks split them and glow from below, kept thin and dim near the board. Eroded columnar spurs, stakes with spiked skulls, bones and broken arms.',
+      watch: 'Mixes smooth ground with flat slabs and flat units, which reads as two styles side by side.' },
+    { id: 'mordor-4', name: 'Detailed', short: '4', tris: 940830, mb: 27.3, load: 678, frame: 717, build: 72, shading: 'Smooth, hard edges over 38°',
+      story: 'Everything looks made rather than cut out: slabs with rounded, chipped edges and relief, sinking, heaving and breaking apart toward the floor’s edge; thin glowing cracks in grooves, gaps between slabs glowing from below; lava tiled with dark crust and hot seams between banks of ropy cooled lava; columnar basalt and fractured crags with scree; skulls, a great carcass, and stakes with chains, hooks and tattered rags.',
+      watch: 'A third of its triangles are slabs; from the fight camera it looks much like design 3.' },
+    { id: 'mordor-5', name: 'Cinematic', short: '5', tris: 1851573, mb: 69.0, load: 1589, frame: 1050, build: 96, shading: 'Smooth, hard edges over 36°',
+      story: 'All of design 4’s kind of detail and more: deep fissures with lit walls and embers splitting the slabs, ash settled in the gaps, ground eroded into ridges, gullies and rippled drifts, lava with drifting crust plates, swells and ropy banks, fractured crags with strata and ash on their ledges beside clusters of columnar basalt, Red Eye banners on the stakes, and pebbles and grit near the board.',
+      watch: 'Where two ground colours meet on its fine grid the edge shows little stair-steps up close, and its 3,200 pieces of grit are mostly smaller than a pixel.' },
+  ];
+  const VIEWS = [['fight', 'Fight'], ['low', 'Low'], ['close', 'Close']];
+  const state = { a: 'now', b: 'mordor-2', view: 'close', cut: 50 };
+  const $ = (id) => document.getElementById(id);
+  const byId = (id) => LEVELS.find((l) => l.id === id);
+  const src = (id, view) => `renders/${id}-${view}.jpg`;
+  const fmt = (n) => n.toLocaleString('en-GB');
+
+  function render() {
+    $('imgA').src = src(state.a, state.view);
+    $('imgB').src = src(state.b, state.view);
+    $('imgA').alt = `${byId(state.a).name}, ${state.view} camera`;
+    $('imgB').alt = `${byId(state.b).name}, ${state.view} camera`;
+    $('tagA').textContent = state.a === 'now' ? 'Today' : `${byId(state.a).short}. ${byId(state.a).name}`;
+    $('tagB').textContent = state.b === 'now' ? 'Today' : `${byId(state.b).short}. ${byId(state.b).name}`;
+    $('stage').style.setProperty('--cut', `${state.cut}%`);
+    $('cut').value = String(state.cut);
+    for (const [group, key] of [['pickA', 'a'], ['pickB', 'b'], ['pickV', 'view']]) {
+      for (const b of $(group).querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.v === state[key]));
+    }
+  }
+
+  function buttons(group, key, items) {
+    for (const [v, label] of items) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.v = v;
+      b.textContent = label;
+      b.addEventListener('click', () => { state[key] = v; render(); });
+      $(group).append(b);
+    }
+  }
+  buttons('pickA', 'a', LEVELS.map((l) => [l.id, l.short]));
+  buttons('pickB', 'b', LEVELS.map((l) => [l.id, l.short]));
+  buttons('pickV', 'view', VIEWS);
+
+  function drag(e) {
+    const r = $('stage').getBoundingClientRect();
+    state.cut = Math.round(Math.min(Math.max((e.clientX - r.left) / r.width, 0), 1) * 1000) / 10;
+    render();
+  }
+  $('stage').addEventListener('pointerdown', (e) => { $('stage').setPointerCapture(e.pointerId); drag(e); });
+  $('stage').addEventListener('pointermove', (e) => { if (e.buttons) drag(e); });
+  $('cut').addEventListener('input', (e) => { state.cut = Number(e.target.value); render(); });
+
+  const maxT = Math.max(...LEVELS.map((l) => l.tris));
+  const maxM = Math.max(...LEVELS.map((l) => l.mb));
+  const maxF = Math.max(...LEVELS.map((l) => l.frame));
+  const cell = (text, share) => `<td><span class="bar"><i style="width:${Math.max(share * 120, 2).toFixed(0)}px"></i><b>${text}</b></span></td>`;
+  $('costRows').innerHTML = LEVELS.map((l) => `<tr><td>${l.id === 'now' ? 'Today' : `${l.short}.<span class="nm"> ${l.name}</span>`}</td>${cell(fmt(l.tris), l.tris / maxT)}${cell(`${l.mb.toFixed(1)} MB`, l.mb / maxM)}<td>${l.load < 1000 ? `${l.load} ms` : `${(l.load / 1000).toFixed(1)} s`}</td>${cell(`${(l.frame / 1000).toFixed(2)} s`, l.frame / maxF)}<td>${l.build} s</td></tr>`).join('');
+
+  $('cards').innerHTML = LEVELS.filter((l) => l.id !== 'now').map((l) => `
+    <article class="design" id="${l.id}">
+      <img src="${src(l.id, 'close')}" alt="${l.name}, close camera" loading="lazy">
+      <div class="info">
+        <h3>${l.short}. ${l.name}</h3>
+        <span class="meta">${fmt(l.tris)} triangles · ${l.mb.toFixed(1)} MB · ${l.shading}</span>
+        <p>${l.story}</p>
+        <p class="watch">${l.watch}</p>
+        <button class="choose" type="button" data-id="${l.id}">Choose this design</button>
+      </div>
+    </article>`).join('');
+
+  let chosen = null;
+  let db = null;
+  function show(id) {
+    chosen = id;
+    for (const l of LEVELS.slice(1)) {
+      const card = $(l.id);
+      card.classList.toggle('chosen', l.id === id);
+      card.querySelector('.choose').textContent = l.id === id ? 'Chosen' : 'Choose this design';
+    }
+    const l = byId(id);
+    $('picked').replaceChildren();
+    if (l) {
+      const s = document.createElement('strong');
+      s.textContent = `${l.short}. ${l.name}`;
+      $('picked').append('Chosen: ', s);
+    } else $('picked').textContent = 'No design chosen yet.';
+  }
+  async function save() {
+    if (!db) { $('status').textContent = 'Saved on this page only. Tell Claude your pick in the chat.'; return; }
+    $('status').textContent = 'Saving…';
+    try {
+      await db.doc('picks/choice').set({ design: chosen, note: $('note').value.trim(), at: new Date().toISOString() });
+      $('status').textContent = 'Saved. Claude can read it.';
+    } catch (e) {
+      $('status').textContent = 'Not saved: you may only view this page. Tell Claude your pick in the chat.';
+    }
+  }
+  $('cards').addEventListener('click', (e) => {
+    const b = e.target.closest('.choose');
+    if (b) { show(b.dataset.id); save(); }
+  });
+  $('save').addEventListener('click', save);
+  render();
+
+  (async () => {
+    try { db = await window.claude?.use?.('db'); } catch (e) { db = null; }
+    if (!db) return;
+    try {
+      const snap = await db.doc('picks/choice').get();
+      const data = snap && (typeof snap.data === 'function' ? snap.data() : snap.data);
+      if (data && typeof data.design === 'string' && byId(data.design)) {
+        show(data.design);
+        if (typeof data.note === 'string') $('note').value = data.note;
+      }
+    } catch (e) { /* Nothing chosen yet. */ }
+  })();
+}
+</script>
+</body>
+</html>
