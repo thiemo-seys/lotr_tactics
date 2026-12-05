@@ -13,6 +13,7 @@ import { BOARD_ROWS, distance, fromPlacement, type Hex } from '../hex.js';
 import type { Star, Team } from '../types.js';
 import type { PlacedUnit, UnitState } from './combat.js';
 import { itemEffects, itemModifiers } from './items.js';
+import type { AmpSource } from './modifiers.js';
 import { baseStats, combineModifiers, finalStats, monsterStats, type BaseStats, type StatModifiers } from './stats.js';
 import { Statuses } from './statuses.js';
 import { toTicks } from './time.js';
@@ -361,6 +362,19 @@ function giftModifiers(gifts: readonly GiftCombat[], row: number): StatModifiers
 /** Whether a Gift's stats reach a unit placed in `row`: every row, or only the front or the back row. */
 function giftAppliesTo({ who }: GiftCombat, row: number): boolean {
   return who === undefined || who === 'all' || row === (who === 'front' ? HALF_ROWS - 1 : 0);
+}
+
+/**
+ * What a unit of this origin, with these items and bearing the One Ring at Corruption `ring` (or
+ * null), brings to its standing amp (section 9.1, `standingAmpPct`), as a fight counts it. Monsters
+ * have no origin. The client shows it on a unit's card.
+ */
+export function ampSourceOf(origin: OriginId | null, items: readonly ItemId[], ring: number | null): AmpSource {
+  const ninePctPerCorruption = items.reduce((pct, id) => {
+    const effect = ITEMS[id].effect;
+    return pct + (effect?.kind === 'nazgul' ? effect.damagePctPerCorruption : 0);
+  }, 0);
+  return { origin, nazgul: origin === 'nazgul' || wearsNine(items), ring, ninePctPerCorruption };
 }
 
 /** Whether a unit's items include a Ring of the Nine. */

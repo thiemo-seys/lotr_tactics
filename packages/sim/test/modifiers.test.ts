@@ -3,8 +3,8 @@
 
 import { describe, expect, it } from 'vitest';
 import type { PlacedUnit } from '../src/combat/combat.js';
-import { createUnit, teamSetup, type Unit } from '../src/combat/fighters.js';
-import { auraField, damageAmpPct, damageReductionPct, isCritImmune, isGripped, type AmpContext } from '../src/combat/modifiers.js';
+import { ampSourceOf, createUnit, teamSetup, type Unit } from '../src/combat/fighters.js';
+import { auraField, damageAmpPct, damageReductionPct, isCritImmune, isGripped, standingAmpPct, type AmpContext } from '../src/combat/modifiers.js';
 import { activeTrait, type TraitLevels } from '../src/combat/traits.js';
 import { ITEMS } from '../src/data/items.js';
 import { RING } from '../src/data/ring.js';
@@ -57,6 +57,26 @@ describe('damage amps', () => {
     const amp = activeTrait(traits, 'dark-lord')!.damageAmpPct;
     const units = [gorbag!, wraith!, legolas!, sam!];
     expect([gorbag, wraith, legolas].map((u) => damageAmpPct(u!, sam!, { ...NONE, traits, units }))).toEqual([amp, amp, 0]);
+  });
+
+  it("hold for every hit as the standing amp, which a board unit's origin, items and Ring give the same as in a fight", () => {
+    const [gorbag, wraith, bearer, legolas] = team('A', [
+      placed('gorbag', 3, 3),
+      placed('boromir', 2, 3, 1, ['ring-of-the-nine', 'ring-of-the-nine']),
+      { ...placed('frodo', 1, 3), ring: 3 },
+      placed('legolas', 3, 0),
+    ]);
+    const [sam] = team('B', [placed('sam', 3, 3)], 4);
+    const context = { traits: { 'dark-lord': 0 } as TraitLevels, giftAmpPct: 12, oneRingCorruption: 2 };
+    const darkLord = activeTrait(context.traits, 'dark-lord')!.damageAmpPct;
+    const nine = (ITEMS['ring-of-the-nine'].effect as { damagePctPerCorruption: number }).damagePctPerCorruption;
+    const expected = [darkLord + 12, darkLord + 12 + 2 * nine * 2, 12 + 3 * RING.damagePctPerCorruption, 12];
+    const units = [gorbag!, wraith!, bearer!, legolas!, sam!];
+    // In a fight, with nothing that depends on the target or a neighbour.
+    expect([gorbag, wraith, bearer, legolas].map((u) => damageAmpPct(u!, sam!, { ...context, units }))).toEqual(expected);
+    // On the board, from what the client knows of each unit.
+    const sources = [ampSourceOf('orc', [], null), ampSourceOf('gondor', ['ring-of-the-nine', 'ring-of-the-nine'], null), ampSourceOf('hobbit', [], 3), ampSourceOf('elf', [], null)];
+    expect(sources.map((s) => standingAmpPct(s, context))).toEqual(expected);
   });
 });
 

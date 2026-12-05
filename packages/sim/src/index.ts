@@ -27,7 +27,8 @@ export type {
   UnitState,
 } from './combat/combat.js';
 export type { ReducibleStat, StatusKind, StatusState, TimedStatus } from './combat/statuses.js';
-export { giftStatModifiers, teamGiftAmpPct, teamTraitCounts } from './combat/fighters.js';
+export { ampSourceOf, giftStatModifiers, teamGiftAmpPct, teamTraitCounts } from './combat/fighters.js';
+export { standingAmpPct, type AmpSource } from './combat/modifiers.js';
 export type { TraitHolder } from './combat/fighters.js';
 export { traitLevelsOf } from './combat/traits.js';
 export type { TraitCounts } from './combat/traits.js';
