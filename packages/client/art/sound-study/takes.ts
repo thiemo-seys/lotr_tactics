@@ -1169,6 +1169,7 @@ export const STUDY: readonly StudyUnit[] = [
 
   {
     id: 'sam',
+    chosen: 0,
     colour: '#ffd98a',
     does: 'Shields himself and the ally nearest him.',
     chips: ['1-cost', 'wind-up 0.4 s', 'shield', 'nearest ally'],
