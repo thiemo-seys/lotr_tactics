@@ -2,6 +2,16 @@
 
 import type { ComponentId, RingOfPowerId } from './items.js';
 
+type Widen<T> = T extends boolean
+  ? boolean
+  : T extends number
+    ? number
+    : T extends string
+      ? T
+      : T extends readonly (infer U)[]
+        ? readonly Widen<U>[]
+        : { readonly [K in keyof T]: Widen<T[K]> };
+
 /** Which of a bot's board units gets an item: its attacker, its caster or its tank. */
 export type ItemRole = 'attacker' | 'caster' | 'tank';
 
@@ -36,6 +46,24 @@ export const BOT = {
   /** The most a bot's seeded taste for a trait can add to the units it owns of that trait. */
   tasteWeight: 1.5,
   /**
+   * Dwarf for the forge of Erebor's heat: what each Dwarf a bot owns adds to the trait's focus score
+   * on top of the 1 every unit adds, in each stage from stage 1 (the last entry holds for later
+   * stages), so a bot starts Dwarf early or not at all; and what each heat in its forge adds.
+   */
+  dwarfEarly: [0, 1, 0.5, 0] as readonly number[],
+  dwarfPerHeat: 0.3,
+  /**
+   * While another living player's board has the Nazgûl trait active, a bot keeps the unit that would
+   * be their prey out of its front row, behind a frontliner.
+   */
+  guardPrey: true,
+  /**
+   * How much an ally in a Captain's file counts when the bot chooses the Captain's column: 1 for any
+   * ally, `lead` for those it should lead, the attacker for a melee Captain and frontliners for a
+   * ranged one. 0 leaves Captains where the template rows put them.
+   */
+  captainLead: 4,
+  /**
    * How much a bot wants a Gift: a crest of one of its focus traits or of another trait, a combat
    * Gift, or an economy Gift, which it wants more while its HP is at least `greedHp`. It rerolls an
    * offer whose best Gift scores below `rerollBelow`.
@@ -63,3 +91,6 @@ export const BOT = {
     'ring-of-the-nine': 'attacker',
   } as Readonly<Record<ComponentId | RingOfPowerId, ItemRole>>,
 } as const;
+
+/** The numbers a bot plays by: `BOT`, or a variant of it to compare against (`scripts/head-to-head.ts`). */
+export type BotTuning = Widen<typeof BOT>;

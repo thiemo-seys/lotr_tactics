@@ -9,7 +9,8 @@
   "scripts": {
     "typecheck": "tsc && tsc -p scripts",
     "test": "vitest run",
-    "balance": "tsx scripts/balance.ts"
+    "balance": "tsx scripts/balance.ts",
+    "head-to-head": "tsx scripts/head-to-head.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",

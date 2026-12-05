@@ -98,6 +98,7 @@ packages/sim/src/
   test/
 packages/sim/scripts/
   balance.ts        runs many bot games and prints statistics
+  head-to-head.ts   plays bots against a variant of them in alternating seats
 ```
 
 ---
@@ -488,9 +489,9 @@ function createGame(config: GameConfig): Game;   // throws on an invalid config
   - **Buying:** prefer units that complete a pair or a merge, then units of the bot's two focus traits, then higher costs.
   - **Rolling:** at the target level from stage 4, or when below 40 HP, reroll with the gold above a lower floor.
   - **Selling:** when the bench is full, sell the least useful unit that isn't part of a pair.
-  - **Board:** the strongest units up to the level, by cost and star, placed by stat template and Range (`design.md` section 5): Tanks and Bruisers at the front, Fighters and Skirmishers behind them, units with Range 3 or 4 at the back. A Captain stands in the file it should lead (`design.md` section 4): a melee Captain in front of the bot's attacker (Items below), a ranged Captain behind its front line.
-  - **Guarding the prey:** while another living player's board has the Nazgûl trait active, the bot keeps the unit that would be the prey (`preyOf`, `sim-spec.md` section 14) out of its front row, behind a frontliner, where it can.
-- **Focus traits:** chosen at the start of each stage from stage 2 on (`BOT.focusFromStage`), from the units the bot owns, with a seeded preference so bots in one lobby play different comps. Dwarf is worth more to a bot the earlier in the game it can start it, for the forge of Erebor's heat, and heat already in the forge argues for keeping it.
+  - **Board:** the strongest units up to the level, by cost and star, placed by stat template and Range (`design.md` section 5): Tanks and Bruisers at the front, Fighters and Skirmishers behind them, units with Range 3 or 4 at the back. A Captain stands in the file it should lead (`design.md` section 4): a melee Captain in front of the bot's attacker (Items below), a ranged Captain behind its front line. Each Captain, strongest first, moves along its row to the column whose file holds the most of those it should lead, the strongest attacker other than itself for a melee Captain and the front row for a ranged one, then the most other allies, not counting allies already in an earlier Captain's file, since Captains don't stack; a unit in that column takes its old place.
+  - **Guarding the prey:** while another living player's board has the Nazgûl trait active, the bot keeps the unit that would be the prey (`preyOf`, `sim-spec.md` section 14) out of its front row, behind a frontliner, where it can. It checks once it has given out its items and the One Ring, as they decide the prey: a prey in the front row swaps places with a melee unit in the row behind, which holds the front in its stead, or else moves to a free place there, as long as a frontliner stands next to it afterwards.
+- **Focus traits:** chosen at the start of each stage from stage 2 on (`BOT.focusFromStage`), from the units the bot owns, with a seeded preference so bots in one lobby play different comps. Dwarf is worth more to a bot the earlier in the game it can start it, for the forge of Erebor's heat, and heat already in the forge argues for keeping it: each Dwarf the bot owns counts for more than other units in stages 2 and 3, and each heat in its forge adds to the trait's score.
 - **Items:** after arranging its board, the bot gives each of its items, in order, to a board unit by the item's role:
   - Blades and Bows to its **attacker**: the strongest board unit that isn't on a Tank, Caster or Support template.
   - Staffs to its **caster**: the strongest Caster or Support, otherwise the attacker.
@@ -502,6 +503,7 @@ function createGame(config: GameConfig): Game;   // throws on an invalid config
 - **The One Ring:** in a Council, a bot at or below 60 HP wants the Ring's option over any other; above it, it never takes the Ring. A bot holding the Ring gives it to a Hobbit on its board if it has one, otherwise to its attacker (section 11, Items), whenever the Ring has no bearer on the board. It destroys the Ring as soon as it can, unless it has a ring of the Three or the Nine.
 - **Gifts:** at the start of planning, a bot with an offer scores each Gift: a crest of one of its focus traits highest, then combat Gifts, then economy Gifts, which it values more while its HP is high. It rerolls once if no option scores well enough, then takes the best, the first if tied. The scores are in `data/bots.ts`.
 - **Balance runner:** `pnpm balance [games] [first seed]` (`scripts/balance.ts`) plays many 8-bot games and prints the game length, PvE win rates by round, and for each stage the players alive and eliminated, with the living players' average HP, level and gold after planning in its first round. Then the average final place, top-4 rate and win rate of each unit, active trait and item on players' final boards, each Gift, and each pair of focus traits.
+- **Head to head:** `pnpm head-to-head [variant] [games] [first seed]` (`scripts/head-to-head.ts`) seats bots tuned by `data/bots.ts` and a variant of them in alternating seats, plays each seed both ways round, and prints each side's average place, top-4 rate and win rate. Its variants turn parts of how bots play off, such as guarding the prey, so a change can be measured against the bots without it.
 - The numbers bots play by are in `data/bots.ts`. They tune the bots, not the game.
 
 ---

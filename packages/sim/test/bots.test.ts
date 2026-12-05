@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { Autopilot, playBotGame } from '../src/bots/autopilot.js';
 import { Bot } from '../src/bots/bot.js';
-import { UNITS } from '../src/data/units.js';
+import { BOT } from '../src/data/bots.js';
+import { UNITS, type UnitId } from '../src/data/units.js';
 import { createGame, type Game } from '../src/game/game.js';
 import { boardPlace } from '../src/game/places.js';
 import { copiesIn } from '../src/game/pool.js';
-import { playerOf, poolOf, skipTo } from './fixtures.js';
+import { distance, fromPlacement, inFile } from '../src/hex.js';
+import { field, playerOf, poolOf, skipTo } from './fixtures.js';
 
 /** Plays bots until the given round's planning starts, without letting them plan it. */
 function botsUntil(seed: number, stage: number, round: number, players = 8): { game: Game; bots: readonly Bot[] } {
@@ -144,6 +146,99 @@ describe('bots', () => {
     expect(itemsOf('saruman')).toEqual(['star-of-elendil']);
     expect(itemsOf('legolas')).toEqual([]);
     expect(me.items).toEqual([]);
+  });
+
+  describe('guard the unit that would be prey', () => {
+    // game-spec 11, Guarding the prey. Gimli holds the most items, so he would be the prey (design 4,
+    // Hunters of the Ring); a Bruiser, he would stand in the front row with the two Tanks.
+    function setUp(opponent: readonly UnitId[]) {
+      const game = createGame({ seed: 6, players: 2 });
+      skipTo(game, 2, 1);
+      const me = playerOf(game, 0);
+      me.returnEverything();
+      playerOf(game, 1).returnEverything();
+      me.level = 4;
+      field(game, 0, 'gimli', { bench: 0 }, { items: ['blade', 'bow'] });
+      field(game, 0, 'beregond', { bench: 1 });
+      field(game, 0, 'hama', { bench: 2 });
+      field(game, 0, 'merry', { bench: 3 });
+      opponent.forEach((id, col) => field(game, 1, id, { col, row: 3 }));
+      new Bot(0, 6).plan(game);
+      const rows = boardRows(game, 0);
+      const gimli = rows.find((b) => b.unit.unitId === 'gimli')!;
+      const hexOf = (b: (typeof rows)[number]) => fromPlacement('A', boardPlace(game.state.players[0]!.board.indexOf(b.unit)));
+      const guards = rows.filter((b) => b.row === 3 && distance(hexOf(b), hexOf(gimli)) === 1);
+      return { gimli, guards, rows };
+    }
+
+    it('behind a frontliner while another player has the Nazgûl trait active', () => {
+      const { gimli, guards, rows } = setUp(['ringwraith', 'khamul']);
+      expect(rows).toHaveLength(4);
+      expect(gimli.row).toBe(2);
+      expect(guards.length).toBeGreaterThan(0);
+      // Merry, a melee unit, swaps places with him and holds the front.
+      expect(rows.find((b) => b.unit.unitId === 'merry')!.row).toBe(3);
+    });
+
+    it('but not while nobody has it active', () => {
+      expect(setUp(['ringwraith', 'sam']).gimli.row).toBe(3);
+    });
+  });
+
+  it('put a melee Captain in front of their attacker, and a ranged Captain behind their front line', () => {
+    // game-spec 11, Board. Without focus traits to sway it, strength goes by cost: Legolas is the
+    // attacker (the strongest unit not on a Tank, Caster or Support template), at the back. By the
+    // template rows alone, Boromir, a melee Captain, would stand in the front row's third column,
+    // whose file misses Legolas, and Faramir, a ranged Captain, in the back row's second, whose file
+    // holds one frontliner (design 4, The file).
+    const { game } = botsUntil(6, 2, 1, 2);
+    const me = playerOf(game, 0);
+    me.returnEverything();
+    me.level = 6;
+    me.gold = 0;
+    const units = ['legolas', 'treebeard', 'dain', 'eowyn', 'boromir', 'faramir'] as const;
+    units.forEach((id, slot) => field(game, 0, id, { bench: slot }));
+    new Bot(0, 6, { ...BOT, want: { ...BOT.want, focusTrait: 0 } }).plan(game);
+    const rows = boardRows(game, 0);
+    expect(rows).toHaveLength(6);
+    const board = game.state.players[0]!.board;
+    const hexOf = (id: UnitId) => fromPlacement('A', boardPlace(board.findIndex((u) => u?.unitId === id)));
+    const rowOf = (id: UnitId) => rows.find((b) => b.unit.unitId === id)!.row;
+    expect([rowOf('boromir'), rowOf('treebeard'), rowOf('dain'), rowOf('eowyn'), rowOf('legolas'), rowOf('faramir')]).toEqual([3, 3, 3, 2, 0, 0]);
+    expect(inFile(hexOf('boromir'), hexOf('legolas'))).toBe(true);
+    // Faramir's file holds two of the front row, as many as a back-row file can.
+    const frontliners = rows.filter((b) => b.row === 3).map((b) => b.unit.unitId);
+    expect(frontliners.filter((id) => inFile(hexOf('faramir'), hexOf(id)))).toHaveLength(2);
+  });
+
+  describe('value Dwarf for the forge of Erebor', () => {
+    // game-spec 11, Focus traits. With no taste, the focus is the traits with the most units: the
+    // Guardians, then the Dwarves (Gimli, Dáin) against the Archers (Haldir, Pippin, Faramir), and
+    // the early bonus for each Dwarf and the forge's heat decide between them.
+    const tuning = { ...BOT, tasteWeight: 0, dwarfEarly: [0, 1, 0.5, 0], dwarfPerHeat: 0.3 };
+    function focusAt(stage: number, dwarves: readonly UnitId[], heat = 0, archers = 3) {
+      const game = createGame({ seed: 9, players: 2 });
+      skipTo(game, stage, 1);
+      const me = playerOf(game, 0);
+      me.returnEverything();
+      me.forgeHeat = heat;
+      const units: UnitId[] = [...dwarves, 'beregond', 'hama', 'ugluk', ...(['haldir', 'pippin', 'faramir'] as const).slice(0, archers)];
+      units.forEach((id, slot) => field(game, 0, id, { bench: slot }));
+      const bot = new Bot(0, 9, tuning);
+      bot.plan(game);
+      return bot.focus;
+    }
+
+    it('more the earlier the bot can start it', () => {
+      expect(focusAt(2, ['gimli', 'dain'])).toEqual(['guardian', 'dwarf']);
+      expect(focusAt(4, ['gimli', 'dain'])).toEqual(['guardian', 'archer']);
+    });
+
+    it('and keep it for the heat in the forge', () => {
+      // At stage 3 Gimli alone counts 1.5 against two Archers; 3 heat adds 0.9 and tips it.
+      expect(focusAt(3, ['gimli'], 0, 2)).toEqual(['guardian', 'archer']);
+      expect(focusAt(3, ['gimli'], 3, 2)).toEqual(['guardian', 'dwarf']);
+    });
   });
 
   it('use items in whole games', () => {

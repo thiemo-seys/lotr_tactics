@@ -16,8 +16,10 @@ export class Autopilot {
   constructor(
     private readonly game: Game,
     seed: number,
+    /** Makes each seat's bot; a script comparing bots can seat different ones. */
+    makeBot: (seat: number, seed: number) => Bot = (seat) => new Bot(seat, seed),
   ) {
-    this.bots = Array.from({ length: game.state.players.length }, (_, seat) => new Bot(seat, seed));
+    this.bots = Array.from({ length: game.state.players.length }, (_, seat) => makeBot(seat, seed));
   }
 
   /**
@@ -66,14 +68,18 @@ export class Autopilot {
   }
 }
 
-/** Plays a whole game with a bot in every seat, showing `afterPlanning` the state each round as `playUntil` does. */
+/**
+ * Plays a whole game with a bot in every seat, made by `makeBot` if given, showing `afterPlanning`
+ * the state each round as `playUntil` does.
+ */
 export function playBotGame(
   seed: number,
   players = 8,
   afterPlanning?: (state: GameState) => void,
+  makeBot?: (seat: number, seed: number) => Bot,
 ): { game: Game; bots: readonly Bot[]; reports: RoundReport[] } {
   const game = createGame({ seed, players });
-  const autopilot = new Autopilot(game, seed);
+  const autopilot = new Autopilot(game, seed, makeBot);
   const reports = autopilot.playUntil(undefined, afterPlanning);
   return { game, bots: autopilot.bots, reports };
 }
