@@ -6,7 +6,7 @@ Every take is built only from what the play page's interface sounds already use:
 
 ## Chosen
 
-One take for each unit but Sam, marked `chosen` in `takes.ts`: the first four rounds on 3 December 2026, the fifth and the last on 5 December. None of Sam's three takes was chosen.
+One take for every unit, marked `chosen` in `takes.ts`: the first four rounds on 3 December 2026, the fifth and the last on 5 December.
 
 | Unit | Ability | Take |
 |---|---|---|
@@ -35,6 +35,7 @@ One take for each unit but Sam, marked `chosen` in `takes.ts`: the first four ro
 | Ringwraith | Black Breath | Dread |
 | Grishnákh | Sneak | Knife in the dark |
 | Merry | Barrow-blade | Armour cracks |
+| Sam | Loyal | Faithful twinkle |
 | Háma | Doorward | Horn at the door |
 | Balin | Lord of Moria | Old lord's call |
 | Éowyn | Shieldmaiden | Rohan steel |
