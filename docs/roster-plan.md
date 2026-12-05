@@ -6,13 +6,13 @@ All numbers here are *(placeholder)*, written as `design.md` writes them: abilit
 
 ## Status
 
-- [ ] The traits are rethought one by one with the user (Traits still to rethink): Hobbit (stout hearts), Rider (the flank charge), Sage (feeding the carry), Nazgûl (Hunters of the Ring), Captain (its file) and Isengard (the breeding pits) are settled; Istari and Dwarf are next.
+- [ ] The traits are rethought one by one with the user (Traits still to rethink): Hobbit (stout hearts), Rider (the flank charge), Sage (feeding the carry), Nazgûl (Hunters of the Ring), Captain (its file), Isengard (the breeding pits), Istari (growing power) and Dwarf (the forge of Erebor) are settled; Rohan is next.
 - [ ] The user answers the open questions at the end; those on Captain, Sage, stout hearts and the flank charge are settled.
 - [ ] Slice A: the existing 36 units, with no new models: templates and ranges, the trait rewrites that need no new units, cost moves, changed abilities and the building blocks they need.
 - [ ] Slice B: the evil side: Isengard and Mordor, the Sage class, and Gríma, Shagrat, the Mouth of Sauron and the Olog-hai.
 - [ ] Slice C: the cost gaps: Glóin, Alatar, Bandobras Took and Arwen.
 - [ ] Slice D: Shelob.
-- [ ] Later, once the roster has settled: more traits that carry something across rounds (Isengard's pits are the first; a Dwarf forge is a candidate), and Bonds (`design.md` section 13).
+- [ ] Later, once the roster has settled: more traits that carry something across rounds (Isengard's pits and the Dwarves' forge are the first two), and Bonds (`design.md` section 13).
 
 ---
 
@@ -25,9 +25,9 @@ Each problem the review found, and how the plan answers it.
 3. **Hobbit and Burglar fight each other.** The Hobbit trait is rewritten as **stout hearts**: each Hobbit shrugs off the first control effects an enemy puts on it. It asks nothing of where a Hobbit stands, so a Burglar Hobbit that leaps into the backline keeps it, and it suits every role a Hobbit plays: Sam holds the front unshaken, and Bilbo's or Frodo's first cast is hard to stop. (Chosen by the user over *underestimated* and *courage*; an earlier draft's *overlooked* ended at a Hobbit's first blow, and not being targeted is wrong for a Hobbit tank.)
 4. **One body per class.** Each unit has its own template, two templates are added (Bruiser and Support), and units have Range 1, 2, 3 or 4. Range-2 fighters strike with blows (long melee), and range 3 is used by throwers and supports.
 5. **Repeated verbs.** Self and ally shields go from 8 to 1 (Galadriel's), stuns from 8 to 4 (Beregond, Bilbo, Gandalf, Shelob), and the abilities gain knockback, pull, swap, throw, taunt, execute, mana drain, silence, cheat death (Grace), anti-heal (Wounded), poison, true damage, a damage-dealt debuff (Despair) and scaling within a fight. Heals go from 1 unit to 4.
-6. **Large is dead text in PvP.** The Dwarf trait's bonus is against enemies with more max Health than the Dwarf, which every fight has, and Large gains a rule of its own: Large units can't be displaced. Two new units (the Olog-hai and Shelob) are Large.
+6. **Large is dead text in PvP.** The Dwarf trait no longer reads Large at all: Dwarves keep their Armor and gain the forge of Erebor, which makes item components across a game. Large gains a rule of its own: Large units can't be displaced. Two new units (the Olog-hai and Shelob) are Large.
 7. **A thin evil side.** 16 of 45 units serve the Shadow (Isengard 5, Mordor 7, Nazgûl 3, Sauron), 17 with Gollum: 38%, from 11 of 36.
-8. **Traits only act in the fight.** Isengard's breeding pits carry stacks from round to round, the first trait to build across a game; more such traits, and Bonds, come after the roster settles (Status, Later).
+8. **Traits only act in the fight.** Isengard's breeding pits and the Dwarves' forge carry progress from round to round, the first traits to build across a game, one in stats and one in items; more such traits, and Bonds, come after the roster settles (Status, Later).
 9. **Too much moves at combat start; Captains lift the wrong units.** Burglars keep their leap at combat start, and Riders now charge 2 seconds into the fight, at the farthest enemy within 3 hexes, so the openings come in two beats and reach two depths: the Burglars the back line, the Riders the second. Captains lift the allies in their file, the band of hexes straight in front of and behind them: a front-line Captain lifts the carries behind it, a back-row Captain the frontliners ahead of it. Ability dashes (Grishnákh, the Witch-king) already come with their first casts, after both. Elven Rope and the Horn of Helm Hammerhand are stuns, not movement, and stay at combat start.
 10. **Low trait density.** 102 trait memberships over 45 units, 2.27 a unit, from 2.06, with 12 units of three traits (from 2), through the new Sage class and more two-class units.
 
@@ -43,10 +43,10 @@ Each problem the review found, and how the plan answers it.
 |---|---|---|---|---|
 | Hobbit | 7 | 2/4/6 | Hobbits gain +100 / +250 / +450 Health and have **stout hearts**: each Hobbit shrugs off the first 1 / 2 / 3 control effects an enemy puts on it in a fight. A **control effect** is a stun, a silence, a taunt or a displacement (knockback, pull or throw). A shrugged effect doesn't take hold, so a stun shrugged in a wind-up interrupts nothing; the rest of the ability, its damage, slows and the like, still lands | **Changed:** stout hearts replace the targeting rule; less Health; a 7th member |
 | Elf | 5 | 2/4 | Elves gain +20% / +45% Attack Speed, plus 20% Dodge at 4 | Unchanged effect; members change |
-| Dwarf | 4 | 2/3 | Dwarves gain +30 / +60 Armor and deal +20% / +40% damage to enemies with more max Health than themselves | **Changed:** the bonus is against more max Health, not Large; a 4th member |
+| Dwarf | 4 | 2/3 | Dwarves gain +30 / +60 Armor. **The forge of Erebor:** each round your fight starts with Dwarves active, the forge gains 1 / 2 heat, which you keep for the rest of the game; every 4 heat, it makes you a random item component | **Changed:** the forge replaces the damage against Large; a 4th member |
 | Gondor | 4 | 2/3 | All front-row allies gain +20 / +40 Armor and Magic Resist | **Changed:** breakpoints 2/4 become 2/3 |
 | Rohan | 5 | 2/4 | Each time a Rohan unit falls, the other Rohan units gain +10% / +25% Attack Speed (stacks) | Unchanged |
-| Istari | 3 | 2 | Istari gain +5 mana once per second | **Changed:** Saruman leaves for Isengard and Alatar joins; one breakpoint, 2 |
+| Istari | 3 | 2 | **Growing power:** each time an Istari's ability goes off, every Istari gains +12 Ability Power for the rest of the fight | **Changed:** growing power replaces the mana; Saruman leaves for Isengard and Alatar joins; one breakpoint, 2 |
 | Isengard | 5 | 2/4 | **The breeding pits:** each round your fight starts with Isengard active, the pits gain 1 / 2 stacks, which you keep for the rest of the game. While the trait is active, Isengard units deal +1% damage and have +15 Health for each stack | **New** |
 | Mordor | 7 | 2/4/6 | 1 / 2 / 4 Orc grunts spawn at combat start; grunts get stronger each stage | **Changed:** the Orc origin renamed; Isengard's four leave, four new units join |
 | Nazgûl | 3 | 2/3 | **Hunters of the Ring:** at combat start the Nazgûl mark their **prey**: the enemy bearing the One Ring, or else the enemy holding the most items. Nazgûl go for the prey and deal it +20% / +40% damage, +40% / +80% if it bears the One Ring, and they see through the Ring's invisibility | **Changed:** the hunt replaces the slow aura (no spare; see below) |
@@ -73,7 +73,19 @@ Each problem the review found, and how the plan answers it.
 
 **Nazgûl has no spare.** The Nine are the only named Nazgûl we can field as units (the Witch-king and Khamûl, and the Ringwraith for the rest), and a fourth would be a second generic wraith. The trait is the one built to be filled from outside: the Ring of the Nine makes its bearer a Nazgûl, with 9 copies in the supply, and the Ringwraiths' Call crest adds one more. A player on Nazgûl reaches 3 with two of the units and a ring or the crest, so two players can share it. If that proves too thin, a fourth Nazgûl (a fell beast's rider) is the later fix (Open questions).
 
-**Istari has one breakpoint.** With three members its top breakpoint is 2, so it has a spare as the user asked. Its single bonus is between the old 2 and 3 *(placeholder)*.
+**Istari has one breakpoint.** With three members its top breakpoint is 2, so it has a spare as the user asked.
+
+**Growing power** (chosen by the user). The wizards' power rises as the fight goes on: each Istari cast lifts every Istari, so two of them feed each other's spells. It replaces the mana each second, which repeated Sage's mana and left the trait little to build towards. It is unlike Sorcerer's flat Ability Power and Sage's mana for the carry; Counsel of the Wise (Ability Power for each origin on the board) repeated the Fellowship Gift, and rising again after falling repeated Arwen's Grace.
+
+- **The rule:** when an Istari's ability goes off at its release, every living Istari on its team gains the trait's Ability Power as a buff for the rest of the fight, stacking without a cap *(placeholder)*. An interrupted cast gives nothing. Ring of the Nine wearers don't become Istari, so nothing else joins in.
+- Each gain emits a `status` event with `expiresTick` null, as the Archer's stacks do, so the client shows the stacks on each Istari.
+
+**The forge of Erebor** (chosen by the user). The Dwarves become the trait that makes items, as Isengard's pits make an army: the smiths of Erebor and the Rings of the Seven. It replaces the damage against enemies with more max Health than the Dwarf (an earlier draft) or against Large (today), which shrank as Dwarves gained stars or did nothing in PvP. The Armor stays, for the Dwarves' place in the front line.
+
+- **Heat** belongs to the player. At the start of each round's fight, the player's own and not a ghost of their board, the forge gains 1 heat with 2 Dwarves counted (crests included) or 2 with 3. PvE fights count. Heat is never lost; with the trait inactive, the forge waits.
+- **Every 4 heat** the forge spends them and makes a random item component, drawn from the game's generator as PvE loot is, and paid with the round's held items when the fight phase ends (`game-spec.md` section 9.4, step 5). That draw is new in the game's stream, so games with Dwarves play out differently from then on, as the change means to.
+- **Shown:** the trait tracker shows the heat on the Dwarf trait, the player's and another player's, as it shows Isengard's stacks.
+- The numbers (1 / 2 heat a round, 4 heat a component) are placeholders.
 
 ### Classes
 
@@ -108,7 +120,7 @@ Each problem the review found, and how the plan answers it.
 - **Items** are those in a unit's slots: combined items, a lone component and a Ring of Power. The One Ring, which takes no slot, doesn't count.
 - It counts only abilities that go off at their release, so an interrupted cast gives nothing (`design.md` section 7, Interruptions).
 - Choosing which unit carries the items is already the player's main item decision; Sage rewards making it, and a player scouting a Sage board can see which unit it feeds.
-- Sage's mana repeats Istari's; that is fixed on the Istari side (Traits still to rethink).
+- Sage's mana repeated Istari's mana each second; Istari now has growing power instead.
 
 **Large** units take one hex, as now, and **can't be displaced**: knockback, pull, swap and throw leave them where they are (their damage and other effects still land). Large units: Treebeard, Sauron, the Olog-hai and Shelob, and the big PvE monsters.
 
@@ -253,7 +265,7 @@ Each unit names its own template, rather than taking its first class's. Values a
 
 ## New mechanics the sim needs
 
-Everything the plan needs from the sim, one line each. None of it draws from the fight's generator, so no stream changes; every geometric choice is made in the acting team's own perspective (`sim-spec.md` section 5). 31 items: 5 are data only (marked), the other 26 are engine work.
+Everything the plan needs from the sim, one line each. None of it draws from the fight's generator, so no fight's stream changes; the forge of Erebor adds one draw to the game's generator (10); every geometric choice is made in the acting team's own perspective (`sim-spec.md` section 5). 32 items: 5 are data only (marked), the other 27 are engine work.
 
 **Units and stats**
 
@@ -269,7 +281,7 @@ Everything the plan needs from the sim, one line each. None of it draws from the
 7. **Wounded** status (Shelob's poison): healing received is cut by a percent; only the strongest applies, and a new one refreshes it.
 8. Isengard, the breeding pits: the stacks are game state on the player (`game/player.ts`), raised at the start of the round's fight while the trait is active (`game-spec.md` section 9.4) and passed into the fight with the team, as its Gifts are, a ghost carrying its owner's; in the fight, Isengard units get the stacks' damage amp and max Health while the trait is active. The trait tracker's counts (`teamTraitCounts`) gain the stacks.
 9. The Orc origin becomes `mordor`, the grunts' origin with it, and the Dark Lord amp asks for Mordor or Nazgûl.
-10. Dwarf: the amp is against targets with more max Health than the Dwarf, the same test as the Black Arrow's, in place of Large.
+10. Dwarf, the forge of Erebor: heat as game state on the player (`game/player.ts`), raised at the start of the round's fight while the trait is active, beside Isengard's stacks (8); every 4 heat, a random component from the game's generator, held and paid with the round's PvE loot. The damage amp against Large goes from the fight. The trait tracker's counts gain the heat.
 11. Gondor's and Istari's breakpoints. *(data only)*
 12. The flank charge: from tick 60, at its first act when not stunned or busy, each Rider charges once at the farthest enemy within 3 hexes with a free hex next to it, or else at its current target, as at tick 0 today; it leaves tick 0's step 7 (`sim-spec.md` section 6.2). It uses `farthestEnemyWithin(r)`, the Olog-hai's selector (17), which slice A then brings.
 13. The Captain's file: a geometry function (`hex.ts`) for the hexes in front of and behind a hex in a team's perspective, used in place of adjacency in the Captain amp.
@@ -298,6 +310,8 @@ Everything the plan needs from the sim, one line each. None of it draws from the
 30. Ability buffs for the rest of the fight (Shagrat), a buff for each kill a step makes (Gimli), `bonusVs` naming several origins (Frodo), and a reduction with a bonus against an origin (Merry).
 
 31. **Hunters of the Ring** (Nazgûl): at tick 0 and on the prey's death, choose the prey (the One Ring's bearer, else the most items, with Sage's count; ties: cost, star level, max Health, action order); Nazgûl choose it as their target when they can reach it, ahead of the Burglar rule, and a Nazgûl Rider's flank charge goes to it within 3 hexes; a damage amp on it, doubled on the Ring's bearer; Nazgûl ignore the bearer's invisibility, as the Eye's Nazgûl does. A `prey` event names it. It replaces the Nazgûl aura and its per-tick update (`sim-spec.md` section 12.3).
+
+32. **Growing power** (Istari): when an Istari's ability goes off at its release, every living Istari ally gains an Ability Power buff for the rest of the fight, with a `status` event; it uses the cast count Sage's rule brings (14), and replaces the Istari's mana each second (`sim-spec.md` section 12.3).
 
 **Events.** The fight's events gain a `displace` event (the unit, its path and arrival tick) for knockbacks, pulls, swaps and throws, a `drain` event, a mark on a `death` that an execute caused and on a Grace that saved a unit, a `shrug` event for a Hobbit's stout heart, and `status` events for wounded, taunted, silenced, Grace, poisoned and Despair, so the client can show them (`sim-spec.md` section 14).
 
@@ -362,24 +376,24 @@ Shelob is the costliest: a new rig kind and clips (the Watcher's `'large-creatur
 - Sam softens the drawbacks if he starts the fight next to the bearer, as now; his swap may move him away later, which doesn't matter, since the drawback level is set at combat start.
 - Gollum steals by surviving; stout hearts help him a little against stuns, so balance runs should watch how often the Ring is stolen.
 
-**PvE:** monsters have no traits, so nothing in `data/pve.ts` changes. The Dwarves' amp still covers the big monsters, which all have more max Health than a Dwarf. Large monsters can't be displaced; goblins and wargs can, and can be taunted, silenced, drained and put in Despair.
+**PvE:** monsters have no traits, so nothing in `data/pve.ts` changes. PvE fights raise the pits' stacks and the forge's heat as PvP fights do. Large monsters can't be displaced; goblins and wargs can, and can be taunted, silenced, drained and put in Despair.
 
 **Bots** (`game-spec.md` section 11, `data/bots.ts`):
 
 - Against a Nazgûl board, guard the unit that would be prey; not giving the One Ring to a unit when the next opponent has Nazgûl is a later refinement.
 - Placement by template and Range instead of class: melee templates at the front, Range 3 and 4 at the back, melee Captains in front of their carries, ranged Captains behind their frontliners, each in the file it should lead.
 - Item roles by template: the attacker is the strongest unit that isn't a Tank, Caster or Support; Staffs go to the strongest Caster or Support.
-- Focus traits include Isengard, Mordor and Sage; Isengard is worth more the earlier a bot starts it, and its stacks argue for keeping it.
+- Focus traits include Isengard, Mordor and Sage; Isengard and Dwarf are worth more the earlier a bot starts them, and their stacks and heat argue for keeping them.
 
 **Unit pool and shop** (`design.md` section 8): with copies per cost unchanged (22, 20, 17, 10, 9), the pool grows from 587 to 702 copies. The note under Unit pool becomes: with 9 units per cost tier (TFT has about 13), a specific unit appears in the shop about 1.4 times as often as in TFT, from about twice. Whether copies per unit change is for the balance analyst.
 
 **`design.md`:** section 2 (the roster's size: 45 units), section 4 (traits, members, the Large rule), section 5 (units, Ability timing, Stat templates: a template per unit), section 7 (Targeting: the Hobbit rule goes; Statuses: control effects and stout hearts; Attacks: long melee; abilities' building blocks), and section 13: Larger roster is done once slice D lands, and Bonds and traits with state across rounds stay parked.
 
-**Specs:** `sim-spec.md` sections 2, 6.2, 7.1 to 7.5, 8, 9, 9.1, 10.3 to 10.6, 12.1, 12.3, 12.6 and 15; `game-spec.md` sections 5 (the pits' stacks on a player), 9.4, 9.10, 11 and 12 (the trait tracker); `viewer-spec.md` sections 4 and 5. `server-spec.md` needs only a line: the pits' stacks are a player field everyone sees, which `PublicPlayer` passes on as it is.
+**Specs:** `sim-spec.md` sections 2, 6.2, 7.1 to 7.5, 8, 9, 9.1, 10.3 to 10.6, 12.1, 12.3, 12.6 and 15; `game-spec.md` sections 5 (the pits' stacks and the forge's heat on a player), 9.4, 9.10, 11 and 12 (the trait tracker); `viewer-spec.md` sections 4 and 5. `server-spec.md` needs only a line: the pits' stacks and the forge's heat are player fields everyone sees, which `PublicPlayer` passes on as they are.
 
 **Glossary,** when each slice lands:
 
-- **New terms:** *control effect* (a stun, silence, taunt or displacement); *stout hearts* and *shrug* (the Hobbit trait's); *Wounded*; *file* (a Captain's); *long melee*; *displace*, with *knockback*, *pull*, *swap* and *throw*; *taunt*; *execute*; *drain* (mana); *silence*; *Grace*; *poison*; *Despair*; *Bruiser* and *Support* (templates); *feed* (Sage's mana to the ally holding the most items); *prey* (the enemy the Nazgûl hunt), with *Hunters of the Ring*; *Sage* needs no entry, as content names don't.
+- **New terms:** *control effect* (a stun, silence, taunt or displacement); *stout hearts* and *shrug* (the Hobbit trait's); *Wounded*; *file* (a Captain's); *long melee*; *displace*, with *knockback*, *pull*, *swap* and *throw*; *taunt*; *execute*; *drain* (mana); *silence*; *Grace*; *poison*; *Despair*; *Bruiser* and *Support* (templates); *feed* (Sage's mana to the ally holding the most items); *prey* (the enemy the Nazgûl hunt), with *Hunters of the Ring*; *breeding pits* and their *stacks* (Isengard's); *forge of Erebor* and its *heat* (the Dwarves'); *growing power* (the Istari's); *Sage* needs no entry, as content names don't.
 - **Changed:** *stat template* (each unit's own); *charge* (2), the Rider charge, now the *flank charge*, at 2 seconds and at the farthest enemy within 3 hexes; *Orc grunt* (the Mordor trait's); *Large* (can't be displaced); *unique trait* as before.
 - **Words kept apart:** *reach* stays a verb (an ability step arriving), so a range-2 fighter has long melee, not reach; *column* and *lane* aren't used for the file; *Council* isn't used for the Sage or its crest, to keep the Council round's name apart.
 
@@ -391,8 +405,8 @@ Each slice is a working game: `pnpm check` passes, the docs match, and a balance
 
 ### Slice A: the existing 36, no new models
 
-- **`design.md`:** templates per unit, with the Bruiser and Support templates and the ranges; long melee; the Hobbit (stout hearts), Dwarf, Gondor and Rider rules; the Captain's file; Large can't be displaced. Cost moves: Haldir to 1, Merry and Sharku to 2, Faramir to 3, Frodo, Éowyn and Khamûl to 4, Legolas, Aragorn and Saruman to 5, so the tiers are 7, 7, 7, 7 and 8 until the new units come. Faramir gains Captain and Boromir Guardian. Changed abilities: Sam, Háma, Grishnákh, Merry, Balin, the Ringwraith, Gimli, Boromir, Théoden, Dáin, Frodo, Éowyn, Treebeard, Sauron, Aragorn and Saruman's Blasting fire.
-- **Sim:** mechanics 1 to 6, 10, 11 (Gondor's breakpoints), 12, 13, 16, 17 (for the flank charge), 18, 20 to 24, 26, 30 and 31, with the item count Sage's rule shares (14), and the events.
+- **`design.md`:** templates per unit, with the Bruiser and Support templates and the ranges; long melee; the Hobbit (stout hearts), Dwarf (the forge of Erebor), Istari (growing power), Gondor and Rider rules; the Captain's file; Large can't be displaced. Cost moves: Haldir to 1, Merry and Sharku to 2, Faramir to 3, Frodo, Éowyn and Khamûl to 4, Legolas, Aragorn and Saruman to 5, so the tiers are 7, 7, 7, 7 and 8 until the new units come. Faramir gains Captain and Boromir Guardian. Changed abilities: Sam, Háma, Grishnákh, Merry, Balin, the Ringwraith, Gimli, Boromir, Théoden, Dáin, Frodo, Éowyn, Treebeard, Sauron, Aragorn and Saruman's Blasting fire.
+- **Sim:** mechanics 1 to 6, 10, 11 (Gondor's breakpoints), 12, 13, 16, 17 (for the flank charge), 18, 20 to 24, 26, 30, 31 and 32, with the item count and cast count Sage's rule shares (14), and the events.
 - **Client:** ability and trait text, the shrug flare and pips, the taunted and silenced marks, displacement and throws in playback, long melee's lunge, the log; bots' placement and item roles.
 - **Art:** none new; the long-melee blows checked at game size.
 
@@ -425,7 +439,7 @@ Traits that carry state across rounds, and Bonds (`design.md` section 13), once 
 
 ## Traits still to rethink
 
-A second review of the 18 traits above, on design alone, found these. Hobbit was the first, and is settled (stout hearts), and so are the first four items below. The rest are open, worked through with the user in this order; the tables above still show the draft until each is settled.
+A second review of the 18 traits above, on design alone, found these. Hobbit was the first, and is settled (stout hearts), and so are the first six items below. The rest are open, worked through with the user in this order; the tables above still show the draft until each is settled.
 
 1. **Sage, Rider and their shared members.** *Settled:* the flank charge for Rider, feeding the carry for Sage, and Arwen's Evenstar on the allies near her (Target traits). What they were:
    - *Sage:* its mana reached allies within 2 hexes, but Bilbo leaps into the enemy backline and Arwen charges, so on two of its seven it reached no one; it gave mana as Istari does; and Sages filled each other's mana, so a group of them cast faster and faster.
@@ -433,8 +447,8 @@ A second review of the 18 traits above, on design alone, found these. Hobbit was
 2. **Nazgûl.** *Settled: Hunters of the Ring* (Target traits). It was: only the strongest slow counts, so the aura's slow (30% at 3) cancelled the slows in Khamûl's and the Witch-king's own abilities, and any other slow near a Nazgûl. With seven sources of slow, that was too many of one effect.
 3. **Captain.** *Settled: the file* (Target traits). It was: Faramir and Uglúk are ranged Captains in the back row, where the lane behind them was empty.
 4. **Isengard.** *Settled: the breeding pits* (Target traits). It was: its Wound did nothing against a board without healing, the fault Large had, and its damage bonus was generic.
-5. **Istari.** Three members and one breakpoint leave little to build towards, and its mana repeats Sage's.
-6. **Dwarf.** Damage against enemies with more max Health than the Dwarf shrinks as Dwarves gain stars, and is hard to read in a fight. A forge that makes items across rounds (Erebor, the Seven) is the idea set aside for it.
+5. **Istari.** *Settled: growing power* (Target traits). It was: three members and one breakpoint left little to build towards, and its mana repeated Sage's.
+6. **Dwarf.** *Settled: the forge of Erebor* (Target traits). It was: damage against enemies with more max Health than the Dwarf shrank as Dwarves gained stars, and was hard to read in a fight.
 7. **Rohan.** It acts only as Rohan units die, and then for the few left; in a fight it is winning, it does nothing.
 
 Elf, Gondor, Mordor, Ent, Dark Lord, Guardian, Archer, Burglar and Sorcerer are sound as they are. Gondor's effect is the Shield Wall Gift's, and Mordor's grunts don't strengthen its units, both minor.
