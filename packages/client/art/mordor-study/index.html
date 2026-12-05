@@ -73,7 +73,7 @@ td:first-child{color:var(--strong);font-weight:600}
 <div class="wrap">
   <header>
     <h1>Mordor in high poly: the fight camera stops seeing gains at about 250,000 triangles</h1>
-    <p class="lede">Five designs of the slopes of Orodruin, each built in Blender at a higher level of fidelity, drawn by the game's own fight viewer with its lights, fog, blur and grade, the same fight paused at the same moment. Drag across the picture to wipe between any two. Up to design 2 the floor and lava gain a lot; beyond it the gains are in the close view, while the file grows to 69 MB.</p>
+    <p class="lede">Five designs of the slopes of Orodruin, and design 2 refined as 2b, each built in Blender at a higher level of fidelity, drawn by the game's own fight viewer with its lights, fog, blur and grade, the same fight paused at the same moment. Drag across the picture to wipe between any two; it opens on 2 against 2b. Up to design 2 the floor and lava gain a lot; beyond it the gains are in the close view, while the file grows to 69 MB.</p>
   </header>
 
   <section class="viewer" aria-label="Compare two designs">
@@ -97,7 +97,7 @@ td:first-child{color:var(--strong);font-weight:600}
       <thead><tr><th>Design</th><th>Triangles</th><th>File</th><th>Load</th><th>Frame</th><th>Build</th></tr></thead>
       <tbody id="costRows"></tbody>
     </table></div>
-    <p class="note">Load and frame times come from headless Chromium drawing in software, so they only compare the designs with each other: a real graphics card draws every one of them far faster. Load is the time to receive the file and frame the time to draw one frame, each the median over the three cameras, frames timed with the fight playing; most of today's 0.36 s is the blur and grade over the whole screen. Builds were timed one at a time. Today's arena keeps to the game's budget of 48,000 triangles; every design here is over it.</p>
+    <p class="note">Load and frame times come from headless Chromium drawing in software, so they only compare the designs with each other: a real graphics card draws every one of them far faster. Load is the time to receive the file and frame the time to draw one frame, each the median over the three cameras, frames timed with the fight playing; most of today's 0.36 s is the blur and grade over the whole screen. Builds were timed one at a time. Software timings drift between runs: design 2b was timed later, beside design 2, which came in at 99 ms and 0.48 s in that run, so 2b draws about as fast as 2. Today's arena keeps to the game's budget of 48,000 triangles; every design here is over it.</p>
   </section>
 
   <section class="designs" aria-labelledby="designs-h">
@@ -126,6 +126,9 @@ td:first-child{color:var(--strong);font-weight:600}
     { id: 'mordor-2', name: 'Faceted, fine', short: '2', tris: 235893, mb: 5.2, load: 115, frame: 578, build: 17, shading: 'Flat',
       story: 'Still flat-shaded, but every surface broken into many small planes, like a hand-made diorama. Slabs with chiselled bevels and cracked-off corners, some split in two; branching cracks sunk between charred lips; lava rafts of crust split by glowing seams between banks that step down in shelves; fractured layered spurs with ash drifted against them; broken Orc shields, helms and spears, and stakes with chains.',
       watch: 'Lava is its biggest share (63,000 triangles); thinning the crust rafts is the easiest way to get triangles back.' },
+    { id: 'mordor-2b', name: 'Faceted, fine, refined', short: '2b', tris: 217796, mb: 5.0, load: 103, frame: 466, build: 14, shading: 'Flat',
+      story: 'Design 2 refined: the same finely faceted surfaces, crust rafts and layered spurs, but the floor laid by hand. Slabs of mixed sizes in staggered courses with pale worn bevels that read from the fight camera, framed by a kerb of big stones, beyond which the floor breaks up into the ash. Fewer cracks, running in from the rivers of fire and fading to dark hairlines before the board. The lava banks are broken, slumped ledges of cooled basalt glowing at the waterline. Two Orc gate pillars frame the far corners, one standing and one snapped, and banners of the Red Eye hang on them and on the stakes.',
+      watch: 'About 18,000 triangles lighter than design 2: Mount Doom and Barad-d\u00fbr, which no camera sees, are now plain silhouettes. The Red Eye on the banners is only 15 to 20 pixels across from the fight camera; its red border is what carries.' },
     { id: 'mordor-3', name: 'Sculpted', short: '3', tris: 486764, mb: 14.2, load: 335, frame: 629, build: 24, shading: 'Smooth ground, ash and lava; flat slabs',
       story: 'The first to leave the flat look: rolling, smooth-shaded ash with wind-cut dunes drifting over the floor’s ragged edge, rivers that swell and carry rounded crust plates between smooth lips of cooled rock. The slabs stay crisp and flat with worn, rounded edges; cracks split them and glow from below, kept thin and dim near the board. Eroded columnar spurs, stakes with spiked skulls, bones and broken arms.',
       watch: 'Mixes smooth ground with flat slabs and flat units, which reads as two styles side by side.' },
@@ -137,7 +140,7 @@ td:first-child{color:var(--strong);font-weight:600}
       watch: 'Where two ground colours meet on its fine grid the edge shows little stair-steps up close, and its 3,200 pieces of grit are mostly smaller than a pixel.' },
   ];
   const VIEWS = [['fight', 'Fight'], ['low', 'Low'], ['close', 'Close']];
-  const state = { a: 'now', b: 'mordor-2', view: 'close', cut: 50 };
+  const state = { a: 'mordor-2', b: 'mordor-2b', view: 'fight', cut: 50 };
   const $ = (id) => document.getElementById(id);
   const byId = (id) => LEVELS.find((l) => l.id === id);
   const src = (id, view) => `renders/${id}-${view}.jpg`;

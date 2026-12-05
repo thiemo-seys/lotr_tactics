@@ -19,6 +19,7 @@ than a pebble in the court round the board and bench, nothing above the knee in 
 |---|---|---|---|---|---|
 | `mordor-1.py` | Faceted, refined | 100,000 | 84,436 | 1.8 MB | flat, as today |
 | `mordor-2.py` | Faceted, fine | 250,000 | 235,893 | 5.2 MB | flat |
+| `mordor-2b.py` | Faceted, fine, refined | 250,000 | 217,796 | 5.0 MB | flat |
 | `mordor-3.py` | Sculpted | 500,000 | 486,764 | 14.2 MB | smooth ground, ash and lava; slabs and made things flat |
 | `mordor-4.py` | Detailed | 1,000,000 | 940,830 | 27.3 MB | smooth, edges sharper than 38° kept hard |
 | `mordor-5.py` | Cinematic | 2,000,000 | 1,851,573 | 69.0 MB | smooth, edges sharper than 36° kept hard |
@@ -26,6 +27,25 @@ than a pebble in the court round the board and bench, nothing above the knee in 
 The ceiling is each design's budget, passed to `finish_hd()`. Every design builds the same bytes
 each time. The comparison page (`index.html`) shows them in the viewer, with a wipe between any two,
 and gives each one's load, frame and build time.
+
+## The pick: design 2, refined as 2b
+
+The person picked design 2 and asked for it to be refined. `mordor-2b.py` is the refinement, kept
+beside the original for before and after:
+
+- the floor laid as a pavement: slabs of mixed sizes in staggered courses, great flags spanning two
+  courses, pale worn bevels that read from the fight camera, wear growing away from the board, a
+  kerb of big stones framing it, and broken pieces of the courses in the ash beyond;
+- 11 fissures instead of many, running in from the rivers of fire, their glow following the heat
+  and fading to dark hairlines within 1.5 of a hex or the bench;
+- the lava banks as broken, slumped shelves of cooled basalt that glow at the waterline, with
+  blocks calved off into the fire, instead of long continuous bands;
+- two Orc gate pillars at the far corners, outside the band, one standing and one snapped, and
+  banners of the Red Eye on them and on the stakes;
+- bones and broken gear in a few small scenes and stones in clusters beyond the kerb, instead of
+  scattered evenly;
+- Mount Doom and Barad-dûr cut to plain silhouettes (10,200 triangles to 2,600), since no camera
+  sees them.
 
 ## What it found
 
