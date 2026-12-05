@@ -3,7 +3,7 @@
 // the person's side while their fight plays, and the players list on the right with the person's
 // Gifts under it, as they were in planning while the fight plays (PlayFlow.shownView). A player's
 // row shows their board when clicked. In the compact layout (docs/game-spec.md section 12, Phones and
-// tablets) a trait is its icon and how far it has got, a player their medallion and HP, and the
+// tablets) a trait is its icon and its count, a player their medallion and HP, and the
 // person's Gifts open from a button at the end of the bottom strip.
 
 import { GIFTS, TRAITS, type GiftId, type GiftRecord, type OwnedUnit, type Place, type PlayerView } from '@lotr-tactics/sim';
@@ -13,7 +13,7 @@ import { plural } from '../hud.js';
 import { GIFT_TIER_ICONS, TRAIT_ICONS } from '../icons.js';
 import { playerRows, type PlayerRow } from '../players.js';
 import { giftTip, textTip, traitTip } from '../tips.js';
-import { crestNeeds, forgeEmbers, forgeProgress, traitProgress, traitRows, traitUnits, type TraitRow } from '../traits.js';
+import { TRAIT_COLOURS, crestNeeds, forgeEmbers, forgeProgress, traitRows, traitUnits, type TraitRow } from '../traits.js';
 import { traitBadge } from '../ui/chips.js';
 import { el, icon, rebuild } from '../ui/dom.js';
 import { setTip } from '../ui/tooltip.js';
@@ -55,38 +55,33 @@ export function renderTraits(
 }
 
 function traitRow(row: TraitRow, owner: string | null, heat: number | null): HTMLElement {
-  // A crest with no unit of its trait says what it needs in place of the breakpoints.
-  const steps = row.waiting
-    ? el('span', 'trait-steps trait-needs', crestNeeds(row.trait))
-    : el(
-        'span',
-        'trait-steps',
-        ...row.breakpoints.flatMap((count, i) => [
-          ...(i > 0 ? [el('i', '', '›')] : []),
-          el('b', i === row.level ? 'reached' : count <= row.count ? 'passed' : '', String(count)),
-        ]),
-      );
-  // A crest's +1 shows apart from the units, as a pip in its tier's colour.
+  // A crest's +1 shows beside the count, as a pip in its tier's colour.
   const pip = row.crest === null ? null : el('span', `crest-pip tier-${row.crest.tier}`, icon('brooch'), '+1');
+  // How many count and the next breakpoint, or how many alone once the top one is reached; a crest
+  // with no unit of its trait says what it needs instead.
+  const count = row.waiting
+    ? el('span', 'trait-count', pip)
+    : el('span', 'trait-count', pip, el('b', '', String(row.count)), row.next === null ? null : el('span', 'trait-next', `/${row.next}`));
+  const top = row.level !== null && row.next === null;
   // The forge's heat, on the Dwarf row, set apart from the count.
   const forge = forgeProgress(row.trait, heat);
   const item = el(
     'div',
-    `trait-row ${row.tone === null ? 'inactive' : `tone-${row.tone}`}${row.waiting ? ' waiting' : ''}`,
-    traitBadge(row.trait, row.tone),
-    el('span', 'trait-text', el('span', 'trait-name', row.name), steps),
-    el('span', 'trait-count', row.waiting ? null : String(row.units), pip),
-    // The compact layout's column gives how many count, the crest's +1 among them, or a waiting crest's pip alone.
-    el('span', 'trait-progress', row.waiting ? pip!.cloneNode(true) : traitProgress(row)),
+    `trait-row ${row.level === null ? 'inactive' : 'active'}${top ? ' top' : ''}${row.waiting ? ' waiting' : ''}`,
+    traitBadge(row.trait, row.level !== null),
+    el('span', 'trait-text', el('span', 'trait-name', row.name), row.waiting ? el('span', 'trait-needs', crestNeeds(row.trait)) : null),
+    count,
     forge === null || heat === null
       ? null
       : el('span', 'trait-heat', icon('forge'), el('span', 'heat-text', forge), el('span', 'heat-embers', ...forgeEmbers(heat).map((lit) => el('i', lit ? 'lit' : '')))),
   );
+  item.style.setProperty('--trait', TRAIT_COLOURS[row.trait]);
   item.tabIndex = 0;
   const crest = row.crest === null ? '' : `, ${row.waiting ? 'a crest waiting for one' : 'one of them a crest'}`;
+  const next = row.next === null || row.waiting ? '' : `, next at ${row.next}`;
   item.setAttribute(
     'aria-label',
-    `${row.name}: ${row.count}${crest}${row.level === null ? ', not active' : `, active at ${row.breakpoints[row.level]}`}${forge === null ? '' : `, forge heat ${forge}`}`,
+    `${row.name}: ${row.count}${crest}${row.level === null ? ', not active' : `, active at ${row.breakpoints[row.level]}`}${next}${forge === null ? '' : `, forge heat ${forge}`}`,
   );
   // The rows are rebuilt only when the counts change, so the trait's units are read from the board
   // and bench on screen when hovered: buying or benching a unit changes them without changing a row.

@@ -10,7 +10,7 @@ import { TONGS_NAME } from '../items.js';
 import { ringTier } from '../ring.js';
 import { itemTip, ringTip, tongsTip } from '../tips.js';
 import { tongsCount } from '../tray.js';
-import type { TraitTone } from '../traits.js';
+import { TRAIT_COLOURS } from '../traits.js';
 import { el, icon } from './dom.js';
 import { setTip } from './tooltip.js';
 
@@ -57,9 +57,10 @@ export function tongsChip(count: number, size: ChipSize = 'md', tip = true): HTM
   return chip;
 }
 
-/** A trait's icon on a hexagon, coloured by its tone when active and grey when not. */
-export function traitBadge(trait: TraitId, tone: TraitTone | null, className = ''): HTMLElement {
-  const badge = el('span', `trait-badge ${tone === null ? 'inactive' : `tone-${tone}`}${className === '' ? '' : ` ${className}`}`, icon(TRAIT_ICONS[trait]));
+/** A trait's icon on a hexagon in the trait's own colour while it is active, grey while it isn't. */
+export function traitBadge(trait: TraitId, active: boolean, className = ''): HTMLElement {
+  const badge = el('span', `trait-badge${active ? ' active' : ' inactive'}${className === '' ? '' : ` ${className}`}`, icon(TRAIT_ICONS[trait]));
+  badge.style.setProperty('--trait', TRAIT_COLOURS[trait]);
   badge.setAttribute('aria-hidden', 'true');
   return badge;
 }

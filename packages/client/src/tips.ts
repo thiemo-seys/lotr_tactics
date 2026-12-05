@@ -54,7 +54,7 @@ import { TONGS_NAME, itemInfo, tongsLines } from './items.js';
 import { liveryOf } from './livery.js';
 import { meterRows } from './meter.js';
 import { ringInfo } from './ring.js';
-import { traitInfo, traitRows, type TraitTone, type TraitUnit } from './traits.js';
+import { TRAIT_COLOURS, traitInfo, traitRows, type TraitUnit } from './traits.js';
 import { displayName, isRosterUnit } from './units.js';
 
 /** What a tooltip's header shows next to its title. */
@@ -63,7 +63,7 @@ export type TipIcon =
   | { readonly kind: 'item'; readonly id: ItemId }
   | { readonly kind: 'ring'; readonly corruption: number }
   | { readonly kind: 'tongs' }
-  | { readonly kind: 'trait'; readonly trait: TraitId; readonly tone: TraitTone | null };
+  | { readonly kind: 'trait'; readonly trait: TraitId; readonly active: boolean };
 
 export interface TipLine {
   readonly text: string;
@@ -75,8 +75,10 @@ export interface Tip {
   readonly icon?: TipIcon;
   readonly title: string;
   readonly subtitle?: string;
-  /** A class that colours the card's accent: `cost-N`, a Gift tier, a trait tone or a ring tier. */
+  /** A class that colours the card's accent: `cost-N`, a Gift tier or a ring tier. */
   readonly tone?: string;
+  /** A colour for the card's accent, `#rrggbb`, in place of a tone's: an active trait's own. */
+  readonly accent?: string;
   /** A combined item's two components. */
   readonly recipe?: readonly ComponentId[];
   readonly stats?: readonly string[];
@@ -177,7 +179,7 @@ export function giftBadgeTip(badge: GiftBadge): Tip {
  */
 export function traitTip(
   trait: TraitId,
-  counted?: { readonly count: number; readonly level: number | null; readonly tone: TraitTone | null },
+  counted?: { readonly count: number; readonly level: number | null },
   owner: string | null = null,
   units?: readonly TraitUnit[],
   prey?: { readonly unitId: UnitId; readonly star: Star } | null,
@@ -187,10 +189,10 @@ export function traitTip(
   const hunt =
     prey === undefined ? [] : [{ text: prey === null ? 'Their Nazgûl would find no prey on your board.' : `Their Nazgûl would hunt your ${prey.star}★ ${displayName(prey.unitId)}.` }];
   return {
-    icon: { kind: 'trait', trait, tone: counted?.tone ?? null },
+    icon: { kind: 'trait', trait, active: (counted?.level ?? null) !== null },
     title: info.name,
     subtitle: counted === undefined ? info.kind : `${info.kind} · ${counted.count} on ${owner === null ? 'your' : `${owner}'s`} board`,
-    ...(counted === undefined || counted.tone === null ? {} : { tone: `trait-${counted.tone}` }),
+    ...((counted?.level ?? null) === null ? {} : { accent: TRAIT_COLOURS[trait] }),
     body: [...(info.rule === null ? [] : [{ text: info.rule }]), ...hunt],
     levels: info.levels.map((l, i) => ({ count: l.count, text: l.text, active: counted?.level === i })),
     ...(units === undefined || units.length === 0 ? {} : { units }),
@@ -230,7 +232,8 @@ export interface CardTrait {
   readonly name: string;
   /** How many count towards it: now, or now and after buying, such as "1→2". */
   readonly count: string | null;
-  readonly tone: TraitTone | null;
+  /** Whether the owner's board has it active, when it wears the trait's colour. */
+  readonly active: boolean;
   /** Buying the unit and placing it would make the trait reach a new level. */
   readonly reaches: boolean;
 }
@@ -290,7 +293,7 @@ export function unitTip(id: UnitId, note?: Tip['note'], shopper?: Shopper): Tip 
       trait,
       name: TRAITS[trait].name,
       count: shopper === undefined || to === 0 ? null : to > from ? `${from}→${to}` : String(from),
-      tone: null,
+      active: false,
       reaches: (after?.levels[trait] ?? -1) > (before?.levels[trait] ?? -1),
     };
   });
@@ -343,7 +346,7 @@ export function ownedUnitTip(unit: OwnedUnit, ring: number | null = null, owner?
       ...rosterHead(unit.unitId, unit.star),
       traits: traitsOf(unit.unitId).map((trait) => {
         const row = rows.find((r) => r.trait === trait && !r.waiting);
-        return { trait, name: TRAITS[trait].name, count: row === undefined ? null : String(row.count), tone: row?.tone ?? null, reaches: false };
+        return { trait, name: TRAITS[trait].name, count: row === undefined ? null : String(row.count), active: (row?.level ?? null) !== null, reaches: false };
       }),
       statuses: [],
       ...plannedStats(unit.unitId, stats, base, withItems, gifts, amp),
@@ -464,7 +467,7 @@ export function fighterTip(unit: UnitState, name: string, events: readonly Comba
     unit: {
       ...head,
       name,
-      traits: roster === null ? [] : traitsOf(roster.id).map((trait) => ({ trait, name: TRAITS[trait].name, count: null, tone: null, reaches: false })),
+      traits: roster === null ? [] : traitsOf(roster.id).map((trait) => ({ trait, name: TRAITS[trait].name, count: null, active: false, reaches: false })),
       vitals: { health: Math.ceil(unit.health), maxHealth: Math.round(stats.maxHealth), shield: Math.round(unit.statuses.shield), mana: Math.floor(unit.mana), maxMana: base.maxMana },
       statuses,
       main: [

@@ -110,8 +110,29 @@ function capital(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-/** How a trait's badge looks: by the level reached, gold at the top one, and its own look for a unique trait. */
-export type TraitTone = 'bronze' | 'silver' | 'gold' | 'unique';
+/**
+ * Each trait's own colour, which its badge, its tracker row, its tooltip and the unit cards' trait
+ * tags wear while it is active, whatever level it has reached (docs/game-spec.md section 12, Trait
+ * tracker). Each is light enough for dark ink on it, and no two are alike.
+ */
+export const TRAIT_COLOURS: Readonly<Record<TraitId, string>> = {
+  hobbit: '#ea9a52',
+  elf: '#62d5bf',
+  dwarf: '#6b98f2',
+  gondor: '#b4c6e0',
+  rohan: '#e8c240',
+  istari: '#f2e8cc',
+  orc: '#a8a83c',
+  nazgul: '#9d8bee',
+  ent: '#5fbf68',
+  'dark-lord': '#ec5034',
+  guardian: '#4ebde9',
+  archer: '#bde055',
+  rider: '#d6a77a',
+  burglar: '#f08cc4',
+  captain: '#e85f7c',
+  sorcerer: '#c776ea',
+};
 
 export interface TraitRow {
   readonly trait: TraitId;
@@ -121,7 +142,8 @@ export interface TraitRow {
   readonly breakpoints: readonly number[];
   /** The active level's index into `breakpoints`, or null if the trait isn't active. */
   readonly level: number | null;
-  readonly tone: TraitTone | null;
+  /** The next breakpoint to reach, or null once the top one is reached. */
+  readonly next: number | null;
   /** How many of them are units, without a crest's +1. */
   readonly units: number;
   /** The crest Gift that adds one more, with its tier, or null (docs/game-spec.md section 12, Crests). */
@@ -130,18 +152,20 @@ export interface TraitRow {
   readonly waiting: boolean;
 }
 
-const TONE_RANK: Readonly<Record<TraitTone, number>> = { unique: 3, gold: 2, silver: 1, bronze: 0 };
+/** The next breakpoint above `count`, or null once the top one is reached. */
+export function nextBreakpoint(count: number, breakpoints: readonly number[]): number | null {
+  return breakpoints.find((b) => b > count) ?? null;
+}
 
-function tone(breakpoints: readonly number[], level: number | null): TraitTone | null {
-  if (level === null) return null;
-  if (breakpoints.length === 1) return 'unique';
-  return level === breakpoints.length - 1 ? 'gold' : level === 0 ? 'bronze' : 'silver';
+/** How far up its breakpoints a trait has got, 1 at the top one, -1 while it isn't active. */
+function reach(row: TraitRow): number {
+  return row.level === null ? -1 : (row.level + 1) / row.breakpoints.length;
 }
 
 /**
  * The trait tracker's rows: every trait the board's units count towards, as the sim counts them,
  * with crest Gifts and the Nine's Nazgûl. The board is a player's, or their side in a fight. Active
- * traits come first, highest tone first, then the rest by how many count.
+ * traits come first, the furthest up their breakpoints first, then the rest by how many count.
  */
 export function traitRows(board: readonly (TraitHolder | null)[], gifts: readonly GiftId[]): TraitRow[] {
   const units = board.filter((u) => u !== null);
@@ -157,12 +181,11 @@ export function traitRows(board: readonly (TraitHolder | null)[], gifts: readonl
     const count = counts[trait];
     const { name, breakpoints } = TRAITS[trait];
     // A crest with no unit of its trait counts nothing, but waits in a row of its own.
-    if (count === undefined) return crest === null ? [] : [{ trait, name, count: 0, breakpoints, level: null, tone: null, units: 0, crest, waiting: true }];
+    if (count === undefined) return crest === null ? [] : [{ trait, name, count: 0, breakpoints, level: null, next: breakpoints[0]!, units: 0, crest, waiting: true }];
     const level = levels[trait] ?? null;
-    return [{ trait, name, count, breakpoints, level, tone: tone(breakpoints, level), units: unitCounts[trait] ?? 0, crest, waiting: false }];
+    return [{ trait, name, count, breakpoints, level, next: nextBreakpoint(count, breakpoints), units: unitCounts[trait] ?? 0, crest, waiting: false }];
   });
-  const rank = (row: TraitRow) => (row.tone === null ? -1 : TONE_RANK[row.tone]);
-  return rows.sort((a, b) => rank(b) - rank(a) || b.count - a.count || a.name.localeCompare(b.name));
+  return rows.sort((a, b) => reach(b) - reach(a) || b.count - a.count || a.name.localeCompare(b.name));
 }
 
 /** A unit with a trait, and the copies of it a player owns. */
@@ -244,15 +267,6 @@ export function huntedUnit(
   });
   const prey = preyOf(placed, gifts, stage);
   return prey === null ? null : (owned[prey] ?? null);
-}
-
-/**
- * How a trait stands in the compact layout's tracker, where a row is only its icon and this: how
- * many count and the next breakpoint, such as "3/4", or the top breakpoint once it is reached.
- */
-export function traitProgress(row: Pick<TraitRow, 'count' | 'breakpoints'>): string {
-  const next = row.breakpoints.find((count) => count > row.count) ?? row.breakpoints[row.breakpoints.length - 1]!;
-  return `${row.count}/${next}`;
 }
 
 /** What a crest's waiting row says in place of its breakpoints: the trait's one unit it needs. */

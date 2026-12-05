@@ -24,7 +24,7 @@ function headerIcon(tipIcon: TipIcon): HTMLElement {
     case 'tongs':
       return tongsChip(1, 'lg', false);
     case 'trait':
-      return traitBadge(tipIcon.trait, tipIcon.tone, 'lg');
+      return traitBadge(tipIcon.trait, tipIcon.active, 'lg');
   }
 }
 
@@ -114,20 +114,25 @@ export function tipCard(tip: Tip): Node[] {
 }
 
 /**
- * One of a trait's units: framed by cost with its origin's icon, lit when a copy is on the board,
- * half lit when copies are only on the bench, greyed when none are owned, with a star badge per copy. A
- * unit that is a Nazgûl through a Ring of the Nine shows the ring.
+ * One of a trait's units: its portrait in a frame of its cost's colour, with its cost on a gem, a
+ * star badge per copy owned and its name under it. In full colour when a copy is on the board,
+ * darkened when copies are only on the bench, greyed when none are owned. A unit that is a Nazgûl
+ * through a Ring of the Nine wears the ring.
  */
 function traitUnitTile(unit: TraitUnit): HTMLElement {
   const owned = unit.stars.length > 0;
   return el(
     'div',
     `tip-unit cost-${unit.cost}${unit.onBoard ? ' on-board' : owned ? ' on-bench' : ' missing'}`,
-    icon(TRAIT_ICONS[UNITS[unit.id].origin], 'emblem'),
+    el(
+      'span',
+      'tip-unit-face',
+      portraitOrEmblem(unit.id),
+      el('span', 'tip-unit-cost', String(unit.cost)),
+      owned ? el('span', 'owned', ...unit.stars.map((star) => starBadge(star))) : null,
+      unit.nine ? itemChip('ring-of-the-nine', 'sm', false) : null,
+    ),
     el('span', 'tip-unit-name', unit.name),
-    el('span', 'tip-unit-cost', String(unit.cost)),
-    owned ? el('span', 'owned', ...unit.stars.map((star) => starBadge(star))) : null,
-    unit.nine ? itemChip('ring-of-the-nine', 'sm', false) : null,
   );
 }
 
@@ -144,10 +149,15 @@ function drawnList(drawn: GiftDraw): HTMLElement {
 
 /** A unit's portrait, framed by its cost, or its origin's icon without one. */
 function unitFace(id: UnitId): HTMLElement {
+  return el('span', 'drawn-face', portraitOrEmblem(id));
+}
+
+/** A unit's portrait, which a name beside it says, so it says nothing to a screen reader; or its origin's icon without one. */
+function portraitOrEmblem(id: UnitId): Element {
   const url = portraitUrl(id);
-  if (url === null) return el('span', 'drawn-face', icon(TRAIT_ICONS[UNITS[id].origin]));
+  if (url === null) return icon(TRAIT_ICONS[UNITS[id].origin], 'emblem');
   const image = document.createElement('img');
   image.src = url;
   image.alt = '';
-  return el('span', 'drawn-face', image);
+  return image;
 }
