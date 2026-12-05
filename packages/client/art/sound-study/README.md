@@ -1,8 +1,8 @@
 # Ability-sound study
 
-What abilities could sound like, for every unit of the roster, played over the game's own fight viewer: five rounds of five units, each with five synthesized takes, chosen for abilities that work differently, then a last round of the eleven whose abilities are like ones already chosen, with three takes each, the first built on the pick for the nearest ability so that like abilities sound alike. Fights are silent today (`docs/game-spec.md` section 12, Sound); this study is for choosing a direction before any of it goes into the game.
+The study that chose each unit's ability sound, now in the game (`docs/game-spec.md` section 12, Sound, Ability sounds): what abilities could sound like, for every unit of the roster, played over the game's own fight viewer: five rounds of five units, each with five synthesized takes, chosen for abilities that work differently, then a last round of the eleven whose abilities are like ones already chosen, with three takes each, the first built on the pick for the nearest ability so that like abilities sound alike.
 
-Every take is built only from what the play page's interface sounds already use: the `Tone` of `src/sound.ts` (sine, triangle, square and sawtooth waves and band-passed noise, each with a pitch glide, an attack, a decay and an optional low-pass), so a chosen take can go into the game as data.
+Every take is built only from what the play page's interface sounds already use: the `Tone` of `src/sound.ts` (sine, triangle, square and sawtooth waves and band-passed noise, each with a pitch glide, an attack, a decay and an optional low-pass), so a chosen take goes into the game as data: the chosen takes are in `src/ability-sounds.ts`, and `test/ability-sounds.test.ts` checks they are the same as here and that the game plays each part when this page does. A take changed here is changed there too.
 
 ## Chosen
 

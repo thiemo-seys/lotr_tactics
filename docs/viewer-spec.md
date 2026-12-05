@@ -16,7 +16,7 @@ A browser tool that runs one fight with `packages/sim` and plays it back in 3D. 
 **Out of scope (later)**
 
 - Placing units by drag and drop, the shop and the rest of a round.
-- Sound in fights. The viewer is silent; the play page has sounds for its interface and music (`game-spec.md` section 12, Sound).
+- Sound in fights. The viewer is silent; the play page has sounds for its interface, ability sounds in the person's fight, and music (`game-spec.md` section 12, Sound).
 - Networking. The viewer runs the sim itself, as the game client will (`sim-spec.md` section 14).
 - Phones. The viewer is a desktop tool; the play page is the one that works on phones and tablets (`game-spec.md` section 12, Phones and tablets).
 
