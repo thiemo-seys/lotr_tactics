@@ -39,7 +39,7 @@ import { huntedUnit } from './traits.js';
 import { tipCard } from './ui/tip-card.js';
 import { hoverUnits } from './ui/unit-hover.js';
 import { displayName } from './units.js';
-import { initTooltips, tipShown, updateTip } from './ui/tooltip.js';
+import { initTooltips, setTipKeepClear, tipShown, updateTip } from './ui/tooltip.js';
 import { initTouch, onTouch } from './ui/touch.js';
 import './style.css';
 
@@ -90,6 +90,8 @@ const abilityWatch = new AbilityWatch();
 const scene = new FightScene(view, 'bench', savedArena());
 // The arena round the board, the person's choice at the end of the menu.
 arenaMenu(element('hud-menu-list'), scene);
+// A Captain's card keeps clear of its file, lit while the card shows (viewer-spec.md section 5, The Captain's file).
+setTipKeepClear((_, out) => scene.fileBoxInto(out));
 // A star-up's bell, as its 2★ model swaps in or its 3★ shell cracks off (viewer-spec section 4, Star-up).
 scene.onStarUpBell = (star) => cue(star === 3 ? 'star3' : 'star2');
 // The page's shape: the portrait cover, and the compact layout on a phone in landscape.
@@ -455,8 +457,9 @@ function render(now: number): void {
   show(banner, bannerShown);
   // The board on screen, or the person's side while their fight plays.
   if (!traitsPanel.hidden) {
-    // The forge's heat of the board's player: the one looked at, or the person.
-    const heat = flow.inGame ? (viewed ?? flow.shownView().me).forgeHeat : null;
+    // The forge's heat of the board's player: the one looked at, or the person, as it stood before
+    // the fight until the fight step pays its component.
+    const heat = !flow.inGame ? null : viewed !== null ? viewed.forgeHeat : flow.forgeHeat();
     // On another player's board, whom of the person's their Nazgûl would hunt, worked out when asked.
     const hunt = viewed === null || !flow.canViewBoards ? null : () => huntedUnit(flow.me().board, flow.me().gifts, flow.planningRing(), flow.shownView().stage);
     renderTraits(traitsPanel, viewed ?? flow.trackedTeam(), viewed === null ? null : flow.seatName(viewed.seat), heat, hunt);

@@ -5,7 +5,7 @@
 // slams down and sheds embers, a Draw in steel. The numbers come from PlayFlow.results; this module
 // only draws and animates them.
 
-import { PLAYER, type UnitId } from '@lotr-tactics/sim';
+import { ITEMS, PLAYER, type UnitId } from '@lotr-tactics/sim';
 import type { RoundRecord } from '@lotr-tactics/server';
 import { coinValues, ordinal, type IncomeLine, type IncomeSource, type PlayFlow, type RoundChange, type RoundResults } from '../flow.js';
 import type { Victor } from '../fights.js';
@@ -13,6 +13,7 @@ import { ROUND_ICONS, type IconName } from '../icons.js';
 import { portraitUrl } from '../portraits.js';
 import { cue } from '../sound.js';
 import { textTip } from '../tips.js';
+import { itemChip } from '../ui/chips.js';
 import { el, icon, rebuild, show } from '../ui/dom.js';
 import { setTip } from '../ui/tooltip.js';
 import { displayName, isRosterUnit } from '../units.js';
@@ -113,10 +114,15 @@ function build(r: RoundResults, flow: PlayFlow): { stage: HTMLElement; parts: Pa
     bag = el('span', 'bag', icon('gold'));
     purse = el('span', 'purse-gold', String(gold.from + total));
     gained = el('span', 'purse-gained', `+${total} gold`);
+    // The components the forge of Erebor made, paid with the gold: its anvil, and each component's chip and name.
+    const forged =
+      gold.forged.length === 0
+        ? null
+        : el('div', 'source source-forge', icon('forge'), el('span', 'name', 'Forged'), ...gold.forged.map((id) => el('span', 'forged-item', itemChip(id, 'sm'), ITEMS[id].name)));
     bottom = el(
       'div',
       'result-gold',
-      sources.length === 0 ? el('p', 'result-none', 'No gold this round.') : el('div', 'sources', ...sources),
+      sources.length === 0 ? el('div', 'sources', el('p', 'result-none', 'No gold this round.'), forged) : el('div', 'sources', ...sources, forged),
       el('div', 'purse', bag, el('span', 'purse-text', purse, gained)),
     );
   }

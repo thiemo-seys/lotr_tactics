@@ -427,6 +427,7 @@ export class FxView {
   private readonly sweep: SweepState = { head: 0, dir: 1, speed: 0, strength: 0 };
   private readonly giftRing: GiftRingState = { size: 0, strength: 0 };
   private readonly column: ColumnState = { bottom: 0, width: 1, strength: 0, landing: -1 };
+  private readonly preyRing = { grow: 0, pulse: 0 };
   /** The side drawn as the near one, whose edges are blue (EFFECTS.sides). */
   side: Team = 'A';
   private drawn = false;
@@ -1077,6 +1078,18 @@ export class FxView {
       // Each kind at its own size, so a buffed and slowed unit shows both.
       const size = r.kind === 'buff' ? 0.86 : r.kind === 'slow' ? 0.76 : 0.96;
       this.paintFlat(this.edges, x, GROUND.status, z, size * (0.7 + 0.3 * g), r.colour, 0.8 * g);
+    }
+    // The Nazgûl's prey: its hex lit and outlined in the hunting side's colour, with a ping running out from it.
+    const { prey } = EFFECTS;
+    for (let n = 0; n < fx.preys.length; n++) {
+      const mark = fx.preys[n]!;
+      if (!fx.preyRingInto(this.preyRing, mark, time)) continue;
+      const { grow, pulse } = this.preyRing;
+      const { x, z } = playback.positionInto(this.at, mark.unit, time);
+      const colour = this.sideColour(mark.team);
+      this.flat(this.marks, x, GROUND.mark - 0.002, z, prey.size * (0.8 + 0.2 * grow), 0, colour, prey.fill * grow);
+      this.paintFlat(this.edges, x, GROUND.status + 0.003, z, prey.size * (0.8 + 0.2 * grow), colour, prey.strength * grow);
+      if (pulse >= 0) this.paintFlat(this.edges, x, GROUND.status + 0.004, z, prey.size * (1 + (prey.ping - 1) * easeOut(pulse)), colour, prey.strength * grow * (1 - pulse) ** 1.5);
     }
   }
 

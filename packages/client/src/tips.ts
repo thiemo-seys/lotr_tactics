@@ -5,6 +5,7 @@
 
 import {
   GIFTS,
+  MELEE_TEMPLATES,
   MONSTERS,
   SUMMONS,
   TRAITS,
@@ -181,7 +182,7 @@ export function traitTip(
   units?: readonly TraitUnit[],
   prey?: { readonly unitId: UnitId; readonly star: Star } | null,
 ): Tip {
-  const info = traitInfo(trait);
+  const info = traitInfo(trait, owner);
   // On another player's board with their Nazgûl active: whom of the person's they would hunt.
   const hunt =
     prey === undefined ? [] : [{ text: prey === null ? 'Their Nazgûl would find no prey on your board.' : `Their Nazgûl would hunt your ${prey.star}★ ${displayName(prey.unitId)}.` }];
@@ -300,7 +301,7 @@ export function unitTip(id: UnitId, note?: Tip['note'], shopper?: Shopper): Tip 
       ...rosterHead(id, 1),
       traits,
       statuses: [],
-      ...plannedStats(stats, stats, stats, NO_PARTS, null),
+      ...plannedStats(id, stats, stats, stats, NO_PARTS, null),
       items: [],
       ring: null,
       ability: { name: def.ability.name, mana: manaOf(stats), lines: abilityParts(def.ability, casterOf(id, 1, stats.abilityPower)) },
@@ -345,7 +346,7 @@ export function ownedUnitTip(unit: OwnedUnit, ring: number | null = null, owner?
         return { trait, name: TRAITS[trait].name, count: row === undefined ? null : String(row.count), tone: row?.tone ?? null, reaches: false };
       }),
       statuses: [],
-      ...plannedStats(stats, base, withItems, gifts, amp),
+      ...plannedStats(unit.unitId, stats, base, withItems, gifts, amp),
       items: unit.items,
       ring,
       ability: { name: def.ability.name, mana: manaOf(base), lines: abilityParts(def.ability, casterOf(unit.unitId, unit.star, stats.abilityPower)) },
@@ -470,7 +471,7 @@ export function fighterTip(unit: UnitState, name: string, events: readonly Comba
         stat('Attack', stats.attackDamage, start.attackDamage, 0, parts.attackDamage),
         stat('Atk speed', stats.attackSpeed, start.attackSpeed, 2, parts.attackSpeed),
         stat('Ability pw.', stats.abilityPower, start.abilityPower, 0, parts.abilityPower),
-        range(stats.range),
+        range(stats.range, roster !== null ? MELEE_TEMPLATES.has(roster.template) : stats.range <= 1),
       ],
       more: [...moreStats(stats, start, false, parts), ...ampStat(amp)],
       items: unit.items,
@@ -512,13 +513,14 @@ function manaOf(base: BaseStats): CardAbility['mana'] {
  * with the amp. `stats` are all it has, with Gifts; a stat `withItems` raises over `base` is marked,
  * and the Gifts' part of each (`gifts`) shows after it.
  */
-function plannedStats(stats: Stats, base: Stats, withItems: Stats, gifts: GiftParts, amp: StandingAmp | null): Pick<UnitCard, 'main' | 'more'> {
+function plannedStats(id: UnitId, stats: Stats, base: Stats, withItems: Stats, gifts: GiftParts, amp: StandingAmp | null): Pick<UnitCard, 'main' | 'more'> {
+  const melee = MELEE_TEMPLATES.has(UNITS[id].template);
   return {
     main: [
       stat('Health', stats.maxHealth, base.maxHealth, 0, gifts.maxHealth, withItems.maxHealth),
       stat('Attack', stats.attackDamage, base.attackDamage, 0, gifts.attackDamage, withItems.attackDamage),
       stat('Atk speed', stats.attackSpeed, base.attackSpeed, 2, gifts.attackSpeed, withItems.attackSpeed),
-      range(stats.range),
+      range(stats.range, melee),
     ],
     more: [...moreStats(stats, base, true, gifts, withItems), ...(amp === null ? [] : ampStat(amp))],
   };
@@ -570,8 +572,10 @@ function stat(label: string, value: number, before: number, digits = 0, gift?: G
   };
 }
 
-function range(hexes: number): CardStat {
-  return { label: 'Range', value: hexes <= 1 ? 'Melee' : String(hexes), change: null };
+/** Its range: "Melee" for a melee unit, with its Range under it for long melee, such as Éomer's 2; else its Range in hexes. */
+function range(hexes: number, melee: boolean): CardStat {
+  if (!melee) return { label: 'Range', value: String(hexes), change: null };
+  return { label: hexes <= 1 ? 'Range' : `Range ${hexes}`, value: 'Melee', change: null };
 }
 
 /**

@@ -3182,17 +3182,35 @@ button.timer {
   color: #b9dc8c;
 }
 
-/* The Nazgûl's mark over their prey (viewer-spec.md section 5, The prey), in the hunting side's colour:
-   blue for the near side, red for the far one. */
-.unit-label .prey {
+/* The Nazgûl's mark on their prey (viewer-spec.md section 5, The prey), in the hunting side's colour,
+   blue for the near side and red for the far one: beside the medallion, level with the health bar, so
+   it shows wherever the bar does, and the bar's frame ringed in that colour, so the mark goes with its
+   own unit where labels crowd. fx.ts outlines the prey's hex on the ground too. */
+.unit-label.hunted-A,
+.unit-label.hunted-B {
   --hunt: #4a90d9;
+}
 
+.unit-label.hunted-B {
+  --hunt: #e0503e;
+}
+
+/* Over the labels round it, which CSS2DRenderer stacks by distance, so the mark is never under another's bar. */
+.unit-label:is(.hunted-A, .hunted-B) {
+  z-index: 100000 !important;
+}
+
+.unit-label .prey {
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  z-index: 2;
   display: flex;
-  order: -2;
   align-items: center;
   justify-content: center;
   width: 22px;
   height: 22px;
+  margin: -11px 2px 0 0;
   color: var(--hunt);
   background: radial-gradient(circle, rgba(7, 9, 13, 0.95) 55%, rgba(7, 9, 13, 0.7));
   border: 2px solid var(--hunt);
@@ -3203,14 +3221,17 @@ button.timer {
   animation: prey-pulse 1.6s ease-in-out infinite;
 }
 
-.unit-label .prey.hunted-B {
-  --hunt: #e0503e;
-}
-
 .unit-label .prey .icon {
   width: 15px;
   height: 15px;
   stroke-width: 2.2;
+}
+
+.unit-label:is(.hunted-A, .hunted-B) .frame {
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.85),
+    0 0 0 2.5px var(--hunt),
+    0 0 9px 2px var(--hunt);
 }
 
 @keyframes prey-pulse {
@@ -4054,6 +4075,11 @@ body.play #traits {
 .trait-heat .icon {
   width: 13px;
   height: 13px;
+}
+
+/* The embers stand in for the numbers in the compact layout only. */
+.trait-heat .heat-embers {
+  display: none;
 }
 
 /* A player's row: a medallion with their crest, ringed by their HP, over a plate with their name,
@@ -6119,6 +6145,20 @@ body.play #result.outcome-defeat .outcome.landed::after {
   --source: var(--success);
 }
 
+/* The components the forge of Erebor made, in forge orange, each its chip and name. */
+.source-forge {
+  --source: #f0a35a;
+}
+
+.forged-item {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+}
+
 .source-winStreak {
   --source: var(--warning);
 }
@@ -7873,29 +7913,59 @@ body.play.compact .trait-row.inactive .trait-progress {
   color: var(--text-muted);
 }
 
-/* The forge's heat, as a small tag on the Dwarf row's corner. */
+/* The forge's heat, on a line of its own under the count: the anvil and an ember for each heat a
+   component takes, the heat there is lit, so it reads as the forge's rather than a second count. */
+body.play.compact .trait-row:has(.trait-heat) {
+  grid-template-rows: auto auto;
+  row-gap: 4px;
+  align-content: center;
+}
+
+body.play.compact .trait-row:has(.trait-heat) .trait-badge {
+  grid-row: 1 / span 2;
+}
+
 body.play.compact .trait-heat {
-  position: absolute;
-  right: -3px;
-  bottom: -3px;
-  gap: 1px;
+  grid-row: 2;
+  grid-column: 2;
+  gap: 3px;
+  justify-self: center;
   margin: 0;
-  padding: 1px 3px;
-  font-size: 9.5px;
-  background: rgba(20, 11, 5, 0.92);
-  border: 1px solid #8a5a2c;
-  border-radius: 6px;
 }
 
 body.play.compact .trait-heat .icon {
-  width: 10px;
-  height: 10px;
+  width: 13px;
+  height: 13px;
 }
 
+body.play.compact .trait-heat .heat-text {
+  display: none;
+}
+
+body.play.compact .trait-heat .heat-embers {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.heat-embers i {
+  width: 6px;
+  height: 6px;
+  background: rgba(20, 11, 5, 0.9);
+  border: 1px solid #8a5a2c;
+  border-radius: 50%;
+}
+
+.heat-embers i.lit {
+  background: radial-gradient(circle at 40% 35%, #ffd08a, #f0a35a 60%, #c4621e);
+  border-color: #f0a35a;
+  box-shadow: 0 0 4px rgba(240, 163, 90, 0.8);
+}
+
+/* The items' tray gives up its room before the traits do, down to a row of chips, and scrolls. */
 body.play.compact .tray {
-  flex: 0 1 auto;
+  flex: 0 1000 auto;
   width: auto;
-  min-height: 0;
+  min-height: min(calc(var(--c-chip) + 8px), 40%);
   padding: 4px;
 }
 
@@ -8821,6 +8891,11 @@ body.play.compact .source {
   padding: 3px 10px 3px 7px;
 }
 
+/* The forge's components by its anvil alone, as on the trait tracker, so the gold's row stays short. */
+body.play.compact .source-forge .name {
+  display: none;
+}
+
 body.play.compact .purse .bag {
   width: 34px;
   height: 34px;
@@ -8971,14 +9046,115 @@ body.play.compact .tip-card {
   overflow-y: auto;
 }
 
-/* A unit's card: a shorter banner and tighter body, so it fits the shortest screen without scrolling. */
+/* A unit's card: a shorter banner and a tighter body, with the stats' labels on one line and the
+   ability's name beside its star tabs, its mana under them, so every unit's card before a fight fits
+   the shortest screen without scrolling. Three traits show as their icons and counts, so they fit
+   on one line under the name; the shop's narrow cards and the trait tracker show them so too. */
 body.play.compact .uc-banner {
-  height: 84px;
+  height: 72px;
+}
+
+body.play.compact .uc-titles {
+  top: 7px;
+  left: 10px;
+  gap: 1px;
+}
+
+body.play.compact .uc-name {
+  font-size: 18px;
+}
+
+body.play.compact .uc-gem {
+  top: 7px;
+  right: 7px;
+  width: 26px;
+  height: 30px;
+}
+
+body.play.compact .uc-traits {
+  bottom: 6px;
+  left: 9px;
+  gap: 4px;
+}
+
+body.play.compact .uc-trait {
+  padding: 2px 7px 2px 5px;
+}
+
+body.play.compact .uc-traits:has(> .uc-trait:nth-child(3)) .uc-trait-name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
 }
 
 body.play.compact .uc-body {
-  gap: 6px;
-  padding: 6px 10px 9px;
+  gap: 5px;
+  padding: 5px 10px 8px;
+}
+
+body.play.compact .uc-main {
+  grid-template-columns: repeat(4, auto);
+  justify-content: space-between;
+}
+
+body.play.compact .uc-stat b {
+  font-size: 15px;
+}
+
+body.play.compact .uc-stat span {
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+body.play.compact .uc-more {
+  padding: 3px 6px;
+}
+
+body.play.compact .uc-items {
+  gap: 4px;
+}
+
+body.play.compact .uc-item {
+  flex: 1 1 auto;
+  gap: 4px;
+  padding: 2px 6px 2px 2px;
+}
+
+body.play.compact .uc-ability {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 8px;
+  align-items: center;
+}
+
+body.play.compact .uc-ability-head {
+  display: contents;
+}
+
+body.play.compact .uc-ability-name {
+  grid-area: 1 / 1;
+}
+
+body.play.compact .uc-star-tabs {
+  grid-area: 1 / 2;
+}
+
+body.play.compact .uc-ability-mana {
+  grid-area: 2 / 1;
+}
+
+body.play.compact .uc-ability-mana-text {
+  grid-area: 2 / 2;
+  justify-self: end;
+}
+
+body.play.compact .uc-ability-text {
+  grid-column: 1 / -1;
+  font-size: 12px;
+  line-height: 1.38;
 }
 
 /* ---------------------------------------------------------------- Gifts made clear (game-spec section 12, Gifts; viewer-spec sections 4, 5 and 8) */

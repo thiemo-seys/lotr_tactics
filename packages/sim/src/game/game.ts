@@ -131,6 +131,8 @@ export interface RoundReport {
   readonly eliminated: readonly number[];
   /** The place each seat in `eliminated` finishes in, in the same order. */
   readonly places: readonly number[];
+  /** The components the forge of Erebor made, in seat order, for players it made any; paid with the gold. */
+  readonly forged: readonly { readonly seat: number; readonly items: readonly ItemId[] }[];
 }
 
 export interface Game {
@@ -498,11 +500,15 @@ class GameImpl implements Game, GameState {
       }
     }
     // The forge of Erebor's components, after every player's loot, in seat order.
+    const forged: { seat: number; items: ItemId[] }[] = [];
     for (const player of living.filter((p) => !p.eliminated)) {
+      const items: ItemId[] = [];
       while (player.forgeHeat >= FORGE.heatPerComponent) {
         player.forgeHeat -= FORGE.heatPerComponent;
-        this.earnings(player).items.push(COMPONENTS[randomInt(this.rng, COMPONENTS.length)]!);
+        items.push(COMPONENTS[randomInt(this.rng, COMPONENTS.length)]!);
       }
+      this.earnings(player).items.push(...items);
+      if (items.length > 0) forged.push({ seat: player.seat, items });
     }
     for (const player of living.filter((p) => !p.eliminated)) this.earnings(player).rings += player.ringGold();
     this.ring.afterFights(fights, (seat) => this.players[seat]!.firstOnBoard('gollum')?.id ?? null);
@@ -530,6 +536,7 @@ class GameImpl implements Game, GameState {
         .sort((a, b) => a.seat - b.seat),
       eliminated: this.knockedOut.map((p) => p.seat),
       places: this.knockedOut.map((_, i) => left + 1 + i),
+      forged,
     };
   }
 

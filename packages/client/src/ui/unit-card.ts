@@ -47,7 +47,7 @@ function banner(card: UnitCard): HTMLElement {
               'span',
               `uc-trait${t.tone === null ? '' : ` tone-${t.tone}`}${t.reaches ? ' reaches' : ''}`,
               icon(TRAIT_ICONS[t.trait]),
-              TRAITS[t.trait].name,
+              el('span', 'uc-trait-name', TRAITS[t.trait].name),
               t.count === null ? null : el('span', 'uc-count', t.count),
             ),
           ),

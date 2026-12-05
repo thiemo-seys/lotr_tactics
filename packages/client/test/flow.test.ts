@@ -3,7 +3,7 @@ import { simulateCombat, type CombatEvent, type PlayerView, type Team } from '@l
 import { describe, expect, it } from 'vitest';
 import { LocalConnection } from '../src/connection.js';
 import { yourFight, yourTeam } from '../src/fights.js';
-import { PlayFlow, coinValues, ordinal, outcomeText, roundChange, standings, type FlowHooks, type RoundChange } from '../src/flow.js';
+import { PlayFlow, coinValues, forgedFor, ordinal, outcomeText, roundChange, standings, type FlowHooks, type RoundChange } from '../src/flow.js';
 import { traitRows } from '../src/traits.js';
 
 /** A host whose clock only moves when the test moves it. */
@@ -57,6 +57,29 @@ describe('the play flow', () => {
     expect(calls.menus).toEqual(['', 'You joined this game from somewhere else.', 'That lobby is full.']);
   });
 
+  it("shows the forge's heat as it stood in planning through the fight step, until the step pays its component", async () => {
+    const host = fakeHost();
+    let view: MatchView | null = null;
+    const connection = new LocalConnection(5, { message: (m) => (m.type === 'state' ? (view = m.state) : undefined), closed: () => {} }, { host, autoUpdate: false });
+    await flush();
+    connection.close();
+    const base = view!;
+    const at = (kind: 'planning' | 'fight', round: number, heat: number): MatchView => ({ ...base, round, step: { ...base.step, kind }, me: { ...base.me, forgeHeat: heat } });
+    const { flow } = recorded();
+    flow.receive({ type: 'joined', code: 'ABCDE', seat: 0, token: 't' }, 0);
+    flow.receive({ type: 'state', state: at('planning', 2, 3) }, 0);
+    expect(flow.forgeHeat()).toBe(3);
+    // The fight step's view has the forge's heat raised and spent, and its component held back.
+    flow.receive({ type: 'state', state: at('fight', 2, 0) }, 0);
+    expect(flow.forgeHeat()).toBe(3);
+    // The next round's planning has it paid.
+    flow.receive({ type: 'state', state: at('planning', 3, 0) }, 0);
+    expect(flow.forgeHeat()).toBe(0);
+    // A fight step whose planning the page didn't see shows the latest.
+    flow.receive({ type: 'state', state: at('fight', 4, 1) }, 0);
+    expect(flow.forgeHeat()).toBe(1);
+  });
+
   it('sends only picks in a Council, and nothing outside the game', () => {
     const { flow, calls } = recorded();
     flow.act({ type: 'reroll' });
@@ -80,7 +103,7 @@ describe('the play flow', () => {
       input: { seed: 1, stage: 2, teams: { A: [], B: [] } },
       result: { outcome: 'A', survivors: { A: [], B: [] }, finalTick: 0 },
     });
-    const round: RoundRecord = { stage: 2, round: 1, fights: [fight('pvp', 1, 2), fight('ghost', 3, 0)], damage: [], gold: [], eliminated: [], places: [] };
+    const round: RoundRecord = { stage: 2, round: 1, fights: [fight('pvp', 1, 2), fight('ghost', 3, 0)], damage: [], gold: [], eliminated: [], places: [], forged: [] };
     flow.receive({ type: 'round', round }, 5000);
     expect(flow.show).toEqual({ kind: 'results', round, until: 5000 + TIMERS.results * 1000 });
     expect(calls.fights).toEqual([]);
@@ -241,6 +264,7 @@ describe("while the person's fight plays", () => {
     gold: [],
     eliminated: [],
     places: [],
+    forged: [],
   });
 
   it('show the HUD and players list from the planning it was fought from, then the latest once it ends', () => {
@@ -417,6 +441,7 @@ describe('round results', () => {
       gold: [],
       eliminated: [2, 4],
       places: [7, 8],
+      forged: [],
     };
     const results = flow.results(round, false);
     expect(results).toMatchObject({ stage: 3, round: 2, type: 'pvp', outcome: 'Defeat', taken: 6, knockedOut: null, waiting: false });
@@ -426,7 +451,7 @@ describe('round results', () => {
   });
 
   it('say when there was no fight of yours, and wait only while you are in', () => {
-    const round: RoundRecord = { stage: 3, round: 2, fights: [fight(2, 3, 'draw')], damage: [], gold: [], eliminated: [], places: [] };
+    const round: RoundRecord = { stage: 3, round: 2, fights: [fight(2, 3, 'draw')], damage: [], gold: [], eliminated: [], places: [], forged: [] };
     expect(inGame([null, null, null, null]).results(round, true)).toMatchObject({ outcome: 'No fight', taken: 0, knockedOut: null, waiting: true, victor: null });
     expect(inGame([null, 4, null, null], 4).results(round, true).waiting).toBe(false);
     expect(inGame([null, null, null, null]).results({ ...round, fights: [fight(1, 3, 'draw')] }, false)).toMatchObject({ outcome: 'Draw', victor: null });
@@ -507,7 +532,7 @@ describe("other players' boards", () => {
 
     // The round's fights bring the person's own board back for the next step.
     flow.viewBoard(2);
-    const round: RoundRecord = { stage: 2, round: 1, fights: [], damage: [], gold: [], eliminated: [], places: [] };
+    const round: RoundRecord = { stage: 2, round: 1, fights: [], damage: [], gold: [], eliminated: [], places: [], forged: [] };
     flow.receive({ type: 'round', round }, 0);
     expect([flow.canViewBoards, flow.viewed()]).toEqual([false, null]);
     flow.show = { kind: 'planning' };
@@ -681,6 +706,7 @@ describe('what a round does to the person', () => {
     gold: [{ seat: 1, win: 0, streak: 1, loot: 0, rings: 0 }],
     eliminated: [],
     places: [],
+    forged: [],
     ...changes,
   });
   const amounts = (change: RoundChange) => change.gold!.lines.map((l) => [l.source, l.amount]);
@@ -740,6 +766,16 @@ describe('what a round does to the person', () => {
       ['base', 5],
     ]);
     expect(roundChange(plain, me({ gold: 91, gifts: ['treasure-of-erebor'] }), true, true).gold!.from).toBe(79);
+  });
+
+  it('names the components the forge of Erebor made the person, from the round’s report, with the gold', () => {
+    expect(roundChange(round(), me(), false, true).gold!.forged).toEqual([]);
+    const forged = round({ forged: [{ seat: 0, items: ['bow'] }, { seat: 1, items: ['blade'] }] });
+    expect(forgedFor(forged, 1)).toEqual(['blade']);
+    expect(forgedFor(forged, 2)).toEqual([]);
+    expect(roundChange(forged, me(), false, true).gold!.forged).toEqual(['blade']);
+    // It changes nothing in the gold.
+    expect(roundChange(forged, me(), false, true).gold!.lines).toEqual(roundChange(round(), me(), false, true).gold!.lines);
   });
 
   it('has no gold for a person who is out, and HP no lower than 0', () => {

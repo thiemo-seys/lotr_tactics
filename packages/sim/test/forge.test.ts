@@ -123,13 +123,15 @@ describe('the forge of Erebor: components', () => {
     const game = gameAt(37, 2, 2, 1);
     board(game, 0, ['gimli', 'balin']);
     setHeat(game, 0, 3);
-    game.fight();
+    const report = game.fight();
     expect(heatOf(game, 0)).toBe(0);
     expect(playerOf(game, 0).items).toEqual([]);
     game.advance();
     const items = playerOf(game, 0).items;
     expect(items).toHaveLength(1);
     expect(COMPONENTS).toContain(items[0]);
+    // The round's report names it, for the player alone.
+    expect(report.forged).toEqual([{ seat: 0, items }]);
   });
 
   it.each([
@@ -157,22 +159,26 @@ describe('the forge of Erebor: components', () => {
         board(game, seat, forging.includes(seat) ? ['gimli', 'balin'] : ['legolas']);
         if (forging.includes(seat)) setHeat(game, seat, 3);
       }
-      game.fight();
+      const { forged } = game.fight();
       game.advance();
-      return [0, 1].map((seat) => [...playerOf(game, seat).items]);
+      return { forged, items: [0, 1].map((seat) => [...playerOf(game, seat).items]) };
     };
     const none = play([]);
     const both = play([0, 1]);
     const second = play([1]);
-    for (const items of none) expect(items).toHaveLength(1);
+    // The report names only what the forge made, in seat order.
+    expect(none.forged).toEqual([]);
+    expect(both.forged).toEqual([0, 1].map((seat) => ({ seat, items: [both.items[seat]![1]] })));
+    expect(second.forged).toEqual([{ seat: 1, items: [second.items[1]![1]] }]);
+    for (const items of none.items) expect(items).toHaveLength(1);
     // The loot is drawn first, so it is the same whoever forges.
     for (const seat of [0, 1]) {
-      expect(both[seat]![0]).toBe(none[seat]![0]);
-      expect(second[seat]![0]).toBe(none[seat]![0]);
+      expect(both.items[seat]![0]).toBe(none.items[seat]![0]);
+      expect(second.items[seat]![0]).toBe(none.items[seat]![0]);
     }
-    expect(both.map((items) => items.length)).toEqual([2, 2]);
-    expect(second.map((items) => items.length)).toEqual([1, 2]);
-    expect(second[1]![1]).toBe(both[0]![1]);
+    expect(both.items.map((items) => items.length)).toEqual([2, 2]);
+    expect(second.items.map((items) => items.length)).toEqual([1, 2]);
+    expect(second.items[1]![1]).toBe(both.items[0]![1]);
   });
 
   it('draws nothing for a player the round knocks out', () => {

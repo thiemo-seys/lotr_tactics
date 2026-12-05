@@ -1055,6 +1055,34 @@ describe('slice A1 marks', () => {
     expect(fx.preys).toEqual([]);
   });
 
+  it('grows the prey’s ring on the ground in from its prey event, pinging out from it, with no ping under reduced motion', () => {
+    const { p, fx } = rohirrim();
+    stepTo(p, fx, 1);
+    const mark = fx.preys[0]!;
+    const ring = { grow: 0, pulse: 0 };
+    expect(fx.preyRingInto(ring, mark, 0)).toBe(true);
+    expect(ring).toEqual({ grow: 0, pulse: 0 });
+    const grown = EFFECTS.prey.grow * TICKS_PER_SECOND;
+    fx.preyRingInto(ring, mark, grown / 2);
+    expect(ring.grow).toBeGreaterThan(0);
+    expect(ring.grow).toBeLessThan(1);
+    fx.preyRingInto(ring, mark, grown);
+    expect(ring.grow).toBeCloseTo(1);
+    // A ping runs out `pulse` times a second, starting again each time.
+    const ping = TICKS_PER_SECOND / EFFECTS.prey.pulse;
+    fx.preyRingInto(ring, mark, ping / 4);
+    expect(ring.pulse).toBeCloseTo(0.25);
+    fx.preyRingInto(ring, mark, ping * 1.5);
+    expect(ring.pulse).toBeCloseTo(0.5);
+    fx.still = true;
+    fx.preyRingInto(ring, mark, ping / 4);
+    expect(ring.pulse).toBe(-1);
+    fx.still = false;
+    // Gone once the prey dies, with the mark.
+    stepTo(p, fx, 293);
+    expect(fx.preyRingInto(ring, mark, 293)).toBe(false);
+  });
+
   it('flares gold at a Hobbit’s head as it shrugs off a stun, and puts out one of its pips', () => {
     const { p, fx } = rohirrim();
     stepTo(p, fx, 1);

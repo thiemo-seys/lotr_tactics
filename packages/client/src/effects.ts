@@ -659,6 +659,20 @@ export class Effects {
     return 1 - smooth((time - ribbon.arrive) / Math.max(1e-6, ribbon.end - ribbon.arrive));
   }
 
+  /**
+   * The prey's ring on the ground under it (section 5, The prey) at `time`: `grow`, from 0 at its
+   * `prey` event to 1 over `EFFECTS.prey.grow` seconds, and `pulse`, how far through the ping that
+   * runs out from the ring `EFFECTS.prey.pulse` times a second, from 0 to 1; under reduced motion,
+   * no ping (-1). False if the mark isn't live then.
+   */
+  preyRingInto(out: { grow: number; pulse: number }, prey: PreyMark, time = this.playback.time): boolean {
+    if (time < prey.start || time >= prey.end) return false;
+    const age = time - prey.start;
+    out.grow = easeOut(age / ticks(EFFECTS.prey.grow));
+    out.pulse = this.still ? -1 : ((age / T) * EFFECTS.prey.pulse) % 1;
+    return true;
+  }
+
   /** The team hunting a unit as its prey at `time`, or null if it isn't one (section 5, The prey). */
   preyHunter(unit: number, time = this.playback.time): Team | null {
     for (let i = 0; i < this.preys.length; i++) {

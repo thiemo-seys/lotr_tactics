@@ -5,16 +5,16 @@
 // (docs/game-spec.md section 12, Phones and tablets), a long press shows the tip of what is under
 // the finger, and a tap does on something without a tap of its own, such as a trait or an item, or
 // a unit in the 3D view; the card then stays until the next tap, which only closes it. In the
-// compact layout the card goes beside what it describes, at most half the page wide.
+// compact layout the card goes beside what it describes, at most half the page wide. A card keeps
+// clear of what the page lights for its element, such as a Captain's file (tip-place.ts).
 
+import { placeTip, type Box } from '../tip-place.js';
 import type { Tip } from '../tips.js';
 import { onTouch, type Press } from './touch.js';
 
 type Source = Tip | (() => Tip | null);
 
 const sources = new WeakMap<Element, Source>();
-/** Space kept between the card and the element, and the edges of the window. */
-const GAP = 8;
 
 let card: HTMLElement | null = null;
 let render: (tip: Tip) => Node[] = () => [];
@@ -30,7 +30,11 @@ const live = new WeakSet<Element>();
 let shownKey = '';
 let frame = 0;
 /** Where the element was when the card was last placed, so a still element costs no layout. */
-const last = { left: NaN, top: NaN, width: NaN, height: NaN };
+const last = { left: NaN, top: NaN, width: NaN, height: NaN, avoiding: false };
+/** What the page lights for an element whose card shows, which the card keeps clear of, such as a Captain's file. */
+let keepClear: ((element: Element, out: Box) => boolean) | null = null;
+const clear: Box = { left: 0, top: 0, right: 0, bottom: 0 };
+const lastClear: Box = { left: 0, top: 0, right: 0, bottom: 0 };
 /** Whether the card was opened by touch, and stays until the next tap. */
 let pinned = false;
 /** Whether the touch under way started while a pinned card showed, so its tap only closes it. */
@@ -118,6 +122,14 @@ export function initTooltips(draw: (tip: Tip) => Node[]): void {
     },
     { capture: true, passive: true },
   );
+}
+
+/**
+ * Gives what a card keeps clear of: for the element whose card shows, the box on screen the page
+ * lights for it, written into `out`, or false if none, such as a Captain's file (tip-place.ts).
+ */
+export function setTipKeepClear(find: (element: Element, out: Box) => boolean): void {
+  keepClear = find;
 }
 
 /** Gives the tips that a touch in the 3D view shows, from where it is and the element under it. */
@@ -260,28 +272,23 @@ function open(element: Element, byTouch = false): void {
   place(element, card);
 }
 
-/**
- * Above the element if it fits, otherwise below, and always inside the window. In the compact layout,
- * beside it instead: to its right if it fits, otherwise to its left, level with its middle.
- */
+/** Where the card goes: tip-place.ts, keeping clear of what the page lights for the element, if anything. */
 function place(element: Element, tip: HTMLElement): void {
   const rect = element.getBoundingClientRect();
-  if (rect.left === last.left && rect.top === last.top && rect.width === last.width && rect.height === last.height) return;
+  const avoiding = keepClear !== null && keepClear(element, clear);
+  const same = avoiding ? last.avoiding && sameBox(clear, lastClear) : !last.avoiding;
+  if (same && rect.left === last.left && rect.top === last.top && rect.width === last.width && rect.height === last.height) return;
   last.left = rect.left;
   last.top = rect.top;
   last.width = rect.width;
   last.height = rect.height;
+  last.avoiding = avoiding;
+  Object.assign(lastClear, clear);
   const { width, height } = tip.getBoundingClientRect();
-  if (document.body.classList.contains('compact')) {
-    const right = rect.right + GAP;
-    const beside = right + width <= window.innerWidth - GAP ? right : rect.left - GAP - width >= GAP ? rect.left - GAP - width : Math.max(GAP, window.innerWidth - width - GAP);
-    const level = Math.max(GAP, Math.min(window.innerHeight - height - GAP, rect.top + rect.height / 2 - height / 2));
-    tip.style.transform = `translate(${Math.round(beside)}px, ${Math.round(level)}px)`;
-    return;
-  }
-  const left = Math.max(GAP, Math.min(window.innerWidth - width - GAP, rect.left + rect.width / 2 - width / 2));
-  const above = rect.top - height - GAP;
-  const below = rect.bottom + GAP;
-  const top = above >= GAP ? above : below + height <= window.innerHeight - GAP ? below : Math.max(GAP, window.innerHeight - height - GAP);
-  tip.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px)`;
+  const at = placeTip(rect, { width, height }, { width: window.innerWidth, height: window.innerHeight }, document.body.classList.contains('compact'), avoiding ? clear : null);
+  tip.style.transform = `translate(${Math.round(at.left)}px, ${Math.round(at.top)}px)`;
+}
+
+function sameBox(a: Box, b: Box): boolean {
+  return a.left === b.left && a.top === b.top && a.right === b.right && a.bottom === b.bottom;
 }
