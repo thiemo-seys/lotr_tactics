@@ -6,7 +6,7 @@ All numbers here are *(placeholder)*, written as `design.md` writes them: abilit
 
 ## Status
 
-- [ ] The traits are rethought one by one with the user (Traits still to rethink): Hobbit (stout hearts), Rider (the flank charge), Sage (feeding the carry), Nazgûl (Hunters of the Ring), Captain (its file), Isengard (the breeding pits), Istari (growing power) and Dwarf (the forge of Erebor) are settled; Rohan is next.
+- [x] The traits are rethought one by one with the user (Traits still to rethink): Hobbit (stout hearts), Rider (the flank charge), Sage (feeding the carry), Nazgûl (Hunters of the Ring), Captain (its file), Isengard (the breeding pits), Istari (growing power), Dwarf (the forge of Erebor) and Rohan (the tide of battle).
 - [ ] The user answers the open questions at the end; those on Captain, Sage, stout hearts and the flank charge are settled.
 - [ ] Slice A: the existing 36 units, with no new models: templates and ranges, the trait rewrites that need no new units, cost moves, changed abilities and the building blocks they need.
 - [ ] Slice B: the evil side: Isengard and Mordor, the Sage class, and Gríma, Shagrat, the Mouth of Sauron and the Olog-hai.
@@ -45,7 +45,7 @@ Each problem the review found, and how the plan answers it.
 | Elf | 5 | 2/4 | Elves gain +20% / +45% Attack Speed, plus 20% Dodge at 4 | Unchanged effect; members change |
 | Dwarf | 4 | 2/3 | Dwarves gain +30 / +60 Armor. **The forge of Erebor:** each round your fight starts with Dwarves active, the forge gains 1 / 2 heat, which you keep for the rest of the game; every 4 heat, it makes you a random item component | **Changed:** the forge replaces the damage against Large; a 4th member |
 | Gondor | 4 | 2/3 | All front-row allies gain +20 / +40 Armor and Magic Resist | **Changed:** breakpoints 2/4 become 2/3 |
-| Rohan | 5 | 2/4 | Each time a Rohan unit falls, the other Rohan units gain +10% / +25% Attack Speed (stacks) | Unchanged |
+| Rohan | 5 | 2/4 | **The tide of battle:** each time a unit falls, an ally or an enemy, Rohan units gain +5% / +12% Attack Speed for the rest of the fight (stacks). Summons falling don't count | **Changed:** any unit's fall, not only a Rohan unit's, so it acts in fights Rohan is winning too |
 | Istari | 3 | 2 | **Growing power:** each time an Istari's ability goes off, every Istari gains +12 Ability Power for the rest of the fight | **Changed:** growing power replaces the mana; Saruman leaves for Isengard and Alatar joins; one breakpoint, 2 |
 | Isengard | 5 | 2/4 | **The breeding pits:** each round your fight starts with Isengard active, the pits gain 1 / 2 stacks, which you keep for the rest of the game. While the trait is active, Isengard units deal +1% damage and have +15 Health for each stack | **New** |
 | Mordor | 7 | 2/4/6 | 1 / 2 / 4 Orc grunts spawn at combat start; grunts get stronger each stage | **Changed:** the Orc origin renamed; Isengard's four leave, four new units join |
@@ -72,6 +72,8 @@ Each problem the review found, and how the plan answers it.
 - **Shown** on both screens: the prey wears a mark for the whole fight, and the trait's tooltip, read on an opponent's board in planning, names the unit it would hunt.
 
 **Nazgûl has no spare.** The Nine are the only named Nazgûl we can field as units (the Witch-king and Khamûl, and the Ringwraith for the rest), and a fourth would be a second generic wraith. The trait is the one built to be filled from outside: the Ring of the Nine makes its bearer a Nazgûl, with 9 copies in the supply, and the Ringwraiths' Call crest adds one more. A player on Nazgûl reaches 3 with two of the units and a ring or the crest, so two players can share it. If that proves too thin, a fourth Nazgûl (a fell beast's rider) is the later fix (Open questions).
+
+**The tide of battle** (chosen by the user). Rohan's bonus came only as Rohan units fell, and then for the few left, so in a fight it was winning it did nothing. Now every fall on either side lifts the Rohirrim, so the bloodier the fight the faster they ride, winning or losing: Théoden's "Death!". Summons don't count, so Orc grunts can't be fed to it. A muster as the flank charge lands repeated Gamling's horn, and a dawn at a set time came when many fights were already decided.
 
 **Istari has one breakpoint.** With three members its top breakpoint is 2, so it has a spare as the user asked.
 
@@ -265,7 +267,7 @@ Each unit names its own template, rather than taking its first class's. Values a
 
 ## New mechanics the sim needs
 
-Everything the plan needs from the sim, one line each. None of it draws from the fight's generator, so no fight's stream changes; the forge of Erebor adds one draw to the game's generator (10); every geometric choice is made in the acting team's own perspective (`sim-spec.md` section 5). 32 items: 5 are data only (marked), the other 27 are engine work.
+Everything the plan needs from the sim, one line each. None of it draws from the fight's generator, so no fight's stream changes; the forge of Erebor adds one draw to the game's generator (10); every geometric choice is made in the acting team's own perspective (`sim-spec.md` section 5). 33 items: 5 are data only (marked), the other 28 are engine work.
 
 **Units and stats**
 
@@ -312,6 +314,8 @@ Everything the plan needs from the sim, one line each. None of it draws from the
 31. **Hunters of the Ring** (Nazgûl): at tick 0 and on the prey's death, choose the prey (the One Ring's bearer, else the most items, with Sage's count; ties: cost, star level, max Health, action order); Nazgûl choose it as their target when they can reach it, ahead of the Burglar rule, and a Nazgûl Rider's flank charge goes to it within 3 hexes; a damage amp on it, doubled on the Ring's bearer; Nazgûl ignore the bearer's invisibility, as the Eye's Nazgûl does. A `prey` event names it. It replaces the Nazgûl aura and its per-tick update (`sim-spec.md` section 12.3).
 
 32. **Growing power** (Istari): when an Istari's ability goes off at its release, every living Istari ally gains an Ability Power buff for the rest of the fight, with a `status` event; it uses the cast count Sage's rule brings (14), and replaces the Istari's mana each second (`sim-spec.md` section 12.3).
+
+33. **The tide of battle** (Rohan): the on-death rule fires on any non-summon unit's death, ally or enemy, not only a Rohan ally's, and every living Rohan unit gains the stack, with its `status` event as now (`sim-spec.md` section 12.3).
 
 **Events.** The fight's events gain a `displace` event (the unit, its path and arrival tick) for knockbacks, pulls, swaps and throws, a `drain` event, a mark on a `death` that an execute caused and on a Grace that saved a unit, a `shrug` event for a Hobbit's stout heart, and `status` events for wounded, taunted, silenced, Grace, poisoned and Despair, so the client can show them (`sim-spec.md` section 14).
 
@@ -393,7 +397,7 @@ Shelob is the costliest: a new rig kind and clips (the Watcher's `'large-creatur
 
 **Glossary,** when each slice lands:
 
-- **New terms:** *control effect* (a stun, silence, taunt or displacement); *stout hearts* and *shrug* (the Hobbit trait's); *Wounded*; *file* (a Captain's); *long melee*; *displace*, with *knockback*, *pull*, *swap* and *throw*; *taunt*; *execute*; *drain* (mana); *silence*; *Grace*; *poison*; *Despair*; *Bruiser* and *Support* (templates); *feed* (Sage's mana to the ally holding the most items); *prey* (the enemy the Nazgûl hunt), with *Hunters of the Ring*; *breeding pits* and their *stacks* (Isengard's); *forge of Erebor* and its *heat* (the Dwarves'); *growing power* (the Istari's); *Sage* needs no entry, as content names don't.
+- **New terms:** *control effect* (a stun, silence, taunt or displacement); *stout hearts* and *shrug* (the Hobbit trait's); *Wounded*; *file* (a Captain's); *long melee*; *displace*, with *knockback*, *pull*, *swap* and *throw*; *taunt*; *execute*; *drain* (mana); *silence*; *Grace*; *poison*; *Despair*; *Bruiser* and *Support* (templates); *feed* (Sage's mana to the ally holding the most items); *prey* (the enemy the Nazgûl hunt), with *Hunters of the Ring*; *breeding pits* and their *stacks* (Isengard's); *forge of Erebor* and its *heat* (the Dwarves'); *growing power* (the Istari's); *tide of battle* (Rohan's); *Sage* needs no entry, as content names don't.
 - **Changed:** *stat template* (each unit's own); *charge* (2), the Rider charge, now the *flank charge*, at 2 seconds and at the farthest enemy within 3 hexes; *Orc grunt* (the Mordor trait's); *Large* (can't be displaced); *unique trait* as before.
 - **Words kept apart:** *reach* stays a verb (an ability step arriving), so a range-2 fighter has long melee, not reach; *column* and *lane* aren't used for the file; *Council* isn't used for the Sage or its crest, to keep the Council round's name apart.
 
@@ -405,8 +409,8 @@ Each slice is a working game: `pnpm check` passes, the docs match, and a balance
 
 ### Slice A: the existing 36, no new models
 
-- **`design.md`:** templates per unit, with the Bruiser and Support templates and the ranges; long melee; the Hobbit (stout hearts), Dwarf (the forge of Erebor), Istari (growing power), Gondor and Rider rules; the Captain's file; Large can't be displaced. Cost moves: Haldir to 1, Merry and Sharku to 2, Faramir to 3, Frodo, Éowyn and Khamûl to 4, Legolas, Aragorn and Saruman to 5, so the tiers are 7, 7, 7, 7 and 8 until the new units come. Faramir gains Captain and Boromir Guardian. Changed abilities: Sam, Háma, Grishnákh, Merry, Balin, the Ringwraith, Gimli, Boromir, Théoden, Dáin, Frodo, Éowyn, Treebeard, Sauron, Aragorn and Saruman's Blasting fire.
-- **Sim:** mechanics 1 to 6, 10, 11 (Gondor's breakpoints), 12, 13, 16, 17 (for the flank charge), 18, 20 to 24, 26, 30, 31 and 32, with the item count and cast count Sage's rule shares (14), and the events.
+- **`design.md`:** templates per unit, with the Bruiser and Support templates and the ranges; long melee; the Hobbit (stout hearts), Dwarf (the forge of Erebor), Istari (growing power), Rohan (the tide of battle), Gondor and Rider rules; the Captain's file; Large can't be displaced. Cost moves: Haldir to 1, Merry and Sharku to 2, Faramir to 3, Frodo, Éowyn and Khamûl to 4, Legolas, Aragorn and Saruman to 5, so the tiers are 7, 7, 7, 7 and 8 until the new units come. Faramir gains Captain and Boromir Guardian. Changed abilities: Sam, Háma, Grishnákh, Merry, Balin, the Ringwraith, Gimli, Boromir, Théoden, Dáin, Frodo, Éowyn, Treebeard, Sauron, Aragorn and Saruman's Blasting fire.
+- **Sim:** mechanics 1 to 6, 10, 11 (Gondor's breakpoints), 12, 13, 16, 17 (for the flank charge), 18, 20 to 24, 26 and 30 to 33, with the item count and cast count Sage's rule shares (14), and the events.
 - **Client:** ability and trait text, the shrug flare and pips, the taunted and silenced marks, displacement and throws in playback, long melee's lunge, the log; bots' placement and item roles.
 - **Art:** none new; the long-melee blows checked at game size.
 
@@ -439,7 +443,7 @@ Traits that carry state across rounds, and Bonds (`design.md` section 13), once 
 
 ## Traits still to rethink
 
-A second review of the 18 traits above, on design alone, found these. Hobbit was the first, and is settled (stout hearts), and so are the first six items below. The rest are open, worked through with the user in this order; the tables above still show the draft until each is settled.
+A second review of the 18 traits above, on design alone, found these. Hobbit was the first, settled as stout hearts, and every item below is settled too, worked through with the user in this order; the tables above show what was chosen.
 
 1. **Sage, Rider and their shared members.** *Settled:* the flank charge for Rider, feeding the carry for Sage, and Arwen's Evenstar on the allies near her (Target traits). What they were:
    - *Sage:* its mana reached allies within 2 hexes, but Bilbo leaps into the enemy backline and Arwen charges, so on two of its seven it reached no one; it gave mana as Istari does; and Sages filled each other's mana, so a group of them cast faster and faster.
@@ -449,7 +453,7 @@ A second review of the 18 traits above, on design alone, found these. Hobbit was
 4. **Isengard.** *Settled: the breeding pits* (Target traits). It was: its Wound did nothing against a board without healing, the fault Large had, and its damage bonus was generic.
 5. **Istari.** *Settled: growing power* (Target traits). It was: three members and one breakpoint left little to build towards, and its mana repeated Sage's.
 6. **Dwarf.** *Settled: the forge of Erebor* (Target traits). It was: damage against enemies with more max Health than the Dwarf shrank as Dwarves gained stars, and was hard to read in a fight.
-7. **Rohan.** It acts only as Rohan units die, and then for the few left; in a fight it is winning, it does nothing.
+7. **Rohan.** *Settled: the tide of battle* (Target traits). It was: it acted only as Rohan units died, and then for the few left; in a fight it was winning, it did nothing.
 
 Elf, Gondor, Mordor, Ent, Dark Lord, Guardian, Archer, Burglar and Sorcerer are sound as they are. Gondor's effect is the Shield Wall Gift's, and Mordor's grunts don't strengthen its units, both minor.
 
