@@ -81,11 +81,14 @@ export type Unit = { -readonly [K in Exclude<keyof UnitState, 'statuses'>]: Unit
 
 type EffectsByKind = { readonly [K in ItemEffect['kind']]?: readonly ItemEffectState<Extract<ItemEffect, { kind: K }>>[] };
 
+/** The fight effects of one of a team's Gifts, with its id for the events that name it (section 12.5, Gift events). */
+export type TeamGift = GiftCombat & { readonly id: GiftId };
+
 /** What a team brings to a fight besides its units (sections 12.2 and 12.5). */
 export interface TeamSetup {
   readonly traits: TraitLevels;
-  /** The fight effects of the team's Gifts. */
-  readonly gifts: readonly GiftCombat[];
+  /** The fight effects of the team's Gifts, in the order of its Gifts. */
+  readonly gifts: readonly TeamGift[];
   /** Extra starting mana from the team's Gifts. */
   readonly giftMana: number;
 }
@@ -110,7 +113,10 @@ export function teamTraitCounts(units: readonly TraitHolder[], giftIds: readonly
 
 /** A team's active traits, counting crest Gifts and the Nine's Nazgûl, and its Gifts' fight effects. Monsters have no traits. */
 export function teamSetup(placements: readonly PlacedUnit[], giftIds: readonly GiftId[]): TeamSetup {
-  const gifts = giftIds.flatMap((id) => GIFTS[id].combat ?? []);
+  const gifts = giftIds.flatMap((id): TeamGift[] => {
+    const combat = GIFTS[id].combat;
+    return combat === undefined ? [] : [{ ...combat, id }];
+  });
   return {
     traits: traitLevelsOf(teamTraitCounts(placements, giftIds)),
     gifts,
@@ -120,8 +126,46 @@ export function teamSetup(placements: readonly PlacedUnit[], giftIds: readonly G
 
 /** A team's damage amp from its Gifts, counting the distinct origins among its starting units (section 12.5). */
 export function giftAmpPct(gifts: readonly GiftCombat[], units: readonly Unit[]): number {
-  const origins = new Set(units.flatMap(originsOf)).size;
+  return ampFromGifts(gifts, new Set(units.flatMap(originsOf)).size);
+}
+
+/**
+ * A team's damage amp from its Gifts (The Last Alliance, and The Fellowship by the distinct origins
+ * among its units), from its Gift ids and the units on its board, as `giftAmpPct` gives it in a
+ * fight they start (section 12.5). A Ring of the Nine adds Nazgûl to its holder's origins; monsters
+ * have none. The client shows it before a fight.
+ */
+export function teamGiftAmpPct(giftIds: readonly GiftId[], units: readonly TraitHolder[]): number {
+  const gifts = giftIds.flatMap((id) => GIFTS[id].combat ?? []);
+  return ampFromGifts(gifts, new Set(units.flatMap(holderOrigins)).size);
+}
+
+function ampFromGifts(gifts: readonly GiftCombat[], origins: number): number {
   return gifts.reduce((pct, g) => pct + (g.damageAmpPct ?? 0) + (g.damageAmpPctPerOrigin ?? 0) * origins, 0);
+}
+
+/** A board unit's origins, as `originsOf` gives them once it is in a fight. */
+function holderOrigins({ unitId, items }: TraitHolder): OriginId[] {
+  const origin = isUnitId(unitId) ? UNITS[unitId].origin : null;
+  return [...(origin === null ? [] : [origin]), ...(wearsNine(items) ? (['nazgul'] as const) : [])];
+}
+
+/**
+ * The stats a player's Gifts give a unit placed in `row` of their board, in their own perspective:
+ * 3 is the front row and 0 the back row (section 12.5). The fight adds them to the unit's static
+ * bonuses; the client shows them on a unit's card before a fight.
+ */
+export function giftStatModifiers(giftIds: readonly GiftId[], row: number): StatModifiers {
+  return giftModifiers(giftIds.flatMap((id) => GIFTS[id].combat ?? []), row);
+}
+
+/**
+ * Whether a Gift gives a starting unit placed in `row` anything at tick 0, for its `gift` event
+ * (section 12.5, Gift events): its stats if they reach the row, or its mana if the unit's starting
+ * mana is below its max mana.
+ */
+export function giftReaches(gift: GiftCombat, row: number, base: BaseStats): boolean {
+  return (gift.stats !== undefined && giftAppliesTo(gift, row)) || ((gift.startMana ?? 0) > 0 && base.startMana < base.maxMana);
 }
 
 /** Where a starting unit goes into the fight. */
@@ -310,9 +354,13 @@ function monsterFighter(id: MonsterId, stage: number): Fighter {
 }
 
 /** The stats a team's Gifts give a unit placed in `row`, in the team's own perspective (section 12.5). */
-function giftModifiers(gifts: readonly GiftCombat[], row: number): Partial<StatModifiers> {
-  const applies = ({ who }: GiftCombat) => who === undefined || who === 'all' || row === (who === 'front' ? HALF_ROWS - 1 : 0);
-  return combineModifiers(...gifts.flatMap((g) => (g.stats !== undefined && applies(g) ? [g.stats] : [])));
+function giftModifiers(gifts: readonly GiftCombat[], row: number): StatModifiers {
+  return combineModifiers(...gifts.flatMap((g) => (g.stats !== undefined && giftAppliesTo(g, row) ? [g.stats] : [])));
+}
+
+/** Whether a Gift's stats reach a unit placed in `row`: every row, or only the front or the back row. */
+function giftAppliesTo({ who }: GiftCombat, row: number): boolean {
+  return who === undefined || who === 'all' || row === (who === 'front' ? HALF_ROWS - 1 : 0);
 }
 
 /** Whether a unit's items include a Ring of the Nine. */

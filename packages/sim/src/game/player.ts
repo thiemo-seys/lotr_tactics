@@ -38,6 +38,22 @@ export interface PlayerContext {
   readonly ring?: Ring;
 }
 
+/**
+ * What one of a player's Gifts has given so far (section 9.10, Records): the gold it gave or saved,
+ * the XP it added, the free rerolls it gave, and the items and units it drew, in the order drawn.
+ * Only shown: nothing in the game reads it.
+ */
+export interface GiftRecord {
+  readonly gift: GiftId;
+  readonly gold: number;
+  readonly xp: number;
+  readonly rerolls: number;
+  readonly items: readonly ItemId[];
+  readonly units: readonly UnitId[];
+}
+
+type GiftRecordState = { -readonly [K in keyof GiftRecord]: GiftRecord[K] } & { readonly items: ItemId[]; readonly units: UnitId[] };
+
 /** A read-only view of a player. */
 export interface PlayerView {
   readonly seat: number;
@@ -64,6 +80,8 @@ export interface PlayerView {
   readonly tongs: number;
   /** Gifts of Lothlórien picked so far, in order (section 9.10). */
   readonly gifts: readonly GiftId[];
+  /** What each of `gifts` has given so far, one record for each, in the same order (section 9.10, Records). */
+  readonly giftRecords: readonly GiftRecord[];
   /** The Gifts on offer, or null when there is no offer. */
   readonly giftOffer: readonly GiftId[] | null;
   /** Whether the current offer has been rerolled. */
@@ -158,6 +176,10 @@ export class Player implements PlayerView {
   placement: number | null = null;
   /** The tier of the current Gift offer. */
   private giftTier: GiftTier | null = null;
+  /** Each Gift's record, made when it is first needed, so it is there for a Gift however it was added. */
+  private readonly records = new Map<GiftId, GiftRecordState>();
+  /** The free rerolls used this round, to tell which Gift gave each (section 9.10, Records). */
+  private freeRerollsUsed = 0;
 
   constructor(
     readonly seat: number,
@@ -168,6 +190,10 @@ export class Player implements PlayerView {
 
   get eliminated(): boolean {
     return this.hp <= 0;
+  }
+
+  get giftRecords(): readonly GiftRecord[] {
+    return this.gifts.map((gift) => this.recordOf(gift));
   }
 
   boardCount(): number {
@@ -217,8 +243,10 @@ export class Player implements PlayerView {
   reroll(): ActionResult {
     const check = checkReroll(this);
     if (!check.ok) return check;
-    if (this.freeRerolls > 0) this.freeRerolls--;
-    else this.gold -= SHOP.rerollCost;
+    if (this.freeRerolls > 0) {
+      this.freeRerolls--;
+      this.recordFreeReroll();
+    } else this.gold -= SHOP.rerollCost;
     this.returnShop();
     this.rollShop();
     return OK;
@@ -377,11 +405,23 @@ export class Player implements PlayerView {
   /** The free rerolls and extra XP the player's Gifts give at the start of a round (section 9.2). */
   startRound(): void {
     this.freeRerolls = giftBonus(this.gifts, 'freeRerollsPerRound');
+    this.freeRerollsUsed = 0;
   }
 
   /** Extra XP each round from Gifts. */
   giftXp(): number {
     return giftBonus(this.gifts, 'xpPerRound');
+  }
+
+  /**
+   * Passive XP at the start of a round, and the extra XP from Gifts, which each records unless the
+   * player gains no XP (sections 8.3, 9.2 and 9.10).
+   */
+  addRoundXp(amount: number): void {
+    if (this.gainsXp()) {
+      for (const gift of this.gifts) this.recordOf(gift).xp += GIFTS[gift].economy?.xpPerRound ?? 0;
+    }
+    this.addXp(amount + this.giftXp());
   }
 
   /** Moves bench units to free board places until the board is full for the level (section 7.6). */
@@ -396,7 +436,13 @@ export class Player implements PlayerView {
 
   /** Interest on the gold held, then base income (section 8.1). */
   collectIncome(base: number): void {
-    this.gold += interestOn(this.gold, this.gifts) + base;
+    const interest = interestOn(this.gold, this.gifts);
+    // Each Gift that raises the cap records the interest above what it would be without it.
+    this.gifts.forEach((gift, i) => {
+      if ((GIFTS[gift].economy?.maxInterest ?? 0) === 0) return;
+      this.recordOf(gift).gold += interest - interestOn(this.gold, this.gifts.filter((_, j) => j !== i));
+    });
+    this.gold += interest + base;
   }
 
   /**
@@ -415,7 +461,7 @@ export class Player implements PlayerView {
 
   /** Adds XP and levels up (section 8.3). There is no XP before level 3, and none past the top level. */
   addXp(amount: number): void {
-    if (this.level < XP.buyFromLevel || this.level >= PLAYER.maxLevel) return;
+    if (!this.gainsXp()) return;
     this.xp += amount;
     for (let need = xpForNextLevel(this.level); need !== null && this.xp >= need; need = xpForNextLevel(this.level)) {
       this.xp -= need;
@@ -497,33 +543,79 @@ export class Player implements PlayerView {
     this.items.length = 0;
     this.tongs = 0;
     this.gifts.length = 0;
+    this.records.clear();
     this.giftOffer = null;
     this.giftTier = null;
   }
 
   // Internals
 
-  /** What a Gift gives right away: gold, components, combined items and units (section 9.10). */
+  /** Whether XP counts for the player: from level 3 until the top level (section 8.3). */
+  private gainsXp(): boolean {
+    return this.level >= XP.buyFromLevel && this.level < PLAYER.maxLevel;
+  }
+
+  /** A Gift's record, made empty the first time (section 9.10, Records). */
+  private recordOf(gift: GiftId): GiftRecordState {
+    let record = this.records.get(gift);
+    if (record === undefined) {
+      record = { gift, gold: 0, xp: 0, rerolls: 0, items: [], units: [] };
+      this.records.set(gift, record);
+    }
+    return record;
+  }
+
+  /**
+   * Records a free reroll, and the gold it saved, for the first of the player's Gifts, in order,
+   * that still has one to give this round.
+   */
+  private recordFreeReroll(): void {
+    let used = this.freeRerollsUsed++;
+    for (const gift of this.gifts) {
+      const given = GIFTS[gift].economy?.freeRerollsPerRound ?? 0;
+      if (used < given) {
+        const record = this.recordOf(gift);
+        record.rerolls++;
+        record.gold += SHOP.rerollCost;
+        return;
+      }
+      used -= given;
+    }
+  }
+
+  /** What a Gift gives right away: gold, components, combined items and units (section 9.10), each recorded. */
   private receive(gift: GiftId): void {
     const economy = GIFTS[gift].economy;
     if (economy === undefined) return;
-    this.gold += economy.gold ?? 0;
-    for (let i = 0; i < (economy.components ?? 0); i++) this.items.push(COMPONENTS[randomInt(this.giftRng, COMPONENTS.length)]!);
-    for (let i = 0; i < (economy.combinedItems ?? 0); i++) this.items.push(COMBINED_ITEM_IDS[randomInt(this.giftRng, COMBINED_ITEM_IDS.length)]!);
-    for (let i = 0; i < (economy.units?.count ?? 0); i++) this.gainFromPool(economy.units!.cost);
+    const record = this.recordOf(gift);
+    const gold = economy.gold ?? 0;
+    this.gold += gold;
+    record.gold += gold;
+    const draw = (item: ItemId) => {
+      this.items.push(item);
+      record.items.push(item);
+    };
+    for (let i = 0; i < (economy.components ?? 0); i++) draw(COMPONENTS[randomInt(this.giftRng, COMPONENTS.length)]!);
+    for (let i = 0; i < (economy.combinedItems ?? 0); i++) draw(COMBINED_ITEM_IDS[randomInt(this.giftRng, COMBINED_ITEM_IDS.length)]!);
+    for (let i = 0; i < (economy.units?.count ?? 0); i++) {
+      const unitId = this.gainFromPool(economy.units!.cost);
+      if (unitId !== null) record.units.push(unitId);
+    }
   }
 
   /**
    * Gains a unit of a cost from the pool, drawn like a Council unit, or of the next lower cost
-   * with copies left.
+   * with copies left. Returns the unit gained, or null if the pool has none of those costs.
    */
-  private gainFromPool(cost: Cost): void {
+  private gainFromPool(cost: Cost): UnitId | null {
     const { pool } = this.context;
     for (let c = cost; c >= 1; c--) {
       if (pool.countOfCost(c as Cost) === 0) continue;
-      this.gain(pool.takeOfCost(c as Cost, this.giftRng));
-      return;
+      const unitId = pool.takeOfCost(c as Cost, this.giftRng);
+      this.gain(unitId);
+      return unitId;
     }
+    return null;
   }
 
   /**

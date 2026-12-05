@@ -31,7 +31,7 @@ group('event log', () => {
         { type: 'dash', tick: 5, unit: 0, from: units[0]!.hex, to: units[1]!.hex, departTick: 17, arriveTick: 37 },
         '[5] Sam (A) dashes to (3, 4)',
       ],
-      [{ type: 'shield', tick: 5, source: 0, target: 0, amount: 150, expiresTick: 125 }, '[5] Sam (A) shields Sam (A) for 150 until tick 125'],
+      [{ type: 'shield', tick: 5, source: 0, target: 0, amount: 150, expiresTick: 125, gift: null }, '[5] Sam (A) shields Sam (A) for 150 until tick 125'],
       [
         { type: 'status', tick: 6, source: 1, target: 0, status: 'stun', stat: null, value: null, expiresTick: 36 },
         '[6] Sam (A) is stunned until tick 36',

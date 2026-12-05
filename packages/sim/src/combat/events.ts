@@ -1,5 +1,6 @@
 // Combat events (docs/sim-spec.md section 14). The renderer animates the fight from these.
 
+import type { GiftId } from '../data/gifts.js';
 import type { FighterId } from '../data/monsters.js';
 import type { BuffStat, DamageType, Selector, SummonId } from '../data/units.js';
 import type { Hex } from '../hex.js';
@@ -90,6 +91,8 @@ export interface HealEvent {
   readonly source: number;
   readonly target: number;
   readonly amount: number;
+  /** The Gift that gave it, Hands of the King, or null (section 12.5, Gift events). */
+  readonly gift: GiftId | null;
 }
 
 export interface ShieldEvent {
@@ -100,6 +103,23 @@ export interface ShieldEvent {
   readonly amount: number;
   /** The shield is gone from the start of this tick, if damage hasn't used it up first. */
   readonly expiresTick: number;
+  /** The Gift that gave it, Light of Valinor, or null (section 12.5, Gift events). */
+  readonly gift: GiftId | null;
+}
+
+/**
+ * A Gift acts at tick 0 (section 12.5, Gift events): stats and mana after the `spawn` events,
+ * Light of Valinor before its shields, and Horn of Helm Hammerhand before its stuns. Events only:
+ * they change nothing in the fight.
+ */
+export interface GiftEvent {
+  readonly type: 'gift';
+  readonly tick: number;
+  /** The team whose Gift it is. */
+  readonly team: Team;
+  readonly gift: GiftId;
+  /** The units it acts on, by id in action-slot order: the team's own, or for the Horn every living enemy. */
+  readonly units: readonly number[];
 }
 
 /** A unit a cast's step locked, and the tick the step reaches it (section 14, Aims). */
@@ -210,6 +230,7 @@ export type CombatEvent =
   | DamageEvent
   | HealEvent
   | ShieldEvent
+  | GiftEvent
   | CastEvent
   | InterruptEvent
   | StatusEvent

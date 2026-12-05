@@ -27,7 +27,7 @@ export type {
   UnitState,
 } from './combat/combat.js';
 export type { ReducibleStat, StatusKind, StatusState, TimedStatus } from './combat/statuses.js';
-export { teamTraitCounts } from './combat/fighters.js';
+export { giftStatModifiers, teamGiftAmpPct, teamTraitCounts } from './combat/fighters.js';
 export type { TraitHolder } from './combat/fighters.js';
 export { traitLevelsOf } from './combat/traits.js';
 export type { TraitCounts } from './combat/traits.js';
@@ -36,7 +36,7 @@ export { UNIT_IDS, copiesIn } from './game/pool.js';
 export { TEAM_ROWS, boardPlace, boardSlot, isPlace, ownedUnits, placeOf, samePlace, unitAt } from './game/places.js';
 export type { BoardPlace, OwnedUnit, Owner, Place } from './game/places.js';
 export { baseIncome, boardFill, interestOn, ringGold, sellPrice, shopOdds, shopOddsLevel, streakGold, xpForNextLevel } from './game/player.js';
-export type { PlayerView } from './game/player.js';
+export type { GiftRecord, PlayerView } from './game/player.js';
 export { BENCH_FULL, addItem, checkAction, completesMerge } from './game/rules.js';
 export type { ActionContext, ActionResult } from './game/rules.js';
 export { councilCosts, nextRound, playerDamage, pveRound, roundType, roundsInStage, stageDamage } from './game/schedule.js';

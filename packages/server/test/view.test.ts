@@ -40,6 +40,25 @@ describe('views', () => {
     expect(view.players.filter((p) => p.seat !== 0).every((p) => p.gifts.length === 1)).toBe(true);
   });
 
+  it("show every player's Gift records, as copies (game-spec section 9.10, Records)", () => {
+    const t = testMatch(24, [0]);
+    while (!(t.match.game.state.stage === 2 && t.match.stepKind === 'planning')) timeOut(t);
+    expect(t.match.act(0, { type: 'gift', option: 0 }).ok).toBe(true);
+    const view = t.match.view(0);
+    const records = t.match.game.state.players.map((p) => p.giftRecords);
+    expect(view.me.giftRecords).toEqual(records[0]);
+    expect(view.me.giftRecords.map((r) => r.gift)).toEqual(view.me.gifts);
+    for (const p of view.players) {
+      expect(p.giftRecords).toEqual(records[p.seat]);
+      expect(p.giftRecords).toHaveLength(1);
+      // Copies: not the game's own records or their lists.
+      const own = records[p.seat]![0]!;
+      expect(p.giftRecords[0]).not.toBe(own);
+      expect(p.giftRecords[0]!.items).not.toBe(own.items);
+      expect(p.giftRecords[0]!.units).not.toBe(own.units);
+    }
+  });
+
   it("are copies that don't change as the game goes on", () => {
     const t = testMatch(22, [0]);
     const start = t.match.view(0);
