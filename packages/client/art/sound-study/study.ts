@@ -173,17 +173,21 @@ function playTone(c: AudioContext, t: Tone, now: number, f: number): void {
 // ---------------------------------------------------------------------------------------------
 // The page
 
-const PICKS_KEY = 'ability-sound-picks';
-// The takes chosen so far are the picks to start from, until the person picks in this browser.
-let picks: Record<string, number> = Object.fromEntries(STUDY.flatMap((u) => (u.chosen === undefined ? [] : [[u.id, u.chosen]])));
+// A new key for the seventh round, whose units' takes moved: picks kept under the old one would
+// point at its new takes.
+const PICKS_KEY = 'ability-sound-picks-a1';
+// The takes chosen so far are the picks to start from, until the person picks in this browser, but
+// for the units picking again since their abilities changed.
+let picks: Record<string, number> = Object.fromEntries(STUDY.flatMap((u) => (u.chosen === undefined || u.changed !== undefined ? [] : [[u.id, u.chosen]])));
 try {
   const kept = localStorage.getItem(PICKS_KEY);
   if (kept !== null) picks = JSON.parse(kept) as Record<string, number>;
 } catch {
   // Picks last only as long as the page.
 }
-// The page opens on the first unit with no take chosen yet.
-const FIRST = Math.max(0, STUDY.findIndex((u) => u.chosen === undefined));
+// The page opens on the first unit with no take chosen yet, or else on the first picking again.
+const unchosen = STUDY.findIndex((u) => u.chosen === undefined);
+const FIRST = Math.max(0, unchosen >= 0 ? unchosen : STUDY.findIndex((u) => u.changed !== undefined));
 let cur = { u: FIRST, k: picks[STUDY[FIRST]!.id] ?? 0 };
 
 const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z" fill="currentColor"/></svg>';
@@ -193,11 +197,13 @@ function renderUnit(): void {
   const u = STUDY[cur.u]!;
   const unit = UNITS[u.id];
   $('right').style.setProperty('--c', u.colour);
-  $('uinfo').innerHTML = `<div class="ab">${unit.ability.name}</div><p>${u.does}</p><div class="chips">${u.chips.map((c) => `<span>${c}</span>`).join('')}</div>`;
+  const was = u.changed === undefined ? '' : `<p class="was">Changed since its take was chosen; it was ${u.changed}.</p>`;
+  const chips = [`${unit.cost}-cost`, ...u.chips];
+  $('uinfo').innerHTML = `<div class="ab">${unit.ability.name}</div><p>${u.does}</p>${was}<div class="chips">${chips.map((c) => `<span>${c}</span>`).join('')}</div>`;
   $('takes').innerHTML = u.takes
     .map(
       (t, k) =>
-        `<div class="take" data-k="${k}"><button class="play" data-k="${k}"><div class="mini"><svg data-k="${k}" aria-hidden="true"></svg></div><span><b>${t.name}${u.chosen === k ? '<span class="badge">Chosen</span>' : ''}</b><small>${t.idea}</small></span></button><button class="pick" data-k="${k}" aria-label="Pick ${t.name} for ${unit.name}" aria-pressed="false">${STAR}</button></div>`,
+        `<div class="take" data-k="${k}"><button class="play" data-k="${k}"><div class="mini"><svg data-k="${k}" aria-hidden="true"></svg></div><span><b>${t.name}${u.chosen === k ? `<span class="badge">${u.changed === undefined ? 'Chosen' : 'Current'}</span>` : ''}</b><small>${t.idea}</small></span></button><button class="pick" data-k="${k}" aria-label="Pick ${t.name} for ${unit.name}" aria-pressed="false">${STAR}</button></div>`,
     )
     .join('');
 }

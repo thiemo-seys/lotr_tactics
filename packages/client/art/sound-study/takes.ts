@@ -31,9 +31,16 @@ export interface StudyUnit {
   readonly extraModels?: readonly string[];
   /** Units of team A that start at this share of their health, so a heal has something to do. */
   readonly hurt?: { readonly units: readonly UnitId[]; readonly pct: number };
+  /** Units of team B that start at this share of their health, so a blow can kill one. */
+  readonly weakened?: { readonly units: readonly PlacedUnit['unitId'][]; readonly pct: number };
   readonly takes: readonly Take[];
   /** The take chosen for it, by its index in `takes`, once one has been (README.md, Chosen). */
   readonly chosen?: number;
+  /**
+   * For a unit whose ability has changed since its take was chosen, what the ability was: its round
+   * picks again, with the chosen take first, as the current one (README.md, The seventh round).
+   */
+  readonly changed?: string;
 }
 
 // ---- Helpers, as in src/sound.ts
@@ -74,7 +81,7 @@ export const STUDY: readonly StudyUnit[] = [
     chosen: 0,
     colour: '#9fd0ff',
     does: 'Strikes the ground: magic damage to every enemy within 2 hexes of his target, who are stunned for 2 s.',
-    chips: ['5-cost', 'wind-up 0.6 s', 'strike', 'area, stun'],
+    chips: ['wind-up 0.6 s', 'strike', 'area, stun'],
     teams: { A: [at('gandalf', 3, 1), at('gimli', 3, 3)], B: [at('goblin', 2, 3), at('goblin', 3, 3), at('goblin', 4, 3), at('goblin', 3, 2)] },
     takes: [
       {
@@ -166,7 +173,7 @@ export const STUDY: readonly StudyUnit[] = [
     chosen: 1,
     colour: '#9cf0b0',
     does: 'Heals the two allies with the lowest share of their health, and raises their magic resist by 30 for 4 s.',
-    chips: ['4-cost', 'wind-up 0.5 s', 'heal 2 allies', 'buff'],
+    chips: ['wind-up 0.5 s', 'heal 2 allies', 'buff'],
     teams: { A: [at('elrond', 3, 0), at('gimli', 2, 3), at('boromir', 4, 3)], B: [at('goblin', 2, 3), at('goblin', 4, 3)] },
     hurt: { units: ['gimli', 'boromir'], pct: 45 },
     takes: [
@@ -212,8 +219,8 @@ export const STUDY: readonly StudyUnit[] = [
     id: 'frodo',
     chosen: 0,
     colour: '#d8e4ff',
-    does: 'Turns untargetable for 2 s, then strikes his target. The strike is a delayed step, 2 s after the release.',
-    chips: ['3-cost', 'wind-up 0.4 s', 'untargetable 2 s', 'delayed strike'],
+    does: 'Turns untargetable for 2 s, then strikes his target for 150% of his attack damage, 1.5 times that against Orcs. The strike is a delayed step, 2 s after the release.',
+    chips: ['wind-up 0.4 s', 'untargetable 2 s', 'delayed strike', 'more vs Orcs'],
     teams: { A: [at('frodo', 3, 3), at('sam', 2, 3)], B: [at('goblin', 3, 3), at('goblin', 2, 3)] },
     takes: [
       {
@@ -257,8 +264,8 @@ export const STUDY: readonly StudyUnit[] = [
     id: 'saruman',
     chosen: 0,
     colour: '#ff7a2a',
-    does: 'Lobs fire at the farthest enemy: magic damage to it and every enemy next to it. A lob always lands 0.75 s after it leaves.',
-    chips: ['4-cost', 'wind-up 0.5 s', 'lob 0.75 s', 'area'],
+    does: 'Lobs fire at the farthest enemy: true damage to it and every enemy next to it. A lob always lands 0.75 s after it leaves.',
+    chips: ['wind-up 0.5 s', 'lob 0.75 s', 'area', 'true damage'],
     teams: { A: [at('saruman', 3, 0), at('gimli', 3, 3)], B: [at('goblin', 3, 3), at('goblin', 2, 0), at('goblin', 3, 0), at('goblin', 4, 0), at('goblin', 3, 1)] },
     takes: [
       {
@@ -306,7 +313,7 @@ export const STUDY: readonly StudyUnit[] = [
     chosen: 4,
     colour: '#ffc94d',
     does: 'Sounds the horn: armor and magic resist up by 25 for 5 s for allies within 2 hexes, and a shield for himself.',
-    chips: ['3-cost', 'wind-up 0.4 s', 'buff allies', 'shield'],
+    chips: ['wind-up 0.4 s', 'buff allies', 'shield'],
     teams: { A: [at('boromir', 3, 3), at('gimli', 2, 3), at('sam', 4, 3), at('legolas', 3, 1)], B: [at('goblin', 2, 3), at('goblin', 3, 3), at('goblin', 4, 3)] },
     takes: [
       {
@@ -346,7 +353,7 @@ export const STUDY: readonly StudyUnit[] = [
     chosen: 2,
     colour: '#ffd34d',
     does: 'Charges through the 3 hexes in a line through his target, striking and stunning for 1 s each enemy he reaches.',
-    chips: ['4-cost', 'wind-up 0.35 s', 'charge', 'stun'],
+    chips: ['wind-up 0.35 s', 'charge', 'stun'],
     teams: { A: [at('theoden', 3, 3), at('gimli', 1, 3), at('legolas', 5, 0)], B: [at('goblin', 3, 2), at('goblin', 2, 2), at('goblin', 3, 1)] },
     takes: [
       {
@@ -391,7 +398,7 @@ export const STUDY: readonly StudyUnit[] = [
     chosen: 0,
     colour: '#e06a2a',
     does: 'Summons two Orc grunts beside him, then raises the attack damage of the Orcs within 2 hexes by 25% for 5 s.',
-    chips: ['4-cost', 'wind-up 0.4 s', 'summon 2', 'buff Orcs'],
+    chips: ['wind-up 0.4 s', 'summon 2', 'buff Orcs'],
     teams: { A: [at('gothmog', 3, 2), at('ugluk', 3, 3), at('gorbag', 2, 1)], B: [at('beregond', 3, 3), at('gimli', 2, 3), at('legolas', 4, 1)] },
     extraModels: ['orc-grunt'],
     takes: [
@@ -432,7 +439,7 @@ export const STUDY: readonly StudyUnit[] = [
     chosen: 0,
     colour: '#e8f4ff',
     does: 'Shields every ally for 50, and deals magic damage to every enemy within 3 hexes.',
-    chips: ['5-cost', 'wind-up 0.6 s', 'shield all', 'area'],
+    chips: ['wind-up 0.6 s', 'shield all', 'area'],
     teams: { A: [at('galadriel', 3, 1), at('gimli', 2, 3), at('boromir', 4, 3), at('legolas', 5, 0)], B: [at('goblin', 2, 3), at('goblin', 3, 3), at('goblin', 4, 3), at('goblin', 3, 1)] },
     takes: [
       {
@@ -472,7 +479,7 @@ export const STUDY: readonly StudyUnit[] = [
     chosen: 2,
     colour: '#9ae06a',
     does: 'Rides to the enemy with the most health and strikes every enemy beside him: magic damage, and slowed by 30% for 3 s.',
-    chips: ['5-cost', 'wind-up 0.35 s', 'dash', 'area, slow'],
+    chips: ['wind-up 0.35 s', 'dash', 'area, slow'],
     teams: { A: [at('witch-king', 3, 2), at('gimli', 3, 3)], B: [at('goblin', 3, 3), at('cave-troll', 3, 1), at('goblin', 2, 1), at('goblin', 4, 1)] },
     takes: [
       {
@@ -519,7 +526,7 @@ export const STUDY: readonly StudyUnit[] = [
     chosen: 4,
     colour: '#e8c890',
     does: 'Throws a stone that bounces from enemy to enemy, three in all, up to 3 hexes a hop.',
-    chips: ['1-cost', 'wind-up 0.4 s', 'projectile', 'bounces'],
+    chips: ['wind-up 0.4 s', 'projectile', 'bounces'],
     teams: { A: [at('pippin', 3, 1)], B: [at('goblin', 0, 0), at('goblin', 1, 0), at('goblin', 2, 0)] },
     takes: [
       {
@@ -567,7 +574,7 @@ export const STUDY: readonly StudyUnit[] = [
     chosen: 0,
     colour: '#ff7a3c',
     does: 'Looses an arrow that flies through its target to the edge of the board, striking every enemy on the line.',
-    chips: ['2-cost', 'wind-up 0.4 s', 'projectile', 'pierces a line'],
+    chips: ['wind-up 0.4 s', 'projectile', 'pierces a line'],
     teams: { A: [at('lurtz', 3, 0)], B: [at('goblin', 0, 0), at('goblin', 2, 0), at('goblin', 2, 3)] },
     takes: [
       {
@@ -612,7 +619,7 @@ export const STUDY: readonly StudyUnit[] = [
     chosen: 0,
     colour: '#f0c040',
     does: 'Bites and claws his target three times, healing himself by half the damage dealt.',
-    chips: ['3-cost', 'wind-up 0.4 s', 'three hits', 'heals himself'],
+    chips: ['wind-up 0.4 s', 'three hits', 'heals himself'],
     teams: { A: [at('gollum', 3, 3)], B: [at('ugluk', 3, 3)] },
     hurt: { units: ['gollum'], pct: 45 },
     takes: [
@@ -649,51 +656,11 @@ export const STUDY: readonly StudyUnit[] = [
     ],
   },
   {
-    id: 'aragorn',
-    chosen: 0,
-    colour: '#cfe6ff',
-    does: 'Strikes his target with Andúril, and allies within 2 hexes deal 25% more attack damage for 4 s.',
-    chips: ['4-cost', 'wind-up 0.4 s', 'strike', 'buff allies'],
-    teams: { A: [at('aragorn', 3, 3), at('gimli', 2, 3), at('sam', 4, 3), at('legolas', 3, 1)], B: [at('goblin', 2, 3), at('goblin', 3, 3), at('goblin', 4, 3)] },
-    takes: [
-      {
-        name: 'Flame of the West',
-        idea: 'The blade rings bright and clear as it strikes, and a rising brass chord lifts the allies around him.',
-        cast: [T('sine', 1760, 2200, 0.1, 0.25, 0.05, 3)],
-        impact: () => [N(1000, null, 0.8, 0, 0.001, 0.08, 22), T('sine', 120, 60, 0, 0.002, 0.2, 22), ...bell('A5', 0, 7, 1.1), brass('D3', 0.08, 7, 0.9), brass('F#3', 0.18, 6, 0.8), brass('A3', 0.28, 7, 0.9)],
-      },
-      {
-        name: 'Reforged',
-        idea: 'Steel shinging as the blade comes up in the wind-up, then a heavy, ringing cut.',
-        cast: [N(6000, 4000, 3, 0.05, 0.2, 0.15, 7), T('sine', 3200, 2600, 0.05, 0.2, 0.2, 3)],
-        impact: () => [N(800, null, 0.8, 0, 0.001, 0.1, 26), T('sine', 100, 50, 0, 0.002, 0.25, 26), T('sine', 1320, null, 0, 0.002, 0.8, 7), T('sine', 3460, null, 0, 0.002, 0.4, 4)],
-      },
-      {
-        name: 'For Frodo',
-        idea: 'A blow, and then a swelling major chord of horns, a rally rather than a fanfare.',
-        cast: [N(500, 900, 1.5, 0.15, 0.2, 0.05, 4)],
-        impact: () => [N(900, null, 0.8, 0, 0.001, 0.08, 22), T('sine', 110, 55, 0, 0.002, 0.2, 22), T('sawtooth', note('D3'), null, 0.05, 0.35, 1.1, 7, 1000), T('sawtooth', note('A3'), null, 0.05, 0.35, 1.1, 6, 1000), T('sawtooth', note('F#4'), null, 0.05, 0.35, 1.1, 5, 1200)],
-      },
-      {
-        name: 'King\'s blow',
-        idea: 'Solemn and spare: one low horn note held under a single clean strike and a bell.',
-        cast: [brass('D2', 0, 7, 0.5, 700)],
-        impact: () => [N(1000, null, 0.9, 0, 0.001, 0.07, 22), T('sine', 120, 60, 0, 0.002, 0.2, 20), brass('D2', 0, 8, 1, 700), ...bell('D5', 0.02, 7, 1.4)],
-      },
-      {
-        name: 'Ranger\'s cut',
-        idea: 'Plain and quick: a swish of the sword and a chop, and a short rising lift for the buff.',
-        cast: [N(900, 1600, 1.5, 0.25, 0.12, 0.04, 5)],
-        impact: () => [N(1600, 700, 1.2, 0, 0.002, 0.1, 18), T('sine', 140, 70, 0, 0.002, 0.15, 20), T('triangle', 440, 660, 0.1, 0.02, 0.25, 6)],
-      },
-    ],
-  },
-  {
     id: 'sauron',
     chosen: 1,
     colour: '#ff5a1e',
     does: 'Sweeps his mace through a cone in front of him: damage, and a 1 s stun on everyone it strikes. A Large unit.',
-    chips: ['5-cost', 'wind-up 0.5 s', 'cone', 'stun', 'Large'],
+    chips: ['wind-up 0.5 s', 'cone', 'stun', 'Large'],
     teams: { A: [at('sauron', 3, 2)], B: [at('goblin', 3, 2), at('goblin', 4, 2), at('goblin', 3, 3)] },
     takes: [
       {
@@ -735,7 +702,7 @@ export const STUDY: readonly StudyUnit[] = [
     chosen: 4,
     colour: '#d4ecb0',
     does: 'Looses three arrows at once, one at each of the three nearest enemies.',
-    chips: ['2-cost', 'wind-up 0.4 s', 'projectiles', 'three targets'],
+    chips: ['wind-up 0.4 s', 'projectiles', 'three targets'],
     teams: { A: [at('haldir', 3, 0)], B: [at('goblin', 2, 3), at('goblin', 3, 2), at('goblin', 4, 1)] },
     takes: [
       {
@@ -776,51 +743,11 @@ export const STUDY: readonly StudyUnit[] = [
     ],
   },
   {
-    id: 'gimli',
-    chosen: 2,
-    colour: '#ffa040',
-    does: 'Swings his axe round, striking every enemy beside him, then shields himself.',
-    chips: ['3-cost', 'wind-up 0.4 s', 'area round him', 'shield'],
-    teams: { A: [at('gimli', 3, 3)], B: [at('goblin', 2, 3), at('goblin', 3, 3), at('goblin', 4, 3)] },
-    takes: [
-      {
-        name: 'Axe spin',
-        idea: 'A whirl of whooshes as the axe comes round, heavy chops, and a ring of metal as the shield goes up.',
-        cast: [0.1, 0.22, 0.32].map((t, i) => N(500 + i * 200, 1200 + i * 200, 1.5, t, 0.04, 0.08, 5 + i * 2)),
-        impact: () => [T('sine', 110, 50, 0, 0.002, 0.25, 30), N(900, null, 0.8, 0, 0.001, 0.08, 22), N(800, null, 0.8, 0.05, 0.001, 0.06, 12), T('sine', 900, null, 0.15, 0.003, 0.6, 6), T('sine', 2350, null, 0.15, 0.003, 0.35, 4)],
-      },
-      {
-        name: 'Dwarf roar',
-        idea: 'A gruff shout swelling through the wind-up, and one heavy chop.',
-        cast: [T('sawtooth', 110, 140, 0.05, 0.25, 0.1, 9, 700), T('sawtooth', 165, 210, 0.05, 0.25, 0.1, 5, 900), N(600, null, 1.5, 0.05, 0.25, 0.1, 5)],
-        impact: () => [T('sine', 100, 45, 0, 0.002, 0.3, 32), N(700, null, 0.7, 0, 0.001, 0.1, 24)],
-      },
-      {
-        name: 'Forge and anvil',
-        idea: 'Each blow an anvil strike, and the shield with the whoosh of the forge\'s bellows.',
-        cast: [N(300, 600, 1, 0, 0.35, 0.05, 6)],
-        impact: () => [T('sine', 1050, null, 0, 0.002, 0.5, 9), T('sine', 2620, null, 0, 0.002, 0.3, 5), T('sine', 4100, null, 0, 0.002, 0.15, 3), T('sine', 120, 60, 0, 0.002, 0.2, 24), N(400, 900, 1, 0.15, 0.1, 0.35, 9)],
-      },
-      {
-        name: 'Stone and steel',
-        idea: 'Deep and halled: a thump like a drum of Khazad-dûm, and a low gong for the shield.',
-        cast: [...drum(0.05, 14)],
-        impact: () => [...drum(0, 34), T('sine', 196, null, 0.1, 0.01, 1.4, 8), T('sine', 293, null, 0.1, 0.01, 1, 4), T('sine', 415, null, 0.1, 0.01, 0.7, 2)],
-      },
-      {
-        name: 'Battle laugh',
-        idea: 'A rough "ha-ha!" in the wind-up, then heavy chops and a clank.',
-        cast: [0.08, 0.24].map((t) => T('sawtooth', 160, 130, t, 0.01, 0.1, 9, 800)),
-        impact: () => [T('sine', 105, 50, 0, 0.002, 0.25, 30), N(850, null, 0.8, 0, 0.001, 0.08, 20), N(2600, null, 3, 0.15, 0.001, 0.06, 12)],
-      },
-    ],
-  },
-  {
     id: 'treebeard',
     chosen: 0,
     colour: '#b8a070',
     does: 'Hurls a boulder onto the thickest cluster of enemies: damage, and a 1.5 s stun on everyone it lands on. A Large unit.',
-    chips: ['5-cost', 'wind-up 0.5 s', 'lob', 'area, stun', 'Large'],
+    chips: ['wind-up 0.5 s', 'lob', 'area, stun', 'Large'],
     teams: { A: [at('treebeard', 3, 1), at('gimli', 2, 3), at('beregond', 3, 3), at('sam', 4, 3)], B: [at('goblin', 2, 3), at('goblin', 3, 3), at('goblin', 4, 3)] },
     takes: [
       {
@@ -865,7 +792,7 @@ export const STUDY: readonly StudyUnit[] = [
     chosen: 1,
     colour: '#8fdcb0',
     does: 'Rides through a line of 3 hexes, striking each enemy on it with magic damage and slowing it by 25% for 3 s.',
-    chips: ['3-cost', 'wind-up 0.35 s', 'charge', 'slow'],
+    chips: ['wind-up 0.35 s', 'charge', 'slow'],
     teams: { A: [at('khamul', 3, 3)], B: [at('goblin', 3, 2), at('goblin', 2, 2), at('goblin', 3, 1)] },
     takes: [
       {
@@ -910,7 +837,7 @@ export const STUDY: readonly StudyUnit[] = [
     chosen: 4,
     colour: '#c8a8ff',
     does: 'Stuns his target for 2 s, then strikes it.',
-    chips: ['3-cost', 'wind-up 0.4 s', 'strike', 'stun'],
+    chips: ['wind-up 0.4 s', 'strike', 'stun'],
     teams: { A: [at('bilbo', 3, 3)], B: [at('ugluk', 3, 3)] },
     takes: [
       {
@@ -952,7 +879,7 @@ export const STUDY: readonly StudyUnit[] = [
     chosen: 3,
     colour: '#ffd56a',
     does: 'Shoots the enemy farthest from him, wherever it stands, for 150% of his attack damage.',
-    chips: ['2-cost', 'wind-up 0.4 s', 'projectile', 'farthest enemy'],
+    chips: ['wind-up 0.4 s', 'projectile', 'farthest enemy'],
     teams: { A: [at('faramir', 3, 0), at('gimli', 3, 3)], B: [at('goblin', 3, 3), at('goblin', 2, 2), at('goblin', 5, 0)] },
     takes: [
       {
@@ -997,7 +924,7 @@ export const STUDY: readonly StudyUnit[] = [
     chosen: 4,
     colour: '#b6d97a',
     does: 'Sends a flock of birds onto his target and the hexes round it: magic damage, and slowed by 25% for 3 s.',
-    chips: ['2-cost', 'wind-up 0.5 s', 'lob', 'area, slow'],
+    chips: ['wind-up 0.5 s', 'lob', 'area, slow'],
     teams: { A: [at('radagast', 3, 0), at('gimli', 2, 3), at('beregond', 3, 3), at('sam', 4, 3)], B: [at('goblin', 2, 3), at('goblin', 3, 3), at('goblin', 4, 3)] },
     takes: [
       {
@@ -1042,7 +969,7 @@ export const STUDY: readonly StudyUnit[] = [
     chosen: 3,
     colour: '#9fe6c0',
     does: 'Breathes a bolt of the Black Breath at his target: magic damage, and stunned for 1.5 s.',
-    chips: ['2-cost', 'wind-up 0.5 s', 'projectile', 'stun'],
+    chips: ['wind-up 0.5 s', 'projectile', 'stun'],
     teams: { A: [at('ringwraith', 3, 1), at('gimli', 3, 3)], B: [at('ugluk', 3, 3)] },
     takes: [
       {
@@ -1087,7 +1014,7 @@ export const STUDY: readonly StudyUnit[] = [
     chosen: 2,
     colour: '#a6c75a',
     does: 'Darts to the enemy with the least health and stabs it for 140% of his attack damage.',
-    chips: ['1-cost', 'wind-up 0.35 s', 'dash', 'weakest enemy'],
+    chips: ['wind-up 0.35 s', 'dash', 'weakest enemy'],
     teams: { A: [at('grishnakh', 3, 3), at('gimli', 2, 3)], B: [at('ugluk', 2, 3), at('goblin', 5, 1)] },
     takes: [
       {
@@ -1129,8 +1056,8 @@ export const STUDY: readonly StudyUnit[] = [
     id: 'merry',
     chosen: 2,
     colour: '#bfe0ff',
-    does: 'Strikes his target with his barrow-blade, and its armour and magic resist are down by 30 for 4 s.',
-    chips: ['1-cost', 'wind-up 0.4 s', 'strike', 'lowers resists'],
+    does: 'Strikes his target with his barrow-blade, and its armour and magic resist are down by 30% for 4 s, by 60% on a Nazgûl.',
+    chips: ['wind-up 0.4 s', 'strike', 'lowers resists'],
     teams: { A: [at('merry', 3, 3)], B: [at('ugluk', 3, 3)] },
     takes: [
       {
@@ -1172,7 +1099,7 @@ export const STUDY: readonly StudyUnit[] = [
     chosen: 0,
     colour: '#ffd98a',
     does: 'Shields himself and the ally nearest him.',
-    chips: ['1-cost', 'wind-up 0.4 s', 'shield', 'nearest ally'],
+    chips: ['wind-up 0.4 s', 'shield', 'nearest ally'],
     teams: { A: [at('sam', 3, 3), at('frodo', 2, 3)], B: [at('goblin', 2, 3), at('goblin', 3, 3)] },
     takes: [
       {
@@ -1196,67 +1123,11 @@ export const STUDY: readonly StudyUnit[] = [
     ],
   },
   {
-    id: 'hama',
-    chosen: 0,
-    colour: '#ffc94d',
-    does: 'Shields himself, and his armor is up by 30 for 5 s.',
-    chips: ['1-cost', 'wind-up 0.4 s', 'shield', 'armor'],
-    teams: { A: [at('hama', 3, 3)], B: [at('goblin', 2, 3), at('goblin', 3, 3)] },
-    takes: [
-      {
-        name: 'Horn at the door',
-        idea: 'Built on Théoden\'s Horns of the Mark: the same two horns, short, and the shield comes up with a crash and a small ring.',
-        cast: [N(450, 1000, 1, 0, 0.3, 0.05, 5)],
-        impact: () => [brass('E3', 0, 9, 0.35, 1500), brass('B3', 0, 7, 0.35, 1500), N(1300, null, 0.6, 0, 0.001, 0.08, 16), T('sine', 140, 55, 0, 0.002, 0.15, 16), ...bell('E6', 0.04, 3, 0.4)],
-      },
-      {
-        name: 'Bar the door',
-        idea: 'A heavy wooden bar dropped into place across the doors of Meduseld: a creak, then a thud.',
-        cast: [T('sawtooth', 90, 120, 0.05, 0.3, 0.05, 5, 450)],
-        impact: () => [T('sine', 120, 55, 0, 0.002, 0.25, 26), N(500, null, 3, 0, 0.001, 0.05, 12), T('triangle', 240, 200, 0, 0.002, 0.12, 6)],
-      },
-      {
-        name: 'Plate and ring',
-        idea: 'A clank of his shield and a rattle of mail settling as his armour hardens.',
-        cast: [N(900, 1600, 2, 0.15, 0.2, 0.05, 3)],
-        impact: () => [T('sine', 840, null, 0, 0.002, 0.3, 6), T('sine', 2200, null, 0, 0.002, 0.18, 3), N(2600, null, 3, 0, 0.001, 0.04, 10), ...crackle(29, 0.04, 0.3, 9, 5, 5000)],
-      },
-    ],
-  },
-  {
-    id: 'balin',
-    chosen: 2,
-    colour: '#9fc0ff',
-    does: 'Shields himself and every ally beside him.',
-    chips: ['2-cost', 'wind-up 0.4 s', 'shield', 'allies beside him'],
-    teams: { A: [at('balin', 3, 3), at('gimli', 2, 3), at('sam', 4, 3)], B: [at('goblin', 2, 3), at('goblin', 3, 3), at('goblin', 4, 3)] },
-    takes: [
-      {
-        name: 'Bellows and anvil',
-        idea: 'Built on Gimli\'s Forge and anvil: here the bellows lead, and a lighter anvil ring for each shield.',
-        cast: [N(300, 700, 1, 0, 0.4, 0.05, 8)],
-        impact: () => [N(400, 900, 1, 0, 0.08, 0.4, 10), ...[0, 0.09, 0.18].flatMap((t, i) => [T('sine', 1050 + i * 70, null, t, 0.002, 0.4, 6), T('sine', 2620 + i * 170, null, t, 0.002, 0.25, 3)])],
-      },
-      {
-        name: 'Hall of Moria',
-        idea: 'A deep hum filling a great stone hall, and a low gong that hangs in it.',
-        cast: [T('sine', 98, null, 0, 0.35, 0.3, 8), T('sine', 147, null, 0, 0.35, 0.3, 4)],
-        impact: () => [T('sine', 98, 96, 0, 0.005, 1.6, 12), T('sine', 233, 230, 0, 0.005, 1.2, 6), T('sine', 361, 357, 0, 0.005, 0.9, 3), N(300, null, 1, 0, 0.01, 0.6, 5)],
-      },
-      {
-        name: 'Old lord\'s call',
-        idea: 'A low, slow chant of dwarf voices on open fifths, as the shields come up.',
-        cast: [T('sawtooth', note('D2'), null, 0, 0.3, 0.15, 6, 500), T('sawtooth', note('A2'), null, 0, 0.3, 0.15, 5, 500)],
-        impact: () => [T('sawtooth', note('D2'), null, 0, 0.05, 0.9, 7, 600), T('sawtooth', note('A2'), null, 0, 0.05, 0.9, 6, 600), T('sawtooth', note('D3'), null, 0, 0.05, 0.9, 5, 700), T('sine', 120, 60, 0, 0.002, 0.2, 14)],
-      },
-    ],
-  },
-  {
     id: 'eowyn',
     chosen: 2,
     colour: '#fff0c0',
-    does: 'Shields herself and strikes her target for 120% of her attack damage, doubled against the Nazgûl. Staged against the Witch-king.',
-    chips: ['3-cost', 'wind-up 0.4 s', 'shield', 'strike', 'more vs Nazgûl'],
+    does: 'Strikes her target for 130% of her attack damage, doubled against the Nazgûl, and her armor and magic resist are up by 30 for 4 s. Staged against the Witch-king.',
+    chips: ['wind-up 0.4 s', 'strike', 'more vs Nazgûl', 'armor, magic resist'],
     teams: { A: [at('eowyn', 3, 3)], B: [at('witch-king', 3, 3)] },
     takes: [
       {
@@ -1284,7 +1155,7 @@ export const STUDY: readonly StudyUnit[] = [
     chosen: 0,
     colour: '#d04a2a',
     does: 'Shields himself and can\'t be stunned for 4 s.',
-    chips: ['3-cost', 'wind-up 0.4 s', 'shield', 'stun immune'],
+    chips: ['wind-up 0.4 s', 'shield', 'stun immune'],
     teams: { A: [at('ugluk', 3, 3)], B: [at('goblin', 2, 3), at('goblin', 3, 3)] },
     takes: [
       {
@@ -1312,7 +1183,7 @@ export const STUDY: readonly StudyUnit[] = [
     chosen: 1,
     colour: '#dfe6f0',
     does: 'Bashes his target with his shield for 100% of his attack damage and stuns it for 1 s.',
-    chips: ['1-cost', 'wind-up 0.4 s', 'strike', 'stun'],
+    chips: ['wind-up 0.4 s', 'strike', 'stun'],
     teams: { A: [at('beregond', 3, 3)], B: [at('ugluk', 3, 3)] },
     takes: [
       {
@@ -1336,39 +1207,11 @@ export const STUDY: readonly StudyUnit[] = [
     ],
   },
   {
-    id: 'dain',
-    chosen: 2,
-    colour: '#ff8a3c',
-    does: 'Strikes every enemy beside him for 90% of his attack damage and stuns them for 1.5 s.',
-    chips: ['4-cost', 'wind-up 0.4 s', 'area round him', 'stun'],
-    teams: { A: [at('dain', 3, 3)], B: [at('goblin', 2, 3), at('goblin', 3, 3), at('goblin', 4, 3)] },
-    takes: [
-      {
-        name: 'Anvil of the Iron Hills',
-        idea: 'Built on Gimli\'s Forge and anvil: a bigger anvil, a deeper blow, and the ring held on for the stun.',
-        cast: [N(250, 500, 1, 0, 0.35, 0.05, 8)],
-        impact: () => [T('sine', 880, null, 0, 0.002, 1, 10), T('sine', 2200, null, 0, 0.002, 0.6, 5), T('sine', 3450, null, 0, 0.002, 0.3, 3), T('sine', 90, 40, 0, 0.002, 0.35, 32), N(700, null, 0.7, 0, 0.001, 0.1, 20)],
-      },
-      {
-        name: 'Boar charge',
-        idea: 'Dáin rides a war boar: a snort and grunt in the wind-up, then a ramming blow.',
-        cast: [N(700, 400, 2, 0.05, 0.02, 0.12, 10), T('sawtooth', 120, 90, 0.22, 0.02, 0.15, 8, 600)],
-        impact: () => [T('sine', 85, 40, 0, 0.002, 0.35, 34), N(500, null, 0.7, 0, 0.001, 0.12, 22), T('sawtooth', 100, 70, 0.05, 0.02, 0.2, 6, 500)],
-      },
-      {
-        name: 'Mattock',
-        idea: 'A miner\'s heavy dig: a crunch of rock and a stone ringing for the stun.',
-        cast: [N(400, 800, 1.5, 0.1, 0.25, 0.05, 5)],
-        impact: () => [T('sine', 95, 40, 0, 0.002, 0.3, 30), ...crackle(31, 0, 0.12, 8, 12, 1800), T('sine', 1300, null, 0.05, 0.005, 0.9, 4), T('sine', 1950, null, 0.05, 0.005, 0.6, 3)],
-      },
-    ],
-  },
-  {
     id: 'gamling',
     chosen: 0,
     colour: '#ffd34d',
     does: 'Sounds the horn: allies within 2 hexes attack 30% faster for 4 s.',
-    chips: ['2-cost', 'wind-up 0.4 s', 'buff allies', 'attack speed'],
+    chips: ['wind-up 0.4 s', 'buff allies', 'attack speed'],
     teams: { A: [at('gamling', 3, 3), at('gimli', 2, 3), at('sam', 4, 3), at('legolas', 3, 1)], B: [at('goblin', 2, 3), at('goblin', 3, 3), at('goblin', 4, 3)] },
     takes: [
       {
@@ -1396,7 +1239,7 @@ export const STUDY: readonly StudyUnit[] = [
     chosen: 0,
     colour: '#e0573e',
     does: 'His warg bites his target for 100% of his attack damage and slows it by 30% for 3 s.',
-    chips: ['1-cost', 'wind-up 0.4 s', 'strike', 'slow'],
+    chips: ['wind-up 0.4 s', 'strike', 'slow'],
     teams: { A: [at('sharku', 3, 3)], B: [at('ugluk', 3, 3)] },
     takes: [
       {
@@ -1424,7 +1267,7 @@ export const STUDY: readonly StudyUnit[] = [
     chosen: 1,
     colour: '#e08a3c',
     does: 'Looses three arrows at his target, 0.1 s apart, each for 40% of his attack damage.',
-    chips: ['1-cost', 'wind-up 0.4 s', 'projectiles', 'three hits'],
+    chips: ['wind-up 0.4 s', 'projectiles', 'three hits'],
     teams: { A: [at('gorbag', 3, 1), at('gimli', 3, 3)], B: [at('ugluk', 3, 3)] },
     takes: [
       {
@@ -1455,7 +1298,7 @@ export const STUDY: readonly StudyUnit[] = [
     chosen: 0,
     colour: '#d8e070',
     does: 'Thrusts his spear through a line of 4 hexes, striking every enemy on it for 100% of his attack damage.',
-    chips: ['3-cost', 'wind-up 0.4 s', 'strike', 'line'],
+    chips: ['wind-up 0.4 s', 'strike', 'line'],
     teams: { A: [at('eomer', 3, 3)], B: [at('goblin', 3, 3), at('goblin', 3, 2), at('goblin', 3, 1)] },
     takes: [
       {
@@ -1475,6 +1318,216 @@ export const STUDY: readonly StudyUnit[] = [
         idea: 'A rough war cry, and the spear landing like a lance on both enemies.',
         cast: [T('sawtooth', 180, 240, 0.1, 0.2, 0.1, 6, 900), N(800, 1200, 1.5, 0.1, 0.2, 0.1, 4)],
         impact: () => [T('sine', 110, 45, 0, 0.003, 0.3, 26), N(900, null, 0.7, 0, 0.001, 0.08, 22), N(900, null, 0.7, 0.05, 0.001, 0.06, 14)],
+      },
+    ],
+  },
+  // ---- The seventh round: the five whose abilities slice A1 of docs/roster-plan.md changed, each with
+  // its current pick first, made for the old ability, and four takes for the ability as it is now
+
+  {
+    id: 'hama',
+    chosen: 0,
+    changed: 'a shield and armor on himself',
+    colour: '#ffc94d',
+    does: 'His armor is up by 40 for 5 s, then he strikes his target for 80% of his attack damage.',
+    chips: ['wind-up 0.4 s', 'armor', 'strike'],
+    teams: { A: [at('hama', 3, 3)], B: [at('goblin', 2, 3), at('goblin', 3, 3)] },
+    takes: [
+      {
+        name: 'Horn at the door',
+        idea: 'The current pick, made for the old ability, a shield and armor: Théoden\'s two horns, short, and a crash and a small ring as the shield comes up.',
+        cast: [N(450, 1000, 1, 0, 0.3, 0.05, 5)],
+        impact: () => [brass('E3', 0, 9, 0.35, 1500), brass('B3', 0, 7, 0.35, 1500), N(1300, null, 0.6, 0, 0.001, 0.08, 16), T('sine', 140, 55, 0, 0.002, 0.15, 16), ...bell('E6', 0.04, 3, 0.4)],
+      },
+      {
+        name: 'Horns and blade',
+        idea: 'Built on Théoden\'s Horns of the Mark, as the current pick is: mail rattles as he braces, then the two horns, short, and a blow like each of Théoden\'s, without the stun\'s ring.',
+        cast: [N(450, 1000, 1, 0, 0.3, 0.05, 5), ...crackle(41, 0.22, 0.38, 6, 4, 5000)],
+        impact: () => [brass('E3', 0, 9, 0.4, 1500), brass('B3', 0, 7, 0.4, 1500), N(1300, null, 0.6, 0, 0.001, 0.1, 24), T('sine', 140, 55, 0, 0.002, 0.2, 24)],
+      },
+      {
+        name: 'Braced at the door',
+        idea: 'He sets his feet and his mail settles with a clank at the end of the wind-up, then a short, hard cut.',
+        cast: [T('sawtooth', 90, 120, 0.05, 0.25, 0.05, 4, 450), T('sine', 840, null, 0.3, 0.002, 0.25, 4), N(2600, null, 3, 0.3, 0.001, 0.04, 7)],
+        impact: () => [N(1600, 700, 1.2, 0, 0.002, 0.1, 20), T('sine', 140, 70, 0, 0.002, 0.15, 22), ...crackle(43, 0.03, 0.25, 7, 4, 5000)],
+      },
+      {
+        name: 'Doorward\'s challenge',
+        idea: 'One horn call rising through the wind-up, his challenge at the door, and a heavy blow that answers it.',
+        cast: [T('sawtooth', note('B2'), note('E3'), 0.05, 0.08, 0.3, 7, 1200), T('sawtooth', note('E3'), note('B3'), 0.05, 0.08, 0.3, 5, 1400)],
+        impact: () => [T('sine', 110, 45, 0, 0.003, 0.3, 28), N(900, null, 0.7, 0, 0.001, 0.08, 22), brass('E3', 0.02, 6, 0.5, 1200)],
+      },
+      {
+        name: 'Sword of Meduseld',
+        idea: 'Steel drawn through the wind-up, and a cut that rings out in E, for Rohan.',
+        cast: [N(5000, 3500, 3, 0.1, 0.2, 0.1, 5)],
+        impact: () => [N(1000, null, 0.8, 0, 0.001, 0.08, 22), T('sine', 130, 60, 0, 0.002, 0.18, 22), ...bell('E5', 0.01, 5, 0.8), ...bell('B5', 0.01, 3, 0.6)],
+      },
+    ],
+  },
+  {
+    id: 'balin',
+    chosen: 0,
+    changed: 'a shield on himself and the allies beside him',
+    colour: '#9fc0ff',
+    does: 'Strikes his target for 100% of his attack damage, then Dwarves within 2 hexes, himself among them, attack 30% faster for 4 s. Staged with Gimli and Dáin beside him.',
+    chips: ['wind-up 0.4 s', 'strike', 'buff Dwarves', 'attack speed'],
+    teams: { A: [at('balin', 3, 3), at('gimli', 2, 3), at('dain', 4, 3)], B: [at('goblin', 2, 3), at('goblin', 3, 3), at('goblin', 4, 3)] },
+    takes: [
+      {
+        name: 'Old lord\'s call',
+        idea: 'The current pick, made for the old ability, shields on him and the allies beside him: a low, slow chant of dwarf voices on open fifths.',
+        cast: [T('sawtooth', note('D2'), null, 0, 0.3, 0.15, 6, 500), T('sawtooth', note('A2'), null, 0, 0.3, 0.15, 5, 500)],
+        impact: () => [T('sawtooth', note('D2'), null, 0, 0.05, 0.9, 7, 600), T('sawtooth', note('A2'), null, 0, 0.05, 0.9, 6, 600), T('sawtooth', note('D3'), null, 0, 0.05, 0.9, 5, 700), T('sine', 120, 60, 0, 0.002, 0.2, 14)],
+      },
+      {
+        name: 'Call to the axes',
+        idea: 'Built on the current pick: the same chant through the wind-up, a heavy chop, and the chant coming back as three quick shouts for the faster axes.',
+        cast: [T('sawtooth', note('D2'), null, 0, 0.3, 0.15, 6, 500), T('sawtooth', note('A2'), null, 0, 0.3, 0.15, 5, 500)],
+        impact: () => [T('sine', 110, 45, 0, 0.003, 0.25, 28), N(800, null, 0.8, 0, 0.001, 0.08, 20), ...[0.12, 0.26, 0.37].flatMap((t) => [T('sawtooth', note('D3'), null, t, 0.02, 0.12, 6, 700), T('sawtooth', note('A3'), null, t, 0.02, 0.12, 5, 800)])],
+      },
+      {
+        name: 'Horn of Moria',
+        idea: 'Built on Gamling\'s Horn of the Hornburg, which gives allies Attack Speed too: a blow, then the same buzzing, beating horn, a fifth lower, for the Dwarves.',
+        cast: [N(500, 1100, 2, 0, 0.35, 0.06, 7)],
+        impact: () => [T('sine', 110, 45, 0, 0.003, 0.25, 26), N(800, null, 0.8, 0, 0.001, 0.08, 20), T('square', 147, null, 0.05, 0.06, 0.9, 9, 900), T('square', 150, null, 0.05, 0.06, 0.9, 8, 900), T('sawtooth', 73, null, 0.05, 0.08, 0.8, 7, 500), T('square', 147, null, 0.5, 0.06, 0.6, 4, 600), T('square', 150, null, 0.5, 0.06, 0.6, 3, 600)],
+      },
+      {
+        name: 'Hammers quicken',
+        idea: 'The forge\'s bellows and an anvil for the blow, as Gimli\'s, then small hammers on anvils falling faster and faster.',
+        cast: [N(300, 600, 1, 0, 0.35, 0.05, 6)],
+        impact: () => [T('sine', 1050, null, 0, 0.002, 0.45, 8), T('sine', 2620, null, 0, 0.002, 0.25, 4), T('sine', 120, 60, 0, 0.002, 0.2, 24), ...[0.2, 0.36, 0.49, 0.59, 0.67, 0.73].map((t, i) => T('sine', 1400 + i * 60, null, t, 0.002, 0.12, 5))],
+      },
+      {
+        name: 'Drums of Khazad-dûm',
+        idea: 'Two slow drum beats through the wind-up; the blow, and the drums break into a quicker beat.',
+        cast: [...drum(0.05, 14), ...drum(0.3, 14)],
+        impact: () => [T('sine', 110, 45, 0, 0.003, 0.25, 26), N(800, null, 0.8, 0, 0.001, 0.08, 18), ...[0.18, 0.3, 0.4, 0.49, 0.57].flatMap((t, i) => drum(t, 16 - i))],
+      },
+    ],
+  },
+  {
+    id: 'dain',
+    chosen: 0,
+    changed: 'a blow on every enemy beside him, with stuns',
+    colour: '#ff8a3c',
+    does: 'Slams the ground, striking every enemy beside him for 90% of his attack damage, and they attack 40% slower for 3 s.',
+    chips: ['wind-up 0.4 s', 'area round him', 'slow'],
+    teams: { A: [at('dain', 3, 3)], B: [at('goblin', 2, 3), at('goblin', 3, 3), at('goblin', 4, 3)] },
+    takes: [
+      {
+        name: 'Mattock',
+        idea: 'The current pick, made for the old ability, which stunned: a miner\'s heavy dig, a crunch of rock, and a stone ringing for the stun.',
+        cast: [N(400, 800, 1.5, 0.1, 0.25, 0.05, 5)],
+        impact: () => [T('sine', 95, 40, 0, 0.002, 0.3, 30), ...crackle(31, 0, 0.12, 8, 12, 1800), T('sine', 1300, null, 0.05, 0.005, 0.9, 4), T('sine', 1950, null, 0.05, 0.005, 0.6, 3)],
+      },
+      {
+        name: 'Mattock in the mire',
+        idea: 'Built on the current pick: the same dig and crunch of rock, and in place of the stun\'s ringing stone a sinking tone for the slow, as Radagast\'s Earthy puff has.',
+        cast: [N(400, 800, 1.5, 0.1, 0.25, 0.05, 5)],
+        impact: () => [T('sine', 95, 40, 0, 0.002, 0.3, 30), ...crackle(31, 0, 0.12, 8, 12, 1800), T('triangle', 330, 165, 0.05, 0.02, 0.8, 5)],
+      },
+      {
+        name: 'Sinking anvil',
+        idea: 'Built on Gimli\'s Forge and anvil, the other blow on every enemy beside him: a bigger anvil and a deeper blow, and the ring sinks as the enemies slow.',
+        cast: [N(250, 500, 1, 0, 0.35, 0.05, 8)],
+        impact: () => [T('sine', 880, 600, 0, 0.002, 0.9, 9), T('sine', 2200, 1500, 0, 0.002, 0.5, 4), T('sine', 90, 40, 0, 0.002, 0.35, 32), N(700, null, 0.7, 0, 0.001, 0.1, 20)],
+      },
+      {
+        name: 'Heavy going',
+        idea: 'A crunch, then a low grind dragging down in pitch, as the enemies wade through it.',
+        cast: [N(400, 800, 1.5, 0.1, 0.25, 0.05, 5)],
+        impact: () => [T('sine', 100, 45, 0, 0.002, 0.3, 30), N(700, null, 0.7, 0, 0.001, 0.1, 22), T('sawtooth', 160, 80, 0.04, 0.05, 1, 6, 400), N(300, 150, 1, 0.04, 0.05, 0.8, 8)],
+      },
+      {
+        name: 'Ironfoot',
+        idea: 'Dáin Ironfoot stamps an iron-shod boot on stone in the wind-up, a blow rings, and a wobble falls slowly away.',
+        cast: [T('sine', 110, 55, 0.2, 0.002, 0.12, 14), N(2200, null, 3, 0.2, 0.001, 0.04, 8)],
+        impact: () => [T('sine', 90, 40, 0, 0.002, 0.3, 30), N(900, null, 0.8, 0, 0.001, 0.08, 20), T('sine', 1240, null, 0, 0.002, 0.3, 5), ...[0, 1, 2].map((i) => T('sine', 520 - i * 90, 430 - i * 90, 0.1 + i * 0.18, 0.03, 0.17, 4))],
+      },
+    ],
+  },
+  {
+    id: 'gimli',
+    chosen: 0,
+    changed: 'a blow on every enemy beside him, and a shield',
+    colour: '#ffa040',
+    does: 'Swings his axe round, striking every enemy beside him for 90% of his attack damage; each enemy it kills gives him 15% more attack damage for the rest of the fight. Staged with a goblin archer beside him at half its health, so the blow kills it.',
+    chips: ['wind-up 0.4 s', 'area round him', 'kills raise his AD'],
+    teams: { A: [at('gimli', 3, 3)], B: [at('goblin', 2, 3), at('goblin-archer', 3, 3), at('goblin', 4, 3)] },
+    weakened: { units: ['goblin-archer'], pct: 50 },
+    takes: [
+      {
+        name: 'Forge and anvil',
+        idea: 'The current pick, made for the old ability, which shielded him: each blow an anvil strike, and the shield with the whoosh of the forge\'s bellows.',
+        cast: [N(300, 600, 1, 0, 0.35, 0.05, 6)],
+        impact: () => [T('sine', 1050, null, 0, 0.002, 0.5, 9), T('sine', 2620, null, 0, 0.002, 0.3, 5), T('sine', 4100, null, 0, 0.002, 0.15, 3), T('sine', 120, 60, 0, 0.002, 0.2, 24), N(400, 900, 1, 0.15, 0.1, 0.35, 9)],
+      },
+      {
+        name: 'Anvil and tally',
+        idea: 'Built on the current pick: the same bellows and anvil strike, with no shield to whoosh, and two quick low notes after it, a dwarf counting his tally.',
+        cast: [N(300, 600, 1, 0, 0.35, 0.05, 6)],
+        impact: () => [T('sine', 1050, null, 0, 0.002, 0.5, 9), T('sine', 2620, null, 0, 0.002, 0.3, 5), T('sine', 4100, null, 0, 0.002, 0.15, 3), T('sine', 120, 60, 0, 0.002, 0.2, 24), pluck('D3', 0.18, 8, 0.2), pluck('A3', 0.3, 8, 0.35)],
+      },
+      {
+        name: 'Axe round',
+        idea: 'Whooshes of the axe coming round through the wind-up, then the current pick\'s anvil strike, on its own.',
+        cast: [0.1, 0.22, 0.32].map((t, i) => N(500 + i * 200, 1200 + i * 200, 1.5, t, 0.04, 0.08, 5 + i * 2)),
+        impact: () => [T('sine', 1050, null, 0, 0.002, 0.5, 9), T('sine', 2620, null, 0, 0.002, 0.3, 5), T('sine', 4100, null, 0, 0.002, 0.15, 3), T('sine', 120, 60, 0, 0.002, 0.2, 26), N(900, null, 0.8, 0, 0.001, 0.08, 16)],
+      },
+      {
+        name: 'Baruk Khazâd!',
+        idea: 'The Dwarves\' war cry, gruff and rising through the wind-up, and a heavy chop that rings.',
+        cast: [T('sawtooth', 110, 165, 0.05, 0.25, 0.1, 8, 700), T('sawtooth', 165, 247, 0.05, 0.25, 0.1, 5, 900), N(600, null, 1.5, 0.05, 0.25, 0.1, 4)],
+        impact: () => [T('sine', 100, 45, 0, 0.002, 0.3, 30), N(700, null, 0.7, 0, 0.001, 0.1, 22), T('sine', 1050, null, 0.02, 0.002, 0.4, 6), T('sine', 2620, null, 0.02, 0.002, 0.25, 3)],
+      },
+      {
+        name: 'Notch in the haft',
+        idea: 'The anvil strike, and the bright tick of a notch cut in the haft for his count, with a little rising gloat.',
+        cast: [N(300, 600, 1, 0, 0.35, 0.05, 6)],
+        impact: () => [T('sine', 1050, null, 0, 0.002, 0.5, 9), T('sine', 2620, null, 0, 0.002, 0.3, 5), T('sine', 120, 60, 0, 0.002, 0.2, 24), T('sine', 3200, null, 0.25, 0.001, 0.05, 6), N(4000, null, 4, 0.25, 0.001, 0.02, 8), T('triangle', note('A4'), note('D5'), 0.3, 0.01, 0.25, 5)],
+      },
+    ],
+  },
+  {
+    id: 'aragorn',
+    chosen: 0,
+    changed: 'a strike, and a buff on allies around him',
+    colour: '#cfe6ff',
+    does: 'Strikes his target with Andúril for 140% of his attack damage, then heals the two allies with the lowest share of their health. Staged with two allies at 45% of their health.',
+    chips: ['wind-up 0.4 s', 'strike', 'heal 2 allies'],
+    teams: { A: [at('aragorn', 3, 3), at('gimli', 2, 3), at('boromir', 4, 3)], B: [at('ugluk', 3, 3), at('goblin', 2, 3)] },
+    hurt: { units: ['gimli', 'boromir'], pct: 45 },
+    takes: [
+      {
+        name: 'Flame of the West',
+        idea: 'The current pick, made for the old ability, a buff on the allies around him: the blade rings bright and clear, and a rising brass chord lifts them.',
+        cast: [T('sine', 1760, 2200, 0.1, 0.25, 0.05, 3)],
+        impact: () => [N(1000, null, 0.8, 0, 0.001, 0.08, 22), T('sine', 120, 60, 0, 0.002, 0.2, 22), ...bell('A5', 0, 7, 1.1), brass('D3', 0.08, 7, 0.9), brass('F#3', 0.18, 6, 0.8), brass('A3', 0.28, 7, 0.9)],
+      },
+      {
+        name: 'Hands of a healer',
+        idea: 'Built on the current pick and Elrond\'s Rivendell waters: the blade rings as it strikes, and Elrond\'s warm A major chord swells for the heal in place of the brass.',
+        cast: [T('sine', 1760, 2200, 0.1, 0.25, 0.05, 3)],
+        impact: () => [N(1000, null, 0.8, 0, 0.001, 0.08, 22), T('sine', 120, 60, 0, 0.002, 0.2, 22), ...bell('A5', 0, 7, 1.1), T('triangle', note('A3'), null, 0.1, 0.15, 1.1, 8), T('triangle', note('E4'), null, 0.1, 0.15, 1.1, 7), T('triangle', note('C#5'), null, 0.1, 0.15, 1.1, 6), N(2000, null, 2, 0.1, 0.1, 0.6, 4)],
+      },
+      {
+        name: 'Athelas',
+        idea: 'A swish and a strike, then a breath of kingsfoil: a soft airy swell and two notes rising, one for each ally healed.',
+        cast: [N(900, 1600, 1.5, 0.25, 0.12, 0.04, 5)],
+        impact: () => [N(1000, null, 0.8, 0, 0.001, 0.08, 22), T('sine', 120, 60, 0, 0.002, 0.2, 22), N(3000, 5000, 1.5, 0.08, 0.25, 0.6, 5), T('sine', note('E5'), note('A5'), 0.12, 0.08, 0.6, 5), T('sine', note('A5'), note('C#6'), 0.24, 0.08, 0.6, 4)],
+      },
+      {
+        name: 'Return of the King',
+        idea: 'A low horn note held like a crown under a clean blow, and two soft bells for the two allies he heals.',
+        cast: [brass('D2', 0, 6, 0.45, 700)],
+        impact: () => [N(1000, null, 0.9, 0, 0.001, 0.07, 22), T('sine', 120, 60, 0, 0.002, 0.2, 20), brass('D3', 0, 6, 1, 900), ...bell('A5', 0.12, 6, 1.1), ...bell('D6', 0.26, 5, 1.1)],
+      },
+      {
+        name: 'Sword and salve',
+        idea: 'Steel shinging as the blade comes up in the wind-up, a ringing cut, then two warm tones lifting for the heal.',
+        cast: [N(6000, 4000, 3, 0.05, 0.2, 0.15, 7), T('sine', 3200, 2600, 0.05, 0.2, 0.2, 3)],
+        impact: () => [N(800, null, 0.8, 0, 0.001, 0.1, 26), T('sine', 100, 50, 0, 0.002, 0.25, 26), T('sine', 1320, null, 0, 0.002, 0.6, 6), T('triangle', note('D4'), note('A4'), 0.12, 0.15, 0.8, 7), T('triangle', note('F#4'), note('D5'), 0.12, 0.15, 0.8, 5)],
       },
     ],
   },
