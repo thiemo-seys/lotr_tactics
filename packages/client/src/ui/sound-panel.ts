@@ -1,8 +1,8 @@
 // The play page's sound button and its panel (docs/game-spec.md section 12, Sound): mute, the
-// music, effects and abilities volumes and the choice of battle music, remembered in the browser.
+// music and effects volumes and the choice of battle music, remembered in the browser.
 
 import type { SoundSystem } from '../audio.js';
-import { BATTLE_MUSIC, readSettings, type SoundSettings } from '../sound.js';
+import { BATTLE_MUSIC, SETTINGS_VERSION, readSettings, type SoundSettings } from '../sound.js';
 import { textTip } from '../tips.js';
 import { el, icon } from './dom.js';
 import { dropdown } from './dropdown.js';
@@ -20,7 +20,6 @@ export function soundControls(button: HTMLElement, panel: HTMLElement, system: S
   mute.type = 'button';
   const music = slider('Music', settings.music);
   const effects = slider('Effects', settings.effects);
-  const abilities = slider('Abilities', settings.abilities);
   // The battle music, one of a few pieces, like a segmented switch.
   const choices = BATTLE_MUSIC.map(({ id, name }) => {
     const button = el('button', 'sound-option', name);
@@ -34,7 +33,7 @@ export function soundControls(button: HTMLElement, panel: HTMLElement, system: S
   const battle = el('div', 'sound-field sound-choice', el('span', 'sound-label', 'Battle'), el('div', 'sound-options', ...choices.map((c) => c.button)));
   battle.setAttribute('role', 'group');
   battle.setAttribute('aria-label', 'Battle music');
-  panel.replaceChildren(mute, music.field, effects.field, abilities.field, battle);
+  panel.replaceChildren(mute, music.field, effects.field, battle);
 
   const show = () => {
     button.dataset.muted = String(settings.muted);
@@ -50,7 +49,7 @@ export function soundControls(button: HTMLElement, panel: HTMLElement, system: S
   };
   show();
 
-  setTip(button, () => textTip('Sound', settings.muted ? 'Muted.' : `Music ${settings.music}, effects ${settings.effects}, abilities ${settings.abilities}.`));
+  setTip(button, () => textTip('Sound', settings.muted ? 'Muted.' : `Music ${settings.music}, effects ${settings.effects}.`));
   // Opens under the button, and closes on a press elsewhere or Escape, like the menu.
   dropdown(button, panel);
   mute.addEventListener('click', (event) => {
@@ -60,8 +59,7 @@ export function soundControls(button: HTMLElement, panel: HTMLElement, system: S
   // While a slider moves, the volume follows it; it is remembered once it is let go.
   music.input.addEventListener('input', () => change({ music: music.input.valueAsNumber }, false));
   effects.input.addEventListener('input', () => change({ effects: effects.input.valueAsNumber }, false));
-  abilities.input.addEventListener('input', () => change({ abilities: abilities.input.valueAsNumber }, false));
-  for (const input of [music.input, effects.input, abilities.input]) input.addEventListener('change', () => save(settings));
+  for (const input of [music.input, effects.input]) input.addEventListener('change', () => save(settings));
 }
 
 function slider(label: string, value: number): { field: HTMLElement; input: HTMLInputElement } {
@@ -87,7 +85,7 @@ function read(): SoundSettings {
 
 function save(settings: SoundSettings): void {
   try {
-    localStorage.setItem(KEY, JSON.stringify(settings));
+    localStorage.setItem(KEY, JSON.stringify({ ...settings, version: SETTINGS_VERSION }));
   } catch {
     // The settings just aren't remembered.
   }
