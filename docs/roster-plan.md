@@ -6,8 +6,8 @@ All numbers here are *(placeholder)*, written as `design.md` writes them: abilit
 
 ## Status
 
-- [ ] The traits are rethought one by one with the user (Traits still to rethink): Hobbit is settled, as stout hearts; Sage and Rider are next.
-- [ ] The user answers the open questions at the end, first of all the Captain's lane (it is proposed, not yet confirmed) and the Sage class.
+- [ ] The traits are rethought one by one with the user (Traits still to rethink): Hobbit (stout hearts), Rider (the flank charge) and Sage (feeding the carry) are settled; Nazgûl is next.
+- [ ] The user answers the open questions at the end, first of all the Captain's lane (it is proposed, not yet confirmed).
 - [ ] Slice A: the existing 36 units, with no new models: templates and ranges, the trait rewrites that need no new units, cost moves, changed abilities and the building blocks they need.
 - [ ] Slice B: the evil side: Isengard and Mordor, the Sage class, and Gríma, Shagrat, the Mouth of Sauron and the Olog-hai.
 - [ ] Slice C: the cost gaps: Glóin, Alatar, Bandobras Took and Arwen.
@@ -28,7 +28,7 @@ Each problem the review found, and how the plan answers it.
 6. **Large is dead text in PvP.** The Dwarf trait's bonus is against enemies with more max Health than the Dwarf, which every fight has, and Large gains a rule of its own: Large units can't be displaced. Two new units (the Olog-hai and Shelob) are Large.
 7. **A thin evil side.** 16 of 45 units serve the Shadow (Isengard 5, Mordor 7, Nazgûl 3, Sauron), 17 with Gollum: 38%, from 11 of 36.
 8. **Traits only act in the fight.** Unchanged here: traits with state across rounds, and Bonds, come after the roster settles (Status, Later).
-9. **Too much moves at combat start; Captains lift the wrong units.** Burglars keep their leap at combat start, and Riders now charge 2 seconds into the fight, so the openings come in two beats. Captains lift the allies in their lane behind them, where the carries stand (proposed; Open questions). Ability dashes (Grishnákh, the Witch-king) already come with their first casts, after both. Elven Rope and the Horn of Helm Hammerhand are stuns, not movement, and stay at combat start.
+9. **Too much moves at combat start; Captains lift the wrong units.** Burglars keep their leap at combat start, and Riders now charge 2 seconds into the fight, at the farthest enemy within 3 hexes, so the openings come in two beats and reach two depths: the Burglars the back line, the Riders the second. Captains lift the allies in their lane behind them, where the carries stand (proposed; Open questions). Ability dashes (Grishnákh, the Witch-king) already come with their first casts, after both. Elven Rope and the Horn of Helm Hammerhand are stuns, not movement, and stay at combat start.
 10. **Low trait density.** 102 trait memberships over 45 units, 2.27 a unit, from 2.06, with 12 units of three traits (from 2), through the new Sage class and more two-class units.
 
 ---
@@ -69,13 +69,18 @@ Each problem the review found, and how the plan answers it.
 |---|---|---|---|---|
 | Guardian | 10 | 2/4/6 | Guardians start combat with a 200 / 400 / 700 shield for 8 seconds | Unchanged effect; members change |
 | Archer | 7 | 2/4/6 | Archers gain +3% / +6% / +10% Attack Speed per attack, up to 15 stacks | Unchanged effect; a 7th member |
-| Rider | 8 | 2/4/6 | 2 seconds into the fight, Riders charge their target, dealing 100 / 220 / 400 bonus physical damage on arrival | **Changed:** the charge comes at 2 seconds, not at combat start |
+| Rider | 8 | 2/4/6 | 2 seconds into the fight, each Rider charges the farthest enemy within 3 hexes of it, dealing 100 / 220 / 400 bonus physical damage on arrival, and makes it its target | **Changed:** the **flank charge**, at 2 seconds and at the second line, not at combat start and at the nearest enemy |
 | Burglar | 7 | 2/4/6 | Burglars leap to the enemy backline at combat start, target the farthest enemy, and gain +20% / +45% / +75% Crit Damage | Unchanged effect; a 7th member |
 | Captain | 10 | 2/4/6 | Allies in a Captain's **lane** deal +10% / +20% / +35% damage | **Changed (proposed, not yet confirmed):** the lane behind the Captain replaces adjacency |
 | Sorcerer | 8 | 2/4/6 | Sorcerers gain +20 / +45 / +80 Ability Power | Unchanged effect; members change |
-| Sage | 7 | 2/4/6 | When a Sage's ability goes off, allies within 2 hexes gain 10 / 20 / 35 mana | **New** |
+| Sage | 7 | 2/4/6 | When a Sage's ability goes off, the non-Sage ally holding the most items gains 10 / 20 / 35 mana, wherever it stands | **New** |
 
-**Rider charge at 2 seconds, not on the first cast.** At 2 seconds every Rider charges at once, one beat after the Burglars' leap, so a player sees the leaps, then the charge, and can place against both. A first-cast charge would come at a different moment for each Rider, set by its mana and by Gifts and items (Gandalf's Fireworks, the Palantír), mostly 6 or more attacks in, when the lines have long met; and three Riders' abilities are charges or dashes already (Khamûl, Théoden, the Witch-king), so it would double their movement. The rule: from 2 seconds on, at its first act when not stunned or busy, each Rider charges its target once, as the Rider charge does today (`sim-spec.md` section 12.3), the bonus damage landing on arrival; one already next to its target deals it at once. It is still not an ability, so nothing interrupts it.
+**The flank charge** (chosen by the user). At 2 seconds every Rider charges at once, one beat after the Burglars' leap, so a player sees the leaps, then the charge, and can place against both. Today's charge goes to the nearest enemy, where the Rider was walking anyway, and at 2 seconds a Rider is mostly beside it already, so the class would come down to bonus damage once a fight; the flank charge goes past the front to the second line, so it moves, and it threatens the units a player stands behind their front.
+
+- **The rule:** from 2 seconds on, at its first act when not stunned or busy, each Rider picks the farthest enemy within 3 hexes of it that has a free hex next to it, with the tie-break of `sim-spec.md` section 5, and charges to that hex as a Rider charges today (`sim-spec.md` section 12.3); the bonus damage lands on arrival, and that enemy becomes its target. With none within 3 hexes, it charges its current target instead; one already next to the enemy it picks deals the damage at once.
+- It is still not an ability, so nothing interrupts it, and the Rider moves itself, so it isn't a displacement and no stout heart is spent.
+- **Why not on the first cast:** a first-cast charge would come at a different moment for each Rider, set by its mana and by Gifts and items (Gandalf's Fireworks, the Palantír), mostly 6 or more attacks in; and three Riders' abilities are charges or dashes already (Khamûl, Théoden, the Witch-king), so it would double their movement.
+- **Arwen,** a support among the Riders, rides into the second line with the rest, so her Evenstar reaches the allies within 2 hexes of her: she saves the frontliners she rides with.
 
 **The Captain's lane** (proposed). A Captain lifts the allies straight behind it, so a Captain in the front row lifts the carries behind it rather than the frontliners beside it.
 
@@ -84,7 +89,13 @@ Each problem the review found, and how the plan answers it.
 - **Checked** when damage is dealt, from the hexes then, as adjacency is now. The Captain itself isn't in its lane, summons in it are, and several Captains don't stack.
 - "Column" isn't used for it, since a column on an odd-r offset grid zigzags differently on odd and even rows.
 
-**Sage** is the support class this roster lacked: the wise of the White Council and its rivals, and their counsellors (Gríma, Bilbo, Arwen, Elrond, the Mouth of Sauron, Galadriel, Saruman). Its mana lets a carry cast sooner, a verb no class has. It counts only abilities that go off at their release, so an interrupted cast gives nothing (`design.md` section 7, Interruptions). Adding a class is a big call, so it is an open question; without it the roster's density is about 2.13.
+**Sage** is the support class this roster lacked: the wise of the White Council and its rivals, and their counsellors (Gríma, Bilbo, Arwen, Elrond, the Mouth of Sauron, Galadriel, Saruman). Its mana lets a carry cast sooner, a verb no class has. Its effect, **feeding the carry**, was chosen by the user over mana to the allies near the Sage, which on Bilbo (who leaps) and Arwen (who charges) reached no one, and which let Sages fill each other's mana so that a group of them cast faster and faster.
+
+- **The rule:** when a Sage's ability goes off at its release, its team's living non-Sage unit holding the most items gains the trait's mana, wherever it stands; ties go to the higher cost, then the higher star level, then action order. Summons hold no items and are never fed. With no non-Sage unit alive, nothing happens. The mana follows the rules for gaining mana while casting (`sim-spec.md` section 10).
+- **Items** are those in a unit's slots: combined items, a lone component and a Ring of Power. The One Ring, which takes no slot, doesn't count.
+- It counts only abilities that go off at their release, so an interrupted cast gives nothing (`design.md` section 7, Interruptions).
+- Choosing which unit carries the items is already the player's main item decision; Sage rewards making it, and a player scouting a Sage board can see which unit it feeds.
+- Sage's mana repeats Istari's; that is fixed on the Istari side (Traits still to rethink).
 
 **Large** units take one hex, as now, and **can't be displaced**: knockback, pull, swap and throw leave them where they are (their damage and other effects still land). Large units: Treebeard, Sauron, the Olog-hai and Shelob, and the big PvE monsters.
 
@@ -164,7 +175,7 @@ The last column says what changed from `design.md` section 5: **new**, **unchang
 | Éomer | Rohan | Rider | Fighter | 2 | **Spear thrust:** 1.0 D to every enemy in a 4-hex line through the target | 0.4 s strike | Changed: Range 2, long melee |
 | Uglúk | Isengard | Archer, Captain | Archer | 3 | **Bred for war:** Isengard allies within 2 hexes, Uglúk included, can't be stunned for 3s and gain +25% Attack Speed for 4s | 0.4 s strike | Changed: Archer and Captain for Guardian, with the Uruk-hai's yew bow; a rally for the shield |
 | Faramir | Gondor | Archer, Captain | Archer | 4 | **Ranger's shot:** a heavy shot at the farthest enemy for 1.5 D | 0.4 s projectile | Changed: 2-cost to 3-cost; Captain added |
-| Arwen | Elf | Rider, Sage | Fighter | 1 | **Evenstar:** the ally with the lowest Health % gains Grace for 5s: the next time it would die, it is left at 1 Health and heals 1.0 H | 0.5 s strike | New |
+| Arwen | Elf | Rider, Sage | Fighter | 1 | **Evenstar:** the ally within 2 hexes of her, herself included, with the lowest Health % gains Grace for 5s: the next time it would die, it is left at 1 Health and heals 1.0 H | 0.5 s strike | New |
 | Alatar | Istari | Sorcerer | Caster | 4 | **Blue fire:** a bolt that bounces between 4 enemies up to 2 hexes apart, 0.6 D magic damage each | 0.5 s projectile | New |
 
 ### 4-cost
@@ -247,9 +258,9 @@ Everything the plan needs from the sim, one line each. None of it draws from the
 9. The Orc origin becomes `mordor`, the grunts' origin with it, and the Dark Lord amp asks for Mordor or Nazgûl.
 10. Dwarf: the amp is against targets with more max Health than the Dwarf, the same test as the Black Arrow's, in place of Large.
 11. Gondor's and Istari's breakpoints. *(data only)*
-12. Rider charge at 2 seconds: from tick 60, at its first act when not stunned or busy, each Rider charges once, as at tick 0 today; it leaves tick 0's step 7 (`sim-spec.md` section 6.2).
+12. The flank charge: from tick 60, at its first act when not stunned or busy, each Rider charges once at the farthest enemy within 3 hexes with a free hex next to it, or else at its current target, as at tick 0 today; it leaves tick 0's step 7 (`sim-spec.md` section 6.2). It uses `farthestEnemyWithin(r)`, the Olog-hai's selector (17), which slice A then brings.
 13. The Captain's lane: a geometry function (`hex.ts`) for the hexes behind a hex in a team's perspective, used in place of adjacency in the Captain amp.
-14. Sage: when an ability goes off at its release, allies within 2 hexes of a living Sage caster gain the trait's mana. It is the first rule that counts casts (`sim-spec.md` section 10.6, Counting casts).
+14. Sage, feeding the carry: when a Sage's ability goes off at its release, the living non-Sage ally holding the most items (ties: cost, star level, action order) gains the trait's mana. It is the first rule that counts casts (`sim-spec.md` section 10.6, Counting casts), and the first to choose a unit by the items it holds; a `feed` event names the Sage and the unit fed.
 
 **Selectors**
 
@@ -305,6 +316,7 @@ Shelob is the costliest: a new rig kind and clips (the Watcher's `'large-creatur
 
 **Client:**
 
+- A thread of light from a Sage to the unit it feeds, and the flank charge's ribbon to the second line.
 - Status marks and effects (`effects.ts`, `fx.ts`) for a shrug (a brief flare where the stun or push would have landed, and a pip under the health bar for each shrug left), Wounded, poisoned, silenced, taunted (a line to the taunter), Grace, Despair and an execute, and playback of displacement (`playback.ts`, `animation.ts`).
 - Text: every changed ability's line (`abilities.ts`), the new and changed traits' tooltips (`traits.ts`), event-log lines (`log.ts`), unit cards with their Range.
 - Trait icons (`icons.ts`) for Isengard (the White Hand), Mordor (the Orc icon kept or the Eye) and Sage (a book).
@@ -349,8 +361,8 @@ Shelob is the costliest: a new rig kind and clips (the Watcher's `'large-creatur
 
 **Glossary,** when each slice lands:
 
-- **New terms:** *control effect* (a stun, silence, taunt or displacement); *stout hearts* and *shrug* (the Hobbit trait's); *Wounded*; *lane* (a Captain's); *long melee*; *displace*, with *knockback*, *pull*, *swap* and *throw*; *taunt*; *execute*; *drain* (mana); *silence*; *Grace*; *poison*; *Despair*; *Bruiser* and *Support* (templates); *Sage* needs no entry, as content names don't.
-- **Changed:** *stat template* (each unit's own); *charge* (2), the Rider charge, at 2 seconds; *Orc grunt* (the Mordor trait's); *Large* (can't be displaced); *unique trait* as before.
+- **New terms:** *control effect* (a stun, silence, taunt or displacement); *stout hearts* and *shrug* (the Hobbit trait's); *Wounded*; *lane* (a Captain's); *long melee*; *displace*, with *knockback*, *pull*, *swap* and *throw*; *taunt*; *execute*; *drain* (mana); *silence*; *Grace*; *poison*; *Despair*; *Bruiser* and *Support* (templates); *feed* (Sage's mana to the ally holding the most items); *Sage* needs no entry, as content names don't.
+- **Changed:** *stat template* (each unit's own); *charge* (2), the Rider charge, now the *flank charge*, at 2 seconds and at the farthest enemy within 3 hexes; *Orc grunt* (the Mordor trait's); *Large* (can't be displaced); *unique trait* as before.
 - **Words kept apart:** *reach* stays a verb (an ability step arriving), so a range-2 fighter has long melee, not reach; *column* isn't used for the lane; *Council* isn't used for the Sage or its crest, to keep the Council round's name apart.
 
 ---
@@ -362,14 +374,14 @@ Each slice is a working game: `pnpm check` passes, the docs match, and a balance
 ### Slice A: the existing 36, no new models
 
 - **`design.md`:** templates per unit, with the Bruiser and Support templates and the ranges; long melee; the Hobbit (stout hearts), Dwarf, Gondor and Rider rules; the Captain's lane once the user confirms it; Large can't be displaced. Cost moves: Haldir to 1, Merry and Sharku to 2, Faramir to 3, Frodo, Éowyn and Khamûl to 4, Legolas, Aragorn and Saruman to 5, so the tiers are 7, 7, 7, 7 and 8 until the new units come. Faramir gains Captain and Boromir Guardian. Changed abilities: Sam, Háma, Grishnákh, Merry, Balin, the Ringwraith, Gimli, Boromir, Théoden, Dáin, Frodo, Éowyn, Treebeard, Sauron, Aragorn and Saruman's Blasting fire.
-- **Sim:** mechanics 1 to 6, 10, 11 (Gondor's breakpoints), 12, 13, 16, 18, 20 to 24, 26 and 30, and the events.
+- **Sim:** mechanics 1 to 6, 10, 11 (Gondor's breakpoints), 12, 13, 16, 17 (for the flank charge), 18, 20 to 24, 26 and 30, and the events.
 - **Client:** ability and trait text, the shrug flare and pips, the taunted and silenced marks, displacement and throws in playback, long melee's lunge, the log; bots' placement and item roles.
 - **Art:** none new; the long-melee blows checked at game size.
 
 ### Slice B: the evil side
 
 - **`design.md`:** Isengard (Saruman, Lurtz, Uglúk, Sharku, Gríma), Mordor for Orc (with Shagrat, the Mouth of Sauron and the Olog-hai), the Dark Lord's new wording, Istari at one breakpoint with Gandalf and Radagast until Alatar comes, Uglúk as Archer and Captain, and the Sage class (Gríma, Bilbo, Elrond, the Mouth, Galadriel, Saruman: 6 until Arwen, so no spare for one slice). The Isengard, Mordor and Sage crests.
-- **Sim:** mechanics 7 to 9, 11 (Istari's breakpoint), 14, 15, 17, 19, 25 and 29.
+- **Sim:** mechanics 7 to 9, 11 (Istari's breakpoint), 14, 15, 19, 25 and 29.
 - **Client:** the Isengard, Mordor and Sage icons and text, Wounded and Despair marks, the livery.
 - **Art:** Gríma, Shagrat, the Mouth of Sauron, the Olog-hai; Uglúk's bow. Tiers: 8, 8, 7, 9, 8.
 
@@ -395,11 +407,11 @@ Traits that carry state across rounds, and Bonds (`design.md` section 13), once 
 
 ## Traits still to rethink
 
-A second review of the 18 traits above, on design alone, found these. Hobbit was the first, and is settled (stout hearts). The rest are open, worked through with the user in this order; the tables above still show the draft until each is settled.
+A second review of the 18 traits above, on design alone, found these. Hobbit was the first, and is settled (stout hearts), and so is the first item below. The rest are open, worked through with the user in this order; the tables above still show the draft until each is settled.
 
-1. **Sage, Rider and their shared members.** They are taken together, since Bilbo, Arwen and Bandobras sit in them.
-   - *Sage:* its mana reaches allies within 2 hexes, but Bilbo leaps into the enemy backline and Arwen charges, so on two of its seven it reaches no one; it gives mana as Istari does; and Sages fill each other's mana, so a group of them casts faster and faster.
-   - *Rider:* a Rider already charges the nearest enemy, where it was walking anyway, and at 2 seconds it is mostly beside its target, so the class comes down to bonus damage once a fight; and Arwen, a support, is thrown into the front line.
+1. **Sage, Rider and their shared members.** *Settled:* the flank charge for Rider, feeding the carry for Sage, and Arwen's Evenstar on the allies near her (Target traits). What they were:
+   - *Sage:* its mana reached allies within 2 hexes, but Bilbo leaps into the enemy backline and Arwen charges, so on two of its seven it reached no one; it gave mana as Istari does; and Sages filled each other's mana, so a group of them cast faster and faster.
+   - *Rider:* a Rider already charged the nearest enemy, where it was walking anyway, and at 2 seconds it was mostly beside its target, so the class came down to bonus damage once a fight; and Arwen, a support, was thrown into the front line.
 2. **Nazgûl.** Only the strongest slow counts, so the aura's slow (30% at 3) cancels the slows in Khamûl's and the Witch-king's own abilities, and any other slow near a Nazgûl. The plan has seven sources of slow, too many of one effect.
 3. **Captain.** Faramir and Uglúk are ranged Captains in the back row, where the lane behind them is empty.
 4. **Isengard.** Its Wound does nothing against a board without healing, the fault Large had, and its damage bonus is generic. It is the natural home for a trait that carries something across rounds (the forges and breeding pits).
@@ -424,7 +436,7 @@ Elf, Gondor, Mordor, Ent, Dark Lord, Guardian, Archer, Burglar and Sorcerer are 
    - *no seventh class*: its seven members keep their other traits, density about 2.13, with fewer bridges between comps;
    - *Sage with another effect*, such as stronger heals and shields: simpler, but heals are what Isengard's Wound counters.
 
-   Recommendation: add Sage with the mana effect.
+   *Chosen by the user:* add Sage, with its mana feeding the carry (Target traits).
 3. **What stout hearts shrug off.** *Chosen: stout hearts, by the user.* Still open is which effects count. Options:
    - *control effects: stuns, silences, taunts and displacements* (this plan): with stuns cut from 8 units to 4, a stun-only trait would often find nothing to shrug, the dead-text fault Large had;
    - *stuns alone*: simplest, and true to the interrupt it guards against, but often idle;
@@ -440,7 +452,7 @@ Elf, Gondor, Mordor, Ent, Dark Lord, Guardian, Archer, Burglar and Sorcerer are 
    - *its target* (this plan): the charge as today, later;
    - *a flank*, the farthest enemy within 3 hexes: more striking, more rules.
 
-   Recommendation: its target, and look again once it has been played.
+   *Chosen by the user:* the flank (Target traits).
 6. **Uglúk as an archer-captain.** Options:
    - *give him the Uruk-hai's yew bow* (this plan): Archer gets its seventh member and the evil side its archer-captain, for a bow on three models;
    - *keep him a Guardian*: no art, but Archer has no spare unless its breakpoints change.
