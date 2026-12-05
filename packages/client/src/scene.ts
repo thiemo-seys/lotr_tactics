@@ -30,6 +30,7 @@ import { CSS2DObject, CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer
 import { loadArena } from './arena.js';
 import { CLIPS, fightFacing, fightPoseInto, labelLift, newPose, planningPoseInto, sinkDelay, type ClipLengths, type ClipSet, type PoseBuffer } from './animation.js';
 import { benchToWorld, hexToWorld, placeAtPoint, type Point } from './layout.js';
+import type { Box } from './tip-place.js';
 import { fileOf, isCaptain } from './captain-file.js';
 import { ModelSwaps, Redraws } from './drawing.js';
 import type { PlanningRing } from './flow.js';
@@ -426,6 +427,8 @@ export class FightScene {
   /** The centres of the lit file's hexes, worked out when it changes. */
   private filePoints: Point[] = [];
   private fileKey = '';
+  /** A corner of a file's hex, projected onto the screen (`fileBoxInto`). */
+  private readonly fileCorner = new THREE.Vector3();
   private readonly ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
   /** The note over the bench that says it is full, shown for a moment by its CSS. */
   private readonly benchNote = document.createElement('div');
@@ -894,6 +897,34 @@ export class FightScene {
     this.fileKey = key;
     this.filePoints = place === null ? [] : fileOf(place).map((p) => hexToWorld(fromPlacement('A', p)));
     this.redraws.change();
+  }
+
+  /**
+   * The lit Captain's file's bounds on screen, in CSS pixels, written into `out`; false while none
+   * is lit. The Captain's card keeps clear of it (tip-place.ts).
+   */
+  fileBoxInto(out: Box): boolean {
+    if (this.filePoints.length === 0) return false;
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    out.left = Infinity;
+    out.top = Infinity;
+    out.right = -Infinity;
+    out.bottom = -Infinity;
+    for (const point of this.filePoints) {
+      for (let i = 0; i < 6; i++) {
+        // A pointy-top hex's corners.
+        const angle = Math.PI / 6 + (i * Math.PI) / 3;
+        const corner = this.fileCorner.set(point.x + HEX_TILE_RADIUS * Math.cos(angle), 0, point.z + HEX_TILE_RADIUS * Math.sin(angle));
+        this.fx.group.localToWorld(corner).project(this.camera);
+        const x = rect.left + ((corner.x + 1) / 2) * rect.width;
+        const y = rect.top + ((1 - corner.y) / 2) * rect.height;
+        out.left = Math.min(out.left, x);
+        out.right = Math.max(out.right, x);
+        out.top = Math.min(out.top, y);
+        out.bottom = Math.max(out.bottom, y);
+      }
+    }
+    return true;
   }
 
   /** Marks the label of the planning unit a dragged item would go to, or none. */

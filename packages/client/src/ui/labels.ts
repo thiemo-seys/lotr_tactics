@@ -63,7 +63,7 @@ export class UnitLabel {
   private readonly statusIcons: HTMLElement[] = [];
   private readonly statusRow: HTMLElement | null = null;
   private readonly bars: HTMLElement | null = null;
-  /** The Nazgûl's mark over the label while the unit is their prey. */
+  /** The Nazgûl's mark beside the health bar while the unit is their prey. */
   private readonly preyMark: HTMLElement | null = null;
   /** A Hobbit's pips under its health bar, made on its first update with a shrug left. */
   private pips: HTMLElement[] | null = null;
@@ -119,12 +119,14 @@ export class UnitLabel {
         this.statusIcons.push(badge);
       }
       this.statusRow = statuses;
+      // Beside the health bar, so it shows wherever the bar does, rather than above the label.
       const prey = el('div', 'prey', icon(TRAIT_ICONS.nazgul));
       prey.setAttribute('role', 'img');
       prey.setAttribute('aria-label', 'Prey of the Nazgûl');
       prey.hidden = true;
       this.preyMark = prey;
-      this.element.append(prey, statuses);
+      gauge.append(prey);
+      this.element.append(statuses);
     }
     if (options.items.length > 0 || options.ring !== null) {
       const row = el('div', 'items');
@@ -237,8 +239,9 @@ export class UnitLabel {
     if (prey !== shown.prey && this.preyMark !== null) {
       shown.prey = prey;
       this.preyMark.hidden = prey === '';
-      this.preyMark.classList.toggle('hunted-A', prey === 'A');
-      this.preyMark.classList.toggle('hunted-B', prey === 'B');
+      // On the label, so its frame glows in the hunting side's colour too.
+      this.element.classList.toggle('hunted-A', prey === 'A');
+      this.element.classList.toggle('hunted-B', prey === 'B');
     }
     if (marks.shrugs !== shown.shrugs) {
       // As many pips as it started the fight with, each going out as a shrug spends it.

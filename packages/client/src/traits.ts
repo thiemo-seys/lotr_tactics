@@ -29,16 +29,27 @@ export const TRAIT_IDS = Object.keys(TRAITS) as TraitId[];
 
 const RIDER = TRAITS.rider.levels[0]!;
 
-/** What a trait does: a rule that holds at every level, if any, and what each level gives. */
-const RULES: { readonly [K in TraitId]: { readonly rule?: string; readonly level: (values: TraitValues[K]) => string } } = {
+/**
+ * Whose board a trait's text is about: the person's ("you", "your") or another player's, by name
+ * ("Bot 3", "Bot 3's").
+ */
+interface Whose {
+  readonly you: string;
+  readonly your: string;
+}
+
+const YOURS: Whose = { you: 'you', your: 'your' };
+
+/** What a trait does: a rule that holds at every level, if any, and what each level gives, for whoever's board it is. */
+const RULES: { readonly [K in TraitId]: { readonly rule?: string | ((whose: Whose) => string); readonly level: (values: TraitValues[K], whose: Whose) => string } } = {
   hobbit: {
     rule: "Stout hearts: a shrugged stun doesn't take hold, so it interrupts nothing; the rest of the ability still lands.",
     level: (v) => `Hobbits gain +${v.health} Health and each shrugs off the first ${v.shrugs === 1 ? 'stun' : `${v.shrugs} stuns`} an enemy puts on it.`,
   },
   elf: { level: (v) => `Elves gain +${v.attackSpeedPct}% Attack Speed${v.dodgePct > 0 ? ` and ${v.dodgePct}% Dodge` : ''}.` },
   dwarf: {
-    rule: `The forge of Erebor: every ${FORGE.heatPerComponent} heat makes you a random item component. Heat is kept for the rest of the game.`,
-    level: (v) => `Dwarves gain +${v.armor} Armor, and the forge gains ${v.forgeHeat} heat each round your fight starts.`,
+    rule: (w) => `The forge of Erebor: every ${FORGE.heatPerComponent} heat makes ${w.you} a random item component. Heat is kept for the rest of the game.`,
+    level: (v, w) => `Dwarves gain +${v.armor} Armor, and the forge gains ${v.forgeHeat} heat each round ${w.your} fight starts.`,
   },
   gondor: { level: (v) => `All front-row allies gain +${v.armor} Armor and +${v.magicResist} Magic Resist.` },
   rohan: {
@@ -55,7 +66,7 @@ const RULES: { readonly [K in TraitId]: { readonly rule?: string; readonly level
     level: (v) => `Nazgûl deal the prey +${v.preyAmpPct}% damage, or +${v.ringBearerAmpPct}% if it bears the One Ring.`,
   },
   ent: { rule: 'Treebeard is Large.', level: (v) => `Treebeard regenerates ${v.regenPctPerSecond}% of his max Health every second.` },
-  'dark-lord': { rule: 'Sauron is Large.', level: (v) => `Your Orcs and Nazgûl deal ${v.damageAmpPct}% more damage.` },
+  'dark-lord': { rule: 'Sauron is Large.', level: (v, w) => `${capital(w.your)} Orcs and Nazgûl deal ${v.damageAmpPct}% more damage.` },
   guardian: { level: (v) => `Guardians start combat with a ${v.shield} shield for ${v.shieldSeconds} seconds.` },
   archer: { level: (v) => `Archers gain +${v.attackSpeedPctPerStack}% Attack Speed with each attack, up to ${v.maxStacks} times.` },
   rider: {
@@ -83,15 +94,20 @@ export interface TraitInfo {
 }
 
 /** A trait's name, kind, rule and what each breakpoint gives, from the trait data. */
-export function traitInfo(trait: TraitId): TraitInfo {
+export function traitInfo(trait: TraitId, owner: string | null = null): TraitInfo {
   const def = TRAITS[trait];
-  const rules = RULES[trait] as { readonly rule?: string; readonly level: (values: unknown) => string };
+  const rules = RULES[trait] as { readonly rule?: string | ((whose: Whose) => string); readonly level: (values: unknown, whose: Whose) => string };
+  const whose = owner === null ? YOURS : { you: owner, your: `${owner}'s` };
   return {
     name: def.name,
     kind: def.kind === 'origin' ? 'Origin' : 'Class',
-    rule: rules.rule ?? null,
-    levels: def.breakpoints.map((count, i) => ({ count, text: rules.level(def.levels[i]) })),
+    rule: rules.rule === undefined ? null : typeof rules.rule === 'string' ? rules.rule : rules.rule(whose),
+    levels: def.breakpoints.map((count, i) => ({ count, text: rules.level(def.levels[i], whose) })),
   };
+}
+
+function capital(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 /** How a trait's badge looks: by the level reached, gold at the top one, and its own look for a unique trait. */
@@ -191,15 +207,19 @@ export function traitUnits(trait: TraitId, owner: { readonly board: Units; reado
 }
 
 /**
- * How a trait stands in the compact layout's tracker, where a row is only its icon and this: how
- * many count and the next breakpoint, such as "3/4", or the top breakpoint once it is reached.
- */
-/**
  * The forge of Erebor's heat towards its next component, as the Dwarf trait's row shows it, such as
  * "3/4" (game-spec section 12, The forge's heat); null for every other trait, or with no heat known.
  */
 export function forgeProgress(trait: TraitId, heat: number | null): string | null {
   return trait === 'dwarf' && heat !== null ? `${heat}/${FORGE.heatPerComponent}` : null;
+}
+
+/**
+ * The forge's heat as the compact layout's tracker shows it, beside the anvil, so it doesn't read as
+ * a second count: one ember for each heat a component takes, the heat there is lit.
+ */
+export function forgeEmbers(heat: number): boolean[] {
+  return Array.from({ length: FORGE.heatPerComponent }, (_, i) => i < heat);
 }
 
 /**
@@ -226,6 +246,10 @@ export function huntedUnit(
   return prey === null ? null : (owned[prey] ?? null);
 }
 
+/**
+ * How a trait stands in the compact layout's tracker, where a row is only its icon and this: how
+ * many count and the next breakpoint, such as "3/4", or the top breakpoint once it is reached.
+ */
 export function traitProgress(row: Pick<TraitRow, 'count' | 'breakpoints'>): string {
   const next = row.breakpoints.find((count) => count > row.count) ?? row.breakpoints[row.breakpoints.length - 1]!;
   return `${row.count}/${next}`;

@@ -1,4 +1,4 @@
-import { COMPONENTS, GIFT_IDS, ITEM_IDS, RING, TRAITS, UNITS, baseStats, createCombat, type CombatInput, type GiftId, type UnitId } from '@lotr-tactics/sim';
+import { COMPONENTS, GIFT_IDS, ITEM_IDS, MELEE_TEMPLATES, RING, TRAITS, UNITS, baseStats, createCombat, type CombatInput, type GiftId, type UnitId } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
 import type { AbilityPart } from '../src/abilities.js';
 import { meterRows } from '../src/meter.js';
@@ -86,7 +86,7 @@ describe('tooltips', () => {
       expect(card).toMatchObject({ portrait: id, name: def.name, role: ROLES[def.template], star: 1, cost: def.cost, ring: null, items: [], foot: [] });
       expect(card.livery).toMatch(/^#[0-9a-f]{6}$/);
       expect(card.traits.map((t) => t.trait)).toEqual([def.origin, ...def.classes]);
-      expect(card.main.map((s) => s.label)).toEqual(['Health', 'Attack', 'Atk speed', 'Range']);
+      expect(card.main.map((s) => s.label)).toEqual(['Health', 'Attack', 'Atk speed', baseStats(def, 1).range > 1 && MELEE_TEMPLATES.has(def.template) ? `Range ${baseStats(def, 1).range}` : 'Range']);
       expect(card.ability!.name).toBe(def.ability.name);
       expect(card.ability!.lines.length).toBeGreaterThan(0);
       expect(JSON.stringify(tip)).not.toMatch(/NaN|undefined/);
@@ -98,7 +98,10 @@ describe('tooltips', () => {
     // The role names the unit's stat template, not its class.
     expect(unitTip('eomer').unit!).toMatchObject({ role: 'Fighter' });
     expect(unitTip('elrond').unit!).toMatchObject({ role: 'Support' });
-    expect(unitTip('eomer').unit!.main[3]).toEqual({ label: 'Range', value: '2', change: null });
+    // Long melee reads as melee, with its Range.
+    expect(unitTip('eomer').unit!.main[3]).toEqual({ label: 'Range 2', value: 'Melee', change: null });
+    expect(unitTip('treebeard').unit!.main[3]).toEqual({ label: 'Range 2', value: 'Melee', change: null });
+    expect(unitTip('sauron').unit!.main[3]).toEqual({ label: 'Range 2', value: 'Melee', change: null });
     expect(unitTip('gimli').unit!.main[3]).toEqual({ label: 'Range', value: 'Melee', change: null });
   });
 

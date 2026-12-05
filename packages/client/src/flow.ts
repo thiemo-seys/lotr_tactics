@@ -16,6 +16,7 @@ import {
   type ActionResult,
   type CombatEvent,
   type GiftId,
+  type ItemId,
   type Outcome,
   type PlayerView,
   type RoundType,
@@ -91,7 +92,13 @@ export interface RoundChange {
    * The gold held before the round's gold comes in, and each part of it in the order it is paid;
    * null for a person who is out.
    */
-  readonly gold: { readonly from: number; readonly lines: readonly IncomeLine[] } | null;
+  readonly gold: { readonly from: number; readonly lines: readonly IncomeLine[]; readonly forged: readonly ItemId[] } | null;
+}
+
+
+/** The item components the round's forge of Erebor made a player, from the round's report: none if it names none. */
+export function forgedFor(round: RoundRecord, seat: number): readonly ItemId[] {
+  return round.forged.find((f) => f.seat === seat)?.items ?? [];
 }
 
 /** A round's results: the person's fight, and what it did to their HP and gold. */
@@ -380,6 +387,18 @@ export class PlayFlow {
   }
 
   /**
+   * The person's forge of Erebor's heat, as the Dwarf row shows it (game-spec section 12, The forge's
+   * heat). A fight step's view has the round's forge in it, its heat raised and spent on a component
+   * the step pays only as it ends, so through the step it is as it stood in the planning the fight
+   * was fought from, if the page saw it; then the latest.
+   */
+  forgeHeat(): number {
+    const { planned, state } = this;
+    const fighting = state!.step.kind === 'fight' && planned !== null && planned.stage === state!.stage && planned.round === state!.round;
+    return fighting ? planned.me.forgeHeat : state!.me.forgeHeat;
+  }
+
+  /**
    * What the trait tracker counts: the person's side in their fight while it plays, as the fight
    * counts it, and otherwise their board, both with their Gifts.
    */
@@ -552,7 +571,7 @@ export class PlayFlow {
 
 /**
  * What a round does to a player's HP and gold: the damage, the fights' gold (game-spec.md section
- * 9.4), then, if the game goes on to a next round that isn't a Council, its interest and base
+ * 9.4) with the components the forge of Erebor made them, then, if the game goes on to a next round that isn't a Council, its interest and base
  * income (section 8.1). `paid` says whether `me` is from after the round's fight step, when all of
  * that is in its gold; before, the next round's interest is on the gold held now plus the fights'
  * gold. `goesOn` says whether more than one player is left after the round, so there is a next round.
@@ -579,7 +598,7 @@ export function roundChange(round: RoundRecord, me: PlayerView, paid: boolean, g
     { source: 'interest', amount: interest, label: 'Interest', detail: `On the ${held} gold you hold as round ${name} starts.` },
     { source: 'base', amount: base, label: 'Income', detail: `Base income as round ${name} starts.` },
   ];
-  return { hp, gold: { from: held - fights, lines: lines.filter((l) => l.amount > 0) } };
+  return { hp, gold: { from: held - fights, lines: lines.filter((l) => l.amount > 0), forged: forgedFor(round, me.seat) } };
 }
 
 /** The most coins the results fly into the purse; above it, a coin carries more than 1 gold. */

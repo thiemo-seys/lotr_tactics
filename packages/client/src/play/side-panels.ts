@@ -13,7 +13,7 @@ import { plural } from '../hud.js';
 import { GIFT_TIER_ICONS, TRAIT_ICONS } from '../icons.js';
 import { playerRows, type PlayerRow } from '../players.js';
 import { giftTip, textTip, traitTip } from '../tips.js';
-import { crestNeeds, forgeProgress, traitProgress, traitRows, traitUnits, type TraitRow } from '../traits.js';
+import { crestNeeds, forgeEmbers, forgeProgress, traitProgress, traitRows, traitUnits, type TraitRow } from '../traits.js';
 import { traitBadge } from '../ui/chips.js';
 import { el, icon, rebuild } from '../ui/dom.js';
 import { setTip } from '../ui/tooltip.js';
@@ -78,7 +78,9 @@ function traitRow(row: TraitRow, owner: string | null, heat: number | null): HTM
     el('span', 'trait-count', row.waiting ? null : String(row.units), pip),
     // The compact layout's column gives how many count, the crest's +1 among them, or a waiting crest's pip alone.
     el('span', 'trait-progress', row.waiting ? pip!.cloneNode(true) : traitProgress(row)),
-    forge === null ? null : el('span', 'trait-heat', icon('forge'), forge),
+    forge === null || heat === null
+      ? null
+      : el('span', 'trait-heat', icon('forge'), el('span', 'heat-text', forge), el('span', 'heat-embers', ...forgeEmbers(heat).map((lit) => el('i', lit ? 'lit' : '')))),
   );
   item.tabIndex = 0;
   const crest = row.crest === null ? '' : `, ${row.waiting ? 'a crest waiting for one' : 'one of them a crest'}`;

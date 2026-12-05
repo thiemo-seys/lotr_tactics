@@ -570,11 +570,12 @@ export const EFFECTS = {
    */
   flank: { colour: 0xc8e070 },
   /**
-   * The Nazgûl's prey (section 5, The prey): a mark over its label for the rest of the fight, in the
-   * hunting side's colour (`sides`), which grows in over `grow` seconds and pulses gently, `pulse`
-   * times a second.
+   * The Nazgûl's prey (section 5, The prey), in the hunting side's colour (`sides`), for the rest of
+   * the fight: a mark beside its health bar, which pulses gently, and its hex on the ground under it,
+   * outlined `size` times a status ring's hex at `strength` and lit faintly at `fill`, growing in over
+   * `grow` seconds, with a ping running out from it to `ping` times its size, `pulse` times a second.
    */
-  prey: { grow: 0.25, pulse: 0.8 },
+  prey: { grow: 0.25, pulse: 0.8, size: 1.1, ping: 1.4, strength: 1, fill: 0.45 },
   /**
    * A Hobbit shrugging off a stun (section 5, Shrugs): a brief gold flare at its head, where the
    * stun's stars would have circled, `size` across, over `seconds`, with `count` motes thrown out.

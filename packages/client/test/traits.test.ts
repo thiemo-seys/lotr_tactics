@@ -1,6 +1,6 @@
 import { TRAITS, UNITS, type OwnedUnit, type TraitId, type UnitId, type ItemId } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
-import { TRAIT_IDS, crestNeeds, forgeProgress, huntedUnit, traitInfo, traitProgress, traitRows, traitUnits } from '../src/traits.js';
+import { TRAIT_IDS, crestNeeds, forgeEmbers, forgeProgress, huntedUnit, traitInfo, traitProgress, traitRows, traitUnits } from '../src/traits.js';
 
 let nextId = 1;
 const unit = (unitId: UnitId, items: ItemId[] = []): OwnedUnit => ({ id: nextId++, unitId, star: 1, items });
@@ -34,6 +34,11 @@ describe('trait text', () => {
       'Dwarves gain +30 Armor, and the forge gains 1 heat each round your fight starts.',
       'Dwarves gain +60 Armor, and the forge gains 2 heat each round your fight starts.',
     ]);
+    // On another player's board, the forge is theirs.
+    expect(traitInfo('dwarf', 'Bot 3')).toMatchObject({ rule: expect.stringContaining('every 4 heat makes Bot 3 a random item component') });
+    expect(traitInfo('dwarf', 'Bot 3').levels[0]!.text).toBe("Dwarves gain +30 Armor, and the forge gains 1 heat each round Bot 3's fight starts.");
+    expect(traitInfo('dark-lord').levels[0]!.text).toMatch(/^Your Orcs and Nazgûl/);
+    expect(traitInfo('dark-lord', 'Bot 3').levels[0]!.text).toMatch(/^Bot 3's Orcs and Nazgûl/);
     expect(traitInfo('rohan').levels[1]!.text).toBe('Each time a unit falls, an ally or an enemy, Rohan units gain +12% Attack Speed for the rest of the fight, stacking.');
     expect(traitInfo('istari').levels[0]!.text).toBe("Each time an Istari's ability goes off, every Istari gains +12 Ability Power for the rest of the fight, stacking.");
     expect(traitInfo('nazgul').levels.map((l) => l.text)).toEqual([
@@ -164,6 +169,11 @@ describe("the forge's heat and the Nazgûl's prey", () => {
     expect(forgeProgress('dwarf', 3)).toBe('3/4');
     expect(forgeProgress('dwarf', null)).toBeNull();
     expect(forgeProgress('elf', 3)).toBeNull();
+  });
+
+  it('shows the heat as embers in the compact tracker, one for each heat a component takes, the heat lit', () => {
+    expect(forgeEmbers(0)).toEqual([false, false, false, false]);
+    expect(forgeEmbers(3)).toEqual([true, true, true, false]);
   });
 
   it('names the unit another player’s Nazgûl would hunt on the person’s board, from the sim’s preyOf', () => {

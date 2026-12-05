@@ -128,5 +128,6 @@ export function roundRecord(report: RoundReport): RoundRecord {
     gold: report.gold,
     eliminated: report.eliminated,
     places: report.places,
+    forged: report.forged,
   };
 }
