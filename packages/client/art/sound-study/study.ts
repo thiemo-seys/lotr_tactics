@@ -1,4 +1,4 @@
-// The ability-sound study (README.md): five units' abilities, five synthesized takes each, played
+// The ability-sound study (README.md): every unit's ability, with synthesized takes for each, played
 // over the game's own fight viewer. Each unit's cast is a short staged fight in the sim, with the
 // caster at full mana, so the view shows the real models, clips and effects, and each part of a take
 // is timed from the real `cast` event: the wind-up, each hit's release and each hit's landing.
