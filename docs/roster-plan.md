@@ -7,8 +7,9 @@ All numbers here are *(placeholder)*, written as `design.md` writes them: abilit
 ## Status
 
 - [x] The traits are rethought one by one with the user (Traits still to rethink): Hobbit (stout hearts), Rider (the flank charge), Sage (feeding the carry), Nazgûl (Hunters of the Ring), Captain (its file), Isengard (the breeding pits), Istari (growing power), Dwarf (the forge of Erebor) and Rohan (the tide of battle).
-- [ ] The user answers the open questions at the end; those on Captain, Sage, stout hearts and the flank charge are settled.
-- [ ] Slice A: the existing 36 units, with no new models: templates and ranges, the trait rewrites that need no new units, cost moves, changed abilities and the building blocks they need.
+- [x] The user answers the open questions at the end: all settled, the last eight by taking the recommendations.
+- [ ] Slice A1: the existing 36 units' rules and stats, with no new models: templates and ranges, long melee, cost moves, the trait rewrites that need no new units and no new ability effects, and the changed abilities built from effects the sim has.
+- [ ] Slice A2: the new ability effects (displacement, taunt, execute, silence) and the abilities and rules that use them.
 - [ ] Slice B: the evil side: Isengard and Mordor, the Sage class, and Gríma, Shagrat, the Mouth of Sauron and the Olog-hai.
 - [ ] Slice C: the cost gaps: Glóin, Alatar, Bandobras Took and Arwen.
 - [ ] Slice D: Shelob.
@@ -279,13 +280,13 @@ Everything the plan needs from the sim, one line each. None of it draws from the
 
 **Traits**
 
-6. **Stout hearts** (Hobbit): at tick 0 each Hobbit gets the trait's count of shrugs. When an enemy's stun, silence, taunt or displacement would take hold on it, one shrug is spent instead and the effect doesn't take hold; the rest of that ability's step still lands. Immunities come first and spend nothing: stun immunity (Miruvor, Bred for war) and Large against displacement. An ally's effect (Sam's swap) is never shrugged. Each shrug emits a `shrug` event. It replaces the Hobbit targeting rule (`sim-spec.md` section 8), and shrugs whichever control effects are built: stuns and the slice A ones (mechanics 18, 20, 21, 23 and 26) at first, pulls with slice B.
+6. **Stout hearts** (Hobbit): at tick 0 each Hobbit gets the trait's count of shrugs. When an enemy's stun, silence, taunt or displacement would take hold on it, one shrug is spent instead and the effect doesn't take hold; the rest of that ability's step still lands. Immunities come first and spend nothing: stun immunity (Miruvor, Bred for war) and Large against displacement. An ally's effect (Sam's swap) is never shrugged. Each shrug emits a `shrug` event. It replaces the Hobbit targeting rule (`sim-spec.md` section 8), and shrugs whichever control effects are built: stuns in slice A1, the slice A2 ones (mechanics 18, 20, 21, 23 and 26) with it, and pulls with slice B.
 7. **Wounded** status (Shelob's poison): healing received is cut by a percent; only the strongest applies, and a new one refreshes it.
 8. Isengard, the breeding pits: the stacks are game state on the player (`game/player.ts`), raised at the start of the round's fight while the trait is active (`game-spec.md` section 9.4) and passed into the fight with the team, as its Gifts are, a ghost carrying its owner's; in the fight, Isengard units get the stacks' damage amp and max Health while the trait is active. The trait tracker's counts (`teamTraitCounts`) gain the stacks.
 9. The Orc origin becomes `mordor`, the grunts' origin with it, and the Dark Lord amp asks for Mordor or Nazgûl.
 10. Dwarf, the forge of Erebor: heat as game state on the player (`game/player.ts`), raised at the start of the round's fight while the trait is active, beside Isengard's stacks (8); every 4 heat, a random component from the game's generator, held and paid with the round's PvE loot. The damage amp against Large goes from the fight. The trait tracker's counts gain the heat.
 11. Gondor's and Istari's breakpoints. *(data only)*
-12. The flank charge: from tick 60, at its first act when not stunned or busy, each Rider charges once at the farthest enemy within 3 hexes with a free hex next to it, or else at its current target, as at tick 0 today; it leaves tick 0's step 7 (`sim-spec.md` section 6.2). It uses `farthestEnemyWithin(r)`, the Olog-hai's selector (17), which slice A then brings.
+12. The flank charge: from tick 60, at its first act when not stunned or busy, each Rider charges once at the farthest enemy within 3 hexes with a free hex next to it, or else at its current target, as at tick 0 today; it leaves tick 0's step 7 (`sim-spec.md` section 6.2). It uses `farthestEnemyWithin(r)`, the Olog-hai's selector (17), which slice A1 then brings.
 13. The Captain's file: a geometry function (`hex.ts`) for the hexes in front of and behind a hex in a team's perspective, used in place of adjacency in the Captain amp.
 14. Sage, feeding the carry: when a Sage's ability goes off at its release, the living non-Sage ally holding the most items (ties: cost, star level, action order) gains the trait's mana. It is the first rule that counts casts (`sim-spec.md` section 10.6, Counting casts), and the first to choose a unit by the items it holds; a `feed` event names the Sage and the unit fed.
 
@@ -407,12 +408,21 @@ Shelob is the costliest: a new rig kind and clips (the Watcher's `'large-creatur
 
 Each slice is a working game: `pnpm check` passes, the docs match, and a balance run shows nothing broken. The flow for each is the usual one (`CLAUDE.md`, Agents): the design-keeper moves the slice into `design.md` and the specs, then tests from the spec, the sim, the client and the art, then the determinism auditor, a play-test and a balance run.
 
-### Slice A: the existing 36, no new models
+### Slice A1: rules and stats for the existing 36
 
-- **`design.md`:** templates per unit, with the Bruiser and Support templates and the ranges; long melee; the Hobbit (stout hearts), Dwarf (the forge of Erebor), Istari (growing power), Rohan (the tide of battle), Gondor and Rider rules; the Captain's file; Large can't be displaced. Cost moves: Haldir to 1, Merry and Sharku to 2, Faramir to 3, Frodo, Éowyn and Khamûl to 4, Legolas, Aragorn and Saruman to 5, so the tiers are 7, 7, 7, 7 and 8 until the new units come. Faramir gains Captain and Boromir Guardian. Changed abilities: Sam, Háma, Grishnákh, Merry, Balin, the Ringwraith, Gimli, Boromir, Théoden, Dáin, Frodo, Éowyn, Treebeard, Sauron, Aragorn and Saruman's Blasting fire.
-- **Sim:** mechanics 1 to 6, 10, 11 (Gondor's breakpoints), 12, 13, 16, 17 (for the flank charge), 18, 20 to 24, 26 and 30 to 33, with the item count and cast count Sage's rule shares (14), and the events.
-- **Client:** ability and trait text, the shrug flare and pips, the taunted and silenced marks, displacement and throws in playback, long melee's lunge, the log; bots' placement and item roles.
+Everything in slice A that the sim's present ability effects can carry. Galadriel, Elrond and Bilbo keep their classes until Sage comes in slice B, Saruman stays Istari until Isengard does, and Uglúk stays a Guardian until his bow.
+
+- **`design.md`:** templates per unit, with the Bruiser and Support templates and the ranges (Pippin, Radagast, Elrond and Galadriel at 3; Éomer, Treebeard and Sauron at 2); long melee; the Hobbit (stout hearts, shrugging stuns only until A2), Dwarf (the forge of Erebor), Istari (growing power), Rohan (the tide of battle), Gondor (2/3), Rider (the flank charge), Nazgûl (Hunters of the Ring) and Captain (its file) rules. Cost moves: Haldir to 1, Merry and Sharku to 2, Faramir to 3, Frodo, Éowyn and Khamûl to 4, Legolas, Aragorn and Saruman to 5, so the tiers are 7, 7, 7, 7 and 8 until the new units come. Faramir gains Captain and Boromir Guardian. Changed abilities: Háma, Merry, Balin, Gimli, Dáin, Frodo, Éowyn, Aragorn and Saruman's Blasting fire.
+- **Sim:** mechanics 1 to 4, 6 (stuns only), 10, 11 (Gondor's breakpoints), 12, 13, 17, 30 to 33, with the item count and cast count Sage's rule shares (14), and their events.
+- **Client:** ability and trait text, the trait tracker's heat, the Nazgûl's prey mark, the flank charge's ribbon, the shrug flare and pips, Istari and Rohan stacks, long melee's lunge, the Captain's file lit in planning, the log; bots' placement and item roles by template and Range.
 - **Art:** none new; the long-melee blows checked at game size.
+
+### Slice A2: the new ability effects
+
+- **`design.md`:** knockback, swap, throw, taunt, execute and silence, and the abilities that use them: Sam (swap), Grishnákh (execute), the Ringwraith (silence), Boromir (taunt), Théoden and Sauron (knockback) and Treebeard (throw); Large can't be displaced; stout hearts shrug every control effect; displacement doesn't interrupt.
+- **Sim:** mechanics 5, 16, 18, 20 to 24 and 26, stout hearts extended, and the `displace` event and the marks for an execute, a taunt and a silence.
+- **Client:** displacement and throws in playback, the taunted and silenced marks, the execute, the log.
+- **Art:** none new; Treebeard's heave carries a unit along the lob's arc.
 
 ### Slice B: the evil side
 
@@ -480,12 +490,12 @@ Elf, Gondor, Mordor, Ent, Dark Lord, Guardian, Archer, Burglar and Sorcerer are 
    - *stuns alone*: simplest, and true to the interrupt it guards against, but often idle;
    - *control effects and slows*: never idle, but slows are many and small, so the shrugs would go on them first.
 
-   Recommendation: control effects. The counts (1 / 2 / 3) are placeholders.
+   *Chosen by the user:* control effects, as recommended. The counts (1 / 2 / 3) are placeholders.
 4. **Displacement during a wind-up.** Options:
    - *it doesn't interrupt* (this plan): stuns stay the one interrupt, and the rule stays simple;
    - *it interrupts like a stun*: more counterplay, and more chains like the one in `design.md` section 12, item 4.
 
-   Recommendation: it doesn't interrupt.
+   *Chosen by the user:* it doesn't interrupt, as recommended.
 5. **The Rider charge's target at 2 seconds.** Options:
    - *its target* (this plan): the charge as today, later;
    - *a flank*, the farthest enemy within 3 hexes: more striking, more rules.
@@ -495,13 +505,13 @@ Elf, Gondor, Mordor, Ent, Dark Lord, Guardian, Archer, Burglar and Sorcerer are 
    - *give him the Uruk-hai's yew bow* (this plan): Archer gets its seventh member and the evil side its archer-captain, for a bow on three models;
    - *keep him a Guardian*: no art, but Archer has no spare unless its breakpoints change.
 
-   Recommendation: the bow.
-7. **Deep-lore characters.** Bandobras "Bullroarer" Took (from the Prologue and *The Hobbit*) and Alatar (a Blue Wizard, from *Unfinished Tales*) are less known than the rest. Alternatives: Fredegar Bolger for the Hobbit, who doesn't fight; Pallando, or the two Blue Wizards as one unit, for the Istari. Recommendation: Bandobras and Alatar.
+   *Chosen by the user:* the bow, as recommended.
+7. **Deep-lore characters.** Bandobras "Bullroarer" Took (from the Prologue and *The Hobbit*) and Alatar (a Blue Wizard, from *Unfinished Tales*) are less known than the rest. Alternatives: Fredegar Bolger for the Hobbit, who doesn't fight; Pallando, or the two Blue Wizards as one unit, for the Istari. *Chosen by the user:* Bandobras and Alatar, as recommended.
 8. **Shelob's origin.** Options:
    - *Mordor* (this plan): she lies on its border, fills Mordor's spare and gets the Dark Lord's bonus;
    - *a third unique origin*: truer to her, since she serves none but herself, but Mordor would then need another unit.
 
-   Recommendation: Mordor.
-9. **Nazgûl without a spare**, filled by the Ring of the Nine and its crest (this plan), or a fourth Nazgûl (a fell beast's rider) later. Recommendation: the rings for now.
-10. **Isengard and the Dark Lord.** Leaving Isengard out of Sauron's bonus (this plan) makes the two evil powers different comps; including it makes Sauron the 5-cost for every evil board. Recommendation: left out.
-11. **The Mouth of Sauron on foot** (this plan) or on his horse, as in the book and film; mounted he would look like a Rider and isn't one. Recommendation: on foot.
+   *Chosen by the user:* Mordor, as recommended.
+9. **Nazgûl without a spare**, filled by the Ring of the Nine and its crest (this plan), or a fourth Nazgûl (a fell beast's rider) later. *Chosen by the user:* the rings for now, as recommended.
+10. **Isengard and the Dark Lord.** Leaving Isengard out of Sauron's bonus (this plan) makes the two evil powers different comps; including it makes Sauron the 5-cost for every evil board. *Chosen by the user:* left out, as recommended.
+11. **The Mouth of Sauron on foot** (this plan) or on his horse, as in the book and film; mounted he would look like a Rider and isn't one. *Chosen by the user:* on foot, as recommended.
