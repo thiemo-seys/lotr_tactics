@@ -54,7 +54,7 @@ interface Parts {
   readonly ring: HTMLElement;
   readonly flash: HTMLElement;
   readonly hp: HTMLElement;
-  readonly float: HTMLElement;
+  readonly float: HTMLElement | null;
   readonly sources: readonly HTMLElement[];
   readonly bag: HTMLElement | null;
   readonly purse: HTMLElement | null;
@@ -96,7 +96,7 @@ function build(r: RoundResults, flow: PlayFlow): { stage: HTMLElement; parts: Pa
   const emblem = el('div', 'hp-emblem', ring, icon('hp'), flash);
   const hpNumber = el('span', 'hp-number', String(hp.after));
   const lost = hp.before - hp.after;
-  const float = el('span', `hp-change${lost > 0 ? '' : ' unhurt'}`, lost > 0 ? `−${lost}` : 'No damage');
+  const float = lost > 0 ? el('span', 'hp-change', `−${lost}`) : null;
   const hero = el('div', 'result-hp', float, emblem, el('div', 'hp-text', el('span', 'label', 'Health'), hpNumber));
 
   let bottom: HTMLElement;
@@ -177,7 +177,7 @@ const hpPercent = (hp: number) => Math.max(0, Math.min(100, (hp / PLAYER.startin
 function prepare(parts: Parts, { hp, gold }: RoundChange): void {
   parts.hp.textContent = String(hp.before);
   parts.ring.style.setProperty('--hp', String(hpPercent(hp.before)));
-  parts.float.style.opacity = '0';
+  if (parts.float !== null) parts.float.style.opacity = '0';
   for (const source of parts.sources) source.style.opacity = '0';
   if (parts.purse !== null) parts.purse.textContent = String(gold?.from ?? 0);
   if (parts.gained !== null) parts.gained.textContent = '+0 gold';
@@ -202,7 +202,7 @@ function animate(panel: HTMLElement, key: string, stage: HTMLElement, parts: Par
   let held = gold?.from ?? 0;
 
   at(HIT_AT, () => {
-    if (lost > 0) {
+    if (lost > 0 && parts.float !== null) {
       cue('hurt');
       parts.flash.animate([{ opacity: 0.95 }, { opacity: 0 }], { duration: 380, easing: 'ease-out' });
       parts.emblem.animate(
@@ -232,13 +232,6 @@ function animate(panel: HTMLElement, key: string, stage: HTMLElement, parts: Par
       });
     } else {
       parts.emblem.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.1)' }, { transform: 'scale(1)' }], { duration: 500 });
-      parts.float.animate(
-        [
-          { opacity: 0, transform: 'translate(-50%, 10px)' },
-          { opacity: 1, transform: 'translate(-50%, -14px)' },
-        ],
-        { duration: 500, easing: 'ease-out', fill: 'forwards' },
-      );
     }
   });
 
