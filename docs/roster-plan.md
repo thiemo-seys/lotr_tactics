@@ -6,6 +6,7 @@ All numbers here are *(placeholder)*, written as `design.md` writes them: abilit
 
 ## Status
 
+- [ ] The traits are rethought one by one with the user (Traits still to rethink): Hobbit is settled, as stout hearts; Sage and Rider are next.
 - [ ] The user answers the open questions at the end, first of all the Captain's lane (it is proposed, not yet confirmed) and the Sage class.
 - [ ] Slice A: the existing 36 units, with no new models: templates and ranges, the trait rewrites that need no new units, cost moves, changed abilities and the building blocks they need.
 - [ ] Slice B: the evil side: Isengard and Mordor, the Sage class, and Gríma, Shagrat, the Mouth of Sauron and the Olog-hai.
@@ -21,7 +22,7 @@ Each problem the review found, and how the plan answers it.
 
 1. **Top breakpoints need every member.** Every non-unique trait has at least one member more than its top breakpoint, except Nazgûl, which the Ring of the Nine and its crest are there to fill (Target traits). Two players can share a trait without both losing it.
 2. **Cost gaps.** Hobbit and Burglar reach 4-cost through Frodo and Burglar 5-cost through Shelob; Sorcerer gains a 1-cost (Gríma) and a 3-cost (Alatar) and has 3 of 8 members at 5-cost instead of 3 of 6; Elf and Dwarf gain 1-costs (Haldir moves down, Glóin is new); Archer gains a 3-cost (Faramir and Uglúk) and a 5-cost (Legolas); Gríma's magic damage and Glóin's true damage end the all-physical 1-cost tier.
-3. **Hobbit and Burglar fight each other.** The Hobbit trait is rewritten: Hobbits start the fight overlooked until they first deal damage, so a Burglar Hobbit that leaps into the backline is hidden there until it strikes.
+3. **Hobbit and Burglar fight each other.** The Hobbit trait is rewritten as **stout hearts**: each Hobbit shrugs off the first control effects an enemy puts on it. It asks nothing of where a Hobbit stands, so a Burglar Hobbit that leaps into the backline keeps it, and it suits every role a Hobbit plays: Sam holds the front unshaken, and Bilbo's or Frodo's first cast is hard to stop. (Chosen by the user over *underestimated* and *courage*; an earlier draft's *overlooked* ended at a Hobbit's first blow, and not being targeted is wrong for a Hobbit tank.)
 4. **One body per class.** Each unit has its own template, two templates are added (Bruiser and Support), and units have Range 1, 2, 3 or 4. Range-2 fighters strike with blows (long melee), and range 3 is used by throwers and supports.
 5. **Repeated verbs.** Self and ally shields go from 8 to 1 (Galadriel's), stuns from 8 to 4 (Beregond, Bilbo, Gandalf, Shelob), and the abilities gain knockback, pull, swap, throw, taunt, execute, mana drain, silence, cheat death (Grace), anti-heal (Wounded), poison, true damage, a damage-dealt debuff (Despair) and scaling within a fight. Heals go from 1 unit to 4.
 6. **Large is dead text in PvP.** The Dwarf trait's bonus is against enemies with more max Health than the Dwarf, which every fight has, and Large gains a rule of its own: Large units can't be displaced. Two new units (the Olog-hai and Shelob) are Large.
@@ -40,7 +41,7 @@ Each problem the review found, and how the plan answers it.
 
 | Origin | Units | Breakpoints | Effect | |
 |---|---|---|---|---|
-| Hobbit | 7 | 2/4/6 | Hobbits gain +100 / +250 / +450 Health and start the fight **overlooked** for up to 3 / 5 / 8 seconds: enemies can't choose them as a target, nor pick them with an ability that picks units, until they first deal damage or an ally next to them dies. Abilities that hit an area, line or cone still hit them | **Changed:** the overlooked rule replaces the old targeting rule; less Health; a 7th member |
+| Hobbit | 7 | 2/4/6 | Hobbits gain +100 / +250 / +450 Health and have **stout hearts**: each Hobbit shrugs off the first 1 / 2 / 3 control effects an enemy puts on it in a fight. A **control effect** is a stun, a silence, a taunt or a displacement (knockback, pull or throw). A shrugged effect doesn't take hold, so a stun shrugged in a wind-up interrupts nothing; the rest of the ability, its damage, slows and the like, still lands | **Changed:** stout hearts replace the targeting rule; less Health; a 7th member |
 | Elf | 5 | 2/4 | Elves gain +20% / +45% Attack Speed, plus 20% Dodge at 4 | Unchanged effect; members change |
 | Dwarf | 4 | 2/3 | Dwarves gain +30 / +60 Armor and deal +20% / +40% damage to enemies with more max Health than themselves | **Changed:** the bonus is against more max Health, not Large; a 4th member |
 | Gondor | 4 | 2/3 | All front-row allies gain +20 / +40 Armor and Magic Resist | **Changed:** breakpoints 2/4 become 2/3 |
@@ -240,7 +241,7 @@ Everything the plan needs from the sim, one line each. None of it draws from the
 
 **Traits**
 
-6. **Overlooked** status (Hobbit): set at tick 0 for the trait's seconds; while it lasts the unit isn't chosen as a target (`sim-spec.md` section 8) or locked by enemy unit selectors, while hex selectors still reach it; it ends when the unit first deals damage of any kind, or when an ally next to it dies. The Eye's Nazgûl sees through it on the One Ring's bearer. It replaces the Hobbit targeting rule.
+6. **Stout hearts** (Hobbit): at tick 0 each Hobbit gets the trait's count of shrugs. When an enemy's stun, silence, taunt or displacement would take hold on it, one shrug is spent instead and the effect doesn't take hold; the rest of that ability's step still lands. Immunities come first and spend nothing: stun immunity (Miruvor, Bred for war) and Large against displacement. An ally's effect (Sam's swap) is never shrugged. Each shrug emits a `shrug` event. It replaces the Hobbit targeting rule (`sim-spec.md` section 8), and shrugs whichever control effects are built: stuns and the slice A ones (mechanics 18, 20, 21, 23 and 26) at first, pulls with slice B.
 7. **Wounded** status: healing received is cut by a percent; only the strongest applies, and a new one refreshes it.
 8. Isengard: a damage amp, and every damage an Isengard unit deals Wounds the target.
 9. The Orc origin becomes `mordor`, the grunts' origin with it, and the Dark Lord amp asks for Mordor or Nazgûl.
@@ -272,7 +273,7 @@ Everything the plan needs from the sim, one line each. None of it draws from the
 29. **Despair** status: the unit's damage dealt is cut by a percent, applied with the damage amps in the pipeline (`sim-spec.md` section 9.1); only the strongest applies.
 30. Ability buffs for the rest of the fight (Shagrat), a buff for each kill a step makes (Gimli), `bonusVs` naming several origins (Frodo), and a reduction with a bonus against an origin (Merry).
 
-**Events.** The fight's events gain a `displace` event (the unit, its path and arrival tick) for knockbacks, pulls, swaps and throws, a `drain` event, a mark on a `death` that an execute caused and on a Grace that saved a unit, and `status` events for overlooked, wounded, taunted, silenced, Grace, poisoned and Despair, so the client can show them (`sim-spec.md` section 14).
+**Events.** The fight's events gain a `displace` event (the unit, its path and arrival tick) for knockbacks, pulls, swaps and throws, a `drain` event, a mark on a `death` that an execute caused and on a Grace that saved a unit, a `shrug` event for a Hobbit's stout heart, and `status` events for wounded, taunted, silenced, Grace, poisoned and Despair, so the client can show them (`sim-spec.md` section 14).
 
 ---
 
@@ -304,7 +305,7 @@ Shelob is the costliest: a new rig kind and clips (the Watcher's `'large-creatur
 
 **Client:**
 
-- Status marks and effects (`effects.ts`, `fx.ts`) for overlooked (a soft shadow, unlike the Ring's invisibility), Wounded, poisoned, silenced, taunted (a line to the taunter), Grace, Despair and an execute, and playback of displacement (`playback.ts`, `animation.ts`).
+- Status marks and effects (`effects.ts`, `fx.ts`) for a shrug (a brief flare where the stun or push would have landed, and a pip under the health bar for each shrug left), Wounded, poisoned, silenced, taunted (a line to the taunter), Grace, Despair and an execute, and playback of displacement (`playback.ts`, `animation.ts`).
 - Text: every changed ability's line (`abilities.ts`), the new and changed traits' tooltips (`traits.ts`), event-log lines (`log.ts`), unit cards with their Range.
 - Trait icons (`icons.ts`) for Isengard (the White Hand), Mordor (the Orc icon kept or the Eye) and Sage (a book).
 - The trait tracker shows 18 traits; the viewer's unit picker 45 units.
@@ -316,7 +317,7 @@ Shelob is the costliest: a new rig kind and clips (the Watcher's `'large-creatur
 **Gifts of Lothlórien** (`design.md` section 9):
 
 - **Crests.** "Pits of Isengard" is today the Orc crest; it becomes the Isengard crest, and Mordor gets a new Mithril crest, "The Black Gate". Sage gets a Gold crest, "The Red Book" (Bilbo's book of lore). Gondor's and Istari's crests now fill a top breakpoint one unit lower, which balance runs should watch.
-- **Elven Rope** stuns the farthest targetable enemy, so it passes over an overlooked Hobbit. The Horn of Helm Hammerhand stuns everyone as before, the Hobbits too.
+- **Elven Rope** and the **Horn of Helm Hammerhand** stun as before; a Hobbit with a shrug left shrugs them off and spends it, so each is an answer to stout hearts as well as answered by it. **Miruvor** on a Hobbit keeps its shrugs for later stuns.
 - **The Fellowship** counts distinct origins: up to 11, from 10.
 
 **Rings of Power:**
@@ -328,9 +329,9 @@ Shelob is the costliest: a new rig kind and clips (the Watcher's `'large-creatur
 **The One Ring:**
 
 - Hobbit bearers are now 7 units, Bandobras and a 4-cost Frodo among them; slower Corruption and Mount Doom are as before.
-- A Hobbit bearer is both invisible (3 s) and overlooked; invisibility is the stronger, and the Eye's Nazgûl sees through both.
+- A Hobbit bearer is invisible for 3 s as before and has its shrugs; the Eye's Nazgûl's attacks are blows, not control effects, so stout hearts don't stop it.
 - Sam softens the drawbacks if he starts the fight next to the bearer, as now; his swap may move him away later, which doesn't matter, since the drawback level is set at combat start.
-- Gollum steals by surviving, and overlooked helps him survive, so balance runs should watch how often the Ring is stolen.
+- Gollum steals by surviving; stout hearts help him a little against stuns, so balance runs should watch how often the Ring is stolen.
 
 **PvE:** monsters have no traits, so nothing in `data/pve.ts` changes. The Dwarves' amp still covers the big monsters, which all have more max Health than a Dwarf. Large monsters can't be displaced; goblins and wargs can, and can be taunted, silenced, drained and put in Despair.
 
@@ -342,13 +343,13 @@ Shelob is the costliest: a new rig kind and clips (the Watcher's `'large-creatur
 
 **Unit pool and shop** (`design.md` section 8): with copies per cost unchanged (22, 20, 17, 10, 9), the pool grows from 587 to 702 copies. The note under Unit pool becomes: with 9 units per cost tier (TFT has about 13), a specific unit appears in the shop about 1.4 times as often as in TFT, from about twice. Whether copies per unit change is for the balance analyst.
 
-**`design.md`:** section 2 (the roster's size: 45 units), section 4 (traits, members, the Large rule), section 5 (units, Ability timing, Stat templates: a template per unit), section 7 (Targeting: the overlooked rule for the Hobbit rule; Attacks: long melee; abilities' building blocks), and section 13: Larger roster is done once slice D lands, and Bonds and traits with state across rounds stay parked.
+**`design.md`:** section 2 (the roster's size: 45 units), section 4 (traits, members, the Large rule), section 5 (units, Ability timing, Stat templates: a template per unit), section 7 (Targeting: the Hobbit rule goes; Statuses: control effects and stout hearts; Attacks: long melee; abilities' building blocks), and section 13: Larger roster is done once slice D lands, and Bonds and traits with state across rounds stay parked.
 
 **Specs:** `sim-spec.md` sections 2, 6.2, 7.1 to 7.5, 8, 9, 9.1, 10.3 to 10.6, 12.1, 12.3, 12.6 and 15; `game-spec.md` sections 9.10, 11 and 12 (the trait tracker); `viewer-spec.md` sections 4 and 5. `server-spec.md` needs nothing: no new information is hidden from any player.
 
 **Glossary,** when each slice lands:
 
-- **New terms:** *overlooked*; *Wounded*; *lane* (a Captain's); *long melee*; *displace*, with *knockback*, *pull*, *swap* and *throw*; *taunt*; *execute*; *drain* (mana); *silence*; *Grace*; *poison*; *Despair*; *Bruiser* and *Support* (templates); *Sage* needs no entry, as content names don't.
+- **New terms:** *control effect* (a stun, silence, taunt or displacement); *stout hearts* and *shrug* (the Hobbit trait's); *Wounded*; *lane* (a Captain's); *long melee*; *displace*, with *knockback*, *pull*, *swap* and *throw*; *taunt*; *execute*; *drain* (mana); *silence*; *Grace*; *poison*; *Despair*; *Bruiser* and *Support* (templates); *Sage* needs no entry, as content names don't.
 - **Changed:** *stat template* (each unit's own); *charge* (2), the Rider charge, at 2 seconds; *Orc grunt* (the Mordor trait's); *Large* (can't be displaced); *unique trait* as before.
 - **Words kept apart:** *reach* stays a verb (an ability step arriving), so a range-2 fighter has long melee, not reach; *column* isn't used for the lane; *Council* isn't used for the Sage or its crest, to keep the Council round's name apart.
 
@@ -360,9 +361,9 @@ Each slice is a working game: `pnpm check` passes, the docs match, and a balance
 
 ### Slice A: the existing 36, no new models
 
-- **`design.md`:** templates per unit, with the Bruiser and Support templates and the ranges; long melee; the Hobbit (overlooked), Dwarf, Gondor and Rider rules; the Captain's lane once the user confirms it; Large can't be displaced. Cost moves: Haldir to 1, Merry and Sharku to 2, Faramir to 3, Frodo, Éowyn and Khamûl to 4, Legolas, Aragorn and Saruman to 5, so the tiers are 7, 7, 7, 7 and 8 until the new units come. Faramir gains Captain and Boromir Guardian. Changed abilities: Sam, Háma, Grishnákh, Merry, Balin, the Ringwraith, Gimli, Boromir, Théoden, Dáin, Frodo, Éowyn, Treebeard, Sauron, Aragorn and Saruman's Blasting fire.
+- **`design.md`:** templates per unit, with the Bruiser and Support templates and the ranges; long melee; the Hobbit (stout hearts), Dwarf, Gondor and Rider rules; the Captain's lane once the user confirms it; Large can't be displaced. Cost moves: Haldir to 1, Merry and Sharku to 2, Faramir to 3, Frodo, Éowyn and Khamûl to 4, Legolas, Aragorn and Saruman to 5, so the tiers are 7, 7, 7, 7 and 8 until the new units come. Faramir gains Captain and Boromir Guardian. Changed abilities: Sam, Háma, Grishnákh, Merry, Balin, the Ringwraith, Gimli, Boromir, Théoden, Dáin, Frodo, Éowyn, Treebeard, Sauron, Aragorn and Saruman's Blasting fire.
 - **Sim:** mechanics 1 to 6, 10, 11 (Gondor's breakpoints), 12, 13, 16, 18, 20 to 24, 26 and 30, and the events.
-- **Client:** ability and trait text, the overlooked, taunted and silenced marks, displacement and throws in playback, long melee's lunge, the log; bots' placement and item roles.
+- **Client:** ability and trait text, the shrug flare and pips, the taunted and silenced marks, displacement and throws in playback, long melee's lunge, the log; bots' placement and item roles.
 - **Art:** none new; the long-melee blows checked at game size.
 
 ### Slice B: the evil side
@@ -392,6 +393,24 @@ Traits that carry state across rounds, and Bonds (`design.md` section 13), once 
 
 ---
 
+## Traits still to rethink
+
+A second review of the 18 traits above, on design alone, found these. Hobbit was the first, and is settled (stout hearts). The rest are open, worked through with the user in this order; the tables above still show the draft until each is settled.
+
+1. **Sage, Rider and their shared members.** They are taken together, since Bilbo, Arwen and Bandobras sit in them.
+   - *Sage:* its mana reaches allies within 2 hexes, but Bilbo leaps into the enemy backline and Arwen charges, so on two of its seven it reaches no one; it gives mana as Istari does; and Sages fill each other's mana, so a group of them casts faster and faster.
+   - *Rider:* a Rider already charges the nearest enemy, where it was walking anyway, and at 2 seconds it is mostly beside its target, so the class comes down to bonus damage once a fight; and Arwen, a support, is thrown into the front line.
+2. **Nazgûl.** Only the strongest slow counts, so the aura's slow (30% at 3) cancels the slows in Khamûl's and the Witch-king's own abilities, and any other slow near a Nazgûl. The plan has seven sources of slow, too many of one effect.
+3. **Captain.** Faramir and Uglúk are ranged Captains in the back row, where the lane behind them is empty.
+4. **Isengard.** Its Wound does nothing against a board without healing, the fault Large had, and its damage bonus is generic. It is the natural home for a trait that carries something across rounds (the forges and breeding pits).
+5. **Istari.** Three members and one breakpoint leave little to build towards, and its mana repeats Sage's.
+6. **Dwarf.** Damage against enemies with more max Health than the Dwarf shrinks as Dwarves gain stars, and is hard to read in a fight.
+7. **Rohan.** It acts only as Rohan units die, and then for the few left; in a fight it is winning, it does nothing.
+
+Elf, Gondor, Mordor, Ent, Dark Lord, Guardian, Archer, Burglar and Sorcerer are sound as they are. Gondor's effect is the Shield Wall Gift's, and Mordor's grunts don't strengthen its units, both minor.
+
+---
+
 ## Open questions
 
 1. **The Captain's lane** (proposed, not yet confirmed). Options:
@@ -406,11 +425,12 @@ Traits that carry state across rounds, and Bonds (`design.md` section 13), once 
    - *Sage with another effect*, such as stronger heals and shields: simpler, but heals are what Isengard's Wound counters.
 
    Recommendation: add Sage with the mana effect.
-3. **Overlooked and areas.** Options:
-   - *areas, lines and cones still hit an overlooked Hobbit* (this plan): it reads as "not noticed", not "invisible", and keeps the One Ring's invisibility special;
-   - *nothing hits it*: the untargetable status as it is, simpler, and much stronger.
+3. **What stout hearts shrug off.** *Chosen: stout hearts, by the user.* Still open is which effects count. Options:
+   - *control effects: stuns, silences, taunts and displacements* (this plan): with stuns cut from 8 units to 4, a stun-only trait would often find nothing to shrug, the dead-text fault Large had;
+   - *stuns alone*: simplest, and true to the interrupt it guards against, but often idle;
+   - *control effects and slows*: never idle, but slows are many and small, so the shrugs would go on them first.
 
-   Recommendation: areas still hit. Its durations (3 / 5 / 8 s) are placeholders.
+   Recommendation: control effects. The counts (1 / 2 / 3) are placeholders.
 4. **Displacement during a wind-up.** Options:
    - *it doesn't interrupt* (this plan): stuns stay the one interrupt, and the rule stays simple;
    - *it interrupts like a stun*: more counterplay, and more chains like the one in `design.md` section 12, item 4.
