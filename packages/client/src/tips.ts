@@ -83,6 +83,8 @@ export interface Tip {
   readonly recipe?: readonly ComponentId[];
   readonly stats?: readonly string[];
   readonly body?: readonly TipLine[];
+  /** What a trait's levels give, without their numbers, which its breakpoints then give. */
+  readonly effect?: string;
   /** A trait's breakpoints, with the active one marked. */
   readonly levels?: readonly { readonly count: number; readonly text: string; readonly active: boolean }[];
   /** A trait's units, with the copies a player owns. */
@@ -195,6 +197,7 @@ export function traitTip(
     subtitle: counted === undefined || owner === null ? info.kind : `${info.kind} · ${owner}'s board`,
     ...((counted?.level ?? null) === null ? {} : { accent: TRAIT_COLOURS[trait] }),
     body: [...(info.rule === null ? [] : [{ text: info.rule }]), ...hunt],
+    ...(info.effect === null ? {} : { effect: info.effect }),
     levels: info.levels.map((l, i) => ({ count: l.count, text: l.text, active: counted?.level === i })),
     ...(units === undefined || units.length === 0 ? {} : { units }),
   };

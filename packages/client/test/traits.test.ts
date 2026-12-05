@@ -11,44 +11,67 @@ describe('trait text', () => {
       const info = traitInfo(trait);
       expect(info.name).toBe(TRAITS[trait].name);
       expect(info.levels.map((l) => l.count)).toEqual(TRAITS[trait].breakpoints);
-      for (const { text } of info.levels) {
-        expect(text).not.toContain('undefined');
-        expect(text.endsWith('.')).toBe(true);
+      const several = TRAITS[trait].breakpoints.length > 1;
+      // A trait with several levels says what they give once, then each level's numbers.
+      expect(info.effect !== null).toBe(several);
+      for (const { text } of [...info.levels, { text: info.effect ?? '.' }]) expect(text).not.toContain('undefined');
+      if (several) {
+        expect(info.effect!.endsWith('.')).toBe(true);
+        expect(info.effect).not.toMatch(/\+\d|\d%/);
+        for (const { text } of info.levels) {
+          expect(text.length).toBeLessThan(40);
+          expect(text.endsWith('.')).toBe(false);
+        }
+        expect(new Set(info.levels.map((l) => l.text)).size).toBe(info.levels.length);
+      } else {
+        expect(info.levels[0]!.text.endsWith('.')).toBe(true);
       }
     }
-    expect(traitInfo('hobbit').levels.map((l) => l.text)).toEqual([
-      'Hobbits gain +100 Health and each shrugs off the first stun an enemy puts on it.',
-      'Hobbits gain +250 Health and each shrugs off the first 2 stuns an enemy puts on it.',
-      'Hobbits gain +450 Health and each shrugs off the first 3 stuns an enemy puts on it.',
-    ]);
-    expect(traitInfo('elf').levels[1]!.text).toBe('Elves gain +45% Attack Speed and 20% Dodge.');
-    expect(traitInfo('elf').levels[0]!.text).toBe('Elves gain +20% Attack Speed.');
-    expect(traitInfo('orc').levels.map((l) => l.text)[0]).toBe('An Orc grunt spawns at combat start.');
+    expect(traitInfo('hobbit')).toMatchObject({ effect: 'Hobbits gain Health, and each shrugs off the first few stuns an enemy puts on it.' });
+    expect(traitInfo('hobbit').levels.map((l) => l.text)).toEqual(['+100 Health, 1 stun', '+250 Health, 2 stuns', '+450 Health, 3 stuns']);
+    expect(traitInfo('elf')).toMatchObject({ effect: 'Elves gain Attack Speed, and Dodge from 4.' });
+    expect(traitInfo('elf').levels.map((l) => l.text)).toEqual(['+20% Attack Speed', '+45% Attack Speed, 20% Dodge']);
+    expect(traitInfo('orc')).toMatchObject({ effect: 'Orc grunts spawn at combat start.' });
+    expect(traitInfo('orc').levels.map((l) => l.text)).toEqual(['1 grunt', '2 grunts', '4 grunts']);
+    expect(traitInfo('sorcerer')).toMatchObject({ effect: 'Sorcerers gain Ability Power.' });
+    expect(traitInfo('sorcerer').levels.map((l) => l.text)).toEqual(['+20', '+45', '+80']);
     expect(traitInfo('burglar')).toMatchObject({ kind: 'Class', rule: expect.stringContaining('farthest enemy') });
-    expect(traitInfo('ent')).toMatchObject({ kind: 'Origin', rule: 'Treebeard is Large.' });
+    expect(traitInfo('ent')).toMatchObject({ kind: 'Origin', rule: 'Treebeard is Large.', effect: null });
+  });
+
+  it('keeps in the sentence the numbers that are the same at every level', () => {
+    // The shield's length and the Archers' cap are said once, so they must not differ between levels.
+    expect(new Set(TRAITS.guardian.levels.map((v) => v.shieldSeconds)).size).toBe(1);
+    expect(new Set(TRAITS.archer.levels.map((v) => v.maxStacks)).size).toBe(1);
+    expect(traitInfo('guardian')).toMatchObject({ effect: 'Guardians start combat with a shield for 8 seconds.' });
+    expect(traitInfo('guardian').levels.map((l) => l.text)).toEqual(['200', '400', '700']);
+    expect(traitInfo('archer')).toMatchObject({ effect: 'Archers gain Attack Speed with each attack, up to 15 times.' });
   });
 
   it('says what the A1 traits do: the forge, the tide of battle, growing power, the hunt, the flank charge and the file', () => {
-    expect(traitInfo('dwarf')).toMatchObject({ rule: expect.stringContaining('every 4 heat makes you a random item component') });
-    expect(traitInfo('dwarf').levels.map((l) => l.text)).toEqual([
-      'Dwarves gain +30 Armor, and the forge gains 1 heat each round your fight starts.',
-      'Dwarves gain +60 Armor, and the forge gains 2 heat each round your fight starts.',
-    ]);
+    expect(traitInfo('dwarf')).toMatchObject({
+      rule: expect.stringContaining('every 4 heat makes you a random item component'),
+      effect: 'Dwarves gain Armor, and the forge gains heat each round your fight starts.',
+    });
+    expect(traitInfo('dwarf').levels.map((l) => l.text)).toEqual(['+30 Armor, 1 heat', '+60 Armor, 2 heat']);
     // On another player's board, the forge is theirs.
-    expect(traitInfo('dwarf', 'Bot 3')).toMatchObject({ rule: expect.stringContaining('every 4 heat makes Bot 3 a random item component') });
-    expect(traitInfo('dwarf', 'Bot 3').levels[0]!.text).toBe("Dwarves gain +30 Armor, and the forge gains 1 heat each round Bot 3's fight starts.");
+    expect(traitInfo('dwarf', 'Bot 3')).toMatchObject({
+      rule: expect.stringContaining('every 4 heat makes Bot 3 a random item component'),
+      effect: "Dwarves gain Armor, and the forge gains heat each round Bot 3's fight starts.",
+    });
     expect(traitInfo('dark-lord').levels[0]!.text).toMatch(/^Your Orcs and Nazgûl/);
     expect(traitInfo('dark-lord', 'Bot 3').levels[0]!.text).toMatch(/^Bot 3's Orcs and Nazgûl/);
-    expect(traitInfo('rohan').levels[1]!.text).toBe('Each time a unit falls, an ally or an enemy, Rohan units gain +12% Attack Speed for the rest of the fight, stacking.');
+    expect(traitInfo('rohan')).toMatchObject({ effect: 'Each time a unit falls, an ally or an enemy, Rohan units gain Attack Speed for the rest of the fight, stacking.' });
+    expect(traitInfo('rohan').levels.map((l) => l.text)).toEqual(['+5%', '+12%']);
     expect(traitInfo('istari').levels[0]!.text).toBe("Each time an Istari's ability goes off, every Istari gains +12 Ability Power for the rest of the fight, stacking.");
-    expect(traitInfo('nazgul').levels.map((l) => l.text)).toEqual([
-      'Nazgûl deal the prey +20% damage, or +40% if it bears the One Ring.',
-      'Nazgûl deal the prey +40% damage, or +80% if it bears the One Ring.',
-    ]);
+    expect(traitInfo('nazgul')).toMatchObject({ effect: 'Nazgûl deal the prey more damage, and more still if it bears the One Ring.' });
+    expect(traitInfo('nazgul').levels.map((l) => l.text)).toEqual(["+20%, or +40% on the Ring's bearer", "+40%, or +80% on the Ring's bearer"]);
     expect(traitInfo('nazgul').rule).toContain('the enemy bearing the One Ring, or else the enemy holding the most items');
     expect(traitInfo('rider').rule).toBe('The flank charge: 2 seconds into the fight, each Rider charges the farthest enemy within 3 hexes of it and makes it its target.');
-    expect(traitInfo('rider').levels[2]!.text).toBe('The charge deals 400 bonus physical damage on arrival.');
-    expect(traitInfo('captain').levels[0]!.text).toBe("Allies in a Captain's file deal 10% more damage.");
+    expect(traitInfo('rider')).toMatchObject({ effect: 'The charge deals bonus physical damage on arrival.' });
+    expect(traitInfo('rider').levels[2]!.text).toBe('400');
+    expect(traitInfo('captain')).toMatchObject({ effect: "Allies in a Captain's file deal more damage." });
+    expect(traitInfo('captain').levels[0]!.text).toBe('+10%');
     // Nothing is left of the rules A1 replaced.
     const all = TRAIT_IDS.map((t) => JSON.stringify(traitInfo(t))).join(' ');
     expect(all).not.toMatch(/Large units|mana every second|attack \d+% slower|next to a Captain|target other units first/);

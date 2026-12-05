@@ -69,6 +69,10 @@ describe('tooltips', () => {
     expect(traitTip('guardian').levels!.every((l) => !l.active)).toBe(true);
     expect(traitTip('hobbit', { count: 1, level: null })).toMatchObject({ icon: { active: false } });
     expect(traitTip('hobbit', { count: 1, level: null }).accent).toBeUndefined();
+    // The sentence once, then each breakpoint's numbers.
+    expect(tip.effect).toBe('Guardians start combat with a shield for 8 seconds.');
+    expect(tip.levels!.map((l) => l.text)).toEqual(['200', '400', '700']);
+    expect(traitTip('ent').effect).toBeUndefined();
     expect(traitTip('guardian').units).toBeUndefined();
     const units = [{ id: 'sam', name: 'Sam', cost: 1, stars: [1], onBoard: true, nine: false }] as const;
     expect(traitTip('hobbit', { count: 1, level: null }, null, units).units).toEqual(units);
