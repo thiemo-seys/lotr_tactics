@@ -38,14 +38,14 @@ export const PENDING = {
 
   /**
    * Units whose ability sound isn't a take chosen in the ability-sound study (art/sound-study/):
-   * src/ability-sounds.ts gives them a stand-in, such as the take chosen for the nearest ability,
-   * since every unit must have one there.
+   * src/ability-sounds.ts gives them a stand-in, such as the study's first take for them or the take
+   * chosen for the nearest ability, since every unit must have one there.
    */
   abilitySound: {
-    grima: 'Roster slice B: no take chosen in the study yet; it borrows the nearest ability’s.',
-    shagrat: 'Roster slice B: no take chosen in the study yet; it borrows the nearest ability’s.',
-    'olog-hai': 'Roster slice B: no take chosen in the study yet; it borrows the nearest ability’s.',
-    'mouth-of-sauron': 'Roster slice B: no take chosen in the study yet; it borrows the nearest ability’s.',
+    grima: 'Roster slice B: three takes in the study’s eighth round, none picked by ear yet; the game plays the first.',
+    shagrat: 'Roster slice B: three takes in the study’s eighth round, none picked by ear yet; the game plays the first.',
+    'olog-hai': 'Roster slice B: three takes in the study’s eighth round, none picked by ear yet; the game plays the first.',
+    'mouth-of-sauron': 'Roster slice B: three takes in the study’s eighth round, none picked by ear yet; the game plays the first.',
   } as Pending<UnitId>,
 
   /** Items without their art in public/items, or without a pick in art/items/picks.json (`pnpm items`). */

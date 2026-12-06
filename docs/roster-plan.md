@@ -348,7 +348,7 @@ Shelob is the costliest: a new rig kind and clips (the Watcher's `'large-creatur
 - **Long melee** (Éomer, Treebeard, Sauron): their blows land on a unit 2 hexes away, beyond an attack's room ahead (1.3, `viewer-spec.md` section 4, Models). The client lengthens their lunge, or their attack clips reach further ahead; the art and client engineers pick.
 - **Casts that change** mostly keep their clips: Treebeard's heave throws a unit instead of a boulder (the client draws the unit along the lob's arc), Sauron's sweep, Théoden's charge, Boromir's horn and Dáin's slam fit as they are. Sam's swap runs `move`; Háma's and Balin's blows use a strike. Since wind-ups don't change, no clip needs retiming.
 - **Displaced units** play `stun` while they slide or fly, with no new clip.
-- **Livery** (`livery.json`, `viewer-spec.md` section 4): a new faction, `isengard`, in the White Hand's pale white on black for Lurtz, Uglúk and Gríma, Saruman keeping his own white and Sharku his own; `orc` renamed `mordor`, its colour kept. Lurtz's and Uglúk's portraits are rendered again.
+- **Livery** (`livery.json`, `viewer-spec.md` section 4): a new faction, `isengard`, in the White Hand's pale white on black for Lurtz, Uglúk, Gríma and Sharku, Saruman keeping his own white; `orc` renamed `mordor`, its colour kept. Lurtz's and Uglúk's portraits are rendered again.
 
 **Client:**
 
@@ -356,7 +356,7 @@ Shelob is the costliest: a new rig kind and clips (the Watcher's `'large-creatur
 - A thread of light from a Sage to the unit it feeds, and the flank charge's ribbon to the second line.
 - Status marks and effects (`effects.ts`, `fx.ts`) for a shrug (a brief flare where the stun or push would have landed, and a pip under the health bar for each shrug left), Wounded, poisoned, silenced, taunted (a line to the taunter), Grace, Despair and an execute, and playback of displacement (`playback.ts`, `animation.ts`).
 - Text: every changed ability's line (`abilities.ts`), the new and changed traits' tooltips (`traits.ts`), event-log lines (`log.ts`), unit cards with their Range.
-- Trait icons (`icons.ts`) for Isengard (the White Hand), Mordor (the Orc icon kept or the Eye) and Sage (a book).
+- Trait icons (`icons.ts`) for Isengard (the White Hand), Mordor (Barad-dûr, apart from the Dark Lord's Eye) and Sage (a book).
 - The trait tracker shows 18 traits; the viewer's unit picker 45 units.
 
 ---
@@ -437,7 +437,7 @@ Everything for the existing 36 that the sim's present ability effects can carry,
 - **Client:** the Isengard, Mordor and Sage icons and text, the pits' stacks on the trait tracker, the thread of light from a Sage to the unit it feeds, the Despair mark, the livery.
 - **Bots:** Isengard, Mordor and Sage among the focus traits; Isengard worth more the earlier it starts.
 - **Art:** Gríma, Shagrat, the Mouth of Sauron, the Olog-hai; Uglúk's bow. Cost tiers: 8, 8, 7, 9, 8.
-- **Docs: written.** `design.md` (sections 4, 5, 7, 8, 9 and 12), `sim-spec.md`, `game-spec.md`, `server-spec.md`, `viewer-spec.md`, `glossary.md` and `content-checklist.md` (section 9) describe this slice in blocks marked "With roster slice B", which went as it was built. **Built:** the sim, the game layer and the server's view, with the client's words, icons, colours and livery; the client's looks, the bots' Isengard and the art are still to do (`status.md`). Gríma's two building blocks, `highestManaEnemy` and `drainMana`, count as one mechanic, the selector as part of the drain: the user's call, in `design.md` section 12 (item 5).
+- **Docs: written.** `design.md` (sections 4, 5, 7, 8, 9 and 12), `sim-spec.md`, `game-spec.md`, `server-spec.md`, `viewer-spec.md`, `glossary.md` and `content-checklist.md` (section 9) describe this slice in blocks marked "With roster slice B", which went as it was built. **Built:** the sim, the game layer, the server's view, the client and the art; the bots' Isengard is still to do, and the four new units' ability sounds still to be picked by ear in the study (`status.md`). Gríma's two building blocks, `highestManaEnemy` and `drainMana`, count as one mechanic, the selector as part of the drain: the user's call, in `design.md` section 12 (item 5).
 
 ### Slice C: the cost gaps
 

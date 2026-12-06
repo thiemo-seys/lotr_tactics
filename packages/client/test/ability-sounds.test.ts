@@ -42,9 +42,9 @@ describe('ability sounds', () => {
     expect(ABILITY_LEVELS.gandalf).toBeLessThan(100);
   });
 
-  it('are the takes chosen in the ability-sound study', () => {
+  it('are the takes chosen in the ability-sound study, or for a unit with none chosen yet, its first', () => {
     for (const u of STUDY) {
-      const take = u.takes[u.chosen!]!;
+      const take = u.takes[u.chosen ?? 0]!;
       const sound = ABILITY_SOUNDS[u.id];
       expect(sound.cast, u.id).toEqual(take.cast);
       expect(sound.release === undefined, u.id).toBe(take.release === undefined);

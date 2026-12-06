@@ -59,6 +59,10 @@ function toInput(data: unknown): CombatInput | null {
     if (typeof data.oneRingCorruption !== 'number') return null;
     input.oneRingCorruption = data.oneRingCorruption;
   }
+  if (data.pits !== undefined) {
+    if (!isRecord(data.pits) || typeof data.pits.A !== 'number' || typeof data.pits.B !== 'number') return null;
+    input.pits = { A: data.pits.A, B: data.pits.B };
+  }
   return input;
 }
 

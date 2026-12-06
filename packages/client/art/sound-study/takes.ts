@@ -1526,4 +1526,114 @@ export const STUDY: readonly StudyUnit[] = [
       },
     ],
   },
+  // ---- The eighth round: roster slice B's four (README.md, The eighth round). None picked yet; the
+  // game plays each one's first take.
+  {
+    id: 'grima',
+    colour: '#9a8fb8',
+    does: 'Whispers poison at the enemy with the most mana: magic damage, and it loses 40 mana.',
+    chips: ['wind-up 0.5 s', 'strike', 'drain mana'],
+    teams: { A: [at('grima', 3, 1), at('gimli', 3, 3)], B: [at('ugluk', 3, 3), at('gandalf', 3, 1)] },
+    takes: [
+      {
+        name: 'Whispered poison',
+        idea: 'A breathy whisper rising through the wind-up, a soft dark thud, and the mana sucked out of the target in a sinking, hollow glide.',
+        cast: [N(4200, 6000, 3, 0, 0.4, 0.1, 6), N(2600, 3600, 4, 0.1, 0.3, 0.1, 4)],
+        impact: () => [T('sine', 110, 55, 0, 0.003, 0.2, 18), N(900, null, 1.5, 0, 0.001, 0.05, 10), T('sine', 880, 220, 0.04, 0.02, 0.5, 6), T('triangle', 660, 165, 0.08, 0.02, 0.5, 4), N(3000, 500, 2, 0.04, 0.05, 0.45, 6)],
+      },
+      {
+        name: 'Serpent\'s tongue',
+        idea: 'A thin hiss and two flicks of the tongue, then a dull blow and a falling minor third as the mana drains away.',
+        cast: [N(5200, null, 6, 0.05, 0.3, 0.1, 5), N(3800, null, 5, 0.3, 0.001, 0.03, 8), N(3800, null, 5, 0.38, 0.001, 0.03, 7)],
+        impact: () => [T('sine', 120, 60, 0, 0.002, 0.18, 18), N(1100, null, 1.5, 0, 0.001, 0.05, 10), T('sine', note('C5'), note('A4'), 0.05, 0.01, 0.25, 6), T('sine', note('A4'), note('F4'), 0.25, 0.01, 0.45, 5)],
+      },
+      {
+        name: 'Ill counsel',
+        idea: 'Built on Radagast\'s Earthy puff, darker: a murmur under the wind-up, a soft puff of poison, and a slow downward slur.',
+        cast: [N(300, 500, 1, 0.1, 0.35, 0.05, 6), T('sawtooth', 140, 120, 0.1, 0.3, 0.1, 3, 500)],
+        impact: () => [N(350, 200, 0.8, 0, 0.005, 0.3, 14), T('sine', 120, 60, 0, 0.002, 0.2, 16), T('triangle', 466, 117, 0.05, 0.02, 0.9, 6)],
+      },
+    ],
+  },
+  {
+    id: 'shagrat',
+    colour: '#c0b050',
+    does: 'Strikes every enemy beside him for 70% of his attack damage, then gains Armor and Magic Resist for the rest of the fight, more with each cast.',
+    chips: ['wind-up 0.4 s', 'blow on adjacent', 'armor for the fight'],
+    teams: { A: [at('shagrat', 3, 3)], B: [at('goblin', 2, 3), at('goblin', 3, 3), at('goblin', 4, 3)] },
+    takes: [
+      {
+        name: 'Tower captain',
+        idea: 'Built on Gimli\'s Forge and anvil, rougher: a scimitar swept round through the wind-up, a heavy blow, and iron plates clanking into place, lower each time.',
+        cast: [N(400, 1600, 1.2, 0.1, 0.28, 0.04, 8)],
+        impact: () => [T('sine', 110, 50, 0, 0.002, 0.25, 26), N(700, null, 0.8, 0, 0.001, 0.08, 18), T('sine', 620, null, 0.12, 0.002, 0.35, 7), T('sine', 1490, null, 0.12, 0.002, 0.2, 4), T('sine', 560, null, 0.24, 0.002, 0.4, 7), T('sine', 1350, null, 0.24, 0.002, 0.22, 4)],
+      },
+      {
+        name: 'Iron and stone',
+        idea: 'A grunt, a wide swish and a thud on every side, then a grinding rise as his hide hardens.',
+        cast: [T('sawtooth', 90, 70, 0.05, 0.05, 0.25, 6, 500), N(800, 3000, 1, 0.2, 0.18, 0.03, 8)],
+        impact: () => [T('sine', 120, 55, 0, 0.002, 0.2, 24), N(900, null, 1.5, 0, 0.001, 0.06, 14), T('sawtooth', 65, 98, 0.1, 0.35, 0.3, 7, 450)],
+      },
+      {
+        name: 'Cirith Ungol',
+        idea: 'Built on Gorbag\'s Cirith Ungol: the same harsh Orc horn honks through the wind-up, then a crunch, and a shield slammed down.',
+        cast: [T('square', 175, 165, 0.05, 0.05, 0.3, 5, 900), T('square', 185, 172, 0.05, 0.05, 0.3, 4, 900)],
+        impact: () => [N(600, null, 0.8, 0, 0.001, 0.1, 20), T('sine', 100, 45, 0, 0.002, 0.25, 24), T('sine', 140, 70, 0.14, 0.002, 0.3, 22), N(1800, null, 1.5, 0.14, 0.001, 0.08, 12)],
+      },
+    ],
+  },
+  {
+    id: 'olog-hai',
+    colour: '#b08a50',
+    does: 'Drags the farthest enemy within 3 hexes to him and strikes it for 120% of his attack damage.',
+    chips: ['wind-up 0.5 s', 'pull', 'strike'],
+    teams: { A: [at('olog-hai', 3, 3)], B: [at('ugluk', 3, 3), at('legolas', 3, 1)] },
+    takes: [
+      {
+        name: 'Troll\'s grip',
+        idea: 'A deep grunt through the wind-up, a rattle of chain and a scrape as the enemy is dragged in, and a crushing blow.',
+        cast: [T('sawtooth', 55, 75, 0, 0.45, 0.08, 9, 350), N(200, 320, 0.8, 0, 0.45, 0.05, 8)],
+        impact: () => [...crackle(41, 0, 0.18, 10, 9, 2200), N(500, 200, 1.2, 0, 0.02, 0.22, 12), T('sine', 80, 28, 0.18, 0.003, 0.5, 40), N(600, null, 0.6, 0.18, 0.001, 0.12, 26)],
+      },
+      {
+        name: 'Drag and smash',
+        idea: 'A long scrape over stone sinking lower as the enemy comes, and one huge thump.',
+        cast: [N(300, 600, 1, 0.1, 0.35, 0.05, 6)],
+        impact: () => [N(1200, 300, 1.5, 0, 0.03, 0.2, 14), T('sine', 75, 25, 0.16, 0.003, 0.6, 42), N(400, null, 0.7, 0.16, 0.001, 0.15, 24)],
+      },
+      {
+        name: 'Hill-troll',
+        idea: 'Built on Dáin\'s Mattock, bigger and duller: stone crackling under a heavy fist, with no ring.',
+        cast: [N(250, 500, 1.2, 0.1, 0.35, 0.05, 7), T('sine', 50, 60, 0.1, 0.35, 0.05, 12)],
+        impact: () => [T('sine', 80, 30, 0, 0.002, 0.45, 38), ...crackle(43, 0, 0.16, 10, 12, 1400), N(300, null, 0.7, 0, 0.002, 0.3, 16)],
+      },
+    ],
+  },
+  {
+    id: 'mouth-of-sauron',
+    colour: '#c04040',
+    does: 'Strikes his target and the enemies around it with magic damage, and throws them into Despair: they deal 25% less damage for 4 s.',
+    chips: ['wind-up 0.5 s', 'area', 'despair'],
+    teams: { A: [at('mouth-of-sauron', 3, 1), at('gimli', 3, 3)], B: [at('ugluk', 3, 3), at('goblin', 2, 3), at('goblin', 4, 3)] },
+    takes: [
+      {
+        name: 'Herald\'s mockery',
+        idea: 'A low drone and a mocking, falling laugh of three slurred notes through the wind-up, then a dark swell, and a long sigh sinking under the targets.',
+        cast: [T('sawtooth', 73, null, 0, 0.1, 0.5, 5, 400), ...[0.1, 0.22, 0.34].map((t, i) => T('sawtooth', 330 - i * 30, 290 - i * 30, t, 0.01, 0.1, 5, 1100))],
+        impact: () => [T('sine', 90, 40, 0, 0.003, 0.4, 28), N(500, null, 0.7, 0, 0.002, 0.15, 16), T('sawtooth', note('D3'), note('A2'), 0.05, 0.1, 1, 7, 600), T('sawtooth', note('Ab2'), note('Eb2'), 0.05, 0.1, 1, 6, 600)],
+      },
+      {
+        name: 'Black Gate',
+        idea: 'Built on the Ringwraith\'s Dread: the same rising dread through the wind-up, a heavy blow, and the gate\'s hollow boom fading slowly.',
+        cast: [T('sine', 55, 70, 0, 0.48, 0.02, 14), T('sawtooth', 55, 70, 0, 0.48, 0.02, 4, 250)],
+        impact: () => [T('sine', 75, 30, 0, 0.002, 0.5, 32), N(500, null, 0.8, 0, 0.001, 0.1, 16), T('sine', 45, 38, 0.06, 0.05, 1.2, 18), N(180, null, 0.7, 0.06, 0.05, 1, 10)],
+      },
+      {
+        name: 'Tokens of the fallen',
+        idea: 'Small tokens clinking down as he shows them, then a soft blow and a cold, hollow tritone.',
+        cast: [...bell('E6', 0.1, 4, 0.4), ...bell('C6', 0.2, 3, 0.4), ...bell('G#5', 0.32, 3, 0.5)],
+        impact: () => [T('sine', 100, 45, 0, 0.003, 0.3, 24), N(700, null, 0.8, 0, 0.001, 0.08, 12), T('triangle', note('E3'), null, 0.05, 0.2, 1.2, 7), T('triangle', note('Bb3'), null, 0.05, 0.2, 1.2, 6)],
+      },
+    ],
+  },
 ];

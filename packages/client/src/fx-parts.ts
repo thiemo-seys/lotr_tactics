@@ -239,3 +239,13 @@ export function fading(geometry: THREE.BufferGeometry, axis: 'x' | 'y', from: nu
   geometry.setAttribute('color', new THREE.BufferAttribute(colours, 3));
   return geometry;
 }
+
+/** Whether an effect is live at `time`: from its start until its end. */
+export function live(effect: { start: number; end: number }, time: number): boolean {
+  return effect.start <= time && time < effect.end;
+}
+
+/** How far through an effect is at `time`, from 0 at its start to 1 at its end. */
+export function through(effect: { start: number; end: number }, time: number): number {
+  return (time - effect.start) / (effect.end - effect.start);
+}

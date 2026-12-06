@@ -79,7 +79,7 @@ export interface Ribbon extends Timed {
 }
 
 /**
- * The dust a knockback kicks up at its unit's feet as it sets off and trails behind it along its
+ * The dust a knockback or pull kicks up at its unit's feet as it sets off and trails behind it along its
  * path, fading over EFFECTS.knockback.fade after it arrives (section 5, Knockback).
  */
 export interface KnockDust extends Timed {
@@ -137,7 +137,7 @@ export interface PreyMark extends Timed {
 
 /**
  * A Hobbit's gold flare as it shrugs off a control effect (section 5, Shrugs): at its head for a
- * stun, silence or taunt, at its feet on the side `source` stood for a knockback or throw.
+ * stun, silence or taunt, at its feet on the side `source` stood for a knockback, throw or pull.
  */
 export interface ShrugFlare extends Timed {
   readonly unit: number;

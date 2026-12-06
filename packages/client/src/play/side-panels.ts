@@ -13,48 +13,55 @@ import { plural } from '../hud.js';
 import { GIFT_TIER_ICONS, TRAIT_ICONS } from '../icons.js';
 import { playerRows, type PlayerRow } from '../players.js';
 import { giftTip, textTip, traitTip } from '../tips.js';
-import { TRAIT_COLOURS, crestNeeds, forgeEmbers, forgeProgress, traitRows, traitUnits, type TraitRow } from '../traits.js';
+import { TRAIT_COLOURS, crestNeeds, fedNote, fedUnit, forgeEmbers, forgeProgress, huntNote, pitsNote, traitRows, traitUnits, type TraitRow } from '../traits.js';
 import { traitBadge } from '../ui/chips.js';
 import { el, icon, rebuild } from '../ui/dom.js';
 import { setTip } from '../ui/tooltip.js';
 
+/**
+ * Whose board the trait tracker shows, besides its units: `owner` names the player when it isn't the
+ * person's own; `heat` and `pits` are that player's forge of Erebor's heat and breeding pits stacks,
+ * which the Dwarf and Isengard rows show; `ring` is where the One Ring is on the person's own board,
+ * for whom its Sages would feed; and on another player's board in planning, `hunt` gives the person's
+ * unit their Nazgûl would hunt, for the Nazgûl trait's tooltip.
+ */
+export interface TrackerOwner {
+  readonly owner?: string | null;
+  readonly heat?: number | null;
+  readonly pits?: number | null;
+  readonly ring?: { readonly bearer: number | null; readonly corruption: number } | null;
+  readonly hunt?: (() => OwnedUnit | null) | null;
+}
+
 /** What the trait tracker last showed: a new team comes with each state from the game, and each fight. */
-let tracked: { team: TrackedTeam | null; owner: string | null; heat: number | null; hunt: (() => OwnedUnit | null) | null } = {
+let tracked: { team: TrackedTeam | null; owner: string | null; heat: number | null; pits: number | null; ring: TrackerOwner['ring']; hunt: (() => OwnedUnit | null) | null } = {
   team: null,
   owner: null,
   heat: null,
+  pits: null,
+  ring: null,
   hunt: null,
 };
 
-/**
- * The trait tracker: every trait on a board, or the person's side in a fight, active ones first.
- * `owner` names the player whose board it is when it isn't the person's own, and `heat` is that
- * player's forge of Erebor's heat, which the Dwarf row shows. On another player's board in planning,
- * `hunt` gives the person's unit their Nazgûl would hunt, for the Nazgûl trait's tooltip.
- */
-export function renderTraits(
-  panel: HTMLElement,
-  team: TrackedTeam,
-  owner: string | null = null,
-  heat: number | null = null,
-  hunt: (() => OwnedUnit | null) | null = null,
-): void {
-  if (team === tracked.team && owner === tracked.owner && heat === tracked.heat) {
+/** The trait tracker: every trait on a board, or the person's side in a fight, active ones first. */
+export function renderTraits(panel: HTMLElement, team: TrackedTeam, { owner = null, heat = null, pits = null, ring = null, hunt = null }: TrackerOwner = {}): void {
+  if (team === tracked.team && owner === tracked.owner && heat === tracked.heat && pits === tracked.pits) {
     tracked.hunt = hunt;
+    tracked.ring = ring;
     return;
   }
-  tracked = { team, owner, heat, hunt };
+  tracked = { team, owner, heat, pits, ring, hunt };
   const rows = traitRows(team.board, team.gifts);
   panel.setAttribute('aria-label', owner === null ? 'Traits on your board' : `Traits on ${owner}'s board`);
-  rebuild(panel, JSON.stringify([rows, owner, heat]), () => [
+  rebuild(panel, JSON.stringify([rows, owner, heat, pits]), () => [
     el('h3', 'side-title', icon('board'), 'Traits', owner === null ? null : el('span', 'side-owner', icon('viewer'), el('span', '', owner))),
     ...(rows.length === 0
       ? [el('p', 'side-empty', owner === null ? 'No traits yet.' : `${owner} has no units on the board.`)]
-      : rows.map((row) => traitRow(row, owner, heat))),
+      : rows.map((row) => traitRow(row, owner, heat, pits))),
   ]);
 }
 
-function traitRow(row: TraitRow, owner: string | null, heat: number | null): HTMLElement {
+function traitRow(row: TraitRow, owner: string | null, heat: number | null, pits: number | null): HTMLElement {
   // A crest's +1 shows beside the count, as a pip in its tier's colour.
   const pip = row.crest === null ? null : el('span', `crest-pip tier-${row.crest.tier}`, icon('brooch'), '+1');
   // How many count and the next breakpoint, or how many alone once the top one is reached; a crest
@@ -65,6 +72,8 @@ function traitRow(row: TraitRow, owner: string | null, heat: number | null): HTM
   const top = row.level !== null && row.next === null;
   // The forge's heat, on the Dwarf row, set apart from the count.
   const forge = forgeProgress(row.trait, heat);
+  // The breeding pits' stacks, on the Isengard row, set apart from the count as a White Hand's banner.
+  const stacks = row.trait === 'isengard' && pits !== null ? pits : null;
   const item = el(
     'div',
     `trait-row ${row.level === null ? 'inactive' : 'active'}${top ? ' top' : ''}${row.waiting ? ' waiting' : ''}`,
@@ -74,6 +83,7 @@ function traitRow(row: TraitRow, owner: string | null, heat: number | null): HTM
     forge === null || heat === null
       ? null
       : el('span', 'trait-heat', icon('forge'), el('span', 'heat-text', forge), el('span', 'heat-embers', ...forgeEmbers(heat).map((lit) => el('i', lit ? 'lit' : '')))),
+    stacks === null ? null : el('span', 'trait-heat trait-pits', icon('isengard'), el('b', '', String(stacks))),
   );
   item.style.setProperty('--trait', TRAIT_COLOURS[row.trait]);
   item.tabIndex = 0;
@@ -81,14 +91,28 @@ function traitRow(row: TraitRow, owner: string | null, heat: number | null): HTM
   const next = row.next === null || row.waiting ? '' : `, next at ${row.next}`;
   item.setAttribute(
     'aria-label',
-    `${row.name}: ${row.count}${crest}${row.level === null ? ', not active' : `, active at ${row.breakpoints[row.level]}`}${next}${forge === null ? '' : `, forge heat ${forge}`}`,
+    `${row.name}: ${row.count}${crest}${row.level === null ? ', not active' : `, active at ${row.breakpoints[row.level]}`}${next}${forge === null ? '' : `, forge heat ${forge}`}${stacks === null ? '' : `, breeding pits ${stacks} ${stacks === 1 ? 'stack' : 'stacks'}`}`,
   );
   // The rows are rebuilt only when the counts change, so the trait's units are read from the board
   // and bench on screen when hovered: buying or benching a unit changes them without changing a row.
-  // On another player's board, their active Nazgûl's tooltip names the person's unit they would hunt.
-  const hunts = () => (row.trait === 'nazgul' && row.level !== null && tracked.hunt !== null ? tracked.hunt() : undefined);
-  setTip(item, () => traitTip(row.trait, row, owner, tracked.team === null ? undefined : traitUnits(row.trait, tracked.team), hunts()));
+  setTip(item, () => traitTip(row.trait, row, owner, tracked.team === null ? undefined : traitUnits(row.trait, tracked.team), notesOf(row, owner, stacks)));
   return item;
+}
+
+/**
+ * What a trait does on the board on screen now, for its tooltip: the breeding pits' stacks on the
+ * Isengard row; with the Sage trait active, whom its Sages would feed; and on another player's board,
+ * with their Nazgûl active, whom of the person's they would hunt.
+ */
+function notesOf(row: TraitRow, owner: string | null, stacks: number | null): string[] {
+  const own = owner === null;
+  if (row.trait === 'isengard' && stacks !== null) {
+    const note = pitsNote(stacks, row.level !== null, own);
+    return note === null ? [] : [note];
+  }
+  if (row.trait === 'sage' && row.level !== null && tracked.team !== null) return [fedNote(fedUnit(tracked.team.board, tracked.team.gifts, tracked.pits ?? 0, own ? tracked.ring : null), own)];
+  if (row.trait === 'nazgul' && row.level !== null && tracked.hunt !== null) return [huntNote(tracked.hunt())];
+  return [];
 }
 
 let listed: { state: unknown; lobby: unknown; viewing: string; move: string } = { state: null, lobby: null, viewing: '', move: '' };

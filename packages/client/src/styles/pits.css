@@ -1,0 +1,15 @@
+/* The breeding pits' stacks on the Isengard row of the trait tracker (docs/game-spec.md section 12,
+   The breeding pits): the White Hand's banner with the number, set apart from the trait's count as
+   the forge's heat is (it shares .trait-heat's place, under the name, or under the count in the
+   compact layout), in the Hand's pale white. */
+.trait-pits {
+  color: #e6e2d6;
+}
+
+.trait-pits b {
+  font-weight: 700;
+}
+
+.trait-row.inactive .trait-pits {
+  color: #a9a598;
+}

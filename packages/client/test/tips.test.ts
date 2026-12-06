@@ -1,9 +1,9 @@
-import { COMPONENTS, GIFT_IDS, ITEM_IDS, MELEE_TEMPLATES, RING, TRAITS, UNITS, baseStats, createCombat, type CombatInput, type GiftId, type UnitId } from '@lotr-tactics/sim';
+import { COMPONENTS, GIFT_IDS, ITEM_IDS, MELEE_TEMPLATES, PITS, RING, TRAITS, UNITS, baseStats, createCombat, type CombatInput, type GiftId, type UnitId } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
 import type { AbilityPart } from '../src/abilities.js';
 import { fightBoards } from '../src/boards.js';
 import { meterRows } from '../src/meter.js';
-import { TRAIT_COLOURS } from '../src/traits.js';
+import { TRAIT_COLOURS, huntNote } from '../src/traits.js';
 import { tongsLines } from '../src/items.js';
 import { ROLES, actionTip, fighterTip, giftBadgeTip, giftTip, itemTip, ownedUnitTip, ringTip, shopperOf, tongsTip, traitTip, unitTip, type UnitCard } from '../src/tips.js';
 
@@ -86,8 +86,8 @@ describe('tooltips', () => {
     const texts = (tip: ReturnType<typeof traitTip>) => tip.body!.map((p) => ('text' in p ? p.text : ''));
     const rule = texts(traitTip('nazgul', counted, 'Bot 3'));
     expect(rule).toHaveLength(1);
-    expect(texts(traitTip('nazgul', counted, 'Bot 3', undefined, { unitId: 'gimli', star: 2 }))).toEqual([...rule, 'Their Nazgûl would hunt your 2★ Gimli.']);
-    expect(texts(traitTip('nazgul', counted, 'Bot 3', undefined, null))).toEqual([...rule, 'Their Nazgûl would find no prey on your board.']);
+    expect(texts(traitTip('nazgul', counted, 'Bot 3', undefined, [huntNote({ unitId: 'gimli', star: 2, items: [] })]))).toEqual([...rule, 'Their Nazgûl would hunt your 2★ Gimli.']);
+    expect(texts(traitTip('nazgul', counted, 'Bot 3', undefined, [huntNote(null)]))).toEqual([...rule, 'Their Nazgûl would find no prey on your board.']);
   });
 
   it('describe units by cost, role, traits and ability, in the shop', () => {
@@ -242,6 +242,16 @@ describe('tooltips', () => {
     expect(fighterTip(hama, 'Háma', fight.events).unit!.statuses).toEqual([]);
   });
 
+  it('show a unit in Despair with its percent', () => {
+    // The shadow preset against the traits preset, seed 4: the Mouth of Sauron plunges the Ringwraith (12) into
+    // Despair of 25% on 167.
+    const fight = createCombat({ seed: 4, stage: 2, teams: fightBoards('shadow', 'traits', 4) });
+    while (fight.tick < 167) fight.step();
+    const wraith = fight.state.units[12]!;
+    expect(wraith.unitId).toBe('ringwraith');
+    expect(fighterTip(wraith, 'Ringwraith', fight.events).unit!.statuses).toContainEqual({ icon: 'despair', text: 'In Despair: deals 25% less damage' });
+  });
+
   it('say three 1★ copies make a 2★ once the fight ends, while they wait on the board', () => {
     const board = { owned: [1, 1, 1] as const, board: [], gifts: [] };
     expect(unitTip('sam', undefined, board).unit!.foot).toEqual(['You own 3 · they make a 2★ once the fight ends']);
@@ -321,6 +331,27 @@ describe("unit cards' Gift parts and amp", () => {
     expect(stat(ownedUnitTip(gimli, null, owner([]), front).unit!, 'Amp')).toBeUndefined();
     const wraith = { ...gimli, items: ['ring-of-the-nine'] } as const;
     expect(stat(ownedUnitTip(wraith, null, owner([]), front, 4).unit!, 'Amp')!.value).toBe('20%');
+  });
+
+  it('add the breeding pits’ amp on an Isengard unit while the trait is active, and none without', () => {
+    const lurtz = { id: 5, unitId: 'lurtz', star: 1, items: [] } as const;
+    const sharku = { id: 6, unitId: 'sharku', star: 1, items: [] } as const;
+    const active = ownedUnitTip(lurtz, null, { board: [lurtz, sharku], gifts: [], pitsStacks: 4 }, front).unit!;
+    expect(stat(active, 'Amp')).toEqual({ label: 'Amp', value: `${4 * PITS.ampPctPerStack}%`, change: null });
+    // One Isengard unit: the trait isn't active, so the stacks wait.
+    expect(stat(ownedUnitTip(lurtz, null, { board: [lurtz, gimli], gifts: [], pitsStacks: 4 }, front).unit!, 'Amp')).toBeUndefined();
+    // Not an Isengard unit, and on the bench.
+    expect(stat(ownedUnitTip(gimli, null, { board: [lurtz, sharku, gimli], gifts: [], pitsStacks: 4 }, front).unit!, 'Amp')).toBeUndefined();
+    expect(stat(ownedUnitTip(lurtz, null, { board: [lurtz, sharku], gifts: [], pitsStacks: 4 }, { bench: 0 }).unit!, 'Amp')).toBeUndefined();
+    // In a fight, from its team's stacks.
+    const input = {
+      seed: 1,
+      stage: 2,
+      teams: { A: [{ unitId: 'lurtz', star: 1, col: 3, row: 0, items: [] }, { unitId: 'sharku', star: 1, col: 3, row: 3, items: [] }], B: [{ unitId: 'goblin', star: 1, col: 3, row: 3, items: [] }] },
+      pits: { A: 4, B: 0 },
+    } as const satisfies CombatInput;
+    const combat = createCombat(input);
+    expect(stat(fighterTip(combat.state.units[0]!, 'Lurtz', combat.events, combat.state.units[0]!.stats, input).unit!, 'Amp')!.value).toBe(`${4 * PITS.ampPctPerStack}%`);
   });
 
   it('show a fighting unit’s Gift part from the row it started in, and its amp', () => {

@@ -70,7 +70,7 @@ export interface StepRecord {
 
 /**
  * A stretch of being stunned, from `tick` until it is gone at the start of `endTick`; or, among
- * `held`, of being stunned, knocked back or thrown.
+ * `held`, of being stunned, knocked back, thrown or pulled.
  */
 export interface StunRecord {
   readonly tick: number;
@@ -96,7 +96,7 @@ export interface UnitHistory {
   readonly stuns: readonly StunRecord[];
   /**
    * The stretches it plays `stun` for (docs/viewer-spec.md section 5, Animation): its stuns, and its
-   * knockbacks and throws until each arrives, which carry each other on as stuns do.
+   * knockbacks, throws and pulls until each arrives, which carry each other on as stuns do.
    */
   readonly held: readonly StunRecord[];
   /** The tick it died on, or null. */

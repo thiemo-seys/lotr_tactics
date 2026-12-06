@@ -81,7 +81,11 @@ What changes in the game for the people who play it: new content, changed rules 
 - **Changed** In the compact layout, the players list marks the person's own HP with a person and the board on screen's with an eye, as well as gold and red.
 - **New** When something goes wrong on the play page or in the fight viewer, a small panel says so, sends an error report to the server, and can copy the report.
 - **Changed** The Council of Elrond's panel shows the pick order as a row of wax seals, a group of two to each bracket, marking the group picking now and those that have picked; a seal becomes the unit its player took, with its item. The options are cards filled by their unit's portrait, with the item they bring in large, and a taken option has its picker's wax seal stamped on it as the pick comes. The One Ring's option smoulders and a Ring of Power's has a gilded double frame.
-- **New** Isengard and Sage have icons, colours and tooltips of their own on the trait tracker; Mordor wears the Orc trait's.
+- **New** Isengard and Sage have icons, colours and tooltips of their own on the trait tracker, and Mordor an icon of its own, Barad-dûr, in place of the Orc's face.
+- **New** The trait tracker's Isengard row shows your breeding pits' stacks, or the player's you are looking at, and its tooltip what they give; the Sage tooltip names the unit your Sages would feed; the Nazgûl tooltip's prey counts your stacks.
+- **New** A unit in Despair has the broken circlet among the icons on its label, and its card says how much less damage it deals.
+- **New** The event log has lines for pulls, mana drains, Despair and Sages feeding, saying when a feed was wasted.
+- **New** The fight viewer has a shadow board with Isengard's and Mordor's units, and Pits fields for each team's breeding pits stacks, which fight links keep.
 - **Fix** A unit dragged to a new place, or onto the shop to sell it, no longer shows back where it was for a moment before moving there or going.
 
 ### Art and animation
@@ -91,8 +95,13 @@ What changes in the game for the people who play it: new content, changed rules 
 - **New** Models for Gríma, Shagrat, the Mouth of Sauron and the Olog-hai at every star level, with idles and victories of their own, and their portraits on shop cards.
 - **Changed** Isengard's units wear its pale bone white: Lurtz, Uglúk, Gríma and now Sharku, whose portrait is redrawn in it, as Lurtz's and Uglúk's are.
 - **Changed** Uglúk draws a yew bow in place of his cleaver and shield, at every star level, with a quiver at his hip; his 2★ war-horn hangs at his left hip.
+- **New** Fights show the new units' effects: the Olog-hai's chain dragging a unit to him, or reaching it and snapping back when it can't be moved; the mana Gríma drains as a pale chunk off the bar and a wisp flying to him; a broken circlet hanging over a unit in Despair; and a thread of light from each Sage to the unit it feeds, with the mana gained glowing on its bar, fainter and without the glow when the mana is wasted.
 
 - **New** An About link on the menu opens a panel saying the game is an unofficial, non-commercial fan project, not affiliated with or endorsed by the owners of The Lord of the Rings, with links to its source code, licence and credits.
+
+### Sound and music
+
+- **New** Gríma, Shagrat, the Olog-hai and the Mouth of Sauron have ability sounds of their own, in place of ones borrowed from other units.
 
 ### Online play
 

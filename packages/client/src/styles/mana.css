@@ -1,0 +1,29 @@
+/* The marks on a fighting unit's mana bar besides its fill (docs/viewer-spec.md section 5, Effects):
+   the part a Gift gave, the chunk a drain takes, and the mana a Sage feeds it. */
+
+.unit-label .bar.mana {
+  position: relative;
+}
+
+/* The part a Gift gave, tinted in its tier's colour until its first cast. */
+.unit-label .bar.mana .gift-mana {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--tier);
+  box-shadow: 0 0 4px var(--tier);
+}
+
+/* Mana a drain just took: a pale chunk after the mana bar, which holds, then drains (tethers.ts). */
+.unit-label .bar.mana .drain {
+  background: linear-gradient(180deg, #f4f0ff, #cfc6e8);
+}
+
+/* Mana a Sage just fed the unit: the part of the bar it gained, glowing for a moment (tethers.ts). */
+.unit-label .bar.mana .fed {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: #fff3dc;
+  box-shadow: 0 0 5px #ffd9a0;
+}

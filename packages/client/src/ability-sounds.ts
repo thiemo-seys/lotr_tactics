@@ -236,16 +236,31 @@ const TAKES = {
     cast: [N(450, 1000, 1, 0, 0.3, 0.05, 6)],
     impact: () => [brass('E3', 0, 10, 0.5, 1500), brass('B3', 0, 8, 0.5, 1500), N(1600, 700, 1, 0, 0.002, 0.12, 24), T('sine', 140, 55, 0, 0.002, 0.2, 22), N(1300, null, 0.6, 0.06, 0.001, 0.08, 14)],
   },
-} satisfies Partial<Record<UnitId, AbilitySound>>;
+  // Roster slice B's four: the first take of each in the study's eighth round, until one is picked.
+  // Whispered poison
+  grima: {
+    cast: [N(4200, 6000, 3, 0, 0.4, 0.1, 6), N(2600, 3600, 4, 0.1, 0.3, 0.1, 4)],
+    impact: () => [T('sine', 110, 55, 0, 0.003, 0.2, 18), N(900, null, 1.5, 0, 0.001, 0.05, 10), T('sine', 880, 220, 0.04, 0.02, 0.5, 6), T('triangle', 660, 165, 0.08, 0.02, 0.5, 4), N(3000, 500, 2, 0.04, 0.05, 0.45, 6)],
+  },
+  // Tower captain
+  shagrat: {
+    cast: [N(400, 1600, 1.2, 0.1, 0.28, 0.04, 8)],
+    impact: () => [T('sine', 110, 50, 0, 0.002, 0.25, 26), N(700, null, 0.8, 0, 0.001, 0.08, 18), T('sine', 620, null, 0.12, 0.002, 0.35, 7), T('sine', 1490, null, 0.12, 0.002, 0.2, 4), T('sine', 560, null, 0.24, 0.002, 0.4, 7), T('sine', 1350, null, 0.24, 0.002, 0.22, 4)],
+  },
+  // Troll's grip
+  'olog-hai': {
+    cast: [T('sawtooth', 55, 75, 0, 0.45, 0.08, 9, 350), N(200, 320, 0.8, 0, 0.45, 0.05, 8)],
+    impact: () => [...crackle(41, 0, 0.18, 10, 9, 2200), N(500, 200, 1.2, 0, 0.02, 0.22, 12), T('sine', 80, 28, 0.18, 0.003, 0.5, 40), N(600, null, 0.6, 0.18, 0.001, 0.12, 26)],
+  },
+  // Herald's mockery
+  'mouth-of-sauron': {
+    cast: [T('sawtooth', 73, null, 0, 0.1, 0.5, 5, 400), ...[0.1, 0.22, 0.34].map((t, i) => T('sawtooth', 330 - i * 30, 290 - i * 30, t, 0.01, 0.1, 5, 1100))],
+    impact: () => [T('sine', 90, 40, 0, 0.003, 0.4, 28), N(500, null, 0.7, 0, 0.002, 0.15, 16), T('sawtooth', note('D3'), note('A2'), 0.05, 0.1, 1, 7, 600), T('sawtooth', note('Ab2'), note('Eb2'), 0.05, 0.1, 1, 6, 600)],
+  },
+} satisfies Record<UnitId, AbilitySound>;
 
 /**
- * Every unit's ability sound. Roster slice B's units have no take chosen in the study yet, so each
- * borrows the take of the nearest ability (test/pending.ts, abilitySound).
+ * Every unit's ability sound: the take chosen for it in the study, or for a unit with none chosen
+ * yet, its first take there (test/pending.ts, abilitySound).
  */
-export const ABILITY_SOUNDS: Readonly<Record<UnitId, AbilitySound>> = {
-  ...TAKES,
-  grima: TAKES.radagast,
-  shagrat: TAKES.gimli,
-  'olog-hai': TAKES.dain,
-  'mouth-of-sauron': TAKES.gandalf,
-};
+export const ABILITY_SOUNDS: Readonly<Record<UnitId, AbilitySound>> = TAKES;

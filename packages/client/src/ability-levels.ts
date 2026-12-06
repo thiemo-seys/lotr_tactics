@@ -42,9 +42,8 @@ export const ABILITY_LEVELS: Readonly<Record<UnitId, number>> = {
   sharku: 93,
   gorbag: 257,
   eomer: 101,
-  // Roster slice B's stand-ins: the level of the take each borrows (ability-sounds.ts).
-  grima: 129,
-  shagrat: 110,
-  'olog-hai': 93,
-  'mouth-of-sauron': 54,
+  grima: 114,
+  shagrat: 111,
+  'olog-hai': 49,
+  'mouth-of-sauron': 87,
 };

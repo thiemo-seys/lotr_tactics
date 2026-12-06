@@ -316,7 +316,7 @@ export class Playback {
    * An ability moved the unit (docs/viewer-spec.md section 5, Displacement): from where it is drawn
    * on the event's tick, part-way through a move or dash or on its hex, along the rest of its path,
    * taking over from any move or dash under way. A dash still to set off, its caster displaced in its
-   * wind-up, sets off from where the unit then is. A knockback or throw holds it in `stun` until it
+   * wind-up, sets off from where the unit then is. A knockback, throw or pull holds it in `stun` until it
    * arrives (docs/viewer-spec.md section 5, Animation).
    */
   private displace(e: DisplaceEvent): void {
@@ -412,7 +412,7 @@ export function facing(from: Point, to: Point): number | null {
 
 /**
  * A stun that starts while the unit is held, or as its stretch ends, carries that stretch on: a stun,
- * a knockback or a throw alike, in `held`.
+ * a knockback, a throw or a pull alike, in `held`.
  */
 function addStretch(stretches: { readonly tick: number; endTick: number; readonly starts: number[] }[], tick: number, endTick: number): void {
   if (endTick <= tick) return;

@@ -106,6 +106,21 @@ export const PRESETS = {
     placed('grishnakh', 1, 1),
     placed('ringwraith', 5, 1),
   ],
+  /**
+   * Roster slice B's Isengard and Mordor: Shagrat's stacks, the Olog-hai's pull, Gríma's drain, the
+   * Mouth of Sauron's Despair, and the Sages feeding Lurtz, who holds the most items.
+   */
+  shadow: [
+    placed('shagrat', 2, 3),
+    placed('olog-hai', 3, 3),
+    placed('sharku', 4, 3),
+    placed('gothmog', 3, 2),
+    placed('grima', 2, 1),
+    placed('mouth-of-sauron', 4, 1),
+    placed('ugluk', 1, 0),
+    placed('saruman', 3, 0),
+    placed('lurtz', 5, 0, 1, ['black-arrow']),
+  ],
   traits: [
     placed('khamul', 2, 3),
     placed('eomer', 3, 3),

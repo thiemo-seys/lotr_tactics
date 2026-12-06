@@ -24,9 +24,12 @@ interface Settings {
   readonly b: BoardChoice;
   readonly seed: number;
   readonly stage: number;
+  /** Each team's breeding pits stacks (section 6, Pits). */
+  readonly pitsA: number;
+  readonly pitsB: number;
 }
 
-const DEFAULTS: Settings = { a: 'full', b: 'traits', seed: 1, stage: 2 };
+const DEFAULTS: Settings = { a: 'full', b: 'traits', seed: 1, stage: 2, pitsA: 0, pitsB: 0 };
 
 /** Lines kept in the event log. */
 const LOG_LIMIT = 1000;
@@ -49,6 +52,7 @@ const boardA = element<HTMLSelectElement>('board-a');
 const boardB = element<HTMLSelectElement>('board-b');
 const seedInput = element<HTMLInputElement>('seed');
 const stageInput = element<HTMLInputElement>('stage');
+const pitsInputs = { A: element<HTMLInputElement>('pits-a'), B: element<HTMLInputElement>('pits-b') };
 const playButton = element<HTMLButtonElement>('play');
 const speedControl = element<HTMLFieldSetElement>('speed');
 const clock = element('clock');
@@ -93,11 +97,13 @@ element('new-fight').addEventListener('click', () => {
     b: isBoardChoice(boardB.value) ? boardB.value : DEFAULTS.b,
     seed: toInteger(seedInput.value, DEFAULTS.seed),
     stage: Math.max(1, toInteger(stageInput.value, DEFAULTS.stage)),
+    pitsA: Math.max(0, toInteger(pitsInputs.A.value, 0)),
+    pitsB: Math.max(0, toInteger(pitsInputs.B.value, 0)),
   };
   linked = null;
   showLink(null);
   showSettings(settings);
-  history.replaceState(null, '', `#${new URLSearchParams({ a: settings.a, b: settings.b, seed: String(settings.seed), stage: String(settings.stage) })}`);
+  history.replaceState(null, '', `#${settingsHash(settings)}`);
   playback = start();
 });
 element('restart').addEventListener('click', () => (playback = start()));
@@ -142,7 +148,7 @@ requestAnimationFrame(function frame(now) {
 });
 
 function start(): Playback {
-  input = linked?.input ?? { seed: settings.seed, stage: settings.stage, teams: fightBoards(settings.a, settings.b, settings.seed) };
+  input = linked?.input ?? { seed: settings.seed, stage: settings.stage, teams: fightBoards(settings.a, settings.b, settings.seed), pits: { A: settings.pitsA, B: settings.pitsB } };
   const next = new Playback(createCombat(input));
   next.speed = speed();
   showPlaying(true);
@@ -230,15 +236,27 @@ function readSettings(): Settings {
     b: isBoardChoice(b) ? b : DEFAULTS.b,
     seed: toInteger(params.get('seed'), DEFAULTS.seed),
     stage: Math.max(1, toInteger(params.get('stage'), DEFAULTS.stage)),
+    pitsA: Math.max(0, toInteger(params.get('pitsA'), 0)),
+    pitsB: Math.max(0, toInteger(params.get('pitsB'), 0)),
   };
 }
 
-function showSettings({ a, b, seed, stage }: Settings): void {
+/** The settings as the page's hash, the Pits fields only when they aren't 0. */
+function settingsHash({ a, b, seed, stage, pitsA, pitsB }: Settings): URLSearchParams {
+  const params = new URLSearchParams({ a, b, seed: String(seed), stage: String(stage) });
+  if (pitsA > 0) params.set('pitsA', String(pitsA));
+  if (pitsB > 0) params.set('pitsB', String(pitsB));
+  return params;
+}
+
+function showSettings({ a, b, seed, stage, pitsA, pitsB }: Settings): void {
   boardA.value = a;
   boardB.value = b;
   // A linked fight's seed and stage, so New fight can play the chosen boards in its conditions.
   seedInput.value = String(linked?.input.seed ?? seed);
   stageInput.value = String(linked?.input.stage ?? stage);
+  pitsInputs.A.value = String(linked?.input.pits?.A ?? pitsA);
+  pitsInputs.B.value = String(linked?.input.pits?.B ?? pitsB);
 }
 
 /** Where the fight on screen came from, if a link: a game, an older version's game, or a link that is broken. */

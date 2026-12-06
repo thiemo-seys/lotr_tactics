@@ -57,7 +57,7 @@ import { meterRows } from './meter.js';
 import { ringInfo } from './ring.js';
 import { statusLines } from './status-lines.js';
 import { TRAIT_COLOURS, traitInfo, traitRows, type TraitUnit } from './traits.js';
-import { displayName, isRosterUnit } from './units.js';
+import { isRosterUnit } from './units.js';
 
 /** What a tooltip's header shows next to its title. */
 export type TipIcon =
@@ -180,25 +180,23 @@ export function giftBadgeTip(badge: GiftBadge): Tip {
 /**
  * A trait, and its level if it is on a player's board: the person's, or `owner`'s, whom the subtitle
  * names after the trait's kind. How many count isn't repeated, since the trait's row shows it.
- * `units` lists the trait's units with the copies that player owns.
+ * `units` lists the trait's units with the copies that player owns, and `notes` what it does there
+ * now, such as its pits' stacks or whom its Sages would feed (traits.ts, pitsNote, fedNote, huntNote).
  */
 export function traitTip(
   trait: TraitId,
   counted?: { readonly count: number; readonly level: number | null },
   owner: string | null = null,
   units?: readonly TraitUnit[],
-  prey?: { readonly unitId: UnitId; readonly star: Star } | null,
+  notes: readonly string[] = [],
 ): Tip {
   const info = traitInfo(trait, owner);
-  // On another player's board with their Nazgûl active: whom of the person's they would hunt.
-  const hunt =
-    prey === undefined ? [] : [{ text: prey === null ? 'Their Nazgûl would find no prey on your board.' : `Their Nazgûl would hunt your ${prey.star}★ ${displayName(prey.unitId)}.` }];
   return {
     icon: { kind: 'trait', trait, active: (counted?.level ?? null) !== null },
     title: info.name,
     subtitle: counted === undefined || owner === null ? info.kind : `${info.kind} · ${owner}'s board`,
     ...((counted?.level ?? null) === null ? {} : { accent: TRAIT_COLOURS[trait] }),
-    body: [...(info.rule === null ? [] : [{ text: info.rule }]), ...hunt],
+    body: [...(info.rule === null ? [] : [{ text: info.rule }]), ...notes.map((text) => ({ text }))],
     ...(info.effect === null ? {} : { effect: info.effect }),
     levels: info.levels.map((l, i) => ({ count: l.count, text: l.text, active: counted?.level === i, passed: i < (counted?.level ?? -1) })),
     ...(units === undefined || units.length === 0 ? {} : { units }),
@@ -320,10 +318,11 @@ export function unitTip(id: UnitId, note?: Tip['note'], shopper?: Shopper): Tip 
   };
 }
 
-/** The player whose unit a card shows: their board and Gifts, for its traits, its Gifts' stats and its amp. */
+/** The player whose unit a card shows: board, Gifts and pits' stacks, for its traits, Gifts' stats and amp. */
 export interface CardOwner {
   readonly board: readonly (TraitHolder | null)[];
   readonly gifts: readonly GiftId[];
+  readonly pitsStacks?: number;
 }
 
 /**
@@ -344,7 +343,7 @@ export function ownedUnitTip(unit: OwnedUnit, ring: number | null = null, owner?
   const stats = row === null ? withItems : finalStats(base, combineModifiers(items, giftStatModifiers(owner!.gifts, row)));
   const rows = owner === undefined ? [] : traitRows(owner.board, owner.gifts);
   const team = row === null ? null : { gifts: owner!.gifts, units: owner!.board.filter((u) => u !== null) };
-  const amp = standingAmp({ unitId: unit.unitId, origin: def.origin, items: unit.items, ring }, team, oneRingCorruption);
+  const amp = standingAmp({ unitId: unit.unitId, origin: def.origin, items: unit.items, ring }, team, oneRingCorruption, owner?.pitsStacks ?? 0);
   return {
     title: def.name,
     tone: `cost-${def.cost}`,
@@ -409,23 +408,24 @@ interface AmpHolder {
 /**
  * The damage amp that holds for every hit a unit deals, wherever it stands and whatever it hits
  * (docs/viewer-spec.md section 4, Amp; docs/sim-spec.md section 9.1): its team's Gift amps, Dark Lord
- * on an Orc or Nazgûl, the One Ring's Corruption on its bearer, and the Nine's. `team` is its team's
- * Gifts and units, or null on the bench, which fights for no team. Amps that depend on the target or
- * a neighbour are left out.
+ * on a Mordor unit or Nazgûl, the `pits` stacks on an Isengard unit while the trait is active, the
+ * One Ring's Corruption on its bearer, and the Nine's. `team` is its team's Gifts and units, or null
+ * on the bench, which fights for no team. Amps that depend on the target or a neighbour, and Despair, are left out.
  */
-function standingAmp(unit: AmpHolder, team: { readonly gifts: readonly GiftId[]; readonly units: readonly TraitHolder[] } | null, oneRingCorruption: number): StandingAmp {
+function standingAmp(unit: AmpHolder, team: { readonly gifts: readonly GiftId[]; readonly units: readonly TraitHolder[] } | null, oneRingCorruption: number, pits: number): StandingAmp {
   const gift = team === null ? 0 : teamGiftAmpPct(team.gifts, team.units);
   const ampGifts = team === null ? [] : team.gifts.filter((id) => teamGiftAmpPct([id], team.units) > 0);
   const traits = team === null ? {} : traitLevelsOf(teamTraitCounts(team.units, team.gifts));
-  const total = standingAmpPct(ampSourceOf(unit.origin, unit.items, unit.ring), { traits, giftAmpPct: gift, oneRingCorruption });
+  const total = standingAmpPct(ampSourceOf(unit.origin, unit.items, unit.ring), { traits, giftAmpPct: gift, oneRingCorruption, pits });
   return { total, gift, tier: highestTier(ampGifts) };
 }
 
-/** What a fight's input gives its units' cards: each team's Gifts and starting units, and the One Ring's Corruption for the Nine. */
+/** What a fight's input gives its units' cards: each team's Gifts, starting units and pits' stacks, and the One Ring's Corruption for the Nine. */
 export interface FightGifts {
   readonly teams: { readonly [T in Team]: readonly TraitHolder[] };
   readonly gifts?: { readonly [T in Team]: readonly GiftId[] };
   readonly oneRingCorruption?: number;
+  readonly pits?: { readonly [T in Team]: number };
 }
 
 /**
@@ -459,7 +459,7 @@ export function fighterTip(unit: UnitState, name: string, events: readonly Comba
   const row = spawn?.type === 'spawn' && !spawn.summon && roster !== null ? toOffset(perspective(unit.team, spawn.hex)).row : null;
   const parts = row === null || gifts.length === 0 ? NO_PARTS : giftParts(base, {}, gifts, row);
   const team = fight === undefined || unit.summon ? null : { gifts, units: fight.teams[unit.team] };
-  const amp = standingAmp({ unitId: unit.unitId as TraitHolder['unitId'], origin: unit.origin, items: unit.items, ring: unit.ring }, team, fight?.oneRingCorruption ?? 0);
+  const amp = standingAmp({ unitId: unit.unitId as TraitHolder['unitId'], origin: unit.origin, items: unit.items, ring: unit.ring }, team, fight?.oneRingCorruption ?? 0, team === null ? 0 : (fight?.pits?.[unit.team] ?? 0));
   const tally = (tab: 'dealt' | 'taken') => meterRows(events, unit.team, tab).find((r) => r.unit === unit.id)?.total ?? null;
   const dealt = tally('dealt');
   const taken = tally('taken');

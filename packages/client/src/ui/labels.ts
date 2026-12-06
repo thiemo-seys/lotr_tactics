@@ -39,21 +39,31 @@ export interface LabelMarks {
   /** Its stacks of growing power and of the tide of battle. */
   istari: number;
   rohan: number;
+  /** The mana a drain just took, which a pale chunk after its mana bar shows (tethers.ts, manaLost). */
+  manaLost: number;
+  /** The mana a Sage just fed it, which glows on its mana bar, and how strongly, from 0 to 1 (tethers.ts, fedInto). */
+  fed: number;
+  fedGlow: number;
 }
 
 /** No marks, for a label updated without any. */
-const NO_MARKS: LabelMarks = { prey: null, shrugs: 0, istari: 0, rohan: 0 };
+const NO_MARKS: LabelMarks = { prey: null, shrugs: 0, istari: 0, rohan: 0, manaLost: 0, fed: 0, fedGlow: 0 };
 
 const STACKS = ['istari', 'rohan'] as const;
 const STACK_NAMES = { istari: 'Growing power', rohan: 'The tide of battle' } as const;
 
 /** The statuses the label marks with an icon, in the order of the row (docs/viewer-spec.md section 4, Overlay). */
-export const STATUSES = ['stun', 'stunImmune', 'untargetable', 'silence', 'taunt'] as const;
-const STATUS_NAMES = { stun: 'Stunned', stunImmune: "Can't be stunned", untargetable: 'Untargetable', silence: 'Silenced', taunt: 'Taunted' } as const;
+export const STATUSES = ['stun', 'stunImmune', 'untargetable', 'silence', 'taunt', 'despair'] as const;
+const STATUS_NAMES = { stun: 'Stunned', stunImmune: "Can't be stunned", untargetable: 'Untargetable', silence: 'Silenced', taunt: 'Taunted', despair: 'In Despair' } as const;
 
-/** Whether a unit has a status the label marks, from `combat.state`: a taunt while it names a taunter. */
+/**
+ * Whether a unit has a status the label marks, from `combat.state`: a taunt while it names a
+ * taunter, Despair while any lasts.
+ */
 export function hasStatus(unit: UnitState, status: (typeof STATUSES)[number]): boolean {
-  return status === 'taunt' ? unit.taunter !== null : unit.statuses.has(status);
+  if (status === 'taunt') return unit.taunter !== null;
+  if (status === 'despair') return unit.statuses.despairPct() > 0;
+  return unit.statuses.has(status);
 }
 
 export class UnitLabel {
@@ -66,6 +76,9 @@ export class UnitLabel {
   private readonly manaFill: HTMLElement | null = null;
   /** The mana bar, greyed while the unit is silenced. */
   private readonly manaBar: HTMLElement | null = null;
+  /** The pale chunk after the mana bar for mana a drain took, and the glow over mana a Sage fed it. */
+  private readonly manaDrain: HTMLElement | null = null;
+  private fedMark: HTMLElement | null = null;
   /** For an executed unit, the health its bar showed as it died, which its chunk drains (`executed`); null until then. */
   private executedFrom: number | null = null;
   /** The part of the mana bar a Gift gave, tinted in its tier's colour until the unit's first cast. */
@@ -86,7 +99,7 @@ export class UnitLabel {
   /** The star level the medallion and frame show. */
   private star: Star | null;
   /** What the DOM shows now. */
-  private shown = { health: -1, shield: -1, total: -1, mana: -1, statuses: -1, drain: -1, prey: '' as Team | '', shrugs: -1, istari: 0, rohan: 0, silenced: false };
+  private shown = { health: -1, shield: -1, total: -1, mana: -1, statuses: -1, drain: -1, manaDrain: -1, fedWidth: 0, fedLeft: 0, fedGlow: 0, prey: '' as Team | '', shrugs: -1, istari: 0, rohan: 0, silenced: false };
   /** The medallion's turn and size, and its rays' opacity, size and turn, as the DOM shows them. */
   private readonly turned = { turn: 0, pop: 1, rays: 0, raysScale: 1, raysTurn: 0 };
 
@@ -112,7 +125,8 @@ export class UnitLabel {
       const bars = el('div', 'bars', this.bar);
       if (options.mana) {
         this.manaFill = el('i', 'fill');
-        this.manaBar = el('div', 'bar mana', this.manaFill);
+        this.manaDrain = el('i', 'drain');
+        this.manaBar = el('div', 'bar mana', this.manaFill, this.manaDrain);
         bars.append(this.manaBar);
       }
       this.bars = bars;
@@ -235,6 +249,7 @@ export class UnitLabel {
       shown.mana = unit.mana;
       this.manaFill.style.width = `${(100 * unit.mana) / unit.base.maxMana}%`;
     }
+    this.markMana(unit, marks);
     let statuses = 0;
     for (let i = 0; i < STATUSES.length; i++) if (hasStatus(unit, STATUSES[i]!)) statuses |= 1 << i;
     if (statuses !== shown.statuses) {
@@ -268,6 +283,40 @@ export class UnitLabel {
     if (chunk === shown.drain) return;
     shown.drain = chunk;
     this.drain!.style.width = `${Math.max(0, chunk)}%`;
+  }
+
+  /**
+   * The mana bar's marks (docs/viewer-spec.md section 5, Mana drain and Feeding the carry): the chunk
+   * after it for mana a drain took, in what is left of the bar, and the glow over the mana a Sage
+   * just fed it, the part of the bar up to its mana now. Written only when they change.
+   */
+  private markMana(unit: UnitState, marks: LabelMarks): void {
+    const max = unit.base.maxMana;
+    if (this.manaDrain === null || max <= 0) return;
+    const shown = this.shown;
+    const chunk = Math.round((1000 * Math.max(0, Math.min(marks.manaLost, max - unit.mana))) / max) / 10;
+    if (chunk !== shown.manaDrain) {
+      shown.manaDrain = chunk;
+      this.manaDrain.style.width = `${chunk}%`;
+    }
+    // In steps of a tenth of a percent and a twentieth of its strength, so it writes only as it changes.
+    const gained = marks.fedGlow > 0 ? Math.max(0, Math.min(marks.fed, unit.mana)) : 0;
+    const width = Math.round((1000 * gained) / max) / 10;
+    const left = width > 0 ? Math.round((1000 * (unit.mana - gained)) / max) / 10 : 0;
+    const glow = width > 0 ? Math.round(20 * marks.fedGlow) / 20 : 0;
+    if (width === shown.fedWidth && left === shown.fedLeft && glow === shown.fedGlow) return;
+    shown.fedWidth = width;
+    shown.fedLeft = left;
+    shown.fedGlow = glow;
+    if (this.fedMark === null) {
+      if (width <= 0) return;
+      this.fedMark = el('i', 'fed');
+      this.manaBar!.append(this.fedMark);
+    }
+    this.fedMark.hidden = width <= 0;
+    this.fedMark.style.left = `${left}%`;
+    this.fedMark.style.width = `${width}%`;
+    this.fedMark.style.opacity = String(glow);
   }
 
   /** Shows the prey's mark, a Hobbit's pips and the stacks' counts, writing only what has changed. */
