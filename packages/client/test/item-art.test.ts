@@ -3,14 +3,20 @@ import { ITEMS, type ItemId } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
 import { allItemArtUrls, itemArtUrl, oneRingArtUrl, tongsArtUrl } from '../src/item-art.js';
 import type { RingTier } from '../src/ring.js';
+import { PENDING, ready } from './pending.js';
 
 // The item chips' art (docs/viewer-spec.md section 2, Item art): SVGs in public/items, written by
-// art/items/items.mjs from the design picked for each item, and committed.
+// art/items/items.mjs from the design picked for each item, and committed. An item still waiting for
+// its art is listed in test/pending.ts.
 
 const ART = new URL('../public/items/', import.meta.url);
 const IDS = Object.keys(ITEMS) as ItemId[];
+/** The items whose art has been made. */
+const DRAWN = ready(IDS, PENDING.itemArt);
 const TIERS: readonly RingTier[] = ['Boon', 'Burden', 'Grip', 'Betrayal'];
-const FILES = [...IDS.map((id) => `${id}.svg`), ...TIERS.map((tier) => `one-ring-${tier.toLowerCase()}.svg`), 'smiths-tongs.svg'];
+/** The art that isn't an item's: the One Ring's at each tier and Smith's Tongs'. */
+const OTHERS = [...TIERS.map((tier) => `one-ring-${tier.toLowerCase()}.svg`), 'smiths-tongs.svg'];
+const FILES = [...DRAWN.map((id) => `${id}.svg`), ...OTHERS];
 
 /** Checks a file is a standalone SVG on the 64-unit grid whose every `url(#…)` names an id it holds. */
 function expectArt(name: string): void {
@@ -24,7 +30,7 @@ function expectArt(name: string): void {
 }
 
 describe('item art', () => {
-  it.each(IDS)('%s has its art', (id) => expectArt(`${id}.svg`));
+  it.each(DRAWN)('%s has its art', (id) => expectArt(`${id}.svg`));
 
   it.each(TIERS)('the One Ring has its art at %s', (tier) => expectArt(`one-ring-${tier.toLowerCase()}.svg`));
 
@@ -48,6 +54,6 @@ describe('item art', () => {
 
   it('is all listed for the loading screen, every file once', () => {
     const names = allItemArtUrls().map((url) => url.slice(url.lastIndexOf('/') + 1));
-    expect(names.sort()).toEqual([...FILES].sort());
+    expect(names.sort()).toEqual([...IDS.map((id) => `${id}.svg`), ...OTHERS].sort());
   });
 });

@@ -15,11 +15,16 @@ import {
 } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
 import { SHOT_DELAY_TICKS } from '../src/playback.js';
+import { PENDING, ready } from './pending.js';
 
 // The committed model files in public/models (docs/viewer-spec.md section 4, Models and Rigs and clips; section 7).
 // CI has no Blender to rebuild them, so this reads the .glb files themselves, without a glTF library.
+// A unit, monster or summon still waiting for a model is listed in test/pending.ts.
 
 const UNIT_IDS = Object.keys(UNITS) as UnitId[];
+/** The units whose 1★ model has been made, and those whose 2★ gear model has. */
+const MODELLED = ready(UNIT_IDS, PENDING.model);
+const GEARED = ready(MODELLED, PENDING.gearModel);
 
 /** The PvE monsters and the summons, each with one model, always 1★ (section 4, Models; docs/animation-plan.md, Workflow 3). */
 type CreatureId = MonsterId | SummonId;
@@ -30,10 +35,10 @@ type FighterId = UnitId | CreatureId;
 
 /**
  * The monsters and summons whose models must be there and rigged: all of them, since Workflow 3 of
- * docs/animation-plan.md built them. Every monster or summon whose .glb is in public/models is checked in full
- * whether it is listed or not.
+ * docs/animation-plan.md built them, but those test/pending.ts lists. Every monster or summon whose .glb is in
+ * public/models is checked in full whether it is listed or not.
  */
-const MONSTERS_MUST_BE_RIGGED: readonly CreatureId[] = ['goblin', 'goblin-archer', 'orc-grunt', 'eye-nazgul', 'warg', 'cave-troll', 'balrog', 'mumak', 'watcher'];
+const MONSTERS_MUST_BE_RIGGED: readonly CreatureId[] = ready(CREATURE_IDS, PENDING.model);
 
 /** A unit's gear model, its model at 2★ (section 4, Star levels). */
 function gearModel(id: UnitId): string {
@@ -390,12 +395,12 @@ function expectOneMeshWithTeam(id: string): void {
 }
 
 describe('unit models', () => {
-  it.each(UNIT_IDS)('%s has a .glb of one mesh with a team material on it', (id) => {
+  it.each(MODELLED)('%s has a .glb of one mesh with a team material on it', (id) => {
     expectOneMeshWithTeam(id);
   });
 
   // Workflow 2 of docs/animation-plan.md rigged them all, so a model that lost its rig is a regression.
-  it.each(UNIT_IDS)('%s is rigged', (id) => {
+  it.each(MODELLED)('%s is rigged', (id) => {
     expect(isRigged(id), `${id} has a rig`).toBe(true);
   });
 });
@@ -612,19 +617,19 @@ function kindOf(id: FighterId): string {
 }
 
 /** Every unit's model is rigged, and each is checked in full. */
-describe.each(UNIT_IDS)('%s, rigged', (id) => {
+describe.each(MODELLED)('%s, rigged', (id) => {
   checkRigged(id, id, maxBytes(id), `a ${kindOf(id)}`);
 });
 
 describe('gear models', () => {
   // Each 2★ gear model is its 1★ model with the gear on, finished with the 1★ model's rig (art/README.md, Gear models).
-  it.each(UNIT_IDS)('%s’s is rigged', (id) => {
+  it.each(GEARED)('%s’s is rigged', (id) => {
     expect(isRigged(gearModel(id)), `${gearModel(id)} has a rig`).toBe(true);
   });
 });
 
 /** Every gear model is rigged, and each is checked in full. */
-describe.each(UNIT_IDS)('%s’s gear model, rigged', (id) => {
+describe.each(GEARED)('%s’s gear model, rigged', (id) => {
   const name = gearModel(id);
   checkRigged(name, id, gearMaxBytes(id), `the gear model of a ${kindOf(id)}`);
 
@@ -650,10 +655,6 @@ describe('monster and summon models', () => {
   // Each must be there once it has landed; one that hasn't yet is a pawn (section 4, In the viewer).
   it('include every one that has landed (MONSTERS_MUST_BE_RIGGED)', () => {
     for (const id of MONSTERS_MUST_BE_RIGGED) expect(existsSync(modelFile(id)), `public/models/${id}.glb`).toBe(true);
-  });
-
-  it('are named after monsters and summons', () => {
-    for (const id of MONSTERS_MUST_BE_RIGGED) expect(CREATURE_IDS).toContain(id);
   });
 
   // Monsters and summons are always 1★, so each has one model, and no gear or book model (section 4, Models).
