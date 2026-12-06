@@ -27,6 +27,7 @@ You build online play in `packages/server`. It decides who plays each seat, when
   Check every field you add to a view.
 - **Seats always play.** A bot plays a seat while its person is away, and picks up again for them when they rejoin (`server-spec.md` section 2).
 - **Protocol changes reach both ends.** They need the client side too (`connection.ts`, `play.ts`) and an update to `server-spec.md` section 8. Make both, or say what's left.
+- **Changelogs.** A change to the protocol, as `PROTOCOL-CHANGELOG.md` defines it, adds its line under the unreleased protocol version there, in the same change. If there is no unreleased version, it raises `PROTOCOL_VERSION` in `protocol.ts` by one and opens its heading. A change someone would notice in the game, such as in lobbies or matches, also adds its line under the unreleased version in `CHANGELOG.md` (its Online play area). Each file says how.
 
 ## Tests
 

@@ -420,7 +420,7 @@ Everything for the existing 36 that the sim's present ability effects can carry,
 - **Client:** ability and trait text, the trait tracker's heat, the Nazgûl's prey mark, the flank charge's ribbon, the shrug flare and pips, Istari and Rohan stacks, long melee's lunge, the Captain's file lit in planning, the log.
 - **Bots:** placement and item roles by template and Range; guarding the unit that would be prey; Dwarf worth more the earlier it starts.
 - **Art:** none new; the long-melee blows checked at game size.
-- **Docs: written.** `design.md` (sections 4, 5, 7, 8, 9 and 13), `sim-spec.md`, `game-spec.md`, `viewer-spec.md`, `server-spec.md` and `glossary.md` describe this slice, ready to build; the slice is ticked when it is built.
+- **Docs: written.** `design.md` (sections 4, 5, 7, 8, 9 and 13), `sim-spec.md`, `game-spec.md`, `viewer-spec.md`, `server-spec.md` and `glossary.md` describe this slice, which is built (Status above).
 
 ### Slice A2: the new ability effects
 

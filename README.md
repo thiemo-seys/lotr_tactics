@@ -10,6 +10,14 @@ Playable: whole games on the game server, against 7 bots or in lobbies of up to 
 
 - [`docs/design.md`](docs/design.md): game design, the source of truth for rules and content.
 - [`docs/sim-spec.md`](docs/sim-spec.md): implementation spec for the combat simulation.
+- [`docs/viewer-spec.md`](docs/viewer-spec.md): spec for the fight viewer and how the game looks.
+- [`docs/game-spec.md`](docs/game-spec.md): implementation spec for the game around the fights: shop, economy, rounds, bots and the play page.
+- [`docs/server-spec.md`](docs/server-spec.md): spec for online play: lobbies, the match runner, the protocol and the server.
+- [`docs/glossary.md`](docs/glossary.md): the terms the design doc and the specs use, each with one meaning.
+- [`docs/animation-plan.md`](docs/animation-plan.md): the plan for rigging and animating the units, and where it has got to.
+- [`docs/roster-plan.md`](docs/roster-plan.md): the plan for growing the roster to 45 units and 18 traits, and where it has got to.
+- [`CHANGELOG.md`](CHANGELOG.md): what changes in the game for the people who play it, by version.
+- [`PROTOCOL-CHANGELOG.md`](PROTOCOL-CHANGELOG.md): what changes in what the client and the server must agree on, by protocol version.
 
 ## Deploying
 
@@ -40,4 +48,4 @@ To run the image without Caddy, for example on your own machine: `docker build -
 
 ## Pull requests
 
-Claude reviews each non-draft pull request automatically and posts its findings as inline comments. The workflow is in [`.github/workflows/claude-code-review.yml`](.github/workflows/claude-code-review.yml).
+Claude reviews a pull request automatically when it is opened, reopened or marked ready for review, unless it is a draft or changes only `pnpm-lock.yaml`, and posts its findings as inline comments. Later pushes don't start another review. To start one, comment `@claude review` on the pull request from an account with write access to the repository: comments from bots, and comments posted by GitHub Actions, start none. The workflow is in [`.github/workflows/claude-code-review.yml`](.github/workflows/claude-code-review.yml).
