@@ -15,6 +15,8 @@ import { tipCard } from './ui/tip-card.js';
 import { hoverUnits } from './ui/unit-hover.js';
 import { displayName } from './units.js';
 import { initTooltips, setTip, updateTip } from './ui/tooltip.js';
+import { installErrorReports } from './ui/error-panel.js';
+import { pageReport } from './report.js';
 import './style.css';
 
 interface Settings {
@@ -30,6 +32,17 @@ const DEFAULTS: Settings = { a: 'full', b: 'traits', seed: 1, stage: 2 };
 const LOG_LIMIT = 1000;
 
 const element = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+// Errors the page doesn't catch become reports, with the fight on screen (section 6, Errors).
+installErrorReports((error, page) =>
+  pageReport({
+    source: 'viewer',
+    version: __APP_VERSION__,
+    page,
+    error,
+    // A fight from a link is in the page's URL already.
+    known: { fight: linked === null ? settings : { link: linked.version }, tick: playback.combat.tick },
+  }),
+);
 fillIcons(document);
 initTooltips(tipCard);
 const boardA = element<HTMLSelectElement>('board-a');

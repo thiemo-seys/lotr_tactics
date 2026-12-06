@@ -289,6 +289,10 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Fight step | The match step `fight`: the game is in its fight phase while people watch the round's fights, until its time runs out or every connected person still in the game has finished watching. | `server-spec.md` 5.1, 5.3 |
 | Ready (vote) | A person's vote to end the current match step early. See section 11. | `server-spec.md` 5.1 |
 | View | What one seat is sent of the game, without the hidden information. | `server-spec.md` 6 |
+| Match record | The seed, the seats and the match's inputs, in order: what plays a match again, bots and all (`MatchRecord`). | `server-spec.md` 13.1 |
+| Match input | One thing that moved a match on and is kept in its record: its start, a person's action, Ready, connecting or disconnecting, leaving, a step's time running out, or a step the bots played once every person was out (`MatchInput`). | `server-spec.md` 13.1 |
+| Error report, game report | What the server or a page records when something goes wrong: the versions, where the game was, the error and, from the server only, the match record (`GameReport`). | `server-spec.md` 13.3 |
+| Fingerprint | A short hash of a game's state, in a game report, which playing its match record again should reach. | `server-spec.md` 13.3 |
 | Game version | The game's version, such as 0.2.0: the root `package.json`'s, shown on the menu, raised when a version is released and listed in `CHANGELOG.md`. | `server-spec.md` 10 |
 | Protocol version | The version of what a client and the server must agree on to play online, a whole number separate from the game version (`PROTOCOL_VERSION`), shown beside it on the menu and listed in `PROTOCOL-CHANGELOG.md`. | `server-spec.md` 8 |
 | Arena (client) | The scenery round the board in the viewer, one of eight the person picks, such as the ruins. It never changes a fight. See section 11. | `viewer-spec.md` 3 |
