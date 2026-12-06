@@ -23,6 +23,7 @@ import {
   type MissileState,
   type StunState,
   type SweepState,
+  type ThrownState,
   type Vec3Out,
 } from './effects.js';
 import { BOARD_EXTENT, type Point } from './layout.js';
@@ -342,6 +343,7 @@ const CAPACITY = {
   giftShards: 400,
   columns: 40,
   hornRings: 12,
+  seals: 24,
 } as const;
 
 /** How many glowing copies trail a fireball or bolt, and how far apart they are in ticks. */
@@ -394,6 +396,8 @@ export class FxView {
   /** The Horn's faceted rings on the ground, and the low walls over them, fading upwards. */
   private readonly hornRings: Layer;
   private readonly hornWalls: Layer;
+  /** A silenced unit's eight-sided seal over its head (docs/viewer-spec.md section 5, Statuses). */
+  private readonly seals: Layer;
   private readonly layers: Layer[];
 
   // Scratch, so a frame allocates nothing.
@@ -428,6 +432,7 @@ export class FxView {
   private readonly giftRing: GiftRingState = { size: 0, strength: 0 };
   private readonly column: ColumnState = { bottom: 0, width: 1, strength: 0, landing: -1 };
   private readonly preyRing = { grow: 0, pulse: 0 };
+  private readonly flying: ThrownState = { lift: 0, tumble: 0, way: 0 };
   /** The side drawn as the near one, whose edges are blue (EFFECTS.sides). */
   side: Team = 'A';
   private drawn = false;
@@ -477,6 +482,7 @@ export class FxView {
     const wallMaterial = light({ side: THREE.DoubleSide, vertexColors: true });
     withBoardFade(wallMaterial);
     this.hornWalls = new Layer(fading(new THREE.CylinderGeometry(1, 1, 1, 24, 1, true).translate(0, 0.5, 0), 'y', 0, 1), wallMaterial, CAPACITY.hornRings, 2);
+    this.seals = new Layer(flatOn(new THREE.RingGeometry(0.62, 1, 8, 1)), paint({ side: THREE.DoubleSide }), CAPACITY.seals, 5, true);
     this.layers = [
       this.glows,
       this.sparks,
@@ -506,6 +512,7 @@ export class FxView {
       this.columns,
       this.hornRings,
       this.hornWalls,
+      this.seals,
     ];
     for (const layer of this.layers) this.group.add(layer.mesh);
   }
@@ -553,6 +560,7 @@ export class FxView {
     this.drawMissiles(fx, units, time);
     this.drawShots(playback, units, time);
     this.drawRibbons(fx, playback, units, time);
+    this.drawDisplacements(fx, playback, units, time);
     this.drawBursts(fx, playback, units, time);
     this.drawFizzles(fx, playback, units, time);
     this.drawGround(fx, playback, time);
@@ -922,7 +930,9 @@ export class FxView {
     for (let n = 0; n < fx.ribbons.length; n++) {
       const r = fx.ribbons[n]!;
       if (!live(r, time)) continue;
-      const strength = fx.ribbonStrength(r, time);
+      // A swap's is thinner and fainter than a charge's, without its dust or glow.
+      const strength = fx.ribbonStrength(r, time) * (r.swap ? EFFECTS.swap.strength : 1);
+      const width = ribbon.width * (r.swap ? EFFECTS.swap.width : 1);
       const head = Math.min(time, r.arrive);
       const length = ribbon.seconds * T;
       let last = playback.positionInto(this.at, r.unit, head);
@@ -936,10 +946,11 @@ export class FxView {
         const segment = Math.hypot(dx, dz);
         if (segment > 1e-4) {
           const a = 1 - (i - 0.5) / RIBBON_SEGMENTS;
-          this.flat(this.ribbons, (this.p.x + this.p2.x) / 2, 0.06, (this.p.z + this.p2.z) / 2, 1, Math.atan2(dx, dz), r.colour, 0.85 * strength * a * a, ribbon.width, segment + 0.02);
+          this.flat(this.ribbons, (this.p.x + this.p2.x) / 2, 0.06, (this.p.z + this.p2.z) / 2, 1, Math.atan2(dx, dz), r.colour, 0.85 * strength * a * a, width, segment + 0.02);
         }
         this.p.copy(this.p2);
       }
+      if (r.swap) continue;
       // Dust thrown up from the hooves, a puff every few ticks of the charge.
       const every = dust.every * T;
       for (let tk = r.start; tk <= Math.min(time, r.arrive); tk += every) {
@@ -958,6 +969,59 @@ export class FxView {
         const at = playback.positionInto(this.at, r.unit, time);
         this.p.set(at.x, units.chest(r.unit), at.z);
         this.glow(this.p, 2.2, 0xffe08a, 0.9);
+      }
+    }
+  }
+
+  /**
+   * Units an ability moves (docs/viewer-spec.md section 5, Knockback and Travel): a knockback's dust,
+   * kicked up at its feet as it sets off and trailing behind it, and a thrown unit's trail of glows
+   * along its arc, as a lob's. The thrown unit itself the scene lifts (effects.ts, thrownInto).
+   */
+  private drawDisplacements(fx: Effects, playback: Playback, units: FxUnits, time: number): void {
+    const { knockback, dust } = EFFECTS;
+    for (let n = 0; n < fx.knockDust.length; n++) {
+      const d = fx.knockDust[n]!;
+      if (!live(d, time)) continue;
+      // The kick as it sets off: puffs thrown out round its feet.
+      const kickAge = (time - d.start) / (knockback.seconds * 1.6 * T);
+      if (kickAge < 1) {
+        const at = playback.positionInto(this.at, d.unit, d.start);
+        for (let j = 0; j < knockback.kick; j++) {
+          const angle = ((j + hash(d.start, j + d.unit)) / knockback.kick) * Math.PI * 2;
+          const out = 0.25 + 0.6 * easeOut(kickAge);
+          const size = knockback.kickSize * (0.6 + 0.6 * hash(j, d.unit)) * (0.5 + easeOut(kickAge)) * (1 - easeIn(kickAge));
+          this.p.set(at.x + Math.cos(angle) * out, 0.06 + 0.3 * easeOut(kickAge), at.z + Math.sin(angle) * out);
+          this.matrix.compose(this.p, this.q.identity(), this.s.setScalar(size));
+          this.dust.put(this.matrix, this.colour.setHex(dust.colour));
+        }
+      }
+      // A puff every few ticks of the way, each fading.
+      const every = knockback.every * T;
+      for (let tk = d.start; tk <= Math.min(time, d.arrive); tk += every) {
+        const age = (time - tk) / (knockback.seconds * T);
+        if (age >= 1 || age < 0) continue;
+        const at = playback.positionInto(this.at, d.unit, tk);
+        const h = hash(tk, d.unit);
+        const size = knockback.size * (0.7 + 0.6 * h) * (0.5 + easeOut(age)) * (1 - easeIn(age));
+        this.p.set(at.x + (h - 0.5) * 0.4, 0.06 + 0.25 * easeOut(age), at.z + (hash(d.unit, tk) - 0.5) * 0.4);
+        this.matrix.compose(this.p, this.q.identity(), this.s.setScalar(size));
+        this.dust.put(this.matrix, this.colour.setHex(dust.colour));
+      }
+    }
+    for (let n = 0; n < fx.thrown.length; n++) {
+      const t = fx.thrown[n]!;
+      if (!live(t, time)) continue;
+      const chest = units.chest(t.unit);
+      const count = EFFECTS.throw.trail;
+      for (let i = 0; i < count; i++) {
+        const back = time - i * TRAIL_GAP;
+        if (back < t.start) break;
+        if (!fx.thrownInto(this.flying, t.unit, back)) continue;
+        const at = playback.positionInto(this.at, t.unit, back);
+        this.p.set(at.x, this.flying.lift + chest, at.z);
+        const fade = 1 - i / count;
+        this.glow(this.p, EFFECTS.lob.trail * fade * (i === 0 ? 1.4 : 1), t.colour, (i === 0 ? 0.5 : 0.9) * fade);
       }
     }
   }
@@ -1101,7 +1165,7 @@ export class FxView {
       const { age, left } = this.stun;
       const grow = easeOut(age / stun.grow) * (1 - smooth((0.2 - left) / 0.2));
       const { x, z } = playback.positionInto(this.at, unit, time);
-      const head = units.chest(unit) / 0.85 + 0.3;
+      const head = units.chest(unit) / 0.85 + 0.3 + this.lift(fx, unit, time);
       for (let i = 0; i < stun.count; i++) {
         const a = age * stun.turnsPerSecond * Math.PI * 2 + (i / stun.count) * Math.PI * 2;
         this.p.set(x + Math.cos(a) * stun.radius, head + 0.06 * Math.sin(a * 2), z + Math.sin(a) * stun.radius);
@@ -1119,6 +1183,23 @@ export class FxView {
       if (!live(f, time)) continue;
       const x = through(f, time);
       const { x: ux, z: uz } = playback.positionInto(this.at, f.unit, time);
+      if (f.feet) {
+        // At its feet, on the side the blow came from: the motes thrown out along the ground there.
+        const { x: sx, z: sz } = playback.positionInto(this.at, f.source, f.start);
+        const toward = Math.atan2(sx - ux, sz - uz);
+        const fx0 = ux + Math.sin(toward) * shrug.side;
+        const fz0 = uz + Math.cos(toward) * shrug.side;
+        this.p.set(fx0, 0.15, fz0);
+        this.glow(this.p, shrug.size * (0.5 + 0.5 * easeOut(x)), shrug.colour, 1.2 * (1 - easeIn(x)));
+        for (let i = 0; i < shrug.count; i++) {
+          const a = toward + ((i + hash(f.seed, i)) / shrug.count - 0.5) * Math.PI;
+          const out = 0.1 + shrug.speed * easeOut(x) * (shrug.seconds * 0.5);
+          this.p2.set(fx0 + Math.sin(a) * out, 0.06 + 0.15 * Math.sin(Math.PI * Math.min(1, x)), fz0 + Math.cos(a) * out);
+          this.matrix.compose(this.p2, this.q.identity(), this.s.setScalar(0.07 * (1 - easeIn(x))));
+          this.sparks.put(this.matrix, this.colour.setHex(shrug.colour));
+        }
+        continue;
+      }
       const head = units.chest(f.unit) / 0.85 + 0.3;
       this.p.set(ux, head, uz);
       this.glow(this.p, shrug.size * (0.5 + 0.5 * easeOut(x)), shrug.colour, 1.2 * (1 - easeIn(x)));
@@ -1129,6 +1210,59 @@ export class FxView {
         this.matrix.compose(this.p2, this.q.identity(), this.s.setScalar(0.07 * (1 - easeIn(x))));
         this.sparks.put(this.matrix, this.colour.setHex(shrug.colour));
       }
+    }
+    // A silenced unit's seal of mist over its head, turning slowly.
+    const { silence } = EFFECTS;
+    for (let n = 0; n < fx.seals.length; n++) {
+      const seal = fx.seals[n]!;
+      if (!live(seal, time)) continue;
+      const g = fx.grow(seal, silence.grow, time);
+      if (g <= 0.001) continue;
+      const { x, z } = playback.positionInto(this.at, seal.unit, time);
+      const y = units.chest(seal.unit) / 0.85 + silence.above + this.lift(fx, seal.unit, time);
+      const turn = fx.still ? 0 : (time / T) * silence.turnsPerSecond * Math.PI * 2;
+      const size = silence.size * (0.6 + 0.4 * g);
+      this.p.set(x, y, z);
+      this.e.set(0, turn, 0);
+      this.q.setFromEuler(this.e);
+      this.matrix.compose(this.p, this.q, this.s.set(size, 1, size));
+      this.seals.put(this.matrix, this.colour.setHex(silence.colour), silence.opacity * g);
+      for (let i = 0; i < silence.motes; i++) {
+        const a = -turn * 1.5 + (i / silence.motes) * Math.PI * 2;
+        this.p.set(x + Math.cos(a) * size * 0.8, y + 0.04 * Math.sin(a * 2 + turn), z + Math.sin(a) * size * 0.8);
+        this.matrix.compose(this.p, this.q.identity(), this.s.setScalar(silence.moteSize * g * (0.8 + 0.4 * hash(i, seal.unit))));
+        this.dust.put(this.matrix, this.colour.setHex(silence.mist));
+      }
+    }
+    // A taunt's line from the taunted unit's chest to its taunter's, in the taunter's side's colour.
+    const { taunt } = EFFECTS;
+    const pulse = fx.tauntPulse(time);
+    for (let unit = 0; unit < units.count(); unit++) {
+      const taunter = fx.taunterOf(unit);
+      if (taunter === null) continue;
+      const from = playback.positionInto(this.at, unit, time);
+      this.p.set(from.x, units.chest(unit) + this.lift(fx, unit, time), from.z);
+      const to = playback.positionInto(this.at, taunter, time);
+      this.p2.set(to.x, units.chest(taunter), to.z);
+      this.segment(this.sideLines, this.p, this.p2, taunt.width, this.sideColour(units.team(taunter)), taunt.strength * pulse, true);
+    }
+    // An execute's slash across the unit, facing the camera: cutting across, then fading.
+    const { execute } = EFFECTS;
+    for (let n = 0; n < fx.slashes.length; n++) {
+      const slash = fx.slashes[n]!;
+      if (!live(slash, time)) continue;
+      const x = through(slash, time);
+      const cut = Math.min(1, x / execute.cut);
+      const fade = x < execute.cut ? 1 : 1 - easeIn((x - execute.cut) / (1 - execute.cut));
+      const { x: ux, z: uz } = playback.positionInto(this.at, slash.unit, slash.start);
+      this.mid.set(ux, units.chest(slash.unit), uz);
+      const tilt = execute.tilt * (hash(slash.seed, 3) > 0.5 ? 1 : -1);
+      this.d.set(Math.cos(tilt), Math.sin(tilt), 0).applyQuaternion(this.billboard).multiplyScalar(execute.length / 2);
+      this.p.copy(this.mid).sub(this.d);
+      this.p2.copy(this.mid).addScaledVector(this.d, 2 * easeOut(cut) - 1);
+      this.p3.copy(this.p2);
+      this.streak(this.p, this.p3, slash.colour, (execute.width / EFFECTS.streak.width) * fade);
+      this.glow(this.p3, 0.7 * fade, slash.colour, 1.2 * fade);
     }
     // A shell round a shielded unit, while it has a shield.
     for (let n = 0; n < fx.shells.length; n++) {
@@ -1141,7 +1275,7 @@ export class FxView {
       const { x, z } = playback.positionInto(this.at, s.unit, time);
       const radius = Math.min(shield.maxRadius, units.chest(s.unit) * shield.size + shield.pad);
       const scale = radius * (0.6 + 0.4 * g) * (1 + shield.pop * pop) * (1 + 0.06 * ripple);
-      this.p.set(x, radius * 0.8, z);
+      this.p.set(x, radius * 0.8 + this.lift(fx, s.unit, time), z);
       this.e.set(0, (time / T) * 0.6, 0);
       this.q.setFromEuler(this.e);
       this.matrix.compose(this.p, this.q, this.s.setScalar(scale));
@@ -1289,6 +1423,11 @@ export class FxView {
       this.matrix.compose(this.p, this.q.identity(), this.s.set(state.size, horn.wall, state.size));
       this.hornWalls.put(this.matrix, this.colour.setHex(colour).multiplyScalar(0.55 * state.strength));
     }
+  }
+
+  /** How high a thrown unit is lifted at `time`, so what is drawn on it flies with it; 0 for any other. */
+  private lift(fx: Effects, unit: number, time: number): number {
+    return fx.thrownInto(this.flying, unit, time) ? this.flying.lift : 0;
   }
 
   /** A deep cut of a colour, its hue and saturation at `lightness`, painted under light so it reads on pale stone. */

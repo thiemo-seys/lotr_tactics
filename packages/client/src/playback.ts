@@ -2,7 +2,7 @@
 // (docs/viewer-spec.md section 5). It also keeps what each unit did, for animation.ts to work out
 // which clip it plays at any display time. No Three.js and no DOM, so it can be tested.
 
-import { TICKS_PER_SECOND, type Combat, type CombatEvent, type DamageType, type Outcome, type SpawnEvent, type Stats, type Team } from '@lotr-tactics/sim';
+import { TICKS_PER_SECOND, type Combat, type CombatEvent, type DamageType, type DisplaceEvent, type Outcome, type SpawnEvent, type Stats, type Team } from '@lotr-tactics/sim';
 import { HEX_SPACING, hexToWorld, pointDistance, type Point } from './layout.js';
 
 /** A point the scene writes into, so drawing a frame allocates nothing. */
@@ -86,21 +86,34 @@ export interface ActionRecord {
   readonly interrupted: number | null;
 }
 
+/** How an ability moved a unit (docs/viewer-spec.md section 5, Displacement). */
+export type DisplaceKind = DisplaceEvent['kind'];
+
 /**
  * A unit's step, from its tick to `endTick`, its arrival; or a dash or charge, from its `departTick`
- * to its `arriveTick`, standing on `from` before it sets off. It goes from the centre of its `from`
- * hex to the centre of its `to` hex.
+ * to its `arriveTick`, standing on `from` before it sets off; or a displacement, from its tick to its
+ * `arriveTick`. A step, dash or charge goes from the centre of its `from` hex to the centre of its `to`
+ * hex; a dash whose caster was displaced in its wind-up, and a displacement, from where the unit was
+ * drawn as it set off, through `via` at an even pace to the centre of its last hex.
  */
 export interface StepRecord {
-  /** When it sets off: a step's tick, or a dash's `departTick`. */
+  /** When it sets off: a step's tick, a dash's `departTick`, or a displacement's tick. */
   readonly tick: number;
   readonly endTick: number;
+  /** An ability's dash or charge, or a Rider's leap or flank charge: not a step or a displacement. */
   readonly dash: boolean;
+  /** For a displacement, its kind; null for the unit's own step, dash or charge. */
+  readonly displace: DisplaceKind | null;
   readonly from: Point;
+  /** The hexes' centres it passes between `from` and `to`: a knockback's on the way; empty otherwise. */
+  readonly via: readonly Point[];
   readonly to: Point;
 }
 
-/** A stretch of being stunned, from `tick` until it is gone at the start of `endTick`. */
+/**
+ * A stretch of being stunned, from `tick` until it is gone at the start of `endTick`; or, among
+ * `held`, of being stunned, knocked back or thrown.
+ */
 export interface StunRecord {
   readonly tick: number;
   readonly endTick: number;
@@ -123,6 +136,11 @@ export interface UnitHistory {
   readonly steps: readonly StepRecord[];
   /** A stun that starts while another lasts, or as it ends, extends that stretch instead of starting one. */
   readonly stuns: readonly StunRecord[];
+  /**
+   * The stretches it plays `stun` for (docs/viewer-spec.md section 5, Animation): its stuns, and its
+   * knockbacks and throws until each arrives, which carry each other on as stuns do.
+   */
+  readonly held: readonly StunRecord[];
   /** The tick it died on, or null. */
   readonly death: number | null;
 }
@@ -134,12 +152,15 @@ interface History {
   readonly actions: { readonly tick: number; cast: boolean; interrupted: number | null }[];
   readonly steps: StepRecord[];
   readonly stuns: { readonly tick: number; endTick: number; readonly starts: number[] }[];
+  readonly held: { readonly tick: number; endTick: number; readonly starts: number[] }[];
   /** Its melee lunges, in tick order. */
   readonly lunges: Lunge[];
   death: number | null;
 }
 
-const NOTHING: UnitHistory = { team: null, actions: [], steps: [], stuns: [], death: null };
+const NOTHING: UnitHistory = { team: null, actions: [], steps: [], stuns: [], held: [], death: null };
+
+const NO_POINTS: readonly Point[] = [];
 
 const NO_LUNGES: readonly Lunge[] = [];
 
@@ -219,12 +240,7 @@ export class Playback {
     if (death !== null && time > death) time = death;
     const steps = history?.steps ?? NOTHING.steps;
     const step = lastStarted(steps, time);
-    if (step !== undefined && time < step.endTick) {
-      const share = clamp01((time - step.tick) / (step.endTick - step.tick));
-      out.x = step.from.x + (step.to.x - step.from.x) * share;
-      out.z = step.from.z + (step.to.z - step.from.z) * share;
-      return out;
-    }
+    if (step !== undefined && time < step.endTick) return along(out, step, time);
     // Before its first step it stands where that step starts, which is where it spawned.
     const at = step?.to ?? steps[0]?.from ?? history?.home ?? hexToWorld(this.combat.state.units[unit]!.hex);
     out.x = at.x;
@@ -300,11 +316,14 @@ export class Playback {
           break;
         }
         case 'move':
-          this.addStep(e.unit, { tick: e.tick, endTick: e.arriveTick, dash: false, from: hexToWorld(e.from), to: hexToWorld(e.to) });
+          this.addStep(e.unit, { tick: e.tick, endTick: e.arriveTick, dash: false, displace: null, from: hexToWorld(e.from), via: NO_POINTS, to: hexToWorld(e.to) });
           break;
         case 'dash':
           // Emitted at the cast, it sets off at the release: the unit stands on `from` until then.
-          this.addStep(e.unit, { tick: e.departTick, endTick: e.arriveTick, dash: true, from: hexToWorld(e.from), to: hexToWorld(e.to) });
+          this.addStep(e.unit, { tick: e.departTick, endTick: e.arriveTick, dash: true, displace: null, from: hexToWorld(e.from), via: NO_POINTS, to: hexToWorld(e.to) });
+          break;
+        case 'displace':
+          this.displace(e);
           break;
         case 'attack':
           if (e.ranged) {
@@ -331,7 +350,11 @@ export class Playback {
           break;
         case 'status':
           // A stun the unit is immune to, or one that doesn't outlast the current one, has no event.
-          if (e.status === 'stun') this.addStun(e.target, e.tick, e.expiresTick ?? Infinity);
+          if (e.status === 'stun') {
+            const history = this.historyOf(e.target);
+            addStretch(history.stuns, e.tick, e.expiresTick ?? Infinity);
+            addStretch(history.held, e.tick, e.expiresTick ?? Infinity);
+          }
           break;
         case 'interrupt': {
           // A stun took hold in the cast's wind-up (sim-spec section 10.6, Interrupts): its clip is over,
@@ -371,7 +394,7 @@ export class Playback {
   private historyOf(unit: number): History {
     let history = this.histories[unit];
     if (history === undefined) {
-      history = { team: null, home: null, actions: [], steps: [], stuns: [], lunges: [], death: null };
+      history = { team: null, home: null, actions: [], steps: [], stuns: [], held: [], lunges: [], death: null };
       this.histories[unit] = history;
     }
     return history;
@@ -397,16 +420,48 @@ export class Playback {
     else steps.splice(at, 0, step);
   }
 
-  /** A stun that starts while the unit is stunned, or as its stun ends, carries that stun on. */
-  private addStun(unit: number, tick: number, endTick: number): void {
-    if (endTick <= tick) return;
-    const { stuns } = this.historyOf(unit);
-    const last = stuns.at(-1);
-    if (last !== undefined && tick <= last.endTick) {
-      last.endTick = Math.max(last.endTick, endTick);
-      if (last.starts.at(-1) !== tick) last.starts.push(tick);
+  /**
+   * An ability moved the unit (docs/viewer-spec.md section 5, Displacement): from where it is drawn
+   * on the event's tick, part-way through a move or dash or on its hex, along the rest of its path,
+   * taking over from any move or dash under way. A dash still to set off, its caster displaced in its
+   * wind-up, sets off from where the unit then is. A knockback or throw holds it in `stun` until it
+   * arrives (docs/viewer-spec.md section 5, Animation).
+   */
+  private displace(e: DisplaceEvent): void {
+    const history = this.historyOf(e.unit);
+    const path = e.path.map(hexToWorld);
+    const step: StepRecord = {
+      tick: e.tick,
+      endTick: e.arriveTick,
+      dash: false,
+      displace: e.kind,
+      from: this.position(e.unit, e.tick),
+      via: path.slice(1, -1),
+      to: path.at(-1) ?? this.position(e.unit, e.tick),
+    };
+    if (e.kind !== 'swap') addStretch(history.held, e.tick, e.arriveTick);
+    const { steps } = history;
+    let at = steps.length;
+    while (at > 0 && steps[at - 1]!.tick > step.tick) at--;
+    const same = steps[at - 1];
+    if (same?.tick === step.tick) {
+      // A dash setting off on the same tick: it came after the displacement if the unit's hex is the
+      // dash's destination, and then sets off from where the unit was; otherwise the displacement
+      // came after it and takes over.
+      const hex = this.combat.state.units[e.unit]?.hex;
+      if (same.dash && hex !== undefined && pointDistance(hexToWorld(hex), same.to) < 1e-6 && pointDistance(same.to, step.to) > 1e-6) {
+        steps[at - 1] = { ...same, from: step.from, via: NO_POINTS };
+        return;
+      }
+      steps[at - 1] = step;
+      at--;
     } else {
-      stuns.push({ tick, endTick, starts: [tick] });
+      steps.splice(at, 0, step);
+    }
+    // Dashes still to set off go from where the displacement has carried the unit by then.
+    for (let i = at + 1; i < steps.length; i++) {
+      const later = steps[i]!;
+      if (later.dash) steps[i] = { ...later, from: along({ x: 0, z: 0 }, step, later.tick), via: NO_POINTS };
     }
   }
 
@@ -461,6 +516,60 @@ function unfinished<T>(list: T[], end: (effect: T) => number, time: number): T[]
 /** The angle a unit at `from` turns to face `to`, about the vertical axis. */
 export function facing(from: Point, to: Point): number | null {
   return pointDistance(from, to) < 1e-6 ? null : Math.atan2(to.x - from.x, to.z - from.z);
+}
+
+/**
+ * A stun that starts while the unit is held, or as its stretch ends, carries that stretch on: a stun,
+ * a knockback or a throw alike, in `held`.
+ */
+function addStretch(stretches: { readonly tick: number; endTick: number; readonly starts: number[] }[], tick: number, endTick: number): void {
+  if (endTick <= tick) return;
+  const last = stretches.at(-1);
+  if (last !== undefined && tick <= last.endTick) {
+    last.endTick = Math.max(last.endTick, endTick);
+    if (last.starts.at(-1) !== tick) last.starts.push(tick);
+  } else {
+    stretches.push({ tick, endTick, starts: [tick] });
+  }
+}
+
+/**
+ * Where a step, dash or displacement has the unit at `time`, written into `out`: from `from` through
+ * `via` to `to`, at an even pace, from its tick to `endTick`.
+ */
+function along<T extends MutablePoint>(out: T, step: StepRecord, time: number): T {
+  const share = clamp01((time - step.tick) / Math.max(1e-9, step.endTick - step.tick));
+  const { from, via, to } = step;
+  if (via.length === 0) {
+    out.x = from.x + (to.x - from.x) * share;
+    out.z = from.z + (to.z - from.z) * share;
+    return out;
+  }
+  // The length of the whole path, then where `share` of it falls.
+  let total = 0;
+  let a = from;
+  for (let i = 0; i <= via.length; i++) {
+    const b = via[i] ?? to;
+    total += pointDistance(a, b);
+    a = b;
+  }
+  let left = share * total;
+  a = from;
+  for (let i = 0; i <= via.length; i++) {
+    const b = via[i] ?? to;
+    const length = pointDistance(a, b);
+    if (left <= length || i === via.length) {
+      const k = length > 1e-9 ? Math.min(1, left / length) : 1;
+      out.x = a.x + (b.x - a.x) * k;
+      out.z = a.z + (b.z - a.z) * k;
+      return out;
+    }
+    left -= length;
+    a = b;
+  }
+  out.x = to.x;
+  out.z = to.z;
+  return out;
 }
 
 /** The last of a list in tick order to have started by `time`. */

@@ -3111,6 +3111,19 @@ button.timer {
   color: #c9b5ff;
 }
 
+.unit-label .status.silence {
+  color: #aeb8c4;
+}
+
+.unit-label .status.taunt {
+  color: #ff9a6a;
+}
+
+/* A silenced unit's mana bar, greyed, so a full bar that doesn't cast reads at a glance. */
+.unit-label .bar.mana.silenced .fill {
+  background: linear-gradient(180deg, #9aa3ad, #5d6670);
+}
+
 /* Stacks of growing power and the tide of battle (labels.ts): the trait's icon and its count. */
 .unit-label .stack {
   display: inline-flex;
@@ -7079,6 +7092,10 @@ body.play .meter {
   color: #c9b5ff;
   border-left-color: #8f78d8;
   background: rgba(150, 120, 230, 0.08);
+}
+
+#log .line.displace {
+  color: #e8c27a;
 }
 
 #log .line.dash.flank {

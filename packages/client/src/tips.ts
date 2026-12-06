@@ -455,6 +455,8 @@ export function fighterTip(unit: UnitState, name: string, events: readonly Comba
     ...(unit.statuses.has('stun') ? [{ icon: 'stun' as const, text: 'Stunned' }] : []),
     ...(unit.statuses.has('untargetable') ? [{ icon: 'untargetable' as const, text: 'Untargetable' }] : []),
     ...(unit.statuses.has('stunImmune') ? [{ icon: 'guardian' as const, text: "Can't be stunned" }] : []),
+    ...(unit.statuses.has('silence') ? [{ icon: 'silence' as const, text: 'Silenced' }] : []),
+    ...(unit.taunter !== null ? [{ icon: 'taunt' as const, text: `Taunted by ${taunterName(unit.taunter, events)}` }] : []),
   ];
   // Its Gifts' part, from the row it started in, and its amp, as the fight counts them at tick 0.
   const gifts = fight?.gifts?.[unit.team] ?? [];
@@ -491,6 +493,12 @@ export function fighterTip(unit: UnitState, name: string, events: readonly Comba
       foot: dealt === null ? [] : [`This fight: ${Math.round(dealt).toLocaleString('en-US')} dealt · ${Math.round(taken ?? 0).toLocaleString('en-US')} taken`],
     },
   };
+}
+
+/** A taunter's name, from its spawn among the fight's events. */
+function taunterName(taunter: number, events: readonly CombatEvent[]): string {
+  const spawn = events.find((e) => e.type === 'spawn' && e.unit === taunter);
+  return spawn?.type === 'spawn' ? displayName(spawn.unitId) : 'an enemy';
 }
 
 /** A roster unit's portrait, name, role, star level, cost and livery. */

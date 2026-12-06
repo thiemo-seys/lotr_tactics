@@ -1,6 +1,7 @@
 import { COMPONENTS, GIFT_IDS, ITEM_IDS, MELEE_TEMPLATES, RING, TRAITS, UNITS, baseStats, createCombat, type CombatInput, type GiftId, type UnitId } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
 import type { AbilityPart } from '../src/abilities.js';
+import { fightBoards } from '../src/boards.js';
 import { meterRows } from '../src/meter.js';
 import { TRAIT_COLOURS } from '../src/traits.js';
 import { tongsLines } from '../src/items.js';
@@ -223,6 +224,22 @@ describe('tooltips', () => {
     }
     expect(stunned).not.toBeNull();
     expect(fighterTip(stunned!, 'Stunned').unit!.statuses).toContainEqual({ icon: 'stun', text: 'Stunned' });
+  });
+
+  it('show a silenced unit, and a taunted one with its taunter’s name, from combat.state', () => {
+    // The control preset against the rohirrim preset, seed 4: Legolas (13) is silenced on 123, and Boromir (0)
+    // taunts Háma (8) from 155 to 215.
+    const fight = createCombat({ seed: 4, stage: 2, teams: fightBoards('control', 'rohirrim', 4) });
+    while (fight.tick < 123) fight.step();
+    const legolas = fight.state.units[13]!;
+    expect(legolas.unitId).toBe('legolas');
+    expect(fighterTip(legolas, 'Legolas', fight.events).unit!.statuses).toEqual([{ icon: 'silence', text: 'Silenced' }]);
+    while (fight.tick < 155) fight.step();
+    const hama = fight.state.units[8]!;
+    expect(hama.taunter).toBe(0);
+    expect(fighterTip(hama, 'Háma', fight.events).unit!.statuses).toEqual([{ icon: 'taunt', text: 'Taunted by Boromir' }]);
+    while (fight.tick < 215) fight.step();
+    expect(fighterTip(hama, 'Háma', fight.events).unit!.statuses).toEqual([]);
   });
 
   it('say three 1★ copies make a 2★ once the fight ends, while they wait on the board', () => {

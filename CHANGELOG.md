@@ -61,6 +61,7 @@ What changes in the game for the people who play it: new content, changed rules 
 
 ### Art and animation
 
+- **New** Fights show the new control effects: knocked-back units slide away, Sam and his ally trade places, a thrown unit flies with Treebeard's lob, an execute slashes across the unit it finishes, a silenced unit's mana bar greys, and a unit's card names its silence and its taunter.
 - **Changed** The far side's red on the edges of telegraphs and aim lines, and on the mark over the Nazgûl's prey, is the same red as its health bars.
 
 ### Online play

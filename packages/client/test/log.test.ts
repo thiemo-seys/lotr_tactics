@@ -69,6 +69,37 @@ group('event log', () => {
     expect(describe({ type: 'shrug', tick: 42, unit: 0, source: 1, status: 'knockback', left: 2 }, units)).toBe("[42] Sam (A) shrugs off Sam (B)'s knockback (2 shrugs left)");
   });
 
+  it('describes slice A2’s displacements, silences, taunts and executes', () => {
+    // The control preset against the rohirrim preset, seed 4, and seed 5 for the execute.
+    const fight = createCombat({ seed: 4, stage: 2, teams: fightBoards('control', 'rohirrim', 4) });
+    while (fight.tick < 300) fight.step();
+    const lines = fight.events.filter((e) => e.type === 'displace' || (e.type === 'status' && (e.status === 'silence' || e.status === 'taunt'))).map((e) => describe(e, fight.state.units, fight.events));
+    expect(lines).toEqual([
+      '[123] Legolas (B) is silenced until tick 213',
+      '[155] Háma (B) is taunted by Boromir (A) until tick 215',
+      '[155] Théoden (B) is taunted by Boromir (A) until tick 215',
+      '[155] Aragorn (B) is taunted by Boromir (A) until tick 215',
+      // One line for a swap's pair.
+      '[212] Sam (B) swaps places with Merry (B)',
+      null,
+      '[237] Théoden (B) knocks Grishnákh (A) back 1 hex',
+      '[267] Treebeard (A) throws Háma (B) to (2, 2)',
+      '[284] Sam (A) swaps places with Grishnákh (A)',
+      null,
+      '[299] Sauron (A) knocks Théoden (B) back 2 hexes',
+    ]);
+    const execute = createCombat({ seed: 5, stage: 2, teams: fightBoards('control', 'rohirrim', 5) });
+    while (execute.tick < 159) execute.step();
+    const death = execute.events.find((e) => e.type === 'death' && e.executedBy !== null)!;
+    expect(death).toEqual({ type: 'death', tick: 159, unit: 9, executedBy: 5 });
+    expect(describe(death, execute.state.units, execute.events)).toBe('[159] Grishnákh (A) executes Merry (B)');
+  });
+
+  it('names a swap from the ally’s event when the caster had no move of its own', () => {
+    const ally: CombatEvent = { type: 'displace', tick: 30, unit: 1, source: 0, kind: 'swap', path: [units[1]!.hex, units[0]!.hex], departTick: 30, arriveTick: 35 };
+    expect(describe(ally, units, [ally])).toBe('[30] Sam (A) swaps places with Sam (B)');
+  });
+
   it('names the prey and the side hunting it, a flank charge and the enemy it goes for, and a leap', () => {
     expect(describe({ type: 'prey', tick: 0, team: 'B', unit: 0 }, units)).toBe("[0] Team B's Nazgûl hunt Sam (A)");
     // The mixed preset against the traits preset, seed 1: team B's Sharku charges Boromir 2 seconds in.

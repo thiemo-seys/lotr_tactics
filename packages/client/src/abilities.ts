@@ -238,7 +238,7 @@ function partOf(effect: Effect, self: boolean, units: Units, caster: Caster): Pa
     case 'swap':
       return { verb: ['swaps places with', 'swapping places with'], words: () => units.get() };
     case 'throw':
-      return { verb: ['throws', 'throwing'], words: () => `${units.get()} onto the biggest group of enemies` };
+      return { verb: ['throws', 'throwing'], words: () => `${units.get()} onto the biggest group of enemies, or a boulder there if it is Large` };
     case 'execute':
       return { verb: ['executes', 'executing'], words: () => `${units.get()} if left below ${effect.belowPct}% Health` };
     case 'buff':

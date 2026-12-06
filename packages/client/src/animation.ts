@@ -231,9 +231,10 @@ function classify(out: Segment, history: UnitHistory, won: number | null, gap: n
       : Math.min(action.tick + actionLength * TICKS_PER_SECOND, action.interrupted ?? Infinity);
   const acting = action !== undefined && lasts(actionEnd, t, just);
 
-  // 3. Stunned. A stunned unit can't act, so an action on a tick a stun of the stretch starts on came
-  // before that stun: it plays out first, and the stun shows once its clip ends.
-  const stun = latest(history.stuns, t, just);
+  // 3 and 4. Stunned, or knocked back or thrown, which plays as a stun until it arrives. A stunned
+  // unit can't act, so an action on a tick a stun of the stretch starts on came before that stun: it
+  // plays out first, and the stun shows once its clip ends.
+  const stun = latest(history.held, t, just);
   const stunEnd = stun === undefined ? -Infinity : stun.endTick;
   const first = action !== undefined && stun !== undefined && stun.starts.includes(action.tick);
   if (stun !== undefined && lasts(stunEnd, t, just)) {
@@ -241,7 +242,8 @@ function classify(out: Segment, history: UnitHistory, won: number | null, gap: n
     return set(out, 'stun', false, stun.tick, stun.endTick, first ? Math.max(stun.tick, actionEnd) : stun.tick);
   }
 
-  // 4. Acting or moving, whichever started last, or the action if they started on the same tick.
+  // 5. Acting or moving, whichever started last, or the action if they started on the same tick. A
+  // swap plays `move` as a dash does.
   const step = latest(history.steps, t, just);
   const stepEnd = step === undefined ? -Infinity : step.endTick;
   const moving = step !== undefined && lasts(stepEnd, t, just);
@@ -253,10 +255,10 @@ function classify(out: Segment, history: UnitHistory, won: number | null, gap: n
   if (moving) {
     // It shows from its start, or from when an action from then on or a stun that hid it ended.
     const shown = Math.max(step.tick, action !== undefined && action.tick >= step.tick ? actionEnd : -Infinity, stunEnd > step.tick ? stunEnd : -Infinity);
-    return set(out, 'move', step.dash, step.tick, step.endTick, shown);
+    return set(out, 'move', step.dash || step.displace === 'swap', step.tick, step.endTick, shown);
   }
 
-  // 5. Otherwise idle, since the last of these ended.
+  // 6. Otherwise idle, since the last of these ended.
   return set(out, 'idle', false, 0, 0, Math.max(0, actionEnd, stepEnd, stunEnd));
 }
 
@@ -358,7 +360,18 @@ export function fightFacing(playback: Playback, unit: number, target: number | n
 function faceAt(playback: Playback, unit: number, target: number | null, aim: number, line: number, steps: readonly StepRecord[], k: number, t: number): number | null {
   const step = steps[k];
   if (step === undefined) return towards(playback, unit, target, aim, line, t);
-  // Every step and dash goes to another hex.
+  // A knockback or throw keeps the way it faced as it was struck, flung backwards or tumbling.
+  if (step.displace === 'knockback' || step.displace === 'throw') {
+    const kept = faceAt(playback, unit, target, aim, line, steps, k - 1, step.tick);
+    if (t < step.endTick) return kept;
+    // Then it turns back to its target as after any step.
+    const share = (t - step.endTick) / TURN_TICKS;
+    const to = towards(playback, unit, target, aim, line, t);
+    if (kept === null || to === null || share >= 1) return to ?? kept;
+    return turnBetween(kept, to, share);
+  }
+  // Every step, dash and swap goes to another hex, or nearly: one setting off from where it was drawn
+  // part-way to it faces the way it goes.
   const way = facing(step.from, step.to) ?? 0;
   if (t < step.endTick) {
     const share = (t - step.tick) / TURN_TICKS;

@@ -23,6 +23,8 @@ import {
   type CastEvent,
   type CombatEvent,
   type DamageType,
+  type DeathEvent,
+  type DisplaceEvent,
   type GiftEvent,
   type GiftTier,
   type Hex,
@@ -102,11 +104,62 @@ export interface Missile extends Timed {
   readonly lob: boolean;
 }
 
-/** The ribbon of light a charge leaves behind it, fading once it arrives. */
+/**
+ * The ribbon of light a charge leaves behind it, fading once it arrives; or the faint, thinner one
+ * that follows each unit of a swap to its new hex (`swap`), without the charge's dust and glow.
+ */
 export interface Ribbon extends Timed {
   readonly unit: number;
   arrive: number;
   readonly colour: number;
+  readonly swap: boolean;
+}
+
+/**
+ * The dust a knockback kicks up at its unit's feet as it sets off and trails behind it along its
+ * path, fading over EFFECTS.knockback.fade after it arrives (section 5, Knockback).
+ */
+export interface KnockDust extends Timed {
+  readonly unit: number;
+  arrive: number;
+}
+
+/**
+ * A unit thrown in the lob's arc in place of the boulder (section 5, Travel, Throw): from its
+ * `displace` event to its arrival, with the lob's thick trail in the ability's colour.
+ */
+export interface Thrown extends Timed {
+  readonly unit: number;
+  /** The caster who threw it. */
+  readonly source: number;
+  readonly colour: number;
+}
+
+/** Where a thrown unit is drawn above its path at a moment (`thrownInto`). */
+export interface ThrownState {
+  /** How high its feet are above the ground. */
+  lift: number;
+  /** How far it has tumbled, in radians, about the level line across its flight. */
+  tumble: number;
+  /** The way it flies, as an angle about the vertical, as `facing()` gives. */
+  way: number;
+}
+
+/**
+ * An execute (section 5, Execute): a sharp slash in the executing ability's colour across the unit,
+ * from its `death` event with `executedBy`.
+ */
+export interface Slash extends Timed {
+  readonly unit: number;
+  readonly executor: number;
+  readonly colour: number;
+  /** Tilts each slash its own way. */
+  readonly seed: number;
+}
+
+/** A silenced unit's seal of mist over its head, while the silence lasts (section 5, Statuses). */
+export interface Seal extends Timed {
+  readonly unit: number;
 }
 
 /**
@@ -119,9 +172,15 @@ export interface PreyMark extends Timed {
   readonly team: Team;
 }
 
-/** A Hobbit's gold flare at its head as it shrugs off a stun (section 5, Shrugs). */
+/**
+ * A Hobbit's gold flare as it shrugs off a control effect (section 5, Shrugs): at its head for a
+ * stun, silence or taunt, at its feet on the side `source` stood for a knockback or throw.
+ */
 export interface ShrugFlare extends Timed {
   readonly unit: number;
+  /** The unit whose control effect it shrugged off. */
+  readonly source: number;
+  readonly feet: boolean;
   /** Scatters each flare's sparks its own way. */
   readonly seed: number;
 }
@@ -193,6 +252,8 @@ export interface Hit extends Timed {
   readonly lost: number;
   /** What a shield absorbed, which ripples the shell. */
   readonly absorbed: number;
+  /** Whether it pushes its target: not when a knockback moves it on the same tick (section 5, Knockback). */
+  push: boolean;
 }
 
 /** A thin ring under a unit while a buff, slow or reduction lasts. A reduction's darkens the ground. */
@@ -502,6 +563,8 @@ interface CastFx {
   readonly tick: number;
   readonly release: number;
   readonly charge: boolean;
+  /** The lob that flies as a boulder unless its throw's unit flies in its place (section 5, Travel, Throw). */
+  boulder: Missile | null;
   readonly landings: Landing[];
   readonly owned: Owned[];
 }
@@ -539,6 +602,10 @@ export class Effects {
   readonly hornRings: HornRing[] = [];
   readonly preys: PreyMark[] = [];
   readonly shrugFlares: ShrugFlare[] = [];
+  readonly knockDust: KnockDust[] = [];
+  readonly thrown: Thrown[] = [];
+  readonly slashes: Slash[] = [];
+  readonly seals: Seal[] = [];
   /** How many of the fight's events have been read. */
   private read = 0;
   /** Casts with landings still to come. */
@@ -594,6 +661,10 @@ export class Effects {
     this.hornRings,
     this.preys,
     this.shrugFlares,
+    this.knockDust,
+    this.thrown,
+    this.slashes,
+    this.seals,
   ];
 
   // Queries, for the scene to draw a frame. Each writes into what it is given, or returns a number.
@@ -680,6 +751,76 @@ export class Effects {
   }
 
   /**
+   * Whether a unit is being thrown at `time` (section 5, Travel, Throw), and if so, how high its feet
+   * are on the lob's arc, how far it has tumbled and which way it flies. A unit that dies on the way
+   * stays where it died, in the air too, until it breaks up.
+   */
+  thrownInto(out: ThrownState, unit: number, time = this.playback.time): boolean {
+    const { steps, death } = this.playback.history(unit);
+    if (death !== null && time > death) time = death;
+    for (let i = steps.length - 1; i >= 0; i--) {
+      const step = steps[i]!;
+      if (step.tick > time) continue;
+      if (step.displace !== 'throw' || time >= step.endTick) return false;
+      const share = clamp01((time - step.tick) / Math.max(1e-9, step.endTick - step.tick));
+      out.lift = EFFECTS.lob.arc * 4 * share * (1 - share);
+      out.tumble = EFFECTS.throw.tumble * 2 * Math.PI * smooth(share);
+      out.way = Math.atan2(step.to.x - step.from.x, step.to.z - step.from.z);
+      return true;
+    }
+    return false;
+  }
+
+  /**
+   * Whether a caster's own boulder is hidden at `time` (section 5, Travel, Throw): for
+   * EFFECTS.throw.hideBoulder from the release of a throw that flew a unit, as its cast clip would
+   * show the boulder leaving its hand, until the hand tears up another.
+   */
+  boulderHidden(unit: number, time = this.playback.time): boolean {
+    const hide = ticks(EFFECTS.throw.hideBoulder);
+    for (let i = 0; i < this.thrown.length; i++) {
+      const t = this.thrown[i]!;
+      if (t.source === unit && t.start <= time && time < t.start + hide) return true;
+    }
+    return false;
+  }
+
+  /**
+   * How much of an executed unit's draining chunk is left at `time` (section 5, Execute): all of what
+   * its bar last showed, held, then draining, as a hit's chunk does; −1 when it isn't showing one, so
+   * its label goes as any dead unit's does.
+   */
+  executeDrain(unit: number, time = this.playback.time): number {
+    for (let i = 0; i < this.slashes.length; i++) {
+      const slash = this.slashes[i]!;
+      if (slash.unit !== unit) continue;
+      const age = time - slash.start;
+      const { hold, seconds } = EFFECTS.drain;
+      if (age < 0 || age >= ticks(hold + seconds)) return -1;
+      return age < ticks(hold) ? 1 : 1 - clamp01((age - ticks(hold)) / ticks(seconds));
+    }
+    return -1;
+  }
+
+  /**
+   * The unit that taunts `unit`, while `combat.state` gives it one and both are alive (section 5,
+   * Statuses, Taunt): its line ends as the taunt does, early or not, and moves with a newer taunt.
+   */
+  taunterOf(unit: number): number | null {
+    const units = this.playback.combat.state.units;
+    const state = units[unit];
+    if (state === undefined || !state.alive || state.taunter === null) return null;
+    return units[state.taunter]?.alive === true ? state.taunter : null;
+  }
+
+  /** How strongly a taunt's line pulses at `time`, from 1 − EFFECTS.taunt.pulse to 1; steady under reduced motion. */
+  tauntPulse(time = this.playback.time): number {
+    if (this.still) return 1;
+    const { pulse, rate } = EFFECTS.taunt;
+    return 1 - pulse * (0.5 + 0.5 * Math.cos((time / T) * rate * 2 * Math.PI));
+  }
+
+  /**
    * How many shrugs a Hobbit's stout heart has left at `time` (section 4, Overlay): what it has now,
    * in `combat.state`, and the shrugs it spent after `time`.
    */
@@ -723,7 +864,7 @@ export class Effects {
       if (!this.still) out.squash = Math.max(out.squash, kick(age, squashTicks, 0.25));
       if (h.absorbed > 0) out.ripple = Math.max(out.ripple, kick(age, rippleTicks, 0.1));
       const push = kick(age, pushTicks, 0.18);
-      if (push <= 0 || h.source === unit) continue;
+      if (push <= 0 || h.source === unit || !h.push) continue;
       // Away from where the source stood as it struck, from where the unit stood then.
       const self = this.playback.positionInto(at, unit, h.start);
       const source = this.playback.positionInto(other, h.source, h.start);
@@ -944,13 +1085,13 @@ export class Effects {
       case 'dash': {
         // A Rider's flank charge leaves a ribbon in the Rider trait's colour, and dust (section 5, The flank charge).
         if (e.kind === 'flank') {
-          if (e.arriveTick > e.departTick) this.ribbons.push({ start: e.departTick, end: e.arriveTick + ticks(EFFECTS.ribbon.fade), arrive: e.arriveTick, unit: e.unit, colour: EFFECTS.flank.colour });
+          if (e.arriveTick > e.departTick) this.ribbons.push({ start: e.departTick, end: e.arriveTick + ticks(EFFECTS.ribbon.fade), arrive: e.arriveTick, unit: e.unit, colour: EFFECTS.flank.colour, swap: false });
           break;
         }
         // A charge's ribbon, from its cast.
         const cast = this.casting[e.unit];
         if (cast?.charge === true && cast.tick === e.tick) {
-          const ribbon: Ribbon = { start: e.departTick, end: e.arriveTick + ticks(EFFECTS.ribbon.fade), arrive: e.arriveTick, unit: e.unit, colour: cast.look.colour };
+          const ribbon: Ribbon = { start: e.departTick, end: e.arriveTick + ticks(EFFECTS.ribbon.fade), arrive: e.arriveTick, unit: e.unit, colour: cast.look.colour, swap: false };
           this.ribbons.push(ribbon);
           cast.owned.push({ effect: ribbon, needs: e.departTick, comes: e.departTick });
         }
@@ -959,7 +1100,7 @@ export class Effects {
       case 'damage': {
         const { hit, drain, shield } = EFFECTS;
         const lasts = ticks(Math.max(hit.pushSeconds, hit.squashSeconds, drain.hold + drain.seconds, shield.ripple));
-        this.hits.push({ start: e.tick, end: e.tick + lasts, target: e.target, source: e.source, lost: e.amount - e.absorbed, absorbed: e.absorbed });
+        this.hits.push({ start: e.tick, end: e.tick + lasts, target: e.target, source: e.source, lost: e.amount - e.absorbed, absorbed: e.absorbed, push: true });
         if (e.kind === 'ability') this.reach(e.source, e.target, e.tick, e.damageType);
         else if (e.kind === 'attack') this.shotLands(e.source, e.target, e.tick);
         // Trait damage is a flank charge's, which lands with an impact's sparks.
@@ -993,15 +1134,26 @@ export class Effects {
           this.statusRing(e.target, 'slow', EFFECTS.rings.slow, e.tick, e.expiresTick);
         } else if (e.status === 'reduce' && e.expiresTick !== null) {
           this.statusRing(e.target, 'reduce', EFFECTS.rings.reduce, e.tick, e.expiresTick);
+        } else if (e.status === 'silence') {
+          // A silence that comes while one lasts extends it.
+          const end = e.expiresTick ?? Infinity;
+          const seal = this.seals.find((s) => s.unit === e.target && s.end > e.tick);
+          if (seal === undefined) this.seals.push({ start: e.tick, end, unit: e.target });
+          else seal.end = Math.max(seal.end, end);
         }
+        break;
+      case 'displace':
+        this.displace(e);
         break;
       case 'interrupt':
         this.interrupt(e);
         break;
-      case 'shrug':
+      case 'shrug': {
         (this.shrugTicks[e.unit] ??= []).push(e.tick);
-        this.shrugFlares.push({ start: e.tick, end: e.tick + ticks(EFFECTS.shrug.seconds), unit: e.unit, seed: this.bursted++ });
+        const feet = e.status === 'knockback' || e.status === 'throw';
+        this.shrugFlares.push({ start: e.tick, end: e.tick + ticks(EFFECTS.shrug.seconds), unit: e.unit, source: e.source, feet, seed: this.bursted++ });
         break;
+      }
       case 'prey':
         // A new prey takes the mark from the team's last.
         for (const prey of this.preys) if (prey.team === e.team) prey.end = Math.min(prey.end, Math.max(prey.start, e.tick));
@@ -1011,8 +1163,11 @@ export class Effects {
         const cast = this.casting[e.unit];
         if (cast !== undefined) this.cancel(cast, e.tick);
         this.endStatuses(e.unit, e.tick);
-        // A Rider dying on its flank charge stops there.
+        // A Rider dying on its flank charge stops there, and a unit knocked back or thrown where it died.
         this.stopRibbons(e.unit, e.tick);
+        for (const dust of this.knockDust) if (dust.unit === e.unit && dust.arrive > e.tick) dust.arrive = Math.max(dust.start, e.tick);
+        for (const thrown of this.thrown) if (thrown.unit === e.unit) cut(thrown, e.tick);
+        if (e.executedBy !== null) this.execute(e);
         for (const prey of this.preys) if (prey.unit === e.unit) prey.end = Math.min(prey.end, Math.max(prey.start, e.tick));
         break;
       }
@@ -1091,6 +1246,55 @@ export class Effects {
   private endStatuses(unit: number, tick: number): void {
     const shrink = ticks(EFFECTS.rings.grow);
     for (const ring of this.statusRings) if (ring.unit === unit) ring.end = Math.max(ring.start, Math.min(ring.end, tick + shrink));
+    const fade = ticks(EFFECTS.silence.grow);
+    for (const seal of this.seals) if (seal.unit === unit) seal.end = Math.max(seal.start, Math.min(seal.end, tick + fade));
+  }
+
+  /**
+   * An ability moved a unit (section 5, Displacement): a knockback's dust, a swap's faint ribbon, or
+   * for a throw, the unit flying in place of the boulder, whose lob is cut before it leaves. Its hit's
+   * push on the same tick is skipped for a knockback, which already moves it.
+   */
+  private displace(e: DisplaceEvent): void {
+    switch (e.kind) {
+      case 'knockback': {
+        for (const h of this.hits) if (h.target === e.unit && h.start === e.tick) h.push = false;
+        this.knockDust.push({ start: e.tick, end: e.arriveTick + ticks(EFFECTS.knockback.fade), unit: e.unit, arrive: e.arriveTick });
+        break;
+      }
+      case 'swap': {
+        const colour = this.lookOf(e.source).colour;
+        this.ribbons.push({ start: e.tick, end: e.arriveTick + ticks(EFFECTS.ribbon.fade), arrive: e.arriveTick, unit: e.unit, colour, swap: true });
+        break;
+      }
+      case 'throw': {
+        const cast = this.casting[e.source];
+        if (cast?.boulder != null) cut(cast.boulder, e.tick);
+        this.thrown.push({ start: e.tick, end: e.arriveTick, unit: e.unit, source: e.source, colour: (cast?.look ?? this.lookOf(e.source)).colour });
+        break;
+      }
+    }
+  }
+
+  /**
+   * A unit executed (section 5, Execute): a slash across it in the executing ability's colour, a
+   * burst of dark-red sparks, and a big moment's hit-stop on the executor and the unit, without the
+   * shake. Its label's draining chunk is `executeDrain`.
+   */
+  private execute(e: DeathEvent): void {
+    const executor = e.executedBy!;
+    const { execute } = EFFECTS;
+    this.slashes.push({ start: e.tick, end: e.tick + ticks(execute.seconds), unit: e.unit, executor, colour: this.lookOf(executor).colour, seed: this.bursted });
+    this.bursts.push({ start: e.tick, end: e.tick + ticks(execute.sparkSeconds), unit: e.unit, x: 0, y: 0, z: 0, colour: execute.sparks, count: execute.count, speed: execute.speed, seed: this.bursted++, heart: false });
+    this.hitStops.push({ start: e.tick, end: e.tick + 2 * HIT_STOP_TICKS, units: [executor, e.unit] });
+  }
+
+  /** The look of a unit's ability, from what it is. */
+  private lookOf(unit: number): AbilityLook {
+    const unitId = this.playback.combat.state.units[unit]?.unitId;
+    if (unitId === undefined) return EFFECTS.abilityDefault.physical;
+    const ability = abilityOf(unitId);
+    return abilityLook(ability?.name ?? '', damageTypeOf(ability));
   }
 
   /** A ring under a unit, or the one it has of that kind lasting longer. */
@@ -1114,6 +1318,7 @@ export class Effects {
       tick: e.tick,
       release: e.releaseTick,
       charge: e.aims.some((aim) => aim.delivery === 'charge'),
+      boulder: null,
       landings: [],
       owned: [],
     };
@@ -1163,7 +1368,9 @@ export class Effects {
       } else if (aim.delivery === 'lob' && aim.hexes.length > 0) {
         const centre = hexToWorld(aim.centre ?? aim.hexes[0]!.hex);
         const land = aim.hexes[0]!.landTick;
-        own(this.missiles, { start: e.releaseTick, end: land, kind: look.projectile ?? 'fireball', colour: look.colour, from: e.unit, to: null, toX: centre.x, toZ: centre.z, lob: true }, e.releaseTick, land);
+        const lob: Missile = { start: e.releaseTick, end: land, kind: look.projectile ?? 'fireball', colour: look.colour, from: e.unit, to: null, toX: centre.x, toZ: centre.z, lob: true };
+        own(this.missiles, lob, e.releaseTick, land);
+        if (e.aims.some((a) => a.delivery === 'throw')) cast.boulder = lob;
         const { scorch } = EFFECTS;
         own(this.scorches, { start: land, end: land + ticks(scorch.seconds), x: centre.x, z: centre.z }, e.releaseTick, land);
       }

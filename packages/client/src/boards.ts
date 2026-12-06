@@ -93,6 +93,19 @@ export const PRESETS = {
     placed('eomer', 4, 2),
     placed('legolas', 3, 0),
   ],
+  /**
+   * Slice A2's seven: Boromir's taunt, Théoden's and Sauron's knockbacks, Treebeard's throw, Sam's
+   * swap, the Ringwraith's silence and Grishnákh's execute.
+   */
+  control: [
+    placed('boromir', 2, 3),
+    placed('treebeard', 3, 3),
+    placed('theoden', 4, 3),
+    placed('sam', 2, 2),
+    placed('sauron', 4, 2),
+    placed('grishnakh', 1, 1),
+    placed('ringwraith', 5, 1),
+  ],
   traits: [
     placed('khamul', 2, 3),
     placed('eomer', 3, 3),
