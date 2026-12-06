@@ -98,7 +98,8 @@ packages/sim/
       rules.ts        combat numbers not tied to a unit or trait (timing, mana, limits, ability scaling)
       templates.ts    stat templates
       traits.ts       trait definitions and numbers
-      units.ts        unit definitions and abilities
+      units.ts        the units gathered in the order of section 7.1, with the summons
+      units/          unit definitions and abilities, a file for each origin, and build.ts, the building blocks they are written with
       monsters.ts     PvE monsters and their abilities (section 7.6)
       items.ts        item components, combined items and their numbers
       gifts.ts        Gifts of Lothlórien and their numbers
@@ -115,7 +116,8 @@ packages/sim/
       movement.ts
       damage.ts
       statuses.ts     stuns, slows, buffs, reductions and shields on one unit
-      abilities.ts    ability executor (selectors and effects)
+      abilities.ts    ability selectors and the geometry behind them
+      cast.ts         a cast as it is set up at the cast tick: locks, landing ticks, aims and the hexes it claims (section 10.6)
       traits.ts       trait hooks
       items.ts        item stats and the items a unit holds
       events.ts       event types
