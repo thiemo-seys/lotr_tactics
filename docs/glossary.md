@@ -362,6 +362,7 @@ Each of these words has more than one meaning, so the docs always say it as the 
 | **origin** | Bare *origin* is a race or faction trait. A web page's is its **web origin**, sent in the **`Origin` header**. |
 | **unit, id** | A **unit id** names a unit's definition, such as `gimli`. An **owned unit** is one a player has, with its own numeric id. A unit in a fight has a **fight id**. Where it matters, say whether summons and monsters count. |
 | **unit card, shop card** | A **unit card** is a unit's own card, its tooltip. A tile in the shop's slots is a **shop card**, never a unit card. |
+| **record** | A **match record** plays a match again (`server-spec.md` 13); in `server-spec.md` section 13, *record* alone means one. A Gift's **record** is what it has given so far (`game-spec.md` 9.10), its **Gift record** where that isn't clear. A **round record** is what the server sends of a round's fights (`RoundRecord`). |
 | **fight, combat** | **Fight** in prose. *Combat* only in code names and the phrase *combat start*. |
 
 These stay as they are, since the context always tells them apart: **copy** (a unit a player owns at any star level, or a unit's worth of the pool, so a 2★ unit is 3 copies), **lock** (the shop lock, or an ability step fixing what it will reach at the cast), **roll** (a shop roll, or a roll against a chance), **draw** (a fight's outcome, or a random draw), **Health** and **HP** (a unit's and a player's), and **invisible** (only the One Ring's untargetability) and **untargetable** (everything else).

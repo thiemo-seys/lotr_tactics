@@ -267,6 +267,7 @@ interface SeatView {
 - A dropped connection counts as a disconnect (section 5.2).
 - **Chosen seeds:** started with `--chosen-seeds`, the server lets `create` choose the game's seed, so a game's start (its shops, Councils and PvE rounds, and the bots) can be played again, for development and the playtester. The person's own actions still make each game its own. `pnpm dev` starts the server with it; for a built server, `pnpm --filter @lotr-tactics/server start --chosen-seeds`. It is off otherwise, since the seed is hidden information (section 2): a `create` with a seed is refused with "This server doesn't take chosen seeds." The seed is still never sent to clients.
 - `POST /report` takes the pages' error reports (section 13.3). Every other path takes only `GET` and `HEAD`, and another method gets 405.
+- A request's path is read without throwing: a target that isn't a URL path, such as `//[`, which Node lets through, is a path the server doesn't know, so it gets 404 (or 405), and a WebSocket upgrade to it is dropped.
 - Logs go to standard output, one line of JSON each (section 13.2).
 - SIGINT and SIGTERM close the server, which ends every game.
 - **Deployment:** the `Dockerfile` builds the client and runs the server from its source with `tsx`, as the `node` user, on `PORT`. `compose.yaml` runs it behind Caddy (`Caddyfile`), which serves HTTPS for the domain in `DOMAIN`, redirects HTTP, passes `/ws` through with its `Host` header, compresses text and `.glb` models, caches the hashed files in `/assets/` for a year, and sends `Strict-Transport-Security` for a year, not preloaded and not for subdomains. `compose.yaml` passes `ALLOWED_ORIGINS` from `.env` to the game server. Only Caddy's ports 80 and 443 are open on the machine. The steps are in `README.md`. Docker keeps the game's logs in files of 20 MB, the last 5.
@@ -346,14 +347,17 @@ The play page (`game-spec.md` section 12) talks to a `Connection`. The connectio
 - Every response has the security headers. An upgrade from the page's own web origin, an allowed one or a program without an `Origin` header opens; one from another web origin or `null` gets 403.
 - The web origin decision: matching `Host` headers with and without default ports, case, IPv6, other sites and ports, `null`, malformed `Host` headers, `ALLOWED_ORIGINS` and its malformed entries.
 - Connections are logged opening and closing as lines of JSON, without addresses.
+- A request whose target isn't a URL path is answered, and the server goes on serving.
 - `POST /report` logs a page's report, adds the server's own for an online lobby and sends nothing back, and turns away what isn't a JSON object, reports that are too large, and reports past the limit.
+- The report limit logs how many reports a window turned away when the window ends, even if no report comes after, and once.
 
 **Records and reports**
-- A match keeps every input it acted on, with its time, and none it refused; its record plays it again to the same fingerprint and the same record, through a whole game too, and its first inputs to where it was then.
+- A match keeps every input it acted on, with its time, and none it refused; its match record plays it again to the same fingerprint and the same record, through a whole game too, and its first inputs to where it was then.
 - A game the bots finish keeps a `step` input for each step, the same however the updates spread them; it plays again to the same end, and part of it to where it was then, and `match-finished` is logged once. A lobby everyone left closes without it.
 - Lobbies log lobbies opening and closing, matches starting with their seed and finishing, and refused messages.
-- An error in a match is logged with a report whose failing input is the one it was handling, and closes the lobby; the record plays again to just before it, and the failing input throws again.
-- A page's report carries the lobby, the seat, where the game was, the page's own error with no failing input, and no record.
+- An error in a match is logged with a report whose failing input is the one it was handling, and closes the lobby; the match record plays again to just before it, and the failing input throws again.
+- An error as a person leaves a game is logged with its report and closes the lobby, and everyone, the leaver too, gets `left` with the reason.
+- A page's report carries the lobby, the seat, where the game was, the page's own error with no failing input, and no match record.
 
 **Client**
 - A game against bots, started with the messages Play against bots sends, puts the person in seat 0 with bots in the other 7 and reaches its end.
@@ -363,9 +367,9 @@ The play page (`game-spec.md` section 12) talks to a `Connection`. The connectio
 
 ## 13. Logs and error reports
 
-A bug in a game, with other people or against bots, can be reproduced from a report: the match runner keeps a record of everything that moved the game on, a report carries it with the error, and a script plays it again. Every game runs on the server, so the server's own report is the one with the record; a page's report says where the person was and what they saw, and the server adds its report to it in the log.
+A bug in a game, with other people or against bots, can be reproduced from a report: the match runner keeps a match record of everything that moved the game on, a report carries it with the error, and a script plays it again. In this section, *record* alone means a match record. Every game runs on the server, so the server's own report is the one with the record; a page's report says where the person was and what they saw, and the server adds its report to it in the log.
 
-Two smaller tools from section 9 and `viewer-spec.md` section 6 do part of this: a fight link plays one fight again in the fight viewer, and a chosen seed (`play.html#bots&seed=7` on a server started with `--chosen-seeds`) plays a game's start again, its shops, Councils, PvE rounds and bots, but not the person's actions. A record plays the whole game, the person's actions included.
+Two smaller tools from section 9 and `viewer-spec.md` section 6 do part of this: a fight link plays one fight again in the fight viewer, and a chosen seed (`play.html#bots&seed=7` on a server started with `--chosen-seeds`) plays a game's start again, its shops, Councils, PvE rounds and bots, but not the person's actions. A match record plays the whole game, the person's actions included.
 
 ### 13.1 Match records
 
@@ -395,10 +399,10 @@ Two smaller tools from section 9 and `viewer-spec.md` section 6 do part of this:
 | `error` | error | `where` (`update`, `disconnect` or `message:<type>`), `lobby`, `error` (`name`, `message`, `stack`), `report`: the game report, with its record |
 | `client-report` | error | `report`, the page's report as it came; `server`, the server's own report on the lobby's game for an online report whose lobby is still open, or null |
 | `report-refused` | warn | `reason`: `too large` or `not a JSON object` |
-| `reports-turned-away` | warn | `count` turned away by the limit in the last window, and its `seconds` |
+| `reports-turned-away` | warn | `count` the limit turned away in a window, and the window's `seconds`: logged once, when the window ends (section 13.3) |
 | `crash` | error | `error`: something thrown outside any lobby's handling, logged before the process stops |
 
-- **An error in a match:** `Lobbies` catches anything thrown while it handles a message, a disconnect or a lobby's timers. It logs `error` with a report on the lobby's game, then closes the lobby, whose game can't be trusted to go on: everyone connected gets `left` with the reason "Something went wrong with this game, and it has ended.", and the lobby is logged closed with reason `error`. Other lobbies play on. A message that throws outside a lobby is refused with "Something went wrong on the server."
+- **An error in a match:** `Lobbies` catches anything thrown while it handles a message, a disconnect or a lobby's timers. It logs `error` with a report on the lobby's game, then closes the lobby, whose game can't be trusted to go on: everyone connected gets `left` with the reason "Something went wrong with this game, and it has ended.", and the lobby is logged closed with reason `error`. A person whose `leave` threw is told too, though they were already out of the lobby. Other lobbies play on. A message that throws outside a lobby is refused with "Something went wrong on the server."
 - Logs hold seeds, so they stay with whoever runs the server.
 
 ### 13.3 Error reports
@@ -426,7 +430,7 @@ interface GameReport {
 - **From the pages** (`game-spec.md` section 12, Errors, and `viewer-spec.md` section 6): a page's report adds `page` (its URL, the browser, its size and the time) and `known`, what else the page knew. It logs it to the console and sends it with `POST /report`.
 - **`POST /report`:**
   - The body is the report as JSON, at most 256 KB *(placeholder)*. A larger one gets 413, anything but a JSON object 400, and another method 405.
-  - At most 30 reports in 60 seconds *(placeholders)* are taken, from everyone together, since behind Caddy every request comes from the same address; the rest get 429, and are counted in the log once the window ends.
+  - At most 30 reports in 60 seconds *(placeholders)* are taken, from everyone together, since behind Caddy every request comes from the same address; the rest get 429. The first turned away in a window sets a timer for the window's end, which logs `reports-turned-away` with how many the window turned away, so a flood that stops is logged too. A report that comes after the window's end, before the timer has run, logs it instead, and the timer then logs nothing. Each window that turned any away is logged once.
   - A report taken is logged as `client-report` and gets 204, with nothing in the body. For a `game` report whose lobby is still open, the log adds the server's own report on its game, with its record, as it is when the page's report arrives. That report has the seed, so it goes only to the log, never back to the page.
   - The protocol over the WebSocket is unchanged: reports go over plain HTTP.
 - `pnpm dev` passes `/report` on to the game server, as it does `/ws`.

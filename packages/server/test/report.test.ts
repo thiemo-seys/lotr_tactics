@@ -232,6 +232,33 @@ describe('errors in a match', () => {
     expect(again.error?.message).toBe('A bot tripped.');
   });
 
+  it('in a leave are logged with a report, close the lobby, and tell everyone, the leaver too', () => {
+    const host = new FakeHost();
+    const logs: LogEntry[] = [];
+    const lobbies = new Lobbies(host, { seed: () => 6, log: (entry) => logs.push(JSON.parse(JSON.stringify(entry)) as LogEntry), version: '9.9.9' });
+    const frodo = new FakeClient(1);
+    const sam = new FakeClient(2);
+    lobbies.receive(frodo, JSON.stringify({ type: 'create', name: 'Frodo' }));
+    const code = last(frodo.inbox, 'joined')!.code;
+    lobbies.receive(sam, JSON.stringify({ type: 'join', code, name: 'Sam' }));
+    lobbies.receive(frodo, JSON.stringify({ type: 'start' }));
+    vi.spyOn(Match.prototype, 'leave').mockImplementation(() => {
+      throw new Error('The leave tripped.');
+    });
+    lobbies.receive(sam, JSON.stringify({ type: 'leave' }));
+
+    const entry = logs.find((e) => e.event === 'error')!;
+    expect(entry).toMatchObject({ level: 'error', where: 'message:leave', lobby: code, error: { message: 'The leave tripped.' } });
+    expect(entry.report).toMatchObject({ source: 'server', lobby: code, error: { message: 'The leave tripped.' } });
+    expect((entry.report as GameReport).match!.inputs[0]!.kind).toBe('start');
+    expect(logs.at(-1)).toEqual({ level: 'info', event: 'lobby-closed', lobby: code, reason: 'error' });
+    expect(lobbies.count).toBe(0);
+    for (const client of [frodo, sam]) {
+      expect(last(client.inbox, 'left')).toEqual({ type: 'left', reason: BROKEN_GAME });
+      expect(client.inbox.some((m) => m.type === 'refused')).toBe(false);
+    }
+  });
+
   it('are logged without a report, and refused, when there is no lobby', () => {
     const logs: LogEntry[] = [];
     const lobbies = new Lobbies(new FakeHost(), { log: (entry) => logs.push(entry) });
