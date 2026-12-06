@@ -221,6 +221,8 @@ export class ReportLimit {
   private taken = 0;
   private turnedAway = 0;
   private cancel: (() => void) | null = null;
+  /** The lobbies whose game's record has gone with a report this window. */
+  private readonly recorded = new Set<string>();
 
   constructor(
     private readonly log: Logger,
@@ -237,12 +239,24 @@ export class ReportLimit {
       this.flush();
       this.windowStart = now;
       this.taken = 0;
+      this.recorded.clear();
     }
     if (this.taken >= SERVER.reportsPerWindow) {
       if (this.turnedAway++ === 0) this.cancel = this.clock.later(this.windowStart + SERVER.reportSeconds * 1000 - now, () => this.flush());
       return false;
     }
     this.taken++;
+    return true;
+  }
+
+  /**
+   * Whether the server's own report on a lobby's game, with its record, may go with a report taken
+   * now: once for each lobby in a window, so reports naming an open lobby can't fill the log with it.
+   */
+  mayRecord(lobby: string): boolean {
+    const code = lobby.trim().toUpperCase();
+    if (this.recorded.has(code)) return false;
+    this.recorded.add(code);
     return true;
   }
 
@@ -263,7 +277,7 @@ export class ReportLimit {
 
 /**
  * `POST /report`: a page's error report (section 13.3). It is logged, with the server's own report
- * on the game when it names an online lobby that is still open. The server's report has the seed,
+ * on the game when it names an online lobby that is still open, once for each lobby in a window. The server's report has the seed,
  * so it goes only to the log, never back to the page.
  */
 function receiveReport(request: IncomingMessage, response: ServerResponse, lobbies: Lobbies, limit: ReportLimit, log: Logger): void {
@@ -308,7 +322,7 @@ function receiveReport(request: IncomingMessage, response: ServerResponse, lobbi
     const inGame = report.source === 'game' && typeof report.lobby === 'string';
     let server = null;
     try {
-      server = inGame ? lobbies.report(report.lobby as string) : null;
+      server = inGame && limit.mayRecord(report.lobby as string) ? lobbies.report(report.lobby as string) : null;
     } catch {
       // A game too broken to report on: the page's report is logged on its own.
     }

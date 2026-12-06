@@ -338,6 +338,37 @@ describe('errors in a match', () => {
     expect(last(sam.inbox, 'refused')).toEqual({ type: 'refused', request: 'join', reason: 'Something went wrong on the server.' });
   });
 
+  it('in one lobby end only that lobby, and the others play on', () => {
+    const host = new FakeHost();
+    const logs: LogEntry[] = [];
+    const lobbies = new Lobbies(host, { seed: () => 6, log: (entry) => logs.push(JSON.parse(JSON.stringify(entry)) as LogEntry), version: '9.9.9' });
+    const frodo = new FakeClient(1);
+    const sam = new FakeClient(2);
+    for (const client of [frodo, sam]) {
+      lobbies.receive(client, JSON.stringify({ type: 'create', name: 'Hobbit' }));
+      lobbies.receive(client, JSON.stringify({ type: 'start' }));
+    }
+    const broken = last(frodo.inbox, 'joined')!.code;
+    const fine = last(sam.inbox, 'joined')!.code;
+    expect(broken).not.toBe(fine);
+    const update = Lobby.prototype.update;
+    const updated: string[] = [];
+    vi.spyOn(Lobby.prototype, 'update').mockImplementation(function (this: Lobby, deadline: number) {
+      updated.push(this.code);
+      if (this.code === broken) throw new Error('One lobby tripped.');
+      return update.call(this, deadline);
+    });
+    lobbies.update();
+    lobbies.update();
+
+    expect(logs.filter((e) => e.event === 'error')).toEqual([expect.objectContaining({ where: 'update', lobby: broken })]);
+    expect(lobbies.count).toBe(1);
+    expect(updated.filter((code) => code === broken)).toHaveLength(1);
+    expect(updated.filter((code) => code === fine)).toHaveLength(2);
+    expect(last(frodo.inbox, 'left')).toEqual({ type: 'left', reason: BROKEN_GAME });
+    expect(sam.inbox.some((m) => m.type === 'left')).toBe(false);
+  });
+
   it('are logged without a report, and refused, when there is no lobby', () => {
     const logs: LogEntry[] = [];
     const lobbies = new Lobbies(new FakeHost(), { log: (entry) => logs.push(entry) });

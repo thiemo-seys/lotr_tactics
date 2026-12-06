@@ -71,8 +71,9 @@ export function matchReport(match: Match, info: { readonly version: string; read
 }
 
 /**
- * A short hash of everything a game's state shows: the round, every player in full, the Council,
- * the One Ring, the Rings of Power left and the pool. Two games that played the same way have the same.
+ * A short hash of everything a game's state shows: the stage, the round and its type, the phase and
+ * the turn, every player in full, the Council, the One Ring, the Rings of Power left and the pool.
+ * Two games that played the same way have the same.
  */
 export function fingerprint(state: GameState): string {
   const view = matchView(state, 0, { kind: 'over', ms: null }, []);
