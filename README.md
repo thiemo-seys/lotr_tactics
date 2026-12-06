@@ -4,7 +4,7 @@ A browser-based, 8-player auto battler in the style of Teamfight Tactics, with c
 
 ## Status
 
-Playable: whole games on the game server, against 7 bots or in lobbies of up to 8 people with bots in the empty seats. Numbers are placeholders until balancing.
+Playable: whole games on the game server, against 7 bots or in lobbies of up to 8 people with bots in the empty seats. Numbers are placeholders until balancing. [`docs/status.md`](docs/status.md) lists what is built and what is still open.
 
 ## Docs
 
@@ -13,6 +13,7 @@ Playable: whole games on the game server, against 7 bots or in lobbies of up to 
 - [`docs/viewer-spec.md`](docs/viewer-spec.md): spec for the fight viewer and how the game looks.
 - [`docs/game-spec.md`](docs/game-spec.md): implementation spec for the game around the fights: shop, economy, rounds, bots and the play page.
 - [`docs/server-spec.md`](docs/server-spec.md): spec for online play: lobbies, the match runner, the protocol and the server.
+- [`docs/status.md`](docs/status.md): what is built, where each part is specified and its main files.
 - [`docs/glossary.md`](docs/glossary.md): the terms the design doc and the specs use, each with one meaning.
 - [`docs/animation-plan.md`](docs/animation-plan.md): the plan for rigging and animating the units, and where it has got to.
 - [`docs/roster-plan.md`](docs/roster-plan.md): the plan for growing the roster to 45 units and 18 traits, and where it has got to.

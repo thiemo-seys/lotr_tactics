@@ -102,7 +102,7 @@ You make the game look like Middle-earth in low-poly 3D (`docs/design.md` sectio
 ## Docs
 
 - Visual rules that later work has to follow go into `viewer-spec.md` sections 3 and 4: how team, role and origin show, the budgets, the palette, and the model conventions above.
-- When a model or rig changes what the docs say, update `viewer-spec.md` section 4, `art/README.md` and `docs/animation-plan.md` in the same change.
+- When a model or rig changes what the docs say, update `viewer-spec.md` section 4, `art/README.md` and `docs/animation-plan.md` and `docs/status.md` in the same change.
 - A change someone would notice in the game, such as a new or changed model, clip or effect, adds its line under the unreleased version in `CHANGELOG.md` (its Art and animation area), in the same change (`CLAUDE.md`, Conventions).
 
 ## Report
