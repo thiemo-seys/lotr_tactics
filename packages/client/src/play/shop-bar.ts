@@ -1,5 +1,5 @@
-// The shop bar while planning and while the fights play (docs/game-spec.md section 12): Buy XP, Reroll and Lock, the shop's
-// unit cards with their portraits, and the person's Smith's Tongs, items and the One Ring to drag onto units. Ready is on the timer
+// The shop bar while planning and while the fights play (docs/game-spec.md section 12): Buy XP, Reroll and Lock, the shop
+// cards with their portraits, and the person's Smith's Tongs, items and the One Ring to drag onto units. Ready is on the timer
 // above the bar, which this draws too, since it changes with the same state. While a unit that
 // can be sold is dragged, the bar is framed in gold and offers the sale with its price; dropping the
 // unit on the bar sells it. Buying with the bench full says so over the bench.
@@ -166,7 +166,7 @@ export class ShopBar {
 }
 
 /**
- * A unit card for the shop: the unit's portrait on a burst of its cost colour, framed in that colour,
+ * A shop card: the unit's portrait on a burst of its cost colour, framed in that colour,
  * with its cost on a gem, its name, its traits on a stitched strip below and the copies owned. If it
  * can't be bought, the reason takes the strip's place, unless only the bench is full: that card looks
  * as usual, and a click says so over the bench. A unit the person already has on the bench or the

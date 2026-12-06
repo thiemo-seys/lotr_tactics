@@ -39,7 +39,7 @@ packages/client/
     music/         the play page's music as scores, rendered with FluidSynth by `pnpm music` (`game-spec.md` section 12, Sound)
     sound-study/   the ability-sound study, which chose each unit's take, and levels.mjs, which measures the takes' loudness for ability-levels.ts
   public/models/   one .glb per unit and star level (<id>, <id>-2, <id>-3), built from art/ and committed, which both pages load
-  public/portraits/  one .webp portrait per unit, rendered by art/portraits/ and committed, which the shop's unit cards show
+  public/portraits/  one .webp portrait per unit, rendered by art/portraits/ and committed, which the shop cards show
   public/items/    one .svg per item, and one per Corruption tier for the One Ring, written by art/items/ and committed, which the item chips show
   public/arenas/   one .glb per arena, built from art/arenas/ and committed (section 3, Arena)
   public/music/    the play page's music tracks, rendered from art/music/; the page plays them only if they are there
@@ -121,7 +121,7 @@ packages/client/
       sound-panel.ts the play page's sound button and its panel: mute, the music and effects volumes, and the battle music
     play/          the play page's parts
       hud-bar.ts      the HUD
-      shop-bar.ts     Buy XP, Reroll and Lock, the shop's unit cards with their portraits, the items, Ready on the timer, and selling
+      shop-bar.ts     Buy XP, Reroll and Lock, the shop cards with their portraits, the items, Ready on the timer, and selling
       side-panels.ts  the trait tracker, and the players list with the person's Gifts
       viewing-bar.ts  the bar over another player's board, and the way back to the person's own
       panels.ts       the Council, the Gift offer, the end, and the fight's banner
@@ -242,7 +242,7 @@ Each unit, monster and summon gets its own model in the **Faceted** art style, c
 
 ### Portraits
 
-The shop's unit cards (`game-spec.md` section 12) and the units' own cards (Unit cards, below) show each unit's head and shoulders, rendered from its 1★ model.
+The shop cards (`game-spec.md` section 12) and the unit cards (Unit cards, below) show each unit's head and shoulders, rendered from its 1★ model.
 
 - **Rendering:** `pnpm portraits [id ...]` (`art/portraits/portraits.mjs`) serves the client with Vite and opens `art/portraits/` in headless Chromium with the Playwright installed on the machine, as `art/board.mjs` does. That page loads the models with the client's own `models.ts`, so a portrait has the unit's livery and trim, draws a rigged model in its rest pose, as built, so a portrait doesn't change when a clip does, turns it 0.45 radians to its left, and frames it from its bones: centred just below the base of its `head` bone and 2.7 times as tall as its torso, from its `hips` to its `head`, so a rider, a tall figure and one that crouches show at the same size *(placeholders)*. A model without those bones is framed by its height. `art/portraits/framing.ts` moves or zooms the frame for the models it suits badly, such as Orcs that hunch. Warm key and rim lights, as in the arena, and a clear background, since the card draws its own.
 - **Files:** one 384×384 WebP per unit, `public/portraits/<id>.webp`, about 10 kB each, committed like the models. Render them again after a unit's 1★ model or its livery changes. `public/portraits/` is listed when the client is built, as `public/models/` is, so a missing portrait is never requested: that unit's card shows its origin's icon instead.

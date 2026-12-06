@@ -299,6 +299,7 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Supported phone | One of the phones the play page must fit and play on, listed with their sizes and how to check them: the best-selling phones of the last two years and the older ones still among the most used. | `game-spec.md` 12 |
 | Touch device | A device whose main pointer can't hover and is coarse, such as a phone or a tablet without a trackpad: the play page hides its keys, offers Full screen and starts the 30 fps cap on. A laptop with a touch screen isn't one. | `game-spec.md` 12 |
 | Unit card | A unit's own card: its tooltip, the same card in the shop and the Council, for a unit on a board or bench, and in a fight. See section 11. | `viewer-spec.md` 4 |
+| Shop card | One of the tiles in the shop's slots, each offering a unit for sale with its portrait, cost, name and traits. Hovering one shows the unit's unit card. See section 11. | `game-spec.md` 12 |
 | Trait tracker | The play page's list of the traits on the board on screen, as fights count them, each with its count towards its next breakpoint. | `game-spec.md` 12 |
 | Players list | The play page's list of every player in standings order, with their HP, streak and level; a player's row opens their board. | `game-spec.md` 12 |
 | Pawn | A placeholder shape drawn for a unit, monster or summon whose model is missing or still loading. | `viewer-spec.md` 4 |
@@ -341,7 +342,7 @@ Each of these words has more than one meaning, so the docs always say it as the 
 | **ready** | A unit is **ready** when it can act again after a cast or dash (`readyTick`). An attack's **cooldown is up**. A person's **Ready vote** is capitalised. |
 | **host** | The **lobby host** is a person. **`Host`**, in code format, is the interface for time and randomness. |
 | **unit, id** | A **unit id** names a unit's definition, such as `gimli`. An **owned unit** is one a player has, with its own numeric id. A unit in a fight has a **fight id**. Where it matters, say whether summons and monsters count. |
-| **unit card** | A **unit card** is a unit's own card, its tooltip. The tiles in the shop's slots are **the shop's unit cards**, or **shop cards**. |
+| **unit card, shop card** | A **unit card** is a unit's own card, its tooltip. A tile in the shop's slots is a **shop card**, never a unit card. |
 | **fight, combat** | **Fight** in prose. *Combat* only in code names and the phrase *combat start*. |
 
 These stay as they are, since the context always tells them apart: **copy** (a unit a player owns at any star level, or a unit's worth of the pool, so a 2★ unit is 3 copies), **lock** (the shop lock, or an ability step fixing what it will reach at the cast), **roll** (a shop roll, or a roll against a chance), **draw** (a fight's outcome, or a random draw), **Health** and **HP** (a unit's and a player's), and **invisible** (only the One Ring's untargetability) and **untargetable** (everything else).
