@@ -4,6 +4,7 @@ Implementation spec for the `sim` package's combat simulation. It turns the rule
 
 - `design.md` is the source of truth for game rules and content. This spec adds the implementation detail and the defaults needed to build it.
 - Every number here is a *placeholder* to be tuned during balancing. Keep numbers in data files, not in logic.
+- Tables between `<!-- data:… -->` markers are generated from the data files or checked against them (`design.md`'s header).
 
 ---
 
@@ -275,6 +276,8 @@ Each definition holds:
 
 1★ values for a 1-cost unit:
 
+<!-- data:stat-templates -->
+
 | Template | Health | Attack Damage | Attack Speed | Range | Armor | Magic Resist | Mana start / max | Attacks with |
 |---|---|---|---|---|---|---|---|---|
 | Tank | 650 | 45 | 0.60 | 1 | 40 | 40 | 30 / 90 | blows |
@@ -284,6 +287,8 @@ Each definition holds:
 | Archer | 450 | 46 | 0.75 | 4 | 15 | 15 | 0 / 60 | projectiles |
 | Caster | 450 | 35 | 0.65 | 4 | 15 | 15 | 20 / 70 | projectiles |
 | Support | 500 | 35 | 0.60 | 3 | 20 | 20 | 40 / 80 | projectiles |
+
+<!-- /data:stat-templates -->
 
 - Tank, Bruiser, Fighter and Skirmisher are the **melee templates**: their units strike with blows whatever their Range (section 9). Archer, Caster and Support are the **ranged templates**: their units fire projectiles.
 
@@ -336,12 +341,16 @@ PvE monsters (`data/monsters.ts`, from `game-spec.md` section 9.8) can be placed
 - They count as survivors for player damage, as 1★ units.
 - Their abilities (`game-spec.md` section 9.8) have a wind-up and delivery like units' (section 10.6), in `data/monsters.ts`:
 
+  <!-- data:monster-timing -->
+
   | Monster | Ability | Wind-up | Delivery |
   |---|---|---|---|
   | Cave Troll | Smash | 0.5 s | strike |
   | Watcher in the Water | Tentacles | 0.5 s | strike |
   | Mûmak | Trample | 0.35 s | strike, charge |
   | The Balrog | Whip of flame | 0.5 s | strike |
+
+  <!-- /data:monster-timing -->
 
 ---
 
@@ -468,11 +477,15 @@ final      = Math.round(reduced × (1 − target's damage reductions)), at least
 
 From `design.md` section 5. Each ability number in the table in section 10.5 is a multiple of one of three base values:
 
+<!-- data:ability-values -->
+
 | Token | Meaning | Base |
 |---|---|---|
 | D | Damage | 200 |
 | S | Shield | 250 |
 | H | Heal | 200 |
+
+<!-- /data:ability-values -->
 
 - Value = multiple × base × cost factor × star factor × AbilityPower / 100.
   - Cost factor = 1 + 0.25 × (cost − 1).
@@ -599,6 +612,8 @@ All of these are computed in the caster's perspective (section 5).
 
 The same numbers as `design.md` section 5, written as selectors and effects. Wind-up and delivery are timed in section 10.6; "dash" and "charge" mark a `strike` timed by its `dashAdjacentTo` or `dashThroughLine`.
 
+<!-- data:ability-parameters -->
+
 | Unit | Wind-up | Delivery | Steps |
 |---|---|---|---|
 | **Sam** | 0.4 s | strike | `self` and `nearestAlly`: shield 0.6 S |
@@ -637,6 +652,8 @@ The same numbers as `design.md` section 5, written as selectors and effects. Win
 | **Witch-king** | 0.35 s | strike, dash | `highestHealthEnemy`: dash next to it; `adjacentEnemies`: damage 1.0 D magic; slow 30% for 3s. **Passive:** takes 50% less damage from Gondor- and Rohan-origin sources, except Éowyn |
 | **Treebeard** | 0.5 s | lob | `area(1)` around `bestClusterHex(1)`: damage 1.0 D physical; stun 1.5s |
 | **Sauron** | 0.5 s | strike | `cone`: damage 1.2 D physical; stun 1s |
+
+<!-- /data:ability-parameters -->
 
 ### 10.6 Wind-up and delivery
 
@@ -781,6 +798,8 @@ A test checks these tick counts, since they are what `Math.round` gives on the d
 
 Numbers are from `design.md` section 4. Where a trait lists several values, they apply at each breakpoint in turn.
 
+<!-- data:trait-behaviour -->
+
 | Trait | When | Behaviour |
 |---|---|---|
 | Hobbit | Tick 0; stuns | Hobbits gain flat max Health and start at full Health, and get the trait level's shrugs (Stout hearts below). |
@@ -799,6 +818,8 @@ Numbers are from `design.md` section 4. Where a trait lists several values, they
 | Burglar | Tick 0; targeting | Each Burglar picks its target (section 8, so the prey for a Nazgûl hunting one, otherwise the farthest enemy) and leaps next to it (section 10.4), with no wind-up: it claims its destination and sets off at tick 0, its hex becoming the destination at once, and arrives `5 × distance` ticks later. It is busy until it arrives plus 3 ticks (`MOVEMENT.dashRecoverySeconds`, 0.1 s), even if it couldn't move. Burglars gain Crit Damage and use farthest-enemy targeting. |
 | Captain | Damage | A unit, summons included, that deals damage while standing in the file (section 5, File) of a living allied Captain (not itself) gets the damage amp. It is checked when the damage is dealt, from both units' hexes at that moment, so a file moves with its Captain. Several Captains don't stack. |
 | Sorcerer | Static | Sorcerers gain flat Ability Power. |
+
+<!-- /data:trait-behaviour -->
 
 The numbers, such as the flank charge's 2 seconds and 3 hexes and the shrugs at each breakpoint, are in `data/traits.ts`.
 
@@ -861,6 +882,8 @@ Numbers are from `design.md` section 6, in `data/items.ts`.
 - **Item damage** (Oakenshield, Dragon-helm) runs the damage pipeline (section 9.1) with kind `item`. It can't crit or be dodged.
 - **Fight-long buffs** from items (Andúril, Orcrist, Herugrim, Grond, King's Banner) are buffs that last the rest of the fight. Each emits a `status` event with `expiresTick` null.
 
+<!-- data:item-behaviour -->
+
 | Item | When | Behaviour |
 |---|---|---|
 | Andúril | On a kill | When the holder deals the damage that kills a unit, it gains +15% Attack Damage for the rest of the fight. |
@@ -885,6 +908,8 @@ Numbers are from `design.md` section 6, in `data/items.ts`.
 | Athelas | After a cast | At the release of the holder's ability, the end of its wind-up, after the effects that land then, the ally with the lowest Health % at that tick, the holder included, heals 200. It doesn't wait for projectiles, lobs, dashes or charges, and doesn't heal if the holder died during the wind-up or its cast was interrupted (section 10.6). The tie-break is `lowestHealthPctAllies`'s (section 10.3). |
 | Wizard's Staff | Static | Its stats include +40 Ability Power. |
 
+<!-- /data:item-behaviour -->
+
 - **Order:** where several items act at once, they act in the order the unit holds them. Every second, a unit does its Ent healing, then its items, then its team's Hands of the King, before the next unit.
 - **Low Health:** Orcrist and Herugrim check after every damage the holder takes, not after a heal or a shield expiring.
 
@@ -895,6 +920,8 @@ Gifts are in `data/gifts.ts`, from `design.md` section 9. `CombatInput.gifts` li
 - **The team's units** are its non-summon units, placed at the start. The front row is the team's row 3 and the back row its row 0, where the units are placed.
 - A team has each Gift at most once in a game, but the sim stacks copies like items.
 - Values don't scale with Ability Power or star level. Stats are added to the units' static bonuses, like items.
+
+<!-- data:gift-behaviour -->
 
 | Gift | When | Behaviour |
 |---|---|---|
@@ -908,6 +935,8 @@ Gifts are in `data/gifts.ts`, from `design.md` section 9. `CombatInput.gifts` li
 | The Last Alliance | Damage | A damage amp of 8% for every unit of the team, summons included. |
 | The Fellowship | Damage | A damage amp of 4% for each distinct origin among the team's units at tick 0, for every unit of the team, summons included. Monsters have no origin. |
 | Crests | Trait counting | One more unit towards the crest's trait, if the team counts at least one (section 12.2). |
+
+<!-- /data:gift-behaviour -->
 
 **Gift events.** So the client can say which Gift did what (`viewer-spec.md` section 5, Effects), the sim names the Gifts that act at tick 0 and the heals and shields that Gifts give. These are events only: they take nothing from the generator and change no fight.
 
@@ -941,12 +970,16 @@ Rings of Power are items in `data/items.ts`, from `design.md` section 9. A place
 - **Kin:** on a bearer whose origin is Elf or Istari, the Three's Attack Speed, shield and heal are 150% of those listed.
 - Values don't scale with Ability Power or star level.
 
+<!-- data:ring-behaviour -->
+
 | Ring | When | Behaviour |
 |---|---|---|
 | Narya | Continuous | Allies within 2 hexes of a living bearer, the bearer and summons included, gain +20% Attack Speed. With two Naryas on a team, only the strongest counts. It is updated with the Phial of Galadriel (section 12.4), emits no events, and shows in the unit's stats. |
 | Nenya | Tick 0; every 6 seconds | At tick 0 (section 6.2, step 4) and on ticks 180, 360, 540, …, the bearer and its allies within 2 hexes, in action-slot order, gain a 120 shield that lasts 6 seconds. |
 | Vilya | Every 2 seconds | On ticks 60, 120, 180, …, the ally with the lowest Health %, the bearer included, heals 80. The tie-break is `lowestHealthPctAllies`'s (section 10.3). |
 | Ring of the Nine | Trait counting; continuous; damage | The bearer is a Nazgûl as well as its own origin, for everything that asks whether a unit is a Nazgûl: trait counting (section 12.2), Hunters of the Ring (it hunts the prey, section 12.3), the Dark Lord amp, Éowyn's and Merry's bonuses against Nazgûl and The Fellowship's origin count. While `CombatInput.oneRingCorruption` is set, the bearer gets a damage amp of 5% per point of it (section 9.1). |
+
+<!-- /data:ring-behaviour -->
 
 - **Order:** Nenya and Vilya act among the unit's items, in the order it holds them (section 12.4).
 - **Grip:** Nenya's shields and Vilya's heals don't reach the One Ring's bearer at Grip unless it wears the ring itself (section 12.6).

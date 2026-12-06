@@ -35,6 +35,7 @@ Online play (`docs/server-spec.md`), lobbies with bots in the empty seats, is in
 - `pnpm check`: lint, typecheck, tests and build, the checks CI runs before it builds the Docker image and smoke-tests it
 - `docker compose up -d --build`: build and run the game behind Caddy with HTTPS for `DOMAIN` (in `.env`); `docker build -t lotr-tactics .` builds the image alone (`README.md`, Deploying)
 - `pnpm balance [games] [first seed]`: play 8-bot games and print balance statistics
+- `pnpm docs:tables`: regenerate the tables in `docs/design.md`, `docs/sim-spec.md` and `docs/game-spec.md` that come from `packages/sim/src/data/`, and list what is written by hand in those docs that doesn't match the data
 - `pnpm --filter @lotr-tactics/sim versus [games] [first seed] '[json changes]'`: play bots against bots with some of `data/bots.ts`'s numbers changed, swapping seats each game, and compare their average places
 - `pnpm models [ids]`: rebuild the models' and arenas' `.glb` files from their scripts with Blender 4.5 LTS, which CI doesn't have
 - `pnpm portraits [ids]`: render the shop cards' unit portraits from the 1★ models into `packages/client/public/portraits/`, with the Playwright installed on the machine
@@ -51,6 +52,7 @@ Online play (`docs/server-spec.md`), lobbies with bots in the empty seats, is in
 - Game numbers live in data files (`packages/sim/src/data/`), not hard-coded in logic. All numbers are placeholders until balancing.
 - In data, percentages and multipliers are whole-number percents (25 for 25%, 70 for 0.7 D) and durations are in seconds (`docs/sim-spec.md` section 4).
 - When a rule or number changes, update `docs/design.md` (and `docs/sim-spec.md` if it affects the sim) in the same change.
+- The docs' tables between `<!-- data:… -->` markers are generated from `packages/sim/src/data/`: change the data and run `pnpm docs:tables`, rather than editing them. The sim's tests (`packages/sim/test/doc-tables.test.ts`) fail when such a table, or a number written by hand that they check, differs from the data (`docs/design.md`'s header).
 - In the docs, use terms as `docs/glossary.md` defines them. A new term, or a new meaning for one, goes into the glossary in the same change.
 - A change someone would notice in the game, numbers included, adds its line under the unreleased version in `CHANGELOG.md` in the same commit. A change a client and a server built from either side of it would disagree on, which covers content ids, fights and the game's rules as well as the messages, adds its line under the unreleased protocol version in `PROTOCOL-CHANGELOG.md` in the same commit, and if there is none yet, raises `PROTOCOL_VERSION` and opens it. Each file says how.
 - Pull requests are merged by rebase only. Each commit lands on `main` as it is, so give each one a clear message and keep it passing `pnpm check`. To bring a branch up to date, rebase it on `main`; don't merge `main` into it. If you merge a pull request, use the rebase method.
@@ -66,7 +68,7 @@ The automated review (`.github/workflows/claude-code-review.yml`) follows this s
    - no random draw added to, removed from or moved within a generator stream unless the change means to, since it shifts every later draw;
    - geometric choices made in the acting team's perspective.
    A sim change that alters fights it shouldn't is a bug; say which fights.
-2. **Rules match the docs.** Behaviour matches `docs/design.md` and the spec it implements. A changed rule or number is updated in `docs/design.md` (and the spec) in the same change. Numbers live in `packages/sim/src/data/`, with whole-number percents and durations in seconds. New or changed doc text uses terms as `docs/glossary.md` defines them, and a new term is added to it.
+2. **Rules match the docs.** Behaviour matches `docs/design.md` and the spec it implements. A changed rule or number is updated in `docs/design.md` (and the spec) in the same change. The tests check the docs' generated tables and some numbers in their prose against the data (`pnpm docs:tables`), so look for the numbers they don't. Numbers live in `packages/sim/src/data/`, with whole-number percents and durations in seconds. New or changed doc text uses terms as `docs/glossary.md` defines them, and a new term is added to it.
 3. **Bugs.**
    - wrong results and crashes;
    - broken invariants, such as unit copies and item and ring counts being conserved;
