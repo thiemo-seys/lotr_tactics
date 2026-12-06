@@ -50,6 +50,7 @@ What changes in the game for the people who play it: new content, changed rules 
 ### Online play
 
 - **New** A page left open from before the game was updated reloads itself to the new version as it connects, once, and rejoins its game; with no game to rejoin, its menu says the game was updated. A page from another protocol version that can't update this way is turned away with a message instead of playing.
+- **New** If the page would play your fight out differently from the server, it doesn't show it: the results come at once, saying so, instead of a fight that didn't happen.
 - **Changed** Play against bots is played on the game server, as a lobby with you alone in it that starts at once, so it needs the server like any other game. A reload rejoins it. `play.html#bots` starts one straight away.
 - **Changed** Making more than 10 games a minute from one connection is refused for a moment.
 - **Removed** Offline games against bots, which ran in the page, and the `play.html#seed=7` links that started one.

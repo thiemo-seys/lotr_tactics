@@ -1,14 +1,15 @@
 import { TIMERS, type ClientMessage, type FightRecord, type LobbyView, type MatchView, type RoundRecord, type ServerMessage } from '@lotr-tactics/server';
-import { simulateCombat, type CombatEvent, type PlayerView, type Team } from '@lotr-tactics/sim';
+import { simulateCombat, type CombatEvent, type CombatInput, type PlayerView, type Team } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
 import { yourFight, yourTeam } from '../src/fights.js';
 import { PlayFlow, coinValues, forgedFor, ordinal, outcomeText, roundChange, standings, type FlowHooks, type RoundChange } from '../src/flow.js';
+import type { ReplayMismatch } from '../src/replay.js';
 import { traitRows } from '../src/traits.js';
 import { ServerGame, fakeHost, flush } from './server-game.js';
 
 /** A flow that records what it asks of the page. */
 function recorded(send: (message: ClientMessage) => void = () => {}) {
-  const calls = { sent: [] as ClientMessage[], fights: [] as Team[], menus: [] as string[], joinable: [] as string[] };
+  const calls = { sent: [] as ClientMessage[], fights: [] as Team[], menus: [] as string[], joinable: [] as string[], mismatches: [] as ReplayMismatch[] };
   const hooks: FlowHooks = {
     send: (message) => {
       calls.sent.push(message);
@@ -17,6 +18,7 @@ function recorded(send: (message: ClientMessage) => void = () => {}) {
     fight: (_, team) => calls.fights.push(team),
     menu: (message) => calls.menus.push(message),
     joinable: (code) => calls.joinable.push(code),
+    mismatch: (mismatch) => calls.mismatches.push(mismatch),
   };
   return { flow: new PlayFlow(hooks), calls };
 }
@@ -245,6 +247,8 @@ describe('the play flow', () => {
     // Some rounds cost HP, so lastTaken was checked against more than one value.
     expect(hurt).toBeGreaterThan(0);
     expect(waitedDecided).toBeGreaterThan(5);
+    // Every fight the page replayed ended as the game's result says.
+    expect(calls.mismatches).toEqual([]);
     connection.close();
   });
 });
@@ -260,28 +264,63 @@ describe("while the person's fight plays", () => {
       players: [{ seat: 0, hp, gold, streak: 0, placement: null }],
       ready: [],
     }) as unknown as MatchView;
-  const record = (home: number, away: number): RoundRecord => ({
-    stage: 2,
-    round: 1,
-    fights: [
+  const record = (home: number, away: number): RoundRecord => {
+    const input: CombatInput = {
+      seed: 3,
+      stage: 2,
+      teams: { A: [{ unitId: 'sam', star: 1, col: 3, row: 0, items: [] }], B: [{ unitId: 'gimli', star: 2, col: 3, row: 0, items: ['blade'] }] },
+      gifts: { A: [], B: ['shire-folk'] },
+    };
+    // Its result is the sim's, as the server would send it.
+    const { outcome, survivors, finalTick } = simulateCombat(input);
+    return {
+      stage: 2,
+      round: 1,
+      fights: [{ kind: 'pvp', home, away, input, result: { outcome, survivors, finalTick } }],
+      damage: [{ seat: 0, amount: 7 }],
+      gold: [],
+      eliminated: [],
+      places: [],
+      forged: [],
+    };
+  };
+
+  it("shows the results without the fight when the page's replay doesn't end as the server's result says", () => {
+    const { flow, calls } = recorded();
+    flow.receive({ type: 'state', state: state('planning', 2, 1, 100) }, 0);
+    const good = record(0, 1);
+    const sent = good.fights[0]!;
+    // A server whose sim ended the fight differently.
+    const bad: RoundRecord = { ...good, fights: [{ ...sent, result: { ...sent.result, outcome: 'A', finalTick: sent.result.finalTick + 1 } }] };
+    flow.receive({ type: 'round', round: bad }, 20);
+    expect(calls.fights).toEqual([]);
+    expect(flow.show).toEqual({ kind: 'results', round: bad, until: 20 + TIMERS.results * 1000 });
+    // Enough to replay it: the fight with its input, and where the replay differs.
+    expect(calls.mismatches).toEqual([
       {
-        kind: 'pvp',
-        home,
-        away,
-        input: {
-          seed: 3,
-          stage: 2,
-          teams: { A: [{ unitId: 'sam', star: 1, col: 3, row: 0, items: [] }], B: [{ unitId: 'gimli', star: 2, col: 3, row: 0, items: ['blade'] }] },
-          gifts: { A: [], B: ['shire-folk'] },
-        },
-        result: { outcome: 'B', survivors: { A: [], B: [{ unitId: 'gimli', star: 2 }] }, finalTick: 90 },
+        stage: 2,
+        round: 1,
+        fight: bad.fights[0],
+        differences: [
+          { field: 'outcome', sent: 'A', replayed: sent.result.outcome },
+          { field: 'finalTick', sent: sent.result.finalTick + 1, replayed: sent.result.finalTick },
+        ],
       },
-    ],
-    damage: [{ seat: 0, amount: 7 }],
-    gold: [],
-    eliminated: [],
-    places: [],
-    forged: [],
+    ]);
+    flow.receive({ type: 'state', state: state('fight', 2, 1, 93) }, 30);
+    // The results are the server's, and say the fight wasn't shown; the damage meter shows nothing of it.
+    expect(flow.results(bad, false)).toMatchObject({ outcome: 'Victory', unshown: true });
+    expect(flow.meterFight()).toBeNull();
+    // The next round's fight, which matches, plays as usual.
+    flow.receive({ type: 'state', state: state('planning', 2, 2, 93) }, 5000);
+    const next = { ...good, round: 2 };
+    flow.receive({ type: 'round', round: next }, 5010);
+    expect(flow.show.kind).toBe('fight');
+    expect(calls.fights).toEqual(['A']);
+    expect(calls.mismatches).toHaveLength(1);
+    flow.skip(5020);
+    expect(flow.results(next, false).unshown).toBe(false);
+    expect(flow.meterFight()).not.toBeNull();
   });
 
   it('show the HUD and players list from the planning it was fought from, then the latest once it ends', () => {

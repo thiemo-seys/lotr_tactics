@@ -27,7 +27,7 @@ export function checkVersions(page: Versions, server: Versions, reloadedFor: str
   if (sameBuild && page.protocol === server.protocol) return { kind: 'play' };
   // A page from the dev server would only reload itself; a built one gets the server's build.
   if (page.build !== DEV_BUILD && reloadedFor !== server.build) return { kind: 'reload' };
-  // The reload didn't bring the server's build: play on if the protocols agree.
+  // The reload didn't bring the server's build: play on if the protocols agree, since the fights' check still guards what is shown.
   if (page.protocol === server.protocol) return { kind: 'play' };
   return {
     kind: 'refused',
