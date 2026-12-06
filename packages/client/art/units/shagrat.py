@@ -72,8 +72,8 @@ from kit import (  # noqa: E402
     tube,
     wind,
 )
-from clips import fit  # noqa: E402
-from rig import Rig, hold, joint  # noqa: E402
+from clips import Body, Keys, fit, frames_for, sweep_dir, timed  # noqa: E402
+from rig import Clip, Rig, hold, joint  # noqa: E402
 
 # Shagrat's own colours (sRGB); the rest come from the kit.
 SKIN = 0x4A433C  # the swart grey-brown of the Orcs of the Tower
@@ -613,14 +613,59 @@ def arms():
     arm('right', right, R_FIST, right + V(-0.15, 0.25, -0.3), BLADE)
 
 
+# His cast, Captain of the Tower: a wide, level sweep of the blade round the foes about him, as
+# clips.sweep() draws one, but further out from his middle, for his chest and head stand forward of
+# an upright figure's (WIDE); and back the way it came, level and as far out, rather than across his
+# face; and lower, at his belly, under his head, which hangs forward at the height of his shoulders. Then the shield brought up before him and held,
+# braced, the blade let down at his side, as he hardens.
+WIDE = 0.45  # how far from his middle the blade's hand sweeps round
+DROP = 0.45  # how far below his shoulder, in arm's reach, it sweeps: under his head, which hangs low
+TIGHTEN = 6  # the frames after the sweep that the shield comes up over
+
+
+def captain(rig, seconds=0.8, height=4):
+    """His cast, timed to the sim (timed()): sweep, sweep back, and the shield up."""
+    b = Body(rig, 'r')
+    n = frames_for(seconds)
+    leg = b.leg
+    k = Keys(lag={'head': 1, 'cape': 2})
+    k.key(0, **b.still())
+    ring = rig.joint('shoulder_r').z - DROP * rig.reach('arm_r')
+
+    def level(phi, round_at, elbow, rise=0.0, wide=WIDE):
+        aim, face = sweep_dir(270 + phi, rise)
+        p = math.radians(270 + round_at)
+        at = V(wide * math.cos(p), wide * math.sin(p), ring)
+        return b.arm('r', at, rig.aim('r', aim, face), elbow, world=1.0)
+
+    k.key(0, **level(-105, -88, (0.2, 0.6, -0.8), 40, 0.38), hips_at=V(0, 0, -0.06 * leg), hips=V(0, 0, b.yaw(18)),
+          spine=V(4, 0, b.yaw(30)), head=V(4, 0, b.yaw(-20)), cape=V(4, 0, b.yaw(-6)))
+    k.key(height - 2, 'in', **level(-55, -50, (0.4, 0.5, -0.7), 32, 0.42), spine=V(6, 0, b.yaw(14)), hips=V(0, 0, b.yaw(8)))
+    k.key(height, 'linear', **level(0, -12, (0.6, 0.4, -0.6), 6), spine=V(8, 0, b.yaw(-10)), hips=V(0, 0, b.yaw(-6)),
+          hips_at=V(0, -0.01, -0.08 * leg), head=V(-4, 0, 0), cape=V(6, 0, b.yaw(6)))
+    k.key(height + 2, 'out', **level(50, 30, (0.7, 0.2, -0.5), 12), spine=V(8, 0, b.yaw(-28)), hips=V(0, 0, b.yaw(-15)))
+    k.key(height + 4, 'out', **level(70, 45, (0.7, 0.2, -0.4), 22), spine=V(6, 0, b.yaw(-30)), hips=V(0, 0, b.yaw(-15)))
+    # Back the way it came, level, and down to his side.
+    k.key(height + 8, 'smooth', **level(-10, -20, (0.6, 0.4, -0.6), 10), spine=V(6, 0, b.yaw(-4)), hips=V(0, 0, b.yaw(-2)))
+    k.key(height + 11, 'smooth', **level(-80, -75, (0.3, 0.5, -0.8), 25), spine=V(4, 0, b.yaw(10)), hips=V(0, 0, b.yaw(5)))
+    # The shield up before him, braced.
+    shield = b.aim((0.15, 0.05, 1), (-0.3, -1, 0.1), 'l')
+    k.key(height + 11 + TIGHTEN, **b.arm('l', b.near(-0.2, -0.8, -0.05, 'l'), shield, (0.8, 0.1, -0.6)),
+          **b.held('r'), spine=V(8, 0, b.yaw(-4)), hips=V(0, 0, 0), hips_at=V(0, 0, -0.1 * leg), head=V(-6, 0, 0),
+          cape=V(2, 0, 0))
+    k.key(n - 4, **{'hand_l_at': b.near(-0.2, -0.78, -0.08, 'l')}, spine=V(7, 0, b.yaw(-3)), hips_at=V(0, 0, -0.095 * leg))
+    k.key(n, **b.still())
+    return timed(rig, 'cast', Clip(n, k, marks={'height': height}))
+
+
 # His clips (../clips.py): the Orcs' run, as Gorbag's (gorbag.py), the shield held up as he runs; an
-# overhand chop, drawn back wide of his head; and for his cast (Captain of the Tower) a wide sweep round
-# the foes about him, then the shield brought up before him. Falling, he lays his shield down before
+# overhand chop, drawn back wide of his head; and for his cast (Captain of the Tower) his own wide sweep round
+# the foes about him (captain(), above), then the shield brought up before him. Falling, he lays his shield down before
 # him and holds his blade upright beside him.
 CLIPS = fit({
     'move': ('run', {'seconds': 0.43, 'heavy': 0.7, 'stride': 0.3, 'lift': 0.25, 'lean': 6.0, 'off': 'high'}),
     'attack': ('chop', {'wide': 0.3}),
-    'cast': ('sweep', {}),
+    'cast': captain,
     'stun': ('dazed', {}),
     'death': ('knees', {'slump': 0.7, 'dropped': True}),
 }, between=True)
