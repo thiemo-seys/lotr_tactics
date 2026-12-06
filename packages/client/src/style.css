@@ -3679,6 +3679,60 @@ body.play #banner.draw {
   letter-spacing: 0.04em;
 }
 
+/* After the version, the way to the About panel: as quiet as the line it is on. */
+#menu .version-link {
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  text-decoration: underline;
+  text-decoration-color: rgba(170, 178, 191, 0.45);
+  text-underline-offset: 2px;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+#menu .version-link:hover {
+  color: var(--gold-bright);
+  text-decoration-color: currentColor;
+}
+
+/* In place of the menu: that the game is an unofficial fan project, and its source, licence and credits. */
+#about {
+  top: 50%;
+  left: 50%;
+  z-index: var(--z-overlay);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: min(420px, calc(100% - 32px));
+  padding: 24px 30px;
+  transform: translate(-50%, -50%);
+}
+
+#about .about-notice {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+#about .about-links {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  margin: 0;
+}
+
+#about .about-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
 .divider {
   display: flex;
   gap: 12px;
@@ -7507,6 +7561,20 @@ body.touch-device kbd {
   body.play:not(.compact) .sound-option {
     min-height: var(--hit);
   }
+
+  #menu .version-link {
+    position: relative;
+  }
+
+  #menu .version-link::after {
+    position: absolute;
+    inset: min(0px, calc(50% - var(--hit) / 2));
+    content: '';
+  }
+
+  #about .about-links a {
+    min-height: var(--hit);
+  }
 }
 
 /* No text smaller than 12 CSS pixels on a phone or a tablet: the desktop layout's small print, by touch. */
@@ -8415,7 +8483,7 @@ body.play.compact #menu .version {
 }
 
 /* The menu: the title on the left, and on the right the name and the ways to play. */
-body.play.compact :is(#menu, #lobby) {
+body.play.compact :is(#menu, #lobby, #about) {
   /* Under the top bar, so its sound and menu buttons stay in reach. */
   top: calc(50% + (var(--room-top) - var(--edge)) / 2);
   max-height: calc(100% - var(--room-top) - var(--edge));
@@ -8468,6 +8536,13 @@ body.play.compact .flourish {
 
 body.play.compact .flourish i {
   width: 50px;
+}
+
+body.play.compact #about {
+  gap: 6px;
+  width: min(520px, calc(100% - 2 * var(--edge) - var(--safe-left) - var(--safe-right)));
+  padding: 14px 20px;
+  overflow-y: auto;
 }
 
 /* The lobby: the code, then the seats four to a row. */

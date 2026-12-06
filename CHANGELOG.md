@@ -47,6 +47,8 @@ What changes in the game for the people who play it: new content, changed rules 
 
 - **Changed** The far side's red on the edges of telegraphs and aim lines, and on the mark over the Nazgûl's prey, is the same red as its health bars.
 
+- **New** An About link on the menu opens a panel saying the game is an unofficial, non-commercial fan project, not affiliated with or endorsed by the owners of The Lord of the Rings, with links to its source code, licence and credits.
+
 ### Online play
 
 - **Changed** Play against bots is played on the game server, as a lobby with you alone in it that starts at once, so it needs the server like any other game. A reload rejoins it. `play.html#bots` starts one straight away.

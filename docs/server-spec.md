@@ -256,7 +256,7 @@ The play page (`game-spec.md` section 12) talks to a `Connection`. The connectio
   - Play against bots, the main button;
   - Create lobby;
   - Join, with a code field;
-  - the game's version and the protocol version at the bottom, such as `v0.1.0 · protocol 1`: the `version` in the root `package.json`, set by hand when a version is released (`CHANGELOG.md`), and `PROTOCOL_VERSION` (section 8), both built into the client.
+  - the game's version and the protocol version at the bottom, such as `v0.1.0 · protocol 1`: the `version` in the root `package.json`, set by hand when a version is released (`CHANGELOG.md`), and `PROTOCOL_VERSION` (section 8), both built into the client, then an About link (`game-spec.md` section 12, About).
 - **Links:**
   - `play.html#bots` starts a game against bots straight away, as Play against bots does. The link stays in the URL until the server has given the person their seat, so a reload behind the loading screen starts the same game again; then it comes off, so that a reload rejoins the game instead of starting another. `play.html#bots&seed=7` asks for seed 7, on a server that takes chosen seeds (section 9); a seed that can't be one, such as `-1` or `7x`, is left out.
   - `play.html#lobby=CODE` opens the menu with the code filled in.

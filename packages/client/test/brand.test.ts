@@ -17,6 +17,12 @@ describe('brand', () => {
     }
   });
 
+  it('gives the play page the notice, and its links to the source, licence and credits', () => {
+    const html = read('../play.html');
+    expect(html).toContain('<p class="about-notice">%GAME_NOTICE%</p>');
+    for (const path of ['', '/blob/main/LICENSE', '/blob/main/CREDITS.md']) expect(html).toContain(`href="%GAME_SOURCE%${path}"`);
+  });
+
   it('has the web app manifest give the same name and tagline', () => {
     const manifest = JSON.parse(read('../public/manifest.webmanifest')) as { name: string; short_name: string; description: string };
     expect(manifest.name).toBe(BRAND.name);
