@@ -7,6 +7,18 @@ import { ASSETS, type AssetKind } from './src/assets.js';
 const VERSION = (JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as { version: string }).version;
 
 /**
+ * The game's name, tagline, notice and source (src/brand.json, docs/ip-swap.md), for the pages: Vite
+ * puts each `import.meta.env` value into index.html and play.html where they say `%GAME_NAME%` and so on.
+ */
+const BRAND = JSON.parse(readFileSync(new URL('src/brand.json', import.meta.url), 'utf8')) as Record<'name' | 'tagline' | 'notice' | 'source', string>;
+const BRAND_ENV = {
+  'import.meta.env.GAME_NAME': JSON.stringify(BRAND.name),
+  'import.meta.env.GAME_TAGLINE': JSON.stringify(BRAND.tagline),
+  'import.meta.env.GAME_NOTICE': JSON.stringify(BRAND.notice),
+  'import.meta.env.GAME_SOURCE': JSON.stringify(BRAND.source),
+};
+
+/**
  * A virtual module that lists the files in a folder of `public`, by name without their extension, so
  * the client asks only for files that exist (their folders and extensions are in src/assets.ts): `virtual:models` for the models in `public/models`, so a
  * unit without one is drawn as a pawn without a failed request (docs/viewer-spec.md section 4),
@@ -48,7 +60,7 @@ export default defineConfig({
   // Relative asset paths, so the built client works from any folder.
   base: './',
   plugins: [fileList('virtual:models', 'models'), fileList('virtual:portraits', 'portraits'), fileList('virtual:music', 'music')],
-  define: { __APP_VERSION__: JSON.stringify(VERSION) },
+  define: { __APP_VERSION__: JSON.stringify(VERSION), ...BRAND_ENV },
   // pnpm dev runs the game server next to Vite (docs/server-spec.md section 3).
   server: { proxy: { '/ws': { target: 'ws://localhost:8080', ws: true } } },
   build: {
