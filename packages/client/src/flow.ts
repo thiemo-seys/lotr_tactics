@@ -35,6 +35,7 @@ import {
 } from '@lotr-tactics/server';
 import { victorOf, yourFight, yourTeam, type Victor } from './fights.js';
 import { Playback } from './playback.js';
+import { replayDifferences, type ReplayMismatch } from './replay.js';
 import { actionCue, cue } from './sound.js';
 import type { DecidedFight } from './hud.js';
 import type { StarredHolder } from './traits.js';
@@ -118,6 +119,8 @@ export interface RoundResults {
   readonly victor: Victor | null;
   /** The results have been shown and the page waits for the others. */
   readonly waiting: boolean;
+  /** The person's fight wasn't shown, since the page's replay of it didn't end as the server's result says. */
+  readonly unshown: boolean;
 }
 
 /** What the flow asks of the page. */
@@ -130,6 +133,8 @@ export interface FlowHooks {
   menu(message: string): void;
   /** The person is in a lobby that can still be joined, with this code: it hasn't started. */
   joinable(code: string): void;
+  /** The page's replay of the person's fight didn't end as the server's result says, so it isn't shown. */
+  mismatch(mismatch: ReplayMismatch): void;
 }
 
 export class PlayFlow {
@@ -161,6 +166,8 @@ export class PlayFlow {
   private changes = new Map<string, RoundChange>();
   /** The whole of the person's last fight, for the damage meter after it, worked out once. */
   private recap: { round: RoundRecord; events: readonly CombatEvent[] } | null = null;
+  /** The last round whose fight for the person the page couldn't replay as the server decided it, and so didn't show. */
+  private unshown: RoundRecord | null = null;
   /** The events the fight on screen processed in the last `update`, for its ability sounds. */
   fightEvents: readonly CombatEvent[] = [];
   /**
@@ -188,6 +195,7 @@ export class PlayFlow {
     this.outcomes.clear();
     this.changes.clear();
     this.recap = null;
+    this.unshown = null;
   }
 
   /** The person's result in a round, once its results have been shown; null if they had no fight or it hasn't been shown yet. */
@@ -203,6 +211,9 @@ export class PlayFlow {
   /** A message from the game, arriving at `now` in milliseconds. */
   receive(message: ServerMessage, now: number): void {
     switch (message.type) {
+      case 'welcome':
+        // The connection answers the handshake.
+        return;
       case 'joined':
         this.you = message.seat;
         this.menuMessage = '';
@@ -304,7 +315,7 @@ export class PlayFlow {
     if (show.kind === 'fight') return { events: show.playback.combat.events, team: yourTeam(show.fight, this.you) };
     if (show.kind !== 'results' && show.kind !== 'waiting') return null;
     const fight = yourFight(show.round, this.you);
-    if (fight === null) return null;
+    if (fight === null || this.unshown === show.round) return null;
     if (this.recap?.round !== show.round) this.recap = { round: show.round, events: simulateCombat(fight.input).events };
     return { events: this.recap.events, team: yourTeam(fight, this.you) };
   }
@@ -525,6 +536,7 @@ export class PlayFlow {
       knockedOut: out === -1 ? null : (round.places[out] ?? null),
       victor: fight === null ? null : victorOf(fight, you),
       waiting: waiting && state!.me.placement === null,
+      unshown: this.unshown === round,
     };
   }
 
@@ -562,6 +574,18 @@ export class PlayFlow {
       this.showResults(round, now);
       return;
     }
+    // The fight is replayed whole first, so a page that would play it out differently from the
+    // server shows the server's results without it, rather than another fight (server-spec.md section 10).
+    const replay = simulateCombat(fight.input);
+    const differences = replayDifferences(fight.result, replay);
+    if (differences.length > 0) {
+      this.unshown = round;
+      this.hooks.mismatch({ stage: round.stage, round: round.round, fight, differences });
+      this.showResults(round, now);
+      return;
+    }
+    // The damage meter's recap after the fight.
+    this.recap = { round, events: replay.events };
     const playback = new Playback(createCombat(fight.input));
     this.hooks.fight(playback, yourTeam(fight, this.you));
     this.show = { kind: 'fight', round, fight, playback };

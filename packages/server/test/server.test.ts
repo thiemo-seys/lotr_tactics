@@ -3,8 +3,8 @@ import { tmpdir } from 'node:os';
 import { extname, join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { WebSocket } from 'ws';
-import type { ClientMessage, ServerMessage } from '../src/protocol.js';
-import { CONTENT_TYPES, startServer, type RunningServer } from '../src/server.js';
+import { DEV_BUILD, PROTOCOL_VERSION, type ClientMessage, type ServerMessage } from '../src/protocol.js';
+import { CONTENT_TYPES, buildOf, startServer, type RunningServer } from '../src/server.js';
 
 let server: RunningServer;
 
@@ -12,6 +12,7 @@ beforeAll(async () => {
   const dir = mkdtempSync(join(tmpdir(), 'lotr-client-'));
   writeFileSync(join(dir, 'index.html'), '<p>The fight viewer</p>');
   writeFileSync(join(dir, 'play.js'), 'export {};');
+  writeFileSync(join(dir, 'build.json'), JSON.stringify({ build: '0.1.0-test' }));
   mkdirSync(join(dir, 'models'));
   writeFileSync(join(dir, 'models', 'frodo.glb'), 'glTF');
   server = await startServer({ port: 0, clientDir: dir });
@@ -31,6 +32,7 @@ async function connect() {
     for (const wake of waiting.splice(0)) wake();
   });
   await new Promise((done) => ws.once('open', done));
+  ws.send(JSON.stringify({ type: 'hello', protocol: PROTOCOL_VERSION } satisfies ClientMessage));
   let read = 0;
   return {
     send: (message: ClientMessage) => ws.send(JSON.stringify(message)),
@@ -76,6 +78,8 @@ describe('the Node server', () => {
   it('lets two people join one lobby, start, and see the same game', async () => {
     const frodo = await connect();
     const sam = await connect();
+    // The handshake names the build of the client the server serves.
+    expect(await frodo.next('welcome')).toEqual({ type: 'welcome', protocol: PROTOCOL_VERSION, build: '0.1.0-test' });
     frodo.send({ type: 'create', name: 'Frodo' });
     const { code } = await frodo.next('joined');
     sam.send({ type: 'join', code, name: 'Sam' });
@@ -88,5 +92,17 @@ describe('the Node server', () => {
     const away = await frodo.next('lobby', (m) => !m.lobby.seats[1]!.connected);
     expect(away.lobby.seats[1]).toEqual({ kind: 'person', name: 'Sam', connected: false });
     frodo.close();
+  });
+});
+
+describe('the build', () => {
+  it("is the one the client folder's build.json names, or the dev build without one", () => {
+    const dir = mkdtempSync(join(tmpdir(), 'lotr-build-'));
+    expect(buildOf(null)).toBe(DEV_BUILD);
+    expect(buildOf(dir)).toBe(DEV_BUILD);
+    writeFileSync(join(dir, 'build.json'), 'not json');
+    expect(buildOf(dir)).toBe(DEV_BUILD);
+    writeFileSync(join(dir, 'build.json'), JSON.stringify({ build: '0.2.0-abc' }));
+    expect(buildOf(dir)).toBe('0.2.0-abc');
   });
 });

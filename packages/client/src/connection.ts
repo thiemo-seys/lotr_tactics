@@ -2,9 +2,11 @@
 // server, which runs every game, those against bots too. No Three.js and no DOM apart from
 // WebSocket and session storage.
 
-import type { ClientMessage, ServerMessage } from '@lotr-tactics/server';
+import { PROTOCOL_VERSION, type ClientMessage, type ServerMessage } from '@lotr-tactics/server';
+import { checkVersions, type Versions } from './handshake.js';
 
 export interface ConnectionEvents {
+  /** A message from the game. The connection answers the handshake's `welcome` itself and doesn't pass it on. */
   message(message: ServerMessage): void;
   /** The connection is gone for good, and why. */
   closed(reason: string): void;
@@ -34,6 +36,9 @@ export function linkSeed(text: string | null): number | null {
   return seed < 0x100000000 ? seed : null;
 }
 
+/** This page's protocol version and build. */
+export const PAGE_VERSIONS: Versions = { protocol: PROTOCOL_VERSION, build: __BUILD_ID__ };
+
 /** A seat to rejoin: the lobby code and the token from `joined`. */
 export interface Seat {
   readonly code: string;
@@ -41,6 +46,10 @@ export interface Seat {
 }
 
 const SEAT_KEY = 'lotr-tactics-seat';
+/** The server build this tab last reloaded for, so it reloads at most once for each. */
+const RELOADED_KEY = 'lotr-tactics-reloaded-for';
+/** Set as the tab reloads for a new build, and taken when the page opens again. */
+const UPDATED_KEY = 'lotr-tactics-updated';
 
 /** Seconds to wait before each attempt to reconnect. */
 const RETRY_SECONDS = [1, 2, 4, 8];
@@ -64,31 +73,79 @@ function saveSeat(seat: Seat | null): void {
   }
 }
 
+/**
+ * Whether the page has just reloaded to get the server's build. True once: it is cleared as it is
+ * read.
+ */
+export function takeUpdated(): boolean {
+  try {
+    const updated = sessionStorage.getItem(UPDATED_KEY) !== null;
+    sessionStorage.removeItem(UPDATED_KEY);
+    return updated;
+  } catch {
+    return false;
+  }
+}
+
+function storedText(key: string): string | null {
+  try {
+    return sessionStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function storeText(key: string, text: string): void {
+  try {
+    sessionStorage.setItem(key, text);
+  } catch {
+    // Without storage, a reload can't be limited to once, so the page doesn't reload (`SocketConnection.welcome`).
+  }
+}
+
+export interface SocketOptions {
+  /** The page's versions, for tests. */
+  readonly page?: Versions;
+  /** Reloads the page, for tests. */
+  readonly reload?: () => void;
+}
+
 /** The game server's WebSocket, on the page's own origin. */
 export function socketUrl(): string {
   return `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`;
 }
 
-/** A WebSocket to the game server that reconnects and rejoins its seat if the connection drops. */
+/**
+ * A WebSocket to the game server that reconnects and rejoins its seat if the connection drops. Each
+ * connection starts with the handshake: `hello`, then nothing more until the server's `welcome`,
+ * whose versions decide whether the page plays, reloads, or goes back to the menu.
+ */
 export class SocketConnection implements Connection {
   private socket: WebSocket | null = null;
-  /** Messages sent while connecting. */
+  /** Messages sent before the server's welcome on this connection. */
   private readonly queue: string[] = [];
   private seat: Seat | null = savedSeat();
   private retries = 0;
   private connected = false;
   private closing = false;
+  /** Whether the server has welcomed the current socket. */
+  private welcomed = false;
+  private readonly page: Versions;
+  private readonly reload: () => void;
 
   constructor(
     private readonly url: string,
     private readonly events: ConnectionEvents,
+    options: SocketOptions = {},
   ) {
+    this.page = options.page ?? PAGE_VERSIONS;
+    this.reload = options.reload ?? (() => location.reload());
     this.open(false);
   }
 
   send(message: ClientMessage): void {
     const text = JSON.stringify(message);
-    if (this.socket?.readyState === WebSocket.OPEN) this.socket.send(text);
+    if (this.welcomed && this.socket?.readyState === WebSocket.OPEN) this.socket.send(text);
     else this.queue.push(text);
   }
 
@@ -101,14 +158,18 @@ export class SocketConnection implements Connection {
   private open(rejoin: boolean): void {
     const socket = new WebSocket(this.url);
     this.socket = socket;
+    this.welcomed = false;
     socket.addEventListener('open', () => {
       this.connected = true;
-      if (rejoin && this.seat !== null) socket.send(JSON.stringify({ type: 'rejoin', ...this.seat }));
-      for (const text of this.queue.splice(0)) socket.send(text);
+      socket.send(JSON.stringify({ type: 'hello', protocol: this.page.protocol } satisfies ClientMessage));
     });
     socket.addEventListener('message', (event) => {
       if (this.closing) return;
       const message = JSON.parse(String(event.data)) as ServerMessage;
+      if (message.type === 'welcome') {
+        this.welcome(socket, message, rejoin);
+        return;
+      }
       if (message.type === 'joined') {
         this.setSeat({ code: message.code, token: message.token });
         this.retries = 0;
@@ -130,6 +191,35 @@ export class SocketConnection implements Connection {
           : "Can't reach the game server. Every game needs it running: pnpm dev or pnpm start.",
       );
     });
+  }
+
+  /** The server's answer to `hello`: play on this socket, reload for the server's build, or give up. */
+  private welcome(socket: WebSocket, server: Versions, rejoin: boolean): void {
+    let check = checkVersions(this.page, server, storedText(RELOADED_KEY));
+    if (check.kind === 'reload') {
+      storeText(RELOADED_KEY, server.build);
+      // Only if storage kept it, so the page can't reload for this build again.
+      if (storedText(RELOADED_KEY) === server.build) {
+        storeText(UPDATED_KEY, server.build);
+        // The seat stays saved, so the reloaded page rejoins it.
+        this.closing = true;
+        socket.close();
+        this.reload();
+        return;
+      }
+      // Without storage the page doesn't reload, and goes on as one that already has: the protocols decide.
+      check = checkVersions(this.page, server, server.build);
+    }
+    if (check.kind === 'refused') {
+      this.closing = true;
+      this.setSeat(null);
+      socket.close();
+      this.events.closed(check.reason);
+      return;
+    }
+    this.welcomed = true;
+    if (rejoin && this.seat !== null) socket.send(JSON.stringify({ type: 'rejoin', ...this.seat }));
+    for (const text of this.queue.splice(0)) socket.send(text);
   }
 
   private setSeat(seat: Seat | null): void {

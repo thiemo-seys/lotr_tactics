@@ -1,6 +1,6 @@
-import type { MatchView, ServerMessage } from '@lotr-tactics/server';
-import { describe, expect, it } from 'vitest';
-import { againstBots, linkSeed } from '../src/connection.js';
+import { DEV_BUILD, PROTOCOL_VERSION, type ClientMessage, type MatchView, type ServerMessage } from '@lotr-tactics/server';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { SocketConnection, againstBots, linkSeed, savedSeat, takeUpdated } from '../src/connection.js';
 import { yourFight, yourTeam } from '../src/fights.js';
 import { ServerGame, fakeHost, flush } from './server-game.js';
 
@@ -61,5 +61,194 @@ describe('a game against bots from a link', () => {
     expect(againstBots('Ann')).toEqual([{ type: 'create', name: 'Ann' }, { type: 'start' }]);
     expect(againstBots('Ann', 7)).toEqual([{ type: 'create', name: 'Ann', seed: 7 }, { type: 'start' }]);
     expect([null, '', '7', '0', '4294967295', '4294967296', '-1', '1.5', '7x', ' 7'].map(linkSeed)).toEqual([null, null, 7, 0, 4294967295, null, null, null, null, null]);
+  });
+});
+
+/** A WebSocket that a test opens, answers and reads, kept in `FakeSocket.all`. */
+class FakeSocket {
+  static readonly OPEN = 1;
+  static all: FakeSocket[] = [];
+  readyState = 0;
+  readonly sent: ClientMessage[] = [];
+  private readonly listeners = new Map<string, ((event: { data?: string }) => void)[]>();
+
+  constructor(readonly url: string) {
+    FakeSocket.all.push(this);
+  }
+
+  addEventListener(type: string, listener: (event: { data?: string }) => void): void {
+    this.listeners.set(type, [...(this.listeners.get(type) ?? []), listener]);
+  }
+
+  send(text: string): void {
+    this.sent.push(JSON.parse(text) as ClientMessage);
+  }
+
+  close(): void {
+    this.readyState = 3;
+    this.fire('close', {});
+  }
+
+  open(): void {
+    this.readyState = FakeSocket.OPEN;
+    this.fire('open', {});
+  }
+
+  receive(message: ServerMessage): void {
+    this.fire('message', { data: JSON.stringify(message) });
+  }
+
+  private fire(type: string, event: { data?: string }): void {
+    for (const listener of this.listeners.get(type) ?? []) listener(event);
+  }
+}
+
+/** Session storage that lasts across the test's reloads, as a tab's does. */
+function fakeStorage() {
+  const items = new Map<string, string>();
+  return {
+    getItem: (key: string) => items.get(key) ?? null,
+    setItem: (key: string, value: string) => void items.set(key, value),
+    removeItem: (key: string) => void items.delete(key),
+  };
+}
+
+describe('SocketConnection', () => {
+  const page = { protocol: PROTOCOL_VERSION, build: '0.2.0-new' };
+  let storage: ReturnType<typeof fakeStorage>;
+
+  beforeEach(() => {
+    FakeSocket.all = [];
+    storage = fakeStorage();
+    vi.stubGlobal('WebSocket', FakeSocket);
+    vi.stubGlobal('sessionStorage', storage);
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  /** A page's connection, as play.ts opens one, with what it passes on and how often it reloaded. */
+  function connect(build = page.build) {
+    const got = { messages: [] as ServerMessage[], closed: [] as string[], reloads: 0 };
+    const connection = new SocketConnection(
+      'ws://test/ws',
+      { message: (m) => got.messages.push(m), closed: (reason) => got.closed.push(reason) },
+      { page: { ...page, build }, reload: () => got.reloads++ },
+    );
+    return { connection, got, socket: FakeSocket.all.at(-1)! };
+  }
+
+  it('says hello first, and sends nothing more until the welcome, which it keeps to itself', () => {
+    const { connection, got, socket } = connect();
+    connection.send({ type: 'create', name: 'Frodo' });
+    socket.open();
+    expect(socket.sent).toEqual([{ type: 'hello', protocol: PROTOCOL_VERSION }]);
+    socket.receive({ type: 'welcome', protocol: PROTOCOL_VERSION, build: page.build });
+    connection.send({ type: 'start' });
+    expect(socket.sent.slice(1)).toEqual([{ type: 'create', name: 'Frodo' }, { type: 'start' }]);
+    socket.receive({ type: 'joined', code: 'ABCDE', seat: 0, token: 't' });
+    expect(got.messages.map((m) => m.type)).toEqual(['joined']);
+    expect([got.reloads, got.closed]).toEqual([0, []]);
+  });
+
+  it("reloads once for the server's other build, keeping the seat, and the reloaded page rejoins it", () => {
+    storage.setItem('lotr-tactics-seat', JSON.stringify({ code: 'ABCDE', token: 't' }));
+    const stale = connect('0.2.0-old');
+    stale.connection.send({ type: 'rejoin', ...savedSeat()! });
+    stale.socket.open();
+    stale.socket.receive({ type: 'welcome', protocol: PROTOCOL_VERSION, build: page.build });
+    expect(stale.got.reloads).toBe(1);
+    expect(stale.socket.sent).toEqual([{ type: 'hello', protocol: PROTOCOL_VERSION }]);
+    expect(stale.got.closed).toEqual([]);
+
+    // The reloaded page has the server's build, and its seat.
+    expect(takeUpdated()).toBe(true);
+    expect(takeUpdated()).toBe(false);
+    expect(savedSeat()).toEqual({ code: 'ABCDE', token: 't' });
+    const fresh = connect();
+    fresh.connection.send({ type: 'rejoin', ...savedSeat()! });
+    fresh.socket.open();
+    fresh.socket.receive({ type: 'welcome', protocol: PROTOCOL_VERSION, build: page.build });
+    expect(fresh.socket.sent).toEqual([{ type: 'hello', protocol: PROTOCOL_VERSION }, { type: 'rejoin', code: 'ABCDE', token: 't' }]);
+    expect(fresh.got.reloads).toBe(0);
+  });
+
+  it("doesn't reload again for the same build: it plays on with the same protocol, and goes to the menu with another", () => {
+    const first = connect('0.2.0-old');
+    first.socket.open();
+    first.socket.receive({ type: 'welcome', protocol: PROTOCOL_VERSION, build: page.build });
+    expect(first.got.reloads).toBe(1);
+
+    // The reload brought the old build again, as a cache might.
+    const again = connect('0.2.0-old');
+    again.connection.send({ type: 'create', name: 'Frodo' });
+    again.socket.open();
+    again.socket.receive({ type: 'welcome', protocol: PROTOCOL_VERSION, build: page.build });
+    expect(again.got.reloads).toBe(0);
+    expect(again.socket.sent.at(-1)).toEqual({ type: 'create', name: 'Frodo' });
+
+    // A refusal forgets the seat, which this page can't play in.
+    storage.setItem('lotr-tactics-seat', JSON.stringify({ code: 'ABCDE', token: 't' }));
+    const newer = connect('0.2.0-old');
+    newer.socket.open();
+    newer.socket.receive({ type: 'welcome', protocol: PROTOCOL_VERSION + 1, build: page.build });
+    expect(newer.got.reloads).toBe(0);
+    expect(newer.got.closed).toEqual(['This page is out of date. Reload it to play.']);
+    expect(newer.socket.sent).toEqual([{ type: 'hello', protocol: PROTOCOL_VERSION }]);
+    expect(savedSeat()).toBeNull();
+  });
+
+  it("doesn't reload without session storage to stop it reloading again: it plays on with the same protocol, and goes to the menu with another", () => {
+    vi.stubGlobal('sessionStorage', undefined);
+    const same = connect('0.2.0-old');
+    same.connection.send({ type: 'create', name: 'Frodo' });
+    same.socket.open();
+    same.socket.receive({ type: 'welcome', protocol: PROTOCOL_VERSION, build: page.build });
+    expect([same.got.reloads, same.got.closed]).toEqual([0, []]);
+    expect(same.socket.sent.at(-1)).toEqual({ type: 'create', name: 'Frodo' });
+
+    const newer = connect('0.2.0-old');
+    newer.connection.send({ type: 'create', name: 'Frodo' });
+    newer.socket.open();
+    newer.socket.receive({ type: 'welcome', protocol: PROTOCOL_VERSION + 1, build: page.build });
+    expect([newer.got.reloads, newer.got.closed]).toEqual([0, ['This page is out of date. Reload it to play.']]);
+    expect(newer.socket.sent).toEqual([{ type: 'hello', protocol: PROTOCOL_VERSION }]);
+
+    const older = connect('0.2.0-old');
+    older.socket.open();
+    older.socket.receive({ type: 'welcome', protocol: PROTOCOL_VERSION - 1, build: page.build });
+    expect([older.got.reloads, older.got.closed]).toEqual([0, ['The game server runs an older version of the game. Try again later.']]);
+  });
+
+  it('says hello again on each reconnection before rejoining, and a dev page goes to the menu on another protocol', () => {
+    vi.useFakeTimers();
+    try {
+      const { connection, socket } = connect(DEV_BUILD);
+      socket.open();
+      socket.receive({ type: 'welcome', protocol: PROTOCOL_VERSION, build: '0.2.0-new' });
+      connection.send({ type: 'create', name: 'Frodo' });
+      socket.receive({ type: 'joined', code: 'ABCDE', seat: 0, token: 't' });
+      socket.close();
+      vi.advanceTimersByTime(1000);
+      const next = FakeSocket.all.at(-1)!;
+      expect(next).not.toBe(socket);
+      next.open();
+      // What the page sends waits for this connection's welcome too, and goes after the rejoin.
+      connection.send({ type: 'ready' });
+      expect(next.sent).toEqual([{ type: 'hello', protocol: PROTOCOL_VERSION }]);
+      next.receive({ type: 'welcome', protocol: PROTOCOL_VERSION, build: DEV_BUILD });
+      expect(next.sent).toEqual([
+        { type: 'hello', protocol: PROTOCOL_VERSION },
+        { type: 'rejoin', code: 'ABCDE', token: 't' },
+        { type: 'ready' },
+      ]);
+
+      const dev = connect(DEV_BUILD);
+      expect(savedSeat()).toEqual({ code: 'ABCDE', token: 't' });
+      dev.socket.open();
+      dev.socket.receive({ type: 'welcome', protocol: PROTOCOL_VERSION + 1, build: DEV_BUILD });
+      expect([dev.got.reloads, dev.got.closed]).toEqual([0, ['This page is out of date. Reload it to play.']]);
+      expect(savedSeat()).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

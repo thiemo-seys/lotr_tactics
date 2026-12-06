@@ -142,6 +142,7 @@ function build(r: RoundResults, flow: PlayFlow): { stage: HTMLElement; parts: Pa
       el('div', 'result-rule', el('span', 'line'), el('span', 'outcome-icon', icon(OUTCOME_ICONS[r.outcome])), el('span', 'line')),
     ),
     el('div', 'result-body', r.victor === null ? null : victorBlock(r.victor, r, flow), hero, bottom),
+    r.unshown ? el('p', 'result-unshown', icon('alert'), "This page played your fight out differently from the server, so it wasn't shown. Reload the page to update it.") : null,
     el('p', 'waiting', icon('timer'), 'Waiting for the others…'),
   );
   return { stage, parts: { title, emblem, ring, flash, hp: hpNumber, float, sources, bag, purse, gained } };

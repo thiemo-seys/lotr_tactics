@@ -42,7 +42,7 @@ On a fresh Linux server (a Hetzner Cloud VPS with Ubuntu 24.04, for example):
    ```
    The game is at `https://<your domain>/play.html`; the fight viewer is at `/`.
 
-To update, run `git pull && docker compose up -d --build`. Games live in memory, so a restart ends every game in progress. `docker compose logs -f` shows the logs.
+To update, run `git pull && docker compose up -d --build`. Games live in memory, so a restart ends every game in progress. Pages left open from before reload themselves to the new build as they reconnect (`docs/server-spec.md` section 8). `docker compose logs -f` shows the logs.
 
 To run the image without Caddy, for example on your own machine: `docker build -t lotr-tactics .`, then `docker run -p 8080:8080 lotr-tactics`, and open `http://localhost:8080/play.html`.
 

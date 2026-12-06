@@ -1,7 +1,7 @@
 // For tests: a game against bots as the play page starts one on the server (`againstBots`), with the
 // server's lobbies running in the test instead of behind a WebSocket, on a clock the test moves.
 
-import { Lobbies, type Client, type ClientMessage, type Host, type ServerMessage } from '@lotr-tactics/server';
+import { Lobbies, PROTOCOL_VERSION, type Client, type ClientMessage, type Host, type ServerMessage } from '@lotr-tactics/server';
 import { againstBots, type Connection, type ConnectionEvents } from '../src/connection.js';
 
 /** A host whose clock only moves when the test moves it. */
@@ -23,10 +23,13 @@ export class ServerGame implements Connection {
     this.client = {
       // Through JSON and a moment later, as messages from a server would arrive.
       send: (message) => {
+        // The connection answers the handshake itself, as SocketConnection does.
+        if (message.type === 'welcome') return;
         const copy = JSON.parse(JSON.stringify(message)) as ServerMessage;
         queueMicrotask(() => events.message(copy));
       },
     };
+    this.send({ type: 'hello', protocol: PROTOCOL_VERSION });
     for (const message of againstBots('You')) this.send(message);
   }
 
