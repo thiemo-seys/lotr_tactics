@@ -5,6 +5,7 @@
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { assetUrl } from './assets.js';
 import type { ArenaId } from './look.js';
 
 /** Each arena as it loads, or once it has. */
@@ -26,8 +27,7 @@ export function loadArena(id: ArenaId): Promise<THREE.Object3D | null> {
 
 async function load(id: ArenaId): Promise<THREE.Object3D | null> {
   try {
-    // Relative to the page, so the built client works from any folder.
-    const gltf = await new GLTFLoader().loadAsync(`${import.meta.env.BASE_URL}arenas/${id}.glb`);
+    const gltf = await new GLTFLoader().loadAsync(assetUrl('arenas', id));
     const arena = gltf.scene;
     arena.name = `arena:${id}`;
     arena.traverse((object) => {

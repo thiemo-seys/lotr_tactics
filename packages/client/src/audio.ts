@@ -6,6 +6,7 @@
 
 import musicFiles from 'virtual:music';
 import { ABILITY_FADE, type AbilityHearing } from './ability-watch.js';
+import { assetUrl } from './assets.js';
 import {
   CROSSFADE,
   CUE_GAP,
@@ -301,7 +302,7 @@ export class SoundSystem {
       return;
     }
     this.files.set(file, { state: 'loading' });
-    fetch(`${import.meta.env.BASE_URL}music/${file}.mp3`)
+    fetch(assetUrl('music', file))
       .then((response) => {
         if (!response.ok) throw new Error(`${response.status}`);
         return response.arrayBuffer();
