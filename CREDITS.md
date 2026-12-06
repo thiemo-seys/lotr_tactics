@@ -23,7 +23,7 @@ Bundled into the built client.
 |---|---|---|---|
 | [three.js](https://threejs.org), with its addons `GLTFLoader`, `OrbitControls`, `CSS2DRenderer`, `Pass`, `BufferGeometryUtils` and `SkeletonUtils` | 0.186.1 | Copyright 2010–2026 three.js authors | MIT |
 
-Vite and Rolldown (both MIT) add a little runtime code of their own to the bundle, such as the module preload helper.
+Vite and Rolldown (both MIT) add a little runtime code of their own to the bundle, such as the module preload helper. The build writes the bundled libraries' licence texts to `dist/licenses.md`, which ships with it, since minifying drops their licence comments.
 
 ### In the server
 
