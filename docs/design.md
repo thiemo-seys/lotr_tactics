@@ -390,7 +390,7 @@ All numbers are *(placeholder)*.
 | Armor | Reduces physical damage | 20–60 |
 | Magic Resist | Reduces magic damage | 20–60 |
 | Ability Power | Multiplier on ability damage, shields and heals | 100 for every unit |
-| Mana | Starting / maximum | 0/60 to 40/120 |
+| Mana | Starting / maximum | 0/50 to 40/90 |
 | Crit Chance | Chance for a basic attack to crit | 25% |
 | Crit Damage | Damage multiplier on a crit | 140% |
 | Dodge | Chance to avoid a basic attack | 0% |
