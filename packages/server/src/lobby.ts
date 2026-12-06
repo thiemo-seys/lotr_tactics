@@ -139,9 +139,9 @@ export class Lobby {
     return this.match === null ? fail('The game has not started.') : this.match.ready(seat);
   }
 
-  /** Runs the match's timers. */
-  update(): void {
-    this.match?.update();
+  /** Runs the match's timers, and lets a match the bots are finishing play on until `deadline` (section 5.1). */
+  update(deadline: number): void {
+    this.match?.update(deadline);
   }
 
   view(): LobbyView {

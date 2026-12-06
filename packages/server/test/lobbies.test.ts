@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LOBBY, TIMERS } from '../src/config.js';
+import { LOBBY, SERVER, TIMERS } from '../src/config.js';
 import { Lobbies } from '../src/lobbies.js';
 import { cleanName, type Client } from '../src/lobby.js';
 import type { ServerMessage } from '../src/protocol.js';
@@ -203,11 +203,15 @@ describe('closing lobbies', () => {
 
     const over = lobbyOf(['Frodo', 'Sam']);
     over.say(over.clients[0]!, { type: 'start' });
-    // Sam leaves, then Frodo: once nobody is in, the bots finish the game at once.
+    // Sam leaves, then Frodo: nobody can come back to see the game, so it closes without being played on.
     over.say(over.clients[1]!, { type: 'leave' });
     over.say(over.clients[0]!, { type: 'leave' });
+    // A clock that moves on a millisecond each time it is read: playing on would read it many times.
+    over.host.now = () => ++over.host.time;
+    const start = over.host.time;
     over.lobbies.update();
     expect(over.lobbies.count).toBe(0);
+    expect(over.host.time - start).toBeLessThan(5);
   });
 
   it('refuses new lobbies when the server is full', () => {
@@ -217,6 +221,27 @@ describe('closing lobbies', () => {
     const late = new FakeClient();
     say(late, { type: 'create', name: 'Late' });
     expect(late.last('refused')!.reason).toBe('The server is full. Try again later.');
+  });
+
+  it('refuses a connection that creates lobbies too quickly, until a little time has passed', () => {
+    const { host, say } = setup();
+    const client = new FakeClient();
+    for (let i = 0; i < LOBBY.creates; i++) {
+      say(client, { type: 'create', name: 'Frodo' });
+      say(client, { type: 'start' });
+      say(client, { type: 'leave' });
+    }
+    say(client, { type: 'create', name: 'Frodo' });
+    expect(client.last('refused')).toEqual({ type: 'refused', request: 'create', reason: 'You are making new games too quickly. Wait a moment.' });
+    // Someone else isn't held up.
+    const other = new FakeClient();
+    say(other, { type: 'create', name: 'Sam' });
+    expect(other.last('joined')).toBeDefined();
+    host.wait(LOBBY.createSeconds);
+    const refusals = client.inbox.filter((m) => m.type === 'refused').length;
+    say(client, { type: 'create', name: 'Frodo' });
+    expect(client.inbox.filter((m) => m.type === 'refused').length).toBe(refusals);
+    expect(client.last('joined')).toBeDefined();
   });
 
   it('plays a chosen seed only on a server that takes chosen seeds', () => {
@@ -237,6 +262,47 @@ describe('closing lobbies', () => {
     expect(firstShop(7, 1)).toEqual(firstShop(7, 2));
     expect(firstShop(7, 1)).not.toEqual(firstShop(undefined, 1));
     expect(firstShop(undefined, 7)).toEqual(firstShop(7, 1));
+  });
+});
+
+describe('finishing games', () => {
+  it('shares one budget of each update between the games the bots are finishing, taking them in turn', () => {
+    const { host, lobbies, say } = setup();
+    const clients = [new FakeClient(), new FakeClient(), new FakeClient()];
+    for (const client of clients) {
+      say(client, { type: 'create', name: 'Frodo' });
+      say(client, { type: 'start' });
+    }
+    // A clock that moves on a millisecond each time it is read, so the budget runs out.
+    host.now = () => ++host.time;
+    const state = (client: FakeClient) => client.last('state')!.state;
+    const out = (client: FakeClient) => state(client).me.placement !== null;
+    // Each person says Ready until they are knocked out; a Council turn runs out on its timer.
+    for (let i = 0; i < 2000 && !clients.every(out); i++) {
+      const waiting = clients.filter((c) => !out(c));
+      if (waiting.some((c) => state(c).step.kind === 'council')) {
+        host.wait(TIMERS.councilPick);
+        lobbies.update();
+      } else for (const client of waiting) say(client, { type: 'ready' });
+    }
+    expect(clients.every(out)).toBe(true);
+    expect(clients.some((c) => state(c).step.kind === 'over')).toBe(false);
+
+    const budget = SERVER.finishingSeconds * 1000;
+    let updates = 0;
+    let since = clients.map(() => 0);
+    while (!clients.every((c) => state(c).step.kind === 'over') && updates++ < 5000) {
+      const seen = clients.map((c) => c.inbox.length);
+      const start = host.time;
+      lobbies.update();
+      // One budget for all of them, and one step past it at most, which reads the clock a few dozen times.
+      expect(host.time - start).toBeLessThan(budget + 60);
+      since = since.map((n, i) => (clients[i]!.inbox.length > seen[i]! || state(clients[i]!).step.kind === 'over' ? 0 : n + 1));
+      // Every game moves on at least once every 3 updates.
+      expect(Math.max(...since)).toBeLessThan(clients.length);
+    }
+    expect(updates).toBeGreaterThan(clients.length);
+    expect(clients.every((c) => state(c).step.kind === 'over')).toBe(true);
   });
 });
 

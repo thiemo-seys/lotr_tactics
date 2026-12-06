@@ -107,9 +107,9 @@ export class Match {
     this.broadcast();
   }
 
-  /** Sends a seat what it needs to catch up: the round during a fight step, then the state. */
+  /** Sends a seat what it needs to catch up: the round during a fight step, unless the bots are finishing the game, then the state. */
   resend(seat: number): void {
-    if (this.step.kind === 'fight') this.options.send(seat, { type: 'round', round: this.record! });
+    if (this.step.kind === 'fight' && !this.everyoneOut()) this.options.send(seat, { type: 'round', round: this.record! });
     this.options.send(seat, { type: 'state', state: this.view(seat) });
   }
 
@@ -120,13 +120,29 @@ export class Match {
     this.connected[seat] = false;
     this.readySeats.delete(seat);
     this.takeOver(seat);
-    if (this.everyoneOut()) this.finish();
-    else this.endEarly();
+    // Once nobody is left to play, `update()` plays the rest of the game.
+    if (!this.everyoneOut()) this.endEarly();
     this.broadcast();
   }
 
-  /** Ends the step if its time is up. Call it about every 100 ms. */
-  update(): void {
+  /** Whether every person is out and the bots are playing the rest of the game. */
+  isFinishing(): boolean {
+    return this.step.kind !== 'over' && this.everyoneOut();
+  }
+
+  /**
+   * Ends the step if its time is up. Call it about every 100 ms. Once every person is out, it
+   * plays the rest of the game instead, a step at a time, until the game is over or the `Host`'s
+   * clock reaches `deadline`, and sends one state after them; by default, to the end at once.
+   */
+  update(deadline = Infinity): void {
+    if (this.isFinishing()) {
+      if (this.options.host.now() >= deadline) return;
+      do this.endStep();
+      while (this.step.kind !== 'over' && this.options.host.now() < deadline);
+      this.broadcast();
+      return;
+    }
     const { endsAt } = this.step;
     if (endsAt === null || this.options.host.now() < endsAt) return;
     this.endStep();
@@ -142,10 +158,6 @@ export class Match {
     for (;;) {
       if (this.game.isOver()) {
         this.step = { kind: 'over', endsAt: null };
-        return;
-      }
-      if (this.everyoneOut()) {
-        this.finish();
         return;
       }
       if (this.game.state.phase === 'council') {
@@ -177,7 +189,8 @@ export class Match {
         this.readySeats.clear();
         this.record = record;
         this.step = { kind: 'fight', endsAt: this.after(longest + TIMERS.fightHold + TIMERS.results + TIMERS.slack) };
-        for (const seat of this.audience()) this.options.send(seat, { type: 'round', round: record });
+        // Nobody watches the fights of a game the bots are finishing; its states show the standings.
+        if (!this.everyoneOut()) for (const seat of this.audience()) this.options.send(seat, { type: 'round', round: record });
         return;
       }
       case 'fight':
@@ -195,13 +208,6 @@ export class Match {
     if (this.step.kind !== 'planning' && this.step.kind !== 'fight') return;
     const voters = this.seats().filter((seat) => this.people[seat] && this.connected[seat] && this.inGame(seat));
     if (voters.length > 0 && voters.every((seat) => this.readySeats.has(seat))) this.endStep();
-  }
-
-  /** Plays the rest of the game at once, with bots in every seat. */
-  private finish(): void {
-    this.autopilot.playUntil();
-    this.record = null;
-    this.step = { kind: 'over', endsAt: null };
   }
 
   // Seats (section 5.2)

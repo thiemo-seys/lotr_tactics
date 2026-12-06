@@ -25,6 +25,8 @@ A client-only change, such as to a panel, a model or a sound, doesn't change the
 ## Version 2 (unreleased)
 
 - **Messages** `create` (client to server) takes an optional `seed`, a whole number from 0 to 2³² − 1, for the game's seed. A server started with `--chosen-seeds` plays it; any other refuses the `create` with "This server doesn't take chosen seeds." A `create` with a seed that isn't one is malformed.
+- **Meaning** `refused` (server to client) for `create` has a new reason, "You are making new games too quickly. Wait a moment.", for a connection that has created 10 lobbies in the last 60 seconds.
+- **Meaning** Once every person in a game is out, the server sends its connected people a `state` after each update's steps while the bots finish it, over a second or two rather than at once, and no `round` for those steps.
 
 ## Version 1 (game 0.1.0)
 

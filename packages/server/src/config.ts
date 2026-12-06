@@ -27,6 +27,9 @@ export const LOBBY = {
   maxLobbies: 200,
   /** How long a lobby stays open with nobody connected. */
   idleSeconds: 60,
+  /** A connection can create at most this many lobbies in `createSeconds`. */
+  creates: 10,
+  createSeconds: 60,
 } as const;
 
 export const SERVER = {
@@ -39,4 +42,9 @@ export const SERVER = {
   rateSeconds: 5,
   /** Connections that don't answer a ping within this time are dropped. */
   pingSeconds: 30,
+  /**
+   * How long, in each update, the matches whose people are all out may spend playing the rest of
+   * their games, all of them together. A step that starts in time may run past it.
+   */
+  finishingSeconds: 0.02,
 } as const;
