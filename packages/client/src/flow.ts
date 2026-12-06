@@ -203,6 +203,9 @@ export class PlayFlow {
   /** A message from the game, arriving at `now` in milliseconds. */
   receive(message: ServerMessage, now: number): void {
     switch (message.type) {
+      case 'welcome':
+        // The connection answers the handshake.
+        return;
       case 'joined':
         this.you = message.seat;
         this.menuMessage = '';

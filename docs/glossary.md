@@ -291,6 +291,8 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | View | What one seat is sent of the game, without the hidden information. | `server-spec.md` 6 |
 | Game version | The game's version, such as 0.2.0: the root `package.json`'s, shown on the menu, raised when a version is released and listed in `CHANGELOG.md`. | `server-spec.md` 10 |
 | Protocol version | The version of what a client and the server must agree on to play online, a whole number separate from the game version (`PROTOCOL_VERSION`), shown beside it on the menu and listed in `PROTOCOL-CHANGELOG.md`. | `server-spec.md` 8 |
+| Handshake | The first exchange on each connection to the server: the client's `hello` with its protocol version, and the server's `welcome` with its own and its build id, after which the client plays, reloads or goes back to the menu. | `server-spec.md` 8 |
+| Build id | The id of one build of the client, new with each `vite build` (`dev`, the dev build, for the Vite dev server): built into the bundle, written beside it in `build.json`, and sent by the server that serves it in `welcome`. Two builds can play fights differently within one protocol version. | `server-spec.md` 8 |
 | Arena (client) | The scenery round the board in the viewer, one of eight the person picks, such as the ruins. It never changes a fight. See section 11. | `viewer-spec.md` 3 |
 | Model | A unit's 3D model for its star level, or a monster's or summon's, which is always its 1★ model. | `viewer-spec.md` 4 |
 | Gear model | A unit's 2★ model (`<id>-2.glb`): its 1★ model with one piece of gear added, with the same rig and clips. | `viewer-spec.md` 4 |

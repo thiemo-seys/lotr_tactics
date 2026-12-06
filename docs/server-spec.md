@@ -189,12 +189,24 @@ type PublicPlayer = Omit<PlayerView, 'shop' | 'shopLocked' | 'xp' | 'giftOffer' 
 
 JSON text messages over one WebSocket.
 
-The protocol has a version of its own, `PROTOCOL_VERSION` in `protocol.ts`, separate from the game's version, and shown beside it on the menu (section 10, Menu). It goes up by one with the first change after a game release that a client and a server built from either side of it would disagree on, and later changes before the next release keep it: the messages and the types they carry, but also content ids, fights (the client replays each fight from its input) and which actions the game allows. `PROTOCOL-CHANGELOG.md` lists what counts and each version's changes. Nothing checks the version yet.
+The protocol has a version of its own, `PROTOCOL_VERSION` in `protocol.ts`, separate from the game's version, and shown beside it on the menu (section 10, Menu). It goes up by one with the first change after a game release that a client and a server built from either side of it would disagree on, and later changes before the next release keep it: the messages and the types they carry, but also content ids, fights (the client replays each fight from its input) and which actions the game allows. `PROTOCOL-CHANGELOG.md` lists what counts and each version's changes.
+
+**Handshake.** Each connection starts with one exchange that checks the client and the server agree:
+
+1. The client sends `hello` with its `PROTOCOL_VERSION`, as its first message on every connection, a reconnection included, and sends nothing else until the answer.
+2. The server answers every `hello` with `welcome`: its own `PROTOCOL_VERSION`, and the build id of the client it serves. It answers whatever the client's version, so the client can tell which of the two is out of date.
+3. A connection is heard only after a `hello` with the server's protocol version. Until then, or after a `hello` with another version, the server refuses every other message with "This page is out of date. Reload it to play.", so a client from before the handshake, which never says `hello`, sees that reason on its menu.
+4. The client then decides what to do with the `welcome` (section 10, Versions): play, reload the page to get the server's build, or go back to the menu.
+
+`hello` and `welcome` never change their shape, so a client and a server of any two versions can read them.
+
+**Build id.** Each `vite build` of the client gives the build a new id, from the game version, the time and a random part, such as `0.2.0-mxbpl4fm-447900`. It is built into the bundle, and written beside it in `packages/client/dist/build.json` as `{ "build": "…" }`, which the server reads as it starts (section 9). A build is a whole client: two builds can differ in their fights or rules within one protocol version, which changes only once between game releases. The Vite dev server's client, and a server with no client build to serve or no `build.json`, have the dev build, `dev` (`DEV_BUILD`), and builds are compared only when neither is the dev build.
 
 **Client to server**
 
 ```ts
 type ClientMessage =
+  | { type: 'hello'; protocol: number }  // the first message on each connection
   | { type: 'create'; name: string; seed?: number }   // seed: a whole number from 0 to 2³² − 1, on a server that takes chosen seeds (section 9)
   | { type: 'join'; code: string; name: string }
   | { type: 'rejoin'; code: string; token: string }
@@ -208,6 +220,7 @@ type ClientMessage =
 
 ```ts
 type ServerMessage =
+  | { type: 'welcome'; protocol: number; build: string }            // the answer to every hello
   | { type: 'joined'; code: string; seat: number; token: string }   // after create, join or rejoin
   | { type: 'lobby'; lobby: LobbyView }      // whenever seats, the lobby host or connections change
   | { type: 'state'; state: MatchView }      // whenever the game, the step or Ready votes change
@@ -229,7 +242,7 @@ interface SeatView {
 }
 ```
 
-- Anything the client sends that isn't allowed gets `refused` with a reason, and changes nothing. Examples: a message that doesn't match `ClientMessage`, an unknown code, a full or started lobby, `start` from someone who isn't the lobby host, or an action the game refuses.
+- Anything the client sends that isn't allowed gets `refused` with a reason, and changes nothing. Examples: a message that doesn't match `ClientMessage`, any message before a `hello` with the server's protocol version, an unknown code, a full or started lobby, `start` from someone who isn't the lobby host, or an action the game refuses.
 - `act` is refused in the `over` step and from seats that are out. In a fight step the game's rules allow only shopping, the bench and the player's items, and refuse anything that touches the board (section 5.1, `game-spec.md` section 9.4).
 - After `joined`, the server sends `lobby`. Once the game has started, it also sends `state`, and during a fight step, the `round` first, unless the bots are finishing a game whose people are all out (section 5.1). A person who rejoins mid-fight can therefore play the fight from the start.
 - `left` is sent after `leave`, when the lobby closes, and when the same seat rejoins from another connection.
@@ -239,6 +252,7 @@ interface SeatView {
 ## 9. Server process
 
 - An HTTP server on `PORT` (default 8080). It serves the files in `packages/client/dist` if they exist, and upgrades `/ws` to a WebSocket.
+- It reads the client's build id from `packages/client/dist/build.json` as it starts, and sends it in each `welcome` (section 8). Without the file it sends the dev build. `pnpm start` builds the client first, so its build and the server's agree; under `pnpm dev`, the page has the dev build, so only the protocol versions are compared.
 - `lobbies.update()` runs every 100 ms. The matches whose people are all out share 20 ms of each update to play on (section 5.1).
 - **Limits:**
   - Messages are at most 4 KB.
@@ -277,10 +291,14 @@ The play page (`game-spec.md` section 12) talks to a `Connection`. The connectio
   - If the next match step starts before the client has finished showing the fight, it moves on to the new match step at once.
   - Names come from the lobby. The players list shows bots, and people who are disconnected.
 - **Against bots:** Play against bots sends `create` with the person's name and then `start`, once loading is done (`game-spec.md` section 12, Loading), so the person is alone in the lobby and bots take the other 7 seats. Its lobby screen isn't shown and its code isn't put in the URL, since nobody can join a started game. With nobody else in the game, Ready and skipping end steps at once. It needs the game server, as every game does: without it, the menu says it can't be reached.
+- **Versions** (`handshake.ts`, `connection.ts`): the connection answers the handshake itself (section 8) and passes on only the messages after it. It holds back what the page sends, a `rejoin` included, until the `welcome`, then:
+  - plays if the protocol versions are the same and so are the builds, or either build is the dev build;
+  - otherwise, in a built page, reloads the page to get the server's build, at most once for each server build: it keeps the server build it reloaded for in session storage, and doesn't reload without session storage. The seat stays saved, so the reloaded page rejoins its game, and a page with no seat to rejoin says on the menu that the game was updated;
+  - after a reload for that build, or in the dev server's page, which a reload wouldn't change, plays if the protocol versions are the same, and otherwise goes back to the menu with a message saying which side is out of date.
 - **Reconnecting:**
   - The client keeps the code and token in session storage.
   - If the WebSocket closes during a game, the client reconnects after 1, 2, 4 and 8 seconds and rejoins.
-  - Reloading the page rejoins too.
+  - Reloading the page rejoins too, a reload for the server's build included (Versions).
   - If the lobby is gone, the client returns to the menu with a message.
 - **Game over:** the final standings with names, and Back to menu. A person who was alone in the lobby with bots also gets New game, which leaves and starts another game against bots. A person who is out sees their place and the live standings until the game ends.
 
@@ -318,10 +336,13 @@ The play page (`game-spec.md` section 12) talks to a `Connection`. The connectio
 - Idle lobbies closing.
 - A chosen seed refused by a server that doesn't take them, and on one that does, the same game for the same seed without drawing a seed of the server's own; seeds that aren't whole numbers from 0 to 2³² − 1 are malformed.
 - Malformed messages are refused without changing anything.
+- Every `hello` gets `welcome` with the server's protocol version and build; messages before a `hello` with the server's protocol version, or after one with another, are refused as out of date and open no lobby.
 
 **Server**
 - Two WebSocket clients on a real server join one lobby, start, and see the same Council.
+- The `welcome` names the build in the served client's `build.json`, or the dev build without one.
 
 **Client**
 - A game against bots, started with the messages Play against bots sends, puts the person in seat 0 with bots in the other 7 and reaches its end.
+- The handshake's check: playing, reloading once for each server build, playing on or going to the menu after that, and a dev page never reloading. A `SocketConnection` sends only `hello` until the `welcome`, says it again on each reconnection before rejoining, and a page reloaded for a new build rejoins its seat.
 - In a browser, two pages play the first rounds of a game in one lobby with no console errors.
