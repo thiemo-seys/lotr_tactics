@@ -22,7 +22,7 @@ Two kinds: the structural pillars say what the game is, and the experience pilla
 
 - **Every outcome can be explained from what's on screen.** A player who watched a fight, or reads its log and tooltips afterwards, can say why it went as it did. A random draw that matters shows (a crit, a dodge), an effect that changes a fight has a cue when it happens (a fizzle for an interrupt, a mark for a status), and a rule that matters fits in a tooltip. What is hidden is other players' shops, XP and Gift offers, and the pool, as in TFT ([`server-spec.md`](server-spec.md) section 6), never a rule.
 - **No strategy without an answer.** Every strong board, unit, item or combination has counterplay that a player can reach within a game, through the shop, the board's layout or items. Nothing keeps a unit or a player from playing for a whole fight: a unit can always act again before the fight ends, so a stun can stop a unit for a while but not lock it out.
-- **Readable at a glance, by everyone.** The board's state reads in one look, on a phone as on a desktop, and without telling colours apart: sides, statuses and threats each have a shape, icon or text as well as a colour. The health bars don't meet this yet: green and red alone tell the sides apart (section 2, Art style).
+- **Readable at a glance, by everyone.** The board's state reads in one look, on a phone as on a desktop, and without telling colours apart: sides, statuses and threats each have a shape, icon or text as well as a colour.
 - **Decisions over dexterity.** The game rewards choices made in planning, not speed of hand. Every decision has its time on the clock, and a player by touch can do everything a player with a mouse and keys can, as quickly.
 
 ---
