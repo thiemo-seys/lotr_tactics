@@ -8,7 +8,7 @@ import { ServerGame, fakeHost, flush } from './server-game.js';
 
 /** A flow that records what it asks of the page. */
 function recorded(send: (message: ClientMessage) => void = () => {}) {
-  const calls = { sent: [] as ClientMessage[], fights: [] as Team[], menus: [] as string[], joined: [] as string[] };
+  const calls = { sent: [] as ClientMessage[], fights: [] as Team[], menus: [] as string[], joinable: [] as string[] };
   const hooks: FlowHooks = {
     send: (message) => {
       calls.sent.push(message);
@@ -16,7 +16,7 @@ function recorded(send: (message: ClientMessage) => void = () => {}) {
     },
     fight: (_, team) => calls.fights.push(team),
     menu: (message) => calls.menus.push(message),
-    joined: (code) => calls.joined.push(code),
+    joinable: (code) => calls.joinable.push(code),
   };
   return { flow: new PlayFlow(hooks), calls };
 }
@@ -32,9 +32,12 @@ describe('the play flow', () => {
   it('joins a lobby, shows it until the game starts, and goes back to the menu when told', () => {
     const { flow, calls } = recorded();
     flow.receive({ type: 'joined', code: 'ABCDE', seat: 1, token: 't' }, 0);
-    expect([flow.you, calls.joined]).toEqual([1, ['ABCDE']]);
+    expect([flow.you, calls.joinable]).toEqual([1, []]);
     flow.receive({ type: 'lobby', lobby: lobby(false) }, 0);
     expect(flow.show.kind).toBe('lobby');
+    // Its code is offered once, while it can be joined.
+    flow.receive({ type: 'lobby', lobby: lobby(false) }, 0);
+    expect(calls.joinable).toEqual(['ABCDE']);
     expect([flow.seatName(0), flow.seatName(1), flow.seatName(5)]).toEqual(['Ann', 'You', 'Seat 6']);
     flow.receive({ type: 'refused', request: 'start', reason: 'Only the host can start the game.' }, 0);
     expect(flow.lobbyMessage).toBe('Only the host can start the game.');
@@ -79,6 +82,13 @@ describe('the play flow', () => {
     const bot = { kind: 'bot', name: 'Bot 1', connected: false } as const;
     flow.receive({ type: 'lobby', lobby: { ...lobby(true), seats: [{ kind: 'person', name: 'Ann', connected: true }, bot, { ...bot, name: 'Bot 2' }] } }, 0);
     expect(flow.alone).toBe(true);
+  });
+
+  it("doesn't offer the code of a started game, as when rejoining one after a reload", () => {
+    const { flow, calls } = recorded();
+    flow.receive({ type: 'joined', code: 'ABCDE', seat: 0, token: 't' }, 0);
+    flow.receive({ type: 'lobby', lobby: lobby(true) }, 0);
+    expect(calls.joinable).toEqual([]);
   });
 
   it('sends only picks in a Council, and nothing outside the game', () => {

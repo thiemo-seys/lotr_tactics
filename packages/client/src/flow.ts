@@ -128,8 +128,8 @@ export interface FlowHooks {
   fight(playback: Playback, team: Team): void;
   /** The game sent the person back to the menu, with a message to show there. */
   menu(message: string): void;
-  /** The person is in the lobby with this code. */
-  joined(code: string): void;
+  /** The person is in a lobby that can still be joined, with this code: it hasn't started. */
+  joinable(code: string): void;
 }
 
 export class PlayFlow {
@@ -204,12 +204,15 @@ export class PlayFlow {
       case 'joined':
         this.you = message.seat;
         this.menuMessage = '';
-        this.hooks.joined(message.code);
         return;
-      case 'lobby':
+      case 'lobby': {
+        // A started game can't be joined, as on rejoining one, so its code isn't offered.
+        const opened = !message.lobby.started && this.lobby?.code !== message.lobby.code;
         this.lobby = message.lobby;
         if (!message.lobby.started) this.show = { kind: 'lobby' };
+        if (opened) this.hooks.joinable(message.lobby.code);
         return;
+      }
       case 'state': {
         const previous = this.state;
         this.state = message.state;

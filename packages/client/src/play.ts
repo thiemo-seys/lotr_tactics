@@ -125,7 +125,8 @@ const flow = new PlayFlow({
     setText(speedButton.querySelector('.label')!, '1×');
   },
   menu: backToMenu,
-  joined: (code) => {
+  // The lobby's link, to share or reload, while others can join it: not for a game against bots, which starts at once.
+  joinable: (code) => {
     if (!botsGame) history.replaceState(null, '', `#lobby=${code}`);
   },
 });
