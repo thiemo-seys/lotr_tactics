@@ -2,9 +2,10 @@ import { mkdirSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs';
 import { request } from 'node:http';
 import { tmpdir } from 'node:os';
 import { extname, join } from 'node:path';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { WebSocket } from 'ws';
 import { SERVER } from '../src/config.js';
+import { Lobbies } from '../src/lobbies.js';
 import type { ClientMessage, ServerMessage } from '../src/protocol.js';
 import type { GameReport } from '../src/report.js';
 import type { LogEntry } from '../src/log.js';
@@ -255,6 +256,24 @@ describe('POST /report', () => {
     expect((await report({ source: 'game', lobby: code, seat: 0, error: { message: 'Boom again' } })).status).toBe(204);
     expect(logged().at(-1)).toMatchObject({ event: 'client-report', report: { error: { message: 'Boom again' } }, server: null });
     frodo.close();
+  });
+
+  it("still logs a page's report, and answers it, when the server's own report on its lobby throws", async () => {
+    const frodo = await connect();
+    frodo.send({ type: 'create', name: 'Frodo' });
+    const { code } = await frodo.next('joined');
+    frodo.send({ type: 'start' });
+    await frodo.next('state');
+    const spy = vi.spyOn(Lobbies.prototype, 'report').mockImplementation(() => {
+      throw new Error('The report tripped.');
+    });
+    try {
+      expect((await report({ source: 'game', lobby: code, seat: 0, error: { message: 'Broken' } })).status).toBe(204);
+      expect(logged().at(-1)).toMatchObject({ level: 'error', event: 'client-report', report: { error: { message: 'Broken' } }, server: null });
+    } finally {
+      spy.mockRestore();
+      frodo.close();
+    }
   });
 
   it('turns away anything but a JSON object, other methods, and reports that are too large', async () => {

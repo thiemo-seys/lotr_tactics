@@ -369,6 +369,19 @@ describe('errors in a match', () => {
     expect(sam.inbox.some((m) => m.type === 'left')).toBe(false);
   });
 
+  it('in a rejoin that replaces a connection tell both connections the game has ended', () => {
+    const { logs, lobbies, client, code } = startedLobby();
+    const token = last(client.inbox, 'joined')!.token;
+    vi.spyOn(Match.prototype, 'resend').mockImplementation(() => {
+      throw new Error('The resend tripped.');
+    });
+    const again = new FakeClient(9);
+    lobbies.receive(again, JSON.stringify({ type: 'rejoin', code, token }));
+    expect(logs.find((e) => e.event === 'error')).toMatchObject({ where: 'message:rejoin', lobby: code });
+    expect(lobbies.count).toBe(0);
+    for (const c of [client, again]) expect(last(c.inbox, 'left')).toEqual({ type: 'left', reason: BROKEN_GAME });
+  });
+
   it('in a create close the lobby it made', () => {
     const logs: LogEntry[] = [];
     const lobbies = new Lobbies(new FakeHost(), { seed: () => 6, log: (entry) => logs.push(JSON.parse(JSON.stringify(entry)) as LogEntry) });
