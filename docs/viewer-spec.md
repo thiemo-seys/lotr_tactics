@@ -47,7 +47,7 @@ packages/client/
   public/icons/    the game's icon, as SVG and rendered to PNG for the manifest and the home screen
   src/
     brand.json     the game's name, tagline, notice that it is an unofficial fan project, and source, which vite.config.ts puts into both pages (`%GAME_NAME%` and the like) and the play page's code reads (`docs/ip-swap.md`)
-    assets.ts      the one place that knows the folder and extension of each kind of file in public/ and builds its URL, which vite.config.ts lists the folders from too (`docs/ip-swap.md`; no Three.js, no DOM)
+    assets.ts      the one place that knows the folder and extension of the models, portraits, item art, arenas and music in public/ and builds their URLs, which vite.config.ts lists the folders from too (`docs/ip-swap.md`; no Three.js, no DOM)
     main.ts        viewer page setup, controls, URL state
     play.ts        play page setup: connections, keys, the frame loop, and which panels show
     flow.ts        the play page's steps from the game's messages, what it sends back, the timer, a round's results with what it does to the person's HP and gold and who beat them (fights.ts), what the HUD shows while a fight plays, and whose board is on screen (no Three.js, no DOM)
@@ -471,7 +471,7 @@ export function sinkDelay(lengths: ClipLengths | null): number;
 
 How abilities, hits and statuses look: the **punchy** style, chosen on 6 November 2026 from the study in `packages/client/art/effects-study/` (its README has the comparison), bold and readable at the game's camera distance. What is live at a display time, and how far through, is worked out without Three.js in `effects.ts` from the playback's events, as each tick is processed; `fx.ts` draws it. Colours, sizes and times are in `look.ts` *(placeholders)*, the ability table too (`ABILITY_LOOKS`).
 
-- **Each ability's look:** a colour, and for a projectile its kind (an arrow, a bolt, a stone, a fireball), from a table in the client by ability name, with a default by damage type: physical gold, magic blue-white. The table has every unit's and monster's ability, and a test keeps it so.
+- **Each ability's look:** a colour, and for a projectile its kind (an arrow, a bolt, a stone, a fireball), from a table in the client by the id of the unit or monster whose ability it is, with a default by damage type: physical gold, magic blue-white. The table has every unit's and monster's ability, and a test keeps it so.
 - **Wind-up,** from the `cast` event to its `releaseTick`, or to its `interrupt` (Interrupt below), from the cast's `aims` (`sim-spec.md` section 14):
   - The caster's `cast` clip plays (section 5, Animation) and a glow gathers at it, in the ability's colour.
   - **Telegraph:** for an enemy aim with hexes, those hexes light in the ability's colour, edged in the caster's side's colour (blue for the near side and red for the far one), so a glance says whose it is, building and pulsing faster towards the release. For a charge, the hexes of its line. Each flashes on its own `landTick` and fades over 0.35 s. The fill is light added to the ground; the edge is painted over it, as light in a side's colour added to the pale stone would wash out to grey.
