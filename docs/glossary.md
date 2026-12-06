@@ -39,7 +39,7 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Eliminated | Out of the game, with a final placement. | `game-spec.md` 9.9 |
 | Final place | A player's final rank, from 1st to 8th (`placement` in code). See *placement* in section 11. | `game-spec.md` 5, 9.9 |
 | Driver | Whatever calls the game's actions and ends planning: the server's match runner, the balance runner or a test. | `game-spec.md` 9.3 |
-| Balance target | A band the balance runner judges a figure against: either side of the pooled figure of the names it is compared with, or of about 30 minutes for the game length. A figure beyond it is **outside its target**: the name is strong or weak. A name with fewer appearances than the **minimum sample** is too few to judge. | `game-spec.md` 11 |
+| Balance target | A band the balance runner judges a figure against: either side of the pooled figure of the names it is compared with, or of about 30 minutes for the game length. A figure beyond it is **outside its target**: a name is strong or weak, and the game length too short or too long. A name with fewer appearances than the **minimum sample** is too few to judge. | `game-spec.md` 11 |
 | Game length at full timers | How long a game would take with every match step running its full time, worked out by the balance runner from the game's rounds and fights. | `game-spec.md` 11 |
 
 ## 2. Players, the shop and owned units
