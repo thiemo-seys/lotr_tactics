@@ -41,6 +41,7 @@ Online play (`docs/server-spec.md`), lobbies with bots in the empty seats, is in
 - `pnpm items [--gallery]`: write the item chips' art from the picked designs into `packages/client/public/items/`; `--gallery` also writes `packages/client/art/items/gallery.html` with every design
 - `pnpm music`: render the music from its scores into `packages/client/public/music/` (`calm.mp3`, `fight-start.mp3`, `battle-clash.mp3`, `battle-gallop.mp3`), with FluidSynth, the FluidR3 GM soundfont and ffmpeg installed on the machine
 - `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`: one at a time
+- `pnpm size [--update]`: the size ratchet alone, which `pnpm lint` also runs; `--update` lowers budgets in `scripts/size-budget.json` to files that shrank and drops the ones now within the cap
 
 ## Conventions
 
@@ -49,6 +50,7 @@ Online play (`docs/server-spec.md`), lobbies with bots in the empty seats, is in
 - `client` only displays what the sim decides; it never changes a fight. Keep logic without Three.js or the DOM in its own modules, such as `playback.ts`, so it can be tested.
 - Functions that make a geometric choice take the acting team and work in its own perspective (`docs/sim-spec.md` section 5).
 - Game numbers live in data files (`packages/sim/src/data/`), not hard-coded in logic. All numbers are placeholders until balancing.
+- Big files only shrink. The size ratchet (`scripts/size-ratchet.mjs`, run by `pnpm lint`) fails a source file in `packages/*/src` or `packages/*/scripts` of more than 500 lines unless `scripts/size-budget.json` lists it, a listed file that grows past its budget, and one that shrinks without its budget lowered in the same change (`pnpm size --update`, which never raises one). New trait, item, Gift and ring effects go in modules of their own in `packages/sim/src/combat/`, called from `combat.ts` at the hook point for their moment (`docs/sim-spec.md` section 3, Where new code goes). In the client, a new part of the scene goes in a module of its own rather than `scene.ts`, and new styles in a stylesheet of their own under `src/styles/` rather than `style.css` (`docs/viewer-spec.md` section 2, Where new code goes).
 - In data, percentages and multipliers are whole-number percents (25 for 25%, 70 for 0.7 D) and durations are in seconds (`docs/sim-spec.md` section 4).
 - When a rule or number changes, update `docs/design.md` (and `docs/sim-spec.md` if it affects the sim) in the same change.
 - In the docs, use terms as `docs/glossary.md` defines them. A new term, or a new meaning for one, goes into the glossary in the same change.
