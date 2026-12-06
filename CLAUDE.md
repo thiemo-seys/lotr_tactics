@@ -11,6 +11,7 @@ Browser-based, 8-player auto battler in the style of Teamfight Tactics, with Lor
 - `docs/server-spec.md`: spec for online play: lobbies, the match runner, the protocol and the Node server in `packages/server`.
 - `docs/animation-plan.md`: the plan for rigging and animating the units, in two workflows, with where it has got to.
 - `docs/roster-plan.md`: the plan for growing the roster to 45 units and 18 traits and fixing what a design review found, in slices, with where it has got to; `docs/design.md` describes only what is built.
+- `docs/ip-swap.md`: everywhere the game carries The Lord of the Rings, in names, art and text, and how to replace each kind; `LICENSE` (MIT, for the code only), `NOTICE.md` (what it doesn't cover) and `CREDITS.md` (third-party assets and their licences) are at the root.
 - `docs/glossary.md`: the terms the design doc and the specs use, each with one meaning, and how to say the words that need a qualifier (its section 11).
 - `CHANGELOG.md`: what changes in the game for the people who play it, by version, and how to keep it.
 - `PROTOCOL-CHANGELOG.md`: what changes in what the client and the server must agree on, by protocol version, which is separate from the game's, and what counts as a change.
@@ -49,6 +50,7 @@ Online play (`docs/server-spec.md`), lobbies with bots in the empty seats, is in
 - `client` only displays what the sim decides; it never changes a fight. Keep logic without Three.js or the DOM in its own modules, such as `playback.ts`, so it can be tested.
 - Functions that make a geometric choice take the acting team and work in its own perspective (`docs/sim-spec.md` section 5).
 - Game numbers live in data files (`packages/sim/src/data/`), not hard-coded in logic. All numbers are placeholders until balancing.
+- Content's display names live in `packages/sim/src/data/names.ts`, the game's name and notice in `packages/client/src/brand.json`, and every URL into `packages/client/public/` comes from `packages/client/src/assets.ts` (`docs/ip-swap.md`). A new font, library, sound, image or other file from outside the project adds its line to `CREDITS.md`.
 - In data, percentages and multipliers are whole-number percents (25 for 25%, 70 for 0.7 D) and durations are in seconds (`docs/sim-spec.md` section 4).
 - When a rule or number changes, update `docs/design.md` (and `docs/sim-spec.md` if it affects the sim) in the same change.
 - In the docs, use terms as `docs/glossary.md` defines them. A new term, or a new meaning for one, goes into the glossary in the same change.
