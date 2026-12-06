@@ -43,20 +43,34 @@ function fileList(id: string, folder: string, extension: string): Plugin {
   };
 }
 
+/**
+ * The game server's security headers (docs/server-spec.md section 9) on everything the dev server and
+ * `vite preview` serve, worked out for each request's Host, as the game server does, so `connect-src`
+ * names the page's own WebSocket for older Safari. The dev server's policy allows inline styles, since
+ * it puts each CSS file in a <style> element.
+ */
+function securityHeadersPlugin(): Plugin {
+  const headers = (inlineStyles: boolean) => (request: { headers: { host?: string } }, response: { setHeader(name: string, value: string): unknown }, next: () => void) => {
+    for (const [name, value] of Object.entries(securityHeaders(request.headers.host, inlineStyles))) response.setHeader(name, value);
+    next();
+  };
+  return {
+    name: 'security-headers',
+    configureServer: (server) => void server.middlewares.use(headers(true)),
+    configurePreviewServer: (server) => void server.middlewares.use(headers(false)),
+  };
+}
+
 export default defineConfig({
   // Relative asset paths, so the built client works from any folder.
   base: './',
-  plugins: [fileList('virtual:models', 'models', '.glb'), fileList('virtual:portraits', 'portraits', '.webp'), fileList('virtual:music', 'music', '.mp3')],
+  plugins: [securityHeadersPlugin(), fileList('virtual:models', 'models', '.glb'), fileList('virtual:portraits', 'portraits', '.webp'), fileList('virtual:music', 'music', '.mp3')],
   define: { __APP_VERSION__: JSON.stringify(VERSION) },
   server: {
-    // The game server's security headers (docs/server-spec.md section 9), with inline styles allowed,
-    // since the dev server puts each CSS file in a <style> element.
-    headers: securityHeaders(undefined, true),
     // pnpm dev runs the game server next to Vite (docs/server-spec.md section 3). The proxy keeps the
     // page's Host, so the game server sees the page's own origin.
     proxy: { '/ws': { target: 'ws://localhost:8080', ws: true } },
   },
-  preview: { headers: securityHeaders() },
   build: {
     // Three.js with its addons is about 650 kB minified, and the rest of what both pages share about 140 kB.
     chunkSizeWarningLimit: 800,

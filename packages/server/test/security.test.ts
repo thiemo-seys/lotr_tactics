@@ -9,6 +9,8 @@ describe('originAllowed', () => {
     expect(originAllowed('http://localhost:5173', 'localhost:5173', [])).toBe(true);
     expect(originAllowed('http://192.168.1.20:5173', '192.168.1.20:5173', [])).toBe(true);
     expect(originAllowed('http://[::1]:8080', '[::1]:8080', [])).toBe(true);
+    // Docker's and some LAN names have underscores.
+    expect(originAllowed('http://lotr_box:8080', 'lotr_box:8080', [])).toBe(true);
   });
 
   it('ignores case and a default port written out or left out', () => {
@@ -92,9 +94,17 @@ describe('securityHeaders', () => {
     expect(csp.get('form-action')).toEqual(["'self'"]);
   });
 
+  it('allow images from data: URLs too, for the select chevron, and fonts and media from the page itself only', () => {
+    const csp = policy('localhost:8080');
+    expect(csp.get('img-src')).toEqual(["'self'", 'data:']);
+    expect(csp.get('font-src')).toEqual(["'self'"]);
+    expect(csp.get('media-src')).toEqual(["'self'"]);
+  });
+
   it("name the page's own WebSocket for browsers whose 'self' leaves it out", () => {
     expect(policy('tactics.example.com').get('connect-src')).toEqual(["'self'", 'ws://tactics.example.com', 'wss://tactics.example.com']);
     expect(policy('[::1]:8080').get('connect-src')).toEqual(["'self'", 'ws://[::1]:8080', 'wss://[::1]:8080']);
+    expect(policy('lotr_box:8080').get('connect-src')).toEqual(["'self'", 'ws://lotr_box:8080', 'wss://lotr_box:8080']);
     // A Host that could carry another directive is left out.
     expect(policy("a.example; script-src 'unsafe-inline'").get('connect-src')).toEqual(["'self'"]);
     expect(policy("a.example; script-src 'unsafe-inline'").get('script-src')).toEqual(["'self'"]);
