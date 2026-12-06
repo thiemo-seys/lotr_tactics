@@ -2708,6 +2708,22 @@ button.timer {
   color: var(--danger);
 }
 
+/* A raised stat, or a trait count that reaches a new level, has a triangle pointing up after it, and
+   a lowered stat one pointing down, so the change never rests on green and red alone (unit-card.ts). */
+.uc-trend {
+  display: inline-block;
+  width: 0.62em;
+  height: 0.5em;
+  margin-left: 0.22em;
+  vertical-align: 0.12em;
+  background: currentColor;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.uc-trend.down {
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
 .uc-items {
   display: flex;
   flex-wrap: wrap;
@@ -3009,6 +3025,53 @@ button.timer {
   content: '';
   background: rgba(255, 250, 220, 0.9);
   border-radius: 1px;
+}
+
+/* The far side's bars, red, are told apart by their shape too, so the sides never rest on colour
+   alone (viewer-spec.md section 4, Overlay): the frame's end is cut into a swallowtail, a pennant's
+   fork, where the near side's is square. The frame grows by the notch, so the bars are as long as the
+   near side's. A cut frame can't carry a box-shadow, so its outline, the 3★ glow and the prey's ring
+   are drop-shadows on the gauge, and its 2★ and 3★ gem sits in the fork, small enough that the fork's
+   tips still show past it. Planning has no bars, so other players' boards keep their plain medallions. */
+.unit-label.team-B .gauge:has(> .frame) {
+  --notch: 8px;
+  --edge-shadow: drop-shadow(0 0 0.5px #000) drop-shadow(0 0 0.5px #000) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6));
+
+  filter: var(--edge-shadow);
+}
+
+.unit-label.team-B .gauge.star-3:has(> .frame) {
+  filter: var(--edge-shadow) drop-shadow(0 0 3px rgba(246, 206, 100, 0.85));
+}
+
+.unit-label.team-B .frame {
+  width: calc(64px + var(--notch));
+  padding-right: calc(var(--frame) + var(--notch));
+  border-radius: 4px 0 0 4px;
+  box-shadow: none;
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--notch)) 50%, 100% 100%, 0 100%);
+}
+
+.unit-label.team-B .gauge .frame::after {
+  display: none;
+}
+
+.unit-label.team-B .gauge:is(.star-2, .star-3):has(> .frame)::after {
+  position: absolute;
+  top: 50%;
+  right: 1px;
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  content: '';
+  background: linear-gradient(135deg, var(--metal-hi), var(--metal) 45%, var(--metal-lo));
+  border-radius: 1px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.85);
+  transform: rotate(45deg);
+}
+
+.unit-label.team-B:is(.hunted-A, .hunted-B) .gauge:has(> .frame) {
+  filter: var(--edge-shadow) drop-shadow(0 0 1px var(--hunt)) drop-shadow(0 0 1px var(--hunt)) drop-shadow(0 0 4px var(--hunt));
 }
 
 .unit-label .bars {
@@ -8028,7 +8091,10 @@ body.play.compact .player-row .medal-hp {
   position: absolute;
   bottom: -3px;
   left: 50%;
-  display: block;
+  display: flex;
+  gap: 1px;
+  align-items: center;
+  justify-content: center;
   min-width: 24px;
   padding: 1px 4px;
   font: 800 12px/1.1 var(--font-body);
@@ -8045,6 +8111,14 @@ body.play.compact .player-row .medal-hp {
 body.play.compact .player-row.you .medal-hp {
   color: var(--gold-bright);
   border-color: #e3bc5f;
+}
+
+/* The person's own HP has a person before it, and the board on screen's an eye (side-panels.ts), so
+   neither rests on its colour alone. */
+body.play.compact .player-row .medal-hp .icon {
+  flex: none;
+  width: 10px;
+  height: 10px;
 }
 
 body.play.compact .player-row.shown:not(.you) .medal-hp {

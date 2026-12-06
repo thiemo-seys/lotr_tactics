@@ -49,7 +49,7 @@ function banner(card: UnitCard): HTMLElement {
               `uc-trait${t.active ? ' active' : ''}${t.reaches ? ' reaches' : ''}`,
               icon(TRAIT_ICONS[t.trait]),
               el('span', 'uc-trait-name', TRAITS[t.trait].name),
-              t.count === null ? null : el('span', 'uc-count', t.count),
+              t.count === null ? null : el('span', 'uc-count', t.count, t.reaches ? trendMark('up') : null),
             );
             // An active trait wears its own colour, as in the trait tracker.
             if (t.active) tag.style.setProperty('--trait', TRAIT_COLOURS[t.trait]);
@@ -95,16 +95,28 @@ function manaBar(now: number, max: number, className: string): HTMLElement {
 }
 
 function mainStat(stat: CardStat): HTMLElement {
-  return el('div', 'uc-stat', el('b', change(stat), stat.value, giftPart(stat)), el('span', '', stat.label));
+  return el('div', 'uc-stat', el('b', change(stat), stat.value, trendMark(stat.change), giftPart(stat)), el('span', '', stat.label));
 }
 
 function moreStat(stat: CardStat): HTMLElement {
-  return el('span', stat.label === 'Amp' ? 'uc-amp' : '', `${stat.label} `, el('b', change(stat), stat.value), giftPart(stat));
+  return el('span', stat.label === 'Amp' ? 'uc-amp' : '', `${stat.label} `, el('b', change(stat), stat.value, trendMark(stat.change)), giftPart(stat));
 }
 
 /** What Gifts add to a stat, small after it in the highest tier's colour among them. */
 function giftPart(stat: CardStat): HTMLElement | null {
   return stat.gift === undefined ? null : el('small', `uc-gift tier-${stat.gift.tier}`, stat.gift.value);
+}
+
+/**
+ * A small triangle after a raised or lowered stat, or a trait count that reaches a new level, pointing
+ * up or down, so the change shows by its shape as well as its colour (viewer-spec.md section 4, Unit
+ * cards).
+ */
+function trendMark(change: CardStat['change']): HTMLElement | null {
+  if (change === null) return null;
+  const mark = el('i', `uc-trend ${change}`);
+  mark.setAttribute('aria-hidden', 'true');
+  return mark;
 }
 
 function change(stat: CardStat): string {
