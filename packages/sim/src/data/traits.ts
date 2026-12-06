@@ -1,6 +1,8 @@
 // Trait definitions (docs/design.md section 4). Behaviour is in docs/sim-spec.md section 12.3.
 // All numbers are placeholders until balancing. Percentages are whole numbers.
 
+import { TRAIT_NAMES } from './names.js';
+
 export type OriginId =
   | 'hobbit'
   | 'elf'
@@ -54,7 +56,7 @@ export interface TraitDef<Level> {
 
 export const TRAITS: { readonly [K in TraitId]: TraitDef<TraitLevels[K]> } = {
   hobbit: {
-    name: 'Hobbit',
+    name: TRAIT_NAMES.hobbit,
     kind: 'origin',
     breakpoints: [2, 4, 6],
     levels: [
@@ -64,7 +66,7 @@ export const TRAITS: { readonly [K in TraitId]: TraitDef<TraitLevels[K]> } = {
     ],
   },
   elf: {
-    name: 'Elf',
+    name: TRAIT_NAMES.elf,
     kind: 'origin',
     breakpoints: [2, 4],
     levels: [
@@ -73,7 +75,7 @@ export const TRAITS: { readonly [K in TraitId]: TraitDef<TraitLevels[K]> } = {
     ],
   },
   dwarf: {
-    name: 'Dwarf',
+    name: TRAIT_NAMES.dwarf,
     kind: 'origin',
     breakpoints: [2, 3],
     levels: [
@@ -82,7 +84,7 @@ export const TRAITS: { readonly [K in TraitId]: TraitDef<TraitLevels[K]> } = {
     ],
   },
   gondor: {
-    name: 'Gondor',
+    name: TRAIT_NAMES.gondor,
     kind: 'origin',
     breakpoints: [2, 3],
     levels: [
@@ -91,25 +93,25 @@ export const TRAITS: { readonly [K in TraitId]: TraitDef<TraitLevels[K]> } = {
     ],
   },
   rohan: {
-    name: 'Rohan',
+    name: TRAIT_NAMES.rohan,
     kind: 'origin',
     breakpoints: [2, 4],
     levels: [{ attackSpeedPctPerDeath: 5 }, { attackSpeedPctPerDeath: 12 }],
   },
   istari: {
-    name: 'Istari',
+    name: TRAIT_NAMES.istari,
     kind: 'origin',
     breakpoints: [2],
     levels: [{ abilityPowerPerCast: 12 }],
   },
   orc: {
-    name: 'Orc',
+    name: TRAIT_NAMES.orc,
     kind: 'origin',
     breakpoints: [2, 4, 6],
     levels: [{ grunts: 1 }, { grunts: 2 }, { grunts: 4 }],
   },
   nazgul: {
-    name: 'Nazgûl',
+    name: TRAIT_NAMES.nazgul,
     kind: 'origin',
     breakpoints: [2, 3],
     levels: [
@@ -118,19 +120,19 @@ export const TRAITS: { readonly [K in TraitId]: TraitDef<TraitLevels[K]> } = {
     ],
   },
   ent: {
-    name: 'Ent',
+    name: TRAIT_NAMES.ent,
     kind: 'origin',
     breakpoints: [1],
     levels: [{ regenPctPerSecond: 2 }],
   },
   'dark-lord': {
-    name: 'Dark Lord',
+    name: TRAIT_NAMES['dark-lord'],
     kind: 'origin',
     breakpoints: [1],
     levels: [{ damageAmpPct: 15 }],
   },
   guardian: {
-    name: 'Guardian',
+    name: TRAIT_NAMES.guardian,
     kind: 'class',
     breakpoints: [2, 4, 6],
     levels: [
@@ -140,7 +142,7 @@ export const TRAITS: { readonly [K in TraitId]: TraitDef<TraitLevels[K]> } = {
     ],
   },
   archer: {
-    name: 'Archer',
+    name: TRAIT_NAMES.archer,
     kind: 'class',
     breakpoints: [2, 4, 6],
     levels: [
@@ -150,7 +152,7 @@ export const TRAITS: { readonly [K in TraitId]: TraitDef<TraitLevels[K]> } = {
     ],
   },
   rider: {
-    name: 'Rider',
+    name: TRAIT_NAMES.rider,
     kind: 'class',
     breakpoints: [2, 4, 6],
     levels: [
@@ -160,19 +162,19 @@ export const TRAITS: { readonly [K in TraitId]: TraitDef<TraitLevels[K]> } = {
     ],
   },
   burglar: {
-    name: 'Burglar',
+    name: TRAIT_NAMES.burglar,
     kind: 'class',
     breakpoints: [2, 4, 6],
     levels: [{ critDamagePct: 20 }, { critDamagePct: 45 }, { critDamagePct: 75 }],
   },
   captain: {
-    name: 'Captain',
+    name: TRAIT_NAMES.captain,
     kind: 'class',
     breakpoints: [2, 4, 6],
     levels: [{ damageAmpPct: 10 }, { damageAmpPct: 20 }, { damageAmpPct: 35 }],
   },
   sorcerer: {
-    name: 'Sorcerer',
+    name: TRAIT_NAMES.sorcerer,
     kind: 'class',
     breakpoints: [2, 4, 6],
     levels: [{ abilityPower: 20 }, { abilityPower: 45 }, { abilityPower: 80 }],
