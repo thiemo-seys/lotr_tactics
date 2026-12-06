@@ -1,7 +1,7 @@
 import { mkdirSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { extname, join } from 'node:path';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { WebSocket } from 'ws';
 import type { ClientMessage, ServerMessage } from '../src/protocol.js';
 import { CONTENT_TYPES, startServer, type RunningServer } from '../src/server.js';
@@ -14,12 +14,27 @@ beforeAll(async () => {
   writeFileSync(join(dir, 'play.js'), 'export {};');
   mkdirSync(join(dir, 'models'));
   writeFileSync(join(dir, 'models', 'frodo.glb'), 'glTF');
-  server = await startServer({ port: 0, clientDir: dir });
+  server = await startServer({ port: 0, clientDir: dir, allowedOrigins: ['https://tactics.example.com'] });
 });
 
 afterAll(() => server.close());
 
 const base = () => `http://127.0.0.1:${server.port}`;
+
+/** The HTTP status an upgrade on /ws gets with an Origin header, or 101 if the socket opens. */
+function upgradeStatus(origin: string): Promise<number> {
+  const ws = new WebSocket(`ws://127.0.0.1:${server.port}/ws`, { origin });
+  return new Promise((done) => {
+    ws.once('open', () => {
+      ws.close();
+      done(101);
+    });
+    ws.once('unexpected-response', (request, response) => {
+      done(response.statusCode ?? 0);
+      request.destroy();
+    });
+  });
+}
 
 /** A WebSocket client that waits for messages by type. */
 async function connect() {
@@ -71,6 +86,36 @@ describe('the Node server', () => {
     const publicDir = new URL('../../client/public/', import.meta.url);
     const kinds = new Set(readdirSync(publicDir, { recursive: true, encoding: 'utf8' }).map((file) => extname(file)).filter((kind) => kind !== ''));
     expect([...kinds].filter((kind) => !(kind in CONTENT_TYPES))).toEqual([]);
+  });
+
+  it('sends the security headers with every response', async () => {
+    for (const response of [await fetch(`${base()}/`), await fetch(`${base()}/missing.html`), await fetch(`${base()}/`, { method: 'POST' })]) {
+      const csp = response.headers.get('content-security-policy') ?? '';
+      expect(csp).toContain("default-src 'self'");
+      expect(csp).toContain("frame-ancestors 'none'");
+      expect(csp).toContain(`connect-src 'self' ws://127.0.0.1:${server.port} wss://127.0.0.1:${server.port}`);
+      expect(response.headers.get('x-content-type-options')).toBe('nosniff');
+      expect(response.headers.get('referrer-policy')).toBe('no-referrer');
+      expect(response.headers.get('permissions-policy')).toContain('camera=()');
+      expect(response.headers.get('cross-origin-opener-policy')).toBe('same-origin');
+    }
+  });
+
+  it('opens WebSockets from the page itself, the allowed origins and programs, and refuses other sites', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      expect(await upgradeStatus(base())).toBe(101);
+      expect(await upgradeStatus('https://tactics.example.com')).toBe(101);
+      expect(await upgradeStatus('https://evil.example')).toBe(403);
+      expect(await upgradeStatus('null')).toBe(403);
+      expect(warn).toHaveBeenCalledTimes(2);
+      expect(warn.mock.calls[0]![0]).toBe(`Refused a WebSocket from origin "https://evil.example" for host "127.0.0.1:${server.port}"`);
+    } finally {
+      warn.mockRestore();
+    }
+    // The ws package sends no Origin unless asked to, like any program.
+    const program = await connect();
+    program.close();
   });
 
   it('lets two people join one lobby, start, and see the same game', async () => {

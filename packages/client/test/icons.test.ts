@@ -38,6 +38,10 @@ describe('star badges', () => {
     });
   });
 
+  it('use no style attributes, which the Content-Security-Policy refuses', () => {
+    for (const svg of [STAR_BADGE_DEFS, ...([1, 2, 3] as const).map(starBadgeSvg)]) expect(svg).not.toMatch(/\sstyle=/);
+  });
+
   it('are gold with a gem only at 3★', () => {
     expect(starBadgeSvg(3)).toContain('url(#star-badge-gem)');
     expect(starBadgeSvg(2)).not.toContain('url(#star-badge-gem)');

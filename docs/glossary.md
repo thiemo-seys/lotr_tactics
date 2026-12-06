@@ -283,6 +283,7 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Lobby | A group of 8 seats that people join with a code before a game. | `server-spec.md` 7 |
 | Lobby host | The person who created the lobby and can start it. See *host* in section 11. | `server-spec.md` 2 |
 | `Host` | The interface that gives the browser-safe server code its time and randomness. See section 11. | `server-spec.md` 4 |
+| Web origin | A web page's scheme, host name and port, such as `https://tactics.example.com`, which a browser sends in a WebSocket upgrade's `Origin` header. The game server opens WebSockets only for the page's own web origin and those in `ALLOWED_ORIGINS`. See *origin* in section 11. | `server-spec.md` 9 |
 | Seat | One of a lobby's or game's player positions, numbered from 0. A person or a bot plays it. | `server-spec.md` 5.2 |
 | Match runner, match | What runs one game on the game server: its steps, timers, bots and Ready votes (`Match`). | `server-spec.md` 5 |
 | Match step | What the match is in: `council`, `planning`, `fight` or `over`. See *step* in section 11. | `server-spec.md` 5.1 |
@@ -340,7 +341,8 @@ Each of these words has more than one meaning, so the docs always say it as the 
 | **holder, bearer** | An item's **holder** is the unit holding it. The One Ring's **holder** is the player who has it. The unit wearing the One Ring or a Ring of Power is its **bearer**, never its holder. |
 | **tier** | **Cost tier**, **Gift tier** (Silver, Gold, Mithril) or **Corruption tier** (Boon to Consumed). |
 | **ready** | A unit is **ready** when it can act again after a cast or dash (`readyTick`). An attack's **cooldown is up**. A person's **Ready vote** is capitalised. |
-| **host** | The **lobby host** is a person. **`Host`**, in code format, is the interface for time and randomness. |
+| **host** | The **lobby host** is a person. **`Host`**, in code format, is the interface for time and randomness. The **`Host` header** is the host name and port an HTTP request was sent to. |
+| **origin** | Bare *origin* is a race or faction trait. A web page's is its **web origin**, sent in the **`Origin` header**. |
 | **unit, id** | A **unit id** names a unit's definition, such as `gimli`. An **owned unit** is one a player has, with its own numeric id. A unit in a fight has a **fight id**. Where it matters, say whether summons and monsters count. |
 | **unit card, shop card** | A **unit card** is a unit's own card, its tooltip. A tile in the shop's slots is a **shop card**, never a unit card. |
 | **fight, combat** | **Fight** in prose. *Combat* only in code names and the phrase *combat start*. |
