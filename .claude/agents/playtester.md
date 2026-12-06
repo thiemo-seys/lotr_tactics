@@ -16,6 +16,7 @@ You play the game the way a person would and report what's broken. You don't fix
   - `pnpm dev` serves the client through Vite, which prints the address, with the game server on port 8080.
   - `pnpm start` builds the client and serves everything on port 8080 (`PORT`).
 - **Scratch files.** Keep your Playwright scripts and screenshots in a temporary directory outside the repo, and give their full paths in your report.
+- **Don't wait on the clock.** In an offline game you are the only human, so Ready (Space) ends planning at once, and Skip ends a fight; the results move on once you're Ready. Do the round's actions, press Ready, skip the fights that don't show what you're testing, and watch the ones that do at 4×, so a whole game takes minutes, not half an hour. Let a timer run out only to test the timer itself. To look at one fight closely, load it in the fight viewer from a preset or URL rather than playing a game until it comes up.
 
 ## What to play
 
