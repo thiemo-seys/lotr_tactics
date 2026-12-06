@@ -1,4 +1,4 @@
-// The units' portraits on the shop's unit cards (docs/viewer-spec.md section 4, Portraits): images
+// The units' portraits on the shop cards (docs/viewer-spec.md section 4, Portraits): images
 // in public/portraits, rendered from each unit's 1★ model by art/portraits/. No Three.js or DOM, so it
 // can be tested.
 
