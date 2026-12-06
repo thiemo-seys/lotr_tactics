@@ -5,6 +5,7 @@
 // (PlayFlow.shownView), and the tracker shows its round's result only once its results do.
 
 import { GIFTS, RING, roundType } from '@lotr-tactics/sim';
+import BRAND from '../brand.json';
 import type { PlayFlow } from '../flow.js';
 import { ROUND_NAMES, healthLines, hudStats, incomeView, nextLevelLine, plural, ringStatus, shopOddsView, stageTrack, timerView, type HudStats, type StageNode } from '../hud.js';
 import { ROUND_ICONS } from '../icons.js';
@@ -116,7 +117,7 @@ export class HudBar {
     show(this.playerBar, flow.inGame);
     const { tracked } = this;
     if (!flow.inGame) {
-      rebuild(this.round, 'title', () => [el('span', 'brand', icon('one-ring'), 'LOTR Tactics')]);
+      rebuild(this.round, 'title', () => [el('span', 'brand', icon('one-ring'), BRAND.name)]);
       tracked.stage = -1;
       show(this.timer, false);
       return;
