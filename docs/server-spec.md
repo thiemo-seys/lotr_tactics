@@ -92,7 +92,7 @@ interface Host {
 
 - The Node server uses `performance.now`, `crypto.randomInt` and `crypto.randomUUID`.
 - Nothing has its own timers. The owner calls `update()` about every 100 ms, which runs anything whose time has come. Tests use a fake `Host` and move its clock forward.
-- A game's seed comes from `random`. It is never sent to clients.
+- A game's seed comes from `random`, unless the lobby was created with a chosen seed (section 9). It is never sent to clients.
 
 ---
 
