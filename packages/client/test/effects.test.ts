@@ -293,7 +293,8 @@ describe('an interrupted cast', () => {
     const { p, fx } = fight('traits', 'rohirrim', 3);
     fx.still = true;
     toCast(p, fx, 'Forth Eorlingas!', 12);
-    const ribbon = fx.ribbons.find((r) => r.unit === 12)!;
+    // Not the faint ribbon of Sam's swap with him on 191.
+    const ribbon = fx.ribbons.find((r) => r.unit === 12 && !r.swap)!;
     expect(ribbon).toMatchObject({ start: 218 });
     const marks = fx.marks.filter((m) => m.start === 207 && m.colour === ABILITY_LOOKS.theoden!.colour && m.team === 'B');
     expect(marks.length).toBe(3);
@@ -305,7 +306,7 @@ describe('an interrupted cast', () => {
     // Nothing of the charge until he casts it again on 268.
     while (p.combat.tick < 265) {
       stepTo(p, fx, p.combat.tick + 1);
-      expect(fx.ribbons.filter((r) => r.unit === 12)).toEqual([]);
+      expect(fx.ribbons.filter((r) => r.unit === 12 && !r.swap)).toEqual([]);
     }
     expect(fx.marks.filter((x) => marks.includes(x))).toEqual([]);
   });

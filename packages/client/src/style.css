@@ -5,6 +5,7 @@
 @import '@fontsource/cinzel/latin-700.css';
 @import '@fontsource/cinzel/latin-900.css';
 @import '@fontsource-variable/inter/wght.css';
+@import './styles/statuses.css';
 
 /* ---------------------------------------------------------------- Tokens */
 
@@ -3212,18 +3213,6 @@ button.timer {
   width: 11px;
   height: 11px;
   stroke-width: 2.4;
-}
-
-.unit-label .status.stun {
-  color: #fde047;
-}
-
-.unit-label .status.stunImmune {
-  color: #9cc9ff;
-}
-
-.unit-label .status.untargetable {
-  color: #c9b5ff;
 }
 
 /* Stacks of growing power and the tide of battle (labels.ts): the trait's icon and its count. */

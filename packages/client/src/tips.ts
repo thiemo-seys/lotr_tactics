@@ -55,6 +55,7 @@ import { TONGS_NAME, itemInfo, tongsLines } from './items.js';
 import { liveryOf } from './livery.js';
 import { meterRows } from './meter.js';
 import { ringInfo } from './ring.js';
+import { statusLines } from './status-lines.js';
 import { TRAIT_COLOURS, traitInfo, traitRows, type TraitUnit } from './traits.js';
 import { displayName, isRosterUnit } from './units.js';
 
@@ -451,11 +452,7 @@ export function fighterTip(unit: UnitState, name: string, events: readonly Comba
           cost: null,
           livery: hexColour(liveryOf(unit.unitId)),
         };
-  const statuses = [
-    ...(unit.statuses.has('stun') ? [{ icon: 'stun' as const, text: 'Stunned' }] : []),
-    ...(unit.statuses.has('untargetable') ? [{ icon: 'untargetable' as const, text: 'Untargetable' }] : []),
-    ...(unit.statuses.has('stunImmune') ? [{ icon: 'guardian' as const, text: "Can't be stunned" }] : []),
-  ];
+  const statuses = statusLines(unit, events);
   // Its Gifts' part, from the row it started in, and its amp, as the fight counts them at tick 0.
   const gifts = fight?.gifts?.[unit.team] ?? [];
   const spawn = events.find((e) => e.type === 'spawn' && e.unit === unit.id);

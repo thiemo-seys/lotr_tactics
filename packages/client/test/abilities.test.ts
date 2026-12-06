@@ -52,7 +52,7 @@ describe('ability text', () => {
     expect(at('legolas')).toEqual(['Hits its target 5 times for 120 physical damage each (can crit).']);
     expect(at('pippin')).toEqual(['Deals 140 physical damage to its target, bouncing to up to 2 more enemies.']);
     expect(at('frodo')).toEqual(['Becomes untargetable for 2s, then deals 525 physical damage to its target (×1.5 against Orc).']);
-    expect(at('treebeard')).toEqual(['Throws its target onto the biggest group of enemies.', 'Deals 400 physical damage to the thrown enemy and enemies next to it.']);
+    expect(at('treebeard')).toEqual(['Throws its target onto the largest enemy group (a boulder if Large).', 'Deals 400 physical damage to it and enemies beside it.']);
     expect(at('gothmog')).toEqual(['Summons 2 Orc grunts.', 'Gives itself and Orc allies within 2 hexes +25% Attack Damage for 5s.']);
     expect(at('witch-king').at(-1)).toBe('Passive: takes 50% less damage from Gondor and Rohan units, except Éowyn.');
   });

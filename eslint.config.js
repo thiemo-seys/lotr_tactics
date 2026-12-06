@@ -18,7 +18,7 @@ const BROWSER_SAFE = 'the client imports it too; only server.ts and main.ts may 
 const CLIENT = 'packages/client/src';
 const BOUNDARY = 'keep logic without Three.js or the DOM in a module of its own (docs/viewer-spec.md section 2; the allow-lists are in eslint.config.js)';
 // The modules that draw with Three.js.
-const THREE_MODULES = ['arena.ts', 'fx.ts', 'models.ts', 'post.ts', 'scene.ts', 'tiles.ts'];
+const THREE_MODULES = ['animator.ts', 'arena.ts', 'fx.ts', 'fx-parts.ts', 'models.ts', 'post.ts', 'scene.ts', 'tiles.ts'];
 // The modules that use the page: those, and the DOM pieces in ui/ and play/.
 const DOM_MODULES = [
   ...THREE_MODULES,

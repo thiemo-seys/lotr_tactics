@@ -1,0 +1,33 @@
+/* Statuses and control effects as the page shows them (docs/viewer-spec.md section 5, Statuses): each
+   status mark's colour on a unit's label, a silenced unit's mana bar, and the fight log's line for a
+   unit an ability moves. */
+
+.unit-label .status.stun {
+  color: #fde047;
+}
+
+.unit-label .status.stunImmune {
+  color: #9cc9ff;
+}
+
+.unit-label .status.untargetable {
+  color: #c9b5ff;
+}
+
+.unit-label .status.silence {
+  color: #aeb8c4;
+}
+
+.unit-label .status.taunt {
+  color: #ff9a6a;
+}
+
+/* A silenced unit's mana bar, greyed, so a full bar that doesn't cast reads at a glance. */
+.unit-label .bar.mana.silenced .fill {
+  background: linear-gradient(180deg, #9aa3ad, #5d6670);
+}
+
+/* A unit an ability moved: a knockback, swap or throw (log.ts). */
+#log .line.displace {
+  color: #e8c27a;
+}

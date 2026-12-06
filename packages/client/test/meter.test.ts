@@ -64,6 +64,16 @@ describe('damage meter', () => {
     ]);
   });
 
+  it('counts an execute for no one, dealt or taken, as it has no damage event', () => {
+    // Gimli (2) executed by Gothmog (0) after the fight above: the Health it took is no one's.
+    const executed: CombatEvent[] = [...events, { type: 'death', tick: 4, unit: 2, executedBy: 0 }];
+    expect(meterRows(executed, 'A', 'dealt').map((r) => [r.unitId, r.total])).toEqual(meterRows(events, 'A', 'dealt').map((r) => [r.unitId, r.total]));
+    expect(meterRows(executed, 'B', 'taken').map((r) => [r.unitId, r.total, r.dead])).toEqual([
+      ['gimli', 180, true],
+      ['eye-nazgul', 0, false],
+    ]);
+  });
+
   it('counts healing and shielding', () => {
     expect(meterRows(events, 'A', 'healing').map((r) => [r.unitId, r.parts])).toEqual([
       ['gothmog', [{ part: 'shield', amount: 60 }]],
