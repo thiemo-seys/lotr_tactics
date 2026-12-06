@@ -41,7 +41,7 @@ What changes in the game for the people who play it: new content, changed rules 
 - **New** The menu shows the protocol version beside the game's version, as `v0.1.0 · protocol 1`.
 - **New** Copy fight link, in the top bar's menu while your fight plays and in its results, copies a link that plays the fight again in the fight viewer, for a bug report.
 - **New** The fight viewer plays a fight from a link, with a note saying it came from a game, from another version's game, which may play out differently, or that the link is broken and why.
-- **Fix** A unit dragged to a new place no longer jumps back to where it was for a moment before moving there.
+- **Fix** A unit dragged to a new place, or onto the shop to sell it, no longer shows back where it was for a moment before moving there or going.
 
 ### Online play
 
