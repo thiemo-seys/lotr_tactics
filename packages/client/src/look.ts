@@ -391,57 +391,58 @@ export interface AbilityLook {
 }
 
 /**
- * Each ability's look, by its name: every unit's and every monster's (a test checks there is one for
- * each, with a projectile for those delivered by `projectile` or `lob`). An ability missing from the
- * table takes its damage type's default (`EFFECTS.abilityDefault`).
+ * Each ability's look, by the id of the unit or monster whose ability it is, so that renaming an
+ * ability keeps its look (docs/ip-swap.md): every unit's and every monster's (a test checks there is
+ * one for each, with a projectile for those delivered by `projectile` or `lob`). An ability missing
+ * from the table takes its damage type's default (`EFFECTS.abilityDefault`).
  */
 export const ABILITY_LOOKS: Readonly<Record<string, AbilityLook>> = {
   // 1-cost
-  Loyal: { colour: 0xffd98a },
-  'Barrow-blade': { colour: 0xbfe0ff },
-  'Stone toss': { colour: 0xe8c890, projectile: 'stone' },
-  'Shield bash': { colour: 0xdfe6f0 },
-  Doorward: { colour: 0xffc94d },
-  Sneak: { colour: 0xa6c75a },
-  'Warg bite': { colour: 0xe0573e },
-  Volley: { colour: 0xe08a3c, projectile: 'arrow' },
+  sam: { colour: 0xffd98a },
+  merry: { colour: 0xbfe0ff },
+  pippin: { colour: 0xe8c890, projectile: 'stone' },
+  beregond: { colour: 0xdfe6f0 },
+  hama: { colour: 0xffc94d },
+  grishnakh: { colour: 0xa6c75a },
+  sharku: { colour: 0xe0573e },
+  gorbag: { colour: 0xe08a3c, projectile: 'arrow' },
   // 2-cost
-  'Slip away': { colour: 0xd8e4ff },
-  'Lórien volley': { colour: 0xd4ecb0, projectile: 'arrow' },
-  "Ranger's shot": { colour: 0xffd56a, projectile: 'arrow' },
-  'Horn of the Hornburg': { colour: 0xffd34d },
-  'Lord of Moria': { colour: 0x9fc0ff },
-  'Piercing arrow': { colour: 0xff7a3c, projectile: 'arrow' },
-  Flock: { colour: 0xb6d97a, projectile: 'bolt' },
-  'Black Breath': { colour: 0x9fe6c0, projectile: 'bolt' },
+  frodo: { colour: 0xd8e4ff },
+  haldir: { colour: 0xd4ecb0, projectile: 'arrow' },
+  faramir: { colour: 0xffd56a, projectile: 'arrow' },
+  gamling: { colour: 0xffd34d },
+  balin: { colour: 0x9fc0ff },
+  lurtz: { colour: 0xff7a3c, projectile: 'arrow' },
+  radagast: { colour: 0xb6d97a, projectile: 'bolt' },
+  ringwraith: { colour: 0x9fe6c0, projectile: 'bolt' },
   // 3-cost
-  'Riddles in the Dark': { colour: 0xc8a8ff },
-  'My precious': { colour: 0xf0c040 },
-  'And my axe!': { colour: 0xffa040 },
-  'Horn of Gondor': { colour: 0xffc94d },
-  'Spear thrust': { colour: 0xd8e070 },
-  Shieldmaiden: { colour: 0xfff0c0 },
-  'Bred for war': { colour: 0xd04a2a },
-  'Shadow ride': { colour: 0x8fdcb0 },
+  bilbo: { colour: 0xc8a8ff },
+  gollum: { colour: 0xf0c040 },
+  gimli: { colour: 0xffa040 },
+  boromir: { colour: 0xffc94d },
+  eomer: { colour: 0xd8e070 },
+  eowyn: { colour: 0xfff0c0 },
+  ugluk: { colour: 0xd04a2a },
+  khamul: { colour: 0x8fdcb0 },
   // 4-cost
-  Flurry: { colour: 0xe8f0ff, projectile: 'arrow' },
-  'Healer of Rivendell': { colour: 0x9cf0b0 },
-  Andúril: { colour: 0xcfe6ff },
-  'Forth Eorlingas!': { colour: 0xffd34d },
-  'Iron Hills': { colour: 0xff8a3c },
-  'Fire of Orthanc': { colour: 0xff7a2a, projectile: 'fireball' },
-  'Unleash the Orcs': { colour: 0xe06a2a },
+  legolas: { colour: 0xe8f0ff, projectile: 'arrow' },
+  elrond: { colour: 0x9cf0b0 },
+  aragorn: { colour: 0xcfe6ff },
+  theoden: { colour: 0xffd34d },
+  dain: { colour: 0xff8a3c },
+  saruman: { colour: 0xff7a2a, projectile: 'fireball' },
+  gothmog: { colour: 0xe06a2a },
   // 5-cost
-  'You shall not pass': { colour: 0x9fd0ff },
-  'Light of the Eldar': { colour: 0xe8f4ff },
-  'Morgul mace': { colour: 0x9ae06a },
-  Boulder: { colour: 0xb8a070, projectile: 'stone' },
-  Sweep: { colour: 0xff5a1e },
+  gandalf: { colour: 0x9fd0ff },
+  galadriel: { colour: 0xe8f4ff },
+  'witch-king': { colour: 0x9ae06a },
+  treebeard: { colour: 0xb8a070, projectile: 'stone' },
+  sauron: { colour: 0xff5a1e },
   // Monsters
-  Smash: { colour: 0xd09050 },
-  Tentacles: { colour: 0x6ad0c0 },
-  Trample: { colour: 0xe0b070 },
-  'Whip of flame': { colour: 0xff6a1a },
+  'cave-troll': { colour: 0xd09050 },
+  watcher: { colour: 0x6ad0c0 },
+  mumak: { colour: 0xe0b070 },
+  balrog: { colour: 0xff6a1a },
 };
 
 /** What a ranged basic attack looses: an arrow, a thrown stone, or a bolt of light. */

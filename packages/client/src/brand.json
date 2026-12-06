@@ -1,0 +1,7 @@
+{
+  "about": "The game's name, its tagline, the notice that it is an unofficial fan project, and where its source is: the one place each is written (docs/ip-swap.md). vite.config.ts puts them into index.html and play.html, as %GAME_NAME%, %GAME_TAGLINE%, %GAME_NOTICE% and %GAME_SOURCE%, and the play page's code imports this file. public/manifest.webmanifest repeats the name and the tagline, which test/brand.test.ts keeps the same.",
+  "name": "LOTR Tactics",
+  "tagline": "An auto battler of Middle-earth",
+  "notice": "An unofficial, non-commercial fan project, not affiliated with or endorsed by the Tolkien Estate, Middle-earth Enterprises, Warner Bros., New Line Cinema or Amazon. The Lord of the Rings, and the names and marks that go with it, belong to their owners.",
+  "source": "https://github.com/thiemo-seys/lotr_tactics"
+}
