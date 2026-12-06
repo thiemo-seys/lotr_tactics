@@ -1,10 +1,10 @@
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { extname, join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { WebSocket } from 'ws';
 import type { ClientMessage, ServerMessage } from '../src/protocol.js';
-import { startServer, type RunningServer } from '../src/server.js';
+import { CONTENT_TYPES, startServer, type RunningServer } from '../src/server.js';
 
 let server: RunningServer;
 
@@ -59,10 +59,18 @@ describe('the Node server', () => {
     expect(page.headers.get('content-type')).toContain('text/html');
     expect(await page.text()).toContain('fight viewer');
     expect((await fetch(`${base()}/play.js`)).headers.get('content-type')).toContain('text/javascript');
-    expect((await fetch(`${base()}/models/frodo.glb`)).headers.get('content-type')).toBe('model/gltf-binary');
+    const model = await fetch(`${base()}/models/frodo.glb`);
+    expect(model.headers.get('content-type')).toBe('model/gltf-binary');
+    expect(model.headers.get('x-content-type-options')).toBe('nosniff');
     expect((await fetch(`${base()}/missing.html`)).status).toBe(404);
     expect((await fetch(`${base()}/%2e%2e/%2e%2e/etc/passwd`)).status).toBe(404);
     expect((await fetch(`${base()}/..%2F..%2Fpackage.json`)).status).toBe(404);
+  });
+
+  it('has a content type for every kind of file in the public folder', () => {
+    const publicDir = new URL('../../client/public/', import.meta.url);
+    const kinds = new Set(readdirSync(publicDir, { recursive: true, encoding: 'utf8' }).map((file) => extname(file)).filter((kind) => kind !== ''));
+    expect([...kinds].filter((kind) => !(kind in CONTENT_TYPES))).toEqual([]);
   });
 
   it('lets two people join one lobby, start, and see the same game', async () => {
