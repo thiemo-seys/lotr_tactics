@@ -18,6 +18,7 @@
     "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build",
     "balance": "pnpm --filter @lotr-tactics/sim balance",
     "docs:tables": "pnpm --filter @lotr-tactics/sim docs:tables",
+    "replay": "pnpm --filter @lotr-tactics/server replay",
     "models": "pnpm --filter @lotr-tactics/client models",
     "portraits": "pnpm --filter @lotr-tactics/client portraits",
     "items": "pnpm --filter @lotr-tactics/client items",

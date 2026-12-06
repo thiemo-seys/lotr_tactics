@@ -11,7 +11,8 @@
   "scripts": {
     "dev": "tsx watch src/main.ts --chosen-seeds",
     "start": "tsx src/main.ts",
-    "typecheck": "tsc",
+    "typecheck": "tsc && tsc -p scripts",
+    "replay": "tsx scripts/replay.ts",
     "test": "vitest run"
   },
   "dependencies": {

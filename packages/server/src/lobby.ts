@@ -3,12 +3,16 @@
 import type { Action, ActionResult } from '@lotr-tactics/sim';
 import { LOBBY } from './config.js';
 import type { Host } from './host.js';
+import type { Logger } from './log.js';
 import { Match } from './match.js';
 import type { LobbyView, SeatView, ServerMessage } from './protocol.js';
+import { matchReport, type GameReport } from './report.js';
 
 /** One connection to the server. */
 export interface Client {
   send(message: ServerMessage): void;
+  /** A number for the connection in the logs, if the server gives it one. */
+  readonly id?: number;
 }
 
 interface Member {
@@ -41,6 +45,8 @@ export class Lobby {
     readonly code: string,
     private readonly host: Host,
     private readonly seed: number,
+    /** Where the match logs, each entry naming this lobby. */
+    private readonly log: Logger,
   ) {}
 
   get started(): boolean {
@@ -125,6 +131,7 @@ export class Lobby {
       connected: this.members.map((m) => m?.client != null),
       host: this.host,
       send: (to, message) => this.members[to]?.client?.send(message),
+      log: (entry) => this.log({ ...entry, lobby: this.code }),
     });
     this.broadcast();
     this.match.start();
@@ -142,6 +149,27 @@ export class Lobby {
   /** Runs the match's timers, and lets a match the bots are finishing play on until `deadline` (section 5.1). */
   update(deadline: number): void {
     this.match?.update(deadline);
+  }
+
+  /**
+   * A report on the game, with its record (docs/server-spec.md section 13), or null before it starts.
+   * `error` is what the match threw, if it did.
+   */
+  report(version: string, error?: unknown): GameReport | null {
+    if (this.match === null) return null;
+    return matchReport(this.match, { version, lobby: this.code, error });
+  }
+
+  /** Closes the lobby: everyone connected is told why, and the connections that were in it are returned. */
+  close(reason: string): Client[] {
+    const clients: Client[] = [];
+    for (const member of this.members) {
+      if (member?.client == null) continue;
+      clients.push(member.client);
+      member.client.send({ type: 'left', reason });
+      member.client = null;
+    }
+    return clients;
   }
 
   view(): LobbyView {

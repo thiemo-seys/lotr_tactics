@@ -2,7 +2,7 @@
 
 import { randomInt, randomUUID } from 'node:crypto';
 import { createReadStream, statSync } from 'node:fs';
-import { createServer, type ServerResponse } from 'node:http';
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { extname, resolve, sep } from 'node:path';
 import { performance } from 'node:perf_hooks';
@@ -11,6 +11,8 @@ import { SERVER } from './config.js';
 import type { Host } from './host.js';
 import { Lobbies } from './lobbies.js';
 import type { Client } from './lobby.js';
+import { SILENT, type LogEntry, type Logger } from './log.js';
+import { parseClientReport } from './report.js';
 import { originAllowed, securityHeaders } from './security.js';
 
 /** 2⁴⁸ − 1, the widest range `crypto.randomInt` takes. */
@@ -34,6 +36,23 @@ export interface ServerOptions {
    * them from `ALLOWED_ORIGINS`. None by default.
    */
   readonly allowedOrigins?: readonly string[];
+  /** Where the server logs (section 13.2): `jsonLines` in `main.ts`. Nothing by default. */
+  readonly log?: Logger;
+  /** The game's version, for game reports. */
+  readonly version?: string;
+}
+
+/** A logger that writes each entry as one line of JSON, with the time first (section 13.2). */
+export function jsonLines(write: (line: string) => void): Logger {
+  return (entry: LogEntry) => {
+    let line: string;
+    try {
+      line = JSON.stringify({ time: new Date().toISOString(), ...entry });
+    } catch (error) {
+      line = JSON.stringify({ time: new Date().toISOString(), level: 'error', event: 'log-failed', of: entry.event, error: String(error) });
+    }
+    write(`${line}\n`);
+  };
 }
 
 export interface RunningServer {
@@ -62,11 +81,17 @@ export const CONTENT_TYPES: Readonly<Record<string, string>> = {
 };
 
 export function startServer(options: ServerOptions): Promise<RunningServer> {
-  const lobbies = new Lobbies(nodeHost, { chosenSeeds: options.chosenSeeds === true });
+  const log = options.log ?? SILENT;
+  const lobbies = new Lobbies(nodeHost, { chosenSeeds: options.chosenSeeds === true, log, version: options.version });
   const root = options.clientDir === null ? null : resolve(options.clientDir);
   const allowedOrigins = options.allowedOrigins ?? [];
+  const reports = new ReportLimit(log);
   const http = createServer((request, response) => {
     for (const [name, value] of Object.entries(securityHeaders(request.headers.host))) response.setHeader(name, value);
+    if (requestPath(request.url) === '/report') {
+      receiveReport(request, response, lobbies, reports, log);
+      return;
+    }
     if (request.method !== 'GET' && request.method !== 'HEAD') {
       response.writeHead(405).end();
       return;
@@ -88,7 +113,7 @@ export function startServer(options: ServerOptions): Promise<RunningServer> {
       socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\nContent-Length: 0\r\n\r\n', () => socket.destroy());
       return;
     }
-    sockets.handleUpgrade(request, socket, head, (ws) => connect(ws, lobbies, alive));
+    sockets.handleUpgrade(request, socket, head, (ws) => connect(ws, lobbies, alive, log));
   });
 
   // Connections that haven't answered the last ping are dropped.
@@ -130,12 +155,19 @@ export function requestPath(url: string | undefined): string | null {
   }
 }
 
-function connect(ws: WebSocket, lobbies: Lobbies, alive: WeakMap<WebSocket, boolean>): void {
+/** Numbers for connections in the logs, which never name their addresses. */
+let connections = 0;
+
+function connect(ws: WebSocket, lobbies: Lobbies, alive: WeakMap<WebSocket, boolean>, log: Logger): void {
+  const id = ++connections;
+  const opened = performance.now();
   const client: Client = {
+    id,
     send: (message) => {
       if (ws.readyState === ws.OPEN) ws.send(JSON.stringify(message));
     },
   };
+  log({ level: 'info', event: 'connection-opened', connection: id });
   alive.set(ws, true);
   let windowStart = performance.now();
   let messages = 0;
@@ -147,13 +179,103 @@ function connect(ws: WebSocket, lobbies: Lobbies, alive: WeakMap<WebSocket, bool
       messages = 0;
     }
     if (++messages > SERVER.rateMessages) {
+      if (messages === SERVER.rateMessages + 1) log({ level: 'warn', event: 'too-many-messages', connection: id });
       ws.close(1008, 'Too many messages');
       return;
     }
     lobbies.receive(client, isBinary ? '' : String(data));
   });
-  ws.on('close', () => lobbies.disconnect(client));
-  ws.on('error', () => ws.terminate());
+  ws.on('close', (code) => {
+    log({ level: 'info', event: 'connection-closed', connection: id, code, ms: Math.round(performance.now() - opened) });
+    lobbies.disconnect(client);
+  });
+  ws.on('error', (error) => {
+    log({ level: 'warn', event: 'connection-error', connection: id, message: error.message });
+    ws.terminate();
+  });
+}
+
+/** How many reports have come in the current window, everyone's together (section 13.3). */
+class ReportLimit {
+  private windowStart = performance.now();
+  private taken = 0;
+  private turnedAway = 0;
+
+  constructor(private readonly log: Logger) {}
+
+  /** Whether another report may come in now. */
+  take(): boolean {
+    const now = performance.now();
+    if (now - this.windowStart >= SERVER.reportSeconds * 1000) {
+      if (this.turnedAway > 0) this.log({ level: 'warn', event: 'reports-turned-away', count: this.turnedAway, seconds: SERVER.reportSeconds });
+      this.windowStart = now;
+      this.taken = 0;
+      this.turnedAway = 0;
+    }
+    if (this.taken >= SERVER.reportsPerWindow) {
+      this.turnedAway++;
+      return false;
+    }
+    this.taken++;
+    return true;
+  }
+}
+
+/**
+ * `POST /report`: a page's error report (section 13.3). It is logged, with the server's own report
+ * on the game when it names an online lobby that is still open. The server's report has the seed,
+ * so it goes only to the log, never back to the page.
+ */
+function receiveReport(request: IncomingMessage, response: ServerResponse, lobbies: Lobbies, limit: ReportLimit, log: Logger): void {
+  if (request.method !== 'POST') {
+    response.writeHead(405, { allow: 'POST' }).end();
+    return;
+  }
+  if (Number(request.headers['content-length'] ?? 0) > SERVER.maxReportBytes) {
+    log({ level: 'warn', event: 'report-refused', reason: 'too large' });
+    response.writeHead(413, { connection: 'close' }).end();
+    request.destroy();
+    return;
+  }
+  if (!limit.take()) {
+    response.writeHead(429, { 'retry-after': String(SERVER.reportSeconds) }).end();
+    request.resume();
+    return;
+  }
+  const chunks: Buffer[] = [];
+  let size = 0;
+  let tooLarge = false;
+  request.on('data', (chunk: Buffer) => {
+    if (tooLarge) return;
+    size += chunk.length;
+    if (size > SERVER.maxReportBytes) {
+      tooLarge = true;
+      log({ level: 'warn', event: 'report-refused', reason: 'too large' });
+      response.writeHead(413, { connection: 'close' }).end();
+      request.destroy();
+      return;
+    }
+    chunks.push(chunk);
+  });
+  request.on('end', () => {
+    if (tooLarge) return;
+    const report = parseClientReport(Buffer.concat(chunks).toString('utf8'));
+    if (report === null) {
+      log({ level: 'warn', event: 'report-refused', reason: 'not a JSON object' });
+      response.writeHead(400).end();
+      return;
+    }
+    const inGame = report.source === 'game' && typeof report.lobby === 'string';
+    let server = null;
+    try {
+      server = inGame ? lobbies.report(report.lobby as string) : null;
+    } catch {
+      // A game too broken to report on: the page's report is logged on its own.
+    }
+    log({ level: 'error', event: 'client-report', report, server });
+    response.writeHead(204).end();
+  });
+  request.on('error', () => request.destroy());
 }
 
 function serveFile(root: string | null, url: string, response: ServerResponse): void {
