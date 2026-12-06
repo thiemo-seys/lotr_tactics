@@ -41,14 +41,12 @@ export const PENDING = {
   /** Units without their 2★ gear model, `<id>-2`: the client shows the 1★ model at 2★. */
   gearModel: {
     grima: 'Roster slice B: comes with its 1★ model.',
-    shagrat: 'Roster slice B: comes with its 1★ model.',
     'mouth-of-sauron': 'Roster slice B: comes with its 1★ model.',
   } as Pending<UnitId>,
 
   /** Units without their 3★ book model, `<id>-3`: the client shows the model of the level below. */
   bookModel: {
     grima: 'Roster slice B: comes with its 1★ model.',
-    shagrat: 'Roster slice B: comes with its 1★ model.',
     'mouth-of-sauron': 'Roster slice B: comes with its 1★ model.',
   } as Pending<UnitId>,
 
