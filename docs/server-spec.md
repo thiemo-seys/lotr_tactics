@@ -403,7 +403,7 @@ Two smaller tools from section 9 and `viewer-spec.md` section 6 do part of this:
 | `reports-turned-away` | warn | `count` the limit turned away in a window, and the window's `seconds`: logged once, when the window ends (section 13.3) |
 | `crash` | error | `error`: something thrown outside any lobby's handling, logged before the process stops |
 
-- **An error in a match:** `Lobbies` catches anything thrown while it handles a message, a disconnect or a lobby's timers. It logs `error` with a report on the lobby's game, then closes the lobby, whose game can't be trusted to go on: everyone connected gets `left` with the reason "Something went wrong with this game, and it has ended.", and the lobby is logged closed with reason `error`. A person whose `leave` threw is told too, though they were already out of the lobby. Other lobbies play on. A message that throws outside a lobby is refused with "Something went wrong on the server."
+- **An error in a match:** `Lobbies` catches anything thrown while it handles a message, a disconnect or a lobby's timers. It logs `error` with a report on the lobby's game, then closes the lobby, whose game can't be trusted to go on: everyone connected gets `left` with the reason "Something went wrong with this game, and it has ended.", and the lobby is logged closed with reason `error`. A person whose `leave` threw is told too, though they were already out of the lobby, and so is one whose `join` or `rejoin` threw, in the lobby it names. Other lobbies play on. A message that throws outside a lobby is refused with "Something went wrong on the server."
 - Logs hold seeds, so they stay with whoever runs the server.
 
 ### 13.3 Error reports

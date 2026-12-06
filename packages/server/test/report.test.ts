@@ -259,6 +259,33 @@ describe('errors in a match', () => {
     }
   });
 
+  it('in a rejoin into a started game are logged with a report, and close the lobby', () => {
+    const host = new FakeHost();
+    const logs: LogEntry[] = [];
+    const lobbies = new Lobbies(host, { seed: () => 6, log: (entry) => logs.push(JSON.parse(JSON.stringify(entry)) as LogEntry), version: '9.9.9' });
+    const frodo = new FakeClient(1);
+    const sam = new FakeClient(2);
+    lobbies.receive(frodo, JSON.stringify({ type: 'create', name: 'Frodo' }));
+    const code = last(frodo.inbox, 'joined')!.code;
+    lobbies.receive(sam, JSON.stringify({ type: 'join', code, name: 'Sam' }));
+    const token = last(sam.inbox, 'joined')!.token;
+    lobbies.receive(frodo, JSON.stringify({ type: 'start' }));
+    lobbies.disconnect(sam);
+    vi.spyOn(Match.prototype, 'setConnected').mockImplementation(() => {
+      throw new Error('The rejoin tripped.');
+    });
+    const again = new FakeClient(3);
+    lobbies.receive(again, JSON.stringify({ type: 'rejoin', code, token }));
+
+    const entry = logs.find((e) => e.event === 'error')!;
+    expect(entry).toMatchObject({ level: 'error', where: 'message:rejoin', lobby: code, error: { message: 'The rejoin tripped.' } });
+    expect(entry.report).toMatchObject({ source: 'server', lobby: code, error: { message: 'The rejoin tripped.' } });
+    expect(logs.at(-1)).toEqual({ level: 'info', event: 'lobby-closed', lobby: code, reason: 'error' });
+    expect(lobbies.count).toBe(0);
+    for (const client of [frodo, again]) expect(last(client.inbox, 'left')).toEqual({ type: 'left', reason: BROKEN_GAME });
+    expect(again.inbox.some((m) => m.type === 'refused')).toBe(false);
+  });
+
   it('are logged without a report, and refused, when there is no lobby', () => {
     const logs: LogEntry[] = [];
     const lobbies = new Lobbies(new FakeHost(), { log: (entry) => logs.push(entry) });
@@ -289,5 +316,13 @@ describe('game reports', () => {
     expect(findMatchReport({ event: 'error', report })).toBe(report);
     expect(findMatchReport({ event: 'client-report', report: { source: 'game', match: null }, server: report })).toBe(report);
     expect(findMatchReport({ event: 'client-report', report: { source: 'game', match: null }, server: null })).toBeNull();
+  });
+
+  it("take the seat of the person whose page's report the server's came with", () => {
+    const t = testMatch(8, [0, 3]);
+    const report = matchReport(t.match, { version: '1', lobby: 'ABCDE' });
+    expect(findMatchReport({ event: 'client-report', report: { source: 'game', seat: 3, match: null }, server: report })?.seat).toBe(3);
+    expect(findMatchReport({ event: 'client-report', report: { source: 'game', seat: null, match: null }, server: report })?.seat).toBeNull();
+    expect(findMatchReport({ event: 'error', report })?.seat).toBeNull();
   });
 });

@@ -23,6 +23,17 @@ const where = (path: string) => resolve(process.env.INIT_CWD ?? process.cwd(), p
 
 const report = readReport(where(args[0]!));
 const record = report.match!;
+// A file that can't be used exits with 2, like one with no report in it.
+const usable = (() => {
+  try {
+    replayRecord(record, 0);
+    return true;
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
+    return false;
+  }
+})();
+if (!usable) process.exit(2);
 const version = (JSON.parse(readFileSync(new URL('../../../package.json', import.meta.url), 'utf8')) as { version: string }).version;
 
 console.log(`Report from ${report.source}: version ${report.version}, protocol ${report.protocol}${report.lobby === null ? '' : `, lobby ${report.lobby}`}`);
@@ -86,7 +97,13 @@ function describe(input: MatchInput | undefined): string {
 
 /** The report in a file: the whole file as JSON, or the last line of a log that holds one. */
 function readReport(path: string): GameReport {
-  const text = readFileSync(path, 'utf8');
+  let text: string;
+  try {
+    text = readFileSync(path, 'utf8');
+  } catch (error) {
+    console.error(`Can't read ${path}: ${error instanceof Error ? error.message : String(error)}`);
+    process.exit(2);
+  }
   let found: GameReport | null = null;
   try {
     found = findMatchReport(JSON.parse(text));

@@ -59,16 +59,19 @@ export class Lobbies {
     const message = parseClientMessage(text);
     // The lobby as the message came, since handling `leave` takes the connection out of it.
     const before = this.places.get(client)?.lobby ?? null;
+    // The lobby a `join` or `rejoin` goes into, which the connection has no place in until it returns.
+    const named = message?.type === 'join' || message?.type === 'rejoin' ? (this.lobbies.get(message.code.trim().toUpperCase()) ?? null) : null;
     let reason: string | null;
     try {
       reason = message === null ? "That message isn't understood." : this.handle(client, message);
     } catch (error) {
-      // A lobby the message made, or the one it came in.
-      const lobby = this.places.get(client)?.lobby ?? before;
+      // A lobby the message made, the one it came in, or the one it was going into.
+      const lobby = this.places.get(client)?.lobby ?? before ?? named;
       const told = this.fail(lobby, error, `message:${message?.type ?? 'unknown'}`);
-      if (lobby === null) client.send({ type: 'refused', request: message?.type ?? 'unknown', reason: SERVER_ERROR });
+      if (told.includes(client)) return;
       // A person who was leaving is no longer a member, so closing the lobby didn't tell them.
-      else if (!told.includes(client)) client.send({ type: 'left', reason: BROKEN_GAME });
+      if (before !== null) client.send({ type: 'left', reason: BROKEN_GAME });
+      else client.send({ type: 'refused', request: message?.type ?? 'unknown', reason: SERVER_ERROR });
       return;
     }
     if (reason === null) return;
