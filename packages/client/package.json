@@ -19,12 +19,12 @@
     "@fontsource/cinzel": "^5.3.0",
     "@lotr-tactics/server": "workspace:*",
     "@lotr-tactics/sim": "workspace:*",
-    "three": "^0.186.1"
+    "three": "^0.187.0"
   },
   "devDependencies": {
-    "@types/three": "^0.186.0",
+    "@types/three": "^0.187.0",
     "typescript": "~6.0.3",
-    "vite": "^8.3.5",
-    "vitest": "^5.0.5"
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
   }
 }
