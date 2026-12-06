@@ -7,6 +7,9 @@ services:
     restart: unless-stopped
     environment:
       PORT: 8080
+      # Pages on other origins that may open a WebSocket, comma-separated, from .env. The game's own
+      # domain needs no entry: Caddy keeps the Host, so the server sees the page's own origin.
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-}
     # Only Caddy reaches the game, over the compose network; no port is opened on the host.
     expose:
       - "8080"
