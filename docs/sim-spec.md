@@ -22,6 +22,7 @@ Implementation spec for the `sim` package's combat simulation. It turns the rule
 - Star levels.
 - Determinism and a per-tick event log for rendering.
 - Headless tests.
+- Roster slice B (`roster-plan.md`; designed, not built yet): 18 traits and 40 unit abilities once it is built, with Isengard, Mordor (the Orc origin renamed) and Sage, four new units and the building blocks they need. This spec gives its rules in blocks marked **With roster slice B**, beside the rules they change, until the data has it.
 
 **Out of scope (later milestones)**
 
@@ -70,6 +71,13 @@ These are not in `design.md` yet. They were chosen to remove ambiguity and can b
 | Silence and taunt in overtime | Not shortened: overtime shortens only stuns and slows (section 6.1) |
 | Execute | No `damage` event: the unit's Health goes to 0 and its `death` event names the executor in `executedBy`; the on-death hooks run with the caster as the killer (section 10.3) |
 | Mana Gifts' `gift` events | A Gift's mana reaches the team's units whose starting mana is below their max mana; with more than one mana Gift, each lists every such unit, whichever of them fills it to the cap. A Gift with stats and mana (Wisdom of the Istari) lists the units either reaches (section 12.5, Gift events) |
+| Pull (slice B) | The unit and the hex next to the caster it will be dragged to, the free one nearest the unit, are chosen and the hex claimed at the cast; the unit sets off at the release from where it stands then and arrives `5 × d` ticks later, `d` its distance from that hex at the cast; the effects after the pull in its step land as it arrives. A unit already next to the caster, a Large one, one that shrugs it off and one with no free hex for it isn't moved, and those effects still land, at the tick worked out at the cast (section 10.6, Pulls) |
+| Mana drain (slice B) | Applied after the damage before it in the step, and so after the mana that damage gives; mana never goes below 0, and a drain of 0 emits no event (section 10.3) |
+| Most mana (slice B) | `highestManaEnemy` compares current mana, not the share of max mana; ties go to the nearer unit, then the section 5 tie-break in the caster's perspective (section 10.3) |
+| Despair (slice B) | A status like a slow: on several, the strongest acts. It is subtracted from the attacker's damage amps, `max(0, 100 + amps − despair)`, so it cuts all damage the unit deals; it isn't a control effect and overtime doesn't shorten it (sections 9.1 and 12.1) |
+| A buff for the rest of the fight (slice B) | An ability `buff` with no `seconds` lasts the rest of the fight and stacks with its own earlier casts (section 10.3) |
+| Feeding the carry (slice B) | Comes at the release with growing power, after Athelas; the unit fed is chosen then, among the living units, by the prey's comparison; its mana comes through the usual gain, so a unit casting or at max mana gains none; a `feed` event is emitted even then (section 12.3) |
+| Breeding pits (slice B) | Stacks come in `CombatInput.pits`, raised by the game layer before the fight; they act only with Isengard active and change no draw (section 12.3) |
 
 ---
 
@@ -141,6 +149,14 @@ A new trait, item, Gift or ring effect, or a change to one that would add more t
 | A status taking hold | `applyStatus` | Stout hearts (`shrugsOff`), interrupts |
 | A death | `kill` | the tide of battle, Andúril, an ability step's kill buff, the next prey |
 | Targeting | `targetingRules`, `targetableTo` | the hunt, the Ring's bearer |
+
+**With roster slice B** (designed, not built yet), the new rules go in their own modules and hook in at these points:
+
+- **The breeding pits** in `combat/isengard.ts`: the Health at "A unit is made", through `traitModifiers`, and the damage amp at "Any damage", through `damageAmpPct` (section 12.3, The breeding pits).
+- **Feeding the carry** in `combat/sage.ts`, at "A cast", queued for the release beside growing power. It picks the unit with the same comparison as `preyAmong`, so the two share one comparator in `fighters.ts` rather than two copies (section 12.3, Feeding the carry).
+- **Despair** in `statuses.ts`, as a status, and `modifiers.ts`, where it is subtracted from the amps at "Any damage" (section 12.1).
+- **The pull, the mana drain, `highestManaEnemy` and the fight-long buff** in `abilities.ts`, as building blocks, with the pull's destination worked out beside the throw's (section 10.6, Pulls). A pull asks `shrugsOff` before it moves its unit, as a knockback and a throw do, and moves it through `displace`, with kind `pull`.
+- **Orc → Mordor** renames the trait and its grunts' origin; the grunts' rules stay where they are.
 
 Such a module keeps to section 4 as the rest of the sim does, and also:
 
@@ -266,7 +282,7 @@ Tick 0 only sets up the fight; units start acting at tick 1.
 2. **Gondor:** front-row bonus for allies in their team's row 3.
 3. **Guardian:** shields.
 4. **Gifts, items and the Ring at combat start**, unit by unit in action-slot order, team A's first, after a `gift` event for each team's Light of Valinor, team A's first: the team's Light of Valinor shield, then the unit's Star of Elendil and Nenya shields, King's Banner buffs and Miruvor stun immunity, in the order it holds them, then the Ring's invisibility on its bearer (sections 12.4 to 12.7).
-5. **Orc:** spawn grunts, team A's first. Then **the Eye's Nazgûl**, if the other team bears the Ring (section 12.6).
+5. **Orc:** spawn grunts, team A's first. Then **the Eye's Nazgûl**, if the other team bears the Ring (section 12.6). With roster slice B this step is **Mordor**'s, unchanged.
 6. **Nazgûl:** each team with the trait active chooses its prey, team A's first, each with a `prey` event (section 12.3, Hunters of the Ring).
 7. **Burglar:** leaps, in action order. Each sets off at once and lands later (section 12.3).
 8. **Elven Rope:** stuns, in action order.
@@ -311,13 +327,15 @@ From `design.md` section 5. Use plain ASCII ids:
 
 Plus the summons `orc-grunt` and `eye-nazgul` (section 12.6).
 
+With roster slice B (designed, not built yet) four ids join, at the end of the list: `grima, shagrat, olog-hai, mouth-of-sauron`. The trait ids gain `isengard` and `sage`, and `orc` becomes `mordor`; the grunt keeps its id, `orc-grunt`, and its name.
+
 Each definition holds:
 
 - id, display name, cost
 - origin and classes
 - `template`: its stat template (section 7.2), named by the unit, as `design.md` section 5's unit tables give it. The classes don't choose it.
-- `range`: optional, the unit's own Range, from 1 to 4, in place of its template's (`design.md` section 5: 3 for Pippin and Radagast, 2 for Éomer, Treebeard and Sauron)
-- `large` flag: Treebeard and Sauron. Large units take up one hex like every other unit. They can't be displaced (section 10.6, Displacement); no other fight rule reads it.
+- `range`: optional, the unit's own Range, from 1 to 4, in place of its template's (`design.md` section 5: 3 for Pippin and Radagast, 2 for Éomer, Treebeard and Sauron; with roster slice B, 3 for Uglúk)
+- `large` flag: Treebeard and Sauron, and with roster slice B the Olog-hai. Large units take up one hex like every other unit. They can't be displaced (section 10.6, Displacement); no other fight rule reads it.
 - optional stat tweaks, for the per-unit ±10% from `design.md` (none are set yet)
 - ability
 
@@ -356,7 +374,7 @@ Every unit also has Ability Power 100, Crit Chance 25%, Crit Damage 140% and Dod
 
 | Stat | Formula |
 |---|---|
-| Max Health | base + flat bonuses (e.g. Hobbit, Lembas) |
+| Max Health | base + flat bonuses (e.g. Hobbit, Lembas; with roster slice B, the breeding pits' stacks) |
 | Attack Damage | base × (1 + sum of % bonuses) |
 | Attack Speed | base × (1 + sum of % bonuses, overtime's included) × (1 − strongest slow), clamped to 0.2–5.0 |
 | Armor / Magic Resist | (base + flat bonuses) × (1 − strongest reduction) |
@@ -377,6 +395,8 @@ A summon with:
 - Attack Speed 0.7, range 1, Armor and Magic Resist 20
 
 Grunts don't count toward traits and don't count as survivors for player damage. They do count as living units for ending the fight, and they receive the Dark Lord bonus.
+
+With roster slice B (designed, not built yet) the grunt's origin is Mordor, so Gothmog's buff for Mordor allies, Frodo's Sting against Mordor units and the Dark Lord bonus all reach it, as they reach it now as an Orc. It still doesn't count toward Mordor.
 
 ### 7.6 Monsters
 
@@ -486,6 +506,10 @@ final      = Math.round(reduced × (1 − target's damage reductions)), at least
   - Black Arrow, against a target with more max Health than the source
   - The Last Alliance and The Fellowship, for the source's team
   - the Ring of the Nine, on its bearer, per point of the One Ring's Corruption (section 12.7)
+- **With roster slice B** (designed, not built yet):
+  - the Dark Lord amp is for Mordor and Nazgûl sources, Orc grunts included (their origin is Mordor), and not Isengard ones, unless an Isengard unit bears a Ring of the Nine and so is a Nazgûl too;
+  - **the breeding pits** join the amps: +1% per stack for an Isengard source while its team's Isengard trait is active (section 12.3, The breeding pits);
+  - **Despair** (section 12.1) is subtracted from the sum, and the sum can't go below 0: `amplified = raw × max(0, 1 + sum of damage amps − despair) × overtime`, worked out in whole-number percents as `max(0, 100 + amps − despair) / 100`. `despair` is the source's strongest Despair at the tick the damage lands, 0 without one. It cuts every kind of damage the source deals, attacks, abilities, the flank charge and items alike, and so the mana the target gains from it. A projectile whose source has died uses the source's Despair as it was when it died, as it uses its stats.
 - **Overtime** = 1 + 0.1 × floor((tick − 900) / 30) during overtime, otherwise 1 (section 6.1).
 - **Target's damage reductions** add together, up to 100%: the Witch-king's passive (50% against Gondor and Rohan sources other than Éowyn) and the Mithril Shirt.
 - **Shields** absorb `final` first, earliest-expiring shield first, then the oldest. The rest comes off Health.
@@ -541,7 +565,7 @@ From `design.md` section 5. Each ability number in the table in section 10.5 is 
   - Cost factor = 1 + 0.25 × (cost − 1).
   - Star factor = `[1, 1.5, 2.25]` for 1★ / 2★ / 3★.
 - Ability Power is applied here only; the damage pipeline (section 9.1) does not apply it again.
-- Durations, stun lengths, buff sizes, knockback distances and execute thresholds do **not** scale with star level.
+- Durations, stun lengths, buff sizes, knockback distances and execute thresholds do **not** scale with star level, nor, with roster slice B, mana drained and Despair's percent.
 - Ability damage can't crit unless the ability says so, or the caster holds Sting (section 12.4).
 - Ability shields last 4 seconds unless stated otherwise, from when they land.
 
@@ -557,7 +581,8 @@ Model abilities as data: a list of **ability steps** (*steps* for short in secti
 - `lowestHealthEnemy`: lowest current Health
 - `highestHealthEnemy`: highest current Health
 - `nearestEnemies(n)`
-- `farthestEnemyWithin(r)`: the farthest enemy within `r` hexes of the caster. No ability uses it yet; the flank charge does (section 12.3)
+- `farthestEnemyWithin(r)`: the farthest enemy within `r` hexes of the caster. No ability uses it yet; the flank charge does (section 12.3), and with roster slice B the Olog-hai's Troll's grip will. With no enemy within `r` it selects nothing, and the step does nothing
+- `highestManaEnemy` (roster slice B, Gríma): the enemy with the most current mana, a number, not a share of its max mana; a unit with no mana, a summon or a monster without an ability, has 0
 - `nearestAlly`: excludes self
 - `lowestHealthPctAllies(n)`
 - `lowestHealthPctAllyWithin(r, self)`: the ally with the lowest Health % within `r` hexes of the caster; with `self` false the caster is left out (Sam's swap), with `self` true it is one of the candidates (Arwen's Evenstar, in a later slice). For a `swap`, an ally whose hex another cast has claimed or holds for its own swap (a second Sam's) isn't a candidate, and a caster whose own hex another cast has claimed or holds for its swap has no candidate at all, so two swaps never send two units to one hex
@@ -575,12 +600,12 @@ Model abilities as data: a list of **ability steps** (*steps* for short in secti
 How selectors pick:
 
 - **Unit and hex selectors.** Selectors pick at the cast, and lock what they pick until the step lands (section 10.6):
-  - **unit selectors** lock units: `self`, `target`, `farthestEnemy`, `farthestEnemyWithin`, `lowestHealthEnemy`, `highestHealthEnemy`, `nearestEnemies`, `nearestAlly`, `lowestHealthPctAllies`, `lowestHealthPctAllyWithin`, `allAllies` and `bounce` (the whole chain);
+  - **unit selectors** lock units: `self`, `target`, `farthestEnemy`, `farthestEnemyWithin`, `lowestHealthEnemy`, `highestHealthEnemy`, `highestManaEnemy`, `nearestEnemies`, `nearestAlly`, `lowestHealthPctAllies`, `lowestHealthPctAllyWithin`, `allAllies` and `bounce` (the whole chain);
   - **hex selectors** lock the hexes on the board that they cover, and reach the units standing on them when the step lands: `area`, `line`, `cone`, `enemiesWithin`, `adjacentEnemies`, `alliesWithin` and `adjacentAllies`.
 - Enemy selectors only consider enemies targetable to the caster, so untargetable units are never hit by enemy abilities, apart from the One Ring's bearer by the Nazgûl hunting it (section 12.3). The Nazgûl's prey and Burglar targeting (section 8) only apply when a unit chooses its target, so they affect `target` but no other selector.
 - **Ties:**
   - `farthestEnemy`, `farthestEnemyWithin`, `nearestEnemies` and `nearestAlly`: the section 5 tie-break in the caster's perspective.
-  - `lowestHealthEnemy` and `highestHealthEnemy`: the enemy nearer the caster, then the section 5 tie-break.
+  - `lowestHealthEnemy`, `highestHealthEnemy` and `highestManaEnemy`: the enemy nearer the caster, then the section 5 tie-break.
   - `lowestHealthPctAllies` includes the caster and compares Health / max Health exactly; ties go to the ally nearer the caster, then the section 5 tie-break. `lowestHealthPctAllyWithin` uses the same order among the living allies within its radius, measured from the caster's hex (or its dash's destination, section 10.6), the caster among them only with `self`.
   - `bounce`: the enemy nearer the last one hit, then the section 5 tie-break.
 - **Order:** a multi-unit selection is in action-slot order, except `nearestEnemies` (nearest first), `lowestHealthPctAllies` (lowest first), `line` (from the caster outwards) and `bounce` (in hit order).
@@ -596,7 +621,7 @@ A step applies each effect in turn to every selected unit before the next effect
 - `slow(pct, s)`: reduces Attack Speed
 - `shield(mult, s = 4)`
 - `heal(mult)` and `healFromDamage(pct)`: capped at max Health (section 9.2). `healFromDamage` heals the caster `pct`% of each hit's damage as that hit lands, including any part shields absorbed (section 10.6, Multi-hit).
-- `buff(stat, amount, s)`
+- `buff(stat, amount, s)`. With roster slice B, `s` may be left out: the buff then lasts the rest of the fight, with a `status` event with `expiresTick` null, and each cast adds its own, so they stack (Shagrat's Captain of the Tower)
 - `reduce(stats, pct, s, bonusVs?)`: lowers Armor and/or Magic Resist. With `bonusVs(origins, pct)`, a target of any of those origins gets that percent instead: Merry's 60 against a Nazgûl
 - `untargetable(s)`
 - `stunImmune(s)`
@@ -613,7 +638,13 @@ A step applies each effect in turn to every selected unit before the next effect
 - `throw(near)`: with a unit selector that picks one enemy (Treebeard's `target`), lifts it at the release and lands it with the lob on the hex `near` gives, `bestClusterHex(r)` (sections 10.4 and 10.6, Throws). A later step of the ability strikes the area round that hex with `area(r)` around `throwLanding`. A Large unit isn't lifted; a Hobbit may shrug it off (section 12.3).
 - `execute(pct)`: each unit the step reaches that is still alive when this effect comes, after the step's damage, with `Health × 100 < max Health × pct`, dies (section 9.1, Death): past any shield, with no `damage` event, its `death` event naming the caster in `executedBy`, and the on-death hooks run with the caster as the killer, so it is the caster's kill (Andúril, section 12.4). It isn't damage and isn't a control effect: nothing shrugs or blocks it, and it reaches Large units, monsters and summons alike. (So nothing that acts on damage stops it; Grace, which comes in a later slice, is meant to stop only damage, so an execute goes through it, `roster-plan.md` Open questions, 12.) It doesn't run on a unit the step missed.
 
-Each new effect's numbers are on it in `data/units.ts`: `{ kind: 'taunt', seconds }`, `{ kind: 'silence', seconds }`, `{ kind: 'knockback', hexes }`, `{ kind: 'swap' }`, `{ kind: 'throw', near: { kind: 'bestClusterHex', radius } }` and `{ kind: 'execute', belowPct }`; the selector is `{ kind: 'lowestHealthPctAllyWithin', radius, self }`, and the area's centre `{ kind: 'throwLanding' }`.
+**With roster slice B** (designed, not built yet), three effects join:
+
+- `pull`: with a unit selector that picks one enemy (the Olog-hai's `farthestEnemyWithin(3)`), drags it to a hex next to the caster, chosen and claimed at the cast (sections 10.4 and 10.6, Pulls). The step's effects after the `pull` land as it arrives. A Large unit isn't moved, nor one already next to the caster; a Hobbit may shrug it off (section 12.3). It is a displacement and a control effect, as a knockback is.
+- `drainMana(amount)`: each unit the step reaches loses `amount` mana, not going below 0, with a `drain` event naming the caster, the unit and the mana it lost (section 14); a unit that loses none, at 0 mana, emits nothing. It comes after the step's damage, as effects come in turn, so after the mana that damage gave the unit (section 9.1). A unit casting loses mana as any other does: its mana is already 0 from the cast, so it loses none, and an interrupt still gives it back its max mana. It isn't damage, a status or a control effect, so nothing shrugs or blocks it, and it reaches Large units and monsters alike. Gríma's 40 doesn't scale with star level (section 10.2).
+- `despair(pct, s)`: the unit falls into **Despair** for `s` seconds: the damage it deals is cut by `pct` (sections 9.1 and 12.1). It isn't a control effect, so stout hearts don't shrug it and stun immunity doesn't block it.
+
+Each new effect's numbers are on it in `data/units.ts`: `{ kind: 'taunt', seconds }`, `{ kind: 'silence', seconds }`, `{ kind: 'knockback', hexes }`, `{ kind: 'swap' }`, `{ kind: 'throw', near: { kind: 'bestClusterHex', radius } }` and `{ kind: 'execute', belowPct }`; the selector is `{ kind: 'lowestHealthPctAllyWithin', radius, self }`, and the area's centre `{ kind: 'throwLanding' }`. With roster slice B: `{ kind: 'pull' }`, `{ kind: 'drainMana', amount }`, `{ kind: 'despair', pct, seconds }`, a `buff` whose `seconds` is optional, and the selector `{ kind: 'highestManaEnemy' }`.
 
 **Passives:** always-on rules attached to the unit (the Witch-king).
 
@@ -679,11 +710,16 @@ All of these are computed in the caster's perspective (section 5).
 
 **Swap** (`swap`, at the cast): the caster claims the hex its ally stands on, and the caster's own hex, which it stands on until the release, is held for the ally, so neither is free to any other unit until the release. A Large ally claims nothing. When the claims lapse is in section 10.6, Swaps.
 
-**Free hex:** on the board, with no living unit on it and not claimed by a moving or dashing unit, nor by a dash, swap or throw still to set off. A unit's own hex and its own claim are free to it, as for any move or dash.
+**Pull** (`pull`, at the cast; roster slice B): with `U` the unit the step selected and `P` its hex at the cast:
+- **The destination:** of the hexes next to the caster, the free one nearest `P`, then by the section 5 tie-break in the caster's perspective. `P` itself is free to it (a unit's own hex), so a unit already next to the caster has its own hex as the destination, at distance 0.
+- **Claimed** at once, as a dash's destination is (Dashes above), by the pull for `U`: from then on it isn't free to any other unit, `U` included, which can't walk onto it before the release. Nothing is claimed if the destination is `P`, if `U` is Large (no destination is chosen for it), if the step selected no unit, or if no hex next to the caster is free; in the last three cases there is no destination.
+- `d` is the distance from `P` to the destination, 0 without one. It times the pull (section 10.6, Pulls).
+
+**Free hex:** on the board, with no living unit on it and not claimed by a moving or dashing unit, nor by a dash, swap, throw or, with roster slice B, pull still to set off. A unit's own hex and its own claim are free to it, as for any move or dash.
 
 ### 10.5 Ability parameters
 
-The same numbers as `design.md` section 5, written as selectors and effects. Wind-up and delivery are timed in section 10.6; "dash" and "charge" mark a `strike` timed by its `dashAdjacentTo` or `dashThroughLine`, and "swap" and "throw" a `strike` or `lob` that also moves units (section 10.6, Swaps and Throws).
+The same numbers as `design.md` section 5, written as selectors and effects. Wind-up and delivery are timed in section 10.6; "dash" and "charge" mark a `strike` timed by its `dashAdjacentTo` or `dashThroughLine`, and "swap", "throw" and, with roster slice B, "pull" a `strike` or `lob` that also moves units (section 10.6, Swaps, Throws and Pulls).
 
 <!-- data:ability-parameters -->
 
@@ -728,6 +764,22 @@ The same numbers as `design.md` section 5, written as selectors and effects. Win
 
 <!-- /data:ability-parameters -->
 
+**With roster slice B** (designed, not built yet). Once the data has it, `pnpm docs:tables` writes these rows into the table above, new units at the end, keeping the Steps given here (the Steps column is written by hand and checked against the data, so `scripts/doc-tables/` learns the new selector and effects' wording with them), and this note goes:
+
+| Unit | Wind-up | Delivery | Steps |
+|---|---|---|---|
+| **Frodo** | 0.4 s | strike | `self`: untargetable 2s; after 2s, `target`: damage 1.5 D physical, `bonusVs(mordor, isengard, 150)` |
+| **Uglúk** | 0.4 s | strike | Isengard-origin `alliesWithin(2)`: stun immunity for 3s; +25% Attack Speed for 4s |
+| **Gothmog** | 0.4 s | strike | `summon(orc-grunt, 2)` (placement in section 10.3); Mordor-origin `alliesWithin(2)`: +25% Attack Damage for 5s |
+| **Gríma** | 0.5 s | strike | `highestManaEnemy`: damage 0.8 D magic; drain 40 mana |
+| **Shagrat** | 0.4 s | strike | `adjacentEnemies`: damage 0.7 D physical; `self`: +20 Armor and Magic Resist for the rest of the fight |
+| **Olog-hai** | 0.5 s | strike, pull | `farthestEnemyWithin(3)`: pull next to self; damage 1.2 D physical |
+| **Mouth of Sauron** | 0.5 s | strike | `area(1)` around target: damage 0.8 D magic; Despair 25% for 4s |
+
+- **Uglúk's** stun immunity reaches the Isengard allies on the locked hexes as the step lands, Uglúk among them; the Attack Speed buff is the same step's, so it reaches the same units.
+- **Shagrat's** buffs are two `buff` effects with no `seconds`, one for Armor and one for Magic Resist, as Boromir's are with theirs; his first step strikes and the second buffs him, both at the release.
+- **The Olog-hai's** step is a single unit's: the smash lands on the unit he pulled, not on whatever stands next to him. The Olog-hai is Large, so he can't himself be displaced in his wind-up.
+
 ### 10.6 Wind-up and delivery
 
 Every ability has a wind-up and a delivery (section 10.5; monsters' in section 7.6). The numbers are in `data/rules.ts` (`ABILITIES`, `MOVEMENT`, `ATTACKS`), and each ability's own in its definition in `data/units.ts` or `data/monsters.ts`, all in seconds.
@@ -736,7 +788,7 @@ Every ability has a wind-up and a delivery (section 10.5; monsters' in section 7
 
 - **Wind-up** `W = Math.round(windupSeconds × 30)`: 0.35 s is 11 ticks (10.5, rounded up), 0.4 s is 12, 0.5 s is 15 and 0.6 s is 18.
 - **Release** at `t + W`: the wind-up ends, effects at the strike land, projectiles and lobs leave, and a dash or charge sets off.
-- **The caster's part** ends at the release, or when its dash arrives, or when its charge reaches its last hex, or, for a step with several hits, when the last of them is struck or loosed (Multi-hit below).
+- **The caster's part** ends at the release, or when its dash arrives, or when its charge reaches its last hex, or, with roster slice B, when its pull's unit is due to arrive (Pulls below), or, for a step with several hits, when the last of them is struck or loosed (Multi-hit below).
 - **Ready** at the end of the caster's part plus the recovery, `Math.round(ABILITIES.recoverySeconds × 30)` = 3 ticks (0.1 s). The caster acts again on that tick.
 - **Projectile flight:** `ceil(d × 30 / 12)` ticks for `d` hexes (`ATTACKS.projectileHexesPerSecond`, as ranged attacks).
 - **Lob flight:** `Math.round(ABILITIES.lobSeconds × 30)` = 23 ticks (0.75 s is 22.5, rounded up), whatever the distance.
@@ -746,13 +798,13 @@ A test checks these tick counts, since they are what `Math.round` gives on the d
 
 **At the cast** (tick `t`, as the caster acts, section 6.4, step 4):
 1. Mana resets to 0.
-2. Each step that isn't delayed selects in turn, and what it selects is locked: units for unit selectors, hexes for hex selectors (section 10.3). A dash or charge chooses and claims its destination (section 10.4), and the steps after it measure from that hex, as if the caster stood there: the Witch-king's `adjacentEnemies` are the hexes round where he will land. A swap claims its two hexes, and a throw chooses and claims its landing hex, which the later `area` around `throwLanding` locks round (section 10.4).
+2. Each step that isn't delayed selects in turn, and what it selects is locked: units for unit selectors, hexes for hex selectors (section 10.3). A dash or charge chooses and claims its destination (section 10.4), and the steps after it measure from that hex, as if the caster stood there: the Witch-king's `adjacentEnemies` are the hexes round where he will land. A swap claims its two hexes, and a throw chooses and claims its landing hex, which the later `area` around `throwLanding` locks round (section 10.4). With roster slice B, a pull chooses and claims its destination (section 10.4, Pull).
 3. The `cast` event is emitted, with what each step locked and when it lands (section 14), then the `dash` event of any dash or charge.
-4. The landings go into the queue (section 6.4, step 2), after the cast's setting off and leaving: first the dash's or charge's departure, the swap's setting off, the throw's lift and each projectile's or lob's leaving, each of which happens only if the caster is alive when it resolves; then the steps' landings in step order, and within a step in the selection's order (for a charge, hex by hex from the caster); then Athelas, then growing power (section 12.3), then any delayed steps. So entries due on one tick resolve in that order.
+4. The landings go into the queue (section 6.4, step 2), after the cast's setting off and leaving: first the dash's or charge's departure, the swap's setting off, the throw's lift, the pull's setting off (roster slice B) and each projectile's or lob's leaving, each of which happens only if the caster is alive when it resolves; then the steps' landings in step order, and within a step in the selection's order (for a charge, hex by hex from the caster); then Athelas, then growing power and, with roster slice B, feeding the carry (section 12.3), then any delayed steps. So entries due on one tick resolve in that order.
 
 **During the wind-up** the caster is busy and stays on its hex, unless it is displaced (Displacement below).
 - A stun that takes hold in the wind-up interrupts the cast (Interrupts below). No other control effect does: a silence, a taunt or a displacement in the wind-up leaves the cast to go off at its release.
-- If the caster dies before the release, the ability does nothing more: nothing lands, no dash, charge or swap sets off and no unit is thrown, their claims are freed, Athelas doesn't heal and delayed steps don't run. The mana stays spent.
+- If the caster dies before the release, the ability does nothing more: nothing lands, no dash, charge or swap sets off and no unit is thrown or pulled, their claims are freed, Athelas doesn't heal and delayed steps don't run. The mana stays spent.
 
 **Interrupts.** A cast on tick `t` is **interrupted** by a stun that takes hold on its caster on any tick from `t` to `t + W − 1`, the ticks of the wind-up.
 - **Takes hold:** the stun is put on the caster, with its `status` event. A stun that stun immunity blocks (section 12.1), from Miruvor, Uglúk's Bred for war or anything else, emits nothing and interrupts nothing, and nor does one a Hobbit's stout heart shrugs off (section 12.3), which emits its `shrug` event. A unit is never stunned as it starts a wind-up, since a stunned unit doesn't cast, so any stun that lands in a wind-up and isn't blocked takes hold.
@@ -761,18 +813,18 @@ A test checks these tick counts, since they are what `Math.round` gives on the d
 - **What an interrupt does,** at once as the stun takes hold, before the stunning step's next effect or the next entry in the queue:
   1. The `interrupt` event is emitted, right after the stun's `status` event (section 14).
   2. The caster's mana goes back to its max mana, what it spent at the cast. This is not a mana gain, so the rule of no mana while casting doesn't stop it.
-  3. Everything of the cast still in the queue is dropped: the dash's or charge's departure, the projectiles and lobs leaving, every landing, Athelas, growing power and the delayed steps. All of it is due on the release or later, so none of it is due on the tick of the interrupt. Nothing of it happens, and it emits no more events. The crit rolls its landings would have made (Flurry's, Sting's) are never made, as for a caster that dies in its wind-up; the interrupt itself takes nothing from the generator.
-  4. Its locks lapse, and the destination its dash or charge claimed, the hexes its swap claimed and the landing hex its throw claimed are free again from then on (section 10.4), so another unit can move onto them later that tick. The caster stays on its own hex.
+  3. Everything of the cast still in the queue is dropped: the dash's or charge's departure, a pull's setting off, the projectiles and lobs leaving, every landing, Athelas, growing power, feeding the carry and the delayed steps. All of it is due on the release or later, so none of it is due on the tick of the interrupt. Nothing of it happens, and it emits no more events. The crit rolls its landings would have made (Flurry's, Sting's) are never made, as for a caster that dies in its wind-up; the interrupt itself takes nothing from the generator.
+  4. Its locks lapse, and the destination its dash or charge claimed, the hexes its swap claimed, the landing hex its throw claimed and the hex its pull claimed are free again from then on (section 10.4), so another unit can move onto them later that tick. The caster stays on its own hex.
   5. The caster is no longer busy or casting from that tick, so the stun alone holds it. The `cast` event's `releaseTick`, `readyTick` and `aims`, and the `dash` event of its dash or charge, no longer hold.
   6. It keeps its target, including one its ability made its target at the cast (section 8, Abilities and the flank charge), and its attack cooldown is unchanged.
 - **While stunned,** the caster is at full mana. What it would gain, from damage taken, is lost to the cap (section 10.1), as for any unit at full mana.
 - **When the stun ends,** on its `expiresTick`, the caster casts at its first act, as any unit at full mana that isn't stunned or busy does (section 10.1): a new cast with its own wind-up, which chooses and locks afresh from where things then stand, and its own `cast` event. A stun that takes hold in that wind-up interrupts it too; each interrupt costs the caster only the time it spent winding up.
 - **Several stuns:** the first that takes hold interrupts the cast. Later ones on the stunned caster extend the stun only if they last longer (section 12.1) and interrupt nothing more, as there is no cast left to interrupt.
 - **Not interrupted:**
-  - anything from the release on: a dash or charge under way and what lands when it arrives or reaches each hex, the later hits of a multi-hit step, delayed steps (Frodo's strike), and projectiles and lobs that have left. A stun still stops the caster acting once it is ready, as any stun does;
+  - anything from the release on: a dash or charge under way and what lands when it arrives or reaches each hex, a pull under way and the smash that lands as it arrives, the later hits of a multi-hit step, delayed steps (Frodo's strike), and projectiles and lobs that have left. A stun still stops the caster acting once it is ready, as any stun does;
   - Burglar leaps at tick 0 and the Riders' flank charges, which aren't casts and have no wind-up (section 12.3);
   - basic attacks: a melee blow already swung still lands (section 9).
-- **Counting casts:** a cast counts as one only once it goes off at its release. An interrupted cast triggers nothing that comes after a cast (Athelas, section 12.4), and anything that counts casts counts only those that went off. Growing power counts them (section 12.3).
+- **Counting casts:** a cast counts as one only once it goes off at its release. An interrupted cast triggers nothing that comes after a cast (Athelas, section 12.4), and anything that counts casts counts only those that went off. Growing power counts them, and with roster slice B so does feeding the carry (section 12.3).
 - **With a death:** if the step that would stun the caster kills it first, the stun skips it (section 10.3), so the cast isn't interrupted: the caster died in its wind-up, and its mana stays spent, as above. A caster that is interrupted and then dies is simply dead.
 
 **Example:** Gandalf casts You shall not pass on tick 200. His wind-up is 18 ticks, so the release would be on 218. Beregond's Shield bash lands on him on 210, stunning him until 240: the `status` event, then `interrupt`, both on 210. Gandalf's mana is full again, nothing of the cast lands, and he isn't busy. On 240 the stun ends and he casts again, choosing his target and area afresh, and releases on 258, unless he is stunned again before then. Had the bash landed on 218, his ability would have gone off that tick and the stun would have held him from his ready tick, 221, to 248.
@@ -786,7 +838,7 @@ A test checks these tick counts, since they are what `Math.round` gives on the d
 
 | Delivery | When it lands |
 |---|---|
-| `strike` | At the release. After a `dashAdjacentTo`, when the dash arrives. With `dashThroughLine`, as the charge reaches each hex (below). |
+| `strike` | At the release. After a `dashAdjacentTo`, when the dash arrives. With `dashThroughLine`, as the charge reaches each hex (below). After a `pull` (roster slice B), when the pulled unit is due to arrive (Pulls below). |
 | `projectile` | It leaves at the release at 12 hexes a second. Distances `d` are measured at the cast, so every landing tick is known then. **Units:** one projectile per locked unit, which follows it wherever it goes, as a ranged attack does (section 9), and lands at `release + ceil(d × 30 / 12)`, `d` from the caster to that unit. With several hits (`hits`), each is its own projectile, the next leaving 3 ticks after the one before (Multi-hit below). **Bounce:** one projectile hopping along the locked chain: hop `k` lands at `release + ceil((d₀ + … + d_k) × 30 / 12)`, `d₀` from the caster to the first unit and each later `d` from one unit to the next. A hop whose unit is missed does nothing, and the rest still fly. **Line:** one projectile flying along the locked hexes, reaching each at `release + ceil(d × 30 / 12)`, `d` its distance from the caster. |
 | `lob` | It leaves at the release and lands on all its locked hexes 23 ticks later, whatever the distance. |
 
@@ -813,10 +865,10 @@ A test checks these tick counts, since they are what `Math.round` gives on the d
 - The caster's hex becomes its destination at the release, and it arrives at `release + 5 × distance(from, to)`. Its part ends when the charge reaches its last hex, at `release + 5n`, wherever it stopped.
 - If the caster dies during the charge, the hexes it hasn't reached aren't struck.
 
-**Displacement** (`knockback`, `swap`, `throw`): an ability moving a unit to another hex, not by the unit's own move or dash. A knockback or a throw is an enemy's, a control effect (section 12.3, Stout hearts); a swap is an ally's.
-- **Large first:** a Large unit is never displaced. A `knockback`, `swap` or `throw` leaves it where it is, emits nothing and claims nothing, and the step's other effects land on it as usual. This comes before stout hearts, so it spends no shrug.
-- **Stout hearts:** a knockback or throw that would move a Hobbit with a shrug left is shrugged off instead (section 12.3): it doesn't move, and a `shrug` event comes in place of the `displace` event. A knockback that would move it 0 hexes isn't a displacement and spends nothing (section 10.4, Knockback). A swap is never shrugged.
-- **Moving:** as the unit sets off, its hex becomes its new hex and the old one is freed, as when a move starts (section 11). It arrives `5 × m` ticks later for `m` hexes moved (`MOVEMENT.dashHexesPerSecond`), or with the lob, 23 ticks after the release, for a throw. A `displace` event is emitted as it sets off, with its path (section 14).
+**Displacement** (`knockback`, `swap`, `throw`, and with roster slice B `pull`): an ability moving a unit to another hex, not by the unit's own move or dash. A knockback, a throw or a pull is an enemy's, a control effect (section 12.3, Stout hearts); a swap is an ally's.
+- **Large first:** a Large unit is never displaced. A `knockback`, `swap`, `throw` or `pull` leaves it where it is, emits nothing and claims nothing, and the step's other effects land on it as usual. This comes before stout hearts, so it spends no shrug.
+- **Stout hearts:** a knockback, throw or pull that would move a Hobbit with a shrug left is shrugged off instead (section 12.3): it doesn't move, and a `shrug` event comes in place of the `displace` event. A knockback that would move it 0 hexes, or a pull of a Hobbit already next to the caster, isn't a displacement and spends nothing (section 10.4, Knockback and Pull). A swap is never shrugged. Stun immunity blocks only stuns, so it doesn't stop a displacement.
+- **Moving:** as the unit sets off, its hex becomes its new hex and the old one is freed, as when a move starts (section 11). It arrives `5 × m` ticks later for `m` hexes moved (`MOVEMENT.dashHexesPerSecond`), or with the lob, 23 ticks after the release, for a throw, or at the tick worked out at the cast for a swap or a pull. A `displace` event is emitted as it sets off, with its path (section 14).
 - **Busy:** the unit is busy from setting off until it arrives, with no recovery, so it acts again on its arrival tick if nothing else holds it. Its busy time becomes the later of its arrival and what it already had: a caster displaced in its wind-up or recovery stays busy until its cast's ready tick too, and an interrupt, which frees a caster from its cast, doesn't free it from its displacement.
 - **What it keeps:** its target, its mana (a displacement gives and takes none), its attack cooldown and its statuses. A blow it has swung lands if the target is within its Range of its new hex when the blow lands (section 9). A move under way is cut short: the unit already stood on the move's destination (section 11) and is displaced from there. So is a dash or charge under way, whose destination it already stood on; what lands when the dash arrives or the charge reaches each hex still lands at those ticks on its locked units and hexes, since abilities don't check range, and so does a flank charge's damage on its enemy.
 - **In a wind-up:** a displacement isn't a stun, so it interrupts nothing. The cast keeps everything worked out at the cast: its locked units and hexes (the hexes round the caster stay round the hex it stood on), the `landTick`s of its aims, its `releaseTick` and `readyTick`, and its dash's or charge's claimed destination and arrival tick. At the release the dash or charge sets off from the hex the caster then stands on; projectiles and lobs leave from it, with their flight times from the cast.
@@ -838,11 +890,23 @@ A test checks these tick counts, since they are what `Math.round` gives on the d
 - **At the landing,** 23 ticks after the release, the area's step reaches the targetable enemies standing on its hexes, as any lob's does. The thrown unit has stood on the landing hex since the release, so it is among them, and is reached once, like any unit. So the target takes the damage only if it was thrown, or if it stands in the area anyway.
 - The caster's part ends at the release, as for any lob. A unit thrown before the caster dies still lands, and the lob still lands, as a lob in flight does.
 
+**Pulls** (`pull`: the Olog-hai's Troll's grip; roster slice B, designed, not built yet):
+- **At the cast:** the step locks its unit `U`, and the destination is chosen and claimed (section 10.4, Pull), with `d` worked out. The step's landing, and so the effects after the `pull` and the caster's part, are due at `release + 5d`; with no destination, at the release. The aim's `landTick` says so (section 14).
+- **At the release,** if the caster is alive (an entry that sets off, as a dash's departure does): `U` is pulled if the step reaches it (alive and targetable to the caster), it isn't Large, it has a destination other than its own hex, and it doesn't shrug the pull off (section 12.3). Then it sets off from the hex it stands on then, its hex becoming the destination, with a `displace` event of kind `pull` whose path is its hex and the destination, and arrives at `release + 5d`, as worked out at the cast, wherever it set off from, as a swap's ally does. It is busy until then (Displacement above). Otherwise it isn't moved, and the claim lapses at the release.
+- **On arrival,** at `release + 5d`, the step's effects after the `pull` land on `U`, if it is still alive and targetable to the caster, wherever it stands, and if the caster is alive: the smash. So a unit that isn't moved, because it was already next to the caster, Large or shrugged the pull off, still takes the smash, at the tick the cast worked out. If the caster dies after the release, `U` still arrives, as a displaced unit does, but nothing more lands, as for a dash.
+- **The caster** stays on its hex throughout. Its part ends at `release + 5d`, and it is ready 3 ticks later. A stun on it after the release stops neither the pull nor the smash (Interrupts above).
+- **A pulled unit in its own wind-up** keeps its cast (Displacement above); one in the middle of a move or dash is pulled from the hex it had claimed.
+- None of this draws from the generator.
+
+**Example:** the Olog-hai casts Troll's grip on tick 400, with Legolas 3 hexes away the farthest enemy within 3. The free hex next to him nearest Legolas is 2 hexes from Legolas, so it is claimed, `d` = 2, and the smash is due on 415 + 10 = 425. On 415 Legolas sets off and his hex becomes the claimed one; he arrives on 425, and the smash lands. The Olog-hai is ready on 428. Had Legolas been Pippin with a shrug left, Pippin would have shrugged the pull off on 415, the claim would have lapsed, and the smash would still have landed on him where he stood, on 425.
+
 **Delayed steps** (`delay(s, steps)`) are due `Math.round(s × 30)` ticks after the release, so Frodo strikes as his untargetability ends. They select when they run, not at the cast, and land at once, with no wind-up or delivery of their own. They don't run if the caster has died by then.
 
 **Athelas** heals at the release, after the effects that land then, and not if the caster died during the wind-up or its cast was interrupted (section 12.4).
 
 **Growing power** acts at the release, after Athelas, and not if the caster died during the wind-up or its cast was interrupted (section 12.3).
+
+**Feeding the carry** (roster slice B) acts at the release, after growing power, on the same terms (section 12.3). A Sage that is also Istari (none is, once Saruman is Isengard) would give both, growing power first.
 
 **Busy and mana:** the caster is busy from the cast until it is ready, or until it is interrupted. It gains no mana from any source on ticks `t` to `ready − 1`, or for an interrupted cast to the tick it is interrupted. The attack cooldown is unchanged.
 
@@ -877,15 +941,16 @@ A test checks these tick counts, since they are what `Math.round` gives on the d
 | Taunt | The unit's target is its **taunter**, the taunt's source, while the taunt holds (section 8). A new taunt replaces the current one, whatever their lengths or taunters, with its own `status` event. The taunt ends at its `expiresTick` (section 6.4, step 1), or early, with no event, the moment its taunter dies or becomes untargetable to the taunted unit, as targets are dropped (Untargetable below). However it ends, the unit's target is cleared then, and it chooses afresh by the usual rules at its next act (section 8, Keeping a target). A taunt whose taunter is already untargetable to the unit doesn't take hold, emits nothing and spends no shrug. Stun immunity doesn't block it. A Hobbit with shrugs left shrugs it off instead (section 12.3, Stout hearts). `combat.state` gives each unit's taunter, as `taunter`, while a taunt holds, and null otherwise. |
 | Slow | Only the strongest active slow applies. |
 | Armor / Magic Resist reduction | Only the strongest active reduction per stat applies. |
-| Buff | Buffs add together; each has its own duration. |
+| Buff | Buffs add together; each has its own duration, or, with `expiresTick` null, lasts the rest of the fight. |
+| Despair (roster slice B) | The unit's damage amps are cut by the status's percent (section 9.1), for all the damage it deals. Only the strongest active Despair applies, as for slows; a weaker one still takes hold with its own expiry and acts once the stronger ends. Overtime doesn't shorten it, and nothing blocks or shrugs it: it isn't a control effect. It emits a `status` event with `status` `despair` and its percent as `value`. |
 | Shield | Separate instances, each with its own amount and expiry. Damage takes the earliest-expiring shield first, then the oldest (section 9.1). |
 | Untargetable | Can't be chosen as a target. Enemies currently targeting it drop it at once and choose again when they next act, and the taunts it put on them end. While it lasts, projectiles and melee blows at it are wasted, and enemy abilities that locked it miss it (sections 9 and 10.6). The One Ring's bearer is the exception: to the Eye's Nazgûl (section 12.6) and the Nazgûl hunting it (section 12.3) it stays targetable. A new one extends the current one only if it lasts longer. |
 
 - **Timing:** a status applied on tick `t` for `s` seconds has `expiresTick = t + Math.round(s × 30)` and is removed at the start of that tick (section 6.4, step 1). A unit stunned for 1 s on tick 10 acts again on tick 40. A status or shield from an ability is applied when the ability lands on the unit, not at the cast (section 10.6).
 - **Stats** are recomputed whenever a buff, slow, or Armor or Magic Resist reduction starts or ends (section 7.4). An attack's cooldown uses the Attack Speed at the moment it fires.
 - **Shields** are cut in overtime (section 6.1), then rounded to a whole number when applied (section 4). A shield that rounds to 0 isn't added.
-- **Overtime** shortens stuns and slows applied in it (section 6.1), not silences or taunts.
-- **Control effects:** stuns, silences, taunts and an enemy's displacements, knockbacks and throws (section 10.6, Displacement), are the control effects a Hobbit's stout heart shrugs off (section 12.3). A displacement isn't a status: it has no duration, and shows as a `displace` event.
+- **Overtime** shortens stuns and slows applied in it (section 6.1), not silences, taunts or Despair.
+- **Control effects:** stuns, silences, taunts and an enemy's displacements, knockbacks, throws and, with roster slice B, pulls (section 10.6, Displacement), are the control effects a Hobbit's stout heart shrugs off (section 12.3). A displacement isn't a status: it has no duration, and shows as a `displace` event.
 
 ### 12.2 Trait counting
 
@@ -923,15 +988,24 @@ Numbers are from `design.md` section 4. Where a trait lists several values, they
 
 <!-- /data:trait-behaviour -->
 
+**With roster slice B** (designed, not built yet). These rows replace the Orc and Dark Lord rows and join the table, which is written by hand and checked against the data, once the data has them; then this note goes:
+
+| Trait | When | Behaviour |
+|---|---|---|
+| Mordor | Tick 0 | Spawn 1 / 2 / 4 grunts. Spread them round-robin across Mordor units in action-slot order, each on a free hex next to that unit on its own half. Otherwise use the nearest free hex on its own half. |
+| Isengard | Static; damage | The breeding pits (below): Isengard units gain flat max Health and a damage amp for each of the team's stacks. |
+| Dark Lord | Damage | Allies with Mordor or Nazgûl origin, including grunts, and Ring of the Nine bearers, get a +15% damage amp. Sauron is Large. |
+| Sage | At a release | Feeding the carry (below). |
+
 The numbers, such as the flank charge's 2 seconds and 3 hexes and the shrugs at each breakpoint, are in `data/traits.ts`.
 
 **Stout hearts** (Hobbit)
 
 - **Shrugs:** at tick 0, step 1, each Hobbit on a team whose Hobbit trait is active gets the trait level's shrugs: 1, 2 or 3. Each Hobbit has its own. A Hobbit is a unit with the Hobbit origin, whatever ring it wears. `combat.state` gives each unit's shrugs left as its `shrugs` field (0 for any other unit).
-- **Control effects:** a stun, a silence, a taunt, a knockback or a throw (section 12.1). A swap is an ally's, and never shrugged.
+- **Control effects:** a stun, a silence, a taunt, a knockback or a throw, and with roster slice B a pull (section 12.1). A swap is an ally's, and never shrugged. Despair and a mana drain aren't control effects.
 - **When a control effect would take hold** on a Hobbit (sections 10.6 and 12.1), in this order:
-  1. If an immunity stops it, it is ignored, as for any unit, and spends no shrug: stun immunity (Miruvor, Bred for war) for a stun. No Hobbit is Large, the immunity to displacement. A knockback that would move it 0 hexes, or a taunt whose taunter is untargetable to it, isn't one, so it spends nothing either.
-  2. Otherwise, if it has a shrug left, one is spent and the effect doesn't take hold: no stun, silence or taunt and no `status` event, no move and no `displace` event, and no interrupt of a wind-up (section 10.6). A `shrug` event is emitted in their place (section 14), naming what it shrugged off. The rest of the ability step, its damage and other effects, lands as usual; a thrown Hobbit that shrugs stays where it is, and the lob still lands on its area (section 10.6, Throws).
+  1. If an immunity stops it, it is ignored, as for any unit, and spends no shrug: stun immunity (Miruvor, Bred for war) for a stun. No Hobbit is Large, the immunity to displacement. A knockback that would move it 0 hexes, a pull of a Hobbit already next to the caster or with no destination (section 10.4, Pull), or a taunt whose taunter is untargetable to it, isn't one, so it spends nothing either.
+  2. Otherwise, if it has a shrug left, one is spent and the effect doesn't take hold: no stun, silence or taunt and no `status` event, no move and no `displace` event, and no interrupt of a wind-up (section 10.6). A `shrug` event is emitted in their place (section 14), naming what it shrugged off. The rest of the ability step, its damage and other effects, lands as usual; a thrown Hobbit that shrugs stays where it is, and the lob still lands on its area (section 10.6, Throws); a pulled one stays where it is, and the smash still lands on it (section 10.6, Pulls).
   3. With no shrug left, the effect takes hold as usual.
 - **Every control effect counts:** from an ability or a monster's ability, Elven Rope and the Horn of Helm Hammerhand alike, all of them from the enemy team. Only an effect whose source is on the other team is shrugged: no rule puts a control effect on an ally, but one applied from the Hobbit's own team, as tests do, takes hold. A Hobbit with a shrug left is never stunned, silenced or taunted, so a shrug is never spent on one that would only fail to outlast one in place. An effect shortened by overtime is shrugged like any other.
 - **Several in one step:** each control effect is shrugged on its own, one shrug each, in the order the step applies them (section 10.3).
@@ -948,6 +1022,22 @@ The numbers, such as the flank charge's 2 seconds and 3 hexes and the shrugs at 
 - **Only casts that go off** count (section 10.6, Counting casts): an interrupted cast, or one whose caster dies in its wind-up, gives nothing. It goes into the queue at the cast, after Athelas, due on the release tick, and is dropped with the rest of an interrupted cast.
 - **Timing:** it comes after the effects that land at the release and after Athelas, so the cast's own strikes don't have it. Its projectiles and lobs, whose values are worked out when they land (section 10.6), do.
 - An Istari is a unit with the Istari origin. No ring makes a unit one.
+
+**The breeding pits** (Isengard; roster slice B, designed, not built yet)
+
+- **Stacks** come in the fight's input, `CombatInput.pits` (section 14): a whole number of at least 0 for each team, 0 if it is left out, as the game layer has raised them before the fight (`game-spec.md` section 9.4). The sim never changes them, and for a ghost the game layer passes its owner's.
+- **While the team's Isengard trait is active** (section 12.2), each Isengard unit, a unit with the Isengard origin, gets, for each of its team's stacks:
+  - +15 max Health, a flat bonus added as it is made at tick 0, step 1, with its other static bonuses (section 7.4), so it starts at full Health with it;
+  - +1% damage amp on all damage it deals, of any kind (section 9.1).
+  With the trait inactive, the stacks do nothing. Summons have no origin of Isengard, so none gets them.
+- The numbers are `PITS` in `data/traits.ts` (`healthPerStack`, `ampPctPerStack`), and the stacks each fight raises are the trait level's (`pitsStacks`). Nothing is drawn from the generator.
+
+**Feeding the carry** (Sage; roster slice B, designed, not built yet)
+
+- **At a release:** when a Sage's cast goes off at its release, while its team's Sage trait is active, the **fed unit** gains the trait level's mana (`mana` in `data/traits.ts`: 10 / 20 / 35). It goes into the queue at the cast, after Athelas and growing power, due on the release tick, and is dropped with the rest of an interrupted cast; a caster that dies in its wind-up gives nothing (section 10.6, Counting casts).
+- **The fed unit,** chosen as the entry resolves, among the caster's team's living non-summon units that aren't Sages: the one holding the most items (the ids in its `items`, as for the prey), ties to the higher cost, then the higher star level, then the higher max Health as the unit started the fight, then the lower action slot, the prey's comparison (section 12.3, Hunters of the Ring), on the caster's own team. It can be anywhere on the board. With no such unit, nothing happens and nothing is emitted. A Sage is a unit with the Sage class.
+- **The mana** is gained as any mana is: none while the fed unit is casting (section 10.6, Busy and mana), and none above its max mana (section 10.1). A `feed` event is emitted all the same, with `amount` the mana it actually gained, 0 included (section 14), so the viewer can show the thread.
+- `fedUnitOf(units, gifts, pits = 0)`, exported from the package, gives the unit a team's Sages would feed from a placement or a player's owned units on the board, before any fight, for the trait's tooltip (`game-spec.md` section 12): the same comparison over the non-Sage units, with their max Health as a fight would start them with those Gifts and stacks, as `teamSetup` works it out. It returns none with the trait inactive or no such unit. The fight itself chooses at each release among the living, so the unit can change as units die.
 
 **Hunters of the Ring** (Nazgûl)
 
@@ -1123,6 +1213,7 @@ interface CombatInput {
   teams: { A: PlacedUnit[]; B: PlacedUnit[] };
   gifts?: { A: GiftId[]; B: GiftId[] };   // each team's Gifts of Lothlórien (section 12.5); none if left out
   oneRingCorruption?: number;              // the One Ring's Corruption, 0–9, while a player holds it; strengthens the Nine (section 12.7)
+  pits?: { A: number; B: number };         // roster slice B: each team's breeding pits stacks, whole numbers ≥ 0; 0 if left out (section 12.3)
 }
 
 interface CombatResult {
@@ -1159,11 +1250,16 @@ function ampSourceOf(origin: OriginId | null, items: ItemId[], ring: number | nu
 // into `units`, or null if it has none: worked out as a fight does, max Health and action slots included.
 // `stage` (default 1) scales monsters' max Health as in a fight (section 7.6). Exported from the package.
 function preyOf(units: PlacedUnit[], gifts: GiftId[], stage?: number): number | null;
+// Roster slice B: the unit this team's Sages would feed (section 12.3, Feeding the carry), as an index into `units`,
+// or null with the Sage trait inactive or no non-Sage unit. Exported from the package.
+function fedUnitOf(units: PlacedUnit[], gifts: GiftId[], pits?: number): number | null;
 ```
+
+With roster slice B, `preyOf` takes the team's stacks too, as `pits` (default 0), as `fedUnitOf` does, since they raise an Isengard unit's max Health, which breaks the prey's ties. `standingAmpPct`'s context gains `pits: number`, the team's stacks, so the amp it gives an Isengard unit includes the breeding pits' while the trait is active, and the Dark Lord part of it is for a Mordor or Nazgûl source rather than an Orc or Nazgûl one. Despair isn't in it: it comes and goes in a fight, and the client shows it as a status (`viewer-spec.md` section 4).
 
 The client creates the same combat, plays tick 0's events from `events`, then calls `step()` once per tick, reading `state` for health and mana bars and using events for animations.
 
-Invalid input throws: an unknown unit id, a star level other than 1–3 (other than 1 for a monster), an unknown item id, more than 3 items, more than one Ring of Power on a unit, items on a monster, an unknown Gift id, more than one Ring bearer, a Ring on a monster, a Corruption outside 0–9 (on a bearer or in `oneRingCorruption`), a placement outside the team's half, two units of one team on the same hex, a seed that isn't an integer, or a stage below 1.
+Invalid input throws: an unknown unit id, a star level other than 1–3 (other than 1 for a monster), an unknown item id, more than 3 items, more than one Ring of Power on a unit, items on a monster, an unknown Gift id, more than one Ring bearer, a Ring on a monster, a Corruption outside 0–9 (on a bearer or in `oneRingCorruption`), a placement outside the team's half, two units of one team on the same hex, a seed that isn't an integer, a stage below 1, or, with roster slice B, a `pits` count that isn't a whole number of at least 0.
 
 ### Events
 
@@ -1174,7 +1270,7 @@ Every event has a `tick`.
 | `spawn` | unit, unitId, team, hex, star, summon, owner (for a summon, the id of the unit it is credited to: the Orc a trait grunt was spread to, or the caster of a `summon` ability; null for placed units and the Eye's Nazgûl) |
 | `move` | unit, from, to, arriveTick |
 | `dash` | unit, from, to, departTick (when the unit's hex becomes `to` and it sets off), arriveTick, kind (`ability`, `leap` or `flank`). Emitted when the destination is chosen and claimed (section 10.4): at the cast for an ability's dash or charge, right after the `cast` event, with `departTick` its release; at tick 0 for a Burglar leap, with `departTick` 0; in its act for a Rider's flank charge, with `departTick` that tick. A unit that stays put emits none. If the caster is displaced in its wind-up, it sets off from the hex it then stands on rather than `from`, still on `departTick` and arriving on `arriveTick` (section 10.6, Displacement). |
-| `displace` | unit, source (the caster whose ability moved it), kind (`knockback`, `swap` or `throw`), path (the hexes it passes, in board coordinates, from the hex it sets off from to the one it ends on: every hex for a knockback, the two ends for a swap or throw), departTick (this tick: the unit's hex is the last of `path` from now), arriveTick. Emitted as it sets off (section 10.6, Displacement): a knockback's as the step lands, a swap's two at the release, the caster's first, a throw's at the release. None for a unit that isn't moved: Large, shrugged, a knockback with no room, or a throw or swap that didn't happen. |
+| `displace` | unit, source (the caster whose ability moved it), kind (`knockback`, `swap` or `throw`, and with roster slice B `pull`), path (the hexes it passes, in board coordinates, from the hex it sets off from to the one it ends on: every hex for a knockback, the two ends for a swap, throw or pull), departTick (this tick: the unit's hex is the last of `path` from now), arriveTick. Emitted as it sets off (section 10.6, Displacement): a knockback's as the step lands, a swap's two at the release, the caster's first, a throw's and a pull's at the release. None for a unit that isn't moved: Large, shrugged, a knockback with no room, a pull of a unit already next to the caster, or a throw, swap or pull that didn't happen. |
 | `attack` | unit, target, ranged, hitTick (a melee blow's, 7 ticks after the attack, or a ranged attack's projectile's arrival; section 9). A blow or projectile that is wasted emits nothing more; one that lands emits its `dodge` or `damage` on `hitTick`. |
 | `dodge` | unit (defender), source |
 | `damage` | source, target, amount (the final damage, including any absorbed part), absorbed, damageType, crit, kind (`attack`, `ability`, `trait` or `item`) |
@@ -1183,8 +1279,10 @@ Every event has a `tick`.
 | `gift` | team, gift (its id), units (the units it acts on, by id in action-slot order). Emitted at tick 0 for the Gifts that act then (section 12.5, Gift events). |
 | `cast` | unit, ability (its name), releaseTick (the end of the wind-up), readyTick (when the caster acts again), aims (what each step locked, below; section 10.6) |
 | `interrupt` | unit (the caster), source (the source of the stun that interrupted it), castTick (the tick of the `cast` event it interrupts). Emitted when a stun takes hold in a cast's wind-up, right after that stun's `status` event (section 10.6, Interrupts). Nothing of that cast happens: its `releaseTick`, `readyTick` and `aims`, and the `dash` event of its dash or charge, no longer hold, and the caster's mana is back at max. A unit has at most one cast winding up, so `unit` and `castTick` name it. |
-| `status` | source, target, status (`stun`, `stunImmune`, `untargetable`, `silence`, `taunt`, `slow`, `reduce` or `buff`; for a `taunt`, `source` is the taunter), stat (for `reduce` and `buff`, otherwise null), value (the slow or Armor or Magic Resist reduction percent, or the buff amount, otherwise null), expiresTick (null for the buffs that last the rest of the fight: the tide of battle's, growing power's, the Archer's, Gimli's tally and the items'), trait (the trait that gave it: `rohan`, `istari` or `archer` for their stacks, otherwise null). A reduction of both Armor and Magic Resist emits one event per stat. A stun, stun immunity, untargetable or silence that doesn't outlast the current one emits nothing; a taunt always replaces the current one, with its event. A taunt that ends early, as its taunter dies or becomes untargetable to the unit, emits nothing more: `state.taunter` goes to null (section 12.1). |
-| `shrug` | unit (the Hobbit), source (the unit whose control effect it shrugged off), status (what it shrugged off: `stun`, `silence`, `taunt`, `knockback` or `throw`), left (the shrugs it has left). Emitted in place of the effect's `status` or `displace` event (section 12.3, Stout hearts). |
+| `status` | source, target, status (`stun`, `stunImmune`, `untargetable`, `silence`, `taunt`, `slow`, `reduce` or `buff`, and with roster slice B `despair`; for a `taunt`, `source` is the taunter), stat (for `reduce` and `buff`, otherwise null), value (the slow, Despair or Armor or Magic Resist reduction percent, or the buff amount, otherwise null), expiresTick (null for the buffs that last the rest of the fight: the tide of battle's, growing power's, the Archer's, Gimli's tally, the items' and, with roster slice B, an ability `buff` with no `seconds`, Shagrat's), trait (the trait that gave it: `rohan`, `istari` or `archer` for their stacks, otherwise null). A reduction of both Armor and Magic Resist emits one event per stat. A stun, stun immunity, untargetable or silence that doesn't outlast the current one emits nothing; a taunt always replaces the current one, with its event. A taunt that ends early, as its taunter dies or becomes untargetable to the unit, emits nothing more: `state.taunter` goes to null (section 12.1). |
+| `shrug` | unit (the Hobbit), source (the unit whose control effect it shrugged off), status (what it shrugged off: `stun`, `silence`, `taunt`, `knockback` or `throw`, and with roster slice B `pull`), left (the shrugs it has left). Emitted in place of the effect's `status` or `displace` event (section 12.3, Stout hearts). |
+| `drain` | Roster slice B. source (the caster), target, amount (the mana it lost, at least 1). Emitted as a `drainMana` effect takes mana from a unit (section 10.3); none if it had no mana to lose. |
+| `feed` | Roster slice B. unit (the Sage whose cast went off), target (the fed unit), amount (the mana it gained, 0 if it was casting or already full). Emitted at the release, after growing power's events (section 12.3, Feeding the carry); none with no unit to feed. |
 | `prey` | team (the hunting team), unit (its new prey). Emitted at tick 0, step 6, and when a prey dies and another becomes the prey, right after that death's on-death hooks (section 12.3, Hunters of the Ring). |
 | `death` | unit, executedBy (the caster whose `execute` killed it, or null for any other death; section 10.3). An execute emits no `damage` event, so its `death` is how the client knows. |
 | `end` | outcome |
@@ -1196,7 +1294,7 @@ Every event has a `tick`.
 | step | The step's index in the ability's steps. Delayed steps have no aim. |
 | select | The selector's kind (section 10.3): `self`, `target`, `area`, `line`, `bounce` and so on. |
 | side | `enemy` or `ally`: whom the step affects. |
-| delivery | How the step lands: `strike` (at the release, or when a dash before it arrives), `projectile`, `lob`, `dash` (a step with `dashAdjacentTo`, its unit the one dashed to), `charge` (a step with `dashThroughLine`) or `throw` (a step with `throw`, its unit the one to be thrown, with the lob's landing as its `landTick`). Steps on the caster and allies are always `strike` (section 10.6), Sam's swap among them. |
+| delivery | How the step lands: `strike` (at the release, or when a dash before it arrives), `projectile`, `lob`, `dash` (a step with `dashAdjacentTo`, its unit the one dashed to), `charge` (a step with `dashThroughLine`), `throw` (a step with `throw`, its unit the one to be thrown, with the lob's landing as its `landTick`) or, with roster slice B, `pull` (a step with `pull`, its unit the one to be pulled, with `release + 5d` as its `landTick`, section 10.6, Pulls). Steps on the caster and allies are always `strike` (section 10.6), Sam's swap among them. |
 | units | For a unit selector, the locked units in the selection's order (section 10.3), each as `{ unit, landTick }`: the tick the step reaches it, or for a step whose unit is dashed to, the dash's arrival. Empty for a hex selector. |
 | hexes | For a hex selector, the locked hexes on the board, in board coordinates, each as `{ hex, landTick }`: a line's or charge's from the caster outwards, a cone's in the order of section 10.4, others by board row, then column. Off-board hexes of a `line(n)` are left out. Empty for a unit selector. |
 | hits | The number of hits of a `damage` with `hits` in the step (1 otherwise). The hits after the first reach each unit `hitGap` ticks apart after its `landTick`. |
@@ -1206,7 +1304,7 @@ Every event has a `tick`.
 - `landTick` is when the step would reach that unit or hex. The `damage`, `heal`, `shield` and `status` events of what it reaches come on that tick; a unit or hex it misses has none.
 - If the caster dies before `releaseTick`, nothing in the cast lands, and its `dash` never sets off. If it dies during a dash or charge, nothing still to land from it does. Projectiles and lobs that have left land anyway.
 - If the cast is interrupted, an `interrupt` event with its `castTick` comes before `releaseTick`, and nothing in the cast lands or sets off. Its caster's next `cast` event is a new cast with aims of its own.
-- A `throw` aim's unit is lifted at the release only if the throw takes hold then (section 10.6, Throws), with its `displace` event; otherwise nothing comes of that aim, and the area's aim still lands. A swap's moves show only in its `displace` events at the release.
+- A `throw` aim's unit is lifted at the release only if the throw takes hold then (section 10.6, Throws), with its `displace` event; otherwise nothing comes of that aim, and the area's aim still lands. A swap's moves show only in its `displace` events at the release. A `pull` aim's unit is dragged at the release only if the pull takes hold then, with its `displace` event; either way the smash lands at its `landTick`. The hex it is dragged to shows only in that event.
 - A displacement in the wind-up changes none of the aims or ticks (section 10.6, Displacement).
 
 ---
@@ -1292,6 +1390,19 @@ Every event has a `tick`.
 - `lowestHealthPctAllyWithin(r, self)`: the lowest Health % among living allies within `r`, with `lowestHealthPctAllies`'s ties, the caster left out without `self`; none if no ally is within `r`.
 - **Existing tests this changes,** on purpose: scenarios and ability-timing tests that used the stuns of Théoden, Sauron, Treebeard and the Ringwraith, or Sam's and Boromir's shields, or Grishnákh's 1.4 D (interrupt tests among them: a stun in a wind-up now comes from Beregond, Bilbo, Gandalf, Elven Rope or the Horn); `test/golden.test.ts`'s hashes of fights and bot games, as every fight with one of the seven units plays differently; and client tests pinned to a real fight's events with one of them.
 
+**Roster slice B** (designed, not built yet)
+- Pull: the Olog-hai picks the farthest enemy within 3 hexes, with the section 5 tie-break in each side's perspective, and nothing at all with none within 3 (no aim units, no damage, the mana spent); the destination is the free hex next to him nearest the unit, with the tie-break, claimed at the cast so no other unit, the pulled one included, moves, dashes or is summoned onto it; an aim of `pull` with `landTick` `release + 5d`; at the release a `displace` of kind `pull` whose path is the two ends, the unit's hex the destination from then, arriving at `release + 5d` even if it moved in the wind-up; the smash at `release + 5d` on the unit wherever it is; the Olog-hai ready 3 ticks later. A unit already next to him isn't moved and is smashed at the release; a Large unit isn't moved and is smashed at `release`; a Hobbit with a shrug left shrugs it off, with a `shrug` of `pull`, stays put, and is smashed at `release + 5d`; one already next to him spends no shrug; a unit that died or became untargetable by the release isn't moved and the claim lapses; with no free hex next to him nothing is claimed, the unit isn't moved and the smash lands at the release; an interrupted or dead Olog-hai frees the claim and pulls no one; a stun on him after the release stops neither the pull nor the smash; an Olog-hai that dies after the release leaves the unit to arrive, unsmashed; a pulled unit in its own wind-up keeps its cast.
+- `drainMana`: Gríma's step lands its damage, the target gains its mana from it, then loses 40, not going below 0, with a `drain` event of the mana lost; none at 0 mana; the same 40 at each star level; an interrupted caster drained in its wind-up still gets back its max mana.
+- `highestManaEnemy`: the enemy with the most current mana, not the highest share; ties to the nearer, then the section 5 tie-break; a summon or monster without mana counts as 0; never an untargetable enemy.
+- Despair: the Mouth of Sauron's step on the target and enemies next to it gives each a `status` of `despair` with value 25 for 4 s; a unit in Despair deals 25% less of every kind of damage, worked out as `max(0, 100 + amps − 25)` with its amps, so a unit with a +15% amp deals 90%; the strongest Despair applies, a weaker one acting once the stronger ends; overtime doesn't shorten it; stout hearts and stun immunity don't stop it; a projectile in flight from a unit that has since died uses its Despair at its death.
+- A buff with no `seconds`: Shagrat's +20 Armor and +20 Magic Resist with `expiresTick` null, adding up over his casts.
+- Uglúk's Bred for war reaches Isengard allies within 2 hexes, Uglúk included, and no others: stun immunity for 3 s and +25% Attack Speed for 4 s.
+- Frodo's Sting ×1.5 against Mordor and Isengard units, Orc grunts included, and not against others; Gothmog's buff reaches Mordor allies and grunts within 2 hexes, not Isengard ones.
+- Mordor's grunts as the Orc trait's were, spread across Mordor units; the Dark Lord amp on Mordor and Nazgûl units, grunts and Nine bearers, and not on Isengard units without a Ring of the Nine.
+- The breeding pits: with Isengard active, each Isengard unit has +15 max Health and +1% damage per stack, starting at full Health; nothing with the trait inactive, whatever the stacks; `pits` left out is 0; a negative or fractional `pits` throws; `standingAmpPct` with `pits` matches a fight's amp.
+- Feeding the carry: at each Sage cast that goes off, with Sage active, the living non-Sage ally with the most items gains 10 / 20 / 35 mana, with ties by cost, star level, max Health at the start and action slot, chosen among those living at the release, wherever it stands; a `feed` event after growing power's events, with amount 0 for a unit casting or at max mana; nothing for an interrupted cast or a Sage that dies in its wind-up; no event with no non-Sage ally alive; summons never fed. `fedUnitOf` names the unit a fight would feed at its first Sage cast with no deaths.
+- **Existing tests this changes,** on purpose: every test that names the `orc` trait, `Orc`-origin selections or Frodo's `bonusVs(orc, 150)`; trait-count tests for Istari (2 units), Orc (now Mordor) and the classes; `data.test.ts`'s ids, per-cost counts, trait counts and Large list; `test/golden.test.ts`'s hashes of fights and bot games, as Saruman, Uglúk, Lurtz, Sharku, Galadriel, Gothmog, Frodo, Elrond and Bilbo play differently and the shop has four more units; and client tests pinned to a real fight's events with one of them.
+
 **Ability timing**
 - Every ability's and monster ability's wind-up and delivery match sections 10.5 and 7.6, and the tick counts match section 10.6: wind-ups of 11, 12, 15 and 18 ticks, a 3-tick recovery, a 23-tick lob, 5 ticks a hex for dashes and charges.
 - Nothing lands at the cast: a strike's effects land at the release, a projectile at `release + ceil(d × 2.5)` with `d` from the cast, following a target that has moved, and a lob 23 ticks after the release.
@@ -1360,6 +1471,7 @@ Every event has a `tick`.
 - The stat templates, costs, traits and abilities of `design.md` sections 4 and 5 change most fights on purpose, so `test/golden.test.ts`'s hashes of fights and bot games change with them, and client tests pinned to a real fight's events need checking. Tick 0 still takes its one number for the leaps (section 6.2), so a fight's stream moves only where these rules change what happens.
 - A different seed can give a different result when crits or dodges are involved.
 - Slice A2's control effects, displacements and execute take nothing from the generator, so a fight's stream moves only where they change what happens (a crit or dodge rolled on a different hit), and a fight without the seven changed units plays as before.
+- Roster slice B's pull, drain, Despair, pits and feeding take nothing from the generator either.
 
 **Fairness**
 - A board fighting its own mirror wins close to 50% over 1,000 seeds: between 45% and 55% of the fights that aren't draws, for each test board.

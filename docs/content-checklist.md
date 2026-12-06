@@ -44,8 +44,8 @@ A ceiling, not a target: most content should sit well inside it. Going over need
 
 ### Traits
 
-- **At most 3 breakpoints.** Every class has 2/4/6; origins have 2/4/6 (Hobbit, Orc), 2/4 (Elf, Rohan), 2/3 (Dwarf, Gondor, Nazgûl) or 2 (Istari); a unique trait has one unit and one breakpoint, 1 (Ent, Dark Lord).
-- **A spare:** at least one member more than the top breakpoint, so two players can both build the trait (`roster-plan.md`, Goals 1). The Nazgûl are the exception by design, filled by the Ring of the Nine and their crest. Today Hobbit, Elf, Dwarf, Orc, Archer, Rider, Burglar and Sorcerer have none; each is pending, and the roster plan's slices give them theirs.
+- **At most 3 breakpoints.** Every class has 2/4/6; origins have 2/4/6 (Hobbit, Orc), 2/4 (Elf, Rohan), 2/3 (Dwarf, Gondor, Nazgûl) or 2 (Istari); a unique trait has one unit and one breakpoint, 1 (Ent, Dark Lord). Roster slice B makes Orc Mordor, at 2/4/6, and adds Isengard at 2/4 and the Sage class at 2/4/6.
+- **A spare:** at least one member more than the top breakpoint, so two players can both build the trait (`roster-plan.md`, Goals 1). The Nazgûl are the exception by design, filled by the Ring of the Nine and their crest. Today Hobbit, Elf, Dwarf, Orc, Archer, Rider, Burglar and Sorcerer have none; each is pending, and the roster plan's slices give them theirs. After roster slice B, Archer and Sorcerer have theirs and Isengard has one, while Hobbit, Elf, Dwarf, Mordor, Rider, Burglar, Sage and Istari (down to 2, Saruman gone to Isengard) have none, until slices C and D.
 - **One rule.** A trait gives stats, or one rule with numbers that grow by breakpoint, or both, and its rule brings at most one mechanic.
 - **Text no longer than today's longest,** in words, in its tooltip (`traitInfo` in `packages/client/src/traits.ts`): its rule 36 (the Nazgûl's hunt), the sentence its levels share 22 (Rohan's tide of battle), each breakpoint's own numbers 7 (the Nazgûl's "+40%, or +80% on the Ring's bearer"), and a trait with one level its whole text 20 (the Istari's growing power). Numbers that are the same at every level go in the sentence, so each breakpoint is its numbers alone (`game-spec.md` section 12, Trait tracker).
 
@@ -124,3 +124,23 @@ Components, combined items and Rings of Power.
 3. **Client:** its ability's text within the budget and its look in `ABILITY_LOOKS`, a ranged one's shot in `SHOT_LOOKS` (`look.ts`); its livery in `livery.json` (a monster its own colour, a summon its faction's).
 4. **Model:** one script, `packages/client/art/units/<id>.py`, always 1★, rigged from the start with six clips, or seven with an ability (`art/README.md`, Monsters and summons; `docs/animation-plan.md`, Workflow 3), built with `pnpm models <id>`. No portrait and no ability sound: a defeat shows the round's icon for a monster, and monsters' casts are silent.
 5. **Balance and changelogs** as in section 3 (**PvE rounds** in `CHANGELOG.md`).
+
+## 9. Roster slice B
+
+Designed, not built (`roster-plan.md`, slice B). The design line of section 3 holds: the rules are in `design.md` sections 4, 5, 7, 8 and 9, `sim-spec.md`, `game-spec.md`, `server-spec.md` and `viewer-spec.md`, in blocks marked "With roster slice B", and the terms in `glossary.md`. Everything else in sections 3 to 5 is still to do. How each piece fits the budget, with each ability's text as the unit card would show it:
+
+| Content | New mechanic | Steps, effects | Card text (characters) | Traits | Left to do, beyond the usual lists |
+|---|---|---|---|---|---|
+| Gríma (new, 1-cost) | `drainMana`, with `highestManaEnemy` counted as part of it, since the selector does nothing without the drain: one, within the budget (the user's call, `design.md` section 12, item 5) | 1, 2 | "Whispers to the enemy with the most mana: 160/240/360 magic damage, and it loses 40 mana" (88) | 3: Isengard, Sorcerer, Sage | the `drain` event, its log line and its mark |
+| Shagrat (new, 2-cost) | a `buff` with no `seconds`, lasting the fight | 2, 3 | "175/263/394 to adjacent enemies, and he gains +20 Armor and Magic Resist for the rest of the fight (stacks)" (107) | 3: Mordor, Guardian, Captain | |
+| Olog-hai (new, 4-cost, Large) | `pull` | 1, 2 | "Seizes the farthest enemy within 3 hexes, drags it next to him and smashes it for 420/630/945" (93) | 2: Mordor, Guardian | the pull in `sim-spec.md` section 10.6 and its look; a Large model |
+| Mouth of Sauron (new, 4-cost) | Despair | 1, 2 | "280/420/630 magic damage to the target and enemies next to it, and they fall into Despair for 4s: they deal 25% less damage" (123) | 3: Mordor, Sorcerer, Sage | the Despair icon and mark |
+| Uglúk (changed) | none | 1, 2 | "Isengard allies within 2 hexes, Uglúk included, can't be stunned for 3s and gain +25% Attack Speed for 4s" (105) | 3: Isengard, Archer, Captain | a bow on his models, a `muzzle`, a shot look; a new ability sound round |
+| Gothmog (changed) | none | 2, 2 | "Summons 2 Orc grunts; Mordor allies within 2 hexes gain +25% Attack Damage for 5s" (81) | 2: Mordor, Captain | |
+| Frodo (changed) | none | 2, 2 | "Untargetable for 2s, then strikes the target with Sting for 525/788/1181, ×1.5 against Mordor and Isengard units" (112) | 2: Hobbit, Burglar | |
+| Isengard (new origin, 2/4, 5 units, a spare) | the breeding pits: player state raised before the fight and read in it, one rule | | rule about 32 words, its levels' sentence and each breakpoint's "1" / "2" within the budget | | `pitsStacks` in the game, the view and the tracker; bots' `isengardEarly` and `isengardPerStack`; a faction colour; its icon; the crest moved to it |
+| Mordor (the Orc origin renamed, 2/4/6, 6 units, no spare) | none | | as Orc's | | ids, names, livery faction and icon renamed; a new Mithril crest, The Black Gate |
+| Sage (new class, 2/4/6, 6 units, no spare) | feeding the carry, one rule | | rule about 21 words; each breakpoint's "10" / "20" / "35" | | the `feed` event, its thread and log line; `fedUnitOf` and the tooltip line; a Gold crest, The Red Book |
+| Dark Lord, Istari, Hobbit (changed words) | none | | within today's | | |
+
+Saruman, Lurtz, Sharku, Bilbo, Elrond and Galadriel change traits only. The numbers are the plan's, *(placeholders)*, compared there with their cost tiers.

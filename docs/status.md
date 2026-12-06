@@ -35,7 +35,8 @@ Everything in scope in `sim-spec.md` section 1 is built.
 | PvE monsters | built | `sim-spec.md` 7.6 | `data/monsters.ts` |
 | Roster slice A1: templates and ranges, long melee, cost moves, the rewritten traits | built, untuned | `roster-plan.md`, slice A1 | `data/units.ts`, `data/traits.ts`, `data/templates.ts`, `combat/` |
 | Roster slice A2: knockbacks, swaps and throws, taunts, silences and executes, which Large units resist and stout hearts shrug, and the seven abilities that use them | built, untuned | `roster-plan.md`, slice A2; `design.md` 7, Control effects; `sim-spec.md` 10.6 | `combat/combat.ts` (the `displace` event, claims), `combat/statuses.ts`, `combat/targeting.ts`, `knockbackPath` in `hex.ts`, `data/units.ts`; shown in the client by `playback.ts`, `effects.ts`, `fx.ts`, `ui/labels.ts`, `tips.ts` and `log.ts` |
-| Roster slices B, C and D | designed | `roster-plan.md` | |
+| Roster slice B: Isengard and its breeding pits, Mordor in the Orc origin's place, the Sage class and feeding the carry, Gríma, Shagrat, the Mouth of Sauron and the Olog-hai, the pull, the mana drain, Despair, a fight-long ability buff and `highestManaEnemy` | designed, not built; written into the docs in blocks marked "With roster slice B" | `roster-plan.md`, slice B; `design.md` 4, 5, 7, 8, 9, 12 (item 5, Gríma's two building blocks, settled); `sim-spec.md` 2, 3, 6.2, 7.1, 7.5, 9.1, 10.2 to 10.6 (Pulls), 12.1, 12.3 (The breeding pits, Feeding the carry), 14, 15; `game-spec.md` 2, 5, 9.4, 11, 12, 13; `server-spec.md` 6; `viewer-spec.md` 2, 4, 5, 6, 7; `content-checklist.md` 9 | |
+| Roster slices C and D | designed | `roster-plan.md` | |
 
 ## Game layer and bots (`packages/sim`)
 
