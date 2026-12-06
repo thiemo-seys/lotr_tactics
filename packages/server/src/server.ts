@@ -79,7 +79,7 @@ export function startServer(options: ServerOptions): Promise<RunningServer> {
   const root = options.clientDir === null ? null : resolve(options.clientDir);
   const reports = new ReportLimit(log);
   const http = createServer((request, response) => {
-    if (new URL(request.url ?? '/', 'http://host').pathname === '/report') {
+    if (requestPath(request.url) === '/report') {
       receiveReport(request, response, lobbies, reports, log);
       return;
     }
@@ -92,7 +92,7 @@ export function startServer(options: ServerOptions): Promise<RunningServer> {
 
   const sockets = new WebSocketServer({ noServer: true, maxPayload: SERVER.maxMessageBytes });
   http.on('upgrade', (request, socket, head) => {
-    if (new URL(request.url ?? '/', 'http://host').pathname !== '/ws') {
+    if (requestPath(request.url) !== '/ws') {
       socket.destroy();
       return;
     }
@@ -116,6 +116,7 @@ export function startServer(options: ServerOptions): Promise<RunningServer> {
   const close = async () => {
     clearInterval(ping);
     clearInterval(update);
+    reports.stop();
     for (const ws of sockets.clients) ws.terminate();
     sockets.close();
     await new Promise<void>((done) => http.close(() => done()));
@@ -124,6 +125,18 @@ export function startServer(options: ServerOptions): Promise<RunningServer> {
   return new Promise((done) => {
     http.listen(options.port, () => done({ port: (http.address() as AddressInfo).port, lobbies, close }));
   });
+}
+
+/**
+ * A request's path, without its query, or null for a target that isn't a URL path. Node's parser
+ * lets through targets such as `//[`, which `URL` throws on, so this never throws (section 9).
+ */
+export function requestPath(url: string | undefined): string | null {
+  try {
+    return new URL(url ?? '/', 'http://host').pathname;
+  } catch {
+    return null;
+  }
 }
 
 /** Numbers for connections in the logs, which never name their addresses. */
@@ -166,29 +179,69 @@ function connect(ws: WebSocket, lobbies: Lobbies, alive: WeakMap<WebSocket, bool
   });
 }
 
-/** How many reports have come in the current window, everyone's together (section 13.3). */
-class ReportLimit {
-  private windowStart = performance.now();
+/** The time and a timer, for `ReportLimit`; tests pass their own. */
+export interface LimitClock {
+  now(): number;
+  /** Calls `run` once, `ms` from now, without keeping the process alive; returns what cancels it. */
+  later(ms: number, run: () => void): () => void;
+}
+
+const nodeClock: LimitClock = {
+  now: () => performance.now(),
+  later: (ms, run) => {
+    const timer = setTimeout(run, ms);
+    timer.unref();
+    return () => clearTimeout(timer);
+  },
+};
+
+/**
+ * How many reports have come in the current window, everyone's together (section 13.3). The
+ * first report it turns away in a window sets a timer for the window's end, which logs how many
+ * it turned away in that window, so a flood that stops is logged too.
+ */
+export class ReportLimit {
+  private windowStart: number;
   private taken = 0;
   private turnedAway = 0;
+  private cancel: (() => void) | null = null;
 
-  constructor(private readonly log: Logger) {}
+  constructor(
+    private readonly log: Logger,
+    private readonly clock: LimitClock = nodeClock,
+  ) {
+    this.windowStart = clock.now();
+  }
 
   /** Whether another report may come in now. */
   take(): boolean {
-    const now = performance.now();
+    const now = this.clock.now();
     if (now - this.windowStart >= SERVER.reportSeconds * 1000) {
-      if (this.turnedAway > 0) this.log({ level: 'warn', event: 'reports-turned-away', count: this.turnedAway, seconds: SERVER.reportSeconds });
+      // A window that has ended is logged now, if its timer hasn't run yet.
+      this.flush();
       this.windowStart = now;
       this.taken = 0;
-      this.turnedAway = 0;
     }
     if (this.taken >= SERVER.reportsPerWindow) {
-      this.turnedAway++;
+      if (this.turnedAway++ === 0) this.cancel = this.clock.later(this.windowStart + SERVER.reportSeconds * 1000 - now, () => this.flush());
       return false;
     }
     this.taken++;
     return true;
+  }
+
+  /** Stops the timer, logging nothing more; for the server's `close()`. */
+  stop(): void {
+    this.cancel?.();
+    this.cancel = null;
+  }
+
+  /** Logs how many reports the window turned away, if any. */
+  private flush(): void {
+    this.stop();
+    if (this.turnedAway === 0) return;
+    this.log({ level: 'warn', event: 'reports-turned-away', count: this.turnedAway, seconds: SERVER.reportSeconds });
+    this.turnedAway = 0;
   }
 }
 

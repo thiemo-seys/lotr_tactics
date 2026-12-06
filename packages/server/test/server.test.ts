@@ -1,4 +1,5 @@
 import { mkdirSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs';
+import { request } from 'node:http';
 import { tmpdir } from 'node:os';
 import { extname, join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -6,7 +7,8 @@ import { WebSocket } from 'ws';
 import { SERVER } from '../src/config.js';
 import type { ClientMessage, ServerMessage } from '../src/protocol.js';
 import type { GameReport } from '../src/report.js';
-import { CONTENT_TYPES, jsonLines, startServer, type RunningServer } from '../src/server.js';
+import type { LogEntry } from '../src/log.js';
+import { CONTENT_TYPES, ReportLimit, jsonLines, requestPath, startServer, type RunningServer } from '../src/server.js';
 
 let server: RunningServer;
 /** What the server logged, one JSON line each. */
@@ -70,6 +72,33 @@ describe('the Node server', () => {
     expect((await fetch(`${base()}/missing.html`)).status).toBe(404);
     expect((await fetch(`${base()}/%2e%2e/%2e%2e/etc/passwd`)).status).toBe(404);
     expect((await fetch(`${base()}/..%2F..%2Fpackage.json`)).status).toBe(404);
+  });
+
+  it("answers a request whose target isn't a URL path, and keeps running", async () => {
+    // Node's parser lets `//[` through, but `new URL` throws on it.
+    expect(() => new URL('//[', 'http://host')).toThrow();
+    expect(requestPath('//[')).toBeNull();
+    expect(requestPath('/report?x=1')).toBe('/report');
+    const raw = (method: string, path: string) =>
+      new Promise<number>((done, fail) => {
+        const sent = request({ host: '127.0.0.1', port: server.port, method, path }, (response) => {
+          response.resume();
+          done(response.statusCode!);
+        });
+        sent.on('error', fail);
+        sent.end();
+      });
+    expect(await raw('GET', '//[')).toBe(404);
+    expect(await raw('POST', '//[')).toBe(405);
+    // An upgrade to it is dropped, as for any path but /ws.
+    await expect(
+      new Promise((done, fail) => {
+        const ws = new WebSocket(`ws://127.0.0.1:${server.port}//[`);
+        ws.on('open', () => fail(new Error('opened')));
+        ws.on('error', done);
+      }),
+    ).resolves.toBeDefined();
+    expect((await fetch(`${base()}/`)).status).toBe(200);
   });
 
   it('has a content type for every kind of file in the public folder', () => {
@@ -148,6 +177,50 @@ describe('POST /report', () => {
     expect((await fetch(`${base()}/report`)).status).toBe(405);
     expect((await report({ padding: 'x'.repeat(SERVER.maxReportBytes) })).status).toBe(413);
     expect(logged().at(-1)).toMatchObject({ level: 'warn', event: 'report-refused', reason: 'too large' });
+  });
+
+  it("logs how many reports a window turned away when it ends, even if none come after", () => {
+    const entries: LogEntry[] = [];
+    let time = 0;
+    const timers: { at: number; run: () => void; cancelled: boolean }[] = [];
+    const limit = new ReportLimit((entry) => entries.push(entry), {
+      now: () => time,
+      later: (ms, run) => {
+        const timer = { at: time + ms, run, cancelled: false };
+        timers.push(timer);
+        return () => (timer.cancelled = true);
+      },
+    });
+    /** Moves the clock on, running the timers that come due. */
+    const wait = (seconds: number) => {
+      time += seconds * 1000;
+      for (const timer of timers.filter((t) => !t.cancelled && t.at <= time)) {
+        timer.cancelled = true;
+        timer.run();
+      }
+    };
+    const window = SERVER.reportSeconds;
+    for (let i = 0; i < SERVER.reportsPerWindow; i++) expect(limit.take()).toBe(true);
+    wait(window / 2);
+    for (let i = 0; i < 3; i++) expect(limit.take()).toBe(false);
+    // One timer, for the end of the window, and nothing logged yet.
+    expect(timers.filter((t) => !t.cancelled)).toHaveLength(1);
+    expect(entries).toEqual([]);
+    // The flood stops; the window's end logs it.
+    wait(window / 2);
+    expect(entries).toEqual([{ level: 'warn', event: 'reports-turned-away', count: 3, seconds: window }]);
+    // A new window takes reports again, and a quiet one logs nothing.
+    expect(limit.take()).toBe(true);
+    wait(window * 2);
+    expect(entries).toHaveLength(1);
+    // A window that ends with a report before its timer runs is logged at that report, once.
+    for (let i = 0; i < SERVER.reportsPerWindow; i++) limit.take();
+    expect(limit.take()).toBe(false);
+    time += window * 1000;
+    expect(limit.take()).toBe(true);
+    expect(entries.at(-1)).toEqual({ level: 'warn', event: 'reports-turned-away', count: 1, seconds: window });
+    wait(1);
+    expect(entries).toHaveLength(2);
   });
 
   // Last, as it uses up the window's reports.
