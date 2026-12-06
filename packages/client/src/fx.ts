@@ -28,7 +28,8 @@ import {
 import type { Point } from './layout.js';
 import { EFFECTS, GIFT_FX, STAR_UP, type ShotLook } from './look.js';
 import type { MutablePoint, Playback } from './playback.js';
-import { FORWARD, Layer, UP, arrowGeometry, faceted, fading, flatOn, glowTexture, light, paint, shade, shellEdgeGeometry, starGeometry, withBoardFade } from './fx-parts.js';
+import { FORWARD, Layer, UP, arrowGeometry, faceted, fading, flatOn, glowTexture, light, live, paint, shade, shellEdgeGeometry, starGeometry, through, withBoardFade } from './fx-parts.js';
+import { TetherView } from './fx-tethers.js';
 import { shardShare, type StarUp, type StarUpFrame } from './starup.js';
 
 const T = TICKS_PER_SECOND;
@@ -164,6 +165,8 @@ export class FxView {
   private readonly hornWalls: Layer;
   /** A silenced unit's eight-sided seal over its head (docs/viewer-spec.md section 5, Statuses). */
   private readonly seals: Layer;
+  /** Roster slice B's marks: pulls, drains, Despair and feeding (fx-tethers.ts). */
+  private readonly tethers: TetherView;
   private readonly layers: Layer[];
 
   // Scratch, so a frame allocates nothing.
@@ -249,6 +252,7 @@ export class FxView {
     withBoardFade(wallMaterial);
     this.hornWalls = new Layer(fading(new THREE.CylinderGeometry(1, 1, 1, 24, 1, true).translate(0, 0.5, 0), 'y', 0, 1), wallMaterial, CAPACITY.hornRings, 2);
     this.seals = new Layer(flatOn(new THREE.RingGeometry(0.62, 1, 8, 1)), paint({ side: THREE.DoubleSide }), CAPACITY.seals, 5, true);
+    this.tethers = new TetherView({ glows: this.glows, sparks: this.sparks, lines: this.lines }, this.billboard);
     this.layers = [
       this.glows,
       this.sparks,
@@ -279,6 +283,7 @@ export class FxView {
       this.hornRings,
       this.hornWalls,
       this.seals,
+      ...this.tethers.layers,
     ];
     for (const layer of this.layers) this.group.add(layer.mesh);
   }
@@ -333,6 +338,7 @@ export class FxView {
     this.drawStatuses(fx, playback, units, time);
     this.drawShards(fx, playback, units, time);
     this.drawGifts(fx, playback, units, time);
+    this.tethers.draw(fx.tethers, playback, units, time);
   }
 
   /**
@@ -1260,12 +1266,4 @@ export class FxView {
   dispose(): void {
     for (const layer of this.layers) layer.dispose();
   }
-}
-
-function live(effect: { start: number; end: number }, time: number): boolean {
-  return effect.start <= time && time < effect.end;
-}
-
-function through(effect: { start: number; end: number }, time: number): number {
-  return (time - effect.start) / (effect.end - effect.start);
 }

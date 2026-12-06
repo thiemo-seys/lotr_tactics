@@ -11,6 +11,7 @@ import {
   TRAITS,
   UNITS,
   boardPlace,
+  fedUnitOf,
   preyOf,
   teamTraitCounts,
   traitLevelsOf,
@@ -25,6 +26,7 @@ import {
   type UnitId,
   type TraitLevels as TraitValues,
 } from '@lotr-tactics/sim';
+import { displayName } from './units.js';
 
 export const TRAIT_IDS = Object.keys(TRAITS) as TraitId[];
 
@@ -298,17 +300,64 @@ export function huntedUnit(
   gifts: readonly GiftId[],
   ring: { readonly bearer: number | null; readonly corruption: number } | null,
   stage: number,
+  pits = 0,
 ): OwnedUnit | null {
-  const owned: OwnedUnit[] = [];
+  const { units, placed } = asPlaced(board, ring);
+  const prey = preyOf(placed, gifts, stage, pits);
+  return prey === null ? null : (units[prey] ?? null);
+}
+
+/**
+ * The unit a board's Sages would feed (game-spec section 12, Feeding the carry), from the sim's
+ * `fedUnitOf` on the board, its Gifts and its breeding pits stacks: a planning board by slot, or a
+ * fight's side as placed. Null with the Sage trait inactive or no unit to feed. It is the unit as
+ * things stand at the start of a fight; in the fight, the fed unit can change as units die.
+ */
+export function fedUnit<U extends StarredHolder>(
+  board: readonly (U | null)[],
+  gifts: readonly GiftId[],
+  pits: number,
+  ring: { readonly bearer: number | null; readonly corruption: number } | null = null,
+): U | null {
+  const { units, placed } = asPlaced(board, ring);
+  const fed = fedUnitOf(placed, gifts, pits);
+  return fed === null ? null : (units[fed] ?? null);
+}
+
+/** A board's units as fight input, in order: a unit placed already keeps its hex, one in a slot takes the slot's. */
+function asPlaced<U extends StarredHolder>(board: readonly (U | null)[], ring: { readonly bearer: number | null; readonly corruption: number } | null) {
+  const units: U[] = [];
   const placed: PlacedUnit[] = [];
   board.forEach((unit, slot) => {
     if (unit === null) return;
-    const place: PlacedUnit = { unitId: unit.unitId, star: unit.star, ...boardPlace(slot), items: [...unit.items] };
-    owned.push(unit);
-    placed.push(ring !== null && ring.bearer === unit.id ? { ...place, ring: ring.corruption } : place);
+    const hex = 'col' in unit && 'row' in unit ? { col: unit.col as number, row: unit.row as number } : boardPlace(slot);
+    const place: PlacedUnit = { unitId: unit.unitId as PlacedUnit['unitId'], star: unit.star, ...hex, items: [...unit.items] };
+    const bears = ring !== null && 'id' in unit && ring.bearer === unit.id;
+    const worn = 'ring' in unit && typeof unit.ring === 'number' ? unit.ring : null;
+    units.push(unit);
+    placed.push(bears ? { ...place, ring: ring.corruption } : worn !== null ? { ...place, ring: worn } : place);
   });
-  const prey = preyOf(placed, gifts, stage);
-  return prey === null ? null : (owned[prey] ?? null);
+  return { units, placed };
+}
+
+/** What a player's breeding pits stacks give now, for the Isengard trait's tooltip, or say they wait; none at 0. */
+export function pitsNote(stacks: number, active: boolean, own: boolean): string | null {
+  if (stacks <= 0) return null;
+  const whose = `${own ? 'Your' : 'Their'} ${stacks} ${stacks === 1 ? 'stack' : 'stacks'}`;
+  const one = stacks === 1;
+  if (!active) return `${whose} ${one ? 'waits' : 'wait'} until Isengard is active again.`;
+  return `${whose} ${one ? 'gives' : 'give'} Isengard units +${stacks * PITS.ampPctPerStack}% damage and +${stacks * PITS.healthPerStack} Health.`;
+}
+
+/** The unit a board's Sages would feed, for the Sage trait's tooltip, or that there is none. */
+export function fedNote(fed: StarredHolder | null, own: boolean): string {
+  const whose = own ? 'your' : 'their';
+  return fed === null ? `${capital(whose)} Sages would find no ally to feed.` : `${capital(whose)} Sages would feed ${whose} ${fed.star}★ ${displayName(fed.unitId)}.`;
+}
+
+/** The person's unit another player's Nazgûl would hunt, for the Nazgûl trait's tooltip, or that there is none. */
+export function huntNote(prey: StarredHolder | null): string {
+  return prey === null ? 'Their Nazgûl would find no prey on your board.' : `Their Nazgûl would hunt your ${prey.star}★ ${displayName(prey.unitId)}.`;
 }
 
 /** What a crest's waiting row says in place of its breakpoints: the trait's one unit it needs. */

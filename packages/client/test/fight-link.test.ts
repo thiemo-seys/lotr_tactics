@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { fightBoards } from '../src/boards.js';
 import { fightHash, fightLink, linkNote, readFightLink } from '../src/fight-link.js';
 
-/** A full fight with items, the One Ring, Gifts and the Nine's Corruption, as a game's can have. */
+/** A full fight with items, the One Ring, Gifts, the Nine's Corruption and breeding pits stacks, as a game's can have. */
 function gameFight(): CombatInput {
   const teams = fightBoards('full', 'traits', 3);
   const [first, ...rest] = teams.A;
@@ -13,6 +13,7 @@ function gameFight(): CombatInput {
     teams: { A: [{ ...first!, ring: 2 }, ...rest], B: teams.B },
     gifts: { A: [], B: [] },
     oneRingCorruption: 2,
+    pits: { A: 3, B: 0 },
   };
 }
 
@@ -35,7 +36,7 @@ describe('fight links', () => {
   it('leave out anything the sim does not read', () => {
     const input = { ...gameFight(), extra: 'x', teams: { A: [{ ...gameFight().teams.A[0]!, hp: 9999 }], B: [] } };
     const back = read(fightHash(input as CombatInput, '1'));
-    expect(back !== null && 'input' in back && Object.keys(back.input)).toEqual(['seed', 'stage', 'teams', 'gifts', 'oneRingCorruption']);
+    expect(back !== null && 'input' in back && Object.keys(back.input)).toEqual(['seed', 'stage', 'teams', 'gifts', 'oneRingCorruption', 'pits']);
     expect(back !== null && 'input' in back && Object.keys(back.input.teams.A[0]!)).toEqual(['unitId', 'star', 'col', 'row', 'items', 'ring']);
   });
 

@@ -231,7 +231,7 @@ function classify(out: Segment, history: UnitHistory, won: number | null, gap: n
       : Math.min(action.tick + actionLength * TICKS_PER_SECOND, action.interrupted ?? Infinity);
   const acting = action !== undefined && lasts(actionEnd, t, just);
 
-  // 3 and 4. Stunned, or knocked back or thrown, which plays as a stun until it arrives. A stunned
+  // 3 and 4. Stunned, or knocked back, thrown or pulled, which plays as a stun until it arrives. A stunned
   // unit can't act, so an action on a tick a stun of the stretch starts on came before that stun: it
   // plays out first, and the stun shows once its clip ends.
   const stun = latest(history.held, t, just);
@@ -360,8 +360,9 @@ export function fightFacing(playback: Playback, unit: number, target: number | n
 function faceAt(playback: Playback, unit: number, target: number | null, aim: number, line: number, steps: readonly StepRecord[], k: number, t: number): number | null {
   const step = steps[k];
   if (step === undefined) return towards(playback, unit, target, aim, line, t);
-  // A knockback or throw keeps the way it faced as it was struck, flung backwards or tumbling.
-  if (step.displace === 'knockback' || step.displace === 'throw') {
+  // A knockback, throw or pull keeps the way it faced as it was struck or seized: flung backwards,
+  // tumbling or dragged.
+  if (step.displace === 'knockback' || step.displace === 'throw' || step.displace === 'pull') {
     const kept = faceAt(playback, unit, target, aim, line, steps, k - 1, step.tick);
     if (t < step.endTick) return kept;
     // Then it turns back to its target as after any step.

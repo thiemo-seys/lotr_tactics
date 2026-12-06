@@ -135,4 +135,16 @@ group("the event log's Gift lines", () => {
       '[0] Sam (A) shields Sam (A) for 200 until tick 240 (Light of Valinor)',
     );
   });
+
+  it('reads roster slice B’s pull, shrug of a pull, drain, Despair and feed', () => {
+    const pull: CombatEvent = { type: 'displace', tick: 40, unit: 1, source: 0, kind: 'pull', path: [{ q: 3, r: 4 }, units[0]!.hex], departTick: 40, arriveTick: 50 };
+    expect(describe(pull, units)).toMatch(/^\[40\] Sam \(A\) drags Sam \(B\) next to it, to \(\d, \d\)$/);
+    expect(describe({ type: 'shrug', tick: 40, unit: 1, source: 0, status: 'pull', left: 1 }, units)).toBe("[40] Sam (B) shrugs off Sam (A)'s pull (1 shrug left)");
+    expect(describe({ type: 'drain', tick: 41, source: 0, target: 1, amount: 40 }, units)).toBe('[41] Sam (A) drains 40 mana from Sam (B)');
+    expect(describe({ type: 'status', tick: 42, source: 0, target: 1, status: 'despair', stat: null, value: 25, expiresTick: 162, trait: null }, units)).toBe(
+      '[42] Sam (B) falls into Despair, dealing 25% less damage, until tick 162',
+    );
+    expect(describe({ type: 'feed', tick: 43, unit: 0, target: 1, amount: 10 }, units)).toBe('[43] Sam (A) feeds Sam (B) 10 mana');
+    expect(describe({ type: 'feed', tick: 43, unit: 0, target: 1, amount: 0 }, units)).toBe('[43] Sam (A) feeds Sam (B) no mana, as it was casting or full');
+  });
 });

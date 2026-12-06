@@ -54,6 +54,12 @@ describe('liveryOf', () => {
     expect(liveryOf('balrog')).toBe(0xb0471c);
   });
 
+  it("gives Isengard's units its pale bone white, and Mordor's its olive, but for those with colours of their own", () => {
+    for (const id of ['lurtz', 'ugluk', 'grima', 'sharku'] as const) expect(liveryOf(id), id).toBe(0xd9d6cc);
+    expect(liveryOf('olog-hai')).toBe(0x6b6a2c);
+    for (const id of ['gorbag', 'shagrat', 'mouth-of-sauron'] as const) expect(LIVERY.units[id], id).toMatch(COLOUR);
+  });
+
   it("gives summons their faction's colour: the Orc grunt the Orcs', the Eye's Nazgûl the Nazgûl's", () => {
     expect(liveryOf('orc-grunt')).toBe(0x6b6a2c);
     expect(liveryOf('eye-nazgul')).toBe(0x25252a);

@@ -46,6 +46,8 @@ export function describe(event: CombatEvent, units: readonly UnitState[], events
           }
           case 'throw':
             return `${name(event.source)} throws ${name(event.unit)} to ${hexText(event.path.at(-1)!)}`;
+          case 'pull':
+            return `${name(event.source)} drags ${name(event.unit)} next to it, to ${hexText(event.path.at(-1)!)}`;
           case 'swap': {
             // One line for the pair, on the caster's event, which comes first; on the ally's only if
             // the caster had no move of its own to make.
@@ -97,6 +99,8 @@ export function describe(event: CombatEvent, units: readonly UnitState[], events
             return `${target} is slowed by ${event.value}% ${until(event.expiresTick)}`;
           case 'reduce':
             return `${target} loses ${event.value}% ${STAT_NAMES[event.stat!]} ${until(event.expiresTick)}`;
+          case 'despair':
+            return `${target} falls into Despair, dealing ${event.value}% less damage, ${until(event.expiresTick)}`;
           case 'buff': {
             const percent = event.stat === 'attackDamagePct' || event.stat === 'attackSpeedPct' ? '%' : '';
             const from = event.trait === null ? '' : ` from ${STACK_NAMES[event.trait]}`;
@@ -107,6 +111,10 @@ export function describe(event: CombatEvent, units: readonly UnitState[], events
       }
       case 'shrug':
         return `${name(event.unit)} shrugs off ${name(event.source)}'s ${event.status} (${event.left} ${event.left === 1 ? 'shrug' : 'shrugs'} left)`;
+      case 'drain':
+        return `${name(event.source)} drains ${event.amount} mana from ${name(event.target)}`;
+      case 'feed':
+        return event.amount > 0 ? `${name(event.unit)} feeds ${name(event.target)} ${event.amount} mana` : `${name(event.unit)} feeds ${name(event.target)} no mana, as it was casting or full`;
       case 'prey':
         return `Team ${event.team}'s Nazgûl hunt ${name(event.unit)}`;
       case 'death':

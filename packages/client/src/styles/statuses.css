@@ -1,6 +1,6 @@
 /* Statuses and control effects as the page shows them (docs/viewer-spec.md section 5, Statuses): each
-   status mark's colour on a unit's label, a silenced unit's mana bar, and the fight log's line for a
-   unit an ability moves. */
+   status mark's colour on a unit's label, a silenced unit's mana bar, and the fight log's lines for a
+   unit an ability moves, a drain and a feed. */
 
 .unit-label .status.stun {
   color: #fde047;
@@ -30,4 +30,17 @@
 /* A unit an ability moved: a knockback, swap or throw (log.ts). */
 #log .line.displace {
   color: #e8c27a;
+}
+
+.unit-label .status.despair {
+  color: #b8b2a8;
+}
+
+/* A drain of mana and a Sage's feed (log.ts). */
+#log .line.drain {
+  color: #c9b8f0;
+}
+
+#log .line.feed {
+  color: #e0b48c;
 }

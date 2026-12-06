@@ -52,7 +52,8 @@ import { LABEL, LARGE_PAWN_SCALE, MINOR_PAWN_SCALE } from './stars.js';
 import { StarUps, drawnStar, newStarUpFrame, starUpInto, type PlayerUnits, type StarUp } from './starup.js';
 import { FloatView } from './ui/float.js';
 import { CalloutView } from './ui/callouts.js';
-import { UnitLabel, type LabelMarks } from './ui/labels.js';
+import { UnitLabel } from './ui/labels.js';
+import { labelMarksInto, noMarks } from './label-marks.js';
 import { isLarge, modelStar } from './units.js';
 
 /** How far a board hex's corners are from its centre. */
@@ -408,7 +409,7 @@ export class FightScene {
   private readonly tumbleAxis = new THREE.Vector3();
   private readonly tumbleUp = new THREE.Vector3();
   /** What a fighting unit's label marks, written afresh for each likewise. */
-  private readonly marks: LabelMarks = { prey: null, shrugs: 0, istari: 0, rohan: 0 };
+  private readonly marks = noMarks();
   private readonly reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   /** Where a dragged unit or item would go while planning. */
   private readonly marker = new THREE.Group();
@@ -1344,14 +1345,7 @@ export class FightScene {
       view.label.visible = unit.alive || executed >= 0;
       if (!unit.alive && executed >= 0) view.overlay.executed(executed);
       if (unit.alive) {
-        // The prey's mark in the colour of the side hunting it, as drawn.
-        const marks = this.marks;
-        const hunter = effects.preyHunter(id);
-        marks.prey = hunter === null ? null : hunter === this.side ? 'A' : 'B';
-        marks.shrugs = effects.shrugsLeft(id);
-        marks.istari = effects.stacks(id, 'istari');
-        marks.rohan = effects.stacks(id, 'rohan');
-        view.overlay.update(unit, effects.drain(id), marks);
+        view.overlay.update(unit, effects.drain(id), labelMarksInto(this.marks, effects, id, this.side));
       }
     }
   }

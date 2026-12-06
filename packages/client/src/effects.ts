@@ -28,9 +28,11 @@ import {
   type Team,
 } from '@lotr-tactics/sim';
 import { abilityLook, abilityOf, damageTypeOf, isLarge, shotLook } from './ability-looks.js';
+import { clamp01, easeIn, easeOut, kick, smooth } from './easing.js';
 import { BOARD_EXTENT, HEX_SPACING, hexToWorld, type Point } from './layout.js';
 import { EFFECTS, GIFT_FX, type AbilityLook } from './look.js';
 import type { MutablePoint, Playback } from './playback.js';
+import { Tethers } from './tethers.js';
 import type {
   AimLine,
   Burst,
@@ -76,6 +78,7 @@ import type {
 
 export type * from './effect-types.js';
 export { abilityLook, abilityOf, damageTypeOf, shotLook } from './ability-looks.js';
+export { clamp01, easeIn, easeOut, hash, kick, smooth } from './easing.js';
 
 const T = TICKS_PER_SECOND;
 
@@ -260,7 +263,11 @@ export class Effects {
   /** The ticks of each unit's stacks of growing power and the tide of battle, by trait, then unit id. */
   private readonly stackTicks: Record<StackTrait, number[][]> = { istari: [], rohan: [] };
 
+  /** Roster slice B's marks: pulls, drains, Despair and feeding (tethers.ts). */
+  readonly tethers: Tethers;
+
   constructor(readonly playback: Playback) {
+    this.tethers = new Tethers(playback);
     this.update();
   }
 
@@ -274,6 +281,7 @@ export class Effects {
     this.settle(this.playback.combat.tick);
     const time = this.playback.time;
     for (let i = 0; i < this.lists.length; i++) prune(this.lists[i]!, time);
+    this.tethers.update(this.still);
   }
 
   private readonly lists: readonly Timed[][] = [
@@ -795,7 +803,7 @@ export class Effects {
         break;
       case 'shrug': {
         (this.shrugTicks[e.unit] ??= []).push(e.tick);
-        const feet = e.status === 'knockback' || e.status === 'throw';
+        const feet = e.status === 'knockback' || e.status === 'throw' || e.status === 'pull';
         this.shrugFlares.push({ start: e.tick, end: e.tick + ticks(EFFECTS.shrug.seconds), unit: e.unit, source: e.source, feet, seed: this.bursted++ });
         break;
       }
@@ -896,13 +904,14 @@ export class Effects {
   }
 
   /**
-   * An ability moved a unit (section 5, Displacement): a knockback's dust, a swap's faint ribbon, or
+   * An ability moved a unit (section 5, Displacement): a knockback's or pull's dust, a swap's faint ribbon, or
    * for a throw, the unit flying in place of the boulder, whose lob is cut before it leaves. Its hit's
    * push on the same tick is skipped for a knockback, which already moves it.
    */
   private displace(e: DisplaceEvent): void {
     switch (e.kind) {
-      case 'knockback': {
+      case 'knockback':
+      case 'pull': {
         for (const h of this.hits) if (h.target === e.unit && h.start === e.tick) h.push = false;
         this.knockDust.push({ start: e.tick, end: e.arriveTick + ticks(EFFECTS.knockback.fade), unit: e.unit, arrive: e.arriveTick });
         break;
@@ -1005,6 +1014,8 @@ export class Effects {
       }
 
       if (aim.delivery === 'projectile' && aim.units.length > 0) this.projectiles(cast, aim, e, own);
+      // A pull's aim line, so its unit reads before it is seized (section 5, Pull).
+      else if (aim.delivery === 'pull') for (const u of aim.units) own(this.aimLines, { start: e.tick, end: e.releaseTick, source: e.unit, target: u.unit, colour: look.colour, team, release: e.releaseTick, dropped: null }, Infinity, e.releaseTick);
       else if (aim.delivery === 'projectile' && aim.hexes.length > 0) {
         // A line projectile flies along its hexes, from the caster to the last.
         const last = aim.hexes.at(-1)!;
@@ -1256,34 +1267,4 @@ function prune(list: Timed[], time: number): void {
     if (effect.end > time && effect.end > effect.start) list[kept++] = effect;
   }
   list.length = kept;
-}
-
-export function clamp01(x: number): number {
-  return x < 0 ? 0 : x > 1 ? 1 : x;
-}
-
-export function easeOut(x: number): number {
-  return 1 - (1 - clamp01(x)) ** 3;
-}
-
-export function easeIn(x: number): number {
-  return clamp01(x) ** 2;
-}
-
-export function smooth(x: number): number {
-  const c = clamp01(x);
-  return c * c * (3 - 2 * c);
-}
-
-/** Up fast, then back down, over `span`: a hit's push. Rises over the first `rise` of it, then falls; 0 outside it. */
-export function kick(age: number, span: number, rise = 0.18): number {
-  const x = age / span;
-  if (x < 0 || x >= 1) return 0;
-  return x < rise ? easeOut(x / rise) : 1 - smooth((x - rise) / (1 - rise));
-}
-
-/** A hash of two numbers to [0, 1), for scattering sparks and shards the same way every time. */
-export function hash(a: number, b: number): number {
-  const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
-  return s - Math.floor(s);
 }

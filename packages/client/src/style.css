@@ -7,6 +7,8 @@
 @import '@fontsource-variable/inter/wght.css';
 @import './styles/statuses.css';
 @import './styles/council.css';
+@import './styles/mana.css';
+@import './styles/pits.css';
 
 /* ---------------------------------------------------------------- Tokens */
 
@@ -9323,19 +9325,6 @@ body.play.compact .gift-callout {
 body.play.compact .gift-callout .icon {
   width: 13px;
   height: 13px;
-}
-
-/* The part of a unit's mana bar a Gift gave, tinted in its tier's colour until its first cast. */
-.unit-label .bar.mana {
-  position: relative;
-}
-
-.unit-label .bar.mana .gift-mana {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  background: var(--tier);
-  box-shadow: 0 0 4px var(--tier);
 }
 
 /* A Gift's reward arriving: the picked card folding into a spark, and what it gave flying to its place. */

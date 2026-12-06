@@ -531,12 +531,12 @@ function render(now: number): void {
   show(banner, bannerShown);
   // The board on screen, or the person's side while their fight plays.
   if (!traitsPanel.hidden) {
-    // The forge's heat of the board's player: the one looked at, or the person, as it stood before
-    // the fight until the fight step pays its component.
+    // The board's player's forge heat, as before the fight until the step pays, and pits' stacks.
     const heat = !flow.inGame ? null : viewed !== null ? viewed.forgeHeat : flow.forgeHeat();
+    const pits = !flow.inGame ? null : (viewed ?? flow.me()).pitsStacks;
     // On another player's board, whom of the person's their Nazgûl would hunt, worked out when asked.
-    const hunt = viewed === null || !flow.canViewBoards ? null : () => huntedUnit(flow.me().board, flow.me().gifts, flow.planningRing(), flow.shownView().stage);
-    renderTraits(traitsPanel, viewed ?? flow.trackedTeam(), viewed === null ? null : flow.seatName(viewed.seat), heat, hunt);
+    const hunt = viewed === null || !flow.canViewBoards ? null : () => huntedUnit(flow.me().board, flow.me().gifts, flow.planningRing(), flow.shownView().stage, flow.me().pitsStacks);
+    renderTraits(traitsPanel, viewed ?? flow.trackedTeam(), { owner: viewed === null ? null : flow.seatName(viewed.seat), heat, pits, ring: viewed === null ? flow.planningRing() : null, hunt });
   }
   renderPlayers(playersPanel, flow, drag.planned);
 }

@@ -1,6 +1,7 @@
 import { TRAITS, UNITS, type OwnedUnit, type TraitId, type UnitId, type ItemId } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
-import { TRAIT_COLOURS, TRAIT_IDS, crestNeeds, forgeEmbers, forgeProgress, huntedUnit, nextBreakpoint, traitInfo, traitRows, traitUnits } from '../src/traits.js';
+import { PITS, type PlacedUnit } from '@lotr-tactics/sim';
+import { TRAIT_COLOURS, TRAIT_IDS, crestNeeds, fedNote, fedUnit, forgeEmbers, forgeProgress, huntNote, huntedUnit, nextBreakpoint, pitsNote, traitInfo, traitRows, traitUnits } from '../src/traits.js';
 
 let nextId = 1;
 const unit = (unitId: UnitId, items: ItemId[] = []): OwnedUnit => ({ id: nextId++, unitId, star: 1, items });
@@ -242,5 +243,40 @@ describe("the forge's heat and the Nazgûl's prey", () => {
     expect(huntedUnit(board, [], { bearer: null, corruption: 2 }, 2)).toBe(gimli);
     // The bench is never hunted.
     expect(huntedUnit([...empty.slice(0, 3), sam, ...empty.slice(4)], [], null, 2)).toBe(sam);
+  });
+
+  it('says what the breeding pits’ stacks give now, or that they wait, and nothing at 0', () => {
+    expect(pitsNote(0, true, true)).toBeNull();
+    expect(pitsNote(3, true, true)).toBe(`Your 3 stacks give Isengard units +${3 * PITS.ampPctPerStack}% damage and +${3 * PITS.healthPerStack} Health.`);
+    expect(pitsNote(1, true, false)).toBe(`Their 1 stack gives Isengard units +${PITS.ampPctPerStack}% damage and +${PITS.healthPerStack} Health.`);
+    expect(pitsNote(2, false, true)).toBe('Your 2 stacks wait until Isengard is active again.');
+  });
+
+  it('names the unit a board’s Sages would feed, from the sim’s fedUnitOf, on a planning board or a fight’s side', () => {
+    const empty = Array<OwnedUnit | null>(28).fill(null);
+    const board = [...empty];
+    const grima = unit('grima');
+    const bilbo = unit('bilbo');
+    const lurtz = unit('lurtz', ['bow']);
+    const gimli = unit('gimli');
+    board[3] = grima;
+    board[10] = lurtz;
+    board[24] = gimli;
+    // One Sage: the trait isn't active.
+    expect(fedUnit(board, [], 0)).toBeNull();
+    board[4] = bilbo;
+    // The non-Sage ally holding the most items.
+    expect(fedUnit(board, [], 0)).toBe(lurtz);
+    expect(fedNote(lurtz, true)).toBe('Your Sages would feed your 1★ Lurtz.');
+    expect(fedNote(lurtz, false)).toBe('Their Sages would feed their 1★ Lurtz.');
+    expect(fedNote(null, true)).toBe('Your Sages would find no ally to feed.');
+    // A fight's side, as placed.
+    const side: PlacedUnit[] = [
+      { unitId: 'grima', star: 1, col: 1, row: 1, items: [] },
+      { unitId: 'bilbo', star: 2, col: 2, row: 1, items: [] },
+      { unitId: 'gimli', star: 2, col: 3, row: 3, items: ['blade'] },
+    ];
+    expect(fedUnit(side, [], 0)).toBe(side[2]);
+    expect(huntNote(null)).toBe('Their Nazgûl would find no prey on your board.');
   });
 });
