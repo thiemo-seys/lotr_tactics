@@ -127,6 +127,11 @@ export function renderPlayers(panel: HTMLElement, flow: PlayFlow, move: DragMove
   if (focused !== undefined) panel.querySelector<HTMLElement>(`.player-row[data-seat="${focused}"]`)?.focus();
 }
 
+/** The icon before a medallion's HP: a person on the person's own, an eye on the board on screen, else none. */
+function medalMark(you: boolean, shown: boolean): SVGSVGElement | null {
+  return you ? icon('person') : shown ? icon('viewer') : null;
+}
+
 /** A row's board: whether it is the one on screen, and how to show it. */
 interface RowBoard {
   readonly shown: boolean;
@@ -158,7 +163,9 @@ function playerRow(row: PlayerRow, corruption: number, board: RowBoard | null): 
     el('span', 'medal', crest),
     el('span', 'who', icon(row.bot ? 'bot' : 'person')),
     el('span', 'lvl', String(row.level)),
-    row.placement === null ? el('span', 'medal-hp', String(Math.max(0, row.hp))) : null,
+    // The compact layout's HP under the medallion, marked as the person's own or as the board on
+    // screen by an icon as well as its colour (viewer-spec.md section 2, Never colour alone).
+    row.placement === null ? el('span', 'medal-hp', medalMark(row.you, board?.shown === true), String(Math.max(0, row.hp))) : null,
   );
   item.style.setProperty('--hp-share', `${Math.round(row.hpShare * 100)}%`);
   item.tabIndex = 0;
