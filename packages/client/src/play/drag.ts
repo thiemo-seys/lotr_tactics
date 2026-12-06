@@ -12,12 +12,13 @@
 // and the dragged unit or chip, and what it says, are drawn above the finger; a second finger
 // instead hands the touch to the camera.
 
-import { placeOf, unitAt, type ItemId, type OwnedUnit, type Place } from '@lotr-tactics/sim';
+import { placeOf, unitAt, type ItemId, type OwnedUnit, type Place, type PlayerView } from '@lotr-tactics/sim';
 import { isCaptain } from '../captain-file.js';
 import type { PlayFlow } from '../flow.js';
 import { giftRows } from '../gifts.js';
 import { combinesInto } from '../items.js';
 import { placeAtPoint } from '../layout.js';
+import { afterMove } from '../moves.js';
 import { saleOffer, type SaleOffer } from '../shop.js';
 import { cue } from '../sound.js';
 import { TOUCH_LIFT, TOUCH_REACH, type GestureEvent } from '../gestures.js';
@@ -70,6 +71,8 @@ export class DragAndDrop {
   private previewing: ItemId | null = null;
   /** The move the dragged unit would make where it is now, in planning, if the rules allow it. */
   private moving: { readonly from: Place; readonly to: Place } | null = null;
+  /** The last move dropped, as the person's units will be once the game has made it, until the view it was sent from is replaced. */
+  private sent: { readonly view: PlayerView; readonly shown: PlayerView } | null = null;
 
   constructor(
     private readonly flow: PlayFlow,
@@ -149,9 +152,21 @@ export class DragAndDrop {
    * bench while a fight is on screen, whose board drawing it again would hide.
    */
   private redrawOwn(): void {
-    const p = this.flow.me();
+    const p = this.own(this.flow.me());
     if (this.scene.showsFight) this.scene.showBench(p, true, this.flow.planningRing());
     else if (this.flow.show.kind === 'planning') this.scene.showPlanning(p, true, this.flow.planningRing());
+  }
+
+  /**
+   * The person's units to draw for their view `me`: with the move they last dropped already made,
+   * until the game's next view, so the unit stays where it was dropped instead of going back for a
+   * moment; otherwise `me` itself.
+   */
+  own(me: PlayerView): PlayerView {
+    if (this.sent === null) return me;
+    if (this.sent.view === me) return this.sent.shown;
+    this.sent = null;
+    return me;
   }
 
   /** When it is now, for a drag: planning, or while the fights play. */
@@ -384,14 +399,20 @@ export class DragAndDrop {
     const sellable = this.sale !== null;
     this.unit = null;
     this.end();
+    let moved: Place | null = null;
     if (this.overShop(x, finger)) {
       if (sellable) this.flow.act({ type: 'sell', from });
     } else {
       const point = this.scene.groundPoint(x, y);
       const to = point === null ? null : placeAtPoint(point);
-      if (to !== null) this.flow.act({ type: 'move', from, to });
+      if (to !== null) {
+        if (this.flow.check({ type: 'move', from, to }).ok) moved = to;
+        this.flow.act({ type: 'move', from, to });
+      }
     }
-    // Back where it was until the game says where it is now.
+    // A move the rules allow is drawn where it goes at once, without waiting for the game's next view;
+    // anything else goes back where it was until the game says where it is now.
+    this.sent = moved === null ? null : { view: this.flow.me(), shown: afterMove(this.flow.me(), from, moved) };
     this.redrawOwn();
   }
 
