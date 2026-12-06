@@ -67,6 +67,7 @@ packages/server/
     match.ts       one game: steps, timers, bots and Ready votes
     lobby.ts       one lobby: seats, lobby host, start, connections
     lobbies.ts     every lobby on a server: codes, joining, closing idle lobbies
+    security.ts    which web origins may open a WebSocket, and the security headers
     server.ts      the Node server: HTTP, static files and WebSockets
     main.ts        reads PORT and starts the server
   test/
@@ -239,6 +240,20 @@ interface SeatView {
 ## 9. Server process
 
 - An HTTP server on `PORT` (default 8080). It serves the files in `packages/client/dist` if they exist, and upgrades `/ws` to a WebSocket.
+- **Web origins**, against cross-site WebSocket hijacking: a page on another site opening a WebSocket to the game server from a player's browser. An upgrade on `/ws` goes ahead if:
+  - its `Origin` header's host name and port match its `Host` header's, so it comes from the page's own web origin. This holds behind Caddy and the Vite dev server's proxy, which both keep the `Host` header;
+  - its web origin is in `ALLOWED_ORIGINS`, a comma-separated list such as `https://tactics.example.com,http://192.168.1.20:5173`, for setups where the page and the server don't share a host. An entry that isn't an http or https web origin stops the server at the start;
+  - it has no `Origin` header. Browsers always send one, so such a request comes from a program, which could send any `Origin` it liked; refusing it would protect nothing.
+
+  Any other upgrade, a `null` web origin included, gets 403 and a line in the log. `security.ts` makes the decision, without Node, so it is tested on its own.
+- **Security headers** on every response, the same from `pnpm start`, the Docker image and behind Caddy (`security.ts`):
+  - `Content-Security-Policy`: scripts, styles, fonts, media and everything else from the page's own web origin only (`'self'`), with no inline scripts or styles, so the client puts no `style` attributes in its HTML strings; images from `data:` URLs too, for a chevron in `style.css`, but not from `blob:` URLs, from which three.js would load images in a model, since the models hold none; connections to the page's own web origin, with the WebSocket's `ws:` and `wss:` URLs named as well, for older Safari, whose `'self'` doesn't cover them; no plugins (`object-src 'none'`), no framing by any page (`frame-ancestors 'none'`), and `<base>` and forms only to the page's own web origin.
+  - `X-Content-Type-Options: nosniff`, so each file is served with its own content type: `.webp`, `.mp3`, `.woff` and `.webmanifest` included.
+  - `Referrer-Policy: no-referrer`.
+  - `Permissions-Policy` turning off the camera, microphone, geolocation, payments, USB, serial, HID, MIDI, motion sensors and screen capture. Full screen and the clipboard, which the play page uses, keep their defaults.
+  - `Cross-Origin-Opener-Policy: same-origin`.
+
+  `Strict-Transport-Security` is Caddy's, since only Caddy serves HTTPS. The Vite dev server (`pnpm dev`) and `vite preview` send the same headers (`vite.config.ts`), but the dev server's policy allows inline styles, since it puts each CSS file in a `<style>` element.
 - `lobbies.update()` runs every 100 ms. The matches whose people are all out share 20 ms of each update to play on (section 5.1).
 - **Limits:**
   - Messages are at most 4 KB.
@@ -247,7 +262,7 @@ interface SeatView {
 - A dropped connection counts as a disconnect (section 5.2).
 - **Chosen seeds:** started with `--chosen-seeds`, the server lets `create` choose the game's seed, so a game's start (its shops, Councils and PvE rounds, and the bots) can be played again, for development and the playtester. The person's own actions still make each game its own. `pnpm dev` starts the server with it; for a built server, `pnpm --filter @lotr-tactics/server start --chosen-seeds`. It is off otherwise, since the seed is hidden information (section 2): a `create` with a seed is refused with "This server doesn't take chosen seeds." The seed is still never sent to clients.
 - SIGINT and SIGTERM close the server, which ends every game.
-- **Deployment:** the `Dockerfile` builds the client and runs the server from its source with `tsx`, as the `node` user, on `PORT`. `compose.yaml` runs it behind Caddy (`Caddyfile`), which serves HTTPS for the domain in `DOMAIN`, redirects HTTP, passes `/ws` through, compresses text and `.glb` models, and caches the hashed files in `/assets/` for a year. Only Caddy's ports 80 and 443 are open on the machine. The steps are in `README.md`.
+- **Deployment:** the `Dockerfile` builds the client and runs the server from its source with `tsx`, as the `node` user, on `PORT`. `compose.yaml` runs it behind Caddy (`Caddyfile`), which serves HTTPS for the domain in `DOMAIN`, redirects HTTP, passes `/ws` through with its `Host` header, compresses text and `.glb` models, caches the hashed files in `/assets/` for a year, and sends `Strict-Transport-Security` for a year, not preloaded and not for subdomains. `compose.yaml` passes `ALLOWED_ORIGINS` from `.env` to the game server. Only Caddy's ports 80 and 443 are open on the machine. The steps are in `README.md`.
 
 ---
 
@@ -321,6 +336,8 @@ The play page (`game-spec.md` section 12) talks to a `Connection`. The connectio
 
 **Server**
 - Two WebSocket clients on a real server join one lobby, start, and see the same Council.
+- Every response has the security headers. An upgrade from the page's own web origin, an allowed one or a program without an `Origin` header opens; one from another web origin or `null` gets 403.
+- The web origin decision: matching `Host` headers with and without default ports, case, IPv6, other sites and ports, `null`, malformed `Host` headers, `ALLOWED_ORIGINS` and its malformed entries.
 
 **Client**
 - A game against bots, started with the messages Play against bots sends, puts the person in seat 0 with bots in the other 7 and reaches its end.

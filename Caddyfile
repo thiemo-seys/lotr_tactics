@@ -11,6 +11,10 @@
 		}
 	}
 
+	# HTTPS only, for a year, here since only Caddy serves HTTPS. Not preloaded, and not for subdomains,
+	# which may be other sites. The game server sets the other security headers (packages/server/src/security.ts).
+	header Strict-Transport-Security "max-age=31536000"
+
 	# Vite puts a hash in these file names, so they never change.
 	header /assets/* Cache-Control "public, max-age=31536000, immutable"
 

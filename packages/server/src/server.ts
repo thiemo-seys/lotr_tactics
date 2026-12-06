@@ -11,6 +11,7 @@ import { SERVER } from './config.js';
 import type { Host } from './host.js';
 import { Lobbies } from './lobbies.js';
 import type { Client } from './lobby.js';
+import { originAllowed, securityHeaders } from './security.js';
 
 /** 2⁴⁸ − 1, the widest range `crypto.randomInt` takes. */
 const RANDOM_RANGE = 0xffffffffffff;
@@ -28,6 +29,11 @@ export interface ServerOptions {
   readonly clientDir: string | null;
   /** Whether a lobby's creator may choose its game's seed, for development. Off by default. */
   readonly chosenSeeds?: boolean;
+  /**
+   * Origins, besides the page's own, whose pages may open a WebSocket, as `parseAllowedOrigins` gives
+   * them from `ALLOWED_ORIGINS`. None by default.
+   */
+  readonly allowedOrigins?: readonly string[];
 }
 
 export interface RunningServer {
@@ -48,6 +54,7 @@ export const CONTENT_TYPES: Readonly<Record<string, string>> = {
   '.png': 'image/png',
   '.webp': 'image/webp',
   '.ico': 'image/x-icon',
+  '.woff': 'font/woff',
   '.woff2': 'font/woff2',
   '.glb': 'model/gltf-binary',
   '.mp3': 'audio/mpeg',
@@ -57,7 +64,9 @@ export const CONTENT_TYPES: Readonly<Record<string, string>> = {
 export function startServer(options: ServerOptions): Promise<RunningServer> {
   const lobbies = new Lobbies(nodeHost, { chosenSeeds: options.chosenSeeds === true });
   const root = options.clientDir === null ? null : resolve(options.clientDir);
+  const allowedOrigins = options.allowedOrigins ?? [];
   const http = createServer((request, response) => {
+    for (const [name, value] of Object.entries(securityHeaders(request.headers.host))) response.setHeader(name, value);
     if (request.method !== 'GET' && request.method !== 'HEAD') {
       response.writeHead(405).end();
       return;
@@ -69,6 +78,14 @@ export function startServer(options: ServerOptions): Promise<RunningServer> {
   http.on('upgrade', (request, socket, head) => {
     if (new URL(request.url ?? '/', 'http://host').pathname !== '/ws') {
       socket.destroy();
+      return;
+    }
+    const { origin, host } = request.headers;
+    if (!originAllowed(origin, host, allowedOrigins)) {
+      // JSON keeps whatever the headers hold on one line of the log.
+      console.warn(`Refused a WebSocket from origin ${JSON.stringify(origin)} for host ${JSON.stringify(host)}`);
+      socket.on('error', () => socket.destroy());
+      socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\nContent-Length: 0\r\n\r\n', () => socket.destroy());
       return;
     }
     sockets.handleUpgrade(request, socket, head, (ws) => connect(ws, lobbies, alive));
