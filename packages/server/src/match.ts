@@ -1,8 +1,10 @@
-// One game on the server: steps, timers, bots and Ready votes (docs/server-spec.md section 5).
+// One game on the server: steps, timers, bots and Ready votes (docs/server-spec.md section 5), and
+// the record of its inputs that plays it again (section 13.1).
 
 import { Autopilot, TICKS_PER_SECOND, createGame, type Action, type ActionResult, type Game } from '@lotr-tactics/sim';
-import { TIMERS } from './config.js';
+import { MATCH, TIMERS } from './config.js';
 import type { Host } from './host.js';
+import { SILENT, type Logger } from './log.js';
 import type { ServerMessage } from './protocol.js';
 import { matchView, roundRecord, type MatchView, type RoundRecord, type StepKind } from './view.js';
 
@@ -15,7 +17,42 @@ export interface MatchOptions {
   readonly host: Host;
   /** Delivers a message to the connected person in a seat. */
   readonly send: (seat: number, message: ServerMessage) => void;
+  /** Where the match logs its start and its end. Nothing by default. */
+  readonly log?: Logger;
 }
+
+/**
+ * Something that moved the match on, in the order it came (section 13.1). The seed, the seats and
+ * these inputs play the match again, bots and all. `at` is when it came, in milliseconds since the
+ * match was made, and only says when: a step's time running out is an input of its own.
+ */
+export type MatchInput =
+  | { readonly kind: 'start'; readonly at: number }
+  | { readonly kind: 'act'; readonly at: number; readonly seat: number; readonly action: Action }
+  | { readonly kind: 'ready'; readonly at: number; readonly seat: number }
+  | { readonly kind: 'connect'; readonly at: number; readonly seat: number; readonly connected: boolean }
+  | { readonly kind: 'leave'; readonly at: number; readonly seat: number }
+  /** The step's time ran out. */
+  | { readonly kind: 'timeout'; readonly at: number }
+  /**
+   * Every person is out, and the bots played a step of the rest of the game (section 5.1). Each
+   * step is an input of its own, so a replay doesn't depend on how the updates sliced them.
+   */
+  | { readonly kind: 'step'; readonly at: number };
+
+/** Everything that plays a match again, as plain data. */
+export interface MatchRecord {
+  readonly seed: number;
+  readonly people: readonly boolean[];
+  readonly connected: readonly boolean[];
+  /** The inputs the match acted on, oldest first. Those it refused changed nothing and aren't kept. */
+  readonly inputs: readonly MatchInput[];
+  /** False once the match has had more inputs than it keeps (`MATCH.maxInputs`): it plays again only that far. */
+  readonly complete: boolean;
+}
+
+/** A match input without its time, which the match adds. */
+type Input = MatchInput extends infer I ? (I extends MatchInput ? Omit<I, 'at'> : never) : never;
 
 interface Step {
   readonly kind: StepKind;
@@ -38,11 +75,21 @@ export class Match {
   private readonly connected: boolean[];
   private step: Step = { kind: 'council', endsAt: null };
   /** The round shown during a fight step. */
-  private record: RoundRecord | null = null;
+  private round: RoundRecord | null = null;
   private readonly readySeats = new Set<number>();
+  /** When the match was made, in host milliseconds. */
+  private readonly madeAt: number;
+  private readonly inputs: MatchInput[] = [];
+  private complete = true;
+  /** The index in `inputs` of the input being handled. It stays set if handling it throws. */
+  private handling: number | null = null;
+  private readonly log: Logger;
+  private finishLogged = false;
 
   constructor(private readonly options: MatchOptions) {
     const seats = options.people.length;
+    this.madeAt = options.host.now();
+    this.log = options.log ?? SILENT;
     this.game = createGame({ seed: options.seed, players: seats });
     this.autopilot = new Autopilot(this.game, options.seed);
     this.people = [...options.people];
@@ -51,8 +98,17 @@ export class Match {
 
   /** Starts the first step and sends everyone their view. */
   start(): void {
-    this.enter();
-    this.broadcast();
+    this.handle({ kind: 'start' }, () => {
+      this.log({
+        level: 'info',
+        event: 'match-started',
+        seed: this.options.seed,
+        people: this.options.people.filter((person) => person).length,
+        bots: this.options.people.filter((person) => !person).length,
+      });
+      this.enter();
+      this.broadcast();
+    });
   }
 
   get stepKind(): StepKind {
@@ -69,60 +125,111 @@ export class Match {
     return matchView(this.game.state, seat, { kind, ms }, this.readySeats);
   }
 
+  /** What plays this match again: its seed, its seats and its inputs so far (section 13.1). */
+  record(): MatchRecord {
+    return {
+      seed: this.options.seed,
+      people: [...this.options.people],
+      connected: this.options.people.map((person, seat) => person && this.options.connected[seat] === true),
+      inputs: [...this.inputs],
+      complete: this.complete,
+    };
+  }
+
+  /** The index in `record().inputs` of the input whose handling threw, or null if none did. */
+  get failedInput(): number | null {
+    return this.handling;
+  }
+
+  /** Acts on an input from a record as the match first did (section 13.4). */
+  replay(input: MatchInput): void {
+    switch (input.kind) {
+      case 'start':
+        this.start();
+        return;
+      case 'act':
+        this.act(input.seat, input.action);
+        return;
+      case 'ready':
+        this.ready(input.seat);
+        return;
+      case 'connect':
+        this.setConnected(input.seat, input.connected);
+        return;
+      case 'leave':
+        this.leave(input.seat);
+        return;
+      case 'timeout':
+        this.timeout();
+        return;
+      case 'step':
+        this.playStep();
+        return;
+    }
+  }
+
   /**
    * Applies a person's action: in a Council turn, in planning, or while the fights play, when the
    * game's rules allow shopping and the bench but not the board.
    */
   act(seat: number, action: Action): ActionResult {
     if (this.step.kind === 'over') return fail('The game is over.');
-    const before = this.game.state.turn;
-    const result = this.game.act(seat, action);
-    if (!result.ok) return result;
-    // The last pick of a group moves the Council on.
-    if (this.game.state.turn !== before) this.enter();
-    this.broadcast();
-    return OK;
+    return this.handle({ kind: 'act', seat, action }, () => {
+      const before = this.game.state.turn;
+      const result = this.game.act(seat, action);
+      if (!result.ok) return result;
+      // The last pick of a group moves the Council on.
+      if (this.game.state.turn !== before) this.enter();
+      this.broadcast();
+      return OK;
+    });
   }
 
   /** A person is Ready: in planning, to end it; in a fight step, having finished watching. */
   ready(seat: number): ActionResult {
     if (this.step.kind !== 'planning' && this.step.kind !== 'fight') return fail('There is nothing to be Ready for now.');
     if (this.game.state.players[seat]?.placement !== null) return fail('You are out of the game.');
-    this.readySeats.add(seat);
-    this.endEarly();
-    this.broadcast();
-    return OK;
+    return this.handle({ kind: 'ready', seat }, () => {
+      this.readySeats.add(seat);
+      this.endEarly();
+      this.broadcast();
+      return OK;
+    });
   }
 
   /** A person connects or disconnects. While they are away, the seat's bot plays it. */
   setConnected(seat: number, connected: boolean): void {
     if (!this.people[seat] || this.connected[seat] === connected) return;
-    this.connected[seat] = connected;
-    if (connected) {
-      this.resend(seat);
-      return;
-    }
-    this.takeOver(seat);
-    this.endEarly();
-    this.broadcast();
+    this.handle({ kind: 'connect', seat, connected }, () => {
+      this.connected[seat] = connected;
+      if (connected) {
+        this.resend(seat);
+        return;
+      }
+      this.takeOver(seat);
+      this.endEarly();
+      this.broadcast();
+    });
   }
 
   /** Sends a seat what it needs to catch up: the round during a fight step, unless the bots are finishing the game, then the state. */
   resend(seat: number): void {
-    if (this.step.kind === 'fight' && !this.everyoneOut()) this.options.send(seat, { type: 'round', round: this.record! });
+    if (this.step.kind === 'fight' && !this.everyoneOut()) this.options.send(seat, { type: 'round', round: this.round! });
     this.options.send(seat, { type: 'state', state: this.view(seat) });
   }
 
   /** A person leaves for good, and the seat's bot plays the rest of the game. */
   leave(seat: number): void {
     if (!this.people[seat]) return;
-    this.people[seat] = false;
-    this.connected[seat] = false;
-    this.readySeats.delete(seat);
-    this.takeOver(seat);
-    // Once nobody is left to play, `update()` plays the rest of the game.
-    if (!this.everyoneOut()) this.endEarly();
-    this.broadcast();
+    this.handle({ kind: 'leave', seat }, () => {
+      this.people[seat] = false;
+      this.connected[seat] = false;
+      this.readySeats.delete(seat);
+      this.takeOver(seat);
+      // Once nobody is left to play, `update()` plays the rest of the game.
+      if (!this.everyoneOut()) this.endEarly();
+      this.broadcast();
+    });
   }
 
   /** Whether every person is out and the bots are playing the rest of the game. */
@@ -138,15 +245,54 @@ export class Match {
   update(deadline = Infinity): void {
     if (this.isFinishing()) {
       if (this.options.host.now() >= deadline) return;
-      do this.endStep();
+      do this.playStep();
       while (this.step.kind !== 'over' && this.options.host.now() < deadline);
       this.broadcast();
       return;
     }
     const { endsAt } = this.step;
     if (endsAt === null || this.options.host.now() < endsAt) return;
-    this.endStep();
-    this.broadcast();
+    this.timeout();
+  }
+
+  /** The step's time has run out. */
+  private timeout(): void {
+    if (this.step.kind === 'over') return;
+    this.handle({ kind: 'timeout' }, () => {
+      this.endStep();
+      this.broadcast();
+    });
+  }
+
+  /** The bots play a step of a game whose people are all out. `update()` sends the state after its steps. */
+  private playStep(): void {
+    if (this.step.kind === 'over') return;
+    this.handle({ kind: 'step' }, () => this.endStep());
+  }
+
+  // Inputs (section 13.1)
+
+  /**
+   * Keeps an input and handles it. An input that `work` refuses, by returning ok: false, changed
+   * nothing and isn't kept. If `work` throws, the input stays kept and `failedInput` points to it.
+   */
+  private handle<T>(input: Input, work: () => T): T {
+    const index = this.keep(input);
+    this.handling = index;
+    const result = work();
+    this.handling = null;
+    if (index !== null && isRefusal(result)) this.inputs.pop();
+    return result;
+  }
+
+  /** Adds an input to the record, with its time, and returns its index, or null once the record is full. */
+  private keep(input: Input): number | null {
+    if (this.inputs.length >= MATCH.maxInputs) {
+      this.complete = false;
+      return null;
+    }
+    this.inputs.push({ ...input, at: Math.round(this.options.host.now() - this.madeAt) } as MatchInput);
+    return this.inputs.length - 1;
   }
 
   // Steps (section 5.1)
@@ -154,10 +300,10 @@ export class Match {
   /** Starts the step for where the game is now: a Council turn, planning, or the end. */
   private enter(): void {
     this.readySeats.clear();
-    this.record = null;
+    this.round = null;
     for (;;) {
       if (this.game.isOver()) {
-        this.step = { kind: 'over', endsAt: null };
+        this.over();
         return;
       }
       if (this.game.state.phase === 'council') {
@@ -187,7 +333,7 @@ export class Match {
         const record = roundRecord(report);
         const longest = Math.max(0, ...report.fights.map((f) => f.result.finalTick)) / TICKS_PER_SECOND;
         this.readySeats.clear();
-        this.record = record;
+        this.round = record;
         this.step = { kind: 'fight', endsAt: this.after(longest + TIMERS.fightHold + TIMERS.results + TIMERS.slack) };
         // Nobody watches the fights of a game the bots are finishing; its states show the standings.
         if (!this.everyoneOut()) for (const seat of this.audience()) this.options.send(seat, { type: 'round', round: record });
@@ -208,6 +354,23 @@ export class Match {
     if (this.step.kind !== 'planning' && this.step.kind !== 'fight') return;
     const voters = this.seats().filter((seat) => this.people[seat] && this.connected[seat] && this.inGame(seat));
     if (voters.length > 0 && voters.every((seat) => this.readySeats.has(seat))) this.endStep();
+  }
+
+  /** The game is over. The match logs how it ended, once, however it ended. */
+  private over(): void {
+    this.step = { kind: 'over', endsAt: null };
+    if (this.finishLogged) return;
+    this.finishLogged = true;
+    const { state } = this.game;
+    this.log({
+      level: 'info',
+      event: 'match-finished',
+      stage: state.stage,
+      round: state.round,
+      places: state.players.map((p) => p.placement),
+      people: this.options.people.flatMap((person, seat) => (person ? [seat] : [])),
+      ms: Math.round(this.options.host.now() - this.madeAt),
+    });
   }
 
   // Seats (section 5.2)
@@ -255,4 +418,9 @@ export class Match {
   private after(seconds: number): number {
     return this.options.host.now() + Math.ceil(seconds * 1000);
   }
+}
+
+/** Whether a handler's result is an action it refused. */
+function isRefusal(result: unknown): boolean {
+  return typeof result === 'object' && result !== null && (result as { ok?: unknown }).ok === false;
 }

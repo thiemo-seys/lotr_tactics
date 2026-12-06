@@ -41,6 +41,7 @@ What changes in the game for the people who play it: new content, changed rules 
 - **New** The menu shows the protocol version beside the game's version, as `v0.1.0 · protocol 1`.
 - **New** Copy fight link, in the top bar's menu while your fight plays and in its results, copies a link that plays the fight again in the fight viewer, for a bug report.
 - **New** The fight viewer plays a fight from a link, with a note saying it came from a game, from another version's game, which may play out differently, or that the link is broken and why.
+- **New** When something goes wrong on the play page or in the fight viewer, a small panel says so, sends an error report to the server, and can copy the report.
 - **Fix** A unit dragged to a new place, or onto the shop to sell it, no longer shows back where it was for a moment before moving there or going.
 
 ### Art and animation
@@ -51,6 +52,7 @@ What changes in the game for the people who play it: new content, changed rules 
 
 - **Changed** Play against bots is played on the game server, as a lobby with you alone in it that starts at once, so it needs the server like any other game. A reload rejoins it. `play.html#bots` starts one straight away.
 - **Changed** Making more than 10 games a minute from one connection is refused for a moment.
+- **Changed** A game that hits an error on the server ends with a message, back to the menu, instead of stopping the server and every game on it.
 - **Removed** Offline games against bots, which ran in the page, and the `play.html#seed=7` links that started one.
 - **Fix** The server sends the unit portraits, the music and the app manifest with their proper file types.
 - **Fix** A game whose people have all left or been knocked out no longer holds up every other game on the server while the bots finish it. A game everyone has left closes without being played on, and one a knocked-out person is still watching finishes over a second or two, showing them the standings as it goes.

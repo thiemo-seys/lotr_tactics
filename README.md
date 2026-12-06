@@ -42,7 +42,19 @@ On a fresh Linux server (a Hetzner Cloud VPS with Ubuntu 24.04, for example):
    ```
    The game is at `https://<your domain>/play.html`; the fight viewer is at `/`.
 
-To update, run `git pull && docker compose up -d --build`. Games live in memory, so a restart ends every game in progress. `docker compose logs -f` shows the logs.
+To update, run `git pull && docker compose up -d --build`. Games live in memory, so a restart ends every game in progress.
+
+### Logs and error reports
+
+The server writes its logs to standard output, one line of JSON each (`docs/server-spec.md` section 13.2): connections, lobbies, matches with their seeds, refused messages and errors. Docker keeps the last 100 MB of them, in files of 20 MB (`compose.yaml`): `docker compose logs -f game` follows them, and `docker compose logs --no-log-prefix game > game.log` saves them to a file.
+
+When something breaks in a game, a line with `"level":"error"` holds a report: an `error` line when the server's match threw, or a `client-report` line when a page sent one, which for a game, against bots too, carries the server's own report as `server`. A report a person copies from the panel the page shows them says which lobby and when, to find its line in the log. To play the game again to where it went wrong, on a checkout of the report's version:
+
+```bash
+pnpm replay game.log          # the last report in a log, or a file with one report or log line
+```
+
+It plays the game's match record up to the input that threw, reruns that input and says whether it throws the same error, with the stack; for an error in the page, it checks that the game reaches the state the report recorded. `--view view.json` writes what the person saw at that point.
 
 To run the image without Caddy, for example on your own machine: `docker build -t lotr-tactics .`, then `docker run -p 8080:8080 lotr-tactics`, and open `http://localhost:8080/play.html`.
 

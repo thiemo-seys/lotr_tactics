@@ -17,6 +17,7 @@ Implementation spec for online play: lobbies, a server that runs games authorita
 - Disconnecting and rejoining. A bot plays the seat while its person is away.
 - A Node server: WebSockets, plus the built client served from the same port.
 - The play page gains a menu, a lobby screen and online games. A game against 7 bots is a lobby on the server with one person in it, started at once.
+- Logs, error reports from the server and the pages, and replaying a game from a report (section 13).
 
 **Out of scope (later)**
 
@@ -62,13 +63,17 @@ packages/server/
     index.ts       the browser-safe entry, imported by the client as @lotr-tactics/server
     config.ts      timers and limits
     host.ts        the Host interface: time and randomness
+    log.ts         log entries and the Logger the owner passes in
     protocol.ts    message types, and checking messages from clients
     view.ts        what a seat sees of the game and of a round
-    match.ts       one game: steps, timers, bots and Ready votes
+    match.ts       one game: steps, timers, bots and Ready votes, and the record of its inputs
+    report.ts      game reports, fingerprints and replaying a match's record
     lobby.ts       one lobby: seats, lobby host, start, connections
     lobbies.ts     every lobby on a server: codes, joining, closing idle lobbies
     server.ts      the Node server: HTTP, static files and WebSockets
-    main.ts        reads PORT and starts the server
+    main.ts        reads PORT, starts the server and writes its logs
+  scripts/
+    replay.ts      pnpm replay: plays a game again from a report
   test/
 ```
 
@@ -129,7 +134,7 @@ The match is always in one step:
 - **Disconnecting** passes the seat to its bot from that moment. If the seat is in planning, the bot plans at once. If it's the seat's Council turn, the bot picks at once.
 - **Rejoining** gives the seat back from that moment. Anything the bot did stays.
 - **Leaving** during a game gives the seat to its bot for good. The person's token stops working.
-- Seats keep the numbers they had in the lobby. Each bot has the seed and the seat, so a match with the same seed and the same people's actions plays out the same way.
+- Seats keep the numbers they had in the lobby. Each bot has the seed and the seat, so a match with the same seed and the same people's actions plays out the same way. The match keeps a record of those actions and the rest of what moves it on (section 13.1).
 
 ### 5.3 Fight step length
 
@@ -232,7 +237,7 @@ interface SeatView {
 - Anything the client sends that isn't allowed gets `refused` with a reason, and changes nothing. Examples: a message that doesn't match `ClientMessage`, an unknown code, a full or started lobby, `start` from someone who isn't the lobby host, or an action the game refuses.
 - `act` is refused in the `over` step and from seats that are out. In a fight step the game's rules allow only shopping, the bench and the player's items, and refuse anything that touches the board (section 5.1, `game-spec.md` section 9.4).
 - After `joined`, the server sends `lobby`. Once the game has started, it also sends `state`, and during a fight step, the `round` first, unless the bots are finishing a game whose people are all out (section 5.1). A person who rejoins mid-fight can therefore play the fight from the start.
-- `left` is sent after `leave`, when the lobby closes, and when the same seat rejoins from another connection.
+- `left` is sent after `leave`, when the lobby closes, and when the same seat rejoins from another connection. A lobby whose game breaks closes at once (section 13.2), with the reason "Something went wrong with this game, and it has ended."; a client shows it as it shows any `left` reason, so this needs nothing new of either side.
 
 ---
 
@@ -246,8 +251,11 @@ interface SeatView {
   - Connections are pinged every 30 seconds and dropped if they don't answer.
 - A dropped connection counts as a disconnect (section 5.2).
 - **Chosen seeds:** started with `--chosen-seeds`, the server lets `create` choose the game's seed, so a game's start (its shops, Councils and PvE rounds, and the bots) can be played again, for development and the playtester. The person's own actions still make each game its own. `pnpm dev` starts the server with it; for a built server, `pnpm --filter @lotr-tactics/server start --chosen-seeds`. It is off otherwise, since the seed is hidden information (section 2): a `create` with a seed is refused with "This server doesn't take chosen seeds." The seed is still never sent to clients.
+- `POST /report` takes the pages' error reports (section 13.3). Every other path takes only `GET` and `HEAD`, and another method gets 405.
+- A request's path is read without throwing: a target that isn't a URL path, such as `//[`, which Node lets through, is a path the server doesn't know, so it gets 404 (or 405), and a WebSocket upgrade to it is dropped.
+- Logs go to standard output, one line of JSON each (section 13.2).
 - SIGINT and SIGTERM close the server, which ends every game.
-- **Deployment:** the `Dockerfile` builds the client and runs the server from its source with `tsx`, as the `node` user, on `PORT`. `compose.yaml` runs it behind Caddy (`Caddyfile`), which serves HTTPS for the domain in `DOMAIN`, redirects HTTP, passes `/ws` through, compresses text and `.glb` models, and caches the hashed files in `/assets/` for a year. Only Caddy's ports 80 and 443 are open on the machine. The steps are in `README.md`.
+- **Deployment:** the `Dockerfile` builds the client and runs the server from its source with `tsx`, as the `node` user, on `PORT`. `compose.yaml` runs it behind Caddy (`Caddyfile`), which serves HTTPS for the domain in `DOMAIN`, redirects HTTP, passes `/ws` through, compresses text and `.glb` models, and caches the hashed files in `/assets/` for a year. Only Caddy's ports 80 and 443 are open on the machine. Docker keeps the game's logs in files of 20 MB, the last 5. The steps are in `README.md`.
 
 ---
 
@@ -321,7 +329,103 @@ The play page (`game-spec.md` section 12) talks to a `Connection`. The connectio
 
 **Server**
 - Two WebSocket clients on a real server join one lobby, start, and see the same Council.
+- Connections are logged opening and closing as lines of JSON, without addresses.
+- A request whose target isn't a URL path is answered, and the server goes on serving.
+- `POST /report` logs a page's report, adds the server's own for an online lobby and sends nothing back, and turns away what isn't a JSON object, reports that are too large, and reports past the limit.
+- The report limit logs how many reports a window turned away when the window ends, even if no report comes after, and once.
+
+**Records and reports**
+- A match keeps every input it acted on, with its time, and none it refused; its match record plays it again to the same fingerprint and the same record, through a whole game too, and its first inputs to where it was then.
+- A game the bots finish keeps a `step` input for each step, the same however the updates spread them; it plays again to the same end, and part of it to where it was then, and `match-finished` is logged once. A lobby everyone left closes without it.
+- Lobbies log lobbies opening and closing, matches starting with their seed and finishing, and refused messages.
+- An error in a match is logged with a report whose failing input is the one it was handling, and closes the lobby; the match record plays again to just before it, and the failing input throws again.
+- An error as a person leaves a game is logged with its report and closes the lobby, and everyone, the leaver too, gets `left` with the reason.
+- A page's report carries the lobby, the seat, where the game was, the page's own error with no failing input, and no match record.
 
 **Client**
 - A game against bots, started with the messages Play against bots sends, puts the person in seat 0 with bots in the other 7 and reaches its end.
 - In a browser, two pages play the first rounds of a game in one lobby with no console errors.
+
+---
+
+## 13. Logs and error reports
+
+A bug in a game, with other people or against bots, can be reproduced from a report: the match runner keeps a match record of everything that moved the game on, a report carries it with the error, and a script plays it again. In this section, *record* alone means a match record. Every game runs on the server, so the server's own report is the one with the record; a page's report says where the person was and what they saw, and the server adds its report to it in the log.
+
+Two smaller tools from section 9 and `viewer-spec.md` section 6 do part of this: a fight link plays one fight again in the fight viewer, and a chosen seed (`play.html#bots&seed=7` on a server started with `--chosen-seeds`) plays a game's start again, its shops, Councils, PvE rounds and bots, but not the person's actions. A match record plays the whole game, the person's actions included.
+
+### 13.1 Match records
+
+- **Record:** the seed, the seats (`people` and who was `connected` at the start) and the match's inputs, in the order they came (`MatchRecord` in `match.ts`). That is everything a match acts on: bots are seeded from the seed and the seat (section 5.2), and the game layer is deterministic (`game-spec.md` section 4), so the same record plays the same game, bots and all.
+- **Inputs** (`MatchInput`): `start`; a person's `act` and `ready`; a seat's `connect` (true or false); a person's `leave`; `timeout`, a step's time running out; and `step`, a step the bots played once every person was out (section 5.1). Each has `at`, its time in milliseconds since the match was made. The time only says when: what the timers did is in the `timeout` inputs, and each step the bots played is a `step` input however the updates spread them, so a replay needs no clock and plays the same steps.
+- **Kept:** an input is kept as the match starts handling it. One the match or the game refuses (`ok: false`) changed nothing and is dropped, so refused messages can't fill the record. One whose handling throws stays kept, and the match notes its index as the failing input.
+- **Limit:** a match keeps at most `MATCH.maxInputs` inputs, 50,000 *(placeholder)*, far more than a game needs. Past that the record says `complete: false`, and plays again only that far.
+- Keeping the record draws nothing and changes nothing in the game: the golden hashes of whole games (`packages/sim/test/golden.test.ts`) stay as they are.
+
+### 13.2 Logs
+
+- The browser-safe code logs through a `Logger` its owner passes in (`log.ts`), never through Node or the console: `Lobbies` takes it in its options, and gives each match one that adds the lobby's code. Nothing is logged by default.
+- **The Node server** writes each entry to standard output as one line of JSON, with `time` (ISO), `level` (`info`, `warn` or `error`) and `event` first. Logs never hold a connection's address; connections are numbered from 1 as they open.
+
+| Event | Level | Fields |
+|---|---|---|
+| `server-started` | info | `url`, `version`, `protocol`, `client` (whether there is a client build to serve) |
+| `server-stopping` | info | `signal`, `lobbies` |
+| `connection-opened` | info | `connection` |
+| `connection-closed` | info | `connection`, `code`, `ms` it was open |
+| `connection-error`, `too-many-messages` | warn | `connection`, and the error's `message` |
+| `lobby-created` | info | `lobby`, `connection` |
+| `match-started` | info | `lobby`, `seed`, `people`, `bots`: the lobby host started the game |
+| `match-finished` | info | Once, when the game is over, however it ended: `lobby`, `stage`, `round`, `places` by seat, the seats with `people`, `ms` it lasted. A lobby everyone left closes without it, as its game never ends |
+| `lobby-closed` | info | `lobby`, `reason`: `over`, `empty`, `idle` or `error` |
+| `refused` | info | `connection`, `lobby`, `seat`, `request`, `reason` |
+| `error` | error | `where` (`update`, `disconnect` or `message:<type>`), `lobby`, `error` (`name`, `message`, `stack`), `report`: the game report, with its record |
+| `client-report` | error | `report`, the page's report as it came; `server`, the server's own report on the lobby's game for an online report whose lobby is still open, or null |
+| `report-refused` | warn | `reason`: `too large` or `not a JSON object` |
+| `reports-turned-away` | warn | `count` the limit turned away in a window, and the window's `seconds`: logged once, when the window ends (section 13.3) |
+| `crash` | error | `error`: something thrown outside any lobby's handling, logged before the process stops |
+
+- **An error in a match:** `Lobbies` catches anything thrown while it handles a message, a disconnect or a lobby's timers. It logs `error` with a report on the lobby's game, then closes the lobby, whose game can't be trusted to go on: everyone connected gets `left` with the reason "Something went wrong with this game, and it has ended.", and the lobby is logged closed with reason `error`. A person whose `leave` threw is told too, though they were already out of the lobby. Other lobbies play on. A message that throws outside a lobby is refused with "Something went wrong on the server."
+- Logs hold seeds, so they stay with whoever runs the server.
+
+### 13.3 Error reports
+
+A game report (`GameReport` in `report.ts`), as JSON:
+
+```ts
+interface GameReport {
+  format: 1;                   // the report format's own version
+  version: string;             // the game's version
+  protocol: number;            // PROTOCOL_VERSION
+  source: 'server' | 'game' | 'play' | 'viewer';
+  lobby: string | null;        // the lobby's code
+  seat: number | null;         // the reporting person's seat; null from the server
+  at: { stage: number; round: number; phase: Phase; step: StepKind } | null;   // where the game was
+  error: { name: string; message: string; stack: string | null; input: number | null } | null;
+  match: MatchRecord | null;   // from the server only
+  fingerprint: string | null;  // a hash of the game's state when the report was made
+}
+```
+
+- `error.input` is the index in `match.inputs` of the input the match was handling when it threw, or null if the error came from somewhere else, such as the page's own code.
+- **Fingerprint:** 16 hex digits, two FNV-1a hashes of the game's state as JSON: the round, the phase and the turn, every player in full, the Council, the One Ring, the Rings of Power left and the pool. Playing the record again should reach the same.
+- **Sources:** `server` from the match runner on the server, with the record; `game` from the play page in a lobby or its game, with other people or against bots, which has no record, since the seed is hidden (section 6), but the lobby, the seat, where the game was, the last state it was sent and, while the person's fight is on screen, its fight link's hash (`viewer-spec.md` section 6, Fight links); `play` from the play page outside a lobby; `viewer` from the fight viewer, with its fight's settings, or a note that it came from a fight link, which the page's URL holds, and its tick.
+- **From the pages** (`game-spec.md` section 12, Errors, and `viewer-spec.md` section 6): a page's report adds `page` (its URL, the browser, its size and the time) and `known`, what else the page knew. It logs it to the console and sends it with `POST /report`.
+- **`POST /report`:**
+  - The body is the report as JSON, at most 256 KB *(placeholder)*. A larger one gets 413, anything but a JSON object 400, and another method 405.
+  - At most 30 reports in 60 seconds *(placeholders)* are taken, from everyone together, since behind Caddy every request comes from the same address; the rest get 429. The first turned away in a window sets a timer for the window's end, which logs `reports-turned-away` with how many the window turned away, so a flood that stops is logged too. A report that comes after the window's end, before the timer has run, logs it instead, and the timer then logs nothing. Each window that turned any away is logged once.
+  - A report taken is logged as `client-report` and gets 204, with nothing in the body. For a `game` report whose lobby is still open, the log adds the server's own report on its game, with its record, as it is when the page's report arrives. That report has the seed, so it goes only to the log, never back to the page.
+  - The protocol over the WebSocket is unchanged: reports go over plain HTTP.
+- `pnpm dev` passes `/report` on to the game server, as it does `/ws`.
+
+### 13.4 Replaying
+
+`pnpm replay <file> [--view <file>]` (`packages/server/scripts/replay.ts`) plays a game again from a report:
+
+- The file can be a report, a log line that holds one (an `error` line's `report`, or a `client-report` line's `server` report), or a whole log, whose last line with a report is used. A report a person copied from the page has no record: find its `client-report` line in the log by its lobby and time.
+- It says what the report is, warns if its version or protocol version isn't the checkout's, and plays the record's inputs up to the failing one, or all of them.
+- With a failing input, it then reruns it, and says whether it threw the same error again, with the stack. Without one, it compares the fingerprint.
+- `--view` writes what the reporting seat saw at that point, a `MatchView`, to a file, for looking into an error in the page.
+- It exits with 0 when the error or the fingerprint came out the same, 1 when not, and 2 for a file it can't use.
+- For a game with one person in seat 0, as a game against bots is, it also gives the `play.html#bots&seed=…` link that plays the same start in the browser on a server that takes chosen seeds (section 9).
+- `replayRecord` in `report.ts` does the playing: a `Match` with nobody to send to, its host's clock set to each input's time, each input acted on as the match first did (`Match.replay`). It stops at an input that throws.

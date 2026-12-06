@@ -1,12 +1,19 @@
 import { mkdirSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs';
+import { request } from 'node:http';
 import { tmpdir } from 'node:os';
 import { extname, join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { WebSocket } from 'ws';
+import { SERVER } from '../src/config.js';
 import type { ClientMessage, ServerMessage } from '../src/protocol.js';
-import { CONTENT_TYPES, startServer, type RunningServer } from '../src/server.js';
+import type { GameReport } from '../src/report.js';
+import type { LogEntry } from '../src/log.js';
+import { CONTENT_TYPES, ReportLimit, jsonLines, requestPath, startServer, type RunningServer } from '../src/server.js';
 
 let server: RunningServer;
+/** What the server logged, one JSON line each. */
+const lines: string[] = [];
+const logged = () => lines.map((line) => JSON.parse(line) as Record<string, unknown>);
 
 beforeAll(async () => {
   const dir = mkdtempSync(join(tmpdir(), 'lotr-client-'));
@@ -14,7 +21,7 @@ beforeAll(async () => {
   writeFileSync(join(dir, 'play.js'), 'export {};');
   mkdirSync(join(dir, 'models'));
   writeFileSync(join(dir, 'models', 'frodo.glb'), 'glTF');
-  server = await startServer({ port: 0, clientDir: dir });
+  server = await startServer({ port: 0, clientDir: dir, log: jsonLines((line) => lines.push(line)), version: '9.9.9' });
 });
 
 afterAll(() => server.close());
@@ -67,6 +74,33 @@ describe('the Node server', () => {
     expect((await fetch(`${base()}/..%2F..%2Fpackage.json`)).status).toBe(404);
   });
 
+  it("answers a request whose target isn't a URL path, and keeps running", async () => {
+    // Node's parser lets `//[` through, but `new URL` throws on it.
+    expect(() => new URL('//[', 'http://host')).toThrow();
+    expect(requestPath('//[')).toBeNull();
+    expect(requestPath('/report?x=1')).toBe('/report');
+    const raw = (method: string, path: string) =>
+      new Promise<number>((done, fail) => {
+        const sent = request({ host: '127.0.0.1', port: server.port, method, path }, (response) => {
+          response.resume();
+          done(response.statusCode!);
+        });
+        sent.on('error', fail);
+        sent.end();
+      });
+    expect(await raw('GET', '//[')).toBe(404);
+    expect(await raw('POST', '//[')).toBe(405);
+    // An upgrade to it is dropped, as for any path but /ws.
+    await expect(
+      new Promise((done, fail) => {
+        const ws = new WebSocket(`ws://127.0.0.1:${server.port}//[`);
+        ws.on('open', () => fail(new Error('opened')));
+        ws.on('error', done);
+      }),
+    ).resolves.toBeDefined();
+    expect((await fetch(`${base()}/`)).status).toBe(200);
+  });
+
   it('has a content type for every kind of file in the public folder', () => {
     const publicDir = new URL('../../client/public/', import.meta.url);
     const kinds = new Set(readdirSync(publicDir, { recursive: true, encoding: 'utf8' }).map((file) => extname(file)).filter((kind) => kind !== ''));
@@ -88,5 +122,112 @@ describe('the Node server', () => {
     const away = await frodo.next('lobby', (m) => !m.lobby.seats[1]!.connected);
     expect(away.lobby.seats[1]).toEqual({ kind: 'person', name: 'Sam', connected: false });
     frodo.close();
+  });
+
+  it('logs connections opening and closing, one line of JSON each, without addresses', async () => {
+    const before = lines.length;
+    const pippin = await connect();
+    pippin.send({ type: 'create', name: 'Pippin' });
+    await pippin.next('joined');
+    pippin.close();
+    await until(() => logged().slice(before).some((e) => e.event === 'connection-closed'));
+    const entries = logged().slice(before);
+    expect(entries.map((e) => e.event)).toEqual(expect.arrayContaining(['connection-opened', 'lobby-created', 'connection-closed']));
+    expect(lines.slice(before).every((line) => line.endsWith('\n') && !line.slice(0, -1).includes('\n'))).toBe(true);
+    expect(entries.every((e) => typeof e.time === 'string' && typeof e.level === 'string')).toBe(true);
+    expect(lines.join('')).not.toContain('127.0.0.1');
+  });
+});
+
+/** Waits for a test to pass, a moment at a time. */
+async function until(test: () => boolean): Promise<void> {
+  for (let i = 0; i < 100 && !test(); i++) await new Promise((done) => setTimeout(done, 10));
+  expect(test()).toBe(true);
+}
+
+const report = (body: string | object) =>
+  fetch(`${base()}/report`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: typeof body === 'string' ? body : JSON.stringify(body) });
+
+describe('POST /report', () => {
+  it("logs a page's report outside a game as it came", async () => {
+    const sent = { format: 1, source: 'play', version: '9.9.9', lobby: null, error: { message: 'Boom' }, match: null };
+    expect((await report(sent)).status).toBe(204);
+    expect(logged().at(-1)).toMatchObject({ level: 'error', event: 'client-report', report: sent, server: null });
+  });
+
+  it("attaches the server's own report on the game to a page's report from a game, and sends the page nothing back", async () => {
+    const frodo = await connect();
+    frodo.send({ type: 'create', name: 'Frodo' });
+    const { code } = await frodo.next('joined');
+    frodo.send({ type: 'start' });
+    await frodo.next('state');
+    const response = await report({ source: 'game', lobby: code.toLowerCase(), seat: 0, error: { message: 'Boom' } });
+    expect(response.status).toBe(204);
+    expect(await response.text()).toBe('');
+    const entry = logged().at(-1)!;
+    const server = entry.server as GameReport;
+    expect(server).toMatchObject({ source: 'server', lobby: code, version: '9.9.9', error: null });
+    expect(server.match!.inputs[0]!.kind).toBe('start');
+    frodo.close();
+  });
+
+  it('turns away anything but a JSON object, other methods, and reports that are too large', async () => {
+    expect((await report('not json')).status).toBe(400);
+    expect((await report('[1, 2]')).status).toBe(400);
+    expect((await fetch(`${base()}/report`)).status).toBe(405);
+    expect((await report({ padding: 'x'.repeat(SERVER.maxReportBytes) })).status).toBe(413);
+    expect(logged().at(-1)).toMatchObject({ level: 'warn', event: 'report-refused', reason: 'too large' });
+  });
+
+  it("logs how many reports a window turned away when it ends, even if none come after", () => {
+    const entries: LogEntry[] = [];
+    let time = 0;
+    const timers: { at: number; run: () => void; cancelled: boolean }[] = [];
+    const limit = new ReportLimit((entry) => entries.push(entry), {
+      now: () => time,
+      later: (ms, run) => {
+        const timer = { at: time + ms, run, cancelled: false };
+        timers.push(timer);
+        return () => (timer.cancelled = true);
+      },
+    });
+    /** Moves the clock on, running the timers that come due. */
+    const wait = (seconds: number) => {
+      time += seconds * 1000;
+      for (const timer of timers.filter((t) => !t.cancelled && t.at <= time)) {
+        timer.cancelled = true;
+        timer.run();
+      }
+    };
+    const window = SERVER.reportSeconds;
+    for (let i = 0; i < SERVER.reportsPerWindow; i++) expect(limit.take()).toBe(true);
+    wait(window / 2);
+    for (let i = 0; i < 3; i++) expect(limit.take()).toBe(false);
+    // One timer, for the end of the window, and nothing logged yet.
+    expect(timers.filter((t) => !t.cancelled)).toHaveLength(1);
+    expect(entries).toEqual([]);
+    // The flood stops; the window's end logs it.
+    wait(window / 2);
+    expect(entries).toEqual([{ level: 'warn', event: 'reports-turned-away', count: 3, seconds: window }]);
+    // A new window takes reports again, and a quiet one logs nothing.
+    expect(limit.take()).toBe(true);
+    wait(window * 2);
+    expect(entries).toHaveLength(1);
+    // A window that ends with a report before its timer runs is logged at that report, once.
+    for (let i = 0; i < SERVER.reportsPerWindow; i++) limit.take();
+    expect(limit.take()).toBe(false);
+    time += window * 1000;
+    expect(limit.take()).toBe(true);
+    expect(entries.at(-1)).toEqual({ level: 'warn', event: 'reports-turned-away', count: 1, seconds: window });
+    wait(1);
+    expect(entries).toHaveLength(2);
+  });
+
+  // Last, as it uses up the window's reports.
+  it('takes only so many reports in a window', async () => {
+    const statuses: number[] = [];
+    for (let i = 0; i < SERVER.reportsPerWindow + 2; i++) statuses.push((await report({ source: 'viewer' })).status);
+    expect(statuses.at(-1)).toBe(429);
+    expect(statuses.filter((s) => s === 204).length).toBeLessThanOrEqual(SERVER.reportsPerWindow);
   });
 });

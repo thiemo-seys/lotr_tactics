@@ -47,8 +47,8 @@ export default defineConfig({
   base: './',
   plugins: [fileList('virtual:models', 'models', '.glb'), fileList('virtual:portraits', 'portraits', '.webp'), fileList('virtual:music', 'music', '.mp3')],
   define: { __APP_VERSION__: JSON.stringify(VERSION) },
-  // pnpm dev runs the game server next to Vite (docs/server-spec.md section 3).
-  server: { proxy: { '/ws': { target: 'ws://localhost:8080', ws: true } } },
+  // pnpm dev runs the game server next to Vite (docs/server-spec.md section 3), which takes WebSockets and error reports.
+  server: { proxy: { '/ws': { target: 'ws://localhost:8080', ws: true }, '/report': { target: 'http://localhost:8080' } } },
   build: {
     // Three.js with its addons is about 650 kB minified, and the rest of what both pages share about 140 kB.
     chunkSizeWarningLimit: 800,

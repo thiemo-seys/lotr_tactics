@@ -18,6 +18,14 @@ export const TIMERS = {
   slack: 2,
 } as const;
 
+export const MATCH = {
+  /**
+   * The most inputs a match keeps for its record (section 13.1): far more than a game needs, so
+   * that only a person moving units back and forth for hours can fill it.
+   */
+  maxInputs: 50000,
+} as const;
+
 export const LOBBY = {
   seats: PLAYERS.max,
   codeLength: 5,
@@ -47,4 +55,9 @@ export const SERVER = {
    * their games, all of them together. A step that starts in time may run past it.
    */
   finishingSeconds: 0.02,
+  /** The largest error report a page may send to `POST /report` (section 13.3), in bytes. */
+  maxReportBytes: 256 * 1024,
+  /** At most this many reports are taken in `reportSeconds`, from everyone together; the rest are turned away. */
+  reportsPerWindow: 30,
+  reportSeconds: 60,
 } as const;

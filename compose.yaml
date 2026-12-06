@@ -10,6 +10,12 @@ services:
     # Only Caddy reaches the game, over the compose network; no port is opened on the host.
     expose:
       - "8080"
+    # Its logs are lines of JSON (docs/server-spec.md section 13.2), kept in files of up to 20 MB, the last 5.
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "5"
 
   caddy:
     image: caddy:2
