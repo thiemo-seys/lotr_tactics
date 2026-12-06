@@ -46,6 +46,7 @@ Online play (`docs/server-spec.md`), lobbies with bots in the empty seats, is in
 
 - `sim` is pure and deterministic: no `Math.random`, no time APIs, no DOM or Node APIs, and no trig or `Math.pow` in game logic. Use the seeded generator. See `docs/sim-spec.md` section 4. ESLint and the TypeScript settings enforce this in `packages/sim/src`; tests are exempt.
 - Text on screen earns its place: tooltips, captions and other helper text give only what isn't already shown or easy to read off the screen, such as a breakdown, a cost, a rule or why something can't be done. No line that restates a number its tile or a panel shows, says how to use the page, or states the obvious; an element with nothing to add gets no tooltip (`docs/game-spec.md` section 12, Tooltips).
+- A change to what the play page does on phones and tablets is done only after the device check: played on a real budget Android phone and a real iPhone, not in emulation (`docs/game-spec.md` section 12, Device check). Its pull request names the phones and what was played, or says the check is still to do, and isn't merged until it's done.
 - `client` only displays what the sim decides; it never changes a fight. Keep logic without Three.js or the DOM in its own modules, such as `playback.ts`, so it can be tested.
 - Functions that make a geometric choice take the acting team and work in its own perspective (`docs/sim-spec.md` section 5).
 - Game numbers live in data files (`packages/sim/src/data/`), not hard-coded in logic. All numbers are placeholders until balancing.
@@ -74,7 +75,7 @@ The automated review (`.github/workflows/claude-code-review.yml`) follows this s
    - `client` code that changes a fight instead of showing it;
    - helper text or tooltips that repeat what is already on screen;
    - Node APIs in `packages/server/src` outside `server.ts` and `main.ts`.
-4. **Tests.** A new rule or behaviour has a test that would fail if it broke.
+4. **Tests.** A new rule or behaviour has a test that would fail if it broke. A change to what the play page does on phones and tablets has its device check in the pull request, or says it is still to do.
 5. **Changelogs.** A change someone would notice in the game has its line in `CHANGELOG.md`; one that changes the protocol, as `PROTOCOL-CHANGELOG.md` defines it, has its line under the unreleased protocol version there, and `PROTOCOL_VERSION` has been raised once since the last game release.
 
 Not worth a comment: style and naming, anything lint, the typecheck or the tests already catch, numbers (they are placeholders until balancing), and problems the pull request doesn't touch.
