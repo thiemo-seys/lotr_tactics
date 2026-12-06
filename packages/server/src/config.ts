@@ -1,6 +1,8 @@
 // Timers and limits for matches, lobbies and the server (docs/server-spec.md).
 // All numbers are placeholders. Durations are in seconds.
 
+import { PLAYERS } from '@lotr-tactics/sim';
+
 export const TIMERS = {
   /** A Council group's turn to pick. */
   councilPick: 15,
@@ -17,7 +19,7 @@ export const TIMERS = {
 } as const;
 
 export const LOBBY = {
-  seats: 8,
+  seats: PLAYERS.max,
   codeLength: 5,
   /** Leaves out I, L, O, 0 and 1, which look alike. */
   codeAlphabet: 'ABCDEFGHJKMNPQRSTUVWXYZ23456789',

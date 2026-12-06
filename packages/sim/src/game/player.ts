@@ -2,7 +2,7 @@
 
 import type { PlacedUnit } from '../combat/combat.js';
 import { COMBINED_ITEM_IDS, combine, isRingOfPower, itemEffects } from '../combat/items.js';
-import { INCOME, PLAYER, SHOP, STREAK_GOLD, XP } from '../data/economy.js';
+import { INCOME, MERGE_SIZE, PLAYER, SHOP, STREAK_GOLD, XP } from '../data/economy.js';
 import { GIFTS, type GiftId, type GiftTier } from '../data/gifts.js';
 import { COMPONENTS, type ComponentId, type ItemId, type RingOfPowerId } from '../data/items.js';
 import { UNITS, type Cost, type UnitId } from '../data/units.js';
@@ -376,7 +376,7 @@ export class Player implements PlayerView {
       for (const unit of [...this.board, ...this.bench]) {
         if (unit === null || unit.star !== star) continue;
         const places = this.find(unit.unitId, star);
-        if (places.length >= 3) return { unitId: unit.unitId, star, places: places.slice(0, 3) };
+        if (places.length >= MERGE_SIZE) return { unitId: unit.unitId, star, places: places.slice(0, MERGE_SIZE) };
       }
     }
     return null;
@@ -690,6 +690,6 @@ export class Player implements PlayerView {
     const merged = (star + 1) as Star;
     this.setAt(keep!, { id: kept.id, unitId, star: merged, items });
     const same = this.find(unitId, merged, benchOnly);
-    if (merged < 3 && same.length >= 3) this.merge(unitId, merged, same.slice(0, 3), benchOnly);
+    if (merged < 3 && same.length >= MERGE_SIZE) this.merge(unitId, merged, same.slice(0, MERGE_SIZE), benchOnly);
   }
 }

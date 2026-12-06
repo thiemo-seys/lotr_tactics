@@ -6,6 +6,7 @@
 import {
   GIFTS,
   MELEE_TEMPLATES,
+  MERGE_SIZE,
   MONSTERS,
   SUMMONS,
   TRAITS,
@@ -592,8 +593,8 @@ function range(hexes: number, melee: boolean): CardStat {
 function ownedLine(owned: readonly Star[]): string[] {
   if (owned.length === 0) return [];
   const ones = owned.filter((s) => s === 1).length;
-  const short = ones % 3;
-  const more = ones === 0 ? '' : short === 0 ? ' · they make a 2★ once the fight ends' : ` · ${3 - short} more for 2★`;
+  const short = ones % MERGE_SIZE;
+  const more = ones === 0 ? '' : short === 0 ? ' · they make a 2★ once the fight ends' : ` · ${MERGE_SIZE - short} more for 2★`;
   return [`You own ${owned.length}${more}`];
 }
 

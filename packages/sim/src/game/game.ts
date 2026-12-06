@@ -8,7 +8,7 @@ import { COMBINED_ITEM_IDS, isBoundToTheOne, isRingOfPower } from '../combat/ite
 import { GIFT_ROUNDS } from '../data/gifts.js';
 import { RING } from '../data/ring.js';
 import { COMPONENTS, type ItemId } from '../data/items.js';
-import { COUNCIL, MATCHMAKING, STARTING_KIT, type RoundType } from '../data/rounds.js';
+import { COUNCIL, MATCHMAKING, PLAYERS, STARTING_KIT, type RoundType } from '../data/rounds.js';
 import { FORGE } from '../data/traits.js';
 import { UNITS, type Cost, type UnitId } from '../data/units.js';
 import { createRng, deriveSeed, randomInt, randomSeed, shuffle, type Rng } from '../rng.js';
@@ -583,8 +583,8 @@ function remember(player: Player, opponent: number): void {
 
 function validate(config: GameConfig): void {
   if (!Number.isInteger(config.seed)) throw new Error(`The seed must be an integer, not ${config.seed}.`);
-  if (!Number.isInteger(config.players) || config.players < 2 || config.players > 8) {
-    throw new Error(`A game has 2 to 8 players, not ${config.players}.`);
+  if (!Number.isInteger(config.players) || config.players < PLAYERS.min || config.players > PLAYERS.max) {
+    throw new Error(`A game has ${PLAYERS.min} to ${PLAYERS.max} players, not ${config.players}.`);
   }
 }
 

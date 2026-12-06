@@ -44,9 +44,17 @@ export function councilCosts(stage: number): readonly Cost[] {
   return byStage(COUNCIL.costs, stage);
 }
 
-/** The monsters and loot of a PvE round. */
+type PveKey = Exclude<keyof typeof PVE_ROUNDS, 'later'>;
+
+/** The last stage whose PvE rounds have boards of their own in `PVE_ROUNDS`; `later` holds after it. */
+export const LAST_PVE_STAGE = Math.max(...Object.keys(PVE_ROUNDS).filter((key) => key !== 'later').map((key) => Number(key.split('-')[0])));
+
+/** The monsters and loot of a PvE round. Where PvE rounds fall comes from `SCHEDULE`. */
 export function pveRound(stage: number, round: number): PveRound {
   const key = `${stage}-${round}`;
   if (roundType(stage, round) !== 'pve') throw new Error(`${key} is not a PvE round.`);
-  return stage >= 6 ? PVE_ROUNDS.later : PVE_ROUNDS[key as keyof typeof PVE_ROUNDS];
+  if (stage > LAST_PVE_STAGE) return PVE_ROUNDS.later;
+  const board = PVE_ROUNDS[key as PveKey] as PveRound | undefined;
+  if (board === undefined) throw new Error(`PVE_ROUNDS has no board for the PvE round ${key}.`);
+  return board;
 }
