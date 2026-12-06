@@ -127,7 +127,7 @@ Components, combined items and Rings of Power.
 
 ## 9. Roster slice B
 
-Built in the sim and the game (`roster-plan.md`, slice B): the rules are in `design.md` sections 4, 5, 7, 8 and 9, `sim-spec.md`, `game-spec.md` and `server-spec.md`, and the terms in `glossary.md`. What the client shows of it is designed in `viewer-spec.md` and `game-spec.md` section 12, in blocks marked "With roster slice B", and still to build, with the models, portraits and ability sounds `packages/client/test/pending.ts` lists, and how bots value Isengard (`game-spec.md` section 11). How each piece fits the budget, with each ability's text as the unit card would show it:
+Built in the sim and the game (`roster-plan.md`, slice B): the rules are in `design.md` sections 4, 5, 7, 8 and 9, `sim-spec.md`, `game-spec.md` and `server-spec.md`, and the terms in `glossary.md`. What the client shows of it is designed in `viewer-spec.md` and `game-spec.md` section 12, in blocks marked "With roster slice B", and still to build, with the models, portraits and ability sounds `packages/client/test/pending.ts` lists. Bots value Isengard for the pits (`game-spec.md` section 11). How each piece fits the budget, with each ability's text as the unit card would show it:
 
 | Content | New mechanic | Steps, effects | Card text (characters) | Traits | Left to do, beyond the usual lists |
 |---|---|---|---|---|---|
