@@ -173,7 +173,7 @@ type PublicPlayer = Omit<PlayerView, 'shop' | 'shopLocked' | 'xp' | 'giftOffer' 
 
 - The rest of a `PlayerView` is public: everyone sees each player's board, bench, items and how many Smith's Tongs they have (`tongs`, `game-spec.md` section 7.7).
 - The forge of Erebor's heat, `PlayerView.forgeHeat` (`game-spec.md` section 5), is a player field everyone sees: `PublicPlayer` passes it on as it is, so the trait tracker can show it on another player's board.
-- A round is sent as a `RoundRecord`. This is a `RoundReport` whose fight results leave out their events, which are long and can be replayed from the input. A client replays a fight with `createCombat(fight.input)`, in the person's browser, which gives the server's result in every JavaScript engine (`sim-spec.md` section 4).
+- A round is sent as a `RoundRecord`. This is a `RoundReport` whose fight results leave out their events, which are long and can be replayed from the input. A client replays a fight with `createCombat(fight.input)`, in the person's browser, which gives the server's result in every JavaScript engine (`sim-spec.md` section 4), and checks its replay against the result (section 10, The fights' check).
 - `ms` counts from when the message was sent, so clients don't need clocks that agree with the server.
 
 ---
@@ -317,7 +317,8 @@ The play page (`game-spec.md` section 12) talks to a `Connection`. The connectio
 - **Versions** (`handshake.ts`, `connection.ts`): the connection answers the handshake itself (section 8) and passes on only the messages after it. It holds back what the page sends, a `rejoin` included, until the `welcome`, then:
   - plays if the protocol versions are the same and so are the builds, or either build is the dev build;
   - otherwise, in a built page, reloads the page to get the server's build, at most once for each server build: it keeps the server build it reloaded for in session storage, and doesn't reload without session storage. The seat stays saved, so the reloaded page rejoins its game, and a page with no seat to rejoin says on the menu that the game was updated;
-  - after a reload for that build, or in the dev server's page, which a reload wouldn't change, plays if the protocol versions are the same, and otherwise goes back to the menu with a message saying which side is out of date.
+  - after a reload for that build, or in the dev server's page, which a reload wouldn't change, plays if the protocol versions are the same, since the fights' check below still guards what is shown, and otherwise goes back to the menu with a message saying which side is out of date.
+- **The fights' check** (`replay.ts`): before the person's fight plays, the page replays it whole from its `RoundRecord`'s input and compares every field of the result it was sent, whatever the result holds, with its replay's, ignoring the order of keys. If any differs, the page doesn't play the fight, which would be a different fight from the one the game decided. It shows the round's results, which come from the server, at once, with a line saying the fight wasn't shown because the page played it out differently and that reloading updates the page, and the damage meter shows nothing of it. It logs the round, the fight with its input, where the replay differs, and the page's protocol version and build to the console, enough to replay the fight again. The replay is the one the damage meter's recap uses after the fight.
 - **Reconnecting:**
   - The client keeps the code and token in session storage.
   - If the WebSocket closes during a game, the client reconnects after 1, 2, 4 and 8 seconds and rejoins.
@@ -380,8 +381,9 @@ The play page (`game-spec.md` section 12) talks to a `Connection`. The connectio
 - The `welcome` names the build in the served client's `build.json`, or the dev build without one.
 
 **Client**
-- A game against bots, started with the messages Play against bots sends, puts the person in seat 0 with bots in the other 7 and reaches its end.
+- A game against bots, started with the messages Play against bots sends, puts the person in seat 0 with bots in the other 7 and reaches its end, with every fight's replay matching its result.
 - The handshake's check: playing, reloading once for each server build, playing on or going to the menu after that, and a dev page never reloading. A `SocketConnection` sends only `hello` until the `welcome`, says it again on each reconnection before rejoining, and a page reloaded for a new build rejoins its seat.
+- The fights' check finds each field of a result that differs from the replay, whatever the order of keys, and a fight that differs isn't played: its results show, saying so, and the mismatch is reported with its input.
 - In a browser, two pages play the first rounds of a game in one lobby with no console errors.
 
 ---

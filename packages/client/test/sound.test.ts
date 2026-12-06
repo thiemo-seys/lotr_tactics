@@ -158,7 +158,7 @@ describe('action sounds', () => {
     const heard: Cue[] = [];
     listen((name) => heard.push(name));
     const sent: string[] = [];
-    const flow = new PlayFlow({ send: (m) => sent.push(m.type), fight: () => {}, menu: () => {}, joinable: () => {} });
+    const flow = new PlayFlow({ send: (m) => sent.push(m.type), fight: () => {}, menu: () => {}, joinable: () => {}, mismatch: () => {} });
     // Out of the game nothing is sent, so the action is refused.
     flow.act({ type: 'reroll' });
     flow.show = { kind: 'council' };
@@ -182,6 +182,7 @@ describe('action sounds', () => {
       fight: () => {},
       menu: () => {},
       joinable: () => {},
+      mismatch: () => {},
     });
     connection = new ServerGame(5, { message: (m) => flow.receive(m, time), closed: () => {} }, host);
     await new Promise((done) => setTimeout(done, 0));
