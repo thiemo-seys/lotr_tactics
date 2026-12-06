@@ -103,7 +103,7 @@ packages/sim/
 
 ## 4. Determinism rules
 
-The server runs the fight with authority, and the client replays it from the same input, so both must produce identical results.
+The server runs the fight with authority, and the client replays it from the same input, so both must produce identical results. The server runs in Node and the client in the person's browser, so this holds in every JavaScript engine: V8, SpiderMonkey (Firefox) and JavaScriptCore (Safari), which the tests check (section 15, Determinism).
 
 - Never use `Math.random`, `Date`, `performance.now` or anything time-based. Use only the seeded generator.
 - In game logic, use only `+ - * /`, `Math.floor/ceil/round/trunc/min/max/abs/sqrt` and `Math.imul`. Do **not** use `Math.sin/cos/tan/atan2/exp/log/pow` (their results can differ between JavaScript engines).
@@ -1199,6 +1199,7 @@ Every event has a `tick`.
 
 **Determinism**
 - The same input gives an identical event log; compare a hash of the log.
+- `test/golden.test.ts`'s hashes of each kind of fight and of whole bot games are the same in V8, SpiderMonkey and JavaScriptCore. `pnpm --filter @lotr-tactics/sim test:engines` runs that file in Chromium, Firefox and WebKit through Vitest's browser mode (`vitest.engines.config.ts`), and CI runs it in a job of its own. The browsers only check the hashes, which are updated in Node.
 - The stat templates, costs, traits and abilities of `design.md` sections 4 and 5 change most fights on purpose, so `test/golden.test.ts`'s hashes of fights and bot games change with them, and client tests pinned to a real fight's events need checking. Tick 0 still takes its one number for the leaps (section 6.2), so a fight's stream moves only where these rules change what happens.
 - A different seed can give a different result when crits or dodges are involved.
 
