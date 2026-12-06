@@ -8,9 +8,20 @@ Status: early design. Numbers marked *(placeholder)* are starting points for tun
 
 ## 1. Pillars
 
+Two kinds: the structural pillars say what the game is, and the experience pillars say what playing it should feel like. When two designs both work, the one that serves the pillars better wins; a design that goes against one says why, next to it.
+
+### Structure
+
 - **Familiar core loop.** Keep the TFT structure players already know; the LOTR theme lives in the units, traits, items and round flavour.
 - **Sandbox Middle-earth.** Any character can fight alongside any other. Origins keep the races distinct; classes cross the good/evil line so mixed comps (Rohan + Nazgûl Riders) happen naturally.
 - **Multiplayer-ready, bots-first.** Every system is built so bots and humans are interchangeable. Bots make the game playable alone, fill empty seats and run balance simulations.
+
+### Experience
+
+- **Every outcome can be explained from what's on screen.** A player who watched a fight, or reads its log and tooltips afterwards, can say why it went as it did. A random draw that matters shows (a crit, a dodge), an effect that changes a fight has a cue when it happens (a fizzle for an interrupt, a mark for a status), and a rule that matters fits in a tooltip. What is hidden is other players' shops, XP and Gift offers, and the pool, as in TFT ([`server-spec.md`](server-spec.md) section 6), never a rule.
+- **No strategy without an answer.** Every strong board, unit, item or combination has counterplay that a player can reach within a game, through the shop, the board's layout or items. Nothing keeps a unit or a player from playing for a whole fight: a unit can always act again before the fight ends, so a stun can stop a unit for a while but not lock it out.
+- **Readable at a glance, by everyone.** The board's state reads in one look, on a phone as on a desktop, and without telling colours apart: sides, statuses and threats each have a shape, icon or text as well as a colour. The health bars don't meet this yet: green and red alone tell the sides apart (section 2, Art style).
+- **Decisions over dexterity.** The game rewards choices made in planning, not speed of hand. Every decision has its time on the clock, and a player by touch can do everything a player with a mouse and keys can, as quickly.
 
 ---
 
@@ -697,9 +708,9 @@ Built from day one to:
    - *leaps at 12 hexes a second*, the projectile speed, and charges at 6: leaps stay quick, for one more number;
    - *a fixed leap time*, such as 0.5 s whatever the distance, like a lob: every leap reads the same, but a short hop is as slow as a long one.
 
-   If long leaps feel sluggish, the fixed leap time is the one to try next. For balance it matters little: in 1,200 bot games, leaps and charges at 8 hexes a second moved Burglars' and Riders' top-4 rates by about a point, within noise.
+   If long leaps feel sluggish, the fixed leap time is the one to try next: every leap then reads the same, which Readable at a glance (section 1) favours over a second speed to learn. For balance it matters little: in 1,200 bot games, leaps and charges at 8 hexes a second moved Burglars' and Riders' top-4 rates by about a point, within noise.
 
-4. **Chained interrupts:** *chosen on 29 November 2026: left as they are, to look at again if players notice.* A unit whose cast is interrupted recasts as its stun ends (section 7, Mana and abilities), so a stunner whose own cast comes round just after its stun ends can land each stun in the same unit's next wind-up and keep it from ever casting. Bilbo, with a 2 s stun and a cast every 2.3 s or so, is the one who does it: in 4,000 bot games, about 20 of 474,000 fights. Before interrupts he could already keep one unit stunned most of the fight. If it needs a fix:
+4. **Chained interrupts:** *chosen on 29 November 2026: left as they are, to look at again if players notice. The experience pillars (section 1) settle which fix it gets when it is made: No strategy without an answer rules out a stunner keeping one unit from ever casting, so the fix is the first option below, a unit just interrupted can't be interrupted in its next wind-up, which ends every chain without weakening Bilbo in the fights where he chains nothing.* A unit whose cast is interrupted recasts as its stun ends (section 7, Mana and abilities), so a stunner whose own cast comes round just after its stun ends can land each stun in the same unit's next wind-up and keep it from ever casting. Bilbo, with a 2 s stun and a cast every 2.3 s or so, is the one who does it: in 4,000 bot games, about 20 of 474,000 fights. Before interrupts he could already keep one unit stunned most of the fight. If it needs a fix:
    - *a unit just interrupted can't be interrupted in its next wind-up*: ends every chain, for one more rule;
    - *a shorter stun for Bilbo*, such as 1.5 s: rarer, but weaker in every fight.
 
