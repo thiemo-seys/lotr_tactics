@@ -1,0 +1,133 @@
+# What Is Built
+
+Where each part of the game has got to, and where it lives: the doc and section that specify it, and its main files. The rules are in `design.md` and the specs; this file only says whether they are built, and anything about the work that no spec says, such as which study chose what. Update it in the same change that builds or changes a feature.
+
+**State:** *built*; *chosen*, for a study's pick, which the specs now describe; *designed*, in `design.md` or a plan but not built; or *open*, neither. What is still to do is in Open, at the end.
+
+Paths are within the package's `src/`, unless they start with `art/` (`packages/client/art/`) or `public/` (`packages/client/public/`), or are given from the repository's root.
+
+Design is done for combat, units, traits, items, Gifts of Lothlórien, the One Ring, the Rings of Power, economy and rounds (`design.md`). The roster is growing to 45 units and 18 traits in slices (`roster-plan.md`, Status); `design.md` describes only what is built.
+
+---
+
+## Combat simulation (`packages/sim`)
+
+Everything in scope in `sim-spec.md` section 1 is built.
+
+| Feature | State | Specified in | Main files |
+|---|---|---|---|
+| Hex maths | built | `sim-spec.md` 5 | `hex.ts` |
+| Seeded generator | built | `sim-spec.md` 4 | `rng.ts` |
+| Data files | built | `sim-spec.md` 2, 7 | `data/` |
+| Stats | built | `sim-spec.md` 7 | `combat/stats.ts` |
+| Combat loop: tick 0, action order, events, end of combat | built | `sim-spec.md` 6, 13, 14 | `combat/combat.ts`, `combat/events.ts`; units as they start a fight in `combat/fighters.ts`; damage amps, reductions and auras in `combat/modifiers.ts` |
+| Targeting and movement | built | `sim-spec.md` 8, 11 | `combat/targeting.ts`, `combat/movement.ts` |
+| Basic attacks, damage and mana | built | `sim-spec.md` 9, 10 | `combat/damage.ts` |
+| Statuses: stuns, slows, buffs, reductions, shields, untargetable | built | `sim-spec.md` 12.1 | `combat/statuses.ts` |
+| Abilities | built | `sim-spec.md` 10 | `combat/abilities.ts` (selectors, placement), `combat/combat.ts` (casting, effects) |
+| Wind-up and travel times, melee blows that land as the swing connects | built | `sim-spec.md` 9, 10.6 | `combat/combat.ts`; numbers in `data/rules.ts`, each ability's wind-up and delivery in `data/units.ts` and `data/monsters.ts` |
+| Interrupts: a stun in a wind-up stops the cast, spending no mana | built | `design.md` 7, Mana and abilities; `sim-spec.md` 10.6, Interrupts | `combat/combat.ts`, the `interrupt` event in `combat/events.ts` |
+| Traits | built | `sim-spec.md` 12.2, 12.3 | `combat/traits.ts` (counting, static bonuses), `combat/combat.ts` (the rest) |
+| Items | built | `sim-spec.md` 12.4 | `data/items.ts`, `combat/items.ts` (stats, recipes), `combat/combat.ts` (effects) |
+| Gifts of Lothlórien in fights | built | `sim-spec.md` 12.5 | `data/gifts.ts`, `combat/combat.ts` |
+| The One Ring's bearer and the Eye's Nazgûl | built | `sim-spec.md` 12.6 | `data/ring.ts`, `combat/combat.ts` |
+| Rings of Power in fights: the Three and the Nine | built | `sim-spec.md` 12.7 | `data/items.ts`, `combat/combat.ts` |
+| PvE monsters | built | `sim-spec.md` 7.6 | `data/monsters.ts` |
+| Roster slice A1: templates and ranges, long melee, cost moves, the rewritten traits | built, untuned | `roster-plan.md`, slice A1 | `data/units.ts`, `data/traits.ts`, `data/templates.ts`, `combat/` |
+| Roster slices A2, B, C and D | designed | `roster-plan.md` | |
+
+## Game layer and bots (`packages/sim`)
+
+All of `game-spec.md` is built, apart from tuning.
+
+| Feature | State | Specified in | Main files |
+|---|---|---|---|
+| Pool and shop rolls | built | `game-spec.md` 6 | `game/pool.ts` |
+| Bench, board, merging, items, gold and XP | built | `game-spec.md` 7, 8 | `game/player.ts`, `game/places.ts`; numbers in `data/economy.ts` |
+| Smith's Tongs | built | `design.md` 6, Smith's Tongs; `game-spec.md` 7.7 | `game/player.ts`, `game/rules.ts`, `game/game.ts`; numbers in `data/rounds.ts`, `data/pve.ts` |
+| Gifts of Lothlórien: offers and lasting Gifts | built | `game-spec.md` 9.10 | `game/gifts.ts`, `game/player.ts`, `data/gifts.ts` |
+| Rounds: `createGame`, actions, fights, damage, eliminations | built | `game-spec.md` 9, 10 | `game/game.ts`, `game/schedule.ts`, `game/matchmaking.ts`, `game/council.ts`; data in `data/rounds.ts`, `data/pve.ts` |
+| Whether an action is allowed (asked by bots and the client too) | built | `game-spec.md` 10 | `game/rules.ts` |
+| The One Ring | built | `game-spec.md` 9.11 | `game/ring.ts`, driven by `game/game.ts`; `data/ring.ts` |
+| Rings of Power: supply, Council offers, fate with the One, the Seven's gold | built | `game-spec.md` 9.12 | `game/ring-supply.ts`, `game/game.ts`, `game/player.ts`; `data/items.ts`, `data/rounds.ts` |
+| Bots, Smith's Tongs among their choices | built | `game-spec.md` 11 | `bots/bot.ts`, tuned in `data/bots.ts` (the Tongs' threshold too); `bots/autopilot.ts` drives them through a game, for the server's matches too |
+| Balance runner and bot-versus-bot comparison | built | `game-spec.md` 11 | `packages/sim/scripts/balance.ts`, `packages/sim/scripts/versus.ts` |
+| Tuning | open | `design.md` 12 | numbers are *(placeholder)* |
+
+## Online play (`packages/server`)
+
+The milestone in `server-spec.md` is built. Everything here but `server.ts` and `main.ts` also runs in the browser, taking time and randomness from a `Host` and using no Node APIs (`server-spec.md` 4); ESLint enforces this.
+
+| Feature | State | Specified in | Main files |
+|---|---|---|---|
+| Match runner: steps, timers, Ready votes, bots in empty and disconnected seats | built | `server-spec.md` 5 | `match.ts`, timers and limits in `config.ts` |
+| Per-seat views | built | `server-spec.md` 6 | `view.ts` |
+| Lobbies, with bots in the empty seats | built | `server-spec.md` 7 | `lobby.ts`, `lobbies.ts` |
+| Protocol | built | `server-spec.md` 8; `PROTOCOL-CHANGELOG.md` | `protocol.ts` |
+| Node server: WebSockets at `/ws`, the built client | built | `server-spec.md` 9 | `server.ts`, `main.ts` |
+| Chosen seeds: a server started with `--chosen-seeds`, as `pnpm dev`'s is, plays `play.html#bots&seed=7` from the same start again | built | `server-spec.md` 9 | `server.ts`, `main.ts`, `lobbies.ts` |
+| Deploying with Docker and Caddy | built | `README.md`, Deploying | `Dockerfile`, `compose.yaml`, `Caddyfile` |
+
+## Client pages (`packages/client`)
+
+| Feature | State | Specified in | Main files |
+|---|---|---|---|
+| Fight viewer, with Vite and Three.js: runs a fight with the sim and plays it back | built | `viewer-spec.md` | `packages/client/index.html`, `main.ts`, `playback.ts`, `scene.ts` |
+| Play page: menu, lobbies, whole games on the game server, with other people or against 7 bots (a lobby with the person alone in it, started at once), looking at other players' boards and traits | built | `game-spec.md` 12; `server-spec.md` 10 | `packages/client/play.html`, `play.ts`, `connection.ts`, `flow.ts` (the steps from menu to results, without the DOM), `play/` |
+| Fight links: the top bar's menu copies a link to the person's fight, which the fight viewer plays again | built | `viewer-spec.md` 6, Fight links | `fight-link.ts` |
+| Design system and icons | built | `viewer-spec.md` 2 | `style.css` (Cinzel and Inter bundled), `icons.ts` |
+| Loading screen | built | `game-spec.md` 12, Loading | `loading.ts`, `ui/loading-screen.ts` |
+| What the page shows, worked out without the DOM: trait tracker, tooltips, HUD, players, damage meter | built | `game-spec.md` 12; `viewer-spec.md` 8 | `traits.ts`, `tips.ts`, `abilities.ts`, `hud.ts`, `players.ts`, `meter.ts`; drawn by `ui/` (tooltips, `unit-card.ts`, chips, labels, the meter's panel) and `play/` (HUD, shop bar, side panels, viewing bar, centre panels, results, menu, drag and drop) |
+| Smith's Tongs on the play page | built | `game-spec.md` 12 | `tray.ts` (the tray's order and drops), `ui/chips.ts`, art from `art/items/designs/tongs.mjs`, the `unequip` sound in `sound.ts` |
+| Effects: telegraphs, aim lines, projectiles, lobs, charge ribbons, impacts, hit pushes, the health bar's draining chunk, shakes, hit-stops, status marks, shard deaths | built | `viewer-spec.md` 5, Effects | `effects.ts` (without Three.js), `fx.ts` (instanced meshes), `look.ts` (each ability's colour and projectile, each ranged unit's shot from its model's muzzle) |
+| Timing that follows the sim: dashes from their release, the lunge on the blow | built | `viewer-spec.md` 5 | `playback.ts`, `animation.ts` |
+| Interrupts in the client: `stun` taking over the cast, the dash never setting off, the telegraph dropping away, the fizzle, the log line | built | `viewer-spec.md` 5 | `playback.ts`, `animation.ts`, `effects.ts`, `fx.ts`, `look.ts`, `log.ts` |
+| Phones and tablets: touch, landscape only, portrait cover, compact layout | built; checked in emulated phones and tablets only, not yet on real devices | `game-spec.md` 12, Phones and tablets | `screen.ts`, `play/compact.ts`, compact tokens in `style.css`, compact camera in `look.ts`, `gestures.ts`, `ui/touch.ts` |
+
+## Sound (play page only; the fight viewer is silent)
+
+| Feature | State | Specified in | Main files |
+|---|---|---|---|
+| Interface sounds, made with Web Audio | built | `game-spec.md` 12, Sound | `sound.ts` (the tones, and which sound goes with what), `audio.ts` |
+| Ability sounds in the person's fight, in three parts, each at a level that evens out the takes | built | `game-spec.md` 12, Sound | `ability-sounds.ts`, `ability-watch.ts`, `ability-levels.ts`; takes chosen in `art/sound-study/`, levels measured by `art/sound-study/levels.mjs` |
+| Music: calm, the call to arms, Clash and Gallop, with crossfades | built | `game-spec.md` 12, Sound | `sound.ts` (which track), `audio.ts`; scores in `art/music/` (`calm.py`, `fight_start.py`, `battle_clash.py`, `battle_gallop.py`, sharing `score.py`), rendered into `public/music/` by `pnpm music` |
+| Sound settings | built | `game-spec.md` 12, Sound | `ui/sound-panel.ts` |
+
+## Art and models (`packages/client/art`, `public/models/`)
+
+| Feature | State | Specified in | Main files |
+|---|---|---|---|
+| Art style: Faceted low-poly | chosen | `viewer-spec.md` 4, Models | `art/style-study/` (Gimli in five styles) |
+| The 36 units' models at every star level: 1★, a gear model at 2★, a book model at 3★ | built | `viewer-spec.md` 4, Models and Star levels | `art/units/`, `art/kit.py`, exported to `public/models/` by `pnpm models`; star levels from `art/star-study/` and its `ROLLOUT.md` |
+| The 19 units furthest from their films remade after them, at every star level | built | `viewer-spec.md` 4, Models; `animation-plan.md`, The film look | `art/film-study/` |
+| Drawing models in fights and planning, liveries, trim and growth by star level, health bar framed in its colour | built | `viewer-spec.md` 4 | `models.ts`, `livery.ts` and `livery.json` (which the art tools read too), `stars.ts` |
+| Rigs and clips at 1★ and 2★: seven clips each, `idle` and `victory` in each unit's own character | built | `viewer-spec.md` 4, Rigs and clips; 5, Animation; `animation-plan.md`, Workflows 1, 2 and 4 | `art/rig.py`, `art/clips.py`, `art/character/` (chosen in `art/anim-study/`), `art/clash.py`; played by `animation.ts` |
+| Rigs for the 3★ book models | open; static for now, as the user chose | `animation-plan.md`, Later | |
+| Monsters and summons, always 1★, rigged: seven clips for those with an ability (the Mûmak, the Cave Troll, the Balrog, the Watcher), six without `cast` for the rest | built | `viewer-spec.md` 4, Models; `animation-plan.md`, Workflow 3 | `art/README.md`, Monsters and summons; the warg in `art/beasts.py` |
+| Shop portraits from the 1★ models | built | `viewer-spec.md` 4, Portraits | `art/portraits/`, written to `public/portraits/` by `pnpm portraits` |
+| Item art, the One Ring's at its Corruption tier | built | `viewer-spec.md` 2, Item art | `item-art.ts`; `art/items/` (three designs an item, the pick in `picks.json`), written to `public/items/` by `pnpm items` |
+| Effects look: punchy | chosen | `viewer-spec.md` 5, Effects | `art/effects-study/` |
+
+Gimli was the pilot for the rigs, and workflow 2 of `animation-plan.md` rigged the other 35, the Riders on rigged mounts among them, then checked full boards and clashes (`art/clash.py`). Each 2★ model is its 1★ model with the gear on and the same rig. Workflow 3 gave the PvE monsters and the summons rigged models of their own: the goblin, the goblin archer, the Orc grunt and the Eye's Nazgûl; the warg and the Mûmak, beasts rigged with a mount's bones; the Cave Troll and the Balrog, Large figures; and the Watcher, a creature of tentacle chains. The models' story, run by run, with what each check found, is in `animation-plan.md`; the models themselves are listed in `art/README.md`.
+
+## Arenas (`art/arenas/`, `public/arenas/`)
+
+| Feature | State | Specified in | Main files |
+|---|---|---|---|
+| Eight arenas, picked in the settings: the ruins, Osgiliath, Edoras, Moria, Lothlórien and Mordor, and the high-poly Mordor 2 and Mordor 2b (the default) | built | `viewer-spec.md` 3, Arena | one script each in `art/arenas/`, sharing `art/arena.py`; `arena.ts`, `ui/arena-choice.ts`, `post.ts` (blur, grade, vignette); numbers in `look.ts` |
+| Choosing among Mordor, Mordor 2 and Mordor 2b | open, being playtested | `viewer-spec.md` 3, Arena | |
+
+The five arenas after the ruins were chosen in `art/arena-study/`. Mordor 2 and Mordor 2b come from a study of the Mordor arena, five designs from about 84,000 to 1.85 million triangles compared in the viewer (`art/mordor-study/`): its design 2 is Mordor 2 (`arenas/mordor-fine.py`) and its refinement 2b is Mordor 2b (`arenas/mordor-refined.py`).
+
+---
+
+## Open
+
+- **Tuning:** every number is *(placeholder)* until balancing (`design.md` 12).
+- **The roster plan:** slices A2 (displacement, taunt, execute, silence), B (Isengard and Mordor, the Sage class and four new units), C (the cost gaps) and D (Shelob), then traits that carry something across rounds and Bonds (`roster-plan.md`, Status; `design.md` 13).
+- **Rigging the 3★ book models,** static for now (`animation-plan.md`, Later).
+- **Smoothness on a real GPU:** full boards have only been checked with software WebGL (`animation-plan.md`, Later).
+- **Real phones and tablets:** the play page has been checked in emulated ones only.
+- **The Mordor arenas:** playtesting picks one of Mordor, Mordor 2 and Mordor 2b (`viewer-spec.md` 3, Arena).
+- **The rest of `animation-plan.md`, Later:** an `attack` cut short by a `cast` a tick or two after it, cross-fades that take a Large model out of its clip's room, reactions to hits, a second attack and channelled casts.
+- **`design.md` 12, Still to define:** PvE enemies' stats and loot tables, and whether Riders stay mounted; leap speed and chained interrupts are chosen for now, to look at again.
