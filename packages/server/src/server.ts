@@ -107,8 +107,7 @@ export function startServer(options: ServerOptions): Promise<RunningServer> {
     }
     const { origin, host } = request.headers;
     if (!originAllowed(origin, host, allowedOrigins)) {
-      // JSON keeps whatever the headers hold on one line of the log.
-      console.warn(`Refused a WebSocket from origin ${JSON.stringify(origin)} for host ${JSON.stringify(host)}`);
+      log({ level: 'warn', event: 'websocket-refused', origin: origin ?? null });
       socket.on('error', () => socket.destroy());
       socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\nContent-Length: 0\r\n\r\n', () => socket.destroy());
       return;

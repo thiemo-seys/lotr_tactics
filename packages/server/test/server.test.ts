@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs';
 import { request } from 'node:http';
 import { tmpdir } from 'node:os';
 import { extname, join } from 'node:path';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { WebSocket } from 'ws';
 import { SERVER } from '../src/config.js';
 import type { ClientMessage, ServerMessage } from '../src/protocol.js';
@@ -154,17 +154,16 @@ describe('the Node server', () => {
   });
 
   it('opens WebSockets from the page itself, the allowed origins and programs, and refuses other sites', async () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    try {
-      expect(await upgradeStatus(base())).toBe(101);
-      expect(await upgradeStatus('https://tactics.example.com')).toBe(101);
-      expect(await upgradeStatus('https://evil.example')).toBe(403);
-      expect(await upgradeStatus('null')).toBe(403);
-      expect(warn).toHaveBeenCalledTimes(2);
-      expect(warn.mock.calls[0]![0]).toBe(`Refused a WebSocket from origin "https://evil.example" for host "127.0.0.1:${server.port}"`);
-    } finally {
-      warn.mockRestore();
-    }
+    const before = lines.length;
+    expect(await upgradeStatus(base())).toBe(101);
+    expect(await upgradeStatus('https://tactics.example.com')).toBe(101);
+    expect(await upgradeStatus('https://evil.example')).toBe(403);
+    expect(await upgradeStatus('null')).toBe(403);
+    const refused = logged().slice(before).filter((entry) => entry.event === 'websocket-refused');
+    expect(refused).toMatchObject([
+      { level: 'warn', origin: 'https://evil.example' },
+      { level: 'warn', origin: 'null' },
+    ]);
     // The ws package sends no Origin unless asked to, like any program.
     const program = await connect();
     program.close();

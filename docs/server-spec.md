@@ -250,7 +250,7 @@ interface SeatView {
   - its web origin is in `ALLOWED_ORIGINS`, a comma-separated list such as `https://tactics.example.com,http://192.168.1.20:5173`, for setups where the page and the server don't share a host. An entry that isn't an http or https web origin stops the server at the start;
   - it has no `Origin` header. Browsers always send one, so such a request comes from a program, which could send any `Origin` it liked; refusing it would protect nothing.
 
-  Any other upgrade, a `null` web origin included, gets 403 and a line in the log. `security.ts` makes the decision, without Node, so it is tested on its own.
+  Any other upgrade, a `null` web origin included, gets 403 and a `websocket-refused` line in the log (section 13.2). `security.ts` makes the decision, without Node, so it is tested on its own.
 - **Security headers** on every response, the same from `pnpm start`, the Docker image and behind Caddy (`security.ts`):
   - `Content-Security-Policy`: scripts, styles, fonts, media and everything else from the page's own web origin only (`'self'`), with no inline scripts or styles, so the client puts no `style` attributes in its HTML strings; images from `data:` URLs too, for a chevron in `style.css`, but not from `blob:` URLs, from which three.js would load images in a model, since the models hold none; connections to the page's own web origin, with the WebSocket's `ws:` and `wss:` URLs named as well, for older Safari, whose `'self'` doesn't cover them; no plugins (`object-src 'none'`), no framing by any page (`frame-ancestors 'none'`), and `<base>` and forms only to the page's own web origin.
   - `X-Content-Type-Options: nosniff`, so each file is served with its own content type: `.webp`, `.mp3`, `.woff` and `.webmanifest` included.
@@ -398,6 +398,7 @@ Two smaller tools from section 9 and `viewer-spec.md` section 6 do part of this:
 | `refused` | info | `connection`, `lobby`, `seat`, `request`, `reason` |
 | `error` | error | `where` (`update`, `disconnect` or `message:<type>`), `lobby`, `error` (`name`, `message`, `stack`), `report`: the game report, with its record |
 | `client-report` | error | `report`, the page's report as it came; `server`, the server's own report on the lobby's game for an online report whose lobby is still open, or null |
+| `websocket-refused` | warn | `origin`, the `Origin` header of a WebSocket upgrade refused for its web origin (section 9) |
 | `report-refused` | warn | `reason`: `too large` or `not a JSON object` |
 | `reports-turned-away` | warn | `count` the limit turned away in a window, and the window's `seconds`: logged once, when the window ends (section 13.3) |
 | `crash` | error | `error`: something thrown outside any lobby's handling, logged before the process stops |
