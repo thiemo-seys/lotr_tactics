@@ -27,8 +27,6 @@ export const PENDING = {
    */
   model: {
     grima: 'Roster slice B: its model, designed in docs/viewer-spec.md section 4, is still to build.',
-    shagrat: 'Roster slice B: its model, designed in docs/viewer-spec.md section 4, is still to build.',
-    'olog-hai': 'Roster slice B: its model, designed in docs/viewer-spec.md section 4, is still to build.',
     'mouth-of-sauron': 'Roster slice B: its model, designed in docs/viewer-spec.md section 4, is still to build.',
   } as Pending<UnitId | MonsterId | SummonId>,
 
@@ -38,15 +36,12 @@ export const PENDING = {
    * (docs/viewer-spec.md section 4, Rigs and clips). The models play, out of step, until the
    * scripts in art/units are changed and the models rebuilt (`pnpm models`).
    */
-  modelTiming: {
-    ugluk: 'Roster slice B made him an Archer: his models need a bow, a muzzle and their shot loosed on tick 3, from his script (docs/viewer-spec.md section 4, Models).',
-  } as Pending<UnitId>,
+  modelTiming: {} as Pending<UnitId>,
 
   /** Units without their 2★ gear model, `<id>-2`: the client shows the 1★ model at 2★. */
   gearModel: {
     grima: 'Roster slice B: comes with its 1★ model.',
     shagrat: 'Roster slice B: comes with its 1★ model.',
-    'olog-hai': 'Roster slice B: comes with its 1★ model.',
     'mouth-of-sauron': 'Roster slice B: comes with its 1★ model.',
   } as Pending<UnitId>,
 
@@ -54,7 +49,6 @@ export const PENDING = {
   bookModel: {
     grima: 'Roster slice B: comes with its 1★ model.',
     shagrat: 'Roster slice B: comes with its 1★ model.',
-    'olog-hai': 'Roster slice B: comes with its 1★ model.',
     'mouth-of-sauron': 'Roster slice B: comes with its 1★ model.',
   } as Pending<UnitId>,
 
