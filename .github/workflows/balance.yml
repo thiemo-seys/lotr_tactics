@@ -1,0 +1,74 @@
+name: Balance
+
+# A nightly balance run: 8-bot games with `pnpm balance`, checked against the targets in
+# packages/sim/src/data/balance.ts (docs/game-spec.md section 11, Balance targets). The text
+# report and the JSON results are kept as an artifact, and what is outside its targets goes in
+# the job summary.
+#
+# It reports and doesn't fail on what is outside the targets: the game's numbers are
+# placeholders until balancing, so something is nearly always outside, and a run that is red
+# every night teaches people to ignore it. Balance isn't a property of one commit either, and
+# nothing waits on this run. It fails only when the runner itself breaks. Once the numbers are
+# final, adding --strict below makes an outlier fail the run.
+#
+# Every run plays the same seeds, from 1, so two nights' reports differ only by what changed on
+# main in between. Never on pull requests: a run takes about 25 minutes.
+
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+    inputs:
+      games:
+        description: Games to play, at about half a second each
+        required: false
+        default: '2500'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: balance
+  cancel-in-progress: false
+
+jobs:
+  balance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GAMES: ${{ inputs.games || '2500' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Play the games
+        run: |
+          [[ "$GAMES" =~ ^[1-9][0-9]*$ ]] || { echo "::error::games must be a whole number, not '$GAMES'"; exit 1; }
+          mkdir -p balance
+          set -o pipefail
+          pnpm balance "$GAMES" 1 --json balance/balance.json | tee balance/balance.txt
+      - name: Write what is outside the targets to the summary
+        run: |
+          outside=$(node -p "require('./balance/balance.json').outside.length")
+          length=$(node -p "require('./balance/balance.json').gameLength.verdict")
+          {
+            echo "## Balance: $GAMES games from seed 1"
+            echo
+            echo "$outside names outside their bands; game length: $length."
+            echo
+            echo '```'
+            sed -n '/^Outside targets/,$p' balance/balance.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$outside" != 0 ] || [ "$length" != inside ]; then
+            echo "::warning::$outside names outside their bands, game length $length; see the job summary"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: balance-${{ github.run_number }}
+          path: balance/
+          retention-days: 90
