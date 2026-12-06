@@ -50,7 +50,7 @@ Online play (`docs/server-spec.md`), lobbies with bots in the empty seats, is in
 - `client` only displays what the sim decides; it never changes a fight. Keep logic without Three.js or the DOM in its own modules, such as `playback.ts`, so it can be tested.
 - Functions that make a geometric choice take the acting team and work in its own perspective (`docs/sim-spec.md` section 5).
 - Game numbers live in data files (`packages/sim/src/data/`), not hard-coded in logic. All numbers are placeholders until balancing.
-- Content's display names live in `packages/sim/src/data/names.ts`, the game's name and notice in `packages/client/src/brand.json`, and every URL into `packages/client/public/` comes from `packages/client/src/assets.ts` (`docs/ip-swap.md`). A new font, library, sound, image or other file from outside the project adds its line to `CREDITS.md`.
+- Content's display names live in `packages/sim/src/data/names.ts`, the game's name and notice in `packages/client/src/brand.json`, and the URLs of the models, portraits, item art, arenas and music in `packages/client/public/` come from `packages/client/src/assets.ts` (`docs/ip-swap.md`). A new font, library, sound, image or other file from outside the project adds its line to `CREDITS.md`.
 - In data, percentages and multipliers are whole-number percents (25 for 25%, 70 for 0.7 D) and durations are in seconds (`docs/sim-spec.md` section 4).
 - When a rule or number changes, update `docs/design.md` (and `docs/sim-spec.md` if it affects the sim) in the same change.
 - In the docs, use terms as `docs/glossary.md` defines them. A new term, or a new meaning for one, goes into the glossary in the same change.
