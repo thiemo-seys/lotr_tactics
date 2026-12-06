@@ -125,10 +125,10 @@ const flow = new PlayFlow({
     setText(speedButton.querySelector('.label')!, '1×');
   },
   menu: backToMenu,
-  // The lobby's link, to share or reload, while others can join it: not for a game against bots, which starts at once.
-  joinable: (code) => {
-    if (!botsGame) history.replaceState(null, '', `#lobby=${code}`);
-  },
+  // The lobby's link, to share or reload, while others can join it. A game against bots, which
+  // starts at once, has none: it now has a seat to rejoin, so a `#bots` link comes off, and a
+  // reload rejoins the game rather than starting another.
+  joinable: (code) => history.replaceState(null, '', botsGame ? location.pathname : `#lobby=${code}`),
 });
 const hud = new HudBar(flow);
 const shop = new ShopBar(
@@ -307,11 +307,9 @@ requestAnimationFrame(function frame(now) {
 function startPage(): void {
   const hash = new URLSearchParams(location.hash.slice(1));
   const seat = savedSeat();
-  if (hash.has('bots')) {
-    // Once it has started, a reload rejoins it rather than starting another.
-    history.replaceState(null, '', location.pathname);
-    playBots(linkSeed(hash.get('seed')));
-  } else if (seat !== null) goOnline().send({ type: 'rejoin', ...seat });
+  // The link stays until the game has a seat, so a reload behind the loading screen starts it again.
+  if (hash.has('bots')) playBots(linkSeed(hash.get('seed')));
+  else if (seat !== null) goOnline().send({ type: 'rejoin', ...seat });
   else codeInput.value = hash.get('lobby') ?? '';
 }
 
