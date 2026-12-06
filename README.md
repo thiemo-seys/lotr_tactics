@@ -49,6 +49,8 @@ To update, run `git pull && docker compose up -d --build`. Games live in memory,
 
 To run the image without Caddy, for example on your own machine: `docker build -t lotr-tactics .`, then `docker run -p 8080:8080 lotr-tactics`, and open `http://localhost:8080/play.html`.
 
+The game server opens WebSockets only for pages served from its own address, against other sites using a player's browser to play on it. Behind Caddy, or opened at the address you run it on, that needs nothing set. If the page is served from somewhere else, list those addresses in `ALLOWED_ORIGINS`, comma-separated, each as a browser shows it without a path, such as `ALLOWED_ORIGINS=https://tactics.example.com,http://192.168.1.20:5173`: in `.env` for `docker compose`, or with `-e ALLOWED_ORIGINS=...` for `docker run`. The server refuses others with 403 and logs a line for each. It also sends a Content-Security-Policy and other security headers with every file, and Caddy adds Strict-Transport-Security (`docs/server-spec.md` section 9).
+
 ## Licence
 
 The repository's own source code is under the MIT licence in [`LICENSE`](LICENSE). That licence grants no rights in The Lord of the Rings or in third-party assets ([`NOTICE.md`](NOTICE.md)): the fonts, the soundfont the music is rendered with and the libraries keep their own licences, listed in [`CREDITS.md`](CREDITS.md). [`docs/ip-swap.md`](docs/ip-swap.md) says where the game's Lord of the Rings names and art are and how to replace them.

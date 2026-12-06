@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { securityHeaders } from '@lotr-tactics/server/security';
 import { defineConfig, type Plugin } from 'vite';
 import { ASSETS, type AssetKind } from './src/assets.js';
 
@@ -61,8 +62,15 @@ export default defineConfig({
   base: './',
   plugins: [fileList('virtual:models', 'models'), fileList('virtual:portraits', 'portraits'), fileList('virtual:music', 'music')],
   define: { __APP_VERSION__: JSON.stringify(VERSION), ...BRAND_ENV },
-  // pnpm dev runs the game server next to Vite (docs/server-spec.md section 3).
-  server: { proxy: { '/ws': { target: 'ws://localhost:8080', ws: true } } },
+  server: {
+    // The game server's security headers (docs/server-spec.md section 9), with inline styles allowed,
+    // since the dev server puts each CSS file in a <style> element.
+    headers: securityHeaders(undefined, true),
+    // pnpm dev runs the game server next to Vite (docs/server-spec.md section 3). The proxy keeps the
+    // page's Host, so the game server sees the page's own origin.
+    proxy: { '/ws': { target: 'ws://localhost:8080', ws: true } },
+  },
+  preview: { headers: securityHeaders() },
   build: {
     // Three.js with its addons is about 650 kB minified, and the rest of what both pages share about 140 kB.
     chunkSizeWarningLimit: 800,
