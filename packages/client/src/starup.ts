@@ -3,7 +3,7 @@
 // them (scene.ts for the unit, its shell and its label, fx.ts for the shards, flash, rings, sparks
 // and pillar). No Three.js and no DOM, so it can be tested.
 
-import { boardPlace, type OwnedUnit, type Place, type Star, type UnitId } from '@lotr-tactics/sim';
+import { boardPlace, copiesIn, type OwnedUnit, type Place, type Star, type UnitId } from '@lotr-tactics/sim';
 import { clamp01, easeOut, hash, smooth } from './effects.js';
 import { STAR_UP } from './look.js';
 
@@ -67,11 +67,6 @@ interface Entry {
 
 type Snapshot = Map<number, Entry>;
 
-/** How many 1★ copies a unit at a star level is made of. */
-function worth(star: Star): number {
-  return star === 1 ? 1 : star === 2 ? 3 : 9;
-}
-
 /** Board hexes first, by row then column in the player's perspective, then bench slots. */
 function placeOrder(place: Place): number {
   return 'bench' in place ? 1000 + place.bench : place.row * 100 + place.col;
@@ -105,13 +100,13 @@ function diff(before: Snapshot, after: Snapshot): Merge[] {
   const gone = [...before].filter(([id]) => !after.has(id)).sort(([, a], [, b]) => placeOrder(a.place) - placeOrder(b.place));
   const used = new Set<number>();
   return kept.map(({ id, now, from }) => {
-    let need = worth(now.star) - worth(from);
+    let need = copiesIn(now.star) - copiesIn(from);
     const spent: SpentCopy[] = [];
     for (const [goneId, copy] of gone) {
       if (need === 0) break;
-      if (used.has(goneId) || copy.unitId !== now.unitId || copy.star >= now.star || worth(copy.star) > need) continue;
+      if (used.has(goneId) || copy.unitId !== now.unitId || copy.star >= now.star || copiesIn(copy.star) > need) continue;
       used.add(goneId);
-      need -= worth(copy.star);
+      need -= copiesIn(copy.star);
       spent.push({ id: goneId, star: copy.star, place: copy.place });
     }
     for (; need > 0; need--) spent.push({ id: null, star: 1, place: null });

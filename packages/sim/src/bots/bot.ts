@@ -5,7 +5,7 @@ import { preyOf, teamTraitCounts } from '../combat/fighters.js';
 import { isBoundToTheOne, isRingOfPower } from '../combat/items.js';
 import { activeTrait, traitLevelsOf } from '../combat/traits.js';
 import { BOT, type BotTuning, type ItemRole } from '../data/bots.js';
-import { SHOP, XP } from '../data/economy.js';
+import { MERGE_SIZE, SHOP, XP } from '../data/economy.js';
 import { GIFTS, type GiftId } from '../data/gifts.js';
 import { ITEMS, type ItemId } from '../data/items.js';
 import { MELEE_TEMPLATES, TEMPLATES, type TemplateId } from '../data/templates.js';
@@ -221,7 +221,7 @@ export class Bot {
   /** How much the bot wants another copy of a unit. */
   private want(me: PlayerView, unitId: UnitId): number {
     const copies = ownedUnits(me).filter((o) => o.unit.unitId === unitId);
-    if (copies.filter((o) => o.unit.star === 1).length >= 2) return this.tuning.want.merge;
+    if (copies.filter((o) => o.unit.star === 1).length >= MERGE_SIZE - 1) return this.tuning.want.merge;
     let score = UNITS[unitId].cost * this.tuning.want.perCost;
     if (copies.some((o) => o.unit.star < 3)) score += this.tuning.want.copy;
     for (const trait of traitsOf(unitId)) if (this.focus.includes(trait)) score += this.tuning.want.focusTrait;

@@ -5,6 +5,9 @@ import type { Cost } from './units.js';
 
 export type RoundType = 'council' | 'pvp' | 'pve';
 
+/** How many players a game has: 8 online, with bots in the empty seats, and fewer in tests. */
+export const PLAYERS = { min: 2, max: 8 } as const;
+
 export const SCHEDULE: { readonly firstStage: readonly RoundType[]; readonly laterStages: readonly RoundType[] } = {
   firstStage: ['pve', 'pve', 'pve'],
   laterStages: ['pvp', 'pvp', 'pvp', 'council', 'pvp', 'pvp', 'pve'],

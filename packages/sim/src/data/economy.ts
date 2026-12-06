@@ -12,8 +12,11 @@ export const PLAYER = {
 /** Copies of each unit in the shared pool, by cost. */
 export const POOL_COPIES: Readonly<Record<Cost, number>> = { 1: 22, 2: 20, 3: 17, 4: 10, 5: 9 };
 
+/** How many of a unit at one star level merge into one at the next. */
+export const MERGE_SIZE = 3;
+
 /** How many copies of a unit make one at each star level. */
-export const COPIES_PER_STAR = [1, 3, 9] as const;
+export const COPIES_PER_STAR = [1, MERGE_SIZE, MERGE_SIZE * MERGE_SIZE] as const;
 
 export const SHOP = {
   size: 5,

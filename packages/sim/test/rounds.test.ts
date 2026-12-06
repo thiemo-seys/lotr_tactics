@@ -6,7 +6,7 @@ import { UNITS } from '../src/data/units.js';
 import { pickGroups, rollCouncilOptions } from '../src/game/council.js';
 import { pairPlayers } from '../src/game/matchmaking.js';
 import { Pool } from '../src/game/pool.js';
-import { councilCosts, nextRound, playerDamage, pveRound, roundType, roundsInStage, stageDamage } from '../src/game/schedule.js';
+import { LAST_PVE_STAGE, councilCosts, nextRound, playerDamage, pveRound, roundType, roundsInStage, stageDamage } from '../src/game/schedule.js';
 import { createRng } from '../src/rng.js';
 
 describe('schedule', () => {
@@ -48,6 +48,15 @@ describe('schedule', () => {
     }
     expect(pveRound(8, 7)).toBe(PVE_ROUNDS.later);
     expect(() => pveRound(2, 1)).toThrow();
+  });
+
+  it("keys PVE_ROUNDS by exactly the schedule's PvE rounds, up to the stage after which `later` holds", () => {
+    const scheduled: string[] = [];
+    for (let stage = 1; stage <= LAST_PVE_STAGE; stage++) {
+      for (let round = 1; round <= roundsInStage(stage); round++) if (roundType(stage, round) === 'pve') scheduled.push(`${stage}-${round}`);
+    }
+    expect(Object.keys(PVE_ROUNDS).filter((key) => key !== 'later')).toEqual(scheduled);
+    expect(LAST_PVE_STAGE).toBe(5);
   });
 });
 
