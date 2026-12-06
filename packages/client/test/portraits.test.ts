@@ -2,9 +2,11 @@ import { existsSync, readFileSync } from 'node:fs';
 import { UNITS, type UnitId } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
 import { portraitUrl, portraitUrls } from '../src/portraits.js';
+import { PENDING, ready } from './pending.js';
 
 // The units' portraits on the shop's unit cards (docs/viewer-spec.md section 4, Portraits): WebP
-// images in public/portraits, rendered from the 1★ models by art/portraits/ and committed.
+// images in public/portraits, rendered from the 1★ models by art/portraits/ and committed. A unit
+// still waiting for its portrait is listed in test/pending.ts.
 
 const PORTRAITS = new URL('../public/portraits/', import.meta.url);
 /** Each portrait's width and height in pixels, as art/portraits/portraits.mjs renders it. */
@@ -27,7 +29,7 @@ function webpSize(file: Buffer): { width: number; height: number } | null {
 }
 
 describe('portraits', () => {
-  it.each(Object.keys(UNITS) as UnitId[])('%s has a square WebP portrait', (id) => {
+  it.each(ready(Object.keys(UNITS) as UnitId[], PENDING.portrait))('%s has a square WebP portrait', (id) => {
     const file = new URL(`${id}.webp`, PORTRAITS);
     expect(existsSync(file), `public/portraits/${id}.webp`).toBe(true);
     expect(webpSize(readFileSync(file))).toEqual({ width: SIZE, height: SIZE });

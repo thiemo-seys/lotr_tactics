@@ -46,6 +46,10 @@ you saw. A new rule or behaviour needs a test that would fail if it broke.
   effects matter. Upload them to the pull request, don't commit them.
 - Server: how you played it online (lobby, seats, reconnects) if behaviour changed.
 - Models and arenas: whether you rebuilt the .glb files with `pnpm models`
-  (Blender 4.5 LTS, which CI doesn't have), and renders of the result. -->
+  (Blender 4.5 LTS, which CI doesn't have), and renders of the result.
+- Content (a unit, trait, item, Gift, monster or summon): which lines of its list in
+  docs/content-checklist.md this pull request meets, how it keeps to the complexity
+  budget, what it leaves pending in packages/client/test/pending.ts and why, and its
+  `pnpm balance` rows before and after. -->
 
 <!-- If an agent did the work, end with the harness and the subagents that took part. -->

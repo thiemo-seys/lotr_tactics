@@ -191,6 +191,9 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Delayed step | A step that runs a set time after the release, and selects when it runs. | `sim-spec.md` 10.6 |
 | Aims | What a `cast` event says each ability step locked and when it lands, so the client can show it. | `sim-spec.md` 14 |
 | Passive | An always-on rule attached to a unit (the Witch-king's). | `sim-spec.md` 10.3 |
+| Building block | A selector, effect or passive that abilities are written from in data. | `sim-spec.md` 10.3 |
+| Mechanic | Engine work that content needs and the sim or the game doesn't have yet: a building block, a status, a trait's rule, a passive or a rule outside fights. Content brings at most one new mechanic. | `content-checklist.md` 2 |
+| Complexity budget | The limits new content keeps to: one new mechanic, the ability steps, effects and text a unit's ability may have, the traits a unit may have, and a trait's breakpoints, spare and text. | `content-checklist.md` 2 |
 | D, S, H | The base values for ability damage, shields and heals. An ability's number is a multiple of one. | `design.md` 5; `sim-spec.md` 10.2 |
 | Cost factor, star factor | The multipliers that scale an ability's value by the unit's cost and star level. | `sim-spec.md` 10.2 |
 | Summon | A unit created during a fight: Orc grunts and the Eye's Nazgûl. Summons don't count towards traits or as survivors. Also the effect that creates one. | `sim-spec.md` 7.5, 10.3, 12.6 |
@@ -224,6 +227,7 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Unique trait | An origin with one unit and one breakpoint: Ent and Dark Lord. | `design.md` 4 |
 | Count (trait) | The number of distinct unit ids on a team with the trait, plus one for each crest. A unit id also has Nazgûl if any copy of it on the board wears a Ring of the Nine. Summons and monsters don't count. | `sim-spec.md` 12.2 |
 | Breakpoint | A count at which a trait's bonus starts or grows. | `design.md` 4 |
+| Spare (trait) | A trait's members beyond its top breakpoint, so two players can both build it. A unique trait needs none. | `roster-plan.md`, Target traits; `content-checklist.md` 2 |
 | Active | A trait whose count has reached its first breakpoint. | `sim-spec.md` 12.2 |
 | Trait level | Which of a trait's breakpoints is active. See *level* in section 11. | `sim-spec.md` 12.2, 14 |
 | Crest | A Gift that counts as one more unit towards a trait, as long as the team has at least one unit with it. | `design.md` 9; `sim-spec.md` 12.2 |
@@ -302,6 +306,7 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Shop card | One of the tiles in the shop's slots, each offering a unit for sale with its portrait, cost, name and traits. Hovering one shows the unit's unit card. See section 11. | `game-spec.md` 12 |
 | Trait tracker | The play page's list of the traits on the board on screen, as fights count them, each with its count towards its next breakpoint. | `game-spec.md` 12 |
 | Players list | The play page's list of every player in standings order, with their HP, streak and level; a player's row opens their board. | `game-spec.md` 12 |
+| Pending (content) | Content in the game that still lacks a piece its definition of done asks for, such as a portrait or a model, or is over its complexity budget, listed with why in `packages/client/test/pending.ts` until it has it. | `content-checklist.md` |
 | Pawn | A placeholder shape drawn for a unit, monster or summon whose model is missing or still loading. | `viewer-spec.md` 4 |
 | Display time | How far a fight's playback has got, in ticks: the last tick processed plus the share of the next one. | `viewer-spec.md` 5 |
 | Telegraph | The hexes an enemy ability has locked, lit in the ability's colour through its wind-up and flashing as each lands. | `viewer-spec.md` 5 |

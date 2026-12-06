@@ -1,0 +1,126 @@
+# Content checklist
+
+When a new unit, trait, item, Gift of Lothlórien, monster or summon is done, and the complexity budget it has to fit. `CLAUDE.md` (Agents) says who does each part; this says what "done" means for each kind of content, with the files and commands in this repo. It applies to changed content too, for the parts the change touches, and to each slice of `roster-plan.md`. Terms are used as `glossary.md` defines them.
+
+Content is **done** when every line of its kind's list below holds. Work can land in several pull requests, in the order of the Agents pipeline, and each keeps `pnpm check` passing. While content is in the game but still lacks a piece the client can stand in for (a portrait, a model, a chosen ability sound, item art), or is over the budget for a reason the pull request gives, it is **pending**: it is listed in `packages/client/test/pending.ts` with why and what will close the gap, and the pull request says so. The tests skip what is listed and fail on an entry whose piece has landed, so the list only shrinks.
+
+---
+
+## 1. What the tests check
+
+These run in `pnpm check`, so a gap there fails CI unless it is listed in `packages/client/test/pending.ts`:
+
+| Check | Test |
+|---|---|
+| Every unit has a portrait, its 1★, 2★ and 3★ scripts and models, and an ability sound chosen in the study; every monster and summon its 1★ script and model; every item its art and a pick in `picks.json` | `packages/client/test/content.test.ts` |
+| Abilities, traits and units keep to the complexity budget (section 2) | `packages/client/test/content.test.ts` |
+| The models themselves: one mesh, a `team` material, a rig with its clips timed to the sim, within the size limits; 2★ gear models on the 1★ model's rig | `packages/client/test/models.test.ts` |
+| Portraits are square 384 px WebP files | `packages/client/test/portraits.test.ts` |
+| Item art is a standalone 64-unit SVG, different for each item, with nothing else in `public/items` | `packages/client/test/item-art.test.ts` |
+| Every unit, monster and summon has a livery, every origin a faction colour | `packages/client/test/livery.test.ts` |
+| Every unit has an ability sound and a level (the typecheck too: `ABILITY_SOUNDS` and `ABILITY_LEVELS` are keyed by unit id), the chosen takes as the study has them | `packages/client/test/ability-sounds.test.ts` |
+| Every ability has a look, with a projectile if it flies or is lobbed; every ranged unit and monster a basic-attack shot | `packages/client/test/effects.test.ts` |
+| Every ability's text reads without gaps, at every star level | `packages/client/test/abilities.test.ts` |
+| Every trait's text comes from its data; every trait has an icon and a colour (the typecheck: `TRAIT_ICONS`, `TRAIT_COLOURS`) | `packages/client/test/traits.test.ts`, `icons.test.ts` |
+| Every Gift's sentences come from its data | `packages/client/test/gifts.test.ts` |
+| The roster's ids match `sim-spec.md` section 7.1, the units per cost and each trait's units match `design.md` | `packages/sim/test/data.test.ts` |
+| Fights and bot games give the same results as before; every crest, fight Gift and PvE round is in a fight | `packages/sim/test/golden.test.ts` |
+
+What no test can check is in the lists below: the design, the behaviour's own tests, the art's look, the bots' play, the balance run and the changelogs.
+
+---
+
+## 2. Complexity budget
+
+A ceiling, not a target: most content should sit well inside it. Going over needs the user's say, recorded in `design.md` section 12 (Still to define) until it is settled, and the content listed in `pending.ts` with why. The numbers come from today's content: none of it is over them but the Witch-king's text, which is pending.
+
+### Units
+
+- **At most one new mechanic.** A mechanic is engine work the content needs that the sim or the game doesn't have yet: a building block (a selector or effect in `sim-spec.md` section 10.3), a status (section 12.1), a passive, a trait's rule or a rule outside fights. Everything else in the ability is built from blocks that exist. The roster plan keeps to this (New mechanics the sim needs): each new verb has one unit to bring it, and Shelob, whose poison brings Wounded with it, has a slice of her own. A passive is a mechanic, so a unit with a passive brings nothing else new; the Witch-king's is the only one.
+- **At most 2 ability steps and 3 effects**, counting a dash and a delayed step's effects. Today's most are Boromir's, Éowyn's, Khamûl's, Théoden's and the Witch-king's 3, and every ability in `roster-plan.md` fits.
+- **Ability text of at most 130 characters, in at most 2 lines**, as the unit card shows it: each number that grows with the star level as its three values ("270/405/608"), and a line for each sentence the card sets as its own paragraph (`describeAbility` in `packages/client/src/abilities.ts`). This is what fits the compact layout's unit card on the smallest screen, 568 × 300 (`game-spec.md` section 12, Phones and tablets: every unit's card fits before a fight without scrolling). Measured in Chromium with the card's own CSS, the ability text is 260 px wide at 12 px, about 40 characters a line, and the card before a fight, with no items, is 255 px tall with 4 lines of text in one paragraph and 276 px with 5 lines in two, in a tooltip at most 284 px tall; 130 characters in 2 paragraphs wrap to at most 5. Gimli's 129 is the longest that fits today. The Witch-king's 214, with his passive, wraps to 6 lines and a 292 px card, so it scrolls: he is pending.
+- **At most 3 traits**, an origin and up to two classes: the compact card shows three traits on one line as their icons, and the roster plan has 12 such units.
+- **Plain words.** The ability reads as one line of text a player understands (`.claude/agents/game-designer.md`, Readable in play), using the glossary's terms for its effects.
+
+### Traits
+
+- **At most 3 breakpoints.** Every class has 2/4/6; origins have 2/4/6 (Hobbit, Orc), 2/4 (Elf, Rohan), 2/3 (Dwarf, Gondor, Nazgûl) or 2 (Istari); a unique trait has one unit and one breakpoint, 1 (Ent, Dark Lord).
+- **A spare:** at least one member more than the top breakpoint, so two players can both build the trait (`roster-plan.md`, Goals 1). The Nazgûl are the exception by design, filled by the Ring of the Nine and their crest. Today Hobbit, Elf, Dwarf, Orc, Archer, Rider, Burglar and Sorcerer have none; each is pending, and the roster plan's slices give them theirs.
+- **One rule.** A trait gives stats, or one rule with numbers that grow by breakpoint, or both, and its rule brings at most one mechanic.
+- **Text no longer than today's longest,** in words, in its tooltip (`traitInfo` in `packages/client/src/traits.ts`): its rule 36 (the Nazgûl's hunt), the sentence its levels share 22 (Rohan's tide of battle), each breakpoint's own numbers 7 (the Nazgûl's "+40%, or +80% on the Ring's bearer"), and a trait with one level its whole text 20 (the Istari's growing power). Numbers that are the same at every level go in the sentence, so each breakpoint is its numbers alone (`game-spec.md` section 12, Trait tracker).
+
+### Items, Gifts, monsters and summons
+
+- At most one new mechanic each, as for a unit.
+- A component is stats alone; a combined item is its components' stats, with any of its own, and at most one effect, as `ItemDef` holds one.
+- A monster's ability keeps to a unit's ability budget, text included; its card shows its numbers without the star levels.
+
+---
+
+## 3. Every kind of content
+
+Whatever the kind, content is done when:
+
+- **Design.** It is in `design.md`, in the section its kind's list names, in the doc's plain style, with *(placeholder)* numbers compared with like content. Each new term is in `glossary.md`, in the same change. A new building block is in `sim-spec.md` section 10.3, with its parameters (10.5), timing (10.6), events (14) and acceptance criteria (15); a rule outside fights is in `game-spec.md`; anything some players see and others don't is in `server-spec.md`; what the client shows is in `viewer-spec.md` or `game-spec.md` section 12. The game designer writes it and the design keeper checks it against the other docs.
+- **Data.** Its numbers are in `packages/sim/src/data/`, as whole-number percents and durations in seconds, with no number in logic (`CLAUDE.md`, Conventions).
+- **Tests.** Each new rule or mechanic has a test that would fail if it broke, written from the spec (the spec test writer), beside the tests of its kind in `packages/sim/test/`, or in a file of its own named after it, as `forge.test.ts`, `hunters.test.ts` and `stout-hearts.test.ts` are. `data.test.ts`'s counts match `design.md`.
+- **Golden coverage.** A new mechanic is in a golden case (`packages/sim/test/golden.test.ts`): on one of the boards in `packages/sim/test/helpers.ts` (`BOARDS`), or a case of its own, as the One Ring's and the Rings of Power's are. The hashes are updated with `pnpm --filter @lotr-tactics/sim exec vitest run golden -u`, and the pull request says which moved and why. New content changes the pool, so the bot games' hashes move with every new unit; any other hash that moves is one the change means to alter.
+- **Determinism.** Nothing in it breaks the review's first check (`CLAUDE.md`, When reviewing): no `Math.random`, time, trig or `Math.pow`; every choice among units or hexes ends in a full tie-break; geometric choices in the acting team's perspective; a random draw added to a generator stream only on purpose. The determinism auditor reviews changes to `packages/sim/src` and the browser-safe server.
+- **Bots.** Bots can play it (`game-spec.md` section 11). They read units by template, Range, traits and cost, and Gifts by kind, so most content needs nothing; a rule that asks where units stand or when to start a trait gets its play in `packages/sim/src/bots/bot.ts`, its numbers in `data/bots.ts` and a test in `bots.test.ts`, as the Nazgûl's prey (`guardPrey`), the Captain's file (`captainLead`) and the forge (`dwarfEarly`) did. A change to how bots play is compared with `pnpm --filter @lotr-tactics/sim versus [games] [first seed] '[json changes]'`.
+- **Balance run.** `pnpm balance 200` before and after, with the new content's rows (average place, top 4, wins) and anything else that moved pasted into the pull request. Numbers are placeholders until the balance analyst tunes them; the run is there to show nothing is broken, such as a unit nobody buys or a trait that always wins.
+- **Played.** The playtester has played it in a browser (`pnpm dev`, `/play.html`), on the desktop and in an emulated phone in the compact layout, and what they found is fixed or listed in the pull request.
+- **Changelogs.** A line in `CHANGELOG.md` under the unreleased version, in its area (**Units**, **Traits**, **Items**, **Gifts of Lothlórien**, **The One Ring and the Rings of Power**, **PvE rounds**), tagged **New** or **Changed**; and a **Content** line under the unreleased protocol version in `PROTOCOL-CHANGELOG.md`, since a new content id changes the protocol, raising `PROTOCOL_VERSION` in `packages/server/src/protocol.ts` if there is no unreleased version yet. A changed ability or rule is a **Fights** or **Rules** line there.
+- **Roster plan.** If it is part of `roster-plan.md`, its slice's line in the plan's Status is ticked once the whole slice is done.
+- **The pull request** fills in the template's content line (`.github/pull_request_template.md`) and names anything left pending.
+
+---
+
+## 4. A unit
+
+1. **Design:** its row in `design.md` section 5, in its cost's table: origin, classes, template, Range if its own, ability, and wind-up and delivery (Ability timing); its traits' members in section 4; the units per cost and the pool in section 8 (Unit pool) if the tiers change. Its id in `sim-spec.md` section 7.1, and its ability in section 10.5 if that lists it.
+2. **Data:** its id in the `UnitId` union and its entry in `UNITS` (`packages/sim/src/data/units.ts`): name, cost, origin, classes, template, Range, stat tweak and ability (name, `windupSeconds`, `delivery`, steps). A new template in `data/templates.ts` and its role's name in `ROLES` (`packages/client/src/tips.ts`).
+3. **Sim:** a new building block in `combat/abilities.ts` (selectors and placement) or `combat/combat.ts` (casting and effects), its events in `combat/events.ts`, with tests; `data.test.ts`'s counts; golden coverage for a new mechanic.
+4. **Text:** `describeAbility` (`packages/client/src/abilities.ts`) says every effect, with a phrase for a new one, and the text is within the budget; an event-log line for each new event (`log.ts`); a mark or effect for a new status or effect (`effects.ts`, drawn in `fx.ts`, its numbers in `look.ts`).
+5. **Looks in a fight:** its ability's colour, and its projectile if it flies or is lobbed, in `ABILITY_LOOKS`, and its basic-attack shot in `SHOT_LOOKS` if it has Range 2 or more on a ranged template (`packages/client/src/look.ts`).
+6. **Models:** three Blender 4.5 LTS scripts in `packages/client/art/units/` (`art/README.md`, Star levels): `<id>.py`, the 1★ model, rigged with its seven clips from the clip library (`art/rig.py`, `art/clips.py`) and its own `idle` and `victory` in `art/character/<id>.py` (a hyphen in the id becomes an underscore); `<id>-2.py`, the 2★ gear model on the 1★ model's rig; `<id>-3.py`, the 3★ book model. Built with `pnpm models <id>` into `packages/client/public/models/` and committed, with the unit's row in `art/README.md`'s Units table and renders in the pull request (`art/preview.py`, `art/board.mjs`); a rigged model's clips checked for clashes (`art/clash.py`). A Rider rides a horse from `art/mounts.py`; a new kind of rig follows `docs/animation-plan.md`.
+7. **Livery:** its entry in `packages/client/src/livery.json`, its faction's name or a colour of its own (`viewer-spec.md` section 4).
+8. **Portrait:** `pnpm portraits <id>`, into `packages/client/public/portraits/<id>.webp`, reframed in `art/portraits/framing.ts` if the bones frame it badly, after its 1★ model and its livery are done.
+9. **Ability sound:** a round for it in the ability-sound study (`packages/client/art/sound-study/takes.ts`, its README), with the take picked marked `chosen`; that take copied into `packages/client/src/ability-sounds.ts`; its level measured into `src/ability-levels.ts` with `node packages/client/art/sound-study/levels.mjs`. Until a take is chosen, `ability-sounds.ts` holds a stand-in, such as the take chosen for the nearest ability, and the unit is pending.
+10. **Bots, balance, changelogs and roster plan** as in section 3.
+
+## 5. A trait
+
+1. **Design:** `design.md` section 4, with its members, breakpoints and what each gives; its crest in section 9 (Gifts of Lothlórien: a Gold crest for a class, a Mithril one for an origin; none for a unique trait); its rule's term in `glossary.md` section 8. `sim-spec.md` sections 12.2 and 12.3 for what it does in fights; `game-spec.md` for anything it keeps across rounds, such as the forge's heat (section 5 for the player's field, 9.4 for when it changes), and `server-spec.md` for a field other players see.
+2. **Data:** its id, kind, breakpoints and levels in `packages/sim/src/data/traits.ts`; its crest in `data/gifts.ts`; its members in `data/units.ts`; a Ring of Power's kin in `data/items.ts` if it changes.
+3. **Sim:** counting and static bonuses in `combat/traits.ts`, the rest in `combat/combat.ts`, with a test file named after its rule; game state in `game/player.ts` and `game/game.ts`. Its crest is in the golden crests' fights without more work.
+4. **Client:** its colour in `TRAIT_COLOURS` (`packages/client/src/traits.ts`), its icon in `TRAIT_ICONS` (`icons.ts`), its tooltip's text from its data within the budget (`traitInfo`), and for an origin its faction's colour in `livery.json`. Anything the trait tracker shows beyond the count, as the forge's heat, in `traits.ts` and `play/`; marks and effects for what it does in fights (`effects.ts`, `fx.ts`, `look.ts`); event-log lines (`log.ts`).
+5. **Bots:** a bot weighs focus traits by the units it owns, so a trait whose worth depends on when it starts or where its units stand gets its play and tuning (section 3, Bots).
+6. **Balance, changelogs and roster plan** as in section 3. A trait's new members follow section 4.
+
+## 6. An item
+
+Components, combined items and Rings of Power.
+
+1. **Design:** `design.md` section 6 (Components, Combined items and their recipes, Rules), or section 9 for a Ring of Power; `sim-spec.md` section 12.4, or 12.7 for a ring; `game-spec.md` section 7.7 if it changes what a unit can hold.
+2. **Data:** its id, stats, recipe and effect in `packages/sim/src/data/items.ts`; stats and recipes in `combat/items.ts`, its effect in `combat/combat.ts`, with tests in `items.test.ts` or `rings.test.ts`.
+3. **Golden coverage:** an item that acts in fights on a golden board: `BOARDS.items` in `packages/sim/test/helpers.ts`, or `STACKED` or `RINGS_OF_POWER` in `golden.test.ts`.
+4. **Bots:** a new component's or ring's role in `itemRoles` (`data/bots.ts`, keyed by id, so the typecheck asks for it); a combined item goes where its first component does.
+5. **Client:** its tooltip from its data (`itemTip` in `packages/client/src/tips.ts`); a new component's colour in `COMPONENT_COLOURS`, a ring's in `RING_COLOURS` (`items.ts`); a mark or effect for what it does in fights.
+6. **Art:** three designs for it in `packages/client/art/items/designs/`, the pick in `art/items/picks.json`, and `pnpm items` to write `packages/client/public/items/<id>.svg` (`pnpm items --gallery` to compare the designs in `art/items/gallery.html`).
+7. **Balance and changelogs** as in section 3.
+
+## 7. A Gift of Lothlórien
+
+1. **Design:** its tier and effect in `design.md` section 9 (Gifts of Lothlórien); `game-spec.md` section 9.10 for offers, records and what it gives; `sim-spec.md` section 12.5 if it acts in fights.
+2. **Data:** its entry in `packages/sim/src/data/gifts.ts`; its play in `game/player.ts`, `game/gifts.ts` or `combat/combat.ts`, with tests (`gifts.test.ts`, `gift-offers.test.ts`, `gift-records.test.ts`). A Gift that acts in fights, and a crest, are in the golden fights without more work; their hashes move.
+3. **Bots:** a bot scores a Gift as a crest, a combat Gift or an economy Gift (`gifts` in `data/bots.ts`); one that is none of these needs its own score.
+4. **Client:** its sentences from its data (`packages/client/src/gifts.ts`), its HUD badge if it lasts, its reward arriving if it gives something at once, and its look in fights in `GIFT_FX` (`look.ts`) if it shows there (`game-spec.md` section 12, Gifts).
+5. **Balance and changelogs** as in section 3.
+
+## 8. A monster or a summon
+
+1. **Design:** a monster in `design.md` section 9 (PvE rounds), `sim-spec.md` section 7.6 and `game-spec.md` sections 9.7 and 9.8; a summon in `sim-spec.md` section 7.5 or 12.6 and with the ability or trait that summons it.
+2. **Data:** a monster in `packages/sim/src/data/monsters.ts` and the rounds it fights in, in `data/pve.ts`; a summon in `SUMMONS` (`data/units.ts`). Tests in `monsters.test.ts`; every PvE round is in the golden fights without more work.
+3. **Client:** its ability's text within the budget and its look in `ABILITY_LOOKS`, a ranged one's shot in `SHOT_LOOKS` (`look.ts`); its livery in `livery.json` (a monster its own colour, a summon its faction's).
+4. **Model:** one script, `packages/client/art/units/<id>.py`, always 1★, rigged from the start with six clips, or seven with an ability (`art/README.md`, Monsters and summons; `docs/animation-plan.md`, Workflow 3), built with `pnpm models <id>`. No portrait and no ability sound: a defeat shows the round's icon for a monster, and monsters' casts are silent.
+5. **Balance and changelogs** as in section 3 (**PvE rounds** in `CHANGELOG.md`).
