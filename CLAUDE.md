@@ -34,7 +34,7 @@ Online play (`docs/server-spec.md`), lobbies with bots in the empty seats, is in
 - `pnpm start`: build the client, then serve it and the game server on one port (`PORT`, default 8080)
 - `pnpm check`: lint, typecheck, tests and build, the same checks CI runs
 - `docker compose up -d --build`: build and run the game behind Caddy with HTTPS for `DOMAIN` (in `.env`); `docker build -t lotr-tactics .` builds the image alone (`README.md`, Deploying)
-- `pnpm balance [games] [first seed]`: play 8-bot games and print balance statistics
+- `pnpm balance [games] [first seed] [--strict] [--json <file>]`: play 8-bot games, print balance statistics and what is outside the targets in `data/balance.ts`; `--strict` exits non-zero if anything is, `--json` writes the results to a file. `.github/workflows/balance.yml` runs it nightly and keeps the reports
 - `pnpm --filter @lotr-tactics/sim versus [games] [first seed] '[json changes]'`: play bots against bots with some of `data/bots.ts`'s numbers changed, swapping seats each game, and compare their average places
 - `pnpm models [ids]`: rebuild the models' and arenas' `.glb` files from their scripts with Blender 4.5 LTS, which CI doesn't have
 - `pnpm portraits [ids]`: render the shop cards' unit portraits from the 1★ models into `packages/client/public/portraits/`, with the Playwright installed on the machine
