@@ -12,7 +12,8 @@
     "test:engines": "vitest run --config vitest.engines.config.ts",
     "balance": "tsx scripts/balance.ts",
     "versus": "tsx scripts/versus.ts",
-    "golden-trailers": "node scripts/check-golden-trailers.ts"
+    "golden-trailers": "node scripts/check-golden-trailers.ts",
+    "docs:tables": "tsx scripts/doc-tables.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
