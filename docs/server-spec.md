@@ -260,6 +260,7 @@ The play page (`game-spec.md` section 12) talks to a `Connection`. The connectio
 - **Links:**
   - `play.html#bots` starts a game against bots straight away, as Play against bots does, and takes `#bots` off the URL so that a reload rejoins the game instead of starting another. `play.html#bots&seed=7` asks for seed 7, on a server that takes chosen seeds (section 9); a seed that can't be one, such as `-1` or `7x`, is left out.
   - `play.html#lobby=CODE` opens the menu with the code filled in.
+  - While the person is in a lobby that hasn't started, the URL is that lobby's link, to share or reload. A started game puts nothing there, as when a reload rejoins one, since nobody can join it.
 - **Lobby screen:**
   - the code, large, and an icon button that copies the join link;
   - the 8 seats as cards, with names and icons for people, bots and empty seats, the lobby host (named in its card's text too), and whether each person is connected or away;
