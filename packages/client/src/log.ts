@@ -38,6 +38,25 @@ export function describe(event: CombatEvent, units: readonly UnitState[], events
         const target = flankTarget(event.unit, event.tick, units, events);
         return `${name(event.unit)} makes a flank charge to ${hexText(event.to)}${target === null ? '' : ` at ${name(target)}`}`;
       }
+      case 'displace':
+        switch (event.kind) {
+          case 'knockback': {
+            const hexes = event.path.length - 1;
+            return `${name(event.source)} knocks ${name(event.unit)} back ${hexes} ${hexes === 1 ? 'hex' : 'hexes'}`;
+          }
+          case 'throw':
+            return `${name(event.source)} throws ${name(event.unit)} to ${hexText(event.path.at(-1)!)}`;
+          case 'swap': {
+            // One line for the pair, on the caster's event, which comes first; on the ally's only if
+            // the caster had no move of its own to make.
+            const pair = (caster: boolean) =>
+              events.find((e) => e.type === 'displace' && e.kind === 'swap' && e.tick === event.tick && e.source === event.source && (e.unit === e.source) === caster);
+            if (event.unit !== event.source) return pair(true) === undefined ? `${name(event.source)} swaps places with ${name(event.unit)}` : null;
+            const ally = pair(false);
+            return ally?.type === 'displace' ? `${name(event.source)} swaps places with ${name(ally.unit)}` : `${name(event.source)} swaps places to ${hexText(event.path.at(-1)!)}`;
+          }
+        }
+        break;
       case 'attack':
         return `${name(event.unit)} ${event.ranged ? 'shoots at' : 'attacks'} ${name(event.target)}`;
       case 'dodge':
@@ -70,6 +89,10 @@ export function describe(event: CombatEvent, units: readonly UnitState[], events
             return `${target} can't be stunned ${until(event.expiresTick)}`;
           case 'untargetable':
             return `${target} is untargetable ${until(event.expiresTick)}`;
+          case 'silence':
+            return `${target} is silenced ${until(event.expiresTick)}`;
+          case 'taunt':
+            return `${target} is taunted by ${name(event.source)} ${until(event.expiresTick)}`;
           case 'slow':
             return `${target} is slowed by ${event.value}% ${until(event.expiresTick)}`;
           case 'reduce':
@@ -87,7 +110,7 @@ export function describe(event: CombatEvent, units: readonly UnitState[], events
       case 'prey':
         return `Team ${event.team}'s Nazgûl hunt ${name(event.unit)}`;
       case 'death':
-        return `${name(event.unit)} dies`;
+        return event.executedBy === null ? `${name(event.unit)} dies` : `${name(event.executedBy)} executes ${name(event.unit)}`;
       case 'end':
         return event.outcome === 'draw' ? 'The fight is a draw' : `Team ${event.outcome} wins`;
     }

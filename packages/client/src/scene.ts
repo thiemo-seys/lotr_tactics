@@ -28,7 +28,8 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DObject, CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
 import { loadArena } from './arena.js';
-import { CLIPS, fightFacing, fightPoseInto, labelLift, newPose, planningPoseInto, sinkDelay, type ClipLengths, type ClipSet, type PoseBuffer } from './animation.js';
+import { fightFacing, fightPoseInto, labelLift, newPose, planningPoseInto, sinkDelay } from './animation.js';
+import { Animator } from './animator.js';
 import { HEX_RADIUS, benchToWorld, hexToWorld, placeAtPoint, type Point } from './layout.js';
 import type { Box } from './tip-place.js';
 import { fileOf, isCaptain } from './captain-file.js';
@@ -37,7 +38,7 @@ import type { PlanningRing } from './flow.js';
 import { copyModel, firstModelsSettled, loadModels, modelShader, modelShaders, modelsLoaded, shaderSample, type BowShot, type ModelCopy, type ModelShader, type Muzzle, type Shell } from './models.js';
 import type { Progress } from './loading.js';
 import { TurnHold } from './gestures.js';
-import { Effects, shotLook, type HitState, type ScreenState, type Vec3Out } from './effects.js';
+import { Effects, shotLook, type HitState, type ScreenState, type ThrownState, type Vec3Out } from './effects.js';
 import { FxView, type FxUnits, type StarUpPieces } from './fx.js';
 import { giftManaOf, type GiftMana } from './callouts.js';
 import type { GiftRow } from './gifts.js';
@@ -402,6 +403,10 @@ export class FightScene {
   /** Where a unit, text or ring is drawn, and a unit's lunge, written afresh for each likewise. */
   private readonly at: MutablePoint = { x: 0, z: 0 };
   private readonly lunge: MutablePoint = { x: 0, z: 0 };
+  /** A thrown unit's lift and tumble (effects.ts, thrownInto), and scratch to turn it about its chest. */
+  private readonly flying: ThrownState = { lift: 0, tumble: 0, way: 0 };
+  private readonly tumbleAxis = new THREE.Vector3();
+  private readonly tumbleUp = new THREE.Vector3();
   /** What a fighting unit's label marks, written afresh for each likewise. */
   private readonly marks: LabelMarks = { prey: null, shrugs: 0, istari: 0, rohan: 0 };
   private readonly reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -1289,8 +1294,12 @@ export class FightScene {
       const view = this.units[id]!;
       const { body } = view;
       const { animator } = body;
-      // A unit with a death clip breaks into shards halfway through it, where it stands (fx.ts).
-      view.group.visible = effects.shardsShare(id, sinkDelay(animator?.lengths ?? null)) < 0;
+      // A unit with a death clip breaks into shards halfway through it, where it stands (fx.ts). An
+      // executed unit's label stays a moment longer, its bar's chunk draining (section 5, Execute).
+      const broken = effects.shardsShare(id, sinkDelay(animator?.lengths ?? null)) >= 0;
+      const executed = unit.alive ? -1 : effects.executeDrain(id);
+      view.group.visible = !broken || executed >= 0;
+      view.squash.visible = !broken;
       if (!view.group.visible) continue;
 
       const position = playback.positionInto(this.at, id);
@@ -1298,9 +1307,22 @@ export class FightScene {
       // A hit pushes it away from the source and squashes it (effects.ts).
       const hit = effects.hitInto(this.hit, id);
       this.ripples[id] = hit.ripple;
-      view.group.position.set(position.x + lunge.x + hit.x, 0, position.z + lunge.z + hit.z);
+      // A thrown unit flies the lob's arc, tumbling about its chest (section 5, Travel, Throw).
+      const thrown = effects.thrownInto(this.flying, id);
+      view.group.position.set(position.x + lunge.x + hit.x, thrown ? this.flying.lift : 0, position.z + lunge.z + hit.z);
       const squash = EFFECTS.hit.squash * hit.squash;
       view.squash.scale.set(1 + squash / 2, 1 - squash, 1 + squash / 2);
+      if (thrown) {
+        const { way, tumble } = this.flying;
+        // About the level line across its flight, so it turns head over heels the way it flies.
+        view.squash.quaternion.setFromAxisAngle(this.tumbleAxis.set(Math.cos(way), 0, -Math.sin(way)), tumble);
+        const chest = body.chest;
+        this.tumbleUp.set(0, chest, 0).applyQuaternion(view.squash.quaternion);
+        view.squash.position.set(-this.tumbleUp.x, chest - this.tumbleUp.y, -this.tumbleUp.z);
+      } else if (view.squash.position.y !== 0 || view.squash.quaternion.w !== 1) {
+        view.squash.quaternion.identity();
+        view.squash.position.set(0, 0, 0);
+      }
       // The way it goes while it steps or dashes, otherwise towards its target; with nowhere to face,
       // and once dead, the way it last faced.
       const angle = fightFacing(playback, id, unit.target, body.aim, body.bow?.line ?? 0);
@@ -1311,13 +1333,16 @@ export class FightScene {
         // A big moment's hit-stop holds its pose, then catches it up. After the fight, the clips run on.
         const pose = fightPoseInto(this.pose, playback, id, animator.lengths, effects.poseTime(id), still);
         animator.pose(pose);
+        // A thrower's boulder is hidden as a unit flies in its place.
+        animator.hide(BOULDER_BONE, effects.boulderHidden(id));
         // A winner's label rises as `victory` fades in, ahead of the weapon it raises, if it doesn't
         // clear it already, and comes down as idle fades in over it.
         labelHeight += labelLift(pose, body.labelRise);
       }
       view.label.position.y = labelHeight;
 
-      view.label.visible = unit.alive;
+      view.label.visible = unit.alive || executed >= 0;
+      if (!unit.alive && executed >= 0) view.overlay.executed(executed);
       if (unit.alive) {
         // The prey's mark in the colour of the side hunting it, as drawn.
         const marks = this.marks;
@@ -1834,80 +1859,9 @@ function modelBody(copy: ModelCopy, unitId: UnitState['unitId'], star: Star): Bo
   };
 }
 
-/**
- * A rigged copy's clips on a mixer of its own, one action per clip. Each frame the scene sets it to
- * a pose: every action's time and weight, with display time deciding both, so the mixer's own clock
- * never runs.
- */
-class Animator {
-  private readonly mixer: THREE.AnimationMixer;
-  /** In the order of CLIPS; null for a clip the model hasn't, `cast` for a fighter with no ability. */
-  private readonly actions: readonly (THREE.AnimationAction | null)[];
-  /** The pose last applied, so a paused fight doesn't pose its units again. */
-  private readonly shown = newPose();
+/** Treebeard's boulder, on a bone of its own (art/units/treebeard.py), hidden as he throws a unit instead. */
+const BOULDER_BONE = 'boulder';
 
-  constructor(
-    private readonly root: THREE.Object3D,
-    clips: ClipSet<THREE.AnimationClip>,
-    readonly lengths: ClipLengths,
-  ) {
-    this.mixer = new THREE.AnimationMixer(root);
-    this.actions = CLIPS.map((name) => {
-      const clip = clips[name];
-      if (clip === undefined) return null;
-      const action = this.mixer.clipAction(clip);
-      action.weight = 0;
-      action.play();
-      return action;
-    });
-    this.shown.weight = -1;
-  }
-
-  /** Poses it afresh next time, whatever it was last set to. */
-  reset(): void {
-    this.shown.weight = -1;
-  }
-
-  pose(pose: PoseBuffer): void {
-    const shown = this.shown;
-    if (
-      pose.clip === shown.clip &&
-      pose.time === shown.time &&
-      pose.fromClip === shown.fromClip &&
-      pose.fromTime === shown.fromTime &&
-      pose.weight === shown.weight
-    ) {
-      return;
-    }
-    shown.clip = pose.clip;
-    shown.time = pose.time;
-    shown.fromClip = pose.fromClip;
-    shown.fromTime = pose.fromTime;
-    shown.weight = pose.weight;
-    for (let i = 0; i < CLIPS.length; i++) {
-      const clip = CLIPS[i];
-      const action = this.actions[i];
-      // animation.ts never plays a clip the model hasn't (ClipLengths).
-      if (action === null || action === undefined) continue;
-      if (clip === pose.clip) {
-        action.time = pose.time;
-        action.weight = pose.weight;
-      } else if (clip === pose.fromClip) {
-        action.time = pose.fromTime;
-        action.weight = 1 - pose.weight;
-      } else {
-        action.weight = 0;
-      }
-    }
-    // With no time passing, the mixer only blends the clips at the times just set.
-    this.mixer.update(0);
-  }
-
-  dispose(): void {
-    this.mixer.stopAllAction();
-    this.mixer.uncacheRoot(this.root);
-  }
-}
 
 /**
  * Removes the views of items that are gone, then adds a view for each new item. Views are marked

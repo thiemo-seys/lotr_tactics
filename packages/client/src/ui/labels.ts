@@ -47,8 +47,14 @@ const NO_MARKS: LabelMarks = { prey: null, shrugs: 0, istari: 0, rohan: 0 };
 const STACKS = ['istari', 'rohan'] as const;
 const STACK_NAMES = { istari: 'Growing power', rohan: 'The tide of battle' } as const;
 
-const STATUSES = ['stun', 'stunImmune', 'untargetable'] as const;
-const STATUS_NAMES = { stun: 'Stunned', stunImmune: "Can't be stunned", untargetable: 'Untargetable' } as const;
+/** The statuses the label marks with an icon, in the order of the row (docs/viewer-spec.md section 4, Overlay). */
+export const STATUSES = ['stun', 'stunImmune', 'untargetable', 'silence', 'taunt'] as const;
+const STATUS_NAMES = { stun: 'Stunned', stunImmune: "Can't be stunned", untargetable: 'Untargetable', silence: 'Silenced', taunt: 'Taunted' } as const;
+
+/** Whether a unit has a status the label marks, from `combat.state`: a taunt while it names a taunter. */
+export function hasStatus(unit: UnitState, status: (typeof STATUSES)[number]): boolean {
+  return status === 'taunt' ? unit.taunter !== null : unit.statuses.has(status);
+}
 
 export class UnitLabel {
   readonly element: HTMLElement;
@@ -58,6 +64,10 @@ export class UnitLabel {
   /** The pale chunk after the bar for health just lost, which holds and drains (viewer-spec section 5, Effects). */
   private readonly drain: HTMLElement | null = null;
   private readonly manaFill: HTMLElement | null = null;
+  /** The mana bar, greyed while the unit is silenced. */
+  private readonly manaBar: HTMLElement | null = null;
+  /** For an executed unit, the health its bar showed as it died, which its chunk drains (`executed`); null until then. */
+  private executedFrom: number | null = null;
   /** The part of the mana bar a Gift gave, tinted in its tier's colour until the unit's first cast. */
   private giftTint: HTMLElement | null = null;
   private readonly statusIcons: HTMLElement[] = [];
@@ -76,7 +86,7 @@ export class UnitLabel {
   /** The star level the medallion and frame show. */
   private star: Star | null;
   /** What the DOM shows now. */
-  private shown = { health: -1, shield: -1, total: -1, mana: -1, statuses: -1, drain: -1, prey: '' as Team | '', shrugs: -1, istari: 0, rohan: 0 };
+  private shown = { health: -1, shield: -1, total: -1, mana: -1, statuses: -1, drain: -1, prey: '' as Team | '', shrugs: -1, istari: 0, rohan: 0, silenced: false };
   /** The medallion's turn and size, and its rays' opacity, size and turn, as the DOM shows them. */
   private readonly turned = { turn: 0, pop: 1, rays: 0, raysScale: 1, raysTurn: 0 };
 
@@ -102,7 +112,8 @@ export class UnitLabel {
       const bars = el('div', 'bars', this.bar);
       if (options.mana) {
         this.manaFill = el('i', 'fill');
-        bars.append(el('div', 'bar mana', this.manaFill));
+        this.manaBar = el('div', 'bar mana', this.manaFill);
+        bars.append(this.manaBar);
       }
       this.bars = bars;
       gauge.append(el('div', 'frame', bars));
@@ -225,11 +236,38 @@ export class UnitLabel {
       this.manaFill.style.width = `${(100 * unit.mana) / unit.base.maxMana}%`;
     }
     let statuses = 0;
-    for (let i = 0; i < STATUSES.length; i++) if (unit.statuses.has(STATUSES[i]!)) statuses |= 1 << i;
+    for (let i = 0; i < STATUSES.length; i++) if (hasStatus(unit, STATUSES[i]!)) statuses |= 1 << i;
     if (statuses !== shown.statuses) {
       shown.statuses = statuses;
       for (let i = 0; i < STATUSES.length; i++) this.statusIcons[i]!.hidden = (statuses & (1 << i)) === 0;
+      // A silenced unit's mana bar is greyed, so a full bar that doesn't cast reads at a glance.
+      const silenced = unit.statuses.has('silence');
+      if (silenced !== shown.silenced) {
+        shown.silenced = silenced;
+        this.manaBar?.classList.toggle('silenced', silenced);
+      }
     }
+  }
+
+  /**
+   * An executed unit's bar (docs/viewer-spec.md section 5, Execute): empty at once, with the chunk
+   * for the health it showed as it died, `share` of it left as it holds and drains.
+   */
+  executed(share: number): void {
+    if (this.bar === null) return;
+    const shown = this.shown;
+    if (this.executedFrom === null) {
+      this.executedFrom = Math.max(0, shown.health);
+      shown.health = 0;
+      shown.shield = 0;
+      this.health!.style.width = '0%';
+      this.shield!.style.width = '0%';
+    }
+    const total = Math.max(1, shown.total);
+    const chunk = Math.round((1000 * this.executedFrom * share) / total) / 10;
+    if (chunk === shown.drain) return;
+    shown.drain = chunk;
+    this.drain!.style.width = `${Math.max(0, chunk)}%`;
   }
 
   /** Shows the prey's mark, a Hobbit's pips and the stacks' counts, writing only what has changed. */

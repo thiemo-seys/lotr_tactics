@@ -89,6 +89,10 @@ export const ICONS = {
   stun: '<path d="M10.7 12A1.3 1.3 0 0 1 13.3 12 2.6 2.6 0 0 1 8.1 12 3.9 3.9 0 0 1 15.9 12 5.2 5.2 0 0 1 5.5 12" transform="translate(1.3 .6)"/><path class="s" d="M19.5 2.4Q19.9 4.1 21.6 4.5Q19.9 4.9 19.5 6.6Q19.1 4.9 17.4 4.5Q19.1 4.1 19.5 2.4z"/>',
   'stun-immune': `<path class="f" d="${SHIELD}"/><path d="M8.8 12.2l2.3 2.3 4.3-4.6"/>`,
   untargetable: `<path d="${EYE}"/><circle cx="12" cy="12" r="2.8"/><path d="M4 20.5L20 3.5"/>`,
+  // A seal across the ability's star: it can't cast.
+  silence: '<path class="f" d="M12 3.5l1.7 5.3 5.3-1.4-3.6 4.1 3.6 4.1-5.3-1.4-1.7 5.3-1.7-5.3-5.3 1.4 3.6-4.1-3.6-4.1 5.3 1.4z"/><path d="M4 20L20 4"/>',
+  // Drawn in: arrows closing on a mark at the middle.
+  taunt: '<circle class="s" cx="12" cy="12" r="2.2"/><path d="M3.5 3.5l5 5M8.5 4.5v4h-4M20.5 3.5l-5 5M15.5 4.5v4h4M12 21v-6M9.5 17.5l2.5-2.5 2.5 2.5"/>',
   // Origins
   hobbit: '<path d="M2.5 20.5h19"/><circle class="f" cx="12" cy="12.5" r="8"/><path d="M12 4.5v16M7.5 6.3v13.5M16.5 6.3v13.5"/><circle class="s" cx="12" cy="12.8" r="1.5"/>',
   elf: '<path class="f" d="M12 21.5c-4.8-2.8-6.8-7.3-5.4-11.6C7.9 6 12 2.5 12 2.5s4.1 3.5 5.4 7.4c1.4 4.3-.6 8.8-5.4 11.6z"/><path d="M12 21.5v-14M12 12.5l-2.6-2.2M12 16l2.8-2.4"/>',
@@ -151,7 +155,7 @@ export const GIFT_TIER_ICONS: Readonly<Record<GiftTier, IconName>> = {
 export const ROUND_ICONS: Readonly<Record<RoundType, IconName>> = { council: 'council', pvp: 'pvp', pve: 'pve' };
 
 /** The statuses a unit's label shows, in order. */
-export const STATUS_ICONS = { stun: 'stun', stunImmune: 'stun-immune', untargetable: 'untargetable' } as const satisfies Record<string, IconName>;
+export const STATUS_ICONS = { stun: 'stun', stunImmune: 'stun-immune', untargetable: 'untargetable', silence: 'silence', taunt: 'taunt' } as const satisfies Record<string, IconName>;
 
 /** An icon as SVG markup, hidden from screen readers: the text next to it says what it means. */
 export function iconSvg(name: IconName): string {

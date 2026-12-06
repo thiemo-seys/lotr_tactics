@@ -147,7 +147,7 @@ describe('what is drawn', () => {
     }
     expect(p.position(0, 175)).toEqual(to);
     expect(p.position(0, 185)).toEqual(to);
-    expect(p.history(0).steps).toEqual([{ tick: 160, endTick: 175, dash: true, from, to }]);
+    expect(p.history(0).steps).toEqual([{ tick: 160, endTick: 175, dash: true, displace: null, from, via: [], to }]);
   });
 
   it('never sets off a dash whose unit dies before departTick, and keeps one whose unit dies after', () => {

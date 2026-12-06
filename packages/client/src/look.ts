@@ -3,6 +3,7 @@
 // and vignette laid over each frame (post.ts). No Three.js and no DOM, so it can be tested.
 
 import { BOARD_COLS, BOARD_HEXES, BOARD_ROWS, PLAYER, TEAM_ROWS, toOffset } from '@lotr-tactics/sim';
+import { CONTROL_LOOKS } from './control-looks.js';
 import { HEX_RADIUS, benchToWorld, hexToWorld } from './layout.js';
 
 /** A point or direction in the scene, as x, y and z. */
@@ -590,11 +591,6 @@ export const EFFECTS = {
    */
   prey: { grow: 0.25, pulse: 0.8, size: 1.1, ping: 1.4, strength: 1, fill: 0.45 },
   /**
-   * A Hobbit shrugging off a stun (section 5, Shrugs): a brief gold flare at its head, where the
-   * stun's stars would have circled, `size` across, over `seconds`, with `count` motes thrown out.
-   */
-  shrug: { colour: 0xffe08a, seconds: 0.3, size: 1.1, count: 6, speed: 2.4 },
-  /**
    * The Captain's file in planning (section 5, The Captain's file): its hexes lit faintly in this
    * colour, a pale steel blue apart from the drop marker's gold and red, `fill` and `edge` strong.
    */
@@ -611,6 +607,7 @@ export const EFFECTS = {
   shards: { count: 16, seconds: 0.7, size: [0.06, 0.14], speed: [1.5, 3.5], gravity: 10 },
   /** Dust thrown up behind a charge, a puff every `every` seconds of it. */
   dust: { colour: 0x8a7660, every: 0.1, seconds: 0.8, size: 0.2 },
+  ...CONTROL_LOOKS,
 } as const;
 
 /**

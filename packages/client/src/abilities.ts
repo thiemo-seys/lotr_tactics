@@ -238,7 +238,7 @@ function partOf(effect: Effect, self: boolean, units: Units, caster: Caster): Pa
     case 'swap':
       return { verb: ['swaps places with', 'swapping places with'], words: () => units.get() };
     case 'throw':
-      return { verb: ['throws', 'throwing'], words: () => `${units.get()} onto the biggest group of enemies` };
+      return { verb: ['throws', 'throwing'], words: () => `${units.get()} onto the largest enemy group (a boulder if Large)` };
     case 'execute':
       return { verb: ['executes', 'executing'], words: () => `${units.get()} if left below ${effect.belowPct}% Health` };
     case 'buff':
@@ -291,7 +291,7 @@ function selectorText(select: Selector, caster: Caster): { readonly text: string
       const around = select.around;
       if (around.kind === 'bestClusterHex') return many(`the biggest group of enemies (${select.radius}-hex radius)`);
       if (around.kind === 'throwLanding') {
-        return many(select.radius === 1 ? 'the thrown enemy and enemies next to it' : `enemies within ${hexes(select.radius)} of where it lands`);
+        return many(select.radius === 1 ? 'it and enemies beside it' : `enemies within ${hexes(select.radius)} of where it lands`);
       }
       if (around.kind === 'self') return many(`enemies within ${hexes(select.radius)}`);
       const unit = unitText(around);
