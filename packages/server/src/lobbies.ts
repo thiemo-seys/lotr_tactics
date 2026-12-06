@@ -57,13 +57,18 @@ export class Lobbies {
    */
   receive(client: Client, text: string): void {
     const message = parseClientMessage(text);
+    // The lobby as the message came, since handling `leave` takes the connection out of it.
+    const before = this.places.get(client)?.lobby ?? null;
     let reason: string | null;
     try {
       reason = message === null ? "That message isn't understood." : this.handle(client, message);
     } catch (error) {
-      const lobby = this.places.get(client)?.lobby ?? null;
-      this.fail(lobby, error, `message:${message?.type ?? 'unknown'}`);
+      // A lobby the message made, or the one it came in.
+      const lobby = this.places.get(client)?.lobby ?? before;
+      const told = this.fail(lobby, error, `message:${message?.type ?? 'unknown'}`);
       if (lobby === null) client.send({ type: 'refused', request: message?.type ?? 'unknown', reason: SERVER_ERROR });
+      // A person who was leaving is no longer a member, so closing the lobby didn't tell them.
+      else if (!told.includes(client)) client.send({ type: 'left', reason: BROKEN_GAME });
       return;
     }
     if (reason === null) return;
@@ -196,9 +201,9 @@ export class Lobbies {
 
   /**
    * Something threw: logs it, with a report on the lobby's game if there is one, and closes the
-   * lobby, whose game can't be trusted to go on.
+   * lobby, whose game can't be trusted to go on. Returns the connections that closing it told.
    */
-  private fail(lobby: Lobby | null, error: unknown, where: string): void {
+  private fail(lobby: Lobby | null, error: unknown, where: string): Client[] {
     let report: GameReport | null = null;
     try {
       report = lobby?.report(this.version, error) ?? null;
@@ -206,9 +211,11 @@ export class Lobbies {
       this.log({ level: 'error', event: 'report-failed', lobby: lobby?.code ?? null, error: errorInfo(reportError) });
     }
     this.log({ level: 'error', event: 'error', where, lobby: lobby?.code ?? null, error: errorInfo(error), report });
-    if (lobby === null || !this.lobbies.has(lobby.code)) return;
-    for (const client of lobby.close(BROKEN_GAME)) this.places.delete(client);
+    if (lobby === null || !this.lobbies.has(lobby.code)) return [];
+    const told = lobby.close(BROKEN_GAME);
+    for (const client of told) this.places.delete(client);
     this.remove(lobby, 'error');
+    return told;
   }
 
   private remove(lobby: Lobby, reason: 'over' | 'empty' | 'idle' | 'error'): void {
