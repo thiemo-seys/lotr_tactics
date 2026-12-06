@@ -231,6 +231,19 @@ copyFight.addEventListener('click', () => {
     copiedFight = setTimeout(() => setText(copyFight.querySelector('.label')!, 'Copy fight link'), 2000);
   }, byHand);
 });
+// The About panel, in place of the menu: that the game is an unofficial fan project, and its source,
+// licence and credits (game-spec section 12, About).
+const about = element('about');
+const aboutButton = element('about-open');
+let aboutOpen = false;
+function openAbout(open: boolean): void {
+  aboutOpen = open;
+  show(about, open);
+  show(menu, !open);
+  (open ? element('about-close') : aboutButton).focus();
+}
+aboutButton.addEventListener('click', () => openAbout(true));
+element('about-close').addEventListener('click', () => openAbout(false));
 element('copy-link').addEventListener('click', () => {
   if (flow.lobby === null) return;
   const link = `${location.origin}${location.pathname}#lobby=${flow.lobby.code}`;
@@ -255,6 +268,10 @@ speedButton.addEventListener('click', () => {
 skipButton.addEventListener('click', () => flow.skip(performance.now()));
 window.addEventListener('keydown', (event) => {
   if (event.target instanceof HTMLInputElement || loading) return;
+  if (event.key === 'Escape' && aboutOpen) {
+    openAbout(false);
+    return;
+  }
   // Escape goes back to the person's own board from another player's.
   if (event.key === 'Escape' && flow.viewed() !== null) {
     flow.viewBoard(null);
@@ -380,7 +397,10 @@ function render(now: number): void {
   const planning = step.kind === 'planning';
   // Another player's board, when the person is looking at one instead of their own.
   const viewed = inGame ? flow.viewed() : null;
-  show(menu, step.kind === 'menu');
+  // Leaving the menu shuts the About panel, so the menu is there on coming back.
+  if (step.kind !== 'menu') aboutOpen = false;
+  show(menu, step.kind === 'menu' && !aboutOpen);
+  show(about, step.kind === 'menu' && aboutOpen);
   // A game against bots is started as soon as its lobby is made, so its lobby isn't shown.
   show(lobbyPanel, step.kind === 'lobby' && !botsGame);
   show(backdrop, step.kind === 'menu' || step.kind === 'lobby');
