@@ -1,7 +1,6 @@
-// How items look and read in the client (docs/game-spec.md section 12, docs/viewer-spec.md
-// section 4): colours for each item and Ring of Power, and what each item is and does, built from
-// the item data, so the numbers shown are always the sim's. No Three.js or DOM, so it can be
-// tested.
+// How items read in the client (docs/game-spec.md section 12, docs/viewer-spec.md section 4): what
+// each item is and does, built from the item data, so the numbers shown are always the sim's. No
+// Three.js or DOM, so it can be tested.
 
 import {
   ITEMS,
@@ -9,7 +8,6 @@ import {
   addItem,
   combine,
   isComponent,
-  isRingOfPower,
   itemStats,
   type BuffStat,
   type ComponentId,
@@ -18,26 +16,7 @@ import {
   type ItemStats,
   type RingFamily,
   type RingOfPowerDef,
-  type RingOfPowerId,
 } from '@lotr-tactics/sim';
-
-export const COMPONENT_COLOURS: Readonly<Record<ComponentId, string>> = {
-  blade: '#dc2626',
-  bow: '#d97706',
-  mail: '#64748b',
-  cloak: '#9333ea',
-  lembas: '#16a34a',
-  staff: '#2563eb',
-};
-
-/** A Ring of Power's gold, then its stone or its maker's colour. */
-export const RING_COLOURS: Readonly<Record<RingOfPowerId, readonly [string, string]>> = {
-  narya: ['#eab308', '#dc2626'],
-  nenya: ['#eab308', '#e5e7eb'],
-  vilya: ['#eab308', '#2563eb'],
-  'ring-of-the-seven': ['#eab308', '#92400e'],
-  'ring-of-the-nine': ['#eab308', '#111827'],
-};
 
 /**
  * The item a dragged item would make (section 7.7 of docs/design.md): with another component in
@@ -50,14 +29,6 @@ export function combinesInto(item: ItemId, onto: ItemId | readonly ItemId[]): It
   const after = addItem(onto, item);
   const lone = onto.findIndex(isComponent);
   return after === null || lone < 0 ? null : after[lone]!;
-}
-
-/** A component's colour twice, a combined item's two components' colours, or a Ring of Power's gold and stone. */
-export function itemColours(id: ItemId): readonly [string, string] {
-  if (isRingOfPower(id)) return RING_COLOURS[id];
-  const recipe = ITEMS[id].recipe;
-  const [a, b] = recipe ?? [id as ComponentId, id as ComponentId];
-  return [COMPONENT_COLOURS[a], COMPONENT_COLOURS[b]];
 }
 
 /** Stats in the order they are listed, with their names and whether they are percents. */

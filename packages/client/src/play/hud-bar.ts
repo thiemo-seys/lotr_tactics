@@ -6,7 +6,7 @@
 
 import { GIFTS, RING, roundType } from '@lotr-tactics/sim';
 import type { PlayFlow } from '../flow.js';
-import { healthLines, hudStats, incomeView, nextLevelLine, plural, ringStatus, shopOddsView, stageTrack, timerView, type HudStats, type StageNode } from '../hud.js';
+import { ROUND_NAMES, healthLines, hudStats, incomeView, nextLevelLine, plural, ringStatus, shopOddsView, stageTrack, timerView, type HudStats, type StageNode } from '../hud.js';
 import { ROUND_ICONS } from '../icons.js';
 import { giftBadges, type BadgedPiece } from '../gifts.js';
 import { actionTip, giftBadgeTip, goldTip, ringTip, streakTip, textTip } from '../tips.js';
@@ -14,7 +14,6 @@ import { el, icon, rebuild, setText, show, toggle } from '../ui/dom.js';
 import { dropdown } from '../ui/dropdown.js';
 import { setTip } from '../ui/tooltip.js';
 
-const ROUND_NAMES = { council: 'Council of Elrond', pvp: 'PvP', pve: 'PvE' } as const;
 /** The round type at the end of the tracker, and what the banner under the round on screen calls it. */
 const ROUND_SHORT = { council: 'Council', pvp: 'PvP', pve: 'PvE' } as const;
 const ROUND_BANNERS = { council: 'Council of Elrond', pvp: 'Player fight', pve: 'Monster fight' } as const;
