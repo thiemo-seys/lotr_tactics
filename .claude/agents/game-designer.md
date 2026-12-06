@@ -19,6 +19,13 @@ You design the game: what units, traits, items and other systems do, and why. Th
 - **Mechanics independent of names** (`design.md` section 14): a rule should still work if its name were swapped.
 - **Build from what exists.** Write abilities with the selectors and effects in `sim-spec.md` section 10.3 where you can. If something needs a new building block, say so plainly: it costs engine work.
 - **Readable in play.** A player should understand an effect from one line of text in the client.
+- **Keep to the complexity budget** (`docs/content-checklist.md` section 2), and say in your report how the content fits it:
+  - a unit brings at most one new mechanic (a building block, status, passive or rule the sim doesn't have yet), and a passive counts as its one;
+  - its ability has at most 2 ability steps and 3 effects, a dash included, and its text, as the unit card shows it with each number at all three star levels ("270/405/608"), is at most 130 characters in at most 2 sentences, so the card fits a phone's screen; write the line and count it;
+  - a unit has at most 3 traits;
+  - a trait has at most 3 breakpoints (classes 2/4/6), at least one member beyond its top breakpoint, one rule with at most one new mechanic, and tooltip text no longer than today's longest (its rule 36 words, the sentence its levels share 22, each breakpoint's numbers 7);
+  - an item or a Gift brings at most one new mechanic, and a combined item at most one effect.
+  Going over is a big call for the user (below), not a default.
 - **Placeholder numbers.** Choose numbers by comparing with similar content: the same cost tier, trait breakpoints, other items. Say what you compared with, and mark them *(placeholder)*. Tuning is the balance analyst's job.
 - **Seeded randomness.** Any random choice you add uses the game's seeded generators. Say which choices are random so the spec can name the stream (`game-spec.md` section 4).
 
@@ -34,6 +41,7 @@ Follow the pattern of earlier design changes, such as the Gifts of Lothlórien, 
    - `viewer-spec.md` or `game-spec.md` section 12: what the client shows.
 3. **`docs/glossary.md`:** an entry for each new term, and use existing terms as it defines them. Don't give a word a second meaning; pick another word instead.
 4. **`CLAUDE.md`:** the Status section, which lists what is designed and what is built.
+5. **`docs/content-checklist.md`:** for new content, the design entry its kind's list asks for (section 3, Design, and the list for its kind), so the agents after you know what is left to build.
 
 Don't write code.
 

@@ -326,7 +326,7 @@ Everything the plan needs from the sim, one line each. None of it draws from the
 
 ## Art and client cost
 
-**New models: 9**, each with its 1★ model rigged with seven clips, a 2★ gear model and a 3★ book model, as the other 36 have (`animation-plan.md`), and a portrait (`pnpm portraits`).
+**New models: 9**, each with its 1★ model rigged with seven clips, a 2★ gear model and a 3★ book model, as the other 36 have (`animation-plan.md`), a portrait (`pnpm portraits`), a livery and an ability sound chosen in the ability-sound study (`content-checklist.md`, section 4).
 
 | Unit | Rig | What it looks like |
 |---|---|---|
@@ -409,7 +409,7 @@ Shelob is the costliest: a new rig kind and clips (the Watcher's `'large-creatur
 
 ## Slices, in order
 
-Each slice is a working game: `pnpm check` passes, the docs match, and a balance run shows nothing broken. The flow for each is the usual one (`CLAUDE.md`, Agents): the design-keeper moves the slice into `design.md` and the specs, then tests from the spec, the sim, the client and the art, then the determinism auditor, a play-test and a balance run.
+Each slice is a working game: `pnpm check` passes, the docs match, and a balance run shows nothing broken. Each unit, trait, item, Gift and monster a slice adds or changes meets its list in `content-checklist.md` and keeps to its complexity budget, and the slice is ticked in Status only then; a piece it leaves for later, such as a 3★ model, is listed in `packages/client/test/pending.ts` with the slice that will close it. The flow for each is the usual one (`CLAUDE.md`, Agents): the design-keeper moves the slice into `design.md` and the specs, then tests from the spec, the sim, the client and the art, then the determinism auditor, a play-test and a balance run.
 
 ### Slice A1: rules and stats for the existing 36
 
