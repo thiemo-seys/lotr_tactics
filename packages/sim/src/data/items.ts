@@ -3,6 +3,7 @@
 // balancing. Percentages are whole numbers and durations are in seconds.
 
 import type { OriginId } from './traits.js';
+import { ITEM_NAMES } from './names.js';
 import type { BuffStat } from './units.js';
 
 export const COMPONENTS = ['blade', 'bow', 'mail', 'cloak', 'lembas', 'staff'] as const;
@@ -145,52 +146,52 @@ const ELVEN_KIN = { origins: ['elf', 'istari'], pct: 150 } as const;
 const ring = (name: string, effect: ItemEffect, ringOfPower: RingOfPowerDef): ItemDef => ({ name, recipe: null, stats: {}, effect, ringOfPower });
 
 export const ITEMS: { readonly [K in ItemId]: ItemDef } = {
-  blade: component('Blade', { attackDamagePct: 15 }),
-  bow: component('Bow', { attackSpeedPct: 15 }),
-  mail: component('Mail', { armor: 20 }),
-  cloak: component('Cloak', { magicResist: 20 }),
-  lembas: component('Lembas', { health: 150 }),
-  staff: component('Staff', { abilityPower: 15 }),
+  blade: component(ITEM_NAMES.blade, { attackDamagePct: 15 }),
+  bow: component(ITEM_NAMES.bow, { attackSpeedPct: 15 }),
+  mail: component(ITEM_NAMES.mail, { armor: 20 }),
+  cloak: component(ITEM_NAMES.cloak, { magicResist: 20 }),
+  lembas: component(ITEM_NAMES.lembas, { health: 150 }),
+  staff: component(ITEM_NAMES.staff, { abilityPower: 15 }),
 
-  anduril: combined('Andúril', ['blade', 'blade'], { kind: 'buffOnKill', stat: 'attackDamagePct', amount: 15 }),
-  'black-arrow': combined('Black Arrow', ['blade', 'bow'], { kind: 'ampVsHealthier', pct: 30 }),
-  orcrist: combined('Orcrist', ['blade', 'mail'], {
+  anduril: combined(ITEM_NAMES.anduril, ['blade', 'blade'], { kind: 'buffOnKill', stat: 'attackDamagePct', amount: 15 }),
+  'black-arrow': combined(ITEM_NAMES['black-arrow'], ['blade', 'bow'], { kind: 'ampVsHealthier', pct: 30 }),
+  orcrist: combined(ITEM_NAMES.orcrist, ['blade', 'mail'], {
     kind: 'lowHealth',
     belowPct: 50,
     untargetableSeconds: 1,
     buff: { stat: 'attackSpeedPct', amount: 40 },
   }),
-  sting: combined('Sting', ['blade', 'cloak'], { kind: 'abilityCrit' }, { critChancePct: 25 }),
-  herugrim: combined('Herugrim', ['blade', 'lembas'], {
+  sting: combined(ITEM_NAMES.sting, ['blade', 'cloak'], { kind: 'abilityCrit' }, { critChancePct: 25 }),
+  herugrim: combined(ITEM_NAMES.herugrim, ['blade', 'lembas'], {
     kind: 'lowHealth',
     belowPct: 50,
     shield: { maxHealthPct: 30, seconds: 5 },
     buff: { stat: 'attackDamagePct', amount: 30 },
   }),
-  glamdring: combined('Glamdring', ['blade', 'staff'], { kind: 'healOnDamage', pct: 20 }),
-  'galadhrim-bow': combined('Bow of the Galadhrim', ['bow', 'bow'], { kind: 'extraAttack', damagePct: 50 }),
-  grond: combined('Grond', ['bow', 'mail'], { kind: 'stackOnAttack', stat: 'attackSpeedPct', amount: 5, maxStacks: 20 }),
-  miruvor: combined('Miruvor', ['bow', 'cloak'], { kind: 'startStunImmune', seconds: 15 }),
-  'kings-banner': combined("King's Banner", ['bow', 'lembas'], { kind: 'startBuff', stat: 'attackSpeedPct', amount: 20 }),
-  palantir: combined('Palantír', ['bow', 'staff'], { kind: 'manaOnAttack', amount: 5 }),
-  oakenshield: combined('Oakenshield', ['mail', 'mail'], { kind: 'reflect', pct: 30 }),
-  'mithril-shirt': combined('Mithril Shirt', ['mail', 'cloak'], { kind: 'damageReduction', pct: 15, critImmune: true }),
-  'dragon-helm': combined('Dragon-helm', ['mail', 'lembas'], { kind: 'burn', maxHealthPct: 2 }),
-  'star-of-elendil': combined('Star of Elendil', ['mail', 'staff'], { kind: 'startShield', amount: 300, seconds: 8 }),
-  'elven-cloak': combined('Elven Cloak', ['cloak', 'cloak'], { kind: 'regen', maxHealthPct: 2 }),
-  'elven-rope': combined('Elven Rope', ['cloak', 'lembas'], { kind: 'startStun', seconds: 3 }),
-  phial: combined('Phial of Galadriel', ['cloak', 'staff'], { kind: 'magicResistAura', pct: 30, radius: 2 }),
-  'ent-draught': combined('Ent-draught', ['lembas', 'lembas'], null, { health: 300 }),
-  athelas: combined('Athelas', ['lembas', 'staff'], { kind: 'healOnCast', amount: 200 }),
-  'wizards-staff': combined("Wizard's Staff", ['staff', 'staff'], null, { abilityPower: 40 }),
+  glamdring: combined(ITEM_NAMES.glamdring, ['blade', 'staff'], { kind: 'healOnDamage', pct: 20 }),
+  'galadhrim-bow': combined(ITEM_NAMES['galadhrim-bow'], ['bow', 'bow'], { kind: 'extraAttack', damagePct: 50 }),
+  grond: combined(ITEM_NAMES.grond, ['bow', 'mail'], { kind: 'stackOnAttack', stat: 'attackSpeedPct', amount: 5, maxStacks: 20 }),
+  miruvor: combined(ITEM_NAMES.miruvor, ['bow', 'cloak'], { kind: 'startStunImmune', seconds: 15 }),
+  'kings-banner': combined(ITEM_NAMES['kings-banner'], ['bow', 'lembas'], { kind: 'startBuff', stat: 'attackSpeedPct', amount: 20 }),
+  palantir: combined(ITEM_NAMES.palantir, ['bow', 'staff'], { kind: 'manaOnAttack', amount: 5 }),
+  oakenshield: combined(ITEM_NAMES.oakenshield, ['mail', 'mail'], { kind: 'reflect', pct: 30 }),
+  'mithril-shirt': combined(ITEM_NAMES['mithril-shirt'], ['mail', 'cloak'], { kind: 'damageReduction', pct: 15, critImmune: true }),
+  'dragon-helm': combined(ITEM_NAMES['dragon-helm'], ['mail', 'lembas'], { kind: 'burn', maxHealthPct: 2 }),
+  'star-of-elendil': combined(ITEM_NAMES['star-of-elendil'], ['mail', 'staff'], { kind: 'startShield', amount: 300, seconds: 8 }),
+  'elven-cloak': combined(ITEM_NAMES['elven-cloak'], ['cloak', 'cloak'], { kind: 'regen', maxHealthPct: 2 }),
+  'elven-rope': combined(ITEM_NAMES['elven-rope'], ['cloak', 'lembas'], { kind: 'startStun', seconds: 3 }),
+  phial: combined(ITEM_NAMES.phial, ['cloak', 'staff'], { kind: 'magicResistAura', pct: 30, radius: 2 }),
+  'ent-draught': combined(ITEM_NAMES['ent-draught'], ['lembas', 'lembas'], null, { health: 300 }),
+  athelas: combined(ITEM_NAMES.athelas, ['lembas', 'staff'], { kind: 'healOnCast', amount: 200 }),
+  'wizards-staff': combined(ITEM_NAMES['wizards-staff'], ['staff', 'staff'], null, { abilityPower: 40 }),
 
-  narya: ring('Narya', { kind: 'attackSpeedAura', pct: 20, radius: 2 }, { family: 'three', copies: 1, kin: ELVEN_KIN }),
-  nenya: ring('Nenya', { kind: 'shieldPulse', amount: 120, radius: 2, seconds: 6, everySeconds: 6 }, { family: 'three', copies: 1, kin: ELVEN_KIN }),
-  vilya: ring('Vilya', { kind: 'healPulse', amount: 80, everySeconds: 2 }, { family: 'three', copies: 1, kin: ELVEN_KIN }),
-  'ring-of-the-seven': ring('Ring of the Seven', { kind: 'goldPerRound', gold: 1 }, {
+  narya: ring(ITEM_NAMES.narya, { kind: 'attackSpeedAura', pct: 20, radius: 2 }, { family: 'three', copies: 1, kin: ELVEN_KIN }),
+  nenya: ring(ITEM_NAMES.nenya, { kind: 'shieldPulse', amount: 120, radius: 2, seconds: 6, everySeconds: 6 }, { family: 'three', copies: 1, kin: ELVEN_KIN }),
+  vilya: ring(ITEM_NAMES.vilya, { kind: 'healPulse', amount: 80, everySeconds: 2 }, { family: 'three', copies: 1, kin: ELVEN_KIN }),
+  'ring-of-the-seven': ring(ITEM_NAMES['ring-of-the-seven'], { kind: 'goldPerRound', gold: 1 }, {
     family: 'seven',
     copies: 7,
     kin: { origins: ['dwarf'], pct: 200 },
   }),
-  'ring-of-the-nine': ring('Ring of the Nine', { kind: 'nazgul', damagePctPerCorruption: 5 }, { family: 'nine', copies: 9 }),
+  'ring-of-the-nine': ring(ITEM_NAMES['ring-of-the-nine'], { kind: 'nazgul', damagePctPerCorruption: 5 }, { family: 'nine', copies: 9 }),
 };

@@ -83,6 +83,7 @@ packages/sim/
       items.ts        item components, combined items and their numbers
       gifts.ts        Gifts of Lothlórien and their numbers
       ring.ts         the One Ring's numbers
+      names.ts        the display names of units, abilities, summons, monsters, traits, items and Gifts, which the files above read (`docs/ip-swap.md`)
     combat/
       combat.ts       createCombat / step / result
       order.ts        action slots and which team goes first each tick (section 6.3)
