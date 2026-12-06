@@ -24,6 +24,9 @@ export const AIM_YAWS: Readonly<Record<string, number>> = {
   lurtz: 66,
   'lurtz-2': 66,
   'lurtz-3': 66,
+  ugluk: 60,
+  'ugluk-2': 60,
+  'ugluk-3': 60,
 };
 
 /**

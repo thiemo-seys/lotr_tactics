@@ -1,4 +1,4 @@
-"""Uglúk, captain of the Uruk-hai of Isengard: an Orc Guardian, in the Faceted style
+"""Uglúk, captain of the Uruk-hai of Isengard: an Orc Archer and Captain, in the Faceted style
 (docs/viewer-spec.md section 4).
 
 Of Gorbag's family (gorbag.py), which sets the Orcs' look: the heavy, jutting jaw with tusks, the
@@ -11,35 +11,41 @@ shoulder blades and a lock from each temple over the front of his shoulders, and
 Saruman is painted across his face in white, as on Lurtz's (lurtz.py): the palm over his nose and
 mouth, the fingers spread up over his eyes and brow to his hairline. He is armoured in studded
 leather, a brown cuirass set with studs across his chest and broad pauldrons of two lames, over a
-skirt of mail, with iron bracers, greaves and knee-cops. He is a Guardian: a tall, curved shield held
-forward on his left arm, bearing the White Hand, and a heavy cleaver held upright in his right fist,
-its broad blade widening to a clipped end, its back thick and its edge out to his right.
+skirt of mail, with iron bracers, greaves and knee-cops. He is an Archer and a Captain: he draws the
+yew bow of the Uruk-hai, "the great bows of yew" the Orcs of Isengard bore (The Two Towers, III 3),
+shorter and lighter than Lurtz's black war-bow and pale where it is black, to his jaw, a black arrow
+on the string, and a quiver of them hangs at his right hip.
 
-The team colour is the shield's face round the White Hand, and his tabard, the livery of Isengard:
-a ragged panel hanging from his belt before him and one behind, nearly to the knees. From behind, his
-mane, his pointed ears, the studded pauldrons, the cleaver and the back of the shield show round and
-above it.
+The team colour is his tabard, the livery of Isengard: a ragged panel hanging from his belt before
+him and one behind, nearly to the knees. From behind, his mane, his pointed ears, the studded
+pauldrons and the bow show round and above it.
 
 He is rigged as Gorbag, the Orcs' reference (gorbag.py, ../rig.py), with the Orcs' run, but an
-Uruk's: upright where they stoop, so the same stride carries him taller, his shield held up before
-him as he runs. He slashes with the cleaver; his cast (Bred for war) braces him low behind his
-shield, thrust up before his face, the cleaver cocked to strike past it. Stunned, he sways and his
-guard drops; falling, he lays his shield down before him as he kneels. His idle and victory are his
-own (../character/ugluk.py; ../README.md, Idle and victory). His mane rides his head above his nape
-and his spine below it, so it falls from his head onto his back as he turns. His legs bend at the
-knee, where the thigh and the greave already overlap; his body at the belt, where his cuirass now
-starts inside it; and the tabard hangs from the belt on his hips; so the rig costs no triangles.
+Uruk's: upright where they stoop, so the same stride carries him taller. He is an archer at the
+draw (../README.md, An archer at the draw), as Lurtz is: his body turns into the draw (posed()), his
+head turns on his neck to look down the arrow, and the middle of the string and the nocked arrow
+follow bones of their own, so he stands and runs with the bow drawn. His shot snaps the string
+straight, flies his hand back past his ear and fetches a fresh arrow from the quiver at his hip
+(quiver 'hip', as Haldir's), the loosed one put away in it. His cast (Bred for war) is a rallying
+shout: he lets the string down, flings the bow up high and his fist after it, his head thrown back
+as he bellows to his Uruks, and draws again. Stunned, he lets the string down and keeps the arrow in
+his fingers, his bow hanging by his hip; falling, he drops bow and arrow together. His idle and
+victory are his own (../character/ugluk.py; ../README.md, Idle and victory). His mane rides his head
+above his nape and his spine below it, so it falls from his head onto his back as he turns. His legs
+bend at the knee, where the thigh and the greave already overlap; his body at the belt, where his
+cuirass starts inside it; and the tabard hangs from the belt on his hips; so the rig costs no
+triangles.
 
 His fittings use `trim`, which the client colours iron, silver or gold by star level
-(docs/viewer-spec.md section 4, "Star levels"): the binding round the shield's rim, the cleaver's
-guard and pommel, the belt buckle, the rivets on his pauldrons, three on each, and the five studs
-across his chest. The White Hand stays white, on his face and his shield: it is a device, not a
-fitting. His 2★ model is ugluk-2.py, which imports this script and builds him with its war-horn hung
-at his right hip from a baldric (build()), and his 3★ model ugluk-3.py.
+(docs/viewer-spec.md section 4, "Star levels"): the ferrules either side of the bow's grip, the
+quiver's mouth, the belt buckle, the rivets on his pauldrons, three on each, and the five studs
+across his chest. The White Hand stays white, on his face: it is a device, not a fitting. His 2★
+model is ugluk-2.py, which imports this script and builds him with its war-horn hung at his left hip
+from a baldric (build()), and his 3★ model ugluk-3.py, which builds him in his captain's helm.
 
     blender --background --factory-startup --python-exit-code 1 --python ugluk.py [-- <out.glb>]
 
-Coordinates are Blender's: z up, the model faces -Y, so his right hand, with the cleaver, is at -X.
+Coordinates are Blender's: z up, the model faces -Y, so his right hand, at the string, is at -X.
 """
 
 import math
@@ -53,23 +59,22 @@ from mathutils import Matrix, Vector
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from kit import (  # noqa: E402
     BOOTS,
-    bent_tube,
     CLOTH,
     EYES,
     LEATHER,
     MAIL,
     STEEL,
-    WOOD,
     V,
+    bent_tube,
     bone,
     box,
     cone,
     ellipse,
     finish,
-    lean,
+    frame,
     loft,
     material,
-    nearest_on_line,
+    nearest_on_polyline,
     part,
     reset,
     segment,
@@ -78,8 +83,8 @@ from kit import (  # noqa: E402
     tube,
     wind,
 )
-from clips import fit  # noqa: E402
-from rig import Rig, hold, joint  # noqa: E402
+from clips import Body, Bow, Keys, fit, frames_for, timed  # noqa: E402
+from rig import Clip, Rig, hold, joint  # noqa: E402
 
 # Ugluk's own colours (sRGB); the rest come from the kit.
 SKIN = 0x30261F  # the films' Uruk-hai: a dark brown-black
@@ -87,8 +92,12 @@ HAIR = 0x131211  # his long black mane
 STUDDED = 0x5A4630  # the studded leather of his cuirass and pauldrons
 IRON = 0x4C5056  # black iron, a dark grey so its facets still show
 BONE = 0xD5CAA8  # his tusks
-PAINT = 0xE4E0D4  # the White Hand, on his face and his shield
+PAINT = 0xE4E0D4  # the White Hand, on his face
 GLARE = 0xC4AA62  # pale yellow eyes, which show on his dark face
+YEW = 0xA67844  # the bow's belly, pale yew
+YEW_BACK = 0x7C5530  # its back, the darker sapwood's side, so its facets show
+SHAFT = 0x2A2622  # black arrows
+FEATHER = 0xB3AC9E  # grey fletching, and the bowstring
 
 M = {}  # materials by name, made once the scene is reset
 
@@ -108,9 +117,12 @@ def make_materials():
         cloth=material('cloth', CLOTH, roughness=0.9),
         bone=material('bone', BONE, roughness=0.7),
         paint=material('paint', PAINT, roughness=0.8),
-        wood=material('wood', WOOD, roughness=0.85),
         eyes=material('eyes', GLARE, roughness=0.6),
         mouth=material('mouth', EYES, roughness=0.6),
+        yew=material('yew', YEW, roughness=0.6),
+        yew_back=material('yew-back', YEW_BACK, roughness=0.6),
+        shaft=material('shaft', SHAFT, roughness=0.6),
+        feather=material('feather', FEATHER, roughness=0.9),
     )
 
 
@@ -131,15 +143,55 @@ def bend(root, end, upper, lower, pole):
     return root + along * axis + out * side
 
 
-# The body above the hips is built upright and leans a little forward about them, into the fight. An
-# Uruk stands straight where the Orcs of Mordor stoop.
-PIVOT = V(0, 0.03, 0.62)
-LEAN = 6
+# The pose ----------------------------------------------------------------------------------------
+#
+# The body above the hips is built upright and square, then turned into the draw by posed(), as Lurtz's
+# is: his hips turn a little to his right and his chest further, bringing the bow shoulder forward, and
+# he leans a little into the shot. The arrow points AIM_YAW degrees to his left, as the other archers'
+# do: a bow drawn straight ahead is edge-on to the game's camera and reads as a stick. His head turns
+# HEAD_YAW on his neck to look down the arrow.
+
+PIVOT = V(0, 0.03, 0.62)  # the hips
+LEAN = 6  # degrees he leans forward into the shot, coming in with the twist
+HIPS_YAW = -10  # degrees his hips turn to his right
+TWIST = -20  # further degrees his chest turns to his right above them
+TWIST_FROM, TWIST_SPAN = 0.62, 0.3  # the height the twist starts at and the height it comes in over
+HEAD_YAW = 36  # degrees his head turns to his left on his neck, to look down the arrow
 
 
-def leaned(p):
-    """Where a point of the upright body is once he leans."""
-    return PIVOT + Matrix.Rotation(math.radians(LEAN), 3, 'X') @ (Vector(p) - PIVOT)
+def smooth(t):
+    t = min(max(t, 0.0), 1.0)
+    return t * t * (3 - 2 * t)
+
+
+def yaw(degrees):
+    return Matrix.Rotation(math.radians(degrees), 3, 'Z')
+
+
+def unleaned(p):
+    """A point as his Guardian model placed it, leaned 6 degrees forward, back where it is built upright."""
+    return PIVOT + Matrix.Rotation(math.radians(-6), 3, 'X') @ (Vector(p) - PIVOT)
+
+
+def posed(p):
+    """Where a point of the body, built upright and square, is once he turns into the draw."""
+    p = Vector(p)
+    s = smooth((p.z - TWIST_FROM) / TWIST_SPAN)
+    p = yaw(HIPS_YAW + TWIST * s) @ p
+    return PIVOT + Matrix.Rotation(math.radians(LEAN * s), 3, 'X') @ (p - PIVOT)
+
+
+def pose(objects):
+    for obj in objects:
+        for v in obj.data.vertices:
+            v.co = posed(v.co)
+
+
+def head_placed(p):
+    """Where a point of the head, built square and upright, is once posed with his chest and turned on
+    his neck by HEAD_YAW."""
+    base = posed(HEAD)
+    return base + yaw(HEAD_YAW) @ (posed(p) - base)
 
 
 # Legs: thick and straight, set wide, the shield-side (left) foot forward -----------------------------
@@ -170,6 +222,7 @@ def legs():
     for side, hip, knee, ankle, yaw in (('right', R_HIP, R_KNEE, R_ANKLE, R_YAW),
                                         ('left', L_HIP, L_KNEE, L_ANKLE, L_YAW)):
         s = side[0]
+        hip = posed(hip)
         # The thigh and the greave already overlap at the knee, so the knee bends without a gap.
         with bone(f'thigh_{s}'):
             tube(f'thigh-{side}', hip, knee, [(-0.1, 0.11), (1.1, 0.086)], M['cloth'])
@@ -328,7 +381,6 @@ def belt():
         part('belt', verts, faces, M['leather'], inside=V(0, 0.02, 0.71))
         axes = [V(0, -1, 0), V(1, 0, 0), V(0, 0, 1)]
         box('buckle', V(0, -0.188, 0.71), axes, (0.018, 0.045, 0.042), M['trim'], 0.75)
-        # The studs on its back are left out: his mane hangs over them.
 
 
 SHOULDERS = {s: V(s * 0.29, 0.04, 0.975) for s in (-1, 1)}  # the middle of each pauldron, upright
@@ -369,7 +421,7 @@ def shell(s):
 
 # Head ----------------------------------------------------------------------------------------------
 
-HEAD = V(0, -0.085, 0.982)  # the middle of the underside of his jaw, placed after the lean
+HEAD = unleaned(V(0, -0.085, 0.982))  # the middle of the underside of his jaw, built square and upright
 HEAD_SCALE = 1.15  # the head is drawn big, as Gimli's is, so it reads at game size
 
 # The skull in rings from under the jaw to the crown, as Gorbag's but broader in the jaw: the height of
@@ -396,12 +448,25 @@ def h(x, y, z):
     return HEAD + HEAD_SCALE * V(x, y, z)
 
 
-def head():
+def head(helm=None):
+    """His head and mane, built square and upright, then posed with his chest and turned on his neck to
+    look down the arrow (head_placed()); with `helm` (his 3★ model's), a helm made on his head."""
+    before = set(bpy.context.scene.objects)
     with bone('head'):
         features()
-    mane()
+        if helm is not None:
+            helm()
     joint('neck', h(0, 0.05, 0.05))  # at the back of his skull, on his bull neck
     joint('crown', h(*TOP))
+    for obj in new_objects(before):
+        for v in obj.data.vertices:
+            v.co = head_placed(v.co)
+    before = set(bpy.context.scene.objects)
+    mane()
+    # The mane: above its split it turns with his head, below it lies on his back with his chest.
+    for obj in new_objects(before):
+        for v in obj.data.vertices:
+            v.co = head_placed(v.co) if v.co.z > MANE_SPLIT else posed(v.co)
 
 
 def triangles(verts, faces):
@@ -554,10 +619,11 @@ def tusks(on):
 # His mane: a long black fall from the crown down his back to below his shoulder blades, and a lock
 # either side from his temples down over the front of his shoulders, each from the head (its top,
 # on `head`) down onto his back or chest (on `spine`). Each: its path, and its radii across and deep.
-MANE_FALL = ([V(0, 0.007, 1.33), V(0, 0.115, 1.215), V(0, 0.225, 1.03), V(0, 0.25, 0.86)],
-             [(0.1, 0.06), (0.135, 0.065), (0.165, 0.05), (0.15, 0.04)], V(0, 0.235, 0.7))
-MANE_LOCK = ([V(0.15, -0.075, 1.22), V(0.195, -0.135, 1.05), V(0.19, -0.23, 0.9)],
-             [(0.04, 0.04), (0.042, 0.032), (0.036, 0.026)], V(0.18, -0.245, 0.79))
+MANE_FALL = ([unleaned(V(0, 0.007, 1.33)), unleaned(V(0, 0.115, 1.215)), unleaned(V(0, 0.225, 1.03)),
+              unleaned(V(0, 0.25, 0.86))],
+             [(0.1, 0.06), (0.135, 0.065), (0.165, 0.05), (0.15, 0.04)], unleaned(V(0, 0.235, 0.7)))
+MANE_LOCK = ([unleaned(V(0.15, -0.075, 1.22)), unleaned(V(0.195, -0.135, 1.05)), unleaned(V(0.19, -0.23, 0.9))],
+             [(0.04, 0.04), (0.042, 0.032), (0.036, 0.026)], unleaned(V(0.18, -0.245, 0.79)))
 MANE_SPLIT = 1.17  # above this height the mane follows his head
 
 
@@ -579,154 +645,157 @@ def mane():
                       end=end * flip)
 
 
-# Shield, on his left arm ---------------------------------------------------------------------------
+# The bow, the arrow and the arms ------------------------------------------------------------------
 
-SHIELD_CENTRE = V(0.37, -0.32, 0.68)
-SHIELD_TURN = Matrix.Rotation(math.radians(34), 3, 'Z') @ Matrix.Rotation(math.radians(-8), 3, 'X')
-SHIELD_W = 0.2  # half its width
-BULGE = 0.05  # how far forward its middle stands of its sides: it curves round him
-# Its outline, tall with cut corners and a little arched at the top and bottom: (u, v), u across to
-# his left and v up, from the bottom of its left side up and round.
-OUTLINE = [
-    (0.2, -0.24), (0.2, 0.24), (0.14, 0.31), (0.05, 0.325), (-0.05, 0.325), (-0.14, 0.31),
-    (-0.2, 0.24), (-0.2, -0.24), (-0.14, -0.31), (-0.05, -0.32), (0.05, -0.32), (0.14, -0.31),
-]
-# The strips its face and back are filled with, between columns of the outline.
-STRIPS = [(7, 6, 5, 8), (8, 5, 4, 9), (9, 4, 3, 10), (10, 3, 2, 11), (11, 2, 1, 0)]
+AIM_YAW = 60  # degrees to his left of straight ahead that the arrow points
+ELEVATION = 3  # degrees the arrow points up
+CANT = 8  # degrees the top of the bow tips to his right, so the stave clears his face
+NOCK_AT = (-0.2, -0.05, -0.01)  # drawn to under the corner of his jaw, below his right ear (head's measure)
+DRAW = 0.66  # from the nock forward to the bow
+REST = 0.035  # from the middle of the grip up the bow to where the arrow crosses it
+BOW_RADIUS = 0.84  # drawn, the stave bends round an arc of this radius
 
-# The White Hand, laid on the face: (u, v) of the palm, and of each digit its base, its tip and its
-# half-widths there; thumb first.
-PALM = [(-0.042, -0.135), (0.042, -0.135), (0.064, -0.04), (0.058, 0.01), (-0.058, 0.012),
-        (-0.066, -0.05)]
-DIGITS = [
-    ((-0.055, -0.06), (-0.125, 0.0), 0.02, 0.016),
-    ((-0.042, 0.0), (-0.068, 0.11), 0.016, 0.013),
-    ((-0.013, 0.004), (-0.016, 0.13), 0.016, 0.013),
-    ((0.016, 0.002), (0.035, 0.118), 0.015, 0.012),
-    ((0.044, -0.008), (0.08, 0.085), 0.014, 0.011),
-]
+# The stave from the lower tip to the upper: (degrees round the arc from the grip, half-thickness,
+# half-width). The tips are points; the band between the middle two rings is the leather grip, and the
+# bands either side of it, just clear of his fist, are its ferrules.
+STAVE = [(-46, 0, 0), (-36, 0.022, 0.02), (-20, 0.03, 0.027), (-9, 0.038, 0.032), (-5, 0.038, 0.032),
+         (5, 0.038, 0.032), (9, 0.038, 0.032), (20, 0.03, 0.027), (36, 0.022, 0.02), (46, 0, 0)]
+STRING_END = 44  # degrees round the arc from the grip that the string leaves each limb
 
 
-def on_shield(u, v, w):
-    """A point of the shield: u across, v up, and w forward of the plane of its edge, on its curve."""
-    bulge = BULGE * (1 - min((u / SHIELD_W) ** 2, 1.0))
-    return SHIELD_CENTRE + SHIELD_TURN @ V(u, -(bulge + w), v)
+def nock():
+    return head_placed(HEAD + HEAD_SCALE * V(*NOCK_AT))
 
 
-def shield():
-    with bone('hand_l'):
-        boards()
-    # Held by the grip behind its middle, up to the top of its rim, its face to the front.
-    top = on_shield(0, 0.325, 0)
-    hold('l', on_shield(0, 0, -0.072), top, top + SHIELD_TURN @ V(0, -0.1, 0))
+def bow_axes():
+    """The arrow's direction, the way up the bow and the direction across the bow's plane."""
+    y, e, c = (math.radians(a) for a in (AIM_YAW, ELEVATION, CANT))
+    aim = V(math.sin(y) * math.cos(e), -math.cos(y) * math.cos(e), math.sin(e))
+    right = aim.cross(V(0, 0, 1)).normalized()  # to his right of the arrow
+    upright = right.cross(aim)
+    up = math.cos(c) * upright + math.sin(c) * right
+    return aim, up, aim.cross(up)
 
 
-def boards():
-    forward = SHIELD_TURN @ V(0, -1, 0)
-    # Its outline three times: the outer edge, the crest of the rim's binding and its inner edge.
-    profile = [(1.0, -0.005), (0.985, 0.022), (0.9, 0.005)]
-    rings = [[on_shield(k * u, k * v, w) for u, v in OUTLINE] for k, w in profile]
-    verts, faces, _ = loft(rings)
-    axis = nearest_on_line(SHIELD_CENTRE, SHIELD_CENTRE + forward)
-    n = len(OUTLINE)
-    faces = wind(verts, faces[:n], inside=axis) + wind(verts, faces[n:], outward=forward)
-    face_mats = [1] * (2 * n)  # the binding round its rim, in trim
-    faces += wind(verts, [tuple(2 * n + i for i in s) for s in STRIPS], outward=forward)
-    face_mats += [0] * len(STRIPS)
-    faces += wind(verts, STRIPS, outward=-forward)
-    face_mats += [2] * len(STRIPS)
-    part('shield', verts, faces, [M['team'], M['trim'], M['wood']], face_mats)
-
-    # The iron straps across the back of the boards are left out, to pay for his mane.
-
-    # The White Hand of Saruman, just proud of the face.
-    lift = 0.009
-    verts = [on_shield(u, v, lift) for u, v in PALM]
-    faces = [(0, 1, 2, 5), (5, 2, 3, 4)]
-    for (bu, bv), (tu, tv), bw, tw in DIGITS:
-        along = Vector((tu - bu, tv - bv)).normalized()
-        across = Vector((-along.y, along.x))
-        first = len(verts)
-        for (cu, cv), half in (((bu, bv), bw), ((tu, tv), tw)):
-            verts += [on_shield(cu + half * across.x, cv + half * across.y, lift + 0.002),
-                      on_shield(cu - half * across.x, cv - half * across.y, lift + 0.002)]
-        faces.append((first, first + 1, first + 3, first + 2))
-    part('white-hand', verts, wind(verts, faces, outward=forward), M['paint'])
+def grip():
+    aim, up, _ = bow_axes()
+    return nock() + DRAW * aim - REST * up
 
 
-# The cleaver, upright in his right fist: a heavy chopping blade, broadening to a clipped end ---------
-
-R_FIST = V(-0.44, -0.18, 0.9)
-BLADE = V(-0.07, 0.08, 1.0).normalized()  # up, a little out and back
-
-# The blade in its own plane: u from its back (in towards his head) out to the edge, and v up the haft
-# from his fist. The back is thick and the edge bevelled to nothing.
-SPINE = [(-0.055, 0.08), (-0.06, 0.5)]  # the back, from the heel to its top
-BEVEL = [(0.035, 0.08), (0.07, 0.54)]  # where the edge's bevel starts
-EDGE = [(0.075, 0.06), (0.125, 0.59)]  # the cutting edge, from the heel to the clipped end
-SPINE_T, BEVEL_T = 0.02, 0.013  # half-thickness of the back and at the bevel
+def on_stave(degrees):
+    """The point of the stave's middle line that many degrees round the arc from the grip, and the
+    direction out of the arc there (the bow's back)."""
+    aim, up, _ = bow_axes()
+    a = math.radians(degrees)
+    out = math.sin(a) * up + math.cos(a) * aim
+    return grip() - BOW_RADIUS * aim + BOW_RADIUS * out, out
 
 
-def cleaver_axes():
-    d = BLADE
-    across = d.cross(V(0, 1, 0)).normalized()  # out to his right, the way the edge faces
-    return d, across, across.cross(d).normalized()
+def bow():
+    """The bow in his left fist, its string's middle on `string` and the nocked arrow on `arrow`, which
+    the bow's clips (../clips.py, Bow) let down, put away and draw again."""
+    aim, up, _ = bow_axes()
+    at = nock()
+    with bone('hand_l', follows=lambda p: 'string' if (p - at).length < 0.02 else None):
+        stave(at)
+    with bone('arrow'):
+        point = nocked(at)
+    a = math.radians(STRING_END)
+    back = (BOW_RADIUS - 0.012) * math.cos(a) - BOW_RADIUS  # how far back along the arrow the string is
+    top = grip() + (BOW_RADIUS - 0.012) * math.sin(a) * up + back * aim  # where it leaves the upper limb
+    hold('l', grip(), top, grip() + aim)
+    joint('nock', at)
+    joint('loose', grip() + REST * up + back * aim)
+    joint('arrow_point', point)
 
 
-def cleaver():
-    with bone('hand_r'):
-        blade()
-    # Held by the grip in his fist, up to the clipped end, its edge out to his right.
-    d, across, _ = cleaver_axes()
-    point = R_FIST + EDGE[1][0] * across + EDGE[1][1] * d
-    hold('r', R_FIST, point, point + 0.1 * across)
+def stave(at):
+    """Builds the bow and its string, drawn to `at`."""
+    aim, up, side = bow_axes()
+    rings = []
+    for degrees, t, w in STAVE[1:-1]:
+        p, out = on_stave(degrees)
+        rings.append([p + 0.7 * t * out, p + w * side, p - t * out, p - w * side])
+    verts, faces, bands = loft(rings)
+    grip_band = len(rings) // 2 - 1
+    # The darker back, the faces either side of the first point of each ring; the pale belly; leather
+    # round the grip, and its ferrules.
+    face_mats = [2 if b == grip_band else 3 if abs(b - grip_band) == 1 else (1 if k % 4 in (0, 3) else 0)
+                 for k, b in enumerate(bands)]
+    for (degrees, _, _), first in ((STAVE[0], 0), (STAVE[-1], 4 * (len(rings) - 1))):
+        verts.append(on_stave(degrees)[0])
+        faces += [(first + i, first + (i + 1) % 4, len(verts) - 1) for i in range(4)]
+        face_mats += [1, 0, 0, 1]
+    path = [on_stave(d)[0] for d, _, _ in STAVE]
+    part('bow', verts, faces, [M['yew'], M['yew_back'], M['leather'], M['trim']], face_mats,
+         inside=nearest_on_polyline(path))
+    for name, degrees in (('upper', STRING_END), ('lower', -STRING_END)):
+        p, out = on_stave(degrees)
+        tube(f'string-{name}', p - 0.012 * out, at, [(0, 0.006), (1, 0.006)], M['feather'], n=3)
 
 
-def blade():
-    d, across, flat = cleaver_axes()
-    g = R_FIST
-
-    def at(u, v, w=0.0):
-        return g + u * across + v * d + w * flat
-
-    tube('grip', g - 0.08 * d, g + 0.07 * d, [(0, 0.024), (1, 0.024)], M['leather'], n=4)
-    cone('pommel', g - 0.085 * d, g - 0.13 * d, 0.036, M['trim'], n=4, back=g - 0.065 * d)
-    box('guard', g + 0.075 * d + 0.01 * across, [d, across, flat], (0.016, 0.085, 0.03), M['trim'])
-    verts = []
-    for (su, sv), (bu, bv) in zip(SPINE, BEVEL):
-        verts += [at(su, sv, SPINE_T), at(su, sv, -SPINE_T), at(bu, bv, BEVEL_T), at(bu, bv, -BEVEL_T)]
-    verts += [at(*EDGE[0]), at(*EDGE[1])]
-    # 0-3: the heel's back (front, back) and bevel (front, back); 4-7 the same at the top; 8, 9 the
-    # edge at the heel and at the clipped end.
-    cheeks = [(0, 2, 6, 4), (1, 3, 7, 5)]
-    edges = [(2, 8, 9, 6), (3, 8, 9, 7)]
-    walls = [(0, 4, 5, 1), (4, 6, 9, 7, 5), (0, 2, 8, 3, 1)]
-    faces = wind(verts, cheeks + edges + walls, inside=at(0.02, 0.3))
-    part('cleaver', verts, faces, [M['steel'], M['iron']], [1, 1, 0, 0, 1, 0, 1])
+def nocked(at):
+    """The black arrow, drawn to the head, an iron head past the bow and grey fletching. Returns its
+    point."""
+    aim, up, side = bow_axes()
+    head = at + (DRAW + 0.035) * aim
+    tube('arrow', at - 0.015 * aim, head, [(0, 0.01), (1, 0.01)], M['shaft'], n=3)
+    ring = [head + 0.026 * side, head + 0.01 * up, head - 0.026 * side, head - 0.01 * up]
+    verts = ring + [head + 0.09 * aim, head - 0.015 * aim]
+    faces = [(i, (i + 1) % 4, 4) for i in range(4)] + [(i, (i + 1) % 4, 5) for i in range(4)]
+    part('arrowhead', verts, faces, M['iron'], inside=head + 0.02 * aim)
+    a, b = at + 0.02 * aim, at + 0.12 * aim
+    verts = [a, b, b + 0.03 * up - 0.012 * aim, a + 0.034 * up, b - 0.03 * up - 0.012 * aim, a - 0.034 * up]
+    part('vane', verts, [(0, 1, 2, 3), (0, 5, 4, 1)], M['feather'])
+    return head + 0.09 * aim
 
 
-# Arms ----------------------------------------------------------------------------------------------
+# The quiver hangs at his right hip, outside the tabard, tipped back.
+QUIVER_TOP, QUIVER_FOOT = V(-0.3, -0.03, 0.86), V(-0.31, 0.08, 0.46)
+
+
+def quiver():
+    with bone('hips'):
+        arrows()
+    # Where a fresh arrow is drawn from, and a loosed one put away (../clips.py, Bow).
+    joint('quiver_mouth', posed(QUIVER_TOP))
+    joint('quiver_foot', posed(QUIVER_FOOT))
+
+
+def arrows():
+    top, foot = posed(QUIVER_TOP), posed(QUIVER_FOOT)
+    along = (top - foot).normalized()
+    tube('quiver', foot, top, [(0, 0.045), (0.85, 0.052), (1, 0.054)], [M['leather'], M['trim']], [0, 1], n=6)
+    ring = segment(foot, top, [(0, 0.045)], 6)[0]
+    part('quiver-foot', ring + [foot - 0.03 * along], [(i, (i + 1) % 6, 6) for i in range(6)], M['leather'],
+         inside=foot)
+    # Grey fletching standing out of its mouth.
+    across, other = frame(along)
+    for k, (du, dv) in enumerate([(0.018, 0.008), (-0.016, -0.012)]):
+        base = top + du * across + dv * other - 0.02 * along
+        verts = [base, base + 0.05 * along + 0.022 * across, base + 0.13 * along, base + 0.05 * along - 0.022 * across]
+        part(f'fletching-{k}', verts, [(0, 1, 2, 3)], M['feather'])
+
 
 UPPER_ARM, FOREARM = 0.3, 0.29  # long arms, as orcs have
+SHOULDER = V(0.3, 0.04, 0.94)  # his left shoulder joint, upright and square; the right mirrors it
 
 
-def arm(side, shoulder, fist, pole, fist_up, ahead=None):
-    """An arm from the shoulder to a fist at `fist`, its elbow bent towards `pole`; the fist points
-    along the forearm, or along `ahead` when it grips something square to it."""
+def arm(side, shoulder, fist, pole, fist_up):
+    """An arm from the shoulder to a fist at `fist`, its elbow bent towards `pole`."""
     s = side[0]
     reach = (fist - shoulder).normalized()
     elbow = bend(shoulder, fist - 0.06 * reach, UPPER_ARM, FOREARM, pole)
-    wrist = fist - 0.03 * (fist - elbow).normalized()  # inside the fist, which hides the bracer's end
-    # The upper arm and the forearm already overlap at the elbow, so it bends without a gap.
+    wrist = fist - 0.04 * (fist - elbow).normalized()  # inside the fist, which hides the bracer's end
     with bone(f'upper_arm_{s}'):
         tube(f'upper-arm-{side}', shoulder, elbow, [(-0.1, 0.09), (1.08, 0.074)], M['skin'])
     with bone(f'forearm_{s}'):
         tube(f'forearm-{side}', elbow, wrist, [(-0.12, 0.072), (0.35, 0.084), (1.0, 0.058)],
              [M['skin'], M['iron']], [0, 1])
-    ahead = (fist - elbow).normalized() if ahead is None else Vector(ahead).normalized()
+    ahead = (fist - elbow).normalized()
     up = (Vector(fist_up) - Vector(fist_up).dot(ahead) * ahead).normalized()
     with bone(f'hand_{s}'):
-        box(f'fist-{side}', fist, [ahead, up, ahead.cross(up)], (0.058, 0.064, 0.066), M['skin'], 0.85)
+        box(f'fist-{side}', fist, [ahead, up, ahead.cross(up)], (0.056, 0.062, 0.062), M['skin'], 0.85)
     joint(f'shoulder_{s}', shoulder)
     joint(f'elbow_{s}', elbow)
     joint(f'wrist_{s}', wrist)
@@ -734,33 +803,70 @@ def arm(side, shoulder, fist, pole, fist_up, ahead=None):
 
 
 def arms():
-    left, right = leaned(V(0.3, 0.04, 0.94)), leaned(V(-0.3, 0.04, 0.94))
-    # The shield arm hangs from the shoulder, and the forearm reaches forward to the grip behind the
-    # middle of the shield, the fist square to the boards and just behind them.
-    grip = on_shield(0, 0, -0.072)
-    arm('left', left, grip, left + V(0.1, 0.12, -0.35), SHIELD_TURN @ V(0, 0, 1),
-        SHIELD_TURN @ V(0, -1, 0))
-    # The cleaver arm holds the blade up beside him, the elbow down and back.
-    arm('right', right, R_FIST, right + V(-0.12, 0.2, -0.3), BLADE)
+    aim, up, _ = bow_axes()
+    right_of_aim = aim.cross(V(0, 0, 1)).normalized()
+    left, right = posed(SHOULDER), posed(V(-SHOULDER.x, SHOULDER.y, SHOULDER.z))
+    # The bow arm held out nearly straight, the elbow turned down and out of the string's way.
+    arm('left', left, grip(), (left + grip()) / 2 + V(0.12, 0.08, -0.3), up)
+    # The drawing hand hooked on the string at his jaw, the elbow drawn back high behind the arrow.
+    fist = nock() - 0.03 * aim + 0.03 * right_of_aim - 0.01 * up
+    arm('right', right, fist, nock() - 0.4 * aim + V(0, 0, 0.15), up)
 
 
-# His clips (../clips.py): the Orcs' run, as Gorbag's (gorbag.py), the shield held up as he runs; a
-# forehand slash with the cleaver, and for his cast (Bred for war) a brace behind the shield thrust
-# up before his face. Falling, he lays his shield down before him and holds his cleaver upright
-# beside him, rather than slumping over the shield he would fall into.
+# His clips (../clips.py) --------------------------------------------------------------------------
+
+SHOUT = 4  # the frame his rallying shout is at its height, as keyed
+
+
+def shout(rig, seconds=0.8):
+    """Bred for war, a rallying shout: the string let down and the bow swung low as he gathers himself,
+    then flung up high in his bow hand, his drawing fist thrust up after it, his chest out and his head
+    thrown back as he bellows, at its height on frame SHOUT; held as he roars, and brought down to the
+    draw again, the arrow kept in his fingers throughout. Timed to his ability's wind-up as a style's
+    cast is (timed())."""
+    b = Body(rig, 'l')
+    w = Bow(rig, 'l')
+    n = frames_for(seconds)
+    leg = b.leg
+    k = Keys(lag={'head': 1})
+    k.key(0, **b.still())
+    k.key(0, **w.swung(-25, 0.0, 0.04), **b.arm('r', b.wrist('r', 0.05, 0.12, -0.18)), spine=V(8, 0, b.yaw(-4)),
+          head=V(8, 0, 0), hips_at=V(0, 0, -0.06 * leg))
+    k.key(2, 'smooth', **w.swung(10, 0.0, 0.0), spine=V(0, 0, 0), head=V(0, 0, 0))
+    k.key(SHOUT, 'out', **w.swung(62, 0.04, 0.0), **b.arm('r', b.near(0.3, -0.25, 0.85, 'r'), None, (0.9, 0.2, -0.3)),
+          spine=V(-14, 0, b.yaw(6)), head=V(-30, 0, 0), hips_at=V(0, 0.01 * leg, 0.01 * leg))
+    k.key(SHOUT + 8, 'smooth', **w.swung(58, 0.03, 0.0), **b.arm('r', b.near(0.28, -0.22, 0.8, 'r')),
+          spine=V(-12, 0, b.yaw(5)), head=V(-26, 0, 0))
+    k.key(n - 6, 'smooth', **w.swung(20, 0.0, 0.0), **b.arm('r', b.wrist('r', 0.05, 0.1, 0.1)), spine=V(-3, 0, 0),
+          head=V(-6, 0, 0), hips_at=V(0, 0, -0.02 * leg))
+    k.key(n, **b.still())
+    slack = Keys().key(0, s=0.0).key(2, 'out', s=1.0).key(n - 5, s=1.0).key(n, 'in', s=0.0)
+
+    def posed_shout(f):
+        ch = k(f)
+        w.strung(ch, slack.value('s', f))
+        w.in_hand(ch)
+        return ch
+
+    return timed(rig, 'cast', Clip(n, posed_shout, marks={'height': SHOUT}))
+
+
 CLIPS = fit({
-    'move': ('run', {'seconds': 0.43, 'heavy': 0.7, 'stride': 0.3, 'lift': 0.25, 'lean': 6.0, 'off': 'high'}),
-    'attack': ('swing', {}),
-    'cast': ('brace', {}),
-    'stun': ('dazed', {}),
-    'death': ('knees', {'hand': 'l', 'slump': 0.6}),
-}, between=True)
+    'move': ('run', {'hand': 'l', 'seconds': 0.43, 'heavy': 0.7, 'stride': 0.3, 'lift': 0.25, 'lean': 6.0,
+                     'carry': 'steady'}),
+    'attack': ('shot', {'drawn': True, 'quiver': 'hip', 'wide': 0.3}),
+    'cast': shout,
+    'stun': ('dazed', {'hand': 'l', 'low': 0.8, 'droop': 0.5, 'off_back': 0.0}),
+    'death': ('knees', {'hand': 'l', 'dropped': True}),
+}, bow='l')
+BONES = {'string': ('hand_l', 'nock', 'loose'), 'arrow': ('hand_l', 'nock', 'arrow_point')}
 
 
-def build(horn=None):
+def build(horn=None, helm=None):
     """Makes him in a fresh scene, every part bound to its bone and his joints marked, and returns
     the rig to finish() him with. His 2★ model (ugluk-2.py) passes its war-horn as `horn`, a function
-    that makes it and its baldric on his upright body, before he leans."""
+    that makes it and its baldric on his upright body, before he turns into the draw; his 3★ model
+    (ugluk-3.py) passes his helm as `helm`, made on his head as it is built."""
     reset()
     make_materials()
     legs()
@@ -772,12 +878,12 @@ def build(horn=None):
         pauldron(s)
     if horn is not None:
         horn()
-    lean(new_objects(before), PIVOT, LEAN)
-    head()
-    shield()
-    cleaver()
+    pose(new_objects(before))
+    head(helm)
+    quiver()
+    bow()
     arms()
-    return Rig(clips=CLIPS)
+    return Rig(bones=BONES, clips=CLIPS)
 
 
 def main():

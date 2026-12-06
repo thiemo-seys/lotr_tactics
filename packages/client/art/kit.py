@@ -511,6 +511,16 @@ def stoop(objects, low, high, forward, drop=0.0):
             v.co = stooped(v.co, low, high, forward, drop)
 
 
+def unbound() -> None:
+    """Removes every joint mark and every part's binding to a bone, so a 3★ book model built with its
+    rigged 1★ script's build() finishes static, as the book models are (README.md, Star levels)."""
+    for obj in list(bpy.context.scene.objects):
+        if obj.get('joint'):
+            bpy.data.objects.remove(obj)
+        elif obj.type == 'MESH':
+            obj.vertex_groups.clear()
+
+
 # Export ----------------------------------------------------------------------------------------
 
 
