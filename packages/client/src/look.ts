@@ -3,7 +3,7 @@
 // and vignette laid over each frame (post.ts). No Three.js and no DOM, so it can be tested.
 
 import { BOARD_COLS, BOARD_HEXES, BOARD_ROWS, PLAYER, TEAM_ROWS, toOffset } from '@lotr-tactics/sim';
-import { benchToWorld, hexToWorld } from './layout.js';
+import { HEX_RADIUS, benchToWorld, hexToWorld } from './layout.js';
 
 /** A point or direction in the scene, as x, y and z. */
 export type Vec3 = readonly [number, number, number];
@@ -63,8 +63,7 @@ export const COMPACT_ROOM: Room = { left: 100, right: 100, top: 46, bottom: 50 }
  */
 export const COMPACT_CAMERA = { polar: 0.9 } as const;
 
-/** How far a hex's drawn corners reach from its centre, and a bench tile's, in world units. */
-const HEX_CORNER = 0.94;
+/** How far a bench tile's drawn corners reach from its centre, in world units. */
 const BENCH_HALF = 0.7;
 
 /** How high above the ground a unit's label stands, which framing keeps in the room too. */
@@ -92,7 +91,7 @@ const FRAMED: Record<Focus, readonly Vec3[]> = (() => {
       const { x, z } = hexToWorld(hex);
       for (let i = 0; i < 6; i++) {
         const angle = Math.PI / 6 + (i * Math.PI) / 3;
-        ground.push([x + HEX_CORNER * Math.cos(angle), z + HEX_CORNER * Math.sin(angle)]);
+        ground.push([x + HEX_RADIUS * Math.cos(angle), z + HEX_RADIUS * Math.sin(angle)]);
       }
     }
     for (let slot = 0; slot < PLAYER.benchSize; slot++) {
@@ -232,6 +231,19 @@ export const BENCH_NOTE_HEIGHT = 2.6;
  * models' livery colours are in livery.ts.
  */
 export const PAWN_COLOUR = 0x8a8378;
+
+/**
+ * The sides' colours: the near side's (A) blue and the far side's red, on health bars and the edges of
+ * telegraphs and aim lines. style.css has them as `--team-near` and `--team-far`, and the art scripts
+ * copy them (test/board-copies.test.ts).
+ */
+export const TEAM_COLOURS = { A: 0x4a90d9, B: 0xd9534f } as const;
+
+/**
+ * Each half of the board in two shades of stone, alternating by column: the near side's half as A,
+ * pale sandstone, and the other as B, a darker, redder stone. The art scripts copy them too.
+ */
+export const BOARD_COLOURS = { A: [0xc9ac84, 0xbfa17a], B: [0x9e7a62, 0x94705a] } as const;
 
 /**
  * The blur round the board, as a lens with a shallow focus has it: none within `inner` of what the
@@ -501,8 +513,8 @@ export const EFFECTS = {
   },
   /** Sparks at a unit an ability reaches, by damage type; more for a big moment. */
   sparks: { physical: 0xffd27a, magic: 0x8ac8ff, true: 0xffffff, count: 8, bigCount: 16, seconds: 0.3, speed: 6 },
-  /** The edges of telegraphs and aim lines: the near side's (A) blue and the far side's red. */
-  sides: { A: 0x4a90d9, B: 0xe0503e },
+  /** The edges of telegraphs and aim lines, in the sides' colours. */
+  sides: TEAM_COLOURS,
   /** The glow gathering at a caster through its wind-up, fading out this long after the release. */
   gather: { size: 1.4, fade: 0.1 },
   /** A telegraphed hex flashes for this long after it lands. */

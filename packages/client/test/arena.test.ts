@@ -3,7 +3,7 @@
 import { BOARD_HEXES } from '@lotr-tactics/sim';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { hexToWorld } from '../src/layout.js';
+import { HEX_RADIUS, hexToWorld } from '../src/layout.js';
 import { ARENA_IDS, arenaOf, ARENAS, DEFAULT_ARENA, type ArenaId } from '../src/look.js';
 
 /** An arena's triangle budget (placeholder; art/arena.py, ARENA_BUDGET). */
@@ -19,9 +19,6 @@ const HIGH_POLY_BUDGET: Partial<Record<ArenaId, number>> = { 'mordor-fine': 2500
  */
 const COURT = { x: 8.6, z: 9.6, height: 0.3 };
 const LOW_BAND = { x: 10.6, z: 11.2, height: 1.2 };
-
-/** The radius the board's hexes are drawn with. */
-const HEX_RADIUS = 0.94;
 
 interface Accessor {
   readonly bufferView?: number;

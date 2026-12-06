@@ -2,12 +2,9 @@
 
 import { BOARD_HEXES, BOARD_ROWS, PLAYER, TEAM_ROWS, toOffset } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
-import { benchToWorld, hexToWorld, pointDistance, type Point } from '../src/layout.js';
+import { HEX_RADIUS, benchToWorld, hexToWorld, pointDistance, type Point } from '../src/layout.js';
 import { ARENA_IDS, ARENAS, BLUR, CAMERA, CAMERA_LIMITS, COMPACT_ROOM, blurAt, cameraAngles, compactView, framedBox, framesIn, projectPoint, type CameraView, type Room } from '../src/look.js';
 import { SMALLEST_SCREEN } from '../src/screen.js';
-
-/** How far a hex's corners reach from its centre, as the board draws them. */
-const HEX_RADIUS = 0.94;
 
 /** How far a bench tile's corners reach from its centre. */
 const BENCH_RADIUS = 0.7 * Math.SQRT2;

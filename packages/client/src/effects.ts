@@ -30,7 +30,7 @@ import {
   type Team,
   type UnitState,
 } from '@lotr-tactics/sim';
-import { BOARD_EXTENT, hexToWorld, type Point } from './layout.js';
+import { BOARD_EXTENT, HEX_SPACING, hexToWorld, type Point } from './layout.js';
 import { ABILITY_LOOKS, EFFECTS, GIFT_FX, SHOT_LOOKS, type AbilityLook, type ProjectileKind, type ShotLook } from './look.js';
 import type { MutablePoint, Playback } from './playback.js';
 
@@ -508,9 +508,6 @@ interface CastFx {
 
 /** How far a shockwave reaches past the centre of the furthest hex: about half a hex. */
 const HEX_REACH = 0.9;
-
-/** How far apart neighbouring hexes' centres are: a cone's sweep starts at the nearest. */
-const HEX_WIDTH = Math.sqrt(3);
 
 /** Scratch points, so the queries allocate nothing. */
 const at: MutablePoint = { x: 0, z: 0 };
@@ -1180,7 +1177,7 @@ export class Effects {
         const cone = aim.select === 'cone';
         for (const h of aim.hexes) {
           const { x, z } = hexToWorld(h.hex);
-          const start = h.landTick + (cone ? ticks(shockwave.sweep) * Math.max(0, Math.hypot(x - caster.x, z - caster.z) - HEX_WIDTH) : 0);
+          const start = h.landTick + (cone ? ticks(shockwave.sweep) * Math.max(0, Math.hypot(x - caster.x, z - caster.z) - HEX_SPACING) : 0);
           own(this.rings, { start, end: start + ticks(shockwave.seconds) * 0.7, x, z, from: 0.2, to: 1.1, colour: look.colour, strength: 1 }, needs || h.landTick, h.landTick);
         }
       } else {

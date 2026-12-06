@@ -105,7 +105,7 @@ renderer.setPixelRatio(config.scale);
 renderer.setSize(config.width, config.height);
 document.body.append(renderer.domElement);
 
-// From scene.ts and look.ts. The sides' old colours are left only for the star study's \`team\` base.
+// From look.ts and layout.ts; test/board-copies.test.ts keeps these the same. The sides' old colours are left only for the star study's \`team\` base.
 const TEAM_COLOURS = { A: 0x4a90d9, B: 0xd9534f };
 const PAWN_COLOUR = 0x8a8378;
 const BOARD_COLOURS = { A: [0xc9ac84, 0xbfa17a], B: [0x9e7a62, 0x94705a] };

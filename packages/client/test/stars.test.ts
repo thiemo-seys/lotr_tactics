@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { HEX_RADIUS, LABEL, labelHeight, modelCandidates, modelLabelHeight, pickModel, starColour, starScale, victoryRise } from '../src/stars.js';
+import { HEX_RADIUS } from '../src/layout.js';
+import { LABEL, labelHeight, modelCandidates, modelLabelHeight, pickModel, starColour, starScale, victoryRise } from '../src/stars.js';
 
 describe('picking a model for a star level', () => {
   it('tries the book model, then the gear model, then the unit model', () => {

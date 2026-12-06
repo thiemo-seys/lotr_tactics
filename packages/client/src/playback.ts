@@ -3,7 +3,7 @@
 // which clip it plays at any display time. No Three.js and no DOM, so it can be tested.
 
 import { TICKS_PER_SECOND, type Combat, type CombatEvent, type DamageType, type Outcome, type SpawnEvent, type Stats, type Team } from '@lotr-tactics/sim';
-import { hexToWorld, pointDistance, type Point } from './layout.js';
+import { HEX_SPACING, hexToWorld, pointDistance, type Point } from './layout.js';
 
 /** A point the scene writes into, so drawing a frame allocates nothing. */
 export interface MutablePoint {
@@ -29,9 +29,6 @@ const AFTERGLOW_TICKS = 30;
 
 /** How far a melee attacker lunges towards its target, as a share of the distance, at least. */
 const LUNGE_SHARE = 0.3;
-
-/** How far apart neighbouring hexes' centres are, in world units. */
-const HEX_SPACING = Math.sqrt(3);
 
 /**
  * How far a melee lunge goes at its height, as a share of the distance `apart` from attacker to
