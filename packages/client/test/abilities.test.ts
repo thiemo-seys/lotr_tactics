@@ -8,10 +8,10 @@ describe('ability text', () => {
   it('says what each step does to whom, with the sim’s numbers', () => {
     expect(at('beregond')).toEqual(['Deals 200 physical damage to its target and stuns it for 1s.']);
     expect(at('hama')).toEqual(['Gains +40 Armor for 5s.', 'Deals 160 physical damage to its target.']);
-    expect(at('aragorn')).toEqual(['Deals 560 physical damage to its target.', 'Heals the 2 most wounded allies for 240.']);
+    expect(at('aragorn')).toEqual(['Deals 560 physical damage to its target.', 'Heals the 2 allies with the lowest Health % for 240.']);
     expect(at('dain')).toEqual(['Deals 315 physical damage to adjacent enemies and slows their Attack Speed by 40% for 3s.']);
     expect(at('saruman')).toEqual(['Deals 400 true damage to the farthest enemy and enemies next to it.']);
-    expect(at('elrond')).toEqual(['Heals the 2 most wounded allies for 350 and gives them +30 Magic Resist for 4s.']);
+    expect(at('elrond')).toEqual(['Heals the 2 allies with the lowest Health % for 350 and gives them +30 Magic Resist for 4s.']);
     expect(at('radagast')).toEqual(['Deals 200 magic damage to its target and enemies next to it, and slows their Attack Speed by 25% for 3s.']);
   });
 
@@ -40,7 +40,7 @@ describe('ability text', () => {
   });
 
   it('describes slice A2’s control effects, displacements and execute', () => {
-    expect(at('sam')).toEqual(['Swaps places with the most wounded ally within 2 hexes and heals it for 160.']);
+    expect(at('sam')).toEqual(['Swaps places with the ally with the lowest Health % within 2 hexes and heals it for 160.']);
     expect(at('ringwraith')).toEqual(['Deals 300 magic damage to its target and silences it for 3s.']);
     expect(at('boromir')).toEqual(['Taunts enemies within 2 hexes for 2s.', 'Gives itself and allies within 2 hexes +25 Armor and Magic Resist for 5s.']);
     expect(at('theoden')).toEqual(['Dashes along a 3-hex line, dealing 350 physical damage to enemies on it and knocking them back 1 hex.']);
