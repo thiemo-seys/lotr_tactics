@@ -10,7 +10,8 @@
     "typecheck": "tsc && tsc -p scripts",
     "test": "vitest run",
     "balance": "tsx scripts/balance.ts",
-    "versus": "tsx scripts/versus.ts"
+    "versus": "tsx scripts/versus.ts",
+    "golden-trailers": "node scripts/check-golden-trailers.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",

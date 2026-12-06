@@ -1,6 +1,14 @@
 // Golden hashes: one for each kind of fight, and one for whole bot games. A change that shouldn't
 // alter fights or games must leave them all as they are. A change that means to alter them
-// updates the hashes (vitest -u), and the diff shows which kinds of fight it altered.
+// updates the hashes (vitest -u), and the diff shows which kinds of fight it altered. Its commit
+// says so in a Golden trailer, with the other trailers at the end of its message, naming each
+// changed key and saying why, such as
+//
+//   Golden: gifts, itemsAgainstTraits, mirrors: Saruman's cast events name Fire of Orthanc again
+//
+// CI checks each commit of a pull request for it (scripts/check-golden-trailers.ts,
+// docs/sim-spec.md section 15). The bot games' hashes have no keys, so for them the trailer only
+// says that they change and why.
 
 import { describe, expect, it } from 'vitest';
 import { playBotGame } from '../src/bots/autopilot.js';

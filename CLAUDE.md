@@ -36,6 +36,7 @@ Online play (`docs/server-spec.md`), lobbies with bots in the empty seats, is in
 - `docker compose up -d --build`: build and run the game behind Caddy with HTTPS for `DOMAIN` (in `.env`); `docker build -t lotr-tactics .` builds the image alone (`README.md`, Deploying)
 - `pnpm balance [games] [first seed]`: play 8-bot games and print balance statistics
 - `pnpm --filter @lotr-tactics/sim versus [games] [first seed] '[json changes]'`: play bots against bots with some of `data/bots.ts`'s numbers changed, swapping seats each game, and compare their average places
+- `pnpm --filter @lotr-tactics/sim golden-trailers [base] [head]`: check that each commit from `base` (default `origin/main`) to `head` (default `HEAD`) that changes a golden hash has a Golden trailer naming it, as CI does for a pull request
 - `pnpm models [ids]`: rebuild the models' and arenas' `.glb` files from their scripts with Blender 4.5 LTS, which CI doesn't have
 - `pnpm portraits [ids]`: render the shop cards' unit portraits from the 1★ models into `packages/client/public/portraits/`, with the Playwright installed on the machine
 - `pnpm items [--gallery]`: write the item chips' art from the picked designs into `packages/client/public/items/`; `--gallery` also writes `packages/client/art/items/gallery.html` with every design
@@ -53,6 +54,7 @@ Online play (`docs/server-spec.md`), lobbies with bots in the empty seats, is in
 - When a rule or number changes, update `docs/design.md` (and `docs/sim-spec.md` if it affects the sim) in the same change.
 - In the docs, use terms as `docs/glossary.md` defines them. A new term, or a new meaning for one, goes into the glossary in the same change.
 - A change someone would notice in the game, numbers included, adds its line under the unreleased version in `CHANGELOG.md` in the same commit. A change a client and a server built from either side of it would disagree on, which covers content ids, fights and the game's rules as well as the messages, adds its line under the unreleased protocol version in `PROTOCOL-CHANGELOG.md` in the same commit, and if there is none yet, raises `PROTOCOL_VERSION` and opens it. Each file says how.
+- A commit that changes a golden hash (`packages/sim/test/golden.test.ts` and any other snapshot in the sim's or the server's tests) says which and why in a `Golden:` trailer, with the other trailers at the end of its message, naming each changed key: `Golden: gifts, itemsAgainstTraits, mirrors: Saruman's cast events name Fire of Orthanc again`. Update them with `vitest -u` only for a change that means to alter them. CI checks each commit of a pull request (`docs/sim-spec.md` section 15, Determinism).
 - Pull requests are merged by rebase only. Each commit lands on `main` as it is, so give each one a clear message and keep it passing `pnpm check`. To bring a branch up to date, rebase it on `main`; don't merge `main` into it. If you merge a pull request, use the rebase method.
 - Rebase a branch on the latest `main` just before opening its pull request. GitHub runs no workflows for a pull request opened with a merge conflict, and the automated review (`.github/workflows/claude-code-review.yml`) runs only when a pull request is opened, reopened or marked ready for review, not on later pushes, so one opened with a conflict misses it. If a pull request has no review from it, comment `@claude review` on the pull request to start one, from an account with write access to the repository: the workflow ignores comments from bots, and comments posted by GitHub Actions start no workflow.
 
@@ -65,7 +67,7 @@ The automated review (`.github/workflows/claude-code-review.yml`) follows this s
    - no outcome that depends on the iteration order of unordered data, or on a sort without a full tie-break;
    - no random draw added to, removed from or moved within a generator stream unless the change means to, since it shifts every later draw;
    - geometric choices made in the acting team's perspective.
-   A sim change that alters fights it shouldn't is a bug; say which fights.
+   A sim change that alters fights it shouldn't is a bug; say which fights. A commit that changes golden hashes says which and why in its `Golden:` trailer, which CI checks is there and names each changed key; check that the reason holds up and that the fights or games it alters are the ones the change means to.
 2. **Rules match the docs.** Behaviour matches `docs/design.md` and the spec it implements. A changed rule or number is updated in `docs/design.md` (and the spec) in the same change. Numbers live in `packages/sim/src/data/`, with whole-number percents and durations in seconds. New or changed doc text uses terms as `docs/glossary.md` defines them, and a new term is added to it.
 3. **Bugs.**
    - wrong results and crashes;
