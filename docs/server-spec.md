@@ -386,22 +386,25 @@ Two smaller tools from section 9 and `viewer-spec.md` section 6 do part of this:
 
 | Event | Level | Fields |
 |---|---|---|
-| `server-started` | info | `url`, `version`, `protocol`, `client` (whether there is a client build to serve) |
+| `server-started` | info | `url`, `version`, `protocol`, `client` (whether there is a client build to serve), `chosenSeeds` (whether it takes chosen seeds, section 9) |
 | `server-stopping` | info | `signal`, `lobbies` |
 | `connection-opened` | info | `connection` |
 | `connection-closed` | info | `connection`, `code`, `ms` it was open |
-| `connection-error`, `too-many-messages` | warn | `connection`, and the error's `message` |
+| `connection-error` | warn | `connection`, and the error's `message` |
+| `too-many-messages` | warn | `connection`: it sent more messages than the rate limit allows, and is closed |
 | `lobby-created` | info | `lobby`, `connection` |
 | `match-started` | info | `lobby`, `seed`, `people`, `bots`: the lobby host started the game |
 | `match-finished` | info | Once, when the game is over, however it ended: `lobby`, `stage`, `round`, `places` by seat, the seats with `people`, `ms` it lasted. A lobby everyone left closes without it, as its game never ends |
 | `lobby-closed` | info | `lobby`, `reason`: `over`, `empty`, `idle` or `error` |
 | `refused` | info | `connection`, `lobby`, `seat`, `request`, `reason` |
+| `report-failed` | error | `lobby`, `error`: making the report on a game that threw threw too, so the `error` line after it has no report |
 | `error` | error | `where` (`update`, `disconnect` or `message:<type>`), `lobby`, `error` (`name`, `message`, `stack`), `report`: the game report, with its record |
 | `client-report` | error | `report`, the page's report as it came; `server`, the server's own report on the lobby's game for an online report whose lobby is still open, or null |
 | `websocket-refused` | warn | `origin`, the `Origin` header of a WebSocket upgrade refused for its web origin (section 9) |
 | `report-refused` | warn | `reason`: `too large` or `not a JSON object` |
 | `reports-turned-away` | warn | `count` the limit turned away in a window, and the window's `seconds`: logged once, when the window ends (section 13.3) |
 | `crash` | error | `error`: something thrown outside any lobby's handling, logged before the process stops |
+| `log-failed` | error | `of`, the event of an entry that couldn't be written as JSON, and the `error` |
 
 - **An error in a match:** `Lobbies` catches anything thrown while it handles a message, a disconnect or a lobby's timers. It logs `error` with a report on the lobby's game, then closes the lobby, whose game can't be trusted to go on: everyone connected gets `left` with the reason "Something went wrong with this game, and it has ended.", and the lobby is logged closed with reason `error`. A person whose `leave` threw is told too, though they were already out of the lobby, and so is one whose `join` or `rejoin` threw, in the lobby it names. Other lobbies play on. A message that throws outside a lobby is refused with "Something went wrong on the server."
 - Logs hold seeds, so they stay with whoever runs the server.
