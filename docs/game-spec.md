@@ -4,6 +4,7 @@ Implementation spec for the game around the fights: the shop, the economy, the r
 
 - `design.md` is the source of truth for game rules and content. This spec adds the implementation detail and the defaults needed to build it.
 - Every number here is a *placeholder* to be tuned during balancing. Keep numbers in data files, not in logic.
+- Tables between `<!-- data:… -->` markers are generated from the data files or checked against them (`design.md`'s header).
 
 ---
 
@@ -309,9 +310,13 @@ During planning, living players act in any order: buy, sell, reroll, buy XP, loc
   - The cost is drawn evenly from the stage's costs, skipping costs with no copies left. The unit is then picked as in 6.2 and taken out of the pool.
   - The component is drawn evenly from the six.
 
+  <!-- data:council-costs -->
+
   | Stage | 1 | 2 | 3 | 4 | 5+ |
   |---|---|---|---|---|---|
   | Unit costs | 1 | 1–2 | 2–3 | 3–4 | 3–5 |
+
+  <!-- /data:council-costs -->
 
 - **Pick order:** living players are sorted by HP, lowest first, with ties in a seeded order, and pick in groups of two in that order.
 - **Picking:** a player in the current group who hasn't picked takes any option still there. The unit is gained (7.2) and the component or Ring of Power goes to their items. When everyone in the group has picked, the next group's turn begins.
@@ -322,6 +327,8 @@ During planning, living players act in any order: buy, sell, reroll, buy XP, loc
 
 - Each PvE round has a fixed board of monsters (`data/pve.ts`). Monsters are units for the sim with no traits. They have no shop cost: their only cost is the one their abilities scale by (9.8).
 - **Loot:** every living player gets the round's loot, whether they win or lose. Components are drawn evenly from the six with the game generator; Smith's Tongs (`loot.tongs` in `data/pve.ts`, a field every PvE round has, 0 where the table shows none) draw nothing.
+
+  <!-- data:pve-rounds -->
 
   | Round | Monsters | Loot |
   |---|---|---|
@@ -334,9 +341,13 @@ During planning, living players act in any order: buy, sell, reroll, buy XP, loc
   | 5-7 | Mûmak, 3 goblin archers | 2 components, 4 gold |
   | 6-7 on | The Balrog, 4 Moria goblins | 2 components, 4 gold |
 
+  <!-- /data:pve-rounds -->
+
 ### 9.8 Monsters
 
 1★ stats; star multipliers don't apply because monsters are always 1★. All have Ability Power 100, Crit Chance 25%, Crit Damage 140% and Dodge 0%.
+
+<!-- data:monster-stats -->
 
 | Monster | Large | Health | Attack Damage | Attack Speed | Range | Armor | Magic Resist | Mana |
 |---|---|---|---|---|---|---|---|---|
@@ -348,8 +359,12 @@ During planning, living players act in any order: buy, sell, reroll, buy XP, loc
 | Mûmak | yes | 4500 | 150 | 0.50 | 1 | 60 | 40 | 0 / 80 |
 | The Balrog | yes | 6000 | 180 | 0.70 | 2 | 60 | 60 | 0 / 70 |
 
+<!-- /data:monster-stats -->
+
 - **The Balrog** gains 25% Health and Attack Damage for each stage after 6.
 - Abilities use the building blocks of `sim-spec.md` section 10, with a wind-up and delivery as units' have (`sim-spec.md` section 7.6). Their values scale like a unit of the given cost, which nothing else reads, the Nazgûl's prey included (`sim-spec.md` section 12.3):
+
+  <!-- data:monster-abilities -->
 
   | Monster | Cost for scaling | Ability |
   |---|---|---|
@@ -357,6 +372,8 @@ During planning, living players act in any order: buy, sell, reroll, buy XP, loc
   | Watcher in the Water | 4 | **Tentacles:** 0.8 D to the target and enemies next to it, and a 1.5s stun |
   | Mûmak | 4 | **Trample:** rides through a 3-hex line; 1.0 D and a 1s stun to enemies hit |
   | The Balrog | 5 | **Whip of flame:** 1.2 D magic damage in a 6-hex cone and a 1s stun |
+
+  <!-- /data:monster-abilities -->
 
 - Each surviving monster counts as a 1★ unit for player damage.
 - `sim-spec.md` gets the monsters when they are added to the sim.

@@ -16,6 +16,7 @@
     "build": "pnpm -r --if-present build",
     "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build",
     "balance": "pnpm --filter @lotr-tactics/sim balance",
+    "docs:tables": "pnpm --filter @lotr-tactics/sim docs:tables",
     "models": "pnpm --filter @lotr-tactics/client models",
     "portraits": "pnpm --filter @lotr-tactics/client portraits",
     "items": "pnpm --filter @lotr-tactics/client items",

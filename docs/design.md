@@ -4,6 +4,8 @@ A browser-based, multiplayer auto battler in the style of Teamfight Tactics, fea
 
 Status: early design. Numbers marked *(placeholder)* are starting points for tuning, not final values.
 
+The numbers live in `packages/sim/src/data/`. The tables between `<!-- data:… -->` and `<!-- /data:… -->` markers, here and in [`sim-spec.md`](sim-spec.md) and [`game-spec.md`](game-spec.md), are generated from them by `pnpm docs:tables`: to change a number in one, change the data and run it, rather than editing the table. What is still written by hand is checked against the data by the sim's tests (`packages/sim/test/doc-tables.test.ts`), which say what differs and how to fix it: the cells a generated table keeps from the doc, such as the units' ability text, the marked tables the specs write by hand, and many numbers in the prose. A rule or number not built yet is described outside the markers until it is.
+
 ---
 
 ## 1. Pillars
@@ -59,6 +61,8 @@ Each unit has one origin and one or two classes. All numbers are *(placeholder)*
 
 ### Origins
 
+<!-- data:origins -->
+
 | Origin | Units | Breakpoints | Effect |
 |---|---|---|---|
 | Hobbit | 6 | 2/4/6 | Hobbits gain +100 / +250 / +450 Health and have **stout hearts**: each Hobbit shrugs off the first 1 / 2 / 3 stuns an enemy puts on it in a fight. A shrugged stun doesn't take hold, so it interrupts nothing; the rest of the ability, its damage, slows and the like, still lands |
@@ -71,6 +75,8 @@ Each unit has one origin and one or two classes. All numbers are *(placeholder)*
 | Nazgûl | 3 | 2/3 | **Hunters of the Ring:** at combat start the Nazgûl mark their **prey**: the enemy bearing the One Ring, or else the enemy holding the most items. Nazgûl go for the prey and deal it +20% / +40% damage, +40% / +80% if it bears the One Ring, and they see through the Ring's invisibility |
 | Ent (unique) | 1 | 1 | Treebeard is Large and regenerates 2% max Health per second |
 | Dark Lord (unique) | 1 | 1 | Sauron is Large; your Orcs and Nazgûl deal +15% damage |
+
+<!-- /data:origins -->
 
 - **Stout hearts:** stun immunity comes first, so a stun Miruvor blocks spends no shrug, and the shrugs wait for later stuns. Every stun counts, from abilities, items and Gifts alike (Elven Rope, the Horn of Helm Hammerhand).
 - **Growing power:** the gain comes as the ability goes off, so an interrupted cast gives nothing (section 7, Mana and abilities). Every Istari means every living Istari on the team, the caster included.
@@ -98,6 +104,8 @@ The Nine seeking the Ring: the Nazgûl trait answers the choice of which unit ca
 
 Every class has members from both sides.
 
+<!-- data:classes -->
+
 | Class | Units | Breakpoints | Effect |
 |---|---|---|---|
 | Guardian | 9 | 2/4/6 | At combat start, Guardians gain a 200 / 400 / 700 shield for 8 seconds |
@@ -106,6 +114,8 @@ Every class has members from both sides.
 | Burglar | 6 | 2/4/6 | Burglars leap to the enemy backline at combat start, target the farthest enemy, and gain +20% / +45% / +75% Crit Damage |
 | Captain | 7 | 2/4/6 | Allies in a Captain's **file** deal +10% / +20% / +35% damage |
 | Sorcerer | 6 | 2/4/6 | Sorcerers gain +20 / +45 / +80 Ability Power |
+
+<!-- /data:classes -->
 
 - **The flank charge:** from 2 seconds on, at its first act when it isn't stunned or busy, each Rider picks the farthest enemy within 3 hexes of it that has a free hex next to it, charges to that hex and makes that enemy its target; the bonus damage lands on arrival. With no such enemy, it charges its current target instead; one already next to the enemy it picks deals the damage at once. So the openings come in two beats: the Burglars' leaps to the back line at combat start, then the Riders' charges into the second line. A flank charge isn't an ability, so nothing interrupts it.
 - **The file:** the band of hexes running straight in front of a Captain and behind it, across the whole board, whose centres are no more than half a hex to its left or right: one row away the two hexes ahead or behind, two rows away the one straight ahead or behind, and so on. In the front row a Captain lifts the carries behind it, in the back row the frontliners ahead of it. It is checked when damage is dealt, so a file moves with its Captain. The Captain itself isn't in its file, summons in it are, and several Captains don't stack. In planning, the client lights a Captain's file while it is dragged, and while the pointer is on it.
@@ -122,6 +132,8 @@ A unit tag for Treebeard, Sauron and the big PvE enemies (Cave Troll, Watcher in
 
 ### 1-cost
 
+<!-- data:units-1 -->
+
 | Unit | Origin | Class | Template | Range | Ability |
 |---|---|---|---|---|---|
 | Sam | Hobbit | Guardian | Tank | 1 | **Loyal:** shields himself and the nearest ally for 0.6 S each |
@@ -132,7 +144,11 @@ A unit tag for Treebeard, Sauron and the big PvE enemies (Cave Troll, Watcher in
 | Gorbag | Orc | Archer | Archer | 4 | **Volley:** 3 quick arrows at the target, 0.4 D each |
 | Haldir | Elf | Archer | Archer | 4 | **Lórien volley:** an arrow at each of the 3 nearest enemies, 0.7 D each |
 
+<!-- /data:units-1 -->
+
 ### 2-cost
+
+<!-- data:units-2 -->
 
 | Unit | Origin | Class | Template | Range | Ability |
 |---|---|---|---|---|---|
@@ -144,7 +160,11 @@ A unit tag for Treebeard, Sauron and the big PvE enemies (Cave Troll, Watcher in
 | Radagast | Istari | Sorcerer | Caster | 3 | **Flock:** 0.8 D magic damage to the target and enemies next to it; enemies hit attack 25% slower for 3s |
 | Ringwraith | Nazgûl | Burglar | Skirmisher | 1 | **Black Breath:** 1.2 D magic damage to the target and a 1.5s stun |
 
+<!-- /data:units-2 -->
+
 ### 3-cost
+
+<!-- data:units-3 -->
 
 | Unit | Origin | Class | Template | Range | Ability |
 |---|---|---|---|---|---|
@@ -156,7 +176,11 @@ A unit tag for Treebeard, Sauron and the big PvE enemies (Cave Troll, Watcher in
 | Uglúk | Orc | Guardian | Tank | 1 | **Bred for war:** gains a 1.0 S shield and can't be stunned for 4s |
 | Faramir | Gondor | Archer, Captain | Archer | 4 | **Ranger's shot:** a heavy shot at the farthest enemy for 1.5 D |
 
+<!-- /data:units-3 -->
+
 ### 4-cost
+
+<!-- data:units-4 -->
 
 | Unit | Origin | Class | Template | Range | Ability |
 |---|---|---|---|---|---|
@@ -168,7 +192,11 @@ A unit tag for Treebeard, Sauron and the big PvE enemies (Cave Troll, Watcher in
 | Éowyn | Rohan | Guardian | Fighter | 1 | **Shieldmaiden:** strikes the target for 1.3 D, double against Nazgûl, and gains +30 Armor and Magic Resist for 4s |
 | Khamûl | Nazgûl | Rider | Fighter | 1 | **Shadow ride:** charges through a 3-hex line for 0.9 D magic damage; enemies hit attack 25% slower for 3s |
 
+<!-- /data:units-4 -->
+
 ### 5-cost
+
+<!-- data:units-5 -->
 
 | Unit | Origin | Class | Template | Range | Ability |
 |---|---|---|---|---|---|
@@ -181,6 +209,8 @@ A unit tag for Treebeard, Sauron and the big PvE enemies (Cave Troll, Watcher in
 | Aragorn | Gondor | Captain | Fighter | 1 | **Andúril:** strikes the target for 1.4 D; the 2 allies with the lowest Health % heal 0.6 H |
 | Saruman | Istari | Sorcerer | Caster | 4 | **Fire of Orthanc:** 1.0 D true damage to the farthest enemy and its neighbours |
 
+<!-- /data:units-5 -->
+
 - **Against an origin:** Merry's 60%, Frodo's ×1.5 and Éowyn's double damage go by the target's origin, so a Ring of the Nine's bearer counts as a Nazgûl (section 9), and Orc grunts as Orc units.
 - **Gimli's tally:** each enemy the blow kills gives him the buff, which stacks.
 
@@ -188,11 +218,15 @@ A unit tag for Treebeard, Sauron and the big PvE enemies (Cave Troll, Watcher in
 
 Ability numbers are multiples of three base values *(placeholder)*:
 
+<!-- data:ability-values -->
+
 | Token | Meaning | Base |
 |---|---|---|
 | D | Damage | 200 |
 | S | Shield | 250 |
 | H | Heal | 200 |
+
+<!-- /data:ability-values -->
 
 - Value = multiple × base × cost factor × star factor × Ability Power / 100.
   - Cost factor: 1 + 0.25 per cost above 1 (1.0 / 1.25 / 1.5 / 1.75 / 2.0).
@@ -205,16 +239,20 @@ Ability numbers are multiples of three base values *(placeholder)*:
 
 Every ability winds up before it goes off, and some then travel (section 7, Mana and abilities); a stun during the wind-up interrupts it, so a longer wind-up is a bigger window to stun the caster in. The wind-up follows what the unit does: 0.35 s for a dash or charge, 0.4 s for a blow, a shot, a throw or a horn, 0.5 s for a spell or a Large unit's heavy blow or throw, and 0.6 s for the two greatest spells. All times are *(placeholder)*.
 
+<!-- data:ability-timing -->
+
 | Wind-up | Delivery | Abilities |
 |---|---|---|
 | 0.35 s | dash | Sneak (Grishnákh), Morgul mace (Witch-king) |
 | 0.35 s | charge | Shadow ride (Khamûl), Forth Eorlingas! (Théoden) |
 | 0.4 s | strike | Loyal (Sam), Barrow-blade (Merry), Shield bash (Beregond), Doorward (Háma), Warg bite (Sharku), Slip away (Frodo), Horn of the Hornburg (Gamling), Lord of Moria (Balin), Riddles in the Dark (Bilbo), My precious (Gollum), And my axe! (Gimli), Horn of Gondor (Boromir), Spear thrust (Éomer), Shieldmaiden (Éowyn), Bred for war (Uglúk), Andúril (Aragorn), Iron Hills (Dáin), Unleash the Orcs (Gothmog) |
 | 0.4 s | projectile | Stone toss (Pippin), Volley (Gorbag), Lórien volley (Haldir), Ranger's shot (Faramir), Piercing arrow (Lurtz), Flurry (Legolas) |
+| 0.5 s | strike | Healer of Rivendell (Elrond), Sweep (Sauron) |
 | 0.5 s | projectile | Black Breath (Ringwraith) |
 | 0.5 s | lob | Flock (Radagast), Fire of Orthanc (Saruman), Boulder (Treebeard) |
-| 0.5 s | strike | Healer of Rivendell (Elrond), Sweep (Sauron) |
 | 0.6 s | strike | You shall not pass (Gandalf), Light of the Eldar (Galadriel) |
+
+<!-- /data:ability-timing -->
 
 - **Strike:** the effects land as the wind-up ends.
 - **Projectile:** an arrow, stone or shadow that flies at 12 hexes a second, the speed of ranged attacks, and follows its target. A volley sends one at each enemy it picked, a bounce hops from one to the next, and a piercing arrow strikes each enemy on its line as it reaches it.
@@ -228,6 +266,8 @@ Every ability winds up before it goes off, and some then travel (section 7, Mana
 
 Each unit names its own template, in the unit tables above. Values are for a 1★, 1-cost unit *(placeholder)*.
 
+<!-- data:stat-templates -->
+
 | Template | Health | Attack Damage | Attack Speed | Range | Armor / Magic Resist | Mana (start/max) | Attacks with |
 |---|---|---|---|---|---|---|---|
 | Tank | 650 | 45 | 0.60 | 1 | 40 | 30/90 | blows |
@@ -237,6 +277,8 @@ Each unit names its own template, in the unit tables above. Values are for a 1�
 | Archer | 450 | 46 | 0.75 | 4 | 15 | 0/60 | projectiles |
 | Caster | 450 | 35 | 0.65 | 4 | 15 | 20/70 | projectiles |
 | Support | 500 | 35 | 0.60 | 3 | 20 | 40/80 | projectiles |
+
+<!-- /data:stat-templates -->
 
 - **Bruiser:** more Health and damage than a Tank, less Armor and Magic Resist, and a long mana bar, for units that hold the front by hitting.
 - **Support:** casts early (40 of 80 mana) from the second row, sturdier than a Caster, weak in its attacks.
@@ -254,6 +296,8 @@ Six components instead of TFT's nine, giving 21 combined items. All numbers are 
 
 ### Components
 
+<!-- data:components -->
+
 | Component | Stat |
 |---|---|
 | Blade | +15% Attack Damage |
@@ -263,9 +307,13 @@ Six components instead of TFT's nine, giving 21 combined items. All numbers are 
 | Lembas | +150 Health |
 | Staff | +15 Ability Power |
 
+<!-- /data:components -->
+
 ### Combined items
 
 A combined item gives the stats of both its components, plus its effect.
+
+<!-- data:combined-items -->
 
 | Recipe | Item | Effect |
 |---|---|---|
@@ -290,6 +338,8 @@ A combined item gives the stats of both its components, plus its effect.
 | Lembas + Lembas | Ent-draught | +300 Health |
 | Lembas + Staff | Athelas | After each cast, heals the ally with the lowest Health % for 200 |
 | Staff + Staff | Wizard's Staff | +40 Ability Power |
+
+<!-- /data:combined-items -->
 
 ### Rules
 
@@ -418,11 +468,15 @@ All numbers are *(placeholder)*.
 - **Interest:** +1 gold for every 10 gold held, up to +5 at 50 gold.
 - **Streaks** (win or loss):
 
+  <!-- data:streak-gold -->
+
   | Streak | Bonus gold |
   |---|---|
   | 2–3 | +1 |
   | 4 | +2 |
   | 5 or more | +3 |
+
+  <!-- /data:streak-gold -->
 
 - **Winning a PvP round:** +1 gold.
 - **Selling a unit:** refunds the full cost of every copy in it.
@@ -442,6 +496,8 @@ All numbers are *(placeholder)*.
 - Start at level 1; reach level 2 at round 1-1 and level 3 at round 2-1 automatically.
 - Level is the number of units allowed on the board. Maximum level is 9.
 
+<!-- data:levels -->
+
 | Level | XP to reach | 1-cost | 2-cost | 3-cost | 4-cost | 5-cost |
 |---|---|---|---|---|---|---|
 | 1–2 | — | 100% | | | | |
@@ -453,15 +509,21 @@ All numbers are *(placeholder)*.
 | 8 | 48 | 18% | 25% | 32% | 22% | 3% |
 | 9 | 76 | 10% | 20% | 25% | 35% | 10% |
 
+<!-- /data:levels -->
+
 The cost columns are the odds that a shop slot shows a unit of that cost.
 
 ### Unit pool
 
 Copies of each unit in the shared pool:
 
+<!-- data:pool -->
+
 | Cost | 1 | 2 | 3 | 4 | 5 |
 |---|---|---|---|---|---|
 | Copies | 22 | 20 | 17 | 10 | 9 |
+
+<!-- /data:pool -->
 
 A 3★ needs 9 copies, so a 3★ 5-cost takes every copy in the game.
 
@@ -480,6 +542,8 @@ With 7 or 8 units per cost tier (TFT has about 13), a specific unit appears in t
 
 **Stage 2 onwards** (7 rounds per stage):
 
+<!-- data:stages -->
+
 | Round | Type |
 |---|---|
 | x-1 | PvP |
@@ -489,6 +553,8 @@ With 7 or 8 units per cost tier (TFT has about 13), a specific unit appears in t
 | x-5 | PvP |
 | x-6 | PvP |
 | x-7 | PvE |
+
+<!-- /data:stages -->
 
 ### Council of Elrond
 
@@ -507,6 +573,8 @@ Gifts are augments: lasting bonuses each player picks for themselves. All number
 - Gifts last the rest of the game. Planning lasts longer in rounds with an offer.
 - **Your units** means the units on your board when a fight starts, not summons, unless the Gift names them. **Front row** and **back row** are the rows they start in.
 - A **crest** counts one more unit towards a trait, as long as at least one unit on your board has it.
+
+<!-- data:gifts -->
 
 **Silver (2-1)**
 
@@ -562,6 +630,8 @@ Gifts are augments: lasting bonuses each player picks for themselves. All number
 | Pits of Isengard | Crest: Orc |
 | Ringwraiths' Call | Crest: Nazgûl |
 
+<!-- /data:gifts -->
+
 ### The One Ring
 
 One per lobby. Its power grows the longer it is worn, but so do its drawbacks. All numbers are *(placeholder)*.
@@ -572,6 +642,8 @@ One per lobby. Its power grows the longer it is worn, but so do its drawbacks. A
 - **The Nazgûl's prey:** against a board with the Nazgûl trait active, the bearer is the Nazgûl's first prey (section 4, Hunters of the Ring): they go for it, see through its invisibility, and deal it double the trait's damage. Against other boards it is as above.
 - **Corruption** rises by 1 at the start of each PvP and PvE round the Ring has a bearer; Council rounds don't count. Hobbit bearers gain it only every other round. Each point gives the bearer +10% damage, and the drawbacks stack:
 
+  <!-- data:corruption -->
+
   | Corruption | Tier | Damage | Drawback added |
   |---|---|---|---|
   | 1–3 | Boon | +10% to +30% | None |
@@ -579,6 +651,8 @@ One per lobby. Its power grows the longer it is worn, but so do its drawbacks. A
   | 7–8 | Grip | +70% to +80% | "Mine!": allies' heals and shields don't reach the bearer |
   | 9 | Betrayal | +90% | Attacks its nearest ally, and can't cast, for the first 3 seconds of each fight |
   | 10 | Consumed | — | The bearer is lost; the Ring returns to the next Council |
+
+  <!-- /data:corruption -->
 
 - **Sam:** if Sam is next to the bearer when a fight starts, its drawbacks act as if Corruption were 2 lower. The damage bonus doesn't change.
 - **Corruption belongs to the Ring,** not the unit. Moving the Ring or selling the bearer doesn't reset it; selling the bearer leaves the Ring with the player, unworn.
@@ -598,6 +672,8 @@ An item family with the One Ring at the top. All numbers are *(placeholder)*.
 - **Wearing:** a Ring of Power is an item. The player gives it to a unit, where it takes one of the 3 item slots and stays like any other item, until the unit is sold or Smith's Tongs take it off (section 6). It never combines. A unit can wear only one Ring of Power; the One Ring doesn't count, as it takes no item slot.
 - **Kin:** the Three are 50% stronger on an Elf or an Istari, and the Seven give double on a Dwarf.
 
+<!-- data:rings-of-power -->
+
 | Ring | Family | Effect |
 |---|---|---|
 | Narya, the Ring of Fire | The Three | The bearer and allies within 2 hexes gain +20% Attack Speed (+30% on an Elf or Istari) |
@@ -606,9 +682,13 @@ An item family with the One Ring at the top. All numbers are *(placeholder)*.
 | Ring of the Seven | The Seven | After each PvP or PvE round, gain 1 gold if the bearer is on your board (2 on a Dwarf) |
 | Ring of the Nine | The Nine | The bearer is a Nazgûl as well as its own origin: it counts towards the Nazgûl trait and gets everything Nazgûl get, from the trait's hunt (it hunts the prey with the Nazgûl) to Sauron's bonus, Éowyn's double damage and Merry's Barrow-blade. While a player holds the One Ring, the bearer also deals 5% more damage per point of the One Ring's Corruption |
 
+<!-- /data:rings-of-power -->
+
 - **The One and the rest:** when the One Ring is destroyed in Mount Doom, the Three fade and the Nine are undone. Every one of them leaves the game, from units and players alike, and no Council offers them again. The Seven are untouched. Destroying the Ring is a blow to everyone who wears the Three or the Nine, the destroyer included.
 
 ### PvE rounds
+
+<!-- data:pve-rounds -->
 
 | Round | Enemies |
 |---|---|
@@ -620,6 +700,8 @@ An item family with the One Ring at the top. All numbers are *(placeholder)*.
 | 5-7 | Mûmak, with goblin archers |
 | 6-7 onwards | The Balrog, stronger each time, with Moria goblins |
 
+<!-- /data:pve-rounds -->
+
 Every PvE round drops item components. All but 1-1, 1-2 and 3-7 drop gold too, and 4-7 a Smith's Tongs (section 6). How many of each, and how many enemies, are placeholders ([`game-spec.md`](game-spec.md) section 9.7).
 
 ### Player HP and damage
@@ -627,9 +709,13 @@ Every PvE round drops item components. All but 1-1, 1-2 and 3-7 drop gold too, a
 - Every player starts with 100 HP. At 0 HP a player is eliminated; the last player standing wins.
 - Damage for losing a fight = stage damage + the winner's surviving units.
 
+  <!-- data:stage-damage -->
+
   | Stage | 1 | 2 | 3 | 4 | 5 | 6 | 7+ |
   |---|---|---|---|---|---|---|---|
   | Stage damage | 0 | 2 | 5 | 8 | 10 | 12 | 17 |
+
+  <!-- /data:stage-damage -->
 
   Each surviving enemy unit adds 1 damage at 1★, 2 at 2★ and 3 at 3★. This holds for PvE fights too: each surviving monster counts as a 1★ unit, so a lost PvE round costs HP even in stage 1.
 - On a timeout, both players take damage as if they had lost.
