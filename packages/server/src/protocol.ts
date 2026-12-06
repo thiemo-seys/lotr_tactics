@@ -4,8 +4,9 @@ import type { Action } from '@lotr-tactics/sim';
 import type { MatchView, RoundRecord } from './view.js';
 
 /**
- * The protocol's version, separate from the game's. It goes up by one with each change a client and a
- * server built from either side of it would disagree on, listed in `PROTOCOL-CHANGELOG.md`. Nothing checks it yet.
+ * The protocol's version, separate from the game's. It goes up by one with the first change after a game release
+ * that a client and a server built from either side of it would disagree on, listed in `PROTOCOL-CHANGELOG.md`.
+ * Nothing checks it yet.
  */
 export const PROTOCOL_VERSION = 1;
 

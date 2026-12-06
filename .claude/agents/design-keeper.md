@@ -30,7 +30,7 @@ You look after the project's documents:
 4. A default that a spec sets but `design.md` doesn't belongs in that spec's "Defaults set by this spec" table.
 5. Check that the Status section of `CLAUDE.md` still describes what's built.
 6. Check that changed doc text uses terms as `docs/glossary.md` defines them, and that a new term, or a new meaning for one, has been added to it.
-7. Check that a change someone would notice in the game has its line under the unreleased version in `CHANGELOG.md`, and that one that changes the protocol, as `PROTOCOL-CHANGELOG.md` defines it, raised `PROTOCOL_VERSION` and has its line there.
+7. Check that a change someone would notice in the game has its line under the unreleased version in `CHANGELOG.md`, and that one that changes the protocol, as `PROTOCOL-CHANGELOG.md` defines it, has its line under the unreleased protocol version there, and that `PROTOCOL_VERSION` has been raised once since the last game release.
 
 ## Finding contradictions
 

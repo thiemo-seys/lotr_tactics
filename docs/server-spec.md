@@ -185,7 +185,7 @@ type PublicPlayer = Omit<PlayerView, 'shop' | 'shopLocked' | 'xp' | 'giftOffer' 
 
 JSON text messages over one WebSocket.
 
-The protocol has a version of its own, `PROTOCOL_VERSION` in `protocol.ts`, separate from the game's version, and shown beside it on the menu (section 10, Menu). It goes up by one with each change that a client and a server built from either side of it would disagree on: the messages and the types they carry, but also content ids, fights (the client replays each fight from its input) and which actions the game allows. `PROTOCOL-CHANGELOG.md` lists what counts and each version's changes. Nothing checks the version yet.
+The protocol has a version of its own, `PROTOCOL_VERSION` in `protocol.ts`, separate from the game's version, and shown beside it on the menu (section 10, Menu). It goes up by one with the first change after a game release that a client and a server built from either side of it would disagree on, and later changes before the next release keep it: the messages and the types they carry, but also content ids, fights (the client replays each fight from its input) and which actions the game allows. `PROTOCOL-CHANGELOG.md` lists what counts and each version's changes. Nothing checks the version yet.
 
 **Client to server**
 

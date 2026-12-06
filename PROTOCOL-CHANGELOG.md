@@ -16,15 +16,11 @@ A client-only change, such as to a panel, a model or a sound, doesn't change the
 
 ## How to keep it
 
-- A change to the protocol raises `PROTOCOL_VERSION` by one, unless the unreleased version below has already raised it, and adds its line under that version, in the same commit.
+- A change to the protocol adds its line under the unreleased protocol version, in the same commit. If there is no unreleased version, the change raises `PROTOCOL_VERSION` by one and opens its heading above the others, as `## Version 2 (unreleased)`. Changes until the next game release then add their lines under that heading without raising the version again.
 - Start each line with a tag from the list above (**Messages**, **Meaning**, **Content**, **Fights**, **Rules**), say what changed, and for a message, which way it goes.
-- When a game version is released, the unreleased protocol version's heading names it: `(game 0.2.0)`.
+- When a game version is released, the unreleased protocol version's heading, if there is one, names it: `(game 0.2.0)`. A release that leaves the protocol as it was adds nothing here.
 
 ---
-
-## Version 2 (unreleased)
-
-Nothing yet: `PROTOCOL_VERSION` is still 1.
 
 ## Version 1 (game 0.1.0)
 

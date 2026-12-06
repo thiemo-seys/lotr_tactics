@@ -52,7 +52,7 @@ Online play (`docs/server-spec.md`), lobbies with bots in the empty seats, is in
 - In data, percentages and multipliers are whole-number percents (25 for 25%, 70 for 0.7 D) and durations are in seconds (`docs/sim-spec.md` section 4).
 - When a rule or number changes, update `docs/design.md` (and `docs/sim-spec.md` if it affects the sim) in the same change.
 - In the docs, use terms as `docs/glossary.md` defines them. A new term, or a new meaning for one, goes into the glossary in the same change.
-- A change someone would notice in the game, numbers included, adds its line under the unreleased version in `CHANGELOG.md` in the same commit. A change a client and a server built from either side of it would disagree on, which covers content ids, fights and the game's rules as well as the messages, raises `PROTOCOL_VERSION` and adds its line to `PROTOCOL-CHANGELOG.md` in the same commit. Each file says how.
+- A change someone would notice in the game, numbers included, adds its line under the unreleased version in `CHANGELOG.md` in the same commit. A change a client and a server built from either side of it would disagree on, which covers content ids, fights and the game's rules as well as the messages, adds its line under the unreleased protocol version in `PROTOCOL-CHANGELOG.md` in the same commit, and if there is none yet, raises `PROTOCOL_VERSION` and opens it. Each file says how.
 - Pull requests are merged by rebase only. Each commit lands on `main` as it is, so give each one a clear message and keep it passing `pnpm check`. To bring a branch up to date, rebase it on `main`; don't merge `main` into it. If you merge a pull request, use the rebase method.
 - Rebase a branch on the latest `main` just before opening its pull request. GitHub runs no workflows for a pull request opened with a merge conflict, and the automated review (`.github/workflows/claude-code-review.yml`) runs only when a pull request is opened, reopened or marked ready for review, not on later pushes, so one opened with a conflict misses it. If a pull request has no review from it, comment `@claude review` on the pull request to start one, from an account with write access to the repository: the workflow ignores comments from bots, and comments posted by GitHub Actions start no workflow.
 
@@ -75,7 +75,7 @@ The automated review (`.github/workflows/claude-code-review.yml`) follows this s
    - helper text or tooltips that repeat what is already on screen;
    - Node APIs in `packages/server/src` outside `server.ts` and `main.ts`.
 4. **Tests.** A new rule or behaviour has a test that would fail if it broke.
-5. **Changelogs.** A change someone would notice in the game has its line in `CHANGELOG.md`; one that changes the protocol, as `PROTOCOL-CHANGELOG.md` defines it, raises `PROTOCOL_VERSION` and has its line there.
+5. **Changelogs.** A change someone would notice in the game has its line in `CHANGELOG.md`; one that changes the protocol, as `PROTOCOL-CHANGELOG.md` defines it, has its line under the unreleased protocol version there, and `PROTOCOL_VERSION` has been raised once since the last game release.
 
 Not worth a comment: style and naming, anything lint, the typecheck or the tests already catch, numbers (they are placeholders until balancing), and problems the pull request doesn't touch.
 
