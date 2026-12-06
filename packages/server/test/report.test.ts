@@ -1,5 +1,6 @@
 import { Bot } from '@lotr-tactics/sim';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { MATCH } from '../src/config.js';
 import { Lobbies, BROKEN_GAME } from '../src/lobbies.js';
 import type { Client } from '../src/lobby.js';
 import type { LogEntry } from '../src/log.js';
@@ -45,6 +46,33 @@ function busyMatch(): TestMatch {
 }
 
 describe('match records', () => {
+  it('stop at their cap, say so, and keep what they hold when an input after it is refused', () => {
+    const cap = MATCH as { maxInputs: number };
+    const max = cap.maxInputs;
+    try {
+      const { match } = testMatch(3, [0]);
+      const kinds = () => match.record().inputs.map((i) => i.kind);
+      expect(kinds()).toEqual(['start']);
+      cap.maxInputs = 3;
+      expect(match.act(0, { type: 'buy', slot: 0 }).ok).toBe(true);
+      expect(match.act(0, { type: 'move', from: { bench: 0 }, to: { bench: 1 } }).ok).toBe(true);
+      // Full, but nothing has been left out yet.
+      expect(kinds()).toEqual(['start', 'act', 'act']);
+      expect(match.record().complete).toBe(true);
+      // Past the cap, an input is acted on but not kept, and the record says it is incomplete.
+      expect(match.act(0, { type: 'move', from: { bench: 1 }, to: { bench: 2 } }).ok).toBe(true);
+      expect(match.act(0, { type: 'move', from: { bench: 1 }, to: { bench: 3 } }).ok).toBe(false);
+      expect(kinds()).toEqual(['start', 'act', 'act']);
+      expect(match.record().complete).toBe(false);
+      // An input refused past the cap takes nothing out of the record.
+      const kept = match.record().inputs;
+      expect(match.act(0, { type: 'move', from: { bench: 7 }, to: { bench: 6 } }).ok).toBe(false);
+      expect(match.record().inputs).toEqual(kept);
+    } finally {
+      cap.maxInputs = max;
+    }
+  });
+
   it('keep every input the match acted on, with its time, and none it refused', () => {
     const { match } = busyMatch();
     const { inputs, seed, people, complete } = match.record();
