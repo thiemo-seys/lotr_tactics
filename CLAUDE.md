@@ -40,6 +40,7 @@ Browser-based, 8-player auto battler in the style of Teamfight Tactics, with Lor
 - `pnpm music`: render the music from its scores into `packages/client/public/music/` (`calm.mp3`, `fight-start.mp3`, `battle-clash.mp3`, `battle-gallop.mp3`), with FluidSynth, the FluidR3 GM soundfont and ffmpeg installed on the machine
 - `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`: one at a time
 - `pnpm --filter @lotr-tactics/sim test:engines`: check the golden hashes (`packages/sim/test/golden.test.ts`) in Firefox, WebKit and Chromium, as CI's `golden-engines` job does, after installing the browsers with `pnpm --filter @lotr-tactics/sim exec playwright install --with-deps firefox webkit chromium`; it never updates them
+- `pnpm size [--update]`: the size ratchet alone, which `pnpm lint` also runs; `--update` lowers budgets in `scripts/size-budget.json` to files that shrank and drops the ones now within the cap
 
 ## Conventions
 
@@ -52,6 +53,7 @@ Browser-based, 8-player auto battler in the style of Teamfight Tactics, with Lor
 - Functions that make a geometric choice take the acting team and work in its own perspective (`docs/sim-spec.md` section 5).
 - Game numbers live in data files (`packages/sim/src/data/`), not hard-coded in logic. All numbers are placeholders until balancing.
 - Content's display names live in `packages/sim/src/data/names.ts`, the game's name and notice in `packages/client/src/brand.json`, and the URLs of the models, portraits, item art, arenas and music in `packages/client/public/` come from `packages/client/src/assets.ts` (`docs/ip-swap.md`). A new font, library, sound, image or other file from outside the project adds its line to `CREDITS.md`.
+- Big files only shrink. The size ratchet (`scripts/size-ratchet.mjs`, run by `pnpm lint`) fails a source file in `packages/*/src` or `packages/*/scripts` of more than 500 lines unless `scripts/size-budget.json` lists it, a listed file that grows past its budget, and one that shrinks without its budget lowered in the same change (`pnpm size --update`, which never raises one). New trait, item, Gift and ring effects go in modules of their own in `packages/sim/src/combat/`, called from `combat.ts` at the hook point for their moment (`docs/sim-spec.md` section 3, Where new code goes). In the client, a new part of the scene goes in a module of its own rather than `scene.ts`, and new styles in a stylesheet of their own under `src/styles/` rather than `style.css` (`docs/viewer-spec.md` section 2, Where new code goes).
 - In data, percentages and multipliers are whole-number percents (25 for 25%, 70 for 0.7 D) and durations are in seconds (`docs/sim-spec.md` section 4).
 - New or changed content (a unit, trait, item, Gift, monster or summon) is done when it meets `docs/content-checklist.md` and keeps to its complexity budget. A piece still missing, such as a portrait or a model, is listed in `packages/client/test/pending.ts` with why, and the pull request says so.
 - When a rule or number changes, update `docs/design.md` (and `docs/sim-spec.md` if it affects the sim) in the same change.

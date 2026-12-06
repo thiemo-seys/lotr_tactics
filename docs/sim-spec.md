@@ -104,6 +104,42 @@ packages/sim/
   test/
 ```
 
+### Where new code goes
+
+`combat/combat.ts` runs the fight: the tick loop, the queue, and the primitives that change a unit and emit the event for it. It is not where a trait's, item's, Gift's or ring's rules go. The size ratchet (`scripts/size-ratchet.mjs`, which `pnpm lint` runs) fails a source file of more than 500 lines unless `scripts/size-budget.json` lists it, and holds each file it lists, `combat.ts` among them, to its count there, which only goes down (`pnpm size --update` lowers it once a file shrinks).
+
+A new trait, item, Gift or ring effect, or a change to one that would add more than a line or two to `combat.ts`, goes like this:
+
+1. **Numbers** in `data/`, as always.
+2. **Rules** in a module of their own in `combat/`, named for what they are (one trait, such as `combat/rohan.ts`, or a family, such as `combat/rings.ts` for the Rings of Power). Its functions are pure queries over the fight's units and what the moment needs (the tick, the team's trait levels through `activeTrait`, a unit's item effects through `effectsOf`), and they return what happens, each with its source and target, in the order it happens: the buffs, shields, heals, damage, statuses or summons. `modifiers.ts` (damage amps, damage reductions and auras), `preyAmong` in `fighters.ts` and `select` in `abilities.ts` already work this way.
+3. **The call** from `combat.ts`, at the hook point for the moment the rule names (the table below): a few lines that call the module and apply what it returns with the fight's primitives, which emit the events: `addPermanentBuff`, `addShield`, `applyStatus`, `heal`, `dealDamage` and `summon`, and a `QueueEntry`, resolved in `resolve`, for anything due on a later tick.
+4. **Tests** of the module on its own, and of the rule in a fight.
+
+| Moment | Where `combat.ts` calls it | What it calls there now |
+|---|---|---|
+| A unit is made: static stats, mana, shrugs | `start`, through `teamSetup` and `createUnit` in `fighters.ts`, `traitModifiers` in `traits.ts` and `itemModifiers` in `items.ts` | Gondor, item stats, Gift stats and mana |
+| Tick 0, in the numbered steps of section 6.2 | `start` | Guardian, Light of Valinor, Star of Elendil, King's Banner, Miruvor, Orc grunts, the Eye's Nazgûl, the prey, leaps, Elven Rope, the Horn |
+| Each tick, step 1 of section 6.4 | `expireStatuses`, `rampOvertime`, `updateAuras` (`auraField` in `modifiers.ts`) | the Phial of Galadriel, Narya |
+| Each second, step 3 of section 6.4 | `regenerate` | Ent, Elven Cloak, Dragon-helm, Nenya, Vilya, Hands of the King |
+| A unit's act, before it casts | `act` | the flank charge (`flankDue`, `flankCharge`), Betrayal (`betray`) |
+| A basic attack fires | `attack` | Archer, Grond, Bows of the Galadhrim |
+| A basic attack lands | `hit` | Oakenshield |
+| A cast, at the cast tick | `cast`, queueing what comes at the release | Athelas, growing power |
+| Ability damage | `abilityDamage` | Sting |
+| Any damage | `dealDamage`, with `damageAmpPct` and `damageReductionPct` from `modifiers.ts`, then `checkLowHealth` | the amps from traits, Gifts and rings; Glamdring; Orcrist and Herugrim |
+| A status taking hold | `applyStatus` | Stout hearts (`shrugsOff`), interrupts |
+| A death | `kill` | the tide of battle, Andúril, an ability step's kill buff, the next prey |
+| Targeting | `targetingRules`, `targetableTo` | the hunt, the Ring's bearer |
+
+Such a module keeps to section 4 as the rest of the sim does, and also:
+
+- It returns what happens in action order or action-slot order, team A's first, as tick 0 and the tick loop do, and the call applies it in that order. It sorts nothing without a full tie-break.
+- It takes the fight's generator only for a rule that draws a number, passed in, at the point in the stream the rule's section says. Moving a rule into a module moves no draw.
+- It keeps nothing between calls. What lasts through the fight, such as a stack count or a once-a-fight use, is on the `Unit` (as `archerStacks` and `flankCharged` are) or its `ItemEffectState` (`uses`), so the fight owns it.
+- A call that can deal damage applies what the module returns one piece at a time and stops once the fight is over, as the existing loops check `outcome`.
+
+A rule already in `combat.ts` moves out into its module when it next changes: first in a change of its own that alters no fight (`test/golden.test.ts`'s hashes stay as they are), then the change to the rule. The ratchet then lowers `combat.ts`'s budget. A table in `data/` that grows with the roster, such as `data/units.ts`, splits into a folder by origin or kind, gathered by the file it came from, rather than growing past its budget. A budget is raised only by hand, for a change that can't be split, and its pull request says why.
+
 ---
 
 ## 4. Determinism rules
