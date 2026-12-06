@@ -28,7 +28,8 @@ belong in packages/sim/src/data/. -->
 
 <!-- For changes to packages/sim/src or the browser-safe parts of packages/server/src:
 - Does it change any fight or game result for the same input? If so, which, and
-  is that intended?
+  is that intended? Each commit that changes a golden hash names the hashes and
+  says why in a `Golden:` trailer, which CI checks; list them here too.
 - Does it add, remove or move a random draw?
 - Any new sort, iteration over unordered data, or geometric choice, and how it
   is tied off (full tie-break, acting team's perspective)?

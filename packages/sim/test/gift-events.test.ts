@@ -155,7 +155,8 @@ describe('gift events', () => {
   it('take nothing from the generator and change nothing in the fight', () => {
     // The golden hash of every fight Gift's fights (golden.test.ts) from before the Gift events
     // were added, which the fights must still give with the events and the `gift` fields taken
-    // out. A change that means to alter these fights updates it with the golden hashes.
+    // out. A change that means to alter these fights updates it with the golden hashes, and its
+    // Golden trailer says so too.
     const withoutGiftEvents = (events: readonly CombatEvent[]) =>
       JSON.stringify(
         events.filter((e) => e.type !== 'gift'),
