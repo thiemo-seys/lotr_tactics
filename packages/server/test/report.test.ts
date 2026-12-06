@@ -397,6 +397,24 @@ describe('errors in a match', () => {
     expect(lobbies.count).toBe(0);
   });
 
+  it('that also break the report are logged without one, and still close the lobby', () => {
+    const { logs, lobbies, client, code } = startedLobby();
+    vi.spyOn(Lobby.prototype, 'report').mockImplementation(() => {
+      throw new Error('The report tripped.');
+    });
+    vi.spyOn(Lobby.prototype, 'disconnect').mockImplementation(() => {
+      throw new Error('The disconnect tripped.');
+    });
+    expect(() => lobbies.disconnect(client)).not.toThrow();
+    const errors = logs.filter((e) => e.level === 'error');
+    expect(errors).toEqual([
+      expect.objectContaining({ event: 'report-failed', lobby: code, error: expect.objectContaining({ message: 'The report tripped.' }) }),
+      expect.objectContaining({ event: 'error', where: 'disconnect', lobby: code, report: null, error: expect.objectContaining({ message: 'The disconnect tripped.' }) }),
+    ]);
+    expect(logs.at(-1)).toEqual({ level: 'info', event: 'lobby-closed', lobby: code, reason: 'error' });
+    expect(lobbies.count).toBe(0);
+  });
+
   it('are logged without a report, and refused, when there is no lobby', () => {
     const logs: LogEntry[] = [];
     const lobbies = new Lobbies(new FakeHost(), { log: (entry) => logs.push(entry) });

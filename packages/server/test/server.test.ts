@@ -201,6 +201,24 @@ describe('the Node server', () => {
   });
 });
 
+describe('jsonLines', () => {
+  it("writes an entry JSON can't hold as a log-failed line instead", () => {
+    const written: string[] = [];
+    const log = jsonLines((line) => written.push(line));
+    const loop: Record<string, unknown> = {};
+    loop.self = loop;
+    log({ level: 'info', event: 'odd', loop });
+    log({ level: 'info', event: 'fine' });
+    expect(written).toHaveLength(2);
+    expect(written.every((line) => line.endsWith('\n'))).toBe(true);
+    const [failed, fine] = written.map((line) => JSON.parse(line) as Record<string, unknown>);
+    expect(failed).toMatchObject({ level: 'error', event: 'log-failed', of: 'odd' });
+    expect(typeof failed!.time).toBe('string');
+    expect(String(failed!.error)).toMatch(/circular/i);
+    expect(fine).toMatchObject({ level: 'info', event: 'fine' });
+  });
+});
+
 /** Waits for a test to pass, a moment at a time. */
 async function until(test: () => boolean): Promise<void> {
   for (let i = 0; i < 100 && !test(); i++) await new Promise((done) => setTimeout(done, 10));
