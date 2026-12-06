@@ -12,8 +12,9 @@ export interface LobbiesOptions {
   /** The seed for each new lobby's game. By default, a random one from the host. */
   readonly seed?: () => number;
   /**
-   * Whether `create` may choose its game's seed, to replay a game's start. Off by default, since the
-   * seed is hidden information (docs/server-spec.md section 9).
+   * Whether `create` may choose its game's seed, to replay a game's start, and ask for a test start.
+   * Off by default, since the seed is hidden information and a test start gives gold
+   * (docs/server-spec.md section 9).
    */
   readonly chosenSeeds?: boolean;
   /** Where lobbies and their matches log (section 13.2). Nothing by default. */
@@ -161,10 +162,10 @@ export class Lobbies {
     }
     switch (message.type) {
       case 'create': {
-        if (message.seed !== undefined && this.options.chosenSeeds !== true) return "This server doesn't take chosen seeds.";
+        if ((message.seed !== undefined || message.testStart !== undefined) && this.options.chosenSeeds !== true) return "This server doesn't take chosen seeds.";
         if (this.lobbies.size >= LOBBY.maxLobbies) return 'The server is full. Try again later.';
         if (!this.mayCreate(client)) return 'You are making new games too quickly. Wait a moment.';
-        const lobby = new Lobby(this.newCode(), this.host, message.seed ?? this.newSeed(), this.log);
+        const lobby = new Lobby(this.newCode(), this.host, message.seed ?? this.newSeed(), this.log, message.testStart);
         this.lobbies.set(lobby.code, lobby);
         this.made = lobby;
         this.log({ level: 'info', event: 'lobby-created', lobby: lobby.code, connection: client.id ?? null });

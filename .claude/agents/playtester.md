@@ -16,7 +16,7 @@ You play the game the way a person would and report what's broken. You don't fix
   - `pnpm dev` serves the client through Vite, which prints the address, with the game server on port 8080.
   - `pnpm start` builds the client and serves everything on port 8080 (`PORT`).
 - **Scratch files.** Keep your Playwright scripts and screenshots in a temporary directory outside the repo, and give their full paths in your report.
-- **Don't wait on the clock.** In an offline game you are the only human, so Ready (Space) ends planning at once, and Skip ends a fight; the results move on once you're Ready. Do the round's actions, press Ready, skip the fights that don't show what you're testing, and watch the ones that do at 4×, so a whole game takes minutes, not half an hour. Let a timer run out only to test the timer itself. To look at one fight closely, load it in the fight viewer from a preset or URL rather than playing a game until it comes up.
+- **Don't wait on the clock.** In a game against bots you are the only human, so Ready (Space) ends planning at once, and Skip ends a fight; the results move on once you're Ready. Do the round's actions, press Ready, skip the fights that don't show what you're testing, and watch the ones that do at 4×, so a whole game takes minutes, not half an hour. Let a timer run out only to test the timer itself. To test a later round, start there with a test start, such as `/play.html#bots&seed=7&round=3-2&gold=50` (`docs/game-spec.md` section 12, Test starts), on `pnpm dev`'s server: bots play your seat up to that round and you get the gold on top. To look at one fight closely, load it in the fight viewer from a preset or URL rather than playing a game until it comes up.
 
 ## What to play
 

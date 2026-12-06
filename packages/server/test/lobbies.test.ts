@@ -271,6 +271,23 @@ describe('closing lobbies', () => {
     expect(firstShop(7, 1)).not.toEqual(firstShop(undefined, 1));
     expect(firstShop(undefined, 7)).toEqual(firstShop(7, 1));
   });
+
+  it('plays a test start only on a server that takes chosen seeds', () => {
+    const testStart = { stage: 3, round: 2, gold: 50 };
+    const { lobbies, say } = setup();
+    const refused = new FakeClient();
+    say(refused, { type: 'create', name: 'Frodo', testStart });
+    expect(refused.last('refused')).toEqual({ type: 'refused', request: 'create', reason: "This server doesn't take chosen seeds." });
+    expect(lobbies.count).toBe(0);
+
+    const allowed = new Lobbies(new FakeHost(), { chosenSeeds: true });
+    const client = new FakeClient();
+    allowed.receive(client, JSON.stringify({ type: 'hello', protocol: PROTOCOL_VERSION }));
+    allowed.receive(client, JSON.stringify({ type: 'create', name: 'Frodo', seed: 7, testStart }));
+    allowed.receive(client, JSON.stringify({ type: 'start' }));
+    const state = client.last('state')!.state;
+    expect([state.stage, state.round, state.step.kind]).toEqual([3, 2, 'planning']);
+  });
 });
 
 describe('finishing games', () => {
@@ -330,6 +347,11 @@ describe('messages', () => {
       { type: 'create', name: 'x', seed: -1 },
       { type: 'create', name: 'x', seed: 0x100000000 },
       { type: 'create', name: 'x', seed: '7' },
+      { type: 'create', name: 'x', testStart: { stage: 3, round: 2 } },
+      { type: 'create', name: 'x', testStart: { stage: 0, round: 2, gold: 0 } },
+      { type: 'create', name: 'x', testStart: { stage: 3, round: 2, gold: -1 } },
+      { type: 'create', name: 'x', testStart: { stage: 3, round: 2, gold: 10000 } },
+      { type: 'create', name: 'x', testStart: '3-2' },
       { type: 'act' },
       { type: 'act', action: 5 },
       { type: 'act', action: { slot: 0 } },

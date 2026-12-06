@@ -4,7 +4,7 @@ import type { Action, ActionResult } from '@lotr-tactics/sim';
 import { LOBBY } from './config.js';
 import type { Host } from './host.js';
 import type { Logger } from './log.js';
-import { Match } from './match.js';
+import { Match, type TestStart } from './match.js';
 import type { LobbyView, SeatView, ServerMessage } from './protocol.js';
 import { matchReport, type GameReport } from './report.js';
 
@@ -47,6 +47,7 @@ export class Lobby {
     private readonly seed: number,
     /** Where the match logs, each entry naming this lobby. */
     private readonly log: Logger,
+    private readonly testStart?: TestStart,
   ) {}
 
   get started(): boolean {
@@ -132,6 +133,7 @@ export class Lobby {
       host: this.host,
       send: (to, message) => this.members[to]?.client?.send(message),
       log: (entry) => this.log({ ...entry, lobby: this.code }),
+      ...(this.testStart === undefined ? {} : { testStart: this.testStart }),
     });
     this.broadcast();
     this.match.start();

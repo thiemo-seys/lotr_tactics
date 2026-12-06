@@ -368,3 +368,19 @@ describe('whole games', () => {
     expect(play(30)).not.toBe(play(31));
   }, 30_000);
 });
+
+describe('grantGold (test starts)', () => {
+  it('adds gold to one player only', () => {
+    const game = createGame({ seed: 1, players: 8 });
+    const before = game.state.players.map((p) => p.gold);
+    game.grantGold(2, 40);
+    expect(game.state.players.map((p) => p.gold)).toEqual(before.map((g, seat) => (seat === 2 ? g + 40 : g)));
+  });
+
+  it('refuses a missing seat or gold that is not a whole, non-negative number', () => {
+    const game = createGame({ seed: 1, players: 8 });
+    expect(() => game.grantGold(8, 10)).toThrow();
+    expect(() => game.grantGold(0, -1)).toThrow();
+    expect(() => game.grantGold(0, 1.5)).toThrow();
+  });
+});
