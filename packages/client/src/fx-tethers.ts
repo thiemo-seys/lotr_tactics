@@ -114,7 +114,7 @@ export class TetherView {
         this.p.lerpVectors(this.a, this.b, k);
         this.p.y += arc * 4 * k * (1 - k);
         const fade = (1 - i / trail) * (1 - Math.max(0, share - 0.85) / 0.15);
-        this.glow(this.p, size * (i === 0 ? 1 : 0.6) * fade, wisp.colour, (i === 0 ? 1.1 : 0.6) * fade);
+        this.glow(this.p, size * (i === 0 ? 1 : 0.6) * fade, wisp.colour, (i === 0 ? 1.5 : 0.8) * fade);
       }
     }
   }
