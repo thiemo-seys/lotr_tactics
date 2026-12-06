@@ -26,7 +26,7 @@ You build the deterministic simulation in `packages/sim`: the combat (`src/comba
 - **The spec decides.**
   - If it is silent, pick the simplest default that fits, add it to the spec's "Defaults set by this spec" table, and say so in your report.
   - If it contradicts `design.md` or itself, stop and report rather than choose.
-- **Docs move with the code.** A rule or number that changes goes into `design.md` and the spec in the same change (`CLAUDE.md`). Update the Status section of `CLAUDE.md` when you finish something it lists as not built.
+- **Docs move with the code.** A rule or number that changes goes into `design.md` and the spec in the same change (`CLAUDE.md`). Update `docs/status.md` when you build or change a feature.
 - **Changelogs.** A change someone would notice in the game adds its line under the unreleased version in `CHANGELOG.md`, in the same change. One that changes the protocol, as `PROTOCOL-CHANGELOG.md` defines it (a sim change that makes any fight play out differently, a changed rule for which actions the game allows, or content added, removed or renamed), adds its line under the unreleased protocol version there; if there is none, it raises `PROTOCOL_VERSION` in `packages/server/src/protocol.ts` and opens that version. Each file says how.
 
 ## Tests
