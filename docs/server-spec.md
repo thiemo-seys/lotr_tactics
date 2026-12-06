@@ -176,7 +176,7 @@ type PublicPlayer = Omit<PlayerView, 'shop' | 'shopLocked' | 'xp' | 'giftOffer' 
 ```
 
 - The rest of a `PlayerView` is public: everyone sees each player's board, bench, items and how many Smith's Tongs they have (`tongs`, `game-spec.md` section 7.7).
-- The forge of Erebor's heat, `PlayerView.forgeHeat` (`game-spec.md` section 5), is a player field everyone sees: `PublicPlayer` passes it on as it is, so the trait tracker can show it on another player's board.
+- The forge of Erebor's heat, `PlayerView.forgeHeat` (`game-spec.md` section 5), is a player field everyone sees: `PublicPlayer` passes it on as it is, so the trait tracker can show it on another player's board. With roster slice B (designed, not built yet), the breeding pits' stacks, `PlayerView.pitsStacks`, are one too, passed on the same way; adding the field is a protocol change (`PROTOCOL-CHANGELOG.md`).
 - A round is sent as a `RoundRecord`. This is a `RoundReport` whose fight results leave out their events, which are long and can be replayed from the input. A client replays a fight with `createCombat(fight.input)`, in the person's browser, which gives the server's result in every JavaScript engine (`sim-spec.md` section 4), and checks its replay against the result (section 10, The fights' check).
 - `ms` counts from when the message was sent, so clients don't need clocks that agree with the server.
 

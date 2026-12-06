@@ -89,8 +89,17 @@ Each unit has one origin and one or two classes. All numbers are *(placeholder)*
 
 <!-- /data:origins -->
 
-- **Stout hearts:** immunities come first, so a stun Miruvor blocks spends no shrug, and the shrugs wait for later control effects. Every control effect from an enemy counts, from abilities, items and Gifts alike (Elven Rope, the Horn of Helm Hammerhand). An ally's effect is never shrugged, so Sam's swap moves a Hobbit as it moves anyone. A knockback with no room to move the Hobbit does nothing, so it spends no shrug.
+**With roster slice B** (`roster-plan.md`; designed, not built yet). Once its data is in `packages/sim/src/data/`, `pnpm docs:tables` writes this into the table above, and this note goes:
+
+- **Mordor** takes the Orc origin's place, its effect unchanged: Grishnákh, Gorbag, Shagrat, Gothmog, the Olog-hai and the Mouth of Sauron, 6 units at 2/4/6. Orc grunts are Mordor's.
+- **Isengard** is new: Gríma, Lurtz, Sharku, Uglúk and Saruman, 5 units at 2/4. "**The breeding pits:** each round your fight starts with Isengard active, the pits gain 1 / 2 stacks, which you keep for the rest of the game. While the trait is active, Isengard units deal +1% damage and have +15 Health for each stack" (The breeding pits, below).
+- **Istari:** Gandalf and Radagast, 2 units at its one breakpoint, 2, until Alatar comes in slice C; Saruman is Isengard's.
+- **Dark Lord:** "Sauron is Large; your Mordor and Nazgûl units, Orc grunts included, deal +15% damage". Isengard units don't get it.
+- **Hobbit:** a displacement is "a knockback, a pull or a throw".
+
+- **Stout hearts:** immunities come first, so a stun Miruvor blocks spends no shrug, and the shrugs wait for later control effects. Every control effect from an enemy counts, from abilities, items and Gifts alike (Elven Rope, the Horn of Helm Hammerhand). An ally's effect is never shrugged, so Sam's swap moves a Hobbit as it moves anyone. A knockback with no room to move the Hobbit, or, with roster slice B, a pull of a Hobbit already next to the caster, does nothing, so it spends no shrug.
 - **Growing power:** the gain comes as the ability goes off, so an interrupted cast gives nothing (section 7, Mana and abilities). Every Istari means every living Istari on the team, the caster included.
+- **Isengard and Mordor** (roster slice B): the two powers of the Shadow are two comps. Mordor is the Eye's: its Orc grunts, Gothmog's at the Pelennor among them, and the Dark Lord's bonus. Isengard is the White Hand's, which sought the Ring for itself, so Sauron's bonus doesn't reach it; its strength is its own, the breeding pits. A Ring of the Nine's bearer is a Nazgûl as well as its own origin (section 9), so an Isengard unit wearing one gets Sauron's bonus too.
 
 ### The forge of Erebor
 
@@ -100,6 +109,15 @@ The Dwarves' trait makes items across a game: the smiths of Erebor.
 - **It is never lost.** With the trait inactive, the forge waits.
 - **Every 4 heat** the forge spends them and makes a random item component, which arrives with the gold and items the fights earn, when the fights end (section 8, Shop), for a player still above 0 HP.
 - **Shown:** the trait tracker shows the heat on the Dwarf trait, the player's and, on another player's board, theirs.
+
+### The breeding pits
+
+With roster slice B (`roster-plan.md`; designed, not built yet). Isengard's trait builds an army across a game: Saruman breeds his Uruk-hai round by round, so a player who starts Isengard early and keeps feeding it is stronger for it, and one who comes to it late starts weak. All numbers are *(placeholder)*, with no cap; a cap is for balancing.
+
+- **Stacks** belong to the player, not to units. At the start of each round's fight, the player's own and not a ghost of their board, the pits gain 1 stack with 2 Isengard counted (crests included) or 2 stacks with 4. They are raised before the fight, so the first fight with Isengard already has its stack. PvE fights count.
+- **They are never lost,** but act only while the trait is active, so selling into another comp pauses the pits rather than emptying them.
+- **In a fight,** while the trait is active, each Isengard unit deals +1% damage and has +15 max Health for each stack. A ghost of the player's board fights with the player's stacks.
+- **Shown:** the trait tracker shows the stacks on the Isengard trait, the player's and, on another player's board, theirs, so others can watch an army grow.
 
 ### Hunters of the Ring
 
@@ -128,14 +146,28 @@ Every class has members from both sides.
 
 <!-- /data:classes -->
 
+**With roster slice B** (designed, not built yet; `pnpm docs:tables` writes it into the table above once the data has it, and this note goes):
+
+- **Sage** is new: Gríma, Bilbo, Elrond, the Mouth of Sauron, Galadriel and Saruman, 6 units at 2/4/6, until Arwen comes in slice C. "**Feeding the carry:** when a Sage's ability goes off, the non-Sage ally holding the most items gains 10 / 20 / 35 mana, wherever it stands" (Feeding the carry, below).
+- **Guardian** has 10 units (Shagrat and the Olog-hai join, Uglúk leaves), **Archer** 7 (Uglúk joins), **Captain** 9 (Shagrat and Uglúk join) and **Sorcerer** 7 (Gríma and the Mouth of Sauron join, Galadriel leaves for Sage). Rider and Burglar are as they are.
+
 - **The flank charge:** from 2 seconds on, at its first act when it isn't stunned or busy, each Rider picks the farthest enemy within 3 hexes of it that has a free hex next to it, charges to that hex and makes that enemy its target; the bonus damage lands on arrival. With no such enemy, it charges its current target instead; one already next to the enemy it picks deals the damage at once. So the openings come in two beats: the Burglars' leaps to the back line at combat start, then the Riders' charges into the second line. A flank charge isn't an ability, so nothing interrupts it.
 - **The file:** the band of hexes running straight in front of a Captain and behind it, across the whole board, whose centres are no more than half a hex to its left or right: one row away the two hexes ahead or behind, two rows away the one straight ahead or behind, and so on. In the front row a Captain lifts the carries behind it, in the back row the frontliners ahead of it. It is checked when damage is dealt, so a file moves with its Captain. The Captain itself isn't in its file, summons in it are, and several Captains don't stack. In planning, the client lights a Captain's file while it is dragged, and while the pointer is on it.
 
+### Feeding the carry
+
+With roster slice B (`roster-plan.md`; designed, not built yet). The Sage class: the wise of the White Council and their rivals and counsellors, whose counsel lets the unit carrying the items cast sooner. Choosing which unit carries the items is already a player's main item decision; Sage rewards making it, and a player scouting a Sage board can see which unit it feeds. All numbers are *(placeholder)*.
+
+- **The rule:** when a Sage's ability goes off, its team's living non-Sage unit holding the most items gains the trait's mana, wherever it stands. Items are counted as for the Nazgûl's prey: those in its item slots, combined items, a lone component and a Ring of Power, and not the One Ring. Ties go to the higher cost, then the higher star level, then the higher max Health, then action order. Summons hold no items and are never fed. With no non-Sage ally alive, nothing happens.
+- **When:** as the ability goes off, so an interrupted cast gives nothing (section 7, Mana and abilities). The unit is chosen then, among the units living then.
+- **The mana** is gained as any mana is (section 7, Mana and abilities): a unit casting gains none, and none above its max mana.
+- **Shown:** a thread of light runs from the Sage to the unit it feeds, and in planning the trait's tooltip names the unit the board's Sages would feed.
+
 ### Large
 
-A unit tag for Treebeard, Sauron and the big PvE enemies (Cave Troll, Watcher in the Water, Mûmak, Balrog). Large units take up one hex like every other unit.
+A unit tag for Treebeard, Sauron, the Olog-hai (roster slice B) and the big PvE enemies (Cave Troll, Watcher in the Water, Mûmak, Balrog). Large units take up one hex like every other unit.
 
-- **Large units can't be displaced:** knockbacks, swaps and throws leave them where they are, and the rest of the ability, its damage and the like, still lands as usual (section 7, Control effects); a Large unit Treebeard would throw stays put, and his boulder strikes where it would have landed (section 5). They can still be stunned, silenced and taunted.
+- **Large units can't be displaced:** knockbacks, swaps and throws, and with roster slice B pulls, leave them where they are, and the rest of the ability, its damage and the like, still lands as usual (section 7, Control effects): a Large unit Treebeard would throw stays put, and his boulder strikes where it would have landed (section 5); a Large unit the Olog-hai seizes is smashed where it stands. They can still be stunned, silenced and taunted.
 - No trait reads it; a Large unit's heavy blow or throw winds up longer (section 5, Ability timing).
 
 ---
@@ -225,7 +257,26 @@ A unit tag for Treebeard, Sauron and the big PvE enemies (Cave Troll, Watcher in
 
 <!-- /data:units-5 -->
 
-- **Against an origin:** Merry's 60%, Frodo's ×1.5 and Éowyn's double damage go by the target's origin, so a Ring of the Nine's bearer counts as a Nazgûl (section 9), and Orc grunts as Orc units.
+**With roster slice B** (`roster-plan.md`; designed, not built yet). Once the data has it, `pnpm docs:tables` writes these rows into the tables above, keeping the Ability text given here, and this note goes. The roster becomes 40 units: 8 at cost 1, 8 at cost 2, 7 at cost 3, 9 at cost 4 and 8 at cost 5, and the count at the top of this section and in section 2 changes with it.
+
+| Unit | Cost | Origin | Class | Template | Range | Ability | Wind-up, delivery |
+|---|---|---|---|---|---|---|---|
+| Gríma (new) | 1 | Isengard | Sorcerer, Sage | Support | 3 | **Wormtongue:** whispers to the enemy with the most mana: 0.8 D magic damage, and it loses 40 mana | 0.5 s strike |
+| Shagrat (new) | 2 | Mordor | Guardian, Captain | Tank | 1 | **Captain of the Tower:** 0.7 D to adjacent enemies, and he gains +20 Armor and Magic Resist for the rest of the fight (stacks) | 0.4 s strike |
+| Uglúk | 3 | Isengard | Archer, Captain | Archer | 3 | **Bred for war:** Isengard allies within 2 hexes, Uglúk included, can't be stunned for 3s and gain +25% Attack Speed for 4s | 0.4 s strike |
+| Gothmog | 4 | Mordor | Captain | Bruiser | 1 | **Unleash the Orcs:** summons 2 Orc grunts; Mordor allies within 2 hexes gain +25% Attack Damage for 5s | 0.4 s strike |
+| Frodo | 4 | Hobbit | Burglar | Skirmisher | 1 | **Slip away:** untargetable for 2s, then strikes the target with Sting for 1.5 D, ×1.5 against Mordor and Isengard units | 0.4 s strike |
+| Olog-hai (new) | 4 | Mordor | Guardian | Bruiser | 1 | **Troll's grip:** seizes the farthest enemy within 3 hexes, drags it next to him and smashes it for 1.2 D | 0.5 s strike, pull |
+| Mouth of Sauron (new) | 4 | Mordor | Sorcerer, Sage | Support | 3 | **The Herald's tokens:** 0.8 D magic damage to the target and enemies next to it, and they fall into Despair for 4s: they deal 25% less damage | 0.5 s strike |
+
+The other changes are to traits alone, their abilities as they are: Grishnákh and Gorbag are Mordor; Lurtz and Sharku Isengard; Bilbo a Burglar and a Sage; Elrond a Sorcerer and a Sage; Galadriel a Sage, no longer a Sorcerer; and Saruman Isengard, a Sorcerer and a Sage. The Olog-hai is Large.
+
+- **Against an origin:** Merry's 60%, Frodo's ×1.5 and Éowyn's double damage go by the target's origin, so a Ring of the Nine's bearer counts as a Nazgûl (section 9), and Orc grunts as Orc units (with roster slice B, as Mordor units). With roster slice B, Sting bites both powers of the Shadow, Mordor and Isengard, as the Elven blade that glows when Orcs are near.
+- **Wormtongue** (roster slice B): the enemy with the most mana is the one whose cast is nearest, Gríma's counsel draining it. Mana never goes below 0, so an enemy that has just cast loses nothing, and the damage comes first, with the mana it gives the target, before the drain.
+- **Captain of the Tower** (roster slice B): each cast adds +20 Armor and +20 Magic Resist that last the rest of the fight, on top of the casts before it.
+- **Bred for war** (roster slice B): the Isengard allies within 2 hexes as it goes off, Uglúk among them. A stun that lands on one of them while it can't be stunned interrupts nothing.
+- **Troll's grip** (roster slice B): the Olog-hai picks the enemy at the cast and the hex next to him it will be dragged to, the one nearest it; at the release the enemy is dragged there at 6 hexes a second, and the smash lands as it arrives, wherever it is by then. An enemy already next to him, a Large one, or a Hobbit whose stout heart shrugs the pull off isn't moved, and the smash still lands. With no enemy within 3 hexes, the cast does nothing.
+- **The Herald's tokens** (roster slice B): Despair cuts all the damage a unit deals, its basic attacks, abilities and items alike, while it lasts (section 7, Damage).
 - **Gimli's tally:** each enemy the blow kills gives him the buff, which stacks.
 - **Sam's swap:** the ally is any but Sam himself, at any Health. With no ally within 2 hexes, nothing happens. A Large ally can't be moved, so it is healed where it stands and Sam stays; an ally that dies before the swap leaves Sam where he is.
 - **Hoom, hom!:** the largest group is counted without the unit he throws. A target that is Large, has died or become untargetable by the time he lifts it, or is a Hobbit whose stout heart shrugs the throw off, stays where it is, and the boulder lands on the same hexes instead.
@@ -248,7 +299,7 @@ Ability numbers are multiples of three base values *(placeholder)*:
   - Cost factor: 1 + 0.25 per cost above 1 (1.0 / 1.25 / 1.5 / 1.75 / 2.0).
   - Star factor: 1 / 1.5 / 2.25 at 1★ / 2★ / 3★.
 - Example at 100 Ability Power: Beregond's 1.0 D at 1★ is 200 damage before resists; Gandalf's 1.0 D at 3★ is 200 × 2.0 × 2.25 = 900.
-- Durations, stun lengths, buff sizes, knockback distances and execute thresholds don't scale with star level.
+- Durations, stun lengths, buff sizes, knockback distances and execute thresholds don't scale with star level, nor, with roster slice B, mana drained and Despair's percent.
 - Ability shields last 4 seconds unless stated otherwise.
 
 ### Ability timing
@@ -277,6 +328,7 @@ Every ability winds up before it goes off, and some then travel (section 7, Mana
 - **Charge:** the unit rides its line at 6 hexes a second, striking each enemy on it as it reaches it.
 - **Knockback:** a unit knocked back slides away at 6 hexes a second as the blow or charge strikes it (section 7, Control effects).
 - **Swap:** at the cast Sam claims the hex the ally stands on and holds his own for it; at the release he moves to the ally's hex and the ally to his, both at 6 hexes a second, and the heal lands then.
+- **Pull** (roster slice B): at the cast the Olog-hai claims the hex next to him that the enemy will be dragged to; at the release it slides there at 6 hexes a second, and the rest of the ability lands as it arrives. He holds on until then, so a stun on him after the release doesn't stop the smash, and his death does.
 - **Several hits** (Volley, Flurry, My precious) come 0.1 s apart: one arrow after another, each flying on its own, or one stab after another. The caster keeps at it until the last has gone *(placeholder)*.
 - Shields, heals and buffs on the caster and its allies always land as the wind-up ends.
 
@@ -420,6 +472,7 @@ All numbers are *(placeholder)*.
 - **Physical** damage is reduced by Armor, **magic** damage by Magic Resist, **true** damage is not reduced.
 - Damage taken = damage × 100 / (100 + resist). 100 resist halves the damage; each extra point is worth a bit less.
 - Basic attacks deal physical damage. Each ability states its damage type; its damage, shield and heal values scale with Ability Power (section 5).
+- **Damage amps** raise the damage a unit deals by a percent, and add together. **Despair** (the Mouth of Sauron's, roster slice B) cuts the damage a unit deals by its percent, taken off the same sum, so a unit with +15% from Sauron in 25% Despair deals 10% less. Only the strongest Despair on a unit counts, as for slows. It isn't a control effect: stout hearts don't shrug it.
 
 ### Healing
 
@@ -436,27 +489,28 @@ All numbers are *(placeholder)*.
 - A unit gains 10 mana per basic attack.
 - When hit, a unit gains mana equal to a share of the damage taken, rounded down and capped per hit.
 - Mana is always a whole number.
-- At full mana, the unit casts its ability instead of its next basic attack, even if its target is out of range, then mana resets to 0. No mana is gained while casting. A silenced unit doesn't cast (Control effects below).
+- At full mana, the unit casts its ability instead of its next basic attack, even if its target is out of range, then mana resets to 0. No mana is gained while casting, from any source, with roster slice B a Sage's feeding included (section 4). A silenced unit doesn't cast (Control effects below).
+- **Mana drain** (roster slice B): an enemy's ability can take mana away (Gríma's Wormtongue), never below 0. It isn't a control effect, and it interrupts nothing: a unit winding up has already spent its mana.
 - **Wind-up:** a cast starts a wind-up of 0.35 to 0.6 seconds, by ability (section 5, Ability timing). The ability goes off as it ends: effects at the strike land, and projectiles, lobs, dashes and charges set off. The caster does nothing else until its part is done (the wind-up, and any dash or charge), and for 0.1 s after *(placeholders)*.
 - **Interruptions:**
   - *Stuns:* a stun that lands on the caster during its wind-up **interrupts** the ability. Nothing of it happens: nothing lands, no projectile or lob leaves, and a dash or charge doesn't set off. The mana isn't spent: the caster's mana goes back to full, so it casts again, with a new wind-up and fresh aim, as soon as it can act after the stun. A stun delays an ability rather than deleting it.
   - The wind-up ends as the ability goes off, so a stun at that moment or later doesn't stop it: a projectile or lob in the air still lands, a dash or charge under way goes on, the later of several hits are still struck or loosed, and a later effect such as Frodo's strike after Slip away still comes. The stun holds the caster once its part is done.
   - While stunned the caster stays at full mana; mana it would gain is lost, as at any full mana. Several stuns in one wind-up interrupt it once, and a stun in the next wind-up interrupts that one too, costing only the time spent winding up.
-  - A unit that can't be stunned (Uglúk after Bred for war, Miruvor) can't be interrupted, and nor can a Hobbit while its stout heart shrugs the stun off (section 4).
+  - A unit that can't be stunned (Uglúk after Bred for war, or with roster slice B an Isengard unit after it; Miruvor) can't be interrupted, and nor can a Hobbit while its stout heart shrugs the stun off (section 4).
   - *Other control effects* interrupt nothing: a cast whose wind-up has begun still goes off if the caster is silenced, taunted or displaced in it (Control effects below).
-  - An interrupted ability counts as never cast: nothing that comes after a cast, such as Athelas, happens for it, and nothing that counts casts, such as the Istari's growing power, counts it.
+  - An interrupted ability counts as never cast: nothing that comes after a cast, such as Athelas, happens for it, and nothing that counts casts, such as the Istari's growing power or, with roster slice B, a Sage's feeding, counts it.
   - The Burglars' leaps at combat start and the Riders' flank charges have no wind-up and aren't abilities, so nothing interrupts them.
   - *Death:* if the caster dies during its wind-up, the ability doesn't happen, and the mana is spent. A projectile or lob already in the air still lands; a dash or charge cut short by the caster's death strikes no more.
 - **Aim:** targets and areas are chosen at the cast, so players can see where an ability will land. A target that has died or become untargetable by the time the ability reaches it is missed. An area, line or cone stays where it was aimed and hits the enemies standing in it when the ability lands there, so a unit can move out of it, or into it. Effects that come later, such as Frodo's strike after Slip away, are timed from the end of the wind-up and pick their target when they happen.
 - Untargetable units can't be hit by enemy abilities either. The One Ring's bearer is the exception: the Nazgûl hunting it and the Eye's Nazgûl see through its invisibility (section 9).
 - Abilities are built from shared building blocks. Most abilities are data combining these; the few that don't fit get custom code.
   - **Shapes:** single target, area, line, cone, bounce
-  - **Effects:** damage (including multi-hit), stun, slow, shield, heal, buff, debuff (lower Armor / Magic Resist), untargetable, dash, summon, knockback, swap, throw, taunt, silence, execute
+  - **Effects:** damage (including multi-hit), stun, slow, shield, heal, buff (for a time, or for the rest of the fight), debuff (lower Armor / Magic Resist), untargetable, dash, summon, knockback, swap, throw, taunt, silence, execute, and with roster slice B pull, mana drain and Despair
   - **Passives:** always-on effects such as the Witch-king's damage reduction
 
 ### Control effects
 
-A **control effect** takes a unit's choices from it for a while: a stun, a silence, a taunt or an enemy's displacement (a knockback or a throw). A Hobbit's stout heart shrugs off the first ones an enemy puts on it (section 4). All numbers are *(placeholder)*.
+A **control effect** takes a unit's choices from it for a while: a stun, a silence, a taunt or an enemy's displacement (a knockback or a throw, and with roster slice B a pull). A Hobbit's stout heart shrugs off the first ones an enemy puts on it (section 4). Despair and a mana drain (roster slice B) aren't control effects. All numbers are *(placeholder)*.
 
 - **Stun:** the unit can't move, attack or cast. A stun that takes hold in a wind-up interrupts the cast (Mana and abilities above); it is the only control effect that interrupts.
 - **Silence:** the unit can't start a cast. Its mana still fills; at full mana it attacks and moves as usual, and it casts at its first chance once the silence ends. A cast whose wind-up has already begun still goes off. A new silence lengthens the one in place only if it lasts longer.
@@ -464,9 +518,10 @@ A **control effect** takes a unit's choices from it for a while: a stun, a silen
 - **Taunt:** the taunted unit targets the unit that taunted it, its **taunter**, ahead of every other targeting rule (Targeting below). A newer taunt replaces the one in place, longer or not. The taunt ends early if the taunter dies or becomes untargetable to the taunted unit. However it ends, at its time or early, the unit drops its target and picks afresh by the usual rules, so it doesn't stay on the taunter.
 - **Displacement:** an ability moving a unit to another hex, not by the unit's own move or dash:
   - a **knockback** pushes an enemy up to its distance straight away from the caster (from where a charge started, for a charge), hex by hex, stopping before a hex that is taken or off the board, so a unit with no room isn't moved. Of the units one blow knocks back, the farthest from the caster goes first, so the ones in front have room;
+  - a **pull** drags an enemy to the free hex next to the caster nearest it, chosen at the cast (the Olog-hai, roster slice B), so an enemy already next to the caster isn't moved;
   - a **throw** lifts an enemy and lands it with the lob, on the hex chosen at the cast (Treebeard);
   - a **swap** trades the hexes of the caster and an ally (Sam). It is an ally's, so it isn't a control effect and nothing shrugs it.
-- **How displaced units move:** at 6 hexes a second, a thrown one in the lob's 0.75 s. Each takes its new hex as it sets off, can't act until it arrives, and keeps its target and its mana.
+- **How displaced units move:** at 6 hexes a second, a thrown one in the lob's 0.75 s. With roster slice B, a pull's smash, and whatever else the ability does to the pulled unit, lands as it arrives. Each takes its new hex as it sets off, can't act until it arrives, and keeps its target and its mana.
   - **Large** units are never displaced (section 4); the rest of the ability still lands as usual.
   - *Not a stun:* a unit displaced in its wind-up still casts at its release, aimed as it was: its targets and areas stay where they were chosen, and a dash or charge sets off from where it now stands to the hex it chose.
 - **Execute:** once an ability's damage has landed, an enemy it leaves alive below a share of its max Health (15% for Grishnákh) dies at once, past any shield, and the kill is the caster's. It isn't damage and it isn't a control effect: stout hearts don't stop it, and Large units are executed like any other.
@@ -482,8 +537,8 @@ A **control effect** takes a unit's choices from it for a while: a stun, a silen
 ### Movement
 
 - If its target is out of range, a unit moves one hex at a time along the shortest free path to the nearest hex within range.
-- Only one unit can stand on a hex. A unit claims the next hex when it starts moving into it, and a dash or charge claims where it will end as soon as that is chosen, at the cast; so do a throw and a swap, for the hexes they move units to. A knocked-back unit takes its new hex as the knockback strikes.
-- All units move at one hex per 0.5 seconds. Dashes, leaps and charges, from abilities, the Burglars' leaps at combat start and the Riders' flank charges 2 seconds in, move at 6 hexes a second *(placeholder)*, and so do knocked-back and swapped units; a thrown unit flies with the lob. The leaps and flank charges set off at once, with no wind-up.
+- Only one unit can stand on a hex. A unit claims the next hex when it starts moving into it, and a dash or charge claims where it will end as soon as that is chosen, at the cast; so do a throw and a swap, and with roster slice B a pull, for the hexes they move units to. A knocked-back unit takes its new hex as the knockback strikes.
+- All units move at one hex per 0.5 seconds. Dashes, leaps and charges, from abilities, the Burglars' leaps at combat start and the Riders' flank charges 2 seconds in, move at 6 hexes a second *(placeholder)*, and so do knocked-back and swapped units, and with roster slice B pulled ones; a thrown unit flies with the lob. The leaps and flank charges set off at once, with no wind-up.
 - Units act one at a time each tick, in an order set by their starting position and the fight's seeded random generator. This keeps the simulation deterministic, and fair to both sides when their units act on the same tick.
 
 ### Attacks
@@ -565,7 +620,7 @@ Copies of each unit in the shared pool:
 
 A 3★ needs 9 copies, so a 3★ 5-cost takes every copy in the game.
 
-With 7 or 8 units per cost tier (TFT has about 13), a specific unit appears in the shop about 1.6 to 1.9 times as often as in TFT, making 3★ units easier and contested units more common. This is accepted for the first version; the fix is a larger roster (see section 13).
+With 7 or 8 units per cost tier (TFT has about 13), a specific unit appears in the shop about 1.6 to 1.9 times as often as in TFT, making 3★ units easier and contested units more common. Roster slice B (designed, not built yet) makes it 7 to 9 per tier, about 1.4 to 1.9 times. This is accepted for the first version; the fix is a larger roster (see section 13).
 
 ---
 
@@ -669,6 +724,8 @@ Gifts are augments: lasting bonuses each player picks for themselves. All number
 | Ringwraiths' Call | Crest: Nazgûl |
 
 <!-- /data:gifts -->
+
+**With roster slice B** (designed, not built yet; `pnpm docs:tables` writes it into the tables above once the data has it, and this note goes): Pits of Isengard becomes the Isengard crest (Mithril); Mordor gets a Mithril crest of its own, **The Black Gate**; and Sage a Gold crest, **The Red Book**, Bilbo's book of lore. An offer still holds at most one crest. With Gondor at 2/3 and Istari at its one breakpoint, 2, their crests fill a top breakpoint a unit lower than other origins' do, which balance runs should watch.
 
 ### The One Ring
 
@@ -827,6 +884,11 @@ Built from day one to:
 4. **Chained interrupts:** *chosen on 29 November 2026: left as they are, to look at again if players notice. The experience pillars (section 1) settle which fix it gets when it is made: No strategy without an answer rules out a stunner keeping one unit from ever casting, so the fix is the first option below, a unit just interrupted can't be interrupted in its next wind-up, which ends every chain without weakening Bilbo in the fights where he chains nothing.* A unit whose cast is interrupted recasts as its stun ends (section 7, Mana and abilities), so a stunner whose own cast comes round just after its stun ends can land each stun in the same unit's next wind-up and keep it from ever casting. Bilbo, with a 2 s stun and a cast every 2.3 s or so, is the one who does it: in 4,000 bot games, about 20 of 474,000 fights. Before interrupts he could already keep one unit stunned most of the fight. If it needs a fix:
    - *a unit just interrupted can't be interrupted in its next wind-up*: ends every chain, for one more rule;
    - *a shorter stun for Bilbo*, such as 1.5 s: rarer, but weaker in every fight.
+
+5. **Gríma's two building blocks:** *chosen on 6 December 2026, by the user: keep him as planned, counting the selector as part of the drain, so he is within the complexity budget.* Roster slice B gives Gríma Wormtongue (section 5) two pieces the sim doesn't have: a selector for the enemy with the most mana (`highestManaEnemy`) and an effect that drains mana (`drainMana`). The complexity budget allows a unit one new mechanic (`content-checklist.md` section 2); the selector counts as part of the drain because it does nothing without it, and a drain aimed at the fullest bar is one idea on the card. No strategy without an answer (section 1) is what he is for, against units that live on their cast. The options were:
+   - *keep him as planned, and count the selector as part of the drain* (chosen);
+   - *aim the drain at his current target*: one new mechanic only, but the drain then mostly hits the frontline, which casts late anyway, and his answer to casters is gone;
+   - *drop the drain and give him a plain damage-and-slow*: within budget with nothing new, but Wormtongue then plays like any other 1-cost caster.
 
 All numbers marked *(placeholder)* will be tuned during balancing.
 

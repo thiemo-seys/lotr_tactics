@@ -433,10 +433,11 @@ Everything for the existing 36 that the sim's present ability effects can carry,
 ### Slice B: the evil side
 
 - **`design.md`:** Isengard (Saruman, Lurtz, Uglúk, Sharku, Gríma), Mordor for Orc (with Shagrat, the Mouth of Sauron and the Olog-hai), the Dark Lord's new wording, Istari with Gandalf and Radagast until Alatar comes (2 members, so no spare for one slice), Uglúk as Archer and Captain (his bow, Range 3 and Bred for war as a rally; Archer reaches its spare), Frodo's Sting against Mordor and Isengard, and the Sage class (Gríma, Bilbo, Elrond, the Mouth, Galadriel, Saruman: 6 until Arwen, so no spare for one slice), with Galadriel leaving Sorcerer. The Isengard, Mordor and Sage crests.
-- **Sim:** mechanics 8, 9, 14, 15, 19, 25 and 29, stout hearts shrugging pulls (6), and the `feed` and `drain` events.
+- **Sim:** mechanics 8, 9, 14, 15, 19, 25 and 29, stout hearts shrugging pulls (6), Shagrat's ability buff for the rest of the fight (30, which slice A1 left, as no unit then needed it), and the `feed` and `drain` events.
 - **Client:** the Isengard, Mordor and Sage icons and text, the pits' stacks on the trait tracker, the thread of light from a Sage to the unit it feeds, the Despair mark, the livery.
 - **Bots:** Isengard, Mordor and Sage among the focus traits; Isengard worth more the earlier it starts.
 - **Art:** Gríma, Shagrat, the Mouth of Sauron, the Olog-hai; Uglúk's bow. Cost tiers: 8, 8, 7, 9, 8.
+- **Docs: written.** `design.md` (sections 4, 5, 7, 8, 9 and 12), `sim-spec.md`, `game-spec.md`, `server-spec.md`, `viewer-spec.md`, `glossary.md` and `content-checklist.md` (section 9) describe this slice in blocks marked "With roster slice B", which go as it is built and `pnpm docs:tables` writes its rows into the generated tables. It is still to build. Gríma's two building blocks, `highestManaEnemy` and `drainMana`, count as one mechanic, the selector as part of the drain: the user's call, in `design.md` section 12 (item 5).
 
 ### Slice C: the cost gaps
 
