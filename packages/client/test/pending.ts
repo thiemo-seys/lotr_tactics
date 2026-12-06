@@ -25,9 +25,7 @@ export const PENDING = {
    * Units, monsters and summons without their 1★ model, rigged, in public/models, or its script in
    * art/units (`pnpm models`): they show as pawns (docs/viewer-spec.md section 4, Models).
    */
-  model: {
-    'mouth-of-sauron': 'Roster slice B: its model, designed in docs/viewer-spec.md section 4, is still to build.',
-  } as Pending<UnitId | MonsterId | SummonId>,
+  model: {} as Pending<UnitId | MonsterId | SummonId>,
 
   /**
    * Units whose models are built but no longer fit their template: their attack strikes or looses on
@@ -38,14 +36,10 @@ export const PENDING = {
   modelTiming: {} as Pending<UnitId>,
 
   /** Units without their 2★ gear model, `<id>-2`: the client shows the 1★ model at 2★. */
-  gearModel: {
-    'mouth-of-sauron': 'Roster slice B: comes with its 1★ model.',
-  } as Pending<UnitId>,
+  gearModel: {} as Pending<UnitId>,
 
   /** Units without their 3★ book model, `<id>-3`: the client shows the model of the level below. */
-  bookModel: {
-    'mouth-of-sauron': 'Roster slice B: comes with its 1★ model.',
-  } as Pending<UnitId>,
+  bookModel: {} as Pending<UnitId>,
 
   /**
    * Units whose ability sound isn't a take chosen in the ability-sound study (art/sound-study/):
