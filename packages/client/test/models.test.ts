@@ -731,16 +731,18 @@ describe('what the checks expect of monsters and summons', () => {
 describe('the size limit', () => {
   it('is 330,000 bytes for Riders and Large units, and 225,000 for the rest (section 4, Limits)', () => {
     // Riders ride (section 4, Riders): Éomer, Théoden, Gamling, Khamûl and the Witch-king on horses, and Sharku on a
-    // warg (docs/animation-plan.md, Workflow 2). Large: Treebeard and Sauron (section 4, Large units). Éowyn, Háma and
-    // the Ringwraith are on foot.
-    for (const id of ['eomer', 'theoden', 'gamling', 'khamul', 'witch-king', 'sharku', 'treebeard', 'sauron'] as const) {
+    // warg (docs/animation-plan.md, Workflow 2). Large: Treebeard, Sauron and the Olog-hai (section 4, Large units).
+    // Éowyn, Háma, the Ringwraith, Gríma, Shagrat and the Mouth of Sauron are on foot.
+    for (const id of ['eomer', 'theoden', 'gamling', 'khamul', 'witch-king', 'sharku', 'treebeard', 'sauron', 'olog-hai'] as const) {
       expect(maxBytes(id), id).toBe(330_000);
     }
-    for (const id of ['gimli', 'frodo', 'eowyn', 'hama', 'ringwraith', 'gandalf'] as const) expect(maxBytes(id), id).toBe(225_000);
+    for (const id of ['gimli', 'frodo', 'eowyn', 'hama', 'ringwraith', 'gandalf', 'grima', 'shagrat', 'mouth-of-sauron'] as const) {
+      expect(maxBytes(id), id).toBe(225_000);
+    }
   });
 
   it('is 371,250 bytes for the gear models of Riders and Large units, and 253,125 for the rest (art/rig.py, GEAR_BYTES)', () => {
-    for (const id of ['eomer', 'sharku', 'treebeard', 'sauron'] as const) expect(gearMaxBytes(id), id).toBe(371_250);
-    for (const id of ['gimli', 'eowyn', 'ringwraith'] as const) expect(gearMaxBytes(id), id).toBe(253_125);
+    for (const id of ['eomer', 'sharku', 'treebeard', 'sauron', 'olog-hai'] as const) expect(gearMaxBytes(id), id).toBe(371_250);
+    for (const id of ['gimli', 'eowyn', 'ringwraith', 'grima', 'shagrat', 'mouth-of-sauron', 'ugluk'] as const) expect(gearMaxBytes(id), id).toBe(253_125);
   });
 });

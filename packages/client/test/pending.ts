@@ -14,12 +14,7 @@ export const PENDING = {
    * Units without a portrait in public/portraits (`pnpm portraits`): their shop cards show their
    * origin's icon instead (docs/viewer-spec.md section 4, Portraits).
    */
-  portrait: {
-    grima: 'Roster slice B: rendered once its model is built (docs/viewer-spec.md section 4, Models).',
-    shagrat: 'Roster slice B: rendered once its model is built (docs/viewer-spec.md section 4, Models).',
-    'olog-hai': 'Roster slice B: rendered once its model is built (docs/viewer-spec.md section 4, Models).',
-    'mouth-of-sauron': 'Roster slice B: rendered once its model is built (docs/viewer-spec.md section 4, Models).',
-  } as Pending<UnitId>,
+  portrait: {} as Pending<UnitId>,
 
   /**
    * Units, monsters and summons without their 1★ model, rigged, in public/models, or its script in

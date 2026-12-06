@@ -211,17 +211,6 @@ def _number(text: str, name: str) -> float:
 _TIMINGS = {}
 # Where each summon's stats are, in the sim's data: the file and the name of their block, for its range.
 SUMMON_STATS = {'orc-grunt': ('templates.ts', 'ORC_GRUNT_STATS'), 'eye-nazgul': ('ring.ts', 'eye')}
-# Slice B of docs/roster-plan.md (Target roster): the units it brings in, and Uglúk, whom it moves from
-# the Tank template to the Archer's for his bow, with each one's template, its ability's wind-up in
-# seconds and its hits. Their models are timed from here until the sim's data has each on this template;
-# from then on from the sim's data, as every other unit is. Remove an entry once the sim has it.
-PLANNED = {
-    'grima': ('support', 0.5, 1),
-    'shagrat': ('tank', 0.4, 1),
-    'ugluk': ('archer', 0.4, 1),
-    'olog-hai': ('bruiser', 0.5, 1),
-    'mouth-of-sauron': ('support', 0.5, 1),
-}
 
 
 def timing(unit: str) -> Timing:
@@ -230,8 +219,7 @@ def timing(unit: str) -> Timing:
     monsters.ts for each monster's range, and its ability's wind-up, hits and dash if it has one; SUMMONS
     in units.ts for the summons, which have none, with their range from SUMMON_STATS; rules.ts for the
     ticks a second, the melee blow's delay and the gap between hits) and the viewer's playback.ts
-    (SHOT_DELAY_TICKS); or, for a unit in PLANNED that the sim doesn't have on its template yet, from
-    PLANNED."""
+    (SHOT_DELAY_TICKS). The units are in data/units/, a file for each origin, gathered by units.ts."""
     if not _TIMINGS:
         rules = _read(DATA, 'rules.ts')
         if _number(rules, 'TICKS_PER_SECOND') != FPS:
@@ -246,29 +234,21 @@ def timing(unit: str) -> Timing:
         # fires projectiles if not (templates.ts, MELEE_TEMPLATES).
         melee_templates = set(re.findall(r"'(\w+)'", re.search(r'MELEE_TEMPLATES[^(]*\(\[([^\]]*)\]',
                                                                  _read(DATA, 'templates.ts')).group(1)))
-        units = _read(DATA, 'units.ts').split('export const UNITS')[1]
-        templates = {}
-        for chunk in re.split(r'\n  [\w\']+[\w\'-]*: \{\n', units)[1:]:
+        # Each origin's units are in a file of their own in data/units/ (build.ts holds the building blocks).
+        # Split file by file, so no file's imports end up in the last unit of the one before.
+        origins = sorted(f for f in os.listdir(os.path.join(DATA, 'units')) if f.endswith('.ts') and f != 'build.ts')
+        chunks = [c for f in origins for c in re.split(r'\n  [\w\']+[\w\'-]*: \{\n', _read(DATA, 'units', f))[1:]]
+        for chunk in chunks:
             found = re.search(r"\bid: '([\w-]+)'", chunk)
             template = re.search(r"\btemplate: '(\w+)'", chunk)
             windup = re.search(r'\bwindupSeconds: ([0-9.]+)', chunk)
             if not (found and template and windup):
                 continue
-            templates[found.group(1)] = template.group(1)
             release = ticks(float(windup.group(1)))
             hits = max([int(h) for h in re.findall(r'\bhits: (\d+)', chunk)] or [1])
             melee = template.group(1) in melee_templates
             _TIMINGS[found.group(1)] = Timing(found.group(1), melee, melee_hit if melee else shot, release,
                                              [release + i * gap for i in range(hits)], 'DASH_' in chunk)
-        # Units the roster plan brings in or moves to another template, until the sim's data has them on
-        # it (PLANNED).
-        for unit_id, (template, windup, hits) in PLANNED.items():
-            if templates.get(unit_id) == template:
-                continue
-            release = ticks(windup)
-            melee = template in melee_templates
-            _TIMINGS[unit_id] = Timing(unit_id, melee, melee_hit if melee else shot, release,
-                                       [release + i * gap for i in range(hits)], False)
         # The PvE monsters (monsters.ts): melee or ranged by their own stats' range, and an ability if
         # they have one, which may dash.
         monsters = _read(DATA, 'monsters.ts').split('export const MONSTERS')[1]
