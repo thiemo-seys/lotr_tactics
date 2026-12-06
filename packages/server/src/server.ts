@@ -222,7 +222,7 @@ export class ReportLimit {
   private turnedAway = 0;
   private cancel: (() => void) | null = null;
   /** The lobbies whose game's record has gone with a report this window. */
-  private readonly recorded = new Set<string>();
+  private readonly recordedLobbies = new Set<string>();
 
   constructor(
     private readonly log: Logger,
@@ -239,7 +239,7 @@ export class ReportLimit {
       this.flush();
       this.windowStart = now;
       this.taken = 0;
-      this.recorded.clear();
+      this.recordedLobbies.clear();
     }
     if (this.taken >= SERVER.reportsPerWindow) {
       if (this.turnedAway++ === 0) this.cancel = this.clock.later(this.windowStart + SERVER.reportSeconds * 1000 - now, () => this.flush());
@@ -254,10 +254,12 @@ export class ReportLimit {
    * now: once for each lobby in a window, so reports naming an open lobby can't fill the log with it.
    */
   mayRecord(lobby: string): boolean {
-    const code = lobby.trim().toUpperCase();
-    if (this.recorded.has(code)) return false;
-    this.recorded.add(code);
-    return true;
+    return !this.recordedLobbies.has(lobby.trim().toUpperCase());
+  }
+
+  /** A lobby's record went with a report: no other report this window takes it. */
+  recorded(lobby: string): void {
+    this.recordedLobbies.add(lobby.trim().toUpperCase());
   }
 
   /** Stops the timer, logging nothing more; for the server's `close()`. */
@@ -322,7 +324,11 @@ function receiveReport(request: IncomingMessage, response: ServerResponse, lobbi
     const inGame = report.source === 'game' && typeof report.lobby === 'string';
     let server = null;
     try {
-      server = inGame && limit.mayRecord(report.lobby as string) ? lobbies.report(report.lobby as string) : null;
+      if (inGame && limit.mayRecord(report.lobby as string)) {
+        server = lobbies.report(report.lobby as string);
+        // A lobby whose game hasn't started has no record to send yet.
+        if (server?.match != null) limit.recorded(report.lobby as string);
+      }
     } catch {
       // A game too broken to report on: the page's report is logged on its own.
     }

@@ -37,6 +37,8 @@ export class Lobbies {
   private readonly places = new Map<Client, { readonly lobby: Lobby; readonly seat: number }>();
   private readonly log: Logger;
   private readonly version: string;
+  /** The lobby the message being handled created, until a place in it is recorded. */
+  private made: Lobby | null = null;
 
   constructor(
     private readonly host: Host,
@@ -61,12 +63,13 @@ export class Lobbies {
     const before = this.places.get(client)?.lobby ?? null;
     // The lobby a `join` or `rejoin` goes into, which the connection has no place in until it returns.
     const named = message?.type === 'join' || message?.type === 'rejoin' ? (this.lobbies.get(message.code.trim().toUpperCase()) ?? null) : null;
+    this.made = null;
     let reason: string | null;
     try {
       reason = message === null ? "That message isn't understood." : this.handle(client, message);
     } catch (error) {
       // A lobby the message made, the one it came in, or the one it was going into.
-      const lobby = this.places.get(client)?.lobby ?? before ?? named;
+      const lobby = this.places.get(client)?.lobby ?? before ?? named ?? this.made;
       const told = this.fail(lobby, error, `message:${message?.type ?? 'unknown'}`);
       if (told.includes(client)) return;
       // A person who was leaving is no longer a member, so closing the lobby didn't tell them.
@@ -149,6 +152,7 @@ export class Lobbies {
         if (!this.mayCreate(client)) return 'You are making new games too quickly. Wait a moment.';
         const lobby = new Lobby(this.newCode(), this.host, message.seed ?? this.newSeed(), this.log);
         this.lobbies.set(lobby.code, lobby);
+        this.made = lobby;
         this.log({ level: 'info', event: 'lobby-created', lobby: lobby.code, connection: client.id ?? null });
         return this.enter(client, lobby, lobby.join(client, message.name));
       }
