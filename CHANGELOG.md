@@ -87,9 +87,9 @@ What changes in the game for the people who play it: new content, changed rules 
 ### Art and animation
 
 - **New** Fights show the new control effects: knocked-back units slide away, Sam and his ally trade places, a thrown unit flies with Treebeard's lob, an execute slashes across the unit it finishes, a silenced unit's mana bar greys, and a unit's card names its silence and its taunter.
-- **New** Gríma, Shagrat, the Olog-hai and the Mouth of Sauron fight as pawns until their models are made, with their abilities in colours of their own. Uglúk looses arrows, though his model still swings a blade until it is remade with a bow.
 - **Changed** The far side's red on the edges of telegraphs and aim lines, and on the mark over the Nazgûl's prey, is the same red as its health bars.
-- **New** Models for Gríma, Shagrat, the Mouth of Sauron and the Olog-hai at every star level, with idles and victories of their own.
+- **New** Models for Gríma, Shagrat, the Mouth of Sauron and the Olog-hai at every star level, with idles and victories of their own, and their portraits on shop cards.
+- **Changed** Isengard's units wear its pale bone white: Lurtz, Uglúk, Gríma and now Sharku, whose portrait is redrawn in it, as Lurtz's and Uglúk's are.
 - **Changed** Uglúk draws a yew bow in place of his cleaver and shield, at every star level, with a quiver at his hip; his 2★ war-horn hangs at his left hip.
 
 - **New** An About link on the menu opens a panel saying the game is an unofficial, non-commercial fan project, not affiliated with or endorsed by the owners of The Lord of the Rings, with links to its source code, licence and credits.
