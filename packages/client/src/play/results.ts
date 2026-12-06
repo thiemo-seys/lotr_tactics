@@ -9,6 +9,7 @@ import { ITEMS, PLAYER, type UnitId } from '@lotr-tactics/sim';
 import type { RoundRecord } from '@lotr-tactics/server';
 import { coinValues, ordinal, type IncomeLine, type IncomeSource, type PlayFlow, type RoundChange, type RoundResults } from '../flow.js';
 import type { Victor } from '../fights.js';
+import { ROUND_NAMES } from '../hud.js';
 import { ROUND_ICONS, type IconName } from '../icons.js';
 import { portraitUrl } from '../portraits.js';
 import { cue } from '../sound.js';
@@ -18,7 +19,6 @@ import { el, icon, rebuild, show } from '../ui/dom.js';
 import { setTip } from '../ui/tooltip.js';
 import { displayName, isRosterUnit } from '../units.js';
 
-const ROUND_NAMES = { council: 'Council of Elrond', pvp: 'PvP', pve: 'PvE' } as const;
 const OUTCOME_ICONS: Readonly<Record<RoundResults['outcome'], IconName>> = { Victory: 'trophy', Defeat: 'knockout', Draw: 'pvp', 'No fight': 'council' };
 const SOURCE_ICONS: Readonly<Record<IncomeSource, IconName>> = {
   win: 'trophy',

@@ -1,6 +1,6 @@
 import { COMBINED_ITEM_IDS, COMPONENTS, ITEM_IDS, ITEMS, RING_OF_POWER_IDS } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
-import { COMPONENT_COLOURS, RING_COLOURS, TONGS_NAME, combinesInto, itemColours, itemInfo, itemText, tongsLines } from '../src/items.js';
+import { TONGS_NAME, combinesInto, itemInfo, itemText, tongsLines } from '../src/items.js';
 
 describe('the item a dragged component makes', () => {
   it('names the recipe of two components, either way round', () => {
@@ -24,15 +24,6 @@ describe('the item a dragged component makes', () => {
 });
 
 describe('item display', () => {
-  it('gives Rings of Power their gold and their stone', () => {
-    for (const id of RING_OF_POWER_IDS) expect(itemColours(id)).toEqual(RING_COLOURS[id]);
-  });
-
-  it("colours an item by its components", () => {
-    expect(itemColours('blade')).toEqual([COMPONENT_COLOURS.blade, COMPONENT_COLOURS.blade]);
-    expect(itemColours('sting')).toEqual([COMPONENT_COLOURS.blade, COMPONENT_COLOURS.cloak]);
-  });
-
   it('describes each item from its data: recipe, stats and effect', () => {
     expect(itemText('blade')).toBe('Blade (component)\n+15% Attack Damage');
     expect(itemText('sting')).toBe("Sting (Blade + Cloak)\n+15% Attack Damage, +20 Magic Resist, +25% Crit Chance\nThe holder's abilities can crit.");

@@ -155,6 +155,9 @@ export interface StageNode {
   readonly outcome: RoundOutcome | null;
 }
 
+/** What each round type is called in the results and the stage tracker's labels. */
+export const ROUND_NAMES = { council: 'Council of Elrond', pvp: 'PvP', pve: 'PvE' } as const;
+
 /** Every round of the stage on screen, in order, each with its type and how far the game has come. */
 export function stageTrack(stage: number, round: number, outcome: (stage: number, round: number) => RoundOutcome | null): StageNode[] {
   return Array.from({ length: roundsInStage(stage) }, (_, i) => {

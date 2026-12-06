@@ -3,7 +3,7 @@
 // person's actions back. The HUD, shop bar, panels and dragging are drawn by the modules in play/.
 
 import { ownedUnits } from '@lotr-tactics/sim';
-import { PROTOCOL_VERSION, type ServerMessage } from '@lotr-tactics/server';
+import { LOBBY, PROTOCOL_VERSION, type ServerMessage } from '@lotr-tactics/server';
 import { SocketConnection, againstBots, linkSeed, savedSeat, socketUrl, type Connection } from './connection.js';
 import { fightLink } from './fight-link.js';
 import { PlayFlow, outcomeText } from './flow.js';
@@ -79,6 +79,8 @@ const traitsPanel = element('traits');
 const playersPanel = element('players');
 const nameInput = element<HTMLInputElement>('name');
 const codeInput = element<HTMLInputElement>('code');
+nameInput.maxLength = LOBBY.nameLength;
+codeInput.maxLength = LOBBY.codeLength;
 const speedButton = element<HTMLButtonElement>('speed');
 const skipButton = element<HTMLButtonElement>('skip');
 const meter = new MeterPanel(element('meter'), null, false);
