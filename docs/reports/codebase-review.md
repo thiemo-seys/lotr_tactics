@@ -15,7 +15,7 @@ The serious problems are all in online play:
 
 - **One malformed HTTP request crashes the Node server**, ending every game on it (finding 1).
 - **The secret game seed can be worked out in about two seconds** from the fight seeds sent to every player after round 1-1. That reveals every future shop, Council and pairing (finding 2). `docs/server-spec.md` accepts this risk on the belief that it needs "enough patience". It doesn't.
-- **One connection can freeze the server for seconds at a time** by creating, starting and leaving lobbies (finding 3).
+- **One connection can freeze the server for seconds at a time** by creating, starting and leaving lobbies (finding 3). *Fixed in #228.*
 - **A Ready vote is not tied to the step it was meant for**, so a late or queued one ends the wrong step (finding 4).
 
 In the simulation there are two smaller issues:
@@ -72,8 +72,9 @@ Most severe first.
 
   Either changes fights' seeds, so it is a **Fights** change in `PROTOCOL-CHANGELOG.md`. Update section 11 to say the risk is no longer accepted.
 
-### 3. One connection can freeze the server for seconds, within the message limit
+### 3. One connection can freeze the server for seconds, within the message limit (fixed in #228)
 
+- **Status:** fixed in #228, merged as `ce2bb8f`, after this review. A lobby everyone has left now closes without its game being played. A game the bots finish, after its people have dropped out, plays on in slices across `update()` calls, and those games share 20 ms of each update (`SERVER.finishingSeconds`). One connection may create at most 10 lobbies a minute (`LOBBY.creates`, `LOBBY.createSeconds`). On the real server, the attack below now leaves the other connection's round trip under 1 ms. The rest of this finding describes the code before that change.
 - **Where:**
   - `packages/server/src/match.ts:116-126` (`leave`), which calls `finish()` at `match.ts:200-205`, and `finish()` runs `autopilot.playUntil()`;
   - reached through `packages/server/src/lobbies.ts:96-98`.
