@@ -292,6 +292,7 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Model | A unit's 3D model for its star level, or a monster's or summon's, which is always its 1★ model. | `viewer-spec.md` 4 |
 | Compact layout | The play page's layout for pages at most 500 CSS pixels tall, phones in landscape: the top bar, the edges' columns and a slim bottom strip with the shop in a drawer. | `game-spec.md` 12 |
 | Supported phone | One of the phones the play page must fit and play on, listed with their sizes and how to check them: the best-selling phones of the last two years and the older ones still among the most used. | `game-spec.md` 12 |
+| Device check | Playing a change to the play page on two real phones, a budget Android phone in Chrome and an iPhone in Safari, before it counts as done. Emulation doesn't count. | `game-spec.md` 12 |
 | Touch device | A device whose main pointer can't hover and is coarse, such as a phone or a tablet without a trackpad: the play page hides its keys, offers Full screen and starts the 30 fps cap on. A laptop with a touch screen isn't one. | `game-spec.md` 12 |
 | Pawn | A placeholder shape drawn for a unit, monster or summon whose model is missing or still loading. | `viewer-spec.md` 4 |
 | Display time | How far a fight's playback has got, in ticks: the last tick processed plus the share of the next one. | `viewer-spec.md` 5 |
