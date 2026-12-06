@@ -2,8 +2,12 @@
 // (docs/server-spec.md section 9). Pure, so it can be tested without a server; server.ts uses it,
 // and the client's vite.config.ts mirrors the headers in the dev server.
 
-/** A `Host` header: a name or address, in brackets for IPv6, and an optional port. */
-const HOST = /^(?:[a-z0-9-]+(?:\.[a-z0-9-]+)*\.?|\[[0-9a-f:.]+\])(?::\d{1,5})?$/i;
+/**
+ * A `Host` header: a name or address, in brackets for IPv6, and an optional port. Names may hold
+ * underscores, as Docker's and some LAN names do and browsers' `Origin` keeps; nothing that could end a
+ * directive, such as `;`, a space or a line break, gets through.
+ */
+const HOST = /^(?:[a-z0-9_-]+(?:\.[a-z0-9_-]+)*\.?|\[[0-9a-f:.]+\])(?::\d{1,5})?$/i;
 
 /**
  * The origins in `ALLOWED_ORIGINS`, a comma-separated list such as
