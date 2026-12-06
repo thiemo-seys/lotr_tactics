@@ -100,7 +100,7 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Area | A hex and every hex within *r* of it. | `sim-spec.md` 10.3 |
 | Bounce | A chain of hits, each on the nearest enemy not yet hit within a jump of the last. | `sim-spec.md` 10.4 |
 | File | A Captain's band of hexes straight in front of it and behind it, in its team's own perspective and across the whole board, whose centres are no more than half a hex to its left or right. Not *column* or *lane*. | `design.md` 4; `sim-spec.md` 5 |
-| Large | A tag for Treebeard, Sauron, the Olog-hai (roster slice B) and the big monsters. Large units still take up one hex, and can't be displaced. | `design.md` 4; `sim-spec.md` 10.6 |
+| Large | A tag for Treebeard, Sauron, the Olog-hai and the big monsters. Large units still take up one hex, and can't be displaced. | `design.md` 4; `sim-spec.md` 10.6 |
 | Knockback direction | The neighbour direction closest to the line from a knockback's origin through the unit it pushes, in the caster's perspective, found by a whole-number dot product. | `sim-spec.md` 10.4 |
 
 ## 4. Time and acting
@@ -161,7 +161,7 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Full mana | Mana at or above max mana. The unit casts at its next act. | `sim-spec.md` 10.1 |
 | Heal | Restoring Health, never above max Health. | `sim-spec.md` 9.2 |
 | Stack | One instance of a bonus that builds up, such as an Archer's or a Grond's Attack Speed. Most belong to a unit and last a fight; the breeding pits' stacks belong to the player and last the game. | `design.md` 4, 6 |
-| Mana drain, drain | An effect that takes mana from a unit, never below 0 (`drainMana`, Gríma's, roster slice B). Not damage, a status or a control effect. Also the sim's event for it (`drain`). See *drain* in section 11. | `design.md` 7; `sim-spec.md` 10.3, 14 |
+| Mana drain, drain | An effect that takes mana from a unit, never below 0 (`drainMana`, Gríma's). Not damage, a status or a control effect. Also the sim's event for it (`drain`). See *drain* in section 11. | `design.md` 7; `sim-spec.md` 10.3, 14 |
 
 ## 6. Abilities
 
@@ -189,12 +189,12 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Unit selector | A selector that locks units, which the ability step reaches wherever they now stand. | `sim-spec.md` 10.3 |
 | Hex selector | A selector that locks hexes, reaching the units standing on them when the ability step lands. | `sim-spec.md` 10.3 |
 | Lock | To fix, at the cast, the units or hexes an ability step will reach. | `sim-spec.md` 10.3, 10.6 |
-| Effect | What a step does to each unit it reaches: damage, stun, slow, shield, heal, buff, reduction, untargetable, stun immunity, dash, summon, delay, taunt, silence, knockback, swap, throw or execute, and with roster slice B pull, mana drain or Despair. | `sim-spec.md` 10.3 |
+| Effect | What a step does to each unit it reaches: damage, stun, slow, shield, heal, buff, reduction, untargetable, stun immunity, dash, summon, delay, taunt, silence, knockback, swap, throw, pull, execute, mana drain or Despair. | `sim-spec.md` 10.3 |
 | Displacement, displace | An ability moving a unit to another hex, not by the unit's own move or dash: a knockback, a swap, a throw or a pull. The unit takes its new hex as it sets off and is busy until it arrives. Large units can't be displaced. An enemy's displacement is a control effect; a swap, an ally's, isn't. Also the sim's event for it (`displace`). | `design.md` 7; `sim-spec.md` 10.6, 14 |
 | Knockback, knock back | A displacement pushing an enemy up to a number of hexes straight away from the caster, or from where its charge started, stopping before a hex that isn't free. The client's small push on every hit (`viewer-spec.md` 5) moves no unit and isn't one. | `design.md` 7; `sim-spec.md` 10.4, 10.6 |
 | Swap | A displacement in which the caster and an ally trade hexes (Sam's). | `design.md` 7; `sim-spec.md` 10.6 |
 | Throw (effect) | A displacement that lifts an enemy and lands it with the ability's lob on a hex chosen at the cast (Treebeard's). See *throw* in section 11. | `design.md` 7; `sim-spec.md` 10.4, 10.6 |
-| Pull | A displacement that drags an enemy to a hex next to the caster, chosen and claimed at the cast, the rest of the ability step landing as it arrives (the Olog-hai's, roster slice B). | `design.md` 7; `sim-spec.md` 10.4, 10.6 |
+| Pull | A displacement that drags an enemy to a hex next to the caster, chosen and claimed at the cast, the rest of the ability step landing as it arrives (the Olog-hai's). | `design.md` 7; `sim-spec.md` 10.4, 10.6 |
 | Landing hex | Where a throw lands its unit: the free hex nearest the cluster the ability chose, claimed at the cast. | `sim-spec.md` 10.4 |
 | Execute | An effect after an ability's damage: a unit left alive below a percent of its max Health dies at once, past any shield, as the caster's kill. Not damage, and not a control effect. | `design.md` 7; `sim-spec.md` 10.3 |
 | Reach | For an ability step, to arrive at a locked unit or hex and apply its effects. | `sim-spec.md` 10.6 |
@@ -216,9 +216,9 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 
 | Term | Meaning | Defined in |
 |---|---|---|
-| Status | A timed state on a unit: stun, stun immunity, silence, taunt, slow, reduction, buff, untargetable or, with roster slice B, Despair. Shields follow their own rules. A displacement isn't a status. | `sim-spec.md` 12.1 |
+| Status | A timed state on a unit: stun, stun immunity, silence, taunt, slow, reduction, buff, untargetable or Despair. Shields follow their own rules. A displacement isn't a status. | `sim-spec.md` 12.1 |
 | Control effect | A stun, a silence, a taunt or an enemy's displacement (a knockback, a throw or a pull): what a Hobbit's stout heart shrugs off. Only a stun interrupts. Despair and a mana drain aren't control effects. | `design.md` 7; `sim-spec.md` 12.1, 12.3 |
-| Despair | A status that cuts all the damage a unit deals by a percent, subtracted from its damage amps; only the strongest applies (the Mouth of Sauron's, roster slice B). Not a control effect. | `design.md` 7; `sim-spec.md` 9.1, 12.1 |
+| Despair | A status that cuts all the damage a unit deals by a percent, subtracted from its damage amps; only the strongest applies (the Mouth of Sauron's). Not a control effect. | `design.md` 7; `sim-spec.md` 9.1, 12.1 |
 | Silence | Can't start a cast; mana still fills, and the unit attacks and moves. It doesn't stop a cast already winding up. | `design.md` 7; `sim-spec.md` 12.1 |
 | Taunt | The taunted unit's target is its taunter, ahead of every other targeting rule, while it lasts. A newer taunt replaces the older; it ends early when the taunter dies or becomes untargetable to the unit. However it ends, the unit drops its target and chooses afresh. | `design.md` 7; `sim-spec.md` 8, 12.1 |
 | Taunter | The unit whose taunt a taunted unit is under (`taunter` in `combat.state`). | `sim-spec.md` 12.1 |
@@ -249,13 +249,13 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Active | A trait whose count has reached its first breakpoint. | `sim-spec.md` 12.2 |
 | Trait level | Which of a trait's breakpoints is active. See *level* in section 11. | `sim-spec.md` 12.2, 14 |
 | Crest | A Gift that counts as one more unit towards a trait, as long as the team has at least one unit with it. | `design.md` 9; `sim-spec.md` 12.2 |
-| Orc grunt | The Orc trait's and Gothmog's summon; with roster slice B, the Mordor trait's, its origin Mordor. | `sim-spec.md` 7.5 |
+| Orc grunt | The Mordor trait's and Gothmog's summon, its origin Mordor. | `sim-spec.md` 7.5 |
 | Stout hearts | The Hobbit trait's effect: each Hobbit shrugs off the first control effects an enemy puts on it in a fight. | `design.md` 4; `sim-spec.md` 12.3 |
 | Shrug, shrug off | For a Hobbit with stout hearts, to spend one of its shrugs so that a control effect doesn't take hold, the rest of the ability still landing. Also the count it has left (*shrugs*) and the sim's event for it (`shrug`). | `design.md` 4; `sim-spec.md` 12.3, 14 |
 | Forge of Erebor | The Dwarf trait's forge, which makes a player item components across a game from its heat. | `design.md` 4; `game-spec.md` 9.4, 9.9 |
 | Heat | The forge of Erebor's counter, belonging to the player (`forgeHeat`): raised at the start of each round's own fight while the Dwarf trait is active, never lost, and spent on components. | `design.md` 4; `game-spec.md` 5, 9.4, 9.9 |
-| Breeding pits | The Isengard trait's effect (roster slice B): the pits gain stacks at the start of each round's own fight while the trait is active, which the player keeps for the game (`pitsStacks`), and each stack gives Isengard units Health and damage while the trait is active. | `design.md` 4; `sim-spec.md` 12.3; `game-spec.md` 5, 9.4 |
-| Feeding the carry | The Sage trait's effect (roster slice B): when a Sage's ability goes off, the fed unit gains mana. *Carry* is the unit a player gives the items to, as in a Captain's file lifting "the carries behind it"; the unit a Sage's mana actually reaches is the *fed unit*. Also the sim's event for it (`feed`). | `design.md` 4; `sim-spec.md` 12.3, 14 |
+| Breeding pits | The Isengard trait's effect: the pits gain stacks at the start of each round's own fight while the trait is active, which the player keeps for the game (`pitsStacks`), and each stack gives Isengard units Health and damage while the trait is active. | `design.md` 4; `sim-spec.md` 12.3; `game-spec.md` 5, 9.4 |
+| Feeding the carry | The Sage trait's effect: when a Sage's ability goes off, the fed unit gains mana. *Carry* is the unit a player gives the items to, as in a Captain's file lifting "the carries behind it"; the unit a Sage's mana actually reaches is the *fed unit*. Also the sim's event for it (`feed`). | `design.md` 4; `sim-spec.md` 12.3, 14 |
 | Fed unit | The unit a team's Sages feed: its living non-Sage unit holding the most items, by the prey's ties, chosen as each Sage's ability goes off. | `design.md` 4; `sim-spec.md` 12.3 |
 | Tide of battle | The Rohan trait's effect: an Attack Speed stack for Rohan units each time a non-summon unit falls, on either side. | `design.md` 4; `sim-spec.md` 12.3 |
 | Growing power | The Istari trait's effect: an Ability Power stack for every living Istari ally each time an Istari's ability goes off. | `design.md` 4; `sim-spec.md` 12.3 |

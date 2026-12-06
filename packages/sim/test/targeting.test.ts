@@ -40,7 +40,7 @@ describe('chooseTarget', () => {
   });
 
   it('breaks the remaining ties by slot', () => {
-    const twins = [unit('slot2', 3, 4, 'orc', 2), unit('slot1', 3, 4, 'orc', 1)];
+    const twins = [unit('slot2', 3, 4, 'mordor', 2), unit('slot1', 3, 4, 'mordor', 1)];
     expect(chooseTarget('A', from, twins, NEAREST)?.name).toBe('slot1');
   });
 

@@ -46,7 +46,7 @@ export const HOBBIT = {
     template: 'skirmisher',
     ability: {
       name: UNIT_NAMES.frodo.ability, windupSeconds: 0.4, delivery: 'strike',
-      steps: [step(SELF, untargetable(2)), after(2, step(TARGET, damage(150, 'physical', { bonusVs: against(['orc'], 150) })))],
+      steps: [step(SELF, untargetable(2)), after(2, step(TARGET, damage(150, 'physical', { bonusVs: against(['mordor', 'isengard'], 150) })))],
     },
   },
   bilbo: {
@@ -54,7 +54,7 @@ export const HOBBIT = {
     name: UNIT_NAMES.bilbo.name,
     cost: 3,
     origin: 'hobbit',
-    classes: ['burglar'],
+    classes: ['burglar', 'sage'],
     template: 'skirmisher',
     ability: { name: UNIT_NAMES.bilbo.ability, windupSeconds: 0.4, delivery: 'strike', steps: [step(TARGET, stun(2), damage(100))] },
   },

@@ -24,6 +24,10 @@ A client-only change, such as to a panel, a model or a sound, doesn't change the
 
 ## Version 2 (unreleased)
 
+- **Content** New units `grima`, `shagrat`, `olog-hai` and `mouth-of-sauron`; new traits `isengard` and `sage`; the trait `orc` is now `mordor`; new Gifts `red-book` and `black-gate`.
+- **Fights** Uglúk's, Gothmog's and Frodo's abilities changed, units changed traits, the Dark Lord amp goes to Mordor and Nazgûl units, and fights have pulls, mana drains, Despair, feeding the carry and the breeding pits, so fights with them play out differently. Events gain the `drain` and `feed` types, `despair` statuses, `pull` displacements, shrugs and aims, and `status` events with `expiresTick` null for an ability buff that lasts the fight.
+- **Messages** `CombatInput` (in `RoundRecord`'s fights, server to client) carries `pits`, each team's breeding pits stacks, which the fight reads.
+- **Messages** `PlayerView` and `PublicPlayer` (in `MatchView`, server to client) carry `pitsStacks`, each player's breeding pits stacks.
 - **Fights** Sam's, Grishnákh's, the Ringwraith's, Boromir's, Théoden's, Treebeard's and Sauron's abilities changed, Large units can't be displaced and stout hearts shrug every control effect, so fights with them play out differently. Every death event now carries `executedBy`.
 - **Messages** `create` (client to server) takes an optional `seed`, a whole number from 0 to 2³² − 1, for the game's seed. A server started with `--chosen-seeds` plays it; any other refuses the `create` with "This server doesn't take chosen seeds." A `create` with a seed that isn't one is malformed.
 - **Meaning** `refused` (server to client) for `create` has a new reason, "You are making new games too quickly. Wait a moment.", for a connection that has created 10 lobbies in the last 60 seconds.

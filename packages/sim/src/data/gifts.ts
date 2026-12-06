@@ -33,6 +33,7 @@ export type GiftId =
   | 'burglars-contract'
   | 'captains-horn'
   | 'wizards-hat'
+  | 'red-book'
   | 'arkenstone'
   | 'celebrimbors-forge'
   | 'mirror-of-galadriel'
@@ -48,6 +49,7 @@ export type GiftId =
   | 'eorlingas'
   | 'order-of-wizards'
   | 'pits-of-isengard'
+  | 'black-gate'
   | 'ringwraiths-call';
 
 /** What a Gift does in a fight, for the team that has it. Missing fields do nothing. */
@@ -129,6 +131,7 @@ export const GIFTS: { readonly [K in GiftId]: GiftDef } = {
   'burglars-contract': crest(GIFT_NAMES['burglars-contract'], 'gold', 'burglar'),
   'captains-horn': crest(GIFT_NAMES['captains-horn'], 'gold', 'captain'),
   'wizards-hat': crest(GIFT_NAMES['wizards-hat'], 'gold', 'sorcerer'),
+  'red-book': crest(GIFT_NAMES['red-book'], 'gold', 'sage'),
 
   arkenstone: { name: GIFT_NAMES.arkenstone, tier: 'mithril', economy: { gold: 40 } },
   'celebrimbors-forge': { name: GIFT_NAMES['celebrimbors-forge'], tier: 'mithril', economy: { combinedItems: 2 } },
@@ -148,7 +151,8 @@ export const GIFTS: { readonly [K in GiftId]: GiftDef } = {
   'men-of-the-west': crest(GIFT_NAMES['men-of-the-west'], 'mithril', 'gondor'),
   eorlingas: crest(GIFT_NAMES.eorlingas, 'mithril', 'rohan'),
   'order-of-wizards': crest(GIFT_NAMES['order-of-wizards'], 'mithril', 'istari'),
-  'pits-of-isengard': crest(GIFT_NAMES['pits-of-isengard'], 'mithril', 'orc'),
+  'pits-of-isengard': crest(GIFT_NAMES['pits-of-isengard'], 'mithril', 'isengard'),
+  'black-gate': crest(GIFT_NAMES['black-gate'], 'mithril', 'mordor'),
   'ringwraiths-call': crest(GIFT_NAMES['ringwraiths-call'], 'mithril', 'nazgul'),
 };
 

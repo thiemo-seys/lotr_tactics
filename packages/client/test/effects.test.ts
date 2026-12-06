@@ -2,7 +2,7 @@
 
 import { GIFTS, MELEE_TEMPLATES, MONSTERS, TICKS_PER_SECOND, UNITS, createCombat, type AttackEvent, type CastEvent, type Combat, type CombatEvent, type DamageEvent, type GiftEvent, type GiftId, type GiftTier } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
-import { fightBoards, type BoardChoice } from '../src/boards.js';
+import { PRESETS, fightBoards, type BoardChoice } from '../src/boards.js';
 import { DROP_TICKS, Effects, HIT_STOP_TICKS, TEAM_HALVES, abilityLook, fizzleColour, shotLook, sweepHead, sweepLight, sweepShareAt, type ColumnState, type GiftRingState, type SweepState, type HitState, type StatusRing, type MarkState, type MissileState, type ScreenState, type StunState, type Vec3Out } from '../src/effects.js';
 import { BOARD_EXTENT, hexToWorld } from '../src/layout.js';
 import { ABILITY_LOOKS, EFFECTS, GIFT_FX, SHOT_LOOKS } from '../src/look.js';
@@ -288,12 +288,12 @@ describe('an interrupted cast', () => {
   });
 
   it('never trails a ribbon for a charge that never sets off, and keeps its reduced-motion fizzle', () => {
-    // The traits preset against the rohirrim preset, seed 3: team B's Théoden (id 12) casts Forth Eorlingas! on 207, to
+    // The traits preset against the rohirrim preset, seed 22: team B's Théoden (id 12) casts Forth Eorlingas! on 207, to
     // charge from 218; team A's Gandalf (id 6) stuns him on 208, interrupting it. Under reduced motion.
-    const { p, fx } = fight('traits', 'rohirrim', 3);
+    const { p, fx } = fight('traits', 'rohirrim', 22);
     fx.still = true;
     toCast(p, fx, 'Forth Eorlingas!', 12);
-    // Not the faint ribbon of Sam's swap with him on 191.
+    // Not the faint ribbon of a swap of Sam's with him.
     const ribbon = fx.ribbons.find((r) => r.unit === 12 && !r.swap)!;
     expect(ribbon).toMatchObject({ start: 218 });
     const marks = fx.marks.filter((m) => m.start === 207 && m.colour === ABILITY_LOOKS.theoden!.colour && m.team === 'B');
@@ -369,10 +369,10 @@ describe('a caster dying with its projectiles or lobs in flight', () => {
 
 describe('the end of the fight', () => {
   it('shows nothing of a cast still winding up as the fight ends: no telegraph, ribbon, shockwave or big moment after it', () => {
-    // Théoden (id 5) casts Forth Eorlingas! on 219 (tanks against rings, seed 4), to charge on 230; the fight ends on 223.
-    const { p, fx } = fight('tanks', 'rings', 4);
-    const cast = toCast(p, fx, 'Forth Eorlingas!', 5);
-    expect(cast).toMatchObject({ tick: 219 });
+    // Théoden (id 6) casts Forth Eorlingas! on 252 (tanks against rohirrim, seed 2), to charge on 263; the fight ends on 258.
+    const { p, fx } = fight('tanks', 'rohirrim', 2);
+    const cast = toCast(p, fx, 'Forth Eorlingas!', 6);
+    expect(cast).toMatchObject({ tick: 252 });
     const colour = ABILITY_LOOKS.theoden!.colour;
     const marks = fx.marks.filter((m) => m.start === cast.tick && m.colour === colour);
     const gather = fx.gathers.find((g) => g.unit === cast.unit && g.start === cast.tick)!;
@@ -542,8 +542,8 @@ describe('impact', () => {
   });
 
   it('sweeps a ring over each of a cone’s hexes, out from the caster, rather than a circle round it', () => {
-    // Sauron's Sweep, random against random, seed 3, stage 3.
-    const { p, fx } = fight('random', 'random', 3, undefined, 3);
+    // Sauron's Sweep, random against random, seed 4, stage 3.
+    const { p, fx } = fight('random', 'random', 4, undefined, 3);
     const cast = toCast(p, fx, 'Sweep');
     const aim = cast.aims[0]!;
     expect(aim.select).toBe('cone');
@@ -729,7 +729,7 @@ describe('statuses', () => {
   });
 
   it('keeps a ring under a slowed unit while the slow lasts', () => {
-    const { p, fx } = fight('full', 'traits', 1);
+    const { p, fx } = fight('full', 'traits', 5);
     const cast = toCast(p, fx, 'Warg bite');
     const events = stepTo(p, fx, cast.releaseTick);
     const slow = events.find((e) => e.type === 'status' && e.status === 'slow' && e.source === cast.unit);
@@ -738,8 +738,8 @@ describe('statuses', () => {
   });
 
   it('ends every status mark of a unit as it dies: buff, slow and reduction rings', () => {
-    // Sam dies on 189 under Merry's reduction, and Háma on 132 with a buff's ring under him (tanks against traits, seed 2).
-    const { p, fx } = fight('tanks', 'traits', 2);
+    // Sam dies on 186 under Merry's reduction, and Háma on 132 with a buff's ring under him (tanks against traits, seed 1).
+    const { p, fx } = fight('tanks', 'traits', 1);
     const shrink = EFFECTS.rings.grow * T;
     const cut: StatusRing[] = [];
     while (!p.combat.isOver()) {
@@ -764,14 +764,14 @@ describe('statuses', () => {
     }
     const sam = p.combat.state.units.findIndex((u) => u.unitId === 'sam' && u.team === 'A');
     const hama = p.combat.state.units.findIndex((u) => u.unitId === 'hama' && u.team === 'A');
-    expect([p.history(sam).death, p.history(hama).death]).toEqual([189, 132]);
-    expect(cut).toContainEqual(expect.objectContaining({ unit: sam, kind: 'reduce', end: 189 + shrink }));
+    expect([p.history(sam).death, p.history(hama).death]).toEqual([186, 132]);
+    expect(cut).toContainEqual(expect.objectContaining({ unit: sam, kind: 'reduce', end: 186 + shrink }));
     expect(cut).toContainEqual(expect.objectContaining({ unit: hama, kind: 'buff', end: 132 + shrink }));
   });
 
   it('puts a shell round a shielded unit until its shield expires, popping as it comes', () => {
-    // Galadriel's Light of the Eldar shields all her allies, none of whom has a shield then (random boards, seed 4).
-    const { p, fx } = fight('random', 'random', 4);
+    // Galadriel's Light of the Eldar shields all her allies, none of whom has a shield then (random boards, seed 15).
+    const { p, fx } = fight('random', 'random', 15);
     const cast = toCast(p, fx, 'Light of the Eldar');
     const events = stepTo(p, fx, cast.releaseTick);
     const shields = events.filter((e) => e.type === 'shield' && e.source === cast.unit);
@@ -1015,10 +1015,17 @@ describe('Gifts', () => {
 });
 
 describe('slice A1 marks', () => {
-  // Team A's Rohirrim against the traits preset, seed 2: Sam (0), Háma (1), Merry (2), Théoden (3),
+  // Team A's Rohirrim against the traits preset, seed 9: Sam (0), Háma (1), Merry (2), Théoden (3),
   // Aragorn (4), Éomer (5) and Legolas (6) against Khamûl (7), Éomer (8), Sharku (9), the Ringwraith
   // (10), Merry (11), Grishnákh (12), Gandalf (13), Sauron (14) and Saruman (15).
-  const rohirrim = () => fight('rohirrim', 'traits', 2);
+  const rohirrim = () => fight('rohirrim', 'traits', 9);
+  // The same with Radagast (15) for Saruman, now Isengard, so team B has two Istari.
+  const istari = () => {
+    const B = PRESETS.traits.map((p) => (p.unitId === 'saruman' ? { ...p, unitId: 'radagast' as const } : p));
+    const p = new Playback(createCombat({ seed: 9, stage: 2, teams: { A: PRESETS.rohirrim, B } }));
+    p.playing = false;
+    return { p, fx: new Effects(p) };
+  };
 
   it('leaves a ribbon in the Rider trait’s colour behind a flank charge, from its setting off until it fades after it arrives', () => {
     const { p, fx } = rohirrim();
@@ -1046,21 +1053,26 @@ describe('slice A1 marks', () => {
   it('marks the prey from its prey event until it dies, then moves the mark to the new prey', () => {
     const { p, fx } = rohirrim();
     stepTo(p, fx, 1);
-    // Team B's Nazgûl hunt Aragorn (4) from tick 0, and Éomer (5) once Aragorn dies, on 311.
+    // Team B's Nazgûl hunt Aragorn (4) from tick 0, Théoden (3) once Aragorn dies, on 247, and Éomer (5) once
+    // Théoden dies, on 316.
     expect(p.combat.events.filter((e) => e.type === 'prey')).toEqual([{ type: 'prey', tick: 0, team: 'B', unit: 4 }]);
     expect(fx.preyHunter(4)).toBe('B');
-    expect(fx.preyHunter(5)).toBeNull();
+    expect(fx.preyHunter(3)).toBeNull();
     // Nobody hunts team B's units: team A has no Nazgûl.
     for (let unit = 7; unit < 16; unit++) expect(fx.preyHunter(unit)).toBeNull();
-    stepTo(p, fx, 310);
+    stepTo(p, fx, 246);
     expect(fx.preyHunter(4)).toBe('B');
-    stepTo(p, fx, 311);
-    expect(p.combat.events.filter((e) => e.type === 'prey').at(-1)).toEqual({ type: 'prey', tick: 311, team: 'B', unit: 5 });
+    stepTo(p, fx, 247);
+    expect(p.combat.events.filter((e) => e.type === 'prey').at(-1)).toEqual({ type: 'prey', tick: 247, team: 'B', unit: 3 });
     expect(fx.preyHunter(4)).toBeNull();
-    expect(fx.preyHunter(5)).toBe('B');
+    expect(fx.preyHunter(3)).toBe('B');
+    expect(fx.preys.map((m) => m.unit)).toEqual([3]);
+    stepTo(p, fx, 316);
+    expect(p.combat.events.filter((e) => e.type === 'prey').at(-1)).toEqual({ type: 'prey', tick: 316, team: 'B', unit: 5 });
+    expect(fx.preyHunter(3)).toBeNull();
     expect(fx.preys.map((m) => m.unit)).toEqual([5]);
     // Until Éomer dies with the fight's end.
-    stepTo(p, fx, 402);
+    stepTo(p, fx, 394);
     expect(fx.preyHunter(5)).toBeNull();
     expect(fx.preys).toEqual([]);
   });
@@ -1089,8 +1101,8 @@ describe('slice A1 marks', () => {
     expect(ring.pulse).toBe(-1);
     fx.still = false;
     // Gone once the prey dies, with the mark.
-    stepTo(p, fx, 311);
-    expect(fx.preyRingInto(ring, mark, 311)).toBe(false);
+    stepTo(p, fx, 247);
+    expect(fx.preyRingInto(ring, mark, 247)).toBe(false);
   });
 
   it('flares gold at a Hobbit’s head as it shrugs off a stun, and puts out one of its pips', () => {
@@ -1130,20 +1142,22 @@ describe('slice A1 marks', () => {
     expect(fx.stacks(1, 'rohan')).toBe(4);
     expect(fx.stacks(1, 'rohan', 150)).toBe(2);
     expect(fx.stacks(1, 'istari')).toBe(0);
-    // Gandalf (13) gains growing power as an Istari's ability goes off, on 205 and 208.
-    expect(fx.stacks(13, 'istari', 204)).toBe(0);
-    expect(fx.stacks(13, 'istari')).toBe(1);
-    stepTo(p, fx, 208);
-    expect(fx.stacks(13, 'istari')).toBe(2);
-    expect(fx.stacks(13, 'rohan')).toBe(0);
+    // With Radagast for Saruman, Gandalf (13) gains growing power as an Istari's ability goes off, on 208 and 220.
+    const two = istari();
+    stepTo(two.p, two.fx, 208);
+    expect(two.fx.stacks(13, 'istari', 207)).toBe(0);
+    expect(two.fx.stacks(13, 'istari')).toBe(1);
+    stepTo(two.p, two.fx, 220);
+    expect(two.fx.stacks(13, 'istari')).toBe(2);
+    expect(two.fx.stacks(13, 'rohan')).toBe(0);
   });
 
   it('glows no Istari as reached by the ability whose cast gave it growing power', () => {
-    const { p, fx } = rohirrim();
-    stepTo(p, fx, 208);
-    // Gandalf (13) and Saruman (15) gain growing power on 205 and 208, as Gandalf's and Saruman's
+    const { p, fx } = istari();
+    stepTo(p, fx, 220);
+    // Gandalf (13) and Radagast (15) gain growing power on 208 and 220, as Gandalf's and Radagast's
     // abilities go off; only the units those abilities hit glow in their colour.
-    const stacked = p.combat.events.filter((e) => e.type === 'status' && e.trait === 'istari' && e.tick <= 208);
+    const stacked = p.combat.events.filter((e) => e.type === 'status' && e.trait === 'istari' && e.tick <= 220);
     expect(stacked.length).toBeGreaterThan(0);
     for (const e of stacked) {
       if (e.type !== 'status') continue;

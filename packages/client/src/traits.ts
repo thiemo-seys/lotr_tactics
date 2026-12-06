@@ -6,6 +6,7 @@
 import {
   GIFTS,
   FORGE,
+  PITS,
   ITEMS,
   TRAITS,
   UNITS,
@@ -80,14 +81,19 @@ const RULES: { readonly [K in TraitId]: TraitText<TraitValues[K]> } = {
     rule: 'Growing power: an interrupted cast gives nothing.',
     level: (v) => `Each time an Istari's ability goes off, every Istari gains +${v.abilityPowerPerCast} Ability Power for the rest of the fight, stacking.`,
   },
-  orc: { rule: 'Grunts get stronger each stage.', effect: 'Orc grunts spawn at combat start.', value: (v) => `${v.grunts} ${v.grunts === 1 ? 'grunt' : 'grunts'}` },
+  isengard: {
+    rule: (w) => `The breeding pits: while the trait is active, each stack gives Isengard units +${PITS.ampPctPerStack}% damage and +${PITS.healthPerStack} Health. ${capital(w.your)} stacks are kept for the rest of the game.`,
+    effect: (w) => `The pits gain stacks each round ${w.your} fight starts.`,
+    value: (v) => `${v.pitsStacks} ${v.pitsStacks === 1 ? 'stack' : 'stacks'}`,
+  },
+  mordor: { rule: 'Grunts get stronger each stage.', effect: 'Orc grunts spawn at combat start.', value: (v) => `${v.grunts} ${v.grunts === 1 ? 'grunt' : 'grunts'}` },
   nazgul: {
     rule: "Hunters of the Ring: at combat start the Nazgûl mark their prey, the enemy bearing the One Ring, or else the enemy holding the most items. Nazgûl go for it, and see through the Ring's invisibility.",
     effect: 'Nazgûl deal the prey more damage, and more still if it bears the One Ring.',
     value: (v) => `+${v.preyAmpPct}%, or +${v.ringBearerAmpPct}% on the Ring's bearer`,
   },
   ent: { rule: 'Treebeard is Large.', level: (v) => `Treebeard regenerates ${v.regenPctPerSecond}% of his max Health every second.` },
-  'dark-lord': { rule: 'Sauron is Large.', level: (v, w) => `${capital(w.your)} Orcs and Nazgûl deal ${v.damageAmpPct}% more damage.` },
+  'dark-lord': { rule: 'Sauron is Large.', level: (v, w) => `${capital(w.your)} Mordor and Nazgûl units deal ${v.damageAmpPct}% more damage.` },
   guardian: { effect: `Guardians start combat with a shield for ${GUARDIAN.shieldSeconds} seconds.`, value: (v) => String(v.shield) },
   archer: { effect: `Archers gain Attack Speed with each attack, up to ${ARCHER.maxStacks} times.`, value: (v) => `+${v.attackSpeedPctPerStack}%` },
   rider: {
@@ -106,6 +112,11 @@ const RULES: { readonly [K in TraitId]: TraitText<TraitValues[K]> } = {
     value: (v) => `+${v.damageAmpPct}%`,
   },
   sorcerer: { effect: 'Sorcerers gain Ability Power.', value: (v) => `+${v.abilityPower}` },
+  sage: {
+    rule: 'Feeding the carry: the non-Sage ally holding the most items, wherever it stands.',
+    effect: "When a Sage's ability goes off, the carry gains mana.",
+    value: (v) => `${v.mana} mana`,
+  },
 };
 
 export interface TraitInfo {
@@ -151,7 +162,8 @@ export const TRAIT_COLOURS: Readonly<Record<TraitId, string>> = {
   gondor: '#b4c6e0',
   rohan: '#e8c240',
   istari: '#f2e8cc',
-  orc: '#a8a83c',
+  isengard: '#c9c4d6',
+  mordor: '#a8a83c',
   nazgul: '#9d8bee',
   ent: '#5fbf68',
   'dark-lord': '#ec5034',
@@ -161,6 +173,7 @@ export const TRAIT_COLOURS: Readonly<Record<TraitId, string>> = {
   burglar: '#f08cc4',
   captain: '#e85f7c',
   sorcerer: '#c776ea',
+  sage: '#e0b48c',
 };
 
 export interface TraitRow {

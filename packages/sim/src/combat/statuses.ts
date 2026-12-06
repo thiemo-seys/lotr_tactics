@@ -1,5 +1,5 @@
 // The statuses on one unit (docs/sim-spec.md section 12.1): stuns, stun immunity, untargetable,
-// silences, slows, Armor and Magic Resist reductions, buffs and shields. A taunt names its taunter,
+// silences, slows, Armor and Magic Resist reductions, buffs, Despair and shields. A taunt names its taunter,
 // so the fight keeps it on the unit (combat.ts).
 //
 // Times are ticks. A status is active until the start of its `expiresTick`, when step 1 of the
@@ -13,13 +13,15 @@ export type TimedStatus = 'stun' | 'stunImmune' | 'untargetable' | 'silence';
 
 export type ReducibleStat = 'armor' | 'magicResist';
 
-export type StatusKind = TimedStatus | 'taunt' | 'slow' | 'reduce' | 'buff';
+export type StatusKind = TimedStatus | 'taunt' | 'slow' | 'reduce' | 'buff' | 'despair';
 
 /** The read-only view of a unit's statuses, for the renderer. */
 export interface StatusState {
   has(status: TimedStatus): boolean;
   /** The total of the unit's shields. */
   readonly shield: number;
+  /** The strongest Despair on the unit, the percent it cuts the damage it deals by; 0 without one (section 9.1). */
+  despairPct(): number;
 }
 
 interface Expiring {
@@ -52,6 +54,7 @@ export class Statuses implements StatusState {
   private readonly slows: Slow[] = [];
   private readonly reductions: Reduction[] = [];
   private readonly buffs: Buff[] = [];
+  private readonly despairs: Slow[] = [];
   /** Earliest-expiring first, then oldest first: the order they absorb damage in. */
   private readonly shields: Shield[] = [];
   /** No status expires before this tick, so `expire` can skip the work until then. */
@@ -96,6 +99,20 @@ export class Statuses implements StatusState {
     this.expiresAt(expiresTick);
   }
 
+  /** Only the strongest active Despair counts, as for slows. */
+  addDespair(pct: number, expiresTick: number): void {
+    this.despairs.push({ pct, expiresTick });
+    this.expiresAt(expiresTick);
+  }
+
+  /**
+   * The strongest Despair. A dead unit's statuses no longer expire, so a projectile whose source has
+   * died uses its Despair as it was when it died (section 9.1).
+   */
+  despairPct(): number {
+    return strongest(this.despairs);
+  }
+
   addShield(amount: number, expiresTick: number): void {
     // After every shield that expires no later, so shields expiring together keep creation order.
     const later = this.shields.findIndex((s) => s.expiresTick > expiresTick);
@@ -126,9 +143,10 @@ export class Statuses implements StatusState {
     const slows = removeExpired(this.slows, tick);
     const reductions = removeExpired(this.reductions, tick);
     const buffs = removeExpired(this.buffs, tick);
+    removeExpired(this.despairs, tick);
     this.nextExpiry = Infinity;
     for (const status of TIMED_STATUSES) if (this.timers[status] !== 0) this.expiresAt(this.timers[status]);
-    for (const list of [this.shields, this.slows, this.reductions, this.buffs]) {
+    for (const list of [this.shields, this.slows, this.reductions, this.buffs, this.despairs]) {
       for (const entry of list) this.expiresAt(entry.expiresTick);
     }
     return slows || reductions || buffs;

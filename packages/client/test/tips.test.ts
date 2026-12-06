@@ -250,8 +250,8 @@ describe('tooltips', () => {
   });
 
   it('count the caster among allies of its own origin in every unit card', () => {
-    // Gothmog is an Orc, so his buff on Orc allies around him includes himself.
-    const line = 'Gives itself and Orc allies within 2 hexes +25% Attack Damage for 5s.';
+    // Gothmog is Mordor, so his buff on Mordor allies around him includes himself.
+    const line = 'Gives itself and Mordor allies within 2 hexes +25% Attack Damage for 5s.';
     expect(text(unitTip('gothmog').unit!.ability!.lines)).toContain(line);
     expect(text(ownedUnitTip({ id: 1, unitId: 'gothmog', star: 1, items: [] }).unit!.ability!.lines)).toContain(line);
     const combat = createCombat({
@@ -313,10 +313,10 @@ describe("unit cards' Gift parts and amp", () => {
     // On the bench, the team's amps don't count; the One Ring's on its bearer does, without a Gift's part.
     expect(stat(ownedUnitTip(gimli, null, owner(['last-alliance']), { bench: 0 }).unit!, 'Amp')).toBeUndefined();
     expect(stat(ownedUnitTip(gimli, 3, owner(['last-alliance']), { bench: 0 }).unit!, 'Amp')).toEqual({ label: 'Amp', value: `${3 * RING.damagePctPerCorruption}%`, change: null });
-    // Dark Lord on an Orc, and the Nine with the One Ring's Corruption.
-    const lurtz = { id: 3, unitId: 'lurtz', star: 1, items: [] } as const;
+    // Dark Lord on a Mordor unit, and the Nine with the One Ring's Corruption.
+    const gorbag = { id: 3, unitId: 'gorbag', star: 1, items: [] } as const;
     const sauron = { id: 4, unitId: 'sauron', star: 1, items: [] } as const;
-    const dark = ownedUnitTip(lurtz, null, { board: [lurtz, sauron], gifts: [] }, front).unit!;
+    const dark = ownedUnitTip(gorbag, null, { board: [gorbag, sauron], gifts: [] }, front).unit!;
     expect(stat(dark, 'Amp')).toEqual({ label: 'Amp', value: `${TRAITS['dark-lord'].levels[0]!.damageAmpPct}%`, change: null });
     expect(stat(ownedUnitTip(gimli, null, owner([]), front).unit!, 'Amp')).toBeUndefined();
     const wraith = { ...gimli, items: ['ring-of-the-nine'] } as const;

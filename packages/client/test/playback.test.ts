@@ -129,7 +129,7 @@ describe('what is drawn', () => {
     // arrives on 175, at 5 ticks a hex (sim-spec 10.6); the dash comes with the cast (sim-spec 14).
     const p = new Playback(khamulRides());
     p.playing = false;
-    while (p.combat.tick < 149) p.step();
+    while (p.combat.tick < 149 && !p.combat.isOver()) p.step();
     const dash = p.combat.events.find((e) => e.type === 'dash' && e.unit === 0);
     if (dash?.type !== 'dash') throw new Error('Khamûl should dash on 149.');
     expect(dash).toMatchObject({ tick: 149, departTick: 160, arriveTick: 175 });
@@ -137,7 +137,7 @@ describe('what is drawn', () => {
     const to = hexToWorld(dash.to);
     // Section 5, Positions: on `from` until it sets off, even once the dash is known.
     for (const time of [145, 149, 155, 159.5]) expect(p.position(0, time)).toEqual(from);
-    while (p.combat.tick < 185) p.step();
+    while (p.combat.tick < 185 && !p.combat.isOver()) p.step();
     for (const time of [149, 155, 159.5, 160]) expect(p.position(0, time)).toEqual(from);
     // Then evenly to `to`, arriving on 175.
     for (const share of [0.25, 0.5, 0.9]) {
@@ -160,7 +160,7 @@ describe('what is drawn', () => {
     ] as const) {
       const p = new Playback(withDeath(khamulRides(), 0, deathTick));
       p.playing = false;
-      while (p.combat.tick < 185) p.step();
+      while (p.combat.tick < 185 && !p.combat.isOver()) p.step();
       const dash = p.combat.events.find((e) => e.type === 'dash' && e.unit === 0);
       if (dash?.type !== 'dash') throw new Error('Khamûl should dash on 149.');
       const from = hexToWorld(dash.from);
@@ -177,14 +177,14 @@ describe('what is drawn', () => {
   });
 
   it('never sets off a dash whose wind-up the fight ends in, though display time runs on', () => {
-    // Théoden (id 5) casts Forth Eorlingas! on 219 (tanks against rings, seed 4), to charge on 230; an ally ends the
-    // fight on 223, so the sim never sets him off (sim-spec 13), and the afterglow runs on past 230.
-    const p = new Playback(createCombat({ seed: 4, stage: 2, teams: fightBoards('tanks', 'rings', 4) }));
+    // Théoden (id 4) casts Forth Eorlingas! on 448 (items against rings, seed 2), to charge on 459; an ally ends the
+    // fight on 454, so the sim never sets him off (sim-spec 13), and the afterglow runs on past 459.
+    const p = new Playback(createCombat({ seed: 2, stage: 2, teams: fightBoards('items', 'rings', 2) }));
     p.playing = false;
     let dash: DashEvent | undefined;
-    while (dash === undefined && !p.combat.isOver()) dash = p.step().find((e): e is DashEvent => e.type === 'dash' && e.unit === 5 && e.departTick > e.tick);
+    while (dash === undefined && !p.combat.isOver()) dash = p.step().find((e): e is DashEvent => e.type === 'dash' && e.unit === 4 && e.departTick > e.tick);
     if (dash === undefined) throw new Error('Théoden should cast Forth Eorlingas!.');
-    expect(dash).toMatchObject({ tick: 219, departTick: 230 });
+    expect(dash).toMatchObject({ tick: 448, departTick: 459 });
     const from = hexToWorld(dash.from);
     expect(p.history(dash.unit).steps.at(-1)).toMatchObject({ tick: dash.departTick, dash: true });
     p.playing = true;
@@ -200,25 +200,25 @@ describe('what is drawn', () => {
   });
 
   it('never sets off a dash whose cast is interrupted, and keeps it on its hex', () => {
-    // The rings preset against the items preset, seed 3: team B's Théoden (id 11) casts Forth Eorlingas! on 377, a
-    // charge from (3, 2) to (3, 0) to set off on 388; team A's Gandalf (id 5) stuns him on 383, interrupting it
-    // (sim-spec 10.6), until 443, when he casts it again, to set off on 454.
-    const p = new Playback(createCombat({ seed: 3, stage: 2, teams: fightBoards('rings', 'items', 3) }));
+    // The full preset against the items preset, seed 28: team B's Théoden (id 13) casts Forth Eorlingas! on 427, a
+    // charge from (1, 2) to (3, 0) to set off on 438; team A's Gandalf (id 7) stuns him on 430, interrupting it
+    // (sim-spec 10.6), until 490, when he casts it again, to set off on 501.
+    const p = new Playback(createCombat({ seed: 28, stage: 2, teams: fightBoards('full', 'items', 28) }));
     p.playing = false;
-    while (p.combat.tick < 382) p.step();
-    expect(p.combat.state.units[11]).toMatchObject({ unitId: 'theoden', team: 'B' });
-    expect(p.combat.state.units[5]).toMatchObject({ unitId: 'gandalf', team: 'A' });
-    const dash = p.combat.events.find((e): e is DashEvent => e.type === 'dash' && e.unit === 11 && e.tick === 377)!;
-    expect(dash).toMatchObject({ from: { q: 3, r: 2 }, to: { q: 3, r: 0 }, departTick: 388, arriveTick: 398 });
+    while (p.combat.tick < 429 && !p.combat.isOver()) p.step();
+    expect(p.combat.state.units[13]).toMatchObject({ unitId: 'theoden', team: 'B' });
+    expect(p.combat.state.units[7]).toMatchObject({ unitId: 'gandalf', team: 'A' });
+    const dash = p.combat.events.find((e): e is DashEvent => e.type === 'dash' && e.unit === 13 && e.tick === 427)!;
+    expect(dash).toMatchObject({ from: { q: 1, r: 2 }, to: { q: 3, r: 0 }, departTick: 438, arriveTick: 448 });
     const from = hexToWorld(dash.from);
     // Until the interrupt it is still to set off.
-    expect(p.history(11).steps.at(-1)).toMatchObject({ tick: 388, endTick: 398, dash: true });
-    const interrupt = p.step().find((e) => e.type === 'interrupt' && e.unit === 11);
-    expect(interrupt).toEqual({ type: 'interrupt', tick: 383, unit: 11, source: 5, castTick: 377 });
-    expect(p.history(11).steps.filter((s) => s.tick > 377)).toEqual([]);
-    while (p.combat.tick < 450) p.step();
-    expect(p.history(11).steps.filter((s) => s.tick > 377)).toEqual([expect.objectContaining({ tick: 454, dash: true })]);
-    for (const time of [383, 388, 393, 398, 420, 450]) expect(p.position(11, time)).toEqual(from);
+    expect(p.history(13).steps.at(-1)).toMatchObject({ tick: 438, endTick: 448, dash: true });
+    const interrupt = p.step().find((e) => e.type === 'interrupt' && e.unit === 13);
+    expect(interrupt).toEqual({ type: 'interrupt', tick: 430, unit: 13, source: 7, castTick: 427 });
+    expect(p.history(13).steps.filter((s) => s.tick > 427)).toEqual([]);
+    while (p.combat.tick < 496 && !p.combat.isOver()) p.step();
+    expect(p.history(13).steps.filter((s) => s.tick > 427)).toEqual([expect.objectContaining({ tick: 501, dash: true })]);
+    for (const time of [430, 438, 443, 448, 470, 496]) expect(p.position(13, time)).toEqual(from);
   });
 
   it('stops a unit that dies mid-step where it was when it died, so it breaks up there', () => {
@@ -228,7 +228,7 @@ describe('what is drawn', () => {
     p.playing = false;
     const move = p.step().find((e) => e.type === 'move' && e.unit === 0);
     if (move?.type !== 'move') throw new Error('Sam should move on tick 1.');
-    while (p.combat.tick < 30) p.step();
+    while (p.combat.tick < 30 && !p.combat.isOver()) p.step();
     const from = hexToWorld(move.from);
     const to = hexToWorld(move.to);
     const share = (8 - move.tick) / (move.arriveTick - move.tick);
@@ -250,7 +250,7 @@ describe('what is drawn', () => {
     expect(shot).toMatchObject({ target: 1, startTick: 4, hitTick: 9 });
     expect(p.projectilePosition(shot, shot.startTick)).toEqual(p.position(0));
     expect(p.projectilePosition(shot, shot.hitTick)).toEqual(p.position(1));
-    while (p.combat.tick < shot.hitTick) p.step();
+    while (p.combat.tick < shot.hitTick && !p.combat.isOver()) p.step();
     expect(p.projectiles).not.toContain(shot);
   });
 
@@ -364,7 +364,7 @@ describe('what is drawn', () => {
     // Éomer (id 0), whose Range is 2, strikes Legolas from 2 hexes away, with a blow landing on 38.
     const p = playback([placed('eomer', 3, 3)], [placed('legolas', 3, 0)]);
     p.playing = false;
-    while (p.combat.tick < 38) p.step();
+    while (p.combat.tick < 38 && !p.combat.isOver()) p.step();
     const attack = p.combat.events.find((e) => e.type === 'attack' && e.unit === 0);
     expect(attack).toMatchObject({ tick: 31, target: 1, ranged: false, hitTick: 38 });
     expect(distance(p.combat.state.units[0]!.hex, p.combat.state.units[1]!.hex)).toBe(2);

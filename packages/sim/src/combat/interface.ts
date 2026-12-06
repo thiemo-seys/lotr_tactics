@@ -36,6 +36,8 @@ export interface CombatInput {
   readonly gifts?: { readonly [T in Team]: readonly GiftId[] };
   /** The One Ring's Corruption, 0–9, while a player holds it. It strengthens the Nine (section 12.7). */
   readonly oneRingCorruption?: number;
+  /** Each team's breeding pits stacks, whole numbers from 0, as the game layer raised them (section 12.3). 0 if left out. */
+  readonly pits?: { readonly [T in Team]: number };
 }
 
 export interface Survivor {
@@ -82,8 +84,10 @@ export interface UnitState {
   readonly taunter: number | null;
 }
 
-/** An ability effect that puts a status on a unit (section 12.1). */
-export type StatusEffect = Extract<Effect, { readonly kind: StatusKind }>;
+/** An ability effect that puts a status on a unit (section 12.1), for a time: a buff with no `seconds` lasts the fight, and isn't one. */
+export type StatusEffect =
+  | Exclude<Extract<Effect, { readonly kind: StatusKind }>, { readonly kind: 'buff' }>
+  | (Extract<Effect, { readonly kind: 'buff' }> & { readonly seconds: number });
 
 /** Read-only view of the fight for the renderer. */
 export interface CombatState {

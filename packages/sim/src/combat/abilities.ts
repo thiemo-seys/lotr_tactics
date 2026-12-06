@@ -1,5 +1,6 @@
-// Ability selectors and the geometry behind them (docs/sim-spec.md sections 10.3 and 10.4). The
-// effects themselves change the fight, so they live in combat.ts.
+// Ability selectors and the geometry behind them (docs/sim-spec.md sections 10.3 and 10.4): where
+// dashes, throws, pulls and summons go. The effects themselves change the fight, so they live in
+// combat.ts.
 
 import type { Selector, UnitSelector } from '../data/units.js';
 import {
@@ -24,6 +25,8 @@ import type { Candidate } from './targeting.js';
 export interface AbilityUnit extends Candidate {
   readonly team: Team;
   readonly health: number;
+  /** Current mana, for `highestManaEnemy`; none counts as 0. */
+  readonly mana?: number;
   readonly stats: { readonly maxHealth: number };
 }
 
@@ -112,6 +115,7 @@ export function select<U extends AbilityUnit>(selector: Selector, ctx: Selection
     case 'farthestEnemyWithin':
     case 'lowestHealthEnemy':
     case 'highestHealthEnemy':
+    case 'highestManaEnemy':
     case 'nearestAlly': {
       const unit = selectUnit(selector, ctx);
       return units(unit === null ? [] : [unit]);
@@ -177,7 +181,7 @@ export function select<U extends AbilityUnit>(selector: Selector, ctx: Selection
 /**
  * The units of `candidates` standing on `hexes`, for a hex selector (section 10.6): in line order
  * for a line, otherwise in slot order, and only allies of that origin for `alliesWithin` with one
- * (Gothmog's Orcs, Balin's Dwarves). Pass the enemies targetable to the caster for an enemy
+ * (Gothmog's Mordor allies, Balin's Dwarves). Pass the enemies targetable to the caster for an enemy
  * selector, or the living allies for an ally selector.
  */
 export function standingOn<U extends AbilityUnit>(selector: HexSelector, hexes: readonly Hex[], candidates: readonly U[]): U[] {
@@ -212,6 +216,9 @@ function selectUnit<U extends AbilityUnit>(selector: UnitSelector, ctx: Selectio
       return first(enemies, (a, b) => a.health - b.health || closerFirst(caster.team, origin, a, b));
     case 'highestHealthEnemy':
       return first(enemies, (a, b) => b.health - a.health || closerFirst(caster.team, origin, a, b));
+    case 'highestManaEnemy':
+      // Current mana, not its share of max mana; a unit with no ability has none (section 10.3).
+      return first(enemies, (a, b) => (b.mana ?? 0) - (a.mana ?? 0) || closerFirst(caster.team, origin, a, b));
     case 'nearestAlly':
       return byDistance(caster.team, origin, allies).find((u) => u !== caster) ?? null;
   }
@@ -262,6 +269,21 @@ export function nearestFreeHex(team: Team, centre: Hex, isFree: (hex: Hex) => bo
   for (const hex of BOARD_HEXES) {
     if (!isFree(hex)) continue;
     if (best === null || (distance(hex, centre) - distance(best, centre) || compareHexes(team, hex, best)) < 0) best = hex;
+  }
+  return best;
+}
+
+/**
+ * Where a pull drags a unit standing on `unit` (section 10.4, Pull): of the hexes next to the
+ * caster, the free one nearest it, with the section 5 tie-break in the caster's perspective; null if
+ * none is free. Pass an `isFree` for the pulled unit, so its own hex is free to it: a unit already
+ * next to the caster stays where it is.
+ */
+export function pullHex(team: Team, caster: Hex, unit: Hex, isFree: (hex: Hex) => boolean): Hex | null {
+  let best: Hex | null = null;
+  for (const hex of neighbours(team, caster)) {
+    if (!isOnBoard(hex) || !isFree(hex)) continue;
+    if (best === null || (distance(hex, unit) - distance(best, unit) || compareHexes(team, hex, best)) < 0) best = hex;
   }
   return best;
 }

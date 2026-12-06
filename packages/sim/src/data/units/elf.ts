@@ -29,7 +29,7 @@ export const ELF = {
     name: UNIT_NAMES.elrond.name,
     cost: 4,
     origin: 'elf',
-    classes: ['sorcerer'],
+    classes: ['sorcerer', 'sage'],
     template: 'support',
     ability: {
       name: UNIT_NAMES.elrond.ability, windupSeconds: 0.5, delivery: 'strike',
@@ -41,7 +41,7 @@ export const ELF = {
     name: UNIT_NAMES.galadriel.name,
     cost: 5,
     origin: 'elf',
-    classes: ['sorcerer'],
+    classes: ['sage'],
     template: 'support',
     ability: {
       name: UNIT_NAMES.galadriel.ability, windupSeconds: 0.6, delivery: 'strike',

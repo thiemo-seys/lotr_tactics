@@ -47,10 +47,29 @@ What changes in the game for the people who play it: new content, changed rules 
 - **Changed** Treebeard's ability is Hoom, hom!: he throws his target onto the largest group of enemies, for 1.0 D to it and to the enemies next to where it lands, in place of Boulder's 1.5 s stun. A Large target is too big to lift, so he throws a boulder there instead.
 - **Changed** Sauron's Sweep knocks the enemies it hits back 2 hexes in place of a 1 s stun.
 - **Nerf** Grishnákh's Sneak: 1.4 D → 1.2 D.
+- **New** Gríma (1-cost, Isengard, Sorcerer and Sage): Wormtongue deals 0.8 D magic damage to the enemy with the most mana, and it loses 40 mana.
+- **New** Shagrat (2-cost, Mordor, Guardian and Captain): Captain of the Tower deals 0.7 D to adjacent enemies, and he gains +20 Armor and Magic Resist for the rest of the fight, stacking.
+- **New** The Olog-hai (4-cost, Mordor, Guardian, Large): Troll's grip seizes the farthest enemy within 3 hexes, drags it next to him and smashes it for 1.2 D.
+- **New** The Mouth of Sauron (4-cost, Mordor, Sorcerer and Sage): The Herald's tokens deals 0.8 D magic damage to the target and enemies next to it, and they fall into Despair for 4 s, dealing 25% less damage.
+- **Changed** Uglúk is an Archer and a Captain with Range 3, no longer a Guardian Tank. Bred for war makes Isengard allies within 2 hexes, Uglúk included, unstunnable for 3 s and gives them +25% Attack Speed for 4 s, in place of his shield and 4 s of stun immunity.
+- **Changed** Gothmog's Unleash the Orcs buffs Mordor allies, in place of Orcs.
+- **Changed** Frodo's Sting deals ×1.5 against Mordor and Isengard units, in place of Orc units.
+- **Changed** Grishnákh, Gorbag and Gothmog are Mordor; Lurtz, Sharku, Uglúk and Saruman are Isengard. Bilbo and Elrond are Sages too, Galadriel is a Sage in place of a Sorcerer, and Saruman is a Sorcerer and a Sage.
 
 ### Traits
 
 - **Changed** Hobbit: stout hearts shrug off the first control effects an enemy puts on a Hobbit, silences, taunts, knockbacks and throws as well as stuns.
+- **New** Isengard (2/4: Gríma, Lurtz, Sharku, Uglúk, Saruman): the breeding pits gain 1 / 2 stacks each round your fight starts with Isengard active, kept for the game; while the trait is active, Isengard units deal +1% damage and have +15 Health for each stack.
+- **New** Sage (2/4/6: Gríma, Bilbo, Elrond, the Mouth of Sauron, Galadriel, Saruman): when a Sage's ability goes off, the non-Sage ally holding the most items gains 10 / 20 / 35 mana.
+- **Changed** The Orc origin is Mordor, its grunts and breakpoints as they were; Orc grunts are Mordor units.
+- **Changed** Dark Lord's +15% damage goes to Mordor and Nazgûl units, so no longer to Lurtz, Sharku and Uglúk, who are Isengard.
+- **Changed** Istari has 2 units, Gandalf and Radagast, with Saruman gone to Isengard.
+- **Changed** Hobbit: stout hearts shrug off pulls too.
+
+### Gifts of Lothlórien
+
+- **New** The Black Gate, a Mithril crest for Mordor, and The Red Book, a Gold crest for Sage.
+- **Changed** Pits of Isengard is the Isengard crest, in place of the Orc crest.
 
 ### Interface
 
@@ -62,11 +81,13 @@ What changes in the game for the people who play it: new content, changed rules 
 - **Changed** In the compact layout, the players list marks the person's own HP with a person and the board on screen's with an eye, as well as gold and red.
 - **New** When something goes wrong on the play page or in the fight viewer, a small panel says so, sends an error report to the server, and can copy the report.
 - **Changed** The Council of Elrond's panel shows the pick order as a row of wax seals, a group of two to each bracket, marking the group picking now and those that have picked; a seal becomes the unit its player took, with its item. The options are cards filled by their unit's portrait, with the item they bring in large, and a taken option has its picker's wax seal stamped on it as the pick comes. The One Ring's option smoulders and a Ring of Power's has a gilded double frame.
+- **New** Isengard and Sage have icons, colours and tooltips of their own on the trait tracker; Mordor wears the Orc trait's.
 - **Fix** A unit dragged to a new place, or onto the shop to sell it, no longer shows back where it was for a moment before moving there or going.
 
 ### Art and animation
 
 - **New** Fights show the new control effects: knocked-back units slide away, Sam and his ally trade places, a thrown unit flies with Treebeard's lob, an execute slashes across the unit it finishes, a silenced unit's mana bar greys, and a unit's card names its silence and its taunter.
+- **New** Gríma, Shagrat, the Olog-hai and the Mouth of Sauron fight as pawns until their models are made, with their abilities in colours of their own. Uglúk looses arrows, though his model still swings a blade until it is remade with a bow.
 - **Changed** The far side's red on the edges of telegraphs and aim lines, and on the mark over the Nazgûl's prey, is the same red as its health bars.
 
 - **New** An About link on the menu opens a panel saying the game is an unofficial, non-commercial fan project, not affiliated with or endorsed by the owners of The Lord of the Rings, with links to its source code, licence and credits.

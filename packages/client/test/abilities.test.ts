@@ -27,7 +27,7 @@ describe('ability text', () => {
       { select: { kind: 'nearestAlly' }, effects: [{ kind: 'shield', pct: 60 }] },
     ] } as const;
     expect(describeAbility(shields, { cost: 1, star: 1, abilityPower: 100 })).toEqual(['Gives itself and the nearest ally a 150 shield for 4s.']);
-    expect(at('ugluk')).toEqual(["Gains a 375 shield and can't be stunned for 4s."]);
+    expect(at('ugluk')).toEqual(['Makes itself and Isengard allies within 2 hexes immune to stuns for 3s, and gives them +25% Attack Speed for 4s.']);
     expect(at('eowyn')[1]).toBe('Gains +30 Armor and Magic Resist for 4s.');
     expect(at('boromir')[1]).toBe('Gives itself and allies within 2 hexes +25 Armor and Magic Resist for 5s.');
   });
@@ -51,9 +51,9 @@ describe('ability text', () => {
     expect(at('gollum')).toEqual(['Hits its target 3 times for 120 physical damage each and heals itself for 50% of the damage dealt.']);
     expect(at('legolas')).toEqual(['Hits its target 5 times for 120 physical damage each (can crit).']);
     expect(at('pippin')).toEqual(['Deals 140 physical damage to its target, bouncing to up to 2 more enemies.']);
-    expect(at('frodo')).toEqual(['Becomes untargetable for 2s, then deals 525 physical damage to its target (×1.5 against Orc).']);
+    expect(at('frodo')).toEqual(['Becomes untargetable for 2s, then deals 525 physical damage to its target (×1.5 against Mordor and Isengard).']);
     expect(at('treebeard')).toEqual(['Throws its target onto the largest enemy group (a boulder if Large).', 'Deals 400 physical damage to it and enemies beside it.']);
-    expect(at('gothmog')).toEqual(['Summons 2 Orc grunts.', 'Gives itself and Orc allies within 2 hexes +25% Attack Damage for 5s.']);
+    expect(at('gothmog')).toEqual(['Summons 2 Orc grunts.', 'Gives itself and Mordor allies within 2 hexes +25% Attack Damage for 5s.']);
     expect(at('witch-king').at(-1)).toBe('Passive: takes 50% less damage from Gondor and Rohan units, except Éowyn.');
   });
 
@@ -67,7 +67,7 @@ describe('ability text', () => {
   it('only counts the caster among allies of an origin if it has that origin', () => {
     const gothmog = UNITS.gothmog;
     const lines = describeAbility(gothmog.ability, { cost: gothmog.cost, star: 1, abilityPower: 100 });
-    expect(lines[1]).toBe('Gives Orc allies within 2 hexes +25% Attack Damage for 5s.');
+    expect(lines[1]).toBe('Gives Mordor allies within 2 hexes +25% Attack Damage for 5s.');
   });
 
   it('covers every unit and monster without gaps', () => {
@@ -97,9 +97,9 @@ describe('ability parts', () => {
   });
 
   it('give a number that grows with the star level its value at each level, and its damage type', () => {
-    const caster = { cost: UNITS.ugluk.cost, star: 2 as Star, abilityPower: 100, origin: UNITS.ugluk.origin };
-    const [shield] = abilityParts(UNITS.ugluk.ability, caster);
-    expect(shield).toContainEqual({ value: '563', stars: ['375', '563', '844'] });
+    const caster = { cost: UNITS.galadriel.cost, star: 2 as Star, abilityPower: 100, origin: UNITS.galadriel.origin };
+    const [shield] = abilityParts(UNITS.galadriel.ability, caster);
+    expect(shield).toContainEqual({ value: '375', stars: ['250', '375', '563'] });
     // The 4s doesn't change with the star level.
     expect(shield).toContainEqual({ value: '4' });
     const gimli = abilityParts(UNITS.gimli.ability, { cost: UNITS.gimli.cost, star: 2, abilityPower: 100, origin: 'dwarf' })[0]!;

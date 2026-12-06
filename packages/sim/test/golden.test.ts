@@ -74,23 +74,28 @@ const CRESTS = GIFT_IDS.flatMap((id) => {
 
 /**
  * Team A for a crest: one unit short of its trait's second breakpoint, or its first for a trait
- * with one (Istari), so the crest raises its level or makes it active, along the front row, for
- * Gondor, then two units without the trait behind the first two, in their files (sim-spec 5,
- * File), for Captain. The holders are the last in the roster's order, so that a lone Istari
+ * with one (Istari) or whose fights read only whether it is active (Isengard, whose level sets only
+ * the stacks the game raises), so the crest raises its level or makes it active, along the front
+ * row, for Gondor, then two units without the trait behind the first two, in their files (sim-spec
+ * 5, File), for Captain. The holders are the last in the roster's order, so that a lone Istari
  * (Gandalf) lives to cast.
  */
 function crestBoard(trait: TraitId): PlacedUnit[] {
   const { breakpoints } = TRAITS[trait];
-  const breakpoint = breakpoints[Math.min(1, breakpoints.length - 1)]!;
+  const breakpoint = breakpoints[trait === 'isengard' ? 0 : Math.min(1, breakpoints.length - 1)]!;
   const withTrait = UNIT_IDS.filter((id) => hasTrait(UNITS[id], trait));
   const holders = withTrait.slice(withTrait.length - (breakpoint - 1));
   const others = UNIT_IDS.filter((id) => !hasTrait(UNITS[id], trait)).slice(0, 2);
   return [...holders.map((id, col) => placed(id, col, 3)), ...others.map((id, col) => placed(id, col, 2))];
 }
 
-/** A crest's fights against the full board, with the crest or without it. */
+/** A crest's fights against the full board, with the crest or without it, and team A with 5 breeding pits stacks. */
 function crestFights(crest: { id: GiftId; trait: TraitId }, withCrest: boolean): CombatInput[] {
-  return [1, 2, 3].map((seed) => ({ ...input(crestBoard(crest.trait), BOARDS.full, seed), gifts: { A: withCrest ? [crest.id] : [], B: [] } }));
+  return [1, 2, 3].map((seed) => ({
+    ...input(crestBoard(crest.trait), BOARDS.full, seed),
+    gifts: { A: withCrest ? [crest.id] : [], B: [] },
+    pits: { A: 5, B: 0 },
+  }));
 }
 
 /** Every PvE round's monsters against two boards, at each stage the round comes in: the later round at two, so monsters grow. */
@@ -138,13 +143,13 @@ describe('golden hashes', () => {
     };
     expect(hashes).toMatchInlineSnapshot(`
       {
-        "crests": "65bdad0c",
-        "gifts": "309e6a10",
-        "itemsAgainstTraits": "e82d6890",
-        "mirrors": "eb8ccf8c",
+        "crests": "989f3a7",
+        "gifts": "f060b1ac",
+        "itemsAgainstTraits": "aeab8b99",
+        "mirrors": "aace3529",
         "monsters": "1c7b44a0",
         "oneRing": "a019731f",
-        "ringsOfPower": "c0b74985",
+        "ringsOfPower": "fb49c8c4",
         "stackedItems": "6b1efb82",
       }
     `);
@@ -176,9 +181,9 @@ describe('golden hashes', () => {
     });
     expect(games).toMatchInlineSnapshot(`
       [
-        "fe7e5e85",
-        "ff1dc4f6",
-        "a5340068",
+        "e5efad0e",
+        "61c4bb14",
+        "b45dc92a",
       ]
     `);
   });

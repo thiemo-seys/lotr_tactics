@@ -3,6 +3,7 @@
 
 import { TRAITS, type TraitId, type TraitLevels as TraitValues } from '../data/traits.js';
 import { UNITS, type UnitDef, type UnitId } from '../data/units.js';
+import { pitsHealth } from './isengard.js';
 import type { StatModifiers } from './stats.js';
 
 /** Each active trait's level: 0 at its first breakpoint, 1 at its second, and so on. Inactive traits are left out. */
@@ -63,10 +64,11 @@ export function hasTrait(unit: UnitDef, trait: TraitId): boolean {
 
 /**
  * A unit's bonuses from its team's active traits that hold for the whole fight (sections 6.2 and
- * 12.3): Hobbit Health, Elf Attack Speed and Dodge, Dwarf Armor, Burglar Crit Damage, Sorcerer
- * Ability Power, and Gondor Armor and Magic Resist for any ally that starts in the front row.
+ * 12.3): Hobbit Health, the breeding pits' Health for its team's `pits` stacks, Elf Attack Speed and
+ * Dodge, Dwarf Armor, Burglar Crit Damage, Sorcerer Ability Power, and Gondor Armor and Magic Resist
+ * for any ally that starts in the front row.
  */
-export function traitModifiers(unit: UnitDef, levels: TraitLevels, inFrontRow: boolean): Partial<StatModifiers> {
+export function traitModifiers(unit: UnitDef, levels: TraitLevels, inFrontRow: boolean, pits = 0): Partial<StatModifiers> {
   const hobbit = hasTrait(unit, 'hobbit') ? activeTrait(levels, 'hobbit') : undefined;
   const elf = hasTrait(unit, 'elf') ? activeTrait(levels, 'elf') : undefined;
   const dwarf = hasTrait(unit, 'dwarf') ? activeTrait(levels, 'dwarf') : undefined;
@@ -74,7 +76,7 @@ export function traitModifiers(unit: UnitDef, levels: TraitLevels, inFrontRow: b
   const sorcerer = hasTrait(unit, 'sorcerer') ? activeTrait(levels, 'sorcerer') : undefined;
   const gondor = inFrontRow ? activeTrait(levels, 'gondor') : undefined;
   return {
-    health: hobbit?.health ?? 0,
+    health: (hobbit?.health ?? 0) + pitsHealth(unit.origin, levels, pits),
     attackSpeedPct: elf?.attackSpeedPct ?? 0,
     dodgePct: elf?.dodgePct ?? 0,
     armor: (dwarf?.armor ?? 0) + (gondor?.armor ?? 0),

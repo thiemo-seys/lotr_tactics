@@ -247,7 +247,7 @@ describe('items in the fight', () => {
   });
 
   it('Grond: +5% Attack Speed per attack, up to 20 stacks', () => {
-    const { fight, events } = runAll(input([placed('gimli', 3, 3, 3, ['grond', 'elven-cloak'])], [placed('ugluk', 3, 3, 3, ['ent-draught', 'ent-draught', 'elven-cloak'])]));
+    const { fight, events } = runAll(input([placed('gimli', 3, 3, 3, ['grond', 'elven-cloak'])], [placed('shagrat', 3, 3, 3, ['ent-draught', 'ent-draught', 'elven-cloak'])]));
     const gimli = unitOf(fight, 'gimli');
     const attacks = ofType(events, 'attack').filter((e) => e.unit === gimli.id);
     expect(attacks.length).toBeGreaterThan(20);

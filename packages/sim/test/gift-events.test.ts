@@ -111,9 +111,9 @@ describe('gift events', () => {
   });
 
   it('name Horn of Helm Hammerhand just before its stuns, with every living enemy, summons and the stun-immune too', () => {
-    // Grishnákh brings an Orc grunt with him, and Merry's Miruvor makes him immune. Merry is the only
+    // Grishnákh and Gorbag bring an Orc grunt with them, and Merry's Miruvor makes him immune. Merry is the only
     // Hobbit, so no stout heart shrugs a stun off.
-    const B = [placed('grishnakh', 3, 3), placed('ugluk', 4, 3), placed('merry', 2, 3, 1, ['miruvor']), placed('haldir', 0, 0)];
+    const B = [placed('grishnakh', 3, 3), placed('gorbag', 4, 3), placed('merry', 2, 3, 1, ['miruvor']), placed('haldir', 0, 0)];
     const fight = new Fight(withGifts(input(board, B), ['horn-of-helm'], ['horn-of-helm']));
     const events = fight.events;
     const horns = ofType(events, 'gift');
@@ -164,7 +164,7 @@ describe('gift events', () => {
       );
     const fights = FIGHT_GIFTS.flatMap((id) => [1, 2, 3].map((seed) => withGifts(input(BOARDS.traits, BOARDS.full, seed), [id])));
     const hashed = hash(fights.map((fight) => hash(withoutGiftEvents(simulateCombat(fight).events))).join(','));
-    expect(hashed).toMatchInlineSnapshot(`"88c1e3d9"`);
+    expect(hashed).toMatchInlineSnapshot(`"9056749a"`);
   });
 });
 

@@ -3,7 +3,7 @@
 
 import { UNIT_NAMES } from '../names.js';
 import type { UnitDef, UnitId } from '../units.js';
-import { FARTHEST_ENEMY, TARGET, area, damage, slow, step, stun } from './build.js';
+import { TARGET, area, damage, slow, step, stun } from './build.js';
 
 export const ISTARI = {
   radagast: {
@@ -15,15 +15,6 @@ export const ISTARI = {
     template: 'caster',
     range: 3,
     ability: { name: UNIT_NAMES.radagast.ability, windupSeconds: 0.5, delivery: 'lob', steps: [step(area(1, TARGET), damage(80, 'magic'), slow(25, 3))] },
-  },
-  saruman: {
-    id: 'saruman',
-    name: UNIT_NAMES.saruman.name,
-    cost: 5,
-    origin: 'istari',
-    classes: ['sorcerer'],
-    template: 'caster',
-    ability: { name: UNIT_NAMES.saruman.ability, windupSeconds: 0.5, delivery: 'lob', steps: [step(area(1, FARTHEST_ENEMY), damage(100, 'true'))] },
   },
   gandalf: {
     id: 'gandalf',

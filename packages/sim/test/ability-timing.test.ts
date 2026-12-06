@@ -91,6 +91,10 @@ const UNIT_TIMING: Readonly<Record<UnitId, readonly [number, Delivery]>> = {
   'witch-king': [0.35, 'strike'],
   treebeard: [0.5, 'lob'],
   sauron: [0.5, 'strike'],
+  grima: [0.5, 'strike'],
+  shagrat: [0.4, 'strike'],
+  'olog-hai': [0.5, 'strike'],
+  'mouth-of-sauron': [0.5, 'strike'],
 };
 
 /** sim-spec 7.6: the monsters' wind-ups and deliveries. */

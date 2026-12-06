@@ -105,6 +105,8 @@ export interface TeamSetup {
   readonly gifts: readonly TeamGift[];
   /** Extra starting mana from the team's Gifts. */
   readonly giftMana: number;
+  /** The team's breeding pits stacks (section 12.3). */
+  readonly pits: number;
 }
 
 /** What a unit brings to its team's trait counts: what it is and the items it holds. */
@@ -125,8 +127,8 @@ export function teamTraitCounts(units: readonly TraitHolder[], giftIds: readonly
   return traitCounts(unitIds, crests, nine);
 }
 
-/** A team's active traits, counting crest Gifts and the Nine's Nazgûl, and its Gifts' fight effects. Monsters have no traits. */
-export function teamSetup(placements: readonly PlacedUnit[], giftIds: readonly GiftId[]): TeamSetup {
+/** A team's active traits, counting crest Gifts and the Nine's Nazgûl, its Gifts' fight effects and its stacks. Monsters have no traits. */
+export function teamSetup(placements: readonly PlacedUnit[], giftIds: readonly GiftId[], pits = 0): TeamSetup {
   const gifts = giftIds.flatMap((id): TeamGift[] => {
     const combat = GIFTS[id].combat;
     return combat === undefined ? [] : [{ ...combat, id }];
@@ -135,6 +137,7 @@ export function teamSetup(placements: readonly PlacedUnit[], giftIds: readonly G
     traits: traitLevelsOf(teamTraitCounts(placements, giftIds)),
     gifts,
     giftMana: gifts.reduce((mana, g) => mana + (g.startMana ?? 0), 0),
+    pits,
   };
 }
 
@@ -202,7 +205,7 @@ export interface Arrival {
  */
 export function createUnit(p: PlacedUnit, { id, team, slot, stage, setup, placements }: Arrival): Unit {
   const fighter = isUnitId(p.unitId)
-    ? unitFighter(UNITS[p.unitId], p.star, setup.traits, p.row === HALF_ROWS - 1, p.items)
+    ? unitFighter(UNITS[p.unitId], p.star, setup, p.row === HALF_ROWS - 1, p.items)
     : monsterFighter(p.unitId, stage);
   const { base } = fighter;
   const ring = p.ring ?? null;
@@ -301,11 +304,18 @@ export function preyAmong(units: readonly Unit[]): Unit | null {
   return best;
 }
 
-/** Negative when `a` makes the better prey. */
+/** Negative when `a` makes the better prey: the One Ring's bearer, then `compareCarry`. */
 function comparePrey(a: Unit, b: Unit): number {
   const bearer = (u: Unit) => (u.ring === null ? 0 : 1);
+  return bearer(b) - bearer(a) || compareCarry(a, b);
+}
+
+/**
+ * Negative when `a` is the better carry, for the prey and for the unit a Sage feeds (section 12.3):
+ * the most items, then the higher shop cost, star level and max Health, then the lower action slot.
+ */
+export function compareCarry(a: Unit, b: Unit): number {
   return (
-    bearer(b) - bearer(a) ||
     b.items.length - a.items.length ||
     b.shopCost - a.shopCost ||
     b.star - a.star ||
@@ -317,15 +327,19 @@ function comparePrey(a: Unit, b: Unit): number {
 /**
  * The unit the other team's Nazgûl would make their prey at tick 0 against a board (sim-spec
  * section 14), as an index into `units`, or null if it has none. It works the units out as a fight
- * does, with their traits, items, Gifts and any Burden, and their action slots. Monsters grow with
- * the stage (`stage`, 1 if left out).
+ * does, with their traits, items, Gifts, stacks and any Burden, and their action slots. Monsters
+ * grow with the stage (`stage`, 1 if left out).
  */
-export function preyOf(units: readonly PlacedUnit[], gifts: readonly GiftId[], stage = 1): number | null {
-  const setup = teamSetup(units, gifts);
-  const slots = startingSlots(units);
-  const created = units.map((p, i) => createUnit(p, { id: i, team: 'A', slot: slots[i]!, stage, setup, placements: units }));
-  const prey = preyAmong(created);
+export function preyOf(units: readonly PlacedUnit[], gifts: readonly GiftId[], stage = 1, pits = 0): number | null {
+  const prey = preyAmong(boardUnits(units, gifts, stage, pits).units);
   return prey === null ? null : prey.id;
+}
+
+/** A board's units as a fight would start them, as team A, each with its index in `units` as its id, and their team's setup. */
+export function boardUnits(units: readonly PlacedUnit[], gifts: readonly GiftId[], stage: number, pits: number): { units: Unit[]; setup: TeamSetup } {
+  const setup = teamSetup(units, gifts, pits);
+  const slots = startingSlots(units);
+  return { units: units.map((p, i) => createUnit(p, { id: i, team: 'A', slot: slots[i]!, stage, setup, placements: units })), setup };
 }
 
 /** What every unit starts a fight with, whatever it is. */
@@ -399,10 +413,10 @@ interface Fighter {
   readonly melee: boolean;
 }
 
-function unitFighter(def: UnitDef, star: Star, levels: TraitLevels, inFrontRow: boolean, items: readonly ItemId[]): Fighter {
+function unitFighter(def: UnitDef, star: Star, { traits, pits }: TeamSetup, inFrontRow: boolean, items: readonly ItemId[]): Fighter {
   return {
     base: baseStats(def, star),
-    staticBonus: combineModifiers(traitModifiers(def, levels, inFrontRow), itemModifiers(items)),
+    staticBonus: combineModifiers(traitModifiers(def, traits, inFrontRow, pits), itemModifiers(items)),
     origin: def.origin,
     classes: def.classes,
     ability: def.ability,

@@ -51,6 +51,10 @@ export const UNIT_NAMES: { readonly [K in UnitId]: { readonly name: string; read
   'witch-king': { name: 'Witch-king', ability: 'Morgul mace' },
   treebeard: { name: 'Treebeard', ability: 'Hoom, hom!' },
   sauron: { name: 'Sauron', ability: 'Sweep' },
+  grima: { name: 'Gríma', ability: 'Wormtongue' },
+  shagrat: { name: 'Shagrat', ability: 'Captain of the Tower' },
+  'olog-hai': { name: 'Olog-hai', ability: "Troll's grip" },
+  'mouth-of-sauron': { name: 'Mouth of Sauron', ability: "The Herald's tokens" },
 };
 
 export const SUMMON_NAMES: { readonly [K in SummonId]: string } = {
@@ -76,7 +80,8 @@ export const TRAIT_NAMES: { readonly [K in TraitId]: string } = {
   gondor: 'Gondor',
   rohan: 'Rohan',
   istari: 'Istari',
-  orc: 'Orc',
+  isengard: 'Isengard',
+  mordor: 'Mordor',
   nazgul: 'Nazgûl',
   ent: 'Ent',
   'dark-lord': 'Dark Lord',
@@ -86,6 +91,7 @@ export const TRAIT_NAMES: { readonly [K in TraitId]: string } = {
   burglar: 'Burglar',
   captain: 'Captain',
   sorcerer: 'Sorcerer',
+  sage: 'Sage',
 };
 
 /** Item components, combined items and the Rings of Power. */
@@ -148,6 +154,7 @@ export const GIFT_NAMES: { readonly [K in GiftId]: string } = {
   'burglars-contract': "Burglar's Contract",
   'captains-horn': "Captain's Horn",
   'wizards-hat': "Wizard's Hat",
+  'red-book': 'The Red Book',
   arkenstone: 'The Arkenstone',
   'celebrimbors-forge': "Celebrimbor's Forge",
   'mirror-of-galadriel': 'Mirror of Galadriel',
@@ -163,5 +170,6 @@ export const GIFT_NAMES: { readonly [K in GiftId]: string } = {
   eorlingas: 'Eorlingas',
   'order-of-wizards': 'Order of Wizards',
   'pits-of-isengard': 'Pits of Isengard',
+  'black-gate': 'The Black Gate',
   'ringwraiths-call': "Ringwraiths' Call",
 };

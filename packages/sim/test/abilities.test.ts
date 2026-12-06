@@ -62,13 +62,13 @@ describe('selectors', () => {
   });
 
   it('picks allies within a radius, the caster included, optionally of one origin', () => {
-    const self = unit('A', 3, 3, { origin: 'orc' });
-    const orcNear = unit('A', 1, 3, { origin: 'orc' });
-    const orcFar = unit('A', 0, 0, { origin: 'orc' });
+    const self = unit('A', 3, 3, { origin: 'mordor' });
+    const orcNear = unit('A', 1, 3, { origin: 'mordor' });
+    const orcFar = unit('A', 0, 0, { origin: 'mordor' });
     const elfNear = unit('A', 2, 3, { origin: 'elf' });
     const allies = [orcFar, elfNear, orcNear];
     expect(pick({ kind: 'alliesWithin', radius: 2 }, self, allies, [])).toEqual([self, orcNear, elfNear]);
-    expect(pick({ kind: 'alliesWithin', radius: 2, origin: 'orc' }, self, allies, [])).toEqual([self, orcNear]);
+    expect(pick({ kind: 'alliesWithin', radius: 2, origin: 'mordor' }, self, allies, [])).toEqual([self, orcNear]);
     expect(pick({ kind: 'adjacentAllies' }, self, allies, [])).toEqual([elfNear]);
   });
 
@@ -200,6 +200,10 @@ const WINDUP_TICKS: Readonly<Record<UnitId, number>> = {
   'witch-king': 11,
   treebeard: 15,
   sauron: 15,
+  grima: 15,
+  shagrat: 12,
+  'olog-hai': 15,
+  'mouth-of-sauron': 15,
 };
 
 interface Cast {
@@ -547,12 +551,14 @@ describe('abilities', () => {
     expect(c.damage(gimli, 150)).toBe(375);
   });
 
-  it('Frodo’s Sting deals ×1.5 against Orc units', () => {
-    // 525 × 1.5 = 787.5, against Uglúk's Armor 50 (Tank, cost 3): 525.
-    const c = castBy([placed('frodo', 3, 3)], [placed('ugluk', 3, 3)]);
-    const ugluk = c.at('B', 3, 3);
-    const strike = ofType(stepTo(c.fight, 73), 'damage').filter((e) => e.kind === 'ability');
-    expect(strike).toMatchObject([{ tick: 73, source: c.caster.id, target: ugluk.id, amount: 525 }]);
+  it('Frodo’s Sting deals ×1.5 against Mordor and Isengard units', () => {
+    // 525 × 1.5 = 787.5, against Gorbag's and Uglúk's Armor (both Archers).
+    for (const target of ['gorbag', 'ugluk'] as const) {
+      const c = castBy([placed('frodo', 3, 3)], [placed(target, 3, 3)]);
+      const unit = c.at('B', 3, 3);
+      const strike = ofType(stepTo(c.fight, 73), 'damage').filter((e) => e.kind === 'ability');
+      expect(strike, target).toMatchObject([{ tick: 73, source: c.caster.id, target: unit.id, amount: c.damage(unit, 150, 'physical', 150) }]);
+    }
   });
 
   it('Haldir shoots the three nearest enemies, each arrow landing by its distance', () => {
@@ -755,12 +761,82 @@ describe('abilities', () => {
     expect(damages(dwarf)).toEqual([[13, dwarf.at('B', 3, 3).id, 325]]);
   });
 
-  it('Uglúk shields himself and can’t be stunned for 4 seconds', () => {
-    const c = castBy([placed('ugluk', 3, 3)], [placed('gimli', 3, 3)]);
-    expect(shields(c)).toEqual([[13, c.caster.id, 375, 133]]);
-    expect(statuses(c)).toEqual([[13, c.caster.id, 'stunImmune', null, null, 133]]);
-    c.fight.applyStatus(1, c.caster.id, { kind: 'stun', seconds: 1 });
+  it('Uglúk makes the Isengard allies within 2, himself included, stun-immune for 3 s and 25% faster for 4 s', () => {
+    // Lurtz, next to him, is Isengard; Grishnákh, next to him, is Mordor; Sharku on (0, 0) is too far.
+    // Allies by column, as for Gamling; each effect reaches every unit before the next effect.
+    const c = castBy(
+      [placed('ugluk', 3, 3), placed('lurtz', 2, 3), placed('grishnakh', 4, 3), placed('sharku', 0, 0)],
+      [placed('gimli', 3, 3)],
+    );
+    const reached = [c.at('A', 2, 3), c.caster];
+    expect(shields(c)).toEqual([]);
+    expect(damages(c)).toEqual([]);
+    expect(statuses(c)).toEqual([
+      ...reached.map((u) => [13, u.id, 'stunImmune', null, null, 103]),
+      ...reached.map((u) => [13, u.id, 'buff', 'attackSpeedPct', 25, 133]),
+    ]);
+    c.fight.applyStatus(c.at('B', 3, 3).id, c.caster.id, { kind: 'stun', seconds: 1 });
     expect(c.caster.statuses.has('stun')).toBe(false);
+  });
+
+  it('Gríma strikes the enemy with the most mana and drains 40 of it, after the mana its damage gave', () => {
+    // Haldir on 50 mana, Gimli next to Gríma on 10: Haldir has the most, though Gimli is nearer.
+    const c = castBy([placed('grima', 3, 3)], [placed('gimli', 3, 3), placed('haldir', 0, 0)], {
+      prepare: (_, find) => {
+        Object.assign(find('B', 3, 3), { mana: 10 });
+        Object.assign(find('B', 0, 0), { mana: 50 });
+      },
+    });
+    const haldir = c.at('B', 0, 0);
+    const amount = c.damage(haldir, 80, 'magic');
+    expect(damages(c)).toEqual([[16, haldir.id, amount]]);
+    expect(ofType(c.events, 'drain')).toEqual([{ type: 'drain', tick: 16, source: c.caster.id, target: haldir.id, amount: 40 }]);
+    expect(haldir.mana).toBe(50 + manaFromDamage(amount) - 40);
+    expect(c.at('B', 3, 3).mana).toBe(10);
+  });
+
+  it('Gríma’s drain stops at 0 mana, and drains nothing from a unit with none', () => {
+    const c = castBy([placed('grima', 3, 3)], [placed('gimli', 3, 3)]);
+    const gimli = c.at('B', 3, 3);
+    // Gimli starts on 10 mana (Bruiser) and gains some from the damage: he loses it all, less than 40.
+    const amount = c.damage(gimli, 80, 'magic');
+    expect(ofType(c.events, 'drain')).toEqual([{ type: 'drain', tick: 16, source: c.caster.id, target: gimli.id, amount: 10 + manaFromDamage(amount) }]);
+    expect(gimli.mana).toBe(0);
+  });
+
+  it('Shagrat strikes the adjacent enemies and gains +20 Armor and Magic Resist for the rest of the fight, each cast adding more', () => {
+    const c = castBy([placed('shagrat', 3, 3)], [placed('gimli', 3, 3), placed('haldir', 0, 0)]);
+    const gimli = c.at('B', 3, 3);
+    expect(damages(c)).toEqual([[13, gimli.id, c.damage(gimli, 70)]]);
+    expect(statuses(c)).toEqual([
+      [13, c.caster.id, 'buff', 'armor', 20, null],
+      [13, c.caster.id, 'buff', 'magicResist', 20, null],
+    ]);
+    expect(c.caster.stats.armor).toBe(c.caster.base.armor + 20);
+    // Ready on 16, he casts again then and releases on 28: the buffs stack, and never expire.
+    Object.assign(c.caster, { mana: c.caster.base.maxMana });
+    const again = stepTo(c.fight, 28);
+    expect(ofType(again, 'status').filter((e) => e.target === c.caster.id).map((e) => [e.tick, e.stat, e.expiresTick])).toEqual([
+      [28, 'armor', null],
+      [28, 'magicResist', null],
+    ]);
+    expect(c.caster.stats.armor).toBe(c.caster.base.armor + 40);
+    expect(c.caster.stats.magicResist).toBe(c.caster.base.magicResist + 40);
+  });
+
+  it('the Olog-hai smashes an enemy already next to him at the release, without moving it', () => {
+    const c = castBy([placed('olog-hai', 3, 3)], [placed('gimli', 3, 3)]);
+    const gimli = c.at('B', 3, 3);
+    expect(castsOf(c.events)[0]!.aims).toMatchObject([{ delivery: 'pull', units: [{ unit: gimli.id, landTick: 16 }] }]);
+    expect(ofType(c.events, 'displace')).toEqual([]);
+    expect(damages(c)).toEqual([[16, gimli.id, c.damage(gimli, 120)]]);
+  });
+
+  it('the Mouth of Sauron strikes the target and enemies next to it, and they fall into Despair for 4 s', () => {
+    const c = castBy([placed('mouth-of-sauron', 3, 3)], [placed('gimli', 3, 3), placed('haldir', 2, 3), placed('eomer', 0, 0)]);
+    const reached = [c.at('B', 2, 3), c.at('B', 3, 3)].sort((x, y) => x.slot - y.slot);
+    expect(damages(c)).toEqual(reached.map((u) => [16, u.id, c.damage(u, 80, 'magic')]));
+    expect(statuses(c)).toEqual(reached.map((u) => [16, u.id, 'despair', null, 25, 136]));
   });
 
   it('Khamûl rides through 3 hexes, damaging and slowing the enemies as he reaches them, and ends on the farthest free one', () => {

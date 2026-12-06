@@ -34,6 +34,14 @@ describe('views', () => {
     expect(view.players).toHaveLength(8);
   });
 
+  it('show every player the breeding pits’ stacks, from 0', () => {
+    // server-spec 6: PublicPlayer passes PlayerView.pitsStacks on as it is (game-spec 5).
+    const t = testMatch(25, [0, 2]);
+    const view = t.match.view(0);
+    expect(view.me.pitsStacks).toBe(0);
+    expect(view.players.map((p) => p.pitsStacks)).toEqual(view.players.map(() => 0));
+  });
+
   it("hide other players' Gift offers", () => {
     const t = testMatch(24, [0]);
     while (!(t.match.game.state.stage === 2 && t.match.stepKind === 'planning')) timeOut(t);

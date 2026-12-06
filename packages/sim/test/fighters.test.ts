@@ -134,7 +134,7 @@ describe('summons', () => {
   it('have their base stats, a slot, and no items, ability or bonuses', () => {
     const hex = fromPlacement('B', { col: 3, row: 3 });
     const grunt = createSummon(7, 'B', 4, 'orc-grunt', hex, gruntStats(3));
-    expect(grunt).toMatchObject({ id: 7, team: 'B', slot: 4, hex, summon: true, origin: 'orc', star: 1, ability: null, items: [], effects: [] });
+    expect(grunt).toMatchObject({ id: 7, team: 'B', slot: 4, hex, summon: true, origin: 'mordor', star: 1, ability: null, items: [], effects: [] });
     expect(grunt.stats).toEqual(finalStats(gruntStats(3), {}));
     expect(grunt.health).toBe(grunt.stats.maxHealth);
   });

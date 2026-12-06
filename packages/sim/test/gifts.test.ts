@@ -22,9 +22,9 @@ const board = [placed('gimli', 3, 3), placed('legolas', 3, 0), placed('aragorn',
 const enemies = [placed('sam', 3, 3)];
 
 describe('gift data', () => {
-  it('has 10 Silver, 13 Gold and 16 Mithril Gifts, offered at 2-1, 3-2 and 4-2', () => {
+  it('has 10 Silver, 14 Gold and 17 Mithril Gifts, offered at 2-1, 3-2 and 4-2', () => {
     const count = (tier: string) => GIFT_IDS.filter((id) => GIFTS[id].tier === tier).length;
-    expect([count('silver'), count('gold'), count('mithril')]).toEqual([10, 13, 16]);
+    expect([count('silver'), count('gold'), count('mithril')]).toEqual([10, 14, 17]);
     expect(GIFT_ROUNDS).toEqual({ '2-1': 'silver', '3-2': 'gold', '4-2': 'mithril' });
   });
 

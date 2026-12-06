@@ -9,7 +9,7 @@ import { RING } from '../../src/data/ring.js';
 import { SCHEDULE, STAGE_DAMAGE, type RoundType } from '../../src/data/rounds.js';
 import { ABILITIES } from '../../src/data/rules.js';
 import { MELEE_TEMPLATES, TEMPLATES, type TemplateId } from '../../src/data/templates.js';
-import { FORGE, TRAITS, type ClassId, type OriginId, type TraitId, type TraitLevels } from '../../src/data/traits.js';
+import { FORGE, PITS, TRAITS, type ClassId, type OriginId, type TraitId, type TraitLevels } from '../../src/data/traits.js';
 import { UNITS, type Cost, type UnitDef } from '../../src/data/units.js';
 import { LAST_PVE_STAGE } from '../../src/game/schedule.js';
 import {
@@ -50,7 +50,7 @@ const TRAIT_EFFECTS: { readonly [K in TraitId]: () => string } = {
   hobbit: () =>
     `Hobbits gain ${slash(values('hobbit', (l) => l.health), '+')} Health and have **stout hearts**: each Hobbit shrugs off the first ` +
     `${slash(values('hobbit', (l) => l.shrugs))} control effects an enemy puts on it in a fight. A **control effect** is a stun, ` +
-    `a silence, a taunt or a displacement (a knockback or a throw; section 7, Control effects). A shrugged effect doesn't take ` +
+    `a silence, a taunt or a displacement (a knockback, a pull or a throw; section 7, Control effects). A shrugged effect doesn't take ` +
     `hold, so a stun shrugged in a wind-up interrupts nothing; the rest of the ability, its damage, slows and the like, still lands`,
   elf: () => {
     const dodge = TRAITS.elf.levels.flatMap((l, i) => (l.dodgePct > 0 ? [`${l.dodgePct}% Dodge at ${TRAITS.elf.breakpoints[i]}`] : []));
@@ -67,14 +67,18 @@ const TRAIT_EFFECTS: { readonly [K in TraitId]: () => string } = {
   istari: () =>
     `**Growing power:** each time an Istari's ability goes off, every Istari gains ` +
     `${slash(values('istari', (l) => l.abilityPowerPerCast), '+')} Ability Power for the rest of the fight (stacks)`,
-  orc: () => `${slash(values('orc', (l) => l.grunts))} Orc grunts spawn at combat start; grunts get stronger each stage`,
+  isengard: () =>
+    `**The breeding pits:** each round your fight starts with Isengard active, the pits gain ` +
+    `${slash(values('isengard', (l) => l.pitsStacks))} stacks, which you keep for the rest of the game. While the trait is active, ` +
+    `Isengard units deal +${PITS.ampPctPerStack}% damage and have +${PITS.healthPerStack} Health for each stack`,
+  mordor: () => `${slash(values('mordor', (l) => l.grunts))} Orc grunts spawn at combat start; grunts get stronger each stage`,
   nazgul: () =>
     `**Hunters of the Ring:** at combat start the Nazgûl mark their **prey**: the enemy bearing the One Ring, or else the enemy ` +
     `holding the most items. Nazgûl go for the prey and deal it ${slash(values('nazgul', (l) => l.preyAmpPct), '+', '%')} damage, ` +
     `${slash(values('nazgul', (l) => l.ringBearerAmpPct), '+', '%')} if it bears the One Ring, and they see through the Ring's invisibility`,
   ent: () => `${onlyUnit('ent')} is Large and regenerates ${slash(values('ent', (l) => l.regenPctPerSecond), '', '%')} max Health per second`,
   'dark-lord': () =>
-    `${onlyUnit('dark-lord')} is Large; your Orcs and Nazgûl deal ${slash(values('dark-lord', (l) => l.damageAmpPct), '+', '%')} damage`,
+    `${onlyUnit('dark-lord')} is Large; your Mordor and Nazgûl units, Orc grunts included, deal ${slash(values('dark-lord', (l) => l.damageAmpPct), '+', '%')} damage`,
   guardian: () =>
     `At combat start, Guardians gain a ${slash(values('guardian', (l) => l.shield))} shield for ${once(values('guardian', (l) => l.shieldSeconds))} seconds`,
   archer: () =>
@@ -89,6 +93,7 @@ const TRAIT_EFFECTS: { readonly [K in TraitId]: () => string } = {
     `${slash(values('burglar', (l) => l.critDamagePct), '+', '%')} Crit Damage`,
   captain: () => `Allies in a Captain's **file** deal ${slash(values('captain', (l) => l.damageAmpPct), '+', '%')} damage`,
   sorcerer: () => `Sorcerers gain ${slash(values('sorcerer', (l) => l.abilityPower), '+')} Ability Power`,
+  sage: () => `**Feeding the carry:** when a Sage's ability goes off, the non-Sage ally holding the most items gains ${slash(values('sage', (l) => l.mana))} mana, wherever it stands`,
 };
 
 function resists(armor: readonly number[], magicResist: readonly number[]): string {
@@ -150,7 +155,7 @@ export function abilityValuesTable(): string {
 }
 
 /** The order of the rows for one wind-up. */
-const DELIVERY_ORDER = ['dash', 'charge', 'strike', 'projectile', 'lob'];
+const DELIVERY_ORDER = ['dash', 'charge', 'pull', 'strike', 'projectile', 'lob'];
 
 function abilityTimingTable(): string {
   const groups = new Map<string, { windup: number; delivery: string; abilities: string[] }>();

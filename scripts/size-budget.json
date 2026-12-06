@@ -2,7 +2,7 @@
   "packages/client/src/effects.ts": 1289,
   "packages/client/src/flow.ts": 708,
   "packages/client/src/fx.ts": 1271,
-  "packages/client/src/look.ts": 711,
+  "packages/client/src/look.ts": 613,
   "packages/client/src/models.ts": 692,
   "packages/client/src/play.ts": 558,
   "packages/client/src/play/drag.ts": 505,
@@ -13,6 +13,6 @@
   "packages/client/src/tips.ts": 631,
   "packages/sim/src/bots/bot.ts": 534,
   "packages/sim/src/combat/combat.ts": 1272,
-  "packages/sim/src/game/game.ts": 567,
+  "packages/sim/src/game/game.ts": 566,
   "packages/sim/src/game/player.ts": 695
 }

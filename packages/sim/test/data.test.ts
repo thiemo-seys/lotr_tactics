@@ -15,20 +15,21 @@ describe('units', () => {
     const specIds = (
       'sam, merry, pippin, beregond, hama, grishnakh, sharku, gorbag, frodo, haldir, faramir, gamling, ' +
       'balin, lurtz, radagast, ringwraith, bilbo, gollum, gimli, boromir, eomer, eowyn, ugluk, khamul, ' +
-      'legolas, elrond, aragorn, theoden, dain, saruman, gothmog, gandalf, galadriel, witch-king, treebeard, sauron'
+      'legolas, elrond, aragorn, theoden, dain, saruman, gothmog, gandalf, galadriel, witch-king, treebeard, sauron, ' +
+      'grima, shagrat, olog-hai, mouth-of-sauron'
     ).split(', ');
     expect(Object.keys(UNITS)).toEqual(specIds);
     for (const [key, unit] of Object.entries(UNITS)) expect(unit.id).toBe(key);
     for (const [key, summon] of Object.entries(SUMMONS)) expect(summon.id).toBe(key);
   });
 
-  it('has 7 / 7 / 7 / 7 / 8 units per cost, as in docs/design.md section 5', () => {
+  it('has 8 / 8 / 7 / 9 / 8 units per cost, as in docs/design.md section 5', () => {
     const perCost = [1, 2, 3, 4, 5].map((cost) => ROSTER.filter((u) => u.cost === cost).length);
-    expect(perCost).toEqual([7, 7, 7, 7, 8]);
+    expect(perCost).toEqual([8, 8, 7, 9, 8]);
   });
 
-  it('marks only Treebeard and Sauron as Large', () => {
-    expect(ROSTER.filter((u) => u.large).map((u) => u.id)).toEqual(['treebeard', 'sauron']);
+  it('marks only Treebeard, Sauron and the Olog-hai as Large', () => {
+    expect(ROSTER.filter((u) => u.large).map((u) => u.id)).toEqual(['treebeard', 'sauron', 'olog-hai']);
   });
 
   it('keeps stat tweaks within the allowed range', () => {
@@ -78,18 +79,20 @@ describe('traits', () => {
       dwarf: 3,
       gondor: 4,
       rohan: 5,
-      istari: 3,
-      orc: 6,
+      istari: 2,
+      isengard: 5,
+      mordor: 6,
       nazgul: 3,
       ent: 1,
       'dark-lord': 1,
       // Boromir is a Captain and a Guardian, Faramir an Archer and a Captain (design.md section 5).
-      guardian: 9,
-      archer: 6,
+      guardian: 10,
+      archer: 7,
       rider: 6,
       burglar: 6,
-      captain: 7,
-      sorcerer: 6,
+      captain: 9,
+      sorcerer: 7,
+      sage: 6,
     });
   });
 

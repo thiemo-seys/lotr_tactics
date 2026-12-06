@@ -89,7 +89,7 @@ export interface Aim {
   readonly step: number;
   readonly select: string;
   readonly side: 'enemy' | 'ally';
-  readonly delivery: 'strike' | 'projectile' | 'lob' | 'dash' | 'charge' | 'throw';
+  readonly delivery: 'strike' | 'projectile' | 'lob' | 'dash' | 'charge' | 'throw' | 'pull';
   readonly units: readonly AimUnit[];
   readonly hexes: readonly AimHex[];
   readonly hits: number;

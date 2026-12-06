@@ -79,7 +79,7 @@ describe('stepTowards', () => {
 
 describe('planMove', () => {
   const rules = { farthest: false };
-  const enemy = (name: string, hex: Hex): Candidate & { name: string } => ({ name, hex, slot: 0, origin: 'orc' });
+  const enemy = (name: string, hex: Hex): Candidate & { name: string } => ({ name, hex, slot: 0, origin: 'mordor' });
 
   it('steps towards the target when it can', () => {
     const target = enemy('target', o(3, 7));

@@ -132,10 +132,10 @@ describe('execute (sim-spec 10.3)', () => {
   });
 
   it('executes a summon like any other', () => {
-    // Team B's Gorbag and Lurtz make the Orc trait active: one grunt (stage 2: 400 Health, Armor 20),
+    // Team B's Gorbag and Shagrat make the Mordor trait active: one grunt (stage 2: 400 Health, Armor 20),
     // here on 259 Health, the lowest. Grishnákh dashes to it: 240 × 100 / 120 = 200, leaving 59, and
     // 5,900 < 6,000.
-    const fight = new Fight(input([placed('grishnakh', 3, 3)], [b('gorbag', 2, 7), b('lurtz', 4, 7)]));
+    const fight = new Fight(input([placed('grishnakh', 3, 3)], [b('gorbag', 2, 7), b('shagrat', 4, 7)]));
     const grishnakh = unitOf(fight, 'grishnakh', 'A');
     const grunt = unitOf(fight, 'orc-grunt', 'B');
     for (const unit of fight.state.units) if (unit !== grishnakh) stunUntil(fight, unit, 400);
