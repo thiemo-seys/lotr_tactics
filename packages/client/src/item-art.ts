@@ -3,23 +3,24 @@
 // for the One Ring, and Smith's Tongs' own. No Three.js or DOM, so it can be tested.
 
 import { ITEMS, type ItemId } from '@lotr-tactics/sim';
+import { assetUrl } from './assets.js';
 import type { RingTier } from './ring.js';
 
 const RING_TIERS: readonly RingTier[] = ['Boon', 'Burden', 'Grip', 'Betrayal'];
 
 /** The URL of an item's art. */
 export function itemArtUrl(id: ItemId): string {
-  return `${import.meta.env.BASE_URL}items/${id}.svg`;
+  return assetUrl('items', id);
 }
 
 /** The URL of the One Ring's art at a Corruption tier: it burns hotter at each. */
 export function oneRingArtUrl(tier: RingTier): string {
-  return `${import.meta.env.BASE_URL}items/one-ring-${tier.toLowerCase()}.svg`;
+  return assetUrl('items', `one-ring-${tier.toLowerCase()}`);
 }
 
 /** The URL of Smith's Tongs' art, which aren't an item but have a chip of their own. */
 export function tongsArtUrl(): string {
-  return `${import.meta.env.BASE_URL}items/smiths-tongs.svg`;
+  return assetUrl('items', 'smiths-tongs');
 }
 
 /** The URLs of every item's art, the One Ring's at each tier and Smith's Tongs', for the play page to load before a game. */

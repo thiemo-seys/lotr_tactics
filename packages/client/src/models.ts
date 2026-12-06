@@ -11,6 +11,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import MODEL_FILES from 'virtual:models';
 import { aimOf } from './aim.js';
+import { assetUrl } from './assets.js';
 import { CLIPS, clipsNeeded, type ClipLengths, type ClipName, type ClipSet } from './animation.js';
 import { liveryOf } from './livery.js';
 import { labelHeight, pickModel, starColour, starScale, victoryRise } from './stars.js';
@@ -201,9 +202,8 @@ function load(name: string, unitId: UnitState['unitId']): void {
   if (requested.has(name)) return;
   requested.add(name);
   loader ??= new GLTFLoader();
-  // Relative to the page, so the built client works from any folder.
   loader
-    .loadAsync(`${import.meta.env.BASE_URL}models/${name}.glb`)
+    .loadAsync(assetUrl('models', name))
     .then((gltf) => {
       const model = prepare(name, unitId, gltf.scene, gltf.animations);
       models.set(name, model);

@@ -46,6 +46,7 @@ packages/client/
   public/manifest.webmanifest  the play page's web app manifest: landscape, full screen, the name and icons (`game-spec.md` section 12, Phones and tablets)
   public/icons/    the game's icon, as SVG and rendered to PNG for the manifest and the home screen
   src/
+    assets.ts      the one place that knows the folder and extension of each kind of file in public/ and builds its URL, which vite.config.ts lists the folders from too (`docs/ip-swap.md`; no Three.js, no DOM)
     main.ts        viewer page setup, controls, URL state
     play.ts        play page setup: connections, keys, the frame loop, and which panels show
     flow.ts        the play page's steps from the game's messages, what it sends back, the timer, a round's results with what it does to the person's HP and gold and who beat them (fights.ts), what the HUD shows while a fight plays, and whose board is on screen (no Three.js, no DOM)
