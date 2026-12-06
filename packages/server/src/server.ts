@@ -1,10 +1,10 @@
 // The Node server: HTTP for the built client and WebSockets for games (docs/server-spec.md section 9).
 
 import { randomInt, randomUUID } from 'node:crypto';
-import { createReadStream, statSync } from 'node:fs';
+import { createReadStream, readFileSync, statSync } from 'node:fs';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { extname, resolve, sep } from 'node:path';
+import { extname, join, resolve, sep } from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { WebSocketServer, type WebSocket } from 'ws';
 import { SERVER } from './config.js';
@@ -12,6 +12,7 @@ import type { Host } from './host.js';
 import { Lobbies } from './lobbies.js';
 import type { Client } from './lobby.js';
 import { SILENT, type LogEntry, type Logger } from './log.js';
+import { DEV_BUILD } from './protocol.js';
 import { parseClientReport } from './report.js';
 import { originAllowed, securityHeaders } from './security.js';
 
@@ -27,7 +28,7 @@ export const nodeHost: Host = {
 export interface ServerOptions {
   /** 0 picks a free port. */
   readonly port: number;
-  /** The built client to serve, or null to serve no files. */
+  /** The built client to serve, or null to serve no files. Its `build.json` names its build. */
   readonly clientDir: string | null;
   /** Whether a lobby's creator may choose its game's seed, for development. Off by default. */
   readonly chosenSeeds?: boolean;
@@ -82,8 +83,8 @@ export const CONTENT_TYPES: Readonly<Record<string, string>> = {
 
 export function startServer(options: ServerOptions): Promise<RunningServer> {
   const log = options.log ?? SILENT;
-  const lobbies = new Lobbies(nodeHost, { chosenSeeds: options.chosenSeeds === true, log, version: options.version });
   const root = options.clientDir === null ? null : resolve(options.clientDir);
+  const lobbies = new Lobbies(nodeHost, { chosenSeeds: options.chosenSeeds === true, log, version: options.version, build: buildOf(root) });
   const allowedOrigins = options.allowedOrigins ?? [];
   const reports = new ReportLimit(log);
   const http = createServer((request, response) => {
@@ -336,6 +337,20 @@ function receiveReport(request: IncomingMessage, response: ServerResponse, lobbi
     response.writeHead(204).end();
   });
   request.on('error', () => request.destroy());
+}
+
+/**
+ * The build id of the client in a folder, from the `build.json` its build writes beside it (docs/server-spec.md
+ * section 8), or `DEV_BUILD` without one.
+ */
+export function buildOf(root: string | null): string {
+  if (root === null) return DEV_BUILD;
+  try {
+    const { build } = JSON.parse(readFileSync(join(root, 'build.json'), 'utf8')) as { build?: unknown };
+    return typeof build === 'string' && build !== '' ? build : DEV_BUILD;
+  } catch {
+    return DEV_BUILD;
+  }
 }
 
 function serveFile(root: string | null, url: string, response: ServerResponse): void {

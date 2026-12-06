@@ -6,10 +6,10 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { WebSocket } from 'ws';
 import { SERVER } from '../src/config.js';
 import { Lobbies } from '../src/lobbies.js';
-import type { ClientMessage, ServerMessage } from '../src/protocol.js';
-import type { GameReport } from '../src/report.js';
 import type { LogEntry } from '../src/log.js';
-import { CONTENT_TYPES, ReportLimit, jsonLines, requestPath, startServer, type RunningServer } from '../src/server.js';
+import { DEV_BUILD, PROTOCOL_VERSION, type ClientMessage, type ServerMessage } from '../src/protocol.js';
+import type { GameReport } from '../src/report.js';
+import { CONTENT_TYPES, ReportLimit, buildOf, jsonLines, requestPath, startServer, type RunningServer } from '../src/server.js';
 
 let server: RunningServer;
 /** What the server logged, one JSON line each. */
@@ -20,6 +20,7 @@ beforeAll(async () => {
   const dir = mkdtempSync(join(tmpdir(), 'lotr-client-'));
   writeFileSync(join(dir, 'index.html'), '<p>The fight viewer</p>');
   writeFileSync(join(dir, 'play.js'), 'export {};');
+  writeFileSync(join(dir, 'build.json'), JSON.stringify({ build: '0.1.0-test' }));
   mkdirSync(join(dir, 'models'));
   writeFileSync(join(dir, 'models', 'frodo.glb'), 'glTF');
   server = await startServer({ port: 0, clientDir: dir, allowedOrigins: ['https://tactics.example.com'], log: jsonLines((line) => lines.push(line)), version: '9.9.9' });
@@ -54,6 +55,7 @@ async function connect() {
     for (const wake of waiting.splice(0)) wake();
   });
   await new Promise((done) => ws.once('open', done));
+  ws.send(JSON.stringify({ type: 'hello', protocol: PROTOCOL_VERSION } satisfies ClientMessage));
   let read = 0;
   return {
     send: (message: ClientMessage) => ws.send(JSON.stringify(message)),
@@ -173,6 +175,8 @@ describe('the Node server', () => {
   it('lets two people join one lobby, start, and see the same game', async () => {
     const frodo = await connect();
     const sam = await connect();
+    // The handshake names the build of the client the server serves.
+    expect(await frodo.next('welcome')).toEqual({ type: 'welcome', protocol: PROTOCOL_VERSION, build: '0.1.0-test' });
     frodo.send({ type: 'create', name: 'Frodo' });
     const { code } = await frodo.next('joined');
     sam.send({ type: 'join', code, name: 'Sam' });
@@ -365,5 +369,17 @@ describe('POST /report', () => {
     for (let i = 0; i < SERVER.reportsPerWindow + 2; i++) statuses.push((await report({ source: 'viewer' })).status);
     expect(statuses.at(-1)).toBe(429);
     expect(statuses.filter((s) => s === 204).length).toBeLessThanOrEqual(SERVER.reportsPerWindow);
+  });
+});
+
+describe('the build', () => {
+  it("is the one the client folder's build.json names, or the dev build without one", () => {
+    const dir = mkdtempSync(join(tmpdir(), 'lotr-build-'));
+    expect(buildOf(null)).toBe(DEV_BUILD);
+    expect(buildOf(dir)).toBe(DEV_BUILD);
+    writeFileSync(join(dir, 'build.json'), 'not json');
+    expect(buildOf(dir)).toBe(DEV_BUILD);
+    writeFileSync(join(dir, 'build.json'), JSON.stringify({ build: '0.2.0-abc' }));
+    expect(buildOf(dir)).toBe('0.2.0-abc');
   });
 });

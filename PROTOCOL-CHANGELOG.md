@@ -28,6 +28,9 @@ A client-only change, such as to a panel, a model or a sound, doesn't change the
 - **Meaning** `refused` (server to client) for `create` has a new reason, "You are making new games too quickly. Wait a moment.", for a connection that has created 10 lobbies in the last 60 seconds.
 - **Meaning** Once every person in a game is out, the server sends its connected people a `state` after each update's steps while the bots finish it, over a second or two rather than at once, and no `round` for those steps.
 - **Meaning** The server sends `left` with a new reason, "Something went wrong with this game, and it has ended.", when an error inside a game ends that lobby, and `refused` with "Something went wrong on the server." when handling a message breaks something outside a lobby, or a `create`, `join` or `rejoin` breaks before its sender has a seat. Server to client.
+- **Messages** New `hello`, client to server: the client's protocol version, as the first message on each connection. The server refuses every other message from a connection until it has said `hello` with the server's version.
+- **Messages** New `welcome`, server to client: the server's protocol version and the build id of the client it serves, in answer to every `hello`.
+- **Meaning** `refused` has a new reason, "This page is out of date. Reload it to play.", for any message from a connection that hasn't said `hello` with the server's protocol version, such as one from a client from before the handshake.
 
 ## Version 1 (game 0.1.0)
 

@@ -5,7 +5,7 @@ import { LOBBY, SERVER } from './config.js';
 import type { Host } from './host.js';
 import { SILENT, errorInfo, type Logger } from './log.js';
 import { Lobby, type Client } from './lobby.js';
-import { parseClientMessage, type ClientMessage } from './protocol.js';
+import { DEV_BUILD, PROTOCOL_VERSION, parseClientMessage, type ClientMessage } from './protocol.js';
 import type { GameReport } from './report.js';
 
 export interface LobbiesOptions {
@@ -20,12 +20,16 @@ export interface LobbiesOptions {
   readonly log?: Logger;
   /** The game's version, for game reports. */
   readonly version?: string;
+  /** The build id of the client the server serves, sent in `welcome`. By default, `DEV_BUILD`. */
+  readonly build?: string;
 }
 
 /** What people in a lobby are told when its game breaks. */
 export const BROKEN_GAME = 'Something went wrong with this game, and it has ended.';
 /** The reason a message is refused when handling it broke something outside a lobby. */
 const SERVER_ERROR = 'Something went wrong on the server.';
+/** Why a connection that hasn't said `hello` with this protocol version is refused. */
+export const OUT_OF_DATE = 'This page is out of date. Reload it to play.';
 
 export class Lobbies {
   private readonly lobbies = new Map<string, Lobby>();
@@ -39,6 +43,8 @@ export class Lobbies {
   private readonly version: string;
   /** The lobby the message being handled created, until a place in it is recorded. */
   private made: Lobby | null = null;
+  /** Connections whose last `hello` had this protocol version: the only ones heard. */
+  private readonly welcomed = new WeakSet<Client>();
 
   constructor(
     private readonly host: Host,
@@ -139,6 +145,14 @@ export class Lobbies {
 
   /** Returns the reason a message is refused, or null. */
   private handle(client: Client, message: ClientMessage): string | null {
+    if (message.type === 'hello') {
+      // Answered whatever its version, so the client can tell which of the two is out of date.
+      if (message.protocol === PROTOCOL_VERSION) this.welcomed.add(client);
+      else this.welcomed.delete(client);
+      client.send({ type: 'welcome', protocol: PROTOCOL_VERSION, build: this.options.build ?? DEV_BUILD });
+      return null;
+    }
+    if (!this.welcomed.has(client)) return OUT_OF_DATE;
     const place = this.places.get(client) ?? null;
     if (message.type === 'create' || message.type === 'join' || message.type === 'rejoin') {
       if (place !== null) return 'Leave your lobby first.';
