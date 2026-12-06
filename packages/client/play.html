@@ -9,11 +9,11 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="LOTR Tactics" />
+    <meta name="apple-mobile-web-app-title" content="%GAME_NAME%" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
-    <title>LOTR Tactics</title>
+    <title>%GAME_NAME%</title>
   </head>
   <body class="play">
     <header id="hud" class="topbar">
@@ -63,8 +63,8 @@
       <div id="backdrop" hidden></div>
       <section id="menu" class="panel" aria-labelledby="menu-title" hidden>
         <div class="title-block">
-          <p class="eyebrow">An auto battler of Middle-earth</p>
-          <h1 id="menu-title" class="game-title">LOTR Tactics</h1>
+          <p class="eyebrow">%GAME_TAGLINE%</p>
+          <h1 id="menu-title" class="game-title">%GAME_NAME%</h1>
           <div class="flourish" aria-hidden="true"><i></i><span data-icon="one-ring"></span><i></i></div>
         </div>
         <p id="menu-message" class="message" role="status"></p>
@@ -170,8 +170,8 @@
     <section id="loading" class="loading" aria-labelledby="loading-title" aria-hidden="true">
       <div class="loading-card">
         <div class="title-block">
-          <p class="eyebrow">An auto battler of Middle-earth</p>
-          <h2 id="loading-title" class="game-title">LOTR Tactics</h2>
+          <p class="eyebrow">%GAME_TAGLINE%</p>
+          <h2 id="loading-title" class="game-title">%GAME_NAME%</h2>
           <div class="flourish" aria-hidden="true"><i></i><span data-icon="one-ring"></span><i></i></div>
         </div>
         <div class="loading-bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
