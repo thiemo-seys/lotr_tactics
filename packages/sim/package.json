@@ -9,12 +9,15 @@
   "scripts": {
     "typecheck": "tsc && tsc -p scripts",
     "test": "vitest run",
+    "test:engines": "vitest run --config vitest.engines.config.ts",
     "balance": "tsx scripts/balance.ts",
     "versus": "tsx scripts/versus.ts",
     "golden-trailers": "node scripts/check-golden-trailers.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
+    "@vitest/browser-playwright": "5.0.5",
+    "playwright": "1.65.2",
     "tsx": "^4.23.15",
     "typescript": "~6.0.3",
     "vitest": "^5.0.5"
