@@ -230,6 +230,9 @@ describe('POST /report', () => {
     const server = entry.server as GameReport;
     expect(server).toMatchObject({ source: 'server', lobby: code, version: '9.9.9', error: null });
     expect(server.match!.inputs[0]!.kind).toBe('start');
+    // Another report on the same lobby in the window comes without the record.
+    expect((await report({ source: 'game', lobby: code, seat: 0, error: { message: 'Boom again' } })).status).toBe(204);
+    expect(logged().at(-1)).toMatchObject({ event: 'client-report', report: { error: { message: 'Boom again' } }, server: null });
     frodo.close();
   });
 
@@ -283,6 +286,18 @@ describe('POST /report', () => {
     expect(entries.at(-1)).toEqual({ level: 'warn', event: 'reports-turned-away', count: 1, seconds: window });
     wait(1);
     expect(entries).toHaveLength(2);
+  });
+
+  it("lets the server's record on each lobby go with one report in a window", () => {
+    let time = 0;
+    const limit = new ReportLimit(() => {}, { now: () => time, later: () => () => {} });
+    expect(limit.take()).toBe(true);
+    expect(limit.mayRecord('abcde')).toBe(true);
+    expect(limit.mayRecord('ABCDE ')).toBe(false);
+    expect(limit.mayRecord('FGHJK')).toBe(true);
+    time += SERVER.reportSeconds * 1000;
+    expect(limit.take()).toBe(true);
+    expect(limit.mayRecord('ABCDE')).toBe(true);
   });
 
   // Last, as it uses up the window's reports.
