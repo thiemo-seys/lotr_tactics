@@ -270,9 +270,9 @@ function selectorText(select: Selector, caster: Caster): { readonly text: string
     case 'nearestEnemies':
       return select.count === 1 ? { text: 'the nearest enemy', plural: false } : many(`the ${select.count} nearest enemies`);
     case 'lowestHealthPctAllies':
-      return select.count === 1 ? { text: 'the most wounded ally', plural: false } : many(`the ${select.count} most wounded allies`);
+      return select.count === 1 ? { text: 'the ally with the lowest Health %', plural: false } : many(`the ${select.count} allies with the lowest Health %`);
     case 'lowestHealthPctAllyWithin':
-      return { text: `the most wounded ${select.self ? 'unit, itself or an ally,' : 'ally'} within ${hexes(select.radius)}`, plural: false };
+      return { text: `the ${select.self ? 'unit, itself or an ally,' : 'ally'} with the lowest Health % within ${hexes(select.radius)}`, plural: false };
     case 'allAllies':
       return many('all allies');
     case 'alliesWithin': {
@@ -289,7 +289,7 @@ function selectorText(select: Selector, caster: Caster): { readonly text: string
       return many(`enemies within ${hexes(select.radius)}`);
     case 'area': {
       const around = select.around;
-      if (around.kind === 'bestClusterHex') return many(`the biggest group of enemies (${select.radius}-hex radius)`);
+      if (around.kind === 'bestClusterHex') return many(`the largest group of enemies (${select.radius}-hex radius)`);
       if (around.kind === 'throwLanding') {
         return many(select.radius === 1 ? 'it and enemies beside it' : `enemies within ${hexes(select.radius)} of where it lands`);
       }
