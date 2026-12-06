@@ -35,6 +35,7 @@ Browser-based, 8-player auto battler in the style of Teamfight Tactics, with Lor
 - `pnpm items [--gallery]`: write the item chips' art from the picked designs into `packages/client/public/items/`; `--gallery` also writes `packages/client/art/items/gallery.html` with every design
 - `pnpm music`: render the music from its scores into `packages/client/public/music/` (`calm.mp3`, `fight-start.mp3`, `battle-clash.mp3`, `battle-gallop.mp3`), with FluidSynth, the FluidR3 GM soundfont and ffmpeg installed on the machine
 - `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`: one at a time
+- `pnpm --filter @lotr-tactics/sim test:engines`: check the golden hashes (`packages/sim/test/golden.test.ts`) in Firefox, WebKit and Chromium, as CI's `golden-engines` job does, after installing the browsers with `pnpm --filter @lotr-tactics/sim exec playwright install --with-deps firefox webkit chromium`; it never updates them
 
 ## Conventions
 
