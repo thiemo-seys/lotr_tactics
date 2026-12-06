@@ -45,7 +45,7 @@ These are not in `design.md` yet. They were chosen to remove ambiguity and can b
 | Disconnecting | The seat's bot plays it until the person rejoins |
 | Leaving a game | The seat's bot plays it for the rest of the game |
 | Everyone out | Once every person is out, the rest of the game plays out at once |
-| Idle lobbies | Closed after 60 seconds with nobody connected |
+| Closing lobbies | At once when everyone has left, or when the game is over and nobody is connected. Otherwise 60 seconds after the last person disconnects |
 | Hidden information | Other players' shops, shop locks, XP and Gift offers, the pool and the seed |
 | Names | 1 to 20 characters. Bots are named Bot 1, Bot 2 and so on, in seat order |
 | Games against bots | A lobby on the server with one person in it, started at once, so bots take the other 7 seats. There are no offline games |
@@ -176,7 +176,7 @@ type PublicPlayer = Omit<PlayerView, 'shop' | 'shopLocked' | 'xp' | 'giftOffer' 
 - **Tokens:** each person in a lobby gets a token when they join. `rejoin` with the code and the token gives them their seat back on a new connection. If the seat is still connected somewhere else, that older connection is told so and dropped.
 - **Start:** only the lobby host can start, before the game has started. Empty seats become bots, named Bot 1, Bot 2 and so on, in seat order.
 - **One lobby per connection:** a connection that is in a lobby has to leave before it can create or join another.
-- **Closing:** a lobby closes 60 seconds after its last person disconnects or leaves. A lobby whose game is over closes as soon as nobody is connected.
+- **Closing:** a lobby closes at once when everyone in it has left, and when its game is over and nobody is connected. Otherwise it closes 60 seconds after its last person disconnects, unless someone comes back first.
 - **Limits:** at most 200 open lobbies on a server.
 
 ---

@@ -39,14 +39,14 @@ Taken from TFT largely unchanged:
 - Shop of 5 units each round; reroll for gold.
 - Buy XP to level up; level sets how many units can be on the board.
 - Interest on saved gold; bonus gold for win and loss streaks.
-- Mix of PvE and PvP rounds; losing a PvP round costs player HP.
+- Mix of PvE and PvP rounds; losing a round costs player HP.
 - Last player standing wins.
 
 ### LOTR flavour on top
 
 | System | LOTR name | Notes |
 |---|---|---|
-| PvE rounds | — | Wargs, Moria goblins, Cave Troll; the Balrog as a late boss. Drop item components. |
+| PvE rounds | — | Moria goblins and goblin archers, Wargs, the Cave Troll, the Watcher in the Water and the Mûmak; the Balrog as a late boss. Drop item components. |
 | Shared draft carousel | Council of Elrond | Lowest-HP player picks first. |
 | Augment picks | Gifts of Lothlórien | Offered at set stages. |
 | Special items | Rings of Power | The Three, the Seven and the Nine, from the Council of Elrond, with the One Ring above them. |
@@ -100,7 +100,7 @@ Every class has members from both sides.
 
 | Class | Units | Breakpoints | Effect |
 |---|---|---|---|
-| Guardian | 9 | 2/4/6 | Guardians start combat with a 200 / 400 / 700 shield for 8 seconds |
+| Guardian | 9 | 2/4/6 | At combat start, Guardians gain a 200 / 400 / 700 shield for 8 seconds |
 | Archer | 6 | 2/4/6 | Archers gain +3% / +6% / +10% Attack Speed per attack, up to 15 stacks |
 | Rider | 6 | 2/4/6 | **The flank charge:** 2 seconds into the fight, each Rider charges the farthest enemy within 3 hexes of it, dealing 100 / 220 / 400 bonus physical damage on arrival, and makes it its target |
 | Burglar | 6 | 2/4/6 | Burglars leap to the enemy backline at combat start, target the farthest enemy, and gain +20% / +45% / +75% Crit Damage |
@@ -243,7 +243,7 @@ Each unit names its own template, in the unit tables above. Values are for a 1�
 - **Melee and ranged templates:** Tank, Bruiser, Fighter and Skirmisher are melee templates, whose units strike with blows whatever their Range; Archer, Caster and Support are ranged templates, whose units fire projectiles.
 - **Range** is the template's unless the unit sets its own, from 1 to 4: Pippin's stones and Radagast have Range 3, as the Supports do, and Éomer's spear, Treebeard's long arms and Sauron's mace Range 2, so they strike with blows from 2 hexes (long melee, section 7, Attacks).
 - Each cost step above 1 adds +15% Health and Attack Damage and +5 Armor and Magic Resist.
-- Each unit can be adjusted by up to ±10% for character (e.g. a tankier Gimli, a faster Legolas).
+- Each unit can be adjusted by up to ±10% for character. No unit uses an adjustment yet.
 - Star multipliers from section 7 apply on top.
 
 ---
@@ -414,7 +414,7 @@ All numbers are *(placeholder)*.
 
 ### Gold
 
-- **Base income:** 3 gold in each of rounds 1-1 to 1-3, 4 gold at 2-1, then 5 gold every round.
+- **Base income:** 3 gold in each of rounds 1-1 to 1-3, 4 gold at 2-1, then 5 gold every PvP and PvE round. Council rounds pay nothing.
 - **Interest:** +1 gold for every 10 gold held, up to +5 at 50 gold.
 - **Streaks** (win or loss):
 
@@ -429,7 +429,7 @@ All numbers are *(placeholder)*.
 
 ### Shop
 
-- 5 units per shop. It refreshes for free each round and can be locked to carry over to the next round.
+- 5 units per shop. It refreshes for free each PvP and PvE round and can be locked to carry over to the next round.
 - A reroll costs 2 gold.
 - Buying a third copy merges it immediately, even if the bench is full.
 - A unit gained with no room on the bench, from the Council of Elrond or a Gift, waits for room instead of being lost: it goes to the bench as soon as a bench slot frees up, or merges as soon as the player owns two copies. Units waiting for room don't fight and can't be moved or sold.
@@ -438,7 +438,7 @@ All numbers are *(placeholder)*.
 
 ### Levels
 
-- Buy 4 XP for 4 gold. From stage 2 on, gain 2 XP every round.
+- Buy 4 XP for 4 gold, from level 3 on. From stage 2 on, gain 2 XP every PvP and PvE round; Council rounds give none.
 - Start at level 1; reach level 2 at round 1-1 and level 3 at round 2-1 automatically.
 - Level is the number of units allowed on the board. Maximum level is 9.
 
@@ -505,7 +505,7 @@ Gifts are augments: lasting bonuses each player picks for themselves. All number
 - An offer holds at most one crest. A player never gets a Gift they already have.
 - If planning ends before a player picks, they get one of their three at random.
 - Gifts last the rest of the game. Planning lasts longer in rounds with an offer.
-- **Your units** means the units on your board when a fight starts, not summons. **Front row** and **back row** are the rows they start in.
+- **Your units** means the units on your board when a fight starts, not summons, unless the Gift names them. **Front row** and **back row** are the rows they start in.
 - A **crest** counts one more unit towards a trait, as long as at least one unit on your board has it.
 
 **Silver (2-1)**
@@ -515,13 +515,13 @@ Gifts are augments: lasting bonuses each player picks for themselves. All number
 | Bilbo's Purse | Gain 12 gold |
 | Second Breakfast | Your first reroll each round is free |
 | Pocketses | Gain 2 random item components |
-| The Road Goes Ever On | Gain 2 more XP every round |
+| The Road Goes Ever On | Gain 2 more XP every PvP and PvE round |
 | Beorn's Honey | Your units gain +120 Health |
 | Swift as the Wind | Your units gain +10% Attack Speed |
 | Shield Wall | Your front-row units gain +20 Armor and Magic Resist |
 | High Ground | Your back-row units gain +15% Attack Damage |
 | Lore of the Wise | Your units gain +15 Ability Power |
-| Gandalf's Fireworks | Your units start combat with 15 more mana |
+| Gandalf's Fireworks | Your units start each fight with 15 more mana |
 
 **Gold (3-2)**
 
@@ -532,7 +532,7 @@ Gifts are augments: lasting bonuses each player picks for themselves. All number
 | Elven-smiths | Gain a random combined item |
 | Muster of Rohan | Gain two random 3-cost units |
 | Hands of the King | Your units regenerate 1% of max Health every second |
-| The Last Alliance | Your units deal 8% more damage |
+| The Last Alliance | Your units and your summons deal 8% more damage |
 | Light of Valinor | At combat start, your units gain a 200 shield for 8 seconds |
 | Guard of the Citadel | Crest: Guardian |
 | Quiver of Lórien | Crest: Archer |
@@ -548,10 +548,10 @@ Gifts are augments: lasting bonuses each player picks for themselves. All number
 | The Arkenstone | Gain 40 gold |
 | Celebrimbor's Forge | Gain 2 random combined items |
 | Mirror of Galadriel | Your shop rolls with the odds of one level higher |
-| The Fellowship | Your units deal 4% more damage for each different origin among them |
+| The Fellowship | Your units and your summons deal 4% more damage for each different origin among your units |
 | Horn of Helm Hammerhand | At combat start, all enemies are stunned for 1.5 seconds |
 | March of the Ents | Your units gain +300 Health and +30 Armor and Magic Resist |
-| Wisdom of the Istari | Your units gain +30 Ability Power and start combat with 20 more mana |
+| Wisdom of the Istari | Your units gain +30 Ability Power and start each fight with 20 more mana |
 | Return of the King | Gain a random 5-cost unit |
 | Shire Folk | Crest: Hobbit |
 | Elven Kinship | Crest: Elf |
@@ -570,7 +570,7 @@ One per lobby. Its power grows the longer it is worn, but so do its drawbacks. A
 - **Bearer:** the holder gives the Ring to one of their units during planning and can move it to another. It doesn't use an item slot. If the Ring has no bearer when a fight starts, it equips itself on a random unit on the board.
 - **Base power:** the bearer is invisible (cannot be targeted) for the first 3 seconds of each fight.
 - **The Nazgûl's prey:** against a board with the Nazgûl trait active, the bearer is the Nazgûl's first prey (section 4, Hunters of the Ring): they go for it, see through its invisibility, and deal it double the trait's damage. Against other boards it is as above.
-- **Corruption** rises by 1 at the start of each round the Ring has a bearer. Hobbit bearers gain it only every other round. Each point gives the bearer +10% damage, and the drawbacks stack:
+- **Corruption** rises by 1 at the start of each PvP and PvE round the Ring has a bearer; Council rounds don't count. Hobbit bearers gain it only every other round. Each point gives the bearer +10% damage, and the drawbacks stack:
 
   | Corruption | Tier | Damage | Drawback added |
   |---|---|---|---|
@@ -610,27 +610,28 @@ An item family with the One Ring at the top. All numbers are *(placeholder)*.
 
 ### PvE rounds
 
-| Round | Enemy |
+| Round | Enemies |
 |---|---|
-| Stage 1 | Moria goblins |
+| 1-1 | Moria goblins |
+| 1-2, 1-3 | Moria goblins and goblin archers (goblins with bows) |
 | 2-7 | Wargs |
-| 3-7 | Cave Troll |
-| 4-7 | Watcher in the Water |
-| 5-7 | Mûmak |
-| 6-7 onwards | The Balrog, stronger each time |
+| 3-7 | Cave Troll, with Moria goblins and goblin archers |
+| 4-7 | Watcher in the Water, with Wargs |
+| 5-7 | Mûmak, with goblin archers |
+| 6-7 onwards | The Balrog, stronger each time, with Moria goblins |
 
-PvE rounds drop item components and gold, and 4-7 a Smith's Tongs too (section 6).
+Every PvE round drops item components. All but 1-1, 1-2 and 3-7 drop gold too, and 4-7 a Smith's Tongs (section 6). How many of each, and how many enemies, are placeholders ([`game-spec.md`](game-spec.md) section 9.7).
 
 ### Player HP and damage
 
 - Every player starts with 100 HP. At 0 HP a player is eliminated; the last player standing wins.
 - Damage for losing a fight = stage damage + the winner's surviving units.
 
-  | Stage | 2 | 3 | 4 | 5 | 6 | 7+ |
-  |---|---|---|---|---|---|---|
-  | Stage damage | 2 | 5 | 8 | 10 | 12 | 17 |
+  | Stage | 1 | 2 | 3 | 4 | 5 | 6 | 7+ |
+  |---|---|---|---|---|---|---|---|
+  | Stage damage | 0 | 2 | 5 | 8 | 10 | 12 | 17 |
 
-  Each surviving enemy unit adds 1 damage at 1★, 2 at 2★ and 3 at 3★.
+  Each surviving enemy unit adds 1 damage at 1★, 2 at 2★ and 3 at 3★. This holds for PvE fights too: each surviving monster counts as a 1★ unit, so a lost PvE round costs HP even in stage 1.
 - On a timeout, both players take damage as if they had lost.
 
 ### Matchmaking

@@ -61,6 +61,7 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Waiting units | Units a player gained with no room on the bench. They wait, oldest first, for a free slot or a merge, and don't fight. | `game-spec.md` 7.2 |
 | Gain (a unit) | To receive a 1★ unit by buying it, from the starting kit, a Council or a Gift: it merges, goes on the bench, or waits. | `game-spec.md` 7.2 |
 | Merge | Three copies of a unit at the same star level becoming one copy a star higher. | `game-spec.md` 7.3 |
+| Waiting merge | A merge held back during the fight phase, because a copy is on the board, and made when the fight phase ends. | `design.md` 8; `game-spec.md` 7.3 |
 | Star level | 1★, 2★ or 3★. | `design.md` 7 |
 | Level (player) | A player's level, from 1 to 9: the number of units they may have on the board, and the shop odds they roll with. See section 11. | `design.md` 8 |
 | XP | Experience points towards the next level. | `game-spec.md` 8.3 |
@@ -144,6 +145,7 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | On hit | Effects triggered by a basic attack hitting, such as the Oakenshield's. | `sim-spec.md` 9 |
 | Damage type | Physical (reduced by Armor), magic (reduced by Magic Resist) or true (not reduced). | `design.md` 7; `sim-spec.md` 9.1 |
 | Damage kind | Where damage came from: `attack`, `ability`, `trait` or `item`. | `sim-spec.md` 14 |
+| Item damage | Damage an item deals by itself, such as the Oakenshield's and the Dragon-helm's, of kind `item`. It can't crit or be dodged. | `sim-spec.md` 12.4 |
 | Damage pipeline | The fixed sequence every damage goes through: raw, amplified, reduced, final. | `sim-spec.md` 9.1 |
 | Damage amp | A percent increase to damage dealt. Amps add together. | `sim-spec.md` 9.1 |
 | Damage reduction | A percent decrease to damage taken, applied after resists. Reductions add together, up to 100%. See *reduction* in section 11. | `sim-spec.md` 9.1 |
@@ -263,7 +265,7 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Holder (One Ring) | The player who has the One Ring. See section 11. | `game-spec.md` 9.11 |
 | Bearer | The unit that wears the One Ring, or a Ring of Power. | `design.md` 9; `sim-spec.md` 12.6, 12.7 |
 | Ring state | Where the One Ring is: waiting for a Council, offered in one, held by a player, or destroyed. | `game-spec.md` 9.11 |
-| Corruption | The One Ring's counter, rising in the rounds it has a bearer, every other round for a Hobbit bearer. It belongs to the Ring, not the unit. | `design.md` 9; `game-spec.md` 9.11 |
+| Corruption | The One Ring's counter, rising in the PvP and PvE rounds it has a bearer, every other such round for a Hobbit bearer. It belongs to the Ring, not the unit. | `design.md` 9; `game-spec.md` 9.11 |
 | Corruption tier | One of the bands of Corruption: Boon, Burden, Grip, Betrayal and Consumed. | `design.md` 9 |
 | Drawback level | The Corruption the drawbacks act at: the Corruption, or 2 lower with Sam next to the bearer. See *level* in section 11. | `sim-spec.md` 12.6 |
 | Equip itself | A held Ring with no bearer going to a random unit on the holder's board before the fights. | `game-spec.md` 9.11 |
@@ -284,17 +286,26 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Seat | One of a lobby's or game's player positions, numbered from 0. A person or a bot plays it. | `server-spec.md` 5.2 |
 | Match runner, match | What runs one game on the game server: its steps, timers, bots and Ready votes (`Match`). | `server-spec.md` 5 |
 | Match step | What the match is in: `council`, `planning`, `fight` or `over`. See *step* in section 11. | `server-spec.md` 5.1 |
+| Fight step | The match step `fight`: the game is in its fight phase while people watch the round's fights, until its time runs out or every connected person still in the game has finished watching. | `server-spec.md` 5.1, 5.3 |
 | Ready (vote) | A person's vote to end the current match step early. See section 11. | `server-spec.md` 5.1 |
 | View | What one seat is sent of the game, without the hidden information. | `server-spec.md` 6 |
 | Game version | The game's version, such as 0.2.0: the root `package.json`'s, shown on the menu, raised when a version is released and listed in `CHANGELOG.md`. | `server-spec.md` 10 |
 | Protocol version | The version of what a client and the server must agree on to play online, a whole number separate from the game version (`PROTOCOL_VERSION`), shown beside it on the menu and listed in `PROTOCOL-CHANGELOG.md`. | `server-spec.md` 8 |
 | Arena (client) | The scenery round the board in the viewer, one of eight the person picks, such as the ruins. It never changes a fight. See section 11. | `viewer-spec.md` 3 |
 | Model | A unit's 3D model for its star level, or a monster's or summon's, which is always its 1★ model. | `viewer-spec.md` 4 |
+| Gear model | A unit's 2★ model (`<id>-2.glb`): its 1★ model with one piece of gear added, with the same rig and clips. | `viewer-spec.md` 4 |
+| Book model | A unit's 3★ model (`<id>-3.glb`): the unit at its height in the books, in a moment from them. | `viewer-spec.md` 4 |
 | Compact layout | The play page's layout for pages at most 500 CSS pixels tall, phones in landscape: the top bar, the edges' columns and a slim bottom strip with the shop in a drawer. | `game-spec.md` 12 |
 | Supported phone | One of the phones the play page must fit and play on, listed with their sizes and how to check them: the best-selling phones of the last two years and the older ones still among the most used. | `game-spec.md` 12 |
 | Touch device | A device whose main pointer can't hover and is coarse, such as a phone or a tablet without a trackpad: the play page hides its keys, offers Full screen and starts the 30 fps cap on. A laptop with a touch screen isn't one. | `game-spec.md` 12 |
+| Unit card | A unit's own card: its tooltip, the same card in the shop and the Council, for a unit on a board or bench, and in a fight. See section 11. | `viewer-spec.md` 4 |
+| Trait tracker | The play page's list of the traits on the board on screen, as fights count them, each with its count towards its next breakpoint. | `game-spec.md` 12 |
+| Players list | The play page's list of every player in standings order, with their HP, streak and level; a player's row opens their board. | `game-spec.md` 12 |
 | Pawn | A placeholder shape drawn for a unit, monster or summon whose model is missing or still loading. | `viewer-spec.md` 4 |
 | Display time | How far a fight's playback has got, in ticks: the last tick processed plus the share of the next one. | `viewer-spec.md` 5 |
+| Telegraph | The hexes an enemy ability has locked, lit in the ability's colour through its wind-up and flashing as each lands. | `viewer-spec.md` 5 |
+| Big moment | An ability landing on 3 or more enemies at once, or one with a long wind-up landing on at least one: it shakes the camera and brings a hit-stop. | `viewer-spec.md` 5 |
+| Hit-stop | A brief hold of some units' clips, which then catch up, for a big moment or a star-up. Nothing else stops, and the fight's clock runs on. | `viewer-spec.md` 4, 5 |
 | Afterglow | The 30 ticks display time runs on after a fight's end, at no more than normal speed, so its effects finish. | `viewer-spec.md` 5 |
 | Pose time | The time units' clips follow: display time until the afterglow ends, then running on while the finished fight stays on screen, so a victory plays out. | `viewer-spec.md` 5 |
 | Star-up | What the client plays when a merge takes a unit up a star level: the spent copies' shards gathering into the kept copy, and at 3★ a gold shell that cracks off, before its new model shows. | `viewer-spec.md` 4 |
@@ -330,6 +341,7 @@ Each of these words has more than one meaning, so the docs always say it as the 
 | **ready** | A unit is **ready** when it can act again after a cast or dash (`readyTick`). An attack's **cooldown is up**. A person's **Ready vote** is capitalised. |
 | **host** | The **lobby host** is a person. **`Host`**, in code format, is the interface for time and randomness. |
 | **unit, id** | A **unit id** names a unit's definition, such as `gimli`. An **owned unit** is one a player has, with its own numeric id. A unit in a fight has a **fight id**. Where it matters, say whether summons and monsters count. |
+| **unit card** | A **unit card** is a unit's own card, its tooltip. The tiles in the shop's slots are **the shop's unit cards**, or **shop cards**. |
 | **fight, combat** | **Fight** in prose. *Combat* only in code names and the phrase *combat start*. |
 
 These stay as they are, since the context always tells them apart: **copy** (a unit a player owns at any star level, or a unit's worth of the pool, so a 2★ unit is 3 copies), **lock** (the shop lock, or an ability step fixing what it will reach at the cast), **roll** (a shop roll, or a roll against a chance), **draw** (a fight's outcome, or a random draw), **Health** and **HP** (a unit's and a player's), and **invisible** (only the One Ring's untargetability) and **untargetable** (everything else).

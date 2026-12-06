@@ -83,6 +83,7 @@ packages/sim/src/
     items.ts        item components and combined items
     gifts.ts        Gifts of Lothlórien
     ring.ts         the One Ring
+    bots.ts         how bots play: thresholds and targets that tune the bots, not the game (section 11)
   game/
     game.ts         createGame, actions, advancing rounds
     rules.ts        whether a player may take an action now, and why not
@@ -91,12 +92,14 @@ packages/sim/src/
     places.ts       bench slots and board places, and finding units by place or id
     matchmaking.ts  pairing players and ghosts
     council.ts      Council of Elrond options and pick order
+    schedule.ts     the round schedule, player damage and Council costs by stage
+    gifts.ts        Gift offers and the lasting bonuses of Gifts
     ring.ts         the One Ring's state: offered, held, borne, corrupted, stolen, destroyed
     ring-supply.ts  the Rings of Power not in anyone's hands
   bots/
     bot.ts          a bot that plays one seat
     autopilot.ts    bots driving a game: Council picks, planning in a rotating order, whole games
-  test/
+packages/sim/test/
 packages/sim/scripts/
   balance.ts        runs many bot games and prints statistics
   versus.ts         plays bots with two sets of numbers head to head
@@ -504,10 +507,10 @@ function createGame(config: GameConfig): Game;   // throws on an invalid config
 - A bot plays one seat through `act`, like a person. It has its own seeded generator, so a game with the same seed and the same bots plays out the same way.
 - **Planning:**
   - **Economy:** keep gold above a floor that rises by stage (about 10, 20, 30, 50 from stage 2), and spend what is above it.
-  - **Levels:** buy XP towards a target level for the stage (about 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 4-1, 8 at 5-1).
+  - **Levels:** buy XP towards a target level for the stage (about 4 at 2-1, 5 at 2-5, 6 at 3-2, 7 at 4-1, 8 at 5-1, 9 at 6-1).
   - **Buying:** prefer units that complete a pair or a merge, then units of the bot's two focus traits, then higher costs.
   - **Rolling:** at the target level from stage 4, or when below 40 HP, reroll with the gold above a lower floor.
-  - **Selling:** when the bench is full, sell the least useful unit that isn't part of a pair.
+  - **Selling:** keep about 2 bench slots free, selling the least useful bench unit that isn't part of a pair. To buy a unit it wants with a full bench, sell a bench unit it wants less.
   - **Board:** the strongest units up to the level, by cost and star, placed by stat template and Range (`design.md` section 5): Tanks and Bruisers at the front, Fighters and Skirmishers behind them, units with Range 3 or 4 at the back. A Captain stands in the file it should lead (`design.md` section 4): a melee Captain in front of the bot's attacker (Items below), a ranged Captain behind its front line. Each Captain, strongest first, moves along its row to the column whose file holds the most of those it should lead, the strongest attacker other than itself for a melee Captain and the front row for a ranged one, then the most other allies, not counting allies already in an earlier Captain's file, since Captains don't stack; a unit in that column takes its old place.
   - **Guarding the prey:** while another living player's board has the Nazgûl trait active, the bot keeps the unit that would be the prey (`preyOf`, `sim-spec.md` section 14) out of its front row, behind a frontliner, where it can, unless the prey is on the Tank or Bruiser template, which holds the front itself (`BOT.preyHoldsFront`). It checks once it has given out its items and the One Ring, as they decide the prey: a prey in the front row swaps places with a melee unit in the row behind, which holds the front in its stead, or else moves to a free place there, as long as a frontliner stands next to it afterwards.
 - **Focus traits:** chosen at the start of each stage from stage 2 on (`BOT.focusFromStage`), from the units the bot owns, with a seeded preference so bots in one lobby play different comps. Dwarf is worth more to a bot the earlier in the game it can start it, for the forge of Erebor's heat, and heat already in the forge argues for keeping it: each Dwarf the bot owns counts for more than other units in stages 2 and 3, and each heat in its forge adds to the trait's score.

@@ -79,11 +79,14 @@ packages/sim/
       templates.ts    stat templates
       traits.ts       trait definitions and numbers
       units.ts        unit definitions and abilities
+      monsters.ts     PvE monsters and their abilities (section 7.6)
       items.ts        item components, combined items and their numbers
       gifts.ts        Gifts of Lothlórien and their numbers
       ring.ts         the One Ring's numbers
     combat/
       combat.ts       createCombat / step / result
+      order.ts        action slots and which team goes first each tick (section 6.3)
+      time.ts         ticks from seconds, overtime's start and the last tick (section 6.1)
       fighters.ts     units as they start a fight: stats with static bonuses, origins, item effects
       modifiers.ts    damage amps and reductions, crit immunity, auras and the Ring's grip
       stats.ts        stat derivation and modifiers
@@ -423,6 +426,7 @@ final      = Math.round(reduced × (1 − target's damage reductions)), at least
   - Hunters of the Ring, for a Nazgûl source against its team's prey (section 12.3)
   - Black Arrow, against a target with more max Health than the source
   - The Last Alliance and The Fellowship, for the source's team
+  - the Ring of the Nine, on its bearer, per point of the One Ring's Corruption (section 12.7)
 - **Overtime** = 1 + 0.1 × floor((tick − 900) / 30) during overtime, otherwise 1 (section 6.1).
 - **Target's damage reductions** add together, up to 100%: the Witch-king's passive (50% against Gondor and Rohan sources other than Éowyn) and the Mithril Shirt.
 - **Shields** absorb `final` first, earliest-expiring shield first, then the oldest. The rest comes off Health.
