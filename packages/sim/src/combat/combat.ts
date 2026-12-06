@@ -5,33 +5,14 @@ import type { GiftId } from '../data/gifts.js';
 import type { ItemEffect } from '../data/items.js';
 import { RING } from '../data/ring.js';
 import type { TraitId } from '../data/traits.js';
-import {
-  type AbilityDef,
-  type AbilityStep,
-  type Delivery,
-  type BuffStat,
-  type DamageType,
-  type Effect,
-  type Selector,
-  type SummonId,
-} from '../data/units.js';
+import type { AbilityDef, AbilityStep, BuffStat, DamageType, Effect, Selector, SummonId } from '../data/units.js';
 import { boardIndex, compareHexes, distance, hexEquals, isOnBoard, knockbackPath, neighbours, type Hex } from '../hex.js';
 import { createRng, type Rng } from '../rng.js';
 import type { Team } from '../types.js';
-import {
-  bestClusterHex,
-  dashHex,
-  isHexSelector,
-  lineDashHex,
-  nearestFreeHex,
-  select,
-  selectsAllies,
-  standingOn,
-  summonHex,
-  type Selection,
-} from './abilities.js';
+import { dashHex, isHexSelector, select, standingOn, summonHex, type Selection } from './abilities.js';
+import { lockStep, type CastContext } from './cast.js';
 import { finalDamage, manaFromDamage, overtimePct, rollAttack } from './damage.js';
-import type { AimDelivery, CombatEvent, DamageEvent, DisplaceEvent, Outcome, ShrugEvent, StatusEvent } from './events.js';
+import type { CombatEvent, DamageEvent, DisplaceEvent, Outcome, ShrugEvent, StatusEvent } from './events.js';
 import {
   createSummon,
   createUnit,
@@ -53,8 +34,6 @@ import { MOVE_TICKS, planMove } from './movement.js';
 import { actionOrder, firstTeam, startingSlots } from './order.js';
 import {
   DASH_RECOVERY_TICKS,
-  HIT_GAP_TICKS,
-  LOB_TICKS,
   MELEE_HIT_TICKS,
   RECOVERY_TICKS,
   dashTicks,
@@ -62,10 +41,7 @@ import {
   type CastPlan,
   type Claim,
   type Landing,
-  type LandingGroup,
-  type LockedStep,
   type QueueEntry,
-  type Shot,
   type WindUp,
 } from './queue.js';
 import { abilityValue, combineModifiers, eyeStats, finalStats, gruntStats, type BaseStats } from './stats.js';
@@ -98,7 +74,7 @@ type KillBuff = NonNullable<Extract<Effect, { kind: 'damage' }>['killBuff']>;
  * The fight itself. Code outside the package uses it through `createCombat`; abilities and traits
  * use the methods that aren't part of `Combat`, and so do tests.
  */
-export class Fight implements Combat {
+export class Fight implements Combat, CastContext {
   tick = 0;
   readonly events: CombatEvent[] = [];
   private readonly units: Unit[] = [];
@@ -117,7 +93,7 @@ export class Fight implements Combat {
   /** Each unit's latest cast, while it may still be in its wind-up (section 10.6, Interrupts). */
   private readonly windUps = new Map<Unit, WindUp>();
   /** The hexes casts' swaps and throws have claimed until their release (section 10.4). */
-  private claims: Claim[] = [];
+  claims: Claim[] = [];
   private outcome: Outcome | null = null;
   /** Orc grunts get stronger each stage. */
   private readonly stage: number;
@@ -797,7 +773,7 @@ export class Fight implements Combat {
       if ('delaySeconds' in step) {
         delayed.push({ kind: 'delayed', dueTick: release + toTicks(step.delaySeconds), caster: unit, steps: step.steps });
       } else {
-        this.lockStep(unit, ability.delivery, step, index, plan);
+        lockStep(this, unit, ability.delivery, step, index, plan);
       }
     });
     const readyTick = plan.partEnd + RECOVERY_TICKS;
@@ -835,217 +811,6 @@ export class Fight implements Combat {
     unit.castingUntil = this.tick;
   }
 
-  /**
-   * One step of a cast (section 10.6): selects and locks what it reaches, works out when it lands
-   * on each locked unit or hex by its delivery, and adds its landings and aim to the plan.
-   */
-  private lockStep(unit: Unit, abilityDelivery: Delivery, step: Extract<AbilityStep, { select: Selector }>, index: number, plan: CastPlan): void {
-    const { release } = plan;
-    const swaps = step.effects.some((e) => e.kind === 'swap');
-    const selection = this.selectFor(unit, step.select, {
-      origin: plan.origin,
-      throwLanding: plan.throwLanding,
-      // For a swap, an ally whose hex another cast's swap has claimed or holds isn't a candidate, and
-      // a caster whose own hex one has has none, so two swaps never send two units to one hex.
-      ...(swaps
-        ? {
-            allies: this.swapClaimedByOther(unit, unit.hex)
-              ? []
-              : this.living(unit.team).filter((ally) => !this.swapClaimedByOther(unit, ally.hex)),
-          }
-        : {}),
-    });
-    const byHex = isHexSelector(step.select);
-    const charge = step.effects.some((e) => e.kind === 'dashThroughLine');
-    const locked: LockedStep = {
-      selector: step.select,
-      enemy: !selectsAllies(step.select),
-      reached: [],
-      stopped: new Set(),
-      // A charge's knockback pushes away from where its line starts, the caster's hex at the cast.
-      pushFrom: charge ? plan.origin : null,
-    };
-    const hits = step.effects.reduce((n, e) => (e.kind === 'damage' ? Math.max(n, e.hits ?? 1) : n), 1);
-    const gap = (hit: number) => hit * HIT_GAP_TICKS;
-    const isDash = (e: Effect) => e.kind === 'dashAdjacentTo' || e.kind === 'dashThroughLine';
-    // The other effects land with the first hit; later hits are the damage and its heal (Multi-hit).
-    const firstHit = step.effects.filter((e) => !isDash(e));
-    const laterHits = step.effects.filter((e) => e.kind === 'damage' || e.kind === 'healFromDamage');
-
-    /** The step's landings, in the order they were added; those on one tick and hit with the same effects land together. */
-    const groups = new Map<string, LandingGroup>();
-    const add = (tick: number, hit: number, shot: Shot | null, target: Unit | Hex, effects: readonly Effect[], part = 0) => {
-      const key = `${tick}/${hit}/${part}`;
-      let group = groups.get(key);
-      if (group === undefined) {
-        group = { tick, hit, shot, effects, units: [], hexes: [] };
-        groups.set(key, group);
-      }
-      if ('id' in target) group.units.push(target);
-      else group.hexes.push(target);
-    };
-    /** When the step first reaches each locked unit or hex, for its aim. */
-    const firstLand = new Map<Unit | Hex, number>();
-    /** Lands every hit on each locked unit or hex, the first on the tick `firstTick` gives, called once each in order. */
-    const landAll = (firstTick: (target: Unit | Hex) => number, shots: readonly Shot[] = []) => {
-      for (const target of byHex ? selection.hexes : selection.units) {
-        const tick = firstTick(target);
-        firstLand.set(target, tick);
-        for (let hit = 0; hit < hits; hit++) add(tick + gap(hit), hit, shots[hit] ?? null, target, hit === 0 ? firstHit : laterHits);
-      }
-    };
-    const hexOf = (target: Unit | Hex): Hex => ('id' in target ? target.hex : target);
-
-    if (swaps) this.claimSwap(unit, plan, selection.units[0]);
-    let delivery: AimDelivery;
-    const dashAt = step.effects.findIndex((e) => e.kind === 'dashAdjacentTo');
-    const throws = step.effects.find((e) => e.kind === 'throw');
-    if (throws !== undefined) {
-      // The unit is lifted at the release and lands with the lob (section 10.6, Throws). Any other
-      // effects of the step land on it then.
-      delivery = 'throw';
-      const landTick = release + LOB_TICKS;
-      this.claimThrow(unit, plan, throws.near.radius, selection.units[0] ?? null, landTick);
-      for (const u of selection.units) firstLand.set(u, landTick);
-      if (step.effects.some((e) => e.kind !== 'throw')) landAll(() => landTick, this.loose(unit, plan, hits));
-    } else if (dashAt >= 0) {
-      // A dash to a unit, which becomes the caster's target at the cast (section 8). The effects
-      // after it, and the later steps, land when it arrives.
-      delivery = 'dash';
-      const target = selection.units[0];
-      let arriveTick = release;
-      if (target !== undefined) {
-        unit.target = target.id;
-        arriveTick = this.claimDash(unit, plan, dashHex(unit.team, plan.origin, target.hex, this.isFreeFor(unit)));
-      }
-      const before = step.effects.slice(0, dashAt).filter((e) => !isDash(e));
-      const after = step.effects.slice(dashAt + 1).filter((e) => !isDash(e));
-      for (const u of selection.units) {
-        firstLand.set(u, arriveTick);
-        if (before.length > 0) add(plan.strikeTick, 0, null, u, before, 1);
-        add(arriveTick, 0, null, u, after);
-        for (let hit = 1; hit < hits; hit++) add(arriveTick + gap(hit), hit, null, u, laterHits);
-      }
-      plan.strikeTick = arriveTick;
-      plan.partEnd = Math.max(plan.partEnd, arriveTick + gap(hits - 1));
-    } else if (charge) {
-      // A charge strikes each hex of its line as it reaches it, 5 ticks a hex from the release.
-      delivery = 'charge';
-      const from = plan.origin;
-      this.claimDash(unit, plan, lineDashHex(selection.hexes, this.isFreeFor(unit)));
-      const reach = (target: Unit | Hex) => release + dashTicks(distance(from, hexOf(target)));
-      landAll(reach);
-      for (const hex of selection.hexes) plan.partEnd = Math.max(plan.partEnd, reach(hex) + gap(hits - 1));
-    } else if (!locked.enemy || abilityDelivery === 'strike') {
-      // Steps on the caster and its allies always land as a strike.
-      delivery = 'strike';
-      const tick = plan.strikeTick;
-      landAll(() => tick);
-      plan.partEnd = Math.max(plan.partEnd, tick + gap(hits - 1));
-    } else if (abilityDelivery === 'lob') {
-      delivery = 'lob';
-      landAll(() => release + LOB_TICKS, this.loose(unit, plan, hits));
-    } else {
-      // Projectiles, timed by distances at the cast: to each unit, hop by hop along a bounce's
-      // chain, or to each hex of a line.
-      delivery = 'projectile';
-      const from = plan.origin;
-      const shots = this.loose(unit, plan, hits);
-      if (step.select.kind === 'bounce') {
-        let flown = 0;
-        let last = from;
-        landAll((target) => {
-          flown += distance(last, hexOf(target));
-          last = hexOf(target);
-          return release + flightTicks(flown);
-        }, shots);
-      } else {
-        landAll((target) => release + flightTicks(distance(from, hexOf(target))), shots);
-      }
-    }
-
-    for (const { tick, ...group } of groups.values()) {
-      plan.landings.push({ kind: 'landing', dueTick: tick, landing: { caster: unit, step: locked, ...group } });
-    }
-    plan.aims.push({
-      step: index,
-      select: step.select.kind,
-      side: locked.enemy ? 'enemy' : 'ally',
-      delivery,
-      units: byHex ? [] : selection.units.map((u) => ({ unit: u.id, landTick: firstLand.get(u)! })),
-      hexes: byHex ? selection.hexes.filter(isOnBoard).map((hex) => ({ hex, landTick: firstLand.get(hex)! })) : [],
-      hits,
-      hitGap: hits > 1 ? HIT_GAP_TICKS : 0,
-      centre: selection.centre,
-    });
-  }
-
-  /**
-   * Claims a cast's dash or charge destination, which the caster sets off for at the release
-   * (section 10.4); later steps measure from it. Returns when it arrives: the release if it stays put.
-   */
-  private claimDash(unit: Unit, plan: CastPlan, to: Hex | null): number {
-    if (to === null || hexEquals(to, unit.hex)) return plan.release;
-    const arriveTick = plan.release + dashTicks(distance(unit.hex, to));
-    unit.claim = to;
-    plan.dashes.push({ type: 'dash', tick: this.tick, unit: unit.id, from: unit.hex, to, departTick: plan.release, arriveTick, kind: 'ability' });
-    plan.goes.push({ kind: 'depart', dueTick: plan.release, unit, to });
-    plan.origin = to;
-    return arriveTick;
-  }
-
-  /**
-   * A swap's claims at the cast (section 10.6, Swaps): unless the ally is Large, the caster claims
-   * the hex the ally stands on and holds its own for the ally, and both set off at the release,
-   * arriving 5 ticks a hex later. The caster's part ends then.
-   */
-  private claimSwap(unit: Unit, plan: CastPlan, ally: Unit | undefined): void {
-    if (ally === undefined || ally === unit || ally.large) return;
-    const arriveTick = plan.release + dashTicks(distance(unit.hex, ally.hex));
-    // Each hex is free only to the unit going there, and to the one on it until it leaves (isFreeFor).
-    const claims: Claim[] = [
-      { hex: ally.hex, kind: 'swap', caster: unit, freeTo: [unit] },
-      { hex: unit.hex, kind: 'swap', caster: unit, freeTo: [ally] },
-    ];
-    this.claims.push(...claims);
-    plan.goes.push({ kind: 'swap', dueTick: plan.release, caster: unit, ally, to: ally.hex, back: unit.hex, arriveTick, claims });
-    plan.partEnd = Math.max(plan.partEnd, arriveTick);
-  }
-
-  /**
-   * Whether another cast's swap has claimed `hex` or holds it, so a swap can't take the ally on it, and
-   * a caster on it can't swap at all (section 10.3).
-   */
-  private swapClaimedByOther(caster: Unit, hex: Hex): boolean {
-    return this.claims.some((c) => c.kind === 'swap' && c.caster !== caster && c.caster.alive && hexEquals(c.hex, hex));
-  }
-
-  /**
-   * A throw's landing hex at the cast (section 10.4, Throw): the free hex nearest `bestClusterHex`,
-   * counted without the unit to be thrown, claimed unless there is no unit, it is Large or no hex is
-   * free (then the landing hex is the centre itself). Its lift goes into the queue at the release.
-   */
-  private claimThrow(unit: Unit, plan: CastPlan, radius: number, thrown: Unit | null, arriveTick: number): void {
-    const enemies = this.targetableEnemies(unit).filter((e) => e !== thrown);
-    const centre = bestClusterHex(unit.team, enemies, radius, this.ensureTarget(unit)?.hex ?? null);
-    const free = nearestFreeHex(unit.team, centre, this.isFreeFor(null));
-    const to = free ?? centre;
-    const claim: Claim | null = thrown !== null && !thrown.large && free !== null ? { hex: to, kind: 'throw', caster: unit, freeTo: [unit] } : null;
-    if (claim !== null) this.claims.push(claim);
-    plan.throwLanding = to;
-    plan.goes.push({ kind: 'lift', dueTick: plan.release, caster: unit, unit: thrown, to, claim, arriveTick });
-  }
-
-  /** A projectile or lob for each hit, loosed 3 ticks apart from the release while the caster lives (section 10.6). */
-  private loose(caster: Unit, plan: CastPlan, hits: number): Shot[] {
-    return Array.from({ length: hits }, (_, hit) => {
-      const shot: Shot = { loosed: false };
-      const dueTick = plan.release + hit * HIT_GAP_TICKS;
-      plan.goes.push({ kind: 'loose', dueTick, caster, shot });
-      plan.partEnd = Math.max(plan.partEnd, dueTick);
-      return shot;
-    });
-  }
 
   /**
    * A step lands (section 10.6): on its locked units that are still alive and, for enemies,
@@ -1165,7 +930,7 @@ export class Fight implements Combat {
    * `origin` (by default its hex), among `enemies` (by default those targetable to it) and `allies`
    * (by default its living allies). `throwLanding` is an earlier throw's landing hex in the cast.
    */
-  private selectFor(
+  selectFor(
     unit: Unit,
     selector: Selector,
     options: { origin?: Hex; enemies?: readonly Unit[]; allies?: readonly Unit[]; throwLanding?: Hex | null } = {},
@@ -1231,7 +996,7 @@ export class Fight implements Combat {
    * (section 10.4). With `mover`, its own hex and the claims made for it count as free, and a claimed
    * hex it stands on stays free to it until it leaves. Callers check that the hex is on the board.
    */
-  private isFreeFor(mover: Unit | null): (hex: Hex) => boolean {
+  isFreeFor(mover: Unit | null): (hex: Hex) => boolean {
     const taken = new Set<number>();
     for (const u of this.units) {
       if (!u.alive || u === mover) continue;
@@ -1411,7 +1176,7 @@ export class Fight implements Combat {
    * (section 8). A taunted unit's is its taunter, ahead of every other rule; the Eye's Nazgûl keeps
    * to the Ring's bearer while it lives (section 12.6).
    */
-  private ensureTarget(unit: Unit): Unit | null {
+  ensureTarget(unit: Unit): Unit | null {
     if (unit.taunter !== null) {
       const taunter = this.units[unit.taunter]!;
       if (this.targetableTo(unit, taunter)) {
@@ -1444,12 +1209,12 @@ export class Fight implements Combat {
     this.events.push({ type: 'move', tick: this.tick, unit: unit.id, from, to, arriveTick: unit.busyUntil });
   }
 
-  private living(team?: Team): Unit[] {
+  living(team?: Team): Unit[] {
     return this.units.filter((u) => u.alive && (team === undefined || u.team === team));
   }
 
   /** The living enemies targetable to a unit, in id order. */
-  private targetableEnemies(unit: Unit): Unit[] {
+  targetableEnemies(unit: Unit): Unit[] {
     return this.living(enemyOf(unit.team)).filter((u) => this.targetableTo(unit, u));
   }
 
