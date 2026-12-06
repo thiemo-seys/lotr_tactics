@@ -1,6 +1,6 @@
 // A whole game: rounds, fights, damage and placement (docs/game-spec.md sections 9 and 10).
 
-import { simulateCombat, type CombatInput, type CombatResult, type PlacedUnit } from '../combat/combat.js';
+import { simulateCombat, type CombatInput, type PlacedUnit } from '../combat/combat.js';
 import { teamTraitCounts } from '../combat/fighters.js';
 import { activeTrait, traitLevelsOf } from '../combat/traits.js';
 import { XP } from '../data/economy.js';
@@ -20,7 +20,10 @@ import { Pool } from './pool.js';
 import { Ring, type RingView } from './ring.js';
 import { RingSupply, type RingSupplyView } from './ring-supply.js';
 import { OK, checkAction, fail, type ActionResult } from './rules.js';
+import type { FightReport, RoundReport } from './reports.js';
 import { nextRound, playerDamage, pveRound, roundType } from './schedule.js';
+
+export type { FightReport, RoundGold, RoundReport } from './reports.js';
 
 export interface GameConfig {
   /** 32-bit integer. */
@@ -95,46 +98,6 @@ export interface GameState {
   readonly pool: PoolView;
 }
 
-export interface FightReport {
-  readonly kind: 'pvp' | 'ghost' | 'pve';
-  /** The seat of team A. */
-  readonly home: number;
-  /** The seat of team B, the ghost's owner, or null for PvE. */
-  readonly away: number | null;
-  /** Enough to replay the fight with `createCombat`. */
-  readonly input: CombatInput;
-  readonly result: CombatResult;
-}
-
-/** The gold a player earned from a round's fights, by where it came from (sections 8.2, 9.7 and 9.12). */
-export interface RoundGold {
-  readonly seat: number;
-  /** For a PvP or ghost win. */
-  readonly win: number;
-  /** For the win or loss streak. */
-  readonly streak: number;
-  /** A PvE round's loot. */
-  readonly loot: number;
-  /** The Seven's gold. */
-  readonly rings: number;
-}
-
-export interface RoundReport {
-  readonly stage: number;
-  readonly round: number;
-  readonly fights: readonly FightReport[];
-  /** Damage taken, in seat order, for players who took any. */
-  readonly damage: readonly { readonly seat: number; readonly amount: number }[];
-  /** The gold the fights earned, in seat order, for players who earned any; it is paid when the fight phase ends. */
-  readonly gold: readonly RoundGold[];
-  /** Seats eliminated this round, best place first. */
-  readonly eliminated: readonly number[];
-  /** The place each seat in `eliminated` finishes in, in the same order. */
-  readonly places: readonly number[];
-  /** The components the forge of Erebor made, in seat order, for players it made any; paid with the gold. */
-  readonly forged: readonly { readonly seat: number; readonly items: readonly ItemId[] }[];
-}
-
 export interface Game {
   readonly state: GameState;
   /** Applies a player's action. One that isn't allowed returns ok: false and changes nothing. */
@@ -151,6 +114,11 @@ export interface Game {
    */
   fight(): RoundReport;
   isOver(): boolean;
+  /**
+   * Gives a player gold, for a test start only (`docs/game-spec.md` section 12, Test starts): it is
+   * not an action, so no player can ask for it, and a game played normally never calls it.
+   */
+  grantGold(seat: number, gold: number): void;
 }
 
 /** Random stream numbers (section 4): the game's own, then one per player's shop and one per player's Gifts. */
@@ -195,6 +163,12 @@ class GameImpl implements Game, GameState {
 
   isOver(): boolean {
     return this.phase === 'over';
+  }
+
+  grantGold(seat: number, gold: number): void {
+    const player = this.players[seat];
+    if (player === undefined || !Number.isInteger(gold) || gold < 0) throw new Error(`Can't grant ${gold} gold to seat ${seat}.`);
+    player.gold += gold;
   }
 
   act(seat: number, action: Action): ActionResult {

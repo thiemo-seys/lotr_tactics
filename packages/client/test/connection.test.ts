@@ -1,6 +1,6 @@
 import { DEV_BUILD, PROTOCOL_VERSION, type ClientMessage, type MatchView, type ServerMessage } from '@lotr-tactics/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { SocketConnection, againstBots, linkSeed, savedSeat, takeUpdated } from '../src/connection.js';
+import { SocketConnection, againstBots, linkSeed, linkTestStart, savedSeat, takeUpdated } from '../src/connection.js';
 import { yourFight, yourTeam } from '../src/fights.js';
 import { ServerGame, fakeHost, flush } from './server-game.js';
 
@@ -249,6 +249,23 @@ describe('SocketConnection', () => {
       expect(savedSeat()).toBeNull();
     } finally {
       vi.useRealTimers();
+    }
+  });
+});
+
+describe('a test start from a link', () => {
+  const parse = (hash: string) => linkTestStart(new URLSearchParams(hash));
+
+  it('reads the round and the gold, each optional', () => {
+    expect(parse('bots&round=3-2&gold=50')).toEqual({ stage: 3, round: 2, gold: 50 });
+    expect(parse('bots&round=4-1')).toEqual({ stage: 4, round: 1, gold: 0 });
+    expect(parse('bots&gold=30')).toEqual({ stage: 1, round: 1, gold: 30 });
+    expect(againstBots('Ann', 7, { stage: 3, round: 2, gold: 50 })[0]).toEqual({ type: 'create', name: 'Ann', seed: 7, testStart: { stage: 3, round: 2, gold: 50 } });
+  });
+
+  it('is null without either, or when one is malformed', () => {
+    for (const hash of ['bots&seed=7', 'bots&round=3', 'bots&round=0-2', 'bots&round=3-2&gold=-5', 'bots&gold=lots', 'bots&gold=1.5', 'bots&gold=10000', 'bots&round=100-1']) {
+      expect(parse(hash)).toBeNull();
     }
   });
 });

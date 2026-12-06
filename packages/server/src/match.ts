@@ -19,6 +19,18 @@ export interface MatchOptions {
   readonly send: (seat: number, message: ServerMessage) => void;
   /** Where the match logs its start and its end. Nothing by default. */
   readonly log?: Logger;
+  /** Starts the game at a later round, for testing (section 5.4). */
+  readonly testStart?: TestStart;
+}
+
+/**
+ * A test start (`docs/game-spec.md` section 12, Test starts): the game is played with a bot in every
+ * seat, people's too, until the round `stage`-`round` begins, and then each person gets `gold` more.
+ */
+export interface TestStart {
+  readonly stage: number;
+  readonly round: number;
+  readonly gold: number;
 }
 
 /**
@@ -45,6 +57,8 @@ export interface MatchRecord {
   readonly seed: number;
   readonly people: readonly boolean[];
   readonly connected: readonly boolean[];
+  /** The match's test start, if it had one (section 5.4), which its start plays before the first step. */
+  readonly testStart?: TestStart;
   /** The inputs the match acted on, oldest first. Those it refused changed nothing and aren't kept. */
   readonly inputs: readonly MatchInput[];
   /** False once the match has had more inputs than it keeps (`MATCH.maxInputs`): it plays again only that far. */
@@ -106,6 +120,15 @@ export class Match {
         people: this.options.people.filter((person) => person).length,
         bots: this.options.people.filter((person) => !person).length,
       });
+      const test = this.options.testStart;
+      if (test !== undefined) {
+        const reached = () => {
+          const { stage, round, phase } = this.game.state;
+          return phase !== 'fight' && (stage > test.stage || (stage === test.stage && round >= test.round));
+        };
+        this.autopilot.playUntil(reached);
+        if (!this.game.isOver()) this.people.forEach((person, seat) => person && this.game.grantGold(seat, test.gold));
+      }
       this.enter();
       this.broadcast();
     });
@@ -131,6 +154,7 @@ export class Match {
       seed: this.options.seed,
       people: [...this.options.people],
       connected: this.options.people.map((person, seat) => person && this.options.connected[seat] === true),
+      ...(this.options.testStart === undefined ? {} : { testStart: this.options.testStart }),
       inputs: [...this.inputs],
       complete: this.complete,
     };

@@ -2,7 +2,7 @@
 // server, which runs every game, those against bots too. No Three.js and no DOM apart from
 // WebSocket and session storage.
 
-import { PROTOCOL_VERSION, type ClientMessage, type ServerMessage } from '@lotr-tactics/server';
+import { PROTOCOL_VERSION, type ClientMessage, type ServerMessage, type TestStart } from '@lotr-tactics/server';
 import { checkVersions, type Versions } from './handshake.js';
 
 export interface ConnectionEvents {
@@ -20,13 +20,30 @@ export interface Connection {
 
 /**
  * The menu's Play against bots: a lobby on the server with the person alone in it, started at once,
- * so bots take the other 7 seats. A seed chooses the game's, on a server that takes chosen seeds.
+ * so bots take the other 7 seats. A seed chooses the game's, and a test start starts it at a later
+ * round, on a server that takes chosen seeds.
  */
-export function againstBots(name: string, seed: number | null = null): ClientMessage[] {
+export function againstBots(name: string, seed: number | null = null, testStart: TestStart | null = null): ClientMessage[] {
   return [
-    seed === null ? { type: 'create', name } : { type: 'create', name, seed },
+    { type: 'create', name, ...(seed === null ? {} : { seed }), ...(testStart === null ? {} : { testStart }) },
     { type: 'start' },
   ];
+}
+
+/**
+ * A test start from a link (`docs/game-spec.md` section 12, Test starts), such as
+ * `play.html#bots&round=3-2&gold=50`: bots play every seat until round 3-2 begins, then the person
+ * gets 50 gold more. Null if the link asks for neither, or asks in a form the server wouldn't take.
+ */
+export function linkTestStart(hash: URLSearchParams): TestStart | null {
+  const round = hash.get('round');
+  const gold = hash.get('gold');
+  if (round === null && gold === null) return null;
+  const at = /^(\d{1,2})-(\d{1,2})$/.exec(round ?? '1-1');
+  if (at === null || (gold !== null && !/^\d{1,4}$/.test(gold))) return null;
+  const [stage, inStage] = [Number(at[1]), Number(at[2])];
+  if (stage < 1 || inStage < 1) return null;
+  return { stage, round: inStage, gold: gold === null ? 0 : Number(gold) };
 }
 
 /** A game seed from a link, such as the 7 of `play.html#bots&seed=7`, or null for none or one that can't be a seed. */

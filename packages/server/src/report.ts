@@ -131,7 +131,14 @@ export interface Replay {
 export function replayRecord(record: MatchRecord, count = record.inputs.length): Replay {
   checkRecord(record);
   const host = new ReplayHost();
-  const match = new Match({ seed: record.seed, people: record.people, connected: record.connected, host, send: () => {} });
+  const match = new Match({
+    seed: record.seed,
+    people: record.people,
+    connected: record.connected,
+    host,
+    send: () => {},
+    ...(record.testStart === undefined ? {} : { testStart: record.testStart }),
+  });
   const inputs = record.inputs.slice(0, count);
   for (let i = 0; i < inputs.length; i++) {
     const input = inputs[i]!;
@@ -153,6 +160,7 @@ function checkRecord(record: MatchRecord): void {
     Number.isInteger(record.seed) &&
     Array.isArray(record.people) &&
     Array.isArray(record.connected) &&
+    (record.testStart === undefined || [record.testStart.stage, record.testStart.round, record.testStart.gold].every(Number.isInteger)) &&
     Array.isArray(record.inputs) &&
     record.inputs.every((input) => typeof input === 'object' && input !== null && typeof input.kind === 'string' && typeof input.at === 'number');
   if (!ok) throw new Error('That is not a match record: it needs a seed, people, connected and inputs.');
