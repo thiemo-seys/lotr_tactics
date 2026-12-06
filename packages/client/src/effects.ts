@@ -10,14 +10,10 @@
 import {
   BOARD_COLS,
   GIFTS,
-  MONSTERS,
   TEAM_ROWS,
   TICKS_PER_SECOND,
-  UNITS,
   distance,
   fromPlacement,
-  type AbilityDef,
-  type AbilityStep,
   type BuffStat,
   type CastAim,
   type CastEvent,
@@ -30,10 +26,10 @@ import {
   type Hex,
   type InterruptEvent,
   type Team,
-  type UnitState,
 } from '@lotr-tactics/sim';
+import { abilityLook, abilityOf, damageTypeOf, isLarge, shotLook } from './ability-looks.js';
 import { BOARD_EXTENT, HEX_SPACING, hexToWorld, type Point } from './layout.js';
-import { ABILITY_LOOKS, EFFECTS, GIFT_FX, SHOT_LOOKS, type AbilityLook, type ShotLook } from './look.js';
+import { EFFECTS, GIFT_FX, type AbilityLook } from './look.js';
 import type { MutablePoint, Playback } from './playback.js';
 import type {
   AimLine,
@@ -79,6 +75,7 @@ import type {
 } from './effect-types.js';
 
 export type * from './effect-types.js';
+export { abilityLook, abilityOf, damageTypeOf, shotLook } from './ability-looks.js';
 
 const T = TICKS_PER_SECOND;
 
@@ -167,39 +164,6 @@ export function fizzleColour(colour: number): number {
   return channel(16) | channel(8) | channel(0);
 }
 
-/** The look of a unit's or monster's ability: from the table by its id, or its damage type's default. */
-export function abilityLook(fighterId: string, damageType: DamageType = 'physical'): AbilityLook {
-  return ABILITY_LOOKS[fighterId] ?? EFFECTS.abilityDefault[damageType];
-}
-
-/** How a unit's or monster's ranged basic attacks look: from the table by its id, or the default. */
-export function shotLook(unitId: string): ShotLook {
-  return SHOT_LOOKS[unitId] ?? EFFECTS.shot.default;
-}
-
-/** A unit's or monster's ability, if it has one. */
-export function abilityOf(unitId: UnitState['unitId']): AbilityDef | null {
-  if (unitId in UNITS) return UNITS[unitId as keyof typeof UNITS].ability;
-  if (unitId in MONSTERS) return MONSTERS[unitId as keyof typeof MONSTERS].ability ?? null;
-  return null;
-}
-
-/** The damage type of an ability's first damage, physical if it deals none. */
-export function damageTypeOf(ability: AbilityDef | null): DamageType {
-  const first = (steps: readonly AbilityStep[]): DamageType | null => {
-    for (const step of steps) {
-      if ('steps' in step) {
-        const type = first(step.steps);
-        if (type !== null) return type;
-        continue;
-      }
-      for (const effect of step.effects) if (effect.kind === 'damage') return effect.type;
-    }
-    return null;
-  };
-  return (ability === null ? null : first(ability.steps)) ?? 'physical';
-}
-
 /** A landing of a cast: the units its events reached on that tick, which decide its sparks and whether it is big. */
 interface Landing {
   readonly tick: number;
@@ -277,6 +241,8 @@ export class Effects {
   readonly shrugFlares: ShrugFlare[] = [];
   readonly knockDust: KnockDust[] = [];
   readonly thrown: Thrown[] = [];
+  /** Wind-ups of throws set to lift a unit, through which the thrower holds no boulder (`boulderHidden`). */
+  readonly emptyHands: (Timed & { readonly unit: number })[] = [];
   readonly slashes: Slash[] = [];
   readonly seals: Seal[] = [];
   /** How many of the fight's events have been read. */
@@ -336,6 +302,7 @@ export class Effects {
     this.shrugFlares,
     this.knockDust,
     this.thrown,
+    this.emptyHands,
     this.slashes,
     this.seals,
   ];
@@ -445,11 +412,16 @@ export class Effects {
   }
 
   /**
-   * Whether a caster's own boulder is hidden at `time` (section 5, Travel, Throw): for
-   * EFFECTS.throw.hideBoulder from the release of a throw that flew a unit, as its cast clip would
-   * show the boulder leaving its hand, until the hand tears up another.
+   * Whether a caster's own boulder is hidden at `time` (section 5, Travel, Throw): through the
+   * wind-up of a throw set to lift a unit, and for EFFECTS.throw.hideBoulder from the release of a
+   * throw that flew a unit, as its cast clip would show the boulder leaving its hand, until the hand
+   * tears up another.
    */
   boulderHidden(unit: number, time = this.playback.time): boolean {
+    for (let i = 0; i < this.emptyHands.length; i++) {
+      const h = this.emptyHands[i]!;
+      if (h.unit === unit && h.start <= time && time < h.end) return true;
+    }
     const hide = ticks(EFFECTS.throw.hideBoulder);
     for (let i = 0; i < this.thrown.length; i++) {
       const t = this.thrown[i]!;
@@ -1043,7 +1015,16 @@ export class Effects {
         const land = aim.hexes[0]!.landTick;
         const lob: Missile = { start: e.releaseTick, end: land, kind: look.projectile ?? 'fireball', colour: look.colour, from: e.unit, to: null, toX: centre.x, toZ: centre.z, lob: true };
         own(this.missiles, lob, e.releaseTick, land);
-        if (e.aims.some((a) => a.delivery === 'throw')) cast.boulder = lob;
+        const throwAim = e.aims.find((a) => a.delivery === 'throw');
+        if (throwAim !== undefined) cast.boulder = lob;
+        const lift = throwAim?.units[0];
+        if (lift !== undefined) {
+          // A target that can be lifted as the cast starts, not Large nor a Hobbit with a shrug left, is held in place of the boulder.
+          const target = playback.combat.state.units[lift.unit];
+          if (target !== undefined && !isLarge(target.unitId) && !(target.team !== unit.team && target.shrugs > 0)) {
+            own(this.emptyHands, { start: e.tick, end: e.releaseTick, unit: e.unit }, Infinity, e.releaseTick);
+          }
+        }
         const { scorch } = EFFECTS;
         own(this.scorches, { start: land, end: land + ticks(scorch.seconds), x: centre.x, z: centre.z }, e.releaseTick, land);
       }

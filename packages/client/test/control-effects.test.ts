@@ -236,6 +236,10 @@ describe('displacement effects', () => {
     // Before the release the boulder is on its way to fly.
     const boulder = fx.missiles.find((m) => m.from === 1 && m.lob)!;
     expect(boulder).toMatchObject({ start: 267, end: 290, kind: 'stone' });
+    // Háma can be lifted as Treebeard casts on 252, so no boulder is in his hand through the wind-up.
+    expect(fx.boulderHidden(1, 251.5)).toBe(false);
+    expect(fx.boulderHidden(1, 252)).toBe(true);
+    expect(fx.boulderHidden(1, 266.5)).toBe(true);
     stepTo(p, fx, 267);
     expect(fx.missiles).not.toContain(boulder);
     expect(fx.thrown).toEqual([{ start: 267, end: 290, unit: 8, source: 1, colour: abilityLook('treebeard').colour }]);
@@ -249,7 +253,6 @@ describe('displacement effects', () => {
     expect(fx.thrownInto(flying, 8, 290)).toBe(false);
     expect(fx.thrownInto(flying, 1, 278.5)).toBe(false);
     // Treebeard's own boulder is hidden as the unit flies in its place.
-    expect(fx.boulderHidden(1, 266.5)).toBe(false);
     expect(fx.boulderHidden(1, 268)).toBe(true);
     expect(fx.boulderHidden(1, 267 + EFFECTS.throw.hideBoulder * T)).toBe(false);
     // It lands with the lob's blast.
@@ -266,6 +269,8 @@ describe('displacement effects', () => {
     expect(displaces(p).filter((e) => e.unit === 8)).toEqual([]);
     expect(fx.thrown).toEqual([]);
     expect(fx.missiles.filter((m) => m.from === 1 && m.lob)).toEqual([expect.objectContaining({ start: 99, end: 122 })]);
+    // Merry had a shrug left as the cast started, so Treebeard held the boulder through the wind-up.
+    expect(fx.boulderHidden(1, 98)).toBe(false);
     expect(fx.boulderHidden(1, 100)).toBe(false);
     expect(fx.shrugFlares).toEqual([expect.objectContaining({ start: 99, unit: 8, source: 1, feet: true })]);
     stepTo(p, fx, 233);
