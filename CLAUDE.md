@@ -28,7 +28,7 @@ Browser-based, 8-player auto battler in the style of Teamfight Tactics, with Lor
 - `pnpm start`: build the client, then serve it and the game server on one port (`PORT`, default 8080)
 - `pnpm check`: lint, typecheck, tests and build, the checks CI runs before it builds the Docker image and smoke-tests it
 - `docker compose up -d --build`: build and run the game behind Caddy with HTTPS for `DOMAIN` (in `.env`); `docker build -t lotr-tactics .` builds the image alone (`README.md`, Deploying)
-- `pnpm balance [games] [first seed]`: play 8-bot games and print balance statistics
+- `pnpm balance [games] [first seed] [--strict] [--json <file>]`: play 8-bot games, print balance statistics and what is outside the targets in `data/balance.ts`; `--strict` exits non-zero if anything is, `--json` writes the results to a file. `.github/workflows/balance.yml` runs it nightly and keeps the reports
 - `pnpm docs:tables`: regenerate the tables in `docs/design.md`, `docs/sim-spec.md` and `docs/game-spec.md` that come from `packages/sim/src/data/`, and list what is written by hand in those docs that doesn't match the data
 - `pnpm --filter @lotr-tactics/sim versus [games] [first seed] '[json changes]'`: play bots against bots with some of `data/bots.ts`'s numbers changed, swapping seats each game, and compare their average places
 - `pnpm --filter @lotr-tactics/sim golden-trailers [base] [head]`: check that each commit from `base` (default `origin/main`) to `head` (default `HEAD`) that changes a golden hash has a Golden trailer naming it, as CI does for a pull request
