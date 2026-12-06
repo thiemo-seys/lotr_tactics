@@ -45,7 +45,7 @@ jobs:
     steps:
       # The pull request's own head, with history for git log. The
       # review only reads it; nothing from the pull request is run.
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           ref: refs/pull/${{ github.event.pull_request.number || github.event.issue.number }}/head
           fetch-depth: 0

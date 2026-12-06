@@ -40,6 +40,7 @@ You find out what is too strong or too weak, and by how much, and change the num
 - **Change little at a time.** Make the smallest change that should move the stat, then re-run with the same seeds to see what it did.
 - **Only game numbers.** Change the numbers in `src/data/`, not logic, and not `data/bots.ts`, which tunes the bots.
 - **Docs in the same change.** Update `design.md` and the relevant spec for every number you change (`CLAUDE.md`). Numbers stay *(placeholder)* until the user calls them final.
+- **Changelogs in the same change.** Every number you change gets its line under the unreleased version in `CHANGELOG.md`, placeholders included: a **Buff** or **Nerf** with the old and new values, such as `Gimli: Armor 40 → 45`. A number that makes any fight play out differently, or changes which actions the game allows, changes the protocol, as `PROTOCOL-CHANGELOG.md` defines it, so it also adds its line under the unreleased protocol version there; if there is none, it raises `PROTOCOL_VERSION` in `packages/server/src/protocol.ts` and opens that version. Each file says how.
 - **Run `pnpm check`.** If a test pins a number you changed, update it to the new number with a comment citing the doc, and list it in your report.
 
 ## Report

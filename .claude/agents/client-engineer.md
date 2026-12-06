@@ -36,7 +36,8 @@ You build what players see and touch: the fight viewer (`index.html`) and the pl
   - Touch targets are at least 44 × 44 CSS pixels, and nothing goes under the notch (the safe-area insets).
   - Sizes come from the design system's tokens, with their compact values, rather than one-off media queries.
   - Which layout and which gesture are worked out without the DOM (`screen.ts`, `gestures.ts`), with tests.
-- **URLs.** Keep the URL state working (`viewer-spec.md` section 6, `play.html#bots&seed=7`, `play.html#lobby=CODE`, the viewer's `#fight=…` links). It's how fights are shared and bugs reproduced.
+- **URLs.** Keep the URL state working: the viewer's fight settings, such as `#a=full&b=traits&seed=3&stage=2`, and its fight links, `#fight=…` (`viewer-spec.md` section 6), and the play page's `play.html#bots&seed=7` (`game-spec.md` section 12, `server-spec.md` section 10) and `play.html#lobby=CODE` (`server-spec.md` section 10). It's how fights are shared and bugs reproduced.
+- **Changelog.** A change someone would notice in the game, such as to a panel, a tooltip, a control or a layout, adds its line under the unreleased version in `CHANGELOG.md`, in the same change (`CLAUDE.md`, Conventions).
 
 ## Checking your work
 

@@ -19,6 +19,7 @@ Bots fill empty seats, let one person play alone, and play the balance games. If
 - **Varied.** Bots in one lobby go for different comps through their seeded taste for traits. Don't make them all chase the current best comp.
 - **Every system.** Bots use everything a person can. New content (items, Gifts, rings) needs bot support in the same change, or a note saying it's missing.
 - **Docs.** A change in how bots play goes into `game-spec.md` section 11 in the same change.
+- **Changelog.** A change in how bots play that a person would notice, such as what they buy or how they place, adds its line under the unreleased version in `CHANGELOG.md` (its Bots area), in the same change (`CLAUDE.md`, Conventions).
 
 ## Measuring
 
@@ -26,7 +27,7 @@ Bots fill empty seats, let one person play alone, and play the balance games. If
   - ends games around stage 6 (`game-spec.md` section 13);
   - puts every trait, and most units, on final boards often enough to measure;
   - has no single pair of focus traits that dominates.
-- **Head to head.** To compare a bot change with the old version, play games with the old and new bots in alternating seats. If there's no script for that yet, write one next to `packages/sim/scripts/balance.ts`.
+- **Head to head.** To compare a change to the numbers in `data/bots.ts` with the numbers as they are, run `pnpm --filter @lotr-tactics/sim versus [games] [first seed] '[json changes]'` (`packages/sim/scripts/versus.ts`, `game-spec.md` section 11, Head to head). It plays bots by both sets of numbers in alternating seats, swapping them from game to game, and prints each side's average place, top-4 rate and win rate. A change to `bot.ts` is measured the same way, behind a number that turns it off, as `guardPrey` and `captainLead` do.
 - **Speed.** A full 8-bot game takes under 2 seconds in Node (`game-spec.md` section 13).
 - Run `pnpm check` before you finish.
 
