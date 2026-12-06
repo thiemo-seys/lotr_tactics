@@ -1,6 +1,6 @@
 import { boardSlot, type OwnedUnit } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
-import { afterMove } from '../src/moves.js';
+import { afterMove, afterSale } from '../src/moves.js';
 
 const unit = (id: number): OwnedUnit => ({ id, unitId: 'gimli', star: 1, items: [] }) as unknown as OwnedUnit;
 
@@ -33,5 +33,23 @@ describe('afterMove', () => {
     afterMove(p, { bench: 2 }, { col: 4, row: 1 });
     expect(p.bench[2]?.id).toBe(2);
     expect(p.board[boardSlot({ col: 4, row: 1 })]).toBeNull();
+  });
+});
+
+describe('afterSale', () => {
+  it('takes the sold unit off the board or the bench, and leaves the rest', () => {
+    const p = player();
+    const fromBoard = afterSale(p, { col: 3, row: 0 });
+    expect(fromBoard.board[boardSlot({ col: 3, row: 0 })]).toBeNull();
+    expect(fromBoard.bench[2]?.id).toBe(2);
+    const fromBench = afterSale(p, { bench: 2 });
+    expect(fromBench.bench[2]).toBeNull();
+    expect(fromBench.board[boardSlot({ col: 3, row: 0 })]?.id).toBe(1);
+  });
+
+  it('leaves the player it was given as it was', () => {
+    const p = player();
+    afterSale(p, { bench: 2 });
+    expect(p.bench[2]?.id).toBe(2);
   });
 });

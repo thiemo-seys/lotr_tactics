@@ -18,7 +18,7 @@ import type { PlayFlow } from '../flow.js';
 import { giftRows } from '../gifts.js';
 import { combinesInto } from '../items.js';
 import { placeAtPoint } from '../layout.js';
-import { afterMove } from '../moves.js';
+import { afterMove, afterSale } from '../moves.js';
 import { saleOffer, type SaleOffer } from '../shop.js';
 import { cue } from '../sound.js';
 import { TOUCH_LIFT, TOUCH_REACH, type GestureEvent } from '../gestures.js';
@@ -71,7 +71,7 @@ export class DragAndDrop {
   private previewing: ItemId | null = null;
   /** The move the dragged unit would make where it is now, in planning, if the rules allow it. */
   private moving: { readonly from: Place; readonly to: Place } | null = null;
-  /** The last move dropped, as the person's units will be once the game has made it, until the view it was sent from is replaced. */
+  /** The last move or sale dropped, as the person's units will be once the game has made it, until the view it was sent from is replaced. */
   private sent: { readonly view: PlayerView; readonly shown: PlayerView } | null = null;
 
   constructor(
@@ -158,7 +158,7 @@ export class DragAndDrop {
   }
 
   /**
-   * The person's units to draw for their view `me`: with the move they last dropped already made,
+   * The person's units to draw for their view `me`: with the move or sale they last dropped already made,
    * until the game's next view, so the unit stays where it was dropped instead of going back for a
    * moment; otherwise `me` itself.
    */
@@ -399,20 +399,25 @@ export class DragAndDrop {
     const sellable = this.sale !== null;
     this.unit = null;
     this.end();
-    let moved: Place | null = null;
+    const me = this.flow.me();
+    // An action the rules allow is drawn made at once, without waiting for the game's next view:
+    // a sold unit gone, a moved one where it goes. Anything else goes back where it was until the
+    // game says where it is now.
+    let shown: PlayerView | null = null;
     if (this.overShop(x, finger)) {
-      if (sellable) this.flow.act({ type: 'sell', from });
+      if (sellable) {
+        if (this.flow.check({ type: 'sell', from }).ok) shown = afterSale(me, from);
+        this.flow.act({ type: 'sell', from });
+      }
     } else {
       const point = this.scene.groundPoint(x, y);
       const to = point === null ? null : placeAtPoint(point);
       if (to !== null) {
-        if (this.flow.check({ type: 'move', from, to }).ok) moved = to;
+        if (this.flow.check({ type: 'move', from, to }).ok) shown = afterMove(me, from, to);
         this.flow.act({ type: 'move', from, to });
       }
     }
-    // A move the rules allow is drawn where it goes at once, without waiting for the game's next view;
-    // anything else goes back where it was until the game says where it is now.
-    this.sent = moved === null ? null : { view: this.flow.me(), shown: afterMove(this.flow.me(), from, moved) };
+    this.sent = shown === null ? null : { view: me, shown };
     this.redrawOwn();
   }
 
