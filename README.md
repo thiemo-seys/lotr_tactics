@@ -2,6 +2,8 @@
 
 A browser-based, 8-player auto battler in the style of Teamfight Tactics, with characters from The Lord of the Rings. Rendered in low-poly 3D with Three.js.
 
+An unofficial, non-commercial fan project, not affiliated with or endorsed by the Tolkien Estate, Middle-earth Enterprises, Warner Bros., New Line Cinema or Amazon. The Lord of the Rings, and the names and marks that go with it, belong to their owners.
+
 ## Status
 
 Playable: whole games on the game server, against 7 bots or in lobbies of up to 8 people with bots in the empty seats. Numbers are placeholders until balancing. [`docs/status.md`](docs/status.md) lists what is built and what is still open.
@@ -46,6 +48,10 @@ On a fresh Linux server (a Hetzner Cloud VPS with Ubuntu 24.04, for example):
 To update, run `git pull && docker compose up -d --build`. Games live in memory, so a restart ends every game in progress. `docker compose logs -f` shows the logs.
 
 To run the image without Caddy, for example on your own machine: `docker build -t lotr-tactics .`, then `docker run -p 8080:8080 lotr-tactics`, and open `http://localhost:8080/play.html`.
+
+## Licence
+
+The repository's own source code is under the MIT licence in [`LICENSE`](LICENSE). That licence grants no rights in The Lord of the Rings or in third-party assets ([`NOTICE.md`](NOTICE.md)): the fonts, the soundfont the music is rendered with and the libraries keep their own licences, listed in [`CREDITS.md`](CREDITS.md). [`docs/ip-swap.md`](docs/ip-swap.md) says where the game's Lord of the Rings names and art are and how to replace them.
 
 ## Pull requests
 
