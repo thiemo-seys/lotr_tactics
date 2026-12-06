@@ -276,6 +276,32 @@ describe('bots', () => {
     it('but not a Tank or Bruiser, which holds the front itself', () => {
       expect(setUp(['ringwraith', 'khamul'], ['gimli', 'beregond', 'gamling', 'legolas'], 'gimli').prey.row).toBe(3);
     });
+
+    it('counting the breeding pits’ stacks, which break a tie by max Health', () => {
+      // Sharku (Isengard) and Gamling, 2-cost Fighters and Riders each holding two items, tie as the
+      // prey; Gamling, the younger, is the weaker and the one in the front row, which acts first and
+      // so is the prey until 5 stacks give Sharku, behind it, 75 more Health. The crest of Isengard
+      // makes the trait active with Sharku alone. Without a guard, Gamling holds the front row.
+      function gamlingRow(stacks: number) {
+        const game = createGame({ seed: 6, players: 2 });
+        skipTo(game, 2, 1);
+        const me = playerOf(game, 0);
+        me.returnEverything();
+        playerOf(game, 1).returnEverything();
+        const units = ['sharku', 'gamling', 'khamul', 'witch-king', 'aragorn', 'frodo', 'gollum', 'bilbo'] as const;
+        me.level = units.length;
+        me.gold = 0;
+        me.gifts.push('pits-of-isengard');
+        me.pitsStacks = stacks;
+        units.forEach((id, i) => field(game, 0, id, { col: i % 7, row: i < 7 ? 0 : 1 }, i < 2 ? { items: ['blade', 'bow'] } : { star: 2 }));
+        (['ringwraith', 'khamul'] as const).forEach((id, col) => field(game, 1, id, { col, row: 3 }));
+        // Isengard valued as any other trait, so the stacks don't change the focus and the layout.
+        new Bot(0, 6, { ...BOT, tasteWeight: 0, isengardEarly: [0], isengardPerStack: 0 }).plan(game);
+        return boardRows(game, 0).find((b) => b.unit.unitId === 'gamling')!.row;
+      }
+      expect(gamlingRow(0)).toBe(2);
+      expect(gamlingRow(5)).toBe(3);
+    });
   });
 
   it('put a melee Captain in front of their attacker, and a ranged Captain behind their front line', () => {
@@ -331,6 +357,43 @@ describe('bots', () => {
       // At stage 3 Gimli alone counts 1.5 against two Archers; 3 heat adds 0.9 and tips it.
       expect(focusAt(3, ['gimli'], 0, 2)).toEqual(['guardian', 'archer']);
       expect(focusAt(3, ['gimli'], 3, 2)).toEqual(['guardian', 'dwarf']);
+    });
+  });
+
+  describe('value Isengard for the breeding pits', () => {
+    // game-spec 11, Focus traits, as for the Dwarves above. With no taste, Isengard (Sharku, Gríma)
+    // stands against the Guardians (Beregond, Háma, Shagrat) and the Archers (Haldir, Pippin, Faramir),
+    // and the early bonus for each Isengard unit and the pits' stacks decide between them.
+    const tuning = { ...BOT, tasteWeight: 0, isengardEarly: [0, 1, 0.5, 0], isengardPerStack: 0.3 };
+    function focusAt(stage: number, isengard: readonly UnitId[], stacks = 0, archers = 3, numbers = tuning) {
+      const game = createGame({ seed: 9, players: 2 });
+      skipTo(game, stage, 1);
+      const me = playerOf(game, 0);
+      me.returnEverything();
+      me.pitsStacks = stacks;
+      const units: UnitId[] = [...isengard, 'beregond', 'hama', 'shagrat', ...(['haldir', 'pippin', 'faramir'] as const).slice(0, archers)];
+      units.forEach((id, slot) => field(game, 0, id, { bench: slot }));
+      const bot = new Bot(0, 9, numbers);
+      bot.plan(game);
+      return bot.focus;
+    }
+
+    it('more the earlier the bot can start it', () => {
+      // At stage 2 Sharku and Gríma count 2 each, against 3 Guardians and 3 Archers; by stage 4, 1.
+      expect(focusAt(2, ['sharku', 'grima'])).toEqual(['isengard', 'guardian']);
+      expect(focusAt(4, ['sharku', 'grima'])).toEqual(['guardian', 'archer']);
+    });
+
+    it('and keep it for the stacks in the pits', () => {
+      // At stage 3 Sharku alone counts 1.5 against two Archers; 3 stacks add 0.9 and tip it.
+      expect(focusAt(3, ['sharku'], 0, 2)).toEqual(['guardian', 'archer']);
+      expect(focusAt(3, ['sharku'], 3, 2)).toEqual(['guardian', 'isengard']);
+    });
+
+    it('but as any other trait with the numbers at 0', () => {
+      const off = { ...tuning, isengardEarly: [0], isengardPerStack: 0 };
+      expect(focusAt(2, ['sharku', 'grima'], 0, 3, off)).toEqual(['guardian', 'archer']);
+      expect(focusAt(3, ['sharku'], 3, 2, off)).toEqual(['guardian', 'archer']);
     });
   });
 

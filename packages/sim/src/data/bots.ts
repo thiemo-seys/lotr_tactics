@@ -56,10 +56,12 @@ export const BOT = {
   /**
    * Isengard for the breeding pits, as `dwarfEarly` and `dwarfPerHeat` are for the forge: what each
    * Isengard unit adds in each stage, and what each stack in the pits adds (game-spec section 11,
-   * Focus traits). Not read yet: how bots value Isengard is still to build.
+   * Focus traits). Lower than the Dwarves' since Isengard's 1- and 2-cost units are owned early far
+   * more often: at the Dwarves' numbers a third of bots built it. [0] and 0 leave Isengard valued as
+   * any other trait, for `versus`.
    */
-  isengardEarly: [0, 1, 0.5, 0] as readonly number[],
-  isengardPerStack: 0.3,
+  isengardEarly: [0, 0.5, 0.25, 0] as readonly number[],
+  isengardPerStack: 0.1,
   /**
    * While another living player's board has the Nazgûl trait active, a bot keeps the unit that would
    * be their prey out of its front row, behind a frontliner, unless the prey is on one of these

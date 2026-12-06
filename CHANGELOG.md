@@ -71,6 +71,11 @@ What changes in the game for the people who play it: new content, changed rules 
 - **New** The Black Gate, a Mithril crest for Mordor, and The Red Book, a Gold crest for Sage.
 - **Changed** Pits of Isengard is the Isengard crest, in place of the Orc crest.
 
+### Bots
+
+- **Changed** Bots value Isengard for the breeding pits: more the earlier in the game they can start it, and more for each stack already in their pits, so a bot that starts it early keeps it.
+- **Changed** A bot keeping the unit the Nazgûl would hunt out of its front row counts its breeding pits stacks in working out which unit that is.
+
 ### Interface
 
 - **New** The menu shows the protocol version beside the game's version, as `v0.1.0 · protocol 1`.

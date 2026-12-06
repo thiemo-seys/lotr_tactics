@@ -9,7 +9,7 @@ import { MERGE_SIZE, SHOP, XP } from '../data/economy.js';
 import { GIFTS, type GiftId } from '../data/gifts.js';
 import { ITEMS, type ItemId } from '../data/items.js';
 import { MELEE_TEMPLATES, TEMPLATES, type TemplateId } from '../data/templates.js';
-import { TRAITS, type TraitId } from '../data/traits.js';
+import type { TraitId } from '../data/traits.js';
 import { UNITS, type UnitId } from '../data/units.js';
 import type { Game } from '../game/game.js';
 import {
@@ -29,11 +29,10 @@ import { copiesIn } from '../game/pool.js';
 import { addItem, checkAction } from '../game/rules.js';
 import { distance, fromPlacement, inFile } from '../hex.js';
 import { createRng, deriveSeed } from '../rng.js';
+import { TRAIT_IDS, focusTraits, traitsOf } from './focus.js';
 
 /** Bots' random streams start here (game-spec.md section 4). */
 const BOT_STREAM = 100;
-
-const TRAIT_IDS = Object.keys(TRAITS) as TraitId[];
 
 /**
  * The row each stat template prefers, in the player's perspective: 3 is the front. Tanks and
@@ -58,11 +57,6 @@ const NOT_ATTACKERS: ReadonlySet<TemplateId> = new Set(['tank', 'caster', 'suppo
 
 /** Columns from the middle out. */
 const COLUMN_ORDER = [3, 2, 4, 1, 5, 0, 6];
-
-function traitsOf(unitId: UnitId): TraitId[] {
-  const def = UNITS[unitId];
-  return [def.origin, ...def.classes];
-}
 
 /** The role of an item: its own for a component or a Ring of Power, its first component's for a combined item. */
 function itemRole(item: ItemId, tuning: BotTuning): ItemRole {
@@ -191,25 +185,13 @@ export class Bot {
     return game.state.stage >= this.tuning.rollFromStage && me.level >= this.targetLevel(game);
   }
 
-  /**
-   * Picks the traits to build around: those with the most distinct units owned, plus taste. Dwarf
-   * is worth more the earlier it can start, for the forge of Erebor's heat, and heat already in the
-   * forge argues for keeping it (section 11, Focus traits).
-   */
+  /** Picks the traits to build around at the start of each stage (section 11, Focus traits). */
   private chooseFocus(game: Game): void {
     const { stage } = game.state;
     if (stage < this.tuning.focusFromStage || stage === this.focusStage) return;
     this.focusStage = stage;
     const me = this.me(game);
-    const ids = new Set(ownedUnits(me).map((o) => o.unit.unitId));
-    const score = new Map(TRAIT_IDS.map((trait) => [trait, this.taste.get(trait)!]));
-    const { dwarfEarly } = this.tuning;
-    const early = dwarfEarly[Math.min(stage, dwarfEarly.length) - 1]!;
-    for (const id of ids) {
-      for (const trait of traitsOf(id)) score.set(trait, score.get(trait)! + 1 + (trait === 'dwarf' ? early : 0));
-    }
-    score.set('dwarf', score.get('dwarf')! + me.forgeHeat * this.tuning.dwarfPerHeat);
-    this.focus = [...TRAIT_IDS].sort((a, b) => score.get(b)! - score.get(a)!).slice(0, this.tuning.focusTraits);
+    this.focus = focusTraits(new Set(ownedUnits(me).map((o) => o.unit.unitId)), this.taste, stage, me, this.tuning);
   }
 
   private level(game: Game): void {
@@ -370,7 +352,10 @@ export class Bot {
     });
   }
 
-  /** The board place of the unit another player's Nazgûl would make their prey, as the client shows it, or null. */
+  /**
+   * The board place of the unit another player's Nazgûl would make their prey, as the client shows it,
+   * with its breeding pits stacks as they stand, or null.
+   */
   private prey(game: Game): BoardPlace | null {
     const me = this.me(game);
     const { ring } = game.state;
@@ -383,7 +368,7 @@ export class Bot {
       places.push(place);
       placed.push(ring.holder === this.seat && ring.bearer === unit.id ? { ...input, ring: ring.corruption } : input);
     });
-    const prey = preyOf(placed, me.gifts, game.state.stage);
+    const prey = preyOf(placed, me.gifts, game.state.stage, me.pitsStacks);
     return prey === null ? null : places[prey]!;
   }
 
