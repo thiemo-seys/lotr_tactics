@@ -201,12 +201,69 @@ describe('Seats', () => {
     expect(options.some((o) => o.pickedBy === 0)).toBe(true);
   });
 
-  it('plays the rest of the game at once when the last person leaves', () => {
+  it('plays the rest of the game in updates once the last person leaves, not in the leave', () => {
     const t = toPlanning(12);
     t.match.leave(0);
+    expect(t.match.isOver()).toBe(false);
+    expect(t.match.isFinishing()).toBe(true);
+    t.match.update();
     expect(t.match.isOver()).toBe(true);
     const places = t.match.game.state.players.map((p) => p.placement).sort();
     expect(places).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+  });
+
+  it('stops between steps at its deadline, and ends the same as when it plays on at once', () => {
+    const atOnce = toPlanning(12);
+    atOnce.match.leave(0);
+    atOnce.match.update();
+
+    const sliced = toPlanning(12);
+    sliced.match.leave(0);
+    const { host, match } = sliced;
+    // Nothing is played once the deadline has come.
+    const turn = match.game.state.turn;
+    match.update(host.time);
+    expect(match.game.state.turn).toBe(turn);
+    // A clock that moves on a millisecond each time it is read, so each update plays a step or so.
+    host.now = () => ++host.time;
+    let updates = 0;
+    while (!match.isOver() && updates++ < 1000) match.update(host.time + 2);
+    expect(updates).toBeGreaterThan(20);
+    expect(match.isOver()).toBe(true);
+    expect(match.game.state.players.map((p) => p.placement)).toEqual(atOnce.match.game.state.players.map((p) => p.placement));
+  });
+
+  it('sends a person who is out the standings but not the fights while the bots finish the game', () => {
+    const t = testMatch(13, [0]);
+    let steps = 0;
+    while (t.match.game.state.players[0]!.placement === null && steps++ < 500) {
+      if (t.match.stepKind === 'council') timeOut(t);
+      else t.match.ready(0);
+    }
+    expect(t.match.isFinishing()).toBe(true);
+    const seen = t.inbox[0]!.length;
+    t.match.update(t.host.time + 1);
+    const finishing = t.inbox[0]!.slice(seen);
+    expect(finishing.some((m) => m.type === 'round')).toBe(false);
+    expect(last(finishing, 'state')!.state.step).toEqual({ kind: 'over', ms: null });
+  });
+
+  it('sends a person who is out and rejoins in a fight step the state but not the round while the bots finish', () => {
+    const t = testMatch(13, [0]);
+    let steps = 0;
+    while (t.match.game.state.players[0]!.placement === null && steps++ < 500) {
+      if (t.match.stepKind === 'council') timeOut(t);
+      else t.match.ready(0);
+    }
+    // A clock that moves on a millisecond each time it is read, so each update plays a step.
+    t.host.now = () => ++t.host.time;
+    while (t.match.stepKind !== 'fight' && !t.match.isOver()) t.match.update(t.host.time + 2);
+    expect([t.match.stepKind, t.match.isFinishing()]).toEqual(['fight', true]);
+    t.match.setConnected(0, false);
+    const seen = t.inbox[0]!.length;
+    t.match.setConnected(0, true);
+    const rejoined = t.inbox[0]!.slice(seen);
+    expect(rejoined.map((m) => m.type)).toEqual(['state']);
   });
 
   it('plays to the end with a person who never does anything but say Ready', () => {

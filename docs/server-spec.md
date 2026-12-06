@@ -44,8 +44,8 @@ These are not in `design.md` yet. They were chosen to remove ambiguity and can b
 | Fight step | The round's longest fight, plus 1 second, 4 seconds of results and 2 seconds of slack. It ends early once every connected person still in the game has finished watching |
 | Disconnecting | The seat's bot plays it until the person rejoins |
 | Leaving a game | The seat's bot plays it for the rest of the game |
-| Everyone out | Once every person is out, the rest of the game plays out at once |
-| Closing lobbies | At once when everyone has left, or when the game is over and nobody is connected. Otherwise 60 seconds after the last person disconnects |
+| Everyone out | Once every person is out, the bots play the rest of the game, a step at a time in the server's updates |
+| Closing lobbies | At once when everyone has left, without the game playing on, or when the game is over and nobody is connected. Otherwise 60 seconds after the last person disconnects |
 | Hidden information | Other players' shops, shop locks, XP and Gift offers, the pool and the seed |
 | Names | 1 to 20 characters. Bots are named Bot 1, Bot 2 and so on, in seat order |
 | Games against bots | A lobby on the server with one person in it, started at once, so bots take the other 7 seats. There are no offline games |
@@ -117,7 +117,11 @@ The match is always in one step:
 - **Early ends:** a step ends early only if at least one connected person still in the game counts towards it. With nobody connected, steps run on their timers.
 - **Ready** applies to the current step and resets when the next one starts. In planning it means "end planning". In a fight step it means "I've finished watching". It can't be taken back.
 - **During a fight step** the game is in its fight phase (`game-spec.md` section 9.4): people can shop and use their bench, and the game's rules refuse anything that touches the board. Planning ends with `fight()`, and the fight step with `advance()`, which pays the fights' gold and loot and starts the next round: its income, and new shops.
-- **Everyone out:** once every seat with a person is out, the bots play the rest of the game at once, and the match goes to `over`.
+- **Everyone out:** once every seat with a person is out, the bots play the rest of the game, and the match goes to `over`. They play it in `update()`, not at once, so one game can't hold up the server:
+  - Each `update()` plays steps one after another, each as it would end on its timer, until the game is over or the `Host`'s clock reaches a deadline its lobby gives. Lobbies give every such match on the server, together, `finishingSeconds` (0.02) of each update, starting one lobby later each update so they all go on. A step that starts in time runs to its end, so an update can run past the deadline by one step: a round's fights, about 50 ms at most late in a game.
+  - How the steps are spread over updates changes nothing in the game: it ends the same as if played at once.
+  - The connected people, who are all out, get a `state` after each update's steps, so they see the standings, but no `round`, not even on rejoining: nobody watches those fights.
+  - A lobby that everyone has left closes before its game plays on (section 7), since nobody can come back to see it.
 
 ### 5.2 Seats
 
@@ -176,8 +180,8 @@ type PublicPlayer = Omit<PlayerView, 'shop' | 'shopLocked' | 'xp' | 'giftOffer' 
 - **Tokens:** each person in a lobby gets a token when they join. `rejoin` with the code and the token gives them their seat back on a new connection. If the seat is still connected somewhere else, that older connection is told so and dropped.
 - **Start:** only the lobby host can start, before the game has started. Empty seats become bots, named Bot 1, Bot 2 and so on, in seat order.
 - **One lobby per connection:** a connection that is in a lobby has to leave before it can create or join another.
-- **Closing:** a lobby closes at once when everyone in it has left, and when its game is over and nobody is connected. Otherwise it closes 60 seconds after its last person disconnects, unless someone comes back first.
-- **Limits:** at most 200 open lobbies on a server.
+- **Closing:** a lobby closes at once when everyone in it has left, without its game playing on (section 5.1), and when its game is over and nobody is connected. Otherwise it closes 60 seconds after its last person disconnects, unless someone comes back first.
+- **Limits:** at most 200 open lobbies on a server. A connection can create at most 10 lobbies in 60 seconds; another `create` is refused with "You are making new games too quickly. Wait a moment." Other connections aren't held up.
 
 ---
 
@@ -227,7 +231,7 @@ interface SeatView {
 
 - Anything the client sends that isn't allowed gets `refused` with a reason, and changes nothing. Examples: a message that doesn't match `ClientMessage`, an unknown code, a full or started lobby, `start` from someone who isn't the lobby host, or an action the game refuses.
 - `act` is refused in the `over` step and from seats that are out. In a fight step the game's rules allow only shopping, the bench and the player's items, and refuse anything that touches the board (section 5.1, `game-spec.md` section 9.4).
-- After `joined`, the server sends `lobby`. Once the game has started, it also sends `state`, and during a fight step, the `round` first. A person who rejoins mid-fight can therefore play the fight from the start.
+- After `joined`, the server sends `lobby`. Once the game has started, it also sends `state`, and during a fight step, the `round` first, unless the bots are finishing a game whose people are all out (section 5.1). A person who rejoins mid-fight can therefore play the fight from the start.
 - `left` is sent after `leave`, when the lobby closes, and when the same seat rejoins from another connection.
 
 ---
@@ -235,7 +239,7 @@ interface SeatView {
 ## 9. Server process
 
 - An HTTP server on `PORT` (default 8080). It serves the files in `packages/client/dist` if they exist, and upgrades `/ws` to a WebSocket.
-- `lobbies.update()` runs every 100 ms.
+- `lobbies.update()` runs every 100 ms. The matches whose people are all out share 20 ms of each update to play on (section 5.1).
 - **Limits:**
   - Messages are at most 4 KB.
   - A connection that sends more than 100 messages in 5 seconds is closed.
@@ -296,7 +300,10 @@ The play page (`game-spec.md` section 12) talks to a `Connection`. The connectio
 - Planning ends early when every connected person is Ready, and not when nobody is connected.
 - During a fight step, shopping and actions on the bench are allowed, and actions that touch the board are refused.
 - Bots act for empty seats and for disconnected people, and stop when the person rejoins.
-- Once every person is out, the game finishes at once with places 1 to 8 given out.
+- Once every person is out, the game finishes in updates, not in the message that put the last person out, with places 1 to 8 given out.
+- With a deadline, an update stops between steps once the clock reaches it, plays nothing once it has come, and the game ends the same as when played on at once.
+- While the bots finish a game, a connected person who is out gets states but no rounds, even on rejoining in a fight step.
+- Lobbies share one budget of each update between every game the bots are finishing, and take them in turn, so each moves on.
 - A match with one person who is always Ready plays to the end.
 
 **Views**
@@ -306,6 +313,7 @@ The play page (`game-spec.md` section 12) talks to a `Connection`. The connectio
 **Lobbies and protocol**
 - Creating, joining, the lowest free seat, a full lobby, unknown codes, joining after the start, and codes that ignore case.
 - The lobby host passing on, starting by the lobby host only, and bots taking the empty seats.
+- A connection creating lobbies too quickly is refused, without holding up others, until time has passed.
 - Rejoining with a token, a wrong token, and dropping the older connection.
 - Idle lobbies closing.
 - A chosen seed refused by a server that doesn't take them, and on one that does, the same game for the same seed without drawing a seed of the server's own; seeds that aren't whole numbers from 0 to 2³² − 1 are malformed.

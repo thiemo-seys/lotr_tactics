@@ -1,7 +1,7 @@
 // Every lobby on a server: codes, joining, routing messages and closing idle lobbies
 // (docs/server-spec.md sections 7 and 8).
 
-import { LOBBY } from './config.js';
+import { LOBBY, SERVER } from './config.js';
 import type { Host } from './host.js';
 import { Lobby, type Client } from './lobby.js';
 import { parseClientMessage, type ClientMessage } from './protocol.js';
@@ -18,6 +18,10 @@ export interface LobbiesOptions {
 
 export class Lobbies {
   private readonly lobbies = new Map<string, Lobby>();
+  /** Which lobby updates first, so the games the bots are finishing share the time in turn. */
+  private turn = 0;
+  /** When each connection created its recent lobbies, oldest first. */
+  private readonly creates = new WeakMap<Client, number[]>();
   /** Where each connection that is in a lobby sits. */
   private readonly places = new Map<Client, { readonly lobby: Lobby; readonly seat: number }>();
 
@@ -46,13 +50,25 @@ export class Lobbies {
     place.lobby.disconnect(place.seat);
   }
 
-  /** Runs every match's timers and closes idle lobbies. Call it about every 100 ms. */
+  /**
+   * Runs every match's timers and closes idle lobbies. Call it about every 100 ms. Matches the bots
+   * are finishing share `SERVER.finishingSeconds` of each update, starting one lobby later each time
+   * (section 5.1). A lobby everyone has left closes before its game plays on, as nobody can see it.
+   */
   update(): void {
     const now = this.host.now();
-    for (const lobby of this.lobbies.values()) {
-      lobby.update();
+    const deadline = now + SERVER.finishingSeconds * 1000;
+    const lobbies = [...this.lobbies.values()];
+    const first = lobbies.length === 0 ? 0 : this.turn++ % lobbies.length;
+    for (let i = 0; i < lobbies.length; i++) {
+      const lobby = lobbies[(first + i) % lobbies.length]!;
+      if (lobby.empty) {
+        this.lobbies.delete(lobby.code);
+        continue;
+      }
+      lobby.update(deadline);
       if (lobby.connected) lobby.idleSince = null;
-      else if (lobby.empty || lobby.over) this.lobbies.delete(lobby.code);
+      else if (lobby.over) this.lobbies.delete(lobby.code);
       else if (lobby.idleSince === null) lobby.idleSince = now;
       else if (now - lobby.idleSince >= LOBBY.idleSeconds * 1000) this.lobbies.delete(lobby.code);
     }
@@ -70,6 +86,7 @@ export class Lobbies {
       case 'create': {
         if (message.seed !== undefined && this.options.chosenSeeds !== true) return "This server doesn't take chosen seeds.";
         if (this.lobbies.size >= LOBBY.maxLobbies) return 'The server is full. Try again later.';
+        if (!this.mayCreate(client)) return 'You are making new games too quickly. Wait a moment.';
         const lobby = new Lobby(this.newCode(), this.host, message.seed ?? this.newSeed());
         this.lobbies.set(lobby.code, lobby);
         return this.enter(client, lobby, lobby.join(client, message.name));
@@ -107,6 +124,15 @@ export class Lobbies {
         return result.ok ? null : result.reason;
       }
     }
+  }
+
+  /** Whether a connection may create another lobby now, counting this one if it may (section 7). */
+  private mayCreate(client: Client): boolean {
+    const now = this.host.now();
+    const recent = (this.creates.get(client) ?? []).filter((at) => now - at < LOBBY.createSeconds * 1000);
+    if (recent.length >= LOBBY.creates) return false;
+    this.creates.set(client, [...recent, now]);
+    return true;
   }
 
   private enter(client: Client, lobby: Lobby, seat: number | string): string | null {
