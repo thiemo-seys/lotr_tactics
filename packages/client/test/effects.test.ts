@@ -69,18 +69,19 @@ const hitState = (): HitState => ({ x: 0, z: 0, squash: 0, ripple: 0 });
 
 describe('ability looks', () => {
   it('has a colour for every unit’s and monster’s ability, and a projectile for those it looses or lobs', () => {
-    const abilities = [...Object.values(UNITS).map((u) => u.ability), ...Object.values(MONSTERS).flatMap((m) => (m.ability === undefined ? [] : [m.ability]))];
-    for (const ability of abilities) {
-      const look = ABILITY_LOOKS[ability.name];
-      expect(look, ability.name).toBeDefined();
-      if (ability.delivery !== 'strike') expect(look!.projectile, ability.name).toBeDefined();
+    const abilities = [...Object.values(UNITS), ...Object.values(MONSTERS).filter((m) => m.ability !== undefined)];
+    for (const { id, ability } of abilities) {
+      const look = ABILITY_LOOKS[id];
+      expect(look, id).toBeDefined();
+      if (ability!.delivery !== 'strike') expect(look!.projectile, id).toBeDefined();
     }
+    expect(Object.keys(ABILITY_LOOKS).sort()).toEqual(abilities.map((f) => f.id).sort());
   });
 
   it('gives an ability not in the table its damage type’s look: physical gold, magic blue-white', () => {
-    expect(abilityLook('Not an ability', 'physical')).toBe(EFFECTS.abilityDefault.physical);
-    expect(abilityLook('Not an ability', 'magic')).toBe(EFFECTS.abilityDefault.magic);
-    expect(abilityLook('Fire of Orthanc', 'magic')).toBe(ABILITY_LOOKS['Fire of Orthanc']);
+    expect(abilityLook('orc-grunt', 'physical')).toBe(EFFECTS.abilityDefault.physical);
+    expect(abilityLook('orc-grunt', 'magic')).toBe(EFFECTS.abilityDefault.magic);
+    expect(abilityLook('saruman', 'magic')).toBe(ABILITY_LOOKS.saruman);
   });
 });
 
@@ -107,12 +108,12 @@ describe('wind-up', () => {
     const aim = cast.aims[0]!;
     // Others cast on the same tick, the other side's Gandalf among them; these are this Gandalf's.
     const team = p.combat.state.units[cast.unit]!.team;
-    const marks = fx.marks.filter((m) => m.start === cast.tick && m.colour === ABILITY_LOOKS['You shall not pass']!.colour && m.team === team);
+    const marks = fx.marks.filter((m) => m.start === cast.tick && m.colour === ABILITY_LOOKS.gandalf!.colour && m.team === team);
     expect(marks.length).toBe(aim.hexes.length);
     for (const [i, h] of aim.hexes.entries()) {
       const m = marks[i]!;
       expect(hexToWorld(h.hex)).toEqual({ x: m.x, z: m.z });
-      expect(m).toMatchObject({ start: cast.tick, land: h.landTick, team: p.combat.state.units[cast.unit]!.team, colour: ABILITY_LOOKS['You shall not pass']!.colour });
+      expect(m).toMatchObject({ start: cast.tick, land: h.landTick, team: p.combat.state.units[cast.unit]!.team, colour: ABILITY_LOOKS.gandalf!.colour });
     }
     const m = marks[0]!;
     // The edge firms up through the wind-up; the fill builds, pulsing.
@@ -146,7 +147,7 @@ describe('wind-up', () => {
     const { p, fx } = fight('tanks', 'mixed', 1);
     const cast = toCast(p, fx, 'Fire of Orthanc');
     const gather = fx.gathers.find((g) => g.unit === cast.unit)!;
-    expect(gather).toMatchObject({ start: cast.tick, release: cast.releaseTick, colour: ABILITY_LOOKS['Fire of Orthanc']!.colour });
+    expect(gather).toMatchObject({ start: cast.tick, release: cast.releaseTick, colour: ABILITY_LOOKS.saruman!.colour });
     expect(fx.gatherStrength(gather, cast.tick)).toBe(0);
     expect(fx.gatherStrength(gather, cast.releaseTick)).toBe(1);
     expect(fx.gatherStrength(gather, gather.end)).toBe(0);
@@ -159,7 +160,7 @@ describe('wind-up', () => {
     const team = probe.p.combat.state.units[cast.unit]!.team;
     const { p, fx } = fight('full', 'traits', 1, withDeath(cast.unit, cast.tick + 5));
     toCast(p, fx, 'You shall not pass', cast.unit);
-    const marks = fx.marks.filter((m) => m.start === cast.tick && m.colour === ABILITY_LOOKS['You shall not pass']!.colour && m.team === team);
+    const marks = fx.marks.filter((m) => m.start === cast.tick && m.colour === ABILITY_LOOKS.gandalf!.colour && m.team === team);
     expect(marks.length).toBeGreaterThan(0);
     stepTo(p, fx, cast.tick + 5);
     expect(marks.every((m) => m.end <= cast.tick + 5)).toBe(true);
@@ -169,7 +170,7 @@ describe('wind-up', () => {
     // Its landing never comes: no shockwave, shake or hit-stop.
     stepTo(p, fx, cast.releaseTick + 2);
     const centre = hexToWorld(cast.aims[0]!.centre!);
-    expect(fx.rings.filter((r) => r.colour === ABILITY_LOOKS['You shall not pass']!.colour && r.x === centre.x && r.z === centre.z)).toEqual([]);
+    expect(fx.rings.filter((r) => r.colour === ABILITY_LOOKS.gandalf!.colour && r.x === centre.x && r.z === centre.z)).toEqual([]);
     expect(fx.hitStops.filter((s) => s.units[0] === cast.unit)).toEqual([]);
   });
 });
@@ -184,7 +185,7 @@ describe('an interrupted cast', () => {
     const { p, fx } = fight('full', 'items', 1);
     const cast = toCast(p, fx, 'Iron Hills', 1);
     expect(cast).toMatchObject({ tick: 206, releaseTick: 218 });
-    const look = ABILITY_LOOKS['Iron Hills']!;
+    const look = ABILITY_LOOKS.dain!;
     const aim = cast.aims[0]!;
     const marks = fx.marks.filter((m) => m.start === 206 && m.colour === look.colour);
     expect(marks.length).toBe(aim.hexes.length);
@@ -239,7 +240,7 @@ describe('an interrupted cast', () => {
     const cast = toCast(p, fx, 'Iron Hills', 10);
     expect(cast).toMatchObject({ tick: 268, releaseTick: 280 });
     // Team A's Dáin casts Iron Hills on the same tick; these are team B's.
-    const marks = fx.marks.filter((m) => m.start === 268 && m.colour === ABILITY_LOOKS['Iron Hills']!.colour && m.team === 'B');
+    const marks = fx.marks.filter((m) => m.start === 268 && m.colour === ABILITY_LOOKS.dain!.colour && m.team === 'B');
     expect(marks.length).toBe(cast.aims[0]!.hexes.length);
     expect(marks.every((m) => m.land === 280)).toBe(true);
     const gather = fx.gathers.find((g) => g.unit === 10 && g.start === 268)!;
@@ -294,7 +295,7 @@ describe('an interrupted cast', () => {
     toCast(p, fx, 'Forth Eorlingas!', 13);
     const ribbon = fx.ribbons.find((r) => r.unit === 13)!;
     expect(ribbon).toMatchObject({ start: 279 });
-    const marks = fx.marks.filter((m) => m.start === 268 && m.colour === ABILITY_LOOKS['Forth Eorlingas!']!.colour);
+    const marks = fx.marks.filter((m) => m.start === 268 && m.colour === ABILITY_LOOKS.theoden!.colour);
     expect(marks.length).toBe(3);
     stepTo(p, fx, 273);
     expect(ribbon.end).toBeLessThanOrEqual(ribbon.start);
@@ -354,7 +355,7 @@ describe('a caster dying with its projectiles or lobs in flight', () => {
     const events = stepTo(p, fx, land);
     const reached = events.filter((e): e is DamageEvent => e.type === 'damage' && e.source === cast.unit && e.kind === 'ability' && e.tick === land).map((e) => e.target);
     expect(reached.length).toBeGreaterThan(0);
-    const colour = ABILITY_LOOKS['Fire of Orthanc']!.colour;
+    const colour = ABILITY_LOOKS.saruman!.colour;
     for (const unit of reached) expect(fx.bursts).toContainEqual(expect.objectContaining({ unit, start: land, colour: EFFECTS.sparks.true }));
     // The blast, the scorch, and the big moment: shake, hit-stop and the screen's flash.
     expect(fx.bursts).toContainEqual(expect.objectContaining({ unit: null, start: land, heart: true }));
@@ -371,7 +372,7 @@ describe('the end of the fight', () => {
     const { p, fx } = fight('tanks', 'rings', 4);
     const cast = toCast(p, fx, 'Forth Eorlingas!', 5);
     expect(cast).toMatchObject({ tick: 219 });
-    const colour = ABILITY_LOOKS['Forth Eorlingas!']!.colour;
+    const colour = ABILITY_LOOKS.theoden!.colour;
     const marks = fx.marks.filter((m) => m.start === cast.tick && m.colour === colour);
     const gather = fx.gathers.find((g) => g.unit === cast.unit && g.start === cast.tick)!;
     const ribbon = fx.ribbons.find((r) => r.unit === cast.unit)!;
@@ -479,7 +480,7 @@ describe('travel', () => {
     expect(fx.missiles.filter((m) => m.from === cast.unit)).toEqual([expect.objectContaining({ kind: 'fireball', lob: true, to: null, toX: centre.x, toZ: centre.z, start: cast.releaseTick, end: land })]);
     expect(fx.scorches).toContainEqual(expect.objectContaining({ x: centre.x, z: centre.z, start: land }));
     // The telegraph holds until the lob lands.
-    const marks = fx.marks.filter((m) => m.start === cast.tick && m.colour === ABILITY_LOOKS['Fire of Orthanc']!.colour);
+    const marks = fx.marks.filter((m) => m.start === cast.tick && m.colour === ABILITY_LOOKS.saruman!.colour);
     expect(marks.length).toBe(aim.hexes.length);
     expect(marks.every((m) => m.land === land)).toBe(true);
   });
@@ -545,7 +546,7 @@ describe('impact', () => {
     const cast = toCast(p, fx, 'Sweep');
     const aim = cast.aims[0]!;
     expect(aim.select).toBe('cone');
-    const rings = fx.rings.filter((r) => r.colour === ABILITY_LOOKS.Sweep!.colour);
+    const rings = fx.rings.filter((r) => r.colour === ABILITY_LOOKS.sauron!.colour);
     expect(rings.map((r) => ({ x: r.x, z: r.z }))).toEqual(aim.hexes.map((h) => hexToWorld(h.hex)));
     // None reaches past its own hex.
     expect(rings.every((r) => r.to <= 1.1)).toBe(true);
@@ -563,11 +564,11 @@ describe('impact', () => {
     const { p, fx } = fight('tanks', 'mixed', 1);
     const cast = toCast(p, fx, 'Horn of Gondor');
     const centre = hexToWorld(cast.aims[0]!.centre!);
-    expect(fx.rings.filter((r) => r.colour === ABILITY_LOOKS['Horn of Gondor']!.colour)).toEqual([expect.objectContaining({ x: centre.x, z: centre.z, start: cast.releaseTick, strength: EFFECTS.wave.strength })]);
+    expect(fx.rings.filter((r) => r.colour === ABILITY_LOOKS.boromir!.colour)).toEqual([expect.objectContaining({ x: centre.x, z: centre.z, start: cast.releaseTick, strength: EFFECTS.wave.strength })]);
     expect(EFFECTS.wave.strength).toBeLessThan(1);
     const events = stepTo(p, fx, cast.releaseTick);
     const buffed = new Set(events.filter((e) => e.type === 'status' && e.source === cast.unit).map((e) => (e.type === 'status' ? e.target : -1)));
-    expect(new Set(fx.glows.filter((g) => g.start === cast.releaseTick && g.colour === ABILITY_LOOKS['Horn of Gondor']!.colour).map((g) => g.unit))).toEqual(buffed);
+    expect(new Set(fx.glows.filter((g) => g.start === cast.releaseTick && g.colour === ABILITY_LOOKS.boromir!.colour).map((g) => g.unit))).toEqual(buffed);
   });
 });
 
@@ -618,7 +619,7 @@ describe('big moments', () => {
     stepTo(p, fx, cast.releaseTick);
     const land = cast.releaseTick;
     expect(fx.shakes).toContainEqual(expect.objectContaining({ start: land, amplitude: EFFECTS.big.shake }));
-    expect(fx.flashes).toContainEqual(expect.objectContaining({ start: land, colour: ABILITY_LOOKS['You shall not pass']!.colour }));
+    expect(fx.flashes).toContainEqual(expect.objectContaining({ start: land, colour: ABILITY_LOOKS.gandalf!.colour }));
     const stop = fx.hitStops.find((s) => s.units[0] === cast.unit)!;
     expect(stop.start).toBe(land);
     expect(stop.units[0]).toBe(cast.unit);

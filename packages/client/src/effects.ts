@@ -433,9 +433,9 @@ export function fizzleColour(colour: number): number {
   return channel(16) | channel(8) | channel(0);
 }
 
-/** The look of an ability: from the table by its name, or its damage type's default. */
-export function abilityLook(name: string, damageType: DamageType = 'physical'): AbilityLook {
-  return ABILITY_LOOKS[name] ?? EFFECTS.abilityDefault[damageType];
+/** The look of a unit's or monster's ability: from the table by its id, or its damage type's default. */
+export function abilityLook(fighterId: string, damageType: DamageType = 'physical'): AbilityLook {
+  return ABILITY_LOOKS[fighterId] ?? EFFECTS.abilityDefault[damageType];
 }
 
 /** How a unit's or monster's ranged basic attacks look: from the table by its id, or the default. */
@@ -1104,7 +1104,7 @@ export class Effects {
   private cast(e: CastEvent): void {
     const { playback } = this;
     const unit = playback.combat.state.units[e.unit]!;
-    const look = abilityLook(e.ability, damageTypeOf(abilityOf(unit.unitId)));
+    const look = abilityLook(unit.unitId, damageTypeOf(abilityOf(unit.unitId)));
     const team = playback.history(e.unit).team ?? unit.team;
     const caster = playback.position(e.unit, e.tick);
     const cast: CastFx = {
