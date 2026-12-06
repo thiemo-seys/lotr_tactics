@@ -226,10 +226,12 @@ PLANNED = {
 
 def timing(unit: str) -> Timing:
     """A unit's, monster's or summon's Timing, read from packages/sim/src/data (units.ts for each unit's
-    classes, wind-up, hits and dash; templates.ts for the range each class's template gives; monsters.ts
-    for each monster's range, and its ability's wind-up, hits and dash if it has one; SUMMONS in units.ts
-    for the summons, which have none, with their range from SUMMON_STATS; rules.ts for the ticks a second,
-    the melee blow's delay and the gap between hits) and the viewer's playback.ts (SHOT_DELAY_TICKS)."""
+    template, wind-up, hits and dash; templates.ts for which templates are melee, MELEE_TEMPLATES;
+    monsters.ts for each monster's range, and its ability's wind-up, hits and dash if it has one; SUMMONS
+    in units.ts for the summons, which have none, with their range from SUMMON_STATS; rules.ts for the
+    ticks a second, the melee blow's delay and the gap between hits) and the viewer's playback.ts
+    (SHOT_DELAY_TICKS); or, for a unit in PLANNED that the sim doesn't have on its template yet, from
+    PLANNED."""
     if not _TIMINGS:
         rules = _read(DATA, 'rules.ts')
         if _number(rules, 'TICKS_PER_SECOND') != FPS:

@@ -30,7 +30,7 @@ A unit shows its star level on its model (`docs/viewer-spec.md` section 4, "Star
 
 Each script's docstring names its gear or its book moment, and the passage of the books it draws on. Frodo, Aragorn and Éomer, from the study, are the references. A new unit can start with its 1★ model alone: until it has the others, the client uses the level below.
 
-The 1★ models are rigged (Rigging below), their fittings bound like any other part. So are the 2★ models, as their 1★ models with the gear on (Gear models below), with Gimli's, Éomer's and Treebeard's as the pattern. The 3★ models are static for now: each of their scripts is a copy of its unit's 1★ script from before the rigs were merged in, with its book moment added, and binds nothing. The 19 units remade after the films had their 3★ scripts restyled to the new 1★ look, the moment kept.
+The 1★ models are rigged (Rigging below), their fittings bound like any other part. So are the 2★ models, as their 1★ models with the gear on (Gear models below), with Gimli's, Éomer's and Treebeard's as the pattern. The 3★ models are static for now: each of their scripts is a copy of its unit's 1★ script from before the rigs were merged in, with its book moment added, and binds nothing. A unit made since, such as those of slice B of `docs/roster-plan.md` (Gríma, Shagrat, the Mouth of Sauron, the Olog-hai) and Uglúk since he took up the bow, builds its 3★ model as its 2★ model does, with its 1★ script's `build()` and the book moment passed in, then calls `kit.unbound()`, which drops the joints and every part's binding, and finishes it static. The 19 units remade after the films had their 3★ scripts restyled to the new 1★ look, the moment kept.
 
 ### Gear models (2★)
 
@@ -101,7 +101,11 @@ if __name__ == '__main__':
 | Radagast | A badger at his right heel, as main drew it | `root`, so it stands where it is as he moves, is dazed or falls, and goes where the viewer moves him | 898 of 900 | 212,764 of 225,000 bytes | the 1★ model's, key for key; `clash.py` finds nothing new in his head or his chest; with `--targets=root` it finds his fist coming to rest on the badger's back as he dies (up to 7 mm, frames 12.5 to 15), which close renders show as his hand laid on it |
 | Gorbag | An orc-helm of Minas Morgul over his scarred bald crown, as main drew it: a cap of crude iron on a band of `trim`, with a beak-like nose-guard and the pale moon on its brow, his ears through its sides, without the scalp-lock main brought out through its crown, since the 1★ has none | `head` | 863 of 900 | 194,364 of 225,000 bytes | the 1★ model's, key for key; `clash.py` finds his bow at his left cheek as he draws (up to 34 mm, frames 1.5 to 2 of `attack`, where it takes 28 at 1★) and grazing the helm's moon as he nocks in `cast` (5 mm, frame 13); he ends his death 0.97 tall, as the 1★ does |
 | Grishnákh | A bandolier of knives over his left shoulder and the cape: in front it lies over the left strap of his harness across his bare chest to under his right arm, so his chest still shows two straps crossed, and across his back it rides higher, over the cape, with three sheathed knives, built a fifth shorter since `lanky()` draws them out with him. Main's ran round him in one tilted loop over the jerkin and the closed cape (`grishnakh-2.py`) | `spine` | 826 of 900 | 178,532 of 225,000 bytes | the 1★ model's, key for key; `clash.py` finds nothing, as at 1★, nor with `--targets=spine`; he ends his death 0.86 tall, where the 1★ ends 0.84 |
-| Uglúk | The war-horn at his right hip, on a baldric across his chest and back, as main drew them: it crosses his studded cuirass in front and runs under his mane behind | the baldric `spine`, and from where it comes over his belt `hips` (`follows`); the horn `hips` | 889 of 900 | 190,280 of 225,000 bytes | the 1★ model's, key for key; `clash.py` finds nothing, as at 1★, nor with `--targets=hips`: his cleaver keeps clear of the horn |
+| Uglúk | The war-horn at his left hip, on a baldric across his chest and back, as main drew them at his right, where his quiver hangs since he took up the bow: it crosses his studded cuirass in front and runs under his mane behind | the baldric `spine`, and from where it comes over his belt `hips` (`follows`); the horn `hips` | 891 of 900 | 221,640 of 253,125 bytes | the 1★ model's, key for key; `clash.py` finds what it finds at 1★, frame for frame (Orcs below) |
+| Shagrat | A helm of the Tower in place of his crest: a tall peaked cap of black iron with a nose-guard, a short spike of `trim` at its peak and the Red Eye on its brow, as on his shield | `head` | 772 of 900 | 194,356 of 253,125 bytes | the 1★ model's, key for key; `clash.py` finds what it finds at 1★, his blade fist by the helm's cheek in `idle` 41 mm where it takes 39 by his head |
+| Gríma | A chain of office in `trim`, as Théoden's counsellor wore it, hung in a deep curve across his chest over the stole of his livery, with a pendant at its lowest | `spine` | 632 of 900 | 180,660 of 253,125 bytes | the 1★ model's, key for key; `clash.py` finds what it finds at 1★, frame for frame |
+| Mouth of Sauron | The Red Eye on the brow of his helm, above its band of `trim`, split down its middle so each half lies on its facet of the helm | `head` | 538 of 900 | 173,168 of 253,125 bytes | the 1★ model's, key for key; `clash.py` finds what it finds at 1★, frame for frame |
+| Olog-hai | Spikes of black iron: three along the ridge of its hump, through the ragged cloth of its livery, and a horn on the crown of each pauldron | the hump's `spine`; the pauldrons' `upper_arm_l`, `upper_arm_r` | 863 of 2,250 | 206,304 of 371,250 bytes | the 1★ model's, key for key; `clash.py` finds what it finds at 1★, frame for frame; it ends its death 1.65 tall, where the 1★ ends 1.53 |
 | Lurtz | The sword of the Uruk-hai, hung bare at his left hip, its blade 0.33 long rather than main's 0.4, so it stays out of the ground as he kneels in `death` (`lurtz-2.py` says why); the 1★ arrow, where main shortened its point | `hips` | 821 of 900 | 188,752 of 225,000 bytes | the 1★ model's, key for key, where main's blade went 4.9 cm into the ground (frame 13 of `death`) and `grounded()` would have stopped his fall there; `clash.py` finds nothing new, and with `--targets=hips` the dropped bow's string and his bow hand on the blade as he falls (up to 25 mm, frames 10 to 15, and 24 mm, frames 13 to 15) |
 | Gothmog | The long black cloak of a captain of Morgul, from his shoulders under the mantle to a ragged hem on the ground, round his back from behind his left side to behind his right, 15 to 165 degrees where main's wrapped from -14 to 194 (`gothmog-2.py` says why), its top bent with his hunch | its top two rings `spine`, its flare and hem `root` (`follows`), so it stretches from his shoulders to where it falls | 840 of 900 | 185,984 of 225,000 bytes | the 1★ model's, key for key; `clash.py` finds nothing new; main's wrap had his knees, his cleaver fist and the banner's pole through its sides and, on his hips, his feet through its back as he kneels, and in this one nothing he moves or holds goes through it in any clip |
 | Sharku | A round black shield on his rein arm near the elbow, as main drew it on the 1★ arm, below the white locks over his shoulder | `forearm_l` | 1,209 of 1,350 | 275,196 of 337,500 bytes | the 1★ model's, key for key; `clash.py --carried=forearm_l` finds nothing new; with the warg's head, jaw, neck and body as `--targets`, its rim goes up to 45 mm into the hull of the bigger warg's neck as it tosses its head (`attack`), and the shield into the hull of its body as they go down in `death` (up to 168 mm), as he is dazed (68 mm) and as they rear (59 mm), where his rein fist, in the warg's ruff, goes as deep at 1★ (169, 144 and 91 mm) |
@@ -150,12 +154,16 @@ Triangles, Budget and Rig are the 1★ model's; 2★ and 3★ are the triangles 
 | Grishnákh | Orc | `units/grishnakh.py` | 668 | 800 | 16 bones, 7 clips | 826, rigged | 980 |
 | Lurtz | Orc | `units/lurtz.py` | 765 | 800 | 18 bones, 7 clips | 821, rigged | 931 |
 | Sharku | Orc | `units/sharku.py` | 1,173 | 1,200 | 33 bones, 7 clips | 1,209, rigged | 1,417 |
-| Uglúk | Orc | `units/ugluk.py` | 797 | 800 | 16 bones, 7 clips | 889, rigged | 995 |
+| Shagrat | Orc | `units/shagrat.py` | 770 | 800 | 16 bones, 7 clips | 772, rigged | 808 |
+| Uglúk | Orc | `units/ugluk.py` | 799 | 800 | 18 bones, 7 clips | 891, rigged | 999 |
+| Gríma | Man | `units/grima.py` | 512 | 800 | 18 bones, 7 clips | 632, rigged | 652 |
+| Mouth of Sauron | Man | `units/mouth-of-sauron.py` | 534 | 800 | 17 bones, 7 clips | 538, rigged | 598 |
 | Khamûl | Nazgûl | `units/khamul.py` | 1,144 | 1,200 | 32 bones, 7 clips | 1,150, rigged | 1,223 |
 | Ringwraith | Nazgûl | `units/ringwraith.py` | 659 | 800 | 17 bones, 7 clips | 654, rigged | 732 |
 | Witch-king | Nazgûl | `units/witch-king.py` | 1,194 | 1,200 | 32 bones, 7 clips | 1,326, rigged | 1,178 |
 | Treebeard | Ent | `units/treebeard.py` | 1,850 | 2,000 | 19 bones, 7 clips | 2,044, rigged | 1,967 |
 | Sauron | Dark Lord | `units/sauron.py` | 1,262 | 2,000 | 16 bones, 7 clips | 1,370, rigged | 1,390 |
+| Olog-hai | Troll | `units/olog-hai.py` | 843 | 2,000 | 16 bones, 7 clips | 863, rigged | 911 |
 
 ## Monsters and summons
 
@@ -676,18 +684,19 @@ Their `.glb` files are 190,436 bytes (Gandalf), 189,216 (Saruman) and 199,460 (R
 
 ### Orcs
 
-Gorbag (`units/gorbag.py`) is the Orcs' reference rig. Grishnákh, Uglúk, Lurtz and Gothmog follow his idle and run.
+Gorbag (`units/gorbag.py`) is the Orcs' reference rig. Grishnákh, Uglúk, Lurtz, Gothmog and Shagrat follow his run; Uglúk and Shagrat have idles of their own (Idle and victory below).
 
 - **One people, one way of moving.** Every Orc stands `ready` with `seconds` 2.0 and `crouch` 0.06: a restless low crouch, breathing quick. Every Orc runs `run` with `seconds` 0.43, `heavy` 0.7, `stride` 0.3, `lift` 0.25 and `lean` 6: low and quick, the knees well bent and the body over them. The stoop is in the rest pose, as Gothmog's deeper hunch is, so the Uruk-hai, Uglúk and Lurtz, who are built upright, move the same way standing taller.
 - **Bends, for no triangles.** Each body is split at the belt: the breeches, skirt or mail and the belt on `hips`, and the jerkin, cuirass, chest plate or bare chest on `spine` from a ring inside the belt, in as many bands as it had. Legs and arms already built as a thigh and a shin, or an upper arm and a forearm, overlap at the knee and the elbow. Grishnákh's were one bent tube each and are now two pieces that overlap at the joint's ring (`jointed()` in his script): the upper reaches 0.025 past it, a little wider, and the lower starts 0.025 before it, inside. Knee cops go with the shin, and Gothmog's elbow spike with his right forearm; his withered left arm has a bony knob at the elbow instead. Gorbag's scrap plates and pauldron ride `spine` with the jerkin and cowl they lie on, and the plates over his thighs `hips` with the belt they hang from. Grishnákh's harness and cape ride `spine` with his bare chest. Uglúk's tabard is only its panels below the belt, on `hips`, and his mane rides `head` above his nape and `spine` below it, so it falls from his head onto his back as he turns. Cowls, capes, mantles, pauldrons and quivers ride `spine`; loincloths, kilts and tabards hanging from the belt ride `hips`. No rig cost a triangle.
-- **Bones.** Gorbag and Lurtz have 18: the 16, `string` and `arrow`. Grishnákh, Uglúk and Gothmog have the 16.
+- **Bones.** Gorbag, Lurtz and Uglúk have 18: the 16, `string` and `arrow`. Grishnákh, Gothmog and Shagrat have the 16.
 - **Archers** (An archer at the draw above).
   - Lurtz draws to his jaw as Faramir draws to his cheek, and takes Faramir's shot. His cast, Piercing arrow, is the heavy cast `shot`.
+  - Uglúk, since slice B of `docs/roster-plan.md` an Archer, draws the yew bow of the Uruk-hai in his left hand to his jaw as Lurtz does, and fetches his arrows from a quiver at his right hip (`quiver='hip'`, as Haldir's). His cast, Bred for war, is a shout of his own (`shout()` in his script): the string let down, the bow flung up high and his fist after it, his head thrown back, at its height on frame 12, then drawn again. His cleaver and shield are gone, and his 2★ horn moved from his right hip to his left, for the quiver.
   - Gorbag draws a short bow close before his jutting face, to under his chin (`anchor='chin'`). As the fresh arrow is nocked his bow tips forward (`point` 35) and comes in only a share of the way (`gather` 0.3), and his hand snaps out to his side from the loose (`snap`).
   - Gorbag's cast, Volley, is `flurry`: three shots `every` 3 frames, as the sim looses them, his hand snapping out and a little down (`snap` (0.14, -0.02, -0.03)), so it comes back to the string under his jaw rather than through it.
 - **What the hands hold.**
   - Grishnákh's long knife and dagger go from the grip to the point, their edges down and out.
-  - Uglúk's cleaver goes from the grip to its clipped end, its edge out to his right. His shield goes from the grip behind its middle up to its rim, facing the front.
+  - Shagrat's broad orc-blade goes from the grip to the point, its edge out to his right; his shield of the Red Eye from the grip behind its middle up to its rim, facing the front.
   - Gothmog's hooked blade goes from his fist up the haft to the top of its hook (`hooked_blade()`), its edge out from his head (`edge_out()`). His war-banner is a pole (`fit(pole='l', free=('cast',))`): planted, carried, toppling across the hex and lifted, as Aragorn's standard is.
 - **Gothmog's hooked blade** is long and held up beside a big head with swept-back ears, and `fit()` pulls a blade that would leave the hex in towards him. So:
   - His `chop` cleaves straight down (`steep` 60), turned out to his right so it shows from behind (`out` 40).
@@ -696,6 +705,7 @@ Gorbag (`units/gorbag.py`) is the Orcs' reference rig. Grishnákh, Uglúk, Lurtz
   - His elbow leads it down (`elbow` 0.25), a quarter of the way forward and down on the frame before the blow, so his arm turns less as it lands. His hunch carries his shoulder lower and further forward than an upright Orc's: without it the blade swung out past the side of his hex between those frames, and drawing it in there (`between`) took the hook 5 mm into the ground as it landed.
   - His rally (`plant`) and his victory (`raise`) take the blade up beside his head (`out` 0.45 and 0.4).
   - Falling, he keeps it upright beside him as the banner topples. This is `knees` with `hand='l'`: `holding()` lays the banner down, and the blade is in the hand `knees` rests upright.
+- **Shagrat** is hunched and long-armed, a big Orc of Mordor. His cast, Captain of the Tower, is a sweep of his own (`captain()` in his script): the blade swept level round his front, low under his hunched head, out to either side and back, the shield braced after it, at its height on frame 12; the library's `sweep` swings at an upright body's shoulder height and took the blade through his head.
 - **Lurtz's drawing hand** rests under his jaw, before his chest, so when dazed it sags in front of the chest (`dazed`'s `off_back` 0) rather than swinging back into it.
 
 | Clip | Gorbag | Grishnákh | Uglúk | Lurtz | Gothmog |
@@ -708,9 +718,38 @@ Gorbag (`units/gorbag.py`) is the Orcs' reference rig. Grishnákh, Uglúk, Lurtz
 | `death` | `knees`, `hand='r'`, `slump` 0.7: kneeling over his bow, 0.5 s, ending 0.97 tall | `knees`, `lay` 0.12, 0.5 s, ending 0.84 tall | `knees` (shield hand), `slump` 0.6: the shield laid down before him, 0.5 s, ending 1.10 tall | `knees` (bow hand), dropped, 0.5 s, ending 1.03 tall | `knees`, `hand='l'`: the banner toppling, the blade upright, 0.5 s, ending 1.38 tall (the banner) |
 | `victory` | `aloft`, 0.8 s | `raise`, `out` 0.4, 0.8 s | `raise`, 0.8 s | `aloft`, 0.8 s | `raise`, `out` 0.4, 0.8 s, the banner lifted |
 
-Their `.glb` files are 186,960 bytes (Gorbag), 162,064 (Grishnákh), 180,672 (Uglúk), 181,848 (Lurtz) and 180,360 (Gothmog).
+Their `.glb` files are 186,960 bytes (Gorbag), 162,064 (Grishnákh), 180,672 (Uglúk, with the cleaver), 181,848 (Lurtz) and 180,360 (Gothmog). Uglúk's, with the bow, is 212,048 and Shagrat's 195,064.
 
-`clash.py` finds Gorbag's bow at his left cheek as he draws (up to 28 mm, frames 0 to 2 of `attack`) and his string and arrow in his head as he draws and nocks, as before; the bow no longer touches his tusk in his cast. It finds nothing for Grishnákh, nor with `--targets=spine`, and nothing for Uglúk, nor with `--targets=hips`. Gothmog's pommel comes by his ear as the blow comes over (11 mm, frame 6.5 of `attack`), his fist by it in `idle` (5 mm, frames 19 to 19.5), and the pommel on his chest as he is dazed (6 mm, frames 14 to 14.5). Lurtz's are under Checking clashes below.
+| Clip | Uglúk, with the bow | Shagrat |
+|---|---|---|
+| `idle` | his own (`character/ugluk.py`), 2.4 s: stamping at the draw | his own (`character/shagrat.py`), 2.4 s: rocking, knocking the blade on his shield's rim |
+| `move` | `run`, Orcs', drawn (`carry='steady'`), 0.43 s | the same, the shield held up (`off='high'`) |
+| `attack` | `shot`, drawn, `quiver='hip'`, `wide` 0.3, 0.6 s: loosed on frame 3 | `chop`, `wide` 0.3, 0.73 s: blow on frame 7 |
+| `cast` | `shout()` (Bred for war), 1.0 s, height on frame 12 | `captain()` (Captain of the Tower), 1.0 s, height on frame 12 |
+| `stun` | `dazed` (bow hand), `low` 0.8, `droop` 0.5, `off_back` 0, 1.2 s | `dazed`, 1.2 s |
+| `death` | `knees` (bow hand), dropped, 0.5 s, ending 1.02 tall | `knees`, `slump` 0.7, dropped, 0.5 s, ending 1.02 tall |
+| `victory` | his own, 2.8 s: two stamps, then the bow pumped high | his own, 2.4 s: the blade hammered on the shield, then thrust up |
+
+`clash.py` finds Gorbag's bow at his left cheek as he draws (up to 28 mm, frames 0 to 2 of `attack`) and his string and arrow in his head as he draws and nocks, as before; the bow no longer touches his tusk in his cast. It finds nothing for Grishnákh, nor with `--targets=spine`. With `studded-leather`, Uglúk's string and arrow go into the hull of his head and mane as he draws, nocks and stands at the draw (up to 40 mm), as Lurtz's do, and further as his shout swings the bow down across him and up (the arrow up to 84 mm, frame 6.5 of `cast`), which close renders show passing before his face, inside the hull his mane makes; his bow fist comes by his head as he pumps it high in `victory` (35 mm). With `mail,plate`, Shagrat's blade fist comes by his head as he knocks the blade on the shield in `idle` (up to 39 mm) and his chest as he sweeps (17 mm, frame 21 of `cast`), and his shield fist into his chest as he slumps over it in `death` (up to 89 mm, frames 7.5 to 15), which close renders show as the shield laid under him. Gothmog's pommel comes by his ear as the blow comes over (11 mm, frame 6.5 of `attack`), his fist by it in `idle` (5 mm, frames 19 to 19.5), and the pommel on his chest as he is dazed (6 mm, frames 14 to 14.5). Lurtz's are under Checking clashes below.
+
+### Men of the Enemy
+
+Gríma (`units/grima.py`) and the Mouth of Sauron (`units/mouth-of-sauron.py`), Sorcerers and Sages, are robed to the ground and rigged as the robed Elves and the Istari are, with `robed()`: the chest on `spine` from a ring inside the belt, the skirt on `hips`, and the robe below the knees on `robe`. They run the Elves' run under the robe (`off='steady'`), Gríma stooped forward (`lean` 12). Each has idles and victories of his own (Idle and victory below).
+
+- **Gríma**, 18 bones: the 16, `robe` and `knife`. Stooped, his head thrust forward and down, pale and black-robed, his collar of fur and the stole down his front in his livery. His knife rides its own bone from his right hand, so his attack is `pelt` with `stone='knife'`: the knife flicked overhand at the foe on frame 3 and another drawn from the sheath at his hip (the joint `pouch`), as Pippin's stones are. His cast, Wormtongue, is a whisper of his own (`whisper()` in his script): he leans in, a hand cupped at his mouth, at its height on frame 15.
+- **The Mouth of Sauron**, 17 bones: the 16 and `robe`. Tall in a closed helm, his huge mouth below it, his robe parted over black armour down his front. His right hand is raised and open: his attack is `bolt`, thrust out from it. His left fist holds up the mithril coat, the token of Frodo's capture, which he raises high overhead for his cast, The Herald's tokens (`beacon`, `hand='l'`), at its height on frame 15.
+
+| Clip | Gríma | Mouth of Sauron |
+|---|---|---|
+| `idle` | his own (`character/grima.py`), 2.8 s: wringing his hands, glancing round | his own (`character/mouth_of_sauron.py`), 3.2 s: the tokens shaken slowly before him, the helm tilting |
+| `move` | `run`, `heavy` 0.15, `stride` 0.34, `lift` 0.2, `lean` 12, `off='steady'`, 0.5 s | `run`, `heavy` 0.15, `stride` 0.42, `lift` 0.3, `lean` 6, `off='steady'`, 0.5 s |
+| `attack` | `pelt`, `stone='knife'`, 0.67 s: thrown on frame 3 | `bolt`, 0.6 s: loosed on frame 3 |
+| `cast` | `whisper()` (Wormtongue), 1.0 s, height on frame 15 | `beacon`, `hand='l'` (The Herald's tokens), 1.0 s, height on frame 15 |
+| `stun` | `dazed`, `low` 0.4, 1.2 s | `dazed`, `low` 0.5, 1.2 s |
+| `death` | `knees`, `slump` 0.8, dropped, `behind` -0.06, 0.5 s, ending 0.99 tall | `knees`, dropped, 0.5 s, ending 1.04 tall |
+| `victory` | his own, 2.4 s: creeping forward, the knife lifted to his face | his own, 2.6 s: laughing, head back, then leering |
+
+Their `.glb` files are 169,344 bytes (Gríma) and 170,380 (the Mouth of Sauron). With `robe`, `clash.py` finds Gríma's knife by his chest as it goes back into its sheath (17 mm, frame 10.5 of `attack`) and his left hand on his chest as he whispers and as he is dazed (18 and 27 mm), which close renders show as his hand at his breast; with `robe,armour`, the Mouth's left fist and the coat by his chest as he falls (32 mm, frames 8 to 10 of `death`).
 
 ### The Large units
 
@@ -746,6 +785,8 @@ Treebeard (`units/treebeard.py`) and Sauron (`units/sauron.py`) are built at ful
 
 Their `.glb` files are 292,312 bytes (Treebeard) and 223,528 (Sauron).
 
+**The Olog-hai** (`units/olog-hai.py`), from slice B of `docs/roster-plan.md`, is Large too, 2.28 tall, rigged with `Rig(kind='large')` and the 16 bones. A troll of Mordor, on the Cave Troll's pattern (`units/cave-troll.py`) but straighter-backed and narrower at the shoulders, in stony grey hide, armoured in black iron: a breastplate, a gorget, pauldrons and an iron cap with a nose-guard. It holds a war-hammer upright in its right fist and a round shield on its left forearm, the shield bound to `hand_l` so `fit()` keeps it in its room with the hand; its livery is the shield's face, its loincloth and the ragged cloth over its hump. Its attack is a blow of its own (`hammer_blow()` in its script), the hammer heaved up and brought down before it onto the foe, blow on frame 7, since the library's `smash` swung its elbows out past its hex; its cast, Troll's grip, is its own too (`grip()`): its free left hand thrust far out ahead and clutching at the cast's height, its release on frame 15, then hauled back to its chest as the foe is dragged in, and the hammer brought down on it 8 frames later. It runs heavy (`heavy` 1.0, `stride` 0.42, 0.6 s), is dazed 1.5 s, and dies to its knees, slumping back (`slump` 0.8, `back` 0.25), ending 1.53 tall. Its idle and victory are its own (`character/olog_hai.py`). Its `.glb` file is 203,528 bytes. With `hide,iron`, `clash.py` finds its hammer fist in the hull of its hump as the hammer is heaved up and comes back to rest (up to 119 mm, frame 14 of `attack`, and 91 mm, frame 24 of `cast`) and its fists by its chest as it falls (69 mm), which close renders show passing beside its shoulder and over its iron, the hull the hump makes overstating it.
+
 ## The clip library
 
 `clips.py` keyframes each clip on every frame, at 30 frames a second, from a few channels a style gives for each frame: the hips' movement and each bone's turn, and for arms and legs a target the IK reaches (`clips.py` lists the channels). Arms reach with the chest or, for a weapon's path drawn where it goes, in the model's own frame; feet are placed on the ground, so they stay planted while the body moves above them. A script picks a style by name, with options, or writes its own function:
@@ -772,7 +813,7 @@ The clips ease so they read as weight, not machinery: a wind-up from frame 0, wh
 
 ### Idle and victory
 
-The 36 units take `idle` and `victory` from `character/<id>.py` (with `_` for `-`), not from the styles above: each module's `CLIPS` gives the two as a unit's Rig takes them, wrapped as its script wraps its other clips, and `Rig.build()` takes them where the script gives none of its own (`rig.character_clips()`), so a unit's 1★ model and its 2★ gear model share them. They are in the unit's own character and big enough to read at the game's camera (`docs/viewer-spec.md` section 4, Rigs and clips): Sam swinging his pan, Gandalf commanding, Gollum gleeful over his precious, Legolas leaping into a spin, Treebeard marching on Isengard, a Rider's mount that can't stand still. They were chosen in a study (`anim-study/roster/`), whose README says what each does and what still reads weakly. An idle lasts 1.5 to 4 s and a victory up to 3 s, and their files are bigger for it (`rig.MAX_BYTES`).
+Every unit takes `idle` and `victory` from `character/<id>.py` (with `_` for `-`), not from the styles above: each module's `CLIPS` gives the two as a unit's Rig takes them, wrapped as its script wraps its other clips, and `Rig.build()` takes them where the script gives none of its own (`rig.character_clips()`), so a unit's 1★ model and its 2★ gear model share them. They are in the unit's own character and big enough to read at the game's camera (`docs/viewer-spec.md` section 4, Rigs and clips): Sam swinging his pan, Gandalf commanding, Gollum gleeful over his precious, Legolas leaping into a spin, Treebeard marching on Isengard, a Rider's mount that can't stand still. They were chosen in a study (`anim-study/roster/`), whose README says what each does and what still reads weakly. An idle lasts 1.5 to 4 s and a victory up to 3 s, and their files are bigger for it (`rig.MAX_BYTES`).
 
 - Each module's docstring says what its idle and victory do. Some hold helpers other units import: `frodo.py` the Hobbits' and Dwarves', `faramir.py` the archers', `gandalf.py` those with a staff, and `eomer.py` the Riders'; `common.py` the helpers several share.
 - The monsters and summons keep the library's styles, named in their scripts. A unit's script that names its own `idle` or `victory` keeps it, as a study's build does.
@@ -782,7 +823,8 @@ The 36 units take `idle` and `victory` from `character/<id>.py` (with `_` for `-
 
 Every style keys its clip in its own time, as the sim had blows and casts land: an attack's blow or shot on frame 3, and a cast's height on a frame of its own, 3 to 6, after a few frames of wind-up from a first frame already drawn back. The frames and lengths in this file's tables of clips are those keys. The sim now lands a melee blow 7 frames after its attack, and an ability at the end of its wind-up, 11 to 18 frames after its cast, striking or loosing again every 3 frames for several hits (`docs/viewer-spec.md` section 4, Rigs and clips), and `made()` fits each style's attack and cast to them (`timed()`), so every unit's timing comes from the sim:
 
-- `rig.timing(unit)` reads them from `packages/sim/src/data`: the range its first class's template gives (`templates.ts`), its ability's `windupSeconds`, `hits` and whether it dashes (`units.ts`), and `meleeHitSeconds` and `multiHitSeconds` (`rules.ts`), with the viewer's `SHOT_DELAY_TICKS` (`src/playback.ts`). A gear model takes its unit's. A monster's range is its own stats' (`monsters.ts`), and its ability's wind-up, hits and dash are read as a unit's, if it has one; a summon (`SUMMONS` in `units.ts`) has no ability, and its range is read from the stats it is made with (`rig.SUMMON_STATS`: `ORC_GRUNT_STATS` in `templates.ts`, the Eye's in `ring.ts`). A fighter with no ability has no cast (Monsters and summons below).
+- `rig.timing(unit)` reads them from `packages/sim/src/data`: whether its template is a melee one (`template` in `units.ts`, `MELEE_TEMPLATES` in `templates.ts`), whatever its Range, its ability's `windupSeconds`, `hits` and whether it dashes (`units.ts`), and `meleeHitSeconds` and `multiHitSeconds` (`rules.ts`), with the viewer's `SHOT_DELAY_TICKS` (`src/playback.ts`). A gear model takes its unit's. A monster's range is its own stats' (`monsters.ts`), and its ability's wind-up, hits and dash are read as a unit's, if it has one; a summon (`SUMMONS` in `units.ts`) has no ability, and its range is read from the stats it is made with (`rig.SUMMON_STATS`: `ORC_GRUNT_STATS` in `templates.ts`, the Eye's in `ring.ts`). A fighter with no ability has no cast (Monsters and summons below).
+- **Planned units.** A unit the roster plan brings in or moves to another template is timed from `rig.PLANNED`, its template, wind-up and hits, until the sim's data has it on that template; from then on from the sim's data. Slice B's are there: Gríma, Shagrat, the Mouth of Sauron and the Olog-hai, and Uglúk as an Archer. Remove an entry once the sim has it.
 - **A ranged attack** keeps its shot on frame 3, as keyed.
 - **A melee attack** draws back for the 4 frames more the blow now waits: it starts `BEGIN` (0.35) of the way from rest to the style's first key, drawn back, eases into it by frame 4, and then plays as keyed, so the blow, as fast as ever, lands on frame 7, and the clip is 4 frames longer.
 - **A cast** reaches the frame it releases on at the end of its wind-up: its height, or for a unit whose ability dashes or charges (Grishnákh, Khamûl, Théoden and the Witch-king) the frame its style springs on, which it marks `off` (`lunge`'s frame 2, `charge`'s and `leap`'s frame 1), since `move` carries it on from the release (`docs/viewer-spec.md` section 5). It starts `BEGIN` of the way into its first key and eases into it over half of the wind-up before its last 2 frames (`FAST`); the frames it keys before those play slowly over the rest, the staff raised, the mount gathered on its haunches or the bow drawn at leisure; and its last 2 frames, the blow, the loose or the stamp, at their own pace. Its hits, and 4 frames after the last (`FOLLOW`), play at their own pace too, so a flurry still looses every 3 frames, and the rest, the recovery, is drawn in only as far as it must be to keep the clip within a second (`LONGEST`).
@@ -811,6 +853,7 @@ As built:
 | Gollum | 0.67 s, blow on frame 7 | 1.00 s, height on frame 12, again on 15, 18 |
 | Gorbag | 0.60 s, shot on frame 3 | 1.00 s, height on frame 12, again on 15, 18 |
 | Gothmog | 0.73 s, blow on frame 7 | 1.00 s, height on frame 12 |
+| Gríma | 0.67 s, shot on frame 3 | 1.00 s, height on frame 15 |
 | Grishnákh | 0.67 s, blow on frame 7 | 1.00 s, height on frame 11, setting off on its dash |
 | Haldir | 0.60 s, shot on frame 3 | 1.00 s, height on frame 12 |
 | Háma | 0.67 s, blow on frame 7 | 1.00 s, height on frame 12 |
@@ -818,16 +861,19 @@ As built:
 | Legolas | 0.60 s, shot on frame 3 | 1.00 s, height on frame 12, again on 15, 18, 21, 24 |
 | Lurtz | 0.60 s, shot on frame 3 | 1.00 s, height on frame 12 |
 | Merry | 0.67 s, blow on frame 7 | 0.97 s, height on frame 12 |
+| Mouth of Sauron | 0.60 s, shot on frame 3 | 1.00 s, height on frame 15 |
+| Olog-hai | 0.73 s, blow on frame 7 | 1.00 s, height on frame 15 |
 | Pippin | 0.67 s, shot on frame 3 | 1.00 s, height on frame 12 |
 | Radagast | 0.60 s, shot on frame 3 | 1.00 s, height on frame 15 |
 | Ringwraith | 0.67 s, blow on frame 7 | 1.00 s, height on frame 15 |
 | Sam | 0.73 s, blow on frame 7 | 1.00 s, height on frame 12 |
 | Saruman | 0.60 s, shot on frame 3 | 1.00 s, height on frame 15 |
 | Sauron | 0.73 s, blow on frame 7 | 1.00 s, height on frame 15 |
+| Shagrat | 0.73 s, blow on frame 7 | 1.00 s, height on frame 12 |
 | Sharku | 0.67 s, blow on frame 7 | 0.97 s, height on frame 12 |
 | Théoden | 0.67 s, blow on frame 7 | 1.00 s, height on frame 11, setting off on its dash |
 | Treebeard | 0.67 s, blow on frame 7 | 1.00 s, height on frame 15 |
-| Uglúk | 0.67 s, blow on frame 7 | 1.00 s, height on frame 12 |
+| Uglúk | 0.60 s, shot on frame 3 | 1.00 s, height on frame 12 |
 | Witch-king | 0.67 s, blow on frame 7 | 1.00 s, height on frame 11, setting off on its dash |
 
 Three units' clips changed to keep in step with the sim. Gorbag's Volley and Gollum's My precious strike or loose every 3 frames, as their hits come, where they had every 4 and 5 (`flurry`'s `every` 3, and `bites`' default, now 3). Haldir's Lórien volley looses its three arrows together at its release, so his cast is a heavy `shot` from the draw (`rise` 10, the fresh arrow from his hip) rather than a `flurry` of three one after another. And Treebeard's idle is 2.6 s rather than 3.0 s, so his longer attack and cast keep his `.glb` within its size (298,432 bytes of 300,000 then, and his gear model's 336,616 of 337,500; since he was remade, 292,312 and 311,744, The Large units above).
