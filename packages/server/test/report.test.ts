@@ -369,6 +369,34 @@ describe('errors in a match', () => {
     expect(sam.inbox.some((m) => m.type === 'left')).toBe(false);
   });
 
+  it('in a create close the lobby it made', () => {
+    const logs: LogEntry[] = [];
+    const lobbies = new Lobbies(new FakeHost(), { seed: () => 6, log: (entry) => logs.push(JSON.parse(JSON.stringify(entry)) as LogEntry) });
+    const client = new FakeClient(7);
+    vi.spyOn(Lobby.prototype, 'join').mockImplementation(() => {
+      throw new Error('The create tripped.');
+    });
+    lobbies.receive(client, JSON.stringify({ type: 'create', name: 'Sam' }));
+    const code = logs.find((e) => e.event === 'lobby-created')!.lobby;
+    expect(logs.find((e) => e.event === 'error')).toMatchObject({ where: 'message:create', lobby: code, report: null });
+    expect(logs.at(-1)).toEqual({ level: 'info', event: 'lobby-closed', lobby: code, reason: 'error' });
+    expect(lobbies.count).toBe(0);
+    expect(last(client.inbox, 'refused')).toEqual({ type: 'refused', request: 'create', reason: 'Something went wrong on the server.' });
+  });
+
+  it('in a disconnect are logged with a report and close only that lobby', () => {
+    const { logs, lobbies, client, code } = startedLobby();
+    vi.spyOn(Lobby.prototype, 'disconnect').mockImplementation(() => {
+      throw new Error('The disconnect tripped.');
+    });
+    expect(() => lobbies.disconnect(client)).not.toThrow();
+    const entry = logs.find((e) => e.event === 'error')!;
+    expect(entry).toMatchObject({ where: 'disconnect', lobby: code, error: { message: 'The disconnect tripped.' } });
+    expect(entry.report).toMatchObject({ source: 'server', lobby: code });
+    expect(logs.at(-1)).toEqual({ level: 'info', event: 'lobby-closed', lobby: code, reason: 'error' });
+    expect(lobbies.count).toBe(0);
+  });
+
   it('are logged without a report, and refused, when there is no lobby', () => {
     const logs: LogEntry[] = [];
     const lobbies = new Lobbies(new FakeHost(), { log: (entry) => logs.push(entry) });

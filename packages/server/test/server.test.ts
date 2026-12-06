@@ -221,6 +221,9 @@ describe('POST /report', () => {
     const frodo = await connect();
     frodo.send({ type: 'create', name: 'Frodo' });
     const { code } = await frodo.next('joined');
+    // In the waiting room there is no game to report on, and that doesn't use up the lobby's record.
+    expect((await report({ source: 'game', lobby: code, seat: 0, error: { message: 'Early' } })).status).toBe(204);
+    expect(logged().at(-1)).toMatchObject({ event: 'client-report', report: { error: { message: 'Early' } }, server: null });
     frodo.send({ type: 'start' });
     await frodo.next('state');
     const response = await report({ source: 'game', lobby: code.toLowerCase(), seat: 0, error: { message: 'Boom' } });
@@ -242,6 +245,24 @@ describe('POST /report', () => {
     expect((await fetch(`${base()}/report`)).status).toBe(405);
     expect((await report({ padding: 'x'.repeat(SERVER.maxReportBytes) })).status).toBe(413);
     expect(logged().at(-1)).toMatchObject({ level: 'warn', event: 'report-refused', reason: 'too large' });
+  });
+
+  it('turns away a body that grows too large as it comes, with no length given', async () => {
+    const before = lines.length;
+    const status = await new Promise<number | 'reset'>((done) => {
+      const sent = request({ host: '127.0.0.1', port: server.port, method: 'POST', path: '/report', headers: { 'content-type': 'application/json' } }, (response) => {
+        response.resume();
+        done(response.statusCode ?? 0);
+      });
+      sent.on('error', () => done('reset'));
+      // Chunked, so there is no Content-Length to check first.
+      const chunk = 'x'.repeat(64 * 1024);
+      for (let sentBytes = 0; sentBytes <= SERVER.maxReportBytes; sentBytes += chunk.length) sent.write(chunk);
+      sent.end();
+    });
+    expect([413, 'reset']).toContain(status);
+    await until(() => logged().slice(before).some((e) => e.event === 'report-refused'));
+    expect(logged().slice(before)).toContainEqual(expect.objectContaining({ level: 'warn', event: 'report-refused', reason: 'too large' }));
   });
 
   it("logs how many reports a window turned away when it ends, even if none come after", () => {
@@ -293,6 +314,7 @@ describe('POST /report', () => {
     const limit = new ReportLimit(() => {}, { now: () => time, later: () => () => {} });
     expect(limit.take()).toBe(true);
     expect(limit.mayRecord('abcde')).toBe(true);
+    limit.recorded('abcde');
     expect(limit.mayRecord('ABCDE ')).toBe(false);
     expect(limit.mayRecord('FGHJK')).toBe(true);
     time += SERVER.reportSeconds * 1000;
