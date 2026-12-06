@@ -5,7 +5,7 @@
 import { ownedUnits } from '@lotr-tactics/sim';
 import { LOBBY, PROTOCOL_VERSION, type ServerMessage } from '@lotr-tactics/server';
 import { SocketConnection, againstBots, linkSeed, savedSeat, socketUrl, type Connection } from './connection.js';
-import { fightLink } from './fight-link.js';
+import { fightHash, fightLink } from './fight-link.js';
 import { PlayFlow, outcomeText } from './flow.js';
 import { AbilityWatch } from './ability-watch.js';
 import { SoundSystem } from './audio.js';
@@ -24,6 +24,7 @@ import { ShopBar } from './play/shop-bar.js';
 import { renderPlayers, renderTraits, toggleGifts } from './play/side-panels.js';
 import { renderViewingBar } from './play/viewing-bar.js';
 import { portraitUrls } from './portraits.js';
+import { pageReport, type PageInfo, type PageReport } from './report.js';
 import { FightScene } from './scene.js';
 import { ShopDrawer } from './shop.js';
 import { DEFAULT_SOUND, SoundWatch, cue, type Hearing } from './sound.js';
@@ -35,6 +36,7 @@ import { MeterPanel } from './ui/meter.js';
 import { preloadImages } from './ui/preload.js';
 import { soundControls } from './ui/sound-panel.js';
 import { blockDisabledClicks, fillIcons, isEnabled, setEnabled, setText, show, toggle } from './ui/dom.js';
+import { installErrorReports } from './ui/error-panel.js';
 import { fighterTip, ownedUnitTip } from './tips.js';
 import { huntedUnit } from './traits.js';
 import { tipCard } from './ui/tip-card.js';
@@ -47,6 +49,8 @@ import './style.css';
 const NAME_KEY = 'lotr-tactics-name';
 
 const element = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+// Errors the page doesn't catch become reports (game-spec section 12, Errors).
+installErrorReports(playReport);
 fillIcons(document);
 setText(element('version'), `v${__APP_VERSION__} · protocol ${PROTOCOL_VERSION}`);
 // Fingers' taps, long presses, drags and the camera (game-spec section 12, Phones and tablets).
@@ -374,6 +378,26 @@ function backToMenu(message: string): void {
 
 function receive(message: ServerMessage): void {
   flow.receive(message, performance.now());
+}
+
+/**
+ * A report on an error: the lobby, the seat, the last state from the server, and the person's fight
+ * as a fight link's hash while it is on screen. The server adds its own report on the game, with the
+ * record that plays it again, in its log (server-spec section 13.3).
+ */
+function playReport(error: unknown, page: PageInfo): PageReport {
+  const lobby = flow.lobby?.code ?? null;
+  const fight = flow.fightInput();
+  return pageReport({
+    source: lobby === null ? 'play' : 'game',
+    version: __APP_VERSION__,
+    page,
+    error,
+    lobby,
+    seat: lobby === null ? null : flow.you,
+    state: flow.state,
+    known: { show: flow.show.kind, bots: botsGame, fight: fight === null ? null : fightHash(fight, __APP_VERSION__), state: flow.state },
+  });
 }
 
 // Sound

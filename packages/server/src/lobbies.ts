@@ -1,10 +1,12 @@
 // Every lobby on a server: codes, joining, routing messages and closing idle lobbies
-// (docs/server-spec.md sections 7 and 8).
+// (docs/server-spec.md sections 7 and 8), and what it logs (section 13).
 
 import { LOBBY, SERVER } from './config.js';
 import type { Host } from './host.js';
+import { SILENT, errorInfo, type Logger } from './log.js';
 import { Lobby, type Client } from './lobby.js';
 import { parseClientMessage, type ClientMessage } from './protocol.js';
+import type { GameReport } from './report.js';
 
 export interface LobbiesOptions {
   /** The seed for each new lobby's game. By default, a random one from the host. */
@@ -14,7 +16,16 @@ export interface LobbiesOptions {
    * seed is hidden information (docs/server-spec.md section 9).
    */
   readonly chosenSeeds?: boolean;
+  /** Where lobbies and their matches log (section 13.2). Nothing by default. */
+  readonly log?: Logger;
+  /** The game's version, for game reports. */
+  readonly version?: string;
 }
+
+/** What people in a lobby are told when its game breaks. */
+export const BROKEN_GAME = 'Something went wrong with this game, and it has ended.';
+/** The reason a message is refused when handling it broke something outside a lobby. */
+const SERVER_ERROR = 'Something went wrong on the server.';
 
 export class Lobbies {
   private readonly lobbies = new Map<string, Lobby>();
@@ -24,22 +35,49 @@ export class Lobbies {
   private readonly creates = new WeakMap<Client, number[]>();
   /** Where each connection that is in a lobby sits. */
   private readonly places = new Map<Client, { readonly lobby: Lobby; readonly seat: number }>();
+  private readonly log: Logger;
+  private readonly version: string;
 
   constructor(
     private readonly host: Host,
     private readonly options: LobbiesOptions = {},
-  ) {}
+  ) {
+    this.log = options.log ?? SILENT;
+    this.version = options.version ?? 'unknown';
+  }
 
   /** Open lobbies. */
   get count(): number {
     return this.lobbies.size;
   }
 
-  /** Handles a message from a connection. Anything that isn't allowed is refused with a reason. */
+  /**
+   * Handles a message from a connection. Anything that isn't allowed is refused with a reason. If
+   * handling it throws, the error is logged with a report on the lobby's game, and the lobby closes.
+   */
   receive(client: Client, text: string): void {
     const message = parseClientMessage(text);
-    const reason = message === null ? "That message isn't understood." : this.handle(client, message);
-    if (reason !== null) client.send({ type: 'refused', request: message?.type ?? 'unknown', reason });
+    let reason: string | null;
+    try {
+      reason = message === null ? "That message isn't understood." : this.handle(client, message);
+    } catch (error) {
+      const lobby = this.places.get(client)?.lobby ?? null;
+      this.fail(lobby, error, `message:${message?.type ?? 'unknown'}`);
+      if (lobby === null) client.send({ type: 'refused', request: message?.type ?? 'unknown', reason: SERVER_ERROR });
+      return;
+    }
+    if (reason === null) return;
+    const place = this.places.get(client);
+    this.log({
+      level: 'info',
+      event: 'refused',
+      connection: client.id ?? null,
+      lobby: place?.lobby.code ?? null,
+      seat: place?.seat ?? null,
+      request: message?.type ?? 'unknown',
+      reason,
+    });
+    client.send({ type: 'refused', request: message?.type ?? 'unknown', reason });
   }
 
   /** A connection closed. */
@@ -47,7 +85,11 @@ export class Lobbies {
     const place = this.places.get(client);
     if (place === undefined) return;
     this.places.delete(client);
-    place.lobby.disconnect(place.seat);
+    try {
+      place.lobby.disconnect(place.seat);
+    } catch (error) {
+      this.fail(place.lobby, error, 'disconnect');
+    }
   }
 
   /**
@@ -63,15 +105,25 @@ export class Lobbies {
     for (let i = 0; i < lobbies.length; i++) {
       const lobby = lobbies[(first + i) % lobbies.length]!;
       if (lobby.empty) {
-        this.lobbies.delete(lobby.code);
+        this.remove(lobby, 'empty');
         continue;
       }
-      lobby.update(deadline);
+      try {
+        lobby.update(deadline);
+      } catch (error) {
+        this.fail(lobby, error, 'update');
+        continue;
+      }
       if (lobby.connected) lobby.idleSince = null;
-      else if (lobby.over) this.lobbies.delete(lobby.code);
+      else if (lobby.over) this.remove(lobby, 'over');
       else if (lobby.idleSince === null) lobby.idleSince = now;
-      else if (now - lobby.idleSince >= LOBBY.idleSeconds * 1000) this.lobbies.delete(lobby.code);
+      else if (now - lobby.idleSince >= LOBBY.idleSeconds * 1000) this.remove(lobby, 'idle');
     }
+  }
+
+  /** A report on an open lobby's game, with its record (section 13), or null if there is none. */
+  report(code: string, error?: unknown): GameReport | null {
+    return this.lobbies.get(code.trim().toUpperCase())?.report(this.version, error) ?? null;
   }
 
   /** Returns the reason a message is refused, or null. */
@@ -87,8 +139,9 @@ export class Lobbies {
         if (message.seed !== undefined && this.options.chosenSeeds !== true) return "This server doesn't take chosen seeds.";
         if (this.lobbies.size >= LOBBY.maxLobbies) return 'The server is full. Try again later.';
         if (!this.mayCreate(client)) return 'You are making new games too quickly. Wait a moment.';
-        const lobby = new Lobby(this.newCode(), this.host, message.seed ?? this.newSeed());
+        const lobby = new Lobby(this.newCode(), this.host, message.seed ?? this.newSeed(), this.log);
         this.lobbies.set(lobby.code, lobby);
+        this.log({ level: 'info', event: 'lobby-created', lobby: lobby.code, connection: client.id ?? null });
         return this.enter(client, lobby, lobby.join(client, message.name));
       }
       case 'join': {
@@ -139,6 +192,29 @@ export class Lobbies {
     if (typeof seat === 'string') return seat;
     this.places.set(client, { lobby, seat });
     return null;
+  }
+
+  /**
+   * Something threw: logs it, with a report on the lobby's game if there is one, and closes the
+   * lobby, whose game can't be trusted to go on.
+   */
+  private fail(lobby: Lobby | null, error: unknown, where: string): void {
+    let report: GameReport | null = null;
+    try {
+      report = lobby?.report(this.version, error) ?? null;
+    } catch (reportError) {
+      this.log({ level: 'error', event: 'report-failed', lobby: lobby?.code ?? null, error: errorInfo(reportError) });
+    }
+    this.log({ level: 'error', event: 'error', where, lobby: lobby?.code ?? null, error: errorInfo(error), report });
+    if (lobby === null || !this.lobbies.has(lobby.code)) return;
+    for (const client of lobby.close(BROKEN_GAME)) this.places.delete(client);
+    this.remove(lobby, 'error');
+  }
+
+  private remove(lobby: Lobby, reason: 'over' | 'empty' | 'idle' | 'error'): void {
+    this.lobbies.delete(lobby.code);
+    for (const [client, place] of this.places) if (place.lobby === lobby) this.places.delete(client);
+    this.log({ level: 'info', event: 'lobby-closed', lobby: lobby.code, reason });
   }
 
   private newCode(): string {

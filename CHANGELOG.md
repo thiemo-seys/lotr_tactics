@@ -44,6 +44,7 @@ What changes in the game for the people who play it: new content, changed rules 
 - **Changed** In fights, the far side's health bars end in a forked swallowtail and the near side's stay square, so the sides can be told apart without telling green from red.
 - **Changed** A unit card's raised and lowered stats, and a trait count that reaches a new level, have a small triangle pointing up or down as well as their green or red.
 - **Changed** In the compact layout, the players list marks the person's own HP with a person and the board on screen's with an eye, as well as gold and red.
+- **New** When something goes wrong on the play page or in the fight viewer, a small panel says so, sends an error report to the server, and can copy the report.
 - **Fix** A unit dragged to a new place, or onto the shop to sell it, no longer shows back where it was for a moment before moving there or going.
 
 ### Art and animation
@@ -56,6 +57,7 @@ What changes in the game for the people who play it: new content, changed rules 
 
 - **Changed** Play against bots is played on the game server, as a lobby with you alone in it that starts at once, so it needs the server like any other game. A reload rejoins it. `play.html#bots` starts one straight away.
 - **Changed** Making more than 10 games a minute from one connection is refused for a moment.
+- **Changed** A game that hits an error on the server ends with a message, back to the menu, instead of stopping the server and every game on it.
 - **Removed** Offline games against bots, which ran in the page, and the `play.html#seed=7` links that started one.
 - **Fix** The server sends the unit portraits, the music and the app manifest with their proper file types.
 - **Fix** A game whose people have all left or been knocked out no longer holds up every other game on the server while the bots finish it. A game everyone has left closes without being played on, and one a knocked-out person is still watching finishes over a second or two, showing them the standings as it goes.

@@ -133,6 +133,8 @@
   --z-drag: 40;
   --z-tip: 50;
   --z-loading: 60;
+  /* An error's panel, over everything, the loading screen too. */
+  --z-alert: 70;
 
   font: 500 13px/1.45 var(--font-body);
   font-feature-settings: 'cv11', 'ss01';
@@ -561,6 +563,51 @@ kbd {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
+}
+
+/* An error's panel (game-spec section 12, Errors): low in the middle, clear of the notch, over everything. */
+.error-panel {
+  position: fixed;
+  bottom: calc(16px + var(--safe-bottom, 0px));
+  left: 50%;
+  z-index: var(--z-alert);
+  width: min(380px, calc(100vw - 32px));
+  padding: 14px 16px 16px;
+  transform: translateX(-50%);
+}
+
+.error-panel .panel-head {
+  margin-bottom: 6px;
+}
+
+.error-panel h2 {
+  font-size: 16px;
+}
+
+.error-panel h2 .icon {
+  color: var(--danger);
+}
+
+.error-panel .error-line {
+  margin: 0;
+}
+
+.error-panel .actions {
+  margin-top: 12px;
+}
+
+.error-panel .error-text {
+  box-sizing: border-box;
+  width: 100%;
+  height: 96px;
+  margin-top: 10px;
+  padding: 6px 8px;
+  font: 12px/1.4 var(--font-mono);
+  color: var(--text);
+  resize: none;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
 }
 
 /* ---------------------------------------------------------------- Top bar (play page HUD and viewer toolbar) */
