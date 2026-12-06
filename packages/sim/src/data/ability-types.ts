@@ -12,12 +12,14 @@ export type UnitSelector =
   /** The caster's current target. */
   | { readonly kind: 'target' }
   | { readonly kind: 'farthestEnemy' }
-  /** The farthest enemy within `radius` hexes of the caster. No ability uses it yet; the flank charge does. */
+  /** The farthest enemy within `radius` hexes of the caster: the Olog-hai's, and the flank charge's. */
   | { readonly kind: 'farthestEnemyWithin'; readonly radius: number }
   /** Lowest current Health. */
   | { readonly kind: 'lowestHealthEnemy' }
   /** Highest current Health. */
   | { readonly kind: 'highestHealthEnemy' }
+  /** Most current mana, a number rather than a share of max mana (sim-spec 10.3). */
+  | { readonly kind: 'highestManaEnemy' }
   /** Excludes the caster. */
   | { readonly kind: 'nearestAlly' };
 
@@ -94,7 +96,8 @@ export type Effect =
   | { readonly kind: 'heal'; readonly pct: number }
   /** Heals the caster for a percent of each hit's damage, as that hit lands. */
   | { readonly kind: 'healFromDamage'; readonly pct: number }
-  | { readonly kind: 'buff'; readonly stat: BuffStat; readonly amount: number; readonly seconds: number }
+  /** With no `seconds`, it lasts the rest of the fight, and each cast adds its own (sim-spec 10.3). */
+  | { readonly kind: 'buff'; readonly stat: BuffStat; readonly amount: number; readonly seconds?: number }
   /** Lowers Armor and/or Magic Resist by a percent. */
   | {
       readonly kind: 'reduce';
@@ -133,7 +136,16 @@ export type Effect =
    */
   | { readonly kind: 'throw'; readonly near: BestClusterHex }
   /** Each unit the step reaches that is left alive below `belowPct`% of its max Health dies (sim-spec 10.3). */
-  | { readonly kind: 'execute'; readonly belowPct: number };
+  | { readonly kind: 'execute'; readonly belowPct: number }
+  /**
+   * Drags the one enemy the step selects to the free hex next to the caster nearest it, chosen and
+   * claimed at the cast; the step's effects after it land as it arrives (sim-spec 10.4 and 10.6, Pulls).
+   */
+  | { readonly kind: 'pull' }
+  /** Each unit the step reaches loses this much mana, never going below 0 (sim-spec 10.3). */
+  | { readonly kind: 'drainMana'; readonly amount: number }
+  /** Despair: the damage the unit deals is cut by `pct` for `seconds` (sim-spec 12.1). */
+  | { readonly kind: 'despair'; readonly pct: number; readonly seconds: number };
 
 export type AbilityStep =
   | { readonly select: Selector; readonly effects: readonly Effect[] }

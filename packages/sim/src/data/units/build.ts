@@ -14,10 +14,12 @@ export const TARGET: UnitSelector = { kind: 'target' };
 export const FARTHEST_ENEMY: UnitSelector = { kind: 'farthestEnemy' };
 export const LOWEST_HEALTH_ENEMY: UnitSelector = { kind: 'lowestHealthEnemy' };
 export const HIGHEST_HEALTH_ENEMY: UnitSelector = { kind: 'highestHealthEnemy' };
+export const HIGHEST_MANA_ENEMY: UnitSelector = { kind: 'highestManaEnemy' };
 export const ALL_ALLIES: Selector = { kind: 'allAllies' };
 export const ADJACENT_ENEMIES: Selector = { kind: 'adjacentEnemies' };
 export const CONE: Selector = { kind: 'cone' };
 
+export const farthestEnemyWithin = (radius: number): UnitSelector => ({ kind: 'farthestEnemyWithin', radius });
 export const nearestEnemies = (count: number): Selector => ({ kind: 'nearestEnemies', count });
 export const lowestHealthPctAllies = (count: number): Selector => ({ kind: 'lowestHealthPctAllies', count });
 export const lowestHealthPctAllyWithin = (radius: number, self: boolean): Selector => ({ kind: 'lowestHealthPctAllyWithin', radius, self });
@@ -44,7 +46,9 @@ export const slow = (pct: number, seconds: number): Effect => ({ kind: 'slow', p
 export const shield = (pct: number): Effect => ({ kind: 'shield', pct });
 export const heal = (pct: number): Effect => ({ kind: 'heal', pct });
 export const healFromDamage = (pct: number): Effect => ({ kind: 'healFromDamage', pct });
-export const buff = (stat: BuffStat, amount: number, seconds: number): Effect => ({ kind: 'buff', stat, amount, seconds });
+/** A buff for `seconds`, or with none, for the rest of the fight. */
+export const buff = (stat: BuffStat, amount: number, seconds?: number): Effect =>
+  seconds === undefined ? { kind: 'buff', stat, amount } : { kind: 'buff', stat, amount, seconds };
 export const reduceResists = (pct: number, seconds: number, bonusVs?: BonusVs): Effect => ({
   kind: 'reduce',
   stats: ['armor', 'magicResist'],
@@ -64,6 +68,9 @@ export const knockback = (hexes: number): Effect => ({ kind: 'knockback', hexes 
 export const SWAP: Effect = { kind: 'swap' };
 export const throwNearBestCluster = (radius: number): Effect => ({ kind: 'throw', near: { kind: 'bestClusterHex', radius } });
 export const execute = (belowPct: number): Effect => ({ kind: 'execute', belowPct });
+export const PULL: Effect = { kind: 'pull' };
+export const drainMana = (amount: number): Effect => ({ kind: 'drainMana', amount });
+export const despair = (pct: number, seconds: number): Effect => ({ kind: 'despair', pct, seconds });
 
 // Steps
 

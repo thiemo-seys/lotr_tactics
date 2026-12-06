@@ -151,7 +151,7 @@ describe('bots', () => {
 
   describe("use Smith's Tongs (section 11)", () => {
     /**
-     * Seat 0 of a 2-player game at 2-1, level 4, with Legolas, Gimli, Saruman and Aragorn (its
+     * Seat 0 of a 2-player game at 2-1, level 4, with Legolas, Gimli, Gandalf and Aragorn (its
      * attacker, with Captain as a focus trait) and any other units on its bench, holding the given
      * items, and the given number of Smith's Tongs.
      */
@@ -162,7 +162,7 @@ describe('bots', () => {
       me.returnEverything();
       me.level = 4;
       me.tongs = tongs;
-      for (const [slot, id] of (['legolas', 'gimli', 'saruman', 'aragorn', ...extra] as const).entries()) {
+      for (const [slot, id] of (['legolas', 'gimli', 'gandalf', 'aragorn', ...extra] as const).entries()) {
         pool.take(id, copiesIn(1));
         me.bench[slot] = { id: 500 + slot, unitId: id, star: 1, items: [...(held[id] ?? [])] };
       }
@@ -187,16 +187,16 @@ describe('bots', () => {
       bot.plan(game);
       // Narya prefers an Elf or Istari; the Blade still goes to the attacker.
       expect(itemsOf('aragorn')).toEqual(['blade']);
-      expect([...itemsOf('legolas'), ...itemsOf('saruman')]).toEqual(['narya']);
+      expect([...itemsOf('legolas'), ...itemsOf('gandalf')]).toEqual(['narya']);
       expect(me.tongs).toBe(0);
     });
 
     it('take the items off a bench unit', () => {
-      // With Sam too, Saruman is left on the bench.
-      const { game, bot, me, itemsOf, onBench } = setup(1, { saruman: ['orcrist', 'bow'] }, ['sam']);
+      // With Háma too, Gandalf is left on the bench.
+      const { game, bot, me, itemsOf, onBench } = setup(1, { gandalf: ['orcrist', 'bow'] }, ['hama']);
       bot.plan(game);
-      expect(onBench('saruman')).toBe(true);
-      expect(itemsOf('saruman')).toEqual([]);
+      expect(onBench('gandalf')).toBe(true);
+      expect(itemsOf('gandalf')).toEqual([]);
       // Orcrist (Blade + Mail) and the Bow go to the attacker.
       expect(itemsOf('aragorn')).toEqual(['orcrist', 'bow']);
       expect(me.tongs).toBe(0);
@@ -210,24 +210,24 @@ describe('bots', () => {
         aragorn: ['anduril', 'sting', 'herugrim'],
         gimli: ['mithril-shirt', 'phial'],
         // Blades belong with the attacker, but he is full.
-        saruman: ['glamdring', 'blade'],
+        gandalf: ['glamdring', 'blade'],
       });
       bot.plan(game);
       expect(me.tongs).toBe(1);
       expect(itemsOf('legolas')).toEqual(['black-arrow']);
       expect(itemsOf('aragorn')).toEqual(['anduril', 'sting', 'herugrim']);
       expect(itemsOf('gimli')).toEqual(['mithril-shirt', 'phial']);
-      expect(itemsOf('saruman')).toEqual(['glamdring', 'blade']);
+      expect(itemsOf('gandalf')).toEqual(['glamdring', 'blade']);
     });
 
     it('use at most one a round, on a board unit before a bench unit', () => {
-      const { game, bot, me, itemsOf, onBench } = setup(2, { legolas: ['black-arrow', 'blade'], saruman: ['orcrist', 'bow'] }, ['sam']);
+      const { game, bot, me, itemsOf, onBench } = setup(2, { legolas: ['black-arrow', 'blade'], gandalf: ['orcrist', 'bow'] }, ['hama']);
       bot.plan(game);
-      expect(onBench('saruman')).toBe(true);
+      expect(onBench('gandalf')).toBe(true);
       expect(me.tongs).toBe(1);
       expect(itemsOf('legolas')).toEqual([]);
       expect(itemsOf('aragorn')).toEqual(['black-arrow', 'blade']);
-      expect(itemsOf('saruman')).toEqual(['orcrist', 'bow']);
+      expect(itemsOf('gandalf')).toEqual(['orcrist', 'bow']);
     });
 
     it('do nothing without them', () => {
@@ -315,7 +315,7 @@ describe('bots', () => {
       const me = playerOf(game, 0);
       me.returnEverything();
       me.forgeHeat = heat;
-      const units: UnitId[] = [...dwarves, 'beregond', 'hama', 'ugluk', ...(['haldir', 'pippin', 'faramir'] as const).slice(0, archers)];
+      const units: UnitId[] = [...dwarves, 'beregond', 'hama', 'shagrat', ...(['haldir', 'pippin', 'faramir'] as const).slice(0, archers)];
       units.forEach((id, slot) => field(game, 0, id, { bench: slot }));
       const bot = new Bot(0, 9, tuning);
       bot.plan(game);

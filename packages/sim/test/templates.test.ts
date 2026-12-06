@@ -31,7 +31,7 @@ const TABLE: Readonly<Record<UnitId, readonly [cost: number, template: string, r
   gimli: [3, 'bruiser', 1],
   boromir: [3, 'bruiser', 1],
   eomer: [3, 'fighter', 2],
-  ugluk: [3, 'tank', 1],
+  ugluk: [3, 'archer', 3],
   faramir: [3, 'archer', 4],
   elrond: [4, 'support', 3],
   theoden: [4, 'fighter', 1],
@@ -48,6 +48,10 @@ const TABLE: Readonly<Record<UnitId, readonly [cost: number, template: string, r
   sauron: [5, 'bruiser', 2],
   aragorn: [5, 'fighter', 1],
   saruman: [5, 'caster', 4],
+  grima: [1, 'support', 3],
+  shagrat: [2, 'tank', 1],
+  'olog-hai': [4, 'bruiser', 1],
+  'mouth-of-sauron': [4, 'support', 3],
 };
 
 describe('stat templates', () => {
@@ -60,9 +64,10 @@ describe('stat templates', () => {
     for (const [id, [, template]] of Object.entries(TABLE)) expect(UNITS[id as UnitId].template, id).toBe(template);
   });
 
-  it('set a unit’s own Range only for Pippin, Radagast, Éomer, Treebeard and Sauron', () => {
+  it('set a unit’s own Range only for Pippin, Radagast, Éomer, Uglúk, Treebeard and Sauron', () => {
     expect(Object.fromEntries(ROSTER.filter((u) => u.range !== undefined).map((u) => [u.id, u.range]))).toEqual({
       pippin: 3,
+      ugluk: 3,
       radagast: 3,
       eomer: 2,
       treebeard: 2,
@@ -123,8 +128,8 @@ describe('costs and classes', () => {
     for (const [id, [cost]] of Object.entries(TABLE)) expect(UNITS[id as UnitId].cost, id).toBe(cost);
   });
 
-  it('hold 7, 7, 7, 7 and 8 units at costs 1 to 5', () => {
-    expect([1, 2, 3, 4, 5].map((cost) => ROSTER.filter((u) => u.cost === cost).length)).toEqual([7, 7, 7, 7, 8]);
+  it('hold 8, 8, 7, 9 and 8 units at costs 1 to 5', () => {
+    expect([1, 2, 3, 4, 5].map((cost) => ROSTER.filter((u) => u.cost === cost).length)).toEqual([8, 8, 7, 9, 8]);
   });
 
   it('make Faramir a Captain and Boromir a Guardian', () => {
@@ -133,8 +138,8 @@ describe('costs and classes', () => {
   });
 
   it('put the copies of each cost in the pool, by the moved costs', () => {
-    // design.md section 8: 22, 20, 17, 10 and 9 copies per unit, for 7, 7, 7, 7 and 8 units.
+    // design.md section 8: 22, 20, 17, 10 and 9 copies per unit, for 8, 8, 7, 9 and 8 units.
     const perCost = [1, 2, 3, 4, 5].map((cost) => UNIT_IDS.filter((id) => UNITS[id].cost === cost).reduce((n, id) => n + POOL_COPIES[UNITS[id].cost], 0));
-    expect(perCost).toEqual([7 * 22, 7 * 20, 7 * 17, 7 * 10, 8 * 9]);
+    expect(perCost).toEqual([8 * 22, 8 * 20, 7 * 17, 9 * 10, 8 * 9]);
   });
 });

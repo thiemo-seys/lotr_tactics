@@ -55,10 +55,10 @@ export interface DashEvent {
 
 /**
  * An ability moves a unit to another hex, not by its own move or dash (section 10.6, Displacement):
- * a knockback as the step lands, a swap's two at the release (the caster's first), a throw at the
- * release. The unit's hex is the last of `path` from `departTick`, this tick, and it is busy until
- * `arriveTick`. None for a unit that isn't moved: Large, shrugged, with no room, or a throw or swap
- * that didn't happen.
+ * a knockback as the step lands, a swap's two at the release (the caster's first), a throw's and a
+ * pull's at the release. The unit's hex is the last of `path` from `departTick`, this tick, and it is
+ * busy until `arriveTick`. None for a unit that isn't moved: Large, shrugged, with no room, already
+ * next to a puller, or a throw, swap or pull that didn't happen.
  */
 export interface DisplaceEvent {
   readonly type: 'displace';
@@ -66,10 +66,10 @@ export interface DisplaceEvent {
   readonly unit: number;
   /** The caster whose ability moved it. */
   readonly source: number;
-  readonly kind: 'knockback' | 'swap' | 'throw';
+  readonly kind: 'knockback' | 'swap' | 'throw' | 'pull';
   /**
    * The hexes it passes, in board coordinates, from the hex it sets off from to the one it ends on:
-   * every hex for a knockback, the two ends for a swap or throw.
+   * every hex for a knockback, the two ends for a swap, throw or pull.
    */
   readonly path: readonly Hex[];
   readonly departTick: number;
@@ -163,9 +163,10 @@ export interface AimHex {
 
 /**
  * How a step lands (section 14, Aims). Steps on the caster and its allies are always `strike`. A
- * `throw` step's unit is the one to be thrown, its `landTick` the lob's landing.
+ * `throw` step's unit is the one to be thrown, its `landTick` the lob's landing; a `pull` step's unit
+ * the one to be pulled, its `landTick` when it is due to arrive.
  */
-export type AimDelivery = 'strike' | 'projectile' | 'lob' | 'dash' | 'charge' | 'throw';
+export type AimDelivery = 'strike' | 'projectile' | 'lob' | 'dash' | 'charge' | 'throw' | 'pull';
 
 /** What one of a cast's steps locked, and when it lands (section 14, Aims). */
 export interface CastAim {
@@ -241,9 +242,9 @@ export interface StatusEvent {
   readonly status: StatusKind;
   /** The stat a buff or reduction changes; null for the other statuses. */
   readonly stat: BuffStat | null;
-  /** A slow's or reduction's percent, or a buff's amount; null for the other statuses. */
+  /** A slow's, Despair's or reduction's percent, or a buff's amount; null for the other statuses. */
   readonly value: number | null;
-  /** The status is gone from the start of this tick; null if it lasts the rest of the fight (trait, item and kill buffs). */
+  /** The status is gone from the start of this tick; null if it lasts the rest of the fight (trait, item, kill and fight-long ability buffs). */
   readonly expiresTick: number | null;
   /** The trait whose stack this is: the tide of battle's, growing power's or the Archer's; null otherwise. */
   readonly trait: Extract<TraitId, 'rohan' | 'istari' | 'archer'> | null;
@@ -261,9 +262,38 @@ export interface ShrugEvent {
   /** The unit whose control effect it shrugged off. */
   readonly source: number;
   /** What it shrugged off. */
-  readonly status: 'stun' | 'silence' | 'taunt' | 'knockback' | 'throw';
+  readonly status: 'stun' | 'silence' | 'taunt' | 'knockback' | 'throw' | 'pull';
   /** The shrugs it has left. */
   readonly left: number;
+}
+
+/**
+ * A `drainMana` effect took mana from a unit (section 10.3): at least 1, as it had no more to lose.
+ * None for a unit at 0 mana.
+ */
+export interface DrainEvent {
+  readonly type: 'drain';
+  readonly tick: number;
+  /** The caster. */
+  readonly source: number;
+  readonly target: number;
+  /** The mana it lost. */
+  readonly amount: number;
+}
+
+/**
+ * Feeding the carry (section 12.3): a Sage's cast went off and the fed unit gained mana, emitted at
+ * the release after growing power's events. `amount` is what it actually gained, 0 if it was casting
+ * or at max mana. None with no unit to feed.
+ */
+export interface FeedEvent {
+  readonly type: 'feed';
+  readonly tick: number;
+  /** The Sage whose cast went off. */
+  readonly unit: number;
+  /** The fed unit. */
+  readonly target: number;
+  readonly amount: number;
 }
 
 /**
@@ -311,6 +341,8 @@ export type CombatEvent =
   | InterruptEvent
   | StatusEvent
   | ShrugEvent
+  | DrainEvent
+  | FeedEvent
   | PreyEvent
   | DeathEvent
   | EndEvent;

@@ -155,7 +155,9 @@ function clause(group: Group, caster: Caster): string {
         next = effects[++k + 1];
       }
       const { pct } = BUFF_NAMES[effect.stat];
-      parts.push(give(`+${effect.amount}${pct ? '%' : ''} ${names.join(' and ')}`, effect.seconds, self, units));
+      // A buff with no length lasts the rest of the fight, each cast adding its own (sim-spec 10.3).
+      const forever = effect.seconds === undefined ? ' for the rest of the fight (stacks)' : '';
+      parts.push(give(`+${effect.amount}${pct ? '%' : ''} ${names.join(' and ')}${forever}`, effect.seconds, self, units));
     } else if (effect.kind === 'dashAdjacentTo') lead.push({ verb: ['dashes', 'dashing'], words: () => `to ${units.get()}` });
     else if (effect.kind === 'dashThroughLine') lead.push({ verb: ['dashes', 'dashing'], words: () => `along ${lineShape(group.selects[0]!)}` });
     else parts.push(partOf(effect, self, units, caster));
@@ -241,6 +243,12 @@ function partOf(effect: Effect, self: boolean, units: Units, caster: Caster): Pa
       return { verb: ['throws', 'throwing'], words: () => `${units.get()} onto the largest enemy group (a boulder if Large)` };
     case 'execute':
       return { verb: ['executes', 'executing'], words: () => `${units.get()} if left below ${effect.belowPct}% Health` };
+    case 'pull':
+      return { verb: ['drags', 'dragging'], words: () => `${units.get()} next to itself` };
+    case 'drainMana':
+      return { verb: ['drains', 'draining'], words: () => `${effect.amount} mana from ${units.get()}` };
+    case 'despair':
+      return { verb: ['plunges', 'plunging'], words: () => `${units.get()} into Despair (${effect.pct}% less damage dealt)`, seconds: effect.seconds };
     case 'buff':
     case 'dashAdjacentTo':
     case 'dashThroughLine':
@@ -249,7 +257,7 @@ function partOf(effect: Effect, self: boolean, units: Units, caster: Caster): Pa
 }
 
 /** A shield or a buff: the caster "gains" it, other units are "given" it. */
-function give(gift: string, s: number, self: boolean, units: Units): Part {
+function give(gift: string, s: number | undefined, self: boolean, units: Units): Part {
   return self
     ? { verb: ['gains', 'gaining'], words: () => gift, seconds: s, gift }
     : { verb: ['gives', 'giving'], words: () => `${units.get()} ${gift}`, seconds: s, gift };
@@ -329,6 +337,8 @@ function unitText(select: UnitSelector): string {
       return 'the enemy with the least Health';
     case 'highestHealthEnemy':
       return 'the enemy with the most Health';
+    case 'highestManaEnemy':
+      return 'the enemy with the most mana';
     case 'nearestAlly':
       return 'the nearest ally';
   }

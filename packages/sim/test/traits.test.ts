@@ -113,8 +113,8 @@ describe('traits at combat start', () => {
     [2, 1],
     [4, 2],
     [6, 4],
-  ])('Orc: with %i Orcs, spawns %i grunts, round-robin next to the Orcs in slot order', (orcCount, grunts) => {
-    const orcs = (['grishnakh', 'sharku', 'gorbag', 'lurtz', 'ugluk', 'gothmog'] as const).slice(0, orcCount);
+  ])('Mordor: with %i Mordor units, spawns %i grunts, round-robin next to them in slot order', (orcCount, grunts) => {
+    const orcs = (['grishnakh', 'gorbag', 'shagrat', 'gothmog', 'olog-hai', 'mouth-of-sauron'] as const).slice(0, orcCount);
     const fight = new Fight(input(orcs.map((id, col) => placed(id, col, 1)), [placed('gimli', 3, 3)]));
     const owners = fight.state.units.filter((u) => u.team === 'A' && !u.summon).sort((a, b) => a.slot - b.slot);
     const spawns = ofType(fight.events, 'spawn').filter((e) => e.summon);
@@ -188,9 +188,11 @@ describe('traits during the fight', () => {
     expect(alone.amount).toBe(alone.expected);
   });
 
-  it('Dark Lord: Orc and Nazgûl allies deal more damage, others don’t', () => {
+  it('Dark Lord: Mordor and Nazgûl allies deal more damage, others, Isengard among them, don’t', () => {
     const orc = firstHit(input([placed('grishnakh', 3, 3), placed('sauron', 0, 0)], [placed('gimli', 3, 3)]), 'grishnakh', 15);
     expect(orc.amount).toBe(orc.expected);
+    const uruk = firstHit(input([placed('sharku', 3, 3), placed('sauron', 0, 0)], [placed('gimli', 3, 3)]), 'sharku', 0);
+    expect(uruk.amount).toBe(uruk.expected);
     const hobbit = firstHit(input([placed('merry', 3, 3), placed('sauron', 0, 0)], [placed('gimli', 3, 3)]), 'merry', 0);
     expect(hobbit.amount).toBe(hobbit.expected);
   });

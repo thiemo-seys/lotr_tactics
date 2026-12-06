@@ -34,13 +34,13 @@ export function dashTicks(hexes: number): number {
 }
 
 /**
- * A hex a cast's swap or throw has claimed until its release (section 10.4): not free to any unit
- * but those in `freeTo`. It lapses at the release, when the cast is interrupted, or with its caster's
- * death.
+ * A hex a cast's swap, throw or pull has claimed until its release (section 10.4): not free to any
+ * unit but those in `freeTo`. It lapses at the release, when the cast is interrupted, or with its
+ * caster's death.
  */
 export interface Claim {
   readonly hex: Hex;
-  readonly kind: 'swap' | 'throw';
+  readonly kind: 'swap' | 'throw' | 'pull';
   readonly caster: Unit;
   readonly freeTo: readonly Unit[];
 }
@@ -100,7 +100,7 @@ export interface CastPlan {
   partEnd: number;
   /** The hex a throw earlier in the cast chose to land its unit on, for `area` around `throwLanding` (section 10.4). */
   throwLanding: Hex | null;
-  /** The dash's departure, the swap's setting off, the throw's lift and the projectiles leaving, which go into the queue before the landings. */
+  /** The dash's departure, the swap's setting off, the throw's lift, the pull's setting off and the projectiles leaving, which go into the queue before the landings. */
   readonly goes: QueueEntry[];
   readonly landings: QueueEntry[];
   readonly aims: CastAim[];
@@ -137,15 +137,17 @@ export type QueueEntry =
       readonly arriveTick: number;
       readonly claims: readonly Claim[];
     }
-  /** A throw lifts its unit at the release, if it still can (section 10.6, Throws). */
+  /** A throw lifts its unit, or a pull drags it, at the release, if it still can (section 10.6, Throws and Pulls). */
   | {
       readonly kind: 'lift';
       readonly dueTick: number;
+      /** The displacement it is, for its `displace` or `shrug` event. */
+      readonly how: 'throw' | 'pull';
       readonly caster: Unit;
       /** The unit the step locked, if any. */
       readonly unit: Unit | null;
       readonly to: Hex;
-      /** The claim on the landing hex; null if none was made (no unit, a Large one, or no free hex). */
+      /** The claim on the landing hex or the pull's destination; null if none was made (no unit, a Large one, or no free hex). */
       readonly claim: Claim | null;
       readonly arriveTick: number;
     }
@@ -157,6 +159,8 @@ export type QueueEntry =
   | { readonly kind: 'athelas'; readonly dueTick: number; readonly caster: Unit }
   /** Growing power at the release of an Istari's cast (section 12.3). */
   | { readonly kind: 'growing'; readonly dueTick: number; readonly caster: Unit }
+  /** Feeding the carry at the release of a Sage's cast (section 12.3). */
+  | { readonly kind: 'feed'; readonly dueTick: number; readonly caster: Unit }
   /** Ability steps after a delay. */
   | { readonly kind: 'delayed'; readonly dueTick: number; readonly caster: Unit; readonly steps: readonly AbilityStep[] }
   /** A Rider's flank charge damage, when it arrives (section 12.3). */

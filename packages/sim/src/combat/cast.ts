@@ -1,11 +1,11 @@
 // A cast as it is set up at the cast tick (docs/sim-spec.md section 10.6, At the cast): each step
 // selects and locks what it reaches, works out when it lands by its delivery, and claims the hexes
-// its dash, charge, swap or throw will move units to. The fight queues what it returns.
+// its dash, charge, swap, throw or pull will move units to. The fight queues what it returns.
 
 import type { AbilityStep, Delivery, Effect, Selector } from '../data/units.js';
 import { distance, hexEquals, isOnBoard, type Hex } from '../hex.js';
 import type { Team } from '../types.js';
-import { bestClusterHex, dashHex, isHexSelector, lineDashHex, nearestFreeHex, selectsAllies, type Selection } from './abilities.js';
+import { bestClusterHex, dashHex, isHexSelector, lineDashHex, nearestFreeHex, pullHex, selectsAllies, type Selection } from './abilities.js';
 import type { AimDelivery } from './events.js';
 import type { Unit } from './fighters.js';
 import {
@@ -23,7 +23,7 @@ import {
 /** What setting up a cast asks of the fight (combat.ts). */
 export interface CastContext {
   readonly tick: number;
-  /** The hexes casts' swaps and throws have claimed until their release (section 10.4). */
+  /** The hexes casts' swaps, throws and pulls have claimed until their release (section 10.4). */
   readonly claims: Claim[];
   selectFor(
     unit: Unit,
@@ -68,7 +68,7 @@ export function lockStep(fight: CastContext, unit: Unit, abilityDelivery: Delive
   };
   const hits = step.effects.reduce((n, e) => (e.kind === 'damage' ? Math.max(n, e.hits ?? 1) : n), 1);
   const gap = (hit: number) => hit * HIT_GAP_TICKS;
-  const isDash = (e: Effect) => e.kind === 'dashAdjacentTo' || e.kind === 'dashThroughLine';
+  const isDash = (e: Effect) => e.kind === 'dashAdjacentTo' || e.kind === 'dashThroughLine' || e.kind === 'pull';
   // The other effects land with the first hit; later hits are the damage and its heal (Multi-hit).
   const firstHit = step.effects.filter((e) => !isDash(e));
   const laterHits = step.effects.filter((e) => e.kind === 'damage' || e.kind === 'healFromDamage');
@@ -99,7 +99,7 @@ export function lockStep(fight: CastContext, unit: Unit, abilityDelivery: Delive
 
   if (swaps) claimSwap(fight, unit, plan, selection.units[0]);
   let delivery: AimDelivery;
-  const dashAt = step.effects.findIndex((e) => e.kind === 'dashAdjacentTo');
+  const dashAt = step.effects.findIndex((e) => e.kind === 'dashAdjacentTo' || e.kind === 'pull');
   const throws = step.effects.find((e) => e.kind === 'throw');
   if (throws !== undefined) {
     // The unit is lifted at the release and lands with the lob (section 10.6, Throws). Any other
@@ -110,12 +110,16 @@ export function lockStep(fight: CastContext, unit: Unit, abilityDelivery: Delive
     for (const u of selection.units) firstLand.set(u, landTick);
     if (step.effects.some((e) => e.kind !== 'throw')) landAll(() => landTick, loose(unit, plan, hits));
   } else if (dashAt >= 0) {
-    // A dash to a unit, which becomes the caster's target at the cast (section 8). The effects
-    // after it, and the later steps, land when it arrives.
-    delivery = 'dash';
+    // A dash to a unit, which becomes the caster's target at the cast (section 8), or a pull of the
+    // unit next to the caster (section 10.6, Pulls). The effects after it land when it arrives, and
+    // after a dash, the later steps too.
+    const pulls = step.effects[dashAt]!.kind === 'pull';
+    delivery = pulls ? 'pull' : 'dash';
     const target = selection.units[0];
     let arriveTick = release;
-    if (target !== undefined) {
+    if (pulls) {
+      arriveTick = claimPull(fight, unit, plan, target ?? null);
+    } else if (target !== undefined) {
       unit.target = target.id;
       arriveTick = claimDash(fight, unit, plan, dashHex(unit.team, plan.origin, target.hex, fight.isFreeFor(unit)));
     }
@@ -127,7 +131,7 @@ export function lockStep(fight: CastContext, unit: Unit, abilityDelivery: Delive
       add(arriveTick, 0, null, u, after);
       for (let hit = 1; hit < hits; hit++) add(arriveTick + gap(hit), hit, null, u, laterHits);
     }
-    plan.strikeTick = arriveTick;
+    if (!pulls) plan.strikeTick = arriveTick;
     plan.partEnd = Math.max(plan.partEnd, arriveTick + gap(hits - 1));
   } else if (charge) {
     // A charge strikes each hex of its line as it reaches it, 5 ticks a hex from the release.
@@ -234,7 +238,25 @@ function claimThrow(fight: CastContext, unit: Unit, plan: CastPlan, radius: numb
   const claim: Claim | null = thrown !== null && !thrown.large && free !== null ? { hex: to, kind: 'throw', caster: unit, freeTo: [unit] } : null;
   if (claim !== null) fight.claims.push(claim);
   plan.throwLanding = to;
-  plan.goes.push({ kind: 'lift', dueTick: plan.release, caster: unit, unit: thrown, to, claim, arriveTick });
+  plan.goes.push({ kind: 'lift', dueTick: plan.release, how: 'throw', caster: unit, unit: thrown, to, claim, arriveTick });
+}
+
+/**
+ * A pull's destination at the cast (section 10.4, Pull): the free hex next to the caster nearest the
+ * unit, claimed for it unless it is the unit's own hex, the unit is Large, or there is none. The
+ * unit sets off at the release and arrives `5 × d` ticks later, `d` from its hex now; returns that
+ * tick, the release without a destination to move to.
+ */
+function claimPull(fight: CastContext, unit: Unit, plan: CastPlan, pulled: Unit | null): number {
+  if (pulled === null || pulled.large) return plan.release;
+  const to = pullHex(unit.team, plan.origin, pulled.hex, fight.isFreeFor(pulled));
+  if (to === null || hexEquals(to, pulled.hex)) return plan.release;
+  const arriveTick = plan.release + dashTicks(distance(pulled.hex, to));
+  // Not free to any other unit, the pulled one included, until it sets off.
+  const claim: Claim = { hex: to, kind: 'pull', caster: unit, freeTo: [] };
+  fight.claims.push(claim);
+  plan.goes.push({ kind: 'lift', dueTick: plan.release, how: 'pull', caster: unit, unit: pulled, to, claim, arriveTick });
+  return arriveTick;
 }
 
 /** A projectile or lob for each hit, loosed 3 ticks apart from the release while the caster lives (section 10.6). */

@@ -6,7 +6,7 @@ import type { ItemEffect } from '../data/items.js';
 import { RING } from '../data/ring.js';
 import type { TraitId } from '../data/traits.js';
 import type { AbilityDef, AbilityStep, BuffStat, DamageType, Effect, Selector, SummonId } from '../data/units.js';
-import { boardIndex, compareHexes, distance, hexEquals, isOnBoard, knockbackPath, neighbours, type Hex } from '../hex.js';
+import { boardIndex, compareHexes, distance, hexEquals, isOnBoard, knockbackPath, type Hex } from '../hex.js';
 import { createRng, type Rng } from '../rng.js';
 import type { Team } from '../types.js';
 import { dashHex, isHexSelector, select, standingOn, summonHex, type Selection } from './abilities.js';
@@ -28,6 +28,8 @@ import {
   type TeamGift,
   type Unit,
 } from './fighters.js';
+import { flankEnemy, flankDue } from './rider.js';
+import { fedUnitAmong, feedMana, isSage } from './sage.js';
 import type { Combat, CombatInput, CombatResult, CombatState, StatusEffect, Survivor } from './interface.js';
 import { auraField, damageAmpPct, damageReductionPct, isCritImmune, isGripped, type AmpContext, type Auras } from './modifiers.js';
 import { MOVE_TICKS, planMove } from './movement.js';
@@ -155,7 +157,7 @@ export class Fight implements Combat, CastContext {
     const rows = new Map<Unit, number>();
     for (const team of TEAMS) {
       const placements = input.teams[team];
-      const setup = teamSetup(placements, input.gifts?.[team] ?? []);
+      const setup = teamSetup(placements, input.gifts?.[team] ?? [], input.pits?.[team] ?? 0);
       this.traits[team] = setup.traits;
       this.gifts[team] = setup.gifts;
       const slots = startingSlots(placements);
@@ -170,6 +172,7 @@ export class Fight implements Combat, CastContext {
         giftAmpPct: giftAmpPct(setup.gifts, this.units.filter((u) => u.team === team)),
         oneRingCorruption: this.oneRingCorruption,
         units: this.units,
+        pits: setup.pits,
       };
     }
     // The Gifts that gave units stats or mana, team A's first, each team's in the order of its
@@ -218,12 +221,12 @@ export class Fight implements Combat, CastContext {
       if (unit.ring !== null) this.applyStatus(unit.id, unit.id, { kind: 'untargetable', seconds: RING.untargetableSeconds });
     }
 
-    // 5. Orc grunts, spread round-robin over the team's Orcs in slot order.
+    // 5. Mordor's Orc grunts, spread round-robin over the team's Mordor units in slot order.
     for (const team of TEAMS) {
-      const orc = activeTrait(this.traits[team], 'orc');
-      const orcs = this.living(team).filter((u) => u.origin === 'orc');
-      for (let i = 0; orc !== undefined && i < orc.grunts; i++) {
-        const owner = orcs[i % orcs.length]!;
+      const mordor = activeTrait(this.traits[team], 'mordor');
+      const owners = this.living(team).filter((u) => u.origin === 'mordor');
+      for (let i = 0; mordor !== undefined && i < mordor.grunts; i++) {
+        const owner = owners[i % owners.length]!;
         this.summon(team, owner, owner.hex, 'orc-grunt', gruntStats(this.stage));
       }
     }
@@ -282,33 +285,16 @@ export class Fight implements Combat, CastContext {
     unit.busyUntil = arriveTick + DASH_RECOVERY_TICKS;
   }
 
-  /** Whether a Rider's flank charge is due at this act: once a fight, from tick 60, while its team's trait is active (section 12.3). */
-  private flankDue(unit: Unit): boolean {
-    const rider = activeTrait(this.traits[unit.team], 'rider');
-    return rider !== undefined && !unit.flankCharged && unit.classes.includes('rider') && this.tick >= toTicks(rider.fromSeconds);
-  }
-
   /**
-   * A Rider's flank charge (section 12.3), its whole act: to its taunter if it is taunted, otherwise
-   * the farthest enemy within reach that is targetable to it and has a free hex next to it, the prey
-   * first for a hunting Nazgûl, otherwise its current target. The enemy becomes its target, and it dashes next to it, setting off at once.
-   * If it ends next to the enemy, the trait damage, which can't crit or be dodged, lands when it
-   * arrives, or at once if it didn't move. Returns false, and does nothing, if it can't choose an
-   * enemy, so it tries again at its next act.
+   * A Rider's flank charge (section 12.3), its whole act: it dashes at once next to the enemy `flankEnemy` chooses, its new
+   * target. If it ends next to it, the trait damage, which can't crit or be dodged, lands as it arrives, or now if it didn't
+   * move. Returns false, doing nothing, if it can't choose an enemy, so it tries again at its next act.
    */
   private flankCharge(unit: Unit): boolean {
     const rider = activeTrait(this.traits[unit.team], 'rider')!;
     const isFree = this.isFreeFor(unit);
-    // The Rider's own hex counts as free, so an enemy next to it qualifies.
-    const hasRoom = (enemy: Unit) => neighbours(unit.team, enemy.hex).some((hex) => isOnBoard(hex) && isFree(hex));
-    const within = this.targetableEnemies(unit).filter((e) => distance(unit.hex, e.hex) <= rider.reach && hasRoom(e));
-    const prey = this.preyHuntedBy(unit);
-    // A taunted Rider charges its taunter, its target, whether or not it is within reach (section 12.3).
-    const enemy =
-      (unit.taunter !== null ? this.ensureTarget(unit) : null) ??
-      (prey !== null && within.includes(prey) ? prey : null) ??
-      this.selectFor(unit, { kind: 'farthestEnemyWithin', radius: rider.reach }, { enemies: within }).units[0] ??
-      this.ensureTarget(unit);
+    const ctx = { enemies: this.targetableEnemies(unit), isFree, prey: this.preyHuntedBy(unit), target: () => this.ensureTarget(unit) };
+    const enemy = flankEnemy(unit, rider.reach, ctx);
     if (enemy === null) return false;
     unit.flankCharged = true;
     unit.target = enemy.id;
@@ -411,17 +397,7 @@ export class Fight implements Combat, CastContext {
    */
   private addPermanentBuff(source: Unit, target: Unit, stat: BuffStat, amount: number, trait: StackTrait | null = null): void {
     target.statuses.addBuff(stat, amount, Infinity);
-    this.events.push({
-      type: 'status',
-      tick: this.tick,
-      source: source.id,
-      target: target.id,
-      status: 'buff',
-      stat,
-      value: amount,
-      expiresTick: null,
-      trait,
-    });
+    this.events.push({ type: 'status', tick: this.tick, source: source.id, target: target.id, status: 'buff', stat, value: amount, expiresTick: null, trait });
     this.refreshStats(target);
   }
 
@@ -440,15 +416,8 @@ export class Fight implements Combat, CastContext {
     const crowdControl = effect.kind === 'stun' || effect.kind === 'slow';
     const seconds = crowdControl ? (effect.seconds * (100 - overtimeCrowdControlCutPct(this.tick))) / 100 : effect.seconds;
     const expiresTick = this.tick + toTicks(seconds);
-    const event: Omit<StatusEvent, 'stat' | 'value'> = {
-      type: 'status',
-      tick: this.tick,
-      source: sourceId,
-      target: targetId,
-      status: effect.kind,
-      expiresTick,
-      trait: null,
-    };
+    const event: Omit<StatusEvent, 'stat' | 'value'> =
+      { type: 'status', tick: this.tick, source: sourceId, target: targetId, status: effect.kind, expiresTick, trait: null };
     switch (effect.kind) {
       case 'stun':
       case 'silence':
@@ -497,13 +466,18 @@ export class Fight implements Combat, CastContext {
         target.statuses.addBuff(effect.stat, effect.amount, expiresTick);
         this.events.push({ ...event, stat: effect.stat, value: effect.amount });
         break;
+      case 'despair':
+        // Not a control effect: nothing shrugs or blocks it (section 12.1).
+        target.statuses.addDespair(effect.pct, expiresTick);
+        this.events.push({ ...event, stat: null, value: effect.pct });
+        return;
     }
     this.refreshStats(target);
   }
 
   /**
    * Stout hearts (section 12.3): a Hobbit with a shrug left spends one on a control effect from the
-   * enemy team (a stun, silence, taunt, knockback or throw), which then doesn't take hold, and emits
+   * enemy team (a stun, silence, taunt, knockback, throw or pull), which then doesn't take hold, and emits
    * a `shrug` event in its place. Returns whether it did.
    */
   private shrugsOff(target: Unit, sourceId: number, status: ShrugEvent['status']): boolean {
@@ -648,8 +622,8 @@ export class Fight implements Combat, CastContext {
         const { caster, unit, claim } = entry;
         this.claims = this.claims.filter((c) => c !== claim);
         if (!caster.alive || claim === null || unit === null || unit.large || !this.targetableTo(caster, unit)) return;
-        if (this.shrugsOff(unit, caster.id, 'throw')) return;
-        this.displace(unit, caster, 'throw', [unit.hex, entry.to], entry.arriveTick);
+        if (this.shrugsOff(unit, caster.id, entry.how)) return;
+        this.displace(unit, caster, entry.how, [unit.hex, entry.to], entry.arriveTick);
         return;
       }
       case 'loose':
@@ -664,6 +638,15 @@ export class Fight implements Combat, CastContext {
       case 'growing':
         if (entry.caster.alive) this.growPower(entry.caster);
         return;
+      case 'feed': {
+        // Feeding the carry (section 12.3): the fed unit gains the mana as any mana is gained, with a `feed` event of what it gained, 0 included.
+        const fed = entry.caster.alive ? fedUnitAmong(this.living(entry.caster.team)) : null;
+        if (fed === null) return;
+        const before = fed.mana;
+        this.gainMana(fed, feedMana(this.traits[entry.caster.team])!);
+        this.events.push({ type: 'feed', tick: this.tick, unit: entry.caster.id, target: fed.id, amount: fed.mana - before });
+        return;
+      }
       case 'delayed':
         // Delayed steps belong to the caster's ability, so they don't happen once it has died.
         if (entry.caster.alive) this.runDelayed(entry.caster, entry.steps);
@@ -706,7 +689,7 @@ export class Fight implements Combat, CastContext {
       return;
     }
     // The flank charge is the whole act, even at full mana (section 12.3).
-    if (this.flankDue(unit) && this.flankCharge(unit)) return;
+    if (flankDue(this.traits[unit.team], unit, this.tick) && this.flankCharge(unit)) return;
     // A silenced unit at full mana acts as one below it, its mana held at max (section 10.1).
     if (unit.ability !== null && unit.mana >= unit.base.maxMana && !unit.statuses.has('silence')) {
       this.cast(unit, unit.ability);
@@ -784,6 +767,7 @@ export class Fight implements Combat, CastContext {
     const entries: QueueEntry[] = [...plan.goes, ...plan.landings];
     if (effectsOf(unit, 'healOnCast').length > 0) entries.push({ kind: 'athelas', dueTick: release, caster: unit });
     if (unit.origin === 'istari' && this.traits[unit.team].istari !== undefined) entries.push({ kind: 'growing', dueTick: release, caster: unit });
+    if (isSage(unit) && feedMana(this.traits[unit.team]) !== undefined) entries.push({ kind: 'feed', dueTick: release, caster: unit });
     entries.push(...delayed);
     this.queue.push(...entries);
     this.windUps.set(unit, { castTick: this.tick, release, entries: new Set(entries) });
@@ -905,6 +889,22 @@ export class Fight implements Combat, CastContext {
         case 'dashThroughLine':
         case 'swap':
         case 'throw':
+        case 'pull':
+          break;
+        case 'drainMana':
+          for (const target of units) {
+            const lost = Math.min(target.mana, effect.amount);
+            if (!target.alive || lost <= 0) continue;
+            target.mana -= lost;
+            this.events.push({ type: 'drain', tick: this.tick, source: caster.id, target: target.id, amount: lost });
+          }
+          break;
+        case 'buff':
+          // With no `seconds`, for the rest of the fight, each cast adding its own.
+          for (const target of units) {
+            if (effect.seconds === undefined) this.addPermanentBuff(caster, target, effect.stat, effect.amount);
+            else this.applyStatus(caster.id, target.id, { ...effect, seconds: effect.seconds });
+          }
           break;
         case 'knockback':
           this.knockBack(caster, effect.hexes, units, pushFrom);

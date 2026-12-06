@@ -61,13 +61,14 @@ describe('baseStats', () => {
   });
 
   it('applies stat tweaks before rounding', () => {
-    const tweaked = { ...UNITS.ugluk, statTweaks: { health: 10, attackSpeed: -10, armor: 10 } };
+    const tweaked = { ...UNITS.shagrat, statTweaks: { health: 10, attackSpeed: -10, armor: 10 } };
     const stats = baseStats(tweaked, 1);
-    // Uglúk, a 3-cost Tank (design.md section 5): 650 × 1.3 × 1.1 = 929.5
-    expect(stats.maxHealth).toBe(930);
+    // Shagrat, a 2-cost Tank (design.md section 5): 650 × 1.15 × 1.1 = 822.25, where rounding 747.5
+    // first would give 748 × 1.1 = 822.8 → 823.
+    expect(stats.maxHealth).toBe(822);
     expect(stats.attackSpeed).toBeCloseTo(0.54, 12);
-    expect(stats.armor).toBeCloseTo(55, 12);
-    expect(stats.magicResist).toBe(50);
+    expect(stats.armor).toBeCloseTo(49.5, 12);
+    expect(stats.magicResist).toBe(45);
   });
 });
 

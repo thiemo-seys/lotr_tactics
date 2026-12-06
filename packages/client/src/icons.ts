@@ -102,6 +102,9 @@ export const ICONS = {
   rohan:
     '<path class="f" d="M10.8 21c-.1-2.6.4-4.6 1.6-6.4-2 .9-4.5 1.3-6.5.3-1.1-.6-1.6-1.6-1.3-2.6.5-1.8 3-3.6 5.6-6.5l2.6-2.6.7-2.2 1.2 2.1c4 .7 6.4 4.1 6.4 8.9V21z"/><path d="M15.3 7.5c1.4 1.4 2.3 3.6 2.3 6.5"/><circle class="s" cx="10.6" cy="8.8" r="1"/>',
   istari: '<path class="f" d="M3.5 19.2c2.8 1.4 14.2 1.4 17 0-1.3-1.2-3.2-1.9-5-2.3L12.7 3.6c-.2-.7-1.2-.7-1.4 0L8.5 16.9c-1.8.4-3.7 1.1-5 2.3z"/><path d="M8.7 15.5c2.2.7 4.4.7 6.6 0"/>',
+  // The White Hand of Isengard.
+  isengard:
+    '<path class="f" d="M7.2 21v-6.4L4.6 11c-.6-.9.5-2 1.4-1.3l2.1 1.7V5.2a1.2 1.2 0 0 1 2.4 0v5V3.8a1.2 1.2 0 0 1 2.4 0v6.4V4.8a1.2 1.2 0 0 1 2.4 0v5.6V7a1.2 1.2 0 0 1 2.4 0v8c0 3.4-2.4 6-5.6 6z"/>',
   orc: '<path class="f" d="M5.8 8.6C5.8 5.3 8.6 3 12 3s6.2 2.3 6.2 5.6v4.2c0 4.5-2.8 8.2-6.2 8.2s-6.2-3.7-6.2-8.2z"/><path d="M5.8 9.5L2.5 7.8l3.3 4.7M18.2 9.5l3.3-1.7-3.3 4.7M8.3 9.8l2.7 1.3M15.7 9.8L13 11.1M9.4 18.4l-.8-3.9M14.6 18.4l.8-3.9"/>',
   nazgul:
     '<path class="f" d="M12 2.2c-3.3 2.2-7 5.4-7 10.3v8c2.4-.8 4.6-.8 7 0 2.4-.8 4.6-.8 7 0v-8c0-4.9-3.7-8.1-7-10.3z"/><path d="M8.6 14c0-3 1.5-5 3.4-5s3.4 2 3.4 5v2.6c-2.3-.6-4.5-.6-6.8 0z"/><circle class="s" cx="10.6" cy="12.7" r=".8"/><circle class="s" cx="13.4" cy="12.7" r=".8"/>',
@@ -118,6 +121,8 @@ export const ICONS = {
   captain: '<path d="M6 21.5V2.5"/><path class="f" d="M6 3.5h12.5l-3 4.3 3 4.2H6"/>',
   sorcerer:
     '<path class="f" d="M10 3Q11.5 9 17.5 10.5Q11.5 12 10 18Q8.5 12 2.5 10.5Q8.5 9 10 3z"/><path class="f" d="M18.5 13.9Q19.2 16.8 22.1 17.5Q19.2 18.2 18.5 21.1Q17.8 18.2 14.9 17.5Q17.8 16.8 18.5 13.9z"/><path class="s" d="M18.5 2.8Q18.95 4.55 20.7 5Q18.95 5.45 18.5 7.2Q18.05 5.45 16.3 5Q18.05 4.55 18.5 2.8z"/>',
+  // An open book, for the Sage.
+  sage: '<path class="f" d="M12 6.5C9.4 4.8 6.2 4.4 3 5.2v13.6c3.2-.8 6.4-.4 9 1.3z"/><path class="f" d="M12 6.5c2.6-1.7 5.8-2.1 9-1.3v13.6c-3.2-.8-6.4-.4-9 1.3z"/>',
   // The damage meter
   blade: '<path class="f" d="M12 2.5l2.2 2.6V15H9.8V5.1z"/><path d="M7 15h10M12 15v4.2"/><circle cx="12" cy="20.6" r="1.3"/>',
   // Other
@@ -134,7 +139,8 @@ export const TRAIT_ICONS: Readonly<Record<TraitId, IconName>> = {
   gondor: 'gondor',
   rohan: 'rohan',
   istari: 'istari',
-  orc: 'orc',
+  isengard: 'isengard',
+  mordor: 'orc',
   nazgul: 'nazgul',
   ent: 'ent',
   'dark-lord': 'dark-lord',
@@ -144,6 +150,7 @@ export const TRAIT_ICONS: Readonly<Record<TraitId, IconName>> = {
   burglar: 'burglar',
   captain: 'captain',
   sorcerer: 'sorcerer',
+  sage: 'sage',
 };
 
 export const GIFT_TIER_ICONS: Readonly<Record<GiftTier, IconName>> = {

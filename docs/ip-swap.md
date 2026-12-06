@@ -32,7 +32,7 @@ The rest, the concept names written into the interface's sentences and the docs,
 | Icons | `packages/client/src/icons.ts` (the `one-ring` icon, and the origins' icons, each a people's emblem), the app icon in `packages/client/public/icons/` (a gold ring) | the One Ring, the peoples' emblems |
 | Music | `packages/client/public/music/` (`calm`, `fight-start`, `battle-clash`, `battle-gallop`), from the scores in `art/music/` | nothing: composed for the game, with plain names |
 | Sounds | `packages/client/src/ability-sounds.ts` and `art/sound-study/takes.ts`: synthesized, with each take's name in a comment and in the study | only the takes' names, such as "Flame of the West", which players don't see |
-| Livery and looks | `packages/client/src/livery.json`, `ABILITY_LOOKS` and `SHOT_LOOKS` in `look.ts`, `AIM_YAWS` in `aim.ts` | nothing: colours and angles, keyed by id |
+| Livery and looks | `packages/client/src/livery.json`, `ABILITY_LOOKS` and `SHOT_LOOKS` in `unit-looks.ts`, `AIM_YAWS` in `aim.ts` | nothing: colours and angles, keyed by id |
 | Docs | `docs/design.md`, the specs, `docs/glossary.md`, `docs/roster-plan.md`, `CHANGELOG.md`, `CLAUDE.md`, the art READMEs and the scripts' docstrings, which cite the books and the films | everything above |
 
 `git grep -n -i -E "middle-earth|tolkien|lotr|lord of the rings"` finds the game's name and setting. To find the concept names, grep for each, such as `git grep -n "Mount Doom"`; names in `names.ts` are found the same way once changed there, in the docs and tests that quote them.

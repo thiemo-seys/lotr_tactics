@@ -5,7 +5,7 @@ import { GIFT_TIER_ICONS, ICONS, ROUND_ICONS, STATUS_ICONS, STAR_BADGE_DEFS, TRA
 describe('icons', () => {
   it('give every trait its own icon', () => {
     const traits = Object.keys(TRAITS) as TraitId[];
-    expect(traits).toHaveLength(16);
+    expect(traits).toHaveLength(18);
     for (const trait of traits) expect(Object.hasOwn(ICONS, TRAIT_ICONS[trait])).toBe(true);
     expect(new Set(traits.map((t) => TRAIT_ICONS[t])).size).toBe(traits.length);
     expect(Object.keys(TRAIT_ICONS).sort()).toEqual([...traits].sort());

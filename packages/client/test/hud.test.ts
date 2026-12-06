@@ -56,6 +56,7 @@ function player(over: Partial<PlayerView>): PlayerView {
     freeRerolls: 0,
     recentOpponents: [],
     forgeHeat: 0,
+    pitsStacks: 0,
     placement: null,
     ...over,
   };

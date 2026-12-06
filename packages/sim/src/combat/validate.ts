@@ -34,6 +34,8 @@ export function validate(input: CombatInput): void {
     if (!isCorruption(p.ring!)) throw new Error(`The One Ring's Corruption must be 0 to ${RING.consumedAt - 1}, not ${p.ring}.`);
   }
   for (const team of TEAMS) {
+    const pits = input.pits?.[team] ?? 0;
+    if (!Number.isInteger(pits) || pits < 0) throw new Error(`Team ${team}: the breeding pits' stacks must be a whole number from 0, not ${pits}.`);
     const unknownGift = (input.gifts?.[team] ?? []).find((id) => !Object.hasOwn(GIFTS, id));
     if (unknownGift !== undefined) throw new Error(`Team ${team}: unknown Gift "${unknownGift}".`);
     const taken = new Set<string>();

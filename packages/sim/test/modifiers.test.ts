@@ -80,7 +80,7 @@ describe('damage amps', () => {
     // In a fight, with nothing that depends on the target or a neighbour.
     expect([gorbag, wraith, bearer, legolas].map((u) => damageAmpPct(u!, sam!, { ...context, units }))).toEqual(expected);
     // On the board, from what the client knows of each unit.
-    const sources = [ampSourceOf('orc', [], null), ampSourceOf('gondor', ['ring-of-the-nine', 'ring-of-the-nine'], null), ampSourceOf('hobbit', [], 3), ampSourceOf('elf', [], null)];
+    const sources = [ampSourceOf('mordor', [], null), ampSourceOf('gondor', ['ring-of-the-nine', 'ring-of-the-nine'], null), ampSourceOf('hobbit', [], 3), ampSourceOf('elf', [], null)];
     expect(sources.map((s) => standingAmpPct(s, context))).toEqual(expected);
   });
 });

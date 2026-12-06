@@ -35,7 +35,7 @@ function crackle(seed: number, from: number, to: number, count: number, gain: nu
 }
 
 /** Every unit's ability sound, by unit, with the name of its take in the study. Monsters and summons have none. */
-export const ABILITY_SOUNDS: Readonly<Record<UnitId, AbilitySound>> = {
+const TAKES = {
   // Staff on stone
   gandalf: {
     cast: [N(300, 2200, 1.5, 0, 0.5, 0.1, 14), T('sine', 55, 82, 0, 0.55, 0.05, 18)],
@@ -236,4 +236,16 @@ export const ABILITY_SOUNDS: Readonly<Record<UnitId, AbilitySound>> = {
     cast: [N(450, 1000, 1, 0, 0.3, 0.05, 6)],
     impact: () => [brass('E3', 0, 10, 0.5, 1500), brass('B3', 0, 8, 0.5, 1500), N(1600, 700, 1, 0, 0.002, 0.12, 24), T('sine', 140, 55, 0, 0.002, 0.2, 22), N(1300, null, 0.6, 0.06, 0.001, 0.08, 14)],
   },
+} satisfies Partial<Record<UnitId, AbilitySound>>;
+
+/**
+ * Every unit's ability sound. Roster slice B's units have no take chosen in the study yet, so each
+ * borrows the take of the nearest ability (test/pending.ts, abilitySound).
+ */
+export const ABILITY_SOUNDS: Readonly<Record<UnitId, AbilitySound>> = {
+  ...TAKES,
+  grima: TAKES.radagast,
+  shagrat: TAKES.gimli,
+  'olog-hai': TAKES.dain,
+  'mouth-of-sauron': TAKES.gandalf,
 };

@@ -31,8 +31,10 @@ describe('trait text', () => {
     expect(traitInfo('hobbit').levels.map((l) => l.text)).toEqual(['+100 Health, 1 control effect', '+250 Health, 2 control effects', '+450 Health, 3 control effects']);
     expect(traitInfo('elf')).toMatchObject({ effect: 'Elves gain Attack Speed, and Dodge from 4.' });
     expect(traitInfo('elf').levels.map((l) => l.text)).toEqual(['+20% Attack Speed', '+45% Attack Speed, 20% Dodge']);
-    expect(traitInfo('orc')).toMatchObject({ effect: 'Orc grunts spawn at combat start.' });
-    expect(traitInfo('orc').levels.map((l) => l.text)).toEqual(['1 grunt', '2 grunts', '4 grunts']);
+    expect(traitInfo('mordor')).toMatchObject({ name: 'Mordor', effect: 'Orc grunts spawn at combat start.' });
+    expect(traitInfo('isengard').levels.map((l) => l.text)).toEqual(['1 stack', '2 stacks']);
+    expect(traitInfo('sage').levels.map((l) => l.text)).toEqual(['10 mana', '20 mana', '35 mana']);
+    expect(traitInfo('mordor').levels.map((l) => l.text)).toEqual(['1 grunt', '2 grunts', '4 grunts']);
     expect(traitInfo('sorcerer')).toMatchObject({ effect: 'Sorcerers gain Ability Power.' });
     expect(traitInfo('sorcerer').levels.map((l) => l.text)).toEqual(['+20', '+45', '+80']);
     expect(traitInfo('burglar')).toMatchObject({ kind: 'Class', rule: expect.stringContaining('farthest enemy') });
@@ -59,8 +61,8 @@ describe('trait text', () => {
       rule: expect.stringContaining('every 4 heat makes Bot 3 a random item component'),
       effect: "Dwarves gain Armor, and the forge gains heat each round Bot 3's fight starts.",
     });
-    expect(traitInfo('dark-lord').levels[0]!.text).toMatch(/^Your Orcs and Nazgûl/);
-    expect(traitInfo('dark-lord', 'Bot 3').levels[0]!.text).toMatch(/^Bot 3's Orcs and Nazgûl/);
+    expect(traitInfo('dark-lord').levels[0]!.text).toMatch(/^Your Mordor and Nazgûl/);
+    expect(traitInfo('dark-lord', 'Bot 3').levels[0]!.text).toMatch(/^Bot 3's Mordor and Nazgûl/);
     expect(traitInfo('rohan')).toMatchObject({ effect: 'Each time a unit falls, an ally or an enemy, Rohan units gain Attack Speed for the rest of the fight, stacking.' });
     expect(traitInfo('rohan').levels.map((l) => l.text)).toEqual(['+5%', '+12%']);
     expect(traitInfo('istari').levels[0]!.text).toBe("Each time an Istari's ability goes off, every Istari gains +12 Ability Power for the rest of the fight, stacking.");

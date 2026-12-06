@@ -365,7 +365,7 @@ Shelob is the costliest: a new rig kind and clips (the Watcher's `'large-creatur
 
 **Gifts of Lothlórien** (`design.md` section 9):
 
-- **Crests.** "Pits of Isengard" is today the Orc crest; it becomes the Isengard crest, and Mordor gets a new Mithril crest, "The Black Gate". Sage gets a Gold crest, "The Red Book" (Bilbo's book of lore). Gondor's and Istari's crests now fill a top breakpoint one unit lower, which balance runs should watch.
+- **Crests.** "Pits of Isengard" is today the Orc crest; it becomes the Isengard crest, and Mordor gets a new Mithril crest, "The Black Gate" (`black-gate`). Sage gets a Gold crest, "The Red Book" (`red-book`, Bilbo's book of lore); the Isengard crest keeps its id, `pits-of-isengard`. Gondor's and Istari's crests now fill a top breakpoint one unit lower, which balance runs should watch.
 - **Elven Rope** and the **Horn of Helm Hammerhand** stun as before; a Hobbit with a shrug left shrugs them off and spends it, so each is an answer to stout hearts as well as answered by it. **Miruvor** on a Hobbit keeps its shrugs for later stuns.
 - **The Fellowship** counts distinct origins: up to 11, from 10.
 
@@ -437,7 +437,7 @@ Everything for the existing 36 that the sim's present ability effects can carry,
 - **Client:** the Isengard, Mordor and Sage icons and text, the pits' stacks on the trait tracker, the thread of light from a Sage to the unit it feeds, the Despair mark, the livery.
 - **Bots:** Isengard, Mordor and Sage among the focus traits; Isengard worth more the earlier it starts.
 - **Art:** Gríma, Shagrat, the Mouth of Sauron, the Olog-hai; Uglúk's bow. Cost tiers: 8, 8, 7, 9, 8.
-- **Docs: written.** `design.md` (sections 4, 5, 7, 8, 9 and 12), `sim-spec.md`, `game-spec.md`, `server-spec.md`, `viewer-spec.md`, `glossary.md` and `content-checklist.md` (section 9) describe this slice in blocks marked "With roster slice B", which go as it is built and `pnpm docs:tables` writes its rows into the generated tables. It is still to build. Gríma's two building blocks, `highestManaEnemy` and `drainMana`, count as one mechanic, the selector as part of the drain: the user's call, in `design.md` section 12 (item 5).
+- **Docs: written.** `design.md` (sections 4, 5, 7, 8, 9 and 12), `sim-spec.md`, `game-spec.md`, `server-spec.md`, `viewer-spec.md`, `glossary.md` and `content-checklist.md` (section 9) describe this slice in blocks marked "With roster slice B", which went as it was built. **Built:** the sim, the game layer and the server's view, with the client's words, icons, colours and livery; the client's looks, the bots' Isengard and the art are still to do (`status.md`). Gríma's two building blocks, `highestManaEnemy` and `drainMana`, count as one mechanic, the selector as part of the drain: the user's call, in `design.md` section 12 (item 5).
 
 ### Slice C: the cost gaps
 

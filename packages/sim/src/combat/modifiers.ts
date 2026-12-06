@@ -7,6 +7,7 @@ import { distance, inFile, type Hex } from '../hex.js';
 import type { Team } from '../types.js';
 import type { OriginId } from '../data/traits.js';
 import { effectsOf, isNazgul, type Unit } from './fighters.js';
+import { pitsAmpPct } from './isengard.js';
 import { activeTrait, type TraitLevels } from './traits.js';
 
 /** What a source's damage amp depends on beyond the source and the target. */
@@ -21,6 +22,8 @@ export interface AmpContext {
   readonly units: readonly Unit[];
   /** The source team's prey, while its Nazgûl trait is active and it has one (section 12.3, Hunters of the Ring). */
   readonly prey?: Unit | null;
+  /** The source team's breeding pits stacks (section 12.3); 0 if left out. */
+  readonly pits?: number;
 }
 
 /** What a source's standing amp depends on in the source itself (section 9.1). */
@@ -36,13 +39,15 @@ export interface AmpSource {
 
 /**
  * The part of a source's damage amp that holds for every hit, whatever it hits and wherever it
- * stands (section 9.1): Dark Lord on an Orc or Nazgûl, Gifts, the One Ring's Corruption on its
- * bearer, and the Nine. The client shows it on a unit's card.
+ * stands (section 9.1): Dark Lord on a Mordor unit or a Nazgûl, the breeding pits on an Isengard
+ * unit, Gifts, the One Ring's Corruption on its bearer, and the Nine. Despair isn't in it: it comes
+ * and goes in a fight. The client shows it on a unit's card.
  */
-export function standingAmpPct(source: AmpSource, { traits, giftAmpPct, oneRingCorruption }: Omit<AmpContext, 'units'>): number {
+export function standingAmpPct(source: AmpSource, { traits, giftAmpPct, oneRingCorruption, pits = 0 }: Omit<AmpContext, 'units'>): number {
   const darkLord = activeTrait(traits, 'dark-lord');
   return (
-    (darkLord !== undefined && (source.origin === 'orc' || source.nazgul) ? darkLord.damageAmpPct : 0) +
+    (darkLord !== undefined && (source.origin === 'mordor' || source.nazgul) ? darkLord.damageAmpPct : 0) +
+    pitsAmpPct(source.origin, traits, pits) +
     giftAmpPct +
     (source.ring ?? 0) * RING.damagePctPerCorruption +
     source.ninePctPerCorruption * oneRingCorruption
@@ -51,7 +56,8 @@ export function standingAmpPct(source: AmpSource, { traits, giftAmpPct, oneRingC
 
 /**
  * The sum of the damage amps on a source against a target (section 9.1): its standing amp
- * (`standingAmpPct`), the Captain and Nazgûl traits, and Black Arrows.
+ * (`standingAmpPct`), the Captain and Nazgûl traits, and Black Arrows, less the source's strongest
+ * Despair, and never below −100, so the damage never goes below 0.
  */
 export function damageAmpPct(source: Unit, target: Unit, context: AmpContext): number {
   const { traits, units, prey = null } = context;
@@ -70,11 +76,13 @@ export function damageAmpPct(source: Unit, target: Unit, context: AmpContext): n
   );
   // The Nine grow with the One Ring's Corruption.
   const ninePctPerCorruption = effectsOf(source, 'nazgul').reduce((pct, { effect }) => pct + effect.damagePctPerCorruption, 0);
-  return (
+  return Math.max(
+    -100,
     standingAmpPct({ origin: source.origin, nazgul: isNazgul(source), ring: source.ring, ninePctPerCorruption }, context) +
-    (inCaptainsFile ? captain.damageAmpPct : 0) +
-    huntPct +
-    blackArrows
+      (inCaptainsFile ? captain.damageAmpPct : 0) +
+      huntPct +
+      blackArrows -
+      source.statuses.despairPct(),
   );
 }
 

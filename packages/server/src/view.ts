@@ -64,6 +64,7 @@ export function publicPlayer(p: PlayerView): PublicPlayer {
     recentOpponents: [...p.recentOpponents],
     placement: p.placement,
     forgeHeat: p.forgeHeat,
+    pitsStacks: p.pitsStacks,
   };
 }
 

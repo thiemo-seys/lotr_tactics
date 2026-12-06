@@ -90,11 +90,10 @@ export interface PlayerView {
   readonly freeRerolls: number;
   /** The last players fought, oldest first. */
   readonly recentOpponents: readonly number[];
-  /**
-   * The forge of Erebor's heat (section 5): it rises at the start of the player's own fight while
-   * their Dwarf trait is active and is spent on components (sections 9.4 and 9.9). Everyone sees it.
-   */
+  /** The forge of Erebor's heat, raised and spent as sections 9.4 and 9.9 say (section 5). */
   readonly forgeHeat: number;
+  /** The breeding pits' stacks, raised as section 9.4 says and never spent (section 5). */
+  readonly pitsStacks: number;
   /** Set when the player is eliminated or wins. */
   readonly placement: number | null;
 }
@@ -179,6 +178,7 @@ export class Player implements PlayerView {
   freeRerolls = 0;
   readonly recentOpponents: number[] = [];
   forgeHeat = 0;
+  pitsStacks = 0;
   placement: number | null = null;
   /** The tier of the current Gift offer. */
   private giftTier: GiftTier | null = null;

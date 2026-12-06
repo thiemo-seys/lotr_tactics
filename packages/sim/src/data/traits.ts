@@ -10,12 +10,13 @@ export type OriginId =
   | 'gondor'
   | 'rohan'
   | 'istari'
-  | 'orc'
+  | 'isengard'
+  | 'mordor'
   | 'nazgul'
   | 'ent'
   | 'dark-lord';
 
-export type ClassId = 'guardian' | 'archer' | 'rider' | 'burglar' | 'captain' | 'sorcerer';
+export type ClassId = 'guardian' | 'archer' | 'rider' | 'burglar' | 'captain' | 'sorcerer' | 'sage';
 
 export type TraitId = OriginId | ClassId;
 
@@ -31,7 +32,9 @@ export interface TraitLevels {
   rohan: { attackSpeedPctPerDeath: number };
   /** Growing power: Ability Power for every Istari cast that goes off. */
   istari: { abilityPowerPerCast: number };
-  orc: { grunts: number };
+  /** The breeding pits: the stacks a player's fight gains with the trait active (game-spec 9.4); what each gives is `PITS`. */
+  isengard: { pitsStacks: number };
+  mordor: { grunts: number };
   /** Hunters of the Ring: the damage amp on the prey, and on a prey bearing the One Ring. */
   nazgul: { preyAmpPct: number; ringBearerAmpPct: number };
   ent: { regenPctPerSecond: number };
@@ -43,6 +46,8 @@ export interface TraitLevels {
   burglar: { critDamagePct: number };
   captain: { damageAmpPct: number };
   sorcerer: { abilityPower: number };
+  /** Feeding the carry: the mana the fed unit gains at each Sage cast that goes off. */
+  sage: { mana: number };
 }
 
 export interface TraitDef<Level> {
@@ -104,8 +109,14 @@ export const TRAITS: { readonly [K in TraitId]: TraitDef<TraitLevels[K]> } = {
     breakpoints: [2],
     levels: [{ abilityPowerPerCast: 12 }],
   },
-  orc: {
-    name: TRAIT_NAMES.orc,
+  isengard: {
+    name: TRAIT_NAMES.isengard,
+    kind: 'origin',
+    breakpoints: [2, 4],
+    levels: [{ pitsStacks: 1 }, { pitsStacks: 2 }],
+  },
+  mordor: {
+    name: TRAIT_NAMES.mordor,
     kind: 'origin',
     breakpoints: [2, 4, 6],
     levels: [{ grunts: 1 }, { grunts: 2 }, { grunts: 4 }],
@@ -179,7 +190,19 @@ export const TRAITS: { readonly [K in TraitId]: TraitDef<TraitLevels[K]> } = {
     breakpoints: [2, 4, 6],
     levels: [{ abilityPower: 20 }, { abilityPower: 45 }, { abilityPower: 80 }],
   },
+  sage: {
+    name: TRAIT_NAMES.sage,
+    kind: 'class',
+    breakpoints: [2, 4, 6],
+    levels: [{ mana: 10 }, { mana: 20 }, { mana: 35 }],
+  },
 };
+
+/** The breeding pits, the Isengard trait (sim-spec 12.3): what each of a team's stacks gives its Isengard units while the trait is active. */
+export const PITS = {
+  healthPerStack: 15,
+  ampPctPerStack: 1,
+} as const;
 
 /** The forge of Erebor, the Dwarf trait outside the fight (game-spec 9.4 and 9.9). */
 export const FORGE = {

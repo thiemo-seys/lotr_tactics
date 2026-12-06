@@ -434,6 +434,7 @@ class GameImpl implements Game, GameState {
         gifts: { A: [...home.gifts], B: away === null ? [] : [...away.gifts] },
         // The Nine grow with the One Ring's Corruption while it is held.
         ...(this.ring.state === 'held' ? { oneRingCorruption: this.ring.corruption } : {}),
+        pits: { A: home.pitsStacks, B: away?.pitsStacks ?? 0 },
       };
       fights.push({ kind, home: home.seat, away: away?.seat ?? null, input, result: simulateCombat(input) });
     };
@@ -514,14 +515,12 @@ class GameImpl implements Game, GameState {
     };
   }
 
-  /**
-   * The forge of Erebor (section 9.4, step 1): every living player in seat order whose Dwarf trait
-   * is active, counted as fights count it, gains its heat for the round's fight. Draws nothing.
-   */
+  /** The forge of Erebor and the breeding pits (section 9.4, step 1): each living player, in seat order, gains its active Dwarf and Isengard traits' heat and stacks. */
   private heatForges(living: readonly Player[]): void {
     for (const player of living) {
-      const dwarf = activeTrait(traitLevelsOf(teamTraitCounts(player.placements(), player.gifts)), 'dwarf');
-      if (dwarf !== undefined) player.forgeHeat += dwarf.forgeHeat;
+      const levels = traitLevelsOf(teamTraitCounts(player.placements(), player.gifts));
+      player.forgeHeat += activeTrait(levels, 'dwarf')?.forgeHeat ?? 0;
+      player.pitsStacks += activeTrait(levels, 'isengard')?.pitsStacks ?? 0;
     }
   }
 

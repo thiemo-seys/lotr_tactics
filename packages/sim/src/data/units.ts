@@ -12,7 +12,8 @@ import { DWARF } from './units/dwarf.js';
 import { GONDOR } from './units/gondor.js';
 import { ROHAN } from './units/rohan.js';
 import { ISTARI } from './units/istari.js';
-import { ORC } from './units/orc.js';
+import { ISENGARD } from './units/isengard.js';
+import { MORDOR } from './units/mordor.js';
 import { NAZGUL } from './units/nazgul.js';
 import { ENT } from './units/ent.js';
 import { DARK_LORD } from './units/dark-lord.js';
@@ -60,6 +61,10 @@ export const UNIT_ORDER = [
   'witch-king',
   'treebeard',
   'sauron',
+  'grima',
+  'shagrat',
+  'olog-hai',
+  'mouth-of-sauron',
 ] as const;
 
 export type UnitId = (typeof UNIT_ORDER)[number];
@@ -80,7 +85,7 @@ export interface UnitDef {
   readonly template: TemplateId;
   /** The unit's own Range, from 1 to 4, in place of its template's. */
   readonly range?: number;
-  /** Treebeard and Sauron. They can't be displaced (sim-spec 10.6, Displacement); no other fight rule reads it. */
+  /** Treebeard, Sauron and the Olog-hai. They can't be displaced (sim-spec 10.6, Displacement); no other fight rule reads it. */
   readonly large?: boolean;
   /** Per-unit adjustments in percent, up to `MAX_STAT_TWEAK_PCT` either way. */
   readonly statTweaks?: Readonly<Partial<Record<TweakableStat, number>>>;
@@ -93,12 +98,12 @@ export interface SummonDef {
   readonly origin: OriginId;
 }
 
-const BY_ORIGIN: Readonly<Record<UnitId, UnitDef>> = { ...HOBBIT, ...ELF, ...DWARF, ...GONDOR, ...ROHAN, ...ISTARI, ...ORC, ...NAZGUL, ...ENT, ...DARK_LORD };
+const BY_ORIGIN: Readonly<Record<UnitId, UnitDef>> = { ...HOBBIT, ...ELF, ...DWARF, ...GONDOR, ...ROHAN, ...ISTARI, ...ISENGARD, ...MORDOR, ...NAZGUL, ...ENT, ...DARK_LORD };
 
 export const UNITS: Readonly<Record<UnitId, UnitDef>> = Object.fromEntries(UNIT_ORDER.map((id) => [id, BY_ORIGIN[id]])) as Record<UnitId, UnitDef>;
 
 export const SUMMONS: Readonly<Record<SummonId, SummonDef>> = {
-  'orc-grunt': { id: 'orc-grunt', name: SUMMON_NAMES['orc-grunt'], origin: 'orc' },
+  'orc-grunt': { id: 'orc-grunt', name: SUMMON_NAMES['orc-grunt'], origin: 'mordor' },
   /** Hunts the One Ring's bearer (sim-spec.md section 12.6). */
   'eye-nazgul': { id: 'eye-nazgul', name: SUMMON_NAMES['eye-nazgul'], origin: 'nazgul' },
 };

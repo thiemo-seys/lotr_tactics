@@ -270,7 +270,7 @@ describe('not interrupted', () => {
   });
 
   it('a stun-immune caster: Uglúk recasting Bred for war while immune from the last one', () => {
-    // Bred for war on 1 makes him immune from its release on 13 until 133. He casts it again on
+    // Bred for war on 1 makes him immune from its release on 13 until 103. He casts it again on
     // 16, his ready tick, and a stun on 20, in that wind-up, is ignored.
     const fight = new Fight(input([placed('ugluk', 3, 3)], [b('gimli', 3, 4)]));
     const [ugluk, gimli] = [unitOf(fight, 'ugluk', 'A'), unitOf(fight, 'gimli', 'B')];
@@ -283,7 +283,10 @@ describe('not interrupted', () => {
     stun(fight, gimli, ugluk, 1);
     events.push(...stepTo(fight, 28));
     expect(ofType(events, 'interrupt')).toEqual([]);
-    expect(ofType(events, 'status').filter((e) => e.target === ugluk.id).map((e) => [e.tick, e.status])).toEqual([[28, 'stunImmune']]);
+    expect(ofType(events, 'status').filter((e) => e.target === ugluk.id).map((e) => [e.tick, e.status])).toEqual([
+      [28, 'stunImmune'],
+      [28, 'buff'],
+    ]);
   });
 
   it('Burglar leaps at tick 0, by the Horn of Helm Hammerhand’s stuns, and no Rider charge then', () => {

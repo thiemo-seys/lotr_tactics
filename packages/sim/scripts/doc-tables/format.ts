@@ -59,15 +59,16 @@ export function statsText(stats: ItemStats): string {
 
 const effectsOf = (steps: readonly AbilityStep[]): Effect[] => steps.flatMap((s) => ('effects' in s ? s.effects : effectsOf(s.steps)));
 
-/** How an ability's timing table names its delivery: a dash or charge in place of its strike. */
+/** How an ability's timing table names its delivery: a dash, charge or pull in place of its strike. */
 export function timingDelivery(ability: AbilityDef): string {
   const effects = effectsOf(ability.steps);
   if (effects.some((e) => e.kind === 'dashAdjacentTo')) return 'dash';
   if (effects.some((e) => e.kind === 'dashThroughLine')) return 'charge';
+  if (effects.some((e) => e.kind === 'pull')) return 'pull';
   return ability.delivery;
 }
 
-/** How the specs name an ability's delivery: "strike", "projectile", "lob", "strike, dash" or "strike, charge". */
+/** How the specs name an ability's delivery: "strike", "projectile", "lob", "strike, dash", "strike, charge" or "strike, pull". */
 export function specDelivery(ability: AbilityDef): string {
   const shown = timingDelivery(ability);
   return shown === ability.delivery ? shown : `${ability.delivery}, ${shown}`;
@@ -158,7 +159,14 @@ export function abilityNumbers(ability: AbilityDef): { allowed: Set<number>; req
             if (effect.kind === 'reduce' && effect.bonusVs) allow(effect.bonusVs.pct, effect.bonusVs.pct / 100);
             break;
           case 'buff':
-            need(effect.amount, effect.seconds);
+            need(effect.amount);
+            if (effect.seconds !== undefined) need(effect.seconds);
+            break;
+          case 'drainMana':
+            need(effect.amount);
+            break;
+          case 'despair':
+            need(effect.pct, effect.seconds);
             break;
           case 'summon':
             need(effect.count);
