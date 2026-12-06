@@ -41,6 +41,9 @@ What changes in the game for the people who play it: new content, changed rules 
 - **New** The menu shows the protocol version beside the game's version, as `v0.1.0 · protocol 1`.
 - **New** Copy fight link, in the top bar's menu while your fight plays and in its results, copies a link that plays the fight again in the fight viewer, for a bug report.
 - **New** The fight viewer plays a fight from a link, with a note saying it came from a game, from another version's game, which may play out differently, or that the link is broken and why.
+- **Changed** In fights, the far side's health bars end in a forked swallowtail and the near side's stay square, so the sides can be told apart without telling green from red.
+- **Changed** A unit card's raised and lowered stats, and a trait count that reaches a new level, have a small triangle pointing up or down as well as their green or red.
+- **Changed** In the compact layout, the players list marks the person's own HP with a person and the board on screen's with an eye, as well as gold and red.
 - **Fix** A unit dragged to a new place, or onto the shop to sell it, no longer shows back where it was for a moment before moving there or going.
 
 ### Art and animation

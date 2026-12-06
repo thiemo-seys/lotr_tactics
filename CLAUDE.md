@@ -46,6 +46,7 @@ Online play (`docs/server-spec.md`), lobbies with bots in the empty seats, is in
 
 - `sim` is pure and deterministic: no `Math.random`, no time APIs, no DOM or Node APIs, and no trig or `Math.pow` in game logic. Use the seeded generator. See `docs/sim-spec.md` section 4. ESLint and the TypeScript settings enforce this in `packages/sim/src`; tests are exempt.
 - Text on screen earns its place: tooltips, captions and other helper text give only what isn't already shown or easy to read off the screen, such as a breakdown, a cost, a rule or why something can't be done. No line that restates a number its tile or a panel shows, says how to use the page, or states the obvious; an element with nothing to add gets no tooltip (`docs/game-spec.md` section 12, Tooltips).
+- Never colour alone: no team, state or status on screen is shown by colour alone; each has a shape, icon, pattern or text cue too, checked in greyscale and with a red-green colour-blindness simulation (`docs/viewer-spec.md` section 2, Never colour alone).
 - `client` only displays what the sim decides; it never changes a fight. Keep logic without Three.js or the DOM in its own modules, such as `playback.ts`, so it can be tested.
 - Functions that make a geometric choice take the acting team and work in its own perspective (`docs/sim-spec.md` section 5).
 - Game numbers live in data files (`packages/sim/src/data/`), not hard-coded in logic. All numbers are placeholders until balancing.

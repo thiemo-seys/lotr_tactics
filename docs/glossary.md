@@ -302,6 +302,7 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Shop card | One of the tiles in the shop's slots, each offering a unit for sale with its portrait, cost, name and traits. Hovering one shows the unit's unit card. See section 11. | `game-spec.md` 12 |
 | Trait tracker | The play page's list of the traits on the board on screen, as fights count them, each with its count towards its next breakpoint. | `game-spec.md` 12 |
 | Players list | The play page's list of every player in standings order, with their HP, streak and level; a player's row opens their board. | `game-spec.md` 12 |
+| Near side, far side | The two sides of a fight as drawn: the near side on the half nearer the camera, the person's own on the play page and team A in the fight viewer, and the far side across from it. The near side's health bars are green and square at their end, the far side's red and forked. | `viewer-spec.md` 4 |
 | Pawn | A placeholder shape drawn for a unit, monster or summon whose model is missing or still loading. | `viewer-spec.md` 4 |
 | Display time | How far a fight's playback has got, in ticks: the last tick processed plus the share of the next one. | `viewer-spec.md` 5 |
 | Telegraph | The hexes an enemy ability has locked, lit in the ability's colour through its wind-up and flashing as each lands. | `viewer-spec.md` 5 |
