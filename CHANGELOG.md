@@ -53,6 +53,6 @@ What changes in the game for the people who play it: new content, changed rules 
 - **Removed** Offline games against bots, which ran in the page, and the `play.html#seed=7` links that started one.
 - **Fix** The server sends the unit portraits, the music and the app manifest with their proper file types.
 
-## 0.1.0
+## 0.1.0 (2026-12-06)
 
 The game as it stood when this changelog started, not listed here.
