@@ -33,7 +33,7 @@ Follow the pattern of earlier design changes, such as the Gifts of Lothlórien, 
    - `server-spec.md`: anything some players see and others don't;
    - `viewer-spec.md` or `game-spec.md` section 12: what the client shows.
 3. **`docs/glossary.md`:** an entry for each new term, and use existing terms as it defines them. Don't give a word a second meaning; pick another word instead.
-4. **`CLAUDE.md`:** the Status section, which lists what is designed and what is built.
+4. **`docs/status.md`:** the feature, as designed and not built, with where it is specified.
 
 Don't write code.
 

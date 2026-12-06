@@ -21,8 +21,9 @@ is needed for the same fix. Split independent fixes into their own pull requests
 
 <!-- Which rules or numbers changed, and where docs/design.md and the specs
 (sim-spec, viewer-spec, game-spec, server-spec, animation-plan) were updated to
-match. Say "None" if no rule, number or documented behaviour changed. Numbers
-belong in packages/sim/src/data/. -->
+match, and docs/status.md if a feature was built or changed. Say "None" if no
+rule, number or documented behaviour changed. Numbers belong in
+packages/sim/src/data/. -->
 
 ## Determinism
 
