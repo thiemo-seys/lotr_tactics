@@ -12,6 +12,7 @@ Browser-based, 8-player auto battler in the style of Teamfight Tactics, with Lor
 - `docs/animation-plan.md`: the plan for rigging and animating the units, in two workflows, with where it has got to.
 - `docs/roster-plan.md`: the plan for growing the roster to 45 units and 18 traits and fixing what a design review found, in slices, with where it has got to; `docs/design.md` describes only what is built.
 - `docs/status.md`: what is built, where it is specified and its main files, and what is still open.
+- `docs/content-checklist.md`: when a new unit, trait, item, Gift, monster or summon is done, with the files and commands for each, and the complexity budget content has to fit; `packages/client/test/content.test.ts` checks what is cheap to check, and `packages/client/test/pending.ts` lists, with why, content still waiting for a piece.
 - `docs/glossary.md`: the terms the design doc and the specs use, each with one meaning, and how to say the words that need a qualifier (its section 11).
 - `CHANGELOG.md`: what changes in the game for the people who play it, by version, and how to keep it.
 - `PROTOCOL-CHANGELOG.md`: what changes in what the client and the server must agree on, by protocol version, which is separate from the game's, and what counts as a change.
@@ -48,6 +49,7 @@ Browser-based, 8-player auto battler in the style of Teamfight Tactics, with Lor
 - Functions that make a geometric choice take the acting team and work in its own perspective (`docs/sim-spec.md` section 5).
 - Game numbers live in data files (`packages/sim/src/data/`), not hard-coded in logic. All numbers are placeholders until balancing.
 - In data, percentages and multipliers are whole-number percents (25 for 25%, 70 for 0.7 D) and durations are in seconds (`docs/sim-spec.md` section 4).
+- New or changed content (a unit, trait, item, Gift, monster or summon) is done when it meets `docs/content-checklist.md` and keeps to its complexity budget. A piece still missing, such as a portrait or a model, is listed in `packages/client/test/pending.ts` with why, and the pull request says so.
 - When a rule or number changes, update `docs/design.md` (and `docs/sim-spec.md` if it affects the sim) in the same change.
 - The docs' tables between `<!-- data:… -->` markers are generated from `packages/sim/src/data/`: change the data and run `pnpm docs:tables`, rather than editing them. The sim's tests (`packages/sim/test/doc-tables.test.ts`) fail when such a table, or a number written by hand that they check, differs from the data (`docs/design.md`'s header).
 - In the docs, use terms as `docs/glossary.md` defines them. A new term, or a new meaning for one, goes into the glossary in the same change.
@@ -95,4 +97,4 @@ Subagents in `.claude/agents/`, each with its own area. They start without this 
 - `determinism-auditor`: reviews sim and browser-safe server changes for anything that breaks determinism; read-only.
 - `playtester`: plays the game in a browser and reports bugs; changes no code.
 
-A new feature usually goes: game-designer, then design-keeper to check the docs, then spec-test-writer and the engineers for each package, with low-poly-artist for anything new on screen, then determinism-auditor and playtester, then balance-analyst.
+A new feature usually goes: game-designer, then design-keeper to check the docs, then spec-test-writer and the engineers for each package, with low-poly-artist for anything new on screen, then determinism-auditor and playtester, then balance-analyst. New content follows the same pipeline, and is done when its kind's list in `docs/content-checklist.md` holds: the game-designer keeps it within the complexity budget, each agent does its part of the list, and anything left for later is listed in `packages/client/test/pending.ts`.
