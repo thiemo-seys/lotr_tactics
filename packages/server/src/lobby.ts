@@ -3,7 +3,7 @@
 import type { Action, ActionResult } from '@lotr-tactics/sim';
 import { LOBBY } from './config.js';
 import type { Host } from './host.js';
-import { Match } from './match.js';
+import { Match, type TestStart } from './match.js';
 import type { LobbyView, SeatView, ServerMessage } from './protocol.js';
 
 /** One connection to the server. */
@@ -41,6 +41,7 @@ export class Lobby {
     readonly code: string,
     private readonly host: Host,
     private readonly seed: number,
+    private readonly testStart?: TestStart,
   ) {}
 
   get started(): boolean {
@@ -125,6 +126,7 @@ export class Lobby {
       connected: this.members.map((m) => m?.client != null),
       host: this.host,
       send: (to, message) => this.members[to]?.client?.send(message),
+      ...(this.testStart === undefined ? {} : { testStart: this.testStart }),
     });
     this.broadcast();
     this.match.start();

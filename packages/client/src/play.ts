@@ -3,8 +3,8 @@
 // person's actions back. The HUD, shop bar, panels and dragging are drawn by the modules in play/.
 
 import { ownedUnits } from '@lotr-tactics/sim';
-import { LOBBY, PROTOCOL_VERSION, type ServerMessage } from '@lotr-tactics/server';
-import { SocketConnection, againstBots, linkSeed, savedSeat, socketUrl, type Connection } from './connection.js';
+import { LOBBY, PROTOCOL_VERSION, type ServerMessage, type TestStart } from '@lotr-tactics/server';
+import { SocketConnection, againstBots, linkSeed, linkTestStart, savedSeat, socketUrl, type Connection } from './connection.js';
 import { fightLink } from './fight-link.js';
 import { PlayFlow, outcomeText } from './flow.js';
 import { AbilityWatch } from './ability-watch.js';
@@ -119,7 +119,7 @@ let connection: Connection | null = null;
 /** The game is one against bots, started from the menu, whose lobby has no link to share. */
 let botsGame = false;
 /** A game against bots waits to start on the server until loading is done: false, or its seed, null for a random one. */
-let pendingBots: false | { readonly seed: number | null } = false;
+let pendingBots: false | { readonly seed: number | null; readonly testStart: TestStart | null } = false;
 const flow = new PlayFlow({
   send: (message) => connection?.send(message),
   fight: (playback, team) => {
@@ -289,7 +289,7 @@ requestAnimationFrame(function frame(now) {
   // A game, or one against bots about to start, waits behind the loading screen until loading is done.
   // The gate counts real time, so it gives up on time even when frames are slow.
   loading = (pendingBots !== false || flow.inGame) && !loadingGate.passes(loadProgress(), elapsed);
-  if (!loading && pendingBots !== false) startBots(pendingBots.seed);
+  if (!loading && pendingBots !== false) startBots(pendingBots.seed, pendingBots.testStart);
   loadingScreen.render(loading ? loadProgress() : null);
   flow.update(seconds, now);
   for (const name of soundWatch.hear(hearing(now))) cue(name);
@@ -310,7 +310,7 @@ function startPage(): void {
   const hash = new URLSearchParams(location.hash.slice(1));
   const seat = savedSeat();
   // The link stays until the game has a seat, so a reload behind the loading screen starts it again.
-  if (hash.has('bots')) playBots(linkSeed(hash.get('seed')));
+  if (hash.has('bots')) playBots(linkSeed(hash.get('seed')), linkTestStart(hash));
   else if (seat !== null) goOnline().send({ type: 'rejoin', ...seat });
   else codeInput.value = hash.get('lobby') ?? '';
 }
@@ -319,17 +319,17 @@ function startPage(): void {
  * A game against bots: a lobby on the server with the person alone in it, started at once. It
  * starts once loading is done, so that its first steps' timers don't run behind the loading screen.
  */
-function playBots(seed: number | null = null): void {
+function playBots(seed: number | null = null, testStart: TestStart | null = null): void {
   connection?.close();
   connection = null;
   flow.reset();
-  pendingBots = { seed };
+  pendingBots = { seed, testStart };
 }
 
-function startBots(seed: number | null): void {
+function startBots(seed: number | null, testStart: TestStart | null): void {
   const socket = goOnline();
   botsGame = true;
-  for (const message of againstBots(nameInput.value, seed)) socket.send(message);
+  for (const message of againstBots(nameInput.value, seed, testStart)) socket.send(message);
 }
 
 function goOnline(): Connection {

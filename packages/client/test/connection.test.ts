@@ -1,6 +1,6 @@
 import type { MatchView, ServerMessage } from '@lotr-tactics/server';
 import { describe, expect, it } from 'vitest';
-import { againstBots, linkSeed } from '../src/connection.js';
+import { againstBots, linkSeed, linkTestStart } from '../src/connection.js';
 import { yourFight, yourTeam } from '../src/fights.js';
 import { ServerGame, fakeHost, flush } from './server-game.js';
 
@@ -61,5 +61,22 @@ describe('a game against bots from a link', () => {
     expect(againstBots('Ann')).toEqual([{ type: 'create', name: 'Ann' }, { type: 'start' }]);
     expect(againstBots('Ann', 7)).toEqual([{ type: 'create', name: 'Ann', seed: 7 }, { type: 'start' }]);
     expect([null, '', '7', '0', '4294967295', '4294967296', '-1', '1.5', '7x', ' 7'].map(linkSeed)).toEqual([null, null, 7, 0, 4294967295, null, null, null, null, null]);
+  });
+});
+
+describe('a test start from a link', () => {
+  const parse = (hash: string) => linkTestStart(new URLSearchParams(hash));
+
+  it('reads the round and the gold, each optional', () => {
+    expect(parse('bots&round=3-2&gold=50')).toEqual({ stage: 3, round: 2, gold: 50 });
+    expect(parse('bots&round=4-1')).toEqual({ stage: 4, round: 1, gold: 0 });
+    expect(parse('bots&gold=30')).toEqual({ stage: 1, round: 1, gold: 30 });
+    expect(againstBots('Ann', 7, { stage: 3, round: 2, gold: 50 })[0]).toEqual({ type: 'create', name: 'Ann', seed: 7, testStart: { stage: 3, round: 2, gold: 50 } });
+  });
+
+  it('is null without either, or when one is malformed', () => {
+    for (const hash of ['bots&seed=7', 'bots&round=3', 'bots&round=0-2', 'bots&round=3-2&gold=-5', 'bots&gold=lots', 'bots&gold=1.5', 'bots&gold=10000', 'bots&round=100-1']) {
+      expect(parse(hash)).toBeNull();
+    }
   });
 });

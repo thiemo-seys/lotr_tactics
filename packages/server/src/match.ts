@@ -15,6 +15,18 @@ export interface MatchOptions {
   readonly host: Host;
   /** Delivers a message to the connected person in a seat. */
   readonly send: (seat: number, message: ServerMessage) => void;
+  /** Starts the game at a later round, for testing (section 5.4). */
+  readonly testStart?: TestStart;
+}
+
+/**
+ * A test start (`docs/game-spec.md` section 12, Test starts): the game is played with a bot in every
+ * seat, people's too, until the round `stage`-`round` begins, and then each person gets `gold` more.
+ */
+export interface TestStart {
+  readonly stage: number;
+  readonly round: number;
+  readonly gold: number;
 }
 
 interface Step {
@@ -51,6 +63,15 @@ export class Match {
 
   /** Starts the first step and sends everyone their view. */
   start(): void {
+    const test = this.options.testStart;
+    if (test !== undefined) {
+      const reached = () => {
+        const { stage, round, phase } = this.game.state;
+        return phase !== 'fight' && (stage > test.stage || (stage === test.stage && round >= test.round));
+      };
+      this.autopilot.playUntil(reached);
+      if (!this.game.isOver()) this.people.forEach((person, seat) => person && this.game.grantGold(seat, test.gold));
+    }
     this.enter();
     this.broadcast();
   }

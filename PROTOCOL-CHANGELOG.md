@@ -26,6 +26,7 @@ A client-only change, such as to a panel, a model or a sound, doesn't change the
 
 - **Fights** Sam's, Grishnákh's, the Ringwraith's, Boromir's, Théoden's, Treebeard's and Sauron's abilities changed, Large units can't be displaced and stout hearts shrug every control effect, so fights with them play out differently. Every death event now carries `executedBy`.
 - **Messages** `create` (client to server) takes an optional `seed`, a whole number from 0 to 2³² − 1, for the game's seed. A server started with `--chosen-seeds` plays it; any other refuses the `create` with "This server doesn't take chosen seeds." A `create` with a seed that isn't one is malformed.
+- **Messages** `create` (client to server) takes an optional `testStart`, `{ stage, round, gold }`, which has bots play every seat until that round begins and then gives each person the gold. Only a server started with `--chosen-seeds` plays it; any other refuses the `create` with "This server doesn't take chosen seeds." Stage and round must be whole numbers from 1 to 99 and gold one from 0 to 9999, or the `create` is malformed.
 
 ## Version 1 (game 0.1.0)
 

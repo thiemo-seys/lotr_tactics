@@ -638,6 +638,7 @@ The play page, `play.html` in `packages/client`, next to the fight viewer (`view
   - **Performance:** the page draws at most two device pixels per CSS pixel. On a touch device the 30 fps cap starts on, unless the person has chosen. A full board plays smoothly at 30 fps on the weakest supported phone, a budget phone such as the Galaxy A07.
   - **The fight viewer** (`index.html`) is a tool for tuning and stays a desktop page: the play page's menu links to it only outside the compact layout.
 - **Seed:** random, from the game server, which never sends it (`server-spec.md` section 4). `play.html#bots` starts a game against bots straight away, as the menu's Play against bots does, and `play.html#bots&seed=7` with seed 7, on a server that takes chosen seeds (`server-spec.md` section 9), to play the same start again.
+- **Test starts:** to test a later round without playing up to it, a game against bots from a link can start later on: `play.html#bots&seed=7&round=3-2&gold=50`. Bots play every seat, the person's too, until round 3-2 begins, at its Council if it has one, and then the person gets 50 gold more. `round` and `gold` can each be left out: `round` defaults to `1-1` and `gold` to 0. Only a server that takes chosen seeds plays a test start (`server-spec.md` sections 5.4 and 9); the same seed and test start give the same start. A link whose round or gold can't be read, such as `round=3` or `gold=-5`, asks for no test start.
 
 ---
 

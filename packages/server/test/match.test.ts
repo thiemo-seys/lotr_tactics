@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { TICKS_PER_SECOND } from '@lotr-tactics/sim';
 import { TIMERS } from '../src/config.js';
-import { last, testMatch, timeOut, type TestMatch } from './helpers.js';
+import { Match } from '../src/match.js';
+import type { ServerMessage } from '../src/protocol.js';
+import { FakeHost, last, testMatch, timeOut, type TestMatch } from './helpers.js';
 
 function freeOption(t: TestMatch): number {
   return t.match.game.state.council!.options.findIndex((o) => o.pickedBy === null);
@@ -234,5 +236,38 @@ describe('Seats', () => {
       return JSON.stringify(t.match.view(0));
     };
     expect(play()).toBe(play());
+  });
+});
+
+describe('Test starts', () => {
+  function testStartMatch(seed: number, testStart: { stage: number; round: number; gold: number }): TestMatch {
+    const host = new FakeHost();
+    const inbox: ServerMessage[][] = Array.from({ length: 8 }, () => []);
+    const people = Array.from({ length: 8 }, (_, seat) => seat === 0);
+    const match = new Match({ seed, people, connected: people, host, send: (seat, message) => inbox[seat]!.push(message), testStart });
+    match.start();
+    return { match, host, inbox };
+  }
+
+  it('plays every seat with bots up to the round, then gives each person the gold', () => {
+    const plain = testStartMatch(3, { stage: 3, round: 2, gold: 0 });
+    const t = testStartMatch(3, { stage: 3, round: 2, gold: 50 });
+    const view = last(t.inbox[0]!, 'state')!.state;
+    expect([view.stage, view.round, view.step.kind]).toEqual([3, 2, 'planning']);
+    // The person's seat was played: it has units, and only it got the extra gold.
+    expect(t.match.game.state.players[0]!.board.some((u) => u !== null)).toBe(true);
+    expect(t.match.game.state.players[0]!.gold).toBe(plain.match.game.state.players[0]!.gold + 50);
+    expect(t.match.game.state.players.slice(1).map((p) => p.gold)).toEqual(plain.match.game.state.players.slice(1).map((p) => p.gold));
+  });
+
+  it('stops at a Council round in its Council', () => {
+    const t = testStartMatch(4, { stage: 2, round: 4, gold: 10 });
+    expect([t.match.game.state.stage, t.match.game.state.round, t.match.stepKind]).toEqual([2, 4, 'council']);
+  });
+
+  it('starts at once when the round is 1-1', () => {
+    const t = testStartMatch(5, { stage: 1, round: 1, gold: 20 });
+    const view = last(t.inbox[0]!, 'state')!.state;
+    expect([view.stage, view.round, view.me.gold]).toEqual([1, 1, 23]);
   });
 });

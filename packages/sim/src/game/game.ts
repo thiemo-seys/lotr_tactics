@@ -151,6 +151,11 @@ export interface Game {
    */
   fight(): RoundReport;
   isOver(): boolean;
+  /**
+   * Gives a player gold, for a test start only (`docs/game-spec.md` section 12, Test starts): it is
+   * not an action, so no player can ask for it, and a game played normally never calls it.
+   */
+  grantGold(seat: number, gold: number): void;
 }
 
 /** Random stream numbers (section 4): the game's own, then one per player's shop and one per player's Gifts. */
@@ -195,6 +200,12 @@ class GameImpl implements Game, GameState {
 
   isOver(): boolean {
     return this.phase === 'over';
+  }
+
+  grantGold(seat: number, gold: number): void {
+    const player = this.players[seat];
+    if (player === undefined || !Number.isInteger(gold) || gold < 0) throw new Error(`Can't grant ${gold} gold to seat ${seat}.`);
+    player.gold += gold;
   }
 
   act(seat: number, action: Action): ActionResult {

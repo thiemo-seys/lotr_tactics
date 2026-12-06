@@ -1,6 +1,7 @@
 // Messages between clients and the server (docs/server-spec.md section 8).
 
 import type { Action } from '@lotr-tactics/sim';
+import type { TestStart } from './match.js';
 import type { MatchView, RoundRecord } from './view.js';
 
 /**
@@ -11,8 +12,11 @@ import type { MatchView, RoundRecord } from './view.js';
 export const PROTOCOL_VERSION = 2;
 
 export type ClientMessage =
-  /** `seed` chooses the game's seed, on a server that takes chosen seeds (docs/server-spec.md section 9). */
-  | { readonly type: 'create'; readonly name: string; readonly seed?: number }
+  /**
+   * `seed` chooses the game's seed, and `testStart` starts it at a later round, on a server that takes
+   * chosen seeds (docs/server-spec.md section 9).
+   */
+  | { readonly type: 'create'; readonly name: string; readonly seed?: number; readonly testStart?: TestStart }
   | { readonly type: 'join'; readonly code: string; readonly name: string }
   | { readonly type: 'rejoin'; readonly code: string; readonly token: string }
   | { readonly type: 'start' }
@@ -60,8 +64,14 @@ export function parseClientMessage(text: string): ClientMessage | null {
   switch (data.type) {
     case 'create':
       if (!isText(data.name)) return null;
-      if (data.seed === undefined) return { type: 'create', name: data.name };
-      return isSeed(data.seed) ? { type: 'create', name: data.name, seed: data.seed } : null;
+      if (data.seed !== undefined && !isSeed(data.seed)) return null;
+      if (data.testStart !== undefined && !isTestStart(data.testStart)) return null;
+      return {
+        type: 'create',
+        name: data.name,
+        ...(data.seed === undefined ? {} : { seed: data.seed }),
+        ...(data.testStart === undefined ? {} : { testStart: { stage: data.testStart.stage, round: data.testStart.round, gold: data.testStart.gold } }),
+      };
     case 'join':
       return isText(data.code) && isText(data.name) ? { type: 'join', code: data.code, name: data.name } : null;
     case 'rejoin':
@@ -85,6 +95,12 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 /** A game seed: a whole number that fits in 32 bits without a sign. */
 function isSeed(value: unknown): value is number {
   return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value < 0x100000000;
+}
+
+/** A test start: a stage and a round in it from 1 to 99, and whole gold from 0 to 9999. */
+function isTestStart(value: unknown): value is TestStart {
+  const whole = (n: unknown, min: number, max: number) => typeof n === 'number' && Number.isInteger(n) && n >= min && n <= max;
+  return isRecord(value) && whole(value.stage, 1, 99) && whole(value.round, 1, 99) && whole(value.gold, 0, 9999);
 }
 
 function isText(value: unknown): value is string {
