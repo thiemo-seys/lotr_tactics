@@ -297,6 +297,7 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Book model | A unit's 3★ model (`<id>-3.glb`): the unit at its height in the books, in a moment from them. | `viewer-spec.md` 4 |
 | Compact layout | The play page's layout for pages at most 500 CSS pixels tall, phones in landscape: the top bar, the edges' columns and a slim bottom strip with the shop in a drawer. | `game-spec.md` 12 |
 | Supported phone | One of the phones the play page must fit and play on, listed with their sizes and how to check them: the best-selling phones of the last two years and the older ones still among the most used. | `game-spec.md` 12 |
+| Device check | Playing a change to the play page on two real phones, a budget Android phone in Chrome and an iPhone in Safari, before it counts as done. Emulation doesn't count. | `game-spec.md` 12 |
 | Touch device | A device whose main pointer can't hover and is coarse, such as a phone or a tablet without a trackpad: the play page hides its keys, offers Full screen and starts the 30 fps cap on. A laptop with a touch screen isn't one. | `game-spec.md` 12 |
 | Unit card | A unit's own card: its tooltip, the same card in the shop and the Council, for a unit on a board or bench, and in a fight. See section 11. | `viewer-spec.md` 4 |
 | Shop card | One of the tiles in the shop's slots, each offering a unit for sale with its portrait, cost, name and traits. Hovering one shows the unit's unit card. See section 11. | `game-spec.md` 12 |

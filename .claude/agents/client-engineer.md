@@ -43,10 +43,11 @@ You build what players see and touch: the fight viewer (`index.html`) and the pl
 
 - Run `pnpm check`.
 - Look at it. Run `pnpm dev`, which prints the address, and open the viewer at `/` and the play page at `/play.html`. A change to the scene or the page isn't done until someone has seen it in a browser. If you can't look yourself, say so in your report; the playtester agent can.
-- Look at a change to the play page on a phone too: on the supported phones (`game-spec.md` section 12, Phones and tablets, Supported phones), with the Playwright presets or sizes the list gives (touch, and the phone's pixel ratio), at least a budget Android size (`Pixel 10 landscape`), an iPhone (`iPhone 17 landscape`) and the smallest screen (`iPhone SE landscape` resized to 568 × 300), and once in portrait for the cover. Use the preinstalled Playwright; don't install another.
+- Look at a change to the play page on a phone too: on the supported phones (`game-spec.md` section 12, Phones and tablets, Supported phones), with the Playwright presets or sizes the list gives (touch, and the phone's pixel ratio), at least a budget Android size (`Pixel 10 landscape`), an iPhone (`iPhone 17 landscape`) and the smallest screen (`iPhone SE landscape` resized to 568 × 300), and once in portrait for the cover. Use the preinstalled Playwright; don't install another. Emulation isn't the device check (`game-spec.md` section 12, Device check): a change to what the page does on phones and tablets still needs a person to play it on a real budget Android phone and a real iPhone before it is done.
 
 ## Report
 
 - What changed, by file and spec section.
 - Spec changes you need from the sim or the game.
 - Whether you looked at it in a browser, on a desktop and a phone, and what you saw.
+- Whether the change needs the device check, so the pull request can say it is still to do.
