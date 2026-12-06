@@ -1,0 +1,52 @@
+# Dependency updates (README.md, Pull requests). Dependabot opens grouped pull requests once a week;
+# each runs CI, and a bump that changes a fight fails the golden hashes (packages/sim/test/golden.test.ts).
+version: 2
+updates:
+  # The pnpm workspace: one lockfile at the root covers every package.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    # Leave new releases a week to be yanked or flagged before they are proposed.
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    groups:
+      # Minor and patch bumps together; each major version gets its own pull request.
+      dependencies:
+        patterns: ['*']
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ['*']
+
+  # The Node image in the Dockerfile. Node's major version follows .nvmrc and package.json's
+  # engines, so a major bump is made by hand with them.
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    ignore:
+      - dependency-name: node
+        update-types: [version-update:semver-major]
+
+  # Caddy in compose.yaml.
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7

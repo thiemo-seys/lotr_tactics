@@ -49,3 +49,5 @@ To run the image without Caddy, for example on your own machine: `docker build -
 ## Pull requests
 
 Claude reviews a pull request automatically when it is opened, reopened or marked ready for review, unless it is a draft or changes only `pnpm-lock.yaml`, and posts its findings as inline comments. Later pushes don't start another review. To start one, comment `@claude review` on the pull request from an account with write access to the repository: comments from bots, and comments posted by GitHub Actions, start none. The workflow is in [`.github/workflows/claude-code-review.yml`](.github/workflows/claude-code-review.yml).
+
+Dependabot proposes dependency updates once a week, for the pnpm workspace, the GitHub Actions, the Node image and Caddy, as set in [`.github/dependabot.yml`](.github/dependabot.yml). Minor and patch updates come grouped in one pull request, each major update in its own, and a release is proposed only once it is a week old. Like any pull request, one that changes a fight fails the golden hashes; merge it by rebase as usual.
