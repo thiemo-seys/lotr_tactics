@@ -613,11 +613,12 @@ def arms():
     arm('right', right, R_FIST, right + V(-0.15, 0.25, -0.3), BLADE)
 
 
-# His cast, Captain of the Tower: a wide, level sweep of the blade round the foes about him, as
-# clips.sweep() draws one, but further out from his middle, for his chest and head stand forward of
-# an upright figure's (WIDE); and back the way it came, level and as far out, rather than across his
-# face; and lower, at his belly, under his head, which hangs forward at the height of his shoulders. Then the shield brought up before him and held,
-# braced, the blade let down at his side, as he hardens.
+# His cast, Captain of the Tower: a wide sweep of the blade round the foes about him, as clips.sweep()
+# draws one, but lower, at his belly, under his head, which hangs forward at the height of his
+# shoulders (DROP), and further out from his middle, for his chest stands forward of an upright
+# figure's (WIDE); the blade tipped up as it goes, so it keeps in his hex. Then back the way it came,
+# rather than across his face, and the shield brought up before him and held, braced, the blade let
+# down at his side, as he hardens.
 WIDE = 0.45  # how far from his middle the blade's hand sweeps round
 DROP = 0.45  # how far below his shoulder, in arm's reach, it sweeps: under his head, which hangs low
 TIGHTEN = 6  # the frames after the sweep that the shield comes up over
@@ -659,9 +660,9 @@ def captain(rig, seconds=0.8, height=4):
 
 
 # His clips (../clips.py): the Orcs' run, as Gorbag's (gorbag.py), the shield held up as he runs; an
-# overhand chop, drawn back wide of his head; and for his cast (Captain of the Tower) his own wide sweep round
-# the foes about him (captain(), above), then the shield brought up before him. Falling, he lays his shield down before
-# him and holds his blade upright beside him.
+# overhand chop, drawn back wide of his head; and for his cast (Captain of the Tower) his own wide sweep
+# round the foes about him (captain(), above), then the shield brought up before him. Falling, he lays
+# his shield down before him and holds his blade upright beside him.
 CLIPS = fit({
     'move': ('run', {'seconds': 0.43, 'heavy': 0.7, 'stride': 0.3, 'lift': 0.25, 'lean': 6.0, 'off': 'high'}),
     'attack': ('chop', {'wide': 0.3}),
