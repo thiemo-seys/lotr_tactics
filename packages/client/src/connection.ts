@@ -99,7 +99,7 @@ function storeText(key: string, text: string): void {
   try {
     sessionStorage.setItem(key, text);
   } catch {
-    // Without storage, a reload can't be limited to once, so the page doesn't reload (`reloadedFor`).
+    // Without storage, a reload can't be limited to once, so the page doesn't reload (`SocketConnection.welcome`).
   }
 }
 
@@ -195,7 +195,7 @@ export class SocketConnection implements Connection {
 
   /** The server's answer to `hello`: play on this socket, reload for the server's build, or give up. */
   private welcome(socket: WebSocket, server: Versions, rejoin: boolean): void {
-    const check = checkVersions(this.page, server, storedText(RELOADED_KEY));
+    let check = checkVersions(this.page, server, storedText(RELOADED_KEY));
     if (check.kind === 'reload') {
       storeText(RELOADED_KEY, server.build);
       // Only if storage kept it, so the page can't reload for this build again.
@@ -207,7 +207,10 @@ export class SocketConnection implements Connection {
         this.reload();
         return;
       }
-    } else if (check.kind === 'refused') {
+      // Without storage the page doesn't reload, and goes on as one that already has: the protocols decide.
+      check = checkVersions(this.page, server, server.build);
+    }
+    if (check.kind === 'refused') {
       this.closing = true;
       this.setSeat(null);
       socket.close();
