@@ -66,6 +66,8 @@ export default defineConfig({
   build: {
     // Three.js with its addons is about 650 kB minified, and the rest of what both pages share about 140 kB.
     chunkSizeWarningLimit: 800,
+    // The licences of the libraries bundled into the build, as dist/licenses.md, so they go with it (CREDITS.md).
+    license: { fileName: 'licenses.md' },
     rolldownOptions: {
       // The fight viewer and the play page.
       input: { viewer: 'index.html', play: 'play.html' },

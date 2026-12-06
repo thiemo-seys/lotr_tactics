@@ -25,7 +25,7 @@ A browser tool that runs one fight with `packages/sim` and plays it back in 3D. 
 ## 2. Package
 
 - `packages/client`: Vite, Three.js and TypeScript, using `@lotr-tactics/sim` from the workspace, and the browser-safe part of `@lotr-tactics/server` for the play page.
-- `pnpm dev` serves it; `pnpm build` writes a static build to `packages/client/dist`. CI builds it too.
+- `pnpm dev` serves it; `pnpm build` writes a static build to `packages/client/dist`, with the licences of the libraries bundled into it in `dist/licenses.md` (`CREDITS.md`). CI builds it too.
 - The client may use the DOM, time APIs and all of `Math`. The sim's determinism rules don't apply, because the client only displays the fight.
 - Layout:
 
