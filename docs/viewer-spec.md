@@ -36,10 +36,13 @@ packages/client/
   art/             the models' and arenas' Blender scripts, the rig kit, the clip library and the clash check (art/README.md, sections 3 and 4)
     portraits/     renders the shop cards' portraits from the 1★ models (section 4, Portraits)
     items/         draws the item chips' art, three designs to an item, and picks.json, which chooses one (section 2, Item art)
+    music/         the play page's music as scores, rendered with FluidSynth by `pnpm music` (`game-spec.md` section 12, Sound)
+    sound-study/   the ability-sound study, which chose each unit's take, and levels.mjs, which measures the takes' loudness for ability-levels.ts
   public/models/   one .glb per unit and star level (<id>, <id>-2, <id>-3), built from art/ and committed, which both pages load
   public/portraits/  one .webp portrait per unit, rendered by art/portraits/ and committed, which the shop's unit cards show
   public/items/    one .svg per item, and one per Corruption tier for the One Ring, written by art/items/ and committed, which the item chips show
   public/arenas/   one .glb per arena, built from art/arenas/ and committed (section 3, Arena)
+  public/music/    the play page's music tracks, rendered from art/music/; the page plays them only if they are there
   public/manifest.webmanifest  the play page's web app manifest: landscape, full screen, the name and icons (`game-spec.md` section 12, Phones and tablets)
   public/icons/    the game's icon, as SVG and rendered to PNG for the manifest and the home screen
   src/
@@ -48,6 +51,7 @@ packages/client/
     flow.ts        the play page's steps from the game's messages, what it sends back, the timer, a round's results with what it does to the person's HP and gold and who beat them (fights.ts), what the HUD shows while a fight plays, and whose board is on screen (no Three.js, no DOM)
     connection.ts  the WebSocket connection to the game server (server-spec.md section 10)
     fight-link.ts  a fight as a link to the viewer, and reading one (section 6, Fight links)
+    loading.ts     what the play page's loading screen waits for before a game shows, and how far it has got (game-spec.md section 12, Loading; no Three.js, no DOM)
     fights.ts      which fight in a round is the person's, which team they played, and who beat them
     boards.ts      preset, PvE round and random boards
     layout.ts      hex and bench positions, and finding the place under a point
@@ -61,6 +65,8 @@ packages/client/
     screen.ts      from the page's size, whether it is in portrait and whether it takes the compact layout, and whether the device is a touch device (no Three.js, no DOM)
     gestures.ts    what a touch is from its pointer events: a tap, a long press, a drag, or two fingers for the camera (no Three.js, no DOM)
     models.ts      loading the models, each file once, and a copy for each unit with its own materials and clips
+    livery.ts      each unit's, monster's and summon's livery colour, from livery.json, which the art tools read too (section 4, Models; no Three.js, no DOM)
+    aim.ts         how far to its left each archer's model points its arrow, so the viewer turns it back to face its target (section 5, Animation; no Three.js, no DOM)
     stars.ts       which model, scale, label height and colours a star level gets (no Three.js, no DOM)
     starup.ts      which units of a player's view have just gone up a star level, the copies they took, and how far each star-up has got (section 4, Star-up; no Three.js, no DOM)
     look.ts        the camera's views and limits, the arenas with each one's lights, fog and grade, the blur, the tiles' stone pattern, and the effects' colours, sizes and times (no Three.js, no DOM)
@@ -76,15 +82,24 @@ packages/client/
     ring.ts        the One Ring's tier and effects at a Corruption
     traits.ts      what each trait does at each breakpoint, each trait's colour, and the trait tracker's rows from the sim's count
     tips.ts        what each tooltip says: items, rings, Gifts, traits, units and actions
+    tip-place.ts   where a tooltip's card goes: above or below what it describes, beside it in the compact layout, clear of a lit Captain's file, inside the window (no DOM)
     abilities.ts   what an ability does, in words, from its steps and the sim's ability values
     hud.ts         the HUD's stats, streak, timer, One Ring status and stage tracker
     shop.ts        how a shop card marks a unit the person already has, and what a click on one does
+    tray.ts        the item tray's chips in order, Smith's Tongs, the One Ring and the items, and what dropping each on a unit or a chip asks the game to do (game-spec.md section 12; no DOM)
     portraits.ts   where a unit's portrait is, if it has one
     item-art.ts    where an item's art is, and the One Ring's at each Corruption tier
     players.ts     the players list's rows
+    meter.ts       the damage meter's figures for each unit, added up from a fight's events (section 8; no DOM)
+    sound.ts       the play page's sound: which sound goes with what, each made from tones, which music track plays, and the settings (game-spec.md section 12, Sound; no DOM, no Web Audio)
+    ability-sounds.ts  each unit's ability sound, the take chosen in art/sound-study/, in its cast, release and impact parts (no DOM, no Web Audio)
+    ability-watch.ts   when each part of an ability sound plays in the fight on screen, and at what level (no DOM, no Web Audio)
+    ability-levels.ts  how loud each unit's ability sound plays, written by art/sound-study/levels.mjs
     icons.ts       the icon set, and the icon for each trait, Gift tier, round type and status
     log.ts         event log text
+    audio.ts       playing the sounds, the ability sounds and the music with Web Audio, with the crossfades between tracks
     style.css      the design system and both pages' styles
+    livery.json    the factions' colours and each unit's, monster's and summon's livery
     ui/            DOM pieces both pages use
       dom.ts       building elements and icons, `rebuild`, and disabled buttons that still say why
       tooltip.ts   the tooltip card: when it shows, where, and following what it describes
@@ -100,6 +115,10 @@ packages/client/
       dropdown.ts    a button that opens a list under it (the play page's top-bar menu)
       touch.ts       fingers' pointer events read by gestures.ts, one touch at a time, handed to tooltips, dragging, the camera and the shop's drawer
       fullscreen.ts  the Full screen switch, and the landscape lock while full screen
+      meter.ts       the damage meter's panel, on both pages, from meter.ts (section 8)
+      loading-screen.ts  the play page's loading screen: the cover, its bar and caption, from loading.ts
+      preload.ts     loading and decoding images ahead of a game, the portraits and item art, for the loading screen
+      sound-panel.ts the play page's sound button and its panel: mute, the music and effects volumes, and the battle music
     play/          the play page's parts
       hud-bar.ts      the HUD
       shop-bar.ts     Buy XP, Reroll and Lock, the shop's unit cards with their portraits, the items, Ready on the timer, and selling
@@ -114,7 +133,7 @@ packages/client/
   test/
 ```
 
-- flow.ts, playback.ts, animation.ts, effects.ts, callouts.ts, rewards.ts, drawing.ts, frame-cap.ts, screen.ts, gestures.ts, stars.ts, look.ts and the modules from units.ts to log.ts use neither Three.js nor the DOM, so they are tested (section 7). models.ts and arena.ts, which load the models and the arenas, post.ts and tiles.ts, and scene.ts, fx.ts and the modules in ui/ and play/, which draw what those work out, are checked in a browser.
+- flow.ts, loading.ts, playback.ts, animation.ts, effects.ts, callouts.ts, rewards.ts, drawing.ts, frame-cap.ts, screen.ts, gestures.ts, stars.ts, livery.ts, aim.ts, look.ts and the modules from units.ts to log.ts use neither Three.js nor the DOM, so they are tested (section 7). models.ts and arena.ts, which load the models and the arenas, post.ts and tiles.ts, scene.ts, fx.ts and the modules in ui/ and play/, which draw what those work out, and audio.ts, which plays what sound.ts and ability-watch.ts decide, are checked in a browser.
 - **Look:** both pages share one design system in style.css: a deep slate background with gold accents; tokens for colours, spacing, radii, shadows and motion; buttons (primary, secondary, ghost, danger and icon-only), fields, panels and chips. Headings use Cinzel and everything else Inter, both bundled from `@fontsource` packages, so the built client needs nothing from the network. Text has a contrast of at least 4.5:1, focus shows a gold ring, and motion stops when the system asks for reduced motion. The play page has its own look, Banner & Seal (`game-spec.md` section 12): stitched leather, parchment, ink and wax seals, with tokens of their own. On that page the surface and text tokens turn from slate to leather, so everything drawn from them follows, and its panels, side-panel rows, tooltips, damage meter and fight banner get leather edges and stitching; the fight viewer keeps the slate look.
 - **Icons:** inline SVGs from icons.ts, all drawn on one 24-unit grid with a rounded stroke in `currentColor`. Each trait has its own icon, keyed by its id, so a new one fails the typecheck until it has an icon. Icons next to text are hidden from screen readers; buttons with only an icon have a label.
 - **Item art:** every item's chip is a small painted picture of the item rather than an icon (item-art.ts, ui/chips.ts): the object itself, shaded in its own materials (steel, gold, wood, glass, cloth) with an ink outline, glints and glows, on a well tinted by the item's colours, with grain and a vignette, in a frame for its kind. A part has a bronze frame with rivets; a finished item a gold one with curled corners and gems in its colour; a Ring of Power a round gold one with four gems. The One Ring has a round dark iron frame in its tier's colour, and the Ring burns hotter at each tier: embers at Burden, flames at Grip, and smoke and taller flames at Betrayal; its chip carries its Corruption in the corner. Smith's Tongs, which aren't an item (`game-spec.md` section 7.7), have a chip of the same kind: a smith's tongs in blackened iron, in a plain square iron frame with no gems, so it isn't taken for a part or a finished item, with their count in the corner when there are more than one. Each picture is drawn on a 64-unit grid by the scripts in `art/items/`, which hold three designs per item; `art/items/picks.json` chooses one, and `pnpm items` writes the chosen designs to `public/items/<id>.svg`, `public/items/one-ring-<tier>.svg` and `public/items/smiths-tongs.svg`, committed like the portraits (`pnpm items --gallery` also writes `art/items/gallery.html`, every design side by side). Chips come in four sizes: 18 px on other players' bars and tooltips' recipes, 22 px in the Council, 32 px at the head of a tooltip, and 44 px in the item tray and while dragging; unit labels draw theirs at 24 px, with the 22 px chip's Corruption badge. The chip names its item for screen readers; the picture itself is decorative.
