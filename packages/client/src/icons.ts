@@ -179,9 +179,12 @@ const STAR_BADGE_SHAPES: Readonly<Record<Star, string>> = {
     `<circle cx="12" cy="12" r="2.9" fill="url(#star-badge-gem)" ${BADGE_EDGE}/>`,
 };
 
-/** The gradients the star badges are filled with, in an SVG of no size for the page to hold once. */
+/**
+ * The gradients the star badges are filled with, in an SVG of no size for the page to hold once. It is
+ * placed by a class rather than a style attribute, which the Content-Security-Policy refuses.
+ */
 export const STAR_BADGE_DEFS =
-  '<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>' +
+  '<svg class="star-badge-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs>' +
   '<linearGradient id="star-badge-1" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#f2c08f"/><stop offset=".55" stop-color="#c47f4c"/><stop offset="1" stop-color="#7d4826"/></linearGradient>' +
   '<linearGradient id="star-badge-2" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#c9d2de"/><stop offset="1" stop-color="#7b8798"/></linearGradient>' +
   '<linearGradient id="star-badge-3" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#fff2b8"/><stop offset=".5" stop-color="#f0c450"/><stop offset="1" stop-color="#a8761a"/></linearGradient>' +
