@@ -82,7 +82,18 @@
           </div>
         </div>
         <button id="menu-fullscreen" class="btn btn-ghost btn-sm menu-fullscreen" aria-pressed="false" hidden><span data-icon="fullscreen"></span>Full screen</button>
-        <p id="version" class="version"></p>
+        <p class="version"><span id="version"></span> · <button id="about-open" class="version-link" aria-controls="about">About</button></p>
+      </section>
+      <!-- Over the menu: that the game is an unofficial fan project, and its source, licence and credits. -->
+      <section id="about" class="panel" aria-labelledby="about-title" hidden>
+        <h2 id="about-title">About</h2>
+        <p class="about-notice">%GAME_NOTICE%</p>
+        <p class="about-links">
+          <a href="%GAME_SOURCE%" target="_blank" rel="noopener">Source code</a>
+          <a href="%GAME_SOURCE%/blob/main/LICENSE" target="_blank" rel="noopener">Licence</a>
+          <a href="%GAME_SOURCE%/blob/main/CREDITS.md" target="_blank" rel="noopener">Credits</a>
+        </p>
+        <button id="about-close" class="btn btn-secondary btn-block">Back</button>
       </section>
       <section id="lobby" class="panel" aria-labelledby="lobby-title" hidden>
         <div class="lobby-head">

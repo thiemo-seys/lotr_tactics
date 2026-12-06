@@ -327,6 +327,7 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Call to arms | The short brass call the play page's music plays as the calm music gives way to the person's own fight, leading into the battle music. The fanfare is only the end-of-game sound for 1st place. | `game-spec.md` 12 |
 | Fight link | A link to the fight viewer holding a fight's input and the game's version it was played in, which the play page copies for the person's fight, for a bug report, and the viewer plays again. | `viewer-spec.md` 6 |
 | Chosen seed | A game's seed asked for by the lobby's creator, as with `play.html#bots&seed=7`, which only a server started with `--chosen-seeds` takes, for development. | `server-spec.md` 9 |
+| About panel | The play page's panel, opened from the menu, with the notice that the game is an unofficial fan project and links to its source code, licence and credits. | `game-spec.md` 12 |
 | Display name | The name a unit, ability, summon, monster, trait, item or Gift is shown by, from `data/names.ts`. Unlike its id, it can change without a protocol change. | `ip-swap.md` |
 | Victor (results) | In a Defeat's results, the unit shown as having beaten the person: the other side's strongest survivor, by cost, then star level, then the first in action-slot order. Summons aren't survivors, so a win with only summons alive shows none. | `game-spec.md` 12 |
 
