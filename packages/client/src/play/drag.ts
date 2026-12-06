@@ -18,7 +18,7 @@ import type { PlayFlow } from '../flow.js';
 import { giftRows } from '../gifts.js';
 import { combinesInto } from '../items.js';
 import { placeAtPoint } from '../layout.js';
-import { afterMove, afterSale } from '../moves.js';
+import { SentAction, type DroppedAction } from '../moves.js';
 import { saleOffer, type SaleOffer } from '../shop.js';
 import { cue } from '../sound.js';
 import { TOUCH_LIFT, TOUCH_REACH, type GestureEvent } from '../gestures.js';
@@ -71,8 +71,8 @@ export class DragAndDrop {
   private previewing: ItemId | null = null;
   /** The move the dragged unit would make where it is now, in planning, if the rules allow it. */
   private moving: { readonly from: Place; readonly to: Place } | null = null;
-  /** The last move or sale dropped, as the person's units will be once the game has made it, until the view it was sent from is replaced. */
-  private sent: { readonly view: PlayerView; readonly shown: PlayerView } | null = null;
+  /** The last move or sale dropped, drawn made until the game has made it. */
+  private sent: SentAction | null = null;
 
   constructor(
     private readonly flow: PlayFlow,
@@ -137,6 +137,8 @@ export class DragAndDrop {
   /** Stops any drag without doing anything, such as when planning ends. */
   cancel(): void {
     this.dropPending();
+    // A move or sale still drawn ahead of the game gives way to how the game has things.
+    this.sent = null;
     if (this.unit === null && this.item === null) return;
     this.item?.ghost.remove();
     const wasUnit = this.unit !== null;
@@ -158,15 +160,15 @@ export class DragAndDrop {
   }
 
   /**
-   * The person's units to draw for their view `me`: with the move or sale they last dropped already made,
-   * until the game's next view, so the unit stays where it was dropped instead of going back for a
-   * moment; otherwise `me` itself.
+   * The person's units to draw for their view `me`: with the move or sale they last dropped already
+   * made, until the game has made it, so the unit stays where it was dropped instead of going back for
+   * a moment; otherwise `me` itself.
    */
   own(me: PlayerView): PlayerView {
     if (this.sent === null) return me;
-    if (this.sent.view === me) return this.sent.shown;
-    this.sent = null;
-    return me;
+    const shown = this.sent.show(me, this.flow.refusals);
+    if (shown === null) this.sent = null;
+    return shown ?? me;
   }
 
   /** When it is now, for a drag: planning, or while the fights play. */
@@ -395,29 +397,25 @@ export class DragAndDrop {
       return;
     }
     if (this.unit === null) return;
-    const { from } = this.unit;
+    const { from, unit } = this.unit;
     const sellable = this.sale !== null;
     this.unit = null;
     this.end();
-    const me = this.flow.me();
-    // An action the rules allow is drawn made at once, without waiting for the game's next view:
-    // a sold unit gone, a moved one where it goes. Anything else goes back where it was until the
-    // game says where it is now.
-    let shown: PlayerView | null = null;
+    // An action the rules allow is drawn made at once, without waiting for the game: a sold unit gone,
+    // a moved one where it goes. Anything else goes back where it was until the game says where it is now.
+    let action: DroppedAction | null = null;
     if (this.overShop(x, finger)) {
-      if (sellable) {
-        if (this.flow.check({ type: 'sell', from }).ok) shown = afterSale(me, from);
-        this.flow.act({ type: 'sell', from });
-      }
+      if (sellable) action = { type: 'sell', from };
     } else {
       const point = this.scene.groundPoint(x, y);
       const to = point === null ? null : placeAtPoint(point);
-      if (to !== null) {
-        if (this.flow.check({ type: 'move', from, to }).ok) shown = afterMove(me, from, to);
-        this.flow.act({ type: 'move', from, to });
-      }
+      if (to !== null) action = { type: 'move', from, to };
     }
-    this.sent = shown === null ? null : { view: me, shown };
+    this.sent = null;
+    if (action !== null) {
+      if (this.flow.check(action).ok) this.sent = new SentAction(action, unit.id, this.flow.refusals);
+      this.flow.act(action);
+    }
     this.redrawOwn();
   }
 

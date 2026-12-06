@@ -43,8 +43,10 @@ describe('the play flow', () => {
     expect(flow.lobbyMessage).toBe('Only the host can start the game.');
     flow.receive({ type: 'lobby', lobby: lobby(true) }, 0);
     expect(flow.show.kind).toBe('lobby');
+    expect(flow.refusals).toBe(0);
     flow.receive({ type: 'refused', request: 'act', reason: 'Not enough gold.' }, 0);
     expect(calls.menus).toEqual([]);
+    expect(flow.refusals).toBe(1);
     flow.receive({ type: 'left', reason: 'You left the lobby.' }, 0);
     flow.receive({ type: 'left', reason: 'You joined this game from somewhere else.' }, 0);
     flow.receive({ type: 'refused', request: 'join', reason: 'That lobby is full.' }, 0);

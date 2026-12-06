@@ -140,6 +140,8 @@ export class PlayFlow {
   show: Show = { kind: 'menu' };
   menuMessage = '';
   lobbyMessage = '';
+  /** How many of the person's actions the game has refused, so what the page drew ahead of the game's reply can be taken back. */
+  refusals = 0;
   /** The other player whose board the person is looking at, or null for their own. */
   private boardSeat: number | null = null;
   /** When `state` arrived, in milliseconds, to count down its step's time. */
@@ -231,6 +233,7 @@ export class PlayFlow {
       case 'refused':
         if (message.request === 'create' || message.request === 'join' || message.request === 'rejoin') this.hooks.menu(message.reason);
         else if (message.request === 'start') this.lobbyMessage = message.reason;
+        else if (message.request === 'act') this.refusals++;
         // A refused action was valid a moment ago; the next state shows how things are.
         return;
     }
