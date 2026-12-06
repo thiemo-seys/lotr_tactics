@@ -67,7 +67,7 @@ export function startServer(options: ServerOptions): Promise<RunningServer> {
 
   const sockets = new WebSocketServer({ noServer: true, maxPayload: SERVER.maxMessageBytes });
   http.on('upgrade', (request, socket, head) => {
-    if (new URL(request.url ?? '/', 'http://host').pathname !== '/ws') {
+    if (requestPath(request.url) !== '/ws') {
       socket.destroy();
       return;
     }
@@ -99,6 +99,18 @@ export function startServer(options: ServerOptions): Promise<RunningServer> {
   return new Promise((done) => {
     http.listen(options.port, () => done({ port: (http.address() as AddressInfo).port, lobbies, close }));
   });
+}
+
+/**
+ * A request's path, without its query, or null for a target that isn't a URL path. Node's parser
+ * lets through targets such as `//[`, which `URL` throws on, so this never throws (section 9).
+ */
+export function requestPath(url: string | undefined): string | null {
+  try {
+    return new URL(url ?? '/', 'http://host').pathname;
+  } catch {
+    return null;
+  }
 }
 
 function connect(ws: WebSocket, lobbies: Lobbies, alive: WeakMap<WebSocket, boolean>): void {

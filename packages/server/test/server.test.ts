@@ -1,10 +1,11 @@
+import { request } from 'node:http';
 import { mkdirSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { extname, join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { WebSocket } from 'ws';
 import type { ClientMessage, ServerMessage } from '../src/protocol.js';
-import { CONTENT_TYPES, startServer, type RunningServer } from '../src/server.js';
+import { CONTENT_TYPES, requestPath, startServer, type RunningServer } from '../src/server.js';
 
 let server: RunningServer;
 
@@ -65,6 +66,24 @@ describe('the Node server', () => {
     expect((await fetch(`${base()}/missing.html`)).status).toBe(404);
     expect((await fetch(`${base()}/%2e%2e/%2e%2e/etc/passwd`)).status).toBe(404);
     expect((await fetch(`${base()}/..%2F..%2Fpackage.json`)).status).toBe(404);
+  });
+
+  it('drops a WebSocket upgrade whose target is not a URL path, and keeps running', async () => {
+    // Node's parser lets `//[` through, but `URL` throws on it: unguarded, it took the server down.
+    expect(() => new URL('//[', 'http://host')).toThrow();
+    expect(requestPath('//[')).toBeNull();
+    expect(requestPath('/ws?x=1')).toBe('/ws');
+    const outcome = await new Promise<string>((done) => {
+      const upgrade = request({ host: '127.0.0.1', port: server.port, path: '//[', headers: { Connection: 'Upgrade', Upgrade: 'websocket' } });
+      upgrade.on('upgrade', () => done('upgraded'));
+      upgrade.on('response', (response) => done(`status ${response.statusCode}`));
+      upgrade.on('error', () => done('dropped'));
+      upgrade.end();
+    });
+    expect(outcome).toBe('dropped');
+    expect((await fetch(`${base()}/`)).status).toBe(200);
+    const ws = await connect();
+    ws.close();
   });
 
   it('has a content type for every kind of file in the public folder', () => {
