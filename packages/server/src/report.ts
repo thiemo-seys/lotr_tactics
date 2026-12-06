@@ -159,24 +159,23 @@ function checkRecord(record: MatchRecord): void {
 
 /**
  * The report with a match record in a JSON value: a report itself, a server log line that holds one
- * as `report`, or a page's report with the server's own as `server`. Null if there is none.
+ * as `report`, or a page's report with the server's own as `server`. Null if there is none. A page's
+ * report is never used for its record, which only the server's can be trusted for; the server's takes
+ * the seat of the person who sent the page's.
  */
 export function findMatchReport(value: unknown): GameReport | null {
-  const seen: unknown[] = [];
-  // A server's report found beside a page's takes the seat of the person who sent the page's.
-  const look = (v: unknown, seat: number | null): GameReport | null => {
-    if (typeof v !== 'object' || v === null || seen.includes(v)) return null;
-    seen.push(v);
-    const o = v as Record<string, unknown>;
-    if (typeof o.match === 'object' && o.match !== null && 'inputs' in o.match) {
-      const report = o as unknown as GameReport;
-      return seat !== null && report.seat === null ? { ...report, seat } : report;
-    }
+  const isReport = (v: unknown): v is GameReport =>
+    typeof v === 'object' && v !== null && typeof (v as { match?: unknown }).match === 'object' && (v as { match: object | null }).match !== null && 'inputs' in (v as { match: object }).match;
+  if (typeof value !== 'object' || value === null) return null;
+  const o = value as Record<string, unknown>;
+  if ('server' in o) {
+    if (!isReport(o.server)) return null;
     const page = o.report as Record<string, unknown> | null | undefined;
-    const pageSeat = typeof page === 'object' && page !== null && Number.isInteger(page.seat) ? (page.seat as number) : null;
-    return look(o.report, seat) ?? look(o.server, pageSeat ?? seat);
-  };
-  return look(value, null);
+    const seat = typeof page === 'object' && page !== null && Number.isInteger(page.seat) ? (page.seat as number) : null;
+    return seat !== null && o.server.seat === null ? { ...o.server, seat } : o.server;
+  }
+  if (isReport(o)) return o;
+  return isReport(o.report) ? o.report : null;
 }
 
 /** A page's report from `POST /report`: any JSON object, or null for anything else. */
