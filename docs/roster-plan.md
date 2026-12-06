@@ -9,7 +9,7 @@ All numbers here are *(placeholder)*, written as `design.md` writes them: abilit
 - [x] The traits are rethought one by one with the user (Traits still to rethink): Hobbit (stout hearts), Rider (the flank charge), Sage (feeding the carry), Nazgûl (Hunters of the Ring), Captain (its file), Isengard (the breeding pits), Istari (growing power), Dwarf (the forge of Erebor) and Rohan (the tide of battle).
 - [x] The user answers the open questions at the end: all settled, the last eight by taking the recommendations.
 - [x] Slice A1: the existing 36 units' rules and stats, with no new models: templates and ranges, long melee, cost moves, the trait rewrites that need no new units and no new ability effects, and the changed abilities built from effects the sim has. Built in the docs, the sim, the server and the client, with the bots' placement and item roles by template and Range, their Captains in the files they should lead, guarding the unit that would be prey and valuing Dwarf for the forge, and play-tested in a browser; its numbers are untuned, for a balance pass.
-- [ ] Slice A2: the new ability effects (displacement, taunt, execute, silence) and the abilities and rules that use them. Its docs are written, and the sim builds it, with the client's ability text and its log line for each shrug; the client's playback of displacement, its taunted and silenced marks, the execute and the log's lines for them are next.
+- [x] Slice A2: the new ability effects (displacement, taunt, execute, silence) and the abilities and rules that use them. Built in the docs, the sim and the client: the client's ability text, displacement and throws in playback, the taunted and silenced marks, the execute and the log's lines, and play-tested in a browser; its numbers are untuned, for a balance pass.
 - [ ] Slice B: the evil side: Isengard and Mordor, the Sage class, and Gríma, Shagrat, the Mouth of Sauron and the Olog-hai.
 - [ ] Slice C: the cost gaps: Glóin, Alatar, Bandobras Took and Arwen.
 - [ ] Slice D: Shelob.
@@ -428,7 +428,7 @@ Everything for the existing 36 that the sim's present ability effects can carry,
 - **Sim:** mechanics 5, 16, 18, 20 to 24 and 26, stout hearts extended (6), and the `displace` event and the marks for an execute, a taunt and a silence.
 - **Client:** the changed abilities' text, displacement and throws in playback, the taunted and silenced marks, the execute, the log.
 - **Art:** none new; Treebeard's heave carries a unit along the lob's arc.
-- **Docs: written.** `design.md` (sections 4, 5 and 7), `sim-spec.md`, `viewer-spec.md` and `glossary.md` describe this slice, ready to build; the slice is ticked when it is built.
+- **Docs: written.** `design.md` (sections 4, 5 and 7), `sim-spec.md`, `viewer-spec.md` and `glossary.md` describe this slice, which is built (Status above).
 
 ### Slice B: the evil side
 

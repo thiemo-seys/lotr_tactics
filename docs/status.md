@@ -34,7 +34,8 @@ Everything in scope in `sim-spec.md` section 1 is built.
 | Rings of Power in fights: the Three and the Nine | built | `sim-spec.md` 12.7 | `data/items.ts`, `combat/combat.ts` |
 | PvE monsters | built | `sim-spec.md` 7.6 | `data/monsters.ts` |
 | Roster slice A1: templates and ranges, long melee, cost moves, the rewritten traits | built, untuned | `roster-plan.md`, slice A1 | `data/units.ts`, `data/traits.ts`, `data/templates.ts`, `combat/` |
-| Roster slices A2, B, C and D | designed | `roster-plan.md` | |
+| Roster slice A2: knockbacks, swaps and throws, taunts, silences and executes, which Large units resist and stout hearts shrug, and the seven abilities that use them | built, untuned | `roster-plan.md`, slice A2; `design.md` 7, Control effects; `sim-spec.md` 10.6 | `combat/combat.ts` (the `displace` event, claims), `combat/statuses.ts`, `combat/targeting.ts`, `knockbackPath` in `hex.ts`, `data/units.ts`; shown in the client by `playback.ts`, `effects.ts`, `fx.ts`, `ui/labels.ts`, `tips.ts` and `log.ts` |
+| Roster slices B, C and D | designed | `roster-plan.md` | |
 
 ## Game layer and bots (`packages/sim`)
 
@@ -126,7 +127,7 @@ The five arenas after the ruins were chosen in `art/arena-study/`. Mordor 2 and 
 ## Open
 
 - **Tuning:** every number is *(placeholder)* until balancing (`design.md` 12).
-- **The roster plan:** slices A2 (displacement, taunt, execute, silence), B (Isengard and Mordor, the Sage class and four new units), C (the cost gaps) and D (Shelob), then traits that carry something across rounds and Bonds (`roster-plan.md`, Status; `design.md` 13).
+- **The roster plan:** slices B (Isengard and Mordor, the Sage class and four new units), C (the cost gaps) and D (Shelob), then traits that carry something across rounds and Bonds (`roster-plan.md`, Status; `design.md` 13).
 - **Rigging the 3★ book models,** static for now (`animation-plan.md`, Later).
 - **Smoothness on a real GPU:** full boards have only been checked with software WebGL (`animation-plan.md`, Later).
 - **Real phones and tablets:** the play page has been checked in emulated ones only.
