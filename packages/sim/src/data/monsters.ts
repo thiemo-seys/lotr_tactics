@@ -4,6 +4,7 @@
 // Monsters are units with no origin or classes, so they have no traits, and they are always 1★.
 
 import type { StatTemplate } from './templates.js';
+import { MONSTER_NAMES } from './names.js';
 import type { AbilityDef, Cost, UnitId } from './units.js';
 
 export type MonsterId = 'goblin' | 'goblin-archer' | 'warg' | 'cave-troll' | 'watcher' | 'mumak' | 'balrog';
@@ -26,30 +27,30 @@ export interface MonsterDef {
 export const MONSTERS: Readonly<Record<MonsterId, MonsterDef>> = {
   goblin: {
     id: 'goblin',
-    name: 'Moria goblin',
+    name: MONSTER_NAMES.goblin.name,
     stats: { health: 350, attackDamage: 35, attackSpeed: 0.7, range: 1, armor: 15, magicResist: 15, startMana: 0, maxMana: 0 },
     cost: 1,
   },
   'goblin-archer': {
     id: 'goblin-archer',
-    name: 'Goblin archer',
+    name: MONSTER_NAMES['goblin-archer'].name,
     stats: { health: 280, attackDamage: 35, attackSpeed: 0.7, range: 3, armor: 10, magicResist: 10, startMana: 0, maxMana: 0 },
     cost: 1,
   },
   warg: {
     id: 'warg',
-    name: 'Warg',
+    name: MONSTER_NAMES.warg.name,
     stats: { health: 600, attackDamage: 50, attackSpeed: 0.85, range: 1, armor: 25, magicResist: 25, startMana: 0, maxMana: 0 },
     cost: 1,
   },
   'cave-troll': {
     id: 'cave-troll',
-    name: 'Cave Troll',
+    name: MONSTER_NAMES['cave-troll'].name,
     large: true,
     stats: { health: 2400, attackDamage: 110, attackSpeed: 0.55, range: 1, armor: 40, magicResist: 30, startMana: 0, maxMana: 80 },
     cost: 3,
     ability: {
-      name: 'Smash',
+      name: MONSTER_NAMES['cave-troll'].ability!,
       windupSeconds: 0.5,
       delivery: 'strike',
       steps: [
@@ -65,12 +66,12 @@ export const MONSTERS: Readonly<Record<MonsterId, MonsterDef>> = {
   },
   watcher: {
     id: 'watcher',
-    name: 'Watcher in the Water',
+    name: MONSTER_NAMES.watcher.name,
     large: true,
     stats: { health: 3200, attackDamage: 120, attackSpeed: 0.6, range: 2, armor: 40, magicResist: 40, startMana: 0, maxMana: 70 },
     cost: 4,
     ability: {
-      name: 'Tentacles',
+      name: MONSTER_NAMES.watcher.ability!,
       windupSeconds: 0.5,
       delivery: 'strike',
       steps: [
@@ -86,12 +87,12 @@ export const MONSTERS: Readonly<Record<MonsterId, MonsterDef>> = {
   },
   mumak: {
     id: 'mumak',
-    name: 'Mûmak',
+    name: MONSTER_NAMES.mumak.name,
     large: true,
     stats: { health: 4500, attackDamage: 150, attackSpeed: 0.5, range: 1, armor: 60, magicResist: 40, startMana: 0, maxMana: 80 },
     cost: 4,
     ability: {
-      name: 'Trample',
+      name: MONSTER_NAMES.mumak.ability!,
       windupSeconds: 0.35,
       delivery: 'strike',
       steps: [
@@ -104,12 +105,12 @@ export const MONSTERS: Readonly<Record<MonsterId, MonsterDef>> = {
   },
   balrog: {
     id: 'balrog',
-    name: 'The Balrog',
+    name: MONSTER_NAMES.balrog.name,
     large: true,
     stats: { health: 6000, attackDamage: 180, attackSpeed: 0.7, range: 2, armor: 60, magicResist: 60, startMana: 0, maxMana: 70 },
     cost: 5,
     ability: {
-      name: 'Whip of flame',
+      name: MONSTER_NAMES.balrog.ability!,
       windupSeconds: 0.5,
       delivery: 'strike',
       steps: [

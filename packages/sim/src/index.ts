@@ -12,6 +12,7 @@ export * from './data/gifts.js';
 export * from './data/ring.js';
 export * from './data/rounds.js';
 export * from './data/pve.js';
+export * from './data/names.js';
 export * from './combat/stats.js';
 export * from './combat/time.js';
 export * from './combat/items.js';
