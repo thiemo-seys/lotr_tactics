@@ -45,7 +45,7 @@ On a fresh Linux server (a Hetzner Cloud VPS with Ubuntu 24.04, for example):
    ```
    The game is at `https://<your domain>/play.html`; the fight viewer is at `/`.
 
-To update, run `git pull && docker compose up -d --build`. Games live in memory, so a restart ends every game in progress.
+To update, run `git pull && docker compose up -d --build`. Games live in memory, so a restart ends every game in progress. Pages left open from before reload themselves to the new build as they reconnect (`docs/server-spec.md` section 8).
 
 ### Logs and error reports
 

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { LOBBY, SERVER, TIMERS } from '../src/config.js';
-import { Lobbies } from '../src/lobbies.js';
+import { Lobbies, OUT_OF_DATE } from '../src/lobbies.js';
 import { cleanName, type Client } from '../src/lobby.js';
-import type { ServerMessage } from '../src/protocol.js';
+import { DEV_BUILD, PROTOCOL_VERSION, type ServerMessage } from '../src/protocol.js';
 import { FakeHost, last } from './helpers.js';
 
 /** A connection that keeps what it's sent, as JSON would deliver it. */
@@ -20,9 +20,16 @@ class FakeClient implements Client {
 
 function setup() {
   const host = new FakeHost();
-  const lobbies = new Lobbies(host);
-  const say = (client: Client, message: object | string) =>
+  const lobbies = new Lobbies(host, { build: 'build-1' });
+  const greeted = new WeakSet<Client>();
+  /** Sends a message from a connection, which says hello with this protocol version first. */
+  const say = (client: Client, message: object | string) => {
+    if (!greeted.has(client)) {
+      greeted.add(client);
+      lobbies.receive(client, JSON.stringify({ type: 'hello', protocol: PROTOCOL_VERSION }));
+    }
     lobbies.receive(client, typeof message === 'string' ? message : JSON.stringify(message));
+  };
   return { host, lobbies, say };
 }
 
@@ -142,7 +149,7 @@ describe('rejoining', () => {
     say(again, { type: 'rejoin', code, token: 'wrong' });
     expect(again.last('refused')!.reason).toBe('Your seat in that lobby is gone.');
     say(again, { type: 'rejoin', code, token });
-    expect(again.inbox.map((m) => m.type)).toEqual(['refused', 'joined', 'lobby', 'state']);
+    expect(again.inbox.map((m) => m.type)).toEqual(['welcome', 'refused', 'joined', 'lobby', 'state']);
     expect(again.last('joined')!.seat).toBe(1);
     expect(clients[0]!.last('lobby')!.lobby.seats[1]!.connected).toBe(true);
   });
@@ -248,13 +255,14 @@ describe('closing lobbies', () => {
     const { lobbies, say } = setup();
     const refused = new FakeClient();
     say(refused, { type: 'create', name: 'Frodo', seed: 7 });
-    expect(refused.inbox).toEqual([{ type: 'refused', request: 'create', reason: "This server doesn't take chosen seeds." }]);
+    expect(refused.last('refused')).toEqual({ type: 'refused', request: 'create', reason: "This server doesn't take chosen seeds." });
     expect(lobbies.count).toBe(0);
 
     // The same chosen seed gives the same game, and the server's own seed for the lobby isn't drawn.
     const firstShop = (seed: number | undefined, randomSeed: number) => {
       const lobbies = new Lobbies(new FakeHost(), { chosenSeeds: true, seed: () => randomSeed });
       const client = new FakeClient();
+      lobbies.receive(client, JSON.stringify({ type: 'hello', protocol: PROTOCOL_VERSION }));
       lobbies.receive(client, JSON.stringify({ type: 'create', name: 'Frodo', seed }));
       lobbies.receive(client, JSON.stringify({ type: 'start' }));
       return client.last('state')!.state.me.shop;
@@ -326,6 +334,9 @@ describe('messages', () => {
       { type: 'act', action: 5 },
       { type: 'act', action: { slot: 0 } },
       { type: 'shout' },
+      { type: 'hello' },
+      { type: 'hello', protocol: String(PROTOCOL_VERSION) },
+      { type: 'hello', protocol: 1.5 },
     ];
     for (const message of bad) {
       clients[0]!.inbox.length = 0;
@@ -347,6 +358,52 @@ describe('messages', () => {
     }
     const stranger = new FakeClient();
     say(stranger, { type: 'act', action: { type: 'reroll' } });
-    expect(stranger.inbox).toEqual([{ type: 'refused', request: 'act', reason: "You aren't in a lobby." }]);
+    expect(stranger.inbox).toEqual([
+      { type: 'welcome', protocol: PROTOCOL_VERSION, build: 'build-1' },
+      { type: 'refused', request: 'act', reason: "You aren't in a lobby." },
+    ]);
+  });
+});
+
+describe('the handshake', () => {
+  const hello = (protocol: number) => JSON.stringify({ type: 'hello', protocol });
+
+  it("answers every hello with the server's protocol version and build, whatever the client's version", () => {
+    const { lobbies } = setup();
+    const client = new FakeClient();
+    lobbies.receive(client, hello(PROTOCOL_VERSION + 1));
+    lobbies.receive(client, hello(PROTOCOL_VERSION));
+    const welcome = { type: 'welcome', protocol: PROTOCOL_VERSION, build: 'build-1' };
+    expect(client.inbox).toEqual([welcome, welcome]);
+    // A server with no client build names the dev build.
+    const dev = new FakeClient();
+    new Lobbies(new FakeHost()).receive(dev, hello(PROTOCOL_VERSION));
+    expect(dev.inbox).toEqual([{ ...welcome, build: DEV_BUILD }]);
+  });
+
+  it('refuses everything from a connection before its hello, or after one with another protocol version, and opens no lobby', () => {
+    const { lobbies } = setup();
+    // A client from before the handshake, which never says hello.
+    const old = new FakeClient();
+    lobbies.receive(old, JSON.stringify({ type: 'create', name: 'Gollum' }));
+    lobbies.receive(old, JSON.stringify({ type: 'rejoin', code: 'ABCDE', token: 'token-1' }));
+    expect(old.inbox).toEqual([
+      { type: 'refused', request: 'create', reason: OUT_OF_DATE },
+      { type: 'refused', request: 'rejoin', reason: OUT_OF_DATE },
+    ]);
+    // A client from another protocol version.
+    const other = new FakeClient();
+    lobbies.receive(other, hello(PROTOCOL_VERSION - 1));
+    lobbies.receive(other, JSON.stringify({ type: 'create', name: 'Gollum' }));
+    expect(other.inbox.slice(1)).toEqual([{ type: 'refused', request: 'create', reason: OUT_OF_DATE }]);
+    expect(lobbies.count).toBe(0);
+    // Saying hello with the server's version lets it in, and another version shuts it out again.
+    lobbies.receive(other, hello(PROTOCOL_VERSION));
+    lobbies.receive(other, JSON.stringify({ type: 'create', name: 'Sméagol' }));
+    expect(other.last('joined')).toBeDefined();
+    expect(lobbies.count).toBe(1);
+    lobbies.receive(other, hello(PROTOCOL_VERSION + 1));
+    lobbies.receive(other, JSON.stringify({ type: 'start' }));
+    expect(other.inbox.at(-1)).toEqual({ type: 'refused', request: 'start', reason: OUT_OF_DATE });
   });
 });

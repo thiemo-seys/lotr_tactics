@@ -5,7 +5,7 @@ import { Lobbies, BROKEN_GAME } from '../src/lobbies.js';
 import { Lobby, type Client } from '../src/lobby.js';
 import type { LogEntry } from '../src/log.js';
 import { Match, type MatchInput } from '../src/match.js';
-import type { ServerMessage } from '../src/protocol.js';
+import { PROTOCOL_VERSION, type ServerMessage } from '../src/protocol.js';
 import { findMatchReport, fingerprint, matchReport, replayRecord, type GameReport } from '../src/report.js';
 import { FakeHost, last, testMatch, timeOut, type TestMatch } from './helpers.js';
 
@@ -178,12 +178,18 @@ class FakeClient implements Client {
   }
 }
 
+/** A connection that has said hello with this protocol version, as every client does first. */
+function greeted<T extends Client>(lobbies: Lobbies, client: T): T {
+  lobbies.receive(client, JSON.stringify({ type: 'hello', protocol: PROTOCOL_VERSION }));
+  return client;
+}
+
 /** Lobbies that log to a list, with one lobby whose game has started, its host in seat 0. */
 function startedLobby(seed = 6) {
   const host = new FakeHost();
   const logs: LogEntry[] = [];
   const lobbies = new Lobbies(host, { seed: () => seed, log: (entry) => logs.push(JSON.parse(JSON.stringify(entry)) as LogEntry), version: '9.9.9' });
-  const client = new FakeClient(1);
+  const client = greeted(lobbies, new FakeClient(1));
   const say = (message: object) => lobbies.receive(client, JSON.stringify(message));
   say({ type: 'create', name: 'Frodo' });
   const code = last(client.inbox, 'joined')!.code;
@@ -264,8 +270,8 @@ describe('errors in a match', () => {
     const host = new FakeHost();
     const logs: LogEntry[] = [];
     const lobbies = new Lobbies(host, { seed: () => 6, log: (entry) => logs.push(JSON.parse(JSON.stringify(entry)) as LogEntry), version: '9.9.9' });
-    const frodo = new FakeClient(1);
-    const sam = new FakeClient(2);
+    const frodo = greeted(lobbies, new FakeClient(1));
+    const sam = greeted(lobbies, new FakeClient(2));
     lobbies.receive(frodo, JSON.stringify({ type: 'create', name: 'Frodo' }));
     const code = last(frodo.inbox, 'joined')!.code;
     lobbies.receive(sam, JSON.stringify({ type: 'join', code, name: 'Sam' }));
@@ -291,8 +297,8 @@ describe('errors in a match', () => {
     const host = new FakeHost();
     const logs: LogEntry[] = [];
     const lobbies = new Lobbies(host, { seed: () => 6, log: (entry) => logs.push(JSON.parse(JSON.stringify(entry)) as LogEntry), version: '9.9.9' });
-    const frodo = new FakeClient(1);
-    const sam = new FakeClient(2);
+    const frodo = greeted(lobbies, new FakeClient(1));
+    const sam = greeted(lobbies, new FakeClient(2));
     lobbies.receive(frodo, JSON.stringify({ type: 'create', name: 'Frodo' }));
     const code = last(frodo.inbox, 'joined')!.code;
     lobbies.receive(sam, JSON.stringify({ type: 'join', code, name: 'Sam' }));
@@ -302,7 +308,7 @@ describe('errors in a match', () => {
     vi.spyOn(Match.prototype, 'setConnected').mockImplementation(() => {
       throw new Error('The rejoin tripped.');
     });
-    const again = new FakeClient(3);
+    const again = greeted(lobbies, new FakeClient(3));
     lobbies.receive(again, JSON.stringify({ type: 'rejoin', code, token }));
 
     const entry = logs.find((e) => e.event === 'error')!;
@@ -318,13 +324,13 @@ describe('errors in a match', () => {
     const host = new FakeHost();
     const logs: LogEntry[] = [];
     const lobbies = new Lobbies(host, { seed: () => 6, log: (entry) => logs.push(JSON.parse(JSON.stringify(entry)) as LogEntry), version: '9.9.9' });
-    const frodo = new FakeClient(1);
+    const frodo = greeted(lobbies, new FakeClient(1));
     lobbies.receive(frodo, JSON.stringify({ type: 'create', name: 'Frodo' }));
     const code = last(frodo.inbox, 'joined')!.code;
     vi.spyOn(Lobby.prototype, 'join').mockImplementation(() => {
       throw new Error('The join tripped.');
     });
-    const sam = new FakeClient(2);
+    const sam = greeted(lobbies, new FakeClient(2));
     lobbies.receive(sam, JSON.stringify({ type: 'join', code, name: 'Sam' }));
 
     const entry = logs.find((e) => e.event === 'error')!;
@@ -342,8 +348,8 @@ describe('errors in a match', () => {
     const host = new FakeHost();
     const logs: LogEntry[] = [];
     const lobbies = new Lobbies(host, { seed: () => 6, log: (entry) => logs.push(JSON.parse(JSON.stringify(entry)) as LogEntry), version: '9.9.9' });
-    const frodo = new FakeClient(1);
-    const sam = new FakeClient(2);
+    const frodo = greeted(lobbies, new FakeClient(1));
+    const sam = greeted(lobbies, new FakeClient(2));
     for (const client of [frodo, sam]) {
       lobbies.receive(client, JSON.stringify({ type: 'create', name: 'Hobbit' }));
       lobbies.receive(client, JSON.stringify({ type: 'start' }));
@@ -375,7 +381,7 @@ describe('errors in a match', () => {
     vi.spyOn(Match.prototype, 'resend').mockImplementation(() => {
       throw new Error('The resend tripped.');
     });
-    const again = new FakeClient(9);
+    const again = greeted(lobbies, new FakeClient(9));
     lobbies.receive(again, JSON.stringify({ type: 'rejoin', code, token }));
     expect(logs.find((e) => e.event === 'error')).toMatchObject({ where: 'message:rejoin', lobby: code });
     expect(lobbies.count).toBe(0);
@@ -385,7 +391,7 @@ describe('errors in a match', () => {
   it('in a create close the lobby it made', () => {
     const logs: LogEntry[] = [];
     const lobbies = new Lobbies(new FakeHost(), { seed: () => 6, log: (entry) => logs.push(JSON.parse(JSON.stringify(entry)) as LogEntry) });
-    const client = new FakeClient(7);
+    const client = greeted(lobbies, new FakeClient(7));
     vi.spyOn(Lobby.prototype, 'join').mockImplementation(() => {
       throw new Error('The create tripped.');
     });
@@ -431,7 +437,7 @@ describe('errors in a match', () => {
   it('are logged without a report, and refused, when there is no lobby', () => {
     const logs: LogEntry[] = [];
     const lobbies = new Lobbies(new FakeHost(), { log: (entry) => logs.push(entry) });
-    const client = new FakeClient(7);
+    const client = greeted(lobbies, new FakeClient(7));
     vi.spyOn(Lobbies.prototype as unknown as { newSeed(): number }, 'newSeed').mockImplementation(() => {
       throw new Error('No seed.');
     });

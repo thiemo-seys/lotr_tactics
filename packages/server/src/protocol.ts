@@ -6,11 +6,19 @@ import type { MatchView, RoundRecord } from './view.js';
 /**
  * The protocol's version, separate from the game's. It goes up by one with the first change after a game release
  * that a client and a server built from either side of it would disagree on, listed in `PROTOCOL-CHANGELOG.md`.
- * Nothing checks it yet.
+ * A client says it in `hello`, and the server refuses a connection whose version isn't its own (docs/server-spec.md section 8).
  */
 export const PROTOCOL_VERSION = 2;
 
+/**
+ * The build id of a client run by the Vite dev server, and of a server with no client build to serve: builds
+ * are compared only when neither is this (docs/server-spec.md section 8).
+ */
+export const DEV_BUILD = 'dev';
+
 export type ClientMessage =
+  /** The first message on each connection. Its shape never changes, so every version can read it. */
+  | { readonly type: 'hello'; readonly protocol: number }
   /** `seed` chooses the game's seed, on a server that takes chosen seeds (docs/server-spec.md section 9). */
   | { readonly type: 'create'; readonly name: string; readonly seed?: number }
   | { readonly type: 'join'; readonly code: string; readonly name: string }
@@ -38,6 +46,11 @@ export interface LobbyView {
 }
 
 export type ServerMessage =
+  /**
+   * The answer to every `hello`: the server's protocol version, and the build id of the client it serves. Its
+   * shape never changes, so every version can read it.
+   */
+  | { readonly type: 'welcome'; readonly protocol: number; readonly build: string }
   | { readonly type: 'joined'; readonly code: string; readonly seat: number; readonly token: string }
   | { readonly type: 'lobby'; readonly lobby: LobbyView }
   | { readonly type: 'state'; readonly state: MatchView }
@@ -58,6 +71,8 @@ export function parseClientMessage(text: string): ClientMessage | null {
   }
   if (!isRecord(data)) return null;
   switch (data.type) {
+    case 'hello':
+      return Number.isSafeInteger(data.protocol) ? { type: 'hello', protocol: data.protocol as number } : null;
     case 'create':
       if (!isText(data.name)) return null;
       if (data.seed === undefined) return { type: 'create', name: data.name };

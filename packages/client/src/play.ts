@@ -4,7 +4,7 @@
 
 import { ownedUnits } from '@lotr-tactics/sim';
 import { LOBBY, PROTOCOL_VERSION, type ServerMessage } from '@lotr-tactics/server';
-import { SocketConnection, againstBots, linkSeed, savedSeat, socketUrl, type Connection } from './connection.js';
+import { SocketConnection, againstBots, linkSeed, savedSeat, socketUrl, takeUpdated, type Connection } from './connection.js';
 import { fightHash, fightLink } from './fight-link.js';
 import { PlayFlow, outcomeText } from './flow.js';
 import { AbilityWatch } from './ability-watch.js';
@@ -330,10 +330,15 @@ requestAnimationFrame(function frame(now) {
 function startPage(): void {
   const hash = new URLSearchParams(location.hash.slice(1));
   const seat = savedSeat();
+  const updated = takeUpdated();
   // The link stays until the game has a seat, so a reload behind the loading screen starts it again.
   if (hash.has('bots')) playBots(linkSeed(hash.get('seed')));
   else if (seat !== null) goOnline().send({ type: 'rejoin', ...seat });
-  else codeInput.value = hash.get('lobby') ?? '';
+  else {
+    codeInput.value = hash.get('lobby') ?? '';
+    // The page reloaded to get the server's build, dropping what the person had asked for.
+    if (updated) flow.menuMessage = 'The game was updated, so the page reloaded.';
+  }
 }
 
 /**
