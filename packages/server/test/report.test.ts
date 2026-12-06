@@ -2,7 +2,7 @@ import { Bot } from '@lotr-tactics/sim';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MATCH } from '../src/config.js';
 import { Lobbies, BROKEN_GAME } from '../src/lobbies.js';
-import type { Client } from '../src/lobby.js';
+import { Lobby, type Client } from '../src/lobby.js';
 import type { LogEntry } from '../src/log.js';
 import { Match, type MatchInput } from '../src/match.js';
 import type { ServerMessage } from '../src/protocol.js';
@@ -314,6 +314,30 @@ describe('errors in a match', () => {
     expect(again.inbox.some((m) => m.type === 'refused')).toBe(false);
   });
 
+  it('in a join are logged against the lobby it names, which closes', () => {
+    const host = new FakeHost();
+    const logs: LogEntry[] = [];
+    const lobbies = new Lobbies(host, { seed: () => 6, log: (entry) => logs.push(JSON.parse(JSON.stringify(entry)) as LogEntry), version: '9.9.9' });
+    const frodo = new FakeClient(1);
+    lobbies.receive(frodo, JSON.stringify({ type: 'create', name: 'Frodo' }));
+    const code = last(frodo.inbox, 'joined')!.code;
+    vi.spyOn(Lobby.prototype, 'join').mockImplementation(() => {
+      throw new Error('The join tripped.');
+    });
+    const sam = new FakeClient(2);
+    lobbies.receive(sam, JSON.stringify({ type: 'join', code, name: 'Sam' }));
+
+    const entry = logs.find((e) => e.event === 'error')!;
+    expect(entry).toMatchObject({ level: 'error', where: 'message:join', lobby: code, error: { message: 'The join tripped.' } });
+    // A game can't be joined once it has started, so there is no game to report on.
+    expect(entry.report).toBeNull();
+    expect(logs.at(-1)).toEqual({ level: 'info', event: 'lobby-closed', lobby: code, reason: 'error' });
+    expect(lobbies.count).toBe(0);
+    expect(last(frodo.inbox, 'left')).toEqual({ type: 'left', reason: BROKEN_GAME });
+    // Sam never had a place in it, so the join is refused.
+    expect(last(sam.inbox, 'refused')).toEqual({ type: 'refused', request: 'join', reason: 'Something went wrong on the server.' });
+  });
+
   it('are logged without a report, and refused, when there is no lobby', () => {
     const logs: LogEntry[] = [];
     const lobbies = new Lobbies(new FakeHost(), { log: (entry) => logs.push(entry) });
@@ -352,5 +376,22 @@ describe('game reports', () => {
     expect(findMatchReport({ event: 'client-report', report: { source: 'game', seat: 3, match: null }, server: report })?.seat).toBe(3);
     expect(findMatchReport({ event: 'client-report', report: { source: 'game', seat: null, match: null }, server: report })?.seat).toBeNull();
     expect(findMatchReport({ event: 'error', report })?.seat).toBeNull();
+  });
+
+  it("never take a page's own record, only the server's", () => {
+    const t = testMatch(8, [0]);
+    const report = matchReport(t.match, { version: '1', lobby: 'ABCDE' });
+    const made = { ...report, match: { ...report.match!, seed: 99 } };
+    expect(findMatchReport({ event: 'client-report', report: made, server: null })).toBeNull();
+    expect(findMatchReport({ event: 'client-report', report: made, server: report })?.match!.seed).toBe(report.match!.seed);
+  });
+
+  it("can't be played again from a record that isn't one", () => {
+    const t = testMatch(8, [0]);
+    const record = matchReport(t.match, { version: '1', lobby: 'ABCDE' }).match!;
+    expect(() => replayRecord(record)).not.toThrow();
+    for (const broken of [{ ...record, seed: 1.5 }, { ...record, people: null }, { ...record, connected: undefined }, { ...record, inputs: [{ kind: 'start' }] }, { ...record, inputs: [null] }]) {
+      expect(() => replayRecord(broken as never)).toThrow('That is not a match record');
+    }
   });
 });
