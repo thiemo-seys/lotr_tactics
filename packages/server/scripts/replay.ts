@@ -54,6 +54,9 @@ if (report.error !== null) {
 // Everything before the failing input, or every input.
 const before = replayRecord(record, failing ?? record.inputs.length);
 const { state } = before.match.game;
+// What the reporting seat saw then, before the failing input is run again.
+const seat = report.seat ?? people[0] ?? 0;
+const seen = viewFile === undefined ? null : before.match.view(seat);
 console.log(`\nPlayed ${before.played} inputs: ${state.stage}-${state.round}, ${before.match.stepKind}`);
 if (before.error !== null) {
   console.log(`Input ${before.played - 1} threw before the reported point: ${before.error.name}: ${before.error.message}`);
@@ -82,8 +85,7 @@ try {
 
 function finish(code: number): never {
   if (viewFile !== undefined) {
-    const seat = report.seat ?? people[0] ?? 0;
-    writeFileSync(where(viewFile), JSON.stringify(before.match.view(seat), null, 2));
+    writeFileSync(where(viewFile), JSON.stringify(seen, null, 2));
     console.log(`Wrote seat ${seat}'s view to ${viewFile}.`);
   }
   process.exit(code);

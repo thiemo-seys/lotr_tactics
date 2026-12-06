@@ -219,7 +219,14 @@ export class Lobbies {
     }
     this.log({ level: 'error', event: 'error', where, lobby: lobby?.code ?? null, error: errorInfo(error), report });
     if (lobby === null || !this.lobbies.has(lobby.code)) return [];
+    // Everyone with a place in it, such as a connection a rejoin was replacing when it threw.
+    const placed = [...this.places].filter(([, place]) => place.lobby === lobby).map(([client]) => client);
     const told = lobby.close(BROKEN_GAME);
+    for (const client of placed) {
+      if (told.includes(client)) continue;
+      client.send({ type: 'left', reason: BROKEN_GAME });
+      told.push(client);
+    }
     for (const client of told) this.places.delete(client);
     this.remove(lobby, 'error');
     return told;
