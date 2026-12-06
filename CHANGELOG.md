@@ -43,6 +43,10 @@ What changes in the game for the people who play it: new content, changed rules 
 - **New** The fight viewer plays a fight from a link, with a note saying it came from a game, from another version's game, which may play out differently, or that the link is broken and why.
 - **Fix** A unit dragged to a new place, or onto the shop to sell it, no longer shows back where it was for a moment before moving there or going.
 
+### Art and animation
+
+- **Changed** The far side's red on the edges of telegraphs and aim lines, and on the mark over the Nazgûl's prey, is the same red as its health bars.
+
 ### Online play
 
 - **Changed** Play against bots is played on the game server, as a lobby with you alone in it that starts at once, so it needs the server like any other game. A reload rejoins it. `play.html#bots` starts one straight away.

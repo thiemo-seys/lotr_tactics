@@ -3143,13 +3143,12 @@ button.timer {
    blue for the near side and red for the far one: beside the medallion, level with the health bar, so
    it shows wherever the bar does, and the bar's frame ringed in that colour, so the mark goes with its
    own unit where labels crowd. fx.ts outlines the prey's hex on the ground too. */
-.unit-label.hunted-A,
-.unit-label.hunted-B {
-  --hunt: #4a90d9;
+.unit-label.hunted-A {
+  --hunt: var(--team-near);
 }
 
 .unit-label.hunted-B {
-  --hunt: #e0503e;
+  --hunt: var(--team-far);
 }
 
 /* Over the labels round it, which CSS2DRenderer stacks by distance, so the mark is never under another's bar. */

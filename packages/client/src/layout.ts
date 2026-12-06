@@ -8,7 +8,16 @@ export interface Point {
   readonly z: number;
 }
 
-const SQRT3 = Math.sqrt(3);
+/** How far apart neighbouring hexes' centres are, in world units: pointy-top hexes with a circumradius of 1. */
+export const HEX_SPACING = Math.sqrt(3);
+
+/**
+ * How far a board hex's drawn corners are from its centre, a little under its circumradius of 1 so the
+ * tiles have gaps. A model stays within it (stars.ts). The art scripts copy it (test/board-copies.test.ts).
+ */
+export const HEX_RADIUS = 0.94;
+
+const SQRT3 = HEX_SPACING;
 
 /** Half the board's size, so its centre sits at the origin. */
 const HALF = { x: (SQRT3 * (BOARD_COLS - 0.5)) / 2, z: (1.5 * (BOARD_ROWS - 1)) / 2 };

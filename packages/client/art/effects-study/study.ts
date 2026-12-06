@@ -9,8 +9,8 @@ import * as THREE from 'three';
 import { BOARD_HEXES, TEAM_ROWS, fromOffset, toOffset, type Star, type UnitId } from '@lotr-tactics/sim';
 import { CLIPS, type ClipName } from '../../src/animation.js';
 import { loadArena } from '../../src/arena.js';
-import { hexToWorld } from '../../src/layout.js';
-import { ARENAS, DEFAULT_ARENA } from '../../src/look.js';
+import { HEX_RADIUS, hexToWorld } from '../../src/layout.js';
+import { ARENAS, BOARD_COLOURS, DEFAULT_ARENA } from '../../src/look.js';
 import { copyModel, loadModels, type ModelCopy } from '../../src/models.js';
 import { Post } from '../../src/post.js';
 import { stoneTiles } from '../../src/tiles.js';
@@ -20,8 +20,7 @@ import { SCENES, type SceneDef } from './scenes.js';
 // ---------------------------------------------------------------------------------------------
 // The board, as scene.ts draws it.
 
-const BOARD_COLOURS = { A: [0xc9ac84, 0xbfa17a], B: [0x9e7a62, 0x94705a] } as const;
-const HEX_TILE_RADIUS = 0.94;
+const HEX_TILE_RADIUS = HEX_RADIUS;
 const TILE_HEIGHT = 0.16;
 const TILE_BEVEL = 0.05;
 

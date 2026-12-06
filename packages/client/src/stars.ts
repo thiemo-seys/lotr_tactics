@@ -2,9 +2,7 @@
 // (docs/viewer-spec.md section 4, "Models" and "Star levels"). No Three.js, no DOM.
 
 import type { Star } from '@lotr-tactics/sim';
-
-/** The radius the hexes are drawn with, which a model stays within. */
-export const HEX_RADIUS = 0.94;
+import { HEX_RADIUS } from './layout.js';
 
 /** How much bigger 2★ and 3★ models are drawn, before clamping to the hex. */
 export const STAR_GROW = 1.1;

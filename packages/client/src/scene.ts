@@ -29,7 +29,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DObject, CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
 import { loadArena } from './arena.js';
 import { CLIPS, fightFacing, fightPoseInto, labelLift, newPose, planningPoseInto, sinkDelay, type ClipLengths, type ClipSet, type PoseBuffer } from './animation.js';
-import { benchToWorld, hexToWorld, placeAtPoint, type Point } from './layout.js';
+import { HEX_RADIUS, benchToWorld, hexToWorld, placeAtPoint, type Point } from './layout.js';
 import type { Box } from './tip-place.js';
 import { fileOf, isCaptain } from './captain-file.js';
 import { ModelSwaps, Redraws } from './drawing.js';
@@ -44,7 +44,7 @@ import type { GiftRow } from './gifts.js';
 import { liveryOf } from './livery.js';
 import { icon } from './ui/dom.js';
 import { EFFECT_TICKS, FLOATING_TEXT, type FloatingText, type MutablePoint, type Playback } from './playback.js';
-import { ARENAS, BENCH_NOTE_HEIGHT, GIFT_ROWS, CAMERA, CAMERA_FOV, CAMERA_GLIDE, CAMERA_LIMITS, DEFAULT_ARENA, EFFECTS, MAX_PIXEL_RATIO, PAWN_COLOUR, STAR_UP, compactView, framesIn, type ArenaId, type ArenaLook, type CameraView, type Focus, type Framing, type Room } from './look.js';
+import { ARENAS, BENCH_NOTE_HEIGHT, BOARD_COLOURS, GIFT_ROWS, CAMERA, CAMERA_FOV, CAMERA_GLIDE, CAMERA_LIMITS, DEFAULT_ARENA, EFFECTS, MAX_PIXEL_RATIO, PAWN_COLOUR, STAR_UP, compactView, framesIn, type ArenaId, type ArenaLook, type CameraView, type Focus, type Framing, type Room } from './look.js';
 import { Post } from './post.js';
 import { stoneTiles } from './tiles.js';
 import { LABEL, LARGE_PAWN_SCALE, MINOR_PAWN_SCALE } from './stars.js';
@@ -54,14 +54,8 @@ import { CalloutView } from './ui/callouts.js';
 import { UnitLabel, type LabelMarks } from './ui/labels.js';
 import { isLarge, modelStar } from './units.js';
 
-/**
- * Each half of the board in two shades of stone, alternating by column: the near side's half as A,
- * pale sandstone, and the other as B, a darker, redder stone.
- */
-const BOARD_COLOURS: Record<Team, readonly [number, number]> = { A: [0xc9ac84, 0xbfa17a], B: [0x9e7a62, 0x94705a] };
-
 /** How far a board hex's corners are from its centre. */
-const HEX_TILE_RADIUS = 0.94;
+const HEX_TILE_RADIUS = HEX_RADIUS;
 
 /** How opaque the board's hexes are, so the paving under them shows through a little and they sit in the arena. */
 const BOARD_OPACITY = 0.72;
@@ -223,7 +217,7 @@ const geometry = {
   head: new THREE.IcosahedronGeometry(0.25, 0),
   nose: new THREE.ConeGeometry(0.09, 0.28, 4),
   // Drop markers: a hex outline and fill matching the board's pointy-top hexes, and a square for bench tiles.
-  hexOutline: new THREE.RingGeometry(0.78, 0.94, 6, 1, Math.PI / 2),
+  hexOutline: new THREE.RingGeometry(0.78, HEX_TILE_RADIUS, 6, 1, Math.PI / 2),
   hexFill: new THREE.CircleGeometry(0.78, 6, Math.PI / 2),
   tileOutline: new THREE.RingGeometry(0.84, 0.99, 4, 1, Math.PI / 4),
   tileFill: new THREE.CircleGeometry(0.84, 4, Math.PI / 4),
