@@ -662,8 +662,9 @@ def hammer_blow(rig, seconds=0.6):
 
 
 # Its clips (../clips.py): slow and heavy, as the Cave Troll's. It strides long and low, the shield
-# held before it; brings the hammer down overhand onto the foe ahead (hammer_blow(), above); seizes, drags and smashes for its cast (grip(), above); sways, dazed, the hammer let down; and
-# sinks to its knees as it falls, the hammer dropped. Kept in its hex by fit(), between frames too.
+# held before it; brings the hammer down overhand onto the foe ahead (hammer_blow(), above); seizes,
+# drags and smashes for its cast (grip(), above); sways, dazed, the hammer let down; and sinks to its
+# knees as it falls, the hammer dropped. Kept in its hex by fit(), between frames too.
 CLIPS = fit({
     'move': ('run', {'seconds': 0.6, 'heavy': 1.0, 'stride': 0.42, 'lift': 0.16, 'lean': 6.0, 'off': 'high'}),
     'attack': hammer_blow,
