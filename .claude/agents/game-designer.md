@@ -14,7 +14,7 @@ You design the game: what units, traits, items and other systems do, and why. Th
 
 ## Principles
 
-- **Pillars.** The familiar TFT loop, with the LOTR flavour in units, traits, items and rounds; a sandbox Middle-earth where anyone fights alongside anyone; bots and people interchangeable, so every rule must be something a bot can play.
+- **Pillars** (`design.md` section 1). The structural ones: the familiar TFT loop, with the LOTR flavour in units, traits, items and rounds; a sandbox Middle-earth where anyone fights alongside anyone; bots and people interchangeable, so every rule must be something a bot can play. The experience ones: every outcome can be explained from what's on screen; no strategy without an answer; readable at a glance, by everyone, colour-blind players and phones included; decisions over dexterity. Check each design against all of them, and when two options both work, pick the one that serves them better. Settle open questions in section 12 with them where they decide it.
 - **Fit the character.** An ability or item should feel like its character or object from the books and films. Check lore you're unsure of. Use names and short phrases, not long quotes.
 - **Mechanics independent of names** (`design.md` section 14): a rule should still work if its name were swapped.
 - **Build from what exists.** Write abilities with the selectors and effects in `sim-spec.md` section 10.3 where you can. If something needs a new building block, say so plainly: it costs engine work.
