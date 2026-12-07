@@ -10,17 +10,17 @@
     <header id="controls" class="topbar">
       <span class="brand"><span data-icon="viewer"></span><span class="brand-text">Fight viewer</span></span>
       <span id="linked" class="pill linked" hidden><span data-icon="link"></span><span class="label"></span></span>
-      <div class="group">
+      <div class="group fight-group">
         <label>Team A <select id="board-a" class="select"></select></label>
         <span class="versus">vs</span>
         <label>Team B <select id="board-b" class="select"></select></label>
         <label>Seed <input id="seed" class="input" type="number" step="1" /></label>
-        <label>Stage <input id="stage" class="input" type="number" min="1" step="1" /></label>
-        <label>Pits A <input id="pits-a" class="input" type="number" min="0" step="1" /></label>
-        <label>Pits B <input id="pits-b" class="input" type="number" min="0" step="1" /></label>
+        <label>Stage <input id="stage" class="input short" type="number" min="1" step="1" /></label>
+        <label>Pits A <input id="pits-a" class="input short" type="number" min="0" step="1" /></label>
+        <label>Pits B <input id="pits-b" class="input short" type="number" min="0" step="1" /></label>
         <button id="new-fight" class="btn btn-primary btn-sm new-fight"><span data-icon="pvp"></span>New fight</button>
       </div>
-      <div class="group">
+      <div class="group playback-group">
         <button id="play" class="btn btn-secondary btn-sm btn-icon playing" aria-label="Pause"><span data-icon="pause" class="when-playing"></span><span data-icon="play" class="when-paused"></span></button>
         <button id="step" class="btn btn-secondary btn-sm btn-icon" aria-label="Step one tick"><span data-icon="step"></span></button>
         <button id="restart" class="btn btn-secondary btn-sm btn-icon" aria-label="Restart"><span data-icon="restart"></span></button>
@@ -38,7 +38,7 @@
         </span>
       </div>
       <span class="spacer"></span>
-      <div class="group">
+      <div class="group view-group">
         <label>Arena <select id="arena" class="select"></select></label>
         <button id="toggle-meter" class="btn btn-ghost btn-sm" aria-pressed="false"><span data-icon="blade"></span>Damage</button>
         <button id="toggle-log" class="btn btn-ghost btn-sm" aria-pressed="false"><span data-icon="log"></span>Log</button>

@@ -9,6 +9,7 @@
 @import './styles/council.css';
 @import './styles/mana.css';
 @import './styles/pits.css';
+@import './styles/viewer-bar.css';
 
 /* ---------------------------------------------------------------- Tokens */
 
@@ -2468,10 +2469,17 @@ button.timer {
 
 .uc-banner {
   position: relative;
-  height: 120px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  justify-content: space-between;
+  min-height: 120px;
+  padding: 13px 10px 9px 12px;
   background: radial-gradient(ellipse at 72% 30%, color-mix(in srgb, var(--livery) 75%, white), var(--livery) 55%, color-mix(in srgb, var(--livery) 55%, black));
 }
 
+/* The titles and traits are in the banner's flow, so a long name on two lines pushes the traits down
+   and the banner grows, rather than the two meeting. */
 /* Fades the portrait into the card: dark on the left for the name, and into the body at the foot. */
 .uc-banner::after {
   position: absolute;
@@ -2521,14 +2529,13 @@ button.timer {
 }
 
 .uc-titles {
-  position: absolute;
-  top: 13px;
-  left: 14px;
+  position: relative;
   z-index: 1;
   display: flex;
   flex-direction: column;
   gap: 3px;
-  max-width: 200px;
+  max-width: calc(100% - 38px);
+  margin-left: 2px;
 }
 
 .uc-role {
@@ -2565,9 +2572,7 @@ button.timer {
 }
 
 .uc-traits {
-  position: absolute;
-  bottom: 9px;
-  left: 12px;
+  position: relative;
   z-index: 1;
   display: flex;
   flex-wrap: wrap;
@@ -6602,72 +6607,6 @@ body.play #result.outcome-defeat .outcome.landed::after {
   }
 }
 
-/* ---------------------------------------------------------------- The fight viewer */
-
-#controls {
-  flex-wrap: nowrap;
-  gap: 12px;
-}
-
-#controls .group {
-  display: flex;
-  flex-wrap: nowrap;
-  gap: 7px;
-  align-items: center;
-}
-
-#controls .brand {
-  font-size: 15px;
-}
-
-@media (max-width: 1500px) {
-  #controls .brand .brand-text {
-    display: none;
-  }
-}
-
-@media (max-width: 1240px) {
-  #controls {
-    flex-wrap: wrap;
-  }
-}
-
-#controls .group + .group {
-  padding-left: 14px;
-  border-left: 1px solid var(--border);
-}
-
-#controls label {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  font: 600 10px/1 var(--font-body);
-  color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-}
-
-#controls .select {
-  width: 96px;
-  height: 30px;
-}
-
-#controls .input {
-  width: 58px;
-  height: 30px;
-}
-
-#controls .versus {
-  align-self: flex-end;
-  padding-bottom: 8px;
-  font: 700 12px/1 var(--font-display);
-  color: var(--gold);
-}
-
-#controls .new-fight {
-  align-self: flex-end;
-}
-
 .segmented {
   display: inline-flex;
   padding: 2px;
@@ -6725,29 +6664,6 @@ body.play #result.outcome-defeat .outcome.landed::after {
 
 .segmented input:focus-visible + span {
   box-shadow: var(--focus);
-}
-
-.clock {
-  display: inline-flex;
-  gap: 6px;
-  align-items: center;
-}
-
-.clock .pill {
-  height: 30px;
-  font-size: 12.5px;
-}
-
-.clock .pill .icon {
-  width: 15px;
-  height: 15px;
-  color: var(--gold);
-}
-
-.clock .overtime {
-  color: #ffc4be;
-  background: #3a1517;
-  border-color: #b8423d;
 }
 
 /* A toggle button that is on: the Log and Damage buttons while their panels are open. */
@@ -7083,14 +6999,6 @@ body.play .meter {
 
 #play.playing .icon.when-playing {
   display: inline-block;
-}
-
-.clock .time {
-  padding-left: 7px;
-  margin-left: 2px;
-  font-weight: 600;
-  color: var(--text-muted);
-  border-left: 1px solid var(--border-strong);
 }
 
 /*
@@ -8893,13 +8801,15 @@ body.play.compact .tip-card {
    the shortest screen without scrolling. Three traits show as their icons and counts, so they fit
    on one line under the name; the shop's narrow cards and the trait tracker show them so too. */
 body.play.compact .uc-banner {
-  height: 72px;
+  gap: 4px;
+  min-height: 72px;
+  padding: 7px 7px 6px 9px;
 }
 
 body.play.compact .uc-titles {
-  top: 7px;
-  left: 10px;
   gap: 1px;
+  max-width: calc(100% - 31px);
+  margin-left: 1px;
 }
 
 body.play.compact .uc-name {
@@ -8914,8 +8824,6 @@ body.play.compact .uc-gem {
 }
 
 body.play.compact .uc-traits {
-  bottom: 6px;
-  left: 9px;
   gap: 4px;
 }
 
@@ -9397,29 +9305,4 @@ body.play.compact .gift-callout .icon {
   border: 3px solid var(--gold-bright);
   border-radius: 50%;
   box-shadow: 0 0 16px var(--gold-bright);
-}
-
-/* The fight viewer's note on a fight from a link (viewer-spec section 6, Fight links). */
-.pill.linked {
-  flex: none;
-  white-space: nowrap;
-}
-
-@media (max-width: 1500px) {
-  .pill.linked .label {
-    display: none;
-  }
-
-  .pill.linked {
-    padding: 0 8px;
-  }
-}
-
-.pill.linked.older {
-  border-color: var(--warning);
-}
-
-.pill.linked.broken {
-  color: var(--danger);
-  border-color: var(--danger);
 }

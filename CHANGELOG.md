@@ -92,6 +92,8 @@ What changes in the game for the people who play it: new content, changed rules 
 - **New** The event log has lines for pulls, mana drains, Despair and Sages feeding, saying when a feed was wasted.
 - **New** The fight viewer has a shadow board with Isengard's and Mordor's units, and Pits fields for each team's breeding pits stacks, which fight links keep.
 - **Fix** A unit dragged to a new place, or onto the shop to sell it, no longer shows back where it was for a moment before moving there or going.
+- **Fix** The fight viewer's top bar keeps every control on screen from 1280 pixels wide: where one row can't hold them all, the playback controls take a second row, and the clock no longer wraps.
+- **Fix** A unit card's name too long for one line no longer runs under its traits: the banner grows to fit it, and the name has more room before it wraps, so the Mouth of Sauron's fits on one.
 
 ### Art and animation
 
