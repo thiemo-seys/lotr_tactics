@@ -85,7 +85,7 @@ const RULES: { readonly [K in TraitId]: TraitText<TraitValues[K]> } = {
   },
   isengard: {
     rule: (w) => `The breeding pits: while the trait is active, each stack gives Isengard units +${PITS.ampPctPerStack}% damage and +${PITS.healthPerStack} Health. ${capital(w.your)} stacks are kept for the rest of the game.`,
-    effect: (w) => `The pits gain stacks each round ${w.your} fight starts.`,
+    effect: (w) => `The pits gain stacks each round ${w.your} fight starts with the trait active.`,
     value: (v) => `${v.pitsStacks} ${v.pitsStacks === 1 ? 'stack' : 'stacks'}`,
   },
   mordor: { rule: 'Grunts get stronger each stage.', effect: 'Orc grunts spawn at combat start.', value: (v) => `${v.grunts} ${v.grunts === 1 ? 'grunt' : 'grunts'}` },

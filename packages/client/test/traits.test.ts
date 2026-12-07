@@ -34,6 +34,9 @@ describe('trait text', () => {
     expect(traitInfo('elf').levels.map((l) => l.text)).toEqual(['+20% Attack Speed', '+45% Attack Speed, 20% Dodge']);
     expect(traitInfo('mordor')).toMatchObject({ name: 'Mordor', effect: 'Orc grunts spawn at combat start.' });
     expect(traitInfo('isengard').levels.map((l) => l.text)).toEqual(['1 stack', '2 stacks']);
+    // The pits gain stacks only when the trait is active as the fight starts, on whoever's board it is.
+    expect(traitInfo('isengard')).toMatchObject({ effect: 'The pits gain stacks each round your fight starts with the trait active.' });
+    expect(traitInfo('isengard', 'Bot 3')).toMatchObject({ effect: "The pits gain stacks each round Bot 3's fight starts with the trait active.", rule: expect.stringContaining("Bot 3's stacks are kept") });
     expect(traitInfo('sage').levels.map((l) => l.text)).toEqual(['10 mana', '20 mana', '35 mana']);
     expect(traitInfo('mordor').levels.map((l) => l.text)).toEqual(['1 grunt', '2 grunts', '4 grunts']);
     expect(traitInfo('sorcerer')).toMatchObject({ effect: 'Sorcerers gain Ability Power.' });
