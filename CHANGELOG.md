@@ -131,6 +131,7 @@ What changes in the game for the people who play it: new content, changed rules 
 ### Sound and music
 
 - **New** Gríma, Shagrat, the Olog-hai and the Mouth of Sauron have ability sounds of their own, in place of ones borrowed from other units.
+- **New** Glóin, Alatar, Bandobras, Arwen and Shelob have ability sounds of their own, in place of ones borrowed from other units.
 
 ### Online play
 

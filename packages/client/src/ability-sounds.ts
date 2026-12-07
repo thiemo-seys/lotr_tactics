@@ -256,18 +256,37 @@ const TAKES = {
     cast: [T('sawtooth', 73, null, 0, 0.1, 0.5, 5, 400), ...[0.1, 0.22, 0.34].map((t, i) => T('sawtooth', 330 - i * 30, 290 - i * 30, t, 0.01, 0.1, 5, 1100))],
     impact: () => [T('sine', 90, 40, 0, 0.003, 0.4, 28), N(500, null, 0.7, 0, 0.002, 0.15, 16), T('sawtooth', note('D3'), note('A2'), 0.05, 0.1, 1, 7, 600), T('sawtooth', note('Ab2'), note('Eb2'), 0.05, 0.1, 1, 6, 600)],
   },
-} satisfies Partial<Record<UnitId, AbilitySound>>;
+  // Roster slices C's and D's five: the first take of each in the study's ninth round, until one is picked.
+  // Cleft plate
+  gloin: {
+    cast: [N(700, 1300, 1.8, 0.2, 0.15, 0.05, 4)],
+    impact: () => [N(900, null, 0.9, 0, 0.001, 0.07, 18), T('sine', 120, 55, 0, 0.002, 0.18, 22), ...crackle(53, 0.03, 0.16, 8, 11, 2200), T('sine', 700, 450, 0.05, 0.002, 0.14, 5)],
+  },
+  // Blue whirl
+  alatar: {
+    cast: [0, 0.17, 0.3, 0.4].map((t, i) => N(900 + i * 200, null, 2, t, 0.02, 0.06, 4 + i)),
+    release: () => [N(3000, 1500, 3, 0, 0.001, 0.05, 12), N(1500, 800, 1.5, 0.02, 0.005, 0.12, 5)],
+    impact: (k) => [T('sine', 160, 90, 0, 0.002, 0.12, 16 - k * 2), N(800, null, 1.5, 0, 0.001, 0.04, 9), T('sine', 1175 * (1 + k * 0.12), null, 0.01, 0.003, 0.35, 5 - k * 0.5)],
+  },
+  // Club and clout
+  bandobras: {
+    cast: [N(800, 1500, 1.5, 0.2, 0.15, 0.05, 4)],
+    impact: () => [T('sine', 420, null, 0, 0.002, 0.25, 9), T('sine', 1090, null, 0, 0.002, 0.12, 4), T('sine', 120, 60, 0, 0.002, 0.18, 22), N(2000, null, 2, 0, 0.001, 0.05, 12), N(1400, 500, 1.5, 0.03, 0.02, 0.3, 8)],
+  },
+  // Evening star
+  arwen: {
+    cast: [...[0, 0.14, 0.25, 0.33, 0.4, 0.45].map((t, i) => T('sine', note(['E6', 'B6', 'G#6', 'E7', 'B6', 'E7'][i] ?? 'E6'), null, t, 0.003, 0.2, 3.5 + i * 0.5)), N(8000, null, 1, 0, 0.45, 0.05, 3)],
+    impact: () => [...bell('E6', 0, 7, 1.6), ...bell('B6', 0.06, 5, 1.4), ...bell('G#6', 0.12, 4, 1.4), N(9000, 5000, 1, 0, 0.01, 0.5, 6)],
+  },
+  // Sting and stupor
+  shelob: {
+    cast: [N(700, 1300, 1.5, 0.25, 0.22, 0.03, 4)],
+    impact: () => [T('sine', 620, null, 0, 0.002, 0.6, 7), T('sine', 1610, null, 0, 0.002, 0.35, 3), T('sine', 110, 50, 0, 0.002, 0.18, 20), N(3200, null, 2, 0, 0.001, 0.05, 12), T('triangle', 300, 150, 0.1, 0.05, 1.2, 4), N(2200, 900, 2, 0.1, 0.1, 1, 3)],
+  },
+} satisfies Record<UnitId, AbilitySound>;
 
 /**
  * Every unit's ability sound: the take chosen for it in the study, or for a unit with none chosen
- * yet, its first take there (test/pending.ts, abilitySound). Roster slice C's and D's units have no
- * take in the study yet, so each borrows the take of the nearest ability.
+ * yet, its first take there (test/pending.ts, abilitySound).
  */
-export const ABILITY_SOUNDS: Readonly<Record<UnitId, AbilitySound>> = {
-  ...TAKES,
-  gloin: TAKES.gimli,
-  bandobras: TAKES.beregond,
-  arwen: TAKES.elrond,
-  alatar: TAKES.radagast,
-  shelob: TAKES.sharku,
-};
+export const ABILITY_SOUNDS: Readonly<Record<UnitId, AbilitySound>> = TAKES;
