@@ -1,0 +1,149 @@
+/* The fight viewer's top bar (docs/viewer-spec.md section 6): the fight's settings, the playback and
+   the view's controls in groups, in one row where they fit. Where they don't, the playback moves to a
+   second row of its own, so every control stays on screen and none of them wraps inside itself. */
+
+#controls {
+  flex-wrap: nowrap;
+  gap: 12px;
+}
+
+#controls .group {
+  display: flex;
+  flex: none;
+  flex-wrap: nowrap;
+  gap: 7px;
+  align-items: center;
+}
+
+#controls .brand {
+  flex: none;
+  font-size: 15px;
+}
+
+#controls .group + .group {
+  padding-left: 14px;
+  border-left: 1px solid var(--border);
+}
+
+/* Below the width the whole row needs at its widest, late in a long fight in overtime with a link's
+   note, the playback takes a row to itself under the rest. */
+@media (max-width: 1809px) {
+  #controls {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+
+  #controls .playback-group {
+    flex-basis: 100%;
+    order: 1;
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+
+/* Where the row is tight, the brand and a link's note show only their icons; the note's tooltip
+   gives its words. */
+@media (max-width: 1479px), (min-width: 1810px) and (max-width: 2079px) {
+  #controls .brand .brand-text {
+    display: none;
+  }
+}
+
+#controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font: 600 10px/1 var(--font-body);
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+#controls .select {
+  width: 96px;
+  height: 30px;
+}
+
+/* The arena's names are as wide as the longest of them, so none is cut off. */
+#controls #arena {
+  width: auto;
+}
+
+#controls .input {
+  width: 58px;
+  height: 30px;
+}
+
+/* The stage and the pits' stacks take a digit or two. */
+#controls .input.short {
+  width: 50px;
+}
+
+#controls .versus {
+  align-self: flex-end;
+  padding-bottom: 8px;
+  font: 700 12px/1 var(--font-display);
+  color: var(--gold);
+}
+
+#controls .new-fight {
+  align-self: flex-end;
+}
+
+.clock {
+  display: inline-flex;
+  flex: none;
+  gap: 6px;
+  align-items: center;
+}
+
+.clock .pill {
+  height: 30px;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.clock .pill .icon {
+  width: 15px;
+  height: 15px;
+  color: var(--gold);
+}
+
+.clock .overtime {
+  color: #ffc4be;
+  background: #3a1517;
+  border-color: #b8423d;
+}
+
+.clock .time {
+  padding-left: 7px;
+  margin-left: 2px;
+  font-weight: 600;
+  color: var(--text-muted);
+  border-left: 1px solid var(--border-strong);
+}
+
+/* The fight viewer's note on a fight from a link (viewer-spec section 6, Fight links). */
+.pill.linked {
+  flex: none;
+  white-space: nowrap;
+}
+
+@media (max-width: 1479px), (min-width: 1810px) and (max-width: 2079px) {
+  .pill.linked .label {
+    display: none;
+  }
+
+  .pill.linked {
+    padding: 0 8px;
+  }
+}
+
+.pill.linked.older {
+  border-color: var(--warning);
+}
+
+.pill.linked.broken {
+  color: var(--danger);
+  border-color: var(--danger);
+}
