@@ -216,7 +216,7 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 
 | Term | Meaning | Defined in |
 |---|---|---|
-| Status | A timed state on a unit: stun, stun immunity, silence, taunt, slow, reduction, buff, untargetable or Despair. Shields follow their own rules. A displacement isn't a status. | `sim-spec.md` 12.1 |
+| Status | A state on a unit, timed except for a fight-long buff: stun, stun immunity, silence, taunt, slow, reduction, buff, untargetable or Despair. Shields follow their own rules. A displacement isn't a status. | `sim-spec.md` 12.1 |
 | Control effect | A stun, a silence, a taunt or an enemy's displacement (a knockback, a throw or a pull): what a Hobbit's stout heart shrugs off. Only a stun interrupts. Despair and a mana drain aren't control effects. | `design.md` 7; `sim-spec.md` 12.1, 12.3 |
 | Despair | A status that cuts all the damage a unit deals by a percent, subtracted from its damage amps; only the strongest applies (the Mouth of Sauron's). Not a control effect. | `design.md` 7; `sim-spec.md` 9.1, 12.1 |
 | Silence | Can't start a cast; mana still fills, and the unit attacks and moves. It doesn't stop a cast already winding up. | `design.md` 7; `sim-spec.md` 12.1 |

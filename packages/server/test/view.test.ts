@@ -34,12 +34,21 @@ describe('views', () => {
     expect(view.players).toHaveLength(8);
   });
 
-  it('show every player the breeding pits’ stacks, from 0', () => {
+  it('show every player the breeding pits’ stacks, from 0, each seat its own', () => {
     // server-spec 6: PublicPlayer passes PlayerView.pitsStacks on as it is (game-spec 5).
     const t = testMatch(25, [0, 2]);
     const view = t.match.view(0);
     expect(view.me.pitsStacks).toBe(0);
     expect(view.players.map((p) => p.pitsStacks)).toEqual(view.players.map(() => 0));
+    // Different stacks on two seats, set on the game's players: each seat's view shows its own as
+    // `me`, and every view shows each player's in their row.
+    const stacks = [3, 0, 1, 0, 0, 0, 0, 0];
+    t.match.game.state.players.forEach((player, seat) => Object.assign(player, { pitsStacks: stacks[seat] }));
+    for (const seat of [0, 2]) {
+      const seen = t.match.view(seat);
+      expect(seen.me.pitsStacks, `seat ${seat}`).toBe(stacks[seat]);
+      expect(seen.players.map((p) => [p.seat, p.pitsStacks]), `seat ${seat}`).toEqual(stacks.map((n, s) => [s, n]));
+    }
   });
 
   it("hide other players' Gift offers", () => {
