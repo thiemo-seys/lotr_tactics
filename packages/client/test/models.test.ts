@@ -104,15 +104,27 @@ function isLargeUnit(id: FighterId): boolean {
 
 /**
  * Which bones a model has (section 4, Bones): a figure on foot, mounted or Large has the 16; a beast with no rider, the
- * warg and the Mûmak, a mount's; the Watcher its tentacles.
+ * warg and the Mûmak, a mount's; the Watcher its tentacles; and Shelob her own, a creature's like the Watcher's: her
+ * body, fangs, abdomen, sting and eight legs of three bones.
  */
-type RigKind = 'figure' | 'beast' | 'watcher';
+type RigKind = 'figure' | 'beast' | 'watcher' | 'spider';
 
 function rigKind(id: FighterId): RigKind {
   if (id === 'warg' || id === 'mumak') return 'beast';
   if (id === 'watcher') return 'watcher';
+  if (id === 'shelob') return 'spider';
   return 'figure';
 }
+
+/** A spider's own bones (section 4, Bones): 30 with root, within a Large unit's 32. */
+const SPIDER_BONES = [
+  'body',
+  'fang_l',
+  'fang_r',
+  'abdomen',
+  'sting',
+  ...[1, 2, 3, 4].flatMap((leg) => [1, 2, 3].flatMap((part) => ['l', 'r'].map((side) => `leg_${leg}_${part}_${side}`))),
+];
 
 /** The ability it casts, if any: every roster unit's, a monster's if it has one, and none for a summon (section 4, Clips). */
 function abilityOf(id: FighterId): AbilityDef | undefined {
@@ -439,13 +451,18 @@ function checkRigged(name: string, id: FighterId, limit: number, what: string): 
     expect(meshes[0]?.skin, 'the mesh is skinned').toBe(0);
   });
 
-  const bones = { figure: 'the 16 bones', beast: 'a mount’s bones and none of a figure’s', watcher: 'root, body and tentacles' }[kind];
+  const bones = {
+    figure: 'the 16 bones',
+    beast: 'a mount’s bones and none of a figure’s',
+    watcher: 'root, body and tentacles',
+    spider: 'root, body, fangs, abdomen, sting and eight legs',
+  }[kind];
   it(`has ${bones}, any of its own named in lower case with digits and underscores, within its budget`, () => {
     const names = boneNames(glb(name));
     expect(names).toContain('root');
     if (kind === 'figure') for (const bone of BONES) expect(names).toContain(bone);
     else {
-      // A beast or the Watcher has none of a figure's bones but root (section 4, Bones).
+      // A beast, the Watcher or a spider has none of a figure's bones but root (section 4, Bones).
       for (const bone of BONES.filter((bone) => bone !== 'root')) expect(names, `${name} has no ${bone}`).not.toContain(bone);
     }
     if (kind === 'beast') for (const bone of MOUNT_BONES) expect(names).toContain(bone);
@@ -454,9 +471,33 @@ function checkRigged(name: string, id: FighterId, limit: number, what: string): 
       expect(names).toContain('tentacle_1_1');
       expect(names.filter((bone) => bone.startsWith('mount_')), 'no mount bones').toEqual([]);
     }
+    if (kind === 'spider') expect([...names].sort(), 'root and a spider’s own bones, no more').toEqual(['root', ...SPIDER_BONES].sort());
     expect(new Set(names).size, 'no two bones with one name').toBe(names.length);
     for (const name of names) expect(name).toMatch(BONE_NAME);
     expect(names.length).toBeLessThanOrEqual(boneBudget(id));
+  });
+
+  // A spider's body hangs from root where a figure's hips would be, and the rest from it: her fangs and abdomen on it,
+  // the sting on the abdomen, and each leg a chain from the body out (section 4, Bones).
+  it.skipIf(kind !== 'spider')('hangs a spider’s body from root, and its fangs, abdomen, sting and legs below it', () => {
+    const model = glb(name);
+    const parents = parentsOf(model);
+    const joints = skinOf(model).joints;
+    const parentOf = (bone: string) => {
+      const node = joints[boneNames(model).indexOf(bone)];
+      const parent = node === undefined ? undefined : parents.get(node);
+      return parent === undefined ? null : nameOf(model, parent);
+    };
+    expect(parentOf('body')).toBe('root');
+    for (const bone of ['fang_l', 'fang_r', 'abdomen']) expect(parentOf(bone), bone).toBe('body');
+    expect(parentOf('sting')).toBe('abdomen');
+    for (const leg of [1, 2, 3, 4]) {
+      for (const side of ['l', 'r']) {
+        expect(parentOf(`leg_${leg}_1_${side}`)).toBe('body');
+        expect(parentOf(`leg_${leg}_2_${side}`)).toBe(`leg_${leg}_1_${side}`);
+        expect(parentOf(`leg_${leg}_3_${side}`)).toBe(`leg_${leg}_2_${side}`);
+      }
+    }
   });
 
   // A beast with no rider has a mount's bones hanging from root as they would under a rider, its mount_body where a
@@ -725,6 +766,11 @@ describe('what the checks expect of monsters and summons', () => {
       ['eye-nazgul', 'figure'],
     ]);
     expect(MOUNT_BONES).toHaveLength(16);
+  });
+
+  it('a spider’s bones for Shelob: 30 with root, within a Large unit’s 32', () => {
+    expect(UNIT_IDS.filter((id) => rigKind(id) === 'spider')).toEqual(['shelob']);
+    expect(SPIDER_BONES.length + 1).toBe(30);
   });
 });
 

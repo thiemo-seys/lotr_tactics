@@ -17,6 +17,8 @@ const FOV = 24;
 const SPAN = 2.7;
 /** How far above the base of its head the portrait is centred, in lengths of its torso. */
 const LIFT = -0.05;
+/** How high the camera stands above the point it looks at, for each unit of its distance: a little above. */
+const RISE = 0.12;
 
 const canvas = document.getElementById('portrait') as HTMLCanvasElement;
 const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, preserveDrawingBuffer: true });
@@ -63,7 +65,7 @@ function portrait(id: UnitId, size: number, quality: number): string | null {
   at.x += torso * (framing.shift ?? 0);
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.05, 100);
   const distance = span / 2 / Math.tan(((FOV / 2) * Math.PI) / 180);
-  camera.position.set(at.x, at.y + distance * 0.12, at.z + distance);
+  camera.position.set(at.x, at.y + distance * (framing.rise ?? RISE), at.z + distance);
   camera.lookAt(at);
   renderer.setSize(size, size, false);
   renderer.render(scene, camera);

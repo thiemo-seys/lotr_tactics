@@ -14,17 +14,13 @@ export const PENDING = {
    * Units without a portrait in public/portraits (`pnpm portraits`): their shop cards show their
    * origin's icon instead (docs/viewer-spec.md section 4, Portraits).
    */
-  portrait: {
-    shelob: 'Roster slice D: rendered from her 1★ model once it is built, framed by hand (`pnpm portraits`).',
-  } as Pending<UnitId>,
+  portrait: {} as Pending<UnitId>,
 
   /**
    * Units, monsters and summons without their 1★ model, rigged, in public/models, or its script in
    * art/units (`pnpm models`): they show as pawns (docs/viewer-spec.md section 4, Models).
    */
-  model: {
-    shelob: "Roster slice D: a Large spider on a rig of a new kind, `'large-spider'`, rigged at 1★, still to build in art/units.",
-  } as Pending<UnitId | MonsterId | SummonId>,
+  model: {} as Pending<UnitId | MonsterId | SummonId>,
 
   /**
    * Units whose models are built but no longer fit their template: their attack strikes or looses on
@@ -35,14 +31,10 @@ export const PENDING = {
   modelTiming: {} as Pending<UnitId>,
 
   /** Units without their 2★ gear model, `<id>-2`: the client shows the 1★ model at 2★. */
-  gearModel: {
-    shelob: 'Roster slice D: her 2★ gear model comes with her models.',
-  } as Pending<UnitId>,
+  gearModel: {} as Pending<UnitId>,
 
   /** Units without their 3★ book model, `<id>-3`: the client shows the model of the level below. */
-  bookModel: {
-    shelob: 'Roster slice D: her 3★ book model comes with her models.',
-  } as Pending<UnitId>,
+  bookModel: {} as Pending<UnitId>,
 
   /**
    * Units whose ability sound isn't a take chosen in the ability-sound study (art/sound-study/):
