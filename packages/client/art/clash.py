@@ -2,7 +2,7 @@
 
     blender --background --factory-startup --python packages/client/art/clash.py -- <model.glb> \
         <chest material>[,<material>...] [--clips=attack,cast] [--leave=brim,...] \
-        [--carried=bone,...] [--targets=bone,...]
+        [--carried=bone,...] [--targets=bone,...] [--chest-on=bone]
 
 (The clips may also come third, without `--clips=`, as the check used before it was in the kit.)
 
@@ -19,7 +19,9 @@ between, and in the rest pose:
   strap in the same material is left out. Give two or more materials, such as `sable,silver`, for a
   chest whose emblem or band is a material of its own. `--leave` leaves materials out of every target,
   such as a hat's brim, which stands out from the head. `--targets` tests the parts on more bones,
-  such as a `beard` or a `cape`.
+  such as a `beard` or a `cape`. `--chest-on` names the bone the chest is on, for a creature with no
+  `spine`, such as Shelob, whose fore-body is on `body`; a model with nothing on `head` has no head
+  to test.
 
 A point clashes when it is more than 4 mm (`MARGIN`) inside the target's convex hull and as far under
 its real surface, by the nearest face and that face's normal; its depth is the lesser of the two.
@@ -65,7 +67,7 @@ STEP = 0.01  # spacing of the samples along each edge
 
 def options():
     """The model, the chest's materials and the named options, from after Blender's `--`."""
-    plain, named = [], {'clips': [], 'leave': [], 'carried': [], 'targets': []}
+    plain, named = [], {'clips': [], 'leave': [], 'carried': [], 'targets': [], 'chest-on': []}
     for arg in sys.argv[sys.argv.index('--') + 1:]:
         if arg.startswith('--'):
             key, _, value = arg[2:].partition('=')
@@ -191,12 +193,13 @@ TARGETS = []
 head = on('head')
 if head:
     TARGETS.append(Target('head', 'head', head))
-pieces = islands(on('spine', lambda m: m in CHEST))
+CHEST_ON = (OPTS['chest-on'] or ['spine'])[0]
+pieces = islands(on(CHEST_ON, lambda m: m in CHEST))
 if not pieces:
-    raise SystemExit(f'clash.py: nothing on the spine in {",".join(CHEST)}')
-chests = sorted((Target('chest', 'spine', faces) for faces in pieces), key=lambda t: -t.volume)
+    raise SystemExit(f'clash.py: nothing on the {CHEST_ON} in {",".join(CHEST)}')
+chests = sorted((Target('chest', CHEST_ON, faces) for faces in pieces), key=lambda t: -t.volume)
 TARGETS.append(chests[0])
-print(f'CHEST {",".join(CHEST)}: the largest of {len(chests)} islands on the spine, '
+print(f'CHEST {",".join(CHEST)}: the largest of {len(chests)} islands on the {CHEST_ON}, '
       f'{len(chests[0].faces)} faces, {chests[0].volume * 1000:.1f} litres')
 for bone in OPTS['targets']:
     faces = on(bone)

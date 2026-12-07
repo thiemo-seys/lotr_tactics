@@ -115,6 +115,7 @@ What changes in the game for the people who play it: new content, changed rules 
 - **Changed** The far side's red on the edges of telegraphs and aim lines, and on the mark over the Nazgûl's prey, is the same red as its health bars.
 - **New** Models for Gríma, Shagrat, the Mouth of Sauron and the Olog-hai at every star level, with idles and victories of their own, and their portraits on shop cards.
 - **New** Models for Glóin, Alatar, Bandobras on a horse smaller than the Men's and Arwen on white Asfaloth at every star level, with idles and victories of their own, Bandobras's full swing and Arwen's raised hand for their abilities, and their portraits on shop cards.
+- **New** A model for Shelob at every star level, a huge spider rearing and scuttling on eight legs, striking with her fangs and curling her sting under her for Sting of Shelob; at 2★ she wears the leavings of her prey in her web, at 3★ she rears over a bundle bound in her cords; and her portrait on shop cards.
 - **Changed** Isengard's units wear its pale bone white: Lurtz, Uglúk, Gríma and now Sharku, whose portrait is redrawn in it, as Lurtz's and Uglúk's are.
 - **Changed** Uglúk draws a yew bow in place of his cleaver and shield, at every star level, with a quiver at his hip; his 2★ war-horn hangs at his left hip.
 - **Changed** Mordor is the high-poly arena that was Mordor 2b, and Mordor 2 and Mordor 2b leave the arena list; a browser that had either picked shows Mordor.

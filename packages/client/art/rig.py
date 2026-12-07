@@ -34,7 +34,8 @@ Mûmak.
 Creatures of their own shape. The Watcher in the Water is neither a figure nor a beast: its script binds
 its parts to bones of its own (`body`, and its tentacles' chains) and passes them to
 `Rig(kind='large-creature', bones=...)`. It has `root` and those bones alone, and its clips are its own
-functions (units/watcher.py).
+functions (units/watcher.py). Shelob is one too, on the same kind: her fore-body, fangs, abdomen and
+sting and her eight legs of three bones, posed by IK of her script's own (units/shelob.py).
 
 Poses. A clip gives, for each frame, a few channels (clips.py lists them); `Rig.solve()` turns them
 into a motion for each bone, with two-bone IK for arms and legs that have a target. Turns are in
@@ -85,7 +86,7 @@ MAX_BONES = {'foot': 24, 'large': 32, 'mounted': 40, 'beast': 24, 'large-beast':
 # (docs/viewer-spec.md section 4, Bones): `root`, and its mount_... bones hanging from it as they would
 # under a rider. A Large beast has a Large model's budgets.
 BEASTS = ('beast', 'large-beast')
-# A creature of its own shape, the Watcher, has neither a figure's bones nor a mount's: `root` and the
+# A creature of its own shape, the Watcher or Shelob, has neither a figure's bones nor a mount's: `root` and the
 # script's own bones alone, with clips of its own. It has a Large model's budgets.
 CREATURES = ('large-creature',)
 
