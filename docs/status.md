@@ -120,10 +120,9 @@ Gimli was the pilot for the rigs, and workflow 2 of `animation-plan.md` rigged t
 
 | Feature | State | Specified in | Main files |
 |---|---|---|---|
-| Eight arenas, picked in the settings: the ruins, Osgiliath, Edoras, Moria, Lothlórien and Mordor, and the high-poly Mordor 2 and Mordor 2b (the default) | built | `viewer-spec.md` 3, Arena | one script each in `art/arenas/`, sharing `art/arena.py`; `arena.ts`, `ui/arena-choice.ts`, `post.ts` (blur, grade, vignette); numbers in `look.ts` |
-| Choosing among Mordor, Mordor 2 and Mordor 2b | open, being playtested | `viewer-spec.md` 3, Arena | |
+| Six arenas, picked in the settings: the ruins, Osgiliath, Edoras, Moria, Lothlórien and Mordor (the default, high-poly) | built | `viewer-spec.md` 3, Arena | one script each in `art/arenas/`, sharing `art/arena.py`; `arena.ts`, `ui/arena-choice.ts`, `post.ts` (blur, grade, vignette); numbers in `look.ts` |
 
-The five arenas after the ruins were chosen in `art/arena-study/`. Mordor 2 and Mordor 2b come from a study of the Mordor arena, five designs from about 84,000 to 1.85 million triangles compared in the viewer (`art/mordor-study/`): its design 2 is Mordor 2 (`arenas/mordor-fine.py`) and its refinement 2b is Mordor 2b (`arenas/mordor-refined.py`).
+The five arenas after the ruins were chosen in `art/arena-study/`. Mordor comes from a study of the Mordor arena, five designs from about 84,000 to 1.85 million triangles compared in the viewer (`art/mordor-study/`): its design 2, refined as 2b, was picked in playtesting over the first, low-poly Mordor and design 2 as it was, which left the game.
 
 ---
 
@@ -134,6 +133,5 @@ The five arenas after the ruins were chosen in `art/arena-study/`. Mordor 2 and 
 - **Rigging the 3★ book models,** static for now (`animation-plan.md`, Later).
 - **Smoothness on a real GPU:** full boards have only been checked with software WebGL (`animation-plan.md`, Later).
 - **Real phones and tablets:** the play page has been checked in emulated ones only.
-- **The Mordor arenas:** playtesting picks one of Mordor, Mordor 2 and Mordor 2b (`viewer-spec.md` 3, Arena).
 - **The rest of `animation-plan.md`, Later:** an `attack` cut short by a `cast` a tick or two after it, cross-fades that take a Large model out of its clip's room, reactions to hits, a second attack and channelled casts.
 - **`design.md` 12, Still to define:** PvE enemies' stats and loot tables, and whether Riders stay mounted; leap speed and chained interrupts are chosen for now, to look at again.

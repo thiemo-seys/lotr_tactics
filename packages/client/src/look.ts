@@ -330,10 +330,6 @@ export const ARENAS = {
     grade: { warmth: [1.0, 1.0, 1.0], saturation: 0.95, contrast: 1.05, centre: 0.35, vignette: 0.4, vignetteInner: 0.35, vignetteOuter: 0.95 },
   },
   mordor: { name: 'Mordor', ...MORDOR },
-  // Two high-poly versions of Mordor, under its lights, while playtesting picks one of the three: the
-  // Mordor study's design 2 and its refinement 2b (art/mordor-study/), named after them.
-  'mordor-fine': { name: 'Mordor 2', ...MORDOR },
-  'mordor-refined': { name: 'Mordor 2b', ...MORDOR },
 } as const satisfies Record<string, ArenaLook>;
 
 export type ArenaId = keyof typeof ARENAS;
@@ -342,7 +338,7 @@ export type ArenaId = keyof typeof ARENAS;
 export const ARENA_IDS = Object.keys(ARENAS) as readonly ArenaId[];
 
 /** The arena until the person chooses one. */
-export const DEFAULT_ARENA: ArenaId = 'mordor-refined';
+export const DEFAULT_ARENA: ArenaId = 'mordor';
 
 /** A remembered choice, such as one read from the browser, as an arena: the default if it names none. */
 export function arenaOf(saved: string | null | undefined): ArenaId {
