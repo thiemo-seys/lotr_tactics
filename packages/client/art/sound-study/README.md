@@ -6,7 +6,7 @@ Every take is built only from what the play page's interface sounds already use:
 
 ## Chosen
 
-One take for every unit but the ninth round's five, marked `chosen` in `takes.ts`: the first four rounds on 3 December 2026, the fifth and the sixth on 5 December. The seventh round, also on 5 December, kept the five's takes. The eighth round was picked on 7 December; the ninth is still to pick.
+One take for every unit, marked `chosen` in `takes.ts`: the first four rounds on 3 December 2026, the fifth and the sixth on 5 December. The seventh round, also on 5 December, kept the five's takes. The eighth and the ninth rounds were picked on 7 December.
 
 | Unit | Ability | Take |
 |---|---|---|
@@ -50,6 +50,11 @@ One take for every unit but the ninth round's five, marked `chosen` in `takes.ts
 | Shagrat | Captain of the Tower | Iron and stone |
 | Olog-hai | Troll's grip | Hill-troll |
 | Mouth of Sauron | The Herald's tokens | Herald's mockery |
+| Glóin | Cleaving blow | Through the mail |
+| Alatar | Blue fire | Wildfire |
+| Bandobras | Bullroarer | Bullroarer |
+| Arwen | Evenstar | Evening star |
+| Shelob | Sting of Shelob | Sting and stupor |
 
 ## The seventh round
 
@@ -69,7 +74,7 @@ Roster slice B of `docs/roster-plan.md` brought four units after the seventh rou
 
 ## The ninth round
 
-Roster slices C and D brought five units after the eighth round: Glóin, Alatar, Bandobras and Arwen, and Shelob. The game first borrowed takes for them from other units; each now has three takes of its own, at the end of `takes.ts`, with none chosen yet, so the page opens on Glóin. Until one is picked by ear, the game plays each one's first take, and `test/pending.ts` lists them (`abilitySound`); their levels in `src/ability-levels.ts` were measured from those first takes, against the same median take as the other units'. Like abilities are built on the picks for them, as before, chosen by what each ability does now: Glóin's true damage on Merry's Armour cracks, the other blow that goes through armor; Alatar's bounce on Pippin's Sling whirr, with a blue ring for the magic; Bandobras's knockback on Beregond's Tower guard, the other single blow that puts its target out of the fight for a moment; Arwen's Grace on Galadriel's Phial light, the other Elf's light that keeps allies from harm; and Shelob's stun on Beregond's too, the other strike that stuns. New to the study are a knockback's whoosh as the target goes, Grace settling on one ally, and the poison: a seep under the stun's ring, or a drip for each second it bites, which plays the same whether or not the target lives that long, as Gimli's take plays the same whether or not his blow kills. Arwen's Gimli starts at 40% of his Health, so Grace lands on him, Alatar has four goblins in a row to bounce between, and Shelob stings Treebeard, who lives through the poison and whose regeneration Wounded cuts. When one is picked, its take goes into `src/ability-sounds.ts` in place of the first, its `chosen` is set here, it leaves `test/pending.ts`, and `levels.mjs` runs again.
+Roster slices C and D brought five units after the eighth round: Glóin, Alatar, Bandobras and Arwen, and Shelob. The game first borrowed takes for them from other units; each now has three takes of its own, at the end of `takes.ts`, with none chosen yet, so the page opens on Glóin. Until one was picked by ear, the game played each one's first take, and `test/pending.ts` listed them (`abilitySound`). Like abilities are built on the picks for them, as before, chosen by what each ability does now: Glóin's true damage on Merry's Armour cracks, the other blow that goes through armor; Alatar's bounce on Pippin's Sling whirr, with a blue ring for the magic; Bandobras's knockback on Beregond's Tower guard, the other single blow that puts its target out of the fight for a moment; Arwen's Grace on Galadriel's Phial light, the other Elf's light that keeps allies from harm; and Shelob's stun on Beregond's too, the other strike that stuns. New to the study are a knockback's whoosh as the target goes, Grace settling on one ally, and the poison: a seep under the stun's ring, or a drip for each second it bites, which plays the same whether or not the target lives that long, as Gimli's take plays the same whether or not his blow kills. Arwen's Gimli starts at 40% of his Health, so Grace lands on him, Alatar has four goblins in a row to bounce between, and Shelob stings Treebeard, who lives through the poison and whose regeneration Wounded cuts. They were picked on 7 December: Glóin's Through the mail, Alatar's Wildfire, Bandobras's Bullroarer, and Arwen's and Shelob's first takes. The picks are in `src/ability-sounds.ts`, the five left `test/pending.ts`, and `levels.mjs` ran again.
 
 ## How it plays
 
