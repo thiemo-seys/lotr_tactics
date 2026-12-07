@@ -84,9 +84,12 @@ export interface UnitState {
   readonly taunter: number | null;
 }
 
-/** An ability effect that puts a status on a unit (section 12.1), for a time: a buff with no `seconds` lasts the fight, and isn't one. */
+/**
+ * An ability effect that puts a status on a unit (section 12.1), for a time: a buff with no `seconds`
+ * lasts the fight, and isn't one. Grace, which holds a heal from its caster, is given by grace.ts.
+ */
 export type StatusEffect =
-  | Exclude<Extract<Effect, { readonly kind: StatusKind }>, { readonly kind: 'buff' }>
+  | Exclude<Extract<Effect, { readonly kind: StatusKind }>, { readonly kind: 'buff' | 'grace' }>
   | (Extract<Effect, { readonly kind: 'buff' }> & { readonly seconds: number });
 
 /** Read-only view of the fight for the renderer. */

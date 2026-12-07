@@ -261,22 +261,25 @@ describe('displacement effects', () => {
   });
 
   it('flies the boulder when no unit is thrown, and flares at a Hobbit’s feet as it shrugs off a throw or knockback', () => {
-    // The control preset against a random board, seed 5: Merry (8) shrugs off Treebeard's throw on 117, and Sam (10)
-    // Sauron's knockback on 205.
-    const { p, fx } = fight('control', 'random', 5);
-    stepTo(p, fx, 117);
-    expect(p.combat.events.filter((e) => e.type === 'shrug')).toEqual([{ type: 'shrug', tick: 117, unit: 8, source: 1, status: 'throw', left: 0 }]);
-    expect(displaces(p).filter((e) => e.unit === 8)).toEqual([]);
+    // The control preset against a random board, seed 15: on 254 Merry (7) shrugs off Treebeard's throw, and Gollum (8)
+    // Sauron's knockback.
+    const { p, fx } = fight('control', 'random', 15);
+    stepTo(p, fx, 254);
+    expect(p.combat.events.filter((e) => e.type === 'shrug')).toEqual([
+      { type: 'shrug', tick: 254, unit: 7, source: 1, status: 'throw', left: 0 },
+      { type: 'shrug', tick: 254, unit: 8, source: 4, status: 'knockback', left: 0 },
+    ]);
+    expect(displaces(p).filter((e) => e.unit === 7)).toEqual([]);
     expect(fx.thrown).toEqual([]);
-    expect(fx.missiles.filter((m) => m.from === 1 && m.lob)).toEqual([expect.objectContaining({ start: 117, end: 140 })]);
+    expect(fx.missiles.filter((m) => m.from === 1 && m.lob)).toEqual([expect.objectContaining({ start: 254, end: 277 })]);
     // Merry had a shrug left as the cast started, so Treebeard held the boulder through the wind-up.
-    expect(fx.boulderHidden(1, 116)).toBe(false);
-    expect(fx.boulderHidden(1, 118)).toBe(false);
-    expect(fx.shrugFlares).toEqual([expect.objectContaining({ start: 117, unit: 8, source: 1, feet: true })]);
-    stepTo(p, fx, 205);
-    expect(p.combat.events.filter((e) => e.type === 'shrug').at(-1)).toEqual({ type: 'shrug', tick: 205, unit: 10, source: 4, status: 'knockback', left: 0 });
-    expect(fx.shrugFlares).toEqual([expect.objectContaining({ start: 205, unit: 10, source: 4, feet: true })]);
-    expect(displaces(p).filter((e) => e.unit === 10 && e.kind === 'knockback')).toEqual([]);
+    expect(fx.boulderHidden(1, 253)).toBe(false);
+    expect(fx.boulderHidden(1, 255)).toBe(false);
+    expect(fx.shrugFlares).toEqual([
+      expect.objectContaining({ start: 254, unit: 7, source: 1, feet: true }),
+      expect.objectContaining({ start: 254, unit: 8, source: 4, feet: true }),
+    ]);
+    expect(displaces(p).filter((e) => e.unit === 8 && e.kind === 'knockback')).toEqual([]);
   });
 
   it('flares at a Hobbit’s head as it shrugs off a taunt', () => {
@@ -315,12 +318,12 @@ describe('status marks', () => {
   });
 
   it('ends a taunt’s line early as its taunter dies', () => {
-    // The control preset against a random board, seed 2: Boromir's taunt until 166 ends with him on 117.
-    const { p, fx } = fight('control', 'random', 2);
-    stepTo(p, fx, 116);
+    // The control preset against a random board, seed 1: Boromir's taunt ends with him on 209.
+    const { p, fx } = fight('control', 'random', 1);
+    stepTo(p, fx, 208);
     const taunted = p.combat.state.units.filter((u) => fx.taunterOf(u.id) === 0).map((u) => u.id);
     expect(taunted.length).toBeGreaterThan(0);
-    stepTo(p, fx, 117);
+    stepTo(p, fx, 209);
     expect(p.combat.state.units[0]!.alive).toBe(false);
     expect(taunted.map((u) => fx.taunterOf(u))).toEqual(taunted.map(() => null));
   });

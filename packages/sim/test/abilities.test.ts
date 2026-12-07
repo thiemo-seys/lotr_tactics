@@ -204,6 +204,10 @@ const WINDUP_TICKS: Readonly<Record<UnitId, number>> = {
   shagrat: 12,
   'olog-hai': 15,
   'mouth-of-sauron': 15,
+  gloin: 12,
+  bandobras: 12,
+  arwen: 15,
+  alatar: 15,
 };
 
 interface Cast {
@@ -1049,6 +1053,45 @@ describe('abilities', () => {
       knockback(eomer!, [at(2, 5), at(2, 6), at(1, 7)]),
       knockback(gimli!, [at(3, 4), at(2, 5), at(2, 6)]),
       knockback(haldir!, [at(4, 4), at(4, 5), at(5, 6)]),
+    ]);
+  });
+
+  it('Glóin strikes the target for 0.9 D true damage, which its Armor doesn’t reduce', () => {
+    const c = castBy([placed('gloin', 3, 3)], [placed('gimli', 3, 3)]);
+    const gimli = c.at('B', 3, 3);
+    // 0.9 D at cost 1 is 180, true damage.
+    expect(damages(c)).toEqual([[13, gimli.id, 180]]);
+    expect(c.damage(gimli, 90, 'true')).toBe(180);
+  });
+
+  it('Bandobras strikes the target and knocks it back 2 hexes straight away from him', () => {
+    let gimli!: UnitState;
+    const c = castBy([placed('bandobras', 3, 3)], [placed('gimli', 3, 3), placed('eomer', 0, 0)], { prepare: (_, find) => (gimli = find('B', 3, 3)) });
+    expect(damages(c)).toEqual([[13, gimli.id, c.damage(gimli, 120)]]);
+    expect(ofType(c.events, 'displace')).toEqual([
+      { type: 'displace', tick: 13, unit: gimli.id, source: c.caster.id, kind: 'knockback', path: [at(3, 4), at(2, 5), at(2, 6)], departTick: 13, arriveTick: 23 },
+    ]);
+  });
+
+  it('Arwen gives the ally within 2 with the lowest Health % Grace for 5 s, holding 1.0 H', () => {
+    const c = castBy([placed('arwen', 3, 3), placed('gimli', 2, 3)], [placed('boromir', 0, 0)], {
+      prepare: (_, find) => Object.assign(find('A', 2, 3), { health: 455 }), // 50% of 910
+    });
+    const gimli = c.at('A', 2, 3);
+    // 1.0 H at cost 3 is 300; Grace lasts to 16 + 150.
+    expect(statuses(c)).toEqual([[16, gimli.id, 'grace', null, c.value('H', 100), 166]]);
+    expect(c.value('H', 100)).toBe(300);
+    expect(gimli.statuses.grace()).toEqual({ source: c.caster.id, heal: 300, expiresTick: 166 });
+  });
+
+  it('Alatar’s bolt bounces from the target to the nearest enemy within 2, for magic damage, each hop landing in turn', () => {
+    // Alatar to Gimli 4, Gimli to Haldir 1; Éomer is 4 from Haldir. The hops land at 16 + ceil(4 × 2.5)
+    // = 26 and 16 + ceil(5 × 2.5) = 29 (sim-spec 10.6, Bounce).
+    const c = castBy([placed('alatar', 3, 0)], [placed('gimli', 3, 3), placed('haldir', 3, 2), placed('eomer', 0, 0)], { until: 29 });
+    const [gimli, haldir] = [c.at('B', 3, 3), c.at('B', 3, 2)];
+    expect(damages(c)).toEqual([
+      [26, gimli.id, c.damage(gimli, 60, 'magic')],
+      [29, haldir.id, c.damage(haldir, 60, 'magic')],
     ]);
   });
 

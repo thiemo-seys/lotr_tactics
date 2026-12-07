@@ -14,7 +14,7 @@ describe('Pool', () => {
   it('starts with the copies from docs/design.md section 8', () => {
     const pool = new Pool();
     for (const id of UNIT_IDS) expect(pool.count(id)).toBe(POOL_COPIES[UNITS[id].cost]);
-    expect(COSTS.map((cost) => pool.countOfCost(cost))).toEqual([8 * 22, 8 * 20, 7 * 17, 9 * 10, 8 * 9]);
+    expect(COSTS.map((cost) => pool.countOfCost(cost))).toEqual([9 * 22, 9 * 20, 9 * 17, 9 * 10, 8 * 9]);
   });
 
   it('takes and puts back copies, and refuses to take more than it has', () => {

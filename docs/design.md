@@ -35,7 +35,7 @@ Two kinds: the structural pillars say what the game is, and the experience pilla
 | Board | Hex grid |
 | Unit upgrades | Merging: 3 copies of a 1★ make a 2★; 3 copies of a 2★ make a 3★ |
 | Story transformations | No (units do not evolve into other characters) |
-| Roster | Sandbox: good and evil characters can share a board; 40 units in the first set |
+| Roster | Sandbox: good and evil characters can share a board; 44 units in the first set |
 | Platform | Browser, on desktops, tablets and phones, with a mouse or by touch; landscape only. The phones supported are the most popular, budget Android phones as much as iPhones (`game-spec.md` section 12, Phones and tablets, Supported phones) |
 | Rendering | Three.js |
 | Art style | Low-poly 3D models in the Faceted style: flat-shaded facets, grounded heroic proportions, and a muted palette in which the livery, in the unit's faction's colour or one of its own, is the only saturated part; units look the same on both sides, and their health bars tell the sides apart: green and square-ended for the person's, red and ending in a forked swallowtail for the opponent's, so the sides read without telling colours apart ([`viewer-spec.md`](viewer-spec.md) section 4) |
@@ -76,12 +76,12 @@ Each unit has one origin and one or two classes. All numbers are *(placeholder)*
 
 | Origin | Units | Breakpoints | Effect |
 |---|---|---|---|
-| Hobbit | 6 | 2/4/6 | Hobbits gain +100 / +250 / +450 Health and have **stout hearts**: each Hobbit shrugs off the first 1 / 2 / 3 control effects an enemy puts on it in a fight. A **control effect** is a stun, a silence, a taunt or a displacement (a knockback, a pull or a throw; section 7, Control effects). A shrugged effect doesn't take hold, so a stun shrugged in a wind-up interrupts nothing; the rest of the ability, its damage, slows and the like, still lands |
-| Elf | 4 | 2/4 | Elves gain +20% / +45% Attack Speed, plus 20% Dodge at 4 |
-| Dwarf | 3 | 2/3 | Dwarves gain +30 / +60 Armor. **The forge of Erebor:** each round your fight starts with Dwarves active, the forge gains 1 / 2 heat, which you keep for the rest of the game; every 4 heat, it makes you a random item component |
+| Hobbit | 7 | 2/4/6 | Hobbits gain +100 / +250 / +450 Health and have **stout hearts**: each Hobbit shrugs off the first 1 / 2 / 3 control effects an enemy puts on it in a fight. A **control effect** is a stun, a silence, a taunt or a displacement (a knockback, a pull or a throw; section 7, Control effects). A shrugged effect doesn't take hold, so a stun shrugged in a wind-up interrupts nothing; the rest of the ability, its damage, slows and the like, still lands |
+| Elf | 5 | 2/4 | Elves gain +20% / +45% Attack Speed, plus 20% Dodge at 4 |
+| Dwarf | 4 | 2/3 | Dwarves gain +30 / +60 Armor. **The forge of Erebor:** each round your fight starts with Dwarves active, the forge gains 1 / 2 heat, which you keep for the rest of the game; every 4 heat, it makes you a random item component |
 | Gondor | 4 | 2/3 | All front-row allies gain +20 / +40 Armor and Magic Resist |
 | Rohan | 5 | 2/4 | **The tide of battle:** each time a unit falls, an ally or an enemy, Rohan units gain +5% / +12% Attack Speed for the rest of the fight (stacks). Summons falling don't count |
-| Istari | 2 | 2 | **Growing power:** each time an Istari's ability goes off, every Istari gains +12 Ability Power for the rest of the fight (stacks) |
+| Istari | 3 | 2 | **Growing power:** each time an Istari's ability goes off, every Istari gains +12 Ability Power for the rest of the fight (stacks) |
 | Isengard | 5 | 2/4 | **The breeding pits:** each round your fight starts with Isengard active, the pits gain 1 / 2 stacks, which you keep for the rest of the game. While the trait is active, Isengard units deal +1% damage and have +15 Health for each stack |
 | Mordor | 6 | 2/4/6 | 1 / 2 / 4 Orc grunts spawn at combat start; grunts get stronger each stage |
 | Nazgûl | 3 | 2/3 | **Hunters of the Ring:** at combat start the Nazgûl mark their **prey**: the enemy bearing the One Ring, or else the enemy holding the most items. Nazgûl go for the prey and deal it +20% / +40% damage, +40% / +80% if it bears the One Ring, and they see through the Ring's invisibility |
@@ -93,8 +93,8 @@ Each unit has one origin and one or two classes. All numbers are *(placeholder)*
 - **Stout hearts:** immunities come first, so a stun Miruvor blocks spends no shrug, and the shrugs wait for later control effects. Every control effect from an enemy counts, from abilities, items and Gifts alike (Elven Rope, the Horn of Helm Hammerhand). An ally's effect is never shrugged, so Sam's swap moves a Hobbit as it moves anyone. A knockback with no room to move the Hobbit, or a pull of a Hobbit already next to the caster, does nothing, so it spends no shrug.
 - **Growing power:** the gain comes as the ability goes off, so an interrupted cast gives nothing (section 7, Mana and abilities). Every Istari means every living Istari on the team, the caster included.
 - **Isengard and Mordor:** the two powers of the Shadow are two comps. Mordor is the Eye's: its Orc grunts, Gothmog's at the Pelennor among them, and the Dark Lord's bonus. Isengard is the White Hand's, which sought the Ring for itself, so Sauron's bonus doesn't reach it; its strength is its own, the breeding pits. A Ring of the Nine's bearer is a Nazgûl as well as its own origin (section 9), so an Isengard unit wearing one gets Sauron's bonus too.
+- **Spares:** Hobbit, Elf, Dwarf and Istari each have a member more than their top breakpoint, so two players can both build them; Istari keeps its one breakpoint, 2.
 
-**With roster slice C** (`roster-plan.md`, slice C; designed, not built, so the table above, which comes from the data, doesn't have it yet): Bandobras joins Hobbit (7 units), Arwen Elf (5), Glóin Dwarf (4) and Alatar Istari (3). Each of the four then has a member more than its top breakpoint, a spare, so two players can both build it. Their effects don't change; Istari keeps its one breakpoint, 2.
 
 ### The forge of Erebor
 
@@ -134,19 +134,17 @@ Every class has members from both sides.
 |---|---|---|---|
 | Guardian | 10 | 2/4/6 | At combat start, Guardians gain a 200 / 400 / 700 shield for 8 seconds |
 | Archer | 7 | 2/4/6 | Archers gain +3% / +6% / +10% Attack Speed per attack, up to 15 stacks |
-| Rider | 6 | 2/4/6 | **The flank charge:** 2 seconds into the fight, each Rider charges the farthest enemy within 3 hexes of it, dealing 100 / 220 / 400 bonus physical damage on arrival, and makes it its target |
+| Rider | 8 | 2/4/6 | **The flank charge:** 2 seconds into the fight, each Rider charges the farthest enemy within 3 hexes of it, dealing 100 / 220 / 400 bonus physical damage on arrival, and makes it its target |
 | Burglar | 6 | 2/4/6 | Burglars leap to the enemy backline at combat start, target the farthest enemy, and gain +20% / +45% / +75% Crit Damage |
-| Captain | 9 | 2/4/6 | Allies in a Captain's **file** deal +10% / +20% / +35% damage |
-| Sorcerer | 7 | 2/4/6 | Sorcerers gain +20 / +45 / +80 Ability Power |
-| Sage | 6 | 2/4/6 | **Feeding the carry:** when a Sage's ability goes off, the non-Sage ally holding the most items gains 10 / 20 / 35 mana, wherever it stands |
+| Captain | 10 | 2/4/6 | Allies in a Captain's **file** deal +10% / +20% / +35% damage |
+| Sorcerer | 8 | 2/4/6 | Sorcerers gain +20 / +45 / +80 Ability Power |
+| Sage | 7 | 2/4/6 | **Feeding the carry:** when a Sage's ability goes off, the non-Sage ally holding the most items gains 10 / 20 / 35 mana, wherever it stands |
 
 <!-- /data:classes -->
 
 - **The flank charge:** from 2 seconds on, at its first act when it isn't stunned or busy, each Rider picks the farthest enemy within 3 hexes of it that has a free hex next to it, charges to that hex and makes that enemy its target; the bonus damage lands on arrival. With no such enemy, it charges its current target instead; one already next to the enemy it picks deals the damage at once. So the openings come in two beats: the Burglars' leaps to the back line at combat start, then the Riders' charges into the second line. A flank charge isn't an ability, so nothing interrupts it.
 - **The file:** the band of hexes running straight in front of a Captain and behind it, across the whole board, whose centres are no more than half a hex to its left or right: one row away the two hexes ahead or behind, two rows away the one straight ahead or behind, and so on. In the front row a Captain lifts the carries behind it, in the back row the frontliners ahead of it. It is checked when damage is dealt, so a file moves with its Captain. The Captain itself isn't in its file, summons in it are, and several Captains don't stack. In planning, the client lights a Captain's file while it is dragged, and while the pointer is on it.
-
-**With roster slice C:** Bandobras and Arwen join Rider (8 units), Glóin Captain (10), Alatar Sorcerer (8) and Arwen Sage (7), so Rider and Sage have their spares. No effect changes.
-
+- **Spares:** Rider has two members more than its top breakpoint and Sage one, so two players can both build them.
 - **Arwen rides with the Riders:** her flank charge takes her into the second line 2 seconds in, like any Rider's, so her Evenstar (section 5) reaches the allies within 2 hexes of her there: she saves the frontliners she rides with, rather than striking.
 - **Arwen is a Sage:** her Evenstar feeds the carry as it goes off, as any Sage's ability does. A Sage is never fed, so she never is.
 
@@ -170,7 +168,7 @@ A unit tag for Treebeard, Sauron, the Olog-hai and the big PvE enemies (Cave Tro
 
 ## 5. Units
 
-40 units across 5 cost tiers: 8 at cost 1, 8 at cost 2, 7 at cost 3, 9 at cost 4 and 8 at cost 5. Ability damage is physical unless marked as magic or true. D, S and H in the ability text are explained under *Ability values* below. Each unit names its stat template and its Range (Stat templates below). All ability numbers are *(placeholder)*.
+44 units across 5 cost tiers: 9 at each of costs 1 to 4 and 8 at cost 5. Ability damage is physical unless marked as magic or true. D, S and H in the ability text are explained under *Ability values* below. Each unit names its stat template and its Range (Stat templates below). All ability numbers are *(placeholder)*.
 
 ### 1-cost
 
@@ -186,6 +184,7 @@ A unit tag for Treebeard, Sauron, the Olog-hai and the big PvE enemies (Cave Tro
 | Gorbag | Mordor | Archer | Archer | 4 | **Volley:** 3 quick arrows at the target, 0.4 D each |
 | Haldir | Elf | Archer | Archer | 4 | **Lórien volley:** an arrow at each of the 3 nearest enemies, 0.7 D each |
 | Gríma | Isengard | Sorcerer, Sage | Support | 3 | **Wormtongue:** whispers to the enemy with the most mana: 0.8 D magic damage, and it loses 40 mana |
+| Glóin | Dwarf | Captain | Bruiser | 1 | **Cleaving blow:** strikes the target for 0.9 D true damage |
 
 <!-- /data:units-1 -->
 
@@ -203,6 +202,7 @@ A unit tag for Treebeard, Sauron, the Olog-hai and the big PvE enemies (Cave Tro
 | Radagast | Istari | Sorcerer | Caster | 3 | **Flock:** 0.8 D magic damage to the target and enemies next to it; enemies hit attack 25% slower for 3s |
 | Ringwraith | Nazgûl | Burglar | Skirmisher | 1 | **Black Breath:** 1.2 D magic damage to the target, and it is silenced for 3s |
 | Shagrat | Mordor | Guardian, Captain | Tank | 1 | **Captain of the Tower:** 0.7 D to adjacent enemies, and he gains +20 Armor and Magic Resist for the rest of the fight (stacks) |
+| Bandobras | Hobbit | Rider | Bruiser | 1 | **Bullroarer:** swings his club at the target for 1.2 D and knocks it back 2 hexes |
 
 <!-- /data:units-2 -->
 
@@ -219,6 +219,8 @@ A unit tag for Treebeard, Sauron, the Olog-hai and the big PvE enemies (Cave Tro
 | Éomer | Rohan | Rider | Fighter | 2 | **Spear thrust:** 1.0 D to every enemy in a 4-hex line through the target |
 | Uglúk | Isengard | Archer, Captain | Archer | 3 | **Bred for war:** Isengard allies within 2 hexes, Uglúk included, can't be stunned for 3s and gain +25% Attack Speed for 4s |
 | Faramir | Gondor | Archer, Captain | Archer | 4 | **Ranger's shot:** a heavy shot at the farthest enemy for 1.5 D |
+| Arwen | Elf | Rider, Sage | Fighter | 1 | **Evenstar:** the ally within 2 hexes of her, herself included, with the lowest Health % gains Grace for 5s: the next damage that would kill it leaves it alive instead, and it heals 1.0 H |
+| Alatar | Istari | Sorcerer | Caster | 4 | **Blue fire:** a bolt that bounces between 4 enemies up to 2 hexes apart, 0.6 D magic damage each |
 
 <!-- /data:units-3 -->
 
@@ -266,16 +268,7 @@ A unit tag for Treebeard, Sauron, the Olog-hai and the big PvE enemies (Cave Tro
 - **Gimli's tally:** each enemy the blow kills gives him the buff, which stacks.
 - **Sam's swap:** the ally is any but Sam himself, at any Health. With no ally within 2 hexes, nothing happens. A Large ally can't be moved, so it is healed where it stands and Sam stays; an ally that dies before the swap leaves Sam where he is.
 - **Hoom, hom!:** the largest group is counted without the unit he throws. A target that is Large, has died or become untargetable by the time he lifts it, or is a Hobbit whose stout heart shrugs the throw off, stays where it is, and the boulder lands on the same hexes instead.
-
-**With roster slice C** (`roster-plan.md`, slice C; designed, not built): four units fill the cost gaps, so the roster is 44 units, 9 at each of costs 1 to 4 and 8 at cost 5, and the count at the top of this section and in section 2 changes with it. Glóin ends the 1-cost tier's all-physical damage, Alatar gives Sorcerer and Istari a 3-cost, and Bandobras and Arwen give Hobbit, Elf, Rider and Sage the members they lacked (section 4). Their rows, to join the tables above when the data has them:
-
-| Unit | Cost | Origin | Class | Template | Range | Ability | Wind-up, delivery |
-|---|---|---|---|---|---|---|---|
-| Glóin | 1 | Dwarf | Captain | Bruiser | 1 | **Cleaving blow:** strikes the target for 0.9 D true damage | 0.4 s strike |
-| Bandobras | 2 | Hobbit | Rider | Bruiser | 1 | **Bullroarer:** swings his club at the target for 1.2 D and knocks it back 2 hexes | 0.4 s strike |
-| Arwen | 3 | Elf | Rider, Sage | Fighter | 1 | **Evenstar:** the ally within 2 hexes of her, herself included, with the lowest Health % gains Grace for 5s: the next damage that would kill it leaves it alive instead, and it heals 1.0 H | 0.5 s strike |
-| Alatar | 3 | Istari | Sorcerer | Caster | 4 | **Blue fire:** a bolt that bounces between 4 enemies up to 2 hexes apart, 0.6 D magic damage each | 0.5 s projectile |
-
+- **The cost gaps:** Glóin gives the 1-cost tier its true damage, Alatar gives Sorcerer and Istari a 3-cost, and Bandobras and Arwen give Hobbit, Elf, Rider and Sage the members they lacked (section 4).
 - **Who they are:** Glóin, Gimli's father, of Thorin's company; Bandobras "Bullroarer" Took, the hobbit big enough to ride a horse, who knocked the goblin-king Golfimbul's head off with a club; Arwen Evenstar on Asfaloth; Alatar, one of the two Blue Wizards. Bandobras and Arwen ride, as Riders do, Bandobras on a smaller horse than the Men's.
 - **Cleaving blow:** true damage, which neither Armor nor Magic Resist reduces (section 7, Damage), so a 1-cost answer to the Tanks.
 - **Bullroarer:** the knockback is Sauron's and Théoden's (section 7, Control effects): straight away from Bandobras, hex by hex, stopping before a hex that is taken or off the board. The blow lands either way; a Large target isn't moved, and a Hobbit's stout heart may shrug the knockback off. It knocks his target out of range, so he walks after it.
@@ -318,11 +311,11 @@ Every ability winds up before it goes off, and some then travel (section 7, Mana
 |---|---|---|
 | 0.35 s | dash | Sneak (Grishnákh), Morgul mace (Witch-king) |
 | 0.35 s | charge | Shadow ride (Khamûl), Forth Eorlingas! (Théoden) |
-| 0.4 s | strike | Loyal (Sam), Barrow-blade (Merry), Shield bash (Beregond), Doorward (Háma), Warg bite (Sharku), Slip away (Frodo), Horn of the Hornburg (Gamling), Lord of Moria (Balin), Riddles in the Dark (Bilbo), My precious (Gollum), And my axe! (Gimli), Horn of Gondor (Boromir), Spear thrust (Éomer), Shieldmaiden (Éowyn), Bred for war (Uglúk), Andúril (Aragorn), Iron Hills (Dáin), Unleash the Orcs (Gothmog), Captain of the Tower (Shagrat) |
+| 0.4 s | strike | Loyal (Sam), Barrow-blade (Merry), Shield bash (Beregond), Doorward (Háma), Warg bite (Sharku), Slip away (Frodo), Horn of the Hornburg (Gamling), Lord of Moria (Balin), Riddles in the Dark (Bilbo), My precious (Gollum), And my axe! (Gimli), Horn of Gondor (Boromir), Spear thrust (Éomer), Shieldmaiden (Éowyn), Bred for war (Uglúk), Andúril (Aragorn), Iron Hills (Dáin), Unleash the Orcs (Gothmog), Captain of the Tower (Shagrat), Cleaving blow (Glóin), Bullroarer (Bandobras) |
 | 0.4 s | projectile | Stone toss (Pippin), Volley (Gorbag), Lórien volley (Haldir), Ranger's shot (Faramir), Piercing arrow (Lurtz), Flurry (Legolas) |
 | 0.5 s | pull | Troll's grip (Olog-hai) |
-| 0.5 s | strike | Healer of Rivendell (Elrond), Sweep (Sauron), Wormtongue (Gríma), The Herald's tokens (Mouth of Sauron) |
-| 0.5 s | projectile | Black Breath (Ringwraith) |
+| 0.5 s | strike | Healer of Rivendell (Elrond), Sweep (Sauron), Wormtongue (Gríma), The Herald's tokens (Mouth of Sauron), Evenstar (Arwen) |
+| 0.5 s | projectile | Black Breath (Ringwraith), Blue fire (Alatar) |
 | 0.5 s | lob | Flock (Radagast), Fire of Orthanc (Saruman), Hoom, hom! (Treebeard) |
 | 0.6 s | strike | You shall not pass (Gandalf), Light of the Eldar (Galadriel) |
 
@@ -337,8 +330,7 @@ Every ability winds up before it goes off, and some then travel (section 7, Mana
 - **Swap:** at the cast Sam claims the hex the ally stands on and holds his own for it; at the release he moves to the ally's hex and the ally to his, both at 6 hexes a second, and the heal lands then.
 - **Pull:** at the cast the Olog-hai claims the hex next to him that the enemy will be dragged to; at the release it slides there at 6 hexes a second, and the rest of the ability lands as it arrives. He holds on until then, so a stun on him after the release doesn't stop the smash, and his death does.
 - **Several hits** (Volley, Flurry, My precious) come 0.1 s apart: one arrow after another, each flying on its own, or one stab after another. The caster keeps at it until the last has gone *(placeholder)*.
-- Shields, heals and buffs on the caster and its allies always land as the wind-up ends.
-- **With roster slice C**, the table gains Cleaving blow (Glóin) and Bullroarer (Bandobras) among the 0.4 s strikes, Evenstar (Arwen) among the 0.5 s strikes, as a spell, and Blue fire (Alatar) among the 0.5 s projectiles. Evenstar's Grace lands on its ally as the wind-up ends, as a heal does.
+- Shields, heals, buffs and Grace on the caster and its allies always land as the wind-up ends.
 
 ### Stat templates
 
@@ -485,7 +477,7 @@ All numbers are *(placeholder)*.
 ### Healing
 
 - Healing can't raise a unit's Health above its max Health; any excess is lost.
-- **With roster slice C: Grace** (Arwen's Evenstar, section 5). Damage that would bring a unit with Grace to 0 Health or below takes it only to 1 Health, after any shield has absorbed its part; the unit is **saved**, its Grace ends, and it heals the Grace's heal. Everything that goes by the damage taken, the mana it gives, Glamdring and Gollum's healing, goes by the damage the unit actually took. A save isn't a death, so it gives no kill and no tide of battle stack. The Grace's heal is a heal like any other: overtime cuts it, and it stops at max Health. On the One Ring's bearer at Grip, whose allies' heals don't reach it, Grace still saves the bearer at 1 Health, but its heal does nothing unless the bearer gave itself the Grace (section 12, item 6).
+- **Grace** (Arwen's Evenstar, section 5). Damage that would bring a unit with Grace to 0 Health or below takes it only to 1 Health, after any shield has absorbed its part; the unit is **saved**, its Grace ends, and it heals the Grace's heal. Everything that goes by the damage taken, the mana it gives, Glamdring and Gollum's healing, goes by the damage the unit actually took. A save isn't a death, so it gives no kill and no tide of battle stack. The Grace's heal is a heal like any other: overtime cuts it, and it stops at max Health. On the One Ring's bearer at Grip, whose allies' heals don't reach it, Grace still saves the bearer at 1 Health, but its heal does nothing unless the bearer gave itself the Grace (section 12, item 6).
 
 ### Critical strikes and dodge
 
@@ -514,7 +506,7 @@ All numbers are *(placeholder)*.
 - Untargetable units can't be hit by enemy abilities either. The One Ring's bearer is the exception: the Nazgûl hunting it and the Eye's Nazgûl see through its invisibility (section 9).
 - Abilities are built from shared building blocks. Most abilities are data combining these; the few that don't fit get custom code.
   - **Shapes:** single target, area, line, cone, bounce
-  - **Effects:** damage (including multi-hit), stun, slow, shield, heal, buff (for a time, or for the rest of the fight), debuff (lower Armor / Magic Resist), untargetable, dash, summon, knockback, swap, throw, pull, taunt, silence, execute, mana drain and Despair; with roster slice C, Grace (Healing above)
+  - **Effects:** damage (including multi-hit), stun, slow, shield, heal, buff (for a time, or for the rest of the fight), debuff (lower Armor / Magic Resist), untargetable, dash, summon, knockback, swap, throw, pull, taunt, silence, execute, mana drain, Despair and Grace (Healing above)
   - **Passives:** always-on effects such as the Witch-king's damage reduction
 
 ### Control effects
@@ -533,7 +525,7 @@ A **control effect** takes a unit's choices from it for a while: a stun, a silen
 - **How displaced units move:** at 6 hexes a second, a thrown one in the lob's 0.75 s. A pull's smash, and whatever else the ability does to the pulled unit, lands as it arrives. Each takes its new hex as it sets off, can't act until it arrives, and keeps its target and its mana.
   - **Large** units are never displaced (section 4); the rest of the ability still lands as usual.
   - *Not a stun:* a unit displaced in its wind-up still casts at its release, aimed as it was: its targets and areas stay where they were chosen, and a dash or charge sets off from where it now stands to the hex it chose.
-- **Execute:** once an ability's damage has landed, an enemy it leaves alive below a share of its max Health (15% for Grishnákh) dies at once, past any shield, and the kill is the caster's. It isn't damage and it isn't a control effect: stout hearts don't stop it, and Large units are executed like any other. **With roster slice C,** it goes through Grace too, as it goes past shields: a unit with Grace is executed like any other, and its Grace is left unspent (Healing above).
+- **Execute:** once an ability's damage has landed, an enemy it leaves alive below a share of its max Health (15% for Grishnákh) dies at once, past any shield, and the kill is the caster's. It isn't damage and it isn't a control effect: stout hearts don't stop it, and Large units are executed like any other. It goes through Grace too, as it goes past shields: a unit with Grace is executed like any other, and its Grace is left unspent (Healing above).
 - **Overtime** shortens stuns and slows, not silences or taunts (Board and timing above).
 
 ### Targeting
@@ -629,9 +621,7 @@ Copies of each unit in the shared pool:
 
 A 3★ needs 9 copies, so a 3★ 5-cost takes every copy in the game.
 
-With 7 to 9 units per cost tier (TFT has about 13), a specific unit appears in the shop about 1.4 to 1.9 times as often as in TFT, making 3★ units easier and contested units more common. This is accepted for the first version; the fix is a larger roster (see section 13).
-
-**With roster slice C,** with 8 to 9 units per cost tier, a specific unit appears about 1.4 to 1.6 times as often as in TFT. With the copies per cost unchanged, the pool grows from 617 copies to 693.
+The pool holds 693 copies. With 8 to 9 units per cost tier (TFT has about 13), a specific unit appears in the shop about 1.4 to 1.6 times as often as in TFT, making 3★ units easier and contested units more common. This is accepted for the first version; the fix is a larger roster (see section 13).
 
 ---
 
@@ -770,7 +760,7 @@ One per lobby. Its power grows the longer it is worn, but so do its drawbacks. A
   - *Stolen:* if an opponent's Gollum survives a fight against the holder, he takes the Ring, Corruption kept. Ghost fights don't count, since the ghost's owner isn't there.
   - *Consumed:* at 10 Corruption the bearer is lost (its items go back to the player), and the Ring returns to the next Council with no Corruption.
   - If the holder is eliminated, the Ring returns to the next Council with its Corruption.
-- **With roster slice C:** Bandobras is a Hobbit, so he gains Corruption every other round and can carry the Ring to Mount Doom, as the other Hobbits can. Arwen's Grace on the bearer at Grip saves it without healing it (section 7, Healing).
+- **Grace at Grip:** Arwen's Grace on the bearer at Grip saves it without healing it, unless the bearer gave itself the Grace (section 7, Healing; section 12, item 6).
 
 ### Rings of Power
 
@@ -793,7 +783,6 @@ An item family with the One Ring at the top. All numbers are *(placeholder)*.
 
 <!-- /data:rings-of-power -->
 
-- **With roster slice C,** the kin gain units: Arwen (an Elf) and Alatar (an Istari) for the Three, and Glóin (a Dwarf) for the Seven.
 - **The One and the rest:** when the One Ring is destroyed in Mount Doom, the Three fade and the Nine are undone. Every one of them leaves the game, from units and players alike, and no Council offers them again. The Seven are untouched. Destroying the Ring is a blow to everyone who wears the Three or the Nine, the destroyer included.
 
 ### PvE rounds
@@ -925,7 +914,7 @@ These are deliberately left out of the base game and will be revisited once it i
 
 ### Larger roster
 
-Grow from 40 units to about 45–50 (9–10 per cost tier) so that specific units appear in the shop about as often as in TFT. Under way in [`roster-plan.md`](roster-plan.md), which grows the roster to 45 units and 18 traits in slices; this document describes only what each slice has brought.
+Grow from 44 units to about 45–50 (9–10 per cost tier) so that specific units appear in the shop about as often as in TFT. Under way in [`roster-plan.md`](roster-plan.md), which grows the roster to 45 units and 18 traits in slices; this document describes only what each slice has brought.
 
 ### Bonds
 

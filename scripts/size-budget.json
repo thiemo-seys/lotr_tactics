@@ -12,7 +12,7 @@
   "packages/client/src/style.css": 9308,
   "packages/client/src/tips.ts": 631,
   "packages/sim/src/bots/bot.ts": 519,
-  "packages/sim/src/combat/combat.ts": 1272,
+  "packages/sim/src/combat/combat.ts": 1267,
   "packages/sim/src/game/game.ts": 566,
   "packages/sim/src/game/player.ts": 695
 }

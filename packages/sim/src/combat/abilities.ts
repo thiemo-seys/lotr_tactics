@@ -12,6 +12,7 @@ import {
   distance,
   hexEquals,
   isOnBoard,
+  knockbackPath,
   line,
   neighbours,
   perspective,
@@ -286,6 +287,20 @@ export function pullHex(team: Team, caster: Hex, unit: Hex, isFree: (hex: Hex) =
     if (best === null || (distance(hex, unit) - distance(best, unit) || compareHexes(team, hex, best)) < 0) best = hex;
   }
   return best;
+}
+
+/**
+ * The hexes a knockback of up to `hexes` moves a unit on `unit` through, away from `origin` in the
+ * caster's perspective (section 10.4, Knockback): the knockback's path, stopping before a hex that is
+ * off the board or not free. Empty with no room.
+ */
+export function knockbackRoom(team: Team, origin: Hex, unit: Hex, hexes: number, isFree: (hex: Hex) => boolean): Hex[] {
+  const path: Hex[] = [];
+  for (const hex of knockbackPath(team, origin, unit, hexes)) {
+    if (!isOnBoard(hex) || !isFree(hex)) break;
+    path.push(hex);
+  }
+  return path;
 }
 
 /** Where `dashThroughLine` ends: the farthest free hex on the line, or null. */

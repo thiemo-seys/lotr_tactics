@@ -125,7 +125,7 @@ describe('the pull', () => {
     const { p, fx } = fight('rohirrim', 8, { A: 4, B: 0 });
     stepTo(p, fx, 193);
     expect(p.combat.events.filter((e) => e.type === 'displace' && e.kind === 'pull')).toEqual([]);
-    expect(p.combat.events).toContainEqual({ type: 'damage', tick: 193, source: 1, target: 14, amount: 330, absorbed: 0, damageType: 'physical', crit: false, kind: 'ability' });
+    expect(p.combat.events).toContainEqual({ type: 'damage', tick: 193, source: 1, target: 14, amount: 330, absorbed: 0, damageType: 'physical', crit: false, kind: 'ability', savedBy: null });
     const chain = fx.tethers.pulls.find((l) => l.source === 1 && l.target === 14)!;
     const { reach, snap } = TETHER_LOOKS.pull;
     expect(chain).toMatchObject({ start: 193, snap: true });

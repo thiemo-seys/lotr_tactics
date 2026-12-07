@@ -46,4 +46,9 @@ export const ABILITY_LEVELS: Readonly<Record<UnitId, number>> = {
   shagrat: 109,
   'olog-hai': 70,
   'mouth-of-sauron': 87,
+  // Roster slice C's stand-ins: the level of the take each borrows (ability-sounds.ts).
+  gloin: 110,
+  bandobras: 129,
+  arwen: 73,
+  alatar: 129,
 };

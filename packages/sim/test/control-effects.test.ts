@@ -163,7 +163,7 @@ describe('silence (sim-spec 10.1 and 12.1)', () => {
     expect(castsOf(events)).toMatchObject([{ tick: 1, unit: wraith.id, ability: 'Black Breath', releaseTick: 16, readyTick: 19 }]);
     const tick21 = events.filter((e) => e.tick === 21 && (e.type === 'damage' || e.type === 'status'));
     expect(tick21).toEqual([
-      { type: 'damage', tick: 21, source: wraith.id, target: gimli.id, amount: 214, absorbed: 0, damageType: 'magic', crit: false, kind: 'ability' },
+      { type: 'damage', tick: 21, source: wraith.id, target: gimli.id, amount: 214, absorbed: 0, damageType: 'magic', crit: false, kind: 'ability', savedBy: null },
       { type: 'status', tick: 21, source: wraith.id, target: gimli.id, status: 'silence', stat: null, value: null, expiresTick: 111, trait: null },
     ]);
   });

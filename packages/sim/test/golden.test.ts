@@ -78,12 +78,14 @@ const CRESTS = GIFT_IDS.flatMap((id) => {
  * the stacks the game raises), so the crest raises its level or makes it active, along the front
  * row, for Gondor, then two units without the trait behind the first two, in their files (sim-spec
  * 5, File), for Captain. The holders are the last in the roster's order, so that a lone Istari
- * (Gandalf) lives to cast.
+ * lives to cast. Captain's leave out Large units: with Sauron among Shagrat and Glóin, no team A
+ * unit deals damage from a living Captain's file, so the crest would change nothing; with Gothmog
+ * in his place, the Captains stand in each other's files.
  */
 function crestBoard(trait: TraitId): PlacedUnit[] {
   const { breakpoints } = TRAITS[trait];
   const breakpoint = breakpoints[trait === 'isengard' ? 0 : Math.min(1, breakpoints.length - 1)]!;
-  const withTrait = UNIT_IDS.filter((id) => hasTrait(UNITS[id], trait));
+  const withTrait = UNIT_IDS.filter((id) => hasTrait(UNITS[id], trait) && (trait !== 'captain' || UNITS[id].large !== true));
   const holders = withTrait.slice(withTrait.length - (breakpoint - 1));
   const others = UNIT_IDS.filter((id) => !hasTrait(UNITS[id], trait)).slice(0, 2);
   return [...holders.map((id, col) => placed(id, col, 3)), ...others.map((id, col) => placed(id, col, 2))];
@@ -143,14 +145,14 @@ describe('golden hashes', () => {
     };
     expect(hashes).toMatchInlineSnapshot(`
       {
-        "crests": "989f3a7",
-        "gifts": "f060b1ac",
-        "itemsAgainstTraits": "aeab8b99",
-        "mirrors": "aace3529",
-        "monsters": "1c7b44a0",
-        "oneRing": "a019731f",
-        "ringsOfPower": "fb49c8c4",
-        "stackedItems": "6b1efb82",
+        "crests": "6cf71ecf",
+        "gifts": "79b44b16",
+        "itemsAgainstTraits": "6153c305",
+        "mirrors": "941993fd",
+        "monsters": "70c9b8dc",
+        "oneRing": "1f8cdb4f",
+        "ringsOfPower": "4abd4059",
+        "stackedItems": "c200445f",
       }
     `);
   });
@@ -181,9 +183,9 @@ describe('golden hashes', () => {
     });
     expect(games).toMatchInlineSnapshot(`
       [
-        "6a0ad5d8",
-        "88a1b0c4",
-        "c49bfeb1",
+        "d3d3df6c",
+        "bdf2e6be",
+        "ee2e2adf",
       ]
     `);
   });

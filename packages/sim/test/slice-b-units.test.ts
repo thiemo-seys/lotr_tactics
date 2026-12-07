@@ -82,22 +82,23 @@ describe('the roster (design 5, sim-spec 7.1)', () => {
     expect(unitOf(fight, id, 'A').base.range).toBe(range);
   });
 
-  it('counts 40 units, 8 / 8 / 7 / 9 / 8 by cost', () => {
+  // Roster slice C's four units since (slice-c-units.test.ts): Glóin, Bandobras, Arwen and Alatar.
+  it('counts 44 units, 9 / 9 / 9 / 9 / 8 by cost', () => {
     const all = Object.values(units) as Def[];
-    expect(all).toHaveLength(40);
-    expect([1, 2, 3, 4, 5].map((cost) => all.filter((u) => u.cost === cost).length)).toEqual([8, 8, 7, 9, 8]);
+    expect(all).toHaveLength(44);
+    expect([1, 2, 3, 4, 5].map((cost) => all.filter((u) => u.cost === cost).length)).toEqual([9, 9, 9, 9, 8]);
   });
 
   it.each([
     ['mordor', 6],
     ['isengard', 5],
-    ['istari', 2],
-    ['sage', 6],
+    ['istari', 3],
+    ['sage', 7],
     ['guardian', 10],
     ['archer', 7],
-    ['captain', 9],
-    ['sorcerer', 7],
-  ] as const)('has %i in %s', (trait, count) => {
+    ['captain', 10],
+    ['sorcerer', 8],
+  ] as const)('has %s with %i units', (trait, count) => {
     const all = Object.values(units) as Def[];
     expect(all.filter((u) => u.origin === trait || u.classes.includes(trait)).length).toBe(count);
   });

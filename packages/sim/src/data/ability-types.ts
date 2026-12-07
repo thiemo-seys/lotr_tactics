@@ -145,7 +145,12 @@ export type Effect =
   /** Each unit the step reaches loses this much mana, never going below 0 (sim-spec 10.3). */
   | { readonly kind: 'drainMana'; readonly amount: number }
   /** Despair: the damage the unit deals is cut by `pct` for `seconds` (sim-spec 12.1). */
-  | { readonly kind: 'despair'; readonly pct: number; readonly seconds: number };
+  | { readonly kind: 'despair'; readonly pct: number; readonly seconds: number }
+  /**
+   * Grace for `seconds`, holding a heal of `pct` percent of H worked out as the step lands: the next
+   * damage that would bring the unit to 0 Health leaves it at 1 and heals it (sim-spec 10.3, 12.1).
+   */
+  | { readonly kind: 'grace'; readonly pct: number; readonly seconds: number };
 
 export type AbilityStep =
   | { readonly select: Selector; readonly effects: readonly Effect[] }

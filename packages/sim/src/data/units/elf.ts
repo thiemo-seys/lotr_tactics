@@ -3,7 +3,7 @@
 
 import { UNIT_NAMES } from '../names.js';
 import type { UnitDef, UnitId } from '../units.js';
-import { ALL_ALLIES, TARGET, buff, damage, enemiesWithin, heal, lowestHealthPctAllies, nearestEnemies, shield, step } from './build.js';
+import { ALL_ALLIES, TARGET, buff, damage, enemiesWithin, grace, heal, lowestHealthPctAllies, lowestHealthPctAllyWithin, nearestEnemies, shield, step } from './build.js';
 
 export const ELF = {
   haldir: {
@@ -47,5 +47,14 @@ export const ELF = {
       name: UNIT_NAMES.galadriel.ability, windupSeconds: 0.6, delivery: 'strike',
       steps: [step(ALL_ALLIES, shield(50)), step(enemiesWithin(3), damage(80, 'magic'))],
     },
+  },
+  arwen: {
+    id: 'arwen',
+    name: UNIT_NAMES.arwen.name,
+    cost: 3,
+    origin: 'elf',
+    classes: ['rider', 'sage'],
+    template: 'fighter',
+    ability: { name: UNIT_NAMES.arwen.ability, windupSeconds: 0.5, delivery: 'strike', steps: [step(lowestHealthPctAllyWithin(2, true), grace(100, 5))] },
   },
 } satisfies Partial<Record<UnitId, UnitDef>>;

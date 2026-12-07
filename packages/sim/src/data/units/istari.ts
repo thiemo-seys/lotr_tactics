@@ -3,7 +3,7 @@
 
 import { UNIT_NAMES } from '../names.js';
 import type { UnitDef, UnitId } from '../units.js';
-import { TARGET, area, damage, slow, step, stun } from './build.js';
+import { TARGET, area, bounce, damage, slow, step, stun } from './build.js';
 
 export const ISTARI = {
   radagast: {
@@ -24,5 +24,14 @@ export const ISTARI = {
     classes: ['sorcerer'],
     template: 'caster',
     ability: { name: UNIT_NAMES.gandalf.ability, windupSeconds: 0.6, delivery: 'strike', steps: [step(area(2, TARGET), damage(100, 'magic'), stun(2))] },
+  },
+  alatar: {
+    id: 'alatar',
+    name: UNIT_NAMES.alatar.name,
+    cost: 3,
+    origin: 'istari',
+    classes: ['sorcerer'],
+    template: 'caster',
+    ability: { name: UNIT_NAMES.alatar.ability, windupSeconds: 0.5, delivery: 'projectile', steps: [step(bounce(4, 2), damage(60, 'magic'))] },
   },
 } satisfies Partial<Record<UnitId, UnitDef>>;

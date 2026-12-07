@@ -55,6 +55,10 @@ export const UNIT_NAMES: { readonly [K in UnitId]: { readonly name: string; read
   shagrat: { name: 'Shagrat', ability: 'Captain of the Tower' },
   'olog-hai': { name: 'Olog-hai', ability: "Troll's grip" },
   'mouth-of-sauron': { name: 'Mouth of Sauron', ability: "The Herald's tokens" },
+  gloin: { name: 'Glóin', ability: 'Cleaving blow' },
+  bandobras: { name: 'Bandobras', ability: 'Bullroarer' },
+  arwen: { name: 'Arwen', ability: 'Evenstar' },
+  alatar: { name: 'Alatar', ability: 'Blue fire' },
 };
 
 export const SUMMON_NAMES: { readonly [K in SummonId]: string } = {

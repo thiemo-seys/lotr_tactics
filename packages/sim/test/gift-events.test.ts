@@ -155,12 +155,13 @@ describe('gift events', () => {
   it('take nothing from the generator and change nothing in the fight', () => {
     // The golden hash of every fight Gift's fights (golden.test.ts) from before the Gift events
     // were added, which the fights must still give with the events and the `gift` fields taken
-    // out. A change that means to alter these fights updates it with the golden hashes, and its
-    // Golden trailer says so too.
+    // out, and the damage events' `savedBy`, which roster slice C added and which none of these
+    // fights uses. A change that means to alter these fights updates it with the golden hashes,
+    // and its Golden trailer says so too.
     const withoutGiftEvents = (events: readonly CombatEvent[]) =>
       JSON.stringify(
         events.filter((e) => e.type !== 'gift'),
-        (key, value: unknown) => (key === 'gift' ? undefined : value),
+        (key, value: unknown) => (key === 'gift' || key === 'savedBy' ? undefined : value),
       );
     const fights = FIGHT_GIFTS.flatMap((id) => [1, 2, 3].map((seed) => withGifts(input(BOARDS.traits, BOARDS.full, seed), [id])));
     const hashed = hash(fights.map((fight) => hash(withoutGiftEvents(simulateCombat(fight).events))).join(','));

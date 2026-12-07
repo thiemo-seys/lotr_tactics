@@ -109,6 +109,12 @@ export interface DamageEvent {
   readonly damageType: DamageType;
   readonly crit: boolean;
   readonly kind: 'attack' | 'ability' | 'trait' | 'item';
+  /**
+   * The unit whose Grace saved the target from this damage (section 9.1, Grace): the target was left
+   * at 1 Health, `amount` is what it actually took, and its Grace is spent. The Grace's `heal` event
+   * comes right after, unless Grip stops it. Null for every other damage.
+   */
+  readonly savedBy: number | null;
 }
 
 /** Health actually restored, never 0 (section 9.2). */
@@ -242,7 +248,10 @@ export interface StatusEvent {
   readonly status: StatusKind;
   /** The stat a buff or reduction changes; null for the other statuses. */
   readonly stat: BuffStat | null;
-  /** A slow's, Despair's or reduction's percent, or a buff's amount; null for the other statuses. */
+  /**
+   * A slow's, Despair's or reduction's percent, a buff's amount, or the heal a Grace holds, not
+   * rounded until it heals; null for the other statuses.
+   */
   readonly value: number | null;
   /** The status is gone from the start of this tick; null if it lasts the rest of the fight (trait, item, kill and fight-long ability buffs). */
   readonly expiresTick: number | null;

@@ -189,7 +189,7 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Unit selector | A selector that locks units, which the ability step reaches wherever they now stand. | `sim-spec.md` 10.3 |
 | Hex selector | A selector that locks hexes, reaching the units standing on them when the ability step lands. | `sim-spec.md` 10.3 |
 | Lock | To fix, at the cast, the units or hexes an ability step will reach. | `sim-spec.md` 10.3, 10.6 |
-| Effect | What a step does to each unit it reaches: damage, stun, slow, shield, heal, buff, reduction, untargetable, stun immunity, dash, summon, delay, taunt, silence, knockback, swap, throw, pull, execute, mana drain or Despair. | `sim-spec.md` 10.3 |
+| Effect | What a step does to each unit it reaches: damage, stun, slow, shield, heal, buff, reduction, untargetable, stun immunity, dash, summon, delay, taunt, silence, knockback, swap, throw, pull, execute, mana drain, Despair or Grace. | `sim-spec.md` 10.3 |
 | Displacement, displace | An ability moving a unit to another hex, not by the unit's own move or dash: a knockback, a swap, a throw or a pull. The unit takes its new hex as it sets off and is busy until it arrives. Large units can't be displaced. An enemy's displacement is a control effect; a swap, an ally's, isn't. Also the sim's event for it (`displace`). | `design.md` 7; `sim-spec.md` 10.6, 14 |
 | Knockback, knock back | A displacement pushing an enemy up to a number of hexes straight away from the caster, or from where its charge started, stopping before a hex that isn't free. The client's small push on every hit (`viewer-spec.md` 5) moves no unit and isn't one. | `design.md` 7; `sim-spec.md` 10.4, 10.6 |
 | Swap | A displacement in which the caster and an ally trade hexes (Sam's). | `design.md` 7; `sim-spec.md` 10.6 |
@@ -216,7 +216,7 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 
 | Term | Meaning | Defined in |
 |---|---|---|
-| Status | A state on a unit, timed except for a fight-long buff: stun, stun immunity, silence, taunt, slow, reduction, buff, untargetable or Despair. Shields follow their own rules. A displacement isn't a status. | `sim-spec.md` 12.1 |
+| Status | A state on a unit, timed except for a fight-long buff: stun, stun immunity, silence, taunt, slow, reduction, buff, untargetable, Despair or Grace. Shields follow their own rules. A displacement isn't a status. | `sim-spec.md` 12.1 |
 | Control effect | A stun, a silence, a taunt or an enemy's displacement (a knockback, a throw or a pull): what a Hobbit's stout heart shrugs off. Only a stun interrupts. Despair and a mana drain aren't control effects. | `design.md` 7; `sim-spec.md` 12.1, 12.3 |
 | Despair | A status that cuts all the damage a unit deals by a percent, subtracted from its damage amps; only the strongest applies (the Mouth of Sauron's). Not a control effect. | `design.md` 7; `sim-spec.md` 9.1, 12.1 |
 | Silence | Can't start a cast; mana still fills, and the unit attacks and moves. It doesn't stop a cast already winding up. | `design.md` 7; `sim-spec.md` 12.1 |
@@ -234,11 +234,6 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Invisible | The One Ring's untargetability on its bearer at the start of a fight. The Eye's Nazgûl and the Nazgûl hunting the bearer see through it. | `design.md` 9; `sim-spec.md` 12.3, 12.6 |
 | Expiry | The tick a status or shield is removed: at the start of that tick. | `sim-spec.md` 12.1 |
 | Continuous effect | An effect on units within a radius of a living source, updated every tick: the Phial of Galadriel and Narya. Called *auras* in code (`combat/modifiers.ts`). The Nazgûl slow, the Nazgûl trait's old effect, is gone. | `sim-spec.md` 12.4, 12.7 |
-
-**With roster slice C** (`roster-plan.md`, slice C; designed, not built), these terms join the table, and *status* (above) and *effect* (section 6) gain Grace:
-
-| Term | Meaning | Defined in |
-|---|---|---|
 | Grace | A status holding a heal (Arwen's Evenstar's): the next damage that would bring the unit to 0 Health or below leaves it at 1 Health instead, and the Grace ends and heals it. Only damage spends it, so an execute goes through it. Not a shield, a heal or a control effect. Also the effect that gives it (`grace`). | `design.md` 5, 7; `sim-spec.md` 9.1, 10.3, 12.1 |
 | Save, saved (Grace) | A Grace taking effect: the unit is left at 1 Health and healed, with no death and no kill. The `damage` event that would have killed it names the Grace's source in `savedBy`. Elsewhere *save* keeps its everyday sense (saved gold, a saved setting). | `design.md` 7; `sim-spec.md` 9.1, 14 |
 
@@ -396,4 +391,4 @@ Each of these words has more than one meaning, so the docs always say it as the 
 | **record** | A **match record** plays a match again (`server-spec.md` 13); in `server-spec.md` section 13, *record* alone means one. A Gift's **record** is what it has given so far (`game-spec.md` 9.10), its **Gift record** where that isn't clear. A **round record** is what the server sends of a round's fights (`RoundRecord`). |
 | **fight, combat** | **Fight** in prose. *Combat* only in code names and the phrase *combat start*. |
 
-These stay as they are, since the context always tells them apart: **copy** (a unit a player owns at any star level, or a unit's worth of the pool, so a 2★ unit is 3 copies), **lock** (the shop lock, or an ability step fixing what it will reach at the cast), **roll** (a shop roll, or a roll against a chance), **draw** (a fight's outcome, or a random draw), **swap** (Sam's swap in a fight, or two units swapping places on a player's bench and board), **Health** and **HP** (a unit's and a player's), **invisible** (only the One Ring's untargetability) and **untargetable** (everything else), and, with roster slice C, **save** (a Grace saving a unit, or gold or a setting kept).
+These stay as they are, since the context always tells them apart: **copy** (a unit a player owns at any star level, or a unit's worth of the pool, so a 2★ unit is 3 copies), **lock** (the shop lock, or an ability step fixing what it will reach at the cast), **roll** (a shop roll, or a roll against a chance), **draw** (a fight's outcome, or a random draw), **swap** (Sam's swap in a fight, or two units swapping places on a player's bench and board), **Health** and **HP** (a unit's and a player's), **invisible** (only the One Ring's untargetability) and **untargetable** (everything else), and **save** (a Grace saving a unit, or gold or a setting kept).

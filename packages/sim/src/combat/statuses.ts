@@ -1,6 +1,6 @@
 // The statuses on one unit (docs/sim-spec.md section 12.1): stuns, stun immunity, untargetable,
-// silences, slows, Armor and Magic Resist reductions, buffs, Despair and shields. A taunt names its taunter,
-// so the fight keeps it on the unit (combat.ts).
+// silences, slows, Armor and Magic Resist reductions, buffs, Despair, Grace and shields. A taunt names its
+// taunter, so the fight keeps it on the unit (combat.ts). Grace's save is in grace.ts.
 //
 // Times are ticks. A status is active until the start of its `expiresTick`, when step 1 of the
 // tick removes it (section 6.4).
@@ -13,7 +13,14 @@ export type TimedStatus = 'stun' | 'stunImmune' | 'untargetable' | 'silence';
 
 export type ReducibleStat = 'armor' | 'magicResist';
 
-export type StatusKind = TimedStatus | 'taunt' | 'slow' | 'reduce' | 'buff' | 'despair';
+export type StatusKind = TimedStatus | 'taunt' | 'slow' | 'reduce' | 'buff' | 'despair' | 'grace';
+
+/** A Grace on a unit (section 12.1): the unit that gave it, the heal it holds, not yet rounded, and its expiry. */
+export interface Grace {
+  readonly source: number;
+  readonly heal: number;
+  readonly expiresTick: number;
+}
 
 /** The read-only view of a unit's statuses, for the renderer. */
 export interface StatusState {
@@ -22,6 +29,8 @@ export interface StatusState {
   readonly shield: number;
   /** The strongest Despair on the unit, the percent it cuts the damage it deals by; 0 without one (section 9.1). */
   despairPct(): number;
+  /** The unit's Grace, until a save spends it or it expires; null without one (section 12.1). */
+  grace(): Grace | null;
 }
 
 interface Expiring {
@@ -55,6 +64,7 @@ export class Statuses implements StatusState {
   private readonly reductions: Reduction[] = [];
   private readonly buffs: Buff[] = [];
   private readonly despairs: Slow[] = [];
+  private current: Grace | null = null;
   /** Earliest-expiring first, then oldest first: the order they absorb damage in. */
   private readonly shields: Shield[] = [];
   /** No status expires before this tick, so `expire` can skip the work until then. */
@@ -113,6 +123,21 @@ export class Statuses implements StatusState {
     return strongest(this.despairs);
   }
 
+  grace(): Grace | null {
+    return this.current;
+  }
+
+  /** A new Grace replaces the one in place, whatever their sizes (section 12.1). */
+  setGrace(grace: Grace): void {
+    this.current = grace;
+    this.expiresAt(grace.expiresTick);
+  }
+
+  /** A save spends the Grace (section 9.1). */
+  spendGrace(): void {
+    this.current = null;
+  }
+
   addShield(amount: number, expiresTick: number): void {
     // After every shield that expires no later, so shields expiring together keep creation order.
     const later = this.shields.findIndex((s) => s.expiresTick > expiresTick);
@@ -144,8 +169,10 @@ export class Statuses implements StatusState {
     const reductions = removeExpired(this.reductions, tick);
     const buffs = removeExpired(this.buffs, tick);
     removeExpired(this.despairs, tick);
+    if (this.current !== null && this.current.expiresTick <= tick) this.current = null;
     this.nextExpiry = Infinity;
     for (const status of TIMED_STATUSES) if (this.timers[status] !== 0) this.expiresAt(this.timers[status]);
+    if (this.current !== null) this.expiresAt(this.current.expiresTick);
     for (const list of [this.shields, this.slows, this.reductions, this.buffs, this.despairs]) {
       for (const entry of list) this.expiresAt(entry.expiresTick);
     }

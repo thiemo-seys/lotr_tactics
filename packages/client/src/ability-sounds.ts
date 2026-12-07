@@ -256,10 +256,17 @@ const TAKES = {
     cast: [T('sawtooth', 73, null, 0, 0.1, 0.5, 5, 400), ...[0.1, 0.22, 0.34].map((t, i) => T('sawtooth', 330 - i * 30, 290 - i * 30, t, 0.01, 0.1, 5, 1100))],
     impact: () => [T('sine', 90, 40, 0, 0.003, 0.4, 28), N(500, null, 0.7, 0, 0.002, 0.15, 16), T('sawtooth', note('D3'), note('A2'), 0.05, 0.1, 1, 7, 600), T('sawtooth', note('Ab2'), note('Eb2'), 0.05, 0.1, 1, 6, 600)],
   },
-} satisfies Record<UnitId, AbilitySound>;
+} satisfies Partial<Record<UnitId, AbilitySound>>;
 
 /**
  * Every unit's ability sound: the take chosen for it in the study, or for a unit with none chosen
- * yet, its first take there (test/pending.ts, abilitySound).
+ * yet, its first take there (test/pending.ts, abilitySound). Roster slice C's units have no take in
+ * the study yet, so each borrows the take of the nearest ability.
  */
-export const ABILITY_SOUNDS: Readonly<Record<UnitId, AbilitySound>> = TAKES;
+export const ABILITY_SOUNDS: Readonly<Record<UnitId, AbilitySound>> = {
+  ...TAKES,
+  gloin: TAKES.gimli,
+  bandobras: TAKES.beregond,
+  arwen: TAKES.elrond,
+  alatar: TAKES.radagast,
+};
