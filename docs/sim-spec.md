@@ -14,7 +14,7 @@ Implementation spec for the `sim` package's combat simulation. It turns the rule
 
 - Simulating one fight between two boards, from placement to result.
 - Hex board, movement, targeting, basic attacks, crit and dodge, damage, mana, abilities, statuses.
-- All 18 traits and all 44 unit abilities, with the Grace status (section 12.1).
+- All 18 traits and all 45 unit abilities, with the Grace, poison and Wounded statuses (section 12.1).
 - The six item components and all 21 combined items (section 12.4).
 - The Gifts of Lothlórien that act in the fight (section 12.5).
 - The One Ring's bearer and the Eye's Nazgûl (section 12.6).
@@ -22,7 +22,6 @@ Implementation spec for the `sim` package's combat simulation. It turns the rule
 - Star levels.
 - Determinism and a per-tick event log for rendering.
 - Headless tests.
-- **With roster slice D** (`roster-plan.md`, slice D), to be folded in as it is built: all 45 unit abilities, Shelob's the 45th, with the poison and Wounded statuses (section 12.1).
 
 **Out of scope (later milestones)**
 
@@ -85,14 +84,9 @@ These are not in `design.md` yet. They were chosen to remove ambiguity and can b
 | Grace at Grip | Grace takes hold on the One Ring's bearer at Grip and saves it, but its heal does nothing and emits no event unless the bearer is the Grace's source (`design.md` section 12, item 6) |
 | Grace's `status` event | `stat` and `trait` null; `value` the heal as the Grace holds it, not rounded, since it is rounded only as it heals (sections 4 and 9.2) |
 | Event order at a save | The `damage` event with `savedBy`, the Grace's `heal`, then, with no events, the defender's mana; then Orcrist and Herugrim's check, the source's Glamdring and the rest of the step (section 9.1) |
-
-**With roster slice D** (`roster-plan.md`, slice D), these join the table as it is built:
-
-| Topic | Default |
-|---|---|
 | Poison's ticks | A poison landing on tick `t` for `s` seconds queues `s` damage entries, due on `t + 30k` for `k` from 1 to `s`; its `poison` status and the Wounded it brings expire on `t + 30s`, at the start of that tick, before the last entry resolves in the queue (sections 6.4 and 10.6) |
-| Poison's value | Worked out as the effect lands, as a `damage` hit's raw value would be then (section 10.2), and held; each entry runs the damage pipeline on its own tick with the source's amps and Despair then, or as they were at its death (section 9.1) |
-| A poison after its source | Its entries resolve whether the source lives, has died or was stunned, as a projectile in flight does; only the target's death drops them. A kill is the source's as for any damage it deals, a dead source's too, as for a projectile in flight (section 9); Glamdring and Andúril act only for a living source (sections 9.1 and 12.4) |
+| Poison's value | Worked out as the effect lands, as a `damage` hit's raw value would be then (section 10.2), and held; each entry runs the damage pipeline on its own tick with the source's amps and Despair then, or as they were at its death: a dead unit's statuses no longer expire, so a Despair on the source when it died still cuts every later entry, even past that Despair's own expiry, as for a projectile in flight (section 9.1) |
+| A poison after its source | Its entries resolve whether the source lives, has died or was stunned, as a projectile in flight does; only the target's death drops them. A kill is the source's as for any damage it deals, a dead source's too, as for a projectile in flight (section 9), with the on-death hooks in their order: the `death`, the tide of battle, Andúril, then the next prey; Glamdring and Andúril act only for a living source (sections 9.1 and 12.4) |
 | A poison on an untargetable unit | Its entries still resolve: the poison is already in the unit, so untargetability, which keeps abilities from reaching a unit, doesn't stop it (section 12.1) |
 | Several poisons | Each runs its own entries and has its own `poison` status; they add up (section 12.1) |
 | Poison and the generator | A poison's damage never crits, Sting or not, and can't be dodged, so it draws nothing (section 9.1) |
@@ -174,6 +168,8 @@ A new trait, item, Gift or ring effect, or a change to one that would add more t
 | Ability damage | `abilityDamage` | Sting |
 | Any damage | `dealDamage`, with `damageAmpPct` and `damageReductionPct` from `modifiers.ts`, `save` from `grace.ts`, then `checkLowHealth` | the amps from traits, Gifts and rings; Grace; Glamdring; Orcrist and Herugrim |
 | A status taking hold | `applyStatus` | Stout hearts (`shrugsOff`), interrupts |
+| A heal | `heal`, for every heal of section 9.2 | overtime's cut, then Wounded's (`statuses.ts`) |
+| The queue | `resolve`, for an entry of kind `poison` | the poison's damage (`combat/poison.ts`) |
 | A death | `kill` | the tide of battle, Andúril, an ability step's kill buff, the next prey |
 | Targeting | `targetingRules`, `targetableTo` | the hunt, the Ring's bearer |
 
@@ -185,22 +181,14 @@ Roster slice B's rules are in their own modules and hook in at these points:
 - **The pull, the mana drain, `highestManaEnemy` and the fight-long buff** as building blocks: the selector and the hex a pull drags its unit to (`pullHex`) in `abilities.ts`, the pull's claim in `combat/cast.ts` beside the throw's, and its setting off as the throw's lift entry, with `how: 'pull'` (section 10.6, Pulls). A pull asks `shrugsOff` before it moves its unit, as a knockback and a throw do, and moves it through `displace`, with kind `pull`. The drain and the fight-long buff are effects in `applyEffects`.
 - **Mordor** is the Orc trait renamed, with its grunts' origin; the grunts' rules stay where they are.
 
-Roster slice C's Grace goes the same way:
+Roster slice C's Grace and roster slice D's poison and Wounded go the same way:
 
 - **Grace** in `statuses.ts`, as a status holding its heal (`StatusState.grace()`), and its save in a module of its own, `combat/grace.ts`, at "Any damage": `dealDamage` asks it (`save`), once the shields have absorbed their part and before the death check, how much Health the damage may take and what heals after, and applies the heal with `heal` (section 9.1, Grace). The `grace` effect is in `applyEffects`, as the drain is, with `giveGrace` working out its heal and its event.
 - The four units are data alone (`data/units/` by origin), built from blocks that exist: true damage, `knockback`, `bounce` and `lowestHealthPctAllyWithin` with `self`.
-
-**With roster slice D,** to be folded in as it is built, its poison and Wounded go the same way:
-
-- **The poison** in a module of its own, `combat/poison.ts`: the `poison` effect is in `applyEffects`, as the drain and Grace are, and `poison.ts` works out its value and its entries; each is a `QueueEntry` of kind `poison`, resolved in `resolve`, that deals its damage with `dealDamage`, kind `ability`, `poison` set and no crit roll (sections 9.1 and 10.6).
-- **Wounded** in `statuses.ts`, as a status (`StatusState.wounded()`), and its cut in `heal`, at "A heal" below, next to overtime's: a line or two in `combat.ts`.
-- `combat.ts` is at its budget in `scripts/size-budget.json`, so the lines the slice adds to it (the `poison` effect in `applyEffects`, the `poison` entry in `resolve`, Wounded's cut in `heal`) are paid for in the same change by moving others out of it, as roster slice C's build did, so its budget isn't raised.
+- **The poison** in a module of its own, `combat/poison.ts`: the `poison` effect is in `applyEffects`, as Grace is, and `poison` works out its value, puts its `poison` and `wounded` statuses on the unit and returns their events and its entries; each is a `QueueEntry` of kind `poison`, resolved in `resolve` at "The queue", that deals its damage with `dealDamage`, kind `ability`, `poison` set and no crit roll (sections 9.1 and 10.6).
+- **Wounded** in `statuses.ts`, as a status (`StatusState.wounded()`), and its cut in `heal`, at "A heal", next to overtime's.
+- The lines these add to `combat.ts` were paid for by moving others out of it, as roster slice C's build did: the mana drain to `combat/drain.ts` (`drainMana`) and the free-hex test to `movement.ts` (`freeTo`), moves that alone alter no fight. They are in the build's own change, as a change of their own would have lowered `combat.ts`'s budget below what the build needs.
 - Shelob is data alone apart from these (`data/units/mordor.ts`), `large` set.
-
-| Moment | Where `combat.ts` calls it | What it calls there |
-|---|---|---|
-| A heal (with roster slice D) | `heal`, for every heal of section 9.2 | overtime's cut, then Wounded's (`statuses.ts`) |
-| The queue (with roster slice D) | `resolve`, for an entry of kind `poison` | the poison's damage (`combat/poison.ts`) |
 
 Such a module keeps to section 4 as the rest of the sim does, and also:
 
@@ -348,8 +336,8 @@ Tick 0 takes one number from the generator to pick the first team for the leaps 
 
 First, pick the team that goes first this tick (section 6.3). Then:
 
-1. **Expire** statuses and shields whose `expiresTick` is the current tick; on each full second of overtime, recompute every living unit's stats for its Attack Speed (section 6.1); then update the Phial of Galadriel's Magic Resist reduction and Narya's Attack Speed from the units' current hexes (sections 12.4 and 12.7).
-2. **Resolve the queue:** everything due this tick, ordered by due tick, then by creation order: blows and projectiles (section 9), abilities' landings, dashes and swaps setting off and arriving, thrown units lifted, charges reaching each hex, Athelas, growing power and delayed steps (section 10.6), and flank charge damage (section 12.3).
+1. **Expire** statuses and shields whose `expiresTick` is the current tick, `poison` and `wounded` among them; on each full second of overtime, recompute every living unit's stats for its Attack Speed (section 6.1); then update the Phial of Galadriel's Magic Resist reduction and Narya's Attack Speed from the units' current hexes (sections 12.4 and 12.7).
+2. **Resolve the queue:** everything due this tick, ordered by due tick, then by creation order: blows and projectiles (section 9), abilities' landings, dashes and swaps setting off and arriving, thrown units lifted, charges reaching each hex, Athelas, growing power and delayed steps (section 10.6), flank charge damage (section 12.3), and poisons' damage (section 10.6, Poisons).
 3. **Every second**, on ticks 30, 60, 90, …: Ent, Elven Cloak and Hands of the King healing, Dragon-helm damage, and Nenya and Vilya when theirs are due (sections 12.3 to 12.5 and 12.7).
 4. **Act:** each living unit in action order. A unit that is stunned or busy (moving, winding up or recovering from a cast, dashing or recovering from a dash, or being displaced) does nothing. Otherwise:
    1. If it is a Rider whose flank charge is due (from tick 60, section 12.3): the flank charge, and nothing else this act.
@@ -359,8 +347,6 @@ First, pick the team that goes first this tick (section 6.3). Then:
    5. Else: move one hex (section 11).
 5. **End check:** after every death, check whether a team has no living units left (section 13).
 
-**With roster slice D,** to be folded in as it is built: step 2's queue also resolves poisons' damage (section 10.6, Poisons), in its place by due tick and creation order like any entry, and step 1 expires `poison` and `wounded` statuses as it does others.
-
 ---
 
 ## 7. Units and stats
@@ -369,13 +355,11 @@ First, pick the team that goes first this tick (section 6.3). Then:
 
 From `design.md` section 5. Use plain ASCII ids:
 
-`sam, merry, pippin, beregond, hama, grishnakh, sharku, gorbag, frodo, haldir, faramir, gamling, balin, lurtz, radagast, ringwraith, bilbo, gollum, gimli, boromir, eomer, eowyn, ugluk, khamul, legolas, elrond, aragorn, theoden, dain, saruman, gothmog, gandalf, galadriel, witch-king, treebeard, sauron, grima, shagrat, olog-hai, mouth-of-sauron, gloin, bandobras, arwen, alatar`
+`sam, merry, pippin, beregond, hama, grishnakh, sharku, gorbag, frodo, haldir, faramir, gamling, balin, lurtz, radagast, ringwraith, bilbo, gollum, gimli, boromir, eomer, eowyn, ugluk, khamul, legolas, elrond, aragorn, theoden, dain, saruman, gothmog, gandalf, galadriel, witch-king, treebeard, sauron, grima, shagrat, olog-hai, mouth-of-sauron, gloin, bandobras, arwen, alatar, shelob`
 
 Plus the summons `orc-grunt` and `eye-nazgul` (section 12.6).
 
-Roster slice B's four ids come after the first 36, and roster slice C's four, `gloin, bandobras, arwen, alatar`, at the end. The Orc trait of earlier versions is `mordor`; the grunt keeps its id, `orc-grunt`, and its name. Bandobras Took's display name is Bandobras, as Gríma's isn't Gríma Wormtongue, to fit the shop card. None is Large.
-
-**With roster slice D,** to be folded in as it is built: `shelob` joins the list above at its end, after `alatar`, the 45th id. Her display name is Shelob, and her ability's Sting of Shelob, the full name, so it isn't read as the Sting item (`glossary.md` section 11). She is Large: the `large` flag below names Treebeard, Sauron, the Olog-hai and Shelob.
+Roster slice B's four ids come after the first 36, then roster slice C's four, `gloin, bandobras, arwen, alatar`, and roster slice D's `shelob` at the end, the 45th. The Orc trait of earlier versions is `mordor`; the grunt keeps its id, `orc-grunt`, and its name. Bandobras Took's display name is Bandobras, as Gríma's isn't Gríma Wormtongue, to fit the shop card. Shelob's ability's display name is Sting of Shelob, in full, so it isn't read as the Sting item (`glossary.md` section 11). Of the nine, only Shelob is Large.
 
 Each definition holds:
 
@@ -383,7 +367,7 @@ Each definition holds:
 - origin and classes
 - `template`: its stat template (section 7.2), named by the unit, as `design.md` section 5's unit tables give it. The classes don't choose it.
 - `range`: optional, the unit's own Range, from 1 to 4, in place of its template's (`design.md` section 5: 3 for Pippin and Radagast, 2 for Éomer, Treebeard and Sauron; 3 for Uglúk)
-- `large` flag: Treebeard, Sauron and the Olog-hai. Large units take up one hex like every other unit. They can't be displaced (section 10.6, Displacement); no other fight rule reads it.
+- `large` flag: Treebeard, Sauron, the Olog-hai and Shelob. Large units take up one hex like every other unit. They can't be displaced (section 10.6, Displacement); no other fight rule reads it.
 - optional stat tweaks, for the per-unit ±10% from `design.md` (none are set yet)
 - ability
 
@@ -567,11 +551,11 @@ final      = Math.round(reduced × (1 − target's damage reductions)), at least
 - **After the damage**, if the fight isn't over:
   - a target that is still alive checks its Orcrist and Herugrim (section 12.4);
   - a source holding Glamdring heals (section 12.4).
-- **With roster slice D,** to be folded in as it is built, **a poison's damage** (section 10.3, `poison`):
+- **A poison's damage** (section 10.3, `poison`):
   - `raw` is the value the poison holds, worked out as it landed (section 10.6, Poisons), of the poison's damage type, kind `ability`.
   - It runs the rest of the pipeline on its own tick, as a projectile's damage does when it lands: the source's damage amps and Despair at that tick, or as a projectile whose source has died has them; overtime at that tick; the target's resists for its type, its damage reductions, its shields and its Grace.
   - It never crits, even if the source holds Sting, and can't be dodged, so it rolls nothing (section 4). The `damage` event has `poison` true (section 14).
-  - The target gains mana from it, and the after-damage checks run (Orcrist, Herugrim, and the source's Glamdring, which heals only a living source). A unit it kills is the source's kill, with the on-death hooks as for any (Andúril on a living source).
+  - The target gains mana from it, and the after-damage checks run (Orcrist, Herugrim, and the source's Glamdring, which heals only a living source). A unit it kills is the source's kill, with the on-death hooks as for any, in their order above (Andúril on a living source).
 
 ### 9.2 Healing
 
@@ -579,7 +563,7 @@ final      = Math.round(reduced × (1 − target's damage reductions)), at least
 - In overtime, the amount is cut first (section 6.1).
 - Round to a whole number when applied (section 4), then cap at max Health. Anything above max Health is lost.
 - The `heal` event's `amount` is the Health actually restored. Emit no event if that is 0.
-- **With roster slice D,** to be folded in as it is built: **Wounded** (section 12.1) cuts every heal the unit receives, of every kind above, from any source, its own included, after overtime's cut: `amount × (100 − overtime cut) × (100 − wounded) / 10000`, in whole-number percents, rounded once, then capped at max Health (`design.md` section 12, item 9). `wounded` is the unit's Wounded percent at that tick, 0 without one. A heal the One Ring's Grip stops (section 12.6) does nothing as before; one it lets through is cut. At a save, the Grace still leaves the unit at 1 Health, and its heal is cut. Wounded doesn't touch shields.
+- **Wounded** (section 12.1) cuts every heal the unit receives, of every kind above, from any source, its own included, after overtime's cut: `amount × (100 − overtime cut) × (100 − wounded) / 10000`, in whole-number percents, rounded once, then capped at max Health (`design.md` section 12, item 9). `wounded` is the unit's Wounded percent at that tick, 0 without one. A heal the One Ring's Grip stops (section 12.6) does nothing as before; one it lets through is cut. At a save, the Grace still leaves the unit at 1 Health, and its heal is cut. Wounded doesn't touch shields.
 
 ---
 
@@ -616,10 +600,10 @@ From `design.md` section 5. Each ability number in the table in section 10.5 is 
   - Cost factor = 1 + 0.25 × (cost − 1).
   - Star factor = `[1, 1.5, 2.25]` for 1★ / 2★ / 3★.
 - Ability Power is applied here only; the damage pipeline (section 9.1) does not apply it again.
-- Durations, stun lengths, buff sizes, knockback distances, execute thresholds, mana drained and Despair's percent do **not** scale with star level.
+- Durations, stun lengths, buff sizes, knockback distances, execute thresholds, mana drained, Despair's percent and Wounded's percent do **not** scale with star level. A poison's damage a second is a D value and scales as above.
 - Ability damage can't crit unless the ability says so, or the caster holds Sting (section 12.4).
 - Ability shields last 4 seconds unless stated otherwise, from when they land.
-- **With roster slice D,** to be folded in as it is built: a poison's damage a second is a D value and scales as above; its duration and Wounded's percent don't scale with star level. A poison's damage never crits, Sting or not (section 9.1).
+- A poison's damage never crits, Sting or not (section 9.1).
 
 ### 10.3 Building blocks
 
@@ -694,9 +678,6 @@ A step applies each effect in turn to every selected unit before the next effect
 - `drainMana(amount)`: each unit the step reaches loses `amount` mana, not going below 0, with a `drain` event naming the caster, the unit and the mana it lost (section 14); a unit that loses none, at 0 mana, emits nothing. It comes after the step's damage, as effects come in turn, so after the mana that damage gave the unit (section 9.1). A unit casting loses mana as any other does: its mana is already 0 from the cast, so it loses none, and an interrupt still gives it back its max mana. It isn't damage, a status or a control effect, so nothing shrugs or blocks it, and it reaches Large units and monsters alike. Gríma's 40 doesn't scale with star level (section 10.2).
 - `despair(pct, s)`: the unit falls into **Despair** for `s` seconds: the damage it deals is cut by `pct` (sections 9.1 and 12.1). It isn't a control effect, so stout hearts don't shrug it and stun immunity doesn't block it.
 - `grace(mult, s)`: the unit gains **Grace** for `s` seconds (section 12.1), holding a heal of `mult` × H, worked out as the step lands, as `heal(mult)` would be then (section 10.2: the caster's cost, star level and Ability Power), before overtime, which cuts it as it heals at the save (section 9.2), with a `status` event of `grace` whose `value` is that heal. The next damage that would bring the unit to 0 Health or below leaves it at 1 and spends the Grace, which heals it (section 9.1, Grace). It goes with an ally selector: Arwen's Evenstar, with `lowestHealthPctAllyWithin(2, self)` and `self` true, so she is one of the candidates and, everyone being at full Health, the nearest. It isn't damage, a heal, a shield or a control effect, so nothing shrugs or blocks it; it lands as a strike, at the release, as any step on an ally does (section 10.6). The execute note above holds: an execute isn't damage, so it kills a unit with Grace and leaves the Grace unspent. In data, `{ kind: 'grace', pct, seconds }`, `pct` the H multiple as a whole-number percent, as `heal`'s is (100 for 1.0 H).
-
-**With roster slice D,** to be folded into the list above as it is built:
-
 - `poison(mult, s, type, wounded)`: the unit is **poisoned** for `s` seconds (section 12.1): it takes `mult` × D damage of `type` once a second, `s` times, through the queue (section 10.6, Poisons), and is **Wounded** by `wounded`% while it lasts. As the step lands on a unit, in turn with the step's other effects:
   1. the poison's value is worked out as a `damage(mult, type)` hit's raw value would be then (section 10.2: the caster's cost, star level and Ability Power), and held, not rounded, since it is rounded only as each damage is dealt (section 4);
   2. the unit gains a `poison` status with that value, its source the caster and its `expiresTick` the landing tick plus `30 × s`, with a `status` event of `poison`;
@@ -705,7 +686,7 @@ A step applies each effect in turn to every selected unit before the next effect
 
   It isn't a control effect: stout hearts don't shrug it and stun immunity doesn't block it, and it reaches Large units, monsters and summons alike. Its damage is the ability's (kind `ability`), never crits and can't be dodged (section 9.1). Shelob's Sting of Shelob, with `target` and a stun before it, so a Hobbit that shrugs the stun is poisoned all the same. In data, `{ kind: 'poison', pct, seconds, type, woundedPct }`, `pct` the D multiple a second as a whole-number percent (40 for 0.4 D), as `damage`'s is.
 
-Each effect's numbers are on it in `data/units.ts`: `{ kind: 'taunt', seconds }`, `{ kind: 'silence', seconds }`, `{ kind: 'knockback', hexes }`, `{ kind: 'swap' }`, `{ kind: 'throw', near: { kind: 'bestClusterHex', radius } }`, `{ kind: 'execute', belowPct }`, `{ kind: 'pull' }`, `{ kind: 'drainMana', amount }`, `{ kind: 'despair', pct, seconds }`, `{ kind: 'grace', pct, seconds }` and a `buff` whose `seconds` is optional; the selectors are `{ kind: 'lowestHealthPctAllyWithin', radius, self }` and `{ kind: 'highestManaEnemy' }`, and the area's centre `{ kind: 'throwLanding' }`.
+Each effect's numbers are on it in `data/units.ts`: `{ kind: 'taunt', seconds }`, `{ kind: 'silence', seconds }`, `{ kind: 'knockback', hexes }`, `{ kind: 'swap' }`, `{ kind: 'throw', near: { kind: 'bestClusterHex', radius } }`, `{ kind: 'execute', belowPct }`, `{ kind: 'pull' }`, `{ kind: 'drainMana', amount }`, `{ kind: 'despair', pct, seconds }`, `{ kind: 'grace', pct, seconds }`, `{ kind: 'poison', pct, seconds, type, woundedPct }` and a `buff` whose `seconds` is optional; the selectors are `{ kind: 'lowestHealthPctAllyWithin', radius, self }` and `{ kind: 'highestManaEnemy' }`, and the area's centre `{ kind: 'throwLanding' }`.
 
 **Passives:** always-on rules attached to the unit (the Witch-king).
 
@@ -830,6 +811,7 @@ The same numbers as `design.md` section 5, written as selectors and effects. Win
 | **Bandobras** | 0.4 s | strike | `target`: damage 1.2 D physical; knockback 2 hexes |
 | **Arwen** | 0.5 s | strike | `lowestHealthPctAllyWithin(2)`, with self: Grace for 5s, healing 1.0 H |
 | **Alatar** | 0.5 s | projectile | `bounce(4, 2)` from target: damage 0.6 D magic each |
+| **Shelob** | 0.5 s | strike | `target`: stun 1.5s; poison 0.4 D true a second for 4s, Wounded 50% |
 
 <!-- /data:ability-parameters -->
 
@@ -840,7 +822,7 @@ The same numbers as `design.md` section 5, written as selectors and effects. Win
 - **Bandobras's** knockback is measured from his hex as the step lands (section 10.4, Knockback), so his target, next to him, is pushed straight away from him; a unit with no room stays and the damage has landed either way.
 - **Alatar's** bounce flies as Pippin's does (section 10.6, Deliveries): one projectile hopping along the chain locked at the cast, each hop's landing from the distances added up.
 - **Arwen's** step is a single ally's, locked at the cast and reached at the release wherever it stands, alive (section 10.6, When a step lands); an ally that has died by then is missed, and nothing else gains Grace.
-- **With roster slice D,** to be folded into the table as it is built, Shelob's row after Alatar's: **Shelob** | 0.5 s | strike | `target`: stun 1.5s; poison 0.4 D true a second for 4s, Wounded 50%. Her step is a single unit's, locked at the cast: the stun and the poison land on it at the release, the stun first. A target missed at the release, dead or untargetable, is neither stunned nor poisoned. She is Large, so she can't herself be displaced in her wind-up.
+- **Shelob's** step is a single unit's, locked at the cast: the stun and the poison land on it at the release, the stun first. A target missed at the release, dead or untargetable, is neither stunned nor poisoned. She is Large, so she can't herself be displaced in her wind-up.
 
 ### 10.6 Wind-up and delivery
 
@@ -962,7 +944,7 @@ A test checks these tick counts, since they are what `Math.round` gives on the d
 
 **Example:** the Olog-hai casts Troll's grip on tick 400, with Legolas 3 hexes away the farthest enemy within 3. The free hex next to him nearest Legolas is 2 hexes from Legolas, so it is claimed, `d` = 2, and the smash is due on 415 + 10 = 425. On 415 Legolas sets off and his hex becomes the claimed one; he arrives on 425, and the smash lands. The Olog-hai is ready on 428. Had Legolas been Pippin with a shrug left, Pippin would have shrugged the pull off on 415, the claim would have lapsed, and the smash would still have landed on him where he stood, on 425.
 
-**With roster slice D,** to be folded in as it is built, **Poisons** (`poison(mult, s, type, wounded)`: Shelob's Sting of Shelob):
+**Poisons** (`poison(mult, s, type, wounded)`: Shelob's Sting of Shelob):
 - **As it lands,** on tick `t` (at the release, for Shelob's strike), the poison's value is worked out and its `poison` and `wounded` statuses put on the unit (section 10.3), and `s` damage entries go into the queue, due on `t + 30`, `t + 60`, …, `t + 30s`, after the landing's other entries in creation order.
 - **Each entry** resolves in the queue on its tick (section 6.4, step 2) if the unit is alive, targetable or not, and deals the held value as a poison's damage (section 9.1). It doesn't ask whether the caster is alive, stunned or interrupted since, nor where it stands: the poison is the unit's once it has landed, as a projectile in flight is its own. A unit that has died drops its entries, which emit nothing.
 - **The last entry** is due on `t + 30s`, the tick the `poison` status expires, at the start of the tick (section 12.1), so it lands just after the status has gone; a Wounded that expires with it no longer cuts a heal later in that tick's queue.
@@ -1015,6 +997,8 @@ A test checks these tick counts, since they are what `Math.round` gives on the d
 | Armor / Magic Resist reduction | Only the strongest active reduction per stat applies. |
 | Buff | Buffs add together; each has its own duration, or, with `expiresTick` null, lasts the rest of the fight. |
 | Despair | The unit's damage amps are cut by the status's percent (section 9.1), for all the damage it deals. Only the strongest active Despair applies, as for slows; a weaker one still takes hold with its own expiry and acts once the stronger ends. Overtime doesn't shorten it, and nothing blocks or shrugs it: it isn't a control effect. It emits a `status` event with `status` `despair` and its percent as `value`. |
+| Poison | The unit takes the poison's held value (`value`) once a second until it expires, through the queue (section 10.6, Poisons), and is Wounded while it lasts. Each poison is its own, with its own value, source and `expiresTick`, so several add up. It ends at its `expiresTick` with no event, and with the unit's death, which drops its entries. Overtime doesn't shorten it, and nothing blocks or shrugs it: it isn't a control effect. Untargetability doesn't stop it. It emits a `status` event with `status` `poison`, its value and its source. `combat.state` lists it among the unit's statuses: `statuses.poisons()` gives each, oldest first, with its `source`, `value` and `expiresTick`. |
+| Wounded | Every heal the unit receives is cut by the status's percent, after overtime's cut (section 9.2). A unit has at most one: a new one takes the larger percent and the later `expiresTick`, with its own `status` event of the result, its source the unit whose poison gave or renewed it. It ends at its `expiresTick` with no event. Overtime doesn't shorten it, and nothing blocks or shrugs it: it isn't a control effect. It doesn't touch shields. It emits a `status` event with `status` `wounded` and its percent as `value`. `statuses.wounded()` gives its `source`, its percent as `pct` and its `expiresTick`, or null without one. Only a poison gives it today, but the status is its own, so a later source can give it alone. |
 | Shield | Separate instances, each with its own amount and expiry. Damage takes the earliest-expiring shield first, then the oldest (section 9.1). |
 | Grace | The unit holds a heal (`value`), worked out as the `grace` effect landed. The next damage that would bring it to 0 Health or below takes it to 1 instead, and the Grace ends and heals it (section 9.1, Grace). Only damage spends it: an execute kills the unit past it, leaving it unspent (section 10.3). A new Grace replaces the one in place, with its own heal and `expiresTick`, and its own `status` event, whatever their sizes. It ends at its `expiresTick` unspent with no event. Overtime doesn't shorten it, and nothing blocks or shrugs it: it isn't a control effect. On the One Ring's bearer at Grip it takes hold and saves, but its heal does nothing unless the bearer is its source (section 12.6). `combat.state` lists it among the unit's statuses: `statuses.grace()` gives its source, its heal and its `expiresTick`, or null without one. |
 | Untargetable | Can't be chosen as a target. Enemies currently targeting it drop it at once and choose again when they next act, and the taunts it put on them end. While it lasts, projectiles and melee blows at it are wasted, and enemy abilities that locked it miss it (sections 9 and 10.6). The One Ring's bearer is the exception: to the Eye's Nazgûl (section 12.6) and the Nazgûl hunting it (section 12.3) it stays targetable. A new one extends the current one only if it lasts longer. |
@@ -1022,18 +1006,8 @@ A test checks these tick counts, since they are what `Math.round` gives on the d
 - **Timing:** a status applied on tick `t` for `s` seconds has `expiresTick = t + Math.round(s × 30)` and is removed at the start of that tick (section 6.4, step 1). A unit stunned for 1 s on tick 10 acts again on tick 40. A status or shield from an ability is applied when the ability lands on the unit, not at the cast (section 10.6).
 - **Stats** are recomputed whenever a buff, slow, or Armor or Magic Resist reduction starts or ends (section 7.4). An attack's cooldown uses the Attack Speed at the moment it fires.
 - **Shields** are cut in overtime (section 6.1), then rounded to a whole number when applied (section 4). A shield that rounds to 0 isn't added.
-- **Overtime** shortens stuns and slows applied in it (section 6.1), not silences, taunts or Despair.
+- **Overtime** shortens stuns and slows applied in it (section 6.1), not silences, taunts, Despair, poisons or Wounded. A poison's damage rises with overtime as any damage does (section 9.1).
 - **Control effects:** stuns, silences, taunts and an enemy's displacements, knockbacks, throws and pulls (section 10.6, Displacement), are the control effects a Hobbit's stout heart shrugs off (section 12.3). A displacement isn't a status: it has no duration, and shows as a `displace` event.
-
-**With roster slice D,** to be folded in as it is built, two rows join the table, after Despair's:
-
-| Status | Rule |
-|---|---|
-| Poison | The unit takes the poison's held value (`value`) once a second until it expires, through the queue (section 10.6, Poisons), and is Wounded while it lasts. Each poison is its own, with its own value, source and `expiresTick`, so several add up. It ends at its `expiresTick` with no event, and with the unit's death. Overtime doesn't shorten it, and nothing blocks or shrugs it: it isn't a control effect. Untargetability doesn't stop it. It emits a `status` event with `status` `poison`, its value and its source. `combat.state` lists it among the unit's statuses: `statuses.poisons()` gives each with its source, value and `expiresTick`. |
-| Wounded | Every heal the unit receives is cut by the status's percent, after overtime's cut (section 9.2). A unit has at most one: a new one takes the larger percent and the later `expiresTick`, with its own `status` event of the result, its source the unit whose poison gave or renewed it. It ends at its `expiresTick` with no event. Overtime doesn't shorten it, and nothing blocks or shrugs it: it isn't a control effect. It doesn't touch shields. It emits a `status` event with `status` `wounded` and its percent as `value`. `statuses.wounded()` gives its source, percent and `expiresTick`, or null without one. |
-
-- **Overtime** shortens neither (section 6.1). A poison's damage rises with overtime as any damage does (section 9.1).
-- **Only from a poison,** today: nothing else makes a unit Wounded, but the status is its own, so a later source can give it alone.
 
 ### 12.2 Trait counting
 
@@ -1225,7 +1199,7 @@ Numbers are from `design.md` section 9, in `data/ring.ts`. A placed unit with `r
 - **Damage:** the bearer gets a damage amp of 10% per point of Corruption (section 9.1). Sam doesn't change it.
 - **Invisibility:** at tick 0 (section 6.2, step 4) the bearer becomes untargetable for 3 seconds, apart from to the Eye's Nazgûl (below) and the Nazgûl hunting it (section 12.3), who see through it. Against a team with the Nazgûl trait active, the bearer is that team's prey.
 - **Burden**, from drawback level 4: the bearer's max Health is lowered by 5% per point above 3, when it is created, after every other bonus: a flat bonus of `−round(max Health × pct / 100)`. It starts at full Health.
-- **Grip**, from drawback level 7: heals and shields from any source other than the bearer itself do nothing to it, and emit no event. Grace is neither, so another unit's Grace takes hold on the bearer and saves it at 1 Health, and only the heal that follows does nothing (`design.md` section 12, item 6). **With roster slice D,** to be folded in as it is built: a Wounded bearer at Grip has its own heals cut as any Wounded unit's are (section 9.2); heals from other units do nothing, as above.
+- **Grip**, from drawback level 7: heals and shields from any source other than the bearer itself do nothing to it, and emit no event. Grace is neither, so another unit's Grace takes hold on the bearer and saves it at 1 Health, and only the heal that follows does nothing (`design.md` section 12, item 6). A Wounded bearer at Grip has its own heals cut as any Wounded unit's are (section 9.2); heals from other units do nothing, as above.
 - **Betrayal**, at drawback level 9: for the first 3 seconds (ticks 1 to 90), the bearer neither casts nor moves, nor chooses an enemy target. When its cooldown is up and an ally (not itself) is within its Range, it attacks the nearest ally, by the section 5 tie-break, as a basic attack (section 9). Otherwise it waits.
 - **The Eye's Nazgûl:** when one team has a bearer and the other team placed at least one unit that isn't a monster, the other team gets the summon `eye-nazgul` at tick 0, step 5, after its grunts.
   - It is placed like a summon of the bearer (section 10.3), but on its own team's half: the first free hex next to the bearer on that half, in its team's neighbour order, otherwise the free hex on its half nearest the bearer. It doesn't appear if its half is full.
@@ -1350,13 +1324,13 @@ Every event has a `tick`.
 | `displace` | unit, source (the caster whose ability moved it), kind (`knockback`, `swap`, `throw` or `pull`), path (the hexes it passes, in board coordinates, from the hex it sets off from to the one it ends on: every hex for a knockback, the two ends for a swap, throw or pull), departTick (this tick: the unit's hex is the last of `path` from now), arriveTick. Emitted as it sets off (section 10.6, Displacement): a knockback's as the step lands, a swap's two at the release, the caster's first, a throw's and a pull's at the release. None for a unit that isn't moved: Large, shrugged, a knockback with no room, a pull of a unit already next to the caster, or a throw, swap or pull that didn't happen. |
 | `attack` | unit, target, ranged, hitTick (a melee blow's, 7 ticks after the attack, or a ranged attack's projectile's arrival; section 9). A blow or projectile that is wasted emits nothing more; one that lands emits its `dodge` or `damage` on `hitTick`. |
 | `dodge` | unit (defender), source |
-| `damage` | source, target, amount (the final damage, including any absorbed part; at a save, what the unit actually took), absorbed, damageType, crit, kind (`attack`, `ability`, `trait` or `item`), savedBy (the unit whose Grace saved the target from this damage, so the target was left at 1 Health and its Grace is spent; null for every other damage). The Grace's `heal` event, with that unit as its `source`, comes right after a save, unless Grip stops the heal (section 12.6). As `death`'s `executedBy` is how the client knows an execute, `savedBy` is how it knows a save. |
+| `damage` | source, target, amount (the final damage, including any absorbed part; at a save, what the unit actually took), absorbed, damageType, crit, kind (`attack`, `ability`, `trait` or `item`), savedBy (the unit whose Grace saved the target from this damage, so the target was left at 1 Health and its Grace is spent; null for every other damage), poison (true for a poison's damage, one second's of it through the queue, section 9.1; false for every other damage). The Grace's `heal` event, with that unit as its `source`, comes right after a save, unless Grip stops the heal (section 12.6). As `death`'s `executedBy` is how the client knows an execute, `savedBy` is how it knows a save, and `poison` how it tells a poison's damage from a blow. |
 | `heal` | source, target, amount, gift (the Gift that gave it, or null; section 12.5) |
 | `shield` | source, target, amount, expiresTick, gift (the Gift that gave it, or null; section 12.5) |
 | `gift` | team, gift (its id), units (the units it acts on, by id in action-slot order). Emitted at tick 0 for the Gifts that act then (section 12.5, Gift events). |
 | `cast` | unit, ability (its name), releaseTick (the end of the wind-up), readyTick (when the caster acts again), aims (what each step locked, below; section 10.6) |
 | `interrupt` | unit (the caster), source (the source of the stun that interrupted it), castTick (the tick of the `cast` event it interrupts). Emitted when a stun takes hold in a cast's wind-up, right after that stun's `status` event (section 10.6, Interrupts). Nothing of that cast happens: its `releaseTick`, `readyTick` and `aims`, and the `dash` event of its dash or charge, no longer hold, and the caster's mana is back at max. A unit has at most one cast winding up, so `unit` and `castTick` name it. |
-| `status` | source, target, status (`stun`, `stunImmune`, `untargetable`, `silence`, `taunt`, `slow`, `reduce`, `buff`, `despair` or `grace`; for a `taunt`, `source` is the taunter, for a `grace` the caster that gave it), stat (for `reduce` and `buff`, otherwise null), value (the slow, Despair or Armor or Magic Resist reduction percent, the buff amount, or the heal a Grace holds, not rounded; otherwise null), expiresTick (null for the buffs that last the rest of the fight: the tide of battle's, growing power's, the Archer's, Gimli's tally, the items' and an ability `buff` with no `seconds`, Shagrat's), trait (the trait that gave it: `rohan`, `istari` or `archer` for their stacks, otherwise null). A reduction of both Armor and Magic Resist emits one event per stat. A stun, stun immunity, untargetable or silence that doesn't outlast the current one emits nothing; a taunt always replaces the current one, with its event. A taunt that ends early, as its taunter dies or becomes untargetable to the unit, emits nothing more: `state.taunter` goes to null (section 12.1). |
+| `status` | source, target, status (`stun`, `stunImmune`, `untargetable`, `silence`, `taunt`, `slow`, `reduce`, `buff`, `despair`, `grace`, `poison` or `wounded`; for a `taunt`, `source` is the taunter, for a `grace` the caster that gave it, for a `poison` the poisoner, and for a `wounded` the poisoner whose poison gave or renewed it), stat (for `reduce` and `buff`, otherwise null), value (the slow, Despair, Wounded or Armor or Magic Resist reduction percent, the buff amount, the heal a Grace holds or the damage a second a poison holds, the last two not rounded; otherwise null), expiresTick (null for the buffs that last the rest of the fight: the tide of battle's, growing power's, the Archer's, Gimli's tally, the items' and an ability `buff` with no `seconds`, Shagrat's), trait (the trait that gave it: `rohan`, `istari` or `archer` for their stacks, otherwise null). A reduction of both Armor and Magic Resist emits one event per stat. A `poison` effect emits a `poison` then a `wounded` as it lands, after the step's earlier effects' events (Shelob's stun's); the `wounded` gives the Wounded as it now is, its `expiresTick` the renewed one. A stun, stun immunity, untargetable or silence that doesn't outlast the current one emits nothing; a taunt always replaces the current one, with its event. A taunt that ends early, as its taunter dies or becomes untargetable to the unit, emits nothing more: `state.taunter` goes to null (section 12.1). |
 | `shrug` | unit (the Hobbit), source (the unit whose control effect it shrugged off), status (what it shrugged off: `stun`, `silence`, `taunt`, `knockback`, `throw` or `pull`), left (the shrugs it has left). Emitted in place of the effect's `status` or `displace` event (section 12.3, Stout hearts). |
 | `drain` | source (the caster), target, amount (the mana it lost, at least 1). Emitted as a `drainMana` effect takes mana from a unit (section 10.3); none if it had no mana to lose. |
 | `feed` | unit (the Sage whose cast went off), target (the fed unit), amount (the mana it gained, 0 if it was casting or already full). Emitted at the release, after growing power's events (section 12.3, Feeding the carry); none with no unit to feed. |
@@ -1364,11 +1338,7 @@ Every event has a `tick`.
 | `death` | unit, executedBy (the caster whose `execute` killed it, or null for any other death; section 10.3). An execute emits no `damage` event, so its `death` is how the client knows. |
 | `end` | outcome |
 
-**With roster slice D,** to be folded into the table as it is built:
-
-- `damage` gains `poison`: true for a poison's damage (section 9.1), false for every other. With it the client and the log tell a poison's damage from a blow, as `savedBy` tells a save.
-- `status` gains `poison` and `wounded`: for a `poison`, `source` is the poisoner and `value` the damage a second it holds, not rounded, as Grace's heal isn't; for a `wounded`, `source` is the poisoner whose poison gave or renewed it and `value` its percent, with `expiresTick` the renewed one. Both come as the `poison` effect lands, `poison` first, after the step's earlier effects' events (Shelob's stun's).
-- `combat.state` lists both among a unit's statuses, as `statuses.poisons()` and `statuses.wounded()` (section 12.1).
+`combat.state` lists the poisons and the Wounded among a unit's statuses, as `statuses.poisons()` and `statuses.wounded()` (section 12.1).
 
 **Aims.** A `cast` event's `aims` has one entry for each of the ability's steps that isn't delayed, in step order, so the client can show where an ability will land while it winds up and travels:
 
@@ -1495,9 +1465,9 @@ Every event has a `tick`.
 - `data.test.ts`: 44 ids in section 7.1's order, 9 units at each of costs 1 to 4 and 8 at cost 5, Hobbit 7, Elf 5, Dwarf 4, Istari 3, Rider 8, Captain 10, Sorcerer 8 and Sage 7 units.
 - **Existing tests this changes,** on purpose: `data.test.ts`'s ids, per-cost counts and trait counts; `test/golden.test.ts`'s hashes of bot games, as the shop has four more units, and of any fight whose boards gain one of them; and client tests that count the roster. Fights without the four units and without Grace play as before.
 
-**Roster slice D** (with it, to be folded in as it is built)
+**Roster slice D**
 - Shelob's Sting of Shelob: at the release, her locked target gets a `status` of `stun` for 1.5 s, then a `status` of `poison` with `value` 0.4 D at her cost, star level and Ability Power (160 at 1★ with 100 Ability Power) and `expiresTick` 120 ticks on, then a `status` of `wounded` with `value` 50 and the same `expiresTick`; a target missed at the release gets none.
-- The poison's damage: 4 `damage` events, on the landing tick plus 30, 60, 90 and 120, each of kind `ability`, the poison's type, `poison` true and `crit` false, through the pipeline on its own tick (true damage unreduced by Armor or Magic Resist; overtime's multiplier on a tick in overtime; the Dark Lord's amp and the source's Despair at that tick; shields first); the target gains mana from each; none with Sting on Shelob rolls a crit, and the fight's generator gives the same numbers as without the poison; they still come after Shelob has died, with her amps as at her death, and while the target is untargetable; none after the target's death; a kill by one is Shelob's, with the tide of battle and a new prey as for any kill; one that would kill a unit with Grace is a save.
+- The poison's damage: 4 `damage` events, on the landing tick plus 30, 60, 90 and 120, each of kind `ability`, the poison's type, `poison` true and `crit` false, through the pipeline on its own tick (true damage unreduced by Armor or Magic Resist; overtime's multiplier on a tick in overtime; the Dark Lord's amp and the source's Despair at that tick; shields first); the target gains mana from each; none with Sting on Shelob rolls a crit, and the fight's generator gives the same numbers as without the poison; they still come after Shelob has died, with her amps as at her death, and while the target is untargetable; none after the target's death; a kill by one is Shelob's, with the tide of battle, Andúril on a living Shelob, and a new prey as for any kill, in that order; one that would kill a unit with Grace is a save.
 - Several poisons: two on one unit each give their 4 damage events, adding up, with a `poison` status each; the last entry is due on the tick the status expires and lands that tick.
 - Wounded: every kind of heal on a Wounded unit (`heal`, `healFromDamage`, Ent regeneration, Elven Cloak, Glamdring, Athelas, Vilya, Hands of the King, a Grace's heal at a save) restores `round(amount × (100 − wounded) / 100)`, and in overtime `round(amount × (100 − overtime cut) × (100 − wounded) / 10000)`, capped at max Health, with the `heal` event's `amount` the Health restored; shields are untouched; a save still leaves the unit at 1 Health; a new Wounded keeps the larger percent and the later expiry, with a `status` event of the result; it expires with no event, after which heals are whole again; overtime shortens neither it nor the poison; on the One Ring's bearer at Grip another unit's heal does nothing, and the bearer's own is cut.
 - Not control effects: a Hobbit with a shrug left shrugs Shelob's stun, with a `shrug` of `stun`, and is poisoned and Wounded all the same, spending no shrug on them; stun immunity blocks the stun and not the poison; Large units, monsters and summons are poisoned.
@@ -1572,7 +1542,7 @@ Every event has a `tick`.
 - The stat templates, costs, traits and abilities of `design.md` sections 4 and 5 change most fights on purpose, so `test/golden.test.ts`'s hashes of fights and bot games change with them, and client tests pinned to a real fight's events need checking. Tick 0 still takes its one number for the leaps (section 6.2), so a fight's stream moves only where these rules change what happens.
 - A different seed can give a different result when crits or dodges are involved.
 - Slice A2's control effects, displacements and execute take nothing from the generator, so a fight's stream moves only where they change what happens (a crit or dodge rolled on a different hit), and a fight without the seven changed units plays as before.
-- Roster slice B's pull, drain, Despair, pits and feeding take nothing from the generator either, nor do roster slice C's Grace and save. **With roster slice D,** nor do its poison and Wounded: a poison's damage rolls no crit or dodge.
+- Roster slice B's pull, drain, Despair, pits and feeding take nothing from the generator either, nor do roster slice C's Grace and save, nor roster slice D's poison and Wounded: a poison's damage rolls no crit or dodge.
 
 **Fairness**
 - A board fighting its own mirror wins close to 50% over 1,000 seeds: between 45% and 55% of the fights that aren't draws, for each test board.

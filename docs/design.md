@@ -35,15 +35,13 @@ Two kinds: the structural pillars say what the game is, and the experience pilla
 | Board | Hex grid |
 | Unit upgrades | Merging: 3 copies of a 1★ make a 2★; 3 copies of a 2★ make a 3★ |
 | Story transformations | No (units do not evolve into other characters) |
-| Roster | Sandbox: good and evil characters can share a board; 44 units in the first set |
+| Roster | Sandbox: good and evil characters can share a board; 45 units in the first set |
 | Platform | Browser, on desktops, tablets and phones, with a mouse or by touch; landscape only. The phones supported are the most popular, budget Android phones as much as iPhones (`game-spec.md` section 12, Phones and tablets, Supported phones) |
 | Rendering | Three.js |
 | Art style | Low-poly 3D models in the Faceted style: flat-shaded facets, grounded heroic proportions, and a muted palette in which the livery, in the unit's faction's colour or one of its own, is the only saturated part; units look the same on both sides, and their health bars tell the sides apart: green and square-ended for the person's, red and ending in a forked swallowtail for the opponent's, so the sides read without telling colours apart ([`viewer-spec.md`](viewer-spec.md) section 4) |
 | Lobby size | 8 players |
 | Game length | About 30 minutes |
 | Max level | 9 |
-
-**With roster slice D** ([`roster-plan.md`](roster-plan.md), slice D), to be folded into the table as it is built: the Roster row's first set holds 45 units, Shelob the 45th.
 
 ---
 
@@ -85,7 +83,7 @@ Each unit has one origin and one or two classes. All numbers are *(placeholder)*
 | Rohan | 5 | 2/4 | **The tide of battle:** each time a unit falls, an ally or an enemy, Rohan units gain +5% / +12% Attack Speed for the rest of the fight (stacks). Summons falling don't count |
 | Istari | 3 | 2 | **Growing power:** each time an Istari's ability goes off, every Istari gains +12 Ability Power for the rest of the fight (stacks) |
 | Isengard | 5 | 2/4 | **The breeding pits:** each round your fight starts with Isengard active, the pits gain 1 / 2 stacks, which you keep for the rest of the game. While the trait is active, Isengard units deal +1% damage and have +15 Health for each stack |
-| Mordor | 6 | 2/4/6 | 1 / 2 / 4 Orc grunts spawn at combat start; grunts get stronger each stage |
+| Mordor | 7 | 2/4/6 | 1 / 2 / 4 Orc grunts spawn at combat start; grunts get stronger each stage |
 | Nazgûl | 3 | 2/3 | **Hunters of the Ring:** at combat start the Nazgûl mark their **prey**: the enemy bearing the One Ring, or else the enemy holding the most items. Nazgûl go for the prey and deal it +20% / +40% damage, +40% / +80% if it bears the One Ring, and they see through the Ring's invisibility |
 | Ent (unique) | 1 | 1 | Treebeard is Large and regenerates 2% max Health per second |
 | Dark Lord (unique) | 1 | 1 | Sauron is Large; your Mordor and Nazgûl units, Orc grunts included, deal +15% damage |
@@ -95,8 +93,8 @@ Each unit has one origin and one or two classes. All numbers are *(placeholder)*
 - **Stout hearts:** immunities come first, so a stun Miruvor blocks spends no shrug, and the shrugs wait for later control effects. Every control effect from an enemy counts, from abilities, items and Gifts alike (Elven Rope, the Horn of Helm Hammerhand). An ally's effect is never shrugged, so Sam's swap moves a Hobbit as it moves anyone. A knockback with no room to move the Hobbit, or a pull of a Hobbit already next to the caster, does nothing, so it spends no shrug.
 - **Growing power:** the gain comes as the ability goes off, so an interrupted cast gives nothing (section 7, Mana and abilities). Every Istari means every living Istari on the team, the caster included.
 - **Isengard and Mordor:** the two powers of the Shadow are two comps. Mordor is the Eye's: its Orc grunts, Gothmog's at the Pelennor among them, and the Dark Lord's bonus. Isengard is the White Hand's, which sought the Ring for itself, so Sauron's bonus doesn't reach it; its strength is its own, the breeding pits. A Ring of the Nine's bearer is a Nazgûl as well as its own origin (section 9), so an Isengard unit wearing one gets Sauron's bonus too.
-- **Spares:** Hobbit, Elf, Dwarf and Istari each have a member more than their top breakpoint, so two players can both build them; Istari keeps its one breakpoint, 2.
-- **With roster slice D,** to be folded in as it is built: Shelob (section 5) joins Mordor, so the table's Mordor row has 7 units, its breakpoints and effect as they are, and Mordor has a spare too. She lies on Mordor's border at Cirith Ungol and serves none but herself, but she is Mordor's as the Orcs of the Tower are (`roster-plan.md`, Open questions, 8): she gets the Dark Lord's bonus, and the Mordor trait's grunts spread to her as to any Mordor unit. Every non-unique origin then has a spare but the Nazgûl, whom the Ring of the Nine and their crest fill.
+- **Spares:** Hobbit, Elf, Dwarf, Istari and Mordor each have a member more than their top breakpoint, so two players can both build them; Istari keeps its one breakpoint, 2. Every non-unique origin has a spare but the Nazgûl, whom the Ring of the Nine and their crest fill.
+- **Shelob is Mordor's:** she lies on Mordor's border at Cirith Ungol and serves none but herself, but she is Mordor's as the Orcs of the Tower are (`roster-plan.md`, Open questions, 8): she gets the Dark Lord's bonus, and the Mordor trait's grunts spread to her as to any Mordor unit.
 
 
 ### The forge of Erebor
@@ -138,7 +136,7 @@ Every class has members from both sides.
 | Guardian | 10 | 2/4/6 | At combat start, Guardians gain a 200 / 400 / 700 shield for 8 seconds |
 | Archer | 7 | 2/4/6 | Archers gain +3% / +6% / +10% Attack Speed per attack, up to 15 stacks |
 | Rider | 8 | 2/4/6 | **The flank charge:** 2 seconds into the fight, each Rider charges the farthest enemy within 3 hexes of it, dealing 100 / 220 / 400 bonus physical damage on arrival, and makes it its target |
-| Burglar | 6 | 2/4/6 | Burglars leap to the enemy backline at combat start, target the farthest enemy, and gain +20% / +45% / +75% Crit Damage |
+| Burglar | 7 | 2/4/6 | Burglars leap to the enemy backline at combat start, target the farthest enemy, and gain +20% / +45% / +75% Crit Damage |
 | Captain | 10 | 2/4/6 | Allies in a Captain's **file** deal +10% / +20% / +35% damage |
 | Sorcerer | 8 | 2/4/6 | Sorcerers gain +20 / +45 / +80 Ability Power |
 | Sage | 7 | 2/4/6 | **Feeding the carry:** when a Sage's ability goes off, the non-Sage ally holding the most items gains 10 / 20 / 35 mana, wherever it stands |
@@ -147,10 +145,10 @@ Every class has members from both sides.
 
 - **The flank charge:** from 2 seconds on, at its first act when it isn't stunned or busy, each Rider picks the farthest enemy within 3 hexes of it that has a free hex next to it, charges to that hex and makes that enemy its target; the bonus damage lands on arrival. With no such enemy, it charges its current target instead; one already next to the enemy it picks deals the damage at once. So the openings come in two beats: the Burglars' leaps to the back line at combat start, then the Riders' charges into the second line. A flank charge isn't an ability, so nothing interrupts it.
 - **The file:** the band of hexes running straight in front of a Captain and behind it, across the whole board, whose centres are no more than half a hex to its left or right: one row away the two hexes ahead or behind, two rows away the one straight ahead or behind, and so on. In the front row a Captain lifts the carries behind it, in the back row the frontliners ahead of it. It is checked when damage is dealt, so a file moves with its Captain. The Captain itself isn't in its file, summons in it are, and several Captains don't stack. In planning, the client lights a Captain's file while it is dragged, and while the pointer is on it.
-- **Spares:** Rider has two members more than its top breakpoint and Sage one, so two players can both build them.
+- **Spares:** Rider has two members more than its top breakpoint, and Sage and Burglar one, so two players can both build them; every class has one.
 - **Arwen rides with the Riders:** her flank charge takes her into the second line 2 seconds in, like any Rider's, so her Evenstar (section 5) reaches the allies within 2 hexes of her there: she saves the frontliners she rides with, rather than striking.
 - **Arwen is a Sage:** her Evenstar feeds the carry as it goes off, as any Sage's ability does. A Sage is never fed, so she never is.
-- **With roster slice D,** to be folded in as it is built: Shelob joins Burglar, so the table's Burglar row has 7 units, its breakpoints and effect as they are; Burglar gains its 5-cost and a spare, and every class then has one. She leaps into the enemy's back line at combat start with the other Burglars, as she falls on prey from the dark; being Large doesn't stop a leap, which is her own move, not a displacement.
+- **Shelob is a Burglar,** Burglar's 5-cost: she leaps into the enemy's back line at combat start with the other Burglars, as she falls on prey from the dark; being Large doesn't stop a leap, which is her own move, not a displacement.
 
 ### Feeding the carry
 
@@ -163,19 +161,16 @@ The Sage class: the wise of the White Council and their rivals and counsellors, 
 
 ### Large
 
-A unit tag for Treebeard, Sauron, the Olog-hai and the big PvE enemies (Cave Troll, Watcher in the Water, Mûmak, Balrog). Large units take up one hex like every other unit.
+A unit tag for Treebeard, Sauron, the Olog-hai, Shelob and the big PvE enemies (Cave Troll, Watcher in the Water, Mûmak, Balrog). Large units take up one hex like every other unit.
 
 - **Large units can't be displaced:** knockbacks, swaps, throws and pulls leave them where they are, and the rest of the ability, its damage and the like, still lands as usual (section 7, Control effects): a Large unit Treebeard would throw stays put, and his boulder strikes where it would have landed (section 5); a Large unit the Olog-hai seizes is smashed where it stands. They can still be stunned, silenced and taunted.
-- No trait reads it; a Large unit's heavy blow or throw winds up longer (section 5, Ability timing).
-- **With roster slice D,** to be folded in as it is built: Shelob is Large too, so the tag reads Treebeard, Sauron, the Olog-hai, Shelob and the big PvE enemies. Her Sting of Shelob is a Large unit's heavy blow, with its 0.5 s wind-up.
+- No trait reads it; a Large unit's heavy blow or throw winds up longer (section 5, Ability timing): Shelob's Sting of Shelob is one, with its 0.5 s wind-up.
 
 ---
 
 ## 5. Units
 
-44 units across 5 cost tiers: 9 at each of costs 1 to 4 and 8 at cost 5. Ability damage is physical unless marked as magic or true. D, S and H in the ability text are explained under *Ability values* below. Each unit names its stat template and its Range (Stat templates below). All ability numbers are *(placeholder)*.
-
-**With roster slice D** ([`roster-plan.md`](roster-plan.md), slice D), to be folded in as it is built: 45 units across 5 cost tiers, 9 at each cost, Shelob the ninth 5-cost (5-cost, below).
+45 units across 5 cost tiers: 9 at each cost. Ability damage is physical unless marked as magic or true. D, S and H in the ability text are explained under *Ability values* below. Each unit names its stat template and its Range (Stat templates below). All ability numbers are *(placeholder)*.
 
 ### 1-cost
 
@@ -263,6 +258,7 @@ A unit tag for Treebeard, Sauron, the Olog-hai and the big PvE enemies (Cave Tro
 | Sauron | Dark Lord | Captain | Bruiser | 2 | **Sweep:** mace swing in a 6-hex cone; 1.2 D, and enemies hit are knocked back 2 hexes |
 | Aragorn | Gondor | Captain | Fighter | 1 | **Andúril:** strikes the target for 1.4 D; the 2 allies with the lowest Health % heal 0.6 H |
 | Saruman | Isengard | Sorcerer, Sage | Caster | 4 | **Fire of Orthanc:** 1.0 D true damage to the farthest enemy and its neighbours |
+| Shelob | Mordor | Burglar | Bruiser | 1 | **Sting of Shelob:** stuns the target for 1.5s and poisons it for 4s: 0.4 D true damage a second, and it is Wounded (50% less healing received) while poisoned |
 
 <!-- /data:units-5 -->
 
@@ -286,10 +282,7 @@ A unit tag for Treebeard, Sauron, the Olog-hai and the big PvE enemies (Cave Tro
   - **Only damage:** an execute isn't damage, so it goes through Grace and kills the unit, and Grace is left unspent (section 7, Control effects; `roster-plan.md`, Open questions, 12). So Grishnákh's Sneak answers the Evenstar.
   - **Not a shield, heal or control effect:** Grace takes no damage itself, and nothing shrugs or blocks it. A new Grace replaces the one a unit has, with its own heal and time (section 12, item 7).
   - The Grace's duration doesn't scale with star level; its heal does, as heals do (Ability values below).
-
-**With roster slice D** ([`roster-plan.md`](roster-plan.md), slice D), to be folded in as it is built:
-
-- **Shelob's row** in the 5-cost table, after Saruman's: Shelob, Mordor, Burglar, Bruiser, Range 1, with the ability **Sting of Shelob:** stuns the target for 1.5s and poisons it for 4s: 0.4 D true damage a second, and it is Wounded (50% less healing received) while poisoned. She is Large (section 4).
+- **Shelob** is Large (section 4), and the ninth 5-cost.
 - **Who she is:** Shelob the Great, in her lair of Torech Ungol on the pass of Cirith Ungol, whose sting left Frodo as if dead and bound in her cords until Sam drove her off with Sting and the Phial of Galadriel. Her ability is the sting that paralyses and the venom after it. She is a Mordor unit, so Frodo's Slip away, with Sting's ×1.5 against Mordor units, bites her too.
 - **Sting of Shelob:**
   - **The stun first,** then the poison: a Hobbit whose stout heart shrugs the stun off is poisoned all the same, as the rest of an ability lands when a control effect is shrugged (section 4).
@@ -317,9 +310,8 @@ Ability numbers are multiples of three base values *(placeholder)*:
   - Cost factor: 1 + 0.25 per cost above 1 (1.0 / 1.25 / 1.5 / 1.75 / 2.0).
   - Star factor: 1 / 1.5 / 2.25 at 1★ / 2★ / 3★.
 - Example at 100 Ability Power: Beregond's 1.0 D at 1★ is 200 damage before resists; Gandalf's 1.0 D at 3★ is 200 × 2.0 × 2.25 = 900.
-- Durations, stun lengths, buff sizes, knockback distances, execute thresholds, mana drained and Despair's percent don't scale with star level.
+- Durations, stun lengths, buff sizes, knockback distances, execute thresholds, mana drained, Despair's percent and Wounded's percent don't scale with star level. A poison's damage a second does, as any damage does.
 - Ability shields last 4 seconds unless stated otherwise.
-- **With roster slice D,** to be folded in as it is built: Wounded's percent doesn't scale with star level either; a poison's damage a second does, as any damage does, and its duration doesn't.
 
 ### Ability timing
 
@@ -334,7 +326,7 @@ Every ability winds up before it goes off, and some then travel (section 7, Mana
 | 0.4 s | strike | Loyal (Sam), Barrow-blade (Merry), Shield bash (Beregond), Doorward (Háma), Warg bite (Sharku), Slip away (Frodo), Horn of the Hornburg (Gamling), Lord of Moria (Balin), Riddles in the Dark (Bilbo), My precious (Gollum), And my axe! (Gimli), Horn of Gondor (Boromir), Spear thrust (Éomer), Shieldmaiden (Éowyn), Bred for war (Uglúk), Andúril (Aragorn), Iron Hills (Dáin), Unleash the Orcs (Gothmog), Captain of the Tower (Shagrat), Cleaving blow (Glóin), Bullroarer (Bandobras) |
 | 0.4 s | projectile | Stone toss (Pippin), Volley (Gorbag), Lórien volley (Haldir), Ranger's shot (Faramir), Piercing arrow (Lurtz), Flurry (Legolas) |
 | 0.5 s | pull | Troll's grip (Olog-hai) |
-| 0.5 s | strike | Healer of Rivendell (Elrond), Sweep (Sauron), Wormtongue (Gríma), The Herald's tokens (Mouth of Sauron), Evenstar (Arwen) |
+| 0.5 s | strike | Healer of Rivendell (Elrond), Sweep (Sauron), Wormtongue (Gríma), The Herald's tokens (Mouth of Sauron), Evenstar (Arwen), Sting of Shelob (Shelob) |
 | 0.5 s | projectile | Black Breath (Ringwraith), Blue fire (Alatar) |
 | 0.5 s | lob | Flock (Radagast), Fire of Orthanc (Saruman), Hoom, hom! (Treebeard) |
 | 0.6 s | strike | You shall not pass (Gandalf), Light of the Eldar (Galadriel) |
@@ -351,7 +343,7 @@ Every ability winds up before it goes off, and some then travel (section 7, Mana
 - **Pull:** at the cast the Olog-hai claims the hex next to him that the enemy will be dragged to; at the release it slides there at 6 hexes a second, and the rest of the ability lands as it arrives. He holds on until then, so a stun on him after the release doesn't stop the smash, and his death does.
 - **Several hits** (Volley, Flurry, My precious) come 0.1 s apart: one arrow after another, each flying on its own, or one stab after another. The caster keeps at it until the last has gone *(placeholder)*.
 - Shields, heals, buffs and Grace on the caster and its allies always land as the wind-up ends.
-- **With roster slice D,** to be folded into the table as it is built: Sting of Shelob (Shelob) joins the 0.5 s strikes. The stun and the poison land as the wind-up ends; the poison's damage comes after, once a second, through the 4 seconds that follow.
+- **Poison** (Sting of Shelob): the stun and the poison land as the wind-up ends; the poison's damage comes after, once a second, through the 4 seconds that follow.
 
 ### Stat templates
 
@@ -494,13 +486,13 @@ All numbers are *(placeholder)*.
 - Damage taken = damage × 100 / (100 + resist). 100 resist halves the damage; each extra point is worth a bit less.
 - Basic attacks deal physical damage. Each ability states its damage type; its damage, shield and heal values scale with Ability Power (section 5).
 - **Damage amps** raise the damage a unit deals by a percent, and add together. **Despair** (the Mouth of Sauron's) cuts the damage a unit deals by its percent, taken off the same sum, so a unit with +15% from Sauron in 25% Despair deals 10% less. Only the strongest Despair on a unit counts, as for slows. It isn't a control effect: stout hearts don't shrug it.
-- **With roster slice D,** to be folded in as it is built: **poison** (Shelob's Sting of Shelob, section 5) is ability damage that comes once a second for the poison's duration, through the damage pipeline each time with the amps, overtime and shields of that moment. Its value is worked out from the poisoner as the poison lands, and it goes on if the poisoner falls, as an arrow in flight lands, and if the unit becomes untargetable, since it is already in it. It can't crit, not even with Sting, or be dodged, so nothing about it is random. A unit poisoned twice takes both, each on its own. It isn't a control effect.
+- **Poison** (Shelob's Sting of Shelob, section 5) is ability damage that comes once a second for the poison's duration, through the damage pipeline each time with the amps, overtime and shields of that moment. Its value is worked out from the poisoner as the poison lands, and it goes on if the poisoner falls, as an arrow in flight lands, and if the unit becomes untargetable, since it is already in it. It can't crit, not even with Sting, or be dodged, so nothing about it is random. A unit poisoned twice takes both, each on its own. It isn't a control effect.
 
 ### Healing
 
 - Healing can't raise a unit's Health above its max Health; any excess is lost.
 - **Grace** (Arwen's Evenstar, section 5). Damage that would bring a unit with Grace to 0 Health or below takes it only to 1 Health, after any shield has absorbed its part; the unit is **saved**, its Grace ends, and it heals the Grace's heal. Everything that goes by the damage taken, the mana it gives, Glamdring and Gollum's healing, goes by the damage the unit actually took. A save isn't a death, so it gives no kill and no tide of battle stack. The Grace's heal is a heal like any other: overtime cuts it, and it stops at max Health. On the One Ring's bearer at Grip, whose allies' heals don't reach it, Grace still saves the bearer at 1 Health, but its heal does nothing unless the bearer gave itself the Grace (section 12, item 6).
-- **With roster slice D,** to be folded in as it is built: **Wounded** (from Shelob's poison, section 5) is a status that cuts the healing a unit receives by its percent, 50% for Shelob's. It cuts every heal: abilities' (Sam, Elrond, Aragorn, Gollum's bites), items' (Glamdring, Athelas, the Elven Cloak), Gifts' (Hands of the King), rings' (Vilya), Treebeard's regeneration, and Grace's heal after a save, though the save itself, leaving the unit at 1 Health, isn't a heal and still happens. It doesn't touch shields, so a shield is the answer to it. A unit has one Wounded: a new one keeps the stronger percent and runs to the later end, so only the strongest applies and a new one refreshes it. It isn't a control effect, and overtime doesn't shorten it. In overtime, Wounded's cut and overtime's multiply: overtime cuts the heal first, then Wounded cuts what is left (section 12, item 9). On the One Ring's bearer at Grip, heals from other units already do nothing; Wounded cuts the ones it gives itself.
+- **Wounded** (from Shelob's poison, section 5) is a status that cuts the healing a unit receives by its percent, 50% for Shelob's. It cuts every heal: abilities' (Sam, Elrond, Aragorn, Gollum's bites), items' (Glamdring, Athelas, the Elven Cloak), Gifts' (Hands of the King), rings' (Vilya), Treebeard's regeneration, and Grace's heal after a save, though the save itself, leaving the unit at 1 Health, isn't a heal and still happens. It doesn't touch shields, so a shield is the answer to it. A unit has one Wounded: a new one keeps the stronger percent and runs to the later end, so only the strongest applies and a new one refreshes it. It isn't a control effect, and overtime doesn't shorten it. In overtime, Wounded's cut and overtime's multiply: overtime cuts the heal first, then Wounded cuts what is left (section 12, item 9). On the One Ring's bearer at Grip, heals from other units already do nothing; Wounded cuts the ones it gives itself.
 
 ### Critical strikes and dodge
 
@@ -529,15 +521,12 @@ All numbers are *(placeholder)*.
 - Untargetable units can't be hit by enemy abilities either. The One Ring's bearer is the exception: the Nazgûl hunting it and the Eye's Nazgûl see through its invisibility (section 9).
 - Abilities are built from shared building blocks. Most abilities are data combining these; the few that don't fit get custom code.
   - **Shapes:** single target, area, line, cone, bounce
-  - **Effects:** damage (including multi-hit), stun, slow, shield, heal, buff (for a time, or for the rest of the fight), debuff (lower Armor / Magic Resist), untargetable, dash, summon, knockback, swap, throw, pull, taunt, silence, execute, mana drain, Despair and Grace (Healing above)
+  - **Effects:** damage (including multi-hit), stun, slow, shield, heal, buff (for a time, or for the rest of the fight), debuff (lower Armor / Magic Resist), untargetable, dash, summon, knockback, swap, throw, pull, taunt, silence, execute, mana drain, Despair, Grace (Healing above) and poison, which brings Wounded with it (Damage and Healing above)
   - **Passives:** always-on effects such as the Witch-king's damage reduction
-  - **With roster slice D,** to be folded in as it is built: the effects gain poison, which brings Wounded with it (Damage and Healing above).
 
 ### Control effects
 
-A **control effect** takes a unit's choices from it for a while: a stun, a silence, a taunt or an enemy's displacement (a knockback, a pull or a throw). A Hobbit's stout heart shrugs off the first ones an enemy puts on it (section 4). Despair and a mana drain aren't control effects. All numbers are *(placeholder)*.
-
-**With roster slice D,** to be folded in as it is built: poison and Wounded aren't control effects either (Damage and Healing above). Shelob's stun is one, so a Hobbit may shrug it off and still be poisoned.
+A **control effect** takes a unit's choices from it for a while: a stun, a silence, a taunt or an enemy's displacement (a knockback, a pull or a throw). A Hobbit's stout heart shrugs off the first ones an enemy puts on it (section 4). Despair, a mana drain, poison and Wounded aren't control effects (Damage and Healing above): Shelob's stun is one, so a Hobbit may shrug it off and still be poisoned. All numbers are *(placeholder)*.
 
 - **Stun:** the unit can't move, attack or cast. A stun that takes hold in a wind-up interrupts the cast (Mana and abilities above); it is the only control effect that interrupts.
 - **Silence:** the unit can't start a cast. Its mana still fills; at full mana it attacks and moves as usual, and it casts at its first chance once the silence ends. A cast whose wind-up has already begun still goes off. A new silence lengthens the one in place only if it lasts longer.
@@ -647,9 +636,7 @@ Copies of each unit in the shared pool:
 
 A 3★ needs 9 copies, so a 3★ 5-cost takes every copy in the game.
 
-The pool holds 693 copies. With 8 to 9 units per cost tier (TFT has about 13), a specific unit appears in the shop about 1.4 to 1.6 times as often as in TFT, making 3★ units easier and contested units more common. This is accepted for the first version; the fix is a larger roster (see section 13).
-
-**With roster slice D,** to be folded in as it is built, this paragraph becomes: the pool holds 702 copies. With 9 units per cost tier (TFT has about 13), a specific unit appears in the shop about 1.4 times as often as in TFT, from about twice before the roster grew, making 3★ units easier and contested units more common. Whether copies per unit should change is for balancing. Copies per cost don't change.
+The pool holds 702 copies. With 9 units per cost tier (TFT has about 13), a specific unit appears in the shop about 1.4 times as often as in TFT, from about twice before the roster grew, making 3★ units easier and contested units more common. Whether copies per unit should change is for balancing. Copies per cost don't change.
 
 ---
 
@@ -931,7 +918,7 @@ Built from day one to:
 7. **Arwen's Evenstar: whom it picks, and a second Grace** (roster slice C): *chosen on 7 December 2026, by the user: as the roster plan has it.* Evenstar picks the unit within 2 hexes of Arwen with the lowest Health %, herself included, so with everyone at full Health she graces herself, and she may grace a unit that has Grace already; a new Grace replaces the old one, with its own heal and time, whatever their sizes. The options were:
    - *whom it picks:* the lowest Health % within 2 hexes, herself included (chosen), one selector the sim has and easy to read; or preferring units without Grace, so her casts spread out, at the cost of one more rule to read and test;
    - *a second Grace:* the new one replaces the old (chosen), the simplest; or the stronger one stays, so a 1★ Arwen can't overwrite a 3★'s Grace.
-8. **Shelob's poison and Wounded: one new mechanic or two** (roster slice D): *chosen on 7 December 2026, by the user: counted as one, the poison bringing Wounded with it, as Gríma's selector is counted as part of his drain (item 5).* Shelob's Sting of Shelob (section 5, With roster slice D) needs two pieces the sim doesn't have: the poison, damage once a second through the fight's queue, and the Wounded status, which cuts healing received. The complexity budget allows a unit one new mechanic (`content-checklist.md` section 2). Nothing but the poison gives Wounded, and her card names it as what the poison does, in one sentence. The options were:
+8. **Shelob's poison and Wounded: one new mechanic or two** (roster slice D): *chosen on 7 December 2026, by the user: counted as one, the poison bringing Wounded with it, as Gríma's selector is counted as part of his drain (item 5).* Shelob's Sting of Shelob (section 5) needed two pieces the sim didn't have: the poison, damage once a second through the fight's queue, and the Wounded status, which cuts healing received. The complexity budget allows a unit one new mechanic (`content-checklist.md` section 2). Nothing but the poison gives Wounded, and her card names it as what the poison does, in one sentence. The options were:
    - *count them as one* (chosen): the roster plan's Shelob, and the one answer it gives to the heals it spreads from one unit to four (No strategy without an answer, section 1), in a card line of 120 characters;
    - *a plain poison, without Wounded*: within the budget, but nothing in the game then cuts healing, and the heals have no answer but burst;
    - *Wounded on her sting, without the poison*: a stun, a blow of true damage and Wounded for 4 seconds; within the budget and less engine work, with no damage over time, but the venom is what Shelob is, and the blow would repeat Glóin's.
@@ -950,11 +937,9 @@ All numbers marked *(placeholder)* will be tuned during balancing.
 
 These are deliberately left out of the base game and will be revisited once it is well defined.
 
-### Larger roster
+### Traits that carry something across rounds
 
-Grow from 44 units to about 45–50 (9–10 per cost tier) so that specific units appear in the shop about as often as in TFT. Under way in [`roster-plan.md`](roster-plan.md), which grows the roster to 45 units and 18 traits in slices; this document describes only what each slice has brought.
-
-**With roster slice D,** to be folded in as it is built: the Larger roster is done, with 45 units, 9 at every cost, and leaves this section. In its place, a parked entry: **Traits that carry something across rounds.** The breeding pits (Isengard) and the forge of Erebor (Dwarf) are the first traits whose progress a player keeps from round to round (section 4); more such traits, once the roster has been played and tuned (`roster-plan.md`, Later).
+The breeding pits (Isengard) and the forge of Erebor (Dwarf) are the first traits whose progress a player keeps from round to round (section 4); more such traits, once the roster has been played and tuned (`roster-plan.md`, Later).
 
 ### Bonds
 

@@ -57,7 +57,7 @@ describe('execute (sim-spec 10.3)', () => {
     const { fight, grishnakh, target, events } = sneak(b('haldir', 3, 4), 276);
     expect(castsOf(events)).toMatchObject([{ tick: 1, unit: grishnakh.id, ability: 'Sneak', releaseTick: 12, readyTick: 15 }]);
     expect(events.filter((e) => e.tick === 12 && (e.type === 'damage' || e.type === 'death'))).toEqual([
-      { type: 'damage', tick: 12, source: grishnakh.id, target: target.id, amount: 209, absorbed: 0, damageType: 'physical', crit: false, kind: 'ability', savedBy: null },
+      { type: 'damage', tick: 12, source: grishnakh.id, target: target.id, amount: 209, absorbed: 0, damageType: 'physical', crit: false, kind: 'ability', savedBy: null, poison: false },
       { type: 'death', tick: 12, unit: target.id, executedBy: grishnakh.id },
     ]);
     expect([target.alive, target.health]).toEqual([false, 0]);

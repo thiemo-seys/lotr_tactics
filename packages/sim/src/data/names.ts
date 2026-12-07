@@ -59,6 +59,8 @@ export const UNIT_NAMES: { readonly [K in UnitId]: { readonly name: string; read
   bandobras: { name: 'Bandobras', ability: 'Bullroarer' },
   arwen: { name: 'Arwen', ability: 'Evenstar' },
   alatar: { name: 'Alatar', ability: 'Blue fire' },
+  // Sting of Shelob in full, so it isn't read as the Sting item (docs/glossary.md section 11).
+  shelob: { name: 'Shelob', ability: 'Sting of Shelob' },
 };
 
 export const SUMMON_NAMES: { readonly [K in SummonId]: string } = {

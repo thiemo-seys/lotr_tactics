@@ -260,8 +260,8 @@ const TAKES = {
 
 /**
  * Every unit's ability sound: the take chosen for it in the study, or for a unit with none chosen
- * yet, its first take there (test/pending.ts, abilitySound). Roster slice C's units have no take in
- * the study yet, so each borrows the take of the nearest ability.
+ * yet, its first take there (test/pending.ts, abilitySound). Roster slice C's and D's units have no
+ * take in the study yet, so each borrows the take of the nearest ability.
  */
 export const ABILITY_SOUNDS: Readonly<Record<UnitId, AbilitySound>> = {
   ...TAKES,
@@ -269,4 +269,5 @@ export const ABILITY_SOUNDS: Readonly<Record<UnitId, AbilitySound>> = {
   bandobras: TAKES.beregond,
   arwen: TAKES.elrond,
   alatar: TAKES.radagast,
+  shelob: TAKES.sharku,
 };

@@ -59,6 +59,7 @@ What changes in the game for the people who play it: new content, changed rules 
 - **New** Bandobras (2-cost, Hobbit, Rider): Bullroarer swings his club at the target for 1.2 D and knocks it back 2 hexes.
 - **New** Arwen (3-cost, Elf, Rider and Sage): Evenstar gives the ally within 2 hexes with the lowest Health %, Arwen included, Grace for 5 s: the next damage that would kill it leaves it at 1 Health instead, and it heals 1.0 H. An execute goes through Grace, and a new Grace replaces an old one. On the One Ring's bearer at Grip, Grace saves it but heals it only if the bearer gave itself the Grace.
 - **New** Alatar (3-cost, Istari, Sorcerer): Blue fire's bolt bounces between 4 enemies up to 2 hexes apart, 0.6 D magic damage each.
+- **New** Shelob (5-cost, Mordor, Burglar, Large): Sting of Shelob stuns the target for 1.5 s, then poisons it for 4 s: 0.4 D true damage a second, which goes on if she falls, and while poisoned it is Wounded, healing 50% less. A poison's damage can't crit or be dodged, and neither the poison nor Wounded is a control effect, so a Hobbit that shrugs the stun is poisoned all the same. In overtime, Wounded's cut and overtime's multiply.
 
 ### Traits
 
@@ -70,6 +71,7 @@ What changes in the game for the people who play it: new content, changed rules 
 - **Changed** Istari has 2 units, Gandalf and Radagast, with Saruman gone to Isengard.
 - **Changed** Hobbit: stout hearts shrug off pulls too.
 - **Changed** Hobbit, Elf, Dwarf and Istari have a unit more than their top breakpoint, with Bandobras, Arwen, Glóin and Alatar: 7, 5, 4 and 3 units. Rider has 8 units, Captain 10, Sorcerer 8 and Sage 7.
+- **Changed** Mordor and Burglar have a unit more than their top breakpoint, with Shelob: 7 units each, and Burglar has a 5-cost.
 
 ### Gifts of Lothlórien
 
@@ -78,7 +80,7 @@ What changes in the game for the people who play it: new content, changed rules 
 
 ### Shop, economy and rounds
 
-- **Changed** The pool holds 693 copies, with 9 units at each of costs 1 to 4 and 8 at cost 5, so a given unit shows up in the shop a little less often.
+- **Changed** The pool holds 702 copies, with 9 units at every cost, so a given unit shows up in the shop a little less often.
 
 ### Bots
 

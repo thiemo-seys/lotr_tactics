@@ -15,6 +15,7 @@ export const PENDING = {
    * origin's icon instead (docs/viewer-spec.md section 4, Portraits).
    */
   portrait: {
+    shelob: 'Roster slice D: rendered from her 1★ model once it is built, framed by hand (`pnpm portraits`).',
   } as Pending<UnitId>,
 
   /**
@@ -22,6 +23,7 @@ export const PENDING = {
    * art/units (`pnpm models`): they show as pawns (docs/viewer-spec.md section 4, Models).
    */
   model: {
+    shelob: "Roster slice D: a Large spider on a rig of a new kind, `'large-spider'`, rigged at 1★, still to build in art/units.",
   } as Pending<UnitId | MonsterId | SummonId>,
 
   /**
@@ -34,10 +36,12 @@ export const PENDING = {
 
   /** Units without their 2★ gear model, `<id>-2`: the client shows the 1★ model at 2★. */
   gearModel: {
+    shelob: 'Roster slice D: her 2★ gear model comes with her models.',
   } as Pending<UnitId>,
 
   /** Units without their 3★ book model, `<id>-3`: the client shows the model of the level below. */
   bookModel: {
+    shelob: 'Roster slice D: her 3★ book model comes with her models.',
   } as Pending<UnitId>,
 
   /**
@@ -50,6 +54,7 @@ export const PENDING = {
     bandobras: 'Roster slice C: no takes in the study yet; the game plays Beregond’s.',
     arwen: 'Roster slice C: no takes in the study yet; the game plays Elrond’s.',
     alatar: 'Roster slice C: no takes in the study yet; the game plays Radagast’s.',
+    shelob: 'Roster slice D: no takes in the study yet; the game plays Sharku’s Warg bite.',
   } as Pending<UnitId>,
 
   /** Items without their art in public/items, or without a pick in art/items/picks.json (`pnpm items`). */
@@ -70,10 +75,7 @@ export const PENDING = {
    * budget), so two players can't both reach it. docs/roster-plan.md, Target traits, gives each one
    * its spare.
    */
-  traitSpare: {
-    mordor: 'Six Mordor units for a top breakpoint of 6: Shelob is the seventh, in slice D.',
-    burglar: 'Six Burglars for a top breakpoint of 6: Shelob is the seventh, in slice D.',
-  } as Pending<TraitId>,
+  traitSpare: {} as Pending<TraitId>,
 };
 
 /** The ids that have their piece: those not listed as lacking it. */

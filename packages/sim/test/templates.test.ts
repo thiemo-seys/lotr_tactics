@@ -56,6 +56,7 @@ const TABLE: Readonly<Record<UnitId, readonly [cost: number, template: string, r
   bandobras: [2, 'bruiser', 1],
   arwen: [3, 'fighter', 1],
   alatar: [3, 'caster', 4],
+  shelob: [5, 'bruiser', 1],
 };
 
 describe('stat templates', () => {
@@ -132,8 +133,8 @@ describe('costs and classes', () => {
     for (const [id, [cost]] of Object.entries(TABLE)) expect(UNITS[id as UnitId].cost, id).toBe(cost);
   });
 
-  it('hold 9, 9, 9, 9 and 8 units at costs 1 to 5', () => {
-    expect([1, 2, 3, 4, 5].map((cost) => ROSTER.filter((u) => u.cost === cost).length)).toEqual([9, 9, 9, 9, 8]);
+  it('hold 9 units at every cost', () => {
+    expect([1, 2, 3, 4, 5].map((cost) => ROSTER.filter((u) => u.cost === cost).length)).toEqual([9, 9, 9, 9, 9]);
   });
 
   it('make Faramir a Captain and Boromir a Guardian', () => {
@@ -142,8 +143,8 @@ describe('costs and classes', () => {
   });
 
   it('put the copies of each cost in the pool, by the moved costs', () => {
-    // design.md section 8: 22, 20, 17, 10 and 9 copies per unit, for 9, 9, 9, 9 and 8 units.
+    // design.md section 8: 22, 20, 17, 10 and 9 copies per unit, for 9 units at every cost.
     const perCost = [1, 2, 3, 4, 5].map((cost) => UNIT_IDS.filter((id) => UNITS[id].cost === cost).reduce((n, id) => n + POOL_COPIES[UNITS[id].cost], 0));
-    expect(perCost).toEqual([9 * 22, 9 * 20, 9 * 17, 9 * 10, 8 * 9]);
+    expect(perCost).toEqual([9 * 22, 9 * 20, 9 * 17, 9 * 10, 9 * 9]);
   });
 });

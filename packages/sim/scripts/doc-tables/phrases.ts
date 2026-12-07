@@ -39,9 +39,10 @@ function baseIncome(): string {
   return `${parts.join(', ')}, then ${INCOME.standard} gold every PvP and PvE round`;
 }
 
-/** "7 at each of costs 1 to 4 and 8 at cost 5". */
+/** "9 at each cost", or "7 at each of costs 1 to 4 and 8 at cost 5". */
 function unitsPerCost(): string {
   const counts = [1, 2, 3, 4, 5].map((cost) => ROSTER.filter((u) => u.cost === cost).length);
+  if (counts.every((c) => c === counts[0])) return `${counts[0]} at each cost`;
   if (counts.slice(0, 4).every((c) => c === counts[0])) return `${counts[0]} at each of costs 1 to 4 and ${counts[4]} at cost 5`;
   return and(counts.map((c, i) => `${c} at cost ${i + 1}`));
 }

@@ -17,7 +17,9 @@ import {
   despair,
   execute,
   farthestEnemyWithin,
+  poison,
   step,
+  stun,
   summon,
 } from './build.js';
 
@@ -87,5 +89,16 @@ export const MORDOR = {
       name: UNIT_NAMES['mouth-of-sauron'].ability, windupSeconds: 0.5, delivery: 'strike',
       steps: [step(area(1, TARGET), damage(80, 'magic'), despair(25, 4))],
     },
+  },
+  shelob: {
+    id: 'shelob',
+    name: UNIT_NAMES.shelob.name,
+    cost: 5,
+    origin: 'mordor',
+    classes: ['burglar'],
+    template: 'bruiser',
+    large: true,
+    // The stun first, so a Hobbit that shrugs it off is poisoned all the same.
+    ability: { name: UNIT_NAMES.shelob.ability, windupSeconds: 0.5, delivery: 'strike', steps: [step(TARGET, stun(1.5), poison(40, 4, 'true', 50))] },
   },
 } satisfies Partial<Record<UnitId, UnitDef>>;

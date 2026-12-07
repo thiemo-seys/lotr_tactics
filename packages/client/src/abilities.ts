@@ -252,6 +252,17 @@ function partOf(effect: Effect, self: boolean, units: Units, caster: Caster): Pa
     case 'grace':
       // "5s of Grace", ahead of what Grace does, which would otherwise end on the seconds.
       return give(`${seconds(effect.seconds)} of Grace: survives fatal damage and heals ${value('H', effect.pct)}`, undefined, self, units);
+    case 'poison':
+      // "poisons it for 4s: 160 true damage a second, and it is Wounded (50% less healing)", its
+      // length ahead of what it does, as Grace's is.
+      return {
+        verb: ['poisons', 'poisoning'],
+        words: () => {
+          const who = units.get();
+          const wounded = units.get() === 'them' ? 'they are' : 'it is';
+          return `${who} for ${seconds(effect.seconds)}: ${value('D', effect.pct)} ${effect.type} damage a second, and ${wounded} Wounded (${effect.woundedPct}% less healing)`;
+        },
+      };
     case 'buff':
     case 'dashAdjacentTo':
     case 'dashThroughLine':

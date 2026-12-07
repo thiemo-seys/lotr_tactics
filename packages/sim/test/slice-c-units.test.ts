@@ -72,8 +72,8 @@ function abilityHits(events: readonly CombatEvent[], source: UnitState): [number
 }
 
 describe('the roster (design 5, sim-spec 7.1)', () => {
-  it('ends with the four new ids, in order, and names them', () => {
-    expect((UNIT_ORDER as readonly string[]).slice(-4)).toEqual(['gloin', 'bandobras', 'arwen', 'alatar']);
+  it('ends with the four new ids, in order, before roster slice D’s Shelob, and names them', () => {
+    expect((UNIT_ORDER as readonly string[]).slice(-5, -1)).toEqual(['gloin', 'bandobras', 'arwen', 'alatar']);
     expect(['gloin', 'bandobras', 'arwen', 'alatar'].map((id) => [names[id]?.name, names[id]?.ability])).toEqual([
       ['Glóin', 'Cleaving blow'],
       ['Bandobras', 'Bullroarer'],
@@ -118,11 +118,12 @@ describe('the roster (design 5, sim-spec 7.1)', () => {
     expect([base.maxHealth, base.attackDamage, base.armor, base.magicResist, base.startMana, base.maxMana]).toEqual([health, attackDamage, resist, resist, startMana, maxMana]);
   });
 
-  it('counts 44 units, 9 at each of costs 1 to 4 and 8 at cost 5', () => {
+  // With roster slice D's Shelob, a 5-cost, since (slice-d-units.test.ts).
+  it('counts 45 units, 9 at every cost', () => {
     const all = Object.values(units) as Def[];
-    expect(all).toHaveLength(44);
-    expect(UNIT_ORDER).toHaveLength(44);
-    expect([1, 2, 3, 4, 5].map((cost) => all.filter((u) => u.cost === cost).length)).toEqual([9, 9, 9, 9, 8]);
+    expect(all).toHaveLength(45);
+    expect(UNIT_ORDER).toHaveLength(45);
+    expect([1, 2, 3, 4, 5].map((cost) => all.filter((u) => u.cost === cost).length)).toEqual([9, 9, 9, 9, 9]);
   });
 
   it.each([
@@ -139,13 +140,13 @@ describe('the roster (design 5, sim-spec 7.1)', () => {
     expect(all.filter((u) => u.origin === trait || u.classes.includes(trait)).length).toBe(count);
   });
 
-  it('keeps the traits’ breakpoints, Istari’s at 2 alone, and Treebeard, Sauron and the Olog-hai as its Large units', () => {
+  it('keeps the traits’ breakpoints, Istari’s at 2 alone, and Treebeard, Sauron, the Olog-hai and, since roster slice D, Shelob as its Large units', () => {
     // design 4: "Their effects don't change; Istari keeps its one breakpoint, 2."
     expect(TRAITS.istari.breakpoints).toEqual([2]);
     expect(TRAITS.hobbit.breakpoints).toEqual([2, 4, 6]);
     expect(TRAITS.elf.breakpoints).toEqual([2, 4]);
     expect(TRAITS.dwarf.breakpoints).toEqual([2, 3]);
-    expect(Object.keys(units).filter((id) => def(id).large).sort()).toEqual(['olog-hai', 'sauron', 'treebeard']);
+    expect(Object.keys(units).filter((id) => def(id).large).sort()).toEqual(['olog-hai', 'sauron', 'shelob', 'treebeard']);
   });
 });
 
@@ -189,7 +190,7 @@ describe('Glóin’s Cleaving blow (sim-spec 9.1 and 10.5)', () => {
     const events = stepTo(fight, 13);
     expect(castsOf(events)).toMatchObject([{ tick: 1, unit: gloin.id, ability: 'Cleaving blow', releaseTick: 13, readyTick: 16 }]);
     expect(ofType(events, 'damage')).toEqual([
-      { type: 'damage', tick: 13, source: gloin.id, target: gimli.id, amount, absorbed: 0, damageType: 'true', crit: false, kind: 'ability', savedBy: null },
+      { type: 'damage', tick: 13, source: gloin.id, target: gimli.id, amount, absorbed: 0, damageType: 'true', crit: false, kind: 'ability', savedBy: null, poison: false },
     ]);
   });
 });
@@ -213,7 +214,7 @@ describe('Bandobras’s Bullroarer (sim-spec 10.4, Knockback, and 10.5)', () => 
     const { bandobras, victim: gimli, events } = bullroarer(b('gimli', 3, 4));
     expect(castsOf(events)).toMatchObject([{ tick: 1, unit: bandobras.id, ability: 'Bullroarer', releaseTick: 13, readyTick: 16 }]);
     expect(events.filter((e) => e.tick === 13 && (e.type === 'damage' || (e.type as string) === 'displace'))).toEqual([
-      { type: 'damage', tick: 13, source: bandobras.id, target: gimli.id, amount: 214, absorbed: 0, damageType: 'physical', crit: false, kind: 'ability', savedBy: null },
+      { type: 'damage', tick: 13, source: bandobras.id, target: gimli.id, amount: 214, absorbed: 0, damageType: 'physical', crit: false, kind: 'ability', savedBy: null, poison: false },
       { type: 'displace', tick: 13, unit: gimli.id, source: bandobras.id, kind: 'knockback', path: [at(3, 4), at(2, 5), at(2, 6)], departTick: 13, arriveTick: 23 },
     ]);
     expect(gimli.hex).toEqual(at(2, 6));

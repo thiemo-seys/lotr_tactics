@@ -82,15 +82,16 @@ describe('the roster (design 5, sim-spec 7.1)', () => {
     expect(unitOf(fight, id, 'A').base.range).toBe(range);
   });
 
-  // Roster slice C's four units since (slice-c-units.test.ts): Glóin, Bandobras, Arwen and Alatar.
-  it('counts 44 units, 9 / 9 / 9 / 9 / 8 by cost', () => {
+  // Roster slice C's four units since (slice-c-units.test.ts): Glóin, Bandobras, Arwen and Alatar; and
+  // roster slice D's Shelob (slice-d-units.test.ts).
+  it('counts 45 units, 9 at every cost', () => {
     const all = Object.values(units) as Def[];
-    expect(all).toHaveLength(44);
-    expect([1, 2, 3, 4, 5].map((cost) => all.filter((u) => u.cost === cost).length)).toEqual([9, 9, 9, 9, 8]);
+    expect(all).toHaveLength(45);
+    expect([1, 2, 3, 4, 5].map((cost) => all.filter((u) => u.cost === cost).length)).toEqual([9, 9, 9, 9, 9]);
   });
 
   it.each([
-    ['mordor', 6],
+    ['mordor', 7],
     ['isengard', 5],
     ['istari', 3],
     ['sage', 7],
@@ -103,8 +104,8 @@ describe('the roster (design 5, sim-spec 7.1)', () => {
     expect(all.filter((u) => u.origin === trait || u.classes.includes(trait)).length).toBe(count);
   });
 
-  it('has Treebeard, Sauron and the Olog-hai as its Large units', () => {
-    expect(Object.keys(units).filter((id) => def(id).large).sort()).toEqual(['olog-hai', 'sauron', 'treebeard']);
+  it('has Treebeard, Sauron, the Olog-hai and Shelob as its Large units', () => {
+    expect(Object.keys(units).filter((id) => def(id).large).sort()).toEqual(['olog-hai', 'sauron', 'shelob', 'treebeard']);
   });
 });
 

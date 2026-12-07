@@ -171,6 +171,9 @@ export function abilityNumbers(ability: AbilityDef): { allowed: Set<number>; req
           case 'grace':
             need(effect.pct / 100, effect.seconds);
             break;
+          case 'poison':
+            need(effect.pct / 100, effect.seconds, effect.woundedPct);
+            break;
           case 'summon':
             need(effect.count);
             break;

@@ -99,6 +99,7 @@ const UNIT_TIMING: Readonly<Record<UnitId, readonly [number, Delivery]>> = {
   bandobras: [0.4, 'strike'],
   arwen: [0.5, 'strike'],
   alatar: [0.5, 'projectile'],
+  shelob: [0.5, 'strike'],
 };
 
 /** sim-spec 7.6: the monsters' wind-ups and deliveries. */

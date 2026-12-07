@@ -29,13 +29,14 @@ function copies(game: Game): Map<UnitId, number> {
 }
 
 describe('the pool with roster slice C (design 8)', () => {
-  it('starts at 693 copies: 9 units at each of costs 1 to 4 and 8 at cost 5, with the copies per cost unchanged', () => {
-    // 9 × 22 + 9 × 20 + 9 × 17 + 9 × 10 + 8 × 9 = 198 + 180 + 153 + 90 + 72 = 693.
+  // With roster slice D's Shelob, a ninth 5-cost, since (slice-d-game.test.ts).
+  it('starts at 702 copies: 9 units at every cost, with the copies per cost unchanged', () => {
+    // 9 × 22 + 9 × 20 + 9 × 17 + 9 × 10 + 9 × 9 = 198 + 180 + 153 + 90 + 81 = 702.
     const pool = new Pool();
     const costs: Cost[] = [1, 2, 3, 4, 5];
     expect(costs.map((cost) => POOL_COPIES[cost])).toEqual([22, 20, 17, 10, 9]);
-    expect(costs.map((cost) => pool.countOfCost(cost))).toEqual([198, 180, 153, 90, 72]);
-    expect(costs.reduce((sum, cost) => sum + pool.countOfCost(cost), 0)).toBe(693);
+    expect(costs.map((cost) => pool.countOfCost(cost))).toEqual([198, 180, 153, 90, 81]);
+    expect(costs.reduce((sum, cost) => sum + pool.countOfCost(cost), 0)).toBe(702);
     // Glóin costs 1, Bandobras 2, Arwen and Alatar 3.
     expect(NEW.map((id) => pool.count(id as UnitId))).toEqual([22, 20, 17, 17]);
   });
@@ -60,11 +61,11 @@ describe('bots with roster slice C (game-spec 11)', () => {
     expect(Object.fromEntries(rows)).toEqual({ gloin: 3, bandobras: 3, arwen: 2, alatar: 0 });
   });
 
-  it('finish a full 8-bot game with the 44 units, conserving copies and giving out every place once', () => {
+  it('finish a full 8-bot game with the 45 units, conserving copies and giving out every place once', () => {
     const game = createGame({ seed: 11, players: 8 });
     const starting = new Map(UNIT_IDS.map((id) => [id, POOL_COPIES[UNITS[id].cost]]));
-    expect(UNIT_IDS).toHaveLength(44);
-    expect([...starting.values()].reduce((sum, n) => sum + n, 0)).toBe(693);
+    expect(UNIT_IDS).toHaveLength(45);
+    expect([...starting.values()].reduce((sum, n) => sum + n, 0)).toBe(702);
     new Autopilot(game, 11).playUntil(undefined, () => expect(copies(game)).toEqual(starting));
     expect(game.isOver()).toBe(true);
     expect(game.state.players.map((p) => p.placement).sort()).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);

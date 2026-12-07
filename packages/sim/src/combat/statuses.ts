@@ -1,6 +1,7 @@
 // The statuses on one unit (docs/sim-spec.md section 12.1): stuns, stun immunity, untargetable,
-// silences, slows, Armor and Magic Resist reductions, buffs, Despair, Grace and shields. A taunt names its
-// taunter, so the fight keeps it on the unit (combat.ts). Grace's save is in grace.ts.
+// silences, slows, Armor and Magic Resist reductions, buffs, Despair, Grace, poisons, Wounded and shields.
+// A taunt names its taunter, so the fight keeps it on the unit (combat.ts). Grace's save is in grace.ts,
+// and a poison's damage in poison.ts.
 //
 // Times are ticks. A status is active until the start of its `expiresTick`, when step 1 of the
 // tick removes it (section 6.4).
@@ -13,12 +14,26 @@ export type TimedStatus = 'stun' | 'stunImmune' | 'untargetable' | 'silence';
 
 export type ReducibleStat = 'armor' | 'magicResist';
 
-export type StatusKind = TimedStatus | 'taunt' | 'slow' | 'reduce' | 'buff' | 'despair' | 'grace';
+export type StatusKind = TimedStatus | 'taunt' | 'slow' | 'reduce' | 'buff' | 'despair' | 'grace' | 'poison' | 'wounded';
 
 /** A Grace on a unit (section 12.1): the unit that gave it, the heal it holds, not yet rounded, and its expiry. */
 export interface Grace {
   readonly source: number;
   readonly heal: number;
+  readonly expiresTick: number;
+}
+
+/** A poison on a unit (section 12.1): its poisoner, the damage a second it holds, not yet rounded, and its expiry. */
+export interface Poison {
+  readonly source: number;
+  readonly value: number;
+  readonly expiresTick: number;
+}
+
+/** A unit's Wounded (section 12.1): the poisoner that gave or last renewed it, the percent it cuts heals by, and its expiry. */
+export interface Wounded {
+  readonly source: number;
+  readonly pct: number;
   readonly expiresTick: number;
 }
 
@@ -31,6 +46,10 @@ export interface StatusState {
   despairPct(): number;
   /** The unit's Grace, until a save spends it or it expires; null without one (section 12.1). */
   grace(): Grace | null;
+  /** The unit's poisons, each its own, oldest first (section 12.1). */
+  poisons(): readonly Poison[];
+  /** The unit's Wounded; null without one (section 12.1). */
+  wounded(): Wounded | null;
 }
 
 interface Expiring {
@@ -65,6 +84,8 @@ export class Statuses implements StatusState {
   private readonly buffs: Buff[] = [];
   private readonly despairs: Slow[] = [];
   private current: Grace | null = null;
+  private readonly poisoned: Poison[] = [];
+  private wound: Wounded | null = null;
   /** Earliest-expiring first, then oldest first: the order they absorb damage in. */
   private readonly shields: Shield[] = [];
   /** No status expires before this tick, so `expire` can skip the work until then. */
@@ -138,6 +159,36 @@ export class Statuses implements StatusState {
     this.current = null;
   }
 
+  poisons(): readonly Poison[] {
+    return this.poisoned;
+  }
+
+  /** Poisons add up, each with its own value and expiry (section 12.1). */
+  addPoison(poison: Poison): void {
+    this.poisoned.push(poison);
+    this.expiresAt(poison.expiresTick);
+  }
+
+  wounded(): Wounded | null {
+    return this.wound;
+  }
+
+  /** The percent the unit's Wounded cuts heals by; 0 without one (section 9.2). */
+  woundedPct(): number {
+    return this.wound?.pct ?? 0;
+  }
+
+  /**
+   * Wounds the unit, or renews its Wounded: the larger percent and the later expiry, from `source`
+   * (section 12.1). Returns the result.
+   */
+  woundBy(source: number, pct: number, expiresTick: number): Wounded {
+    const old = this.wound;
+    this.wound = { source, pct: Math.max(pct, old?.pct ?? 0), expiresTick: Math.max(expiresTick, old?.expiresTick ?? 0) };
+    this.expiresAt(this.wound.expiresTick);
+    return this.wound;
+  }
+
   addShield(amount: number, expiresTick: number): void {
     // After every shield that expires no later, so shields expiring together keep creation order.
     const later = this.shields.findIndex((s) => s.expiresTick > expiresTick);
@@ -169,11 +220,14 @@ export class Statuses implements StatusState {
     const reductions = removeExpired(this.reductions, tick);
     const buffs = removeExpired(this.buffs, tick);
     removeExpired(this.despairs, tick);
+    removeExpired(this.poisoned, tick);
     if (this.current !== null && this.current.expiresTick <= tick) this.current = null;
+    if (this.wound !== null && this.wound.expiresTick <= tick) this.wound = null;
     this.nextExpiry = Infinity;
     for (const status of TIMED_STATUSES) if (this.timers[status] !== 0) this.expiresAt(this.timers[status]);
     if (this.current !== null) this.expiresAt(this.current.expiresTick);
-    for (const list of [this.shields, this.slows, this.reductions, this.buffs, this.despairs]) {
+    if (this.wound !== null) this.expiresAt(this.wound.expiresTick);
+    for (const list of [this.shields, this.slows, this.reductions, this.buffs, this.despairs, this.poisoned]) {
       for (const entry of list) this.expiresAt(entry.expiresTick);
     }
     return slows || reductions || buffs;

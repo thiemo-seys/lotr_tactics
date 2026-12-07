@@ -2,7 +2,7 @@
 // the timings they are measured in (docs/sim-spec.md sections 6.4 and 10.6).
 
 import { ABILITIES, ATTACKS, MOVEMENT, TICKS_PER_SECOND } from '../data/rules.js';
-import type { AbilityStep, Effect, Selector } from '../data/units.js';
+import type { AbilityStep, DamageType, Effect, Selector } from '../data/units.js';
 import type { Hex } from '../hex.js';
 import type { CastAim, DashEvent } from './events.js';
 import type { Unit } from './fighters.js';
@@ -164,4 +164,6 @@ export type QueueEntry =
   /** Ability steps after a delay. */
   | { readonly kind: 'delayed'; readonly dueTick: number; readonly caster: Unit; readonly steps: readonly AbilityStep[] }
   /** A Rider's flank charge damage, when it arrives (section 12.3). */
-  | { readonly kind: 'flank'; readonly dueTick: number; readonly source: Unit; readonly target: Unit; readonly damage: number };
+  | { readonly kind: 'flank'; readonly dueTick: number; readonly source: Unit; readonly target: Unit; readonly damage: number }
+  /** One second's damage of a poison, `value` as it was worked out when the poison landed (section 10.6, Poisons). */
+  | { readonly kind: 'poison'; readonly dueTick: number; readonly source: Unit; readonly target: Unit; readonly value: number; readonly damageType: DamageType };
