@@ -43,7 +43,7 @@ export const ABILITY_LEVELS: Readonly<Record<UnitId, number>> = {
   gorbag: 257,
   eomer: 101,
   grima: 114,
-  shagrat: 111,
-  'olog-hai': 49,
+  shagrat: 109,
+  'olog-hai': 70,
   'mouth-of-sauron': 87,
 };
