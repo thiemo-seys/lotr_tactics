@@ -3,6 +3,7 @@
 
 import { Autopilot, TICKS_PER_SECOND, createGame, type Action, type ActionResult, type Game } from '@lotr-tactics/sim';
 import { MATCH, TIMERS } from './config.js';
+import { CouncilPace } from './council-pace.js';
 import type { Host } from './host.js';
 import { SILENT, type Logger } from './log.js';
 import type { ServerMessage } from './protocol.js';
@@ -46,6 +47,8 @@ export type MatchInput =
   | { readonly kind: 'leave'; readonly at: number; readonly seat: number }
   /** The step's time ran out. */
   | { readonly kind: 'timeout'; readonly at: number }
+  /** A bot's time to pick in a Council turn came (section 5.1). */
+  | { readonly kind: 'botPick'; readonly at: number }
   /**
    * Every person is out, and the bots played a step of the rest of the game (section 5.1). Each
    * step is an input of its own, so a replay doesn't depend on how the updates sliced them.
@@ -91,6 +94,8 @@ export class Match {
   /** The round shown during a fight step. */
   private round: RoundRecord | null = null;
   private readonly readySeats = new Set<number>();
+  /** When the bots pick in a Council turn people watch. */
+  private readonly pace: CouncilPace;
   /** When the match was made, in host milliseconds. */
   private readonly madeAt: number;
   private readonly inputs: MatchInput[] = [];
@@ -108,6 +113,7 @@ export class Match {
     this.autopilot = new Autopilot(this.game, options.seed);
     this.people = [...options.people];
     this.connected = options.people.map((person, seat) => person && options.connected[seat] === true);
+    this.pace = new CouncilPace(this.game, (seat) => this.botControlled(seat));
   }
 
   /** Starts the first step and sends everyone their view. */
@@ -185,6 +191,9 @@ export class Match {
         return;
       case 'timeout':
         this.timeout();
+        return;
+      case 'botPick':
+        this.botPick();
         return;
       case 'step':
         this.playStep();
@@ -274,9 +283,29 @@ export class Match {
       this.broadcast();
       return;
     }
+    // Bots whose time has come pick first, so a step that ran out waited for them as it would have.
+    while (this.step.kind === 'council' && this.pace.at !== null && this.options.host.now() >= this.pace.at) this.botPick();
     const { endsAt } = this.step;
     if (endsAt === null || this.options.host.now() < endsAt) return;
     this.timeout();
+  }
+
+  /** The next bot in the Council group picks, and the next one's time is set, or the next group starts. */
+  private botPick(): void {
+    if (this.step.kind !== 'council') return;
+    this.handle({ kind: 'botPick' }, () => {
+      const due = this.pace.at ?? this.options.host.now();
+      const seat = this.pace.take();
+      if (seat !== null) {
+        if (this.autopilot.pick((s) => s === seat)) {
+          this.enter();
+          this.broadcast();
+          return;
+        }
+      }
+      this.pace.schedule(due);
+      this.broadcast();
+    });
   }
 
   /** The step's time has run out. */
@@ -331,11 +360,14 @@ export class Match {
         return;
       }
       if (this.game.state.phase === 'council') {
-        // Bots completed the group, so the next group or planning starts.
-        if (this.autopilot.pick((seat) => this.botControlled(seat))) continue;
+        // With nobody left to watch, the bots pick at once, and if they complete the group, the next
+        // group or planning starts. Otherwise they pick one by one (section 5.1).
+        if (this.everyoneOut() && this.autopilot.pick((seat) => this.botControlled(seat))) continue;
         this.step = { kind: 'council', endsAt: this.after(TIMERS.councilPick) };
+        this.pace.start(this.options.host.now());
         return;
       }
+      this.pace.stop();
       this.plan();
       // Bots have picked their Gifts by now, so this is a person with an offer.
       const offers = this.game.state.players.some((p) => p.giftOffer !== null);
@@ -383,6 +415,7 @@ export class Match {
   /** The game is over. The match logs how it ended, once, however it ended. */
   private over(): void {
     this.step = { kind: 'over', endsAt: null };
+    this.pace.stop();
     if (this.finishLogged) return;
     this.finishLogged = true;
     const { state } = this.game;

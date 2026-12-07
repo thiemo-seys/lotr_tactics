@@ -6,6 +6,11 @@ import { PLAYERS } from '@lotr-tactics/sim';
 export const TIMERS = {
   /** A Council group's turn to pick. */
   councilPick: 15,
+  /**
+   * How long a bot takes over its Council pick, counted from the start of its group's turn or from
+   * the pick before it, so people see the picks come one by one.
+   */
+  councilBotPick: 1.5,
   /** docs/design.md section 9. */
   planning: 30,
   /** Extra planning time when someone has a Gift offer to choose from. */

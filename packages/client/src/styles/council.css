@@ -1,0 +1,474 @@
+/*
+ * The Council of Elrond on the play page (docs/game-spec.md section 12, Council): the pick order as a
+ * row of wax seals, a group to each bracket, and the nine options as cards led by their unit's
+ * portrait. A pick is stamped as it comes: a wax seal on its card, and the unit it took on its
+ * picker's seal. Imported at the top of style.css, so its rules start at #council to win over the
+ * panels' own.
+ */
+
+@import './council-compact.css';
+
+#council {
+  top: calc(50% + 18px);
+  left: 50%;
+  width: min(980px, calc(100% - 500px));
+  min-width: 560px;
+  max-height: calc(100% - 24px);
+  overflow-y: auto;
+  transform: translate(-50%, -50%);
+}
+
+@media (max-width: 1200px) {
+  #council {
+    width: calc(100% - 430px);
+    min-width: 480px;
+  }
+}
+
+#council .cost-2 {
+  --cost: var(--cost-2);
+}
+
+#council .cost-3 {
+  --cost: var(--cost-3);
+}
+
+#council .cost-4 {
+  --cost: var(--cost-4);
+}
+
+#council .cost-5 {
+  --cost: var(--cost-5);
+}
+
+/* Whose turn it is, at the end of the title's line. */
+#council .panel-head {
+  gap: 12px;
+}
+
+#council .council-status {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  margin: 0 0 0 auto;
+  padding: 0 14px;
+  font: 600 13px/1.2 var(--font-body);
+  color: var(--text);
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(240, 200, 140, 0.25);
+  border-radius: 8px;
+}
+
+#council .council-status.your-turn {
+  background: linear-gradient(90deg, rgba(214, 176, 90, 0.32), rgba(214, 176, 90, 0.08));
+  border-color: var(--gold);
+  box-shadow: 0 0 18px rgba(214, 176, 90, 0.2);
+  animation: attention 1.8s var(--ease) infinite;
+}
+
+#council .council-status strong {
+  font: 700 14px/1 var(--font-display);
+  color: var(--gold-bright);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* The pick order: each group's seals over a bracket, with a tick under a group that has picked and an arrow under the one picking. */
+#council .council-order {
+  display: flex;
+  gap: 24px;
+  justify-content: center;
+  margin: 2px 0 10px;
+  padding: 0;
+  list-style: none;
+}
+
+#council .council-pair {
+  display: grid;
+  grid-template-rows: auto 6px 14px;
+  gap: 4px;
+  justify-items: center;
+  transition: opacity var(--normal) var(--ease);
+}
+
+#council .council-pair.next {
+  opacity: 0.6;
+}
+
+#council .seals {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#council .bracket {
+  box-sizing: border-box;
+  width: 100%;
+  border: 1px solid var(--gold-deep);
+  border-top: none;
+  border-radius: 0 0 6px 6px;
+}
+
+#council .council-pair.now .bracket {
+  border-color: var(--gold-bright);
+  border-width: 2px;
+}
+
+#council .pair-mark {
+  width: 14px;
+  height: 14px;
+  color: var(--success);
+  stroke-width: 3;
+}
+
+#council .council-pair.now .pair-mark {
+  color: var(--gold-bright);
+}
+
+#council .seal-seat {
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  width: 64px;
+  transition: transform var(--normal) var(--ease);
+}
+
+#council .council-pair.now .seal-seat {
+  transform: translateY(-3px);
+}
+
+#council .seal {
+  --cost: var(--cost-1);
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  font: 700 14px/1 var(--font-display);
+  color: var(--text-strong);
+  background: radial-gradient(circle at 38% 30%, #7a6650, #4a3a2a 60%, #24190f);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--leather-edge), 0 3px 6px rgba(0, 0, 0, 0.5);
+}
+
+#council .seal > .icon {
+  width: 22px;
+  height: 22px;
+}
+
+#council .seal-seat.you .seal:not(.took) {
+  color: var(--gold-ink);
+  background: radial-gradient(circle at 38% 30%, var(--gold-bright), var(--wax-council) 60%, #5a4012);
+}
+
+#council .council-pair.now .seal-seat:not(.picked) .seal {
+  animation: council-seal-glow 1.6s var(--ease) infinite;
+}
+
+#council .seal.took {
+  background: radial-gradient(ellipse at 50% 70%, var(--cost), var(--card-face) 80%);
+  box-shadow: 0 0 0 2px var(--cost), 0 3px 6px rgba(0, 0, 0, 0.5);
+}
+
+#council .seal.took .art {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+#council .seal.took .chip {
+  position: absolute;
+  right: -8px;
+  bottom: -6px;
+}
+
+#council .seal-seat.fresh .seal.took {
+  animation: council-pop 0.45s var(--ease) both;
+}
+
+#council .seat-name {
+  max-width: 64px;
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#council .seal-seat.you .seat-name {
+  font-weight: 700;
+  color: var(--gold-bright);
+}
+
+/* The options: the portrait fills the card, with its name, traits and item over the bottom. */
+#council #options {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+
+#council .council-card {
+  --cost: var(--cost-1);
+  position: relative;
+  display: block;
+  height: 172px;
+  padding: 0;
+  overflow: hidden;
+  font: inherit;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  background: radial-gradient(ellipse at 50% 42%, color-mix(in srgb, var(--cost) 70%, transparent) 0%, var(--card-face) 78%);
+  border: 0;
+  border-radius: 12px;
+  box-shadow:
+    0 0 0 2px var(--leather-edge),
+    0 0 0 3px color-mix(in srgb, var(--cost) 60%, transparent),
+    0 3px 0 3px #140b05;
+  transition:
+    transform var(--fast) var(--ease),
+    box-shadow var(--fast) var(--ease);
+}
+
+:where(body:not(.touch-input)) #council .council-card:not([aria-disabled='true']):hover,
+#council .council-card:not([aria-disabled='true']):active {
+  transform: translateY(-4px);
+  box-shadow:
+    0 0 0 2px var(--leather-edge),
+    0 0 0 3px var(--gold-bright),
+    0 12px 26px rgba(0, 0, 0, 0.55);
+}
+
+#council .council-card[aria-disabled='true'] {
+  cursor: default;
+}
+
+#council .council-card > .art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 20%;
+}
+
+/* A unit with no portrait yet shows its origin's emblem. */
+#council .council-card > .emblem {
+  position: absolute;
+  top: 22%;
+  left: 50%;
+  width: 72px;
+  height: 72px;
+  color: color-mix(in srgb, var(--cost) 55%, white);
+  opacity: 0.45;
+  transform: translateX(-50%);
+}
+
+#council .council-card .cost-gem {
+  position: absolute;
+  top: 9px;
+  left: 9px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  font: 800 12px/1 var(--font-body);
+  color: #0d1117;
+  background: var(--cost);
+  border: 2px solid var(--card-face);
+  border-radius: 50%;
+}
+
+#council .council-card .brings {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.7));
+}
+
+#council .council-card .info {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  gap: 3px;
+  padding: 30px 10px 9px;
+  background: linear-gradient(180deg, transparent, rgba(10, 8, 6, 0.92) 50%);
+}
+
+#council .council-card .name {
+  overflow: hidden;
+  font: 700 16px/1.1 var(--font-display);
+  color: var(--parchment-light);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#council .council-card .traits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+}
+
+#council .council-card .brings-name {
+  font: 600 12px/1.2 var(--font-body);
+  color: var(--text);
+}
+
+/* The rings: the One Ring's card smoulders; a Ring of Power's has a gilded double frame. Each names its ring. */
+#council .council-card.one-ring {
+  animation: council-ember 2.4s var(--ease) infinite;
+}
+
+#council .council-card.one-ring .brings-name {
+  color: var(--ring-burden);
+}
+
+#council .council-card.ring-of-power {
+  box-shadow:
+    0 0 0 2px var(--gold),
+    0 0 0 5px var(--leather-edge),
+    0 0 0 6px var(--gold-deep),
+    0 3px 0 6px #140b05;
+}
+
+#council .council-card.ring-of-power .brings-name {
+  color: var(--gold-bright);
+}
+
+/* A taken option: greyed, with its picker's wax seal stamped on it and their name under. */
+#council .council-card.taken {
+  animation: none;
+}
+
+#council .council-card.taken > :is(.art, .emblem, .info, .brings, .cost-gem) {
+  filter: grayscale(0.85) brightness(0.55);
+}
+
+#council .taken-mark {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 8px;
+  justify-items: center;
+  background: rgba(10, 8, 6, 0.35);
+}
+
+#council .taken-mark .wax {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  font: 700 17px/1 var(--font-display);
+  color: var(--text-strong);
+  background: radial-gradient(circle at 38% 30%, #e0706a, var(--wax-pvp) 60%, #2a0a0a);
+  border-radius: 50%;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+  transform: rotate(-12deg);
+}
+
+#council .taken-mark .wax .icon {
+  width: 24px;
+  height: 24px;
+}
+
+#council .taken-mark.yours .wax {
+  color: var(--gold-ink);
+  background: radial-gradient(circle at 38% 30%, var(--gold-bright), var(--wax-council) 60%, #5a4012);
+}
+
+#council .council-card.fresh .wax {
+  animation: council-stamp 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+#council .taken-by {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  max-width: 150px;
+  padding: 3px 9px 3px 6px;
+  overflow: hidden;
+  font: 700 12px/1.2 var(--font-body);
+  color: var(--ink);
+  white-space: nowrap;
+  background: var(--parchment);
+  border-radius: 4px;
+}
+
+#council .taken-by .icon {
+  width: 13px;
+  height: 13px;
+}
+
+@keyframes council-stamp {
+  0% {
+    opacity: 0;
+    transform: scale(2.6) rotate(-40deg);
+  }
+
+  55% {
+    opacity: 1;
+    transform: scale(0.86) rotate(-8deg);
+  }
+
+  100% {
+    transform: scale(1) rotate(-12deg);
+  }
+}
+
+@keyframes council-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+
+  70% {
+    transform: scale(1.15);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes council-seal-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 2px var(--gold), 0 0 12px rgba(243, 210, 122, 0.35);
+  }
+
+  50% {
+    box-shadow: 0 0 0 3px var(--gold-bright), 0 0 26px rgba(243, 210, 122, 0.7);
+  }
+}
+
+@keyframes council-ember {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 2px var(--leather-edge),
+      0 0 0 3px var(--gold-deep),
+      inset 0 0 22px rgba(242, 161, 74, 0.3);
+  }
+
+  50% {
+    box-shadow:
+      0 0 0 2px var(--leather-edge),
+      0 0 0 3px var(--ring-burden),
+      0 0 22px rgba(240, 106, 76, 0.45),
+      inset 0 0 34px rgba(240, 106, 76, 0.45);
+  }
+}
+
+/* With less motion, picks are shown as they end: stamped, without the stamping. */
+@media (prefers-reduced-motion: reduce) {
+  #council :is(.council-card, .seal, .council-status, .wax) {
+    animation: none !important;
+  }
+}

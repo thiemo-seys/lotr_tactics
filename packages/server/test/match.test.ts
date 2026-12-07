@@ -343,3 +343,65 @@ describe('Test starts', () => {
     expect(fingerprint(replayRecord(record).match.game.state)).toBe(fingerprint(t.match.game.state));
   });
 });
+
+describe('Bots in a Council', () => {
+  /** Plays on with the timers until a Council turn starts, at 2-4, with no option taken yet. */
+  function toCouncil(seed: number): TestMatch {
+    const t = testMatch(seed, [0]);
+    while (t.match.stepKind !== 'council') timeOut(t);
+    expect([t.match.game.state.stage, t.match.game.state.round]).toEqual([2, 4]);
+    return t;
+  }
+
+  const picked = (t: TestMatch, seat: number) => t.match.game.state.council!.options.some((o) => o.pickedBy === seat);
+
+  it('pick one by one, in seat order, each after its time, while a person is in the game', () => {
+    const t = toCouncil(21);
+    const council = t.match.game.state.council!;
+    const bots = [...council.groups[0]!].filter((seat) => seat !== 0).sort((a, b) => a - b);
+    expect(bots.length).toBeGreaterThan(0);
+    expect(council.options.every((o) => o.pickedBy === null)).toBe(true);
+    for (let i = 0; i < bots.length; i++) {
+      t.host.wait(TIMERS.councilBotPick - 0.001);
+      t.match.update();
+      expect(picked(t, bots[i]!)).toBe(false);
+      t.host.wait(0.001);
+      t.match.update();
+      expect(picked(t, bots[i]!)).toBe(true);
+      for (const later of bots.slice(i + 1)) expect(picked(t, later)).toBe(false);
+    }
+  });
+
+  it("let the person see each bot's pick as it comes", () => {
+    const t = toCouncil(22);
+    const before = t.inbox[0]!.length;
+    t.host.wait(TIMERS.councilBotPick);
+    t.match.update();
+    const view = last(t.inbox[0]!, 'state')!.state;
+    expect(t.inbox[0]!.length).toBe(before + 1);
+    expect(view.council!.options.filter((o) => o.pickedBy !== null)).toHaveLength(1);
+  });
+
+  it('start the next group once the bots complete theirs', () => {
+    const t = toCouncil(23);
+    // The person, with the lowest HP, picks in the first group; the second has only bots.
+    expect(t.match.game.state.council!.groups[0]).toContain(0);
+    expect(t.match.act(0, { type: 'pick', option: freeOption(t) }).ok).toBe(true);
+    t.host.wait(TIMERS.councilBotPick * 3);
+    t.match.update();
+    expect(t.match.game.state.council!.group).toBe(1);
+    t.host.wait(TIMERS.councilBotPick * 2);
+    t.match.update();
+    expect(t.match.game.state.council!.group).toBe(2);
+    expect(t.match.view(0).step).toEqual({ kind: 'council', ms: TIMERS.councilPick * 1000 });
+  });
+
+  it('are kept in the record, so a replay picks the same', () => {
+    const t = toCouncil(24);
+    t.host.wait(TIMERS.councilBotPick);
+    t.match.update();
+    const record = JSON.parse(JSON.stringify(t.match.record())) as MatchRecord;
+    expect(record.inputs.some((input) => input.kind === 'botPick')).toBe(true);
+    expect(fingerprint(replayRecord(record).match.game.state)).toBe(fingerprint(t.match.game.state));
+  });
+});
