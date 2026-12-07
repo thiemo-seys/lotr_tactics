@@ -141,6 +141,8 @@ describe('Evenstar gives Grace (sim-spec 10.3, 10.5, 12.1 and 14)', () => {
     [3, [], 675],
     // A Staff: +15 Ability Power, 300 × 115 / 100 = 345.
     [1, ['staff'], 345],
+    // 2★ with a Staff: 450 × 115 / 100 = 517.5, held unrounded until it heals (sim-spec 12.1).
+    [2, ['staff'], 517.5],
   ] as const)('holds 1.0 H at Arwen’s star level and Ability Power: %i★ with %j, %i', (star, items, heal) => {
     const { arwen, events } = evenstar([a('arwen', 3, 2, items, star)], [b('beregond', 3, 7)]);
     expect(gracesOf(events)).toEqual([grace(16, arwen, arwen, heal, 166)]);
@@ -225,8 +227,11 @@ describe('Evenstar’s ally: `lowestHealthPctAllyWithin(2)` with `self` (sim-spe
  * Beregond on board (3, 4), axial (1, 4), next to Haldir and 2 from Arwen, so Haldir is his target,
  * casts on `hitAt` (20 by default) and releases 12 ticks later.
  */
-function graceOnHaldir(health: number, options: { haldirItems?: readonly ItemId[]; beregondItems?: readonly ItemId[]; arwenStar?: Star; hitAt?: number; prepare?: (fight: Fight) => void } = {}) {
-  const staged = evenstar([a('arwen', 3, 2, [], options.arwenStar ?? 1), a('haldir', 3, 3, options.haldirItems ?? [])], [b('beregond', 3, 4, options.beregondItems ?? [])], {
+function graceOnHaldir(
+  health: number,
+  options: { haldirItems?: readonly ItemId[]; beregondItems?: readonly ItemId[]; arwenStar?: Star; arwenItems?: readonly ItemId[]; haldirStar?: Star; hitAt?: number; prepare?: (fight: Fight) => void } = {},
+) {
+  const staged = evenstar([a('arwen', 3, 2, options.arwenItems ?? [], options.arwenStar ?? 1), a('haldir', 3, 3, options.haldirItems ?? [], options.haldirStar ?? 1)], [b('beregond', 3, 4, options.beregondItems ?? [])], {
     hitter: 'beregond',
     hitAt: options.hitAt ?? 20,
     prepare: (fight) => {
@@ -308,6 +313,16 @@ describe('the save (sim-spec 9.1, Grace)', () => {
     events.push(...stepTo(fight, 32));
     expect(outcomeOn(events, 32)).toEqual([hit(32, beregond, haldir, 49, arwen), healed(32, arwen, haldir, 449)]);
     expect(haldir.health).toBe(450);
+  });
+
+  it('rounds the heal only as it heals: a Grace holding 517.5 heals 518', () => {
+    // A 2★ Arwen with a Staff holds 517.5 (sim-spec 10.2 and 12.1). A 3★ Haldir, max Health 1,012, has
+    // room for it: saved at 1, he heals Math.round(517.5) = 518, to 519.
+    const { fight, arwen, haldir, beregond, events } = graceOnHaldir(50, { arwenStar: 2, arwenItems: ['staff'], haldirStar: 3 });
+    expect(gracesOf(events)).toEqual([grace(16, arwen, haldir, 517.5, 166)]);
+    events.push(...stepTo(fight, 32));
+    expect(outcomeOn(events, 32)).toEqual([hit(32, beregond, haldir, 49, arwen), healed(32, arwen, haldir, 518)]);
+    expect(haldir.health).toBe(519);
   });
 
   it('heals in overtime cut as of the save, while the Grace keeps its 5 s', () => {
