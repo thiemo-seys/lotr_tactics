@@ -6,7 +6,7 @@ Every take is built only from what the play page's interface sounds already use:
 
 ## Chosen
 
-One take for every unit, marked `chosen` in `takes.ts`: the first four rounds on 3 December 2026, the fifth and the sixth on 5 December. The seventh round, also on 5 December, kept the five's takes. The eighth round was picked on 7 December.
+One take for every unit but the ninth round's five, marked `chosen` in `takes.ts`: the first four rounds on 3 December 2026, the fifth and the sixth on 5 December. The seventh round, also on 5 December, kept the five's takes. The eighth round was picked on 7 December; the ninth is still to pick.
 
 | Unit | Ability | Take |
 |---|---|---|
@@ -67,6 +67,10 @@ Each has its current take first, then four takes for the ability as it is now; t
 
 Roster slice B of `docs/roster-plan.md` brought four units after the seventh round: Gríma, Shagrat, the Olog-hai and the Mouth of Sauron. Each has three takes, at the end of `takes.ts`. Until one was picked by ear, the game played each one's first take, and `test/pending.ts` listed them (`abilitySound`). Like abilities are built on the picks for them, as before: Shagrat's blow on every enemy beside him on Gimli's anvil, and his horn on Gorbag's, the Olog-hai's blow on Dáin's mattock, the Mouth of Sauron's on the Ringwraith's dread, and Gríma's on Radagast's puff. Gríma's drain and the Olog-hai's pull are new to the study: a sinking glide as the mana leaves, and a chain's rattle and a scrape as the enemy is dragged in. They were picked on 7 December: Gríma's and the Mouth of Sauron's first takes, Shagrat's Iron and stone and the Olog-hai's Hill-troll. The picks are in `src/ability-sounds.ts`, the four left `test/pending.ts`, and `levels.mjs` ran again.
 
+## The ninth round
+
+Roster slices C and D brought five units after the eighth round: Glóin, Alatar, Bandobras and Arwen, and Shelob. The game first borrowed takes for them from other units; each now has three takes of its own, at the end of `takes.ts`, with none chosen yet, so the page opens on Glóin. Until one is picked by ear, the game plays each one's first take, and `test/pending.ts` lists them (`abilitySound`); their levels in `src/ability-levels.ts` were measured from those first takes, against the same median take as the other units'. Like abilities are built on the picks for them, as before, chosen by what each ability does now: Glóin's true damage on Merry's Armour cracks, the other blow that goes through armor; Alatar's bounce on Pippin's Sling whirr, with a blue ring for the magic; Bandobras's knockback on Beregond's Tower guard, the other single blow that puts its target out of the fight for a moment; Arwen's Grace on Galadriel's Phial light, the other Elf's light that keeps allies from harm; and Shelob's stun on Beregond's too, the other strike that stuns. New to the study are a knockback's whoosh as the target goes, Grace settling on one ally, and the poison: a seep under the stun's ring, or a drip for each second it bites, which plays the same whether or not the target lives that long, as Gimli's take plays the same whether or not his blow kills. Arwen's Gimli starts at 40% of his Health, so Grace lands on him, Alatar has four goblins in a row to bounce between, and Shelob stings Treebeard, who lives through the poison and whose regeneration Wounded cuts. When one is picked, its take goes into `src/ability-sounds.ts` in place of the first, its `chosen` is set here, it leaves `test/pending.ts`, and `levels.mjs` runs again.
+
 ## How it plays
 
 Each unit's cast is a short staged fight in the sim: its staging in `takes.ts`, with the caster set to full mana by hand so it casts on the first tick, and for Elrond and Aragorn two allies, and Gollum himself, set to 45% of their Health so the heal has something to do. Gimli's goblin archer beside him starts at half its Health, so his blow kills it and the kill's Attack Damage shows. Balin stands with Gimli and Dáin beside him, so his Attack Speed lands on Dwarves. Éowyn's target is the Witch-king, since her blow is doubled against the Nazgûl. Treebeard's and Radagast's goblins are held in place by allies to fight, so the boulder and the flock have them to land on. Gothmog's summoned Orc grunts are loaded through `extraModels`. The view is the game's `FightScene` and `Playback`, so it shows the real models, clips, telegraphs, projectiles, impacts and numbers.
@@ -75,7 +79,7 @@ A take has three parts, each timed from its own moment of the cast, read from th
 
 - **cast**: from the cast, through the wind-up;
 - **release**: from each hit's release, `releaseTick` plus the aim's `hitGap` for each later hit of a multi-hit ability;
-- **impact**: from each hit's landing, the aims' `landTick`s; for a charge or dash (Théoden, Khamûl, the Witch-king, Grishnákh) and for a single shot that lands on several enemies in turn (Pippin's bounce, Lurtz's line, Haldir's three arrows), each blow of the ability's damage as the fight plays on; for a delayed step (Frodo's strike), its delay after the release.
+- **impact**: from each hit's landing, the aims' `landTick`s; for a charge or dash (Théoden, Khamûl, the Witch-king, Grishnákh) and for a single shot that lands on several enemies in turn (Pippin's and Alatar's bounces, Lurtz's line, Haldir's three arrows), each blow of the ability's damage as the fight plays on; for a delayed step (Frodo's strike), its delay after the release.
 
 A release that leads to several impacts, a charge's or a bounce's, lasts until the last of them.
 

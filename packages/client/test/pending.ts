@@ -42,11 +42,11 @@ export const PENDING = {
    * chosen for the nearest ability, since every unit must have one there.
    */
   abilitySound: {
-    gloin: 'Roster slice C: no takes in the study yet; the game plays Gimli’s.',
-    bandobras: 'Roster slice C: no takes in the study yet; the game plays Beregond’s.',
-    arwen: 'Roster slice C: no takes in the study yet; the game plays Elrond’s.',
-    alatar: 'Roster slice C: no takes in the study yet; the game plays Radagast’s.',
-    shelob: 'Roster slice D: no takes in the study yet; the game plays Sharku’s Warg bite.',
+    gloin: 'Roster slice C: three takes in the study’s ninth round, none picked by ear yet; the game plays the first.',
+    bandobras: 'Roster slice C: three takes in the study’s ninth round, none picked by ear yet; the game plays the first.',
+    arwen: 'Roster slice C: three takes in the study’s ninth round, none picked by ear yet; the game plays the first.',
+    alatar: 'Roster slice C: three takes in the study’s ninth round, none picked by ear yet; the game plays the first.',
+    shelob: 'Roster slice D: three takes in the study’s ninth round, none picked by ear yet; the game plays the first.',
   } as Pending<UnitId>,
 
   /** Items without their art in public/items, or without a pick in art/items/picks.json (`pnpm items`). */
