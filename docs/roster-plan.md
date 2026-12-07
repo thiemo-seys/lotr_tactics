@@ -453,6 +453,7 @@ Everything for the existing 36 that the sim's present ability effects can carry,
 - **Sim:** mechanics 7 (Wounded) and 28 (poison).
 - **Client:** the poison and Wounded marks.
 - **Art:** Shelob's new rig kind and clips. Cost tiers: 9 at every cost.
+- **Docs: written.** `design.md` (sections 2, 4, 5, 7, 8, 12 and 13), `sim-spec.md`, `game-spec.md`, `viewer-spec.md`, `glossary.md`, `content-checklist.md` (section 11) and `animation-plan.md` (Shelob) describe this slice in blocks marked "With roster slice D", which go as it is built; `server-spec.md` needs nothing. Wounded's percent, which the plan didn't give, is 50 *(placeholder)*, held on the effect as a fourth parameter, `poison(mult, s, type, wounded)` (mechanic 28), so the number lives in the ability's data. The user's calls, in `design.md` section 12: the poison and Wounded count as one new mechanic for her complexity budget (item 8), as Gríma's selector is part of his drain, and Wounded multiplies with overtime's cut to healing (item 9). Smaller calls, made by the rules already there: Wounded cuts every heal, Grace's included, but no shield, and a Grace still saves; a poison goes on after Shelob falls, as a projectile in flight does, and through untargetability; a poison's damage never crits or is dodged, so the slice draws nothing from the generator; two poisons on a unit each run their own.
 
 ### Later
 
