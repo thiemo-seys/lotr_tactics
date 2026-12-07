@@ -60,7 +60,7 @@ describe('liveryOf', () => {
     for (const id of ['gorbag', 'shagrat', 'mouth-of-sauron'] as const) expect(LIVERY.units[id], id).toMatch(COLOUR);
   });
 
-  it('gives roster slice C’s Glóin, Bandobras and Arwen their factions’ colours, and Alatar a sea blue of his own', () => {
+  it('gives roster slice C’s Glóin, Bandobras and Arwen their factions’ colours, and Alatar a deep blue of his own', () => {
     expect(LIVERY.units.gloin).toBe('dwarf');
     expect(LIVERY.units.bandobras).toBe('hobbit');
     expect(LIVERY.units.arwen).toBe('elf');
