@@ -211,6 +211,17 @@ def _number(text: str, name: str) -> float:
 _TIMINGS = {}
 # Where each summon's stats are, in the sim's data: the file and the name of their block, for its range.
 SUMMON_STATS = {'orc-grunt': ('templates.ts', 'ORC_GRUNT_STATS'), 'eye-nazgul': ('ring.ts', 'eye')}
+# Slice C of docs/roster-plan.md: the units it brings in, with each one's template, its ability's
+# wind-up in seconds and its hits (docs/design.md section 5; docs/sim-spec.md section 10.6). Their
+# models are timed from here until the sim's data has each on this template; from then on from the
+# sim's data, as every other unit is. Remove an entry once the sim has it, and the table once it is
+# empty.
+PLANNED = {
+    'gloin': ('bruiser', 0.4, 1),
+    'bandobras': ('bruiser', 0.4, 1),
+    'arwen': ('fighter', 0.5, 1),
+    'alatar': ('caster', 0.5, 1),
+}
 
 
 def timing(unit: str) -> Timing:
@@ -238,17 +249,27 @@ def timing(unit: str) -> Timing:
         # Split file by file, so no file's imports end up in the last unit of the one before.
         origins = sorted(f for f in os.listdir(os.path.join(DATA, 'units')) if f.endswith('.ts') and f != 'build.ts')
         chunks = [c for f in origins for c in re.split(r'\n  [\w\']+[\w\'-]*: \{\n', _read(DATA, 'units', f))[1:]]
+        templates = {}
         for chunk in chunks:
             found = re.search(r"\bid: '([\w-]+)'", chunk)
             template = re.search(r"\btemplate: '(\w+)'", chunk)
             windup = re.search(r'\bwindupSeconds: ([0-9.]+)', chunk)
             if not (found and template and windup):
                 continue
+            templates[found.group(1)] = template.group(1)
             release = ticks(float(windup.group(1)))
             hits = max([int(h) for h in re.findall(r'\bhits: (\d+)', chunk)] or [1])
             melee = template.group(1) in melee_templates
             _TIMINGS[found.group(1)] = Timing(found.group(1), melee, melee_hit if melee else shot, release,
                                              [release + i * gap for i in range(hits)], 'DASH_' in chunk)
+        # Units the roster plan brings in, until the sim's data has them on their template (PLANNED).
+        for unit_id, (template, windup, hits) in PLANNED.items():
+            if templates.get(unit_id) == template:
+                continue
+            release = ticks(windup)
+            melee = template in melee_templates
+            _TIMINGS[unit_id] = Timing(unit_id, melee, melee_hit if melee else shot, release,
+                                       [release + i * gap for i in range(hits)], False)
         # The PvE monsters (monsters.ts): melee or ranged by their own stats' range, and an ability if
         # they have one, which may dash.
         monsters = _read(DATA, 'monsters.ts').split('export const MONSTERS')[1]
