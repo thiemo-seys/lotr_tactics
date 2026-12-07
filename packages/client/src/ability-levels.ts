@@ -46,9 +46,9 @@ export const ABILITY_LEVELS: Readonly<Record<UnitId, number>> = {
   shagrat: 109,
   'olog-hai': 70,
   'mouth-of-sauron': 87,
-  gloin: 133,
-  alatar: 160,
-  bandobras: 129,
+  gloin: 100,
+  alatar: 133,
+  bandobras: 100,
   arwen: 89,
   shelob: 121,
 };

@@ -1642,6 +1642,7 @@ export const STUDY: readonly StudyUnit[] = [
   // ---- The ninth round: roster slices C's and D's five (README.md, The ninth round).
   {
     id: 'gloin',
+    chosen: 1,
     colour: '#fff0c8',
     does: 'Cleaves his target for 90% of his attack damage as true damage, which neither armor nor magic resist reduces.',
     chips: ['wind-up 0.4 s', 'strike', 'true damage'],
@@ -1669,6 +1670,7 @@ export const STUDY: readonly StudyUnit[] = [
   },
   {
     id: 'alatar',
+    chosen: 1,
     colour: '#3cc4d8',
     does: 'Throws a bolt of blue fire that bounces from enemy to enemy, four in all, up to 2 hexes a hop: magic damage to each.',
     chips: ['wind-up 0.5 s', 'projectile', 'bounces', 'magic'],
@@ -1699,6 +1701,7 @@ export const STUDY: readonly StudyUnit[] = [
   },
   {
     id: 'bandobras',
+    chosen: 2,
     colour: '#e0a85a',
     does: 'Swings his club at his target for 120% of his attack damage and knocks it back 2 hexes.',
     chips: ['wind-up 0.4 s', 'strike', 'knockback'],
@@ -1726,6 +1729,7 @@ export const STUDY: readonly StudyUnit[] = [
   },
   {
     id: 'arwen',
+    chosen: 0,
     colour: '#e4ecff',
     does: 'Gives Grace for 5 s to the ally within 2 hexes with the lowest share of their health, herself among them: the next damage that would kill it leaves it at 1 health, and it heals. Staged with Gimli beside her at 40% of his health.',
     chips: ['wind-up 0.5 s', 'Grace', 'lowest-health ally'],
@@ -1754,6 +1758,7 @@ export const STUDY: readonly StudyUnit[] = [
   },
   {
     id: 'shelob',
+    chosen: 0,
     colour: '#c8d040',
     does: 'Stings her target: stunned for 1.5 s, and poisoned for 4 s, true damage every second, and Wounded, healed 50% less, while poisoned. A Large unit. Staged against Treebeard, who lives through the poison and whose regeneration it cuts.',
     chips: ['wind-up 0.5 s', 'strike', 'stun', 'poison', 'Large'],
