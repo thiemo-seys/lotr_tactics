@@ -250,7 +250,8 @@ function partOf(effect: Effect, self: boolean, units: Units, caster: Caster): Pa
     case 'despair':
       return { verb: ['plunges', 'plunging'], words: () => `${units.get()} into Despair (${effect.pct}% less damage dealt)`, seconds: effect.seconds };
     case 'grace':
-      return give(`Grace: survives fatal damage and heals ${value('H', effect.pct)}`, effect.seconds, self, units);
+      // "5s of Grace", ahead of what Grace does, which would otherwise end on the seconds.
+      return give(`${seconds(effect.seconds)} of Grace: survives fatal damage and heals ${value('H', effect.pct)}`, undefined, self, units);
     case 'buff':
     case 'dashAdjacentTo':
     case 'dashThroughLine':
@@ -282,7 +283,8 @@ function selectorText(select: Selector, caster: Caster): { readonly text: string
     case 'lowestHealthPctAllies':
       return select.count === 1 ? { text: 'the ally with the lowest Health %', plural: false } : many(`the ${select.count} allies with the lowest Health %`);
     case 'lowestHealthPctAllyWithin':
-      return { text: `the ${select.self ? 'unit, itself or an ally,' : 'ally'} with the lowest Health % within ${hexes(select.radius)}`, plural: false };
+      // With the caster among the candidates, it is named as included, between commas, so what follows reads on.
+      return { text: `the ally with the lowest Health % within ${hexes(select.radius)}${select.self ? ', itself included,' : ''}`, plural: false };
     case 'allAllies':
       return many('all allies');
     case 'alliesWithin': {

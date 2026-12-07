@@ -70,6 +70,17 @@ describe('ability text', () => {
     expect(lines[1]).toBe('Gives Mordor allies within 2 hexes +25% Attack Damage for 5s.');
   });
 
+  it('describes roster slice C’s Evenstar, naming the caster as included, and the other three with the words that exist', () => {
+    expect(at('arwen')).toEqual(['Gives the ally with the lowest Health % within 2 hexes, itself included, 5s of Grace: survives fatal damage and heals 300.']);
+    expect(at('arwen', 3)).toEqual(['Gives the ally with the lowest Health % within 2 hexes, itself included, 5s of Grace: survives fatal damage and heals 675.']);
+    // True damage as Saruman's, a knockback as Sauron's, and a bounce as Pippin's.
+    expect(at('gloin')).toEqual(['Deals 180 true damage to its target.']);
+    expect(at('bandobras')).toEqual(['Deals 300 physical damage to its target and knocks it back 2 hexes.']);
+    expect(at('alatar')).toEqual(['Deals 180 magic damage to its target, bouncing to up to 3 more enemies.']);
+    // Without the caster among the candidates, as Sam's, the selector reads as before.
+    expect(at('sam')[0]).toMatch(/^Swaps places with the ally with the lowest Health % within 2 hexes and/);
+  });
+
   it('covers every unit and monster without gaps', () => {
     for (const id of Object.keys(UNITS) as UnitId[]) {
       for (const line of at(id)) {

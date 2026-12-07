@@ -1,7 +1,7 @@
 {
-  "packages/client/src/effects.ts": 1270,
+  "packages/client/src/effects.ts": 1250,
   "packages/client/src/flow.ts": 708,
-  "packages/client/src/fx.ts": 1269,
+  "packages/client/src/fx.ts": 1249,
   "packages/client/src/look.ts": 609,
   "packages/client/src/models.ts": 692,
   "packages/client/src/play.ts": 558,

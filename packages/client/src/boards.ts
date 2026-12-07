@@ -121,6 +121,21 @@ export const PRESETS = {
     placed('saruman', 3, 0),
     placed('lurtz', 5, 0, 1, ['black-arrow']),
   ],
+  /**
+   * Roster slice C's four: Glóin's true damage and Bandobras's knockback in front, Arwen behind them
+   * among allies her Evenstar's Grace can save, with the Palantír to cast sooner, and Alatar's Blue
+   * fire at the back with Gandalf.
+   */
+  gaps: [
+    placed('gloin', 2, 3),
+    placed('gimli', 3, 3),
+    placed('bandobras', 4, 3),
+    placed('frodo', 2, 2),
+    placed('arwen', 3, 2, 1, ['palantir']),
+    placed('gamling', 4, 2),
+    placed('alatar', 2, 0),
+    placed('gandalf', 4, 0),
+  ],
   traits: [
     placed('khamul', 2, 3),
     placed('eomer', 3, 3),

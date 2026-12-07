@@ -100,6 +100,9 @@ What changes in the game for the people who play it: new content, changed rules 
 - **New** A unit in Despair has the broken circlet among the icons on its label, and its card says how much less damage it deals.
 - **New** The event log has lines for pulls, mana drains, Despair and Sages feeding, saying when a feed was wasted.
 - **New** The fight viewer has a shadow board with Isengard's and Mordor's units, and Pits fields for each team's breeding pits stacks, which fight links keep.
+- **New** A unit with Grace has the Evenstar, a gem in a crescent, among the icons on its label, and its card names who gave it and what it heals.
+- **New** The event log has lines for Grace, and a save's line, marked as a death's is, says whose Grace saved the unit at 1 Health; the damage meter counts a save's hit without its overkill and Grace's heal as healing by the unit that gave it.
+- **New** The fight viewer has a gaps board with Glóin, Bandobras, Arwen and Alatar.
 - **Fix** A unit dragged to a new place, or onto the shop to sell it, no longer shows back where it was for a moment before moving there or going.
 - **Fix** The fight viewer's top bar keeps every control on screen from 1280 pixels wide: where one row can't hold them all, the playback controls take a second row, and the clock no longer wraps.
 - **Fix** A unit card's name too long for one line no longer runs under its traits: the banner grows to fit it, and the name has more room before it wraps, so the Mouth of Sauron's fits on one.
@@ -113,6 +116,7 @@ What changes in the game for the people who play it: new content, changed rules 
 - **Changed** Isengard's units wear its pale bone white: Lurtz, Uglúk, Gríma and now Sharku, whose portrait is redrawn in it, as Lurtz's and Uglúk's are.
 - **Changed** Uglúk draws a yew bow in place of his cleaver and shield, at every star level, with a quiver at his hip; his 2★ war-horn hangs at his left hip.
 - **Changed** Mordor is the high-poly arena that was Mordor 2b, and Mordor 2 and Mordor 2b leave the arena list; a browser that had either picked shows Mordor.
+- **New** Fights show Grace: a pale gem in a crescent glints at the chest of a unit with Grace, arriving on a fall of light; when Grace saves the unit, its health bar stops at a sliver, the gem bursts into rays of white light and the fight holds on it a moment, then the bar fills with the heal. Alatar's Blue fire is a sea-blue bolt.
 - **New** Fights show the new units' effects: the Olog-hai's chain dragging a unit to him, or reaching it and snapping back when it can't be moved; the mana Gríma drains as a pale chunk off the bar and a wisp flying to him; a broken circlet hanging over a unit in Despair; and a thread of light from each Sage to the unit it feeds, with the mana gained glowing on its bar, fainter and without the glow when the mana is wasted.
 
 - **New** An About link on the menu opens a panel saying the game is an unofficial, non-commercial fan project, not affiliated with or endorsed by the owners of The Lord of the Rings, with links to its source code, licence and credits.

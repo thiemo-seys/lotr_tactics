@@ -3,7 +3,7 @@
 import { LAST_TICK, OVERTIME_START_TICK, TICKS_PER_SECOND, createCombat, type CombatEvent, type CombatInput } from '@lotr-tactics/sim';
 import { BOARD_GROUPS, boardLabel, fightBoards, isBoardChoice, type BoardChoice } from './boards.js';
 import { linkNote, readFightLink, type LinkedFight } from './fight-link.js';
-import { describe } from './log.js';
+import { describe, logClass } from './log.js';
 import { Playback } from './playback.js';
 import { FightScene } from './scene.js';
 import { arenaSelect, savedArena } from './ui/arena-choice.js';
@@ -219,7 +219,7 @@ function appendLog(from: Playback, events: readonly CombatEvent[]): void {
     const text = describe(event, units, from.combat.events);
     if (text === null) continue;
     const line = document.createElement('div');
-    line.className = event.type === 'dash' && event.kind === 'flank' ? 'line dash flank' : `line ${event.type}`;
+    line.className = logClass(event);
     line.textContent = text;
     log.append(line);
   }

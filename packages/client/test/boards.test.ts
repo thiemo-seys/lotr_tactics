@@ -24,6 +24,16 @@ describe('boards', () => {
     expect(isBoardChoice('nonsense')).toBe(false);
   });
 
+  it('holds roster slice C’s four in the gaps preset: Glóin and Bandobras in front, Arwen behind, Alatar at the back', () => {
+    const at = (id: string) => PRESETS.gaps.find((p) => p.unitId === id)!;
+    expect(at('gloin').row).toBe(3);
+    expect(at('bandobras').row).toBe(3);
+    expect(at('arwen').row).toBe(2);
+    expect(at('alatar').row).toBe(0);
+    expect(at('gandalf').row).toBe(0);
+    expect(isBoardChoice('gaps')).toBe(true);
+  });
+
   it('groups the pickers into boards and PvE rounds, with every choice once', () => {
     expect(BOARD_GROUPS.map((g) => g.label)).toEqual(['Boards', 'PvE rounds']);
     expect(BOARD_GROUPS[1]!.choices).toEqual(PVE_CHOICES);
