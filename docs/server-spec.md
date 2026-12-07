@@ -40,7 +40,7 @@ These are not in `design.md` yet. They were chosen to remove ambiguity and can b
 | Joining | With a 5-character code, or a link to `play.html#lobby=CODE`. No public lobby list |
 | Lobby host | The person who created the lobby. If the lobby host leaves before the start, the person in the lowest seat becomes lobby host |
 | Starting | The lobby host starts with 1 to 8 people. Nobody can join after the start |
-| Council turn | 15 seconds for each group. Bots pick at once |
+| Council turn | 15 seconds for each group. Bots pick one at a time, each 1.5 seconds after the turn starts or the pick before it, while someone is still in the game to watch |
 | Planning | 30 seconds (`design.md` section 9), or 45 in a round with a Gift offer. It ends early once every connected person still in the game is Ready |
 | Fight step | The round's longest fight, plus 1 second, 4 seconds of results and 2 seconds of slack. It ends early once every connected person still in the game has finished watching |
 | Disconnecting | The seat's bot plays it until the person rejoins |
@@ -118,7 +118,7 @@ The match is always in one step:
 | `over` | When the lobby closes | |
 
 - **Entering a step:**
-  - **Council:** bots in the current group pick at once. If that completes the group, the next group starts.
+  - **Council:** bots in the current group pick one at a time, so people see each pick as it comes: in seat order, each `TIMERS.councilBotPick` (1.5 seconds *(placeholder)*) after the turn starts or after the bot pick before it was due, which keeps the pace when updates come late. A person's pick in between doesn't change the bots' times. A bot that finds nothing it would take isn't asked again in that turn, and the turn's time running out picks for it (`advance()`). If the bots complete the group, the next group starts. Once every person is out, nobody watches, so the bots pick at once (`council-pace.ts`).
   - **Planning:** bots plan, in an order that rotates by one seat each round.
 - **Early ends:** a step ends early only if at least one connected person still in the game counts towards it. With nobody connected, steps run on their timers.
 - **Ready** applies to the current step and resets when the next one starts. In planning it means "end planning". In a fight step it means "I've finished watching". It can't be taken back.
@@ -344,6 +344,7 @@ The play page (`game-spec.md` section 12) talks to a `Connection`. The connectio
 
 **Match**
 - Steps and their timers with a fake `Host`: a Council turn, planning, the fight step, and the next round.
+- Bots in a Council turn picking one at a time, in seat order, each `councilBotPick` after the last, the person seeing each pick, the next group starting once they complete theirs, and their picks kept in the record so a replay picks the same.
 - Planning ends early when every connected person is Ready, and not when nobody is connected.
 - During a fight step, shopping and actions on the bench are allowed, and actions that touch the board are refused.
 - Bots act for empty seats and for disconnected people, and stop when the person rejoins.
@@ -403,7 +404,7 @@ Two smaller tools from section 9 and `viewer-spec.md` section 6 do part of this:
 ### 13.1 Match records
 
 - **Record:** the seed, the seats (`people` and who was `connected` at the start), the test start if there is one (section 5.4) and the match's inputs, in the order they came (`MatchRecord` in `match.ts`). That is everything a match acts on: bots are seeded from the seed and the seat (section 5.2), and the game layer is deterministic (`game-spec.md` section 4), so the same record plays the same game, bots and all.
-- **Inputs** (`MatchInput`): `start`; a person's `act` and `ready`; a seat's `connect` (true or false); a person's `leave`; `timeout`, a step's time running out; and `step`, a step the bots played once every person was out (section 5.1). Each has `at`, its time in milliseconds since the match was made. The time only says when: what the timers did is in the `timeout` inputs, and each step the bots played is a `step` input however the updates spread them, so a replay needs no clock and plays the same steps.
+- **Inputs** (`MatchInput`): `start`; a person's `act` and `ready`; a seat's `connect` (true or false); a person's `leave`; `timeout`, a step's time running out; `botPick`, a bot's time to pick in a Council turn coming (section 5.1); and `step`, a step the bots played once every person was out (section 5.1). Each has `at`, its time in milliseconds since the match was made. The time only says when: what the timers did is in the `timeout` and `botPick` inputs, and each step the bots played is a `step` input however the updates spread them, so a replay needs no clock and plays the same steps.
 - **Kept:** an input is kept as the match starts handling it. One the match or the game refuses (`ok: false`) changed nothing and is dropped, so refused messages can't fill the record. One whose handling throws stays kept, and the match notes its index as the failing input.
 - **Limit:** a match keeps at most `MATCH.maxInputs` inputs, 50,000 *(placeholder)*, far more than a game needs. Past that the record says `complete: false`, and plays again only that far.
 - Keeping the record draws nothing and changes nothing in the game: the golden hashes of whole games (`packages/sim/test/golden.test.ts`) stay as they are.

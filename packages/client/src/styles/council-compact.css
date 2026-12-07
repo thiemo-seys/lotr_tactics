@@ -1,0 +1,212 @@
+/* The Council of Elrond in the play page's compact layout, on phones (docs/game-spec.md section 12, Phones); the rest is in council.css. */
+
+/*
+ * The compact layout: the pick order, and on the person's turn that it is theirs, on one line, the seals small and
+ * unnamed (each names its seat for screen readers and, once it has picked, in its tooltip), then the
+ * nine options in rows of three or more, each its name, its traits' icons and the item it brings,
+ * with the portrait at its right, so they all fit from 568 x 300. The title is the round's banner's,
+ * and the strip's timer counts the turn down.
+ */
+body.play.compact #council {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 10px;
+  align-items: center;
+  padding: 8px 12px;
+}
+
+body.play.compact #council .panel-head {
+  grid-row: 1;
+  grid-column: 2;
+  min-width: 0;
+  margin: 0;
+}
+
+body.play.compact #council h2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+body.play.compact #council-timer {
+  display: none;
+}
+
+/* Whose turn it is shows only when it is the person's: otherwise the glowing seals say who is choosing. */
+body.play.compact #council .council-status:not(.your-turn) {
+  display: none;
+}
+
+body.play.compact #council .council-status {
+  max-width: 120px;
+  min-height: 24px;
+  padding: 0 6px;
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body.play.compact #council .council-status strong {
+  font-size: 13px;
+}
+
+body.play.compact #council .council-order {
+  grid-row: 1;
+  grid-column: 1;
+  gap: 10px;
+  justify-content: flex-start;
+  margin: 0 0 0 12px;
+}
+
+body.play.compact #council .council-pair {
+  position: relative;
+  grid-template-rows: auto 4px;
+  gap: 2px;
+}
+
+body.play.compact #council .pair-mark {
+  position: absolute;
+  top: 6px;
+  left: -12px;
+  width: 11px;
+  height: 11px;
+}
+
+body.play.compact #council .seals {
+  gap: 3px;
+}
+
+body.play.compact #council .seal-seat {
+  width: auto;
+}
+
+body.play.compact #council .council-pair.now .seal-seat {
+  transform: translateY(-2px);
+}
+
+body.play.compact #council .seal {
+  width: 22px;
+  height: 22px;
+  font-size: 9px;
+  box-shadow: 0 0 0 1px var(--leather-edge);
+}
+
+body.play.compact #council .seal > .icon {
+  width: 13px;
+  height: 13px;
+}
+
+body.play.compact #council .seal.took .chip,
+body.play.compact #council .seat-name {
+  display: none;
+}
+
+body.play.compact #council #options {
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 4px;
+}
+
+body.play.compact #council .council-card {
+  height: 44px;
+  border-radius: 8px;
+}
+
+body.play.compact #council .council-card > .art {
+  right: 0;
+  left: auto;
+  width: 52px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%);
+  mask-image: linear-gradient(90deg, transparent, #000 45%);
+}
+
+body.play.compact #council .council-card > .emblem {
+  top: 6px;
+  right: 6px;
+  left: auto;
+  width: 34px;
+  height: 34px;
+  transform: none;
+}
+
+body.play.compact #council .council-card .info {
+  inset: 0;
+  gap: 0;
+  align-content: space-between;
+  padding: 4px 6px;
+  background: linear-gradient(90deg, rgba(10, 8, 6, 0.85) 45%, transparent);
+}
+
+body.play.compact #council .council-card .name {
+  padding-right: 18px;
+  font-size: 13px;
+}
+
+body.play.compact #council .council-card .cost-gem {
+  top: auto;
+  bottom: 4px;
+  left: 5px;
+  width: 18px;
+  height: 18px;
+  border-width: 1px;
+}
+
+body.play.compact #council .council-card .traits {
+  flex-wrap: nowrap;
+  gap: 3px;
+  padding-left: 20px;
+  overflow: hidden;
+}
+
+body.play.compact #council .council-card .traits .trait-tag .icon {
+  width: 14px;
+  height: 14px;
+}
+
+body.play.compact #council .council-card .traits .trait-tag span,
+body.play.compact #council .council-card .brings-name {
+  display: none;
+}
+
+body.play.compact #council .council-card .brings {
+  top: auto;
+  right: 2px;
+  bottom: 2px;
+  transform: scale(0.5);
+  transform-origin: bottom right;
+}
+
+/* A taken option: its picker's seal and name along its foot, in place of its traits. */
+body.play.compact #council .council-card.taken .traits {
+  visibility: hidden;
+}
+
+body.play.compact #council .taken-mark {
+  display: flex;
+  gap: 4px;
+  align-items: flex-end;
+  justify-content: flex-start;
+  padding: 0 0 3px 24px;
+  background: none;
+}
+
+body.play.compact #council .taken-mark .wax {
+  width: 20px;
+  height: 20px;
+  font-size: 9px;
+}
+
+body.play.compact #council .taken-mark .wax .icon {
+  width: 11px;
+  height: 11px;
+}
+
+body.play.compact #council .taken-by {
+  max-width: 62px;
+  padding: 1px 5px 1px 3px;
+  text-overflow: ellipsis;
+}

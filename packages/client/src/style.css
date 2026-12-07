@@ -6,6 +6,7 @@
 @import '@fontsource/cinzel/latin-900.css';
 @import '@fontsource-variable/inter/wght.css';
 @import './styles/statuses.css';
+@import './styles/council.css';
 
 /* ---------------------------------------------------------------- Tokens */
 
@@ -3563,21 +3564,14 @@ body.play .viewing-bar {
   box-shadow: var(--hud-drop), inset 0 0 0 1px rgba(217, 83, 79, 0.45), 0 0 22px rgba(217, 83, 79, 0.18);
 }
 
-/* Cards in the Council and the Gift offer. */
-body.play .council-card,
+/* Cards in the Gift offer. */
 body.play .gift-card {
   box-shadow: 0 0 0 2px var(--leather-edge), 0 3px 0 2px #140b05;
 }
 
-:where(body:not(.touch-input)) body.play .council-card:hover,
-body.play .council-card:active,
 :where(body:not(.touch-input)) body.play .gift-card:hover,
 body.play .gift-card:active {
   box-shadow: 0 0 0 2px var(--leather-edge), 0 10px 24px rgba(0, 0, 0, 0.5), 0 0 18px color-mix(in srgb, var(--cost, var(--tier)) 40%, transparent);
-}
-
-body.play .council-card .name {
-  color: var(--parchment-light);
 }
 
 /* Tooltips: a leather card, edged in its accent. */
@@ -4806,23 +4800,19 @@ body.play #traits {
     box-shadow var(--fast) var(--ease);
 }
 
-.unit-card.cost-2,
-.council-card.cost-2 {
+.unit-card.cost-2 {
   --cost: var(--cost-2);
 }
 
-.unit-card.cost-3,
-.council-card.cost-3 {
+.unit-card.cost-3 {
   --cost: var(--cost-3);
 }
 
-.unit-card.cost-4,
-.council-card.cost-4 {
+.unit-card.cost-4 {
   --cost: var(--cost-4);
 }
 
-.unit-card.cost-5,
-.council-card.cost-5 {
+.unit-card.cost-5 {
   --cost: var(--cost-5);
 }
 
@@ -5467,212 +5457,6 @@ body.play.compact .unit-card .why-short {
   left: 0;
   z-index: var(--z-drag);
   pointer-events: none;
-}
-
-/* The Council of Elrond. */
-#council {
-  top: 50%;
-  left: 50%;
-  width: min(900px, calc(100% - 500px));
-  min-width: 520px;
-  max-height: calc(100% - 24px);
-  overflow-y: auto;
-  transform: translate(-50%, -50%);
-}
-
-.turn-banner {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  margin: 0 0 14px;
-  padding: 9px 12px;
-  font-size: 13px;
-  color: var(--text-muted);
-  background: rgba(0, 0, 0, 0.22);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-}
-
-.turn-banner .icon {
-  width: 17px;
-  height: 17px;
-}
-
-.turn-banner.your-turn {
-  color: var(--text-strong);
-  background: linear-gradient(90deg, rgba(214, 176, 90, 0.28), rgba(214, 176, 90, 0.06));
-  border-color: var(--gold);
-  box-shadow: 0 0 18px rgba(214, 176, 90, 0.2);
-  animation: attention 1.8s var(--ease) infinite;
-}
-
-.turn-banner.your-turn strong {
-  font: 700 14px/1 var(--font-display);
-  color: var(--gold-bright);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.turn-banner.your-turn .icon {
-  color: var(--gold-bright);
-}
-
-#options {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-  gap: 10px;
-}
-
-.council-card {
-  --cost: var(--cost-1);
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  padding: 0;
-  overflow: hidden;
-  font: inherit;
-  color: var(--text);
-  text-align: left;
-  cursor: pointer;
-  background: var(--surface-2);
-  border: 2px solid var(--cost);
-  border-radius: 10px;
-  box-shadow: var(--shadow-2);
-  transition:
-    transform var(--fast) var(--ease),
-    box-shadow var(--fast) var(--ease);
-}
-
-:where(body:not(.touch-input)) .council-card:hover,
-.council-card:active {
-  transform: translateY(-3px);
-  box-shadow:
-    0 10px 24px rgba(0, 0, 0, 0.5),
-    0 0 18px color-mix(in srgb, var(--cost) 40%, transparent);
-}
-
-.council-card .portrait {
-  position: relative;
-  height: 50px;
-  background:
-    radial-gradient(110% 120% at 92% 10%, color-mix(in srgb, var(--cost) 45%, transparent), transparent 62%),
-    linear-gradient(165deg, color-mix(in srgb, var(--cost) 32%, var(--card-face)) 0%, var(--card-face) 80%);
-}
-
-.council-card .emblem {
-  position: absolute;
-  top: -6px;
-  right: -4px;
-  width: 56px;
-  height: 56px;
-  color: color-mix(in srgb, var(--cost) 55%, white);
-  opacity: 0.32;
-  stroke-width: 1.3;
-}
-
-.council-card .name {
-  position: absolute;
-  bottom: 6px;
-  left: 9px;
-  font: 700 15px/1 var(--font-display);
-  color: #fff;
-  text-shadow: 0 1px 2px #000;
-}
-
-.council-card .cost-gem {
-  position: absolute;
-  top: 6px;
-  left: 8px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 17px;
-  height: 17px;
-  font: 800 10px/1 var(--font-body);
-  color: #0d1117;
-  background: var(--cost);
-  border-radius: 50%;
-}
-
-.council-card .traits {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 3px 8px;
-  padding: 7px 9px 0;
-}
-
-.council-card .brings {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  padding: 8px 9px 9px;
-  font: 600 12px/1.2 var(--font-body);
-}
-
-.council-card.one-ring {
-  border-color: var(--ring-boon);
-  box-shadow: var(--shadow-2), 0 0 16px rgba(243, 210, 122, 0.35);
-}
-
-.council-card.one-ring .brings-name {
-  color: var(--gold-bright);
-}
-
-.council-card.ring-of-power {
-  border-color: #e3b341;
-  border-style: double;
-  border-width: 3px;
-}
-
-.council-card.ring-of-power .brings-name {
-  color: #f6d887;
-}
-
-.council-card[aria-disabled='true'] {
-  cursor: default;
-  transform: none;
-  box-shadow: var(--shadow-1);
-}
-
-.council-card.taken {
-  border-color: var(--border-strong);
-  border-style: solid;
-  background: #151a22;
-}
-
-.council-card.taken > :not(.taken-by),
-.council-card.taken .portrait > :not(.taken-by) {
-  opacity: 0.45;
-  filter: grayscale(0.9);
-}
-
-.council-card.taken .portrait {
-  opacity: 1;
-  filter: none;
-}
-
-.council-card .taken-by {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  display: inline-flex;
-  gap: 4px;
-  align-items: center;
-  max-width: calc(100% - 40px);
-  padding: 3px 8px 3px 6px;
-  overflow: hidden;
-  font: 700 11px/1 var(--font-body);
-  color: var(--text-strong);
-  white-space: nowrap;
-  background: rgba(10, 13, 18, 0.92);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-pill);
-}
-
-.council-card .taken-by .icon {
-  width: 13px;
-  height: 13px;
 }
 
 /* The Gifts of Lothlórien on offer, at the top while planning. */
@@ -6732,7 +6516,6 @@ body.play #result.outcome-defeat .outcome.landed::after {
     --medal: 42px;
   }
 
-  #council,
   #gift-offer {
     width: calc(100% - 430px);
     min-width: 480px;
@@ -8747,156 +8530,12 @@ body.play.compact :is(#council, #gift-offer, #result) {
   transform: translateX(-50%);
 }
 
-/* The strip's timer counts the Council down, so the panel doesn't again. */
-body.play.compact #council-timer {
-  display: none;
-}
-
 body.play.compact :is(#council, #gift-offer) .panel-head {
   margin-bottom: 8px;
 }
 
 body.play.compact :is(#council, #gift-offer) h2 {
   font-size: 16px;
-}
-
-body.play.compact .turn-banner {
-  margin-bottom: 8px;
-  padding: 5px 10px;
-}
-
-/*
- * The Council: the title, whose turn it is and the timer on one line, then the nine options in rows
- * of three or more, each its name across the top, and under it its cost, its traits' icons and the
- * item it brings as a chip, so they all fit from 568 x 300 with their names whole.
- */
-body.play.compact #council {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 6px 10px;
-  align-items: center;
-  padding: 8px 12px;
-}
-
-body.play.compact #council .panel-head {
-  gap: 8px;
-  margin: 0;
-}
-
-body.play.compact #council h2 {
-  font-size: 13px;
-}
-
-body.play.compact #council :is(h2, .turn-banner) > .icon {
-  display: none;
-}
-
-body.play.compact .turn-banner.your-turn strong {
-  font-size: 13px;
-}
-
-body.play.compact #council .turn-banner {
-  min-width: 0;
-  padding: 4px 8px;
-  margin: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-body.play.compact #council .turn-banner > span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-body.play.compact #options {
-  grid-column: 1 / -1;
-  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
-  gap: 4px;
-}
-
-body.play.compact .council-card {
-  height: 46px;
-}
-
-body.play.compact .council-card .portrait {
-  position: absolute;
-  inset: 0;
-  height: auto;
-}
-
-body.play.compact .council-card .portrait > .icon {
-  display: none;
-}
-
-body.play.compact .council-card .traits {
-  position: absolute;
-  right: 30px;
-  bottom: 6px;
-  left: 26px;
-  flex-wrap: nowrap;
-  gap: 3px;
-  padding: 0;
-  overflow: hidden;
-}
-
-body.play.compact .council-card .traits .trait-tag .icon {
-  width: 14px;
-  height: 14px;
-}
-
-body.play.compact .council-card .brings {
-  position: absolute;
-  right: 4px;
-  bottom: 2px;
-  padding: 0;
-}
-
-body.play.compact .council-card .brings-name {
-  display: none;
-}
-
-/* A taken option: who took it, under its name, in place of its traits. */
-body.play.compact .council-card.taken .traits {
-  display: none;
-}
-
-body.play.compact .council-card .taken-by {
-  top: auto;
-  right: 30px;
-  bottom: 3px;
-  left: 26px;
-  max-width: none;
-  padding: 1px 6px 1px 4px;
-  text-overflow: ellipsis;
-}
-
-body.play.compact .council-card .name {
-  top: 5px;
-  right: 6px;
-  bottom: auto;
-  left: 6px;
-  overflow: hidden;
-  font-size: 13px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-body.play.compact .council-card .cost-gem {
-  top: auto;
-  bottom: 4px;
-  left: 5px;
-  width: 18px;
-  height: 18px;
-  font-size: 12px;
-}
-
-body.play.compact .council-card .traits .trait-tag span {
-  display: none;
-}
-
-body.play.compact .council-card .taken-by {
-  font-size: 12px;
 }
 
 /*

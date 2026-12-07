@@ -61,6 +61,7 @@ What changes in the game for the people who play it: new content, changed rules 
 - **Changed** A unit card's raised and lowered stats, and a trait count that reaches a new level, have a small triangle pointing up or down as well as their green or red.
 - **Changed** In the compact layout, the players list marks the person's own HP with a person and the board on screen's with an eye, as well as gold and red.
 - **New** When something goes wrong on the play page or in the fight viewer, a small panel says so, sends an error report to the server, and can copy the report.
+- **Changed** The Council of Elrond's panel shows the pick order as a row of wax seals, a group of two to each bracket, marking the group picking now and those that have picked; a seal becomes the unit its player took, with its item. The options are cards filled by their unit's portrait, with the item they bring in large, and a taken option has its picker's wax seal stamped on it as the pick comes. The One Ring's option smoulders and a Ring of Power's has a gilded double frame.
 - **Fix** A unit dragged to a new place, or onto the shop to sell it, no longer shows back where it was for a moment before moving there or going.
 
 ### Art and animation
@@ -75,6 +76,7 @@ What changes in the game for the people who play it: new content, changed rules 
 - **New** A page left open from before the game was updated reloads itself to the new version as it connects, once, and rejoins its game; with no game to rejoin, its menu says the game was updated. A page from another protocol version that can't update this way is turned away with a message instead of playing.
 - **New** If the page would play your fight out differently from the server, it doesn't show it: the results come at once, saying so, instead of a fight that didn't happen.
 - **Changed** Play against bots is played on the game server, as a lobby with you alone in it that starts at once, so it needs the server like any other game. A reload rejoins it. `play.html#bots` starts one straight away.
+- **Changed** In a Council, bots pick one at a time, about a second and a half apart, so you can watch each pick come in, instead of every bot ahead of you having picked before the panel opens.
 - **Changed** Making more than 10 games a minute from one connection is refused for a moment.
 - **Changed** A game that hits an error on the server ends with a message, back to the menu, instead of stopping the server and every game on it.
 - **Removed** Offline games against bots, which ran in the page, and the `play.html#seed=7` links that started one.
