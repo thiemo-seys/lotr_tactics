@@ -24,6 +24,8 @@ A client-only change, such as to a panel, a model or a sound, doesn't change the
 
 ## Version 2 (unreleased)
 
+- **Content** New unit `shelob`.
+- **Fights** Every `damage` event carries `poison`; Shelob's Sting of Shelob poisons and Wounds, with the new `poison` and `wounded` statuses, and Wounded cuts heals, so fights with her play out differently; she joins the pool, so shops and games play out differently too.
 - **Content** New units `gloin`, `bandobras`, `arwen` and `alatar`.
 - **Fights** Every `damage` event carries `savedBy`; Arwen's Evenstar gives Grace, a new `grace` status whose save leaves a unit at 1 Health, so fights with her play out differently; the four new units join the pool, so shops and games play out differently too.
 - **Content** New units `grima`, `shagrat`, `olog-hai` and `mouth-of-sauron`; new traits `isengard` and `sage`; the trait `orc` is now `mordor`; new Gifts `red-book` and `black-gate`.

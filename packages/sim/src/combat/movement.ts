@@ -1,13 +1,34 @@
 // Pathfinding and the choice of where to step (docs/sim-spec.md sections 8 and 11).
 
 import { MOVEMENT } from '../data/rules.js';
-import { boardIndex, distance, isOnBoard, neighbours, type Hex } from '../hex.js';
+import { boardIndex, distance, hexEquals, isOnBoard, neighbours, type Hex } from '../hex.js';
 import type { Team } from '../types.js';
+import type { Unit } from './fighters.js';
+import type { Claim } from './queue.js';
 import { chooseTarget, type Candidate, type TargetingRules } from './targeting.js';
 import { toTicks } from './time.js';
 
 /** How long one step takes. The unit is busy until it arrives. */
 export const MOVE_TICKS = toTicks(MOVEMENT.secondsPerHex);
+
+/**
+ * A hex on the board is free if no living unit of `units` stands on it or has claimed it for a dash
+ * or charge still winding up, and no living caster's swap, throw or pull has claimed it for its
+ * release (section 10.4). With `mover`, its own hex and the claims made for it count as free, and a
+ * claimed hex it stands on stays free to it until it leaves. Callers check that the hex is on the board.
+ */
+export function freeTo(mover: Unit | null, units: readonly Unit[], claims: readonly Claim[]): (hex: Hex) => boolean {
+  const taken = new Set<number>();
+  for (const u of units) {
+    if (!u.alive || u === mover) continue;
+    taken.add(boardIndex(u.hex));
+    if (u.claim !== null) taken.add(boardIndex(u.claim));
+  }
+  for (const c of claims) {
+    if (c.caster.alive && (mover === null || !(c.freeTo.includes(mover) || hexEquals(mover.hex, c.hex)))) taken.add(boardIndex(c.hex));
+  }
+  return (hex) => !taken.has(boardIndex(hex));
+}
 
 /** The free hexes a unit can walk to, in breadth-first order, and the first step towards each. */
 export interface Reach {

@@ -51,4 +51,6 @@ export const ABILITY_LEVELS: Readonly<Record<UnitId, number>> = {
   bandobras: 129,
   arwen: 73,
   alatar: 129,
+  // Roster slice D's stand-in: the level of the take she borrows (ability-sounds.ts).
+  shelob: 93,
 };

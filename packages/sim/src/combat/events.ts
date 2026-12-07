@@ -115,6 +115,8 @@ export interface DamageEvent {
    * comes right after, unless Grip stops it. Null for every other damage.
    */
   readonly savedBy: number | null;
+  /** True for a poison's damage, one second's of it, through the queue (section 9.1); false for every other damage. */
+  readonly poison: boolean;
 }
 
 /** Health actually restored, never 0 (section 9.2). */
@@ -249,8 +251,9 @@ export interface StatusEvent {
   /** The stat a buff or reduction changes; null for the other statuses. */
   readonly stat: BuffStat | null;
   /**
-   * A slow's, Despair's or reduction's percent, a buff's amount, or the heal a Grace holds, not
-   * rounded until it heals; null for the other statuses.
+   * A slow's, Despair's, reduction's or Wounded's percent, a buff's amount, the heal a Grace holds or
+   * the damage a second a poison holds, the last two not rounded until they are dealt; null for the
+   * other statuses. A `wounded` event gives the Wounded as the poison left it, renewed or new.
    */
   readonly value: number | null;
   /** The status is gone from the start of this tick; null if it lasts the rest of the fight (trait, item, kill and fight-long ability buffs). */

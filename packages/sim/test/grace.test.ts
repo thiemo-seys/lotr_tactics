@@ -69,7 +69,7 @@ const gracesOf = (events: readonly CombatEvent[]) => statusesOf(events, 'grace')
 /** The `damage` event sim-spec 14 gives, with `savedBy` the Grace's source or null. */
 function hit(tick: number, source: UnitState, target: UnitState, amount: number, savedBy: UnitState | null, more: { absorbed?: number; damageType?: string; kind?: string } = {}) {
   const { absorbed = 0, damageType = 'physical', kind = 'ability' } = more;
-  return { type: 'damage', tick, source: source.id, target: target.id, amount, absorbed, damageType, crit: false, kind, savedBy: savedBy?.id ?? null };
+  return { type: 'damage', tick, source: source.id, target: target.id, amount, absorbed, damageType, crit: false, kind, savedBy: savedBy?.id ?? null, poison: false };
 }
 
 function healed(tick: number, source: UnitState, target: UnitState, amount: number) {

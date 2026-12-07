@@ -208,6 +208,7 @@ const WINDUP_TICKS: Readonly<Record<UnitId, number>> = {
   bandobras: 12,
   arwen: 15,
   alatar: 15,
+  shelob: 15,
 };
 
 interface Cast {
@@ -1093,6 +1094,23 @@ describe('abilities', () => {
       [26, gimli.id, c.damage(gimli, 60, 'magic')],
       [29, haldir.id, c.damage(haldir, 60, 'magic')],
     ]);
+  });
+
+  it('Shelob stuns the target for 1.5 s, then poisons it for 4 s, 0.4 D true a second, and Wounds it by 50%', () => {
+    const c = castBy([placed('shelob', 3, 3)], [placed('gimli', 3, 3)], { until: 46 });
+    const gimli = c.at('B', 3, 3);
+    // 0.4 D at cost 5 is 160 a second, the first on 16 + 30; the stun runs to 16 + 45, the poison and
+    // the Wounded to 16 + 120 (sim-spec 10.6, Poisons).
+    expect(c.value('D', 40)).toBe(160);
+    expect(statuses(c)).toEqual([
+      [16, gimli.id, 'stun', null, null, 61],
+      [16, gimli.id, 'poison', null, 160, 136],
+      [16, gimli.id, 'wounded', null, 50, 136],
+    ]);
+    expect(damages(c)).toEqual([[46, gimli.id, 160]]);
+    expect(ofType(c.events, 'damage')[0]).toMatchObject({ damageType: 'true', kind: 'ability', crit: false, poison: true });
+    expect(gimli.statuses.poisons()).toEqual([{ source: c.caster.id, value: 160, expiresTick: 136 }]);
+    expect(gimli.statuses.wounded()).toEqual({ source: c.caster.id, pct: 50, expiresTick: 136 });
   });
 
   it('has a scenario for every unit', () => {

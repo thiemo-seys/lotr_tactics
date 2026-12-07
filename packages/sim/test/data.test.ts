@@ -16,20 +16,20 @@ describe('units', () => {
       'sam, merry, pippin, beregond, hama, grishnakh, sharku, gorbag, frodo, haldir, faramir, gamling, ' +
       'balin, lurtz, radagast, ringwraith, bilbo, gollum, gimli, boromir, eomer, eowyn, ugluk, khamul, ' +
       'legolas, elrond, aragorn, theoden, dain, saruman, gothmog, gandalf, galadriel, witch-king, treebeard, sauron, ' +
-      'grima, shagrat, olog-hai, mouth-of-sauron, gloin, bandobras, arwen, alatar'
+      'grima, shagrat, olog-hai, mouth-of-sauron, gloin, bandobras, arwen, alatar, shelob'
     ).split(', ');
     expect(Object.keys(UNITS)).toEqual(specIds);
     for (const [key, unit] of Object.entries(UNITS)) expect(unit.id).toBe(key);
     for (const [key, summon] of Object.entries(SUMMONS)) expect(summon.id).toBe(key);
   });
 
-  it('has 9 / 9 / 9 / 9 / 8 units per cost, as in docs/design.md section 5', () => {
+  it('has 9 units at every cost, as in docs/design.md section 5', () => {
     const perCost = [1, 2, 3, 4, 5].map((cost) => ROSTER.filter((u) => u.cost === cost).length);
-    expect(perCost).toEqual([9, 9, 9, 9, 8]);
+    expect(perCost).toEqual([9, 9, 9, 9, 9]);
   });
 
-  it('marks only Treebeard, Sauron and the Olog-hai as Large', () => {
-    expect(ROSTER.filter((u) => u.large).map((u) => u.id)).toEqual(['treebeard', 'sauron', 'olog-hai']);
+  it('marks only Treebeard, Sauron, the Olog-hai and Shelob as Large', () => {
+    expect(ROSTER.filter((u) => u.large).map((u) => u.id)).toEqual(['treebeard', 'sauron', 'olog-hai', 'shelob']);
   });
 
   it('keeps stat tweaks within the allowed range', () => {
@@ -81,7 +81,7 @@ describe('traits', () => {
       rohan: 5,
       istari: 3,
       isengard: 5,
-      mordor: 6,
+      mordor: 7,
       nazgul: 3,
       ent: 1,
       'dark-lord': 1,
@@ -89,7 +89,7 @@ describe('traits', () => {
       guardian: 10,
       archer: 7,
       rider: 8,
-      burglar: 6,
+      burglar: 7,
       captain: 10,
       sorcerer: 8,
       sage: 7,

@@ -150,7 +150,13 @@ export type Effect =
    * Grace for `seconds`, holding a heal of `pct` percent of H worked out as the step lands: the next
    * damage that would bring the unit to 0 Health leaves it at 1 and heals it (sim-spec 10.3, 12.1).
    */
-  | { readonly kind: 'grace'; readonly pct: number; readonly seconds: number };
+  | { readonly kind: 'grace'; readonly pct: number; readonly seconds: number }
+  /**
+   * A poison for `seconds`: `pct` percent of D of `type` a second, worked out as the step lands and
+   * dealt once a second through the queue, and Wounded by `woundedPct` while it lasts, which cuts the
+   * heals the unit receives (sim-spec 10.3, 10.6 and 12.1).
+   */
+  | { readonly kind: 'poison'; readonly pct: number; readonly seconds: number; readonly type: DamageType; readonly woundedPct: number };
 
 export type AbilityStep =
   | { readonly select: Selector; readonly effects: readonly Effect[] }

@@ -153,7 +153,7 @@ describe('the save', () => {
     stepTo(p, fx, 308);
     const saved = p.combat.events.filter((e) => e.tick === 308 && e.type !== 'attack' && (e.type === 'damage' || e.type === 'heal') && (e.target === 1 || e.source === 4));
     expect(saved).toEqual([
-      { type: 'damage', tick: 308, source: 9, target: 1, amount: 8, absorbed: 0, damageType: 'physical', crit: false, kind: 'attack', savedBy: 4 },
+      { type: 'damage', tick: 308, source: 9, target: 1, amount: 8, absorbed: 0, damageType: 'physical', crit: false, kind: 'attack', savedBy: 4, poison: false },
       { type: 'heal', tick: 308, source: 4, target: 1, amount: 345, gift: null },
     ]);
     const gimli = p.combat.state.units[1]!;

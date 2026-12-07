@@ -456,7 +456,7 @@ describe('travel', () => {
   });
 
   it('hops a bounce from unit to unit, landing on each one’s landTick, with an aim line to the first only', () => {
-    const { p, fx } = fight('tanks', 'random', 3);
+    const { p, fx } = fight('tanks', 'random', 25);
     const cast = toCast(p, fx, 'Stone toss');
     const units = cast.aims[0]!.units;
     expect(units.length).toBeGreaterThan(1);
@@ -770,8 +770,8 @@ describe('statuses', () => {
   });
 
   it('puts a shell round a shielded unit until its shield expires, popping as it comes', () => {
-    // Galadriel's Light of the Eldar shields all her allies, none of whom has a shield then (random boards, seed 4).
-    const { p, fx } = fight('random', 'random', 4);
+    // Galadriel's Light of the Eldar shields all her allies, none of whom has a shield then (random boards, seed 7).
+    const { p, fx } = fight('random', 'random', 7);
     const cast = toCast(p, fx, 'Light of the Eldar');
     const events = stepTo(p, fx, cast.releaseTick);
     const shields = events.filter((e) => e.type === 'shield' && e.source === cast.unit);

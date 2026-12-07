@@ -69,6 +69,7 @@ export const UNIT_ORDER = [
   'bandobras',
   'arwen',
   'alatar',
+  'shelob',
 ] as const;
 
 export type UnitId = (typeof UNIT_ORDER)[number];
@@ -89,7 +90,7 @@ export interface UnitDef {
   readonly template: TemplateId;
   /** The unit's own Range, from 1 to 4, in place of its template's. */
   readonly range?: number;
-  /** Treebeard, Sauron and the Olog-hai. They can't be displaced (sim-spec 10.6, Displacement); no other fight rule reads it. */
+  /** Treebeard, Sauron, the Olog-hai and Shelob. They can't be displaced (sim-spec 10.6, Displacement); no other fight rule reads it. */
   readonly large?: boolean;
   /** Per-unit adjustments in percent, up to `MAX_STAT_TWEAK_PCT` either way. */
   readonly statTweaks?: Readonly<Partial<Record<TweakableStat, number>>>;

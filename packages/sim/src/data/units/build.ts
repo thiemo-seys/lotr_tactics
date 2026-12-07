@@ -72,6 +72,7 @@ export const PULL: Effect = { kind: 'pull' };
 export const drainMana = (amount: number): Effect => ({ kind: 'drainMana', amount });
 export const despair = (pct: number, seconds: number): Effect => ({ kind: 'despair', pct, seconds });
 export const grace = (pct: number, seconds: number): Effect => ({ kind: 'grace', pct, seconds });
+export const poison = (pct: number, seconds: number, type: DamageType, woundedPct: number): Effect => ({ kind: 'poison', pct, seconds, type, woundedPct });
 
 // Steps
 

@@ -19,11 +19,11 @@ group('event log', () => {
       [{ type: 'move', tick: 3, unit: 0, from: units[0]!.hex, to: units[0]!.hex, arriveTick: 18 }, null],
       [{ type: 'attack', tick: 1, unit: 0, target: 1, ranged: false, hitTick: 1 }, '[1] Sam (A) attacks Sam (B)'],
       [
-        { type: 'damage', tick: 1, source: 0, target: 1, amount: 42, absorbed: 10, damageType: 'physical', crit: true, kind: 'attack', savedBy: null },
+        { type: 'damage', tick: 1, source: 0, target: 1, amount: 42, absorbed: 10, damageType: 'physical', crit: true, kind: 'attack', savedBy: null, poison: false },
         '[1] Sam (A) deals 42 physical damage to Sam (B), crit, 10 absorbed',
       ],
       [
-        { type: 'damage', tick: 5, source: 0, target: 1, amount: 120, absorbed: 0, damageType: 'magic', crit: false, kind: 'ability', savedBy: null },
+        { type: 'damage', tick: 5, source: 0, target: 1, amount: 120, absorbed: 0, damageType: 'magic', crit: false, kind: 'ability', savedBy: null, poison: false },
         '[5] Sam (A) deals 120 magic damage to Sam (B) (ability)',
       ],
       [{ type: 'cast', tick: 5, unit: 0, ability: 'Loyal', releaseTick: 17, readyTick: 20, aims: [] }, '[5] Sam (A) casts Loyal'],
@@ -159,7 +159,7 @@ group("the event log's Grace and save lines", () => {
     const grace = fight.events.find((e) => e.type === 'status' && e.status === 'grace' && e.target === 1);
     expect(line(grace)).toBe('[286] Arwen (A) gives Gimli (A) Grace until tick 436');
     const save = fight.events.find((e) => e.type === 'damage' && e.savedBy !== null);
-    expect(save).toEqual({ type: 'damage', tick: 308, source: 9, target: 1, amount: 8, absorbed: 0, damageType: 'physical', crit: false, kind: 'attack', savedBy: 4 });
+    expect(save).toEqual({ type: 'damage', tick: 308, source: 9, target: 1, amount: 8, absorbed: 0, damageType: 'physical', crit: false, kind: 'attack', savedBy: 4, poison: false });
     expect(line(save)).toBe("[308] Treebeard (B) deals 8 physical damage to Gimli (A), saved by Arwen's Grace at 1 Health");
     // The heal after it is a heal's line.
     const heal = fight.events[fight.events.indexOf(save!) + 1];
@@ -167,7 +167,7 @@ group("the event log's Grace and save lines", () => {
   });
 
   it('marks a save as a death is marked, and other lines by their type', () => {
-    const hit = { type: 'damage', tick: 1, source: 0, target: 1, amount: 8, absorbed: 0, damageType: 'physical', crit: false, kind: 'attack' } as const;
+    const hit = { type: 'damage', tick: 1, source: 0, target: 1, amount: 8, absorbed: 0, damageType: 'physical', crit: false, kind: 'attack', poison: false } as const;
     expect(logClass({ ...hit, savedBy: 0 })).toBe('line damage saved');
     expect(logClass({ ...hit, savedBy: null })).toBe('line damage');
     expect(logClass({ type: 'death', tick: 9, unit: 1, executedBy: null })).toBe('line death');

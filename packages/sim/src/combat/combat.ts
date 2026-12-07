@@ -6,7 +6,7 @@ import type { ItemEffect } from '../data/items.js';
 import { RING } from '../data/ring.js';
 import type { TraitId } from '../data/traits.js';
 import type { AbilityDef, AbilityStep, BuffStat, DamageType, Effect, Selector, SummonId } from '../data/units.js';
-import { boardIndex, compareHexes, distance, hexEquals, type Hex } from '../hex.js';
+import { compareHexes, distance, hexEquals, type Hex } from '../hex.js';
 import { createRng, type Rng } from '../rng.js';
 import type { Team } from '../types.js';
 import { dashHex, isHexSelector, knockbackRoom, select, standingOn, summonHex, type Selection } from './abilities.js';
@@ -28,12 +28,14 @@ import {
   type TeamGift,
   type Unit,
 } from './fighters.js';
+import { drainMana } from './drain.js';
 import { giveGrace, save } from './grace.js';
+import { poison } from './poison.js';
 import { flankEnemy, flankDue } from './rider.js';
 import { fedUnitAmong, feedMana, isSage } from './sage.js';
 import type { Combat, CombatInput, CombatResult, CombatState, StatusEffect, Survivor } from './interface.js';
 import { auraField, damageAmpPct, damageReductionPct, isCritImmune, isGripped, type AmpContext, type Auras } from './modifiers.js';
-import { MOVE_TICKS, planMove } from './movement.js';
+import { MOVE_TICKS, freeTo, planMove } from './movement.js';
 import { actionOrder, firstTeam, startingSlots } from './order.js';
 import {
   DASH_RECOVERY_TICKS,
@@ -571,8 +573,8 @@ export class Fight implements Combat, CastContext {
 
   /**
    * Resolves everything due this tick, in creation order (section 6.4, step 2): blows and
-   * projectiles, casts' dashes, projectiles and landings, Athelas, growing power, delayed steps and
-   * flank charges.
+   * projectiles, casts' dashes, projectiles and landings, Athelas, growing power, delayed steps,
+   * flank charges and poisons' damage.
    */
   private resolveQueue(): void {
     while (this.outcome === null) {
@@ -652,6 +654,10 @@ export class Fight implements Combat, CastContext {
         if (entry.source.alive && this.targetableTo(entry.source, entry.target)) {
           this.dealDamage(entry.source, entry.target, entry.damage, 'physical', false, 'trait');
         }
+        return;
+      case 'poison':
+        // The unit's once it has landed: it needs only the unit alive (section 10.6, Poisons).
+        if (entry.target.alive) this.dealDamage(entry.source, entry.target, entry.value, entry.damageType, false, 'ability', undefined, true);
         return;
     }
   }
@@ -887,12 +893,7 @@ export class Fight implements Combat, CastContext {
         case 'pull':
           break;
         case 'drainMana':
-          for (const target of units) {
-            const lost = Math.min(target.mana, effect.amount);
-            if (!target.alive || lost <= 0) continue;
-            target.mana -= lost;
-            this.events.push({ type: 'drain', tick: this.tick, source: caster.id, target: target.id, amount: lost });
-          }
+          this.events.push(...drainMana(caster, units, effect.amount, this.tick));
           break;
         case 'buff':
           // With no `seconds`, for the rest of the fight, each cast adding its own.
@@ -908,6 +909,13 @@ export class Fight implements Combat, CastContext {
           for (const target of units) {
             const event = giveGrace(caster, target, effect, this.tick);
             if (event !== null) this.events.push(event);
+          }
+          break;
+        case 'poison':
+          for (const target of units) {
+            const { events, entries } = poison(caster, target, effect, this.tick);
+            this.events.push(...events);
+            this.queue.push(...entries);
           }
           break;
         case 'execute':
@@ -961,12 +969,12 @@ export class Fight implements Combat, CastContext {
   }
 
   /**
-   * Heals a unit, rounded and capped at max Health (section 9.2). Emits nothing if no Health is
-   * restored. `gift` is the Gift that gives it, for its event (section 12.5, Gift events).
+   * Heals a unit, cut by overtime, then by Wounded, rounded once and capped at max Health (section
+   * 9.2). Emits nothing if no Health is restored. `gift` is the Gift that gives it, for its event.
    */
   private heal(source: Unit, target: Unit, amount: number, gift: GiftId | null = null): void {
     if (!target.alive || (isGripped(target) && source !== target)) return;
-    const received = (amount * (100 - overtimeHealShieldCutPct(this.tick))) / 100;
+    const received = (amount * (100 - overtimeHealShieldCutPct(this.tick)) * (100 - target.statuses.woundedPct())) / 10_000;
     const restored = Math.min(Math.round(received), target.stats.maxHealth - target.health);
     if (restored <= 0) return;
     target.health += restored;
@@ -991,23 +999,9 @@ export class Fight implements Combat, CastContext {
     return unit;
   }
 
-  /**
-   * A hex on the board is free if no living unit stands on it or has claimed it for a dash or
-   * charge still winding up, and no living caster's swap or throw has claimed it for its release
-   * (section 10.4). With `mover`, its own hex and the claims made for it count as free, and a claimed
-   * hex it stands on stays free to it until it leaves. Callers check that the hex is on the board.
-   */
+  /** Whether a hex on the board is free, to `mover` if given (section 10.4; `freeTo` in movement.ts). */
   isFreeFor(mover: Unit | null): (hex: Hex) => boolean {
-    const taken = new Set<number>();
-    for (const u of this.units) {
-      if (!u.alive || u === mover) continue;
-      taken.add(boardIndex(u.hex));
-      if (u.claim !== null) taken.add(boardIndex(u.claim));
-    }
-    for (const c of this.claims) {
-      if (c.caster.alive && (mover === null || !(c.freeTo.includes(mover) || hexEquals(mover.hex, c.hex)))) taken.add(boardIndex(c.hex));
-    }
-    return (hex) => !taken.has(boardIndex(hex));
+    return freeTo(mover, this.units, this.claims);
   }
 
   /** Fires a basic attack (section 9), and the extra ones from Bows of the Galadhrim (section 12.4). */
@@ -1075,7 +1069,10 @@ export class Fight implements Combat, CastContext {
     }
   }
 
-  /** Runs the damage pipeline (section 9.1) and returns the final damage. `killBuff` is the source's if this damage kills. */
+  /**
+   * Runs the damage pipeline (section 9.1) and returns the final damage. `killBuff` is the source's if
+   * this damage kills; `poison` marks a poison's damage.
+   */
   private dealDamage(
     source: Unit,
     target: Unit,
@@ -1084,6 +1081,7 @@ export class Fight implements Combat, CastContext {
     crit: boolean,
     kind: DamageEvent['kind'],
     killBuff?: KillBuff,
+    poison = false,
   ): number {
     const final = finalDamage(raw, damageType, target.stats, {
       ampPct: damageAmpPct(source, target, this.ampContexts[source.team]),
@@ -1096,7 +1094,7 @@ export class Fight implements Combat, CastContext {
     const amount = absorbed + taken;
     target.health -= taken;
     const savedBy = grace?.source ?? null;
-    this.events.push({ type: 'damage', tick: this.tick, source: source.id, target: target.id, amount, absorbed, damageType, crit, kind, savedBy });
+    this.events.push({ type: 'damage', tick: this.tick, source: source.id, target: target.id, amount, absorbed, damageType, crit, kind, savedBy, poison });
     if (grace !== null) this.heal(this.units[grace.source]!, target, grace.heal);
     this.gainMana(target, manaFromDamage(amount));
     if (target.health <= 0) this.kill(target, source, killBuff);
