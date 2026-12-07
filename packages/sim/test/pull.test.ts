@@ -272,6 +272,23 @@ describe('the pull (sim-spec 10.4 and 10.6, Pulls)', () => {
     expect(abilityHits(events, olog)).toEqual([[16, haldir.id, 365]]);
   });
 
+  it('with no free hex next to him, spends no shrug on a Hobbit, as nothing displaces it', () => {
+    // The board above, with Pippin where Haldir stood, the farthest enemy within 3, and Sam out of reach
+    // so the Hobbits' trait is active. A pull with no destination isn't a displacement (design 4,
+    // sim-spec 12.3 step 1), so Pippin's stout heart keeps its shrug.
+    const { fight, olog } = grip([b('pippin', 3, 6), b('gimli', 3, 4), b('dain', 4, 4), b('sam', 6, 7)], {
+      A: [a('gamling', 4, 3), a('hama', 4, 2), a('legolas', 3, 2), a('radagast', 2, 3)],
+    });
+    const pippin = unitOf(fight, 'pippin', 'B');
+    expect(pippin.shrugs).toBe(1);
+    const events = stepTo(fight, 20);
+    expect(castsOf(events)[0]!.aims[0]!.units).toEqual([{ unit: pippin.id, landTick: 16 }]);
+    expect(shrugEventsOf(events)).toEqual([]);
+    expect(pippin.shrugs).toBe(1);
+    expect(displacesOf(events)).toEqual([]);
+    expect(abilityHits(events, olog)).toEqual([[16, pippin.id, 365]]);
+  });
+
   it('frees the claim and pulls no one when he is interrupted', () => {
     // Stunned on 7, in his wind-up: Gimli on (2, 4), stunned until 8, steps onto (3, 4), free again.
     const { fight, olog } = grip([b('haldir', 3, 6), b('gimli', 2, 4)], { free: { gimli: 8 } });

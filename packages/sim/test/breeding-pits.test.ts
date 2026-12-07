@@ -13,7 +13,7 @@
 //
 // Boards are given in board coordinates: `b` places a team B unit by its board hex (sim-spec 5).
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createCombat, Fight, simulateCombat, type CombatInput, type PlacedUnit, type UnitState } from '../src/combat/combat.js';
 import { finalDamage } from '../src/combat/damage.js';
 import type { CombatEvent } from '../src/combat/events.js';
@@ -263,19 +263,27 @@ describe('the breeding pits in the game (game-spec 9.4)', () => {
     expect(pitsOf(fight)[fight.home === 0 ? 'A' : 'B']).toBe(3);
   });
 
-  it('draw nothing: a game whose stacks wait plays the same fights', () => {
-    // Seat 0 has 0 or 5 stacks, with one Isengard unit: the trait is inactive, so its fights play the
-    // same, and the next round's fights get the same seeds.
-    const play = (stacks: number) => {
+  it('draw nothing: raising them takes nothing from the game’s generator', () => {
+    // Seat 0's Isengard is active, so the game raises its stacks from 0 to 1 at the start of the fight.
+    // Against a run where that raise is stubbed to set the stacks directly, without the game, the
+    // fights, the next round's shops and the next round's seeds are the same.
+    const play = (stubbed: boolean) => {
       const game = gameAt(46, 2, 2, 1);
-      board(game, 0, ['lurtz', 'gimli']);
+      board(game, 0, ['lurtz', 'ugluk']);
       board(game, 1, ['legolas', 'aragorn']);
-      setStacks(game, 0, stacks);
-      const first = game.fight();
-      game.advance();
-      const next = game.fight();
-      return { results: first.fights.map((f) => hashEvents(f.result.events)), seeds: next.fights.map((f) => f.input.seed) };
+      const proto = Object.getPrototypeOf(game) as { heatForges: (living: readonly unknown[]) => void };
+      const heat = stubbed ? vi.spyOn(proto, 'heatForges').mockImplementation(() => setStacks(game, 0, 1)) : undefined;
+      try {
+        const first = game.fight();
+        expect(stacksOf(game, 0)).toBe(1);
+        game.advance();
+        const shops = game.state.players.map((player) => [...player.shop]);
+        const next = game.fight();
+        return { results: first.fights.map((f) => hashEvents(f.result.events)), shops, seeds: next.fights.map((f) => f.input.seed) };
+      } finally {
+        heat?.mockRestore();
+      }
     };
-    expect(play(5)).toEqual(play(0));
+    expect(play(false)).toEqual(play(true));
   });
 });
