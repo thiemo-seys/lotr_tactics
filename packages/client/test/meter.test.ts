@@ -24,6 +24,7 @@ const damage = (source: number, target: number, amount: number, damageType: 'phy
   damageType,
   crit: false,
   kind: 'attack',
+  savedBy: null,
 });
 
 // Team A: Gothmog (0) with a grunt (3), and Sam (1). Team B: Gimli (2) and the Eye's Nazgûl (4).

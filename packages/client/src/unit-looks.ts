@@ -28,6 +28,7 @@ export const ABILITY_LOOKS: Readonly<Record<string, AbilityLook>> = {
   sharku: { colour: 0xe0573e },
   gorbag: { colour: 0xe08a3c, projectile: 'arrow' },
   grima: { colour: 0x9a8fb8 },
+  gloin: { colour: 0xffb050 },
   // 2-cost
   frodo: { colour: 0xd8e4ff },
   haldir: { colour: 0xd4ecb0, projectile: 'arrow' },
@@ -38,6 +39,7 @@ export const ABILITY_LOOKS: Readonly<Record<string, AbilityLook>> = {
   radagast: { colour: 0xb6d97a, projectile: 'bolt' },
   ringwraith: { colour: 0x9fe6c0, projectile: 'bolt' },
   shagrat: { colour: 0xc0b050 },
+  bandobras: { colour: 0xe0c070 },
   // 3-cost
   bilbo: { colour: 0xc8a8ff },
   gollum: { colour: 0xf0c040 },
@@ -47,6 +49,8 @@ export const ABILITY_LOOKS: Readonly<Record<string, AbilityLook>> = {
   eowyn: { colour: 0xfff0c0 },
   ugluk: { colour: 0xd04a2a },
   khamul: { colour: 0x8fdcb0 },
+  arwen: { colour: 0xf0f4ff },
+  alatar: { colour: 0x5ac8e8, projectile: 'bolt' },
   // 4-cost
   legolas: { colour: 0xe8f0ff, projectile: 'arrow' },
   elrond: { colour: 0x9cf0b0 },
@@ -105,6 +109,7 @@ export const SHOT_LOOKS: Readonly<Record<string, ShotLook>> = {
   gandalf: { kind: 'bolt', colour: 0x9fd0ff },
   galadriel: { kind: 'bolt', colour: 0xe8f4ff },
   'mouth-of-sauron': { kind: 'bolt', colour: 0xc04040 },
+  alatar: { kind: 'bolt', colour: 0x5ac8e8 },
   // Monsters
   'goblin-archer': { kind: 'arrow', colour: 0xc8783a, shaft: 0x5a4a44 },
   watcher: { kind: 'bolt', colour: 0x6ad0c0 },

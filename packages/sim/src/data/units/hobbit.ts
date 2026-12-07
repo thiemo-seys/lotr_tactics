@@ -3,7 +3,7 @@
 
 import { UNIT_NAMES } from '../names.js';
 import type { UnitDef, UnitId } from '../units.js';
-import { SELF, SWAP, TARGET, after, against, bounce, damage, heal, healFromDamage, lowestHealthPctAllyWithin, reduceResists, step, stun, untargetable } from './build.js';
+import { SELF, SWAP, TARGET, after, against, bounce, damage, heal, healFromDamage, knockback, lowestHealthPctAllyWithin, reduceResists, step, stun, untargetable } from './build.js';
 
 export const HOBBIT = {
   sam: {
@@ -69,5 +69,14 @@ export const HOBBIT = {
       name: UNIT_NAMES.gollum.ability, windupSeconds: 0.4, delivery: 'strike',
       steps: [step(TARGET, damage(40, 'physical', { hits: 3 }), healFromDamage(50))],
     },
+  },
+  bandobras: {
+    id: 'bandobras',
+    name: UNIT_NAMES.bandobras.name,
+    cost: 2,
+    origin: 'hobbit',
+    classes: ['rider'],
+    template: 'bruiser',
+    ability: { name: UNIT_NAMES.bandobras.ability, windupSeconds: 0.4, delivery: 'strike', steps: [step(TARGET, damage(120), knockback(2))] },
   },
 } satisfies Partial<Record<UnitId, UnitDef>>;

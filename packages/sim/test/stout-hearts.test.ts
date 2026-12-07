@@ -87,7 +87,7 @@ describe('stout hearts: shrugging stuns', () => {
     const tick13 = first.filter((e) => e.tick === 13 && (e.type === 'damage' || e.type === 'shrug' || e.type === 'status'));
     // Shield bash is 1.0 D at cost 1: 200 physical against Sam's Armor 40, 142.86 → 143 (sim-spec 9.1, 10.2).
     expect(tick13).toEqual([
-      { type: 'damage', tick: 13, source: beregond.id, target: sam.id, amount: 143, absorbed: 0, damageType: 'physical', crit: false, kind: 'ability' },
+      { type: 'damage', tick: 13, source: beregond.id, target: sam.id, amount: 143, absorbed: 0, damageType: 'physical', crit: false, kind: 'ability', savedBy: null },
       { type: 'shrug', tick: 13, unit: sam.id, source: beregond.id, status: 'stun', left: 0 },
     ]);
     expect(stunsOn(first, sam)).toEqual([]);

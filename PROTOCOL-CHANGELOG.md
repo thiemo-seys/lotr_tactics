@@ -24,6 +24,8 @@ A client-only change, such as to a panel, a model or a sound, doesn't change the
 
 ## Version 2 (unreleased)
 
+- **Content** New units `gloin`, `bandobras`, `arwen` and `alatar`.
+- **Fights** Every `damage` event carries `savedBy`; Arwen's Evenstar gives Grace, a new `grace` status whose save leaves a unit at 1 Health, so fights with her play out differently; the four new units join the pool, so shops and games play out differently too.
 - **Content** New units `grima`, `shagrat`, `olog-hai` and `mouth-of-sauron`; new traits `isengard` and `sage`; the trait `orc` is now `mordor`; new Gifts `red-book` and `black-gate`.
 - **Fights** Uglúk's, Gothmog's and Frodo's abilities changed, units changed traits, the Dark Lord amp goes to Mordor and Nazgûl units, and fights have pulls, mana drains, Despair, feeding the carry and the breeding pits, so fights with them play out differently. Events gain the `drain` and `feed` types, `despair` statuses, `pull` displacements, shrugs and aims, and `status` events with `expiresTick` null for an ability buff that lasts the fight.
 - **Messages** `CombatInput` (in `RoundRecord`'s fights, server to client) carries `pits`, each team's breeding pits stacks, which the fight reads.

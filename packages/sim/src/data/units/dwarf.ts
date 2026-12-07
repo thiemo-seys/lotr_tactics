@@ -39,4 +39,13 @@ export const DWARF = {
     template: 'tank',
     ability: { name: UNIT_NAMES.dain.ability, windupSeconds: 0.4, delivery: 'strike', steps: [step(ADJACENT_ENEMIES, damage(90), slow(40, 3))] },
   },
+  gloin: {
+    id: 'gloin',
+    name: UNIT_NAMES.gloin.name,
+    cost: 1,
+    origin: 'dwarf',
+    classes: ['captain'],
+    template: 'bruiser',
+    ability: { name: UNIT_NAMES.gloin.ability, windupSeconds: 0.4, delivery: 'strike', steps: [step(TARGET, damage(90, 'true'))] },
+  },
 } satisfies Partial<Record<UnitId, UnitDef>>;

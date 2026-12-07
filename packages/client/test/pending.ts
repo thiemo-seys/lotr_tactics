@@ -14,13 +14,22 @@ export const PENDING = {
    * Units without a portrait in public/portraits (`pnpm portraits`): their shop cards show their
    * origin's icon instead (docs/viewer-spec.md section 4, Portraits).
    */
-  portrait: {} as Pending<UnitId>,
+  portrait: {
+    gloin: 'Roster slice C: rendered from his 1★ model once it is built (`pnpm portraits`).',
+    bandobras: 'Roster slice C: rendered from his 1★ model once it is built (`pnpm portraits`).',
+    arwen: 'Roster slice C: rendered from her 1★ model once it is built (`pnpm portraits`).',
+    alatar: 'Roster slice C: rendered from his 1★ model once it is built (`pnpm portraits`).',
+  } as Pending<UnitId>,
 
   /**
    * Units, monsters and summons without their 1★ model, rigged, in public/models, or its script in
    * art/units (`pnpm models`): they show as pawns (docs/viewer-spec.md section 4, Models).
    */
-  model: {} as Pending<UnitId | MonsterId | SummonId>,
+  model: {
+    bandobras: 'Roster slice C: a mounted Hobbit on a smaller horse, rigged at 1★, still to build in art/units.',
+    arwen: 'Roster slice C: Arwen on white Asfaloth, rigged at 1★, still to build in art/units.',
+    alatar: 'Roster slice C: a robed Blue Wizard, rigged at 1★, still to build in art/units.',
+  } as Pending<UnitId | MonsterId | SummonId>,
 
   /**
    * Units whose models are built but no longer fit their template: their attack strikes or looses on
@@ -31,17 +40,30 @@ export const PENDING = {
   modelTiming: {} as Pending<UnitId>,
 
   /** Units without their 2★ gear model, `<id>-2`: the client shows the 1★ model at 2★. */
-  gearModel: {} as Pending<UnitId>,
+  gearModel: {
+    bandobras: 'Roster slice C: his 2★ gear model comes with his models.',
+    arwen: 'Roster slice C: her 2★ gear model comes with her models.',
+    alatar: 'Roster slice C: his 2★ gear model comes with his models.',
+  } as Pending<UnitId>,
 
   /** Units without their 3★ book model, `<id>-3`: the client shows the model of the level below. */
-  bookModel: {} as Pending<UnitId>,
+  bookModel: {
+    bandobras: 'Roster slice C: his 3★ book model comes with his models.',
+    arwen: 'Roster slice C: her 3★ book model comes with her models.',
+    alatar: 'Roster slice C: his 3★ book model comes with his models.',
+  } as Pending<UnitId>,
 
   /**
    * Units whose ability sound isn't a take chosen in the ability-sound study (art/sound-study/):
    * src/ability-sounds.ts gives them a stand-in, such as the study's first take for them or the take
    * chosen for the nearest ability, since every unit must have one there.
    */
-  abilitySound: {} as Pending<UnitId>,
+  abilitySound: {
+    gloin: 'Roster slice C: no takes in the study yet; the game plays Gimli’s.',
+    bandobras: 'Roster slice C: no takes in the study yet; the game plays Beregond’s.',
+    arwen: 'Roster slice C: no takes in the study yet; the game plays Elrond’s.',
+    alatar: 'Roster slice C: no takes in the study yet; the game plays Radagast’s.',
+  } as Pending<UnitId>,
 
   /** Items without their art in public/items, or without a pick in art/items/picks.json (`pnpm items`). */
   itemArt: {} as Pending<ItemId>,
@@ -54,6 +76,8 @@ export const PENDING = {
   abilityText: {
     'witch-king':
       "214 characters, with his passive: six lines on the compact layout's unit card, which on the smallest screen (568 × 300) is 292 px tall in a 284 px tooltip, so it scrolls before a fight. Kept as it is on 7 December 2026, over shorter wording, an exception to the budget or a change to his design; any of those would close it.",
+    arwen:
+      '133 characters: the words for `lowestHealthPctAllyWithin` with `self` ("the unit, itself or an ally, with …") take Evenstar over 130. Naming the caster as included, as docs/content-checklist.md section 10 has it, closes it.',
   } as Pending<UnitId | MonsterId>,
 
   /**
@@ -62,14 +86,8 @@ export const PENDING = {
    * its spare.
    */
   traitSpare: {
-    hobbit: 'Six Hobbits for a top breakpoint of 6: Bandobras Took is the seventh, in slice C.',
-    elf: 'Four Elves for a top breakpoint of 4: Arwen is the fifth, in slice C.',
-    dwarf: 'Three Dwarves for a top breakpoint of 3: Glóin is the fourth, in slice C.',
-    istari: 'Two Istari for a breakpoint of 2, Saruman gone to Isengard: Alatar is the third, in slice C.',
     mordor: 'Six Mordor units for a top breakpoint of 6: Shelob is the seventh, in slice D.',
-    rider: 'Six Riders for a top breakpoint of 6: Bandobras and Arwen make eight, in slice C.',
     burglar: 'Six Burglars for a top breakpoint of 6: Shelob is the seventh, in slice D.',
-    sage: 'Six Sages for a top breakpoint of 6: Arwen is the seventh, in slice C.',
   } as Pending<TraitId>,
 };
 

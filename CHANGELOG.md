@@ -55,6 +55,10 @@ What changes in the game for the people who play it: new content, changed rules 
 - **Changed** Gothmog's Unleash the Orcs buffs Mordor allies, in place of Orcs.
 - **Changed** Frodo's Sting deals ×1.5 against Mordor and Isengard units, in place of Orc units.
 - **Changed** Grishnákh, Gorbag and Gothmog are Mordor; Lurtz, Sharku, Uglúk and Saruman are Isengard. Bilbo and Elrond are Sages too, Galadriel is a Sage in place of a Sorcerer, and Saruman is a Sorcerer and a Sage.
+- **New** Glóin (1-cost, Dwarf, Captain): Cleaving blow strikes the target for 0.9 D true damage.
+- **New** Bandobras (2-cost, Hobbit, Rider): Bullroarer swings his club at the target for 1.2 D and knocks it back 2 hexes.
+- **New** Arwen (3-cost, Elf, Rider and Sage): Evenstar gives the ally within 2 hexes with the lowest Health %, Arwen included, Grace for 5 s: the next damage that would kill it leaves it at 1 Health instead, and it heals 1.0 H. An execute goes through Grace, and a new Grace replaces an old one. On the One Ring's bearer at Grip, Grace saves it but heals it only if the bearer gave itself the Grace.
+- **New** Alatar (3-cost, Istari, Sorcerer): Blue fire's bolt bounces between 4 enemies up to 2 hexes apart, 0.6 D magic damage each.
 
 ### Traits
 
@@ -65,11 +69,16 @@ What changes in the game for the people who play it: new content, changed rules 
 - **Changed** Dark Lord's +15% damage goes to Mordor and Nazgûl units, so no longer to Lurtz, Sharku and Uglúk, who are Isengard.
 - **Changed** Istari has 2 units, Gandalf and Radagast, with Saruman gone to Isengard.
 - **Changed** Hobbit: stout hearts shrug off pulls too.
+- **Changed** Hobbit, Elf, Dwarf and Istari have a unit more than their top breakpoint, with Bandobras, Arwen, Glóin and Alatar: 7, 5, 4 and 3 units. Rider has 8 units, Captain 10, Sorcerer 8 and Sage 7.
 
 ### Gifts of Lothlórien
 
 - **New** The Black Gate, a Mithril crest for Mordor, and The Red Book, a Gold crest for Sage.
 - **Changed** Pits of Isengard is the Isengard crest, in place of the Orc crest.
+
+### Shop, economy and rounds
+
+- **Changed** The pool holds 693 copies, with 9 units at each of costs 1 to 4 and 8 at cost 5, so a given unit shows up in the shop a little less often.
 
 ### Bots
 

@@ -249,6 +249,8 @@ function partOf(effect: Effect, self: boolean, units: Units, caster: Caster): Pa
       return { verb: ['drains', 'draining'], words: () => `${effect.amount} mana from ${units.get()}` };
     case 'despair':
       return { verb: ['plunges', 'plunging'], words: () => `${units.get()} into Despair (${effect.pct}% less damage dealt)`, seconds: effect.seconds };
+    case 'grace':
+      return give(`Grace: survives fatal damage and heals ${value('H', effect.pct)}`, effect.seconds, self, units);
     case 'buff':
     case 'dashAdjacentTo':
     case 'dashThroughLine':

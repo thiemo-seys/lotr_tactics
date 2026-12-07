@@ -65,6 +65,10 @@ export const UNIT_ORDER = [
   'shagrat',
   'olog-hai',
   'mouth-of-sauron',
+  'gloin',
+  'bandobras',
+  'arwen',
+  'alatar',
 ] as const;
 
 export type UnitId = (typeof UNIT_ORDER)[number];

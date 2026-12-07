@@ -6,10 +6,10 @@ import type { ItemEffect } from '../data/items.js';
 import { RING } from '../data/ring.js';
 import type { TraitId } from '../data/traits.js';
 import type { AbilityDef, AbilityStep, BuffStat, DamageType, Effect, Selector, SummonId } from '../data/units.js';
-import { boardIndex, compareHexes, distance, hexEquals, isOnBoard, knockbackPath, type Hex } from '../hex.js';
+import { boardIndex, compareHexes, distance, hexEquals, type Hex } from '../hex.js';
 import { createRng, type Rng } from '../rng.js';
 import type { Team } from '../types.js';
-import { dashHex, isHexSelector, select, standingOn, summonHex, type Selection } from './abilities.js';
+import { dashHex, isHexSelector, knockbackRoom, select, standingOn, summonHex, type Selection } from './abilities.js';
 import { lockStep, type CastContext } from './cast.js';
 import { finalDamage, manaFromDamage, overtimePct, rollAttack } from './damage.js';
 import type { CombatEvent, DamageEvent, DisplaceEvent, Outcome, ShrugEvent, StatusEvent } from './events.js';
@@ -28,6 +28,7 @@ import {
   type TeamGift,
   type Unit,
 } from './fighters.js';
+import { giveGrace, save } from './grace.js';
 import { flankEnemy, flankDue } from './rider.js';
 import { fedUnitAmong, feedMana, isSage } from './sage.js';
 import type { Combat, CombatInput, CombatResult, CombatState, StatusEffect, Survivor } from './interface.js';
@@ -522,12 +523,7 @@ export class Fight implements Combat, CastContext {
       .sort((a, b) => distance(origin, b.hex) - distance(origin, a.hex) || compareHexes(caster.team, a.hex, b.hex));
     for (const unit of order) {
       if (!unit.alive || unit.large) continue;
-      const isFree = this.isFreeFor(unit);
-      const path: Hex[] = [];
-      for (const hex of knockbackPath(caster.team, origin, unit.hex, hexes)) {
-        if (!isOnBoard(hex) || !isFree(hex)) break;
-        path.push(hex);
-      }
+      const path = knockbackRoom(caster.team, origin, unit.hex, hexes, this.isFreeFor(unit));
       if (path.length === 0 || this.shrugsOff(unit, caster.id, 'knockback')) continue;
       this.displace(unit, caster, 'knockback', [unit.hex, ...path], this.tick + dashTicks(path.length));
     }
@@ -795,7 +791,6 @@ export class Fight implements Combat, CastContext {
     unit.castingUntil = this.tick;
   }
 
-
   /**
    * A step lands (section 10.6): on its locked units that are still alive and, for enemies,
    * targetable, or on the units of its side standing on its locked hexes now, each at most once.
@@ -908,6 +903,12 @@ export class Fight implements Combat, CastContext {
           break;
         case 'knockback':
           this.knockBack(caster, effect.hexes, units, pushFrom);
+          break;
+        case 'grace':
+          for (const target of units) {
+            const event = giveGrace(caster, target, effect, this.tick);
+            if (event !== null) this.events.push(event);
+          }
           break;
         case 'execute':
           // Not damage: past any shield, with no `damage` event, and the kill is the caster's.
@@ -1084,25 +1085,19 @@ export class Fight implements Combat, CastContext {
     kind: DamageEvent['kind'],
     killBuff?: KillBuff,
   ): number {
-    const amount = finalDamage(raw, damageType, target.stats, {
+    const final = finalDamage(raw, damageType, target.stats, {
       ampPct: damageAmpPct(source, target, this.ampContexts[source.team]),
       overtimePct: overtimePct(this.tick),
       reductionPct: damageReductionPct(source, target),
     });
-    // Shields take it first; the defender gains mana from all of it.
-    const absorbed = target.statuses.absorb(amount);
-    target.health -= amount - absorbed;
-    this.events.push({
-      type: 'damage',
-      tick: this.tick,
-      source: source.id,
-      target: target.id,
-      amount,
-      absorbed,
-      damageType,
-      crit,
-      kind,
-    });
+    // Shields take it first, then Grace may cut it, and the rest goes by what the unit actually took.
+    const absorbed = target.statuses.absorb(final);
+    const { taken, grace } = save(target, final - absorbed);
+    const amount = absorbed + taken;
+    target.health -= taken;
+    const savedBy = grace?.source ?? null;
+    this.events.push({ type: 'damage', tick: this.tick, source: source.id, target: target.id, amount, absorbed, damageType, crit, kind, savedBy });
+    if (grace !== null) this.heal(this.units[grace.source]!, target, grace.heal);
     this.gainMana(target, manaFromDamage(amount));
     if (target.health <= 0) this.kill(target, source, killBuff);
     else if (this.outcome === null) this.checkLowHealth(target);

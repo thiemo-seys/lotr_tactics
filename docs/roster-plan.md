@@ -445,7 +445,7 @@ Everything for the existing 36 that the sim's present ability effects can carry,
 - **Sim:** mechanic 27 (Grace), which an execute goes through (Open questions, 12).
 - **Client:** the Grace mark and the save.
 - **Art:** Glóin, Alatar, Bandobras on his horse, Arwen on Asfaloth. Cost tiers: 9, 9, 9, 9, 8.
-- **Docs: written.** `design.md` (sections 4, 5, 7, 8, 9 and 12), `sim-spec.md`, `game-spec.md`, `viewer-spec.md`, `glossary.md` and `content-checklist.md` (section 10) describe this slice in blocks marked "With roster slice C", to go as it is built; `server-spec.md` needs nothing. Selector 16 with `self` came with slice A2, so Grace is the slice's one new mechanic, Arwen's. Grace on the One Ring's bearer at Grip saves the bearer and its heal does nothing, and Evenstar's pick and a second Grace are as planned: the user's calls, in `design.md` section 12 (items 6 and 7).
+- **Docs: written.** `design.md` (sections 4, 5, 7, 8, 9 and 12), `sim-spec.md`, `game-spec.md`, `viewer-spec.md`, `glossary.md` and `content-checklist.md` (section 10) describe this slice in blocks marked "With roster slice C", which go as it is built; `server-spec.md` needs nothing. **Built:** the sim and the game layer, with the client kept passing; the client's looks for Grace and the four units, their models and portraits, and their ability sounds are still to do (`packages/client/test/pending.ts`). Selector 16 with `self` came with slice A2, so Grace is the slice's one new mechanic, Arwen's. Grace on the One Ring's bearer at Grip saves the bearer and its heal does nothing, and Evenstar's pick and a second Grace are as planned: the user's calls, in `design.md` section 12 (items 6 and 7).
 
 ### Slice D: Shelob
 

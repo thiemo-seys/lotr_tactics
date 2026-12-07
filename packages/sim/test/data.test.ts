@@ -16,16 +16,16 @@ describe('units', () => {
       'sam, merry, pippin, beregond, hama, grishnakh, sharku, gorbag, frodo, haldir, faramir, gamling, ' +
       'balin, lurtz, radagast, ringwraith, bilbo, gollum, gimli, boromir, eomer, eowyn, ugluk, khamul, ' +
       'legolas, elrond, aragorn, theoden, dain, saruman, gothmog, gandalf, galadriel, witch-king, treebeard, sauron, ' +
-      'grima, shagrat, olog-hai, mouth-of-sauron'
+      'grima, shagrat, olog-hai, mouth-of-sauron, gloin, bandobras, arwen, alatar'
     ).split(', ');
     expect(Object.keys(UNITS)).toEqual(specIds);
     for (const [key, unit] of Object.entries(UNITS)) expect(unit.id).toBe(key);
     for (const [key, summon] of Object.entries(SUMMONS)) expect(summon.id).toBe(key);
   });
 
-  it('has 8 / 8 / 7 / 9 / 8 units per cost, as in docs/design.md section 5', () => {
+  it('has 9 / 9 / 9 / 9 / 8 units per cost, as in docs/design.md section 5', () => {
     const perCost = [1, 2, 3, 4, 5].map((cost) => ROSTER.filter((u) => u.cost === cost).length);
-    expect(perCost).toEqual([8, 8, 7, 9, 8]);
+    expect(perCost).toEqual([9, 9, 9, 9, 8]);
   });
 
   it('marks only Treebeard, Sauron and the Olog-hai as Large', () => {
@@ -74,12 +74,12 @@ describe('traits', () => {
     const counts = Object.fromEntries(Object.keys(TRAITS).map((id) => [id, 0])) as Record<TraitId, number>;
     for (const unit of ROSTER) for (const trait of [unit.origin, ...unit.classes]) counts[trait]++;
     expect(counts).toEqual({
-      hobbit: 6,
-      elf: 4,
-      dwarf: 3,
+      hobbit: 7,
+      elf: 5,
+      dwarf: 4,
       gondor: 4,
       rohan: 5,
-      istari: 2,
+      istari: 3,
       isengard: 5,
       mordor: 6,
       nazgul: 3,
@@ -88,11 +88,11 @@ describe('traits', () => {
       // Boromir is a Captain and a Guardian, Faramir an Archer and a Captain (design.md section 5).
       guardian: 10,
       archer: 7,
-      rider: 6,
+      rider: 8,
       burglar: 6,
-      captain: 9,
-      sorcerer: 7,
-      sage: 6,
+      captain: 10,
+      sorcerer: 8,
+      sage: 7,
     });
   });
 
