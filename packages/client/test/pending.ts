@@ -15,7 +15,6 @@ export const PENDING = {
    * origin's icon instead (docs/viewer-spec.md section 4, Portraits).
    */
   portrait: {
-    arwen: 'Roster slice C: rendered from her 1★ model once it is built (`pnpm portraits`).',
   } as Pending<UnitId>,
 
   /**
@@ -23,7 +22,6 @@ export const PENDING = {
    * art/units (`pnpm models`): they show as pawns (docs/viewer-spec.md section 4, Models).
    */
   model: {
-    arwen: 'Roster slice C: Arwen on white Asfaloth, rigged at 1★, still to build in art/units.',
   } as Pending<UnitId | MonsterId | SummonId>,
 
   /**
@@ -36,12 +34,10 @@ export const PENDING = {
 
   /** Units without their 2★ gear model, `<id>-2`: the client shows the 1★ model at 2★. */
   gearModel: {
-    arwen: 'Roster slice C: her 2★ gear model comes with her models.',
   } as Pending<UnitId>,
 
   /** Units without their 3★ book model, `<id>-3`: the client shows the model of the level below. */
   bookModel: {
-    arwen: 'Roster slice C: her 3★ book model comes with her models.',
   } as Pending<UnitId>,
 
   /**
