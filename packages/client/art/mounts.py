@@ -25,7 +25,7 @@ from dataclasses import dataclass
 from itertools import pairwise
 
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
 from kit import (
@@ -509,6 +509,7 @@ class Horse:
     bits: tuple[Vector, Vector]  # the corners of the mouth, where the reins start, right and left
     turn: float  # degrees the head is turned to the horse's left
     rig: Mount | None = None  # its bones, when it is rigged
+    scale: float = 1.0  # its size, against the Men's horse
 
     @property
     def saddle_height(self) -> float:
@@ -517,8 +518,11 @@ class Horse:
 
     def turned(self, point) -> Vector:
         """A point by the neck or head, placed as if the horse looked straight ahead, turned with
-        them: where the reins pass the neck."""
-        return turned(Vector(point), self.turn)
+        them: where the reins pass the neck. On a smaller horse the point is placed on it as on the
+        Men's horse, scaled with it."""
+        if self.scale == 1.0:
+            return turned(Vector(point), self.turn)
+        return self.scale * turned(Vector(point), self.turn)
 
 
 TACK = ('saddle-cloth', 'caparison')
@@ -552,7 +556,8 @@ def mount_rig(chains, bones=MOUNT_BONES, bends=BENDS, raised=None, free=()):
     return Mount(out, {leg: chains[leg] for leg in MOUNT_LEGS}, bends, raised=raised, free=free)
 
 
-def horse(coat, points, blaze=None, stripe=False, tack='saddle-cloth', raised='left', turn=20, rigged=False):
+def horse(coat, points, blaze=None, stripe=False, tack='saddle-cloth', raised='left', turn=20, rigged=False,
+          scale=1.0):
     """Builds a horse and returns where its rider goes.
 
     `coat` and `points` are sRGB colours: the body, and the mane, tail and lower legs. Its markings
@@ -562,9 +567,12 @@ def horse(coat, points, blaze=None, stripe=False, tack='saddle-cloth', raised='l
     foreleg lifted, ready to charge, 'left' or 'right', or None for all four hooves down. `turn` is
     how many degrees the head turns to the horse's left, so it shows past the rider from behind;
     negative turns it to the right. `rigged` binds it to its own bones for a rigged rider, with all
-    four legs built down and the raised one lifted by the clips instead (`Horse.rig`).
+    four legs built down and the raised one lifted by the clips instead (`Horse.rig`). `scale` builds it
+    smaller or larger about its middle on the ground, its joints and where its rider goes with it, as
+    Bandobras's pony-sized horse is (units/bandobras.py).
     """
     global RIGGED
+    made = set(bpy.context.scene.objects)
     if tack not in TACK or raised not in RAISED:
         raise ValueError(f'tack is one of {TACK} and raised one of {RAISED}: not {tack!r}, {raised!r}')
     RIGGED = rigged
@@ -604,4 +612,10 @@ def horse(coat, points, blaze=None, stripe=False, tack='saddle-cloth', raised='l
 
     top = body_ring(*body_row(SEAT_Y), grow=CLOTH)
     bits = tuple(turned(head_ring(0.86, 0.0, 0.04, 0.0, 0.062)[i], turn) for i in (4, 2))
-    return Horse(seat=(top[1] + top[2]) / 2, stirrups=STIRRUPS, bits=bits, turn=turn, rig=mount)
+    if scale == 1.0:
+        return Horse(seat=(top[1] + top[2]) / 2, stirrups=STIRRUPS, bits=bits, turn=turn, rig=mount)
+    sized = Matrix.Scale(scale, 4)
+    for obj in set(bpy.context.scene.objects) - made:  # its parts and its joints
+        obj.data.transform(sized)
+    return Horse(seat=scale * (top[1] + top[2]) / 2, stirrups=tuple(scale * p for p in STIRRUPS),
+                 bits=tuple(scale * p for p in bits), turn=turn, rig=mount, scale=scale)
