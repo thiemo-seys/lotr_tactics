@@ -102,6 +102,7 @@ What changes in the game for the people who play it: new content, changed rules 
 - **New** Models for Gríma, Shagrat, the Mouth of Sauron and the Olog-hai at every star level, with idles and victories of their own, and their portraits on shop cards.
 - **Changed** Isengard's units wear its pale bone white: Lurtz, Uglúk, Gríma and now Sharku, whose portrait is redrawn in it, as Lurtz's and Uglúk's are.
 - **Changed** Uglúk draws a yew bow in place of his cleaver and shield, at every star level, with a quiver at his hip; his 2★ war-horn hangs at his left hip.
+- **Changed** Mordor is the high-poly arena that was Mordor 2b, and Mordor 2 and Mordor 2b leave the arena list; a browser that had either picked shows Mordor.
 - **New** Fights show the new units' effects: the Olog-hai's chain dragging a unit to him, or reaching it and snapping back when it can't be moved; the mana Gríma drains as a pale chunk off the bar and a wisp flying to him; a broken circlet hanging over a unit in Despair; and a thread of light from each Sage to the unit it feeds, with the mana gained glowing on its bar, fainter and without the glow when the mana is wasted.
 
 - **New** An About link on the menu opens a panel saying the game is an unofficial, non-commercial fan project, not affiliated with or endorsed by the owners of The Lord of the Rings, with links to its source code, licence and credits.

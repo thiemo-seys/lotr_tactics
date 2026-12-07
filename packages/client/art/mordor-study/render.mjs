@@ -6,7 +6,8 @@
 //
 //   node packages/client/art/mordor-study/render.mjs <out dir> <design or .glb> ... [--port=5198]
 //
-// A design is a name such as mordor-3, read from out/mordor-3.glb; `now` renders today's arena.
+// A design is a name such as mordor-3, read from out/mordor-3.glb; `now` renders the game's arena,
+// since 7 December 2026 design 2b.
 // Writes <design>-fight.jpg, <design>-low.jpg and <design>-close.jpg, and prints the time the page
 // took to load the arena and the time a frame's work took once it had (its callback, then
 // reading back a pixel for the drawing to be done), both measured in headless Chromium with a

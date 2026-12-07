@@ -9,8 +9,8 @@ import { ARENA_IDS, arenaOf, ARENAS, DEFAULT_ARENA, type ArenaId } from '../src/
 /** An arena's triangle budget (placeholder; art/arena.py, ARENA_BUDGET). */
 const BUDGET = 48000;
 
-/** The high-poly versions of Mordor, being playtested, have a bigger one (their scripts' CEILING). */
-const HIGH_POLY_BUDGET: Partial<Record<ArenaId, number>> = { 'mordor-fine': 250000, 'mordor-refined': 250000 };
+/** Mordor, high-poly, has a bigger one (its script's CEILING). */
+const HIGH_POLY_BUDGET: Partial<Record<ArenaId, number>> = { mordor: 250000 };
 
 /**
  * Where the arena leaves room, as |x| and |z| in the game (art/arena.py, COURT and LOW_BAND): the
@@ -71,13 +71,13 @@ function positions(gltf: { json: Gltf; bin: DataView }, index: number): [number,
 }
 
 describe('the arenas', () => {
-  it('start as Mordor 2b, and take only a choice that names one', () => {
-    expect(DEFAULT_ARENA).toBe('mordor-refined');
-    expect(ARENA_IDS).toEqual(['ruins', 'osgiliath', 'edoras', 'moria', 'lothlorien', 'mordor', 'mordor-fine', 'mordor-refined']);
+  it('start as Mordor, and take only a choice that names one', () => {
+    expect(DEFAULT_ARENA).toBe('mordor');
+    expect(ARENA_IDS).toEqual(['ruins', 'osgiliath', 'edoras', 'moria', 'lothlorien', 'mordor']);
     expect(arenaOf('mordor')).toBe('mordor');
     expect(arenaOf('ruins')).toBe('ruins');
-    expect(arenaOf('mordor-refined')).toBe('mordor-refined');
-    for (const saved of [null, undefined, '', 'gondolin', 'toString', '__proto__']) expect(arenaOf(saved)).toBe(DEFAULT_ARENA);
+    // The two high-poly Mordors that were playtested beside it, remembered by a browser, are Mordor.
+    for (const saved of [null, undefined, '', 'gondolin', 'toString', '__proto__', 'mordor-fine', 'mordor-refined']) expect(arenaOf(saved)).toBe(DEFAULT_ARENA);
   });
 
   it('each have a name of their own', () => {
