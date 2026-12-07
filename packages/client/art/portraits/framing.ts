@@ -27,6 +27,7 @@ export const PORTRAIT_FRAMING: Partial<Record<UnitId, { zoom?: number; lift?: nu
   // down, in close and to the left, to her fore-body, her cluster of eyes and her fangs, with her
   // forelegs' near segments round them. The camera looks up at her from below her eyes, so her long
   // fangs, foreshortened, hang close under them, and the eyes sit high in the cards' wide crop with
-  // the fangs under them rather than both falling under the name.
-  shelob: { zoom: 0.5, lift: -0.47, shift: 0.35, rise: -0.3 },
+  // the fangs under them rather than both falling under the name. It stands back a little from the
+  // closest framing (zoom 0.5), so more of the fangs show and the eyes come out smaller.
+  shelob: { zoom: 0.6, lift: -0.47, shift: 0.35, rise: -0.3 },
 };
