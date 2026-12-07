@@ -96,6 +96,23 @@ describe('Statuses', () => {
     expect(statuses.shield).toBe(0);
     expect(statuses.absorb(10)).toBe(0);
   });
+
+  it('renews Wounded to the larger percent and the later expiry, each on its own, from the latest source (sim-spec 12.1)', () => {
+    const statuses = new Statuses();
+    expect(statuses.woundBy(1, 50, 136)).toEqual({ source: 1, pct: 50, expiresTick: 136 });
+    // A smaller percent with a later expiry: the old percent stays, the expiry moves on.
+    expect(statuses.woundBy(2, 30, 200)).toEqual({ source: 2, pct: 50, expiresTick: 200 });
+    // A larger percent with an earlier expiry: the percent rises, the expiry stays.
+    expect(statuses.woundBy(3, 70, 150)).toEqual({ source: 3, pct: 70, expiresTick: 200 });
+    expect(statuses.wounded()).toEqual({ source: 3, pct: 70, expiresTick: 200 });
+    expect(statuses.woundedPct()).toBe(70);
+    // It ends at the renewed expiry, not the earlier ones.
+    statuses.expire(150);
+    expect(statuses.woundedPct()).toBe(70);
+    statuses.expire(200);
+    expect(statuses.wounded()).toBeNull();
+    expect(statuses.woundedPct()).toBe(0);
+  });
 });
 
 function ticksOf(events: readonly CombatEvent[], type: 'attack' | 'move', unit: number): number[] {
