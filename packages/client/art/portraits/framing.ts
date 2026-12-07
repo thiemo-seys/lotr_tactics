@@ -19,4 +19,6 @@ export const PORTRAIT_FRAMING: Partial<Record<UnitId, { zoom?: number; lift?: nu
   sauron: { lift: -0.1 },
   // Treebeard is tall from his crown of branches to his beard.
   treebeard: { zoom: 1.35, lift: -0.2 },
+  // The Olog-hai's neck is a long bone inside his hunched shoulders, so his torso measures long.
+  'olog-hai': { zoom: 0.65, lift: -0.2 },
 };
