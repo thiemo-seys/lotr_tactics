@@ -144,3 +144,23 @@ Built in the sim and the game (`roster-plan.md`, slice B): the rules are in `des
 | Dark Lord, Istari, Hobbit (changed words) | none | | within today's | | |
 
 Saruman, Lurtz, Sharku, Bilbo, Elrond and Galadriel change traits only. The numbers are the plan's, *(placeholders)*, compared there with their cost tiers.
+
+## 10. Roster slice C
+
+Designed, not built (`roster-plan.md`, slice C): the rules are in blocks marked "With roster slice C" in `design.md` sections 4, 5, 7, 8 and 9, with the open question on Grace at Grip in section 12 (item 6), `sim-spec.md` (sections 1, 2, 3, 7.1, 9.1, 9.2, 10.3, 10.5, 12.1, 12.6, 14 and 15), `game-spec.md` sections 11 and 13, `viewer-spec.md` sections 4 to 8 and `glossary.md` sections 7 and 11. `server-spec.md` needs nothing: the slice adds no player state and nothing some players see and others don't. Each piece goes through its kind's list above. How each fits the budget, with each ability's text as the unit card would show it, the numbers at 1★, 2★ and 3★ with 100 Ability Power:
+
+| Content | New mechanic | Steps, effects | Card text (characters) | Traits | Left to do, beyond the usual lists |
+|---|---|---|---|---|---|
+| Glóin (new, 1-cost) | none: true damage, as Saruman's | 1, 1 | "Strikes the target for 180/270/405 true damage" (46) | 2: Dwarf, Captain | a Dwarf model on Gimli's pattern |
+| Bandobras (new, 2-cost) | none: `knockback`, as Sauron's | 1, 2 | "Swings his club at the target for 300/450/675 and knocks it back 2 hexes" (72) | 2: Hobbit, Rider | a mounted Hobbit on a smaller horse |
+| Arwen (new, 3-cost) | Grace: a status and its effect, `grace`, with the save in the damage pipeline, as Despair is a status and its effect; her selector, `lowestHealthPctAllyWithin` with `self`, came with slice A2 | 1, 1 | "The ally within 2 hexes with the lowest Health %, Arwen included, gains Grace for 5s: survives fatal damage and heals 300/450/675" (129), one sentence; the client's present words for the selector with `self` ("the unit, itself or an ally, with …") would take it over 130, so `describeAbility` names the caster as included instead | 3: Elf, Rider, Sage | the `grace` status and `savedBy` (`sim-spec.md` section 14); the gem, the save and the card's Grace line; the log's lines; a mounted model on white Asfaloth |
+| Alatar (new, 3-cost) | none: `bounce`, as Pippin's, with magic damage | 1, 1 | "A bolt that bounces between 4 enemies up to 2 hexes apart, 180/270/405 magic damage each" (88) | 2: Istari, Sorcerer | a robed model; his own livery colour, a sea blue |
+| Hobbit (7 units, 2/4/6, a spare) | none | | unchanged | | |
+| Elf (5 units, 2/4, a spare) | none | | unchanged | | |
+| Dwarf (4 units, 2/3, a spare) | none | | unchanged | | |
+| Istari (3 units, 2, a spare) | none | | unchanged | | |
+| Rider (8 units, 2/4/6, two spare) | none | | unchanged | | |
+| Sage (7 units, 2/4/6, a spare) | none | | unchanged | | |
+| Captain (10 units), Sorcerer (8 units) | none | | unchanged | | |
+
+The numbers are the plan's, *(placeholders)*, against like content: Glóin's 0.9 D with Beregond's 1.0 D and a stun and Háma's 0.8 D and Armor; Bandobras's 1.2 D with the 2-cost Ringwraith's 1.2 D and a silence; Alatar's 4 hops of 0.6 D with Pippin's 3 of 0.7 D; Arwen's 1.0 H with Elrond's 1.0 H on two allies at 4-cost. After the slice, Mordor and Burglar are the only traits still without a spare, until slice D, and the Nazgûl by design.

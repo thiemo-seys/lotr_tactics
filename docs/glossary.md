@@ -235,6 +235,13 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Expiry | The tick a status or shield is removed: at the start of that tick. | `sim-spec.md` 12.1 |
 | Continuous effect | An effect on units within a radius of a living source, updated every tick: the Phial of Galadriel and Narya. Called *auras* in code (`combat/modifiers.ts`). The Nazgûl slow, the Nazgûl trait's old effect, is gone. | `sim-spec.md` 12.4, 12.7 |
 
+**With roster slice C** (`roster-plan.md`, slice C; designed, not built), these terms join the table, and *status* (above) and *effect* (section 6) gain Grace:
+
+| Term | Meaning | Defined in |
+|---|---|---|
+| Grace | A status holding a heal (Arwen's Evenstar's): the next damage that would bring the unit to 0 Health or below leaves it at 1 Health instead, and the Grace ends and heals it. Only damage spends it, so an execute goes through it. Not a shield, a heal or a control effect. Also the effect that gives it (`grace`). | `design.md` 5, 7; `sim-spec.md` 9.1, 10.3, 12.1 |
+| Save, saved (Grace) | A Grace taking effect: the unit is left at 1 Health and healed, with no death and no kill. The `damage` event that would have killed it names the Grace's source in `savedBy`. Elsewhere *save* keeps its everyday sense (saved gold, a saved setting). | `design.md` 7; `sim-spec.md` 9.1, 14 |
+
 ## 8. Traits
 
 | Term | Meaning | Defined in |
@@ -389,4 +396,4 @@ Each of these words has more than one meaning, so the docs always say it as the 
 | **record** | A **match record** plays a match again (`server-spec.md` 13); in `server-spec.md` section 13, *record* alone means one. A Gift's **record** is what it has given so far (`game-spec.md` 9.10), its **Gift record** where that isn't clear. A **round record** is what the server sends of a round's fights (`RoundRecord`). |
 | **fight, combat** | **Fight** in prose. *Combat* only in code names and the phrase *combat start*. |
 
-These stay as they are, since the context always tells them apart: **copy** (a unit a player owns at any star level, or a unit's worth of the pool, so a 2★ unit is 3 copies), **lock** (the shop lock, or an ability step fixing what it will reach at the cast), **roll** (a shop roll, or a roll against a chance), **draw** (a fight's outcome, or a random draw), **swap** (Sam's swap in a fight, or two units swapping places on a player's bench and board), **Health** and **HP** (a unit's and a player's), and **invisible** (only the One Ring's untargetability) and **untargetable** (everything else).
+These stay as they are, since the context always tells them apart: **copy** (a unit a player owns at any star level, or a unit's worth of the pool, so a 2★ unit is 3 copies), **lock** (the shop lock, or an ability step fixing what it will reach at the cast), **roll** (a shop roll, or a roll against a chance), **draw** (a fight's outcome, or a random draw), **swap** (Sam's swap in a fight, or two units swapping places on a player's bench and board), **Health** and **HP** (a unit's and a player's), **invisible** (only the One Ring's untargetability) and **untargetable** (everything else), and, with roster slice C, **save** (a Grace saving a unit, or gold or a setting kept).
