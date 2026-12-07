@@ -6,7 +6,7 @@ Every take is built only from what the play page's interface sounds already use:
 
 ## Chosen
 
-One take for every unit, marked `chosen` in `takes.ts`: the first four rounds on 3 December 2026, the fifth and the sixth on 5 December. The seventh round, also on 5 December, kept the five's takes.
+One take for every unit, marked `chosen` in `takes.ts`: the first four rounds on 3 December 2026, the fifth and the sixth on 5 December. The seventh round, also on 5 December, kept the five's takes. The eighth round was picked on 7 December.
 
 | Unit | Ability | Take |
 |---|---|---|
@@ -46,6 +46,10 @@ One take for every unit, marked `chosen` in `takes.ts`: the first four rounds on
 | Sharku | Warg bite | Warg pounce |
 | Gorbag | Volley | Crude shafts |
 | Éomer | Spear thrust | Horns and spear |
+| Gríma | Wormtongue | Whispered poison |
+| Shagrat | Captain of the Tower | Iron and stone |
+| Olog-hai | Troll's grip | Hill-troll |
+| Mouth of Sauron | The Herald's tokens | Herald's mockery |
 
 ## The seventh round
 
@@ -61,7 +65,7 @@ Each has its current take first, then four takes for the ability as it is now; t
 
 ## The eighth round
 
-Roster slice B of `docs/roster-plan.md` brought four units after the seventh round: Gríma, Shagrat, the Olog-hai and the Mouth of Sauron. Each has three takes, at the end of `takes.ts`, with none chosen yet, so the page opens on Gríma. Until one is picked by ear, the game plays each one's first take, and `test/pending.ts` lists them (`abilitySound`); its levels in `src/ability-levels.ts` were measured from those first takes. Like abilities are built on the picks for them, as before: Shagrat's blow on every enemy beside him on Gimli's anvil, and his horn on Gorbag's, the Olog-hai's blow on Dáin's mattock, the Mouth of Sauron's on the Ringwraith's dread, and Gríma's on Radagast's puff. Gríma's drain and the Olog-hai's pull are new to the study: a sinking glide as the mana leaves, and a chain's rattle and a scrape as the enemy is dragged in. When one is picked, its take goes into `src/ability-sounds.ts` in place of the first, its `chosen` is set here, it leaves `test/pending.ts`, and `levels.mjs` runs again.
+Roster slice B of `docs/roster-plan.md` brought four units after the seventh round: Gríma, Shagrat, the Olog-hai and the Mouth of Sauron. Each has three takes, at the end of `takes.ts`. Until one was picked by ear, the game played each one's first take, and `test/pending.ts` listed them (`abilitySound`). Like abilities are built on the picks for them, as before: Shagrat's blow on every enemy beside him on Gimli's anvil, and his horn on Gorbag's, the Olog-hai's blow on Dáin's mattock, the Mouth of Sauron's on the Ringwraith's dread, and Gríma's on Radagast's puff. Gríma's drain and the Olog-hai's pull are new to the study: a sinking glide as the mana leaves, and a chain's rattle and a scrape as the enemy is dragged in. They were picked on 7 December: Gríma's and the Mouth of Sauron's first takes, Shagrat's Iron and stone and the Olog-hai's Hill-troll. The picks are in `src/ability-sounds.ts`, the four left `test/pending.ts`, and `levels.mjs` ran again.
 
 ## How it plays
 

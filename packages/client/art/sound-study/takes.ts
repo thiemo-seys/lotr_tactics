@@ -1526,10 +1526,10 @@ export const STUDY: readonly StudyUnit[] = [
       },
     ],
   },
-  // ---- The eighth round: roster slice B's four (README.md, The eighth round). None picked yet; the
-  // game plays each one's first take.
+  // ---- The eighth round: roster slice B's four (README.md, The eighth round).
   {
     id: 'grima',
+    chosen: 0,
     colour: '#9a8fb8',
     does: 'Whispers poison at the enemy with the most mana: magic damage, and it loses 40 mana.',
     chips: ['wind-up 0.5 s', 'strike', 'drain mana'],
@@ -1557,6 +1557,7 @@ export const STUDY: readonly StudyUnit[] = [
   },
   {
     id: 'shagrat',
+    chosen: 1,
     colour: '#c0b050',
     does: 'Strikes every enemy beside him for 70% of his attack damage, then gains Armor and Magic Resist for the rest of the fight, more with each cast.',
     chips: ['wind-up 0.4 s', 'blow on adjacent', 'armor for the fight'],
@@ -1584,6 +1585,7 @@ export const STUDY: readonly StudyUnit[] = [
   },
   {
     id: 'olog-hai',
+    chosen: 2,
     colour: '#b08a50',
     does: 'Drags the farthest enemy within 3 hexes to him and strikes it for 120% of his attack damage.',
     chips: ['wind-up 0.5 s', 'pull', 'strike'],
@@ -1611,6 +1613,7 @@ export const STUDY: readonly StudyUnit[] = [
   },
   {
     id: 'mouth-of-sauron',
+    chosen: 0,
     colour: '#c04040',
     does: 'Strikes his target and the enemies around it with magic damage, and throws them into Despair: they deal 25% less damage for 4 s.',
     chips: ['wind-up 0.5 s', 'area', 'despair'],

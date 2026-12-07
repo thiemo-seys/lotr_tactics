@@ -41,12 +41,7 @@ export const PENDING = {
    * src/ability-sounds.ts gives them a stand-in, such as the study's first take for them or the take
    * chosen for the nearest ability, since every unit must have one there.
    */
-  abilitySound: {
-    grima: 'Roster slice B: three takes in the study’s eighth round, none picked by ear yet; the game plays the first.',
-    shagrat: 'Roster slice B: three takes in the study’s eighth round, none picked by ear yet; the game plays the first.',
-    'olog-hai': 'Roster slice B: three takes in the study’s eighth round, none picked by ear yet; the game plays the first.',
-    'mouth-of-sauron': 'Roster slice B: three takes in the study’s eighth round, none picked by ear yet; the game plays the first.',
-  } as Pending<UnitId>,
+  abilitySound: {} as Pending<UnitId>,
 
   /** Items without their art in public/items, or without a pick in art/items/picks.json (`pnpm items`). */
   itemArt: {} as Pending<ItemId>,
@@ -58,7 +53,7 @@ export const PENDING = {
    */
   abilityText: {
     'witch-king':
-      "214 characters, with his passive: six lines on the compact layout's unit card, which on the smallest screen (568 × 300) is 292 px tall in a 284 px tooltip, so it scrolls before a fight. Shorter wording for his ability or his passive closes it.",
+      "214 characters, with his passive: six lines on the compact layout's unit card, which on the smallest screen (568 × 300) is 292 px tall in a 284 px tooltip, so it scrolls before a fight. Kept as it is on 7 December 2026, over shorter wording, an exception to the budget or a change to his design; any of those would close it.",
   } as Pending<UnitId | MonsterId>,
 
   /**
