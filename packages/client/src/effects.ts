@@ -32,6 +32,7 @@ import { clamp01, easeIn, easeOut, kick, smooth } from './easing.js';
 import { BOARD_EXTENT, HEX_SPACING, hexToWorld, type Point } from './layout.js';
 import { EFFECTS, GIFT_FX, type AbilityLook } from './look.js';
 import type { MutablePoint, Playback } from './playback.js';
+import { Graces } from './graces.js';
 import { Tethers } from './tethers.js';
 import type {
   AimLine,
@@ -265,9 +266,12 @@ export class Effects {
 
   /** Roster slice B's marks: pulls, drains, Despair and feeding (tethers.ts). */
   readonly tethers: Tethers;
+  /** Roster slice C's Grace and the save (graces.ts). */
+  readonly graces: Graces;
 
   constructor(readonly playback: Playback) {
     this.tethers = new Tethers(playback);
+    this.graces = new Graces(playback, this.hitStops, HIT_STOP_TICKS);
     this.update();
   }
 
@@ -282,37 +286,13 @@ export class Effects {
     const time = this.playback.time;
     for (let i = 0; i < this.lists.length; i++) prune(this.lists[i]!, time);
     this.tethers.update(this.still);
+    this.graces.update(this.still);
   }
 
   private readonly lists: readonly Timed[][] = [
-    this.gathers,
-    this.marks,
-    this.aimLines,
-    this.missiles,
-    this.ribbons,
-    this.bursts,
-    this.glows,
-    this.rings,
-    this.scorches,
-    this.hits,
-    this.statusRings,
-    this.shells,
-    this.shakes,
-    this.hitStops,
-    this.flashes,
-    this.fizzles,
-    this.giftSweeps,
-    this.giftRings,
-    this.giftSparks,
-    this.giftColumns,
-    this.hornRings,
-    this.preys,
-    this.shrugFlares,
-    this.knockDust,
-    this.thrown,
-    this.emptyHands,
-    this.slashes,
-    this.seals,
+    this.gathers, this.marks, this.aimLines, this.missiles, this.ribbons, this.bursts, this.glows, this.rings, this.scorches, this.hits,
+    this.statusRings, this.shells, this.shakes, this.hitStops, this.flashes, this.fizzles, this.giftSweeps, this.giftRings, this.giftSparks,
+    this.giftColumns, this.hornRings, this.preys, this.shrugFlares, this.knockDust, this.thrown, this.emptyHands, this.slashes, this.seals,
   ];
 
   // Queries, for the scene to draw a frame. Each writes into what it is given, or returns a number.

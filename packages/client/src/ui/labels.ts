@@ -44,25 +44,31 @@ export interface LabelMarks {
   /** The mana a Sage just fed it, which glows on its mana bar, and how strongly, from 0 to 1 (tethers.ts, fedInto). */
   fed: number;
   fedGlow: number;
+  /** The part of a Grace's heal its health bar doesn't show yet, filling from the sliver a save left (graces.ts, healHeld). */
+  healHeld: number;
 }
 
 /** No marks, for a label updated without any. */
-const NO_MARKS: LabelMarks = { prey: null, shrugs: 0, istari: 0, rohan: 0, manaLost: 0, fed: 0, fedGlow: 0 };
+const NO_MARKS: LabelMarks = { prey: null, shrugs: 0, istari: 0, rohan: 0, manaLost: 0, fed: 0, fedGlow: 0, healHeld: 0 };
 
 const STACKS = ['istari', 'rohan'] as const;
+
+/** The least of the health bar, in percent, a save's 1 Health shows as while its Grace's heal fills it. */
+const SLIVER = 2;
 const STACK_NAMES = { istari: 'Growing power', rohan: 'The tide of battle' } as const;
 
 /** The statuses the label marks with an icon, in the order of the row (docs/viewer-spec.md section 4, Overlay). */
-export const STATUSES = ['stun', 'stunImmune', 'untargetable', 'silence', 'taunt', 'despair'] as const;
-const STATUS_NAMES = { stun: 'Stunned', stunImmune: "Can't be stunned", untargetable: 'Untargetable', silence: 'Silenced', taunt: 'Taunted', despair: 'In Despair' } as const;
+export const STATUSES = ['stun', 'stunImmune', 'untargetable', 'silence', 'taunt', 'despair', 'grace'] as const;
+const STATUS_NAMES = { stun: 'Stunned', stunImmune: "Can't be stunned", untargetable: 'Untargetable', silence: 'Silenced', taunt: 'Taunted', despair: 'In Despair', grace: 'Grace' } as const;
 
 /**
  * Whether a unit has a status the label marks, from `combat.state`: a taunt while it names a
- * taunter, Despair while any lasts.
+ * taunter, Despair while any lasts, Grace until a save spends it or it expires.
  */
 export function hasStatus(unit: UnitState, status: (typeof STATUSES)[number]): boolean {
   if (status === 'taunt') return unit.taunter !== null;
   if (status === 'despair') return unit.statuses.despairPct() > 0;
+  if (status === 'grace') return unit.statuses.grace() !== null;
   return unit.statuses.has(status);
 }
 
@@ -215,29 +221,32 @@ export class UnitLabel {
 
   /**
    * Shows a fighting unit's health, shield, mana and statuses, and `drain`, the health it has just
-   * lost that its draining chunk shows (effects.ts).
+   * lost that its draining chunk shows (effects.ts). A save's bar stops at its sliver and fills as
+   * the Grace's heal comes in (`marks.healHeld`).
    */
   update(unit: UnitState, drain = 0, marks: LabelMarks = NO_MARKS): void {
     if (this.bar === null) return;
     this.mark(marks);
     const shield = unit.statuses.shield;
     const total = Math.max(unit.stats.maxHealth, unit.health + shield);
+    const health = marks.healHeld > 0 ? Math.max(Math.min(unit.health, 1), unit.health - marks.healHeld) : unit.health;
     const shown = this.shown;
     if (total !== shown.total) {
       // Tick marks every chunk of health, heavier every block, as a share of the bar.
       this.bar.style.setProperty('--chunk', `${(100 * HEALTH_CHUNK) / total}%`);
       this.bar.style.setProperty('--block', `${(100 * HEALTH_BLOCK) / total}%`);
     }
-    if (unit.health !== shown.health || total !== shown.total) this.health!.style.width = `${(100 * unit.health) / total}%`;
+    // While a save's heal fills it, the 1 Health left shows as a sliver that can be seen.
+    if (health !== shown.health || total !== shown.total) this.health!.style.width = `${Math.max(marks.healHeld > 0 ? SLIVER : 0, (100 * health) / total)}%`;
     if (shield !== shown.shield || total !== shown.total) this.shield!.style.width = `${(100 * shield) / total}%`;
     // The chunk fits in what is left of the bar, in steps of a tenth of a percent, so a draining
     // chunk writes to the page only as often as it visibly changes.
-    const chunk = Math.round((1000 * Math.min(drain, total - unit.health - shield)) / total) / 10;
+    const chunk = Math.round((1000 * Math.min(drain, total - health - shield)) / total) / 10;
     if (chunk !== shown.drain) {
       shown.drain = chunk;
       this.drain!.style.width = `${Math.max(0, chunk)}%`;
     }
-    shown.health = unit.health;
+    shown.health = health;
     shown.shield = shield;
     shown.total = total;
     if (this.manaFill !== null && unit.mana !== shown.mana) {

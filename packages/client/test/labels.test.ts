@@ -1,5 +1,5 @@
 // What a fighting unit's label marks from combat.state (docs/viewer-spec.md section 4, Overlay): its status icons,
-// silenced, taunted and in Despair among them, and its mana bar greyed while it is silenced.
+// silenced, taunted, in Despair and with Grace among them, and its mana bar greyed while it is silenced.
 
 import { createCombat } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
@@ -9,7 +9,7 @@ import { STATUSES, hasStatus } from '../src/ui/labels.js';
 
 describe('label statuses', () => {
   it('has an icon for each status it marks, silenced and taunted among them', () => {
-    expect(STATUSES).toEqual(['stun', 'stunImmune', 'untargetable', 'silence', 'taunt', 'despair']);
+    expect(STATUSES).toEqual(['stun', 'stunImmune', 'untargetable', 'silence', 'taunt', 'despair', 'grace']);
     for (const status of STATUSES) expect(STATUS_ICONS[status]).toBeDefined();
   });
 
@@ -37,5 +37,20 @@ describe('label statuses', () => {
     expect(marked(12)).not.toContain('despair');
     fight.step();
     expect(marked(12)).toContain('despair');
+  });
+
+  it('marks Grace from its status until a save spends it', () => {
+    // The gaps preset against the control preset, seed 10: Arwen graces Gimli (1) on 286, and it saves him on 308.
+    const fight = createCombat({ seed: 10, stage: 2, teams: fightBoards('gaps', 'control', 10) });
+    const marked = (unit: number) => STATUSES.filter((s) => hasStatus(fight.state.units[unit]!, s));
+    while (fight.tick < 285) fight.step();
+    expect(marked(1)).not.toContain('grace');
+    fight.step();
+    expect(marked(1)).toContain('grace');
+    while (fight.tick < 307) fight.step();
+    expect(marked(1)).toContain('grace');
+    fight.step();
+    expect(fight.events).toContainEqual(expect.objectContaining({ type: 'damage', tick: 308, target: 1, savedBy: 4 }));
+    expect(marked(1)).not.toContain('grace');
   });
 });

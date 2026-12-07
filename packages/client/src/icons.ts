@@ -95,6 +95,8 @@ export const ICONS = {
   taunt: '<circle class="s" cx="12" cy="12" r="2.2"/><path d="M3.5 3.5l5 5M8.5 4.5v4h-4M20.5 3.5l-5 5M15.5 4.5v4h4M12 21v-6M9.5 17.5l2.5-2.5 2.5 2.5"/>',
   // Despair: a broken circlet, a ring with a gap, hanging low.
   despair: '<path class="f" d="M14.2 8.14A8.5 4 0 1 1 9.8 8.14L9.8 9.77A6 2.4 0 1 0 14.2 9.77z"/><path d="M9.2 5.6l.8 1.7M14.8 5.6l-.8 1.7M12 17.6v3.4M10.4 19.5l1.6 1.6 1.6-1.6"/>',
+  // Grace: the Evenstar, a gem in a crescent setting open at the top.
+  grace: '<path class="f" d="M3.5 9.5a8.5 8.5 0 0 0 17 0 7 7.5 0 0 1-17 0z"/><path class="s" d="M12 6.2l3 4.3-3 4.3-3-4.3z"/>',
   // Origins
   hobbit: '<path d="M2.5 20.5h19"/><circle class="f" cx="12" cy="12.5" r="8"/><path d="M12 4.5v16M7.5 6.3v13.5M16.5 6.3v13.5"/><circle class="s" cx="12" cy="12.8" r="1.5"/>',
   elf: '<path class="f" d="M12 21.5c-4.8-2.8-6.8-7.3-5.4-11.6C7.9 6 12 2.5 12 2.5s4.1 3.5 5.4 7.4c1.4 4.3-.6 8.8-5.4 11.6z"/><path d="M12 21.5v-14M12 12.5l-2.6-2.2M12 16l2.8-2.4"/>',
@@ -165,7 +167,15 @@ export const GIFT_TIER_ICONS: Readonly<Record<GiftTier, IconName>> = {
 export const ROUND_ICONS: Readonly<Record<RoundType, IconName>> = { council: 'council', pvp: 'pvp', pve: 'pve' };
 
 /** The statuses a unit's label shows, in order. */
-export const STATUS_ICONS = { stun: 'stun', stunImmune: 'stun-immune', untargetable: 'untargetable', silence: 'silence', taunt: 'taunt', despair: 'despair' } as const satisfies Record<string, IconName>;
+export const STATUS_ICONS = {
+  stun: 'stun',
+  stunImmune: 'stun-immune',
+  untargetable: 'untargetable',
+  silence: 'silence',
+  taunt: 'taunt',
+  despair: 'despair',
+  grace: 'grace',
+} as const satisfies Record<string, IconName>;
 
 /** An icon as SVG markup, hidden from screen readers: the text next to it says what it means. */
 export function iconSvg(name: IconName): string {

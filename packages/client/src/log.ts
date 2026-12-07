@@ -66,7 +66,9 @@ export function describe(event: CombatEvent, units: readonly UnitState[], events
       case 'damage': {
         const notes = [event.crit ? 'crit' : null, event.absorbed > 0 ? `${event.absorbed} absorbed` : null].filter((n) => n !== null);
         const by = event.kind === 'attack' ? '' : ` (${event.kind})`;
-        return `${name(event.source)} deals ${event.amount} ${event.damageType} damage to ${name(event.target)}${by}${notes.length > 0 ? `, ${notes.join(', ')}` : ''}`;
+        // A save stands out as a death does (logClass): the hit, then whose Grace left it at 1 Health.
+        const saved = event.savedBy === null ? '' : `, saved by ${displayName(units[event.savedBy]!.unitId)}'s Grace at 1 Health`;
+        return `${name(event.source)} deals ${event.amount} ${event.damageType} damage to ${name(event.target)}${by}${notes.length > 0 ? `, ${notes.join(', ')}` : ''}${saved}`;
       }
       case 'heal':
         return `${name(event.source)} heals ${name(event.target)} for ${event.amount}${by(event.gift)}`;
@@ -101,6 +103,8 @@ export function describe(event: CombatEvent, units: readonly UnitState[], events
             return `${target} loses ${event.value}% ${STAT_NAMES[event.stat!]} ${until(event.expiresTick)}`;
           case 'despair':
             return `${target} falls into Despair, dealing ${event.value}% less damage, ${until(event.expiresTick)}`;
+          case 'grace':
+            return `${name(event.source)} gives ${target} Grace ${until(event.expiresTick)}`;
           case 'buff': {
             const percent = event.stat === 'attackDamagePct' || event.stat === 'attackSpeedPct' ? '%' : '';
             const from = event.trait === null ? '' : ` from ${STACK_NAMES[event.trait]}`;
@@ -125,6 +129,16 @@ export function describe(event: CombatEvent, units: readonly UnitState[], events
     return null;
   })();
   return text === null ? null : `[${event.tick}] ${text}`;
+}
+
+/**
+ * The classes of an event's line in the log, which colour and mark it: by its type, a flank charge's
+ * as its own, and a save's as a death's is, so it stands out (docs/viewer-spec.md section 6, Event log).
+ */
+export function logClass(event: CombatEvent): string {
+  if (event.type === 'dash' && event.kind === 'flank') return 'line dash flank';
+  if (event.type === 'damage' && event.savedBy !== null) return 'line damage saved';
+  return `line ${event.type}`;
 }
 
 /**

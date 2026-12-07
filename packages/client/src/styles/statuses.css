@@ -44,3 +44,16 @@
 #log .line.feed {
   color: #e0b48c;
 }
+
+/* Grace, the Evenstar's gem in its crescent, in a pale silver-white (graces.ts). */
+.unit-label .status.grace {
+  color: #e6ecf5;
+}
+
+/* A save stands out in the log as a death does, marked down its edge, in silver rather than red,
+   and its words say whose Grace saved the unit (log.ts, logClass). */
+#log .line.damage.saved {
+  color: #eef3fb;
+  border-left-color: #c9d4e4;
+  background: rgba(201, 212, 228, 0.1);
+}

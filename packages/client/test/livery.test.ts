@@ -60,6 +60,14 @@ describe('liveryOf', () => {
     for (const id of ['gorbag', 'shagrat', 'mouth-of-sauron'] as const) expect(LIVERY.units[id], id).toMatch(COLOUR);
   });
 
+  it('gives roster slice C’s Glóin, Bandobras and Arwen their factions’ colours, and Alatar a sea blue of his own', () => {
+    expect(LIVERY.units.gloin).toBe('dwarf');
+    expect(LIVERY.units.bandobras).toBe('hobbit');
+    expect(LIVERY.units.arwen).toBe('elf');
+    expect(LIVERY.units.alatar).toMatch(COLOUR);
+    expect(liveryOf('alatar')).not.toBe(liveryOf('gimli'));
+  });
+
   it("gives summons their faction's colour: the Orc grunt the Orcs', the Eye's Nazgûl the Nazgûl's", () => {
     expect(liveryOf('orc-grunt')).toBe(0x6b6a2c);
     expect(liveryOf('eye-nazgul')).toBe(0x25252a);

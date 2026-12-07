@@ -89,6 +89,21 @@ describe('damage meter', () => {
     ]);
   });
 
+  it('counts a save’s damage as what the unit took, with no overkill, and its Grace’s heal for the Grace’s giver', () => {
+    // Gimli (2) with Grace from Sam (1), whose blow from Gothmog (0) would have killed him: he took 8, down to 1
+    // Health, then Sam's Grace healed him 345.
+    const saved: CombatEvent[] = [
+      ...events,
+      { ...damage(0, 2, 8), tick: 5, savedBy: 1 } as CombatEvent,
+      { type: 'heal', tick: 5, source: 1, target: 2, amount: 345, gift: null },
+    ];
+    const total = (list: CombatEvent[], team: 'A' | 'B', tab: 'dealt' | 'taken' | 'healing', unitId: string) =>
+      meterRows(list, team, tab).find((r) => r.unitId === unitId)!.total;
+    expect(total(saved, 'A', 'dealt', 'gothmog') - total(events, 'A', 'dealt', 'gothmog')).toBe(8);
+    expect(total(saved, 'B', 'taken', 'gimli') - total(events, 'B', 'taken', 'gimli')).toBe(8);
+    expect(total(saved, 'A', 'healing', 'sam') - total(events, 'A', 'healing', 'sam')).toBe(345);
+  });
+
   it('breaks ties by unit id', () => {
     expect(meterRows(events.slice(0, 5), 'A', 'dealt').map((r) => r.unit)).toEqual([0, 1]);
   });

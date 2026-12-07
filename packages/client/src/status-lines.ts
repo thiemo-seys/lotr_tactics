@@ -5,7 +5,10 @@ import type { CombatEvent, UnitState } from '@lotr-tactics/sim';
 import type { IconName } from './icons.js';
 import { displayName } from './units.js';
 
-/** Each status the unit has now, with its icon and words; a taunt names its taunter, and Despair its percent. */
+/**
+ * Each status the unit has now, with its icon and words; a taunt names its taunter, Despair its
+ * percent, and Grace its giver and heal.
+ */
 export function statusLines(unit: UnitState, events: readonly CombatEvent[]): { readonly icon: IconName; readonly text: string }[] {
   return [
     ...(unit.statuses.has('stun') ? [{ icon: 'stun' as const, text: 'Stunned' }] : []),
@@ -14,11 +17,24 @@ export function statusLines(unit: UnitState, events: readonly CombatEvent[]): { 
     ...(unit.statuses.has('silence') ? [{ icon: 'silence' as const, text: 'Silenced' }] : []),
     ...(unit.taunter !== null ? [{ icon: 'taunt' as const, text: `Taunted by ${taunterName(unit.taunter, events)}` }] : []),
     ...(unit.statuses.despairPct() > 0 ? [{ icon: 'despair' as const, text: `In Despair: deals ${unit.statuses.despairPct()}% less damage` }] : []),
+    ...graceLine(unit, events),
   ];
+}
+
+/** Grace's line (docs/viewer-spec.md section 4, Unit cards): its giver, and the heal it holds, rounded as it heals. */
+function graceLine(unit: UnitState, events: readonly CombatEvent[]): { readonly icon: 'grace'; readonly text: string }[] {
+  const grace = unit.statuses.grace();
+  if (grace === null) return [];
+  return [{ icon: 'grace', text: `Grace from ${unitName(grace.source, events)}: survives fatal damage at 1 Health, then heals ${Math.round(grace.heal)}` }];
 }
 
 /** A taunter's name, from its spawn among the fight's events. */
 function taunterName(taunter: number, events: readonly CombatEvent[]): string {
-  const spawn = events.find((e) => e.type === 'spawn' && e.unit === taunter);
-  return spawn?.type === 'spawn' ? displayName(spawn.unitId) : 'an enemy';
+  return unitName(taunter, events, 'an enemy');
+}
+
+/** A unit's name, from its spawn among the fight's events. */
+function unitName(unit: number, events: readonly CombatEvent[], unknown = 'an ally'): string {
+  const spawn = events.find((e) => e.type === 'spawn' && e.unit === unit);
+  return spawn?.type === 'spawn' ? displayName(spawn.unitId) : unknown;
 }

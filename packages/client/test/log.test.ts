@@ -1,7 +1,7 @@
 import { createCombat, type CombatEvent, type PlacedUnit } from '@lotr-tactics/sim';
 import { describe as group, expect, it } from 'vitest';
 import { PRESETS, fightBoards } from '../src/boards.js';
-import { describe, unitName } from '../src/log.js';
+import { describe, logClass, unitName } from '../src/log.js';
 
 const sam: PlacedUnit = { unitId: 'sam', star: 2, col: 3, row: 3, items: [] };
 const combat = createCombat({ seed: 1, stage: 2, teams: { A: [sam], B: PRESETS.duel } });
@@ -146,5 +146,31 @@ group("the event log's Gift lines", () => {
     );
     expect(describe({ type: 'feed', tick: 43, unit: 0, target: 1, amount: 10 }, units)).toBe('[43] Sam (A) feeds Sam (B) 10 mana');
     expect(describe({ type: 'feed', tick: 43, unit: 0, target: 1, amount: 0 }, units)).toBe('[43] Sam (A) feeds Sam (B) no mana, as it was casting or full');
+  });
+});
+
+group("the event log's Grace and save lines", () => {
+  it('reads a Grace as its giver giving it, and a save as the hit with whose Grace left the unit at 1 Health', () => {
+    // The gaps preset against the control preset, seed 10: Arwen (4) graces Gimli (1) on 286, and on 308
+    // Treebeard's (9) blow would have killed him: the save, then Arwen's heal.
+    const fight = createCombat({ seed: 10, stage: 2, teams: fightBoards('gaps', 'control', 10) });
+    while (fight.tick < 308) fight.step();
+    const line = (e: CombatEvent | undefined) => describe(e!, fight.state.units, fight.events);
+    const grace = fight.events.find((e) => e.type === 'status' && e.status === 'grace' && e.target === 1);
+    expect(line(grace)).toBe('[286] Arwen (A) gives Gimli (A) Grace until tick 436');
+    const save = fight.events.find((e) => e.type === 'damage' && e.savedBy !== null);
+    expect(save).toEqual({ type: 'damage', tick: 308, source: 9, target: 1, amount: 8, absorbed: 0, damageType: 'physical', crit: false, kind: 'attack', savedBy: 4 });
+    expect(line(save)).toBe("[308] Treebeard (B) deals 8 physical damage to Gimli (A), saved by Arwen's Grace at 1 Health");
+    // The heal after it is a heal's line.
+    const heal = fight.events[fight.events.indexOf(save!) + 1];
+    expect(line(heal)).toBe('[308] Arwen (A) heals Gimli (A) for 345');
+  });
+
+  it('marks a save as a death is marked, and other lines by their type', () => {
+    const hit = { type: 'damage', tick: 1, source: 0, target: 1, amount: 8, absorbed: 0, damageType: 'physical', crit: false, kind: 'attack' } as const;
+    expect(logClass({ ...hit, savedBy: 0 })).toBe('line damage saved');
+    expect(logClass({ ...hit, savedBy: null })).toBe('line damage');
+    expect(logClass({ type: 'death', tick: 9, unit: 1, executedBy: null })).toBe('line death');
+    expect(logClass({ type: 'dash', tick: 60, unit: 0, from: units[0]!.hex, to: units[1]!.hex, departTick: 60, arriveTick: 70, kind: 'flank' })).toBe('line dash flank');
   });
 });

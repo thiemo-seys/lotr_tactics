@@ -252,6 +252,14 @@ describe('tooltips', () => {
     expect(fighterTip(wraith, 'Ringwraith', fight.events).unit!.statuses).toContainEqual({ icon: 'despair', text: 'In Despair: deals 25% less damage' });
   });
 
+  it('show a unit with Grace, its giver and the heal it holds', () => {
+    // The gaps preset against the control preset, seed 10: Arwen graces Gimli (1) on 286, holding a heal of 345.
+    const fight = createCombat({ seed: 10, stage: 2, teams: fightBoards('gaps', 'control', 10) });
+    while (fight.tick < 286) fight.step();
+    const gimli = fight.state.units[1]!;
+    expect(fighterTip(gimli, 'Gimli', fight.events).unit!.statuses).toContainEqual({ icon: 'grace', text: 'Grace from Arwen: survives fatal damage at 1 Health, then heals 345' });
+  });
+
   it('say three 1★ copies make a 2★ once the fight ends, while they wait on the board', () => {
     const board = { owned: [1, 1, 1] as const, board: [], gifts: [] };
     expect(unitTip('sam', undefined, board).unit!.foot).toEqual(['You own 3 · they make a 2★ once the fight ends']);
