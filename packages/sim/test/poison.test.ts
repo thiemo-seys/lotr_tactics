@@ -13,6 +13,7 @@
 // 10 / 80, on board (3, 4), axial (1, 4), next to Shelob on (3, 3), axial (2, 3), so the nearest enemy.
 
 import { describe, expect, it } from 'vitest';
+import { ABILITIES } from '../src/data/rules.js';
 import type { UnitState } from '../src/combat/combat.js';
 import type { CombatEvent } from '../src/combat/events.js';
 import { castsOf, deathsOf, ofType, shrugEventsOf, statusesOf } from './helpers.js';
@@ -128,6 +129,24 @@ describe('the poison’s damage (sim-spec 9.1 and 10.6, Poisons)', () => {
     expect(poisonsOn(gimli)).toEqual([]);
     expect(woundedOn(gimli)).toBeNull();
     expect(ofType(s.events, 'status').filter((e) => e.tick === 136)).toEqual([]);
+  });
+
+  it('comes every `ABILITIES.poisonTickSeconds`, each its share of the damage a second: at 0.5 s, 80 eight times', () => {
+    // At 0.5 s apart, 15 ticks: 4 / 0.5 = 8 entries, on 31, 46, …, 136, each 160 × 0.5 = 80, the same
+    // 640 in all. Each gives Gimli floor(80 × 6 / 100) = 4 mana. The status still holds 160 a second.
+    const rule = ABILITIES as { poisonTickSeconds: number };
+    const was = rule.poisonTickSeconds;
+    rule.poisonTickSeconds = 0.5;
+    try {
+      const s = stage([a('shelob', 3, 3)], [b('gimli', 3, 4)]);
+      const gimli = unitOf(s.fight, 'gimli', 'B');
+      s.to(300);
+      expect(poisonDamagesOf(s.events)).toEqual([31, 46, 61, 76, 91, 106, 121, 136].map((tick) => poisonHit(tick, s.shelob, gimli, 80)));
+      expect(statusesOf(s.events, 'poison')[0]).toMatchObject({ value: 160, expiresTick: 136 });
+      expect([gimli.health, gimli.mana]).toEqual([270, 10 + 8 * 4]);
+    } finally {
+      rule.poisonTickSeconds = was;
+    }
   });
 
   it('takes the Dark Lord’s amp at its tick: 160 × 1.15 = 184', () => {

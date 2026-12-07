@@ -48,6 +48,8 @@ export const ABILITIES = {
   lobSeconds: 0.75,
   /** The hits of a multi-hit ability come this far apart (section 10.6). */
   multiHitSeconds: 0.1,
+  /** A poison's damage comes this far apart, each its damage a second times this; a poison's seconds are a whole number of them (section 10.6). */
+  poisonTickSeconds: 1,
   shieldSeconds: 4,
   /** D, S and H: the base damage, shield and heal that ability numbers are percents of. */
   base: { D: 200, S: 250, H: 200 },
