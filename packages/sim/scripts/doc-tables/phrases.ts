@@ -110,6 +110,9 @@ export const DESIGN_PHRASES: readonly Phrase[] = [
     `lands on the hexes it was aimed at ${ABILITIES.lobSeconds} s after it leaves`,
     `the unit moves at ${MOVEMENT.dashHexesPerSecond} hexes a second`,
     `come ${ABILITIES.multiHitSeconds} s apart`,
+    `0.4 D true damage a second for 4 seconds, dealt every ${ABILITIES.poisonTickSeconds} s`,
+    `the poison's damage comes after, every ${ABILITIES.poisonTickSeconds} s,`,
+    `comes every ${ABILITIES.poisonTickSeconds} s for the poison's duration`,
     `and for ${ABILITIES.recoverySeconds} s after`,
     `All units move at one hex per ${MOVEMENT.secondsPerHex} seconds`,
     `move at ${MOVEMENT.dashHexesPerSecond} hexes a second`,
@@ -201,6 +204,8 @@ export const SIM_SPEC_PHRASES: readonly Phrase[] = [
     `plus ${ticks(ABILITIES.recoverySeconds)} ticks (${ABILITIES.recoverySeconds} s) of recovery`,
     `Lobbed abilities land ${ticks(ABILITIES.lobSeconds)} ticks (${ABILITIES.lobSeconds} s) after they leave`,
     `An ability's hits come ${ticks(ABILITIES.multiHitSeconds)} ticks (${ABILITIES.multiHitSeconds} s) apart`,
+    `\`p\` = \`ABILITIES.poisonTickSeconds\` (${ABILITIES.poisonTickSeconds} s, so ${ticks(ABILITIES.poisonTickSeconds)} ticks)`,
+    `every \`p\` = \`ABILITIES.poisonTickSeconds\` (${ABILITIES.poisonTickSeconds} s), \`s / p\` of them`,
     `${MOVEMENT.dashHexesPerSecond} hexes per second (${TICKS_PER_SECOND / MOVEMENT.dashHexesPerSecond} ticks per hex)`,
     `Per full second of overtime: +${OVERTIME.damagePctPerSecond}% damage, +${OVERTIME.attackSpeedPctPerSecond}% Attack Speed, ` +
       `−${OVERTIME.healShieldCutPctPerSecond}% healing and shielding received (at most −${OVERTIME.maxHealShieldCutPct}%) and ` +

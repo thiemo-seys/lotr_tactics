@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SHOP, XP } from '../src/data/economy.js';
+import { ABILITIES, TICKS_PER_SECOND } from '../src/data/rules.js';
 import { MAX_STAT_TWEAK_PCT } from '../src/data/templates.js';
 import { TRAITS, type TraitId } from '../src/data/traits.js';
 import { SUMMONS, UNITS, type AbilityStep, type Effect } from '../src/data/units.js';
@@ -46,6 +47,16 @@ describe('units', () => {
         for (const [field, value] of Object.entries(effect)) {
           if (typeof value === 'number') expect(value, `${unit.id} ${effect.kind} ${field}`).toBeGreaterThan(0);
         }
+      }
+    }
+  });
+
+  it('lasts every poison a whole number of its ticks, each a whole number of fight ticks (sim-spec 10.6, Poisons)', () => {
+    const every = ABILITIES.poisonTickSeconds * TICKS_PER_SECOND;
+    expect(Number.isInteger(every) && every >= 1, 'poisonTickSeconds').toBe(true);
+    for (const unit of ROSTER) {
+      for (const effect of effectsOf(unit.ability.steps)) {
+        if (effect.kind === 'poison') expect(Number.isInteger((effect.seconds * TICKS_PER_SECOND) / every), unit.id).toBe(true);
       }
     }
   });
