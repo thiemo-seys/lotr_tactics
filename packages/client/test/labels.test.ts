@@ -1,5 +1,6 @@
 // What a fighting unit's label marks from combat.state (docs/viewer-spec.md section 4, Overlay): its status icons,
-// silenced, taunted, in Despair and with Grace among them, and its mana bar greyed while it is silenced.
+// silenced, taunted, in Despair, with Grace and Wounded among them, and its mana bar greyed while it is silenced.
+// Wounded's own cases are in poisons.test.ts.
 
 import { createCombat } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
@@ -9,7 +10,7 @@ import { STATUSES, hasStatus } from '../src/ui/labels.js';
 
 describe('label statuses', () => {
   it('has an icon for each status it marks, silenced and taunted among them', () => {
-    expect(STATUSES).toEqual(['stun', 'stunImmune', 'untargetable', 'silence', 'taunt', 'despair', 'grace']);
+    expect(STATUSES).toEqual(['stun', 'stunImmune', 'untargetable', 'silence', 'taunt', 'despair', 'grace', 'wounded']);
     for (const status of STATUSES) expect(STATUS_ICONS[status]).toBeDefined();
   });
 

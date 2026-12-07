@@ -106,7 +106,8 @@ export class AbilityWatch {
             cast.impacts = cast.impacts.filter((i) => i.needs <= event.tick);
           }
         }
-      } else if (event.type === 'damage' && event.kind === 'ability') {
+      } else if (event.type === 'damage' && event.kind === 'ability' && !event.poison) {
+        // A poison's tick is no blow of a cast's, and makes no sound of it.
         for (const cast of this.casts.values()) {
           const { struckUntil } = cast;
           if (cast.unit !== event.source || struckUntil === null || event.tick < cast.releaseTick || event.tick > struckUntil || event.tick === cast.lastStruck) continue;

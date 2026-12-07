@@ -28,7 +28,7 @@ export function isLarge(unitId: UnitState['unitId']): boolean {
   return false;
 }
 
-/** The damage type of an ability's first damage, physical if it deals none. */
+/** The damage type of an ability's first damage or poison, physical if it has neither. */
 export function damageTypeOf(ability: AbilityDef | null): DamageType {
   const first = (steps: readonly AbilityStep[]): DamageType | null => {
     for (const step of steps) {
@@ -37,7 +37,7 @@ export function damageTypeOf(ability: AbilityDef | null): DamageType {
         if (type !== null) return type;
         continue;
       }
-      for (const effect of step.effects) if (effect.kind === 'damage') return effect.type;
+      for (const effect of step.effects) if (effect.kind === 'damage' || effect.kind === 'poison') return effect.type;
     }
     return null;
   };

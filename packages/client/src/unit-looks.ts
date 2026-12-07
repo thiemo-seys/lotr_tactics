@@ -71,8 +71,8 @@ export const ABILITY_LOOKS: Readonly<Record<string, AbilityLook>> = {
   'witch-king': { colour: 0x9ae06a },
   treebeard: { colour: 0xb8a070, projectile: 'stone' },
   sauron: { colour: 0xff5a1e },
-  // Sting of Shelob: a sickly venom yellow-green, apart from the Witch-king's green (a stand-in until
-  // her poison's looks are built, docs/viewer-spec.md section 5).
+  // Sting of Shelob: a sickly venom yellow-green, apart from the Witch-king's green and brighter than
+  // her poison's drops (poison-looks.ts), so the sting's gather and impact read as hers.
   shelob: { colour: 0xc8d040 },
   // Monsters
   'cave-troll': { colour: 0xd09050 },

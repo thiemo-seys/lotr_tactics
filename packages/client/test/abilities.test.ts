@@ -81,6 +81,19 @@ describe('ability text', () => {
     expect(at('sam')[0]).toMatch(/^Swaps places with the ally with the lowest Health % within 2 hexes and/);
   });
 
+  it('describes roster slice D’s Sting of Shelob in one sentence within the 130 characters of the budget', () => {
+    const words = (star: Star) => `Stuns its target for 1.5s and poisons it for 4s: ${{ 1: 160, 2: 240, 3: 360 }[star]} true damage a second, and it is Wounded (50% less healing).`;
+    for (const star of [1, 2, 3] as const) {
+      expect(at('shelob', star)).toEqual([words(star)]);
+      expect(at('shelob', star)[0]!.length).toBeLessThanOrEqual(130);
+    }
+    // The damage a second at its three star levels, coloured as true damage; the seconds and the percent once.
+    const parts = abilityParts(UNITS.shelob.ability, { cost: 5, star: 1, abilityPower: 100, origin: 'mordor' })[0]!;
+    expect(parts).toContainEqual({ value: '160', stars: ['160', '240', '360'], damage: 'true' });
+    expect(parts).toContainEqual({ value: '50%' });
+    expect(parts).toContainEqual({ value: '4' });
+  });
+
   it('covers every unit and monster without gaps', () => {
     for (const id of Object.keys(UNITS) as UnitId[]) {
       for (const line of at(id)) {

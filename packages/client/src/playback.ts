@@ -229,8 +229,8 @@ export class Playback {
           break;
         case 'damage': {
           const toHealth = e.amount - e.absorbed;
-          if (toHealth > 0) this.addText(e.target, String(toHealth), e.damageType, e.crit, e.tick);
-          if (e.absorbed > 0) this.addText(e.target, String(e.absorbed), 'absorbed', e.crit, e.tick);
+          if (toHealth > 0) this.addText(e.target, String(toHealth), e.damageType, e.crit, e.tick, e.poison);
+          if (e.absorbed > 0) this.addText(e.target, String(e.absorbed), 'absorbed', e.crit, e.tick, e.poison);
           break;
         }
         case 'heal':
@@ -357,8 +357,8 @@ export class Playback {
     }
   }
 
-  private addText(unit: number, text: string, kind: TextKind, big: boolean, startTick: number): void {
-    this.texts.push({ unit, text, kind, big, startTick, offset: textOffset(this.texts, unit, startTick) });
+  private addText(unit: number, text: string, kind: TextKind, big: boolean, startTick: number, poison = false): void {
+    this.texts.push({ unit, text, kind, big, startTick, poison, offset: textOffset(this.texts, unit, startTick) });
   }
 
   /** Drops effects that have finished. A list stays the same list while none of it has. */

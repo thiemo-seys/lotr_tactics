@@ -215,8 +215,10 @@ export interface Hit extends Timed {
   readonly lost: number;
   /** What a shield absorbed, which ripples the shell. */
   readonly absorbed: number;
-  /** Whether it pushes its target: not when a knockback moves it on the same tick (section 5, Knockback). */
+  /** Whether it pushes its target: not when a knockback moves it on the same tick (section 5, Knockback), nor a poison's tick. */
   push: boolean;
+  /** Whether something struck it, which squashes it: not a poison's tick (section 5, Poison and Wounded). */
+  readonly blow: boolean;
 }
 
 /** A thin ring under a unit while a buff, slow or reduction lasts. A reduction's darkens the ground. */
