@@ -23,6 +23,8 @@ export interface FloatingText {
   readonly kind: TextKind;
   readonly big: boolean;
   readonly startTick: number;
+  /** A poison's tick, whose number has a drop before it (docs/viewer-spec.md section 5, Poison and Wounded). */
+  readonly poison?: boolean;
   /** How far above the others' start it starts, in world units, so it doesn't print over its unit's other texts (`textOffset`). */
   readonly offset: number;
 }

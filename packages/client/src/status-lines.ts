@@ -2,12 +2,13 @@
 // and no DOM.
 
 import type { CombatEvent, UnitState } from '@lotr-tactics/sim';
+import { abilityOf, damageTypeOf } from './ability-looks.js';
 import type { IconName } from './icons.js';
 import { displayName } from './units.js';
 
 /**
  * Each status the unit has now, with its icon and words; a taunt names its taunter, Despair its
- * percent, and Grace its giver and heal.
+ * percent, Grace its giver and heal, a poison its poisoner and damage a second, and Wounded its percent.
  */
 export function statusLines(unit: UnitState, events: readonly CombatEvent[]): { readonly icon: IconName; readonly text: string }[] {
   return [
@@ -18,7 +19,21 @@ export function statusLines(unit: UnitState, events: readonly CombatEvent[]): { 
     ...(unit.taunter !== null ? [{ icon: 'taunt' as const, text: `Taunted by ${taunterName(unit.taunter, events)}` }] : []),
     ...(unit.statuses.despairPct() > 0 ? [{ icon: 'despair' as const, text: `In Despair: deals ${unit.statuses.despairPct()}% less damage` }] : []),
     ...graceLine(unit, events),
+    ...poisonLines(unit, events),
+    ...(unit.statuses.wounded() !== null ? [{ icon: 'wounded' as const, text: `Wounded: receives ${unit.statuses.wounded()!.pct}% less healing` }] : []),
   ];
+}
+
+/**
+ * A line for each poison on the unit (docs/viewer-spec.md section 4, Unit cards): its poisoner, and
+ * the damage a second it holds, rounded as it deals it, in its poisoner's ability's damage type.
+ */
+function poisonLines(unit: UnitState, events: readonly CombatEvent[]): { readonly icon: 'poison'; readonly text: string }[] {
+  return unit.statuses.poisons().map((poison) => {
+    const spawn = events.find((e) => e.type === 'spawn' && e.unit === poison.source);
+    const type = spawn?.type === 'spawn' ? damageTypeOf(abilityOf(spawn.unitId)) : null;
+    return { icon: 'poison', text: `Poisoned by ${unitName(poison.source, events, 'an enemy')}: ${Math.round(poison.value)}${type === null ? '' : ` ${type}`} damage a second` };
+  });
 }
 
 /** Grace's line (docs/viewer-spec.md section 4, Unit cards): its giver, and the heal it holds, rounded as it heals. */

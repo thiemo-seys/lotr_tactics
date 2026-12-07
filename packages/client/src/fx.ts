@@ -26,65 +26,18 @@ import {
   type Vec3Out,
 } from './effects.js';
 import type { Point } from './layout.js';
-import { EFFECTS, GIFT_FX, STAR_UP, type ShotLook } from './look.js';
+import { EFFECTS, GIFT_FX, STAR_UP } from './look.js';
 import type { MutablePoint, Playback } from './playback.js';
 import { FORWARD, Layer, UP, arrowGeometry, faceted, fading, flatOn, glowTexture, light, live, paint, shade, shellEdgeGeometry, starGeometry, through, withBoardFade } from './fx-parts.js';
 import { GraceView } from './fx-graces.js';
+import { PoisonView } from './fx-poisons.js';
 import { TetherView } from './fx-tethers.js';
-import { shardShare, type StarUp, type StarUpFrame } from './starup.js';
+import type { FxUnits, StarUpPieces } from './fx-types.js';
+import { shardShare } from './starup.js';
+
+export type { FxUnits, StarUpPieces } from './fx-types.js';
 
 const T = TICKS_PER_SECOND;
-
-/** What the effects need to know of the units the scene draws, by their id in the fight. */
-export interface FxUnits {
-  /** How many units the fight has had so far. */
-  count(): number;
-  /** The height of its chest, which projectiles leave from and strike, and sparks burst at. */
-  chest(unit: number): number;
-  /**
-   * Where its shot leaves its bow, for an archer's model: across the ground from where it stands, in
-   * `out.x` and `out.z`, and the height in `out.y`. Whether it has one; if not, shots leave its chest.
-   */
-  bow(unit: number, out: Vec3Out): boolean;
-  /**
-   * Where its ranged basic attack's shot leaves, its model's muzzle or else its bow, in the same way
-   * as `bow`. Whether it has one; if not, shots leave ahead of its chest.
-   */
-  muzzle(unit: number, out: Vec3Out): boolean;
-  /** How its ranged basic attacks look. */
-  shot(unit: number): ShotLook;
-  /** The way it faces, as an angle about the vertical. */
-  facing(unit: number): number;
-  /** Its livery colour, for its shards. */
-  livery(unit: number): number;
-  /** Its team. */
-  team(unit: number): Team;
-  /** How long after its death it starts to break up, in seconds (animation.ts, sinkDelay). */
-  breakDelay(unit: number): number;
-  /** Whether it has a shield now, from `combat.state`, so a shield used up is gone. */
-  shielded(unit: number): boolean;
-  /** How far its shell ripples now (effects.ts, hitInto). */
-  ripple(unit: number): number;
-}
-
-/**
- * A star-up to draw (docs/viewer-spec.md section 4, Star-up; starup.ts): how far through it is, and
- * where its pieces are, in the scene's own frame, not the fight's turned one. The scene fills it in.
- */
-export interface StarUpPieces {
-  readonly starUp: StarUp;
-  readonly frame: StarUpFrame;
-  /** Whether its kept copy is on screen, which its pieces gather into and burst from. */
-  shown: boolean;
-  /** Whether the scene has worked out `sources`, which it does once, as the kept copy is first on screen. */
-  placed: boolean;
-  /** Where the kept copy stands, and the height of its chest. */
-  x: number;
-  z: number;
-  chest: number;
-  /** Where each spent copy's shards set off from: x, y and z for each, in the order of its spent copies. */
-  readonly sources: Float32Array;
-}
 
 /** How many pieces of each kind can be on screen at once; more are left out. */
 const CAPACITY = {
@@ -170,6 +123,8 @@ export class FxView {
   private readonly tethers: TetherView;
   /** Roster slice C's Grace and the save (fx-graces.ts). */
   private readonly graces: GraceView;
+  /** Roster slice D's poison (fx-poisons.ts). */
+  private readonly poisons: PoisonView;
   private readonly layers: Layer[];
 
   // Scratch, so a frame allocates nothing.
@@ -258,11 +213,12 @@ export class FxView {
     const shared = { glows: this.glows, sparks: this.sparks, lines: this.lines };
     this.tethers = new TetherView(shared, this.billboard);
     this.graces = new GraceView(shared, this.billboard);
+    this.poisons = new PoisonView(shared, this.billboard);
     this.layers = [
       this.glows, this.sparks, this.marks, this.edges, this.rings, this.scorches, this.lines, this.sideLines, this.streakEdges, this.streaks,
       this.arrows, this.orbs, this.darts, this.stones, this.stars, this.shellFills, this.shellEdges, this.shards, this.dust, this.ribbons,
       this.hexRings, this.sweeps, this.giftRingEdges, this.giftRings, this.giftShards, this.columns, this.hornRings, this.hornWalls, this.seals,
-      ...this.tethers.layers, ...this.graces.layers,
+      ...this.tethers.layers, ...this.graces.layers, ...this.poisons.layers,
     ];
     for (const layer of this.layers) this.group.add(layer.mesh);
   }
@@ -319,6 +275,7 @@ export class FxView {
     this.drawGifts(fx, playback, units, time);
     this.tethers.draw(fx.tethers, playback, units, time);
     this.graces.draw(fx.graces, playback, units, time);
+    this.poisons.draw(fx.poisons, playback, units, time);
   }
 
   /**

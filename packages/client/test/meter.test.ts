@@ -1,5 +1,6 @@
 import { fromOffset, simulateCombat, type CombatEvent, type SpawnEvent } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
+import { fightBoards } from '../src/boards.js';
 import { meterRows, meterTotal } from '../src/meter.js';
 
 const hex = fromOffset({ col: 0, row: 0 });
@@ -103,6 +104,20 @@ describe('damage meter', () => {
     expect(total(saved, 'A', 'dealt', 'gothmog') - total(events, 'A', 'dealt', 'gothmog')).toBe(8);
     expect(total(saved, 'B', 'taken', 'gimli') - total(events, 'B', 'taken', 'gimli')).toBe(8);
     expect(total(saved, 'A', 'healing', 'sam') - total(events, 'A', 'healing', 'sam')).toBe(345);
+  });
+
+  it('counts a poison’s damage for its poisoner in its type’s part, after its death too, and a Wounded heal as what it restored', () => {
+    // The lair preset against the full preset, seed 53: Shelob (1) poisons Aragorn (10) for 160 true damage a
+    // second, four ticks, three of them after she dies on 308; Aragorn's Andúril heals him 120, Wounded.
+    const events = simulateCombat({ seed: 53, stage: 2, teams: fightBoards('lair', 'full', 53) }).events;
+    expect(events).toContainEqual({ type: 'death', tick: 308, unit: 1, executedBy: null });
+    const upTo = (tick: number) => events.filter((e) => e.tick <= tick);
+    const trueDealt = (list: CombatEvent[]) => meterRows(list, 'A', 'dealt').find((r) => r.unitId === 'shelob')!.parts.find((p) => p.part === 'true')?.amount ?? 0;
+    expect(trueDealt(upTo(304))).toBe(0);
+    expect(trueDealt(upTo(395))).toBe(640);
+    expect(meterRows(upTo(395), 'A', 'dealt').find((r) => r.unitId === 'shelob')!.dead).toBe(true);
+    const healing = (list: CombatEvent[]) => meterRows(list, 'B', 'healing').find((r) => r.unitId === 'aragorn')!.total;
+    expect(healing(upTo(391)) - healing(upTo(390))).toBe(120 + 240);
   });
 
   it('breaks ties by unit id', () => {

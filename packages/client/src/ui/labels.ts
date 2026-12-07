@@ -58,17 +58,19 @@ const SLIVER = 2;
 const STACK_NAMES = { istari: 'Growing power', rohan: 'The tide of battle' } as const;
 
 /** The statuses the label marks with an icon, in the order of the row (docs/viewer-spec.md section 4, Overlay). */
-export const STATUSES = ['stun', 'stunImmune', 'untargetable', 'silence', 'taunt', 'despair', 'grace'] as const;
-const STATUS_NAMES = { stun: 'Stunned', stunImmune: "Can't be stunned", untargetable: 'Untargetable', silence: 'Silenced', taunt: 'Taunted', despair: 'In Despair', grace: 'Grace' } as const;
+export const STATUSES = ['stun', 'stunImmune', 'untargetable', 'silence', 'taunt', 'despair', 'grace', 'wounded'] as const;
+const STATUS_NAMES = { stun: 'Stunned', stunImmune: "Can't be stunned", untargetable: 'Untargetable', silence: 'Silenced', taunt: 'Taunted', despair: 'In Despair', grace: 'Grace', wounded: 'Wounded' } as const;
 
 /**
  * Whether a unit has a status the label marks, from `combat.state`: a taunt while it names a
- * taunter, Despair while any lasts, Grace until a save spends it or it expires.
+ * taunter, Despair while any lasts, Grace until a save spends it or it expires, Wounded until it
+ * expires or the unit dies, kept through a renewal.
  */
 export function hasStatus(unit: UnitState, status: (typeof STATUSES)[number]): boolean {
   if (status === 'taunt') return unit.taunter !== null;
   if (status === 'despair') return unit.statuses.despairPct() > 0;
   if (status === 'grace') return unit.statuses.grace() !== null;
+  if (status === 'wounded') return unit.alive && unit.statuses.wounded() !== null;
   return unit.statuses.has(status);
 }
 

@@ -174,3 +174,38 @@ group("the event log's Grace and save lines", () => {
     expect(logClass({ type: 'dash', tick: 60, unit: 0, from: units[0]!.hex, to: units[1]!.hex, departTick: 60, arriveTick: 70, kind: 'flank' })).toBe('line dash flank');
   });
 });
+
+group("the event log's poison and Wounded lines", () => {
+  it('reads a poison as its poisoner poisoning the unit, Wounded as its cut, a tick as from the poison, and a Wounded heal', () => {
+    // The lair preset against the full preset, seed 53: Shelob (1) stings Aragorn (10) on 275, dies on 308, and
+    // her poison ticks on to 395; on 391 Aragorn heals himself 120, Wounded, and Dáin (8) 240.
+    const fight = createCombat({ seed: 53, stage: 2, teams: fightBoards('lair', 'full', 53) });
+    while (fight.tick < 395) fight.step();
+    const line = (e: CombatEvent | undefined) => describe(e!, fight.state.units, fight.events);
+    const find = (test: (e: CombatEvent) => boolean) => fight.events.find(test);
+    expect(line(find((e) => e.type === 'status' && e.status === 'poison'))).toBe('[275] Shelob (A) poisons Aragorn (B), 160 damage a second, until tick 395');
+    expect(line(find((e) => e.type === 'status' && e.status === 'wounded'))).toBe('[275] Aragorn (B) is Wounded, receiving 50% less healing, until tick 395');
+    const ticks = fight.events.filter((e) => e.type === 'damage' && e.poison);
+    expect(ticks.map(line)).toEqual([305, 335, 365, 395].map((t) => `[${t}] Shelob (A) deals 160 true damage to Aragorn (B) from Shelob's poison`));
+    expect(line(find((e) => e.type === 'heal' && e.tick === 391 && e.target === 10))).toBe('[391] Aragorn (B) heals Aragorn (B) for 120 (Wounded)');
+    expect(line(find((e) => e.type === 'heal' && e.tick === 391 && e.target === 8))).toBe('[391] Aragorn (B) heals Dáin (B) for 240');
+    expect(logClass(ticks[0]!)).toBe('line damage poison');
+    expect(logClass(find((e) => e.type === 'status' && e.status === 'poison')!)).toBe('line status poison');
+    expect(logClass(find((e) => e.type === 'status' && e.status === 'wounded')!)).toBe('line status');
+  });
+
+  it('reads a heal as whole once Wounded has expired, and on the tick its Wounded comes only after it', () => {
+    const wounded = { type: 'status', tick: 10, source: 1, target: 0, status: 'wounded', stat: null, value: 50, expiresTick: 130, trait: null } as const;
+    const heal = (tick: number) => ({ type: 'heal', tick, source: 0, target: 0, amount: 40, gift: null }) as const;
+    const early = heal(10);
+    const events: CombatEvent[] = [early, wounded, heal(10), heal(129), heal(130)];
+    expect(events.map((e) => describe(e, units, events))).toEqual([
+      '[10] Sam (A) heals Sam (A) for 40',
+      '[10] Sam (A) is Wounded, receiving 50% less healing, until tick 130',
+      '[10] Sam (A) heals Sam (A) for 40 (Wounded)',
+      '[129] Sam (A) heals Sam (A) for 40 (Wounded)',
+      '[130] Sam (A) heals Sam (A) for 40',
+    ]);
+  });
+});
+

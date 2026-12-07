@@ -68,6 +68,12 @@ describe('liveryOf', () => {
     expect(liveryOf('alatar')).not.toBe(liveryOf('gimli'));
   });
 
+  it('gives roster slice D’s Shelob a colour of her own, a shade apart from Mordor’s', () => {
+    expect(LIVERY.units.shelob).toMatch(COLOUR);
+    expect(liveryOf('shelob')).not.toBe(liveryOf('olog-hai'));
+    for (const id of ['shagrat', 'mouth-of-sauron'] as const) expect(liveryOf('shelob')).not.toBe(liveryOf(id));
+  });
+
   it("gives summons their faction's colour: the Orc grunt the Orcs', the Eye's Nazgûl the Nazgûl's", () => {
     expect(liveryOf('orc-grunt')).toBe(0x6b6a2c);
     expect(liveryOf('eye-nazgul')).toBe(0x25252a);

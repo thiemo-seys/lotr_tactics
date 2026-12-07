@@ -136,6 +136,21 @@ export const PRESETS = {
     placed('alatar', 2, 0),
     placed('gandalf', 4, 0),
   ],
+  /**
+   * Roster slice D's Shelob with all of Mordor (docs/viewer-spec.md section 6): Shelob, Shagrat and the
+   * Olog-hai in front, Gothmog and Grishnákh behind, Gorbag and the Mouth of Sauron at the back, so
+   * Mordor at 6 brings 4 grunts and Shelob and Grishnákh leap as Burglars. Against gaps, her poison
+   * and Wounded meet Arwen's Grace.
+   */
+  lair: [
+    placed('shagrat', 2, 3),
+    placed('shelob', 3, 3),
+    placed('olog-hai', 4, 3),
+    placed('gothmog', 2, 2),
+    placed('grishnakh', 4, 2),
+    placed('gorbag', 2, 0),
+    placed('mouth-of-sauron', 4, 0),
+  ],
   traits: [
     placed('khamul', 2, 3),
     placed('eomer', 3, 3),

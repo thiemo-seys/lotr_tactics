@@ -8,12 +8,9 @@
 // No Three.js and no DOM, so it can be tested.
 
 import {
-  BOARD_COLS,
   GIFTS,
-  TEAM_ROWS,
   TICKS_PER_SECOND,
   distance,
-  fromPlacement,
   type BuffStat,
   type CastAim,
   type CastEvent,
@@ -29,10 +26,12 @@ import {
 } from '@lotr-tactics/sim';
 import { abilityLook, abilityOf, damageTypeOf, isLarge, shotLook } from './ability-looks.js';
 import { clamp01, easeIn, easeOut, kick, smooth } from './easing.js';
-import { BOARD_EXTENT, HEX_SPACING, hexToWorld, type Point } from './layout.js';
+import { HEX_SPACING, hexToWorld, type Point } from './layout.js';
 import { EFFECTS, GIFT_FX, type AbilityLook } from './look.js';
 import type { MutablePoint, Playback } from './playback.js';
 import { Graces } from './graces.js';
+import { Poisons } from './poisons.js';
+import { SWEEP_PATH, TEAM_HALVES, sweepHead, sweepShareAt } from './team-halves.js';
 import { Tethers } from './tethers.js';
 import type {
   AimLine,
@@ -80,68 +79,14 @@ import type {
 export type * from './effect-types.js';
 export { abilityLook, abilityOf, damageTypeOf, shotLook } from './ability-looks.js';
 export { clamp01, easeIn, easeOut, hash, kick, smooth } from './easing.js';
+export { TEAM_HALVES, sweepHead, sweepLight, sweepShareAt, type TeamHalf } from './team-halves.js';
 
 const T = TICKS_PER_SECOND;
 
 /** Seconds of the look's times as ticks of display time. */
 const ticks = (seconds: number): number => seconds * T;
 
-/** A team's half of the board (section 5, Gifts): its hexes' centres, and the line its back edge runs along. */
-export interface TeamHalf {
-  readonly hexes: readonly Point[];
-  /** The z of the board's middle line, and of the outer edge of the team's back row. */
-  readonly middle: number;
-  readonly back: number;
-  /** The middle of its back edge, where the Horn's rings roll out from. */
-  readonly backCentre: Point;
-}
-
-/** Each team's half, in its own perspective: its back row is its row 0. */
-export const TEAM_HALVES: Readonly<Record<Team, TeamHalf>> = { A: teamHalf('A'), B: teamHalf('B') };
-
-function teamHalf(team: Team): TeamHalf {
-  const hexes: Point[] = [];
-  for (let row = 0; row < TEAM_ROWS; row++) for (let col = 0; col < BOARD_COLS; col++) hexes.push(hexToWorld(fromPlacement(team, { col, row })));
-  const backRow = hexes.slice(0, BOARD_COLS);
-  const backZ = backRow[0]!.z;
-  const sign = Math.sign(backZ);
-  const back = backZ + sign;
-  const x = backRow.reduce((sum, h) => sum + h.x, 0) / backRow.length;
-  return { hexes, middle: 0, back, backCentre: { x, z: back } };
-}
-
 const TIER_RANK: Readonly<Record<GiftTier, number>> = { silver: 0, gold: 1, mithril: 2 };
-
-/** How far a sweep's head travels: from `pad` past one side of the board to its band past the other, with `pad`. */
-const SWEEP_PATH = 2 * (BOARD_EXTENT.x + GIFT_FX.sweep.pad) + GIFT_FX.sweep.band;
-
-/**
- * The x a sweep's head is at, `share` of the way through it, in the fight's frame, for the team
- * drawn as the near side: left to right on screen, which is +x with team A near and −x with team B
- * near, as the fight is turned half round for it.
- */
-export function sweepHead(share: number, near: Team): number {
-  const dir = near === 'A' ? 1 : -1;
-  return dir * (-(BOARD_EXTENT.x + GIFT_FX.sweep.pad) + share * SWEEP_PATH);
-}
-
-/** How far through a sweep its head reaches `x`, from 0 to 1. */
-export function sweepShareAt(x: number, near: Team): number {
-  const dir = near === 'A' ? 1 : -1;
-  return clamp01((dir * x + BOARD_EXTENT.x + GIFT_FX.sweep.pad) / SWEEP_PATH);
-}
-
-/**
- * How brightly a sweep lights a hex at `x` across the board, from 0 to 1: nothing before its head
- * reaches it, then lit, fading over GIFT_FX.sweep.hexFade behind it.
- */
-export function sweepLight(state: SweepState, x: number): number {
-  if (state.strength <= 0) return 0;
-  const behind = (state.head - x) * state.dir;
-  if (behind < 0) return 0;
-  const seconds = behind / Math.max(1e-6, state.speed) / T;
-  return state.strength * Math.min(1, behind / 0.35) * (1 - clamp01(seconds / GIFT_FX.sweep.hexFade));
-}
 
 /** Ticks a hit-stop holds, and then takes to catch up at twice the speed. */
 export const HIT_STOP_TICKS = ticks(EFFECTS.big.hitStop);
@@ -268,10 +213,13 @@ export class Effects {
   readonly tethers: Tethers;
   /** Roster slice C's Grace and the save (graces.ts). */
   readonly graces: Graces;
+  /** Roster slice D's poison (poisons.ts). */
+  readonly poisons: Poisons;
 
   constructor(readonly playback: Playback) {
     this.tethers = new Tethers(playback);
     this.graces = new Graces(playback, this.hitStops, HIT_STOP_TICKS);
+    this.poisons = new Poisons(playback);
     this.update();
   }
 
@@ -287,6 +235,7 @@ export class Effects {
     for (let i = 0; i < this.lists.length; i++) prune(this.lists[i]!, time);
     this.tethers.update(this.still);
     this.graces.update(this.still);
+    this.poisons.update(this.still);
   }
 
   private readonly lists: readonly Timed[][] = [
@@ -494,7 +443,8 @@ export class Effects {
       if (h.target !== unit) continue;
       const age = time - h.start;
       if (age < 0) continue;
-      if (!this.still) out.squash = Math.max(out.squash, kick(age, squashTicks, 0.25));
+      // A poison's tick struck nothing: no squash or push (section 5, Poison and Wounded).
+      if (!this.still && h.blow) out.squash = Math.max(out.squash, kick(age, squashTicks, 0.25));
       if (h.absorbed > 0) out.ripple = Math.max(out.ripple, kick(age, rippleTicks, 0.1));
       const push = kick(age, pushTicks, 0.18);
       if (push <= 0 || h.source === unit || !h.push) continue;
@@ -733,7 +683,9 @@ export class Effects {
       case 'damage': {
         const { hit, drain, shield } = EFFECTS;
         const lasts = ticks(Math.max(hit.pushSeconds, hit.squashSeconds, drain.hold + drain.seconds, shield.ripple));
-        this.hits.push({ start: e.tick, end: e.tick + lasts, target: e.target, source: e.source, lost: e.amount - e.absorbed, absorbed: e.absorbed, push: true });
+        this.hits.push({ start: e.tick, end: e.tick + lasts, target: e.target, source: e.source, lost: e.amount - e.absorbed, absorbed: e.absorbed, push: !e.poison, blow: !e.poison });
+        // A poison's tick has its number and chunk, and no sparks (section 5, Poison and Wounded).
+        if (e.poison) break;
         if (e.kind === 'ability') this.reach(e.source, e.target, e.tick, e.damageType);
         else if (e.kind === 'attack') this.shotLands(e.source, e.target, e.tick);
         // Trait damage is a flank charge's, which lands with an impact's sparks.

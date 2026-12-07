@@ -1713,7 +1713,7 @@ export class FightScene {
   }
 
   private readonly addText = (text: FloatingText): TextView => {
-    const float = FloatView.create(`float ${text.kind}${text.big ? ' big' : ''}`, text.text);
+    const float = FloatView.create(`float ${text.kind}${text.big ? ' big' : ''}${text.poison === true ? ' poison' : ''}`, text.text);
     const object = new CSS2DObject(float.outer);
     // Its bottom edge on the point, which is moved up to clear its unit's label.
     object.center.set(0.5, 1);
