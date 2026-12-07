@@ -14,7 +14,7 @@ Implementation spec for the `sim` package's combat simulation. It turns the rule
 
 - Simulating one fight between two boards, from placement to result.
 - Hex board, movement, targeting, basic attacks, crit and dodge, damage, mana, abilities, statuses.
-- All 16 traits and all 36 unit abilities.
+- All 18 traits and all 40 unit abilities; with roster slice C (`roster-plan.md`, slice C; designed, not built), the 44 units' abilities and the Grace status.
 - The six item components and all 21 combined items (section 12.4).
 - The Gifts of Lothlórien that act in the fight (section 12.5).
 - The One Ring's bearer and the Eye's Nazgûl (section 12.6).
@@ -78,6 +78,15 @@ These are not in `design.md` yet. They were chosen to remove ambiguity and can b
 | Feeding the carry | Comes at the release with growing power, after Athelas; the unit fed is chosen then, among the living units, by the prey's comparison; its mana comes through the usual gain, so a unit casting or at max mana gains none; a `feed` event is emitted even then (section 12.3) |
 | Breeding pits | Stacks come in `CombatInput.pits`, raised by the game layer before the fight; they act only with Isengard active and change no draw (section 12.3) |
 | A pull of a unit still moving | A unit still moving from an earlier knockback, swap, throw or pull is pulled as a knockback moves it: from its hex, which is already that displacement's destination, with the destination and `d` worked out from it at the cast (section 10.6, Displacement) |
+
+**With roster slice C** (designed, not built), these defaults join the table:
+
+| Topic | Default |
+|---|---|
+| Grace's heal | Worked out as the `grace` effect lands, from the caster's Ability Power then, and held on the status; it heals at the save even if the caster has died since, cut by overtime as of the save's tick, as any heal is when it is applied (sections 9.2 and 12.1) |
+| A new Grace | Replaces the Grace in place, with its own heal and expiry and its own `status` event, whatever their sizes (`design.md` section 12, item 7) |
+| The save | The damage that would take a unit with Grace to 0 Health or below takes it to 1: its `damage` event's `amount` is what it actually took, its absorbed part and the Health down to 1, with `savedBy` set; the heal follows at once, before the defender's mana and the after-damage checks (section 9.1) |
+| Grace at Grip | Grace takes hold on the One Ring's bearer at Grip and saves it, but its heal does nothing and emits no event unless the bearer is the Grace's source (`design.md` section 12, item 6) |
 
 ---
 
@@ -162,6 +171,11 @@ Roster slice B's rules are in their own modules and hook in at these points:
 - **Despair** in `statuses.ts`, as a status, and `modifiers.ts`, where it is subtracted from the amps at "Any damage" (section 12.1).
 - **The pull, the mana drain, `highestManaEnemy` and the fight-long buff** as building blocks: the selector and the hex a pull drags its unit to (`pullHex`) in `abilities.ts`, the pull's claim in `combat/cast.ts` beside the throw's, and its setting off as the throw's lift entry, with `how: 'pull'` (section 10.6, Pulls). A pull asks `shrugsOff` before it moves its unit, as a knockback and a throw do, and moves it through `displace`, with kind `pull`. The drain and the fight-long buff are effects in `applyEffects`.
 - **Mordor** is the Orc trait renamed, with its grunts' origin; the grunts' rules stay where they are.
+
+**With roster slice C,** Grace goes the same way:
+
+- **Grace** in `statuses.ts`, as a status holding its heal, and its save in a module of its own, `combat/grace.ts`, at "Any damage": `dealDamage` asks it, once the shields have absorbed their part and before the death check, how much Health the damage may take and what heals after, and applies the heal with `heal` (section 9.1, Grace). The `grace` effect is in `applyEffects`, as the drain is.
+- The four units are data alone (`data/units/` by origin), built from blocks that exist: true damage, `knockback`, `bounce` and `lowestHealthPctAllyWithin` with `self`.
 
 Such a module keeps to section 4 as the rest of the sim does, and also:
 
@@ -333,6 +347,8 @@ From `design.md` section 5. Use plain ASCII ids:
 Plus the summons `orc-grunt` and `eye-nazgul` (section 12.6).
 
 Roster slice B's four ids are at the end. The Orc trait of earlier versions is `mordor`; the grunt keeps its id, `orc-grunt`, and its name.
+
+**With roster slice C,** four ids join the end of the list: `gloin, bandobras, arwen, alatar`. Bandobras Took's display name is Bandobras, as Gríma's isn't Gríma Wormtongue, to fit the shop card. None is Large.
 
 Each definition holds:
 
@@ -514,10 +530,11 @@ final      = Math.round(reduced × (1 − target's damage reductions)), at least
 - **Overtime** = 1 + 0.1 × floor((tick − 900) / 30) during overtime, otherwise 1 (section 6.1).
 - **Target's damage reductions** add together, up to 100%: the Witch-king's passive (50% against Gondor and Rohan sources other than Éowyn) and the Mithril Shirt.
 - **Shields** absorb `final` first, earliest-expiring shield first, then the oldest. The rest comes off Health.
+- **Grace** (with roster slice C; section 12.1): if what is left after the shields would bring a unit with Grace to 0 Health or below, it comes off only down to 1 Health. `final` becomes what the unit actually took, the absorbed part plus its Health less 1, and the `damage` event reports that, with `savedBy` the Grace's source (section 14). Then, at once: the Grace ends, and the unit heals the Grace's heal from the Grace's source (section 9.2), with its `heal` event. The rest of the pipeline goes on with the cut `final`: the defender's mana, the after-damage checks below (a unit healed back above 50% doesn't trigger Orcrist or Herugrim) and the source's Glamdring. There is no death and no kill, so no on-death hook runs. Any damage counts, of every kind and from either team. A unit with Health 1 is saved too, taking no Health. Nothing is drawn from the generator.
 - **Defender mana gain:**
   - `Math.floor(final × 6 / 100)`, where `final` is absorbed plus health damage, capped at 15 per hit.
   - Nobody gains mana from any source while casting: from the cast tick until the caster is ready again (section 10.6).
-- **Death:** at Health ≤ 0 the unit dies immediately, or when an execute kills it (section 10.3, `execute`).
+- **Death:** at Health ≤ 0 the unit dies immediately, or when an execute kills it (section 10.3, `execute`). With roster slice C, a unit with Grace never reaches 0 from damage (Grace above), but an execute still kills it.
   - Its hex is freed, with any claim it holds, and the taunts it has put on enemies end (section 12.1).
   - Emit `death` and run on-death hooks: the tide of battle (section 12.3), then Andúril for the source (section 12.4), then a kill buff of the ability step that killed it (Gimli's, section 10.3), then, if the unit was a prey, the next prey (section 12.3).
 - **After the damage**, if the fight isn't over:
@@ -526,7 +543,7 @@ final      = Math.round(reduced × (1 − target's damage reductions)), at least
 
 ### 9.2 Healing
 
-- Applies to every heal: `heal`, `healFromDamage`, Ent regeneration and item heals.
+- Applies to every heal: `heal`, `healFromDamage`, Ent regeneration and item heals, and with roster slice C a Grace's heal at a save (section 9.1).
 - In overtime, the amount is cut first (section 6.1).
 - Round to a whole number when applied (section 4), then cap at max Health. Anything above max Health is lost.
 - The `heal` event's `amount` is the Health actually restored. Emit no event if that is 0.
@@ -586,7 +603,7 @@ Model abilities as data: a list of **ability steps** (*steps* for short in secti
 - `highestManaEnemy` (Gríma): the enemy with the most current mana, a number, not a share of its max mana; a unit with no mana, a summon or a monster without an ability, has 0
 - `nearestAlly`: excludes self
 - `lowestHealthPctAllies(n)`
-- `lowestHealthPctAllyWithin(r, self)`: the ally with the lowest Health % within `r` hexes of the caster; with `self` false the caster is left out (Sam's swap), with `self` true it is one of the candidates (Arwen's Evenstar, in a later slice). For a `swap`, an ally whose hex another cast has claimed or holds for its own swap (a second Sam's) isn't a candidate, and a caster whose own hex another cast has claimed or holds for its swap has no candidate at all, so two swaps never send two units to one hex
+- `lowestHealthPctAllyWithin(r, self)`: the ally with the lowest Health % within `r` hexes of the caster; with `self` false the caster is left out (Sam's swap), with `self` true it is one of the candidates (Arwen's Evenstar, with roster slice C). For a `swap`, an ally whose hex another cast has claimed or holds for its own swap (a second Sam's) isn't a candidate, and a caster whose own hex another cast has claimed or holds for its swap has no candidate at all, so two swaps never send two units to one hex
 - `allAllies`
 - `alliesWithin(r, origin?)`: includes self; with an origin, only allies of that origin (Gothmog's Mordor allies, Uglúk's Isengard allies, Balin's Dwarves)
 - `adjacentAllies`
@@ -637,11 +654,12 @@ A step applies each effect in turn to every selected unit before the next effect
 - `knockback(n)`: each unit the step reaches is pushed up to `n` hexes away from the knockback's origin, the caster's hex as the step lands or, in a charge, the hex the charge's line starts from (section 10.4, Knockback). It applies to every unit the step reaches on that tick, in the knockback's own order (section 10.4), not the selection's. A Large unit isn't moved, nor one with no room; a Hobbit may shrug it off (section 12.3).
 - `swap`: with a `lowestHealthPctAllyWithin` selector (or any unit selector that picks one ally), the caster and that ally trade hexes (section 10.6, Swaps). A Large ally isn't moved, and the step's other effects still land on it.
 - `throw(near)`: with a unit selector that picks one enemy (Treebeard's `target`), lifts it at the release and lands it with the lob on the hex `near` gives, `bestClusterHex(r)` (sections 10.4 and 10.6, Throws). A later step of the ability strikes the area round that hex with `area(r)` around `throwLanding`. A Large unit isn't lifted; a Hobbit may shrug it off (section 12.3).
-- `execute(pct)`: each unit the step reaches that is still alive when this effect comes, after the step's damage, with `Health × 100 < max Health × pct`, dies (section 9.1, Death): past any shield, with no `damage` event, its `death` event naming the caster in `executedBy`, and the on-death hooks run with the caster as the killer, so it is the caster's kill (Andúril, section 12.4). It isn't damage and isn't a control effect: nothing shrugs or blocks it, and it reaches Large units, monsters and summons alike. (So nothing that acts on damage stops it; Grace, which comes in a later slice, is meant to stop only damage, so an execute goes through it, `roster-plan.md` Open questions, 12.) It doesn't run on a unit the step missed.
+- `execute(pct)`: each unit the step reaches that is still alive when this effect comes, after the step's damage, with `Health × 100 < max Health × pct`, dies (section 9.1, Death): past any shield, with no `damage` event, its `death` event naming the caster in `executedBy`, and the on-death hooks run with the caster as the killer, so it is the caster's kill (Andúril, section 12.4). It isn't damage and isn't a control effect: nothing shrugs or blocks it, and it reaches Large units, monsters and summons alike. (So nothing that acts on damage stops it; Grace, which comes with roster slice C, stops only damage, so an execute goes through it, `roster-plan.md` Open questions, 12.) It doesn't run on a unit the step missed.
 
 - `pull`: with a unit selector that picks one enemy (the Olog-hai's `farthestEnemyWithin(3)`), drags it to a hex next to the caster, chosen and claimed at the cast (sections 10.4 and 10.6, Pulls). The step's effects after the `pull` land as it arrives. A Large unit isn't moved, nor one already next to the caster; a Hobbit may shrug it off (section 12.3). It is a displacement and a control effect, as a knockback is.
 - `drainMana(amount)`: each unit the step reaches loses `amount` mana, not going below 0, with a `drain` event naming the caster, the unit and the mana it lost (section 14); a unit that loses none, at 0 mana, emits nothing. It comes after the step's damage, as effects come in turn, so after the mana that damage gave the unit (section 9.1). A unit casting loses mana as any other does: its mana is already 0 from the cast, so it loses none, and an interrupt still gives it back its max mana. It isn't damage, a status or a control effect, so nothing shrugs or blocks it, and it reaches Large units and monsters alike. Gríma's 40 doesn't scale with star level (section 10.2).
 - `despair(pct, s)`: the unit falls into **Despair** for `s` seconds: the damage it deals is cut by `pct` (sections 9.1 and 12.1). It isn't a control effect, so stout hearts don't shrug it and stun immunity doesn't block it.
+- **With roster slice C,** `grace(mult, s)`: the unit gains **Grace** for `s` seconds (section 12.1), holding a heal of `mult` × H, worked out as the step lands, as `heal(mult)` would be then (section 10.2: the caster's cost, star level and Ability Power), before overtime, which cuts it as it heals at the save (section 9.2), with a `status` event of `grace` whose `value` is that heal. The next damage that would bring the unit to 0 Health or below leaves it at 1 and spends the Grace, which heals it (section 9.1, Grace). It goes with an ally selector: Arwen's Evenstar, with `lowestHealthPctAllyWithin(2, self)` and `self` true, so she is one of the candidates and, everyone being at full Health, the nearest. It isn't damage, a heal, a shield or a control effect, so nothing shrugs or blocks it; it lands as a strike, at the release, as any step on an ally does (section 10.6). The execute note above holds: an execute isn't damage, so it kills a unit with Grace and leaves the Grace unspent. In data, `{ kind: 'grace', pct, seconds }`, `pct` the H multiple as a whole-number percent, as `heal`'s is (100 for 1.0 H).
 
 Each effect's numbers are on it in `data/units.ts`: `{ kind: 'taunt', seconds }`, `{ kind: 'silence', seconds }`, `{ kind: 'knockback', hexes }`, `{ kind: 'swap' }`, `{ kind: 'throw', near: { kind: 'bestClusterHex', radius } }`, `{ kind: 'execute', belowPct }`, `{ kind: 'pull' }`, `{ kind: 'drainMana', amount }`, `{ kind: 'despair', pct, seconds }` and a `buff` whose `seconds` is optional; the selectors are `{ kind: 'lowestHealthPctAllyWithin', radius, self }` and `{ kind: 'highestManaEnemy' }`, and the area's centre `{ kind: 'throwLanding' }`.
 
@@ -770,6 +788,19 @@ The same numbers as `design.md` section 5, written as selectors and effects. Win
 - **Uglúk's** stun immunity reaches the Isengard allies on the locked hexes as the step lands, Uglúk among them; the Attack Speed buff is the same step's, so it reaches the same units.
 - **Shagrat's** buffs are two `buff` effects with no `seconds`, one for Armor and one for Magic Resist, as Boromir's are with theirs; his first step strikes and the second buffs him, both at the release.
 - **The Olog-hai's** step is a single unit's: the smash lands on the unit he pulled, not on whatever stands next to him. The Olog-hai is Large, so he can't himself be displaced in his wind-up.
+
+**With roster slice C,** the table gains these rows from the data, in its order:
+
+| Unit | Wind-up | Delivery | Steps |
+|---|---|---|---|
+| **Glóin** | 0.4 s | strike | `target`: damage 0.9 D true |
+| **Bandobras** | 0.4 s | strike | `target`: damage 1.2 D physical; knockback 2 hexes |
+| **Arwen** | 0.5 s | strike | `lowestHealthPctAllyWithin(2)`, with self: Grace for 5s, healing 1.0 H |
+| **Alatar** | 0.5 s | projectile | `bounce(4, 2)` from target: damage 0.6 D magic each |
+
+- **Bandobras's** knockback is measured from his hex as the step lands (section 10.4, Knockback), so his target, next to him, is pushed straight away from him; a unit with no room stays and the damage has landed either way.
+- **Alatar's** bounce flies as Pippin's does (section 10.6, Deliveries): one projectile hopping along the chain locked at the cast, each hop's landing from the distances added up.
+- **Arwen's** step is a single ally's, locked at the cast and reached at the release wherever it stands, alive (section 10.6, When a step lands); an ally that has died by then is missed, and nothing else gains Grace.
 
 ### 10.6 Wind-up and delivery
 
@@ -935,6 +966,7 @@ A test checks these tick counts, since they are what `Math.round` gives on the d
 | Buff | Buffs add together; each has its own duration, or, with `expiresTick` null, lasts the rest of the fight. |
 | Despair | The unit's damage amps are cut by the status's percent (section 9.1), for all the damage it deals. Only the strongest active Despair applies, as for slows; a weaker one still takes hold with its own expiry and acts once the stronger ends. Overtime doesn't shorten it, and nothing blocks or shrugs it: it isn't a control effect. It emits a `status` event with `status` `despair` and its percent as `value`. |
 | Shield | Separate instances, each with its own amount and expiry. Damage takes the earliest-expiring shield first, then the oldest (section 9.1). |
+| Grace *(with roster slice C)* | The unit holds a heal (`value`), worked out as the `grace` effect landed. The next damage that would bring it to 0 Health or below takes it to 1 instead, and the Grace ends and heals it (section 9.1, Grace). Only damage spends it: an execute kills the unit past it, leaving it unspent (section 10.3). A new Grace replaces the one in place, with its own heal and `expiresTick`, and its own `status` event, whatever their sizes. It ends at its `expiresTick` unspent with no event. Overtime doesn't shorten it, and nothing blocks or shrugs it: it isn't a control effect. On the One Ring's bearer at Grip it takes hold and saves, but its heal does nothing unless the bearer is its source (section 12.6). `combat.state` lists it among the unit's statuses, with its heal. |
 | Untargetable | Can't be chosen as a target. Enemies currently targeting it drop it at once and choose again when they next act, and the taunts it put on them end. While it lasts, projectiles and melee blows at it are wasted, and enemy abilities that locked it miss it (sections 9 and 10.6). The One Ring's bearer is the exception: to the Eye's Nazgûl (section 12.6) and the Nazgûl hunting it (section 12.3) it stays targetable. A new one extends the current one only if it lasts longer. |
 
 - **Timing:** a status applied on tick `t` for `s` seconds has `expiresTick = t + Math.round(s × 30)` and is removed at the start of that tick (section 6.4, step 1). A unit stunned for 1 s on tick 10 acts again on tick 40. A status or shield from an ability is applied when the ability lands on the unit, not at the cast (section 10.6).
@@ -1133,7 +1165,7 @@ Numbers are from `design.md` section 9, in `data/ring.ts`. A placed unit with `r
 - **Damage:** the bearer gets a damage amp of 10% per point of Corruption (section 9.1). Sam doesn't change it.
 - **Invisibility:** at tick 0 (section 6.2, step 4) the bearer becomes untargetable for 3 seconds, apart from to the Eye's Nazgûl (below) and the Nazgûl hunting it (section 12.3), who see through it. Against a team with the Nazgûl trait active, the bearer is that team's prey.
 - **Burden**, from drawback level 4: the bearer's max Health is lowered by 5% per point above 3, when it is created, after every other bonus: a flat bonus of `−round(max Health × pct / 100)`. It starts at full Health.
-- **Grip**, from drawback level 7: heals and shields from any source other than the bearer itself do nothing to it, and emit no event.
+- **Grip**, from drawback level 7: heals and shields from any source other than the bearer itself do nothing to it, and emit no event. With roster slice C, Grace is neither, so another unit's Grace takes hold on the bearer and saves it at 1 Health, and only the heal that follows does nothing (`design.md` section 12, item 6).
 - **Betrayal**, at drawback level 9: for the first 3 seconds (ticks 1 to 90), the bearer neither casts nor moves, nor chooses an enemy target. When its cooldown is up and an ally (not itself) is within its Range, it attacks the nearest ally, by the section 5 tie-break, as a basic attack (section 9). Otherwise it waits.
 - **The Eye's Nazgûl:** when one team has a bearer and the other team placed at least one unit that isn't a monster, the other team gets the summon `eye-nazgul` at tick 0, step 5, after its grunts.
   - It is placed like a summon of the bearer (section 10.3), but on its own team's half: the first free hex next to the bearer on that half, in its team's neighbour order, otherwise the free hex on its half nearest the bearer. It doesn't appear if its half is full.
@@ -1272,6 +1304,11 @@ Every event has a `tick`.
 | `death` | unit, executedBy (the caster whose `execute` killed it, or null for any other death; section 10.3). An execute emits no `damage` event, so its `death` is how the client knows. |
 | `end` | outcome |
 
+**With roster slice C:**
+
+- `status` gains the status `grace`, with `value` the heal the Grace holds and `expiresTick` its expiry, and `source` the caster that gave it (section 12.1).
+- `damage` gains `savedBy`: the unit whose Grace saved the target from this damage, so the target was left at 1 Health and its Grace is spent; null for every other damage. The Grace's `heal` event, with that unit as its `source`, comes right after it, unless Grip stops the heal (section 12.6). As `death`'s `executedBy` is how the client knows an execute, `savedBy` is how it knows a save.
+
 **Aims.** A `cast` event's `aims` has one entry for each of the ability's steps that isn't delayed, in step order, so the client can show where an ability will land while it winds up and travels:
 
 | Field | Meaning |
@@ -1388,6 +1425,15 @@ Every event has a `tick`.
 - Feeding the carry: at each Sage cast that goes off, with Sage active, the living non-Sage ally with the most items gains 10 / 20 / 35 mana, with ties by cost, star level, max Health at the start and action slot, chosen among those living at the release, wherever it stands; a `feed` event after growing power's events, with amount 0 for a unit casting or at max mana; nothing for an interrupted cast or a Sage that dies in its wind-up; no event with no non-Sage ally alive; summons never fed. `fedUnitOf` names the unit a fight would feed at its first Sage cast with no deaths.
 - **Existing tests this changes,** on purpose: every test that names the `orc` trait, `Orc`-origin selections or Frodo's `bonusVs(orc, 150)`; trait-count tests for Istari (2 units), Orc (now Mordor) and the classes; `data.test.ts`'s ids, per-cost counts, trait counts and Large list; `test/golden.test.ts`'s hashes of fights and bot games, as Saruman, Uglúk, Lurtz, Sharku, Galadriel, Gothmog, Frodo, Elrond and Bilbo play differently and the shop has four more units; and client tests pinned to a real fight's events with one of them.
 
+**Roster slice C** (designed, not built)
+- Grace: Arwen's Evenstar gives the ally it locked a `status` of `grace` at the release, with `value` its heal (1.0 H at Arwen's cost, star level and Ability Power: 300 at 1★ with 100 Ability Power) and `expiresTick` 150 ticks on; the next damage of any kind (`attack`, `ability`, `trait` or `item`) that would take the unit to 0 Health or below, after its shields, takes it to 1, with a `damage` event whose `amount` is the absorbed part plus its Health less 1 and whose `savedBy` is Arwen; then the Grace is gone from `combat.state` and a `heal` event from Arwen of the held heal, cut in overtime and stopping at max Health; the unit gains mana from the damage it took, not the damage that would have killed it, and an attacker's Glamdring heals from that; no `death`, no tide of battle stack, no Andúril stack and no new prey; the next fatal damage kills it; a Grace that has expired saves nothing; a unit at 1 Health is saved too; the heal lands though Arwen has died since; Orcrist and Herugrim check the Health after the heal.
+- An execute and Grace: Grishnákh's stab that leaves a unit with Grace alive below 15% kills it, with a `death` whose `executedBy` is Grishnákh and no `savedBy`; a stab that would kill it outright is a save instead, and the execute then finds it at 1 Health plus the heal, below 15% or not.
+- A new Grace on a unit with one replaces it, with its own heal and expiry and its own `status` event; overtime doesn't shorten Grace; stout hearts, stun immunity and Large don't touch it; on the One Ring's bearer at Grip another unit's Grace saves it and its heal does nothing, with no `heal` event, while Arwen's own Grace on herself as the bearer heals her.
+- `lowestHealthPctAllyWithin(2)` with `self` true: Arwen among the candidates, the lowest Health % within 2 hexes, ties to the nearer, so herself with everyone at full Health; an ally that dies before the release is missed. Her cast feeds the carry as a Sage's does.
+- Glóin's Cleaving blow: 0.9 D true damage, which Armor and Magic Resist don't reduce. Bandobras's Bullroarer: 1.2 D physical, then a knockback of 2 hexes straight away from him, 1 or none with no room, none on a Large unit, shrugged by a Hobbit with a shrug left. Alatar's Blue fire: a bounce of up to 4 hops with jumps of up to 2 hexes, 0.6 D magic each, landing at the distances added up; his cast gives growing power to every living Istari ally.
+- `data.test.ts`: 44 ids in section 7.1's order, 9 units at each of costs 1 to 4 and 8 at cost 5, Hobbit 7, Elf 5, Dwarf 4, Istari 3, Rider 8, Captain 10, Sorcerer 8 and Sage 7 units.
+- **Existing tests this changes,** on purpose: `data.test.ts`'s ids, per-cost counts and trait counts; `test/golden.test.ts`'s hashes of bot games, as the shop has four more units, and of any fight whose boards gain one of them; and client tests that count the roster. Fights without the four units and without Grace play as before.
+
 **Ability timing**
 - Every ability's and monster ability's wind-up and delivery match sections 10.5 and 7.6, and the tick counts match section 10.6: wind-ups of 11, 12, 15 and 18 ticks, a 3-tick recovery, a 23-tick lob, 5 ticks a hex for dashes and charges.
 - Nothing lands at the cast: a strike's effects land at the release, a projectile at `release + ceil(d × 2.5)` with `d` from the cast, following a target that has moved, and a lob 23 ticks after the release.
@@ -1456,7 +1502,7 @@ Every event has a `tick`.
 - The stat templates, costs, traits and abilities of `design.md` sections 4 and 5 change most fights on purpose, so `test/golden.test.ts`'s hashes of fights and bot games change with them, and client tests pinned to a real fight's events need checking. Tick 0 still takes its one number for the leaps (section 6.2), so a fight's stream moves only where these rules change what happens.
 - A different seed can give a different result when crits or dodges are involved.
 - Slice A2's control effects, displacements and execute take nothing from the generator, so a fight's stream moves only where they change what happens (a crit or dodge rolled on a different hit), and a fight without the seven changed units plays as before.
-- Roster slice B's pull, drain, Despair, pits and feeding take nothing from the generator either.
+- Roster slice B's pull, drain, Despair, pits and feeding take nothing from the generator either, nor do roster slice C's Grace and save.
 
 **Fairness**
 - A board fighting its own mirror wins close to 50% over 1,000 seeds: between 45% and 55% of the fights that aren't draws, for each test board.
