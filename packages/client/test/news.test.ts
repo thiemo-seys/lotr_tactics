@@ -14,12 +14,15 @@ describe('new units', () => {
     expect(new Set(NEW_UNITS).size).toBe(NEW_UNITS.length);
   });
 
-  it('shows units the latest version in CHANGELOG.md adds', () => {
-    const latest = CHANGELOG.slice(CHANGELOG.indexOf('\n## 0.'), CHANGELOG.indexOf('\n## 0.', CHANGELOG.indexOf('\n## 0.') + 1));
-    for (const id of NEW_UNITS) {
+  it('shows units the latest version in CHANGELOG.md adds, in the order it lists them', () => {
+    const latest = CHANGELOG.slice(CHANGELOG.indexOf('\n## 0.'), CHANGELOG.indexOf('\n## 0.', CHANGELOG.indexOf('\n## 0.') + 1)).split('\n');
+    const lines = NEW_UNITS.map((id) => {
       const name = UNITS[id].name.replace(/^The /i, '');
-      expect(latest.split('\n').some((line) => line.startsWith('- **New**') && line.includes(`${name} (`)), UNITS[id].name).toBe(true);
-    }
+      const line = latest.findIndex((text) => text.startsWith('- **New**') && text.includes(`${name} (`));
+      expect(line, UNITS[id].name).toBeGreaterThanOrEqual(0);
+      return line;
+    });
+    expect(lines).toEqual([...lines].sort((a, b) => a - b));
   });
 
   it('gives each its name, cost and traits, its origin first', () => {

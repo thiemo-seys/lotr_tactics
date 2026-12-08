@@ -5,7 +5,7 @@
 import { TRAIT_NAMES, UNITS, type UnitId } from '@lotr-tactics/sim';
 
 /** The menu's new units, at most 3, in the order CHANGELOG.md lists them; empty when a version adds none. */
-export const NEW_UNITS: readonly UnitId[] = ['arwen', 'olog-hai', 'mouth-of-sauron'];
+export const NEW_UNITS: readonly UnitId[] = ['olog-hai', 'mouth-of-sauron', 'arwen'];
 
 export interface NewUnit {
   readonly id: UnitId;

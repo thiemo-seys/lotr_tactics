@@ -262,9 +262,14 @@ body.play:has(#menu:not([hidden])) #round {
   filter: brightness(0.95);
 }
 
+/* Inside its shape, since the clip-path would cut off a ring drawn round it. */
 .play-button:focus-visible {
-  outline: 2px solid #fff4d8;
-  outline-offset: 3px;
+  outline: none;
+  filter: brightness(1.1);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.6),
+    inset 0 0 0 3px #1d1205,
+    inset 0 0 0 5px #fff4d8;
 }
 
 .play-button .icon {
