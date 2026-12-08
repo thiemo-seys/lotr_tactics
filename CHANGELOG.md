@@ -108,6 +108,7 @@ What changes in the game for the people who play it: new content, changed rules 
 - **New** A poison's damage number has a drop of venom before it. The event log has lines for a poison, Wounded and each tick of a poison's damage, which names whose poison it was, and a heal on a Wounded unit says so; the damage meter counts a poison's damage for its poisoner, after its death too.
 - **New** The fight viewer has a lair board with all seven Mordor units, Shelob among them.
 - **Removed** The play page no longer supports phones and tablets: the compact layout, touch controls, the cover asking to turn the device to landscape, the Full screen switch and adding the game to the home screen are gone. Phones and tablets are to get apps of their own later.
+- **Fix** While a unit that can be sold is dragged, the shop's cards dim with the rest of the shop bar, and fade further while it is over the bar.
 - **Fix** A unit dragged to a new place, or onto the shop to sell it, no longer shows back where it was for a moment before moving there or going.
 - **Fix** The fight viewer's top bar keeps every control on screen from 1280 pixels wide: where one row can't hold them all, the playback controls take a second row, and the clock no longer wraps.
 - **Fix** A unit card's name too long for one line no longer runs under its traits: the banner grows to fit it, and the name has more room before it wraps, so the Mouth of Sauron's fits on one.
@@ -142,7 +143,7 @@ What changes in the game for the people who play it: new content, changed rules 
 - **Changed** Making more than 10 games a minute from one connection is refused for a moment.
 - **Changed** A game that hits an error on the server ends with a message, back to the menu, instead of stopping the server and every game on it.
 - **Removed** Offline games against bots, which ran in the page, and the `play.html#seed=7` links that started one.
-- **Fix** The server sends the unit portraits, the music and the app manifest with their proper file types.
+- **Fix** The server sends the unit portraits and the music with their proper file types.
 - **Fix** A game whose people have all left or been knocked out no longer holds up every other game on the server while the bots finish it. A game everyone has left closes without being played on, and one a knocked-out person is still watching finishes over a second or two, showing them the standings as it goes.
 - **Fix** A request for a malformed address on the game server's WebSocket no longer stops the server and every game on it.
 

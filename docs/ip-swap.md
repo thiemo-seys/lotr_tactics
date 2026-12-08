@@ -43,8 +43,8 @@ The rest, the concept names written into the interface's sentences and the docs,
 
 1. Edit `packages/client/src/brand.json`: `name`, `tagline`, and `notice` if the owners named in it change. `source` is the repository's address, for the About panel's links.
 2. Edit the server's start-up line in `packages/server/src/main.ts`, and the name in `README.md`, `CLAUDE.md`, `NOTICE.md` and `LICENSE`'s copyright line.
-4. Leave the npm scope, the image tag and the storage keys, which players don't see: renaming a storage key loses each player's saved name and settings.
-5. `pnpm build`, and check the built `dist/play.html` and `dist/index.html` say the new name.
+3. Leave the npm scope, the image tag and the storage keys, which players don't see: renaming a storage key loses each player's saved name and settings.
+4. `pnpm build`, and check the built `dist/play.html` and `dist/index.html` say the new name.
 
 ### Display names
 
