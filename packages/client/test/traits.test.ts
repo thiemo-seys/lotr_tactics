@@ -1,7 +1,7 @@
 import { TRAITS, UNITS, type OwnedUnit, type TraitId, type UnitId, type ItemId } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
 import { PITS, type PlacedUnit } from '@lotr-tactics/sim';
-import { TRAIT_COLOURS, TRAIT_IDS, crestNeeds, fedNote, fedUnit, forgeEmbers, forgeProgress, huntNote, huntedUnit, nextBreakpoint, pitsNote, traitInfo, traitRows, traitUnits } from '../src/traits.js';
+import { TRAIT_COLOURS, TRAIT_IDS, crestNeeds, fedNote, fedUnit, forgeProgress, huntNote, huntedUnit, nextBreakpoint, pitsNote, traitInfo, traitRows, traitUnits } from '../src/traits.js';
 
 let nextId = 1;
 const unit = (unitId: UnitId, items: ItemId[] = []): OwnedUnit => ({ id: nextId++, unitId, star: 1, items });
@@ -221,11 +221,6 @@ describe("the forge's heat and the Nazgûl's prey", () => {
     expect(forgeProgress('dwarf', 3)).toBe('3/4');
     expect(forgeProgress('dwarf', null)).toBeNull();
     expect(forgeProgress('elf', 3)).toBeNull();
-  });
-
-  it('shows the heat as embers in the compact tracker, one for each heat a component takes, the heat lit', () => {
-    expect(forgeEmbers(0)).toEqual([false, false, false, false]);
-    expect(forgeEmbers(3)).toEqual([true, true, true, false]);
   });
 
   it('names the unit another player’s Nazgûl would hunt on the person’s board, from the sim’s preyOf', () => {

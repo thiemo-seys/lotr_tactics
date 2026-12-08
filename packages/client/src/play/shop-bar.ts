@@ -196,9 +196,9 @@ function unitCard(
     el('span', 'portrait', portrait === null ? icon(TRAIT_ICONS[def.origin], 'emblem') : portraitImage(portrait)),
     el('span', 'gem', String(def.cost)),
     owned.length === 0 ? null : ownedBadge(owned),
-    // Too long for the card on the smallest phones, the name breaks between syllables.
+    // Too long for the narrowest card, the name breaks between syllables.
     el('span', 'name', syllableBreaks(def.name)),
-    buy.ok ? el('span', 'card-foot', ...traits.map(traitTag)) : el('span', 'why', el('span', 'why-long', cardReason(buy.reason)), el('span', 'why-short', cardReason(buy.reason, true))),
+    buy.ok ? el('span', 'card-foot', ...traits.map(traitTag)) : el('span', 'why', el('span', '', cardReason(buy.reason))),
   );
   const ownedText = owned.length === 0 ? '' : `, you have ${owned.length}${mark === 'completes' ? ', buying it makes a 2★' : ''}`;
   card.setAttribute('aria-label', `${def.name}, ${def.cost} gold${ownedText}${buy.ok ? '' : `: ${buy.reason}`}`);

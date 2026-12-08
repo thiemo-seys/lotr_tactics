@@ -94,7 +94,6 @@ What changes in the game for the people who play it: new content, changed rules 
 - **New** The fight viewer plays a fight from a link, with a note saying it came from a game, from another version's game, which may play out differently, or that the link is broken and why.
 - **Changed** In fights, the far side's health bars end in a forked swallowtail and the near side's stay square, so the sides can be told apart without telling green from red.
 - **Changed** A unit card's raised and lowered stats, and a trait count that reaches a new level, have a small triangle pointing up or down as well as their green or red.
-- **Changed** In the compact layout, the players list marks the person's own HP with a person and the board on screen's with an eye, as well as gold and red.
 - **New** When something goes wrong on the play page or in the fight viewer, a small panel says so, sends an error report to the server, and can copy the report.
 - **Changed** The Council of Elrond's panel shows the pick order as a row of wax seals, a group of two to each bracket, marking the group picking now and those that have picked; a seal becomes the unit its player took, with its item. The options are cards filled by their unit's portrait, with the item they bring in large, and a taken option has its picker's wax seal stamped on it as the pick comes. The One Ring's option smoulders and a Ring of Power's has a gilded double frame.
 - **New** Isengard and Sage have icons, colours and tooltips of their own on the trait tracker, and Mordor an icon of its own, Barad-dûr, in place of the Orc's face.
@@ -108,6 +107,7 @@ What changes in the game for the people who play it: new content, changed rules 
 - **New** A Wounded unit has a cracked heart among the icons on its label, and a unit card in a fight lists each poison on the unit, with its poisoner and damage a second, and Wounded, with how much less healing it receives.
 - **New** A poison's damage number has a drop of venom before it. The event log has lines for a poison, Wounded and each tick of a poison's damage, which names whose poison it was, and a heal on a Wounded unit says so; the damage meter counts a poison's damage for its poisoner, after its death too.
 - **New** The fight viewer has a lair board with all seven Mordor units, Shelob among them.
+- **Removed** The play page no longer supports phones and tablets: the compact layout, touch controls, the cover asking to turn the device to landscape, the Full screen switch and adding the game to the home screen are gone. Phones and tablets are to get apps of their own later.
 - **Fix** A unit dragged to a new place, or onto the shop to sell it, no longer shows back where it was for a moment before moving there or going.
 - **Fix** The fight viewer's top bar keeps every control on screen from 1280 pixels wide: where one row can't hold them all, the playback controls take a second row, and the clock no longer wraps.
 - **Fix** A unit card's name too long for one line no longer runs under its traits: the banner grows to fit it, and the name has more room before it wraps, so the Mouth of Sauron's fits on one.

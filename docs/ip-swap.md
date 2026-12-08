@@ -20,8 +20,8 @@ The rest, the concept names written into the interface's sentences and the docs,
 
 | What | Where | Carries |
 |---|---|---|
-| The game's name | `packages/client/src/brand.json` (`name`), into both pages' titles, the menu, the loading screen and the top bar; `packages/client/public/manifest.webmanifest` (`name`, `short_name`); the server's start-up line in `packages/server/src/main.ts`; `README.md`, `CLAUDE.md`, `LICENSE`'s copyright line, `NOTICE.md` and the docs; the npm scope `@lotr-tactics/*`, the Docker image tag `lotr-tactics` and the browser's storage keys `lotr-tactics-*` (`packages/client/src`), which players don't see | "LOTR", an abbreviation of the books' title |
-| The tagline | `brand.json` (`tagline`), into the menu and the loading screen; the manifest's `description` | "Middle-earth" |
+| The game's name | `packages/client/src/brand.json` (`name`), into both pages' titles, the menu, the loading screen and the top bar; the server's start-up line in `packages/server/src/main.ts`; `README.md`, `CLAUDE.md`, `LICENSE`'s copyright line, `NOTICE.md` and the docs; the npm scope `@lotr-tactics/*`, the Docker image tag `lotr-tactics` and the browser's storage keys `lotr-tactics-*` (`packages/client/src`), which players don't see | "LOTR", an abbreviation of the books' title |
+| The tagline | `brand.json` (`tagline`), into the menu and the loading screen | "Middle-earth" |
 | The notice | `brand.json` (`notice`), into the About panel; `README.md`, `NOTICE.md` | the owners' names |
 | Display names | `packages/sim/src/data/names.ts`: the 45 units and their abilities, the 2 summons, the 7 PvE monsters and their abilities, the 18 traits, the 32 items and Rings of Power, and the 41 Gifts | characters, places, peoples, items and events |
 | Concept names in the interface | Sentences and headings in `packages/client/play.html` (Mount Doom, Council of Elrond, Gifts of Lothlórien) and `packages/client/src` (`tips.ts`, `traits.ts`, `items.ts`, `hud.ts`, `flow.ts`, `log.ts`, `meter.ts`, `ring.ts`, `ui/labels.ts`, `ui/unit-card.ts`, `play/hud-bar.ts`, `play/panels.ts`, `play/results.ts` and others); the reasons an action is refused, in `packages/sim/src/game/rules.ts`; the loading screen's line in `packages/client/src/loading.ts` | the One Ring, Mount Doom, the Council of Elrond, the Gifts of Lothlórien, the Eye's Nazgûl, Middle-earth, and trait names in trait descriptions |
@@ -42,8 +42,7 @@ The rest, the concept names written into the interface's sentences and the docs,
 ### The game's name, tagline and notice
 
 1. Edit `packages/client/src/brand.json`: `name`, `tagline`, and `notice` if the owners named in it change. `source` is the repository's address, for the About panel's links.
-2. Edit `packages/client/public/manifest.webmanifest`'s `name`, `short_name` and `description` to match; `test/brand.test.ts` checks they do.
-3. Edit the server's start-up line in `packages/server/src/main.ts`, and the name in `README.md`, `CLAUDE.md`, `NOTICE.md` and `LICENSE`'s copyright line.
+2. Edit the server's start-up line in `packages/server/src/main.ts`, and the name in `README.md`, `CLAUDE.md`, `NOTICE.md` and `LICENSE`'s copyright line.
 4. Leave the npm scope, the image tag and the storage keys, which players don't see: renaming a storage key loses each player's saved name and settings.
 5. `pnpm build`, and check the built `dist/play.html` and `dist/index.html` say the new name.
 
@@ -93,7 +92,7 @@ Then render its portrait again (next).
 ### Icons
 
 1. Redraw an icon in `packages/client/src/icons.ts`, keeping its key. `test/icons.test.ts` checks every trait, Gift tier and round type still has one.
-2. Replace `packages/client/public/icons/icon.svg` and its PNG renders, `icon-192.png`, `icon-512.png` and `apple-touch-icon.png` (180 × 180).
+2. Replace `packages/client/public/icons/icon.svg` and its PNG render, `icon-192.png`.
 
 ### Ids
 

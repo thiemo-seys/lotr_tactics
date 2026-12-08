@@ -30,12 +30,7 @@ You build what players see and touch: the fight viewer (`index.html`) and the pl
   - Draw hexes as instanced meshes.
   - Avoid allocating in the render loop.
   - Dispose of geometry and materials you remove.
-- **Phones and tablets.** The play page works on desktops, tablets and phones, with a mouse or by touch, landscape only (`game-spec.md` section 12, Phones and tablets). Every change to it has to work on all of them, not only on a desktop:
-  - It fits and can be used on every supported phone, down to 568 × 300, the smallest phone screen the spec names, in the compact layout (pages at most 500 CSS pixels tall), as well as at desktop sizes. The supported phones are the most popular ones, budget Android phones among them, and the weakest of them sets how much the page may draw.
-  - Anything that hovering or a key does has a way by touch: a tap, a long press, or a button.
-  - Touch targets are at least 44 × 44 CSS pixels, and nothing goes under the notch (the safe-area insets).
-  - Sizes come from the design system's tokens, with their compact values, rather than one-off media queries.
-  - Which layout and which gesture are worked out without the DOM (`screen.ts`, `gestures.ts`), with tests.
+- **Desktops only.** The play page is for desktops and laptops, with a mouse and keyboard (`game-spec.md` section 12, Desktops only). Phones and tablets aren't supported; don't add touch controls or a small-screen layout, since they are to get apps of their own (`design.md` section 13, Phone and tablet apps).
 - **URLs.** Keep the URL state working: the viewer's fight settings, such as `#a=full&b=traits&seed=3&stage=2`, and its fight links, `#fight=…` (`viewer-spec.md` section 6), and the play page's `play.html#bots&seed=7` (`game-spec.md` section 12, `server-spec.md` section 10) and `play.html#lobby=CODE` (`server-spec.md` section 10). It's how fights are shared and bugs reproduced.
 - **Changelog.** A change someone would notice in the game, such as to a panel, a tooltip, a control or a layout, adds its line under the unreleased version in `CHANGELOG.md`, in the same change (`CLAUDE.md`, Conventions).
 
@@ -43,11 +38,10 @@ You build what players see and touch: the fight viewer (`index.html`) and the pl
 
 - Run `pnpm check`.
 - Look at it. Run `pnpm dev`, which prints the address, and open the viewer at `/` and the play page at `/play.html`. A change to the scene or the page isn't done until someone has seen it in a browser. If you can't look yourself, say so in your report; the playtester agent can.
-- Look at a change to the play page on a phone too: on the supported phones (`game-spec.md` section 12, Phones and tablets, Supported phones), with the Playwright presets or sizes the list gives (touch, and the phone's pixel ratio), at least a budget Android size (`Pixel 10 landscape`), an iPhone (`iPhone 17 landscape`) and the smallest screen (`iPhone SE landscape` resized to 568 × 300), and once in portrait for the cover. Use the preinstalled Playwright; don't install another. Emulation isn't the device check (`game-spec.md` section 12, Device check): a change to what the page does on phones and tablets still needs a person to play it on a real budget Android phone and a real iPhone before it is done.
+- Use the preinstalled Playwright for screenshots; don't install another.
 
 ## Report
 
 - What changed, by file and spec section.
 - Spec changes you need from the sim or the game.
-- Whether you looked at it in a browser, on a desktop and a phone, and what you saw.
-- Whether the change needs the device check, so the pull request can say it is still to do.
+- Whether you looked at it in a browser, and what you saw.

@@ -127,7 +127,7 @@ export class RewardFlights {
   /**
    * Where a flight lands: the gold tile; an item's chip in the tray, or the tray's list where the
    * chip is scrolled out of sight; a unit's bench slot or board hex, or the bench's right end while it
-   * waits for room. A place the compact layout's drawer covers gives way to the button that opens it.
+   * waits for room.
    */
   private landing(flight: RewardFlight): Landing {
     if (flight.kind === 'gold') return onElement(element('stat-gold'));
@@ -135,15 +135,9 @@ export class RewardFlights {
       const list = element('items');
       const chip = list.querySelector<HTMLElement>(`[data-item="${flight.index}"]`);
       if (chip !== null && within(chip, list)) return onElement(chip);
-      return visible(list) ? onElement(list) : onElement(element('shop-toggle'));
+      return onElement(list);
     }
-    const at = this.scene.placeOnScreen(flight.place ?? { bench: PLAYER.benchSize - 1 });
-    const drawer = element('shop-drawer');
-    const bar = element('shop-bar');
-    if (bar.classList.contains('drawer-open') && document.body.classList.contains('compact') && inside(at, drawer.getBoundingClientRect())) {
-      return onElement(element('shop-toggle'));
-    }
-    return { at, element: null };
+    return { at: this.scene.placeOnScreen(flight.place ?? { bench: PLAYER.benchSize - 1 }), element: null };
   }
 }
 
@@ -193,11 +187,6 @@ function pulse(landing: Landing): void {
 function onElement(target: HTMLElement): Landing {
   const rect = target.getBoundingClientRect();
   return { at: { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }, element: target };
-}
-
-function visible(target: HTMLElement): boolean {
-  const rect = target.getBoundingClientRect();
-  return rect.width > 0 && rect.height > 0;
 }
 
 /** Whether an element shows within the list that scrolls it. */

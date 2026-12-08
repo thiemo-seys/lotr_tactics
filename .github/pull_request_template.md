@@ -46,11 +46,6 @@ you saw. A new rule or behaviour needs a test that would fail if it broke.
   `pnpm balance` run and what moved.
 - Client: before/after screenshots, and a short recording when motion, timing or
   effects matter. Upload them to the pull request, don't commit them.
-- Phones and tablets: for a change to what the play page does on them, the device
-  check (docs/game-spec.md section 12, Device check): the budget Android phone and
-  the iPhone, their browsers, and what you played on them. Emulation doesn't count.
-  If no one has done it yet, write "Device check: still to do"; the pull request
-  waits for it.
 - Server: how you played it online (lobby, seats, reconnects) if behaviour changed.
 - Models and arenas: whether you rebuilt the .glb files with `pnpm models`
   (Blender 4.5 LTS, which CI doesn't have), and renders of the result.

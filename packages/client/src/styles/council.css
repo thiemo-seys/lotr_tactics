@@ -6,8 +6,6 @@
  * panels' own.
  */
 
-@import './council-compact.css';
-
 #council {
   top: calc(50% + 18px);
   left: 50%;
@@ -233,7 +231,7 @@
     box-shadow var(--fast) var(--ease);
 }
 
-:where(body:not(.touch-input)) #council .council-card:not([aria-disabled='true']):hover,
+#council .council-card:not([aria-disabled='true']):hover,
 #council .council-card:not([aria-disabled='true']):active {
   transform: translateY(-4px);
   box-shadow:

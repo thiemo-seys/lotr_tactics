@@ -3,12 +3,8 @@
 
 import { BENCH_FULL, UNITS, sellPrice, type ActionResult, type Star, type UnitId } from '@lotr-tactics/sim';
 
-/**
- * A refusal's reason as a shop card shows it: without its full stop, and, for the compact layout's
- * narrow cards, as short as says it (`short`), the card's tooltip giving it in full.
- */
-export function cardReason(reason: string, short = false): string {
-  if (short && reason === 'Not enough gold.') return 'No gold';
+/** A refusal's reason as a shop card shows it: without its full stop. */
+export function cardReason(reason: string): string {
   return reason.replace(/\.$/, '');
 }
 
@@ -61,12 +57,12 @@ const ONSETS = new Set(['bl', 'br', 'ch', 'cl', 'cr', 'dr', 'dw', 'fl', 'fr', 'g
 export const SOFT_HYPHEN = '\u00ad';
 
 /**
- * A unit's name with a soft hyphen between its syllables, so a shop card too narrow for it on the
- * smallest phones breaks it onto two lines where it reads well: "Grish-nákh", "Bere-gond", rather
- * than anywhere. Between two vowels, a lone consonant starts the next syllable (Be-re-gond); of two
- * or more, the next syllable takes the last, or the last two where they can start one together
- * (Gor-bag, Grish-nákh, Ring-wraith, Gala-driel). Each side of a break keeps at least two letters;
- * spaces and hyphens break as they are.
+ * A unit's name with a soft hyphen between its syllables, so a shop card too narrow for it breaks
+ * it onto two lines where it reads well: "Grish-nákh", "Bere-gond", rather than anywhere. Between
+ * two vowels, a lone consonant starts the next syllable (Be-re-gond); of two or more, the next
+ * syllable takes the last, or the last two where they can start one together (Gor-bag, Grish-nákh,
+ * Ring-wraith, Gala-driel). Each side of a break keeps at least two letters; spaces and hyphens
+ * break as they are.
  */
 export function syllableBreaks(name: string): string {
   return name.replace(/\p{L}+/gu, (word) => {
@@ -93,51 +89,4 @@ export function syllableBreaks(name: string): string {
     }
     return out + word.slice(from);
   });
-}
-
-/**
- * Whether the compact layout's shop drawer is open (docs/game-spec.md section 12, Phones and
- * tablets): it opens at the start of each planning step and stays open while the person buys; its
- * Shop button opens and closes it, and a tap on the board or picking up a unit that can be sold
- * closes it, when the strip it opens from becomes the place to sell the unit. It shuts when planning
- * ends and the fight starts, and stays shut while a Gift offer or a Council is up, opening once the
- * Gift is chosen if the planning step began under the offer.
- */
-export class ShopDrawer {
-  open = false;
-  /** Whether a Gift offer or a Council is up, which keeps the drawer shut and its button from opening it. */
-  held = false;
-  /** The planning step last seen, by its round, or null outside planning. */
-  private planning: string | null = null;
-  /** Whether the drawer opens once the offer it is held shut for is dealt with. */
-  private due = false;
-
-  /**
-   * Follows the page's step: `planning` names the planning step on screen by its round, or is null
-   * outside planning; `offer` is whether a Gift offer or a Council is up. A new planning step opens
-   * the drawer, once no offer is up; the end of one shuts it.
-   */
-  step(planning: string | null, offer = false): void {
-    if (planning !== this.planning) {
-      this.due = planning !== null;
-      if (planning === null) this.open = false;
-    }
-    this.planning = planning;
-    this.held = offer;
-    if (offer) this.open = false;
-    else if (this.due) {
-      this.open = true;
-      this.due = false;
-    }
-  }
-
-  /** The Shop button, which does nothing while an offer is up. */
-  toggle(): void {
-    if (!this.held) this.open = !this.open;
-  }
-
-  /** A tap on the board, or a unit that can be sold picked up. */
-  close(): void {
-    this.open = false;
-  }
 }

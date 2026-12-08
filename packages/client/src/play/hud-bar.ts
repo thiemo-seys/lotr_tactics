@@ -133,8 +133,6 @@ export class HudBar {
       const track = stageTrack(stage, round, (s, r) => flow.outcome(s, r));
       rebuild(this.round, JSON.stringify([stage, track]), () => [
         el('span', 'stage-label', el('span', 'stage-eyebrow', 'Stage'), el('span', 'stage-number', String(stage))),
-        // The compact layout has no room for the stage's label or the banner, so it writes the round as TFT does.
-        el('span', 'round-number', `${stage}-${round}`),
         el('ol', 'stage-rounds', ...track.map((node) => roundNode(stage, node))),
         el('span', `round-type ${type}`, icon(ROUND_ICONS[type]), ROUND_SHORT[type]),
       ]);
@@ -181,7 +179,6 @@ export class HudBar {
     const ring = ringStatus(flow.planningRing(view));
     show(this.ring, ring !== null);
     if (ring !== null) {
-      // The compact layout's tile shows the Corruption alone; the tier is in its tooltip there.
       setText(this.value('ring-status'), `${ring.corruption}`);
       setText(this.ring.querySelector('.ring-tier')!, ` · ${ring.tier}${ring.unworn ? ' · unworn' : ''}`);
       this.ring.dataset.tier = ring.tier.toLowerCase();
@@ -229,7 +226,7 @@ function roundNode(stage: number, node: StageNode): HTMLElement {
   const when = node.state === 'done' ? 'Played.' : node.state === 'current' ? 'This round.' : 'To come.';
   item.setAttribute('aria-label', `Round ${stage}-${node.round}: ${ROUND_NAMES[node.type]}. ${when}${node.outcome === null ? '' : ` ${node.outcome}.`}`);
   // Whether it is played, on now or to come shows in how it is drawn, so the tip leaves it out.
-  // The banner's words, which the compact layout's tracker leaves out.
+  // The banner's words, which only the current round's node shows.
   setTip(item, textTip(`Round ${stage}-${node.round} · ${ROUND_BANNERS[node.type]}`, ...(ROUND_HINTS[node.type] === null ? [] : [ROUND_HINTS[node.type]!]), ...(node.outcome === null ? [] : [`${node.outcome}.`])));
   return item;
 }
@@ -237,7 +234,7 @@ function roundNode(stage: number, node: StageNode): HTMLElement {
 /**
  * A brooch badge on the corner of a HUD piece, hidden until a lasting Gift changes the piece. On a
  * button, a click on the badge is the badge's, not the button's, and it takes no focus of its own,
- * since a button holds nothing focusable; by touch, a long press on it shows its tooltip.
+ * since a button holds nothing focusable.
  */
 function giftBadge(piece: HTMLElement, focusable: boolean): HTMLElement {
   const badge = el('span', 'gift-badge', icon('brooch'));

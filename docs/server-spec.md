@@ -271,9 +271,9 @@ interface SeatView {
   Any other upgrade, a `null` web origin included, gets 403 and a `websocket-refused` line in the log (section 13.2). `security.ts` makes the decision, without Node, so it is tested on its own.
 - **Security headers** on every response, the same from `pnpm start`, the Docker image and behind Caddy (`security.ts`):
   - `Content-Security-Policy`: scripts, styles, fonts, media and everything else from the page's own web origin only (`'self'`), with no inline scripts or styles, so the client puts no `style` attributes in its HTML strings; images from `data:` URLs too, for a chevron in `style.css`, but not from `blob:` URLs, from which three.js would load images in a model, since the models hold none; connections to the page's own web origin, with the WebSocket's `ws:` and `wss:` URLs named as well, for older Safari, whose `'self'` doesn't cover them; no plugins (`object-src 'none'`), no framing by any page (`frame-ancestors 'none'`), and `<base>` and forms only to the page's own web origin.
-  - `X-Content-Type-Options: nosniff`, so each file is served with its own content type: `.webp`, `.mp3`, `.woff` and `.webmanifest` included.
+  - `X-Content-Type-Options: nosniff`, so each file is served with its own content type: `.webp`, `.mp3` and `.woff` included.
   - `Referrer-Policy: no-referrer`.
-  - `Permissions-Policy` turning off the camera, microphone, geolocation, payments, USB, serial, HID, MIDI, motion sensors and screen capture. Full screen and the clipboard, which the play page uses, keep their defaults.
+  - `Permissions-Policy` turning off the camera, microphone, geolocation, payments, USB, serial, HID, MIDI, motion sensors and screen capture. The clipboard, which the play page uses, and full screen keep their defaults.
   - `Cross-Origin-Opener-Policy: same-origin`.
 
   `Strict-Transport-Security` is Caddy's, since only Caddy serves HTTPS. The Vite dev server (`pnpm dev`) and `vite preview` send the same headers (`vite.config.ts`), but the dev server's policy allows inline styles, since it puts each CSS file in a `<style>` element.

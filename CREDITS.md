@@ -67,7 +67,7 @@ Made for the game by its own scripts or by hand, and covered by `LICENSE` as far
 | `packages/client/public/arenas/` (`.glb`) | The same way, from `packages/client/art/arenas/`. |
 | `packages/client/public/portraits/` (`.webp`) | Rendered from the 1★ models in headless Chromium through Playwright (Apache 2.0) by `packages/client/art/portraits/` (`pnpm portraits`). |
 | `packages/client/public/items/` (`.svg`) | Written as SVG by `packages/client/art/items/` from the designs picked there (`pnpm items`). |
-| `packages/client/public/icons/` and `manifest.webmanifest` | `icon.svg` was drawn for the game as SVG; the three PNGs are rasterized versions of it, made with a tool that isn't recorded. |
+| `packages/client/public/icons/` | `icon.svg` was drawn for the game as SVG; `icon-192.png` is a rasterized version of it, made with a tool that isn't recorded. |
 | The interface's icons | Inline SVG drawn for the game in `packages/client/src/icons.ts`. |
 | `packages/client/public/music/` | Scores of the project's own, rendered with the soundfont above (Music). |
 | Renders, screenshots and study pages under `packages/client/art/` and `docs/screenshots/` | The project's own renders and screenshots of its models, arenas and pages; they aren't shipped. `docs/screenshots/mobile-vs-tft/wire-tft.svg` is a schematic wireframe of another game's layout, drawn for the comparison in `docs/reports/`, with none of that game's art. |
