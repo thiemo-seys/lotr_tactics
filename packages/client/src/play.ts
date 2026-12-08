@@ -285,7 +285,7 @@ requestAnimationFrame(function frame(now) {
   sound.hearAbilities(abilityWatch.hear(flow.show.kind === 'fight' ? flow.show.playback : null, flow.fightEvents));
   sound.want(flow.show.kind);
   render(now);
-  // A Captain whose card shows, under the pointer or from a tap or long press, lights its file.
+  // A Captain whose card shows under the pointer lights its file.
   scene.markFileOf(tipShown());
   scene.render();
   updateTip();
