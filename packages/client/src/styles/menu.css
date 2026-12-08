@@ -1,0 +1,458 @@
+/* The play page's menu, the landing screen (docs/server-spec.md section 10, Menu): over the whole page
+   under the top bar, the key art of heroes before the Balrog on the right in the glow of its fire,
+   embers rising; on the left the title, the name, Play and the ways to play online; the new units on
+   the right, and the versions at the bottom. */
+
+#menu {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-panel);
+  overflow: hidden;
+  color: #efe6d4;
+  background:
+    radial-gradient(60% 70% at 66% 52%, rgba(255, 120, 40, 0.5), rgba(140, 40, 10, 0.22) 40%, transparent 70%),
+    linear-gradient(180deg, #0b1020 0%, #1a0f10 55%, #2a120a 78%, #0a0604 100%);
+}
+
+/* The menu's own title is the page's: the top bar's name stays out of its way. */
+body.play:has(#menu:not([hidden])) #round {
+  visibility: hidden;
+}
+
+.menu-scene {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.key-art {
+  position: absolute;
+  right: 2vw;
+  bottom: 4vh;
+  width: auto;
+  max-width: none;
+  height: min(80vh, 54vw);
+  filter: drop-shadow(0 0 40px rgba(255, 120, 40, 0.25));
+}
+
+/* The ground's dusk under the figures, and the dark the left column stands in. */
+.menu-scene::before,
+.menu-scene::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.menu-scene::before {
+  top: auto;
+  height: 30%;
+  background: linear-gradient(180deg, transparent, rgba(10, 5, 3, 0.9) 75%);
+}
+
+.menu-scene::after {
+  background:
+    linear-gradient(90deg, rgba(5, 6, 10, 0.96) 0%, rgba(5, 6, 10, 0.86) 32%, rgba(5, 6, 10, 0) 55%),
+    radial-gradient(120% 90% at 50% 50%, transparent 60%, rgba(0, 0, 0, 0.7) 100%);
+}
+
+/* Embers: two layers of sparks drifting up out of the fire, at different speeds. */
+.embers,
+.embers::after {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 3px;
+  height: 3px;
+  color: #ffb35c;
+  border-radius: 50%;
+  box-shadow:
+    48vw -6vh 2px 0, 53vw -14vh 1px 0, 58vw -3vh 2px 0, 61vw -20vh 1px 0, 64vw -9vh 2px 0,
+    67vw -25vh 1px 0, 70vw -5vh 2px 0, 73vw -17vh 1px 0, 76vw -11vh 2px 0, 79vw -22vh 1px 0,
+    82vw -7vh 2px 0, 86vw -15vh 1px 0, 90vw -4vh 2px 0, 94vw -19vh 1px 0;
+  animation: embers-rise 11s linear infinite;
+}
+
+.embers::after {
+  content: '';
+  box-shadow:
+    50vw -18vh 1px 0, 55vw -8vh 2px 0, 60vw -27vh 1px 0, 63vw -12vh 2px 0, 66vw -4vh 1px 0,
+    69vw -21vh 2px 0, 72vw -13vh 1px 0, 75vw -2vh 2px 0, 78vw -16vh 1px 0, 81vw -26vh 2px 0,
+    84vw -10vh 1px 0, 88vw -23vh 2px 0, 92vw -14vh 1px 0;
+  animation-duration: 16s;
+  animation-delay: -6s;
+}
+
+@keyframes embers-rise {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+
+  12% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(3vw, -70vh);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .embers {
+    display: none;
+  }
+}
+
+/* The left column: the title, the name, Play and online play. */
+.menu-main {
+  position: absolute;
+  top: 50%;
+  left: clamp(24px, 5vw, 80px);
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: min(440px, calc(100% - 48px));
+  transform: translateY(-46%);
+}
+
+#menu .title-block {
+  text-align: left;
+}
+
+#menu .title-block .eyebrow {
+  justify-content: flex-start;
+  font-size: 12px;
+  color: #e9a85a;
+  letter-spacing: 0.3em;
+}
+
+#menu .game-title {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+  font-size: 46px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.42em;
+  -webkit-text-fill-color: #efe0bb;
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.6));
+}
+
+/* The name's first words large in gold, its last word under them, spaced out. */
+#menu .game-title-main {
+  font-size: 104px;
+  font-weight: 900;
+  line-height: 0.86;
+  letter-spacing: 0.02em;
+  background: linear-gradient(180deg, #fffbe9 0%, #f3d27a 40%, #b07a24 72%, #6b4210 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.6)) drop-shadow(0 0 30px rgba(255, 170, 70, 0.35));
+}
+
+#menu .flourish {
+  justify-content: flex-start;
+  width: 380px;
+  max-width: 100%;
+}
+
+#menu .flourish i {
+  flex: 1;
+  width: auto;
+}
+
+#menu .message {
+  margin: 0;
+  padding: 8px 10px;
+  font-size: 12.5px;
+  color: #ffe2a8;
+  background: rgba(240, 163, 58, 0.1);
+  border: 1px solid rgba(240, 163, 58, 0.35);
+  border-radius: var(--radius-sm);
+}
+
+/* The name, as a player's card. */
+.player-card {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 6px 12px 6px 6px;
+  cursor: text;
+  background: rgba(10, 10, 14, 0.7);
+  border: 1px solid rgba(233, 200, 115, 0.35);
+  border-radius: 4px;
+}
+
+.player-card:focus-within {
+  border-color: #e9c873;
+}
+
+.player-seal {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: #1b1206;
+  background: linear-gradient(160deg, #e9c873, #7a5a1e);
+  border-radius: 3px;
+}
+
+.player-seal .icon {
+  width: 22px;
+  height: 22px;
+}
+
+.player-field {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.player-field .field-label {
+  font-size: 10px;
+  color: #a89978;
+  letter-spacing: 0.14em;
+}
+
+.player-name {
+  width: 100%;
+  padding: 0;
+  font: 600 16px/1.2 var(--font-body);
+  color: #fff4d8;
+  background: transparent;
+  border: 0;
+  outline: none;
+}
+
+.player-name::placeholder {
+  color: #8f8470;
+}
+
+/* Play: a gold banner, cut to a point. */
+.play-button {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  height: 88px;
+  padding: 0 40px 0 26px;
+  color: #1d1205;
+  text-align: left;
+  cursor: pointer;
+  background: linear-gradient(180deg, #ffe7a1 0%, #e7b54b 55%, #b07a24 100%);
+  border: 0;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.6);
+  clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 50%, calc(100% - 26px) 100%, 0 100%);
+  transition:
+    filter var(--normal) var(--ease),
+    transform var(--normal) var(--ease);
+}
+
+.play-button:hover {
+  filter: brightness(1.1);
+  transform: translateX(4px);
+}
+
+.play-button:active {
+  filter: brightness(0.95);
+}
+
+.play-button:focus-visible {
+  outline: 2px solid #fff4d8;
+  outline-offset: 3px;
+}
+
+.play-button .icon {
+  width: 34px;
+  height: 34px;
+}
+
+.play-text {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.play-label {
+  font: 900 28px/1 var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.play-sub {
+  font: 600 13px/1 var(--font-body);
+  letter-spacing: 0.04em;
+  opacity: 0.8;
+}
+
+/* Online play: Create lobby, and the code with Join. */
+#menu .online {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.online-title {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin: 0;
+  font: 600 11px/1 var(--font-body);
+  color: #a89978;
+  text-transform: uppercase;
+  letter-spacing: 0.28em;
+}
+
+.online-title::after {
+  flex: 1;
+  height: 1px;
+  content: '';
+  background: rgba(233, 200, 115, 0.25);
+}
+
+.online-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.menu-button {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  justify-content: center;
+  height: 50px;
+  padding: 0 14px;
+  font: 700 14px/1 var(--font-display);
+  color: #f3e5c1;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  cursor: pointer;
+  background: rgba(14, 14, 20, 0.75);
+  border: 1px solid rgba(233, 200, 115, 0.45);
+  border-radius: 3px;
+  transition:
+    background var(--fast) var(--ease),
+    border-color var(--fast) var(--ease);
+}
+
+.menu-button:hover,
+.menu-button:active {
+  background: rgba(233, 200, 115, 0.14);
+  border-color: #e9c873;
+}
+
+.menu-button .icon {
+  width: 17px;
+  height: 17px;
+}
+
+#menu .join {
+  display: flex;
+  height: 50px;
+  overflow: hidden;
+  background: rgba(14, 14, 20, 0.75);
+  border: 1px solid rgba(233, 200, 115, 0.45);
+  border-radius: 3px;
+}
+
+#menu .join:focus-within {
+  border-color: #e9c873;
+}
+
+.code-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0 12px;
+  font: 700 15px/1 var(--font-body);
+  color: #fff4d8;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.24em;
+  background: transparent;
+  border: 0;
+  outline: none;
+}
+
+.code-input::placeholder {
+  color: #8f8470;
+}
+
+#menu .join-button {
+  height: 100%;
+  background: rgba(233, 200, 115, 0.1);
+  border: 0;
+  border-left: 1px solid rgba(233, 200, 115, 0.35);
+  border-radius: 0;
+}
+
+/* The versions and About, along the bottom. */
+#menu .version {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 40px;
+  padding: 0 clamp(24px, 5vw, 80px);
+  margin: 0;
+  font: 500 11px/1 var(--font-body);
+  color: #8f8470;
+  letter-spacing: 0.06em;
+  white-space: pre;
+  background: rgba(5, 5, 7, 0.6);
+  border-top: 1px solid rgba(233, 200, 115, 0.12);
+}
+
+/* After the version, the way to the About panel: as quiet as the line it is on. */
+#menu .version-link {
+  position: relative;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  text-decoration: underline;
+  text-decoration-color: rgba(170, 178, 191, 0.45);
+  text-underline-offset: 2px;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+#menu .version-link:hover {
+  color: var(--gold-bright);
+  text-decoration-color: currentColor;
+}
+
+@media (max-height: 760px) {
+  .menu-main {
+    gap: 18px;
+  }
+
+  #menu .game-title-main {
+    font-size: 84px;
+  }
+
+  #menu .game-title {
+    font-size: 38px;
+  }
+
+  .play-button {
+    height: 76px;
+  }
+}
+
+/* About stands in the menu's place, so the menu's sky stays behind it. */
+body.play:has(#about:not([hidden])) #backdrop {
+  background:
+    radial-gradient(60% 70% at 66% 52%, rgba(255, 120, 40, 0.3), transparent 70%),
+    linear-gradient(180deg, #0b1020 0%, #1a0f10 55%, #2a120a 78%, #0a0604 100%);
+  backdrop-filter: none;
+}

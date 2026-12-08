@@ -301,12 +301,14 @@ interface SeatView {
 
 The play page (`game-spec.md` section 12) talks to a `Connection`. The connection sends `ClientMessage`s and delivers `ServerMessage`s, from a WebSocket to the game server, which runs every game. The page shows only what the messages tell it. `session.ts` is replaced by the connections.
 
-- **Menu**, shown when `play.html` opens without a hash, over the board dimmed and blurred, under the game's title. The board is empty behind it and behind the lobby screen, since leaving a game clears it, so nothing there moves or is drawn. The menu has:
-  - a name field, remembered in local storage;
-  - Play against bots, the main button;
-  - Create lobby;
-  - Join, with a code field;
-  - the game's version and the protocol version at the bottom, such as `v0.1.0 · protocol 1`: the `version` in the root `package.json`, set by hand when a version is released (`CHANGELOG.md`), and `PROTOCOL_VERSION` (section 8), both built into the client, then an About link (`game-spec.md` section 12, About).
+- **Menu**, shown when `play.html` opens without a hash: the landing screen, over the whole page under the top bar, whose sound and menu buttons stay on it, with the top bar's game name left out, since the menu has its own. Behind it the board is empty, as it is behind the lobby screen, dimmed and blurred, since leaving a game clears it, so nothing there moves or is drawn. The menu has:
+  - the **key art** on the right: heroes of the Fellowship at 3★ standing before the Balrog, Gandalf, Aragorn, Legolas, Gimli, Frodo and Éowyn, rendered from the game's own models with their livery by `pnpm key-art` (`packages/client/art/key-art/`) into `public/key-art/menu.webp`, against a dusk sky glowing with the Balrog's fire, and embers rising from it, left out for a person who asks the browser for reduced motion;
+  - on the left, the tagline and the game's title, its last word set under the others ("LOTR" in large gold, "Tactics" under it), from `brand.json`; then:
+    - a name field, as a player's card, remembered in local storage;
+    - Play, the main button, a gold banner saying it is against bots;
+    - under "Play online", Create lobby, and Join with a code field;
+  - the **new units**, under the top bar on the right: the units the version being played adds, at most 3, in the order `CHANGELOG.md` lists them (`NEW_UNITS` in `packages/client/src/news.ts`), each its portrait framed in its cost's colour, its name, its origin and classes, and its cost; left out when the version adds none, and in a window narrower than 1100 or lower than 680 pixels;
+  - the game's version and the protocol version along the bottom, such as `v0.1.0 · protocol 1`: the `version` in the root `package.json`, set by hand when a version is released (`CHANGELOG.md`), and `PROTOCOL_VERSION` (section 8), both built into the client, then an About link (`game-spec.md` section 12, About).
 - **Links:**
   - `play.html#bots` starts a game against bots straight away, as Play against bots does. The link stays in the URL until the server has given the person their seat, so a reload behind the loading screen starts the same game again; then it comes off, so that a reload rejoins the game instead of starting another. `play.html#bots&seed=7` asks for seed 7, on a server that takes chosen seeds (section 9); a seed that can't be one, such as `-1` or `7x`, is left out. `play.html#bots&round=3-2&gold=50` asks for a test start there too (section 5.4, `game-spec.md` section 12, Test starts).
   - `play.html#lobby=CODE` opens the menu with the code filled in.

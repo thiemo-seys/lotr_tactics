@@ -1,0 +1,133 @@
+/* The menu's new units (docs/server-spec.md section 10, Menu), under the top bar on the right; left
+   out where the window is too small for them beside the title and the figures. */
+
+.new-units {
+  position: absolute;
+  top: 88px;
+  right: clamp(24px, 3.4vw, 48px);
+  width: 310px;
+  padding: 16px 16px 14px;
+  background: linear-gradient(180deg, rgba(14, 12, 14, 0.9), rgba(8, 7, 9, 0.95));
+  border: 1px solid rgba(233, 200, 115, 0.3);
+  border-top: 2px solid #e9c873;
+  border-radius: 3px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+}
+
+.new-units h2 {
+  margin: 0 0 12px;
+  font: 700 16px/1 var(--font-display);
+  color: #f3e5c1;
+  letter-spacing: 0.08em;
+}
+
+.new-units ol {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.new-unit {
+  --cost: var(--cost-1);
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 6px;
+  background: #14110f;
+  border: 1px solid rgba(233, 200, 115, 0.14);
+  border-radius: 3px;
+}
+
+.new-unit.cost-2 {
+  --cost: var(--cost-2);
+}
+
+.new-unit.cost-3 {
+  --cost: var(--cost-3);
+}
+
+.new-unit.cost-4 {
+  --cost: var(--cost-4);
+}
+
+.new-unit.cost-5 {
+  --cost: var(--cost-5);
+}
+
+.new-unit-face {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  overflow: hidden;
+  color: var(--cost);
+  background: radial-gradient(80% 80% at 50% 30%, color-mix(in srgb, var(--cost) 35%, #0d0b0a), #0d0b0a);
+  border: 2px solid var(--cost);
+  border-radius: 2px;
+}
+
+.new-unit-face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.new-unit-face .icon {
+  width: 28px;
+  height: 28px;
+}
+
+.new-unit-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.new-unit-name {
+  font: 700 14px/1.1 var(--font-display);
+  color: #fff1cf;
+}
+
+.new-unit-traits {
+  font-size: 11px;
+  line-height: 1.3;
+  color: #b3a588;
+}
+
+.new-unit-cost {
+  display: flex;
+  flex: none;
+  gap: 4px;
+  align-items: center;
+  padding: 4px 7px;
+  font: 700 12px/1 var(--font-body);
+  color: #f6e3a8;
+  border: 1px solid var(--cost);
+  border-radius: 2px;
+}
+
+.new-unit-cost .icon {
+  width: 13px;
+  height: 13px;
+  color: var(--gold-bright);
+}
+
+.new-unit-cost .hidden-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (max-width: 1100px), (max-height: 680px) {
+  #menu .new-units {
+    display: none;
+  }
+}

@@ -10,6 +10,8 @@
 @import './styles/mana.css';
 @import './styles/pits.css';
 @import './styles/viewer-bar.css';
+@import './styles/menu.css';
+@import './styles/menu-news.css';
 
 /* ---------------------------------------------------------------- Tokens */
 
@@ -3700,18 +3702,6 @@ body.play #banner.draw {
   backdrop-filter: blur(7px) saturate(0.8);
 }
 
-#menu {
-  top: 50%;
-  left: 50%;
-  z-index: var(--z-overlay);
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  width: min(420px, calc(100% - 32px));
-  padding: 30px 30px 28px;
-  transform: translate(-50%, -50%);
-}
-
 .title-block {
   text-align: center;
 }
@@ -3756,47 +3746,6 @@ body.play #banner.draw {
   height: 20px;
 }
 
-#menu .message {
-  margin: 0;
-  padding: 8px 10px;
-  font-size: 12.5px;
-  color: #ffe2a8;
-  background: rgba(240, 163, 58, 0.1);
-  border: 1px solid rgba(240, 163, 58, 0.35);
-  border-radius: var(--radius-sm);
-}
-
-#menu .input {
-  width: 100%;
-}
-
-#menu .version {
-  margin: -4px 0 -10px;
-  font: 500 11px/1 var(--font-body);
-  color: var(--text-muted);
-  text-align: center;
-  letter-spacing: 0.04em;
-}
-
-/* After the version, the way to the About panel: as quiet as the line it is on. */
-#menu .version-link {
-  padding: 0;
-  font: inherit;
-  color: inherit;
-  letter-spacing: inherit;
-  text-decoration: underline;
-  text-decoration-color: rgba(170, 178, 191, 0.45);
-  text-underline-offset: 2px;
-  cursor: pointer;
-  background: none;
-  border: 0;
-}
-
-#menu .version-link:hover {
-  color: var(--gold-bright);
-  text-decoration-color: currentColor;
-}
-
 /* In place of the menu: that the game is an unofficial fan project, and its source, licence and credits. */
 #about {
   top: 50%;
@@ -3830,44 +3779,6 @@ body.play #banner.draw {
   min-height: 28px;
   font-size: 13px;
   font-weight: 600;
-}
-
-.divider {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  font: 600 11px/1 var(--font-body);
-  color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-}
-
-.divider::before,
-.divider::after {
-  flex: 1;
-  height: 1px;
-  content: '';
-  background: var(--border-strong);
-}
-
-.online {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-
-.join {
-  display: flex;
-  gap: 6px;
-}
-
-.code-input {
-  flex: 1;
-  min-width: 0;
-  font-weight: 700;
-  text-align: center;
-  text-transform: uppercase;
-  letter-spacing: 0.2em;
 }
 
 #lobby {

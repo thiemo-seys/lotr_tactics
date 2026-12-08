@@ -30,7 +30,7 @@ What changes in the game for the people who play it: new content, changed rules 
 
 - The version is the `version` in the root `package.json`, which the play page's menu shows.
 - While the game is at 0.x, a release that adds or changes content or rules raises the minor version (0.2.0 to 0.3.0); one with only fixes raises the patch (0.2.0 to 0.2.1).
-- The unreleased version's heading says `(unreleased)`. To release it, replace that with the release date, as `(2027-01-15)`, set the root `package.json` to its number in the same commit, and open the next version above it.
+- The unreleased version's heading says `(unreleased)`. To release it, replace that with the release date, as `(2027-01-15)`, set the root `package.json` to its number in the same commit, and open the next version above it. Opening it, set the menu's new units, `NEW_UNITS` in `packages/client/src/news.ts`, to the units it adds, empty until it adds some: `test/news.test.ts` checks they are among its **New** units.
 
 ---
 
@@ -89,6 +89,8 @@ What changes in the game for the people who play it: new content, changed rules 
 
 ### Interface
 
+- **Changed** The menu is a landing screen: the title large on the left, your name as a player's card, Play as a gold banner, then Create lobby and Join under "Play online", with key art on the right and the versions along the bottom.
+- **New** The menu shows the version's new units, each its portrait, cost and traits; not in small windows.
 - **New** The menu shows the protocol version beside the game's version, as `v0.1.0 · protocol 1`.
 - **New** Copy fight link, in the top bar's menu while your fight plays and in its results, copies a link that plays the fight again in the fight viewer, for a bug report.
 - **New** The fight viewer plays a fight from a link, with a note saying it came from a game, from another version's game, which may play out differently, or that the link is broken and why.
@@ -117,6 +119,7 @@ What changes in the game for the people who play it: new content, changed rules 
 
 ### Art and animation
 
+- **New** Key art on the menu: Gandalf, Aragorn, Legolas, Gimli, Frodo and Éowyn at 3★ before the Balrog, rendered from their models, with embers rising.
 - **New** Fights show the new control effects: knocked-back units slide away, Sam and his ally trade places, a thrown unit flies with Treebeard's lob, an execute slashes across the unit it finishes, a silenced unit's mana bar greys, and a unit's card names its silence and its taunter.
 - **Changed** The far side's red on the edges of telegraphs and aim lines, and on the mark over the Nazgûl's prey, is the same red as its health bars.
 - **New** Models for Gríma, Shagrat, the Mouth of Sauron and the Olog-hai at every star level, with idles and victories of their own, and their portraits on shop cards.
