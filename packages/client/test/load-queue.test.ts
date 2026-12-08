@@ -48,13 +48,16 @@ describe('the load queue', () => {
     const { queue, started, add, end } = recorded(1);
     add('running', OPENING);
     add('a', 2);
+    add('c', 3);
     add('b', 4);
     add('b', URGENT);
+    // Were `a` moved down to 5, it would start after `c`.
     add('a', 5);
-    expect(queue.queued).toBe(2);
+    expect(queue.queued).toBe(3);
     await end('running');
     await end('b');
-    expect(started).toEqual(['running', 'b', 'a']);
+    await end('a');
+    expect(started).toEqual(['running', 'b', 'a', 'c']);
   });
 
   it("starts nothing behind the opening's loads while one of them, or a more urgent one, is running", async () => {
