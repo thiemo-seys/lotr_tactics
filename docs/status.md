@@ -126,6 +126,8 @@ Gimli was the pilot for the rigs, and workflow 2 of `animation-plan.md` rigged t
 |---|---|---|---|
 | Six arenas, picked in the settings: the ruins, Osgiliath, Edoras, Moria, Lothlórien and Mordor (the default, high-poly) | built | `viewer-spec.md` 3, Arena | one script each in `art/arenas/`, sharing `art/arena.py`; `arena.ts`, `ui/arena-choice.ts`, `post.ts` (blur, grade, vignette); numbers in `look.ts` |
 
+Ambient motion for the arenas, starting with Mordor, is being chosen in `art/motes-study/`: five layers (embers, falling ash, breathing lava, smoke and ash gusts) to mix on a page; none is in the game yet.
+
 The five arenas after the ruins were chosen in `art/arena-study/`. Mordor comes from a study of the Mordor arena, five designs from about 84,000 to 1.85 million triangles compared in the viewer (`art/mordor-study/`): its design 2, refined as 2b, was picked in playtesting over the first, low-poly Mordor and design 2 as it was, which left the game.
 
 ---
