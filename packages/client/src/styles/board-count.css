@@ -3,7 +3,8 @@
    planning the count turns to red wax, pulses and says how many, such as "+1 free", so the words
    carry it as well as the colour. */
 
-.player-bar .stat.level {
+/* More specific than style.css's level rule, which this file's import comes before. */
+.player-bar .hud-tile.stat.level {
   padding-right: 6px;
 }
 
