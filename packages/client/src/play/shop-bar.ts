@@ -4,7 +4,7 @@
 // can be sold is dragged, the bar is framed in gold and offers the sale with its price; dropping the
 // unit on the bar sells it. Buying with the bench full says so over the bench.
 
-import { SHOP, UNITS, XP, completesMerge, ownedUnits, type ActionResult, type PlayerView, type Star, type UnitId } from '@lotr-tactics/sim';
+import { SHOP, TRAITS, UNITS, XP, completesMerge, ownedUnits, type ActionResult, type PlayerView, type Star, type UnitId } from '@lotr-tactics/sim';
 import type { PlayFlow } from '../flow.js';
 import { shopOddsView } from '../hud.js';
 import { TRAIT_ICONS } from '../icons.js';
@@ -12,7 +12,7 @@ import { actionTip, shopperOf, unitTip, type Shopper } from '../tips.js';
 import { cardReason, shopBuy, shopMark, syllableBreaks, type SaleOffer, type ShopBuy } from '../shop.js';
 import { portraitUrl } from '../portraits.js';
 import { trayContents, type TrayItem } from '../tray.js';
-import { goldCost, itemChip, ringChip, tongsChip, traitTag } from '../ui/chips.js';
+import { goldCost, itemChip, ringChip, tongsChip, traitBadge } from '../ui/chips.js';
 import { el, icon, rebuild, setEnabled, setText, starBadge, toggle } from '../ui/dom.js';
 import { dismissTip, setTip } from '../ui/tooltip.js';
 
@@ -166,9 +166,10 @@ export class ShopBar {
 }
 
 /**
- * A shop card: the unit's portrait on a burst of its cost colour, framed in that colour,
- * with its cost on a gem, its name, its traits on a stitched strip below and the copies owned. If it
- * can't be bought, the reason takes the strip's place, unless only the bench is full: that card looks
+ * A shop card: the unit's portrait on a burst of its cost colour, framed in that colour, with its cost
+ * on a gem, the copies owned, and on a stitched strip below its name and its traits as badges in their
+ * own colours, icons only, which its tooltip names. If it can't be bought, the reason takes the strip's
+ * place and the name goes over the portrait's foot, unless only the bench is full: that card looks
  * as usual, and a click says so over the bench. A unit the person already has on the bench or the
  * board gets a gold border, which glows when buying it would make a 2★ from two 1★ copies.
  */
@@ -187,21 +188,22 @@ function unitCard(
   const mark = shopMark(owned, merges);
   const portrait = portraitUrl(id);
   const traits = [def.origin, ...def.classes];
-  // Three traits take two rows on a card too narrow for them in one (style.css).
-  const many = buy.ok && traits.length > 2;
+  // Too long for the narrowest card, the name breaks between syllables.
+  const name = el('span', 'name', syllableBreaks(def.name));
   const card = el(
     'button',
-    `unit-card cost-${def.cost}${mark === 'none' ? '' : ' has-copy'}${mark === 'completes' ? ' completes-star' : ''}${many ? ' many-traits' : ''}`,
+    `unit-card cost-${def.cost}${mark === 'none' ? '' : ' has-copy'}${mark === 'completes' ? ' completes-star' : ''}`,
     // Without a portrait, the unit's origin stands in.
     el('span', 'portrait', portrait === null ? icon(TRAIT_ICONS[def.origin], 'emblem') : portraitImage(portrait)),
     el('span', 'gem', String(def.cost)),
     owned.length === 0 ? null : ownedBadge(owned),
-    // Too long for the narrowest card, the name breaks between syllables.
-    el('span', 'name', syllableBreaks(def.name)),
-    buy.ok ? el('span', 'card-foot', ...traits.map(traitTag)) : el('span', 'why', el('span', '', cardReason(buy.reason))),
+    ...(buy.ok
+      ? [el('span', 'card-foot', name, el('span', 'badges', ...traits.map((trait) => traitBadge(trait, true))))]
+      : [name, el('span', 'why', el('span', '', cardReason(buy.reason)))]),
   );
+  const traitNames = traits.map((trait) => TRAITS[trait].name).join(', ');
   const ownedText = owned.length === 0 ? '' : `, you have ${owned.length}${mark === 'completes' ? ', buying it makes a 2★' : ''}`;
-  card.setAttribute('aria-label', `${def.name}, ${def.cost} gold${ownedText}${buy.ok ? '' : `: ${buy.reason}`}`);
+  card.setAttribute('aria-label', `${def.name}, ${def.cost} gold, ${traitNames}${ownedText}${buy.ok ? '' : `: ${buy.reason}`}`);
   setEnabled(card, buy.ok);
   // Asked for when shown, so its trait counts follow the board.
   setTip(card, () => unitTip(id, buy.ok ? undefined : { text: buy.reason, reason: true }, shopper()));

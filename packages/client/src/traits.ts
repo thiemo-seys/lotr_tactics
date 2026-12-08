@@ -154,8 +154,9 @@ function capital(text: string): string {
 
 /**
  * Each trait's own colour, which its badge, its tracker row, its tooltip and the unit cards' trait
- * tags wear while it is active, whatever level it has reached (docs/game-spec.md section 12, Trait
- * tracker). Each is light enough for dark ink on it, and no two are alike.
+ * tags wear while it is active, whatever level it has reached, and the shop cards' badges always
+ * (docs/game-spec.md section 12, Trait tracker and Shop bar). Each is light enough for dark ink on it,
+ * and no two are alike.
  */
 export const TRAIT_COLOURS: Readonly<Record<TraitId, string>> = {
   hobbit: '#ea9a52',

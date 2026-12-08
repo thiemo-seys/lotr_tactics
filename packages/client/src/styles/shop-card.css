@@ -1,0 +1,81 @@
+/*
+ * A shop card's strip: the unit's name, and its traits as hexagon badges in their own colours, icons
+ * only, as the trait tracker draws an active trait; the card's tooltip names them (docs/game-spec.md
+ * section 12, Shop bar). A narrower card has smaller letters and badges, and a name too long for it
+ * breaks between its syllables onto a second line.
+ */
+.unit-card .card-foot {
+  gap: 6px;
+  justify-content: space-between;
+  padding: 0 7px 0 10px;
+}
+
+.unit-card .card-foot .name {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  font: 700 15px/1.05 var(--font-display);
+  color: var(--parchment-light);
+  letter-spacing: 0.02em;
+  hyphens: manual;
+  overflow-wrap: normal;
+  -webkit-box-orient: vertical;
+}
+
+.unit-card .card-foot .badges {
+  display: flex;
+  flex: none;
+  gap: 2px;
+}
+
+.unit-card .card-foot .trait-badge {
+  width: 22px;
+  height: 25px;
+}
+
+.unit-card .card-foot .trait-badge .icon {
+  width: 14px;
+  height: 14px;
+}
+
+@container (max-width: 170px) {
+  .unit-card .card-foot {
+    gap: 4px;
+    padding: 0 5px 0 8px;
+  }
+
+  .unit-card .card-foot .name {
+    font-size: 12.5px;
+  }
+
+  .unit-card .card-foot .trait-badge {
+    width: 19px;
+    height: 22px;
+  }
+
+  .unit-card .card-foot .trait-badge .icon {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+@container (max-width: 140px) {
+  .unit-card .card-foot .name {
+    font-size: 11px;
+  }
+
+  .unit-card .card-foot .badges {
+    gap: 1px;
+  }
+
+  .unit-card .card-foot .trait-badge {
+    width: 17px;
+    height: 20px;
+  }
+
+  .unit-card .card-foot .trait-badge .icon {
+    width: 11px;
+    height: 11px;
+  }
+}
