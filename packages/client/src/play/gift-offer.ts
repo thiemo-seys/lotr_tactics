@@ -24,7 +24,11 @@ export class GiftOffer {
   /** The offer the person hid, as its ids joined, while it is still the offer. */
   private hiddenOffer: string | null = null;
 
-  constructor(private readonly flow: PlayFlow) {
+  /** `loading`: whether the loading screen covers the page, when the offer's keys do nothing. */
+  constructor(
+    private readonly flow: PlayFlow,
+    loading: () => boolean,
+  ) {
     element('hide-gifts').addEventListener('click', () => {
       this.hiddenOffer = JSON.stringify(flow.me().giftOffer);
     });
@@ -37,7 +41,7 @@ export class GiftOffer {
       return actionTip('Reroll the Gifts', 'Three new Gifts of the same tier, once per offer.', check.ok ? null : check.reason);
     });
     window.addEventListener('keydown', (event) => {
-      if (this.panel.hidden || event.repeat || event.ctrlKey || event.metaKey || event.altKey || event.target instanceof HTMLInputElement) return;
+      if (this.panel.hidden || loading() || event.repeat || event.ctrlKey || event.metaKey || event.altKey || event.target instanceof HTMLInputElement) return;
       const option = ['1', '2', '3'].indexOf(event.key);
       if (option < 0 || option >= (flow.me().giftOffer?.length ?? 0)) return;
       event.preventDefault();

@@ -155,7 +155,7 @@ hoverUnits(view, scene, (pick) => {
   return ownedUnitTip(owned.unit, ring?.bearer === owned.unit.id ? ring.corruption : null, owner, owned.place, held.state === 'held' ? held.corruption : 0);
 });
 
-const gifts = new GiftOffer(flow);
+const gifts = new GiftOffer(flow, () => loading);
 
 // Menu and lobby
 
