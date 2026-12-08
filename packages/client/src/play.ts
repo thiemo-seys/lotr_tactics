@@ -5,6 +5,7 @@
 import { ownedUnits } from '@lotr-tactics/sim';
 import { LOBBY, PROTOCOL_VERSION, type ServerMessage, type TestStart } from '@lotr-tactics/server';
 import { PAGE_VERSIONS, SocketConnection, againstBots, linkSeed, linkTestStart, savedSeat, socketUrl, takeUpdated, type Connection } from './connection.js';
+import { LastBoards } from './end.js';
 import { fightHash, fightLink } from './fight-link.js';
 import { PlayFlow, outcomeText } from './flow.js';
 import { AbilityWatch } from './ability-watch.js';
@@ -133,6 +134,8 @@ const shop = new ShopBar(
 );
 const drag = new DragAndDrop(flow, scene, view, shop, element('drag-hint'));
 const rewards = new RewardFlights(scene);
+// Each player's last board, for the end of the game: a player's units leave with them.
+const boards = new LastBoards();
 // Hovering a unit shows its stats and ability: in a fight as it is now, and in planning with its items.
 hoverUnits(view, scene, (pick) => {
   const step = flow.show;
@@ -350,6 +353,7 @@ function backToMenu(message: string): void {
 
 function receive(message: ServerMessage): void {
   flow.receive(message, performance.now());
+  boards.see(flow.lobby?.code ?? null, flow.state?.players ?? null);
 }
 
 /**
@@ -464,13 +468,7 @@ function render(now: number): void {
   } else if (step.kind === 'results' || step.kind === 'waiting') {
     renderResults(result, flow, step.round, step.kind === 'waiting');
   } else if (step.kind === 'over') {
-    renderOver(result, flow, flow.alone, {
-      newGame: () => {
-        leave();
-        playBots();
-      },
-      menu: leave,
-    });
+    renderOver(result, flow, flow.alone, boards, { newGame: () => { leave(); playBots(); }, menu: leave });
   }
   show(banner, bannerShown);
   // The board on screen, or the person's side while their fight plays.
