@@ -67,7 +67,7 @@ jobs:
           if [ "$outside" != 0 ] || [ "$length" != inside ]; then
             echo "::warning::$outside names outside their bands, game length $length; see the job summary"
           fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: balance-${{ github.run_number }}
           path: balance/
