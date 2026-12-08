@@ -138,6 +138,38 @@ export function firelightClearance(look: LavaLook): number {
   return look.firelightReach + 0.5;
 }
 
+/** How far apart the firelight's points are. */
+const FIRELIGHT_APART = 7;
+
+/** A point in the scene. */
+export interface Point {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+}
+
+/** Points from `points`, in order, each further than `apart` from those taken before it, at most `count`. */
+export function spread<P extends Point>(points: readonly P[], apart: number, count: number): P[] {
+  const out: P[] = [];
+  for (const p of points) {
+    if (out.length >= count) break;
+    if (out.every((q) => (q.x - p.x) ** 2 + (q.y - p.y) ** 2 + (q.z - p.z) ** 2 > apart * apart)) out.push(p);
+  }
+  return out;
+}
+
+/**
+ * The points on the fire, of `fire`, that its firelight comes from: only those further from the
+ * board (`area`) than its clearance, so it never lights a unit, spread out, as many as `look` asks.
+ */
+export function firelightFrom<P extends Point>(fire: readonly P[], area: readonly [number, number, number, number], look: LavaLook): P[] {
+  return spread(
+    fire.filter((p) => fromBoard(area, p.x, p.z) > firelightClearance(look)),
+    FIRELIGHT_APART,
+    look.firelightPoints,
+  );
+}
+
 /** A seeded generator, so each arena's ambience is the same every time it loads. */
 export function seeded(seed: number): () => number {
   let a = seed >>> 0;
