@@ -145,4 +145,5 @@ The five arenas after the ruins were chosen in `art/arena-study/`. Mordor comes 
 - **Smoothness on a real GPU:** full boards have only been checked with software WebGL (`animation-plan.md`, Later).
 - **Phone and tablet apps:** the game on Android and iPhone, as apps of their own (`design.md` 13).
 - **The rest of `animation-plan.md`, Later:** an `attack` cut short by a `cast` a tick or two after it, cross-fades that take a Large model out of its clip's room, reactions to hits, a second attack and channelled casts.
+- **Music as a fight is won or lost:** the stings in `sound.ts` play today; five candidates to replace them are in a study waiting for a pick (`art/music-study/`).
 - **`design.md` 12, Still to define:** PvE enemies' stats and loot tables, and whether Riders stay mounted; leap speed and chained interrupts are chosen for now, to look at again.
