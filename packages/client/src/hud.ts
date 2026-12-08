@@ -55,8 +55,8 @@ export interface HudStats {
     readonly fielded: number;
     /** The level's limit. */
     readonly max: number;
-    /** The board has room and the bench has a unit that could fill it. */
-    readonly room: boolean;
+    /** How many more units the board can take, in planning; 0 while the person's side fights. */
+    readonly free: number;
   };
   /** The names of the units waiting for a bench slot, oldest first. */
   readonly waiting: readonly string[];
@@ -77,7 +77,7 @@ export function hudStats(p: PlayerView, fighting: readonly (TraitHolder | null)[
     level: p.level,
     xp: p.level < XP.buyFromLevel || need === null ? null : { have: p.xp, need },
     topLevel: p.level >= PLAYER.maxLevel,
-    board: { fielded, max: p.level, room: fighting === null && fielded < p.level && p.bench.some((u) => u !== null) },
+    board: { fielded, max: p.level, free: fighting === null ? Math.max(0, p.level - fielded) : 0 },
     waiting: p.waiting.map((id) => UNITS[id].name),
     streak: streakOf(p.streak),
   };

@@ -1,0 +1,75 @@
+/* The board count, in the level's tile by the shop: the level sets how many units the board takes,
+   so the two read together (docs/game-spec.md section 12, HUD). While the board has room for more units in
+   planning the count turns to red wax, pulses and says how many, such as "+1 free", so the words
+   carry it as well as the colour. */
+
+.player-bar .stat.level {
+  padding-right: 6px;
+}
+
+.player-bar .level-divider {
+  align-self: stretch;
+  width: 1px;
+  margin: 9px 0 9px 3px;
+  background: rgba(240, 200, 140, 0.3);
+}
+
+.player-bar .board-count {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  height: 32px;
+  padding: 0 11px 0 9px;
+  font: 700 20px/1 var(--font-display);
+  color: var(--parchment-light);
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(240, 200, 140, 0.25);
+  border-radius: 7px;
+}
+
+.player-bar .board-count .icon {
+  width: 19px;
+  height: 19px;
+  color: #8db6e8;
+}
+
+.player-bar .board-count .free {
+  font: 700 11px/1 var(--font-display);
+  color: #ffe0d8;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.player-bar .board-count.has-free {
+  color: #fff1e8;
+  background: linear-gradient(180deg, #b3332e, #64181a);
+  border-color: var(--leather-edge);
+  animation: board-free 1.6s var(--ease) infinite;
+}
+
+.player-bar .board-count.has-free .icon {
+  color: #ffd2c8;
+}
+
+@keyframes board-free {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(236, 106, 103, 0);
+  }
+
+  50% {
+    box-shadow: 0 0 0 4px rgba(236, 106, 103, 0.35);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .player-bar .board-count.has-free {
+    animation: none;
+  }
+}
+
+/* The level's Gift badge goes on the seal's corner, clear of the count at the tile's end. */
+.player-bar .stat.level > .gift-badge {
+  right: auto;
+  left: -7px;
+}

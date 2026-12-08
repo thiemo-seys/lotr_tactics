@@ -1,6 +1,6 @@
-// The play page's HUD (docs/game-spec.md section 12): at the top, HP, the board count, the streak
-// and the One Ring's status, with the stage tracker in the middle, the stage's rounds as icons by
-// type; at the bottom, by the shop, the level with its XP, gold and a timer that drains and turns
+// The play page's HUD (docs/game-spec.md section 12): at the top, HP, the streak and the One Ring's
+// status, with the stage tracker in the middle, the stage's rounds as icons by type; at the bottom,
+// by the shop, the level with its XP and the board count, gold and a timer that drains and turns
 // urgent. While the person's fight plays, the stats are as they were in its round's planning
 // (PlayFlow.shownView), and the tracker shows its round's result only once its results do.
 
@@ -38,6 +38,8 @@ export class HudBar {
   private readonly value = (name: string) => this.pill(name).querySelector('.value') as HTMLElement;
   private readonly xpText = this.pill('level').querySelector('.xp-text') as HTMLElement;
   private readonly xpBar = this.pill('level').querySelector('.xp-bar i') as HTMLElement;
+  /** The board count's "+1 free", shown while the board has room in planning. */
+  private readonly boardFree = this.pill('board').querySelector('.free') as HTMLElement;
   private readonly ring = this.pill('ring-status');
   private readonly mountDoom = element('mount-doom');
   /** The drain bar's width in steps of half a percent, to write it only when it moves. */
@@ -165,7 +167,10 @@ export class HudBar {
       if (this.xpBar.style.width !== width) this.xpBar.style.width = width;
     }
     setText(this.value('board'), `${s.board.fielded}/${s.board.max}`);
-    toggle(this.pill('board'), 'attention', s.board.room && flow.show.kind === 'planning');
+    const free = flow.show.kind === 'planning' ? s.board.free : 0;
+    toggle(this.pill('board'), 'has-free', free > 0);
+    show(this.boardFree, free > 0);
+    if (free > 0) setText(this.boardFree, `+${free} free`);
     show(this.pill('waiting'), s.waiting.length > 0);
     setText(this.value('waiting'), `${s.waiting.length}`);
     const streak = this.pill('streak');
