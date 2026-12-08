@@ -3,7 +3,7 @@
 // board they ended the game with, and the buttons. What it shows is worked out in end.ts.
 
 import { TRAITS, UNITS, type OwnedUnit } from '@lotr-tactics/sim';
-import { endPlayers, podiumOrder, type EndPlayer, type EndTrait, type LastBoards } from '../end.js';
+import { endPlayers, podiumOrder, podiumStep, type EndPlayer, type EndTrait, type LastBoards } from '../end.js';
 import { ordinal, type PlayFlow } from '../flow.js';
 import { plural } from '../hud.js';
 import { TRAIT_ICONS } from '../icons.js';
@@ -54,7 +54,7 @@ function standingsView(players: readonly EndPlayer[], placement: number, finishe
     ),
     // The big place says it all, apart from a win.
     placement === 1 ? el('h2', 'over-title', 'You win!') : null,
-    el('ol', 'podium', ...podiumOrder(players.slice(0, 3)).map((p) => step(p, players.indexOf(p) + 1, who(p)))),
+    el('ol', 'podium', ...podiumOrder(players.slice(0, 3)).map((p) => step(p, who(p)))),
     players.length > 3 ? el('ol', 'places', ...players.slice(3).map((p) => placeRow(p, who(p)))) : null,
   );
 }
@@ -80,11 +80,11 @@ function face(p: EndPlayer): HTMLElement {
 
 const traitText = (traits: readonly EndTrait[], count: number) => traits.slice(0, count).map((t) => `${TRAITS[t.trait].name} ${t.count}`).join(' · ');
 
-/** One of the top three on their step of the podium. */
-function step(p: EndPlayer, rank: number, who: ReturnType<Who>): HTMLElement {
+/** One of the top three on their step of the podium: a medal step for a place, a plain one for a player still in. */
+function step(p: EndPlayer, who: ReturnType<Who>): HTMLElement {
   return el(
     'li',
-    `step rank-${rank}${who.you ? ' you' : ''}`,
+    `step ${podiumStep(p.placement)}${who.you ? ' you' : ''}`,
     face(p),
     el('div', 'plinth', placeLabel(p), nameLine(who), el('span', 'traits', traitText(p.traits, 2)), el('span', 'level', `Level ${p.level}`)),
   );

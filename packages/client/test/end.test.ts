@@ -1,7 +1,7 @@
 import type { OwnedUnit, Star, UnitId } from '@lotr-tactics/sim';
 import type { PublicPlayer } from '@lotr-tactics/server';
 import { describe, expect, it } from 'vitest';
-import { LastBoards, endPlayers, podiumOrder, strongestFirst } from '../src/end.js';
+import { LastBoards, endPlayers, podiumOrder, podiumStep, strongestFirst } from '../src/end.js';
 
 let nextId = 1;
 const unit = (unitId: UnitId, star: Star = 1): OwnedUnit => ({ id: nextId++, unitId, star, items: [] });
@@ -27,16 +27,27 @@ describe('the end of the game', () => {
   it('forgets the boards of the last game when a new one starts, and shows nothing for a player not seen in', () => {
     const boards = new LastBoards();
     boards.see('ABCD', [player(0, 20, null, [unit('sam')])]);
-    boards.see('WXYZ', [player(0, 100, null, [])]);
+    // Seat 0 isn't seen still in in the new game, so only forgetting the last game's boards empties theirs.
+    boards.see('WXYZ', [player(1, 100, null, [])]);
     expect(boards.of(player(0, 0, 8, [])).units).toEqual([]);
     boards.see(null, null);
     expect(boards.of(player(3, 0, 5, [])).units).toEqual([]);
   });
 
   it('lists units by cost, then star level, then name', () => {
-    const order = strongestFirst([unit('sam'), unit('legolas'), unit('merry', 2), unit('gimli'), unit('gandalf'), unit('pippin')]);
-    // Gandalf costs 5, Legolas 4, Gimli 3; of the Hobbits, Merry is 2★, then Pippin and Sam by name.
-    expect(order.map((u) => u.unitId)).toEqual(['gandalf', 'legolas', 'gimli', 'merry', 'pippin', 'sam']);
+    const order = strongestFirst([unit('pippin'), unit('legolas'), unit('haldir'), unit('gimli'), unit('sam', 2), unit('gandalf')]);
+    // Gandalf and Legolas cost 5, by name; Gimli 3. Haldir, Pippin and Sam cost 1, and Sam is 2★,
+    // so he comes first though his name comes last.
+    expect(order.map((u) => u.unitId)).toEqual(['gandalf', 'legolas', 'gimli', 'sam', 'haldir', 'pippin']);
+  });
+
+  it("shows an eliminated player's remembered board, strongest first, with its traits", () => {
+    const boards = new LastBoards();
+    boards.see('ABCD', [player(0, 12, null, [unit('sam'), null, unit('gimli', 2), unit('pippin')], [], 6)]);
+    const [out] = endPlayers([player(0, -3, 8, [null, null, null, null], [], 6)], boards);
+    expect(out!.units.map((u) => u.unitId)).toEqual(['gimli', 'pippin', 'sam']);
+    // Gimli and Sam are Guardians.
+    expect(out!.traits).toContainEqual({ trait: 'guardian', count: 2 });
   });
 
   it('gives each player in standings order their active traits, furthest along first', () => {
@@ -60,5 +71,9 @@ describe('the end of the game', () => {
     expect(podiumOrder(['a', 'b', 'c'])).toEqual(['b', 'a', 'c']);
     expect(podiumOrder(['a', 'b'])).toEqual(['b', 'a']);
     expect(podiumOrder(['a'])).toEqual(['a']);
+  });
+
+  it('puts a player still in on a plain step, not the medal step of where they stand in the standings', () => {
+    expect([1, 2, 3, null].map(podiumStep)).toEqual(['rank-1', 'rank-2', 'rank-3', 'still-in']);
   });
 });
