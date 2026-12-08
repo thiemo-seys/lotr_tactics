@@ -69,13 +69,13 @@ describe('the HUD', () => {
     expect(hudStats(player({ level: PLAYER.maxLevel }))).toMatchObject({ xp: null, topLevel: true });
   });
 
-  it('draws attention to the board only when it has room and the bench a unit', () => {
+  it("counts the board's free slots, with or without a unit on the bench to fill them", () => {
     const board = new Array<OwnedUnit | null>(28).fill(null);
     board[3] = unit;
     const bench = [unit, ...new Array<OwnedUnit | null>(PLAYER.benchSize - 1).fill(null)];
-    expect(hudStats(player({ level: 2, board, bench })).board).toEqual({ fielded: 1, max: 2, room: true });
-    expect(hudStats(player({ level: 2, board })).board.room).toBe(false);
-    expect(hudStats(player({ level: 1, board, bench })).board.room).toBe(false);
+    expect(hudStats(player({ level: 3, board, bench })).board).toEqual({ fielded: 1, max: 3, free: 2 });
+    expect(hudStats(player({ level: 2, board })).board.free).toBe(1);
+    expect(hudStats(player({ level: 1, board, bench })).board.free).toBe(0);
   });
 
   it("counts the units of the person's side in a fight on the board, which the game filled from the bench", () => {
@@ -83,7 +83,7 @@ describe('the HUD', () => {
     board[3] = unit;
     const bench = [unit, unit, ...new Array<OwnedUnit | null>(PLAYER.benchSize - 2).fill(null)];
     const fighting = [unit, { unitId: 'gimli', items: [] }] as const;
-    expect(hudStats(player({ level: 3, board, bench }), fighting).board).toEqual({ fielded: 2, max: 3, room: false });
+    expect(hudStats(player({ level: 3, board, bench }), fighting).board).toEqual({ fielded: 2, max: 3, free: 0 });
   });
 
   it('names the units waiting for a bench slot, oldest first', () => {

@@ -15,6 +15,7 @@
 @import './styles/menu-news.css';
 @import './styles/gift-offer.css';
 @import './styles/gift-art.css';
+@import './styles/board-count.css';
 
 /* ---------------------------------------------------------------- Tokens */
 
@@ -788,7 +789,6 @@ kbd {
   border-color: var(--leather-edge);
 }
 
-#hud .stat.board.attention,
 #hud .stat.bench-queue {
   --stitch: rgba(90, 58, 30, 0.6);
   color: var(--ink);
@@ -798,7 +798,6 @@ kbd {
   animation: hud-attention 1.6s var(--ease) infinite;
 }
 
-#hud .stat.board.attention .icon,
 #hud .stat.bench-queue .icon {
   color: var(--ink);
   filter: none;
@@ -1641,22 +1640,6 @@ button.timer {
   height: 100%;
   background: linear-gradient(90deg, #3b7fd0, #8cc4ff);
   transition: width var(--slow) var(--ease);
-}
-
-.stat.board .icon {
-  color: #8db6e8;
-}
-
-/* The board has room and the bench a unit that could fill it. */
-.stat.board.attention {
-  color: var(--gold-ink);
-  background: var(--gold-gradient);
-  border-color: #f6dc8e;
-  animation: attention 1.6s var(--ease) infinite;
-}
-
-.stat.board.attention .icon {
-  color: var(--gold-ink);
 }
 
 /* Units waiting for a bench slot. */

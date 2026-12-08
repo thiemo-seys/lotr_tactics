@@ -13,7 +13,6 @@
       <div class="hud-side">
         <div id="stats" class="hud-group stats" hidden>
           <span id="stat-hp" class="hud-tile stat hp"><span data-icon="hp"></span><span class="value"></span></span>
-          <span id="stat-board" class="hud-tile stat board"><span data-icon="board"></span><span class="value"></span></span>
           <span id="stat-waiting" class="hud-tile stat bench-queue" hidden><span data-icon="timer"></span><span class="value"></span></span>
           <span id="stat-streak" class="hud-tile stat streak" hidden><span data-icon="streak-win" class="win"></span><span data-icon="streak-loss" class="loss"></span><span class="value"></span></span>
           <span id="stat-ring-status" class="hud-tile stat ring-status" hidden><span data-icon="one-ring"></span><span class="value"></span><span class="ring-tier"></span></span>
@@ -151,6 +150,8 @@
           <span class="xp-text"></span>
           <span class="xp-bar" aria-hidden="true"><i></i></span>
         </span>
+        <span class="level-divider" aria-hidden="true"></span>
+        <span id="stat-board" class="board-count"><span data-icon="board"></span><span class="value"></span><span class="free" hidden></span></span>
       </span>
       <span id="stat-gold" class="hud-tile stat gold"><span data-icon="gold"></span><span class="value"></span></span>
       <button id="timer" data-sound="own" class="hud-tile timer" type="button" hidden>
