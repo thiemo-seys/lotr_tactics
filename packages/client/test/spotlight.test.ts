@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import type { ItemId, Team } from '@lotr-tactics/sim';
-import { SPOTLIGHT } from '../src/look.js';
+import { ARENAS, SPOTLIGHT } from '../src/look.js';
 import { Spotlight, type SpotView } from '../src/spotlight.js';
 import { countsTowards } from '../src/traits.js';
 import type { Post } from '../src/post.js';
@@ -16,7 +16,7 @@ vi.mock('three/addons/loaders/GLTFLoader.js', () => ({
   },
 }));
 
-const { ArenaStage } = await import('../src/arena.js');
+const { ArenaStage, loadArena } = await import('../src/arena.js');
 
 /** A label's classes, as the spotlight changes them. */
 function label() {
@@ -109,7 +109,7 @@ describe('the trait spotlight in the scene', () => {
 });
 
 describe("the arena's lights under the spotlight", () => {
-  it('shine at a share of their strength, in any arena chosen meanwhile, and at their own once it goes', () => {
+  it('shine at a share of their strength, in any arena chosen meanwhile, and at their own once it goes', async () => {
     const scene = new THREE.Scene();
     const stage = new ArenaStage(scene, { setGrade: () => undefined } as unknown as Post, () => undefined, 'ruins');
     const sky = scene.children.find((c) => c instanceof THREE.HemisphereLight)!;
@@ -118,8 +118,15 @@ describe("the arena's lights under the spotlight", () => {
     stage.dim(0.5);
     expect(sky.intensity).toBeCloseTo(own.sky * 0.5);
     expect(sun.intensity).toBeCloseTo(own.sun * 0.5);
+    // Another arena chosen while dimmed comes up dimmed too, and at its own lights after.
+    stage.choose('mordor');
+    await loadArena('mordor');
+    await Promise.resolve();
+    const { lights } = ARENAS.mordor;
+    expect(sky.intensity).toBeCloseTo(lights.ambient * 0.5);
+    expect(sun.intensity).toBeCloseTo(lights.sunIntensity * 0.5);
     stage.dim(1);
-    expect(sky.intensity).toBeCloseTo(own.sky);
-    expect(sun.intensity).toBeCloseTo(own.sun);
+    expect(sky.intensity).toBeCloseTo(lights.ambient);
+    expect(sun.intensity).toBeCloseTo(lights.sunIntensity);
   });
 });

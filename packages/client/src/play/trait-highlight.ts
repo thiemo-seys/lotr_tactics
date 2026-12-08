@@ -41,11 +41,13 @@ export class TraitHover {
     tracker.addEventListener('focusin', (event) => this.focus(traitOf(event.target)));
     tracker.addEventListener('focusout', () => this.focus(null));
     // The tracker's lines are built afresh when the counts change, and the panel hides between steps,
-    // so neither event may come: a trait whose line has gone, or a hidden tracker, lights nothing.
+    // so neither event may come: a trait whose line has gone, or a hidden tracker, lights nothing. A
+    // focused line built afresh takes the focus with it, with no focusout on the tracker, so a trait
+    // keeps the focus only while something in the tracker has it.
     new MutationObserver(() => {
       if (tracker.hidden) this.hovered = this.focused = null;
       if (this.hovered !== null && !this.hasLine(this.hovered)) this.hovered = null;
-      if (this.focused !== null && !this.hasLine(this.focused)) this.focused = null;
+      if (this.focused !== null && (!this.hasLine(this.focused) || !tracker.contains(document.activeElement))) this.focused = null;
       this.choose();
     }).observe(tracker, { childList: true, attributes: true, attributeFilter: ['hidden'] });
     // The shop's cards are built afresh when the shop changes, as a reroll while a trait is highlighted.
@@ -59,6 +61,8 @@ export class TraitHover {
     this.shop.dataset.highlight = style;
     this.scene.setStyle(style);
     this.choose();
+    // The same trait in a new look: its cards take the new look's marks.
+    this.markShop();
   }
 
   private hover(trait: TraitId | null): void {
