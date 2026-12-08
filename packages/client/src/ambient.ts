@@ -28,6 +28,7 @@ export class Ambience {
   /** The shimmer over the fire, for post.ts, or null if the arena has none. */
   readonly heat: HeatMask | null;
   private readonly shared: Shared = sharedUniforms();
+  private readonly flicker: (seconds: number) => void;
 
   constructor(arena: THREE.Object3D, look: AmbientLook, { atmosphere }: ArenaLook) {
     const random = seeded(7);
@@ -45,7 +46,7 @@ export class Ambience {
       FIRELIGHT_APART,
       look.lava.firelightPoints,
     );
-    breathe(arena, look.glowing, look.lava, shared, lift(lights, 1.25));
+    this.flicker = breathe(arena, look.glowing, look.lava, shared, lift(lights, 1.25));
     this.heat = look.lava.shimmer > 0 ? new HeatMask(look.lava.shimmer, shared, parts.fireMeshes, lift(spread(parts.fire, SHEETS.apart, SHEETS.most), -0.1)) : null;
 
     const [x0, x1] = look.area.x;
@@ -70,6 +71,7 @@ export class Ambience {
    */
   update(seconds: number, camera: THREE.PerspectiveCamera, height: number): void {
     this.shared.uTime.value = seconds;
+    this.flicker(seconds);
     this.shared.uCam.value.copy(camera.position);
     this.shared.uScale.value = (height * camera.projectionMatrix.elements[5]!) / 2;
   }
