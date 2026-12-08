@@ -63,7 +63,7 @@ export interface EndPlayer {
   readonly traits: readonly EndTrait[];
 }
 
-/** Units by cost, then star level, highest first, then by name, as the results pick the victor (docs/glossary.md). */
+/** Units by cost, then star level, highest first, then by name. */
 export function strongestFirst(units: readonly OwnedUnit[]): OwnedUnit[] {
   const name = (u: OwnedUnit) => UNITS[u.unitId].name;
   return [...units].sort((a, b) => UNITS[b.unitId].cost - UNITS[a.unitId].cost || b.star - a.star || name(a).localeCompare(name(b)));
@@ -78,6 +78,11 @@ export function endPlayers(players: readonly PublicPlayer[], boards: LastBoards)
       .map((row) => ({ trait: row.trait, count: row.count }));
     return { seat: p.seat, placement: p.placement, hp: p.hp, level: board.level, units: strongestFirst(board.units), traits };
   });
+}
+
+/** The step a player stands on: their place's, or a plain one while they are still in and have no place yet. */
+export function podiumStep(placement: number | null): string {
+  return placement === null ? 'still-in' : `rank-${placement}`;
 }
 
 /** The top three as a podium shows them from left to right: second, first, third. */

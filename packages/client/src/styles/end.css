@@ -188,6 +188,11 @@
   border-color: #6b7688;
 }
 
+/* A player still in has no place yet: a plain step, lower than the medal steps. */
+#result.over .step.still-in .plinth {
+  min-height: 96px;
+}
+
 #result.over .step.rank-3 .plinth {
   min-height: 108px;
   background: linear-gradient(180deg, rgba(207, 144, 97, 0.2), rgba(0, 0, 0, 0.28));
