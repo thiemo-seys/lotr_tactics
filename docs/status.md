@@ -125,8 +125,9 @@ Gimli was the pilot for the rigs, and workflow 2 of `animation-plan.md` rigged t
 | Feature | State | Specified in | Main files |
 |---|---|---|---|
 | Six arenas, picked in the settings: the ruins, Osgiliath, Edoras, Moria, Lothlórien and Mordor (the default, high-poly) | built | `viewer-spec.md` 3, Arena | one script each in `art/arenas/`, sharing `art/arena.py`; `arena.ts`, `ui/arena-choice.ts`, `post.ts` (blur, grade, vignette); numbers in `look.ts` |
+| Mordor's ambience: embers off its fire, falling ash, the fire breathing with firelight on its banks, heat shimmer over it, and smoke and steam, all on a wind, kept clear of the board and still under reduced motion | built | `viewer-spec.md` 3, Ambience | `ambient-looks.ts` (its numbers), `ambient.ts`, `ambient-layers.ts`, `ambient-lava.ts`; the shimmer in `post.ts`; picked in `art/motes-study/` |
 
-Ambient motion for the arenas, starting with Mordor, is being chosen in `art/motes-study/`: five layers (embers, falling ash, breathing lava, smoke and ash gusts) to mix on a page; none is in the game yet.
+The other five arenas have no ambience yet; each gets one with an entry in `ambient-looks.ts`. The fifth layer tried in the study, ash gusts along the ground, wasn't picked.
 
 The five arenas after the ruins were chosen in `art/arena-study/`. Mordor comes from a study of the Mordor arena, five designs from about 84,000 to 1.85 million triangles compared in the viewer (`art/mordor-study/`): its design 2, refined as 2b, was picked in playtesting over the first, low-poly Mordor and design 2 as it was, which left the game.
 

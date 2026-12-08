@@ -71,6 +71,19 @@ describe('when the scene draws a frame', () => {
     expect(frames(2, () => redraws.due(null, 0, true, false))).toEqual([false, false]);
   });
 
+  it("draws every frame while the arena's ambience moves, a paused fight and the board alone too, but not under reduced motion", () => {
+    const redraws = new Redraws();
+    redraws.due(null, 0, false);
+    expect(frames(3, () => redraws.due(null, 0, false, false, true))).toEqual([true, true, true]);
+    const p = fight();
+    p.playing = false;
+    expect(frames(3, () => redraws.due(p, 0, false, false, true))).toEqual([true, true, true]);
+    // Under reduced motion the ambience holds still, so only a change draws.
+    expect(frames(3, () => redraws.due(p, 0, true, false, true))).toEqual([false, false, false]);
+    redraws.change();
+    expect(frames(2, () => redraws.due(null, 0, true, false, true))).toEqual([true, false]);
+  });
+
   it('draws again after a change, such as a resize or a WebGL context restored, which clear the canvas', () => {
     const redraws = new Redraws();
     const p = fight();

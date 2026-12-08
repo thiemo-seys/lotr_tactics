@@ -4,7 +4,12 @@ The arenas are still: nothing in them moves. This study tries five ambient layer
 default arena (`../arenas/mordor.py`), with the game's own board, lights, fog, blur and grade
 (`src/look.ts`, `src/post.ts`) and a few idling units with their health bars, so the person choosing
 can mix and tune them and pick. Nothing here changes the game: the layers picked move into `src/`,
-with their numbers in `look.ts` per arena, so the other arenas can follow with data alone.
+with their numbers in `ambient-looks.ts` per arena, so the other arenas can follow with data alone.
+
+**Picked:** embers (600, rising at 1.1×, at full size), falling ash (2,000, 10% of it over the board,
+at 80% size), the breathing lava (60% glow, 1 px shimmer, with the heat shimmer and the firelight on
+its banks), and smoke and steam (75, at 70% thickness), on a wind of 0.45 a second. The ash gusts
+weren't picked. They are in the game as Mordor's ambience (`docs/viewer-spec.md` section 3, Ambience).
 
 ## The layers
 

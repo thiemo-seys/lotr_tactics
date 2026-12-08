@@ -1,13 +1,17 @@
 // The arenas the board stands in (docs/viewer-spec.md section 3, Arena): each one static .glb from
 // public/arenas, built in Blender from packages/client/art/arenas, its faces shaded flat and darkened
-// by the occlusion baked into its vertex colours. An arena only sets the scene, so a missing or broken
-// file leaves the board on the background colour.
+// by the occlusion baked into its vertex colours, and the stage that stands one in a scene with its
+// lights, grade and ambience. An arena only sets the scene, so a missing or broken file leaves the
+// board on the background colour.
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { ambienceOf } from './ambient-looks.js';
+import { ambienceFor, type Ambience } from './ambient.js';
 import { assetUrl } from './assets.js';
 import { OPENING, loads } from './load-queue.js';
-import type { ArenaId } from './look.js';
+import { ARENAS, type ArenaId, type ArenaLook } from './look.js';
+import type { Post } from './post.js';
 
 /** Each arena as it loads, or once it has. */
 const loading = new Map<ArenaId, Promise<THREE.Object3D | null>>();
@@ -51,5 +55,86 @@ async function load(id: ArenaId): Promise<THREE.Object3D | null> {
   } catch (error: unknown) {
     console.warn(`The arena ${id} didn't load, so the board stands on the background.`, error);
     return null;
+  }
+}
+
+/**
+ * The arena the board stands in, in a scene: the one chosen, drawn once it has loaded, with its
+ * background, fog, lights and grade, and its ambience (ambient.ts), which moves on its own clock,
+ * held still under reduced motion.
+ */
+export class ArenaStage {
+  /** Whether the arena has loaded, or failed to. */
+  settled = false;
+  /** What moves in the arena drawn, or null if nothing does. */
+  ambience: Ambience | null = null;
+  private chosen: ArenaId;
+  private drawn: THREE.Object3D | null = null;
+  /** The arena's sky over its ground, and its sun (look.ts, ArenaLook). */
+  private readonly sky = new THREE.HemisphereLight();
+  private readonly sun = new THREE.DirectionalLight();
+  /** The ambience's own time, in seconds, and when it was last moved on, in seconds of the page's clock. */
+  private clock = 0;
+  private last: number | null = null;
+  private readonly size = new THREE.Vector2();
+
+  constructor(
+    private readonly scene: THREE.Scene,
+    private readonly post: Post,
+    /** Called when the arena drawn changes, so the next frame is drawn. */
+    private readonly changed: () => void,
+    id: ArenaId,
+  ) {
+    scene.background = new THREE.Color();
+    scene.fog = new THREE.Fog(0, 1, 2);
+    scene.add(this.sky, this.sun);
+    this.chosen = id;
+    this.light(ARENAS[id]);
+    this.choose(id);
+  }
+
+  /**
+   * Stands the board in another arena (docs/viewer-spec.md section 3, Arena). The one drawn stays
+   * until the new one has loaded, then the arena, its background, fog, lights, grade and ambience
+   * change together. It changes nothing in a fight.
+   */
+  choose(id: ArenaId): void {
+    this.chosen = id;
+    void loadArena(id).then((arena) => {
+      // Another chosen while this one loaded.
+      if (this.chosen !== id) return;
+      this.settled = true;
+      if (this.drawn !== null) this.scene.remove(this.drawn);
+      if (this.ambience !== null) this.scene.remove(this.ambience.group);
+      this.drawn = arena;
+      this.ambience = arena === null ? null : ambienceFor(arena, ambienceOf(id), ARENAS[id]);
+      if (arena !== null) this.scene.add(arena);
+      if (this.ambience !== null) this.scene.add(this.ambience.group);
+      this.light(ARENAS[id]);
+      this.changed();
+    });
+  }
+
+  /** Moves the ambience on to `now`, in seconds, unless `still`, and turns it to `camera` as `renderer` draws. */
+  update(now: number, still: boolean, camera: THREE.PerspectiveCamera, renderer: THREE.WebGLRenderer): void {
+    if (this.last !== null && !still) this.clock += Math.min(0.1, Math.max(0, now - this.last));
+    this.last = now;
+    this.ambience?.update(this.clock, camera, renderer.getDrawingBufferSize(this.size).y);
+  }
+
+  /** The background, fog, lights and grade of an arena. */
+  private light({ atmosphere, lights, grade }: ArenaLook): void {
+    (this.scene.background as THREE.Color).setHex(atmosphere.colour);
+    const fog = this.scene.fog as THREE.Fog;
+    fog.color.setHex(atmosphere.colour);
+    fog.near = atmosphere.fogNear;
+    fog.far = atmosphere.fogFar;
+    this.sky.color.setHex(lights.sky);
+    this.sky.groundColor.setHex(lights.ground);
+    this.sky.intensity = lights.ambient;
+    this.sun.color.setHex(lights.sun);
+    this.sun.intensity = lights.sunIntensity;
+    this.sun.position.set(...lights.sunFrom);
+    this.post.setGrade(grade);
   }
 }
