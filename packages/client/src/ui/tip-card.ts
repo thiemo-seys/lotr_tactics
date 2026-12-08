@@ -154,7 +154,7 @@ function unitFace(id: UnitId): HTMLElement {
 }
 
 /** A unit's portrait, which a name beside it says, so it says nothing to a screen reader; or its origin's icon without one. */
-function portraitOrEmblem(id: UnitId): Element {
+export function portraitOrEmblem(id: UnitId): Element {
   const url = portraitUrl(id);
   if (url === null) return icon(TRAIT_ICONS[UNITS[id].origin], 'emblem');
   const image = document.createElement('img');

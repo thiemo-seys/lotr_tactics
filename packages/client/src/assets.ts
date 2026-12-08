@@ -1,7 +1,7 @@
 // Every file the client loads from `public/`, by kind: the one place that knows which folder each
 // kind is in and what its files are called (docs/ip-swap.md). A file is named by its content id, a
 // unit's or an item's, or by the arena's or the track's, so replacing a model, a portrait, an item's
-// art, an arena or a music track is replacing its file. vite.config.ts lists the folders' files from
+// art, an arena, the key art or a music track is replacing its file. vite.config.ts lists the folders' files from
 // here too. No Three.js or DOM, so it can be tested.
 
 /** Each kind of file in `public/`: its folder, and its files' extension. */
@@ -14,6 +14,8 @@ export const ASSETS = {
   items: { folder: 'items', extension: '.svg' },
   /** The arenas: `<arena id>.glb`. */
   arenas: { folder: 'arenas', extension: '.glb' },
+  /** The menu's key art, rendered from the models by art/key-art/: `menu.webp`. */
+  keyArt: { folder: 'key-art', extension: '.webp' },
   /** The music: `<track>.mp3`. */
   music: { folder: 'music', extension: '.mp3' },
 } as const;

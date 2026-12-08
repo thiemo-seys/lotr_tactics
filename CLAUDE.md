@@ -36,6 +36,7 @@ Browser-based, 8-player auto battler in the style of Teamfight Tactics, with Lor
 - `pnpm --filter @lotr-tactics/sim golden-trailers [base] [head]`: check that each commit from `base` (default `origin/main`) to `head` (default `HEAD`) that changes a golden hash has a Golden trailer naming it, as CI does for a pull request
 - `pnpm models [ids]`: rebuild the models' and arenas' `.glb` files from their scripts with Blender 4.5 LTS, which CI doesn't have
 - `pnpm portraits [ids]`: render the shop cards' unit portraits from the 1★ models into `packages/client/public/portraits/`, with the Playwright installed on the machine
+- `pnpm key-art`: render the menu's key art from the models into `packages/client/public/key-art/menu.webp`, with the Playwright installed on the machine
 - `pnpm items [--gallery]`: write the item chips' art from the picked designs into `packages/client/public/items/`; `--gallery` also writes `packages/client/art/items/gallery.html` with every design
 - `pnpm music`: render the music from its scores into `packages/client/public/music/` (`calm.mp3`, `fight-start.mp3`, `battle-clash.mp3`, `battle-gallop.mp3`), with FluidSynth, the FluidR3 GM soundfont and ffmpeg installed on the machine
 - `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`: one at a time

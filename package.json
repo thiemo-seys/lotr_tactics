@@ -22,6 +22,7 @@
     "replay": "pnpm --filter @lotr-tactics/server replay",
     "models": "pnpm --filter @lotr-tactics/client models",
     "portraits": "pnpm --filter @lotr-tactics/client portraits",
+    "key-art": "pnpm --filter @lotr-tactics/client key-art",
     "items": "pnpm --filter @lotr-tactics/client items",
     "music": "pnpm --filter @lotr-tactics/client music"
   },

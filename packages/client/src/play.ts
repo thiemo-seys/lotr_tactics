@@ -14,7 +14,7 @@ import { LoadingGate, addProgress } from './loading.js';
 import { imageLoadOrder } from './load-order.js';
 import { DragAndDrop } from './play/drag.js';
 import { HudBar } from './play/hud-bar.js';
-import { renderLobby, renderMenu } from './play/menu.js';
+import { renderLobby, renderMenu, setUpMenu } from './play/menu.js';
 import { renderBanner, renderCouncil, renderGiftOffer, renderOver } from './play/panels.js';
 import { renderResults } from './play/results.js';
 import { RewardFlights } from './play/rewards.js';
@@ -46,7 +46,7 @@ const element = <T extends HTMLElement>(id: string) => document.getElementById(i
 // Errors the page doesn't catch become reports (game-spec section 12, Errors).
 installErrorReports(playReport);
 fillIcons(document);
-setText(element('version'), `v${__APP_VERSION__} · protocol ${PROTOCOL_VERSION}`);
+setUpMenu(`v${__APP_VERSION__} · protocol ${PROTOCOL_VERSION}`);
 initTooltips(tipCard);
 // A click on a button, or a soft "no" on a disabled one, before disabled clicks are stopped.
 // Buttons whose action has its own sound, and cards, which send actions, play that instead.

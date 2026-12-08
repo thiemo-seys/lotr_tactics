@@ -12,6 +12,7 @@
     "test": "vitest run",
     "models": "sh art/build.sh",
     "portraits": "node art/portraits/portraits.mjs",
+    "key-art": "node art/key-art/key-art.mjs",
     "items": "node art/items/items.mjs",
     "music": "python3 art/music/calm.py && python3 art/music/fight_start.py && python3 art/music/battle_clash.py && python3 art/music/battle_gallop.py"
   },

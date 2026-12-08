@@ -27,6 +27,7 @@ The rest, the concept names written into the interface's sentences and the docs,
 | Concept names in the interface | Sentences and headings in `packages/client/play.html` (Mount Doom, Council of Elrond, Gifts of Lothlórien) and `packages/client/src` (`tips.ts`, `traits.ts`, `items.ts`, `hud.ts`, `flow.ts`, `log.ts`, `meter.ts`, `ring.ts`, `ui/labels.ts`, `ui/unit-card.ts`, `play/hud-bar.ts`, `play/panels.ts`, `play/results.ts` and others); the reasons an action is refused, in `packages/sim/src/game/rules.ts`; the loading screen's line in `packages/client/src/loading.ts` | the One Ring, Mount Doom, the Council of Elrond, the Gifts of Lothlórien, the Eye's Nazgûl, Middle-earth, and trait names in trait descriptions |
 | Unit, monster and summon models | `packages/client/public/models/<id>.glb`, `<id>-2.glb` and `<id>-3.glb`, built by `packages/client/art/units/<id>.py` (and `-2.py`, `-3.py`), with each unit's `idle` and `victory` in `art/character/<id>.py`; the studies in `art/film-study/`, `art/anim-study/`, `art/star-study/` and `art/style-study/` | the characters' looks, 19 of them after the films' costume and creature design (`art/film-study/`), and the 3★ models' moments from the books |
 | Portraits | `packages/client/public/portraits/<unit id>.webp`, rendered from the 1★ models by `art/portraits/` | the models' looks |
+| Key art | `packages/client/public/key-art/menu.webp`, rendered from the 3★ models of Gandalf, Aragorn, Legolas, Gimli, Frodo and Éowyn and the Balrog's by `art/key-art/` | the models' looks, and the Fellowship before the Balrog |
 | Item art | `packages/client/public/items/<item id>.svg`, `one-ring-<tier>.svg` and `smiths-tongs.svg`, written by `art/items/` from the designs in `art/items/designs/` that `art/items/picks.json` picks | the items' looks, the One Ring's among them |
 | Arenas | `packages/client/public/arenas/<arena id>.glb`, built by `art/arenas/<arena id>.py`; their display names in `ARENAS` in `packages/client/src/look.ts`; the studies in `art/arena-study/` and `art/mordor-study/` | Osgiliath, Edoras, Moria, Lothlórien and Mordor, their names and looks |
 | Icons | `packages/client/src/icons.ts` (the `one-ring` icon, and the origins' icons, each a people's emblem), the app icon in `packages/client/public/icons/` (a gold ring) | the One Ring, the peoples' emblems |
@@ -72,6 +73,11 @@ Then render its portrait again (next).
 
 1. `pnpm portraits <id>` renders `packages/client/public/portraits/<id>.webp` from the 1★ model; or put any 384 × 384 WebP there. `test/portraits.test.ts` checks the size.
 2. Or delete it, and the shop card shows the unit's origin icon instead.
+
+### The key art
+
+1. Change who stands where in `FIGURES` in `packages/client/art/key-art/render.ts`, then `pnpm key-art` renders `packages/client/public/key-art/menu.webp` from their models; or put any WebP there, figures on a clear background, wider than tall.
+2. The menu's new units name units by id (`packages/client/src/news.ts`), so they follow their display names and portraits.
 
 ### An item's art
 

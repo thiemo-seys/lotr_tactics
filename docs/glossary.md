@@ -323,6 +323,8 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Match input | One thing that moved a match on and is kept in its record: its start, a person's action, Ready, connecting or disconnecting, leaving, a step's time running out, or a step the bots played once every person was out (`MatchInput`). | `server-spec.md` 13.1 |
 | Error report, game report | What the server or a page records when something goes wrong: the versions, where the game was, the error and, from the server only, the match record (`GameReport`). | `server-spec.md` 13.3 |
 | Fingerprint | A short hash of a game's state, in a game report, which playing its match record again should reach. | `server-spec.md` 13.3 |
+| Key art | The menu's picture of heroes before the Balrog, rendered from the game's models (`public/key-art/menu.webp`). | `server-spec.md` 10 |
+| New units | The units the version being played adds, which the menu shows, at most 3 (`NEW_UNITS`). | `server-spec.md` 10 |
 | Game version | The game's version, such as 0.2.0: the root `package.json`'s, shown on the menu, raised when a version is released and listed in `CHANGELOG.md`. | `server-spec.md` 10 |
 | Protocol version | The version of what a client and the server must agree on to play online, a whole number separate from the game version (`PROTOCOL_VERSION`), shown beside it on the menu and listed in `PROTOCOL-CHANGELOG.md`. | `server-spec.md` 8 |
 | Handshake | The first exchange on each connection to the server: the client's `hello` with its protocol version, and the server's `welcome` with its own and its build id, after which the client plays, reloads or goes back to the menu. | `server-spec.md` 8 |
