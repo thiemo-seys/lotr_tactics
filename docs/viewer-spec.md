@@ -71,13 +71,15 @@ packages/client/
     stars.ts       which model, scale, label height and colours a star level gets (no Three.js, no DOM)
     starup.ts      which units of a player's view have just gone up a star level, the copies they took, and how far each star-up has got (section 4, Star-up; no Three.js, no DOM)
     look.ts        the camera's views and limits, the arenas with each one's lights, fog and grade, the blur, the tiles' stone pattern, and the effects' colours, sizes and times (no Three.js, no DOM)
-    arena.ts       loading an arena by its id, and the stage that stands it in the scene with its lights, grade and ambience
+    arena.ts       loading an arena by its id, and the stage that stands it in the scene with its lights, grade and ambience, which the trait spotlight dims
+    spotlight.ts   the play page's trait spotlight in the scene: the arena dimmed, the units with the trait lit as before, a pool of light under each, the others' labels faded (game-spec.md section 12, The spotlight)
     ambient-looks.ts  what moves in each arena, with its numbers, and the ground the board and bench cover, which it keeps clear (section 3, Ambience; no Three.js, no DOM)
     ambient.ts     an arena's ambience, built once for it: where its fire and cracks are, read from its materials' names
     ambient-layers.ts  the ambience's embers, ash and smoke, each one draw worked out on the GPU
     ambient-lava.ts    the ambience's fire breathing and firelight, worked into the arena's own shaders, and the mask of its heat shimmer
     post.ts        the blur, grade and vignette laid over each frame, and the heat shimmer
     tiles.ts       the stone pattern on the board's hexes, in their shader
+    view-sync.ts   keeping a map of views in step with a frame's items, for the scene's floating numbers (no Three.js, no DOM)
     scene.ts       Three.js scene, units as models or pawns, playing their clips, the planning view, the marker where a drag would drop, and the unit under the pointer
     units.ts       names and sizes of units, monsters and summons, whether each has an ability, and the star level its model is drawn at
     items.ts       item and Ring of Power colours, and what each item is and does, from the item data
@@ -86,7 +88,7 @@ packages/client/
     gift-art.ts    each Gift's card art in the offer (a scene and up to two units), its kind and when it acts and its effect with the numbers marked out (game-spec.md section 12, Gifts; no Three.js, no DOM)
     rewards.ts     what a Gift just picked gave at once, where each piece lands, and the arcs they fly along (game-spec.md section 12, The reward arriving; no Three.js, no DOM)
     ring.ts        the One Ring's tier and effects at a Corruption
-    traits.ts      what each trait does at each breakpoint, each trait's colour, and the trait tracker's rows from the sim's count
+    traits.ts      what each trait does at each breakpoint, each trait's colour, the trait tracker's rows from the sim's count, and which units count towards a trait, for the spotlight
     tips.ts        what each tooltip says: items, rings, Gifts, traits, units and actions
     tip-place.ts   where a tooltip's card goes: above or below what it describes, clear of a lit Captain's file, inside the window (no DOM)
     abilities.ts   what an ability does, in words, from its steps and the sim's ability values
@@ -131,6 +133,7 @@ packages/client/
       hud-bar.ts      the HUD
       shop-bar.ts     Buy XP, Reroll and Lock, the shop cards with their portraits, the items, Ready on the timer, and selling
       side-panels.ts  the trait tracker, and the players list with the person's Gifts
+      spotlight.ts    the trait spotlight: which trait's line is hovered or focused, and the shop's cards lit or darkened for it, which the scene's spotlight.ts lights the units for
       viewing-bar.ts  the bar over another player's board, and the way back to the person's own
       council.ts      the Council: the pick order's seals and the options' cards, each pick stamped as it comes, from council.ts
       gift-offer.ts   the Gift offer: the cards dealt over the dimmed board, Reroll and See the board, picking by click or by the keys 1 to 3, and hiding it, from gift-art.ts, with styles/gift-offer.css and styles/gift-art.css
@@ -178,7 +181,7 @@ The ones with fire, lava, lanterns or inlay have glowing materials, which the vi
 - **Build:** Blender 4.5 LTS, one Python script per arena in `packages/client/art/arenas/`, with what arenas share in `art/arena.py`, exported as glTF binary to `public/arenas/<id>.glb` and committed, as the models are. Faceted like the models (section 4): low-segment shapes, chunky squared stone, shaded flat, no textures. Ambient occlusion is baked into its vertex colours, so corners, gaps and the feet of things are darker. It is exported without normals, and the viewer shades every face flat.
 - **Room for the game:** nothing in the court round the board and the bench (|x| < 8.6, |z| < 9.6) stands higher than 0.3, a pebble or a tuft of grass, and nothing under a hex reaches its top. Nothing in the band round the court (|x| < 10.6, |z| < 11.2) stands higher than 1.2, so the cameras over either back row see past it. Taller things stand beyond.
 - **Budget** *(placeholder)*: 48,000 triangles; 250,000 for Mordor, high-poly, whose file is about 5 MB.
-- **Lights:** each arena's own sky and ground colours and its sun, with the sun's colour, strength and direction (look.ts); the ruins' are a warm sky over a brown ground, and a warm, low sun from the near left.
+- **Lights:** each arena's own sky and ground colours and its sun, with the sun's colour, strength and direction (look.ts); the ruins' are a warm sky over a brown ground, and a warm, low sun from the near left. The play page's trait spotlight dims the sky and the sun together while a trait's line is hovered, and lights the units with the trait as before by raising their materials' colour by as much as the lights drop, which changes only uniforms, so no shader is built (`game-spec.md` section 12, The spotlight).
 - **Fog:** each arena has its own background colour, and the fog fades into it from 43 units from the camera to the arena's own distance (85 for the ruins, further for the other five), so the ground never ends at an edge. It starts past the furthest unit, on the board or the bench, from anywhere the camera can go, so it never dims a unit.
 - **Over each frame** (post.ts): the scene is drawn into a multisampled texture with its depth, then
   - blurred, across and then down, by how far each pixel is along the ground from what the camera looks at: none within 11, growing smoothly to 8 CSS pixels at 20 and beyond, and on the background. What each view frames, the whole board and the bench, is within 11 of its starting point. Pixels in focus count for little in the blur round them, so units don't smear into it.
@@ -663,7 +666,7 @@ The parts without Three.js are tested with Vitest:
 - item and Ring of Power colours and descriptions, Gift descriptions, the One Ring's, and Smith's Tongs';
 - the icons: every trait, Gift tier, round type and label status has one, each trait its own;
 - the cues that keep a side or a change from resting on colour alone (section 2, Never colour alone): style.css still cuts the far side's health bar frame into its fork, and only the far side's, with its bars as long as the near side's, and still draws a changed stat's triangle up or down;
-- trait text, for the person's board and for another player's, and the trait tracker's rows, the forge's heat among them, a crest's pip and the row of a crest with no unit of its trait;
+- trait text, for the person's board and for another player's, and the trait tracker's rows, the forge's heat among them, a crest's pip and the row of a crest with no unit of its trait; which units count towards a trait for its spotlight, a Ring of the Nine's wearer among the Nazgûl;
 - the Gift chips: the totals of lasting Gifts, what a random Gift drew in its tooltip, The Fellowship's amp now and on a drop, the rows a dragged unit would get a row Gift on, and the HUD's Gift badges with the highest tier's colour;
 - where a tooltip's card goes (tip-place.ts): above or below what it describes, inside the window, and clear of a Captain's file;
 - tooltip content, the HUD's values, the players list's rows, a round's results and the timer, and what the HUD, the players list and the trait tracker show while the person's fight plays;

@@ -17,6 +17,7 @@ import {
   traitLevelsOf,
   type GiftId,
   type GiftTier,
+  type ItemId,
   type OwnedUnit,
   type PlacedUnit,
   type TraitHolder,
@@ -252,7 +253,18 @@ export type StarredHolder = TraitHolder & { readonly star: Star };
 type Units = readonly (StarredHolder | null)[];
 
 /** Whether a unit wears a Ring of the Nine, which makes it a Nazgûl (design.md, Ring of the Nine). */
-const wearsNine = (unit: TraitHolder) => unit.items.some((id) => ITEMS[id].effect?.kind === 'nazgul');
+const wearsNine = (unit: { readonly items: readonly ItemId[] }) => unit.items.some((id) => ITEMS[id].effect?.kind === 'nazgul');
+
+/**
+ * Whether a unit counts towards a trait, as the trait tracker counts it, for the trait's spotlight
+ * (game-spec section 12, The spotlight): by its origin and classes, and for the Nazgûl by wearing a
+ * Ring of the Nine too. A monster or summon counts towards none.
+ */
+export function countsTowards(trait: TraitId, unit: { readonly unitId: string; readonly items: readonly ItemId[] }): boolean {
+  if (!Object.hasOwn(UNITS, unit.unitId)) return false;
+  const def = UNITS[unit.unitId as UnitId];
+  return def.origin === trait || (def.classes as readonly TraitId[]).includes(trait) || (trait === 'nazgul' && wearsNine(unit));
+}
 
 /**
  * Every roster unit with a trait, by cost then name, with the copies `owner` has on the board and

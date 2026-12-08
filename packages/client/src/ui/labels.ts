@@ -76,6 +76,8 @@ export function hasStatus(unit: UnitState, status: (typeof STATUSES)[number]): b
 
 export class UnitLabel {
   readonly element: HTMLElement;
+  /** The unit's items, which its label shows and the trait spotlight asks about. */
+  readonly items: readonly ItemId[];
   private readonly bar: HTMLElement | null = null;
   private readonly health: HTMLElement | null = null;
   private readonly shield: HTMLElement | null = null;
@@ -113,6 +115,7 @@ export class UnitLabel {
 
   constructor(options: LabelOptions) {
     this.element = el('div', `unit-label team-${options.look}`);
+    this.items = options.items;
     this.star = options.star;
     // The medallion and the bars' frame, in the star level's metal; a summon's is plain, without one.
     const gauge = el('div', options.star === null ? 'gauge' : `gauge star-${options.star}`);

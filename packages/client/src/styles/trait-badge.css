@@ -1,0 +1,45 @@
+/* A trait's icon on a hexagon in the trait's own colour (--trait, set on it); grey while the trait isn't active. */
+.trait-badge {
+  --face: #2c3544;
+  --ink: #a9b3c3;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 31px;
+  color: var(--ink);
+  background: var(--face);
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
+.trait-badge .icon {
+  width: 17px;
+  height: 17px;
+  stroke-width: 2;
+}
+
+.trait-badge.active {
+  --face: linear-gradient(160deg, color-mix(in srgb, var(--trait) 62%, white), var(--trait) 45%, color-mix(in srgb, var(--trait) 62%, black));
+  --ink: color-mix(in srgb, var(--trait) 22%, #0a0806);
+}
+
+.trait-badge.sm {
+  width: 18px;
+  height: 20px;
+}
+
+.trait-badge.sm .icon {
+  width: 12px;
+  height: 12px;
+}
+
+.trait-badge.lg {
+  width: 36px;
+  height: 40px;
+}
+
+.trait-badge.lg .icon {
+  width: 22px;
+  height: 22px;
+}

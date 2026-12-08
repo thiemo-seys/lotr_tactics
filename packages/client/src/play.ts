@@ -21,6 +21,7 @@ import { renderBanner, renderCouncil, renderOver } from './play/panels.js';
 import { renderResults } from './play/results.js';
 import { RewardFlights } from './play/rewards.js';
 import { ShopBar } from './play/shop-bar.js';
+import { TraitSpotlight } from './play/spotlight.js';
 import { renderPlayers, renderTraits } from './play/side-panels.js';
 import { renderViewingBar } from './play/viewing-bar.js';
 import { pageReport, type PageInfo, type PageReport } from './report.js';
@@ -94,6 +95,8 @@ arenaMenu(element('hud-menu-list'), scene);
 setTipKeepClear((_, out) => scene.fileBoxInto(out));
 // A star-up's bell, as its 2★ model swaps in or its 3★ shell cracks off (viewer-spec section 4, Star-up).
 scene.onStarUpBell = (star) => cue(star === 3 ? 'star3' : 'star2');
+// Hovering a trait's line puts its units in a spotlight (game-spec section 12, The spotlight).
+new TraitSpotlight(traitsPanel, element('shop'), (match) => scene.spotlight(match));
 const frameCap = frameCapButton(element('frame-cap'));
 // Everything a game draws loads from the moment the page opens, behind the menu: the scene's models
 // and arena, the shop's portraits and the item chips' art. A game waits behind the loading screen
@@ -124,14 +127,10 @@ const flow = new PlayFlow({
   mismatch: (mismatch) => console.error(`Round ${mismatch.stage}-${mismatch.round}: this page's replay of the fight doesn't match the server's result.`, { ...PAGE_VERSIONS, ...mismatch }),
 });
 const hud = new HudBar(flow);
-const shop = new ShopBar(
-  flow,
-  (item, event) => drag.startItem(item, event),
-  () => {
-    cue('denied');
-    scene.showBenchFull();
-  },
-);
+const shop = new ShopBar(flow, (item, event) => drag.startItem(item, event), () => {
+  cue('denied');
+  scene.showBenchFull();
+});
 const drag = new DragAndDrop(flow, scene, view, shop, element('drag-hint'));
 const rewards = new RewardFlights(scene);
 // Each player's last board, for the end of the game: a player's units leave with them.
