@@ -1,0 +1,27 @@
+/* The trait spotlight in the shop (docs/game-spec.md section 12, The spotlight): while a trait's line
+   in the tracker is hovered, the shop's cards without it darken, keeping their colour and traits,
+   unlike a card that can't be bought, which greys and gives its reason; on the cards with it, its
+   badge on the strip grows and the others fade; and in the scene, the labels of the units out of the
+   spotlight fade (spotlight.ts). */
+
+#shop.spotlit .unit-card.spot-dark {
+  filter: brightness(0.42);
+}
+
+.unit-card .card-foot .trait-badge {
+  transition:
+    scale var(--fast) var(--ease),
+    opacity var(--fast) var(--ease);
+}
+
+.unit-card .card-foot .trait-badge.spot-lit {
+  scale: 1.25;
+}
+
+.unit-card.spot-lit .card-foot .trait-badge:not(.spot-lit) {
+  opacity: 0.35;
+}
+
+.unit-label.unlit {
+  opacity: 0.3;
+}

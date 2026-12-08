@@ -80,6 +80,9 @@ export class ArenaStage {
   private clock = 0;
   private last: number | null = null;
   private readonly size = new THREE.Vector2();
+  /** The lights of the arena drawn, and the share of their strength they shine at (`dim`). */
+  private lights: ArenaLook['lights'];
+  private share = 1;
 
   constructor(
     private readonly scene: THREE.Scene,
@@ -92,6 +95,7 @@ export class ArenaStage {
     scene.fog = new THREE.Fog(0, 1, 2);
     scene.add(this.sky, this.sun);
     this.chosen = id;
+    this.lights = ARENAS[id].lights;
     this.light(ARENAS[id]);
     this.choose(id);
   }
@@ -148,6 +152,22 @@ export class ArenaStage {
     this.ambience?.update(this.clock, camera, renderer.getDrawingBufferSize(this.size).y);
   }
 
+  /**
+   * Sets the sky and the sun to a share of their strength, 1 for their own, as the play page's trait
+   * spotlight does (docs/game-spec.md section 12, The spotlight). Only uniforms change.
+   */
+  dim(share: number): void {
+    if (share === this.share) return;
+    this.share = share;
+    this.shine();
+    this.changed();
+  }
+
+  private shine(): void {
+    this.sky.intensity = this.lights.ambient * this.share;
+    this.sun.intensity = this.lights.sunIntensity * this.share;
+  }
+
   /** The background, fog, lights and grade of an arena. */
   private light({ atmosphere, lights, grade }: ArenaLook): void {
     (this.scene.background as THREE.Color).setHex(atmosphere.colour);
@@ -155,12 +175,12 @@ export class ArenaStage {
     fog.color.setHex(atmosphere.colour);
     fog.near = atmosphere.fogNear;
     fog.far = atmosphere.fogFar;
+    this.lights = lights;
     this.sky.color.setHex(lights.sky);
     this.sky.groundColor.setHex(lights.ground);
-    this.sky.intensity = lights.ambient;
     this.sun.color.setHex(lights.sun);
-    this.sun.intensity = lights.sunIntensity;
     this.sun.position.set(...lights.sunFrom);
+    this.shine();
     this.post.setGrade(grade);
   }
 }

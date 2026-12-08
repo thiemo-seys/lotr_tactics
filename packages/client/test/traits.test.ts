@@ -1,7 +1,7 @@
 import { TRAITS, UNITS, type OwnedUnit, type TraitId, type UnitId, type ItemId } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
 import { PITS, type PlacedUnit } from '@lotr-tactics/sim';
-import { TRAIT_COLOURS, TRAIT_IDS, crestNeeds, fedNote, fedUnit, forgeProgress, huntNote, huntedUnit, nextBreakpoint, pitsNote, traitInfo, traitRows, traitUnits } from '../src/traits.js';
+import { TRAIT_COLOURS, TRAIT_IDS, countsTowards, crestNeeds, fedNote, fedUnit, forgeProgress, huntNote, huntedUnit, nextBreakpoint, pitsNote, traitInfo, traitRows, traitUnits } from '../src/traits.js';
 
 let nextId = 1;
 const unit = (unitId: UnitId, items: ItemId[] = []): OwnedUnit => ({ id: nextId++, unitId, star: 1, items });
@@ -276,5 +276,27 @@ describe("the forge's heat and the Nazgûl's prey", () => {
     ];
     expect(fedUnit(side, [], 0)).toBe(side[2]);
     expect(huntNote(null)).toBe('Their Nazgûl would find no prey on your board.');
+  });
+});
+
+describe('the spotlight', () => {
+  it('lights a unit for its origin and each of its classes, and for no other trait', () => {
+    for (const id of Object.keys(UNITS) as UnitId[]) {
+      const own = new Set<TraitId>([UNITS[id].origin, ...UNITS[id].classes]);
+      for (const trait of TRAIT_IDS) expect(countsTowards(trait, unit(id)), `${id} for ${trait}`).toBe(own.has(trait));
+    }
+  });
+
+  it('lights a unit wearing a Ring of the Nine for the Nazgûl, as the tracker counts it, and for nothing else of the ring', () => {
+    const boromir = unit('boromir', ['ring-of-the-nine']);
+    expect(countsTowards('nazgul', boromir)).toBe(true);
+    expect(countsTowards('nazgul', unit('boromir'))).toBe(false);
+    for (const trait of TRAIT_IDS) if (trait !== 'nazgul') expect(countsTowards(trait, boromir)).toBe(countsTowards(trait, unit('boromir')));
+  });
+
+  it('never lights a monster or a summon', () => {
+    for (const unitId of ['goblin', 'warg', 'eye-nazgul']) {
+      for (const trait of TRAIT_IDS) expect(countsTowards(trait, { unitId, items: ['ring-of-the-nine'] })).toBe(false);
+    }
   });
 });

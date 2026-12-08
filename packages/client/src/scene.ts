@@ -54,6 +54,8 @@ import { CalloutView } from './ui/callouts.js';
 import { UnitLabel } from './ui/labels.js';
 import { labelMarksInto, noMarks } from './label-marks.js';
 import { isLarge, modelStar } from './units.js';
+import { sync, type EffectView } from './view-sync.js';
+import { Spotlight, type SpotMatch } from './spotlight.js';
 
 /** How far a board hex's corners are from its centre. */
 const HEX_TILE_RADIUS = HEX_RADIUS;
@@ -127,11 +129,6 @@ interface StarUpParts {
   shellMaterial: THREE.MeshStandardMaterial | null;
   /** How long its hit-stop has held it so far, which holds the unit's idle. */
   held: number;
-}
-
-/** What draws an effect, marked with the last frame its effect was in the playback's lists (`sync`). */
-interface EffectView {
-  seen: number;
 }
 
 /** A floating number. */
@@ -346,6 +343,8 @@ export class FightScene {
   private shadersReady = 0;
   /** The arena the board stands in, with its lights, grade and ambience, which the page lets move or holds still (ui/ambience-choice.ts). */
   readonly arena: ArenaStage;
+  /** The trait spotlight, which dims the arena (spotlight.ts). */
+  private readonly spot = new Spotlight((share) => this.arena.dim(share));
   /** When pawns swap for their models: once their shader is ready, a few a frame. */
   private readonly swaps = new ModelSwaps();
   /**
@@ -464,11 +463,16 @@ export class FightScene {
     this.buildBench();
     this.buildBenchNote();
     this.buildMarker();
-    this.scene.add(this.fightLayer, this.benchLayer);
+    this.scene.add(this.fightLayer, this.benchLayer, this.spot.group);
     this.compileEffects();
     this.resize();
     // Panels such as the shop bar change the container's size without resizing the window.
     new ResizeObserver(() => this.resize()).observe(container);
+  }
+
+  /** Lights the units on screen that `match` picks and darkens the rest, or none (game-spec section 12, The spotlight). */
+  spotlight(match: SpotMatch): void {
+    if (this.spot.set(match)) this.redraws.change();
   }
 
   /** Stands the board in another arena (arena.ts, ArenaStage). It changes nothing in a fight. */
@@ -953,6 +957,7 @@ export class FightScene {
     // The planning board and bench, or the bench during a fight, with their star-ups.
     this.updateStarUps(seconds);
     this.updatePlanning(seconds);
+    this.spot.update(this.planning.values(), this.units);
     const starUps = this.starUpList;
     this.starUpShown = starUps.length > 0;
     const file = fight ? [] : this.filePoints;
@@ -1669,34 +1674,3 @@ function modelBody(copy: ModelCopy, unitId: UnitState['unitId'], star: Star): Bo
 
 /** Treebeard's boulder, on a bone of its own (art/units/treebeard.py), hidden as he throws a unit instead. */
 const BOULDER_BONE = 'boulder';
-
-
-/**
- * Removes the views of items that are gone, then adds a view for each new item. Views are marked
- * with the frame their item was last seen in, so a frame in which nothing comes or goes, as most
- * don't, allocates nothing.
- */
-function sync<K, V extends EffectView>(views: Map<K, V>, items: readonly K[], frame: number, create: (item: K) => V, remove: (view: V) => void): void {
-  let kept = 0;
-  for (let i = 0; i < items.length; i++) {
-    const view = views.get(items[i]!);
-    if (view === undefined) continue;
-    view.seen = frame;
-    kept++;
-  }
-  if (kept < views.size) {
-    for (const [item, view] of views) {
-      if (view.seen === frame) continue;
-      remove(view);
-      views.delete(item);
-    }
-  }
-  if (kept === items.length) return;
-  for (let i = 0; i < items.length; i++) {
-    const item = items[i]!;
-    if (views.has(item)) continue;
-    const view = create(item);
-    view.seen = frame;
-    views.set(item, view);
-  }
-}

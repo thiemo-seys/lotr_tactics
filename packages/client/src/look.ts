@@ -60,6 +60,17 @@ export const PAWN_COLOUR = 0x8a8378;
 export const TEAM_COLOURS = { A: 0x4a90d9, B: 0xd9534f } as const;
 
 /**
+ * The play page's trait spotlight (docs/game-spec.md section 12, The spotlight): the arena's lights
+ * drop to `dim` of their strength while the units with the trait keep theirs. Under each of those, a
+ * `pool` of light on the ground: a disc `radius` wide in `colour`, at `strength`, full out to
+ * 1 - 1/`edge` of its radius and fading to nothing at its rim, `lift` above the ground.
+ */
+export const SPOTLIGHT = {
+  dim: 0.3,
+  pool: { radius: 0.85, colour: 0xffe7bf, strength: 0.45, edge: 1.6, lift: 0.02 },
+} as const;
+
+/**
  * Each half of the board in two shades of stone, alternating by column: the near side's half as A,
  * pale sandstone, and the other as B, a darker, redder stone. The art scripts copy them too.
  */

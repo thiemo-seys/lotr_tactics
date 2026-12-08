@@ -204,6 +204,8 @@ function unitCard(
   const traitNames = traits.map((trait) => TRAITS[trait].name).join(', ');
   const ownedText = owned.length === 0 ? '' : `, you have ${owned.length}${mark === 'completes' ? ', buying it makes a 2★' : ''}`;
   card.setAttribute('aria-label', `${def.name}, ${def.cost} gold, ${traitNames}${ownedText}${buy.ok ? '' : `: ${buy.reason}`}`);
+  // Which unit it offers, for the trait spotlight (play/spotlight.ts).
+  card.dataset.unit = id;
   setEnabled(card, buy.ok);
   // Asked for when shown, so its trait counts follow the board.
   setTip(card, () => unitTip(id, buy.ok ? undefined : { text: buy.reason, reason: true }, shopper()));
