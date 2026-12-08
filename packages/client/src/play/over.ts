@@ -9,7 +9,7 @@ import { plural } from '../hud.js';
 import { TRAIT_ICONS } from '../icons.js';
 import { medal } from '../players.js';
 import { portraitUrl } from '../portraits.js';
-import { unitTip } from '../tips.js';
+import { ownedUnitTip } from '../tips.js';
 import { itemChip, traitBadge } from '../ui/chips.js';
 import { el, icon, rebuild, starBadge } from '../ui/dom.js';
 import { setTip } from '../ui/tooltip.js';
@@ -119,7 +119,7 @@ function unitCard(unit: OwnedUnit): HTMLElement {
     el('span', 'info', el('span', 'name-line', el('span', 'name', def.name), starBadge(unit.star, 'star')), unit.items.length > 0 ? el('span', 'items', ...unit.items.map((id) => itemChip(id, 'sm'))) : null),
   );
   card.setAttribute('aria-label', `${def.name}, ${unit.star} star`);
-  setTip(card, () => unitTip(unit.unitId));
+  setTip(card, () => ownedUnitTip(unit));
   return card;
 }
 
