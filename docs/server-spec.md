@@ -118,7 +118,7 @@ The match is always in one step:
 | `over` | When the lobby closes | |
 
 - **Entering a step:**
-  - **Council:** bots in the current group pick one at a time, so people see each pick as it comes: in seat order, each `TIMERS.councilBotPick` (1.5 seconds *(placeholder)*) after the turn starts or after the bot pick before it was due, which keeps the pace when updates come late. A person's pick in between doesn't change the bots' times. A bot that finds nothing it would take isn't asked again in that turn, and the turn's time running out picks for it (`advance()`). If the bots complete the group, the next group starts. Once every person is out, nobody watches, so the bots pick at once (`council-pace.ts`).
+  - **Council:** bots in the current group pick one at a time, so people see each pick as it comes: in the group's own order, lowest HP first as the Council's seals show it (`game-spec.md` sections 9.6 and 12), each `TIMERS.councilBotPick` (1.5 seconds *(placeholder)*) after the turn starts or after the bot pick before it was due, which keeps the pace when updates come late. A person's pick in between doesn't change the bots' times. A bot that finds nothing it would take isn't asked again in that turn, and the turn's time running out picks for it (`advance()`). If the bots complete the group, the next group starts. Once every person is out, nobody watches, so the bots pick at once, those still to pick in the turn the last person leaves included (`council-pace.ts`).
   - **Planning:** bots plan, in an order that rotates by one seat each round.
 - **Early ends:** a step ends early only if at least one connected person still in the game counts towards it. With nobody connected, steps run on their timers.
 - **Ready** applies to the current step and resets when the next one starts. In planning it means "end planning". In a fight step it means "I've finished watching". It can't be taken back.
@@ -344,7 +344,7 @@ The play page (`game-spec.md` section 12) talks to a `Connection`. The connectio
 
 **Match**
 - Steps and their timers with a fake `Host`: a Council turn, planning, the fight step, and the next round.
-- Bots in a Council turn picking one at a time, in seat order, each `councilBotPick` after the last, the person seeing each pick, the next group starting once they complete theirs, and their picks kept in the record so a replay picks the same.
+- Bots in a Council turn picking one at a time, in the group's order, each `councilBotPick` after the last, the person seeing each pick, the next group starting once they complete theirs, and their picks kept in the record so a replay picks the same. A bot that takes nothing isn't asked again. Once the last person leaves partway through a turn, the bots still to pick pick at once, with no `botPick` inputs.
 - Planning ends early when every connected person is Ready, and not when nobody is connected.
 - During a fight step, shopping and actions on the bench are allowed, and actions that touch the board are refused.
 - Bots act for empty seats and for disconnected people, and stop when the person rejoins.
