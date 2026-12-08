@@ -27,7 +27,7 @@ import {
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DObject, CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
-import { loadArena } from './arena.js';
+import { ArenaStage } from './arena.js';
 import { fightFacing, fightPoseInto, labelLift, newPose, planningPoseInto, sinkDelay } from './animation.js';
 import { Animator } from './animator.js';
 import { HEX_RADIUS, benchToWorld, hexToWorld, placeAtPoint, type Point } from './layout.js';
@@ -44,7 +44,7 @@ import type { GiftRow } from './gifts.js';
 import { liveryOf } from './livery.js';
 import { icon } from './ui/dom.js';
 import { EFFECT_TICKS, FLOATING_TEXT, type FloatingText, type MutablePoint, type Playback } from './playback.js';
-import { ARENAS, BENCH_NOTE_HEIGHT, BOARD_COLOURS, GIFT_ROWS, CAMERA, CAMERA_FOV, CAMERA_LIMITS, DEFAULT_ARENA, EFFECTS, MAX_PIXEL_RATIO, PAWN_COLOUR, STAR_UP, type ArenaId, type ArenaLook, type CameraView, type Framing } from './look.js';
+import { BENCH_NOTE_HEIGHT, BOARD_COLOURS, GIFT_ROWS, CAMERA, CAMERA_FOV, CAMERA_LIMITS, DEFAULT_ARENA, EFFECTS, MAX_PIXEL_RATIO, PAWN_COLOUR, STAR_UP, type ArenaId, type CameraView, type Framing } from './look.js';
 import { Post } from './post.js';
 import { stoneTiles } from './tiles.js';
 import { LABEL, LARGE_PAWN_SCALE, MINOR_PAWN_SCALE } from './stars.js';
@@ -344,14 +344,8 @@ export class FightScene {
   private readonly shaders = new Map<ModelShader, 'compiling' | 'ready'>();
   /** How many of the shaders are ready. */
   private shadersReady = 0;
-  /** Whether the arena has loaded, or failed to. */
-  private arenaSettled = false;
-  /** The arena the person chose, and the one drawn, which follows it once it has loaded. */
-  private arenaChosen: ArenaId = DEFAULT_ARENA;
-  private arenaDrawn: THREE.Object3D | null = null;
-  /** The arena's sky over its ground, and its sun (look.ts, ArenaLook). */
-  private readonly sky = new THREE.HemisphereLight();
-  private readonly sun = new THREE.DirectionalLight();
+  /** The arena the board stands in, with its lights, grade and ambience. */
+  private readonly arena: ArenaStage;
   /** When pawns swap for their models: once their shader is ready, a few a frame. */
   private readonly swaps = new ModelSwaps();
   /**
@@ -460,16 +454,12 @@ export class FightScene {
       if (this.unitAt(event.clientX, event.clientY, event.target) === null) this.resetCamera();
     });
 
-    // The background, fog and lights are the arena's (setArena), set as it arrives.
-    this.scene.background = new THREE.Color();
     this.callouts = new CalloutView(container);
-    this.scene.fog = new THREE.Fog(0, 1, 2);
-    this.scene.add(this.sky, this.sun);
-    this.light(ARENAS[arena]);
     // The effects' lights are in the scene from the start, unlit, so every shader is built with them
     // and the first effect that lights the ground compiles nothing (section 5, Effects, Cost).
     this.scene.add(this.fx.group, ...this.fx.lights);
-    this.setArena(arena);
+    // The background, fog, lights and grade are the arena's, set as it arrives.
+    this.arena = new ArenaStage(this.scene, this.post, () => this.redraws.change(), arena);
     this.buildBoard();
     this.buildBench();
     this.buildBenchNote();
@@ -482,39 +472,9 @@ export class FightScene {
   }
 
 
-  /**
-   * Stands the board in another arena (docs/viewer-spec.md section 3, Arena). The one drawn stays
-   * until the new one has loaded, then the arena, its background, fog, lights and grade change
-   * together. It changes nothing in a fight.
-   */
+  /** Stands the board in another arena (arena.ts, ArenaStage). It changes nothing in a fight. */
   setArena(id: ArenaId): void {
-    this.arenaChosen = id;
-    void loadArena(id).then((arena) => {
-      // Another chosen while this one loaded.
-      if (this.arenaChosen !== id) return;
-      this.arenaSettled = true;
-      if (this.arenaDrawn !== null) this.scene.remove(this.arenaDrawn);
-      this.arenaDrawn = arena;
-      if (arena !== null) this.scene.add(arena);
-      this.light(ARENAS[id]);
-      this.redraws.change();
-    });
-  }
-
-  /** The background, fog, lights and grade of an arena. */
-  private light({ atmosphere, lights, grade }: ArenaLook): void {
-    (this.scene.background as THREE.Color).setHex(atmosphere.colour);
-    const fog = this.scene.fog as THREE.Fog;
-    fog.color.setHex(atmosphere.colour);
-    fog.near = atmosphere.fogNear;
-    fog.far = atmosphere.fogFar;
-    this.sky.color.setHex(lights.sky);
-    this.sky.groundColor.setHex(lights.ground);
-    this.sky.intensity = lights.ambient;
-    this.sun.color.setHex(lights.sun);
-    this.sun.intensity = lights.sunIntensity;
-    this.sun.position.set(...lights.sunFrom);
-    this.post.setGrade(grade);
+    this.arena.choose(id);
   }
   /**
    * How much of what the scene draws with has loaded, or failed for good, for the play page's loading
@@ -525,7 +485,7 @@ export class FightScene {
     const models = openingModelsSettled();
     const settled = models.done >= models.total;
     const shaders = settled && modelShaders().every((shader) => this.shaders.get(shader) === 'ready');
-    return { done: models.done + (this.arenaSettled ? 1 : 0) + (shaders ? 1 : 0), total: models.total + 2 };
+    return { done: models.done + (this.arena.settled ? 1 : 0) + (shaders ? 1 : 0), total: models.total + 2 };
   }
 
   /** Turns the mouse controls on or off, so dragging a unit doesn't also turn the camera. */
@@ -972,7 +932,7 @@ export class FightScene {
     for (const star of this.starUps.bellsInto(this.bells, seconds)) this.onStarUpBell?.(star);
     this.starUps.update(seconds);
     const still = this.reducedMotion.matches;
-    if (!this.redraws.due(this.playback, this.idlers, still, this.starUps.list.length > 0 || this.starUpShown)) return;
+    if (!this.redraws.due(this.playback, this.idlers, still, this.starUps.list.length > 0 || this.starUpShown, this.arena.ambience !== null)) return;
     this.frame++;
     // The camera first, as the effects' billboards face it.
     this.controls.update();
@@ -1020,7 +980,8 @@ export class FightScene {
     position.x += this.shake.x;
     position.y += this.shake.y;
     position.z += this.shake.z;
-    this.post.render(this.renderer, this.scene, this.camera, this.controls.target);
+    this.arena.update(seconds, still, this.camera, this.renderer);
+    this.post.render(this.renderer, this.scene, this.camera, this.controls.target, this.arena.ambience?.heat ?? null);
     // The renderer has just brought every matrix up to date, so the labels needn't do it again.
     this.scene.matrixWorldAutoUpdate = false;
     this.labels.render(this.scene, this.camera);

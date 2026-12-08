@@ -1,7 +1,9 @@
 // What is laid over each frame (docs/viewer-spec.md section 3, Arena): the scene is drawn into a
 // texture, with its depth; blurred round the board, more the further along the ground from what
 // the camera looks at, in two passes, across and down; then graded, warmer and softer away from the
-// board, with a vignette, and written to the canvas in display colours. The numbers are in look.ts.
+// board, with a vignette, and written to the canvas in display colours. Where an arena's fire
+// shimmers (ambient-lava.ts), the graded frame is drawn once more, its pixels pushed about where the
+// heat's mask says. The numbers are in look.ts and ambient-looks.ts.
 
 import * as THREE from 'three';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
@@ -93,6 +95,35 @@ const GRADE_FRAGMENT = /* glsl */ `
   }
 `;
 
+/** The graded frame with its pixels pushed about where the heat's mask is, by up to `amount` CSS pixels. */
+const SHIMMER_FRAGMENT = /* glsl */ `
+  uniform sampler2D tFrame;
+  uniform sampler2D tMask;
+  uniform float time;
+  uniform vec2 css;
+  uniform float amount;
+  varying vec2 vUv;
+
+  void main() {
+    float m = min(1.0, texture2D(tMask, vUv).r);
+    vec2 px = vUv * css;
+    vec2 w = vec2(
+      sin(px.y * 0.13 + time * 5.0 + sin(px.x * 0.05 + time * 1.3) * 2.0),
+      cos(px.x * 0.09 - time * 4.3 + sin(px.y * 0.07) * 2.0));
+    gl_FragColor = texture2D(tFrame, vUv + w * m * amount / css);
+  }
+`;
+
+/** Heat shimmering over an arena's fire: how far it pushes pixels, its time, and its mask. */
+export interface Heat {
+  /** In CSS pixels. */
+  readonly amount: number;
+  /** In seconds. */
+  readonly time: number;
+  /** Draws into `target` where the heat shimmers, 0 to 1 in red, hidden behind what `depth` has nearer. */
+  drawMask(renderer: THREE.WebGLRenderer, camera: THREE.Camera, depth: THREE.Texture, target: THREE.WebGLRenderTarget): void;
+}
+
 export class Post {
   /** The scene as drawn, multisampled, with its depth. */
   private readonly scene: THREE.WebGLRenderTarget;
@@ -102,6 +133,10 @@ export class Post {
   private readonly blur: THREE.ShaderMaterial;
   private readonly grade: THREE.ShaderMaterial;
   private readonly quad = new FullScreenQuad();
+  /** The graded frame and the heat's mask, at half size, while an arena's fire shimmers; never drawn into otherwise. */
+  private readonly graded = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false });
+  private readonly mask = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false });
+  private readonly shimmer: THREE.ShaderMaterial;
   private pixelRatio = 1;
 
   constructor() {
@@ -142,6 +177,13 @@ export class Post {
       depthTest: false,
       depthWrite: false,
     });
+    this.shimmer = new THREE.ShaderMaterial({
+      uniforms: { tFrame: { value: this.graded.texture }, tMask: { value: this.mask.texture }, time: { value: 0 }, css: { value: new THREE.Vector2(1, 1) }, amount: { value: 0 } },
+      vertexShader: VERTEX,
+      fragmentShader: SHIMMER_FRAGMENT,
+      depthTest: false,
+      depthWrite: false,
+    });
     this.setGrade(ARENAS[DEFAULT_ARENA].grade);
   }
 
@@ -170,12 +212,14 @@ export class Post {
     this.pixelRatio = pixelRatio;
     const w = Math.max(1, Math.floor(width * pixelRatio));
     const h = Math.max(1, Math.floor(height * pixelRatio));
-    for (const target of [this.scene, this.across, this.down]) target.setSize(w, h);
+    for (const target of [this.scene, this.across, this.down, this.graded]) target.setSize(w, h);
+    this.mask.setSize(Math.ceil(w / 2), Math.ceil(h / 2));
     this.grade.uniforms.aspect!.value = width / Math.max(1, height);
+    (this.shimmer.uniforms.css!.value as THREE.Vector2).set(width, height);
   }
 
-  /** Draws `scene` from `camera`, in focus round `focus`, to the canvas. */
-  render(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera, focus: THREE.Vector3): void {
+  /** Draws `scene` from `camera`, in focus round `focus`, to the canvas, shimmering where `heat` says. */
+  render(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera, focus: THREE.Vector3, heat: Heat | null = null): void {
     for (const material of [this.blur, this.grade]) {
       const u = material.uniforms;
       (u.projectionInverse!.value as THREE.Matrix4).copy(camera.projectionMatrixInverse);
@@ -198,6 +242,15 @@ export class Post {
     this.quad.render(renderer);
 
     this.quad.material = this.grade;
+    renderer.setRenderTarget(heat === null ? null : this.graded);
+    this.quad.render(renderer);
+    if (heat === null) return;
+
+    heat.drawMask(renderer, camera, this.scene.depthTexture!, this.mask);
+    const u = this.shimmer.uniforms;
+    u.time!.value = heat.time;
+    u.amount!.value = heat.amount;
+    this.quad.material = this.shimmer;
     renderer.setRenderTarget(null);
     this.quad.render(renderer);
   }
