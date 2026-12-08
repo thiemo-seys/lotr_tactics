@@ -1,0 +1,70 @@
+name: Golden engines
+
+# The golden hashes in Firefox, WebKit and Chromium, whose engines run the client's sim
+# (docs/sim-spec.md sections 4 and 15). Only the sim, its tests and the toolchain can change what
+# they give, so the workflow runs only for a change to one of those.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'packages/sim/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - 'tsconfig.base.json'
+      - '.nvmrc'
+      - '.github/workflows/golden-engines.yml'
+  pull_request:
+    paths:
+      - 'packages/sim/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - 'tsconfig.base.json'
+      - '.nvmrc'
+      - '.github/workflows/golden-engines.yml'
+
+jobs:
+  golden-engines:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Name the caches after Playwright's version and the runner's image
+        id: keys
+        run: |
+          version=$(pnpm --filter @lotr-tactics/sim exec playwright --version | cut -d' ' -f2)
+          echo "browsers=playwright-$ImageOS-$version" >> "$GITHUB_OUTPUT"
+          echo "apt=apt-$ImageOS-$ImageVersion-$version" >> "$GITHUB_OUTPUT"
+          echo "apt-prefix=apt-$ImageOS-" >> "$GITHUB_OUTPUT"
+      # Downloading the browsers takes half a minute.
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ steps.keys.outputs.browsers }}
+      # The packages the browsers need from the system: Ubuntu's mirror sometimes takes minutes to
+      # send them. They follow the runner's image, which changes about weekly.
+      - uses: actions/cache@v6
+        with:
+          path: ~/apt-archives/*.deb
+          key: ${{ steps.keys.outputs.apt }}
+          restore-keys: ${{ steps.keys.outputs.apt-prefix }}
+      - name: Install the browsers and the packages they need
+        run: |
+          # apt keeps what it downloads where the cache saves it from, and dpkg skips the syncs a
+          # machine that is thrown away doesn't need.
+          mkdir -p ~/apt-archives/partial
+          printf 'Dir::Cache::Archives "%s";\nAPT::Keep-Downloaded-Packages "true";\n' "$HOME/apt-archives" \
+            | sudo tee /etc/apt/apt.conf.d/90golden-engines
+          echo force-unsafe-io | sudo tee /etc/dpkg/dpkg.cfg.d/90golden-engines
+          # The tests run headless, so Chromium's headless shell is enough.
+          pnpm --filter @lotr-tactics/sim exec playwright install --with-deps --only-shell firefox webkit chromium
+          # Drop the packages a newer image no longer installs, so the cache doesn't grow.
+          sudo apt-get autoclean
+      - run: pnpm --filter @lotr-tactics/sim test:engines
