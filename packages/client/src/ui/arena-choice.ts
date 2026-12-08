@@ -4,6 +4,7 @@
 
 import { ARENAS, ARENA_IDS, arenaOf, type ArenaId } from '../look.js';
 import type { FightScene } from '../scene.js';
+import { ambienceButton } from './ambience-choice.js';
 import { el, icon } from './dom.js';
 
 const KEY = 'lotr-tactics-arena';
@@ -27,7 +28,8 @@ function save(id: ArenaId): void {
 
 /**
  * The arenas as a group of choices at the end of the play page's menu, `list`, each a toggle that
- * leaves the menu open, so the person sees the arena change behind it.
+ * leaves the menu open, so the person sees the arena change behind it, and after them the switch
+ * that lets the arenas move or holds them still (ambience-choice.ts).
  */
 export function arenaMenu(list: HTMLElement, scene: FightScene): void {
   let chosen = savedArena();
@@ -45,7 +47,10 @@ export function arenaMenu(list: HTMLElement, scene: FightScene): void {
   group.setAttribute('aria-labelledby', 'arena-heading');
   const heading = el('span', 'hud-menu-heading', icon('arena'), 'Arena');
   heading.id = 'arena-heading';
-  list.append(heading, group);
+  const moving = el('button', 'hud-menu-item', icon('volcano'), 'Ambience', el('span', 'check'));
+  moving.type = 'button';
+  list.append(heading, group, moving);
+  ambienceButton(moving, scene);
 
   const show = () => {
     for (const { id, item } of items) item.setAttribute('aria-pressed', String(id === chosen));

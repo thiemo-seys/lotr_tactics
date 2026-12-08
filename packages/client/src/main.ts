@@ -6,6 +6,7 @@ import { linkNote, readFightLink, type LinkedFight } from './fight-link.js';
 import { describe, logClass } from './log.js';
 import { Playback } from './playback.js';
 import { FightScene } from './scene.js';
+import { ambienceButton } from './ui/ambience-choice.js';
 import { arenaSelect, savedArena } from './ui/arena-choice.js';
 import { el, fillIcons, icon, rebuild, setText, show, toggle } from './ui/dom.js';
 import { fighterTip } from './tips.js';
@@ -76,6 +77,7 @@ for (const select of [boardA, boardB]) {
 }
 const scene = new FightScene(element('view'), 'board', savedArena());
 arenaSelect(element<HTMLSelectElement>('arena'), scene);
+ambienceButton(element('ambience'), scene);
 let settings = readSettings();
 // A fight from a link the play page copied, played instead of the boards chosen above until New
 // fight (section 6, Fight links).

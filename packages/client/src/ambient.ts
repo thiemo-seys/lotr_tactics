@@ -59,6 +59,11 @@ export class Ambience {
     this.group.name = 'ambience';
   }
 
+  /** Switches the fire's breathing and firelight on, or off, leaving the arena's glow as it was built. */
+  set on(on: boolean) {
+    this.shared.uOn.value = on ? 1 : 0;
+  }
+
   /**
    * Moves everything to `seconds` of the ambience's own time, seen from `camera` on a canvas
    * `height` device pixels tall.
