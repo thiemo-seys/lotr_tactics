@@ -19,6 +19,12 @@ describe('assets', () => {
     expect(assetUrl(kind, name)).toBe(`${import.meta.env.BASE_URL}${folder}/${files[0]}`);
   });
 
+  it("ends a file's URL with its version in a build, and with nothing in the dev server", () => {
+    expect(assetUrl('models', 'frodo', { 'models/frodo': 'Xy12_-ab' })).toBe(`${import.meta.env.BASE_URL}models/frodo.glb?v=Xy12_-ab`);
+    expect(assetUrl('models', 'sam', { 'models/frodo': 'Xy12_-ab' })).toBe(`${import.meta.env.BASE_URL}models/sam.glb`);
+    expect(assetUrl('portraits', 'frodo', { 'models/frodo': 'Xy12_-ab' })).toBe(`${import.meta.env.BASE_URL}portraits/frodo.webp`);
+  });
+
   it('is the only module that builds a URL into public/', () => {
     const modules = readdirSync(SRC, { recursive: true, encoding: 'utf8' }).filter((file) => file.endsWith('.ts'));
     const building = modules.filter((file) => readFileSync(new URL(file, SRC), 'utf8').includes('import.meta.env.BASE_URL'));

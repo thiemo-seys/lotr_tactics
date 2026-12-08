@@ -12,8 +12,3 @@ const AVAILABLE: ReadonlySet<string> = new Set(PORTRAIT_FILES);
 export function portraitUrl(unitId: UnitId, available: ReadonlySet<string> = AVAILABLE): string | null {
   return available.has(unitId) ? assetUrl('portraits', unitId) : null;
 }
-
-/** The URLs of every unit's portrait there is, for the play page to load before a game. */
-export function portraitUrls(available: ReadonlySet<string> = AVAILABLE): string[] {
-  return [...available].sort().map((unitId) => assetUrl('portraits', unitId));
-}

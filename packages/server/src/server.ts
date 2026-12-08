@@ -1,11 +1,14 @@
 // The Node server: HTTP for the built client and WebSockets for games (docs/server-spec.md section 9).
 
 import { randomInt, randomUUID } from 'node:crypto';
-import { createReadStream, readFileSync, statSync } from 'node:fs';
+import { createReadStream, readFileSync, statSync, type Stats } from 'node:fs';
+import { readFile } from 'node:fs/promises';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { extname, join, resolve, sep } from 'node:path';
 import { performance } from 'node:perf_hooks';
+import { promisify } from 'node:util';
+import { gzip } from 'node:zlib';
 import { WebSocketServer, type WebSocket } from 'ws';
 import { SERVER } from './config.js';
 import type { Host } from './host.js';
@@ -96,7 +99,7 @@ export function startServer(options: ServerOptions): Promise<RunningServer> {
       response.writeHead(405).end();
       return;
     }
-    serveFile(root, request.url ?? '/', response);
+    serveFile(root, request, response);
   });
 
   const sockets = new WebSocketServer({ noServer: true, maxPayload: SERVER.maxMessageBytes });
@@ -352,21 +355,95 @@ export function buildOf(root: string | null): string {
   }
 }
 
-function serveFile(root: string | null, url: string, response: ServerResponse): void {
-  const file = root === null ? null : filePath(root, url);
-  if (file === null) {
+/** The kinds of file sent compressed to a browser that takes gzip: text, and the models and arenas. */
+const COMPRESSIBLE: ReadonlySet<string> = new Set(['.html', '.js', '.css', '.json', '.map', '.svg', '.glb', '.webmanifest']);
+
+/** A year, in seconds: how long a browser may keep a file whose URL changes whenever the file does. */
+const KEEP_SECONDS = 31_536_000;
+
+const gzipped = promisify(gzip);
+
+/** Each compressed file, made once for the size and time of the file it was made from. */
+const compressed = new Map<string, { readonly stamp: string; readonly body: Promise<Buffer> }>();
+
+/**
+ * Sends a file of the client (section 9, Caching): for good to a URL that changes whenever its file
+ * does, revalidated by its `ETag` or `Last-Modified` otherwise, and gzipped where it is worth it and
+ * the browser takes it.
+ */
+function serveFile(root: string | null, request: IncomingMessage, response: ServerResponse): void {
+  const url = request.url ?? '/';
+  const found = root === null ? null : filePath(root, url);
+  if (found === null) {
     response.writeHead(404, { 'content-type': 'text/plain; charset=utf-8', 'x-content-type-options': 'nosniff' }).end('Not found');
     return;
   }
-  response.writeHead(200, {
-    'content-type': CONTENT_TYPES[extname(file)] ?? 'application/octet-stream',
+  const { file, stats } = found;
+  const kind = extname(file);
+  const stamp = `${stats.size.toString(36)}-${Math.floor(stats.mtimeMs).toString(36)}`;
+  const zip = COMPRESSIBLE.has(kind) && takesGzip(request.headers['accept-encoding']);
+  const etag = `"${stamp}${zip ? '-gz' : ''}"`;
+  const headers: Record<string, string | number> = {
+    'content-type': CONTENT_TYPES[kind] ?? 'application/octet-stream',
     'x-content-type-options': 'nosniff',
-  });
-  createReadStream(file).pipe(response);
+    'cache-control': keptForGood(url) ? `public, max-age=${KEEP_SECONDS}, immutable` : 'no-cache',
+    etag,
+    'last-modified': stats.mtime.toUTCString(),
+  };
+  if (COMPRESSIBLE.has(kind)) headers.vary = 'Accept-Encoding';
+  if (unchanged(request, etag, stats)) {
+    response.writeHead(304, headers).end();
+    return;
+  }
+  if (!zip) {
+    response.writeHead(200, { ...headers, 'content-length': stats.size });
+    createReadStream(file).pipe(response);
+    return;
+  }
+  let entry = compressed.get(file);
+  if (entry?.stamp !== stamp) {
+    entry = { stamp, body: readFile(file).then((bytes) => gzipped(bytes)) };
+    compressed.set(file, entry);
+  }
+  const { body } = entry;
+  body.then(
+    (bytes) => response.writeHead(200, { ...headers, 'content-encoding': 'gzip', 'content-length': bytes.length }).end(request.method === 'HEAD' ? undefined : bytes),
+    () => {
+      compressed.delete(file);
+      response.writeHead(500).end();
+    },
+  );
 }
 
-/** The file a URL asks for, if it is a file inside the root. */
-function filePath(root: string, url: string): string | null {
+/** Whether a URL changes whenever its file does: Vite's hashed files in `/assets/`, and `public/`'s files with a `?v=` version (the client's assets.ts). */
+function keptForGood(url: string): boolean {
+  try {
+    const { pathname, searchParams } = new URL(url, 'http://host');
+    return pathname.startsWith('/assets/') || searchParams.has('v');
+  } catch {
+    return false;
+  }
+}
+
+/** Whether an `Accept-Encoding` header takes gzip. */
+function takesGzip(header: string | undefined): boolean {
+  return (header ?? '').split(',').some((part) => {
+    const [name, ...params] = part.split(';').map((piece) => piece.trim().toLowerCase());
+    const q = params.find((param) => param.startsWith('q='));
+    return name === 'gzip' && (q === undefined || Number(q.slice(2)) > 0);
+  });
+}
+
+/** Whether the browser's copy is the file as it is: by its `If-None-Match`, or without one, its `If-Modified-Since`. */
+function unchanged(request: IncomingMessage, etag: string, stats: Stats): boolean {
+  const match = request.headers['if-none-match'];
+  if (match !== undefined) return match.split(',').some((tag) => tag.trim().replace(/^W\//, '') === etag || tag.trim() === '*');
+  const since = Date.parse(request.headers['if-modified-since'] ?? '');
+  return !Number.isNaN(since) && Math.floor(stats.mtimeMs / 1000) * 1000 <= since;
+}
+
+/** The file a URL asks for, if it is a file inside the root, with its size and time. */
+function filePath(root: string, url: string): { readonly file: string; readonly stats: Stats } | null {
   let path: string;
   try {
     path = decodeURIComponent(new URL(url, 'http://host').pathname);
@@ -377,7 +454,8 @@ function filePath(root: string, url: string): string | null {
   const file = resolve(root, `.${path}`);
   if (!file.startsWith(root + sep)) return null;
   try {
-    return statSync(file).isFile() ? file : null;
+    const stats = statSync(file);
+    return stats.isFile() ? { file, stats } : null;
   } catch {
     return null;
   }

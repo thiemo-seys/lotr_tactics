@@ -23,7 +23,7 @@ export function tongsArtUrl(): string {
   return assetUrl('items', 'smiths-tongs');
 }
 
-/** The URLs of every item's art, the One Ring's at each tier and Smith's Tongs', for the play page to load before a game. */
+/** The URLs of every item's art, the One Ring's at each tier and Smith's Tongs', for the pages to load (load-order.ts). */
 export function allItemArtUrls(): string[] {
   return [...(Object.keys(ITEMS) as ItemId[]).map(itemArtUrl), ...RING_TIERS.map(oneRingArtUrl), tongsArtUrl()];
 }

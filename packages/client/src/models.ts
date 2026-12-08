@@ -14,8 +14,10 @@ import { aimOf } from './aim.js';
 import { assetUrl } from './assets.js';
 import { CLIPS, clipsNeeded, type ClipLengths, type ClipName, type ClipSet } from './animation.js';
 import { liveryOf } from './livery.js';
+import { modelLoadOrder } from './load-order.js';
+import { OPENING, URGENT, loads } from './load-queue.js';
 import { labelHeight, pickModel, starColour, starScale, victoryRise } from './stars.js';
-import { FIGHTER_IDS, hasAbility, isLarge, modelStar } from './units.js';
+import { hasAbility, isLarge, modelStar } from './units.js';
 
 /** The material every model has that takes the unit's livery colour, the same on both sides (section 4, Livery). */
 const TEAM_MATERIAL = 'team';
@@ -112,36 +114,31 @@ export type Muzzle = readonly [number, number, number];
 
 /** Models by file name once loaded; null for a file that didn't load. */
 const models = new Map<string, Model | null>();
-/** Files asked for, loaded or not. */
-const requested = new Set<string>();
 let loaded = 0;
-/** The 1★ models `loadModels` asked for, and how many of them have loaded or failed. */
-const firstModels = new Set<string>();
-let firstSettled = 0;
+/** The 1★ models of what a game's opening can show (load-order.ts), and how many of them have loaded or failed. */
+const openingModels = new Set<string>();
+let openingSettled = 0;
 let loader: GLTFLoader | null = null;
 /** The shaders the models loaded so far need, in the order first needed, and the first model to need each. */
 const shaders: ModelShader[] = [];
 const samples = new Map<ModelShader, Model>();
 
 /**
- * Starts loading every unit's, monster's and summon's 1★ model, once, in the background. A unit's 2★
- * and 3★ models load once it is drawn (`request`).
+ * Queues every unit's, monster's and summon's 1★ model, once, to load in the background in the order
+ * load-order.ts gives, the opening's first. A unit's 2★ and 3★ models load once it is drawn (`request`).
  */
 export function loadModels(): void {
-  for (const id of FIGHTER_IDS) {
+  for (const { id, priority } of modelLoadOrder()) {
     const name = pickModel(id, 1, AVAILABLE);
     if (name === null) continue;
-    firstModels.add(name);
-    load(name, id);
+    if (priority === OPENING) openingModels.add(name);
+    load(name, id, priority);
   }
 }
 
-/**
- * How many of the 1★ models `loadModels` started have loaded or failed, of how many. The play page's
- * loading screen waits for them all.
- */
-export function firstModelsSettled(): { readonly done: number; readonly total: number } {
-  return { done: firstSettled, total: firstModels.size };
+/** How many of the opening's 1★ models have loaded or failed, of how many: the play page's loading screen waits for them. */
+export function openingModelsSettled(): { readonly done: number; readonly total: number } {
+  return { done: openingSettled, total: openingModels.size };
 }
 
 /** How many models have loaded so far. The scene swaps pawns for models when it goes up. */
@@ -182,44 +179,45 @@ export function shaderSample(shader: ModelShader): ModelCopy {
 
 /**
  * A unit's model at a star level, the level below standing in while one doesn't exist (stars.ts,
- * pickModel), or null if it has none or it is still loading. Starts loading it, if it hasn't, and the
- * next star level's, so a unit that is upgraded has its model sooner. Monsters and summons have their
- * 1★ model only.
+ * pickModel), or null if it has none or it is still loading. Loads it ahead of everything waiting, if
+ * it hasn't, and the next star level's, so a unit that is upgraded has its model sooner. Monsters and
+ * summons have their 1★ model only.
  */
 function request(unitId: UnitState['unitId'], given: Star): Model | null {
   const star = modelStar(unitId, given);
   const name = pickModel(unitId, star, AVAILABLE);
   if (name === null) return null;
-  load(name, unitId);
+  load(name, unitId, URGENT);
   if (star < 3) {
     const next = pickModel(unitId, (star + 1) as Star, AVAILABLE);
-    if (next !== null) load(next, unitId);
+    if (next !== null) load(next, unitId, URGENT);
   }
   return models.get(name) ?? null;
 }
 
-function load(name: string, unitId: UnitState['unitId']): void {
-  if (requested.has(name)) return;
-  requested.add(name);
-  loader ??= new GLTFLoader();
-  loader
-    .loadAsync(assetUrl('models', name))
-    .then((gltf) => {
-      const model = prepare(name, unitId, gltf.scene, gltf.animations);
-      models.set(name, model);
-      if (!samples.has(model.shader)) {
-        samples.set(model.shader, model);
-        shaders.push(model.shader);
-      }
-      loaded++;
-    })
-    .catch((error: unknown) => {
-      models.set(name, null);
-      console.warn(`The model ${name} didn't load, so its unit is drawn as a pawn.`, error);
-    })
-    .finally(() => {
-      if (firstModels.has(name)) firstSettled++;
-    });
+/** Queues a model file to load at a priority (load-queue.ts), or moves it up to it; each file loads once. */
+function load(name: string, unitId: UnitState['unitId'], priority: number): void {
+  const url = assetUrl('models', name);
+  loads.add(url, priority, () =>
+    (loader ??= new GLTFLoader())
+      .loadAsync(url)
+      .then((gltf) => {
+        const model = prepare(name, unitId, gltf.scene, gltf.animations);
+        models.set(name, model);
+        if (!samples.has(model.shader)) {
+          samples.set(model.shader, model);
+          shaders.push(model.shader);
+        }
+        loaded++;
+      })
+      .catch((error: unknown) => {
+        models.set(name, null);
+        console.warn(`The model ${name} didn't load, so its unit is drawn as a pawn.`, error);
+      })
+      .finally(() => {
+        if (openingModels.has(name)) openingSettled++;
+      }),
+  );
 }
 
 function prepare(name: string, unitId: UnitState['unitId'], scene: THREE.Object3D, animations: readonly THREE.AnimationClip[]): Model {

@@ -20,8 +20,20 @@ export const ASSETS = {
 
 export type AssetKind = keyof typeof ASSETS;
 
-/** The URL of a file in `public/`, by its kind and its name without the extension; relative to the page, so the built client works from any folder. */
-export function assetUrl(kind: AssetKind, name: string): string {
+/**
+ * Each file's version in a build, by `<folder>/<name>`: the start of a hash of its content, from
+ * vite.config.ts. None in the dev server and the tests, nor while vite.config.ts reads `ASSETS`.
+ */
+const VERSIONS: Readonly<Record<string, string>> = typeof __ASSET_VERSIONS__ === 'undefined' ? {} : __ASSET_VERSIONS__;
+
+/**
+ * The URL of a file in `public/`, by its kind and its name without the extension; relative to the
+ * page, so the built client works from any folder. In a build it ends in `?v=` and the file's
+ * version, so browsers may keep it for good and a changed file has a new URL (docs/server-spec.md
+ * section 9, Caching).
+ */
+export function assetUrl(kind: AssetKind, name: string, versions: Readonly<Record<string, string>> = VERSIONS): string {
   const { folder, extension } = ASSETS[kind];
-  return `${import.meta.env.BASE_URL}${folder}/${name}${extension}`;
+  const version = versions[`${folder}/${name}`];
+  return `${import.meta.env.BASE_URL}${folder}/${name}${extension}${version === undefined ? '' : `?v=${version}`}`;
 }

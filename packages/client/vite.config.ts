@@ -1,5 +1,6 @@
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { securityHeaders } from '@lotr-tactics/server/security';
 import { defineConfig, type Plugin } from 'vite';
@@ -17,6 +18,23 @@ const VERSION = (JSON.parse(readFileSync(new URL('../../package.json', import.me
  */
 function buildId(command: 'build' | 'serve'): string {
   return command === 'build' ? `${VERSION}-${Date.now().toString(36)}-${randomBytes(3).toString('hex')}` : 'dev';
+}
+
+/**
+ * Each file's version in `public/`'s folders (src/assets.ts), by `<folder>/<name>`: the start of a
+ * hash of its content, which `assetUrl` puts in the file's URL in a build, so the game server lets
+ * browsers keep it for good and a changed file has a new URL (docs/server-spec.md section 9, Caching).
+ */
+function assetVersions(): Record<string, string> {
+  const versions: Record<string, string> = {};
+  for (const { folder, extension } of Object.values(ASSETS)) {
+    const dir = fileURLToPath(new URL(`public/${folder}`, import.meta.url));
+    if (!existsSync(dir)) continue;
+    for (const file of readdirSync(dir).filter((name) => name.endsWith(extension))) {
+      versions[`${folder}/${file.slice(0, -extension.length)}`] = createHash('sha256').update(readFileSync(join(dir, file))).digest('base64url').slice(0, 8);
+    }
+  }
+  return versions;
 }
 
 /** Writes `build.json` with the build id into the built client. */
@@ -104,7 +122,7 @@ function buildFile(build: string): Plugin {
     // Relative asset paths, so the built client works from any folder.
     base: './',
     plugins: [securityHeadersPlugin(), fileList('virtual:models', 'models'), fileList('virtual:portraits', 'portraits'), fileList('virtual:music', 'music'), buildFile(build)],
-    define: { __APP_VERSION__: JSON.stringify(VERSION), __BUILD_ID__: JSON.stringify(build), ...BRAND_ENV },
+    define: { __APP_VERSION__: JSON.stringify(VERSION), __BUILD_ID__: JSON.stringify(build), __ASSET_VERSIONS__: JSON.stringify(command === 'build' ? assetVersions() : {}), ...BRAND_ENV },
     server: {
       // pnpm dev runs the game server next to Vite (docs/server-spec.md section 3), which takes WebSockets
       // and error reports. The proxy keeps the
