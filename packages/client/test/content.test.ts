@@ -85,11 +85,9 @@ describe('content has what the client draws it with (docs/content-checklist.md)'
 /**
  * The most an ability's text may take on its unit card, in characters as the card shows them (each
  * number that grows with the star level as its three values, "270/405/608") and in lines, one per
- * sentence the card sets as its own paragraph. 130 characters in at most 2 lines wrap to at most 5
- * lines on the compact layout's card, which fit the smallest screen, 568 × 300 (docs/game-spec.md
- * section 12, Phones and tablets): measured in Chromium, a card before a fight is 255 px tall with 4
- * lines in one paragraph and 276 px with 5 in two, in a tooltip at most 284 px tall, and 292 px
- * with 6, the Witch-king's. Gimli's 129 is the longest today that fits.
+ * sentence the card sets as its own paragraph: short enough to read in a glance as the card's
+ * tooltip shows it (docs/content-checklist.md, Complexity budget). Gimli's 129 is the longest today
+ * that fits.
  */
 const ABILITY_TEXT = { chars: 130, lines: 2 };
 
@@ -129,9 +127,8 @@ const ABILITIES: readonly [UnitId | MonsterId, AbilityDef][] = [
 ];
 
 /**
- * The most traits a unit may have: three, the most the compact layout's unit card shows on one line
- * as their icons (docs/game-spec.md section 12, Phones and tablets), as Boromir, Faramir, Théoden
- * and the Witch-king have.
+ * The most traits a unit may have: three, an origin and up to two classes, as Boromir, Faramir,
+ * Théoden and the Witch-king have.
  */
 const TRAITS_PER_UNIT = 3;
 
@@ -159,7 +156,7 @@ function hasSpare(trait: TraitId): boolean {
 const SPARE_BY_DESIGN: readonly TraitId[] = ['nazgul'];
 
 describe('the complexity budget (docs/content-checklist.md)', () => {
-  it.each(ready([...ABILITY_TEXTS.keys()], PENDING.abilityText))(`%s's ability text fits the compact unit card: ${ABILITY_TEXT.chars} characters in ${ABILITY_TEXT.lines} lines`, (id) => {
+  it.each(ready([...ABILITY_TEXTS.keys()], PENDING.abilityText))(`%s's ability text fits the unit card: ${ABILITY_TEXT.chars} characters in ${ABILITY_TEXT.lines} lines`, (id) => {
     const lines = ABILITY_TEXTS.get(id)!;
     expect(lines.join('').length, lines.join(' ')).toBeLessThanOrEqual(ABILITY_TEXT.chars);
     expect(lines.length, lines.join(' ')).toBeLessThanOrEqual(ABILITY_TEXT.lines);

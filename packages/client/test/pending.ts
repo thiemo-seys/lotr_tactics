@@ -53,7 +53,7 @@ export const PENDING = {
    */
   abilityText: {
     'witch-king':
-      "214 characters, with his passive: six lines on the compact layout's unit card, which on the smallest screen (568 × 300) is 292 px tall in a 284 px tooltip, so it scrolls before a fight. Kept as it is on 7 December 2026, over shorter wording, an exception to the budget or a change to his design; any of those would close it.",
+      "214 characters, with his passive: over the budget's 130 characters in 2 lines. Kept as it is on 7 December 2026, over shorter wording, an exception to the budget or a change to his design; any of those would close it.",
   } as Pending<UnitId | MonsterId>,
 
   /**

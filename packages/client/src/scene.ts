@@ -37,7 +37,6 @@ import { ModelSwaps, Redraws } from './drawing.js';
 import type { PlanningRing } from './flow.js';
 import { copyModel, firstModelsSettled, loadModels, modelShader, modelShaders, modelsLoaded, shaderSample, type BowShot, type ModelCopy, type ModelShader, type Muzzle, type Shell } from './models.js';
 import type { Progress } from './loading.js';
-import { TurnHold } from './gestures.js';
 import { Effects, shotLook, type HitState, type ScreenState, type ThrownState, type Vec3Out } from './effects.js';
 import { FxView, type FxUnits, type StarUpPieces } from './fx.js';
 import { giftManaOf, type GiftMana } from './callouts.js';
@@ -45,7 +44,7 @@ import type { GiftRow } from './gifts.js';
 import { liveryOf } from './livery.js';
 import { icon } from './ui/dom.js';
 import { EFFECT_TICKS, FLOATING_TEXT, type FloatingText, type MutablePoint, type Playback } from './playback.js';
-import { ARENAS, BENCH_NOTE_HEIGHT, BOARD_COLOURS, GIFT_ROWS, CAMERA, CAMERA_FOV, CAMERA_GLIDE, CAMERA_LIMITS, DEFAULT_ARENA, EFFECTS, MAX_PIXEL_RATIO, PAWN_COLOUR, STAR_UP, compactView, framesIn, type ArenaId, type ArenaLook, type CameraView, type Focus, type Framing, type Room } from './look.js';
+import { ARENAS, BENCH_NOTE_HEIGHT, BOARD_COLOURS, GIFT_ROWS, CAMERA, CAMERA_FOV, CAMERA_LIMITS, DEFAULT_ARENA, EFFECTS, MAX_PIXEL_RATIO, PAWN_COLOUR, STAR_UP, type ArenaId, type ArenaLook, type CameraView, type Framing } from './look.js';
 import { Post } from './post.js';
 import { stoneTiles } from './tiles.js';
 import { LABEL, LARGE_PAWN_SCALE, MINOR_PAWN_SCALE } from './stars.js';
@@ -236,23 +235,6 @@ export class FightScene {
   private readonly scene = new THREE.Scene();
   private readonly camera = new THREE.PerspectiveCamera(CAMERA_FOV, 1, 0.1, 100);
   private readonly controls: OrbitControls;
-  /**
-   * The room the page's compact layout leaves the board, which its starting view is framed for, or
-   * null for the framing's own view (docs/viewer-spec.md section 3).
-   */
-  private room: Room | null = null;
-  /** What the compact layout's starting view frames: the whole board, or its near half for planning. */
-  private focus: Focus = 'whole';
-  /** The room above the shop's drawer, while it is open in planning, which the view keeps to where it fits. */
-  private above: Room | null = null;
-  /** Whether the person has moved the camera since it was put where it starts. */
-  private moved = false;
-  /** Whether a press on the board is under way, which the controls turn the camera for. */
-  private pressing = false;
-  /** Whether the page itself is putting the camera somewhere, which isn't the person moving it. */
-  private aiming = false;
-  /** The camera easing from one start to another, by the page's clock in milliseconds, or null. */
-  private glide: { from: CameraView; to: CameraView; start: number } | null = null;
   /**
    * Everything that belongs to the current fight, or the planning board's units. Turned half round
    * for a fight with team B near.
@@ -451,7 +433,7 @@ export class FightScene {
   ) {
     // Units are pawns until their models arrive.
     loadModels();
-    // At most two device pixels per CSS pixel: a phone's third costs more than it shows.
+    // At most two device pixels per CSS pixel: a third costs more than it shows.
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO));
     this.labels.domElement.className = 'labels';
     // A big moment's flash over the whole view (effects.ts), under the labels.
@@ -466,37 +448,14 @@ export class FightScene {
     this.controls.maxDistance = CAMERA_LIMITS.maxDistance;
     this.controls.maxTargetRadius = CAMERA_LIMITS.maxPan;
     this.controls.screenSpacePanning = false;
-    // The person has moved the camera once a press of theirs changes it, not when it only presses:
-    // a tap on the board, which closes the drawer, leaves the start to follow the page.
-    this.controls.addEventListener('change', () => {
-      this.redraws.change();
-      if (this.pressing && !this.aiming) {
-        this.moved = true;
-        this.glide = null;
-      }
-    });
-    this.controls.addEventListener('end', () => (this.pressing = false));
-    // One finger off the units turns the camera only once it has gone a little way, so a drag that
-    // misses its unit doesn't tip the board (docs/game-spec.md section 12, Touch). The hold sits on
-    // the container, whose capture comes before the controls on the label layer inside it.
-    const hold = new TurnHold();
-    container.addEventListener('pointerdown', (event) => event.pointerType === 'touch' && hold.down(event.pointerId, event.clientX, event.clientY), { capture: true });
-    container.addEventListener(
-      'pointermove',
-      (event) => {
-        if (event.pointerType === 'touch' && this.controls.enabled && !hold.move(event.pointerId, event.clientX, event.clientY)) event.stopPropagation();
-      },
-      { capture: true },
-    );
-    for (const type of ['pointerup', 'pointercancel'] as const) container.addEventListener(type, (event) => hold.up(event.pointerId), { capture: true });
-    this.controls.addEventListener('start', () => (this.pressing = true));
+    this.controls.addEventListener('change', () => this.redraws.change());
     this.reducedMotion.addEventListener('change', () => this.redraws.change());
     // A WebGL context restored after it was lost starts with a cleared canvas, as a resize does, so
     // the frame is drawn again, even where nothing moves: a paused or finished fight, or the results.
     this.renderer.domElement.addEventListener('webglcontextrestored', () => this.redraws.change());
     // Behind the near side's back row, looking across the board. A double click on the board, off
-    // the units, puts the camera back there; by touch, a double tap does (play/touch.ts).
-    this.aim(this.startView());
+    // the units, puts the camera back there.
+    this.aim(CAMERA[this.framing]);
     this.labels.domElement.addEventListener('dblclick', (event) => {
       if (this.unitAt(event.clientX, event.clientY, event.target) === null) this.resetCamera();
     });
@@ -569,11 +528,6 @@ export class FightScene {
     return { done: models.done + (this.arenaSettled ? 1 : 0) + (shaders ? 1 : 0), total: models.total + 2 };
   }
 
-  /** The element that takes the mouse, for dragging units. */
-  get pointerTarget(): HTMLElement {
-    return this.labels.domElement;
-  }
-
   /** Turns the mouse controls on or off, so dragging a unit doesn't also turn the camera. */
   set cameraControls(enabled: boolean) {
     this.controls.enabled = enabled;
@@ -586,75 +540,7 @@ export class FightScene {
 
   /** Puts the camera back where it starts. */
   resetCamera(): void {
-    this.glide = null;
-    this.aim(this.startView());
-    this.moved = false;
-    this.redraws.change();
-  }
-
-  /** Whether the person has moved the camera from where it starts, so the page can offer to put it back. */
-  get cameraMoved(): boolean {
-    return this.moved;
-  }
-
-  /**
-   * Frames the camera's start for the room the page's compact layout leaves the board, or with null
-   * for the framing's own view, and for what it frames there: the whole board, or the near half in
-   * planning. A camera the person hasn't moved goes there, easing when only what it frames or the
-   * room's bottom changed; one they have stays where they put it, and goes there when they put it back.
-   */
-  frameRoom(room: Room | null, focus: Focus = 'whole', above: Room | null = null): void {
-    const sameRoom = (a: Room | null, b: Room | null) => a === b || (a !== null && b !== null && (Object.keys(a) as (keyof Room)[]).every((side) => a[side] === b[side]));
-    if (sameRoom(room, this.room) && sameRoom(above, this.above) && focus === this.focus) return;
-    const ease = this.room !== null && room !== null;
-    this.room = room;
-    this.above = above;
-    this.focus = focus;
-    this.restart(ease);
-  }
-
-  /**
-   * Where the camera starts: its framing's view, or one framed for the compact layout's room, or
-   * for the smaller room above the shop's drawer where what it frames fits there.
-   */
-  private startView(): CameraView {
-    const { clientWidth: width, clientHeight: height } = this.container;
-    if (this.room === null || width === 0 || height === 0) return CAMERA[this.framing];
-    if (this.above !== null) {
-      const view = compactView(width, height, this.above, this.focus);
-      if (framesIn(view, width, height, this.above, this.focus)) return view;
-    }
-    return compactView(width, height, this.room, this.focus);
-  }
-
-  /**
-   * Puts a camera the person hasn't moved where it now starts, after the view's size, room or focus
-   * changed: at once, or easing there (`ease`) unless the person asks for less motion.
-   */
-  private restart(ease = false): void {
-    if (this.moved) return;
-    const to = this.startView();
-    if (!ease || this.reducedMotion.matches) {
-      this.glide = null;
-      this.aim(to);
-    } else {
-      const { target } = this.controls;
-      const from: CameraView = { position: [this.camera.position.x, this.camera.position.y, this.camera.position.z], target: [target.x, target.y, target.z] };
-      this.glide = { from, to, start: performance.now() };
-    }
-    this.redraws.change();
-  }
-
-  /** Moves an easing camera on to where it is at `now`, and ends the ease when it gets there. */
-  private stepGlide(now: number): void {
-    const glide = this.glide;
-    if (glide === null) return;
-    const t = Math.min(1, (now - glide.start) / (CAMERA_GLIDE * 1000));
-    // Ease out: quick to start, settling gently.
-    const k = 1 - (1 - t) * (1 - t) * (1 - t);
-    const mix = (a: readonly number[], b: readonly number[]) => [0, 1, 2].map((i) => a[i]! + (b[i]! - a[i]!) * k) as unknown as readonly [number, number, number];
-    this.aim({ position: mix(glide.from.position, glide.to.position), target: mix(glide.from.target, glide.to.target) });
-    if (t >= 1) this.glide = null;
+    this.aim(CAMERA[this.framing]);
     this.redraws.change();
   }
 
@@ -826,10 +712,9 @@ export class FightScene {
       const tag = this.giftRowTag(i);
       tag.element.className = `gift-row-tag tier-${giftRow.tier}`;
       tag.element.replaceChildren(icon('brooch'), giftRow.gifts.map((id) => GIFTS[id].name).join(' · '));
-      // Left of the row, or, in the compact layout, over its left end, clear of the side columns.
-      const compact = this.room !== null;
-      tag.object.center.set(compact ? 0 : 1, 0.5);
-      tag.object.position.set(left - (compact ? GIFT_ROWS.tagInset : GIFT_ROWS.tagGap), 0.05, z);
+      // Left of the row.
+      tag.object.center.set(1, 0.5);
+      tag.object.position.set(left - GIFT_ROWS.tagGap, 0.05, z);
       tag.object.visible = true;
     });
     for (let i = rows.length; i < this.giftRowTags.length; i++) this.giftRowTags[i]!.object.visible = false;
@@ -950,32 +835,6 @@ export class FightScene {
     return this.viewAt(clientX, clientY, this.pickOf);
   }
 
-  /**
-   * The unit under a screen position as `unitAt` finds it, or else, for a finger, the one whose
-   * middle is nearest it within `radius` CSS pixels, so a small unit can be hit across a finger's width.
-   */
-  unitNear(clientX: number, clientY: number, target: EventTarget | null, radius: number): UnitPick | null {
-    const hit = this.unitAt(clientX, clientY, target);
-    if (hit !== null) return hit;
-    const rect = this.renderer.domElement.getBoundingClientRect();
-    const point = new THREE.Vector3();
-    let best: UnitPick | null = null;
-    let bestDistance = radius;
-    for (const view of this.shownViews()) {
-      const pick = this.pickOf(view);
-      if (pick === null) continue;
-      view.group.getWorldPosition(point);
-      point.y += 0.8;
-      point.project(this.camera);
-      const distance = Math.hypot(rect.left + ((point.x + 1) / 2) * rect.width - clientX, rect.top + ((1 - point.y) / 2) * rect.height - clientY);
-      if (distance <= bestDistance) {
-        best = pick;
-        bestDistance = distance;
-      }
-    }
-    return best;
-  }
-
   /** The point on the ground under a screen position, or null if the ray misses it. */
   groundPoint(clientX: number, clientY: number): Point | null {
     this.aimRay(clientX, clientY);
@@ -1033,13 +892,11 @@ export class FightScene {
     this.raycaster.setFromCamera(ndc, this.camera);
   }
 
-  /** Puts the camera at a view: behind the near side's back row, as the framing or the room places it. */
+  /** Puts the camera at a view: behind the near side's back row, as the framing places it. */
   private aim({ position, target }: CameraView): void {
-    this.aiming = true;
     this.camera.position.set(position[0], position[1], position[2]);
     this.controls.target.set(target[0], target[1], target[2]);
     this.controls.update();
-    this.aiming = false;
   }
 
   /** A new, empty layer in place of one, with its labels taken out of the page. */
@@ -1101,8 +958,6 @@ export class FightScene {
     this.labels.setSize(width, height);
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
-    // The compact layout's start depends on the view's shape.
-    if (this.room !== null) this.restart();
   }
 
   /**
@@ -1112,7 +967,6 @@ export class FightScene {
   render(): void {
     this.swapInModels();
     const now = performance.now();
-    this.stepGlide(now);
     const seconds = now / 1000;
     // A star-up's bell plays on time, whether or not this frame is drawn.
     for (const star of this.starUps.bellsInto(this.bells, seconds)) this.onStarUpBell?.(star);

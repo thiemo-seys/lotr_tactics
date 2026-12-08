@@ -12,8 +12,6 @@ import { SoundSystem } from './audio.js';
 import { yourTeam } from './fights.js';
 import { allItemArtUrls } from './item-art.js';
 import { LoadingGate, addProgress } from './loading.js';
-import { isDoubleTap, TOUCH_REACH, type Touch } from './gestures.js';
-import { ScreenLayout } from './play/compact.js';
 import { DragAndDrop } from './play/drag.js';
 import { HudBar } from './play/hud-bar.js';
 import { renderLobby, renderMenu } from './play/menu.js';
@@ -21,21 +19,19 @@ import { renderBanner, renderCouncil, renderGiftOffer, renderOver } from './play
 import { renderResults } from './play/results.js';
 import { RewardFlights } from './play/rewards.js';
 import { ShopBar } from './play/shop-bar.js';
-import { renderPlayers, renderTraits, toggleGifts } from './play/side-panels.js';
+import { renderPlayers, renderTraits } from './play/side-panels.js';
 import { renderViewingBar } from './play/viewing-bar.js';
 import { portraitUrls } from './portraits.js';
 import { pageReport, type PageInfo, type PageReport } from './report.js';
 import { FightScene } from './scene.js';
-import { ShopDrawer } from './shop.js';
 import { DEFAULT_SOUND, SoundWatch, cue, type Hearing } from './sound.js';
 import { arenaMenu, savedArena } from './ui/arena-choice.js';
 import { frameCapButton } from './ui/frame-cap.js';
-import { fullscreenSwitch } from './ui/fullscreen.js';
 import { LoadingScreen } from './ui/loading-screen.js';
 import { MeterPanel } from './ui/meter.js';
 import { preloadImages } from './ui/preload.js';
 import { soundControls } from './ui/sound-panel.js';
-import { blockDisabledClicks, fillIcons, isEnabled, setEnabled, setText, show, toggle } from './ui/dom.js';
+import { blockDisabledClicks, fillIcons, isEnabled, setText, show, toggle } from './ui/dom.js';
 import { installErrorReports } from './ui/error-panel.js';
 import { fighterTip, ownedUnitTip } from './tips.js';
 import { huntedUnit } from './traits.js';
@@ -43,7 +39,6 @@ import { tipCard } from './ui/tip-card.js';
 import { hoverUnits } from './ui/unit-hover.js';
 import { displayName } from './units.js';
 import { initTooltips, setTipKeepClear, tipShown, updateTip } from './ui/tooltip.js';
-import { initTouch, onTouch } from './ui/touch.js';
 import './style.css';
 
 const NAME_KEY = 'lotr-tactics-name';
@@ -53,8 +48,6 @@ const element = <T extends HTMLElement>(id: string) => document.getElementById(i
 installErrorReports(playReport);
 fillIcons(document);
 setText(element('version'), `v${__APP_VERSION__} · protocol ${PROTOCOL_VERSION}`);
-// Fingers' taps, long presses, drags and the camera (game-spec section 12, Phones and tablets).
-initTouch();
 initTooltips(tipCard);
 // A click on a button, or a soft "no" on a disabled one, before disabled clicks are stopped.
 // Buttons whose action has its own sound, and cards, which send actions, play that instead.
@@ -101,15 +94,7 @@ arenaMenu(element('hud-menu-list'), scene);
 setTipKeepClear((_, out) => scene.fileBoxInto(out));
 // A star-up's bell, as its 2★ model swaps in or its 3★ shell cracks off (viewer-spec section 4, Star-up).
 scene.onStarUpBell = (star) => cue(star === 3 ? 'star3' : 'star2');
-// The page's shape: the portrait cover, and the compact layout on a phone in landscape.
-const layout = new ScreenLayout(scene);
-// On a touch device the 30 fps cap starts on, until the person chooses.
-const frameCap = frameCapButton(element('frame-cap'), layout.touchDevice);
-fullscreenSwitch([element('fullscreen'), element('menu-fullscreen')], layout.touchDevice);
-/** The compact layout's shop drawer, which opens upwards from the bottom strip. */
-const drawer = new ShopDrawer();
-const leftColumn = element('left-col');
-const shopToggle = element('shop-toggle');
+const frameCap = frameCapButton(element('frame-cap'));
 // Everything a game draws loads from the moment the page opens, behind the menu: the scene's models
 // and arena, and the shop's portraits and the item chips' art. A game waits behind the loading
 // screen until it has all settled (game-spec section 12, Loading).
@@ -144,8 +129,6 @@ const shop = new ShopBar(
   (item, event) => drag.startItem(item, event),
   () => {
     cue('denied');
-    // The note over the bench is under the compact layout's drawer, which makes way for it.
-    drawer.close();
     scene.showBenchFull();
   },
 );
@@ -170,23 +153,6 @@ hoverUnits(view, scene, (pick) => {
   return ownedUnitTip(owned.unit, ring?.bearer === owned.unit.id ? ring.corruption : null, owner, owned.place, held.state === 'held' ? held.corruption : 0);
 });
 
-// By touch, a tap on the board closes the shop's drawer, and a double tap off the units puts the
-// camera back. A tap that only closes a tooltip doesn't get here.
-let lastTap: Touch | null = null;
-onTouch((kind, press) => {
-  if (kind !== 'tap' || !view.contains(press.target)) return;
-  drawer.close();
-  if (isDoubleTap(lastTap, press) && scene.unitNear(press.x, press.y, press.target, TOUCH_REACH) === null) {
-    scene.resetCamera();
-    lastTap = null;
-  } else lastTap = press;
-}, 10);
-shopToggle.addEventListener('click', () => drawer.toggle());
-// The compact layout's way to put a moved camera back, besides a double tap on the board.
-const resetView = element('reset-view');
-resetView.addEventListener('click', () => scene.resetCamera());
-const giftsToggle = element('gifts-toggle');
-giftsToggle.addEventListener('click', () => giftsToggle.setAttribute('aria-expanded', String(toggleGifts())));
 // The Gift offer can be hidden to see and arrange the board behind it, as TFT's augments can, until
 // the person brings it back or the offer changes.
 const showGifts = element('show-gifts');
@@ -451,29 +417,8 @@ function render(now: number): void {
   show(skipButton, step.kind === 'fight');
   show(element('leave-game'), inGame);
   show(copyFight, flow.fightInput() !== null);
-  // Out of a game only, so the top bar keeps one row and its height in a fight; and the fight
-  // viewer is a desktop tool, so not in the compact layout.
-  show(element('to-viewer'), !inGame && !layout.shape.compact);
-  // The compact layout's drawer: open at the start of each planning step and shut when the fight
-  // starts, shut while a Gift offer or a Council is up, and while a unit that can be sold is
-  // dragged, when the strip it opens from is where to sell it.
-  const offer = step.kind === 'council' || (inGame && planning && flow.state!.me.giftOffer !== null);
-  drawer.step(planning ? `${flow.shownRound().stage}-${flow.shownRound().round}` : null, offer);
-  setEnabled(shopToggle, !drawer.held);
-  if (drag.selling) drawer.close();
-  const drawerOpen = shopping && drawer.open;
-  toggle(shop.bar, 'drawer-open', drawerOpen);
-  if (shopToggle.getAttribute('aria-expanded') !== String(drawerOpen)) shopToggle.setAttribute('aria-expanded', String(drawerOpen));
-  // The compact layout frames the near half and the bench for planning and the Council, above the
-  // drawer while it is open, and the whole board for fights.
-  layout.frame(inGame && (planning || step.kind === 'council') ? 'near' : 'whole', drawerOpen);
-  show(resetView, inGame && layout.shape.compact && scene.cameraMoved);
-  toggle(leftColumn, 'resting', !shopping);
-  show(leftColumn, inGame);
-  // The compact layout's button for the person's Gifts, at the end of the strip, with how many they have.
-  const gifts = inGame ? flow.shownView().me.gifts.length : 0;
-  show(giftsToggle, gifts > 0);
-  setText(giftsToggle.querySelector('.gifts-count')!, String(gifts));
+  // Out of a game only, so the top bar keeps one row and its height in a fight.
+  show(element('to-viewer'), !inGame);
   show(playersPanel, inGame);
   show(traitsPanel, inGame && (planning || step.kind === 'council' || step.kind === 'fight'));
   toggle(document.body, 'in-game', inGame);

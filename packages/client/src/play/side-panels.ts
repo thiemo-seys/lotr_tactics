@@ -2,9 +2,7 @@
 // the sim's count of the board on screen, the person's or another player's they are looking at, or
 // the person's side while their fight plays, and the players list on the right with the person's
 // Gifts under it, as they were in planning while the fight plays (PlayFlow.shownView). A player's
-// row shows their board when clicked. In the compact layout (docs/game-spec.md section 12, Phones and
-// tablets) a trait is its icon and its count, a player their medallion and HP, and the
-// person's Gifts open from a button at the end of the bottom strip.
+// row shows their board when clicked.
 
 import { GIFTS, TRAITS, type GiftId, type GiftRecord, type OwnedUnit, type Place, type PlayerView } from '@lotr-tactics/sim';
 import { fellowshipChange, lastingTotal, totalText, type AmpChange } from '../gifts.js';
@@ -13,7 +11,7 @@ import { plural } from '../hud.js';
 import { GIFT_TIER_ICONS, TRAIT_ICONS } from '../icons.js';
 import { playerRows, type PlayerRow } from '../players.js';
 import { giftTip, textTip, traitTip } from '../tips.js';
-import { TRAIT_COLOURS, crestNeeds, fedNote, fedUnit, forgeEmbers, forgeProgress, huntNote, pitsNote, traitRows, traitUnits, type TraitRow } from '../traits.js';
+import { TRAIT_COLOURS, crestNeeds, fedNote, fedUnit, forgeProgress, huntNote, pitsNote, traitRows, traitUnits, type TraitRow } from '../traits.js';
 import { traitBadge } from '../ui/chips.js';
 import { el, icon, rebuild } from '../ui/dom.js';
 import { setTip } from '../ui/tooltip.js';
@@ -80,9 +78,7 @@ function traitRow(row: TraitRow, owner: string | null, heat: number | null, pits
     traitBadge(row.trait, row.level !== null),
     el('span', 'trait-text', el('span', 'trait-name', row.name), row.waiting ? el('span', 'trait-needs', crestNeeds(row.trait)) : null),
     count,
-    forge === null || heat === null
-      ? null
-      : el('span', 'trait-heat', icon('forge'), el('span', 'heat-text', forge), el('span', 'heat-embers', ...forgeEmbers(heat).map((lit) => el('i', lit ? 'lit' : '')))),
+    forge === null || heat === null ? null : el('span', 'trait-heat', icon('forge'), el('span', 'heat-text', forge)),
     stacks === null ? null : el('span', 'trait-heat trait-pits', icon('isengard'), el('b', '', String(stacks))),
   );
   item.style.setProperty('--trait', TRAIT_COLOURS[row.trait]);
@@ -151,11 +147,6 @@ export function renderPlayers(panel: HTMLElement, flow: PlayFlow, move: DragMove
   if (focused !== undefined) panel.querySelector<HTMLElement>(`.player-row[data-seat="${focused}"]`)?.focus();
 }
 
-/** The icon before a medallion's HP: a person on the person's own, an eye on the board on screen, else none. */
-function medalMark(you: boolean, shown: boolean): SVGSVGElement | null {
-  return you ? icon('person') : shown ? icon('viewer') : null;
-}
-
 /** A row's board: whether it is the one on screen, and how to show it. */
 interface RowBoard {
   readonly shown: boolean;
@@ -187,9 +178,6 @@ function playerRow(row: PlayerRow, corruption: number, board: RowBoard | null): 
     el('span', 'medal', crest),
     el('span', 'who', icon(row.bot ? 'bot' : 'person')),
     el('span', 'lvl', String(row.level)),
-    // The compact layout's HP under the medallion, marked as the person's own or as the board on
-    // screen by an icon as well as its colour (viewer-spec.md section 2, Never colour alone).
-    row.placement === null ? el('span', 'medal-hp', medalMark(row.you, board?.shown === true), String(Math.max(0, row.hp))) : null,
   );
   item.style.setProperty('--hp-share', `${Math.round(row.hpShare * 100)}%`);
   item.tabIndex = 0;
@@ -219,33 +207,19 @@ function playerRow(row: PlayerRow, corruption: number, board: RowBoard | null): 
   return item;
 }
 
-/** Whether the compact layout's list of the person's Gifts is open. */
-let giftsOpen = false;
-
-/**
- * Opens or closes the compact layout's list of the person's Gifts, from its button at the end of the
- * bottom strip; whether it is open now.
- */
-export function toggleGifts(): boolean {
-  giftsOpen = !giftsOpen;
-  document.querySelector('#players .gifts-pop')?.classList.toggle('open', giftsOpen);
-  return giftsOpen;
-}
-
 /** The total each lasting Gift's chip last showed, so one that grows swells (docs/game-spec.md section 12, What a lasting Gift has given). */
 const shownTotals = new Map<GiftId, number>();
 
 /**
  * The person's Gifts, each with its tier's icon and what it does when hovered, with what it drew if
  * it drew at random. A lasting Gift's chip ends with what it has given so far, swelling as it grows,
- * and The Fellowship's with its amp now, and what a unit's drop would make it. In the compact layout
- * they open from a button at the end of the bottom strip (`toggleGifts`).
+ * and The Fellowship's with its amp now, and what a unit's drop would make it.
  */
 function yourGifts(p: PlayerView, amp: AmpChange | null): HTMLElement[] {
   if (p.gifts.length === 0) return [];
   const list = el(
     'div',
-    `gifts-pop${giftsOpen ? ' open' : ''}`,
+    'your-gifts',
     el('h3', 'side-title', icon('brooch'), 'Your Gifts'),
     el(
       'div',

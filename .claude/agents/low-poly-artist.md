@@ -96,7 +96,6 @@ You make the game look like Middle-earth in low-poly 3D (`docs/design.md` sectio
   - labels aren't hidden;
   - Large units fit their hex.
 - If no page shows every model at once, add a simple gallery page to `packages/client` for reviewing them, and say so in your report.
-- **Phones too.** The play page runs on phones (`docs/game-spec.md` section 12, Phones and tablets): look at the board in its compact layout on the supported phones (`docs/game-spec.md` section 12, Supported phones), such as `Pixel 10 landscape` for a budget Android phone and `iPhone 17 landscape`, and at the smallest screen, 568 × 300, and check that the camera's start frames the board and bench in the room the overlay leaves, and that effects and models stay readable that small. Keep what you add cheap enough for a full board at 30 fps on a mid-range phone.
 - Run `pnpm check` before you finish.
 
 ## Docs

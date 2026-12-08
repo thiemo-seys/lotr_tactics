@@ -2,17 +2,10 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <!-- No zoom: pinches and double taps go to the board; the page runs under the notch, clear of it by the safe-area insets. -->
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#170e08" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="%GAME_NAME%" />
-    <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
-    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <title>%GAME_NAME%</title>
   </head>
   <body class="play">
@@ -42,7 +35,6 @@
               <button id="leave-game" class="hud-menu-item" hidden><span data-icon="leave"></span>Leave game</button>
               <button id="copy-fight" class="hud-menu-item" data-stay hidden><span data-icon="link"></span><span class="label">Copy fight link</span></button>
               <a id="to-viewer" href="./index.html" class="hud-menu-item"><span data-icon="viewer"></span>Fight viewer</a>
-              <button id="fullscreen" class="hud-menu-item" aria-pressed="false" hidden><span data-icon="fullscreen"></span>Full screen<span class="check" aria-hidden="true"></span></button>
               <button id="frame-cap" class="hud-menu-item" aria-pressed="false"><span data-icon="gauge"></span>Cap at 30 fps<span class="check" aria-hidden="true"></span></button>
             </div>
           </div>
@@ -51,12 +43,6 @@
     </header>
     <main>
       <div id="view"></div>
-      <!-- The room the compact layout's overlay leaves the board, which the camera's start is framed for. -->
-      <div id="room" aria-hidden="true"></div>
-      <!-- In the compact layout, once the camera has been moved: puts it back where it starts. -->
-      <button id="reset-view" class="btn btn-secondary btn-sm reset-view" hidden><span data-icon="restart"></span><span class="label">Reset view</span></button>
-      <!-- In the compact layout, the traits and the items down the left edge. -->
-      <div id="left-col" class="edge-col"></div>
       <aside id="traits" class="side-panel" aria-label="Traits on your board" hidden></aside>
       <aside id="players" class="side-panel" aria-label="Players" hidden></aside>
       <aside id="meter" class="meter" aria-label="Damage meter" hidden></aside>
@@ -81,7 +67,6 @@
             <button id="join" class="btn btn-secondary"><span data-icon="link"></span>Join</button>
           </div>
         </div>
-        <button id="menu-fullscreen" class="btn btn-ghost btn-sm menu-fullscreen" aria-pressed="false" hidden><span data-icon="fullscreen"></span>Full screen</button>
         <p class="version"><span id="version"></span> · <button id="about-open" class="version-link" aria-controls="about">About</button></p>
       </section>
       <!-- Over the menu: that the game is an unofficial fan project, and its source, licence and credits. -->
@@ -157,12 +142,7 @@
         <button id="reroll" data-sound="own" class="btn btn-secondary shop-button"><span data-icon="reroll"></span><span class="label">Reroll</span><span class="cost"></span><kbd>D</kbd></button>
         <button id="lock" data-sound="own" class="btn btn-secondary shop-button" aria-pressed="false"><span data-icon="unlock" class="unlocked"></span><span data-icon="lock" class="locked"></span><span class="label">Lock</span></button>
       </div>
-      <!-- The shop's cards; in the compact layout, a drawer that opens upwards from the strip, with Lock. -->
-      <div id="shop-drawer">
-        <div id="shop"></div>
-      </div>
-      <button id="shop-toggle" class="btn btn-secondary shop-button shop-toggle" aria-expanded="false" aria-controls="shop-drawer"><span data-icon="shop"></span><span class="label">Shop</span></button>
-      <button id="gifts-toggle" class="btn btn-secondary shop-button gifts-toggle" aria-expanded="false" aria-controls="players" hidden><span data-icon="brooch"></span><span class="label">Your Gifts</span><span class="gifts-count"></span></button>
+      <div id="shop"></div>
       <div class="shop-side">
         <div class="tray">
           <span class="tray-label">Items</span>
@@ -172,13 +152,6 @@
       <div class="sell-offer" aria-hidden="true"><span data-icon="coin"></span><span class="sell-text"></span><span class="sep"></span><span class="sell-price"><span class="value"></span><span data-icon="coin"></span></span></div>
     </footer>
     <div id="drag-hint" class="drag-hint" hidden></div>
-    <!-- While the page is taller than it is wide: a cover asking for landscape. The game goes on behind it. -->
-    <section id="portrait-cover" class="portrait-cover" aria-labelledby="portrait-title" hidden>
-      <div class="portrait-card">
-        <span class="turn-phone" data-icon="phone"></span>
-        <h2 id="portrait-title">Turn your device to landscape</h2>
-      </div>
-    </section>
     <section id="loading" class="loading" aria-labelledby="loading-title" aria-hidden="true">
       <div class="loading-card">
         <div class="title-block">

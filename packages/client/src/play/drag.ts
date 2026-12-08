@@ -7,10 +7,7 @@
 // would go, in gold if the game's rules allow it and in red with the reason if not; the rules are the
 // sim's own `checkAction`. From the moment a unit that can be sold is picked up, the shop bar offers
 // the sale with its price. A component that would combine, with another component or with one the
-// unit holds, shows the item it would make. By touch (docs/game-spec.md section 12, Phones and
-// tablets), a finger that presses a unit or an item drags it once it moves far enough (gestures.ts),
-// and the dragged unit or chip, and what it says, are drawn above the finger; a second finger
-// instead hands the touch to the camera.
+// unit holds, shows the item it would make.
 
 import { placeOf, unitAt, type ItemId, type OwnedUnit, type Place, type PlayerView } from '@lotr-tactics/sim';
 import { isCaptain } from '../captain-file.js';
@@ -21,7 +18,6 @@ import { placeAtPoint } from '../layout.js';
 import { SentAction, type DroppedAction } from '../moves.js';
 import { saleOffer, type SaleOffer } from '../shop.js';
 import { cue } from '../sound.js';
-import { TOUCH_LIFT, TOUCH_REACH, type GestureEvent } from '../gestures.js';
 import type { FightScene } from '../scene.js';
 import { itemTip } from '../tips.js';
 import { yourTeam } from '../fights.js';
@@ -30,13 +26,10 @@ import { itemChip, ringChip, tongsChip } from '../ui/chips.js';
 import { el, setText, show, toggle } from '../ui/dom.js';
 import { tipCard } from '../ui/tip-card.js';
 import { suppressTips } from '../ui/tooltip.js';
-import { currentPress, onTouch } from '../ui/touch.js';
 import type { ShopBar } from './shop-bar.js';
 
 /** How far the hint sits from the pointer. */
 const HINT_OFFSET = { x: 16, y: 18 };
-/** How far above a unit dragged by touch its hint sits, clear of the unit. */
-const TOUCH_HINT_ABOVE = 64;
 /** Space between the pointer and the card of the item a drop would make, and the window's edges. */
 const PREVIEW_GAP = { pointer: 30, edge: 8 };
 
@@ -53,16 +46,8 @@ export class DragAndDrop {
   /** When the drag under way started; a drag ends when that time does. */
   private time: DragTime = 'planning';
   private unit: Picked | null = null;
-  /** A unit or item a finger presses, which it drags once it moves far enough. */
-  private pending: { readonly unit: Picked } | { readonly item: TrayItem } | null = null;
-  /** Whether the drag under way is by touch, so it is drawn above the finger, and by which pointer. */
-  private touch = false;
+  /** The pointer the drag under way follows. */
   private pointer = -1;
-  /**
-   * In the compact layout, a finger that presses an item and moves steeply up or down scrolls the
-   * column of items instead of dragging it: the list, and where the finger and the list started.
-   */
-  private scrolling: { readonly list: HTMLElement; readonly y: number; readonly top: number } | null = null;
   /** The sale the shop bar offers for the dragged unit, or null if it can't be sold now. */
   private sale: SaleOffer | null = null;
   private item: { readonly item: TrayItem; readonly ghost: HTMLElement; readonly caption: HTMLElement } | null = null;
@@ -86,17 +71,6 @@ export class DragAndDrop {
     window.addEventListener('pointermove', (event) => this.move(event));
     window.addEventListener('pointerup', (event) => this.drop(event));
     window.addEventListener('pointercancel', () => this.cancel());
-    onTouch((kind, _press, event) => this.touched(kind, event));
-    // A new touch starts afresh. A press from an earlier one can still be waiting: a tap that another
-    // part of the page acted on, such as one that only closed a tooltip, never reaches touched().
-    // Capturing on the document runs before the board and the tray take the new press.
-    document.addEventListener(
-      'pointerdown',
-      (event) => {
-        if (event.pointerType === 'touch' && event.isPrimary && event.isTrusted) this.dropPending();
-      },
-      { capture: true },
-    );
     this.preview.hidden = true;
     document.body.append(this.preview);
   }
@@ -111,13 +85,9 @@ export class DragAndDrop {
     return this.moving;
   }
 
-  /** Starts dragging one of the person's items, the Ring or Smith's Tongs from the tray: at once with the mouse, and once a finger moves far enough by touch. */
+  /** Starts dragging one of the person's items, the Ring or Smith's Tongs from the tray. */
   startItem(item: TrayItem, event: PointerEvent): void {
     if (!this.canDrag() || event.button !== 0 || this.unit !== null || this.item !== null) return;
-    if (event.pointerType === 'touch') {
-      if (event.isPrimary && this.pending === null) this.pending = { item };
-      return;
-    }
     event.preventDefault();
     this.beginItem(item, event);
   }
@@ -136,7 +106,6 @@ export class DragAndDrop {
 
   /** Stops any drag without doing anything, such as when planning ends. */
   cancel(): void {
-    this.dropPending();
     // A move or sale still drawn ahead of the game gives way to how the game has things.
     this.sent = null;
     if (this.unit === null && this.item === null) return;
@@ -204,19 +173,11 @@ export class DragAndDrop {
   }
 
   private pressUnit(event: PointerEvent): void {
-    // A press the page hands on to the camera passes by, and so does a second finger.
     if (!event.isTrusted || !event.isPrimary) return;
     if (!this.canDrag() || event.button !== 0 || this.item !== null || this.unit !== null) return;
-    const touch = event.pointerType === 'touch';
-    const place = this.unitPlaceAt(event.clientX, event.clientY, touch);
+    const place = this.unitPlaceAt(event.clientX, event.clientY);
     const unit = place === null ? null : unitAt(this.flow.me(), place);
     if (place === null || unit === null) return;
-    if (touch) {
-      // Not a drag yet, but not the camera's either: one finger on a unit doesn't turn it.
-      this.pending = { unit: { unit, from: place } };
-      this.scene.cameraControls = false;
-      return;
-    }
     // No text selection while dragging.
     event.preventDefault();
     this.beginUnit({ unit, from: place }, event);
@@ -231,50 +192,6 @@ export class DragAndDrop {
     if (this.time === 'planning') this.scene.markGiftRows(giftRows(this.flow.me().gifts));
   }
 
-  /** What a touch does to a press on a unit or item: a drag once it moves, the camera's with a second finger, otherwise nothing. */
-  private touched(kind: GestureEvent, event: PointerEvent | null): void {
-    const pending = this.pending;
-    if (pending === null || kind === 'long') return;
-    if (kind === 'drag' && event !== null && 'item' in pending && this.scrollsItems(event)) {
-      const list = document.getElementById('items')!;
-      this.pending = null;
-      this.scrolling = { list, y: event.clientY, top: list.scrollTop };
-      return;
-    }
-    if (kind === 'drag' && event !== null && this.canDrag()) {
-      this.pending = null;
-      if ('item' in pending) this.beginItem(pending.item, event);
-      else {
-        this.beginUnit(pending.unit, event);
-        this.move(event);
-      }
-      return;
-    }
-    this.dropPending();
-    // The first finger, which the camera didn't see go down, is handed to it now, before the second.
-    const press = currentPress();
-    if (kind === 'camera' && 'unit' in pending && press !== null) {
-      const replay = { pointerId: press.pointerId, pointerType: 'touch', isPrimary: true, clientX: press.x, clientY: press.y, button: 0, buttons: 1, bubbles: true, cancelable: true };
-      this.scene.pointerTarget.dispatchEvent(new PointerEvent('pointerdown', replay));
-    }
-  }
-
-  /** Whether a finger's move from an item scrolls the compact layout's column of items: steeply up or down, while it has more than it shows. */
-  private scrollsItems(event: PointerEvent): boolean {
-    const list = document.getElementById('items');
-    const press = currentPress();
-    if (list === null || press === null || !document.body.classList.contains('compact') || list.scrollHeight <= list.clientHeight) return false;
-    return Math.abs(event.clientY - press.y) > 2 * Math.abs(event.clientX - press.x);
-  }
-
-  /** Forgets a finger's press that hasn't become a drag, giving the camera back. */
-  private dropPending(): void {
-    this.scrolling = null;
-    if (this.pending === null) return;
-    if ('unit' in this.pending) this.scene.cameraControls = true;
-    this.pending = null;
-  }
-
   /** Shows the sale for the dragged unit on the shop bar, `over` while the pointer is over the bar. */
   private offerSale(over: boolean): void {
     this.shop.offerSale(this.sale, over);
@@ -282,7 +199,6 @@ export class DragAndDrop {
 
   private begin(event: PointerEvent): void {
     this.pointer = event.pointerId;
-    this.touch = event.pointerType === 'touch';
     cue('pickup');
     this.time = this.now();
     this.scene.cameraControls = false;
@@ -291,7 +207,6 @@ export class DragAndDrop {
   }
 
   private end(): void {
-    this.touch = false;
     this.pointer = -1;
     this.scene.cameraControls = true;
     this.scene.markPlace(null);
@@ -309,15 +224,9 @@ export class DragAndDrop {
   }
 
   private move(event: PointerEvent): void {
-    if (this.scrolling !== null && event.pointerType === 'touch') {
-      this.scrolling.list.scrollTop = this.scrolling.top - (event.clientY - this.scrolling.y);
-      return;
-    }
     if (this.cutOff()) return;
     if ((this.unit !== null || this.item !== null) && event.pointerId !== this.pointer) return;
-    // By touch, what is dragged, and where it would go, are above the finger.
-    const { clientX: x, clientY: finger } = event;
-    const y = this.touch ? finger - TOUCH_LIFT : finger;
+    const { clientX: x, clientY: y } = event;
     if (this.item !== null) {
       this.item.ghost.style.transform = `translate(${x}px, ${y}px)`;
       // Onto another of the person's items: the two combine.
@@ -349,13 +258,13 @@ export class DragAndDrop {
       return;
     }
     if (this.unit === null) {
-      if (event.pointerType !== 'touch') this.hover(x, y);
+      this.hover(x, y);
       return;
     }
     const point = this.scene.groundPoint(x, y);
     if (point !== null) this.scene.drag(this.unit.unit.id, point);
-    // The shop's bar or strip, where a unit is sold, is under the finger itself.
-    const overShop = this.overShop(x, finger);
+    // The shop's bar, where a unit is sold.
+    const overShop = this.overShop(x, y);
     this.offerSale(overShop);
     if (overShop) {
       this.scene.markPlace(null);
@@ -374,14 +283,9 @@ export class DragAndDrop {
   }
 
   private drop(event: PointerEvent): void {
-    if (this.scrolling !== null && event.pointerType === 'touch') {
-      this.scrolling = null;
-      return;
-    }
     if (this.cutOff()) return;
     if ((this.unit !== null || this.item !== null) && event.pointerId !== this.pointer) return;
-    const { clientX: x, clientY: finger } = event;
-    const y = this.touch ? finger - TOUCH_LIFT : finger;
+    const { clientX: x, clientY: y } = event;
     if (this.item !== null) {
       const { item, ghost } = this.item;
       this.item = null;
@@ -404,7 +308,7 @@ export class DragAndDrop {
     // An action the rules allow is drawn made at once, without waiting for the game: a sold unit gone,
     // a moved one where it goes. Anything else goes back where it was until the game says where it is now.
     let action: DroppedAction | null = null;
-    if (this.overShop(x, finger)) {
+    if (this.overShop(x, y)) {
       if (sellable) action = { type: 'sell', from };
     } else {
       const point = this.scene.groundPoint(x, y);
@@ -458,9 +362,7 @@ export class DragAndDrop {
     show(this.hint, text !== null);
     if (text === null) return;
     setText(this.hint, text);
-    // By touch, above the unit, which is above the finger, centred on it.
-    if (this.touch) this.hint.style.transform = `translate(calc(${x}px - 50%), ${y - TOUCH_HINT_ABOVE}px)`;
-    else this.hint.style.transform = `translate(${x + HINT_OFFSET.x}px, ${y + HINT_OFFSET.y}px)`;
+    this.hint.style.transform = `translate(${x + HINT_OFFSET.x}px, ${y + HINT_OFFSET.y}px)`;
   }
 
   private overView(x: number, y: number): boolean {
@@ -473,12 +375,10 @@ export class DragAndDrop {
 
   /**
    * The place of the person's unit under the mouse that a press picks up: its pawn, or else the hex or
-   * bench tile. Only the bench while the fights play: the units on the board are fighting. A finger
-   * also hits a unit within its reach (`touch`).
+   * bench tile. Only the bench while the fights play: the units on the board are fighting.
    */
-  private unitPlaceAt(clientX: number, clientY: number, touch = false): Place | null {
-    const near = touch ? this.scene.unitNear(clientX, clientY, null, TOUCH_REACH) : null;
-    const id = near?.kind === 'planning' ? near.id : this.scene.planningUnitAt(clientX, clientY);
+  private unitPlaceAt(clientX: number, clientY: number): Place | null {
+    const id = this.scene.planningUnitAt(clientX, clientY);
     const p = this.flow.me();
     const pawn = id === null ? null : placeOf(p, id);
     const point = pawn !== null ? null : this.scene.groundPoint(clientX, clientY);

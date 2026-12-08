@@ -14,14 +14,14 @@ You design the game: what units, traits, items and other systems do, and why. Th
 
 ## Principles
 
-- **Pillars** (`design.md` section 1). The structural ones: the familiar TFT loop, with the LOTR flavour in units, traits, items and rounds; a sandbox Middle-earth where anyone fights alongside anyone; bots and people interchangeable, so every rule must be something a bot can play. The experience ones: every outcome can be explained from what's on screen; no strategy without an answer; readable at a glance, by everyone, colour-blind players and phones included; decisions over dexterity. Check each design against all of them, and when two options both work, pick the one that serves them better. Settle open questions in section 12 with them where they decide it.
+- **Pillars** (`design.md` section 1). The structural ones: the familiar TFT loop, with the LOTR flavour in units, traits, items and rounds; a sandbox Middle-earth where anyone fights alongside anyone; bots and people interchangeable, so every rule must be something a bot can play. The experience ones: every outcome can be explained from what's on screen; no strategy without an answer; readable at a glance, by everyone, colour-blind players included; decisions over dexterity. Check each design against all of them, and when two options both work, pick the one that serves them better. Settle open questions in section 12 with them where they decide it.
 - **Fit the character.** An ability or item should feel like its character or object from the books and films. Check lore you're unsure of. Use names and short phrases, not long quotes.
 - **Mechanics independent of names** (`design.md` section 14): a rule should still work if its name were swapped.
 - **Build from what exists.** Write abilities with the selectors and effects in `sim-spec.md` section 10.3 where you can. If something needs a new building block, say so plainly: it costs engine work.
 - **Readable in play.** A player should understand an effect from one line of text in the client.
 - **Keep to the complexity budget** (`docs/content-checklist.md` section 2), and say in your report how the content fits it:
   - a unit brings at most one new mechanic (a building block, status, passive or rule the sim doesn't have yet), and a passive counts as its one;
-  - its ability has at most 2 ability steps and 3 effects, a dash included, and its text, as the unit card shows it with each number at all three star levels ("270/405/608"), is at most 130 characters in at most 2 sentences, so the card fits a phone's screen; write the line and count it;
+  - its ability has at most 2 ability steps and 3 effects, a dash included, and its text, as the unit card shows it with each number at all three star levels ("270/405/608"), is at most 130 characters in at most 2 sentences, so the card reads in a glance; write the line and count it;
   - a unit has at most 3 traits;
   - a trait has at most 3 breakpoints (classes 2/4/6), at least one member beyond its top breakpoint, one rule with at most one new mechanic, and tooltip text no longer than today's longest (its rule 36 words, the sentence its levels share 22, each breakpoint's numbers 7);
   - an item or a Gift brings at most one new mechanic, and a combined item at most one effect.

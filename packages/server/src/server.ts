@@ -78,7 +78,6 @@ export const CONTENT_TYPES: Readonly<Record<string, string>> = {
   '.woff2': 'font/woff2',
   '.glb': 'model/gltf-binary',
   '.mp3': 'audio/mpeg',
-  '.webmanifest': 'application/manifest+json',
 };
 
 export function startServer(options: ServerOptions): Promise<RunningServer> {

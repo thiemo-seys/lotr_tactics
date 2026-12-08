@@ -1,16 +1,11 @@
 // Rich tooltips (docs/game-spec.md section 12, docs/viewer-spec.md section 4): one card that shows
 // what an element's `Tip` says while the mouse is over it or it has keyboard focus. It sits above
 // or below the element and stays on screen, follows elements that move, such as chips on unit
-// labels in a fight, never takes the mouse, and stays hidden while something is dragged. By touch
-// (docs/game-spec.md section 12, Phones and tablets), a long press shows the tip of what is under
-// the finger, and a tap does on something without a tap of its own, such as a trait or an item, or
-// a unit in the 3D view; the card then stays until the next tap, which only closes it. In the
-// compact layout the card goes beside what it describes, at most half the page wide. A card keeps
+// labels in a fight, never takes the mouse, and stays hidden while something is dragged. A card keeps
 // clear of what the page lights for its element, such as a Captain's file (tip-place.ts).
 
 import { placeTip, type Box } from '../tip-place.js';
 import type { Tip } from '../tips.js';
-import { onTouch, type Press } from './touch.js';
 
 type Source = Tip | (() => Tip | null);
 
@@ -35,23 +30,6 @@ const last = { left: NaN, top: NaN, width: NaN, height: NaN, avoiding: false };
 let keepClear: ((element: Element, out: Box) => boolean) | null = null;
 const clear: Box = { left: 0, top: 0, right: 0, bottom: 0 };
 const lastClear: Box = { left: 0, top: 0, right: 0, bottom: 0 };
-/** Whether the card was opened by touch, and stays until the next tap. */
-let pinned = false;
-/** Whether the touch under way started while a pinned card showed, so its tap only closes it. */
-let closing = false;
-/** What a touch in the 3D view shows: the tip of the unit under the finger. */
-let pickTouch: ((x: number, y: number, target: EventTarget | null) => TouchTip | null) | null = null;
-
-/** A tip shown by touch for something the DOM doesn't hold, such as a unit in the 3D view, on its label. */
-export interface TouchTip {
-  readonly element: Element;
-  readonly tip: Source;
-  readonly live: boolean;
-}
-
-/** Elements with a tap of their own, which a tap clicks rather than showing their tip. */
-const TAPPABLE = 'button, a[href], input, select, textarea, label, [role="button"], [role="link"], .unit-card, .council-card, .gift-card';
-
 /** Gives an element a tooltip, or takes it away. A function is asked for the tip each time it shows. */
 export function setTip(element: Element, tip: Source | null): void {
   if (tip === null) {
@@ -78,7 +56,6 @@ export function initTooltips(draw: (tip: Tip) => Node[]): void {
   document.body.append(card);
 
   document.addEventListener('pointerover', (event) => {
-    if (event.pointerType === 'touch' || pinned) return;
     if (dismissed !== null && !(event.target instanceof Node && dismissed.contains(event.target))) dismissed = null;
     const target = tipTarget(event.target);
     if (target === current) return;
@@ -86,7 +63,7 @@ export function initTooltips(draw: (tip: Tip) => Node[]): void {
     else open(target);
   });
   document.addEventListener('pointerout', (event) => {
-    if (current === null || pinned) return;
+    if (current === null) return;
     const to = event.relatedTarget instanceof Node ? event.relatedTarget : null;
     if (to === null || !current.contains(to)) hideTip();
   });
@@ -95,33 +72,12 @@ export function initTooltips(draw: (tip: Tip) => Node[]): void {
     const target = tipTarget(event.target);
     if (target !== null && (target as HTMLElement).matches(':focus-visible')) open(target);
   });
-  document.addEventListener('focusout', () => {
-    if (!pinned) hideTip();
-  });
-  document.addEventListener(
-    'pointerdown',
-    (event) => {
-      // A finger's press is read by what it becomes, below.
-      if (event.pointerType === 'touch') {
-        if (event.isPrimary) closing = pinned && current !== null;
-        return;
-      }
-      hideTip();
-    },
-    { capture: true },
-  );
-  onTouch(touched, -10);
+  document.addEventListener('focusout', () => hideTip());
+  document.addEventListener('pointerdown', () => hideTip(), { capture: true });
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') hideTip();
   });
-  window.addEventListener(
-    'scroll',
-    (event) => {
-      // A pinned card scrolling inside itself stays.
-      if (!(pinned && card !== null && event.target instanceof Node && card.contains(event.target))) hideTip();
-    },
-    { capture: true, passive: true },
-  );
+  window.addEventListener('scroll', () => hideTip(), { capture: true, passive: true });
 }
 
 /**
@@ -132,53 +88,12 @@ export function setTipKeepClear(find: (element: Element, out: Box) => boolean): 
   keepClear = find;
 }
 
-/** Gives the tips that a touch in the 3D view shows, from where it is and the element under it. */
-export function setTouchPicker(pick: (x: number, y: number, target: EventTarget | null) => TouchTip | null): void {
-  pickTouch = pick;
-}
-
-/** What a touch does to the tooltips: a long press shows one, and so does a tap on something without a tap of its own. */
-function touched(kind: string, press: Press): boolean {
-  if (kind === 'tap' && closing) {
-    closing = false;
-    hideTip();
-    return true;
-  }
-  if (kind !== 'tap' && kind !== 'long') {
-    // Turning the camera or scrolling leaves a pinned card where it is.
-    if (kind !== 'drag') closing = false;
-    return false;
-  }
-  closing = false;
-  if (suppressed) return false;
-  const target = tipTarget(press.target);
-  if (target !== null && (kind === 'long' || !target.closest(TAPPABLE))) {
-    if (current !== null) hideTip();
-    dismissed = null;
-    open(target, true);
-    return current === target;
-  }
-  if (target === null && pickTouch !== null) {
-    const pick = pickTouch(press.x, press.y, press.target);
-    if (pick !== null) {
-      sources.set(pick.element, pick.tip);
-      if (pick.live) live.add(pick.element);
-      if (current !== null) hideTip();
-      open(pick.element, true);
-      // A unit's card doesn't stop the tap's other work, such as closing the shop's drawer.
-      return kind === 'long' && current === pick.element;
-    }
-  }
-  return false;
-}
-
 /**
  * Shows an element's tip because the page says the pointer is on it, such as a unit's label for the
  * unit under the pointer in the 3D view, or with null, hides that tip again. A tip the DOM's own
  * hover shows, such as an item chip's, isn't replaced. A `live` tip is asked for again while it shows.
  */
 export function pointTip(element: Element | null, tip: Source | null = null, isLive = false): void {
-  if (pinned) return;
   if (element === null) {
     if (pointed !== null && current === pointed) hideTip();
     pointed = null;
@@ -206,7 +121,7 @@ export function suppressTips(on: boolean): void {
   if (on) hideTip();
 }
 
-/** The element whose tip shows now, if any: a unit's label for its card, by pointer or by touch. */
+/** The element whose tip shows now, if any: a unit's label for its card. */
 export function tipShown(): Element | null {
   return current;
 }
@@ -214,10 +129,8 @@ export function tipShown(): Element | null {
 export function hideTip(): void {
   if (current !== null) current.removeAttribute('aria-describedby');
   current = null;
-  pinned = false;
   last.left = NaN;
   if (card !== null && !card.hidden) card.hidden = true;
-  card?.classList.remove('pinned');
 }
 
 /** Once a frame: follows an element that moved, and hides the card if the element is gone. */
@@ -251,7 +164,7 @@ function tipTarget(target: EventTarget | null): Element | null {
   return element !== null && element !== dismissed && sources.has(element) ? element : null;
 }
 
-function open(element: Element, byTouch = false): void {
+function open(element: Element): void {
   if (card === null || suppressed) return;
   const source = sources.get(element);
   const tip = typeof source === 'function' ? source() : (source ?? null);
@@ -262,10 +175,9 @@ function open(element: Element, byTouch = false): void {
   if (current !== null && current !== element) current.removeAttribute('aria-describedby');
   current = element;
   element.setAttribute('aria-describedby', 'tooltip');
-  card.className = `tip-card${tip.tone === undefined ? '' : ` tone-${tip.tone}`}${tip.unit === undefined ? '' : ' unit'}${byTouch ? ' pinned' : ''}`;
+  card.className = `tip-card${tip.tone === undefined ? '' : ` tone-${tip.tone}`}${tip.unit === undefined ? '' : ' unit'}`;
   if (tip.accent === undefined) card.style.removeProperty('--accent');
   else card.style.setProperty('--accent', tip.accent);
-  pinned = byTouch;
   card.replaceChildren(...render(tip));
   card.scrollTop = 0;
   shownKey = live.has(element) ? JSON.stringify(tip) : '';
@@ -287,7 +199,7 @@ function place(element: Element, tip: HTMLElement): void {
   last.avoiding = avoiding;
   Object.assign(lastClear, clear);
   const { width, height } = tip.getBoundingClientRect();
-  const at = placeTip(rect, { width, height }, { width: window.innerWidth, height: window.innerHeight }, document.body.classList.contains('compact'), avoiding ? clear : null);
+  const at = placeTip(rect, { width, height }, { width: window.innerWidth, height: window.innerHeight }, avoiding ? clear : null);
   tip.style.transform = `translate(${Math.round(at.left)}px, ${Math.round(at.top)}px)`;
 }
 

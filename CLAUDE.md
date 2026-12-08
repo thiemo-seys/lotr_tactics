@@ -47,7 +47,6 @@ Browser-based, 8-player auto battler in the style of Teamfight Tactics, with Lor
 - `sim` is pure and deterministic: no `Math.random`, no time APIs, no DOM or Node APIs, and no trig or `Math.pow` in game logic. Use the seeded generator. See `docs/sim-spec.md` section 4. ESLint and the TypeScript settings enforce this in `packages/sim/src`; tests are exempt.
 - Everything in `packages/server/src` apart from `server.ts` and `main.ts` also runs in the browser, so it takes time and randomness from a `Host` and uses no Node APIs (`docs/server-spec.md` section 4). ESLint enforces this.
 - Text on screen earns its place: tooltips, captions and other helper text give only what isn't already shown or easy to read off the screen, such as a breakdown, a cost, a rule or why something can't be done. No line that restates a number its tile or a panel shows, says how to use the page, or states the obvious; an element with nothing to add gets no tooltip (`docs/game-spec.md` section 12, Tooltips).
-- A change to what the play page does on phones and tablets is done only after the device check: played on a real budget Android phone and a real iPhone, not in emulation (`docs/game-spec.md` section 12, Device check). Its pull request names the phones and what was played, or says the check is still to do, and isn't merged until it's done.
 - Never colour alone: no team, state or status on screen is shown by colour alone; each has a shape, icon, pattern or text cue too, checked in greyscale and with a red-green colour-blindness simulation (`docs/viewer-spec.md` section 2, Never colour alone).
 - `client` only displays what the sim decides; it never changes a fight. Keep logic without Three.js or the DOM in its own modules, such as `playback.ts`, so it can be tested. ESLint enforces it in `packages/client/src`: only the modules on the allow-lists in `eslint.config.js` may import Three.js or use the DOM and the browser's globals (a type from them in a signature is fine), and a module goes on a list only because drawing or the page is its job, with the reason beside it (`docs/viewer-spec.md` section 2).
 - Functions that make a geometric choice take the acting team and work in its own perspective (`docs/sim-spec.md` section 5).
@@ -82,7 +81,7 @@ The automated review (`.github/workflows/claude-code-review.yml`) follows this s
    - `client` code that changes a fight instead of showing it;
    - helper text or tooltips that repeat what is already on screen;
    - Node APIs in `packages/server/src` outside `server.ts` and `main.ts`.
-4. **Tests.** A new rule or behaviour has a test that would fail if it broke. A change to what the play page does on phones and tablets has its device check in the pull request, or says it is still to do.
+4. **Tests.** A new rule or behaviour has a test that would fail if it broke.
 5. **Changelogs.** A change someone would notice in the game has its line in `CHANGELOG.md`; one that changes the protocol, as `PROTOCOL-CHANGELOG.md` defines it, has its line under the unreleased protocol version there, and `PROTOCOL_VERSION` has been raised once since the last game release.
 
 Not worth a comment: style and naming, anything lint, the typecheck or the tests already catch, numbers (they are placeholders until balancing), and problems the pull request doesn't touch.

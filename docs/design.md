@@ -22,8 +22,8 @@ Two kinds: the structural pillars say what the game is, and the experience pilla
 
 - **Every outcome can be explained from what's on screen.** A player who watched a fight, or reads its log and tooltips afterwards, can say why it went as it did. A random draw that matters shows (a crit, a dodge), an effect that changes a fight has a cue when it happens (a fizzle for an interrupt, a mark for a status), and a rule that matters fits in a tooltip. What is hidden is other players' shops, XP and Gift offers, and the pool, as in TFT ([`server-spec.md`](server-spec.md) section 6), never a rule.
 - **No strategy without an answer.** Every strong board, unit, item or combination has counterplay that a player can reach within a game, through the shop, the board's layout or items. Nothing keeps a unit or a player from playing for a whole fight: a unit can always act again before the fight ends, so a stun can stop a unit for a while but not lock it out.
-- **Readable at a glance, by everyone.** The board's state reads in one look, on a phone as on a desktop, and without telling colours apart: sides, statuses and threats each have a shape, icon or text as well as a colour.
-- **Decisions over dexterity.** The game rewards choices made in planning, not speed of hand. Every decision has its time on the clock, and a player by touch can do everything a player with a mouse and keys can, as quickly.
+- **Readable at a glance, by everyone.** The board's state reads in one look, and without telling colours apart: sides, statuses and threats each have a shape, icon or text as well as a colour.
+- **Decisions over dexterity.** The game rewards choices made in planning, not speed of hand. Every decision has its time on the clock, and a player with the mouse alone can do everything a player who uses the keys can, as quickly.
 
 ---
 
@@ -36,7 +36,7 @@ Two kinds: the structural pillars say what the game is, and the experience pilla
 | Unit upgrades | Merging: 3 copies of a 1★ make a 2★; 3 copies of a 2★ make a 3★ |
 | Story transformations | No (units do not evolve into other characters) |
 | Roster | Sandbox: good and evil characters can share a board; 45 units in the first set |
-| Platform | Browser, on desktops, tablets and phones, with a mouse or by touch; landscape only. The phones supported are the most popular, budget Android phones as much as iPhones (`game-spec.md` section 12, Phones and tablets, Supported phones) |
+| Platform | Browser, on desktops and laptops, with a mouse and keyboard. Phones and tablets aren't supported in the browser; they are to get apps of their own (section 13, Phone and tablet apps) |
 | Rendering | Three.js |
 | Art style | Low-poly 3D models in the Faceted style: flat-shaded facets, grounded heroic proportions, and a muted palette in which the livery, in the unit's faction's colour or one of its own, is the only saturated part; units look the same on both sides, and their health bars tell the sides apart: green and square-ended for the person's, red and ending in a forked swallowtail for the opponent's, so the sides read without telling colours apart ([`viewer-spec.md`](viewer-spec.md) section 4) |
 | Lobby size | 8 players |
@@ -940,6 +940,10 @@ These are deliberately left out of the base game and will be revisited once it i
 ### Traits that carry something across rounds
 
 The breeding pits (Isengard) and the forge of Erebor (Dwarf) are the first traits whose progress a player keeps from round to round (section 4); more such traits, once the roster has been played and tuned (`roster-plan.md`, Later).
+
+### Phone and tablet apps
+
+The game on Android and iPhone, as apps of their own rather than the browser's play page, with a layout and touch controls made for them. The play page once had a compact layout and touch controls for phones in landscape; they were taken out so the browser game could stay a desktop one until the apps are built.
 
 ### Bonds
 

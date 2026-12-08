@@ -282,14 +282,6 @@ export function forgeProgress(trait: TraitId, heat: number | null): string | nul
 }
 
 /**
- * The forge's heat as the compact layout's tracker shows it, beside the anvil, so it doesn't read as
- * a second count: one ember for each heat a component takes, the heat there is lit.
- */
-export function forgeEmbers(heat: number): boolean[] {
-  return Array.from({ length: FORGE.heatPerComponent }, (_, i) => i < heat);
-}
-
-/**
  * The person's unit another player's Nazgûl would make their prey (game-spec section 12, The prey),
  * from the sim's `preyOf` on the person's board, as fight input, and their Gifts: `bearer` is the
  * unit bearing the One Ring, with its Corruption. Null if the board has none. It is the prey as

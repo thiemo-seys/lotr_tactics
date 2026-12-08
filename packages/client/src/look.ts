@@ -2,10 +2,8 @@
 // far the mouse can move it, the arena the board stands in, the lights, the fog, and the blur, grade
 // and vignette laid over each frame (post.ts). No Three.js and no DOM, so it can be tested.
 
-import { BOARD_COLS, BOARD_HEXES, BOARD_ROWS, PLAYER, TEAM_ROWS, toOffset } from '@lotr-tactics/sim';
 import { CONTROL_LOOKS } from './control-looks.js';
 import type { ShotLook } from './unit-looks.js';
-import { HEX_RADIUS, benchToWorld, hexToWorld } from './layout.js';
 
 /** A point or direction in the scene, as x, y and z. */
 export type Vec3 = readonly [number, number, number];
@@ -24,196 +22,16 @@ export const CAMERA = {
 /** How the camera frames the board: the board alone, or the board and the bench. */
 export type Framing = keyof typeof CAMERA;
 
-/**
- * How long a camera the person hasn't moved takes to ease from one start to another, in seconds:
- * in the compact layout, as planning gives way to a fight or the shop's drawer opens or shuts.
- */
-export const CAMERA_GLIDE = 0.4;
-
 /** The camera's vertical field of view, in degrees. */
 export const CAMERA_FOV = 45;
 
-/** The most device pixels the scene draws per CSS pixel (docs/game-spec.md section 12, Phones and tablets). */
+/** The most device pixels the scene draws per CSS pixel. */
 export const MAX_PIXEL_RATIO = 2;
 
 /** A camera view: where it is and what it looks at. */
 export interface CameraView {
   readonly position: Vec3;
   readonly target: Vec3;
-}
-
-/** The room an overlay leaves the board, in CSS pixels in from each edge of the view. */
-export interface Room {
-  readonly left: number;
-  readonly right: number;
-  readonly top: number;
-  readonly bottom: number;
-}
-
-/**
- * The room the play page's compact layout leaves the board at its smallest, with no notch: the top
- * bar above, the traits and items down the left edge, the players' medallions down the right, and the
- * bottom strip below (docs/game-spec.md section 12, Phones and tablets). It matches the `--room-*`
- * tokens in style.css, from which the page measures the room it really has, notch included.
- */
-export const COMPACT_ROOM: Room = { left: 100, right: 100, top: 46, bottom: 50 };
-
-/**
- * The compact layout's view, on a phone in landscape: tipped this far from straight down, in
- * radians, lower than the desktop's so the board's depth takes less of a short screen, and as close
- * as lets the board and bench fill the room the overlay leaves them.
- */
-export const COMPACT_CAMERA = { polar: 0.9 } as const;
-
-/** How far a bench tile's drawn corners reach from its centre, in world units. */
-const BENCH_HALF = 0.7;
-
-/** How high above the ground a unit's label stands, which framing keeps in the room too. */
-const FRAMED_HEIGHT = 2;
-
-/**
- * What the compact layout's view frames: the whole board and the bench, for fights, or only the
- * near half, the person's own, and the bench, for planning and the Council, when the far half is
- * empty, so their units are drawn bigger (docs/viewer-spec.md section 3).
- */
-export type Focus = 'whole' | 'near';
-
-/**
- * The points the compact view keeps in the room for each focus: the corners of the outer hexes of
- * the board, or of its near half, and of the bench's tiles, on the ground and at a label's height
- * above them.
- */
-const FRAMED: Record<Focus, readonly Vec3[]> = (() => {
-  const points = (lastRow: number): Vec3[] => {
-    const ground: [number, number][] = [];
-    for (const hex of BOARD_HEXES) {
-      const { col, row } = toOffset(hex);
-      if (row > lastRow) continue;
-      if (row !== 0 && row !== lastRow && col !== 0 && col !== BOARD_COLS - 1) continue;
-      const { x, z } = hexToWorld(hex);
-      for (let i = 0; i < 6; i++) {
-        const angle = Math.PI / 6 + (i * Math.PI) / 3;
-        ground.push([x + HEX_RADIUS * Math.cos(angle), z + HEX_RADIUS * Math.sin(angle)]);
-      }
-    }
-    for (let slot = 0; slot < PLAYER.benchSize; slot++) {
-      const { x, z } = benchToWorld(slot);
-      for (const [dx, dz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]] as const) ground.push([x + dx * BENCH_HALF, z + dz * BENCH_HALF]);
-    }
-    return ground.flatMap(([x, z]) => [[x, 0, z] as Vec3, [x, FRAMED_HEIGHT, z] as Vec3]);
-  };
-  return { whole: points(BOARD_ROWS - 1), near: points(TEAM_ROWS - 1) };
-})();
-
-/**
- * Where a point in the scene falls in a view `width` × `height` CSS pixels, from the left and top,
- * through a camera with `CAMERA_FOV`, as Three.js draws it; null if it is behind the camera.
- */
-export function projectPoint(view: CameraView, width: number, height: number, point: Vec3): [number, number] | null {
-  const [px, py, pz] = view.position;
-  // The camera's forward, right and up directions, with the world's up as up.
-  let fx = view.target[0] - px;
-  let fy = view.target[1] - py;
-  let fz = view.target[2] - pz;
-  const fl = Math.hypot(fx, fy, fz);
-  fx /= fl;
-  fy /= fl;
-  fz /= fl;
-  // right = forward × up(0, 1, 0)
-  let rx = -fz;
-  let rz = fx;
-  const rl = Math.hypot(rx, rz);
-  rx /= rl;
-  rz /= rl;
-  // up = right × forward
-  const ux = -rz * fy;
-  const uy = rz * fx - rx * fz;
-  const uz = rx * fy;
-  const dx = point[0] - px;
-  const dy = point[1] - py;
-  const dz = point[2] - pz;
-  const depth = dx * fx + dy * fy + dz * fz;
-  if (depth <= 0) return null;
-  const tan = Math.tan((CAMERA_FOV * Math.PI) / 360);
-  const ndcX = (dx * rx + dz * rz) / (depth * tan * (width / height));
-  const ndcY = (dx * ux + dy * uy + dz * uz) / (depth * tan);
-  return [((ndcX + 1) / 2) * width, ((1 - ndcY) / 2) * height];
-}
-
-/** The box the framed points of `focus` fill in a view: left, top, right and bottom, in CSS pixels. */
-export function framedBox(view: CameraView, width: number, height: number, focus: Focus = 'whole'): [number, number, number, number] {
-  let left = Infinity;
-  let top = Infinity;
-  let right = -Infinity;
-  let bottom = -Infinity;
-  for (const point of FRAMED[focus]) {
-    const at = projectPoint(view, width, height, point);
-    if (at === null) return [-Infinity, -Infinity, Infinity, Infinity];
-    left = Math.min(left, at[0]);
-    right = Math.max(right, at[0]);
-    top = Math.min(top, at[1]);
-    bottom = Math.max(bottom, at[1]);
-  }
-  return [left, top, right, bottom];
-}
-
-/**
- * The compact layout's starting view for a view `width` × `height` CSS pixels whose overlay leaves
- * `room`: looking down at `COMPACT_CAMERA.polar`, at the point that centres what `focus` frames (the
- * whole board or its near half, and the bench) in the room, as close as keeps it all inside it,
- * within the camera's limits.
- */
-export function compactView(width: number, height: number, room: Room, focus: Focus = 'whole'): CameraView {
-  const { polar } = COMPACT_CAMERA;
-  const centre = [(room.left + width - room.right) / 2, (room.top + height - room.bottom) / 2];
-  const viewAt = (distance: number, x: number, z: number): CameraView => ({
-    position: [x, distance * Math.cos(polar), z + distance * Math.sin(polar)],
-    target: [x, 0, z],
-  });
-  // Moving what the camera looks at along z moves the board up and down the screen, and along x
-  // across it, so each is found by halving the range it can be in.
-  const centred = (distance: number): CameraView => {
-    let x = 0;
-    let z = 0;
-    for (let pass = 0; pass < 2; pass++) {
-      let low: number = -CAMERA_LIMITS.maxPan;
-      let high: number = CAMERA_LIMITS.maxPan;
-      for (let i = 0; i < 24; i++) {
-        z = (low + high) / 2;
-        const [, top, , bottom] = framedBox(viewAt(distance, x, z), width, height, focus);
-        // Looking further forward (lower z) moves the board down the screen.
-        if ((top + bottom) / 2 > centre[1]!) low = z;
-        else high = z;
-      }
-      low = -CAMERA_LIMITS.maxPan;
-      high = CAMERA_LIMITS.maxPan;
-      for (let i = 0; i < 24; i++) {
-        x = (low + high) / 2;
-        const [left, , right] = framedBox(viewAt(distance, x, z), width, height, focus);
-        // Looking further right moves the board left on the screen.
-        if ((left + right) / 2 > centre[0]!) low = x;
-        else high = x;
-      }
-    }
-    return viewAt(distance, x, z);
-  };
-  const fits = (view: CameraView) => framesIn(view, width, height, room, focus);
-  let near: number = CAMERA_LIMITS.minDistance;
-  let far: number = CAMERA_LIMITS.maxDistance;
-  if (fits(centred(near))) return centred(near);
-  for (let i = 0; i < 24; i++) {
-    const distance = (near + far) / 2;
-    if (fits(centred(distance))) far = distance;
-    else near = distance;
-  }
-  return centred(far);
-}
-
-/** Whether a view keeps everything `focus` frames inside `room`, in a view `width` × `height` CSS pixels. */
-export function framesIn(view: CameraView, width: number, height: number, room: Room, focus: Focus = 'whole'): boolean {
-  const [left, top, right, bottom] = framedBox(view, width, height, focus);
-  const slack = 0.5;
-  return left >= room.left - slack && right <= width - room.right + slack && top >= room.top - slack && bottom <= height - room.bottom + slack;
 }
 
 /**
@@ -597,13 +415,10 @@ export const STAR_UP = {
 /**
  * While the person drags a unit in planning, each row a row Gift reaches (docs/game-spec.md section
  * 12, Drag and drop) has its hexes' stone mixed `tint` of the way to its tier's colour, `colours`, the
- * --tier-* tokens of style.css; its tag stands `tagGap` to the left of the row's leftmost hex. In the
- * compact layout, where the side columns cover the board's sides, it starts `tagInset` left of that
- * hex's centre instead, at its edge, and lies over the row.
+ * --tier-* tokens of style.css; its tag stands `tagGap` to the left of the row's leftmost hex.
  */
 export const GIFT_ROWS = {
   tint: 0.62,
   colours: { silver: 0xcfd8e3, gold: 0xe9bb4b, mithril: 0x7fe0f2 },
   tagGap: 0.7,
-  tagInset: 0.75,
 } as const;
