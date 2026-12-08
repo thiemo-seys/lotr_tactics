@@ -8,6 +8,7 @@
 @import './styles/statuses.css';
 @import './styles/council.css';
 @import './styles/end.css';
+@import './styles/shop-card.css';
 @import './styles/mana.css';
 @import './styles/pits.css';
 @import './styles/viewer-bar.css';
@@ -4657,7 +4658,7 @@ body.play #traits {
 
 /*
  * A unit card: the unit's portrait on a burst of its cost colour, framed in that colour, with its cost
- * on a faceted gem, its name over the portrait's foot, and its traits on a stitched leather strip.
+ * on a faceted gem, and its name and traits on a stitched leather strip (styles/shop-card.css).
  */
 .unit-card {
   --cost: var(--cost-1);
@@ -4804,7 +4805,7 @@ body.play #traits {
   box-shadow: 0 0 0 1px rgba(243, 210, 122, 0.6);
 }
 
-.unit-card .name {
+.unit-card > .name {
   position: absolute;
   right: 10px;
   bottom: 36px;
@@ -4818,7 +4819,7 @@ body.play #traits {
   text-shadow: 0 2px 3px rgba(0, 0, 0, 0.9);
 }
 
-/* The traits on a stitched leather strip along the foot. */
+/* The name and traits on a stitched leather strip along the foot. */
 .unit-card .card-foot,
 .unit-card .why {
   position: absolute;
@@ -4832,8 +4833,6 @@ body.play #traits {
 }
 
 .unit-card .card-foot {
-  gap: 12px;
-  padding: 0 10px;
   background: linear-gradient(180deg, #4a2e1c, #2c1a0f);
   border-top: 1px solid rgba(0, 0, 0, 0.6);
 }
@@ -4845,17 +4844,6 @@ body.play #traits {
   left: 6px;
   content: '';
   border-top: 1px dashed rgba(240, 200, 140, 0.4);
-}
-
-.unit-card .card-foot .trait-tag {
-  font: 600 12px/1 var(--font-body);
-  color: var(--parchment);
-}
-
-.unit-card .card-foot .trait-tag .icon {
-  width: 14px;
-  height: 14px;
-  color: var(--brass);
 }
 
 /* Why the unit can't be bought, in place of the traits, which its tip still names. */
@@ -4876,56 +4864,20 @@ body.play #traits {
   white-space: nowrap;
 }
 
-/* A narrow card names its traits by icon only, and its unit in smaller letters; hovering it names them. */
+/* A narrow card names its unit in smaller letters. */
 .unit-card {
   container-type: inline-size;
 }
 
 @container (max-width: 170px) {
-  .unit-card .name {
+  .unit-card > .name {
     font-size: 15.5px;
-  }
-
-  .unit-card .card-foot {
-    gap: 9px;
   }
 }
 
 @container (max-width: 140px) {
-  .unit-card .card-foot .trait-tag span {
-    display: none;
-  }
-
-  .unit-card .card-foot .trait-tag .icon {
-    width: 16px;
-    height: 16px;
-  }
-
   .unit-card .why {
     font-size: 10.5px;
-  }
-}
-
-/*
- * Three traits are too many for one row on a card of middling width, as at 1280 × 720: the origin
- * goes above the classes, each with its name, and the unit's name moves up to make room. A wider card
- * keeps them in one row, and a narrow one names them by icon only.
- */
-@container (140px < width < 230px) {
-  body.play .unit-card.many-traits .name {
-    bottom: 44px;
-  }
-
-  body.play .unit-card.many-traits .card-foot {
-    flex-wrap: wrap;
-    gap: 2px var(--space-2);
-    align-content: center;
-    height: 38px;
-    padding: 3px var(--space-2) 0;
-  }
-
-  body.play .unit-card.many-traits .card-foot .trait-tag:first-child {
-    flex-basis: 100%;
   }
 }
 
