@@ -4,7 +4,7 @@
 // keeps everything off the board and bench. Scenery only: it never changes a fight.
 
 import * as THREE from 'three';
-import { boardArea, firelightClearance, fromBoard, seeded, type AmbientLook } from './ambient-looks.js';
+import { boardArea, firelightFrom, fromBoard, seeded, spread, type AmbientLook } from './ambient-looks.js';
 import { ash, embers, sharedUniforms, smoke, type Shared } from './ambient-layers.js';
 import { breathe, HeatMask } from './ambient-lava.js';
 import type { ArenaLook } from './look.js';
@@ -15,8 +15,6 @@ const CLEAR_OF_BOARD = 2;
 const SAMPLES = { fire: 2000, cracks: 400 };
 /** How far apart the shimmer's sheets stand, and the most of them. */
 const SHEETS = { apart: 4, most: 40 };
-/** How far apart the firelight's points are. */
-const FIRELIGHT_APART = 7;
 /** How many cells across the smoke's heat map has. */
 const HEAT_CELLS = 64;
 /** How far from the fire smoke is still lit by it. */
@@ -27,6 +25,8 @@ export class Ambience {
   readonly group = new THREE.Group();
   /** The shimmer over the fire, for post.ts, or null if the arena has none. */
   readonly heat: HeatMask | null;
+  /** The points on the fire its firelight comes from. */
+  readonly firelight: readonly THREE.Vector3[];
   private readonly shared: Shared = sharedUniforms();
   private readonly flicker: (seconds: number) => void;
 
@@ -41,12 +41,8 @@ export class Ambience {
 
     const parts = read(arena, look, random, (x, z) => fromBoard(area, x, z) < CLEAR_OF_BOARD);
     const lift = (points: readonly THREE.Vector3[], by: number) => points.map((p) => p.clone().setY(p.y + by));
-    const lights = spread(
-      parts.fire.filter((p) => fromBoard(area, p.x, p.z) > firelightClearance(look.lava)),
-      FIRELIGHT_APART,
-      look.lava.firelightPoints,
-    );
-    this.flicker = breathe(arena, look.glowing, look.lava, shared, lift(lights, 1.25));
+    this.firelight = lift(firelightFrom(parts.fire, area, look.lava), 1.25);
+    this.flicker = breathe(arena, look.glowing, look.lava, shared, this.firelight);
     this.heat = look.lava.shimmer > 0 ? new HeatMask(look.lava.shimmer, shared, parts.fireMeshes, lift(spread(parts.fire, SHEETS.apart, SHEETS.most), -0.1)) : null;
 
     const [x0, x1] = look.area.x;
@@ -145,16 +141,6 @@ function sample(triangles: readonly THREE.Triangle[], count: number, random: () 
     if (u + v > 1) [u, v] = [1 - u, 1 - v];
     const p = t.a.clone().addScaledVector(ab.subVectors(t.b, t.a), u).addScaledVector(ac.subVectors(t.c, t.a), v);
     if (!near(p.x, p.z)) out.push(p);
-  }
-  return out;
-}
-
-/** Points from `points`, in order, each at least `apart` from those taken before it, at most `count`. */
-function spread(points: readonly THREE.Vector3[], apart: number, count: number): THREE.Vector3[] {
-  const out: THREE.Vector3[] = [];
-  for (const p of points) {
-    if (out.length >= count) break;
-    if (out.every((q) => q.distanceToSquared(p) > apart * apart)) out.push(p);
   }
   return out;
 }
