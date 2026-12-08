@@ -13,6 +13,8 @@
 @import './styles/viewer-bar.css';
 @import './styles/menu.css';
 @import './styles/menu-news.css';
+@import './styles/gift-offer.css';
+@import './styles/gift-art.css';
 
 /* ---------------------------------------------------------------- Tokens */
 
@@ -3568,16 +3570,6 @@ body.play .viewing-bar {
   box-shadow: var(--hud-drop), inset 0 0 0 1px rgba(217, 83, 79, 0.45), 0 0 22px rgba(217, 83, 79, 0.18);
 }
 
-/* Cards in the Gift offer. */
-body.play .gift-card {
-  box-shadow: 0 0 0 2px var(--leather-edge), 0 3px 0 2px #140b05;
-}
-
-body.play .gift-card:hover,
-body.play .gift-card:active {
-  box-shadow: 0 0 0 2px var(--leather-edge), 0 10px 24px rgba(0, 0, 0, 0.5), 0 0 18px color-mix(in srgb, var(--cost, var(--tier)) 40%, transparent);
-}
-
 /* Tooltips: a leather card, edged in its accent. */
 body.play .tip-card {
   background:
@@ -5357,26 +5349,6 @@ body.play #traits {
   pointer-events: none;
 }
 
-/* The Gifts of Lothlórien on offer, at the top while planning. */
-#gift-offer {
-  top: var(--hud-banner-clear, 12px);
-  left: 50%;
-  width: min(760px, calc(100% - 500px));
-  min-width: 500px;
-  padding: 14px 16px 16px;
-  transform: translateX(-50%);
-}
-
-#gift-offer .panel-head {
-  margin-bottom: 10px;
-}
-
-#gift-offer .panel-actions {
-  display: flex;
-  flex: none;
-  gap: 6px;
-}
-
 /* The hidden Gift offer's way back, where the offer stood. */
 .gift-reopen {
   position: absolute;
@@ -5384,96 +5356,6 @@ body.play #traits {
   left: 50%;
   z-index: var(--z-panel);
   transform: translateX(-50%);
-}
-
-#gift-offer h2 {
-  font-size: 17px;
-}
-
-.tier-label {
-  display: inline-flex;
-  gap: 5px;
-  align-items: center;
-  padding: 3px 9px;
-  font: 700 11px/1 var(--font-body);
-  color: var(--tier);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  background: color-mix(in srgb, var(--tier) 14%, transparent);
-  border: 1px solid color-mix(in srgb, var(--tier) 45%, transparent);
-  border-radius: var(--radius-pill);
-}
-
-.tier-label .icon {
-  width: 13px;
-  height: 13px;
-}
-
-#gift-options {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.gift-card {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  align-items: center;
-  padding: 14px 12px 12px;
-  font: inherit;
-  color: var(--text);
-  text-align: center;
-  cursor: pointer;
-  background:
-    radial-gradient(90% 70% at 50% 0%, color-mix(in srgb, var(--tier) 20%, transparent), transparent 70%),
-    var(--surface-2);
-  border: 1px solid color-mix(in srgb, var(--tier) 55%, var(--border));
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-2), var(--inner-light);
-  transition:
-    transform var(--fast) var(--ease),
-    box-shadow var(--fast) var(--ease),
-    border-color var(--fast) var(--ease);
-}
-
-.gift-card:hover,
-.gift-card:active {
-  border-color: var(--tier);
-  transform: translateY(-3px);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5), 0 0 20px color-mix(in srgb, var(--tier) 30%, transparent);
-}
-
-.gift-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  color: var(--tier);
-  background: color-mix(in srgb, var(--tier) 12%, var(--card-face));
-  border: 1px solid color-mix(in srgb, var(--tier) 50%, transparent);
-  border-radius: 50%;
-  box-shadow: 0 0 14px color-mix(in srgb, var(--tier) 30%, transparent);
-}
-
-.gift-icon .icon {
-  width: 22px;
-  height: 22px;
-}
-
-.gift-name {
-  font: 700 14px/1.2 var(--font-display);
-  color: var(--text-strong);
-}
-
-.gift-effects {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  font-size: 12px;
-  line-height: 1.4;
-  color: var(--text-muted);
 }
 
 /* A round's results, and the end of the game. */
@@ -6272,11 +6154,6 @@ body.play #result.outcome-defeat .outcome.landed::after {
 
   .player-row {
     --medal: 42px;
-  }
-
-  #gift-offer {
-    width: calc(100% - 430px);
-    min-width: 480px;
   }
 
   .viewing-bar {

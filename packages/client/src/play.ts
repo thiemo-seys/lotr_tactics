@@ -16,7 +16,8 @@ import { imageLoadOrder } from './load-order.js';
 import { DragAndDrop } from './play/drag.js';
 import { HudBar } from './play/hud-bar.js';
 import { renderLobby, renderMenu, setUpMenu } from './play/menu.js';
-import { renderBanner, renderCouncil, renderGiftOffer, renderOver } from './play/panels.js';
+import { GiftOffer } from './play/gift-offer.js';
+import { renderBanner, renderCouncil, renderOver } from './play/panels.js';
 import { renderResults } from './play/results.js';
 import { RewardFlights } from './play/rewards.js';
 import { ShopBar } from './play/shop-bar.js';
@@ -67,7 +68,6 @@ const view = element('view');
 const menu = element('menu');
 const lobbyPanel = element('lobby');
 const council = element('council');
-const giftPanel = element('gift-offer');
 const viewingBar = element('viewing');
 const result = element('result');
 const banner = element('banner');
@@ -155,16 +155,7 @@ hoverUnits(view, scene, (pick) => {
   return ownedUnitTip(owned.unit, ring?.bearer === owned.unit.id ? ring.corruption : null, owner, owned.place, held.state === 'held' ? held.corruption : 0);
 });
 
-// The Gift offer can be hidden to see and arrange the board behind it, as TFT's augments can, until
-// the person brings it back or the offer changes.
-const showGifts = element('show-gifts');
-let hiddenOffer: string | null = null;
-element('hide-gifts').addEventListener('click', () => {
-  hiddenOffer = JSON.stringify(flow.me().giftOffer);
-});
-showGifts.addEventListener('click', () => {
-  hiddenOffer = null;
-});
+const gifts = new GiftOffer(flow);
 
 // Menu and lobby
 
@@ -229,7 +220,6 @@ element('copy-link').addEventListener('click', () => {
 // The game
 
 element('reroll').addEventListener('click', () => flow.act({ type: 'reroll' }));
-element('reroll-gifts').addEventListener('click', () => flow.act({ type: 'rerollGifts' }));
 element('mount-doom').addEventListener('click', () => flow.act({ type: 'destroyRing' }));
 element('buy-xp').addEventListener('click', () => flow.act({ type: 'buyXp' }));
 element('lock').addEventListener('click', () => flow.act({ type: 'lock', locked: !flow.me().shopLocked }));
@@ -410,10 +400,7 @@ function render(now: number): void {
   show(shop.bar, inGame);
   toggle(shop.bar, 'resting', !shopping);
   show(council, step.kind === 'council');
-  const giftOffer = inGame && planning && viewed === null ? flow.state!.me.giftOffer : null;
-  const giftHidden = giftOffer !== null && hiddenOffer === JSON.stringify(giftOffer);
-  show(giftPanel, giftOffer !== null && !giftHidden);
-  show(showGifts, giftHidden);
+  gifts.render(inGame && planning && viewed === null ? flow.state!.me.giftOffer : null);
   show(viewingBar, viewed !== null);
   show(result, step.kind === 'results' || step.kind === 'waiting' || step.kind === 'over');
   show(speedButton, step.kind === 'fight');
@@ -458,7 +445,6 @@ function render(now: number): void {
   if (scene.showsFight && !boardShown) scene.showBench(drag.own(p), false, flow.planningRing());
   if (planning) {
     showBoard();
-    renderGiftOffer(flow);
   } else if (step.kind === 'council') {
     showBoard();
     renderCouncil(flow, now);
