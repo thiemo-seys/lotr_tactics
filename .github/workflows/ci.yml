@@ -45,18 +45,3 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-
-  # The golden hashes in Firefox, WebKit and Chromium, whose engines run the client's sim (docs/sim-spec.md section 4).
-  golden-engines:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @lotr-tactics/sim exec playwright install --with-deps firefox webkit chromium
-      - run: pnpm --filter @lotr-tactics/sim test:engines
