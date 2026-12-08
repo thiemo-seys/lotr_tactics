@@ -259,6 +259,8 @@ export class Match {
       this.connected[seat] = false;
       this.readySeats.delete(seat);
       this.takeOver(seat);
+      // With nobody left to watch a Council turn, the bots still to pick in it pick at once.
+      if (this.everyoneOut() && this.step.kind === 'council') this.enter();
       // Once nobody is left to play, `update()` plays the rest of the game.
       if (!this.everyoneOut()) this.endEarly();
       this.broadcast();

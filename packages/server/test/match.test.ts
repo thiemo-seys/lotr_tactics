@@ -355,10 +355,10 @@ describe('Bots in a Council', () => {
 
   const picked = (t: TestMatch, seat: number) => t.match.game.state.council!.options.some((o) => o.pickedBy === seat);
 
-  it('pick one by one, in seat order, each after its time, while a person is in the game', () => {
+  it("pick one by one, in the group's order, each after its time, while a person is in the game", () => {
     const t = toCouncil(21);
     const council = t.match.game.state.council!;
-    const bots = [...council.groups[0]!].filter((seat) => seat !== 0).sort((a, b) => a - b);
+    const bots = council.groups[0]!.filter((seat) => seat !== 0);
     expect(bots.length).toBeGreaterThan(0);
     expect(council.options.every((o) => o.pickedBy === null)).toBe(true);
     for (let i = 0; i < bots.length; i++) {
@@ -394,6 +394,19 @@ describe('Bots in a Council', () => {
     t.match.update();
     expect(t.match.game.state.council!.group).toBe(2);
     expect(t.match.view(0).step).toEqual({ kind: 'council', ms: TIMERS.councilPick * 1000 });
+  });
+
+  it('pick at once, with no paced picks, once the last person leaves partway through a turn', () => {
+    const t = toCouncil(25);
+    const council = t.match.game.state.council!;
+    // The person's group has a bot still to pick.
+    expect(council.groups[0]).toContain(0);
+    const partner = council.groups[0]!.find((seat) => seat !== 0)!;
+    expect(picked(t, partner)).toBe(false);
+    t.match.leave(0);
+    // Every group picked at once, and planning began.
+    expect(t.match.game.state.phase).toBe('planning');
+    expect(t.match.record().inputs.some((input) => input.kind === 'botPick')).toBe(false);
   });
 
   it('are kept in the record, so a replay picks the same', () => {

@@ -1,5 +1,6 @@
 // The bots' picks in a Council turn while people watch (docs/server-spec.md section 5.1): one at a
-// time, in seat order, each `TIMERS.councilBotPick` after the turn starts or the pick before it.
+// time, in the group's own order, lowest HP first as the seals show it, each `TIMERS.councilBotPick`
+// after the turn starts or the pick before it.
 
 import type { Game } from '@lotr-tactics/sim';
 import { TIMERS } from './config.js';
@@ -41,11 +42,10 @@ export class CouncilPace {
     this.at = this.next() === null ? null : from + Math.ceil(TIMERS.councilBotPick * 1000);
   }
 
-  /** The first seat in the group, in seat order, whose bot plays it, hasn't picked and hasn't been asked to. */
+  /** The first seat in the group, in its order, whose bot plays it, hasn't picked and hasn't been asked to. */
   private next(): number | null {
     const council = this.game.state.council;
     if (council === null) return null;
-    const group = [...council.groups[council.group]!].sort((a, b) => a - b);
-    return group.find((s) => this.bot(s) && !this.asked.has(s) && !council.options.some((o) => o.pickedBy === s)) ?? null;
+    return council.groups[council.group]!.find((s) => this.bot(s) && !this.asked.has(s) && !council.options.some((o) => o.pickedBy === s)) ?? null;
   }
 }
