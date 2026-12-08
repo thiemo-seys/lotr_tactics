@@ -10,8 +10,8 @@ import { PlayFlow, outcomeText } from './flow.js';
 import { AbilityWatch } from './ability-watch.js';
 import { SoundSystem } from './audio.js';
 import { yourTeam } from './fights.js';
-import { allItemArtUrls } from './item-art.js';
 import { LoadingGate, addProgress } from './loading.js';
+import { imageLoadOrder } from './load-order.js';
 import { DragAndDrop } from './play/drag.js';
 import { HudBar } from './play/hud-bar.js';
 import { renderLobby, renderMenu } from './play/menu.js';
@@ -21,7 +21,6 @@ import { RewardFlights } from './play/rewards.js';
 import { ShopBar } from './play/shop-bar.js';
 import { renderPlayers, renderTraits } from './play/side-panels.js';
 import { renderViewingBar } from './play/viewing-bar.js';
-import { portraitUrls } from './portraits.js';
 import { pageReport, type PageInfo, type PageReport } from './report.js';
 import { FightScene } from './scene.js';
 import { DEFAULT_SOUND, SoundWatch, cue, type Hearing } from './sound.js';
@@ -96,9 +95,9 @@ setTipKeepClear((_, out) => scene.fileBoxInto(out));
 scene.onStarUpBell = (star) => cue(star === 3 ? 'star3' : 'star2');
 const frameCap = frameCapButton(element('frame-cap'));
 // Everything a game draws loads from the moment the page opens, behind the menu: the scene's models
-// and arena, and the shop's portraits and the item chips' art. A game waits behind the loading
-// screen until it has all settled (game-spec section 12, Loading).
-const images = preloadImages([...portraitUrls(), ...allItemArtUrls()]);
+// and arena, the shop's portraits and the item chips' art. A game waits behind the loading screen
+// only for what its opening shows (load-order.ts; game-spec section 12, Loading).
+const images = preloadImages(imageLoadOrder());
 const loadProgress = () => addProgress(scene.loadProgress(), images());
 const loadingGate = new LoadingGate();
 // Everything else on the page is inert under the screen, so neither the pointer nor the keyboard reaches it.

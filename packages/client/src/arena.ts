@@ -6,10 +6,13 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { assetUrl } from './assets.js';
+import { OPENING, loads } from './load-queue.js';
 import type { ArenaId } from './look.js';
 
 /** Each arena as it loads, or once it has. */
 const loading = new Map<ArenaId, Promise<THREE.Object3D | null>>();
+/** How many times an arena has been asked for, so each try is a load of its own in the queue. */
+let tries = 0;
 
 /** Loads an arena, once, ready to add to the scene; null if it didn't load, and then the next call tries again. */
 export function loadArena(id: ArenaId): Promise<THREE.Object3D | null> {
@@ -27,7 +30,9 @@ export function loadArena(id: ArenaId): Promise<THREE.Object3D | null> {
 
 async function load(id: ArenaId): Promise<THREE.Object3D | null> {
   try {
-    const gltf = await new GLTFLoader().loadAsync(assetUrl('arenas', id));
+    // With the opening's files, ahead of what loads behind them (load-queue.ts).
+    const url = assetUrl('arenas', id);
+    const gltf = await new Promise<{ scene: THREE.Group }>((resolve, reject) => loads.add(`${url}#${++tries}`, OPENING, () => new GLTFLoader().loadAsync(url).then(resolve, reject)));
     const arena = gltf.scene;
     arena.name = `arena:${id}`;
     arena.traverse((object) => {

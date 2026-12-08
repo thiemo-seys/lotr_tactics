@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { UNITS, type UnitId } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
-import { portraitUrl, portraitUrls } from '../src/portraits.js';
+import { portraitUrl } from '../src/portraits.js';
 import { PENDING, ready } from './pending.js';
 
 // The units' portraits on the shop's unit cards (docs/viewer-spec.md section 4, Portraits): WebP
@@ -39,10 +39,5 @@ describe('portraits', () => {
     expect(portraitUrl('aragorn')).toMatch(/portraits\/aragorn\.webp$/);
     expect(portraitUrl('aragorn', new Set())).toBeNull();
     expect(portraitUrl('frodo', new Set(['frodo']))).toMatch(/portraits\/frodo\.webp$/);
-  });
-
-  it('are all listed for the loading screen, those there are only', () => {
-    expect(portraitUrls(new Set(['frodo', 'aragorn']))).toEqual([portraitUrl('aragorn'), portraitUrl('frodo')]);
-    expect(portraitUrls(new Set())).toEqual([]);
   });
 });

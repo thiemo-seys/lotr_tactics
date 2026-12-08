@@ -35,7 +35,7 @@ import type { Box } from './tip-place.js';
 import { fileOf, isCaptain } from './captain-file.js';
 import { ModelSwaps, Redraws } from './drawing.js';
 import type { PlanningRing } from './flow.js';
-import { copyModel, firstModelsSettled, loadModels, modelShader, modelShaders, modelsLoaded, shaderSample, type BowShot, type ModelCopy, type ModelShader, type Muzzle, type Shell } from './models.js';
+import { copyModel, loadModels, modelShader, modelShaders, modelsLoaded, openingModelsSettled, shaderSample, type BowShot, type ModelCopy, type ModelShader, type Muzzle, type Shell } from './models.js';
 import type { Progress } from './loading.js';
 import { Effects, shotLook, type HitState, type ScreenState, type ThrownState, type Vec3Out } from './effects.js';
 import { FxView, type FxUnits, type StarUpPieces } from './fx.js';
@@ -518,11 +518,11 @@ export class FightScene {
   }
   /**
    * How much of what the scene draws with has loaded, or failed for good, for the play page's loading
-   * screen: every unit's 1★ model, the arena, and the models' shaders, which count once every 1★
-   * model has settled and each shader they need is ready.
+   * screen: the 1★ models of what a game's opening shows (load-order.ts), the arena, and the models'
+   * shaders, which count once those models have settled and each shader they need is ready.
    */
   loadProgress(): Progress {
-    const models = firstModelsSettled();
+    const models = openingModelsSettled();
     const settled = models.done >= models.total;
     const shaders = settled && modelShaders().every((shader) => this.shaders.get(shader) === 'ready');
     return { done: models.done + (this.arenaSettled ? 1 : 0) + (shaders ? 1 : 0), total: models.total + 2 };

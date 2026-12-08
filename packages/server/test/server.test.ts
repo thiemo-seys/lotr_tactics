@@ -2,6 +2,7 @@ import { mkdirSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs';
 import { request } from 'node:http';
 import { tmpdir } from 'node:os';
 import { extname, join } from 'node:path';
+import { gunzipSync } from 'node:zlib';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { WebSocket } from 'ws';
 import { SERVER } from '../src/config.js';
@@ -23,12 +24,29 @@ beforeAll(async () => {
   writeFileSync(join(dir, 'build.json'), JSON.stringify({ build: '0.1.0-test' }));
   mkdirSync(join(dir, 'models'));
   writeFileSync(join(dir, 'models', 'frodo.glb'), 'glTF');
+  mkdirSync(join(dir, 'portraits'));
+  writeFileSync(join(dir, 'portraits', 'frodo.webp'), 'RIFF');
+  mkdirSync(join(dir, 'assets'));
+  writeFileSync(join(dir, 'assets', 'play-Ab12Cd34.js'), 'export {};');
   server = await startServer({ port: 0, clientDir: dir, allowedOrigins: ['https://tactics.example.com'], log: jsonLines((line) => lines.push(line)), version: '9.9.9' });
 });
 
 afterAll(() => server.close());
 
 const base = () => `http://127.0.0.1:${server.port}`;
+
+/** A GET (or HEAD) as it comes over the wire, with no decompressing, unlike `fetch`. */
+function get(path: string, headers: Record<string, string> = {}, method = 'GET'): Promise<{ status: number; headers: Record<string, string | string[] | undefined>; body: Buffer }> {
+  return new Promise((done, fail) => {
+    request({ host: '127.0.0.1', port: server.port, path, method, headers }, (response) => {
+      const chunks: Buffer[] = [];
+      response.on('data', (chunk: Buffer) => chunks.push(chunk));
+      response.on('end', () => done({ status: response.statusCode ?? 0, headers: response.headers, body: Buffer.concat(chunks) }));
+    })
+      .on('error', fail)
+      .end();
+  });
+}
 
 /** The HTTP status an upgrade on /ws gets with an Origin header, or 101 if the socket opens. */
 function upgradeStatus(origin: string): Promise<number> {
@@ -90,6 +108,52 @@ describe('the Node server', () => {
     expect((await fetch(`${base()}/missing.html`)).status).toBe(404);
     expect((await fetch(`${base()}/%2e%2e/%2e%2e/etc/passwd`)).status).toBe(404);
     expect((await fetch(`${base()}/..%2F..%2Fpackage.json`)).status).toBe(404);
+  });
+
+  it('lets browsers keep a file whose URL changes with it for good, and revalidate the rest', async () => {
+    const forGood = 'public, max-age=31536000, immutable';
+    expect((await get('/models/frodo.glb?v=Xy12_-ab')).headers['cache-control']).toBe(forGood);
+    expect((await get('/assets/play-Ab12Cd34.js')).headers['cache-control']).toBe(forGood);
+    for (const path of ['/', '/play.js', '/build.json', '/models/frodo.glb']) {
+      const { headers } = await get(path);
+      expect(headers['cache-control']).toBe('no-cache');
+      expect(headers.etag).toMatch(/^"[^"]+"$/);
+      expect(Date.parse(headers['last-modified'] as string)).not.toBeNaN();
+    }
+  });
+
+  it("answers 304 with no body when the browser's copy is the file as it is", async () => {
+    const { headers } = await get('/models/frodo.glb');
+    const etag = headers.etag as string;
+    const unchanged = await get('/models/frodo.glb', { 'if-none-match': `W/"other", ${etag}` });
+    expect(unchanged.status).toBe(304);
+    expect(unchanged.body.length).toBe(0);
+    expect(unchanged.headers.etag).toBe(etag);
+    expect((await get('/models/frodo.glb', { 'if-none-match': '"other"' })).status).toBe(200);
+    expect((await get('/models/frodo.glb', { 'if-modified-since': headers['last-modified'] as string })).status).toBe(304);
+    expect((await get('/models/frodo.glb', { 'if-modified-since': new Date(0).toUTCString() })).status).toBe(200);
+    // If-None-Match decides when both come.
+    expect((await get('/models/frodo.glb', { 'if-none-match': '"other"', 'if-modified-since': headers['last-modified'] as string })).status).toBe(200);
+  });
+
+  it('gzips text and models for a browser that takes gzip, and nothing else', async () => {
+    const zipped = await get('/models/frodo.glb', { 'accept-encoding': 'br, gzip;q=0.8' });
+    expect(zipped.headers['content-encoding']).toBe('gzip');
+    expect(zipped.headers.vary).toBe('Accept-Encoding');
+    expect(gunzipSync(zipped.body).toString()).toBe('glTF');
+    expect(Number(zipped.headers['content-length'])).toBe(zipped.body.length);
+    const plain = await get('/models/frodo.glb', { 'accept-encoding': 'gzip;q=0' });
+    expect(plain.headers['content-encoding']).toBeUndefined();
+    expect(plain.body.toString()).toBe('glTF');
+    expect(plain.headers.etag).not.toBe(zipped.headers.etag);
+    expect((await get('/models/frodo.glb', { 'accept-encoding': 'gzip', 'if-none-match': zipped.headers.etag as string })).status).toBe(304);
+    const head = await get('/models/frodo.glb', { 'accept-encoding': 'gzip' }, 'HEAD');
+    expect(head.headers['content-encoding']).toBe('gzip');
+    expect(head.body.length).toBe(0);
+    expect(gunzipSync((await get('/play.js', { 'accept-encoding': 'gzip' })).body).toString()).toBe('export {};');
+    const portrait = await get('/portraits/frodo.webp', { 'accept-encoding': 'gzip' });
+    expect(portrait.headers['content-encoding']).toBeUndefined();
+    expect(portrait.headers.vary).toBeUndefined();
   });
 
   it('drops a WebSocket upgrade whose target is not a URL path, and keeps running', async () => {

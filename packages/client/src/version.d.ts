@@ -5,3 +5,8 @@ declare const __APP_VERSION__: string;
  * vite.config.ts; docs/server-spec.md section 8).
  */
 declare const __BUILD_ID__: string;
+/**
+ * Each file's version in `public/`'s folders, by `<folder>/<name>`, in a build; empty in the dev server
+ * and tests (from `define` in vite.config.ts; src/assets.ts).
+ */
+declare const __ASSET_VERSIONS__: Readonly<Record<string, string>>;
