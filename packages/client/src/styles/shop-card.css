@@ -1,26 +1,24 @@
 /*
  * A shop card's strip: the unit's name, and its traits as hexagon badges in their own colours, icons
  * only, as the trait tracker draws an active trait; the card's tooltip names them (docs/game-spec.md
- * section 12, Shop bar). A narrower card has smaller letters and badges, and a name too long for it
- * breaks between its syllables onto a second line.
+ * section 12, Shop bar). The name keeps to one line on a wide card, ending in an ellipsis if it must,
+ * as before; on a narrower card, in smaller letters, it breaks between its syllables onto a second
+ * line, and two lines fit in the strip's 25px below its stitching.
  */
 .unit-card .card-foot {
   gap: 6px;
   justify-content: space-between;
-  padding: 0 7px 0 10px;
+  padding: 4px 7px 0 10px;
 }
 
 .unit-card .card-foot .name {
-  display: -webkit-box;
   min-width: 0;
   overflow: hidden;
-  -webkit-line-clamp: 2;
   font: 700 15px/1.05 var(--font-display);
   color: var(--parchment-light);
   letter-spacing: 0.02em;
-  hyphens: manual;
-  overflow-wrap: normal;
-  -webkit-box-orient: vertical;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .unit-card .card-foot .badges {
@@ -42,11 +40,19 @@
 @container (max-width: 170px) {
   .unit-card .card-foot {
     gap: 4px;
-    padding: 0 5px 0 8px;
+    padding: 4px 5px 0 8px;
   }
 
+  /* Two lines at most: 12px × 1 × 2 = 24px, within the strip's 25px under its stitching. */
   .unit-card .card-foot .name {
-    font-size: 12.5px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    font-size: 12px;
+    line-height: 1;
+    white-space: normal;
+    hyphens: manual;
+    overflow-wrap: normal;
+    -webkit-box-orient: vertical;
   }
 
   .unit-card .card-foot .trait-badge {
