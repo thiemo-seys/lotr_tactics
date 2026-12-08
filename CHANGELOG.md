@@ -34,7 +34,9 @@ What changes in the game for the people who play it: new content, changed rules 
 
 ---
 
-## 0.2.0 (unreleased)
+## 0.3.0 (unreleased)
+
+## 0.2.0 (2026-12-08)
 
 ### Units
 

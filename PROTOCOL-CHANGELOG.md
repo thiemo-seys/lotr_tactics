@@ -22,7 +22,7 @@ A client-only change, such as to a panel, a model or a sound, doesn't change the
 
 ---
 
-## Version 2 (unreleased)
+## Version 2 (game 0.2.0)
 
 - **Content** New unit `shelob`.
 - **Fights** Every `damage` event carries `poison`; Shelob's Sting of Shelob poisons and Wounds, with the new `poison` and `wounded` statuses, and Wounded cuts heals, so fights with her play out differently; she joins the pool, so shops and games play out differently too.
