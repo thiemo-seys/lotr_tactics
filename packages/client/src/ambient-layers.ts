@@ -17,6 +17,8 @@ export interface Shared {
   /** The board and bench on the ground, as min x, min z, max x, max z. */
   readonly uBoard: { value: THREE.Vector4 };
   readonly uWind: { value: THREE.Vector2 };
+  /** 1 while the ambience is on, 0 while the person has switched it off, when the arena's fire glows as it was built. */
+  readonly uOn: { value: number };
 }
 
 export function sharedUniforms(): Shared {
@@ -28,6 +30,7 @@ export function sharedUniforms(): Shared {
     uFogFar: { value: 2 },
     uBoard: { value: new THREE.Vector4() },
     uWind: { value: new THREE.Vector2() },
+    uOn: { value: 1 },
   };
 }
 

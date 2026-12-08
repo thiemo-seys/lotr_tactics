@@ -66,10 +66,13 @@ async function load(id: ArenaId): Promise<THREE.Object3D | null> {
 export class ArenaStage {
   /** Whether the arena has loaded, or failed to. */
   settled = false;
-  /** What moves in the arena drawn, or null if nothing does. */
+  /** What moves in the arena drawn, or null if nothing does or the person has switched it off. */
   ambience: Ambience | null = null;
   private chosen: ArenaId;
-  private drawn: THREE.Object3D | null = null;
+  /** The arena drawn, with its id, or null before one has loaded. */
+  private drawn: { id: ArenaId; arena: THREE.Object3D | null } | null = null;
+  /** Whether the person lets arenas move (ui/ambience-choice.ts); an arena's ambience is built only once it may. */
+  private moves = true;
   /** The arena's sky over its ground, and its sun (look.ts, ArenaLook). */
   private readonly sky = new THREE.HemisphereLight();
   private readonly sun = new THREE.DirectionalLight();
@@ -104,15 +107,38 @@ export class ArenaStage {
       // Another chosen while this one loaded.
       if (this.chosen !== id) return;
       this.settled = true;
-      if (this.drawn !== null) this.scene.remove(this.drawn);
-      if (this.ambience !== null) this.scene.remove(this.ambience.group);
-      this.drawn = arena;
-      this.ambience = arena === null ? null : ambienceFor(arena, ambienceOf(id), ARENAS[id]);
+      if (this.drawn?.arena) this.scene.remove(this.drawn.arena);
+      this.drawn = { id, arena };
       if (arena !== null) this.scene.add(arena);
-      if (this.ambience !== null) this.scene.add(this.ambience.group);
+      this.place();
       this.light(ARENAS[id]);
       this.changed();
     });
+  }
+
+  /**
+   * Lets the arenas move, or holds them still with nothing of their ambience drawn and the fire
+   * glowing as it was built (docs/viewer-spec.md section 3, Ambience).
+   */
+  setMoving(moves: boolean): void {
+    if (moves === this.moves) return;
+    this.moves = moves;
+    this.place();
+    this.changed();
+  }
+
+  /** Puts the drawn arena's ambience in the scene, if it has one and arenas may move, and takes out the one before. */
+  private place(): void {
+    if (this.ambience !== null) {
+      this.scene.remove(this.ambience.group);
+      this.ambience.on = false;
+    }
+    const { id, arena } = this.drawn ?? { id: this.chosen, arena: null };
+    this.ambience = this.moves && arena !== null ? ambienceFor(arena, ambienceOf(id), ARENAS[id]) : null;
+    if (this.ambience !== null) {
+      this.ambience.on = true;
+      this.scene.add(this.ambience.group);
+    }
   }
 
   /** Moves the ambience on to `now`, in seconds, unless `still`, and turns it to `camera` as `renderer` draws. */

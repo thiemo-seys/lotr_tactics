@@ -344,8 +344,8 @@ export class FightScene {
   private readonly shaders = new Map<ModelShader, 'compiling' | 'ready'>();
   /** How many of the shaders are ready. */
   private shadersReady = 0;
-  /** The arena the board stands in, with its lights, grade and ambience. */
-  private readonly arena: ArenaStage;
+  /** The arena the board stands in, with its lights, grade and ambience, which the page lets move or holds still (ui/ambience-choice.ts). */
+  readonly arena: ArenaStage;
   /** When pawns swap for their models: once their shader is ready, a few a frame. */
   private readonly swaps = new ModelSwaps();
   /**
@@ -470,7 +470,6 @@ export class FightScene {
     // Panels such as the shop bar change the container's size without resizing the window.
     new ResizeObserver(() => this.resize()).observe(container);
   }
-
 
   /** Stands the board in another arena (arena.ts, ArenaStage). It changes nothing in a fight. */
   setArena(id: ArenaId): void {

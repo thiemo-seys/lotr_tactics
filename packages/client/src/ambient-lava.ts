@@ -27,6 +27,7 @@ export function breathe(arena: THREE.Object3D, glowing: Readonly<Record<string, 
     const kind = (glowing[material.name] ?? 0) / 100;
     material.onBeforeCompile = (shader) => {
       shader.uniforms.uTime = shared.uTime;
+      shader.uniforms.uOn = shared.uOn;
       shader.uniforms.uPulse = { value: (look.glow / 100) * kind };
       shader.uniforms.uFire = { value: points };
       shader.uniforms.uFireReach = { value: look.firelightReach };
@@ -39,6 +40,7 @@ export function breathe(arena: THREE.Object3D, glowing: Readonly<Record<string, 
         #define FIRE_N ${points.length}
         varying vec3 vAmbientP;
         uniform float uTime;
+        uniform float uOn;
         uniform float uPulse;
         uniform float uFireReach;
         uniform vec3 uFireColour;
@@ -50,9 +52,9 @@ export function breathe(arena: THREE.Object3D, glowing: Readonly<Record<string, 
           float flow = 0.5 * sin(dot(p.xz, vec2(0.42, 0.27)) - uTime * 1.3) + 0.5 * sin(dot(p.xz, vec2(-0.19, 0.53)) * 1.3 - uTime * 0.9 + 1.7);
           float swell = sin(uTime * 0.45 + p.x * 0.04 + p.z * 0.03);
           float fine = sin(p.x * 2.1 + uTime * 2.3) * sin(p.z * 1.7 - uTime * 1.9);
-          return max(0.0, 1.0 + uPulse * (0.42 * flow + 0.25 * swell + 0.14 * fine));
+          return max(0.0, 1.0 + uOn * uPulse * (0.42 * flow + 0.25 * swell + 0.14 * fine));
         }
-        /** Light from the fire's points, flickering, falling to nothing at their reach. */
+        /** Light from the fire's points, flickering, falling to nothing at their reach; none while the ambience is off. */
         vec3 firelight(vec3 p) {
           float sum = 0.0;
           #if FIRE_N > 0
@@ -62,7 +64,7 @@ export function breathe(arena: THREE.Object3D, glowing: Readonly<Record<string, 
             sum += k * k * f;
           }
           #endif
-          return uFireColour * sum;
+          return uFireColour * (sum * uOn);
         }
         ${shader.fragmentShader}`.replace(
         '#include <emissivemap_fragment>',
