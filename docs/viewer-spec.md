@@ -83,6 +83,7 @@ packages/client/
     items.ts       item and Ring of Power colours, and what each item is and does, from the item data
     gifts.ts       Gift tiers and effects from the Gift data, and what the page shows of Gifts in planning: a lasting Gift's total, what a Gift drew, the HUD's badges, the rows row Gifts reach, and The Fellowship's amp before and after a drop (no Three.js, no DOM)
     callouts.ts    a fight's Gift callouts and when each shows, and the part of a mana bar a Gift gave (section 5, Effects, Gifts; no Three.js, no DOM)
+    gift-art.ts    each Gift's card art in the offer (a scene and up to two units), its kind and when it acts and its effect with the numbers marked out (game-spec.md section 12, Gifts; no Three.js, no DOM)
     rewards.ts     what a Gift just picked gave at once, where each piece lands, and the arcs they fly along (game-spec.md section 12, The reward arriving; no Three.js, no DOM)
     ring.ts        the One Ring's tier and effects at a Corruption
     traits.ts      what each trait does at each breakpoint, each trait's colour, and the trait tracker's rows from the sim's count
@@ -132,7 +133,8 @@ packages/client/
       side-panels.ts  the trait tracker, and the players list with the person's Gifts
       viewing-bar.ts  the bar over another player's board, and the way back to the person's own
       council.ts      the Council: the pick order's seals and the options' cards, each pick stamped as it comes, from council.ts
-      panels.ts       the Gift offer, the end, and the fight's banner
+      gift-offer.ts   the Gift offer: the cards dealt over the dimmed board, Reroll and See the board, picking by click or by the keys 1 to 3, and hiding it, from gift-art.ts, with styles/gift-offer.css and styles/gift-art.css
+      panels.ts       the end, and the fight's banner
       results.ts      a round's results, and their animation: the outcome's own entrance, the victor of a Defeat, the HP lost, the gold coming in and the fade
       menu.ts         the menu and the lobby screen
       drag.ts         dragging units and items, and what the drop would do

@@ -23,6 +23,7 @@ These run in `pnpm check`, so a gap there fails CI unless it is listed in `packa
 | Every ability's text reads without gaps, at every star level | `packages/client/test/abilities.test.ts` |
 | Every trait's text comes from its data; every trait has an icon and a colour (the typecheck: `TRAIT_ICONS`, `TRAIT_COLOURS`) | `packages/client/test/traits.test.ts`, `icons.test.ts` |
 | Every Gift's sentences come from its data | `packages/client/test/gifts.test.ts` |
+| Every Gift has its card art, with at most two units, each with a portrait, and its kind and when it acts | `packages/client/test/gift-art.test.ts` |
 | The roster's ids match `sim-spec.md` section 7.1, the units per cost and each trait's units match `design.md` | `packages/sim/test/data.test.ts` |
 | Fights and bot games give the same results as before; every crest, fight Gift and PvE round is in a fight | `packages/sim/test/golden.test.ts` |
 
@@ -114,7 +115,7 @@ Components, combined items and Rings of Power.
 1. **Design:** its tier and effect in `design.md` section 9 (Gifts of Lothlórien); `game-spec.md` section 9.10 for offers, records and what it gives; `sim-spec.md` section 12.5 if it acts in fights.
 2. **Data:** its entry in `packages/sim/src/data/gifts.ts`; its play in `game/player.ts`, `game/gifts.ts` or `combat/combat.ts`, with tests (`gifts.test.ts`, `gift-offers.test.ts`, `gift-records.test.ts`). A Gift that acts in fights, and a crest, are in the golden fights without more work; their hashes move.
 3. **Bots:** a bot scores a Gift as a crest, a combat Gift or an economy Gift (`gifts` in `data/bots.ts`); one that is none of these needs its own score.
-4. **Client:** its sentences from its data (`packages/client/src/gifts.ts`), its HUD badge if it lasts, its reward arriving if it gives something at once, and its look in fights in `GIFT_FX` (`look.ts`) if it shows there (`game-spec.md` section 12, Gifts).
+4. **Client:** its sentences from its data (`packages/client/src/gifts.ts`), its card art in the offer, a scene and the units of its story, in `GIFT_ART` (`gift-art.ts`), its HUD badge if it lasts, its reward arriving if it gives something at once, and its look in fights in `GIFT_FX` (`look.ts`) if it shows there (`game-spec.md` section 12, Gifts).
 5. **Balance and changelogs** as in section 3.
 
 ## 8. A monster or a summon

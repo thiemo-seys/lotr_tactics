@@ -1,0 +1,463 @@
+/* The Gift offer (play/gift-offer.ts; docs/game-spec.md section 12, Gifts): the board dims and three
+   tall gilded cards are dealt over it, each with its tier's gem, its art, its tag, name and effect.
+   Everything inside is sized in --u, a pixel at most, less where the board's area is smaller, so the
+   whole reveal fits any window the play page fits. */
+
+#gift-offer {
+  --glow: var(--tier-gold);
+  --u: min(1px, 100cqh / 620, 100cqw / 1000);
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-panel);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  /* Clear of the round's banner above and the level, gold and Ready bar that floats over the foot. */
+  padding: var(--hud-banner-clear, 12px) 0 64px;
+  overflow: hidden;
+  container-type: size;
+  color: var(--text);
+  background:
+    radial-gradient(60% 55% at 50% 46%, color-mix(in srgb, var(--glow) 16%, transparent), transparent 62%),
+    radial-gradient(120% 95% at 50% 50%, rgba(4, 5, 8, 0.35) 35%, rgba(4, 5, 8, 0.92) 100%);
+  backdrop-filter: blur(3px) saturate(0.7) brightness(0.62);
+}
+
+#gift-offer[hidden] {
+  display: none;
+}
+
+#gift-offer[data-tier='silver'] {
+  --glow: var(--tier-silver);
+}
+
+#gift-offer[data-tier='mithril'] {
+  --glow: var(--tier-mithril);
+}
+
+/* Shafts of light from above, and motes drifting up through them. */
+.gift-rays {
+  position: absolute;
+  top: -12%;
+  left: 50%;
+  width: 70%;
+  height: 92%;
+  pointer-events: none;
+  background: conic-gradient(
+    from 180deg at 50% 0%,
+    transparent 158deg,
+    color-mix(in srgb, var(--glow) 12%, transparent) 170deg,
+    transparent 176deg,
+    color-mix(in srgb, var(--glow) 9%, transparent) 184deg,
+    transparent 192deg,
+    color-mix(in srgb, var(--glow) 10%, transparent) 198deg,
+    transparent 208deg
+  );
+  transform: translateX(-50%);
+  transform-origin: 50% 0;
+  animation: gift-rays 9s ease-in-out infinite alternate;
+}
+
+@keyframes gift-rays {
+  from {
+    transform: translateX(-50%) rotate(-3deg);
+  }
+
+  to {
+    transform: translateX(-50%) rotate(3deg);
+  }
+}
+
+.gift-motes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.gift-motes i {
+  position: absolute;
+  bottom: 14%;
+  width: 3px;
+  height: 3px;
+  background: color-mix(in srgb, var(--glow) 60%, #fff);
+  border-radius: 50%;
+  box-shadow: 0 0 8px var(--glow);
+  opacity: 0;
+  animation: gift-mote 6.5s linear infinite;
+}
+
+.gift-motes i:nth-child(1) { left: 24%; animation-delay: 0s; }
+.gift-motes i:nth-child(2) { left: 31%; animation-delay: 2.1s; width: 2px; height: 2px; }
+.gift-motes i:nth-child(3) { left: 37%; animation-delay: 4.4s; }
+.gift-motes i:nth-child(4) { left: 43%; animation-delay: 1.2s; width: 4px; height: 4px; }
+.gift-motes i:nth-child(5) { left: 48%; animation-delay: 3.3s; width: 2px; height: 2px; }
+.gift-motes i:nth-child(6) { left: 53%; animation-delay: 5.6s; }
+.gift-motes i:nth-child(7) { left: 58%; animation-delay: 0.7s; }
+.gift-motes i:nth-child(8) { left: 63%; animation-delay: 2.8s; width: 4px; height: 4px; }
+.gift-motes i:nth-child(9) { left: 68%; animation-delay: 4.9s; width: 2px; height: 2px; }
+.gift-motes i:nth-child(10) { left: 74%; animation-delay: 1.8s; }
+.gift-motes i:nth-child(11) { left: 40%; animation-delay: 6s; width: 2px; height: 2px; }
+.gift-motes i:nth-child(12) { left: 61%; animation-delay: 3.9s; }
+
+@keyframes gift-mote {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+
+  20% {
+    opacity: 0.9;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(-38vh);
+  }
+}
+
+/* The title: the tier's name over the gilded words. */
+.gift-head {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 10);
+  align-items: center;
+  animation: gift-fade 0.5s var(--ease) both;
+}
+
+#gift-title {
+  display: flex;
+  gap: calc(var(--u) * 20);
+  align-items: center;
+  margin: 0;
+  font: 900 calc(var(--u) * 44) / 1 var(--font-display);
+  color: transparent;
+  letter-spacing: 0.04em;
+  background: linear-gradient(180deg, #fff3c4 0%, #f3d27a 42%, #c08a2c 100%);
+  background-clip: text;
+  filter: drop-shadow(0 3px 0 rgba(30, 22, 6, 0.9)) drop-shadow(0 0 22px rgba(243, 210, 122, 0.3));
+}
+
+.gift-flourish {
+  position: relative;
+  width: calc(var(--u) * 130);
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, #c08a2c 70%, #f3d27a);
+}
+
+.gift-flourish::after {
+  position: absolute;
+  top: 50%;
+  right: calc(var(--u) * -5);
+  width: calc(var(--u) * 8);
+  height: calc(var(--u) * 8);
+  content: '';
+  background: #f3d27a;
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.gift-flourish:last-child {
+  transform: scaleX(-1);
+}
+
+.tier-label {
+  display: inline-flex;
+  gap: calc(var(--u) * 7);
+  align-items: center;
+  padding: calc(var(--u) * 5) calc(var(--u) * 12);
+  font: 700 max(10px, calc(var(--u) * 12)) / 1 var(--font-body);
+  color: var(--tier);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  background: color-mix(in srgb, var(--tier) 12%, rgba(0, 0, 0, 0.4));
+  border: 1px solid color-mix(in srgb, var(--tier) 50%, transparent);
+  border-radius: var(--radius-pill);
+}
+
+.tier-label .icon {
+  width: calc(var(--u) * 14);
+  height: calc(var(--u) * 14);
+}
+
+/* The three cards. */
+#gift-options {
+  display: flex;
+  gap: calc(var(--u) * 42);
+  justify-content: center;
+  margin-top: calc(var(--u) * 46);
+  perspective: 1200px;
+}
+
+.gift-card {
+  --frame: linear-gradient(160deg, #fff1c2, #c08a2c 30%, #5e3d0b 55%, #e9be5c 80%, #7a5212);
+  position: relative;
+  display: block;
+  flex: none;
+  width: max(calc(var(--u) * 268), 200px);
+  min-height: calc(var(--u) * 360);
+  padding: calc(var(--u) * 3);
+  font: inherit;
+  color: var(--text);
+  text-align: center;
+  cursor: pointer;
+  background: var(--frame);
+  border: 0;
+  border-radius: calc(var(--u) * 16);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
+  transition:
+    transform 0.25s var(--ease),
+    box-shadow 0.25s var(--ease),
+    filter 0.25s var(--ease);
+  animation: gift-deal 0.6s var(--ease) backwards;
+  animation-delay: calc(var(--deal, 0) * 110ms + 150ms);
+}
+
+.gift-card.tier-silver {
+  --frame: linear-gradient(160deg, #fff, #a9b4c2 30%, #4d5866 55%, #dde4ec 80%, #5f6b78);
+}
+
+.gift-card.tier-mithril {
+  --frame: linear-gradient(160deg, #e8fdff, #7fe0f2 30%, #1f5f6e 55%, #b5f2fb 80%, #2d7686);
+}
+
+.gift-card:hover,
+.gift-card:focus-visible {
+  outline: none;
+  box-shadow:
+    0 30px 60px rgba(0, 0, 0, 0.7),
+    0 0 0 1px color-mix(in srgb, var(--tier) 40%, #fff),
+    0 0 46px color-mix(in srgb, var(--tier) 55%, transparent);
+  transform: translateY(calc(var(--u) * -16)) scale(1.05);
+}
+
+#gift-options:has(> .gift-card:hover) > .gift-card:not(:hover) {
+  filter: brightness(0.7) saturate(0.8);
+}
+
+.gift-card:active {
+  transform: translateY(calc(var(--u) * -10)) scale(1.02);
+}
+
+/* The copy of the picked card that folds into the reward's spark (play/rewards.ts), outside the
+   offer: sized from its own width, and not dealt again. */
+.gift-card.reward-fold {
+  --u: calc(100cqw / 268);
+  container-type: size;
+  min-height: 0;
+  padding: 3px;
+  border-radius: 16px;
+  animation: none;
+}
+
+@keyframes gift-deal {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--u) * 70)) rotateX(28deg) scale(0.9);
+  }
+}
+
+@keyframes gift-fade {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--u) * -12));
+  }
+}
+
+.gc-face {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  overflow: hidden;
+  background: linear-gradient(180deg, #1a1611, #0c0a08);
+  border-radius: calc(var(--u) * 13);
+}
+
+/* What kind of Gift and when it acts, on a pill over the art's foot. */
+.gc-tag {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  gap: calc(var(--u) * 6);
+  align-items: center;
+  margin-top: calc(var(--u) * -13);
+  padding: calc(var(--u) * 5) calc(var(--u) * 11);
+  font: 700 max(9px, calc(var(--u) * 10.5)) / 1 var(--font-body);
+  color: var(--tier);
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  background: #21190f;
+  border: 1px solid color-mix(in srgb, var(--tier) 55%, #000);
+  border-radius: var(--radius-pill);
+}
+
+.gc-tag .icon {
+  width: calc(var(--u) * 13);
+  height: calc(var(--u) * 13);
+}
+
+.gc-name {
+  padding: calc(var(--u) * 13) calc(var(--u) * 16) 0;
+  font: 700 max(15px, calc(var(--u) * 21)) / 1.15 var(--font-display);
+  color: #fff6dc;
+  text-wrap: balance;
+}
+
+.gc-rule {
+  position: relative;
+  flex: none;
+  width: 78%;
+  height: 1px;
+  margin: calc(var(--u) * 11) 0;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--tier) 55%, #000) 20%, color-mix(in srgb, var(--tier) 55%, #000) 80%, transparent);
+}
+
+.gc-rule::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--u) * 7);
+  height: calc(var(--u) * 7);
+  content: '';
+  background: var(--tier);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.gc-effects {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 4);
+  padding: 0 calc(var(--u) * 18);
+  font: 400 max(12px, calc(var(--u) * 15)) / 1.45 var(--font-body);
+  color: #d9d1bf;
+  text-wrap: pretty;
+}
+
+.gc-effects b {
+  font-weight: 700;
+  color: var(--tier);
+}
+
+.gc-key {
+  align-self: flex-end;
+  margin: auto calc(var(--u) * 14) calc(var(--u) * 12) 0;
+}
+
+.gc-key kbd {
+  min-width: calc(var(--u) * 24);
+  height: calc(var(--u) * 24);
+  font-size: calc(var(--u) * 12);
+  color: color-mix(in srgb, var(--tier) 80%, #fff);
+  background: #1d1710;
+  border-color: color-mix(in srgb, var(--tier) 35%, #000);
+  box-shadow: 0 2px 0 #000;
+}
+
+/* The tier's gem, set in the card's top edge: its shape says the tier as well as its colour. */
+.gc-gem {
+  position: absolute;
+  top: calc(var(--u) * -21);
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: calc(var(--u) * 42);
+  height: calc(var(--u) * 42);
+  color: var(--tier);
+  background: radial-gradient(circle at 40% 35%, #3a2c16, #120d06);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 calc(var(--u) * 2.5) color-mix(in srgb, var(--tier) 70%, #fff),
+    0 0 0 calc(var(--u) * 4.5) #120d06,
+    0 0 18px color-mix(in srgb, var(--tier) 60%, transparent);
+  transform: translateX(-50%);
+}
+
+.gc-gem .icon {
+  width: calc(var(--u) * 24);
+  height: calc(var(--u) * 24);
+}
+
+/* Reroll and See the board, and the rule for an offer left unpicked. */
+.gift-actions {
+  display: flex;
+  gap: calc(var(--u) * 16);
+  margin-top: calc(var(--u) * 34);
+  animation: gift-fade 0.5s var(--ease) 0.45s both;
+}
+
+.btn.gift-action {
+  height: calc(var(--u) * 44);
+  padding: 0 calc(var(--u) * 20);
+  font: 700 max(12px, calc(var(--u) * 14)) / 1 var(--font-display);
+  color: var(--gold-bright);
+  letter-spacing: 0.06em;
+  background: linear-gradient(180deg, #3a2b16, #1e160b);
+  border: 1px solid var(--gold-deep);
+  border-radius: calc(var(--u) * 10);
+  box-shadow:
+    0 3px 0 #000,
+    inset 0 1px 0 rgba(255, 230, 170, 0.2);
+}
+
+.btn.gift-action:hover {
+  border-color: var(--gold);
+  box-shadow:
+    0 3px 0 #000,
+    0 0 18px rgba(243, 210, 122, 0.25),
+    inset 0 1px 0 rgba(255, 230, 170, 0.2);
+}
+
+.btn.gift-action.quiet {
+  font-family: var(--font-body);
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: 0;
+  background: rgba(20, 16, 10, 0.75);
+  border-color: #4a4030;
+}
+
+.gift-rule {
+  margin: calc(var(--u) * 14) 0 0;
+  font: 500 max(11px, calc(var(--u) * 12)) / 1.3 var(--font-body);
+  color: var(--text-dim);
+}
+
+/* A short board: less art, and the rule left out, so the cards' words keep their size. */
+@container (max-height: 470px) {
+  .gift-head {
+    gap: 4px;
+  }
+
+  #gift-options {
+    margin-top: calc(var(--u) * 36);
+  }
+
+  .gift-actions {
+    margin-top: calc(var(--u) * 26);
+  }
+
+  .gift-rule {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gift-rays,
+  .gift-motes i,
+  .gift-head,
+  .gift-card,
+  .gift-actions {
+    animation: none;
+  }
+
+  .gift-motes {
+    display: none;
+  }
+
+  .gift-card:hover,
+  .gift-card:focus-visible {
+    transform: none;
+  }
+}

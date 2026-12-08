@@ -123,15 +123,20 @@
         <ol id="council-order" class="council-order" aria-label="Pick order"></ol>
         <div id="options"></div>
       </section>
-      <section id="gift-offer" class="panel" aria-labelledby="gift-title" hidden>
-        <div class="panel-head">
-          <h2 id="gift-title"><span data-icon="brooch"></span>Gifts of Lothlórien <span id="gift-tier"></span></h2>
-          <span class="panel-actions">
-            <button id="reroll-gifts" data-sound="own" class="btn btn-secondary btn-sm" aria-label="Reroll the Gifts"><span data-icon="reroll"></span><span class="label">Reroll</span></button>
-            <button id="hide-gifts" class="btn btn-secondary btn-sm" aria-label="Hide the Gifts to see the board"><span data-icon="board"></span><span class="label">Hide</span></button>
-          </span>
+      <!-- The Gift offer: three gilded cards dealt over the dimmed board (play/gift-offer.ts). -->
+      <section id="gift-offer" class="gift-reveal" aria-labelledby="gift-title" hidden>
+        <span class="gift-rays" aria-hidden="true"></span>
+        <span class="gift-motes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        <div class="gift-head">
+          <span id="gift-tier"></span>
+          <h2 id="gift-title"><span class="gift-flourish" aria-hidden="true"></span>Gifts of Lothlórien<span class="gift-flourish" aria-hidden="true"></span></h2>
         </div>
         <div id="gift-options"></div>
+        <div class="gift-actions">
+          <button id="reroll-gifts" data-sound="own" class="btn gift-action" aria-label="Reroll the Gifts"><span data-icon="reroll"></span><span class="label">Reroll all three</span></button>
+          <button id="hide-gifts" class="btn gift-action quiet" aria-label="Hide the Gifts to see the board"><span data-icon="board"></span><span class="label">See the board</span></button>
+        </div>
+        <p class="gift-rule">Left unchosen, one is taken for you when planning ends.</p>
       </section>
       <!-- The Gift offer while it is hidden, to see and arrange the board behind it. -->
       <button id="show-gifts" class="btn btn-primary btn-sm gift-reopen" hidden><span data-icon="brooch"></span><span class="label">Choose a Gift</span></button>

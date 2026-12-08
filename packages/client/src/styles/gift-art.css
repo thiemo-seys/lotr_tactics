@@ -1,0 +1,110 @@
+/* The art on a Gift's card in the offer (play/gift-offer.ts, from GIFT_ART in gift-art.ts): a painted
+   scene with up to two units' portraits standing in it, or the Gift's kind as an emblem, and a glint
+   that sweeps across it. Sized in the offer's --u (styles/gift-offer.css). */
+
+/* The art: a painted scene with its units standing in it, fading into the card. */
+.gc-art {
+  position: relative;
+  flex: none;
+  width: 100%;
+  height: calc(var(--u) * 196);
+  overflow: hidden;
+}
+
+.gc-art::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  background: linear-gradient(180deg, transparent 52%, #1a1611);
+}
+
+.gc-unit {
+  position: absolute;
+  bottom: calc(var(--u) * -28);
+  width: calc(var(--u) * 196);
+  pointer-events: none;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.6));
+}
+
+.gc-unit.left {
+  left: calc(var(--u) * -18);
+}
+
+.gc-unit.right {
+  right: calc(var(--u) * -24);
+}
+
+.gc-unit.solo {
+  left: 50%;
+  width: calc(var(--u) * 226);
+  transform: translateX(-50%);
+}
+
+.gc-emblem {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff6dc;
+}
+
+.gc-emblem .icon {
+  width: calc(var(--u) * 92);
+  height: calc(var(--u) * 92);
+  filter: drop-shadow(0 0 18px rgba(255, 240, 200, 0.6));
+}
+
+.gc-shine {
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: 1;
+  width: 22%;
+  background: linear-gradient(90deg, transparent, rgba(255, 240, 200, 0.2), transparent);
+  transform: translateX(-120%) skewX(-20deg);
+  animation: gift-shine 4.2s ease-in-out infinite;
+  animation-delay: calc(var(--deal, 0) * 0.7s + 1s);
+}
+
+@keyframes gift-shine {
+  0% {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+
+  45%,
+  100% {
+    transform: translateX(560%) skewX(-20deg);
+  }
+}
+
+/* Scenes, from GIFT_ART. */
+.scene-shire { background: radial-gradient(80% 70% at 50% 80%, #f6dc8a, #8fae4a 45%, #3f5a22 78%, #1b2810); }
+.scene-plains { background: radial-gradient(80% 70% at 50% 85%, #f6c86a, #b9792c 45%, #3d4a1c 80%, #1a200e); }
+.scene-dawn { background: radial-gradient(70% 60% at 50% 30%, #fff2c8, #a8c4e8 30%, #3c5486 62%, #141b30); }
+.scene-wood { background: radial-gradient(70% 70% at 50% 40%, #f3e19a, #8fae5a 30%, #2f5a32 62%, #0f2414); }
+.scene-starlight { background: radial-gradient(60% 60% at 50% 35%, #ffffff, #b8d8f2 25%, #4a5ea0 58%, #141631); }
+.scene-hoard { background: radial-gradient(70% 60% at 50% 80%, #ffd77a, #d0792a 35%, #6a2410 65%, #1a0805); }
+.scene-forge { background: radial-gradient(60% 55% at 50% 75%, #ffe3a0, #f08a2a 30%, #5a2a14 62%, #140a06); }
+.scene-stone { background: radial-gradient(70% 70% at 50% 40%, #e2dccd, #8a8a84 38%, #3d3f44 70%, #15161a); }
+.scene-fire { background: radial-gradient(70% 60% at 50% 85%, #ffb35a, #c2401a 38%, #4a120a 70%, #120403); }
+.scene-shadow { background: radial-gradient(70% 60% at 50% 30%, #c9a0e0, #5a3a7a 32%, #221632 65%, #08060c); }
+
+/* A short board: less art (styles/gift-offer.css). */
+@container (max-height: 470px) {
+  .gc-art {
+    height: calc(var(--u) * 140);
+  }
+
+  .gc-unit {
+    width: calc(var(--u) * 150);
+  }
+
+  .gc-unit.solo {
+    width: calc(var(--u) * 170);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gc-shine {
+    animation: none;
+  }
+}
