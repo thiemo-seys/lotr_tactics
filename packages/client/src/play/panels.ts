@@ -1,18 +1,17 @@
-// The play page's centre panels (docs/game-spec.md section 12): the Gift offer, the end of the
-// game, and the banner with a fight's outcome. The Council is in council.ts, a round's results in
-// results.ts.
+// The play page's centre panels (docs/game-spec.md section 12): the Gift offer and the banner with a
+// fight's outcome. The Council is in council.ts, a round's results in results.ts, the end of the game
+// in over.ts.
 
 import { GIFTS, type Outcome, type Team } from '@lotr-tactics/sim';
-import { ordinal, outcomeText, standings, type PlayFlow } from '../flow.js';
-import { plural } from '../hud.js';
+import { outcomeText, type PlayFlow } from '../flow.js';
 import { GIFT_TIER_ICONS } from '../icons.js';
 import { TIER_NAMES, giftEffects } from '../gifts.js';
-import { medal } from '../players.js';
 import { actionTip } from '../tips.js';
 import { el, icon, rebuild, setEnabled } from '../ui/dom.js';
 import { setTip } from '../ui/tooltip.js';
 
 export { renderCouncil } from './council.js';
+export { renderOver } from './over.js';
 
 const element = (id: string) => document.getElementById(id) as HTMLElement;
 
@@ -48,57 +47,6 @@ export function renderGiftOffer(flow: PlayFlow): void {
       return actionTip('Reroll the Gifts', 'Three new Gifts of the same tier, once per offer.', check.ok ? null : check.reason);
     });
   }
-}
-
-// The end of the game
-
-/** The end of the game; `alone` offers a new game against bots, for a person who had only bots to play. */
-export function renderOver(panel: HTMLElement, flow: PlayFlow, alone: boolean, actions: { newGame: () => void; menu: () => void }): void {
-  const s = flow.state!;
-  const placement = s.me.placement!;
-  const finished = s.step.kind === 'over';
-  const order = standings(s.players);
-  const seats = flow.lobby?.seats;
-  rebuild(panel, JSON.stringify(['over', placement, finished, alone, order.map((p) => [p.seat, p.placement, p.hp]), seats]), () => {
-    panel.className = `panel over${placement === 1 ? ' won' : ''}`;
-    const prize = medal(placement);
-    const buttons = el(
-      'div',
-      'actions',
-      alone ? el('button', 'btn btn-primary', icon('pvp'), 'New game') : null,
-      el('button', alone ? 'btn btn-secondary' : 'btn btn-primary', icon('leave'), 'Back to menu'),
-    );
-    const [again, back] = alone ? [buttons.children[0]!, buttons.children[1]!] : [null, buttons.children[0]!];
-    again?.addEventListener('click', actions.newGame);
-    back.addEventListener('click', actions.menu);
-    return [
-      el('p', 'eyebrow', finished ? 'The game is over' : 'The game goes on without you'),
-      el('div', `place-big${prize === null ? '' : ` medal-${prize}`}`, prize === null ? null : icon(placement === 1 ? 'trophy' : 'medal'), el('span', '', ordinal(placement))),
-      // The big place says it all, apart from a win.
-      ...(placement === 1 ? [el('h2', 'over-title', 'You win!')] : []),
-      el(
-        'ol',
-        'standings',
-        ...order.map((p) => {
-          const m = medal(p.placement);
-          const rank = el('span', `rank${m === null ? '' : ` medal-${m}`}`, m === null ? (p.placement === null ? '–' : String(p.placement)) : icon('medal'));
-          if (m !== null) {
-            rank.setAttribute('role', 'img');
-            rank.setAttribute('aria-label', ordinal(p.placement!));
-          }
-          return el(
-            'li',
-            `${p.seat === flow.you ? 'you' : ''}${p.placement === null ? ' alive' : ''}`,
-            rank,
-            el('span', 'who', icon(seats?.[p.seat]?.kind === 'bot' ? 'bot' : 'person'), flow.seatName(p.seat)),
-            // Only players still in have something to add: their HP.
-            el('span', 'state', p.placement === null ? el('span', '', icon('hp'), plural(p.hp, 'HP', 'HP')) : null),
-          );
-        }),
-      ),
-      buttons,
-    ];
-  });
 }
 
 /** The banner over a finished fight: Victory, Defeat or Draw for the person's team. */
