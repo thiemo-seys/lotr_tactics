@@ -1,0 +1,48 @@
+/* The trait highlight in the shop (docs/game-spec.md section 12, The trait highlight). While a trait's
+   line in the tracker is hovered, its badge on the strip of the cards with it grows and their other
+   badges fade, in either look. In the spotlight, the shop's cards without it darken, keeping their
+   colour and traits, unlike a card that can't be bought, which greys and gives its reason; and in the
+   scene, the labels of the units out of the spotlight fade (spotlight.ts). With sigils, the cards with
+   it take a frame in its colour with its badge, over the card so the gold of a copy owned still shows,
+   and the rest stay as they are. */
+
+#shop[data-highlight='spotlight'].highlit .unit-card.spot-dark {
+  filter: brightness(0.42);
+}
+
+.unit-card .card-foot .trait-badge {
+  transition:
+    scale var(--fast) var(--ease),
+    opacity var(--fast) var(--ease);
+}
+
+.unit-card .card-foot .trait-badge.spot-lit {
+  scale: 1.25;
+}
+
+.unit-card.spot-lit .card-foot .trait-badge:not(.spot-lit) {
+  opacity: 0.35;
+}
+
+.unit-card .sigil-frame {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  border-radius: 8px;
+  box-shadow:
+    inset 0 0 0 3px var(--trait),
+    inset 0 0 18px color-mix(in srgb, var(--trait) 60%, transparent);
+}
+
+/* The trait's badge at the card's right edge, clear of the gem and the copies owned in its corners. */
+.unit-card .sigil-frame .trait-badge {
+  position: absolute;
+  top: 42px;
+  right: 7px;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.65));
+}
+
+.unit-label.unlit {
+  opacity: 0.3;
+}

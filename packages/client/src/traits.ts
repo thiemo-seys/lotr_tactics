@@ -256,8 +256,8 @@ type Units = readonly (StarredHolder | null)[];
 const wearsNine = (unit: { readonly items: readonly ItemId[] }) => unit.items.some((id) => ITEMS[id].effect?.kind === 'nazgul');
 
 /**
- * Whether a unit counts towards a trait, as the trait tracker counts it, for the trait's spotlight
- * (game-spec section 12, The spotlight): by its origin and classes, and for the Nazgûl by wearing a
+ * Whether a unit counts towards a trait, as the trait tracker counts it, for the trait's highlight
+ * (game-spec section 12, The trait highlight): by its origin and classes, and for the Nazgûl by wearing a
  * Ring of the Nine too. A monster or summon counts towards none.
  */
 export function countsTowards(trait: TraitId, unit: { readonly unitId: string; readonly items: readonly ItemId[] }): boolean {

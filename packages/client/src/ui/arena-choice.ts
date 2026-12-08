@@ -34,7 +34,7 @@ function save(id: ArenaId): void {
 export function arenaMenu(list: HTMLElement, scene: FightScene): void {
   let chosen = savedArena();
   const items = ARENA_IDS.map((id) => {
-    const item = el('button', 'hud-menu-item arena-option', ARENAS[id].name, el('span', 'check radio'));
+    const item = el('button', 'hud-menu-item radio-option', ARENAS[id].name, el('span', 'check radio'));
     item.type = 'button';
     item.addEventListener('click', (event) => {
       choose(id);

@@ -55,7 +55,7 @@ import { UnitLabel } from './ui/labels.js';
 import { labelMarksInto, noMarks } from './label-marks.js';
 import { isLarge, modelStar } from './units.js';
 import { sync, type EffectView } from './view-sync.js';
-import { Spotlight, type SpotMatch } from './spotlight.js';
+import { TraitHighlight } from './trait-highlight.js';
 
 /** How far a board hex's corners are from its centre. */
 const HEX_TILE_RADIUS = HEX_RADIUS;
@@ -343,8 +343,8 @@ export class FightScene {
   private shadersReady = 0;
   /** The arena the board stands in, with its lights, grade and ambience, which the page lets move or holds still (ui/ambience-choice.ts). */
   readonly arena: ArenaStage;
-  /** The trait spotlight, which dims the arena (spotlight.ts). */
-  private readonly spot = new Spotlight((share) => this.arena.dim(share));
+  /** The play page's trait highlight, which the page shows and sets the look of (trait-highlight.ts). */
+  readonly highlight = new TraitHighlight((share) => this.arena.dim(share), () => this.redraws.change());
   /** When pawns swap for their models: once their shader is ready, a few a frame. */
   private readonly swaps = new ModelSwaps();
   /**
@@ -463,16 +463,11 @@ export class FightScene {
     this.buildBench();
     this.buildBenchNote();
     this.buildMarker();
-    this.scene.add(this.fightLayer, this.benchLayer, this.spot.group);
+    this.scene.add(this.fightLayer, this.benchLayer, ...this.highlight.objects);
     this.compileEffects();
     this.resize();
     // Panels such as the shop bar change the container's size without resizing the window.
     new ResizeObserver(() => this.resize()).observe(container);
-  }
-
-  /** Lights the units on screen that `match` picks and darkens the rest, or none (game-spec section 12, The spotlight). */
-  spotlight(match: SpotMatch): void {
-    if (this.spot.set(match)) this.redraws.change();
   }
 
   /** Stands the board in another arena (arena.ts, ArenaStage). It changes nothing in a fight. */
@@ -957,7 +952,7 @@ export class FightScene {
     // The planning board and bench, or the bench during a fight, with their star-ups.
     this.updateStarUps(seconds);
     this.updatePlanning(seconds);
-    this.spot.update(this.planning.values(), this.units);
+    this.highlight.update(this.planning, this.units, seconds, still);
     const starUps = this.starUpList;
     this.starUpShown = starUps.length > 0;
     const file = fight ? [] : this.filePoints;

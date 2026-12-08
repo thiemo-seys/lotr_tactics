@@ -1,12 +1,12 @@
-// The play page's trait spotlight in the scene (docs/game-spec.md section 12, The spotlight): while
-// a trait's line is hovered, the arena's lights drop, the units that count towards the trait keep
+// The trait highlight's spotlight in the scene (docs/game-spec.md section 12, The trait highlight):
+// while a trait's line is hovered, the arena's lights drop, the units that count towards the trait keep
 // their light, each with a pool of light on the ground under it, and the other units' labels fade.
 // A lit unit's materials have their colour raised by as much as the lights drop, which changes only
 // uniforms, so no shader is built and the unit looks as it did; the scene's light count never
 // changes either, which would build every shader again.
 
 import * as THREE from 'three';
-import type { ItemId, Team } from '@lotr-tactics/sim';
+import type { ItemId, Team, TraitId } from '@lotr-tactics/sim';
 import { SPOTLIGHT } from './look.js';
 
 /** A unit, as the spotlight asks whether it counts towards the trait. */
@@ -17,6 +17,12 @@ export interface SpotUnit {
 
 /** Which units the spotlight lights, or null for none. */
 export type SpotMatch = ((unit: SpotUnit) => boolean) | null;
+
+/** The trait hovered, and which units count towards it (trait-highlight.ts). */
+export interface TraitLit {
+  readonly trait: TraitId;
+  readonly match: NonNullable<SpotMatch>;
+}
 
 /** What the spotlight needs of a unit's view in the scene. */
 export interface SpotView {
