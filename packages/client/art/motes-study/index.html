@@ -10,10 +10,7 @@
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&display=swap"
-      rel="stylesheet"
-    />
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
     <style>
       /*
         VOICE: a workbench for a game's art; plain, exact, a little dramatic in the title only.
@@ -47,7 +44,7 @@
           15px/1.5 Inter,
           system-ui,
           -apple-system,
-          "Segoe UI",
+          'Segoe UI',
           sans-serif;
       }
       #app {
@@ -154,17 +151,17 @@
       }
       button:focus-visible,
       input:focus-visible + .track,
-      input[type="range"]:focus-visible,
+      input[type='range']:focus-visible,
       .check input:focus-visible {
         outline: 2px solid var(--ember);
         outline-offset: 2px;
       }
-      button[aria-pressed="true"] {
+      button[aria-pressed='true'] {
         background: var(--ember-deep);
         border-color: var(--ember);
       }
-      button[aria-pressed="true"]::before {
-        content: "● ";
+      button[aria-pressed='true']::before {
+        content: '● ';
       }
       #cams button {
         background: #1d1410e0;
@@ -172,7 +169,7 @@
         min-height: 36px;
         padding: 6px 11px;
       }
-      #cams button[aria-pressed="true"] {
+      #cams button[aria-pressed='true'] {
         background: var(--ember-deep);
       }
       #presets {
@@ -368,11 +365,7 @@
       <aside id="panel">
         <header>
           <h1>Mordor, moving</h1>
-          <p>
-            Mix the layers that bring the default arena to life. The arena,
-            lights, fog, blur and grade are the game’s own; drag to turn the
-            camera.
-          </p>
+          <p>Mix the layers that bring the default arena to life. The arena, lights, fog, blur and grade are the game’s own; drag to turn the camera.</p>
         </header>
         <section>
           <h2>Start from</h2>
@@ -381,26 +374,15 @@
         <section id="options" style="display: grid; gap: 12px"></section>
         <section id="view-set">
           <h2>Scene</h2>
-          <label class="slider"
-            ><span>Wind</span><output id="wind-out"></output
-            ><input type="range" id="wind" min="0" max="1.5" step="0.05"
-          /></label>
-          <label class="check"
-            ><input type="checkbox" id="units" /> Units on the board</label
-          >
-          <label class="check"
-            ><input type="checkbox" id="freeze" /> Freeze, as for reduced
-            motion</label
-          >
+          <label class="slider"><span>Wind</span><output id="wind-out"></output><input type="range" id="wind" min="0" max="1.5" step="0.05" /></label>
+          <label class="check"><input type="checkbox" id="units" /> Units on the board</label>
+          <label class="check"><input type="checkbox" id="freeze" /> Freeze, as for reduced motion</label>
         </section>
         <section id="pick-box">
           <h2 style="margin: 0">Your pick</h2>
           <p id="pick"></p>
           <button type="button" id="copy">Copy</button>
-          <p class="note">
-            Paste it back into the conversation and I’ll build that into the
-            game.
-          </p>
+          <p class="note">Paste it back into the conversation and I’ll build that into the game.</p>
         </section>
       </aside>
     </div>
