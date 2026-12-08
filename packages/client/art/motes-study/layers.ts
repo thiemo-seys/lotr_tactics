@@ -2,7 +2,7 @@
 // the time alone, so a frame costs the CPU nothing per particle: embers, falling ash, breathing lava,
 // smoke and ash gusts. Not part of the game: the one picked moves into src/ with its numbers in look.ts.
 
-import * as THREE from "three";
+import * as THREE from 'three';
 
 /** Uniforms every layer reads, shared by reference, so setting one sets it for all. */
 export const shared = {
@@ -77,10 +77,7 @@ abstract class PointLayer {
     this.object.frustumCulled = false;
   }
   set count(n: number) {
-    this.geometry.setDrawRange(
-      0,
-      Math.max(0, Math.min(this.max, Math.round(n))),
-    );
+    this.geometry.setDrawRange(0, Math.max(0, Math.min(this.max, Math.round(n))));
   }
   set visible(on: boolean) {
     this.object.visible = on;
@@ -168,15 +165,9 @@ export class Embers extends PointLayer {
       s.p.toArray(position, i * 3);
       kind[i] = s.kind;
     });
-    this.geometry.setAttribute(
-      "position",
-      new THREE.BufferAttribute(position, 3),
-    );
-    this.geometry.setAttribute("aKind", new THREE.BufferAttribute(kind, 1));
-    this.geometry.setAttribute(
-      "aSeed",
-      new THREE.BufferAttribute(seeds(spawns.length, random(11)), 4),
-    );
+    this.geometry.setAttribute('position', new THREE.BufferAttribute(position, 3));
+    this.geometry.setAttribute('aKind', new THREE.BufferAttribute(kind, 1));
+    this.geometry.setAttribute('aSeed', new THREE.BufferAttribute(seeds(spawns.length, random(11)), 4));
   }
 }
 
@@ -266,14 +257,8 @@ export class Ash extends PointLayer {
       position[i * 3 + 1] = ASH_BOX.min.y + rng() * ASH_BOX.size.y;
       position[i * 3 + 2] = ASH_BOX.min.z + rng() * ASH_BOX.size.z;
     }
-    this.geometry.setAttribute(
-      "position",
-      new THREE.BufferAttribute(position, 3),
-    );
-    this.geometry.setAttribute(
-      "aSeed",
-      new THREE.BufferAttribute(seeds(max, rng), 4),
-    );
+    this.geometry.setAttribute('position', new THREE.BufferAttribute(position, 3));
+    this.geometry.setAttribute('aSeed', new THREE.BufferAttribute(seeds(max, rng), 4));
   }
 }
 
@@ -306,11 +291,10 @@ export class Breath {
         shader.uniforms.uTime = shared.uTime;
         shader.uniforms.uPulse = this.uPulse;
         shader.uniforms.uKind = { value: kind };
-        shader.vertexShader =
-          `varying vec3 vBreathP;\n${shader.vertexShader}`.replace(
-            "#include <project_vertex>",
-            "#include <project_vertex>\n  vBreathP = (modelMatrix * vec4(transformed, 1.0)).xyz;",
-          );
+        shader.vertexShader = `varying vec3 vBreathP;\n${shader.vertexShader}`.replace(
+          '#include <project_vertex>',
+          '#include <project_vertex>\n  vBreathP = (modelMatrix * vec4(transformed, 1.0)).xyz;',
+        );
         shader.fragmentShader = /* glsl */ `
           varying vec3 vBreathP;
           uniform float uTime;
@@ -322,10 +306,7 @@ export class Breath {
             float fine = sin(p.x * 2.1 + uTime * 2.3) * sin(p.z * 1.7 - uTime * 1.9);
             return max(0.0, 1.0 + uPulse * uKind * (0.42 * flow + 0.25 * swell + 0.14 * fine));
           }
-          ${shader.fragmentShader}`.replace(
-          "#include <emissivemap_fragment>",
-          "#include <emissivemap_fragment>\n  totalEmissiveRadiance *= breathe(vBreathP);",
-        );
+          ${shader.fragmentShader}`.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance *= breathe(vBreathP);');
       };
       material.customProgramCacheKey = () => `breathe-${kind}`;
       material.needsUpdate = true;
@@ -348,11 +329,7 @@ export class Firelight {
   /** Lit and flickering at `time`, or out. Always in the scene, so turning it on compiles no shader. */
   update(time: number, on: boolean): void {
     this.lights.forEach((light, i) => {
-      const f =
-        0.72 +
-        0.14 * Math.sin(time * 7.3 + i * 1.7) +
-        0.09 * Math.sin(time * 13.1 + i * 2.9) +
-        0.05 * Math.sin(time * 23.7 + i * 0.6);
+      const f = 0.72 + 0.14 * Math.sin(time * 7.3 + i * 1.7) + 0.09 * Math.sin(time * 13.1 + i * 2.9) + 0.05 * Math.sin(time * 23.7 + i * 0.6);
       light.intensity = on ? 14 * this.strength * f : 0;
     });
   }
@@ -370,14 +347,7 @@ export class Shimmer {
   });
   private readonly scene = new THREE.Scene();
   private readonly quad: THREE.Mesh;
-  private readonly quadCamera = new THREE.OrthographicCamera(
-    -1,
-    1,
-    1,
-    -1,
-    0,
-    1,
-  );
+  private readonly quadCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   private readonly maskUniforms: {
     tDepth: { value: THREE.Texture | null };
     uRes: { value: THREE.Vector2 };
@@ -405,8 +375,7 @@ export class Shimmer {
     const surface = new THREE.ShaderMaterial({
       ...blend,
       uniforms: this.maskUniforms,
-      vertexShader:
-        "void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+      vertexShader: 'void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
       fragmentShader: `${hidden} void main() { if (behind()) discard; gl_FragColor = vec4(0.55, 0.0, 0.0, 1.0); }`,
     });
     for (const mesh of lava) {
@@ -430,11 +399,8 @@ export class Shimmer {
       index.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3);
     });
     const sheets = new THREE.BufferGeometry();
-    sheets.setAttribute(
-      "position",
-      new THREE.Float32BufferAttribute(centre, 3),
-    );
-    sheets.setAttribute("aCorner", new THREE.Float32BufferAttribute(corner, 2));
+    sheets.setAttribute('position', new THREE.Float32BufferAttribute(centre, 3));
+    sheets.setAttribute('aCorner', new THREE.Float32BufferAttribute(corner, 2));
     sheets.setIndex(index);
     const sheet = new THREE.Mesh(
       sheets,
@@ -478,8 +444,7 @@ export class Shimmer {
           uCss: { value: this.css },
           uAmount: this.uAmount,
         },
-        vertexShader:
-          "varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }",
+        vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
         fragmentShader: /* glsl */ `
           uniform sampler2D tFrame;
           uniform sampler2D tMask;
@@ -510,12 +475,7 @@ export class Shimmer {
   }
 
   /** Draws the mask with the scene's depth, then the frame, shimmering, to the canvas. */
-  finish(
-    renderer: THREE.WebGLRenderer,
-    camera: THREE.Camera,
-    depth: THREE.Texture,
-    toCanvas: () => void,
-  ): void {
+  finish(renderer: THREE.WebGLRenderer, camera: THREE.Camera, depth: THREE.Texture, toCanvas: () => void): void {
     this.maskUniforms.tDepth.value = depth;
     renderer.setRenderTarget(this.mask);
     renderer.setClearColor(0x000000, 1);
@@ -558,16 +518,13 @@ export class Smoke {
   };
 
   /** `banks` drift at heights from `ground`; `plumes` rise from spots on the fire. */
-  constructor(
-    banks: readonly THREE.Vector3[],
-    plumes: readonly THREE.Vector3[],
-  ) {
+  constructor(banks: readonly THREE.Vector3[], plumes: readonly THREE.Vector3[]) {
     this.max = banks.length + plumes.length;
     const quad = new THREE.PlaneGeometry(1, 1);
     this.geometry = new THREE.InstancedBufferGeometry();
     this.geometry.index = quad.index;
-    this.geometry.setAttribute("position", quad.getAttribute("position"));
-    this.geometry.setAttribute("uv", quad.getAttribute("uv"));
+    this.geometry.setAttribute('position', quad.getAttribute('position'));
+    this.geometry.setAttribute('uv', quad.getAttribute('uv'));
     // Banks and plumes in turn, so any number drawn has some of each.
     const all: { p: THREE.Vector3; plume: number }[] = [];
     for (let i = 0; i < Math.max(banks.length, plumes.length); i++) {
@@ -579,14 +536,8 @@ export class Smoke {
       s.p.toArray(centre, i * 4);
       centre[i * 4 + 3] = s.plume;
     });
-    this.geometry.setAttribute(
-      "aCentre",
-      new THREE.InstancedBufferAttribute(centre, 4),
-    );
-    this.geometry.setAttribute(
-      "aSeed",
-      new THREE.InstancedBufferAttribute(seeds(all.length, random(37)), 4),
-    );
+    this.geometry.setAttribute('aCentre', new THREE.InstancedBufferAttribute(centre, 4));
+    this.geometry.setAttribute('aSeed', new THREE.InstancedBufferAttribute(seeds(all.length, random(37)), 4));
     const material = new THREE.ShaderMaterial({
       transparent: true,
       depthWrite: false,
@@ -665,10 +616,7 @@ export class Smoke {
     this.object.frustumCulled = false;
   }
   set count(n: number) {
-    this.geometry.instanceCount = Math.max(
-      0,
-      Math.min(this.max, Math.round(n)),
-    );
+    this.geometry.instanceCount = Math.max(0, Math.min(this.max, Math.round(n)));
   }
   set visible(on: boolean) {
     this.object.visible = on;
@@ -678,15 +626,7 @@ export class Smoke {
 /** Spots for the smoke banks: anywhere in its box, a little above the ground. */
 export function bankSpots(count: number): THREE.Vector3[] {
   const rng = random(41);
-  return Array.from(
-    { length: count },
-    () =>
-      new THREE.Vector3(
-        SMOKE_BOX.min.x + rng() * SMOKE_BOX.size.x,
-        0,
-        SMOKE_BOX.min.z + rng() * SMOKE_BOX.size.z,
-      ),
-  );
+  return Array.from({ length: count }, () => new THREE.Vector3(SMOKE_BOX.min.x + rng() * SMOKE_BOX.size.x, 0, SMOKE_BOX.min.z + rng() * SMOKE_BOX.size.z));
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -773,14 +713,8 @@ export class Gusts extends PointLayer {
       position[i * 3] = GUST_BOX.min.x + rng() * GUST_BOX.size.x;
       position[i * 3 + 2] = GUST_BOX.min.z + rng() * GUST_BOX.size.z;
     }
-    this.geometry.setAttribute(
-      "position",
-      new THREE.BufferAttribute(position, 3),
-    );
-    this.geometry.setAttribute(
-      "aSeed",
-      new THREE.BufferAttribute(seeds(max, rng), 4),
-    );
+    this.geometry.setAttribute('position', new THREE.BufferAttribute(position, 3));
+    this.geometry.setAttribute('aSeed', new THREE.BufferAttribute(seeds(max, rng), 4));
   }
 }
 
@@ -801,10 +735,7 @@ export interface ArenaParts {
 }
 
 /** Reads what the layers need from the arena's meshes, by their materials' names. */
-export function readArena(
-  arena: THREE.Object3D,
-  keepOut: (x: number, z: number) => boolean,
-): ArenaParts {
+export function readArena(arena: THREE.Object3D, keepOut: (x: number, z: number) => boolean): ArenaParts {
   const rng = random(7);
   const lavaMeshes: THREE.Mesh[] = [];
   const lavaTris: THREE.Triangle[] = [];
@@ -821,13 +752,13 @@ export function readArena(
   arena.traverse((object) => {
     if (!(object instanceof THREE.Mesh)) return;
     const name = (object.material as THREE.Material).name;
-    const isLava = name === "lava" || name === "lavahot";
-    const isCrack = name === "crack";
+    const isLava = name === 'lava' || name === 'lavahot';
+    const isCrack = name === 'crack';
     const isGround = GROUND.test(name);
     if (!isLava && !isCrack && !isGround) return;
     if (isLava) lavaMeshes.push(object);
     const geometry = object.geometry as THREE.BufferGeometry;
-    const pos = geometry.getAttribute("position");
+    const pos = geometry.getAttribute('position');
     const index = geometry.index;
     const n = index ? index.count : pos.count;
     for (let i = 0; i < n; i += 3) {
@@ -838,24 +769,15 @@ export function readArena(
       b.fromBufferAttribute(pos, ib).applyMatrix4(object.matrixWorld);
       c.fromBufferAttribute(pos, ic).applyMatrix4(object.matrixWorld);
       // The fire round Mount Doom's crater is far off and high: no camera sees it.
-      if (isLava && a.y < 5 && Math.abs(a.x) < 34 && a.z > -34 && a.z < 26)
-        lavaTris.push(new THREE.Triangle(a.clone(), b.clone(), c.clone()));
-      if (isCrack)
-        crackTris.push(new THREE.Triangle(a.clone(), b.clone(), c.clone()));
+      if (isLava && a.y < 5 && Math.abs(a.x) < 34 && a.z > -34 && a.z < 26) lavaTris.push(new THREE.Triangle(a.clone(), b.clone(), c.clone()));
+      if (isCrack) crackTris.push(new THREE.Triangle(a.clone(), b.clone(), c.clone()));
       if (isGround) {
         const x = (a.x + b.x + c.x) / 3;
         const z = (a.z + b.z + c.z) / 3;
         const y = Math.max(a.y, b.y, c.y);
         const col = Math.floor((x - box.x) / cell);
         const row = Math.floor((z - box.y) / cell);
-        if (
-          col >= 0 &&
-          col < cols &&
-          row >= 0 &&
-          row < rows &&
-          y > height[row * cols + col]!
-        )
-          height[row * cols + col] = y;
+        if (col >= 0 && col < cols && row >= 0 && row < rows && y > height[row * cols + col]!) height[row * cols + col] = y;
       }
     }
   });
@@ -873,14 +795,7 @@ export function readArena(
           [0, -1],
         ] as const) {
           const v = height[(row + dr) * cols + col + dc];
-          if (
-            row + dr >= 0 &&
-            row + dr < rows &&
-            col + dc >= 0 &&
-            col + dc < cols &&
-            v !== undefined &&
-            v !== -Infinity
-          ) {
+          if (row + dr >= 0 && row + dr < rows && col + dc >= 0 && col + dc < cols && v !== undefined && v !== -Infinity) {
             sum += v;
             k++;
           }
@@ -890,17 +805,8 @@ export function readArena(
     }
   }
   const half = new Uint16Array(cols * rows);
-  for (let i = 0; i < half.length; i++)
-    half[i] = THREE.DataUtils.toHalfFloat(
-      height[i] === -Infinity ? 0 : height[i]!,
-    );
-  const texture = new THREE.DataTexture(
-    half,
-    cols,
-    rows,
-    THREE.RedFormat,
-    THREE.HalfFloatType,
-  );
+  for (let i = 0; i < half.length; i++) half[i] = THREE.DataUtils.toHalfFloat(height[i] === -Infinity ? 0 : height[i]!);
+  const texture = new THREE.DataTexture(half, cols, rows, THREE.RedFormat, THREE.HalfFloatType);
   texture.minFilter = THREE.LinearFilter;
   texture.magFilter = THREE.LinearFilter;
   texture.needsUpdate = true;
@@ -918,10 +824,7 @@ export function readArena(
       let u = rng();
       let v = rng();
       if (u + v > 1) [u, v] = [1 - u, 1 - v];
-      const p = t.a
-        .clone()
-        .addScaledVector(b.subVectors(t.b, t.a), u)
-        .addScaledVector(c.subVectors(t.c, t.a), v);
+      const p = t.a.clone().addScaledVector(b.subVectors(t.b, t.a), u).addScaledVector(c.subVectors(t.c, t.a), v);
       if (!keepOut(p.x, p.z)) out.push(p);
     }
     return out;
@@ -935,11 +838,7 @@ export function readArena(
 }
 
 /** Points at least `apart` from each other, from `points` in order, at most `count`. */
-export function spread(
-  points: readonly THREE.Vector3[],
-  apart: number,
-  count: number,
-): THREE.Vector3[] {
+export function spread(points: readonly THREE.Vector3[], apart: number, count: number): THREE.Vector3[] {
   const out: THREE.Vector3[] = [];
   for (const p of points) {
     if (out.length >= count) break;

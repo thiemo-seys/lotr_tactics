@@ -39,5 +39,7 @@ slider allows it.
 - `index.html`, `study.ts`: the page. In `pnpm dev`, open `/art/motes-study/index.html`. The panel
   remembers the choice in the browser and gives it in words to copy.
 - `layers.ts`: the five layers, and what they read from the arena.
-- `build.mjs <out dir>`: builds the page into a folder that stands alone, with the arena and the
-  shown units' models, to share (`node art/motes-study/build.mjs <out dir>` from `packages/client`).
+- `build.mjs <out dir> [--json]`: builds the page into a folder that stands alone, with the arena
+  and the shown units' models, to share (`node art/motes-study/build.mjs <out dir>` from
+  `packages/client`). `--json` writes the models as glTF in JSON with their data embedded, for a
+  host that serves JSON but not `.glb`, as the shared copy of this page is.
