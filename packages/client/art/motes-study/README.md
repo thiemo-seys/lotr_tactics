@@ -39,6 +39,7 @@ slider allows it.
 - `index.html`, `study.ts`: the page. In `pnpm dev`, open `/art/motes-study/index.html`. The panel
   remembers the choice in the browser and gives it in words to copy.
 - `layers.ts`: the five layers, and what they read from the arena.
+- `shipped.ts`: for the copy built with `--json`, fetches each file and decodes it into a binary glTF in three.js's file cache, since a host that forbids fetching data URIs refuses the loader's own fetch of the embedded data.
 - `build.mjs <out dir> [--json]`: builds the page into a folder that stands alone, with the arena
   and the shown units' models, to share (`node art/motes-study/build.mjs <out dir>` from
   `packages/client`). `--json` writes the models as glTF in JSON with their data embedded, for a

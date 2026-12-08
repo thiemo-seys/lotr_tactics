@@ -8,12 +8,14 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { BOARD_HEXES, PLAYER, TEAM_ROWS, fromOffset, toOffset, type UnitId } from '@lotr-tactics/sim';
+import MODEL_FILES from 'virtual:models';
 import { assetUrl } from '../../src/assets.js';
 import { HEX_RADIUS, benchToWorld, hexToWorld } from '../../src/layout.js';
 import { ARENAS, BOARD_COLOURS, CAMERA, CAMERA_FOV, CAMERA_LIMITS, MAX_PIXEL_RATIO } from '../../src/look.js';
 import { copyModel, type ModelCopy } from '../../src/models.js';
 import { Post } from '../../src/post.js';
 import { stoneTiles } from '../../src/tiles.js';
+import { preload, shippedAsJson } from './shipped.js';
 import { Ash, Breath, Embers, Firelight, Gusts, Shimmer, Smoke, bankSpots, readArena, shared, spread, type Spawn } from './layers.js';
 
 const LOOK = ARENAS.mordor;
@@ -397,6 +399,7 @@ function bar(copy: ModelCopy, team: 'A' | 'B', hp: number): THREE.Group {
 }
 
 async function placeUnits(): Promise<void> {
+  if (shippedAsJson(assetUrl('models', 'x'))) await Promise.all(MODEL_FILES.map((name) => preload(assetUrl('models', name))));
   for (let tries = 0; tries < 400; tries++) {
     if (CAST.every((c) => copyModel(c.unit, 1) !== null)) break;
     await new Promise((resolve) => setTimeout(resolve, 50));
@@ -435,10 +438,13 @@ interface Layers {
 let layers: Layers | null = null;
 
 async function loadArena(): Promise<void> {
-  const gltf = await new GLTFLoader().loadAsync(assetUrl('arenas', 'mordor'), (event) => {
+  const url = assetUrl('arenas', 'mordor');
+  const progress = (loaded: number, total: number) => {
     const mb = (n: number) => (n / 1e6).toFixed(1);
-    statusEl.textContent = event.total > 0 ? `Loading Mordor… ${mb(event.loaded)} of ${mb(event.total)} MB` : `Loading Mordor… ${mb(event.loaded)} MB`;
-  });
+    statusEl.textContent = total > 0 ? `Loading Mordor… ${mb(loaded)} of ${mb(total)} MB` : `Loading Mordor… ${mb(loaded)} MB`;
+  };
+  if (shippedAsJson(url)) await preload(url, progress);
+  const gltf = await new GLTFLoader().loadAsync(url, (event) => progress(event.loaded, event.total));
   const arena = gltf.scene;
   // As arena.ts has it: shaded flat, and never moving.
   arena.traverse((object) => {
