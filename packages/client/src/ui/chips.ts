@@ -59,7 +59,7 @@ export function tongsChip(count: number, size: ChipSize = 'md', tip = true): HTM
 
 /**
  * A trait's icon on a hexagon in the trait's own colour while it is active, grey while it isn't; named
- * by its trait for the trait spotlight, as on a shop card.
+ * by its trait for the trait highlight, as on a shop card.
  */
 export function traitBadge(trait: TraitId, active: boolean, className = ''): HTMLElement {
   const badge = el('span', `trait-badge${active ? ' active' : ' inactive'}${className === '' ? '' : ` ${className}`}`, icon(TRAIT_ICONS[trait]));

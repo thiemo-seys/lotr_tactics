@@ -154,7 +154,7 @@ export class ArenaStage {
 
   /**
    * Sets the sky and the sun to a share of their strength, 1 for their own, as the play page's trait
-   * spotlight does (docs/game-spec.md section 12, The spotlight). Only uniforms change.
+   * highlight's spotlight does (docs/game-spec.md section 12, The trait highlight). Only uniforms change.
    */
   dim(share: number): void {
     if (share === this.share) return;

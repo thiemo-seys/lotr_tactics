@@ -82,7 +82,7 @@ function traitRow(row: TraitRow, owner: string | null, heat: number | null, pits
     stacks === null ? null : el('span', 'trait-heat trait-pits', icon('isengard'), el('b', '', String(stacks))),
   );
   item.style.setProperty('--trait', TRAIT_COLOURS[row.trait]);
-  // Hovered or focused, it puts the trait's units in the spotlight (play/spotlight.ts).
+  // Hovered or focused, it highlights the trait's units (play/trait-highlight.ts).
   item.dataset.trait = row.trait;
   item.tabIndex = 0;
   const crest = row.crest === null ? '' : `, ${row.waiting ? 'a crest waiting for one' : 'one of them a crest'}`;

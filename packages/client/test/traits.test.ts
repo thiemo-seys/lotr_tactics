@@ -279,7 +279,7 @@ describe("the forge's heat and the Nazgûl's prey", () => {
   });
 });
 
-describe('the spotlight', () => {
+describe('the trait highlight', () => {
   it('lights a unit for its origin and each of its classes, and for no other trait', () => {
     for (const id of Object.keys(UNITS) as UnitId[]) {
       const own = new Set<TraitId>([UNITS[id].origin, ...UNITS[id].classes]);

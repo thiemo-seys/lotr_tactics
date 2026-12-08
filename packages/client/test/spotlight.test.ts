@@ -1,4 +1,4 @@
-// The trait spotlight in the scene (docs/game-spec.md section 12, The spotlight): the arena dims,
+// The trait spotlight in the scene (docs/game-spec.md section 12, The trait highlight): the arena dims,
 // the units with the trait keep their light, each with a pool of light under it, the others' labels
 // fade, and all of it goes back as the spotlight goes.
 

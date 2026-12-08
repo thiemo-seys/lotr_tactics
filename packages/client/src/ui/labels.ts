@@ -76,7 +76,7 @@ export function hasStatus(unit: UnitState, status: (typeof STATUSES)[number]): b
 
 export class UnitLabel {
   readonly element: HTMLElement;
-  /** The unit's items, which its label shows and the trait spotlight asks about. */
+  /** The unit's items, which its label shows and the trait highlight asks about. */
   readonly items: readonly ItemId[];
   private readonly bar: HTMLElement | null = null;
   private readonly health: HTMLElement | null = null;

@@ -18,7 +18,7 @@
 @import './styles/gift-offer.css';
 @import './styles/gift-art.css';
 @import './styles/board-count.css';
-@import './styles/trait-spotlight.css';
+@import './styles/trait-highlight.css';
 
 /* ---------------------------------------------------------------- Tokens */
 
@@ -959,7 +959,7 @@ kbd {
   gap: 2px;
 }
 
-.hud-menu-item.arena-option {
+.hud-menu-item.radio-option {
   padding-left: 40px;
 }
 
