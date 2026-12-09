@@ -1,0 +1,79 @@
+/* Smith's Tongs on the shop bar (docs/game-spec.md section 12, Shop bar). They aren't an item, so they
+   aren't in the item tray: they hang on a rack of their own beside it, of riveted blackened iron
+   rather than the tray's sunk leather, under a steel label that says what they do. While the person
+   has none, the rack keeps their place with their shape sunk into the iron, so the bar doesn't shift.
+   Another player's are set apart from their items in the bar over that player's board the same way. */
+
+/* Smith's Tongs' count, on an iron badge to match their frame. */
+.chip.tongs {
+  --tier: #b9c0ca;
+}
+
+.tongs-rack {
+  --rivet: radial-gradient(circle at 35% 35%, #c9d0d9 0 0.6px, #5b626c 1.4px, #202328 2.6px, transparent 3px);
+
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  width: 82px;
+  padding: 9px 8px 10px;
+  background:
+    var(--rivet) left 5px top 5px / 7px 7px no-repeat,
+    var(--rivet) right 5px top 5px / 7px 7px no-repeat,
+    var(--rivet) left 5px bottom 5px / 7px 7px no-repeat,
+    var(--rivet) right 5px bottom 5px / 7px 7px no-repeat,
+    repeating-linear-gradient(100deg, rgba(255, 255, 255, 0.015) 0 2px, transparent 2px 5px),
+    linear-gradient(180deg, #2c3036, #17191d);
+  border-radius: 10px;
+  box-shadow:
+    inset 0 1px 0 rgba(220, 228, 240, 0.12),
+    inset 0 -2px 6px rgba(0, 0, 0, 0.55),
+    0 0 0 1.5px #4b5059,
+    0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+.tongs-rack .tray-label {
+  max-width: 100%;
+  padding: 0 4px;
+  font-size: 9.5px;
+  line-height: 1.3;
+  color: #c3cad4;
+  text-align: center;
+  letter-spacing: 0.1em;
+}
+
+/* The socket the tongs hang in. */
+#tongs {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-top: auto;
+  margin-bottom: auto;
+  background: radial-gradient(ellipse at 50% 40%, #0e0f12, #1c1f24 75%);
+  border-radius: 12px;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(220, 228, 240, 0.1);
+}
+
+/* None left: their shape, dark, sunk into the socket. */
+.chip.tongs.none .chip-art {
+  opacity: 0.3;
+  filter: grayscale(1) brightness(0.55);
+}
+
+/* Another player's, after a divider at the end of their items. */
+.viewing-tongs {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  padding-left: 7px;
+  border-left: 1px solid rgba(195, 202, 212, 0.35);
+}
+
+@media (max-width: 1200px) {
+  .viewing-tongs {
+    display: none;
+  }
+}

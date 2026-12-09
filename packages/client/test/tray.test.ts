@@ -5,12 +5,13 @@ import { canPickUp, combinesWith, fighterPlace, tongsCount, trayAction, trayCont
 // The item tray (docs/game-spec.md section 12, Shop bar and Drag and drop).
 
 describe('the item tray', () => {
-  it("puts Smith's Tongs first while there are any, as one chip, then the One Ring, then the items", () => {
-    expect(trayContents({ items: ['blade', 'sting'], tongs: 2 }, true)).toEqual(['tongs', 'ring', 0, 1]);
-    expect(trayContents({ items: ['blade'], tongs: 1 }, false)).toEqual(['tongs', 0]);
-    expect(trayContents({ items: ['blade'], tongs: 0 }, true)).toEqual(['ring', 0]);
-    expect(trayContents({ items: [], tongs: 0 }, false)).toEqual([]);
-    expect(trayContents({ items: [], tongs: 3 }, false)).toEqual(['tongs']);
+  it("puts the One Ring first while the person holds it, then the items, and never Smith's Tongs, which have their own rack", () => {
+    expect(trayContents({ items: ['blade', 'sting'] }, true)).toEqual(['ring', 0, 1]);
+    expect(trayContents({ items: ['blade'] }, false)).toEqual([0]);
+    expect(trayContents({ items: [] }, true)).toEqual(['ring']);
+    expect(trayContents({ items: [] }, false)).toEqual([]);
+    const player = { items: ['blade'], tongs: 2 };
+    expect(trayContents(player, false)).toEqual([0]);
   });
 
   it("counts Smith's Tongs in the chip's corner only when there are more than one", () => {

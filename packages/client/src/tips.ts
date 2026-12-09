@@ -139,11 +139,11 @@ export function ringTip(corruption: number, hint?: string): Tip {
 }
 
 /**
- * Smith's Tongs' chip: what they do and that the One Ring stays on. Their count is on the chip, and a
- * refused drop says why where it is dropped, so neither is here (docs/game-spec.md section 12, Tooltips).
+ * Smith's Tongs' chip: what they do and that the One Ring stays on. Their count is on the chip, and a refused drop says
+ * why where it is dropped, so neither is here; `reason`, why their empty place can't be used (game-spec.md section 12).
  */
-export function tongsTip(): Tip {
-  return { icon: { kind: 'tongs' }, title: TONGS_NAME, tone: 'tongs', body: tongsLines().map((text) => ({ text })) };
+export function tongsTip(reason?: string): Tip {
+  return { icon: { kind: 'tongs' }, title: TONGS_NAME, tone: 'tongs', body: tongsLines().map((text) => ({ text })), ...(reason === undefined ? {} : { note: { text: reason, reason: true } }) };
 }
 
 /**

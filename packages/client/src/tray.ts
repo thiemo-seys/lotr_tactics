@@ -1,17 +1,18 @@
-// The person's items in the shop bar's tray (docs/game-spec.md section 12, Shop bar and Drag and
-// drop): what it holds, in order, and what dropping each on a unit or on another chip asks the game
-// to do. Smith's Tongs come first while the person has any, then the One Ring while they hold it
-// unworn, then their items. Which of the person's units a dragged chip is over, and which a press can
+// The person's items in the shop bar's tray, and their Smith's Tongs on the rack beside it
+// (docs/game-spec.md section 12, Shop bar and Drag and drop): what the tray holds, in order, and what
+// dropping a chip from either on a unit or on another chip asks the game to do. The tray holds the One
+// Ring while the person holds it unworn, then their items; Smith's Tongs, which aren't an item, are
+// kept apart on their rack. Which of the person's units a dragged chip is over, and which a press can
 // pick up, are worked out here too. No DOM, so it can be tested.
 
 import { perspective, toOffset, type Action, type Place, type SpawnEvent, type Team } from '@lotr-tactics/sim';
 
-/** What the person drags from the tray: one of their items by index, the One Ring, or Smith's Tongs. */
+/** What the person drags from the tray or the rack: one of their items by index, the One Ring, or Smith's Tongs. */
 export type TrayItem = number | 'ring' | 'tongs';
 
-/** The tray's chips in order: Smith's Tongs as one chip while there are any, the One Ring while the person holds it, then each item. */
-export function trayContents(player: { readonly items: readonly unknown[]; readonly tongs: number }, holdsRing: boolean): TrayItem[] {
-  return [...(player.tongs > 0 ? (['tongs'] as const) : []), ...(holdsRing ? (['ring'] as const) : []), ...player.items.map((_, index) => index)];
+/** The tray's chips in order: the One Ring while the person holds it, then each item. Smith's Tongs are on their rack, not in the tray. */
+export function trayContents(player: { readonly items: readonly unknown[] }, holdsRing: boolean): Exclude<TrayItem, 'tongs'>[] {
+  return [...(holdsRing ? (['ring'] as const) : []), ...player.items.map((_, index) => index)];
 }
 
 /** What dropping a tray chip on the unit at a place does: give it the item or the Ring, or take its items off with Smith's Tongs. */

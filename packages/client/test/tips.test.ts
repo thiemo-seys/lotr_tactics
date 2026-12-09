@@ -43,6 +43,10 @@ describe('tooltips', () => {
     });
   });
 
+  it("say why Smith's Tongs' empty place on their rack can't be used", () => {
+    expect(tongsTip('You have none.')).toEqual({ ...tongsTip(), note: { text: 'You have none.', reason: true } });
+  });
+
   it('give Gifts their tier and every effect', () => {
     expect(giftTip('wisdom-of-the-istari')).toMatchObject({
       icon: { kind: 'icon', name: 'tier-mithril' },
