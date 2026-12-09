@@ -150,8 +150,8 @@ export default decision<Beats, K>({
       const absorbed = Math.min(shield, per);
       c.aragorn.damage(hitAt, per);
       shield -= absorbed;
-      ctx.number(c.aragorn, hitAt, String(Math.round(absorbed * 1000)), NUMBER_COLOURS.absorbed, { drift: per > absorbed ? -0.35 : 0 });
-      if (per > absorbed) ctx.number(c.aragorn, hitAt + 0.08, String(Math.round((per - absorbed) * 1000)), NUMBER_COLOURS.physical, { drift: 0.35 });
+      ctx.number(c.aragorn, hitAt, String(Math.round(absorbed * 1000)), NUMBER_COLOURS.absorbed, { drift: per > absorbed ? -0.2 : 0, offset: per > absorbed ? -0.3 : 0 });
+      if (per > absorbed) ctx.number(c.aragorn, hitAt + 0.08, String(Math.round((per - absorbed) * 1000)), NUMBER_COLOURS.physical, { drift: 0.2, offset: 0.3 });
       hits.push({ t: hitAt, from: s.from, left: shield / 0.42 });
     }
     const broke = hits.at(-1)!.t;
