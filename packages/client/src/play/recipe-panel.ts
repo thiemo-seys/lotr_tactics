@@ -57,9 +57,11 @@ export class RecipePanel {
     const count = forgeableCount(this.held);
     setText(this.badge, String(count));
     show(this.badge, count > 0);
+    // With nothing to make, the switch turns off, and stays off until the person turns it on again.
+    if (count === 0) this.onlyForgeable = false;
     this.only.disabled = count === 0;
-    this.only.setAttribute('aria-pressed', String(this.onlyForgeable && count > 0));
-    const dim = this.onlyForgeable && count > 0;
+    this.only.setAttribute('aria-pressed', String(this.onlyForgeable));
+    const dim = this.onlyForgeable;
     rebuild(this.grid, JSON.stringify([this.held, dim]), () => this.gridNodes(dim));
     if (this.selected === null) {
       const item = ITEMS[firstRecipe(this.held)].recipe!;
