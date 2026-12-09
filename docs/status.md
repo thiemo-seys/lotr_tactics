@@ -115,7 +115,7 @@ The milestone in `server-spec.md` is built. Everything here but `server.ts` and 
 | Rigs for the 3★ book models | open; static for now, as the user chose | `animation-plan.md`, Later | |
 | Monsters and summons, always 1★, rigged: seven clips for those with an ability (the Mûmak, the Cave Troll, the Balrog, the Watcher), six without `cast` for the rest | built | `viewer-spec.md` 4, Models; `animation-plan.md`, Workflow 3 | `art/README.md`, Monsters and summons; the warg in `art/beasts.py` |
 | Shop portraits from the 1★ models | built | `viewer-spec.md` 4, Portraits | `art/portraits/`, written to `public/portraits/` by `pnpm portraits` |
-| The menu as a landing screen: key art from the 3★ models, the title, the ways to play, and the version's new units | built | `server-spec.md` 10, Menu | `play.html`, `play/menu.ts`, `news.ts`, `styles/menu.css`, `menu-news.css`; `art/key-art/`, written to `public/key-art/` by `pnpm key-art` |
+| The menu as a landing screen: key art from the 3★ models, the title, the ways to play, and the news, posts written by hand with one for each version | built | `server-spec.md` 10, Menu | `play.html`, `play/menu.ts`, `news.ts`, `styles/menu.css`, `menu-news.css`; `art/key-art/`, written to `public/key-art/` by `pnpm key-art` |
 | Item art, the One Ring's at its Corruption tier | built | `viewer-spec.md` 2, Item art | `item-art.ts`; `art/items/` (three designs an item, the pick in `picks.json`), written to `public/items/` by `pnpm items` |
 | Effects look: punchy | chosen | `viewer-spec.md` 5, Effects | `art/effects-study/` |
 

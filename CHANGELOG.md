@@ -30,7 +30,8 @@ What changes in the game for the people who play it: new content, changed rules 
 
 - The version is the `version` in the root `package.json`, which the play page's menu shows.
 - While the game is at 0.x, a release that adds or changes content or rules raises the minor version (0.2.0 to 0.3.0); one with only fixes raises the patch (0.2.0 to 0.2.1).
-- The unreleased version's heading says `(unreleased)`. To release it, replace that with the release date, as `(2027-01-15)`, set the root `package.json` to its number in the same commit, and open the next version above it. Opening it, set the menu's new units, `NEW_UNITS` in `packages/client/src/news.ts`, to the units it adds, empty until it adds some: `test/news.test.ts` checks they are among its **New** units.
+- The unreleased version's heading says `(unreleased)`. To release it, replace that with the release date, as `(2027-01-15)`, set the root `package.json` to its number in the same commit, and open the next version above it.
+- Releasing a version, write its post in the menu's news, or update the one it has, in the same commit: `NEWS` in `packages/client/src/news.ts`, newest first, a title and a few lines for the people who play on what the version brings, with at most 3 of the units it adds. `test/news.test.ts` fails when a released version has no post, and when a post's units aren't among its version's **New** units. The unreleased version can have a post too, shown on the menu as in development.
 
 ---
 
@@ -91,7 +92,7 @@ What changes in the game for the people who play it: new content, changed rules 
 
 - **Changed** The Gift offer is a reveal: the board dims and the three Gifts are dealt in as tall gilded cards, each with its tier's gem, painted art with the units of its story, a line saying what kind of Gift it is and when it acts, and its effect with the numbers picked out. Take one with a click or the keys 1, 2 and 3; Hide is now See the board.
 - **Changed** The menu is a landing screen: the title large on the left, your name as a player's card, Play as a gold banner, then Create lobby and Join under "Play online", with key art on the right and the versions along the bottom.
-- **New** The menu shows the version's new units, each its portrait, cost and traits; not in small windows.
+- **New** The menu has a News panel: posts on each version and other news, the newest open, with some of a version's new units, each its portrait, cost and traits, and a link to the full changelog; not in small windows.
 - **New** The menu shows the protocol version beside the game's version, as `v0.1.0 · protocol 1`.
 - **New** Copy fight link, in the top bar's menu while your fight plays and in its results, copies a link that plays the fight again in the fight viewer, for a bug report.
 - **New** The fight viewer plays a fight from a link, with a note saying it came from a game, from another version's game, which may play out differently, or that the link is broken and why.

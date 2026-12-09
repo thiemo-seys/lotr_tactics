@@ -77,7 +77,7 @@ Then render its portrait again (next).
 ### The key art
 
 1. Change who stands where in `FIGURES` in `packages/client/art/key-art/render.ts`, then `pnpm key-art` renders `packages/client/public/key-art/menu.webp` from their models; or put any WebP there, figures on a clear background, wider than tall.
-2. The menu's new units name units by id (`packages/client/src/news.ts`), so they follow their display names and portraits.
+2. The menu's news (`packages/client/src/news.ts`) names its posts' units by id, so their cards follow their display names and portraits, but its posts' titles and text are written by hand, with content names in them: rewrite them.
 
 ### An item's art
 
