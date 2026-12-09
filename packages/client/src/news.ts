@@ -28,7 +28,7 @@ export const NEWS: readonly NewsPost[] = [
     points: [
       'New units: Gríma, Shagrat, the Olog-hai, the Mouth of Sauron, Glóin, Bandobras, Arwen, Alatar and Shelob.',
       'New traits: Isengard, whose breeding pits grow each round it is active, and Sage, which feeds mana to your carry.',
-      'Knockbacks, pulls, throws, Grace, Despair and poison, and Large units that can’t be moved.',
+      'Knockbacks, pulls, throws, Grace, Despair and poison, and Large units that can’t be knocked back, swapped, pulled or thrown.',
       'A new menu, key art, and the Gift offer as a reveal.',
     ],
     units: ['olog-hai', 'arwen', 'shelob'],
