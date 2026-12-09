@@ -1,7 +1,7 @@
 // The bar over another player's board while the person looks at it (docs/game-spec.md section 12):
 // whose board it is, what everyone can see of that player, among it their items, the One Ring
-// while they hold it unworn and their Smith's Tongs while they have any, and the way back to the
-// person's own.
+// while they hold it unworn and, set apart after them, their Smith's Tongs while they have any, and
+// the way back to the person's own.
 
 import type { PlayFlow } from '../flow.js';
 import { textTip } from '../tips.js';
@@ -27,11 +27,7 @@ export function renderViewingBar(bar: HTMLElement, flow: PlayFlow): void {
     };
     const back = el('button', 'btn btn-secondary btn-sm viewing-back', icon('leave'), 'Your board', kbd('Esc'));
     back.addEventListener('click', () => flow.viewBoard(null));
-    const items = [
-      ...(p.tongs > 0 ? [tongsChip(p.tongs, 'sm')] : []),
-      ...(unworn === null ? [] : [ringChip(unworn, 'sm')]),
-      ...p.items.map((id) => itemChip(id, 'sm')),
-    ];
+    const items = [...(unworn === null ? [] : [ringChip(unworn, 'sm')]), ...p.items.map((id) => itemChip(id, 'sm'))];
     return [
       el('span', 'viewing-eyebrow', icon('viewer'), 'Viewing'),
       el('span', 'viewing-name', icon(bot ? 'bot' : 'person'), el('span', '', name)),
@@ -43,6 +39,8 @@ export function renderViewingBar(bar: HTMLElement, flow: PlayFlow): void {
         stat('gold', null, icon('gold'), String(p.gold)),
       ),
       items.length === 0 ? null : el('span', 'viewing-items', ...items),
+      // Not an item, so apart from them, as on the person's own shop bar.
+      p.tongs > 0 ? el('span', 'viewing-tongs', tongsChip(p.tongs, 'sm')) : null,
       back,
     ].filter((node): node is HTMLElement => node !== null);
   });

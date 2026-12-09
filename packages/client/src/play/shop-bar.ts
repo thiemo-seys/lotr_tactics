@@ -1,5 +1,6 @@
 // The shop bar while planning and while the fights play (docs/game-spec.md section 12): Buy XP, Reroll and Lock, the shop
-// cards with their portraits, and the person's Smith's Tongs, items and the One Ring to drag onto units. Ready is on the timer
+// cards with their portraits, the person's items and the One Ring in the tray to drag onto units, and beside it, apart from
+// them since they aren't an item, their Smith's Tongs on a rack of their own. Ready is on the timer
 // above the bar, which this draws too, since it changes with the same state. While a unit that
 // can be sold is dragged, the bar is framed in gold and offers the sale with its price; dropping the
 // unit on the bar sells it. Buying with the bench full says so over the bench.
@@ -22,6 +23,7 @@ export class ShopBar {
   readonly bar = element('shop-bar');
   private readonly shop = element('shop');
   private readonly items = element('items');
+  private readonly tongs = element('tongs');
   private readonly buyXp = element('buy-xp');
   private readonly reroll = element('reroll');
   private readonly lock = element('lock');
@@ -102,12 +104,14 @@ export class ShopBar {
     setText(this.lockLabel, locked ? 'Locked' : 'Lock');
 
     const ring = flow.planningRing();
-    rebuild(this.items, JSON.stringify([p.items, p.tongs, ring]), () => {
+    rebuild(this.items, JSON.stringify([p.items, ring]), () => {
       const chips = trayContents(p, ring !== null).map((item) =>
-        this.trayChip(item === 'tongs' ? tongsChip(p.tongs, 'xl') : item === 'ring' ? ringChip(ring!.corruption, 'xl') : itemChip(p.items[item]!, 'xl'), item),
+        this.trayChip(item === 'ring' ? ringChip(ring!.corruption, 'xl') : itemChip(p.items[item]!, 'xl'), item),
       );
       return chips.length > 0 ? chips : [el('span', 'tray-empty', 'None yet')];
     });
+    // With none, the rack keeps their empty place, so the bar doesn't shift.
+    rebuild(this.tongs, String(p.tongs), () => [p.tongs > 0 ? this.trayChip(tongsChip(p.tongs, 'xl'), 'tongs') : tongsChip(0, 'xl')]);
 
     // Ready ends planning; while the fights play, a Ready means having watched them, which the page sends itself.
     const planning = flow.show.kind === 'planning';

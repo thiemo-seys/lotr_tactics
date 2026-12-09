@@ -1,7 +1,8 @@
 // Small pieces both pages show: item and ring chips, trait badges and costs. An item's chip is its
 // art (item-art.ts): a part in a bronze frame, a finished item in a gold one, a Ring of Power in a
 // round one; the One Ring's burns hotter at each Corruption tier and carries its Corruption. Smith's
-// Tongs, which aren't an item, have a chip of the same kind in a plain iron frame, with their count.
+// Tongs, which aren't an item, have a chip of the same kind in a plain iron frame, with their count,
+// and an empty one, their shape sunk into the iron, while the person has none.
 
 import { ITEMS, TRAITS, isComponent, isRingOfPower, type ItemId, type TraitId } from '@lotr-tactics/sim';
 import { TRAIT_ICONS } from '../icons.js';
@@ -47,13 +48,16 @@ export function ringChip(corruption: number, size: ChipSize = 'md', hint: string
   return chip;
 }
 
-/** Smith's Tongs' chip, with how many there are in its corner when there are more than one. `false` leaves the tooltip out. */
+/**
+ * Smith's Tongs' chip, with how many there are in its corner when there are more than one, or with
+ * none, their empty place, whose tooltip says there are none. `false` leaves the tooltip out.
+ */
 export function tongsChip(count: number, size: ChipSize = 'md', tip = true): HTMLElement {
   const shown = tongsCount(count);
-  const chip = el('span', `chip tongs ${size}`, art(tongsArtUrl()), shown === null ? null : el('b', 'count', shown));
+  const chip = el('span', `chip tongs ${size}${count === 0 ? ' none' : ''}`, art(tongsArtUrl()), shown === null ? null : el('b', 'count', shown));
   chip.setAttribute('role', 'img');
-  chip.setAttribute('aria-label', count > 1 ? `${TONGS_NAME}, ${count}` : TONGS_NAME);
-  if (tip) setTip(chip, tongsTip());
+  chip.setAttribute('aria-label', count === 0 ? `${TONGS_NAME}, none` : count > 1 ? `${TONGS_NAME}, ${count}` : TONGS_NAME);
+  if (tip) setTip(chip, tongsTip(count === 0 ? 'You have none.' : undefined));
   return chip;
 }
 

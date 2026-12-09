@@ -18,6 +18,7 @@
 @import './styles/gift-offer.css';
 @import './styles/gift-art.css';
 @import './styles/board-count.css';
+@import './styles/tongs-rack.css';
 @import './styles/trait-highlight.css';
 
 /* ---------------------------------------------------------------- Tokens */
@@ -1758,11 +1759,6 @@ button.timer {
 .chip.ring-of-power,
 .chip.one-ring {
   border-radius: 50%;
-}
-
-/* Smith's Tongs' count, on an iron badge to match their frame. */
-.chip.tongs {
-  --tier: #b9c0ca;
 }
 
 /* The One Ring's Corruption badge takes its tier's colour; the art burns hotter at each tier. */
