@@ -20,6 +20,8 @@
 @import './styles/board-count.css';
 @import './styles/tongs-rack.css';
 @import './styles/trait-highlight.css';
+@import './styles/tray.css';
+@import './styles/recipe-panel.css';
 
 /* ---------------------------------------------------------------- Tokens */
 
@@ -4979,56 +4981,6 @@ body.play #traits {
   display: flex;
   gap: 12px;
   align-items: stretch;
-}
-
-/* The items, in a tray sunk into the leather. */
-.tray {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  width: 314px;
-  padding: 9px 10px;
-  background: linear-gradient(180deg, #1c110a, #26170d);
-  border-radius: 10px;
-  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.7), 0 0 0 1.5px #4a2e1c, 0 1px 0 1.5px rgba(255, 220, 170, 0.08);
-}
-
-.tray-label {
-  font: 700 10.5px/1 var(--font-display);
-  color: var(--brass);
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-}
-
-/*
- * Two rows of 44px chips, then it scrolls. The padding, taken back by the margin, keeps a chip grown or
- * raised by a hover or a combine inside the box, so it shows no scrollbar and its ring isn't cut off.
- */
-#items {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  align-content: flex-start;
-  max-height: 101px;
-  padding: 4px;
-  margin: -4px;
-  overflow-x: hidden;
-  overflow-y: auto;
-}
-
-/* The item a dragged item would combine with: gold if it can, red if not. */
-#items .chip.combine-target {
-  box-shadow: 0 0 0 2px var(--gold-bright), 0 0 14px rgba(243, 210, 122, 0.8);
-  transform: scale(1.12);
-}
-
-#items .chip.combine-refused {
-  box-shadow: 0 0 0 2px var(--danger);
-}
-
-.tray-empty {
-  font-size: 12px;
-  color: var(--text-dim);
 }
 
 /* While a unit that can be sold is dragged, the bar's stitching turns to brass, its contents dim,

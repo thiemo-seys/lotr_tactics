@@ -1,0 +1,118 @@
+/*
+ * The item tray in the shop bar (docs/game-spec.md section 12, Shop bar) and its header, with the
+ * Recipes button that opens the panel in recipe-panel.css.
+ */
+
+/* The items, in a tray sunk into the leather. */
+.tray {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 314px;
+  padding: 9px 10px;
+  background: linear-gradient(180deg, #1c110a, #26170d);
+  border-radius: 10px;
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.7), 0 0 0 1.5px #4a2e1c, 0 1px 0 1.5px rgba(255, 220, 170, 0.08);
+}
+
+.tray-label {
+  font: 700 10.5px/1 var(--font-display);
+  color: var(--brass);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+
+/*
+ * Two rows of 44px chips, then it scrolls. The padding, taken back by the margin, keeps a chip grown or
+ * raised by a hover or a combine inside the box, so it shows no scrollbar and its ring isn't cut off.
+ */
+#items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-content: flex-start;
+  max-height: 101px;
+  padding: 4px;
+  margin: -4px;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+/* The item a dragged item would combine with: gold if it can, red if not. */
+#items .chip.combine-target {
+  box-shadow: 0 0 0 2px var(--gold-bright), 0 0 14px rgba(243, 210, 122, 0.8);
+  transform: scale(1.12);
+}
+
+#items .chip.combine-refused {
+  box-shadow: 0 0 0 2px var(--danger);
+}
+
+.tray-empty {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+
+.tray-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.recipes-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 8px 0 6px;
+  font: 700 10px/1 var(--font-display);
+  color: var(--gold-bright);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  background: var(--leather);
+  border: 0;
+  border-radius: var(--radius-sm);
+  box-shadow:
+    0 0 0 1.5px var(--leather-edge),
+    0 2px 0 1.5px #140b05,
+    inset 0 0 0 1px rgba(240, 200, 140, 0.25);
+  transition:
+    filter var(--fast) var(--ease),
+    box-shadow var(--fast) var(--ease);
+}
+
+.recipes-button .icon {
+  width: 13px;
+  height: 13px;
+  color: var(--brass);
+}
+
+.recipes-button:hover {
+  filter: brightness(1.15);
+}
+
+.recipes-button[aria-expanded='true'] {
+  background: var(--leather-pressed);
+  box-shadow:
+    0 0 0 1.5px var(--gold-deep),
+    0 0 10px rgba(243, 210, 122, 0.35),
+    inset 0 0 0 1px rgba(240, 200, 140, 0.25);
+}
+
+/* How many items the person can make now, on a gold coin. */
+.recipes-count {
+  min-width: 15px;
+  height: 15px;
+  padding: 0 4px;
+  box-sizing: border-box;
+  font: 700 9.5px/15px var(--font-body);
+  color: var(--gold-ink);
+  text-align: center;
+  letter-spacing: 0;
+  background: var(--gold-gradient);
+  border-radius: var(--radius-pill);
+}

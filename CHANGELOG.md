@@ -92,6 +92,7 @@ What changes in the game for the people who play it: new content, changed rules 
 
 - **Changed** The Gift offer is a reveal: the board dims and the three Gifts are dealt in as tall gilded cards, each with its tier's gem, painted art with the units of its story, a line saying what kind of Gift it is and when it acts, and its effect with the numbers picked out. Take one with a click or the keys 1, 2 and 3; Hide is now See the board.
 - **Changed** The menu is a landing screen: the title large on the left, your name as a player's card, Play as a gold banner, then Create lobby and Join under "Play online", with key art on the right and the versions along the bottom.
+- **New** A Recipes button beside your items opens a grid of what every pair of components makes, ticking the items you can make now and counting them on the button.
 - **New** The menu has a News panel: posts on each version and other news, the newest open, with some of a version's new units, each its portrait, cost and traits, and a link to the full changelog; not in small windows.
 - **New** The menu shows the protocol version beside the game's version, as `v0.1.0 · protocol 1`.
 - **New** Copy fight link, in the top bar's menu while your fight plays and in its results, copies a link that plays the fight again in the fight viewer, for a bug report.
