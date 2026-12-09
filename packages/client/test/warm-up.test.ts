@@ -15,16 +15,19 @@ function setUp() {
   const empty = layer(0);
   const busy = layer(2);
   const group = new THREE.Group().add(empty, busy);
-  let compiled = () => {};
+  const scene = new THREE.Scene().add(group);
+  // Like a pawn's star-up shell, which is in no scene until a star-up.
+  const loose = new THREE.Group().add(new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial()));
+  const compiling: (() => void)[] = [];
   const targets: unknown[] = [];
   const renderer = {
     setRenderTarget: (target: unknown) => targets.push(target),
-    compileAsync: () => new Promise<void>((resolve) => (compiled = resolve)),
+    compileAsync: () => new Promise<void>((resolve) => compiling.push(resolve)),
   } as unknown as THREE.WebGLRenderer;
   const target = {} as THREE.WebGLRenderTarget;
   let frames = 0;
-  const warmUp = new WarmUp(renderer, target, [group], new THREE.Camera(), new THREE.Scene(), () => frames++);
-  return { empty, busy, warmUp, target, targets, compiled: () => compiled(), frames: () => frames };
+  const warmUp = new WarmUp(renderer, target, [group, loose], new THREE.Camera(), scene, () => frames++);
+  return { empty, busy, loose, scene, warmUp, target, targets, compiled: () => compiling.forEach((resolve) => resolve()), frames: () => frames };
 }
 
 describe('the warm-up', () => {
@@ -40,7 +43,7 @@ describe('the warm-up', () => {
   it('draws nothing extra until the shaders are ready', () => {
     const t = setUp();
     t.warmUp.begin();
-    expect(t.empty.visible).toBe(false);
+    expect([t.empty.visible, t.loose.parent]).toEqual([false, null]);
     t.warmUp.end();
   });
 
@@ -57,5 +60,19 @@ describe('the warm-up', () => {
     expect([t.empty.visible, t.empty.count, t.busy.visible, t.busy.count]).toEqual([false, 0, true, 2]);
     t.warmUp.begin();
     expect(t.empty.visible).toBe(false);
+  });
+
+  it('puts an object that is in no scene in it, at no size and never culled, for one frame', async () => {
+    const t = setUp();
+    t.compiled();
+    await new Promise((resolve) => setTimeout(resolve));
+    t.warmUp.begin();
+    expect(t.loose.parent).toBe(t.scene);
+    expect(t.loose.scale.toArray()).toEqual([0, 0, 0]);
+    t.loose.traverse((node) => expect(node.frustumCulled).toBe(false));
+    t.warmUp.end();
+    expect(t.loose.parent).toBe(null);
+    t.warmUp.begin();
+    expect(t.loose.parent).toBe(null);
   });
 });
