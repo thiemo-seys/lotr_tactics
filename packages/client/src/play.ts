@@ -49,7 +49,7 @@ const element = <T extends HTMLElement>(id: string) => document.getElementById(i
 // Errors the page doesn't catch become reports (game-spec section 12, Errors).
 installErrorReports(playReport);
 fillIcons(document);
-setUpMenu(`v${__APP_VERSION__} · protocol ${PROTOCOL_VERSION}`);
+setUpMenu(__APP_VERSION__, PROTOCOL_VERSION);
 initTooltips(tipCard);
 // A click on a button, or a soft "no" on a disabled one, before disabled clicks are stopped.
 // Buttons whose action has its own sound, and cards, which send actions, play that instead.

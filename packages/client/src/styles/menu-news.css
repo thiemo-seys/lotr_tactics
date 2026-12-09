@@ -1,12 +1,16 @@
-/* The menu's new units (docs/server-spec.md section 10, Menu), under the top bar on the right; left
-   out where the window is too small for them beside the title and the figures. */
+/* The menu's news (docs/server-spec.md section 10, Menu), under the top bar on the right: the newest
+   post open, the ones before it closed to their titles, and a link to the full changelog; left out
+   where the window is too small for it beside the title and the figures. */
 
-.new-units {
+.news {
   position: absolute;
   top: 88px;
   right: clamp(24px, 3.4vw, 48px);
-  width: 310px;
-  padding: 16px 16px 14px;
+  display: flex;
+  flex-direction: column;
+  width: 330px;
+  max-height: calc(100% - 88px - 64px);
+  padding: 16px 16px 12px;
   background: linear-gradient(180deg, rgba(14, 12, 14, 0.9), rgba(8, 7, 9, 0.95));
   border: 1px solid rgba(233, 200, 115, 0.3);
   border-top: 2px solid #e9c873;
@@ -14,20 +18,124 @@
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
 }
 
-.new-units h2 {
-  margin: 0 0 12px;
+.news h2 {
+  margin: 0 0 10px;
   font: 700 16px/1 var(--font-display);
   color: #f3e5c1;
   letter-spacing: 0.08em;
 }
 
-.new-units ol {
+#news-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 0;
+  min-height: 0;
+  padding: 0 4px 0 0;
   margin: 0;
+  overflow-y: auto;
   list-style: none;
+  scrollbar-width: thin;
+}
+
+#news-list > li + li {
+  border-top: 1px solid rgba(233, 200, 115, 0.14);
+}
+
+.news-post summary {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 10px;
+  align-items: baseline;
+  padding: 8px 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+.news-post summary::-webkit-details-marker {
+  display: none;
+}
+
+/* A chevron, pointing right while the post is closed and down while it is open. */
+.news-post summary::after {
+  grid-row: 1;
+  grid-column: 2;
+  width: 7px;
+  height: 7px;
+  margin-right: 3px;
+  content: '';
+  border-right: 2px solid #b3a588;
+  border-bottom: 2px solid #b3a588;
+  transform: rotate(-45deg);
+  transition: transform 0.15s;
+}
+
+.news-post[open] summary::after {
+  transform: rotate(45deg);
+}
+
+.news-post summary:hover .news-post-title,
+.news-post summary:focus-visible .news-post-title {
+  color: #ffe9a8;
+}
+
+.news-post-title {
+  grid-row: 1;
+  grid-column: 1;
+  font: 700 14px/1.2 var(--font-display);
+  color: #fff1cf;
+}
+
+.news-post-meta {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: 8px;
+  font-size: 11px;
+  line-height: 1.3;
+  color: #9d917a;
+}
+
+.news-post-version {
+  padding: 0 5px;
+  color: #e9c873;
+  border: 1px solid rgba(233, 200, 115, 0.35);
+  border-radius: 2px;
+}
+
+.news-post-text,
+.news-post-points {
+  margin: 0 0 8px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #d9ceb5;
+}
+
+.news-post-points {
+  padding-left: 16px;
+}
+
+.news-post-points li + li {
+  margin-top: 3px;
+}
+
+.news-units {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0;
+  margin: 0 0 10px;
+  list-style: none;
+}
+
+.news-changelog {
+  align-self: flex-end;
+  margin-top: 8px;
+  font-size: 12px;
+  color: #c9b78f;
+}
+
+.news-changelog:hover,
+.news-changelog:focus-visible {
+  color: #ffe9a8;
 }
 
 .new-unit {
@@ -127,7 +235,7 @@
 }
 
 @media (max-width: 1100px), (max-height: 680px) {
-  #menu .new-units {
+  #menu .news {
     display: none;
   }
 }
