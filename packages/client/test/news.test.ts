@@ -22,7 +22,7 @@ describe('news', () => {
     expect(NEWS.length).toBeGreaterThan(0);
     for (const post of NEWS) {
       expect(post.date, post.title).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-      expect(Number.isNaN(Date.parse(post.date)), post.date).toBe(false);
+      expect(new Date(post.date).toISOString().slice(0, 10), post.date).toBe(post.date);
     }
     const dates = NEWS.map((post) => post.date);
     expect(dates).toEqual([...dates].sort().reverse());
