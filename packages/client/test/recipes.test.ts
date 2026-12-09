@@ -42,6 +42,8 @@ describe('the recipe grid', () => {
     expect(recipeStatus('sting', ['blade'])).toEqual({ forgeable: false, text: 'Needs Cloak' });
     expect(recipeStatus('sting', [])).toEqual({ forgeable: false, text: 'Needs Blade and Cloak' });
     expect(recipeStatus('elven-cloak', ['cloak'])).toEqual({ forgeable: false, text: 'Needs another Cloak' });
+    expect(recipeStatus('elven-cloak', [])).toEqual({ forgeable: false, text: 'Needs Cloak ×2' });
+    expect(recipeStatus('anduril', ['cloak'])).toEqual({ forgeable: false, text: 'Needs Blade ×2' });
   });
 
   it('shows first the first item the person can make, or else the first cell', () => {

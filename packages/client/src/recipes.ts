@@ -58,11 +58,14 @@ export function forgeableCount(held: readonly ComponentId[]): number {
 
 /**
  * Whether the person can make an item from what they hold and, if not, what it still needs, such as
- * "Needs Mail", "Needs Bow and Mail", or "Needs another Cloak" for a second copy of one they hold.
+ * "Needs Mail", "Needs Bow and Mail", "Needs another Cloak" for a second copy of one they hold, or
+ * "Needs Cloak ×2" for two of one they don't.
  */
 export function recipeStatus(item: CombinedItemId, held: readonly ComponentId[]): { readonly forgeable: boolean; readonly text: string } {
   const missing = missingFor(item, held);
   if (missing.length === 0) return { forgeable: true, text: 'You hold both' };
+  // Two copies of one component, neither held, read as one need with a count, as the grid's edges count them.
+  if (missing.length === 2 && missing[0] === missing[1]) return { forgeable: false, text: `Needs ${ITEMS[missing[0]!].name} ×2` };
   const names = missing.map((part) => (held.includes(part) ? `another ${ITEMS[part].name}` : ITEMS[part].name));
   return { forgeable: false, text: `Needs ${names.join(' and ')}` };
 }
