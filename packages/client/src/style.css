@@ -1464,7 +1464,6 @@ button.timer {
   height: 34px;
   min-width: 70px;
   padding: 0 12px 0 10px;
-  overflow: hidden;
   font: 700 16px/1 var(--font-body);
   font-variant-numeric: tabular-nums;
   color: var(--gold-bright);

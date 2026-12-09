@@ -1,7 +1,8 @@
 /* What moves or pulses for as long as it is on screen, drawn so that the browser only moves or fades
-   what it has already painted (docs/viewer-spec.md section 5, Effects, Cost). A shadow or a filter that animates is
-   painted again every frame, and so is everything in its layer: a pulsing mark on one label cost more
-   than drawing the whole scene. So a pulse is a glow painted once, in ::after, whose opacity moves. */
+   what it has already painted (docs/viewer-spec.md section 2, What moves on the page). A shadow or a
+   filter that animates is painted again every frame, and so is everything in its layer: a pulsing
+   mark on one label cost more than drawing the whole scene. So a pulse is a glow painted once, in
+   ::after, whose opacity moves. */
 
 /* Each unit's label and each floating number follows its unit every frame, in a layer of its own. */
 .labels > * {
@@ -45,6 +46,13 @@
   --pulse: 0 0 0 5px rgba(236, 106, 103, 0.4);
   --pulse-edge: 2px;
   --pulse-time: 1s;
+}
+
+/* The timer's drain, rather than the timer, keeps to its rounded corners, since a timer that clipped
+   what overflows it would clip its glow away. */
+.timer .drain {
+  overflow: hidden;
+  border-radius: 0 0 calc(var(--radius-sm) - 1px) calc(var(--radius-sm) - 1px);
 }
 
 /* Room for more units on the board. */
