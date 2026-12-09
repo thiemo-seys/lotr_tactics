@@ -393,13 +393,13 @@ export interface Ctx {
   /** One of two point lights already in the scene, for fire and flashes. */
   light(i: 0 | 1): THREE.PointLight;
   /** A floating number over a unit, such as "-120" or "+300", in a CSS colour. */
-  number(actor: Actor, t: number, text: string, colour: string, o?: { big?: boolean; drift?: number }): void;
+  number(actor: Actor, t: number, text: string, colour: string, o?: { big?: boolean; drift?: number; offset?: number }): void;
 }
 
 /** The game's colours for numbers. */
 export const NUMBER_COLOURS = { physical: '#ffa040', magic: '#7fc0ff', true: '#ffffff', heal: '#6fe06a', absorbed: '#c8c8c8' } as const;
 
 /** A number, as `Ctx.number` draws it. */
-export function floatNumber(root: THREE.Object3D, actor: Actor, t: number, text: string, colour: string, o: { big?: boolean; drift?: number } = {}): Timed {
-  return new Number3D(root, { text, colour, at: () => actor.bar(t).add(new THREE.Vector3(0, 0.15, 0)), start: t, style: STYLE, big: o.big, drift: o.drift });
+export function floatNumber(root: THREE.Object3D, actor: Actor, t: number, text: string, colour: string, o: { big?: boolean; drift?: number; offset?: number } = {}): Timed {
+  return new Number3D(root, { text, colour, at: () => actor.bar(t).add(new THREE.Vector3(o.offset ?? 0, 0.15, 0)), start: t, style: STYLE, big: o.big, drift: o.drift });
 }
