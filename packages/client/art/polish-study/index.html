@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ability polish study</title>
+    <meta
+      name="claude:search"
+      content="An interactive 3D study for choosing how a fantasy auto battler's ability effects look: shields, heals, buffs and others, each played as a short looping fight scene on the game's board with its real models. The person switches between five options per effect, one or more in a big-budget style, compares them with today's look, picks one each and copies the picks. Looks like a game effects viewer with a picking panel."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      /*
+        VOICE: a workbench for a game's art; plain and exact, a little ceremony in the title only.
+        IDEA: an effects viewer beside a ballot: the scene is what is chosen, the panel is the vote.
+        PICTURE: the live scene on the game's board, filling the stage.
+        COLOUR and TYPE: basalt and ember from the Mordor arena, AAA in mithril; Cinzel and Inter, the game's own faces.
+        LAYOUT: stage left, panel right; below 900px the stage sticks at the top and the panel scrolls under it.
+      */
+      :root {
+        color-scheme: dark;
+        --bg: #140d0a;
+        --panel: #1b1310;
+        --card: #241914;
+        --card-hi: #30221b;
+        --line: #3d2c23;
+        --ink: #f3e8d8;
+        --muted: #b9a593;
+        --ember: #ff8a3a;
+        --ember-deep: #c2410c;
+        --mithril: #8fe3f2;
+        --pick: #7fd67a;
+      }
+      * { box-sizing: border-box; min-width: 0; }
+      html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 15px/1.5 Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; }
+      button, textarea { font: inherit; color: inherit; }
+      button { cursor: pointer; }
+      :focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
+      #app { display: grid; grid-template-columns: minmax(0, 1fr) 420px; height: 100vh; height: 100dvh; }
+      #stage { position: relative; overflow: hidden; background: #3a1610; }
+      #view { position: absolute; inset: 0; }
+      #view canvas { display: block; width: 100%; height: 100%; }
+      #flash { position: absolute; inset: 0; pointer-events: none; opacity: 0; mix-blend-mode: screen; }
+      #caption { position: absolute; left: 18px; top: 14px; right: 18px; pointer-events: none; text-shadow: 0 1px 4px #000c; }
+      #caption .d { font: 700 24px/1.1 Cinzel, Georgia, serif; letter-spacing: 0.02em; }
+      #caption .o { font-weight: 600; font-size: 16px; color: var(--ember); margin-top: 4px; }
+      #caption .o.aaa { color: var(--mithril); }
+      #status { position: absolute; inset: auto 0 50% 0; text-align: center; font: 600 17px Cinzel, Georgia, serif; text-shadow: 0 1px 4px #000; }
+      #bar { position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 10px; background: #140d0acc; border: 1px solid var(--line); border-radius: 10px; backdrop-filter: blur(6px); }
+      #bar button { min-height: 36px; padding: 0 12px; border-radius: 7px; border: 1px solid var(--line); background: var(--card); }
+      #bar button[aria-pressed='true'] { background: var(--ember-deep); border-color: var(--ember); }
+      #bar .group { display: flex; gap: 4px; }
+      #scrub { flex: 1 1 140px; accent-color: var(--ember); height: 36px; }
+      #clock { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 13px; width: 4.5em; text-align: right; }
+      #panel { background: var(--panel); border-left: 1px solid var(--line); overflow-y: auto; padding: 18px 18px 28px; }
+      h1 { font: 700 26px/1.1 Cinzel, Georgia, serif; margin: 0; letter-spacing: 0.01em; }
+      .lede { color: var(--muted); margin: 6px 0 14px; font-size: 14px; }
+      #progress { height: 6px; border-radius: 3px; background: var(--card); overflow: hidden; margin-bottom: 14px; }
+      #progress > div { height: 100%; background: var(--pick); width: 0; transition: width 0.3s; }
+      #decisions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-bottom: 18px; }
+      #decisions button { text-align: left; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); min-height: 44px; }
+      #decisions button[aria-current='true'] { border-color: var(--ember); background: var(--card-hi); }
+      #decisions .t { display: block; font-weight: 600; font-size: 14px; }
+      #decisions .p { display: block; font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      #decisions .p.done { color: var(--pick); }
+      h2 { font: 700 21px/1.15 Cinzel, Georgia, serif; margin: 0 0 6px; }
+      .facts { margin: 0 0 14px; font-size: 14px; color: var(--muted); }
+      .facts b { color: var(--ink); font-weight: 600; }
+      .facts p { margin: 0 0 6px; }
+      #options { display: grid; gap: 8px; }
+      .opt { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 4px 10px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); text-align: left; width: 100%; }
+      .opt[aria-current='true'] { border-color: var(--ember); background: var(--card-hi); }
+      .opt.aaa[aria-current='true'] { border-color: var(--mithril); }
+      .opt .k { grid-row: span 2; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 13px; background: #0006; border: 1px solid var(--line); }
+      .opt.picked .k { background: var(--pick); color: #10200f; border-color: var(--pick); }
+      .opt .n { font-weight: 600; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+      .opt .b { font-size: 13.5px; color: var(--muted); }
+      .tag { font-size: 11.5px; font-weight: 700; padding: 1px 7px; border-radius: 999px; border: 1px solid currentColor; }
+      .tag.aaa { color: var(--mithril); }
+      .tag.pk { color: var(--pick); }
+      .opt.today { grid-template-columns: 28px minmax(0, 1fr); opacity: 0.9; }
+      .opt.today .k { font-size: 11px; }
+      #pickrow { display: flex; gap: 8px; margin: 12px 0 8px; flex-wrap: wrap; }
+      .btn { min-height: 44px; padding: 0 16px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); font-weight: 600; }
+      .btn.primary { background: var(--ember-deep); border-color: var(--ember); }
+      .btn.primary.on { background: #2f5a2c; border-color: var(--pick); }
+      .btn:disabled { opacity: 0.45; cursor: default; }
+      label.note { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 4px; }
+      textarea { width: 100%; min-height: 64px; resize: vertical; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: #0d0806; font-size: 16px; }
+      #summary { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line); }
+      #summary h3 { font: 700 17px Cinzel, Georgia, serif; margin: 0 0 8px; }
+      #summary pre { white-space: pre-wrap; font: 13px/1.5 Inter, system-ui, sans-serif; color: var(--muted); background: #0d0806; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin: 0 0 10px; max-height: 220px; overflow: auto; }
+      .keys { font-size: 12.5px; color: var(--muted); margin-top: 14px; }
+      kbd { font: 600 11.5px Inter, sans-serif; padding: 1px 5px; border-radius: 4px; border: 1px solid var(--line); background: var(--card); }
+      @media (max-width: 900px) {
+        #app { display: block; height: auto; }
+        #stage { position: sticky; top: 0; height: 46vh; height: 46svh; z-index: 2; }
+        #panel { border-left: 0; overflow: visible; }
+        #caption .d { font-size: 19px; }
+        #bar { left: 8px; right: 8px; bottom: 8px; padding: 6px; gap: 6px; }
+        #bar button { min-height: 34px; padding: 0 9px; }
+        .keys { display: none; }
+      }
+      @media (max-width: 420px) {
+        #decisions { grid-template-columns: minmax(0, 1fr); }
+        #speedGroup button:first-child { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <div id="stage">
+        <div id="view"></div>
+        <div id="flash"></div>
+        <div id="caption"><div class="d" id="capD">Ability polish</div><div class="o" id="capO"></div></div>
+        <div id="status">Loading…</div>
+        <div id="bar">
+          <button id="play" aria-pressed="false" title="Play or pause (space)">Pause</button>
+          <div class="group" id="speedGroup">
+            <button data-speed="0.25">¼×</button>
+            <button data-speed="0.5">½×</button>
+            <button data-speed="1" aria-pressed="true">1×</button>
+          </div>
+          <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Scene time" />
+          <span id="clock">0.0 s</span>
+          <div class="group">
+            <button data-cam="close" aria-pressed="true">Close</button>
+            <button data-cam="game">Game camera</button>
+          </div>
+        </div>
+      </div>
+      <div id="panel">
+        <h1>Ability polish</h1>
+        <p class="lede">Ten effects that still look like placeholders. Watch each option, compare it with today's look, and pick one per effect. Your picks stay in this browser; copy them into the chat when you're done.</p>
+        <div id="progress"><div></div></div>
+        <nav id="decisions" aria-label="Effects"></nav>
+        <h2 id="dTitle"></h2>
+        <div class="facts"><p id="dToday"></p><p id="dScene"></p></div>
+        <div id="options" role="list"></div>
+        <div id="pickrow">
+          <button class="btn primary" id="pick">Pick this option</button>
+          <button class="btn" id="next">Next effect →</button>
+        </div>
+        <label class="note" for="note">Notes for this effect: a mix, a change, what to keep</label>
+        <textarea id="note" placeholder="Hex ward, but with the facets' shatter…"></textarea>
+        <section id="summary">
+          <h3>Your picks</h3>
+          <pre id="out"></pre>
+          <button class="btn primary" id="copy">Copy picks</button>
+          <span id="copied" class="facts" style="margin-left: 8px"></span>
+        </section>
+        <p class="keys"><kbd>0</kbd> today, <kbd>1</kbd>–<kbd>5</kbd> options, <kbd>P</kbd> pick, <kbd>←</kbd> <kbd>→</kbd> effects, <kbd>space</kbd> pause.</p>
+      </div>
+    </div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
