@@ -1,0 +1,67 @@
+/* What moves or pulses for as long as it is on screen, drawn so that the browser only moves or fades
+   what it has already painted (docs/viewer-spec.md section 5, Effects, Cost). A shadow or a filter that animates is
+   painted again every frame, and so is everything in its layer: a pulsing mark on one label cost more
+   than drawing the whole scene. So a pulse is a glow painted once, in ::after, whose opacity moves. */
+
+/* Each unit's label and each floating number follows its unit every frame, in a layer of its own. */
+.labels > * {
+  will-change: transform;
+}
+
+.stat.bench-queue,
+.timer.urgent,
+.board-count.has-free,
+.round-node.current .round-icon {
+  position: relative;
+}
+
+:is(.stat.bench-queue, .timer.urgent, .board-count.has-free, .round-node.current .round-icon, .unit-label .prey)::after {
+  position: absolute;
+  /* Out to the border's outer edge, which the glow starts from. */
+  inset: calc(-1 * var(--pulse-edge, 0px));
+  pointer-events: none;
+  content: '';
+  border-radius: inherit;
+  box-shadow: var(--pulse);
+  opacity: var(--pulse-rest, 0);
+  will-change: opacity;
+  animation: pulse var(--pulse-time, 1.6s) var(--ease) infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Units waiting for a bench slot. */
+.stat.bench-queue {
+  --pulse: 0 0 0 5px rgba(243, 210, 122, 0.4);
+  --pulse-edge: 2px;
+}
+
+/* The timer's last seconds. */
+.timer.urgent {
+  --pulse: 0 0 0 5px rgba(236, 106, 103, 0.4);
+  --pulse-edge: 2px;
+  --pulse-time: 1s;
+}
+
+/* Room for more units on the board. */
+.board-count.has-free {
+  --pulse: 0 0 0 4px rgba(236, 106, 103, 0.35);
+  --pulse-edge: 1px;
+}
+
+/* The round being played, whose seal glows in its wax, round its pale rim. */
+.round-node.current .round-icon {
+  --pulse: 0 0 9px 3px color-mix(in srgb, var(--wax) 80%, transparent);
+  --pulse-rest: 0.2;
+  --pulse-time: 2.4s;
+}
+
+/* The Nazgûl's mark on their prey. */
+.unit-label .prey {
+  --pulse: 0 0 14px var(--hunt);
+  --pulse-edge: 2px;
+}
