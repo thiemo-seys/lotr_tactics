@@ -171,8 +171,23 @@
       <div id="shop"></div>
       <div class="shop-side">
         <div class="tray">
-          <span class="tray-label">Items</span>
+          <div class="tray-head">
+            <span class="tray-label">Items</span>
+            <button id="recipes" class="recipes-button" type="button" aria-expanded="false" aria-controls="recipe-panel"><span data-icon="forge"></span>Recipes<b class="recipes-count" hidden></b></button>
+          </div>
           <div id="items"></div>
+          <section id="recipe-panel" class="recipe-panel" aria-labelledby="recipe-title" hidden>
+            <header class="recipe-panel-head">
+              <span data-icon="forge"></span>
+              <h2 id="recipe-title">Recipes</h2>
+              <button class="recipes-only" type="button" aria-pressed="false"><span data-icon="ready"></span>Only what I can make</button>
+              <button class="recipes-close" type="button" aria-label="Close recipes"><span data-icon="cross"></span></button>
+            </header>
+            <div class="recipe-body">
+              <div class="recipe-grid"></div>
+              <article class="recipe-detail"></article>
+            </div>
+          </section>
         </div>
         <!-- Smith's Tongs, a tool and not an item, on an iron rack of their own (styles/tongs-rack.css). -->
         <div class="tongs-rack">

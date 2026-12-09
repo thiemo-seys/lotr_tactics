@@ -1,5 +1,5 @@
 // The shop bar while planning and while the fights play (docs/game-spec.md section 12): Buy XP, Reroll and Lock, the shop
-// cards with their portraits, the person's items and the One Ring in the tray to drag onto units, and beside it, apart from
+// cards with their portraits, the person's items and the One Ring in the tray to drag onto units, with the Recipes button, and beside it, apart from
 // them since they aren't an item, their Smith's Tongs on a rack of their own. Ready is on the timer
 // above the bar, which this draws too, since it changes with the same state. While a unit that
 // can be sold is dragged, the bar is framed in gold and offers the sale with its price; dropping the
@@ -12,6 +12,7 @@ import { TRAIT_ICONS } from '../icons.js';
 import { actionTip, shopperOf, unitTip, type Shopper } from '../tips.js';
 import { cardReason, shopBuy, shopMark, syllableBreaks, type SaleOffer, type ShopBuy } from '../shop.js';
 import { portraitUrl } from '../portraits.js';
+import { RecipePanel } from './recipe-panel.js';
 import { trayContents, type TrayItem } from '../tray.js';
 import { goldCost, itemChip, ringChip, tongsChip, traitBadge } from '../ui/chips.js';
 import { el, icon, rebuild, setEnabled, setText, starBadge, toggle } from '../ui/dom.js';
@@ -24,6 +25,8 @@ export class ShopBar {
   private readonly shop = element('shop');
   private readonly items = element('items');
   private readonly tongs = element('tongs');
+  /** The Recipes button in the tray's header and its grid of what each pair of components makes. */
+  private readonly recipes = new RecipePanel();
   private readonly buyXp = element('buy-xp');
   private readonly reroll = element('reroll');
   private readonly lock = element('lock');
@@ -112,6 +115,7 @@ export class ShopBar {
     });
     // With none, the rack keeps their empty place, so the bar doesn't shift.
     rebuild(this.tongs, String(p.tongs), () => [p.tongs > 0 ? this.trayChip(tongsChip(p.tongs, 'xl'), 'tongs') : tongsChip(0, 'xl')]);
+    this.recipes.render(p.items);
 
     // Ready ends planning; while the fights play, a Ready means having watched them, which the page sends itself.
     const planning = flow.show.kind === 'planning';
