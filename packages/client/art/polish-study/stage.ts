@@ -4,7 +4,7 @@
 // Every piece is a pure function of the scene's time, so any frame can be drawn on its own.
 
 import * as THREE from 'three';
-import { BOARD_HEXES, TEAM_ROWS, fromOffset, toOffset, type Star, type UnitId } from '@lotr-tactics/sim';
+import { BOARD_HEXES, TEAM_ROWS, fromOffset, toOffset, type Star, type UnitState } from '@lotr-tactics/sim';
 import { CLIPS, type ClipName } from '../../src/animation.js';
 import { HEX_RADIUS, hexToWorld } from '../../src/layout.js';
 import { BOARD_COLOURS } from '../../src/look.js';
@@ -82,7 +82,8 @@ interface BarKey {
 }
 
 export interface ActorSpec {
-  readonly unit: UnitId;
+  /** A unit's, monster's or summon's id, written as `unit: '<id>'`: build.mjs finds the models to ship by it. */
+  readonly unit: UnitState['unitId'];
   readonly star?: Star;
   readonly team: 'A' | 'B';
   readonly col: number;
@@ -118,6 +119,8 @@ export class Actor {
   tint: ((t: number) => { colour: number; k: number } | null) | null = null;
   /** An option's scale of the whole body over time, such as a summon growing in. */
   grow: ((t: number) => number) | null = null;
+  /** An option's lift of the whole body above (or below) the ground, such as a summon dropping in. */
+  lift: ((t: number) => number) | null = null;
   /** Whether its health bar is drawn. */
   barShown: (t: number) => boolean = () => true;
 
@@ -294,6 +297,7 @@ export class Actor {
       squash = Math.max(squash, kick(age, 0.22, 0.25) * Math.min(1.2, hit.power));
     }
     this.group.position.copy(p).addScaledVector(away, style.flinch.distance);
+    this.group.position.y += this.lift?.(t) ?? 0;
     const s = style.squash * squash;
     const g = this.grow?.(t) ?? 1;
     this.squash.scale.set((1 + s * 0.5) * g, (1 - s) * g, (1 + s * 0.5) * g);
