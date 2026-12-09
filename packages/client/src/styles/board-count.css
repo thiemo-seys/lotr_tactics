@@ -45,28 +45,10 @@
   color: #fff1e8;
   background: linear-gradient(180deg, #b3332e, #64181a);
   border-color: var(--leather-edge);
-  animation: board-free 1.6s var(--ease) infinite;
 }
 
 .player-bar .board-count.has-free .icon {
   color: #ffd2c8;
-}
-
-@keyframes board-free {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 rgba(236, 106, 103, 0);
-  }
-
-  50% {
-    box-shadow: 0 0 0 4px rgba(236, 106, 103, 0.35);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .player-bar .board-count.has-free {
-    animation: none;
-  }
 }
 
 /* The level's Gift badge goes on the seal's corner, clear of the count at the tile's end. */

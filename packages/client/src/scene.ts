@@ -45,7 +45,8 @@ import { liveryOf } from './livery.js';
 import { icon } from './ui/dom.js';
 import { EFFECT_TICKS, FLOATING_TEXT, type FloatingText, type MutablePoint, type Playback } from './playback.js';
 import { BENCH_NOTE_HEIGHT, BOARD_COLOURS, GIFT_ROWS, CAMERA, CAMERA_FOV, CAMERA_LIMITS, DEFAULT_ARENA, EFFECTS, MAX_PIXEL_RATIO, PAWN_COLOUR, STAR_UP, type ArenaId, type CameraView, type Framing } from './look.js';
-import { Post } from './post.js';
+import { CANVAS, Post } from './post.js';
+import { WarmUp } from './warm-up.js';
 import { stoneTiles } from './tiles.js';
 import { LABEL, LARGE_PAWN_SCALE, MINOR_PAWN_SCALE } from './stars.js';
 import { StarUps, drawnStar, newStarUpFrame, starUpInto, type PlayerUnits, type StarUp } from './starup.js';
@@ -227,7 +228,7 @@ const BENCH_TILE = 1.4;
 const noseMaterial = new THREE.MeshStandardMaterial({ color: 0xf5f5f5, flatShading: true });
 
 export class FightScene {
-  private readonly renderer = new THREE.WebGLRenderer({ antialias: true });
+  private readonly renderer = new THREE.WebGLRenderer(CANVAS);
   private readonly labels = new CSS2DRenderer();
   private readonly scene = new THREE.Scene();
   private readonly camera = new THREE.PerspectiveCamera(CAMERA_FOV, 1, 0.1, 100);
@@ -253,6 +254,7 @@ export class FightScene {
   /** What the fight's abilities, hits and statuses show (effects.ts), and what draws it (fx.ts). */
   private effects: Effects | null = null;
   private readonly fx = new FxView();
+  private readonly warmUp: WarmUp;
   /** How a hit leaves the unit being drawn, written afresh for each, and each unit's shell's ripple. */
   private readonly hit: HitState = { x: 0, z: 0, squash: 0, ripple: 0 };
   private readonly ripples: number[] = [];
@@ -313,7 +315,7 @@ export class FightScene {
   private starUpShown = false;
   /**
    * The material a star-up's shell is drawn in: gold, lit from within. Each shell has its own copy,
-   * which shares its shader, compiled as the scene starts (`compileEffects`) and with the models'.
+   * which shares its shader, compiled as the scene starts (`warmUp`) and with the models'.
    */
   private readonly shellMaterial = new THREE.MeshStandardMaterial({
     color: STAR_UP.colours[3],
@@ -464,7 +466,8 @@ export class FightScene {
     this.buildBenchNote();
     this.buildMarker();
     this.scene.add(this.fightLayer, this.benchLayer, ...this.highlight.objects);
-    this.compileEffects();
+    // The effects' shaders, and a pawn's star-up shell's; a model's is compiled with the model's (`compileShaders`).
+    this.warmUp = new WarmUp(this.renderer, this.post.target, [this.fx.group, pawnBody(1).shell(this.shellMaterial).object], this.camera, this.scene, () => this.redraws.change());
     this.resize();
     // Panels such as the shop bar change the container's size without resizing the window.
     new ResizeObserver(() => this.resize()).observe(container);
@@ -980,7 +983,9 @@ export class FightScene {
     position.y += this.shake.y;
     position.z += this.shake.z;
     this.arena.update(seconds, still, this.camera, this.renderer);
+    this.warmUp.begin();
     this.post.render(this.renderer, this.scene, this.camera, this.controls.target, this.arena.ambience?.heat ?? null);
+    this.warmUp.end();
     // The renderer has just brought every matrix up to date, so the labels needn't do it again.
     this.scene.matrixWorldAutoUpdate = false;
     this.labels.render(this.scene, this.camera);
@@ -991,18 +996,6 @@ export class FightScene {
     this.camera.updateMatrixWorld();
     for (const body of this.retired) body.dispose();
     this.retired.length = 0;
-  }
-
-  /**
-   * Compiles the effects' shaders as the scene starts, for the texture it is drawn into (post.ts),
-   * so the first effect of each kind compiles nothing (section 5, Effects, Cost).
-   */
-  private compileEffects(): void {
-    this.renderer.setRenderTarget(this.post.target);
-    this.renderer.compile(this.fx.group, this.camera, this.scene);
-    // A pawn's star-up shell; a model's is compiled with the model's shader (`compileShaders`).
-    this.renderer.compile(pawnBody(1).shell(this.shellMaterial).object, this.camera, this.scene);
-    this.renderer.setRenderTarget(null);
   }
 
   /** Shows a big moment's flash over the view, writing to the page only when it changes. */
