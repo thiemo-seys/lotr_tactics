@@ -104,7 +104,7 @@ packages/client/
     players.ts     the players list's rows
     meter.ts       the damage meter's figures for each unit, added up from a fight's events (section 8; no DOM)
     sound.ts       the play page's sound: which sound goes with what, each made from tones, which music track plays, and the settings (game-spec.md section 12, Sound; no DOM, no Web Audio)
-    outcome-music.ts the music that plays in place of the Victory and Defeat stings, and when (game-spec.md section 12, Sound; no DOM, no Web Audio)
+    outcome-music.ts the music that plays in place of the Victory and Defeat stings, when it plays rather than the sting, and when a track comes in after it or the call to arms (game-spec.md section 12, Sound; no DOM, no Web Audio)
     ability-sounds.ts  each unit's ability sound, the take chosen in art/sound-study/, in its cast, release and impact parts (no DOM, no Web Audio)
     ability-watch.ts   when each part of an ability sound plays in the fight on screen, and at what level (no DOM, no Web Audio)
     ability-levels.ts  how loud each unit's ability sound plays, written by art/sound-study/levels.mjs
