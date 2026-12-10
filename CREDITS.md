@@ -40,7 +40,7 @@ The image is built on the official `node:26-slim` image: Node.js (MIT, with the 
 
 ## Music
 
-The four tracks in `packages/client/public/music/` (`calm.mp3`, `fight-start.mp3`, `battle-clash.mp3`, `battle-gallop.mp3`) were composed for the game as scores in `packages/client/art/music/`, which are the project's own. `pnpm music` renders them with [FluidSynth](https://www.fluidsynth.org) (LGPL 2.1 or later) and encodes them with [FFmpeg](https://ffmpeg.org) (LGPL 2.1 or later); those are tools, and their licences don't reach what they render. The instruments' sounds are samples from this soundfont, so the rendered tracks contain parts of it:
+The six pieces in `packages/client/public/music/` (`calm.mp3`, `fight-start.mp3`, `victory.mp3`, `defeat.mp3`, `battle-clash.mp3`, `battle-gallop.mp3`) were composed for the game as scores in `packages/client/art/music/`, which are the project's own. `pnpm music` renders them with [FluidSynth](https://www.fluidsynth.org) (LGPL 2.1 or later) and encodes them with [FFmpeg](https://ffmpeg.org) (LGPL 2.1 or later); those are tools, and their licences don't reach what they render. The instruments' sounds are samples from this soundfont, so the rendered tracks contain parts of it:
 
 | Soundfont | Source | Copyright | Licence |
 |---|---|---|---|

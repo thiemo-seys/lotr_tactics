@@ -14,6 +14,10 @@ The page plays each one alone or over the battle music the way the game would: a
 
 The scored pieces and the AAA takes are evened to −16 LUFS, the music's loudness, and play at a little above the battle music's gain; the stings are rendered as the game plays them and play at the interface sounds' gain (`MIX` in `src/sound.ts`).
 
+## The pick
+
+Horn answer was picked on 10 December 2026, for both Victory and Defeat. Its scores moved to `../music/victory.py` and `../music/defeat.py`, which `stings.py` imports, and the game plays them in place of the stings while the music is on (`docs/game-spec.md` section 12, Sound). A Draw keeps its sting.
+
 ## The AAA takes
 
 ElevenLabs' music API needs a paid plan, so the takes come from its sound-effects API, 8 seconds each, with the prompts in `aaa.mjs`. What its free plan makes is for non-commercial use only, so they are for listening here, not for the game, and aren't kept in the repository. A piece in that style for the game would be generated on a paid plan, or scored.

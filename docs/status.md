@@ -101,7 +101,7 @@ The milestone in `server-spec.md` is built. Everything here but `server.ts` and 
 |---|---|---|---|
 | Interface sounds, made with Web Audio | built | `game-spec.md` 12, Sound | `sound.ts` (the tones, and which sound goes with what), `audio.ts` |
 | Ability sounds in the person's fight, in three parts, each at a level that evens out the takes | built | `game-spec.md` 12, Sound | `ability-sounds.ts`, `ability-watch.ts`, `ability-levels.ts`; takes chosen in `art/sound-study/`, levels measured by `art/sound-study/levels.mjs` |
-| Music: calm, the call to arms, Clash and Gallop, with crossfades | built | `game-spec.md` 12, Sound | `sound.ts` (which track), `audio.ts`; scores in `art/music/` (`calm.py`, `fight_start.py`, `battle_clash.py`, `battle_gallop.py`, sharing `score.py`), rendered into `public/music/` by `pnpm music` |
+| Music: calm, the call to arms, Clash and Gallop, with crossfades, and music for a won or lost fight in place of its sting | built | `game-spec.md` 12, Sound | `sound.ts` (which track), `outcome-music.ts`, `audio.ts`; scores in `art/music/` (`calm.py`, `fight_start.py`, `victory.py` and `defeat.py` sharing `outcome.py`, `battle_clash.py`, `battle_gallop.py`, all sharing `score.py`), the Victory and Defeat music picked in `art/music-study/`, rendered into `public/music/` by `pnpm music` |
 | Sound settings | built | `game-spec.md` 12, Sound | `ui/sound-panel.ts` |
 
 ## Art and models (`packages/client/art`, `public/models/`)
@@ -145,5 +145,4 @@ The five arenas after the ruins were chosen in `art/arena-study/`. Mordor comes 
 - **Smoothness on a real GPU:** full boards have only been checked with software WebGL (`animation-plan.md`, Later).
 - **Phone and tablet apps:** the game on Android and iPhone, as apps of their own (`design.md` 13).
 - **The rest of `animation-plan.md`, Later:** an `attack` cut short by a `cast` a tick or two after it, cross-fades that take a Large model out of its clip's room, reactions to hits, a second attack and channelled casts.
-- **Music as a fight is won or lost:** the stings in `sound.ts` play today; five candidates to replace them are in a study waiting for a pick (`art/music-study/`).
 - **`design.md` 12, Still to define:** PvE enemies' stats and loot tables, and whether Riders stay mounted; leap speed and chained interrupts are chosen for now, to look at again.

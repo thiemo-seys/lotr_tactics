@@ -151,6 +151,7 @@ What changes in the game for the people who play it: new content, changed rules 
 
 - **New** Gríma, Shagrat, the Olog-hai and the Mouth of Sauron have ability sounds of their own, in place of ones borrowed from other units.
 - **New** Glóin, Alatar, Bandobras, Arwen and Shelob have ability sounds of their own, in place of ones borrowed from other units.
+- **New** Winning or losing your fight plays music in place of the short sting: the call to arms answered in brass and choir for a Victory, broken off onto a tolling bell for a Defeat. The battle music fades out under it and comes back after. With the music off, the stings play as before; a Draw keeps its sting.
 
 ### Online play
 

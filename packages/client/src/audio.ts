@@ -1,12 +1,13 @@
 // Plays the play page's sound with Web Audio (docs/game-spec.md section 12, Sound): the interface's
 // sounds, made from the tones in sound.ts, the units' ability sounds in fights (ability-sounds.ts), and
-// the music: the tracks, crossfading between them, and the call to arms as a fight starts, leading
-// into the battle music. What plays when is worked out in sound.ts and ability-watch.ts; this only
+// the music: the tracks, crossfading between them, the call to arms as a fight starts, leading
+// into the battle music, and the music for a won or lost fight in place of its sting. What plays when is worked out in sound.ts and ability-watch.ts; this only
 // makes it heard.
 
 import musicFiles from 'virtual:music';
 import { ABILITY_FADE, type AbilityHearing } from './ability-watch.js';
 import { assetUrl } from './assets.js';
+import { OUTCOME_FADE, OUTCOME_LEVEL, OUTCOME_MUSIC, outcomeMusic } from './outcome-music.js';
 import {
   CROSSFADE,
   CUE_GAP,
@@ -51,6 +52,13 @@ interface CallToArms {
   readonly at: number;
 }
 
+/** A Victory's or Defeat's music, playing once, and when it ends in the context's time. */
+interface Outcome {
+  readonly source: AudioBufferSourceNode;
+  readonly gain: GainNode;
+  readonly end: number;
+}
+
 /** How many straight steps an equal-power fade is drawn with. */
 const FADE_STEPS = 16;
 
@@ -79,6 +87,7 @@ export class SoundSystem {
   private readonly files = new Map<MusicFile, Loaded>();
   private playing: Playing | null = null;
   private callToArms: CallToArms | null = null;
+  private outcome: Outcome | null = null;
   /** Where each track that resumes left off, in seconds into its file. */
   private readonly positions = new Map<MusicFile, number>();
   private wanted: Track | null = null;
@@ -132,7 +141,9 @@ export class SoundSystem {
   /** Plays one of the interface's sounds. */
   play(name: Cue): void {
     const context = this.context;
-    if (context === null || context.state !== 'running' || this.settings.muted || this.settings.effects === 0) return;
+    if (context === null || context.state !== 'running') return;
+    if (this.playOutcome(context, name)) return;
+    if (this.settings.muted || this.settings.effects === 0) return;
     const now = context.currentTime;
     const last = this.lastPlayed.get(name);
     if (last !== undefined && now - last < CUE_GAP) return;
@@ -203,9 +214,10 @@ export class SoundSystem {
     this.music.connect(this.duck).connect(this.master);
     this.noise = noiseBuffer(context);
     this.set(this.settings);
-    // Both tracks and the call to arms load now, so the first fight's music starts with it.
+    // Both tracks, the call to arms and the outcomes' music load now, so the first fight's music starts with it.
     for (const track of TRACKS) this.load(context, musicFile(track, this.settings));
     this.load(context, CALL_TO_ARMS);
+    for (const file of Object.values(OUTCOME_MUSIC)) this.load(context, file);
     this.follow();
   }
 
@@ -224,6 +236,7 @@ export class SoundSystem {
     }
     const now = context.currentTime;
     this.stopCallToArms(now);
+    this.stopOutcome(now);
     this.fadeOut(now, CALL_FADE);
     const source = context.createBufferSource();
     source.buffer = loaded.buffer;
@@ -236,6 +249,49 @@ export class SoundSystem {
       if (this.callToArms === call) this.callToArms = null;
     };
     this.callToArms = call;
+  }
+
+  /**
+   * A Victory's or Defeat's music in place of its sting: the battle music fades out under it, and comes
+   * back in once it ends. False, so the sting plays, when the sound has no music, the music is off or
+   * its file isn't there.
+   */
+  private playOutcome(context: AudioContext, name: Cue): boolean {
+    const file = outcomeMusic(name, this.settings);
+    const loaded = file === null ? undefined : this.files.get(file);
+    if (loaded?.state !== 'ready') return false;
+    const now = context.currentTime;
+    this.stopOutcome(now);
+    const source = context.createBufferSource();
+    source.buffer = loaded.buffer;
+    const gain = context.createGain();
+    gain.gain.value = OUTCOME_LEVEL / 100;
+    source.connect(gain).connect(this.music);
+    source.start(now);
+    // The track under it fades out and comes back as the music ends. A change of track meanwhile, as
+    // planning comes, replaces both fades with its own, and the new track waits for the music to end (follow).
+    const end = now + loaded.buffer.duration;
+    const track = this.playing;
+    if (track !== null) {
+      fade(track.gain.gain, track.gain.gain.value, 0, now, OUTCOME_FADE);
+      fade(track.gain.gain, 0, 1, end, CROSSFADE);
+    }
+    const outcome: Outcome = { source, gain, end };
+    source.onended = () => {
+      gain.disconnect();
+      if (this.outcome === outcome) this.outcome = null;
+    };
+    this.outcome = outcome;
+    return true;
+  }
+
+  /** Fades a Victory's or Defeat's music out, if it is playing: another takes its place, or a fight starts. */
+  private stopOutcome(now: number): void {
+    const outcome = this.outcome;
+    if (outcome === null) return;
+    this.outcome = null;
+    fade(outcome.gain.gain, outcome.gain.gain.value, 0, now, OUTCOME_FADE);
+    outcome.source.stop(now + OUTCOME_FADE + 0.05);
   }
 
   /** Fades the call to arms out, if it is playing: the fight was left before it ended. */
@@ -271,9 +327,10 @@ export class SoundSystem {
     const gain = context.createGain();
     gain.gain.setValueAtTime(0, now);
     // After the call to arms, the battle music comes in at full volume on its first beat, as the
-    // call's last chord lets go; otherwise it crosses with the track before it.
+    // call's last chord lets go; otherwise it crosses with the track before it, once a Victory's or
+    // Defeat's music playing has ended.
     const entry = this.callToArms === null ? null : this.callToArms.at + CALL_ENTRY;
-    const from = entry !== null && entry > now ? entry : now;
+    const from = entry !== null && entry > now ? entry : Math.max(now, this.outcome?.end ?? now);
     fade(gain.gain, 0, 1, from, from === entry ? DECLICK : CROSSFADE);
     const offset = resumes(file) ? (this.positions.get(file) ?? 0) % loaded.buffer.duration : 0;
     source.connect(gain).connect(this.music);
