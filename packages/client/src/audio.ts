@@ -262,6 +262,8 @@ export class SoundSystem {
     if (loaded?.state !== 'ready') return false;
     const now = context.currentTime;
     this.stopOutcome(now);
+    // A fight skipped during its call to arms: the call gives way to the music too.
+    this.stopCallToArms(now, OUTCOME_FADE);
     const source = context.createBufferSource();
     source.buffer = loaded.buffer;
     const gain = context.createGain();
@@ -294,13 +296,13 @@ export class SoundSystem {
     outcome.source.stop(now + OUTCOME_FADE + 0.05);
   }
 
-  /** Fades the call to arms out, if it is playing: the fight was left before it ended. */
-  private stopCallToArms(now: number): void {
+  /** Fades the call to arms out over `length` seconds, if it is playing: the fight was left before it ended. */
+  private stopCallToArms(now: number, length = CROSSFADE): void {
     const call = this.callToArms;
     if (call === null) return;
     this.callToArms = null;
-    fade(call.gain.gain, call.gain.gain.value, 0, now, CROSSFADE);
-    call.source.stop(now + CROSSFADE + 0.05);
+    fade(call.gain.gain, call.gain.gain.value, 0, now, length);
+    call.source.stop(now + length + 0.05);
   }
 
   /** Loads the wanted track's file if need be, and crossfades to it once it is ready. */
