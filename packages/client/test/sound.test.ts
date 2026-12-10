@@ -1,7 +1,9 @@
+import { existsSync } from 'node:fs';
 import type { Host } from '@lotr-tactics/server';
 import type { Action, OwnedUnit, PlayerView, Star } from '@lotr-tactics/sim';
 import { afterEach, describe, expect, it } from 'vitest';
 import { ServerGame } from './server-game.js';
+import { OUTCOME_MUSIC, outcomeMusic } from '../src/outcome-music.js';
 import { PlayFlow } from '../src/flow.js';
 import {
   CUES,
@@ -103,6 +105,22 @@ describe('the music', () => {
     expect(resumes('battle-clash')).toBe(false);
     expect(resumes('battle-gallop')).toBe(false);
     expect(resumes('fight-start')).toBe(false);
+  });
+
+  it('plays music in place of the Victory and Defeat stings while the music can be heard, and keeps the Draw sting', () => {
+    expect(OUTCOME_MUSIC).toEqual({ victory: 'victory', defeat: 'defeat' });
+    expect(outcomeMusic('victory', DEFAULT_SOUND)).toBe('victory');
+    expect(outcomeMusic('defeat', DEFAULT_SOUND)).toBe('defeat');
+    expect(outcomeMusic('draw', DEFAULT_SOUND)).toBeNull();
+    expect(outcomeMusic('champion', DEFAULT_SOUND)).toBeNull();
+    // With the music off or everything muted, the stings play: the music would go unheard.
+    expect(outcomeMusic('victory', { ...DEFAULT_SOUND, music: 0 })).toBeNull();
+    expect(outcomeMusic('defeat', { ...DEFAULT_SOUND, muted: true })).toBeNull();
+    // With only the effects off, the music still plays: it is music.
+    expect(outcomeMusic('victory', { ...DEFAULT_SOUND, effects: 0 })).toBe('victory');
+    // Every piece is in public/music, as the build lists it.
+    for (const file of Object.values(OUTCOME_MUSIC)) expect(existsSync(new URL(`../public/music/${file}.mp3`, import.meta.url)), file).toBe(true);
+    expect(resumes('victory')).toBe(false);
   });
 
   it('crosses tracks at an even loudness', () => {

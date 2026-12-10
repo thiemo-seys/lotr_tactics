@@ -6,10 +6,12 @@ The play page's music (`docs/game-spec.md` section 12, Sound) is kept in `packag
 |---|---|
 | `calm.mp3` | The menu, the lobby, Councils, planning and the end of a game |
 | `fight-start.mp3` | Once, as a fight starts: the call to arms, leading into the battle music |
+| `victory.mp3` | Once, as the person's fight is won, in place of the Victory sting, while the battle music fades out under it |
+| `defeat.mp3` | Once, as the person's fight is lost, in place of the Defeat sting, the same way |
 | `battle-clash.mp3` | Fights and their results, if the person picked Clash in the sound settings (the default) |
 | `battle-gallop.mp3` | Fights and their results, if the person picked Gallop |
 
-The page loops each track, so each should loop without a seam, and crossfades between them over 2.5 seconds along an equal-power curve. The call to arms plays once, as the calm music fades out under it over 0.8 seconds; the battle music comes in on its first beat 4 seconds after the call starts (`CALL_ENTRY` in `src/sound.ts`), so the call's score must keep its last chord ending there. The calm music picks up where it left off each time it comes back.
+The page loops each track, so each should loop without a seam, and crossfades between them over 2.5 seconds along an equal-power curve. The call to arms plays once, as the calm music fades out under it over 0.8 seconds; the battle music comes in on its first beat 4 seconds after the call starts (`CALL_ENTRY` in `src/sound.ts`), so the call's score must keep its last chord ending there. The calm music picks up where it left off each time it comes back. The Victory and Defeat music plays once as the person's fight ends, while the battle music fades out under it over 0.4 seconds and comes back over 2.5 seconds after it; if planning comes first, the calm music waits for it to end the same way (`OUTCOME_MUSIC` in `src/outcome-music.ts`); it was picked from five candidates in `../music-study/`.
 
 ## What a track needs
 
@@ -36,6 +38,8 @@ To change a piece, edit its phrases and chords and run `pnpm music`, which rende
 | 25–32 | The tune on the flute and the oboe an octave apart, turning on A major back to the top |
 
 **The call to arms** (`fight_start.py`, written to `fight-start.mp3`): the horns and trombones climb the D minor chord over a snare and timpani roll, then the brass swing to B flat and hold A major, the dominant, which the battle music's first chord, D minor with a crash, answers. Two bars at 120 BPM, 4 seconds, then 2.5 seconds of the last chord ringing out.
+
+**The Victory and Defeat music** (`victory.py` and `defeat.py`, sharing the orchestra and the call's climb in `outcome.py`, written to `victory.mp3` and `defeat.mp3`): the call to arms answered. For a Victory, the horns climb the call's dotted figure in D major over a rising roll, the trumpets climb over G and A, and a full D major chord lands with a crash, the choir and the glockenspiel running up: three bars at 126 BPM, about 5.7 seconds, then 2.5 seconds ringing out. For a Defeat, the horns start the climb in D minor, low and slow, break off at its third and sink back to D; the trombones go to B flat and A and settle on D minor, with a tubular bell tolling and the timpani rolling away: two bars at 72 BPM, about 6.7 seconds, then 3 seconds ringing out. Both are in D, like the battle music they replace.
 
 **Clash** (`battle_clash.py`): a battle loop in the manner of the old handheld monster-battle games, with short four-bar phrases, a hook that keeps coming back and a driving bass, played by Middle-earth instruments: 40 bars at 152 BPM in D minor, about 63 seconds.
 

@@ -50,8 +50,8 @@ export const BATTLE_MUSIC: readonly { readonly id: BattleMusic; readonly name: s
   { id: 'gallop', name: 'Gallop' },
 ];
 
-/** A music file in `public/music`, without `.mp3`: the tracks, and the call to arms as a fight starts. */
-export type MusicFile = 'calm' | `battle-${BattleMusic}` | 'fight-start';
+/** A music file in `public/music`, without `.mp3`: the tracks, the call to arms, and a won or lost fight's music (outcome-music.ts). */
+export type MusicFile = 'calm' | `battle-${BattleMusic}` | 'fight-start' | 'victory' | 'defeat';
 
 /** The file that plays for a track: the battle music the settings choose, for battle. */
 export function musicFile(track: Track, settings: SoundSettings): MusicFile {
