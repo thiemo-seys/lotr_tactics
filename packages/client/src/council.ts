@@ -33,6 +33,14 @@ export function initials(name: string): string {
   return letters.join('').toUpperCase();
 }
 
+/**
+ * What the Council shows, for putting it away to see the board (see-board.ts): its round, and whether
+ * it is the person's turn, so a new Council, or the person's turn starting or ending, brings it back.
+ */
+export function councilKey(stage: number, round: number, yourTurn: boolean): string {
+  return `${stage}-${round}${yourTurn ? ' your turn' : ''}`;
+}
+
 /** The Council's groups in pick order, each seat in the order the game gives it, with its name from `name`. */
 export function councilOrder(council: CouncilState, you: number, name: (seat: number) => string): OrderGroup[] {
   return council.groups.map((group, i) => ({

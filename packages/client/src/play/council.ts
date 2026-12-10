@@ -5,7 +5,7 @@
 // turn starts or ends, or the Council is over.
 
 import { ITEMS, UNITS, type CouncilOptionView } from '@lotr-tactics/sim';
-import { FreshPicks, councilOrder, type OrderGroup, type OrderSeat } from '../council.js';
+import { FreshPicks, councilKey, councilOrder, type OrderGroup, type OrderSeat } from '../council.js';
 import type { PlayFlow } from '../flow.js';
 import { TRAIT_ICONS } from '../icons.js';
 import { portraitUrl } from '../portraits.js';
@@ -28,7 +28,7 @@ export function setUpCouncil(): void {
 /** Each frame: the Council's panel while it is up, or the button that brings it back while it is put away. */
 export function showCouncil(flow: PlayFlow, up: boolean): void {
   const s = flow.state;
-  const away = councilSeeBoard.update(up && s !== null && s.council !== null ? `${s.stage}-${s.round} ${yourPicks(flow).includes(true)}` : null);
+  const away = councilSeeBoard.update(up && s !== null && s.council !== null ? councilKey(s.stage, s.round, yourPicks(flow).includes(true)) : null);
   show(element('council'), up && !away);
   show(element('show-council'), away);
 }

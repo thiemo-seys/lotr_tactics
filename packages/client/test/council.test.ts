@@ -1,6 +1,7 @@
 import type { CouncilState } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
-import { FreshPicks, councilOrder, initials } from '../src/council.js';
+import { FreshPicks, councilKey, councilOrder, initials } from '../src/council.js';
+import { SeeBoard } from '../src/see-board.js';
 
 const option = (pickedBy: number | null) => ({ unitId: 'sam' as const, item: 'bow' as const, ring: false, pickedBy });
 
@@ -35,5 +36,25 @@ describe('the Council pick order', () => {
     expect([...fresh.update('2-4', council(1, [5, 7, 2, null]))]).toEqual([]);
     // A new Council starts afresh.
     expect([...fresh.update('3-4', council(0, [4, null, null, null]))]).toEqual([]);
+  });
+});
+
+describe('putting the Council away', () => {
+  it('names a Council by its round and whether it is the person’s turn', () => {
+    expect(councilKey(2, 4, false)).toBe(councilKey(2, 4, false));
+    expect(councilKey(2, 4, true)).not.toBe(councilKey(2, 4, false));
+    expect(councilKey(3, 4, false)).not.toBe(councilKey(2, 4, false));
+    expect(councilKey(2, 4, true)).not.toBe(councilKey(3, 4, true));
+  });
+
+  it('brings the Council back as the person’s turn starts, and again as it ends', () => {
+    const see = new SeeBoard();
+    see.update(councilKey(2, 4, false));
+    see.toggle();
+    expect(see.update(councilKey(2, 4, false))).toBe(true);
+    expect(see.update(councilKey(2, 4, true))).toBe(false);
+    see.toggle();
+    expect(see.update(councilKey(2, 4, true))).toBe(true);
+    expect(see.update(councilKey(2, 4, false))).toBe(false);
   });
 });

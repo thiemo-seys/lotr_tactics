@@ -38,4 +38,14 @@ describe('See the board', () => {
     expect(see.toggle()).toBe(false);
     expect(see.update('offer A')).toBe(true);
   });
+
+  it('forgets it was put away once reset, as when a game ends', () => {
+    const see = new SeeBoard();
+    see.update('2-4');
+    see.toggle();
+    see.reset();
+    // Nothing is up after a reset, and the next game's Council at the same round opens shown.
+    expect(see.toggle()).toBe(false);
+    expect(see.update('2-4')).toBe(false);
+  });
 });
