@@ -56,7 +56,7 @@ import { UnitLabel } from './ui/labels.js';
 import { labelMarksInto, noMarks } from './label-marks.js';
 import { isLarge, modelStar } from './units.js';
 import { sync, type EffectView } from './view-sync.js';
-import { TraitHighlight } from './trait-highlight.js';
+import { Sigils } from './sigils.js';
 
 /** How far a board hex's corners are from its centre. */
 const HEX_TILE_RADIUS = HEX_RADIUS;
@@ -345,8 +345,8 @@ export class FightScene {
   private shadersReady = 0;
   /** The arena the board stands in, with its lights, grade and ambience, which the page lets move or holds still (ui/ambience-choice.ts). */
   readonly arena: ArenaStage;
-  /** The play page's trait highlight, which the page shows and sets the look of (trait-highlight.ts). */
-  readonly highlight = new TraitHighlight((share) => this.arena.dim(share), () => this.redraws.change());
+  /** The play page's trait highlight, as sigils under the units, which the page shows (sigils.ts). */
+  readonly highlight = new Sigils(() => this.redraws.change());
   /** When pawns swap for their models: once their shader is ready, a few a frame. */
   private readonly swaps = new ModelSwaps();
   /**
@@ -465,7 +465,7 @@ export class FightScene {
     this.buildBench();
     this.buildBenchNote();
     this.buildMarker();
-    this.scene.add(this.fightLayer, this.benchLayer, ...this.highlight.objects);
+    this.scene.add(this.fightLayer, this.benchLayer, this.highlight.group);
     // The effects' shaders, and a pawn's star-up shell's; a model's is compiled with the model's (`compileShaders`).
     this.warmUp = new WarmUp(this.renderer, this.post.target, [this.fx.group, pawnBody(1).shell(this.shellMaterial).object], this.camera, this.scene, () => this.redraws.change());
     this.resize();
@@ -955,7 +955,7 @@ export class FightScene {
     // The planning board and bench, or the bench during a fight, with their star-ups.
     this.updateStarUps(seconds);
     this.updatePlanning(seconds);
-    this.highlight.update(this.planning, this.units, seconds, still);
+    this.highlight.update(this.planning.values(), this.units, seconds, still);
     const starUps = this.starUpList;
     this.starUpShown = starUps.length > 0;
     const file = fight ? [] : this.filePoints;
