@@ -8,7 +8,10 @@ import { Burst, Glow, Ring, Scorch, additive, canvasTexture, easeIn, easeOut, gl
 import { NUMBER_COLOURS, type Actor } from '../stage.js';
 import { EFFECTS } from '../../../src/look.js';
 import { ABILITY_LOOKS } from '../../../src/unit-looks.js';
-import { Grip, STRIKE, Swing, Trail, bigMoment, cellsWithin, faceOver, reachOf, reached, shockwave, telegraph } from './cast-parts.js';
+import { Grip, HEX_EDGE, SIDE as SIDE_COLOUR, STRIKE, Swing, Trail, bigMoment, cellsWithin, faceOver, reachOf, reached, shockwave, telegraph } from './cast-parts.js';
+
+const HEX_FILL = new THREE.CircleGeometry(0.84, 6, Math.PI / 2);
+const HEX_RIM = new THREE.RingGeometry(0.66, 0.72, 6, 1, Math.PI / 2);
 
 type K = 'gimli' | 'shagrat' | 'gorbag' | 'grishnakh';
 
@@ -63,6 +66,90 @@ function starGeometry(points: number, inner: number): THREE.ShapeGeometry {
 /** A glowing trail's material: added light, with the trail's own fade in its vertex colours. */
 function trailMaterial(colour: number): THREE.MeshBasicMaterial {
   return new THREE.MeshBasicMaterial({ color: colour, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+}
+
+/**
+ * Cataclysm's telegraph: today's lit hexes, edged in the caster's side's colour so a glance still
+ * says whose it is, but heating through the wind-up, embers stirring in them and pulsing faster
+ * towards the release; then each flashes white-hot as the blow lands and cools to glowing cracks.
+ */
+function moltenHexes(ctx: Parameters<typeof telegraph>[0], points: readonly THREE.Vector3[], side: 'A' | 'B', start: number, land: number): void {
+  const fill = new THREE.ShaderMaterial({
+    uniforms: { time: { value: 0 }, heat: { value: 0 }, flash: { value: 0 }, cool: { value: 0 } },
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    vertexShader: /* glsl */ `
+      varying vec2 vLocal; varying vec3 vWorld;
+      void main() {
+        vLocal = position.xy;
+        vec4 w = modelMatrix * vec4(position, 1.0);
+        vWorld = w.xyz;
+        gl_Position = projectionMatrix * viewMatrix * w;
+      }`,
+    fragmentShader: /* glsl */ `
+      uniform float time; uniform float heat; uniform float flash; uniform float cool;
+      varying vec2 vLocal; varying vec3 vWorld;
+      ${NOISE_GLSL}
+      void main() {
+        // How far out towards the hex's edge, 0 at its middle and 1 at its rim.
+        vec2 a = abs(vLocal);
+        float hexR = max(a.x * 0.866 + a.y * 0.5, a.y) / 0.84;
+        vec3 q = vec3(vWorld.xz * 2.2, 0.0);
+        float n = fbm3(q + vec3(0.0, 0.0, time * 0.8));
+        // Cracks: thin bands where the noise crosses its middle.
+        float crack = smoothstep(0.06, 0.0, abs(fbm3(q * 1.7 + 3.1) - 0.5));
+        // Wind-up: heat creeping in from the rim, embers stirring, a pulse quickening.
+        float pulse = 0.5 + 0.5 * sin(heat * heat * 26.0);
+        float creep = smoothstep(1.05 - heat, 1.25 - heat, hexR);
+        float wind = (0.10 + 0.30 * heat + 0.08 * pulse) * (0.45 + 0.9 * n) * (0.35 + 0.65 * creep) + crack * heat * 0.35;
+        // The blow: white-hot, then cooling to embers in the cracks.
+        float hot = flash * (0.9 + 0.4 * n);
+        float ember = cool * (crack * 1.4 + 0.12 * n);
+        vec3 c = vec3(1.0, 0.42, 0.08) * wind + vec3(1.0, 0.92, 0.75) * hot + mix(vec3(1.0, 0.3, 0.05), vec3(1.0, 0.75, 0.4), cool) * ember;
+        float k = smoothstep(1.0, 0.92, hexR);
+        gl_FragColor = vec4(c * k, 1.0);
+      }`,
+  });
+  const edge = new THREE.MeshBasicMaterial({ color: SIDE_COLOUR[side], transparent: true, depthWrite: false });
+  const rim = new THREE.MeshBasicMaterial({ color: 0xffb060, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+  const group = new THREE.Group();
+  for (const p of points) {
+    for (const [g, m, y] of [
+      [HEX_FILL, fill, 0.03],
+      [HEX_EDGE, edge, 0.032],
+      [HEX_RIM, rim, 0.034],
+    ] as const) {
+      const mesh = new THREE.Mesh(g, m);
+      mesh.rotation.x = -Math.PI / 2;
+      mesh.position.set(p.x, y, p.z);
+      mesh.renderOrder = 1;
+      group.add(mesh);
+    }
+  }
+  ctx.root.add(group);
+  const cools = 1.1;
+  ctx.each((t) => {
+    group.visible = t >= start && t < land + cools;
+    if (!group.visible) return;
+    const u = fill.uniforms;
+    u.time!.value = t;
+    if (t < land) {
+      const x = (t - start) / (land - start);
+      u.heat!.value = x;
+      u.flash!.value = 0;
+      u.cool!.value = 0;
+      edge.opacity = 0.35 + 0.5 * x;
+      rim.opacity = 0.15 + 0.5 * x * x;
+    } else {
+      const x = (t - land) / cools;
+      u.heat!.value = 0;
+      u.flash!.value = 1 - easeOut(x * 3.5);
+      u.cool!.value = (1 - easeIn(x)) * smooth(x * 5);
+      edge.opacity = 0.9 * (1 - easeOut(x * 2));
+      rim.opacity = 0.9 * (1 - easeOut(x));
+    }
+  });
 }
 
 export default decision<Beats, K>({
@@ -396,10 +483,13 @@ export default decision<Beats, K>({
       name: 'Cataclysm',
       aaa: true,
       blurb:
-        'AAA: the axe draws in light and lifts grit off the ground as it winds up, then the blow lands with a long hit-stop, a shake and a flash: a trail of living fire along the swing, a burning shockwave across the ground with dust and flying rock, light on every unit, the Orcs thrown back, and cracks left glowing as they cool.',
+        'AAA: the hexes it will hit heat up as the axe draws in light and grit lifts off the ground, then the blow lands with a long hit-stop, a shake and a flash: a trail of living fire along the swing, a burning shockwave across the ground with dust and flying rock, the hexes flashing white-hot, light on every unit, the Orcs thrown back, and cracks left glowing in the hexes as they cool.',
       build(ctx, c, b) {
         const light = ctx.light(0);
         const head = new THREE.Vector3();
+        // Its hexes, as the game marks them, burning.
+        const cells = cellsWithin(3, 3, 1).filter((cell) => !(cell.col === 3 && cell.row === 3));
+        moltenHexes(ctx, cells.map((cell) => cell.p), 'A', b.cast, b.release);
         // Wind-up: light gathering on the axe, grit lifting round Gimli, the ground darkening under him.
         ctx.add(new Glow(ctx.root, () => b.head(head), (t) => (t >= b.cast && t < b.release ? 0.3 + 0.9 * easeIn((t - b.cast) / 0.4) : 0), 0.9, HOT));
         for (let i = 0; i < 14; i++) {
