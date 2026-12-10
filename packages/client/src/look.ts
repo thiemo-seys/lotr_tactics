@@ -60,31 +60,11 @@ export const PAWN_COLOUR = 0x8a8378;
 export const TEAM_COLOURS = { A: 0x4a90d9, B: 0xd9534f } as const;
 
 /**
- * The trait highlight's spotlight (docs/game-spec.md section 12, The trait highlight): the arena's lights
- * drop to `dim` of their strength while the units with the trait keep theirs. Under each of those, a
- * `pool` of light on the ground: a disc `radius` wide in `colour`, at `strength`, full out to
- * 1 - 1/`edge` of its radius and fading to nothing at its rim, `lift` above the ground.
- */
-export const SPOTLIGHT = {
-  dim: 0.3,
-  pool: { radius: 0.85, colour: 0xffe7bf, strength: 0.45, edge: 1.6, lift: 0.02 },
-} as const;
-
-/**
- * The trait highlight's sigils (docs/game-spec.md section 12, The trait highlight): under each unit
+ * The trait highlight (docs/game-spec.md section 12, The trait highlight): under each unit
  * with the trait, a ring in its colour, `size` across and `lift` above the ground, with its icon in
  * `icons` medallions round it, drawn into a texture `pixels` square, turning `turn` radians a second.
  */
 export const SIGILS = { size: 1.7, lift: 0.03, icons: 6, pixels: 512, turn: 0.25 } as const;
-
-/** How a hovered trait shows its units, as the play page's menu sets it: in a spotlight, on sigils, or not at all. */
-export const HIGHLIGHTS = ['spotlight', 'sigils', 'off'] as const;
-export type HighlightStyle = (typeof HIGHLIGHTS)[number];
-
-/** A saved highlight style, or the spotlight for anything else, as before the person chooses. */
-export function highlightOf(saved: string | null | undefined): HighlightStyle {
-  return (HIGHLIGHTS as readonly (string | null | undefined)[]).includes(saved) ? (saved as HighlightStyle) : 'spotlight';
-}
 
 /**
  * Each half of the board in two shades of stone, alternating by column: the near side's half as A,

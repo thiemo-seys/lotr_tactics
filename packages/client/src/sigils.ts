@@ -1,14 +1,35 @@
-// The play page's trait highlight as sigils (docs/game-spec.md section 12, The trait highlight):
+// The play page's trait highlight in the scene (docs/game-spec.md section 12, The trait highlight):
 // while a trait's line is hovered, a sigil turns on the ground under each unit that counts towards
 // it, a ring in the trait's colour with its icon in medallions round it. Nothing else on the board
 // changes. Each trait's sigil is drawn once into a texture, the first time it is needed.
 
 import * as THREE from 'three';
-import type { TraitId } from '@lotr-tactics/sim';
+import type { ItemId, Team, TraitId } from '@lotr-tactics/sim';
 import { iconSvg, TRAIT_ICONS } from './icons.js';
 import { SIGILS } from './look.js';
-import type { SpotUnit, SpotView, TraitLit } from './spotlight.js';
 import { TRAIT_COLOURS } from './traits.js';
+
+/** A unit, as the sigils ask whether it counts towards the trait. */
+export interface SigilUnit {
+  readonly unitId: string;
+  readonly items: readonly ItemId[];
+}
+
+/** The trait hovered, and which units count towards it (play/trait-highlight.ts). */
+export interface TraitLit {
+  readonly trait: TraitId;
+  readonly match: (unit: SigilUnit) => boolean;
+}
+
+/** What the sigils need of a unit's view in the scene. */
+export interface SigilView {
+  /** Placed where the unit stands. */
+  readonly group: THREE.Object3D;
+  readonly unitId: string;
+  /** The near side, A, is the person's in a fight. */
+  readonly look: Team;
+  readonly overlay: { readonly items: readonly ItemId[] };
+}
 
 /** A trait's sigil as a texture; `drawn` is called if it is finished later, as its icon loads. */
 export type SigilTexture = (trait: TraitId, drawn: () => void) => THREE.Texture;
@@ -23,7 +44,7 @@ export class Sigils {
   private readonly material = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false });
   private readonly at = new THREE.Vector3();
   /** The unit asked about, kept so a frame allocates nothing. */
-  private readonly unit: { unitId: string; items: SpotUnit['items'] } = { unitId: '', items: [] };
+  private readonly unit: { unitId: string; items: SigilUnit['items'] } = { unitId: '', items: [] };
   private shown = 0;
 
   /** `changed` asks the scene for a frame, as a sigil's texture is finished; `texture` draws one. */
@@ -32,15 +53,15 @@ export class Sigils {
     private readonly texture: SigilTexture = sigilTexture,
   ) {}
 
-  /** Puts sigils under the units of the trait `lit`, or none; whether that changes what is drawn. */
-  set(lit: TraitLit | null): boolean {
-    if (lit === this.lit) return false;
+  /** Puts sigils under the units of the trait `lit`, or none, asking for a frame if that changes them. */
+  show(lit: TraitLit | null): void {
+    if (lit === this.lit) return;
     this.lit = lit;
     if (lit !== null) {
       this.material.map = this.textureOf(lit.trait);
       this.material.needsUpdate = true;
     }
-    return true;
+    this.changed();
   }
 
   /**
@@ -48,7 +69,7 @@ export class Sigils {
    * screen in `planning` that counts, and the near side's in `fight`; the far side's never. They turn
    * at `seconds`, unless `still`, as reduced motion asks.
    */
-  update(planning: Iterable<SpotView>, fight: readonly SpotView[], seconds: number, still: boolean): void {
+  update(planning: Iterable<SigilView>, fight: readonly SigilView[], seconds: number, still: boolean): void {
     if (this.lit === null && this.shown === 0) return;
     this.shown = 0;
     const turn = still ? 0 : (seconds * SIGILS.turn) % (2 * Math.PI);
@@ -59,7 +80,7 @@ export class Sigils {
     for (let i = 0; i < this.discs.length; i++) this.discs[i]!.visible = i < this.shown;
   }
 
-  private place(view: SpotView, match: NonNullable<TraitLit['match']>, turn: number): void {
+  private place(view: SigilView, match: TraitLit['match'], turn: number): void {
     this.unit.unitId = view.unitId;
     this.unit.items = view.overlay.items;
     if (!match(this.unit)) return;

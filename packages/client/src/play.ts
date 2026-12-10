@@ -94,8 +94,8 @@ arenaMenu(element('hud-menu-list'), scene);
 setTipKeepClear((_, out) => scene.fileBoxInto(out));
 // A star-up's bell, as its 2★ model swaps in or its 3★ shell cracks off (viewer-spec section 4, Star-up).
 scene.onStarUpBell = (star) => cue(star === 3 ? 'star3' : 'star2');
-// Hovering a trait's line highlights its units, in the look chosen in the menu (game-spec section 12, The trait highlight).
-traitHighlight(traitsPanel, element('shop'), element('hud-menu-list'), scene.highlight);
+// Hovering a trait's line highlights its units with sigils (game-spec section 12, The trait highlight).
+traitHighlight(traitsPanel, element('shop'), scene.highlight);
 const frameCap = frameCapButton(element('frame-cap'));
 // Everything a game draws loads from the moment the page opens, behind the menu: the scene's models
 // and arena, the shop's portraits and the item chips' art. A game waits behind the loading screen
