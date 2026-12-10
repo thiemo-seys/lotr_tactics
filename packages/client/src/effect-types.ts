@@ -213,8 +213,6 @@ export interface Hit extends Timed {
   readonly source: number;
   /** The health it took. */
   readonly lost: number;
-  /** What a shield absorbed, which ripples the shell. */
-  readonly absorbed: number;
   /** Whether it pushes its target: not when a knockback moves it on the same tick (section 5, Knockback), nor a poison's tick. */
   push: boolean;
   /** Whether something struck it, which squashes it: not a poison's tick (section 5, Poison and Wounded). */
@@ -226,16 +224,6 @@ export interface StatusRing extends Timed {
   readonly unit: number;
   readonly kind: 'buff' | 'slow' | 'reduce';
   readonly colour: number;
-}
-
-/**
- * The shell round a shielded unit, from its first shield until the last expires; the scene shows it
- * only while the unit has a shield, so one used up is gone. A new shield while it lasts pops it again.
- */
-export interface Shell extends Timed {
-  readonly unit: number;
-  /** The last tick a shield came, which it pops from. */
-  pop: number;
 }
 
 /** A big moment's camera shake, by up to `amplitude`. */
@@ -261,8 +249,6 @@ export interface HitState {
   z: number;
   /** How far it squashes, from 0 to 1 of the look's squash. */
   squash: number;
-  /** How far its shell ripples, from 0 to 1. */
-  ripple: number;
 }
 
 /** How bright a telegraphed hex is (`markInto`): its fill and its edge, from 0 to 1. */

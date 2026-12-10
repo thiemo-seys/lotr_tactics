@@ -28,9 +28,10 @@ import {
 import type { Point } from './layout.js';
 import { EFFECTS, GIFT_FX, STAR_UP } from './look.js';
 import type { MutablePoint, Playback } from './playback.js';
-import { FORWARD, Layer, UP, arrowGeometry, faceted, fading, flatOn, glowTexture, light, live, paint, shade, shellEdgeGeometry, starGeometry, through, withBoardFade } from './fx-parts.js';
+import { FORWARD, Layer, UP, arrowGeometry, faceted, fading, flatOn, glowTexture, light, live, paint, shade, starGeometry, through, withBoardFade } from './fx-parts.js';
 import { GraceView } from './fx-graces.js';
 import { PoisonView } from './fx-poisons.js';
+import { ShieldView } from './fx-shields.js';
 import { TetherView } from './fx-tethers.js';
 import type { FxUnits, StarUpPieces } from './fx-types.js';
 import { shardShare } from './starup.js';
@@ -54,7 +55,6 @@ const CAPACITY = {
   darts: 48,
   stones: 40,
   stars: 72,
-  shells: 24,
   shards: 480,
   dust: 160,
   ribbons: 64,
@@ -97,8 +97,6 @@ export class FxView {
   private readonly darts: Layer;
   private readonly stones: Layer;
   private readonly stars: Layer;
-  private readonly shellFills: Layer;
-  private readonly shellEdges: Layer;
   private readonly shards: Layer;
   private readonly dust: Layer;
   private readonly ribbons: Layer;
@@ -125,6 +123,8 @@ export class FxView {
   private readonly graces: GraceView;
   /** Roster slice D's poison (fx-poisons.ts). */
   private readonly poisons: PoisonView;
+  /** Shields' aegis of light (fx-shields.ts). */
+  private readonly shields: ShieldView;
   private readonly layers: Layer[];
 
   // Scratch, so a frame allocates nothing.
@@ -187,8 +187,6 @@ export class FxView {
     this.darts = new Layer(new THREE.OctahedronGeometry(1, 0), new THREE.MeshBasicMaterial(), CAPACITY.darts);
     this.stones = new Layer(new THREE.DodecahedronGeometry(1, 0), faceted(), CAPACITY.stones);
     this.stars = new Layer(starGeometry(), faceted({ color: EFFECTS.stun.colour, emissive: EFFECTS.stun.colour, emissiveIntensity: 0.9 }), CAPACITY.stars);
-    this.shellFills = new Layer(new THREE.IcosahedronGeometry(1, 1), light({ side: THREE.DoubleSide }), CAPACITY.shells, 6);
-    this.shellEdges = new Layer(shellEdgeGeometry(), light(), CAPACITY.shells, 6);
     this.shards = new Layer(new THREE.TetrahedronGeometry(1, 0), faceted(), CAPACITY.shards);
     this.dust = new Layer(new THREE.IcosahedronGeometry(1, 0), faceted({ transparent: true, opacity: 0.35, depthWrite: false }), CAPACITY.dust, 2);
     this.ribbons = new Layer(flatOn(new THREE.PlaneGeometry(1, 1)), light({ side: THREE.DoubleSide }), CAPACITY.ribbons, 3);
@@ -214,11 +212,12 @@ export class FxView {
     this.tethers = new TetherView(shared, this.billboard);
     this.graces = new GraceView(shared, this.billboard);
     this.poisons = new PoisonView(shared, this.billboard);
+    this.shields = new ShieldView(shared, this.billboard);
     this.layers = [
       this.glows, this.sparks, this.marks, this.edges, this.rings, this.scorches, this.lines, this.sideLines, this.streakEdges, this.streaks,
-      this.arrows, this.orbs, this.darts, this.stones, this.stars, this.shellFills, this.shellEdges, this.shards, this.dust, this.ribbons,
+      this.arrows, this.orbs, this.darts, this.stones, this.stars, this.shards, this.dust, this.ribbons,
       this.hexRings, this.sweeps, this.giftRingEdges, this.giftRings, this.giftShards, this.columns, this.hornRings, this.hornWalls, this.seals,
-      ...this.tethers.layers, ...this.graces.layers, ...this.poisons.layers,
+      ...this.tethers.layers, ...this.graces.layers, ...this.poisons.layers, ...this.shields.layers,
     ];
     for (const layer of this.layers) this.group.add(layer.mesh);
   }
@@ -276,6 +275,7 @@ export class FxView {
     this.tethers.draw(fx.tethers, playback, units, time);
     this.graces.draw(fx.graces, playback, units, time);
     this.poisons.draw(fx.poisons, playback, units, time);
+    this.shields.draw(fx, playback, units, time);
   }
 
   /**
@@ -868,7 +868,7 @@ export class FxView {
 
   private drawStatuses(fx: Effects, playback: Playback, units: FxUnits, time: number): void {
     // Stars circling a stunned unit's head.
-    const { stun, shield } = EFFECTS;
+    const { stun } = EFFECTS;
     for (let unit = 0; unit < units.count(); unit++) {
       if (!fx.stunInto(this.stun, unit, time)) continue;
       const { age, left } = this.stun;
@@ -972,24 +972,6 @@ export class FxView {
       this.p3.copy(this.p2);
       this.streak(this.p, this.p3, slash.colour, (execute.width / EFFECTS.streak.width) * fade);
       this.glow(this.p3, 0.7 * fade, slash.colour, 1.2 * fade);
-    }
-    // A shell round a shielded unit, while it has a shield.
-    for (let n = 0; n < fx.shells.length; n++) {
-      const s = fx.shells[n]!;
-      if (!live(s, time) || !units.shielded(s.unit)) continue;
-      const g = fx.grow(s, shield.grow, time);
-      if (g <= 0.001) continue;
-      const pop = fx.shellPop(s, time);
-      const ripple = units.ripple(s.unit);
-      const { x, z } = playback.positionInto(this.at, s.unit, time);
-      const radius = Math.min(shield.maxRadius, units.chest(s.unit) * shield.size + shield.pad);
-      const scale = radius * (0.6 + 0.4 * g) * (1 + shield.pop * pop) * (1 + 0.06 * ripple);
-      this.p.set(x, radius * 0.8 + this.lift(fx, s.unit, time), z);
-      this.e.set(0, (time / T) * 0.6, 0);
-      this.q.setFromEuler(this.e);
-      this.matrix.compose(this.p, this.q, this.s.setScalar(scale));
-      this.shellFills.put(this.matrix, this.colour.setHex(shield.colour).multiplyScalar(shield.fill * g * (1 + 1.5 * ripple)));
-      this.shellEdges.put(this.matrix, this.colour.setHex(shield.colour).multiplyScalar(shield.edges * g * (1 + ripple)));
     }
   }
 

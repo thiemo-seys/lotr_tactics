@@ -320,12 +320,6 @@ export const EFFECTS = {
   file: { colour: 0xd8e4ff, fill: 0.16, edge: 0.55 },
   /** Thin rings under slowed and reduced units, icy blue and dark red. */
   rings: { slow: 0x9fd8ff, reduce: 0x8a1f1a, grow: 0.15 },
-  /**
-   * The shell round a shielded unit: it pops in, and ripples when it absorbs damage. Faint, so the
-   * unit and its swing read through it: the faceted edges carry the look. Its radius is `size` times
-   * the unit's chest height, plus `pad`, at most `maxRadius`.
-   */
-  shield: { colour: 0x9fd8ff, fill: 0.035, edges: 0.4, size: 0.85, pad: 0.05, maxRadius: 0.82, pop: 0.35, popSeconds: 0.35, grow: 0.22, ripple: 0.25 },
   /** A dying unit breaks into shards in its livery colour, which fall and fade. */
   shards: { count: 16, seconds: 0.7, size: [0.06, 0.14], speed: [1.5, 3.5], gravity: 10 },
   /** Dust thrown up behind a charge, a puff every `every` seconds of it. */

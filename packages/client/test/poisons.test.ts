@@ -148,7 +148,7 @@ describe('a poison’s damage', () => {
     expect(fx.hits.filter((h) => h.target === 10 && h.start === 305)).toEqual([expect.objectContaining({ lost: 160, push: false, blow: false })]);
     // Its chunk, on top of what an earlier blow's still shows.
     expect(fx.drain(10, 305)).toBeGreaterThanOrEqual(160);
-    const state: HitState = { x: 0, z: 0, squash: 0, ripple: 0 };
+    const state: HitState = { x: 0, z: 0, squash: 0 };
     fx.hitInto(state, 10, 306);
     expect(state.squash).toBe(0);
     expect(fx.bursts.filter((b) => b.unit === 10 && b.start === 305)).toEqual([]);

@@ -7,6 +7,7 @@ import { DROP_TICKS, Effects, HIT_STOP_TICKS, TEAM_HALVES, abilityLook, fizzleCo
 import { BOARD_EXTENT, hexToWorld } from '../src/layout.js';
 import { ABILITY_LOOKS, EFFECTS, GIFT_FX, SHOT_LOOKS } from '../src/look.js';
 import { Playback } from '../src/playback.js';
+import { SHIELD_LOOKS } from '../src/shield-looks.js';
 
 const T = TICKS_PER_SECOND;
 
@@ -65,7 +66,7 @@ function withDeath(unit: number, tick: number): (fight: Combat) => Combat {
 
 const mark = (): MarkState => ({ fill: 0, edge: 0 });
 const flight = (): MissileState => ({ fromX: 0, fromZ: 0, toX: 0, toZ: 0, share: 0 });
-const hitState = (): HitState => ({ x: 0, z: 0, squash: 0, ripple: 0 });
+const hitState = (): HitState => ({ x: 0, z: 0, squash: 0 });
 
 describe('ability looks', () => {
   it('has a colour for every unit’s and monster’s ability, and a projectile for those it looses or lobs', () => {
@@ -769,7 +770,7 @@ describe('statuses', () => {
     expect(cut).toContainEqual(expect.objectContaining({ unit: hama, kind: 'buff', end: 132 + shrink }));
   });
 
-  it('puts a shell round a shielded unit until its shield expires, popping as it comes', () => {
+  it('puts an aegis round each unit an ability shields until its shield expires, dropped on by a column of light', () => {
     // Galadriel's Light of the Eldar shields all her allies, none of whom has a shield then (random boards, seed 7).
     const { p, fx } = fight('random', 'random', 7);
     const cast = toCast(p, fx, 'Light of the Eldar');
@@ -778,11 +779,14 @@ describe('statuses', () => {
     expect(shields.length).toBeGreaterThan(0);
     for (const s of shields) {
       if (s.type !== 'shield') continue;
-      expect(fx.shells).toContainEqual(expect.objectContaining({ unit: s.target, start: s.tick, end: s.expiresTick, pop: s.tick }));
+      expect(fx.shields.aegises).toContainEqual(expect.objectContaining({ unit: s.target, start: s.tick, end: s.expiresTick, pop: s.tick, broke: false }));
+      expect(fx.shields.landings).toContainEqual(expect.objectContaining({ unit: s.target, start: s.tick }));
     }
-    const shell = fx.shells[0]!;
-    expect(fx.shellPop(shell, shell.pop + 1)).toBeGreaterThan(0);
-    expect(fx.shellPop(shell, shell.pop + EFFECTS.shield.popSeconds * T)).toBe(0);
+    const aegis = fx.shields.aegises[0]!;
+    const state = { size: 0, strength: 0, crack: 0, left: 0 };
+    expect(fx.shields.aegisInto(state, aegis, aegis.pop + 1).size).toBeLessThan(1);
+    expect(fx.shields.aegisInto(state, aegis, aegis.pop + SHIELD_LOOKS.shell.grow * T).size).toBe(1);
+    expect(state.left).toBe(1);
   });
 });
 
@@ -822,7 +826,7 @@ describe('deaths and frames', () => {
     p.playing = true;
     p.advance(8);
     fx.update();
-    const lists = [fx.marks, fx.missiles, fx.hits, fx.bursts, fx.rings, fx.glows, fx.statusRings, fx.shells];
+    const lists = [fx.marks, fx.missiles, fx.hits, fx.bursts, fx.rings, fx.glows, fx.statusRings, fx.shields.aegises];
     const lengths = lists.map((l) => l.length);
     expect(lengths.some((n) => n > 0)).toBe(true);
     // A frame between ticks: nothing new, nothing over.
@@ -831,7 +835,7 @@ describe('deaths and frames', () => {
     p.advance(0.1 / T);
     expect(p.combat.tick).toBe(tick);
     fx.update();
-    [fx.marks, fx.missiles, fx.hits, fx.bursts, fx.rings, fx.glows, fx.statusRings, fx.shells].forEach((list, i) => expect(list).toBe(lists[i]));
+    [fx.marks, fx.missiles, fx.hits, fx.bursts, fx.rings, fx.glows, fx.statusRings, fx.shields.aegises].forEach((list, i) => expect(list).toBe(lists[i]));
     lists.forEach((list, i) => expect(list.length).toBe(lengths[i]));
     // Later, effects that have ended are gone, from the same lists.
     p.advance(2);

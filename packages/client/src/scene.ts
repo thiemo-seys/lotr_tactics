@@ -258,9 +258,8 @@ export class FightScene {
   private effects: Effects | null = null;
   private readonly fx = new FxView();
   private readonly warmUp: WarmUp;
-  /** How a hit leaves the unit being drawn, written afresh for each, and each unit's shell's ripple. */
-  private readonly hit: HitState = { x: 0, z: 0, squash: 0, ripple: 0 };
-  private readonly ripples: number[] = [];
+  /** How a hit leaves the unit being drawn, written afresh for each. */
+  private readonly hit: HitState = { x: 0, z: 0, squash: 0 };
   /** The camera's shake this frame, and the screen's flash. */
   private readonly shake: Vec3Out = { x: 0, y: 0, z: 0 };
   private readonly screen: ScreenState = { colour: 0xffffff, strength: 0 };
@@ -285,7 +284,6 @@ export class FightScene {
       const state = this.playback?.combat.state.units[unit];
       return state !== undefined && state.alive && state.statuses.shield > 0;
     },
-    ripple: (unit) => this.ripples[unit] ?? 0,
   };
   /** The team drawn as the near side. */
   private side: Team = 'A';
@@ -898,7 +896,6 @@ export class FightScene {
     this.giftMana = NO_GIFT_MANA;
     this.playback = null;
     this.effects = null;
-    this.ripples.length = 0;
     this.units = [];
     this.texts.clear();
     this.planning = new Map();
@@ -1112,7 +1109,6 @@ export class FightScene {
       const lunge = playback.lungeInto(this.lunge, id);
       // A hit pushes it away from the source and squashes it (effects.ts).
       const hit = effects.hitInto(this.hit, id);
-      this.ripples[id] = hit.ripple;
       // A thrown unit flies the lob's arc, tumbling about its chest (section 5, Travel, Throw).
       const thrown = effects.thrownInto(this.flying, id);
       view.group.position.set(position.x + lunge.x + hit.x, thrown ? this.flying.lift : 0, position.z + lunge.z + hit.z);

@@ -213,7 +213,7 @@ describe('displacement effects', () => {
     const hit = fx.hits.find((h) => h.target === 5 && h.start === 237)!;
     expect(hit).toMatchObject({ source: 10, push: false });
     p.time = 238;
-    const state = fx.hitInto({ x: 0, z: 0, squash: 0, ripple: 0 }, 5);
+    const state = fx.hitInto({ x: 0, z: 0, squash: 0 }, 5);
     expect([state.x, state.z]).toEqual([0, 0]);
     expect(state.squash).toBeGreaterThan(0);
     stepTo(p, fx, 255);
