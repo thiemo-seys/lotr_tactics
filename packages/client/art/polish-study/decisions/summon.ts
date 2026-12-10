@@ -2,9 +2,9 @@
 // Today they simply appear on the tick they come, with nothing to say where they came from.
 
 import * as THREE from 'three';
-import type { UnitId } from '@lotr-tactics/sim';
 import { decision } from '../decision.js';
 import { Burst, Glow, Ring, additive, canvasTexture, easeIn, easeOut, glowSprite, groundQuad, hash, kick, ringTexture, smooth, NOISE_GLSL } from '../kit.js';
+import { stoneTiles } from '../../../src/tiles.js';
 import { at, type Actor, type Ctx } from '../stage.js';
 import { swing, todayRing, windUp } from './marks-parts.js';
 
@@ -243,89 +243,293 @@ function sigil(ctx: Ctx, b: Beats): void {
 }
 
 // ---------------------------------------------------------------------------------------------
-// 5. AAA: up out of a molten pit
+// 5. AAA: up out of a pit of fire, on the molten rock that wells up it
 
-function pitMaterial(): THREE.ShaderMaterial {
+/** How far down the shaft goes, and the hex's corner radius (src/layout.ts). */
+const SHAFT = 1.2;
+const R = 0.94;
+
+/** The six corners of a hex, round from the one on +z, as the board's tiles have them. */
+function corners(r: number): THREE.Vector2[] {
+  return Array.from({ length: 6 }, (_, k) => new THREE.Vector2(r * Math.sin((k * Math.PI) / 3), r * Math.cos((k * Math.PI) / 3)));
+}
+
+/** The board's tiles and the index of the one at a point, to take its colour from. */
+function tileAt(ctx: Ctx, p: THREE.Vector3): { colour: THREE.Color } {
+  const colour = new THREE.Color(0xc08a5a);
+  const board = ctx.root.parent?.children.find((o): o is THREE.InstancedMesh => o instanceof THREE.InstancedMesh);
+  if (board === undefined) return { colour };
+  const m = new THREE.Matrix4();
+  const q = new THREE.Vector3();
+  for (let i = 0; i < board.count; i++) {
+    board.getMatrixAt(i, m);
+    q.setFromMatrixPosition(m);
+    if (Math.abs(q.x - p.x) < 0.05 && Math.abs(q.z - p.z) < 0.05) {
+      board.getColorAt(i, colour);
+      break;
+    }
+  }
+  return { colour };
+}
+
+/**
+ * Paints the far depth over the hex, after the board and the ground under it are drawn and before
+ * the shaft and the units are, so the shaft and the grunt in it show through the hole and nowhere
+ * else: the ground round the hex still hides what is under it.
+ */
+function holeMaterial(): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
-    uniforms: { time: { value: 0 }, open: { value: 0 }, heat: { value: 0 } },
     transparent: true,
-    depthWrite: false,
-    vertexShader: /* glsl */ `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    depthFunc: THREE.AlwaysDepth,
+    depthWrite: true,
+    vertexShader: /* glsl */ `void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position.z = gl_Position.w * 0.99999; }`,
+    fragmentShader: /* glsl */ `void main() { gl_FragColor = vec4(0.02, 0.008, 0.005, 1.0); }`,
+  });
+}
+
+/** The shaft's walls: dark rock at the top, glowing hotter down to the fire, with molten veins. */
+function wallMaterial(): THREE.ShaderMaterial {
+  return new THREE.ShaderMaterial({
+    uniforms: { time: { value: 0 }, heat: { value: 0 } },
+    transparent: true,
+    side: THREE.DoubleSide,
+    vertexShader: /* glsl */ `varying vec3 vP; void main() { vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
     fragmentShader: /* glsl */ `
-      uniform float time; uniform float open; uniform float heat;
-      varying vec2 vUv;
+      uniform float time; uniform float heat;
+      varying vec3 vP;
       ${NOISE_GLSL}
       void main() {
-        vec2 p = vUv - 0.5;
-        float r = length(p);
-        float wobble = (noise3(vec3(p * 6.0, 2.0)) - 0.5) * 0.12;
-        // The pit: molten at its heart, dark round it; cracks running out from it.
-        float pit = smoothstep(0.3 * open + 0.02, 0.3 * open - 0.03, r + wobble);
-        float lava = fbm3(vec3(p * 9.0, time * 0.8));
-        float c = abs(noise3(vec3(p * 7.0, 5.0)) - 0.5);
-        float crack = smoothstep(0.05, 0.0, c) * smoothstep(0.5 * min(1.0, open * 1.4), 0.1, r);
-        vec3 hot = mix(vec3(1.0, 0.35, 0.06), vec3(1.0, 0.85, 0.4), smoothstep(0.5, 0.8, lava));
-        vec3 col = mix(vec3(0.05, 0.015, 0.01), hot * (1.2 + lava), pit * (0.35 + 0.65 * smoothstep(0.35, 0.7, lava)));
-        col = mix(col, hot * 1.4, crack * (1.0 - pit));
-        float a = max(pit, crack * 0.9) * heat + smoothstep(0.48, 0.3, r) * 0.35 * heat * open;
+        float a = atan(vP.x, vP.z);
+        float down = clamp(-vP.y / ${SHAFT.toFixed(2)}, 0.0, 1.0);
+        down = smoothstep(0.15, 1.0, down);
+        float rock = 0.55 + 0.7 * fbm3(vec3(a * 2.0, vP.y * 5.0, 1.0));
+        float strata = 0.85 + 0.15 * sin(vP.y * 38.0 + noise3(vec3(a * 3.0, vP.y, 0.0)) * 4.0);
+        vec3 col = vec3(0.09, 0.05, 0.04) * rock * strata;
+        // Veins of fire running up the walls, flowing.
+        float v = abs(noise3(vec3(a * 2.6, vP.y * 2.2 - time * 0.9, 3.0)) - 0.5);
+        float vein = smoothstep(0.06, 0.0, v) * smoothstep(0.05, 0.6, down);
+        vec3 hot = mix(vec3(1.0, 0.28, 0.04), vec3(1.0, 0.75, 0.3), down * down);
+        col = mix(col, hot * 1.8, clamp(pow(down, 1.2) * 1.3 + vein, 0.0, 1.0) * heat);
+        // The rim in shadow, so the hole reads as deep.
+        col *= mix(0.35, 1.0, smoothstep(0.0, 0.18, down));
+        gl_FragColor = vec4(col, 1.0);
+      }`,
+  });
+}
+
+/**
+ * The molten rock that wells up the shaft: churning fire while `heat` is 1, a dark crust forming
+ * over it with glowing cracks as it cools, and gone, to the tile under it, at 0.
+ */
+function lavaMaterial(): THREE.ShaderMaterial {
+  return new THREE.ShaderMaterial({
+    uniforms: { time: { value: 0 }, heat: { value: 1 } },
+    transparent: true,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+    vertexShader: /* glsl */ `varying vec3 vP; void main() { vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: /* glsl */ `
+      uniform float time; uniform float heat;
+      varying vec3 vP;
+      ${NOISE_GLSL}
+      vec2 hash22(vec2 p) { p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3))); return fract(sin(p) * 43758.5453); }
+      // How far a point is from the edge between two cells of a Voronoi pattern: the cracks between plates.
+      float cellEdge(vec2 p) {
+        vec2 i = floor(p); vec2 f = fract(p);
+        float d1 = 8.0; float d2 = 8.0;
+        for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+          vec2 g = vec2(float(x), float(y));
+          vec2 r = g + hash22(i + g) - f;
+          float d = dot(r, r);
+          if (d < d1) { d2 = d1; d1 = d; } else if (d < d2) { d2 = d; }
+        }
+        return sqrt(d2) - sqrt(d1);
+      }
+      void main() {
+        vec2 p = vP.xy;
+        float l = fbm3(vec3(p * 3.0, time * 1.2));
+        float crack = smoothstep(0.12, 0.0, cellEdge(p * 3.2 + vec2(0.0, 5.0)));
+        vec3 molten = mix(vec3(0.95, 0.22, 0.03), vec3(1.0, 0.62, 0.18), smoothstep(0.5, 0.85, l)) * (0.75 + 0.5 * l);
+        molten *= mix(0.75, 1.35, crack);
+        // The crust: a dark film in plates over the tile, the cracks between them glowing, both fading out.
+        float crust = smoothstep(0.85, 0.5, heat);
+        vec3 plate = mix(molten, vec3(0.06, 0.03, 0.02), crust);
+        float plateA = mix(1.0, 0.65, crust) * smoothstep(0.0, 0.45, heat);
+        float glow = crack * crust;
+        vec3 col = mix(plate, molten * 1.2, glow);
+        float a = mix(plateA, smoothstep(0.05, 0.5, heat), glow);
         gl_FragColor = vec4(col, a);
       }`,
   });
 }
 
+/** Cracks from the hex's middle to its corners and round its rim, where it splits into six. */
+function seamsTexture(): THREE.CanvasTexture {
+  return canvasTexture(256, (g, s) => {
+    const c = s / 2;
+    const r = (s / 2) * (R / (R * 1.04));
+    const pts = corners(r).map((p) => new THREE.Vector2(c + p.x, c - p.y));
+    g.strokeStyle = '#fff';
+    g.lineCap = 'round';
+    g.lineJoin = 'round';
+    g.shadowColor = '#fff';
+    g.shadowBlur = 10;
+    // Jagged spokes out to the corners.
+    pts.forEach((p, k) => {
+      g.lineWidth = 5;
+      g.beginPath();
+      g.moveTo(c, c);
+      for (let j = 1; j <= 5; j++) {
+        const f = j / 5;
+        const n = j === 5 ? 0 : (hash(k, j) - 0.5) * 14;
+        const x = c + (p.x - c) * f;
+        const y = c + (p.y - c) * f;
+        const len = Math.hypot(p.x - c, p.y - c);
+        g.lineTo(x + (-(p.y - c) / len) * n, y + ((p.x - c) / len) * n);
+      }
+      g.stroke();
+    });
+    // The rim, a little in from the edge.
+    g.lineWidth = 6;
+    g.beginPath();
+    pts.forEach((p, k) => (k === 0 ? g.moveTo(p.x, p.y) : g.lineTo(p.x, p.y)));
+    g.closePath();
+    g.stroke();
+  });
+}
+
+/** One of the six wedges of the tile, which drops open on a hinge at its outer edge. */
+function wedge(parent: THREE.Object3D, at: THREE.Vector3, k: number, material: THREE.Material): { pivot: THREE.Object3D; turn: (angle: number) => void } {
+  const c = corners(R * 0.985);
+  const a = c[k]!;
+  const b = c[(k + 1) % 6]!;
+  const thick = 0.1;
+  const shape = new THREE.Shape([new THREE.Vector2(0, 0), new THREE.Vector2(a.x, -a.y), new THREE.Vector2(b.x, -b.y)]);
+  const geometry = new THREE.ExtrudeGeometry(shape, { depth: thick, bevelEnabled: false });
+  // Laid flat with its top at the ground, in the tile's own coordinates, so the stone shader matches.
+  geometry.rotateX(-Math.PI / 2);
+  geometry.translate(0, -thick, 0);
+  const hinge = new THREE.Vector3((a.x + b.x) / 2, 0, (a.y + b.y) / 2);
+  geometry.translate(-hinge.x, 0, -hinge.z);
+  const mesh = new THREE.Mesh(geometry, material);
+  const pivot = new THREE.Object3D();
+  pivot.position.set(at.x + hinge.x, 0, at.z + hinge.z);
+  pivot.add(mesh);
+  mesh.renderOrder = -0.4;
+  parent.add(pivot);
+  // Turn about the hinge the way that takes the wedge's point down.
+  const axis = new THREE.Vector3(b.x - a.x, 0, b.y - a.y).normalize();
+  const probe = new THREE.Vector3(-hinge.x, 0, -hinge.z).applyAxisAngle(axis, 0.5);
+  const sign = probe.y < 0 ? 1 : -1;
+  return { pivot, turn: (angle) => pivot.quaternion.setFromAxisAngle(axis, sign * angle) };
+}
+
 function fromThePits(ctx: Ctx, c: Record<K, Actor>, b: Beats): void {
-  const depth = 1.0;
-  const rise = 0.45;
+  const seams = seamsTexture();
+  const hexDisc = new THREE.CircleGeometry(R, 6, Math.PI / 2).rotateX(-Math.PI / 2);
   b.grunts.forEach((g, i) => {
     const at = g.position(b.arrive);
-    const start = b.arrive + 0.12 + i * 0.08;
-    const up = start + rise;
-    const material = pitMaterial();
-    const pit = groundQuad(ctx.root, 1.9, material, 0.05);
-    // An opaque mouth to the pit, which hides the part of it still under the ground.
-    const mouth = new THREE.Mesh(new THREE.CircleGeometry(0.62, 18), new THREE.MeshBasicMaterial({ color: 0x120604 }));
-    mouth.rotation.x = -Math.PI / 2;
-    mouth.position.set(at.x, 0.03, at.z);
-    ctx.root.add(mouth);
-    reveal(g, b, (t) => (t < start ? 0 : smooth((t - start) / 0.15)));
-    g.barShown = (t) => t >= up - 0.1;
-    // Glowing from the fire it came out of, cooling over a second.
+    const opens = b.arrive + i * 0.08;
+    const rises = opens + 0.25;
+    const rise = 0.5;
+    const lands = rises + rise;
+    const cools = 1.6;
+
+    // The tile's six wedges, coloured and shaded as the tile is, which fall away into the fire.
+    const tile = tileAt(ctx, at).colour.multiplyScalar(0.82);
+    const stone = new THREE.MeshStandardMaterial({ color: tile.clone(), flatShading: true, transparent: true });
+    stoneTiles(stone, R);
+    const wedges = Array.from({ length: 6 }, (_, k) => wedge(ctx.root, at, k, stone));
+    // The hole and the shaft under it, drawn after the board and before the units.
+    const hole = new THREE.Mesh(hexDisc, holeMaterial());
+    hole.position.set(at.x, 0.001, at.z);
+    hole.renderOrder = -0.5;
+    const walls = wallMaterial();
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(R, R, SHAFT, 6, 6, true), walls);
+    shaft.position.set(at.x, -SHAFT / 2, at.z);
+    shaft.renderOrder = -0.4;
+    // The molten rock, welling up the shaft with the grunt on it, then cooling into the tile.
+    const lava = lavaMaterial();
+    const well = new THREE.Mesh(new THREE.CircleGeometry(R * 0.99, 6, Math.PI / 2), lava);
+    well.rotation.x = -Math.PI / 2;
+    well.renderOrder = -0.4;
+    ctx.root.add(hole, shaft, well);
+    // The seams of fire where the hex splits.
+    const crack = groundQuad(ctx.root, 2 * R * 1.04, additive(0xff7a2a, seams), 0.012);
+    // The broken edge of the hole, glowing.
+    const lip = new THREE.Mesh(new THREE.RingGeometry(R * 0.88, R * 1.01, 6, 1, Math.PI / 2).rotateX(-Math.PI / 2), additive(0xff8a3a));
+    lip.renderOrder = 3;
+    ctx.root.add(lip);
+
+    /** Where the top of the molten rock is: at the bottom, up the shaft, and level with the ground. */
+    const level = (t: number) => -SHAFT + SHAFT * easeOut(Math.min(1, Math.max(0, (t - rises) / rise)));
+
+    reveal(g, b, (t) => (t < opens + 0.05 ? 0 : 1));
+    g.barShown = (t) => t >= lands;
+    // Lit by the fire it came up on, cooling.
     g.tint = (t) => {
-      const k = t < start ? 0 : 1.3 * (1 - smooth((t - up) / 1.1));
+      const k = t < opens ? 0 : 0.55 * (1 - smooth((t - lands) / 0.9));
       return k > 0.001 ? { colour: 0xff5a1a, k } : null;
     };
     const light = ctx.light(i as 0 | 1);
     ctx.each((t) => {
-      const x = (t - start) / rise;
-      if (x >= 0 && x < 1) g.group.position.y -= depth * (1 - back(x, 1.2));
-      const open = t < b.arrive ? 0 : easeOut((t - b.arrive) / 0.14) * (1 - smooth((t - up - 0.25) / 0.5));
-      const heat = t < b.arrive ? 0 : 1 - smooth((t - up - 0.2) / 1.4);
-      pit.visible = heat > 0.001;
-      pit.position.set(at.x, 0.05, at.z);
-      material.uniforms.time!.value = t;
-      material.uniforms.open!.value = open;
-      material.uniforms.heat!.value = heat;
-      mouth.visible = t >= b.arrive && t < up + 0.05;
-      mouth.scale.setScalar(Math.max(0.01, open));
-      // Firelight from the pit on the grunt and the ground round it.
-      const k = heat * 2.2 * (0.85 + 0.15 * Math.sin(t * 23 + i)) + 5 * kick(t - b.arrive, 0.35, 0.1);
+      const open = t >= opens && t < lands;
+      const y = level(t);
+      // The grunt stands on the molten rock, and comes up with it.
+      if (t < lands) g.group.position.y += y;
+
+      // The wedges tip in on their hinges, then drop away down the shaft, darkening.
+      const u = t - opens;
+      for (const w of wedges) {
+        w.pivot.visible = u >= 0 && u < 0.5;
+        if (!w.pivot.visible) continue;
+        w.turn(1.1 * easeIn(Math.min(1, u / 0.12)) + 4 * Math.max(0, u - 0.12));
+        w.pivot.position.y = -7 * Math.max(0, u - 0.08) ** 2;
+      }
+      stone.color.copy(tile).multiplyScalar(1 - 0.75 * smooth(u / 0.3));
+
+      hole.visible = shaft.visible = open;
+      walls.uniforms.time!.value = t;
+      walls.uniforms.heat!.value = 1;
+      well.visible = t >= opens && t < lands + cools;
+      well.position.set(at.x, t < lands ? y : 0.004, at.z);
+      lava.uniforms.time!.value = t;
+      lava.uniforms.heat!.value = t < lands ? 1 : 1 - smooth((t - lands) / cools);
+
+      // The seams glow, quickening, as the hex is about to split.
+      const before = t < opens ? smooth((t - (opens - 0.45)) / 0.45) * (0.7 + 0.3 * Math.sin(t * (30 + 40 * Math.max(0, t - opens + 0.45)))) : 0;
+      crack.visible = before > 0.01;
+      if (crack.visible) {
+        crack.position.set(at.x, 0.012, at.z);
+        (crack.material as THREE.MeshBasicMaterial).opacity = before;
+      }
+      lip.visible = open;
+      lip.position.set(at.x, 0.015, at.z);
+      lip.material.opacity = 0.8 * Math.min(1, u / 0.06);
+
+      // Firelight from the rock: up out of the hole onto the grunt, then off the cooling crust.
+      const heat = t < lands ? 1 : 1 - smooth((t - lands) / cools);
+      const k = (t >= opens ? 6 * heat : 0) * (0.85 + 0.15 * Math.sin(t * 23 + i)) + 4 * kick(u, 0.35, 0.06) + 1.2 * before;
       if (k > 0.01) {
-        light.position.set(at.x, 0.5, at.z);
+        light.position.set(at.x, Math.min(0.5, y + 0.5), at.z);
         light.color.setHex(0xff6a2a);
         light.intensity = Math.max(light.intensity, k);
       }
     });
-    // The ground bursting: rock thrown up, fire, smoke, embers.
-    ctx.add(new Burst(ctx.root, { count: 16, at: at.clone().setY(0.1), start: b.arrive, colour: 0x3a2a22, size: [0.05, 0.11], speed: [2, 4], life: [0.4, 0.7], up: 1.2, gravity: 9, shard: true, seed: 50 + i }));
-    ctx.add(new Burst(ctx.root, { count: 22, at: at.clone().setY(0.15), start: b.arrive, colour: 0xffa040, size: [0.02, 0.05], speed: [1.5, 3.5], life: [0.4, 0.9], up: 2.4, gravity: 1, glow: true, stagger: 0.4, seed: 60 + i }));
-    ctx.add(new Burst(ctx.root, { count: 10, at: at.clone().setY(0.25), start: start + 0.1, colour: 0x2a2220, size: [0.12, 0.2], speed: [0.3, 0.8], life: [0.8, 1.2], up: 2, gravity: -0.8, shape: 'puff', opacity: 0.7, stagger: 0.3, seed: 70 + i }));
-    ctx.add(new Glow(ctx.root, () => at.clone().setY(0.35), (t) => 1.2 * kick(t - b.arrive, 0.45, 0.12), 2.2, 0xff7a30));
-    ctx.add(new Ring(ctx.root, { at: at.clone().setY(0.05), start: up, seconds: 0.4, from: 0.4, to: 1.3, colour: 0xffa060, opacity: 0.9, width: 0.07, blending: THREE.AdditiveBlending, sides: 6 }));
+    // As it opens: fire and embers up out of the hole, and a burst of light.
+    ctx.add(new Burst(ctx.root, { count: 24, at: at.clone().setY(0.05), start: opens + 0.03, colour: 0xffa040, size: [0.02, 0.05], speed: [1.5, 3.5], life: [0.4, 0.9], up: 3, gravity: 1, glow: true, stagger: 0.3, seed: 60 + i }));
+    ctx.add(new Glow(ctx.root, () => at.clone().setY(0.2), (t) => 0.9 * kick(t - opens, 0.3, 0.06), 1.8, 0xff7a30));
+    // As the rock comes level: a surge of sparks and heat, and a ring out over the ground.
+    ctx.add(new Ring(ctx.root, { at: at.clone().setY(0.05), start: lands, seconds: 0.45, from: 0.6, to: 1.4, colour: 0xffa060, opacity: 0.85, width: 0.07, blending: THREE.AdditiveBlending, sides: 6 }));
+    ctx.add(new Burst(ctx.root, { count: 18, at: at.clone().setY(0.05), start: lands - 0.04, colour: 0xffc060, size: [0.015, 0.035], speed: [1.5, 3], life: [0.25, 0.5], up: 1.5, gravity: 6, glow: true, seed: 30 + i }));
+    // Smoke and steam off the crust as it cools.
+    ctx.add(new Burst(ctx.root, { count: 14, at: at.clone().setY(0.08), start: lands + 0.1, colour: 0x6a5e58, size: [0.12, 0.22], speed: [0.4, 0.9], life: [0.9, 1.4], up: 0.7, gravity: -0.8, shape: 'puff', opacity: 0.3, stagger: 1, seed: 70 + i }));
+    ctx.shake(lands, 0.03);
   });
-  // Gothmog's call: the ground shakes, a hit-stop as they break out, a flash of fire.
-  ctx.shake(b.arrive, 0.08);
+  // Gothmog's call: the ground shakes, a hit-stop as the hexes split, a flash of fire.
+  ctx.shake(b.arrive, 0.07);
   ctx.stop(b.arrive + 0.02, 0.06);
-  ctx.screen(b.arrive, '#ff8a40', 0.14, 0.3);
+  ctx.screen(b.arrive, '#ff8a40', 0.12, 0.3);
   ctx.add(new Ring(ctx.root, { at: c.gothmog.position(b.arrive).setY(0.05), start: b.arrive, seconds: 0.5, from: 0.4, to: 2.4, colour: EMBER, opacity: 0.9, width: 0.05, blending: THREE.AdditiveBlending, sides: 6 }));
 }
 
@@ -338,8 +542,8 @@ export default decision<Beats, K>({
   scene: "Gothmog's Unleash the Orcs calls two Orc grunts beside him and raises his side's Attack Damage. The grunts arrive, step up and go for Gimli and Aragorn while Gothmog follows them in.",
   units: {
     gothmog: { unit: 'gothmog', team: 'B', col: 3, row: 5 },
-    gruntL: { unit: 'orc-grunt' as UnitId, team: 'B', col: 2, row: 5 },
-    gruntR: { unit: 'orc-grunt' as UnitId, team: 'B', col: 4, row: 5 },
+    gruntL: { unit: 'orc-grunt', team: 'B', col: 2, row: 5 },
+    gruntR: { unit: 'orc-grunt', team: 'B', col: 4, row: 5 },
     gimli: { unit: 'gimli', team: 'A', col: 2, row: 3 },
     aragorn: { unit: 'aragorn', team: 'A', col: 3, row: 3 },
   },
@@ -423,7 +627,7 @@ export default decision<Beats, K>({
       id: 'pits',
       name: 'From the pits',
       aaa: true,
-      blurb: 'AAA: the ground splits into a molten pit with cracks running out, rock and fire burst up, and the grunt climbs out of it glowing and cooling, lit by the fire below. A shake, a hit-stop and a flash of fire as the ground breaks.',
+      blurb: "AAA: each grunt's hex cracks along glowing seams, then splits: its six wedges tip in and fall away down a shaft of fire. The grunt rides the molten rock up out of the pit, glowing, and the rock comes level with the board and cools to a dark crust with glowing cracks, fading back into the tile. A shake, a hit-stop and a flash of fire as the hexes split.",
       build(ctx, c, b) {
         fromThePits(ctx, c, b);
       },
