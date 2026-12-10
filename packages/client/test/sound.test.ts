@@ -3,10 +3,11 @@ import type { Host } from '@lotr-tactics/server';
 import type { Action, OwnedUnit, PlayerView, Star } from '@lotr-tactics/sim';
 import { afterEach, describe, expect, it } from 'vitest';
 import { ServerGame } from './server-game.js';
-import { OUTCOME_MUSIC, outcomeMusic } from '../src/outcome-music.js';
+import { DECLICK, OUTCOME_MUSIC, outcomeMusic, outcomeOrSting, trackEntry, type FileState } from '../src/outcome-music.js';
 import { PlayFlow } from '../src/flow.js';
 import {
   CUES,
+  CROSSFADE,
   BATTLE_MUSIC,
   DEFAULT_SOUND,
   MIX,
@@ -121,6 +122,37 @@ describe('the music', () => {
     // Every piece is in public/music, as the build lists it.
     for (const file of Object.values(OUTCOME_MUSIC)) expect(existsSync(new URL(`../public/music/${file}.mp3`, import.meta.url)), file).toBe(true);
     expect(resumes('victory')).toBe(false);
+  });
+
+  it('plays the music once its file has loaded, and the sting while it hasn’t', () => {
+    const files = (state: FileState) => () => state;
+    expect(outcomeOrSting('victory', DEFAULT_SOUND, files('ready'))).toBe('victory');
+    expect(outcomeOrSting('defeat', DEFAULT_SOUND, files('ready'))).toBe('defeat');
+    for (const state of ['loading', 'missing', null] as const) expect(outcomeOrSting('victory', DEFAULT_SOUND, files(state)), String(state)).toBe('sting');
+    // A Draw, and every other sound, plays as its sting whatever is loaded.
+    expect(outcomeOrSting('draw', DEFAULT_SOUND, files('ready'))).toBe('sting');
+    expect(outcomeOrSting('coin', DEFAULT_SOUND, files('ready'))).toBe('sting');
+    // With the Effects at 0 the music still plays, but no sting does.
+    const noEffects = { ...DEFAULT_SOUND, effects: 0 };
+    expect(outcomeOrSting('victory', noEffects, files('ready'))).toBe('victory');
+    expect(outcomeOrSting('victory', noEffects, files('missing'))).toBe('none');
+    expect(outcomeOrSting('draw', noEffects, files('ready'))).toBe('none');
+    // With the music at 0 the sting plays; muted, nothing does.
+    expect(outcomeOrSting('defeat', { ...DEFAULT_SOUND, music: 0 }, files('ready'))).toBe('sting');
+    expect(outcomeOrSting('victory', { ...DEFAULT_SOUND, muted: true }, files('ready'))).toBe('none');
+  });
+
+  it('brings a track in after the call to arms on its beat, and after a Victory’s or Defeat’s music once it ends', () => {
+    // Nothing before it: a crossfade from now.
+    expect(trackEntry(10, null, null)).toEqual({ from: 10, length: CROSSFADE });
+    // A Victory's or Defeat's music ending later: the track waits for it.
+    expect(trackEntry(10, null, 16.5)).toEqual({ from: 16.5, length: CROSSFADE });
+    // One already over: from now.
+    expect(trackEntry(10, null, 8)).toEqual({ from: 10, length: CROSSFADE });
+    // The call to arms still playing: at full volume on the battle music's first beat.
+    expect(trackEntry(10, 12, null)).toEqual({ from: 12, length: DECLICK });
+    // A call to arms whose entry has passed: a crossfade from now.
+    expect(trackEntry(10, 9, null)).toEqual({ from: 10, length: CROSSFADE });
   });
 
   it('crosses tracks at an even loudness', () => {
