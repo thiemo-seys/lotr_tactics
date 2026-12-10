@@ -1,12 +1,15 @@
 // The play page's Council of Elrond (docs/game-spec.md section 12, Council): the pick order as a
 // row of wax seals, a group to each bracket, and the options as cards led by their unit's portrait.
-// Each pick is stamped as it comes, on its card and on its picker's seal.
+// Each pick is stamped as it comes, on its card and on its picker's seal. The panel can be put away
+// to see the board, by its button or the B key (see-board.ts), until the person brings it back, their
+// turn starts or ends, or the Council is over.
 
 import { ITEMS, UNITS, type CouncilOptionView } from '@lotr-tactics/sim';
 import { FreshPicks, councilOrder, type OrderGroup, type OrderSeat } from '../council.js';
 import type { PlayFlow } from '../flow.js';
 import { TRAIT_ICONS } from '../icons.js';
 import { portraitUrl } from '../portraits.js';
+import { SeeBoard } from '../see-board.js';
 import { shopperOf, unitTip } from '../tips.js';
 import { itemChip, ringChip, traitTag } from '../ui/chips.js';
 import { el, icon, rebuild, setEnabled, setText, show } from '../ui/dom.js';
@@ -14,12 +17,32 @@ import { setTip } from '../ui/tooltip.js';
 
 const element = (id: string) => document.getElementById(id) as HTMLElement;
 const fresh = new FreshPicks();
+/** Whether the person has put the Council away, keyed by the round and whether it is their turn. */
+export const councilSeeBoard = new SeeBoard();
+
+/** Sets up the buttons that put the Council away to see the board, and bring it back. */
+export function setUpCouncil(): void {
+  for (const id of ['hide-council', 'show-council']) element(id).addEventListener('click', () => councilSeeBoard.toggle());
+}
+
+/** Each frame: the Council's panel while it is up, or the button that brings it back while it is put away. */
+export function showCouncil(flow: PlayFlow, up: boolean): void {
+  const s = flow.state;
+  const away = councilSeeBoard.update(up && s !== null && s.council !== null ? `${s.stage}-${s.round} ${yourPicks(flow).includes(true)}` : null);
+  show(element('council'), up && !away);
+  show(element('show-council'), away);
+}
+
+/** Which options the person can pick now: none unless it is their turn. */
+function yourPicks(flow: PlayFlow): boolean[] {
+  return flow.state!.council!.options.map((_, option) => flow.check({ type: 'pick', option }).ok);
+}
 
 export function renderCouncil(flow: PlayFlow, now: number): void {
   const s = flow.state!;
   const c = s.council;
   if (c === null) return;
-  const picks = c.options.map((_, option) => flow.check({ type: 'pick', option }).ok);
+  const picks = yourPicks(flow);
   const picking = picks.includes(true);
   const status = element('council-status');
   const waitingFor = flow.councilWaiting().map((seat) => flow.seatName(seat));

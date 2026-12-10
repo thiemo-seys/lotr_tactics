@@ -17,7 +17,7 @@ import { DragAndDrop } from './play/drag.js';
 import { HudBar } from './play/hud-bar.js';
 import { renderLobby, renderMenu, setUpMenu } from './play/menu.js';
 import { GiftOffer } from './play/gift-offer.js';
-import { renderBanner, renderCouncil, renderOver } from './play/panels.js';
+import { councilSeeBoard, renderBanner, renderCouncil, renderOver, setUpCouncil, showCouncil } from './play/panels.js';
 import { renderResults } from './play/results.js';
 import { RewardFlights } from './play/rewards.js';
 import { ShopBar } from './play/shop-bar.js';
@@ -68,7 +68,6 @@ blockDisabledClicks();
 const view = element('view');
 const menu = element('menu');
 const lobbyPanel = element('lobby');
-const council = element('council');
 const viewingBar = element('viewing');
 const result = element('result');
 const banner = element('banner');
@@ -155,6 +154,7 @@ hoverUnits(view, scene, (pick) => {
 });
 
 const gifts = new GiftOffer(flow, () => loading);
+setUpCouncil();
 
 // Menu and lobby
 
@@ -238,6 +238,11 @@ window.addEventListener('keydown', (event) => {
   // Escape goes back to the person's own board from another player's.
   if (event.key === 'Escape' && flow.viewed() !== null) {
     flow.viewBoard(null);
+    return;
+  }
+  // B puts the Council or the Gift offer away to see the board, and brings it back.
+  if ((event.key === 'b' || event.key === 'B') && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    if (councilSeeBoard.toggle() || gifts.seeBoard.toggle()) event.preventDefault();
     return;
   }
   if (!flow.canShop) return;
@@ -398,7 +403,7 @@ function render(now: number): void {
   const shopping = flow.canShop;
   show(shop.bar, inGame);
   toggle(shop.bar, 'resting', !shopping);
-  show(council, step.kind === 'council');
+  showCouncil(flow, step.kind === 'council');
   gifts.render(inGame && planning && viewed === null ? flow.state!.me.giftOffer : null);
   show(viewingBar, viewed !== null);
   show(result, step.kind === 'results' || step.kind === 'waiting' || step.kind === 'over');

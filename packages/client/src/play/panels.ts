@@ -6,7 +6,7 @@ import type { Outcome, Team } from '@lotr-tactics/sim';
 import { outcomeText } from '../flow.js';
 import { el, icon, rebuild } from '../ui/dom.js';
 
-export { renderCouncil } from './council.js';
+export { councilSeeBoard, renderCouncil, setUpCouncil, showCouncil } from './council.js';
 export { renderOver } from './over.js';
 
 /** The banner over a finished fight: Victory, Defeat or Draw for the person's team. */
