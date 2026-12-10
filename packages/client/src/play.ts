@@ -38,6 +38,7 @@ import { installErrorReports } from './ui/error-panel.js';
 import { fighterTip, ownedUnitTip } from './tips.js';
 import { huntedUnit } from './traits.js';
 import { tipCard } from './ui/tip-card.js';
+import { redBook } from './ui/red-book.js';
 import { hoverUnits } from './ui/unit-hover.js';
 import { displayName } from './units.js';
 import { initTooltips, setTipKeepClear, tipShown, updateTip } from './ui/tooltip.js';
@@ -96,6 +97,8 @@ setTipKeepClear((_, out) => scene.fileBoxInto(out));
 scene.onStarUpBell = (star) => cue(star === 3 ? 'star3' : 'star2');
 // Hovering a trait's line highlights its units with sigils (game-spec section 12, The trait highlight).
 traitHighlight(traitsPanel, element('shop'), scene.highlight);
+// The Red Book, in the look chosen in the menu (game-spec section 12, The Red Book).
+redBook(element('red-book'), element<HTMLButtonElement>('red-book-open'), element('hud-menu-list'));
 const frameCap = frameCapButton(element('frame-cap'));
 // Everything a game draws loads from the moment the page opens, behind the menu: the scene's models
 // and arena, the shop's portraits and the item chips' art. A game waits behind the loading screen

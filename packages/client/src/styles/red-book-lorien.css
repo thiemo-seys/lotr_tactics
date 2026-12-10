@@ -1,0 +1,318 @@
+/* The Red Book's Lórien look: light pages under the mallorn, green ink and gold. Every unit as an
+   arched card with its cost on a leaf, and the chosen one in a column on the right. */
+
+.red-book.look-lorien {
+  --book-ink: #26391f;
+  --book-text: #2f3a28;
+  --book-muted: #62684f;
+  --book-accent: #3d5a34;
+  --book-gold: #9a7a2c;
+  --book-panel: #fffdf6;
+  --book-line: #e4d9bb;
+  --book-line-2: #d3c49a;
+  --book-hover: #efe7d1;
+  --book-soft: #eef2e4;
+  --book-focus: #3d5a34;
+  color: var(--book-text);
+  font-family: var(--book-serif);
+  font-size: 17px;
+  line-height: 1.4;
+  color-scheme: light;
+  background: #f7f2e4;
+  border-left: 3px solid #b9a56d;
+  box-shadow: -18px 0 40px rgba(0, 0, 0, 0.45);
+}
+
+/* Darker inks for the cost colours, so they read on the light page. */
+.look-lorien .cost-1 {
+  --cost: #5d6675;
+}
+
+.look-lorien .cost-2 {
+  --cost: #1f7a45;
+}
+
+.look-lorien .cost-3 {
+  --cost: #1d5fb8;
+}
+
+.look-lorien .cost-4 {
+  --cost: #7440b5;
+}
+
+.look-lorien .cost-5 {
+  --cost: #8a5e06;
+}
+
+.look-lorien .rb-head {
+  /* A faint dapple of leaves on the head. */
+  background:
+    radial-gradient(ellipse 22px 9px at 8% 30%, rgba(61, 90, 52, 0.08), transparent 70%),
+    radial-gradient(ellipse 18px 7px at 36% 72%, rgba(61, 90, 52, 0.07), transparent 70%),
+    radial-gradient(ellipse 24px 9px at 64% 26%, rgba(154, 122, 44, 0.08), transparent 70%),
+    radial-gradient(ellipse 20px 8px at 90% 68%, rgba(61, 90, 52, 0.07), transparent 70%),
+    #f1ead6;
+}
+
+.look-lorien .rb-mark {
+  color: var(--book-accent);
+}
+
+.look-lorien .rb-title {
+  font-size: 34px;
+  font-style: italic;
+  font-weight: 600;
+  color: var(--book-ink);
+}
+
+.look-lorien .rb-find {
+  background: var(--book-panel);
+  border: 1px solid var(--book-line-2);
+  border-radius: 999px;
+}
+
+.look-lorien .rb-search {
+  font-family: var(--font-body);
+  font-size: 14px;
+}
+
+.look-lorien .rb-search::placeholder {
+  color: var(--book-muted);
+}
+
+.look-lorien .rb-close {
+  color: var(--book-muted);
+  border: 1px solid var(--book-line-2);
+}
+
+.look-lorien .rb-close:hover {
+  color: var(--book-ink);
+  background: var(--book-hover);
+}
+
+.look-lorien .rb-tabs {
+  background: #f1ead6;
+  border-bottom: 1px solid var(--book-line-2);
+}
+
+.look-lorien .rb-tab {
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--book-muted);
+}
+
+.look-lorien .rb-tab:hover {
+  color: var(--book-ink);
+}
+
+.look-lorien .rb-tab[aria-selected='true'] {
+  font-weight: 650;
+  color: var(--book-ink);
+}
+
+.look-lorien .rb-tab[aria-selected='true']::after {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 3px;
+  content: '';
+  background: var(--book-gold);
+  border-radius: 3px 3px 0 0;
+}
+
+.look-lorien .rb-index h4 {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--book-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+/* ---------------------------------------------------------------- Index left, the chosen one right */
+
+.look-lorien .rb-body:is([data-tab='units'], [data-tab='traits'], [data-tab='items']) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 22px;
+  align-items: start;
+}
+
+.look-lorien .rb-index {
+  order: 1;
+  margin: 0;
+}
+
+.look-lorien .rb-detail {
+  position: sticky;
+  top: 0;
+  order: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+  padding: 18px;
+  background: var(--book-panel);
+  border: 1px solid var(--book-line);
+  border-radius: 14px;
+}
+
+.look-lorien .rb-detail .rb-info {
+  align-self: stretch;
+}
+
+.look-lorien .rb-portrait {
+  width: 160px;
+  height: 200px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--cost) 22%, #fffdf6), #e9e0c6);
+  border: 2px solid var(--book-line-2);
+  border-radius: 80px 80px 12px 12px;
+}
+
+.look-lorien .rb-eyebrow {
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: var(--book-muted);
+  text-align: center;
+}
+
+.look-lorien .rb-cost {
+  font-weight: 700;
+  color: var(--cost);
+}
+
+.look-lorien .rb-name {
+  font-size: 30px;
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--book-ink);
+  text-align: center;
+}
+
+.look-lorien :is(.rb-traits, .rb-stars) {
+  justify-content: center;
+}
+
+.look-lorien .rb-trait {
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  background: var(--book-soft);
+  border: 1px solid var(--book-line);
+  border-radius: 999px;
+}
+
+.look-lorien .rb-trait:hover {
+  border-color: var(--book-accent);
+}
+
+.look-lorien .rb-trait .icon {
+  color: var(--book-accent);
+}
+
+.look-lorien .rb-star {
+  padding: 2px 10px;
+  font-size: 14px;
+  color: var(--book-muted);
+  border: 1px solid var(--book-line);
+  border-radius: 999px;
+}
+
+.look-lorien .rb-star[aria-pressed='true'] {
+  color: #fffdf6;
+  background: var(--book-accent);
+  border-color: var(--book-accent);
+}
+
+/* A leaf between the head and the ability. */
+.look-lorien .rb-rule {
+  width: 18px;
+  height: 18px;
+  margin: 2px auto 12px;
+  background: var(--book-accent);
+  border: 0;
+  border-radius: 0 70% 0 70%;
+  opacity: 0.75;
+}
+
+.look-lorien .rb-ability {
+  font-size: 20px;
+  font-style: italic;
+  font-weight: 600;
+  color: var(--book-accent);
+}
+
+.look-lorien .rb-mana {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-style: normal;
+  color: var(--book-muted);
+}
+
+.look-lorien .rb-value {
+  font-family: var(--font-body);
+  font-size: 0.82em;
+  color: var(--book-ink);
+}
+
+.look-lorien .rb-value.physical {
+  color: #9a4a0e;
+}
+
+.look-lorien .rb-value.magic {
+  color: #2950a0;
+}
+
+.look-lorien .rb-stats {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 18px;
+}
+
+.look-lorien .rb-stats div {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+  border-bottom: 1px dotted var(--book-line-2);
+}
+
+.look-lorien .rb-stats dt {
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  color: var(--book-muted);
+}
+
+.look-lorien .rb-stats dd {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  color: var(--book-ink);
+}
+
+.look-lorien .rb-filter {
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--book-muted);
+  background: var(--book-panel);
+  border: 1px solid var(--book-line-2);
+  border-radius: 999px;
+}
+
+.look-lorien .rb-filter.cost-1,
+.look-lorien .rb-filter.cost-2,
+.look-lorien .rb-filter.cost-3,
+.look-lorien .rb-filter.cost-4,
+.look-lorien .rb-filter.cost-5 {
+  font-weight: 700;
+  color: var(--cost);
+}
+
+.look-lorien .rb-filter[aria-pressed='true'] {
+  color: #fffdf6;
+  background: var(--book-accent);
+  border-color: var(--book-accent);
+}

@@ -12,6 +12,7 @@ Bundled into the client by Vite from their npm packages (`packages/client/src/st
 |---|---|---|---|
 | Cinzel, weights 600, 700 and 900, Latin | [`@fontsource/cinzel`](https://fontsource.org/fonts/cinzel) 5.3.0 | Copyright 2020 The Cinzel Project Authors ([github.com/NDISCOVER/Cinzel](https://github.com/NDISCOVER/Cinzel)) | [SIL Open Font License 1.1](https://openfontlicense.org), in the package's `LICENSE` |
 | Inter, variable weight | [`@fontsource-variable/inter`](https://fontsource.org/fonts/inter) 5.3.0 | Copyright 2016 The Inter Project Authors ([github.com/rsms/inter](https://github.com/rsms/inter)) | SIL Open Font License 1.1, in the package's `LICENSE` |
+| Cormorant Garamond, weights 500 and 600, upright and italic, Latin | [`@fontsource/cormorant-garamond`](https://fontsource.org/fonts/cormorant-garamond) 5.3.1 | Copyright 2015 The Cormorant Project Authors ([github.com/CatharsisFonts/Cormorant](https://github.com/CatharsisFonts/Cormorant)) | SIL Open Font License 1.1, in the package's `LICENSE` |
 
 ## Libraries
 
