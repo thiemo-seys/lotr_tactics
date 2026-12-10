@@ -35,8 +35,6 @@ export interface FxUnits {
   breakDelay(unit: number): number;
   /** Whether it has a shield now, from `combat.state`, so a shield used up is gone. */
   shielded(unit: number): boolean;
-  /** How far its shell ripples now (effects.ts, hitInto). */
-  ripple(unit: number): number;
 }
 
 /**

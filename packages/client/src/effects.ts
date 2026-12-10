@@ -30,6 +30,7 @@ import { HEX_SPACING, hexToWorld, type Point } from './layout.js';
 import { EFFECTS, GIFT_FX, type AbilityLook } from './look.js';
 import type { MutablePoint, Playback } from './playback.js';
 import { Graces } from './graces.js';
+import { Shields } from './shields.js';
 import { Poisons } from './poisons.js';
 import { SWEEP_PATH, TEAM_HALVES, sweepHead, sweepShareAt } from './team-halves.js';
 import { Tethers } from './tethers.js';
@@ -63,7 +64,6 @@ import type {
   ScreenState,
   Seal,
   Shake,
-  Shell,
   ShrugFlare,
   Slash,
   StackTrait,
@@ -176,7 +176,6 @@ export class Effects {
   readonly scorches: Scorch[] = [];
   readonly hits: Hit[] = [];
   readonly statusRings: StatusRing[] = [];
-  readonly shells: Shell[] = [];
   readonly shakes: Shake[] = [];
   readonly hitStops: HitStop[] = [];
   readonly flashes: ScreenFlash[] = [];
@@ -215,6 +214,8 @@ export class Effects {
   readonly graces: Graces;
   /** Roster slice D's poison (poisons.ts). */
   readonly poisons: Poisons;
+  /** Shields' aegis of light, its wear, its blows and its break (shields.ts). */
+  readonly shields = new Shields();
 
   constructor(readonly playback: Playback) {
     this.tethers = new Tethers(playback);
@@ -236,11 +237,12 @@ export class Effects {
     this.tethers.update(this.still);
     this.graces.update(this.still);
     this.poisons.update(this.still);
+    this.shields.prune(time, this.still);
   }
 
   private readonly lists: readonly Timed[][] = [
     this.gathers, this.marks, this.aimLines, this.missiles, this.ribbons, this.bursts, this.glows, this.rings, this.scorches, this.hits,
-    this.statusRings, this.shells, this.shakes, this.hitStops, this.flashes, this.fizzles, this.giftSweeps, this.giftRings, this.giftSparks,
+    this.statusRings, this.shakes, this.hitStops, this.flashes, this.fizzles, this.giftSweeps, this.giftRings, this.giftSparks,
     this.giftColumns, this.hornRings, this.preys, this.shrugFlares, this.knockDust, this.thrown, this.emptyHands, this.slashes, this.seals,
   ];
 
@@ -426,16 +428,14 @@ export class Effects {
     return count;
   }
 
-  /** How a unit's hits leave it at `time`: its push, squash and its shell's ripple. */
+  /** How a unit's hits leave it at `time`: its push and squash. */
   hitInto(out: HitState, unit: number, time = this.playback.time): HitState {
     out.x = 0;
     out.z = 0;
     out.squash = 0;
-    out.ripple = 0;
     const { hit } = EFFECTS;
     const pushTicks = ticks(hit.pushSeconds);
     const squashTicks = ticks(hit.squashSeconds);
-    const rippleTicks = ticks(EFFECTS.shield.ripple);
     let pushX = 0;
     let pushZ = 0;
     for (let i = 0; i < this.hits.length; i++) {
@@ -445,7 +445,6 @@ export class Effects {
       if (age < 0) continue;
       // A poison's tick struck nothing: no squash or push (section 5, Poison and Wounded).
       if (!this.still && h.blow) out.squash = Math.max(out.squash, kick(age, squashTicks, 0.25));
-      if (h.absorbed > 0) out.ripple = Math.max(out.ripple, kick(age, rippleTicks, 0.1));
       const push = kick(age, pushTicks, 0.18);
       if (push <= 0 || h.source === unit || !h.push) continue;
       // Away from where the source stood as it struck, from where the unit stood then.
@@ -564,11 +563,6 @@ export class Effects {
     return easeOut((time - effect.start) / span) * (1 - smooth((time - (effect.end - span)) / span));
   }
 
-  /** How far a shell's pop is, from 1 as a shield comes, to 0. */
-  shellPop(shell: Shell, time = this.playback.time): number {
-    return kick(time - shell.pop, ticks(EFFECTS.shield.popSeconds), 0.3);
-  }
-
   /**
    * How far a dead unit has broken up, from 0 as it breaks, where it would start to sink,
    * `delaySeconds` after its death (section 5, Death), to 1 once its shards have gone; below 0
@@ -681,9 +675,10 @@ export class Effects {
         break;
       }
       case 'damage': {
-        const { hit, drain, shield } = EFFECTS;
-        const lasts = ticks(Math.max(hit.pushSeconds, hit.squashSeconds, drain.hold + drain.seconds, shield.ripple));
-        this.hits.push({ start: e.tick, end: e.tick + lasts, target: e.target, source: e.source, lost: e.amount - e.absorbed, absorbed: e.absorbed, push: !e.poison, blow: !e.poison });
+        const { hit, drain } = EFFECTS;
+        const lasts = ticks(Math.max(hit.pushSeconds, hit.squashSeconds, drain.hold + drain.seconds));
+        this.hits.push({ start: e.tick, end: e.tick + lasts, target: e.target, source: e.source, lost: e.amount - e.absorbed, push: !e.poison, blow: !e.poison });
+        this.shields.damage(e);
         // A poison's tick has its number and chunk, and no sparks (section 5, Poison and Wounded).
         if (e.poison) break;
         if (e.kind === 'ability') this.reach(e.source, e.target, e.tick, e.damageType);
@@ -695,16 +690,9 @@ export class Effects {
       case 'heal':
         this.reach(e.source, e.target, e.tick, null);
         break;
-      case 'shield': {
-        this.reach(e.source, e.target, e.tick, null);
-        const shell = this.shells.find((s) => s.unit === e.target && s.end > e.tick);
-        if (shell === undefined) this.shells.push({ start: e.tick, end: e.expiresTick, unit: e.target, pop: e.tick });
-        else {
-          shell.end = Math.max(shell.end, e.expiresTick);
-          shell.pop = e.tick;
-        }
+      case 'shield':
+        this.shields.shield(e, this.reach(e.source, e.target, e.tick, null));
         break;
-      }
       case 'status':
         // A buff for the rest of the fight comes from a trait or an item, such as growing power's
         // stack on an Istari as the caster's ability goes off, never from what the ability reaches.
@@ -748,6 +736,7 @@ export class Effects {
         const cast = this.casting[e.unit];
         if (cast !== undefined) this.cancel(cast, e.tick);
         this.endStatuses(e.unit, e.tick);
+        this.shields.death(e.unit, e.tick);
         // A Rider dying on its flank charge stops there, and a unit knocked back or thrown where it died.
         this.stopRibbons(e.unit, e.tick);
         for (const dust of this.knockDust) if (dust.unit === e.unit && dust.arrive > e.tick) dust.arrive = Math.max(dust.start, e.tick);
@@ -825,8 +814,8 @@ export class Effects {
   /**
    * A unit died on `tick`: its status marks end with it, rather than on its empty hex until the
    * status would have expired. Its rings shrink away over EFFECTS.rings.grow from the death, as they
-   * would at their end. Stun stars and shells read the unit's state and history
-   * (`stunInto`, and the scene's `shielded`), so they are gone already.
+   * would at their end. Stun stars read the unit's state and history (`stunInto`), so they are gone
+   * already, and its shell fades as it dies (shields.ts).
    */
   private endStatuses(unit: number, tick: number): void {
     const shrink = ticks(EFFECTS.rings.grow);
@@ -1030,11 +1019,14 @@ export class Effects {
     }
   }
 
-  /** A unit an event of a cast's landing reached: its sparks and glow, and whether the landing is big, come once the tick is over. */
-  private reach(source: number, target: number, tick: number, type: DamageType | null): void {
+  /**
+   * A unit an event of a cast's landing reached: its sparks and glow, and whether the landing is big,
+   * come once the tick is over. Whether the event was a landing's, rather than a trait's or an item's.
+   */
+  private reach(source: number, target: number, tick: number, type: DamageType | null): boolean {
     const cast = this.casting[source];
     const landing = cast?.landings.find((l) => l.tick === tick && !l.done);
-    if (landing === undefined) return;
+    if (landing === undefined) return false;
     const i = landing.reached.indexOf(target);
     if (i < 0) {
       landing.reached.push(target);
@@ -1042,6 +1034,7 @@ export class Effects {
     } else if (type !== null) {
       landing.types[i] = type;
     }
+    return true;
   }
 
   /**

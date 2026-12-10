@@ -14,6 +14,8 @@ import { EFFECTS } from './look.js';
 export class Layer {
   readonly mesh: THREE.InstancedMesh;
   private readonly alpha: THREE.InstancedBufferAttribute | null;
+  /** Attributes of its own shader's, one value or vector an instance (`extra`). */
+  private readonly extras: THREE.InstancedBufferAttribute[] = [];
   private count = 0;
 
   constructor(
@@ -43,6 +45,19 @@ export class Layer {
     this.count = 0;
   }
 
+  /** Adds an attribute of `size` numbers an instance, `name` in the layer's shader: set slot `next` in it before its `put`. */
+  extra(name: string, size: number): THREE.InstancedBufferAttribute {
+    const attribute = new THREE.InstancedBufferAttribute(new Float32Array(this.capacity * size), size);
+    this.mesh.geometry.setAttribute(name, attribute);
+    this.extras.push(attribute);
+    return attribute;
+  }
+
+  /** The slot the next `put` fills, for its extra attributes; the capacity or more when it is full. */
+  get next(): number {
+    return this.count;
+  }
+
   /** Adds an instance, if there is room: drawn with `matrix`, in `colour`, and for a layer with alpha at `opacity`. */
   put(matrix: THREE.Matrix4, colour: THREE.Color, opacity = 1): void {
     if (this.count >= this.capacity) return;
@@ -67,6 +82,11 @@ export class Layer {
       alpha.clearUpdateRanges();
       alpha.addUpdateRange(0, count);
       alpha.needsUpdate = true;
+    }
+    for (const extra of this.extras) {
+      extra.clearUpdateRanges();
+      extra.addUpdateRange(0, count * extra.itemSize);
+      extra.needsUpdate = true;
     }
   }
 
@@ -199,29 +219,6 @@ export function starGeometry(): THREE.BufferGeometry {
     else shape.lineTo(Math.cos(a) * r, Math.sin(a) * r);
   }
   return new THREE.ExtrudeGeometry(shape, { depth: 0.35, bevelEnabled: false }).translate(0, 0, -0.175);
-}
-
-/** A shield's faceted shell's edges, as thin prisms, so they read thicker than a line and can be instanced. */
-export function shellEdgeGeometry(): THREE.BufferGeometry {
-  const edges = new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(1, 1));
-  const position = edges.attributes.position!;
-  const parts: THREE.BufferGeometry[] = [];
-  const a = new THREE.Vector3();
-  const b = new THREE.Vector3();
-  const q = new THREE.Quaternion();
-  const m = new THREE.Matrix4();
-  for (let i = 0; i < position.count; i += 2) {
-    a.fromBufferAttribute(position, i);
-    b.fromBufferAttribute(position, i + 1);
-    const length = a.distanceTo(b);
-    const prism = new THREE.CylinderGeometry(0.018, 0.018, length, 3, 1, true);
-    q.setFromUnitVectors(UP, b.clone().sub(a).normalize());
-    m.compose(a.clone().add(b).multiplyScalar(0.5), q, new THREE.Vector3(1, 1, 1));
-    prism.applyMatrix4(m);
-    prism.deleteAttribute('uv');
-    parts.push(prism);
-  }
-  return mergeGeometries(parts)!;
 }
 
 /**
