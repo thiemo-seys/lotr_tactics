@@ -100,6 +100,7 @@ packages/client/
     tray.ts        the item tray's chips in order, the One Ring and the items, and what dropping one of them or Smith's Tongs from their rack on a unit or a chip asks the game to do (game-spec.md section 12; no DOM)
     portraits.ts   where a unit's portrait is, if it has one
     council.ts     the Council's pick order, each seal's initials, and which picks are new since the last view
+    see-board.ts   whether the Council or the Gift offer is put away to see the board, until what it shows changes (game-spec.md section 12, Keys; no DOM)
     item-art.ts    where an item's art is, and the One Ring's at each Corruption tier
     players.ts     the players list's rows
     meter.ts       the damage meter's figures for each unit, added up from a fight's events (section 8; no DOM)
@@ -139,8 +140,8 @@ packages/client/
       side-panels.ts  the trait tracker, and the players list with the person's Gifts
       trait-highlight.ts the trait highlight: which trait's line is hovered or focused, the shop's cards marked for it, and the menu's choice of look (ui/highlight-choice.ts), which the scene's trait-highlight.ts shows the units in
       viewing-bar.ts  the bar over another player's board, and the way back to the person's own
-      council.ts      the Council: the pick order's seals and the options' cards, each pick stamped as it comes, from council.ts
-      gift-offer.ts   the Gift offer: the cards dealt over the dimmed board, Reroll and See the board, picking by click or by the keys 1 to 3, and hiding it, from gift-art.ts, with styles/gift-offer.css and styles/gift-art.css
+      council.ts      the Council: the pick order's seals and the options' cards, each pick stamped as it comes, from council.ts, and putting it away to see the board, from see-board.ts, with styles/council.css and styles/see-board.css
+      gift-offer.ts   the Gift offer: the cards dealt over the dimmed board, Reroll and See the board, picking by click or by the keys 1 to 3, and hiding it, from gift-art.ts and see-board.ts, with styles/gift-offer.css and styles/gift-art.css
       panels.ts       the end, and the fight's banner
       results.ts      a round's results, and their animation: the outcome's own entrance, the victor of a Defeat, the HP lost, the gold coming in and the fade
       menu.ts         the menu and the lobby screen

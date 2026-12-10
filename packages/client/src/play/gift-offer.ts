@@ -1,7 +1,7 @@
 // The Gift offer on the play page (docs/game-spec.md section 12, Gifts): the three Gifts dealt over
 // the dimmed board as tall gilded cards, each with its art, tag and effect; picked with a click or
-// the keys 1, 2 and 3. It can be hidden to see and arrange the board behind it, as TFT's augments
-// can, until the person brings it back or the offer changes. What each card shows is worked out in
+// the keys 1, 2 and 3. It can be put away to see and arrange the board behind it, as TFT's augments
+// can, by its button or the B key (see-board.ts), until the person brings it back or the offer changes. What each card shows is worked out in
 // gift-art.ts; the reward arriving from the picked card is in rewards.ts.
 
 import { GIFTS, type GiftId } from '@lotr-tactics/sim';
@@ -10,6 +10,7 @@ import { GIFT_ART, giftEffectParts, giftTag } from '../gift-art.js';
 import { TIER_NAMES } from '../gifts.js';
 import { GIFT_TIER_ICONS } from '../icons.js';
 import { portraitUrl } from '../portraits.js';
+import { SeeBoard } from '../see-board.js';
 import { actionTip } from '../tips.js';
 import { el, icon, kbd, rebuild, setEnabled, show } from '../ui/dom.js';
 import { setTip } from '../ui/tooltip.js';
@@ -21,20 +22,16 @@ export class GiftOffer {
   private readonly options = element('gift-options');
   private readonly reroll = element('reroll-gifts');
   private readonly reopen = element('show-gifts');
-  /** The offer the person hid, as its ids joined, while it is still the offer. */
-  private hiddenOffer: string | null = null;
+  /** Whether the person has put the offer away, keyed by the offer, so a new one comes back. */
+  readonly seeBoard = new SeeBoard();
 
   /** `loading`: whether the loading screen covers the page, when the offer's keys do nothing. */
   constructor(
     private readonly flow: PlayFlow,
     loading: () => boolean,
   ) {
-    element('hide-gifts').addEventListener('click', () => {
-      this.hiddenOffer = JSON.stringify(flow.me().giftOffer);
-    });
-    this.reopen.addEventListener('click', () => {
-      this.hiddenOffer = null;
-    });
+    element('hide-gifts').addEventListener('click', () => this.seeBoard.toggle());
+    this.reopen.addEventListener('click', () => this.seeBoard.toggle());
     this.reroll.addEventListener('click', () => flow.act({ type: 'rerollGifts' }));
     setTip(this.reroll, () => {
       const check = flow.check({ type: 'rerollGifts' });
@@ -51,7 +48,7 @@ export class GiftOffer {
 
   /** Each frame: the person's offer while they plan on their own board, or null. */
   render(offer: readonly GiftId[] | null): void {
-    const hidden = offer !== null && this.hiddenOffer === JSON.stringify(offer);
+    const hidden = this.seeBoard.update(offer === null ? null : JSON.stringify(offer));
     show(this.panel, offer !== null && !hidden);
     show(this.reopen, hidden);
     if (offer === null || hidden) return;

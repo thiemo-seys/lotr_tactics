@@ -23,6 +23,7 @@
 @import './styles/trait-highlight.css';
 @import './styles/tray.css';
 @import './styles/recipe-panel.css';
+@import './styles/see-board.css';
 
 /* ---------------------------------------------------------------- Tokens */
 
@@ -5122,15 +5123,6 @@ body.play #traits {
   left: 0;
   z-index: var(--z-drag);
   pointer-events: none;
-}
-
-/* The hidden Gift offer's way back, where the offer stood. */
-.gift-reopen {
-  position: absolute;
-  top: var(--hud-banner-clear, 12px);
-  left: 50%;
-  z-index: var(--z-panel);
-  transform: translateX(-50%);
 }
 
 /* A round's results, and the end of the game. */

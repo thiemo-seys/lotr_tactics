@@ -1,0 +1,17 @@
+/*
+ * See the board (docs/game-spec.md section 12, Keys): the way back to the Council or the Gift offer
+ * while it is put away, where it stood (src/play/council.ts, src/play/gift-offer.ts).
+ */
+
+.board-reopen {
+  position: absolute;
+  top: var(--hud-banner-clear, 12px);
+  left: 50%;
+  z-index: var(--z-panel);
+  transform: translateX(-50%);
+}
+
+/* The Council's own button, last on its title's line. */
+#council #hide-council {
+  flex: none;
+}
