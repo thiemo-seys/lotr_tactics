@@ -5054,7 +5054,7 @@ body.play #traits {
   border-left-color: rgba(255, 240, 200, 0.5);
 }
 
-/* What follows the mouse while dragging. */
+/* What follows the mouse while dragging, aligned left so a caption appearing doesn't move the chip. */
 .drag-ghost {
   position: fixed;
   top: 0;
@@ -5063,7 +5063,7 @@ body.play #traits {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  align-items: center;
+  align-items: flex-start;
   pointer-events: none;
   margin: -22px 0 0 -22px;
 }
