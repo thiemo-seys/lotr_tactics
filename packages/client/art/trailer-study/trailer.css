@@ -1,0 +1,31 @@
+/* The trailer study's page: the view at the clip's size, with its overlays on top. */
+html,
+body.trailer {
+  margin: 0;
+  overflow: hidden;
+  background: #000;
+}
+#stage {
+  position: relative;
+  width: var(--w);
+  height: var(--h);
+  overflow: hidden;
+}
+#stage #view {
+  position: absolute;
+  inset: 0;
+}
+#view.no-labels .labels,
+#view.no-labels ~ .callouts,
+body.trailer .callouts {
+  display: none;
+}
+#view:not(.no-labels) .labels {
+  display: block;
+}
+#overlay,
+#frame {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}

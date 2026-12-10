@@ -19,6 +19,7 @@ The game's 3D models of units, monsters and summons, in the Faceted style (`docs
 - `style-study/`: the study that chose the style, kept as it was.
 - `star-study/`: the study that chose how star levels show, with its comparison page, kept as it was; [`star-study/ROLLOUT.md`](star-study/ROLLOUT.md) is how every unit got its 2★ and 3★ models.
 - `film-study/`: the study that remade the 19 units furthest from their film versions after the films' costume and creature design, never an actor's likeness, with three designs each, kept as it was; [`film-study/ROLLOUT.md`](film-study/ROLLOUT.md) is which design each unit got and how it became its models at all three star levels.
+- `trailer-study/`: five short trailer clips in five styles, filmed from real fights in the fight viewer's scene, for choosing the release trailer's look (`trailer-study/README.md`).
 
 ## Star levels
 

@@ -57,6 +57,10 @@ The four tracks in `packages/client/public/music/` (`calm.mp3`, `fight-start.mp3
 
 There are no sound files. The interface's sounds and every unit's ability sound are synthesized in the browser with Web Audio, from tones written as code: sine, triangle, square and sawtooth waves and band-passed noise, each with a pitch glide, an attack, a decay and an optional low-pass (`packages/client/src/sound.ts`, `ability-sounds.ts`). The ability sounds' takes were written as code in the ability-sound study (`packages/client/art/sound-study/takes.ts`) and chosen by ear there (its `README.md`); no recordings, samples or generation service went into them. They are the project's own.
 
+## Trailer study
+
+The sound effects in `packages/client/art/trailer-study/sfx/` (`braam`, `clack`, `coins`, `drone`, `horn`, `impact`, `pageturn`, `pop`, `riser`, `unsheathe` and `whoosh`, `.mp3`) are not the project's own: they were generated from text prompts with [ElevenLabs](https://elevenlabs.io)' sound effects model, for the study's clips only. Nothing in the game uses them or ships with it. What they may be used for is set by the ElevenLabs terms and the plan of the account that generated them; check those before a trailer made with them is published.
+
 ## The project's own files
 
 Made for the game by its own scripts or by hand, and covered by `LICENSE` as far as the project's rights go. Many of them depict The Lord of the Rings, which `LICENSE` doesn't cover (`NOTICE.md`).

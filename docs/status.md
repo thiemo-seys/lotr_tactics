@@ -120,6 +120,7 @@ The milestone in `server-spec.md` is built. Everything here but `server.ts` and 
 | The menu as a landing screen: key art from the 3★ models, the title, the ways to play, and the news, posts written by hand with one for each version | built | `server-spec.md` 10, Menu | `play.html`, `play/menu.ts`, `news.ts`, `styles/menu.css`, `menu-news.css`; `art/key-art/`, written to `public/key-art/` by `pnpm key-art` |
 | Item art, the One Ring's at its Corruption tier | built | `viewer-spec.md` 2, Item art | `item-art.ts`; `art/items/` (three designs an item, the pick in `picks.json`), written to `public/items/` by `pnpm items` |
 | Effects look: punchy | chosen | `viewer-spec.md` 5, Effects | `art/effects-study/` |
+| Release trailer: five styles cut from real fights (AAA cinematic, gameplay hype, storybook, tilt-shift diorama, roster reveal), none picked yet | open | none: a study | `art/trailer-study/` (its `README.md`); the clips are rendered to its `out/`, left out of git |
 
 Gimli was the pilot for the rigs, and workflow 2 of `animation-plan.md` rigged the other 35, the Riders on rigged mounts among them, then checked full boards and clashes (`art/clash.py`). Each 2★ model is its 1★ model with the gear on and the same rig. Workflow 3 gave the PvE monsters and the summons rigged models of their own: the goblin, the goblin archer, the Orc grunt and the Eye's Nazgûl; the warg and the Mûmak, beasts rigged with a mount's bones; the Cave Troll and the Balrog, Large figures; and the Watcher, a creature of tentacle chains. The models' story, run by run, with what each check found, is in `animation-plan.md`; the models themselves are listed in `art/README.md`.
 
@@ -144,4 +145,5 @@ The five arenas after the ruins were chosen in `art/arena-study/`. Mordor comes 
 - **Smoothness on a real GPU:** full boards have only been checked with software WebGL (`animation-plan.md`, Later).
 - **Phone and tablet apps:** the game on Android and iPhone, as apps of their own (`design.md` 13).
 - **The rest of `animation-plan.md`, Later:** an `attack` cut short by a `cast` a tick or two after it, cross-fades that take a Large model out of its clip's room, reactions to hits, a second attack and channelled casts.
+- **The release trailer:** a style to pick from `art/trailer-study/`, then a full cut, with a narrator and a score of its own.
 - **`design.md` 12, Still to define:** PvE enemies' stats and loot tables, and whether Riders stay mounted; leap speed and chained interrupts are chosen for now, to look at again.
