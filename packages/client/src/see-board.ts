@@ -20,6 +20,12 @@ export class SeeBoard {
     return key !== null && this.away === key;
   }
 
+  /** Forgets it was put away, when a game ends, so the next game's overlays open shown even where their keys repeat. */
+  reset(): void {
+    this.away = null;
+    this.up = null;
+  }
+
   /** Puts the overlay away, or brings it back. False when it isn't up, so there is nothing to do. */
   toggle(): boolean {
     if (this.up === null) return false;

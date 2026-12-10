@@ -342,6 +342,10 @@ function backToMenu(message: string): void {
   connection = null;
   pendingBots = false;
   flow.reset(message);
+  // The next game's Council and Gift offer open shown, though their rounds repeat, even when it
+  // starts before a frame out of a game has been drawn.
+  councilSeeBoard.reset();
+  gifts.seeBoard.reset();
   history.replaceState(null, '', location.pathname);
 }
 
@@ -427,8 +431,10 @@ function render(now: number): void {
   hud.render(now);
   if (!inGame) {
     // Behind the menu and the lobby, the board alone, as when the page opens: a game left behind
-    // goes, so nothing there moves or is drawn again until something changes.
+    // goes, so nothing there moves or is drawn again until something changes. Nor does what was put away.
     scene.showBoard();
+    councilSeeBoard.reset();
+    gifts.seeBoard.reset();
     show(banner, false);
     return;
   }
