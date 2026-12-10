@@ -11,5 +11,6 @@ import bolts from './bolts.js';
 import untargetable from './untargetable.js';
 import stunImmune from './stun-immune.js';
 import summon from './summon.js';
+import pit from './pit.js';
 
-export const DECISIONS: readonly Decision[] = [shield, heal, lifesteal, marks, horns, strikes, bolts, untargetable, stunImmune, summon];
+export const DECISIONS: readonly Decision[] = [shield, heal, lifesteal, marks, horns, strikes, bolts, untargetable, stunImmune, summon, pit];

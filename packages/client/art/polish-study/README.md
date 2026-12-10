@@ -24,6 +24,7 @@ The scenes are scripted, not sim fights: their timings are close to the game's b
 | `untargetable` | Frodo slips away and strikes | a fade to 35% |
 | `stun-immune` | Uglúk's Bred for war shrugs off a stun | a label icon only |
 | `summon` | Gothmog's Orcs arrive | they appear |
+| `pit` | the same, for five ways From the pits could open the ground | they appear |
 
 ## Picked
 
@@ -32,7 +33,9 @@ auras, Call of Gondor, Cataclysm, Living blue fire, Into the Unseen, Iron skin a
 Two were changed after the first look: Cataclysm's ring of hexes now heats up through the wind-up,
 flashes white-hot at the blow and cools to glowing cracks, and From the pits lost its round puddle of
 fire for the hex itself: it cracks along its seams, its wedges fall away down a shaft of fire, and
-the grunt rides the molten rock up, which cools to a crust and fades back into the tile.
+the grunt rides the molten rock up, which cools to a crust and fades back into the tile. The `pit`
+decision sets that beside four other pits to pick from: a heaved crater, a fissure, a fire lift and
+an eruption.
 
 ## Files
 

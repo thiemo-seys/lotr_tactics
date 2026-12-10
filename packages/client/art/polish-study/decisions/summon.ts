@@ -2,33 +2,33 @@
 // Today they simply appear on the tick they come, with nothing to say where they came from.
 
 import * as THREE from 'three';
-import { decision } from '../decision.js';
+import { decision, type Decision } from '../decision.js';
 import { Burst, Glow, Ring, additive, canvasTexture, easeIn, easeOut, glowSprite, groundQuad, hash, kick, ringTexture, smooth, NOISE_GLSL } from '../kit.js';
 import { stoneTiles } from '../../../src/tiles.js';
 import { at, type Actor, type Ctx } from '../stage.js';
 import { swing, todayRing, windUp } from './marks-parts.js';
 
-type K = 'gothmog' | 'gruntL' | 'gruntR' | 'aragorn' | 'gimli';
+export type K = 'gothmog' | 'gruntL' | 'gruntR' | 'aragorn' | 'gimli';
 
-interface Beats {
+export interface Beats {
   /** When the grunts come: the cast's release, the tick their `summon` events are on. */
   readonly arrive: number;
   readonly grunts: readonly Actor[];
 }
 
 /** Gothmog's ability colour (unit-looks.ts). */
-const EMBER = 0xe06a2a;
-const DUST = 0x8a7660;
+export const EMBER = 0xe06a2a;
+export const DUST = 0x8a7660;
 
 /** Back-out easing: past 1 and back, for a spring or a pop. */
-function back(x: number, over = 1.7): number {
+export function back(x: number, over = 1.7): number {
   if (x <= 0) return 0;
   if (x >= 1) return 1;
   return 1 + (over + 1) * (x - 1) ** 3 + over * (x - 1) ** 2;
 }
 
 /** Hides each grunt until `from`, then shows it at `alpha`, with its bar from the tick it comes. */
-function reveal(grunt: Actor, b: Beats, alpha: (t: number) => number): void {
+export function reveal(grunt: Actor, b: Beats, alpha: (t: number) => number): void {
   grunt.alpha = (t) => (t < b.arrive ? 0 : alpha(t));
 }
 
@@ -246,16 +246,16 @@ function sigil(ctx: Ctx, b: Beats): void {
 // 5. AAA: up out of a pit of fire, on the molten rock that wells up it
 
 /** How far down the shaft goes, and the hex's corner radius (src/layout.ts). */
-const SHAFT = 1.2;
-const R = 0.94;
+export const SHAFT = 1.2;
+export const R = 0.94;
 
 /** The six corners of a hex, round from the one on +z, as the board's tiles have them. */
-function corners(r: number): THREE.Vector2[] {
+export function corners(r: number): THREE.Vector2[] {
   return Array.from({ length: 6 }, (_, k) => new THREE.Vector2(r * Math.sin((k * Math.PI) / 3), r * Math.cos((k * Math.PI) / 3)));
 }
 
 /** The board's tiles and the index of the one at a point, to take its colour from. */
-function tileAt(ctx: Ctx, p: THREE.Vector3): { colour: THREE.Color } {
+export function tileAt(ctx: Ctx, p: THREE.Vector3): { colour: THREE.Color } {
   const colour = new THREE.Color(0xc08a5a);
   const board = ctx.root.parent?.children.find((o): o is THREE.InstancedMesh => o instanceof THREE.InstancedMesh);
   if (board === undefined) return { colour };
@@ -277,7 +277,7 @@ function tileAt(ctx: Ctx, p: THREE.Vector3): { colour: THREE.Color } {
  * the shaft and the units are, so the shaft and the grunt in it show through the hole and nowhere
  * else: the ground round the hex still hides what is under it.
  */
-function holeMaterial(): THREE.ShaderMaterial {
+export function holeMaterial(): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     transparent: true,
     depthFunc: THREE.AlwaysDepth,
@@ -288,7 +288,7 @@ function holeMaterial(): THREE.ShaderMaterial {
 }
 
 /** The shaft's walls: dark rock at the top, glowing hotter down to the fire, with molten veins. */
-function wallMaterial(): THREE.ShaderMaterial {
+export function wallMaterial(): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     uniforms: { time: { value: 0 }, heat: { value: 0 } },
     transparent: true,
@@ -321,7 +321,7 @@ function wallMaterial(): THREE.ShaderMaterial {
  * The molten rock that wells up the shaft: churning fire while `heat` is 1, a dark crust forming
  * over it with glowing cracks as it cools, and gone, to the tile under it, at 0.
  */
-function lavaMaterial(): THREE.ShaderMaterial {
+export function lavaMaterial(): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     uniforms: { time: { value: 0 }, heat: { value: 1 } },
     transparent: true,
@@ -364,7 +364,7 @@ function lavaMaterial(): THREE.ShaderMaterial {
 }
 
 /** Cracks from the hex's middle to its corners and round its rim, where it splits into six. */
-function seamsTexture(): THREE.CanvasTexture {
+export function seamsTexture(): THREE.CanvasTexture {
   return canvasTexture(256, (g, s) => {
     const c = s / 2;
     const r = (s / 2) * (R / (R * 1.04));
@@ -424,7 +424,7 @@ function wedge(parent: THREE.Object3D, at: THREE.Vector3, k: number, material: T
   return { pivot, turn: (angle) => pivot.quaternion.setFromAxisAngle(axis, sign * angle) };
 }
 
-function fromThePits(ctx: Ctx, c: Record<K, Actor>, b: Beats): void {
+export function fromThePits(ctx: Ctx, c: Record<K, Actor>, b: Beats): void {
   const seams = seamsTexture();
   const hexDisc = new THREE.CircleGeometry(R, 6, Math.PI / 2).rotateX(-Math.PI / 2);
   b.grunts.forEach((g, i) => {
@@ -535,7 +535,7 @@ function fromThePits(ctx: Ctx, c: Record<K, Actor>, b: Beats): void {
 
 // ---------------------------------------------------------------------------------------------
 
-export default decision<Beats, K>({
+export const SUMMON: Decision<Beats, K> = {
   id: 'summon',
   title: 'Summons',
   today: 'The grunts are simply there on the tick they come, with their health bars, and nothing says where they came from. Easy to miss in a busy fight, and it looks like a pop-in.',
@@ -633,4 +633,6 @@ export default decision<Beats, K>({
       },
     },
   ],
-});
+};
+
+export default decision(SUMMON);
