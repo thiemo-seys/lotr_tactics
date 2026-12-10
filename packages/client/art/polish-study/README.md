@@ -30,12 +30,13 @@ The scenes are scripted, not sim fights: their timings are close to the game's b
 
 Option 5, the AAA look, for all ten: Aegis of light, Grace of Imladris, Precious hunger, Living
 auras, Call of Gondor, Cataclysm, Living blue fire, Into the Unseen, Iron skin and From the pits.
-Two were changed after the first look: Cataclysm's ring of hexes now heats up through the wind-up,
-flashes white-hot at the blow and cools to glowing cracks, and From the pits lost its round puddle of
-fire for the hex itself: it cracks along its seams, its wedges fall away down a shaft of fire, and
-the grunt rides the molten rock up, which cools to a crust and fades back into the tile. The `pit`
-decision sets that beside four other pits to pick from: a heaved crater, a fissure, a fire lift and
-an eruption.
+Cataclysm was changed after the first look: its ring of hexes now heats up through the wind-up,
+flashes white-hot at the blow and cools to glowing cracks. From the pits' round puddle of fire didn't
+work, so the `pit` decision set five ways of bringing the grunts up beside each other (a rising rock,
+a heaved crater, a fissure, a fire lift and an eruption), and the eruption was picked: the hex's seams
+flash, a column of fire bursts up out of it with the grunt rising inside, glowing, and it falls back,
+leaving the seams cooling. No pit is drawn, so it is the quickest of the five and needs no hole cut
+through the board.
 
 ## Files
 
