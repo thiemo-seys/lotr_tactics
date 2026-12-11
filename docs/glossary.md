@@ -353,6 +353,7 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Afterglow | The 30 ticks display time runs on after a fight's end, at no more than normal speed, so its effects finish. | `viewer-spec.md` 5 |
 | Pose time | The time units' clips follow: display time until the afterglow ends, then running on while the finished fight stays on screen, so a victory plays out. | `viewer-spec.md` 5 |
 | Aegis | The shell of light the client draws round a shielded unit, from its first shield until the last expires, is used up or the unit dies: it dims and cracks as damage wears its shields and breaks into shards when it is used up. | `viewer-spec.md` 5 |
+| Bloom (heal) | What the client draws on a unit an ability heals as the heal lands: a circle of runes under it, a column of rising light with motes, and its health bar filling. Not a heal from a trait, an item or a Gift. | `viewer-spec.md` 5 |
 | Star-up | What the client plays when a merge takes a unit up a star level: the spent copies' shards gathering into the kept copy, and at 3★ a gold shell that cracks off, before its new model shows. | `viewer-spec.md` 4 |
 | Kept copy | In a merge, the copy whose numeric id the merged unit keeps (`game-spec.md` 7.3); its star-up plays where it stands. | `viewer-spec.md` 4 |
 | Spent copy | In a merge, a copy that goes into the kept copy and is gone: one from the board or bench, or one that was never there, as one bought; its shards gather into the kept copy in the star-up. | `viewer-spec.md` 4 |

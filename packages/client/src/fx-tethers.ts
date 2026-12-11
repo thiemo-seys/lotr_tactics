@@ -6,6 +6,7 @@
 
 import * as THREE from 'three';
 import { hash } from './easing.js';
+import type { Effects } from './effects.js';
 import type { FxUnits } from './fx.js';
 import { Layer, UP, faceted, flatOn, paint } from './fx-parts.js';
 import type { MutablePoint, Playback } from './playback.js';
@@ -60,7 +61,8 @@ export class TetherView {
   }
 
   /** Fills the layers from the marks live at `time`. */
-  draw(t: Tethers, playback: Playback, units: FxUnits, time: number): void {
+  draw(fx: Effects, playback: Playback, units: FxUnits, time: number): void {
+    const t = fx.tethers;
     this.drawPulls(t, playback, units, time);
     this.drawWisps(t, playback, units, time);
     this.drawDespair(t, playback, units, time);

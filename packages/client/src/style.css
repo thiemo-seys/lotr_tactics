@@ -10,6 +10,7 @@
 @import './styles/council.css';
 @import './styles/end.css';
 @import './styles/shop-card.css';
+@import './styles/health.css';
 @import './styles/mana.css';
 @import './styles/pits.css';
 @import './styles/viewer-bar.css';
@@ -3058,11 +3059,6 @@ button.timer {
 
 .unit-label .bar.health .shield {
   background: linear-gradient(180deg, #ffffff, #c9d1dc);
-}
-
-/* Health just lost: a pale chunk after the bar, which holds, then drains (effects.ts). */
-.unit-label .bar.health .drain {
-  background: linear-gradient(180deg, #fffaf0, #f1dfc4);
 }
 
 /* Tick marks every chunk of health, heavier every block (labels.ts sets both as shares of the bar). */

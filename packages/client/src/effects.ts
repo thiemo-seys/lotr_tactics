@@ -30,10 +30,12 @@ import { HEX_SPACING, hexToWorld, type Point } from './layout.js';
 import { EFFECTS, GIFT_FX, type AbilityLook } from './look.js';
 import type { MutablePoint, Playback } from './playback.js';
 import { Graces } from './graces.js';
+import { Heals } from './heals.js';
 import { Shields } from './shields.js';
 import { Poisons } from './poisons.js';
 import { SWEEP_PATH, TEAM_HALVES, sweepHead, sweepShareAt } from './team-halves.js';
 import { Tethers } from './tethers.js';
+import { prune } from './timed.js';
 import type {
   AimLine,
   Burst,
@@ -216,6 +218,8 @@ export class Effects {
   readonly poisons: Poisons;
   /** Shields' aegis of light, its wear, its blows and its break (shields.ts). */
   readonly shields = new Shields();
+  /** An ability's heals: the healer's circle, the ribbons and the blooms (heals.ts). */
+  readonly heals = new Heals();
 
   constructor(readonly playback: Playback) {
     this.tethers = new Tethers(playback);
@@ -238,6 +242,7 @@ export class Effects {
     this.graces.update(this.still);
     this.poisons.update(this.still);
     this.shields.prune(time, this.still);
+    this.heals.prune(time, this.still);
   }
 
   private readonly lists: readonly Timed[][] = [
@@ -688,7 +693,7 @@ export class Effects {
         break;
       }
       case 'heal':
-        this.reach(e.source, e.target, e.tick, null);
+        this.heals.heal(e, this.reach(e.source, e.target, e.tick, null));
         break;
       case 'shield':
         this.shields.shield(e, this.reach(e.source, e.target, e.tick, null));
@@ -902,6 +907,7 @@ export class Effects {
       cast.owned.push({ effect, needs, comes });
     };
     own(this.gathers, { start: e.tick, end: e.releaseTick + ticks(EFFECTS.gather.fade), unit: e.unit, colour: look.colour, release: e.releaseTick, dropped: null }, Infinity, e.releaseTick);
+    this.heals.cast(e, abilityOf(unit.unitId), own);
 
     for (const aim of e.aims) {
       // Projectiles and lobs that have left land if the caster dies; strikes, dashes and charges need it.
@@ -1099,7 +1105,7 @@ export class Effects {
         const colour = type === null ? cast.look.colour : sparks[type];
         this.bursts.push({ start: tick, end: tick + ticks(sparks.seconds), unit, x: 0, y: 0, z: 0, colour, count: isBig ? sparks.bigCount : sparks.count, speed: sparks.speed, seed: this.bursted++, heart: false });
         this.glows.push({ start: tick, end: tick + ticks(impactGlow.seconds), unit, x: 0, y: 0, z: 0, colour: 0xfff0d0, size: isBig ? impactGlow.bigSize : impactGlow.size });
-      } else {
+      } else if (!this.heals.bloomed(unit, tick)) {
         this.glows.push({ start: tick, end: tick + ticks(0.4), unit, x: 0, y: 0, z: 0, colour: cast.look.colour, size: 1.6 });
       }
     }
@@ -1182,14 +1188,4 @@ function reach(centre: Point, hexes: readonly { readonly hex: Hex }[]): number {
     far = Math.max(far, Math.hypot(x - centre.x, z - centre.z));
   }
   return far + HEX_REACH;
-}
-
-/** Drops the effects that have ended by `time`, or never start (`cut`), in place, so the list stays the same array. */
-function prune(list: Timed[], time: number): void {
-  let kept = 0;
-  for (let i = 0; i < list.length; i++) {
-    const effect = list[i]!;
-    if (effect.end > time && effect.end > effect.start) list[kept++] = effect;
-  }
-  list.length = kept;
 }

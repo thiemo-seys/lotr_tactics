@@ -4,7 +4,10 @@
 
 import type { Team } from '@lotr-tactics/sim';
 import type { Vec3Out } from './effect-types.js';
+import type { Effects } from './effects.js';
+import type { Layer } from './fx-parts.js';
 import type { ShotLook } from './look.js';
+import type { Playback } from './playback.js';
 import type { StarUp, StarUpFrame } from './starup.js';
 
 /** What the effects need to know of the units the scene draws, by their id in the fight. */
@@ -54,4 +57,14 @@ export interface StarUpPieces {
   chest: number;
   /** Where each spent copy's shards set off from: x, y and z for each, in the order of its spent copies. */
   readonly sources: Float32Array;
+}
+
+/**
+ * A part of FxView drawn by a module of its own (fx-tethers.ts, fx-graces.ts, fx-poisons.ts,
+ * fx-shields.ts, fx-heals.ts): its layers, which FxView begins, ends, compiles and disposes with its
+ * others, and how it fills them from the effects live at `time`.
+ */
+export interface FxPart {
+  readonly layers: readonly Layer[];
+  draw(fx: Effects, playback: Playback, units: FxUnits, time: number): void;
 }

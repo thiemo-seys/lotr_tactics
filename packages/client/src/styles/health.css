@@ -1,0 +1,16 @@
+/* The marks on a fighting unit's health bar besides its fill and shield (docs/viewer-spec.md
+   section 5, Effects): the chunk of health just lost, and the part an ability just healed. */
+
+/* Health just lost: a pale chunk after the bar, which holds, then drains (effects.ts). */
+.unit-label .bar.health .drain {
+  background: linear-gradient(180deg, #fffaf0, #f1dfc4);
+}
+
+/* Health an ability just healed: the part of the bar it filled, glowing pale for a moment (heals.ts). */
+.unit-label .bar.health .healed {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: linear-gradient(180deg, #f4fff6, #b9f5cb);
+  box-shadow: 0 0 5px #9cf0b0;
+}

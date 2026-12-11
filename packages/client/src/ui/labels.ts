@@ -44,12 +44,18 @@ export interface LabelMarks {
   /** The mana a Sage just fed it, which glows on its mana bar, and how strongly, from 0 to 1 (tethers.ts, fedInto). */
   fed: number;
   fedGlow: number;
-  /** The part of a Grace's heal its health bar doesn't show yet, filling from the sliver a save left (graces.ts, healHeld). */
+  /**
+   * The part of its heals its health bar doesn't show yet: a Grace's, filling from the sliver a save
+   * left (graces.ts, healHeld), and an ability's, filling as it lands (heals.ts, healHeld).
+   */
   healHeld: number;
+  /** The Health an ability just healed, which glows on its health bar as the bar fills, and how strongly, from 0 to 1 (heals.ts, healedInto). */
+  healed: number;
+  healedGlow: number;
 }
 
 /** No marks, for a label updated without any. */
-const NO_MARKS: LabelMarks = { prey: null, shrugs: 0, istari: 0, rohan: 0, manaLost: 0, fed: 0, fedGlow: 0, healHeld: 0 };
+const NO_MARKS: LabelMarks = { prey: null, shrugs: 0, istari: 0, rohan: 0, manaLost: 0, fed: 0, fedGlow: 0, healHeld: 0, healed: 0, healedGlow: 0 };
 
 const STACKS = ['istari', 'rohan'] as const;
 
@@ -89,6 +95,8 @@ export class UnitLabel {
   /** The pale chunk after the mana bar for mana a drain took, and the glow over mana a Sage fed it. */
   private readonly manaDrain: HTMLElement | null = null;
   private fedMark: HTMLElement | null = null;
+  /** The glow over the part of the health bar an ability just healed, made on its first heal. */
+  private healedMark: HTMLElement | null = null;
   /** For an executed unit, the health its bar showed as it died, which its chunk drains (`executed`); null until then. */
   private executedFrom: number | null = null;
   /** The part of the mana bar a Gift gave, tinted in its tier's colour until the unit's first cast. */
@@ -109,7 +117,7 @@ export class UnitLabel {
   /** The star level the medallion and frame show. */
   private star: Star | null;
   /** What the DOM shows now. */
-  private shown = { health: -1, shield: -1, total: -1, mana: -1, statuses: -1, drain: -1, manaDrain: -1, fedWidth: 0, fedLeft: 0, fedGlow: 0, prey: '' as Team | '', shrugs: -1, istari: 0, rohan: 0, silenced: false };
+  private shown = { health: -1, shield: -1, total: -1, mana: -1, statuses: -1, drain: -1, manaDrain: -1, fedWidth: 0, fedLeft: 0, fedGlow: 0, healedWidth: 0, healedLeft: 0, healedGlow: 0, prey: '' as Team | '', shrugs: -1, istari: 0, rohan: 0, silenced: false };
   /** The medallion's turn and size, and its rays' opacity, size and turn, as the DOM shows them. */
   private readonly turned = { turn: 0, pop: 1, rays: 0, raysScale: 1, raysTurn: 0 };
 
@@ -254,6 +262,7 @@ export class UnitLabel {
     shown.health = health;
     shown.shield = shield;
     shown.total = total;
+    this.markHealed(unit.health, health, total, marks);
     if (this.manaFill !== null && unit.mana !== shown.mana) {
       // A cast spends the mana, and the Gift's part with it.
       if (this.giftTint !== null && shown.mana >= 0 && castSpent(shown.mana, unit.mana)) {
@@ -331,6 +340,32 @@ export class UnitLabel {
     this.fedMark.style.left = `${left}%`;
     this.fedMark.style.width = `${width}%`;
     this.fedMark.style.opacity = String(glow);
+  }
+
+  /**
+   * The glow over the part of the health bar an ability just healed (docs/viewer-spec.md section 5,
+   * Heals): from where its health was before the heal to where the bar has filled to, `shown`.
+   * Written only when it changes, in steps of a tenth of a percent and a twentieth of its strength.
+   */
+  private markHealed(health: number, shown: number, total: number, marks: LabelMarks): void {
+    const from = Math.max(0, health - marks.healed);
+    const width = marks.healedGlow > 0 ? Math.round((1000 * Math.max(0, shown - from)) / total) / 10 : 0;
+    const left = width > 0 ? Math.round((1000 * from) / total) / 10 : 0;
+    const glow = width > 0 ? Math.round(20 * marks.healedGlow) / 20 : 0;
+    const last = this.shown;
+    if (width === last.healedWidth && left === last.healedLeft && glow === last.healedGlow) return;
+    last.healedWidth = width;
+    last.healedLeft = left;
+    last.healedGlow = glow;
+    if (this.healedMark === null) {
+      if (width <= 0) return;
+      this.healedMark = el('i', 'healed');
+      this.bar!.append(this.healedMark);
+    }
+    this.healedMark.hidden = width <= 0;
+    this.healedMark.style.left = `${left}%`;
+    this.healedMark.style.width = `${width}%`;
+    this.healedMark.style.opacity = String(glow);
   }
 
   /** Shows the prey's mark, a Hobbit's pips and the stacks' counts, writing only what has changed. */
