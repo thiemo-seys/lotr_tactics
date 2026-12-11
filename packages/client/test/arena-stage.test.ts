@@ -3,6 +3,7 @@
 
 import * as THREE from 'three';
 import { describe, expect, it, vi } from 'vitest';
+import { ARENAS } from '../src/look.js';
 import type { Post } from '../src/post.js';
 
 vi.mock('three/addons/loaders/GLTFLoader.js', () => ({
@@ -64,5 +65,20 @@ describe("the arena's ambience, switched on and off", () => {
     await Promise.resolve();
     expect(stage.ambience).toBeNull();
     expect(ambienceIn(scene)).toBeUndefined();
+  });
+});
+
+describe("the arena's lights", () => {
+  it('shine at the strengths of the arena drawn, and of the next one once it has loaded', async () => {
+    const { scene, stage } = await staged(false);
+    const sky = scene.children.find((c) => c instanceof THREE.HemisphereLight)!;
+    const sun = scene.children.find((c) => c instanceof THREE.DirectionalLight)!;
+    expect(sky.intensity).toBe(ARENAS.mordor.lights.ambient);
+    expect(sun.intensity).toBe(ARENAS.mordor.lights.sunIntensity);
+    stage.choose('ruins');
+    await loadArena('ruins');
+    await Promise.resolve();
+    expect(sky.intensity).toBe(ARENAS.ruins.lights.ambient);
+    expect(sun.intensity).toBe(ARENAS.ruins.lights.sunIntensity);
   });
 });
