@@ -1,13 +1,13 @@
-/* The Red Book's Lórien look, its lists: every unit as an arched card with its cost on a leaf,
-   the traits, the recipe grid, statuses, rules and search (red-book-lorien.css has the page). */
+/* The Compendium's Lórien look, its lists: every unit as an arched card with its cost on a leaf,
+   the traits, the recipe grid, statuses, rules and search (compendium-lorien.css has the page). */
 
-.look-lorien .rb-cards:not(.rb-trait-cards) {
+.look-lorien .cm-cards:not(.cm-trait-cards) {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
 }
 
-.look-lorien .rb-card:not(.rb-trait-card) {
+.look-lorien .cm-card:not(.cm-trait-card) {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -19,16 +19,16 @@
   border-radius: 80px 80px 12px 12px;
 }
 
-.look-lorien .rb-card:not(.rb-trait-card):hover {
+.look-lorien .cm-card:not(.cm-trait-card):hover {
   background: var(--book-hover);
 }
 
-.look-lorien .rb-card[aria-pressed='true'] {
+.look-lorien .cm-card[aria-pressed='true'] {
   outline: 2px solid var(--book-accent);
   outline-offset: 1px;
 }
 
-.look-lorien .rb-card .rb-face {
+.look-lorien .cm-card .cm-face {
   width: 86px;
   height: 96px;
   margin-bottom: 8px;
@@ -37,7 +37,7 @@
 }
 
 /* The cost on a leaf. */
-.look-lorien .rb-card-cost {
+.look-lorien .cm-card-cost {
   position: absolute;
   top: 84px;
   right: calc(50% - 50px);
@@ -54,14 +54,14 @@
   border-radius: 0 70% 0 70%;
 }
 
-.look-lorien .rb-card-name {
+.look-lorien .cm-card-name {
   font-size: 18px;
   font-weight: 600;
   line-height: 1.1;
   color: var(--book-ink);
 }
 
-.look-lorien .rb-card-sub {
+.look-lorien .cm-card-sub {
   margin-top: 2px;
   font-size: 13px;
   font-variant: small-caps;
@@ -69,13 +69,13 @@
   letter-spacing: 0.03em;
 }
 
-.look-lorien .rb-trait-cards {
+.look-lorien .cm-trait-cards {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
 
-.look-lorien .rb-trait-card {
+.look-lorien .cm-trait-card {
   justify-content: flex-start;
   text-align: left;
   background: var(--book-panel);
@@ -83,25 +83,25 @@
   border-radius: 10px;
 }
 
-.look-lorien .rb-trait-card:hover {
+.look-lorien .cm-trait-card:hover {
   background: var(--book-hover);
 }
 
-.look-lorien .rb-trait-card .icon {
+.look-lorien .cm-trait-card .icon {
   color: var(--book-accent);
 }
 
-.look-lorien .rb-trait-card .rb-card-name {
+.look-lorien .cm-trait-card .cm-card-name {
   flex: 1;
   font-size: 17px;
 }
 
-.look-lorien .rb-trait-card .rb-card-sub {
+.look-lorien .cm-trait-card .cm-card-sub {
   margin: 0;
   font-size: 12px;
 }
 
-.look-lorien .rb-emblem {
+.look-lorien .cm-emblem {
   width: 110px;
   height: 130px;
   color: var(--book-accent);
@@ -110,7 +110,7 @@
   border-radius: 55px 55px 12px 12px;
 }
 
-.look-lorien .rb-count {
+.look-lorien .cm-count {
   font-family: var(--font-body);
   font-size: 12px;
   font-weight: 700;
@@ -119,11 +119,11 @@
   border-radius: 0 70% 0 70%;
 }
 
-.look-lorien .rb-levels li {
+.look-lorien .cm-levels li {
   border-bottom: 1px dotted var(--book-line-2);
 }
 
-.look-lorien .rb-unit-link {
+.look-lorien .cm-unit-link {
   font-family: var(--font-body);
   font-size: 12.5px;
   background: var(--book-soft);
@@ -131,11 +131,11 @@
   border-radius: 999px;
 }
 
-.look-lorien .rb-unit-link:hover {
+.look-lorien .cm-unit-link:hover {
   border-color: var(--book-accent);
 }
 
-.look-lorien .rb-glow {
+.look-lorien .cm-glow {
   width: 130px;
   height: 130px;
   background: radial-gradient(circle, #3a4a32, #1d2619);
@@ -143,109 +143,109 @@
   border-radius: 50%;
 }
 
-.look-lorien .rb-item-detail .rb-text,
-.look-lorien .rb-trait-detail .rb-text {
+.look-lorien .cm-item-detail .cm-text,
+.look-lorien .cm-trait-detail .cm-text {
   text-align: center;
 }
 
-.look-lorien .rb-item-stats {
+.look-lorien .cm-item-stats {
   font-family: var(--font-body);
   font-size: 13px;
   color: var(--book-muted);
   text-align: center;
 }
 
-.look-lorien .rb-item {
+.look-lorien .cm-item {
   background: #2b3826;
   border-radius: 10px;
 }
 
-.look-lorien .rb-item:hover {
+.look-lorien .cm-item:hover {
   background: #3a4a32;
 }
 
-.look-lorien .rb-item[aria-pressed='true'] {
+.look-lorien .cm-item[aria-pressed='true'] {
   outline: 2px solid var(--book-gold);
   outline-offset: 1px;
 }
 
-.look-lorien .rb-none {
+.look-lorien .cm-none {
   border: 1px dashed var(--book-line-2);
   border-radius: 10px;
 }
 
 /* ---------------------------------------------------------------- Statuses, rules and search */
 
-.look-lorien .rb-status {
+.look-lorien .cm-status {
   background: var(--book-panel);
   border: 1px solid var(--book-line);
   border-radius: 12px;
 }
 
-.look-lorien .rb-status-icon {
+.look-lorien .cm-status-icon {
   color: var(--book-accent);
 }
 
-.look-lorien :is(.rb-status-name, .rb-rule-title) {
+.look-lorien :is(.cm-status-name, .cm-rule-title) {
   font-size: 21px;
   font-style: italic;
   font-weight: 600;
   color: var(--book-ink);
 }
 
-.look-lorien .rb-rule-title .icon {
+.look-lorien .cm-rule-title .icon {
   color: var(--book-accent);
 }
 
-.look-lorien .rb-statuses .rb-unit-link {
+.look-lorien .cm-statuses .cm-unit-link {
   padding: 0;
   background: none;
   border: 0;
 }
 
-.look-lorien .rb-unit-link .rb-face {
+.look-lorien .cm-unit-link .cm-face {
   width: 26px;
   height: 26px;
 }
 
-.look-lorien .rb-rule-section {
+.look-lorien .cm-rule-section {
   padding: 16px 20px;
   background: var(--book-panel);
   border: 1px solid var(--book-line);
   border-radius: 12px;
 }
 
-.look-lorien .rb-table {
+.look-lorien .cm-table {
   font-family: var(--font-body);
   font-size: 13px;
 }
 
-.look-lorien .rb-table th {
+.look-lorien .cm-table th {
   font-weight: 600;
   color: var(--book-muted);
 }
 
-.look-lorien .rb-table :is(th, td) {
+.look-lorien .cm-table :is(th, td) {
   border-bottom: 1px dotted var(--book-line-2);
 }
 
-.look-lorien .rb-hit {
+.look-lorien .cm-hit {
   background: var(--book-panel);
   border: 1px solid var(--book-line);
   border-radius: 10px;
 }
 
-.look-lorien .rb-hit:hover {
+.look-lorien .cm-hit:hover {
   background: var(--book-hover);
 }
 
-.look-lorien .rb-hit-name {
+.look-lorien .cm-hit-name {
   font-size: 19px;
   font-weight: 600;
   color: var(--book-ink);
 }
 
-.look-lorien :is(.rb-hit-kind, .rb-empty) {
+.look-lorien :is(.cm-hit-kind, .cm-empty) {
   font-family: var(--font-body);
   font-size: 13px;
   color: var(--book-muted);
