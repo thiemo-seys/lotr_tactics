@@ -98,7 +98,7 @@ scene.onStarUpBell = (star) => cue(star === 3 ? 'star3' : 'star2');
 // Hovering a trait's line highlights its units with sigils (game-spec section 12, The trait highlight).
 traitHighlight(traitsPanel, element('shop'), scene.highlight);
 // The Red Book, in the look chosen in the menu (game-spec section 12, The Red Book).
-redBook(element('red-book'), element<HTMLButtonElement>('red-book-open'), element('hud-menu-list'));
+const book = redBook(element('red-book'), element<HTMLButtonElement>('red-book-open'), element('hud-menu-list'));
 const frameCap = frameCapButton(element('frame-cap'));
 // Everything a game draws loads from the moment the page opens, behind the menu: the scene's models
 // and arena, the shop's portraits and the item chips' art. A game waits behind the loading screen
@@ -393,6 +393,7 @@ function hearing(now: number): Hearing {
 
 function render(now: number): void {
   const { inGame, show: step } = flow;
+  book.sync(inGame && !loading);
   // A Gift just picked flies its reward from its card, before the offer is put away.
   rewards.watch(inGame ? flow.me() : null);
   const planning = step.kind === 'planning';

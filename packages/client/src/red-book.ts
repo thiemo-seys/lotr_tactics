@@ -226,7 +226,7 @@ export function bookRules(): BookRule[] {
       title: 'Levels and the shop',
       icon: 'level-up',
       lines: [
-        `Your level is how many units fight on your board. ${capital(auto)} come by themselves; from level ${XP.buyFromLevel}, Buy XP gives ${XP.buyAmount} XP for ${XP.buyCost} gold, and from stage ${XP.perRoundFromStage} each round gives ${XP.perRound} XP.`,
+        `Your level is how many units fight on your board. ${capital(auto)} come by themselves; from level ${XP.buyFromLevel}, Buy XP gives ${XP.buyAmount} XP for ${XP.buyCost} gold, and from stage ${XP.perRoundFromStage} each PvP and PvE round gives ${XP.perRound} XP.`,
         `XP to reach each level: ${levels}.`,
         `The shop shows ${SHOP.size} units; a reroll costs ${SHOP.rerollCost} gold. Your level sets the odds of each cost:`,
       ],
@@ -239,7 +239,7 @@ export function bookRules(): BookRule[] {
       title: 'Units',
       icon: 'board',
       lines: [
-        `${COPIES_PER_STAR[1]} copies of a unit merge into a 2★, and ${COPIES_PER_STAR[2]} into a 3★. Each star level gives ${times(STAR_PCT[1])} the Health and Attack, and ${times(ABILITIES.starPct[1])} the ability's numbers.`,
+        `${COPIES_PER_STAR[1]} copies of a unit merge into a 2★, and ${COPIES_PER_STAR[2]} into a 3★. Each star level gives ${times(STAR_PCT[1])} the Health and Attack, and ${times(ABILITIES.starPct[1])} its ability's damage, shields and heals.`,
         `Players share one pool of copies: ${([1, 2, 3, 4, 5] as const).map((c) => POOL_COPIES[c]).join(', ')} of each unit costing 1 to 5. Your bench holds ${PLAYER.benchSize}.`,
         'A trait counts each different unit on the board once; its highest level reached is active.',
       ],
@@ -250,7 +250,7 @@ export function bookRules(): BookRule[] {
       lines: [
         `Units gain ${MANA.perAttack} mana an attack, and some from damage they take; at full mana they cast their ability.`,
         'Armor cuts physical damage, Magic Resist magic damage: damage × 100 / (100 + resist). True damage isn\'t cut.',
-        'A basic attack can crit or be dodged; an ability can\'t, unless an item or trait says so.',
+        'A basic attack can crit or be dodged. An ability can\'t be dodged, and can\'t crit unless an item or trait says so.',
         `A fight lasts ${TIMING.fightSeconds} seconds, then up to ${TIMING.overtimeSeconds} of overtime, each second of which adds ${OVERTIME.damagePctPerSecond}% damage and Attack Speed, and cuts healing and shields.`,
       ],
     },

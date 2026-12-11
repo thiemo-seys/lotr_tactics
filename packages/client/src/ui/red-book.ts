@@ -44,11 +44,17 @@ interface State {
   query: string;
 }
 
+/** The Red Book as play.ts drives it. */
+export interface RedBook {
+  /** Whether a game is on screen: only then can the book open; it closes and its button hides when one isn't. */
+  sync(inGame: boolean): void;
+}
+
 /**
  * Builds the Red Book into `drawer`, opened and closed by `button` and by H, closed by Escape, with
  * its look chosen in the play page's menu, `menu`.
  */
-export function redBook(drawer: HTMLElement, button: HTMLButtonElement, menu: HTMLElement): void {
+export function redBook(drawer: HTMLElement, button: HTMLButtonElement, menu: HTMLElement): RedBook {
   const book: BookIndex = { units: bookUnits(), traits: bookTraits(), items: bookItems(), statuses: bookStatuses() };
   const state: State = { tab: 'units', unit: book.units[0]!.id, star: 1, cost: null, trait: book.traits[0]!.id, item: 'blade', query: '' };
 
@@ -74,19 +80,24 @@ export function redBook(drawer: HTMLElement, button: HTMLButtonElement, menu: HT
   tabList.setAttribute('aria-label', 'Sections');
   const body = el('div', 'rb-body');
   body.setAttribute('role', 'tabpanel');
+  body.tabIndex = -1;
   drawer.replaceChildren(el('header', 'rb-head', el('span', 'rb-mark', icon('book')), title, el('label', 'rb-find', icon('search'), searchBox), close), tabList, body);
   drawer.setAttribute('aria-labelledby', title.id);
   drawer.tabIndex = -1;
 
   const go = (change: Partial<State>) => {
+    // A star level or a cost filter redraws the same page, which keeps its place; anything else opens another.
+    const samePage = Object.keys(change).every((key) => key === 'star' || key === 'cost');
     Object.assign(state, change);
     if (change.query !== undefined && searchBox.value !== change.query) searchBox.value = change.query;
-    draw();
+    draw(samePage);
   };
 
-  const draw = () => {
+  const draw = (samePage = false) => {
     for (const { tab, t } of tabs) t.setAttribute('aria-selected', String(state.query === '' && tab === state.tab));
-    const scroll = body.scrollTop;
+    const scroll = samePage ? body.scrollTop : 0;
+    // The button the person pressed is rebuilt; its new self takes the focus back, or else the page does.
+    const focused = body.contains(document.activeElement) ? ((document.activeElement as HTMLElement).dataset.key ?? '') : null;
     body.dataset.tab = state.query === '' ? state.tab : 'search';
     if (state.query !== '') body.replaceChildren(...results(search(book, state.query), (hit) => go(openHit(hit))));
     else if (state.tab === 'units') body.replaceChildren(...unitsView(book, state, go));
@@ -95,10 +106,13 @@ export function redBook(drawer: HTMLElement, button: HTMLButtonElement, menu: HT
     else if (state.tab === 'statuses') body.replaceChildren(...statusesView(book, go));
     else body.replaceChildren(...rulesView());
     body.scrollTop = scroll;
+    if (focused !== null) (body.querySelector<HTMLElement>(`[data-key="${focused}"]`) ?? body).focus({ preventScroll: true });
   };
 
   let open = false;
+  let available = false;
   const setOpen = (on: boolean) => {
+    if (on && !available) return;
     open = on;
     drawer.hidden = !on;
     button.setAttribute('aria-expanded', String(on));
@@ -128,6 +142,15 @@ export function redBook(drawer: HTMLElement, button: HTMLButtonElement, menu: HT
   bookLookMenu(menu, (look: BookLook) => {
     for (const other of ['codex', 'lorien'] as const) drawer.classList.toggle(`look-${other}`, other === look);
   });
+
+  return {
+    sync(inGame: boolean) {
+      if (inGame === available) return;
+      available = inGame;
+      button.hidden = !inGame;
+      if (!inGame && open) setOpen(false);
+    },
+  };
 }
 
 type Go = (change: Partial<State>) => void;
@@ -169,6 +192,7 @@ function pressed(b: HTMLElement, on: boolean): HTMLElement {
 function traitChip(trait: TraitId, go: Go): HTMLElement {
   const b = button('rb-trait', icon(TRAIT_ICONS[trait]), el('span', '', TRAITS[trait].name));
   b.style.setProperty('--trait', TRAIT_COLOURS[trait]);
+  b.dataset.key = `trait:${trait}`;
   b.addEventListener('click', () => go({ tab: 'traits', trait }));
   return b;
 }
@@ -179,6 +203,7 @@ function unitLink(id: UnitId, go: Go, withName = true): HTMLElement {
     b.setAttribute('aria-label', UNITS[id].name);
     setTip(b, textTip(UNITS[id].name));
   }
+  b.dataset.key = `link:${id}`;
   b.addEventListener('click', () => go({ tab: 'units', unit: id, cost: null }));
   return b;
 }
@@ -188,6 +213,7 @@ function unitsView(book: BookIndex, state: State, go: Go): Node[] {
   const stars = ([1, 2, 3] as const).map((star) => {
     const b = pressed(button('rb-star', '★'.repeat(star)), star === state.star);
     b.setAttribute('aria-label', `${star} star`);
+    b.dataset.key = `star:${star}`;
     b.addEventListener('click', () => go({ star }));
     return b;
   });
@@ -211,6 +237,7 @@ function unitsView(book: BookIndex, state: State, go: Go): Node[] {
   const filters = ([null, 1, 2, 3, 4, 5] as const).map((cost) => {
     const b = pressed(button(`rb-filter${cost === null ? '' : ` cost-${cost}`}`, cost === null ? 'All' : String(cost)), cost === state.cost);
     if (cost !== null) b.setAttribute('aria-label', `${cost} gold`);
+    b.dataset.key = `cost:${cost ?? 'all'}`;
     b.addEventListener('click', () => go({ cost }));
     return b;
   });
@@ -223,6 +250,7 @@ function unitsView(book: BookIndex, state: State, go: Go): Node[] {
       );
       // The codex shows only the face, so its name comes on hover.
       setTip(b, () => (b.closest('.look-codex') === null ? null : textTip(x.name)));
+      b.dataset.key = `unit:${x.id}`;
       b.addEventListener('click', () => go({ unit: x.id }));
       return b;
     });
@@ -242,6 +270,7 @@ function traitsView(book: BookIndex, state: State, go: Go): Node[] {
   const list = book.traits.map((x) => {
     const b = pressed(button('rb-card rb-trait-card', icon(TRAIT_ICONS[x.id]), el('span', 'rb-card-name', x.name), el('span', 'rb-card-sub', x.kind)), x.id === t.id);
     b.style.setProperty('--trait', TRAIT_COLOURS[x.id]);
+    b.dataset.key = `pick:${x.id}`;
     b.addEventListener('click', () => go({ trait: x.id }));
     return b;
   });
@@ -269,6 +298,7 @@ function itemsView(book: BookIndex, state: State, go: Go): Node[] {
   const pick = (id: ItemId, size: 'md' | 'lg' = 'md') => {
     const b = pressed(button('rb-item', itemChip(id, size, false)), id === i.id);
     b.setAttribute('aria-label', book.items.find((x) => x.id === id)!.name);
+    b.dataset.key = `item:${id}`;
     b.addEventListener('click', () => go({ item: id }));
     return b;
   };
