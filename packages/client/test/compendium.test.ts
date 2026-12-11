@@ -1,13 +1,13 @@
-// The Red Book's contents (docs/game-spec.md section 12, The Red Book): built from the sim's data.
+// The Compendium's contents (docs/game-spec.md section 12, The Compendium): built from the sim's data.
 
 import { COMPONENTS, ITEMS, SHOP, STAGE_DAMAGE, TRAITS, UNIT_IDS, UNITS, baseStats, type ItemId, type UnitId } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
-import { BOOK_LOOKS, BOOK_TABS, bookItems, bookLookOf, bookRules, bookStatuses, bookTraits, bookUnits, folded, recipeGrid, search, type BookIndex } from '../src/red-book.js';
+import { BOOK_LOOKS, BOOK_TABS, bookItems, bookLookOf, bookRules, bookStatuses, bookTraits, bookUnits, folded, recipeGrid, search, type BookIndex } from '../src/compendium.js';
 import { isRosterUnit } from '../src/units.js';
 
 const book: BookIndex = { units: bookUnits(), traits: bookTraits(), items: bookItems(), statuses: bookStatuses() };
 
-describe('the Red Book', () => {
+describe('the Compendium', () => {
   it('has a look for anything saved, the codex until one is chosen', () => {
     expect(BOOK_LOOKS).toEqual(['codex', 'lorien']);
     expect(bookLookOf('lorien')).toBe('lorien');

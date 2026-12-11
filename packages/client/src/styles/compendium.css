@@ -1,17 +1,17 @@
-/* The Red Book (docs/game-spec.md section 12, The Red Book): a drawer on the play page's right, over
+/* The Compendium (docs/game-spec.md section 12, The Compendium): a drawer on the play page's right, over
    the board, that doesn't pause the game. This file lays it out; its two looks, chosen in the menu,
-   colour and set it: the codex (red-book-codex.css) and Lórien (red-book-lorien.css and
-   red-book-lorien-lists.css). Cormorant Garamond sets the book's text in both. */
+   colour and set it: the codex (compendium-codex.css) and Lórien (compendium-lorien.css and
+   compendium-lorien-lists.css). Cormorant Garamond sets the book's text in both. */
 
 @import '@fontsource/cormorant-garamond/latin-500.css';
 @import '@fontsource/cormorant-garamond/latin-500-italic.css';
 @import '@fontsource/cormorant-garamond/latin-600.css';
 @import '@fontsource/cormorant-garamond/latin-600-italic.css';
-@import './red-book-codex.css';
-@import './red-book-lorien.css';
-@import './red-book-lorien-lists.css';
+@import './compendium-codex.css';
+@import './compendium-lorien.css';
+@import './compendium-lorien-lists.css';
 
-.red-book {
+.compendium {
   --book-serif: 'Cormorant Garamond', Georgia, serif;
   position: absolute;
   /* Below the top bar, which floats over the board (style.css, --hud-clear). */
@@ -25,14 +25,14 @@
   width: min(920px, calc(100vw - 240px));
   overflow: hidden;
   outline: none;
-  animation: rb-in 0.22s ease-out;
+  animation: cm-in 0.22s ease-out;
 }
 
-.red-book[hidden] {
+.compendium[hidden] {
   display: none;
 }
 
-@keyframes rb-in {
+@keyframes cm-in {
   from {
     opacity: 0;
     transform: translateX(32px);
@@ -40,32 +40,32 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .red-book {
+  .compendium {
     animation: none;
   }
 }
 
-.red-book .cost-1 {
+.compendium .cost-1 {
   --cost: var(--cost-1);
 }
 
-.red-book .cost-2 {
+.compendium .cost-2 {
   --cost: var(--cost-2);
 }
 
-.red-book .cost-3 {
+.compendium .cost-3 {
   --cost: var(--cost-3);
 }
 
-.red-book .cost-4 {
+.compendium .cost-4 {
   --cost: var(--cost-4);
 }
 
-.red-book .cost-5 {
+.compendium .cost-5 {
   --cost: var(--cost-5);
 }
 
-.red-book button {
+.compendium button {
   font: inherit;
   color: inherit;
   cursor: pointer;
@@ -73,14 +73,14 @@
   border: 0;
 }
 
-.red-book :focus-visible {
+.compendium :focus-visible {
   outline: 2px solid var(--book-focus, var(--gold-bright));
   outline-offset: 2px;
 }
 
 /* ---------------------------------------------------------------- Head and tabs */
 
-.rb-head {
+.cm-head {
   display: flex;
   gap: 14px;
   align-items: center;
@@ -88,31 +88,31 @@
   padding: calc(var(--hud-banner-clear, 0px) - var(--hud-clear, 0px) + 4px) 22px 10px;
 }
 
-.rb-mark .icon {
+.cm-mark .icon {
   width: 26px;
   height: 26px;
 }
 
-.rb-title {
+.cm-title {
   flex: 1;
   margin: 0;
   white-space: nowrap;
 }
 
-.rb-find {
+.cm-find {
   display: flex;
   gap: 8px;
   align-items: center;
   padding: 6px 12px;
 }
 
-.rb-find .icon {
+.cm-find .icon {
   flex: none;
   width: 16px;
   height: 16px;
 }
 
-.rb-search {
+.cm-search {
   width: 190px;
   padding: 0;
   font: inherit;
@@ -122,7 +122,7 @@
   outline: none;
 }
 
-.rb-close {
+.cm-close {
   display: grid;
   place-items: center;
   width: 32px;
@@ -130,23 +130,23 @@
   border-radius: 50%;
 }
 
-.rb-close .icon {
+.cm-close .icon {
   width: 18px;
   height: 18px;
 }
 
-.rb-tabs {
+.cm-tabs {
   display: flex;
   gap: 26px;
   padding: 0 22px;
 }
 
-.rb-tab {
+.cm-tab {
   position: relative;
   padding: 10px 0 12px;
 }
 
-.rb-body {
+.cm-body {
   flex: 1;
   min-height: 0;
   /* Clear of the level, gold and timer tiles over its foot. */
@@ -155,124 +155,124 @@
   scrollbar-width: thin;
 }
 
-.rb-index h4 {
+.cm-index h4 {
   margin: 0 0 10px;
 }
 
 /* ---------------------------------------------------------------- Shared pieces */
 
-.rb-info {
+.cm-info {
   min-width: 0;
 }
 
-.rb-eyebrow {
+.cm-eyebrow {
   margin: 0 0 4px;
 }
 
-.rb-name {
+.cm-name {
   margin: 0 0 12px;
 }
 
-.rb-text {
+.cm-text {
   margin: 0 0 10px;
 }
 
-.rb-traits,
-.rb-links,
-.rb-stars,
-.rb-filters {
+.cm-traits,
+.cm-links,
+.cm-stars,
+.cm-filters {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 
-.rb-traits,
-.rb-stars {
+.cm-traits,
+.cm-stars {
   margin-bottom: 14px;
 }
 
-.rb-trait {
+.cm-trait {
   display: inline-flex;
   gap: 6px;
   align-items: center;
   padding: 3px 10px 3px 6px;
 }
 
-.rb-trait .icon {
+.cm-trait .icon {
   width: 16px;
   height: 16px;
 }
 
-.rb-ability {
+.cm-ability {
   display: flex;
   gap: 12px;
   align-items: baseline;
   margin: 0 0 8px;
 }
 
-.rb-by-star {
+.cm-by-star {
   white-space: nowrap;
 }
 
-.rb-by-star > span:not(.rb-slash) {
+.cm-by-star > span:not(.cm-slash) {
   opacity: 0.55;
 }
 
-.rb-slash {
+.cm-slash {
   margin: 0 2px;
   opacity: 0.45;
 }
 
-.rb-stats {
+.cm-stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px 18px;
   margin: 18px 0 0;
 }
 
-.rb-stats dd {
+.cm-stats dd {
   margin: 2px 0 0;
 }
 
-.rb-face {
+.cm-face {
   display: block;
   overflow: hidden;
 }
 
-.rb-face img,
-.rb-portrait img {
+.cm-face img,
+.cm-portrait img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.rb-face .emblem,
-.rb-portrait .emblem {
+.cm-face .emblem,
+.cm-portrait .emblem {
   width: 60%;
   height: 60%;
   margin: 20%;
 }
 
-.rb-unit-link {
+.cm-unit-link {
   display: inline-flex;
   gap: 8px;
   align-items: center;
   padding: 3px 10px 3px 3px;
 }
 
-.rb-unit-link .rb-face {
+.cm-unit-link .cm-face {
   width: 30px;
   height: 30px;
   border: 2px solid var(--cost);
   border-radius: 50%;
 }
 
-.rb-index {
+.cm-index {
   margin-top: 26px;
 }
 
-.rb-index-head {
+.cm-index-head {
   display: flex;
   gap: 16px;
   align-items: center;
@@ -280,16 +280,16 @@
   margin-bottom: 12px;
 }
 
-.rb-index-head h4 {
+.cm-index-head h4 {
   margin: 0;
 }
 
-.rb-filter {
+.cm-filter {
   min-width: 30px;
   padding: 3px 9px;
 }
 
-.rb-cards {
+.cm-cards {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
@@ -297,7 +297,7 @@
 
 /* ---------------------------------------------------------------- Traits */
 
-.rb-emblem {
+.cm-emblem {
   display: grid;
   flex: none;
   place-items: center;
@@ -305,45 +305,45 @@
   height: 120px;
 }
 
-.rb-emblem .icon {
+.cm-emblem .icon {
   width: 64px;
   height: 64px;
 }
 
-.rb-levels {
+.cm-levels {
   padding: 0;
   margin: 0 0 16px;
   list-style: none;
 }
 
-.rb-levels li {
+.cm-levels li {
   display: flex;
   gap: 12px;
   align-items: baseline;
   padding: 6px 0;
 }
 
-.rb-count {
+.cm-count {
   flex: none;
   min-width: 26px;
   text-align: center;
 }
 
-.rb-trait-card {
+.cm-trait-card {
   display: inline-flex;
   gap: 8px;
   align-items: center;
   padding: 6px 12px 6px 8px;
 }
 
-.rb-trait-card .icon {
+.cm-trait-card .icon {
   width: 20px;
   height: 20px;
 }
 
 /* ---------------------------------------------------------------- Items */
 
-.rb-glow {
+.cm-glow {
   display: grid;
   flex: none;
   place-items: center;
@@ -351,37 +351,37 @@
   height: 150px;
 }
 
-.rb-glow .chip {
+.cm-glow .chip {
   --size: 88px;
 }
 
-.rb-item-stats {
+.cm-item-stats {
   padding: 0;
   margin: 0 0 10px;
   list-style: none;
 }
 
-.rb-grid {
+.cm-grid {
   display: grid;
   grid-template-columns: repeat(7, 52px);
   gap: 6px;
   margin-bottom: 22px;
 }
 
-.rb-item,
-.rb-none,
-.rb-corner {
+.cm-item,
+.cm-none,
+.cm-corner {
   display: grid;
   place-items: center;
   width: 52px;
   height: 52px;
 }
 
-.rb-item .chip {
+.cm-item .chip {
   --size: 40px;
 }
 
-.rb-rings {
+.cm-rings {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
@@ -389,86 +389,86 @@
 
 /* ---------------------------------------------------------------- Statuses, rules and search */
 
-.rb-statuses {
+.cm-statuses {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
 }
 
-.rb-status {
+.cm-status {
   display: flex;
   gap: 14px;
   padding: 14px 16px;
 }
 
-.rb-status-icon .icon {
+.cm-status-icon .icon {
   width: 30px;
   height: 30px;
 }
 
-.rb-status-name {
+.cm-status-name {
   margin: 0 0 4px;
 }
 
-.rb-rules {
+.cm-rules {
   display: grid;
   gap: 22px;
   max-width: 720px;
 }
 
-.rb-rule-title {
+.cm-rule-title {
   display: flex;
   gap: 10px;
   align-items: center;
   margin: 0 0 8px;
 }
 
-.rb-rule-title .icon {
+.cm-rule-title .icon {
   width: 20px;
   height: 20px;
 }
 
-.rb-table {
+.cm-table {
   margin: 4px 0 6px;
   font-variant-numeric: tabular-nums;
   border-collapse: collapse;
 }
 
-.rb-table :is(th, td) {
+.cm-table :is(th, td) {
   padding: 4px 12px 4px 0;
   text-align: right;
 }
 
-.rb-table tbody th,
-.rb-table thead th:first-child {
+.cm-table tbody th,
+.cm-table thead th:first-child {
   text-align: left;
 }
 
-.rb-keys {
+.cm-keys {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px 22px;
   margin: 0;
 }
 
-.rb-keys div {
+.cm-keys div {
   display: flex;
   gap: 12px;
   align-items: center;
 }
 
-.rb-keys dt {
+.cm-keys dt {
   display: flex;
   flex: none;
   gap: 4px;
   min-width: 70px;
 }
 
-.rb-keys dd {
+.cm-keys dd {
   margin: 0;
 }
 
-.rb-results {
+.cm-results {
   display: grid;
   gap: 4px;
   max-width: 620px;
@@ -477,7 +477,7 @@
   list-style: none;
 }
 
-.rb-hit {
+.cm-hit {
   display: flex;
   gap: 16px;
   align-items: baseline;
@@ -487,6 +487,6 @@
   text-align: left;
 }
 
-.rb-empty {
+.cm-empty {
   margin: 0;
 }

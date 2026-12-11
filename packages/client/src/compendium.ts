@@ -1,7 +1,7 @@
-// What the Red Book says (docs/game-spec.md section 12, The Red Book): the play page's book of the
+// What the Compendium says (docs/game-spec.md section 12, The Compendium): the play page's book of the
 // game's units, traits, items, statuses and rules, built from the sim's data through the same
 // formatters as the tooltips, so its numbers are always the sim's. No Three.js or DOM, so it can be
-// tested; ui/red-book.ts draws it.
+// tested; ui/compendium.ts draws it.
 
 import {
   ABILITIES,
@@ -42,7 +42,7 @@ import { ROLES, unitTip } from './tips.js';
 import { TRAIT_IDS, traitInfo, type TraitInfo } from './traits.js';
 import { isRosterUnit } from './units.js';
 
-/** The Red Book's two looks, chosen in the play page's menu: the dark codex, or Lórien's light pages. */
+/** The Compendium's two looks, chosen in the play page's menu: the dark codex, or Lórien's light pages. */
 export const BOOK_LOOKS = ['codex', 'lorien'] as const;
 export type BookLook = (typeof BOOK_LOOKS)[number];
 
@@ -264,8 +264,8 @@ export const BOOK_KEYS: readonly { readonly key: string; readonly what: string }
   { key: 'Space', what: 'Ready' },
   { key: '1 2 3', what: 'Take a Gift' },
   { key: 'B', what: 'See the board behind a Council or Gift offer' },
-  { key: 'H', what: 'Open or close the Red Book' },
-  { key: 'Esc', what: 'Close the Red Book, or go back to your board' },
+  { key: 'H', what: 'Open or close the Compendium' },
+  { key: 'Esc', what: 'Close the Compendium, or go back to your board' },
 ];
 
 /** Text with its accents taken off and in lower case, so "eowyn" finds Éowyn. */

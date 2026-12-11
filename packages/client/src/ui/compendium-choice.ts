@@ -1,10 +1,10 @@
-// The choice of the Red Book's look (docs/game-spec.md section 12, The Red Book): a group of choices
+// The choice of the Compendium's look (docs/game-spec.md section 12, The Compendium): a group of choices
 // in the play page's menu, remembered in the browser. It only changes how the book is drawn.
 
-import { BOOK_LOOKS, bookLookOf, type BookLook } from '../red-book.js';
+import { BOOK_LOOKS, bookLookOf, type BookLook } from '../compendium.js';
 import { el, icon } from './dom.js';
 
-const KEY = 'lotr-tactics-red-book-look';
+const KEY = 'lotr-tactics-compendium-look';
 
 const NAMES: Readonly<Record<BookLook, string>> = { codex: 'Codex', lorien: 'Lórien' };
 
@@ -45,9 +45,9 @@ export function bookLookMenu(list: HTMLElement, choose: (look: BookLook) => void
   });
   const group = el('div', 'hud-menu-group', ...items.map((i) => i.item));
   group.setAttribute('role', 'group');
-  group.setAttribute('aria-labelledby', 'red-book-look-heading');
-  const heading = el('span', 'hud-menu-heading', icon('book'), 'Red Book');
-  heading.id = 'red-book-look-heading';
+  group.setAttribute('aria-labelledby', 'compendium-look-heading');
+  const heading = el('span', 'hud-menu-heading', icon('book'), 'Compendium');
+  heading.id = 'compendium-look-heading';
   list.append(heading, group);
   const show = () => {
     for (const { look, item } of items) item.setAttribute('aria-pressed', String(look === chosen));

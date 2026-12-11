@@ -1,7 +1,7 @@
-/* The Red Book's codex look: a dark red leather book with gold foil, quiet and spare. The chosen
+/* The Compendium's codex look: a dark red leather book with gold foil, quiet and spare. The chosen
    thing on top, large, and every other below it as small round faces; stats as plain numbers. */
 
-.red-book.look-codex {
+.compendium.look-codex {
   --book-ink: #ede2cc;
   --book-muted: #a8957a;
   --book-gold: #f3d27a;
@@ -15,7 +15,7 @@
   box-shadow: -18px 0 40px rgba(0, 0, 0, 0.55);
 }
 
-.look-codex :is(.rb-title, .rb-name) {
+.look-codex :is(.cm-title, .cm-name) {
   font-family: var(--font-display);
   font-weight: 700;
   color: transparent;
@@ -24,38 +24,38 @@
   background-clip: text;
 }
 
-.look-codex .rb-title {
+.look-codex .cm-title {
   font-size: 24px;
   letter-spacing: 0.16em;
 }
 
-.look-codex .rb-mark {
+.look-codex .cm-mark {
   color: var(--gold);
 }
 
-.look-codex .rb-find {
+.look-codex .cm-find {
   border-bottom: 1px solid var(--book-line);
 }
 
-.look-codex .rb-search::placeholder {
+.look-codex .cm-search::placeholder {
   font-style: italic;
   color: var(--book-muted);
 }
 
-.look-codex .rb-close {
+.look-codex .cm-close {
   color: var(--book-muted);
   border: 1px solid var(--book-line);
 }
 
-.look-codex .rb-close:hover {
+.look-codex .cm-close:hover {
   color: var(--book-gold);
 }
 
-.look-codex .rb-tabs {
+.look-codex .cm-tabs {
   border-bottom: 1px solid var(--book-line);
 }
 
-.look-codex .rb-tab {
+.look-codex .cm-tab {
   font-family: var(--font-display);
   font-size: 11.5px;
   font-weight: 600;
@@ -64,16 +64,16 @@
   letter-spacing: 0.18em;
 }
 
-.look-codex .rb-tab:hover {
+.look-codex .cm-tab:hover {
   color: var(--book-ink);
 }
 
-.look-codex .rb-tab[aria-selected='true'] {
+.look-codex .cm-tab[aria-selected='true'] {
   color: var(--book-gold);
 }
 
 /* The open tab: a small gold diamond on the rule under it. */
-.look-codex .rb-tab[aria-selected='true']::after {
+.look-codex .cm-tab[aria-selected='true']::after {
   position: absolute;
   bottom: -4px;
   left: calc(50% - 3.5px);
@@ -84,7 +84,7 @@
   transform: rotate(45deg);
 }
 
-.look-codex .rb-index h4 {
+.look-codex .cm-index h4 {
   font-family: var(--font-display);
   font-size: 11.5px;
   font-weight: 600;
@@ -95,13 +95,13 @@
 
 /* ---------------------------------------------------------------- The chosen thing */
 
-.look-codex .rb-detail {
+.look-codex .cm-detail {
   display: flex;
   gap: 34px;
   align-items: flex-start;
 }
 
-.look-codex .rb-portrait {
+.look-codex .cm-portrait {
   flex: none;
   width: 250px;
   height: 330px;
@@ -111,7 +111,7 @@
   border-radius: 125px 125px 4px 4px;
 }
 
-.look-codex .rb-eyebrow {
+.look-codex .cm-eyebrow {
   font-family: var(--font-display);
   font-size: 12px;
   color: var(--book-muted);
@@ -119,31 +119,31 @@
   letter-spacing: 0.16em;
 }
 
-.look-codex .rb-cost {
+.look-codex .cm-cost {
   color: var(--cost);
 }
 
-.look-codex .rb-name {
+.look-codex .cm-name {
   font-size: 46px;
   line-height: 1.05;
 }
 
-.look-codex .rb-trait-detail .rb-name,
-.look-codex .rb-item-detail .rb-name {
+.look-codex .cm-trait-detail .cm-name,
+.look-codex .cm-item-detail .cm-name {
   font-size: 34px;
 }
 
-.look-codex .rb-trait {
+.look-codex .cm-trait {
   font-size: 15px;
   border: 1px solid color-mix(in srgb, var(--trait) 60%, transparent);
   border-radius: 999px;
 }
 
-.look-codex .rb-trait .icon {
+.look-codex .cm-trait .icon {
   color: var(--trait);
 }
 
-.look-codex .rb-star {
+.look-codex .cm-star {
   padding: 0 2px 2px;
   font-size: 16px;
   color: var(--book-muted);
@@ -151,12 +151,12 @@
   border-bottom: 1px solid transparent;
 }
 
-.look-codex .rb-star[aria-pressed='true'] {
+.look-codex .cm-star[aria-pressed='true'] {
   color: var(--book-gold);
   border-bottom-color: var(--book-gold);
 }
 
-.look-codex .rb-rule {
+.look-codex .cm-rule {
   width: 40px;
   height: 1px;
   margin: 4px 0 16px;
@@ -164,14 +164,14 @@
   border: 0;
 }
 
-.look-codex .rb-ability {
+.look-codex .cm-ability {
   font-size: 22px;
   font-style: italic;
   font-weight: 600;
   color: var(--book-gold);
 }
 
-.look-codex .rb-mana {
+.look-codex .cm-mana {
   font-family: var(--font-body);
   font-size: 12px;
   font-style: normal;
@@ -179,25 +179,25 @@
   color: var(--book-muted);
 }
 
-.look-codex .rb-text {
+.look-codex .cm-text {
   font-size: 19px;
 }
 
-.look-codex .rb-value {
+.look-codex .cm-value {
   font-family: var(--font-body);
   font-size: 0.82em;
   color: var(--book-ink);
 }
 
-.look-codex .rb-value.physical {
+.look-codex .cm-value.physical {
   color: #f0a35a;
 }
 
-.look-codex .rb-value.magic {
+.look-codex .cm-value.magic {
   color: #8fb8ff;
 }
 
-.look-codex .rb-stats dt {
+.look-codex .cm-stats dt {
   font-family: var(--font-display);
   font-size: 11px;
   color: var(--book-muted);
@@ -205,7 +205,7 @@
   letter-spacing: 0.14em;
 }
 
-.look-codex .rb-stats dd {
+.look-codex .cm-stats dd {
   font-family: var(--font-body);
   font-size: 18px;
   font-weight: 600;
@@ -214,12 +214,12 @@
 
 /* ---------------------------------------------------------------- Every other one, below */
 
-.look-codex .rb-index {
+.look-codex .cm-index {
   padding-top: 20px;
   border-top: 1px solid var(--book-line);
 }
 
-.look-codex .rb-filter {
+.look-codex .cm-filter {
   font-family: var(--font-body);
   font-size: 13px;
   color: var(--book-muted);
@@ -227,18 +227,18 @@
   border-radius: 999px;
 }
 
-.look-codex .rb-filter[aria-pressed='true'] {
+.look-codex .cm-filter[aria-pressed='true'] {
   font-weight: 700;
   color: #1e1606;
   background: var(--book-gold);
   border-color: var(--book-gold);
 }
 
-.look-codex .rb-filter.cost-1::before,
-.look-codex .rb-filter.cost-2::before,
-.look-codex .rb-filter.cost-3::before,
-.look-codex .rb-filter.cost-4::before,
-.look-codex .rb-filter.cost-5::before {
+.look-codex .cm-filter.cost-1::before,
+.look-codex .cm-filter.cost-2::before,
+.look-codex .cm-filter.cost-3::before,
+.look-codex .cm-filter.cost-4::before,
+.look-codex .cm-filter.cost-5::before {
   display: inline-block;
   width: 7px;
   height: 7px;
@@ -249,29 +249,29 @@
 }
 
 /* A unit's face alone, dimmed until hovered or chosen; its name is for screen readers and the search. */
-.look-codex .rb-card:not(.rb-trait-card) {
+.look-codex .cm-card:not(.cm-trait-card) {
   position: relative;
   padding: 0;
   opacity: 0.55;
   transition: opacity 0.15s;
 }
 
-.look-codex .rb-card:not(.rb-trait-card):is(:hover, :focus-visible, [aria-pressed='true']) {
+.look-codex .cm-card:not(.cm-trait-card):is(:hover, :focus-visible, [aria-pressed='true']) {
   opacity: 1;
 }
 
-.look-codex .rb-card .rb-face {
+.look-codex .cm-card .cm-face {
   width: 44px;
   height: 44px;
   border: 2px solid var(--cost);
   border-radius: 50%;
 }
 
-.look-codex .rb-card[aria-pressed='true'] .rb-face {
+.look-codex .cm-card[aria-pressed='true'] .cm-face {
   box-shadow: 0 0 0 2px #170708, 0 0 0 3px var(--book-gold);
 }
 
-.look-codex .rb-card:not(.rb-trait-card) :is(.rb-card-name, .rb-card-sub) {
+.look-codex .cm-card:not(.cm-trait-card) :is(.cm-card-name, .cm-card-sub) {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -281,7 +281,7 @@
 }
 
 /* The cost as a number on the face's ring, not only its colour. */
-.look-codex .rb-card-cost {
+.look-codex .cm-card-cost {
   position: absolute;
   right: -3px;
   bottom: -3px;
@@ -297,35 +297,35 @@
   border-radius: 50%;
 }
 
-.look-codex .rb-trait-card {
+.look-codex .cm-trait-card {
   font-size: 16px;
   color: var(--book-muted);
   border: 1px solid var(--book-line);
   border-radius: 999px;
 }
 
-.look-codex .rb-trait-card .icon {
+.look-codex .cm-trait-card .icon {
   color: var(--trait);
 }
 
-.look-codex .rb-trait-card .rb-card-sub {
+.look-codex .cm-trait-card .cm-card-sub {
   display: none;
 }
 
-.look-codex .rb-trait-card[aria-pressed='true'] {
+.look-codex .cm-trait-card[aria-pressed='true'] {
   color: var(--book-gold);
   background: rgba(243, 210, 122, 0.14);
   border-color: var(--book-gold);
   box-shadow: inset 0 0 0 1px var(--book-gold);
 }
 
-.look-codex .rb-emblem {
+.look-codex .cm-emblem {
   color: var(--trait);
   border: 1px solid var(--gold);
   border-radius: 50%;
 }
 
-.look-codex .rb-count {
+.look-codex .cm-count {
   font-family: var(--font-body);
   font-size: 13px;
   font-weight: 700;
@@ -334,56 +334,56 @@
   border-radius: 4px;
 }
 
-.look-codex .rb-unit-link {
+.look-codex .cm-unit-link {
   font-size: 16px;
   border: 1px solid var(--book-line);
   border-radius: 999px;
 }
 
-.look-codex .rb-unit-link:hover {
+.look-codex .cm-unit-link:hover {
   border-color: var(--book-gold);
 }
 
-.look-codex .rb-glow {
+.look-codex .cm-glow {
   background: radial-gradient(circle, rgba(243, 210, 122, 0.22), transparent 68%);
 }
 
-.look-codex .rb-item-stats {
+.look-codex .cm-item-stats {
   font-family: var(--font-body);
   font-size: 14px;
   color: var(--book-muted);
 }
 
-.look-codex .rb-item {
+.look-codex .cm-item {
   border-radius: 6px;
   opacity: 0.8;
 }
 
-.look-codex .rb-item:is(:hover, [aria-pressed='true']) {
+.look-codex .cm-item:is(:hover, [aria-pressed='true']) {
   opacity: 1;
 }
 
-.look-codex .rb-item[aria-pressed='true'] {
+.look-codex .cm-item[aria-pressed='true'] {
   box-shadow: inset 0 0 0 1px var(--book-gold);
 }
 
-.look-codex .rb-none {
+.look-codex .cm-none {
   border: 1px dashed var(--book-line);
   border-radius: 6px;
 }
 
 /* ---------------------------------------------------------------- Statuses, rules and search */
 
-.look-codex .rb-status {
+.look-codex .cm-status {
   border: 1px solid var(--book-line);
   border-radius: 4px;
 }
 
-.look-codex .rb-status-icon {
+.look-codex .cm-status-icon {
   color: var(--book-gold);
 }
 
-.look-codex :is(.rb-status-name, .rb-rule-title) {
+.look-codex :is(.cm-status-name, .cm-rule-title) {
   font-family: var(--font-display);
   font-size: 15px;
   font-weight: 600;
@@ -391,48 +391,48 @@
   letter-spacing: 0.08em;
 }
 
-.look-codex .rb-unit-link .rb-face {
+.look-codex .cm-unit-link .cm-face {
   width: 26px;
   height: 26px;
 }
 
-.look-codex .rb-statuses .rb-unit-link {
+.look-codex .cm-statuses .cm-unit-link {
   padding: 0;
   border: 0;
 }
 
-.look-codex .rb-table {
+.look-codex .cm-table {
   font-family: var(--font-body);
   font-size: 13px;
 }
 
-.look-codex .rb-table th {
+.look-codex .cm-table th {
   font-weight: 600;
   color: var(--book-muted);
 }
 
-.look-codex .rb-table :is(th, td) {
+.look-codex .cm-table :is(th, td) {
   border-bottom: 1px solid rgba(214, 176, 90, 0.14);
 }
 
-.look-codex .rb-keys dd {
+.look-codex .cm-keys dd {
   font-size: 17px;
 }
 
-.look-codex .rb-hit {
+.look-codex .cm-hit {
   border-bottom: 1px solid var(--book-line);
 }
 
-.look-codex .rb-hit:hover {
+.look-codex .cm-hit:hover {
   background: rgba(243, 210, 122, 0.06);
 }
 
-.look-codex .rb-hit-name {
+.look-codex .cm-hit-name {
   font-size: 20px;
   color: var(--book-gold);
 }
 
-.look-codex :is(.rb-hit-kind, .rb-empty) {
+.look-codex :is(.cm-hit-kind, .cm-empty) {
   font-style: italic;
   color: var(--book-muted);
 }
