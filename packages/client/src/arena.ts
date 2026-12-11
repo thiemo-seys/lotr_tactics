@@ -80,8 +80,6 @@ export class ArenaStage {
   private clock = 0;
   private last: number | null = null;
   private readonly size = new THREE.Vector2();
-  /** The lights of the arena drawn. */
-  private lights: ArenaLook['lights'];
 
   constructor(
     private readonly scene: THREE.Scene,
@@ -94,7 +92,6 @@ export class ArenaStage {
     scene.fog = new THREE.Fog(0, 1, 2);
     scene.add(this.sky, this.sun);
     this.chosen = id;
-    this.lights = ARENAS[id].lights;
     this.light(ARENAS[id]);
     this.choose(id);
   }
@@ -159,7 +156,6 @@ export class ArenaStage {
     fog.color.setHex(atmosphere.colour);
     fog.near = atmosphere.fogNear;
     fog.far = atmosphere.fogFar;
-    this.lights = lights;
     this.sky.color.setHex(lights.sky);
     this.sky.groundColor.setHex(lights.ground);
     this.sun.color.setHex(lights.sun);
