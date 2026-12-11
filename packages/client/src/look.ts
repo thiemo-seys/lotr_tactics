@@ -297,7 +297,7 @@ export const EFFECTS = {
   big: { units: 3, windup: 0.5, shake: 0.14, shakeSeconds: 0.5, hitStop: 0.08, flashRadius: 2, flash: 0.22, flashSeconds: 0.3 },
   /** Gold stars circling a stunned unit's head. */
   stun: { colour: 0xffd34d, count: 3, size: 0.13, radius: 0.36, turnsPerSecond: 1, grow: 0.15 },
-  /** The thin ring under a unit while a buff lasts, in its stat's colour. */
+  /** A buff's colour for each stat, its living aura's (aura-looks.ts). */
   buff: {
     colours: { attackDamagePct: 0xff8a4a, attackSpeedPct: 0xffd34d, armor: 0xffc94d, magicResist: 0xb89cff, abilityPower: 0x7fc8ff },
   },
@@ -309,7 +309,7 @@ export const EFFECTS = {
   /**
    * The Nazgûl's prey (section 5, The prey), in the hunting side's colour (`sides`), for the rest of
    * the fight: a mark beside its health bar, which pulses gently, and its hex on the ground under it,
-   * outlined `size` times a status ring's hex at `strength` and lit faintly at `fill`, growing in over
+   * outlined at `size` times a hex's edge at `strength` and lit faintly at `fill`, growing in over
    * `grow` seconds, with a ping running out from it to `ping` times its size, `pulse` times a second.
    */
   prey: { grow: 0.25, pulse: 0.8, size: 1.1, ping: 1.4, strength: 1, fill: 0.45 },
@@ -318,8 +318,8 @@ export const EFFECTS = {
    * colour, a pale steel blue apart from the drop marker's gold and red, `fill` and `edge` strong.
    */
   file: { colour: 0xd8e4ff, fill: 0.16, edge: 0.55 },
-  /** Thin rings under slowed and reduced units, icy blue and dark red. */
-  rings: { slow: 0x9fd8ff, reduce: 0x8a1f1a, grow: 0.15 },
+  /** The colours effects.ts records for slowed and reduced units' auras, icy blue and dark red (aura-looks.ts draws them). */
+  rings: { slow: 0x9fd8ff, reduce: 0x8a1f1a },
   /** A dying unit breaks into shards in its livery colour, which fall and fade. */
   shards: { count: 16, seconds: 0.7, size: [0.06, 0.14], speed: [1.5, 3.5], gravity: 10 },
   /** Dust thrown up behind a charge, a puff every `every` seconds of it. */

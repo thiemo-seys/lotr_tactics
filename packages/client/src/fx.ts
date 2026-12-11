@@ -31,6 +31,7 @@ import type { MutablePoint, Playback } from './playback.js';
 import { FORWARD, Layer, UP, arrowGeometry, faceted, fading, flatOn, glowTexture, light, live, paint, shade, starGeometry, through, withBoardFade } from './fx-parts.js';
 import { GraceView } from './fx-graces.js';
 import { PoisonView } from './fx-poisons.js';
+import { AuraView } from './fx-auras.js';
 import { HealView } from './fx-heals.js';
 import { LifestealView } from './fx-lifesteal.js';
 import { ShieldView } from './fx-shields.js';
@@ -209,7 +210,7 @@ export class FxView {
     const lamp: Lamp = (light, at, colour, intensity) => {
       if (intensity > this.lights[light].intensity) this.lamp(this.lights[light], at, colour, intensity);
     };
-    this.parts = [new TetherView(shared, billboard), new GraceView(shared, billboard), new PoisonView(shared, billboard), new ShieldView(shared, billboard), new HealView(shared, billboard, lamp), new LifestealView(shared, billboard, lamp)];
+    this.parts = [new TetherView(shared, billboard), new GraceView(shared, billboard), new PoisonView(shared, billboard), new ShieldView(shared, billboard), new HealView(shared, billboard, lamp), new LifestealView(shared, billboard, lamp), new AuraView(shared, billboard, lamp)];
     this.layers = [
       this.glows, this.sparks, this.marks, this.edges, this.rings, this.scorches, this.lines, this.sideLines, this.streakEdges, this.streaks,
       this.arrows, this.orbs, this.darts, this.stones, this.stars, this.shards, this.dust, this.ribbons,
@@ -834,17 +835,6 @@ export class FxView {
       this.p.set(s.x, GROUND.scorch, s.z);
       this.matrix.compose(this.p, this.q.identity(), this.s.setScalar(scorch.radius * (0.7 + 0.3 * easeOut(x * 4))));
       this.scorches.put(this.matrix, this.colour);
-    }
-    const { rings } = EFFECTS;
-    for (let n = 0; n < fx.statusRings.length; n++) {
-      const r = fx.statusRings[n]!;
-      if (!live(r, time)) continue;
-      const g = fx.grow(r, rings.grow, time);
-      if (g <= 0.001) continue;
-      const { x, z } = playback.positionInto(this.at, r.unit, time);
-      // Each kind at its own size, so a buffed and slowed unit shows both.
-      const size = r.kind === 'buff' ? 0.86 : r.kind === 'slow' ? 0.76 : 0.96;
-      this.paintFlat(this.edges, x, GROUND.status, z, size * (0.7 + 0.3 * g), r.colour, 0.8 * g);
     }
     // The Nazgûl's prey: its hex lit and outlined in the hunting side's colour, with a ping running out from it.
     const { prey } = EFFECTS;

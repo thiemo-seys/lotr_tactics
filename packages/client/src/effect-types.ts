@@ -219,7 +219,7 @@ export interface Hit extends Timed {
   readonly blow: boolean;
 }
 
-/** A thin ring under a unit while a buff, slow or reduction lasts. A reduction's darkens the ground. */
+/** A unit's living aura while a buff, slow or reduction lasts (auras.ts, fx-auras.ts, aura-skins.ts). */
 export interface StatusRing extends Timed {
   readonly unit: number;
   readonly kind: 'buff' | 'slow' | 'reduce';

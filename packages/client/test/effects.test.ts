@@ -2,6 +2,8 @@
 
 import { GIFTS, MELEE_TEMPLATES, MONSTERS, TICKS_PER_SECOND, UNITS, createCombat, type AttackEvent, type CastEvent, type Combat, type CombatEvent, type DamageEvent, type GiftEvent, type GiftId, type GiftTier } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
+import { AURA_LOOKS } from '../src/aura-looks.js';
+import { auraInto, type AuraState } from '../src/auras.js';
 import { PRESETS, fightBoards, type BoardChoice } from '../src/boards.js';
 import { DROP_TICKS, Effects, HIT_STOP_TICKS, TEAM_HALVES, abilityLook, fizzleColour, shotLook, sweepHead, sweepLight, sweepShareAt, type ColumnState, type GiftRingState, type SweepState, type HitState, type StatusRing, type MarkState, type MissileState, type ScreenState, type StunState, type Vec3Out } from '../src/effects.js';
 import { BOARD_EXTENT, hexToWorld } from '../src/layout.js';
@@ -741,7 +743,8 @@ describe('statuses', () => {
   it('ends every status mark of a unit as it dies: buff, slow and reduction rings', () => {
     // Sam dies on 186 under Merry's reduction, and Háma on 132 with a buff's ring under him (tanks against traits, seed 1).
     const { p, fx } = fight('tanks', 'traits', 1);
-    const shrink = EFFECTS.rings.grow * T;
+    const shrink = AURA_LOOKS.out * T;
+    const aura: AuraState = { strength: 0, landed: 0, age: 0, spread: 0, ending: 0 };
     const cut: StatusRing[] = [];
     while (!p.combat.isOver()) {
       const events = p.step();
@@ -752,8 +755,8 @@ describe('statuses', () => {
           if (r.unit !== e.unit) continue;
           expect(r.end).toBeLessThanOrEqual(e.tick + shrink);
           // Still there as the unit dies, then shrinking away as it would at its end.
-          if (r.start < e.tick) expect(fx.grow(r, EFFECTS.rings.grow, e.tick)).toBeGreaterThan(0);
-          expect(fx.grow(r, EFFECTS.rings.grow, e.tick + shrink)).toBe(0);
+          if (r.start < e.tick) expect(auraInto(aura, r, e.tick)).toBe(true);
+          expect(auraInto(aura, r, e.tick + shrink)).toBe(false);
           cut.push(r);
         }
       }

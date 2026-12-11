@@ -23,6 +23,7 @@ import {
   type InterruptEvent,
   type Team,
 } from '@lotr-tactics/sim';
+import { AURA_LOOKS } from './aura-looks.js';
 import { abilityLook, abilityOf, damageTypeOf, isLarge, shotLook } from './ability-looks.js';
 import { clamp01, easeIn, easeOut, kick, smooth } from './easing.js';
 import { HEX_REACH, HEX_SPACING, hexToWorld, ringReach as reach } from './layout.js';
@@ -564,7 +565,7 @@ export class Effects {
     return false;
   }
 
-  /** How big a status ring or shell is, from 0 as it starts to 1, and back to 0 as it ends. */
+  /** How big a silence's seal is, from 0 as it starts to 1, and back to 0 as it ends. */
   grow(effect: Timed, seconds: number, time = this.playback.time): number {
     const span = ticks(seconds);
     return easeOut((time - effect.start) / span) * (1 - smooth((time - (effect.end - span)) / span));
@@ -819,13 +820,12 @@ export class Effects {
   }
 
   /**
-   * A unit died on `tick`: its status marks end with it, rather than on its empty hex until the
-   * status would have expired. Its rings shrink away over EFFECTS.rings.grow from the death, as they
-   * would at their end. Stun stars read the unit's state and history (`stunInto`), so they are gone
-   * already, and its shell fades as it dies (shields.ts).
+   * A unit died on `tick`: its status marks end with it, not on its empty hex at their expiry. Its
+   * living auras go over AURA_LOOKS.out from the death, as at their end. Stun stars read the unit's
+   * state and history (`stunInto`), so they are gone already; its shell fades as it dies (shields.ts).
    */
   private endStatuses(unit: number, tick: number): void {
-    const shrink = ticks(EFFECTS.rings.grow);
+    const shrink = ticks(AURA_LOOKS.out);
     for (const ring of this.statusRings) if (ring.unit === unit) ring.end = Math.max(ring.start, Math.min(ring.end, tick + shrink));
     const fade = ticks(EFFECTS.silence.grow);
     for (const seal of this.seals) if (seal.unit === unit) seal.end = Math.max(seal.start, Math.min(seal.end, tick + fade));
