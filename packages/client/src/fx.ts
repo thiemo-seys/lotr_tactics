@@ -31,9 +31,10 @@ import type { MutablePoint, Playback } from './playback.js';
 import { FORWARD, Layer, UP, arrowGeometry, faceted, fading, flatOn, glowTexture, light, live, paint, shade, starGeometry, through, withBoardFade } from './fx-parts.js';
 import { GraceView } from './fx-graces.js';
 import { PoisonView } from './fx-poisons.js';
+import { HealView, type Lamp } from './fx-heals.js';
 import { ShieldView } from './fx-shields.js';
 import { TetherView } from './fx-tethers.js';
-import type { FxUnits, StarUpPieces } from './fx-types.js';
+import type { FxPart, FxUnits, StarUpPieces } from './fx-types.js';
 import { shardShare } from './starup.js';
 
 export type { FxUnits, StarUpPieces } from './fx-types.js';
@@ -117,14 +118,8 @@ export class FxView {
   private readonly hornWalls: Layer;
   /** A silenced unit's eight-sided seal over its head (docs/viewer-spec.md section 5, Statuses). */
   private readonly seals: Layer;
-  /** Roster slice B's marks: pulls, drains, Despair and feeding (fx-tethers.ts). */
-  private readonly tethers: TetherView;
-  /** Roster slice C's Grace and the save (fx-graces.ts). */
-  private readonly graces: GraceView;
-  /** Roster slice D's poison (fx-poisons.ts). */
-  private readonly poisons: PoisonView;
-  /** Shields' aegis of light (fx-shields.ts). */
-  private readonly shields: ShieldView;
+  /** Roster slices B's, C's and D's marks, shields' aegis of light and an ability's heals, each drawn by a module of its own. */
+  private readonly parts: readonly FxPart[];
   private readonly layers: Layer[];
 
   // Scratch, so a frame allocates nothing.
@@ -209,15 +204,17 @@ export class FxView {
     this.hornWalls = new Layer(fading(new THREE.CylinderGeometry(1, 1, 1, 24, 1, true).translate(0, 0.5, 0), 'y', 0, 1), wallMaterial, CAPACITY.hornRings, 2);
     this.seals = new Layer(flatOn(new THREE.RingGeometry(0.62, 1, 8, 1)), paint({ side: THREE.DoubleSide }), CAPACITY.seals, 5, true);
     const shared = { glows: this.glows, sparks: this.sparks, lines: this.lines };
-    this.tethers = new TetherView(shared, this.billboard);
-    this.graces = new GraceView(shared, this.billboard);
-    this.poisons = new PoisonView(shared, this.billboard);
-    this.shields = new ShieldView(shared, this.billboard);
+    // A heal's light takes the second light, if nothing lights it brighter.
+    const lamp: Lamp = (at, colour, intensity) => {
+      if (intensity > this.lights[1].intensity) this.lamp(this.lights[1], at, colour, intensity);
+    };
+    const { billboard } = this;
+    this.parts = [new TetherView(shared, billboard), new GraceView(shared, billboard), new PoisonView(shared, billboard), new ShieldView(shared, billboard), new HealView(shared, billboard, lamp)];
     this.layers = [
       this.glows, this.sparks, this.marks, this.edges, this.rings, this.scorches, this.lines, this.sideLines, this.streakEdges, this.streaks,
       this.arrows, this.orbs, this.darts, this.stones, this.stars, this.shards, this.dust, this.ribbons,
       this.hexRings, this.sweeps, this.giftRingEdges, this.giftRings, this.giftShards, this.columns, this.hornRings, this.hornWalls, this.seals,
-      ...this.tethers.layers, ...this.graces.layers, ...this.poisons.layers, ...this.shields.layers,
+      ...this.parts.flatMap((part) => part.layers),
     ];
     for (const layer of this.layers) this.group.add(layer.mesh);
   }
@@ -272,10 +269,7 @@ export class FxView {
     this.drawStatuses(fx, playback, units, time);
     this.drawShards(fx, playback, units, time);
     this.drawGifts(fx, playback, units, time);
-    this.tethers.draw(fx.tethers, playback, units, time);
-    this.graces.draw(fx.graces, playback, units, time);
-    this.poisons.draw(fx.poisons, playback, units, time);
-    this.shields.draw(fx, playback, units, time);
+    for (let i = 0; i < this.parts.length; i++) this.parts[i]!.draw(fx, playback, units, time);
   }
 
   /**

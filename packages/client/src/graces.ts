@@ -10,6 +10,7 @@ import { clamp01, easeOut, smooth } from './easing.js';
 import type { HitStop, Timed } from './effect-types.js';
 import { GRACE_LOOKS } from './grace-looks.js';
 import type { Playback } from './playback.js';
+import { prune } from './timed.js';
 
 const T = TICKS_PER_SECOND;
 const ticks = (seconds: number): number => seconds * T;
@@ -170,14 +171,4 @@ export class Graces {
     const unitId = this.playback.combat.state.units[unit]?.unitId;
     return abilityLook(unitId ?? '', damageTypeOf(unitId === undefined ? null : abilityOf(unitId))).colour;
   }
-}
-
-/** Drops the marks that have ended by `time`, in place, so the list stays the same array. */
-function prune(list: Timed[], time: number): void {
-  let kept = 0;
-  for (let i = 0; i < list.length; i++) {
-    const mark = list[i]!;
-    if (mark.end > time && mark.end > mark.start) list[kept++] = mark;
-  }
-  list.length = kept;
 }

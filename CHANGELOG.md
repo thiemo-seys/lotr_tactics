@@ -134,6 +134,7 @@ What changes in the game for the people who play it: new content, changed rules 
 
 ### Art and animation
 
+- **Changed** An ability's heal shows as one: a circle of runes turns under the healer as it gathers the light, ribbons of light whip to each unit it heals, and a sigil blooms under each with a column of rising light and motes, while its health bar fills and glows.
 - **Changed** A shielded unit stands in an aegis of living light: it pops in, drops on in a column of light when an ability gives it, ripples and sparks where blows strike it, dims, cracks and flickers as it wears, and bursts into shards when it is used up.
 - **New** Key art on the menu: Gandalf, Aragorn, Legolas, Gimli, Frodo and Éowyn at 3★ before the Balrog, rendered from their models, with embers rising.
 - **New** Fights show the new control effects: knocked-back units slide away, Sam and his ally trade places, a thrown unit flies with Treebeard's lob, an execute slashes across the unit it finishes, a silenced unit's mana bar greys, and a unit's card names its silence and its taunter.

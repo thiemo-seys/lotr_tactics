@@ -9,6 +9,7 @@ import { TICKS_PER_SECOND, type DamageEvent, type ShieldEvent } from '@lotr-tact
 import { clamp01, easeOut, smooth } from './easing.js';
 import type { Timed } from './effect-types.js';
 import { SHIELD_LOOKS } from './shield-looks.js';
+import { prune } from './timed.js';
 
 const T = TICKS_PER_SECOND;
 const ticks = (seconds: number): number => seconds * T;
@@ -192,14 +193,4 @@ function sum(pool: readonly Pooled[]): number {
   let total = 0;
   for (const s of pool) total += s.amount;
   return total;
-}
-
-/** Drops the marks that have ended by `time`, in place, so the list stays the same array. */
-function prune(list: Timed[], time: number): void {
-  let kept = 0;
-  for (let i = 0; i < list.length; i++) {
-    const mark = list[i]!;
-    if (mark.end > time && mark.end > mark.start) list[kept++] = mark;
-  }
-  list.length = kept;
 }

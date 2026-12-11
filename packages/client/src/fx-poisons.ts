@@ -7,12 +7,13 @@
 
 import * as THREE from 'three';
 import { hash } from './easing.js';
+import type { Effects } from './effects.js';
 import type { SharedLayers } from './fx-tethers.js';
 import type { FxUnits } from './fx-types.js';
 import { FORWARD, Layer, UP, flatOn, faceted, paint } from './fx-parts.js';
 import type { MutablePoint, Playback } from './playback.js';
 import { POISON_LOOKS } from './poison-looks.js';
-import type { DropState, Poisons } from './poisons.js';
+import type { DropState } from './poisons.js';
 
 /** How many drops, and rings, can be on screen at once; more are left out. */
 const CAPACITY = 96;
@@ -69,7 +70,8 @@ export class PoisonView {
   }
 
   /** Fills the layers from the poisons live at `time`. */
-  draw(poisons: Poisons, playback: Playback, units: FxUnits, time: number): void {
+  draw(fx: Effects, playback: Playback, units: FxUnits, time: number): void {
+    const poisons = fx.poisons;
     // Towards the camera and to its right, along the ground, inside the turned group.
     this.toCamera.copy(FORWARD).applyQuaternion(this.billboard).setY(0).normalize();
     this.side.set(1, 0, 0).applyQuaternion(this.billboard).setY(0).normalize();

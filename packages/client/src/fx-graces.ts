@@ -6,6 +6,7 @@
 
 import * as THREE from 'three';
 import { hash } from './easing.js';
+import type { Effects } from './effects.js';
 import type { SharedLayers } from './fx-tethers.js';
 import type { FxUnits } from './fx.js';
 import { FORWARD, Layer, UP, faceted, paint } from './fx-parts.js';
@@ -56,7 +57,8 @@ export class GraceView {
   }
 
   /** Fills the layers from the marks live at `time`. */
-  draw(g: Graces, playback: Playback, units: FxUnits, time: number): void {
+  draw(fx: Effects, playback: Playback, units: FxUnits, time: number): void {
+    const g = fx.graces;
     // The camera's frame inside the turned group: towards it, and its right and up.
     this.toCamera.copy(FORWARD).applyQuaternion(this.billboard);
     this.side.set(1, 0, 0).applyQuaternion(this.billboard);

@@ -11,7 +11,7 @@ import { easeIn, easeOut, hash, kick } from './easing.js';
 import type { SharedLayers } from './fx-tethers.js';
 import type { Effects, ThrownState } from './effects.js';
 import type { FxUnits } from './fx-types.js';
-import { Layer, fading, flatOn, glowTexture, light } from './fx-parts.js';
+import { Layer, NOISE_GLSL, fading, flatOn, glowTexture, light } from './fx-parts.js';
 import type { MutablePoint, Playback } from './playback.js';
 import { SHIELD_LOOKS } from './shield-looks.js';
 import type { AegisState, Shields } from './shields.js';
@@ -27,16 +27,6 @@ const RING = 0.05;
 
 /** No blow to ripple: its age, in seconds, is past any ripple's. */
 const NO_BLOW = 99;
-
-/** GLSL: value noise in 3D and a few octaves of it, for the light flowing through the shell. */
-const NOISE = /* glsl */ `
-  float aegisHash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
-  float aegisNoise(vec3 x) {
-    vec3 i = floor(x); vec3 f = fract(x); f = f * f * (3.0 - 2.0 * f);
-    return mix(mix(mix(aegisHash(i), aegisHash(i + vec3(1, 0, 0)), f.x), mix(aegisHash(i + vec3(0, 1, 0)), aegisHash(i + vec3(1, 1, 0)), f.x), f.y),
-               mix(mix(aegisHash(i + vec3(0, 0, 1)), aegisHash(i + vec3(1, 0, 1)), f.x), mix(aegisHash(i + vec3(0, 1, 1)), aegisHash(i + vec3(1, 1, 1)), f.x), f.y), f.z);
-  }
-  float aegisFbm(vec3 p) { return 0.55 * aegisNoise(p) + 0.3 * aegisNoise(p * 2.03 + 3.1) + 0.15 * aegisNoise(p * 4.1 + 7.7); }`;
 
 /**
  * The shell's light, added to the scene: a bright rim, light flowing through it, a fine hex lattice,
@@ -92,7 +82,7 @@ function aegisMaterial(): THREE.ShaderMaterial {
       varying vec2 vState;
       varying vec4 vBlowA;
       varying vec4 vBlowB;
-      ${NOISE}
+      ${NOISE_GLSL}
       float hexEdge(vec2 p) {
         p.x *= 1.1547; p.y += mod(floor(p.x), 2.0) * 0.5;
         p = abs(fract(p) - 0.5);
@@ -108,14 +98,14 @@ function aegisMaterial(): THREE.ShaderMaterial {
         float facing = abs(dot(normalize(vNormal), normalize(vView)));
         float rim = pow(1.0 - facing, 2.2);
         float seed = vState.y;
-        float flow = smoothstep(0.45, 0.85, aegisFbm(vLocal * 3.0 + vec3(seed, -time * 0.9, time * 0.3))) * 0.6 + 0.03;
+        float flow = smoothstep(0.45, 0.85, fxFbm(vLocal * 3.0 + vec3(seed, -time * 0.9, time * 0.3))) * 0.6 + 0.03;
         float hex = smoothstep(0.12, 0.0, hexEdge(vec2(atan(vLocal.z, vLocal.x) * 3.0, vLocal.y * 5.0)));
         float ripple = 0.0;
         float flash = 0.0;
         blow(vBlowA, ripple, flash);
         blow(vBlowB, ripple, flash);
         float crack = vState.x;
-        float cracks = crack > 0.0 ? smoothstep(0.05 * crack, 0.0, abs(aegisNoise(vLocal * 6.0 + seed) - 0.5)) * crack : 0.0;
+        float cracks = crack > 0.0 ? smoothstep(0.05 * crack, 0.0, abs(fxNoise(vLocal * 6.0 + seed) - 0.5)) * crack : 0.0;
         float k = rim * 1.1 + flow * 0.3 + ripple * 1.2 + flash * 0.9 + cracks * 2.0;
         vec3 c = mix(colour, core, clamp(ripple * 0.6 + flash + cracks + rim * 0.25, 0.0, 1.0));
         c = c * k + lattice * hex * (0.05 + 0.25 * rim);

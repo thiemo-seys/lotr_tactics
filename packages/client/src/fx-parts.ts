@@ -142,6 +142,16 @@ export function withBoardFade(material: THREE.Material): void {
   material.customProgramCacheKey = () => 'board-fade';
 }
 
+/** GLSL: value noise in 3D and a few octaves of it, for light flowing through shells and columns (fx-shields.ts, fx-heals.ts). */
+export const NOISE_GLSL = /* glsl */ `
+  float fxHash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+  float fxNoise(vec3 x) {
+    vec3 i = floor(x); vec3 f = fract(x); f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(mix(fxHash(i), fxHash(i + vec3(1, 0, 0)), f.x), mix(fxHash(i + vec3(0, 1, 0)), fxHash(i + vec3(1, 1, 0)), f.x), f.y),
+               mix(mix(fxHash(i + vec3(0, 0, 1)), fxHash(i + vec3(1, 0, 1)), f.x), mix(fxHash(i + vec3(0, 1, 1)), fxHash(i + vec3(1, 1, 1)), f.x), f.y), f.z);
+  }
+  float fxFbm(vec3 p) { return 0.55 * fxNoise(p) + 0.3 * fxNoise(p * 2.03 + 3.1) + 0.15 * fxNoise(p * 4.1 + 7.7); }`;
+
 /** Painted over what is behind, faded by instance: unlit, not writing depth. */
 export function paint(options: THREE.MeshBasicMaterialParameters = {}): THREE.MeshBasicMaterial {
   return new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, ...options });
