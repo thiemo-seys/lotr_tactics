@@ -3,6 +3,7 @@
 // its size budget. No Three.js and no DOM.
 
 import type { Team } from '@lotr-tactics/sim';
+import type { Vector3 } from 'three';
 import type { Vec3Out } from './effect-types.js';
 import type { Effects } from './effects.js';
 import type { Layer } from './fx-parts.js';
@@ -61,10 +62,13 @@ export interface StarUpPieces {
 
 /**
  * A part of FxView drawn by a module of its own (fx-tethers.ts, fx-graces.ts, fx-poisons.ts,
- * fx-shields.ts, fx-heals.ts): its layers, which FxView begins, ends, compiles and disposes with its
+ * fx-shields.ts, fx-heals.ts, fx-lifesteal.ts): its layers, which FxView begins, ends, compiles and disposes with its
  * others, and how it fills them from the effects live at `time`.
  */
 export interface FxPart {
   readonly layers: readonly Layer[];
   draw(fx: Effects, playback: Playback, units: FxUnits, time: number): void;
 }
+
+/** Puts one of FxView's two lights, the first or the second, at a point in the fight's frame, if it isn't lit brighter already. */
+export type Lamp = (light: 0 | 1, at: Vector3, colour: number, intensity: number) => void;

@@ -2,6 +2,7 @@
 // (docs/viewer-spec.md section 5, Effects).
 
 import * as THREE from 'three';
+import { clamp01 } from './easing.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { BOARD_EXTENT } from './layout.js';
 import { EFFECTS } from './look.js';
@@ -151,6 +152,65 @@ export const NOISE_GLSL = /* glsl */ `
                mix(mix(fxHash(i + vec3(0, 0, 1)), fxHash(i + vec3(1, 0, 1)), f.x), mix(fxHash(i + vec3(0, 1, 1)), fxHash(i + vec3(1, 1, 1)), f.x), f.y), f.z);
   }
   float fxFbm(vec3 p) { return 0.55 * fxNoise(p) + 0.3 * fxNoise(p * 2.03 + 3.1) + 0.15 * fxNoise(p * 4.1 + 7.7); }`;
+
+/**
+ * A ribbon of light along a curve, drawn as a run of lines on a layer, as heals' and lifesteal's are
+ * (fx-heals.ts, fx-lifesteal.ts): from `a` to `b`, which the caller sets, bending out to one side and
+ * up at its middle (`bend`), and shown from `tail` to `head`, 0 at `a` and 1 at `b`, brightest and
+ * widest at its head, flickering. It allocates nothing.
+ */
+export class CurveRibbon {
+  readonly a = new THREE.Vector3();
+  readonly b = new THREE.Vector3();
+  /** The point it bends towards. */
+  private readonly c = new THREE.Vector3();
+  private readonly p = new THREE.Vector3();
+  private readonly p2 = new THREE.Vector3();
+  private readonly d = new THREE.Vector3();
+  private readonly s = new THREE.Vector3();
+  private readonly q = new THREE.Quaternion();
+  private readonly matrix = new THREE.Matrix4();
+  private readonly colour = new THREE.Color();
+
+  constructor(private readonly lines: Layer) {}
+
+  /** Bends it so it passes through its middle moved `swing` out to the side `side` (1 or −1) and `arc` up. */
+  bend(swing: number, arc: number, side: number): this {
+    this.d.subVectors(this.b, this.a).cross(UP);
+    if (this.d.lengthSq() < 1e-6) this.d.set(1, 0, 0);
+    this.d.normalize().multiplyScalar(swing * side);
+    this.c.addVectors(this.a, this.b).multiplyScalar(0.5).add(this.d);
+    this.c.y += arc;
+    this.c.multiplyScalar(2).addScaledVector(this.a, -0.5).addScaledVector(this.b, -0.5);
+    return this;
+  }
+
+  /** The point `u` along it, from 0 at `a` to 1 at `b`, into `out`. */
+  point(u: number, out: THREE.Vector3): THREE.Vector3 {
+    const v = 1 - u;
+    return out.copy(this.a).multiplyScalar(v * v).addScaledVector(this.c, 2 * v * u).addScaledVector(this.b, u * u);
+  }
+
+  /** Draws it from `tail` to `head` in `segments` lines `width` thick, in `colour`, its head's part in `core`, at `seconds` for its flicker. */
+  draw(tail: number, head: number, segments: number, width: number, colour: number, core: number, seconds: number): void {
+    for (let i = 0; i < segments; i++) {
+      const u0 = Math.max(i / segments, tail);
+      const u1 = Math.min((i + 1) / segments, head);
+      if (u1 <= u0) continue;
+      const tip = clamp01(1 - (head - u1) / 0.35) ** 2;
+      const flicker = 0.85 + 0.15 * Math.sin(seconds * 20 + i * 1.7);
+      this.point(u0, this.p);
+      this.point(u1, this.p2);
+      this.d.subVectors(this.p2, this.p);
+      const length = this.d.length();
+      if (length < 1e-4) continue;
+      this.q.setFromUnitVectors(UP, this.d.divideScalar(length));
+      this.s.set(width * (0.6 + 0.6 * tip), length, width * (0.6 + 0.6 * tip));
+      this.matrix.compose(this.d.copy(this.p).lerp(this.p2, 0.5), this.q, this.s);
+      this.lines.put(this.matrix, this.colour.setHex(tip > 0.5 ? core : colour).multiplyScalar((0.5 + 1.1 * tip) * flicker));
+    }
+  }
+}
 
 /** Painted over what is behind, faded by instance: unlit, not writing depth. */
 export function paint(options: THREE.MeshBasicMaterialParameters = {}): THREE.MeshBasicMaterial {

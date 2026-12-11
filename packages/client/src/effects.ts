@@ -20,17 +20,17 @@ import {
   type DisplaceEvent,
   type GiftEvent,
   type GiftTier,
-  type Hex,
   type InterruptEvent,
   type Team,
 } from '@lotr-tactics/sim';
 import { abilityLook, abilityOf, damageTypeOf, isLarge, shotLook } from './ability-looks.js';
 import { clamp01, easeIn, easeOut, kick, smooth } from './easing.js';
-import { HEX_SPACING, hexToWorld, type Point } from './layout.js';
+import { HEX_REACH, HEX_SPACING, hexToWorld, ringReach as reach } from './layout.js';
 import { EFFECTS, GIFT_FX, type AbilityLook } from './look.js';
 import type { MutablePoint, Playback } from './playback.js';
 import { Graces } from './graces.js';
 import { Heals } from './heals.js';
+import { Lifesteal } from './lifesteal.js';
 import { Shields } from './shields.js';
 import { Poisons } from './poisons.js';
 import { SWEEP_PATH, TEAM_HALVES, sweepHead, sweepShareAt } from './team-halves.js';
@@ -157,9 +157,6 @@ interface CastFx {
   readonly owned: Owned[];
 }
 
-/** How far a shockwave reaches past the centre of the furthest hex: about half a hex. */
-const HEX_REACH = 0.9;
-
 /** Scratch points, so the queries allocate nothing. */
 const at: MutablePoint = { x: 0, z: 0 };
 const other: MutablePoint = { x: 0, z: 0 };
@@ -220,8 +217,11 @@ export class Effects {
   readonly shields = new Shields();
   /** An ability's heals: the healer's circle, the ribbons and the blooms (heals.ts). */
   readonly heals = new Heals();
+  /** Lifesteal's ribbons, an ability's bites and the hunger (lifesteal.ts). */
+  readonly lifesteal: Lifesteal;
 
   constructor(readonly playback: Playback) {
+    this.lifesteal = new Lifesteal(playback);
     this.tethers = new Tethers(playback);
     this.graces = new Graces(playback, this.hitStops, HIT_STOP_TICKS);
     this.poisons = new Poisons(playback);
@@ -233,6 +233,8 @@ export class Effects {
    * and drops the effects that have ended. The scene calls it each frame before drawing.
    */
   update(): void {
+    // Before settling, so a landing knows its bites (land).
+    this.lifesteal.update(this.still);
     const { events } = this.playback.combat;
     for (; this.read < events.length; this.read++) this.record(events[this.read]!);
     this.settle(this.playback.combat.tick);
@@ -1105,7 +1107,7 @@ export class Effects {
         const colour = type === null ? cast.look.colour : sparks[type];
         this.bursts.push({ start: tick, end: tick + ticks(sparks.seconds), unit, x: 0, y: 0, z: 0, colour, count: isBig ? sparks.bigCount : sparks.count, speed: sparks.speed, seed: this.bursted++, heart: false });
         this.glows.push({ start: tick, end: tick + ticks(impactGlow.seconds), unit, x: 0, y: 0, z: 0, colour: 0xfff0d0, size: isBig ? impactGlow.bigSize : impactGlow.size });
-      } else if (!this.heals.bloomed(unit, tick)) {
+      } else if (!this.heals.bloomed(unit, tick) && !this.lifesteal.bit(unit, tick)) {
         this.glows.push({ start: tick, end: tick + ticks(0.4), unit, x: 0, y: 0, z: 0, colour: cast.look.colour, size: 1.6 });
       }
     }
@@ -1178,14 +1180,4 @@ type Own = <E extends Timed>(list: E[], effect: E, needs: number, comes: number)
 /** Ends an effect on `tick`, if it hasn't ended by then; one that hasn't started never shows. */
 function cut(effect: Timed, tick: number): void {
   effect.end = Math.min(effect.end, Math.max(tick, effect.start));
-}
-
-/** How far a ring from `centre` reaches to cover the hexes: past the furthest hex's centre by about half a hex. */
-function reach(centre: Point, hexes: readonly { readonly hex: Hex }[]): number {
-  let far = 0;
-  for (const h of hexes) {
-    const { x, z } = hexToWorld(h.hex);
-    far = Math.max(far, Math.hypot(x - centre.x, z - centre.z));
-  }
-  return far + HEX_REACH;
 }

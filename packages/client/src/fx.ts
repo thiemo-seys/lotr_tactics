@@ -31,10 +31,11 @@ import type { MutablePoint, Playback } from './playback.js';
 import { FORWARD, Layer, UP, arrowGeometry, faceted, fading, flatOn, glowTexture, light, live, paint, shade, starGeometry, through, withBoardFade } from './fx-parts.js';
 import { GraceView } from './fx-graces.js';
 import { PoisonView } from './fx-poisons.js';
-import { HealView, type Lamp } from './fx-heals.js';
+import { HealView } from './fx-heals.js';
+import { LifestealView } from './fx-lifesteal.js';
 import { ShieldView } from './fx-shields.js';
 import { TetherView } from './fx-tethers.js';
-import type { FxPart, FxUnits, StarUpPieces } from './fx-types.js';
+import type { FxPart, FxUnits, Lamp, StarUpPieces } from './fx-types.js';
 import { shardShare } from './starup.js';
 
 export type { FxUnits, StarUpPieces } from './fx-types.js';
@@ -203,13 +204,12 @@ export class FxView {
     withBoardFade(wallMaterial);
     this.hornWalls = new Layer(fading(new THREE.CylinderGeometry(1, 1, 1, 24, 1, true).translate(0, 0.5, 0), 'y', 0, 1), wallMaterial, CAPACITY.hornRings, 2);
     this.seals = new Layer(flatOn(new THREE.RingGeometry(0.62, 1, 8, 1)), paint({ side: THREE.DoubleSide }), CAPACITY.seals, 5, true);
-    const shared = { glows: this.glows, sparks: this.sparks, lines: this.lines };
-    // A heal's light takes the second light, if nothing lights it brighter.
-    const lamp: Lamp = (at, colour, intensity) => {
-      if (intensity > this.lights[1].intensity) this.lamp(this.lights[1], at, colour, intensity);
+    const [shared, billboard] = [{ glows: this.glows, sparks: this.sparks, lines: this.lines }, this.billboard];
+    // A part's light takes the one it asks for, if nothing lights it brighter.
+    const lamp: Lamp = (light, at, colour, intensity) => {
+      if (intensity > this.lights[light].intensity) this.lamp(this.lights[light], at, colour, intensity);
     };
-    const { billboard } = this;
-    this.parts = [new TetherView(shared, billboard), new GraceView(shared, billboard), new PoisonView(shared, billboard), new ShieldView(shared, billboard), new HealView(shared, billboard, lamp)];
+    this.parts = [new TetherView(shared, billboard), new GraceView(shared, billboard), new PoisonView(shared, billboard), new ShieldView(shared, billboard), new HealView(shared, billboard, lamp), new LifestealView(shared, billboard, lamp)];
     this.layers = [
       this.glows, this.sparks, this.marks, this.edges, this.rings, this.scorches, this.lines, this.sideLines, this.streakEdges, this.streaks,
       this.arrows, this.orbs, this.darts, this.stones, this.stars, this.shards, this.dust, this.ribbons,
