@@ -17,6 +17,9 @@ export const HEX_SPACING = Math.sqrt(3);
  */
 export const HEX_RADIUS = 0.94;
 
+/** How far a ring on the ground reaches past the centre of the furthest hex it covers: about half a hex. */
+export const HEX_REACH = 0.9;
+
 const SQRT3 = HEX_SPACING;
 
 /** Half the board's size, so its centre sits at the origin. */
@@ -77,4 +80,14 @@ export function placeAtPoint(point: Point): Place | null {
     }
   }
   return best;
+}
+
+/** How far a ring from `centre` reaches to cover the hexes: past the furthest hex's centre by about half a hex. */
+export function ringReach(centre: Point, hexes: readonly { readonly hex: Hex }[]): number {
+  let far = 0;
+  for (const h of hexes) {
+    const { x, z } = hexToWorld(h.hex);
+    far = Math.max(far, Math.hypot(x - centre.x, z - centre.z));
+  }
+  return far + HEX_REACH;
 }

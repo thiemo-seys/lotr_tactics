@@ -12,10 +12,10 @@ import * as THREE from 'three';
 import { easeIn, easeOut, hash, kick } from './easing.js';
 import type { Effects } from './effects.js';
 import type { SharedLayers } from './fx-tethers.js';
-import type { FxUnits } from './fx-types.js';
-import { Layer, NOISE_GLSL, UP, flatOn, light } from './fx-parts.js';
+import type { FxUnits, Lamp } from './fx-types.js';
+import { CurveRibbon, Layer, NOISE_GLSL, UP, flatOn, light } from './fx-parts.js';
 import { HEAL_LOOKS } from './heal-looks.js';
-import type { HealRibbon, Heals, RibbonState } from './heals.js';
+import type { Heals, RibbonState } from './heals.js';
 import type { MutablePoint, Playback } from './playback.js';
 
 const T = TICKS_PER_SECOND;
@@ -26,9 +26,6 @@ const CAPACITY = { runes: 24, columns: 12, rings: 12 } as const;
 /** Just above the tiles' tops, under the other effects' marks (fx.ts, GROUND). */
 const RUNES = 0.03;
 const RING = 0.045;
-
-/** Puts one of FxView's lights at a point in the fight's frame, if it isn't lit brighter already. */
-export type Lamp = (at: THREE.Vector3, colour: number, intensity: number) => void;
 
 /** A circle of runes, as Elvish letters between two rings, round a six-pointed star of leaves, in white for the instance's colour. */
 function runeTexture(): THREE.Texture {
@@ -148,15 +145,13 @@ export class HealView {
   private readonly matrix = new THREE.Matrix4();
   private readonly q = new THREE.Quaternion();
   private readonly p = new THREE.Vector3();
-  private readonly p2 = new THREE.Vector3();
-  private readonly a = new THREE.Vector3();
-  private readonly b = new THREE.Vector3();
   private readonly c = new THREE.Vector3();
-  private readonly d = new THREE.Vector3();
   private readonly s = new THREE.Vector3();
   private readonly colour = new THREE.Color();
   private readonly at: MutablePoint = { x: 0, z: 0 };
   private readonly ribbon: RibbonState = { tail: 0, head: 0 };
+  /** The ribbon being drawn, from the healer's hand to the unit. */
+  private readonly curve: CurveRibbon;
 
   /** `billboard` turns a glow to face the camera, as FxView keeps it each frame; `lamp` lights the unit healed. */
   constructor(
@@ -164,6 +159,7 @@ export class HealView {
     private readonly billboard: THREE.Quaternion,
     private readonly lamp: Lamp,
   ) {
+    this.curve = new CurveRibbon(shared.lines);
     const map = runeTexture();
     this.runes = new Layer(flatOn(new THREE.PlaneGeometry(1, 1)), light({ map, side: THREE.DoubleSide }), CAPACITY.runes, 1);
     this.material = risingMaterial();
@@ -210,23 +206,20 @@ export class HealView {
 
   /** Each ribbon of light from the healer's hand to the unit, as a run of lines along a curve, brightest at its head. */
   private drawRibbons(heals: Heals, playback: Playback, units: FxUnits, time: number): void {
-    const { width, segments, glow } = HEAL_LOOKS.ribbon;
+    const { width, segments, glow, swing, arc } = HEAL_LOOKS.ribbon;
     for (let n = 0; n < heals.ribbons.length; n++) {
       const mark = heals.ribbons[n]!;
       // A healer healing itself needs no ribbon: its bloom shows it.
       if (time < mark.start || time >= mark.end || mark.unit === mark.target) continue;
       const { tail, head } = heals.ribbonInto(this.ribbon, mark, time);
       if (head <= 0 || tail >= 1) continue;
-      this.curve(playback, units, mark, time);
-      for (let i = 0; i < segments; i++) {
-        const u0 = Math.max(i / segments, tail);
-        const u1 = Math.min((i + 1) / segments, head);
-        if (u1 <= u0) continue;
-        const tip = easeIn(1 - (head - u1) / 0.35);
-        const flicker = 0.85 + 0.15 * Math.sin((time / T) * 20 + i * 1.7);
-        this.segment(this.point(u0, this.p), this.point(u1, this.p2), width * (0.6 + 0.6 * tip), tip > 0.5 ? HEAL_LOOKS.core : HEAL_LOOKS.colour, (0.5 + 1.1 * tip) * flicker);
-      }
-      if (head < 1) this.glow(this.point(head, this.p), glow, HEAL_LOOKS.core, 1);
+      const ribbon = this.curve;
+      const { x, z } = playback.positionInto(this.at, mark.unit, time);
+      this.hand(units, mark.unit, x, z, ribbon.a);
+      const { x: tx, z: tz } = playback.positionInto(this.at, mark.target, time);
+      ribbon.b.set(tx, units.chest(mark.target), tz);
+      ribbon.bend(swing, arc, mark.side).draw(tail, head, segments, width, HEAL_LOOKS.colour, HEAL_LOOKS.core, time / T);
+      if (head < 1) this.glow(ribbon.point(head, this.p), glow, HEAL_LOOKS.core, 1);
     }
   }
 
@@ -243,7 +236,7 @@ export class HealView {
       const chest = units.chest(mark.unit);
       this.runeCircle(x, z, bloom.circle * (0.55 + 0.45 * easeOut(age / 0.3)), heals.still ? 0 : -(time / T) * bloom.turn, 0.9 * k + 0.8 * kick(age, 0.35, 0.1));
       this.glow(this.p.set(x, chest, z), bloom.flash, core, 1.2 * kick(age, 0.4, 0.08));
-      this.lamp(this.p.set(x, 0.9, z), colour, bloom.light * (kick(age, 0.45, 0.08) + 0.3 * k));
+      this.lamp(1, this.p.set(x, 0.9, z), colour, bloom.light * (kick(age, 0.45, 0.08) + 0.3 * k));
       if (heals.still) continue;
       // The column of rising light, growing up from the ground.
       const slot = this.columns.next;
@@ -282,28 +275,6 @@ export class HealView {
     return out.set(x + Math.sin(facing) * 0.25, units.chest(unit) + 0.45, z + Math.cos(facing) * 0.25);
   }
 
-  /** A ribbon's curve at `time`, from the healer's hand to the unit's chest: its ends into `a` and `b`, the point it bends towards into `c`. */
-  private curve(playback: Playback, units: FxUnits, ribbon: HealRibbon, time: number): void {
-    const { swing, arc } = HEAL_LOOKS.ribbon;
-    const { x, z } = playback.positionInto(this.at, ribbon.unit, time);
-    this.hand(units, ribbon.unit, x, z, this.a);
-    const { x: tx, z: tz } = playback.positionInto(this.at, ribbon.target, time);
-    this.b.set(tx, units.chest(ribbon.target), tz);
-    // Out to the side and up, so the curve passes through its middle moved so.
-    this.d.subVectors(this.b, this.a).cross(UP);
-    if (this.d.lengthSq() < 1e-6) this.d.set(1, 0, 0);
-    this.d.normalize().multiplyScalar(swing * ribbon.side);
-    this.c.addVectors(this.a, this.b).multiplyScalar(0.5).add(this.d);
-    this.c.y += arc;
-    this.c.multiplyScalar(2).addScaledVector(this.a, -0.5).addScaledVector(this.b, -0.5);
-  }
-
-  /** The point `u` along the curve, from 0 at `a` to 1 at `b`, into `out`. */
-  private point(u: number, out: THREE.Vector3): THREE.Vector3 {
-    const v = 1 - u;
-    return out.copy(this.a).multiplyScalar(v * v).addScaledVector(this.c, 2 * v * u).addScaledVector(this.b, u * u);
-  }
-
   private runeCircle(x: number, z: number, size: number, turn: number, strength: number): void {
     if (strength <= 0.001 || size <= 0.001) return;
     this.matrix.compose(this.p.set(x, RUNES, z), this.q.setFromAxisAngle(UP, turn), this.s.setScalar(size));
@@ -314,17 +285,6 @@ export class HealView {
     if (strength <= 0.001) return;
     this.matrix.compose(this.p.set(x, RING, z), this.q.identity(), this.s.setScalar(radius));
     this.rings.put(this.matrix, this.colour.setHex(colour).multiplyScalar(strength));
-  }
-
-  private segment(a: THREE.Vector3, b: THREE.Vector3, radius: number, colour: number, strength: number): void {
-    this.d.subVectors(b, a);
-    const length = this.d.length();
-    if (length < 1e-4 || strength <= 0.001) return;
-    this.q.setFromUnitVectors(UP, this.d.divideScalar(length));
-    this.s.set(radius, length, radius);
-    this.d.copy(a).lerp(b, 0.5);
-    this.matrix.compose(this.d, this.q, this.s);
-    this.shared.lines.put(this.matrix, this.colour.setHex(colour).multiplyScalar(strength));
   }
 
   private glow(at: THREE.Vector3, size: number, colour: number, strength: number): void {

@@ -34,7 +34,7 @@ export function labelMarksInto(out: LabelMarks, effects: Effects, unit: number, 
   out.fed = fed.amount;
   out.fedGlow = fed.strength;
   const time = effects.playback.time;
-  out.healHeld = effects.graces.healHeld(unit) + effects.heals.healHeld(unit, time);
+  out.healHeld = effects.graces.healHeld(unit) + effects.heals.healHeld(unit, time) + effects.lifesteal.healHeld(unit, time);
   effects.heals.healedInto(healed, unit, time);
   out.healed = healed.amount;
   out.healedGlow = healed.strength;
