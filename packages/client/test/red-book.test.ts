@@ -41,10 +41,10 @@ describe('the Red Book', () => {
     expect(book.traits.slice(firstClass).every((t) => t.kind === 'Class')).toBe(true);
     for (const t of book.traits) {
       expect(t.levels).toHaveLength(TRAITS[t.id].breakpoints.length);
-      for (const u of t.units) expect([UNITS[u.id].origin, ...UNITS[u.id].classes]).toContain(t.id);
+      const holders = UNIT_IDS.filter((id) => isRosterUnit(id) && ([UNITS[id].origin, ...UNITS[id].classes] as string[]).includes(t.id));
+      expect(t.units.map((u) => u.id).sort()).toEqual([...holders].sort());
+      expect(t.units.length).toBeGreaterThan(0);
     }
-    const hobbits = UNIT_IDS.filter((id) => isRosterUnit(id) && UNITS[id].origin === 'hobbit');
-    expect(book.traits.find((t) => t.id === 'hobbit')!.units.map((u) => u.id).sort()).toEqual([...hobbits].sort());
   });
 
   it('puts each combined item where its two components meet in the recipe grid, both ways round', () => {
@@ -74,6 +74,8 @@ describe('the Red Book', () => {
     expect(from('wounded')).toEqual(from('poison'));
     expect(from('grace')).toContain('arwen');
     expect(from('despair')).toContain('mouth-of-sauron');
+    // Every status the book lists is given by some unit's ability, so none is listed with nobody.
+    for (const s of book.statuses) expect(s.from.length, s.id).toBeGreaterThan(0);
     for (const s of book.statuses) for (const u of s.from) expect(isRosterUnit(u as UnitId)).toBe(true);
   });
 
@@ -83,6 +85,7 @@ describe('the Red Book', () => {
     expect(shop.table!.rows).toHaveLength(SHOP.odds.length);
     expect(shop.table!.rows[8]!.slice(1)).toEqual(SHOP.odds[8]!.map((p) => `${p}%`));
     expect(shop.lines.join(' ')).toContain(`a reroll costs ${SHOP.rerollCost} gold`);
+    expect(shop.lines.join(' ')).toContain('each PvP and PvE round gives');
     const rounds = rules.find((r) => r.title === 'Rounds')!;
     expect(rounds.table!.rows[0]!.slice(1)).toEqual(STAGE_DAMAGE.map(String));
   });
