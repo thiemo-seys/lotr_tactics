@@ -134,6 +134,7 @@ What changes in the game for the people who play it: new content, changed rules 
 
 ### Art and animation
 
+- **Changed** Buffs, slows and Armor or Magic Resist cuts each have their own living aura in place of the same thin ring: a buffed unit stands in a turning circle of runes and a column of light, its armour lit; a slowed one on spreading frost, ice spikes round its feet; a weakened one on scorched, glowing ground, its armour cracked and flaking.
 - **Changed** Lifesteal shows as a ribbon of gold light torn out of the unit struck into the unit that drinks it, its health bar filling as it arrives. Gollum's bites rip shards from his target and feed a gold ring turning at his feet, brighter with every bite.
 - **Changed** An ability's heal shows as one: a circle of runes turns under the healer as it gathers the light, ribbons of light whip to each unit it heals, and a sigil blooms under each with a column of rising light and motes, while its health bar fills and glows.
 - **Changed** A shielded unit stands in an aegis of living light: it pops in, drops on in a column of light when an ability gives it, ripples and sparks where blows strike it, dims, cracks and flickers as it wears, and bursts into shards when it is used up.

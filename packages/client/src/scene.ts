@@ -37,6 +37,7 @@ import { ModelSwaps, Redraws } from './drawing.js';
 import type { PlanningRing } from './flow.js';
 import { copyModel, loadModels, modelShader, modelShaders, modelsLoaded, openingModelsSettled, shaderSample, type BowShot, type ModelCopy, type ModelShader, type Muzzle, type Shell } from './models.js';
 import type { Progress } from './loading.js';
+import { AuraSkins } from './aura-skins.js';
 import { Effects, shotLook, type HitState, type ScreenState, type ThrownState, type Vec3Out } from './effects.js';
 import { FxView, type FxUnits, type StarUpPieces } from './fx.js';
 import { giftManaOf, type GiftMana } from './callouts.js';
@@ -368,6 +369,8 @@ export class FightScene {
    * materials anew.
    */
   private readonly retired: Body[] = [];
+  /** The living auras' skins over the units' models (section 5, Statuses, Living auras). */
+  private readonly skins = new AuraSkins();
   /** The board, One Ring and look the planning view was last built for, so an unchanged one isn't compared again. */
   private planningFor: {
     readonly player: PlanningBoard;
@@ -883,6 +886,7 @@ export class FightScene {
   /** Removes the fight or planning units, and the bench's. */
   private clear(): void {
     for (const view of this.units) this.retired.push(view.body);
+    this.skins.clear();
     for (const view of this.planning.values()) {
       this.dropStarUp(view);
       this.retired.push(view.body);
@@ -974,9 +978,7 @@ export class FightScene {
     }
     // A big moment shakes the camera for this frame only, never the controls' state.
     const { position } = this.camera;
-    position.x += this.shake.x;
-    position.y += this.shake.y;
-    position.z += this.shake.z;
+    position.add(this.shake);
     this.arena.update(seconds, still, this.camera, this.renderer);
     this.warmUp.begin();
     this.post.render(this.renderer, this.scene, this.camera, this.controls.target, this.arena.ambience?.heat ?? null);
@@ -985,9 +987,7 @@ export class FightScene {
     this.scene.matrixWorldAutoUpdate = false;
     this.labels.render(this.scene, this.camera);
     this.scene.matrixWorldAutoUpdate = true;
-    position.x -= this.shake.x;
-    position.y -= this.shake.y;
-    position.z -= this.shake.z;
+    position.sub(this.shake);
     this.camera.updateMatrixWorld();
     for (const body of this.retired) body.dispose();
     this.retired.length = 0;
@@ -1142,12 +1142,11 @@ export class FightScene {
         labelHeight += labelLift(pose, body.labelRise);
       }
       view.label.position.y = labelHeight;
+      this.skins.update(id, view.squash, body, effects, playback.time);
 
       view.label.visible = unit.alive || executed >= 0;
       if (!unit.alive && executed >= 0) view.overlay.executed(executed);
-      if (unit.alive) {
-        view.overlay.update(unit, effects.drain(id), labelMarksInto(this.marks, effects, id, this.side));
-      }
+      if (unit.alive) view.overlay.update(unit, effects.drain(id), labelMarksInto(this.marks, effects, id, this.side));
     }
   }
 
@@ -1366,8 +1365,8 @@ export class FightScene {
       // The copy is never drawn, nor disposed of, so the renderer keeps the shader even while no model
       // that needs it is on screen. A shader that fails shows when a model is drawn, as it would anyway.
       const copy = shaderSample(shader);
-      // With a star-up's shell of it, so the first shell compiles nothing either.
-      const sample = new THREE.Group().add(copy.object, copy.shell(this.shellMaterial).object);
+      // With a star-up's shell and the auras' skins of it, so the first of each compiles nothing either.
+      const sample = new THREE.Group().add(copy.object, copy.shell(this.shellMaterial).object, ...this.skins.samples(copy));
       // Compiled for what the scene is drawn into (post.ts), not the canvas, or the first real draw
       // would need another program and compile it then. Both calls choose the program at once.
       this.renderer.setRenderTarget(this.post.target);

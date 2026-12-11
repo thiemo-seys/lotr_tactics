@@ -18,12 +18,13 @@ const BROWSER_SAFE = 'the client imports it too; only server.ts and main.ts may 
 const CLIENT = 'packages/client/src';
 const BOUNDARY = 'keep logic without Three.js or the DOM in a module of its own (docs/viewer-spec.md section 2; the allow-lists are in eslint.config.js)';
 // The modules that draw with Three.js: fx-tethers.ts, fx-graces.ts and fx-poisons.ts draw roster slice
-// B's, C's and D's marks, fx-shields.ts the shields' aegis, fx-heals.ts an ability's heals and fx-
-// lifesteal.ts lifesteal, as parts of fx.ts's FxView; ambient.ts, ambient-layers.ts and ambient-
-// lava.ts draw an arena's ambience as parts of arena.ts's ArenaStage; sigils.ts draws the trait
-// highlight as part of scene.ts's FightScene; warm-up.ts draws the effects' pieces once, unseen, ahead
-// of the first real ones.
-const THREE_MODULES = ['sigils.ts', 'ambient.ts', 'ambient-layers.ts', 'ambient-lava.ts', 'animator.ts', 'arena.ts', 'fx.ts', 'fx-parts.ts', 'fx-tethers.ts', 'fx-graces.ts', 'fx-poisons.ts', 'fx-shields.ts', 'fx-heals.ts', 'fx-lifesteal.ts', 'models.ts', 'post.ts', 'scene.ts', 'tiles.ts', 'warm-up.ts'];
+// B's, C's and D's marks, fx-shields.ts the shields' aegis, fx-heals.ts an ability's heals,
+// fx-lifesteal.ts lifesteal and fx-auras.ts the auras of buffs, slows and reductions, as parts of
+// fx.ts's FxView; ambient.ts, ambient-layers.ts and ambient-lava.ts draw an arena's ambience as parts
+// of arena.ts's ArenaStage; sigils.ts draws the trait highlight, and aura-skins.ts the auras' skins
+// over the models, as parts of scene.ts's FightScene; warm-up.ts draws the effects' pieces once,
+// unseen, ahead of the first real ones.
+const THREE_MODULES = ['sigils.ts', 'ambient.ts', 'ambient-layers.ts', 'ambient-lava.ts', 'animator.ts', 'arena.ts', 'fx.ts', 'fx-parts.ts', 'fx-tethers.ts', 'fx-graces.ts', 'fx-poisons.ts', 'fx-shields.ts', 'fx-heals.ts', 'fx-lifesteal.ts', 'fx-auras.ts', 'aura-skins.ts', 'models.ts', 'post.ts', 'scene.ts', 'tiles.ts', 'warm-up.ts'];
 // The modules that use the page: those, and the DOM pieces in ui/ and play/.
 const DOM_MODULES = [
   ...THREE_MODULES,
