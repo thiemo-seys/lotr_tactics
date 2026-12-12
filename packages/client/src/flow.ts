@@ -171,9 +171,8 @@ export class PlayFlow {
   /** The events the fight on screen processed in the last `update`, for its ability sounds. */
   fightEvents: readonly CombatEvent[] = [];
   /**
-   * The person's finished fight, which stays on screen through its results and the wait after them
-   * with its units' clips running on (docs/viewer-spec.md section 5, Animation); null when they had
-   * none, or it was cut short before its end by the next step, which leaves it as it was.
+   * The person's finished fight, its clips running on through its results and the wait after them
+   * (viewer-spec.md section 5, Animation); null if they had none, or it was cut short before its end.
    */
   private finished: Playback | null = null;
 
@@ -596,7 +595,8 @@ export class PlayFlow {
     return roundChange(round, state!.me, paid, left > 1);
   }
 
-  private showResults(round: RoundRecord, now: number): void {
+  /** Moves on to a round's results; also test mode's Skip (test-mode.ts). */
+  showResults(round: RoundRecord, now: number): void {
     const { show } = this;
     this.finished = show.kind === 'fight' && show.playback.combat.isOver() ? show.playback : null;
     const fight = yourFight(round, this.you);

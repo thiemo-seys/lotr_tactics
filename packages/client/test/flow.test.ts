@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { yourFight, yourTeam } from '../src/fights.js';
 import { PlayFlow, coinValues, forgedFor, ordinal, outcomeText, roundChange, standings, type FlowHooks, type RoundChange } from '../src/flow.js';
 import type { ReplayMismatch } from '../src/replay.js';
+import { skip } from '../src/test-mode.js';
 import { traitRows } from '../src/traits.js';
 import { ServerGame, fakeHost, flush } from './server-game.js';
 
@@ -385,6 +386,33 @@ describe("while the person's fight plays", () => {
     const left = [cut.playback.time, cut.playback.poseTime];
     cut.flow.update(1, 30);
     expect([cut.playback.time, cut.playback.poseTime]).toEqual(left);
+  });
+
+  it("skip in test mode: the fight to its results, leaving it as it was, then the results, so the person is Ready", () => {
+    const { flow, calls } = recorded();
+    flow.receive({ type: 'state', state: state('planning', 2, 1, 100) }, 0);
+    const round = record(0, 1);
+    flow.receive({ type: 'round', round }, 10);
+    flow.receive({ type: 'state', state: state('fight', 2, 1, 93) }, 10);
+    if (flow.show.kind !== 'fight') throw new Error('The fight should be on screen.');
+    const { playback } = flow.show;
+    flow.update(0.2, 15);
+    skip(flow, 20);
+    expect(flow.show).toEqual({ kind: 'results', round, until: 20 + TIMERS.results * 1000 });
+    expect(playback.combat.isOver()).toBe(false);
+    const left = playback.time;
+    flow.update(1, 30);
+    expect(playback.time).toBe(left);
+    // The damage meter has the whole fight.
+    expect(flow.meterFight()!.events).toEqual(simulateCombat(round.fights[0]!.input).events);
+    expect(calls.sent).toEqual([]);
+    skip(flow, 40);
+    expect(flow.show).toEqual({ kind: 'waiting', round });
+    expect(calls.sent).toEqual([{ type: 'ready' }]);
+    // Nothing more to skip.
+    skip(flow, 50);
+    expect(flow.show.kind).toBe('waiting');
+    expect(calls.sent).toHaveLength(1);
   });
 
   it('keep the gold the results showed as they opened when the person spends while they are on screen', () => {

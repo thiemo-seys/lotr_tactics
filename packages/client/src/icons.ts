@@ -43,6 +43,8 @@ export const ICONS = {
   play: '<path class="f" d="M7.5 4.8v14.4a.8.8 0 0 0 1.2.7l11.3-7.2a.8.8 0 0 0 0-1.4L8.7 4.1a.8.8 0 0 0-1.2.7z"/>',
   pause: '<rect class="f" x="6" y="4.5" width="4" height="15" rx="1.2"/><rect class="f" x="14" y="4.5" width="4" height="15" rx="1.2"/>',
   step: '<path class="f" d="M5.5 5.5v13l9.5-6.5z"/><path d="M18.5 5.5v13"/>',
+  skip: '<path class="f" d="M3.5 5.5v13l7.5-6.5zM11 5.5v13l7.5-6.5z"/><path d="M20.5 5.5v13"/>',
+  speed: '<path class="f" d="M3 6v12l8.5-6zM12 6v12l8.5-6z"/>',
   restart: '<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3L4.5 9"/><path d="M4.5 4.5V9H9"/>',
   log: '<path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle class="s" cx="4.8" cy="6.5" r="1.1"/><circle class="s" cx="4.8" cy="12" r="1.1"/><circle class="s" cx="4.8" cy="17.5" r="1.1"/>',
   viewer: `<path d="${EYE}"/><circle class="f" cx="12" cy="12" r="3"/>`,
