@@ -92,9 +92,9 @@ export class Unseens {
     this.list.push({ start: e.tick, end: back + ticks(UNSEEN_LOOKS.light.backSeconds), unit: e.target, back, seed: e.tick * 31 + e.target });
   }
 
-  /** The window of `unit` live at `time`, or null. */
+  /** The window of `unit` live at `time`, or null: the newest, so one that starts as the last comes back wins. */
   at(unit: number, time: number): Unseen | null {
-    for (let i = 0; i < this.list.length; i++) {
+    for (let i = this.list.length - 1; i >= 0; i--) {
       const unseen = this.list[i]!;
       if (unseen.unit === unit && time >= unseen.start && time < unseen.end) return unseen;
     }

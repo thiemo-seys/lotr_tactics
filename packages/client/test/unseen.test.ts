@@ -75,6 +75,15 @@ describe('a unit unseen', () => {
     expect(unseens.list).toHaveLength(2);
   });
 
+  it('shows a window that starts as the last one comes back, rather than the one coming back', () => {
+    const unseens = new Unseens(fake().playback);
+    unseens.event(status(100, 3, 160));
+    unseens.event(status(161, 3, 220));
+    expect(unseens.list).toHaveLength(2);
+    expect(unseens.at(3, 162)?.start).toBe(161);
+    expect(unseens.at(3, 150)?.start).toBe(100);
+  });
+
   it('comes back as it dies, or as the fight ends, and shows nothing for a unit dead already', () => {
     const { playback, end } = fake({ 3: 130, 5: 90 });
     const unseens = new Unseens(playback);

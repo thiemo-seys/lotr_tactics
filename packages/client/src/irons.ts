@@ -74,9 +74,9 @@ export class Irons {
     else if (e.type === 'interrupt') this.drop(e.unit);
   }
 
-  /** The skin of `unit` live at `time`, or null. */
+  /** The skin of `unit` live at `time`, or null: the newest, so one that comes as the last peels away wins. */
   at(unit: number, time: number): IronSkin | null {
-    for (let i = 0; i < this.skins.length; i++) {
+    for (let i = this.skins.length - 1; i >= 0; i--) {
       const skin = this.skins[i]!;
       if (skin.unit === unit && time >= skin.start && time < skin.end) return skin;
     }
