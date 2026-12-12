@@ -36,6 +36,7 @@ import { Horns } from './horns.js';
 import { Strikes } from './strikes.js';
 import { Bolts } from './bolts.js';
 import { Unseens } from './unseen.js';
+import { Irons } from './irons.js';
 import { Lifesteal } from './lifesteal.js';
 import { Shields } from './shields.js';
 import { Poisons } from './poisons.js';
@@ -176,14 +177,17 @@ export class Effects {
   readonly bolts = new Bolts();
   /** Units that can't be targeted: when each goes and comes back (unseen.ts). */
   readonly unseen: Unseens;
-  /** The parts that only drop their marks as they end, and hear each status as it comes. */
-  private readonly parts: readonly { prune(time: number, still: boolean): void; status?(e: Extract<CombatEvent, { type: 'status' }>): void }[];
+  /** Units immune to stuns: their iron skins, and the stuns that bounce off them (irons.ts). */
+  readonly irons: Irons;
+  /** The parts that only drop their marks as they end, and those that read each event themselves. */
+  private readonly parts: readonly { prune(time: number, still: boolean): void; event?(e: CombatEvent): void }[];
 
   constructor(readonly playback: Playback) {
     this.lifesteal = new Lifesteal(playback);
     this.horns = new Horns(playback);
     this.unseen = new Unseens(playback);
-    this.parts = [this.shields, this.heals, this.horns, this.strikes, this.bolts, this.unseen];
+    this.irons = new Irons(playback);
+    this.parts = [this.shields, this.heals, this.horns, this.strikes, this.bolts, this.unseen, this.irons];
     this.tethers = new Tethers(playback);
     this.graces = new Graces(playback, this.hitStops, HIT_STOP_TICKS);
     this.poisons = new Poisons(playback);
@@ -246,9 +250,7 @@ export class Effects {
 
   /** How strong the glow gathering at a caster is: up through the wind-up, then out just after the release, or to nothing as its cast is interrupted. */
   gatherStrength(gather: Gather, time = this.playback.time): number {
-    if (time < gather.release || gather.dropped !== null) {
-      return easeOut((Math.min(time, gather.release) - gather.start) / Math.max(1, gather.release - gather.start)) * dropShare(gather, time);
-    }
+    if (time < gather.release || gather.dropped !== null) return easeOut((Math.min(time, gather.release) - gather.start) / Math.max(1, gather.release - gather.start)) * dropShare(gather, time);
     return 1 - clamp01((time - gather.release) / Math.max(1e-6, gather.end - gather.release));
   }
 
@@ -372,10 +374,7 @@ export class Effects {
     return 1 - pulse * (0.5 + 0.5 * Math.cos((time / T) * rate * 2 * Math.PI));
   }
 
-  /**
-   * How many shrugs a Hobbit's stout heart has left at `time` (section 4, Overlay): what it has now,
-   * in `combat.state`, and the shrugs it spent after `time`.
-   */
+  /** How many shrugs a Hobbit's stout heart has left at `time` (section 4, Overlay): what it has now, in `combat.state`, and the shrugs it spent after `time`. */
   shrugsLeft(unit: number, time = this.playback.time): number {
     let left = this.playback.combat.state.units[unit]?.shrugs ?? 0;
     const spent = this.shrugTicks[unit];
@@ -609,6 +608,7 @@ export class Effects {
   // Recording
 
   private record(e: CombatEvent): void {
+    for (let i = 0; i < this.parts.length; i++) this.parts[i]!.event?.(e);
     switch (e.type) {
       case 'gift':
         this.gift(e);
@@ -655,7 +655,6 @@ export class Effects {
         this.shields.shield(e, this.reach(e.source, e.target, e.tick, null));
         break;
       case 'status':
-        for (let i = 0; i < this.parts.length; i++) this.parts[i]!.status?.(e);
         // A buff for the rest of the fight comes from a trait or an item, such as growing power's
         // stack on an Istari as the caster's ability goes off, never from what the ability reaches.
         if (e.expiresTick !== null) this.reach(e.source, e.target, e.tick, null);

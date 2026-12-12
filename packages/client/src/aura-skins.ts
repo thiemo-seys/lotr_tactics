@@ -41,8 +41,8 @@ const PATTERNS: Record<Kind, string> = {
 const FILL: Record<Kind, number> = { buff: 0.25, slow: 1, reduce: 1 };
 const RIM: Record<Kind, number> = { buff: 1.8, slow: 1.6, reduce: 3 };
 
-/** A skin's material: a fresnel rim, its kind's pattern, and a band of light at `sweep`, following the rig. */
-function skinMaterial(kind: Kind): THREE.ShaderMaterial {
+/** A skin's material: a fresnel rim, its kind's pattern, and a band of light at `sweep`, following the rig. The buff's riveted plates are the iron skin's too (iron-skins.ts). */
+export function skinMaterial(kind: Kind): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     uniforms: { time: { value: 0 }, colour: { value: new THREE.Color() }, opacity: { value: 0 }, sweep: { value: -9 } },
     transparent: true,
@@ -109,8 +109,8 @@ export class AuraSkins {
     return KINDS.map((kind) => body.shell(this.materials[kind]).object);
   }
 
-  /** Shows the skins of the unit `id`, whose body is `body` in `parent`, as its auras are at `time`. Call it after the body is posed. */
-  update(id: number, parent: THREE.Object3D, body: SkinBody, effects: Effects, time: number): void {
+  /** Shows the skins of the unit `id`, whose body is `body` in `parent`, as its auras are at `time`, and gives how opaque its body is: 1. Call it after the body is posed. */
+  update(id: number, parent: THREE.Object3D, body: SkinBody, effects: Effects, time: number): number {
     let entry = this.entries[id];
     if (entry !== undefined && entry.body !== body) entry = this.drop(id);
     const rings = effects.statusRings;
@@ -129,6 +129,7 @@ export class AuraSkins {
       entry ??= this.entries[id] = { body, skins: { buff: null, slow: null, reduce: null } };
       this.show(entry.skins[kind] ?? (entry.skins[kind] = this.make(kind, parent, body)), ring, body, effects.still, time);
     }
+    return 1;
   }
 
   /** Removes and frees every skin, as the scene clears its units. */

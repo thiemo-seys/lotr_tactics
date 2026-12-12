@@ -6,7 +6,7 @@
 // Each mark is a function of display time, and on frames between ticks this allocates nothing. No
 // Three.js and no DOM, so it can be tested.
 
-import { TICKS_PER_SECOND, type AbilityDef, type CastEvent, type StatusEvent } from '@lotr-tactics/sim';
+import { TICKS_PER_SECOND, type AbilityDef, type CastEvent, type CombatEvent } from '@lotr-tactics/sim';
 import { clamp01, easeIn, easeOut } from './easing.js';
 import type { Own } from './cast-fx.js';
 import type { Droppable, Timed } from './effect-types.js';
@@ -94,11 +94,12 @@ export class Horns {
   }
 
   /**
-   * A `status` event: as a horn sounds, what it does to each unit it reaches, a column of light on an
+   * Reads an event: from a `status` event, as a horn sounds, what it does to each unit it reaches, a column of light on an
    * ally its rally reaches, once however many statuses it gives, or a chain to an enemy it taunts,
    * each from when its blast gets there. Its aims are hexes, so its events say whom it reached.
    */
-  status(e: StatusEvent): void {
+  event(e: CombatEvent): void {
+    if (e.type !== 'status') return;
     const blast = this.blasts.find((b) => b.unit === e.source && b.release === e.tick && b.dropped === null);
     if (blast === undefined) return;
     const ally = this.playback.history(e.target).team === this.playback.history(e.source).team;
