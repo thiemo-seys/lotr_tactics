@@ -74,7 +74,7 @@ You make the game look like Middle-earth in low-poly 3D (`docs/design.md` sectio
   - Large units, monsters and summons are built at full size and their models drawn unscaled; only the pawns drawn while a model is missing or loading are bigger for Large ones and smaller for summons other than the Eye's Nazgûl (`viewer-spec.md` section 4).
   - A visual difference between star levels is a design choice: propose it before building it.
 - **Effects follow the events.**
-  - Projectiles, cast rings, and damage colours (physical orange, magic blue, true white) come from `viewer-spec.md` section 5.
+  - Projectiles, telegraphs and damage colours (physical orange, magic blue, true white) come from `viewer-spec.md` section 5.
   - Ranged units can have their own projectiles, such as an arrow, a stone or a bolt of light.
   - An effect never shows something the event log doesn't contain.
 - **Everything else keeps working.**
