@@ -25,6 +25,7 @@ function recorded(send: (message: ClientMessage) => void = () => {}) {
 
 function finish(flow: PlayFlow, now: number): void {
   for (let i = 0; i < 10000 && flow.show.kind === 'fight'; i++) flow.update(1, now);
+  expect(flow.show.kind).not.toBe('fight');
 }
 
 const lobby = (started: boolean): LobbyView => ({
