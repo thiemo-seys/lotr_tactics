@@ -71,8 +71,6 @@ const nameInput = element<HTMLInputElement>('name');
 const codeInput = element<HTMLInputElement>('code');
 nameInput.maxLength = LOBBY.nameLength;
 codeInput.maxLength = LOBBY.codeLength;
-const speedButton = element<HTMLButtonElement>('speed');
-const skipButton = element<HTMLButtonElement>('skip');
 const meter = new MeterPanel(element('meter'), null, false);
 const sound = new SoundSystem(DEFAULT_SOUND);
 soundControls(element('sound'), element('sound-panel'), sound);
@@ -110,10 +108,7 @@ let botsGame = false;
 let pendingBots: false | { readonly seed: number | null; readonly testStart: TestStart | null } = false;
 const flow = new PlayFlow({
   send: (message) => connection?.send(message),
-  fight: (playback, team) => {
-    scene.show(playback, team);
-    setText(speedButton.querySelector('.label')!, '1×');
-  },
+  fight: (playback, team) => scene.show(playback, team),
   menu: backToMenu,
   // The lobby's link, to share or reload, while others can join it. A game against bots, which
   // starts at once, has none: it now has a seat to rejoin, so a `#bots` link comes off, and a
@@ -220,12 +215,6 @@ element('mount-doom').addEventListener('click', () => flow.act({ type: 'destroyR
 element('buy-xp').addEventListener('click', () => flow.act({ type: 'buyXp' }));
 element('lock').addEventListener('click', () => flow.act({ type: 'lock', locked: !flow.me().shopLocked }));
 element('timer').addEventListener('click', () => flow.ready());
-speedButton.addEventListener('click', () => {
-  if (flow.show.kind !== 'fight') return;
-  flow.show.playback.speed = flow.show.playback.speed >= 4 ? 1 : flow.show.playback.speed * 2;
-  setText(speedButton.querySelector('.label')!, `${flow.show.playback.speed}×`);
-});
-skipButton.addEventListener('click', () => flow.skip(performance.now()));
 window.addEventListener('keydown', (event) => {
   if (event.target instanceof HTMLInputElement || loading) return;
   if (event.key === 'Escape' && aboutOpen) {
@@ -409,8 +398,6 @@ function render(now: number): void {
   gifts.render(inGame && planning && viewed === null ? flow.state!.me.giftOffer : null);
   show(viewingBar, viewed !== null);
   show(result, step.kind === 'results' || step.kind === 'waiting' || step.kind === 'over');
-  show(speedButton, step.kind === 'fight');
-  show(skipButton, step.kind === 'fight');
   show(element('leave-game'), inGame);
   show(copyFight, flow.fightInput() !== null);
   // Out of a game only, so the top bar keeps one row and its height in a fight.

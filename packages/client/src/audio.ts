@@ -261,7 +261,7 @@ export class SoundSystem {
     if (loaded?.state !== 'ready') return;
     const now = context.currentTime;
     this.stopOutcome(now);
-    // A fight skipped during its call to arms: the call gives way to the music too.
+    // A fight cut short during its call to arms: the call gives way to the music too.
     this.stopCallToArms(now, OUTCOME_FADE);
     const source = context.createBufferSource();
     source.buffer = loaded.buffer;

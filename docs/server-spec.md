@@ -321,10 +321,10 @@ The play page (`game-spec.md` section 12) talks to a `Connection`. The connectio
   - Leave.
 - **The game** follows the server's steps and timers:
   - Ready sends `ready` and shows how many others are still planning.
-  - After a fight and its results, the client sends `ready` and waits for the next match step. Skipping the fight brings the results forward. The person can shop until the next match step starts.
+  - After a fight and its results, the client sends `ready` and waits for the next match step. The person can shop until the next match step starts.
   - If the next match step starts before the client has finished showing the fight, it moves on to the new match step at once.
   - Names come from the lobby. The players list shows bots, and people who are disconnected.
-- **Against bots:** Play against bots sends `create` with the person's name and then `start`, once loading is done (`game-spec.md` section 12, Loading), so the person is alone in the lobby and bots take the other 7 seats. Its lobby screen isn't shown and its code isn't put in the URL, since nobody can join a started game. With nobody else in the game, Ready and skipping end steps at once. It needs the game server, as every game does: without it, the menu says it can't be reached.
+- **Against bots:** Play against bots sends `create` with the person's name and then `start`, once loading is done (`game-spec.md` section 12, Loading), so the person is alone in the lobby and bots take the other 7 seats. Its lobby screen isn't shown and its code isn't put in the URL, since nobody can join a started game. With nobody else in the game, Ready ends planning at once, and a fight step ends once the person has watched the fight and its results. It needs the game server, as every game does: without it, the menu says it can't be reached.
 - **Versions** (`handshake.ts`, `connection.ts`): the connection answers the handshake itself (section 8) and passes on only the messages after it. It holds back what the page sends, a `rejoin` included, until the `welcome`, then:
   - plays if the protocol versions are the same and so are the builds, or either build is the dev build;
   - otherwise, in a built page, reloads the page to get the server's build, at most once for each server build: it keeps the server build it reloaded for in session storage, and without session storage it doesn't reload and goes on as a page that already has. The seat stays saved, so the reloaded page rejoins its game, and a page with no seat to rejoin says on the menu that the game was updated;

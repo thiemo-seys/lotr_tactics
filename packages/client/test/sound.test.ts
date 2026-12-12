@@ -293,7 +293,7 @@ describe('the sounds that follow the game', () => {
     expect(watch.hear(hearing({ step: 'results', secondsLeft: null }))).toEqual([]);
   });
 
-  it('play the sting for a fight that is skipped before it ends', () => {
+  it('play the sting for a fight that the next step cuts short before it ends', () => {
     const watch = new SoundWatch();
     watch.hear(hearing());
     watch.hear(hearing({ step: 'fight', fight: { id: {}, outcome: 'Defeat', over: false } }));

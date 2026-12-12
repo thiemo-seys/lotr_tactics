@@ -123,6 +123,7 @@ What changes in the game for the people who play it: new content, changed rules 
 - **Changed** The board count moves from the top-left corner into the level's tile above the shop, beside your XP. While your board has room for more units in planning it turns red, pulses and says how many, such as "+1 free", even with nothing on the bench to fill them.
 - **Changed** The camera on the play page stays where it starts, behind your back row. A Free camera switch in the top bar's menu lets the mouse turn, pan and zoom it as before, and locking it again puts it back.
 - **Removed** The play page no longer supports phones and tablets: the compact layout, touch controls, the cover asking to turn the device to landscape, the Full screen switch and adding the game to the home screen are gone. Phones and tablets are to get apps of their own later.
+- **Removed** The play page's fight speed button and Skip fight: your fight plays at normal speed to its end. The fight viewer keeps its speed control, pause and single steps.
 - **Fix** Fights and planning run much more smoothly: a frame of a fight takes about 40% of the time it did, and the first ability of each kind no longer freezes the fight for most of a second.
 - **Fix** While a unit that can be sold is dragged, the shop's cards dim with the rest of the shop bar, and fade further while it is over the bar.
 - **Fix** A unit dragged to a new place, or onto the shop to sell it, no longer shows back where it was for a moment before moving there or going.

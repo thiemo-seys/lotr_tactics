@@ -23,6 +23,11 @@ function recorded(send: (message: ClientMessage) => void = () => {}) {
   return { flow: new PlayFlow(hooks), calls };
 }
 
+/** Plays the fight on screen to its end and through its afterglow, so its results open at `now`. */
+function finish(flow: PlayFlow, now: number): void {
+  while (flow.show.kind === 'fight') flow.update(1, now);
+}
+
 const lobby = (started: boolean): LobbyView => ({
   code: 'ABCDE',
   host: 0,
@@ -318,7 +323,7 @@ describe("while the person's fight plays", () => {
     expect(flow.show.kind).toBe('fight');
     expect(calls.fights).toEqual(['A']);
     expect(calls.mismatches).toHaveLength(1);
-    flow.skip(5020);
+    finish(flow, 5020);
     expect(flow.results(next, false).unshown).toBe(false);
     expect(flow.meterFight()).not.toBeNull();
   });
@@ -338,7 +343,7 @@ describe("while the person's fight plays", () => {
     expect(flow.show.kind).toBe('fight');
     expect([flow.shownView().me.hp, flow.shownView().players[0]!.hp]).toEqual([100, 100]);
     expect(flow.shownView().me.gold).toBe(6);
-    flow.skip(40);
+    finish(flow, 40);
     expect(flow.canShop).toBe(true);
     expect(flow.show.kind).toBe('results');
     expect(flow.shownView()).toBe(later);
@@ -348,7 +353,7 @@ describe("while the person's fight plays", () => {
     expect(flow.shownView()).toBe(next);
   });
 
-  it("run the finished fight's clips on through its results and the wait after them, but not a fight skipped before its end", () => {
+  it("run the finished fight's clips on through its results and the wait after them, but not a fight cut short before its end", () => {
     const watch = () => {
       const { flow } = recorded();
       flow.receive({ type: 'state', state: state('planning', 2, 1, 100) }, 0);
@@ -371,14 +376,15 @@ describe("while the person's fight plays", () => {
     flow.update(0.5, 30 + TIMERS.results * 1000);
     expect(playback.poseTime).toBeCloseTo(opened + 30, 9);
 
-    // Skipped before its end, it stays as it was.
-    const skipped = watch();
-    skipped.flow.update(0.2, 15);
-    skipped.flow.skip(20);
-    expect(skipped.playback.combat.isOver()).toBe(false);
-    const left = [skipped.playback.time, skipped.playback.poseTime];
-    skipped.flow.update(1, 30);
-    expect([skipped.playback.time, skipped.playback.poseTime]).toEqual(left);
+    // Cut short before its end by the next step, it stays as it was.
+    const cut = watch();
+    cut.flow.update(0.2, 15);
+    cut.flow.receive({ type: 'state', state: state('planning', 2, 2, 93) }, 20);
+    expect(cut.flow.show.kind).toBe('planning');
+    expect(cut.playback.combat.isOver()).toBe(false);
+    const left = [cut.playback.time, cut.playback.poseTime];
+    cut.flow.update(1, 30);
+    expect([cut.playback.time, cut.playback.poseTime]).toEqual(left);
   });
 
   it('keep the gold the results showed as they opened when the person spends while they are on screen', () => {
@@ -389,7 +395,7 @@ describe("while the person's fight plays", () => {
     const round = record(0, 1);
     flow.receive({ type: 'round', round }, 10);
     flow.receive({ type: 'state', state: withRival(state('fight', 2, 1, 93, 34)) }, 10);
-    flow.skip(20);
+    finish(flow, 20);
     const opened = flow.results(round, false).change;
     expect(opened.hp).toEqual({ before: 100, after: 93 });
     expect(opened.gold!.from).toBe(34);
@@ -412,7 +418,7 @@ describe("while the person's fight plays", () => {
     flow.receive({ type: 'state', state: state('fight', 2, 1, 93) }, 10);
     flow.act({ type: 'reroll' });
     flow.act({ type: 'pick', option: 0 });
-    flow.skip(20);
+    finish(flow, 20);
     flow.act({ type: 'buyXp' });
     // A Council comes next: no more shopping.
     flow.receive({ type: 'state', state: state('council', 2, 2, 93) }, 5000);
@@ -677,7 +683,7 @@ describe("other players' boards", () => {
 });
 
 describe('the damage meter', () => {
-  it('follows each of your fights as it plays, then has the whole of it through the results and waiting, even when skipped', async () => {
+  it('follows each of your fights as it plays, then has the whole of it through the results and waiting', async () => {
     const host = fakeHost();
     let connection: ServerGame | null = null;
     const { flow } = recorded((message) => connection!.send(message));
@@ -709,7 +715,7 @@ describe('the damage meter', () => {
         flow.update(0.2, host.time);
         expect(flow.meterFight()).toEqual({ events: show.playback.combat.events, team: yourTeam(show.fight, 0) });
         expect(show.playback.combat.isOver()).toBe(false);
-        flow.skip(host.time);
+        finish(flow, host.time);
         const recap = flow.meterFight()!;
         expect(recap.team).toBe(yourTeam(show.fight, 0));
         expect(recap.events).toEqual(simulateCombat(show.fight.input).events);
