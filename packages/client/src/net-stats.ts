@@ -31,8 +31,6 @@ export interface RoundTrips {
   readonly average: number;
   readonly best: number;
   readonly worst: number;
-  /** Pings that had no answer within 10 seconds, since the page connected. */
-  readonly lost: number;
 }
 
 /** How many bytes `text` takes in UTF-8, as it goes over the WebSocket, without encoding it. */
@@ -51,12 +49,17 @@ export function utf8Bytes(text: string): number {
   return bytes;
 }
 
-/** A connection's traffic and round trips. */
+/**
+ * A connection's traffic and round trips, counted only while the performance stats are on (`start`
+ * and `stop`), and its state, which is always kept.
+ */
 export class NetStats {
   state: LinkState = 'connecting';
-  /** Times the connection has been opened again after dropping. */
+  /** Times the connection has opened again after dropping. */
   reconnects = 0;
-  /** Totals since the page connected, across reconnects. */
+  /** Whether traffic and pings are counted: from when the stats are switched on until they are switched off. */
+  counting = false;
+  /** Totals since the stats were switched on, across reconnects. */
   sentMessages = 0;
   sentBytes = 0;
   receivedMessages = 0;
@@ -69,13 +72,35 @@ export class NetStats {
   private readonly trips: number[] = [];
   private lost = 0;
 
+  /** Starts counting afresh. */
+  start(): void {
+    this.counting = true;
+    this.sentMessages = 0;
+    this.sentBytes = 0;
+    this.receivedMessages = 0;
+    this.receivedBytes = 0;
+    this.lastReceivedAt = null;
+    this.traffic.length = 0;
+    this.pings.clear();
+    this.trips.length = 0;
+    this.lost = 0;
+  }
+
+  /** Stops counting; pings waiting for an answer are forgotten. */
+  stop(): void {
+    this.counting = false;
+    this.pings.clear();
+  }
+
   sent(bytes: number, now: number): void {
+    if (!this.counting) return;
     this.sentMessages++;
     this.sentBytes += bytes;
     this.record({ at: now, bytes, sent: true });
   }
 
   received(bytes: number, now: number): void {
+    if (!this.counting) return;
     this.receivedMessages++;
     this.receivedBytes += bytes;
     this.lastReceivedAt = now;
@@ -113,8 +138,13 @@ export class NetStats {
       average: this.trips.reduce((a, b) => a + b, 0) / this.trips.length,
       best: Math.min(...this.trips),
       worst: Math.max(...this.trips),
-      lost: this.lost,
     };
+  }
+
+  /** Pings that had no answer within 10 seconds, whether or not any has had one. */
+  lostPings(now: number): number {
+    this.expire(now);
+    return this.lost;
   }
 
   rates(now: number): TrafficRates {

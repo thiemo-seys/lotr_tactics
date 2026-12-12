@@ -30,7 +30,7 @@ export interface PerfSource {
   /** More for Copy stats than the rows give, such as a fight link. */
   extra?(): Record<string, unknown>;
   /** The connection to the game server, if the page has one now. */
-  net?(): { readonly net?: NetStats; ping?(now: number): void } | null;
+  net?(): { readonly net?: NetStats; ping?(): void } | null;
 }
 
 /** How often the panel's numbers change, in milliseconds: often enough to follow, slowly enough to read. */
@@ -114,6 +114,8 @@ export class PerfPanel {
       this.shownAt = -Infinity;
       if (event.detail > 0) this.openButton.blur();
     });
+    // A hidden tab runs no frames: the first one back isn't counted as one frame as long as it was away.
+    document.addEventListener('visibilitychange', () => this.probe.skipGap());
     this.copyButton.addEventListener('click', (event) => {
       this.copy();
       if (event.detail > 0) this.copyButton.blur();
@@ -135,6 +137,7 @@ export class PerfPanel {
     // The scene draws in several passes; the counts are of all of them, so they are reset once a frame here.
     this.renderer.info.autoReset = !on;
     this.renderer.info.reset();
+    if (!on) this.source.net?.()?.net?.stop();
     show(this.root, on);
   }
 
@@ -170,9 +173,12 @@ export class PerfPanel {
   end(now: number): void {
     if (!this.probe.on) return;
     this.probe.end();
+    // A connection is counted from the first frame the stats see it, a new one after a game ends too.
+    const link = this.source.net?.() ?? null;
+    if (link?.net !== undefined && !link.net.counting) link.net.start();
     if (now - this.pingedAt >= PING_MS) {
       this.pingedAt = now;
-      this.source.net?.()?.ping?.(now);
+      link?.ping?.();
     }
     if (now - this.shownAt < SHOW_MS) return;
     this.shownAt = now;
@@ -242,7 +248,7 @@ export class PerfPanel {
     return [
       ['Connection', net.reconnects === 0 ? net.state : `${net.state}, ${net.reconnects} reconnect${net.reconnects === 1 ? '' : 's'}`],
       ['Round trip', trips === null ? '–' : `${Math.round(trips.last)} ms, from ${Math.round(trips.best)} to ${Math.round(trips.worst)}`],
-      ['Lost pings', String(trips?.lost ?? 0)],
+      ['Lost pings', String(net.lostPings(now))],
       ['Sent', `${rates.sentMessages.toFixed(1)} messages, ${formatBytes(rates.sentBytes)} a second`],
       ['Received', `${rates.receivedMessages.toFixed(1)} messages, ${formatBytes(rates.receivedBytes)} a second`],
       ['Last message', net.lastReceivedAt === null ? '–' : `${((now - net.lastReceivedAt) / 1000).toFixed(1)} s ago`],
@@ -289,7 +295,7 @@ export class PerfPanel {
       frames: { ...rounded(this.probe.frames.summary(now)), cap: this.cap(), times: this.probe.frames.graph().map(tenths) },
       renderer: rows(this.rendererRows()),
       cpu: rows(this.cpuRows()),
-      network: net === undefined ? null : { ...rows(this.netRows(now)), roundTrips: net.roundTrips(now), totals: { sentMessages: net.sentMessages, sentBytes: net.sentBytes, receivedMessages: net.receivedMessages, receivedBytes: net.receivedBytes } },
+      network: net === undefined ? null : { ...rows(this.netRows(now)), roundTrips: net.roundTrips(now), lostPings: net.lostPings(now), totals: { sentMessages: net.sentMessages, sentBytes: net.sentBytes, receivedMessages: net.receivedMessages, receivedBytes: net.receivedBytes } },
       game: rows(this.source.game()),
       ...this.source.extra?.(),
     };

@@ -100,6 +100,25 @@ describe('FrameProbe', () => {
   });
 });
 
+describe('FrameProbe across a hidden tab', () => {
+  it("doesn't count the time a tab was hidden as one long frame", () => {
+    const probe = new FrameProbe(() => 0);
+    probe.on = true;
+    probe.begin(0);
+    probe.end();
+    probe.begin(16);
+    probe.end();
+    // Hidden for 30 seconds: no frames, then the page is shown again.
+    probe.skipGap();
+    probe.begin(30_016);
+    probe.end();
+    probe.begin(30_032);
+    probe.end();
+    expect(probe.frames.summary(30_032)).toMatchObject({ fps: 1, worstMs: 16 });
+    expect(Math.max(...probe.frames.graph())).toBe(16);
+  });
+});
+
 describe('pace', () => {
   it('compares the frame rate with the cap, or 60 without one', () => {
     expect(targetFps(null)).toBe(60);

@@ -179,6 +179,11 @@ export class FrameProbe {
     this.last = this.started;
   }
 
+  /** The next frame starts the count again, so a gap with no frames, such as a hidden tab's, isn't counted as one long frame. */
+  skipGap(): void {
+    this.last = null;
+  }
+
   /** Starts counting afresh, so a gap while the stats were off isn't counted as one long frame. */
   reset(): void {
     this.last = null;

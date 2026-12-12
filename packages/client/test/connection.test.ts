@@ -261,24 +261,29 @@ describe('SocketConnection stats', () => {
   });
   afterEach(() => vi.unstubAllGlobals());
 
-  it('pings only once welcomed, keeps the pong to itself, and times the round trip', () => {
+  it('pings only once welcomed, keeps the pong to itself, and times the round trip from the send', () => {
+    let clock = 0;
+    vi.stubGlobal('performance', { now: () => clock });
     const got: ServerMessage[] = [];
     const connection = new SocketConnection('ws://test/ws', { message: (m) => got.push(m), closed: () => {} }, { page: { protocol: PROTOCOL_VERSION, build: DEV_BUILD } });
+    connection.net.start();
     const socket = FakeSocket.all.at(-1)!;
     expect(connection.net.state).toBe('connecting');
-    connection.ping(0);
+    connection.ping();
     socket.open();
-    connection.ping(0);
+    connection.ping();
     // Not queued behind the handshake, where it would be timed late: dropped until the welcome.
     expect(socket.sent).toEqual([{ type: 'hello', protocol: PROTOCOL_VERSION }]);
     expect(connection.net.state).toBe('open');
     socket.receive({ type: 'welcome', protocol: PROTOCOL_VERSION, build: DEV_BUILD });
-    connection.ping(1000);
+    clock = 1000;
+    connection.ping();
     const ping = socket.sent.at(-1)!;
     expect(ping).toEqual({ type: 'ping', id: 1 });
+    clock = 1020;
     socket.receive({ type: 'pong', id: 1 });
     expect(got).toEqual([]);
-    expect(connection.net.roundTrips(Infinity)).not.toBeNull();
+    expect(connection.net.roundTrips(clock)!.last).toBe(20);
     // Two messages each way, counted in bytes as they go over the socket.
     expect([connection.net.sentMessages, connection.net.receivedMessages]).toEqual([2, 2]);
     expect(connection.net.sentBytes).toBe(JSON.stringify({ type: 'hello', protocol: PROTOCOL_VERSION }).length + JSON.stringify(ping).length);
@@ -286,7 +291,15 @@ describe('SocketConnection stats', () => {
     expect(connection.net.state).toBe('closed');
   });
 
-  it('says it is reconnecting while it tries to get its seat back', () => {
+  it('counts nothing until the stats start it', () => {
+    const connection = new SocketConnection('ws://test/ws', { message: () => {}, closed: () => {} }, { page: { protocol: PROTOCOL_VERSION, build: DEV_BUILD } });
+    const socket = FakeSocket.all.at(-1)!;
+    socket.open();
+    socket.receive({ type: 'welcome', protocol: PROTOCOL_VERSION, build: DEV_BUILD });
+    expect([connection.net.sentMessages, connection.net.receivedMessages]).toEqual([0, 0]);
+  });
+
+  it('counts a reconnect only once the connection opens again, not each attempt', () => {
     vi.useFakeTimers();
     try {
       const connection = new SocketConnection('ws://test/ws', { message: () => {}, closed: () => {} }, { page: { protocol: PROTOCOL_VERSION, build: DEV_BUILD } });
@@ -295,10 +308,14 @@ describe('SocketConnection stats', () => {
       socket.receive({ type: 'welcome', protocol: PROTOCOL_VERSION, build: DEV_BUILD });
       socket.receive({ type: 'joined', code: 'ABCDE', seat: 0, token: 't' });
       socket.close();
-      expect([connection.net.state, connection.net.reconnects]).toEqual(['reconnecting', 1]);
+      expect([connection.net.state, connection.net.reconnects]).toEqual(['reconnecting', 0]);
+      // The first attempt fails, as while the server is down.
       vi.advanceTimersByTime(1000);
+      FakeSocket.all.at(-1)!.close();
+      expect([connection.net.state, connection.net.reconnects]).toEqual(['reconnecting', 0]);
+      vi.advanceTimersByTime(2000);
       FakeSocket.all.at(-1)!.open();
-      expect(connection.net.state).toBe('open');
+      expect([connection.net.state, connection.net.reconnects]).toEqual(['open', 1]);
     } finally {
       vi.useRealTimers();
     }
