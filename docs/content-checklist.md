@@ -1,6 +1,6 @@
 # Content checklist
 
-When a new unit, trait, item, Gift of Lothlórien, monster or summon is done, and the complexity budget it has to fit. `CLAUDE.md` (Agents) says who does each part; this says what "done" means for each kind of content, with the files and commands in this repo. It applies to changed content too, for the parts the change touches. Terms are used as `glossary.md` defines them.
+When a new unit, trait, item, Gift of Lothlórien, monster or summon is done, and the complexity budget it has to fit. `CLAUDE.md` (Agents) and `.claude/agents/` say who does each part; this says what "done" means for each kind of content, with the files and commands in this repo. It applies to changed content too, for the parts the change touches. Terms are used as `glossary.md` defines them.
 
 Content is **done** when every line of its kind's list below holds. Work can land in several pull requests, in the order of the Agents pipeline, and each keeps `pnpm check` passing. While content is in the game but still lacks a piece the client can stand in for (a portrait, a model, a chosen ability sound, item art), or is over the budget for a reason the pull request gives, it is **pending**: it is listed in `packages/client/test/pending.ts` with why and what will close the gap, and the pull request says so. The tests skip what is listed and fail on an entry whose piece has landed, so the list only shrinks.
 

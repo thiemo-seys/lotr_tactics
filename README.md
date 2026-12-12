@@ -20,6 +20,22 @@ Playable: whole games on the game server, against 7 bots or in lobbies of up to 
 - [`CHANGELOG.md`](CHANGELOG.md): what changes in the game for the people who play it, by version.
 - [`PROTOCOL-CHANGELOG.md`](PROTOCOL-CHANGELOG.md): what changes in what the client and the server must agree on, by protocol version.
 
+## Commands
+
+`CLAUDE.md` (Commands) lists the everyday ones: install, dev, start, check, the docs' tables, balance runs and replays. The rest:
+
+- `docker compose up -d --build`: build and run the game behind Caddy with HTTPS for `DOMAIN` (in `.env`); `docker build -t lotr-tactics .` builds the image alone (Deploying below).
+- `pnpm --filter @lotr-tactics/sim versus [games] [first seed] '[json changes]'`: play bots against bots with some of `data/bots.ts`'s numbers changed, swapping seats each game, and compare their average places.
+- `pnpm --filter @lotr-tactics/sim golden-trailers [base] [head]`: check that each commit from `base` (default `origin/main`) to `head` (default `HEAD`) that changes a golden hash has a `Golden:` trailer naming it, as CI does for a pull request.
+- `pnpm --filter @lotr-tactics/sim test:engines`: check the golden hashes in Firefox, WebKit and Chromium, as CI's `golden-engines` workflow does for a change to the sim or the toolchain, after `pnpm --filter @lotr-tactics/sim exec playwright install --with-deps --only-shell firefox webkit chromium`. It never updates them.
+- `pnpm size [--update]`: the size ratchet alone, which `pnpm lint` also runs; `--update` lowers budgets in `scripts/size-budget.json` to files that shrank and drops those now within the cap.
+- `pnpm models [ids]`: rebuild the models' and arenas' `.glb` files from their scripts with Blender 4.5 LTS, which CI doesn't have.
+- `pnpm portraits [ids]`: render the shop cards' portraits from the 1★ models into `packages/client/public/portraits/`, with the Playwright installed on the machine.
+- `pnpm key-art`: render the menu's key art from the models into `packages/client/public/key-art/menu.webp`, with the Playwright installed on the machine.
+- `pnpm items [--gallery]`: write the item chips' art from the picked designs into `packages/client/public/items/`; `--gallery` also writes `packages/client/art/items/gallery.html` with every design.
+- `pnpm music`: render the music from its scores into `packages/client/public/music/`, with FluidSynth, the FluidR3 GM soundfont and ffmpeg installed on the machine.
+- `pnpm balance` runs nightly in `.github/workflows/balance.yml`, which keeps the reports.
+
 ## Deploying
 
 The game is one Node process that serves the built client and the WebSocket games. `compose.yaml` runs it in Docker behind [Caddy](https://caddyserver.com), which gets HTTPS certificates from Let's Encrypt on its own.
