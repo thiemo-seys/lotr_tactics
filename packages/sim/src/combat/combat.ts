@@ -2,9 +2,7 @@
 
 import { ABILITIES, MANA, TICKS_PER_SECOND } from '../data/rules.js';
 import type { GiftId } from '../data/gifts.js';
-import type { ItemEffect } from '../data/items.js';
 import { RING } from '../data/ring.js';
-import type { TraitId } from '../data/traits.js';
 import type { AbilityDef, AbilityStep, BuffStat, DamageType, Effect, Selector, SummonId } from '../data/units.js';
 import { compareHexes, distance, hexEquals, type Hex } from '../hex.js';
 import { createRng, type Rng } from '../rng.js';
@@ -16,9 +14,7 @@ import type { CombatEvent, DamageEvent, DisplaceEvent, Outcome, ShrugEvent, Stat
 import {
   createSummon,
   createUnit,
-  effectsOf,
   giftAmpPct,
-  giftReaches,
   hasOrigin,
   isNazgul,
   isSummonId,
@@ -28,10 +24,34 @@ import {
   type TeamGift,
   type Unit,
 } from './fighters.js';
+import { archerStack } from './archer.js';
 import { drainMana } from './drain.js';
+import { entRegen } from './ent.js';
+import { giftRegen, giftStartShields, giftStuns, giftsReaching, startShieldGifts } from './gift-effects.js';
 import { giveGrace, save } from './grace.js';
+import { guardianShields } from './guardian.js';
+import type { Happening, StackTrait, UnitsFor } from './happenings.js';
+import { growingPower, growsPower } from './istari.js';
+import {
+  attackMana,
+  attackStacks,
+  castHeals,
+  critsAbilities,
+  extraAttacks,
+  healsFromDamage,
+  healsOnCast,
+  itemsAtStart,
+  itemsEachSecond,
+  killBuffs,
+  lowHealthEffects,
+  openingStuns,
+  opensWithStun,
+  reflections,
+} from './item-effects.js';
+import { orcGrunts } from './mordor.js';
 import { poison } from './poison.js';
 import { flankEnemy, flankDue } from './rider.js';
+import { tideOfBattle } from './rohan.js';
 import { fedUnitAmong, feedMana, isSage } from './sage.js';
 import type { Combat, CombatInput, CombatResult, CombatState, StatusEffect, Survivor } from './interface.js';
 import { auraField, damageAmpPct, damageReductionPct, isCritImmune, isGripped, type AmpContext, type Auras } from './modifiers.js';
@@ -66,10 +86,6 @@ export type { Combat, CombatInput, CombatResult, CombatState, PlacedUnit, Status
 
 const TEAMS: readonly Team[] = ['A', 'B'];
 
-const NEARBY_ALLIES: Selector = { kind: 'alliesWithin', radius: 1 };
-
-type StackTrait = Extract<TraitId, 'rohan' | 'istari' | 'archer'>;
-
 type KillBuff = NonNullable<Extract<Effect, { kind: 'damage' }>['killBuff']>;
 
 interface Blow {
@@ -95,6 +111,7 @@ export class Fight implements Combat, CastContext {
   claims: Claim[] = [];
   private outcome: Outcome | null = null;
   private readonly stage: number;
+  private readonly unitsFor: UnitsFor = (unit, selector) => this.selectFor(unit, selector).units;
 
   constructor(input: CombatInput) {
     validate(input);
@@ -147,7 +164,6 @@ export class Fight implements Combat, CastContext {
   }
 
   private start(input: CombatInput): void {
-    // 1–2. Units, with their static trait, item and Gift bonuses and the Gondor front-row bonus.
     const rows = new Map<Unit, number>();
     for (const team of TEAMS) {
       const placements = input.teams[team];
@@ -169,61 +185,22 @@ export class Fight implements Combat, CastContext {
         pits: setup.pits,
       };
     }
-    // The Gifts that gave units stats or mana, team A's first, each team's in the order of its
-    // Gifts. Events only (section 12.5, Gift events).
-    for (const team of TEAMS) {
-      for (const gift of this.gifts[team]) {
-        const reached = this.units.filter((u) => u.team === team && giftReaches(gift, rows.get(u)!, u.base));
-        if (reached.length > 0) this.giftEvent(team, gift.id, reached);
-      }
-    }
+    // The steps of section 6.2 from here, each team A's first. Gifts that gave stats or mana only
+    // name the units they reached (section 12.5, Gift events).
+    for (const team of TEAMS) this.applyAll(giftsReaching(team, this.gifts[team], this.units, rows));
 
-    // 3. Guardian shields.
-    for (const unit of this.units) {
-      const guardian = activeTrait(this.traits[unit.team], 'guardian');
-      if (guardian !== undefined && unit.classes.includes('guardian')) {
-        this.addShield(unit.id, unit.id, guardian.shield, guardian.shieldSeconds);
-      }
-    }
+    this.applyAll(guardianShields(this.units, this.traits));
 
-    // 4. Gifts and items at combat start, unit by unit in slot order, team A's first, after the
-    // `gift` events of each team's Light of Valinor. The unit's items act in the order it holds
-    // them, whatever their kind.
-    for (const team of TEAMS) {
-      for (const gift of this.gifts[team]) {
-        if (gift.startShield === undefined) continue;
-        const shielded = this.living(team);
-        if (shielded.length > 0) this.giftEvent(team, gift.id, shielded);
-      }
-    }
+    // Gifts and items at combat start, unit by unit in slot order, after the `gift` events of each
+    // team's Light of Valinor.
+    for (const team of TEAMS) this.applyAll(startShieldGifts(team, this.gifts[team], this.living(team)));
     for (const unit of this.units) {
-      for (const { id, startShield } of this.gifts[unit.team]) {
-        if (startShield !== undefined) this.addShield(unit.id, unit.id, startShield.amount, startShield.seconds, id);
-      }
-      for (const state of unit.effects) {
-        const { effect } = state;
-        if (effect.kind === 'startShield') {
-          for (const ally of this.selectFor(unit, NEARBY_ALLIES).units) this.addShield(unit.id, ally.id, effect.amount, effect.seconds);
-        } else if (effect.kind === 'shieldPulse') {
-          this.pulseShield(unit, effect, state.pct);
-        } else if (effect.kind === 'startBuff') {
-          for (const ally of this.selectFor(unit, NEARBY_ALLIES).units) this.addPermanentBuff(unit, ally, effect.stat, effect.amount);
-        } else if (effect.kind === 'startStunImmune') {
-          this.applyStatus(unit.id, unit.id, { kind: 'stunImmune', seconds: effect.seconds });
-        }
-      }
+      this.applyAll(giftStartShields(unit, this.gifts[unit.team]));
+      this.applyAll(itemsAtStart(unit, this.unitsFor));
       if (unit.ring !== null) this.applyStatus(unit.id, unit.id, { kind: 'untargetable', seconds: RING.untargetableSeconds });
     }
 
-    // 5. Mordor's Orc grunts, spread round-robin over the team's Mordor units in slot order.
-    for (const team of TEAMS) {
-      const mordor = activeTrait(this.traits[team], 'mordor');
-      const owners = this.living(team).filter((u) => u.origin === 'mordor');
-      for (let i = 0; mordor !== undefined && i < mordor.grunts; i++) {
-        const owner = owners[i % owners.length]!;
-        this.summon(team, owner, owner.hex, 'orc-grunt', gruntStats(this.stage));
-      }
-    }
+    for (const team of TEAMS) this.applyAll(orcGrunts(team, this.living(team), this.traits[team], this.stage));
 
     for (const team of TEAMS) {
       const bearer = this.living(enemyOf(team)).find((u) => u.ring !== null);
@@ -232,36 +209,19 @@ export class Fight implements Combat, CastContext {
       if (eye !== null) eye.hunts = bearer;
     }
 
-    // 6. Each team with the Nazgûl trait active marks its prey, team A's first.
     for (const team of TEAMS) if (this.traits[team].nazgul !== undefined) this.markPrey(team);
 
-    // 7. Burglar leaps, in action order. The number for the first team is taken whether or not
-    // anyone leaps, as when the Riders charged at tick 0 too, so fights without Riders draw as before.
+    // Burglar leaps, in action order. The number for the first team is taken whether or not anyone
+    // leaps, as when the Riders charged at tick 0 too, so fights without Riders draw as before.
     const first = firstTeam(this.rng);
     const burglars = this.units.filter((u) => u.classes.includes('burglar') && activeTrait(this.traits[u.team], 'burglar') !== undefined);
     for (const unit of actionOrder(burglars, first)) this.leap(unit);
 
-    // 8. Elven Rope stuns, in action order.
-    for (const unit of actionOrder(this.units.filter((u) => u.alive && effectsOf(u, 'startStun').length > 0), first)) {
-      for (const { effect } of effectsOf(unit, 'startStun')) {
-        const enemy = this.selectFor(unit, { kind: 'farthestEnemy' }).units[0];
-        if (enemy !== undefined) this.applyStatus(unit.id, enemy.id, { kind: 'stun', seconds: effect.seconds });
-      }
-    }
+    // Elven Rope stuns, in action order.
+    for (const unit of actionOrder(this.units.filter((u) => u.alive && opensWithStun(u)), first)) this.applyAll(openingStuns(unit, this.unitsFor));
 
-    // 9. Horn of Helm Hammerhand: every enemy is stunned, team A's Horn first, after its `gift`
-    // event. The team's first unit in slot order is the source.
-    for (const team of TEAMS) {
-      const source = this.living(team)[0];
-      for (const { id, stunEnemiesSeconds } of this.gifts[team]) {
-        if (stunEnemiesSeconds === undefined || source === undefined) continue;
-        const enemies = this.living(enemyOf(team));
-        if (enemies.length > 0) this.giftEvent(team, id, enemies);
-        for (const enemy of enemies) this.applyStatus(source.id, enemy.id, { kind: 'stun', seconds: stunEnemiesSeconds });
-      }
-    }
+    for (const team of TEAMS) this.applyAll(giftStuns(team, this.gifts[team], this.living(team)[0], this.living(enemyOf(team))));
 
-    // 10. The Phial of Galadriel and Narya.
     this.updateAuras();
     this.checkWipe();
   }
@@ -312,25 +272,38 @@ export class Fight implements Combat, CastContext {
     for (const unit of actionOrder(this.living(), first)) {
       if (this.outcome !== null) return;
       if (!unit.alive) continue;
-      const ent = activeTrait(this.traits[unit.team], 'ent');
-      if (ent !== undefined && unit.origin === 'ent') this.heal(unit, unit, (unit.stats.maxHealth * ent.regenPctPerSecond) / 100);
-      // The unit's items act in the order it holds them, whatever their kind.
-      for (const { effect, pct } of unit.effects) {
-        if (effect.kind === 'regen') this.heal(unit, unit, (unit.stats.maxHealth * effect.maxHealthPct) / 100);
-        if (effect.kind === 'shieldPulse' && this.tick % toTicks(effect.everySeconds) === 0) this.pulseShield(unit, effect, pct);
-        if (effect.kind === 'healPulse' && this.tick % toTicks(effect.everySeconds) === 0) {
-          const ally = this.selectFor(unit, { kind: 'lowestHealthPctAllies', count: 1 }).units[0];
-          if (ally !== undefined) this.heal(unit, ally, (effect.amount * pct) / 100);
+      this.applyAll(entRegen(unit, this.traits[unit.team]));
+      this.applyAll(itemsEachSecond(unit, this.tick, this.unitsFor));
+      this.applyAll(giftRegen(unit, this.gifts[unit.team]));
+    }
+  }
+
+  // Each is applied before the next is asked for, so a module that yields one at a time sees what
+  // the one before did. Damage lands only on a living unit while the fight is on.
+  private applyAll(happenings: Iterable<Happening>): void {
+    for (const happening of happenings) this.apply(happening);
+  }
+
+  private apply(happening: Happening): void {
+    switch (happening.kind) {
+      case 'buff':
+        return this.addPermanentBuff(happening.source, happening.target, happening.stat, happening.amount, happening.trait);
+      case 'shield':
+        return this.addShield(happening.source.id, happening.target.id, happening.amount, happening.seconds, happening.gift);
+      case 'status':
+        return this.applyStatus(happening.source.id, happening.target.id, happening.effect);
+      case 'heal':
+        return this.heal(happening.source, happening.target, happening.amount, happening.gift);
+      case 'damage':
+        if (this.outcome === null && happening.target.alive) {
+          this.dealDamage(happening.source, happening.target, happening.raw, { type: happening.type, kind: happening.from });
         }
-        if (effect.kind !== 'burn') continue;
-        for (const enemy of this.selectFor(unit, { kind: 'adjacentEnemies' }).units) {
-          if (this.outcome !== null) return;
-          if (enemy.alive) this.dealDamage(unit, enemy, (unit.stats.maxHealth * effect.maxHealthPct) / 100, { type: 'magic', kind: 'item' });
-        }
-      }
-      for (const { id, regenPct } of this.gifts[unit.team]) {
-        if (regenPct !== undefined && !unit.summon) this.heal(unit, unit, (unit.stats.maxHealth * regenPct) / 100, id);
-      }
+        return;
+      case 'summon':
+        this.summon(happening.team, happening.owner, happening.near, happening.unitId, happening.base);
+        return;
+      case 'gift':
+        return this.giftEvent(happening.team, happening.gift, happening.units);
     }
   }
 
@@ -345,12 +318,6 @@ export class Fight implements Combat, CastContext {
     unit.auraShredPct = shredPct;
     unit.auraHastePct = hastePct;
     this.refreshStats(unit);
-  }
-
-  private pulseShield(unit: Unit, effect: Extract<ItemEffect, { kind: 'shieldPulse' }>, pct: number): void {
-    for (const ally of this.selectFor(unit, { kind: 'alliesWithin', radius: effect.radius }).units) {
-      this.addShield(unit.id, ally.id, (effect.amount * pct) / 100, effect.seconds);
-    }
   }
 
   private addPermanentBuff(source: Unit, target: Unit, stat: BuffStat, amount: number, trait: StackTrait | null = null): void {
@@ -533,11 +500,13 @@ export class Fight implements Combat, CastContext {
         this.land(entry.landing);
         return;
       case 'athelas':
-        if (entry.caster.alive) this.athelas(entry.caster);
+        if (entry.caster.alive) this.applyAll(castHeals(entry.caster, this.unitsFor));
         return;
-      case 'growing':
-        if (entry.caster.alive) this.growPower(entry.caster);
+      case 'growing': {
+        const { caster } = entry;
+        if (caster.alive) this.applyAll(growingPower(caster, this.living(caster.team), this.traits[caster.team]));
         return;
+      }
       case 'feed': {
         const fed = entry.caster.alive ? fedUnitAmong(this.living(entry.caster.team)) : null;
         if (fed === null) return;
@@ -640,8 +609,8 @@ export class Fight implements Combat, CastContext {
     this.events.push({ type: 'cast', tick: this.tick, unit: unit.id, ability: ability.name, releaseTick: release, readyTick, aims: plan.aims });
     this.events.push(...plan.dashes);
     const entries: QueueEntry[] = [...plan.goes, ...plan.landings];
-    if (effectsOf(unit, 'healOnCast').length > 0) entries.push({ kind: 'athelas', dueTick: release, caster: unit });
-    if (unit.origin === 'istari' && this.traits[unit.team].istari !== undefined) entries.push({ kind: 'growing', dueTick: release, caster: unit });
+    if (healsOnCast(unit)) entries.push({ kind: 'athelas', dueTick: release, caster: unit });
+    if (growsPower(unit, this.traits[unit.team])) entries.push({ kind: 'growing', dueTick: release, caster: unit });
     if (isSage(unit) && feedMana(this.traits[unit.team]) !== undefined) entries.push({ kind: 'feed', dueTick: release, caster: unit });
     entries.push(...delayed);
     this.queue.push(...entries);
@@ -689,22 +658,6 @@ export class Fight implements Combat, CastContext {
       } else {
         this.applyEffects(caster, step.effects, this.selectFor(caster, step.select).units);
       }
-    }
-  }
-
-  private athelas(unit: Unit): void {
-    for (const { effect } of effectsOf(unit, 'healOnCast')) {
-      if (this.outcome !== null) return;
-      const ally = this.selectFor(unit, { kind: 'lowestHealthPctAllies', count: 1 }).units[0];
-      if (ally !== undefined) this.heal(unit, ally, effect.amount);
-    }
-  }
-
-  private growPower(caster: Unit): void {
-    const istari = activeTrait(this.traits[caster.team], 'istari');
-    if (istari === undefined) return;
-    for (const ally of this.living(caster.team)) {
-      if (ally.origin === 'istari') this.addPermanentBuff(caster, ally, 'abilityPower', istari.abilityPowerPerCast, 'istari');
     }
   }
 
@@ -796,7 +749,7 @@ export class Fight implements Combat, CastContext {
     const value = abilityValue('D', effect.pct, caster.cost, caster.star, caster.stats.abilityPower);
     const { bonusVs } = effect;
     const bonusPct = bonusVs !== undefined && bonusVs.origins.some((o) => hasOrigin(target, o)) ? bonusVs.pct : 100;
-    const canCrit = effect.canCrit === true || effectsOf(caster, 'abilityCrit').length > 0;
+    const canCrit = effect.canCrit === true || critsAbilities(caster);
     const crit = canCrit && rollAttack(this.rng, caster.stats.critChancePct, 0).crit && !isCritImmune(target);
     const raw = (value * bonusPct * (crit ? caster.stats.critDamagePct : 100)) / 10_000;
     return this.dealDamage(caster, target, raw, { type: effect.type, kind: 'ability', crit, killBuff: effect.killBuff });
@@ -829,35 +782,15 @@ export class Fight implements Combat, CastContext {
   }
 
   private attack(unit: Unit, target: Unit): void {
-    const manaPerAttack = effectsOf(unit, 'manaOnAttack').reduce((mana, { effect }) => mana + effect.amount, 0);
-    this.gainMana(unit, MANA.perAttack + manaPerAttack);
-    const archer = activeTrait(this.traits[unit.team], 'archer');
-    if (archer !== undefined && unit.classes.includes('archer') && unit.archerStacks < archer.maxStacks) {
-      unit.archerStacks++;
-      this.addPermanentBuff(unit, unit, 'attackSpeedPct', archer.attackSpeedPctPerStack, 'archer');
-    }
-    for (const state of effectsOf(unit, 'stackOnAttack')) {
-      const { effect } = state;
-      if (state.uses >= effect.maxStacks) continue;
-      state.uses++;
-      this.addPermanentBuff(unit, unit, effect.stat, effect.amount);
-    }
+    this.gainMana(unit, MANA.perAttack + attackMana(unit));
+    this.applyAll(archerStack(unit, this.traits[unit.team]));
+    this.applyAll(attackStacks(unit));
     unit.nextAttackTick = this.tick + TICKS_PER_SECOND / unit.stats.attackSpeed;
-    // Extra attacks go at the nearest other enemies in range, chosen as the attack fires.
-    const bows = effectsOf(unit, 'extraAttack').map(({ effect }) => effect.damagePct);
-    const others =
-      bows.length === 0
-        ? []
-        : this.selectFor(unit, { kind: 'nearestEnemies', count: Infinity }).units.filter(
-            (u) => u !== target && distance(u.hex, unit.hex) <= unit.stats.range,
-          );
+    const extras = extraAttacks(unit, target, this.unitsFor);
     this.fire(unit, target, 100);
     // The extra attacks fire after the main one. A melee holder's blows land in that order, so one
     // that dies to an Oakenshield on its first blow wastes the rest (section 12.4).
-    bows.forEach((damagePct, i) => {
-      const other = others[i];
-      if (other !== undefined) this.fire(unit, other, damagePct);
-    });
+    for (const extra of extras) this.fire(unit, extra.target, extra.damagePct);
   }
 
   private fire(unit: Unit, target: Unit, damagePct: number): void {
@@ -876,10 +809,7 @@ export class Fight implements Combat, CastContext {
     const crit = rolled && !isCritImmune(target);
     const raw = (source.stats.attackDamage * (crit ? source.stats.critDamagePct : 100) * damagePct) / 10_000;
     const dealt = this.dealDamage(source, target, raw, { type: 'physical', kind: 'attack', crit });
-    for (const { effect } of effectsOf(target, 'reflect')) {
-      if (dealt <= 0 || !source.alive || this.outcome !== null) continue;
-      this.dealDamage(target, source, (dealt * effect.pct) / 100, { type: 'magic', kind: 'item' });
-    }
+    this.applyAll(reflections(target, source, dealt));
   }
 
   private dealDamage(source: Unit, target: Unit, raw: number, { type: damageType, kind, crit = false, killBuff, poison = false }: Blow): number {
@@ -897,26 +827,9 @@ export class Fight implements Combat, CastContext {
     if (grace !== null) this.heal(this.units[grace.source]!, target, grace.heal);
     this.gainMana(target, manaFromDamage(amount));
     if (target.health <= 0) this.kill(target, source, killBuff);
-    else if (this.outcome === null) this.checkLowHealth(target);
-    for (const { effect } of effectsOf(source, 'healOnDamage')) {
-      if (this.outcome === null) this.heal(source, source, (amount * effect.pct) / 100);
-    }
+    else if (this.outcome === null) this.applyAll(lowHealthEffects(target));
+    if (this.outcome === null) this.applyAll(healsFromDamage(source, amount));
     return amount;
-  }
-
-  private checkLowHealth(unit: Unit): void {
-    for (const state of effectsOf(unit, 'lowHealth')) {
-      const { effect } = state;
-      if (state.uses > 0 || unit.health * 100 >= unit.stats.maxHealth * effect.belowPct) continue;
-      state.uses = 1;
-      if (effect.untargetableSeconds !== undefined) {
-        this.applyStatus(unit.id, unit.id, { kind: 'untargetable', seconds: effect.untargetableSeconds });
-      }
-      if (effect.shield !== undefined) {
-        this.addShield(unit.id, unit.id, (unit.stats.maxHealth * effect.shield.maxHealthPct) / 100, effect.shield.seconds);
-      }
-      this.addPermanentBuff(unit, unit, effect.buff.stat, effect.buff.amount);
-    }
   }
 
   private kill(unit: Unit, killer: Unit, killBuff?: KillBuff, executed = false): void {
@@ -924,21 +837,9 @@ export class Fight implements Combat, CastContext {
     unit.health = 0;
     for (const u of this.units) if (u.alive && u.taunter === unit.id) this.endTaunt(u);
     this.events.push({ type: 'death', tick: this.tick, unit: unit.id, executedBy: executed ? killer.id : null });
-    // The tide of battle: a non-summon falling, on either team, gives every living Rohan unit of
-    // each team with the trait Attack Speed for the rest of the fight, team A's first, each team in
-    // action-slot order. It comes even on the death that ends the fight.
-    if (!unit.summon) {
-      for (const team of TEAMS) {
-        const rohan = activeTrait(this.traits[team], 'rohan');
-        if (rohan === undefined) continue;
-        for (const ally of this.living(team)) {
-          if (ally.origin === 'rohan') this.addPermanentBuff(unit, ally, 'attackSpeedPct', rohan.attackSpeedPctPerDeath, 'rohan');
-        }
-      }
-    }
-    for (const { effect } of effectsOf(killer, 'buffOnKill')) {
-      if (killer.alive) this.addPermanentBuff(killer, killer, effect.stat, effect.amount);
-    }
+    // The tide of battle comes even on the death that ends the fight.
+    this.applyAll(tideOfBattle(unit, this.units, this.traits));
+    this.applyAll(killBuffs(killer));
     if (killBuff !== undefined && killer.alive) this.addPermanentBuff(killer, killer, killBuff.stat, killBuff.amount);
     if (!this.wipedOut()) {
       for (const team of TEAMS) if (this.prey[team] === unit) this.markPrey(team);
