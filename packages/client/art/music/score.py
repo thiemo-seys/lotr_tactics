@@ -20,7 +20,7 @@ import tempfile
 from pathlib import Path
 
 PPQ = 480
-STEP = PPQ // 4  # one sixteenth
+STEP = PPQ // 4
 RATE = 44100
 SOUNDFONT = '/usr/share/sounds/sf2/FluidR3_GM.sf2'
 MUSIC = Path(__file__).resolve().parents[2] / 'public' / 'music'
@@ -28,7 +28,6 @@ MUSIC = Path(__file__).resolve().parents[2] / 'public' / 'music'
 NOTE = re.compile(r'([A-G])(#|b)?(-?\d)')
 SEMITONE = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}
 
-# General MIDI drum notes.
 KICK, SNARE, CRASH, TOM_LOW, TOM_MID, TOM_HIGH = 35, 38, 49, 41, 45, 48
 
 
@@ -56,7 +55,7 @@ class Score:
         self.bpm = bpm
         self.bars = bars
         self.bar_steps = bar_steps
-        self.events = []  # (tick, order, bytes): order puts note-offs before note-ons
+        self.events = []
         self.rand = random.Random(seed)
 
     def note(self, part, name, start, length, velocity, gate=0.9, jitter=True):
@@ -124,11 +123,9 @@ def render(score, out, room=0.55, level=0.6):
         run('fluidsynth', '-ni', '-q', '-g', '0.6', '-r', str(RATE),
             '-o', f'synth.reverb.room-size={room}', '-o', f'synth.reverb.level={level}',
             '-o', 'synth.chorus.active=0', '-F', str(wav), SOUNDFONT, str(mid))
-        # One pass from the middle, cut to the sample, so the end rings on into the start.
         samples = round(score.seconds() * RATE)
         run('ffmpeg', '-y', '-i', str(wav), '-af',
             f'atrim=start_sample={samples}:end_sample={2 * samples},asetpts=N/SR/TB', str(cut))
-        # Measure, then even the loudness to -16 LUFS in one linear gain.
         probe = subprocess.run(
             ['ffmpeg', '-i', str(cut), '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json', '-f', 'null', '-'],
             check=True, capture_output=True, text=True).stderr
@@ -147,7 +144,6 @@ def render_once(score, out, tail=2.5, room=0.55, level=0.6, loudness=-16):
     """
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    # A silent controller change on a spare channel at the end, so FluidSynth renders the tail.
     length = score.bars * score.bar_steps * STEP + round(tail * score.bpm / 60 * PPQ)
     score.events.append((length, 0, bytes([0xBF, 7, 0])))
     with tempfile.TemporaryDirectory() as tmp:
@@ -158,7 +154,6 @@ def render_once(score, out, tail=2.5, room=0.55, level=0.6, loudness=-16):
             '-o', f'synth.reverb.room-size={room}', '-o', f'synth.reverb.level={level}',
             '-o', 'synth.chorus.active=0', '-F', str(wav), SOUNDFONT, str(mid))
         samples = round((score.seconds() + tail) * RATE)
-        # Cut to the length, fading the last half second so the reverb ends in silence.
         run('ffmpeg', '-y', '-i', str(wav), '-af',
             f'atrim=end_sample={samples},asetpts=N/SR/TB,afade=t=out:st={score.seconds() + tail - 0.5}:d=0.5', str(cut))
         probe = subprocess.run(

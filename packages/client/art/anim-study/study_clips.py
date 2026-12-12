@@ -56,9 +56,6 @@ def shield_at(b, x, y, z, elbow=(0.9, 0.1, -0.4)):
     return b.arm(b.off, b.near(x, y, z, b.off), elbow=elbow)
 
 
-# 1. bold -----------------------------------------------------------------------------------------
-
-
 def bold_idle(rig, hand='r', seconds=2.4):
     """`ready` turned up: two deep breaths that lift the shoulders, a big shift of weight from foot
     to foot, the head looking well round, the axe rocking and lifting with each breath."""
@@ -109,9 +106,6 @@ def bold_victory(rig, hand='r', seconds=1.6):
     return Clip(n, k)
 
 
-# 2. swagger --------------------------------------------------------------------------------------
-
-
 def shouldered(b, lift=0.0):
     """The axe propped on his shoulder: the fist before it, the haft back over it, the blade up."""
     return b.arm(b.hand, b.near(0.06, -0.5, -0.4 + lift),
@@ -128,7 +122,7 @@ def swagger_idle(rig, hand='r', seconds=3.0):
     def pose(f):
         inhale = wave(f, n, 2)
         rock = wave(f, n, 1)
-        heft = bob(f, n, 2, 0.5) ** 3  # a quick lift and drop, twice a loop
+        heft = bob(f, n, 2, 0.5) ** 3
         ch = b.planted()
         ch['hips_at'] = V(0.03 * leg * wave(f, n, 1, 0.25), 0.04 * leg * rock, -0.03 * leg + 0.012 * leg * inhale)
         ch['hips'] = V(-2.0 * rock, 2.5 * wave(f, n, 1, 0.25), 0)
@@ -149,7 +143,7 @@ def swagger_victory(rig, hand='r', seconds=2.2):
     n = frames_for(seconds)
     leg = b.leg
     grip, tip, _, _ = rig.held(hand)
-    reach = (tip - grip).length + 0.21  # down the haft past the bottom horn of the blade
+    reach = (tip - grip).length + 0.21
     planted_at = V(b.side * 0.22, -0.26, reach + 0.04)
     planted = b.arm(hand, planted_at, rig.aim(hand, V(0, 0, -1), V(0, -1, 0)), (0.6, 0.6, 0.2))
     planted[f'hand_{hand}_world'] = 1.0
@@ -172,9 +166,6 @@ def swagger_victory(rig, hand='r', seconds=2.2):
     k.key(n, 'smooth', hips_at=lean['hips_at'], spine=V(-5, b.side * -5, b.yaw(-8)), head=V(-10, 0, b.yaw(10)),
           cape=V(2, 0, 0))
     return Clip(n, k)
-
-
-# 3. berserker ------------------------------------------------------------------------------------
 
 
 def berserker_idle(rig, hand='r', seconds=1.6):
@@ -234,9 +225,6 @@ def berserker_victory(rig, hand='r', seconds=2.2):
     return Clip(n, k)
 
 
-# 4. bounce ---------------------------------------------------------------------------------------
-
-
 def bounce_idle(rig, hand='r', seconds=2.0):
     """A springy bob, four times a loop, the body rolling side to side on every other beat, the head
     nodding on the off-beat, and the axe and the shield swinging opposite ways like pendulums."""
@@ -276,7 +264,6 @@ def bounce_victory(rig, hand='r', seconds=2.2):
     k.key(11, 'out', hips_at=V(0, 0, 0.2 * leg), spine=V(-8, 0, 0), head=V(-12, 0, 0), cape=V(18, 0, 0),
           **feet(b, hop, hop), **axe_up(b, 0.95, -10), **shield_at(b, 0.5, 0.0, 0.05))
     k.key(16, 'in', hips_at=V(0, 0, -0.1 * leg), spine=V(8, 0, 0), head=V(-2, 0, 0), cape=V(2, 0, 0), **feet(b))
-    # The twirl: the axe spun forward over the top at his side, twice, in steps of 60 degrees.
     side = b.near(0.42, -0.1, 0.38)
     for i, theta in enumerate(range(0, 721, 60)):
         aim, face = arc(theta)
@@ -292,9 +279,6 @@ def bounce_victory(rig, hand='r', seconds=2.2):
           **shield_at(b, -0.05, -0.62, -0.3))
     k.key(n, hips_at=V(0, 0, -0.06 * leg), spine=V(-7, 0, b.yaw(10)), head=V(-8, 0, b.yaw(-6)), cape=V(4, 0, 0))
     return Clip(n, k)
-
-
-# 5. warden ---------------------------------------------------------------------------------------
 
 
 def grounded_axe(b, lift=0.0):
@@ -345,7 +329,7 @@ def warden_victory(rig, hand='r', seconds=2.4):
     k.key(0, **b.still())
     k.key(8, hips_at=V(0, 0, -0.03 * leg), spine=V(-4, 0, 0), head=V(-8, 0, 0), **axe_up(b, 0.95, 0), **chest)
     for start, foot in ((10, 'r'), (24, 'l'), (38, 'r')):
-        weight = 0.04 * leg if foot == 'r' else -0.04 * leg  # onto the other foot (+X is his left)
+        weight = 0.04 * leg if foot == 'r' else -0.04 * leg
         k.key(start + 4, 'out', hips_at=V(weight, 0, -0.02 * leg), spine=V(2, 0, 0), head=V(-2, 0, 0),
               cape=V(2, 0, 0), **feet(b, lift if foot == 'l' else None, lift if foot == 'r' else None),
               **axe_up(b, 0.45, 0))

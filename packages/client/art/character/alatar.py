@@ -28,8 +28,8 @@ def east_idle(rig, hand='r', seconds=3.4):
 
     def pose(f):
         u = f / n
-        gaze = math.sin(math.pi * min(max(u / 0.45, 0.0), 1.0)) ** 2  # the hand up, 0 at the seam
-        far = math.sin(math.pi * min(max((u - 0.45) / 0.55, 0.0), 1.0)) ** 2  # looking East
+        gaze = math.sin(math.pi * min(max(u / 0.45, 0.0), 1.0)) ** 2
+        far = math.sin(math.pi * min(max((u - 0.45) / 0.55, 0.0), 1.0)) ** 2
         ch = b.planted()
         ch['hips_at'] = V(b.side * 0.04 * leg, 0, -0.05 * leg + 0.015 * leg * far)
         ch['hips'] = V(2, b.side * -2.0, b.yaw(-4) * far)
@@ -59,7 +59,6 @@ def east_victory(rig, hand='r', seconds=2.8):
           **staff(b, p, 0.3, -0.1, 1.2, -4, 0, 6), **off_hand(b, 0.55, -0.15, 0.9, None, (0.8, 0.3, -0.4)))
     k.key(36, hips_at=V(0, 0, 0.025 * leg), spine=V(-10, 0, b.yaw(-4)), head=V(-20, 0, 0),
           **staff(b, p, 0.32, -0.1, 1.22, -4, 0, 6), **off_hand(b, 0.57, -0.15, 0.92, None))
-    # Planted, the hand on his breast, the head bowed.
     k.key(46, 'in', hips_at=V(b.side * 0.03 * leg, 0, -0.06 * leg), spine=V(8, 0, 0), head=V(8, 0, 0),
           **p.planted(), **off_hand(b, -0.3, -0.45, -0.25, None, (0.9, 0.1, -0.4)))
     k.key(n, hips_at=V(b.side * 0.03 * leg, 0, -0.04 * leg), spine=V(10, 0, 0), head=V(22, 0, 0),
@@ -70,5 +69,4 @@ def east_victory(rig, hand='r', seconds=2.8):
 B = wizard(east_idle, east_victory)
 
 
-# Its idle and victory, as its Rig takes them (rig.py, Rig.build()).
 CLIPS = {'idle': B['idle'], 'victory': B['victory']}

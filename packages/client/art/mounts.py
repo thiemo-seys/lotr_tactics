@@ -45,8 +45,8 @@ from kit import (
 )
 from rig import MOUNT_LEGS, Mount, joint
 
-M = {}  # the horse's materials by name, made by horse()
-RIGGED = False  # whether the horse being built is rigged, set by horse()
+M = {}
+RIGGED = False
 
 
 def on(name):
@@ -90,20 +90,16 @@ class Surface:
         return hit + margin * d
 
 
-# Body --------------------------------------------------------------------------------------------
-
 C8 = math.cos(math.pi / 8)
 
-# The body as eight-sided rings across it, from the breast to the buttocks: y, the top (the line of
-# the back), the bottom (the belly), the half-width, and how wide the top and bottom facets are.
 BODY = [
-    (-0.44, 0.73, 0.48, 0.165, 0.75, 0.8),  # the breast
-    (-0.34, 0.81, 0.40, 0.215, 0.55, 0.85),  # the shoulders, the withers a ridge
-    (-0.15, 0.79, 0.35, 0.245, 0.85, 1.0),  # the girth, the deepest
-    (0.06, 0.75, 0.36, 0.255, 1.0, 1.0),  # the barrel, where he sits
-    (0.25, 0.76, 0.41, 0.255, 1.0, 0.9),  # the loins and flank
-    (0.39, 0.77, 0.44, 0.255, 0.95, 0.8),  # the croup and broad quarters
-    (0.475, 0.73, 0.50, 0.185, 0.7, 0.7),  # the buttocks
+    (-0.44, 0.73, 0.48, 0.165, 0.75, 0.8),
+    (-0.34, 0.81, 0.40, 0.215, 0.55, 0.85),
+    (-0.15, 0.79, 0.35, 0.245, 0.85, 1.0),
+    (0.06, 0.75, 0.36, 0.255, 1.0, 1.0),
+    (0.25, 0.76, 0.41, 0.255, 1.0, 0.9),
+    (0.39, 0.77, 0.44, 0.255, 0.95, 0.8),
+    (0.475, 0.73, 0.50, 0.185, 0.7, 0.7),
 ]
 BREAST, BUTTOCKS = V(0, -0.49, 0.61), V(0, 0.52, 0.615)
 
@@ -142,8 +138,6 @@ def horse_body():
     return part('horse-body', verts, faces, M['coat'], inside=lambda c: V(0, min(max(c.y, -0.42), 0.44), 0.61))
 
 
-# The neck: the crest (y, z), the throat (y, z) and the half-width, from inside the body up into the
-# head. It rises steeply, so the head is carried high.
 NECK = [
     ((-0.18, 0.81), (-0.43, 0.53), 0.15),
     ((-0.37, 1.0), (-0.57, 0.72), 0.12),
@@ -168,20 +162,15 @@ def neck():
     return part('horse-neck', verts, faces, M['coat'], inside=nearest_on_polyline(axis))
 
 
-# Head --------------------------------------------------------------------------------------------
-
-# The head hangs from the poll, its long face sloping down and forward to the muzzle. Sections along
-# it: the fraction of the way, the depth above the line (to the face) and below it (to the jaw), and
-# the half-width at the brow and at the cheeks.
 HEAD_START, HEAD_END = V(0, -0.62, 1.10), V(0, -0.875, 0.81)
 HEAD = [
     (0.0, 0.085, 0.11, 0.085, 0.08),
-    (0.3, 0.08, 0.125, 0.092, 0.085),  # the brow, and the round jowl under it
+    (0.3, 0.08, 0.125, 0.092, 0.085),
     (0.72, 0.062, 0.07, 0.066, 0.062),
-    (1.0, 0.058, 0.06, 0.068, 0.064),  # the muzzle
+    (1.0, 0.058, 0.06, 0.068, 0.064),
 ]
 DOWN_FACE = (HEAD_END - HEAD_START).normalized()
-UP_FACE = DOWN_FACE.cross(V(1, 0, 0))  # forward and up, out of the face
+UP_FACE = DOWN_FACE.cross(V(1, 0, 0))
 
 
 def head_row(t):
@@ -213,7 +202,6 @@ def horse_head(blaze):
     faces += [(last + i, last + (i + 1) % 6, len(verts) - 1) for i in range(6)]
     head = part('horse-head', verts, faces, M['coat'], inside=nearest_on_polyline([HEAD_START, tip]))
 
-    # Ears pricked forward on the poll.
     poll = V(0, *NECK[-1][0])
     for s in (-1, 1):
         root = poll + V(s * 0.05, -0.02, -0.01)
@@ -222,7 +210,6 @@ def horse_head(blaze):
         part(f'horse-ear-{s}', base + [point], [(0, 1, 3), (1, 2, 3), (2, 0, 3)], M['coat'],
              inside=root + V(0, 0, 0.02))
 
-    # Dark eyes on the sides of the head, under the brow.
     for s, i in ((1, 1), (-1, 5)):
         ring = head_ring(*head_row(0.24), grow=0.004)
         centre = ring[i] - 0.012 * UP_FACE
@@ -230,8 +217,6 @@ def horse_head(blaze):
                  centre - 0.014 * DOWN_FACE - 0.014 * UP_FACE]
         part(f'horse-eye-{s}', verts, [(0, 1, 2)], M['eyes'], outward=V(s, 0, 0))
 
-    # A white blaze down the long face, from a star on the brow to a snip on the nose: the top ridge
-    # of the face and part of the facets either side of it.
     if blaze:
         rows = []
         for t, f in ((0.2, 0.4), (0.55, 0.17), (0.97, 0.3)):
@@ -240,7 +225,6 @@ def horse_head(blaze):
         verts, faces, _ = loft(rows, closed=False)
         part('horse-blaze', verts, faces, M['blaze'], inside=nearest_on_polyline([HEAD_START, HEAD_END]))
 
-    # The bridle: a noseband, cheek-pieces up to the poll and a browband in `trim`.
     band = [head_ring(*head_row(t), grow=0.007) for t in (0.66, 0.76)]
     verts, faces, _ = loft(band)
     part('horse-noseband', verts, faces, M['leather'], inside=nearest_on_polyline([HEAD_START, HEAD_END]))
@@ -260,8 +244,6 @@ def horse_head(blaze):
     return head
 
 
-# The head turns to one side, Éomer's a little to its left so that it shows past him from behind.
-# The neck bends between TURN_FROM and TURN_TO (y); in front of that the head turns whole.
 TURN_FROM, TURN_TO = -0.32, -0.62
 
 
@@ -279,7 +261,6 @@ def turn_head(objects, turn):
             v.co = turned(v.co, turn)
 
 
-# The mane: a crest along the top of the neck from the poll to the withers, falling to the right.
 def mane():
     crest = [V(0, *c) for c, _, _ in reversed(NECK)] + [V(0, -0.14, 0.80)]
     crest[0] = crest[0] + V(0, -0.02, -0.01)
@@ -289,7 +270,7 @@ def mane():
         before = crest[max(k - 1, 0)]
         after = crest[min(k + 1, len(crest) - 1)]
         along = (after - before).normalized()
-        up = V(1, 0, 0).cross(along)  # square to the crest, upwards
+        up = V(1, 0, 0).cross(along)
         if up.z < 0:
             up = -up
         sections.append([c + V(0.04, 0, 0) - 0.015 * up, c - 0.06 * V(1, 0, 0) - 0.04 * up,
@@ -299,7 +280,6 @@ def mane():
     inside = nearest_on_polyline(crest)
     part('horse-mane', verts, faces, M['horsehair'], inside=lambda c: inside(c) + V(-0.01, 0, 0.0))
 
-    # The forelock, between the ears and down the brow, on the head.
     poll = crest[0]
     brow = HEAD_START.lerp(HEAD_END, 0.35) + 0.075 * UP_FACE
     verts = [poll + V(0.03, 0.01, 0.0), poll + V(-0.03, 0.01, 0.0), poll + V(0, 0, 0.04), brow + 0.012 * UP_FACE]
@@ -308,17 +288,13 @@ def mane():
              inside=(poll + brow) / 2 - 0.03 * UP_FACE)
 
 
-# Legs and tail -----------------------------------------------------------------------------------
-
-# Legs: from inside the body to the ground, the joints (elbow or stifle, knee or hock, fetlock,
-# coronet, ground) and the radius at each. A raised foreleg is lifted, the hoof tucked under.
 FORE = [V(0, -0.30, 0.49), V(0, -0.305, 0.25), V(0, -0.31, 0.095), V(0, -0.33, 0.045), V(0, -0.34, 0.0)]
 FORE_RAISED = [V(0, -0.28, 0.47), V(0, -0.47, 0.36), V(0, -0.425, 0.215), V(0, -0.39, 0.18),
                V(0, -0.355, 0.165)]
 HIND = [V(0, 0.30, 0.55), V(0, 0.41, 0.25), V(0, 0.385, 0.095), V(0, 0.36, 0.045), V(0, 0.35, 0.0)]
 FORE_RADII = [(0.085, 0.095), (0.054, 0.058), (0.05, 0.052), (0.044, 0.046), (0.058, 0.064)]
 HIND_RADII = [(0.10, 0.125), (0.054, 0.066), (0.05, 0.052), (0.044, 0.046), (0.058, 0.064)]
-LEG_BANDS = [0, 1, 1, 1]  # the coat, then dark from the knee down
+LEG_BANDS = [0, 1, 1, 1]
 
 
 def legs(raised):
@@ -336,11 +312,6 @@ def legs(raised):
                       side=V(1, 0, 0), level_end=True)
 
 
-# A rigged horse's legs stand, each in three parts on three bones: the upper leg (the forearm or the
-# gaskin) to just past the knee or hock, the lower leg (the cannon) from just above it to just past
-# the fetlock, and the pastern and hoof from just above the fetlock. The rings are the unrigged
-# leg's, each part's end carried on along its bands to overlap the next, so the bands, and the
-# triangles, are the same.
 KNEE_OVERLAP, FETLOCK_OVERLAP = 0.032, 0.026
 
 
@@ -359,7 +330,7 @@ def jointed_leg(name, leg, points, rings, mats, band_mats):
     Returns the leg's bones, (upper, lower, foot)."""
     kind, side = leg.split('_')
     last = len(points) - 1
-    pieces = [  # (bone, rings, the points they run through, the first band's index in the leg)
+    pieces = [
         ('upper', [rings[0], beyond(rings[1], rings[0], points, 0, 1, KNEE_OVERLAP)], points[:2], 0),
         ('lower', [beyond(rings[1], rings[2], points, 2, 1, KNEE_OVERLAP),
                    beyond(rings[2], rings[1], points, 1, 2, FETLOCK_OVERLAP)], points[1:3], 1),
@@ -393,7 +364,6 @@ def standing_legs():
 
 
 def tail():
-    # Carried high, arching out from the croup before it sweeps down.
     joints = [V(0, 0.46, 0.72), V(0, 0.56, 0.755), V(0.01, 0.655, 0.67), V(0.02, 0.705, 0.5), V(0.03, 0.715, 0.32)]
     radii = [(0.04, 0.035), (0.06, 0.045), (0.08, 0.05), (0.085, 0.05), (0.07, 0.042)]
     bent_tube('horse-tail', joints, radii, M['horsehair'], n=5, phase=90, side=V(1, 0, 0),
@@ -401,7 +371,6 @@ def tail():
 
 
 def dorsal_stripe():
-    # A dun's dark stripe along the spine, from under the cloth to the root of the tail.
     rows = []
     for y in (0.24, 0.39, 0.47):
         ring = body_ring(*body_row(y), grow=0.004)
@@ -410,9 +379,7 @@ def dorsal_stripe():
     part('horse-stripe', verts, faces, M['horsehair'], outward=V(0, 0, 1))
 
 
-# Tack, in the team colour ------------------------------------------------------------------------
-
-CLOTH = 0.016  # how far the cloth stands off the coat
+CLOTH = 0.016
 
 
 def saddle_cloth():
@@ -426,7 +393,6 @@ def saddle_cloth():
     rows[-1][0] += V(0.0, 0.05, -0.03)
     rows[-1][-1] += V(0.0, 0.05, -0.03)
     verts, faces, _ = loft(rows, closed=False)
-    # A dag hanging from the hem between each pair of rows, on each side.
     width = len(rows[0])
     for r in range(len(rows) - 1):
         for i in (0, width - 1):
@@ -436,10 +402,9 @@ def saddle_cloth():
     part('horse-cloth', verts, faces, M['team'], inside=lambda c: V(0, c.y, 0.58))
 
 
-# The caparison from the withers to the croup: y, and how low the hem hangs there.
 CAPARISON = [(-0.22, 0.34), (-0.02, 0.3), (0.2, 0.3), (0.43, 0.34)]
-FLARE = 0.025  # how far the hem stands out from the widest part of the body
-DAGS = [0.08, 0.055, 0.09]  # how far the dag between each pair of rows hangs below the hem
+FLARE = 0.025
+DAGS = [0.08, 0.055, 0.09]
 
 
 def caparison():
@@ -468,9 +433,6 @@ def caparison():
 def breast_strap(surface):
     """A broad strap in the team colour round the breast, under the throat, from the front of the
     cloth on one side to the other."""
-    # It runs round from the left side to the right, low under the throat and higher at the sides.
-    # Each point stands a little outside the furthest the chest reaches across the strap's width
-    # and halfway to its neighbours, so no corner of the body pokes through between them.
     centre, steps, half = V(0, -0.3, 0), 12, 0.032
     upper, lower = [], []
     for k in range(steps + 1):
@@ -489,12 +451,8 @@ def breast_strap(surface):
     part('horse-strap', verts, faces, M['team'], inside=V(0, -0.3, 0.6))
 
 
-# Rider -------------------------------------------------------------------------------------------
-
-# He sits on the cloth over the barrel, behind the withers; his ankles hang either side below the
-# belly line, a little ahead of his seat, where Éomer's are.
 SEAT_Y = 0.04
-STIRRUPS = (V(-0.31, -0.025, 0.43), V(0.31, -0.025, 0.43))  # right, left
+STIRRUPS = (V(-0.31, -0.025, 0.43), V(0.31, -0.025, 0.43))
 
 
 @dataclass
@@ -504,12 +462,12 @@ class Horse:
     stirrups; his reins run from his hand to the bits by way of points beside the neck, turned().
     A rigged horse's `rig` is the rig.Mount its rider's Rig takes, and None for one unrigged."""
 
-    seat: Vector  # the top of the cloth in the middle of the back, where he sits
-    stirrups: tuple[Vector, Vector]  # where his ankles hang, right (-X) and left (+X)
-    bits: tuple[Vector, Vector]  # the corners of the mouth, where the reins start, right and left
-    turn: float  # degrees the head is turned to the horse's left
-    rig: Mount | None = None  # its bones, when it is rigged
-    scale: float = 1.0  # its size, against the Men's horse
+    seat: Vector
+    stirrups: tuple[Vector, Vector]
+    bits: tuple[Vector, Vector]
+    turn: float
+    rig: Mount | None = None
+    scale: float = 1.0
 
     @property
     def saddle_height(self) -> float:
@@ -526,11 +484,8 @@ class Horse:
 
 
 TACK = ('saddle-cloth', 'caparison')
-RAISED = ('left', 'right', None)  # which foreleg is lifted
+RAISED = ('left', 'right', None)
 
-# A rigged horse's bones besides its legs', each with the joints at its head and tail: the body
-# turns about the middle of its barrel, under the rider, the neck about its root between the
-# shoulders, the head at the poll and the tail at the dock. A knee bends forward and a hock back.
 MOUNT_BONES = {
     'mount_body': ('root', 'mount_middle', 'mount_breast'),
     'mount_neck': ('mount_body', 'mount_neck_root', 'mount_poll'),
@@ -586,7 +541,7 @@ def horse(coat, points, blaze=None, stripe=False, tack='saddle-cloth', raised='l
         horse_head(blaze is not None)
     with on('mount_neck'):
         mane()
-    if rigged:  # marked before the head turns, so they turn with it
+    if rigged:
         joint('mount_neck_root', NECK_ROOT)
         joint('mount_poll', POLL)
         joint('mount_muzzle', HEAD_END)
@@ -615,7 +570,7 @@ def horse(coat, points, blaze=None, stripe=False, tack='saddle-cloth', raised='l
     if scale == 1.0:
         return Horse(seat=(top[1] + top[2]) / 2, stirrups=STIRRUPS, bits=bits, turn=turn, rig=mount)
     sized = Matrix.Scale(scale, 4)
-    for obj in set(bpy.context.scene.objects) - made:  # its parts and its joints
+    for obj in set(bpy.context.scene.objects) - made:
         obj.data.transform(sized)
     return Horse(seat=scale * (top[1] + top[2]) / 2, stirrups=tuple(scale * p for p in STIRRUPS),
                  bits=tuple(scale * p for p in bits), turn=turn, rig=mount, scale=scale)

@@ -17,23 +17,20 @@ from score import CRASH, KICK, MUSIC, SNARE, TOM_HIGH, TOM_LOW, TOM_MID, Score, 
 BPM = 152
 BARS = 40
 
-# Channel, General MIDI program (0-based), pan (0 left, 64 centre, 127 right), reverb send.
 PARTS = {
-    'horn': (0, 60, 52, 70),  # French horns: the hook
-    'brass': (1, 57, 76, 55),  # trombones: the menacing figure, and stabs
-    'strings': (2, 48, 40, 60),  # string ensemble: the ostinato and the soaring line
-    'violins': (3, 48, 88, 60),  # spiccato sixteenths
-    'bass': (4, 43, 64, 35),  # contrabass
-    'piccolo': (5, 72, 96, 70),  # the whistle: doubles the hook an octave up
-    'fiddle': (6, 110, 30, 60),  # countermelody
+    'horn': (0, 60, 52, 70),
+    'brass': (1, 57, 76, 55),
+    'strings': (2, 48, 40, 60),
+    'violins': (3, 48, 88, 60),
+    'bass': (4, 43, 64, 35),
+    'piccolo': (5, 72, 96, 70),
+    'fiddle': (6, 110, 30, 60),
     'taiko': (7, 116, 64, 45),
     'timpani': (8, 47, 64, 50),
-    'drums': (9, 48, 64, 40),  # the orchestral kit
+    'drums': (9, 48, 64, 40),
 }
 
-# --- The music --------------------------------------------------------------------------------
 
-# Chords, one a bar, as the bass root and the notes the pads and ostinato use.
 CHORDS = {
     'Dm': ('D', ['D', 'F', 'A']),
     'Bb': ('Bb', ['Bb', 'D', 'F']),
@@ -48,7 +45,6 @@ HOOK_CHORDS = ['Dm', 'Dm', 'Bb', 'C', 'Dm', 'Dm', 'Bb', 'A']
 LIFT_CHORDS = ['Bb', 'C', 'F', 'Dm', 'Gm', 'C', 'F', 'A']
 BUILD_CHORDS = ['Dm', 'Dm', 'Eb', 'Eb', 'Gm', 'Gm', 'A', 'A']
 
-# The hook, eight bars on the horns: (note, start, length) in sixteenths.
 HOOK = [
     [('A4', 0, 3), ('A4', 3, 3), ('D5', 6, 4), ('C5', 10, 2), ('A4', 12, 4)],
     [('G4', 0, 2), ('A4', 2, 2), ('F4', 4, 6), ('E4', 10, 2), ('D4', 12, 4)],
@@ -60,7 +56,6 @@ HOOK = [
     [('A4', 0, 6), ('C#5', 6, 4), ('E5', 10, 6)],
 ]
 
-# The fiddle's answer under the second time through the hook: long notes, moving where the horns hold.
 COUNTER = [
     [('F5', 0, 8), ('E5', 8, 8)],
     [('D5', 0, 4), ('C5', 4, 4), ('A4', 8, 8)],
@@ -72,7 +67,6 @@ COUNTER = [
     [('E5', 0, 8), ('C#5', 8, 4), ('E5', 12, 4)],
 ]
 
-# The lift to the relative major: a soaring line on the strings.
 LIFT = [
     [('F5', 0, 6), ('D5', 6, 2), ('Bb4', 8, 4), ('C5', 12, 2), ('D5', 14, 2)],
     [('E5', 0, 6), ('C5', 6, 2), ('G4', 8, 4), ('A4', 12, 2), ('Bb4', 14, 2)],
@@ -84,7 +78,6 @@ LIFT = [
     [('E5', 0, 8), ('C#5', 8, 4), ('A4', 12, 4)],
 ]
 
-# The build: a menacing figure on the trombones, climbing.
 BUILD = [
     [('D3', 0, 4), ('D3', 4, 2), ('F3', 6, 2), ('E3', 8, 4), ('A2', 12, 4)],
     [('D3', 0, 4), ('D3', 4, 2), ('F3', 6, 2), ('G3', 8, 4), ('A3', 12, 4)],
@@ -96,7 +89,6 @@ BUILD = [
     [('A3', 0, 16)],
 ]
 
-# The piccolo's run up into the return of the hook, over the last two bars of the build.
 RUN = ['A4', 'Bb4', 'C#5', 'D5', 'E5', 'F5', 'G5', 'A5', 'Bb5', 'C#6', 'D6', 'E6', 'F6', 'E6', 'D6', 'C#6']
 
 def chord_bar(score, bar, chord, section):
@@ -105,11 +97,9 @@ def chord_bar(score, bar, chord, section):
     low = pitch(root + '2')
     if low > pitch('A2'):
         low -= 12
-    # Bass: a bouncing eighth-note line, root and octave.
     for i, step in enumerate(range(0, 16, 2)):
         key = low + (12 if i % 4 == 2 else 0)
         score.note('bass', key, bar * 16 + step, 2, 88 if i % 2 == 0 else 72, gate=0.6)
-    # Low strings: the driving staccato ostinato, root, fifth and octave.
     r = pitch(root + '3')
     if r > pitch('G3'):
         r -= 12
@@ -118,18 +108,14 @@ def chord_bar(score, bar, chord, section):
     fifth = r + 7
     figure = [r, r, fifth, r, r + 12, r, fifth, third]
     if section == 'build':
-        # A creeping neighbour note: a half step up, but a whole step over E flat, where the
-        # half step would clash with the chord.
         step = 2 if chord == 'Eb' else 1
         figure = [r, r, r + step, r, r, r, r + step, r + 2 * step + 1]
     for i, key in enumerate(figure):
         score.note('strings', key, bar * 16 + i * 2, 2, 80 if i in (0, 4) else 66, gate=0.45)
-    # Timpani on the root, beats one and three.
     tim = pitch(root + '2')
     tim += 12 if tim < pitch('F2') else 0
     score.note('timpani', tim, bar * 16, 4, 92)
     score.note('timpani', tim, bar * 16 + 8, 4, 76)
-    # Taiko and kit: the battle groove.
     for step, vel in ((0, 100), (6, 70), (8, 92), (11, 60), (14, 74)):
         score.note('taiko', pitch('D3'), bar * 16 + step, 2, vel)
     for step in (0, 3, 8, 10):
@@ -169,13 +155,11 @@ def fill(score, bar):
 def compose():
     score = Score(PARTS, BPM, BARS)
     bar = 0
-    # A: the hook on the horns, plain.
     for i, chord in enumerate(HOOK_CHORDS):
         chord_bar(score, bar, chord, 'hook')
         score.phrase('horn', bar, HOOK[i], 96)
         bar += 1
     score.note('drums', CRASH, 0, 8, 96)
-    # A': the hook again, with the piccolo above, the fiddle answering and a string pad.
     score.note('drums', CRASH, bar * 16, 8, 96)
     for i, chord in enumerate(HOOK_CHORDS):
         chord_bar(score, bar, chord, 'hook')
@@ -184,7 +168,6 @@ def compose():
         score.phrase('fiddle', bar, COUNTER[i], 72, gate=0.95)
         pad_bar(score, bar, chord, 'violins', 38)
         bar += 1
-    # B: the lift, strings soaring in octaves, horns holding the harmony underneath.
     score.note('drums', CRASH, bar * 16, 8, 90)
     for i, chord in enumerate(LIFT_CHORDS):
         chord_bar(score, bar, chord, 'lift')
@@ -192,7 +175,6 @@ def compose():
         score.phrase('fiddle', bar, LIFT[i], 64, octave=-1, gate=0.95)
         pad_bar(score, bar, chord, 'horn', 56, octave=3)
         bar += 1
-    # C: the build, trombones over a creeping ostinato and spiccato violins.
     score.note('drums', CRASH, bar * 16, 8, 90)
     for i, chord in enumerate(BUILD_CHORDS):
         chord_bar(score, bar, chord, 'build')
@@ -201,7 +183,6 @@ def compose():
         bar += 1
     for i, name in enumerate(RUN):
         score.note('piccolo', name, (bar - 1) * 16 + i, 1, 60 + i * 2, gate=0.8)
-    # D: the hook in full, horns and trombones in octaves, piccolo and fiddle above.
     score.note('drums', CRASH, bar * 16, 8, 100)
     for i, chord in enumerate(HOOK_CHORDS):
         chord_bar(score, bar, chord, 'hook')

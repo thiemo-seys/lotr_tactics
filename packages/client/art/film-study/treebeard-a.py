@@ -29,8 +29,8 @@ from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from clips import fit, swaying  # noqa: E402
-from kit import (  # noqa: E402
+from clips import fit, swaying
+from kit import (
     LARGE_BUDGET,
     V,
     bone,
@@ -47,28 +47,27 @@ from kit import (  # noqa: E402
     team_material,
     trim_material,
 )
-from rig import Rig, hold, joint  # noqa: E402
+from rig import Rig, hold, joint
 
-# Colours (sRGB), from the design's palette: oak bark, dark furrows, moss and a grey-green beard.
 BARK = 0x5A4632
 FURROW = 0x3E3226
-FACE = 0x75603F  # the smoother, paler bark of his face and fingers
+FACE = 0x75603F
 ROOT = 0x4A3A2A
 BEARD = 0x8A8A6A
 MOSS = 0x6B7A44
 STONE = 0x8A857C
-EYE = 0x5A4A18  # deep amber...
-GLINT = 0x6E6A2A  # ...with a faint green-gold light
-BERRY = None  # treebeard-b.py gives his leaves berries
-FACE_WIDTH = 1.0  # how wide his eyes, brows and moustache sit, for a narrower face (treebeard-b.py)
-NOSE_RADII = (0.055, 0.06, 0.07)  # the nose at the bridge, the middle and the bulb
-LIFT = 0.0  # how far the body above the legs is raised, for longer legs (treebeard-b.py)
+EYE = 0x5A4A18
+GLINT = 0x6E6A2A
+BERRY = None
+FACE_WIDTH = 1.0
+NOSE_RADII = (0.055, 0.06, 0.07)
+LIFT = 0.0
 
-M = {}  # materials by name, made once the scene is reset
+M = {}
 
-SCALE = 0.92  # built a little big and scaled down at the end
-LEAN = 7  # degrees the body above the hips stoops forward
-HIPS = V(0, 0, 0.9)  # the pivot of the lean
+SCALE = 0.92
+LEAN = 7
+HIPS = V(0, 0, 0.9)
 
 
 def make_materials():
@@ -82,13 +81,10 @@ def make_materials():
         moss=material('moss', MOSS, roughness=0.95),
         stone=material('stone', STONE, roughness=0.9),
         eyes=material('eyes', EYE, roughness=0.5, emission=GLINT, emission_strength=1.2),
-        trim=trim_material(),  # lichen, coloured by star level in the game
+        trim=trim_material(),
     )
     if BERRY is not None:
         M['berries'] = material('berries', BERRY, roughness=0.6)
-
-
-# Geometry ----------------------------------------------------------------------------------------
 
 
 def bark(ridges, groove):
@@ -230,7 +226,6 @@ def leaf_clump(name, centre, size, seed, turn=0):
         berries(f'{name}-berries', at, seed)
 
 
-# A cluster of berries: small octahedra hanging together, offsets from the cluster's middle.
 BERRY_RADIUS = 0.034
 BERRY_CLUSTER = [V(0.0, 0.0, 0.0), V(0.05, -0.01, -0.03), V(-0.045, -0.005, -0.035), V(0.005, -0.015, -0.07)]
 
@@ -250,23 +245,16 @@ def berries(name, at, seed):
         range(len(BERRY_CLUSTER)), key=lambda k: (c - Vector(at) - BERRY_CLUSTER[k]).length)])
 
 
-# Feet and legs -----------------------------------------------------------------------------------
-
-# Planted wide, the left foot forward and the right back, each leg a short trunk from the hip through
-# the knee, flaring at the foot like the foot of an oak.
-LEGS = [  # side, hip, knee, ankle, the foot's yaw (degrees, toes turned out)
+LEGS = [
     ('right', V(-0.19, 0.04, 0.98), V(-0.28, 0.01, 0.56), V(-0.33, 0.11, 0.07), -16),
     ('left', V(0.19, -0.0, 0.98), V(0.29, -0.11, 0.56), V(0.33, -0.1, 0.07), 14),
 ]
-LEG_RADII = [0.215, 0.175, 0.19, 0.2]  # hip, knee, low on the shin, ankle
+LEG_RADII = [0.215, 0.175, 0.19, 0.2]
 LEG_RIDGES, LEG_GROOVE = 5, 0.26
 KNEE_OVERLAP, KNEE_INSIDE = 0.06, 0.88
 FLARE = 0.13
 
-# The foot round its own centre under the ankle (toes towards -y): z, centre y, half-width and
-# half-length, flaring like the foot of a trunk.
 FOOT = [(0.0, -0.03, 0.25, 0.27), (0.1, -0.01, 0.21, 0.22), (0.22, 0.0, 0.13, 0.13)]
-# Roots for toes: the angle from straight ahead (degrees), how far each reaches, and how thick.
 TOES = [(-64, 0.17, 0.05), (-30, 0.24, 0.06), (0, 0.27, 0.065), (30, 0.23, 0.06), (64, 0.16, 0.05)]
 
 
@@ -280,7 +268,6 @@ def foot(side, ankle, yaw):
     for k, (angle, reach, thick) in enumerate(TOES):
         a = math.radians(angle)
         out = turn @ V(math.sin(a), -math.cos(a), 0)
-        # Roots arching out of the foot over the ground and down into it.
         root = at + 0.12 * out + V(0, 0, 0.09)
         knuckle = root + 0.45 * reach * out + V(0, 0, 0.01)
         end = root + 0.85 * reach * out - V(0, 0, 0.05)
@@ -312,32 +299,27 @@ def legs():
         joint(f'ankle_{s}', ankle)
 
 
-# Trunk -------------------------------------------------------------------------------------------
-
-# The body as a thick trunk of bark, barrel-shaped, with hardly a waist: z, half-width, half-depth
-# and centre y of each ring. The ridges wind round as they rise, like the grain of an old oak.
 TRUNK = [
-    (0.80, 0.31, 0.25, 0.0),  # the fork of the legs
-    (1.00, 0.45, 0.35, 0.0),  # hips
-    (1.20, 0.475, 0.37, 0.0),  # belly
-    (1.40, 0.48, 0.37, 0.005),  # chest
-    (1.53, 0.47, 0.34, 0.015),  # shoulders
-    (1.63, 0.38, 0.28, 0.02),  # the top of the shoulders
-    (1.70, 0.24, 0.21, 0.02),  # where the head sits, with hardly any neck
+    (0.80, 0.31, 0.25, 0.0),
+    (1.00, 0.45, 0.35, 0.0),
+    (1.20, 0.475, 0.37, 0.0),
+    (1.40, 0.48, 0.37, 0.005),
+    (1.53, 0.47, 0.34, 0.015),
+    (1.63, 0.38, 0.28, 0.02),
+    (1.70, 0.24, 0.21, 0.02),
 ]
 RIDGES, GROOVE = 7, 0.24
-TWIST = 55  # degrees the ridges wind round for each unit they rise
+TWIST = 55
 WAIST_TOP = 1.26
 WAIST_INSIDE = (1.12, 0.42, 0.325, 0.0)
 PELVIS, WAIST = V(0, 0.0, 0.95), V(0, 0.13, 1.19)
 BOULDER_INSIDE = V(0, 0.03, 1.36)
 
-# Burls: knots swelling out of the bark, on the trunk and the legs: centre, half-sizes, seed.
 BURLS = [
-    (V(0.33, -0.27, 1.08), (0.12, 0.08, 0.13), 81),  # his left belly, beside the beard
-    (V(-0.4, -0.19, 1.43), (0.1, 0.08, 0.11), 82),  # his right chest
-    (V(0.12, 0.36, 1.38), (0.13, 0.09, 0.12), 83),  # his back
-    (V(-0.26, 0.29, 1.07), (0.11, 0.08, 0.1), 84),  # the small of his back
+    (V(0.33, -0.27, 1.08), (0.12, 0.08, 0.13), 81),
+    (V(-0.4, -0.19, 1.43), (0.1, 0.08, 0.11), 82),
+    (V(0.12, 0.36, 1.38), (0.13, 0.09, 0.12), 83),
+    (V(-0.26, 0.29, 1.07), (0.11, 0.08, 0.1), 84),
 ]
 
 
@@ -371,16 +353,12 @@ def trunk():
     joint('boulder_inside', BOULDER_INSIDE)
 
 
-# Moss and leafy twigs over the shoulders ---------------------------------------------------------
-
-MOSS_CLUMPS = [  # centre, half-sizes, seed: moss over the tops of his shoulders
+MOSS_CLUMPS = [
     (V(0.36, 0.06, 1.63), (0.2, 0.2, 0.09), 11),
     (V(0.52, 0.06, 1.52), (0.09, 0.13, 0.11), 12),
     (V(-0.35, 0.04, 1.62), (0.19, 0.2, 0.09), 21),
     (V(-0.5, 0.05, 1.53), (0.08, 0.12, 0.1), 22),
 ]
-# Leafy twigs growing up out of the back of his shoulders, like the branches of an oak: points
-# from the root, radii, and the clump of leaves at the end.
 SHOULDER_TWIGS = [
     ([V(0.3, 0.18, 1.6), V(0.4, 0.26, 1.82), V(0.46, 0.3, 1.98)], [0.045, 0.03],
      (V(0.47, 0.3, 2.02), (0.13, 0.11, 0.1), 31)),
@@ -398,25 +376,20 @@ def moss():
             leaf_clump(f'shoulder-leaves-{k}', centre, size, seed, 35 * k)
 
 
-# Head --------------------------------------------------------------------------------------------
-
-# A tall, broad head on hardly any neck, twelve-point rings from the jaw to the crown, the first point
-# at the middle of the face: z, half-width, half-depth, centre y, and how far points stand out (+) or
-# sink in (-). A heavy shelf of a brow juts over eyes sunk deep under it.
 HEAD = [
-    (1.54, 0.26, 0.23, 0.01, {}),  # the jaw, broad, low between the shoulders
-    (1.70, 0.25, 0.215, 0.0, {0: 0.03}),  # the mouth
-    (1.82, 0.24, 0.2, 0.0, {0: 0.04, 1: 0.025, 11: 0.025}),  # broad cheekbones
-    (1.92, 0.23, 0.19, 0.005, {0: 0.0, 1: -0.045, 11: -0.045, 2: -0.012, 10: -0.012}),  # the eyes, deep
-    (1.99, 0.24, 0.2, 0.01, {0: 0.06, 1: 0.08, 11: 0.08, 2: 0.06, 10: 0.06}),  # the heavy brow
-    (2.07, 0.215, 0.19, 0.015, {0: 0.02, 1: 0.02, 11: 0.02}),  # forehead
-    (2.15, 0.175, 0.165, 0.02, {}),  # the crown, broken off like the top of a trunk
+    (1.54, 0.26, 0.23, 0.01, {}),
+    (1.70, 0.25, 0.215, 0.0, {0: 0.03}),
+    (1.82, 0.24, 0.2, 0.0, {0: 0.04, 1: 0.025, 11: 0.025}),
+    (1.92, 0.23, 0.19, 0.005, {0: 0.0, 1: -0.045, 11: -0.045, 2: -0.012, 10: -0.012}),
+    (1.99, 0.24, 0.2, 0.01, {0: 0.06, 1: 0.08, 11: 0.08, 2: 0.06, 10: 0.06}),
+    (2.07, 0.215, 0.19, 0.015, {0: 0.02, 1: 0.02, 11: 0.02}),
+    (2.15, 0.175, 0.165, 0.02, {}),
 ]
 HEAD_TOP = V(0, 0.02, 2.17)
 FACE_POINTS = {10, 11, 0, 1}
 BACK_FURROWS = {3, 5, 7, 9}
 FURROW_DEPTH = 0.026
-EYE_Z = 1.925  # the eyes' middle, under the brow
+EYE_Z = 1.925
 NECK, CROWN_TOP = V(0, 0.01, 1.66), V(0, 0.02, 2.17)
 
 
@@ -441,7 +414,7 @@ def face():
     verts.append(HEAD_TOP)
     last = (len(HEAD) - 1) * 12
     faces += [(last + i, last + (i + 1) % 12, len(verts) - 1) for i in range(12)]
-    face_mats += [2] * 12  # the broken top of the trunk, dark in its cracks
+    face_mats += [2] * 12
     part('head', verts, faces, [M['bark'], M['face'], M['furrows']], face_mats,
          inside=lambda c: V(0, 0.01, min(max(c.z, 1.6), 2.09)))
     plate = []
@@ -450,7 +423,6 @@ def face():
             a, b_, c, d = (verts[i] for i in f)
             plate += [(a, b_, c), (a, c, d)]
 
-    # Deep-set eyes, a little lower at the outer corners: patient rather than fierce.
     for s in (-1, 1):
         w = s * FACE_WIDTH
         corners = [(w * 0.045, EYE_Z), (w * 0.09, EYE_Z + 0.016), (w * 0.135, EYE_Z - 0.004),
@@ -458,7 +430,6 @@ def face():
         verts = [V(x, on_surface(plate, x, z) - 0.008, z) for x, z in corners]
         part(f'eye-{s}', verts, [(0, 1, 2, 3)], M['eyes'], outward=V(0, -1, 0))
 
-    # Heavy brows of grey twigs and moss, jutting out over the eyes and drooping at the ends.
     for s in (-1, 1):
         y = head_point(4, 0).y
         w = s * FACE_WIDTH
@@ -466,16 +437,12 @@ def face():
                   V(w * 0.32, y + 0.11, 1.93)]
         limb(f'brow-{s}', points, [0.045, 0.045, 0.032], M['beard'], n=4, phase=45, squash=0.75)
 
-    # A great knot of a nose: broad at the bridge, long, ending in a blunt bulb.
     bridge = head_point(3, 0)
     nose = [bridge + V(0, 0.03, 0.02), bridge + V(0, -0.06, -0.06), V(0, -0.35, 1.78), V(0, -0.34, 1.71)]
     limb('nose', nose, list(NOSE_RADII), M['face'], n=6, phase=30)
 
 
 BEARD_ROOT, BEARD_TIP = V(0, -0.22, 1.72), V(0, -0.45, 0.82)
-# A long beard of moss and twigs in three locks (a W in section), from the cheeks to below his belly:
-# each level runs from his right side across the front to the middle; the left is its mirror. The
-# bottom level is dagged, the locks hanging lower than the valleys between them.
 BEARD_LEVELS = [
     [(-0.2, -0.09, 1.84), (-0.2, -0.18, 1.78), (-0.1, -0.245, 1.745), (0.0, -0.27, 1.73)],
     [(-0.26, -0.15, 1.6), (-0.24, -0.31, 1.57), (-0.12, -0.29, 1.56), (0.0, -0.36, 1.55)],
@@ -483,8 +450,7 @@ BEARD_LEVELS = [
     [(-0.21, -0.35, 1.12), (-0.19, -0.46, 1.07), (-0.1, -0.42, 1.12), (0.0, -0.48, 1.04)],
     [(-0.16, -0.37, 0.95), (-0.16, -0.45, 0.8), (-0.08, -0.43, 0.97), (0.0, -0.47, 0.76)],
 ]
-BEARD_MOSS_FROM = 3  # bands from here down are moss
-# Twigs caught in the beard: points and radii, on the beard's bone.
+BEARD_MOSS_FROM = 3
 BEARD_TWIGS = [
     ([V(-0.16, -0.42, 1.25), V(-0.27, -0.47, 1.18), V(-0.33, -0.48, 1.1)], [0.022, 0.015]),
     ([V(0.13, -0.44, 1.05), V(0.22, -0.48, 0.95), V(0.26, -0.48, 0.88)], [0.02, 0.014]),
@@ -526,8 +492,6 @@ def moustache():
         part(f'moustache-{side}', verts, faces, M['beard'], inside=V(s * 0.07, -0.24, 1.70))
 
 
-# Leafy branches growing up out of his crown, the top of his head like the top of a broken trunk.
-# Each: its points from its root, hidden in the head, and its radius at each but the tip.
 CROWN_BRANCHES = [
     ([V(0.0, 0.06, 2.1), V(0.0, 0.12, 2.3), V(-0.02, 0.2, 2.46), V(-0.03, 0.26, 2.56)], [0.075, 0.055, 0.035]),
     ([V(0.08, 0.03, 2.1), V(0.2, 0.07, 2.25), V(0.3, 0.13, 2.36), V(0.37, 0.18, 2.42)], [0.06, 0.042, 0.028]),
@@ -536,7 +500,7 @@ CROWN_BRANCHES = [
     ([V(-0.2, 0.09, 2.24), V(-0.16, 0.0, 2.36), V(-0.14, -0.02, 2.42)], [0.025, 0.016]),
 ]
 CROWN_SIDES = [5, 5, 5, 4, 4]
-CROWN_LEAVES = [  # centre, half-sizes, seed: overlapping, a canopy over and behind his head
+CROWN_LEAVES = [
     (V(-0.03, 0.26, 2.57), (0.23, 0.18, 0.14), 1),
     (V(0.37, 0.18, 2.42), (0.17, 0.15, 0.12), 2),
     (V(-0.35, 0.21, 2.39), (0.17, 0.15, 0.12), 3),
@@ -545,8 +509,6 @@ CROWN_LEAVES = [  # centre, half-sizes, seed: overlapping, a canopy over and beh
     (V(0.2, 0.3, 2.45), (0.15, 0.13, 0.11), 6),
     (V(-0.2, 0.33, 2.42), (0.15, 0.13, 0.11), 7),
 ]
-# The whole crown is swept back about its root (degrees), so it grows up and back from his head and
-# stays over him as he bows.
 CROWN_SWEEP, CROWN_PIVOT = 22, V(0, 0.05, 2.12)
 LEAVES_ROOT, LEAVES_TIP = V(0, 0.03, 2.12), V(0, 0.12, 2.45)
 
@@ -568,21 +530,15 @@ def leaves():
     joint('leaves_tip', LEAVES_TIP)
 
 
-# Arms and hands ----------------------------------------------------------------------------------
-
 BOULDER, BOULDER_RADIUS = V(-0.62, -0.27, 1.2), 0.25
 R_SHOULDER, R_ELBOW = V(-0.47, 0.03, 1.5), V(-0.63, 0.11, 1.1)
 L_SHOULDER, L_ELBOW, L_WRIST = V(0.47, 0.03, 1.5), V(0.66, 0.1, 1.1), V(0.7, -0.14, 0.9)
 ELBOW_OVERLAP = 0.04
-ARM_RADII = (0.13, 0.115, 0.1, 0.092, 0.08)  # shoulder, upper arm, elbow; forearm at the elbow, wrist
-# A twig with a tuft of leaves out of each forearm, a third of the way down: which way it grows
-# from the arm (out and up), how long it is, and its leaves.
+ARM_RADII = (0.13, 0.115, 0.1, 0.092, 0.08)
 ARM_TWIG = {'l': (V(0.8, 0.3, 0.7), 0.17), 'r': (V(-0.6, 0.6, 0.7), 0.15)}
 
 
 def arm(side, shoulder, elbow, wrist, fist):
-    # Branch arms: grooved bark from shoulder to wrist, the upper arm running on
-    # past the elbow and the forearm starting a little above it, so it bends without a gap.
     s = side[0]
     below = shoulder.lerp(elbow, 0.4)
     past = elbow + ELBOW_OVERLAP * (wrist - elbow).normalized()
@@ -641,7 +597,6 @@ def boulder_hand(palm, ahead):
 
 
 def open_hand():
-    # His left hand open, long twig fingers spread and curled, ready to sweep a foe away.
     ahead = (L_WRIST - L_ELBOW).normalized()
     ahead = (ahead + V(0, -0.2, -0.5)).normalized()
     back = V(1, -0.3, 0.3)
@@ -679,8 +634,6 @@ def rig():
         'boulder': ('hand_r', 'boulder_middle', 'boulder_top'),
     }, clips=CLIPS)
 
-
-# Lichen: his trim ----------------------------------------------------------------------------------
 
 LICHEN_LIFT = 0.006
 ROSETTES = [((0.0, 0.0), 1.0, 7, 0.0), ((0.8, 0.0), 0.6, 5, 0.002)]
@@ -820,8 +773,6 @@ def build(extra=None, pose=None):
 
 
 def main():
-    # Over the 300,000 bytes a Large 1★ model may have, so the study uses the next limit up, a Large
-    # gear model's 337,500 (geared()), and says so.
     finish('treebeard', budget=LARGE_BUDGET, rig=build().geared())
 
 

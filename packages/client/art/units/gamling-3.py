@@ -35,7 +35,7 @@ import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from kit import (  # noqa: E402
+from kit import (
     BOOTS,
     EYES,
     LEATHER,
@@ -58,21 +58,20 @@ from kit import (  # noqa: E402
     tube,
     wind,
 )
-from mounts import FORE_RADII, HIND, HIND_RADII, LEG_BANDS, head_ring, head_row, horse  # noqa: E402
-from mounts import M as HORSE  # noqa: E402
+from mounts import FORE_RADII, HIND, HIND_RADII, LEG_BANDS, head_ring, head_row, horse
+from mounts import M as HORSE
 
-# Gamling's own colours (sRGB); the rest come from the kit.
-COAT = 0x5C3B27  # his horse, a dark bay
-POINTS = 0x231D1A  # the bay's black mane, tail and lower legs
-STAR = 0xE6E1D4  # the small white star on its brow
+COAT = 0x5C3B27
+POINTS = 0x231D1A
+STAR = 0xE6E1D4
 SKIN = 0xD39C7E
-HAIR = 0x9C978F  # iron grey, darker than Théoden's white so the two old men part at a glance
-TUNIC = 0x56653F  # the green of Rohan, muted
-IVORY = 0xDDD0AE  # the horn, old ivory
-SCABBARD_LEATHER = 0xA08360  # pale leather, so the sword shows against the dark horse
-CORSLET = 0xBAC2C9  # his long shirt of mail, burnished pale
+HAIR = 0x9C978F
+TUNIC = 0x56653F
+IVORY = 0xDDD0AE
+SCABBARD_LEATHER = 0xA08360
+CORSLET = 0xBAC2C9
 
-M = {}  # materials by name, made once the scene is reset
+M = {}
 
 
 def make_materials():
@@ -86,33 +85,27 @@ def make_materials():
         leather=material('leather', LEATHER, roughness=0.85),
         boots=material('boots', BOOTS, roughness=0.9),
         horn=material('horn', IVORY, roughness=0.6),
-        hollow=material('hollow', EYES, roughness=0.9),  # the dark inside of the horn's bell
+        hollow=material('hollow', EYES, roughness=0.9),
         eyes=material('eyes', EYES, roughness=0.6),
-        horsehair=material('horsehair', POINTS, roughness=0.9),  # the horse's points, and his crest
-        # Fittings: the renderer recolours this iron, silver or gold by star level.
+        horsehair=material('horsehair', POINTS, roughness=0.9),
         trim=trim_material(),
         scabbard=material('scabbard', SCABBARD_LEATHER, roughness=0.8),
     )
 
 
-# Rider -------------------------------------------------------------------------------------------
-
-REAR = 12  # degrees the horse rears, its forehand rising about its hind hooves
-LEAN = REAR + 3  # degrees his body above the saddle leans forward on the rearing horse
+REAR = 12
+LEAN = REAR + 3
 PIVOT = V(0, 0.05, 0.80)
 LEANING = Matrix.Translation(PIVOT) @ Matrix.Rotation(math.radians(LEAN), 4, 'X') @ Matrix.Translation(-PIVOT)
 
-# The body as a barrel of octagons: z, half-width, half-depth and centre y. The belt is the band
-# between the second and third rings. Above the chest the body is hidden under the mantle, so it
-# runs straight to the neck.
 TORSO = [
-    (0.75, 0.165, 0.125, 0.06),  # in the saddle, round the hips
-    (0.915, 0.172, 0.12, 0.05),  # belt, lower edge
-    (0.965, 0.18, 0.124, 0.05),  # belt, upper edge
-    (1.08, 0.205, 0.132, 0.04),  # chest, inside the mantle's hem
-    (1.245, 0.072, 0.068, 0.06),  # neck
+    (0.75, 0.165, 0.125, 0.06),
+    (0.915, 0.172, 0.12, 0.05),
+    (0.965, 0.18, 0.124, 0.05),
+    (1.08, 0.205, 0.132, 0.04),
+    (1.245, 0.072, 0.068, 0.06),
 ]
-TORSO_BANDS = [0, 1, 0, 0]  # mail, except the belt
+TORSO_BANDS = [0, 1, 0, 0]
 
 
 def torso():
@@ -122,7 +115,6 @@ def torso():
     part('torso', verts, faces, [M['mail'], M['leather']], face_mats, inside=lambda c: V(0, 0.05, c.z))
 
 
-# His legs astride the horse, as Éomer's: thighs forward and down along the saddle, boots hanging.
 HIP, KNEE, ANKLE = V(0.115, 0.03, 0.83), V(0.305, -0.11, 0.665), V(0.31, -0.025, 0.43)
 
 
@@ -136,13 +128,11 @@ def rider_legs():
         box(f'foot-{s}', ankle + V(0, -0.05, -0.03), axes, (0.08, 0.042, 0.04), M['boots'], 0.75)
 
 
-# Arms: mail sleeves, the tunic at the elbow, leather bracers, big fists. The right hand holds the
-# reins over the withers; the left holds the horn to his lips.
 R_SHOULDER, R_ELBOW = V(-0.225, 0.05, 1.15), V(-0.29, 0.03, 0.965)
 R_WRIST, R_FIST = V(-0.19, -0.085, 0.93), V(-0.15, -0.13, 0.925)
-L_SHOULDER = V(0.21, -0.03, 1.18)  # raised and forward, with the arm
+L_SHOULDER = V(0.21, -0.03, 1.18)
 UPPER_ARM, FOREARM = 0.2, 0.2
-L_POLE = V(1, 0.2, -0.6)  # the way his left elbow points: out and down
+L_POLE = V(1, 0.2, -0.6)
 
 
 def elbow(shoulder, fist, pole):
@@ -166,19 +156,14 @@ def arm(side, shoulder, elbow, wrist, fist, fist_up):
     box(f'fist-{side}', fist, [ahead, up, across], (0.048, 0.052, 0.052), M['skin'], 0.88)
 
 
-# Head --------------------------------------------------------------------------------------------
-
-HEAD_Y = 0.03  # the centre of his head, front to back
+HEAD_Y = 0.03
 
 
 def head():
-    # The back and sides of his head, under the helm; the face is a plate in front of it.
     rings = [ellipse(0, HEAD_Y + 0.005, z, 0.098, 0.1, 8, 22.5) for z in (1.24, 1.41)]
     verts, faces, _ = loft(rings)
     part('skull', verts, faces, M['hair'], inside=lambda c: V(0, HEAD_Y, c.z))
 
-    # The face: a shallow pyramid of planes round the root of the nose, from under the helm's brim
-    # round the cheekbones to the chin.
     rim = [
         V(-0.08, -0.074, 1.405), V(0.08, -0.074, 1.405), V(0.098, -0.042, 1.34), V(0.062, -0.077, 1.278),
         V(0, -0.096, 1.252), V(-0.062, -0.077, 1.278), V(-0.098, -0.042, 1.34),
@@ -187,20 +172,17 @@ def head():
     plate = [(rim[i], rim[(i + 1) % 7], root) for i in range(7)]
     part('face', rim + [root], [(i, (i + 1) % 7, 7) for i in range(7)], M['skin'], outward=V(0, -1, 0))
 
-    # Deep-set eyes under the brows, laid just proud of the plate.
     for s in (-1, 1):
         corners = [(s * 0.02, 1.372), (s * 0.066, 1.377), (s * 0.045, 1.357)]
         verts = [V(x, on_surface(plate, x, z) - 0.005, z) for x, z in corners]
         part(f'eye-{s}', verts, [(0, 1, 2)], M['eyes'], outward=V(0, -1, 0))
 
-    # A long nose with a hump, its tip over the moustache.
     top, hump, tip = V(0, -0.104, 1.398), V(0, -0.136, 1.368), V(0, -0.152, 1.318)
     left, right, under = V(-0.028, -0.108, 1.322), V(0.028, -0.108, 1.322), V(0, -0.118, 1.308)
     verts = [top, hump, tip, left, right, under]
     faces = [(0, 3, 1), (0, 1, 4), (1, 3, 2), (1, 2, 4), (3, 5, 2), (5, 4, 2)]
     part('nose', verts, faces, M['skin'], inside=V(0, -0.08, 1.35))
 
-    # Bushy grey brows: a bar under the brim, low in the middle, its ends tufted out and down.
     sections = [
         [V(x, -0.07 + dy, 1.418 + dz), V(x, -0.118 + dy, 1.40 + dz), V(x, -0.078 + dy, 1.38 + dz)]
         for x, dy, dz in ((-0.112, 0.02, -0.018), (0, 0.0, -0.008), (0.112, 0.02, -0.018))
@@ -211,7 +193,6 @@ def head():
 
 
 def moustache():
-    # Two long sweeps from under the nose, out and down over the beard.
     for s in (-1, 1):
         root = [V(s * 0.01, -0.118, 1.314), V(s * 0.01, -0.142, 1.298), V(s * 0.01, -0.114, 1.29)]
         mid = [V(s * 0.052, -0.114, 1.302), V(s * 0.052, -0.138, 1.282), V(s * 0.052, -0.108, 1.274)]
@@ -222,9 +203,7 @@ def moustache():
 
 
 def beard():
-    # Long and grey, from the cheeks over the mantle down his chest, in three locks (a W in section).
-    # Each level runs from his right side across the front to his left.
-    half = [  # (x, y, z) of the right-side back, the lock's ridge, the valley; then the centre ridge
+    half = [
         [(-0.104, -0.03, 1.35), (-0.10, -0.07, 1.31), (-0.06, -0.10, 1.285), (0.0, -0.114, 1.278)],
         [(-0.124, -0.06, 1.20), (-0.12, -0.14, 1.178), (-0.06, -0.162, 1.172), (0.0, -0.176, 1.166)],
         [(-0.104, -0.11, 1.075), (-0.098, -0.172, 1.065), (-0.05, -0.184, 1.06), (0.0, -0.198, 1.055)],
@@ -241,8 +220,6 @@ def beard():
 
 
 def hair():
-    # Long grey hair from under the helm, round the sides of his face and down his back over the
-    # cloak, ending in locks.
     def level(z, rx, ry, cy, angles, zs=None):
         return [V(rx * math.cos(math.radians(a)), cy + ry * math.sin(math.radians(a)), zs[i] if zs else z)
                 for i, a in enumerate(angles)]
@@ -262,7 +239,6 @@ def hair():
     part('hair', verts, faces, M['hair'], inside=lambda c: V(0, 0.0, c.z))
 
 
-# A tall pointed helm of eight facets on a band, with a spike on top: z and radius from the brim up.
 HELM = [(1.398, 0.124), (1.445, 0.124), (1.45, 0.114), (1.535, 0.094), (1.60, 0.05)]
 HELM_TOP = V(0, HEAD_Y, 1.642)
 
@@ -280,8 +256,6 @@ def helm():
     crest()
 
 
-# A captain's crest: a long tail of black horse-hair springing from the spike, arching up and back
-# and falling behind him over his grey hair and his cloak, so it shows from behind and above.
 CREST = [V(0, HEAD_Y, 1.672), V(0, 0.085, 1.718), V(0, 0.18, 1.703), V(0.004, 0.27, 1.62),
          V(0.008, 0.325, 1.485), V(0.012, 0.345, 1.34)]
 CREST_RADII = [(0.024, 0.02), (0.042, 0.03), (0.056, 0.034), (0.064, 0.036), (0.062, 0.034), (0.05, 0.03)]
@@ -292,9 +266,7 @@ def crest():
     bent_tube('crest', CREST, CREST_RADII, M['horsehair'], n=4, phase=0, side=V(1, 0, 0), end=CREST_TIP)
 
 
-# Team colour: his cloak, a mantle over the shoulders and a cape down his back ---------------------
-
-BROOCHES = [(1, 30), (-1, 180)]  # each brooch's side, and its angle round the mantle from +X
+BROOCHES = [(1, 30), (-1, 180)]
 
 
 def mantle_point(ring, angle):
@@ -305,7 +277,6 @@ def mantle_point(ring, angle):
 
 
 def mantle():
-    # Eight points round from his left (+X); the left shoulder is lifted by his raised arm.
     neck_z = [1.245, 1.255, 1.265, 1.255, 1.245, 1.225, 1.215, 1.225]
     neck = ellipse(0, 0.055, 0, 0.112, 0.11, 8, 0, neck_z)
     dome = ellipse(0, 0.05, 0, 0.235, 0.17, 8, 0, [z - 0.04 for z in neck_z])
@@ -315,9 +286,6 @@ def mantle():
     verts, faces, _ = loft([hem, shoulder, dome, neck])
     part('mantle', verts, faces, M['team'], inside=V(0, 0.05, 1.05))
 
-    # A round brooch on top of each shoulder, pinning the cape to the mantle: a low six-sided boss
-    # on the slope between the dome and the shoulder, facing up and out, so it shows from in front,
-    # from behind and from above. The left one sits back a little, behind his raised arm.
     for s, angle in BROOCHES:
         top, edge = mantle_point(dome, angle), mantle_point(shoulder, angle)
         out = V(edge.x, edge.y - 0.05, 0).normalized()
@@ -327,10 +295,6 @@ def mantle():
 
 
 def cape():
-    # Down his back past the saddle and blown back over the horse's croup by the wind of the charge,
-    # narrow enough that the quarters show round it from behind. Each level: z at the middle and at
-    # the edges, half-width, half-depth, centre y, how far short of the sides it stops (degrees) and
-    # how deep the folds are.
     levels = [
         (1.13, 1.13, 0.27, 0.20, 0.05, 30, 0.0),
         (0.97, 0.99, 0.23, 0.19, 0.06, 24, 0.02),
@@ -350,23 +314,18 @@ def cape():
     part('cape', verts, faces, M['team'], inside=lambda c: V(0, 0.05, c.z))
 
 
-# The great horn of Helm, at his lips ------------------------------------------------------------------
-
-# Its centre line, a crescent from the mouthpiece at his lips, forward and out to his left through his
-# fist and up to the bell, which opens upwards and forwards beside his helm, so it sounds towards the
-# enemy and the curve shows from the side too: the control points of a cubic.
 HORN_CURVE = [V(0.0, -0.15, 1.285), V(0.08, -0.34, 1.365), V(0.31, -0.41, 1.52), V(0.37, -0.5, 1.7)]
-HORN = [  # how far along the curve, the radius, and whether the band from there is a metal fitting
-    (0.0, 0.018, True),  # the mouthpiece
+HORN = [
+    (0.0, 0.018, True),
     (0.06, 0.02, False),
-    (0.3, 0.033, True),  # a band
+    (0.3, 0.033, True),
     (0.36, 0.037, False),
-    (0.62, 0.056, True),  # a band
+    (0.62, 0.056, True),
     (0.68, 0.06, False),
-    (0.9, 0.086, True),  # the rim of the bell
+    (0.9, 0.086, True),
     (1.0, 0.11, None),
 ]
-HORN_GRIP = 0.33  # where his fist holds it
+HORN_GRIP = 0.33
 
 
 def horn_at(t):
@@ -383,7 +342,6 @@ def great_horn():
     band_mats = [0 if fitting else 1 for _, _, fitting in HORN[:-1]]
     bent_tube('horn', points, radii, [M['trim'], M['horn']], band_mats, n=6, start='cap')
 
-    # The dark hollow of the bell: a shallow funnel inside the rim.
     bell, ahead = horn_at(1.0)
     verts = path_rings(points, radii, 6)[-1] + [bell - 0.07 * ahead]
     faces = wind(verts, [(i, (i + 1) % 6, 6) for i in range(6)], outward=ahead)
@@ -395,11 +353,7 @@ def great_horn():
     arm('left', L_SHOULDER, bend, wrist, fist, along)
 
 
-# Reins and the horse's star, which don't lean with him ----------------------------------------------
-
-
 def reins(mount):
-    # From the bits to his right hand, by way of points beside the neck.
     hand = LEANING @ R_FIST
     for s, bit in zip((-1, 1), mount.bits):
         mid = mount.turned(V(s * 0.125, -0.52, 0.92))
@@ -422,22 +376,17 @@ def star(mount):
          material('blaze', STAR, roughness=0.9))
 
 
-# The sword at his belt, from his 2★ model (gamling-2.py) --------------------------------------------
-
-# A long sword in its scabbard, hung from his belt on his left side. The scabbard down from the
-# guard: how far along it, and its half-width out from the horse's side, the way the cross-guard
-# runs, and its half-depth, from the locket at its mouth to the chape.
-SWORD_GUARD = V(0.255, 0.075, 0.905)  # the middle of the cross-guard, at his left hip
-SWORD_DOWN = V(0.19, 0.12, -0.56).normalized()  # the way the scabbard hangs: down, out and back
+SWORD_GUARD = V(0.255, 0.075, 0.905)
+SWORD_DOWN = V(0.19, 0.12, -0.56).normalized()
 SCABBARD = [(0.012, (0.03, 0.017)), (0.085, (0.029, 0.016)), (0.56, (0.024, 0.014)), (0.6, (0.023, 0.014))]
-SCABBARD_BANDS = [0, 1, 0]  # the locket and the chape in trim, the scabbard between
-SCABBARD_TIP = 0.645  # the point of the chape
-GRIP, POMMEL = 0.12, 0.138  # how far up from the guard the grip runs and the pommel sits
+SCABBARD_BANDS = [0, 1, 0]
+SCABBARD_TIP = 0.645
+GRIP, POMMEL = 0.12, 0.138
 
 
 def sword():
     down, guard = SWORD_DOWN, SWORD_GUARD
-    across = V(1, 0, 0) - V(1, 0, 0).dot(down) * down  # the cross-guard runs out and in, square to it
+    across = V(1, 0, 0) - V(1, 0, 0).dot(down) * down
     across.normalize()
     deep = down.cross(across)
     points = [guard + t * down for t, _ in SCABBARD]
@@ -450,13 +399,9 @@ def sword():
          back=pommel - 0.058 * down)
 
 
-# The horse rears -----------------------------------------------------------------------------------
-
-REAR_PIVOT = V(0, 0.365, 0.0)  # between the hind hooves
+REAR_PIVOT = V(0, 0.365, 0.0)
 REARING = (Matrix.Translation(REAR_PIVOT) @ Matrix.Rotation(math.radians(-REAR), 4, 'X')
            @ Matrix.Translation(-REAR_PIVOT))
-# The left foreleg pawing the air, lower than the right, which is raised as mounts.py raises it: its
-# joints from inside the body to the hoof, as mounts.FORE.
 PAWING = [V(0.13, -0.30, 0.49), V(0.13, -0.42, 0.31), V(0.13, -0.425, 0.16), V(0.13, -0.40, 0.115),
           V(0.13, -0.37, 0.09)]
 

@@ -77,5 +77,4 @@ def fitted(idle, victory):
     return {'idle': clips['idle'], 'victory': clips['victory']}
 
 
-# Its idle and victory, as its Rig takes them (rig.py, Rig.build()).
 CLIPS = fitted(knocks, hammers)

@@ -22,18 +22,15 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import GEAR_BUDGET, V, bone, box, finish  # noqa: E402
+from kit import GEAR_BUDGET, V, bone, box, finish
 
-grima = importlib.import_module('grima')  # the 1★ model, which this one is with his gear
-M = grima.M  # his materials, made as he builds
+grima = importlib.import_module('grima')
+M = grima.M
 
-# The chain hangs from the collar's front edges (ENDS, on his right and left) in a curve to its lowest
-# point (LOW), over the front of his chest: LINKS links along it, each a flat box turned along it, and
-# a pendant hanging from its middle.
 ENDS = V(-0.135, -0.165, 1.085), V(0.135, -0.165, 1.085)
 LOW = V(0, -0.205, 0.96)
 LINKS = 9
-LINK = (0.02, 0.012, 0.016)  # half its length along the chain, its thickness and half its width
+LINK = (0.02, 0.012, 0.016)
 
 
 def along(t):
@@ -58,7 +55,7 @@ def chain():
 
 
 def main():
-    rig = grima.build(chain=chain)  # the 1★ Gríma, with the chain
+    rig = grima.build(chain=chain)
     finish('grima-2', budget=GEAR_BUDGET, rig=rig.geared())
 
 

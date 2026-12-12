@@ -62,8 +62,8 @@ import sys
 from mathutils import Quaternion, Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from clips import EASES, degrees_of, wave  # noqa: E402
-from kit import (  # noqa: E402
+from clips import EASES, degrees_of, wave
+from kit import (
     LARGE_BUDGET,
     V,
     bent_tube,
@@ -79,20 +79,19 @@ from kit import (  # noqa: E402
     trim_material,
     wind,
 )
-from rig import FPS, Clip, Rig, aligning, joint, turn_of, two_bone  # noqa: E402
+from rig import FPS, Clip, Rig, aligning, joint, turn_of, two_bone
 
-# Her colours (sRGB).
-CHITIN = 0x1E1915  # her fore-body, black-brown
-LEG = 0x2B231D  # her legs, a shade browner, so they read against her body
-KNOB = 0x3C3128  # the knobbed joints
-HIDE = 0x151210  # her abdomen, black
-LIVID = 0x5C5849  # the livid marks that aren't her livery: a pale, sickly grey
-FANG = 0x9E8F72  # her fangs and the sting's point, old horn
-STING = 0x342920  # the sting
-EYE = 0xE2EBA8  # her eyes, pale and glowing
+CHITIN = 0x1E1915
+LEG = 0x2B231D
+KNOB = 0x3C3128
+HIDE = 0x151210
+LIVID = 0x5C5849
+FANG = 0x9E8F72
+STING = 0x342920
+EYE = 0xE2EBA8
 EYE_GLOW = 0xB5C85A
 
-M = {}  # materials by name, made once the scene is reset
+M = {}
 
 
 def make_materials():
@@ -137,9 +136,7 @@ def hull(name, rows, front, back, mats, paint=None, n=8, phase=0.0):
     return part(name, verts, faces, mats, face_mats)
 
 
-# Her fore-body --------------------------------------------------------------------------------------
-
-BODY = [  # y, half-width, half-height, centre height: from her brow back to her waist
+BODY = [
     (-0.53, 0.07, 0.06, 0.58),
     (-0.46, 0.15, 0.12, 0.58),
     (-0.34, 0.21, 0.15, 0.55),
@@ -148,11 +145,9 @@ BODY = [  # y, half-width, half-height, centre height: from her brow back to her
     (0.04, 0.07, 0.06, 0.54),
 ]
 BODY_FRONT, BODY_BACK = V(0, -0.555, 0.585), V(0, 0.065, 0.54)
-THORAX = V(0, 0.0, 0.55)  # the body's bone turns about here, at the back of the fore-body
+THORAX = V(0, 0.0, 0.55)
 BROW = V(0, -0.5, 0.63)
 
-# Her eyes, a cluster on the front of her fore-body: where each is, the way it looks, its size and its
-# sides. Two great ones low in front and six smaller ones round and above them.
 EYES = [
     (V(0.048, -0.538, 0.612), V(0.35, -1, 0.35), 0.03, 4),
     (V(0.105, -0.49, 0.648), V(0.9, -0.8, 0.5), 0.018, 3),
@@ -179,7 +174,7 @@ def fore_body():
     joint('brow', BROW)
 
 
-FANGS = [V(0.055, -0.50, 0.50), V(0.066, -0.585, 0.42), V(0.042, -0.595, 0.31)]  # on her left
+FANGS = [V(0.055, -0.50, 0.50), V(0.066, -0.585, 0.42), V(0.042, -0.595, 0.31)]
 FANG_TIP = V(0.022, -0.565, 0.235)
 
 
@@ -196,9 +191,7 @@ def fangs():
         joint(f'fang_tip_{side}', tip)
 
 
-# Her abdomen ----------------------------------------------------------------------------------------
-
-ABDOMEN = [  # y, half-width, half-height, centre height: from her waist back to the sting
+ABDOMEN = [
     (0.02, 0.10, 0.08, 0.57),
     (0.10, 0.29, 0.24, 0.63),
     (0.23, 0.41, 0.34, 0.67),
@@ -208,12 +201,9 @@ ABDOMEN = [  # y, half-width, half-height, centre height: from her waist back to
     (0.69, 0.15, 0.12, 0.55),
 ]
 ABDOMEN_FRONT, ABDOMEN_TIP = V(0, -0.02, 0.57), V(0, 0.73, 0.53)
-ABDOMEN_SIDES = 10  # round it, the first face on top (ABDOMEN_PHASE)
+ABDOMEN_SIDES = 10
 ABDOMEN_PHASE = 72
-PEDICEL = V(0, 0.03, 0.6)  # her waist, where the abdomen turns
-# The marks on her abdomen, by band (0 the first, from her waist back) and face (0 on top, then round
-# to her right, 9 to her left): her livery's across the top, a chevron and a bar, and the livid grey's
-# blotched down her sides.
+PEDICEL = V(0, 0.03, 0.6)
 MARKS = {
     'team': {(1, 9), (1, 1), (2, 0), (3, 9), (3, 0), (3, 1), (4, 0)},
     'livid': {(1, 0), (2, 2), (2, 8), (3, 3), (3, 7), (4, 2), (4, 8), (5, 0), (2, 4), (4, 6)},
@@ -244,11 +234,6 @@ def sting():
     joint('sting_tip', STING_POINT)
 
 
-# Her legs -------------------------------------------------------------------------------------------
-#
-# Four on each side: each leg's angle round from straight ahead to her side, its hip on her fore-body
-# (on her left), how high its knee arches, how far out from her centre its claw stands and how high its
-# ankle is. The knee is KNEE of the way out from the hip to the claw, the ankle ANKLE of the way.
 LEGS = {
     1: (32, V(0.11, -0.40, 0.54), 1.30, 0.84, 0.3),
     2: (68, V(0.16, -0.31, 0.54), 1.40, 0.86, 0.32),
@@ -257,7 +242,7 @@ LEGS = {
 }
 KNEE, ANKLE = 0.56, 0.9
 SIDES = (('l', 1), ('r', -1))
-LEG_SIDES = 5  # facets round a leg
+LEG_SIDES = 5
 
 
 def leg_joints(n, s):
@@ -287,7 +272,6 @@ def leg(n, side, s):
         bent_tube(f'tibia-{n}-{side}', points, [0.06, 0.054, 0.04, 0.048, 0.05],
                   [M['knob'], M['leg']], band_mats=[0, 1, 1, 0], n=LEG_SIDES, phase=18 * s,
                   start=knee + 0.015 * (knee - points[1]).normalized())
-        # Spines standing out and down from the tibia, on its outer side.
         way = (ankle - knee).normalized()
         across = way.cross(V(0, 0, 1)).normalized() * s
         if across.dot(out) < 0:
@@ -327,17 +311,6 @@ def bones():
                 out[f'leg_{n}_{k}_{side}'] = (parent, f'leg_{n}_{side}_{k - 1}', f'leg_{n}_{side}_{k}')
     return out
 
-
-# Posing ---------------------------------------------------------------------------------------------
-#
-# A pose is a dict: the turns (pitch, tilt, yaw, in degrees, rig.py) of `body`, `abdomen`, `sting`,
-# `fang_l` and `fang_r`, where the body and the abdomen move to (`body_at`, `abdomen_at`), and for each
-# leg, named (n, side), where its claw goes and how its foot lies: as an offset from where the claw
-# stands (`claw`) and a turn of the foot from how it lies (`foot`), or outright (`claw_at`, a point,
-# and `sole`, the way from the ankle to the claw), and the way its knee bends (`knee`), all on the
-# ground's frame. Left out, each is as it stands. `channels()` turns a pose into the rig's channels,
-# placing each leg by IK: its foot laid along its line to the claw, its femur and tibia reaching the
-# ankle, the knee bending its way.
 
 LEG_IDS = [(n, side) for n in LEGS for side, _ in SIDES]
 TURNS = ('body', 'abdomen', 'sting', 'fang_l', 'fang_r')
@@ -461,8 +434,6 @@ def out_of(n, side, r):
     way = V(s * math.sin(a), -math.cos(a), 0)
     return r * way, way
 
-# Her clips ------------------------------------------------------------------------------------------
-
 
 def idle(rig):
     """Crouched low, her legs shifting and testing the ground one by one round her, the forelegs reaching
@@ -484,7 +455,7 @@ def idle(rig):
             u = ((f - i * span) % n) / span
             lift = math.sin(math.pi * u) if u < 1 else 0.0
             s = 1 if side == 'l' else -1
-            if leg_n == 1:  # the forelegs reach out ahead and tap
+            if leg_n == 1:
                 p[('claw', leg_n, side)] = (s * -0.03 * lift, -0.04 * lift, 0.11 * lift)
                 p[('foot', leg_n, side)] = (-25 * lift, 0, 0)
             else:
@@ -500,7 +471,7 @@ def move(rig):
     pushes back; her body low and level, bobbing at each footfall. 0.6 s."""
     n = round(0.6 * FPS)
     first = {(1, 'l'), (3, 'l'), (2, 'r'), (4, 'r')}
-    strides = {1: 0.07, 2: 0.12, 3: 0.12, 4: 0.07}  # the fore and hind legs shorter, to keep in the hex
+    strides = {1: 0.07, 2: 0.12, 3: 0.12, 4: 0.07}
     lift = 0.13
 
     def pose(f):
@@ -515,10 +486,10 @@ def move(rig):
         for leg_n, side in LEG_IDS:
             stride = strides[leg_n]
             v = (u + (0.0 if (leg_n, side) in first else 0.5)) % 1.0
-            if v < 0.5:  # planted, pushed back under her as she goes forward
+            if v < 0.5:
                 dy = -stride + 2 * stride * (v / 0.5)
                 dz = 0.0
-            else:  # lifted and swung ahead
+            else:
                 w = EASES['smooth']((v - 0.5) / 0.5)
                 dy = stride - 2 * stride * w
                 dz = lift * math.sin(math.pi * (v - 0.5) / 0.5) * (1.0 if leg_n in (1, 4) else 0.8)
@@ -572,8 +543,6 @@ def cast(rig):
     h = rig.timing.release
     n = 28
     gather = reared_legs(fangs_open({'body': (-8, 0, 0), 'body_at': (0, 0.02, 0.06), 'abdomen': (8, 0, 0)}, 8), 0.3)
-    # Rearing tips her abdomen back into the ground, so it is lifted against the rear and swung down
-    # under her only once she is up: down as she curls, forward as she lunges.
     rear = fangs_open({'body': (-40, 0, 0), 'body_at': (0, 0.02, 0.2), 'abdomen': (24, 0, 0),
                        'sting': (-20, 0, 0)}, 26, -10)
     curl = fangs_open({'body': (-44, 0, 0), 'body_at': (0, -0.02, 0.22), 'abdomen': (-52, 0, 0),
@@ -584,7 +553,6 @@ def cast(rig):
                        'sting': (-10, 0, 0)}, 14, -4)
     for p, lift in ((rear, 1.0), (curl, 1.05), (thrust, 0.95), (back, 0.7)):
         reared_legs(p, lift)
-    # As she lunges her forelegs spread wide, to let the abdomen through between them.
     thrust.update(legs_set({}, FORE, claw=(0.08, -0.02, 0.6), foot=(-100, 0, 0)))
     keys = [(0, 'smooth', gather), (h - 7, 'smooth', rear), (h - 2, 'smooth', curl), (h, 'in', thrust),
             (h + 4, 'out', thrust), (h + 9, 'smooth', back), (n, 'smooth', {})]
@@ -617,7 +585,7 @@ def death(rig):
     curled = fangs_open({'body': (-4, 4, 0), 'body_at': (0, 0, -0.26), 'abdomen': (5, 3, 0),
                          'sting': (-12, 0, 0)}, -6, 30)
     for leg_n, side in LEG_IDS:
-        hind = leg_n >= 3  # the hind legs curl beside her abdomen, their knees out, not into it
+        hind = leg_n >= 3
         at, way = out_of(leg_n, side, 0.62 if hind else 0.5)
         curled[('claw_at', leg_n, side)] = tuple(at + V(0, 0, 0.05))
         curled[('sole', leg_n, side)] = tuple(-0.5 * way + V(0, 0, -0.85))
@@ -636,7 +604,7 @@ def victory(rig):
         p = fangs_open({'body': (-22 * lift, 0, 0), 'body_at': (0, 0, 0.22 * lift),
                         'abdomen': (10 * lift, 0, 0), 'sting': (8 * lift, 0, 0)}, 26 * lift, -12 * lift)
         p = legs_set(p, FORE, claw=(-0.08, 0.02, 0.72 * lift), foot=(-120 * lift, 0, 0))
-        for side, s in SIDES:  # the raised forelegs' knees bent up, clear of her fore-body
+        for side, s in SIDES:
             p[('knee', 1, side)] = (s * 0.1, 0.05, 1)
         return legs_set(p, both(2), claw=(-0.03, 0, 0.2 * lift), foot=(-30 * lift, 0, 0))
 

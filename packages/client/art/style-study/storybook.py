@@ -24,34 +24,26 @@ import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import finish, material, mesh, primitive, reset, team_material  # noqa: E402
+from common import finish, material, mesh, primitive, reset, team_material
 
-# Six watercolour inks and the team colour, all matte. Steel and mail are two washes of one slate,
-# leather and wood two of one sienna, so the palette stays small and harmonious.
-INK = 0x2B211E  # sepia-black: the outline and the eyes
-STEEL = 0xC6CED2  # pale slate: helmet, axe blade, shield rim
-MAIL = 0x8C99A3  # deeper slate: the mail shirt
-BEARD = 0xAD6230  # copper-rust: the chestnut beard and brows, kept clear of the red team
-SKIN = 0xF0C7A1  # cream
-LEATHER = 0x87583A  # sienna: belt, bracers, boots
-WOOD = 0xB0804F  # light sienna: axe haft, back of the shield
-BRASS = 0xD8A84E  # ochre: helmet band, buckle, shield boss
-CLOTH = 0x5E6B55  # sage: trousers
+INK = 0x2B211E
+STEEL = 0xC6CED2
+MAIL = 0x8C99A3
+BEARD = 0xAD6230
+SKIN = 0xF0C7A1
+LEATHER = 0x87583A
+WOOD = 0xB0804F
+BRASS = 0xD8A84E
+CLOTH = 0x5E6B55
 
-# Ink line weights, as an illustrator draws them: bold round the figure's outside, finer for the
-# lines inside it and for small parts.
 BOLD = 0.02
 LINE = 0.015
 FINE = 0.009
 
-MODEL_BUDGET = 800  # the model itself; the outline nearly doubles it, which finish() checks
+MODEL_BUDGET = 800
 SMOOTH = '--flat' not in sys.argv
 
-# Every part that gets an ink line, with its weight.
 INKED: list[tuple[bpy.types.Object, float]] = []
-
-
-# --- Mesh helpers -----------------------------------------------------------------------------
 
 
 def loft(rings, cap_start=True, cap_end=True, closed=False):
@@ -148,7 +140,6 @@ def solid(name, kind, mat, ink=LINE, smooth=True, crease=50.0, **kwargs):
     """A primitive part with its transform baked in, so its ink line is even in world space."""
     obj = primitive(kind, mat, **kwargs)
     obj.name = name
-    # matrix_basis follows location, rotation and scale at once; matrix_world waits for an update.
     obj.data.transform(obj.matrix_basis)
     obj.matrix_basis = Matrix.Identity(4)
     shade(obj, smooth, crease)
@@ -171,24 +162,16 @@ def place(verts, rotation, offset):
     return [rotation @ Vector(v) + Vector(offset) for v in verts]
 
 
-# --- Parts ------------------------------------------------------------------------------------
-
-
 def helmet(m):
-    # A tall, gently pointed cap, taller than a hemisphere, with a brass band flared out at its brim.
     profile = [(0.172, 0.944), (0.174, 0.986), (0.150, 0.992), (0.146, 1.065), (0.092, 1.148), (0, 1.195)]
     verts, faces = revolve(profile, 8)
-    # The brim's two rings of faces come first, in brass; then the dome, its tip and the cap below.
     face_mats = [1] * 16 + [0] * (len(faces) - 16)
     shape('helmet', verts, faces, [m['steel'], m['brass']], face_mats, ink=BOLD, crease=60)
 
 
 def face(m):
-    # Only a band of face shows between the helmet and the beard.
     verts, faces = loft([ellipse(0.968, 0.132, 0.128, 8, cy=-0.02), ellipse(0.83, 0.142, 0.138, 8, cy=-0.02)], cap_start=False, cap_end=False)
     shape('face', verts, faces, [m['skin']], ink=None)
-    # A big potato nose and bushy brows set in a frown, standing out past the helmet's band so they
-    # show from above; the eyes are dots of ink beneath them.
     solid('nose', 'ico_sphere', m['skin'], ink=FINE, subdivisions=1, radius=1, scale=(0.06, 0.054, 0.054), location=(0, -0.186, 0.866))
     for side in (1, -1):
         pillow(f'brow{side}', m['beard'], (side * 0.07, -0.145, 0.934), (0.062, 0.034, 0.022), (0, -side * 0.3, side * 0.3))
@@ -197,8 +180,6 @@ def face(m):
 
 
 def beard(m):
-    # Cross-sections from the cheeks down to the belt: each wraps round the front, with its back
-    # sunk in the chest, and bulges out so the beard stands clear of the mail as its own layer.
     def section(z_front, z_side, w, y_front, y_side, w_back, y_back):
         pts = [Vector((w_back, y_back, z_side))]
         for a in (90, 50, 15, -15, -50, -90):
@@ -208,7 +189,7 @@ def beard(m):
         return pts
 
     rings = [
-        [Vector((0, -0.06, 0.9))],  # a pole inside the head closes the top
+        [Vector((0, -0.06, 0.9))],
         section(0.84, 0.955, 0.148, -0.178, -0.055, 0.11, 0.0),
         section(0.765, 0.865, 0.21, -0.255, -0.095, 0.13, -0.02),
         section(0.675, 0.715, 0.198, -0.312, -0.19, 0.14, -0.12),
@@ -217,22 +198,18 @@ def beard(m):
     ]
     verts, faces = loft(rings)
     shape('beard', verts, faces, [m['beard']], ink=LINE)
-    # The tucked ends peek out under the belt: two points of beard.
     for side in (1, -1):
         verts, faces = tube([(side * 0.032, -0.287, 0.475), (side * 0.048, -0.302, 0.395)], [0.026, 0], sides=4, phase=math.pi / 4)
         shape(f'tuft{side}', verts, faces, [m['beard']], ink=FINE)
-    # A sweeping moustache whose tips curl out over the beard.
     path = [(0.158, -0.208, 0.812), (0.085, -0.228, 0.812), (0, -0.218, 0.838), (-0.085, -0.228, 0.812), (-0.158, -0.208, 0.812)]
     verts, faces = tube(path, [0, 0.024, 0.03, 0.024, 0], sides=4, phase=math.pi / 4)
     shape('moustache', verts, faces, [m['beard']], ink=FINE)
 
 
 def body(m):
-    # The mail shirt: a barrel chest over a skirt that flares at mid-thigh.
     rings = [ellipse(0.27, 0.30, 0.26, 8), ellipse(0.63, 0.285, 0.238, 8, cy=-0.01), ellipse(0.785, 0.24, 0.19, 8)]
     verts, faces = loft(rings, cap_end=False)
     shape('mail', verts, faces, [m['mail']], ink=BOLD)
-    # The broad belt, bowed forward over the beard so the beard tucks in behind it.
     n, path = 8, []
     for i in range(n):
         a = math.pi / n + 2 * math.pi * i / n
@@ -250,7 +227,6 @@ def legs(m):
     for side in (1, -1):
         verts, faces = tube([(side * 0.105, -0.005, 0.335), (side * 0.135, -0.02, 0.10)], [0.088, 0.072], cap_start=False, cap_end=False)
         shape(f'leg{side}', verts, faces, [m['cloth']], ink=LINE)
-        # A small boot that tapers to a toe turned out and up a little.
         sole = [(0, -0.15, 0.03), (0.055, -0.075, 0), (0.052, 0.035, 0), (0, 0.062, 0), (-0.052, 0.035, 0), (-0.055, -0.075, 0)]
         cuff = [Vector((0.07 * math.sin(a), -0.005 - 0.07 * math.cos(a), 0.13)) for a in (2 * math.pi * i / 6 for i in range(6))]
         verts, faces = loft([[Vector(p) for p in sole], cuff], cap_end=False)
@@ -259,7 +235,6 @@ def legs(m):
 
 
 def arms(m):
-    # Right arm (-X) holds the axe at the hip; left arm (+X) holds the shield out in front.
     for side, elbow, wrist in (
         (-1, (-0.335, -0.04, 0.585), (-0.345, -0.128, 0.47)),
         (1, (0.338, -0.04, 0.59), (0.362, -0.19, 0.555)),
@@ -274,8 +249,6 @@ def arms(m):
 
 
 def cloak(m):
-    # The hood, thrown back, lies round the shoulders as a mantle and bunches up behind the neck; in
-    # front it tucks in under the beard.
     rings = []
     for r, z, lift, dip in ((0.125, 0.872, 0.06, 0.0), (0.218, 0.866, 0.06, 0.0), (0.335, 0.735, 0.0, 0.06)):
         ring = []
@@ -287,8 +260,6 @@ def cloak(m):
         rings.append(ring)
     verts, faces = loft(rings, closed=True)
     shape('mantle', verts, faces, [m['team']], ink=LINE, crease=80)
-    # Like the dwarves' hoods in The Hobbit, the hood ends in a long tail with a tassel: thrown back,
-    # it lies on the cape below the mantle's point.
     def diamond(y, z, half_width, half_depth):
         return [Vector((half_width * math.sin(a), y - half_depth * math.cos(a), z)) for a in (math.pi * i / 2 for i in range(4))]
 
@@ -296,8 +267,6 @@ def cloak(m):
     shape('hood', verts, faces, [m['team']], ink=FINE)
     verts, faces = tube([(0, 0.32, 0.50), (0, 0.326, 0.41)], [0.026, 0], sides=4, phase=math.pi / 4)
     shape('tassel', verts, faces, [m['brass']], ink=FINE)
-    # The cape falls from under the mantle to the knees in soft folds, its hem curving down to the
-    # back and flaring forward at the sides, so a corner of team colour shows from the front too.
     cols = 7
     rows = ((0.235, 0.215, 70, 0.80, 0.0), (0.36, 0.315, 78, 0.48, 0.01), (0.40, 0.37, 96, 0.155, 0.022))
     outer, inner = [], []
@@ -310,8 +279,8 @@ def cloak(m):
             for grid, k in ((outer, 1.0), (inner, 1.0 - 0.03 / ry)):
                 grid.append(Vector(((k * rx + ridge) * math.sin(phi), (k * ry + ridge) * math.cos(phi), zj)))
     verts = outer + inner
-    o = lambda r, c: r * cols + c  # noqa: E731
-    i = lambda r, c: len(outer) + r * cols + c  # noqa: E731
+    o = lambda r, c: r * cols + c
+    i = lambda r, c: len(outer) + r * cols + c
     faces = []
     for r in range(len(rows) - 1):
         for c in range(cols - 1):
@@ -326,12 +295,9 @@ def cloak(m):
 
 
 def shield(m):
-    # A round shield on the left arm, held forward, turned out and tipped up so its face shows from
-    # the front and from above. Steel rim, team face, brass boss, wooden back.
     n = 12
     profile = [(0.235, -0.014), (0.235, 0.01), (0.198, 0.018), (0, 0.03)]
     verts, faces = revolve(profile, n, cap_end=False)
-    # Faces: two steel bands round the rim, the team face, then the wooden back.
     face_mats = [0] * (2 * n) + [1] * n + [2]
     normal = Vector((0.629, -0.749, 0.208)).normalized()
     turn = Vector((0, 0, 1)).rotation_difference(normal).to_matrix()
@@ -342,8 +308,6 @@ def shield(m):
 
 
 def axe(m):
-    # A broad, single-bladed war axe held upright in the right hand, tipped forward a little, its
-    # crescent blade turned outward so its full curve shows from the front and the back.
     fist = Vector((-0.35, -0.152, 0.455))
     d = Vector((-0.07, -0.25, 0.966)).normalized()
     bottom, top = fist - 0.30 * d, fist + 0.46 * d
@@ -352,14 +316,13 @@ def axe(m):
     head = top - 0.07 * d
     u = (Vector((-1, 0, 0)) - Vector((-1, 0, 0)).dot(d) * d).normalized()
     w = u.cross(d)
-    # The blade's outline in (out from the haft, up the haft): a crescent edge between two horns.
     blade = [
         (0.02, 0.045), (0.09, 0.055), (0.16, 0.09), (0.205, 0.19), (0.255, 0.14), (0.283, 0.06), (0.29, -0.03),
         (0.275, -0.12), (0.24, -0.19), (0.185, -0.25), (0.14, -0.12), (0.08, -0.06), (0.02, -0.045),
     ]
     front, back = [], []
     for s, v in blade:
-        half = 0.016 * (1 - 0.72 * s / 0.285)  # thick at the haft, thin at the edge
+        half = 0.016 * (1 - 0.72 * s / 0.285)
         p = head + s * u + v * d
         front.append(p + half * w)
         back.append(p - half * w)
@@ -367,7 +330,6 @@ def axe(m):
     faces = [tuple(range(k)), tuple(reversed(range(k, 2 * k)))]
     faces += [(a, (a + 1) % k, k + (a + 1) % k, k + a) for a in range(k)]
     shape('blade', front + back, faces, [m['steel']], ink=LINE, crease=40)
-    # The socket round the haft, with a short poll behind it.
     corners = [(su, sv, sw) for su in (-0.055, 0.03) for sv in (-0.045, 0.045) for sw in (-0.024, 0.024)]
     verts = [head + su * u + sv * d + sw * w for su, sv, sw in corners]
     faces = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]
@@ -386,7 +348,7 @@ def inked(parts):
         bm.normal_update()
         for v in bm.verts:
             v.co += v.normal * weight * min(v.calc_shell_factor(), 2.0)
-            v.co.z = max(v.co.z, 0.0)  # the line stops at the ground, under the boots
+            v.co.z = max(v.co.z, 0.0)
         bmesh.ops.reverse_faces(bm, faces=bm.faces)
         bm.to_mesh(data)
         bm.free()
@@ -424,7 +386,7 @@ def main():
         'cloth': material('cloth', CLOTH, roughness=1.0),
         'eyes': material('eyes', INK, roughness=1.0),
     }
-    m['team'].node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = 1.0  # matte like the rest
+    m['team'].node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = 1.0
     for build in (helmet, face, beard, body, legs, arms, cloak, shield, axe):
         build(m)
     parts = [o for o in bpy.context.scene.objects if o.type == 'MESH']

@@ -25,27 +25,23 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import BOOK_BUDGET, V, cone, finish, loft, material, part, unbound  # noqa: E402
+from kit import BOOK_BUDGET, V, cone, finish, loft, material, part, unbound
 
-alatar = importlib.import_module('alatar')  # the 1★ model
+alatar = importlib.import_module('alatar')
 M = alatar.M
 
-CLOAK = 0x8A8174  # dusty grey, worn by the road
-FIRE = 0x7CCBEB  # the flame: a clear blue, lighter than any sea-blue livery
+CLOAK = 0x8A8174
+FIRE = 0x7CCBEB
 
-# The left arm raised: the elbow out from his side, the forearm up before his shoulder, the hand palm up.
 RAISED_ELBOW, RAISED_WRIST = V(0.34, -0.03, 0.94), V(0.31, -0.25, 1.1)
 
-# The cloak from the neckline down, open at the front: z at the front and at the back, half-width,
-# half-depth, centre y, how deep its folds stand out, and half the opening (degrees); as Saruman's cape
-# (saruman.py), but down to his knees behind.
 CLOAK_LEVELS = [
-    (1.16, 1.18, 0.122, 0.112, 0.02, 0.0, 30),  # the neckline
-    (1.07, 1.1, 0.262, 0.192, 0.012, 0.0, 44),  # over the shoulders
-    (0.72, 0.6, 0.31, 0.25, 0.03, 0.02, 62),  # behind his hips
-    (0.52, 0.36, 0.33, 0.276, 0.036, 0.03, 70),  # the hem, behind his knees
+    (1.16, 1.18, 0.122, 0.112, 0.02, 0.0, 30),
+    (1.07, 1.1, 0.262, 0.192, 0.012, 0.0, 44),
+    (0.72, 0.6, 0.31, 0.25, 0.03, 0.02, 62),
+    (0.52, 0.36, 0.33, 0.276, 0.036, 0.03, 70),
 ]
-N_CLOAK = 11  # points round, from the left edge of the opening round the back to the right
+N_CLOAK = 11
 
 
 def cloak_ring(front, back, rx, ry, cy, fold, opening):
@@ -76,16 +72,13 @@ def road():
     rings = [cloak_ring(*level) for level in CLOAK_LEVELS]
     verts, faces, _ = loft(rings, closed=False)
     part('cloak', verts, faces, M['cloak'], inside=lambda c: V(0, 0.02, c.z))
-    # The clasp at his throat, on the cloak's left edge, where it is pinned.
     edge = rings[1][0]
     cone('cloak-clasp', edge + V(0, 0.004, -0.02), edge + V(0.0, -0.016, -0.02), 0.028, M['trim'], n=6, back=None)
 
-    # The flame on his open hand, above the palm.
     ahead = RAISED_WRIST - RAISED_ELBOW
     ahead = V(ahead.x, ahead.y, 0).normalized()
     palm = RAISED_WRIST + 0.05 * ahead + V(0, 0, 0.02)
     flame('flame', palm, 0.2, 0.04, V(0.0, 0.08, 0))
-    # The crystal in his staff burning with it: tongues round its top.
     top = alatar.STAFF_GRIP + (alatar.CRYSTAL_AT + 0.02) * alatar.STAFF_UP
     flame('staff-fire', top, 0.15, 0.03, V(-0.05, 0.05, 0))
 

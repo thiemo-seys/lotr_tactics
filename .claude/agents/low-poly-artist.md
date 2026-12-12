@@ -17,6 +17,7 @@ You make the game look like Middle-earth in low-poly 3D (`docs/design.md` sectio
 
 - **Scripts are the source.**
   - Model in Python with `bpy`: one script per model in `packages/client/art/`, with shared parts in a helper module (bodies, heads, cloaks, shields, weapons, the palette).
+  - No comments in the scripts (`pnpm lint` fails any): name the parts, pull them into helpers and write docstrings instead.
   - Don't commit `.blend` files. The scripts are what gets reviewed and rebuilt.
   - Keep `__pycache__` out of git.
 - **Run Blender headless:**

@@ -24,9 +24,9 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import BOOK_BUDGET, V, bone, box, cone, ellipse, finish, loft, material, part, unbound  # noqa: E402
+from kit import BOOK_BUDGET, V, bone, box, cone, ellipse, finish, loft, material, part, unbound
 
-gloin = importlib.import_module('gloin')  # the 1★ model
+gloin = importlib.import_module('gloin')
 M = gloin.M
 
 DIAMOND = 0xEEF2F6
@@ -43,10 +43,8 @@ def bare_head():
     last = 2 * 8
     faces += [(last + i, last + (i + 1) % 8, len(verts) - 1) for i in range(8)]
     part('hair', verts, faces, M['beard'], inside=V(0, 0.025, 0.95))
-    # The hair bound at his nape in a tail, in a ring of trim.
     cone('hair-tail', V(0, 0.15, 0.93), V(0, 0.2, 0.8), 0.04, M['grey'], n=5)
     box('hair-ring', V(0, 0.16, 0.91), [V(0, 0.3, -1), V(1, 0, 0), V(0, 1, 0.3)], (0.018, 0.04, 0.04), M['trim'])
-    # The hood thrown back, bunched behind his neck and down his upper back, as Gimli's.
     a, g, b = V(-0.17, 0.13, 0.86), V(0, 0.19, 0.9), V(0.17, 0.13, 0.86)
     c, e, d = V(-0.22, 0.29, 0.72), V(0, 0.35, 0.76), V(0.22, 0.29, 0.72)
     f = V(0, 0.34, 0.55)
@@ -57,8 +55,6 @@ def bare_head():
 def riches():
     """The chain of silver and diamonds round his neck, over his beard, and the silver belt."""
     with bone('spine'):
-        # The chain hangs in a curve from his shoulders, either side of his beard, to his chest, as
-        # links of trim with a diamond set in every other one, and a great stone at its lowest.
         ends = V(-0.2, -0.17, 0.79), V(0.2, -0.17, 0.79)
         low = V(0, -0.36, 0.6)
         n = 11
@@ -68,7 +64,7 @@ def riches():
             p = V(ends[0].x + (ends[1].x - ends[0].x) * t, ends[0].y + (low.y - ends[0].y) * sag,
                   ends[0].z + (low.z - ends[0].z) * sag)
             if abs(p.x) < 0.11 and p.z > 0.62:
-                continue  # under his beard
+                continue
             mat = M['diamond'] if k % 2 else M['trim']
             box(f'chain-{k}', p, [V(1, 0, 0), V(0, -1, 0), V(0, 0, 1)], (0.022, 0.014, 0.022), mat, 0.7)
         stone = low + V(0, -0.01, -0.04)
@@ -76,7 +72,6 @@ def riches():
         cone('chain-diamond', stone + V(0, -0.012, 0.0), stone + V(0, -0.05, 0.0), 0.036, M['diamond'], n=6,
              back=stone + V(0, 0.0, 0.0))
     with bone('hips'):
-        # The silver belt: plates of trim round his middle, each set with a white stone in front.
         for k in range(8):
             a = math.radians(-90 + 45 * (k - 3.5))
             p = V(0.312 * math.cos(a), -0.022 + 0.277 * math.sin(a), 0.46)

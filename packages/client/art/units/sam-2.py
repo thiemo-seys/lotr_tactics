@@ -34,21 +34,16 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import GEAR_BUDGET, V, bone, ellipse, finish, loft, material, part  # noqa: E402
+from kit import GEAR_BUDGET, V, bone, ellipse, finish, loft, material, part
 
-sam = importlib.import_module('sam')  # the 1★ model, which this one is with its gear
-M = sam.M  # its materials, made as it builds
+sam = importlib.import_module('sam')
+M = sam.M
 
-CLOAK = 0x6B7A64  # the grey-green elven cloak
-LEAF = 0x3F8A4A  # the brooch, a bright green leaf of Lórien, so it reads on the grey-green
-
-
-# The gear for 2 stars: the elven cloak -------------------------------------------------------------
+CLOAK = 0x6B7A64
+LEAF = 0x3F8A4A
 
 
 def cowl():
-    # The cowl round his neck and over his shoulders, eight points round from his left (+X); it
-    # rises behind the neck and dips in front to the brooch. Its back is inside the pack.
     neck_z = [0.61, 0.622, 0.63, 0.622, 0.61, 0.595, 0.582, 0.595]
     neck = ellipse(0, 0.01, 0, 0.094, 0.088, 8, 0, neck_z)
     dome = ellipse(0, 0.008, 0, 0.18, 0.152, 8, 0, [z - 0.036 for z in neck_z])
@@ -58,20 +53,15 @@ def cowl():
     verts, faces, _ = loft([hem, shoulder, dome, neck])
     part('cowl', verts, faces, M['cloak'], inside=V(0, 0.01, 0.45))
 
-    # The brooch at his throat, a long leaf pointing down, its two halves folded along the midrib.
     y = -0.104
     verts = [V(0, y + 0.004, 0.608), V(0.03, y, 0.574), V(0, y + 0.002, 0.516), V(-0.03, y, 0.574),
              V(0, y - 0.012, 0.57)]
     part('brooch', verts, [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)], M['leaf'], inside=V(0, 0, 0.56))
-    # Its stem, a little setting at the top of the leaf.
     y += 0.006
     verts = [V(0, y, 0.62), V(0.016, y, 0.602), V(0, y, 0.59), V(-0.016, y, 0.602)]
     part('brooch-stem', verts, [(0, 1, 2, 3)], M['trim'], outward=V(0, -1, 0))
 
 
-# The cloak from under the cowl to above his knees, over his back under the pack, in three folds,
-# the hem lowest in the middle. Each level: z in the middle and at the edges, half-width,
-# half-depth, centre y, how far short of the sides it stops (degrees) and how deep the folds are.
 CAPE = [
     (0.53, 0.51, 0.205, 0.158, 0.012, -8, 0.0),
     (0.4, 0.41, 0.224, 0.17, 0.012, 4, 0.014),
@@ -105,7 +95,7 @@ def cloak():
 
 
 def main():
-    rig = sam.build(cloak=cloak)  # the 1★ Sam, in the cloak
+    rig = sam.build(cloak=cloak)
     finish('sam-2', budget=GEAR_BUDGET, rig=rig.geared())
 
 

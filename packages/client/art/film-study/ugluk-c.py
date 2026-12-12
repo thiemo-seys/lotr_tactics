@@ -20,43 +20,36 @@ import bpy
 
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [os.path.join(HERE, '..'), HERE]  # the kit, and design a beside this one
-from kit import V, bone, finish, material, part, tube  # noqa: E402
-from mathutils import Vector  # noqa: E402
-from rig import hold  # noqa: E402
+sys.path[:0] = [os.path.join(HERE, '..'), HERE]
+from kit import V, bone, finish, material, part, tube
+from mathutils import Vector
+from rig import hold
 
 A = importlib.import_module('ugluk-a')
 M = A.M
 h = A.h
 
-SCAR = 0xB08A76  # old scars, pale on his dark skin
+SCAR = 0xB08A76
 
-# His skull rounded over the crown, his hair drawn tight over it, with design a's ring under the top
-# that the mane's budget left out.
 A.SKULL = A.SKULL + [(0.365, (0.076, 0.035), (0.058, 0.082), 0.094, (0.042, -0.02), -0.04)]
 A.TOP = (0, 0.03, 0.392)
 _hair_face = A.hair_face
 A.hair_face = lambda band, i: _hair_face(band, i) or band >= 4
-# The cleaver a little shorter than design a's, so its arc keeps to the hex between frames.
 A.SPINE = [(-0.055, 0.08), (-0.06, 0.49)]
 A.BEVEL = [(0.035, 0.08), (0.07, 0.53)]
 A.EDGE = [(0.075, 0.06), (0.125, 0.575)]
 
-# The mane drawn back into one thick tail, narrower than design a's fall.
 A.MANE_FALL = ([V(0, 0.007, 1.33), V(0, 0.12, 1.21), V(0, 0.215, 1.04), V(0, 0.245, 0.88)],
                [(0.075, 0.06), (0.06, 0.05), (0.07, 0.045), (0.065, 0.04)], V(0, 0.24, 0.72))
-CLASP = (0.08, 0.3)  # how far along the tail's second stretch, from the back of his head down, its ring is
+CLASP = (0.08, 0.3)
 
-# His scars, in the head's measure (x across, z up from under the jaw): each from one end to the other.
 SCARS = [
-    ((0.035, 0.245), (0.13, 0.07)),  # down through his left brow and eye to the cheek
-    ((-0.05, 0.05), (-0.14, 0.12)),  # across his right cheek
-    ((-0.03, 0.17), (0.02, 0.3)),  # up his forehead into his hair
+    ((0.035, 0.245), (0.13, 0.07)),
+    ((-0.05, 0.05), (-0.14, 0.12)),
+    ((-0.03, 0.17), (0.02, 0.3)),
 ]
 SCAR_WIDTH = 0.016
 
-# A round shield in place of the tall one: its outline, twelve points round a circle of SHIELD_R from
-# the bottom of its left side up and round, so the face's strips pair them as the tall one's did.
 SHIELD_R = 0.27
 A.SHIELD_W = SHIELD_R
 A.OUTLINE = [(SHIELD_R * math.cos(math.radians(a)), SHIELD_R * math.sin(math.radians(a)))
@@ -108,7 +101,6 @@ def main():
 
     def tied(tied=False):
         mane(tied=True)
-        # The ring that binds the tail at his nape, in trim, on his head with the tail's top.
         points = A.MANE_FALL[0]
         a, b = (points[1].lerp(points[2], t) for t in CLASP)
         with bone('spine', follows=lambda p: 'head' if p.z > A.MANE_SPLIT else None):
@@ -124,7 +116,6 @@ def main():
 
     A.make_materials = materials
     rig = A.build()
-    # His nose, white with the palm in design a, is bare.
     bpy.data.objects['nose'].data.materials[0] = M['skin']
     finish('ugluk', rig=rig)
 

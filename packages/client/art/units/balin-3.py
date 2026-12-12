@@ -35,7 +35,7 @@ import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from kit import (  # noqa: E402
+from kit import (
     BOOK_BUDGET,
     BOOTS,
     CLOTH,
@@ -62,18 +62,17 @@ from kit import (  # noqa: E402
     wind,
 )
 
-# Balin's own colours (sRGB); the rest come from the kit.
-BEARD = 0xE8E4DA  # white with age: his beard, brows, tufts and the fringe round his head
+BEARD = 0xE8E4DA
 SKIN = 0xD9A07E
-COAT = 0x6E2430  # his burgundy coat, cut down to a mantle over his shoulders
-WOOL = 0x8C8F86  # the grey wool of its collar
-MITHRIL = 0xC9CBC8  # the coat: truesilver, a light neutral silver-grey, the bright rows of rings
-MAIL = 0x7F827F  # the rows between, in shadow, so the coat reads as mail
-GOLD = 0xC4A04A  # the crown, muted
-SILVER = 0xE4E3DC  # Durin's anvil and crown on the banner
-GEM = 0xF4F2EC  # the gems of the crown and the belt: white, never blue
+COAT = 0x6E2430
+WOOL = 0x8C8F86
+MITHRIL = 0xC9CBC8
+MAIL = 0x7F827F
+GOLD = 0xC4A04A
+SILVER = 0xE4E3DC
+GEM = 0xF4F2EC
 
-M = {}  # materials by name, made once the scene is reset
+M = {}
 
 
 def make_materials():
@@ -88,8 +87,8 @@ def make_materials():
         leather=material('leather', LEATHER, roughness=0.85),
         boots=material('boots', BOOTS, roughness=0.9),
         cloth=material('cloth', CLOTH, roughness=0.9),
-        gold=material('gold', GOLD, roughness=0.45, metallic=0.15),  # the crown
-        trim=trim_material(),  # fittings, recoloured by star
+        gold=material('gold', GOLD, roughness=0.45, metallic=0.15),
+        trim=trim_material(),
         steel=material('steel', STEEL, roughness=0.5, metallic=0.1),
         wood=material('wood', WOOD, roughness=0.85),
         silver=material('silver', SILVER, roughness=0.6),
@@ -98,9 +97,7 @@ def make_materials():
     )
 
 
-# Pose --------------------------------------------------------------------------------------------
-
-LEAN = 5  # degrees the body above the hips leans forward, into the fight
+LEAN = 5
 PIVOT = V(0, 0, 0.33)
 
 
@@ -110,18 +107,13 @@ def leaned(p):
     return PIVOT + tip @ (Vector(p) - PIVOT)
 
 
-# Legs --------------------------------------------------------------------------------------------
-
-# Feet apart, the banner-side (left) foot forward, toes turned out a little.
 RIGHT_ANKLE, RIGHT_YAW = V(-0.16, 0.055, 0.10), -15
 LEFT_ANKLE, LEFT_YAW = V(0.16, -0.06, 0.10), 12
 
-# The boot from the sole up, in the foot's own frame (toes towards -y): the height of each ring and
-# the right half of it, side, heel and toe, mirrored counter-clockwise by boot(). Gimli's.
 BOOT_RINGS = [
-    (0.0, [(0.086, -0.02), (0.072, 0.08), (0.064, -0.138)]),  # the sole
-    (0.062, [(0.086, -0.01), (0.074, 0.08), (0.062, -0.104)]),  # the instep slopes back from the toe
-    (0.15, [(0.078, 0.0), (0.07, 0.074), (0.062, -0.05)]),  # round the ankle
+    (0.0, [(0.086, -0.02), (0.072, 0.08), (0.064, -0.138)]),
+    (0.062, [(0.086, -0.01), (0.074, 0.08), (0.062, -0.104)]),
+    (0.15, [(0.078, 0.0), (0.07, 0.074), (0.062, -0.05)]),
 ]
 
 
@@ -133,7 +125,6 @@ def boot(name, ankle, yaw):
     rings = [[at + turn @ V(x, y, z) for x, y in ring] for z, ring in outlines]
     verts, faces, _ = loft(rings)
     part(name, verts, faces, M['boots'], inside=at + V(0, 0, 0.07))
-    # A turned-down cuff, which makes the boot read as heavy.
     top = outlines[-1][1]
     cuff = [[at + turn @ V(1.24 * x, 1.24 * y + 0.006, z) for x, y in top] for z in (0.105, 0.178)]
     verts, faces, _ = loft(cuff)
@@ -147,22 +138,18 @@ def legs():
     boot('boot-left', LEFT_ANKLE, LEFT_YAW)
 
 
-# Coat --------------------------------------------------------------------------------------------
-
-# The coat of mithril as a barrel of octagons, from its hem at his calves to the neck: z, half-width,
-# half-depth and centre y. It is mail in rows, light and darker in turn from the hem up.
 TORSO = [
-    (0.17, 0.322, 0.282, 0.01),  # the hem, flared round his calves, dagged below
-    (0.25, 0.298, 0.262, 0.004),  # the knees
+    (0.17, 0.322, 0.282, 0.01),
+    (0.25, 0.298, 0.262, 0.004),
     (0.31, 0.276, 0.238, 0.0),
-    (0.37, 0.258, 0.218, 0.0),  # hips, under the jewelled belt
+    (0.37, 0.258, 0.218, 0.0),
     (0.43, 0.272, 0.238, -0.005),
     (0.505, 0.282, 0.244, -0.005),
-    (0.615, 0.312, 0.242, 0.0),  # barrel chest
-    (0.715, 0.298, 0.202, 0.01),  # shoulders
-    (0.79, 0.145, 0.125, 0.02),  # neck
+    (0.615, 0.312, 0.242, 0.0),
+    (0.715, 0.298, 0.202, 0.01),
+    (0.79, 0.145, 0.125, 0.02),
 ]
-HEM_JAG = 0.032  # every other point of the hem hangs this much lower
+HEM_JAG = 0.032
 
 
 def coat():
@@ -174,23 +161,14 @@ def coat():
     part('coat', verts, faces, [M['mithril'], M['mail']], face_mats, inside=lambda c: V(0, 0, c.z))
 
 
-# The jewelled belt of his 2★ model ---------------------------------------------------------------
-
-# The girdle as three rings from its lower edge up, the middle one standing proud, so its plates
-# catch the light above and fall into shade below. Round his back and sides each ring is the coat's
-# octagon at that height, grown by a factor; in front it rises over the beard: (x, y) of the point
-# beside the beard, over the lock's ridge and its valley, and in the middle, his right half,
-# mirrored. Each: z, the factor, and the front points.
 GIRDLE = [
     (0.325, 1.05, [(-0.19, -0.175), (-0.1, -0.3), (-0.048, -0.31), (0.0, -0.322)]),
     (0.4, 1.1, [(-0.21, -0.195), (-0.135, -0.335), (-0.066, -0.35), (0.0, -0.366)]),
     (0.475, 1.05, [(-0.205, -0.19), (-0.15, -0.33), (-0.076, -0.356), (0.0, -0.372)]),
 ]
-GIRDLE_BACK = [337.5, 22.5, 67.5, 112.5, 157.5, 202.5]  # the octagon's corners it keeps, from his left
-# A gem on the plates round his sides and back (faces 0 to 4, from his left round the back), on
-# those either side of the beard (5 and 12) and on those either side of the clasp (7 and 10).
+GIRDLE_BACK = [337.5, 22.5, 67.5, 112.5, 157.5, 202.5]
 GEM_FACES = [0, 1, 2, 3, 4, 5, 7, 10, 12]
-CLASP = 0.4  # the height of the lozenge clasp, over the middle of the beard
+CLASP = 0.4
 
 
 def coat_at(z):
@@ -213,29 +191,22 @@ def girdle():
     verts, faces, _ = loft(rings)
     part('girdle', verts, faces, M['trim'], inside=lambda c: V(0, -0.05 if c.y < -0.2 else 0.0, c.z))
 
-    # A white gem on each plate round the back and sides, at the crest of the band.
     middle, n = rings[1], len(rings[1])
     for k in GEM_FACES:
         a, b = middle[k], middle[(k + 1) % n]
         at = (a + b) / 2
-        out = V(b.y - a.y, a.x - b.x, 0).normalized()  # square to the plate, outwards
+        out = V(b.y - a.y, a.x - b.x, 0).normalized()
         if out.dot(V(at.x, at.y, 0)) < 0:
             out = -out
         cone(f'gem-{k}', at - 0.004 * out, at + 0.03 * out, 0.028, M['gem'], n=4, back=None)
 
-    # The clasp over the middle of the beard: a lozenge of trim, proud of the band, with a great gem.
     at = V(0, -0.374, CLASP)
     out = V(0, -1, 0)
     cone('clasp', at, at + 0.022 * out, 0.066, M['trim'], n=4, squash=0.9, back=at - 0.008 * out)
     cone('clasp-gem', at + 0.012 * out, at + 0.05 * out, 0.03, M['gem'], n=4, back=None)
 
 
-# Head --------------------------------------------------------------------------------------------
-
-
 def head():
-    # The face: a shallow pyramid of planes round the root of the nose, from under the brow round
-    # the cheekbones to behind the moustache. Gimli's.
     rim = [
         V(-0.112, -0.128, 0.945), V(0.112, -0.128, 0.945), V(0.138, -0.102, 0.884),
         V(0.076, -0.153, 0.849), V(0, -0.163, 0.843), V(-0.076, -0.153, 0.849),
@@ -245,23 +216,17 @@ def head():
     plate = [(rim[i], rim[(i + 1) % 7], root) for i in range(7)]
     part('face', rim + [root], [(i, (i + 1) % 7, 7) for i in range(7)], M['skin'], outward=V(0, -1, 0))
 
-    # Deep-set eyes in the shade of the brows, laid just proud of the plate.
     for s in (-1, 1):
         corners = [(s * 0.03, 0.909), (s * 0.092, 0.913), (s * 0.063, 0.892)]
         verts = [V(x, on_surface(plate, x, z) - 0.006, z) for x, z in corners]
         part(f'eye-{s}', verts, [(0, 1, 2)], M['eyes'], outward=V(0, -1, 0))
 
-    # A big nose: a humped bridge from under the brow to a heavy, low tip.
     top, hump, tip = V(0, -0.15, 0.938), V(0, -0.205, 0.912), V(0, -0.262, 0.87)
     left, right, under = V(-0.052, -0.155, 0.872), V(0.052, -0.155, 0.872), V(0, -0.17, 0.853)
     verts = [top, hump, tip, left, right, under]
     faces = [(0, 3, 1), (0, 1, 4), (1, 3, 2), (1, 2, 4), (3, 5, 2), (5, 4, 2)]
     part('nose', verts, faces, M['skin'], inside=V(0, -0.12, 0.89))
 
-    # Bushy white brows jutting over the eyes: an arch over each, dipping where they meet over the
-    # nose and drooping at the ends with age, kindlier than Gimli's frown. Each section is the top,
-    # the jutting front and the underside, from his right to his left. Their backs lie on his brow,
-    # so they are left open.
     half = [
         [(-0.15, -0.108, 0.952), (-0.152, -0.176, 0.926), (-0.148, -0.116, 0.902)],
         [(-0.075, -0.124, 0.978), (-0.078, -0.206, 0.954), (-0.075, -0.134, 0.921)],
@@ -274,25 +239,16 @@ def head():
     part('brows', verts, faces, M['beard'], inside=V(0, -0.09, 0.94))
 
 
-# His bald head, the fringe and the tufts over his ears ---------------------------------------------
-
-# The skull as rings of eight from the neck to the dome, each given by its left half, mirrored to the
-# right, as head_ring() takes it: the side, the back corner, the back (y, z), the front corner and the
-# front (y, z). Round the face its front is drawn back behind the plate of the face; above the brows
-# it is his forehead, on which the backs of his brows lie. As at 1★.
 SKULL = [
-    ((0.12, 0.03, 0.80), (0.09, 0.12, 0.80), (0.15, 0.80), (0.10, -0.05, 0.80), (-0.07, 0.80)),  # in the collar
-    ((0.158, 0.02, 0.89), (0.125, 0.14, 0.895), (0.18, 0.90), (0.14, -0.09, 0.885), (-0.12, 0.88)),  # ears
+    ((0.12, 0.03, 0.80), (0.09, 0.12, 0.80), (0.15, 0.80), (0.10, -0.05, 0.80), (-0.07, 0.80)),
+    ((0.158, 0.02, 0.89), (0.125, 0.14, 0.895), (0.18, 0.90), (0.14, -0.09, 0.885), (-0.12, 0.88)),
     ((0.16, 0.02, 0.975), (0.128, 0.145, 0.985), (0.185, 0.99), (0.122, -0.118, 0.966), (-0.14, 0.962)),
     ((0.142, 0.025, 1.05), (0.11, 0.13, 1.058), (0.16, 1.06), (0.108, -0.105, 1.04), (-0.126, 1.036)),
     ((0.098, 0.025, 1.098), (0.074, 0.1, 1.104), (0.112, 1.106), (0.072, -0.07, 1.092), (-0.088, 1.09)),
 ]
 SKULL_TOP = V(0, 0.02, 1.124)
-# The white fringe round the back of his head: the faces of the bands from the neck to above his ears
-# that look out to his sides and back (the first four of each band, from his left round the back).
 FRINGE_BANDS = {0, 1}
 FRINGE_FACES = {0, 1, 2, 3}
-# The tufts over his ears: white puffs standing out from the sides of his head, under the crown.
 TUFTS = [((0.198, 0.055, 0.935), (0.075, 0.1, 0.085), 11), ((-0.198, 0.055, 0.935), (0.075, 0.1, 0.085), 12)]
 
 
@@ -316,14 +272,7 @@ def skull():
     return rings
 
 
-# His burgundy coat, cut down to a mantle ------------------------------------------------------------
-
-# Its roll of grey wool round his neck, under the top of his beard, as at 1★: rings from the mantle up,
-# each z, half-width, half-depth and centre y.
 COLLAR = [(0.735, 0.205, 0.175, 0.02), (0.775, 0.228, 0.196, 0.025), (0.835, 0.16, 0.14, 0.03)]
-# The mantle over his shoulders, from its hem up to his neck under the collar: rings of eight round
-# him from his left (+X), each z, half-width, half-depth, with every other point of the hem hanging
-# lower in a fold.
 MANTLE = [(0.6, 0.41, 0.285), (0.69, 0.405, 0.285), (0.745, 0.30, 0.225), (0.775, 0.17, 0.15)]
 MANTLE_Y = 0.025
 MANTLE_FOLD = 0.025
@@ -340,24 +289,19 @@ def mantle():
     part('collar', verts, faces, M['wool'], inside=lambda c: V(0, 0.02, c.z))
 
 
-# The crown of Durin's line, round his bald head above the brow: a tall band of gold, lower in front
-# than behind, its face rounded and standing proud of his head, between the skull's third and fourth
-# rings: (how far up from the one to the other, how proud). From its upper edge rise seven points, one
-# over his brow, each tipped with a white star-gem.
 CROWN_BAND = [(0.05, 0.01), (0.4, 0.024), (0.75, 0.012)]
 POINTS = 7
-POINT_RISE = 0.08  # how high each point stands above the band
-POINT_FLARE = 0.014  # and how far it leans out
-POINT_WIDTH = 0.03  # half its width at the foot
-STAR_GEM = 0.016  # the gem's radius
-CROWN_Y = 0.02  # the middle of his head, seen from above
+POINT_RISE = 0.08
+POINT_FLARE = 0.014
+POINT_WIDTH = 0.03
+STAR_GEM = 0.016
+CROWN_Y = 0.02
 
 
 def at_angle(ring, centre, degrees):
     """The point of a ring of eight round `centre` in the direction `degrees` from +X."""
     d = V(math.cos(math.radians(degrees)), math.sin(math.radians(degrees)), 0)
     for a, b in zip(ring, ring[1:] + ring[:1]):
-        # Where the ray from the centre crosses the edge from a to b, seen from above.
         e, w = b - a, a - centre
         det = d.x * -e.y - d.y * -e.x
         if abs(det) < 1e-9:
@@ -381,8 +325,6 @@ def crown(rings):
     verts, faces, _ = loft(band)
     part('crown', verts, faces, M['gold'], inside=lambda c: V(0, CROWN_Y, c.z))
 
-    # The seven points, the first over his brow, each a low three-sided point: a broad face outwards
-    # and a ridge behind, leaning out a little, with a gem on its tip.
     top, centre = band[-1], V(0, CROWN_Y, 0)
     for k in range(POINTS):
         degrees = -90 + 360 * k / POINTS
@@ -398,14 +340,7 @@ def crown(rings):
              phase=45 + degrees, back=tip - V(0, 0, 0.024))
 
 
-# Beard ---------------------------------------------------------------------------------------------
-
-
 def beard():
-    # Long and white, from the cheeks under the jewelled belt to his knees, in three locks (a W in
-    # section) that part into two forks at the end, several inches longer than at 1★. Each level runs
-    # from his right side across the front to his left: the side, tucked in under his tufts or into
-    # the collar, the lock's ridge, the valley and the middle.
     half = [
         [(-0.146, -0.072, 0.935), (-0.142, -0.118, 0.882), (-0.076, -0.158, 0.853), (0.0, -0.172, 0.845)],
         [(-0.182, -0.085, 0.80), (-0.174, -0.218, 0.772), (-0.082, -0.248, 0.766), (0.0, -0.278, 0.760)],
@@ -422,7 +357,6 @@ def beard():
     verts, faces, _ = loft(rings, closed=False)
     part('beard', verts, faces, M['beard'], inside=lambda c: V(0, -0.05, c.z))
 
-    # A long moustache in two sweeps from under the nose, out and down over the beard.
     for s in (-1, 1):
         root = [V(s * 0.01, -0.178, 0.878), V(s * 0.01, -0.212, 0.86), V(s * 0.01, -0.176, 0.846)]
         mid = [V(s * 0.07, -0.2, 0.856), V(s * 0.07, -0.242, 0.834), V(s * 0.07, -0.2, 0.818)]
@@ -433,9 +367,6 @@ def beard():
         part(f'moustache-{s}', verts, faces, M['beard'], inside=V(s * 0.06, -0.17, 0.84))
 
 
-# Arms ----------------------------------------------------------------------------------------------
-
-
 def arm(side, shoulder, elbow, wrist, fist, fist_up, thumb=False):
     """A sleeve of the mithril coat, its darker cuff at the elbow, a leather bracer and a big fist
     closed round a grip running along `fist_up`."""
@@ -444,26 +375,20 @@ def arm(side, shoulder, elbow, wrist, fist, fist_up, thumb=False):
     tube(f'forearm-{side}', elbow, wrist, forearm, [M['mail'], M['leather']], [0, 1])
     ahead = (wrist - elbow).normalized()
     up = (Vector(fist_up) - Vector(fist_up).dot(ahead) * ahead).normalized()
-    across = ahead.cross(up)  # away from the body for the right hand
+    across = ahead.cross(up)
     box(f'fist-{side}', fist, [ahead, up, across], (0.056, 0.06, 0.062), M['skin'], 0.88)
     if thumb:
-        # Pressed along the inside of the fist and over the haft, so it reads as a grip.
         centre = fist + 0.012 * ahead + 0.03 * up - 0.06 * across
         box(f'thumb-{side}', centre, [ahead, up, across], (0.047, 0.024, 0.02), M['skin'], 0.7)
 
 
-# The walking axe, in his right hand, as at 1★ --------------------------------------------------------
-
 R_SHOULDER, R_ELBOW = V(-0.30, 0.02, 0.64), V(-0.385, 0.0, 0.47)
 R_WRIST, R_FIST = V(-0.392, -0.11, 0.497), V(-0.392, -0.162, 0.505)
-HAFT = V(-0.05, -0.1, 1.0).normalized()  # upright, leaning forward and out a little, its foot on the ground
+HAFT = V(-0.05, -0.1, 1.0).normalized()
 BLADE_OUT = V(-math.cos(math.radians(15)), -math.sin(math.radians(15)), 0)
-BUTT_AT, EYE_AT, TOP_AT = -0.488, 0.56, 0.66  # along the haft from his fist: its foot, the head and its top
-BLADE_SCALE = 0.72  # a small head on a long haft, a traveller's axe
+BUTT_AT, EYE_AT, TOP_AT = -0.488, 0.56, 0.66
+BLADE_SCALE = 0.72
 
-# A bearded axe: the blade's outline from the top of the eye out along its straight top edge, down the
-# cutting edge to the hooked beard and back to the eye: (u, v) with u outwards from the haft and v
-# along it, and its half-thickness (0 on the cutting edge).
 AXE_BLADE = [
     ((0.035, 0.05), 0.02),
     ((0.14, 0.06), 0.013),
@@ -481,13 +406,11 @@ def axe():
     across = out.cross(along)
 
     tube('haft', grip + BUTT_AT * along, grip + TOP_AT * along, [(0, 0.024), (1, 0.022)], M['wood'])
-    # An iron shoe on its foot, and a point on its top.
     end = grip + BUTT_AT * along
     tube('shoe', end - 0.005 * along, end + 0.06 * along, [(0, 0.028), (1, 0.03)], M['trim'], n=4, phase=45)
     top = grip + TOP_AT * along
     cone('spike', top - 0.01 * along, top + 0.07 * along, 0.03, M['trim'], n=4, phase=45)
 
-    # The socket the head is forged round, and a collar under it.
     eye = grip + EYE_AT * along
     collar = [(0, 0.026), (0.5, 0.036), (1, 0.026)]
     tube('collar', eye - 0.11 * along, eye - 0.06 * along, collar, M['trim'])
@@ -495,7 +418,6 @@ def axe():
     verts, faces, _ = loft(rings)
     part('socket', verts, faces, M['steel'], inside=eye)
 
-    # The blade: the flat by the eye on each side, bevelled to the edge.
     def at(u, v, w):
         return eye + BLADE_SCALE * (u * out + v * along) + w * across
 
@@ -520,28 +442,20 @@ def axe():
     arm('right', R_SHOULDER, R_ELBOW, R_WRIST, R_FIST, along, thumb=True)
 
 
-# The standard of Durin's folk, in his left hand ------------------------------------------------------
-
-L_SHOULDER = V(0.30, 0.02, 0.64)  # before the lean
+L_SHOULDER = V(0.30, 0.02, 0.64)
 POLE = V(0.41, -0.115, 0.0)
 L_ELBOW, L_FIST = V(0.405, 0.035, 0.49), V(POLE.x, POLE.y, 0.645)
 POLE_TOP = 1.56
-BAR = 1.47  # the bar the banner hangs from, out from the pole to his left
-# The banner flies out from the pole, sewn to it along its edge: its columns out from the pole (u),
-# its top, middle and bottom rows (z), and the swallowtail's two tails and the notch between them.
+BAR = 1.47
 FLAG_U = [0.012, 0.1, 0.19, 0.27]
 FLAG_ROWS = [BAR, 1.25, 1.03]
-FLAG_TAIL = 0.36  # how far out the tails reach
-FLAG_CURL = 0.035  # how far back the tails curl
-DEVICE_AT = (0.125, 1.25)  # the device's centre (u, z), on the flat of the banner
+FLAG_TAIL = 0.36
+FLAG_CURL = 0.035
+DEVICE_AT = (0.125, 1.25)
 
-# The device: an anvil under a crown, as flat shapes in (u, v), u across from -0.5 to 0.5 and v up
-# from 0 to 1. The anvil's horn is at -u; standard() turns it to point out to the fly.
 DEVICE = [
-    # the anvil: foot, waist, and its face with the horn
     (-0.3, 0.0), (0.3, 0.0), (0.12, 0.17), (-0.12, 0.17), (0.15, 0.38), (-0.15, 0.38),
     (0.34, 0.44), (0.34, 0.6), (-0.3, 0.6), (-0.52, 0.56),
-    # the crown: its band and three points
     (-0.25, 0.68), (0.25, 0.68), (0.25, 0.78), (0.1, 0.8), (-0.1, 0.8), (-0.25, 0.78),
     (0.28, 0.98), (0.0, 0.98), (-0.28, 0.98),
 ]
@@ -553,7 +467,6 @@ DEVICE_FACES = [
 
 def standard():
     tube('pole', POLE, POLE + V(0, 0, POLE_TOP), [(0, 0.021), (1, 0.018)], M['wood'])
-    # A point on the top.
     top = POLE + V(0, 0, POLE_TOP)
     ring = segment(top, top + V(0, 0, 1), [(0, 0.034)], 4, 0)[0]
     verts = ring + [top + V(0, 0, 0.11), top - V(0, 0, 0.03)]
@@ -562,7 +475,6 @@ def standard():
     bar_end = POLE + V(FLAG_TAIL + 0.012, 0.0, BAR + 0.012)
     tube('bar', POLE + V(0, 0, BAR + 0.012), bar_end, [(0, 0.015), (1, 0.013)], M['wood'], n=4, phase=45)
 
-    # The banner, flat from the pole to the swallowtail, whose two tails curl back a little.
     def at(u, z, curl=0.0):
         return V(POLE.x + u, POLE.y + curl, z)
 
@@ -574,7 +486,6 @@ def standard():
     faces += [(n - 1, top_tail, 2 * n - 1), (2 * n - 1, low_tail, 3 * n - 1)]
     part('banner', verts, faces, M['team'], outward=V(0, -1, 0))
 
-    # The device on both faces of it.
     cu, cz = DEVICE_AT
     for name, lift, normal in (('device-front', -0.004, V(0, -1, 0)), ('device-back', 0.004, V(0, 1, 0))):
         verts = [at(cu - 0.2 * u, cz - 0.15 + 0.3 * v, lift) for u, v in DEVICE]

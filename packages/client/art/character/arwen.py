@@ -77,7 +77,6 @@ def ford_victory(rig, hand='r', seconds=2.6):
     k = Keys(lag={'head': 1, 'cape': 2, 'hair': 2, 'mount_head': 1, 'mount_tail': 2})
     k.key(0, **seated(b, m))
     k.key(6, **ready(b), spine=V(6, 0, 0), head=V(4, 0, 0), mount_neck=V(4, 0, 0))
-    # The sword lifted high, the horse stamping and tossing his head.
     k.key(14, 'out', **up(b, -6, 0.95, out=0.12), spine=V(-8, 0, b.yaw(-4)), head=V(-20, 0, b.yaw(-6)),
           cape=V(12, 0, 0), hair=V(10, 0, 0), **hoof(m, 'fore_r', -0.12, 0.4, 85), mount_neck=V(-12, 0, 0),
           mount_head=V(-8, 0, 0), mount_tail=V(10, 0, 0))
@@ -86,7 +85,6 @@ def ford_victory(rig, hand='r', seconds=2.6):
     proud = dict(m.stance(), mount_neck=V(-8, 0, 3), mount_head=V(-6, 0, 0))
     k.key(28, **up(b, -2, 0.98, out=0.12), spine=V(-9, 0, b.yaw(-4)), head=V(-22, 0, b.yaw(-6)), **proud)
     k.key(34, mount_neck=V(-4, 0, -3), mount_head=V(2, 0, 0))
-    # Lowered to her side, her hand on the Evenstar, her head bowed.
     lowered = b.arm(b.hand, b.wrist(b.hand, 0.08, 0.04, -0.1), b.aim((0.3, 0.2, -1), (0, -1, 0)),
                     (0.9, 0.2, -0.3), world=1.0)
     k.key(48, 'out', **lowered, **breast(b), spine=V(6, 0, 0), head=V(14, 0, 0), cape=V(4, 0, 0), hair=V(-4, 0, 0),
@@ -95,5 +93,4 @@ def ford_victory(rig, hand='r', seconds=2.6):
     return Clip(n, mount_grounded(rig, m, k))
 
 
-# Its idle and victory, as its Rig takes them (rig.py, Rig.build()).
 CLIPS = kept({'idle': ford_idle, 'victory': ford_victory})

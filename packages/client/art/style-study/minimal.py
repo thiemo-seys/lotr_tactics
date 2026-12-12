@@ -16,30 +16,24 @@ from mathutils import Matrix, Vector
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import finish, material, mesh, reset, team_material
 
-# Soft, slightly desaturated colours, so the team colour is always the boldest block.
-STONE = 0xA9AEB2  # steel and mail: a light grey, which three.js lights better than metal
-RUST = 0xA2552F  # the beard: auburn, warmer and more orange than the red team
-LEATHER = 0x7D5E46  # boots, belt, gloves and the haft: light enough not to sink into the board
-BRASS = 0xCFAE72  # the buckle
+STONE = 0xA9AEB2
+RUST = 0xA2552F
+LEATHER = 0x7D5E46
+BRASS = 0xCFAE72
 
-# Every round part is an octagon with a flat face to the front (-Y), so the parts line up.
 SIDES = 8
 FLAT = math.pi / SIDES
 
-# Heights that several parts share.
-HEM = 0.15  # the bottom of the mail shirt; the boots show below it
-WAIST = 0.42  # the middle of the belt, where the beard is tucked in
-SHOULDER = 0.62  # where the hood's hem lies on the body
-CHIN = 0.85  # where the helmet sits on the beard and the hood
-HEAD = (0.0, -0.03)  # the head sits a little forward, a Dwarf leaning into the fight
+HEM = 0.15
+WAIST = 0.42
+SHOULDER = 0.62
+CHIN = 0.85
+HEAD = (0.0, -0.03)
 
 
 def body_radius(z):
     """The body is a barrel that widens from the hem to broad shoulders."""
     return 0.29 + (z - HEM) * (0.37 - 0.29) / (SHOULDER - HEM)
-
-
-# Geometry helpers ---------------------------------------------------------------------------------
 
 
 def transform(verts, matrix):
@@ -131,28 +125,22 @@ def frame(origin, up, out):
     return m
 
 
-# Parts --------------------------------------------------------------------------------------------
-
-
 def boots(leather):
-    # Feet apart and the shield foot a half step forward: a braced guard.
     for name, x, y in (('boot.right', -0.13, 0.03), ('boot.left', 0.13, -0.04)):
         w, toe, heel, h = 0.17, -0.17, 0.09, HEM + 0.02
         base = [(-w / 2, toe, 0), (w / 2, toe, 0), (w / 2, heel, 0), (-w / 2, heel, 0)]
         top = [(-w / 2, toe + 0.1, h), (w / 2, toe + 0.1, h), (w / 2, heel, h), (-w / 2, heel, h)]
-        verts, faces, _ = loft([base, top], cap_start=False)  # nobody sees the soles
+        verts, faces, _ = loft([base, top], cap_start=False)
         solid(name, transform(verts, Matrix.Translation((x, y, 0))), faces, [leather])
 
 
 def body(steel):
-    # The hood and the cape cover its top and back; what shows is mail.
     lathe('body', [(body_radius(HEM), HEM), (body_radius(SHOULDER + 0.02), SHOULDER + 0.02)], steel,
           cap_start=False, cap_end=False)
 
 
 def belt(leather, brass):
     low, high = WAIST - 0.045, WAIST + 0.045
-    # No caps: from above, the inside of the band looks the same as a lid would.
     lathe('belt', [(body_radius(low) + 0.018, low), (body_radius(high) + 0.018, high)], leather,
           cap_start=False, cap_end=False)
     front = (body_radius(WAIST) + 0.018) * math.cos(FLAT)
@@ -161,9 +149,6 @@ def belt(leather, brass):
 
 
 def beard(rust):
-    # One wedge that grows from under the helmet rim, juts out over the chest and narrows to a blunt
-    # point tucked under the belt. It stays in front of the hood, which shows on both sides of it. A
-    # ridge down the middle splits its front into two planes that catch the light differently.
     def section(z, half_width, front, ridge, back):
         w = half_width
         return [(-w, back, z), (-w, front, z), (0, ridge, z), (w, front, z), (w, back, z)]
@@ -172,39 +157,29 @@ def beard(rust):
         section(WAIST, 0.045, -0.29, -0.31, -0.2),
         section(0.66, 0.19, -0.42, -0.48, -0.2),
         section(CHIN + 0.01, 0.15, -0.185, -0.235, 0.0),
-    ], cap_start=False, cap_end=False)  # its ends are inside the belt and the helmet
+    ], cap_start=False, cap_end=False)
     solid('beard', verts, faces, [rust])
 
 
 def hood(team):
-    # The hood thrown back lies on the shoulders as a mantle, which rings the helmet seen from
-    # above. At the back its hem hangs in a wide V, the point of the hood: a chevron on the back
-    # that answers the beard's on the front. The hem has a point in the middle of each side of the
-    # octagon, so the V can reach its tip at the centre of the back.
     hem_z = SHOULDER - 0.01
-    tip_z, tip_reach = 0.42, 0.37  # the V's point, and how far out to the sides it starts
+    tip_z, tip_reach = 0.42, 0.37
 
     def hem_point(angle, on_face):
         r = body_radius(hem_z) + 0.05
         x, y = math.cos(angle), math.sin(angle)
         z = hem_z
-        if y > 0:  # the back half
-            along = min(1.0, abs(x) * r / tip_reach)  # 0 at the point, 1 where the V starts
+        if y > 0:
+            along = min(1.0, abs(x) * r / tip_reach)
             z = tip_z + (hem_z - tip_z) * along
-            # Follow the barrel in, staying outside the cape, and stand the point out from the back:
-            # its faces fold, so the game's light picks out the V even without shadows.
             r = body_radius(z) + 0.05 + 0.06 * (1 - along)
         r *= math.cos(FLAT) if on_face else 1.0
         return (r * x, r * y, z)
 
     corners = [FLAT + k * math.tau / SIDES for k in range(SIDES)]
     hem = [p for a in corners for p in (hem_point(a, False), hem_point(a + FLAT, True))]
-    # Broad and square: a Dwarf's shoulders, not a sloping vase. Flatter at the front, where the
-    # beard lies over them.
     shoulder = [(x, y * (0.88 if y < 0 else 1.0), z) for x, y, z in ring(0.385, 0.735)]
     neck = ring(0.2, CHIN)
-    # Each side of the octagon: three triangles from the hem's two corners and middle up to the
-    # shoulder, then a quad from the shoulder up to the neck.
     s, n = len(hem), len(hem) + SIDES
     faces = []
     for k in range(SIDES):
@@ -216,16 +191,11 @@ def hood(team):
 
 
 def cape(team):
-    # The back half of the body, one layer out, from under the hood to the knees, flaring a little
-    # as it falls. It follows the barrel instead of hanging free, so from behind he stays one clean
-    # shape, with his boots showing below. A single sheet: the material is double-sided, and
-    # nothing ever sees its inside.
     knee, top = 0.17, SHOULDER + 0.01
     angles = [0.0] + [FLAT + k * math.tau / SIDES for k in range(4)] + [math.pi]
 
     def edge(z):
         r = body_radius(z) + 0.025 + 0.04 * (top - z) / (top - knee)
-        # Its ends lie on the flat sides (0 and 180 degrees), not out at a corner.
         reach = [r * math.cos(FLAT) if a in (0.0, math.pi) else r for a in angles]
         return [(d * math.cos(a), d * math.sin(a), z) for d, a in zip(reach, angles)]
 
@@ -235,7 +205,6 @@ def cape(team):
 
 
 def helmet(steel):
-    # The lid stays: without it you would see down past the dome to the beard.
     lathe('helmet.rim', [(0.235, CHIN), (0.235, CHIN + 0.07)], steel, centre=HEAD, cap_start=False)
     r = 0.212
     base = CHIN + 0.065
@@ -244,22 +213,16 @@ def helmet(steel):
 
 
 def shield(team, steel):
-    # On the left arm, which it hides: held forward and tipped up to the camera. It turns out only a
-    # little, since units face each other along hex directions, often 30 degrees off the camera.
     radius, centre = 0.26, (0.43, -0.12, 0.44)
     profile = [(radius, 0.0), (radius, 0.045), (radius - 0.045, 0.05), (0.075, 0.07), (0, 0.125)]
-    gap_mats = [1, 1, 0, 1]  # edge, rim and boss in steel; the face between rim and boss in team
+    gap_mats = [1, 1, 0, 1]
     turn_out = Matrix.Rotation(math.radians(20), 4, 'Z')
-    tip_up = Matrix.Rotation(math.radians(78), 4, 'X')  # 90 degrees would face straight ahead
+    tip_up = Matrix.Rotation(math.radians(78), 4, 'X')
     matrix = Matrix.Translation(centre) @ turn_out @ tip_up
     lathe('shield', profile, [team, steel], gap_mats, matrix=matrix)
 
 
 def axe(leather, steel):
-    # Raised a little in the right fist (-X), the head beside the helmet. No arm: the fist says
-    # enough. The head is a half disc set a little out from the haft and tapering into it, so it
-    # reads as an axe from any side and never as a flag on a pole. It faces front and back, where
-    # the game's camera sees it whole.
     hand = Vector((-0.39, -0.17, 0.47))
     up = Vector((-0.1, -0.15, 1.0)).normalized()
     beam('haft', hand - 0.22 * up, hand + 0.64 * up, 0.03, leather)

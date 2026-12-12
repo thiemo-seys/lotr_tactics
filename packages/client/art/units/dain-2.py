@@ -33,49 +33,37 @@ from mathutils import Matrix
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import GEAR_BUDGET, V, bone, cone, finish, part  # noqa: E402
+from kit import GEAR_BUDGET, V, bone, cone, finish, part
 
-dain = importlib.import_module('dain')  # the 1★ model, which this one is with his gear
-M = dain.M  # its materials, made as it builds
-block = dain.block  # a tapered bar, as the hammer's head is made of
+dain = importlib.import_module('dain')
+M = dain.M
+block = dain.block
 
 
-# The gear for 2 stars: a short broad sword at his side ---------------------------------------------
-
-# The scabbard hangs behind his left hip from a frog on the belt, slung back and in across the back of
-# his skirt of mail, its broad cross-guard across his side, so the hilt rises at his left side
-# behind his elbow. Main's model, built before the rig, hung it low at his left side, its hilt forward
-# under his left elbow and its chape 2.5 cm off the ground. Rigged, it rides his hips, and there his
-# left arm went through its hilt: in his blows and his run, as the hand slides on the haft, and all
-# through his daze and his fall, as the arm hangs at his side; and its chape went up to 10 cm into the
-# ground as his hips sank, which in his fall would have held his hips up off his knees
-# (clips.grounded()), changing the 1★'s clip. Behind the hip it clears his arms, his legs and his skirt
-# in every frame of the 1★'s clips, and the ground by 3 cm, and its guard just touches the rim of his
-# shield as he runs; it is 6 cm shorter, which suits a short sword.
 SWORD_THROAT = V(0.265, 0.2, 0.375)
-SWORD_DOWN = V(-0.492, 0.413, -0.766).normalized()  # from the throat to the chape: 40 degrees from upright
-SWORD_TWIST = 120  # degrees the frog lets it turn, its flats to the side and back and its guard across
-SCABBARD = 0.27  # to the chape's point
-SCABBARD_HALF = [(0.056, 0.02), (0.046, 0.017)]  # (broad, thick) at the throat and above the chape
-CHAPE = 0.07  # how long the chape is
-GRIP = 0.072  # and the grip, from the guard to the pommel
+SWORD_DOWN = V(-0.492, 0.413, -0.766).normalized()
+SWORD_TWIST = 120
+SCABBARD = 0.27
+SCABBARD_HALF = [(0.056, 0.02), (0.046, 0.017)]
+CHAPE = 0.07
+GRIP = 0.072
 
 
 def sword():
-    with bone('hips'):  # hung from the belt, it moves with his hips, as his skirt of mail does
+    with bone('hips'):
         sword_parts()
 
 
 def sword_parts():
     down = SWORD_DOWN
-    broad = V(1, 0, 0).cross(down).normalized()  # hung square, the edges would face forward and back
+    broad = V(1, 0, 0).cross(down).normalized()
     broad = Matrix.Rotation(math.radians(SWORD_TWIST), 3, down) @ broad
-    thick = down.cross(broad)  # the flats
+    thick = down.cross(broad)
     throat, chape = SWORD_THROAT, SWORD_THROAT + (SCABBARD - CHAPE) * down
     block('scabbard', throat, chape, broad, thick, *SCABBARD_HALF, M['leather'])
     block('chape', chape - 0.012 * down, chape + 0.4 * CHAPE * down, broad, thick,
           (SCABBARD_HALF[1][0] + 0.006, SCABBARD_HALF[1][1] + 0.005), (0.03, 0.016), M['trim'])
-    foot = chape + 0.4 * CHAPE * down  # the chape narrows to a point, square to the scabbard
+    foot = chape + 0.4 * CHAPE * down
     corners = [foot + sb * 0.03 * broad + st * 0.016 * thick for sb, st in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
     part('chape-point', corners + [chape + CHAPE * down], [(i, (i + 1) % 4, 4) for i in range(4)], M['trim'],
          inside=foot)
@@ -83,7 +71,6 @@ def sword_parts():
           (SCABBARD_HALF[0][0] + 0.007, SCABBARD_HALF[0][1] + 0.006),
           (SCABBARD_HALF[0][0] + 0.006, SCABBARD_HALF[0][1] + 0.006), M['trim'])
 
-    # The hilt: a broad cross-guard, a leather grip and a heavy pommel.
     up = -down
     guard = throat + 0.026 * up
     block('guard', guard - 0.015 * up, guard + 0.015 * up, broad, thick, (0.118, 0.026), (0.11, 0.024), M['trim'])
@@ -95,7 +82,7 @@ def sword_parts():
 
 
 def main():
-    rig = dain.build(sword=sword)  # the 1★ Dáin, with the sword at his side
+    rig = dain.build(sword=sword)
     finish('dain-2', budget=GEAR_BUDGET, rig=rig.geared())
 
 

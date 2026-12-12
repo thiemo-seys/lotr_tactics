@@ -23,17 +23,17 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import BOOK_BUDGET, V, box, finish, material, unbound  # noqa: E402
+from kit import BOOK_BUDGET, V, box, finish, material, unbound
 
-shagrat = importlib.import_module('shagrat')  # the 1★ model
-gear = importlib.import_module('shagrat-2')  # his 2★ model, for the helm
+shagrat = importlib.import_module('shagrat')
+gear = importlib.import_module('shagrat-2')
 M = shagrat.M
 
-ELVEN_GREY = 0x6F7568  # the elven-cloak, grey with a green cast
-MITHRIL = 0xE3E8EE  # the mithril coat, bright silver-white
+ELVEN_GREY = 0x6F7568
+MITHRIL = 0xE3E8EE
 
-ROLL = V(0.0, 0.3, 0.62)  # the middle of the bundle, at the small of his back below his cape
-ROLL_HALF = (0.19, 0.08, 0.085)  # half its length, across his back, and its thickness and height
+ROLL = V(0.0, 0.3, 0.62)
+ROLL_HALF = (0.19, 0.08, 0.085)
 
 
 def bundle():

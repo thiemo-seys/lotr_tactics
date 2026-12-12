@@ -36,8 +36,8 @@ def rally_idle(rig, hand='r', seconds=2.4):
 
     def pose(f):
         ch = restless(rig, m, f, n, PIAFFE, ((0.4, 0.18),), sidle=0.5, arch=0.6)
-        sweep = math.sin(math.tau * f / n)  # +1 out to his right, -1 across to his left
-        call = max(0.0, math.cos(math.tau * 2 * f / n - 0.6)) ** 3  # at each end of the sweep
+        sweep = math.sin(math.tau * f / n)
+        call = max(0.0, math.cos(math.tau * 2 * f / n - 0.6)) ** 3
         beat = 0.5 - 0.5 * math.cos(math.tau * 4 * f / n)
         ch['hips_at'] = V(0, 0, 0.01 * beat)
         ch['hips'] = V(-1, 0, b.yaw(6 * sweep))
@@ -71,11 +71,9 @@ def forth_victory(rig, hand='r', seconds=2.5):
         aim, face = arc(theta, b.yaw(yaw))
         return b.arm(hand, b.near(*at), b.rig.aim(hand, aim, face), elbow)
 
-    # Gathered, the blade drawn back high.
     k.key(6, **planted, **m.body(-4, 0, 0, at=V(0, 0.03, -0.03 * h), about=hind), mount_neck=V(-6, 0, 0),
           mount_head=V(4, 0, 0), spine=V(-4, 0, b.yaw(10)), head=V(-4, 0, 0), cape=V(2, 0, 0),
           **blade(-45, (0.3, 0.15, 0.7), 10), **rein(b, 0.0, 0.02, 0.04))
-    # The surge: forefeet reaching, body thrown forward, the blade pointed at the foe.
     reach = together(*(hoof(m, leg, -0.3 + 0.08 * i, 0.3, 30) for i, leg in enumerate(m.fore)),
                      *(m.planted(leg) for leg in m.hind))
     k.key(13, 'out', **reach, **m.body(-3, 0, 0, at=V(0, -0.015, 0.03 * h)), mount_neck=V(-2, 0, 0),
@@ -85,18 +83,16 @@ def forth_victory(rig, hand='r', seconds=2.5):
                       *(m.planted(leg) for leg in m.hind))
     k.key(18, 'in', **landed, **m.body(2, 0, 0, at=V(0, -0.005, -0.03 * h)), mount_neck=V(-3, 0, 0),
           mount_head=V(-2, 0, 0), spine=V(22, 0, b.yaw(-4)), **blade(88, (0.28, -0.38, 0.38), -6))
-    # Pulled up into a half-rear, the sword whirled round over his head.
     half = together(*(hoof(m, leg, -0.08 + 0.06 * i, 0.42 + 0.06 * i, 90) for i, leg in enumerate(m.fore)),
                     *(m.planted(leg) for leg in m.hind))
     k.key(25, 'out', **half, **m.body(-15, 0, 0, at=V(0, 0.02, 0.0), about=hind), mount_neck=V(-14, 0, 0),
           mount_head=V(4, 0, 0), mount_tail=V(8, 0, 0), hips=V(2, 0, 0), spine=V(12, 0, 0), head=V(-14, 0, 0),
           cape=V(14, 0, 0), **rein(b, 0.0, -0.02, 0.12))
-    for i, phi in enumerate(range(180, 541, 60)):  # from his right, round behind and over his head
+    for i, phi in enumerate(range(180, 541, 60)):
         aim, face = sweep_dir(phi, 34)
         k.key(22 + 3 * i, 'linear' if i else 'smooth',
               **b.arm(hand, b.near(0.22, 0.0, 0.95), b.rig.aim(hand, aim, face), (0.7, 0.4, -0.4)))
     k.key(36, **m.body(-12, 0, 0, at=V(0, 0.02, 0.0), about=hind), spine=V(10, 0, 0))
-    # Down with a stamp, then the sword raised to the sky with his cry.
     k.key(43, 'in', **planted, **m.body(3, 0, 0, at=V(0, 0, -0.04 * h)), mount_neck=V(8, 0, 0), mount_head=V(2, 0, 0),
           mount_tail=V(4, 0, 0), spine=V(8, 0, 0), head=V(-4, 0, 0), cape=V(2, 0, 0), **up(b, 20, 0.7, out=0.15))
     proud = dict(m.stance(), mount_neck=V(-10, 0, 0), mount_head=V(10, 0, 0), mount_tail=V(6, 0, 0))
@@ -106,5 +102,4 @@ def forth_victory(rig, hand='r', seconds=2.5):
     return Clip(n, mount_grounded(rig, m, k))
 
 
-# Its idle and victory, as its Rig takes them (rig.py, Rig.build()).
 CLIPS = kept({'idle': rally_idle, 'victory': forth_victory})

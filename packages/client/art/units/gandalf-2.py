@@ -31,38 +31,31 @@ from mathutils import Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import GEAR_BUDGET, V, box, finish, loft, material, nearest_on_polyline, part, tube  # noqa: E402
+from kit import GEAR_BUDGET, V, box, finish, loft, material, nearest_on_polyline, part, tube
 
-gandalf = importlib.import_module('gandalf')  # the 1★ model, which this one is with his gear
-M = gandalf.M  # his materials, made as he builds
+gandalf = importlib.import_module('gandalf')
+M = gandalf.M
 
-BLADE = 0xD6D7D3  # Glamdring: bright steel, "cold and white", never blue
+BLADE = 0xD6D7D3
 
 
-# The gear for 2 stars: Glamdring drawn, in his left fist ---------------------------------------------
-
-# The fist that rests on the hilt at his hip on the 1★ (gandalf.glamdring()) holds it drawn, the blade
-# rising up and out to his left, as main's rose from the raised fist, past his shoulder to beside the
-# hat's brim.
 FIST = gandalf.HILT + 0.075 * gandalf.HILT_DIR
-SWORD_UP = V(0.22, -0.14, 1.0).normalized()  # from the hilt to the point
-GUARD = 0.062  # how far the cross-guard is above the middle of the fist
-GRIP_LENGTH = 0.13  # from the cross-guard to the pommel
+SWORD_UP = V(0.22, -0.14, 1.0).normalized()
+GUARD = 0.062
+GRIP_LENGTH = 0.13
 BLADE_LENGTH = 0.58
-BLADE_WIDTH, BLADE_THICK = 0.034, 0.009  # half-sizes at the cross-guard
-POINT = 0.84  # how far along the blade it starts to narrow to its point
+BLADE_WIDTH, BLADE_THICK = 0.034, 0.009
+POINT = 0.84
 
 
 def drawn():
     """Glamdring drawn, made inside the 1★'s `with bone('hand_l'):`, so it goes with his fist."""
     M['blade'] = material('blade', BLADE, roughness=0.3, metallic=0.1)
-    # The blade's flats face forward and back, so both cameras see its breadth.
     width = SWORD_UP.cross(V(0, 1, 0)).normalized()
     thick = SWORD_UP.cross(width)
     guard = Vector(FIST) + GUARD * SWORD_UP
     box('crossguard', guard, [SWORD_UP, width, thick], (0.014, 0.08, 0.02), M['trim'], 0.8)
 
-    # The blade: a flat diamond in section, straight to where it narrows to its point.
     rings = []
     for t, k in ((0.0, 1.0), (POINT, 0.82)):
         c = guard + t * BLADE_LENGTH * SWORD_UP
@@ -74,7 +67,6 @@ def drawn():
     faces += [(4 + i, 4 + (i + 1) % 4, tip) for i in range(4)]
     part('blade', verts, faces, M['blade'], inside=nearest_on_polyline([guard, verts[tip]]))
 
-    # The grip through his fist, and the pommel below it.
     pommel = guard - GRIP_LENGTH * SWORD_UP
     tube('grip', pommel, guard, [(0, 0.016), (1, 0.016)], M['leather'], n=4, phase=45)
     verts = [pommel + 0.026 * d for d in (width, thick, -width, -thick)]
@@ -84,7 +76,7 @@ def drawn():
 
 
 def main():
-    rig = gandalf.build(sword=drawn)  # the 1★ Gandalf, with Glamdring drawn in his left fist
+    rig = gandalf.build(sword=drawn)
     finish('gandalf-2', budget=GEAR_BUDGET, rig=rig.geared())
 
 

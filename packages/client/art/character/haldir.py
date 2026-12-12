@@ -54,13 +54,11 @@ def salute_victory(rig, seconds=2.6):
     k.key(0, **b.still())
     k.key(7, hips_at=V(0, 0, -0.06 * leg), spine=V(6, 0, 0), head=V(2, 0, 0), cape=V(-2, 0, 0),
           **w.swung(-22, 0.0, 0.04), **arrow_way(w, b, (0.2, -0.6, -0.7), b.wrist(draw, 0.12, -0.12, -0.3)))
-    # Held out level before him, his head bowed over it.
     before = level(b, w, b.near(-0.35, -0.75, -0.15), 15.0, (0.7, 0.2, -0.7))
     k.key(18, 'out', hips_at=V(0, 0, -0.04 * leg), spine=V(14, 0, 0), head=V(22, 0, 0), cape=V(-6, 0, 0),
           **before, **side)
     k.key(30, hips_at=V(0, 0, -0.05 * leg), spine=V(16, 0, 0), head=V(26, 0, 0), cape=V(-4, 0, 0),
           **level(b, w, b.near(-0.35, -0.72, -0.2), 15.0, (0.7, 0.2, -0.7)))
-    # Swept up over his head, held level.
     k.key(36, hips_at=V(0, 0, -0.1 * leg), spine=V(10, 0, 0), head=V(6, 0, 0), cape=V(-2, 0, 0),
           **level(b, w, b.near(-0.3, -0.5, 0.2), 30.0, (0.8, 0.2, -0.5)))
     overhead = level(b, w, b.near(-0.35, -0.1, 0.98), 10.0, (0.9, 0.2, -0.3))
@@ -72,5 +70,4 @@ def salute_victory(rig, seconds=2.6):
     return Clip(n, k)
 
 
-# Its idle and victory, as its Rig takes them (rig.py, Rig.build()).
 CLIPS = {'idle': at_draw(volley_idle), 'victory': won(salute_victory)}

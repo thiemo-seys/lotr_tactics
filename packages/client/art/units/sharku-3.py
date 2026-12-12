@@ -46,7 +46,7 @@ import bpy
 from mathutils import Matrix, Vector, geometry
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from kit import (  # noqa: E402
+from kit import (
     BOOTS,
     CLOTH,
     EYES,
@@ -72,23 +72,22 @@ from kit import (  # noqa: E402
     wind,
 )
 
-# Sharku's own colours (sRGB); the rest come from the kit.
-SKIN = 0x8E8B7F  # dead grey, as the films' Mordor orcs, darker than his white hair
-HAIR = 0xE0DCCF  # long, stringy and white
-CREASE = 0x6C685D  # the creases of an old, wrinkled face
-MANTLE = 0x7A7464  # the shaggy fur over his shoulders
-JERKIN = 0x5A4630  # old leather
-IRON = 0x5D6166  # crude, blackened iron
-BONE = 0xD5CAA8  # his tusks and the warg's fangs
-FUR = 0x5A5246  # the warg's coat, dark and grizzled
-DARK_FUR = 0x2A2A28  # its hackles, the line of its back and the tip of its tail
-PALE_FUR = 0x8A7A64  # its throat, jaw and belly, and the bare, mangy patches of its hide
-WARG_SCAR = 0x8E6458  # old scars across its muzzle
-GLARE = 0xC4AA62  # its pale amber eyes
-SHIELD = 0x26231F  # his shield and the standard, black
-WHITE = 0xE4E1D8  # the White Hand on them, and the S-rune on his helm: white, never red
+SKIN = 0x8E8B7F
+HAIR = 0xE0DCCF
+CREASE = 0x6C685D
+MANTLE = 0x7A7464
+JERKIN = 0x5A4630
+IRON = 0x5D6166
+BONE = 0xD5CAA8
+FUR = 0x5A5246
+DARK_FUR = 0x2A2A28
+PALE_FUR = 0x8A7A64
+WARG_SCAR = 0x8E6458
+GLARE = 0xC4AA62
+SHIELD = 0x26231F
+WHITE = 0xE4E1D8
 
-M = {}  # materials by name, made once the scene is reset
+M = {}
 
 
 def make_materials():
@@ -110,15 +109,12 @@ def make_materials():
         pale_fur=material('pale-fur', PALE_FUR, roughness=0.95),
         glare=material('warg-eyes', GLARE, roughness=0.5),
         warg_scar=material('warg-scar', WARG_SCAR, roughness=0.8),
-        trim=trim_material(),  # fittings, recoloured by star
+        trim=trim_material(),
         shield=material('shield', SHIELD, roughness=0.8),
         banner=material('banner', SHIELD, roughness=0.9),
         white=material('white', WHITE, roughness=0.5),
         wood=material('wood', WOOD, roughness=0.85),
     )
-
-
-# Helpers -----------------------------------------------------------------------------------------
 
 
 def new_objects(before):
@@ -173,12 +169,6 @@ def shaggy_tube(name, points, radii, mats, band_mats=None, n=6, phase=0.0, side=
     return part(name, verts, faces, mats, face_mats)
 
 
-# The warg ----------------------------------------------------------------------------------------
-#
-# Long and deep-chested, humped at the withers and sloping to the haunches, nose to tail inside the
-# hex. It faces -Y, so its left is +X. Its measures below are as it is built; warg() then draws it
-# broader by BIG_X and taller by BIG_Z, but no longer, so it stays in the hex (big()).
-
 BIG_X, BIG_Z = 1.06, 1.12
 
 
@@ -205,19 +195,16 @@ def ring8(y, top, bottom, half, k_top=1.0, k_bottom=1.0, grow=0.0):
     return ring
 
 
-# The body in rings across it, from the breast to the rump: y, the top (the line of the back), the
-# bottom (the chest and belly), the half-width, and how wide the top and bottom facets are.
 BODY = [
-    (-0.5, 0.62, 0.34, 0.14, 0.7, 0.6),  # the breast
-    (-0.37, 0.735, 0.25, 0.235, 0.6, 0.5),  # the shoulders: the withers humped high, the chest deep
-    (-0.18, 0.695, 0.265, 0.24, 0.85, 0.6),  # the ribs
-    (0.03, 0.625, 0.34, 0.18, 1.0, 0.8),  # the waist, tucked up, where he sits
-    (0.2, 0.6, 0.37, 0.16, 1.0, 0.8),  # the loins, sloping down
-    (0.35, 0.585, 0.36, 0.165, 0.85, 0.7),  # the haunches, lower and narrower
-    (0.46, 0.54, 0.39, 0.105, 0.7, 0.7),  # the rump
+    (-0.5, 0.62, 0.34, 0.14, 0.7, 0.6),
+    (-0.37, 0.735, 0.25, 0.235, 0.6, 0.5),
+    (-0.18, 0.695, 0.265, 0.24, 0.85, 0.6),
+    (0.03, 0.625, 0.34, 0.18, 1.0, 0.8),
+    (0.2, 0.6, 0.37, 0.16, 1.0, 0.8),
+    (0.35, 0.585, 0.36, 0.165, 0.85, 0.7),
+    (0.46, 0.54, 0.39, 0.105, 0.7, 0.7),
 ]
 BREAST, RUMP = V(0, -0.545, 0.48), V(0, 0.505, 0.46)
-# Bare, mangy patches of hide on its body: (band, facet) of the faces, on its flanks and quarters.
 MANGE = {(1, 7), (1, 4), (4, 6), (4, 3), (5, 7), (0, 6), (5, 2)}
 
 
@@ -233,7 +220,6 @@ def body_row(y):
 def warg_body():
     rings = [ring8(*row) for row in BODY]
     verts, faces, _ = loft(rings)
-    # Dark grey-brown, darker along the spine and pale underneath, with bare patches.
     face_mats = [2 if f % 8 == 1 else 1 if f % 8 == 5 or (f // 8, f % 8) in MANGE else 0 for f in range(len(faces))]
 
     def inside(c):
@@ -242,8 +228,6 @@ def warg_body():
         return V(0, y, (row[1] + row[2]) / 2)
 
     faces = wind(verts, faces, inside=inside)
-    # Faces nobody sees are left out: the top of its back under the saddle-cloth and its rider (bands 2
-    # and 3, from its ribs to its loins, the facets the cloth lies over), and the flat of its belly.
     hidden = {f for f in range(len(faces)) if (f // 8 in (2, 3) and f % 8 in (7, 0, 1, 2, 3)) or f % 8 == 5}
     faces = [face for f, face in enumerate(faces) if f not in hidden]
     face_mats = [m for f, m in enumerate(face_mats) if f not in hidden]
@@ -256,8 +240,6 @@ def warg_body():
     return part('warg-body', verts, faces, [M['fur'], M['pale_fur'], M['dark_fur']], face_mats)
 
 
-# The neck: the crest (y, z), the throat (y, z) and the half-width, from inside the body to the
-# back of the skull. It is thick and short, and carries the head low and forward.
 NECK = [
     ((-0.30, 0.72), (-0.46, 0.3), 0.18),
     ((-0.48, 0.78), (-0.6, 0.43), 0.165),
@@ -282,25 +264,22 @@ def neck_centre(k):
 def warg_neck():
     rings = [neck_ring(*row) for row in NECK]
     verts, faces, _ = loft(rings)
-    face_mats = [1 if f % 6 in (2, 3) or f == 7 else 0 for f in range(len(faces))]  # a pale throat, a bare patch
+    face_mats = [1 if f % 6 in (2, 3) or f == 7 else 0 for f in range(len(faces))]
     inside = nearest_on_polyline([neck_centre(k) for k in range(len(NECK))])
     return part('warg-neck', verts, faces, [M['fur'], M['pale_fur']], face_mats, inside=inside)
 
 
-# The head, heavy and long, held low with the muzzle thrust out: from the back of the skull to the
-# nose. Each section: t along it, how high the ridge stands above the line and how far below it the
-# jaw-line is, and the half-width at the brow and at the jaw-line.
 SKULL_BACK, NOSE = V(0, -0.56, 0.79), V(0, -0.88, 0.62)
 ALONG = NOSE - SKULL_BACK
 FORE = ALONG.normalized()
 SIDE = V(1, 0, 0)
-UP = FORE.cross(SIDE)  # out of the top of the head, square to it
+UP = FORE.cross(SIDE)
 HEAD = [
     (0.0, 0.1, 0.115, 0.12, 0.115),
-    (0.22, 0.12, 0.1, 0.155, 0.165),  # the cheekbones, the widest
-    (0.45, 0.096, 0.068, 0.115, 0.12),  # the stop, where the eyes are
-    (0.75, 0.08, 0.052, 0.09, 0.1),  # the muzzle, heavy and broad, as a hyena's
-    (1.0, 0.068, 0.036, 0.078, 0.082),  # the nose, blunt
+    (0.22, 0.12, 0.1, 0.155, 0.165),
+    (0.45, 0.096, 0.068, 0.115, 0.12),
+    (0.75, 0.08, 0.052, 0.09, 0.1),
+    (1.0, 0.068, 0.036, 0.078, 0.082),
 ]
 
 
@@ -340,12 +319,10 @@ def on_brow(t, s, f):
     return p + 0.005 * (UP + s * SIDE).normalized()
 
 
-HINGE = hp(0.17, -0.085, 0)  # where the lower jaw hinges
-GAPE = 38  # degrees the jaws are open
+HINGE = hp(0.17, -0.085, 0)
+GAPE = 38
 OPEN = Matrix.Translation(HINGE) @ Matrix.Rotation(math.radians(GAPE), 4, 'X') @ Matrix.Translation(-HINGE)
 
-# The lower jaw: t along the head, the top (the floor of the mouth) and the bottom below the line,
-# and the half-width, before it opens.
 JAW = [
     (0.14, -0.065, -0.175, 0.128),
     (0.55, -0.058, -0.138, 0.102),
@@ -356,11 +333,10 @@ JAW = [
 def warg_head():
     rings = [head_ring(*row) for row in HEAD]
     verts, faces, bands = loft(rings)
-    # The roof of the open mouth is dark from the cheekbones forward, and the muzzle pale.
     face_mats = [1 if b > 0 and f % 6 in (2, 3) else 2 if b > 1 and f % 6 in (1, 4) else 0
                  for f, b in enumerate(bands)]
     faces = wind(verts, faces, inside=nearest_on_polyline([SKULL_BACK, NOSE]))
-    tip = NOSE + 0.03 * FORE - 0.006 * UP  # the black nose
+    tip = NOSE + 0.03 * FORE - 0.006 * UP
     verts.append(tip)
     last = (len(rings) - 1) * 6
     faces += wind(verts, [(last + i, last + (i + 1) % 6, len(verts) - 1) for i in range(6)],
@@ -368,7 +344,6 @@ def warg_head():
     face_mats += [1] * 6
     part('warg-head', verts, faces, [M['fur'], M['eyes'], M['pale_fur']], face_mats)
 
-    # The lower jaw hangs open from the hinge: pale underneath, the floor of the mouth dark.
     rings = [[hp(t, top, half), hp(t, bottom, 0.65 * half), hp(t, bottom, -0.65 * half), hp(t, top, -half)]
              for t, top, bottom, half in JAW]
     verts, faces, _ = loft(rings)
@@ -381,7 +356,6 @@ def warg_head():
     jaw = part('warg-jaw', verts, faces, [M['pale_fur'], M['eyes']], face_mats)
     jaw.data.transform(OPEN)
 
-    # Fangs: two long ones down from the upper jaw and two up from the lower, on the jaw.
     upper, lower = [], []
     for s in (-1, 1):
         base = lip(0.82, s) - 0.016 * s * SIDE + 0.016 * UP
@@ -395,7 +369,6 @@ def warg_head():
     tufts('warg-fangs', upper, M['bone'])
     tufts('warg-jaw-fangs', lower, M['bone'])
 
-    # Short, rounded ears, pinned back.
     spikes = []
     for s in (-1, 1):
         root = hp(0.14, 0.09, s * 0.095)
@@ -404,7 +377,6 @@ def warg_head():
         spikes.append((base, root - 0.08 * FORE + 0.075 * UP + s * 0.07 * SIDE))
     tufts('warg-ears', spikes, M['dark_fur'])
 
-    # Shaggy cheeks: tufts from behind the jaw, swept back, which widen the head.
     spikes = []
     for s in (-1, 1):
         for t, up, lift in ((0.05, -0.02, 0.0), (0.18, -0.05, -0.04)):
@@ -413,9 +385,6 @@ def warg_head():
             spikes.append((base, c - 0.12 * FORE + s * 0.07 * SIDE + lift * UP))
     tufts('warg-cheeks', spikes, M['fur'])
 
-    # Old scars across its muzzle: raw lines over the bridge of its nose and down its left side, each
-    # a line of points (t along the head, round from the ridge: 0 the ridge, 1 the brow, 2 the
-    # jaw-line, negative to its right).
     def on_muzzle(t, round_):
         _, above, below, brow, cheek = head_row(t)
         corners = [hp(t, above, 0), hp(t, 0.5 * above, brow), hp(t, -0.45 * below, cheek)]
@@ -438,7 +407,6 @@ def warg_head():
         faces = [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(len(points) - 1)]
         part(f'warg-scar-{k}', verts, faces, M['warg_scar'], inside=nearest_on_polyline([SKULL_BACK, NOSE]))
 
-    # Pale, slanted eyes under the brow, laid on the upper facets of the face.
     for s in (-1, 1):
         verts = [on_brow(0.48, s, 0.55), on_brow(0.36, s, 0.92), on_brow(0.42, s, 0.95)]
         part(f'warg-eye-{s}', verts, [(0, 1, 2)], M['glare'], outward=UP + s * SIDE)
@@ -449,8 +417,6 @@ def hackles():
     crest = [hp(0.04, 0.105, 0), V(0, *NECK[2][0]), V(0, *NECK[1][0]), V(0, -0.31, 0.73),
              V(0, -0.2, 0.7)]
     spikes = []
-    # Each tuft: how far along the crest (by its points) and how tall: bristling, ragged, but lower
-    # under his chin, which he thrusts out over the warg's neck, so they stay clear of it.
     for f, h in ((0.1, 0.1), (0.6, 0.15), (1.4, 0.08), (2.2, 0.11), (3.0, 0.1)):
         i = min(int(f), len(crest) - 2)
         c = crest[i].lerp(crest[i + 1], f - i)
@@ -490,7 +456,6 @@ def collar():
 
     back, front = ring(0.25, 1.15), ring(0.8, 1.18)
     verts, faces, _ = loft([back, front])
-    # Two broad ends hang from the knot under the throat down its chest, and a dag from each side.
     knot = (verts[3] + verts[9]) / 2
     for side, length in ((1, 0.2), (-1, 0.15)):
         top = [knot + V(side * 0.005, 0.0, 0.0), knot + V(side * 0.06, 0.02, 0.0)]
@@ -507,9 +472,6 @@ def collar():
     return back[1].lerp(front[1], 0.5)
 
 
-# The head turns to the warg's left, away from his blade, so that it shows its open jaws in profile
-# from in front and past his shoulder from behind. The neck bends between TURN_FROM and TURN_TO (y);
-# in front of that the head turns whole.
 TURN = 34
 TURN_FROM, TURN_TO = -0.3, -0.58
 
@@ -523,13 +485,10 @@ def turned(p, turn=TURN):
     return V(x * math.cos(a) - y * math.sin(a), TURN_FROM + x * math.sin(a) + y * math.cos(a), p.z)
 
 
-# Legs, from inside the body to the paw: the shoulder or hip, the elbow or stifle, the wrist or
-# hock and the pastern; the forelegs braced, the hind legs gathered under it to spring.
 FORELEG = [V(0, -0.34, 0.47), V(0.01, -0.3, 0.28), V(0.012, -0.33, 0.11), V(0.02, -0.37, 0.04)]
 HINDLEG = [V(0, 0.33, 0.5), V(0.025, 0.2, 0.3), V(0.015, 0.43, 0.14), V(0.02, 0.40, 0.04)]
 FORE_RADII = [(0.11, 0.125), (0.072, 0.08), (0.052, 0.056), (0.05, 0.052)]
 HIND_RADII = [(0.11, 0.135), (0.07, 0.082), (0.047, 0.056), (0.046, 0.048)]
-# Each leg: its joints and radii, how far out (x) and how far forward it is set.
 LEGS = [
     ('fore-right', FORELEG, FORE_RADII, -0.135, 0.0),
     ('fore-left', FORELEG, FORE_RADII, 0.135, -0.07),
@@ -544,18 +503,16 @@ def warg_legs():
     for name, joints, radii, x, ahead in LEGS:
         s = 1 if x > 0 else -1
         points = [V(x + s * j.x, j.y + ahead, j.z) for j in joints]
-        mange = [1, 0, 0] if name in ('hind-left', 'fore-right') else [0, 0, 0]  # a bare patch high on two legs
+        mange = [1, 0, 0] if name in ('hind-left', 'fore-right') else [0, 0, 0]
         shaggy_tube(f'warg-{name}', points, radii, [M['fur'], M['pale_fur']], mange, n=5, phase=90, side=SIDE)
         spikes = []
         if name.startswith('hind'):
-            # Shaggy breeches down the back of the thigh.
             hip, stifle = points[0], points[1]
             for f, length in ((0.3, 0.13), (0.7, 0.11)):
                 c = hip.lerp(stifle, f) + V(s * 0.03, 0.07, 0)
                 base = [c + V(s * 0.03, -0.03, 0.04), c + V(-s * 0.02, -0.03, 0.04), c + V(0, -0.02, -0.05)]
                 spikes.append((base, c + V(s * 0.04, length, -0.05)))
         else:
-            # Feathering down the back of the foreleg.
             c = points[1] + V(s * 0.01, 0.04, 0.02)
             base = [c + V(s * 0.03, -0.03, 0.05), c + V(-s * 0.025, -0.03, 0.05), c + V(0, -0.02, -0.04)]
             spikes.append((base, c + V(s * 0.02, 0.08, -0.1)))
@@ -565,7 +522,7 @@ def warg_legs():
         box(f'warg-paw-{name}', V(paw.x, paw.y - 0.035, 0.032), axes, (0.075, 0.056, 0.032), M['fur'], 0.7)
 
 
-TAIL = [V(0, 0.42, 0.53), V(0, 0.54, 0.57), V(0.015, 0.645, 0.53), V(0.03, 0.725, 0.45)]  # shorter, as a hyena's
+TAIL = [V(0, 0.42, 0.53), V(0, 0.54, 0.57), V(0.015, 0.645, 0.53), V(0.03, 0.725, 0.45)]
 TAIL_RADII = [0.055, 0.09, 0.1, 0.08]
 TAIL_TIP = V(0.04, 0.775, 0.34)
 
@@ -575,7 +532,7 @@ def belly_fringe():
     spikes, mats = [], []
     for y, drop, back in ((-0.42, 0.1, 0.05), (-0.28, 0.11, 0.07), (-0.12, 0.09, 0.07), (0.05, 0.07, 0.06)):
         ring = ring8(*body_row(y))
-        for i in (5, 6):  # the bottom facet and the one beside it, either side of the keel
+        for i in (5, 6):
             a, b = ring[i], ring[(i + 1) % 8]
             mid = (a + b) / 2
             base = [a + V(0, -0.03, 0), b + V(0, -0.03, 0), mid + V(0, 0.04, 0.01)]
@@ -586,14 +543,11 @@ def belly_fringe():
 
 
 def warg_tail():
-    # Bushy, streaming out behind and down, dark at the tip.
     shaggy_tube('warg-tail', TAIL, TAIL_RADII, [M['fur'], M['dark_fur']], [0, 0, 1], n=6, rough=0.15,
                 end=TAIL_TIP)
 
 
-# The saddle-cloth, in the team colour --------------------------------------------------------------
-
-CLOTH_GAP = 0.016  # how far the cloth stands off the fur
+CLOTH_GAP = 0.016
 
 
 def saddle_cloth():
@@ -606,7 +560,6 @@ def saddle_cloth():
         left, right = across[0], across[-1]
         rows.append([left - V(0, 0, drop)] + across + [right - V(0, 0, drop)])
     verts, faces, _ = loft(rows, closed=False)
-    # Dags hang from the hem between each pair of rows on each side, and from the back edge.
     width = len(rows[0])
     for r in range(len(rows) - 1):
         for i in (0, width - 1):
@@ -625,9 +578,9 @@ def saddle_cloth():
 class Warg:
     """Where the rider of a warg() goes, in the model's frame, as mounts.Horse is for a horse."""
 
-    seat: Vector  # the top of the cloth in the middle of its back at SEAT_Y, where he sits
-    knot: Vector  # where his rein is tied to the rag round its throat
-    turn: float  # degrees its head is turned to its left
+    seat: Vector
+    knot: Vector
+    turn: float
 
 
 def warg():
@@ -648,29 +601,22 @@ def warg():
     warg_tail()
     saddle_cloth()
     war_harness()
-    for obj in new_objects(start):  # drawn broader and taller
+    for obj in new_objects(start):
         for v in obj.data.vertices:
             v.co = big(v.co)
     top = ring8(*body_row(SEAT_Y), grow=CLOTH_GAP)
     return Warg(seat=big((top[1] + top[2]) / 2), knot=big(turned(knot)), turn=TURN)
 
 
-# The rider -----------------------------------------------------------------------------------------
-#
-# Built upright astride the warg and then bent by hunched(): he leans forward about his hips, and
-# above the small of his back his spine curls further, so his shoulders round over the warg's neck
-# and his head comes out of the front of them. His measures below sit him on a back about 0.63 off
-# the ground; main() then lifts him RIDE onto the warg's, which big() makes BIG_Z times as high.
-
 RIDE = 0.072
 
-SEAT_Y = 0.03  # where he sits, behind the withers
-PIVOT = V(0, 0.05, 0.68)  # his hips
-LEAN = 26  # degrees the body above the hips leans forward
-MID = V(0, 0.06, 0.84)  # the small of his back
-CURL = 20  # further degrees his shoulders curl forward over it
-CURL_SPAN = 0.2  # the height over which the curl comes in
-ROLL = -12  # degrees he leans out to his right, his blade side, clear of the warg's head
+SEAT_Y = 0.03
+PIVOT = V(0, 0.05, 0.68)
+LEAN = 26
+MID = V(0, 0.06, 0.84)
+CURL = 20
+CURL_SPAN = 0.2
+ROLL = -12
 
 
 def hunched(p):
@@ -689,22 +635,18 @@ def hunch(objects):
             v.co = hunched(v.co)
 
 
-# A barrel of octagons, built upright: z, half-width, half-depth and centre y. He sits on the cloth,
-# whose top is at about 0.63 under him.
-# It is in two pieces, which bend at the belt: the breeches and the belt on his hips, and the jerkin
-# on his spine, from a ring inside the belt (WAIST) up to his neck.
 TORSO = [
-    (0.63, 0.14, 0.115, 0.05),  # in the saddle, round the hips
-    (0.71, 0.15, 0.12, 0.05),  # belt, lower edge
-    (0.77, 0.155, 0.125, 0.05),  # belt, upper edge
+    (0.63, 0.14, 0.115, 0.05),
+    (0.71, 0.15, 0.12, 0.05),
+    (0.77, 0.155, 0.125, 0.05),
 ]
 CHEST = [
-    (0.735, 0.14, 0.11, 0.05),  # inside the belt
-    (0.90, 0.2, 0.145, 0.05),  # chest
-    (1.02, 0.21, 0.14, 0.07),  # shoulders
-    (1.10, 0.11, 0.10, 0.04),  # neck
+    (0.735, 0.14, 0.11, 0.05),
+    (0.90, 0.2, 0.145, 0.05),
+    (1.02, 0.21, 0.14, 0.07),
+    (1.10, 0.11, 0.10, 0.04),
 ]
-TORSO_BANDS = [0, 1]  # breeches, belt
+TORSO_BANDS = [0, 1]
 PELVIS_Y = 0.05
 
 
@@ -720,7 +662,7 @@ def torso():
     rings = [ellipse(0, cy, z, rx, ry, 8, 22.5) for z, rx, ry, cy in CHEST]
     verts, faces, bands = loft(rings)
     faces = wind(verts, faces, inside=inside)
-    top = tuple(range(len(verts) - 8, len(verts)))  # the top of the neck
+    top = tuple(range(len(verts) - 8, len(verts)))
     faces += wind(verts, [top], outward=V(0, 0, 1))
     part('jerkin', verts, faces, mats, [2] * len(bands) + [3])
 
@@ -744,9 +686,6 @@ def mantle():
 
 
 def rags():
-    # A ragged cloak round his neck and over his shoulders, as Gorbag's cowl: eight points from his
-    # left (+X), the collar rising behind his neck and dipping in front; rags hang from the hem,
-    # longest down his back, where they stream out behind him.
     collar_z = [1.12, 1.16, 1.18, 1.16, 1.12, 1.07, 1.05, 1.07]
     collar = ellipse(0, 0.04, 0, 0.135, 0.125, 8, 0, collar_z)
     dome = ellipse(0, 0.06, 0, 0.225, 0.175, 8, 0, [z - 0.06 for z in collar_z])
@@ -765,18 +704,13 @@ def rags():
     part('cloak', verts, faces, M['team'], inside=lambda c: V(0, 0.06, min(c.z, 1.0) - 0.1))
 
 
-# Head: Gorbag's, old and bare-headed, with long white hair ------------------------------------------
+HEAD_SCALE = 1.1
 
-HEAD_SCALE = 1.1  # the head is drawn big, as Gimli's is, so it reads at game size
-
-# The skull in rings from under the jaw to the temples: the height of each above the head's origin,
-# then the left half of it as (x, y): the side, the back corner, the back, the front corner and the
-# front. As Gorbag's.
 SKULL = [
-    (0.0, (0.132, -0.03), (0.08, 0.055), 0.07, (0.116, -0.158), -0.2),  # under the jaw, jutting
-    (0.075, (0.15, -0.005), (0.105, 0.09), 0.115, (0.128, -0.15), -0.182),  # the mouth
-    (0.165, (0.142, 0.005), (0.11, 0.105), 0.135, (0.118, -0.115), -0.152),  # cheekbones and eyes
-    (0.245, (0.118, 0.015), (0.092, 0.105), 0.13, (0.088, -0.08), -0.1),  # brow and temples
+    (0.0, (0.132, -0.03), (0.08, 0.055), 0.07, (0.116, -0.158), -0.2),
+    (0.075, (0.15, -0.005), (0.105, 0.09), 0.115, (0.128, -0.15), -0.182),
+    (0.165, (0.142, 0.005), (0.11, 0.105), 0.135, (0.118, -0.115), -0.152),
+    (0.245, (0.118, 0.015), (0.092, 0.105), 0.13, (0.088, -0.08), -0.1),
 ]
 
 
@@ -791,14 +725,6 @@ def head():
     helm(lambda x, y, z: origin + HEAD_SCALE * V(x, y, z))
 
 
-# Long, stringy locks of white hair, hanging from the sides and back of his head: where each grows
-# from (a direction from inside the skull), how far down it hangs, how far out and back, which way its
-# width faces (degrees round from square to the skull), and how much of that length it runs (`keep`).
-# His head is thrust out over the warg's neck, so a lock hanging its full length from the back of it
-# would run on down inside his cloak and jerkin, and those at the front on his left through his rein
-# fist and forearm (and the shield his 2★ straps to it) and into the warg's ruff and hackles: each
-# ends where it would go into them, its shape along the way as it would hang, so the head can move
-# without them showing through.
 LOCKS = [
     ((1.0, -0.2, 0.3), 0.46, 0.04, -0.03, 35, 0.5),
     ((1.0, 0.15, 0.4), 0.52, 0.07, 0.02, 55, 0.45),
@@ -844,12 +770,11 @@ def face():
                 (-front_corner[0], front_corner[1]), (0, front), front_corner]
         rings.append([h(x, y, z) for x, y in ring])
     verts, faces, bands = loft(rings)
-    # Pale skin, with thin white hair round the back of his head below a bald crown.
     face_mats = [1 if b > 0 and i % 8 < 4 else 0 for i, b in enumerate(bands)]
-    faces.append(tuple(range(8)))  # under the jaw
+    faces.append(tuple(range(8)))
     face_mats.append(0)
     apex, last = len(verts), 3 * 8
-    verts.append(h(0, 0.03, 0.33))  # the crown: bald in front, thin white hair behind
+    verts.append(h(0, 0.03, 0.33))
     faces += [(last + i, last + (i + 1) % 8, apex) for i in range(8)]
     face_mats += [1 if i < 4 else 0 for i in range(8)]
     part('skull', verts, faces, [M['skin'], M['hair']], face_mats, inside=h(0, -0.03, 0.14))
@@ -861,7 +786,6 @@ def face():
         hits = [geometry.intersect_ray_tri(a, b, c, d, centre, True) for a, b, c in skull]
         return min((p for p in hits if p is not None), key=lambda p: (p - centre).length), d
 
-    # The locks: each a strip from its root on the skull, hanging down and tapering to a point.
     verts, faces = [], []
     for direction, drop, out, back, facing, keep in LOCKS:
         root, d = on_skull(direction)
@@ -896,8 +820,6 @@ def face():
         p = h(x, 0, z)
         return V(p.x, on_surface(tris, p.x, p.z) - lift, p.z)
 
-    # The creases of an old face, down from his nose to the corners of his mouth: each a line of points
-    # (x, z) on the face, and how wide it is.
     def crease(name, points, width):
         verts = []
         for x, z in points:
@@ -907,16 +829,13 @@ def face():
         faces = [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(len(points) - 1)]
         part(name, verts, faces, M['crease'], outward=V(0, -1, 0))
 
-    # (The creases across his brow, which his 1★ has, are under the helm's band here, and left out.)
     for s in (-1, 1):
         crease(f'crease-cheek-{s}', [(s * 0.05, 0.11), (s * 0.085, 0.07), (s * 0.104, 0.035)], 0.009)
 
-    # Slanted eyes under the brow.
     for s in (-1, 1):
         corners = [on(face, x, z, 0.006) for x, z in ((s * 0.03, 0.127), (s * 0.1, 0.152), (s * 0.07, 0.116))]
         part(f'eye-{s}', corners, [(0, 1, 2)], M['eyes'], outward=V(0, -1, 0))
 
-    # A heavy shelf of brow, dipping in the middle in a scowl, bushy with white hair.
     sections = [
         [h(-0.118, -0.05, 0.2), h(-0.118, -0.125, 0.183), h(-0.118, -0.07, 0.158)],
         [h(0, -0.13, 0.195), h(0, -0.2, 0.165), h(0, -0.155, 0.14)],
@@ -926,18 +845,14 @@ def face():
     faces += [(0, 1, 2), (6, 7, 8)]
     part('brow', verts, faces, M['hair'], inside=h(0, -0.09, 0.17))
 
-    # A flat, broad nose.
     verts = [h(0, -0.156, 0.138), h(0, -0.218, 0.095), h(0.046, -0.165, 0.086), h(-0.046, -0.165, 0.086),
              h(0, -0.178, 0.076)]
     part('nose', verts, [(0, 2, 1), (0, 1, 3), (2, 4, 1), (4, 3, 1)], M['skin'], inside=h(0, -0.14, 0.1))
 
-    # A wide mouth, open in a snarl.
     outline = [(0.096, 0.045), (0.04, 0.068), (-0.04, 0.068), (-0.096, 0.045), (-0.04, 0.03), (0.04, 0.03)]
     verts = [on(jaw, x, z, 0.005) for x, z in outline]
     part('mouth', verts, [(0, 1, 5), (1, 2, 4, 5), (2, 3, 4)], M['eyes'], outward=V(0, -1, 0))
 
-    # Missing teeth: one tusk left, from the lower jaw on his left, up past the lip, and on his right a
-    # broken stub; the gap between them shows the dark of his mouth.
     for s, rise in ((1, 0.16), (-1, 0.075)):
         x = s * 0.085
         base = on(jaw, x, 0.03, 0.0)
@@ -946,22 +861,15 @@ def face():
                  h(x + s * 0.035 * rise / 0.16, y - 0.05 * rise / 0.16, rise)]
         part(f'tusk-{s}', verts, [(0, 1, 3), (1, 2, 3), (2, 0, 3)], M['bone'], inside=h(x, y + 0.01, 0.05))
 
-    # Big pointed ears out through his hair, swept back by the wind of his riding.
     for s in (-1, 1):
         verts = [h(s * 0.128, -0.035, 0.11), h(s * 0.122, 0.07, 0.13), h(s * 0.115, 0.02, 0.2),
                  h(s * 0.32, 0.17, 0.26)]
         part(f'ear-{s}', verts, [(0, 2, 3), (2, 1, 3), (1, 0, 3)], M['skin'], inside=h(s * 0.1, 0.02, 0.15))
 
 
-# A heavy iron helm, as the Uruk-hai of Isengard wore, over his bald crown: broad and tall, on a metal
-# band, with the S-rune of white metal on the flat front of its brow. His white locks hang from under
-# it, and it has no guard over his nape, where they hang into his collar. Its rings from the band up:
-# z and radius, in the head's measure.
 HELM = [(0.162, 0.178), (0.232, 0.178), (0.238, 0.166), (0.34, 0.132), (0.4, 0.078)]
 HELM_TOP = (0, 0.03, 0.47)
-HELM_Y = 0.015  # its middle, behind the middle of the head
-# The S-rune, three strokes down the front of the helm: (x, z) in the head's measure, and the half-width
-# of a stroke. Seen from in front it starts at the top right, as an S does.
+HELM_Y = 0.015
 RUNE = [(0.034, 0.326), (-0.03, 0.3), (0.03, 0.274), (-0.034, 0.248)]
 RUNE_HALF = 0.0095
 
@@ -976,7 +884,6 @@ def helm(h):
     face_mats += [0] * 8
     part('helm', verts, faces, [M['iron'], M['trim']], face_mats, inside=h(0, HELM_Y, 0.25))
 
-    # The S-rune, laid just proud of the flat front of the helm above the band.
     lo, hi = rings[2], rings[3]
     plate = [(lo[5], lo[6], hi[6]), (lo[5], hi[6], hi[5])]
 
@@ -987,16 +894,14 @@ def helm(h):
     verts, faces = [], []
     for (x0, z0), (x1, z1) in pairwise(RUNE):
         k = RUNE_HALF / math.hypot(x1 - x0, z1 - z0)
-        nx, nz = -(z1 - z0) * k, (x1 - x0) * k  # half the stroke's width, square to it
+        nx, nz = -(z1 - z0) * k, (x1 - x0) * k
         n = len(verts)
         verts += [at(x0 + nx, z0 + nz), at(x1 + nx, z1 + nz), at(x1 - nx, z1 - nz), at(x0 - nx, z0 - nz)]
         faces.append((n, n + 1, n + 2, n + 3))
     part('rune', verts, faces, M['white'], outward=V(0, -1, 0))
 
 
-# Arms ------------------------------------------------------------------------------------------------
-
-UPPER_ARM, FOREARM = 0.27, 0.28  # long arms, as orcs have
+UPPER_ARM, FOREARM = 0.27, 0.28
 
 
 def arm(side, shoulder, fist, pole, fist_up):
@@ -1007,25 +912,21 @@ def arm(side, shoulder, fist, pole, fist_up):
     tube(f'upper-arm-{side}', shoulder, elbow, [(-0.1, 0.07), (1.08, 0.058)], M['skin'])
     tube(f'forearm-{side}', elbow, wrist, [(-0.12, 0.056), (0.4, 0.064), (1.0, 0.058)],
          [M['skin'], M['iron']], [0, 1])
-    # A metal band round the top of the iron bracer.
     tube(f'bracer-band-{side}', elbow, wrist, [(0.4, 0.071), (0.52, 0.07)], M['trim'])
     ahead = (fist - elbow).normalized()
     up = (Vector(fist_up) - Vector(fist_up).dot(ahead) * ahead).normalized()
     box(f'fist-{side}', fist, [ahead, up, ahead.cross(up)], (0.046, 0.05, 0.05), M['skin'], 0.85)
 
 
-# The blade, raised in his right fist: broad, single-edged and curved back towards a clipped point.
 BLADE_FIST = V(-0.4, -0.2, 1.15)
-BLADE_UP = V(-0.2, 0.05, 1.0).normalized()  # up the blade from the fist, leaning out to his right
-BLADE_EDGE = V(-1.0, -0.3, 0.0)  # the way the edge faces: out to his right and a little forward
+BLADE_UP = V(-0.2, 0.05, 1.0).normalized()
+BLADE_EDGE = V(-1.0, -0.3, 0.0)
 
 
 def blade():
     along = BLADE_UP
     edge = (BLADE_EDGE - BLADE_EDGE.dot(along) * along).normalized()
     flat = along.cross(edge)
-    # Stations up the blade: how far from the fist, how far the middle bows back, its width and the
-    # thickness of its back.
     stations = [(0.07, 0.0, 0.052, 0.012), (0.2, -0.012, 0.064, 0.011), (0.33, -0.035, 0.08, 0.01),
                 (0.45, -0.07, 0.094, 0.008)]
     rings = []
@@ -1041,19 +942,16 @@ def blade():
     faces.append((0, 1, 2))
     axis = [BLADE_FIST + d * along + bow * edge for d, bow, _, _ in stations] + [point]
     part('blade', verts, faces, M['steel'], inside=nearest_on_polyline(axis))
-    # A metal guard across the foot of the blade, and a pommel under his fist.
     box('guard', BLADE_FIST + 0.06 * along, [along, edge, flat], (0.012, 0.055, 0.022), M['trim'])
     cone('pommel', BLADE_FIST - 0.05 * along, BLADE_FIST - 0.1 * along, 0.03, M['trim'], n=4)
 
 
-REIN_FIST = V(0.1, -0.33, 0.76)  # his left fist, low over the warg's withers
+REIN_FIST = V(0.1, -0.33, 0.76)
 
 
 def arms():
     left, right = hunched(V(0.2, 0.07, 0.99)), hunched(V(-0.2, 0.07, 0.99))
-    # The blade arm raised, the elbow out to his right and down.
     arm('right', right, BLADE_FIST, right + V(-0.3, 0.1, -0.15), BLADE_UP)
-    # The rein hand low over the warg's withers, the elbow out to his left.
     arm('left', left, REIN_FIST, left + V(0.3, 0.1, -0.2), V(0, -0.3, 1))
 
 
@@ -1078,7 +976,6 @@ def rein_ring(knot):
     part('rein-ring', outer + inner, faces, M['trim'], outward=out)
 
 
-# Legs astride the warg: thighs forward and down over its flanks, knees gripping, feet tucked back.
 HIP, KNEE, ANKLE = V(0.1, 0.05, 0.68), V(0.285, -0.12, 0.52), V(0.26, 0.05, 0.36)
 
 
@@ -1088,7 +985,6 @@ def legs():
         hip, knee, ankle = (Vector(p * flip) for p in (HIP, KNEE, ANKLE))
         tube(f'thigh-{s}', hip, knee, [(-0.1, 0.08), (1.1, 0.064)], M['cloth'])
         tube(f'shin-{s}', knee, ankle, [(-0.1, 0.058), (1.15, 0.05)], M['skin'])
-        # A crude iron cop over the knee, which hides the joint.
         out = V(s * 0.6, -1, 0.1).normalized()
         base = segment(knee, knee + out, [(0, 0.06)], 4, 45)[0]
         part(f'knee-{s}', base + [knee + 0.085 * out], [(i, (i + 1) % 4, 4) for i in range(4)], M['iron'],
@@ -1098,19 +994,12 @@ def legs():
         box(f'foot-{s}', heel, axes, (0.085, 0.045, 0.042), M['boots'], 0.75)
 
 
-# The black shield of his 2★ model, bearing the White Hand ---------------------------------------------
-#
-# Strapped to his rein arm near the elbow, out to his left of the warg's withers, its face turned out
-# to his left and tipped up, so that it shows from in front and from behind and stays clear of the
-# warg's head. Black, its rim bound in metal, leather behind, and the White Hand in the middle of
-# its face where the 2★ shield has its boss.
-
 SHIELD_RADIUS = 0.17
-SHIELD_AT = 0.2  # how far along the forearm from the elbow its middle is, near the elbow
-SHIELD_OFF = 0.07  # and how far out from the forearm
-SHIELD_TILT = 60  # degrees its face is tipped up from facing straight out from the forearm
-SHIELD_DEPTH = 0.025  # from its rim at the face back to the leather
-SHIELD_HAND = 0.2  # how tall the hand on it is
+SHIELD_AT = 0.2
+SHIELD_OFF = 0.07
+SHIELD_TILT = 60
+SHIELD_DEPTH = 0.025
+SHIELD_HAND = 0.2
 
 
 def rein_forearm():
@@ -1124,7 +1013,7 @@ def rein_forearm():
 def shield():
     elbow, fist = rein_forearm()
     along = (fist - elbow).normalized()
-    out = V(-along.y, along.x, 0).normalized()  # level and square to the forearm, out to his left
+    out = V(-along.y, along.x, 0).normalized()
     if out.x < 0:
         out = -out
     up = (V(0, 0, 1) - along.z * along).normalized()
@@ -1139,18 +1028,15 @@ def shield():
     verts, faces, _ = loft([rim, back])
     part('shield-rim', verts, faces, M['trim'], inside=centre - 0.5 * SHIELD_DEPTH * face)
     part('shield-back', back, [tuple(range(8))], M['leather'], outward=-face)
-    # The hand upright on it as it is seen, its fingers towards the top of the shield.
     white_hand('shield-hand', centre, face, V(0, 0, 1) - face.z * face, SHIELD_HAND)
 
 
-# The White Hand of Saruman, as Lurtz bears it (lurtz.py): in (u, v) with u across and v up, about a
-# unit tall, an open right hand, fingers up, palm out and the thumb to the left as it is seen.
 HAND_PALM = [(-0.17, -0.5), (0.17, -0.5), (0.25, -0.1), (0.24, 0.08), (-0.24, 0.1), (-0.26, -0.12)]
-HAND_FINGERS = [  # the middle of each finger's base, its half-width, length and splay in degrees
+HAND_FINGERS = [
     (-0.18, 0.052, 0.34, 10), (-0.06, 0.054, 0.42, 3), (0.06, 0.054, 0.4, -3), (0.18, 0.05, 0.3, -11),
 ]
 HAND_THUMB = [(-0.25, -0.18), (-0.24, 0.02), (-0.4, 0.2), (-0.46, 0.1)]
-HAND_LIFT = 0.005  # how far it stands proud of what it is laid on
+HAND_LIFT = 0.005
 
 
 def white_hand(name, centre, face, up, size):
@@ -1158,7 +1044,7 @@ def white_hand(name, centre, face, up, size):
     `up` as it is seen from that side."""
     face = Vector(face).normalized()
     up = (Vector(up) - Vector(up).dot(face) * face).normalized()
-    right = up.cross(face)  # to the right as it is seen
+    right = up.cross(face)
 
     def at(u, v):
         return centre + size * (u * right + v * up) + HAND_LIFT * face
@@ -1179,16 +1065,8 @@ def white_hand(name, centre, face, up, size):
     part(name, verts, faces, M['white'], outward=face)
 
 
-# The warg's war-harness ------------------------------------------------------------------------------
-#
-# Crude iron strapped on over its fur: a spiked collar, a plate down its brow and a plate over each
-# shoulder. The collar and the brow plate are built with the warg looking straight ahead, and turned
-# with its neck and head; warg() makes them with it, so they are drawn broader and taller with it.
-
-# The collar round the root of the neck, behind the rag: where it starts and ends between the neck's
-# middle two rings (as collar() measures them), and how far out from the middle of the neck it stands.
 WAR_COLLAR = (0.0, 0.17, 1.24)
-COLLAR_SPIKE = 0.085  # how far its spikes stand out
+COLLAR_SPIKE = 0.085
 
 
 def neck_band(f, grow):
@@ -1204,7 +1082,6 @@ def war_collar():
     verts, faces, _ = loft([back, front])
     axis = [neck_centre(1).lerp(neck_centre(2), f) for f in (start, end)]
     part('war-collar', verts, faces, M['iron'], inside=nearest_on_polyline(axis))
-    # A spike from the middle of each facet, standing out square to the neck.
     centre = (axis[0] + axis[1]) / 2
     spikes = []
     for i in range(6):
@@ -1216,9 +1093,6 @@ def war_collar():
     tufts('war-collar-spikes', spikes, M['iron'])
 
 
-# The plate down the brow: rows across it at t along the head, from between the ears to the stop,
-# reaching down the upper facets of the face short of the eyes, and lifted off them; the scarred
-# muzzle in front of it is bare.
 CHANFRON = [0.06, 0.25, 0.45]
 CHANFRON_REACH = 0.5
 CHANFRON_LIFT = 0.012
@@ -1238,8 +1112,6 @@ def chanfron():
     part('chanfron', verts, faces, M['iron'], outward=UP)
 
 
-# A plate over each shoulder, in front of the saddle-cloth: rows at y along the body, each from beside
-# the withers down the side of the shoulder, lifted off the fur; and rivets of trim.
 SHOULDER_PLATE = [-0.47, -0.385, -0.3]
 PLATE_LIFT = 0.03
 
@@ -1268,25 +1140,18 @@ def war_harness():
     shoulder_plates()
 
 
-# The standard of the White Hand, at his back ----------------------------------------------------------
-#
-# A short pole stands behind his left hip, its foot in a leather cup at his belt, and rises out of his
-# cloak behind his shoulder. The banner flies from its top out to his left and a little back:
-# above the shield, clear of his blade and below his label, so it reads from in front and from behind.
 POLE = V(0.16, 0.1, 0)
 POLE_FOOT, POLE_TOP = 0.74, 1.6
-FLY = V(0.93, 0.37, 0).normalized()  # the way the banner flies from the pole
-FRONT = FLY.cross(V(0, 0, 1))  # the way its front face looks, forward and out to his left
-# Columns out from the pole: u, its lift (towards his back, so it ripples) and the heights of its top,
-# middle and foot; the fly is swallow-tailed. The hand lies on the flat panel between the middle two.
+FLY = V(0.93, 0.37, 0).normalized()
+FRONT = FLY.cross(V(0, 0, 1))
 FLAG = [
     (0.02, 0.0, (1.57, 1.425, 1.28)),
     (0.06, 0.018, (1.57, 1.425, 1.27)),
     (0.3, -0.008, (1.565, 1.425, 1.285)),
     (0.38, 0.012, (1.56, 1.425, 1.29)),
 ]
-FLAG_NOTCH = 0.32  # how far out the swallow-tail's notch reaches
-FLAG_HAND = (0.18, 1.425, 0.24)  # the middle of the hand on it, u and height, and how tall it is
+FLAG_NOTCH = 0.32
+FLAG_HAND = (0.18, 1.425, 0.24)
 
 
 def flag_point(u, lift, z):
@@ -1301,7 +1166,6 @@ def standard():
     tube('pole-cup', foot - V(0, 0, 0.02), foot + V(0, 0, 0.08), [(0, 0.026), (1, 0.03)], M['leather'], n=4,
          phase=45)
 
-    # The banner, from the pole out to its swallow-tailed fly.
     columns = []
     for k, (u, lift, zs) in enumerate(FLAG):
         us = [u, FLAG_NOTCH if k == len(FLAG) - 1 else u, u]
@@ -1309,7 +1173,6 @@ def standard():
     verts, faces, _ = loft(columns, closed=False)
     part('banner', verts, faces, M['banner'], outward=FRONT)
 
-    # The White Hand on both faces of its middle panel, upright as each is seen.
     (u0, l0, _), (u1, l1, _) = FLAG[1], FLAG[2]
     along = (flag_point(u1, l1, 0) - flag_point(u0, l0, 0)).normalized()
     face = along.cross(V(0, 0, 1))
@@ -1334,7 +1197,7 @@ def main():
     arms()
     shield()
     standard()
-    for obj in new_objects(before_rider):  # seated on the warg's back, with his standard
+    for obj in new_objects(before_rider):
         for v in obj.data.vertices:
             v.co.z += RIDE
     rein(mount)

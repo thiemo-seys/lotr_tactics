@@ -28,7 +28,7 @@ import bpy
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import (  # noqa: E402
+from kit import (
     GEAR_BUDGET,
     STEEL,
     V,
@@ -43,30 +43,17 @@ from kit import (  # noqa: E402
     tube,
 )
 
-lurtz = importlib.import_module('lurtz')  # the 1★ model, which this one is with its gear
-M = lurtz.M  # its materials, made as it builds
+lurtz = importlib.import_module('lurtz')
+M = lurtz.M
 HIPS_YAW, yaw = lurtz.HIPS_YAW, lurtz.yaw
 
 
-# The gear for 2 stars: the sword of the Uruk-hai ---------------------------------------------------
-
-# It hangs bare at his left hip through a ring on a strap from his belt, below the cape's rags, built
-# square to his body and then turned with his hips: the middle of the cross-guard, the way the blade
-# points from it and the way its flat faces, square to his back, so the cameras in front and behind
-# both see it.
-# The blade is 0.33 long, 7 cm shorter than main's 0.4. Rigged, the sword rides his hips, which drop
-# 0.2 as he goes down on his knees in his death: main's blade then went 4.9 cm into the ground (frame
-# 13), and grounded() (../clips.py) would have stopped his hips there and changed how he falls. This
-# one clears the ground by 1.5 cm in every frame, and is still the "short broad-bladed" sword of the
-# books.
 SWORD_GUARD = V(0.3, 0.0, 0.53)
-SWORD_DOWN = V(0.12, 0.22, -1.0)  # down, back and a little out from his hip
+SWORD_DOWN = V(0.12, 0.22, -1.0)
 SWORD_FACE = V(0.3, 1.0, 0.0)
 BLADE_LENGTH = 0.33
-# Stations along the blade: fraction of its length, half-width and half-thickness at the ridge.
-# Straight and broad, a little broader towards the point.
 BLADE = [(0.0, 0.046, 0.012), (0.7, 0.056, 0.011), (0.86, 0.047, 0.009)]
-BELT_RING = V(0.22, -0.01, 0.6)  # where the ring hangs from the belt, over his hip
+BELT_RING = V(0.22, -0.01, 0.6)
 
 
 def sword():
@@ -89,13 +76,11 @@ def sword():
         faces += [(last + i, last + (i + 1) % 4, tip) for i in range(4)]
         part('blade', verts, faces, M['steel'], inside=nearest_on_line(guard, guard + down))
 
-        # A heavy cross-guard, a short leather grip rising from it and a pommel.
         box('guard', guard, [down, width, face], (0.015, 0.078, 0.024), M['trim'], 0.85)
         end = guard - 0.1 * down
         tube('grip', end, guard, [(0, 0.017), (1, 0.017)], M['leather'], n=4, phase=45)
         cone('pommel', end, end - 0.034 * down, 0.03, M['trim'], n=4, phase=45, back=end + 0.012 * down)
 
-        # The strap from the belt to the ring the blade is thrust through, under the guard.
         below = guard + 0.04 * down
         tube('frog', BELT_RING, below, [(0, 0.016), (1, 0.016)], M['leather'], n=4, phase=45)
 
@@ -104,7 +89,7 @@ def sword():
 
 
 def main():
-    rig = lurtz.build(sword=sword)  # the 1★ Lurtz, with the sword at his hip
+    rig = lurtz.build(sword=sword)
     finish('lurtz-2', budget=GEAR_BUDGET, rig=rig.geared())
 
 

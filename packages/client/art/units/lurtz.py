@@ -48,7 +48,7 @@ import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from kit import (  # noqa: E402
+from kit import (
     BOOTS,
     LEATHER,
     V,
@@ -68,22 +68,21 @@ from kit import (  # noqa: E402
     trim_material,
     tube,
 )
-from clips import fit  # noqa: E402
-from rig import Rig, hold, joint  # noqa: E402
+from clips import fit
+from rig import Rig, hold, joint
 
-# Lurtz's own colours (sRGB); the rest come from the kit.
-SKIN = 0x30261F  # the films' Uruk-hai: a dark brown-black
-JERKIN = 0x2B2522  # black leather below his belt, the field of Isengard
-IRON = 0x7A7F86  # his right bracer and the arrowheads
-YEW = 0x93683F  # the arrows' shafts
-BOW = 0x1A1A1A  # the great black bow of the Uruk-hai
-BOW_BACK = 0x2C2B2A  # its back, a shade lighter so its facets show
-PLATE = 0x3A3A36  # the plate over his chest
-FEATHER = 0xB3AC9E  # grey fletching, and the bowstring
-WHITE = 0xE4E0D6  # the White Hand, painted on his face and on his cape and kilt
-GLARE = 0xC4A857  # pale yellow eyes, which show in his dark face
+SKIN = 0x30261F
+JERKIN = 0x2B2522
+IRON = 0x7A7F86
+YEW = 0x93683F
+BOW = 0x1A1A1A
+BOW_BACK = 0x2C2B2A
+PLATE = 0x3A3A36
+FEATHER = 0xB3AC9E
+WHITE = 0xE4E0D6
+GLARE = 0xC4A857
 
-M = {}  # materials by name, made once the scene is reset
+M = {}
 
 
 def make_materials():
@@ -101,7 +100,7 @@ def make_materials():
         feather=material('feather', FEATHER, roughness=0.9),
         white=material('white', WHITE, roughness=0.5),
         eyes=material('eyes', GLARE, roughness=0.5),
-        trim=trim_material(),  # fittings, recoloured by star
+        trim=trim_material(),
     )
 
 
@@ -109,18 +108,11 @@ def new_objects(before):
     return [o for o in bpy.context.scene.objects if o not in before]
 
 
-# The pose ----------------------------------------------------------------------------------------
-#
-# The body above the hips is built upright and square, then turned into the draw by posed(): his
-# hips turn a little to his right and his chest further, bringing the bow shoulder forward, and he
-# leans a little into the shot. The arrow points AIM_YAW degrees to his left, as Legolas's and
-# Gorbag's do: a bow drawn straight ahead is edge-on to the game's camera and reads as a stick.
-
-HIPS_YAW = -10  # degrees his hips turn to his right
-TWIST = -22  # further degrees his chest turns to his right above them
-TWIST_FROM, TWIST_SPAN = 0.62, 0.3  # the height the twist starts at and the height it comes in over
-LEAN = 5  # degrees he leans forward into the shot, coming in with the twist
-PIVOT = V(0, 0, 0.62)  # the hips
+HIPS_YAW = -10
+TWIST = -22
+TWIST_FROM, TWIST_SPAN = 0.62, 0.3
+LEAN = 5
+PIVOT = V(0, 0, 0.62)
 
 
 def smooth(t):
@@ -159,21 +151,17 @@ def bend(root, end, upper, lower, pole):
     return root + along * axis + out * side
 
 
-# Legs: thick and straight, planted wide, the left foot towards the shot ---------------------------
-
 HIP_Z = 0.62
 THIGH, SHIN = 0.28, 0.27
-LEGS = {  # the hip joint (in the hips' frame), the ankle and the foot's yaw
+LEGS = {
     'right': (V(-0.1, 0.01, HIP_Z), V(-0.18, 0.13, 0.1), -34),
     'left': (V(0.1, -0.01, HIP_Z), V(0.18, -0.1, 0.1), 22),
 }
 
-# Heavy boots from the sole up, in the foot's own frame (toes towards -y): the height of each ring and
-# the right half of it, side, heel and toe, mirrored by boot().
 BOOT_RINGS = [
-    (0.0, [(0.092, -0.02), (0.08, 0.088), (0.062, -0.18)]),  # the sole
-    (0.065, [(0.092, -0.01), (0.082, 0.084), (0.056, -0.138)]),  # the toe rises to a blunt point
-    (0.16, [(0.08, 0.0), (0.072, 0.072), (0.064, -0.05)]),  # round the ankle
+    (0.0, [(0.092, -0.02), (0.08, 0.088), (0.062, -0.18)]),
+    (0.065, [(0.092, -0.01), (0.082, 0.084), (0.056, -0.138)]),
+    (0.16, [(0.08, 0.0), (0.072, 0.072), (0.064, -0.05)]),
 ]
 
 
@@ -193,7 +181,6 @@ def legs():
         hip = posed(hip)
         ahead = yaw(foot_yaw) @ V(0, -1, 0)
         knee = bend(hip, ankle, THIGH, SHIN, (hip + ankle) / 2 + 0.3 * ahead)
-        # The thigh reaches past the knee over the top of the boot, so the knee bends without a gap.
         with bone(f'thigh_{s}'):
             tube(f'thigh-{side}', hip + V(0, 0, 0.05), knee, [(0, 0.1), (1.05, 0.082)], M['leather'])
         with bone(f'shin_{s}'):
@@ -206,19 +193,14 @@ def legs():
         joint(f'toe_{s}', V(ankle.x, ankle.y, 0) + yaw(foot_yaw) @ V(0, -0.15, 0.03))
 
 
-# Body, built upright and square, then posed -------------------------------------------------------
-
-# A barrel of octagons: z, half-width, half-depth and centre y. The belt is the second band.
 TORSO = [
-    (0.47, 0.212, 0.168, 0.012),  # the leather skirt, flared over the thighs
-    (0.6, 0.194, 0.15, 0.008),  # the belt, lower edge
-    (0.68, 0.2, 0.154, 0.0),  # the belt, upper edge
-    (0.86, 0.268, 0.18, -0.005),  # a barrel chest
-    (0.96, 0.258, 0.162, 0.01),  # shoulders
+    (0.47, 0.212, 0.168, 0.012),
+    (0.6, 0.194, 0.15, 0.008),
+    (0.68, 0.2, 0.154, 0.0),
+    (0.86, 0.268, 0.18, -0.005),
+    (0.96, 0.258, 0.162, 0.01),
 ]
-TORSO_BANDS = [0, 1, 0, 0]  # black leather, except the belt
-# It is in two pieces, which bend at the belt: the skirt and the belt on his hips, and the plate of dark
-# iron over his chest on his spine from a ring inside the belt (the waist) up, in as many bands as it had.
+TORSO_BANDS = [0, 1, 0, 0]
 INSIDE_BELT = (0.64, 0.184, 0.14, 0.004)
 
 
@@ -238,10 +220,8 @@ def torso():
     joint('waist', V(0, cy, z))
 
 
-# The White Hand of Saruman, in (u, v) with u across and v up, about a unit tall: an open right hand,
-# fingers up, palm out and the thumb to the left as it is seen.
 HAND_PALM = [(-0.17, -0.5), (0.17, -0.5), (0.25, -0.1), (0.24, 0.08), (-0.24, 0.1), (-0.26, -0.12)]
-HAND_FINGERS = [  # the middle of each finger's base, its half-width, length and splay in degrees
+HAND_FINGERS = [
     (-0.18, 0.052, 0.34, 10), (-0.06, 0.054, 0.42, 3), (0.06, 0.054, 0.4, -3), (0.18, 0.05, 0.3, -11),
 ]
 HAND_THUMB = [(-0.25, -0.18), (-0.24, 0.02), (-0.4, 0.2), (-0.46, 0.1)]
@@ -272,9 +252,7 @@ def white_hand(name, plate, centre, size, facing):
     part(name, verts, faces, M['white'], outward=V(0, facing, 0))
 
 
-# Team colour: a short ragged cape, open at the front, and the flaps of a war-kilt -----------------
-
-CAPE_SPAN = 290.0, 610.0  # degrees from +X: from the front of his left shoulder round his back to his right
+CAPE_SPAN = 290.0, 610.0
 
 
 def arc(rx, ry, cy, heights, fold=0.0, n=9):
@@ -295,7 +273,7 @@ def arc(rx, ry, cy, heights, fold=0.0, n=9):
     return points
 
 
-CAPE_RAGS = [0.07, 0.1, 0.12, 0.09, 0.13, 0.1, 0.11, 0.07]  # how far each rag hangs below the hem
+CAPE_RAGS = [0.07, 0.1, 0.12, 0.09, 0.13, 0.1, 0.11, 0.07]
 
 
 def cape():
@@ -305,10 +283,10 @@ def cape():
 
 def rags():
     rings = [
-        arc(0.118, 0.108, 0.012, [(0, 1.035), (160, 0.995)]),  # the collar
-        arc(0.282, 0.198, 0.008, [(0, 0.975), (90, 0.955), (160, 0.945)]),  # over the shoulders
+        arc(0.118, 0.108, 0.012, [(0, 1.035), (160, 0.995)]),
+        arc(0.282, 0.198, 0.008, [(0, 0.975), (90, 0.955), (160, 0.945)]),
         arc(0.3, 0.2, 0.012, [(0, 0.85), (90, 0.865), (160, 0.83)], fold=0.012),
-        arc(0.302, 0.215, 0.022, [(0, 0.67), (55, 0.7), (95, 0.78), (160, 0.72)], fold=0.025),  # the hem
+        arc(0.302, 0.215, 0.022, [(0, 0.67), (55, 0.7), (95, 0.78), (160, 0.72)], fold=0.025),
     ]
     verts, faces, _ = loft(rings, closed=False)
     hem = len(verts) - len(rings[-1])
@@ -319,14 +297,11 @@ def rags():
         faces.append((hem + i, hem + i + 1, len(verts) - 1))
     part('cape', verts, faces, M['team'], inside=lambda c: V(0, 0.01, min(c.z, 0.95) - 0.1))
 
-    # The White Hand between his shoulder blades, left of the quiver, for those who see his back.
     lo, hi = rings[2], rings[1]
     plate = [(lo[3], lo[4], hi[4]), (lo[3], hi[4], hi[3])]
     white_hand('white-hand-back', plate, (0.045, 0.915), 0.1, 1)
 
 
-# Each flap: the y of the middle of its top, which way is out, the height of its hem under each of
-# FLAP_COLUMNS, and how far the rag under each column hangs below the hem.
 FLAP_COLUMNS = (-0.15, -0.06, 0.06, 0.15)
 FLAPS = {
     'front': (-0.125, -1, (0.39, 0.36, 0.38, 0.35), (0.07, 0.1, 0.06)),
@@ -340,8 +315,6 @@ def kilt():
 
 
 def flaps():
-    # Front and back flaps tucked under the belt, each a sheet of three columns, wrapping round his
-    # hips at the top and hanging free below, with a ragged hem.
     for name, (top_y, sign, hems, rags) in FLAPS.items():
         top = [V(x, top_y - sign * 0.035 * (abs(x) > 0.1), 0.64) for x in FLAP_COLUMNS]
         mid = [V(0.98 * x, top_y + sign * 0.055, 0.48) for x in FLAP_COLUMNS]
@@ -353,20 +326,16 @@ def flaps():
             faces.append((8 + k, 9 + k, len(verts) - 1))
         part(f'kilt-{name}', verts, faces, M['team'], outward=V(0, sign, 0))
         if name == 'front':
-            # The White Hand on it, as Gorbag bears the Moon of Morgul on his.
             plate = [(top[1], top[2], mid[2]), (top[1], mid[2], mid[1])]
             white_hand('white-hand', plate, (0.0, 0.54), 0.11, -1)
 
 
-# The quiver rides his back, placed once he has turned: from the hem of his cape, left of his spine,
-# to behind his right shoulder, resting on the cape where it rounds over his shoulder blades.
 QUIVER_FOOT, QUIVER_TOP = V(-0.002, 0.313, 0.62), V(-0.152, 0.263, 1.08)
 
 
 def quiver():
     with bone('spine'):
         arrows()
-    # Where a fresh arrow is drawn from, and a loosed one put away (../clips.py, Bow).
     joint('quiver_mouth', QUIVER_TOP)
     joint('quiver_foot', QUIVER_FOOT)
 
@@ -375,13 +344,11 @@ def arrows():
     foot, top = QUIVER_FOOT, QUIVER_TOP
     along = (top - foot).normalized()
     tube('quiver', foot, top, [(0, 0.048), (1, 0.06)], M['leather'], n=6)
-    # Two bands round it, above the foot and below the mouth.
     for name, (a, b) in (('quiver-band-foot', (0.08, 0.17)), ('quiver-band-mouth', (0.8, 0.89))):
         tube(name, foot, top, [(t, 0.055 + 0.012 * t) for t in (a, b)], M['trim'], n=6)
     ring = segment(foot, top, [(0, 0.048)], 6)[0]
     part('quiver-foot', ring + [foot - 0.03 * along], [(i, (i + 1) % 6, 6) for i in range(6)], M['leather'],
          inside=foot)
-    # The fletching bunched in the mouth, and four arrows standing out of it.
     ring = segment(foot, top, [(1, 0.06)], 6)[0]
     part('quiver-mouth', ring + [top + 0.03 * along], [(i, (i + 1) % 6, 6) for i in range(6)], M['feather'],
          inside=top)
@@ -405,21 +372,16 @@ def fletching(name, base, up, length, width):
     part(name, verts, faces, M['feather'])
 
 
-# Head, in its own frame: facing -Y, then turned by HEAD_YAW ----------------------------------------
+HEAD = V(0.0, -0.06, 1.015)
+HEAD_SCALE = 1.1
+HEAD_YAW = 52
 
-HEAD = V(0.0, -0.06, 1.015)  # the middle of the underside of his jaw
-HEAD_SCALE = 1.1  # the head is drawn big, as Gimli's is, so it reads at game size
-HEAD_YAW = 52  # degrees his head turns to his left, to look down the arrow
-
-# The skull in rings from under the jaw to the crown: the height of each above HEAD, then the left
-# half of it as (x, y): the side, the back corner, the back, the front corner and the front. Bald, a
-# high bare dome above the temples, closed at TOP.
 SKULL = [
-    (0.0, (0.135, -0.035), (0.085, 0.05), 0.065, (0.12, -0.165), -0.2),  # under the jaw: broad and jutting
-    (0.08, (0.152, -0.01), (0.108, 0.085), 0.11, (0.13, -0.16), -0.19),  # the mouth
-    (0.165, (0.145, 0.0), (0.11, 0.1), 0.13, (0.118, -0.12), -0.155),  # cheekbones and eyes
-    (0.24, (0.132, 0.012), (0.1, 0.105), 0.135, (0.09, -0.085), -0.105),  # the temples
-    (0.315, (0.112, 0.02), (0.085, 0.1), 0.125, (0.07, -0.055), -0.075),  # the dome
+    (0.0, (0.135, -0.035), (0.085, 0.05), 0.065, (0.12, -0.165), -0.2),
+    (0.08, (0.152, -0.01), (0.108, 0.085), 0.11, (0.13, -0.16), -0.19),
+    (0.165, (0.145, 0.0), (0.11, 0.1), 0.13, (0.118, -0.12), -0.155),
+    (0.24, (0.132, 0.012), (0.1, 0.105), 0.135, (0.09, -0.085), -0.105),
+    (0.315, (0.112, 0.02), (0.085, 0.1), 0.125, (0.07, -0.055), -0.075),
     (0.365, (0.068, 0.03), (0.052, 0.075), 0.085, (0.04, -0.02), -0.035),
 ]
 TOP = (0, 0.025, 0.388)
@@ -439,9 +401,8 @@ def head():
     before = set(bpy.context.scene.objects)
     with bone('head'):
         features()
-    joint('neck', HEAD + V(0, 0.03, 0.08))  # inside his skull, on the top of his neck
+    joint('neck', HEAD + V(0, 0.03, 0.08))
     joint('crown', h(*TOP))
-    # Built square to his body, then turned on his neck to look down the arrow.
     turn = Matrix.Translation(HEAD) @ yaw(HEAD_YAW).to_4x4() @ Matrix.Translation(-HEAD)
     for obj in new_objects(before):
         obj.data.transform(turn)
@@ -470,10 +431,6 @@ def frontmost(tris, x, z):
     return best
 
 
-# The White Hand painted across his face, in the head's measure (x across, z up from under the jaw):
-# the palm over his mouth and chin in rows of (z, half-width), the fingers spread up over his eyes and
-# brow onto the bald dome, each from its base to its tip with its half-width there, and the thumb out
-# along his right cheek.
 PAINT_PALM = [(0.012, 0.074), (0.05, 0.092), (0.095, 0.098), (0.142, 0.092)]
 PAINT_FINGERS = [
     ((-0.064, 0.142), (-0.1, 0.29), 0.024, 0.017),
@@ -482,7 +439,7 @@ PAINT_FINGERS = [
     ((0.064, 0.142), (0.094, 0.3), 0.024, 0.017),
 ]
 PAINT_THUMB = ((-0.078, 0.06), (-0.142, 0.135), 0.026, 0.018)
-PAINT_LIFT = 0.006  # how far the paint stands proud of his skin
+PAINT_LIFT = 0.006
 
 
 def paint(tris):
@@ -493,14 +450,12 @@ def paint(tris):
         return V(p.x, frontmost(tris, p.x, p.z) - lift, p.z)
 
     verts, faces = [], []
-    # The palm, a grid of three columns.
     rows = []
     for z, half in PAINT_PALM:
         rows.append([len(verts) + k for k in range(4)])
         verts += [at(f * half, z) for f in (-1, -1 / 3, 1 / 3, 1)]
     for upper, lower in pairwise(rows):
         faces += [(lower[k], lower[k + 1], upper[k + 1], upper[k]) for k in range(3)]
-    # Each digit a strip up its length in short steps, so it follows the brow and the dome, to a point.
     for (bx, bz), (tx, tz), bw, tw in PAINT_FINGERS + [PAINT_THUMB]:
         along = Vector((tx - bx, tz - bz))
         steps = max(2, round(along.length / 0.035))
@@ -529,14 +484,13 @@ def features():
                 (-front_corner[0], front_corner[1]), (0, front), front_corner]
         rings.append([h(x, y, z) for x, y in ring])
     verts, faces, _ = loft(rings)
-    faces.append(tuple(range(8)))  # under the jaw
+    faces.append(tuple(range(8)))
     verts.append(h(*TOP))
     last = len(verts) - 9
-    faces += [(last + i, last + (i + 1) % 8, len(verts) - 1) for i in range(8)]  # the crown
+    faces += [(last + i, last + (i + 1) % 8, len(verts) - 1) for i in range(8)]
     part('skull', verts, faces, M['skin'], inside=h(0, -0.01, 0.18))
     surface = triangles(verts, faces)
 
-    # A heavy shelf of brow, dipping in the middle in a scowl.
     sections = [
         [h(-0.122, -0.06, 0.2), h(-0.122, -0.132, 0.18), h(-0.122, -0.08, 0.155)],
         [h(0, -0.135, 0.19), h(0, -0.207, 0.16), h(0, -0.16, 0.138)],
@@ -547,7 +501,6 @@ def features():
     part('brow', verts, faces, M['skin'], inside=h(0, -0.09, 0.17))
     surface += triangles(verts, faces)
 
-    # A flat, broad nose, painted white with the palm.
     verts = [h(0, -0.158, 0.135), h(0, -0.222, 0.092), h(0.048, -0.17, 0.084), h(-0.048, -0.17, 0.084),
              h(0, -0.182, 0.074)]
     faces = [(0, 2, 1), (0, 1, 3), (2, 4, 1), (4, 3, 1)]
@@ -560,17 +513,14 @@ def features():
         p = h(x, 0, z)
         return V(p.x, frontmost(surface, p.x, p.z) - lift, p.z)
 
-    # Slanted eyes under the brow, pale so they show in his dark face, over the paint.
     for s in (-1, 1):
         corners = [on(x, z, 0.012) for x, z in ((s * 0.03, 0.125), (s * 0.1, 0.152), (s * 0.07, 0.112))]
         part(f'eye-{s}', corners, [(0, 1, 2)], M['eyes'], outward=V(0, -1, 0))
 
-    # A wide mouth, turned down at the corners, over the palm.
     outline = [(0.1, 0.04), (0.04, 0.064), (-0.04, 0.064), (-0.1, 0.04), (-0.04, 0.048), (0.04, 0.048)]
     verts = [on(x, z, 0.012) for x, z in outline]
     part('mouth', verts, [(0, 1, 5), (1, 2, 4, 5), (2, 3, 4)], M['jerkin'], outward=V(0, -1, 0))
 
-    # Small pointed ears, close to his bald head and swept back.
     for s in (-1, 1):
         verts = [h(s * 0.142, -0.035, 0.1), h(s * 0.138, 0.06, 0.12), h(s * 0.132, 0.01, 0.175),
                  h(s * 0.205, 0.1, 0.205)]
@@ -582,19 +532,14 @@ def neck():
         tube('neck', posed(V(0, 0.0, 0.88)), HEAD + V(0, 0.03, 0.1), [(0, 0.09), (1, 0.085)], M['skin'])
 
 
-# The bow, the arrow and the arms -------------------------------------------------------------------
+AIM_YAW = 66
+ELEVATION = 3
+CANT = 6
+NOCK = head_point(-0.19, -0.03, -0.01)
+DRAW = 0.7
+REST = 0.035
+BOW_RADIUS = 0.92
 
-AIM_YAW = 66  # degrees to his left of straight ahead that the arrow points
-ELEVATION = 3  # degrees the arrow points up
-CANT = 6  # degrees the top of the bow tips to his right: only a little, so the great stave clears his face
-NOCK = head_point(-0.19, -0.03, -0.01)  # drawn to under the corner of his jaw, below his right ear
-DRAW = 0.7  # from the nock forward to the bow
-REST = 0.035  # from the middle of the grip up the bow to where the arrow crosses it
-BOW_RADIUS = 0.92  # drawn, the stave bends round an arc of this radius: a great bow, longer than he is tall
-
-# The stave from the lower tip to the upper: (degrees round the arc from the grip, half-thickness,
-# half-width). The tips are points; the band between the middle two rings is the leather grip, and
-# the bands either side of it, just clear of his fist, are its ferrules. Heavier than a Man's bow.
 STAVE = [(-48, 0, 0), (-39, 0.025, 0.022), (-25, 0.034, 0.03), (-10, 0.044, 0.036), (-6, 0.044, 0.036),
          (6, 0.044, 0.036), (10, 0.044, 0.036), (25, 0.034, 0.03), (39, 0.025, 0.022), (48, 0, 0)]
 
@@ -603,7 +548,7 @@ def bow_axes():
     """The arrow's direction, the way up the bow and the direction across the bow's plane."""
     y, e, c = (math.radians(a) for a in (AIM_YAW, ELEVATION, CANT))
     aim = V(math.sin(y) * math.cos(e), -math.cos(y) * math.cos(e), math.sin(e))
-    right = aim.cross(V(0, 0, 1)).normalized()  # to his right of the arrow
+    right = aim.cross(V(0, 0, 1)).normalized()
     upright = right.cross(aim)
     up = math.cos(c) * upright + math.sin(c) * right
     return aim, up, aim.cross(up)
@@ -623,11 +568,7 @@ def on_stave(degrees):
     return grip() - BOW_RADIUS * aim + BOW_RADIUS * out, out
 
 
-# The string's middle, at the nock, follows a bone of its own (`string`), from the nock at full draw to
-# where it rests let down (`loose`), on the straight line between where the string leaves the limbs;
-# the nocked arrow follows another (`arrow`) on it. The bow's clips (../clips.py, Bow) let the string
-# down, put a loosed arrow away in the quiver and draw a fresh one from it.
-STRING_END = 46  # degrees round the arc from the grip that the string leaves each limb
+STRING_END = 46
 
 
 def bow():
@@ -637,8 +578,8 @@ def bow():
     with bone('arrow'):
         point = nocked()
     a = math.radians(STRING_END)
-    back = (BOW_RADIUS - 0.012) * math.cos(a) - BOW_RADIUS  # how far back along the arrow the string is
-    top = grip() + (BOW_RADIUS - 0.012) * math.sin(a) * up + back * aim  # where it leaves the upper limb
+    back = (BOW_RADIUS - 0.012) * math.cos(a) - BOW_RADIUS
+    top = grip() + (BOW_RADIUS - 0.012) * math.sin(a) * up + back * aim
     hold('l', grip(), top, grip() + aim)
     joint('nock', NOCK)
     joint('loose', grip() + REST * up + back * aim)
@@ -654,8 +595,6 @@ def stave():
         rings.append([p + 0.7 * t * out, p + w * side, p - t * out, p - w * side])
     verts, faces, bands = loft(rings)
     grip_band = len(rings) // 2 - 1
-    # A lighter black on the back, the faces either side of the first point of each ring, so its facets
-    # show; the black belly; leather round the grip, and its ferrules.
     face_mats = [2 if b == grip_band else 3 if abs(b - grip_band) == 1 else (1 if k % 4 in (0, 3) else 0)
                  for k, b in enumerate(bands)]
     for (degrees, _, _), first in ((STAVE[0], 0), (STAVE[-1], 4 * (len(rings) - 1))):
@@ -666,7 +605,6 @@ def stave():
     part('bow', verts, faces, [M['bow'], M['bow_back'], M['leather'], M['trim']], face_mats,
          inside=nearest_on_polyline(path))
 
-    # The string, from near each tip back to the nock.
     for name, degrees in (('upper', STRING_END), ('lower', -STRING_END)):
         p, out = on_stave(degrees)
         tube(f'string-{name}', p - 0.012 * out, NOCK, [(0, 0.006), (1, 0.006)], M['feather'], n=3)
@@ -691,7 +629,7 @@ def nocked():
 
 
 UPPER_ARM, FOREARM = 0.25, 0.245
-SHOULDER = V(0.24, 0.0, 0.93)  # his left shoulder joint, upright and square; the right mirrors it
+SHOULDER = V(0.24, 0.0, 0.93)
 
 
 def arm(side, shoulder, fist, pole, fist_up, bracer):
@@ -700,10 +638,8 @@ def arm(side, shoulder, fist, pole, fist_up, bracer):
     reach = (fist - shoulder).normalized()
     elbow = bend(shoulder, fist - 0.055 * reach, UPPER_ARM, FOREARM, pole)
     wrist = fist - 0.055 * (fist - elbow).normalized()
-    # The upper arm and the forearm already overlap at the elbow, so it bends without a gap.
     with bone(f'upper_arm_{s}'):
         tube(f'upper-arm-{side}', shoulder, elbow, [(-0.12, 0.084), (1.08, 0.068)], M['skin'])
-    # The bracer from the middle of the forearm to the wrist, a band round its top.
     with bone(f'forearm_{s}'):
         tube(f'forearm-{side}', elbow, wrist, [(-0.1, 0.064), (0.35, 0.077), (0.46, 0.076), (1.0, 0.067)],
              [M['skin'], M['trim'], M[bracer]], [0, 1, 2])
@@ -721,19 +657,11 @@ def arms():
     aim, up, _ = bow_axes()
     right_of_aim = aim.cross(V(0, 0, 1)).normalized()
     left, right = posed(SHOULDER), posed(V(-SHOULDER.x, SHOULDER.y, SHOULDER.z))
-    # The bow arm held out nearly straight, the elbow turned down and out of the string's way.
     arm('left', left, grip(), (left + grip()) / 2 + V(0.12, 0.08, -0.3), up, 'leather')
-    # The drawing hand hooked on the string at his jaw, the elbow drawn back high behind the arrow.
     fist = NOCK - 0.03 * aim + 0.03 * right_of_aim - 0.01 * up
     arm('right', right, fist, NOCK - 0.4 * aim + V(0, 0, 0.15), up, 'iron')
 
 
-# His clips (../clips.py): the Orcs' run, as Gorbag's (gorbag.py), with the bow kept drawn;
-# Faramir's shot from the draw, the hand flying back past his ear, and for his cast (Piercing arrow)
-# a heavier shot raised for a long flight, the fresh arrow brought up from the quiver close by his
-# head (wide), so its long shaft doesn't swing out of his hex between frames. Stunned, the bow hangs
-# low by his hip and his drawing hand, which rests under his jaw in front of his chest, sags a
-# little in front of it rather than swinging back into it (off_back).
 CLIPS = fit({
     'move': ('run', {'hand': 'l', 'seconds': 0.43, 'heavy': 0.7, 'stride': 0.3, 'lift': 0.25, 'lean': 6.0,
                      'carry': 'steady'}),

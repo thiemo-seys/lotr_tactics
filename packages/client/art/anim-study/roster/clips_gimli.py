@@ -48,13 +48,11 @@ def itching_idle(rig, hand='r', seconds=2.4):
               spine=V(20, 0, b.yaw(-14)), head=V(2, 0, b.yaw(8)), cape=V(10, 0, 0))
         k.key(start + 13, 'out', **after, spine=V(17, 0, b.yaw(-12)), hips_at=V(0, -0.04 * leg, -0.15 * leg))
         k.key(start + 21, **guard, **rest)
-    # Between the cuts, the shield punched out at the foe, the body behind it.
     k.key(25, **shield_at(b, -0.12, -0.45, -0.42), spine=V(4, 0, b.yaw(10)), hips=V(0, 0, b.yaw(4)))
     k.key(29, 'in', **shield_at(b, -0.02, -0.92, -0.32), hips_at=V(0, -0.05 * leg, -0.13 * leg),
           spine=V(14, 0, b.yaw(-16)), hips=V(4, 0, b.yaw(-8)), head=V(-2, 0, b.yaw(10)))
     k.key(33, 'out', **shield_at(b, -0.06, -0.85, -0.34))
     k.key(36, **shield_at(b, -0.12, -0.55, -0.4), **rest)
-    # A stamp of the shield foot between the second cut and the loop's end.
     k.key(58, **wide, **rest)
     k.key(63, 'out', **feet(b, V(0.04, -0.02, 0.1 * leg), V(-0.04, 0.0, 0)), spine=V(4, 0, 0), head=V(-10, 0, 0))
     k.key(67, 'in', **wide, hips_at=V(0, 0, -0.13 * leg), spine=V(11, 0, 0), head=V(-3, 0, 0))
@@ -81,20 +79,17 @@ def tally_victory(rig, hand='r', seconds=2.6):
     wide = shield_at(b, 0.62, -0.1, 0.05, elbow=(0.6, 0.4, -0.7))
     k = Keys(lag={'head': 1, 'cape': 2})
     k.key(0, **b.still())
-    # Heaved far back over the shoulder, the body coiled and turned, the shield out for balance.
     k.key(8, **blow(b, -70, b.near(0.08, 0.1, 0.72), (0.8, 0.2, -0.4), yaw=-10), hips_at=V(0, 0.02 * leg, -0.06 * leg),
           hips=V(-2, 0, b.yaw(8)), spine=V(-12, 0, b.yaw(20)), head=V(4, 0, b.yaw(-14)), cape=V(-6, 0, 0),
           **shield_at(b, -0.05, -0.62, -0.3))
     k.key(12, 'in', **blow(b, 20, b.near(-0.05, -0.25, 0.86), (0.8, 0.3, -0.2), yaw=-4), spine=V(-2, 0, b.yaw(6)),
           hips=V(0, 0, b.yaw(2)))
-    # Down before him to the ground, the body thrown over it.
     k.key(15, 'in', **blow(b, 92, b.near(-0.05, -0.8, -0.3), (0.6, 0.5, -0.5), yaw=-35), hips_at=V(0, -0.04 * leg, -0.2 * leg),
           hips=V(6, 0, b.yaw(-8)), spine=V(22, 0, b.yaw(-16)), head=V(-10, 0, b.yaw(6)), cape=V(14, 0, 0),
           **shield_at(b, 0.2, 0.05, -0.55))
     k.key(18, 'out', **blow(b, 86, b.near(-0.05, -0.76, -0.25), (0.6, 0.5, -0.5), yaw=-35), hips_at=V(0, -0.04 * leg, -0.18 * leg),
           spine=V(20, 0, b.yaw(-15)))
     k.key(24, spine=V(18, 0, b.yaw(-13)))
-    # The stamp on the fallen foe: the right foot up and down before him, the axe tugged free.
     k.key(24, **feet(b))
     k.key(29, 'out', **feet(b, None, V(0.02, -0.06, 0.14 * leg)), hips_at=V(0.03 * leg, -0.03 * leg, -0.06 * leg),
           spine=V(8, 0, b.yaw(-4)), head=V(4, 0, 0),
@@ -102,7 +97,6 @@ def tally_victory(rig, hand='r', seconds=2.6):
     k.key(33, 'in', **feet(b, None, V(0.02, -0.08, 0)), hips_at=V(0, -0.04 * leg, -0.14 * leg), spine=V(16, 0, 0),
           head=V(-2, 0, 0), cape=V(8, 0, 0))
     k.key(36, 'out', hips_at=V(0, -0.03 * leg, -0.12 * leg), spine=V(14, 0, 0))
-    # Turned to his left to boast of it: the axe up, shaken thrice, the shield arm thrown wide.
     k.key(44, 'out', **boast, **axe_up(b, 0.95, -6), **wide)
     for i, f in enumerate(range(48, 63, 4)):
         s = 1 if i % 2 else -1

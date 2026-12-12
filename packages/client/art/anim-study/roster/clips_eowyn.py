@@ -34,7 +34,7 @@ def duel_idle(rig, hand='r', seconds=2.4):
     leg = b.leg
 
     def pose(f):
-        rock = wave(f, n, 2)  # forward on the rise
+        rock = wave(f, n, 2)
         ch = {}
         ch[f'foot_{b.off}_at'] = b.rest[f'foot_{b.off}_at'] + b.out(0.03, -0.09 - 0.04 * max(rock, 0.0), 0, b.off)
         ch[f'foot_{hand}_at'] = b.rest[f'foot_{hand}_at'] + b.out(0.03, 0.08, 0)
@@ -67,7 +67,6 @@ def defiant_victory(rig, hand='r', seconds=2.4):
     k.key(10, 'out', hips_at=V(0, 0, -0.02 * leg), spine=V(-4, 0, 0), head=V(12, 0, 0), cape=V(2, 0, 0),
           **salute, **guard)
     k.key(16, head=V(14, 0, 0))
-    # The circle at her side: down past her hip and round behind and up, the blade's edge leading.
     side = b.near(0.4, -0.15, -0.25)
     steps = [(20, 100), (23, 160), (26, 220), (29, 290), (32, 340)]
     for i, (f, theta) in enumerate(steps):

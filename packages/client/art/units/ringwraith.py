@@ -42,7 +42,7 @@ import sys
 from mathutils import Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from kit import (  # noqa: E402
+from kit import (
     BOOTS,
     V,
     bone,
@@ -57,18 +57,17 @@ from kit import (  # noqa: E402
     team_material,
     trim_material,
 )
-from clips import fit, robed  # noqa: E402
-from rig import Rig, hold, joint  # noqa: E402
+from clips import fit, robed
+from rig import Rig, hold, joint
 
-# The Ringwraith's own colours (sRGB).
-CLOAK = 0x2C2A2B  # black, lifted just enough that the facets show
-ROBE = 0x56534E  # the long grey robe under the black
-VOID = 0x050505  # the darkness under the hood
-GLEAM = 0xDCDECF  # the faint, pale gleam of the eyes
-SKIN = 0x9A968A  # haggard, grey hands
-BLADE = 0xC8CDC9  # the Morgul-knife's cold, pale steel
+CLOAK = 0x2C2A2B
+ROBE = 0x56534E
+VOID = 0x050505
+GLEAM = 0xDCDECF
+SKIN = 0x9A968A
+BLADE = 0xC8CDC9
 
-M = {}  # materials by name, made once the scene is reset
+M = {}
 
 
 def make_materials():
@@ -81,12 +80,8 @@ def make_materials():
         skin=material('skin', SKIN, roughness=0.85),
         blade=material('blade', BLADE, roughness=0.35, metallic=0.1, emission=BLADE, emission_strength=0.2),
         leather=material('leather', BOOTS, roughness=0.85),
-        # Fittings: the renderer recolours this iron, silver or gold by star level.
         trim=trim_material(),
     )
-
-
-# Helpers -----------------------------------------------------------------------------------------
 
 
 def nearest_on_polyline(points):
@@ -153,30 +148,20 @@ def dags(name, edge, tips, mat, inside):
     return part(name, verts, faces, mat, inside=lambda c: V(inside.x, inside.y, c.z))
 
 
-# Cloak and robe ----------------------------------------------------------------------------------
-
-# The black cloak from the hem up, open at the front below the waist where the grey robe shows: z,
-# half-width, half-depth, centre y, how deep the folds stand out, and half the opening (degrees).
-# The centres move forward up the body, a stoop that thrusts the hood at the enemy.
 CLOAK_RINGS = [
-    (0.13, 0.355, 0.322, 0.045, 0.036, 22),  # the hem, flared
-    (0.42, 0.272, 0.246, 0.03, 0.026, 14),  # knees
-    (0.74, 0.182, 0.158, 0.005, 0.0, 5),  # hips
-    (0.88, 0.165, 0.142, -0.012, 0.0, 0.0),  # the gaunt waist, where the cloak closes
-    (1.03, 0.188, 0.145, -0.04, 0.0, 0.0),  # chest
-    (1.15, 0.175, 0.12, -0.065, 0.0, 0.0),  # shoulders, under the mantle
+    (0.13, 0.355, 0.322, 0.045, 0.036, 22),
+    (0.42, 0.272, 0.246, 0.03, 0.026, 14),
+    (0.74, 0.182, 0.158, 0.005, 0.0, 5),
+    (0.88, 0.165, 0.142, -0.012, 0.0, 0.0),
+    (1.03, 0.188, 0.145, -0.04, 0.0, 0.0),
+    (1.15, 0.175, 0.12, -0.065, 0.0, 0.0),
 ]
-N_CLOAK = 13  # points round a ring, from the left edge of the opening round the back to the right
-# Where the pieces reach inside the next, so nothing opens as the body bends: the skirt down inside
-# the robe below the knees, and the chest down inside the skirt below the waist.
+N_CLOAK = 13
 KNEES_INSIDE = (0.32, 0.268, 0.24, 0.03, 0.026, 14)
 WAIST_INSIDE = (0.8, 0.155, 0.133, -0.008, 0.0, 0.0)
-ROBE_HEM = 0.1  # the grey robe's hem, clear of the ground, so the boots show under it as it strides
-# The robe's own bone: from the middle of the knees' ring, where it hangs from, to the middle of its hem.
+ROBE_HEM = 0.1
 ROBE_TOP, ROBE_FOOT = V(0, 0.03, 0.42), V(0, 0.045, 0.06)
 
-# The ragged hem: for each of its 12 edges, where along it the point hangs, how far it flares out
-# and its z, uneven so it reads as torn. Each vertex of the hem rises or falls a little too.
 HEM_TIPS = [
     (0.5, 0.03, 0.0), (0.35, 0.035, 0.04), (0.6, 0.03, 0.0), (0.4, 0.04, 0.05), (0.55, 0.03, 0.015),
     (0.65, 0.035, 0.0), (0.35, 0.03, 0.045), (0.5, 0.04, 0.0), (0.6, 0.03, 0.03), (0.4, 0.035, 0.0),
@@ -211,7 +196,6 @@ def cloak():
     def centred(c):
         return V(0, 0, c.z)
 
-    # Below the knees, on the robe's own bone: the cloak, its ragged hem and the grey robe.
     with bone('robe'):
         verts, faces, _ = loft([hem, knees], closed=False)
         part('cloak-hem', verts, faces, M['cloak'], inside=centred)
@@ -222,7 +206,6 @@ def cloak():
     joint('robe_top', ROBE_TOP)
     joint('robe_foot', ROBE_FOOT)
 
-    # From inside the robe below the knees up to the waist, on the hips.
     with bone('hips'):
         verts, faces, _ = loft([cloak_ring(*KNEES_INSIDE), knees, hips, waist], closed=False)
         part('cloak-skirt', verts, faces, M['cloak'], inside=centred)
@@ -232,16 +215,11 @@ def cloak():
     joint('pelvis', V(0, 0.005, 0.74))
     joint('waist', V(0, 0.0, 0.85))
 
-    # From inside the skirt below the waist up to the shoulders, on the spine.
     with bone('spine'):
         verts, faces, _ = loft([cloak_ring(*WAIST_INSIDE), waist, chest, shoulders], closed=False)
         part('cloak-chest', verts, faces, M['cloak'], inside=centred)
 
 
-# Legs: hidden under the robe but for the boots, which show under the hem as it strides --------------
-
-# The hip, knee and ankle of the left leg (the right is mirrored): the knee a little forward, so it
-# bends forward, and the toe the foot rolls over.
 HIP, KNEE, ANKLE, TOE = V(0.09, 0.0, 0.72), V(0.1, -0.04, 0.4), V(0.11, -0.02, 0.075), V(0.115, -0.16, 0.02)
 
 
@@ -249,7 +227,6 @@ def legs():
     for s in (-1, 1):
         side = 'l' if s > 0 else 'r'
         hip, knee, ankle, toe = (V(s * p.x, p.y, p.z) for p in (HIP, KNEE, ANKLE, TOE))
-        # A narrow boot, pointed at the toe, and the leg above it up into the robe.
         with bone(f'foot_{side}'):
             box(f'boot-{side}', V(ankle.x, ankle.y - 0.045, 0.036), [V(0, -1, 0), V(1, 0, 0), V(0, 0, 1)],
                 (0.085, 0.032, 0.036), M['leather'], 0.6)
@@ -262,28 +239,20 @@ def legs():
         joint(f'toe_{side}', toe)
 
 
-# Hood --------------------------------------------------------------------------------------------
-
-# The hood is built round the line from the middle of its opening back into it: x across, u up the
-# face and b back. It tips forward a little, so the brow overhangs the dark.
-FACE = V(0, -0.215, 1.235)  # the middle of the opening
+FACE = V(0, -0.215, 1.235)
 HOOD_TIP = math.radians(6)
 BACK = V(0, math.cos(HOOD_TIP), math.sin(HOOD_TIP))
 UP = V(0, -math.sin(HOOD_TIP), math.cos(HOOD_TIP))
 
-# Rings round that line, from the opening back: (x, u) of the top, upper corner, shoulder, side,
-# lower corner and bottom of the left half (mirrored for the right), and how far back the ring is. The
-# rim of the opening is the band between the first two; the peak is the top of the third, over the
-# crown and above the brow, so the hood comes to a point seen from any side, from behind and above too.
 HOOD = [
     ([(0, 0.118), (0.046, 0.1), (0.08, 0.054), (0.094, -0.015), (0.07, -0.086), (0, -0.108)], 0.0),
     ([(0, 0.176), (0.08, 0.15), (0.13, 0.078), (0.148, -0.015), (0.118, -0.124), (0, -0.158)], 0.04),
     ([(0, 0.3), (0.085, 0.205), (0.156, 0.1), (0.18, -0.03), (0.155, -0.168), (0, -0.218)], 0.16),
     ([(0, 0.22), (0.066, 0.17), (0.126, 0.08), (0.156, -0.045), (0.136, -0.17), (0, -0.212)], 0.27),
 ]
-HOOD_BACK = 0.335  # where the back of the hood closes, behind the head
-VOID_DEPTH = 0.055  # how far back the darkness sits from the rim
-NECK = V(0, -0.04, 1.1)  # where the hood turns, inside the mantle's collar
+HOOD_BACK = 0.335
+VOID_DEPTH = 0.055
+NECK = V(0, -0.04, 1.1)
 
 
 def hood_point(x, u, b):
@@ -294,13 +263,12 @@ def hood():
     with bone('head'):
         hood_parts()
     joint('neck', NECK)
-    joint('crown', hood_point(0, HOOD[2][0][0][1], HOOD[2][1]))  # the peak
+    joint('crown', hood_point(0, HOOD[2][0][0][1], HOOD[2][1]))
 
 
 def hood_parts():
     rings = []
     for half, b in HOOD:
-        # Round from the top over the left side (+X), the bottom and the right side back to the top.
         left = [(x, u) for x, u in half]
         right = [(-x, u) for x, u in reversed(half[1:-1])]
         rings.append([hood_point(x, u, b) for x, u in left + right])
@@ -314,31 +282,22 @@ def hood_parts():
     face_mats += [1] * n
     part('hood', verts, faces, [M['team'], M['cloak']], face_mats, inside=centre)
 
-    # The darkness inside, a shallow funnel set back from the rim.
     verts = rings[0] + [hood_point(0, 0.0, VOID_DEPTH)]
     faces = [(i, (i + 1) % n, n) for i in range(n)]
     part('void', verts, faces, M['void'], outward=-BACK)
 
-    # Two faint points of light, slanting up and out, just in front of the dark.
     for s in (-1, 1):
         corners = [(s * 0.016, 0.02), (s * 0.056, 0.034), (s * 0.04, 0.006)]
         verts = [hood_point(x, u, VOID_DEPTH * (1 - math.hypot(x, u) / 0.1) - 0.006) for x, u in corners]
         part(f'eye-{s}', verts, [(0, 1, 2)], M['eyes'], outward=-BACK)
 
 
-# Team colour: a ragged mantle over the shoulders --------------------------------------------------
-
-# The mantle from the collar down, open at the front: z at the front and at the back, half-width,
-# half-depth, centre y, how deep its folds stand out and half the opening (degrees). The collar dips
-# at the front under the hood.
 MANTLE = [
-    (1.07, 1.13, 0.165, 0.158, -0.06, 0.0, 22),  # the collar, round the foot of the hood
-    (1.02, 1.045, 0.245, 0.2, -0.05, 0.008, 30),  # over the shoulders
-    (0.88, 0.8, 0.262, 0.215, -0.04, 0.03, 36),  # the hem, falling to the waist at the back
+    (1.07, 1.13, 0.165, 0.158, -0.06, 0.0, 22),
+    (1.02, 1.045, 0.245, 0.2, -0.05, 0.008, 30),
+    (0.88, 0.8, 0.262, 0.215, -0.04, 0.03, 36),
 ]
-N_MANTLE = 13  # points round, from the left edge of the opening round the back to the right
-# Its hem in tatters, longest down the back: for each edge from the left front round to the right
-# front, where along it the rag hangs, how far it flares out and how far it falls below the hem.
+N_MANTLE = 13
 MANTLE_TIPS = [
     (0.6, 0.015, 0.08), (0.35, 0.02, 0.12), (0.6, 0.025, 0.07), (0.4, 0.03, 0.16), (0.65, 0.03, 0.1),
     (0.35, 0.03, 0.2), (0.6, 0.03, 0.12), (0.4, 0.03, 0.21), (0.55, 0.03, 0.09), (0.35, 0.025, 0.15),
@@ -369,24 +328,18 @@ def mantle():
         dags('mantle-hem', hem, tips, M['team'], centre)
 
 
-# Arms --------------------------------------------------------------------------------------------
-
-# The right arm holds the knife low and forward; the left reaches out, its claw open.
 R_SHOULDER, R_ELBOW, R_WRIST = V(-0.17, -0.055, 0.99), V(-0.29, -0.05, 0.85), V(-0.325, -0.29, 0.71)
 L_SHOULDER, L_ELBOW, L_WRIST = V(0.17, -0.055, 0.99), V(0.3, -0.1, 0.88), V(0.27, -0.37, 0.91)
-# Each sleeve: radius at the shoulder, the elbow, along the forearm and at the open cuff.
 SLEEVE = [0.058, 0.066, 0.085, 0.112]
-CUFF = 0.88  # how far from the elbow to the wrist the cuff ends
-ELBOW_OVERLAP = 0.03  # how far the upper sleeve runs on past the elbow, and the lower starts above it
-FIST = 0.09  # from the wrist to the end of the hand
+CUFF = 0.88
+ELBOW_OVERLAP = 0.03
+FIST = 0.09
 
 
 def sleeve(side, shoulder, elbow, wrist):
     s = side[0]
     cuff = elbow.lerp(wrist, CUFF)
     middle = elbow.lerp(wrist, 0.45)
-    # The sleeve as it was built, but in two at the elbow: the upper sleeve carried on past it along
-    # its band and the lower from above it, so the elbow can bend.
     rings = limb_rings([shoulder, elbow, middle, cuff], SLEEVE, n=6, phase=30)
     upper = [rings[0], [p + ELBOW_OVERLAP / (elbow - shoulder).length * (p - q) for p, q in zip(rings[1], rings[0])]]
     lower = [[p + ELBOW_OVERLAP / (middle - elbow).length * (p - q) for p, q in zip(rings[1], rings[2])]] + rings[2:]
@@ -397,7 +350,6 @@ def sleeve(side, shoulder, elbow, wrist):
     with bone(f'forearm_{s}'):
         verts, faces, _ = loft(lower)
         part(f'cuff-sleeve-{side}', verts, faces, M['cloak'], inside=nearest_on_polyline([elbow, middle, cuff]))
-        # Rags hang from the cuff.
         u, v = frame(along)
         ring = [cuff + SLEEVE[-1] * (math.cos(t) * u + math.sin(t) * v)
                 for t in (math.radians(30) + math.tau * i / 6 for i in range(6))]
@@ -408,7 +360,6 @@ def sleeve(side, shoulder, elbow, wrist):
             verts.append(mid + 0.05 * along + V(0, 0, -0.05) + 0.02 * (mid - cuff).normalized())
             faces.append((i, (i + 1) % 6, len(verts) - 1))
         part(f'cuff-{side}', verts, faces, M['cloak'], inside=lambda c: cuff + (c - cuff).dot(along) * along)
-        # The thin wrist, from the dark of the sleeve.
         limb(f'wrist-{side}', [elbow.lerp(wrist, 0.6), wrist], [0.03, 0.03], M['skin'], n=4, phase=45)
     joint(f'shoulder_{s}', shoulder)
     joint(f'elbow_{s}', elbow)
@@ -420,7 +371,7 @@ def claw():
     """The left hand, open and reaching, its long fingers hooked."""
     ahead = (L_WRIST - L_ELBOW).normalized()
     down = (V(0, 0, -1) - V(0, 0, -1).dot(ahead) * ahead).normalized()
-    across = ahead.cross(down)  # towards +X for this hand
+    across = ahead.cross(down)
     palm = L_WRIST + 0.045 * ahead
     box('palm', palm, [ahead, down, across], (0.048, 0.02, 0.046), M['skin'], 0.9)
     knuckles = palm + 0.044 * ahead + 0.006 * down
@@ -429,20 +380,16 @@ def claw():
         bend = base + length * (0.058 * ahead + 0.012 * down) + spread * 0.25 * across
         tip = bend + length * (0.03 * ahead + 0.045 * down) + spread * 0.2 * across
         limb(f'finger-{k}', [base, bend, tip], [0.012, 0.01, 0.0], M['skin'], n=3)
-    # The thumb, from the inside of the palm, hooked in under it.
     base = palm - 0.04 * across + 0.01 * ahead
     bend = base + 0.045 * ahead - 0.03 * across + 0.015 * down
     tip = bend + 0.02 * ahead + 0.035 * down + 0.008 * across
     limb('thumb', [base, bend, tip], [0.013, 0.011, 0.0], M['skin'], n=3)
 
 
-# The Morgul-knife, in the right hand ------------------------------------------------------------
-
-KNIFE = V(-0.12, -1, 0.36).normalized()  # forward, a little out and up
+KNIFE = V(-0.12, -1, 0.36).normalized()
 BLADE_LENGTH = 0.42
-# Stations along the blade: fraction of its length, half-width and half-thickness.
 BLADE_STATIONS = [(0.0, 0.027, 0.01), (0.3, 0.034, 0.01), (0.74, 0.023, 0.008)]
-BLADE_ROLL = 40  # degrees the flat is turned from upright towards the sky, to catch the light
+BLADE_ROLL = 40
 
 
 def knife():
@@ -453,8 +400,7 @@ def knife():
     across = ahead.cross(up)
     box('fist', fist, [ahead, up, across], (0.048, 0.05, 0.052), M['skin'], 0.85)
 
-    # The flat of the blade faces `side`, its edges along `width`.
-    level = V(KNIFE.y, -KNIFE.x, 0).normalized()  # across the blade, level
+    level = V(KNIFE.y, -KNIFE.x, 0).normalized()
     upright = level.cross(KNIFE).normalized()
     if upright.z < 0:
         upright = -upright
@@ -474,7 +420,6 @@ def knife():
     faces += [(last + i, last + (i + 1) % 4, tip) for i in range(4)]
     part('blade', verts, faces, M['blade'], inside=lambda c: guard + (c - guard).dot(KNIFE) * KNIFE)
 
-    # A cross-guard, its arms swept forward, the grip and a pommel, the fittings in `trim`.
     for s in (-1, 1):
         arm = guard + s * 0.058 * width + 0.02 * KNIFE
         mid = guard.lerp(arm, 0.5)
@@ -486,24 +431,18 @@ def knife():
 
 
 def hands(made=None, blade=None):
-    # The claw, or what the 2★ model holds in its place (`made`), in the left hand; the knife, or what
-    # the Eye's Nazgûl holds in its place (`blade`, which returns the same), in the right.
     with bone('hand_l'):
         (made or claw)()
     with bone('hand_r'):
         grip, point, edge = (blade or knife)()
-    # The knife from the grip in the fist to its point, an edge turned up and out.
     hold('r', grip, point, point + 0.1 * edge)
 
 
-# Fittings ----------------------------------------------------------------------------------------
-
-CLASP = V(0, -0.214, 1.056)  # the middle of the clasp, across the mantle's opening at the throat
-CLASP_SIZE = (0.044, 0.05, 0.022)  # its half-width, half-height and how far its middle stands out
-# The belt's lower and upper edges: z, and how much wider than the cloak it is there.
+CLASP = V(0, -0.214, 1.056)
+CLASP_SIZE = (0.044, 0.05, 0.022)
 BELT = [(0.862, 1.045), (0.902, 1.045)]
 BUCKLE = V(0, -0.158, 0.882)
-BOSS = 0.58  # where the bosses sit on the mantle, from its collar (0) to over the shoulder (1)
+BOSS = 0.58
 
 
 def cloak_at(z):
@@ -518,16 +457,12 @@ def cloak_at(z):
 def fittings():
     """The clasp at the throat, the belt cinching the cloak at the waist with its buckle, and a boss
     pinning the mantle on each shoulder; the knife's guard and pommel are in knife()."""
-    # The clasp: a lozenge with a raised middle, pinning the mantle's fronts under the hood. It rides
-    # the spine with the mantle.
     w, h, rise = CLASP_SIZE
     out = V(0, -1, 0.2).normalized()
     verts = [CLASP + V(0, 0, h), CLASP + V(w, 0, 0), CLASP - V(0, 0, h), CLASP - V(w, 0, 0), CLASP + rise * out]
     with bone('spine'):
         part('clasp', verts, [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)], M['trim'], inside=CLASP - 0.01 * out)
 
-    # The belt, round the gaunt waist where the cloak closes, and its buckle in front. They ride the
-    # hips with the skirt, over the top of it, where the chest comes out of it.
     rings = []
     for z, grow in BELT:
         _, rx, ry, cy, _, _ = cloak_at(z)
@@ -539,8 +474,6 @@ def fittings():
         axes = [V(0, -1, 0), V(1, 0, 0), V(0, 0, 1)]
         box('buckle', BUCKLE, axes, (0.012, 0.034, 0.03), M['trim'], 0.7)
 
-    # A boss on top of each shoulder, between the mantle's collar and the ring over the shoulder, on
-    # the spine with the mantle.
     collar, shoulder = MANTLE[0], MANTLE[1]
     for s in (-1, 1):
         a = 0 if s > 0 else math.pi
@@ -553,11 +486,6 @@ def fittings():
             cone(f'boss-{s}', at - 0.004 * normal, at + 0.036 * normal, 0.04, M['trim'], n=6, back=None)
 
 
-# Its clips (../clips.py): the Nazgûl's. It runs low with its hood thrust ahead and its claw
-# reaching, the boots striding under the hem; stabs with the Morgul-knife, thrust out and to its
-# side so the blow shows past it from behind; reaches out with the Black Breath (grasp); and sinks
-# down into its own robes as it dies. The robe below the knees hangs plumb, twists with the stride
-# and rests on the ground (robed()).
 CLIPS = robed(fit({
     'move': ('run', {'heavy': 0.3, 'stride': 0.6, 'lift': 0.18, 'lean': 16.0, 'off': 'high'}),
     'attack': ('thrust', {'out': 20.0, 'wide': 0.3}),

@@ -20,20 +20,20 @@ from character.common import bob, feet
 HAND = 'r'
 
 
-OUT = 0.3  # how far out from his shoulder the mace goes up (his shipped raise's `out`)
+OUT = 0.3
 
 
-LEAN = 10.0  # and how far its head tips out to its side as it does (raise's `lean`)
+LEAN = 10.0
 
 
 def turn(axis, degrees):
     return Quaternion(axis, math.radians(degrees))
 
 
-PALM_UP = turn((0, 1, 0), 180) @ turn((1, 0, 0), 90)  # the open hand's fingers ahead, its palm up
+PALM_UP = turn((0, 1, 0), 180) @ turn((1, 0, 0), 90)
 
 
-PALM_DOWN = turn((1, 0, 0), 90)  # and turned over, palm down
+PALM_DOWN = turn((1, 0, 0), 90)
 
 
 def mace_up(b, height, theta=0.0, out=OUT, ahead=-0.05):
@@ -67,8 +67,8 @@ def eye_idle(rig, hand=HAND, seconds=3.6):
         u = f / n
         roll = wave(f, n, 1)
         breath = wave(f, n, 2, -0.1)
-        search = math.sin(math.tau * u + 0.5 * math.sin(math.tau * u))  # lingers at either end
-        crush = bob(f, n, 1, 0.5) ** 2  # palm up at frame 0, over and down halfway
+        search = math.sin(math.tau * u + 0.5 * math.sin(math.tau * u))
+        crush = bob(f, n, 1, 0.5) ** 2
         ch = feet(b, V(0.03, 0, 0), V(-0.03, 0, 0))
         ch['hips_at'] = V(0.06 * leg * roll, 0, -0.04 * leg + 0.015 * leg * breath)
         ch['hips'] = V(0, -4.0 * roll, 4.0 * wave(f, n, 1, 0.2))
@@ -114,5 +114,4 @@ def fitted(idle, victory):
     return {'idle': clips['idle'], 'victory': clips['victory']}
 
 
-# Its idle and victory, as its Rig takes them (rig.py, Rig.build()).
 CLIPS = fitted(eye_idle, dominion_victory)

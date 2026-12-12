@@ -35,8 +35,8 @@ import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from clips import fit, resting  # noqa: E402
-from kit import (  # noqa: E402
+from clips import fit, resting
+from kit import (
     BOOTS,
     EYES,
     LEATHER,
@@ -60,16 +60,15 @@ from kit import (  # noqa: E402
     tube,
     wind,
 )
-from rig import Rig, hold, joint  # noqa: E402
+from rig import Rig, hold, joint
 
-# Glóin's own colours (sRGB); the rest come from the kit.
-BEARD = 0xA25A3A  # red going grey: a faded rust
-GREY = 0xB4ACA2  # the grey at the ends of his forks, his brows and moustache
-SKIN = 0xD49C7E  # ruddy
-COAT = 0x4F3E31  # his long coat of dark brown leather
+BEARD = 0xA25A3A
+GREY = 0xB4ACA2
+SKIN = 0xD49C7E
+COAT = 0x4F3E31
 BREECHES = 0x4E4339
 
-M = {}  # materials by name, made once the scene is reset
+M = {}
 
 
 def make_materials():
@@ -89,15 +88,11 @@ def make_materials():
     )
 
 
-# Body --------------------------------------------------------------------------------------------
+LEAN = 4
 
-LEAN = 4  # degrees the body above the hips leans forward; less than his son, he carries his belly
-
-# Feet planted wide, the left a little forward, toes turned out.
 RIGHT_ANKLE, RIGHT_YAW = V(-0.17, 0.05, 0.10), -18
 LEFT_ANKLE, LEFT_YAW = V(0.175, -0.045, 0.10), 16
 
-# The boot from the sole up, in the foot's own frame (toes towards -y), as Gimli's (gimli.py).
 BOOT_RINGS = [
     (0.0, [(0.088, -0.02), (0.074, 0.08), (0.066, -0.14)]),
     (0.062, [(0.088, -0.01), (0.076, 0.08), (0.064, -0.106)]),
@@ -141,31 +136,26 @@ def legs():
         joint(f'ankle_{s}', ankle)
 
 
-# His long coat as a barrel of octagons: z, half-width, half-depth and centre y. Its skirt reaches his
-# knees, open at the front over his breeches (the front facet left out), and his belly swells over the
-# belt. It is in two pieces, which bend at the belt: the skirt and the belt on his hips, and the chest on
-# his spine, from a ring inside the belt (WAIST) up to his shoulders, under the mantle.
 TORSO = [
-    (0.24, 0.29, 0.25, 0.0),  # hem, flared over the knees
-    (0.36, 0.27, 0.235, -0.005),  # hips
-    (0.425, 0.296, 0.262, -0.02),  # belt, lower edge, under the belly
-    (0.495, 0.305, 0.27, -0.022),  # belt, upper edge
+    (0.24, 0.29, 0.25, 0.0),
+    (0.36, 0.27, 0.235, -0.005),
+    (0.425, 0.296, 0.262, -0.02),
+    (0.495, 0.305, 0.27, -0.022),
 ]
 CHEST = [
-    (0.44, 0.285, 0.25, -0.02),  # inside the belt
-    (0.585, 0.33, 0.29, -0.03),  # the round belly and chest
-    (0.715, 0.30, 0.205, 0.005),  # shoulders
+    (0.44, 0.285, 0.25, -0.02),
+    (0.585, 0.33, 0.29, -0.03),
+    (0.715, 0.30, 0.205, 0.005),
 ]
-TORSO_BANDS = [0, 0, 1]  # the coat, then the belt
+TORSO_BANDS = [0, 0, 1]
 PELVIS, WAIST = V(0, 0, 0.33), V(0, 0.02, 0.46)
-FRONT = (2,)  # the skirt's facets left open at the front, between its two front panels
+FRONT = (2,)
 
 
 def torso():
     rings = [ellipse(0, cy, z, rx, ry, 8, 22.5) for z, rx, ry, cy in TORSO]
     verts, faces, bands = loft(rings)
     face_mats = [TORSO_BANDS[b] for b in bands]
-    # The breeches show in the slit at the front of the skirt: a panel set back behind it.
     keep = [i for i, (f, b) in enumerate(zip(faces, bands)) if not (b == 0 and f[0] % 8 == 5)]
     faces = [faces[i] for i in keep]
     face_mats = [face_mats[i] for i in keep]
@@ -186,8 +176,6 @@ def torso():
     joint('waist', WAIST)
 
 
-# Arms: sleeves of the coat, leather cuffs, big fists. The right forearm points forward with the axe
-# upright in the fist; the left is set akimbo, its fist on his hip by the belt.
 R_SHOULDER, R_ELBOW = V(-0.30, 0.02, 0.64), V(-0.39, 0.0, 0.47)
 R_WRIST, R_FIST = V(-0.397, -0.11, 0.497), V(-0.397, -0.162, 0.505)
 L_SHOULDER, L_ELBOW = V(0.30, 0.02, 0.64), V(0.45, 0.05, 0.52)
@@ -216,11 +204,8 @@ def arm(side, shoulder, elbow, wrist, fist, fist_up, thumb=False):
 
 
 def left_arm():
-    # Akimbo: the elbow out, the fist set on his hip with its knuckles down.
     arm('left', L_SHOULDER, L_ELBOW, L_WRIST, L_FIST, V(0.3, 0.2, -1.0))
 
-
-# Head --------------------------------------------------------------------------------------------
 
 NECK = V(0, 0.02, 0.79)
 
@@ -235,7 +220,6 @@ def head(hood_made=None):
 
 
 def features():
-    # The face: a shallow pyramid of planes round the root of the nose, as Gimli's, a little broader.
     rim = [
         V(-0.115, -0.128, 0.948), V(0.115, -0.128, 0.948), V(0.142, -0.1, 0.884),
         V(0.078, -0.153, 0.846), V(0, -0.163, 0.84), V(-0.078, -0.153, 0.846),
@@ -244,7 +228,6 @@ def features():
     root = V(0, -0.175, 0.904)
     plate = [(rim[i], rim[(i + 1) % 7], root) for i in range(7)]
     part('face', rim + [root], [(i, (i + 1) % 7, 7) for i in range(7)], M['skin'], outward=V(0, -1, 0))
-    # The back of his head, inside the hood, closed so nothing shows through its opening.
     rings = [ellipse(0, 0.03, z, 0.14, 0.135, 6, 0) for z in (0.8, 0.96)]
     verts, faces, _ = loft(rings)
     part('scalp', verts, faces, M['grey'], inside=lambda c: V(0, 0.03, c.z))
@@ -254,14 +237,12 @@ def features():
         verts = [V(x, on_surface(plate, x, z) - 0.006, z) for x, z in corners]
         part(f'eye-{s}', verts, [(0, 1, 2)], M['eyes'], outward=V(0, -1, 0))
 
-    # A broad, bulbous nose, redder than his cheeks.
     top, hump, tip = V(0, -0.15, 0.935), V(0, -0.2, 0.905), V(0, -0.258, 0.862)
     left, right, under = V(-0.062, -0.158, 0.866), V(0.062, -0.158, 0.866), V(0, -0.18, 0.845)
     verts = [top, hump, tip, left, right, under]
     faces = [(0, 3, 1), (0, 1, 4), (1, 3, 2), (1, 2, 4), (3, 5, 2), (5, 4, 2)]
     part('nose', verts, faces, M['skin'], inside=V(0, -0.12, 0.89))
 
-    # Bushy grey brows, jutting and drooping at their outer ends.
     sections = [
         [V(-0.14, -0.1, 0.958), V(-0.15, -0.165, 0.935), V(-0.138, -0.108, 0.912)],
         [V(0, -0.14, 0.958), V(0, -0.212, 0.934), V(0, -0.15, 0.904)],
@@ -272,9 +253,6 @@ def features():
     part('brows', verts, faces, M['grey'], inside=V(0, -0.09, 0.94))
 
 
-# His travelling hood, drawn up: rings round his head from the mantle up, open at the face, to a point
-# falling back. Each ring: z, half-width, half-depth, centre y; the hood stands off his head and is open
-# over his face (HOOD_OPEN degrees either side of straight ahead) up to the ring above his brows.
 HOOD = [
     (0.80, 0.205, 0.2, 0.025),
     (0.93, 0.2, 0.19, 0.01),
@@ -295,7 +273,6 @@ def hood():
             ring.append(V(rx * math.cos(a), cy + ry * math.sin(a), z))
         open_rings.append(ring)
     verts, faces, _ = loft(open_rings, closed=False)
-    # Above his brows it closes: the top ring, all round, and the point falling back.
     top = len(verts)
     z, rx, ry, cy = HOOD_TOP[0]
     for i in range(HOOD_POINTS):
@@ -304,7 +281,7 @@ def hood():
     last = (len(HOOD) - 1) * HOOD_POINTS
     for i in range(HOOD_POINTS - 1):
         faces.append((last + i, last + i + 1, top + i + 1, top + i))
-    faces.append((last + HOOD_POINTS - 1, last, top, top + HOOD_POINTS - 1))  # over the brow
+    faces.append((last + HOOD_POINTS - 1, last, top, top + HOOD_POINTS - 1))
     verts.append(HOOD_PEAK)
     peak = len(verts) - 1
     faces += [(top + i, top + (i + 1) % HOOD_POINTS, peak) for i in range(HOOD_POINTS)]
@@ -312,8 +289,6 @@ def hood():
 
 
 def beard():
-    # From the cheeks down over his chest: the upper beard as a sheet in a W, as Gimli's, to the
-    # middle of his chest, then two forks, each bound with a clasp, to their grey tips at his belt.
     half = [
         [(-0.155, -0.04, 0.955), (-0.145, -0.114, 0.886), (-0.078, -0.157, 0.85), (0.0, -0.17, 0.842)],
         [(-0.176, -0.07, 0.8), (-0.168, -0.215, 0.768), (-0.08, -0.24, 0.763), (0.0, -0.27, 0.758)],
@@ -334,7 +309,6 @@ def beard():
         clasp = V(s * 0.09, -0.336, 0.585)
         box(f'beard-clasp-{s}', clasp, [V(0, 0, 1), V(0, -1, 0), V(1, 0, 0)], (0.024, 0.05, 0.062), M['trim'], 0.85)
 
-    # A moustache in two grey sweeps from under the nose out over the beard.
     for s in (-1, 1):
         root = [V(s * 0.01, -0.18, 0.874), V(s * 0.01, -0.214, 0.856), V(s * 0.01, -0.178, 0.842)]
         mid = [V(s * 0.07, -0.198, 0.854), V(s * 0.07, -0.24, 0.834), V(s * 0.07, -0.198, 0.818)]
@@ -343,9 +317,6 @@ def beard():
         verts.append(tip)
         faces += [(3, 4, 6), (4, 5, 6), (5, 3, 6)]
         part(f'moustache-{s}', verts, faces, M['grey'], inside=V(s * 0.06, -0.17, 0.84))
-
-
-# Team colour: the mantle the hood falls to, its clasp, and the long cape -------------------------
 
 
 def mantle(pauldrons=None):
@@ -364,7 +335,6 @@ def shoulders():
     hem = ellipse(0, 0.025, 0, 0.395, 0.282, 8, 0, [z - 0.05 for z in shoulder_z])
     verts, faces, _ = loft([hem, shoulder, dome, neck])
     part('mantle', verts, faces, M['team'], inside=V(0, 0.03, 0.6))
-    # The clasp at his throat, half hidden by his beard, on his left.
     box('cloak-clasp', V(0.13, -0.21, 0.79), [V(0, -1, 0.3), V(1, 0, 0), V(0, 0, 1)], (0.02, 0.038, 0.038),
         M['trim'], 0.7)
 
@@ -377,7 +347,6 @@ def cape():
 
 
 def folds():
-    # A travelling cloak down his back to his calves, in four folds, the hem lowest in the middle.
     levels = [
         (0.70, 0.70, 0.35, 0.245, 0.03, 30, 0.0),
         (0.44, 0.46, 0.355, 0.315, 0.02, 20, 0.035),
@@ -396,14 +365,9 @@ def folds():
     part('cape', verts, faces, M['team'], inside=lambda c: V(0, 0, c.z))
 
 
-# The broad axe, in his right hand ----------------------------------------------------------------
-
 HAFT = V(-0.02, -0.22, 1.0).normalized()
 BLADE_OUT = V(-math.cos(math.radians(12)), -math.sin(math.radians(12)), 0)
 
-# The blade's outline from the top of the eye round the edge to its bottom, as Gimli's but bearded:
-# its lower horn drawn down along the haft. (u, v): u outwards from the haft, v along it; and its
-# half-thickness, 0 on the edge.
 BLADE = [
     ((0.032, 0.06), 0.02),
     ((0.115, 0.08), 0.016),
@@ -417,7 +381,7 @@ BLADE = [
 ]
 BLADE_SCALE = 1.22
 BEVEL = [(0.165, 0.125), (0.2, 0.07), (0.214, -0.02), (0.196, -0.12), (0.138, -0.19)]
-EYE = 0.5  # where the head is forged round the haft, up from the fist
+EYE = 0.5
 
 
 def axe():
@@ -481,10 +445,6 @@ def axe_parts():
     part('blade', verts, faces, M['steel'])
 
 
-# His clips (../clips.py): the Dwarves' heavy run; an overhand chop of the broad axe onto the foe ahead, as
-# Gimli's (a forehand slash swung the broad blade out past the side of his hex); and for his cast, Cleaving blow, a Captain's great blow
-# down in front and the axe thrust up after it (`rally`). His left fist stays on his hip as he stands,
-# runs and strikes (resting()); all of it kept in his room between frames as well.
 CLIPS = resting(fit({
     'move': ('run', {'heavy': 1.0}),
     'attack': ('chop', {}),

@@ -61,8 +61,8 @@ import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
-MARGIN = 0.004  # deeper than this counts: faceted parts touching at rest are a hair either side
-STEP = 0.01  # spacing of the samples along each edge
+MARGIN = 0.004
+STEP = 0.01
 
 
 def options():
@@ -76,7 +76,7 @@ def options():
             named[key] = [x for x in value.split(',') if x]
         else:
             plain.append(arg)
-    if len(plain) == 3:  # the old form: the clips after the chest
+    if len(plain) == 3:
         named['clips'] = plain.pop().split(',')
     if len(plain) != 2:
         raise SystemExit('clash.py: give the model and the chest material (README.md, Checking clashes)')
@@ -86,7 +86,7 @@ def options():
 PATH, CHEST, OPTS = options()
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
-scene.render.fps = 30  # the clips' rate, so their frames import on whole frames
+scene.render.fps = 30
 bpy.ops.import_scene.gltf(filepath=PATH)
 arm = next(o for o in scene.objects if o.type == 'ARMATURE')
 mesh = next(o for o in scene.objects if o.type == 'MESH')
@@ -131,7 +131,7 @@ class Target:
             if n.length < 0.5:
                 continue
             d = n.dot(f.verts[0].co)
-            if d - n.dot(middle) < 0:  # turned in: turn it out
+            if d - n.dot(middle) < 0:
                 n, d = -n, -d
             normals.append(tuple(n))
             offsets.append(d)
@@ -208,7 +208,6 @@ for bone in OPTS['targets']:
     else:
         print(f'TARGET {bone}: no parts, not tested')
 
-# What the hands carry: the bones below them and those named, and samples along their edges.
 carried = set()
 for name in ('hand_l', 'hand_r', *OPTS['carried']):
     if name in bones:
@@ -228,7 +227,7 @@ for e in me.edges:
         whats.append(what)
 heads, tails = np.array(heads, dtype=int), np.array(tails, dtype=int)
 shares = np.array(shares, dtype=float)[:, None]
-built = REST[heads] + (REST[tails] - REST[heads]) * shares  # each sample as built
+built = REST[heads] + (REST[tails] - REST[heads]) * shares
 labels = np.array(labels)
 by_bone = defaultdict(list)
 for i in sorted({*heads, *tails}):
@@ -296,7 +295,7 @@ for action in sorted(bpy.data.actions, key=lambda a: a.name):
     data.action_slot = action.slots[0]
     last = round(action.frame_range[1])
     summary = defaultdict(list)
-    for f in [x / 2 for x in range(2 * last + 1)]:  # every frame and the half frames between
+    for f in [x / 2 for x in range(2 * last + 1)]:
         scene.frame_set(int(f), subframe=f - int(f))
         found = clashes(skins())
         frames_hit += bool(found)

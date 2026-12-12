@@ -77,7 +77,7 @@ def stamp_idle(rig, hand='r', seconds=2.4):
     def pose(f):
         up_l, up_r = lift(f, 0.0), lift(f, 0.5)
         hit = landed(f, 0.0) + landed(f, 0.5)
-        shift = wave(f, n, 1, -0.06)  # weight onto the right (−X) foot as the left lifts, and back
+        shift = wave(f, n, 1, -0.06)
         ch = feet(b, V(0.02, 0, 0.2 * leg * up_l), V(-0.02, 0, 0.2 * leg * up_r))
         ch['hips_at'] = V(-0.05 * leg * shift, 0, -0.05 * leg - 0.05 * leg * hit + 0.02 * leg * (up_l + up_r))
         ch['hips'] = V(0, 5.0 * shift, 5.0 * wave(f, n, 1, 0.2))

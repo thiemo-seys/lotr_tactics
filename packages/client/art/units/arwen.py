@@ -43,8 +43,8 @@ import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from clips import Body, Keys, Steed, fit, frames_for, hanging, seated, timed  # noqa: E402
-from kit import (  # noqa: E402
+from clips import Body, Keys, Steed, fit, frames_for, hanging, seated, timed
+from kit import (
     EYES,
     MOUNTED_BUDGET,
     STEEL,
@@ -67,20 +67,19 @@ from kit import (  # noqa: E402
     tube,
     wind,
 )
-from mounts import horse  # noqa: E402
-from rig import Clip, Rig, hold, joint  # noqa: E402
+from mounts import horse
+from rig import Clip, Rig, hold, joint
 
-# Arwen's own colours (sRGB); the rest come from the kit.
-COAT = 0xEDECE6  # Asfaloth, white
-POINTS = 0xD2D0C8  # his mane, tail and lower legs, a pale grey so they show
-GOWN = 0x5E4A78  # dusk violet
-HAIR = 0x2A2220  # dark, near black, lifted so its facets show
-SKIN = 0xEACDB4  # fair
+COAT = 0xEDECE6
+POINTS = 0xD2D0C8
+GOWN = 0x5E4A78
+HAIR = 0x2A2220
+SKIN = 0xEACDB4
 LIPS = 0xA8705F
-BOOTS = 0x4A4448  # soft grey riding boots
-GEM = 0xF4F6FA  # the Evenstar's white
+BOOTS = 0x4A4448
+GEM = 0xF4F6FA
 
-M = {}  # materials by name, made once the scene is reset
+M = {}
 
 
 def make_materials():
@@ -94,29 +93,25 @@ def make_materials():
         boots=material('boots', BOOTS, roughness=0.85),
         steel=material('steel', STEEL, roughness=0.4, metallic=0.1),
         gem=material('gem', GEM, roughness=0.3, emission=GEM, emission_strength=0.6),
-        trim=trim_material(),  # fittings, recoloured by star
+        trim=trim_material(),
     )
 
-
-# Rider: seated as Éomer is, leaning a little forward above the saddle --------------------------------
 
 LEAN = 4
 PIVOT = V(0, 0.05, 0.80)
 LEANING = Matrix.Translation(PIVOT) @ Matrix.Rotation(math.radians(LEAN), 4, 'X') @ Matrix.Translation(-PIVOT)
 
-# The body as octagons: z, half-width, half-depth and centre y. The skirt and the girdle on her hips;
-# the bodice on her spine, from a ring inside the girdle up to her neck.
 SKIRT = [
-    (0.75, 0.15, 0.12, 0.06),  # in the saddle
-    (0.88, 0.128, 0.098, 0.05),  # the girdle, lower edge
-    (0.91, 0.132, 0.1, 0.05),  # the girdle, upper edge
+    (0.75, 0.15, 0.12, 0.06),
+    (0.88, 0.128, 0.098, 0.05),
+    (0.91, 0.132, 0.1, 0.05),
 ]
-SKIRT_BANDS = [0, 1]  # the gown, then the girdle
+SKIRT_BANDS = [0, 1]
 BODICE = [
-    (0.885, 0.122, 0.092, 0.05),  # inside the girdle
-    (1.0, 0.145, 0.108, 0.045),  # the breast
-    (1.075, 0.158, 0.1, 0.05),  # the shoulders, inside the mantle
-    (1.16, 0.052, 0.05, 0.058),  # the neck
+    (0.885, 0.122, 0.092, 0.05),
+    (1.0, 0.145, 0.108, 0.045),
+    (1.075, 0.158, 0.1, 0.05),
+    (1.16, 0.052, 0.05, 0.058),
 ]
 PELVIS, WAIST = V(0, 0.05, 0.80), V(0, 0.08, 0.90)
 
@@ -131,7 +126,6 @@ def body():
     verts, faces, _ = loft(rings)
     with bone('spine'):
         part('bodice', verts, faces, M['gown'], inside=lambda c: V(0, 0.05, c.z))
-        # The Evenstar on her breast, a white gem in a setting, on a fine chain hidden by the mantle.
         at = V(0, -0.075, 1.02)
         box('evenstar-setting', at, [V(0, -1, 0.2), V(1, 0, 0), V(0, 0.2, 1)], (0.006, 0.026, 0.032), M['trim'])
         cone('evenstar', at + V(0, -0.006, 0.0), at + V(0, -0.03, -0.004), 0.02, M['gem'], n=4, phase=45,
@@ -140,8 +134,6 @@ def body():
     joint('waist', WAIST)
 
 
-# Legs astride the horse, as Éomer's: thighs forward and down along the saddle, the gown falling over
-# her knees to her boots.
 HIP, KNEE, ANKLE = V(0.1, 0.04, 0.82), V(0.295, -0.1, 0.665), V(0.305, -0.025, 0.435)
 KNEE_OVERLAP = 0.03
 
@@ -156,7 +148,6 @@ def legs():
         with bone(f'thigh_{side}'):
             verts, faces, _ = loft(thigh)
             part(f'thigh-{s}', verts, wind(verts, faces, inside=nearest_on_polyline([hip, knee])), M['gown'])
-        # The gown falls from the knee, flaring to a hem above the boot.
         down = (ankle - knee).normalized()
         hem = knee + 0.75 * (ankle - knee)
         with bone(f'shin_{side}'):
@@ -172,9 +163,7 @@ def legs():
         joint(f'toe_{side}', heel + 0.07 * Vector(axes[0]).normalized())
 
 
-# Head: Galadriel's (galadriel.py), carried back to her seat, with dark hair -------------------------
-
-HEAD_AT = V(0, 0.05, -0.01)  # where Galadriel's head goes on her
+HEAD_AT = V(0, 0.05, -0.01)
 HAIR_RINGS = [
     [(0.116, 0.0, 1.2), (0.088, 0.094, 1.19), (0.0, 0.122, 1.19), (-0.088, 0.094, 1.19),
      (-0.116, 0.0, 1.2), (-0.072, -0.035, 1.24), (0.0, -0.03, 1.24), (0.072, -0.035, 1.24)],
@@ -224,7 +213,6 @@ def features():
     left, right = V(0.019, -0.122, 1.318), V(-0.019, -0.122, 1.318)
     part('nose', [top, tip, under, left, right], [(0, 3, 1), (0, 1, 4), (3, 2, 1), (1, 2, 4)], M['skin'],
          inside=V(0, -0.1, 1.34))
-    # Dark brows, level and fine, so her face reads as hers and not Galadriel's.
     for s in (-1, 1):
         verts = [V(s * 0.018, -0.134, 1.405), V(s * 0.054, -0.128, 1.418), V(s * 0.094, -0.104, 1.412),
                  V(s * 0.092, -0.104, 1.401), V(s * 0.054, -0.129, 1.407), V(s * 0.02, -0.131, 1.396)]
@@ -238,8 +226,6 @@ def features():
     tube('neck', V(0, 0.01, 1.12), V(0, -0.004, 1.28), [(0, 0.042), (1, 0.038)], M['skin'])
 
 
-# Her long hair falls from the back of her head over the cloak to the saddle, in locks ending in
-# points, on a bone of its own that hangs from her head (clips.hanging()).
 HAIR_ROOT, HAIR_TIP = V(0, 0.06, 1.38), V(0, 0.27, 0.9)
 
 
@@ -277,8 +263,6 @@ def head():
         obj.data.transform(Matrix.Translation(HEAD_AT))
 
 
-# The cloak, in the team colour: a mantle over her shoulders, and a cape down her back over the saddle
-
 def mantle():
     neck_z = [1.15, 1.16, 1.17, 1.16, 1.15, 1.13, 1.12, 1.13]
     neck = ellipse(0, 0.055, 0, 0.09, 0.085, 8, 0, neck_z)
@@ -288,12 +272,11 @@ def mantle():
     verts, faces, _ = loft([hem, shoulder, neck])
     with bone('spine'):
         part('mantle', verts, faces, M['team'], inside=V(0, 0.05, 1.0))
-        # A clasp at her throat, pinning the mantle.
         cone('clasp', V(0, -0.03, 1.125), V(0, -0.05, 1.12), 0.024, M['trim'], n=6, back=None)
 
 
 def cape():
-    levels = [  # z at the middle and at the edges, half-width, half-depth, centre y, spread, fold
+    levels = [
         (1.08, 1.08, 0.215, 0.15, 0.05, 30, 0.0),
         (0.94, 0.96, 0.23, 0.18, 0.07, 22, 0.02),
         (0.76, 0.8, 0.25, 0.21, 0.09, 16, 0.03),
@@ -314,12 +297,10 @@ def cape():
     joint('cape_hem', V(0, 0.27, 0.78))
 
 
-# Arms: violet sleeves with a long bell at the wrist, and slender hands. The right holds Hadhafang up
-# beside her; the left rests open on her thigh.
 R_SHOULDER, L_SHOULDER = V(-0.165, 0.05, 1.07), V(0.165, 0.05, 1.07)
 R_ELBOW, R_WRIST = V(-0.255, 0.06, 0.9), V(-0.26, -0.07, 0.91)
 L_ELBOW, L_WRIST = V(0.255, 0.07, 0.9), V(0.245, -0.055, 0.835)
-SWORD = V(-0.12, -0.3, 0.95).normalized()  # upright, leaning forward and out a little
+SWORD = V(-0.12, -0.3, 0.95).normalized()
 
 
 def sleeve(side, shoulder, elbow, wrist, hand_end):
@@ -372,10 +353,8 @@ def open_left():
     sleeve('left', L_SHOULDER, L_ELBOW, L_WRIST, palm + 0.05 * ahead)
 
 
-# Hadhafang: a slender blade, a little curved, its edge forward, a long grip and a small guard ---------
-
 BLADE = 0.6
-CURVE = 0.06  # how far the middle of the blade bows back from a straight line, against its edge
+CURVE = 0.06
 
 
 def hadhafang(fist):
@@ -403,8 +382,6 @@ def hadhafang(fist):
     return tip
 
 
-# Her cast, Evenstar: her left hand lifted high and open over her allies ---------------------------
-
 def evenstar(rig, seconds=0.8, height=4):
     """Hadhafang lowered to her side, her left hand drawn in to the Evenstar on her breast, then lifted
     high and open, palm out over her allies, her head up and her body drawn tall, at its height on frame
@@ -417,10 +394,8 @@ def evenstar(rig, seconds=0.8, height=4):
     k.key(0, **seated(b, m, legs=False))
     lowered = b.arm('r', b.wrist('r', 0.05, 0.05, -0.12), b.tip(30))
     up = b.aim((0, -0.1, 1), (0, -1, 0), off)
-    # Drawn in to her breast, the head bowed.
     k.key(1, **b.arm(off, b.near(-0.45, -0.55, -0.35, off), None, (0.8, 0.0, -0.6)), **lowered, spine=V(6, 0, 0),
           head=V(14, 0, 0), cape=V(2, 0, 0))
-    # Lifted high and open, palm out, her head up.
     k.key(height, 'out', **b.arm(off, b.near(0.15, -0.3, 0.92, off), up, (0.9, 0.2, -0.3), world=1.0),
           hips_at=V(0, 0, 0.02), spine=V(-8, 0, b.yaw(-6)), head=V(-18, 0, b.yaw(-8)), cape=V(10, 0, 0),
           hair=V(8, 0, 0), mount_neck=V(-6, 0, 0), mount_head=V(-4, 0, 0))
@@ -430,10 +405,6 @@ def evenstar(rig, seconds=0.8, height=4):
     return timed(rig, 'cast', Clip(n, k, marks={'height': height}))
 
 
-# Her clips (../clips.py): the library's mounted ones, the horse on its own bones and she riding it,
-# Hadhafang brought down beside the horse's shoulder for her attack (cut) and her own lifted hand for
-# her cast (evenstar(), above). Her hair hangs from her head (hanging()), and fit() keeps the sword in
-# the hex between frames as well.
 CLIPS = hanging(fit({
     'move': ('gallop', {}),
     'attack': ('cut', {}),
@@ -463,7 +434,6 @@ def build(gear=None, raised=None):
         gear()
     for obj in set(bpy.context.scene.objects) - fixed:
         obj.data.transform(LEANING)
-    # Held by the grip, its point up the blade and its edge forward.
     grip, tip = LEANING @ fist, LEANING @ point
     hold('r', grip, tip, tip + V(0, -0.1, 0))
     if mount.rig is None:

@@ -31,31 +31,21 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import LARGE_GEAR_BUDGET, V, bone, finish, material  # noqa: E402
+from kit import LARGE_GEAR_BUDGET, V, bone, finish, material
 
-treebeard = importlib.import_module('treebeard')  # the 1★ model, which this one is with its gear
-M = treebeard.M  # its materials, made as it builds
+treebeard = importlib.import_module('treebeard')
+M = treebeard.M
 
-BRANCHES_BARK = 0x6E5A40  # the young branches' smoother, paler bark
+BRANCHES_BARK = 0x6E5A40
 
 
-# The gear for 2 stars: young branches in leaf ----------------------------------------------------
-
-# The leafy twig on the back of each shoulder grown on into a young bough: from inside the twig's
-# leaves it rises behind his head, a shoot forking from it back over his shoulder. Each: its points from
-# its root, hidden in the twig's leaves, to its tip, hidden in its own, and its radius at each but the
-# tip. His right side (-X) first, then his left. They spread no wider than the moss and the twigs on his
-# shoulders, so his hands, which his clips keep out of everything on his spine (../clips.py,
-# kept_between()), move as they do at 1★.
 BOUGHS = [
     ([V(-0.42, 0.32, 1.92), V(-0.44, 0.37, 2.08), V(-0.41, 0.42, 2.21), V(-0.36, 0.5, 2.29)], [0.034, 0.028, 0.021]),
     ([V(-0.44, 0.37, 2.08), V(-0.47, 0.45, 2.13), V(-0.47, 0.5, 2.16)], [0.02, 0.014]),
     ([V(0.46, 0.3, 1.98), V(0.48, 0.36, 2.12), V(0.45, 0.41, 2.25), V(0.39, 0.48, 2.33)], [0.036, 0.029, 0.022]),
     ([V(0.48, 0.36, 2.12), V(0.5, 0.45, 2.17), V(0.5, 0.5, 2.21)], [0.02, 0.014]),
 ]
-SIDES = [5, 4, 5, 4]  # round each bough and shoot
-# Their leaves, in the team colour, in a mass of overlapping clumps on each bough: at its top, on its
-# shoot, and behind: centre, half-sizes, seed.
+SIDES = [5, 4, 5, 4]
 YOUNG_LEAVES = [
     (V(-0.36, 0.5, 2.3), (0.14, 0.12, 0.1), 61),
     (V(-0.46, 0.5, 2.16), (0.09, 0.08, 0.08), 62),
@@ -78,7 +68,7 @@ def young_branches():
 
 
 def main():
-    rig = treebeard.build(branches=young_branches)  # the 1★ Treebeard, with the young branches
+    rig = treebeard.build(branches=young_branches)
     finish('treebeard-2', budget=LARGE_GEAR_BUDGET, rig=rig.geared())
 
 

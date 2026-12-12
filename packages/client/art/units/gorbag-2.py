@@ -27,31 +27,25 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import GEAR_BUDGET, V, finish, loft, part  # noqa: E402
+from kit import GEAR_BUDGET, V, finish, loft, part
 
-gorbag = importlib.import_module('gorbag')  # the 1★ model, which this one is with its gear
-M = gorbag.M  # its materials, made as it builds
-h = gorbag.h  # a point of his head, from under his jaw in the head's own measure
+gorbag = importlib.import_module('gorbag')
+M = gorbag.M
+h = gorbag.h
 HEAD_SCALE = gorbag.HEAD_SCALE
 
 
-# The gear for 2 stars: an orc-helm of Minas Morgul -------------------------------------------------
-
-# The helm in rings from its rim up, each the outline of the skull at the temples (SKULL's last ring)
-# grown round its middle by a factor: the factor, then the height of the side, the back corner, the
-# back, the front corner and the front. It sits on his brow in front and comes down over the back of
-# his skull behind; its lowest band, between the first two rings, is `trim`.
 OUTLINE = [(0.118, 0.015), (0.092, 0.105), (0, 0.13), (-0.092, 0.105), (-0.118, 0.015), (-0.088, -0.08),
            (0, -0.1), (0.088, -0.08)]
 OUTLINE_MIDDLE = (0, 0.015)
 HELM = [
-    (1.3, (0.195, 0.165, 0.15, 0.205, 0.205)),  # the rim
-    (1.29, (0.24, 0.21, 0.195, 0.25, 0.25)),  # the top of its band
-    (1.12, (0.3, 0.285, 0.27, 0.305, 0.305)),  # the cap rounds in
+    (1.3, (0.195, 0.165, 0.15, 0.205, 0.205)),
+    (1.29, (0.24, 0.21, 0.195, 0.25, 0.25)),
+    (1.12, (0.3, 0.285, 0.27, 0.305, 0.305)),
     (0.6, (0.36, 0.35, 0.345, 0.365, 0.365)),
 ]
 HELM_TOP = (0, 0.03, 0.392)
-HELM_BANDS = [0, 1, 1]  # trim, iron
+HELM_BANDS = [0, 1, 1]
 
 
 def helm_ring(grow, heights):
@@ -73,13 +67,11 @@ def helm():
     face_mats += [1] * 8
     part('helm', verts, faces, [M['trim'], M['iron']], face_mats, inside=h(0, 0.02, 0.22))
 
-    # A beak-like nose-guard from the band down over his brow, in front of his nose.
     verts = [h(-0.026, -0.134, 0.24), h(0, -0.148, 0.245), h(0.026, -0.134, 0.24),
              h(-0.021, -0.19, 0.178), h(0, -0.214, 0.183), h(0.021, -0.19, 0.178), h(0, -0.232, 0.112)]
     faces = [(0, 1, 4, 3), (1, 2, 5, 4), (3, 4, 6), (4, 5, 6)]
     part('nose-guard', verts, faces, M['iron'], outward=V(0, -1, 0.3))
 
-    # The pale moon of Morgul on its brow, above the nose-guard, with a death's face: two dark eyes.
     centre, out = h(0, -0.13, 0.282), V(0, -0.945, 0.326)
     up = V(0, 0.326, 0.945)
     across = V(1, 0, 0)
@@ -95,7 +87,7 @@ def helm():
 
 
 def main():
-    rig = gorbag.build(helm=helm)  # the 1★ Gorbag, with the helm on his head
+    rig = gorbag.build(helm=helm)
     finish('gorbag-2', budget=GEAR_BUDGET, rig=rig.geared())
 
 

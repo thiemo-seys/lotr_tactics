@@ -17,7 +17,6 @@ from score import CRASH, MUSIC, SNARE, TOM_LOW, Score, chord, render_once
 def compose():
     """Three bars at 126 BPM: the call in D major, G and A climbing, then D with everything."""
     s = Score(PARTS, 126, 3)
-    # Bar 1: the call, now major, over a rising roll.
     s.note('taiko', 'D3', 0, 2, 112)
     s.note('timpani', 'D2', 0, 4, 100)
     s.note('bass', 'D2', 0, 16, 90, gate=0.98)
@@ -26,7 +25,6 @@ def compose():
     tremolo(s, chord('D', 'D3'), 0, 16, 60, rise=28)
     for i in range(8):
         s.note('drums', SNARE, 8 + i, 1, 50 + 7 * i, jitter=False)
-    # Bar 2: G, then A, the trumpets climbing over them.
     for start, name in ((16, 'G'), (24, 'A')):
         s.note('taiko', 'D3', start, 2, 104)
         s.note('timpani', chord(name, 'F1')[0], start, 4, 104)
@@ -39,7 +37,6 @@ def compose():
     s.phrase('choir', 1, [('B4', 0, 8), ('C#5', 8, 8)], 70)
     for i in range(4):
         s.note('drums', TOM_LOW + 4 * (i % 2), 28 + i, 1, 80 + 8 * i, jitter=False)
-    # Bar 3: D major, held, with a crash and the glockenspiel running up.
     s.note('drums', CRASH, 32, 16, 112)
     s.note('taiko', 'D3', 32, 2, 120)
     s.note('timpani', 'D2', 32, 6, 116)

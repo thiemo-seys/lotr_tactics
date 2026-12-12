@@ -25,16 +25,16 @@ from rig import Clip, V
 from study_clips import bob, feet
 
 HAND = 'r'
-OUT = 0.3  # how far out from his shoulder the mace goes up (his shipped raise's `out`)
-LEAN = 10.0  # and how far its head tips out to its side as it does (raise's `lean`)
+OUT = 0.3
+LEAN = 10.0
 
 
 def turn(axis, degrees):
     return Quaternion(axis, math.radians(degrees))
 
 
-PALM_UP = turn((0, 1, 0), 180) @ turn((1, 0, 0), 90)  # the open hand's fingers ahead, its palm up
-PALM_DOWN = turn((1, 0, 0), 90)  # and turned over, palm down
+PALM_UP = turn((0, 1, 0), 180) @ turn((1, 0, 0), 90)
+PALM_DOWN = turn((1, 0, 0), 90)
 
 
 def mace_up(b, height, theta=0.0, out=OUT, ahead=-0.05):
@@ -49,9 +49,6 @@ def claw(b, x, y, z, aim=None, elbow=(0.7, 0.2, -0.6)):
     return b.arm(b.off, b.near(x, y, z, b.off), aim, elbow)
 
 
-# A, Berserker ------------------------------------------------------------------------------------
-
-
 def berserker_idle(rig, hand=HAND, seconds=2.4):
     """A low, wide stance, sinking and surging twice a loop with the weight of a giant, leaning in, the
     mace cocked back over his shoulder and circling slowly, the clawed Ring hand thrust out at the foe,
@@ -62,7 +59,7 @@ def berserker_idle(rig, hand=HAND, seconds=2.4):
     wide = 0.05
 
     def pose(f):
-        surge = bob(f, n, 2, 0.5)  # up at frame 0, down halfway between
+        surge = bob(f, n, 2, 0.5)
         ch = feet(b, V(wide, 0.02, 0), V(-wide, -0.02, 0))
         ch['hips_at'] = V(0.025 * leg * wave(f, n, 1), 0, -0.05 * leg - 0.09 * leg * surge)
         ch['hips'] = V(3, 0, 5.0 * wave(f, n, 1))
@@ -87,7 +84,7 @@ def berserker_victory(rig, hand=HAND, seconds=2.6):
     leg = b.leg
     wide = {**mace_up(b, 0.6, -25, out=0.6), **claw(b, 0.65, 0.0, 0.45, turn((1, 0, 0), -20), (0.6, 0.4, -0.7))}
     palm = claw(b, -0.15, -0.75, -0.25, PALM_UP, (0.9, 0.2, -0.6))
-    aim, face = arc(55, b.yaw(-60))  # the haft across before him, its head up to his left
+    aim, face = arc(55, b.yaw(-60))
     cocked = b.arm(hand, b.near(0.45, -0.3, 0.35), b.rig.aim(hand, *arc(-35)), (0.9, 0.2, -0.3))
     beat = b.arm(hand, b.near(0.15, -0.55, -0.55), b.rig.aim(hand, aim, face), (0.9, 0.2, -0.3))
     k = Keys(lag={'head': 2})
@@ -106,9 +103,6 @@ def berserker_victory(rig, hand=HAND, seconds=2.6):
           **claw(b, 0.5, -0.25, 0.15, turn((1, 0, 0), -10), (0.6, 0.4, -0.7)))
     k.key(n, hips_at=V(0, 0, -0.01 * leg), spine=V(-6, 0, 0), head=V(-12, 0, 0), **mace_up(b, 0.95, -2))
     return Clip(n, k)
-
-
-# B, In character: the Dark Lord -------------------------------------------------------------------
 
 
 def shouldered(b, rock=0.0):
@@ -130,8 +124,8 @@ def eye_idle(rig, hand=HAND, seconds=3.6):
         u = f / n
         roll = wave(f, n, 1)
         breath = wave(f, n, 2, -0.1)
-        search = math.sin(math.tau * u + 0.5 * math.sin(math.tau * u))  # lingers at either end
-        crush = bob(f, n, 1, 0.5) ** 2  # palm up at frame 0, over and down halfway
+        search = math.sin(math.tau * u + 0.5 * math.sin(math.tau * u))
+        crush = bob(f, n, 1, 0.5) ** 2
         ch = feet(b, V(0.03, 0, 0), V(-0.03, 0, 0))
         ch['hips_at'] = V(0.06 * leg * roll, 0, -0.04 * leg + 0.015 * leg * breath)
         ch['hips'] = V(0, -4.0 * roll, 4.0 * wave(f, n, 1, 0.2))

@@ -21,8 +21,6 @@ from mathutils import Vector
 from rig import Clip, V, turn_of
 from study_clips import bob
 
-# Shapes in time ------------------------------------------------------------------------------------
-
 
 def stamp(u):
     """A hoof's lift through a stamp, `u` 0 to 1 through it: lifted, then struck down hard."""
@@ -58,9 +56,6 @@ def toss(u):
         return 12 * dip, 6 * dip
     fling = math.sin(math.pi * (u - 0.35) / 0.65)
     return -18 * fling, -12 * fling
-
-
-# A mount's moves ------------------------------------------------------------------------------------
 
 
 def restless(rig, m, f, n, stamps=(), tosses=(), sidle=1.0, tail=1.0, snort=1.0, arch=0.0, low=0.0):
@@ -161,9 +156,6 @@ def placed(m, leg, degrees, dz=0.0, pitch=0.0):
     return ch
 
 
-# A rider's moves -------------------------------------------------------------------------------------
-
-
 def up(b, theta, height, out=0.08, ahead=-0.05):
     """The weapon hand thrust up: the fist `height` arm's reach over the shoulder, what it holds
     `theta` degrees from upright towards the front, its edge outwards."""
@@ -247,12 +239,10 @@ def fury_victory(rig, hand='r', seconds=2.4, rear=1.0, out=0.08, wide=0.7, beat=
     mouth = (lambda deg: {'mount_jaw': hinged(rig, 'mount_jaw', deg)}) if jaw and 'mount_jaw' in rig.bones \
         else (lambda deg: {})
     k.key(0, **mouth(0))
-    # Gathering: down on its haunches, the rider crouched over the weapon.
     k.key(7, **planted, **m.body(-4 * rear, 0, 0, at=V(0, 0.02, -0.04 * h), about=hind), mount_neck=V(8, 0, 0),
           mount_head=V(6, 0, 0), hips=V(4, 0, 0), spine=V(22, 0, 0), head=V(4, 0, 0),
           **({'cape': V(-6, 0, 0)} if 'cape' in rig.bones else {}),
           **b.arm(hand, b.wrist(hand, -0.1, -0.06, -0.06), b.tip(0)), **rein(b, 0.0, -0.04, -0.02))
-    # Up on its hind legs, forefeet pawing; the roar, arms flung wide.
     roar = dict(spine=V(22 * rear - 8, 0, 0), hips=V(2, 0, 0), head=V(-28, 0, 0),
                 **up(b, -20, 0.55, out=wide), **flung(b, wide, 0.0, 0.42))
     if 'cape' in rig.bones:
@@ -264,17 +254,15 @@ def fury_victory(rig, hand='r', seconds=2.4, rear=1.0, out=0.08, wide=0.7, beat=
 
     k.key(15, 'out', **pawing(0), **m.body(-24 * rear, 0, 0, at=V(0, 0.02, 0.0), about=hind), mount_neck=V(-12, 0, 0),
           mount_head=V(-6, 0, 0), mount_tail=V(4, 0, 0), **roar, **mouth(jaw or 0))
-    for i, f in enumerate(range(18, 34, 3)):  # shaking with it, the forefeet pawing in turn
+    for i, f in enumerate(range(18, 34, 3)):
         s = 1 if i % 2 else -1
         k.key(f, **pawing(i + 1), **m.body(-24 * rear + 1.5 * s, 1.5 * s, 0, at=V(0, 0.02, 0.0), about=hind),
               mount_neck=V(-12 + 4 * s, 0, 4 * s), mount_head=V(-6 - 4 * s, 0, -5 * s),
               spine=V(22 * rear - 8, 4 * s, 2 * s), head=V(-28, -3 * s, 6 * s),
               **({'cape': V(16 + 3 * s, 0, 0)} if 'cape' in rig.bones else {}))
-    # Down with a stamp.
     k.key(39, 'in', **planted, **m.body(3, 0, 0, at=V(0, 0, -0.04 * h)), mount_neck=V(6, 0, 0), mount_head=V(2, 0, 0),
           mount_tail=V(4, 0, 0), spine=V(8, 0, 0), hips=V(3, 0, 0), head=V(-6, 0, 0), **mouth(0),
           **({'cape': V(2, 0, 0)} if 'cape' in rig.bones else {}))
-    # Two beats, a forefoot stamped on each.
     if beat == 'shield':
         guard = guard or b.arm(b.off, b.near(-0.12, -0.6, -0.28, b.off), elbow=(0.9, 0.1, -0.4))
         cocked = cocked or b.arm(hand, b.near(0.3, -0.15, 0.55), b.rig.aim(hand, *arc(-50)), (0.9, 0.2, -0.3))
@@ -292,7 +280,6 @@ def fury_victory(rig, hand='r', seconds=2.4, rear=1.0, out=0.08, wide=0.7, beat=
         if f == 47:
             k.key(f + 4, 'out', **m.body(0, 0, 0, at=V(0, 0, -0.01 * h)), spine=V(2, 0, b.yaw(-6)), mount_neck=V(0, 0, 0),
                   **cocked)
-    # The weapon raised and held high, the mount standing proud, a foreleg up if it holds one up.
     finale = finale or up(b, 0, 0.98, out=out)
     off_finale = off_finale or rein(b, 0.0, -0.04, 0.06)
     proud = dict(m.stance(), mount_neck=V(-8, 0, 0), mount_head=V(6, 0, 0), mount_tail=V(6, 0, 0),
@@ -302,9 +289,6 @@ def fury_victory(rig, hand='r', seconds=2.4, rear=1.0, out=0.08, wide=0.7, beat=
     k.key(n, spine=V(-10, 0, 0), head=V(-20, 0, 0), mount_neck=V(-6, 0, 0),
           **({'cape': V(6, 0, 0)} if 'cape' in rig.bones else {}))
     return Clip(n, mount_grounded(rig, m, k))
-
-
-# Éomer's B: the Marshal -------------------------------------------------------------------------------
 
 
 def marshal_idle(rig, hand='r', seconds=3.0, swing=24.0):
@@ -349,7 +333,6 @@ def marshal_victory(rig, hand='r', seconds=2.6):
     k.key(0, **seated(b, m), spin=0.0)
     planted = together(*(m.planted(leg) for leg in m.legs))
     half = together(*(hoof(m, leg, -0.1 + 0.05 * i, 0.3 + 0.05 * i, 85) for i, leg in enumerate(m.fore)))
-    # Gathering, then the forehand up as it wheels round on its hind feet.
     k.key(5, **planted, **m.body(-3, 0, 0, at=V(0, 0.02, -0.03 * h), about=hind), spine=V(10, 0, 0),
           **up(b, 10, 0.5, out=0.15), **rein(b, 0.0, -0.02, 0.02), spin=0.0)
     k.key(10, **half, **m.body(-12, 0, 0, at=V(0, 0.02, 0.0), about=hind), mount_neck=V(-6, 0, 0), mount_head=V(4, 0, 0),
@@ -358,19 +341,17 @@ def marshal_victory(rig, hand='r', seconds=2.6):
     k.key(10, 'in', spin=0.03)
     k.key(31, 'linear', spin=0.9)
     k.key(35, 'out', spin=1.0)
-    for i, f in enumerate(range(13, 35, 3)):  # the spear shaken, the hind feet stepping round in turn
+    for i, f in enumerate(range(13, 35, 3)):
         s = 1 if i % 2 else -1
         lifted, down = m.hind[i % 2], m.hind[(i + 1) % 2]
         k.key(f, **up(b, -10 + 8 * s, 0.9 + 0.08 * s, out=0.15), spine=V(12, -6, 2 * s), head=V(-12, 0, 4 * s),
               **hoof(m, lifted, 0.0, 0.12, 30), **m.planted(down))
-    # Up on its hind legs, the spear thrust up, the cry.
     pawing = together(*(m.foot(leg, V(0, (-0.12 + 0.06 * i) * h, (0.5 + 0.06 * i) * h), 95) for i, leg in enumerate(m.fore)))
     k.key(36, **half, **m.body(-12, 0, 0, at=V(0, 0.02, 0.0), about=hind), spine=V(10, 0, 0), cape=V(10, 0, 0))
     k.key(43, 'out', **pawing, **m.body(-26, 0, 0, at=V(0, 0.02, 0.0), about=hind), mount_neck=V(-14, 0, 0),
           mount_head=V(-8, 0, 0), spine=V(20, 0, 0), head=V(-26, 0, 0), cape=V(16, 0, 0),
           **up(b, -6, 1.0, out=0.1), **rein(b, 0.04, -0.04, 0.14))
     k.key(49, **m.body(-22, 0, 0, at=V(0, 0.02, 0.0), about=hind), spine=V(18, 0, 0), head=V(-22, 0, 0))
-    # Down with a stamp; the spear thrust up and on at the foe.
     k.key(56, 'in', **planted, **m.body(3, 0, 0, at=V(0, 0, -0.04 * h)), mount_neck=V(8, 0, 0), mount_head=V(2, 0, 0),
           spine=V(6, 0, 0), head=V(-4, 0, 0), cape=V(2, 0, 0), **up(b, 40, 0.6, out=0.2))
     aim, face = arc(34, b.yaw(-6))

@@ -36,9 +36,6 @@ def gamling_victory(rig, hand=HORN, seconds=2.4):
     return fury_victory(rig, hand, seconds, out=0.35, guard=low_rein(b), off_finale=low_rein(b))
 
 
-# B: the Horn of the Hornburg -----------------------------------------------------------------------
-
-
 def sounding(rig, b, ch, u, lift=10.0):
     """A pose's channels with the horn a share `u` of the way from where the pose holds it to his lips,
     its bell tipped `lift` degrees up, going with his head as it sounds (as clips.py's sound does)."""
@@ -81,7 +78,7 @@ def alarm_idle(rig, hand=HORN, seconds=3.0):
     b = Body(rig, hand)
     m = Steed(rig)
     n = frames_for(seconds)
-    blasts = ((0.16, 0.36), (0.44, 0.64))  # shares of the loop the horn is at his lips
+    blasts = ((0.16, 0.36), (0.44, 0.64))
 
     def pose(f):
         ch = restless(rig, m, f, n, BLASTS, ((0.18, 0.2), (0.46, 0.2)), sidle=0.8, arch=0.3)
@@ -117,7 +114,6 @@ def horn_victory(rig, hand=HORN, seconds=2.6):
           mount_head=V(-6, 0, 0), mount_tail=V(10, 0, 0), hips=V(-2, 0, 0), spine=V(4, 0, b.yaw(-4)),
           head=V(-22, 0, b.yaw(-6)), cape=V(10, 0, 0), **rein(b, 0.0, -0.1, 0.05), u=1.0)
     k.key(22, **m.body(-15, 0, 0, at=V(0, 0.02, 0.0), about=hind), spine=V(4, 0, b.yaw(-3)), head=V(-24, 0, b.yaw(-5)))
-    # Down, stamping under the call, tossing its head.
     k.key(28, 'in', **planted, **m.body(3, 0, 0, at=V(0, 0, -0.04 * h)), mount_neck=V(8, 0, 0), mount_head=V(2, 0, 0),
           mount_tail=V(4, 0, 0), spine=V(-6, 0, b.yaw(-3)), head=V(-18, 0, b.yaw(-4)), cape=V(4, 0, 0))
     for f, leg in ((34, m.fore[0]), (40, m.fore[-1])):
@@ -125,7 +121,6 @@ def horn_victory(rig, hand=HORN, seconds=2.6):
         k.key(f, 'in', **m.planted(leg), **m.body(2, 0, 0, at=V(0, 0, -0.03 * h)), mount_neck=V(4, 0, -4),
               mount_head=V(4, 0, 0))
     k.key(44, spine=V(-8, 0, b.yaw(-3)), head=V(-20, 0, b.yaw(-4)), u=1.0)
-    # The horn swung up and held high.
     proud = dict(m.stance(), mount_neck=V(-8, 0, 0), mount_head=V(6, 0, 0), mount_tail=V(6, 0, 0))
     k.key(52, 'out', **up(b, -8, 0.98, out=0.35), **proud, spine=V(-10, 0, 0), head=V(-18, 0, b.yaw(6)), cape=V(10, 0, 0),
           **low_rein(b), u=0.0)

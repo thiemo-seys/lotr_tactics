@@ -41,10 +41,10 @@ def jeer_idle(rig, seconds=2.4):
     leg = b.leg
 
     def pose(f):
-        rock = wave(f, n, 2)  # weight to his left on the rise
-        lift_l = 0.035 * max(0.0, -rock) ** 2  # the foot the weight is off lifts
+        rock = wave(f, n, 2)
+        lift_l = 0.035 * max(0.0, -rock) ** 2
         lift_r = 0.035 * max(0.0, rock) ** 2
-        cackle = sum(bob(f, n, 1, p) ** 6 for p in (0.0, 0.5))  # a burst at either end of the waddle
+        cackle = sum(bob(f, n, 1, p) ** 6 for p in (0.0, 0.5))
         shake = math.sin(math.tau * 12 * f / n) * cackle
         ch = feet(b, V(0.02, 0, lift_l), V(-0.02, 0, lift_r))
         ch['hips_at'] = V(0.05 * leg * rock, 0, -0.1 * leg + 0.02 * leg * abs(rock))
@@ -68,7 +68,7 @@ def jeer_victory(rig, seconds=2.6):
     d = w.draw
     low = {**w.swung(-35, 0.0, 0.05)}
     jab_back = b.arm(d, b.near(0.5, -0.15, -0.3, d), None, (0.8, 0.3, -0.5))
-    at_foe = w.aim.rotation_difference(V(0.15, -0.8, -0.55).normalized())  # the arrow pointed down at the foe
+    at_foe = w.aim.rotation_difference(V(0.15, -0.8, -0.55).normalized())
     jab = b.arm(d, b.near(0.0, -0.5, -0.18, d), at_foe, (0.8, 0.3, -0.5))
     point = b.arm(d, b.near(0.05, -0.45, -0.25, d), at_foe, (0.8, 0.3, -0.5))
     chest_off = b.arm(d, b.near(0.35, -0.55, -0.25, d), None, (0.8, 0.3, -0.5))
@@ -106,5 +106,4 @@ def fitted(idle, victory):
     return {'idle': clips['idle'], 'victory': clips['victory']}
 
 
-# Its idle and victory, as its Rig takes them (rig.py, Rig.build()).
 CLIPS = fitted(jeer_idle, jeer_victory)

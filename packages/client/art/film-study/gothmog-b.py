@@ -22,32 +22,26 @@ import bpy
 
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [os.path.join(HERE, '..'), os.path.join(HERE, '..', 'units'), HERE]  # the kit, Sharku, design a
-from kit import MOUNTED_BUDGET, V, bone, box, finish, lean, loft, part, reset, segment, tube, wind  # noqa: E402
-from kit import ellipse  # noqa: E402
-from mathutils import Vector  # noqa: E402
-from rig import Rig, hold, joint  # noqa: E402
+sys.path[:0] = [os.path.join(HERE, '..'), os.path.join(HERE, '..', 'units'), HERE]
+from kit import MOUNTED_BUDGET, V, bone, box, finish, lean, loft, part, reset, segment, tube, wind
+from kit import ellipse
+from mathutils import Vector
+from rig import Rig, hold, joint
 
 A = importlib.import_module('gothmog-a')
 sharku = importlib.import_module('sharku')
 M = A.M
 S = sharku.M
 
-# Gothmog's head on the hunched rider, out in front of his shoulders where Sharku's goes, tipped back so
-# his face shows.
 A.HEAD = sharku.head_origin() + V(0, -0.01, -0.02)
 A.HEAD_SCALE = 1.08
 HEAD_PITCH = 12
 
-# His spiked pauldrons on the rider's narrower shoulders, built upright and hunched with his body.
 A.SHOULDERS = {s: V(s * 0.215, 0.07, 0.975) for s in (-1, 1)}
 
-# The hooked blade raised in his right fist, as Sharku raises his.
 A.R_FIST = V(-0.4, -0.2, 1.15)
 A.HAFT = V(-0.2, 0.05, 1.0).normalized()
 
-# The war-banner in a socket behind the saddle, at his left, its foot in the warg's back: its cloth and
-# moon at the heights design a has them, on a shorter pole.
 FOOT_Z = 0.5
 A.POLE_FOOT = V(0.17, 0.27, FOOT_Z)
 A.POLE_TOP = 1.9 - FOOT_Z
@@ -65,7 +59,6 @@ def legs():
             tube(f'thigh-{s}', hip, knee, [(-0.1, 0.08), (1.1, 0.064)], M['cloth'])
         with bone(f'shin_{side}'):
             tube(f'greave-{s}', knee, ankle, [(-0.1, 0.06), (1.15, 0.052)], M['iron'])
-            # An iron cop over the knee that ends in a spike, as on foot.
             out = V(s * 0.6, -1, 0.1).normalized()
             base = segment(knee, knee + out, [(0, 0.06)], 4, 45)[0]
             part(f'knee-{s}', base + [knee + 0.12 * out], [(i, (i + 1) % 4, 4) for i in range(4)], M['iron'],
@@ -94,7 +87,7 @@ def torso():
     rings = [ellipse(0, cy, z, rx * 1.1, ry * 1.05, 8, 22.5) for z, rx, ry, cy in sharku.CHEST]
     verts, faces, bands = loft(rings)
     faces = wind(verts, faces, inside=inside)
-    top = tuple(range(len(verts) - 8, len(verts)))  # the top of the neck
+    top = tuple(range(len(verts) - 8, len(verts)))
     faces += wind(verts, [top], outward=V(0, 0, 1))
     with bone('spine'):
         part('cuirass', verts, faces, mats, [2] * len(bands) + [3])
@@ -113,17 +106,14 @@ def head():
 
 def arms(mount):
     left, right = sharku.hunched(V(0.2, 0.07, 0.99)), sharku.hunched(V(-0.2, 0.07, 0.99))
-    # The hooked blade raised, the elbow out to his right and down.
     with bone('hand_r'):
         A.blade()
     A.arm('right', right, A.R_FIST, right + V(-0.3, 0.1, -0.15), A.HAFT)
     out = A.cleaver_out()
     top = A.R_FIST + A.HOOK_TOP[0] * out + A.HOOK_TOP[1] * A.HAFT
     hold('r', A.R_FIST, top, top + 0.1 * out)
-    # The withered rein hand low over the warg's withers, the elbow out to his left.
     fist = sharku.REIN_FIST
     A.arm('left', left, fist, left + V(0.3, 0.1, -0.2), V(0, -0.3, 1), withered=True)
-    # The rein, from his claw over the ruff to the rag round the warg's throat, as Sharku's.
     width = V(0, 0, 0.013)
     held = fist + V(0, -0.04, 0)
     path = [held, (fist + mount.knot) / 2 + V(0, 0, 0.03), mount.knot]
@@ -136,12 +126,12 @@ def arms(mount):
 def build():
     reset()
     A.make_materials()
-    sharku.make_materials()  # the warg's own; those of the same name are design a's
+    sharku.make_materials()
     mount = sharku.warg()
     legs()
     before = set(bpy.context.scene.objects)
     torso()
-    sharku.cloak()  # his ragged mantle, in the team colour
+    sharku.cloak()
     for s in (-1, 1):
         A.pauldron(s)
     sharku.hunch([o for o in bpy.context.scene.objects if o not in before])
@@ -152,9 +142,6 @@ def build():
     return Rig(kind='mounted', mount=mount.rig, clips=sharku.CLIPS)
 
 
-# Left out to keep to the mounted budget (1,200 triangles; with them he is 1,357): the trim rims and the
-# spikes of his pauldrons, his elbow cops, the spikes of his knee cops, the two knobs on his crown, the moon on the back of the banner and the spikes of its cross-bar, and of the
-# warg's, the shaggy fringe under its belly and the ring on its throat-rag.
 LEFT_OUT = ['pauldron-rim--1', 'pauldron-rim-1', 'spike-up--1', 'spike-out--1', 'spike-up-1', 'spike-out-1',
             'elbow-right', 'elbow-left', 'knee--1', 'knee-1', 'growth-2', 'growth-3', 'moon-back',
             'moon-face-back-0', 'moon-face-back-1', 'moon-face-back-2', 'moon-face-back-3', 'bar-spike-0',

@@ -27,29 +27,22 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import GEAR_BUDGET, V, cone, ellipse, finish, loft, part  # noqa: E402
+from kit import GEAR_BUDGET, V, cone, ellipse, finish, loft, part
 
-gimli = importlib.import_module('gimli')  # the 1★ model, which this one is with its gear
-M = gimli.M  # its materials, made as it builds
+gimli = importlib.import_module('gimli')
+M = gimli.M
 
 
-# The gear for 2 stars: the war-cap from Edoras, in place of the round cap ------------------------
-
-# The cap of eight facets, each ring a height and a radius: a band of trim, deeper than the round
-# cap's, and a fuller, taller dome above it that rises to a spike.
 CAP = [
     (0.925, 0.2),
     (0.992, 0.2),
-    (0.998, 0.183),  # the dome steps in above the band
+    (0.998, 0.183),
     (1.092, 0.172),
     (1.168, 0.118),
 ]
 CAP_TOP = 1.212
-SPIKE = 0.055  # how far the spike of trim stands above the point
-RIVETS = [215, 245, 295, 325, 150, 30]  # degrees round the band from +X; the front is 270
-# The skirt's lower edge, from his right cheek round the back to his left: the angle from +X, the
-# radius and the height. It comes forward over his cheeks beside the beard, and clears the bunched
-# hood behind.
+SPIKE = 0.055
+RIVETS = [215, 245, 295, 325, 150, 30]
 SKIRT = [
     (226, 0.245, 0.835),
     (200, 0.24, 0.83),
@@ -61,8 +54,6 @@ SKIRT = [
     (-20, 0.24, 0.83),
     (-46, 0.245, 0.835),
 ]
-# The nasal down the front, over the frown and the bridge of his nose: the y and z of its middle and
-# its half-width, from the band down.
 NASAL = [(-0.185, 0.975, 0.017), (-0.226, 0.93, 0.014), (-0.243, 0.886, 0.01)]
 
 
@@ -87,8 +78,7 @@ def war_cap():
         at = V(0.2 * math.cos(r), 0.015 + 0.2 * 0.97 * math.sin(r), 0.9585)
         cone(f'rivet-{a}', at - 0.004 * out, at + 0.011 * out, 0.016, M['trim'], n=4, phase=45, back=None)
 
-    # The skirt, tucked under the band at the top and flared out over his hair and the mantle.
-    def point(a, r, z):  # at `a` degrees round the cap from +X, `r` out from its middle
+    def point(a, r, z):
         return V(r * math.cos(math.radians(a)), 0.015 + r * 0.97 * math.sin(math.radians(a)), z)
 
     top = [point(a, 0.19, 0.94) for a, _, _ in SKIRT]
@@ -96,7 +86,6 @@ def war_cap():
     verts, faces, _ = loft([top, hem], closed=False)
     part('skirt', verts, faces, M['steel'], inside=lambda c: V(0, 0.015, c.z + 0.05))
 
-    # The nasal: its front and sides, open behind where it lies on the brows.
     verts = []
     for y, z, w in NASAL:
         verts += [V(-w, y + 0.012, z), V(-w, y, z), V(w, y, z), V(w, y + 0.012, z)]
@@ -104,12 +93,12 @@ def war_cap():
     for k in range(len(NASAL) - 1):
         a, b = 4 * k, 4 * (k + 1)
         faces += [(a, a + 1, b + 1, b), (a + 1, a + 2, b + 2, b + 1), (a + 2, a + 3, b + 3, b + 2)]
-    faces.append((b, b + 1, b + 2, b + 3))  # its tip
+    faces.append((b, b + 1, b + 2, b + 3))
     part('nasal', verts, faces, M['steel'], inside=lambda c: V(0, c.y + 0.03, c.z + 0.01))
 
 
 def main():
-    rig = gimli.build(cap=war_cap)  # the 1★ Gimli, wearing the war-cap
+    rig = gimli.build(cap=war_cap)
     finish('gimli-2', budget=GEAR_BUDGET, rig=rig.geared())
 
 

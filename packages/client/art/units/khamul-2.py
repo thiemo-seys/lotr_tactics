@@ -48,37 +48,23 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import MOUNTED_GEAR_BUDGET, V, cone, finish, loft, material, part, tube  # noqa: E402
+from kit import MOUNTED_GEAR_BUDGET, V, cone, finish, loft, material, part, tube
 
-khamul = importlib.import_module('khamul')  # the 1★ model, which this one is with his gear
-M = khamul.M  # his materials, made as he builds
+khamul = importlib.import_module('khamul')
+M = khamul.M
 
-SHAFT = 0x3A3533  # the lance's black shaft, lifted just enough to show against the cloak
+SHAFT = 0x3A3533
 
 
-# The lance, in the right hand ---------------------------------------------------------------------
-
-# Along the line of the sword it takes the place of, up, out to his right and a little forward, its
-# point where the sword's is, so the clips keep it in its room as they keep the sword (the docstring
-# says why), and its butt as far below his fist as stays out of his chest and hood as he lets it down
-# in `stun` (0.3 put it 7 mm into his chest, main's 0.36 into his hood).
 LANCE = khamul.SWORD
-POINT = 0.075 + khamul.BLADE_LENGTH  # how far up the shaft from his fist the point is: the sword's point
-BUTT = -0.27  # how far down the shaft runs from his fist
-SOCKET = 0.05  # how long the trim socket is, up to the head
-# The head above the socket: how far along it, its half-width and its half-thickness, to the point.
+POINT = 0.075 + khamul.BLADE_LENGTH
+BUTT = -0.27
+SOCKET = 0.05
 HEAD = [(0.0, 0.024, 0.017), (0.06, 0.04, 0.014), (0.16, 0.022, 0.01)]
 HEAD_LENGTH = 0.24
-TOP = POINT - HEAD_LENGTH - SOCKET  # how far up the shaft runs from his fist, to the socket
-# The shaft's radius at the butt, just above his fist, where it is thickest, and at the socket.
+TOP = POINT - HEAD_LENGTH - SOCKET
 SHAFT_RADII = (0.02, 0.022, 0.014)
-SHOE = 0.07  # how far the trim shoe at the butt runs to its point
-# The pennon, flying from under the socket back and in over his left, square to the lance: how far
-# down the shaft it runs, how far its upper tail flies and how far its lower tail flies, as a share of
-# the upper's, and how many degrees in from straight back it flies. Straight back, its face was edge on
-# to the game's camera from behind, so the near side hardly saw it; 60 degrees in turns it to the
-# camera from behind and from in front, and keeps it out of his hood in every clip (90 put it 41 mm
-# into the hood in the cut and the charge).
+SHOE = 0.07
 PENNON_HEIGHT, PENNON_LENGTH, LOWER_TAIL = 0.13, 0.26, 0.9
 PENNON_FLY = 60
 
@@ -88,14 +74,13 @@ def lance(grip):
     goes with the hand."""
     M['shaft'] = material('shaft', SHAFT, roughness=0.7)
     butt, socket = grip + BUTT * LANCE, grip + TOP * LANCE
-    hand = (-BUTT + 0.08) / (TOP - BUTT)  # just above his fist, along the shaft
+    hand = (-BUTT + 0.08) / (TOP - BUTT)
     tube('lance-shaft', butt, socket, [(0, SHAFT_RADII[0]), (hand, SHAFT_RADII[1]), (1, SHAFT_RADII[2])],
          M['shaft'], n=5)
     neck = socket + SOCKET * LANCE
     tube('lance-socket', socket - 0.01 * LANCE, neck, [(0, 0.019), (1, 0.024)], M['trim'], n=6)
     cone('lance-shoe', butt + 0.01 * LANCE, butt - SHOE * LANCE, 0.021, M['trim'], n=5)
 
-    # The flat of the head faces forward and back, where the game's camera sees it.
     width = LANCE.cross(V(0, 1, 0)).normalized()
     side = LANCE.cross(width).normalized()
     rings = []
@@ -108,7 +93,6 @@ def lance(grip):
     faces += [(last + i, last + (i + 1) % 4, tip) for i in range(4)]
     part('lance-head', verts, faces, M['blade'], inside=lambda c: neck + (c - neck).dot(LANCE) * LANCE)
 
-    # The pennon, swallow-tailed, its tails drooping a little down the shaft.
     fly = V(math.sin(math.radians(PENNON_FLY)), math.cos(math.radians(PENNON_FLY)), 0)
     fly -= fly.dot(LANCE) * LANCE
     fly.normalize()
@@ -122,7 +106,7 @@ def lance(grip):
 
 
 def main():
-    rig = khamul.build(lance=lance)  # the 1★ Khamûl and his horse, with the lance in his right fist
+    rig = khamul.build(lance=lance)
     finish('khamul-2', budget=MOUNTED_GEAR_BUDGET, rig=rig.geared())
 
 

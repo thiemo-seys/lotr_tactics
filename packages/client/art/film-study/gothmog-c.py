@@ -20,45 +20,36 @@ import bpy
 
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [os.path.join(HERE, '..'), HERE]  # the kit, and design a beside this one
-from kit import V, bone, finish, loft, material, part  # noqa: E402
-from mathutils import Vector  # noqa: E402
+sys.path[:0] = [os.path.join(HERE, '..'), HERE]
+from kit import V, bone, finish, loft, material, part
+from mathutils import Vector
 
 A = importlib.import_module('gothmog-a')
 M = A.M
 h = A.h
 
-BLACK = 0x1D1F24  # his cloak
-SCARRED = 0x5E3A30  # old cuts, dark on his pale skin
+BLACK = 0x1D1F24
+SCARRED = 0x5E3A30
 
-# The hooked blade thrust out ahead of him and up, pointing the way.
 A.R_FIST = V(-0.36, -0.3, 1.04)
 A.HAFT = V(-0.1, -0.42, 0.9).normalized()
 
-# Rings round him that the cloak is lofted through, from before his left side round his back to before
-# his right: z, half-width, half-depth and centre y, and whether the ring is on the upright body and
-# hunches with it. The top ring is hidden in his shoulders under the mantle; the next comes out under
-# the mantle's hem; the lower two hang down, flaring past his skirt to the ground.
 CLOAK_RINGS = [
     (0.9, 0.27, 0.17, 0.035, True),
     (0.66, 0.29, 0.21, 0.02, True),
     (0.36, 0.41, 0.31, 0.03, False),
     (0.0, 0.56, 0.45, 0.04, False),
 ]
-# A high collar standing up behind his neck from the cloak, flaring out, from his left shoulder round
-# the back to his right: its foot inside the mantle's collar and its top, as rings on the upright body
-# that hunch with it (z, half-width, half-depth, centre y), and its columns in degrees from his left.
 COLLAR = [(0.99, 0.17, 0.15, 0.03), (1.25, 0.27, 0.22, 0.06)]
 COLLAR_ANGLES = [-10, 40, 90, 140, 190]
-CLOAK_ANGLES = [-25 + 28.75 * k for k in range(9)]  # degrees round from his left side (90 is behind him)
-CLOAK_FOLD = 0.035  # how far every other column stands out below the mantle, in folds
-CLOAK_HEM = [0.1, 0.03, 0.09, 0.02, 0.08, 0.02, 0.09, 0.03, 0.1]  # the ragged hem's height at each
+CLOAK_ANGLES = [-25 + 28.75 * k for k in range(9)]
+CLOAK_FOLD = 0.035
+CLOAK_HEM = [0.1, 0.03, 0.09, 0.02, 0.08, 0.02, 0.09, 0.03, 0.1]
 
-# His scars, in the head's measure (x across, z up from under the jaw): each from one end to the other.
 SCARS = [
-    ((-0.11, 0.3), (0.0, 0.2)),  # across his right brow
-    ((-0.13, 0.2), (-0.06, 0.05)),  # down his right cheek past his mouth
-    ((-0.02, 0.33), (0.05, 0.29)),  # over his crown
+    ((-0.11, 0.3), (0.0, 0.2)),
+    ((-0.13, 0.2), (-0.06, 0.05)),
+    ((-0.02, 0.33), (0.05, 0.29)),
 ]
 SCAR_WIDTH = 0.014
 
@@ -125,7 +116,7 @@ def scarred():
 
 
 def main():
-    A.pauldron = lambda s: None  # the cloak over his shoulders in place of the spiked pauldrons
+    A.pauldron = lambda s: None
     A.features = scarred
     make = A.make_materials
 

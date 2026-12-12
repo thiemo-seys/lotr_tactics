@@ -47,8 +47,8 @@ import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from clips import fit  # noqa: E402
-from kit import (  # noqa: E402
+from clips import fit
+from kit import (
     BOOTS,
     LEATHER,
     MOUNTED_BUDGET,
@@ -68,20 +68,19 @@ from kit import (  # noqa: E402
     trim_material,
     wind,
 )
-from mounts import Surface, horse  # noqa: E402
-from rig import Rig, hold, joint  # noqa: E402
+from mounts import Surface, horse
+from rig import Rig, hold, joint
 
-# Khamûl's own colours (sRGB), the Ringwraith's where they share them.
-CLOAK = 0x2C2A2B  # black, lifted just enough that the facets show
-ROBE = 0x56534E  # the long grey robe under the black
-VOID = 0x050505  # the darkness under the hood
-GLEAM = 0xDCDECF  # the faint, pale gleam of the eyes
-SKIN = 0x9A968A  # haggard, grey hands
-BLADE = 0xC8CDC9  # the sword's cold, pale steel
-COAT = 0x454346  # the great black horse, as dark as the coat can be and still show its facets
-POINTS = 0x2A282A  # its mane, tail and legs, blacker still
+CLOAK = 0x2C2A2B
+ROBE = 0x56534E
+VOID = 0x050505
+GLEAM = 0xDCDECF
+SKIN = 0x9A968A
+BLADE = 0xC8CDC9
+COAT = 0x454346
+POINTS = 0x2A282A
 
-M = {}  # materials by name, made once the scene is reset
+M = {}
 
 
 def make_materials():
@@ -95,14 +94,10 @@ def make_materials():
         blade=material('blade', BLADE, roughness=0.35, metallic=0.1, emission=BLADE, emission_strength=0.2),
         leather=material('leather', LEATHER, roughness=0.85),
         boots=material('boots', BOOTS, roughness=0.9),
-        # Fittings: the renderer recolours this iron, silver or gold by star level.
         trim=trim_material(),
     )
 
 
-# Pose --------------------------------------------------------------------------------------------
-
-# He is built sitting upright, then everything above the saddle leans forward, hunting.
 LEAN = 8
 PIVOT = V(0, 0.06, 0.80)
 LEANING = Matrix.Translation(PIVOT) @ Matrix.Rotation(math.radians(LEAN), 4, 'X') @ Matrix.Translation(-PIVOT)
@@ -112,10 +107,7 @@ def leaned(p):
     return LEANING @ Vector(p)
 
 
-# The horse's caparison runs straight between its rows, and the broad croup bulges through it
-# between the last two. Each point of the cloth over the quarters is pushed out from the middle of
-# the body until it clears the body there and a little before and behind it.
-CROUP_FROM = 0.1  # y from which the cloth is cleared
+CROUP_FROM = 0.1
 CLOTH_CLEAR = 0.014
 
 
@@ -123,7 +115,7 @@ def clear_cloth(cloth, body):
     surface = Surface(body)
     for v in cloth.data.vertices:
         p = v.co.copy()
-        if p.y < CROUP_FROM or p.z < 0.45:  # the hem and its rags hang free
+        if p.y < CROUP_FROM or p.z < 0.45:
             continue
         out = V(p.x, 0, p.z - 0.58)
         reach = 0.0
@@ -137,10 +129,8 @@ def clear_cloth(cloth, body):
             v.co = V(0, p.y, 0.58) + (reach + CLOTH_CLEAR) * out.normalized()
 
 
-# The caparison's fittings, in trim: a boss on each side where the breast strap meets the cloth, facing
-# out and forward, and two on the cloth over the croup either side of the tail, facing up and out.
 BOSS_RADIUS, BOSS_HEIGHT = 0.04, 0.013
-CROUP_BOSSES = [V(s * 0.55, 0.12, 0.8) for s in (-1, 1)]  # the way each faces from the middle of the croup
+CROUP_BOSSES = [V(s * 0.55, 0.12, 0.8) for s in (-1, 1)]
 
 
 def boss(name, at, out):
@@ -149,10 +139,9 @@ def boss(name, at, out):
 
 
 def fittings(caparison):
-    # On the horse's body, with the strap and the caparison they sit on.
     with bone('mount_body'):
         strap = bpy.data.objects['horse-strap'].data.vertices
-        for s, (low, high) in ((1, (0, 13)), (-1, (12, 25))):  # its ends, on his left and right
+        for s, (low, high) in ((1, (0, 13)), (-1, (12, 25))):
             end = (strap[low].co + strap[high].co) / 2
             boss(f'boss-breast-{s}', end + V(s * 0.004, 0.006, 0), V(s * 0.8, -0.6, 0))
         surface = Surface(caparison)
@@ -160,9 +149,8 @@ def fittings(caparison):
             boss(f'boss-croup-{k}', surface.onto(V(0, 0.34, 0.6), out), out)
 
 
-# Legs: robed thighs astride the horse, tall boots hanging in high stirrups.
 HIP, KNEE, ANKLE = V(0.115, 0.04, 0.83), V(0.30, -0.15, 0.70), V(0.31, -0.10, 0.46)
-KNEE_OVERLAP = 0.03  # how far the thigh runs on past the knee, and the shin starts above it
+KNEE_OVERLAP = 0.03
 
 
 def legs():
@@ -192,17 +180,15 @@ def legs():
     return objects
 
 
-# The high stirrups under his boots: flat iron loops in trim round the ball of each foot, square to
-# it, the tread under the sole and the eye over the instep, so they show from in front and behind.
-STIRRUP_TREAD, STIRRUP_EYE = 0.375, 0.53  # the heights of the bottom of the tread and the top of the eye
-STIRRUP_HALF = 0.064  # half the tread's width
-STIRRUP_BAR = 0.017  # how thick the iron is
+STIRRUP_TREAD, STIRRUP_EYE = 0.375, 0.53
+STIRRUP_HALF = 0.064
+STIRRUP_BAR = 0.017
 
 
 def stirrups():
     for s in (-1, 1):
         ankle = ANKLE * V(s, 1, 1)
-        along = V(s * 0.25, -1, -0.1).normalized()  # the foot, as legs() lays it
+        along = V(s * 0.25, -1, -0.1).normalized()
         across = V(1, s * 0.25, 0).normalized()
         ball = ankle + V(0, -0.05, -0.03) + 0.025 * along
         centre = V(ball.x, ball.y, 0)
@@ -212,26 +198,19 @@ def stirrups():
         inner += [centre + k * (STIRRUP_HALF - STIRRUP_BAR) * across + V(0, 0, STIRRUP_TREAD + STIRRUP_BAR)
                   for k in (-1, 1)]
         faces = [(0, 1, 4, 3), (1, 2, 5, 4), (2, 0, 3, 5)]
-        # Round the foot, so it keeps to the boot as his legs go with his hips.
         with bone(f'foot_{"l" if s > 0 else "r"}'):
             part(f'stirrup-{s}', outer + inner, faces, M['trim'], outward=along)
 
 
-# Cloak and robe ----------------------------------------------------------------------------------
+N_CLOAK = 13
 
-N_CLOAK = 13  # points round a ring, from the left edge of the opening round the back to the right
-
-# The black cloak from the saddle up, as he sits upright, parted from his lap to his chest where the
-# grey robe shows: z, half-width, half-depth, centre y and half the opening (degrees).
 CLOAK_RINGS = [
-    (0.80, 0.21, 0.175, 0.07, 30),  # the hips, in the saddle
-    (0.97, 0.168, 0.14, 0.06, 18),  # the gaunt waist
-    (1.13, 0.195, 0.148, 0.045, 12),  # chest
-    (1.265, 0.18, 0.122, 0.035, 0),  # shoulders, under the mantle
+    (0.80, 0.21, 0.175, 0.07, 30),
+    (0.97, 0.168, 0.14, 0.06, 18),
+    (1.13, 0.195, 0.148, 0.045, 12),
+    (1.265, 0.18, 0.122, 0.035, 0),
 ]
 SHOULDER_Z, SHOULDER_Y = CLOAK_RINGS[-1][0], CLOAK_RINGS[-1][3]
-# The cloak and the robe bend at the waist: below it on his hips, and from a ring inside it up on
-# his spine, so they cost no more triangles. The pelvis is at the lean's pivot.
 WAIST_INSIDE = (0.935, 0.16, 0.133, 0.062, 20)
 PELVIS, WAIST = PIVOT, V(0, 0.06, 0.955)
 
@@ -252,7 +231,6 @@ def cloak():
         return ring_round(rx, ry, cy, opening, z)
 
     def row(z, rx, ry, cy, opening):
-        # The grey robe behind the opening, a little wider than it.
         spread = opening + 8
         return [V(0.93 * rx * math.cos(a), cy + 0.93 * ry * math.sin(a), z)
                 for a in (math.radians(-90 - spread), math.radians(-90), math.radians(-90 + spread))]
@@ -272,24 +250,17 @@ def cloak():
     joint('waist', WAIST)
 
 
-# The skirts of the cloak, over his thighs and the horse's back, from the front of his left knee
-# round behind him to the front of his right: half-width, half-depth in front and behind, centre y,
-# and the height at the sides, at the back and at the front edges. Each point is then pushed out
-# clear of the horse, its cloth and his legs. They end just behind the saddle, so the horse's cloth
-# shows over its quarters.
 SKIRT_OPENING = 50
 SKIRT = [
-    (0.40, 0.36, 0.21, 0.06, 0.71, 0.80, 0.73),  # over the knees and behind the saddle
-    (0.42, 0.36, 0.25, 0.07, 0.56, 0.78, 0.60),  # the hem, above his boots and on the loins
+    (0.40, 0.36, 0.21, 0.06, 0.71, 0.80, 0.73),
+    (0.42, 0.36, 0.25, 0.07, 0.56, 0.78, 0.60),
 ]
-# The ragged hem: for each of its 12 edges, where along it the rag hangs, how far it flares and
-# how far it falls.
 SKIRT_TIPS = [
     (0.5, 0.03, 0.05), (0.4, 0.03, 0.05), (0.6, 0.03, 0.1), (0.45, 0.03, 0.06), (0.55, 0.03, 0.08),
     (0.4, 0.03, 0.05), (0.6, 0.03, 0.05), (0.45, 0.03, 0.08), (0.55, 0.03, 0.06), (0.4, 0.03, 0.1),
     (0.6, 0.03, 0.05), (0.5, 0.03, 0.05),
 ]
-SKIRT_MARGIN = 0.03  # how far the skirts stand clear of what they cover
+SKIRT_MARGIN = 0.03
 
 
 def skirt_ring(rx, front_ry, back_ry, cy, side, back, front):
@@ -326,30 +297,23 @@ def skirts(surface):
         part('skirts', verts, faces, M['cloak'], inside=lambda c: V(0, 0.06, c.z - 0.3))
 
 
-# Hood --------------------------------------------------------------------------------------------
-
-# The Ringwraith's hood (ringwraith.py), a little bigger so it reads over the horse: built round the
-# line from the middle of its opening back into it, x across, u up the face and b back.
 HOOD_SCALE = 1.1
 FACE = V(0, SHOULDER_Y - 0.15 * HOOD_SCALE, SHOULDER_Z + 0.085 * HOOD_SCALE)
 HOOD_TIP = math.radians(4)
 BACK = V(0, math.cos(HOOD_TIP), math.sin(HOOD_TIP))
 UP = V(0, -math.sin(HOOD_TIP), math.cos(HOOD_TIP))
 
-# Rings round that line from the opening back: (x, u) of the top, upper corner, shoulder, side, lower
-# corner and bottom of the left half, mirrored for the right, and how far back the ring is. The rim
-# of the opening is the band between the first two; the peak is the top of the third.
 HOOD = [
     ([(0, 0.118), (0.046, 0.1), (0.08, 0.054), (0.094, -0.015), (0.07, -0.086), (0, -0.108)], 0.0),
     ([(0, 0.176), (0.08, 0.15), (0.13, 0.078), (0.148, -0.015), (0.118, -0.124), (0, -0.158)], 0.04),
     ([(0, 0.3), (0.085, 0.205), (0.156, 0.1), (0.18, -0.03), (0.155, -0.168), (0, -0.218)], 0.16),
     ([(0, 0.22), (0.066, 0.17), (0.126, 0.08), (0.156, -0.045), (0.136, -0.17), (0, -0.212)], 0.27),
 ]
-HOOD_BACK = 0.335  # where the back of the hood closes, behind the head
-VOID_DEPTH = 0.055  # how far back the darkness sits from the rim
+HOOD_BACK = 0.335
+VOID_DEPTH = 0.055
 
 
-NECK = V(0, SHOULDER_Y + 0.025, SHOULDER_Z - 0.05)  # where the hood turns, inside the mantle's collar
+NECK = V(0, SHOULDER_Y + 0.025, SHOULDER_Z - 0.05)
 
 
 def hood_point(x, u, b):
@@ -360,7 +324,7 @@ def hood():
     with bone('head'):
         hood_parts()
     joint('neck', NECK)
-    joint('crown', hood_point(0, HOOD[2][0][0][1], HOOD[2][1]))  # the peak
+    joint('crown', hood_point(0, HOOD[2][0][0][1], HOOD[2][1]))
 
 
 def hood_parts():
@@ -378,28 +342,20 @@ def hood_parts():
     face_mats += [1] * n
     part('hood', verts, faces, [M['team'], M['cloak']], face_mats, inside=hood_point(0, 0.0, 0.15))
 
-    # The darkness inside, a shallow funnel set back from the rim.
     verts = rings[0] + [hood_point(0, 0.0, VOID_DEPTH)]
     part('void', verts, [(i, (i + 1) % n, n) for i in range(n)], M['void'], outward=-BACK)
 
-    # Two faint points of light, slanting up and out, just in front of the dark.
     for s in (-1, 1):
         corners = [(s * 0.016, 0.02), (s * 0.056, 0.034), (s * 0.04, 0.006)]
         verts = [hood_point(x, u, VOID_DEPTH * (1 - math.hypot(x, u) / 0.1) - 0.006) for x, u in corners]
         part(f'eye-{s}', verts, [(0, 1, 2)], M['gleam'], outward=-BACK)
 
 
-# Team colour: a ragged mantle over the shoulders --------------------------------------------------
-
-# The mantle from the collar down, open at the front: z at the front and at the back, half-width,
-# half-depth, centre y, how deep its folds stand out and half the opening (degrees).
 MANTLE = [
-    (SHOULDER_Z - 0.08, SHOULDER_Z - 0.02, 0.172, 0.166, SHOULDER_Y + 0.005, 0.0, 22),  # the collar
-    (SHOULDER_Z - 0.13, SHOULDER_Z - 0.105, 0.258, 0.21, SHOULDER_Y + 0.015, 0.008, 30),  # the shoulders
-    (SHOULDER_Z - 0.27, SHOULDER_Z - 0.3, 0.275, 0.226, SHOULDER_Y + 0.025, 0.03, 36),  # the hem
+    (SHOULDER_Z - 0.08, SHOULDER_Z - 0.02, 0.172, 0.166, SHOULDER_Y + 0.005, 0.0, 22),
+    (SHOULDER_Z - 0.13, SHOULDER_Z - 0.105, 0.258, 0.21, SHOULDER_Y + 0.015, 0.008, 30),
+    (SHOULDER_Z - 0.27, SHOULDER_Z - 0.3, 0.275, 0.226, SHOULDER_Y + 0.025, 0.03, 36),
 ]
-# Its hem in tatters, longest down the back: for each edge from the left front round to the right,
-# where along it the rag hangs, how far it flares out and how far it falls below the hem.
 MANTLE_TIPS = [
     (0.6, 0.015, 0.08), (0.35, 0.02, 0.12), (0.6, 0.025, 0.07), (0.4, 0.03, 0.14), (0.65, 0.03, 0.09),
     (0.35, 0.03, 0.13), (0.6, 0.03, 0.1), (0.4, 0.03, 0.14), (0.55, 0.03, 0.08), (0.35, 0.025, 0.13),
@@ -437,33 +393,26 @@ def mantle_parts():
     part('mantle-hem', verts, faces, M['team'], inside=lambda c: V(0, cy, c.z))
 
 
-# A round clasp in trim closing the mantle at his throat, under the hood.
-CLASP = V(0, SHOULDER_Y - 0.152, SHOULDER_Z - 0.085)  # the middle of its face
-CLASP_OUT = V(0, -1, 0.35).normalized()  # facing forward and a little up, to the game's camera
+CLASP = V(0, SHOULDER_Y - 0.152, SHOULDER_Z - 0.085)
+CLASP_OUT = V(0, -1, 0.35).normalized()
 
 
 def clasp():
-    with bone('spine'):  # with the mantle it closes
+    with bone('spine'):
         cone('clasp', CLASP - 0.018 * CLASP_OUT, CLASP, 0.034, M['trim'], n=6, phase=30)
 
 
-# Arms --------------------------------------------------------------------------------------------
-
-# The right arm holds the sword up and out; the left gathers the reins over the withers.
 R_SHOULDER, R_ELBOW, R_WRIST = V(-0.17, 0.045, 1.115), V(-0.33, 0.03, 1.0), V(-0.37, -0.17, 1.09)
 L_SHOULDER, L_ELBOW, L_WRIST = V(0.17, 0.045, 1.115), V(0.29, 0.0, 0.96), V(0.18, -0.18, 0.91)
-# Each sleeve: radius at the shoulder, the elbow, along the forearm and at the open cuff.
 SLEEVE = [0.06, 0.068, 0.088, 0.115]
-CUFF = 0.88  # how far from the elbow to the wrist the cuff ends
-ELBOW_OVERLAP = 0.03  # how far the upper sleeve runs on past the elbow, and the lower starts above it
+CUFF = 0.88
+ELBOW_OVERLAP = 0.03
 
 
 def sleeve(side, shoulder, elbow, wrist):
     s = side[0]
     cuff = elbow.lerp(wrist, CUFF)
     middle = elbow.lerp(wrist, 0.45)
-    # The sleeve as it was built, but in two at the elbow, as the Ringwraith's: the upper sleeve
-    # carried on past it along its band and the lower from above it, so the elbow can bend.
     rings = path_rings([shoulder, elbow, middle, cuff], SLEEVE, 6, 30)
     upper = [rings[0], [p + ELBOW_OVERLAP / (elbow - shoulder).length * (p - q) for p, q in zip(rings[1], rings[0])]]
     lower = [[p + ELBOW_OVERLAP / (middle - elbow).length * (p - q) for p, q in zip(rings[1], rings[2])]] + rings[2:]
@@ -474,7 +423,6 @@ def sleeve(side, shoulder, elbow, wrist):
     with bone(f'forearm_{s}'):
         verts, faces, _ = loft(lower)
         part(f'cuff-sleeve-{side}', verts, faces, M['cloak'], inside=nearest_on_polyline([elbow, middle, cuff]))
-        # Rags hang from the cuff, its last ring.
         ring = rings[-1]
         verts, faces = list(ring), []
         for i in range(6):
@@ -483,7 +431,6 @@ def sleeve(side, shoulder, elbow, wrist):
             verts.append(mid + 0.05 * along + V(0, 0, -0.05) + 0.02 * (mid - cuff).normalized())
             faces.append((i, (i + 1) % 6, len(verts) - 1))
         part(f'cuff-{side}', verts, faces, M['cloak'], inside=lambda c: cuff + (c - cuff).dot(along) * along)
-        # The thin wrist, from the dark of the sleeve.
         bent_tube(f'wrist-{side}', [elbow.lerp(wrist, 0.6), wrist], [0.03, 0.03], M['skin'], n=4, phase=45)
     joint(f'shoulder_{s}', shoulder)
     joint(f'elbow_{s}', elbow)
@@ -502,22 +449,16 @@ def fist(name, wrist, elbow, up):
     return centre
 
 
-# The sword, raised in the right hand ------------------------------------------------------------
-
-SWORD = V(-0.5, -0.15, 0.85).normalized()  # up, out to his right and a little forward
+SWORD = V(-0.5, -0.15, 0.85).normalized()
 BLADE_LENGTH = 0.66
-# Stations along the blade: fraction of its length, half-width and half-thickness.
 BLADE_STATIONS = [(0.0, 0.034, 0.012), (0.6, 0.03, 0.011), (0.88, 0.021, 0.009)]
 
 
 def sword(made=None):
-    # The sword in his fist, or what his 2★ model holds in its place (`made`, a function of the grip);
-    # what the hand holds is the sword either way, so the clips aim it as they aim the sword.
     wrist, elbow = leaned(R_WRIST), leaned(R_ELBOW)
     grip = fist('fist-right', wrist, elbow, SWORD)
     with bone('hand_r'):
         point, edge = blade(grip, made)
-    # Held by the grip, its point up the blade and an edge out to his right.
     hold('r', grip, point, point + 0.1 * edge)
 
 
@@ -531,7 +472,6 @@ def blade(grip, made=None):
 
 
 def sword_blade(grip):
-    # The flat of the blade faces forward and back, where the game's camera sees it.
     width = SWORD.cross(V(0, 1, 0)).normalized()
     side = SWORD.cross(width).normalized()
     guard = grip + 0.075 * SWORD
@@ -545,8 +485,6 @@ def sword_blade(grip):
     faces += [(last + i, last + (i + 1) % 4, tip) for i in range(4)]
     part('blade', verts, faces, M['blade'], inside=lambda c: guard + (c - guard).dot(SWORD) * SWORD)
 
-    # A long cross-guard in trim, so the hilt shows as a cross against the black sleeve, its ends
-    # swept down towards the hand; the grip and a trim pommel.
     for s in (-1, 1):
         cone(f'quillon-{s}', guard, guard + s * 0.095 * width - 0.035 * SWORD, 0.017, M['trim'], n=4,
              phase=45, back=None)
@@ -557,8 +495,6 @@ def sword_blade(grip):
 
 
 def reins(mount):
-    # From the bits to his left hand, by way of points beside the neck: each end follows what holds
-    # it, the bit the horse's head and the other end his hand, and the middle the neck.
     hand = leaned(L_WRIST) + 0.05 * (leaned(L_WRIST) - leaned(L_ELBOW)).normalized()
     for s, bit in zip((-1, 1), mount.bits):
         mid = mount.turned(V(s * 0.125, -0.52, 0.92))
@@ -574,14 +510,6 @@ def reins(mount):
             part(f'rein-{s}', verts, [(0, 1, 4, 3), (1, 2, 5, 4)], M['leather'], outward=V(s, 0, 0))
 
 
-# His clips (../clips.py): the library's mounted ones, with the charge for his cast and the sword
-# lowered to his thigh when he is stunned. His horse's head, turned to its left, curls further round
-# to its left as it falls. His blows are drawn back further out on his right (out, wide), so his
-# fist clears his big hood. fit() draws the long sword in where it would reach out of the hex, as it
-# is carried at the gallop and levelled. His cut comes over the top and down past the horse's right
-# shoulder as the style has it, the sword passing ahead of him in the room an attack has ahead of
-# his hex (docs/viewer-spec.md section 4, Size); when it had to keep to the hex, it was turned in
-# across his front and further down as it came over (across, early).
 CLIPS = fit({
     'move': ('gallop', {}),
     'attack': ('cut', {'out': 1.4}),

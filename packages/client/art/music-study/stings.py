@@ -19,7 +19,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'music'))
 
-from score import CRASH, KICK, SNARE, TOM_HIGH, TOM_LOW, TOM_MID, Score, chord, render_once  # noqa: E402
+from score import CRASH, KICK, SNARE, TOM_HIGH, TOM_LOW, TOM_MID, Score, chord, render_once
 
 FOLK = {
     'fiddle': (0, 40, 74, 55),
@@ -34,7 +34,7 @@ HANDHELD = {
     'horn': (0, 60, 50, 55),
     'piccolo': (1, 72, 80, 50),
     'trumpet': (2, 56, 70, 50),
-    'muted': (3, 59, 64, 45),  # muted trumpet
+    'muted': (3, 59, 64, 45),
     'brass': (4, 57, 60, 45),
     'pizz': (5, 45, 44, 40),
     'timpani': (6, 47, 64, 45),
@@ -46,13 +46,8 @@ def held(score, part, keys, start, length, velocity):
         score.note(part, key, start, length, velocity, gate=0.98)
 
 
-# The call to arms answered: picked for the game, so its scores live in ../music.
-
-from victory import compose as horn_victory  # noqa: E402
-from defeat import compose as horn_defeat  # noqa: E402
-
-
-# From the hearth
+from victory import compose as horn_victory
+from defeat import compose as horn_defeat
 
 
 def hearth_victory():
@@ -97,9 +92,6 @@ def hearth_defeat():
     return s
 
 
-# In the manner of Clash
-
-
 def jingle_victory():
     """Two bars at 152 BPM, like Clash: a quick climb, a hook over G and A, then two stabs and a held D."""
     s = Score(HANDHELD, 152, 2)
@@ -116,7 +108,6 @@ def jingle_victory():
         s.note('drums', SNARE, i + 2, 1, 88)
     for i, tom in enumerate([TOM_HIGH, TOM_HIGH, TOM_MID, TOM_LOW]):
         s.note('drums', tom, 12 + i, 1, 90 + 6 * i, jitter=False)
-    # Bar 2: two stabs, then the held D.
     for start, length in ((16, 2), (19, 1)):
         held(s, 'brass', chord('D', 'D3'), start, length, 104)
         held(s, 'horn', chord('D', 'F#4'), start, length, 104)
@@ -140,7 +131,6 @@ def jingle_defeat():
         s.note('muted', name, start, length, 100, gate=0.95)
         s.note('brass', name, start, length, 84 if start < 12 else 78, gate=0.95)
         s.note('pizz', 'D3', start, 1, 70)
-    # The last note wobbling: the trombone shaking a half step under it.
     for i in range(6):
         s.note('brass', 'F4' if i % 2 else 'F#4', 13 + i, 1, 62, jitter=False)
     s.note('pizz', 'D2', 24, 4, 104)

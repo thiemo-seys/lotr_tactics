@@ -51,7 +51,7 @@ import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from kit import (  # noqa: E402
+from kit import (
     BOOTS,
     CLOTH,
     EYES,
@@ -77,20 +77,18 @@ from kit import (  # noqa: E402
     tube,
     wind,
 )
-from clips import fit  # noqa: E402
-from rig import Rig, hold, joint  # noqa: E402
+from clips import fit
+from rig import Rig, hold, joint
 
-# Grishnákh's own colours (sRGB); the rest come from the kit. His skin, iron and bone are his
-# people's, as Gorbag has them.
-SKIN = 0xB0AC9C  # grey-white, as the films' Mordor orcs
-IRON = 0x3A3A36  # crude, blackened iron
-BONE = 0xC9BC94  # his yellowed teeth
-TUNIC = 0x433C34  # a grimy jerkin
-STRAPS = 0x5A4630  # his harness of leather straps
-HIDE = 0x4A3A2A  # the dark leather hem of his cape and the strips wrapped round his forearms
-BINDING = 0x2A2A28  # the turns that bind the wrappings
+SKIN = 0xB0AC9C
+IRON = 0x3A3A36
+BONE = 0xC9BC94
+TUNIC = 0x433C34
+STRAPS = 0x5A4630
+HIDE = 0x4A3A2A
+BINDING = 0x2A2A28
 
-M = {}  # materials by name, made once the scene is reset
+M = {}
 
 
 def make_materials():
@@ -106,7 +104,7 @@ def make_materials():
         cloth=material('cloth', CLOTH, roughness=0.9),
         iron=material('iron', IRON, roughness=0.6, metallic=0.1),
         steel=material('steel', STEEL, roughness=0.5, metallic=0.1),
-        trim=trim_material(),  # fittings, recoloured by star
+        trim=trim_material(),
         bone=material('bone', BONE, roughness=0.7),
         eyes=material('eyes', EYES, roughness=0.6),
     )
@@ -116,19 +114,13 @@ def new_objects(before):
     return [o for o in bpy.context.scene.objects if o not in before]
 
 
-# The crouch --------------------------------------------------------------------------------------
-#
-# The body above the hips is built upright and then bent by hunched(), as Gorbag's is but further: it
-# leans forward about the hips, and above the small of the back the spine curls on over, so the
-# shoulders round into a hump and the neck comes out of the front of them.
-
-PIVOT = V(0, 0.03, 0.42)  # the hips
-LEAN = 17  # degrees the body above the hips leans forward (Grishnakh's own: 22)
-MID = V(0, 0.04, 0.56)  # the small of the back
-CURL = 26  # further degrees the shoulders curl forward over it (Grishnakh's own: 30)
-CURL_SPAN = 0.22  # the height over which the curl comes in
-TWIST = 10  # degrees his chest turns to his left above square hips, the knife shoulder forward
-TWIST_FROM, TWIST_SPAN = 0.45, 0.3  # the height the twist starts at and the height it comes in over
+PIVOT = V(0, 0.03, 0.42)
+LEAN = 17
+MID = V(0, 0.04, 0.56)
+CURL = 26
+CURL_SPAN = 0.22
+TWIST = 10
+TWIST_FROM, TWIST_SPAN = 0.45, 0.3
 
 
 def hunched(p):
@@ -148,8 +140,6 @@ def hunch(objects):
             v.co = hunched(v.co)
 
 
-# Lanky: the legs and body, built at Grishnakh's own breadth and height, are drawn out narrower and
-# taller above the boots.
 LANKY_X, LANKY_Z, LANKY_FROM = 0.78, 1.25, 0.12
 
 
@@ -196,17 +186,13 @@ def bend(root, end, upper, lower, pole):
     return root + along * axis + out * side
 
 
-# Legs: crooked and bowed, the knees out wide and bent deep, the left foot forward ------------------
-
 R_HIP, R_KNEE, R_ANKLE, R_YAW = V(-0.11, 0.07, 0.42), V(-0.29, -0.03, 0.25), V(-0.25, 0.13, 0.1), -28
 L_HIP, L_KNEE, L_ANKLE, L_YAW = V(0.11, 0.0, 0.42), V(0.29, -0.17, 0.26), V(0.24, -0.08, 0.1), 22
 
-# Crude boots from the sole up, in the foot's own frame (toes towards -y): the height of each ring and
-# the right half of it, side, heel and toe, mirrored by boot().
 BOOT_RINGS = [
-    (0.0, [(0.095, -0.02), (0.08, 0.09), (0.062, -0.18)]),  # the sole
-    (0.065, [(0.095, -0.01), (0.082, 0.085), (0.054, -0.135)]),  # the toe rises to a blunt point
-    (0.16, [(0.08, 0.0), (0.072, 0.075), (0.06, -0.055)]),  # round the ankle
+    (0.0, [(0.095, -0.02), (0.08, 0.09), (0.062, -0.18)]),
+    (0.065, [(0.095, -0.01), (0.082, 0.085), (0.054, -0.135)]),
+    (0.16, [(0.08, 0.0), (0.072, 0.075), (0.06, -0.055)]),
 ]
 
 
@@ -224,15 +210,11 @@ def legs():
     for side, hip, knee, ankle, yaw in (('right', R_HIP, R_KNEE, R_ANKLE, R_YAW),
                                         ('left', L_HIP, L_KNEE, L_ANKLE, L_YAW)):
         s = side[0]
-        # One bent tube from inside the hips through the knee into the boot, breeches on the thigh and
-        # the bare shin below, in two pieces that overlap at the knee.
         top, bottom = hip + 0.1 * (hip - knee), ankle + 0.3 * (ankle - knee)
         jointed(f'leg-{side}', [top, knee, bottom], [0.1, 0.074, 0.056], [M['cloth'], M['skin']], [0, 1],
                 (f'thigh_{s}', f'shin_{s}'))
         with bone(f'foot_{s}'):
             boot(f'boot-{side}', ankle, yaw)
-        # A crude iron cop over the knee, which hides the joint: it points out of the bend, and forward,
-        # and goes with the shin as a knee-cap does.
         forward = knee - (hip + ankle) / 2
         forward = V(forward.x, forward.y - 0.08, 0).normalized()
         base = segment(knee, knee + forward, [(0, 0.066)], 4, 45)[0]
@@ -245,22 +227,16 @@ def legs():
         joint(f'toe_{s}', V(ankle.x, ankle.y, 0) + Matrix.Rotation(math.radians(yaw), 3, 'Z') @ V(0, -0.15, 0.03))
 
 
-# Body --------------------------------------------------------------------------------------------
-
-# A barrel of octagons, built upright and then hunched: z, half-width, half-depth and centre y. He is
-# broader than Gorbag across the chest and shoulders.
 TORSO = [
-    (0.34, 0.175, 0.14, 0.03),  # hips
-    (0.42, 0.2, 0.155, 0.03),  # belt, lower edge
-    (0.5, 0.21, 0.16, 0.03),  # belt, upper edge
-    (0.64, 0.3, 0.2, 0.03),  # chest
-    (0.77, 0.3, 0.19, 0.05),  # shoulders
-    (0.87, 0.15, 0.13, 0.01),  # neck
+    (0.34, 0.175, 0.14, 0.03),
+    (0.42, 0.2, 0.155, 0.03),
+    (0.5, 0.21, 0.16, 0.03),
+    (0.64, 0.3, 0.2, 0.03),
+    (0.77, 0.3, 0.19, 0.05),
+    (0.87, 0.15, 0.13, 0.01),
 ]
-TORSO_BANDS = [0, 1, 2, 2, 2]  # breeches, belt, jerkin
+TORSO_BANDS = [0, 1, 2, 2, 2]
 NECK = V(0, 0.01, 0.87)
-# It is in two pieces, which bend at the belt: the breeches and the belt on his hips, and the jerkin on
-# his spine from a ring inside the belt (the waist) up, in as many bands as it had.
 INSIDE_BELT = (0.46, 0.188, 0.142, 0.03)
 
 
@@ -277,8 +253,8 @@ def torso():
     z, rx, ry, cy = INSIDE_BELT
     with bone('spine'):
         verts, faces, _ = loft([ellipse(0, cy, z, rx, ry, 8, 22.5)] + rings[3:])
-        face_mats = [3] * len(faces)  # bare-chested, under his harness
-        faces.append(tuple(range(len(verts) - 8, len(verts))))  # the top of the neck
+        face_mats = [3] * len(faces)
+        faces.append(tuple(range(len(verts) - 8, len(verts))))
         face_mats.append(3)
         part('jerkin', verts, faces, mats, face_mats, inside=inside)
     joint('pelvis', PIVOT)
@@ -293,7 +269,7 @@ def on_torso(degrees, z):
             break
     t = (z - z0) / (z1 - z0)
     k = math.floor((degrees - 22.5) / 45)
-    s = (degrees - 22.5 - 45 * k) / 45  # how far along the face from its first corner
+    s = (degrees - 22.5 - 45 * k) / 45
     corners = []
     for a in (math.radians(22.5 + 45 * k), math.radians(22.5 + 45 * (k + 1))):
         low = V(rx0 * math.cos(a), cy0 + ry0 * math.sin(a), z0)
@@ -316,19 +292,19 @@ def stud(name, degrees, z, size=0.017):
 def fittings():
     """The belt buckle in front, and studs on the back of his belt and of his jerkin below the cape,
     where they show from behind between its rags."""
-    with bone('hips'):  # on the belt, which bends with the breeches
+    with bone('hips'):
         at, out = on_torso(270, 0.46)
         box('buckle', at + 0.006 * out, [out, V(1, 0, 0), V(0, 0, 1)], (0.01, 0.045, 0.036), M['trim'], 0.7)
         for degrees in (45, 90, 135):
             stud(f'belt-stud-{degrees}', degrees, 0.46)
-    with bone('spine'):  # the rings where his straps cross, in front and behind
+    with bone('spine'):
         for degrees in (90, 270):
             at, out = on_torso(degrees, HARNESS_Z)
             box(f'harness-ring-{degrees}', at + 0.016 * out, [out, V(1, 0, 0), V(0, 0, 1)], (0.008, 0.03, 0.03),
                 M['trim'], 0.7)
 
 
-HARNESS_Z, HARNESS_TILT, HARNESS_WIDTH = 0.67, 0.155, 0.055  # where his straps cross, how far they rise and fall
+HARNESS_Z, HARNESS_TILT, HARNESS_WIDTH = 0.67, 0.155, 0.055
 
 
 def harness():
@@ -347,19 +323,15 @@ def harness():
             part(f'strap-{name}', verts, faces, M['straps'], inside=lambda c: V(0, 0.03, c.z))
 
 
-# The cape over his hump: a short ragged cloak round the back of his neck and over his shoulders and
-# hump, open in front so his bare chest and harness show. Its rings run round him from the front of
-# his left shoulder, over his back, to the front of his right; each ring: its half-width and
-# half-depth, the angle (degrees from +X) it starts and ends at, and its height in front and behind.
 CAPE = [
-    (0.37, 0.29, -80, 260, 0.66, 0.5),  # the hem, down to the small of his back
-    (0.365, 0.285, -79, 259, 0.69, 0.55),  # the top of its leather hem
-    (0.35, 0.255, -70, 250, 0.785, 0.76),  # over the shoulders
-    (0.3, 0.225, -60, 240, 0.835, 0.885),  # the top of the shoulders
-    (0.17, 0.16, -45, 225, 0.88, 0.95),  # the collar, rising behind his neck
+    (0.37, 0.29, -80, 260, 0.66, 0.5),
+    (0.365, 0.285, -79, 259, 0.69, 0.55),
+    (0.35, 0.255, -70, 250, 0.785, 0.76),
+    (0.3, 0.225, -60, 240, 0.835, 0.885),
+    (0.17, 0.16, -45, 225, 0.88, 0.95),
 ]
 CAPE_POINTS = 8
-CAPE_RAGS = [0.04, 0.06, 0.07, 0.08, 0.07, 0.06, 0.04]  # how far each point of the hem hangs below it
+CAPE_RAGS = [0.04, 0.06, 0.07, 0.08, 0.07, 0.06, 0.04]
 
 
 def cape():
@@ -368,12 +340,11 @@ def cape():
         ring = []
         for k in range(CAPE_POINTS):
             a = math.radians(first + (last - first) * k / (CAPE_POINTS - 1))
-            behind = (1 + math.sin(a)) / 2  # 0 in front, 1 behind
+            behind = (1 + math.sin(a)) / 2
             ring.append(V(rx * math.cos(a), 0.035 + ry * math.sin(a), front_z + behind * (back_z - front_z)))
         rings.append(ring)
-    verts, faces, bands = loft(rings, closed=False)  # the hem's points come first
-    face_mats = [1 if b == 0 else 0 for b in bands]  # the leather hem
-    # The hem's points, cut in a shallow scallop.
+    verts, faces, bands = loft(rings, closed=False)
+    face_mats = [1 if b == 0 else 0 for b in bands]
     for i, drop in enumerate(CAPE_RAGS):
         mid = (verts[i] + verts[i + 1]) / 2
         out = V(mid.x, mid.y - 0.035, 0).normalized()
@@ -385,22 +356,16 @@ def cape():
              inside=lambda c: V(0, 0.035, min(c.z, 0.8) - 0.12))
 
 
-# Head ----------------------------------------------------------------------------------------------
-
-HEAD_SCALE = 1.1  # the head is drawn big, as Gimli's is, so it reads at game size
-HEAD_LONG = (0.86, 1.12)  # and long and narrow: how much narrower and taller than Grishnakh's own
-HEAD_TILT = 5  # degrees he tips his head back to peer up from his crouch
-# The middle of the underside of his jaw: thrust out in front of the hump, on the end of his drawn-out
-# neck.
+HEAD_SCALE = 1.1
+HEAD_LONG = (0.86, 1.12)
+HEAD_TILT = 5
 HEAD = lanky(hunched(NECK)) + V(0, -0.12, -0.03)
 
-# The skull in rings from under the jaw to the temples: the height of each above HEAD, then the left
-# half of it from HEAD as (x, y): the side, the back corner, the back, the front corner and the front.
 SKULL = [
-    (0.0, (0.115, -0.04), (0.07, 0.05), 0.065, (0.092, -0.19), -0.235),  # under the jaw, jutting
-    (0.075, (0.15, -0.01), (0.105, 0.09), 0.115, (0.12, -0.165), -0.205),  # the mouth
-    (0.165, (0.152, 0.005), (0.11, 0.105), 0.135, (0.124, -0.115), -0.15),  # wide cheekbones and eyes
-    (0.245, (0.12, 0.015), (0.092, 0.105), 0.13, (0.088, -0.08), -0.105),  # brow and temples
+    (0.0, (0.115, -0.04), (0.07, 0.05), 0.065, (0.092, -0.19), -0.235),
+    (0.075, (0.15, -0.01), (0.105, 0.09), 0.115, (0.12, -0.165), -0.205),
+    (0.165, (0.152, 0.005), (0.11, 0.105), 0.135, (0.124, -0.115), -0.15),
+    (0.245, (0.12, 0.015), (0.092, 0.105), 0.13, (0.088, -0.08), -0.105),
 ]
 CROWN = (0, 0.03, 0.3)
 
@@ -414,7 +379,7 @@ def head():
     with bone('head'):
         features()
         hood()
-    joint('neck', h(0, 0.065, 0.03))  # at the back of his jaw, on the end of his neck
+    joint('neck', h(0, 0.065, 0.03))
     joint('crown', h(*CROWN))
 
 
@@ -429,7 +394,7 @@ def features():
     verts.append(h(*CROWN))
     last = 3 * 8
     faces += [(last + i, last + (i + 1) % 8, apex) for i in range(8)]
-    faces.append(tuple(range(8)))  # under the jaw
+    faces.append(tuple(range(8)))
     part('skull', verts, faces, M['skin'], inside=h(0, -0.03, 0.14))
 
 
@@ -448,12 +413,10 @@ def features():
         p = h(x, 0, z)
         return V(p.x, on_surface(tris, p.x, p.z) - lift, p.z)
 
-    # Slanted eyes under the brow.
     for s in (-1, 1):
         corners = [on(face, x, z, 0.006) for x, z in ((s * 0.03, 0.127), (s * 0.1, 0.152), (s * 0.07, 0.116))]
         part(f'eye-{s}', corners, [(0, 1, 2)], M['eyes'], outward=V(0, -1, 0))
 
-    # A heavy shelf of brow, dipping in the middle in a scowl.
     sections = [
         [h(-0.12, -0.05, 0.205), h(-0.12, -0.125, 0.185), h(-0.12, -0.07, 0.16)],
         [h(0, -0.13, 0.2), h(0, -0.2, 0.168), h(0, -0.155, 0.142)],
@@ -463,19 +426,16 @@ def features():
     faces += [(0, 1, 2), (6, 7, 8)]
     part('brow', verts, faces, M['skin'], inside=h(0, -0.09, 0.17))
 
-    # A hooked nose, its tip hanging over his lip.
     top, hump, tip = h(0, -0.15, 0.165), h(0, -0.22, 0.13), h(0, -0.25, 0.075)
     left, right, under = h(0.055, -0.165, 0.08), h(-0.055, -0.165, 0.08), h(0, -0.2, 0.055)
     verts = [top, hump, tip, left, right, under]
     faces = [(0, 3, 1), (0, 1, 4), (1, 3, 2), (1, 2, 4), (3, 5, 2), (5, 4, 2)]
     part('nose', verts, faces, M['skin'], inside=h(0, -0.14, 0.1))
 
-    # A crooked snarl: the wide mouth hitched up on his left (+x), open over uneven teeth there, and
-    # pulled down on his right.
     outline = [(0.11, 0.07), (0.045, 0.07), (-0.04, 0.056), (-0.105, 0.036), (-0.04, 0.03), (0.05, 0.022)]
     verts = [on(jaw, x, z, 0.005) for x, z in outline]
     part('mouth', verts, [(0, 1, 5), (1, 2, 4, 5), (2, 3, 4)], M['eyes'], outward=V(0, -1, 0))
-    teeth = [  # each a point: the two corners of its root and its tip, (x, z)
+    teeth = [
         [(0.09, 0.068), (0.068, 0.07), (0.082, 0.038)],
         [(0.06, 0.07), (0.034, 0.068), (0.05, 0.048)],
         [(0.026, 0.067), (-0.002, 0.064), (0.014, 0.036)],
@@ -486,25 +446,22 @@ def features():
     part('teeth', verts, [(3 * k, 3 * k + 1, 3 * k + 2) for k in range(len(teeth))], M['bone'],
          outward=V(0, -1, 0))
 
-    # Pointed ears, smaller than a goblin's, out through slits in the hood, sideways and back.
     for s in (-1, 1):
         verts = [h(s * 0.128, -0.035, 0.12), h(s * 0.122, 0.07, 0.14), h(s * 0.115, 0.02, 0.215),
                  h(s * 0.33, 0.13, 0.22)]
         part(f'ear-{s}', verts, [(0, 2, 3), (2, 1, 3), (1, 0, 3)], M['skin'], inside=h(s * 0.1, 0.02, 0.15))
 
 
-# The hood: arches over his head from front to back, each from his left jaw over the top to his right,
-# drawn back to a point above the back of his head.
-HOOD = [  # y, half-width, centre height and half-height of each arch, front to back
+HOOD = [
     (-0.05, 0.175, 0.11, 0.22),
     (0.04, 0.192, 0.1, 0.25),
     (0.13, 0.18, 0.08, 0.245),
     (0.21, 0.135, 0.06, 0.2),
 ]
-HOOD_RAKE = 0.05  # how much further forward each arch's top is than its middle, so it overhangs the brow
-HOOD_ARC = (-55, 235)  # degrees round each arch from the +X axis, from its left end to its right
+HOOD_RAKE = 0.05
+HOOD_ARC = (-55, 235)
 HOOD_POINTS = 8
-HOOD_TAIL = (-0.06, 0.35, 0.33)  # the point, flopped a little to his right
+HOOD_TAIL = (-0.06, 0.35, 0.33)
 
 
 def hood():
@@ -520,11 +477,8 @@ def hood():
     part('hood', verts, faces, M['team'], inside=h(0, 0.04, 0.1))
 
 
-# Arms and blades -----------------------------------------------------------------------------------
+UPPER_ARM, FOREARM = 0.35, 0.35
 
-UPPER_ARM, FOREARM = 0.35, 0.35  # long arms, longer than Gorbag's
-
-# Each fist, low by his shins, and the way the blade in it points and its edge faces.
 R_FIST, R_BLADE, R_EDGE = V(-0.37, -0.3, 0.22), V(-0.45, -0.85, 0.3), V(0.5, 0, -1)
 L_FIST, L_BLADE, L_EDGE = V(0.44, -0.12, 0.215), V(0.65, -0.72, 0.25), V(-0.5, 0, -1)
 
@@ -538,14 +492,10 @@ def arm(side, shoulder, fist, pole, fist_up):
     elbow = bend(shoulder, wrist_at, UPPER_ARM, FOREARM, pole)
     ahead = (fist - elbow).normalized()
     wrist = fist - 0.05 * ahead
-    # One bent tube from inside the shoulder through the elbow into the fist, the bare arm and then an
-    # iron bracer from halfway down the forearm, its edge standing proud, in two pieces that overlap at
-    # the elbow.
     cuff = elbow.lerp(wrist, 0.45)
     points = [shoulder, elbow, cuff, cuff + 0.012 * ahead, wrist]
     jointed(f'arm-{side}', points, [0.064, 0.05, 0.05, 0.056, 0.054], [M['skin'], M['hide']], [0, 0, 1, 1],
             (f'upper_arm_{s}', f'forearm_{s}'))
-    # The turns that bind the wrappings: two bands round the wrapped forearm, each slanting across it.
     with bone(f'forearm_{s}'):
         u, v = frame(ahead)
         for k, t in enumerate((0.58, 0.82)):
@@ -581,7 +531,7 @@ def blade(name, root, along, edge, stations, tip, curve=0.0):
     rings, path = [], []
     for s, to_edge, to_spine, t in stations:
         c = centre(s)
-        across = (edge + 2 * curve * s * along).normalized()  # square to the curve, in the blade's plane
+        across = (edge + 2 * curve * s * along).normalized()
         rings.append([c - to_spine * across, c + t * flat, c + to_edge * across, c - t * flat])
         path.append(c)
     verts, faces, _ = loft(rings)
@@ -591,16 +541,14 @@ def blade(name, root, along, edge, stations, tip, curve=0.0):
     faces += [(k + i, k + (i + 1) % 4, point) for i in range(4)]
     path.append(verts[point])
     faces = wind(verts, faces, inside=nearest_on_polyline(path))
-    faces += wind(verts, [(0, 1, 2, 3)], outward=-along)  # the root, against the guard
+    faces += wind(verts, [(0, 1, 2, 3)], outward=-along)
     part(name, verts, faces, M['steel'])
-    # A crossguard, a leather grip in the fist and a pommel below it.
     box(f'{name}-guard', root - 0.008 * along, [along, edge, flat], (0.012, 0.05, 0.024), M['trim'])
     tube(f'{name}-grip', root - 0.15 * along, root, [(0, 0.022), (1, 0.022)], M['leather'], n=5)
     cone(f'{name}-pommel', root - 0.14 * along, root - 0.19 * along, 0.03, M['trim'], n=5, back=root - 0.12 * along)
     return centre(tip[0], tip[1]), edge
 
 
-# The long knife, straight and broad, its point clipped back to the spine; the dagger, curving up.
 KNIFE = [(0.0, 0.034, 0.024, 0.012), (0.18, 0.04, 0.024, 0.012), (0.31, 0.036, 0.022, 0.011),
          (0.37, 0.024, 0.006, 0.008)]
 KNIFE_TIP = (0.44, 0.014)
@@ -619,16 +567,9 @@ def arms():
         grip = arm(side, shoulder, fist, pole, aim.normalized())
         with bone(f'hand_{side[0]}'):
             point, toward = blade(f'blade-{side}', fist + 0.065 * grip, grip, edge, stations, tip, curve)
-        # Held by the grip in his fist, its point along the blade and its edge turned down and out.
         hold(side[0], fist, point, point + 0.1 * toward)
 
 
-# His clips (../clips.py): the Orcs' idle and run, as Gorbag's (gorbag.py), both blades swinging as he
-# scuttles; a stab of the long knife, driven out from his hip, and for his cast (Sneak) a lunging stab
-# with his whole crooked body behind it, at the full stretch of his arm and nearly level, into the room
-# a cast has ahead of his hex (docs/viewer-spec.md section 4, Size; it rose more and reached less when
-# it had to keep to the hex). fit() keeps the knife in each clip's room between frames too (between),
-# where the stab, driven further ahead, swings it out past the side of his hex.
 CLIPS = fit({
     'idle': ('ready', {'seconds': 2.0, 'crouch': 0.06}),
     'move': ('run', {'seconds': 0.43, 'heavy': 0.7, 'stride': 0.3, 'lift': 0.25, 'lean': 6.0, 'carry': 'pump'}),
@@ -655,10 +596,9 @@ def build(bandolier=None):
     if bandolier is not None:
         bandolier()
     hunch(new_objects(before))
-    stretch(bpy.context.scene.objects)  # the legs too
+    stretch(bpy.context.scene.objects)
     before = set(bpy.context.scene.objects)
     head()
-    # Built upright, then tipped back on his neck so that he peers up from his crouch.
     pivot = HEAD + V(0, 0.1, 0.05)
     tilt = Matrix.Translation(pivot) @ Matrix.Rotation(math.radians(-HEAD_TILT), 4, 'X') @ Matrix.Translation(-pivot)
     for obj in new_objects(before):

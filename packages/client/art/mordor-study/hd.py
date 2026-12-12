@@ -21,8 +21,8 @@ import bpy
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..')]
-from arena import bake_occlusion  # noqa: E402
-from kit import MAX_METALLIC  # noqa: E402
+from arena import bake_occlusion
+from kit import MAX_METALLIC
 
 OUT = os.path.join(HERE, 'out')
 
@@ -72,7 +72,6 @@ def finish_hd(name: str, budget: int, smooth=(), sharp_angle=38.0, ao_distance=1
     mesh.polygons.foreach_set('use_smooth', flags)
     normals = any(flags)
     if normals:
-        # Hard edges where the surface turns sharply, so a smooth rock still has its ridges.
         mesh.set_sharp_from_angle(angle=math.radians(sharp_angle))
 
     mesh.calc_loop_triangles()

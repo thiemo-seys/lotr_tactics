@@ -32,35 +32,24 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import GEAR_BUDGET, V, bone, finish, loft, material, part  # noqa: E402
+from kit import GEAR_BUDGET, V, bone, finish, loft, material, part
 
-gothmog = importlib.import_module('gothmog')  # the 1★ model, which this one is with its gear
-M = gothmog.M  # its materials, made as it builds
+gothmog = importlib.import_module('gothmog')
+M = gothmog.M
 hunched = gothmog.hunched
 
-BLACK = 0x2A2627  # his cloak: black, lifted a little so its folds show
+BLACK = 0x2A2627
 
 
-# The gear for 2 stars: a captain's long black cloak ---------------------------------------------
-
-# Rings round his back that the cloak is lofted through, from his left side round to his right: z,
-# half-width, half-depth and centre y, and whether the ring is on the upright body and leans and hunches
-# with it.
-# The top ring is hidden in his shoulders under the mantle; the next comes out under the mantle's hem
-# behind his belt, inside its rags; the lower two hang straight down, flaring past the skirt to the
-# ground.
 CLOAK_RINGS = [
     (0.9, 0.25, 0.16, 0.035, True),
     (0.66, 0.25, 0.19, 0.02, True),
     (0.36, 0.35, 0.27, 0.03, False),
     (0.0, 0.48, 0.38, 0.04, False),
 ]
-# Its columns, in degrees round from his left side (90 is behind him): main's ran from -14, before his
-# left side, to 194, before his right; these run from behind his left side to behind his right
-# (above), clear of his knees, his fists and the banner's pole.
 CLOAK_ANGLES = [15 + 18.75 * k for k in range(9)]
-CLOAK_FOLD = 0.035  # how far every other column stands out below the mantle, in folds
-CLOAK_HEM = [0.13, 0.04, 0.1, 0.03, 0.09, 0.03, 0.1, 0.04, 0.13]  # the ragged hem's height at each
+CLOAK_FOLD = 0.035
+CLOAK_HEM = [0.13, 0.04, 0.1, 0.03, 0.09, 0.03, 0.1, 0.04, 0.13]
 
 
 def hung(p):
@@ -89,7 +78,7 @@ def cloak():
 
 
 def main():
-    rig = gothmog.build(cloak=cloak)  # the 1★ Gothmog, with the cloak
+    rig = gothmog.build(cloak=cloak)
     finish('gothmog-2', budget=GEAR_BUDGET, rig=rig.geared())
 
 

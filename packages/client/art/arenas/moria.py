@@ -8,7 +8,7 @@ import random
 import sys
 
 sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')]
-from arena import (  # noqa: E402
+from arena import (
     FLOOR_TOP,
     block,
     finish_arena,
@@ -17,9 +17,9 @@ from arena import (  # noqa: E402
     rock,
     zone,
 )
-from kit import V, material, part, reset  # noqa: E402
+from kit import V, material, part, reset
 
-PLATFORM = (14.4, 14.4)  # six flags of 2.4 each way from the middle
+PLATFORM = (14.4, 14.4)
 DEEP = -36.0
 
 
@@ -62,7 +62,6 @@ def floor(M):
             cx, cy = (i + 0.5) * slab, (j + 0.5) * slab
             block(f'flag.{i}.{j}', (cx, cy, FLOOR_TOP - 0.08 + jitter.uniform(-0.01, 0.005)), (slab - 0.06, slab - 0.06, 0.16), jitter.choice(M['slabs']), chamfer=0.04)
     ex, ey = nx * slab, ny * slab
-    # The kerb, and the cliff under it, in steps.
     for k, (inset, top, depth) in enumerate([(0, FLOOR_TOP + 0.12, 1.2), (-0.6, FLOOR_TOP - 1.2, 3.0), (-1.4, FLOOR_TOP - 4.4, 8.0), (-2.6, FLOOR_TOP - 12.6, 24.0)]):
         mat = M['edge'] if k == 0 else M['cliff']
         w, d = ex + 0.6 + inset, ey + 0.6 + inset
@@ -118,7 +117,6 @@ def bridge(M, name, start, end, width=2.2):
 
 def bridges_and_pillars(M):
     hx, hy = PLATFORM
-    # Bridges off the middle of each side, to a pillar, and on to the next.
     bridge(M, 'bridge.far', (0, hy + 0.6), (0, 30))
     pillar(M, 'pillar.far', 0, 31.7, seed=1)
     bridge(M, 'bridge.left', (-hx - 0.6, 3.0), (-30, 3.0))
@@ -127,7 +125,6 @@ def bridges_and_pillars(M):
     pillar(M, 'pillar.right', 31.7, -3.0, seed=3)
     bridge(M, 'bridge.near', (0, -hy - 0.6), (0, -30))
     pillar(M, 'pillar.near', 0, -31.7, seed=4)
-    # The rows of the hall, off into the dark.
     rows = [(-22, 20), (22, 20), (-22, -20), (22, -20), (-22, 42), (22, 42), (-44, 20), (44, 20), (-44, -20), (44, -20), (0, 54), (-44, 42), (44, 42), (-22, -42), (22, -42), (0, -54)]
     for k, (x, y) in enumerate(rows):
         pillar(M, f'pillar.{k}', x, y, width=3.8, seed=10 + k)
@@ -150,7 +147,6 @@ def braziers(M):
     hx, hy = PLATFORM
     for k, (x, y) in enumerate([(-12.2, 11.9), (12.2, 11.9), (-12.2, -11.9), (12.2, -11.9), (-12.2, -3.5), (12.2, 3.5), (-5.0, 12.4), (5.0, 12.4), (-5.0, -12.4), (5.0, -12.4)]):
         brazier(M, f'brazier{k}', x, y, size=1.0 if abs(x) > 11 and abs(y) > 11 else 0.85)
-    # Tall fires on the far pillars' footings.
     for k, (x, y) in enumerate([(-2.6, 29.4), (2.6, 29.4), (-29.4, 5.6), (29.4, -5.6)]):
         brazier(M, f'pillarfire{k}', x, y, size=1.3)
 

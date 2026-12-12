@@ -30,7 +30,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import (  # noqa: E402
+from kit import (
     GEAR_BUDGET,
     V,
     bone,
@@ -44,23 +44,14 @@ from kit import (  # noqa: E402
     tube,
 )
 
-pippin = importlib.import_module('pippin')  # the 1★ model, which this one is with its gear
-M = pippin.M  # its materials, made as it builds
+pippin = importlib.import_module('pippin')
+M = pippin.M
 
-BLADE = 0xCED3D6  # the barrow-blade: plain bright steel
+BLADE = 0xCED3D6
 
 
-# The gear for 2 stars: the barrow-blade, in his left hand --------------------------------------------
-
-# Through the 1★ fist (pippin.L_WRIST and L_FIST), where the twist carries it, along its thumb: up,
-# forward and out to his left, clear of his side. The fist and the blade ride the forearm, the wrist
-# held stiff (pippin.build() binds the fist there when it is given the blade): the clips turn the
-# empty 1★ hand freely, and as he dies it falls out by his knee and turns over, which on the hand put
-# the point 23 cm into the ground; on the forearm it stays 8 cm above it.
 BLADE_ALONG = V(0.45, -0.45, 0.77).normalized()
-BLADE_LENGTH = 0.34  # from the guard to the point
-# Stations along the blade: fraction of its length, half-width and half-thickness at the ridge. It
-# is leaf-shaped, widest past the middle.
+BLADE_LENGTH = 0.34
 BLADE_STATIONS = [(0.0, 0.022, 0.008), (0.55, 0.03, 0.008), (0.84, 0.02, 0.006)]
 
 
@@ -68,9 +59,8 @@ def barrow_blade():
     """The blade in his left fist, called after the twist, before he leans."""
     M['steel'] = material('steel', BLADE, roughness=0.4, metallic=0.1)
     wrist, end = pippin.twisted(pippin.L_WRIST), pippin.twisted(pippin.L_FIST)
-    fist = wrist + 0.03 * (end - wrist).normalized()  # the fist's middle, as the 1★ builds it
+    fist = wrist + 0.03 * (end - wrist).normalized()
 
-    # The flat of the blade faces forward, so that it shows broad from in front and from behind.
     along = BLADE_ALONG
     forward = V(0, -1, 0)
     flat = (forward - forward.dot(along) * along).normalized()
@@ -85,9 +75,8 @@ def barrow_blade():
     verts.append(guard + BLADE_LENGTH * along)
     faces += [(last + i, last + (i + 1) % 4, tip) for i in range(4)]
 
-    with bone('forearm_l'):  # held in his fist, the wrist stiff
+    with bone('forearm_l'):
         part('blade', verts, faces, M['steel'], inside=nearest_on_line(guard, guard + along))
-        # A short cross-guard, a leather grip and a pommel.
         box('guard', guard, [along, width, flat], (0.011, 0.056, 0.016), M['trim'], 0.8)
         end = fist - 0.058 * along
         tube('grip', end, guard, [(0, 0.015), (1, 0.015)], M['leather'], n=4, phase=45)
@@ -95,7 +84,7 @@ def barrow_blade():
 
 
 def main():
-    rig = pippin.build(blade=barrow_blade)  # the 1★ Pippin, with the blade in his left hand
+    rig = pippin.build(blade=barrow_blade)
     finish('pippin-2', budget=GEAR_BUDGET, rig=rig.geared())
 
 

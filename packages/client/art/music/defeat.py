@@ -21,10 +21,8 @@ def compose():
     s.note('timpani', 'D2', 0, 4, 84)
     s.note('bass', 'D2', 0, 16, 74, gate=0.98)
     tremolo(s, chord('Dm', 'D3'), 0, 16, 40, rise=10)
-    # The call breaks off at the F and sinks back to D.
     s.phrase('horn', 0, [('A3', 0, 3), ('D4', 3, 1), ('F4', 4, 6), ('E4', 10, 2), ('D4', 12, 4)], 88)
     s.phrase('brass', 0, [('D3', 0, 8), ('A2', 8, 8)], 70)
-    # B flat, then A, then D minor held, with a tubular bell tolling.
     for start, length, name in ((16, 4, 'Bb'), (20, 4, 'A')):
         held(s, 'brass', chord(name, 'F2'), start, length, 82)
         held(s, 'pad', chord(name, 'D3'), start, length, 64)

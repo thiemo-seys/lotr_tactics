@@ -43,7 +43,7 @@ def dread_idle(rig, hand='r', seconds=2.8):
         swing = 14 * math.sin(math.tau * f / n + 0.5)
         ch['mount_neck'] = ch['mount_neck'] + V(12, 0, swing)
         ch['mount_head'] = ch['mount_head'] + V(6, 0, 0.5 * swing)
-        thrust = max(0.0, math.sin(math.tau * 2 * f / n)) ** 2  # out twice a loop, drawn back between
+        thrust = max(0.0, math.sin(math.tau * 2 * f / n)) ** 2
         look = darting(f, n, (-18, 16), 0.5)
         ch['hips'] = V(-2, 0, 0.2 * look)
         ch['spine'] = V(-4 + 10 * thrust, 0, 0.4 * look - 8 * thrust)
@@ -78,22 +78,19 @@ def whirl_victory(rig, hand='r', seconds=2.6):
         return together(*(hoof(m, leg, -0.1 + 0.06 * ((i + j) % 2), 0.48 + 0.08 * ((i + j) % 2), 92)
                           for j, leg in enumerate(m.fore)), *(m.planted(leg) for leg in m.hind))
 
-    # Half-reared, pawing, as the mace goes round at his side, twice.
     k.key(14, 'out', **pawing(0), **m.body(-17, 0, 0, at=V(0, 0.02, 0.0), about=hind), mount_neck=V(-12, 0, 0),
           mount_head=V(-6, 0, 0), mount_tail=V(8, 0, 0), spine=V(12, 0, 0), head=V(-16, 0, 0),
           **fire(b, 0.1, 0.02, 0.08))
     side = b.near(0.5, -0.05, 0.42)
-    for i, theta in enumerate(range(0, 721, 60)):  # spun forward over the top at his side, twice
+    for i, theta in enumerate(range(0, 721, 60)):
         aim, face = arc(theta)
         f = 10 + 3 * i
         k.key(f, 'linear' if i else 'smooth', **b.arm(hand, side, b.rig.aim(hand, aim, face), (0.4, 0.5, -0.8)))
         if 14 < f < 44 and i % 2:
             k.key(f, **pawing(i // 2), spine=V(12, 0, b.yaw(4 * (1 if i % 4 == 1 else -1))))
     k.key(44, **m.body(-15, 0, 0, at=V(0, 0.02, 0.0), about=hind), spine=V(10, 0, 0))
-    # Down with a heavy stamp.
     k.key(50, 'in', **planted, **m.body(4, 0, 0, at=V(0, 0, -0.05 * h)), mount_neck=V(10, 0, 0), mount_head=V(4, 0, 0),
           mount_tail=V(4, 0, 0), spine=V(6, 0, 0), head=V(-4, 0, 0), **up(b, -10, 0.9, out=0.35))
-    # The fire thrust out at the foe under the mace held high.
     menace = dict(m.stance(), mount_neck=V(12, 0, 0), mount_head=V(8, 0, 0), mount_tail=V(-2, 0, 0))
     k.key(60, 'out', **menace, spine=V(10, 0, b.yaw(-10)), head=V(2, 0, b.yaw(-4)), **up(b, -12, 0.98, out=0.35),
           **b.arm(b.off, b.wrist(b.off, -0.02, -0.48, 0.16), b.tip(10), (0.9, -0.1, -0.4)))
@@ -101,5 +98,4 @@ def whirl_victory(rig, hand='r', seconds=2.6):
     return Clip(n, mount_grounded(rig, m, k))
 
 
-# Its idle and victory, as its Rig takes them (rig.py, Rig.build()).
 CLIPS = kept({'idle': dread_idle, 'victory': whirl_victory})

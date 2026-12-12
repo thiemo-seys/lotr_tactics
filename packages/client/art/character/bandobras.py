@@ -41,7 +41,7 @@ def tee_idle(rig, hand='r', seconds=3.2):
         u = f / n
         ch = restless(rig, m, f, n, (('fore_r', 0.15, 0.14, 0.12), ('hind_l', 0.6, 0.12, 0.06)),
                       ((0.45, 0.18),), sidle=0.4)
-        address = math.sin(math.pi * min(max(u / 0.6, 0.0), 1.0)) ** 2  # the club down to the tee
+        address = math.sin(math.pi * min(max(u / 0.6, 0.0), 1.0)) ** 2
         practice = window(f, n, 0.62, 0.3)
         waggle = math.sin(math.tau * 3 * u) * address
         theta, at, yaw = 20.0, (0.2, -0.1, 0.2), 10.0
@@ -70,7 +70,6 @@ def fields_victory(rig, hand='r', seconds=2.8):
     n = frames_for(seconds)
     k = Keys(lag={'head': 1, 'cape': 2, 'mount_head': 1, 'mount_tail': 2})
     k.key(0, **seated(b, m))
-    # Up in the stirrups, the club whirled round over his head.
     for i, f in enumerate(range(6, 40, 4)):
         a = 90 * i
         k.key(f, hips_at=V(0, 0, 0.05), spine=V(-6, 0, b.yaw(6 * math.sin(math.radians(a)))), head=V(-14, 0, 0),
@@ -82,7 +81,6 @@ def fields_victory(rig, hand='r', seconds=2.8):
         k.key(f + 4, **m.planted(leg))
     k.key(18, mount_neck=V(-10, 0, 0), mount_head=V(-6, 0, 0))
     k.key(30, mount_neck=V(6, 0, 4), mount_head=V(4, 0, 0))
-    # Down in the saddle, the club on his shoulder, laughing.
     k.key(46, 'in', hips_at=V(0, 0, 0.0), spine=V(-8, 0, 0), head=V(-18, 0, 0), cape=V(6, 0, 0), **shouldered(b),
           mount_neck=V(-4, 0, 0), mount_head=V(2, 0, 0))
     for i, f in enumerate(range(50, 76, 3)):
@@ -93,5 +91,4 @@ def fields_victory(rig, hand='r', seconds=2.8):
     return Clip(n, mount_grounded(rig, m, k))
 
 
-# Its idle and victory, as its Rig takes them (rig.py, Rig.build()).
 CLIPS = fit({'idle': tee_idle, 'victory': fields_victory}, between=True)

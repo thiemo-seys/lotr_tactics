@@ -32,7 +32,7 @@ import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from kit import (  # noqa: E402
+from kit import (
     BOOK_BUDGET,
     EYES,
     STEEL,
@@ -54,15 +54,14 @@ from kit import (  # noqa: E402
     tube,
 )
 
-# Éowyn's own colours (sRGB); the rest come from the kit.
-SKIN = 0xE4B999  # fair
-HAIR = 0xDCB767  # pale gold: brighter than Galadriel's deep gold, warmer than Éomer's flaxen
-BROWS = 0x9C7642  # a darker gold, so the brows show on her fair skin
-LIPS = 0xA46D5C  # a muted rose-brown, not red
-GOWN = 0xD2CCBF  # her pale gown, white warmed and dimmed, so it never outshines the team colour
-STARS = 0xDDE1E6  # the silver stars broidered on her mantle, cool and bright on the deep blue
+SKIN = 0xE4B999
+HAIR = 0xDCB767
+BROWS = 0x9C7642
+LIPS = 0xA46D5C
+GOWN = 0xD2CCBF
+STARS = 0xDDE1E6
 
-M = {}  # materials by name, made once the scene is reset
+M = {}
 
 
 def make_materials():
@@ -76,12 +75,8 @@ def make_materials():
         eyes=material('eyes', EYES, roughness=0.6),
         gown=material('gown', GOWN, roughness=0.9),
         stars=material('stars', STARS, roughness=0.4, metallic=0.1),
-        # Fittings: the renderer recolours this iron, silver or gold by star level.
         trim=trim_material(),
     )
-
-
-# Helpers -----------------------------------------------------------------------------------------
 
 
 def triangles(verts, faces, keep=lambda centre: True):
@@ -110,12 +105,8 @@ def star(name, centre, normal, up, radius, mat, points=5):
     part(name, verts, faces, mat, outward=n)
 
 
-# The gown ----------------------------------------------------------------------------------------
-
-# Her pale gown from under the bodice to the ground in twelve folds, over her feet: z, half-width,
-# half-depth, centre y and the depth of the folds. The top ring is hidden under the bodice.
 SKIRT = [
-    (0.0, 0.238, 0.214, 0.0, 0.02),  # the hem, on the ground
+    (0.0, 0.238, 0.214, 0.0, 0.02),
     (0.3, 0.205, 0.18, 0.0, 0.014),
     (0.52, 0.175, 0.145, 0.0, 0.008),
     (0.64, 0.15, 0.12, 0.0, 0.0),
@@ -136,19 +127,16 @@ def skirt():
     return triangles(verts, faces, lambda c: c.y < -0.05)
 
 
-# The bodice of her gown as a barrel of octagons: z, half-width, half-depth, centre y and how far the
-# front two points push forward, for her breast. The girdle is the band between the third and fourth
-# rings.
 TORSO = [
-    (0.575, 0.2, 0.17, 0.004, 0.0),  # over the top of the skirt
-    (0.665, 0.17, 0.136, 0.0, 0.0),  # hips
-    (0.745, 0.136, 0.104, -0.004, 0.0),  # girdle, lower edge
-    (0.795, 0.134, 0.102, -0.004, 0.0),  # girdle, upper edge: the waist
-    (0.895, 0.16, 0.11, 0.0, 0.022),  # the breast
-    (0.97, 0.17, 0.104, 0.008, 0.0),  # shoulders
-    (1.005, 0.056, 0.052, 0.012, 0.0),  # neck
+    (0.575, 0.2, 0.17, 0.004, 0.0),
+    (0.665, 0.17, 0.136, 0.0, 0.0),
+    (0.745, 0.136, 0.104, -0.004, 0.0),
+    (0.795, 0.134, 0.102, -0.004, 0.0),
+    (0.895, 0.16, 0.11, 0.0, 0.022),
+    (0.97, 0.17, 0.104, 0.008, 0.0),
+    (1.005, 0.056, 0.052, 0.012, 0.0),
 ]
-TORSO_BANDS = [0, 0, 1, 0, 0, 0]  # the gown, except the girdle
+TORSO_BANDS = [0, 0, 1, 0, 0, 0]
 
 
 def torso():
@@ -184,29 +172,19 @@ def girdle_end(skirt_front):
     part('girdle-end', verts, faces, M['trim'], outward=V(0, -1, 0))
 
 
-# Head --------------------------------------------------------------------------------------------
-
-# The head as rings of eight from the neck up, each from her left side (+X) round the back to her
-# right and the front: z, then the left half, mirrored to the right, as (x, y, dz) points, each dz
-# above or below z: the side, the back corner, the back, the front corner and the front. The jaw rises
-# from a small chin to the ears, under it the throat is in shadow, and the hairline rises to the
-# parting in the middle. Above the brow the rings carry the volume of her hair.
 HEAD = [
-    (0.995, (0.05, 0.008, 0), (0.037, 0.042, 0), (0, 0.052, 0), (0.034, -0.03, 0), (0, -0.038, 0)),  # the neck
-    (1.058, (0.05, 0.004, 0), (0.038, 0.046, 0), (0, 0.056, 0), (0.034, -0.032, 0), (0, -0.04, 0)),  # the throat
+    (0.995, (0.05, 0.008, 0), (0.037, 0.042, 0), (0, 0.052, 0), (0.034, -0.03, 0), (0, -0.038, 0)),
+    (1.058, (0.05, 0.004, 0), (0.038, 0.046, 0), (0, 0.056, 0), (0.034, -0.032, 0), (0, -0.04, 0)),
     (1.09, (0.088, 0.004, 0.028), (0.068, 0.07, 0.034), (0, 0.084, 0.034), (0.042, -0.09, 0.0),
-     (0, -0.104, -0.008)),  # the jaw, from the chin up to the ears
-    (1.15, (0.106, 0.0, 0), (0.086, 0.084, 0), (0, 0.1, 0), (0.074, -0.094, 0), (0, -0.118, 0)),  # the mouth
-    (1.225, (0.118, 0.002, 0), (0.096, 0.094, 0), (0, 0.114, 0), (0.086, -0.1, 0), (0, -0.12, 0)),  # the eyes
-    (1.29, (0.126, 0.006, 0), (0.104, 0.104, 0), (0, 0.124, 0), (0.086, -0.102, 0), (0, -0.12, 0)),  # the brow
-    (1.33, (0.132, 0.01, 0), (0.108, 0.108, 0), (0, 0.13, 0), (0.08, -0.1, -0.012), (0, -0.112, 0.014)),  # hairline
+     (0, -0.104, -0.008)),
+    (1.15, (0.106, 0.0, 0), (0.086, 0.084, 0), (0, 0.1, 0), (0.074, -0.094, 0), (0, -0.118, 0)),
+    (1.225, (0.118, 0.002, 0), (0.096, 0.094, 0), (0, 0.114, 0), (0.086, -0.1, 0), (0, -0.12, 0)),
+    (1.29, (0.126, 0.006, 0), (0.104, 0.104, 0), (0, 0.124, 0), (0.086, -0.102, 0), (0, -0.12, 0)),
+    (1.33, (0.132, 0.01, 0), (0.108, 0.108, 0), (0, 0.13, 0), (0.08, -0.1, -0.012), (0, -0.112, 0.014)),
     (1.385, (0.104, 0.014, -0.012), (0.086, 0.094, -0.004), (0, 0.108, 0), (0.066, -0.078, -0.004),
-     (0, -0.084, 0)),  # the top, falling away to the sides from the parting
+     (0, -0.084, 0)),
 ]
-# The parting runs over the crown from the front of her head to the back, a low ridge.
 PARTING = [V(0, -0.036, 1.414), V(0, 0.066, 1.404)]
-# Which faces of each band are skin, by their place round the ring: 4 to 7 are her right side, the
-# right and left of her face and her left side; the rest are hair.
 SKIN_FACES = [{4, 5, 6, 7}] * 4 + [{5, 6}, {5, 6}, set()]
 
 
@@ -220,7 +198,6 @@ def head():
     rings = [head_ring(*r) for r in HEAD]
     verts, faces, bands = loft(rings)
     face_mats = [0 if i % 8 in SKIN_FACES[b] else 1 for i, b in zip(range(len(faces)), bands)]
-    # Over the top, the hair falls away either side of the parting: front (a) and back (b).
     t, a, b = (len(rings) - 1) * 8, len(verts), len(verts) + 1
     verts += PARTING
     top = [(t + 6, t + 7, a), (t + 7, t, b, a), (t, t + 1, b), (t + 1, t + 2, b),
@@ -229,32 +206,27 @@ def head():
     face_mats += [1] * len(top)
     part('head', verts, faces, [M['skin'], M['hair']], face_mats, inside=V(0, 0.0, 1.2))
 
-    # The planes either side of the middle of her face, for laying details on.
     face = []
     for r in range(2, 6):
         lo, hi = rings[r], rings[r + 1]
         for a, b in ((5, 6), (6, 7)):
             face += [(lo[a], lo[b], hi[b]), (lo[a], hi[b], hi[a])]
 
-    # Wide almond eyes, level and steady: inner corner, top, outer corner and bottom.
     for s in (-1, 1):
         corners = [(s * 0.022, 1.24), (s * 0.048, 1.255), (s * 0.08, 1.249), (s * 0.052, 1.233)]
         verts = [V(x, on_surface(face, x, z) - 0.005, z) for x, z in corners]
         part(f'eye-{s}', verts, [(0, 1, 2, 3)], M['eyes'], outward=V(0, -1, 0))
 
-    # Fine straight brows, a little lower at the inner ends: she is grave, not gentle.
     for s in (-1, 1):
         points = [(s * 0.02, 1.27), (s * 0.052, 1.284), (s * 0.082, 1.279), (s * 0.081, 1.27),
                   (s * 0.052, 1.274), (s * 0.022, 1.261)]
         verts = [V(x, on_surface(face, x, z) - 0.006, z) for x, z in points]
         part(f'brow-{s}', verts, [(0, 1, 4, 5), (1, 2, 3, 4)], M['brows'], outward=V(0, -1, 0))
 
-    # A small mouth.
     points = [(-0.026, 1.146), (0, 1.151), (0.026, 1.146), (0, 1.138)]
     verts = [V(x, on_surface(face, x, z) - 0.004, z) for x, z in points]
     part('mouth', verts, [(0, 1, 2, 3)], M['lips'], outward=V(0, -1, 0))
 
-    # A small straight nose.
     top, tip, under = V(0, -0.122, 1.265), V(0, -0.143, 1.196), V(0, -0.117, 1.186)
     left, right = V(0.019, -0.113, 1.198), V(-0.019, -0.113, 1.198)
     verts = [top, tip, under, left, right]
@@ -263,9 +235,6 @@ def head():
 
 
 def side_locks():
-    # A lock either side of her face, from under the hair at her temple down past the cheek and over
-    # the front of her shoulder to her breast: rows of its inner edge, its ridge and its outer edge,
-    # ending in a point.
     for s in (-1, 1):
         rows = [
             [V(s * 0.077, -0.09, 1.34), V(s * 0.098, -0.046, 1.345), V(s * 0.12, 0.0, 1.345)],
@@ -279,13 +248,7 @@ def side_locks():
         part(f'lock-{s}', verts, faces, M['hair'], inside=lambda c: V(0, 0.0, c.z))
 
 
-# Team colour: the starry mantle ------------------------------------------------------------------
-
-
 def mantle():
-    # The mantle's shoulders, as on the 1★: eight points round the neck and the shoulders, starting
-    # at her left shoulder (+X); the front dips at her throat and the back rises where her hair falls
-    # over it.
     neck_z = [1.03, 1.045, 1.06, 1.045, 1.03, 1.012, 1.0, 1.012]
     neck = ellipse(0, 0.012, 0, 0.068, 0.064, 8, 0, neck_z)
     dome = ellipse(0, 0.01, 0, 0.17, 0.13, 8, 0, [z - 0.045 for z in neck_z])
@@ -300,10 +263,6 @@ def mantle():
 
 
 def brooches(dome, shoulder):
-    # A round brooch on top of each shoulder, pinning the long mantle there: a low six-sided boss,
-    # facing up and a little out, beside her hair, so it shows from in front, from behind and from
-    # above. On her right it sits where the sword arm's sleeve meets the mantle; on her left, whose
-    # arm is wrapped in the mantle, on the slope of the mantle's shoulder.
     top, normal = shoulder_top(R_SHOULDER, R_ELBOW)
     cone('brooch-right', top - 0.004 * normal, top + 0.016 * normal, 0.028, M['trim'], n=6, back=None)
     top, edge = dome[0], shoulder[0]
@@ -319,7 +278,7 @@ def shoulder_top(shoulder, elbow):
     return shoulder + 0.05 * up, (up + V(0, 0, 1)).normalized()
 
 
-THROAT_STARS = (4, 5, 6, 7)  # the faces round the front of her neck, from her right to her left
+THROAT_STARS = (4, 5, 6, 7)
 
 
 def throat(dome, neck):
@@ -337,17 +296,12 @@ def throat(dome, neck):
     cone('throat-clasp', at, at + V(0, -0.02, 0.004), 0.026, M['trim'], n=6, back=at + V(0, 0.01, 0))
 
 
-# The long mantle, from under its shoulders round her back to her ankles. On her left it wraps
-# forward over her arm, which holds it close beneath; on her right it falls from behind the raised
-# sword arm and spreads forward to the hem. Each level: z at the middle and at the edges, half-width,
-# half-depth, centre y, where it starts and ends (degrees round from her left, +X, by the back) and
-# how deep the folds are. The last band is the hem, broidered with stars.
 LONG_MANTLE = [
     (0.94, 0.93, 0.212, 0.15, 0.012, -40, 150, 0.0),
     (0.72, 0.73, 0.242, 0.188, 0.018, -56, 172, 0.016),
     (0.36, 0.38, 0.282, 0.25, 0.024, -63, 197, 0.03),
-    (0.17, 0.19, 0.3, 0.27, 0.026, -65, 206, 0.036),  # the top of the hem
-    (0.04, 0.06, 0.31, 0.28, 0.026, -65, 209, 0.038),  # the hem, just off the ground
+    (0.17, 0.19, 0.3, 0.27, 0.026, -65, 206, 0.036),
+    (0.04, 0.06, 0.31, 0.28, 0.026, -65, 209, 0.038),
 ]
 MANTLE_POINTS = 13
 
@@ -381,16 +335,12 @@ def hem_stars(lo, hi):
 
 
 def hair_fall(back, head_rings):
-    # Her long hair from the back of her head down over the mantle to her waist, as on the 1★, in
-    # three locks: rows across her back from her left to her right, edge, ridge, valley, ridge,
-    # valley, ridge, edge, the lower ones laid on the mantle, each lock ending in a point.
     across = (1, 0.66, 0.33, 0, -0.33, -0.66, -1)
-    lift = (0.008, 0.03, 0.014, 0.032, 0.014, 0.03, 0.008)  # how far each stands off the cloak
+    lift = (0.008, 0.03, 0.014, 0.032, 0.014, 0.03, 0.008)
 
     def on_cloak(x, z, out):
         return V(x, on_surface(back, x, z) + out, z)
 
-    # From the widest ring of her hair, round the back of her head from side to side.
     ring = head_rings[6]
     top = [ring[0], ring[1], (ring[1] + ring[2]) / 2, ring[2], (ring[2] + ring[3]) / 2, ring[3], ring[4]]
     top = [p + 0.004 * V(p.x, p.y, 0).normalized() for p in top]
@@ -400,7 +350,7 @@ def hair_fall(back, head_rings):
         rows.append([on_cloak(f * half, z, out) for f, out in zip(across, lift)])
     verts, faces, _ = loft(rows, closed=False)
     n = len(verts)
-    q = list(range(n - 7, n))  # the last row
+    q = list(range(n - 7, n))
     for f, z in ((0.66, 0.74), (0.0, 0.7), (-0.66, 0.74)):
         verts.append(on_cloak(f * 0.088, z, 0.02))
     faces += [(q[0], q[1], n), (q[1], q[2], n), (q[2], q[3], n + 1), (q[3], q[4], n + 1),
@@ -408,10 +358,7 @@ def hair_fall(back, head_rings):
     part('hair-fall', verts, faces, M['hair'], inside=lambda c: V(0, 0.0, c.z))
 
 
-# Arms: the long sleeves of her gown, a little wide at the wrist ----------------------------------
-
 R_SHOULDER = V(-0.16, 0.005, 0.962)
-# The sword arm raised out to her side, the fist at the height of her head, as on the 1★.
 R_ELBOW, R_WRIST, R_FIST = V(-0.37, 0.035, 0.88), V(-0.4, -0.045, 1.09), V(-0.405, -0.058, 1.128)
 
 
@@ -426,27 +373,23 @@ def arm(side, shoulder, elbow, wrist, fist, grip):
     box(f'fist-{side}', fist, [ahead, along, ahead.cross(along)], (0.042, 0.046, 0.044), M['skin'], 0.88)
 
 
-# Sword, raised in her right hand -----------------------------------------------------------------
-
-SWORD = V(-0.32, -0.06, 1.0).normalized()  # up and out to her side, a little forward
+SWORD = V(-0.32, -0.06, 1.0).normalized()
 
 
 def sword():
     along = SWORD
-    across = along.cross(V(0, 1, 0)).normalized()  # the edges, out to the sides
-    thick = across.cross(along)  # the flats face forward and back
+    across = along.cross(V(0, 1, 0)).normalized()
+    thick = across.cross(along)
     guard = R_FIST + 0.062 * along
 
     def section(c, w, t):
         return [c + w * across, c + t * thick, c - w * across, c - t * thick]
 
-    # The blade: a flattened diamond in section, narrowing a little to its point.
     rings = [section(guard, 0.041, 0.012), section(guard + 0.46 * along, 0.034, 0.01)]
     verts, faces, _ = loft(rings)
     verts.append(guard + 0.58 * along)
     faces += [(4 + i, 4 + (i + 1) % 4, 8) for i in range(4)]
     part('blade', verts, faces, M['steel'], inside=guard + 0.25 * along)
-    # A cross-guard over her fist and a pommel under it.
     box('guard', guard, [along, across, thick], (0.016, 0.085, 0.02), M['trim'], 0.8)
     pommel = R_FIST - 0.062 * along
     cone('pommel', pommel + 0.012 * along, pommel - 0.03 * along, 0.024, M['trim'], n=4, back=pommel + 0.03 * along)
@@ -454,7 +397,7 @@ def sword():
     arm('right', R_SHOULDER, R_ELBOW, R_WRIST, R_FIST, along)
 
 
-LEAN = 2  # degrees her body above the hips leans forward: she stands tall
+LEAN = 2
 PIVOT = V(0, 0, 0.62)
 LEANING = Matrix.Translation(PIVOT) @ Matrix.Rotation(math.radians(LEAN), 4, 'X') @ Matrix.Translation(-PIVOT)
 
@@ -472,7 +415,7 @@ def main():
     hair_fall(back, head_rings)
     sword()
     lean([o for o in bpy.context.scene.objects if o not in lower], PIVOT, LEAN)
-    girdle_end(skirt_front)  # from the clasp, where it leans with her, down the gown, which doesn't
+    girdle_end(skirt_front)
     finish('eowyn-3', budget=BOOK_BUDGET)
 
 

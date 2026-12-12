@@ -33,7 +33,7 @@ from itertools import pairwise
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from kit import (  # noqa: E402
+from kit import (
     BOOK_BUDGET,
     EYES,
     MAIL,
@@ -57,19 +57,18 @@ from kit import (  # noqa: E402
     tube,
 )
 
-# Elrond's own colours (sRGB); the rest come from the kit.
-ROBE = 0x5B4A5D  # plum-grey
+ROBE = 0x5B4A5D
 SILVER = 0xCBCCC8
-HAIR = 0x2B2321  # dark as the shadows of twilight
-SKIN = 0xE2BFA1  # fair
+HAIR = 0x2B2321
+SKIN = 0xE2BFA1
 SHOES = 0x40363A
-STAFF_WOOD = 0xD4C7AC  # pale wood
-LIGHT = 0xEFEEE6  # a pale light, neither blue nor gold
-FIELD = 0x27282D  # the dark field of Gil-galad's arms
-STAR = 0xDDDFE1  # their silver stars
-WIRE = 0x9C9FA3  # silver-grey: the scabbard, and the wire bound round the sword's grip
+STAFF_WOOD = 0xD4C7AC
+LIGHT = 0xEFEEE6
+FIELD = 0x27282D
+STAR = 0xDDDFE1
+WIRE = 0x9C9FA3
 
-M = {}  # materials by name, made once the scene is reset
+M = {}
 
 
 def make_materials():
@@ -88,7 +87,6 @@ def make_materials():
         field=material('field', FIELD, roughness=0.9),
         star=material('star', STAR, roughness=0.4, metallic=0.1),
         wire=material('wire', WIRE, roughness=0.6, metallic=0.05),
-        # Fittings: the renderer recolours this iron, silver or gold by star level.
         trim=trim_material(),
     )
 
@@ -114,18 +112,14 @@ def bend(root, end, upper, lower, pole):
     return root + along * axis + out * side
 
 
-# Robe ----------------------------------------------------------------------------------------------
-
-# The robe from the girdle up, in octagons: z, half-width, half-depth and centre y. The girdle is the
-# first band.
 TORSO = [
-    (0.80, 0.143, 0.107, 0.0),  # the girdle, lower edge
-    (0.856, 0.137, 0.101, 0.0),  # the girdle, upper edge: the waist
-    (0.995, 0.172, 0.114, -0.006),  # chest
-    (1.09, 0.182, 0.100, 0.004),  # shoulders
-    (1.16, 0.066, 0.060, 0.008),  # neck
+    (0.80, 0.143, 0.107, 0.0),
+    (0.856, 0.137, 0.101, 0.0),
+    (0.995, 0.172, 0.114, -0.006),
+    (1.09, 0.182, 0.100, 0.004),
+    (1.16, 0.066, 0.060, 0.008),
 ]
-TORSO_BANDS = [1, 0, 0, 0]  # the girdle, then mail
+TORSO_BANDS = [1, 0, 0, 0]
 GIRDLE_CLASP = V(0, -0.106, 0.829)
 
 
@@ -134,18 +128,15 @@ def torso():
     verts, faces, bands = loft(rings)
     part('torso', verts, faces, [M['mail'], M['silver']], [TORSO_BANDS[b] for b in bands],
          inside=lambda c: V(0, 0, c.z))
-    # The girdle's clasp, on its front, its face smaller than its back so the edges read as a bevel.
     box('girdle-clasp', GIRDLE_CLASP, [V(0, -1, 0), V(1, 0, 0), V(0, 0, 1)], (0.01, 0.03, 0.025), M['trim'], 0.72)
 
 
-# The skirt below the girdle, in twelve pleats that are deepest at the hem and gone at the waist,
-# where the girdle hides its top: z, half-width, half-depth, centre y and the depth of the pleats.
 SKIRT = [
-    (0.0, 0.265, 0.232, 0.024, 0.024),  # the hem, on the ground, trailing a little behind
+    (0.0, 0.265, 0.232, 0.024, 0.024),
     (0.42, 0.2, 0.166, 0.01, 0.012),
     (0.83, 0.132, 0.096, 0.0, 0.0),
 ]
-UNDER = (8, 9)  # the two facets either side of the ridge down the front: his mail, where the robe parts
+UNDER = (8, 9)
 
 
 def skirt():
@@ -162,13 +153,11 @@ def skirt():
     part('skirt', verts, faces, [M['robe'], M['mail']], face_mats, inside=lambda c: V(0, 0.01, c.z))
 
 
-# Soft pointed shoes, of which only the toes show under the hem: the height of each ring and the right
-# half of its outline, side, heel and toe, in the foot's own frame (toes towards -y).
 SHOE_RINGS = [
     (0.0, [(0.048, -0.01), (0.04, 0.06), (0.016, -0.15)]),
     (0.065, [(0.044, 0.0), (0.038, 0.055), (0.016, -0.09)]),
 ]
-FEET = [(V(-0.085, -0.115, 0), -8), (V(0.09, -0.13, 0), 10)]  # where each stands, and its yaw
+FEET = [(V(-0.085, -0.115, 0), -8), (V(0.09, -0.13, 0), 10)]
 
 
 def shoes():
@@ -182,18 +171,12 @@ def shoes():
         part(f'shoe-{k}', verts, faces, M['shoes'], inside=at + V(0, 0, 0.03))
 
 
-# Mantle: the team colour ---------------------------------------------------------------------------
-
-# Each ring runs from the front edge at his left, round his back, to the front edge at his right:
-# half-width, half-depth, centre y, how far either side of straight ahead the edges stop (degrees),
-# heights by degrees from the middle of his back, and the depth of the folds. The edges part lower
-# down, so it opens in a V over his chest.
 MANTLE = [
-    (0.09, 0.084, 0.012, 14, [(0, 1.215), (90, 1.18), (180, 1.15)], 0.0),  # the collar, standing at the back
-    (0.236, 0.146, 0.008, 22, [(0, 1.118), (90, 1.098), (180, 1.09)], 0.0),  # over the shoulders
+    (0.09, 0.084, 0.012, 14, [(0, 1.215), (90, 1.18), (180, 1.15)], 0.0),
+    (0.236, 0.146, 0.008, 22, [(0, 1.118), (90, 1.098), (180, 1.09)], 0.0),
     (0.262, 0.174, 0.018, 28, [(0, 0.95), (90, 0.955), (180, 0.97)], 0.012),
     (0.272, 0.205, 0.03, 32, [(0, 0.70), (90, 0.715), (180, 0.735)], 0.03),
-    (0.29, 0.236, 0.044, 36, [(0, 0.39), (60, 0.42), (120, 0.48), (180, 0.52)], 0.046),  # the hem, at his knees
+    (0.29, 0.236, 0.044, 36, [(0, 0.39), (60, 0.42), (120, 0.48), (180, 0.52)], 0.046),
 ]
 N_MANTLE = 13
 
@@ -221,8 +204,6 @@ def mantle_back():
     return triangles
 
 
-# Where the scabbard lifts the mantle's hem at his left side: the direction from his middle (degrees
-# from +X), how far either side it reaches, and how much it lifts and pushes out the hem there.
 LIFT_AT, LIFT_SPREAD, LIFT, PUSH = 30, 42, 0.085, 0.03
 
 
@@ -245,7 +226,6 @@ def mantle():
     rings[-2] = lifted(rings[-2], 0.3)
     verts, faces, _ = loft(rings, closed=False)
     part('mantle', verts, faces, M['team'], inside=lambda c: V(0, 0.01, c.z))
-    # A clasp at his throat, where the collar's edges meet.
     c = V(0, -0.08, 1.142)
     verts = [c + V(-0.036, 0, 0), c + V(0, -0.017, 0.0), c + V(0.036, 0, 0), c + V(0, 0, 0.034),
              c + V(0, 0, -0.034)]
@@ -253,23 +233,18 @@ def mantle():
     part('clasp', verts, faces, M['trim'], outward=V(0, -1, 0))
 
 
-# Head: Legolas's, a little higher and broader in the jaw ------------------------------------------
-
-# Hair over the crown, the sides and the back: rings of eight points from his left (+X) round the back
-# to his right and the front, set back where the face is.
 HAIR_RINGS = [
     [(0.088, 0.022, 1.16), (0.072, 0.088, 1.16), (0.0, 0.112, 1.16), (-0.072, 0.088, 1.16),
-     (-0.088, 0.022, 1.16), (-0.064, -0.035, 1.21), (0.0, -0.03, 1.21), (0.064, -0.035, 1.21)],  # the nape
+     (-0.088, 0.022, 1.16), (-0.064, -0.035, 1.21), (0.0, -0.03, 1.21), (0.064, -0.035, 1.21)],
     [(0.12, 0.0, 1.36), (0.096, 0.092, 1.36), (0.0, 0.126, 1.36), (-0.096, 0.092, 1.36),
-     (-0.12, 0.0, 1.36), (-0.098, -0.078, 1.36), (0.0, -0.074, 1.36), (0.098, -0.078, 1.36)],  # the temples
+     (-0.12, 0.0, 1.36), (-0.098, -0.078, 1.36), (0.0, -0.074, 1.36), (0.098, -0.078, 1.36)],
     [(0.102, 0.006, 1.445), (0.08, 0.08, 1.445), (0.0, 0.106, 1.445), (-0.08, 0.08, 1.445),
-     (-0.102, 0.006, 1.445), (-0.082, -0.088, 1.45), (0.0, -0.118, 1.458), (0.082, -0.088, 1.45)],  # the hairline
+     (-0.102, 0.006, 1.445), (-0.082, -0.088, 1.45), (0.0, -0.118, 1.458), (0.082, -0.088, 1.45)],
     [(0.064, 0.008, 1.488), (0.047, 0.051, 1.488), (0.0, 0.068, 1.488), (-0.047, 0.051, 1.488),
      (-0.064, 0.008, 1.488), (-0.047, -0.051, 1.49), (0.0, -0.068, 1.492), (0.047, -0.051, 1.49)],
 ]
 CROWN = V(0, 0.004, 1.502)
 
-# The face: the right half's corners (x < 0), mirrored, and the points down the middle.
 BROW, CHEEKBONE = V(-0.092, -0.1, 1.396), V(-0.1, -0.084, 1.305)
 JAW, CHEEK = V(-0.08, -0.036, 1.222), V(-0.048, -0.106, 1.24)
 FOREHEAD, NOSE_ROOT, MOUTH, CHIN, UNDER_CHIN = (
@@ -287,7 +262,6 @@ def head():
     faces += [(last + i, last + (i + 1) % 8, len(verts) - 1) for i in range(8)]
     part('hair', verts, faces, M['hair'], inside=V(0, 0.0, 1.32))
 
-    # A face of planes: forehead, eye sockets, high cheekbones, a firm chin.
     verts = [FOREHEAD, NOSE_ROOT, MOUTH, CHIN, UNDER_CHIN]
     faces = []
     for s in (BROW, CHEEKBONE, JAW, CHEEK), tuple(mirror(p) for p in (BROW, CHEEKBONE, JAW, CHEEK)):
@@ -297,26 +271,22 @@ def head():
     part('face', verts, faces, M['skin'], inside=V(0, 0.0, 1.32))
     sockets = {s: [(NOSE_ROOT, p(BROW), p(CHEEKBONE))] for s, p in ((-1, lambda q: q), (1, mirror))}
 
-    # Level, open eyes, almonds laid just proud of the plane under the brow.
     for s in (-1, 1):
         corners = [(s * 0.026, 1.36), (s * 0.054, 1.372), (s * 0.084, 1.364), (s * 0.054, 1.344)]
         verts = [V(x, on_surface(sockets[s], x, z) - 0.006, z) for x, z in corners]
         part(f'eye-{s}', verts, [(0, 1, 2, 3)], M['eyes'], outward=V(0, -1, 0))
 
-    # A straight nose.
     top, tip, under = V(0, -0.136, 1.365), V(0, -0.164, 1.29), V(0, -0.131, 1.28)
     left, right = V(0.023, -0.127, 1.292), V(-0.023, -0.127, 1.292)
     verts = [top, tip, under, left, right]
     faces = [(0, 3, 1), (0, 1, 4), (3, 2, 1), (1, 2, 4)]
     part('nose', verts, faces, M['skin'], inside=V(0, -0.1, 1.32))
 
-    # Level dark brows.
     for s in (-1, 1):
         verts = [V(s * 0.018, -0.139, 1.384), V(s * 0.09, -0.112, 1.394), V(s * 0.088, -0.104, 1.382),
                  V(s * 0.02, -0.132, 1.372)]
         part(f'brow-{s}', verts, [(0, 1, 2, 3)], M['hair'], outward=V(0, -1, 0.3))
 
-    # Pointed ears through the hair, swept back under the rim of the helm.
     for s in (-1, 1):
         base = [V(s * 0.12, -0.03, 1.295), V(s * 0.122, 0.035, 1.32), V(s * 0.122, -0.012, 1.375)]
         tip = V(s * 0.168, 0.062, 1.392)
@@ -329,9 +299,6 @@ HAIR_CLASP_Z = 1.0
 
 
 def hair_fall():
-    # Long straight hair from the back of his head, over the mantle's collar and down it to his hips:
-    # rows of five points from his left round to his right, the lower ones laid on the mantle, a little
-    # fuller down the middle.
     rows = [
         [V(0.112 * math.cos(math.radians(a)), 0.004 + 0.12 * math.sin(math.radians(a)), 1.32)
          for a in (10, 50, 90, 130, 170)],
@@ -342,7 +309,7 @@ def hair_fall():
         rows.append([V(k * half, on_surface(back, k * half, z) + 0.016 + 0.014 * (1 - k * k), z)
                      for k in (1, 0.5, 0, -0.5, -1)])
     verts, faces, _ = loft(rows, closed=False)
-    sheet = []  # the hair's triangles, for laying the clasp on it
+    sheet = []
     for face in faces:
         a, b, c, d = (verts[i] for i in face)
         sheet += [(a, b, c), (a, c, d)]
@@ -351,7 +318,6 @@ def hair_fall():
     faces += [(last + i, last + i + 1, len(verts) - 1) for i in range(4)]
     part('hair-fall', verts, faces, M['hair'], inside=lambda c: V(0, 0, c.z))
 
-    # A clasp binding it between his shoulders, laid on it and tilted with it.
     z = HAIR_CLASP_Z
     centre = V(0, on_surface(sheet, 0, z), z)
     down = V(0, on_surface(sheet, 0, z - 0.05), z - 0.05) - centre
@@ -362,9 +328,6 @@ def hair_fall():
     box('hair-clasp', centre + 0.002 * out, [out, V(1, 0, 0), up], (0.012, 0.07, 0.021), M['trim'], 0.8)
 
 
-# The helm of the Noldor: rings of eight from the rim up, each its half-width, half-depth, centre y,
-# and its height at the front and at the back. The rim is lower behind, over his hair, and its first
-# band is `trim`; above it the helm draws in evenly to a tall point, swept a little back.
 HELM = [
     (0.127, 0.139, -0.004, 1.412, 1.358),
     (0.13, 0.142, -0.004, 1.448, 1.394),
@@ -374,7 +337,7 @@ HELM = [
     (0.032, 0.035, 0.048, 1.725, 1.725),
 ]
 HELM_TOP = V(0, 0.072, 1.81)
-HELM_BANDS = [1, 0, 0, 0, 0]  # the brow band in trim, then steel
+HELM_BANDS = [1, 0, 0, 0, 0]
 
 
 def helm_ring(rx, ry, cy, z_front, z_back):
@@ -394,26 +357,21 @@ def helm():
     faces += [(last + i, last + (i + 1) % 8, apex) for i in range(8)]
     face_mats += [0] * 8
     part('helm', verts, faces, [M['steel'], M['trim']], face_mats, inside=lambda c: V(0, 0.01, min(c.z, 1.6)))
-    # A tall silver leaf rising from the band up the front of the helm, where the circlet's leaf was.
     verts = [V(-0.034, -0.15, 1.475), V(0, -0.166, 1.49), V(0.034, -0.15, 1.475), V(0, -0.122, 1.64),
              V(0, -0.15, 1.43)]
     faces = [(0, 1, 3), (1, 2, 3), (0, 4, 1), (1, 4, 2)]
     part('helm-leaf', verts, faces, M['silver'], outward=V(0, -1, 0.2))
 
 
-# Arms ----------------------------------------------------------------------------------------------
-
 UPPER_ARM, FOREARM = 0.27, 0.245
 R_SHOULDER, L_SHOULDER = V(-0.17, 0.0, 1.075), V(0.17, 0.0, 1.075)
 
 
-# His sword hand, raised out to his right, the blade up and out over his shoulder.
 R_FIST = V(-0.385, -0.125, 1.33)
 SWORD_UP = V(-0.36, -0.1, 0.93).normalized()
 
 
 def right_arm():
-    # The wide sleeve has fallen back to the elbow and hangs from it; the forearm is in mail.
     fist = R_FIST
     elbow_guess = (R_SHOULDER + fist) / 2 + V(-0.25, 0.1, -0.3)
     wrist = fist - 0.05 * (fist - elbow_guess).normalized()
@@ -436,7 +394,7 @@ def sword():
     """His long sword, drawn: a long blade, a flattened diamond in section, its flats to the front and
     back; a cross-guard and a pommel in `trim`, and a grip bound in silver-grey wire."""
     along = SWORD_UP
-    across = along.cross(V(0, 1, 0)).normalized()  # the edges, out to the sides
+    across = along.cross(V(0, 1, 0)).normalized()
     thick = across.cross(along)
     guard = R_FIST + 0.062 * along
 
@@ -459,7 +417,6 @@ STAFF_UP = V(0.05, 0.012, 1.0).normalized()
 
 
 def left_arm():
-    # Holding the staff out at his side, the forearm forward; the wide sleeve hangs from it.
     fist = STAFF_GRIP
     elbow_guess = (L_SHOULDER + fist) / 2 + V(0.12, 0.2, -0.3)
     wrist = fist - 0.05 * (fist - elbow_guess).normalized()
@@ -469,7 +426,6 @@ def left_arm():
     middle = elbow.lerp(cuff, 0.5)
     points = [L_SHOULDER, elbow, middle, cuff]
     rings = path_rings(points, [0.066, 0.072, 0.08, 0.12], n=6)
-    # The cuff's lower side hangs down.
     end = rings[-1]
     rings[-1] = [p + V(0, 0, -0.09 * max(0.0, (cuff.z - p.z) / 0.12)) for p in end]
     verts, faces, _ = loft(rings)
@@ -481,10 +437,7 @@ def left_arm():
     box('thumb-left', thumb, [ahead, up, across], (0.036, 0.02, 0.016), M['skin'], 0.7)
 
 
-# Staff ---------------------------------------------------------------------------------------------
-
-
-SHAFT = 0.70  # from his grip up to the head
+SHAFT = 0.70
 
 
 def staff():
@@ -496,12 +449,9 @@ def staff():
     verts, faces, _ = loft(rings)
     faces.append(tuple(range(12, 18)))
     part('staff', verts, faces, M['wood'], inside=nearest_on_polyline(points))
-    # A band under its head, and a ferrule shoeing its foot.
     tube('staff-band', top - 0.075 * up, top - 0.024 * up, [(0, 0.0235), (1, 0.0235)], M['trim'], n=6, phase=30)
     tube('ferrule', foot + 0.003 * up, foot + 0.08 * up, [(0, 0.02), (1, 0.0225)], M['trim'], n=6, phase=30)
 
-    # A silver cup at its head, and four silver leaves rising from it and curling in round the light,
-    # a bud about to open. They stand at the corners, so the light shows between them from every side.
     cup = top + 0.055 * up
     tube('cup', top - 0.015 * up, cup, [(0, 0.019), (0.45, 0.024), (1, 0.036)], M['silver'], n=6)
     u, v = frame(up)
@@ -510,7 +460,6 @@ def staff():
         out = math.cos(a) * u + math.sin(a) * v
         leaf(f'leaf-{k}', cup + 0.024 * out - 0.012 * up, out)
 
-    # The light: a long gem standing in the cup, its lower point inside it.
     c = cup + 0.06 * up
     ring = [c + 0.038 * (math.cos(a) * u + math.sin(a) * v) for a in (math.tau * i / 6 for i in range(6))]
     verts = ring + [c + 0.13 * up, c - 0.075 * up]
@@ -518,8 +467,6 @@ def staff():
     part('light', verts, faces, M['light'], inside=c)
 
 
-# A leaf of the staff's head, from its base up the staff: (height, how far out, half-width) at two
-# stations and at the tip, which curls back in. Its rib stands proud of its edges.
 LEAF = [(0.05, 0.042, 0.048), (0.1, 0.046, 0.038), (0.15, 0.016, 0.0)]
 RIB = 0.012
 
@@ -535,8 +482,6 @@ def leaf(name, base, out):
     part(name, verts, faces, M['silver'], outward=out)
 
 
-# The empty scabbard at his left hip, as on the 2★ model: its mouth at the girdle and its chape out
-# behind his left leg.
 MOUTH, CHAPE = V(0.108, -0.088, 0.8), V(0.36, 0.38, 0.1)
 
 
@@ -551,7 +496,6 @@ def sheath(name, a, b, half_width, half_depth, mat, width):
 def scabbard():
     down = (CHAPE - MOUTH).normalized()
     length = (CHAPE - MOUTH).length
-    # Its flat lies against his leg, facing out from his middle; its edges run forward and back.
     radial = V(CHAPE.x, CHAPE.y, 0).normalized()
     flat = (radial - radial.dot(down) * down).normalized()
     width = down.cross(flat).normalized()
@@ -567,16 +511,12 @@ def scabbard():
     part('chape', verts, faces, M['trim'], inside=nearest_on_polyline([tip - 0.1 * down, tip]))
 
 
-# The herald's tabard of Gil-galad, hanging from the girdle down the front of his robe to below his
-# knees, its foot pointed like a banner's: rows of three points across (his right, the middle and his
-# left), the middle a little forward over the ridge of the robe.
 TABARD = [
-    (0.808, 0.074, -0.111, -0.117),  # z, half-width, y at the sides, y in the middle
+    (0.808, 0.074, -0.111, -0.117),
     (0.56, 0.086, -0.152, -0.162),
     (0.33, 0.097, -0.188, -0.2),
 ]
 TABARD_POINT = V(0, -0.213, 0.245)
-# Its arms: a great star of eight rays, and four small stars of four, (x, z, radius).
 GREAT_STAR = (0.0, 0.645, 0.054)
 SMALL_STARS = [(-0.048, 0.5, 0.022), (0.048, 0.5, 0.022), (0.0, 0.41, 0.022), (0.0, 0.31, 0.02)]
 

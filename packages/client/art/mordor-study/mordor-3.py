@@ -28,21 +28,18 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-import bpy  # noqa: E402
-from mathutils import Matrix, Vector  # noqa: E402
+import bpy
+from mathutils import Matrix, Vector
 
-from arena import FLOOR_TOP, Layout, box_distance, hex_centres, hex_frame, in_hex, on_board_or_bench, smooth, zone  # noqa: E402
-from hd import finish_hd  # noqa: E402
-from kit import V, icosphere, material, part, reset  # noqa: E402
+from arena import FLOOR_TOP, Layout, box_distance, hex_centres, hex_frame, in_hex, on_board_or_bench, smooth, zone
+from hd import finish_hd
+from kit import V, icosphere, material, part, reset
 
 CEILING = 500000
 FLOOR = (12.0, 12.0)
-HOLE = (9.2, 10.2)  # the ground leaves out what the slabs' bed covers
+HOLE = (9.2, 10.2)
 LAVA_Z = -0.75
 BED_Z = FLOOR_TOP - 0.13
-
-
-# Noise ------------------------------------------------------------------------------------------
 
 
 class Noise:
@@ -75,15 +72,11 @@ MEANDER = Noise(13, octaves=2, freq=0.09)
 PATCH = Noise(17, octaves=3, freq=0.12)
 
 
-# The lie of the land ------------------------------------------------------------------------------
-
-
 def river(x, y):
     """How far (x, y) is from the middle of the nearer river of fire, over its half-width: 0 in the
     middle, 1 at the foot of its banks."""
     far = abs(y - far_centre(x)) / 2.6
     right = abs(x - right_centre(y)) / 2.0
-    # The right river dies away towards the near side, as today's does.
     right += 3 * (1 - smooth((y + 30) / 6))
     return min(far, right)
 
@@ -136,9 +129,6 @@ def far_centre(x):
 def right_centre(y):
     """The middle of the right river at y."""
     return 17.0 + 1.8 * math.sin(y * 0.15 + 1) + 0.7 * MEANDER(5.0, y)
-
-
-# Helpers ---------------------------------------------------------------------------------------
 
 
 def tris_so_far():
@@ -223,14 +213,10 @@ def lump(name, centre, radii, mat, seed, rough=0.15, sub=1, yaw=None, flat_botto
     return part(name, verts, faces, mat, inside=centre)
 
 
-# Materials -------------------------------------------------------------------------------------
-
-
 def materials():
     return {
         'slabs': [material(f'slab{i}', c, roughness=0.9) for i, c in enumerate((0x3E3532, 0x4A3F3A, 0x352E2B, 0x443935))],
         'mortar': material('mortar', 0x1C1715, roughness=1.0),
-        # Ash in five shades, mid, pale, dark and the two between, so patches shade into each other.
         'ash': [material(f'ash{i}', c, roughness=1.0) for i, c in enumerate((0x3A302C, 0x4A3D36, 0x2B2421, 0x332A27, 0x42372F))],
         'scorch': material('scorch', 0x5A2A18, roughness=1.0),
         'scorch1': material('scorch1', 0x46291E, roughness=1.0),
@@ -240,7 +226,6 @@ def materials():
         'lava': material('lava', 0xFF5A14, roughness=0.6, emission=0xFF4A0A, emission_strength=3.0),
         'crust': material('crust', 0x2E1A14, roughness=0.9, emission=0xA02808, emission_strength=0.35),
         'crack': material('crack', 0xE0460E, roughness=0.8, emission=0xFF5010, emission_strength=2.2),
-        # The cracks in the court, dimmer, so they never compete with the board.
         'ember': material('ember', 0x7A2A0C, roughness=0.8, emission=0xE0400A, emission_strength=0.75),
         'iron': material('iron', 0x2B2725, roughness=0.6, metallic=0.15),
         'rag': material('rag', 0x5A1E16, roughness=1.0),
@@ -259,21 +244,18 @@ SMOOTH = {
 }
 
 
-# The ground and the fire -----------------------------------------------------------------------
-
-
 def ring_points(a, b, count):
     """`count` points round the rectangle of half-sizes a and b, counter-clockwise, corners kept."""
     nb = round(count * b / (2 * (a + b)))
     na = count // 2 - nb
     pts = []
-    for k in range(nb):  # right side, going up
+    for k in range(nb):
         pts.append((a, -b + 2 * b * k / nb))
-    for k in range(na):  # top, going left
+    for k in range(na):
         pts.append((a - 2 * a * k / na, b))
-    for k in range(nb):  # left, going down
+    for k in range(nb):
         pts.append((-a, b - 2 * b * k / nb))
-    for k in range(na):  # bottom, going right
+    for k in range(na):
         pts.append((-a + 2 * a * k / na, -b))
     return pts
 
@@ -313,7 +295,6 @@ def terrain(M, count=512, outer=93.0):
             lava_faces.append(quad)
     verts = [V(x, y, z) for (x, y), z in zip(xy, zs)]
     part('ground', verts, ground_faces, M['ash'] + [M['scorch'], M['scorch1'], M['bank']], face_mats=ground_mats, outward=V(0, 0, 1))
-    # The fire, on its own vertices.
     used = sorted({i for f in lava_faces for i in f})
     remap = {i: k for k, i in enumerate(used)}
     lverts = [V(xy[i][0], xy[i][1], lz[i]) for i in used]
@@ -338,7 +319,7 @@ def ground_pick(x, y):
     if d > 2:
         crest = dunes(x, y)
         if crest > 0.38:
-            return 1  # pale ash on the dunes' crests
+            return 1
         if crest > 0.3:
             return 4
     if n > 0.62:
@@ -471,7 +452,6 @@ def bank_seams(M):
                 if len(pts) >= 4:
                     groove(f'seam{made}', pts, jitter.uniform(0.1, 0.16), M, depth=0.08)
                     made += 1
-                    # A crack running up the bank from it.
                     if jitter.random() < 0.6:
                         k = jitter.randrange(len(pts))
                         bx, by = pts[k]
@@ -498,7 +478,6 @@ def drifts(M, layout):
             continue
         layout.take(x, y, 0.9)
         rx, ry = jitter.uniform(1.4, 2.6), jitter.uniform(0.55, 0.95)
-        # Along the floor's edge.
         yaw = 0.0 if abs(y) - 9.6 > abs(x) - 9.0 else 90.0
         yaw += jitter.uniform(-25, 25)
         h = jitter.uniform(0.18, 0.3) if zone(x, y) != 'open' else jitter.uniform(0.25, 0.5)
@@ -539,9 +518,6 @@ def drift(name, x, y, rx, ry, h, yaw, mat, seed, rings=7, seg=22):
     part(name, verts, faces, mat, outward=V(0, 0, 1))
 
 
-# The floor -------------------------------------------------------------------------------------
-
-
 def covered(x, y):
     """Whether (x, y) is under the board's hexes and their mortar frames."""
     p = V(x, y, 0)
@@ -570,7 +546,6 @@ def slab_piece(name, poly, top, mats, seed, tilt=(0.0, 0.0), spacing=0.15, calm=
     """A slab, or a piece of one, from a convex outline: straight sides, a rounded bevel, chipped
     here and there, and a worn top with a little relief. Flat-shaded."""
     jitter = random.Random(seed)
-    # An even outline, its corners rounded by relaxing it.
     pts = []
     for i in range(len(poly)):
         p, q = poly[i], poly[(i + 1) % len(poly)]
@@ -581,7 +556,6 @@ def slab_piece(name, poly, top, mats, seed, tilt=(0.0, 0.0), spacing=0.15, calm=
         pts = [((pts[i - 1][0] + 2 * pts[i][0] + pts[(i + 1) % n][0]) / 4, (pts[i - 1][1] + 2 * pts[i][1] + pts[(i + 1) % n][1]) / 4) for i in range(n)]
     cx = sum(p[0] for p in pts) / n
     cy = sum(p[1] for p in pts) / n
-    # Chips: a few spans of the arris knocked in.
     chip = [0.0] * n
     for _ in range(jitter.randint(0, 1 if calm else 3)):
         at, width, depth = jitter.randrange(n), jitter.randint(1, 3), jitter.uniform(0.03, 0.06 if calm else 0.09)
@@ -654,7 +628,6 @@ def floor(M):
     """The slabs on a bed of mortar, the mortar frames under the hexes, and the cracks."""
     for i, c in enumerate(hex_centres()):
         hex_frame(f'mortar.{i}', c, 0.9, 1.0, FLOOR_TOP - 0.08, FLOOR_TOP + 0.02, M['mortar'])
-    # The bed the slabs lie on, dark in the joints.
     a, b = HOLE[0] + 0.3, HOLE[1] + 0.3
     part('bed', [V(-a, -b, BED_Z), V(a, -b, BED_Z), V(a, b, BED_Z), V(-a, b, BED_Z)], [(0, 1, 2, 3)], M['mortar'], outward=V(0, 0, 1))
     chains = crack_chains()
@@ -678,7 +651,6 @@ def floor(M):
             seed = 1000 + count
             count += 1
             if all(covered(x0 + (x1 - x0) * u / 6, y0 + (y1 - y0) * v / 6) for u in range(7) for v in range(7)):
-                # Hidden under the board: a plain block will do.
                 part(f'slab{i}.{j}', [V(x0, y0, FLOOR_TOP - 0.04), V(x1, y0, FLOOR_TOP - 0.04), V(x1, y1, FLOOR_TOP - 0.04), V(x0, y1, FLOOR_TOP - 0.04)], [(0, 1, 2, 3)], mats, outward=V(0, 0, 1))
                 continue
             pieces = [[(x0, y0), (x1, y0), (x1, y1), (x0, y1)]]
@@ -690,7 +662,6 @@ def floor(M):
                         break
             splits = [(p, q, jitter.uniform(0.05, 0.075)) for p, q in glow[:2]]
             if not splits and where != 'court' and jitter.random() < 0.4 or not splits and jitter.random() < 0.12:
-                # A dark break, without fire under it.
                 a = jitter.uniform(0, math.pi)
                 px, py = cx + jitter.uniform(-0.4, 0.4), cy + jitter.uniform(-0.4, 0.4)
                 splits.append(((px, py), (px + math.cos(a), py + math.sin(a)), jitter.uniform(0.025, 0.04)))
@@ -740,7 +711,6 @@ def fissure(name, line, box, gap, z, mat):
         lo, hi = max(lo, min(t0, t1)), min(hi, max(t0, t1))
     if hi <= lo:
         return
-    # No fire showing between the board's hexes or the bench's tiles.
     if any(on_board_or_bench(px + dx * (lo + (hi - lo) * k / 10), py + dy * (lo + (hi - lo) * k / 10), 1.02) for k in range(11)):
         return
     w = gap / 2 + 0.03
@@ -773,9 +743,6 @@ def cracks_in_ash(M):
             continue
         groove(f'ashcrack{made}', points, 0.12, M, depth=0.1)
         made += 1
-
-
-# Rock ------------------------------------------------------------------------------------------
 
 
 def shard(name, base, h, r, mat, seed, lean=(0.0, 0.0), corners=6, sub=3, rings=12):
@@ -844,7 +811,6 @@ def spur(M, name, x, y, h, r, seed, detail=1.0):
         sub = 4 if detail > 0.7 else 3
         rings = max(8, round((10 + hh * 1.3) * detail))
         objects.append(shard(f'{name}.{k}', V(x + ox, y + oy, height(x + ox, y + oy) - 0.2), hh, rr, jitter.choice(M['rock']), seed * 7 + k, lean, corners, sub, rings))
-    # Scree fallen at its foot.
     for k in range(int(jitter.randint(5, 10) * detail)):
         a = jitter.uniform(0, math.tau)
         dd = r * jitter.uniform(0.9, 1.9)
@@ -870,7 +836,6 @@ def spurs(M, layout):
         near = math.hypot(x, y) < 26
         spur(M, f'spur{placed}', x, y, jitter.uniform(2.5, 4.5) + d * 0.18, jitter.uniform(0.7, 1.3), 500 + placed, 1.0 if near else 0.6)
         placed += 1
-    # Low shards in the band.
     placed = tries = 0
     while placed < 16 and tries < 3000:
         tries += 1
@@ -904,9 +869,6 @@ def scree(M, layout):
         placed += 1
 
 
-# The Orcs' marks -------------------------------------------------------------------------------
-
-
 def stakes(M, layout):
     """Iron stakes with torn red rags on a crossbar, a skull spiked below the point, a cairn at the
     foot, along the floor's edge beyond the band."""
@@ -921,7 +883,6 @@ def stakes(M, layout):
         def at(p, foot=foot, turn=turn):
             return foot + turn @ p
 
-        # The shaft: a chamfered square, tapering, with raised bands.
         verts, faces = [], []
         stations = [(0.0, 0.1), (0.4, 0.095), (0.42, 0.11), (0.52, 0.11), (0.54, 0.093), (h * 0.55, 0.085), (h * 0.55 + 0.02, 0.1), (h * 0.55 + 0.12, 0.1), (h * 0.55 + 0.14, 0.082), (h - 0.05, 0.07)]
         sec = 8
@@ -935,22 +896,18 @@ def stakes(M, layout):
         last = (len(stations) - 1) * sec
         faces += [(last + i, last + (i + 1) % sec, len(verts) - 1) for i in range(sec)]
         part(f'stake{k}', verts, faces, M['iron'], inside=lambda c, foot=foot, turn=turn, h=h: foot + turn @ V(0, 0, max(0.0, min(h, (turn.inverted() @ (c - foot)).z))))
-        # Barbs.
         for s in (-1, 1):
             base = at(V(0, 0, h - 0.45))
             tip = at(V(s * 0.34, 0, h - 0.05))
             tube(f'stake{k}.barb{s}', [base, base.lerp(tip, 0.5), tip], [0.045, 0.03, 0.004], M['iron'], n=4, caps=True)
-        # The crossbar and the rag.
         bar = h - 0.8
         tube(f'stake{k}.bar', [at(V(-0.55, 0, bar)), at(V(0.55, 0, bar))], [0.035, 0.035], M['iron'], n=5)
         for s in (-1, 1):
             tube(f'stake{k}.hook{s}', [at(V(s * 0.55, 0, bar)), at(V(s * 0.6, 0, bar + 0.08)), at(V(s * 0.66, 0, bar + 0.1))], [0.03, 0.022, 0.004], M['iron'], n=4)
         rag(M, f'stake{k}.rag', at, bar, 0.5, jitter.uniform(1.0, 1.5), 60 + k)
-        # A skull spiked under the point.
         lump(f'stake{k}.skull', at(V(0, 0, h - 0.25)), (0.11, 0.13, 0.12), M['bone'], 90 + k, rough=0.05, sub=2)
         for s in (-1, 1):
             lump(f'stake{k}.socket{s}', at(V(s * 0.04, -0.105, h - 0.24)), (0.03, 0.02, 0.025), M['mortar'], 95 + k * 2 + s, rough=0.0, sub=1)
-        # A cairn at its foot.
         for c in range(5):
             a = math.tau * c / 5 + jitter.uniform(-0.3, 0.3)
             s = jitter.uniform(0.12, 0.2)
@@ -981,9 +938,6 @@ def rag(M, name, at, top, half, length, seed, cols=8, rows=10):
     part(name + '.back', back, faces, M['rag'], outward=-out)
 
 
-# Bones and broken arms beyond the band ---------------------------------------------------------
-
-
 def bone(M, name, x, y, length, yaw, seed):
     jitter = random.Random(seed)
     g = height(x, y)
@@ -1007,7 +961,6 @@ def skull(M, name, x, y, seed, s=1.0):
     for k in (-1, 1):
         p = V(x, y, g + 0.11 * s) + f * 0.14 * s + side * 0.05 * s * k
         lump(f'{name}.socket{k}', p, (0.035 * s, 0.025 * s, 0.03 * s), M['mortar'], seed + k, rough=0.0, sub=1)
-    # A jaw, set down beside it.
     lump(f'{name}.jaw', V(x, y, g + 0.03 * s) + f * 0.2 * s + side * 0.08 * s, (0.09 * s, 0.05 * s, 0.03 * s), M['bone'], seed + 3, rough=0.1, sub=1, flat_bottom=g - 0.02)
 
 
@@ -1053,10 +1006,10 @@ def blade(M, name, x, y, seed):
     n = st + 1
     for k in range(st):
         a, b = 2 * k, 2 * (k + 1)
-        faces.append((a, b, b + 1, a + 1))  # top
-        faces.append((2 * n + a, 2 * n + a + 1, 2 * n + b + 1, 2 * n + b))  # bottom
-        faces.append((a, 2 * n + a, 2 * n + b, b))  # back
-        faces.append((a + 1, b + 1, 2 * n + b + 1, 2 * n + a + 1))  # edge
+        faces.append((a, b, b + 1, a + 1))
+        faces.append((2 * n + a, 2 * n + a + 1, 2 * n + b + 1, 2 * n + b))
+        faces.append((a, 2 * n + a, 2 * n + b, b))
+        faces.append((a + 1, b + 1, 2 * n + b + 1, 2 * n + a + 1))
     faces.append((2 * st, 2 * st + 1, 2 * n + 2 * st + 1, 2 * n + 2 * st))
     faces.append((0, 2 * n, 2 * n + 1, 1))
     mids = [(top[2 * k] + top[2 * k + 1]) / 2 - V(0, 0, 0.004) for k in range(n)]
@@ -1152,9 +1105,6 @@ def remains(M, layout):
         placed += 1
 
 
-# Far off ---------------------------------------------------------------------------------------
-
-
 def radial(name, centre, R, surface, mats, pick, seg, rings, rho0=0.0):
     """A mesh on rings round `centre` out to R, each point at `surface(r, a)` above it."""
     verts, faces, fm = [], [], []
@@ -1196,11 +1146,8 @@ def doom(M):
         return 0
 
     radial('doom', base, R, surface, [M['doom']], pick, seg=128, rings=48)
-    # The crater's fire.
     radial('doom.fire', base, rim * 0.8, lambda r, a: H - 3.2 + 0.2 * math.sin(a * 3 + r), [M['lava']], lambda r, a: 0, seg=24, rings=3)
-    # Flows down the gullies, on the flank.
     for k, a0 in enumerate(flows):
-        # Find the gully near this angle: where sin(7a) is nearest 0.
         a0 = round(a0 * 7 / math.pi) * math.pi / 7
         verts, faces = [], []
         steps = 40
@@ -1215,7 +1162,6 @@ def doom(M):
                 verts.append(base + V(math.cos(aa) * r, math.sin(aa) * r, z))
         faces = grid_faces(steps + 1, 5)
         part(f'doom.flow{k}', verts, faces, M['lava'], outward=V(0, 0, 1))
-    # Smoke rising and leaning away on the wind.
     jitter = random.Random(62)
     for k in range(9):
         t = k / 8
@@ -1237,12 +1183,10 @@ def barad_dur(M):
         faces = grid_faces(2, n, closed=True) + [tuple(range(n, 2 * n))]
         part(name, verts, faces, M['tower'], inside=V(bx, by, z + h / 2))
 
-    # The foundation, stepped.
     z = z0
     for k, (r0, r1, h) in enumerate(((22, 20, 4), (18, 16.5, 5), (14, 12.5, 6))):
         ring_shaft(f'tower.step{k}', z, r0, r1, h, n=16, phase=0.2 * k)
         z += h
-    # Bastions round the foundation.
     for k in range(8):
         a = math.tau * k / 8 + 0.2
         px, py = bx + math.cos(a) * 17, by + math.sin(a) * 17
@@ -1254,11 +1198,9 @@ def barad_dur(M):
         verts.append(V(px, py, z0 + bh + 9))
         faces = grid_faces(4, n, closed=True) + [(3 * n + i, 3 * n + (i + 1) % n, 4 * n) for i in range(n)]
         part(f'tower.bastion{k}', verts, faces, M['tower'], inside=V(px, py, z0 + bh / 2))
-    # The shaft, in tiers, each with ribs.
     tiers = ((11, 9, 12), (8.5, 7, 13), (6.5, 5, 12), (4.6, 3.6, 7))
     for k, (r0, r1, h) in enumerate(tiers):
         ring_shaft(f'tower.tier{k}', z, r0, r1, h, n=16)
-        # A ledge where it steps in.
         ring_shaft(f'tower.ledge{k}', z + h - 0.8, r1 + 0.9, r1 + 0.9, 0.8, n=16)
         for i in range(12):
             a = math.tau * i / 12 + 0.13
@@ -1269,13 +1211,11 @@ def barad_dur(M):
             fin = [c0 - sd, c0 + sd, c0 + sd + out * 1.4, c0 - sd + out * 1.4, c1 - sd, c1 + sd, c1 + sd + out * 0.5, c1 - sd + out * 0.5]
             ff = [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7), (4, 5, 6, 7)]
             part(f'tower.rib{k}.{i}', fin, ff, M['tower'], inside=(c0 + c1) / 2 - out * 0.5)
-        # Spikes round the ledge.
         for i in range(16):
             a = math.tau * i / 16
             p = V(bx + math.cos(a) * (r1 + 0.7), by + math.sin(a) * (r1 + 0.7), z + h)
             tube(f'tower.spike{k}.{i}', [p, p + V(math.cos(a) * 0.6, math.sin(a) * 0.6, 2.2 + (i % 2) * 1.2)], [0.35, 0.02], M['tower'], n=4)
         z += h
-    # The horns, curving up and in round the Eye.
     for s in (-1, 1):
         pts, radii = [], []
         for k in range(10):
@@ -1283,7 +1223,6 @@ def barad_dur(M):
             pts.append(V(bx + s * (2.4 + 2.2 * math.sin(u * math.pi * 0.8) - 1.2 * u * u), by + 0.6 * u, z + u * 14))
             radii.append(1.5 * (1 - u) + 0.05)
         tube(f'tower.horn{s}', pts, radii, M['tower'], n=7)
-    # The Eye: a lidless lens of fire, a slit of dark in it, looking at the board.
     ez = z + 10
     unit, faces = icosphere(2)
     verts = [V(bx + p.x * 1.9, by - 0.4 + p.y * 0.5, ez + p.z * 1.1) for p in unit]
@@ -1316,9 +1255,6 @@ def ranges(M):
 
         base = V(x, y, height(x, y) - 3)
         radial(f'range{k}', base, R, surface, [M['doom']], lambda rr, aa: 0, seg=36, rings=12)
-
-
-# Build -----------------------------------------------------------------------------------------
 
 
 def build():

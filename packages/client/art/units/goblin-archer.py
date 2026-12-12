@@ -28,24 +28,20 @@ import sys
 import bpy
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [os.path.join(HERE, '..'), HERE]  # the kit, and the goblin's script beside this one
-from kit import V, bone, finish, loft, material, nearest_on_polyline, part, segment, tube  # noqa: E402
-from clips import fit  # noqa: E402
-from rig import Rig, hold, joint  # noqa: E402
+sys.path[:0] = [os.path.join(HERE, '..'), HERE]
+from kit import V, bone, finish, loft, material, nearest_on_polyline, part, segment, tube
+from clips import fit
+from rig import Rig, hold, joint
 
 goblin = importlib.import_module('goblin')
-M = goblin.M  # its materials, made as it builds
+M = goblin.M
 
-WOOD = 0x4E3B29  # the bow's dark wood
-STRING = 0xBDB39A  # its string, pale gut
-FEATHERS = 0x2B2623  # black-feathered arrows
+WOOD = 0x4E3B29
+STRING = 0xBDB39A
+FEATHERS = 0x2B2623
 
 
-# The quiver, slung across its hump, its mouth over its right shoulder ---------------------------------
-
-QUIVER_BOTTOM, QUIVER_TOP = V(0.1, 0.24, 0.56), V(-0.1, 0.25, 0.88)  # on the upright body, before the stoop
-# The ends of the arrows in it, fanned out of its mouth: (across its back, away from it) where each
-# leaves the mouth, and how far it stands out.
+QUIVER_BOTTOM, QUIVER_TOP = V(0.1, 0.24, 0.56), V(-0.1, 0.25, 0.88)
 ARROWS = [(-0.022, -0.008, 0.13), (0.022, -0.004, 0.11), (0.0, 0.016, 0.15)]
 
 
@@ -73,39 +69,31 @@ def quiver():
         part(f'vane-{k}', verts, [(0, 1, 2, 3)], M['feathers'])
 
 
-# The bow, drawn to under its chin ---------------------------------------------------------------------
+NOCK = V(0.08, -0.46, 0.655)
+AIM_YAW = 55
+ELEVATION = 8
+CANT = 10
+DRAW = 0.34
+REST = 0.05
+BOW_SCALE = 1.15
 
-# It draws in an archer's open stance, the arrow aimed well to its left of where its feet point, as
-# Gorbag's is, so the bow stands clear beside its head and shows its curve from in front and behind.
-NOCK = V(0.08, -0.46, 0.655)  # where the string is drawn to, under its jutting chin
-AIM_YAW = 55  # degrees to its left of straight ahead that the arrow points
-ELEVATION = 8  # degrees the arrow points up
-CANT = 10  # degrees the top of the bow tips to its right from square to the arrow
-DRAW = 0.34  # from the nock forward to where the arrow crosses the bow
-REST = 0.05  # from the middle of the grip up the bow to where the arrow crosses it
-BOW_SCALE = 1.15  # the bow is drawn in the measure of STAVE, then scaled
-
-# The upper limb of the bow from the end of the grip, in the bow's plane: (u, w, t, h), with u up the
-# bow, w forward along the arrow, t the half-thickness in the bow's plane and h across it. The lower
-# limb mirrors it: a plain, crude stave, bent back to where the string leaves it. TIP is (u, w) of each
-# end.
 STAVE = [
-    (0.05, 0.0, 0.03, 0.022),  # the end of the grip
-    (0.17, 0.0, 0.026, 0.02),  # the limb
+    (0.05, 0.0, 0.03, 0.022),
+    (0.17, 0.0, 0.026, 0.02),
     (0.26, -0.035, 0.021, 0.017),
-    (0.31, -0.075, 0.017, 0.014),  # where the string leaves it
+    (0.31, -0.075, 0.017, 0.014),
 ]
 TIP = (0.33, -0.1)
-FERRULE = (0.05, 0.08)  # where the bindings start and end, up the limb from the middle of the grip
-STRING_END = STAVE[3][1] - STAVE[3][2]  # how far back along the arrow the string leaves each limb
+FERRULE = (0.05, 0.08)
+STRING_END = STAVE[3][1] - STAVE[3][2]
 
 
 def bow_axes():
     """The arrow's direction, the way up the bow and the direction across the bow's plane."""
     y, e, c = (math.radians(a) for a in (AIM_YAW, ELEVATION, CANT))
     aim = V(math.sin(y) * math.cos(e), -math.cos(y) * math.cos(e), math.sin(e))
-    right = aim.cross(V(0, 0, 1)).normalized()  # to its right of the arrow
-    upright = right.cross(aim)  # square to the arrow, in its vertical plane
+    right = aim.cross(V(0, 0, 1)).normalized()
+    upright = right.cross(aim)
     up = math.cos(c) * upright + math.sin(c) * right
     return aim, up, aim.cross(up)
 
@@ -129,11 +117,11 @@ def stave():
     for k, (u, w, t, hh) in enumerate(stations):
         before, after = centres[max(k - 1, 0)], centres[min(k + 1, len(centres) - 1)]
         along = (after - before).normalized()
-        normal = side.cross(along).normalized()  # in the bow's plane, across the stave
+        normal = side.cross(along).normalized()
         c = centres[k]
         rings.append([c + t * normal, c + hh * side, c - t * normal, c - hh * side])
     verts, faces, bands = loft(rings)
-    face_mats = [1 if b == len(STAVE) - 1 else 0 for b in bands]  # cord round the grip
+    face_mats = [1 if b == len(STAVE) - 1 else 0 for b in bands]
     for end, (u, w) in ((0, (-TIP[0], TIP[1])), (len(rings) - 1, TIP)):
         verts.append(at(u, w))
         faces += [(end * 4 + i, end * 4 + (i + 1) % 4, len(verts) - 1) for i in range(4)]
@@ -141,7 +129,6 @@ def stave():
     path = [at(-TIP[0], TIP[1])] + centres + [at(*TIP)]
     part('bow', verts, faces, [M['bow'], M['string']], face_mats, inside=nearest_on_polyline(path))
 
-    # Iron bindings either side of the grip, just clear of its fist.
     (u0, w0, t0, h0), (u1, w1, t1, h1) = STAVE[0], STAVE[1]
     for s in (-1, 1):
         along = (at(s * u1, w1) - at(s * u0, w0)).normalized()
@@ -156,7 +143,6 @@ def stave():
         ends = [at(s * u, w0) for u in FERRULE]
         part(f'ferrule-{s}', verts, faces, M['trim'], inside=nearest_on_polyline(ends))
 
-    # The string, from where it leaves each limb back to the nock.
     u, w, t, _ = STAVE[3]
     for name, end in (('upper', at(u, w - t)), ('lower', at(-u, w - t))):
         tube(f'string-{name}', end, NOCK, [(0, 0.006), (1, 0.006)], M['string'], n=3)
@@ -179,11 +165,6 @@ def nocked():
     return head + 0.07 * aim
 
 
-# Its clips (../clips.py): the goblin's idle and run with the bow kept drawn, and Gorbag's shot from
-# under the chin: its hand flies out past its shoulder from the loose and fetches the next arrow from its
-# back (anchor 'chin'), the bow tipping forward as it is nocked and coming in only a share of the way, so
-# its limb and the arrow keep clear of its face. Stunned, the bow droops; falling, it goes down on its
-# knees over the bow; as it wins, it holds the bow aloft. It has no ability, so it has no cast.
 CLIPS = fit({
     'idle': ('ready', {'hand': 'l', 'seconds': 2.0, 'crouch': 0.06}),
     'move': ('run', {'hand': 'l', 'seconds': 0.43, 'heavy': 0.7, 'stride': 0.3, 'lift': 0.25, 'lean': 6.0,
@@ -207,7 +188,6 @@ def bow():
     before = set(bpy.context.scene.objects)
     with bone('spine'):
         quiver()
-    # Where a fresh arrow is drawn from, and a loosed one put away (../clips.py, Bow).
     joint('quiver_mouth', QUIVER_TOP)
     joint('quiver_foot', QUIVER_BOTTOM)
     goblin.hunch(goblin.new_objects(before))
@@ -217,15 +197,12 @@ def bow():
         stave()
     with bone('arrow'):
         point = nocked()
-    top = grip() + BOW_SCALE * (STAVE[3][0] * up + STRING_END * aim)  # where the string leaves the upper limb
+    top = grip() + BOW_SCALE * (STAVE[3][0] * up + STRING_END * aim)
     hold('l', grip(), top, grip() + aim)
     joint('nock', NOCK)
     joint('loose', grip() + REST * up + BOW_SCALE * STRING_END * aim)
     joint('arrow_point', point)
 
-    # The bow arm reaches forward and up, the elbow turned down and out; the drawing hand holds the
-    # string at the nock, the elbow out to its right and back. Neither has a bracer: the bow arm's
-    # would rub the string.
     left, right = goblin.SHOULDERS[1], goblin.SHOULDERS[-1]
     goblin.arm('left', grip(), (left + grip()) / 2 + V(0.25, 0.05, -0.2), up, bracer=False)
     goblin.arm('right', NOCK - 0.02 * aim - 0.03 * up, right + V(-0.3, 0.12, 0.05), up)

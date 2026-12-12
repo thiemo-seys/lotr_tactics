@@ -57,10 +57,8 @@ import bpy
 import numpy as np
 from mathutils import Euler, Matrix, Quaternion, Vector
 
-FPS = 30  # one frame per tick of the sim
+FPS = 30
 
-# The bones every rigged model has (docs/viewer-spec.md section 4): each with its parent and the
-# joints at its head and its tail. `root` lies on the ground at the origin, pointing forward.
 BONES = {
     'root': (None, 'origin', 'front'),
     'hips': ('root', 'pelvis', 'waist'),
@@ -81,16 +79,10 @@ BONES = {
 }
 BONE_NAME = re.compile(r'^[a-z][a-z0-9_]*$')
 MAX_BONES = {'foot': 24, 'large': 32, 'mounted': 40, 'beast': 24, 'large-beast': 32,
-             'large-creature': 32}  # placeholders
-# A beast with no rider, the warg and the Mûmak, has a mount's bones and none of the 16 above
-# (docs/viewer-spec.md section 4, Bones): `root`, and its mount_... bones hanging from it as they would
-# under a rider. A Large beast has a Large model's budgets.
+             'large-creature': 32}
 BEASTS = ('beast', 'large-beast')
-# A creature of its own shape, the Watcher or Shelob, has neither a figure's bones nor a mount's: `root` and the
-# script's own bones alone, with clips of its own. It has a Large model's budgets.
 CREATURES = ('large-creature',)
 
-# The clips, in order, with their lengths in seconds and whether they loop (placeholders).
 CLIPS = ('idle', 'move', 'attack', 'cast', 'stun', 'death', 'victory')
 LENGTHS = {
     'idle': (1.5, 4.0),
@@ -99,31 +91,18 @@ LENGTHS = {
     'cast': (0.55, 1.0),
     'stun': (0.5, 1.5),
     'death': (0.3, 0.5),
-    'victory': (0.5, 3.0),  # it plays on after the fight, while the finished fight stays on screen
+    'victory': (0.5, 3.0),
 }
 LOOPS = ('idle', 'move', 'stun')
-# When an attack strikes and a cast is at its height follow the sim (docs/viewer-spec.md section 4, Rigs and
-# clips): a melee blow lands on frame 7 (0.22 s in, the sim's ATTACKS.meleeHitSeconds) and a ranged attack's
-# shot leaves on frame 3 (0.1 s, the viewer's SHOT_DELAY_TICKS); a cast is at its height at the end of its
-# ability's wind-up (windupSeconds, frames 11 to 18), and an ability with several hits strikes or looses
-# again every 3 frames after (ABILITIES.multiHitSeconds). timing() reads them from the sim's data and the
-# viewer's, so the clips keep in step with them.
-STRIKE = 7  # the frame a melee attack's blow lands on, as the sim has it today (timing() reads it)
-SHOT = 3  # the frame a ranged attack's shot leaves on
+STRIKE = 7
+SHOT = 3
 MAX_BYTES = {'foot': 225_000, 'large': 330_000, 'mounted': 330_000, 'beast': 225_000,
-             'large-beast': 330_000, 'large-creature': 330_000}  # a rigged model's .glb, by kind (placeholders)
-# A rigged gear model (<id>-2, README.md, Gear models) has a triangle budget 12.5% above its 1★ model's, and
-# as much more room: 253,125 bytes on foot and 371,250 for a Large or mounted model (placeholders).
+             'large-beast': 330_000, 'large-creature': 330_000}
 GEAR_BYTES = {kind: limit * 9 // 8 for kind, limit in MAX_BYTES.items()}
-FLOOR = -1e-4  # how far under the ground a frame may reach before it warns: rounding, no more
-# The client shows the poses between frames too (docs/viewer-spec.md section 5), which finish() checks
-# in BETWEEN steps from each frame to the next. Between frames a foot or a hoof rolling on the ground
-# dips a few millimetres, which the board hides, so there it warns only past BETWEEN_FLOOR.
+FLOOR = -1e-4
 BETWEEN = 4
 BETWEEN_FLOOR = -0.01
-DEATH_LOW = 0.8  # a death ends with its top below this share of the standing height
-# The clips that may reach ahead of the hex, towards what they strike (kit.AHEAD_REACH): the rest keep
-# to the hex, as the model does as it stands, so neighbours have room on a full board.
+DEATH_LOW = 0.8
 ACTIONS = ('attack', 'cast')
 
 
@@ -131,7 +110,7 @@ def crowding(co, ahead: bool):
     """How far each point is from the centre, as a share of how far it may reach in its direction
     (docs/viewer-spec.md section 4, Size): over 1 is outside. Within the hex (kit.HEX_RADIUS), or with
     `ahead`, for an attack or cast, up to kit.AHEAD_REACH within kit.AHEAD_ANGLE of straight ahead (-Y)."""
-    from kit import AHEAD_ANGLE, AHEAD_REACH, HEX_RADIUS  # noqa: PLC0415
+    from kit import AHEAD_ANGLE, AHEAD_REACH, HEX_RADIUS
 
     radii = np.hypot(co[:, 0], co[:, 1])
     if not ahead:
@@ -147,7 +126,7 @@ def measured(co, ahead: bool):
     direction, and a fitted clip that keeps what its hands hold `room` (clips.ROOM) from the centre by
     this measure keeps it the same share inside its room ahead as to its sides. Without `ahead` it is
     the distance, exactly."""
-    from kit import AHEAD_ANGLE, AHEAD_REACH, HEX_RADIUS  # noqa: PLC0415
+    from kit import AHEAD_ANGLE, AHEAD_REACH, HEX_RADIUS
 
     radii = np.hypot(co[:, 0], co[:, 1])
     if not ahead:
@@ -210,7 +189,6 @@ def _number(text: str, name: str) -> float:
 
 
 _TIMINGS = {}
-# Where each summon's stats are, in the sim's data: the file and the name of their block, for its range.
 SUMMON_STATS = {'orc-grunt': ('templates.ts', 'ORC_GRUNT_STATS'), 'eye-nazgul': ('ring.ts', 'eye')}
 
 
@@ -231,12 +209,8 @@ def timing(unit: str) -> Timing:
         if melee_hit != STRIKE or shot != SHOT:
             raise RuntimeError(f'the sim lands a blow on frame {melee_hit} and the viewer looses a shot on {shot}, '
                                f'where the clip library keys them on {STRIKE} and {SHOT}: retime the clips')
-        # A unit strikes with blows if its template is a melee one, whatever its Range (long melee), and
-        # fires projectiles if not (templates.ts, MELEE_TEMPLATES).
         melee_templates = set(re.findall(r"'(\w+)'", re.search(r'MELEE_TEMPLATES[^(]*\(\[([^\]]*)\]',
                                                                  _read(DATA, 'templates.ts')).group(1)))
-        # Each origin's units are in a file of their own in data/units/ (build.ts holds the building blocks).
-        # Split file by file, so no file's imports end up in the last unit of the one before.
         origins = sorted(f for f in os.listdir(os.path.join(DATA, 'units')) if f.endswith('.ts') and f != 'build.ts')
         chunks = [c for f in origins for c in re.split(r'\n  [\w\']+[\w\'-]*: \{\n', _read(DATA, 'units', f))[1:]]
         for chunk in chunks:
@@ -250,8 +224,6 @@ def timing(unit: str) -> Timing:
             melee = template.group(1) in melee_templates
             _TIMINGS[found.group(1)] = Timing(found.group(1), melee, melee_hit if melee else shot, release,
                                              [release + i * gap for i in range(hits)], 'DASH_' in chunk)
-        # The PvE monsters (monsters.ts): melee or ranged by their own stats' range, and an ability if
-        # they have one, which may dash.
         monsters = _read(DATA, 'monsters.ts').split('export const MONSTERS')[1]
         for chunk in re.split(r'\n  [\w\']+[\w\'-]*: \{\n', monsters)[1:]:
             found = re.search(r"\bid: '([\w-]+)'", chunk)
@@ -268,7 +240,6 @@ def timing(unit: str) -> Timing:
             dash = 'dashAdjacentTo' in chunk or 'dashThroughLine' in chunk
             _TIMINGS[found.group(1)] = Timing(found.group(1), melee, melee_hit if melee else shot, release,
                                              [release + i * gap for i in range(hits)], dash)
-        # The summons (units.ts, SUMMONS), which have no ability, each with the stats it is made with.
         summons = _read(DATA, 'units.ts').split('export const SUMMONS')[1]
         for summon in re.findall(r"\bid: '([\w-]+)'", summons):
             if summon not in SUMMON_STATS:
@@ -282,7 +253,7 @@ def timing(unit: str) -> Timing:
     return _TIMINGS[unit]
 
 
-LIMBS = {  # the bones of each limb, from the body out: the two IK turns, then the hand or foot
+LIMBS = {
     'arm_l': ('upper_arm_l', 'forearm_l', 'hand_l'),
     'arm_r': ('upper_arm_r', 'forearm_r', 'hand_r'),
     'leg_l': ('thigh_l', 'shin_l', 'foot_l'),
@@ -290,7 +261,6 @@ LIMBS = {  # the bones of each limb, from the body out: the two IK turns, then t
 }
 
 
-# A mount's legs, by name, for its own left (+X) and right, as a rider's are (Mount below).
 MOUNT_LEGS = ('fore_l', 'fore_r', 'hind_l', 'hind_r')
 
 
@@ -455,19 +425,19 @@ class Rig:
     def __init__(self, clips, bones=None, kind: str = 'foot', mount=None):
         if kind not in MAX_BONES:
             raise ValueError(f'a rig\'s kind is one of {", ".join(MAX_BONES)}, not "{kind}"')
-        self.beast = kind in BEASTS  # a beast with no rider: its mount's bones and root alone
-        self.figure = kind not in BEASTS + CREATURES  # the 16 bones, on foot, Large or mounted
+        self.beast = kind in BEASTS
+        self.figure = kind not in BEASTS + CREATURES
         if self.beast and mount is None:
             raise ValueError('a beast is rigged as a mount: pass its bones as `mount`')
         if kind in CREATURES and mount is not None:
             raise ValueError('a creature of its own shape has no mount: pass its bones as `bones`')
         self.specs = dict(clips)
         self.bones = dict(BONES) if self.figure else {'root': BONES['root']}
-        self.limbs = dict(LIMBS) if self.figure else {}  # the limbs IK can pose: an arm or leg, or a mount's leg
+        self.limbs = dict(LIMBS) if self.figure else {}
         self.mount = mount
-        self.seat = 'root'  # the bone the hips hang from: the root, or a rider's mount
-        self._bends = {}  # the way each of a mount's legs bends, by limb
-        self._limb_of = {}  # each bone of a mount's leg, the limb it is in
+        self.seat = 'root'
+        self._bends = {}
+        self._limb_of = {}
         if mount is not None:
             for name, spec in mount.bones.items():
                 if name in BONES:
@@ -487,18 +457,18 @@ class Rig:
                 raise ValueError(f'"{name}" is one of the bones every model has, or its mount\'s')
             self.bones[name] = tuple(spec)
         self.kind = kind
-        self.gear = False  # a 2★ gear model's rig (geared()), with GEAR_BYTES as its size limit
-        self.timing = None  # its unit's Timing, once build() knows the model's name
+        self.gear = False
+        self.timing = None
         self.joints = {}
         self.height = 0.0
-        self.death_top = 0.0  # how tall the model is at the end of its death
-        self.radius = 0.0  # the furthest any frame of any clip reaches from the centre
-        self.bottom = 0.0  # the lowest any frame of any clip reaches: under the ground if below 0
-        self.radius_between = 0.0  # the same between frames, as the client shows them (between())
+        self.death_top = 0.0
+        self.radius = 0.0
+        self.bottom = 0.0
+        self.radius_between = 0.0
         self.bottom_between = 0.0
         self.armature = None
         self.clips = {}
-        self._points = {}  # each bone's vertices in the rest pose, once build() has the model
+        self._points = {}
 
     def geared(self) -> 'Rig':
         """This rig, a 1★ model's, for its 2★ gear model, the 1★ model with its gear (README.md, Gear
@@ -506,7 +476,6 @@ class Rig:
         self.gear = True
         return self
 
-    # Joints and measurements ---------------------------------------------------------------
 
     def read_joints(self) -> None:
         """Reads the joint marks where the model's posing left them, and removes them."""
@@ -644,11 +613,10 @@ class Rig:
             points = self.points(bone)
             if len(points):
                 motion = motions[bone]
-                row = np.array(motion.turn.to_matrix())[2]  # what a turn does to a height
+                row = np.array(motion.turn.to_matrix())[2]
                 low = min(low, motion.at.z + float(((points - np.array(motion.head)) @ row).min()))
         return low
 
-    # Posing --------------------------------------------------------------------------------
 
     def solve(self, channels: dict) -> dict:
         """Each bone's Motion for a pose's channels (clips.py). Channels left out keep the rest
@@ -665,18 +633,18 @@ class Rig:
             _, head, _ = self.bones[bone]
             turn = parent_motion.turn @ turn_of(ch.get(bone, (0, 0, 0)))
             at = parent_motion(j[head])
-            if bone not in BONES and f'{bone}_at' in ch:  # the script's own bones and a mount's move too
+            if bone not in BONES and f'{bone}_at' in ch:
                 at = at + parent_motion.turn @ Vector(ch[f'{bone}_at'])
             return Motion(turn, at, j[head])
 
         origin = j['origin']
         motions['root'] = Motion(turn_of(ch.get('root', (0, 0, 0))), origin.copy(), origin)
-        if self.mount is not None:  # the mount first, as the rider's hips hang from it
+        if self.mount is not None:
             self._own(motions, ch, fk, self.mount.bones)
-        if not self.figure:  # a beast is its mount's bones alone, with any of its own; a creature its own
+        if not self.figure:
             self._own(motions, ch, fk, self.bones)
             return motions
-        seat = motions[self.seat]  # the root, unless the model rides
+        seat = motions[self.seat]
         seated = self.seat != 'root'
         pelvis = j['pelvis']
         hips_at = seat(pelvis) + seat.turn @ Vector(ch.get('hips_at', (0, 0, 0)))
@@ -717,7 +685,6 @@ class Rig:
                 motions[lower] = fk(lower, motions[upper])
                 motions[end] = fk(end, motions[lower])
 
-        # The script's own bones turn from their parents, which come before them.
         self._own(motions, ch, fk, self.bones)
         return motions
 
@@ -810,7 +777,6 @@ class Rig:
             out[name] = (rotation, location)
         return out
 
-    # Building ------------------------------------------------------------------------------
 
     def check_parts(self, parts) -> None:
         """Fails unless every vertex of every part follows exactly one of the rig's bones."""
@@ -830,9 +796,9 @@ class Rig:
         """Builds the armature and binds `model` to it, makes and checks the clips, and warns about
         frames that reach outside the hex."""
         self.height = height
-        unit = re.sub(r'-[23]$', '', model.name)  # gimli's for gimli-2
+        unit = re.sub(r'-[23]$', '', model.name)
         self.timing = timing(unit)
-        for name, spec in character_clips(unit).items():  # its idle and victory, unless the script gives them
+        for name, spec in character_clips(unit).items():
             self.specs.setdefault(name, spec)
         self._check_bones()
         self.check_parts([model])
@@ -851,7 +817,7 @@ class Rig:
             + (f' (ends {self.death_top:.2f} tall)' if name == 'death' else '')
             for name, clip in self.clips.items()
         )
-        base = round(self.bottom, 4) + 0.0  # + 0.0 so a hair under the ground prints as +0.0000
+        base = round(self.bottom, 4) + 0.0
         base_between = round(self.bottom_between, 4) + 0.0
         print(f'MODEL {model.name}: {len(self.bones)} bones (budget {MAX_BONES[self.kind]}), clips {marks}; '
               f'over every frame, radius {self.radius:.3f} and base {base:+.4f}; between frames, '
@@ -922,13 +888,13 @@ class Rig:
         self.armature = arm
 
     def _clip(self, name, spec) -> Clip:
-        import clips as library  # noqa: PLC0415, the library imports this module
+        import clips as library
 
-        return library.made(self, name, spec)  # a style's attack and cast retimed to the unit's Timing
+        return library.made(self, name, spec)
 
     def _check_clips(self) -> None:
         t = self.timing
-        wanted = t.wanted()  # all seven, or six without `cast` for a fighter with no ability
+        wanted = t.wanted()
         if sorted(self.clips) != sorted(wanted):
             why = '' if t.ability else f', since {t.unit} has no ability and never casts'
             raise RuntimeError(f'clips must be exactly {", ".join(wanted)}{why}, not {", ".join(sorted(self.clips))}')
@@ -973,21 +939,19 @@ class Rig:
         rotations = {b: [] for b in self.bones if b != 'root'}
         locations = []
         poses = [clip.pose(f) for f in frames]
-        # The script's own bones and a mount's that the clip moves (`mount_body_at`), besides the hips.
         moving = [b for b in self.bones if b not in BONES and any(f'{b}_at' in ch for ch in poses)]
         moved = {b: [] for b in moving}
         for ch in poses:
             pose = self._locals(self.solve(ch), moving)
             for bone, values in rotations.items():
                 q = pose[bone][0]
-                if values and values[-1].dot(q) < 0:  # keep each curve continuous
+                if values and values[-1].dot(q) < 0:
                     q = -q
                 values.append(q)
-            if 'hips' in pose:  # a beast has none
+            if 'hips' in pose:
                 locations.append(pose['hips'][1])
             for b in moving:
                 moved[b].append(pose[b][1])
-        # A bone that stays at rest all through the clip gets no curves, so its track is left out.
         still = {b for b, qs in rotations.items() if all(abs(abs(q.w) - 1) < 1e-9 for q in qs)}
         curves = [(f'pose.bones["{b}"].rotation_quaternion', i, [q[i] for q in qs])
                   for b, qs in rotations.items() if b not in still for i in range(4)]
@@ -1023,24 +987,23 @@ class Rig:
         (crowding(): the hex, or for an attack or cast further ahead) or under the ground, or the
         death doesn't end low. Fails if Blender's pose doesn't match the rig's own (a mistake in this
         kit)."""
-        from kit import AHEAD_ANGLE, AHEAD_REACH, HEX_RADIUS  # noqa: PLC0415
+        from kit import AHEAD_ANGLE, AHEAD_REACH, HEX_RADIUS
 
         scene = bpy.context.scene
         groups = {g.index: g.name for g in model.vertex_groups}
         rest = np.array([v.co[:] for v in model.data.vertices])
         owner = [groups[v.groups[0].group] for v in model.data.vertices]
-        parts = {}  # each bone's vertices, by index
+        parts = {}
         for i, bone in enumerate(owner):
             parts.setdefault(bone, []).append(i)
         self.radius, self.bottom = 0.0, math.inf
         self.radius_between, self.bottom_between = 0.0, math.inf
-        self.reaches = {}  # each clip's furthest from the centre, on frames or between them: (how far, frame)
+        self.reaches = {}
         for name in self.timing.wanted():
             clip = self.clips[name]
             ahead = name in ACTIONS
             self._play(name)
-            out, under = [], []  # (frame, how far, the bone that does it)
-            # Between frames, as the client shows them: BETWEEN steps from each frame to the next.
+            out, under = [], []
             motions = [self.solve(clip.pose(f)) for f in range(clip.frames + 1)]
             for f in range(clip.frames):
                 for step in range(1, BETWEEN):
@@ -1112,7 +1075,7 @@ class Rig:
             return None
         bone, point = clip.muzzle
         at = self.solve(clip.pose(clip.marks['strike']))[bone](point)
-        return [round(c, 4) + 0.0 for c in (at.x, at.z, -at.y)]  # + 0.0 so -0.0 is 0.0
+        return [round(c, 4) + 0.0 for c in (at.x, at.z, -at.y)]
 
     def export(self, model: bpy.types.Object, out: str) -> None:
         """Exports the mesh, its skin and one animation per clip, sampled on every frame. The
@@ -1124,12 +1087,11 @@ class Rig:
         for o in bpy.context.scene.objects:
             o.select_set(o in (model, self.armature))
         self.armature['reach'] = round(max(self.radius, self.radius_between), 4)
-        # When it strikes and casts, for the client's tests (test/models.test.ts) to check against the sim.
         self.armature['strike'] = self.clips['attack'].marks['strike']
-        if 'cast' in self.clips:  # a fighter with no ability has no cast, and no hits
+        if 'cast' in self.clips:
             self.armature['hits'] = self.clips['cast'].hits or [self.clips['cast'].marks['height']]
         muzzle = self.muzzle()
-        if muzzle is not None:  # where a ranged attack's shot leaves, for the client to fly it from
+        if muzzle is not None:
             self.armature['muzzle'] = muzzle
         bpy.ops.export_scene.gltf(
             filepath=out,

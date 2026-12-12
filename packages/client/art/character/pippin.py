@@ -13,7 +13,7 @@ from rig import Clip, V
 from character.common import bump, feet
 
 
-WIDE = 0.4  # how far out from the shoulder the stone goes up, past his curls
+WIDE = 0.4
 
 
 def tossed(rig, ch, height, spin=0.0, hand='r'):
@@ -76,7 +76,7 @@ def jig_victory(rig, hand='r', seconds=2.6):
     k.key(0, **b.still())
     hop = 0.14 * leg
     for i, f in enumerate(range(5, 29, 6)):
-        s = 1 if i % 2 else -1  # on his left foot when s is 1
+        s = 1 if i % 2 else -1
         kick = V(-s * 0.02, -0.08, 0.14 * leg)
         k.key(f, 'out', hips_at=V(s * 0.04 * leg, 0, hop), hips=V(0, s * -6, s * 10), spine=V(-4, s * 8, -s * 8),
               head=V(-6, s * -10, s * 8), **feet(b, kick + V(0, 0, hop) if s < 0 else V(0, 0, hop),
@@ -110,5 +110,4 @@ def jig_victory(rig, hand='r', seconds=2.6):
     return Clip(n, pose)
 
 
-# Its idle and victory, as its Rig takes them (rig.py, Rig.build()).
 CLIPS = {'idle': toss_idle, 'victory': jig_victory}

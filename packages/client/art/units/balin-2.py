@@ -35,24 +35,16 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import GEAR_BUDGET, V, bone, cone, finish, loft, material, part  # noqa: E402
+from kit import GEAR_BUDGET, V, bone, cone, finish, loft, material, part
 
-balin = importlib.import_module('balin')  # the 1★ model, which this one is with his gear
-M = balin.M  # its materials, made as it builds
+balin = importlib.import_module('balin')
+M = balin.M
 
-GEM = 0xF4F2EC  # the belt's gems: white, never blue
+GEM = 0xF4F2EC
 
 
-# The gear for 2 stars: the jewelled belt ---------------------------------------------------------
-
-# The girdle as three rings from its lower edge up, the middle one standing proud, so its plates
-# catch the light above and fall into shade below. Each ring is the coat's octagon at its height,
-# grown by a factor, from his left round his back to his right and across his front, under the beard.
-# Each: z and the factor.
 GIRDLE = [(0.325, 1.05), (0.4, 1.1), (0.475, 1.05)]
-GIRDLE_CORNERS = [337.5, 22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5]  # degrees from +X
-# A gem on the plates round his sides and back (faces 0 to 4, from his left round the back) and on
-# those either side of the beard (5 and 7); none on the plate the beard hangs over (6).
+GIRDLE_CORNERS = [337.5, 22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5]
 GEM_FACES = [0, 1, 2, 3, 4, 5, 7]
 
 
@@ -67,7 +59,7 @@ def coat_at(z):
 
 def girdle():
     M['gem'] = material('gem', GEM, roughness=0.15, emission=GEM, emission_strength=0.4)
-    with bone('hips'):  # slung on his hips, in the plain belt's place
+    with bone('hips'):
         girdle_parts()
 
 
@@ -80,19 +72,18 @@ def girdle_parts():
     verts, faces, _ = loft(rings)
     part('girdle', verts, faces, M['trim'], inside=lambda c: V(0, 0, c.z))
 
-    # A white gem on each plate round the back and sides, at the crest of the band.
     middle, n = rings[1], len(rings[1])
     for k in GEM_FACES:
         a, b = middle[k], middle[(k + 1) % n]
         at = (a + b) / 2
-        out = V(b.y - a.y, a.x - b.x, 0).normalized()  # square to the plate, outwards
+        out = V(b.y - a.y, a.x - b.x, 0).normalized()
         if out.dot(V(at.x, at.y, 0)) < 0:
             out = -out
         cone(f'gem-{k}', at - 0.004 * out, at + 0.03 * out, 0.028, M['gem'], n=4, back=None)
 
 
 def main():
-    rig = balin.build(girdle=girdle)  # the 1★ Balin, with the jewelled belt
+    rig = balin.build(girdle=girdle)
     finish('balin-2', budget=GEAR_BUDGET, rig=rig.geared())
 
 

@@ -40,29 +40,18 @@ from mathutils.bvhtree import BVHTree
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import GEAR_BUDGET, V, bent_tube, bone, box, cone, finish, part, tube  # noqa: E402
+from kit import GEAR_BUDGET, V, bent_tube, bone, box, cone, finish, part, tube
 
-grishnakh = importlib.import_module('grishnakh')  # the 1★ model, which this one is with its gear
-M = grishnakh.M  # its materials, made as it builds
+grishnakh = importlib.import_module('grishnakh')
+M = grishnakh.M
 
 
-# The gear for 2 stars: a bandolier of knives ------------------------------------------------------
-#
-# Built on the upright body, as the harness and the cape it lies on are, and hunched and drawn out with
-# them. The strap runs round him high over his left shoulder and low under his right arm, laid on
-# whatever is outermost there: over the cape where it is above the cape's hem, and over his bare chest
-# and the harness's left strap, whose line it keeps, where it isn't. Across his back it rises higher
-# than the harness's strap, which goes under the cape there, so it lies on the cape. The knives ride
-# in it across his back, square to it, their hilts up towards his neck: the hunch turns them to face
-# the camera behind him. All of it lies above his belt, on his chest and the cape, so it rides his
-# spine with them.
-
-STRAP_RISE = 0.1  # how far higher than the harness's left strap it rides across the middle of his back
-STRAP_WIDTH, STRAP_LIFT = 0.072, 0.012  # its width, and how far it stands off what it lies on
-STRAP_STATIONS = 16  # points round the loop, every 22.5 degrees from his left
-KNIVES = [65, 90, 115]  # where the knives ride in it, in degrees round from his left (90 is behind)
-SHEATH = 0.105  # how far each sheath reaches below the strap's middle, before lanky() draws it out
-GRIP = 0.075  # the length of each knife's grip, above its guard, before lanky() draws it out
+STRAP_RISE = 0.1
+STRAP_WIDTH, STRAP_LIFT = 0.072, 0.012
+STRAP_STATIONS = 16
+KNIVES = [65, 90, 115]
+SHEATH = 0.105
+GRIP = 0.075
 
 
 def strap_z(degrees):
@@ -114,7 +103,7 @@ def bandolier():
     objects = bpy.data.objects
     body = [objects['breeches'], objects['chest'], objects['strap-left'], objects['strap-right']]
     trees = {'over': surface(body + [objects['cape']]), 'under': surface(body)}
-    with bone('spine'):  # on the chest, the harness and the cape, which ride his spine
+    with bone('spine'):
         stations = [strap_point(trees, 360 * k / STRAP_STATIONS) for k in range(STRAP_STATIONS)]
         verts, faces = [], []
         n = len(stations)
@@ -133,7 +122,7 @@ def bandolier():
             up = normal.cross(ahead).normalized()
             if up.z < 0:
                 up = -up
-            lift = 0.014  # each knife lies on the strap, its hilt beyond the strap's upper edge
+            lift = 0.014
             mouth = c + (0.5 * STRAP_WIDTH + 0.006) * up + lift * normal
             low, low_normal = lay(trees['over'], c - SHEATH * up, normal)
             knife(f'knife-{degrees}', mouth, low + (STRAP_LIFT + 0.006) * low_normal, up.cross(normal))
@@ -154,7 +143,7 @@ def knife(name, mouth, low, side):
 
 
 def main():
-    rig = grishnakh.build(bandolier=bandolier)  # the 1★ Grishnákh, with the bandolier
+    rig = grishnakh.build(bandolier=bandolier)
     finish('grishnakh-2', budget=GEAR_BUDGET, rig=rig.geared())
 
 

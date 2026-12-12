@@ -39,14 +39,11 @@ def envoy_idle(rig, hand='r', seconds=3.2):
     proud = dict(hips_at=V(0, 0, -0.05 * leg), hips=V(-2, 0, 0), spine=V(-4, 0, 0), head=V(-8, 0, 0), cape=V(2, 0, 0))
     k = Keys()
     k.key(0, **wide, **ready, **proud)
-    # Up onto the shoulder.
     k.key(10, 'out', **shouldered(b, 0.4), spine=V(-6, 0, b.yaw(6)), head=V(-10, 0, b.yaw(-6)))
     k.key(14, **shouldered(b), spine=V(-5, 0, b.yaw(4)))
-    # Tapped there twice, his chin up and the beard jutting.
     for f in (20, 30):
         k.key(f, 'out', **shouldered(b, 0.6), head=V(-14, 0, b.yaw(-8)))
         k.key(f + 4, 'in', **shouldered(b), head=V(-9, 0, b.yaw(-4)))
-    # Down before him to lean on, then back up to the ready.
     k.key(48, **shouldered(b, 0.2), spine=V(-4, 0, b.yaw(2)))
     k.key(58, 'out', **lean_on, hips_at=V(0, -0.02 * leg, -0.08 * leg), spine=V(8, 0, b.yaw(-4)), head=V(-4, 0, 0),
           cape=V(5, 0, 0))
@@ -55,7 +52,7 @@ def envoy_idle(rig, hand='r', seconds=3.2):
 
     def pose(f):
         ch = looped(k, f, n, {'head': 2, 'cape': 3})
-        rock = bob(f, n, 3)  # back on his heels and forward onto his toes
+        rock = bob(f, n, 3)
         ch['hips_at'] = ch['hips_at'] + V(0, 0.025 * leg * (rock - 0.5), 0.012 * leg * rock)
         ch['hips'] = ch['hips'] + V(-3 * (rock - 0.5), 0, 0)
         return ch
@@ -73,14 +70,12 @@ def laugh_victory(rig, hand='r', seconds=2.6):
     k.key(0, **b.still())
     k.key(9, 'out', **shouldered(b, 0.3), hips_at=V(0, 0, -0.04 * leg), spine=V(-4, 0, b.yaw(8)), head=V(-6, 0, 0))
     k.key(13, **shouldered(b))
-    # The laugh: thrown back, then shaking with it.
     k.key(20, 'out', hips_at=V(0, 0.02 * leg, -0.05 * leg), spine=V(-16, 0, 0), head=V(-24, 0, 0), cape=V(10, 0, 0))
     for i, f in enumerate(range(23, 44, 3)):
         s = 1 if i % 2 else -1
         k.key(f, hips_at=V(0, 0.02 * leg, (-0.05 + 0.012 * s) * leg), spine=V(-15 + 2 * s, 0, b.yaw(2 * s)),
               head=V(-22 - 3 * s, 0, 0))
     k.key(47, hips_at=V(0, 0.01 * leg, -0.04 * leg), spine=V(-8, 0, 0), head=V(-8, 0, 0), **shouldered(b, 0.2))
-    # The axe thrust up high, chin up, held.
     k.key(56, 'out', **axe_up(b, 0.98, -4, out=0.12), hips_at=V(0, 0, 0.0), spine=V(-10, 0, b.yaw(4)),
           head=V(-16, 0, 0), cape=V(8, 0, 0))
     k.key(64, **axe_up(b, 0.94, -2, out=0.12), spine=V(-8, 0, b.yaw(3)), head=V(-13, 0, 0))
@@ -89,5 +84,4 @@ def laugh_victory(rig, hand='r', seconds=2.6):
     return Clip(n, k)
 
 
-# Its idle and victory, as its Rig takes them (rig.py, Rig.build()).
 CLIPS = resting(fit({'idle': envoy_idle, 'victory': laugh_victory}, between=True), held=('idle', 'victory'))

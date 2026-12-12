@@ -3,19 +3,18 @@
 PARTS = {
     'horn': (0, 60, 50, 70),
     'trumpet': (1, 56, 80, 62),
-    'brass': (2, 57, 70, 55),  # trombones
-    'strings': (3, 44, 40, 60),  # tremolo strings
-    'bass': (4, 43, 64, 40),  # contrabass
+    'brass': (2, 57, 70, 55),
+    'strings': (3, 44, 40, 60),
+    'bass': (4, 43, 64, 40),
     'glock': (5, 9, 90, 70),
-    'bell': (6, 14, 64, 80),  # tubular bells
+    'bell': (6, 14, 64, 80),
     'taiko': (7, 116, 64, 45),
     'timpani': (8, 47, 64, 50),
     'drums': (9, 48, 64, 45),
-    'pad': (10, 48, 64, 70),  # string ensemble
+    'pad': (10, 48, 64, 70),
     'choir': (11, 52, 64, 80),
 }
 
-# The call to arms' dotted climb (fight_start.py), as (step, length) for each note.
 CALL = [(0, 3), (3, 1), (4, 3), (7, 1), (8, 8)]
 
 

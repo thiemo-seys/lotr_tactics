@@ -33,9 +33,6 @@ def held_up(b, w, out, height, lean, ahead=0.0):
     return b.arm(BOW, b.near(out, -ahead, height), aligning(w.chord, w.aim, up, face), (0.9, 0.3, -0.3))
 
 
-# A, Berserker ------------------------------------------------------------------------------------
-
-
 def berserker_idle(rig, seconds=1.6):
     """A low, wide crouch, bouncing on his toes four times a loop, leaning in over the drawn bow, which
     swings from foe to foe as his chest turns and bobs with each bounce; the head darting."""
@@ -67,7 +64,7 @@ def berserker_victory(rig, seconds=2.2):
     n = frames_for(seconds)
     leg = b.leg
     d = w.draw
-    up_out = w.aim.rotation_difference(b.out(0.15, 0.1, 1.0, d).normalized())  # the arrow pointing up and out
+    up_out = w.aim.rotation_difference(b.out(0.15, 0.1, 1.0, d).normalized())
     down_out = w.aim.rotation_difference(b.out(0.2, -0.25, 1.0, d).normalized())
     flung = b.arm(d, b.near(0.55, 0.0, 0.5, d), up_out, (0.5, 0.4, -0.7))
     wide = {**held_up(b, w, 0.75, 0.45, -10), **flung}
@@ -96,9 +93,6 @@ def berserker_victory(rig, seconds=2.2):
     return Clip(n, k)
 
 
-# B, In character: the jeer ------------------------------------------------------------------------
-
-
 def snap(u, turns=2, sharp=5.0):
     """-1 to 1 over a loop, held one way, then snapped to the other, `turns` times each way."""
     return math.tanh(sharp * math.sin(math.tau * turns * u)) / math.tanh(sharp)
@@ -113,10 +107,10 @@ def jeer_idle(rig, seconds=2.4):
     leg = b.leg
 
     def pose(f):
-        rock = wave(f, n, 2)  # weight to his left on the rise
-        lift_l = 0.035 * max(0.0, -rock) ** 2  # the foot the weight is off lifts
+        rock = wave(f, n, 2)
+        lift_l = 0.035 * max(0.0, -rock) ** 2
         lift_r = 0.035 * max(0.0, rock) ** 2
-        cackle = sum(bob(f, n, 1, p) ** 6 for p in (0.0, 0.5))  # a burst at either end of the waddle
+        cackle = sum(bob(f, n, 1, p) ** 6 for p in (0.0, 0.5))
         shake = math.sin(math.tau * 12 * f / n) * cackle
         ch = feet(b, V(0.02, 0, lift_l), V(-0.02, 0, lift_r))
         ch['hips_at'] = V(0.05 * leg * rock, 0, -0.1 * leg + 0.02 * leg * abs(rock))
@@ -140,7 +134,7 @@ def jeer_victory(rig, seconds=2.6):
     d = w.draw
     low = {**w.swung(-35, 0.0, 0.05)}
     jab_back = b.arm(d, b.near(0.5, -0.15, -0.3, d), None, (0.8, 0.3, -0.5))
-    at_foe = w.aim.rotation_difference(V(0.15, -0.8, -0.55).normalized())  # the arrow pointed down at the foe
+    at_foe = w.aim.rotation_difference(V(0.15, -0.8, -0.55).normalized())
     jab = b.arm(d, b.near(0.0, -0.5, -0.18, d), at_foe, (0.8, 0.3, -0.5))
     point = b.arm(d, b.near(0.05, -0.45, -0.25, d), at_foe, (0.8, 0.3, -0.5))
     chest_off = b.arm(d, b.near(0.35, -0.55, -0.25, d), None, (0.8, 0.3, -0.5))

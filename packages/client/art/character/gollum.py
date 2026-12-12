@@ -25,7 +25,7 @@ def floored(rig, ch):
         if low < TOUCH:
             w = float(ch.get(f'hand_{s}_world', 0.0))
             lift = V(0, 0, TOUCH - low)
-            if w < 1.0:  # in the chest's frame, which turns: move it as the model's frame would
+            if w < 1.0:
                 chest = rig.solve(ch)['spine'].turn
                 lift = (1 - w) * (chest.inverted() @ lift) + w * lift
             ch[f'hand_{s}_at'] = ch[f'hand_{s}_at'] + lift
@@ -106,5 +106,4 @@ def glee_victory(rig, hand='r', paw='l', seconds=2.6):
     return Clip(n, grounded(rig, pose))
 
 
-# Its idle and victory, as its Rig takes them (rig.py, Rig.build()).
 CLIPS = {'idle': precious_idle, 'victory': glee_victory}

@@ -33,33 +33,28 @@ import sys
 import bpy
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [os.path.join(HERE, '..'), HERE]  # the kit, and the Ringwraith's script beside this one
-from kit import V, box, cone, finish, linear, loft, material, part, stoop  # noqa: E402
-from clips import fit, robed  # noqa: E402
-from rig import Rig  # noqa: E402
+sys.path[:0] = [os.path.join(HERE, '..'), HERE]
+from kit import V, box, cone, finish, linear, loft, material, part, stoop
+from clips import fit, robed
+from rig import Rig
 
 ringwraith = importlib.import_module('ringwraith')
-M = ringwraith.M  # its materials, made as it builds
+M = ringwraith.M
 
-EMBER = 0xE0482C  # the red fire of its eyes
-PALE = 0xD9E2E4  # the blade's cold, pale light
+EMBER = 0xE0482C
+PALE = 0xD9E2E4
 
-# The stoop: nothing below LOW moves, and above it the body bends forward and down, by the whole of
-# FORWARD and DROP from HIGH up, so the hood is thrust out low.
 STOOP = {'low': 0.75, 'high': 1.3, 'forward': 0.2, 'drop': 0.1}
 
-# The blade, in the right fist, held low, pointing ahead and down and out to its right, so it shows from behind too.
 BLADE_DIR = V(-0.38, -0.7, -0.6).normalized()
 BLADE_LENGTH = 0.48
-# Stations along the blade: fraction of its length, half-width and half-thickness; slim and straight.
 BLADE_STATIONS = [(0.0, 0.022, 0.008), (0.6, 0.02, 0.007), (0.88, 0.014, 0.006)]
-BLADE_ROLL = 50  # degrees the flat is turned from upright towards the sky, to catch the light
+BLADE_ROLL = 50
 
 
 def pale_blade():
     """Builds the fist and the long pale blade in it, and returns its grip, its point and the way an edge
     faces, as the Ringwraith's knife() does."""
-    # Its cold light, made here, once the build has reset the scene and made the Ringwraith's materials.
     M['pale'] = material('pale', PALE, roughness=0.3, metallic=0.1, emission=PALE, emission_strength=0.6)
     elbow, wrist = ringwraith.R_ELBOW, ringwraith.R_WRIST
     ahead = (wrist - elbow).normalized()
@@ -69,7 +64,7 @@ def pale_blade():
     across = ahead.cross(up)
     box('fist', fist, [ahead, up, across], (0.048, 0.05, 0.052), M['skin'], 0.85)
 
-    level = V(d.y, -d.x, 0).normalized()  # across the blade, level
+    level = V(d.y, -d.x, 0).normalized()
     upright = level.cross(d).normalized()
     if upright.z < 0:
         upright = -upright
@@ -89,7 +84,6 @@ def pale_blade():
     faces += [(last + i, last + (i + 1) % 4, tip) for i in range(4)]
     part('blade', verts, faces, M['pale'], inside=lambda c: guard + (c - guard).dot(d) * d)
 
-    # A plain bar of a guard, the grip and a pommel, the fittings in `trim`.
     box('guard', guard, [d, width, side], (0.012, 0.06, 0.014), M['trim'], 0.8)
     end = fist - 0.075 * d
     ringwraith.limb('grip', [end, guard], [0.017, 0.017], M['leather'], n=4, phase=45)
@@ -105,11 +99,6 @@ def burning_eyes():
     bsdf.inputs['Emission Color'].default_value = linear(EMBER)
 
 
-# Its clips (../clips.py): the Nazgûl's, as the Ringwraith's, but lower and quicker, a hunter's: it
-# stands stooped, breathing slow, and runs low with its hood thrust ahead and its claw reaching; it stabs
-# with the pale blade, drawn back wide of its robe and driven out ahead; it sinks down into its own robes
-# as it dies; and it lifts the blade high as it wins. The robe below the knees hangs plumb, twists with
-# the stride and rests on the ground (robed()). It has no ability, so it has no cast.
 CLIPS = robed(fit({
     'idle': ('ready', {'breath': 0.8, 'sway': 0.6}),
     'move': ('run', {'heavy': 0.4, 'stride': 0.6, 'lift': 0.18, 'lean': 18.0, 'off': 'high'}),

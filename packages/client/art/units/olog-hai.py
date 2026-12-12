@@ -42,8 +42,8 @@ import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from clips import BLOW, Body, Keys, arc, fit, frames_for, timed  # noqa: E402
-from kit import (  # noqa: E402
+from clips import BLOW, Body, Keys, arc, fit, frames_for, timed
+from kit import (
     EYES,
     LARGE_BUDGET,
     V,
@@ -63,22 +63,21 @@ from kit import (  # noqa: E402
     trim_material,
     tube,
 )
-from rig import Clip, Rig, hold, joint  # noqa: E402
+from rig import Clip, Rig, hold, joint
 
-# The troll's own colours (sRGB); the rest come from the kit.
-HIDE = 0x5C5850  # a dark stony grey hide...
-SCALES = 0x47443F  # ...in darker scales
-BELLY = 0x736D63  # its belly, a paler stone
-NAILS = 0x2A2724  # its feet's soles and its nails, horn-dark
-BONE = 0xC9BC94  # its tusks
-GLOW = 0xD0612C  # small eyes of a dull red fire
-IRON = 0x26282C  # its armour, black iron, a dark grey so its facets still show
-WOOD = 0x4A3826  # its hammer's haft, dark wood
-LEATHER_BELT = 0x3E3024  # its belt
+HIDE = 0x5C5850
+SCALES = 0x47443F
+BELLY = 0x736D63
+NAILS = 0x2A2724
+BONE = 0xC9BC94
+GLOW = 0xD0612C
+IRON = 0x26282C
+WOOD = 0x4A3826
+LEATHER_BELT = 0x3E3024
 
-M = {}  # materials by name, made once the scene is reset
+M = {}
 
-SCALE = 1.04  # its size, from the measure in which it is built
+SCALE = 1.04
 
 
 def make_materials():
@@ -94,7 +93,7 @@ def make_materials():
         iron=material('iron', IRON, roughness=0.55, metallic=0.15),
         wood=material('wood', WOOD, roughness=0.9),
         leather=material('leather', LEATHER_BELT, roughness=0.85),
-        trim=trim_material(),  # the gorget's rivets, the shield's boss and the hammer's bands
+        trim=trim_material(),
     )
 
 
@@ -112,16 +111,11 @@ def scaly(faces, n, belly=None):
     return out
 
 
-# The stoop ----------------------------------------------------------------------------------------
-#
-# The body is built upright and bent by hunched(): it leans forward about its hips, and above the
-# middle of its back its shoulders curl further, so its hump rises over a head thrust out low.
-
-PIVOT = V(0, 0.02, 0.95)  # the hips
-LEAN = 10  # degrees the body above the hips leans forward
-MID = V(0, 0.03, 1.38)  # the middle of its back
-CURL = 14  # further degrees its shoulders curl forward over it
-CURL_SPAN = 0.3  # the height over which the curl comes in
+PIVOT = V(0, 0.02, 0.95)
+LEAN = 10
+MID = V(0, 0.03, 1.38)
+CURL = 14
+CURL_SPAN = 0.3
 
 
 def hunched(p):
@@ -152,18 +146,12 @@ def bend(root, end, upper, lower, pole):
     return root + along * axis + out * side
 
 
-# Feet and legs ------------------------------------------------------------------------------------
-
-# Short, thick legs planted wide, the left foot a little forward; the knees a little forward of the
-# line from hip to ankle, so they bend forward.
-LEGS = [  # side, hip, knee, ankle, the foot's yaw (degrees, turned out)
+LEGS = [
     ('right', V(-0.21, 0.04, 0.9), V(-0.29, -0.06, 0.5), V(-0.31, 0.06, 0.15), -10),
     ('left', V(0.21, 0.0, 0.9), V(0.29, -0.12, 0.5), V(0.31, -0.02, 0.15), 10),
 ]
-KNEE_OVERLAP = 0.07  # how far the thigh runs on past the knee, and the shin starts above it
+KNEE_OVERLAP = 0.07
 
-# A great flat foot without toes, round its own centre under the ankle: z, centre y, half-width and
-# half-length of each ring, blunt and rounded at the front.
 FOOT = [(0.0, -0.07, 0.15, 0.25), (0.08, -0.06, 0.15, 0.24), (0.19, 0.0, 0.11, 0.13)]
 
 
@@ -172,9 +160,9 @@ def foot(side, ankle, yaw):
     at = V(ankle.x, ankle.y, 0)
     rings = [[at + turn @ p for p in ellipse(0, cy, z, rx, ry, 8, 22.5)] for z, cy, rx, ry in FOOT]
     verts, faces, bands = loft(rings)
-    face_mats = [0 if b == 0 else 1 + (f % 2) for f, b in enumerate(bands)]  # the sole's rim horn-dark
+    face_mats = [0 if b == 0 else 1 + (f % 2) for f, b in enumerate(bands)]
     verts.append(at + V(0, 0, 0.0) + turn @ V(0, -0.07, 0))
-    faces += [(i, (i + 1) % 8, len(verts) - 1) for i in range(8)]  # the sole
+    faces += [(i, (i + 1) % 8, len(verts) - 1) for i in range(8)]
     face_mats += [0] * 8
     part(f'foot-{side}', verts, faces, [M['nails'], M['hide'], M['scales']], face_mats,
          inside=at + V(0, -0.04, 0.08))
@@ -205,19 +193,14 @@ def legs():
         joint(f'ankle_{s}', ankle)
 
 
-# The body ------------------------------------------------------------------------------------------
-
-# Built upright, rings of ten round it: z, half-width, half-depth and centre y. It bends at the waist
-# in two pieces: the lower body on the hips, from the fork of the legs past the belt to WAIST_TOP, and
-# the upper body on the spine, from a ring inside it (WAIST_INSIDE) up to its neck.
 BODY = [
-    (0.8, 0.26, 0.2, 0.02),  # the fork of the legs
-    (0.97, 0.4, 0.3, 0.01),  # hips
-    (1.12, 0.45, 0.37, -0.04),  # the belly, round, over the belt
-    (1.38, 0.44, 0.35, -0.02),  # the chest
-    (1.58, 0.42, 0.31, 0.03),  # the shoulders
-    (1.73, 0.34, 0.27, 0.06),  # the hump
-    (1.84, 0.2, 0.18, 0.02),  # the neck
+    (0.8, 0.26, 0.2, 0.02),
+    (0.97, 0.4, 0.3, 0.01),
+    (1.12, 0.45, 0.37, -0.04),
+    (1.38, 0.44, 0.35, -0.02),
+    (1.58, 0.42, 0.31, 0.03),
+    (1.73, 0.34, 0.27, 0.06),
+    (1.84, 0.2, 0.18, 0.02),
 ]
 WAIST_TOP = 1.26
 WAIST_INSIDE = (1.08, 0.41, 0.33, -0.03)
@@ -258,18 +241,16 @@ def body():
     verts, faces, _ = loft(lower)
     face_mats = scaly(faces, SIDES, lambda i, b: b >= 1 and front(i))
     verts.append(V(0, 0.02, 0.84))
-    faces += [(i, (i + 1) % SIDES, len(verts) - 1) for i in range(SIDES)]  # closed between the legs
+    faces += [(i, (i + 1) % SIDES, len(verts) - 1) for i in range(SIDES)]
     face_mats += [0] * SIDES
     with bone('hips'):
         part('body-lower', verts, faces, [M['hide'], M['scales'], M['belly']], face_mats, inside=inside)
-        # A broad leather belt round under the belly.
         belt = [ring(z, rx * k, ry * k, cy) for z, rx, ry, cy, k in
                 ((1.02, *at_height(1.02)[1:], 1.04), (1.08, *at_height(1.08)[1:], 1.04))]
         verts, faces, _ = loft(belt)
         part('belt', verts, faces, M['leather'], inside=inside)
     upper = [ring(*WAIST_INSIDE)] + [ring(*row) for row in BODY[3:]]
     verts, faces, _ = loft(upper)
-    # A breastplate of black iron over the front of its chest, up to its shoulders.
     face_mats = [3 if b < 2 and breast(f % SIDES) else m
                  for f, (b, m) in enumerate(zip((f // SIDES for f in range(len(faces))), scaly(faces, SIDES)))]
     with bone('spine'):
@@ -306,7 +287,7 @@ def back_rag():
     verts, faces, _ = loft(rows, closed=False)
     width = len(rows[0])
     last = (len(rows) - 1) * width
-    for i, drop in zip(range(width - 1), (0.12, 0.2, 0.15, 0.22, 0.13)):  # dags from the hem
+    for i, drop in zip(range(width - 1), (0.12, 0.2, 0.15, 0.22, 0.13)):
         a, b = last + i, last + i + 1
         verts.append((verts[a] + verts[b]) / 2 + V(0, 0.03, -drop))
         faces.append((a, b, len(verts) - 1))
@@ -320,25 +301,20 @@ def collar():
     verts, faces, _ = loft(rings)
     with bone('spine'):
         part('gorget', verts, faces, M['iron'], inside=lambda c: V(0, 0.03, c.z))
-        for k, a in enumerate((215, 270, 325)):  # rivets
+        for k, a in enumerate((215, 270, 325)):
             p = V(0.285 * math.cos(math.radians(a)), 0.03 + 0.265 * math.sin(math.radians(a)), 1.81)
             out = V(math.cos(math.radians(a)), math.sin(math.radians(a)), 0)
             cone(f'rivet-{k}', p, p + 0.03 * out, 0.025, M['trim'], n=4, back=None)
 
 
-# The head ------------------------------------------------------------------------------------------
+HEAD_SCALE = 1.15
 
-HEAD_SCALE = 1.15  # drawn a little big, as every head is, so it reads at game size
-
-# The skull in rings from under the jaw up: the height above the head's origin, then the left half as
-# (x, y): the side, the back corner, the back, the front corner and the front. The jaw is broad and
-# jutting, the brow a heavy shelf, the crown low and sloping back.
 SKULL = [
-    (0.0, (0.15, 0.0), (0.1, 0.09), 0.1, (0.14, -0.16), -0.2),  # under the jaw
-    (0.1, (0.17, 0.02), (0.13, 0.12), 0.15, (0.15, -0.15), -0.2),  # the mouth
-    (0.2, (0.16, 0.03), (0.12, 0.14), 0.17, (0.12, -0.11), -0.15),  # the cheeks, under the eyes
-    (0.27, (0.14, 0.04), (0.11, 0.14), 0.16, (0.12, -0.12), -0.16),  # the brow, a shelf
-    (0.35, (0.1, 0.05), (0.08, 0.12), 0.13, (0.07, -0.04), -0.05),  # the crown, low
+    (0.0, (0.15, 0.0), (0.1, 0.09), 0.1, (0.14, -0.16), -0.2),
+    (0.1, (0.17, 0.02), (0.13, 0.12), 0.15, (0.15, -0.15), -0.2),
+    (0.2, (0.16, 0.03), (0.12, 0.14), 0.17, (0.12, -0.11), -0.15),
+    (0.27, (0.14, 0.04), (0.11, 0.14), 0.16, (0.12, -0.12), -0.16),
+    (0.35, (0.1, 0.05), (0.08, 0.12), 0.13, (0.07, -0.04), -0.05),
 ]
 CROWN = (0, 0.05, 0.39)
 
@@ -377,9 +353,7 @@ def skull():
     part('skull', verts, faces, [M['hide'], M['scales']], face_mats, inside=h(0, 0.0, 0.18))
 
 
-# Its iron cap, over the brow and crown of its skull, with a nose-guard down before its nose: its rim
-# and its crown as rings of the skull's (SKULL), each grown by a share outwards from the skull's middle.
-HELM = [(3, 0.255, 1.12), (4, 0.36, 1.2)]  # a SKULL row, the height it stands at, and how much it grows
+HELM = [(3, 0.255, 1.12), (4, 0.36, 1.2)]
 HELM_TOP = (0, 0.04, 0.45)
 
 
@@ -394,54 +368,43 @@ def helm():
     verts.append(h(*HELM_TOP))
     faces += [(8 + i, 8 + (i + 1) % 8, len(verts) - 1) for i in range(8)]
     part('helm', verts, faces, M['iron'], inside=h(0, 0.0, 0.25))
-    # The nose-guard, a bar of iron down from the brow before the nose.
     verts = [h(-0.025, -0.2, 0.27), h(0.025, -0.2, 0.27), h(0.02, -0.215, 0.16), h(-0.02, -0.215, 0.16)]
     part('nose-guard', verts, [(0, 1, 2, 3)], M['iron'], outward=V(0, -1, 0))
 
 
 def features():
-    # Small dull eyes deep under the brow.
     for s in (-1, 1):
         verts = [h(s * 0.035, -0.135, 0.235), h(s * 0.1, -0.12, 0.25), h(s * 0.085, -0.123, 0.215)]
         part(f'eye-{s}', verts, [(0, 1, 2)], M['eyes'], outward=V(0, -1, 0))
-    # A broad flat nose.
     verts = [h(0, -0.15, 0.24), h(0, -0.2, 0.17), h(0.055, -0.155, 0.15), h(-0.055, -0.155, 0.15),
              h(0, -0.165, 0.135)]
     part('nose', verts, [(0, 2, 1), (0, 1, 3), (2, 4, 1), (4, 3, 1)], M['hide'], inside=h(0, -0.13, 0.17))
-    # A wide mouth, a dark slit across the jutting jaw.
     verts = [h(0.12, -0.172, 0.08), h(0.04, -0.205, 0.095), h(-0.04, -0.205, 0.095), h(-0.12, -0.172, 0.08),
              h(-0.04, -0.205, 0.07), h(0.04, -0.205, 0.07)]
     part('mouth', verts, [(0, 1, 5), (1, 2, 4, 5), (2, 3, 4)], M['mouth'], outward=V(0, -1, 0))
-    # Tusks from the underbite, up past the lip.
     for s in (-1, 1):
         x = s * 0.09
         verts = [h(x - 0.025, -0.19, 0.04), h(x + 0.025, -0.19, 0.04), h(x, -0.16, 0.04),
                  h(x + s * 0.02, -0.215, 0.15)]
         part(f'tusk-{s}', verts, [(0, 1, 3), (1, 2, 3), (2, 0, 3)], M['bone'], inside=h(x, -0.18, 0.06))
-    # Small pointed ears, swept back.
     for s in (-1, 1):
         verts = [h(s * 0.15, -0.02, 0.18), h(s * 0.15, 0.06, 0.2), h(s * 0.14, 0.02, 0.27),
                  h(s * 0.24, 0.12, 0.27)]
         part(f'ear-{s}', verts, [(0, 2, 3), (2, 1, 3), (1, 0, 3)], M['hide'], inside=h(s * 0.12, 0.02, 0.21))
 
 
-# Arms, shield and hammer ---------------------------------------------------------------------------
+SHOULDERS = {s: hunched(V(s * 0.41, 0.05, 1.64)) for s in (-1, 1)}
+UPPER_ARM, FOREARM = 0.44, 0.42
 
-SHOULDERS = {s: hunched(V(s * 0.41, 0.05, 1.64)) for s in (-1, 1)}  # its left (+X) and right
-UPPER_ARM, FOREARM = 0.44, 0.42  # long arms, as trolls have
-
-# The hammer, held upright in the right fist low by its right hip, its head over its shoulder.
 R_FIST = V(-0.44, -0.34, 1.0)
 HAFT = V(-0.04, -0.1, 1).normalized()
-BUTT_AT, HEAD_AT, END_AT = -0.13, 0.62, 0.72  # the butt, the middle of the head, and the haft's top
-HEAD_FACE = V(0, -1, 0)  # the way its striking face points, as it rests
+BUTT_AT, HEAD_AT, END_AT = -0.13, 0.62, 0.72
+HEAD_FACE = V(0, -1, 0)
 
-# The shield, strapped on the left forearm, held across before its belly: the fist before its middle,
-# the elbow out to its left and forward.
 L_FIST = V(0.02, -0.56, 1.1)
 L_ELBOW_POLE = V(0.9, -0.3, 1.1)
 SHIELD_RADIUS = 0.28
-SHIELD_OUT = 0.11  # how far before the forearm the shield's face stands
+SHIELD_OUT = 0.11
 SHIELD_SIDES = 10
 
 
@@ -464,7 +427,7 @@ def arm(side, fist, pole, across, scutes=True):
         verts, faces, _ = loft(segment(above, wrist, [(0, 0.11), (0.45, 0.145), (1, 0.115)], 6, 30))
         part(f'forearm-{side}', verts, faces, [M['hide'], M['scales']], scaly(faces, 6),
              inside=nearest_on_line(above, wrist))
-        if scutes:  # bony scales raised along the outside of the forearm
+        if scutes:
             along = (wrist - above).normalized()
             out = V(1 if s == 'l' else -1, 0.3, 0.4)
             out = (out - out.dot(along) * along).normalized()
@@ -488,10 +451,10 @@ def pauldron(side, shoulder):
     arm, with a rivet of trim at its crown."""
     s = 1 if side == 'left' else -1
     rows = []
-    for down, r in ((0, 0.17), (40, 0.18), (75, 0.185)):  # from its crown out and down the outside
+    for down, r in ((0, 0.17), (40, 0.18), (75, 0.185)):
         d = math.radians(down)
         row = []
-        for sweep in (-60, -20, 20, 60):  # from in front of the shoulder round to behind it
+        for sweep in (-60, -20, 20, 60):
             w = math.radians(sweep)
             p = V(s * math.sin(d), 0, math.cos(d))
             p = Matrix.Rotation(w, 3, 'X') @ p
@@ -520,7 +483,6 @@ def shield(elbow, wrist):
                 for a in (math.tau * (i + 0.5) / SHIELD_SIDES for i in range(SHIELD_SIDES))]
 
     n = SHIELD_SIDES
-    # Its face, a shallow cone of the team colour, inside an iron rim turned back to the forearm.
     face_ring = disc(SHIELD_RADIUS - 0.04, 0.03)
     verts = face_ring + [centre + 0.05 * face]
     part('shield-face', verts, [(i, (i + 1) % n, n) for i in range(n)], M['team'], outward=face)
@@ -528,7 +490,7 @@ def shield(elbow, wrist):
     verts, faces, _ = loft(rim)
     verts.append(centre - 0.03 * face)
     last = 2 * n
-    faces += [(last + i, last + (i + 1) % n, len(verts) - 1) for i in range(n)]  # its back
+    faces += [(last + i, last + (i + 1) % n, len(verts) - 1) for i in range(n)]
     part('shield-rim', verts, faces, M['iron'], inside=centre)
     boss = centre + 0.05 * face
     cone('shield-boss', boss - 0.01 * face, boss + 0.08 * face, 0.08, M['trim'], n=6, back=None)
@@ -543,10 +505,9 @@ def hammer():
     face = (HEAD_FACE - HEAD_FACE.dot(HAFT) * HAFT).normalized()
     side = HAFT.cross(face)
     centre = R_FIST + HEAD_AT * HAFT
-    # Its head: a block across the haft, striking face forward, and a spike out behind it.
     box('hammer-head', centre + 0.04 * face, [face, side, HAFT], (0.16, 0.11, 0.12), M['iron'], 0.9)
     cone('hammer-spike', centre - 0.1 * face, centre - 0.28 * face, 0.07, M['iron'], n=4, back=None)
-    for k, t in enumerate((0.45, 0.5)):  # bands of trim below the head
+    for k, t in enumerate((0.45, 0.5)):
         c = R_FIST + t * HAFT
         tube(f'hammer-band-{k}', c - 0.02 * HAFT, c + 0.02 * HAFT, [(0, 0.055), (1, 0.055)], M['trim'], n=6)
     return centre, face
@@ -555,20 +516,15 @@ def hammer():
 def arms():
     with bone('hand_r'):
         centre, face = hammer()
-    # The hammer arm hangs at its side, the elbow out and back; the shield arm is held across before it.
     arm('right', R_FIST, SHOULDERS[-1] + V(-0.25, 0.3, -0.25), HAFT)
     elbow, wrist = arm('left', L_FIST, L_ELBOW_POLE, V(0, 0, 1), scutes=False)
-    with bone('hand_l'):  # on the hand, so fit() keeps it in the hex with the hand
+    with bone('hand_l'):
         middle, out, up = shield(elbow, wrist)
     hold('r', R_FIST, centre, centre + 0.1 * face)
     top = middle + SHIELD_RADIUS * up
     hold('l', L_FIST, top, top + 0.1 * out)
 
 
-# Its cast, Troll's grip: the free left hand thrust far out ahead at the enemy it seizes, the shield
-# swung out with the forearm, the body lunging after it, furthest and clutching on frame GRAB, the
-# release (timed()); then hauled back in to its chest, the body rearing as it drags, and the hammer, cocked
-# up over its shoulder as it hauls, brought down onto what it has dragged in before it on frame BLOW_AT.
 GRAB = 4
 BLOW_AT = GRAB + 8
 
@@ -585,21 +541,17 @@ def grip(rig, seconds=0.9):
     cocked = b.rig.aim('r', *arc(-40))
     down, face = arc(120, b.yaw(-4))
     struck = b.rig.aim('r', down, face)
-    # Reared back to reach, the hand drawn back by its shoulder.
     k.key(1, **b.arm(off, b.wrist(off, 0.1, 0.0, 0.1), b.tip(-20), (0.3, 0.6, -0.6)),
           **b.arm('r', b.wrist('r', 0.0, 0.05, 0.0), resting),
           hips_at=V(0, 0.03 * leg, 0.0), hips=V(-2, 0, b.yaw(-6)), spine=V(-8, 0, b.yaw(-10)), head=V(-4, 0, b.yaw(6)))
-    # Thrust out far ahead and seized, the body lunging after it, its left shoulder driven forward.
     k.key(GRAB, 'in', **b.arm(off, b.near(-0.45, -1.0, 0.2, off), b.tip(-6), (0.1, 0.2, -1.0)),
           hips_at=V(0, -0.12 * leg, -0.06 * leg), hips=V(4, 0, b.yaw(5)), spine=V(14, 0, b.yaw(10)), head=V(-14, 0, b.yaw(-6)))
     k.key(GRAB + 2, 'out', **b.arm(off, b.near(-0.43, -0.96, 0.17, off), b.tip(10), (0.1, 0.2, -1.0)),
           hips_at=V(0, -0.11 * leg, -0.07 * leg), spine=V(15, 0, b.yaw(14)), head=V(-12, 0, b.yaw(-6)),
           **b.arm('r', b.near(0.0, -0.05, 0.66), cocked, ELBOW))
-    # Hauled back in to its chest, rearing as it drags, the hammer cocked high.
     k.key(GRAB + 5, 'smooth', **b.arm(off, b.near(-0.1, -0.85, -0.25, off), b.tip(20), (0.6, 0.2, -0.7)),
           hips_at=V(0, 0.03 * leg, -0.03 * leg), hips=V(-3, 0, b.yaw(-4)), spine=V(-8, 0, b.yaw(-10)), head=V(-8, 0, b.yaw(4)),
           **b.arm('r', b.near(0.03, -0.1, 0.75), cocked, ELBOW))
-    # The hammer brought over its head and down onto it before it.
     k.key(BLOW_AT - 1, 'in', **b.arm('r', b.near(-0.12, -0.04, 0.84), b.rig.aim('r', *arc(25, b.yaw(-4))), ELBOW,
                                      world=1.0))
     k.key(BLOW_AT, 'in', **b.arm('r', b.near(-0.35, -0.8, 0.38), struck, ELBOW, world=1.0),
@@ -613,24 +565,18 @@ def grip(rig, seconds=0.9):
     return timed(rig, 'cast', Clip(n, k, marks={'height': GRAB}))
 
 
-# Its attack: the hammer raised up and back over its shoulder, high over its head, and brought down
-# before it onto the foe ahead on frame BLOW, as clips.smash() with `onto` brings Sauron's mace down,
-# but kept closer in, its elbow down and back, for a troll's shoulders are broad and its arms long and
-# would swing out of its hex where a Man's stay in. Then lifted back up before it to rest. Each key:
-# frame, ease, the hammer's degrees from upright towards the front, the wrist by the shoulder (in arm's
-# reach, x outwards) and the blow's yaw to its side.
 ELBOW = (0.3, 0.4, -0.7)
 BLOW_PATH = [
-    (0, 'smooth', -30, (0.05, 0.2, 0.62), -4),  # raised up and back over the shoulder
-    (1, 'in', -15, (0.0, 0.12, 0.74), -2),  # higher, the body rearing
-    (2, 'in', 25, (-0.12, -0.04, 0.84), -4),  # the fist high over the head, the head coming over
-    (BLOW, 'in', 140, (-0.38, -0.8, 0.38), -5),  # down before it onto the foe
-    (BLOW + 2, 'out', 132, (-0.38, -0.74, 0.43), -5),  # the rebound
+    (0, 'smooth', -30, (0.05, 0.2, 0.62), -4),
+    (1, 'in', -15, (0.0, 0.12, 0.74), -2),
+    (2, 'in', 25, (-0.12, -0.04, 0.84), -4),
+    (BLOW, 'in', 140, (-0.38, -0.8, 0.38), -5),
+    (BLOW + 2, 'out', 132, (-0.38, -0.74, 0.43), -5),
     (BLOW + 5, 'smooth', 135, (-0.36, -0.72, 0.36), -5),
-    (BLOW + 8, 'smooth', 35, (0.0, -0.65, -0.15), -4),  # lifted back up before it, nearly upright
+    (BLOW + 8, 'smooth', 35, (0.0, -0.65, -0.15), -4),
     (BLOW + 11, 'smooth', 15, (0.1, -0.4, -0.5), 0),
 ]
-BLOW_BODY = [  # frame, ease, spine and hips as pitch and yaw to the hammer's side, hips ahead and down
+BLOW_BODY = [
     (0, 'smooth', (-8, 10), (-2, 4), (-0.02, 0.03)),
     (1, 'in', (-10, 8), (-3, 4), (-0.02, 0.03)),
     (2, 'in', (-2, 3), (0, 1), (0.0, 0.05)),
@@ -661,10 +607,6 @@ def hammer_blow(rig, seconds=0.6):
     return timed(rig, 'attack', Clip(n, k, marks={'strike': BLOW}))
 
 
-# Its clips (../clips.py): slow and heavy, as the Cave Troll's. It strides long and low, the shield
-# held before it; brings the hammer down overhand onto the foe ahead (hammer_blow(), above); seizes,
-# drags and smashes for its cast (grip(), above); sways, dazed, the hammer let down; and sinks to its
-# knees as it falls, the hammer dropped. Kept in its hex by fit(), between frames too.
 CLIPS = fit({
     'move': ('run', {'seconds': 0.6, 'heavy': 1.0, 'stride': 0.42, 'lift': 0.16, 'lean': 6.0, 'off': 'high'}),
     'attack': hammer_blow,
@@ -692,7 +634,7 @@ def build(gear=None, book=None):
     for extra in (gear, book):
         if extra is not None:
             extra()
-    for o in bpy.context.scene.objects:  # grown to its size, joints and all
+    for o in bpy.context.scene.objects:
         o.data.transform(Matrix.Scale(SCALE, 4))
     return Rig(kind='large', clips=CLIPS)
 

@@ -30,15 +30,13 @@ def riddler_idle(rig, hand='r', seconds=3.2):
     out = b.arm(b.off, b.wrist(b.off, 0.1, -0.12, 0.04))
     k = Keys()
     k.key(0, **temple)
-    for f in (8, 20):  # two taps at the temple
+    for f in (8, 20):
         k.key(f - 4, 'out', **out)
         k.key(f, 'in', **temple)
-    # A finger wagged at the foe, the body leaning in behind it.
     k.key(32, 'out', **wag(b, (0.0, -0.85, 0.2), 0), spine=V(12, 0, b.yaw(-10)), head=V(-6, 0, 0))
     for i, f in enumerate(range(35, 48, 3)):
         k.key(f, **wag(b, (0.0, -0.85, 0.2), 28 if i % 2 else -28))
     k.key(50, **wag(b, (0.0, -0.85, 0.2), 0), spine=V(10, 0, b.yaw(-8)))
-    # A pat at his pocket, twice, with a sly look round.
     pocket = (-0.2, -0.86, -0.45)
     k.key(58, 'out', **b.arm(b.off, b.near(*pocket, b.off), elbow=(0.8, 0.3, -0.4)), spine=V(8, 0, b.yaw(8)),
           head=V(6, 0, b.yaw(18)))
@@ -86,12 +84,10 @@ def party_victory(rig, hand='r', seconds=2.7):
               cape=V(14, 0, 0), **feet(b, hop + (lift if kick == 'l' else V(0, 0, 0)), hop + (lift if kick == 'r' else V(0, 0, 0))),
               **up_arms)
         k.key(f + 5, 'in', hips_at=V(0, 0, -0.12 * leg), spine=V(8, 0, 0), head=V(-4, 0, 0), cape=V(-2, 0, 0), **feet(b))
-    # The bow: the knife swept out wide, the other hand on his heart, low and slow.
     k.key(34, 'out', hips_at=V(0, 0.04 * leg, -0.08 * leg), hips=V(10, 0, 0), spine=V(30, 0, 0), head=V(14, 0, 0),
           cape=V(-10, 0, 0), **blade(b, 120, b.near(0.75, -0.2, -0.25), (0.9, 0.2, -0.2)),
           **shield_at(b, -0.42, -0.8, -0.22, elbow=(0.8, 0.2, -0.6)))
     k.key(42, hips_at=V(0, 0.04 * leg, -0.09 * leg), spine=V(32, 0, 0), head=V(16, 0, 0))
-    # Up again with a flourish, the finger by his temple raised high.
     k.key(52, 'out', hips_at=V(0, 0, 0.0), hips=V(0, 0, 0), spine=V(-10, 0, b.yaw(-6)), head=V(-16, -8, b.yaw(8)),
           cape=V(10, 0, 0), **axe_up(b, 0.92, -20, out=0.45),
           **b.arm(b.off, b.wrist(b.off, 0.05, 0.0, 0.18), elbow=(0.9, 0.1, -0.4)))
@@ -101,5 +97,4 @@ def party_victory(rig, hand='r', seconds=2.7):
     return Clip(n, k)
 
 
-# Its idle and victory, as its Rig takes them (rig.py, Rig.build()).
 CLIPS = fit({'idle': riddler_idle, 'victory': party_victory}, between=True)

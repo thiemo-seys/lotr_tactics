@@ -25,23 +25,17 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import GEAR_BUDGET, bone, finish, tube  # noqa: E402
+from kit import GEAR_BUDGET, bone, finish, tube
 
-hama = importlib.import_module('hama')  # the 1★ model, which this one is with his gear
-M = hama.M  # his materials, made as he builds
+hama = importlib.import_module('hama')
+M = hama.M
 
 
-# The gear for 2 stars: the shoulder-guards of the King's guard --------------------------------------
-
-# Each guard down the upper arm from the shoulder, as (fraction to the elbow, radius): it starts
-# under the mantle, flares out past it over the point of the shoulder and ends in a rolled edge.
 SPAULDER = [(0.0, 0.1), (0.13, 0.17), (0.4, 0.158), (0.47, 0.145)]
-SPAULDER_BANDS = [0, 0, 1]  # steel, and the edge in trim
+SPAULDER_BANDS = [0, 0, 1]
 
 
 def spaulders():
-    # Strapped round the top of each sleeve, made with the arms before he leans, so they move with the
-    # upper arm, as the sleeve does.
     for side, shoulder, elbow in (('right', hama.R_SHOULDER, hama.R_ELBOW), ('left', hama.L_SHOULDER, hama.L_ELBOW)):
         with bone(f'upper_arm_{side[0]}'):
             tube(f'spaulder-{side}', shoulder, elbow, SPAULDER, [M['steel'], M['trim']], SPAULDER_BANDS, n=8,
@@ -49,7 +43,7 @@ def spaulders():
 
 
 def main():
-    rig = hama.build(spaulders=spaulders)  # the 1★ Háma, with his shoulder-guards
+    rig = hama.build(spaulders=spaulders)
     finish('hama-2', budget=GEAR_BUDGET, rig=rig.geared())
 
 

@@ -37,7 +37,7 @@ def prowl_idle(rig, hand='r', seconds=2.8):
 
     def pose(f):
         u = f / n
-        shift = wave(f, n, 1)  # weight to his left on the rise
+        shift = wave(f, n, 1)
         step_r = bump(f, 0.05 * n, 0.4 * n)
         step_l = bump(f, 0.55 * n, 0.9 * n)
         lift = V(0, -0.02, 0.1 * leg)
@@ -68,16 +68,13 @@ def command_victory(rig, hand='r', seconds=2.6):
     k = Keys(lag={'head': 1, 'cape': 2})
     k.key(0, **b.still())
     k.key(0, **pole(rig, p))
-    # Swept back low and behind, the body turned away.
     k.key(8, hips_at=V(0, 0.02 * leg, -0.1 * leg), hips=V(0, 0, b.yaw(-10)), spine=V(8, 0, b.yaw(-24)),
           head=V(-4, 0, b.yaw(18)), cape=V(-4, 0, 0),
           **b.arm(hand, b.near(0.45, 0.35, -0.6), b.rig.aim(hand, *arc(160)), (0.6, 0.6, -0.2)))
-    # Round over his head, the sword upright, then behind it.
     k.key(15, 'out', hips_at=V(0, 0, 0.0), hips=V(0, 0, b.yaw(-4)), spine=V(-10, 0, b.yaw(-8)), head=V(-16, 0, 0),
           cape=V(10, 0, 0), **b.arm(hand, b.near(0.2, -0.1, 0.95), b.rig.aim(hand, *arc(-5)), (0.9, 0.2, -0.3)))
     k.key(20, hips_at=V(0, 0.02 * leg, -0.04 * leg), spine=V(-6, 0, b.yaw(-4)),
           **b.arm(hand, b.near(0.25, 0.15, 0.7), b.rig.aim(hand, *arc(-60)), (0.9, 0.2, -0.3)))
-    # Pointed at the foe, a step in, the standard tipped forward.
     point = b.arm(hand, b.near(0.05, -0.75, 0.5), b.rig.aim(hand, *arc(36)), (0.8, 0.2, -0.5))
     step = feet(b, V(0.0, -0.08, 0), None)
     k.key(28, 'in', hips_at=V(0, -0.07 * leg, -0.08 * leg), hips=V(4, 0, b.yaw(6)), spine=V(10, 0, b.yaw(8)),
@@ -96,5 +93,4 @@ def command_victory(rig, hand='r', seconds=2.6):
     return Clip(n, k)
 
 
-# Its idle and victory, as its Rig takes them (rig.py, Rig.build()).
 CLIPS = fit({'idle': prowl_idle, 'victory': command_victory}, free=('victory',), **FIT)

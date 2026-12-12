@@ -18,7 +18,7 @@ from mathutils.bvhtree import BVHTree
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from arena import (  # noqa: E402
+from arena import (
     FLOOR_TOP,
     Layout,
     blob,
@@ -33,19 +33,16 @@ from arena import (  # noqa: E402
     smooth,
     zone,
 )
-from kit import V, bent_tube, material, part, reset, wind  # noqa: E402
-from kit import cone as point  # noqa: E402
+from kit import V, bent_tube, material, part, reset, wind
+from kit import cone as point
 
-from hd import finish_hd  # noqa: E402
+from hd import finish_hd
 
 CEILING = 100000
 FLOOR = (12.0, 12.0)
 SLAB = 2.0
 SLAB_GAP = 0.1
 LAVA_Z = -0.75
-
-
-# The lie of the land -------------------------------------------------------------------------
 
 
 def centre_far(x):
@@ -153,9 +150,6 @@ def surface(G, x, y):
     return max(G.z(x, y), FLOOR_TOP - 0.06) if box_distance(x, y, FLOOR) < 0.1 else G.z(x, y)
 
 
-# Slabs and fissures ----------------------------------------------------------------------------
-
-
 def inset(poly, widths):
     """A counter-clockwise outline moved inward by `widths` (one per point, or one for all)."""
     n = len(poly)
@@ -203,7 +197,6 @@ def slab_piece(name, outline, place, mats, mat, seed, relief, fissure=(), ember=
                 fm.append(m)
     centre = sum(top_ring, Vector()) / n
     if relief > 0:
-        # The hewn top: a ring halfway in, each point a little up or down, and a fan to the middle.
         mid = [centre.lerp(p, 0.55) + V(0, 0, jitter.uniform(-relief, relief)) for p in rings[3]]
         k = len(verts)
         verts += mid + [V(centre.x, centre.y, jitter.uniform(-relief, relief) * 0.5)]
@@ -259,7 +252,6 @@ def clip_chain(points, h):
         return abs(p.x) <= h and abs(p.y) <= h
 
     def exit_point(p, q):
-        # Where the segment from p (inside) towards q leaves the square.
         d = q - p
         t = 1e9
         for comp in ('x', 'y'):
@@ -294,7 +286,6 @@ def clip_chain(points, h):
                 chain.append(exit_point(p, q))
                 return chain
     if chain is not None and len(chain) >= 2:
-        # The crack ends inside: carry it on to the side.
         p, q = chain[-2], chain[-1]
         if abs(q.x) < h - 1e-6 and abs(q.y) < h - 1e-6:
             chain.append(exit_point(q, q + (q - p)))
@@ -331,14 +322,12 @@ def split_square(h, chain, gap):
     line = [entry] + inner + [exit_]
 
     def walk(frm, s_from, to, s_to):
-        # Corners passed going counter-clockwise from one point on the edge to another.
         out, s = [], s_from
         while s != s_to:
             s = (s + 1) % 4
             out.append(corners[s])
         return out
 
-    # Offsets of the line: its left normal at each point.
     normals = []
     for i, p in enumerate(line):
         a = line[max(i - 1, 0)]
@@ -357,18 +346,14 @@ def split_square(h, chain, gap):
             return p + tangent * (math.copysign(gap / 2, k * sign) / max(abs(k), 0.45))
         return p + normals[i] * sign * gap / 2
 
-    # Piece A runs counter-clockwise from the exit round to the entry, then back along the crack;
-    # the crack's left side faces it when the walk turns left, as it does round a square.
     a_corners = walk(exit_, sx, entry, se)
     b_corners = walk(entry, se, exit_, sx)
-    # Which side of the line each piece is on.
     mid_a = sum(a_corners, Vector()) / len(a_corners)
     probe = line[len(line) // 2]
     sign_a = 1 if (mid_a - probe).dot(normals[len(line) // 2]) > 0 else -1
     last = len(line) - 1
     a = [moved(last, sign_a)] + a_corners + [moved(0, sign_a)] + [moved(i, sign_a) for i in range(1, last)]
     b = [moved(0, -sign_a)] + b_corners + [moved(last, -sign_a)] + [moved(i, -sign_a) for i in range(last - 1, 0, -1)]
-    # Edges along the crack: from the entry (a) or exit (b) back round to the start.
     fa = set(range(len(a_corners) + 1, len(a)))
     fb = set(range(len(b_corners) + 1, len(b)))
     for outline in (a, b):
@@ -434,7 +419,6 @@ def floor(M, G):
             seed = 3000 + (i + 20) * 50 + j
             relief = 0.006 if where == 'court' else 0.02
             place = slab_place(cx, cy, top, tilt)
-            # A crack across this slab breaks it in two.
             broken = None
             for k, line in enumerate(cracks):
                 local = [p - V(cx, cy, 0) for p in line]
@@ -455,7 +439,6 @@ def floor(M, G):
             settle = slab_place(cx, cy, top - jitter.uniform(0.005, 0.025), (tilt[0] + jitter.uniform(-0.8, 0.8), tilt[1] + jitter.uniform(-0.8, 0.8)))
             slab_piece(f'slab.{i}.{j}.a', a, place, M['slabs'], mat, seed, 0, fissure=fa, ember=M['ember'])
             slab_piece(f'slab.{i}.{j}.b', b, settle, M['slabs'], other if jitter.random() < 0.3 else mat, seed + 1, 0, fissure=fb, ember=M['ember'])
-            # The glowing floor of the fissure, a little past the slab's edges into the gaps.
             ends = [line[0] + (line[0] - line[1]).normalized() * 0.07] + line[1:-1] + [line[-1] + (line[-1] - line[-2]).normalized() * 0.07]
             for p, q in itertools.pairwise(ends):
                 d = (q - p).normalized()
@@ -525,7 +508,6 @@ def ground_cracks(M, G):
             rows[-1][1].z = c.z + 0.035
             rows[-1][2].z = c.z + 0.035
             rows[-1].insert(2, c - V(0, 0, 0.0))
-        # Rows: outer lip, lip edge, floor, lip edge, outer lip.
         for k in range(last):
             base = len(verts) + k * 5
             for s in range(4):
@@ -537,9 +519,6 @@ def ground_cracks(M, G):
         made += 1
     faces = wind(verts, faces, outward=V(0, 0, 1))
     part('groundcracks', verts, faces, [M['mortar'], M['crack']], face_mats=fm)
-
-
-# Rivers of fire --------------------------------------------------------------------------------
 
 
 def lava(M, G):
@@ -582,7 +561,6 @@ def lava(M, G):
     sheet('lava.far', xs, [13.5 + k * (11.0 / 12) for k in range(13)], hot_far)
     ys = [y for y in axis(0.9, 30, 1.2, 90) if y < 13.5] + [13.5]
     xr = [12.0 + k * (10.0 / 11) for k in range(12)]
-    # The right river's grid runs the other way: x across, y along.
     verts_xs = xr
     sheet('lava.right', verts_xs, ys, hot_right)
 
@@ -629,9 +607,6 @@ def crusts(M, G):
         made += 1
 
 
-# Rock ------------------------------------------------------------------------------------------
-
-
 def shard(name, base, r, h, lean, M, seed, n=6):
     """A shard of black rock: a leaning, tapering prism in bands of strata, each band stepping in a
     little, its top snapped off along a slanting broken face of fresher rock."""
@@ -647,7 +622,6 @@ def shard(name, base, r, h, lean, M, seed, n=6):
     for t, k in stations:
         centre = base + V(lean[0] * t, lean[1] * t, h * t)
         rings.append([centre + V(math.cos(a) * r * k * q, math.sin(a) * r * k * q, 0) for a, q in zip(angles, radii)])
-    # The broken top: a plane through the shaft at top_t, slanting along cut_dir.
     centre = base + V(lean[0] * top_t, lean[1] * top_t, h * top_t)
     k = 0.3
     top = []
@@ -665,7 +639,6 @@ def shard(name, base, r, h, lean, M, seed, n=6):
             faces += [(a, b, c), (a, c, d)]
             m = tones[s] if s not in (1, 3) else tones[s + 1]
             fm += [m, m]
-    # The broken face, fresher rock, with a low peak.
     last = (len(rings) - 1) * n
     verts.append(sum(top, Vector()) / n + V(0, 0, r * 0.06))
     faces += [(last + i, last + (i + 1) % n, len(verts) - 1) for i in range(n)]
@@ -710,7 +683,6 @@ def spurs(M, G, layout):
         layout.take(x, y, 2.0)
         spur(M, G, f'spur{placed}', x, y, jitter.uniform(2.5, 4.5) + d * 0.18, jitter.uniform(0.7, 1.3), 500 + placed)
         placed += 1
-    # Low shards in the band, under the knee.
     placed = tries = 0
     while placed < 28 and tries < 5000:
         tries += 1
@@ -744,7 +716,6 @@ def scatter(M, G, layout):
         z = surface(G, x, y)
         rock(f'stone.{placed}', (x, y, z + s * 0.4), (s * 1.2, s, s * 0.7), jitter.choice(M['rock']), 900 + placed)
         if where == 'open' and jitter.random() < 0.5:
-            # A few chips round a bigger stone.
             for k in range(jitter.randint(1, 3)):
                 a = jitter.uniform(0, math.tau)
                 px, py = x + math.cos(a) * s * 1.8, y + math.sin(a) * s * 1.8
@@ -768,9 +739,6 @@ def drifts(M, G):
         made += 1
 
 
-# Orc leavings ----------------------------------------------------------------------------------
-
-
 def stakes(M, G, layout):
     """Iron stakes with crossbars and torn red rags, the Orcs' marks, along the floor's edge beyond
     the band."""
@@ -790,7 +758,6 @@ def stakes(M, G, layout):
         for s in (-1, 1):
             end = bar + V(0, s * 0.62, 0)
             point(f'stake{k}.barb{s}', end, end + V(0, s * 0.18, 0.32), 0.05, M['iron'], n=3)
-        # The rag: three torn strips hanging from the crossbar.
         verts, faces = [], []
         sway = jitter.uniform(-0.12, 0.12)
         for s in range(3):
@@ -803,7 +770,6 @@ def stakes(M, G, layout):
             verts += row + mid + tip
             faces += [(kk, kk + 1, kk + 3, kk + 2), (kk + 2, kk + 3, kk + 4)]
         part(f'stake{k}.rag', verts, faces, M['rag'], outward=V(1, 0, 0))
-        # A skull on the spike, now and then.
         if k % 3 == 0:
             skull = top + V(0, 0, 0.12)
             blob(f'stake{k}.skull', skull, (0.13, 0.16, 0.13), M['bone'], 5000 + k, n=6, rings=2)
@@ -849,7 +815,6 @@ def bones(M, G, layout):
         blob(f'ribs{k}.skull', skull, (0.32, 0.17, 0.14), M['bone'], 5100 + k, n=6, rings=2)
         point(f'ribs{k}.horn', skull + u * 0.1 + V(0, 0, 0.08), skull + u * -0.25 + v * 0.25 + V(0, 0, 0.3), 0.05, M['bone'], n=4)
 
-    # Loose bones and skulls.
     for k in range(26):
         p = spot(20)
         if p is None:
@@ -868,7 +833,6 @@ def bones(M, G, layout):
         for end in (s, e):
             blob(f'bone{k}.knob{end.x:.2f}', end, (0.05, 0.05, 0.04), M['bone'], 5300 + k, n=4, rings=1)
 
-    # Broken spears.
     for k in range(22):
         p = spot(24)
         if p is None:
@@ -879,7 +843,6 @@ def bones(M, G, layout):
         a = jitter.uniform(0, math.tau)
         u = V(math.cos(a), math.sin(a), 0)
         if jitter.random() < 0.45:
-            # Stuck in the ash, leaning, snapped off.
             tilt = jitter.uniform(0.25, 0.7)
             d = (u * math.sin(tilt) + V(0, 0, math.cos(tilt))).normalized()
             length = jitter.uniform(0.9, 1.8)
@@ -894,9 +857,6 @@ def bones(M, G, layout):
             d = (base - tip).normalized()
             point(f'spear{k}.head', head, head + d * 0.42, 0.075, M['iron'], n=4, squash=0.35)
             point(f'spear{k}.barb', head + d * 0.12, head + d * 0.02 + V(-d.y, d.x, 0) * 0.14, 0.03, M['iron'], n=3)
-
-
-# Far off ---------------------------------------------------------------------------------------
 
 
 def doom(M, G):
@@ -932,7 +892,6 @@ def doom(M, G):
     tree = BVHTree.FromPolygons([tuple(v) for v in verts], faces)
 
     def on_flank(a, t):
-        # The point on the flank at angle `a` and height share `t`, a little proud of it.
         z = base_z + H * t
         start = V(cx + math.cos(a) * R * 1.5, cy + math.sin(a) * R * 1.5, z)
         hit = tree.ray_cast(start, V(-math.cos(a), -math.sin(a), 0))
@@ -958,7 +917,6 @@ def doom(M, G):
         lava_strip(f'doom.flow{k}', pts, M['lava'])
         flows += 1
         if jitter.random() < 0.55:
-            # A fork, splitting off partway down.
             s0 = jitter.randint(4, 8)
             fork = []
             a = math.atan2(pts[s0][0].y - cy, pts[s0][0].x - cx)
@@ -971,7 +929,6 @@ def doom(M, G):
                     fork.append((p, 0.25 + 0.8 * (s - s0) / steps))
             if len(fork) >= 3:
                 lava_strip(f'doom.fork{k}', fork, M['lavadim'])
-    # Sammath Naur's door, a glow in the side facing the board.
     a = math.atan2(-cy, -cx)
     p = on_flank(a, 0.66)
     if p is not None:
@@ -979,7 +936,6 @@ def doom(M, G):
         side = V(-out.y, out.x, 0)
         door = [p - side * 1.2, p + side * 1.2, p + side * 0.8 + V(0, 0, 2.4), p - side * 0.8 + V(0, 0, 2.4)]
         part('doom.door', door, [(0, 1, 2, 3)], M['eye'], outward=out)
-    # Smoke rising from the crater: a few faceted puffs, dark.
     for k in range(5):
         c = V(cx + jitter.uniform(-3, 3) + k * 2.5, cy + jitter.uniform(-3, 3) + k * 1.5, base_z + H + 4 + k * 5.5)
         r = 4 + k * 1.6
@@ -1015,7 +971,6 @@ def barad_dur(M, G):
     frustum('tower.mid', V(bx, by, z + 21), 5.6, 3.8, 26, T, n=8, phase=22.5)
     for k, (zz, r) in enumerate(((z + 21, 5.9), (z + 33, 5.0), (z + 45, 4.1))):
         frustum(f'tower.band{k}', V(bx, by, zz - 0.6), r, r * 0.97, 1.2, trim, n=8, phase=22.5)
-    # Buttresses at the eight corners, stepping in at each tier.
     for k in range(8):
         a = math.radians(22.5 + 45 * k)
         out, side = V(math.cos(a), math.sin(a), 0), V(-math.sin(a), math.cos(a), 0)
@@ -1033,7 +988,6 @@ def barad_dur(M, G):
                 faces.append((r * 4 + i, r * 4 + j, (r + 1) * 4 + j, (r + 1) * 4 + i))
         faces.append(tuple(range(len(verts) - 4, len(verts))))
         part(f'tower.buttress{k}', verts, faces, T, inside=lambda p, foot=foot: V(foot.x, foot.y, p.z))
-    # The crown: steps flaring out, then in, spikes round its rim.
     top = z + 47
     frustum('tower.neck', V(bx, by, top), 3.8, 5.2, 2.5, trim, n=8, phase=22.5)
     frustum('tower.crown0', V(bx, by, top + 2.5), 5.2, 4.8, 1.5, T, n=8, phase=22.5)
@@ -1044,13 +998,10 @@ def barad_dur(M, G):
         for r, zz, hh in ((4.9, top + 4, 2.6), (3.9, top + 5.6, 2.0)):
             p = V(bx + math.cos(a) * r, by + math.sin(a) * r, zz)
             point(f'tower.spike{k}.{r}', p, p + V(math.cos(a) * 0.6, math.sin(a) * 0.6, hh), 0.45, T, n=4, back=None)
-    # The horns, rising from the crown's sides and curving in over the Eye.
     for s in (-1, 1):
         pts = [V(bx + s * 2.2, by, top + 6), V(bx + s * 3.0, by, top + 10), V(bx + s * 3.1, by - 0.3, top + 14), V(bx + s * 2.4, by - 0.6, top + 17.5), V(bx + s * 1.2, by - 0.8, top + 19.5)]
         bent_tube(f'tower.horn{s}', pts, [1.1, 0.9, 0.7, 0.45, 0.25], T, n=5, end=pts[-1] + V(-s * 0.9, -0.2, 0.6))
-        # A smaller tine off each horn.
         point(f'tower.tine{s}', pts[1] + V(s * 0.3, 0, 0), pts[1] + V(s * 2.2, -0.2, 2.8), 0.35, T, n=4, back=None)
-    # The Eye: a lidless slit of fire between the horns.
     eye = V(bx, by - 0.9, top + 12)
     verts = [eye + V(0, 0, 2.6), eye + V(1.0, -0.15, 0), eye + V(0, 0, -2.6), eye + V(-1.0, -0.15, 0), eye + V(0, 0.4, 0), eye + V(0, -0.6, 0)]
     part('tower.eye', verts, [(0, 1, 5), (1, 2, 5), (2, 3, 5), (3, 0, 5), (1, 0, 4), (2, 1, 4), (3, 2, 4), (0, 3, 4)], M['eye'], inside=eye)
@@ -1072,9 +1023,6 @@ def ranges(M):
         mountain(f'range{k}', V(x, y, height(x, y) - 2), jitter.uniform(22, 32), jitter.uniform(18, 34), mats, 70 + k, snow=0.7, n=10)
         a2 = a + jitter.choice((-1, 1)) * jitter.uniform(0.12, 0.2)
         mountain(f'range{k}.b', V(math.cos(a2) * r * 1.05, math.sin(a2) * r * 1.05, height(x, y) - 2), jitter.uniform(16, 24), jitter.uniform(12, 22), mats, 170 + k, n=8)
-
-
-# Build -----------------------------------------------------------------------------------------
 
 
 def build():

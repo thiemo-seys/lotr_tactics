@@ -51,7 +51,7 @@ import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from kit import (  # noqa: E402
+from kit import (
     BOOTS,
     EYES,
     V,
@@ -73,19 +73,17 @@ from kit import (  # noqa: E402
     trim_material,
     tube,
 )
-from clips import fit, hanging, robed  # noqa: E402
-from rig import Rig, hold, joint  # noqa: E402
+from clips import fit, hanging, robed
+from rig import Rig, hold, joint
 
-# Alatar's own colours (sRGB). The sash is a pale sand, light against any sea-blue; the beard a warm
-# near-black, lifted so its facets show, with grey in it.
 SASH = 0xCDBE9A
 HAIR = 0x3B322C
 GREY = 0x9A938A
-SKIN = 0xC08C6C  # weathered by the roads of the East
-DRIFTWOOD = 0xA39684  # the staff: pale, sea-worn wood
-LIGHT = 0xCFEFF4  # the crystal: a pale sea-light, kindled by the client's fire, not a team colour
+SKIN = 0xC08C6C
+DRIFTWOOD = 0xA39684
+LIGHT = 0xCFEFF4
 
-M = {}  # materials by name, made once the scene is reset
+M = {}
 
 
 def make_materials():
@@ -99,31 +97,23 @@ def make_materials():
         boots=material('boots', BOOTS, roughness=0.9),
         wood=material('wood', DRIFTWOOD, roughness=0.85),
         light=material('light', LIGHT, roughness=0.4, emission=LIGHT, emission_strength=1.0),
-        trim=trim_material(),  # fittings, recoloured by star
+        trim=trim_material(),
     )
 
 
-# Robe: sea-blue to the ground, a sash of pale sand --------------------------------------------------
-
-# The skirt below the sash, in twelve pleats that are deepest at the hem: z, half-width, half-depth,
-# centre y and the depth of the pleats. It is in two pieces, as Saruman's is: the robe below the knees
-# on its own bone, which hangs plumb under him (../clips.py, robed()); and the skirt above on his
-# hips, reaching down inside it to a ring a little inside the robe (KNEES_INSIDE).
 SKIRT = [
-    (0.0, 0.262, 0.24, 0.012, 0.03),  # the hem, on the ground
+    (0.0, 0.262, 0.24, 0.012, 0.03),
     (0.40, 0.214, 0.19, 0.006, 0.018),
-    (0.80, 0.168, 0.142, 0.0, 0.0),  # under the sash
+    (0.80, 0.168, 0.142, 0.0, 0.0),
 ]
 KNEES_INSIDE = (0.31, 0.216, 0.192, 0.007, 0.018)
 ROBE_TOP, ROBE_FOOT = V(0, 0.006, 0.40), V(0, 0.012, 0.0)
 
-# The robe from the sash up, in octagons: z, half-width, half-depth and centre y. The sash is the
-# first band, on his hips; the chest is on his spine from a ring inside the sash (INSIDE_SASH) up.
 TORSO = [
-    (0.77, 0.176, 0.15, 0.0),  # sash, lower edge
-    (0.85, 0.184, 0.156, 0.0),  # sash, upper edge
-    (1.075, 0.212, 0.148, 0.01),  # shoulders
-    (1.18, 0.094, 0.09, 0.02),  # neck
+    (0.77, 0.176, 0.15, 0.0),
+    (0.85, 0.184, 0.156, 0.0),
+    (1.075, 0.212, 0.148, 0.01),
+    (1.18, 0.094, 0.09, 0.02),
 ]
 INSIDE_SASH = (0.79, 0.166, 0.14, 0.0)
 PELVIS, WAIST = V(0, 0.0, 0.68), V(0, 0.09, 0.80)
@@ -182,10 +172,8 @@ def robe():
     joint('waist', WAIST)
 
 
-# The sash is knotted at his left hip, in front of the hand held open there, its two ends hanging
-# down the robe, one longer than the other, and drawn through a ring of trim beside the knot.
-KNOT = 300  # degrees round from +X: front left
-SASH_ENDS = [(-6, 0.48, 5.0), (8, 0.56, 4.5)]  # degrees round from the knot, the end's height, half-width
+KNOT = 300
+SASH_ENDS = [(-6, 0.48, 5.0), (8, 0.56, 4.5)]
 
 
 def sash_ends():
@@ -214,10 +202,7 @@ def sash_ends():
             part(f'sash-end-{k}', verts, faces, M['sash'], outward=out)
 
 
-# Boots: only their toes show under the hem. His legs are hidden under the robe: only their joints
-# are marked, the hip, the knee a little forward of the line from it to the ankle, so it bends
-# forward, the ankle over the boot and the toe it rolls over.
-BOOT_AT = [(V(-0.088, -0.13, 0), -10), (V(0.092, -0.12, 0), 12)]  # heel and yaw
+BOOT_AT = [(V(-0.088, -0.13, 0), -10), (V(0.092, -0.12, 0), 12)]
 HIP_X, HIP_Z, KNEE_AHEAD = 0.09, 0.68, 0.025
 
 
@@ -225,7 +210,7 @@ def boots():
     for k, (at, yaw) in enumerate(BOOT_AT):
         s = 'r' if at.x < 0 else 'l'
         turn = Matrix.Rotation(math.radians(yaw), 3, 'Z')
-        toe = [V(0.024, -0.14, 0.016), V(-0.024, -0.14, 0.016)]  # a long toe, a little pointed
+        toe = [V(0.024, -0.14, 0.016), V(-0.024, -0.14, 0.016)]
         sides = [V(0.054, -0.06, 0), V(-0.054, -0.06, 0)]
         instep, back = V(0, -0.07, 0.066), V(0, 0.03, 0.04)
         verts = [at + turn @ p for p in toe + sides + [instep, back]]
@@ -240,12 +225,8 @@ def boots():
         joint(f'toe_{s}', at + turn @ V(0, -0.13, 0.015))
 
 
-# Head ----------------------------------------------------------------------------------------------
+NECK, CROWN_TOP = V(0, 0.02, 1.17), V(0, 0.0, 1.47)
 
-NECK, CROWN_TOP = V(0, 0.02, 1.17), V(0, 0.0, 1.47)  # where the head turns, and the top of it under the cap
-
-# The face: a shallow pyramid of planes round the root of the nose, from under the cap's band round
-# the cheekbones to behind the moustache.
 FACE_RIM = [
     V(-0.08, -0.1, 1.45), V(0.08, -0.1, 1.45), V(0.12, -0.082, 1.31),
     V(0.068, -0.126, 1.235), V(0, -0.138, 1.225), V(-0.068, -0.126, 1.235), V(-0.12, -0.082, 1.31),
@@ -258,20 +239,17 @@ def features():
     plate = [(rim[i], rim[(i + 1) % 7], root) for i in range(7)]
     part('face', rim + [root], [(i, (i + 1) % 7, 7) for i in range(7)], M['skin'], outward=V(0, -1, 0))
 
-    # Dark eyes under the brows, laid just proud of the plate.
     for s in (-1, 1):
         corners = [(s * 0.026, 1.352), (s * 0.088, 1.358), (s * 0.06, 1.333)]
         verts = [V(x, on_surface(plate, x, z) - 0.006, z) for x, z in corners]
         part(f'eye-{s}', verts, [(0, 1, 2)], M['eyes'], outward=V(0, -1, 0))
 
-    # A strong, hooked nose.
     top, bridge, tip = V(0, -0.154, 1.38), V(0, -0.198, 1.33), V(0, -0.226, 1.27)
     left, right, under = V(-0.042, -0.152, 1.272), V(0.042, -0.152, 1.272), V(0, -0.17, 1.256)
     verts = [top, bridge, tip, left, right, under]
     faces = [(0, 3, 1), (0, 1, 4), (1, 3, 2), (1, 2, 4), (3, 5, 2), (5, 4, 2)]
     part('nose', verts, faces, M['skin'], inside=V(0, -0.12, 1.3))
 
-    # Dark brows, each a wedge from the root of the nose out and up to the temple.
     for s in (-1, 1):
         inner = [V(s * 0.012, -0.15, 1.386), V(s * 0.012, -0.18, 1.374), V(s * 0.012, -0.153, 1.362)]
         mid = [V(s * 0.072, -0.12, 1.398), V(s * 0.074, -0.152, 1.39), V(s * 0.072, -0.126, 1.377)]
@@ -282,11 +260,9 @@ def features():
 
 
 def hair():
-    # Dark hair at the sides and back, from under the cap to his collar: a C open at the face, from his
-    # left temple round the back to his right, its ends in locks.
     angles = [-38, 5, 48, 90, 132, 175, 218]
     levels = [(1.42, 0.128, 0.13, 0.012), (1.30, 0.15, 0.152, 0.012), (1.17, 0.152, 0.146, 0.03)]
-    locks = [0.0, -0.03, 0.0, -0.04, 0.0, -0.03, 0.0]  # how far each point of the ends hangs lower
+    locks = [0.0, -0.03, 0.0, -0.04, 0.0, -0.03, 0.0]
     rings = []
     for k, (z, rx, ry, cy) in enumerate(levels):
         drop = locks if k == len(levels) - 1 else [0.0] * len(angles)
@@ -297,7 +273,6 @@ def hair():
 
 
 def moustache():
-    # Two sweeps from under the nose down into the beard, grey.
     for s in (-1, 1):
         root = [V(s * 0.01, -0.166, 1.252), V(s * 0.01, -0.194, 1.238), V(s * 0.01, -0.163, 1.228)]
         mid = [V(s * 0.058, -0.172, 1.234), V(s * 0.058, -0.204, 1.216), V(s * 0.058, -0.17, 1.204)]
@@ -307,11 +282,6 @@ def moustache():
         part(f'moustache-{s}', verts, faces, M['grey'], inside=sum(verts, Vector()) / len(verts))
 
 
-# The beard: dark, from the cheeks to two points over his sash, a W in section, as the other wizards'.
-# Each level runs from his right side across the front to his left: the right-side back, the lock's
-# ridge, the valley, then the centre ridge. Its last level is drawn up at the middle, so it ends in two
-# points. The head carries it down to its second level (BEARD_SPLIT); the rest is on `beard`, which
-# hangs from his chin (../clips.py, hanging()), from a band tucked under the top.
 BEARD = [
     [(-0.122, -0.07, 1.31), (-0.116, -0.105, 1.262), (-0.066, -0.138, 1.232), (0.0, -0.146, 1.222)],
     [(-0.132, -0.08, 1.20), (-0.126, -0.144, 1.17), (-0.066, -0.172, 1.16), (0.0, -0.182, 1.154)],
@@ -320,9 +290,7 @@ BEARD = [
     [(-0.05, -0.15, 0.82), (-0.06, -0.19, 0.80), (-0.03, -0.196, 0.83), (0.0, -0.2, 0.87)],
 ]
 BEARD_SPLIT, TUCK, TUCK_BACK = 1, 0.4, 0.01
-BEARD_ROOT, BEARD_TIP = V(0, -0.1, 1.2), V(0, -0.19, 0.81)  # the chin it hangs from, and its end
-# Grey streaks run down it from the corners of his mouth: x and z of the middle of each one's top, its
-# width there, and x and z of its point.
+BEARD_ROOT, BEARD_TIP = V(0, -0.1, 1.2), V(0, -0.19, 0.81)
 STREAKS = [((-0.07, 1.18), 0.034, (-0.06, 0.96)), ((0.07, 1.18), 0.034, (0.06, 0.96))]
 STREAK_ROWS = 3
 
@@ -357,19 +325,15 @@ def beard():
     joint('beard_tip', BEARD_TIP)
 
 
-# The cap: tall and soft, of the robe's sea-blue, on a band of pale sand; it rises from his brow,
-# narrowing, and its point falls forward over his brow, so it reads from the game's cameras above and
-# behind as well as from the front. Each level: z at the front and at the back, half-width,
-# half-depth, centre y. The first band is the band.
 CAP = [
     (1.425, 1.37, 0.146, 0.152, 0.012),
-    (1.465, 1.415, 0.15, 0.156, 0.012),  # the band's top
+    (1.465, 1.415, 0.15, 0.156, 0.012),
     (1.575, 1.545, 0.124, 0.128, 0.0),
     (1.67, 1.66, 0.082, 0.084, -0.04),
     (1.72, 1.725, 0.05, 0.05, -0.105),
 ]
-CAP_TIP = V(0, -0.215, 1.665)  # the point, fallen forward
-CLASP_AT = V(0, -0.165, 1.445)  # the clasp on the band, over his brow
+CAP_TIP = V(0, -0.215, 1.665)
+CLASP_AT = V(0, -0.165, 1.445)
 
 
 def cap():
@@ -387,7 +351,6 @@ def cap():
     face_mats += [0] * 8
     axis = [V(0, cy, (front + back) / 2) for front, back, _, _, cy in CAP] + [CAP_TIP + V(0, 0.02, 0.0)]
     part('cap', verts, faces, [M['team'], M['sash']], face_mats, inside=nearest_on_polyline(axis))
-    # A clasp of trim on the band over his brow, a low lozenge facing out.
     out = V(0, -1, 0.15).normalized()
     cone('cap-clasp', CLASP_AT - 0.004 * out, CLASP_AT + 0.014 * out, 0.024, M['trim'], n=4, back=None)
 
@@ -402,11 +365,9 @@ def head():
     joint('crown', CROWN_TOP)
 
 
-# Arms: wide sea-blue sleeves to a bell at the wrist -------------------------------------------------
-
 R_SHOULDER, R_ELBOW, R_WRIST = V(-0.205, 0.005, 1.065), V(-0.325, 0.04, 0.885), V(-0.385, -0.085, 0.985)
 L_SHOULDER, L_ELBOW, L_WRIST = V(0.205, 0.005, 1.065), V(0.32, 0.05, 0.875), V(0.27, -0.13, 0.84)
-SLEEVE_DROOP = 0.07  # how far the bell of the sleeve hangs below the wrist
+SLEEVE_DROOP = 0.07
 
 
 def sleeve(side, shoulder, elbow, wrist, hand):
@@ -459,27 +420,24 @@ def fist(side, at, ahead, grip, thumb=False):
         box(f'thumb-{side}', centre, [ahead, up, across], (0.044, 0.022, 0.019), M['skin'], 0.7)
 
 
-# Staff, in his right hand: straight pale driftwood, cleft at its head into two horns holding a crystal
-
-STAFF_GRIP = V(-0.40, -0.125, 1.005)  # in his fist
-STAFF_UP = V(-0.035, -0.012, 1.0).normalized()  # upright, leaning out from him a little
-FERRULE = 0.075  # how far the shod foot runs up the staff
-STAFF = [  # distance along the staff from his fist (None for the foot, on the ground, and 'ferrule'
-    # for the top of the ferrule above it) and radius
+STAFF_GRIP = V(-0.40, -0.125, 1.005)
+STAFF_UP = V(-0.035, -0.012, 1.0).normalized()
+FERRULE = 0.075
+STAFF = [
     (None, 0.024),
     ('ferrule', 0.025),
     (0.0, 0.026),
     (0.56, 0.028),
-    (0.6, 0.036),  # the band binding the cleft
+    (0.6, 0.036),
     (0.64, 0.036),
-    (0.68, 0.04),  # where it parts into the horns
+    (0.68, 0.04),
 ]
-STAFF_BANDS = [1, 0, 0, 0, 1, 0]  # the ferrule, the wood, the band, the wood of the head
-HORNS = [  # each horn, from the cleft: offsets out (across the front, from his body) and up the staff
+STAFF_BANDS = [1, 0, 0, 0, 1, 0]
+HORNS = [
     [(0.0, 0.0), (0.05, 0.06), (0.058, 0.14), (0.03, 0.2)],
     [(0.0, 0.0), (-0.05, 0.06), (-0.058, 0.14), (-0.03, 0.2)],
 ]
-CRYSTAL_AT, CRYSTAL_R, CRYSTAL_H = 0.81, 0.038, 0.07  # its middle along the staff from the fist, radius, half-height
+CRYSTAL_AT, CRYSTAL_R, CRYSTAL_H = 0.81, 0.038, 0.07
 
 
 def staff_parts():
@@ -494,20 +452,18 @@ def staff_parts():
         points.append(STAFF_GRIP + t * STAFF_UP)
         radii.append(r)
     rings = [segment(p, p + STAFF_UP, [(0, r)], 5, 0)[0] for p, r in zip(points, radii)]
-    rings[0] = [V(p.x, p.y, 0.0) for p in rings[0]]  # the foot flat on the ground
+    rings[0] = [V(p.x, p.y, 0.0) for p in rings[0]]
     verts, faces, bands = loft(rings)
     face_mats = [STAFF_BANDS[b] for b in bands]
     part('staff', verts, faces, [M['wood'], M['trim']], face_mats, inside=nearest_on_polyline(points))
     part('staff-top', rings[-1], [tuple(range(5))], M['wood'], outward=STAFF_UP)
 
-    # The horns, rising either side of the crystal and curling in over it, across the front.
     cleft = points[-1]
     for k, horn in enumerate(HORNS):
         path = [cleft + x * across + h * STAFF_UP for x, h in horn]
         radii = [0.026, 0.022, 0.016, 0.008]
         bent_tube(f'horn-{k}', path, radii, M['wood'], n=4, end=path[-1] + 0.02 * (path[-1] - path[-2]).normalized())
 
-    # The crystal: a long, pale octahedron of sea-light between the horns.
     c, r, h = STAFF_GRIP + CRYSTAL_AT * STAFF_UP, CRYSTAL_R, CRYSTAL_H
     verts = [c + V(r * math.cos(a), r * math.sin(a), 0) for a in (0.4 + k * math.pi / 2 for k in range(4))]
     verts += [c + h * STAFF_UP, c - 0.8 * h * STAFF_UP]
@@ -521,16 +477,9 @@ def staff():
         top = staff_parts()
         fist('right', STAFF_GRIP, (STAFF_GRIP - R_ELBOW).normalized(), STAFF_UP, thumb=True)
     sleeve('right', R_SHOULDER, R_ELBOW, R_WRIST, STAFF_GRIP)
-    # Held by the grip, up the staff to the top of its crystal, facing the front.
     hold('r', STAFF_GRIP, top, top + V(0, -0.1, 0))
 
 
-# His clips (../clips.py): the Istari's run, as Gandalf's (gandalf.py), his staff planted beside him
-# (fit(pole='r')) and carried upright as he runs, his left hand held open before him; the staff
-# pointed at the foe for each shot; for his cast (Blue fire) the staff raised high as he gazes into
-# his open hand held up before his face, kindling the fire, then swept over and down at the foe;
-# dazed, he leans on it; falling, he sinks to his knees into his robe as it falls ahead of him. His
-# beard hangs from his chin (hanging()) and the robe below his knees hangs plumb under him (robed()).
 CLIPS = robed(hanging(fit({
     'move': ('run', {'heavy': 0.2, 'stride': 0.4, 'lift': 0.2, 'lean': 8.0, 'off': 'steady'}),
     'attack': ('point', {}),

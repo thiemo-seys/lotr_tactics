@@ -52,9 +52,9 @@ def command_idle(rig, hand='r', seconds=3.0):
 
     def pose(f):
         u = f / n
-        rise = bob(f, n, 1, 0.5)  # 0 at the seam, 1 halfway: drawing himself up
-        lift = math.sin(math.pi * min(max((u - 0.38) / 0.24, 0.0), 1.0)) ** 2  # the staff up and down
-        thump = math.exp(-((u - 0.62) / 0.05) ** 2)  # the knock and nod as it comes down
+        rise = bob(f, n, 1, 0.5)
+        lift = math.sin(math.pi * min(max((u - 0.38) / 0.24, 0.0), 1.0)) ** 2
+        thump = math.exp(-((u - 0.62) / 0.05) ** 2)
         ch = b.planted()
         ch['hips_at'] = V(b.side * 0.06 * leg * (1 - rise), -0.02 * leg * (1 - rise),
                           -0.07 * leg + 0.07 * leg * rise - 0.05 * leg * thump)
@@ -85,10 +85,8 @@ def command_victory(rig, hand='r', seconds=2.8):
           **staff(b, p, 0.3, -0.12, 1.3, -4, 0, 4), **off_hand(b, 0.7, -0.15, 0.25, -30, (0.6, 0.4, -0.7)))
     k.key(25, hips_at=V(0, 0, 0.025 * leg), spine=V(-12, 0, b.yaw(4)), head=V(-22, 0, 0),
           **staff(b, p, 0.3, -0.12, 1.32, -3, 0, 4), **off_hand(b, 0.72, -0.12, 0.3, -30))
-    # Brought down and planted with a crack, the body leaning onto it.
     k.key(32, 'in', hips_at=V(b.side * 0.05 * leg, 0, -0.08 * leg), hips=V(0, b.side * -3, 0),
           spine=V(10, b.side * -4, b.yaw(-8)), head=V(-2, 0, 0), **p.planted(), **hip)
-    # The laugh: head back, shoulders shaking, fading.
     shake = list(range(37, 68, 3))
     for i, f in enumerate(shake):
         s = 1 if i % 2 else -1
@@ -103,5 +101,4 @@ def command_victory(rig, hand='r', seconds=2.8):
 B = wizard(command_idle, command_victory, rest=('idle',))
 
 
-# Its idle and victory, as its Rig takes them (rig.py, Rig.build()).
 CLIPS = {'idle': B['idle'], 'victory': B['victory']}

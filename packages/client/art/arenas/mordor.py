@@ -35,7 +35,7 @@ from mathutils.bvhtree import BVHTree
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..')]
-from arena import (  # noqa: E402
+from arena import (
     FLOOR_TOP,
     Layout,
     box_distance,
@@ -46,23 +46,17 @@ from arena import (  # noqa: E402
     smooth,
     zone,
 )
-from arena import finish_arena  # noqa: E402
-from kit import V, frame, icosphere, material, part, reset, wind  # noqa: E402
+from arena import finish_arena
+from kit import V, frame, icosphere, material, part, reset, wind
 
 NAME = 'mordor'
-CEILING = 250000  # placeholder, as ARENA_BUDGET is
+CEILING = 250000
 FLOOR = (12.0, 12.0)
 LAVA_Z = -0.75
-# The pavement inside the kerb, the kerb's width, and where the ground's rings start: the floor's
-# mortar bed fills the box inside.
 PAVE = (8.9, 9.9)
 KERB = 0.8
 INNER = (PAVE[0] + KERB + 0.06, PAVE[1] + KERB + 0.06)
-# The way the wind blows the ash: from Mount Doom, off to the far left.
 WIND = Vector((0.8, -0.6)).normalized()
-
-
-# Accumulating geometry -------------------------------------------------------------------------
 
 
 class Acc:
@@ -137,9 +131,6 @@ def rotation(x=0.0, y=0.0, z=0.0):
     return Matrix.Rotation(math.radians(z), 3, 'Z') @ Matrix.Rotation(math.radians(y), 3, 'Y') @ Matrix.Rotation(math.radians(x), 3, 'X')
 
 
-# Noise and the shape of the ground -------------------------------------------------------------
-
-
 def _hash(i, j, seed):
     h = (i * 374761393 + j * 668265263 + seed * 2246822519) & 0xFFFFFFFF
     h = ((h ^ (h >> 13)) * 1274126177) & 0xFFFFFFFF
@@ -197,7 +188,6 @@ def heat(x, y):
 def base_height(x, y):
     d = box_distance(x, y, FLOOR)
     rough = 0.6 * math.sin(x * 0.41 + 0.3) * math.sin(y * 0.37 + 0.9) + 0.35 * math.sin(x * 0.9 + y * 0.7)
-    # Fine relief near the floor, fading far out where the fog has it.
     fine = (fbm(x * 0.55, y * 0.55, 3) - 0.5) * 0.34 + (vnoise(x * 1.6, y * 1.6, 5) - 0.5) * 0.1
     fine *= smooth(box_distance(x, y, INNER) / 2.5) * (1 - 0.5 * smooth((d - 25) / 20))
     return FLOOR_TOP - 0.1 + smooth(d / 5) * (0.3 + max(rough, -0.35)) + smooth((d - 14) / 25) * 3.5 + fine
@@ -207,9 +197,6 @@ def height(x, y):
     """The ground: base_height, sunk into the rivers of fire (their stepped banks are built on it)."""
     base = base_height(x, y)
     return base - channel(x, y) * (base - LAVA_Z + 1.0)
-
-
-# Materials -------------------------------------------------------------------------------------
 
 
 def materials():
@@ -256,9 +243,6 @@ def materials():
     }
 
 
-# Polygons in the plane -------------------------------------------------------------------------
-
-
 def area2(poly):
     return sum(p.x * q.y - q.x * p.y for p, q in zip(poly, poly[1:] + poly[:1])) / 2
 
@@ -293,9 +277,6 @@ def offset(poly, d):
         m = m.normalized() if m.length > 1e-6 else n1
         out.append(p1 + m * (d / max(0.4, m.dot(n1))))
     return out
-
-
-# The floor -------------------------------------------------------------------------------------
 
 
 def under_board(x, y):
@@ -354,7 +335,6 @@ def slab_piece(acc, M, poly, origin, turn, mat, rng, relief, inner, notches, spa
     acc.add_faces(base, sides, mat, inside=origin + turn @ V(0, 0, -thick / 2))
     up = turn @ V(0, 0, 1)
     bevel = triangulate_quads(bands(rings[1:3]))
-    # Pale where the edge is worn: stretches along it, by its own noise, and every chip.
     seed = rng.randrange(1000)
     at, worn = 0.0, []
     for i in range(n):
@@ -384,7 +364,6 @@ def slab_pieces(rng, ax, ay, wear):
             poly.append(c)
     roll = rng.random()
     if roll < 0.02 + 0.16 * wear and max(ax, ay) > 0.45:
-        # Split in two along a jagged line across its length.
         long_x = ax >= ay
         a, b = (ax, ay) if long_x else (ay, ax)
         x0, x1, x2 = (rng.uniform(-0.3, 0.3) * a for _ in range(3))
@@ -398,7 +377,6 @@ def slab_pieces(rng, ax, ay, wear):
             pieces.append((offset(ccw(half), 0.02), rng.uniform(-0.03, 0.0) * wear, (rng.uniform(-2, 2) * wear, rng.uniform(-2, 2) * wear)))
         return pieces
     if roll < 0.06 + 0.3 * wear:
-        # A corner cracked off.
         k = rng.randrange(4)
         c = rect[k]
         prev, nxt = rect[k - 1], rect[(k + 1) % 4]
@@ -450,7 +428,6 @@ def floor(acc, M):
     rng = random.Random(5)
     for i, c in enumerate(hex_centres()):
         hex_frame(f'mortar.{i}', c, 0.9, 1.0, FLOOR_TOP - 0.08, FLOOR_TOP + 0.02, M['mortar'])
-    # The mortar bed, under the slabs and in the joints between them.
     hx, hy = INNER
     nx, ny = round(2 * hx / 0.42), round(2 * hy / 0.42)
     verts = [V(-hx + 2 * hx * i / nx, -hy + 2 * hy * j / ny, FLOOR_TOP - 0.1) for i in range(nx + 1) for j in range(ny + 1)]
@@ -459,14 +436,13 @@ def floor(acc, M):
         for j in range(ny):
             x, y = -hx + 2 * hx * (i + 0.5) / nx, -hy + 2 * hy * (j + 0.5) / ny
             if any(in_hex(V(x, y, 0), c, 0.7) for c in hex_centres()):
-                continue  # deep under a hex, never seen
+                continue
             a = i * (ny + 1) + j
             faces.append((a, a + ny + 1, a + ny + 2, a + 1))
     acc.add(verts, faces, M['mortar'], outward=V(0, 0, 1))
 
     px, py = PAVE
     ys = ashlar_courses(rng, -py, py)
-    # Great flags, each across two courses, where the floor shows.
     flags = []
     tries = 0
     while len(flags) < 9 and tries < 600:
@@ -497,7 +473,7 @@ def floor(acc, M):
         prev = here
     stones += [(fx0, fx1, ys[fk], ys[fk + 2]) for fx0, fx1, fk in flags]
 
-    g = 0.035  # half a joint
+    g = 0.035
     for x0, x1, y0, y1 in stones:
         cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
         ax, ay = (x1 - x0) / 2 - g, (y1 - y0) / 2 - g
@@ -507,7 +483,6 @@ def floor(acc, M):
             rect = [Vector((-ax, -ay)), Vector((ax, -ay)), Vector((ax, ay)), Vector((-ax, ay))]
             slab_piece(acc, M, rect, V(cx, cy, FLOOR_TOP + sink), rotation(), mat, rng, 0.0, (), 0, wear=0.0)
             continue
-        # Worn more the further from the board: level and plain round the hexes.
         wear = smooth((board_distance(cx, cy) - 0.4) / 3.5)
         sink -= rng.uniform(0, 0.025) * wear
         tilt = (rng.uniform(-0.7, 0.7) * wear, rng.uniform(-0.7, 0.7) * wear)
@@ -516,7 +491,6 @@ def floor(acc, M):
             c = centroid(poly)
             local = [p - c for p in poly]
             if len(pieces) == 1:
-                # Cut by hand: no corner quite square.
                 local = [p + Vector((rng.uniform(-0.012, 0.012), rng.uniform(-0.012, 0.012))) for p in local]
             turn = rotation(tilt[0] + extra_tilt[0], tilt[1] + extra_tilt[1], 0)
             origin = V(cx + c.x, cy + c.y, FLOOR_TOP + sink + extra_sink)
@@ -584,9 +558,6 @@ def rubble(acc, M, surface, layout):
         placed += 1
 
 
-# The ground: rings round the floor, fine near it and coarser out ------------------------------
-
-
 def rr_point(hx, hy, e, s):
     """The point `s` along the rounded rectangle `e` outside the box (hx, hy), from the start of its
     right side, and the outward direction there."""
@@ -642,7 +613,6 @@ def ground(acc, M):
         length = 4 * (hx + hy) + 2 * math.pi * e
         st = ring_step(e)
         if k == 0:
-            # Through the box's corners, so the ground meets the mortar bed without a gap.
             ss, at = [], 0.0
             for side in (2 * hy, 2 * hx, 2 * hy, 2 * hx):
                 m = max(1, round(side / st))
@@ -677,7 +647,7 @@ def ground(acc, M):
     for f in faces:
         p = [verts[i] for i in f]
         if max(q.z for q in p) < LAVA_Z - 0.2:
-            continue  # under the lava, never seen
+            continue
         nrm = (p[1] - p[0]).cross(p[2] - p[0])
         slope = 1 - abs(nrm.normalized().z) if nrm.length > 0 else 0
         m = pick_ground(M, (p[0] + p[1] + p[2]) / 3, slope)
@@ -704,9 +674,6 @@ class Surface:
         return hit[0].z if hit[0] is not None else height(x, y)
 
 
-# Rivers of fire --------------------------------------------------------------------------------
-
-
 def spacing(a, b, near, fine, coarse):
     """Grid lines from a to b: `fine` apart within `near` of 0, `coarse` beyond."""
     lines, t = [a], a
@@ -728,7 +695,7 @@ def lava_sheet(acc, M, xs, ys, seed, along_x):
             for tri in ((a, b, c), (a, c, d)) if (i + j) % 2 else ((a, b, d), (b, c, d)):
                 m = sum((verts[k] for k in tri), Vector()) / 3
                 if height(m.x, m.y) > LAVA_Z + 0.5:
-                    continue  # under the banks
+                    continue
                 u, v = (m.x, m.y) if along_x else (m.y, m.x)
                 faces.append(tri)
                 fm.append(1 if vnoise(u * 0.25, v * 1.5, seed) > 0.62 else 0)
@@ -835,7 +802,6 @@ def basalt(acc, M, x, y, along, length, width, top, rng, n=6, hot=True, tilt=6.0
     o = V(x, y, top)
     turn = rotation(rng.uniform(-tilt, tilt), rng.uniform(-tilt, tilt), 0)
     if dip is not None:
-        # Its top dips towards the fire, as a ledge of the bank would.
         turn = Matrix.Rotation(-dip.length, 3, V(-dip.y, dip.x, 0).normalized()) @ turn
     low = LAVA_Z + rng.uniform(0.03, 0.07)
 
@@ -875,7 +841,6 @@ def ledge_piece(acc, M, pts, top, rng, hot=True, dip=None, tilt=3.0):
     def ring(poly, scale, z, jit=0.0):
         return [o + turn @ V(p.x * scale + rng.uniform(-jit, jit), p.y * scale + rng.uniform(-jit, jit), z - top) for p in poly]
 
-    # Battered: wider at its foot than its top, as cooled lava slumps.
     rings = [ring(local, 1.16, LAVA_Z - 0.25), ring(local, 1.12, low, 0.02), ring(local, 1.05, mid, 0.05), ring(local, 1.0, top - 0.06, 0.015), ring(bevel, 1.0, top + rng.uniform(-0.01, 0.015), 0.02)]
     verts = [p for r in rings for p in r]
     verts.append(o + turn @ V(rng.uniform(-0.05, 0.05), rng.uniform(-0.05, 0.05), rng.uniform(-0.01, 0.025)))
@@ -899,7 +864,6 @@ def ledge(acc, M, stations, inner, outer, top, rng, hot, near):
         wide = (vnoise(i * 0.6, 0.5, seed) - 0.5) * 0.5
         ins.append(p + out * (inner + rng.uniform(-0.1, 0.1)))
         outs.append(p + out * (outer + wide + rng.uniform(-0.08, 0.08)))
-    # Where it cracks across, every 1 to 3 stations, each crack slanting its own way.
     cuts = [0]
     while cuts[-1] < k:
         cuts.append(min(k, cuts[-1] + rng.randint(1, 3 if near else 2)))
@@ -911,7 +875,6 @@ def ledge(acc, M, stations, inner, outer, top, rng, hot, near):
     pieces = 0
     for a, b in zip(cuts, cuts[1:]):
         if near and b - a == 1 and 0 < a and rng.random() < 0.12:
-            # A piece fallen into the fire, leaving a gap.
             p, out, flow = stations[a]
             q = p - out * rng.uniform(0.3, 0.6) + flow * rng.uniform(-0.1, 0.1)
             basalt(acc, M, q.x, q.y, math.atan2(flow.y, flow.x), rng.uniform(0.4, 0.6), rng.uniform(0.35, 0.5), LAVA_Z + rng.uniform(0.05, 0.12), rng, n=5, tilt=18.0)
@@ -963,7 +926,6 @@ def banks(acc, M, axis, t0, t1, rng, seed):
                 width = rng.uniform(0.55, 1.0) * (1 if near else 1.6)
                 blocks += ledge(acc, M, stations, -rng.uniform(0.05, 0.3), width, top, rng, True, near)
                 if rng.random() < (0.35 if near else 0.25):
-                    # A higher ledge behind, along part of it.
                     a = rng.randrange(0, max(1, k - 1))
                     sub = stations[a:]
                     if len(sub) >= 2:
@@ -973,7 +935,6 @@ def banks(acc, M, axis, t0, t1, rng, seed):
                             top2 = height(q.x, q.y) + rng.uniform(0.03, 0.12)
                             blocks += ledge(acc, M, sub, start, start + rng.uniform(0.4, 0.75), top2, rng, False, near)
             if near and stations and rng.random() < 0.2:
-                # In the gap after it, a cluster of columns, their tops stepping up from the fire.
                 c, f = axis(t + length + gap / 2)
                 out = Vector((-f.y, f.x)) * side
                 w = waterline(c, out)
@@ -986,7 +947,6 @@ def banks(acc, M, axis, t0, t1, rng, seed):
                         basalt(acc, M, q.x, q.y, rng.uniform(0, math.pi), r * 2, r * 2 * rng.uniform(0.85, 1.0), max(LAVA_Z + 0.12, g + 0.06) + rng.uniform(0.05, 0.3), rng, n=6, tilt=3.0)
                         blocks += 1
             if near and rng.random() < 0.2:
-                # Calved off into the fire.
                 c, f = axis(t + rng.uniform(0, length))
                 out = Vector((-f.y, f.x)) * side
                 w = waterline(c, out)
@@ -1022,9 +982,6 @@ def rivers(acc, M):
     return rafts, blocks
 
 
-# Fissures --------------------------------------------------------------------------------------
-
-
 def fissures(acc, M, surface):
     """Fissures that run in from the rivers of fire towards the board and die out before it, and a
     few out in the ash: each widest and brightest where the ground is hot (heat()), narrowing and
@@ -1034,7 +991,6 @@ def fissures(acc, M, surface):
     def walk(p, a, steps, step, bias):
         pts = [p]
         for _ in range(steps):
-            # Wander, but keep heading roughly the way it set out.
             a += rng.uniform(-0.4, 0.4) + (bias - a) * 0.25
             q = pts[-1] + Vector((math.cos(a), math.sin(a))) * step * rng.uniform(0.8, 1.2)
             if board_distance(q.x, q.y) < 0.9 or channel(q.x, q.y) > 0.08 or abs(q.x) > 16 or abs(q.y) > 16:
@@ -1043,7 +999,6 @@ def fissures(acc, M, surface):
         return pts
 
     starts = []
-    # From the far river's near bank, and the right river's, heading in.
     for x in (-13.0, -8.5, -3.5, 1.5, 6.0, 10.5):
         x += rng.uniform(-1.2, 1.2)
         centre, flow = far_axis(x)
@@ -1054,7 +1009,6 @@ def fissures(acc, M, surface):
         centre, flow = right_axis(y)
         out = Vector((-flow.y, flow.x))
         starts.append((centre + out * (2.0 + rng.uniform(0, 0.4)), 1.0))
-    # Out in the ash on the left and near side, cooler.
     for p in ((-14.5, -3.0), (-13.5, 7.0), (-9.0, -14.0), (13.0, -14.5)):
         starts.append((Vector(p) + Vector((rng.uniform(-1, 1), rng.uniform(-1, 1))), 0.6))
     made = 0
@@ -1068,7 +1022,6 @@ def fissures(acc, M, surface):
             continue
         lines = [(main, strength)]
         if rng.random() < 0.6:
-            # One branch, off the hotter half.
             k = rng.randrange(1, max(2, len(main) // 2))
             d = main[k + 1] - main[k - 1]
             ang = math.atan2(d.y, d.x) + rng.choice((-1, 1)) * rng.uniform(0.5, 0.9)
@@ -1086,9 +1039,7 @@ def fissure(acc, M, surface, pts, strength, rng):
     following the heat along it, tapering at both ends."""
     across = (-2.2, -1.1, -0.35, 0.0, 0.35, 1.1, 2.2)
     lift = (0.004, 0.018, 0.006, 0.002, 0.006, 0.018, 0.004)
-    # Per band: lip, wall, core, core, wall, lip.
     strip = (0, 1, 2, 2, 1, 0)
-    # Per glow level: (lip, wall, core) materials.
     levels = (
         (M['cinder'], M['char'], M['char']),
         (M['cinder'], M['char'], M['crackwall']),
@@ -1125,9 +1076,6 @@ def fissure(acc, M, surface, pts, strength, rng):
     acc.add(verts, faces, palette, face_mats=fm, outward=V(0, 0, 1))
 
 
-# Small shapes ----------------------------------------------------------------------------------
-
-
 def lump(acc, mat, centre, radii, rng, rough=0.2, sub=0, turn=None):
     unit, faces = icosphere(sub)
     rx, ry, rz = radii
@@ -1148,7 +1096,6 @@ def angular(acc, mat, centre, radii, rng, points=14, turn=None):
     centre = Vector(centre)
     bm = bmesh.new()
     for i in range(points):
-        # Spread evenly over the ball (a spiral), then pushed about.
         z = 1 - 2 * (i + 0.5) / points
         r = math.sqrt(max(0.0, 1 - z * z))
         a = i * 2.39996 + rng.uniform(-0.5, 0.5)
@@ -1225,9 +1172,6 @@ def chain(acc, mat, pts, rng):
             k += 1
 
 
-# Spurs of rock ---------------------------------------------------------------------------------
-
-
 def shard(acc, M, base, axis, r, rng, n=6, strata=3, detail=True, pointed=True):
     """A shard of black rock from `base` along `axis`: stacked strata, each stepping in at a ledge
     dusted with ash, their faces fractured, its top a spike or a broken plane."""
@@ -1237,7 +1181,6 @@ def shard(acc, M, base, axis, r, rng, n=6, strata=3, detail=True, pointed=True):
     angles = [math.tau * (i + rng.uniform(-0.3, 0.3)) / n for i in range(n)]
     radii = [rng.uniform(0.6, 1.25) for _ in range(n)]
     off = [0.0, 0.0]
-    # The strata dip: every cut leans the same way.
     dip = (rng.uniform(-0.07, 0.07), rng.uniform(-0.07, 0.07))
 
     def ring(t, s, jit):
@@ -1331,7 +1274,7 @@ def drift(acc, M, surface, x, y, toward, length, width, hz, rng):
             a = math.tau * (i + (k % 2) * 0.5) / seg
             rr = ragged[i] if k % 2 == 0 else (ragged[i] + ragged[(i + 1) % seg]) / 2
             px, py = math.cos(a) * length * t * rr, math.sin(a) * width * t * rr
-            px += length * 0.35 * (1 - t)  # the crest leans towards the obstacle
+            px += length * 0.35 * (1 - t)
             wx, wy = x + px * ca - py * sa, y + px * sa + py * ca
             rise = hz * (1 - t * t) ** 0.9 * (1 + 0.35 * math.cos(a)) * rng.uniform(0.88, 1.08)
             verts.append(V(wx, wy, surface.z(wx, wy) + (rise if k < rings else -0.05)))
@@ -1385,7 +1328,6 @@ def spur(acc, M, surface, x, y, h, r, rng, near):
             s = r * rng.uniform(0.25, 0.45)
             angular(acc, rng.choice(M['rock']), (px, py, surface.z(px, py) + s * 0.25), (s * 1.3, s, s * 0.8), rng, points=18)
         scree(acc, M, surface, x, y, r * 2.2, rng.randint(10, 20), 0.12, rng)
-        # Ash piled on the windward side.
         side = -WIND
         dx, dy = x + side.x * r * 1.1, y + side.y * r * 1.1
         drift(acc, M, surface, dx, dy, WIND, r * rng.uniform(0.5, 0.8), r * rng.uniform(1.4, 1.9), rng.uniform(0.18, 0.32), rng)
@@ -1405,7 +1347,6 @@ def spurs(acc, M, surface, layout):
         layout.take(x, y, 2.0)
         spur(acc, M, surface, x, y, rng.uniform(2.5, 4.5) + d * 0.18, rng.uniform(0.7, 1.3), rng, d < 22)
         placed += 1
-    # Low shards in the band, no higher than the knee.
     placed = tries = 0
     while placed < 16 and tries < 3000:
         tries += 1
@@ -1424,16 +1365,12 @@ def spurs(acc, M, surface, layout):
         placed += 1
 
 
-# The Orcs' marks: stakes, chains, bones and broken gear ----------------------------------------
-
-
 def skull(acc, M, centre, facing, rng, scale=1.0):
     f = Vector(facing).normalized()
     yaw = math.degrees(math.atan2(f.y, f.x)) - 90
     turn = rotation(rng.uniform(-10, 10), rng.uniform(-10, 10), yaw)
     s = scale
     lump(acc, M['bone'], centre, (0.1 * s, 0.12 * s, 0.1 * s), rng, rough=0.08, sub=1, turn=turn)
-    # The jaw and two dark sockets.
     jaw = Vector(centre) + turn @ V(0, 0.07 * s, -0.08 * s)
     lump(acc, M['bone'], jaw, (0.06 * s, 0.05 * s, 0.035 * s), rng, rough=0.1, sub=0, turn=turn)
     for sx in (-1, 1):
@@ -1462,7 +1399,7 @@ def rag(acc, M, top_left, top_right, drop, rng):
     for c in range(cols):
         for r in range(rows):
             if r >= rows - 2 and rng.random() < 0.25:
-                continue  # torn away
+                continue
             a, b = c * (rows + 1) + r, (c + 1) * (rows + 1) + r
             faces += [(a, b, b + 1), (a, b + 1, a + 1)]
             m = 1 if (r > rows * 0.6 and rng.random() < 0.5) else 0
@@ -1497,11 +1434,9 @@ def banner(acc, M, top_left, top_right, drop, rng, torn=0.15, cols=6, rows=10):
                 continue
             a, b = c * (rows + 1) + r, (c + 1) * (rows + 1) + r
             faces += [(a, b, b + 1), (a, b + 1, a + 1)]
-            # A dull red border down its sides and along its top, so it shows against dark stone.
             edge = c in (0, cols - 1) or r == 0
             fm += [1 if edge else 0] * 2
     acc.add(verts, faces, [M['banner'], M['rag']], face_mats=fm, outward=normal)
-    # The Eye: a vesica (two arcs through its corners), flames above and below, a slit.
     ew = min(0.36, width * 0.34)
     eh = ew * 0.5
     ve = 0.12 + eh / drop * 2.2
@@ -1545,7 +1480,6 @@ def stake(acc, M, surface, x, y, h, k, rng, flag=False):
     def at(p):
         return o + turn @ Vector(p)
 
-    # The shaft: a chamfered square, hammered a little crooked.
     sec = []
     for i in range(8):
         a = math.tau * i / 8 + math.pi / 8
@@ -1558,24 +1492,20 @@ def stake(acc, M, surface, x, y, h, k, rng, flag=False):
         verts += [at((c * w + bend[0], s * w + bend[1], z)) for c, s in sec]
     rings = [list(range(i * 8, (i + 1) * 8)) for i in range(len(levels))]
     acc.add(verts, bands(rings), M['iron'], inside=lambda c: at((0, 0, 0)) + turn @ V(0, 0, (c - o).dot(turn @ V(0, 0, 1))))
-    # Bands of rusted iron.
     for z in (0.55, h - 1.05):
         verts = []
         for dz, w in ((-0.05, 0.1), (-0.03, 0.115), (0.03, 0.115), (0.05, 0.1)):
             verts += [at((c * w, s * w, z + dz)) for c, s in sec]
         rings = [list(range(i * 8, (i + 1) * 8)) for i in range(4)]
         acc.add(verts, bands(rings), M['rust'], inside=at((0, 0, z)))
-    # The spearhead: a leaf of four faces.
     head = [at((0, 0, h - 0.02))]
     for i, (c, s) in enumerate(((1, 0), (0, 1), (-1, 0), (0, -1))):
         w = 0.16 if i % 2 == 0 else 0.06
         head.append(at((c * w, s * w, h + 0.2)))
     head.append(at((0, 0, h + 0.62)))
     acc.add(head, [(0, 1, 2), (0, 2, 3), (0, 3, 4), (0, 4, 1), (5, 2, 1), (5, 3, 2), (5, 4, 3), (5, 1, 4)], M['iron'], inside=at((0, 0, h + 0.2)))
-    # Barbs below it.
     for s in (-1, 1):
         tube(acc, M['iron'], [at((s * 0.07, 0, h - 0.45)), at((s * 0.22, 0, h - 0.3)), at((s * 0.28, 0, h - 0.08))], [0.035, 0.022, 0.004], n=3, caps=(True, False))
-    # The crossbar and the rag hung from it.
     bar = h - 0.75
     tube(acc, M['iron'], [at((-0.48, 0, bar)), at((0, 0, bar + 0.02)), at((0.48, 0, bar))], [0.035, 0.04, 0.035], n=6)
     for s in (-1, 1):
@@ -1587,7 +1517,6 @@ def stake(acc, M, surface, x, y, h, k, rng, flag=False):
         rag(acc, M, at((-0.42, 0.07, bar - 0.04)), at((0.42, 0.07, bar - 0.04)), rng.uniform(1.1, 1.5), rng)
     if k % 3 == 0:
         skull(acc, M, at((0, -0.02, h + 0.05)), turn @ V(0, -1, 0), rng)
-    # A chain: from the crossbar's end down to the ground, then trailing.
     if k % 2 == 0:
         top = at((0.44, 0, bar - 0.04))
         a = rng.uniform(0, math.tau)
@@ -1604,7 +1533,6 @@ def stake(acc, M, surface, x, y, h, k, rng, flag=False):
             pts.append(q)
         chain(acc, M['iron'], pts, rng)
     else:
-        # Wound round the shaft, its end hanging free.
         pts = []
         turns, z_lo, z_hi = 1.6, 0.9, 1.7
         for i in range(17):
@@ -1629,7 +1557,6 @@ def bones(acc, M, surface, x, y, rng):
         pts = [c - d * L / 2, c - d * L * 0.42, c, c + d * L * 0.42, c + d * L / 2]
         tube(acc, M['bone'], pts, [0.04, 0.03, 0.022, 0.03, 0.04], n=5)
     if rng.random() < 0.6:
-        # A rib cage: a spine and curved ribs.
         d = V(math.cos(a0), math.sin(a0), 0)
         side = V(-d.y, d.x, 0)
         c = V(x, y, z + 0.04)
@@ -1656,7 +1583,7 @@ def shield(acc, M, surface, x, y, rng):
     pts = []
     for i in range(n):
         if i in (gap, (gap + 1) % n):
-            k = rng.uniform(0.35, 0.6)  # torn in
+            k = rng.uniform(0.35, 0.6)
         else:
             k = rng.uniform(0.97, 1.03)
         a = math.tau * i / n
@@ -1732,7 +1659,6 @@ def debris(acc, M, surface, layout):
             for k in range(3):
                 broken_spear(acc, M, surface, x + rng.uniform(-0.4, 0.4), y + rng.uniform(-0.3, 0.3), rng)
             helm(acc, M, surface, x + 0.6, y + 0.2, rng)
-    # Stones in clusters beyond the kerb, none on the pavement.
     clusters = tries = 0
     while clusters < 16 and tries < 3000:
         tries += 1
@@ -1750,7 +1676,6 @@ def debris(acc, M, surface, layout):
             big = s > 0.25
             angular(acc, rng.choice(M['rock']), (x, y, surface.z(x, y) + s * 0.25), (s * 1.2, s, s * 0.65), rng, points=16 if big else 10)
         clusters += 1
-    # Ash drifted against the kerb's outer face and along the floor's ragged edge.
     placed = tries = 0
     while placed < 18 and tries < 4000:
         tries += 1
@@ -1773,9 +1698,6 @@ def stakes(acc, M, surface, layout):
         stake(acc, M, surface, x, y, rng.uniform(3.4, 4.2), k, rng, flag)
         scree(acc, M, surface, x, y, 0.9, 6, 0.08, rng)
         bones(acc, M, surface, x + rng.uniform(-0.6, 0.6), y + rng.uniform(-0.6, 0.6), rng) if k % 2 else None
-
-
-# The gate pillars ------------------------------------------------------------------------------
 
 
 def chamfered(half, cut, spacing, rng, rough):
@@ -1828,13 +1750,11 @@ def pillar(acc, M, surface, x, y, rng, broken, fall):
         slab_piece(acc, M, poly, V(x, y, z) + turn @ c, turn @ rotation(0, 0, rng.uniform(-4, 4)), rng.choice(M['rock'][:2] + M['kerb'][:1]), rng, 0.015, (0.5,), rng.randint(2, 4), spacing=0.28, bev=0.08, drop=0.07, thick=h + 0.02, wear=0.5)
         if k % 2 == 0:
             iron_band(acc, M, V(x, y, 0), turn, hk, z - h + 0.02)
-            # Spikes off the band's sides and back, none where the banner hangs.
             for a in ((0, 45, 90) if x > 0 else (90, 135, 180)):
                 d = turn @ V(math.cos(math.radians(a)), math.sin(math.radians(a)), 0)
                 b = V(x, y, z - h + 0.02) + d * (hk + 0.04)
                 tube(acc, M['iron'], [b, b + d * 0.22 + V(0, 0, 0.06), b + d * 0.45 + V(0, 0, 0.2)], [0.06, 0.04, 0.004], n=4, caps=(True, False))
     if broken:
-        # The snapped top: a stub of the next course, its break jagged and fresh.
         poly = chamfered(half - 0.05, 0.15, 0.35, rng, 0.0)
         n = len(poly)
         low = [V(x, y, z) + turn @ V(p.x, p.y, 0) for p in poly]
@@ -1847,7 +1767,6 @@ def pillar(acc, M, surface, x, y, rng, broken, fall):
         faces = triangulate_quads(faces) + [(n + i, n + (i + 1) % n, 2 * n) for i in range(n)]
         fm = [0] * (2 * n) + [1] * n
         acc.add(verts, faces, [M['rock'][1], M['rockfresh']], face_mats=fm, inside=V(x, y, z + 0.2))
-        # The fallen top: a course and the crown stone lying in the ash, and rubble.
         f = Vector(fall).normalized()
         yaw = math.degrees(math.atan2(f.y, f.x))
         for k, (dist, h, hk) in enumerate(((1.9, 0.9, 0.6), (3.0, 0.36, 0.78))):
@@ -1864,12 +1783,10 @@ def pillar(acc, M, surface, x, y, rng, broken, fall):
                 continue
             s = rng.uniform(0.15, 0.35)
             angular(acc, rng.choice(M['rock'][:2] + [M['rockfresh']]), (px, py, surface.z(px, py) + s * 0.3), (s * 1.3, s, s * 0.8), rng, points=12)
-        # One horn of the crown, fallen.
         hx, hy = x + f.x * 2.4 + f.y * 0.9, y + f.y * 2.4 - f.x * 0.9
         hz = surface.z(hx, hy) + 0.08
         tube(acc, M['iron'], [V(hx, hy, hz), V(hx + f.x * 0.35, hy + f.y * 0.35, hz + 0.12), V(hx + f.x * 0.75, hy + f.y * 0.75, hz + 0.35)], [0.12, 0.08, 0.005], n=5, caps=(True, False))
     else:
-        # The crown stone, wider, and the horns and spike on it.
         z += 0.38
         poly = chamfered(0.8, 0.2, 0.28, rng, 0.015)
         slab_piece(acc, M, poly, V(x, y, z), turn, M['kerb'][0], rng, 0.01, (0.5,), rng.randint(2, 3), spacing=0.28, bev=0.1, drop=0.08, thick=0.4, wear=0.55)
@@ -1881,7 +1798,6 @@ def pillar(acc, M, surface, x, y, rng, broken, fall):
         top = V(x, y, z - 0.02)
         tube(acc, M['iron'], [top, top + V(0, 0, 0.6), top + V(0, 0, 1.15)], [0.07, 0.05, 0.004], n=5, caps=(True, False))
         skull(acc, M, top + V(0, 0, 0.62), turn @ V(0, -1, 0), rng, 1.3)
-        # The banner of the Red Eye on its face, from an iron rod.
         face = turn @ V(0, -1, 0)
         side = turn @ V(1, 0, 0)
         rod = V(x, y, z - 0.5) + face * 0.78
@@ -1900,9 +1816,6 @@ def pillars(acc, M, surface, layout):
         pillar(acc, M, surface, x, y, rng, broken, fall)
         if broken:
             layout.take(x - 2.4, y - 0.6, 1.4)
-
-
-# Far off: Mount Doom, Barad-dûr and the mountains round ----------------------------------------
 
 
 def lathe(acc, centre, profile, n, mats, rng, jitter=0.0, phase=0.0):
@@ -1973,7 +1886,7 @@ def distance(acc, M):
     rng = random.Random(61)
     doom(acc, M, rng)
     tower(acc, M, rng)
-    bx = 34  # Barad-dûr, which the ranges leave room behind
+    bx = 34
     for k in range(14):
         a = rng.uniform(0, math.tau)
         r = rng.uniform(85, 120)
@@ -1981,7 +1894,6 @@ def distance(acc, M):
         if abs(x - bx) < 25 and y > 60:
             continue
         mountain(acc, M, V(x, y, height(x, y) - 2), rng.uniform(22, 32), rng.uniform(18, 34), rng)
-    # Foothills nearer in, low under the fog.
     placed = 0
     while placed < 10:
         a = rng.uniform(0, math.tau)
@@ -1991,9 +1903,6 @@ def distance(acc, M):
             continue
         mountain(acc, M, V(x, y, height(x, y) - 1.5), rng.uniform(10, 16), rng.uniform(7, 13), rng, n=9)
         placed += 1
-
-
-# Checks and the build ----------------------------------------------------------------------------
 
 
 def check_room(accs):

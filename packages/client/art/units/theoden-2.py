@@ -34,39 +34,27 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import MOUNTED_GEAR_BUDGET, V, bone, finish, loft, nearest_on_polyline, part  # noqa: E402
-from mounts import CLOTH, body_ring, body_row  # noqa: E402
+from kit import MOUNTED_GEAR_BUDGET, V, bone, finish, loft, nearest_on_polyline, part
+from mounts import CLOTH, body_ring, body_row
 
-theoden = importlib.import_module('theoden')  # the 1★ model, which this one is with his gear
-M = theoden.M  # his materials, made as he builds
+theoden = importlib.import_module('theoden')
+M = theoden.M
 LEANING = theoden.LEANING
 
 
-# The gear for 2 stars: the king's long cloak --------------------------------------------------
-
-# Rows across the cloak from its top, under the mantle, each from its left edge to its right. On his
-# back they are arcs round him, as the 1★ cape's (cape() in theoden.py), and lean with him: z at
-# the middle and at the edges, half-width, half-depth, centre y, how far short of his sides they
-# stop (degrees) and how deep the folds are. The edges fall lower as they come round his hips.
 CLOAK_BACK = [
     (1.13, 1.13, 0.27, 0.20, 0.05, 30, 0.0),
     (0.97, 0.975, 0.25, 0.20, 0.07, 22, 0.02),
     (0.85, 0.79, 0.245, 0.21, 0.09, 14, 0.03),
 ]
-# Over the croup they lie across the horse like its cloth: where on the body the row takes its
-# shape (y) and where it lies (y), how far it stands off the coat, the height of the hem and how far
-# it flares out past the flank on his left, and the same on his right, where it sweeps out from the
-# flank under his raised sword arm, so it shows past him from in front.
 CLOAK_CROUP = [
     (0.32, 0.34, 0.03, 0.47, 0.06, 0.53, 0.21),
     (0.39, 0.47, 0.04, 0.53, 0.09, 0.6, 0.3),
 ]
-CLOAK_SWEEP = V(-0.06, 0.0, 0.03)  # how far the cloth on his right side lifts off the flank
-CLOAK_FOLDS = [0.0, 0.03, 0.0, 0.025, 0.0, 0.025, 0.0, 0.035, 0.0]  # folds standing out across a row
-CLOAK_DAGS = [0.06, 0.085]  # how far a dag hangs below the side hem, between each pair of rows
+CLOAK_SWEEP = V(-0.06, 0.0, 0.03)
+CLOAK_FOLDS = [0.0, 0.03, 0.0, 0.025, 0.0, 0.025, 0.0, 0.035, 0.0]
+CLOAK_DAGS = [0.06, 0.085]
 CLOAK_INSIDE = [V(0, 0.05, 1.2), V(0, 0.05, 0.85), V(0, 0.3, 0.6), V(0, 0.6, 0.6)]
-# The bone each row rides, from the top: his back on the cape's bone, the row at the saddle on his
-# hips, and the rows over the croup on the horse's body. A dag rides the horse with the row below it.
 CLOAK_BONES = ['cape', 'cape', 'hips', 'mount_body', 'mount_body']
 
 
@@ -93,7 +81,6 @@ def cloak():
     verts, faces, _ = loft(rows, closed=False)
     width = len(rows[0])
     bones = [b for b in CLOAK_BONES for _ in range(width)]
-    # A dag hanging from the hem between each pair of rows over the horse, on each side.
     for r, drop in zip(range(len(CLOAK_BACK) - 1, len(rows) - 1), CLOAK_DAGS):
         for i in (0, width - 1):
             a, b = r * width + i, (r + 1) * width + i
@@ -101,16 +88,15 @@ def cloak():
             faces.append((a, b, len(verts) - 1))
             bones.append(CLOAK_BONES[r + 1])
 
-    def follows(p):  # the bone of the cloak's nearest vertex, so each row rides its own
+    def follows(p):
         return bones[min(range(len(verts)), key=lambda k: (verts[k] - p).length_squared)]
 
-    # Inside it is his spine, down to the saddle, then the middle of the horse's back to the tail.
     with bone('cape', follows=follows):
         part('cloak', verts, faces, M['team'], inside=nearest_on_polyline(CLOAK_INSIDE))
 
 
 def main():
-    rig = theoden.build(cloak=cloak)  # the 1★ Théoden and Snowmane, with the long cloak
+    rig = theoden.build(cloak=cloak)
     finish('theoden-2', budget=MOUNTED_GEAR_BUDGET, rig=rig.geared())
 
 

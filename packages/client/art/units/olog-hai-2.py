@@ -23,19 +23,17 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import LARGE_GEAR_BUDGET, V, bone, cone, finish  # noqa: E402
+from kit import LARGE_GEAR_BUDGET, V, bone, cone, finish
 
-olog = importlib.import_module('olog-hai')  # the 1★ model, which this one is with its gear
-M = olog.M  # its materials, made as it builds
+olog = importlib.import_module('olog-hai')
+M = olog.M
 
-# The spikes along its hump, at the measure it is built in, upright, before it stoops (hunched()):
-# where each stands on its back, the way it points, its length and the radius of its foot.
 HUMP_SPIKES = [
     (V(0, 0.27, 1.8), V(0, 0.45, 0.9), 0.17, 0.05),
     (V(0, 0.33, 1.67), V(0, 0.6, 0.8), 0.2, 0.055),
     (V(0, 0.35, 1.52), V(0, 0.75, 0.66), 0.17, 0.05),
 ]
-HORN = 0.2  # each pauldron's horn: its length
+HORN = 0.2
 
 
 def spikes():
@@ -54,7 +52,7 @@ def spikes():
 
 
 def main():
-    rig = olog.build(gear=spikes)  # the 1★ Olog-hai, with its spikes
+    rig = olog.build(gear=spikes)
     finish('olog-hai-2', budget=LARGE_GEAR_BUDGET, rig=rig.geared())
 
 

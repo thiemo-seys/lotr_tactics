@@ -29,9 +29,6 @@ def dagger(b, x, y, z, theta=80.0, yaw=0.0, elbow=(0.9, 0.2, -0.4)):
     return b.arm(b.off, b.near(x, y, z, b.off), b.rig.aim(b.off, aim, face), elbow)
 
 
-# A, Berserker ------------------------------------------------------------------------------------
-
-
 def berserker_idle(rig, hand=HAND, seconds=1.6):
     """A low, wide crouch, bouncing on his toes four times a loop, leaning in, the knife cocked by his
     head and circling, the dagger held out before him, point at the foe, the head darting."""
@@ -89,9 +86,6 @@ def berserker_victory(rig, hand=HAND, seconds=2.2):
     return Clip(n, k)
 
 
-# B, In character: the sneak -----------------------------------------------------------------------
-
-
 def creep_idle(rig, hand=HAND, seconds=2.4):
     """Low and creeping, weaving from side to side like a snake, a heel lifting as the weight leaves
     it; the blades circling and flicking out in turn, the head darting about and tipping up to sniff."""
@@ -100,8 +94,8 @@ def creep_idle(rig, hand=HAND, seconds=2.4):
     leg = b.leg
 
     def pose(f):
-        weave = wave(f, n, 1)  # weight to his left on the rise
-        sniff = bob(f, n, 1, 0.35) ** 8  # once a loop, a quick lift of the nose
+        weave = wave(f, n, 1)
+        sniff = bob(f, n, 1, 0.35) ** 8
         dart = math.tanh(4 * math.sin(math.tau * 2 * f / n + 0.6)) / math.tanh(4)
         ch = feet(b, V(0.04, 0, 0.03 * max(0.0, -weave) ** 2), V(-0.04, 0, 0.03 * max(0.0, weave) ** 2))
         ch['hips_at'] = V(0.08 * leg * weave, 0.02 * leg * wave(f, n, 2), -0.12 * leg + 0.02 * leg * wave(f, n, 2, 0.25))
@@ -130,8 +124,8 @@ def gloat_victory(rig, hand=HAND, seconds=2.8):
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
-    hone = dagger(b, -0.15, -0.65, -0.2, 70, 60, (0.9, 0.0, -0.5))  # level across before his chest
-    aim, face = sweep_dir(300, 10)  # the knife across in front of him, its point to his left
+    hone = dagger(b, -0.15, -0.65, -0.2, 70, 60, (0.9, 0.0, -0.5))
+    aim, face = sweep_dir(300, 10)
     near = b.arm(hand, b.near(0.15, -0.7, -0.05), b.rig.aim(hand, aim, face), (0.9, 0.2, -0.4))
     aim, face = sweep_dir(310, 25)
     far = b.arm(hand, b.near(-0.25, -0.85, -0.12), b.rig.aim(hand, aim, face), (0.9, 0.2, -0.4))

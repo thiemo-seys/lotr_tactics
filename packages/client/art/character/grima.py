@@ -26,7 +26,7 @@ def wringing(rig, hand='r', seconds=2.8):
         u = f / n
         shift = wave(f, n, 1)
         wring = math.sin(math.tau * 3 * u)
-        glance = math.tanh(2.5 * math.sin(math.tau * u + 0.6))  # darts, then lingers
+        glance = math.tanh(2.5 * math.sin(math.tau * u + 0.6))
         ch = feet(b, V(0.02, 0, 0), V(-0.02, 0, 0))
         ch['hips_at'] = V(0.03 * leg * shift, 0, -0.04 * leg)
         ch['hips'] = V(2, -3.0 * shift, 2.0 * wave(f, n, 1, 0.2))
@@ -68,5 +68,4 @@ def fitted(idle, victory):
     return {'idle': clips['idle'], 'victory': clips['victory']}
 
 
-# Its idle and victory, as its Rig takes them (rig.py, Rig.build()).
 CLIPS = fitted(wringing, sneer)

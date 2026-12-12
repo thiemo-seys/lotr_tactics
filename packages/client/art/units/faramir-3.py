@@ -32,7 +32,7 @@ import sys
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from kit import (  # noqa: E402
+from kit import (
     BOOK_BUDGET,
     BOOTS,
     EYES,
@@ -55,21 +55,20 @@ from kit import (  # noqa: E402
     tube,
 )
 
-# Faramir's own colours (sRGB); the rest come from the kit.
 SKIN = 0xD4A07E
-HAIR = 0x2E2722  # the dark hair of the Men of Gondor
-TUNIC = 0x4F5C3C  # moss green: the sleeves of his Ranger's tunic
-BUCKSKIN = 0x6B5540  # brown: his breeches
-MASK = 0x6F7D52  # the green mask, pulled down into a scarf
-GAUNTLET = 0x5C6B44  # green gauntlets
-BOW = 0xAD8656  # the great bow, of pale yew
-STRING = 0xC6CEA0  # its string, pale so it reads
-SABLE = 0x2B2B30  # the black of Gondor, as Aragorn's: his surcoat
-SILVER = 0xC4C8CC  # the silver border of the surcoat
-MITHRIL = 0xE3E5E7  # the White Tree on his breast
-ROD = 0xEDEAE2  # the white rod of the Stewards
+HAIR = 0x2E2722
+TUNIC = 0x4F5C3C
+BUCKSKIN = 0x6B5540
+MASK = 0x6F7D52
+GAUNTLET = 0x5C6B44
+BOW = 0xAD8656
+STRING = 0xC6CEA0
+SABLE = 0x2B2B30
+SILVER = 0xC4C8CC
+MITHRIL = 0xE3E5E7
+ROD = 0xEDEAE2
 
-M = {}  # materials by name, made once the scene is reset
+M = {}
 
 
 def make_materials():
@@ -90,7 +89,6 @@ def make_materials():
         wood=material('wood', BOW, roughness=0.7),
         string=material('string', STRING, roughness=0.9),
         eyes=material('eyes', EYES, roughness=0.6),
-        # Fittings: the renderer recolours this iron, silver or gold by star level.
         trim=trim_material(),
     )
 
@@ -119,8 +117,6 @@ def flat(name, points, faces, mat, normal, lift=0.0):
     return part(name, verts, faces, mat, outward=normal)
 
 
-# The White Tree as a flat emblem, as Aragorn's (aragorn.py): (u, v) with u across, -0.5 to 0.5, and
-# v up, 0 to 1. A trunk on spreading roots, under a broad crown of five round boughs.
 TREE_TRUNK = [(-0.2, 0.0), (0.2, 0.0), (0.05, 0.12), (0.045, 0.44), (-0.045, 0.44), (-0.05, 0.12)]
 TREE_HUB = (0.0, 0.66)
 
@@ -136,27 +132,21 @@ def _boughs(centres=(-4, 45, 90, 135, 184), half=10, notch=0.78):
 
 TREE_CROWN = _boughs()
 TREE_POINTS = TREE_TRUNK + [TREE_HUB] + TREE_CROWN
-_OUTLINE = list(range(7, 7 + len(TREE_CROWN))) + [4, 3]  # over the top, then under it to the trunk
+_OUTLINE = list(range(7, 7 + len(TREE_CROWN))) + [4, 3]
 TREE_FACES = [(0, 1, 2, 5), (5, 2, 3, 4)] + [(6, a, b) for a, b in zip(_OUTLINE, _OUTLINE[1:] + _OUTLINE[:1])]
 
 
-# Legs --------------------------------------------------------------------------------------------
-
-HIP_Z = 0.675  # a little higher than faramir.py's, so he stands straighter
+HIP_Z = 0.675
 THIGH, SHIN = 0.31, 0.3
-# He stands tall, feet apart, the left a little forward, toes turned out. Each: the hip joint, the
-# ankle and the foot's yaw.
 LEGS = {
     'right': (V(-0.082, 0.0, HIP_Z), V(-0.13, 0.03, 0.09), -14),
     'left': (V(0.082, 0.0, HIP_Z), V(0.13, -0.03, 0.09), 10),
 }
 
-# The boot from the sole up, in the foot's own frame (toes towards -y): the height of each ring and
-# the right half of it, side, heel and toe, mirrored counter-clockwise by boot().
 FOOT = [
-    (0.0, [(0.07, -0.016), (0.058, 0.08), (0.05, -0.168)]),  # the sole
-    (0.066, [(0.07, -0.008), (0.06, 0.082), (0.05, -0.128)]),  # the instep slopes back from the toe
-    (0.16, [(0.064, 0.004), (0.056, 0.064), (0.05, -0.05)]),  # round the ankle
+    (0.0, [(0.07, -0.016), (0.058, 0.08), (0.05, -0.168)]),
+    (0.066, [(0.07, -0.008), (0.06, 0.082), (0.05, -0.128)]),
+    (0.16, [(0.064, 0.004), (0.056, 0.064), (0.05, -0.05)]),
 ]
 
 
@@ -175,7 +165,6 @@ def legs():
     for side, (hip, ankle, foot_yaw) in LEGS.items():
         ahead = yaw(foot_yaw) @ V(0, -1, 0)
         knee = bend(hip, ankle, THIGH, SHIN, (hip + ankle) / 2 + 0.3 * ahead)
-        # Breeches to the knee, then a ranger's high boot with a turned-down cuff of paler leather.
         shin = knee.lerp(ankle, 0.14)
         bent_tube(f'leg-{side}', [hip, knee, shin, ankle], [0.084, 0.074, 0.072, 0.062],
                   [M['buckskin'], M['boots']], band_mats=[0, 0, 1])
@@ -184,21 +173,17 @@ def legs():
         boot(f'boot-{side}', ankle, foot_yaw)
 
 
-# Body: the black surcoat ---------------------------------------------------------------------------
-
-# The surcoat as a barrel of octagons: z, half-width, half-depth and centre y. It falls to his knees
-# with a border of silver at the hem, and the belt is the band between the fourth and fifth rings.
 TORSO = [
-    (0.37, 0.25, 0.222, -0.012),  # the hem, flared over his knees
-    (0.41, 0.244, 0.214, -0.012),  # the top of the silver border
-    (0.64, 0.204, 0.158, -0.006),  # hips, full enough to hide his thighs
-    (0.695, 0.176, 0.134, -0.004),  # belt, lower edge
-    (0.755, 0.18, 0.136, -0.004),  # belt, upper edge
-    (0.88, 0.236, 0.16, -0.01),  # chest
-    (0.97, 0.232, 0.14, 0.0),  # shoulders
-    (0.995, 0.074, 0.07, 0.01),  # neck, inside the scarf
+    (0.37, 0.25, 0.222, -0.012),
+    (0.41, 0.244, 0.214, -0.012),
+    (0.64, 0.204, 0.158, -0.006),
+    (0.695, 0.176, 0.134, -0.004),
+    (0.755, 0.18, 0.136, -0.004),
+    (0.88, 0.236, 0.16, -0.01),
+    (0.97, 0.232, 0.14, 0.0),
+    (0.995, 0.074, 0.07, 0.01),
 ]
-TORSO_BANDS = [2, 0, 0, 1, 0, 0, 0]  # the border, the surcoat, the belt
+TORSO_BANDS = [2, 0, 0, 1, 0, 0, 0]
 OCTAGON = [math.radians(22.5 + 45 * i) for i in range(8)]
 
 
@@ -208,8 +193,7 @@ def torso():
     part('torso', verts, faces, [M['sable'], M['leather'], M['silver']], [TORSO_BANDS[b] for b in bands],
          inside=lambda c: V(0, 0, c.z))
 
-    # The White Tree on his breast, on the flat front of the surcoat between the belt and the chest.
-    front = [(rings[r][5], rings[r][6]) for r in (4, 5)]  # the front corners, right and left
+    front = [(rings[r][5], rings[r][6]) for r in (4, 5)]
     plate = [(front[0][0], front[0][1], front[1][1]), (front[0][0], front[1][1], front[1][0])]
     normal = (front[0][1] - front[0][0]).cross(front[1][0] - front[0][0])
     if normal.y > 0:
@@ -221,27 +205,20 @@ def torso():
 
     flat('tree', [place(u, v) for u, v in TREE_POINTS], TREE_FACES, M['mithril'], normal, 0.003)
 
-    # The belt buckle, its face smaller than its back so the edges read as a bevel.
     axes = [V(0, -1, 0), V(1, 0, 0), V(0, 0, 1)]
     box('buckle', V(0, -0.14, 0.725), axes, (0.014, 0.03, 0.028), M['trim'], 0.75)
 
 
-# Head, bare: as Aragorn's (aragorn.py), with Faramir's grey eyes and level brows ------------------
-
-# The head as rings of eight from the neck up. Each ring is z, then the left half, mirrored to the
-# right: the side, the back corner, the back's y, the front corner and the front's y.
 HEAD = [
-    (1.03, (0.078, 0.012), (0.056, 0.064), 0.078, (0.054, -0.05), -0.062),  # the neck, in the scarf
-    (1.085, (0.098, 0.004), (0.072, 0.076), 0.092, (0.068, -0.09), -0.118),  # under the jaw; the chin
-    (1.16, (0.116, -0.002), (0.092, 0.088), 0.106, (0.084, -0.1), -0.13),  # the mouth
-    (1.245, (0.128, 0.002), (0.102, 0.096), 0.118, (0.096, -0.104), -0.126),  # cheekbones and eyes
-    (1.315, (0.13, 0.008), (0.104, 0.102), 0.124, (0.094, -0.108), -0.127),  # the brow
-    (1.35, (0.128, 0.011), (0.102, 0.102), 0.124, (0.088, -0.102), -0.118),  # the hairline
-    (1.395, (0.102, 0.016), (0.082, 0.088), 0.106, (0.07, -0.08), -0.09),  # the top of the head
+    (1.03, (0.078, 0.012), (0.056, 0.064), 0.078, (0.054, -0.05), -0.062),
+    (1.085, (0.098, 0.004), (0.072, 0.076), 0.092, (0.068, -0.09), -0.118),
+    (1.16, (0.116, -0.002), (0.092, 0.088), 0.106, (0.084, -0.1), -0.13),
+    (1.245, (0.128, 0.002), (0.102, 0.096), 0.118, (0.096, -0.104), -0.126),
+    (1.315, (0.13, 0.008), (0.104, 0.102), 0.124, (0.094, -0.108), -0.127),
+    (1.35, (0.128, 0.011), (0.102, 0.102), 0.124, (0.088, -0.102), -0.118),
+    (1.395, (0.102, 0.016), (0.082, 0.088), 0.106, (0.07, -0.08), -0.09),
 ]
 CROWN = V(0, 0.016, 1.425)
-# Which faces of each band are skin, by their place round the ring: 4 to 7 are his right side, the
-# right and left of his face and his left side; the rest are hair.
 SKIN_FACES = [{4, 5, 6, 7}, {4, 5, 6, 7}, {4, 5, 6, 7}, {5, 6}, {5, 6}, set()]
 
 
@@ -261,15 +238,12 @@ def head():
     face_mats += [1] * 8
     part('head', verts, faces, [M['skin'], M['hair']], face_mats, inside=V(0, 0.0, 1.22))
 
-    # The planes of his face, the two either side of the middle, for laying details on.
     face = []
     for r in range(1, 4):
         lo, hi = rings[r], rings[r + 1]
         for a, b in ((5, 6), (6, 7)):
             face += [(lo[a], lo[b], hi[b]), (lo[a], hi[b], hi[a])]
 
-    # His grey eyes, drawn dark so they read at the game's size, laid just proud of the face, and a
-    # dark brow over each, its inner end lower: grave rather than fierce, as on faramir.py.
     for s in (-1, 1):
         corners = [(s * 0.022, 1.266), (s * 0.088, 1.268), (s * 0.055, 1.244)]
         verts = [V(x, on_surface(face, x, z) - 0.005, z) for x, z in corners]
@@ -283,12 +257,10 @@ def head():
         faces += [(0, 1, 2), (3, 4, 5)]
         part(f'brow-{s}', verts, faces, M['hair'], inside=V(s * 0.06, -0.08, 1.28))
 
-    # A grave mouth, a short dark line.
     corners = [(-0.034, 1.152), (0, 1.155), (0.034, 1.152), (0.028, 1.145), (0, 1.148), (-0.028, 1.145)]
     verts = [V(x, on_surface(face, x, z) - 0.003, z) for x, z in corners]
     part('mouth', verts, [(0, 1, 4, 5), (1, 2, 3, 4)], M['eyes'], outward=V(0, -1, 0))
 
-    # A straight nose from under the brow to its tip.
     top, tip = V(0, -0.12, 1.29), V(0, -0.16, 1.2)
     left, right, under = V(-0.026, -0.114, 1.198), V(0.026, -0.114, 1.198), V(0, -0.124, 1.186)
     verts = [top, tip, left, right, under]
@@ -296,11 +268,9 @@ def head():
 
 
 def hair():
-    # Dark hair to his collar down the back and sides of his head. Each level runs round him from
-    # just in front of his left ear, past the back, to his right.
     angles = [math.radians(a) for a in (-15, 20, 55, 90, 125, 160, 195)]
     top = [(0.138, -0.034, 1.35), (0.137, 0.046, 1.362), (0.092, 0.116, 1.376), (0, 0.132, 1.385)]
-    levels = [  # half-width, half-depth, centre y and the height of each point
+    levels = [
         (0.148, 0.14, 0.006, [1.18, 1.17, 1.165, 1.16, 1.165, 1.17, 1.18]),
         (0.162, 0.158, 0.03, [1.1, 1.07, 1.08, 1.06, 1.08, 1.07, 1.1]),
     ]
@@ -310,10 +280,6 @@ def hair():
     part('hair', verts, faces, M['hair'], inside=lambda c: V(0, 0.0, c.z))
 
 
-# Team colour: the Steward's mantle, its hood thrown back, and the long cloak ----------------------
-
-# Eight points round the neck, starting at his left shoulder (+X); the front dips at his throat and
-# the back rises where the hood gathers.
 NECK_Z = [1.06, 1.075, 1.09, 1.075, 1.06, 1.035, 1.015, 1.035]
 
 
@@ -330,18 +296,15 @@ def mantle():
     dome = ellipse(0, 0.01, 0, 0.238, 0.174, 8, 0, [z - 0.045 for z in NECK_Z])
     shoulder_z = [0.955, 0.965, 0.975, 0.965, 0.955, 0.94, 0.925, 0.94]
     shoulder = ellipse(0, 0.008, 0, 0.314, 0.212, 8, 0, shoulder_z)
-    drop = [0.08, 0.085, 0.09, 0.085, 0.08, 0.065, 0.055, 0.065]  # shallower in front, over the Tree
+    drop = [0.08, 0.085, 0.09, 0.085, 0.08, 0.065, 0.055, 0.065]
     hem = ellipse(0, 0.008, 0, 0.304, 0.206, 8, 0, [z - d for z, d in zip(shoulder_z, drop)])
     verts, faces, _ = loft([hem, shoulder, dome, neck])
     part('mantle', verts, faces, M['team'], inside=V(0, 0.01, 0.9))
 
-    # Its brooch at his throat, below the scarf, standing off the mantle.
     at = V(0, -0.15, 0.982)
     out = V(0, -0.82, 0.57).normalized()
     cone('brooch', at, at + 0.026 * out, 0.03, M['trim'], n=4, phase=45, back=at - 0.008 * out)
 
-    # The hood thrown back, bunched on his upper back and standing up behind his neck, under the ends
-    # of his hair: the hood of faramir.py, down.
     a, g, b = V(-0.15, 0.125, 1.07), V(0, 0.185, 1.11), V(0.15, 0.125, 1.07)
     c, e, d = V(-0.2, 0.235, 0.93), V(0, 0.285, 0.97), V(0.2, 0.235, 0.93)
     f = V(0, 0.265, 0.76)
@@ -351,9 +314,6 @@ def mantle():
 
 
 def cloak():
-    # Down his back to his calves, in four folds, the hem lowest in the middle. Each level: z at the
-    # middle and at the edges, half-width, half-depth, centre y, how far short of the sides it stops
-    # (degrees) and how deep the folds are.
     levels = [
         (0.94, 0.94, 0.275, 0.18, 0.02, 24, 0.0),
         (0.62, 0.65, 0.31, 0.236, 0.016, 14, 0.03),
@@ -372,19 +332,12 @@ def cloak():
     part('cloak', verts, faces, M['team'], inside=lambda c: V(0, 0, c.z))
 
 
-# Arms, the bow and the rod -----------------------------------------------------------------------
-
-SHOULDER = V(0.218, 0.015, 0.955)  # his left shoulder joint; the right mirrors it
+SHOULDER = V(0.218, 0.015, 0.955)
 UPPER_ARM, FOREARM = 0.28, 0.27
 
-# The bow in his left hand, held upright at his side: the fist round the grip, the upper arm down by
-# his side and the forearm forward. Its back is turned out, away from him, and the string in.
 BOW_FIST = V(0.46, -0.2, 0.78)
-BOW_UP = V(0.04, 0.0, 1.0).normalized()  # its top leans out a little, clear of his head
-STRING_SIDE = V(-0.96, 0.28, 0.0).normalized()  # from the grip towards the string
-# The braced stave from the bottom tip to the top: (along the stave, towards the string,
-# half-thickness). The limbs bend gently back towards the string, with metal bands either side of
-# the leather grip.
+BOW_UP = V(0.04, 0.0, 1.0).normalized()
+STRING_SIDE = V(-0.96, 0.28, 0.0).normalized()
 STAVE = [
     (-0.74, 0.17, 0.0),
     (-0.65, 0.125, 0.028),
@@ -401,23 +354,22 @@ STAVE = [
     (0.65, 0.125, 0.028),
     (0.74, 0.17, 0.0),
 ]
-STAVE_BANDS = [0, 0, 0, 0, 2, 1, 2, 0, 0, 0, 0]  # wood, the grip wrapped in leather between metal bands
+STAVE_BANDS = [0, 0, 0, 0, 2, 1, 2, 0, 0, 0, 0]
 
-# The white rod in his right hand, held upright before his shoulder, its knob above his head.
 ROD_FIST = V(-0.36, -0.22, 0.93)
 ROD_UP = V(-0.06, -0.035, 1.0).normalized()
-ROD_BELOW, ROD_ABOVE = 0.3, 0.72  # how far it runs below and above the middle of his fist
+ROD_BELOW, ROD_ABOVE = 0.3, 0.72
 
 
 def bow():
-    side = STRING_SIDE.cross(BOW_UP).normalized()  # across the bow's plane
+    side = STRING_SIDE.cross(BOW_UP).normalized()
     centres = [BOW_FIST + u * BOW_UP + w * STRING_SIDE for u, w, _ in STAVE]
     rings = []
     for k, (u, w, t) in enumerate(STAVE):
         if t == 0:
             continue
         ahead = (centres[k + 1] - centres[k - 1]).normalized()
-        back = side.cross(ahead)  # in the bow's plane, across the stave
+        back = side.cross(ahead)
         c = centres[k]
         rings.append([c + t * back, c + 0.85 * t * side, c - t * back, c - 0.85 * t * side])
     verts, faces, bands = loft(rings)
@@ -428,7 +380,6 @@ def bow():
         face_mats += [0] * 4
     part('bow', verts, faces, [M['wood'], M['leather'], M['trim']], face_mats, inside=nearest_on_polyline(centres))
 
-    # The string, straight from tip to tip.
     top, bottom = centres[-1] - 0.03 * BOW_UP, centres[0] + 0.03 * BOW_UP
     tube('string', bottom, top, [(0, 0.008), (1, 0.008)], M['string'], n=3)
 
@@ -460,14 +411,12 @@ def arms():
     left_shoulder = SHOULDER
     right_shoulder = V(-SHOULDER.x, SHOULDER.y, SHOULDER.z)
 
-    # The bow arm: the elbow down by his side, the forearm forward to the grip.
     reach = (BOW_FIST - left_shoulder).normalized()
     wrist = BOW_FIST - 0.05 * reach
     elbow = bend(left_shoulder, wrist, UPPER_ARM, FOREARM, left_shoulder + V(0.12, 0.25, -0.6))
     arm('left', left_shoulder, elbow, wrist)
     fist('left', BOW_FIST, wrist, BOW_UP)
 
-    # The rod arm: the elbow down and out a little, the forearm raised before him.
     reach = (ROD_FIST - right_shoulder).normalized()
     wrist = ROD_FIST - 0.05 * reach
     elbow = bend(right_shoulder, wrist, UPPER_ARM, FOREARM, right_shoulder + V(-0.25, 0.1, -0.6))
