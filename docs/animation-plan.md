@@ -21,7 +21,7 @@ Alongside it, the star-level rollout (`art/star-study/ROLLOUT.md`) gave every un
 
 Then the 2★ gear models were rigged, so every unit is rigged at 2★ too. Each is its unit's rigged 1★ model with the gear on, finished with the 1★ model's rig, so it has the same bones and clips and moves as the 1★ model does (`art/README.md`, Gear models). Gimli's, Éomer's and Treebeard's set the pattern, and five batches did the other 33: the Hobbits; the Dwarves and Gondor; the Elves and the Istari; the Orcs and Sauron; and Rohan and the Nazgûl.
 - Each builds without warnings, inside its gear budget and a gear model's size limit (`viewer-spec.md` section 4, Limits). Its clips are the 1★ model's key for key, Khamûl's but for rounding and, since its sword was stood up (Blows that reach ahead below), the Ringwraith's but for its death, and every 1★ and 3★ model rebuilt byte for byte.
-- Where the 1★ clips took a piece as main drew it out of the hex, or into the body or the ground, the piece changed, not the clips, and its script says why.
+- Where the 1★ clips took a piece as main drew it out of the hex, or into the body or the ground, the piece changed, not the clips, and its row in `art/README.md`, Gear models, says why.
 - A play-test found every 2★ unit playing its clips as its 1★ does, a clean swap from 1★ to 2★ as units merge, and no console errors.
 - The 3★ book models stay static, as the user chose.
 
