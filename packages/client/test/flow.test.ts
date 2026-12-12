@@ -382,6 +382,17 @@ describe("while the person's fight plays", () => {
     expect(flow.show).toEqual({ kind: 'results', round: flow.shownRound(), until: 10 + longer + TIMERS.results * 1000 });
   });
 
+  it("don't wait for the other fights when test mode plays the fight faster than 1×", () => {
+    const { flow } = recorded();
+    flow.receive({ type: 'state', state: state('planning', 2, 1, 100) }, 0);
+    flow.receive({ type: 'round', round: record(0, 1) }, 10);
+    flow.receive({ type: 'state', state: { ...state('fight', 2, 1, 93), step: { kind: 'fight', ms: 60000 } } as MatchView }, 10);
+    if (flow.show.kind !== 'fight') throw new Error('The fight should be on screen.');
+    flow.show.playback.speed = 4;
+    finish(flow, 20);
+    expect(flow.show).toEqual({ kind: 'results', round: flow.shownRound(), until: 20 + TIMERS.results * 1000 });
+  });
+
   it('wait for the fight step before opening the results, but not for a round the game has left behind', () => {
     const round = record(0, 1);
     const ms = 9000;

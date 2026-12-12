@@ -194,7 +194,7 @@ export class PlayFlow {
     if (show.kind === 'fight') {
       const { combat } = show.playback;
       this.fightEvents = show.playback.advance(seconds);
-      if (combat.isOver() && show.playback.time >= combat.tick + FIGHT_END_TICKS && now >= allFoughtAt(show.round, this.state, this.stateAt)) this.showResults(show.round, now);
+      if (combat.isOver() && show.playback.time >= combat.tick + FIGHT_END_TICKS && (show.playback.speed > 1 || now >= allFoughtAt(show.round, this.state, this.stateAt))) this.showResults(show.round, now);
     } else if (show.kind === 'results' || show.kind === 'waiting') {
       this.finished?.advance(seconds);
       if (show.kind === 'results' && now >= show.until) {
