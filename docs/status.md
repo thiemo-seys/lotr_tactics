@@ -45,7 +45,7 @@ All of `game-spec.md` is built, apart from tuning.
 
 | Feature | State | Specified in | Main files |
 |---|---|---|---|
-| Pool and shop rolls | built | `game-spec.md` 6 | `game/pool.ts` |
+| Pool and shop rolls, a player's 3★ units left out of their rolls and Gift units | built | `game-spec.md` 6, 9.10 | `game/pool.ts` (`leftOutOfShop`), called from `game/player.ts` |
 | Bench, board, merging, items, gold and XP | built | `game-spec.md` 7, 8 | `game/player.ts`, `game/places.ts`; numbers in `data/economy.ts` |
 | Smith's Tongs | built | `design.md` 6, Smith's Tongs; `game-spec.md` 7.7 | `game/player.ts`, `game/rules.ts`, `game/game.ts`; numbers in `data/rounds.ts`, `data/pve.ts` |
 | Gifts of Lothlórien: offers and lasting Gifts | built | `game-spec.md` 9.10 | `game/gifts.ts`, `game/player.ts`, `data/gifts.ts` |

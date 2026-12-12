@@ -9,7 +9,7 @@ import { randomInt, type Rng } from '../rng.js';
 import type { Star } from '../types.js';
 import { giftBonus, rollGiftOffer } from './gifts.js';
 import { TEAM_ROWS, boardPlace, boardSlot, placeOf, unitAt, type BoardPlace, type OwnedUnit, type Place } from './places.js';
-import { copiesIn, type Pool } from './pool.js';
+import { copiesIn, leftOutOfShop, type Pool } from './pool.js';
 import type { Ring } from './ring.js';
 import {
   OK,
@@ -314,7 +314,8 @@ export class Player implements PlayerView {
 
   rollShop(): void {
     const level = shopOddsLevel(this.level, this.gifts);
-    for (let slot = 0; slot < SHOP.size; slot++) this.shop[slot] = this.context.pool.rollShopSlot(level, this.shopRng);
+    const leftOut = leftOutOfShop(this);
+    for (let slot = 0; slot < SHOP.size; slot++) this.shop[slot] = this.context.pool.rollShopSlot(level, this.shopRng, leftOut);
   }
 
   offerGifts(tier: GiftTier): void {
@@ -498,14 +499,9 @@ export class Player implements PlayerView {
   }
 
   private gainFromPool(cost: Cost): UnitId | null {
-    const { pool } = this.context;
-    for (let c = cost; c >= 1; c--) {
-      if (pool.countOfCost(c as Cost) === 0) continue;
-      const unitId = pool.takeOfCost(c as Cost, this.giftRng);
-      this.gain(unitId);
-      return unitId;
-    }
-    return null;
+    const unitId = this.context.pool.takeOfCostOrLower(cost, this.giftRng, leftOutOfShop(this));
+    if (unitId !== null) this.gain(unitId);
+    return unitId;
   }
 
   private place(unitId: UnitId, fighting: boolean): boolean {
