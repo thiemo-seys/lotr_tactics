@@ -1,6 +1,6 @@
 # Animation study: livelier idle and victory
 
-Gimli's `idle` and `victory` in five styles less subtle than the library's `ready` and `raise`, as a proof of concept, for the user to choose a direction from before any other unit gets one. The Gimli review decided that `idle` and `victory` stay "as subtle as Gimli's" (`docs/animation-plan.md`, Review: Gimli); this study tries the other way. Nothing here changes the game: the client still loads `public/models/gimli.glb`.
+Gimli's `idle` and `victory` in five styles less subtle than the library's `ready` and `raise`, as a proof of concept, for the user to choose a direction from before any other unit gets one. The Gimli review decided that `idle` and `victory` stay "as subtle as Gimli's"; this study tries the other way. Nothing here changes the game: the client still loads `public/models/gimli.glb`.
 
 Open `index.html` through any static server in this folder, such as `python3 -m http.server`. It plays today's Gimli and the five styles side by side, in step, with the client's lights, livery and 1★ trim. Its modes are the idle loop, the victory, or the fight's end: two seconds of idle, then the victory fading in over 3 ticks as the viewer does (`docs/viewer-spec.md` section 5, Animation). Each stage has a strip that shows its victory against the second after the end when the play page's results open over the board.
 

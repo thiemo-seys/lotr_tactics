@@ -34,7 +34,7 @@ The rest, the concept names written into the interface's sentences and the docs,
 | Music | `packages/client/public/music/` (`calm`, `fight-start`, `victory`, `defeat`, `battle-clash`, `battle-gallop`), from the scores in `art/music/` | nothing: composed for the game, with plain names |
 | Sounds | `packages/client/src/ability-sounds.ts` and `art/sound-study/takes.ts`: synthesized; the takes' names are only in `art/sound-study/` (`takes.ts` and its README) | only the takes' names, such as "Flame of the West", which players don't see |
 | Livery and looks | `packages/client/src/livery.json`, `ABILITY_LOOKS` and `SHOT_LOOKS` in `unit-looks.ts`, `AIM_YAWS` in `aim.ts` | nothing: colours and angles, keyed by id |
-| Docs | `docs/design.md`, the specs, `docs/glossary.md`, `docs/roster-plan.md`, `CHANGELOG.md`, `CLAUDE.md`, and the art READMEs, which cite the books and the films | everything above |
+| Docs | `docs/design.md`, the specs, `docs/glossary.md`, `CHANGELOG.md`, `CLAUDE.md`, and the art READMEs, which cite the books and the films | everything above |
 
 `git grep -n -i -E "middle-earth|tolkien|lotr|lord of the rings"` finds the game's name and setting. To find the concept names, grep for each, such as `git grep -n "Mount Doom"`; names in `names.ts` are found the same way once changed there, in the docs and tests that quote them.
 
@@ -106,4 +106,4 @@ Only if the ids themselves must go, after everything above. An id is a protocol 
 
 ### Docs
 
-`docs/design.md` is the source of truth for content, so a rename goes there first, then the specs, `docs/glossary.md`, `docs/roster-plan.md` and `CLAUDE.md`, in the same change as the code. The art READMEs and the studies record how the art was made, after the books and the films; when a model is replaced, its script and its notes go with it.
+`docs/design.md` is the source of truth for content, so a rename goes there first, then the specs, `docs/glossary.md` and `CLAUDE.md`, in the same change as the code. The art READMEs and the studies record how the art was made, after the books and the films; when a model is replaced, its script and its notes go with it.

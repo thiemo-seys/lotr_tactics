@@ -94,7 +94,7 @@ Each unit has one origin and one or two classes. All numbers are *(placeholder)*
 - **Growing power:** the gain comes as the ability goes off, so an interrupted cast gives nothing (section 7, Mana and abilities). Every Istari means every living Istari on the team, the caster included.
 - **Isengard and Mordor:** the two powers of the Shadow are two comps. Mordor is the Eye's: its Orc grunts, Gothmog's at the Pelennor among them, and the Dark Lord's bonus. Isengard is the White Hand's, which sought the Ring for itself, so Sauron's bonus doesn't reach it; its strength is its own, the breeding pits. A Ring of the Nine's bearer is a Nazgûl as well as its own origin (section 9), so an Isengard unit wearing one gets Sauron's bonus too.
 - **Spares:** Hobbit, Elf, Dwarf, Istari and Mordor each have a member more than their top breakpoint, so two players can both build them; Istari keeps its one breakpoint, 2. Every non-unique origin has a spare but the Nazgûl, whom the Ring of the Nine and their crest fill.
-- **Shelob is Mordor's:** she lies on Mordor's border at Cirith Ungol and serves none but herself, but she is Mordor's as the Orcs of the Tower are (`roster-plan.md`, Open questions, 8): she gets the Dark Lord's bonus, and the Mordor trait's grunts spread to her as to any Mordor unit.
+- **Shelob is Mordor's:** she lies on Mordor's border at Cirith Ungol and serves none but herself, but she is Mordor's as the Orcs of the Tower are: she gets the Dark Lord's bonus, and the Mordor trait's grunts spread to her as to any Mordor unit.
 
 
 ### The forge of Erebor
@@ -279,7 +279,7 @@ A unit tag for Treebeard, Sauron, the Olog-hai, Shelob and the big PvE enemies (
 - **Evenstar** brings **Grace**, a status that cheats death once:
   - **The ally:** of the living allies within 2 hexes of Arwen as she casts, herself among them, the one with the lowest Health %; ties go to the nearer, then the fixed order, so with everyone at full Health she takes Grace herself. It is chosen at the cast, and Grace lands on it at the release wherever it then stands, as a heal on an ally does (Ability timing below).
   - **Grace,** for 5 seconds: the next damage of any kind that would bring the unit to 0 Health leaves it at 1 Health instead. Grace then ends, and the unit heals 1.0 H, worked out as Grace landed, so it heals even if Arwen has fallen since. Grace saves once; the next fatal damage kills.
-  - **Only damage:** an execute isn't damage, so it goes through Grace and kills the unit, and Grace is left unspent (section 7, Control effects; `roster-plan.md`, Open questions, 12). So Grishnákh's Sneak answers the Evenstar.
+  - **Only damage:** an execute isn't damage, so it goes through Grace and kills the unit, and Grace is left unspent (section 7, Control effects). So Grishnákh's Sneak answers the Evenstar.
   - **Not a shield, heal or control effect:** Grace takes no damage itself, and nothing shrugs or blocks it. A new Grace replaces the one a unit has, with its own heal and time (section 12, item 7).
   - The Grace's duration doesn't scale with star level; its heal does, as heals do (Ability values below).
 - **Shelob** is Large (section 4), and the ninth 5-cost.
@@ -916,11 +916,11 @@ Built from day one to:
    - *Grace saves and heals the bearer*: the strongest for the bearer, but it makes Grace the one help Grip lets through, a rule to explain.
 
    No strategy without an answer (section 1) is kept either way: Grip is the Ring's drawback, not an answer to a strategy. Readable at a glance (section 1) favours the first, which needs no rule beyond those on screen.
-7. **Arwen's Evenstar: whom it picks, and a second Grace** (roster slice C): *chosen on 7 December 2026, by the user: as the roster plan has it.* Evenstar picks the unit within 2 hexes of Arwen with the lowest Health %, herself included, so with everyone at full Health she graces herself, and she may grace a unit that has Grace already; a new Grace replaces the old one, with its own heal and time, whatever their sizes. The options were:
+7. **Arwen's Evenstar: whom it picks, and a second Grace** (roster slice C): *chosen on 7 December 2026, by the user.* Evenstar picks the unit within 2 hexes of Arwen with the lowest Health %, herself included, so with everyone at full Health she graces herself, and she may grace a unit that has Grace already; a new Grace replaces the old one, with its own heal and time, whatever their sizes. The options were:
    - *whom it picks:* the lowest Health % within 2 hexes, herself included (chosen), one selector the sim has and easy to read; or preferring units without Grace, so her casts spread out, at the cost of one more rule to read and test;
    - *a second Grace:* the new one replaces the old (chosen), the simplest; or the stronger one stays, so a 1★ Arwen can't overwrite a 3★'s Grace.
 8. **Shelob's poison and Wounded: one new mechanic or two** (roster slice D): *chosen on 7 December 2026, by the user: counted as one, the poison bringing Wounded with it, as Gríma's selector is counted as part of his drain (item 5).* Shelob's Sting of Shelob (section 5) needed two pieces the sim didn't have: the poison, damage once a second through the fight's queue, and the Wounded status, which cuts healing received. The complexity budget allows a unit one new mechanic (`content-checklist.md` section 2). Nothing but the poison gives Wounded, and her card names it as what the poison does, in one sentence. The options were:
-   - *count them as one* (chosen): the roster plan's Shelob, and the one answer it gives to the heals it spreads from one unit to four (No strategy without an answer, section 1), in a card line of 120 characters;
+   - *count them as one* (chosen): Shelob, and the one answer it gives to the heals it spreads from one unit to four (No strategy without an answer, section 1), in a card line of 120 characters;
    - *a plain poison, without Wounded*: within the budget, but nothing in the game then cuts healing, and the heals have no answer but burst;
    - *Wounded on her sting, without the poison*: a stun, a blow of true damage and Wounded for 4 seconds; within the budget and less engine work, with no damage over time, but the venom is what Shelob is, and the blow would repeat Glóin's.
 9. **Wounded with overtime's cut** (roster slice D): *chosen on 7 December 2026, by the user: they multiply.* Overtime already cuts the healing units receive, by 10% for each full second up to 70% (section 7, Board and timing), and Wounded cuts it by its percent (section 7, Healing). The options were:
@@ -940,7 +940,7 @@ These are deliberately left out of the base game and will be revisited once it i
 
 ### Traits that carry something across rounds
 
-The breeding pits (Isengard) and the forge of Erebor (Dwarf) are the first traits whose progress a player keeps from round to round (section 4); more such traits, once the roster has been played and tuned (`roster-plan.md`, Later).
+The breeding pits (Isengard) and the forge of Erebor (Dwarf) are the first traits whose progress a player keeps from round to round (section 4); more such traits, once the roster has been played and tuned.
 
 ### Phone and tablet apps
 
