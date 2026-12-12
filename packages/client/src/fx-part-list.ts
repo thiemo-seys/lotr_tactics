@@ -6,6 +6,7 @@
 import type { Quaternion } from 'three';
 import { AuraView } from './fx-auras.js';
 import { BoltView } from './fx-bolts.js';
+import { EruptionView } from './fx-eruption.js';
 import { GraceView } from './fx-graces.js';
 import { HealView } from './fx-heals.js';
 import { HornView } from './fx-horns.js';
@@ -33,5 +34,6 @@ export function fxParts(shared: SharedLayers, billboard: Quaternion, lamp: Lamp)
     new BoltView(shared, billboard, lamp),
     new UnseenView(shared, billboard, lamp),
     new IronView(shared, billboard, lamp),
+    new EruptionView(shared, billboard, lamp),
   ];
 }

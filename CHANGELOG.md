@@ -134,6 +134,7 @@ What changes in the game for the people who play it: new content, changed rules 
 
 ### Art and animation
 
+- **Changed** Summons erupt: the seams of their hex flash white-hot, a roaring column of fire bursts up with embers, rocks and a ring of fire, and the grunt rises out of the ground inside it, glowing and cooling. The Mordor trait's grunts and Gothmog's Unleash the Orcs come this way.
 - **Changed** A unit immune to stuns wears an iron skin: riveted plates of steel light close up it from the feet over a hex of iron, a stun that bounces off flares them with sparks as its gold stars break, and as it ends the plates peel away in falling flakes. Uglúk's Bred for war and Miruvor have it.
 - **Changed** A unit that can't be targeted goes into the unseen: it burns away from the feet up into motes of pale light, with a dark ripple across the ground, and stays only as a faint wavering outline with motes drifting round it until the motes rush back and it forms again. Frodo's Slip away, the One Ring's bearer at the start of a fight and Orcrist have it.
 - **Changed** Spell bolts fly as living fire in their ability's colour: kindled in the caster's hand, a roiling ball white-hot at its heart trails fire and smoke and lights the ground as it passes, then bursts on each unit it strikes, catching and burning on it a moment and leaving a scorch and embers. Alatar's Blue fire and the Ringwraith's Black Breath have it.

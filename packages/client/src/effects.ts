@@ -37,6 +37,7 @@ import { Strikes } from './strikes.js';
 import { Bolts } from './bolts.js';
 import { Unseens } from './unseen.js';
 import { Irons } from './irons.js';
+import { Eruptions } from './eruptions.js';
 import { Lifesteal } from './lifesteal.js';
 import { Shields } from './shields.js';
 import { Poisons } from './poisons.js';
@@ -95,12 +96,9 @@ const T = TICKS_PER_SECOND;
 
 /** Seconds of the look's times as ticks of display time. */
 const ticks = (seconds: number): number => seconds * T;
-
 const TIER_RANK: Readonly<Record<GiftTier, number>> = { silver: 0, gold: 1, mithril: 2 };
-
 /** Ticks a hit-stop holds, and then takes to catch up at twice the speed. */
 export const HIT_STOP_TICKS = ticks(EFFECTS.big.hitStop);
-
 /** The interrupt's drop and fizzle, from their own module (drops.ts). */
 export { DROP_TICKS, dropShare, fizzleColour };
 
@@ -179,6 +177,8 @@ export class Effects {
   readonly unseen: Unseens;
   /** Units immune to stuns: their iron skins, and the stuns that bounce off them (irons.ts). */
   readonly irons: Irons;
+  /** Summons coming up out of the ground in a column of fire (eruptions.ts). */
+  readonly eruptions = new Eruptions();
   /** The parts that only drop their marks as they end, and those that read each event themselves. */
   private readonly parts: readonly { prune(time: number, still: boolean): void; event?(e: CombatEvent): void }[];
 
@@ -187,7 +187,7 @@ export class Effects {
     this.horns = new Horns(playback);
     this.unseen = new Unseens(playback);
     this.irons = new Irons(playback);
-    this.parts = [this.shields, this.heals, this.horns, this.strikes, this.bolts, this.unseen, this.irons];
+    this.parts = [this.shields, this.heals, this.horns, this.strikes, this.bolts, this.unseen, this.irons, this.eruptions];
     this.tethers = new Tethers(playback);
     this.graces = new Graces(playback, this.hitStops, HIT_STOP_TICKS);
     this.poisons = new Poisons(playback);
