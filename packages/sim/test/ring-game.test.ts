@@ -1,5 +1,3 @@
-// The One Ring in the game (docs/game-spec.md section 9.11).
-
 import { describe, expect, it } from 'vitest';
 import { Bot } from '../src/bots/bot.js';
 import { RING } from '../src/data/ring.js';
@@ -18,7 +16,6 @@ describe('the One Ring arriving', () => {
     expect(ring).toMatchObject({ ring: true, item: null, unitId: 'bilbo' });
     expect(options.filter((o) => o.ring)).toHaveLength(1);
     expect(game.state.ring.state).toBe('offered');
-    // Time runs out for every group: the Ring is never picked automatically, and waits.
     while (game.state.phase === 'council') game.advance();
     expect(ring.pickedBy).toBeNull();
     expect(game.state.ring.state).toBe('waiting');
@@ -50,10 +47,8 @@ describe('Corruption', () => {
     ring.bear(frodo);
     nextPlanning(game);
     expect(ring.corruption).toBe(1);
-    // The 2-4 Council doesn't count; 2-5 is Frodo's second round.
     nextPlanning(game);
     expect([game.state.round, ring.corruption]).toEqual([5, 2]);
-    // Unworn with nobody on the board to take it, the Ring gains nothing.
     expect(game.act(0, { type: 'sell', from: placeOf(playerOf(game, 0), frodo)! }).ok).toBe(true);
     playerOf(game, 0).returnEverything();
     nextPlanning(game);
@@ -101,7 +96,6 @@ describe('the bearer', () => {
     expect(game.act(0, { type: 'ring', to: null as never }).ok).toBe(false);
     expect(game.act(0, { type: 'ring', to: { bench: 6 } }).ok).toBe(true);
     expect(ring.bearer).toBe(b);
-    // A third Gimli merges the two; the merged unit keeps the first's id and bears the Ring.
     poolOf(game).take('gimli');
     playerOf(game, 0).gold = 0;
     playerOf(game, 0).gain('gimli');

@@ -1,8 +1,3 @@
-/* The Compendium (docs/game-spec.md section 12, The Compendium): a drawer on the play page's right, over
-   the board, that doesn't pause the game. This file lays it out; its two looks, chosen in the menu,
-   colour and set it: the codex (compendium-codex.css) and Lórien (compendium-lorien.css and
-   compendium-lorien-lists.css). Cormorant Garamond sets the book's text in both. */
-
 @import '@fontsource/cormorant-garamond/latin-500.css';
 @import '@fontsource/cormorant-garamond/latin-500-italic.css';
 @import '@fontsource/cormorant-garamond/latin-600.css';
@@ -14,11 +9,9 @@
 .compendium {
   --book-serif: 'Cormorant Garamond', Georgia, serif;
   position: absolute;
-  /* Below the top bar, which floats over the board (style.css, --hud-clear). */
   top: var(--hud-clear, 0px);
   right: 0;
   bottom: 0;
-  /* Under the top bar's menus and the bar over the shop, over the side panels. */
   z-index: var(--z-panel);
   display: flex;
   flex-direction: column;
@@ -78,13 +71,10 @@
   outline-offset: 2px;
 }
 
-/* ---------------------------------------------------------------- Head and tabs */
-
 .cm-head {
   display: flex;
   gap: 14px;
   align-items: center;
-  /* Room above for the round's caption, which hangs from the top bar over the drawer in fights. */
   padding: calc(var(--hud-banner-clear, 0px) - var(--hud-clear, 0px) + 4px) 22px 10px;
 }
 
@@ -149,7 +139,6 @@
 .cm-body {
   flex: 1;
   min-height: 0;
-  /* Clear of the level, gold and timer tiles over its foot. */
   padding: 22px 24px 80px;
   overflow-y: auto;
   scrollbar-width: thin;
@@ -158,8 +147,6 @@
 .cm-index h4 {
   margin: 0 0 10px;
 }
-
-/* ---------------------------------------------------------------- Shared pieces */
 
 .cm-info {
   min-width: 0;
@@ -295,8 +282,6 @@
   gap: 10px;
 }
 
-/* ---------------------------------------------------------------- Traits */
-
 .cm-emblem {
   display: grid;
   flex: none;
@@ -341,8 +326,6 @@
   height: 20px;
 }
 
-/* ---------------------------------------------------------------- Items */
-
 .cm-glow {
   display: grid;
   flex: none;
@@ -386,8 +369,6 @@
   flex-wrap: wrap;
   gap: 6px;
 }
-
-/* ---------------------------------------------------------------- Statuses, rules and search */
 
 .cm-statuses {
   display: grid;

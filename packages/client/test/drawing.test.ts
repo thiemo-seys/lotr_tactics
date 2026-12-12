@@ -4,17 +4,12 @@ import { PRESETS } from '../src/boards.js';
 import { ModelSwaps, Redraws } from '../src/drawing.js';
 import { Playback } from '../src/playback.js';
 
-// When the scene draws a frame, and when pawns swap for their models (docs/viewer-spec.md section 4,
-// In the viewer).
-
-/** A frame at 60 frames a second, in seconds. */
 const FRAME = 1 / 60;
 
 function fight(): Playback {
   return new Playback(createCombat({ seed: 1, stage: 2, teams: { A: PRESETS.duel, B: PRESETS.duel } }));
 }
 
-/** Whether each of `count` frames in a row is drawn. */
 function frames(count: number, draw: () => boolean): boolean[] {
   return Array.from({ length: count }, draw);
 }
@@ -28,7 +23,6 @@ describe('when the scene draws a frame', () => {
     p.advance(FRAME);
     expect(redraws.due(p, 0, false)).toBe(true);
 
-    // A frame of real time passes before each frame is drawn.
     const next = () => {
       p.advance(FRAME);
       return redraws.due(p, 0, false);
@@ -38,7 +32,6 @@ describe('when the scene draws a frame', () => {
     p.step();
     expect(redraws.due(p, 0, false)).toBe(true);
 
-    // Display time runs on a little past the end, then stops; the units' clips run on after it.
     p.playing = true;
     while (!p.combat.isOver()) p.advance(1);
     p.advance(10);
@@ -78,7 +71,6 @@ describe('when the scene draws a frame', () => {
     const p = fight();
     p.playing = false;
     expect(frames(3, () => redraws.due(p, 0, false, false, true))).toEqual([true, true, true]);
-    // Under reduced motion the ambience holds still, so only a change draws.
     expect(frames(3, () => redraws.due(p, 0, true, false, true))).toEqual([false, false, false]);
     redraws.change();
     expect(frames(2, () => redraws.due(null, 0, true, false, true))).toEqual([true, false]);
@@ -93,7 +85,6 @@ describe('when the scene draws a frame', () => {
     redraws.change();
     expect(frames(3, () => redraws.due(p, 0, false))).toEqual([true, false, false]);
 
-    // The same for planning that holds still and for the board alone.
     redraws.due(null, 0, false);
     redraws.change();
     expect(frames(3, () => redraws.due(null, 0, false))).toEqual([true, false, false]);
@@ -128,7 +119,6 @@ describe('when the scene draws a frame', () => {
   });
 });
 
-/** A unit's view in the scene: a pawn until it swaps for its model. */
 interface View {
   readonly unitId: string;
   model: boolean;
@@ -138,13 +128,11 @@ function pawns(...units: string[]): View[] {
   return units.map((unitId) => ({ unitId, model: false }));
 }
 
-/** The scene's side of the swaps: the models loaded, how many times a view was tried, and the swap itself. */
 class Scene {
   readonly loaded = new Set<string>();
   tries = 0;
   readonly views: View[] = [];
 
-  /** Swaps a pawn for its model, if it has loaded. Whether it did. */
   readonly swap = (view: View): boolean => {
     this.tries++;
     if (view.model || !this.loaded.has(view.unitId)) return false;
@@ -152,7 +140,6 @@ class Scene {
     return true;
   };
 
-  /** One frame's swaps, as the scene makes them, with the models' shader `ready` or not: how many swapped. */
   frame(swaps: ModelSwaps, ready: boolean): number {
     const loaded = this.loaded.size;
     return swaps.due(ready, loaded) ? swaps.swapIn(loaded, this.views, this.swap) : 0;
@@ -180,7 +167,6 @@ describe('when pawns swap for their models', () => {
     const swaps = new ModelSwaps();
     const scene = new Scene();
     NINE.forEach((id) => scene.loaded.add(id));
-    // Units shown while the shader compiles are pawns, though their models have loaded.
     scene.views.push(...pawns(...NINE.slice(0, 4)));
     scene.frame(swaps, false);
     scene.views.push(...pawns(...NINE.slice(4)));
@@ -203,7 +189,6 @@ describe('when pawns swap for their models', () => {
   it('tries again only when more models load', () => {
     const swaps = new ModelSwaps();
     const scene = new Scene();
-    // Monsters and summons have no models, so they stay pawns.
     scene.views.push(...pawns('gimli', 'orc-grunt', 'legolas'));
     scene.loaded.add('gimli');
     expect(scene.frame(swaps, true)).toBe(1);

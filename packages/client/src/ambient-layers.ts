@@ -1,23 +1,14 @@
-// The arena's moving particles (docs/viewer-spec.md section 3, Ambience): embers off its fire, ash
-// falling through the scene and smoke drifting beyond the board, each one draw worked out on the GPU
-// from the time alone, so a frame costs the CPU nothing per particle. Their numbers are in
-// ambient-looks.ts; ambient.ts builds them for an arena.
-
 import * as THREE from 'three';
 import type { AshLook, EmbersLook, SmokeLook } from './ambient-looks.js';
 
-/** Uniforms every layer of one arena's ambience reads, shared by reference, so setting one sets it for all. */
 export interface Shared {
   readonly uTime: { value: number };
   readonly uCam: { value: THREE.Vector3 };
-  /** Device pixels per world unit at a depth of 1: a point's size in pixels is size × uScale / depth. */
   readonly uScale: { value: number };
   readonly uFogNear: { value: number };
   readonly uFogFar: { value: number };
-  /** The board and bench on the ground, as min x, min z, max x, max z. */
   readonly uBoard: { value: THREE.Vector4 };
   readonly uWind: { value: THREE.Vector2 };
-  /** 1 while the ambience is on, 0 while the person has switched it off, when the arena's fire glows as it was built. */
   readonly uOn: { value: number };
 }
 
@@ -34,7 +25,7 @@ export function sharedUniforms(): Shared {
   };
 }
 
-const COMMON = /* glsl */ `
+const COMMON = `
   uniform float uTime;
   uniform vec3 uCam;
   uniform float uScale;
@@ -59,7 +50,6 @@ const COMMON = /* glsl */ `
   }
 `;
 
-/** Four numbers from 0 to 1 for each of `count` particles, from `random`. */
 function seeds(count: number, random: () => number): Float32Array {
   const out = new Float32Array(count * 4);
   for (let i = 0; i < out.length; i++) out[i] = random();
@@ -68,7 +58,6 @@ function seeds(count: number, random: () => number): Float32Array {
 
 const blend = { transparent: true, depthWrite: false } as const;
 
-/** Sparks off the fire (`fire`) and the cracks (`cracks`), cooling from yellow to red as they rise and drift. */
 export function embers(shared: Shared, look: EmbersLook, fire: readonly THREE.Vector3[], cracks: readonly THREE.Vector3[], random: () => number): THREE.Points {
   const count = Math.min(look.count, fire.length + cracks.length);
   const position = new Float32Array(count * 3);
@@ -86,7 +75,7 @@ export function embers(shared: Shared, look: EmbersLook, fire: readonly THREE.Ve
     ...blend,
     blending: THREE.AdditiveBlending,
     uniforms: { ...shared, uRise: { value: look.rise }, uLife: { value: look.life }, uSize: { value: look.size }, uBright: { value: look.bright / 100 } },
-    vertexShader: /* glsl */ `
+    vertexShader: `
       ${COMMON}
       attribute vec4 aSeed;
       attribute float aKind;
@@ -120,7 +109,7 @@ export function embers(shared: Shared, look: EmbersLook, fire: readonly THREE.Ve
         gl_PointSize = max(s, 1.5);
       }
     `,
-    fragmentShader: /* glsl */ `
+    fragmentShader: `
       uniform float uBright;
       varying float vHeat;
       varying float vAlpha;
@@ -138,10 +127,8 @@ export function embers(shared: Shared, look: EmbersLook, fire: readonly THREE.Ve
   return points(geometry, material);
 }
 
-/** The room the ash falls through, round the board: it starts at `min` and is `size` across, wrapping. */
 const ASH_ROOM = { min: new THREE.Vector3(-24, -1, -28), size: new THREE.Vector3(48, 17, 50) };
 
-/** Faceted flakes falling through the scene round the board, turning as they fall; a few lit by the fire. */
 export function ash(shared: Shared, look: AshLook, random: () => number): THREE.Points {
   const position = new Float32Array(look.count * 3);
   for (let i = 0; i < look.count; i++) {
@@ -163,7 +150,7 @@ export function ash(shared: Shared, look: AshLook, random: () => number): THREE.
       uRoomMin: { value: ASH_ROOM.min },
       uRoomSize: { value: ASH_ROOM.size },
     },
-    vertexShader: /* glsl */ `
+    vertexShader: `
       ${COMMON}
       attribute vec4 aSeed;
       uniform float uFall;
@@ -199,7 +186,7 @@ export function ash(shared: Shared, look: AshLook, random: () => number): THREE.
         vWarm = step(0.88, aSeed.z);
       }
     `,
-    fragmentShader: /* glsl */ `
+    fragmentShader: `
       uniform float uOpacity;
       varying float vAlpha;
       varying float vSpin;
@@ -222,18 +209,12 @@ export function ash(shared: Shared, look: AshLook, random: () => number): THREE.
   return points(geometry, material);
 }
 
-/**
- * Smoke: banks drifting with the wind round `room` (min x, min z, size x, size z) and kept off the
- * board, and steam rising off the fire from `steam`; lit from below where `heat` (a texture over
- * `room`, 1 over the fire) says.
- */
 export function smoke(shared: Shared, look: SmokeLook, room: THREE.Vector4, steam: readonly THREE.Vector3[], heat: THREE.Texture, random: () => number): THREE.Mesh {
   const quad = new THREE.PlaneGeometry(1, 1);
   const geometry = new THREE.InstancedBufferGeometry();
   geometry.index = quad.index;
   geometry.setAttribute('position', quad.getAttribute('position'));
   geometry.setAttribute('uv', quad.getAttribute('uv'));
-  // Banks and steam in turn.
   const centre = new Float32Array(look.count * 4);
   let count = 0;
   for (let i = 0; i < look.count; i++) {
@@ -249,7 +230,7 @@ export function smoke(shared: Shared, look: SmokeLook, room: THREE.Vector4, stea
   const material = new THREE.ShaderMaterial({
     ...blend,
     uniforms: { ...shared, uSize: { value: look.size }, uOpacity: { value: look.opacity / 100 }, uRoom: { value: room }, tHeat: { value: heat } },
-    vertexShader: /* glsl */ `
+    vertexShader: `
       ${COMMON}
       attribute vec4 aCentre;
       attribute vec4 aSeed;
@@ -293,7 +274,7 @@ export function smoke(shared: Shared, look: SmokeLook, room: THREE.Vector4, stea
         vSeed = aSeed.z;
       }
     `,
-    fragmentShader: /* glsl */ `
+    fragmentShader: `
       uniform float uTime;
       uniform float uOpacity;
       varying vec2 vUv;

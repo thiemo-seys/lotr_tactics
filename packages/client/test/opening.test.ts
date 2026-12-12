@@ -10,11 +10,9 @@ const gift = (team: 'A' | 'B'): CombatEvent => ({ type: 'gift', tick: 0, team, g
 
 describe('a fight’s lead-in', () => {
   it('stands the board still, then gives each side’s Gifts a turn, both sides at once, ending at tick 0', () => {
-    // Team A has two Gifts, team B three: three turns after the still board.
     const opening = new Opening([gift('A'), gift('B'), gift('A'), gift('B'), gift('B')], { still: 1, turn: 0.5 });
     expect(opening.leadTicks).toBe(T + 3 * 0.5 * T);
     expect(opening.turned).toBe(true);
-    // Each side's first Gift as the still board ends, the next a turn later; the last turn ends at tick 0.
     expect([0, 1, 2].map((slot) => opening.giftTick(slot))).toEqual([-1.5 * T, -T, -0.5 * T]);
   });
 

@@ -1,7 +1,3 @@
-// Pieces the horns, strikes and bolts decisions share: today's cast marks as the game draws them
-// (telegraph, aim line, shockwave, a landing's sparks and glows), lines between units, points on a
-// model that follow its clip, and a stand-in to face that moves over time. Each a pure function of t.
-
 import * as THREE from 'three';
 import { TEAM_ROWS, distance, fromOffset } from '@lotr-tactics/sim';
 import { HEX_RADIUS, HEX_SPACING } from '../../../src/layout.js';
@@ -10,14 +6,10 @@ import { BOARD_COLOURS, EFFECTS, TEAM_COLOURS } from '../../../src/look.js';
 import { Burst, Glow, Ring, easeOut, kick, stretch } from '../kit.js';
 import { Actor, at, type Ctx, type Timed } from '../stage.js';
 
-/** The sides' colours, which telegraphs, aim lines and taunt lines are edged or drawn in. */
 export const SIDE = TEAM_COLOURS;
-/** Projectiles fly at the sim's 12 hexes a second. */
 export const SPEED = 12 * HEX_SPACING;
-/** When a melee blow lands after its attack starts. */
 export const STRIKE = 0.22;
 
-/** The ground points of the board's hexes within `radius` of a hex, the hex itself included. */
 export function hexesWithin(col: number, row: number, radius: number): THREE.Vector3[] {
   const centre = fromOffset({ col, row });
   const out: THREE.Vector3[] = [];
@@ -25,38 +17,29 @@ export function hexesWithin(col: number, row: number, radius: number): THREE.Vec
   return out;
 }
 
-/** How far a shockwave reaches from `centre` over `points`: the furthest, and half a hex more. */
 export function reachOf(centre: THREE.Vector3, points: readonly THREE.Vector3[]): number {
   return Math.max(...points.map((p) => Math.hypot(p.x - centre.x, p.z - centre.z))) + HEX_SPACING / 2;
 }
 
-/** When a ring easing out from `from` to `to` over `seconds` from `start` passes `radius`. */
 export function ringPasses(start: number, seconds: number, from: number, to: number, radius: number): number {
   const k = Math.min(1, Math.max(0, (radius - from) / (to - from)));
   return start + seconds * (1 - Math.cbrt(1 - k));
 }
 
-/** Something to face that moves over time: `face` takes an actor, so this is one that is only a position. */
 export function faceOver(f: (t: number) => THREE.Vector3): Actor {
   const o = Object.create(Actor.prototype) as Actor;
   Object.defineProperty(o, 'position', { value: (t: number, out = new THREE.Vector3()) => out.copy(f(t)) });
   return o;
 }
 
-/** Faces `before` until `t`, then `after`. */
 export function faceSwitch(before: Actor, after: Actor, t: number): Actor {
   return faceOver((x) => (x < t ? before : after).position(x));
 }
 
-/** A point that moves with something drawn, such as a weapon's head. */
 export interface Point {
   at(out?: THREE.Vector3): THREE.Vector3;
 }
 
-/**
- * A point on a model that follows its clip: the vertex of the part held by `bone` that `pick` scores
- * highest in the bind pose (the highest by default: an axe's head, a staff's top, a horn's bell).
- */
 export class Grip implements Point {
   private mesh: THREE.SkinnedMesh | null = null;
   private index = -1;
@@ -65,7 +48,6 @@ export class Grip implements Point {
     bone: string,
     pick: (v: THREE.Vector3) => number = (v) => v.y,
   ) {
-    // A model with several materials loads as several skinned meshes, one a material: search them all.
     const meshes: THREE.SkinnedMesh[] = [];
     actor.copy.model.traverse((o) => {
       if (o instanceof THREE.SkinnedMesh) meshes.push(o);
@@ -90,7 +72,6 @@ export class Grip implements Point {
       }
     }
   }
-  /** Where it is in the world as the actor is drawn now: call after the actors are updated for the frame. */
   at(out = new THREE.Vector3()): THREE.Vector3 {
     if (this.mesh === null || this.index < 0) return this.actor.chest(0, out);
     this.actor.group.updateMatrixWorld(true);
@@ -100,7 +81,6 @@ export class Grip implements Point {
   }
 }
 
-/** A thin line between two points that move, drawn while `strength(t)` is above 0. */
 export class Line implements Timed {
   readonly mesh: THREE.Mesh<THREE.CylinderGeometry, THREE.MeshBasicMaterial>;
   private readonly a = new THREE.Vector3();
@@ -134,13 +114,8 @@ export class Line implements Timed {
 }
 
 const HEX_FILL = new THREE.CircleGeometry(0.84, 6, Math.PI / 2);
-/** The hex edge the game draws telegraphs with. */
 export const HEX_EDGE = new THREE.RingGeometry(0.74, 0.88, 6, 1, Math.PI / 2);
 
-/**
- * Today's telegraph: the hexes lit in the ability's colour, edged in the caster's side's colour,
- * building and pulsing faster towards the release, each flashing as it lands and fading over 0.35 s.
- */
 export function telegraph(ctx: Ctx, points: readonly THREE.Vector3[], colour: number, side: 'A' | 'B', start: number, land: number): void {
   const fill = new THREE.MeshBasicMaterial({ color: colour, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
   const edge = new THREE.MeshBasicMaterial({ color: SIDE[side], transparent: true, depthWrite: false });
@@ -175,7 +150,6 @@ export function telegraph(ctx: Ctx, points: readonly THREE.Vector3[], colour: nu
   });
 }
 
-/** Today's aim line: from the caster's chest to the target's, firming up through the wind-up, in the ability's colour over the side's. */
 export function aimLine(ctx: Ctx, from: Actor, to: Actor, start: number, end: number, colour: number): void {
   const { aimLine: w } = EFFECTS;
   const x = (t: number) => (t - start) / (end - start);
@@ -194,7 +168,6 @@ export function aimLine(ctx: Ctx, from: Actor, to: Actor, start: number, end: nu
   });
 }
 
-/** Today's shockwave on landing, from `centre` out to `to`, with its fainter second ring and a burst of sparks. */
 export function shockwave(ctx: Ctx, centre: THREE.Vector3, to: number, t: number, colour: number, o: { strength?: number; sparks?: number } = {}): void {
   const { shockwave: s } = EFFECTS;
   const k = o.strength ?? 1;
@@ -206,7 +179,6 @@ export function shockwave(ctx: Ctx, centre: THREE.Vector3, to: number, t: number
   ctx.add(new Burst(ctx.root, { count: o.sparks, at: new THREE.Vector3(centre.x, 0.35, centre.z), start: t, colour, size: [0.04, 0.08], speed: [speed * 0.5, speed], life: [0.3, 0.6], up: 0.35, gravity: 5, glow: true, seed: 17 }));
 }
 
-/** Today's marks on a unit an ability reaches: an enemy's sparks and pale glow, or an ally's glow in the ability's colour. */
 export function reached(ctx: Ctx, unit: Actor, t: number, o: { enemy: boolean; colour: number; big: boolean; from?: THREE.Vector3 }): void {
   const { sparks, impactGlow } = EFFECTS;
   const chest = unit.chest(t);
@@ -219,13 +191,11 @@ export function reached(ctx: Ctx, unit: Actor, t: number, o: { enemy: boolean; c
   }
 }
 
-/** Today's big moment: a shake, and a hit-stop on the landing. */
 export function bigMoment(ctx: Ctx, t: number): void {
   ctx.shake(t, EFFECTS.big.shake);
   ctx.stop(t, EFFECTS.big.hitStop);
 }
 
-/** A texture of a soft vertical fade, bright at the bottom: for walls of light and columns. */
 export function fadeUpTexture(): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 4;
@@ -242,7 +212,6 @@ export function fadeUpTexture(): THREE.CanvasTexture {
   return texture;
 }
 
-/** A hex of the board: where it is, and its tile's colour. */
 export interface Cell {
   readonly col: number;
   readonly row: number;
@@ -250,7 +219,6 @@ export interface Cell {
   readonly colour: THREE.Color;
 }
 
-/** The board's hexes within `radius` of a hex, with their tiles' colours. */
 export function cellsWithin(col: number, row: number, radius: number): Cell[] {
   const centre = fromOffset({ col, row });
   const out: Cell[] = [];
@@ -264,10 +232,6 @@ export function cellsWithin(col: number, row: number, radius: number): Cell[] {
 }
 
 
-/**
- * Copies of the board's stone tiles over `cells`, drawn only while lifted: `place` lifts tile `i`,
- * tips it and colours it for this frame. Where it rests it is hidden, so the board shows.
- */
 export function stoneHexes(ctx: Ctx, cells: readonly Cell[]): { place(i: number, lift: number, tip: number, colour: THREE.Color): void } {
   const profile = [new THREE.Vector2(HEX_RADIUS, -0.16), new THREE.Vector2(HEX_RADIUS, -0.05), new THREE.Vector2(HEX_RADIUS - 0.05, 0), new THREE.Vector2(0, 0)];
   const material = new THREE.MeshStandardMaterial({ flatShading: true });
@@ -293,7 +257,6 @@ export function stoneHexes(ctx: Ctx, cells: readonly Cell[]): { place(i: number,
       p.set(cell.p.x, lift, cell.p.z);
       q.setFromEuler(e.set(tip, 0, tip * 0.6));
       mesh.setMatrixAt(i, m.compose(p, q, up ? one : zero));
-      // The board is drawn a little see-through over the dark ground: darken the copy to match.
       mesh.setColorAt(i, shade.copy(colour).multiplyScalar(0.82));
       mesh.instanceMatrix.needsUpdate = true;
       mesh.instanceColor!.needsUpdate = true;
@@ -301,18 +264,12 @@ export function stoneHexes(ctx: Ctx, cells: readonly Cell[]): { place(i: number,
   };
 }
 
-/** A sample of a swing: where the inner and outer edges of a weapon were at a time. */
 export interface SwingSample {
   readonly t: number;
   readonly inner: THREE.Vector3;
   readonly outer: THREE.Vector3;
 }
 
-/**
- * A weapon's path through a clip: its edges sampled from `from` to `to`, by drawing the actor at each
- * time once, on the first frame, and back at the frame's own time. So a trail can be drawn behind it
- * however the scene is scrubbed. Call `at` from `ctx.each`, which runs after the actors are drawn.
- */
 export class Swing {
   private cache: SwingSample[] | null = null;
   constructor(
@@ -339,7 +296,6 @@ export class Swing {
     }
     return this.cache;
   }
-  /** The edges at `t`, between samples. */
   at(t: number, now: number, inner: THREE.Vector3, outer: THREE.Vector3): boolean {
     const s = this.samples(now);
     const x = (t - this.from) / this.step;
@@ -352,11 +308,6 @@ export class Swing {
   }
 }
 
-/**
- * A trail behind a swing: a strip from its inner to its outer edge over the last `length` seconds,
- * bright at the weapon and fading behind it, drawn between `start` and `end`. `edge` keeps only the
- * outer part of the strip (0 for all of it, 0.8 for its outer fifth).
- */
 export class Trail {
   readonly mesh: THREE.Mesh<THREE.BufferGeometry, THREE.Material>;
   private readonly positions: Float32Array;

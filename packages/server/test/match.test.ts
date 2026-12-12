@@ -10,7 +10,6 @@ function freeOption(t: TestMatch): number {
   return t.match.game.state.council!.options.findIndex((o) => o.pickedBy === null);
 }
 
-/** Plays 1-1 out on the timers and returns the match at 1-2 planning. */
 function toPlanning(seed: number, people = [0]): TestMatch {
   const t = testMatch(seed, people);
   timeOut(t);
@@ -19,7 +18,6 @@ function toPlanning(seed: number, people = [0]): TestMatch {
   return t;
 }
 
-/** Plays on with the timers to the first Council, at 2-4, until it is seat 0's group's turn. */
 function toCouncilTurn(seed: number): TestMatch {
   const t = testMatch(seed, [0]);
   const turn = () => t.match.stepKind === 'council' && t.match.game.state.council!.groups[t.match.game.state.council!.group]!.includes(0);
@@ -41,7 +39,6 @@ describe('a fight’s lead-in', () => {
 
   it('makes the fight step as long as the longest fight with its own lead-in', () => {
     const fight = (finalTick: number, events: CombatEvent[]) => ({ result: { finalTick, events } });
-    // The shorter fight has two Gift turns more, which make it the longer to watch.
     const fights = [fight(30 * TICKS_PER_SECOND, []), fight(29 * TICKS_PER_SECOND, [gift('A'), gift('A')])];
     expect(longestShown(fights)).toBe(TIMERS.fightLead + 2 * TIMERS.giftTurn + 29);
     expect(longestShown([])).toBe(0);
@@ -58,9 +55,7 @@ describe('Match steps', () => {
     expect(view.me.items).toHaveLength(1);
     expect(view.me.shop.every((id) => id !== null)).toBe(true);
     expect(view.me.gold).toBe(3);
-    // The bots have put their units on the board.
     for (const p of t.match.game.state.players.slice(1)) expect(p.board.filter((u) => u !== null).length).toBeGreaterThanOrEqual(1);
-    // Bots get no messages.
     expect(t.inbox[1]).toEqual([]);
   });
 
@@ -73,7 +68,6 @@ describe('Match steps', () => {
 
   it('moves on to 1-2 planning, with the bots having planned', () => {
     const start = testMatch(2, [0]);
-    // Bots buy a unit at 1-1 with their 3 gold; the person still has theirs.
     for (const p of start.match.game.state.players.slice(1)) expect(p.gold).toBeLessThan(3);
     expect(start.match.view(0).me.gold).toBe(3);
     const t = toPlanning(2);
@@ -109,9 +103,7 @@ describe('Match steps', () => {
     expect(t.match.stepKind).toBe('fight');
     const round = last(t.inbox[0]!, 'round')!.round;
     expect([round.stage, round.round]).toEqual([1, 2]);
-    // The round comes just before the fight step's state.
     expect(t.inbox[0]!.at(-1)!.type).toBe('state');
-    // No Gifts yet in round 1-2, so each fight's lead-in is the still board alone.
     const longest = TIMERS.fightLead + Math.max(...round.fights.map((f) => f.result.finalTick)) / TICKS_PER_SECOND;
     const seconds = longest + TIMERS.fightHold + TIMERS.results + TIMERS.slack;
     const ms = Math.ceil(seconds * 1000);
@@ -135,10 +127,8 @@ describe('Match steps', () => {
     const sent = t.inbox[0]!.length;
     expect(t.match.act(0, { type: 'reroll' })).toEqual({ ok: true });
     expect(p.gold).toBe(gold - 2);
-    // Everyone sees it at once.
     expect(t.inbox[0]!.length).toBe(sent + 1);
     expect(last(t.inbox[0]!, 'state')!.state.me.gold).toBe(gold - 2);
-    // A board place is refused whether or not a unit stands there.
     expect(t.match.act(0, { type: 'sell', from: { col: 3, row: 3 } })).toEqual({ ok: false, reason: 'Units on the board are fighting.' });
     timeOut(t);
     expect([t.match.stepKind, t.match.game.state.stage, t.match.game.state.round]).toEqual(['planning', 1, 3]);
@@ -169,7 +159,6 @@ describe('Ready votes', () => {
     expect(last(t.inbox[3]!, 'state')!.state.ready).toEqual([0]);
     t.match.ready(3);
     expect(t.match.stepKind).toBe('fight');
-    // Ready resets for the fight step, where it means "finished watching".
     expect(t.match.view(0).ready).toEqual([]);
     t.match.ready(0);
     t.match.ready(3);
@@ -198,15 +187,12 @@ describe('Seats', () => {
     const t = testMatch(10, [0]);
     expect(t.match.game.state.players[0]!.gold).toBe(3);
     t.match.setConnected(0, false);
-    // The bot plans at once: it buys a unit with the seat's 3 gold.
     expect(t.match.game.state.players[0]!.gold).toBeLessThan(3);
     t.inbox[0]!.length = 0;
     timeOut(t);
     expect(t.inbox[0]).toEqual([]);
     t.match.setConnected(0, true);
-    // Rejoining mid-fight sends the round, then the state.
     expect(t.inbox[0]!.map((m) => m.type)).toEqual(['round', 'state']);
-    // The bot leaves the seat alone from now on: 1-2 brings only its income, 3 gold.
     const before = t.match.view(0).me;
     timeOut(t);
     expect([t.match.stepKind, t.match.game.state.round]).toEqual(['planning', 2]);
@@ -220,7 +206,6 @@ describe('Seats', () => {
     const { options } = t.match.game.state.council!;
     const time = t.host.time;
     t.match.setConnected(0, false);
-    // The bot picked at once, without waiting for the timer.
     expect(t.host.time).toBe(time);
     expect(options.some((o) => o.pickedBy === 0)).toBe(true);
   });
@@ -244,11 +229,9 @@ describe('Seats', () => {
     const sliced = toPlanning(12);
     sliced.match.leave(0);
     const { host, match } = sliced;
-    // Nothing is played once the deadline has come.
     const turn = match.game.state.turn;
     match.update(host.time);
     expect(match.game.state.turn).toBe(turn);
-    // A clock that moves on a millisecond each time it is read, so each update plays a step or so.
     host.now = () => ++host.time;
     let updates = 0;
     while (!match.isOver() && updates++ < 1000) match.update(host.time + 2);
@@ -279,7 +262,6 @@ describe('Seats', () => {
       if (t.match.stepKind === 'council') timeOut(t);
       else t.match.ready(0);
     }
-    // A clock that moves on a millisecond each time it is read, so each update plays a step.
     t.host.now = () => ++t.host.time;
     while (t.match.stepKind !== 'fight' && !t.match.isOver()) t.match.update(t.host.time + 2);
     expect([t.match.stepKind, t.match.isFinishing()]).toEqual(['fight', true]);
@@ -296,7 +278,6 @@ describe('Seats', () => {
     while (!t.match.isOver() && steps++ < 500) {
       if (t.match.stepKind === 'council') timeOut(t);
       else if (t.match.game.state.players[0]!.placement === null) t.match.ready(0);
-      // Out of the game, the person watches their last fight on the timer.
       else timeOut(t);
     }
     expect(t.match.isOver()).toBe(true);
@@ -333,7 +314,6 @@ describe('Test starts', () => {
     const t = testStartMatch(3, { stage: 3, round: 2, gold: 50 });
     const view = last(t.inbox[0]!, 'state')!.state;
     expect([view.stage, view.round, view.step.kind]).toEqual([3, 2, 'planning']);
-    // The person's seat was played: it has units, and only it got the extra gold.
     expect(t.match.game.state.players[0]!.board.some((u) => u !== null)).toBe(true);
     expect(t.match.game.state.players[0]!.gold).toBe(plain.match.game.state.players[0]!.gold + 50);
     expect(t.match.game.state.players.slice(1).map((p) => p.gold)).toEqual(plain.match.game.state.players.slice(1).map((p) => p.gold));
@@ -366,7 +346,6 @@ describe('Test starts', () => {
 });
 
 describe('Bots in a Council', () => {
-  /** Plays on with the timers until a Council turn starts, at 2-4, with no option taken yet. */
   function toCouncil(seed: number): TestMatch {
     const t = testMatch(seed, [0]);
     while (t.match.stepKind !== 'council') timeOut(t);
@@ -405,7 +384,6 @@ describe('Bots in a Council', () => {
 
   it('start the next group once the bots complete theirs', () => {
     const t = toCouncil(23);
-    // The person, with the lowest HP, picks in the first group; the second has only bots.
     expect(t.match.game.state.council!.groups[0]).toContain(0);
     expect(t.match.act(0, { type: 'pick', option: freeOption(t) }).ok).toBe(true);
     t.host.wait(TIMERS.councilBotPick * 3);
@@ -420,12 +398,10 @@ describe('Bots in a Council', () => {
   it('pick at once, with no paced picks, once the last person leaves partway through a turn', () => {
     const t = toCouncil(25);
     const council = t.match.game.state.council!;
-    // The person's group has a bot still to pick.
     expect(council.groups[0]).toContain(0);
     const partner = council.groups[0]!.find((seat) => seat !== 0)!;
     expect(picked(t, partner)).toBe(false);
     t.match.leave(0);
-    // Every group picked at once, and planning began.
     expect(t.match.game.state.phase).toBe('planning');
     expect(t.match.record().inputs.some((input) => input.kind === 'botPick')).toBe(false);
   });

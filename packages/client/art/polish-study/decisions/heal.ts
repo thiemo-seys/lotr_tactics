@@ -1,7 +1,3 @@
-// Heals: Shagrat and Grishnákh wound Boromir and Gimli, Elrond's Healer of Rivendell heals the
-// two of them (the allies with the lowest Health %) and gives them Magic Resist, and the Orcs strike
-// again. Today a heal is only a soft glow in the ability's colour and a green number.
-
 import * as THREE from 'three';
 import { decision } from '../decision.js';
 import { Burst, Flight, Glow, NOISE_GLSL, Ring, additive, canvasTexture, easeIn, easeOut, envelope, glowMap, glowSprite, groundQuad, hash, kick, smooth } from '../kit.js';
@@ -12,24 +8,15 @@ type K = 'elrond' | 'boromir' | 'gimli' | 'shagrat' | 'grishnakh';
 
 interface Beats {
   readonly cast: number;
-  /** When the heal lands on both. */
   readonly land: number;
-  /** The two healed, Boromir then Gimli. */
   readonly targets: readonly Actor[];
-  /**
-   * Lands the heal on the bars, filling over `seconds` (0 jumps, as the game does), with the blows
-   * after it. Each look calls it once.
-   */
   apply(seconds: number): void;
 }
 
-/** Healer of Rivendell's colour (unit-looks.ts), and a paler cut of it. */
 const MINT = 0x9cf0b0;
 const PALE = 0xe2ffe8;
-/** The Magic Resist buff's ring (look.ts, buff colours). */
 const MR = 0xb89cff;
 
-/** A ring of runes on the ground, for the AAA look's sigils. */
 function sigilTexture(): THREE.Texture {
   return canvasTexture(256, (g) => {
     g.translate(128, 128);
@@ -43,7 +30,6 @@ function sigilTexture(): THREE.Texture {
     g.beginPath();
     g.arc(0, 0, 92, 0, Math.PI * 2);
     g.stroke();
-    // Runes between the circles: short strokes in threes, after the Elvish letters.
     for (let i = 0; i < 16; i++) {
       g.save();
       g.rotate((i / 16) * Math.PI * 2);
@@ -60,7 +46,6 @@ function sigilTexture(): THREE.Texture {
       g.stroke();
       g.restore();
     }
-    // A six-pointed star of leaves inside.
     g.lineWidth = 3;
     for (let i = 0; i < 6; i++) {
       g.save();
@@ -75,7 +60,6 @@ function sigilTexture(): THREE.Texture {
   });
 }
 
-/** A vertical fade for columns of light: bright at the foot, nothing at the top. */
 function columnTexture(): THREE.Texture {
   return canvasTexture(128, (g) => {
     const v = g.createLinearGradient(0, 0, 0, 128);
@@ -88,7 +72,6 @@ function columnTexture(): THREE.Texture {
   });
 }
 
-/** A rising column of light, with streaks of noise running up it: the AAA look's. */
 function risingMaterial(): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     uniforms: { time: { value: 0 }, opacity: { value: 0 }, colour: { value: new THREE.Color(MINT) }, core: { value: new THREE.Color(PALE) } },
@@ -96,7 +79,7 @@ function risingMaterial(): THREE.ShaderMaterial {
     depthWrite: false,
     blending: THREE.AdditiveBlending,
     side: THREE.DoubleSide,
-    vertexShader: /* glsl */ `
+    vertexShader: `
       varying vec2 vUv; varying vec3 vN; varying vec3 vV;
       void main() {
         vUv = uv;
@@ -105,7 +88,7 @@ function risingMaterial(): THREE.ShaderMaterial {
         vV = normalize(-mv.xyz);
         gl_Position = projectionMatrix * mv;
       }`,
-    fragmentShader: /* glsl */ `
+    fragmentShader: `
       uniform float time; uniform float opacity; uniform vec3 colour; uniform vec3 core;
       varying vec2 vUv; varying vec3 vN; varying vec3 vV;
       ${NOISE_GLSL}
@@ -148,7 +131,6 @@ export default decision<Beats, K>({
     c.shagrat.face = c.boromir;
     c.grishnakh.face = c.gimli;
 
-    // The Orcs' blows: two each before the heal, one each after.
     const blows: { t: number; from: Actor; to: Actor; amount: number }[] = [
       { t: 0.15, from: c.shagrat, to: c.boromir, amount: 0.2 },
       { t: 0.4, from: c.grishnakh, to: c.gimli, amount: 0.18 },
@@ -168,13 +150,11 @@ export default decision<Beats, K>({
 
     c.elrond.play(cast, 'cast');
     c.elrond.play(land + 0.5, 'idle');
-    // The cast's gathering glow, as the game draws it.
     ctx.add(new Glow(ctx.root, (t) => c.elrond.hand(t), (t) => (t >= cast && t < land + 0.1 ? Math.min(1, (t - cast) / (land - cast)) * (t < land ? 1 : 1 - (t - land) / 0.1) : 0), 1.4, MINT));
 
     const targets = [c.boromir, c.gimli];
     const amounts = [0.3, 0.25];
     for (const u of targets) ctx.number(u, land, '+250', NUMBER_COLOURS.heal);
-    // The Magic Resist buff's thin ring under each, as the game draws it, growing in over 0.15 s.
     const hexRing = new THREE.RingGeometry(0.76, 0.88, 6, 1, Math.PI / 2);
     for (const u of targets) {
       const ring = new THREE.Mesh(hexRing, new THREE.MeshBasicMaterial({ color: MR, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
@@ -208,7 +188,6 @@ export default decision<Beats, K>({
     blurb: 'The game as it is.',
     build(ctx, _c, b) {
       b.apply(0);
-      // An ally an ability reaches glows in its colour for 0.4 s (effects.ts, land).
       for (const u of b.targets) ctx.add(new Glow(ctx.root, (t) => u.chest(t), (t) => kick(t - b.land, 0.4, 0.15), 1.6, MINT));
     },
   },
@@ -249,7 +228,6 @@ export default decision<Beats, K>({
           ctx.add(new Ring(ctx.root, { at: u.home.clone().setY(0.04), start: b.land, seconds: 0.5, from: 0.25, to: 0.85, colour: MINT, opacity: 0.8, width: 0.12, blending: THREE.AdditiveBlending, sides: 6 }));
           ctx.add(new Glow(ctx.root, (t) => u.chest(t), (t) => 0.6 * kick(t - b.land, 0.45, 0.15), 1.3, MINT));
         });
-        // A few leaves leave Elrond's hand as it goes off.
         ctx.add(new Burst(ctx.root, { count: 8, at: c.elrond.hand(b.land), start: b.land - 0.04, colour: 0xb4ee9a, size: [0.04, 0.07], speed: [1.2, 2.2], life: [0.35, 0.55], up: 0.8, gravity: 1, glow: true, shard: true, seed: 4 }));
       },
     },
@@ -270,7 +248,6 @@ export default decision<Beats, K>({
           const motes = Array.from({ length: MOTES }, () => glowSprite(ctx.root, 0xffffff, { order: 7 }));
           ctx.each((t) => {
             const p = u.position(t);
-            // The shaft comes down from above in 0.15 s, holds, and thins as it fades.
             const down = easeOut((t - (b.land - 0.15)) / 0.15);
             const fade = envelope(t, b.land - 0.15, b.land + 0.95, 0.01, 0.55);
             column.visible = down > 0 && fade > 0;
@@ -332,7 +309,6 @@ export default decision<Beats, K>({
             });
           });
           ctx.add(new Glow(ctx.root, (t) => u.chest(t), (t) => kick(t - b.land, 0.4, 0.12), 1.4, PALE));
-          // Two halos rising from the feet to over the head.
           for (let h = 0; h < 2; h++) {
             const ring = new THREE.Mesh(halo, new THREE.MeshBasicMaterial({ color: h === 0 ? PALE : MINT, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
             ring.rotation.x = Math.PI / 2;
@@ -349,7 +325,6 @@ export default decision<Beats, K>({
             });
           }
           ctx.add(new Burst(ctx.root, { count: 10, at: u.home.clone().setY(0.15), start: b.land, colour: PALE, size: [0.03, 0.05], speed: [0.6, 1.2], life: [0.5, 0.8], up: 4, gravity: -1.5, glow: true, seed: 7 + ti }));
-          // A glint running along the bar as it fills.
           const glint = barSprite(ctx.root, PALE, glowMap());
           ctx.each((t) => {
             const k = envelope(t, b.land, b.land + 0.6, 0.05, 0.25);
@@ -383,7 +358,6 @@ export default decision<Beats, K>({
             toCamera.subVectors(ctx.camera.position, home).setY(0).normalize();
             pieces.place((i, out) => {
               if (i === 0) {
-                // The big one: pops out in front of the chest, swells, rises and shrinks away.
                 const age = t - b.land;
                 const x = age / 0.95;
                 if (x < 0 || x >= 1) return null;
@@ -419,7 +393,6 @@ export default decision<Beats, K>({
         const sigilMap = sigilTexture();
         const light0 = ctx.light(0);
         const light1 = ctx.light(1);
-        // Elrond's circle and the light gathering in his hand.
         const circle = groundQuad(ctx.root, 1.9, additive(MINT, sigilMap));
         ctx.each((t) => {
           const k = t < b.land ? smooth((t - b.cast) / (b.land - b.cast)) : 1 - smooth((t - b.land) / 0.5);
@@ -442,7 +415,6 @@ export default decision<Beats, K>({
 
         const column = new THREE.CylinderGeometry(0.5, 0.62, 2.4, 32, 1, true);
         b.targets.forEach((u, ti) => {
-          // The ribbon from Elrond's hand, along a curve that swings out to the side.
           const from = c.elrond.hand(b.land);
           const to = u.chest(b.land);
           const mid = from.clone().lerp(to, 0.5);
@@ -466,7 +438,6 @@ export default decision<Beats, K>({
           const light = ti === 0 ? light0 : light1;
           ctx.each((t) => {
             const p = u.position(t);
-            // The ribbon: its head leaves the hand 0.2 s before the heal lands, its tail follows it in.
             const head = smooth((t - (b.land - 0.2)) / 0.2);
             const tail = smooth((t - (b.land - 0.06)) / 0.26);
             ribbon.visible = head > 0 && tail < 1;
@@ -479,7 +450,6 @@ export default decision<Beats, K>({
               ribbonGlow.scale.setScalar(0.55);
               ribbonGlow.material.opacity = 1;
             }
-            // The sigil and the column of rising light.
             const k = envelope(t, b.land, b.land + 1.35, 0.08, 0.6);
             sigil.visible = rise.visible = k > 0;
             if (k > 0) {
@@ -506,7 +476,6 @@ export default decision<Beats, K>({
               m.material.color.setHex(r(7) < 0.4 ? MINT : 0xffffff);
               m.material.opacity = 1;
             });
-            // Light on the unit and the ground, and the bar flaring at its end as it fills.
             const lk = 7 * kick(t - b.land, 0.45, 0.08) + 2.2 * k;
             if (lk > 0.01 && t >= b.land) {
               light.position.set(p.x, 0.9, p.z);

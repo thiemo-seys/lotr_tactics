@@ -1,5 +1,3 @@
-// What moves in each arena (docs/viewer-spec.md section 3, Ambience; ambient-looks.ts).
-
 import { BOARD_HEXES, PLAYER } from '@lotr-tactics/sim';
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
@@ -10,7 +8,6 @@ import { Ambience } from '../src/ambient.js';
 import { benchToWorld, hexToWorld } from '../src/layout.js';
 import { ARENAS, ARENA_IDS, type ArenaId } from '../src/look.js';
 
-/** An arena, parsed from its .glb as the viewer loads it. */
 async function arena(id: ArenaId): Promise<THREE.Object3D> {
   const file = readFileSync(new URL(`../public/arenas/${id}.glb`, import.meta.url));
   const buffer = file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength);
@@ -18,7 +15,6 @@ async function arena(id: ArenaId): Promise<THREE.Object3D> {
   return gltf.scene;
 }
 
-/** The names of an arena's materials, from its .glb's JSON chunk. */
 function materials(id: ArenaId): string[] {
   const file = readFileSync(new URL(`../public/arenas/${id}.glb`, import.meta.url));
   const length = file.readUInt32LE(12);
@@ -73,11 +69,9 @@ describe("the arenas' ambience", () => {
     const area = boardArea();
     const lava = { ...AMBIENCE.mordor!.lava, firelightReach: 4, firelightPoints: 3 };
     const [, , maxX] = area;
-    // In a row off the board's right side: on the board, within the reach, just past it, and beyond.
     const at = (x: number): Point => ({ x, y: 0, z: 0 });
     const fire = [at(maxX - 1), at(maxX + 2), at(maxX + 3.9), at(maxX + 4.2), at(maxX + 4.6), at(maxX + 12), at(maxX + 20), at(maxX + 30)];
     const chosen = firelightFrom(fire, area, lava);
-    // Not within the reach and a margin, and not within 7 of another point: at most as many as asked.
     expect(chosen).toEqual([at(maxX + 4.6), at(maxX + 12), at(maxX + 20)]);
     for (const p of chosen) expect(fromBoard(area, p.x, p.z)).toBeGreaterThan(lava.firelightReach);
   });

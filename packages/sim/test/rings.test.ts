@@ -1,5 +1,3 @@
-// Rings of Power in the fight (docs/sim-spec.md section 12.7).
-
 import { describe, expect, it } from 'vitest';
 import { Fight, type CombatInput, type PlacedUnit, type UnitState } from '../src/combat/combat.js';
 import { finalDamage } from '../src/combat/damage.js';
@@ -15,7 +13,6 @@ function unitOf(fight: Fight, unitId: UnitId, team: Team = 'A'): UnitState {
   return fight.state.units.find((u) => u.unitId === unitId && u.team === team)!;
 }
 
-/** The first basic attack a unit lands, and the damage it should deal with a given amp. */
 function firstHit(fight: Fight, unitId: UnitId, ampPct: number): { amount: number; expected: number } {
   const source = unitOf(fight, unitId);
   const hit = ofType(stepTo(fight, 60), 'damage').find((e) => e.source === source.id && e.kind === 'attack')!;
@@ -72,7 +69,6 @@ describe('the Three', () => {
     const hasted = gimli.stats.attackSpeed;
     while (pippin.alive) fight.step();
     expect(gimli.stats.attackSpeed).toBe(hasted);
-    // Auras are updated at the start of the next tick.
     fight.step();
     expect(gimli.alive).toBe(true);
     expect(gimli.stats.attackSpeed).toBeCloseTo((hasted * 100) / 120);
@@ -130,8 +126,6 @@ describe('the Nine', () => {
   });
 
   it('make their bearer a Nazgûl, which slows no enemy near it', () => {
-    // design.md section 4: the Nazgûl trait is Hunters of the Ring, with no slow; the Nine's bearer
-    // and the Ringwraith make it active, and Beregond, next to the bearer, keeps his Attack Speed.
     const enemy = (items: readonly ('ring-of-the-nine' | 'blade')[]) =>
       unitOf(new Fight(input([placed('gimli', 3, 3, 1, items), placed('ringwraith', 2, 0)], [placed('beregond', 3, 3)])), 'beregond', 'B');
     const plain = enemy([]);
@@ -145,7 +139,6 @@ describe('the Nine', () => {
     expect(held.amount).toBe(held.expected);
     const unheld = firstHit(new Fight(input(board, [placed('beregond', 3, 3)])), 'gimli', 15);
     expect(unheld.amount).toBe(unheld.expected);
-    // Without the Nine, the One Ring's Corruption does nothing for Gimli.
     const plain = firstHit(new Fight({ ...input([placed('gimli', 3, 3), placed('sauron', 0, 0)], [placed('beregond', 3, 3)]), oneRingCorruption: 4 }), 'gimli', 0);
     expect(plain.amount).toBe(plain.expected);
   });
@@ -162,13 +155,11 @@ describe('the Nine', () => {
 
   it("let Éowyn deal double ability damage to their bearer", () => {
     const shieldmaiden = (items: readonly 'ring-of-the-nine'[]) => {
-      // Four Fireworks fill Éowyn's mana, so she casts at once.
       const fight = new Fight({
         ...input([placed('gimli', 3, 3, 1, items)], [placed('eowyn', 3, 3)]),
         gifts: { A: [], B: ['gandalfs-fireworks', 'gandalfs-fireworks', 'gandalfs-fireworks', 'gandalfs-fireworks'] },
       });
       const eowyn = unitOf(fight, 'eowyn', 'B');
-      // Her strike lands at her release, 1 + 12 = 13 (sim-spec 10.6).
       return ofType(stepTo(fight, 13), 'damage').find((e) => e.source === eowyn.id && e.kind === 'ability')!.amount;
     };
     const plain = shieldmaiden([]);

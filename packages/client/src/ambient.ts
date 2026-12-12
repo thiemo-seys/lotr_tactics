@@ -1,31 +1,18 @@
-// An arena's ambience (docs/viewer-spec.md section 3, Ambience): what moves in it, built once for
-// its loaded scenery from its look in ambient-looks.ts. It reads where the arena's fire and cracks
-// are from its materials' names, spreads the embers, steam, firelight and shimmer over them, and
-// keeps everything off the board and bench. Scenery only: it never changes a fight.
-
 import * as THREE from 'three';
 import { boardArea, firelightFrom, fromBoard, seeded, spread, type AmbientLook } from './ambient-looks.js';
 import { ash, embers, sharedUniforms, smoke, type Shared } from './ambient-layers.js';
 import { breathe, HeatMask } from './ambient-lava.js';
 import type { ArenaLook } from './look.js';
 
-/** How close to the board and bench an ember, a puff of steam or a shimmer may start. */
 const CLEAR_OF_BOARD = 2;
-/** How many points are sampled on the fire, and on the cracks, to spread things over. */
 const SAMPLES = { fire: 2000, cracks: 400 };
-/** How far apart the shimmer's sheets stand, and the most of them. */
 const SHEETS = { apart: 4, most: 40 };
-/** How many cells across the smoke's heat map has. */
 const HEAT_CELLS = 64;
-/** How far from the fire smoke is still lit by it. */
 const HEAT_REACH = 7;
 
 export class Ambience {
-  /** The embers, ash and smoke, to add to the scene. */
   readonly group = new THREE.Group();
-  /** The shimmer over the fire, for post.ts, or null if the arena has none. */
   readonly heat: HeatMask | null;
-  /** The points on the fire its firelight comes from. */
   readonly firelight: readonly THREE.Vector3[];
   private readonly shared: Shared = sharedUniforms();
   private readonly flicker: (seconds: number) => void;
@@ -56,15 +43,10 @@ export class Ambience {
     this.group.name = 'ambience';
   }
 
-  /** Switches the fire's breathing and firelight on, or off, leaving the arena's glow as it was built. */
   set on(on: boolean) {
     this.shared.uOn.value = on ? 1 : 0;
   }
 
-  /**
-   * Moves everything to `seconds` of the ambience's own time, seen from `camera` on a canvas
-   * `height` device pixels tall.
-   */
   update(seconds: number, camera: THREE.PerspectiveCamera, height: number): void {
     this.shared.uTime.value = seconds;
     this.flicker(seconds);
@@ -73,24 +55,19 @@ export class Ambience {
   }
 }
 
-/** Each loaded arena's ambience, built once. */
 const built = new WeakMap<THREE.Object3D, Ambience | null>();
 
-/** The ambience for a loaded arena with its look, built the first time it is asked for; null for an arena that is still. */
 export function ambienceFor(arena: THREE.Object3D, look: AmbientLook | null, arenaLook: ArenaLook): Ambience | null {
   if (!built.has(arena)) built.set(arena, look === null ? null : new Ambience(arena, look, arenaLook));
   return built.get(arena)!;
 }
 
 interface Parts {
-  /** Points on the fire, spread by area, in a random order. */
   readonly fire: THREE.Vector3[];
   readonly cracks: THREE.Vector3[];
-  /** The meshes of the fire's surfaces. */
   readonly fireMeshes: THREE.Mesh[];
 }
 
-/** Reads the fire and the cracks from the arena's meshes, by their materials' names, within the look's area and not `near` the board. */
 function read(arena: THREE.Object3D, look: AmbientLook, random: () => number, near: (x: number, z: number) => boolean): Parts {
   const fire: THREE.Triangle[] = [];
   const cracks: THREE.Triangle[] = [];
@@ -110,14 +87,12 @@ function read(arena: THREE.Object3D, look: AmbientLook, random: () => number, ne
     const count = index === null ? position.count : index.count;
     for (let i = 0; i < count; i += 3) {
       const [a, b, c] = [0, 1, 2].map((k) => new THREE.Vector3().fromBufferAttribute(position, index === null ? i + k : index.getX(i + k)).applyMatrix4(object.matrixWorld)) as [THREE.Vector3, THREE.Vector3, THREE.Vector3];
-      // Only what the camera can see: the fire round Mount Doom's crater, far off and high, is out.
       if (a.x >= x0 && a.x <= x1 && a.z >= z0 && a.z <= z1) into.push(new THREE.Triangle(a, b, c));
     }
   });
   return { fire: sample(fire, SAMPLES.fire, random, near), cracks: sample(cracks, SAMPLES.cracks, random, near), fireMeshes };
 }
 
-/** `count` points on `triangles`, as likely anywhere on them by area, none `near` the board, in a random order. */
 function sample(triangles: readonly THREE.Triangle[], count: number, random: () => number, near: (x: number, z: number) => boolean): THREE.Vector3[] {
   if (triangles.length === 0) return [];
   const sums: number[] = [];
@@ -145,7 +120,6 @@ function sample(triangles: readonly THREE.Triangle[], count: number, random: () 
   return out;
 }
 
-/** How close to the fire each cell of `room` is, 1 on it to 0 at HEAT_REACH, for lighting smoke from below. */
 function heatMap(fire: readonly THREE.Vector3[], room: THREE.Vector4): THREE.DataTexture {
   const data = new Uint8Array(HEAT_CELLS * HEAT_CELLS);
   const some = fire.filter((_, i) => i % 4 === 0);

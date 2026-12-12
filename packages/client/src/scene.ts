@@ -1,10 +1,3 @@
-// The Three.js scene: board, units, overlays and effects (docs/viewer-spec.md sections 3–5; the
-// effects are worked out in effects.ts and drawn by fx.ts), the
-// marker that shows where a dragged unit or item would go while planning, and which unit is under
-// the pointer, for its hover card and for dragging. Units are drawn as the model for their star
-// level once loaded (models.ts), monsters and summons as their 1★ models, playing the clips
-// animation.ts picks if it is rigged, and as pawns until then.
-
 import {
   BOARD_COLS,
   BOARD_HEXES,
@@ -64,146 +57,82 @@ import { sync, type EffectView } from './view-sync.js';
 import { Sigils } from './sigils.js';
 import { CameraHold } from './camera-hold.js';
 
-/** How far a board hex's corners are from its centre. */
 const HEX_TILE_RADIUS = HEX_RADIUS;
 
-/** How opaque the board's hexes are, so the paving under them shows through a little and they sit in the arena. */
 const BOARD_OPACITY = 0.72;
 
-/** The bench's tiles: darker stone, set into the paving. */
 const BENCH_COLOUR = 0x5f4c3b;
 
-/** How far a board hex and a bench tile stand, from the paving up to their tops at 0, and how much their top edges are bevelled. */
 const TILE_HEIGHT = 0.16;
 const TILE_BEVEL = 0.05;
 
-/** The space between a unit's label and the floating numbers above it, in pixels. */
 const TEXT_GAP = 2;
 
-/** No Gift mana, for a scene without a fight. */
 const NO_GIFT_MANA: ReadonlyMap<number, GiftMana> = new Map();
 
-/** The drop marker's colours: where a drag can go, and where it can't. */
 const MARKER_COLOURS = { ok: 0xf3d27a, no: 0xe35d5b } as const;
 
-/** How high a pawn's chest is, before the pawn is scaled: where projectiles leave it and strike it. */
 const PAWN_CHEST = 0.9;
 
-/** The longest the models wait for a shader to compile in the background, in milliseconds. */
 const COMPILE_WAIT_MS = 3000;
 
-/** A player's board and bench, as their view gives them, with whose they are. */
 export type PlanningBoard = PlayerUnits;
 
 interface UnitView {
-  /**
-   * Placed and pushed by the scene; holds the body, in `squash`, and the label. Only the body's
-   * model or pawn turns.
-   */
   readonly group: THREE.Group;
-  /** Holds the body, and squashes it as a hit lands. */
   readonly squash: THREE.Group;
   readonly unitId: UnitState['unitId'];
-  /** The star level it is drawn at: its own, or the old one until its star-up's swap. */
   star: Star;
-  /** Its own star level. */
   readonly owned: Star;
-  /** The team whose half it faces from. */
   readonly team: Team;
   readonly look: Team;
-  /** Summons, which have no star level. */
   readonly summon: boolean;
-  /** Summons other than the Eye's Nazgûl, which are smaller pawns. */
   readonly minor: boolean;
-  /** The unit's id: its index in the fight, or its owned unit's id while planning. */
   readonly key: number;
   body: Body;
   readonly label: CSS2DObject;
   readonly overlay: UnitLabel;
-  /** What its star-up adds (section 4, Star-up), and whether it shows one, to put back once it is over. */
   starUp: StarUpParts | null;
 }
 
-/** What a star-up adds to a unit's view while it plays. */
 interface StarUpParts {
-  /** Under reduced motion, the old model, fading out over the new one. */
   old: Body | null;
-  /** At 3★, the shell, and its own copy of the shell material. */
   shell: Shell | null;
   shellMaterial: THREE.MeshStandardMaterial | null;
-  /** How long its hit-stop has held it so far, which holds the unit's idle. */
   held: number;
 }
 
-/** A floating number. */
 interface TextView extends EffectView {
   readonly object: CSS2DObject;
-  /** Its elements: the positioned one, and the one inside it that pops in (ui/float.ts). */
   readonly float: FloatView<HTMLElement>;
-  /** How far up it is moved, in pixels, to clear its unit's label. */
   lift: number;
 }
 
-/**
- * What draws a unit, monster or summon: its model, or a pawn while its model is missing or
- * loading.
- */
 interface Body {
-  /** What the unit's group holds: the model or the pawn. */
   readonly object: THREE.Object3D;
-  /** What turns to face: the model or the pawn. */
   readonly turn: THREE.Object3D;
-  /** Whether it is the unit's model rather than a pawn. */
   readonly model: boolean;
-  /**
-   * Whose model it is and at which star level, so another view of that unit can take it up again,
-   * on either side; null for a pawn.
-   */
   readonly unitId: UnitState['unitId'] | null;
   readonly star: Star | null;
-  /**
-   * Where the bottom edge of the unit's label goes, holding still through planning and fights: 1.8
-   * above the ground, times the model's scale, clear of what it reaches in its attacks and casts
-   * (stars.ts, labelHeight).
-   */
   readonly labelHeight: number;
-  /** How much higher the label goes in `victory`, to clear the weapon the unit raises. */
   readonly labelRise: number;
-  /** The height of its chest as it stands, which projectiles leave from and strike. */
   readonly chest: number;
-  /**
-   * How far to its left it shoots, in radians (aim.ts): `turn` faces this far to the right of where
-   * the unit faces, so its shot goes where the unit faces. 0 for a pawn.
-   */
   readonly aim: number;
-  /** Where its shot leaves its bow, for a rigged archer's model (models.ts); null otherwise. */
   readonly bow: BowShot | null;
-  /** Where its ranged attack's shot leaves, in its own frame facing +z; null for a pawn, or a model without one. */
   readonly muzzle: Muzzle | null;
-  /** Plays a rigged model's clips; null for a static model or a pawn. */
   readonly animator: Animator | null;
-  /** Fades the whole body, for untargetable and dying units. */
   fade(opacity: number): void;
-  /** Lights it from within in a colour, for a star-up; 0 puts it back. */
   glow(colour: number, strength: number): void;
-  /** A star-up's shell: a copy of it in `material`, which follows its pose. */
   shell(material: THREE.Material): Shell;
-  /** Makes a body taken off the scene ready to show again, unfaded and posed afresh. */
   reset(): void;
   dispose(): void;
 }
 
-/** A unit under the pointer: one in the fight by its id, or a planning unit by its owned id, with its label. */
 export type UnitPick =
   | { readonly kind: 'fight'; readonly id: number; readonly label: HTMLElement }
   | { readonly kind: 'planning'; readonly id: number; readonly label: HTMLElement };
 
-/**
- * A tile with its top at 0 and its top edge bevelled: a prism of `sides` sides, `radius` from its
- * centre to a corner, the first corner towards +z (pointy-top for a hex).
- */
 function tile(radius: number, sides: number, phase = 0): THREE.BufferGeometry {
-  // From the bottom edge up and in, so the faces point out.
   const profile = [
     new THREE.Vector2(radius, -TILE_HEIGHT),
     new THREE.Vector2(radius, -TILE_BEVEL),
@@ -218,14 +147,12 @@ const geometry = {
   body: new THREE.CylinderGeometry(0.3, 0.42, 0.9, 6),
   head: new THREE.IcosahedronGeometry(0.25, 0),
   nose: new THREE.ConeGeometry(0.09, 0.28, 4),
-  // Drop markers: a hex outline and fill matching the board's pointy-top hexes, and a square for bench tiles.
   hexOutline: new THREE.RingGeometry(0.78, HEX_TILE_RADIUS, 6, 1, Math.PI / 2),
   hexFill: new THREE.CircleGeometry(0.78, 6, Math.PI / 2),
   tileOutline: new THREE.RingGeometry(0.84, 0.99, 4, 1, Math.PI / 4),
   tileFill: new THREE.CircleGeometry(0.84, 4, Math.PI / 4),
 };
 
-/** The size of a bench tile. */
 const BENCH_TILE = 1.4;
 
 const noseMaterial = new THREE.MeshStandardMaterial({ color: 0xf5f5f5, flatShading: true });
@@ -236,39 +163,24 @@ export class FightScene {
   private readonly scene = new THREE.Scene();
   private readonly camera = new THREE.PerspectiveCamera(CAMERA_FOV, 1, 0.1, 100);
   private readonly controls: OrbitControls;
-  /** Whether the mouse moves the camera: the play page locks it unless the person frees it, and dragging holds it. */
   readonly cameraHold = new CameraHold((enabled) => { this.controls.enabled = enabled; }, () => this.resetCamera());
-  /**
-   * Everything that belongs to the current fight, or the planning board's units. Turned half round
-   * for a fight with team B near.
-   */
   private fightLayer = new THREE.Group();
-  /** The bench's units, in planning and during fights: never turned. */
   private benchLayer = new THREE.Group();
   private playback: Playback | null = null;
   private units: UnitView[] = [];
   private readonly texts = new Map<FloatingText, TextView>();
-  /**
-   * Each fight label's height in pixels, which floating numbers rise from above. A ResizeObserver
-   * keeps it, so reading it never makes the page lay itself out again mid-frame.
-   */
   private readonly labelHeights = new WeakMap<Element, number>();
   private readonly labelSizes = new ResizeObserver((entries) => {
     for (const entry of entries) this.labelHeights.set(entry.target, entry.borderBoxSize[0]?.blockSize ?? entry.contentRect.height);
   });
-  /** What the fight's abilities, hits and statuses show (effects.ts), and what draws it (fx.ts). */
   private effects: Effects | null = null;
   private readonly fx = new FxView();
   private readonly warmUp: WarmUp;
-  /** How a hit leaves the unit being drawn, written afresh for each. */
   private readonly hit: HitState = { x: 0, z: 0, squash: 0 };
-  /** The camera's shake this frame, and the screen's flash. */
   private readonly shake: Vec3Out = { x: 0, y: 0, z: 0 };
   private readonly screen: ScreenState = { colour: 0xffffff, strength: 0 };
-  /** The flash over the whole view, and what it last showed, so a frame without a change writes nothing. */
   private readonly flashOverlay = document.createElement('div');
   private readonly flashShown = { strength: -1, colour: -1 };
-  /** What the effects need of the units, by id. */
   private readonly fxUnits: FxUnits = {
     count: () => this.units.length,
     chest: (unit) => this.units[unit]?.body.chest ?? PAWN_CHEST,
@@ -287,39 +199,23 @@ export class FightScene {
       return state !== undefined && state.alive && state.statuses.shield > 0;
     },
   };
-  /** The team drawn as the near side. */
   private side: Team = 'A';
-  /** The board's hexes, the near half in the near stone and the far half in the far one, by `tintBoard`. */
   private readonly board = new THREE.InstancedMesh(
     geometry.hex,
     new THREE.MeshStandardMaterial({ flatShading: true, transparent: true, opacity: BOARD_OPACITY }),
     BOARD_HEXES.length,
   );
-  /** Bench tiles, shown while planning, and during fights on the play page. */
   private readonly bench = new THREE.Group();
-  /** The blur, grade and vignette laid over each frame. */
   private readonly post = new Post();
-  /** The person's own units by owned unit id: the planning board's and bench's, or the bench's during a fight. */
   private planning = new Map<number, UnitView>();
-  /** The bench and One Ring the bench was last built for during a fight. */
   private benchKey = '';
-  /** The view of the person the bench was last seen in during a fight, so an unchanged one isn't compared again. */
   private benchFor: PlanningBoard | null = null;
-  /** The star-ups playing on the planning board and bench, or the bench during a fight (section 4, Star-up). */
   private readonly starUps = new StarUps();
-  /** What draws each star-up (fx.ts), by star-up, and the ones drawn this frame. */
   private readonly starUpPieces = new Map<StarUp, StarUpPieces>();
   private readonly starUpList: StarUpPieces[] = [];
-  /** A star-up at a moment, worked out for a view made while it plays (drawnStar). */
   private readonly starUpScratch = newStarUpFrame();
-  /** The star-ups' bells due this frame. */
   private readonly bells: Star[] = [];
-  /** Whether the last frame drawn showed a star-up, so the frame after the last one ends is drawn too. */
   private starUpShown = false;
-  /**
-   * The material a star-up's shell is drawn in: gold, lit from within. Each shell has its own copy,
-   * which shares its shader, compiled as the scene starts (`warmUp`) and with the models'.
-   */
   private readonly shellMaterial = new THREE.MeshStandardMaterial({
     color: STAR_UP.colours[3],
     emissive: STAR_UP.colours[3],
@@ -331,95 +227,45 @@ export class FightScene {
     opacity: 0,
     depthWrite: false,
   });
-  /** Where a star-up's kept copy stands, as the frame is drawn. */
   private readonly worldAt = new THREE.Vector3();
-  /** Plays a star-up's bell for the star level it reaches: the play page's sound. */
   onStarUpBell: ((star: Star) => void) | null = null;
-  /** Each unit's view by its group, to find the unit a ray hits from the mesh it hits (`viewAt`). */
   private readonly viewOf = new WeakMap<THREE.Object3D, UnitView>();
   private planningKey = '';
-  /**
-   * The shaders the models need, one for rigged models and one for static ones, each set up in the
-   * background before the first model that needs it is drawn, so the frame that draws it doesn't
-   * stall to compile it (`compileShaders`). Until its shader is ready, a unit is a pawn.
-   */
   private readonly shaders = new Map<ModelShader, 'compiling' | 'ready'>();
-  /** How many of the shaders are ready. */
   private shadersReady = 0;
-  /** The arena the board stands in, with its lights, grade and ambience, which the page lets move or holds still (ui/ambience-choice.ts). */
   readonly arena: ArenaStage;
-  /** The play page's trait highlight, as sigils under the units, which the page shows (sigils.ts). */
   readonly highlight = new Sigils(() => this.redraws.change());
-  /** When pawns swap for their models: once their shader is ready, a few a frame. */
   private readonly swaps = new ModelSwaps();
-  /**
-   * Whether a frame has anything new to show. One with nothing new draws nothing, so a paused or
-   * finished fight, planning under reduced motion, and the board behind the menu cost next to nothing.
-   */
   private readonly redraws = new Redraws();
-  /**
-   * How many planning units play `idle`, as the last frame drawn counted them. Whatever changes the
-   * planning units changes what is on screen too, so the frame after it counts them afresh.
-   */
   private idlers = 0;
-  /**
-   * Bodies taken off the scene, disposed of once the next frame is drawn: by then the bodies that
-   * replace them use the same shaders, so the renderer keeps them rather than building them again.
-   * Until then a new view of the same unit in the same look takes its model up again, as when
-   * planning gives way to a fight or a unit is moved, rather than copying it and setting up its
-   * materials anew.
-   */
   private readonly retired: Body[] = [];
-  /** The skins over the units' models: the living auras', the iron skin of one immune to stuns, and the ghosts of one that can't be targeted, which fade its body (section 5, Statuses). */
   private readonly skins = [new AuraSkins(), new IronSkins(), new UnseenSkins()] as const;
-  /** The board, One Ring and look the planning view was last built for, so an unchanged one isn't compared again. */
   private planningFor: { readonly player: PlanningBoard; readonly bearer: number | null; readonly corruption: number | null; readonly look: Team } | null = null;
-  /** Counts frames, to mark the views of effects still in the playback's lists (`sync`). */
   private frame = 0;
-  /** The pose each rigged unit is set to, written afresh for each, so a frame allocates nothing. */
   private readonly pose = newPose();
-  /** Where a unit, text or ring is drawn, and a unit's lunge, written afresh for each likewise. */
   private readonly at: MutablePoint = { x: 0, z: 0 };
   private readonly lunge: MutablePoint = { x: 0, z: 0 };
-  /** A thrown unit's lift and tumble (effects.ts, thrownInto), and scratch to turn it about its chest. */
   private readonly flying: ThrownState = { lift: 0, tumble: 0, way: 0 };
-  /** A summon's eruption, as it comes up out of the ground in a column of fire (eruptions.ts). */
   private readonly rising: EruptionBody = { shown: true, label: true, depth: 0, heat: 0 };
   private readonly tumbleAxis = new THREE.Vector3();
   private readonly tumbleUp = new THREE.Vector3();
-  /** What a fighting unit's label marks, written afresh for each likewise. */
   private readonly marks = noMarks();
   private readonly reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  /** Where a dragged unit or item would go while planning. */
   private readonly marker = new THREE.Group();
   private readonly markerOutline = new THREE.MeshBasicMaterial({ color: MARKER_COLOURS.ok, transparent: true, opacity: 0.95, depthWrite: false });
   private readonly markerFill = new THREE.MeshBasicMaterial({ color: MARKER_COLOURS.ok, transparent: true, opacity: 0.22, depthWrite: false });
   private readonly hexMarker = new THREE.Group();
   private readonly tileMarker = new THREE.Group();
-  /** The planning unit whose label is marked as where a dragged item would go. */
   private marked: number | null = null;
-  /**
-   * The board places whose Captain's file lights (section 5, The Captain's file): a dragged Captain's,
-   * which comes first, and the one under the pointer or whose card shows. Null for none.
-   */
   private readonly fileFrom: { drag: BoardPlace | null; point: BoardPlace | null } = { drag: null, point: null };
-  /** The centres of the lit file's hexes, worked out when it changes. */
   private filePoints: Point[] = [];
   private fileKey = '';
-  /** A corner of a file's hex, projected onto the screen (`fileBoxInto`). */
   private readonly fileCorner = new THREE.Vector3();
   private readonly ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
-  /** The note over the bench that says it is full, shown for a moment by its CSS. */
   private readonly benchNote = document.createElement('div');
-  /**
-   * The tags at the left end of the rows row Gifts reach, while a unit is dragged in planning, one
-   * for each row a Gift can reach, made on first use; and what they and the board's tint last showed.
-   */
   private readonly giftRowTags: { readonly object: CSS2DObject; readonly element: HTMLElement }[] = [];
   private giftRowsShown = '';
-  /** The plaques naming the fight's Gifts as their events play, over the view. */
   private readonly callouts: CalloutView;
-  /** The mana each fighting unit's Gifts gave it, by unit id, tinted on its label until its first cast. */
   private giftMana: ReadonlyMap<number, GiftMana> = NO_GIFT_MANA;
   private readonly raycaster = new THREE.Raycaster();
 
@@ -428,18 +274,13 @@ export class FightScene {
     private readonly framing: Framing = 'board',
     arena: ArenaId = DEFAULT_ARENA,
   ) {
-    // Units are pawns until their models arrive.
     loadModels();
-    // At most two device pixels per CSS pixel: a third costs more than it shows.
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO));
     this.labels.domElement.className = 'labels';
-    // A big moment's flash over the whole view (effects.ts), under the labels.
     this.flashOverlay.className = 'screen-flash';
     container.append(this.renderer.domElement, this.flashOverlay, this.labels.domElement);
 
-    // The label layer sits on top of the canvas, so it takes the mouse.
     this.controls = new OrbitControls(this.camera, this.labels.domElement);
-    // It always looks down into the arena, and never past its edge.
     this.controls.maxPolarAngle = CAMERA_LIMITS.maxPolar;
     this.controls.minDistance = CAMERA_LIMITS.minDistance;
     this.controls.maxDistance = CAMERA_LIMITS.maxDistance;
@@ -447,43 +288,28 @@ export class FightScene {
     this.controls.screenSpacePanning = false;
     this.controls.addEventListener('change', () => this.redraws.change());
     this.reducedMotion.addEventListener('change', () => this.redraws.change());
-    // A WebGL context restored after it was lost starts with a cleared canvas, as a resize does, so
-    // the frame is drawn again, even where nothing moves: a paused or finished fight, or the results.
     this.renderer.domElement.addEventListener('webglcontextrestored', () => this.redraws.change());
-    // Behind the near side's back row, looking across the board. A double click on the board, off
-    // the units, puts the camera back there.
     this.aim(CAMERA[this.framing]);
     this.labels.domElement.addEventListener('dblclick', (event) => {
       if (this.unitAt(event.clientX, event.clientY, event.target) === null) this.resetCamera();
     });
 
     this.callouts = new CalloutView(container);
-    // The effects' lights are in the scene from the start, unlit, so every shader is built with them
-    // and the first effect that lights the ground compiles nothing (section 5, Effects, Cost).
     this.scene.add(this.fx.group, ...this.fx.lights);
-    // The background, fog, lights and grade are the arena's, set as it arrives.
     this.arena = new ArenaStage(this.scene, this.post, () => this.redraws.change(), arena);
     this.buildBoard();
     this.buildBench();
     this.buildBenchNote();
     this.buildMarker();
     this.scene.add(this.fightLayer, this.benchLayer, this.highlight.group);
-    // The effects' shaders, and a pawn's star-up shell's; a model's is compiled with the model's (`compileShaders`).
     this.warmUp = new WarmUp(this.renderer, this.post.target, [this.fx.group, pawnBody(1).shell(this.shellMaterial).object], this.camera, this.scene, () => this.redraws.change());
     this.resize();
-    // Panels such as the shop bar change the container's size without resizing the window.
     new ResizeObserver(() => this.resize()).observe(container);
   }
 
-  /** Stands the board in another arena (arena.ts, ArenaStage). It changes nothing in a fight. */
   setArena(id: ArenaId): void {
     this.arena.choose(id);
   }
-  /**
-   * How much of what the scene draws with has loaded, or failed for good, for the play page's loading
-   * screen: the 1★ models of what a game's opening shows (load-order.ts), the arena, and the models'
-   * shaders, which count once those models have settled and each shader they need is ready.
-   */
   loadProgress(): Progress {
     const models = openingModelsSettled();
     const settled = models.done >= models.total;
@@ -491,27 +317,20 @@ export class FightScene {
     return { done: models.done + (this.arena.settled ? 1 : 0) + (shaders ? 1 : 0), total: models.total + 2 };
   }
 
-  /** Whether a fight is shown, rather than the planning board and bench. */
   get showsFight(): boolean {
     return this.playback !== null;
   }
 
-  /** Puts the camera back where it starts. */
   resetCamera(): void {
     this.aim(CAMERA[this.framing]);
     this.redraws.change();
   }
 
-  /**
-   * Shows a new fight, replacing what was shown. `side` is drawn as the near team, in blue, on the
-   * near, pale half: a fight with team B near is turned half round, so the camera needn't move.
-   */
   show(playback: Playback, side: Team = 'A'): void {
     this.clear();
     this.playback = playback;
     this.effects = new Effects(playback);
     this.side = side;
-    // What the fight's Gifts show in the page: a plaque for each, and the mana they gave (section 5, Effects, Gifts).
     this.callouts.show(playback.combat.events, side, playback.opening);
     this.giftMana = giftManaOf(playback.combat.events, playback.combat.state.units);
     this.fightLayer.rotation.y = side === 'B' ? Math.PI : 0;
@@ -519,12 +338,6 @@ export class FightScene {
     this.fx.side = side;
   }
 
-  /**
-   * During a fight, shows the person's bench, which they can still use while it plays; `ring`
-   * marks the One Ring's bearer among them. A merge on the bench plays its star-up, without shake or
-   * hit-stop while the fight plays; one on the board, made as the fight phase ends, waits for the
-   * planning board.
-   */
   showBench(player: PlanningBoard, force = false, ring: PlanningRing | null = null): void {
     if (this.playback === null) return;
     if (player !== this.benchFor) {
@@ -544,16 +357,10 @@ export class FightScene {
     this.redraws.change();
   }
 
-  /**
-   * Shows a player's board and bench for planning, in their own perspective. `ring` marks the One
-   * Ring's bearer among them, if the player holds it. `look` is A for the person's own units, in
-   * blue, and B for another player's, in red.
-   */
   showPlanning(player: PlanningBoard, force = false, ring: PlanningRing | null = null, look: Team = 'A'): void {
     const last = this.planningFor;
     const bearer = ring?.bearer ?? null;
     const corruption = ring?.corruption ?? null;
-    // The same view of the player as last frame shows the same board, without comparing it again.
     if (
       !force &&
       this.playback === null &&
@@ -566,7 +373,6 @@ export class FightScene {
       return;
     }
     this.planningFor = { player, bearer, corruption, look };
-    // Merges since the last view of the same player play their star-ups; only the person's own ring (hearOwn).
     this.starUps.see(player, performance.now() / 1000, { benchOnly: false, calm: false, still: this.reducedMotion.matches });
     const key = JSON.stringify([player.board, player.bench, ring, look]);
     if (!force && this.playback === null && key === this.planningKey) return;
@@ -582,10 +388,6 @@ export class FightScene {
     });
   }
 
-  /**
-   * Adds a view of one of a player's own units at a point, to a layer: at its old star level while
-   * its star-up hasn't reached its swap.
-   */
   private addOwn(unit: OwnedUnit, at: Point, ring: PlanningRing | null, look: Team, layer: THREE.Group): void {
     const corruption = ring !== null && ring.bearer === unit.id ? ring.corruption : null;
     const star = drawnStar(this.starUps.of(unit.id), unit.star, performance.now() / 1000, this.starUpScratch);
@@ -595,37 +397,24 @@ export class FightScene {
     this.planning.set(unit.id, view);
   }
 
-  /**
-   * Shows the board alone, as when the page opens: no fight and no units, so nothing on it moves and
-   * no frame is drawn until something changes. The play page shows it behind the menu and the lobby.
-   */
   showBoard(): void {
-    // A new game's first view is no merge.
     this.starUps.forget();
     if (this.playback === null && this.planningKey === '') return;
     this.clear();
-    // The next planning view is built afresh, even from the same view of the player.
     this.planningFor = null;
     this.side = 'A';
   }
 
-  /**
-   * The person's own view, whichever board is on screen, given before the board or bench is shown:
-   * each of their merges rings its bell once, at its star-up's swap or crack, or at once when it
-   * can't be shown (viewer-spec section 4, Star-up).
-   */
   hearOwn(player: PlanningBoard): void {
     this.starUps.hear(player);
   }
 
-  /** Moves a planning unit to a point, lifted, while it is dragged. Dragging it ends its star-up at once. */
   drag(unitId: number, point: Point): void {
     this.starUps.end(unitId);
     this.planning.get(unitId)?.group.position.set(point.x, 0.4, point.z);
     this.redraws.change();
   }
 
-  /** Marks the hex or bench tile a drag would go to, in gold if it can go there and in red if not; null hides the marker. */
   markPlace(place: Place | null, ok = true): void {
     this.redraws.change();
     this.marker.visible = place !== null;
@@ -640,11 +429,6 @@ export class FightScene {
     this.markerFill.color.setHex(colour);
   }
 
-  /**
-   * Lights the rows of the person's board that their row Gifts reach, while they drag a unit in
-   * planning (docs/game-spec.md section 12, Drag and drop): each row's hexes in its tier's colour,
-   * with a tag at its left end naming the Gifts. None puts the board back.
-   */
   markGiftRows(rows: readonly GiftRow[]): void {
     const key = rows.map((r) => `${r.row}:${r.tier}:${r.gifts.join(',')}`).join('|');
     if (key === this.giftRowsShown) return;
@@ -670,7 +454,6 @@ export class FightScene {
       const tag = this.giftRowTag(i);
       tag.element.className = `gift-row-tag tier-${giftRow.tier}`;
       tag.element.replaceChildren(icon('brooch'), giftRow.gifts.map((id) => GIFTS[id].name).join(' · '));
-      // Left of the row.
       tag.object.center.set(1, 0.5);
       tag.object.position.set(left - GIFT_ROWS.tagGap, 0.05, z);
       tag.object.visible = true;
@@ -680,7 +463,6 @@ export class FightScene {
     this.redraws.change();
   }
 
-  /** The tag for the `i`th lit row, made the first time it is needed. */
   private giftRowTag(i: number): { readonly object: CSS2DObject; readonly element: HTMLElement } {
     let tag = this.giftRowTags[i];
     if (tag === undefined) {
@@ -693,10 +475,6 @@ export class FightScene {
     return tag;
   }
 
-  /**
-   * Where a place on the person's board or bench is on the page, in CSS pixels, a little above the
-   * ground, for what flies to it, such as a Gift's units.
-   */
   placeOnScreen(place: Place): { x: number; y: number } {
     const { x, z } = 'bench' in place ? benchToWorld(place.bench) : hexToWorld(fromPlacement('A', place));
     const point = new THREE.Vector3(x, 0.6, z).project(this.camera);
@@ -704,19 +482,11 @@ export class FightScene {
     return { x: rect.left + ((point.x + 1) / 2) * rect.width, y: rect.top + ((1 - point.y) / 2) * rect.height };
   }
 
-  /**
-   * Lights the file of a dragged Captain over a board place (section 5, The Captain's file), or with
-   * null, stops; the drag's file comes before the pointer's.
-   */
   markFile(place: BoardPlace | null): void {
     this.fileFrom.drag = place;
     this.showFile();
   }
 
-  /**
-   * Lights the file of the planning Captain whose label `label` is, such as the one whose card shows,
-   * if it stands on the board; with null, or anything else, the pointer's file goes.
-   */
   markFileOf(label: Element | null): void {
     let place: BoardPlace | null = null;
     if (label !== null && this.playback === null) {
@@ -742,10 +512,6 @@ export class FightScene {
     this.redraws.change();
   }
 
-  /**
-   * The lit Captain's file's bounds on screen, in CSS pixels, written into `out`; false while none
-   * is lit. The Captain's card keeps clear of it (tip-place.ts).
-   */
   fileBoxInto(out: Box): boolean {
     if (this.filePoints.length === 0) return false;
     const rect = this.renderer.domElement.getBoundingClientRect();
@@ -755,7 +521,6 @@ export class FightScene {
     out.bottom = -Infinity;
     for (const point of this.filePoints) {
       for (let i = 0; i < 6; i++) {
-        // A pointy-top hex's corners.
         const angle = Math.PI / 6 + (i * Math.PI) / 3;
         const corner = this.fileCorner.set(point.x + HEX_TILE_RADIUS * Math.cos(angle), 0, point.z + HEX_TILE_RADIUS * Math.sin(angle));
         this.fx.group.localToWorld(corner).project(this.camera);
@@ -770,7 +535,6 @@ export class FightScene {
     return true;
   }
 
-  /** Marks the label of the planning unit a dragged item would go to, or none. */
   markUnit(unitId: number | null): void {
     if (unitId === this.marked) return;
     const label = (id: number | null) => (id === null ? null : (this.planning.get(id)?.label.element ?? null));
@@ -779,11 +543,6 @@ export class FightScene {
     this.marked = unitId;
   }
 
-  /**
-   * The unit under a screen position, in the fight or on the planning board and bench: its model or its
-   * pawn as the last frame drew them, or its label when `target`, the element under the
-   * pointer, is in one, as an item chip on it is. Null if there is none, or it is dead or dying.
-   */
   unitAt(clientX: number, clientY: number, target: EventTarget | null = null): UnitPick | null {
     const label = target instanceof Element ? target.closest('.unit-label') : null;
     if (label !== null) {
@@ -793,29 +552,24 @@ export class FightScene {
     return this.viewAt(clientX, clientY, this.pickOf);
   }
 
-  /** The point on the ground under a screen position, or null if the ray misses it. */
   groundPoint(clientX: number, clientY: number): Point | null {
     this.aimRay(clientX, clientY);
     const hit = this.raycaster.ray.intersectPlane(this.ground, new THREE.Vector3());
     return hit === null ? null : { x: hit.x, z: hit.z };
   }
 
-  /** The id of the person's own unit (on the planning board, or on the bench) whose model or pawn is under a screen position, if any. */
   planningUnitAt(clientX: number, clientY: number): number | null {
     return this.viewAt(clientX, clientY, (view) => (this.isOwn(view) ? view.key : null));
   }
 
-  /** The units on screen: the fight's, and the planning board's and bench's or the bench's during a fight. */
   private shownViews(): UnitView[] {
     return [...this.units, ...this.planning.values()];
   }
 
-  /** Whether a view is of one of the person's own units rather than a fighter. */
   private isOwn(view: UnitView): boolean {
     return this.planning.get(view.key) === view;
   }
 
-  /** A unit the pointer is on: one of the player's own units, or one in the fight while it lives. */
   private readonly pickOf = (view: UnitView): UnitPick | null => {
     if (!view.group.visible) return null;
     const label = view.overlay.element;
@@ -823,11 +577,6 @@ export class FightScene {
     return this.playback?.combat.state.units[view.key]?.alive === true ? { kind: 'fight', id: view.key, label } : null;
   };
 
-  /**
-   * What `pick` makes of the nearest unit on screen under a screen position that it takes: the ray
-   * hits its model or pawn as the last frame drew them, a rigged model in its pose then. A
-   * unit `pick` passes over, such as a dying one, lets the ray go on to the units behind it.
-   */
   private viewAt<T>(clientX: number, clientY: number, pick: (view: UnitView) => T | null): T | null {
     this.aimRay(clientX, clientY);
     const groups: THREE.Object3D[] = [];
@@ -850,16 +599,13 @@ export class FightScene {
     this.raycaster.setFromCamera(ndc, this.camera);
   }
 
-  /** Puts the camera at a view: behind the near side's back row, as the framing places it. */
   private aim({ position, target }: CameraView): void {
     this.camera.position.set(position[0], position[1], position[2]);
     this.controls.target.set(target[0], target[1], target[2]);
     this.controls.update();
   }
 
-  /** A new, empty layer in place of one, with its labels taken out of the page. */
   private replaceLayer(layer: THREE.Group): THREE.Group {
-    // Removing the layer doesn't take its labels out of the page, so remove them here.
     layer.traverse((object) => {
       if (object instanceof CSS2DObject) object.element.remove();
     });
@@ -869,7 +615,6 @@ export class FightScene {
     return fresh;
   }
 
-  /** Removes the bench's units. */
   private clearBench(): void {
     for (const [id, view] of this.planning) {
       if (view.group.parent !== this.benchLayer) continue;
@@ -881,7 +626,6 @@ export class FightScene {
     this.benchLayer = this.replaceLayer(this.benchLayer);
   }
 
-  /** Removes the fight or planning units, and the bench's. */
   private clear(): void {
     for (const view of this.units) this.retired.push(view.body);
     for (const skins of this.skins) skins.clear();
@@ -909,7 +653,6 @@ export class FightScene {
 
   resize(): void {
     const { clientWidth: width, clientHeight: height } = this.container;
-    // Resizing the canvas clears it.
     this.redraws.change();
     this.renderer.setSize(width, height);
     this.post.setSize(width, height, this.renderer.getPixelRatio());
@@ -918,21 +661,15 @@ export class FightScene {
     this.camera.updateProjectionMatrix();
   }
 
-  /**
-   * Draws a frame, if it has something new to show: a fight whose pose time has moved, after its
-   * afterglow too, planning units idling, or a change. Otherwise the canvas keeps the last one.
-   */
   render(): void {
     this.swapInModels();
     const now = performance.now();
     const seconds = now / 1000;
-    // A star-up's bell plays on time, whether or not this frame is drawn.
     for (const star of this.starUps.bellsInto(this.bells, seconds)) this.onStarUpBell?.(star);
     this.starUps.update(seconds);
     const still = this.reducedMotion.matches;
     if (!this.redraws.due(this.playback, this.idlers, still, this.starUps.list.length > 0 || this.starUpShown, this.arena.ambience !== null)) return;
     this.frame++;
-    // The camera first, as the effects' billboards face it.
     this.controls.update();
     const { playback, effects } = this;
     const fight = playback !== null && effects !== null;
@@ -949,7 +686,6 @@ export class FightScene {
       this.screen.strength = 0;
     }
     this.showScreenFlash();
-    // The planning board and bench, or the bench during a fight, with their star-ups.
     this.updateStarUps(seconds);
     this.updatePlanning(seconds);
     this.highlight.update(this.planning.values(), this.units, seconds, still);
@@ -965,8 +701,6 @@ export class FightScene {
     } else {
       this.fx.hide();
     }
-    // A 3★ star-up's hammer blow and crack shake the camera, as a big moment does, but never while
-    // a fight plays, as one that started in planning would as the fight starts.
     let shake = 0;
     for (let i = 0; i < starUps.length; i++) if (starUps[i]!.shown && starUps[i]!.frame.shake > shake) shake = starUps[i]!.frame.shake;
     if (shake > 0 && !still && !(fight && !playback.combat.isOver())) {
@@ -974,14 +708,12 @@ export class FightScene {
       this.shake.y += shake * 0.7 * Math.sin(seconds * 131 + 1.3);
       this.shake.z += shake * 0.4 * Math.sin(seconds * 71 + 2.1);
     }
-    // A big moment shakes the camera for this frame only, never the controls' state.
     const { position } = this.camera;
     position.add(this.shake);
     this.arena.update(seconds, still, this.camera, this.renderer);
     this.warmUp.begin();
     this.post.render(this.renderer, this.scene, this.camera, this.controls.target, this.arena.ambience?.heat ?? null);
     this.warmUp.end();
-    // The renderer has just brought every matrix up to date, so the labels needn't do it again.
     this.scene.matrixWorldAutoUpdate = false;
     this.labels.render(this.scene, this.camera);
     this.scene.matrixWorldAutoUpdate = true;
@@ -991,7 +723,6 @@ export class FightScene {
     this.retired.length = 0;
   }
 
-  /** Shows a big moment's flash over the view, writing to the page only when it changes. */
   private showScreenFlash(): void {
     const strength = Math.round(this.screen.strength * 100) / 100;
     const shown = this.flashShown;
@@ -1012,16 +743,10 @@ export class FightScene {
       this.board.setMatrixAt(i, matrix.makeTranslation(x, 0, z));
     });
     this.tintBoard();
-    // Translucent, it is drawn first of what is, before faded units and the drop marker, which stand on it.
     this.board.renderOrder = -1;
     this.scene.add(this.board);
   }
 
-  /**
-   * Colours the half of the board nearest the camera in the near stone and the other half in the
-   * far one, as units are coloured. The near side is always drawn there, team B's turned round, so
-   * a person playing team B sees their blue units on the pale half.
-   */
   private tintBoard(): void {
     const colour = new THREE.Color();
     BOARD_HEXES.forEach((hex, i) => {
@@ -1034,7 +759,6 @@ export class FightScene {
 
   private buildBench(): void {
     const material = new THREE.MeshStandardMaterial({ color: BENCH_COLOUR, flatShading: true });
-    // A square tile is a four-sided one with its corners on the diagonals.
     const shape = tile((BENCH_TILE / 2) * Math.SQRT2, 4, Math.PI / 4);
     for (let slot = 0; slot < PLAYER.benchSize; slot++) {
       const mesh = new THREE.Mesh(shape, material);
@@ -1046,7 +770,6 @@ export class FightScene {
     this.scene.add(this.bench);
   }
 
-  /** The note over the middle of the bench, its bottom edge on a point above it. */
   private buildBenchNote(): void {
     const note = this.benchNote;
     note.className = 'bench-note';
@@ -1058,16 +781,13 @@ export class FightScene {
     this.scene.add(object);
   }
 
-  /** A buy found the bench full: a note over it says so for a moment. Another one while it shows starts it again. */
   showBenchFull(): void {
     const note = this.benchNote;
     note.classList.remove('shown');
     note.textContent = '';
-    // Laying the page out again lets the note's animation start over.
     void note.offsetWidth;
     note.textContent = 'Your bench is full';
     note.classList.add('shown');
-    // The note is placed as a frame is drawn.
     this.redraws.change();
   }
 
@@ -1087,7 +807,6 @@ export class FightScene {
 
   private updateUnits(playback: Playback, effects: Effects): void {
     const units = playback.combat.state.units;
-    // Summons appear during the fight.
     while (this.units.length < units.length) this.units.push(this.createUnit(units[this.units.length]!));
     const still = this.reducedMotion.matches;
     for (let id = 0; id < units.length; id++) {
@@ -1095,27 +814,21 @@ export class FightScene {
       const view = this.units[id]!;
       const { body } = view;
       const { animator } = body;
-      // A unit with a death clip breaks into shards halfway through it, where it stands (fx.ts). An
-      // executed unit's label stays a moment longer, its bar's chunk draining (section 5, Execute).
       const broken = effects.shardsShare(id, sinkDelay(animator?.lengths ?? null)) >= 0;
       const executed = unit.alive ? -1 : effects.executeDrain(id);
-      // A summon is hidden until it shows in its column of fire, then rises in it, glowing (eruptions.ts).
       const rising = effects.eruptions.bodyInto(this.rising, id, playback.time) ? this.rising : null;
       view.group.visible = (!broken || executed >= 0) && (rising?.shown ?? true);
       view.squash.visible = !broken;
       if (!view.group.visible) continue;
       const position = playback.positionInto(this.at, id);
       const lunge = playback.lungeInto(this.lunge, id);
-      // A hit pushes it away from the source and squashes it (effects.ts).
       const hit = effects.hitInto(this.hit, id);
-      // A thrown unit flies the lob's arc, tumbling about its chest (section 5, Travel, Throw).
       const thrown = effects.thrownInto(this.flying, id);
       view.group.position.set(position.x + lunge.x + hit.x, thrown ? this.flying.lift : (rising?.depth ?? 0), position.z + lunge.z + hit.z);
       const squash = EFFECTS.hit.squash * hit.squash;
       view.squash.scale.set(1 + squash / 2, 1 - squash, 1 + squash / 2);
       if (thrown) {
         const { way, tumble } = this.flying;
-        // About the level line across its flight, so it turns head over heels the way it flies.
         view.squash.quaternion.setFromAxisAngle(this.tumbleAxis.set(Math.cos(way), 0, -Math.sin(way)), tumble);
         const chest = body.chest;
         this.tumbleUp.set(0, chest, 0).applyQuaternion(view.squash.quaternion);
@@ -1124,19 +837,13 @@ export class FightScene {
         view.squash.quaternion.identity();
         view.squash.position.set(0, 0, 0);
       }
-      // The way it goes while it steps or dashes, otherwise towards its target; with nowhere to face,
-      // and once dead, the way it last faced.
       const angle = fightFacing(playback, id, unit.target, body.aim, body.bow?.line ?? 0);
       if (angle !== null) body.turn.rotation.y = angle;
       let labelHeight = body.labelHeight;
       if (animator !== null) {
-        // A big moment's hit-stop holds its pose, then catches it up. After the fight, the clips run on.
         const pose = fightPoseInto(this.pose, playback, id, animator.lengths, effects.poseTime(id), still);
         animator.pose(pose);
-        // A thrower's boulder is hidden as a unit flies in its place.
         animator.hide(BOULDER_BONE, effects.boulderHidden(id));
-        // A winner's label rises as `victory` fades in, ahead of the weapon it raises, if it doesn't
-        // clear it already, and comes down as idle fades in over it.
         labelHeight += labelLift(pose, body.labelRise);
       }
       view.label.position.y = labelHeight;
@@ -1150,11 +857,6 @@ export class FightScene {
     }
   }
 
-  /**
-   * Planning units idle in real time, each further on by its id; a star-up's hit-stop holds its
-   * unit's idle, and its shell follows its pose. Counts the ones that idle, which hold still under
-   * reduced motion, so planning is drawn every frame only while one moves.
-   */
   private updatePlanning(seconds: number): void {
     const still = this.reducedMotion.matches;
     let idlers = 0;
@@ -1174,15 +876,8 @@ export class FightScene {
     this.idlers = idlers;
   }
 
-  /**
-   * Plays the star-ups (section 4, Star-up; starup.ts) on the views of their kept copies: each drawn
-   * at its old star level until its swap, then its new one, squashed, glowing, in its shell at 3★,
-   * its medallion turning; and where fx.ts draws their pieces. A view whose star-up is over or ended
-   * is put back as its unit is.
-   */
   private updateStarUps(seconds: number): void {
     const list = this.starUpList;
-    // Views can only be showing one if the last frame drew one.
     const showing = this.starUpShown;
     list.length = 0;
     for (const starUp of this.starUps.list) {
@@ -1204,13 +899,11 @@ export class FightScene {
     for (const view of this.planning.values()) if (view.starUp !== null && this.starUps.of(view.key) === undefined) this.endStarUp(view);
   }
 
-  /** Shows a kept copy's star-up at the moment its pieces' frame gives, and says where its pieces go. */
   private showStarUp(view: UnitView, pieces: StarUpPieces): void {
     const { starUp, frame: f } = pieces;
     const parts = (view.starUp ??= { old: null, shell: null, shellMaterial: null, held: 0 });
     parts.held = f.held;
     if (f.star !== view.star) this.restar(view, f.star);
-    // Under reduced motion, the old model fades out as the new one fades in.
     if (f.oldFade >= 0) {
       if (parts.old === null) {
         parts.old = this.bodyFor(view.unitId, starUp.from, view.minor);
@@ -1229,7 +922,6 @@ export class FightScene {
       if (parts.shell === null) {
         parts.shellMaterial = this.shellMaterial.clone();
         parts.shell = view.body.shell(parts.shellMaterial);
-        // Drawn after the model, which it closes round.
         parts.shell.object.traverse((node) => (node.renderOrder = 1));
         view.squash.add(parts.shell.object);
       }
@@ -1250,10 +942,6 @@ export class FightScene {
     if (!pieces.placed) this.placeSources(pieces);
   }
 
-  /**
-   * Where a star-up's shards set off from: where each spent copy stood, on the board or bench, or for
-   * one from outside them, below the screen's bottom edge, under the shop, in line with the kept copy.
-   */
   private placeSources(pieces: StarUpPieces): void {
     pieces.placed = true;
     const { spent } = pieces.starUp;
@@ -1264,7 +952,6 @@ export class FightScene {
       let y: number = shards.rise;
       let z: number;
       if (place === null) {
-        // From the point on the ground under the bottom edge, in line with the kept copy, and further on towards the camera.
         const ndc = this.worldAt.set(pieces.x, 0, pieces.z).project(this.camera);
         this.raycaster.setFromCamera(new THREE.Vector2(ndc.x, -1), this.camera);
         const hit = this.raycaster.ray.intersectPlane(this.ground, new THREE.Vector3()) ?? new THREE.Vector3(pieces.x, 0, pieces.z + 6);
@@ -1281,7 +968,6 @@ export class FightScene {
     }
   }
 
-  /** Puts a view whose star-up is over, or ended, back as its unit is. */
   private endStarUp(view: UnitView): void {
     this.dropStarUp(view);
     if (view.star !== view.owned) this.restar(view, view.owned);
@@ -1293,7 +979,6 @@ export class FightScene {
     this.redraws.change();
   }
 
-  /** Takes off what a star-up added to a view: the old model fading out, and the shell. */
   private dropStarUp(view: UnitView): void {
     if (view.starUp === null) return;
     this.dropOld(view);
@@ -1319,7 +1004,6 @@ export class FightScene {
     parts.shellMaterial = null;
   }
 
-  /** Draws a view at another star level: its model for it, or a pawn until that is ready, and its label's height. */
   private restar(view: UnitView, star: Star): void {
     const facing = facingOf(view.body);
     view.squash.remove(view.body.object);
@@ -1332,25 +1016,13 @@ export class FightScene {
     this.redraws.change();
   }
 
-  /**
-   * Swaps pawns for their models once their shader is ready (`compileShaders`), a few a frame: the
-   * pawns of units whose models have loaded since, and of units added while it compiled.
-   */
   private swapInModels(): void {
     this.compileShaders();
-    // Pawns are tried again when more models have loaded or another shader is ready.
     const progress = modelsLoaded() + this.shadersReady;
     if (!this.swaps.due(this.shadersReady > 0, progress)) return;
     if (this.swaps.swapIn(progress, this.shownViews(), this.swapInModel) > 0) this.redraws.change();
   }
 
-  /**
-   * Starts setting up each shader the models loaded so far need, once, from a copy of the first model
-   * to need it, so that models can be drawn without a frame stalling to compile it. Every
-   * unit whose model needs it is a pawn until it is done: in the background where the browser can
-   * (KHR_parallel_shader_compile), for up to COMPILE_WAIT_MS, and otherwise a frame ahead, which gives
-   * the GPU a start on it. One shader serves every rigged model and one every static one (models.ts).
-   */
   private compileShaders(): void {
     const needed = modelShaders();
     if (needed.length === this.shaders.size) return;
@@ -1362,38 +1034,25 @@ export class FightScene {
         this.shaders.set(shader, 'ready');
         this.shadersReady++;
       };
-      // The copy is never drawn, nor disposed of, so the renderer keeps the shader even while no model
-      // that needs it is on screen. A shader that fails shows when a model is drawn, as it would anyway.
       const copy = shaderSample(shader);
-      // With a star-up's shell and the skins of it, so the first of each compiles nothing either.
       const sample = new THREE.Group().add(copy.object, copy.shell(this.shellMaterial).object, ...this.skins.flatMap((skins) => skins.samples(copy)));
-      // Compiled for what the scene is drawn into (post.ts), not the canvas, or the first real draw
-      // would need another program and compile it then. Both calls choose the program at once.
       this.renderer.setRenderTarget(this.post.target);
       if (this.renderer.extensions.has('KHR_parallel_shader_compile')) {
         this.renderer.compileAsync(sample, this.camera, this.scene).then(ready, ready);
-        // In case it never says so, as when the WebGL context is lost meanwhile.
         setTimeout(ready, COMPILE_WAIT_MS);
       } else {
         this.renderer.compile(sample, this.camera, this.scene);
-        // Ready once this frame is over, so units added later in it are pawns as well.
         queueMicrotask(ready);
       }
       this.renderer.setRenderTarget(null);
     }
   }
 
-  /** Whether the model for a unit at a star level has loaded and its shader is ready, so it can be drawn. */
   private modelReady(unitId: UnitState['unitId'], star: Star): boolean {
     const shader = modelShader(unitId, star);
     return shader !== null && this.shaders.get(shader) === 'ready';
   }
 
-  /**
-   * Swaps a unit's pawn for its model, if it has loaded and its shader is ready. Whether it did. A
-   * unit that has died keeps the body it died as, so it breaks up once: a model swapped in then
-   * would start again, after its death clip.
-   */
   private readonly swapInModel = (view: UnitView): boolean => {
     if (view.body.model) return false;
     if (this.playback !== null && this.playback.history(view.key).death !== null) return false;
@@ -1410,12 +1069,6 @@ export class FightScene {
     return true;
   };
 
-  /**
-   * A body for a unit at a star level: the model of one just taken off the scene if there is one,
-   * from either side, since units look the same on both, else a copy of its model, or a pawn until that has loaded and its shader is ready, which
-   * `swapInModels` then swaps for the model. Monsters and summons are drawn with their 1★ model, at
-   * the size it is built, as Large units are; only their pawns are scaled.
-   */
   private bodyFor(unitId: UnitState['unitId'], given: Star, minor: boolean): Body {
     const star = modelStar(unitId, given);
     const i = this.retired.findIndex((body) => body.model && body.unitId === unitId && body.star === star);
@@ -1432,19 +1085,12 @@ export class FightScene {
   private createUnit(unit: UnitState): UnitView {
     const look = unit.team === this.side ? 'A' : 'B';
     const view = this.createView(unit.id, unit.unitId, unit.star, unit.team, look, unit.summon, unit.items, unit.ring, true, unit.base.maxMana > 0);
-    // The part of its mana bar a Gift gave stays tinted until its first cast (section 5, Effects, Gifts).
     const giftMana = this.giftMana.get(unit.id);
     if (giftMana !== undefined) view.overlay.tintGiftMana(giftMana);
     this.fightLayer.add(view.group);
     return view;
   }
 
-  /**
-   * A unit's model for its star level, or a pawn until it has loaded, with its label
-   * above it, facing the other team, its health bar coloured as the near (`look` A) or far team's. Summons have no
-   * medallion, and those other than the Eye's Nazgûl are smaller pawns until their models load. `bars` adds health, mana and
-   * statuses for fights.
-   */
   private createView(
     key: number,
     unitId: UnitState['unitId'],
@@ -1470,7 +1116,6 @@ export class FightScene {
       mana,
     });
     const label = new CSS2DObject(overlay.element);
-    // Its bottom edge on the point, rather than its middle.
     label.center.set(0.5, 1);
     label.position.set(0, body.labelHeight, 0);
     if (bars) this.labelSizes.observe(overlay.element);
@@ -1494,20 +1139,15 @@ export class FightScene {
       const { object } = view;
       const progress = playback.progress(text.startTick, EFFECT_TICKS.floatingText);
       const { x, z } = playback.positionInto(this.at, text.unit);
-      // They rise from the bottom of their unit's label, lifted by its height: above the label.
       const unit = this.units[text.unit];
       const base = unit === undefined ? LABEL.height : unit.label.position.y;
-      // Numbers that start close together stack upwards (playback.ts, textOffset), so each reads.
       object.position.set(x, base + text.offset + FLOATING_TEXT.rise * progress, z);
-      // Never lower again, so the killing blow's number stays put as its unit's label goes.
       const lift = unit === undefined ? 0 : (this.labelHeights.get(unit.label.element) ?? 0) + TEXT_GAP;
       if (lift > view.lift) {
         view.lift = lift;
         view.float.lift(lift);
       }
       view.float.opacity(1 - progress * progress);
-      // Numbers pop in. On the inner element: scaling the one CSS2DRenderer positions would scale its
-      // offset on screen too (ui/float.ts).
       view.float.scale(effects.numberScale(text.startTick));
     }
   }
@@ -1515,7 +1155,6 @@ export class FightScene {
   private readonly addText = (text: FloatingText): TextView => {
     const float = FloatView.create(`float ${text.kind}${text.big ? ' big' : ''}${text.poison === true ? ' poison' : ''}`, text.text);
     const object = new CSS2DObject(float.outer);
-    // Its bottom edge on the point, which is moved up to clear its unit's label.
     object.center.set(0.5, 1);
     this.fightLayer.add(object);
     return { object, float, lift: 0, seen: 0 };
@@ -1526,17 +1165,10 @@ export class FightScene {
   };
 }
 
-/**
- * Turns a body to face the other team's half from `team`'s. Team A's half is at +z, so it faces −z.
- */
 function stand(body: Body, team: Team): void {
   body.turn.rotation.y = (team === 'A' ? Math.PI : 0) - body.aim;
 }
 
-/**
- * Where a body's shot leaves its bow, turned the way it faces: across the ground from where it stands,
- * and the height. Whether it has one.
- */
 function bowInto(out: Vec3Out, body: Body | undefined): boolean {
   const bow = body?.bow;
   if (!bow) return false;
@@ -1549,11 +1181,6 @@ function bowInto(out: Vec3Out, body: Body | undefined): boolean {
   return true;
 }
 
-/**
- * Where a body's ranged shot leaves, turned the way it faces: across the ground from where it stands,
- * and the height. From its model's muzzle (models.ts), or else an archer's bow. Whether it has one;
- * if not, the shot leaves from ahead of its chest.
- */
 function muzzleInto(out: Vec3Out, body: Body | undefined): boolean {
   const muzzle = body?.muzzle;
   if (!muzzle) return bowInto(out, body);
@@ -1566,19 +1193,16 @@ function muzzleInto(out: Vec3Out, body: Body | undefined): boolean {
   return true;
 }
 
-/** Where a unit faces, which its shot goes: the way its body turns, and as far left as its model shoots. */
 function facingOf(body: Body | undefined): number {
   return body === undefined ? 0 : body.turn.rotation.y + body.aim;
 }
 
-/** A low-poly pawn, the same on both sides, `scale` times its usual size, with a nose where it faces. */
 function pawnBody(scale: number): Body {
   const material = new THREE.MeshStandardMaterial({ color: PAWN_COLOUR, flatShading: true, transparent: true });
   const body = new THREE.Mesh(geometry.body, material);
   body.position.y = 0.45;
   const head = new THREE.Mesh(geometry.head, material);
   head.position.y = 1.1;
-  // Points where the unit faces.
   const nose = new THREE.Mesh(geometry.nose, noseMaterial);
   nose.rotation.x = Math.PI / 2;
   nose.position.set(0, 1.1, 0.3);
@@ -1591,7 +1215,6 @@ function pawnBody(scale: number): Body {
     model: false,
     unitId: null,
     star: null,
-    // Where a model's label would be, so it hardly moves when the model takes the pawn's place.
     labelHeight: LABEL.height * scale,
     labelRise: 0,
     chest: PAWN_CHEST * scale,
@@ -1618,11 +1241,6 @@ function pawnBody(scale: number): Body {
   };
 }
 
-/**
- * A unit's own copy of its model for its star level, playing its clips if it is
- * rigged. Its label holds still above it, and rises in `victory` if it has to, so it doesn't cover
- * the weapon the unit raises.
- */
 function modelBody(copy: ModelCopy, unitId: UnitState['unitId'], star: Star): Body {
   const animator = copy.clips === null || copy.lengths === null ? null : new Animator(copy.model, copy.clips, copy.lengths);
   return {
@@ -1653,5 +1271,4 @@ function modelBody(copy: ModelCopy, unitId: UnitState['unitId'], star: Star): Bo
   };
 }
 
-/** Treebeard's boulder, on a bone of its own (art/units/treebeard.py), hidden as he throws a unit instead. */
 const BOULDER_BONE = 'boulder';

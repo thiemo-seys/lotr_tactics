@@ -1,8 +1,3 @@
-// Runs the server (docs/server-spec.md section 9): `pnpm start`, or `pnpm dev` next to the client.
-// `--chosen-seeds`, which `pnpm dev` passes, lets a lobby's creator choose its game's seed. It logs one
-// line of JSON for each thing that happens to standard output (section 13.2).
-// Reads PORT, and ALLOWED_ORIGINS for pages on other origins that may open a WebSocket.
-
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { SERVER } from './config.js';
@@ -11,11 +6,9 @@ import { PROTOCOL_VERSION } from './protocol.js';
 import { parseAllowedOrigins } from './security.js';
 import { jsonLines, startServer } from './server.js';
 
-/** The game's version, set by hand in the root `package.json`. */
 const version = (JSON.parse(readFileSync(new URL('../../../package.json', import.meta.url), 'utf8')) as { version: string }).version;
 const log = jsonLines((line) => process.stdout.write(line));
 
-// Anything thrown outside a lobby's handling is a bug in the server itself: logged before Node stops.
 process.on('uncaughtException', (error) => {
   log({ level: 'error', event: 'crash', error: errorInfo(error) });
   process.exit(1);

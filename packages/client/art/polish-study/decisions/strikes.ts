@@ -1,7 +1,3 @@
-// Signature strikes: Gimli's And my axe! on the three Orcs round him. Today most melee and area
-// abilities are the same sequence, a gathering glow, lit hexes, then a shockwave ring and sparks,
-// with only the colour to tell them apart.
-
 import * as THREE from 'three';
 import { decision } from '../decision.js';
 import { Burst, Glow, Ring, Scorch, additive, canvasTexture, easeIn, easeOut, glowSprite, groundQuad, hash, kick, ringTexture, smooth, through, NOISE_GLSL } from '../kit.js';
@@ -17,17 +13,12 @@ type K = 'gimli' | 'shagrat' | 'gorbag' | 'grishnakh';
 
 interface Beats {
   readonly cast: number;
-  /** When the blow lands on all three. */
   readonly release: number;
   readonly targets: readonly Actor[];
-  /** The one it kills. */
   readonly killed: Actor;
   readonly centre: THREE.Vector3;
-  /** The axe's path through the cast, its haft and its head. */
   readonly swing: Swing;
-  /** The axe's head and its butt as the clip holds them now. */
   head(out?: THREE.Vector3): THREE.Vector3;
-  /** The way the blow travels past a target, along the ground: across it, the way the axe sweeps. */
   across(target: Actor): THREE.Vector3;
 }
 
@@ -35,7 +26,6 @@ const AXE = ABILITY_LOOKS.gimli!.colour;
 const HOT = 0xffd9a0;
 const WHITE = 0xfff6ea;
 
-/** A soft streak, bright along its middle: a slash mark. */
 function slashTexture(): THREE.CanvasTexture {
   return canvasTexture(64, (g) => {
     const v = g.createLinearGradient(0, 0, 0, 64);
@@ -51,7 +41,6 @@ function slashTexture(): THREE.CanvasTexture {
   }, 256);
 }
 
-/** A flat many-pointed star, for an impact's flash. */
 function starGeometry(points: number, inner: number): THREE.ShapeGeometry {
   const s = new THREE.Shape();
   for (let i = 0; i < points * 2; i++) {
@@ -63,23 +52,17 @@ function starGeometry(points: number, inner: number): THREE.ShapeGeometry {
   return new THREE.ShapeGeometry(s);
 }
 
-/** A glowing trail's material: added light, with the trail's own fade in its vertex colours. */
 function trailMaterial(colour: number): THREE.MeshBasicMaterial {
   return new THREE.MeshBasicMaterial({ color: colour, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
 }
 
-/**
- * Cataclysm's telegraph: today's lit hexes, edged in the caster's side's colour so a glance still
- * says whose it is, but heating through the wind-up, embers stirring in them and pulsing faster
- * towards the release; then each flashes white-hot as the blow lands and cools to glowing cracks.
- */
 function moltenHexes(ctx: Parameters<typeof telegraph>[0], points: readonly THREE.Vector3[], side: 'A' | 'B', start: number, land: number): void {
   const fill = new THREE.ShaderMaterial({
     uniforms: { time: { value: 0 }, heat: { value: 0 }, flash: { value: 0 }, cool: { value: 0 } },
     transparent: true,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
-    vertexShader: /* glsl */ `
+    vertexShader: `
       varying vec2 vLocal; varying vec3 vWorld;
       void main() {
         vLocal = position.xy;
@@ -87,7 +70,7 @@ function moltenHexes(ctx: Parameters<typeof telegraph>[0], points: readonly THRE
         vWorld = w.xyz;
         gl_Position = projectionMatrix * viewMatrix * w;
       }`,
-    fragmentShader: /* glsl */ `
+    fragmentShader: `
       uniform float time; uniform float heat; uniform float flash; uniform float cool;
       varying vec2 vLocal; varying vec3 vWorld;
       ${NOISE_GLSL}
@@ -188,7 +171,6 @@ export default decision<Beats, K>({
     blow(c.gorbag, c.gimli, 0.35, 0.04);
     c.gimli.play(cast, 'cast');
     c.gimli.play(cast + 1, 'idle');
-    // The blow, on all three at once.
     for (const u of targets) {
       u.hit(release, centre, 1.2);
       u.damage(release, 0.2);
@@ -198,13 +180,11 @@ export default decision<Beats, K>({
     blow(c.shagrat, c.gimli, release + 0.75, 0.05);
     blow(c.gorbag, c.gimli, release + 1.05, 0.04);
 
-    // The cast's gathering glow, as the game draws it.
     ctx.add(new Glow(ctx.root, (t) => c.gimli.hand(t), (t) => (t >= cast && t < release + 0.1 ? Math.min(1, (t - cast) / (release - cast)) * (t < release ? 1 : 1 - (t - release) / 0.1) : 0), EFFECTS.gather.size, AXE));
 
     const headGrip = new Grip(c.gimli, 'hand_r');
     const buttGrip = new Grip(c.gimli, 'hand_r', (v) => -v.y);
     const innerGrip = { at: (out = new THREE.Vector3()) => buttGrip.at(out).lerp(headGrip.at(), 0.3) };
-    // The trail runs from low on the haft to a little past the head, so the sweep reads at the game camera.
     const swing = new Swing(c.gimli, innerGrip, headGrip, cast, cast + 0.75, 1 / 120, 1.0);
     return {
       cast,
@@ -215,7 +195,6 @@ export default decision<Beats, K>({
       swing,
       head: (out = new THREE.Vector3()) => headGrip.at(out),
       across(target) {
-        // The axe sweeps from Gimli's right to his left: across each target, right to left as he sees it.
         const d = new THREE.Vector3().subVectors(target.home, centre).setY(0).normalize();
         return new THREE.Vector3(d.z, 0, -d.x);
       },
@@ -278,7 +257,6 @@ export default decision<Beats, K>({
         'The blow splits the ground: a crack glowing like a forge runs out to each Orc and a row of rock spikes bursts up along it, throwing the Orc into the air, then sinks back as dust. A Dwarf’s blow could crack stone, an Ent’s raise roots.',
       build(ctx, c, b) {
         const crackTexture = canvasTexture(64, (g) => {
-          // A jagged crack down the middle, hot at its core.
           const path = new Path2D();
           path.moveTo(0, 32);
           for (let x = 0; x <= 256; x += 16) path.lineTo(x, 32 + (hash(x, 1) - 0.5) * 26);
@@ -292,7 +270,6 @@ export default decision<Beats, K>({
           g.stroke(path);
         }, 256);
         const rock = new THREE.MeshStandardMaterial({ color: 0x4a3c30, flatShading: true, emissive: 0xb8400c });
-        // The rock comes up glowing from the forge-heat of the blow and cools as it sinks.
         ctx.each((t) => (rock.emissiveIntensity = 0.1 + 0.6 * (1 - smooth((t - b.release) / 0.7))));
         const spike = new THREE.ConeGeometry(0.26, 0.9, 5);
         spike.translate(0, 0.45, 0);
@@ -301,7 +278,6 @@ export default decision<Beats, K>({
           const d = new THREE.Vector3().subVectors(to, b.centre).setY(0);
           const length = d.length();
           d.normalize();
-          // The crack along the ground.
           const crack = groundQuad(ctx.root, 1, additive(0xffffff, crackTexture), 0.04);
           crack.rotation.z = Math.atan2(-d.z, d.x);
           crack.position.set(b.centre.x + (d.x * length) / 2, 0.04, b.centre.z + (d.z * length) / 2);
@@ -313,7 +289,6 @@ export default decision<Beats, K>({
             (crack.material as THREE.MeshBasicMaterial).opacity = Math.min(1, x * 20) * (1 - easeIn(x)) * (0.7 + 0.3 * kick(t - b.release, 0.3, 0.2));
           });
           ctx.add(new Scorch(ctx.root, to, 0.5, b.release, 1.6, 0x1a1008, 0.4));
-          // Spikes bursting up one after another along it, the last under the Orc.
           const n = 5;
           for (let k = 0; k < n; k++) {
             const s = (k + 1) / n;
@@ -411,7 +386,6 @@ export default decision<Beats, K>({
       blurb:
         'A giant ghostly copy of the unit’s own weapon sweeps through all it strikes, with afterimages behind it and a flash where its edge meets each Orc, then breaks into motes. It says whose blow it is by shape: an axe for Gimli, a whip for the Balrog.',
       build(ctx, c, b) {
-        // The axe, built flat: a haft and a bearded crescent blade, edges lit.
         const blade = new THREE.Shape();
         blade.moveTo(0, 0.16);
         blade.quadraticCurveTo(0.35, 0.22, 0.6, 0.55);
@@ -439,10 +413,8 @@ export default decision<Beats, K>({
           ctx.root.add(g);
           return { g, fill, haft, edge, k };
         });
-        // Swept about Gimli at waist height, from his right to his left, over the blow.
         const dir = (u: Actor) => Math.atan2(-(u.home.z - b.centre.z), u.home.x - b.centre.x);
         const from = dir(b.targets[2]!) - 0.7;
-        // Round the front, anticlockwise from above: Grishnákh, straight to his left, is at a half turn.
         let to = dir(b.targets[0]!) + 0.6;
         while (to < from) to += Math.PI * 2;
         const t0 = b.release - 0.07;
@@ -467,12 +439,10 @@ export default decision<Beats, K>({
             (copy.edge.material as THREE.MeshBasicMaterial).opacity = (copy.k === 0 ? 1 : 0.5) * k;
           }
         });
-        // Where the edge meets each Orc: a flash and sparks.
         b.targets.forEach((u, i) => {
           ctx.add(new Glow(ctx.root, (t) => u.chest(t), (t) => 1.2 * kick(t - b.release, 0.22, 0.1), 1.5, WHITE));
           ctx.add(new Burst(ctx.root, { count: 12, at: u.chest(b.release), start: b.release, colour: HOT, size: [0.03, 0.06], speed: [2.5, 5], life: [0.15, 0.35], up: 0.4, towards: b.across(u), spread: 0.7, gravity: 4, glow: true, shard: true, seed: 40 + i }));
         });
-        // It breaks into motes.
         ctx.add(new Burst(ctx.root, { count: 26, at: new THREE.Vector3(b.centre.x - 1.2, 0.75, b.centre.z - 0.4), start: t1 + 0.08, colour: AXE, size: [0.03, 0.06], speed: [0.5, 1.4], life: [0.4, 0.8], up: 1.5, gravity: -1, glow: true, seed: 60 }));
         ctx.stop(b.release, 0.07);
         ctx.shake(b.release, 0.08);
@@ -487,10 +457,8 @@ export default decision<Beats, K>({
       build(ctx, c, b) {
         const light = ctx.light(0);
         const head = new THREE.Vector3();
-        // Its hexes, as the game marks them, burning.
         const cells = cellsWithin(3, 3, 1).filter((cell) => !(cell.col === 3 && cell.row === 3));
         moltenHexes(ctx, cells.map((cell) => cell.p), 'A', b.cast, b.release);
-        // Wind-up: light gathering on the axe, grit lifting round Gimli, the ground darkening under him.
         ctx.add(new Glow(ctx.root, () => b.head(head), (t) => (t >= b.cast && t < b.release ? 0.3 + 0.9 * easeIn((t - b.cast) / 0.4) : 0), 0.9, HOT));
         for (let i = 0; i < 14; i++) {
           const a = hash(i, 1) * Math.PI * 2;
@@ -506,7 +474,6 @@ export default decision<Beats, K>({
             if (t < b.release) {
               m.position.set(p.x, 0.05 + 0.35 * easeOut(x) + 0.03 * Math.sin(t * 20 + i), p.z);
             } else {
-              // Flung out by the blow.
               const age = t - b.release;
               const out = new THREE.Vector3(Math.cos(a), 0, Math.sin(a));
               m.position.set(p.x + out.x * age * 5, 0.4 + age * 3 - 9 * age * age, p.z + out.z * age * 5);
@@ -522,7 +489,6 @@ export default decision<Beats, K>({
           (dark.material as THREE.MeshBasicMaterial).opacity = 0.5 * easeIn((t - b.cast) / 0.4) * (t < b.release ? 1 : 1 - (t - b.release) / 0.1);
         });
 
-        // The swing's trail of living fire.
         const fire = new THREE.ShaderMaterial({
           uniforms: { time: { value: 0 } },
           vertexColors: true,
@@ -530,10 +496,10 @@ export default decision<Beats, K>({
           depthWrite: false,
           blending: THREE.AdditiveBlending,
           side: THREE.DoubleSide,
-          vertexShader: /* glsl */ `
+          vertexShader: `
             varying vec2 vUv; varying vec4 vColour;
             void main() { vUv = uv; vColour = color; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-          fragmentShader: /* glsl */ `
+          fragmentShader: `
             uniform float time; varying vec2 vUv; varying vec4 vColour;
             ${NOISE_GLSL}
             void main() {
@@ -549,14 +515,13 @@ export default decision<Beats, K>({
         const strength = (t: number) => (t < b.release ? smooth((t - (b.release - 0.14)) / 0.06) : 1 - smooth((t - b.release - 0.08) / 0.2));
         ctx.add(new Trail(ctx.root, b.swing, { start: b.release - 0.14, end: b.release + 0.3, length: 0.18, strength, material: fire }, 36));
 
-        // The blow: a burning shockwave on the ground, dust, rock, light, and the moment held.
         const wave = new THREE.ShaderMaterial({
           uniforms: { time: { value: 0 }, radius: { value: 0 }, opacity: { value: 0 } },
           transparent: true,
           depthWrite: false,
           blending: THREE.AdditiveBlending,
-          vertexShader: /* glsl */ `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-          fragmentShader: /* glsl */ `
+          vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+          fragmentShader: `
             uniform float time; uniform float radius; uniform float opacity; varying vec2 vUv;
             ${NOISE_GLSL}
             void main() {
@@ -595,7 +560,6 @@ export default decision<Beats, K>({
           ctx.add(new Burst(ctx.root, { count: 18, at: u.chest(b.release), start: b.release, colour: HOT, size: [0.025, 0.06], speed: [3, 6.5], life: [0.2, 0.45], up: 0.5, towards: b.across(u), spread: 0.9, gravity: 6, glow: true, shard: true, seed: 100 + i }));
           ctx.add(new Glow(ctx.root, (t) => u.chest(t), (t) => kick(t - b.release, 0.25, 0.08), 1.3, WHITE));
         });
-        // Cracks left in the ground, cooling from white-hot to embers.
         const cracks = canvasTexture(256, (g) => {
           g.lineCap = 'round';
           g.strokeStyle = '#fff';

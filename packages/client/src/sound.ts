@@ -1,11 +1,6 @@
-// The play page's sound (docs/game-spec.md section 12, Sound): which sound goes with what the person
-// does and what the game shows, how each is made from tones and noise, which music track goes with
-// each step, and the settings. No DOM and no Web Audio, so it can be tested; audio.ts plays it.
-
 import { type Action, type Place, type PlayerView } from '@lotr-tactics/sim';
 import type { Show } from './flow.js';
 
-/** The interface's sounds. */
 export type Cue =
   | 'click'
   | 'denied'
@@ -37,12 +32,10 @@ export type Cue =
   | 'knockedOut'
   | 'champion';
 
-/** The music: calm out of fights, battle in them. */
 export type Track = 'calm' | 'battle';
 
 export const TRACKS: readonly Track[] = ['calm', 'battle'];
 
-/** The battle music the person can choose, in the order the settings list them; the first is the default. */
 export type BattleMusic = 'clash' | 'gallop';
 
 export const BATTLE_MUSIC: readonly { readonly id: BattleMusic; readonly name: string }[] = [
@@ -50,44 +43,31 @@ export const BATTLE_MUSIC: readonly { readonly id: BattleMusic; readonly name: s
   { id: 'gallop', name: 'Gallop' },
 ];
 
-/** A music file in `public/music`, without `.mp3`: the tracks, the call to arms, and a won or lost fight's music (outcome-music.ts). */
 export type MusicFile = 'calm' | `battle-${BattleMusic}` | 'fight-start' | 'victory' | 'defeat';
 
-/** The file that plays for a track: the battle music the settings choose, for battle. */
 export function musicFile(track: Track, settings: SoundSettings): MusicFile {
   return track === 'calm' ? 'calm' : `battle-${settings.battle}`;
 }
 
 export type Wave = 'sine' | 'triangle' | 'square' | 'sawtooth' | 'noise';
 
-/**
- * One tone of a sound: a wave that rises to its gain over `attack` and dies away over `decay`,
- * in seconds, `at` seconds after the sound starts.
- */
 export interface Tone {
   readonly wave: Wave;
-  /** Pitch in Hz; for noise, the centre of its band. */
   readonly hz: number;
-  /** The pitch, or noise's band, it glides to over its decay. */
   readonly to?: number;
   readonly at?: number;
   readonly attack: number;
   readonly decay: number;
-  /** Loudness, in whole percents of full. */
   readonly gain: number;
-  /** For noise, how narrow its band is; 1 if not given. */
   readonly q?: number;
-  /** A low-pass filter on a tone, in Hz, to soften square and sawtooth waves. */
   readonly lowpass?: number;
 }
 
 export interface CueSound {
   readonly tones: readonly Tone[];
-  /** How far the music is lowered while the sound plays, in whole percents. */
   readonly duck?: number;
 }
 
-/** A note's pitch in Hz from its name, such as `C5`, `F#4` or `Bb3`, with A4 at 440 Hz. */
 export function note(name: string): number {
   const match = /^([A-G])([#b]?)(-?\d)$/.exec(name);
   if (match === null) throw new Error(`Not a note: ${name}`);
@@ -97,7 +77,6 @@ export function note(name: string): number {
   return 440 * 2 ** ((steps + accidental + octave * 12) / 12);
 }
 
-/** A bell: a pure tone with two fainter, shorter overtones. */
 export function bell(name: string, at: number, gain: number, decay: number): Tone[] {
   const hz = note(name);
   return [
@@ -107,17 +86,14 @@ export function bell(name: string, at: number, gain: number, decay: number): Ton
   ];
 }
 
-/** A plucked note, soft and bright. */
 export function pluck(name: string, at: number, gain: number, decay: number): Tone {
   return { wave: 'triangle', hz: note(name), at, attack: 0.006, decay, gain };
 }
 
-/** A brass note: a sawtooth softened by a low-pass, rising slowly. */
 export function brass(name: string, at: number, gain: number, decay: number, lowpass = 1400): Tone {
   return { wave: 'sawtooth', hz: note(name), at, attack: 0.05, decay, gain, lowpass };
 }
 
-/** A coin's clink. */
 function clink(hz: number, at: number, gain: number): Tone[] {
   return [
     { wave: 'sine', hz, at, attack: 0.002, decay: 0.12, gain },
@@ -125,7 +101,6 @@ function clink(hz: number, at: number, gain: number): Tone[] {
   ];
 }
 
-/** A low drum. */
 export function drum(at: number, gain: number): Tone[] {
   return [
     { wave: 'sine', hz: 90, to: 45, at, attack: 0.003, decay: 0.35, gain },
@@ -133,7 +108,6 @@ export function drum(at: number, gain: number): Tone[] {
   ];
 }
 
-/** How each sound is made. */
 export const CUES: Readonly<Record<Cue, CueSound>> = {
   click: {
     tones: [
@@ -189,7 +163,6 @@ export const CUES: Readonly<Record<Cue, CueSound>> = {
       { wave: 'noise', hz: 6000, q: 1, attack: 0.001, decay: 0.02, gain: 8 },
     ],
   },
-  // Smith's Tongs: the iron jaws clack shut, then the items drop back into the tray.
   unequip: {
     tones: [
       { wave: 'noise', hz: 2200, q: 3, attack: 0.001, decay: 0.03, gain: 18 },
@@ -240,7 +213,6 @@ export const CUES: Readonly<Record<Cue, CueSound>> = {
   },
   tick: { tones: [{ wave: 'sine', hz: 1100, attack: 0.001, decay: 0.04, gain: 14 }] },
   tickLast: { tones: [{ wave: 'sine', hz: 1500, attack: 0.001, decay: 0.06, gain: 20 }] },
-  // In place of the call to arms, when the music is off or its file isn't there (audio.ts).
   fightStart: {
     duck: 40,
     tones: [
@@ -303,59 +275,37 @@ export const CUES: Readonly<Record<Cue, CueSound>> = {
   },
 };
 
-/** How long a sound lasts, in seconds, to its last tone's end. */
 export function cueLength(sound: CueSound): number {
   return Math.max(...sound.tones.map((t) => (t.at ?? 0) + t.attack + t.decay));
 }
 
-/** The least time between two plays of the same sound, in seconds, so a stream of coins doesn't pile up. */
 export const CUE_GAP = 0.03;
 
-/** How long the music takes to cross from one track to the other, in seconds. */
 export const CROSSFADE = 2.5;
 
-/** The call to arms that plays once as a fight starts, leading into the battle music. */
 export const CALL_TO_ARMS: MusicFile = 'fight-start';
 
-/**
- * Seconds into the call to arms at which the battle music comes in, as its last chord, on the dominant,
- * lets go and the battle music's first chord answers it (`art/music/fight_start.py`).
- */
 export const CALL_ENTRY = 4;
 
-/** How long the calm music takes to fade out under the call to arms, in seconds. */
 export const CALL_FADE = 0.8;
 
-/**
- * Whether the call to arms plays as the music turns from `last` to the battle music for the step
- * `next`: when the calm music gives way to the person's own fight. Not when the page opens on a fight
- * already playing, and not for a person who is out, whose rounds go from the end straight to their
- * results, with no fight of their own.
- */
 export function callToArmsFor(last: Track | null, next: Show['kind']): boolean {
   return last === 'calm' && next === 'fight';
 }
 
-/** Whether a track picks up where it left off: calm does, so it isn't heard from the top each round; battle starts from the top each fight. */
 export function resumes(file: MusicFile): boolean {
   return file === 'calm';
 }
 
-/**
- * A gain along an equal-power fade from `from` to `to`, at `t` from 0 to 1 of the way, so two tracks
- * crossing keep the same loudness throughout instead of dipping in the middle.
- */
 export function fadeGain(from: number, to: number, t: number): number {
   const x = Math.min(1, Math.max(0, t));
   return to >= from ? from + (to - from) * Math.sin((x * Math.PI) / 2) : to + (from - to) * Math.cos((x * Math.PI) / 2);
 }
 
-/** The track for a step of the play page: battle for fights and their results, calm otherwise. */
 export function musicFor(step: Show['kind']): Track {
   return step === 'fight' || step === 'results' || step === 'waiting' ? 'battle' : 'calm';
 }
 
-/** The sound of an action as it is sent, or of a refused one. */
 export function actionCue(action: Action, allowed: boolean): Cue {
   if (action.type === 'move' && samePlace(action.from, action.to)) return 'place';
   if (!allowed) return 'denied';
@@ -393,47 +343,30 @@ function samePlace(a: Place, b: Place): boolean {
   return 'bench' in a ? 'bench' in b && a.bench === b.bench : !('bench' in b) && a.col === b.col && a.row === b.row;
 }
 
-// Sounds played from anywhere on the page, heard by whatever plays them.
-
 type Listener = (cue: Cue) => void;
 let listener: Listener | null = null;
 
-/** Plays a sound, if anything is listening: the page's sound, or nothing in tests. */
 export function cue(name: Cue): void {
   listener?.(name);
 }
 
-/** Hears every `cue`; the last listener given replaces the one before. */
 export function listen(next: Listener | null): void {
   listener = next;
 }
 
-// What the game shows, for the sounds that follow it
-
-/** What the page shows that sounds follow, each frame. */
 export interface Hearing {
   readonly step: Show['kind'];
-  /** The person's fight on screen: the same object while it plays, with its result for them and whether it has ended. */
   readonly fight: { readonly id: object; readonly outcome: 'Victory' | 'Defeat' | 'Draw'; readonly over: boolean } | null;
-  /** The person in the game's latest view, or null out of a game. */
   readonly me: PlayerView | null;
-  /** Whole seconds left on the timer shown, or null. */
   readonly secondsLeft: number | null;
 }
 
-/** Seconds left from which each second ticks, and from which it ticks higher. */
 export const TICK_FROM = 5;
 export const TICK_LAST_FROM = 2;
 
-/** The sounds that follow the game: what changed since the frame before. */
 export class SoundWatch {
   private last: Hearing | null = null;
-  /** The fight whose ending has been heard. */
   private ended: object | null = null;
-  /**
-   * Whether the end of the game has been heard. A person who is out keeps getting each round's
-   * results, which take the page out of `over` until the next state brings it back.
-   */
   private endHeard = false;
 
   hear(now: Hearing): Cue[] {
@@ -447,11 +380,9 @@ export class SoundWatch {
     const cues: Cue[] = [];
     const fight = now.fight;
     const lastFight = last?.fight ?? null;
-    // The fight's sting as it ends, or as the next step cuts it short before it does.
     if (fight?.over === true) this.endFight(fight, cues);
     if (lastFight !== null && lastFight.id !== fight?.id) this.endFight(lastFight, cues);
 
-    // The star-ups' bells play from the scene, as each swaps its model or cracks its shell.
     if (last?.me != null && last.me.seat === now.me.seat && now.me.level > last.me.level) cues.push('levelUp');
 
     const s = now.secondsLeft;
@@ -473,42 +404,25 @@ export class SoundWatch {
   }
 }
 
-// Settings
-
 export interface SoundSettings {
   readonly muted: boolean;
-  /** Volumes, in whole percents. */
   readonly music: number;
-  /** The interface's sounds and the units' ability sounds in fights. */
   readonly effects: number;
-  /** The music that plays in fights. */
   readonly battle: BattleMusic;
 }
 
 export const DEFAULT_SOUND: SoundSettings = { muted: false, music: 80, effects: 80, battle: 'clash' };
 
-/**
- * How loud each kind of sound is at a volume of 100, as a gain, so that the volumes can all start at
- * the same place: the music sits under the sounds, and a fight's ability sounds a little above the
- * battle music's own level (docs/game-spec.md section 12, Sound).
- */
 export const MIX = { music: 0.39, effects: 0.77, abilities: 1.5 } as const;
 
-/**
- * Which way of saving the settings this is. Volumes saved before it, when each had its own default
- * and no mix, mean something else now, so they are dropped for the defaults.
- */
 export const SETTINGS_VERSION = 2;
 
-/** Settings as saved in the browser, or the defaults for anything missing or out of range. */
 export function readSettings(saved: string | null): SoundSettings {
   let raw: Partial<Record<keyof SoundSettings | 'version', unknown>> = {};
   try {
     const parsed: unknown = JSON.parse(saved ?? '{}');
     if (typeof parsed === 'object' && parsed !== null) raw = parsed;
-  } catch {
-    // Unreadable: the defaults.
-  }
+  } catch {}
   const current = raw.version === SETTINGS_VERSION;
   const volume = (value: unknown, fallback: number) => (current && typeof value === 'number' && Number.isFinite(value) ? Math.round(Math.min(100, Math.max(0, value))) : fallback);
   return {
@@ -519,7 +433,6 @@ export function readSettings(saved: string | null): SoundSettings {
   };
 }
 
-/** A volume as a gain from 0 to 1, by its square, so the slider's middle sounds about half as loud. */
 export function volumeGain(percent: number, muted = false): number {
   return muted ? 0 : (percent / 100) ** 2;
 }

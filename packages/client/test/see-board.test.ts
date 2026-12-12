@@ -25,7 +25,6 @@ describe('See the board', () => {
     see.toggle();
     expect(see.update('offer A')).toBe(true);
     expect(see.update('offer B')).toBe(false);
-    // Coming back to the first key doesn't put it away again.
     expect(see.update('offer A')).toBe(false);
   });
 
@@ -33,7 +32,6 @@ describe('See the board', () => {
     const see = new SeeBoard();
     see.update('offer A');
     see.toggle();
-    // Looking at another player's board, say: the offer isn't up and the key can't bring it back.
     expect(see.update(null)).toBe(false);
     expect(see.toggle()).toBe(false);
     expect(see.update('offer A')).toBe(true);
@@ -44,7 +42,6 @@ describe('See the board', () => {
     see.update('2-4');
     see.toggle();
     see.reset();
-    // Nothing is up after a reset, and the next game's Council at the same round opens shown.
     expect(see.toggle()).toBe(false);
     expect(see.update('2-4')).toBe(false);
   });

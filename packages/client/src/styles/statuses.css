@@ -1,7 +1,3 @@
-/* Statuses and control effects as the page shows them (docs/viewer-spec.md section 5, Statuses): each
-   status mark's colour on a unit's label, a silenced unit's mana bar, the drop before a poison's
-   damage number, and the fight log's lines for a unit an ability moves, a drain, a feed and a poison. */
-
 .unit-label .status.stun {
   color: #fde047;
 }
@@ -22,12 +18,10 @@
   color: #ff9a6a;
 }
 
-/* A silenced unit's mana bar, greyed, so a full bar that doesn't cast reads at a glance. */
 .unit-label .bar.mana.silenced .fill {
   background: linear-gradient(180deg, #9aa3ad, #5d6670);
 }
 
-/* A unit an ability moved: a knockback, swap or throw (log.ts). */
 #log .line.displace {
   color: #e8c27a;
 }
@@ -36,7 +30,6 @@
   color: #b8b2a8;
 }
 
-/* A drain of mana and a Sage's feed (log.ts). */
 #log .line.drain {
   color: #c9b8f0;
 }
@@ -45,27 +38,20 @@
   color: #e0b48c;
 }
 
-/* Grace, the Evenstar's gem in its crescent, in a pale silver-white (graces.ts). */
 .unit-label .status.grace {
   color: #e6ecf5;
 }
 
-/* A save stands out in the log as a death does, marked down its edge, in silver rather than red,
-   and its words say whose Grace saved the unit (log.ts, logClass). */
 #log .line.damage.saved {
   color: #eef3fb;
   border-left-color: #c9d4e4;
   background: rgba(201, 212, 228, 0.1);
 }
 
-/* Wounded, a heart split down a jagged crack, in a dull blood red (icons.ts). */
 .unit-label .status.wounded {
   color: #d9776a;
 }
 
-/* A poison's damage number has a drop of venom before it, so a tick reads apart from a blow by its
-   shape as well as its colour (poisons.ts). The drop is drawn in its own colours, outlined dark, as
-   the number's text-shadow would not reach a background. */
 .float.poison .float-pop::before {
   content: '';
   display: inline-block;
@@ -76,7 +62,6 @@
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 16'%3E%3Cpath d='M6 1.2C4.4 4 1.6 7.2 1.6 10.4a4.4 4.4 0 0 0 8.8 0C10.4 7.2 7.6 4 6 1.2z' fill='%23c9df7a' stroke='%2312190a' stroke-width='1.5' stroke-linejoin='round'/%3E%3Cpath d='M4 10.6a2 2 0 0 0 1.6 2' fill='none' stroke='%23f4f9de' stroke-width='1' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
-/* A poison going on, and its ticks, in the venom's pale green (log.ts, logClass). */
 #log .line.status.poison,
 #log .line.damage.poison {
   color: #c9df7a;

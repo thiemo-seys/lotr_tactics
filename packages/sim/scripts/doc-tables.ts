@@ -1,11 +1,3 @@
-// Writes the docs' tables that are generated from packages/sim/src/data: each region between
-// `<!-- data:id -->` and `<!-- /data:id -->` in docs/design.md, docs/sim-spec.md and docs/game-spec.md.
-//
-//   pnpm docs:tables
-//
-// It then lists what it can't fix, such as hand-written ability text whose numbers differ from the
-// data, and exits with an error if there is any. packages/sim/test/doc-tables.test.ts checks the same.
-
 import { readFileSync, writeFileSync } from 'node:fs';
 import { DOCS, updateDoc } from './doc-tables/index.js';
 

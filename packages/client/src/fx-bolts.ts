@@ -1,13 +1,3 @@
-// Draws the spell bolts that bolts.ts says are live (docs/viewer-spec.md section 5, Spell bolts): the
-// fire kindling at the caster's hand through the wind-up and its sparks as it leaves; each bolt in
-// flight, a roiling ball of fire in its ability's colour, white-hot at its heart, stretched along its
-// flight, with a glow and a light on it and fire and smoke streaming behind it; and each strike, a
-// ball of fire bursting on the unit, the fire catching and burning on it a moment, white-hot shards
-// and embers, a ring, a pool of light and a scorch on the ground, and a flare of light. Part of FxView
-// (fx.ts): its glows and sparks are FxView's own layers, its lights FxView's two, and its fire,
-// flames, smoke, rings, pools and scorches layers FxView begins, ends, compiles and disposes with the
-// rest, so a frame allocates nothing.
-
 import { TICKS_PER_SECOND } from '@lotr-tactics/sim';
 import * as THREE from 'three';
 import { BOLT_LOOKS } from './bolt-looks.js';
@@ -22,25 +12,19 @@ import type { MutablePoint, Playback } from './playback.js';
 
 const T = TICKS_PER_SECOND;
 
-/** How many bolts can fly, kindle or strike at once; more are left out. */
 const CAPACITY = 16;
 
-/** Just above the tiles' tops (fx.ts, GROUND): the scorch, then the pool and the ring over it. */
 const SCORCH = 0.024;
 const POOL = 0.04;
 const RING = 0.047;
 
-/**
- * Living fire on a ball, in the instance's colour, white-hot where it faces the camera and where its
- * noise runs hot; its `fire` attribute: how strong it is, and how fine its noise.
- */
 function fireMaterial(): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     uniforms: { time: { value: 0 } },
     transparent: true,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
-    vertexShader: /* glsl */ `
+    vertexShader: `
       attribute vec2 fire;
       varying vec3 vLocal;
       varying vec3 vNormal;
@@ -56,7 +40,7 @@ function fireMaterial(): THREE.ShaderMaterial {
         vFire = fire;
         gl_Position = projectionMatrix * view;
       }`,
-    fragmentShader: /* glsl */ `
+    fragmentShader: `
       uniform float time;
       varying vec3 vLocal;
       varying vec3 vNormal;
@@ -75,7 +59,6 @@ function fireMaterial(): THREE.ShaderMaterial {
   });
 }
 
-/** A flame: a round body with a tongue of fire licking up from it, brightest at its heart, pointing up; white, for the instance's colour to tint. */
 function flameTexture(): THREE.Texture {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 128;
@@ -92,7 +75,6 @@ function flameTexture(): THREE.Texture {
       g.beginPath();
       g.moveTo(64 - r, cy);
       g.arc(64, cy, r, Math.PI, 0, true);
-      // The tongue: up the right side, a lick to the left near its tip, down the left side.
       g.bezierCurveTo(64 + r, cy - 30 * k, 64 + 16 * k, cy - 52 * k, 64 + 6 * k, cy - 92 * k);
       g.bezierCurveTo(64 - 4 * k, cy - 70 * k, 64 - 22 * k, cy - 66 * k, 64 - 14 * k, cy - 50 * k);
       g.bezierCurveTo(64 - 30 * k, cy - 40 * k, 64 - r, cy - 20 * k, 64 - r, cy);
@@ -103,21 +85,17 @@ function flameTexture(): THREE.Texture {
 }
 
 export class BoltView {
-  /** The balls of fire, their shells and the bursts, and their `fire` attribute. */
   private readonly fire: Layer;
   private readonly fireStrength: THREE.InstancedBufferAttribute;
   private readonly fireMaterial: THREE.ShaderMaterial;
-  /** The fire catching on a unit struck: its body, painted, and its light, added. */
   private readonly flames: Layer;
   private readonly flameLight: Layer;
   private readonly smoke: Layer;
   private readonly rings: Layer;
   private readonly pools: Layer;
   private readonly scorches: Layer;
-  /** Its own layers, for FxView to begin, end, compile and dispose with its others. */
   readonly layers: readonly Layer[];
 
-  // Scratch, so a frame allocates nothing.
   private readonly matrix = new THREE.Matrix4();
   private readonly look = new THREE.Matrix4();
   private readonly q = new THREE.Quaternion();
@@ -129,7 +107,6 @@ export class BoltView {
   private readonly at: MutablePoint = { x: 0, z: 0 };
   private readonly flight: MissileState = { fromX: 0, fromZ: 0, toX: 0, toZ: 0, share: 0 };
 
-  /** `billboard` turns glows, flames and smoke to face the camera, as FxView keeps it each frame; `lamp` lights the fire. */
   constructor(
     private readonly shared: SharedLayers,
     private readonly billboard: THREE.Quaternion,
@@ -150,7 +127,6 @@ export class BoltView {
     this.layers = [this.fire, this.flames, this.flameLight, this.smoke, this.rings, this.pools, this.scorches];
   }
 
-  /** Fills the layers from the bolts live at `time`. */
   draw(fx: Effects, playback: Playback, units: FxUnits, time: number): void {
     const bolts = fx.bolts;
     this.fireMaterial.uniforms.time!.value = bolts.still ? 0 : time / T;
@@ -167,7 +143,6 @@ export class BoltView {
       this.along(this.p, f, fromY, toY, f.share);
       this.along(this.b, f, fromY, toY, Math.min(1, f.share + 0.05));
       const { flight } = BOLT_LOOKS;
-      // Stretched back along its flight.
       this.look.lookAt(this.b, this.p, THREE.Object3D.DEFAULT_UP);
       this.q.setFromRotationMatrix(this.look);
       const r = flight.size;
@@ -183,7 +158,6 @@ export class BoltView {
     }
   }
 
-  /** Fire and smoke streaming behind a bolt `span` ticks in flight: puffs left where it was a moment before, rising and fading. */
   private drawWake(span: number, colour: number, f: MissileState, fromY: number, toY: number): void {
     const { flight, core, smoke } = BOLT_LOOKS;
     for (let i = 1; i <= flight.puffs; i++) {
@@ -206,12 +180,10 @@ export class BoltView {
     }
   }
 
-  /** The fire kindling at the caster's hand, and its sparks bursting from the hand as it leaves. */
   private drawKindle(bolts: Bolts, kindle: Kindle, playback: Playback, units: FxUnits, time: number): void {
     const { kindle: look, core } = BOLT_LOOKS;
     const { x, z } = playback.positionInto(this.at, kindle.unit, time);
     const facing = units.facing(kindle.unit);
-    // At its staff or hand, as its gathering glow is (fx.ts): above its chest, a little ahead of it.
     this.p.set(x + Math.sin(facing) * 0.25, units.chest(kindle.unit) + 0.5, z + Math.cos(facing) * 0.25);
     const grown = bolts.kindleAt(kindle, time);
     if (grown > 0.001) {
@@ -232,7 +204,6 @@ export class BoltView {
     }
   }
 
-  /** A strike: its burst, the fire burning on the unit, shards and embers, its ring, pool and scorch, and its flare. */
   private drawStrike(bolts: Bolts, strike: BoltStrike, playback: Playback, units: FxUnits, time: number): void {
     const { strike: look, core } = BOLT_LOOKS;
     const age = (time - strike.start) / T;
@@ -240,15 +211,12 @@ export class BoltView {
     const chest = units.chest(strike.unit);
     this.p.set(x, chest, z);
     this.lamp(1, this.a.set(x, 1.2, z), strike.colour, look.flare * kick(age, 0.4, 0.08));
-    // The scorch it leaves, the pool of light and the ring.
     this.flat(this.scorches, x, SCORCH, z, 1, 0x081820, 0.45 * (1 - easeIn(age / look.scorchSeconds)));
     const pool = kick(age, look.poolSeconds, 0.08);
     if (pool > 0.01) this.flat(this.pools, x, POOL, z, look.pool, strike.colour, 0.7 * pool);
     if (age < look.ringSeconds) this.flat(this.rings, x, RING, z, 0.2 + (look.ring - 0.2) * easeOut(age / look.ringSeconds), strike.colour, 0.9 * (1 - age / look.ringSeconds));
-    // The ball of fire bursting on it.
     const blast = age / look.blastSeconds;
     if (blast < 1) this.ball(this.p, this.q.identity(), this.s.setScalar(0.15 + (look.blast - 0.15) * easeOut(blast)), strike.colour, 0.75 * (1 - easeIn(blast)), 3);
-    // The fire catching on it and burning a moment, flickering.
     const burn = (age - 0.04) / look.burnSeconds;
     if (burn >= 0 && burn < 1) {
       for (let k = 0; k < 2; k++) {
@@ -261,7 +229,6 @@ export class BoltView {
       }
     }
     if (bolts.still) return;
-    // White-hot shards flying off it, and embers rising.
     for (let i = 0; i < look.sparks; i++) {
       const life = 0.2 + 0.2 * hash(strike.seed, i);
       const s = age / life;
@@ -283,12 +250,10 @@ export class BoltView {
     }
   }
 
-  /** A point `share` of the way along a bolt's straight flight. */
   private along(out: THREE.Vector3, f: MissileState, fromY: number, toY: number, share: number): THREE.Vector3 {
     return out.set(f.fromX + (f.toX - f.fromX) * share, fromY + (toY - fromY) * share, f.fromZ + (f.toZ - f.fromZ) * share);
   }
 
-  /** A ball of fire at `at`, turned by `turn` and scaled by `scale`, `strength` strong, its noise `fine`. */
   private ball(at: THREE.Vector3, turn: THREE.Quaternion, scale: THREE.Vector3, colour: number, strength: number, fine: number): void {
     if (strength <= 0.001) return;
     this.fireStrength.setXY(this.fire.next, strength, fine);

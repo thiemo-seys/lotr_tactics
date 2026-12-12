@@ -1,6 +1,3 @@
-// The Istari-origin units (docs/design.md section 5), in the order of docs/sim-spec.md section 7.1.
-// All numbers are placeholders until balancing.
-
 import { UNIT_NAMES } from '../names.js';
 import type { UnitDef, UnitId } from '../units.js';
 import { TARGET, area, bounce, damage, slow, step, stun } from './build.js';

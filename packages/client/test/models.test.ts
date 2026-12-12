@@ -17,35 +17,21 @@ import { describe, expect, it } from 'vitest';
 import { SHOT_DELAY_TICKS } from '../src/playback.js';
 import { PENDING, ready } from './pending.js';
 
-// The committed model files in public/models (docs/viewer-spec.md section 4, Models and Rigs and clips; section 7).
-// CI has no Blender to rebuild them, so this reads the .glb files themselves, without a glTF library.
-// A unit, monster or summon still waiting for a model is listed in test/pending.ts.
-
 const UNIT_IDS = Object.keys(UNITS) as UnitId[];
-/** The units whose 1★ model has been made, and those whose 2★ gear model has. */
 const MODELLED = ready(UNIT_IDS, PENDING.model);
 const GEARED = ready(MODELLED, PENDING.gearModel);
 
-/** The PvE monsters and the summons, each with one model, always 1★ (section 4, Models; docs/animation-plan.md, Workflow 3). */
 type CreatureId = MonsterId | SummonId;
 const CREATURE_IDS: readonly CreatureId[] = [...(Object.keys(MONSTERS) as MonsterId[]), ...(Object.keys(SUMMONS) as SummonId[])];
 
-/** Anything with a model: a roster unit, a monster or a summon. */
 type FighterId = UnitId | CreatureId;
 
-/**
- * The monsters and summons whose models must be there and rigged: all of them, since Workflow 3 of
- * docs/animation-plan.md built them, but those test/pending.ts lists. Every monster or summon whose .glb is in
- * public/models is checked in full whether it is listed or not.
- */
 const MONSTERS_MUST_BE_RIGGED: readonly CreatureId[] = ready(CREATURE_IDS, PENDING.model);
 
-/** A unit's gear model, its model at 2★ (section 4, Star levels). */
 function gearModel(id: UnitId): string {
   return `${id}-2`;
 }
 
-/** The bones every rigged model has, named for the model's own left and right (section 4, Bones). */
 const BONES = [
   'root',
   'hips',
@@ -65,14 +51,8 @@ const BONES = [
   'foot_r',
 ];
 
-/**
- * A model's own bones are in lower case with digits and underscores, named after what they move, such as `cape`,
- * `beard`, `tail`, `robe_2` or `mount_neck` (section 4, Bones): words of letters and digits joined by single
- * underscores, the first word starting with a letter.
- */
 const BONE_NAME = /^[a-z][a-z0-9]*(_[a-z0-9]+)*$/;
 
-/** Each clip's length in seconds, and whether it loops (section 4, the table of clips; the lengths are placeholders). */
 const CLIPS = {
   idle: { min: 1.5, max: 4, loops: true },
   move: { min: 0.4, max: 1, loops: true },
@@ -92,7 +72,6 @@ function isMonster(id: FighterId): id is MonsterId {
   return Object.hasOwn(MONSTERS, id);
 }
 
-/** Riders ride (section 4, Riders), and Large units and monsters are built at their full size (section 4, Large units). */
 function isRider(id: FighterId): boolean {
   return isUnit(id) && UNITS[id].classes.includes('rider');
 }
@@ -102,11 +81,6 @@ function isLargeUnit(id: FighterId): boolean {
   return isMonster(id) && MONSTERS[id].large === true;
 }
 
-/**
- * Which bones a model has (section 4, Bones): a figure on foot, mounted or Large has the 16; a beast with no rider, the
- * warg and the Mûmak, a mount's; the Watcher its tentacles; and Shelob her own, a creature's like the Watcher's: her
- * body, fangs, abdomen, sting and eight legs of three bones.
- */
 type RigKind = 'figure' | 'beast' | 'watcher' | 'spider';
 
 function rigKind(id: FighterId): RigKind {
@@ -116,7 +90,6 @@ function rigKind(id: FighterId): RigKind {
   return 'figure';
 }
 
-/** A spider's own bones (section 4, Bones): 30 with root, within a Large unit's 32. */
 const SPIDER_BONES = [
   'body',
   'fang_l',
@@ -126,42 +99,31 @@ const SPIDER_BONES = [
   ...[1, 2, 3, 4].flatMap((leg) => [1, 2, 3].flatMap((part) => ['l', 'r'].map((side) => `leg_${leg}_${part}_${side}`))),
 ];
 
-/** The ability it casts, if any: every roster unit's, a monster's if it has one, and none for a summon (section 4, Clips). */
 function abilityOf(id: FighterId): AbilityDef | undefined {
   if (isUnit(id)) return UNITS[id].ability;
   if (isMonster(id)) return MONSTERS[id].ability;
   return undefined;
 }
 
-/**
- * Whether it fires projectiles rather than striking with blows: a roster unit by its stat template, whatever its Range
- * (long melee strikes with blows from 2 hexes), a monster by a Range of 2 or more, and never a summon, as summons are
- * melee (section 4, Rigs and clips).
- */
 function firesShots(id: FighterId): boolean {
   if (isUnit(id)) return !MELEE_TEMPLATES.has(UNITS[id].template);
   if (isMonster(id)) return MONSTERS[id].stats.range >= 2;
   return false;
 }
 
-/** At most 24 bones on foot, 32 for a Large unit or monster and 40 for a mounted one (section 4, Bones). */
 function boneBudget(id: FighterId): number {
   if (isRider(id)) return 40;
   if (isLargeUnit(id)) return 32;
   return 24;
 }
 
-/** Section 4, Limits: a rigged model's .glb stays under 225,000 bytes, or 330,000 for a Rider or a Large unit or monster. */
 function maxBytes(id: FighterId): number {
   return isRider(id) || isLargeUnit(id) ? 330_000 : 225_000;
 }
 
-/** A gear model's triangle budget is 12.5% above its unit's, and so is its size limit: 253,125 bytes, or 371,250 (art/rig.py, GEAR_BYTES). */
 function gearMaxBytes(id: UnitId): number {
   return (maxBytes(id) * 9) / 8;
 }
-
-// What this reads of glTF 2.0.
 
 interface GltfNode {
   readonly name?: string;
@@ -207,7 +169,6 @@ interface Gltf {
 }
 
 interface Glb {
-  /** The model's name: a unit's id, or `<id>-2` for its gear model. */
   readonly id: string;
   readonly bytes: number;
   readonly json: Gltf;
@@ -222,7 +183,6 @@ function modelFile(id: string): URL {
 
 const read = new Map<string, Glb>();
 
-/** A model's .glb: a 12-byte header (magic "glTF", version 2, length), then a JSON chunk and a binary chunk. */
 function glb(id: string): Glb {
   const cached = read.get(id);
   if (cached) return cached;
@@ -247,7 +207,6 @@ function glb(id: string): Glb {
   return model;
 }
 
-/** Whether a model has a rig. A missing or broken file fails its own test below, not every test in this file. */
 function isRigged(id: string): boolean {
   try {
     return (glb(id).json.skins?.length ?? 0) > 0;
@@ -278,7 +237,6 @@ function component(bin: DataView, at: number, type: number, normalized: boolean)
   }
 }
 
-/** An accessor's values from the binary chunk, one row per element. */
 function values(model: Glb, index: number): number[][] {
   const accessor = model.json.accessors?.[index];
   if (!accessor || accessor.bufferView === undefined || accessor.sparse !== undefined) throw new Error(`${model.id}: can't read accessor ${index}.`);
@@ -319,7 +277,6 @@ function parentsOf(model: Glb): Map<number, number> {
   return parents;
 }
 
-/** Where a node's origin is in the scene, from its own transform and its parents'. */
 function scenePosition(model: Glb, node: number): number[] {
   const parents = parentsOf(model);
   let point = [0, 0, 0];
@@ -329,7 +286,6 @@ function scenePosition(model: Glb, node: number): number[] {
   return point;
 }
 
-/** A point through a node's matrix, or its scale, rotation (a unit quaternion) and translation. */
 function transform(node: GltfNode, [x, y, z]: number[]): number[] {
   if (node.matrix) {
     const m = node.matrix;
@@ -339,7 +295,6 @@ function transform(node: GltfNode, [x, y, z]: number[]): number[] {
   const [qx, qy, qz, qw] = node.rotation ?? [0, 0, 0, 1];
   const [tx, ty, tz] = node.translation ?? [0, 0, 0];
   const v = [x! * sx!, y! * sy!, z! * sz!];
-  // v + 2w(q × v) + 2 q × (q × v)
   const c = cross([qx!, qy!, qz!], v);
   const cc = cross([qx!, qy!, qz!], c);
   return [v[0]! + 2 * qw! * c[0]! + 2 * cc[0]! + tx!, v[1]! + 2 * qw! * c[1]! + 2 * cc[1]! + ty!, v[2]! + 2 * qw! * c[2]! + 2 * cc[2]! + tz!];
@@ -349,12 +304,10 @@ function cross(a: number[], b: number[]): number[] {
   return [a[1]! * b[2]! - a[2]! * b[1]!, a[2]! * b[0]! - a[0]! * b[2]!, a[0]! * b[1]! - a[1]! * b[0]!];
 }
 
-/** A clip's keyframe times, over all its channels. */
 function keyTimes(model: Glb, animation: GltfAnimation): number[] {
   return animation.samplers.flatMap((sampler) => values(model, sampler.input).map((row) => row[0]!));
 }
 
-/** The armature, the node above the root bone, whose extras the rig kit writes (art/rig.py). */
 function armatureOf(model: Glb): GltfNode {
   const root = skinOf(model).joints[boneNames(model).indexOf('root')];
   const armature = root === undefined ? undefined : parentsOf(model).get(root);
@@ -363,16 +316,9 @@ function armatureOf(model: Glb): GltfNode {
   return node;
 }
 
-/**
- * When a unit's attack strikes and its cast is at its height, in ticks, each a frame of its clip (section 4, Rigs and
- * clips): a melee blow lands 7 ticks after the attack (the sim's hitTick) and a ranged attack's shot leaves when the
- * viewer looses it; an ability's hits are struck or loosed at its release, its wind-up after the cast, and every 3
- * ticks after for several hits (sim-spec section 10.6). A unit strikes or shoots by its template.
- */
 function timingOf(id: FighterId): { strike: number; hits: number[] } {
   const strike = !firesShots(id) ? toTicks(ATTACKS.meleeHitSeconds) : SHOT_DELAY_TICKS;
   const ability = abilityOf(id);
-  // A monster or summon with no ability never casts, and its model has no cast to strike in.
   if (ability === undefined) return { strike, hits: [] };
   const release = toTicks(ability.windupSeconds);
   const counts = [...JSON.stringify(ability.steps).matchAll(/"hits":(\d+)/g)].map((match) => Number(match[1]));
@@ -381,12 +327,10 @@ function timingOf(id: FighterId): { strike: number; hits: number[] } {
   return { strike, hits: Array.from({ length: hits }, (_, k) => release + k * gap) };
 }
 
-/** The clips its model has, exactly (section 4, Clips): all seven, or the six without `cast` for one with no ability. */
 function clipsOfFighter(id: FighterId): Clip[] {
   return CLIP_NAMES.filter((clip) => clip !== 'cast' || abilityOf(id) !== undefined);
 }
 
-/** A model's clip by name. */
 function clipOf(model: Glb, name: Clip): GltfAnimation {
   const animation = model.json.animations?.find((a) => a.name === name);
   if (!animation) throw new Error(`${model.id} has no ${name} clip.`);
@@ -395,12 +339,10 @@ function clipOf(model: Glb, name: Clip): GltfAnimation {
 
 const CLIP_NAMES = Object.keys(CLIPS) as Clip[];
 
-/** That a model's .glb is one mesh with a `team` material on it (section 4, Livery). */
 function expectOneMeshWithTeam(id: string): void {
   expect(existsSync(modelFile(id)), `public/models/${id}.glb`).toBe(true);
   const { json } = glb(id);
   expect(json.meshes ?? []).toHaveLength(1);
-  // Section 4, Livery: a material named `team`, on parts of the model, that the viewer gives the livery colour.
   const team = (json.materials ?? []).findIndex((material) => material.name === 'team');
   expect(team, 'a material named team').toBeGreaterThanOrEqual(0);
   expect(json.meshes?.[0]?.primitives.some((primitive) => primitive.material === team), 'the team material on part of the mesh').toBe(true);
@@ -411,12 +353,10 @@ describe('unit models', () => {
     expectOneMeshWithTeam(id);
   });
 
-  // Workflow 2 of docs/animation-plan.md rigged them all, so a model that lost its rig is a regression.
   it.each(MODELLED)('%s is rigged', (id) => {
     expect(isRigged(id), `${id} has a rig`).toBe(true);
   });
 
-  // So the list only shrinks: a unit whose models are rebuilt to fit its template comes off it.
   it('are still out of step with their template, those test/pending.ts lists as so', () => {
     for (const id of Object.keys(PENDING.modelTiming) as UnitId[]) {
       const { strike } = timingOf(id);
@@ -426,7 +366,6 @@ describe('unit models', () => {
   });
 });
 
-/** A mount's bones, which a beast with no rider has too (section 4, Bones): the horse's 16. */
 const MOUNT_BONES = [
   'mount_body',
   'mount_neck',
@@ -435,10 +374,6 @@ const MOUNT_BONES = [
   ...['fore', 'hind'].flatMap((leg) => ['upper', 'lower', 'foot'].flatMap((part) => ['l', 'r'].map((side) => `mount_${leg}_${part}_${side}`))),
 ];
 
-/**
- * The checks of a rigged model, `name`, which is fighter `id`'s model or a unit's gear model, the .glb staying under
- * `limit` bytes: called inside a describe block.
- */
 function checkRigged(name: string, id: FighterId, limit: number, what: string): void {
   const kind = rigKind(id);
   const clips = clipsOfFighter(id);
@@ -462,7 +397,6 @@ function checkRigged(name: string, id: FighterId, limit: number, what: string): 
     expect(names).toContain('root');
     if (kind === 'figure') for (const bone of BONES) expect(names).toContain(bone);
     else {
-      // A beast, the Watcher or a spider has none of a figure's bones but root (section 4, Bones).
       for (const bone of BONES.filter((bone) => bone !== 'root')) expect(names, `${name} has no ${bone}`).not.toContain(bone);
     }
     if (kind === 'beast') for (const bone of MOUNT_BONES) expect(names).toContain(bone);
@@ -477,8 +411,6 @@ function checkRigged(name: string, id: FighterId, limit: number, what: string): 
     expect(names.length).toBeLessThanOrEqual(boneBudget(id));
   });
 
-  // A spider's body hangs from root where a figure's hips would be, and the rest from it: her fangs and abdomen on it,
-  // the sting on the abdomen, and each leg a chain from the body out (section 4, Bones).
   it.skipIf(kind !== 'spider')('hangs a spider’s body from root, and its fangs, abdomen, sting and legs below it', () => {
     const model = glb(name);
     const parents = parentsOf(model);
@@ -500,8 +432,6 @@ function checkRigged(name: string, id: FighterId, limit: number, what: string): 
     }
   });
 
-  // A beast with no rider has a mount's bones hanging from root as they would under a rider, its mount_body where a
-  // figure's hips would be, so the beast half of the mounted clips drives it (section 4, Bones).
   it.skipIf(kind !== 'beast')('hangs a beast’s mount_body from root', () => {
     const model = glb(name);
     const body = skinOf(model).joints[boneNames(model).indexOf('mount_body')];
@@ -520,18 +450,12 @@ function checkRigged(name: string, id: FighterId, limit: number, what: string): 
     expect(above.some((name) => name.startsWith('mount_')), `the bones above the hips: ${above.join(', ')}`).toBe(true);
   });
 
-  // Section 4, Models: a rigged model's meshes are bounded by how far its clips reach, which the rig kit
-  // works out and writes on the armature, the node above root.
   it('carries its reach in its armature’s extras', () => {
     const reach = armatureOf(glb(name)).extras?.reach;
     expect(typeof reach, 'a number').toBe('number');
     expect(reach as number).toBeGreaterThan(0);
   });
 
-  // Section 4, Rigs and clips: the attack's blow lands 7 ticks in, or its shot leaves 3 ticks in, and the cast is at
-  // its height at the end of its wind-up and strikes or looses again every 3 ticks for several hits. The rig kit
-  // writes the frames it keys them on into the armature's extras.
-  // A model test/pending.ts lists as out of step with its template is checked once it is rebuilt.
   const stale = Object.hasOwn(PENDING.modelTiming, id);
   it.skipIf(stale)('strikes and casts on the ticks the sim and the viewer have them, and plays on past them', () => {
     const model = glb(name);
@@ -541,7 +465,6 @@ function checkRigged(name: string, id: FighterId, limit: number, what: string): 
     const length = (clip: Clip) => Math.max(...keyTimes(model, clipOf(model, clip))) * TICKS_PER_SECOND;
     expect(length('attack'), 'the attack recovers after its strike').toBeGreaterThan(strike + 3);
     if (hits.length === 0) {
-      // No ability, so no cast: no frames to strike or loose on, given as none or an empty list.
       expect(extras?.hits ?? [], 'a model without cast has no hits').toEqual([]);
       return;
     }
@@ -549,8 +472,6 @@ function checkRigged(name: string, id: FighterId, limit: number, what: string): 
     expect(length('cast'), 'the cast follows through after its last hit').toBeGreaterThan(hits[hits.length - 1]! + 3);
   });
 
-  // Section 4, Rigs and clips: a ranged attack's shot leaves from where its clip looses it, which the rig kit writes
-  // into the armature's extras as `muzzle`, in the model's own frame facing +z; a melee attack has none.
   it.skipIf(stale)('carries a muzzle ahead of it, above the ground and within its reach, if it attacks from range', () => {
     const { extras } = armatureOf(glb(name));
     if (!firesShots(id)) {
@@ -562,7 +483,6 @@ function checkRigged(name: string, id: FighterId, limit: number, what: string): 
     const [x, y, z] = muzzle as [number, number, number];
     expect(z, 'ahead of the model').toBeGreaterThan(0.1);
     expect(y, 'above the ground').toBeGreaterThan(0.3);
-    // A staff's head can be the furthest it reaches, rounded to 4 places.
     expect(Math.hypot(x, z), 'within its reach').toBeLessThanOrEqual((extras!.reach as number) + 1e-3);
   });
 
@@ -588,7 +508,6 @@ function checkRigged(name: string, id: FighterId, limit: number, what: string): 
     const bones = new Set(skinOf(model).joints);
     for (const animation of animations) {
       const { min, max } = CLIPS[animation.name as Clip];
-      // A clip's length is its last keyframe's time. Keyframe times are 32-bit floats, hence the 0.1 ms slack.
       const length = Math.max(...keyTimes(model, animation));
       expect(length, `${animation.name}'s length`).toBeGreaterThanOrEqual(min - 1e-4);
       expect(length, `${animation.name}'s length`).toBeLessThanOrEqual(max + 1e-4);
@@ -603,7 +522,6 @@ function checkRigged(name: string, id: FighterId, limit: number, what: string): 
     const model = glb(name);
     for (const clip of clips) {
       const times = keyTimes(model, clipOf(model, clip));
-      // Its first keyframe is at 0, neither before nor after: 32-bit float times, hence the 0.1 ms slack.
       expect(Math.abs(Math.min(...times)), `${clip} starts at frame 0`).toBeLessThan(1e-4);
       const between = times.filter((time) => Math.abs(time * 30 - Math.round(time * 30)) > 1e-3);
       expect(between, `${clip}'s keyframes between frames`).toEqual([]);
@@ -618,15 +536,12 @@ function checkRigged(name: string, id: FighterId, limit: number, what: string): 
         const sampler = animation.samplers[index]!;
         const keys = values(model, sampler.input).length;
         const outputs = values(model, sampler.output);
-        // A cubic spline keeps an in-tangent, the value and an out-tangent for each keyframe.
         const value = (key: number) => outputs[sampler.interpolation === 'CUBICSPLINE' ? 3 * key + 1 : key]!;
         const [first, last] = [value(0), value(keys - 1)];
         const what = `${animation.name}: ${nameOf(model, target.node ?? -1)}'s ${target.path} ends where it starts`;
         if (target.path === 'rotation') {
-          // Unit quaternions, where q and −q turn alike: 1 − |q · q′| under 1e-6 is within about 0.2°.
           expect(1 - Math.abs(first.reduce((sum, v, i) => sum + v * last[i]!, 0)), what).toBeLessThan(1e-6);
         } else {
-          // Within 0.1 mm, or a scale within 0.01%.
           expect(Math.max(...first.map((v, i) => Math.abs(v - last[i]!))), what).toBeLessThan(1e-4);
         }
       }
@@ -645,7 +560,6 @@ function checkRigged(name: string, id: FighterId, limit: number, what: string): 
       const vertices = model.json.accessors?.[primitive.attributes.POSITION!]?.count ?? 0;
       const wrong: string[] = [];
       for (let v = 0; v < vertices; v++) {
-        // Every bone the vertex follows, as [joint, weight], over all its sets of four.
         const on: [number, number][] = [];
         for (let s = 0; s < sets.length; s++) {
           const row = weights[s]![v]!;
@@ -668,24 +582,20 @@ function kindOf(id: FighterId): string {
   return isRider(id) ? 'Rider' : isLargeUnit(id) ? `Large ${who}` : rigKind(id) === 'figure' ? `${who} on foot` : who;
 }
 
-/** Every unit's model is rigged, and each is checked in full. */
 describe.each(MODELLED)('%s, rigged', (id) => {
   checkRigged(id, id, maxBytes(id), `a ${kindOf(id)}`);
 });
 
 describe('gear models', () => {
-  // Each 2★ gear model is its 1★ model with the gear on, finished with the 1★ model's rig (art/README.md, Gear models).
   it.each(GEARED)('%s’s is rigged', (id) => {
     expect(isRigged(gearModel(id)), `${gearModel(id)} has a rig`).toBe(true);
   });
 });
 
-/** Every gear model is rigged, and each is checked in full. */
 describe.each(GEARED)('%s’s gear model, rigged', (id) => {
   const name = gearModel(id);
   checkRigged(name, id, gearMaxBytes(id), `the gear model of a ${kindOf(id)}`);
 
-  // It is its unit's model with its gear on, finished with that model's rig (art/README.md, Gear models).
   it('has its unit model’s bones, each hanging from the same one, and its clips, each as long', () => {
     const tree = (model: Glb) => {
       const parents = parentsOf(model);
@@ -700,16 +610,13 @@ describe.each(GEARED)('%s’s gear model, rigged', (id) => {
   });
 });
 
-/** The monsters and summons whose models are in public/models: all of them since Workflow 3. */
 const CREATURES_WITH_MODELS = CREATURE_IDS.filter((id) => existsSync(modelFile(id)));
 
 describe('monster and summon models', () => {
-  // Each must be there once it has landed; one that hasn't yet is a pawn (section 4, In the viewer).
   it('include every one that has landed (MONSTERS_MUST_BE_RIGGED)', () => {
     for (const id of MONSTERS_MUST_BE_RIGGED) expect(existsSync(modelFile(id)), `public/models/${id}.glb`).toBe(true);
   });
 
-  // Monsters and summons are always 1★, so each has one model, and no gear or book model (section 4, Models).
   it('are 1★ only', () => {
     for (const id of CREATURE_IDS) {
       for (const star of [2, 3]) expect(existsSync(modelFile(`${id}-${star}`)), `public/models/${id}-${star}.glb`).toBe(false);
@@ -717,10 +624,6 @@ describe('monster and summon models', () => {
   });
 });
 
-/**
- * Every monster's and summon's model that is there is rigged from the start (docs/animation-plan.md, Workflow 3), and
- * checked as fully as a unit's 1★ model.
- */
 for (const id of CREATURES_WITH_MODELS) {
   describe(`${id}, rigged`, () => {
     it('is a .glb of one mesh with a team material on it', () => {
@@ -776,9 +679,6 @@ describe('what the checks expect of monsters and summons', () => {
 
 describe('the size limit', () => {
   it('is 330,000 bytes for Riders and Large units, and 225,000 for the rest (section 4, Limits)', () => {
-    // Riders ride (section 4, Riders): Éomer, Théoden, Gamling, Khamûl and the Witch-king on horses, and Sharku on a
-    // warg (docs/animation-plan.md, Workflow 2). Large: Treebeard, Sauron and the Olog-hai (section 4, Large units).
-    // Éowyn, Háma, the Ringwraith, Gríma, Shagrat and the Mouth of Sauron are on foot.
     for (const id of ['eomer', 'theoden', 'gamling', 'khamul', 'witch-king', 'sharku', 'treebeard', 'sauron', 'olog-hai'] as const) {
       expect(maxBytes(id), id).toBe(330_000);
     }

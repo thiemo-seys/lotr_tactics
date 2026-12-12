@@ -96,7 +96,6 @@ describe('traits', () => {
       nazgul: 3,
       ent: 1,
       'dark-lord': 1,
-      // Boromir is a Captain and a Guardian, Faramir an Archer and a Captain (design.md section 5).
       guardian: 10,
       archer: 7,
       rider: 8,

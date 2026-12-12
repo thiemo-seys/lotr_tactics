@@ -1,21 +1,14 @@
-// Pieces the marks, stun-immunity and summon decisions share: the game's moves as their scenes need
-// them (a cast's wind-up, a strike, a blow), today's thin status ring, and a few small helpers for
-// marks that last a while. Each is a pure function of the scene's time, as the kit's pieces are.
-
 import * as THREE from 'three';
 import { Burst, Glow, NOISE_GLSL, easeOut, kick, smooth } from '../kit.js';
 import { NUMBER_COLOURS, type Actor, type Ctx } from '../stage.js';
 
-/** The game's spark colour for physical damage (look.ts, EFFECTS.sparks). */
 export const PHYSICAL_SPARKS = 0xffd27a;
 
-/** How strong a mark is at `t`: growing in over `grow` from `start`, and away over `shrink` before `end`. */
 export function lasting(t: number, start: number, end: number, grow = 0.15, shrink = grow): number {
   if (t < start || t >= end) return 0;
   return easeOut((t - start) / grow) * (1 - smooth((t - (end - shrink)) / shrink));
 }
 
-/** The caster's `cast` clip and the glow gathering at it, as the game draws them. Returns the release. */
 export function windUp(ctx: Ctx, by: Actor, t: number, windup: number, colour: number): number {
   const release = t + windup;
   by.play(t, 'cast');
@@ -24,7 +17,6 @@ export function windUp(ctx: Ctx, by: Actor, t: number, windup: number, colour: n
   return release;
 }
 
-/** An ability's blow landing: the push, the sparks and glow in the damage's colour, the bar and the number. */
 export function strike(ctx: Ctx, by: Actor, on: Actor, t: number, amount: number, seed = 1): void {
   on.hit(t, by.position(t), 1);
   on.damage(t, amount);
@@ -33,7 +25,6 @@ export function strike(ctx: Ctx, by: Actor, on: Actor, t: number, amount: number
   ctx.add(new Glow(ctx.root, () => on.chest(t), (x) => kick(x - t, 0.18, 0.15), 1, PHYSICAL_SPARKS));
 }
 
-/** A basic attack from `t`, its blow landing 0.22 s in (later at a slower `speed`). Returns when it lands. */
 export function swing(ctx: Ctx, by: Actor, on: Actor, t: number, amount: number, speed = 1): number {
   const lands = t + 0.22 / speed;
   by.play(t, 'attack', speed);
@@ -44,7 +35,6 @@ export function swing(ctx: Ctx, by: Actor, on: Actor, t: number, amount: number,
   return lands;
 }
 
-/** The game's hex ring under a unit while a status lasts (look.ts, EFFECTS.buff and EFFECTS.rings). */
 export function todayRing(ctx: Ctx, on: Actor, start: number, end: number, colour: number, size: number): void {
   const mesh = new THREE.Mesh(
     new THREE.RingGeometry(0.76, 0.88, 6, 1, Math.PI / 2),
@@ -64,12 +54,10 @@ export function todayRing(ctx: Ctx, on: Actor, start: number, end: number, colou
   });
 }
 
-/** A flat mesh that turns to face the camera each frame, for badges and sigils standing in the air. */
 export function facing(mesh: THREE.Object3D, camera: THREE.Camera): void {
   mesh.quaternion.copy(camera.quaternion);
 }
 
-/** A hex's outline as a path on a canvas, its corners at the top and bottom as the board's are. */
 export function hexPath(g: CanvasRenderingContext2D, cx: number, cy: number, r: number): void {
   g.beginPath();
   for (let i = 0; i <= 6; i++) {
@@ -82,7 +70,6 @@ export function hexPath(g: CanvasRenderingContext2D, cx: number, cy: number, r: 
   g.closePath();
 }
 
-/** A point along a hex's outline (corners at the top and bottom), `s` from 0 to 1 round it. */
 export function hexPoint(cx: number, cy: number, r: number, s: number): [number, number] {
   const k = ((s % 1) + 1) % 1;
   const side = Math.floor(k * 6);
@@ -92,25 +79,15 @@ export function hexPoint(cx: number, cy: number, r: number, s: number): [number,
   return [cx + Math.cos(a0) * r * (1 - f) + Math.cos(a1) * r * f, cy + Math.sin(a0) * r * (1 - f) + Math.sin(a1) * r * f];
 }
 
-// ---------------------------------------------------------------------------------------------
-// A skin: a copy of a unit's model, posed as it is, drawn in a shader of light over it
-
 export interface SkinUniforms {
   [name: string]: THREE.IUniform;
   time: { value: number };
   colour: { value: THREE.Color };
   opacity: { value: number };
-  /** How strong the pattern in its body is, against the rim alone. */
   fill: { value: number };
-  /** Where a band of light running up it is, in the model's own height; far off for none. */
   sweep: { value: number };
 }
 
-/**
- * A skin's material, drawn additively over the model: a fresnel rim, and `pattern` in its body:
- * `frost` patches with crystal lines, `plates` of riveted iron, `cracks` glowing in its armour, or `molten`
- * fire flowing up it. It follows the rig, as the star-up's shell does (models.ts, ModelCopy.shell).
- */
 export function skinMaterial(o: { colour: number; pattern: 'frost' | 'plates' | 'cracks' | 'molten'; rim?: number; inflate?: number }): THREE.ShaderMaterial & { uniforms: SkinUniforms } {
   const uniforms: SkinUniforms = {
     time: { value: 0 },
@@ -138,7 +115,7 @@ export function skinMaterial(o: { colour: number; pattern: 'frost' | 'plates' | 
     transparent: true,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
-    vertexShader: /* glsl */ `
+    vertexShader: `
       #include <common>
       #include <skinning_pars_vertex>
       varying vec3 vN; varying vec3 vV; varying vec3 vP;
@@ -155,7 +132,7 @@ export function skinMaterial(o: { colour: number; pattern: 'frost' | 'plates' | 
         vV = normalize(-mv.xyz);
         gl_Position = projectionMatrix * mv;
       }`,
-    fragmentShader: /* glsl */ `
+    fragmentShader: `
       uniform float time; uniform vec3 colour; uniform float opacity; uniform float fill; uniform float sweep;
       varying vec3 vN; varying vec3 vV; varying vec3 vP;
       ${NOISE_GLSL}
@@ -171,7 +148,6 @@ export function skinMaterial(o: { colour: number; pattern: 'frost' | 'plates' | 
   }) as THREE.ShaderMaterial & { uniforms: SkinUniforms };
 }
 
-/** A skin over `actor`'s model in `material`; call `pose` each frame, after the actor is drawn. */
 export function skin(actor: Actor, material: THREE.Material): { pose(): void; object: THREE.Object3D } {
   const shell = actor.copy.shell(material);
   shell.object.traverse((node) => (node.renderOrder = 4));

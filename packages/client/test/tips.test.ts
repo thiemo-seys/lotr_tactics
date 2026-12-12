@@ -7,7 +7,6 @@ import { TRAIT_COLOURS, huntNote } from '../src/traits.js';
 import { tongsLines } from '../src/items.js';
 import { ROLES, actionTip, fighterTip, giftBadgeTip, giftTip, itemTip, ownedUnitTip, ringTip, shopperOf, tongsTip, traitTip, unitTip, type UnitCard } from '../src/tips.js';
 
-/** An ability's lines as plain sentences. */
 const text = (lines: readonly (readonly AbilityPart[])[]) => lines.map((line) => line.map((p) => ('text' in p ? p.text : p.value)).join(''));
 
 describe('tooltips', () => {
@@ -59,14 +58,11 @@ describe('tooltips', () => {
 
   it('show each trait breakpoint and mark the active one', () => {
     const tip = traitTip('guardian', { count: 4, level: 1 });
-    // The count is on the trait's row, so the subtitle gives the kind, and whose board it is if not the person's.
     expect(tip.subtitle).toBe('Class');
     expect(traitTip('guardian', { count: 2, level: 0 }, 'Bot 3').subtitle).toBe('Class · Bot 3\'s board');
     expect(traitTip('hobbit').subtitle).toBe('Origin');
-    // An active trait's card wears the trait's own colour, whatever level it has reached.
     expect(tip).toMatchObject({ accent: TRAIT_COLOURS.guardian, icon: { kind: 'trait', trait: 'guardian', active: true } });
     expect(traitTip('guardian', { count: 2, level: 0 }).accent).toBe(TRAIT_COLOURS.guardian);
-    // The level reached replaces those below it, which are passed; those above are still ahead.
     expect(tip.levels!.map((l) => [l.count, l.active, l.passed])).toEqual([
       [2, false, true],
       [4, true, false],
@@ -76,7 +72,6 @@ describe('tooltips', () => {
     expect(traitTip('guardian', { count: 1, level: null }).levels!.every((l) => !l.passed)).toBe(true);
     expect(traitTip('hobbit', { count: 1, level: null })).toMatchObject({ icon: { active: false } });
     expect(traitTip('hobbit', { count: 1, level: null }).accent).toBeUndefined();
-    // The sentence once, then each breakpoint's numbers.
     expect(tip.effect).toBe('Guardians start combat with a shield for 8 seconds.');
     expect(tip.levels!.map((l) => l.text)).toEqual(['200', '400', '700']);
     expect(traitTip('ent').effect).toBeUndefined();
@@ -112,10 +107,8 @@ describe('tooltips', () => {
     expect(legolas.main.map((s) => s.value)).toEqual(['720', '74', '0.75', '4']);
     expect(legolas.ability!.mana).toEqual({ now: 0, max: 60 });
     expect(legolas.ability!.lines[0]).toContainEqual({ value: '120', stars: ['120', '180', '270'], damage: 'physical' });
-    // The role names the unit's stat template, not its class.
     expect(unitTip('eomer').unit!).toMatchObject({ role: 'Fighter' });
     expect(unitTip('elrond').unit!).toMatchObject({ role: 'Support' });
-    // Long melee reads as melee, with its Range.
     expect(unitTip('eomer').unit!.main[3]).toEqual({ label: 'Range 2', value: 'Melee', change: null });
     expect(unitTip('treebeard').unit!.main[3]).toEqual({ label: 'Range 2', value: 'Melee', change: null });
     expect(unitTip('sauron').unit!.main[3]).toEqual({ label: 'Range 2', value: 'Melee', change: null });
@@ -129,7 +122,6 @@ describe('tooltips', () => {
     expect(card.foot).toEqual(['You own 2 · 1 more for 2★']);
     expect(card.traits[0]).toMatchObject({ trait: 'elf', count: '1→2', reaches: true });
     expect(card.traits[1]).toMatchObject({ trait: 'archer', count: '1→2', reaches: true });
-    // A unit already on the board adds nothing to its traits.
     const again = unitTip('haldir', undefined, { owned: [1], board: [elf], gifts: [] }).unit!;
     expect(again.traits[0]).toMatchObject({ count: '1', reaches: false });
     expect(again.foot).toEqual(['You own 1 · 2 more for 2★']);
@@ -154,7 +146,6 @@ describe('tooltips', () => {
     const counted = ownedUnitTip(dwarves[0], null, { board: dwarves, gifts: [] }).unit!;
     expect(counted.traits[0]).toMatchObject({ trait: 'dwarf', count: '2', active: true });
     expect(counted.traits[1]).toMatchObject({ trait: 'guardian', count: '2', active: true });
-    // A trait counted on the board but below its first breakpoint doesn't wear its colour.
     const alone = ownedUnitTip(dwarves[0], null, { board: [dwarves[0]], gifts: [] }).unit!;
     expect(alone.traits[0]).toMatchObject({ trait: 'dwarf', count: '1', active: false });
     expect(alone.traits[1]).toMatchObject({ trait: 'guardian', count: '1', active: false });
@@ -180,14 +171,12 @@ describe('tooltips', () => {
     expect(card.ability!.name).toBe('And my axe!');
     const dealt = meterRows(combat.events, 'A', 'dealt')[0]!.total;
     expect(card.foot[0]).toContain(`${Math.round(dealt).toLocaleString('en-US')} dealt`);
-    // Without the fight's events there is nothing to tally.
     expect(fighterTip(gimli!, 'Gimli').unit!.foot).toEqual([]);
     const monster = fighterTip(goblin!, 'Moria goblin').unit!;
     expect(monster).toMatchObject({ role: 'Monster', star: null, cost: null, portrait: null, traits: [] });
   });
 
   it('mark only what buffs and statuses changed since a fighting unit spawned, and show its statuses', () => {
-    // Mail and the Dwarf trait raise Gimli's Armor before the fight: no mark at its start.
     const combat = createCombat({
       seed: 3,
       stage: 2,
@@ -204,11 +193,9 @@ describe('tooltips', () => {
     expect(gimli.stats.armor).toBeGreaterThan(gimli.base.armor);
     const card = fighterTip(gimli, 'Gimli', combat.events, start).unit!;
     expect([...card.main, ...card.more].every((s) => s.change === null)).toBe(true);
-    // Slower than at the start reads as lowered; more Armor as raised.
     const slowed = fighterTip(gimli, 'Gimli', combat.events, { ...start, attackSpeed: start.attackSpeed + 0.2, armor: start.armor - 10 }).unit!;
     expect(slowed.main[1]).toMatchObject({ label: 'Atk speed', change: 'down' });
     expect(slowed.more[0]).toMatchObject({ label: 'Armor', change: 'up' });
-    // A 2★ Gandalf stuns the Orcs round his target.
     const fight = createCombat({
       seed: 3,
       stage: 2,
@@ -231,8 +218,6 @@ describe('tooltips', () => {
   });
 
   it('show a silenced unit, and a taunted one with its taunter’s name, from combat.state', () => {
-    // The control preset against the rohirrim preset, seed 4: Legolas (13) is silenced on 123, and Boromir (0)
-    // taunts Háma (8) from 155 to 215.
     const fight = createCombat({ seed: 4, stage: 2, teams: fightBoards('control', 'rohirrim', 4) });
     while (fight.tick < 123) fight.step();
     const legolas = fight.state.units[13]!;
@@ -247,8 +232,6 @@ describe('tooltips', () => {
   });
 
   it('show a unit in Despair with its percent', () => {
-    // The shadow preset against the traits preset, seed 4: the Mouth of Sauron plunges the Ringwraith (12) into
-    // Despair of 25% on 167.
     const fight = createCombat({ seed: 4, stage: 2, teams: fightBoards('shadow', 'traits', 4) });
     while (fight.tick < 167) fight.step();
     const wraith = fight.state.units[12]!;
@@ -257,7 +240,6 @@ describe('tooltips', () => {
   });
 
   it('show a unit with Grace, its giver and the heal it holds', () => {
-    // The gaps preset against the control preset, seed 10: Arwen graces Gimli (1) on 286, holding a heal of 345.
     const fight = createCombat({ seed: 10, stage: 2, teams: fightBoards('gaps', 'control', 10) });
     while (fight.tick < 286) fight.step();
     const gimli = fight.state.units[1]!;
@@ -272,7 +254,6 @@ describe('tooltips', () => {
   });
 
   it('count the caster among allies of its own origin in every unit card', () => {
-    // Gothmog is Mordor, so his buff on Mordor allies around him includes himself.
     const line = 'Gives itself and Mordor allies within 2 hexes +25% Attack Damage for 5s.';
     expect(text(unitTip('gothmog').unit!.ability!.lines)).toContain(line);
     expect(text(ownedUnitTip({ id: 1, unitId: 'gothmog', star: 1, items: [] }).unit!.ability!.lines)).toContain(line);
@@ -309,10 +290,8 @@ describe("unit cards' Gift parts and amp", () => {
     expect(stat(card, 'Health')).toEqual({ label: 'Health', value: (base.maxHealth + 120).toLocaleString('en-US'), change: null, gift: { value: '+120', tier: 'silver' } });
     expect(stat(card, 'Armor')).toMatchObject({ value: String(base.armor + 20), gift: { value: '+20', tier: 'silver' } });
     expect(stat(card, 'MR')!.gift).toEqual({ value: '+20', tier: 'silver' });
-    // +10% Attack Speed shows in Attack Speed's own units.
     expect(stat(card, 'Atk speed')!.gift).toEqual({ value: `+${(base.attackSpeed / 10).toFixed(2)}`, tier: 'silver' });
     expect(stat(card, 'Attack')!.gift).toBeUndefined();
-    // In the back row, Shield Wall doesn't reach it, and High Ground does.
     const behind = ownedUnitTip(gimli, null, owner(['shield-wall', 'high-ground']), back).unit!;
     expect(stat(behind, 'Armor')!.gift).toBeUndefined();
     expect(stat(behind, 'Attack')!.gift).toMatchObject({ tier: 'silver' });
@@ -322,20 +301,16 @@ describe("unit cards' Gift parts and amp", () => {
     const bench = ownedUnitTip(gimli, null, owner(['beorns-honey', 'march-of-the-ents']), { bench: 0 }).unit!;
     expect([...bench.main, ...bench.more].every((s) => s.gift === undefined)).toBe(true);
     const armed = ownedUnitTip({ ...gimli, items: ['mail'] }, null, owner(['shield-wall', 'march-of-the-ents']), front).unit!;
-    // Mail raised the Armor, so it stays green, with the Gifts' part in the highest tier's colour.
     expect(stat(armed, 'Armor')).toMatchObject({ change: 'up', gift: { value: '+50', tier: 'mithril' } });
     expect(stat(armed, 'Health')).toMatchObject({ change: null, gift: { value: '+300', tier: 'mithril' } });
   });
 
   it('end the small strip with the amp, when there is one, and the Gifts’ part of it', () => {
     expect(stat(ownedUnitTip(gimli, null, owner([]), front).unit!, 'Amp')).toBeUndefined();
-    // The Last Alliance's 8%, and The Fellowship's 4% for each of the board's two origins.
     const amped = ownedUnitTip(gimli, null, owner(['last-alliance', 'fellowship']), front).unit!;
     expect(amped.more.at(-1)).toEqual({ label: 'Amp', value: '16%', change: null, gift: { value: '+16%', tier: 'mithril' } });
-    // On the bench, the team's amps don't count; the One Ring's on its bearer does, without a Gift's part.
     expect(stat(ownedUnitTip(gimli, null, owner(['last-alliance']), { bench: 0 }).unit!, 'Amp')).toBeUndefined();
     expect(stat(ownedUnitTip(gimli, 3, owner(['last-alliance']), { bench: 0 }).unit!, 'Amp')).toEqual({ label: 'Amp', value: `${3 * RING.damagePctPerCorruption}%`, change: null });
-    // Dark Lord on a Mordor unit, and the Nine with the One Ring's Corruption.
     const gorbag = { id: 3, unitId: 'gorbag', star: 1, items: [] } as const;
     const sauron = { id: 4, unitId: 'sauron', star: 1, items: [] } as const;
     const dark = ownedUnitTip(gorbag, null, { board: [gorbag, sauron], gifts: [] }, front).unit!;
@@ -350,12 +325,9 @@ describe("unit cards' Gift parts and amp", () => {
     const sharku = { id: 6, unitId: 'sharku', star: 1, items: [] } as const;
     const active = ownedUnitTip(lurtz, null, { board: [lurtz, sharku], gifts: [], pitsStacks: 4 }, front).unit!;
     expect(stat(active, 'Amp')).toEqual({ label: 'Amp', value: `${4 * PITS.ampPctPerStack}%`, change: null });
-    // One Isengard unit: the trait isn't active, so the stacks wait.
     expect(stat(ownedUnitTip(lurtz, null, { board: [lurtz, gimli], gifts: [], pitsStacks: 4 }, front).unit!, 'Amp')).toBeUndefined();
-    // Not an Isengard unit, and on the bench.
     expect(stat(ownedUnitTip(gimli, null, { board: [lurtz, sharku, gimli], gifts: [], pitsStacks: 4 }, front).unit!, 'Amp')).toBeUndefined();
     expect(stat(ownedUnitTip(lurtz, null, { board: [lurtz, sharku], gifts: [], pitsStacks: 4 }, { bench: 0 }).unit!, 'Amp')).toBeUndefined();
-    // In a fight, from its team's stacks.
     const input = {
       seed: 1,
       stage: 2,
@@ -381,7 +353,6 @@ describe("unit cards' Gift parts and amp", () => {
     expect(stat(card, 'Amp')).toEqual({ label: 'Amp', value: '8%', change: null, gift: { value: '+8%', tier: 'mithril' } });
     const behind = fighterTip(back!, 'Legolas', combat.events, back!.stats, input).unit!;
     expect(stat(behind, 'Armor')!.gift).toBeUndefined();
-    // A monster and a card without the fight's input have none.
     expect([...fighterTip(front!, 'Gimli', combat.events).unit!.more].some((s) => s.gift !== undefined)).toBe(false);
   });
 });

@@ -1,9 +1,3 @@
-// The forge of Erebor, the Dwarf trait outside the fight (docs/design.md section 4, docs/game-spec.md
-// sections 5, 9.4 and 9.9): at the start of each round's own fight, a player whose Dwarf trait is
-// active gains 1 or 2 heat, kept for the rest of the game; every 4 heat makes a component, drawn
-// with the game generator after every player's loot, in seat order, for players above 0 HP, and paid
-// when the fight phase ends.
-
 import { describe, expect, it } from 'vitest';
 import { COMPONENTS } from '../src/data/items.js';
 import type { UnitId } from '../src/data/units.js';
@@ -17,7 +11,6 @@ function setHeat(game: Game, seat: number, heat: number): void {
   Object.assign(playerOf(game, seat), { forgeHeat: heat });
 }
 
-/** A game at the planning of round stage-round, with every player's bench, board, items and Gifts cleared. */
 function gameAt(seed: number, players: number, stage: number, round: number): Game {
   const game = createGame({ seed, players });
   skipTo(game, stage, round);
@@ -25,7 +18,6 @@ function gameAt(seed: number, players: number, stage: number, round: number): Ga
   return game;
 }
 
-/** Puts units on a player's front row, from column 0. */
 function board(game: Game, seat: number, units: readonly UnitId[], star: Star = 1): void {
   units.forEach((unitId, col) => field(game, seat, unitId, { col, row: 3 }, { star }));
 }
@@ -62,7 +54,6 @@ describe('the forge of Erebor: heat', () => {
   });
 
   it('rises once a round for each player, never for a ghost of their board', () => {
-    // Three players: one of them also fights as a ghost.
     const game = gameAt(33, 3, 2, 1);
     for (const seat of [0, 1, 2]) board(game, seat, ['gimli', 'dain']);
     const report = game.fight();
@@ -73,7 +64,6 @@ describe('the forge of Erebor: heat', () => {
   it('doesn’t rise in a Council round', () => {
     const game = gameAt(34, 2, 2, 3);
     board(game, 0, ['gimli', 'balin']);
-    // A full board, so a unit from the Council isn't moved onto it before the fights.
     playerOf(game, 0).level = 2;
     game.fight();
     expect(heatOf(game, 0)).toBe(1);
@@ -94,9 +84,6 @@ describe('the forge of Erebor: heat', () => {
   });
 
   it('draws nothing from any generator while no component is made', () => {
-    // The same game with 0 or 2 heat before a fight that raises it by 1 (2 Dwarves): 1 or 3, so
-    // neither makes a component, and both play on alike apart from the heat; the next round's fights
-    // are set up before any forging, so they get the same seeds too.
     const play = (heat: number) => {
       const game = gameAt(36, 2, 2, 1);
       board(game, 0, ['gimli', 'balin']);
@@ -105,7 +92,6 @@ describe('the forge of Erebor: heat', () => {
       const first = game.fight();
       const heatAfter = heatOf(game, 0);
       game.advance();
-      // Without the units' ids, which the fixture numbers on from one game to the next.
       const players = JSON.parse(JSON.stringify(game.state.players.map((p) => ({ ...p, forgeHeat: 0 })), (key, value: unknown) => (key === 'id' ? undefined : value))) as unknown;
       const next = game.fight();
       return { first, heatAfter, players, next };
@@ -130,12 +116,10 @@ describe('the forge of Erebor: components', () => {
     const items = playerOf(game, 0).items;
     expect(items).toHaveLength(1);
     expect(COMPONENTS).toContain(items[0]);
-    // The round's report names it, for the player alone.
     expect(report.forged).toEqual([{ seat: 0, items }]);
   });
 
   it.each([
-    // [heat before, Dwarves, components, heat after]
     [5, ['gimli', 'balin'], 1, 2],
     [6, ['gimli', 'balin', 'dain'], 2, 0],
     [2, ['gimli', 'balin', 'dain'], 1, 0],
@@ -151,8 +135,6 @@ describe('the forge of Erebor: components', () => {
   });
 
   it('draws after every player’s loot, in seat order, only for players whose heat reaches 4', () => {
-    // 1-2 is a PvE round with 1 component of loot each. With the forge for seat 1 alone, its
-    // component is the first draw after the loot, as seat 0's is when both forge.
     const play = (forging: readonly number[]) => {
       const game = gameAt(39, 2, 1, 2);
       for (const seat of [0, 1]) {
@@ -166,12 +148,10 @@ describe('the forge of Erebor: components', () => {
     const none = play([]);
     const both = play([0, 1]);
     const second = play([1]);
-    // The report names only what the forge made, in seat order.
     expect(none.forged).toEqual([]);
     expect(both.forged).toEqual([0, 1].map((seat) => ({ seat, items: [both.items[seat]![1]] })));
     expect(second.forged).toEqual([{ seat: 1, items: [second.items[1]![1]] }]);
     for (const items of none.items) expect(items).toHaveLength(1);
-    // The loot is drawn first, so it is the same whoever forges.
     for (const seat of [0, 1]) {
       expect(both.items[seat]![0]).toBe(none.items[seat]![0]);
       expect(second.items[seat]![0]).toBe(none.items[seat]![0]);
@@ -182,8 +162,6 @@ describe('the forge of Erebor: components', () => {
   });
 
   it('draws nothing for a player the round knocks out', () => {
-    // Seat 0, on 1 HP with two Dwarves, loses to a stronger board and is knocked out. With 3 heat
-    // or none, nothing is drawn, so the next round's fights get the same seeds.
     const play = (heat: number) => {
       const game = gameAt(40, 3, 2, 1);
       board(game, 0, ['gimli', 'balin']);

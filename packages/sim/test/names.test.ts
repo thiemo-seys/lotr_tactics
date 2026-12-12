@@ -1,6 +1,3 @@
-// The content's display names, kept apart from its rules in data/names.ts (docs/ip-swap.md), so that
-// renaming content is editing that file alone.
-
 import { describe, expect, it } from 'vitest';
 import { GIFTS, type GiftId } from '../src/data/gifts.js';
 import { ITEMS, type ItemId } from '../src/data/items.js';
@@ -11,7 +8,6 @@ import { SUMMONS, UNITS, type SummonId, type UnitId } from '../src/data/units.js
 
 const keys = <K extends string>(table: Readonly<Record<K, unknown>>) => Object.keys(table) as K[];
 
-/** Each name in a table, which must be there and different from the others. */
 function expectNamed(names: readonly string[]): void {
   for (const name of names) expect(name.trim()).not.toBe('');
   expect(new Set(names).size).toBe(names.length);

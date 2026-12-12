@@ -1,14 +1,4 @@
 /* global console, process, document, localStorage */
-// Renders the arenas (README.md) in the real fight viewer, each chosen as the person would choose it,
-// from two cameras: the fight camera the viewer starts with, and a low three-quarter view at the tilt
-// limit, put in place of look.ts's starting view as the page loads it.
-//
-//   node packages/client/art/arena-study/render.mjs <out dir> [arena ...]
-//
-// Starts Vite on the client and opens the viewer in headless Chromium. Each picture is taken with
-// the fight paused at the same tick, so the units stand in the same places in every arena. Writes
-// <arena>-fight.jpg and <arena>-low.jpg. Playwright isn't one of the repo's dependencies: this uses
-// the copy installed on the machine.
 
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -25,15 +15,12 @@ if (!outDir) throw new Error('usage: render.mjs <out dir> [arena ...]');
 const ids = wanted.length > 0 ? wanted : ARENAS;
 fs.mkdirSync(outDir, { recursive: true });
 
-// The cameras, within look.ts's limits: the viewer's own start, and 1.0 radians from straight down,
-// 18 from the board, from the near left.
 const VIEWS = {
   fight: null,
   low: { position: [-8.6, 9.7, 12.9], target: [0, 0, -0.6] },
 };
 const PAUSE_TICK = 140;
 
-/** `export const CAMERA = { ... }` in Vite's output of look.ts, replaced by `value`. */
 function replaceCamera(source, value) {
   const start = source.indexOf('export const CAMERA = ');
   if (start < 0) throw new Error('look.ts has no CAMERA');
@@ -53,7 +40,6 @@ try {
     for (const [view, camera] of Object.entries(VIEWS)) {
       const page = await browser.newPage({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: 1 });
       page.on('pageerror', (e) => console.error(`${id} page error:`, e.message));
-      // The arena, chosen as the settings remember it (src/ui/arena-choice.ts).
       await page.addInitScript((arena) => localStorage.setItem('lotr-tactics-arena', arena), id);
       if (camera !== null) {
         await page.route(/\/src\/look\.ts/, async (route) => {
@@ -62,7 +48,6 @@ try {
         });
       }
       await page.goto('http://localhost:5197/', { waitUntil: 'load' });
-      // Wait for the fight to reach the tick, then pause it there.
       await page.waitForFunction(
         (tick) => {
           const m = document.body.innerText.match(/Tick (\d+)/);

@@ -1,7 +1,3 @@
-// The end of the game on the play page (docs/game-spec.md section 12, End): on the left the
-// person's place and the standings, the top three on a podium; on the right their Fellowship, the
-// board they ended the game with, and the buttons. What it shows is worked out in end.ts.
-
 import { TRAITS, UNITS, type OwnedUnit } from '@lotr-tactics/sim';
 import { endPlayers, podiumOrder, podiumStep, type EndPlayer, type EndTrait, type LastBoards } from '../end.js';
 import { ordinal, type PlayFlow } from '../flow.js';
@@ -19,7 +15,6 @@ export interface OverActions {
   readonly menu: () => void;
 }
 
-/** The end of the game; `alone` offers a new game against bots, for a person who had only bots to play. */
 export function renderOver(panel: HTMLElement, flow: PlayFlow, alone: boolean, boards: LastBoards, actions: OverActions): void {
   const s = flow.state!;
   const placement = s.me.placement!;
@@ -38,7 +33,6 @@ export function renderOver(panel: HTMLElement, flow: PlayFlow, alone: boolean, b
 
 type Who = (p: EndPlayer) => { name: string; you: boolean; bot: boolean };
 
-/** The left half: the person's place, the podium and the places below it. */
 function standingsView(players: readonly EndPlayer[], placement: number, finished: boolean, who: Who): HTMLElement {
   const prize = medal(placement);
   return el(
@@ -52,14 +46,12 @@ function standingsView(players: readonly EndPlayer[], placement: number, finishe
       el('span', '', ordinal(placement)),
       el('span', 'of', `of ${players.length}`),
     ),
-    // The big place says it all, apart from a win.
     placement === 1 ? el('h2', 'over-title', 'You win!') : null,
     el('ol', 'podium', ...podiumOrder(players.slice(0, 3)).map((p) => step(p, who(p)))),
     players.length > 3 ? el('ol', 'places', ...players.slice(3).map((p) => placeRow(p, who(p)))) : null,
   );
 }
 
-/** A player's place, or their HP while they are still in. */
 function placeLabel(p: EndPlayer): HTMLElement {
   if (p.placement === null) return el('span', 'place still-in', icon('hp'), plural(p.hp, 'HP', 'HP'));
   const m = medal(p.placement);
@@ -70,7 +62,6 @@ function nameLine(who: ReturnType<Who>): HTMLElement {
   return el('span', 'who', icon(who.bot ? 'bot' : 'person'), el('span', 'name', who.name), who.you ? el('span', 'you-tag', 'You') : null);
 }
 
-/** A player's strongest unit, as their face on the podium and in the places below it. */
 function face(p: EndPlayer): HTMLElement {
   const lead = p.units[0];
   if (lead === undefined) return el('span', 'face empty');
@@ -80,7 +71,6 @@ function face(p: EndPlayer): HTMLElement {
 
 const traitText = (traits: readonly EndTrait[], count: number) => traits.slice(0, count).map((t) => `${TRAITS[t.trait].name} ${t.count}`).join(' · ');
 
-/** One of the top three on their step of the podium: a medal step for a place, a plain one for a player still in. */
 function step(p: EndPlayer, who: ReturnType<Who>): HTMLElement {
   return el(
     'li',
@@ -90,12 +80,10 @@ function step(p: EndPlayer, who: ReturnType<Who>): HTMLElement {
   );
 }
 
-/** 4th place and below: one line each. */
 function placeRow(p: EndPlayer, who: ReturnType<Who>): HTMLElement {
   return el('li', who.you ? 'you' : '', placeLabel(p), face(p), nameLine(who), el('span', 'traits', traitText(p.traits, 1)));
 }
 
-/** The right half: the person's last board, its traits, and the buttons. */
 function fellowship(mine: EndPlayer, buttons: HTMLElement): HTMLElement {
   return el(
     'div',
@@ -107,7 +95,6 @@ function fellowship(mine: EndPlayer, buttons: HTMLElement): HTMLElement {
   );
 }
 
-/** A unit: its portrait filling the card, its cost, star level and name, and its items. */
 function unitCard(unit: OwnedUnit): HTMLElement {
   const def = UNITS[unit.unitId];
   const url = portraitUrl(unit.unitId);

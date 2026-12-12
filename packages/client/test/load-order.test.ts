@@ -6,10 +6,6 @@ import { OPENING } from '../src/load-queue.js';
 import { portraitUrl } from '../src/portraits.js';
 import { FIGHTER_IDS } from '../src/units.js';
 
-// What the pages load first (docs/game-spec.md section 12, Loading): what round 1-1's planning can show,
-// which the loading screen waits for, then the rest, units by cost, monsters by the stage they first
-// fight in, and the summons last.
-
 const UNIT_IDS = Object.keys(UNITS) as UnitId[];
 
 describe("a game's opening", () => {

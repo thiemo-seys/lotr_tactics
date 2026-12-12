@@ -1,6 +1,3 @@
-// Game reports: what a bug report carries so the game can be played again to where it went wrong,
-// and playing a match's record again (docs/server-spec.md section 13).
-
 import { RING_OF_POWER_IDS, UNIT_IDS, type GameState, type Phase } from '@lotr-tactics/sim';
 import type { Host } from './host.js';
 import { errorInfo, type ErrorInfo } from './log.js';
@@ -8,16 +5,10 @@ import { Match, type MatchRecord } from './match.js';
 import { PROTOCOL_VERSION } from './protocol.js';
 import { fullPlayer, matchView, type StepKind } from './view.js';
 
-/** The report format's own version, which goes up when its fields change. */
 export const REPORT_FORMAT = 1;
 
-/**
- * What made a report: the server's match runner, the play page in a lobby or its game (with other
- * people or against bots), the play page outside a lobby, or the fight viewer.
- */
 export type ReportSource = 'server' | 'game' | 'play' | 'viewer';
 
-/** Where a game was when a report was made. */
 export interface GamePoint {
   readonly stage: number;
   readonly round: number;
@@ -26,34 +17,22 @@ export interface GamePoint {
 }
 
 export interface ReportedError extends ErrorInfo {
-  /**
-   * The index in the record's inputs of the input the match was handling when this was thrown, or
-   * null if it came from somewhere else, such as the page's own code.
-   */
   readonly input: number | null;
 }
 
 export interface GameReport {
   readonly format: typeof REPORT_FORMAT;
-  /** The game's version, from the root `package.json`. */
   readonly version: string;
-  /** `PROTOCOL_VERSION`. */
   readonly protocol: number;
   readonly source: ReportSource;
-  /** The lobby's code, or null when there is none to name. */
   readonly lobby: string | null;
-  /** The reporting person's seat, or null in a report from the server. */
   readonly seat: number | null;
-  /** Where the game was, or null when there is no game. */
   readonly at: GamePoint | null;
   readonly error: ReportedError | null;
-  /** What plays the game again: in reports from the server only, since the seed is hidden from the pages. */
   readonly match: MatchRecord | null;
-  /** A hash of the game's state when the report was made, which playing the record again reaches. */
   readonly fingerprint: string | null;
 }
 
-/** The server's report on a match, with its record. `error` is what the match threw, if it did. */
 export function matchReport(match: Match, info: { readonly version: string; readonly lobby: string | null; readonly error?: unknown }): GameReport {
   const { state } = match.game;
   return {
@@ -70,11 +49,6 @@ export function matchReport(match: Match, info: { readonly version: string; read
   };
 }
 
-/**
- * A short hash of everything a game's state shows: the stage, the round and its type, the phase and
- * the turn, every player in full, the Council, the One Ring, the Rings of Power left and the pool.
- * Two games that played the same way have the same.
- */
 export function fingerprint(state: GameState): string {
   const view = matchView(state, 0, { kind: 'over', ms: null }, []);
   const text = JSON.stringify({
@@ -92,14 +66,12 @@ export function fingerprint(state: GameState): string {
   return fnv(text, 0x811c9dc5) + fnv(text, 0x050c5d1f);
 }
 
-/** FNV-1a, 32 bits, from a given start, as 8 hex digits. */
 function fnv(text: string, start: number): string {
   let h = start;
   for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193) >>> 0;
   return h.toString(16).padStart(8, '0');
 }
 
-/** A host for playing a record again, whose clock reads each input's time as it is played. */
 class ReplayHost implements Host {
   time = 0;
 
@@ -118,16 +90,10 @@ class ReplayHost implements Host {
 
 export interface Replay {
   readonly match: Match;
-  /** How many of the record's inputs were played. */
   readonly played: number;
-  /** What the input at `played - 1` threw, or null if every input played went through. */
   readonly error: ErrorInfo | null;
 }
 
-/**
- * Plays a match's record again, with nobody connected to send to: the first `count` inputs, or all
- * of them. It stops at an input that throws.
- */
 export function replayRecord(record: MatchRecord, count = record.inputs.length): Replay {
   checkRecord(record);
   const host = new ReplayHost();
@@ -152,7 +118,6 @@ export function replayRecord(record: MatchRecord, count = record.inputs.length):
   return { match, played: inputs.length, error: null };
 }
 
-/** Throws if a record from a file can't be a match's record. */
 function checkRecord(record: MatchRecord): void {
   const ok =
     typeof record === 'object' &&
@@ -166,12 +131,6 @@ function checkRecord(record: MatchRecord): void {
   if (!ok) throw new Error('That is not a match record: it needs a seed, people, connected and inputs.');
 }
 
-/**
- * The report with a match record in a JSON value: a report itself, a server log line that holds one
- * as `report`, or a page's report with the server's own as `server`. Null if there is none. A page's
- * report is never used for its record, which only the server's can be trusted for; the server's takes
- * the seat of the person who sent the page's.
- */
 export function findMatchReport(value: unknown): GameReport | null {
   const isReport = (v: unknown): v is GameReport =>
     typeof v === 'object' && v !== null && typeof (v as { match?: unknown }).match === 'object' && (v as { match: object | null }).match !== null && 'inputs' in (v as { match: object }).match;
@@ -187,7 +146,6 @@ export function findMatchReport(value: unknown): GameReport | null {
   return isReport(o.report) ? o.report : null;
 }
 
-/** A page's report from `POST /report`: any JSON object, or null for anything else. */
 export function parseClientReport(text: string): Record<string, unknown> | null {
   try {
     const value: unknown = JSON.parse(text);

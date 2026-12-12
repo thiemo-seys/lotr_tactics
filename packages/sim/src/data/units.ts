@@ -1,10 +1,3 @@
-// Unit definitions and abilities (docs/design.md section 5, docs/sim-spec.md sections 7.1 and 10).
-// All numbers are placeholders until balancing.
-//
-// Abilities are data: a list of steps, each picking units with a selector and applying effects to
-// them, in order, written with the building blocks in units/build.ts. The units themselves are in
-// units/, a file for each origin, and gathered here in the order of sim-spec section 7.1.
-
 import type { TemplateId } from './templates.js';
 import { HOBBIT } from './units/hobbit.js';
 import { ELF } from './units/elf.js';
@@ -23,7 +16,6 @@ import type { AbilityDef } from './ability-types.js';
 
 export type * from './ability-types.js';
 
-/** Every unit, in the order of sim-spec section 7.1, which is also the order of `UNITS`. */
 export const UNIT_ORDER = [
   'sam',
   'merry',
@@ -86,13 +78,9 @@ export interface UnitDef {
   readonly cost: Cost;
   readonly origin: OriginId;
   readonly classes: readonly [ClassId, ...ClassId[]];
-  /** The unit's stat template (sim-spec 7.2), named by the unit; its classes don't choose it. */
   readonly template: TemplateId;
-  /** The unit's own Range, from 1 to 4, in place of its template's. */
   readonly range?: number;
-  /** Treebeard, Sauron, the Olog-hai and Shelob. They can't be displaced (sim-spec 10.6, Displacement); no other fight rule reads it. */
   readonly large?: boolean;
-  /** Per-unit adjustments in percent, up to `MAX_STAT_TWEAK_PCT` either way. */
   readonly statTweaks?: Readonly<Partial<Record<TweakableStat, number>>>;
   readonly ability: AbilityDef;
 }
@@ -109,6 +97,5 @@ export const UNITS: Readonly<Record<UnitId, UnitDef>> = Object.fromEntries(UNIT_
 
 export const SUMMONS: Readonly<Record<SummonId, SummonDef>> = {
   'orc-grunt': { id: 'orc-grunt', name: SUMMON_NAMES['orc-grunt'], origin: 'mordor' },
-  /** Hunts the One Ring's bearer (sim-spec.md section 12.6). */
   'eye-nazgul': { id: 'eye-nazgul', name: SUMMON_NAMES['eye-nazgul'], origin: 'nazgul' },
 };

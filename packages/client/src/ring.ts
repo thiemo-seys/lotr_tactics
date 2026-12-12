@@ -1,11 +1,7 @@
-// How the One Ring reads in the client (docs/game-spec.md section 12): its tier and what it does
-// at a Corruption, from the Ring's numbers. No Three.js or DOM, so it can be tested.
-
 import { RING } from '@lotr-tactics/sim';
 
 export type RingTier = 'Boon' | 'Burden' | 'Grip' | 'Betrayal';
 
-/** The tier of the drawbacks at a Corruption (design.md section 9). */
 export function ringTier(corruption: number): RingTier {
   if (corruption >= RING.betrayal.at) return 'Betrayal';
   if (corruption >= RING.gripFrom) return 'Grip';
@@ -13,13 +9,10 @@ export function ringTier(corruption: number): RingTier {
   return 'Boon';
 }
 
-/** What the One Ring does at a Corruption, in parts a tooltip can lay out. */
 export interface RingInfo {
   readonly corruption: number;
   readonly tier: RingTier;
-  /** What it gives its bearer, then each drawback that applies. */
   readonly effects: readonly { readonly text: string; readonly drawback: boolean }[];
-  /** How Corruption grows, and what eases it. */
   readonly note: string;
 }
 
@@ -43,7 +36,6 @@ export function ringInfo(corruption: number): RingInfo {
   };
 }
 
-/** What the Ring does to its bearer at a Corruption, one line per effect. */
 export function ringText(corruption: number): string {
   const { tier, effects, note } = ringInfo(corruption);
   return [`The One Ring · Corruption ${corruption} (${tier})`, ...effects.map((e) => e.text), note].join('\n');

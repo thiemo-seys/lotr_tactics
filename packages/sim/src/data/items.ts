@@ -1,7 +1,3 @@
-// Item components, combined items and the Rings of Power (docs/design.md sections 6 and 9).
-// Behaviour is in docs/sim-spec.md sections 12.4 and 12.7. All numbers are placeholders until
-// balancing. Percentages are whole numbers and durations are in seconds.
-
 import type { OriginId } from './traits.js';
 import { ITEM_NAMES } from './names.js';
 import type { BuffStat } from './units.js';
@@ -37,7 +33,6 @@ export type RingOfPowerId = 'narya' | 'nenya' | 'vilya' | 'ring-of-the-seven' | 
 
 export type ItemId = ComponentId | CombinedItemId | RingOfPowerId;
 
-/** Stat bonuses for the whole fight. Missing fields are 0. */
 export interface ItemStats {
   readonly health?: number;
   readonly attackDamagePct?: number;
@@ -48,13 +43,9 @@ export interface ItemStats {
   readonly critChancePct?: number;
 }
 
-/** What a combined item does beyond its stats. "Holder" is the unit holding the item. */
 export type ItemEffect =
-  /** A kill gives a buff for the rest of the fight (Andúril). */
   | { readonly kind: 'buffOnKill'; readonly stat: BuffStat; readonly amount: number }
-  /** A damage amp against targets with more max Health than the holder (Black Arrow). */
   | { readonly kind: 'ampVsHealthier'; readonly pct: number }
-  /** Once, when the holder's Health first falls below a percent of its max Health (Orcrist, Herugrim). */
   | {
       readonly kind: 'lowHealth';
       readonly belowPct: number;
@@ -62,73 +53,43 @@ export type ItemEffect =
       readonly shield?: { readonly maxHealthPct: number; readonly seconds: number };
       readonly buff: { readonly stat: BuffStat; readonly amount: number };
     }
-  /** The holder's ability damage can crit (Sting). */
   | { readonly kind: 'abilityCrit' }
-  /** Heals the holder for a percent of all damage it deals (Glamdring). */
   | { readonly kind: 'healOnDamage'; readonly pct: number }
-  /** Each basic attack also fires at another enemy in range (Bow of the Galadhrim). */
   | { readonly kind: 'extraAttack'; readonly damagePct: number }
-  /** Each basic attack gives a buff for the rest of the fight, up to a number of stacks (Grond). */
   | { readonly kind: 'stackOnAttack'; readonly stat: BuffStat; readonly amount: number; readonly maxStacks: number }
-  /** Stun immunity at combat start (Miruvor). */
   | { readonly kind: 'startStunImmune'; readonly seconds: number }
-  /** At combat start, the holder and adjacent allies gain a buff for the rest of the fight (King's Banner). */
   | { readonly kind: 'startBuff'; readonly stat: BuffStat; readonly amount: number }
-  /** Extra mana for each basic attack (Palantír). */
   | { readonly kind: 'manaOnAttack'; readonly amount: number }
-  /** A basic attack that hits the holder deals a percent of its damage back as magic damage (Oakenshield). */
   | { readonly kind: 'reflect'; readonly pct: number }
-  /** Less damage taken, and crits against the holder deal normal damage (Mithril Shirt). */
   | { readonly kind: 'damageReduction'; readonly pct: number; readonly critImmune: boolean }
-  /** Every second, magic damage to adjacent enemies, a percent of the holder's max Health (Dragon-helm). */
   | { readonly kind: 'burn'; readonly maxHealthPct: number }
-  /** At combat start, the holder and adjacent allies gain a shield (Star of Elendil). */
   | { readonly kind: 'startShield'; readonly amount: number; readonly seconds: number }
-  /** Every second, the holder heals a percent of its max Health (Elven Cloak). */
   | { readonly kind: 'regen'; readonly maxHealthPct: number }
-  /** At combat start, stuns the enemy farthest from the holder (Elven Rope). */
   | { readonly kind: 'startStun'; readonly seconds: number }
-  /** Enemies near the holder have less Magic Resist (Phial of Galadriel). */
   | { readonly kind: 'magicResistAura'; readonly pct: number; readonly radius: number }
-  /** After each cast, heals the ally with the lowest Health % (Athelas). */
   | { readonly kind: 'healOnCast'; readonly amount: number }
-  /** Allies near the holder, the holder included, have more Attack Speed (Narya). */
   | { readonly kind: 'attackSpeedAura'; readonly pct: number; readonly radius: number }
-  /** At combat start and every `everySeconds`, the holder and allies near it gain a shield (Nenya). */
   | { readonly kind: 'shieldPulse'; readonly amount: number; readonly radius: number; readonly seconds: number; readonly everySeconds: number }
-  /** Every `everySeconds`, heals the ally with the lowest Health %, the holder included (Vilya). */
   | { readonly kind: 'healPulse'; readonly amount: number; readonly everySeconds: number }
-  /** Gold for the holder's player after each PvP or PvE round with the holder on the board (the Seven). The game acts on it. */
   | { readonly kind: 'goldPerRound'; readonly gold: number }
-  /**
-   * The holder is a Nazgûl as well as its own origin, and deals more damage per point of the One
-   * Ring's Corruption while a player holds it (the Nine).
-   */
   | { readonly kind: 'nazgul'; readonly damagePctPerCorruption: number };
 
 export type RingFamily = 'three' | 'seven' | 'nine';
 
-/** What makes an item a Ring of Power (design.md section 9). */
 export interface RingOfPowerDef {
   readonly family: RingFamily;
-  /** Copies in a game's supply. */
   readonly copies: number;
-  /** On a holder of one of these origins, the effect's numbers are `pct` percent of those listed. */
   readonly kin?: { readonly origins: readonly OriginId[]; readonly pct: number };
 }
 
 export interface ItemDef {
   readonly name: string;
-  /** The two components a combined item is made from, in the order of `COMPONENTS`. Components have none. */
   readonly recipe: readonly [ComponentId, ComponentId] | null;
-  /** The item's own stats. A combined item also has its components' stats (see `itemStats`). */
   readonly stats: ItemStats;
   readonly effect: ItemEffect | null;
-  /** Set on the Rings of Power. */
   readonly ringOfPower?: RingOfPowerDef;
 }
 
-/** The most items a unit can hold. */
 export const MAX_ITEMS = 3;
 
 const component = (name: string, stats: ItemStats): ItemDef => ({ name, recipe: null, stats, effect: null });
@@ -140,7 +101,6 @@ const combined = (name: string, recipe: readonly [ComponentId, ComponentId], eff
   effect,
 });
 
-/** The Three are stronger on Elves and Istari (design.md section 9). */
 const ELVEN_KIN = { origins: ['elf', 'istari'], pct: 150 } as const;
 
 const ring = (name: string, effect: ItemEffect, ringOfPower: RingOfPowerDef): ItemDef => ({ name, recipe: null, stats: {}, effect, ringOfPower });

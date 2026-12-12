@@ -1,5 +1,3 @@
-// A floating number's pop (docs/viewer-spec.md section 5, Effects; ui/float.ts), without a DOM.
-
 import { describe, expect, it } from 'vitest';
 import { FloatView, type FloatElement } from '../src/ui/float.js';
 

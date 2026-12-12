@@ -2,8 +2,6 @@ import { checkAction, fromPlacement, type ActionContext, type Place, type Player
 import { describe, expect, it } from 'vitest';
 import { canPickUp, combinesWith, fighterPlace, tongsCount, trayAction, trayContents, trayTarget } from '../src/tray.js';
 
-// The item tray (docs/game-spec.md section 12, Shop bar and Drag and drop).
-
 describe('the item tray', () => {
   it("puts the One Ring first while the person holds it, then the items, and never Smith's Tongs, which have their own rack", () => {
     expect(trayContents({ items: ['blade', 'sting'] }, true)).toEqual(['ring', 0, 1]);
@@ -66,11 +64,9 @@ describe('the item tray', () => {
       expect(trayTarget({ own: null, fighter: board, ground: { col: 0, row: 0 } }, occupied)).toEqual(board);
       expect(trayTarget({ own: null, fighter: null, ground: board }, occupied)).toEqual(board);
       expect(trayTarget({ own: bench, fighter: null, ground: board }, occupied)).toEqual(bench);
-      // An empty hex is no target.
       expect(trayTarget({ own: null, fighter: null, ground: { col: 0, row: 0 } }, occupied)).toBeNull();
       expect(trayTarget({ own: null, fighter: null, ground: null }, occupied)).toBeNull();
 
-      // The rules give the reason the dragged chip shows (game-spec.md section 9.4).
       const fight = { type: 'pvp', phase: 'fight', council: null, ring: null } as unknown as ActionContext;
       const player = { placement: null } as unknown as PlayerView;
       const to = trayTarget({ own: null, fighter: board, ground: null }, occupied)!;

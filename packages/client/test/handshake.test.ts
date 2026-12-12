@@ -14,7 +14,6 @@ describe("the handshake's check", () => {
   it('reloads a built page once for each server build it disagrees with', () => {
     expect(checkVersions(page, { protocol: 2, build: '0.2.0-b' }, null)).toEqual({ kind: 'reload' });
     expect(checkVersions(page, { protocol: 3, build: '0.3.0-c' }, '0.2.0-b')).toEqual({ kind: 'reload' });
-    // After a reload that didn't bring the server's build: the same protocol plays on.
     expect(checkVersions(page, { protocol: 2, build: '0.2.0-b' }, '0.2.0-b')).toEqual({ kind: 'play' });
   });
 
@@ -24,7 +23,6 @@ describe("the handshake's check", () => {
       kind: 'refused',
       reason: 'The game server runs an older version of the game. Try again later.',
     });
-    // The dev server's page never reloads itself.
     expect(checkVersions({ protocol: 2, build: DEV_BUILD }, { protocol: 3, build: '0.3.0-c' }, null).kind).toBe('refused');
     expect(checkVersions({ protocol: 2, build: DEV_BUILD }, { protocol: 3, build: DEV_BUILD }, null).kind).toBe('refused');
   });

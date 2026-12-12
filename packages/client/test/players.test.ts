@@ -15,7 +15,6 @@ describe('the players list', () => {
       { kind: 'bot', name: 'Bot 2', connected: false },
     ];
     const ring: RingView = { state: 'held', holder: 2, bearer: null, corruption: 3, hobbitFights: 0 };
-    // Bot 2's Gondor and Hobbit tie, until its Shire Folk crest makes the Hobbits active.
     const bot = player(2, 85, null, 4, ['beregond', 'sam'], ['shire-folk']);
     const rows = playerRows([player(0, 40, null, -2), player(1, 0, 3), bot], seats, 0, ring, (s) => (s === 0 ? 'You' : seats[s]!.name));
     expect(rows.map((r) => r.seat)).toEqual([2, 0, 1]);
@@ -26,12 +25,9 @@ describe('the players list', () => {
 
   it('gives each player the crest of the faction their board leans on, in its livery', () => {
     const unit = (unitId: UnitId) => ({ unitId, items: [] });
-    // Two Guardians are active too, but a crest is a faction: the active Hobbits win.
     expect(crestOf([unit('beregond'), null, unit('sam'), unit('merry')], [])).toEqual({ origin: 'hobbit', colour: LIVERY.factions.hobbit });
-    // With no faction active, the first the trait tracker lists.
     expect(crestOf([unit('sam'), unit('beregond')], [])?.origin).toBe('gondor');
     expect(crestOf([null, null], [])).toBeNull();
-    // A crest with no unit of its trait on the board only waits: it gives no crest.
     expect(crestOf([null, null], ['shire-folk'])).toBeNull();
   });
 

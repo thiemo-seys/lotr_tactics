@@ -1,9 +1,3 @@
-// The Gift offer on the play page (docs/game-spec.md section 12, Gifts): the three Gifts dealt over
-// the dimmed board as tall gilded cards, each with its art, tag and effect; picked with a click or
-// the keys 1, 2 and 3. It can be put away to see and arrange the board behind it, as TFT's augments
-// can, by its button or the B key (see-board.ts), until the person brings it back or the offer changes. What each card shows is worked out in
-// gift-art.ts; the reward arriving from the picked card is in rewards.ts.
-
 import { GIFTS, type GiftId } from '@lotr-tactics/sim';
 import type { PlayFlow } from '../flow.js';
 import { GIFT_ART, giftEffectParts, giftTag } from '../gift-art.js';
@@ -22,10 +16,8 @@ export class GiftOffer {
   private readonly options = element('gift-options');
   private readonly reroll = element('reroll-gifts');
   private readonly reopen = element('show-gifts');
-  /** Whether the person has put the offer away, keyed by the offer, so a new one comes back. */
   readonly seeBoard = new SeeBoard();
 
-  /** `loading`: whether the loading screen covers the page, when the offer's keys do nothing. */
   constructor(
     private readonly flow: PlayFlow,
     loading: () => boolean,
@@ -46,7 +38,6 @@ export class GiftOffer {
     });
   }
 
-  /** Each frame: the person's offer while they plan on their own board, or null. */
   render(offer: readonly GiftId[] | null): void {
     const hidden = this.seeBoard.update(offer === null ? null : JSON.stringify(offer));
     show(this.panel, offer !== null && !hidden);
@@ -59,7 +50,6 @@ export class GiftOffer {
     setEnabled(this.reroll, !this.flow.me().giftRerolled);
   }
 
-  /** A Gift's card: its tier's gem over a gilded frame, its art, its tag, name and effect, and its key. */
   private card(id: GiftId, option: number): HTMLElement {
     const { name, tier } = GIFTS[id];
     const tag = giftTag(id);
@@ -85,7 +75,6 @@ export class GiftOffer {
   }
 }
 
-/** A card's art: its scene, with its units' portraits standing in it, or its kind's emblem. */
 function art(id: GiftId): HTMLElement {
   const { scene, units } = GIFT_ART[id];
   const people = units.flatMap((unit, i) => {

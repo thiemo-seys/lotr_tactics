@@ -9,12 +9,10 @@ import { combine } from '../src/combat/items.js';
 import { createRng, randomInt } from '../src/rng.js';
 import { field, playerOf, poolOf, skipTo } from './fixtures.js';
 
-/** Empties a player's bench, board and shop into the pool. */
 function clear(game: Game, seat: number): void {
   playerOf(game, seat).returnEverything();
 }
 
-/** Copies of each unit anywhere: pool, shops, Council options and owned units. */
 function copies(game: Game): Map<UnitId, number> {
   const total = new Map(UNIT_IDS.map((id) => [id, game.state.pool.count(id)]));
   const add = (id: UnitId, n: number) => total.set(id, total.get(id)! + n);
@@ -29,7 +27,6 @@ function copies(game: Game): Map<UnitId, number> {
 
 const STARTING_COPIES = new Map(UNIT_IDS.map((id) => [id, POOL_COPIES[UNITS[id].cost]]));
 
-/** Plays a game to the end with random actions, returning every round report. */
 function playRandomly(game: Game, seed: number, check?: () => void): RoundReport[] {
   const rng = createRng(seed);
   const reports: RoundReport[] = [];
@@ -118,17 +115,14 @@ describe('stage 1', () => {
     for (const [seat, fight] of report.fights.entries()) {
       expect(fight).toMatchObject({ kind: 'pve', home: seat, away: null });
       expect(fight.input.teams.B.map((u) => u.unitId)).toEqual(PVE_ROUNDS['1-1'].monsters.map((m) => m.unitId));
-      // The starting unit was moved to the board before the fight.
       expect(fight.input.teams.A).toHaveLength(1);
     }
     for (const p of game.state.players) expect(p.items).toHaveLength(2);
-    // Loot gold is reported for the round that pays it: none at 1-1, 2 at 1-3.
     expect(report.gold).toEqual([]);
     game.advance();
     expect(game.advance()!.gold).toEqual(game.state.players.map((p) => ({ seat: p.seat, win: 0, streak: 0, loot: 2, rings: 0 })));
     skipTo(game, 2, 1);
     for (const p of game.state.players) {
-      // 3 + 3 + 3 base income and 2 gold of loot at 1-3 make 11, then 1 interest and 4 base income at 2-1.
       expect([p.level, p.xp, p.gold]).toEqual([3, 2, 16]);
       expect(p.items).toHaveLength(4);
     }
@@ -168,7 +162,6 @@ describe('PvP rounds', () => {
   it('pair every player, record opponents and streaks, and pay win gold', () => {
     const game = createGame({ seed: 7, players: 8 });
     skipTo(game, 2, 1);
-    // 2-1 offers Gifts: everyone takes one that gives no gold.
     for (const p of game.state.players) game.act(p.seat, { type: 'gift', option: p.giftOffer!.findIndex((g) => g !== 'bilbos-purse') });
     const gold = game.state.players.map((p) => p.gold);
     const report = game.advance()!;
@@ -181,7 +174,6 @@ describe('PvP rounds', () => {
       const outcome = fight.result.outcome;
       expect(home.streak).toBe(outcome === 'A' ? 1 : -1);
       expect(away.streak).toBe(outcome === 'B' ? 1 : -1);
-      // The next round's income is already in: interest on the gold held, then 5.
       const after = (seat: number, won: boolean) => {
         const held = gold[seat]! + (won ? 1 : 0);
         return held + Math.min(5, Math.floor(held / 10)) + 5;
@@ -189,7 +181,6 @@ describe('PvP rounds', () => {
       expect(home.gold).toBe(after(home.seat, outcome === 'A'));
       expect(away.gold).toBe(after(away.seat, outcome === 'B'));
     }
-    // The report gives each winner's gold by where it came from; a first loss earns nothing.
     const winners = report.fights.map((f) => (f.result.outcome === 'A' ? f.home : f.result.outcome === 'B' ? f.away! : null)).filter((s) => s !== null);
     expect(report.gold).toEqual(winners.sort((a, b) => a - b).map((seat) => ({ seat, win: 1, streak: 0, loot: 0, rings: 0 })));
   });
@@ -216,7 +207,6 @@ describe('PvP rounds', () => {
     const hp = playerOf(game, 1).hp;
     const report = game.advance()!;
     expect(report.fights[0]!.result.outcome).toBe(report.fights[0]!.home === 0 ? 'A' : 'B');
-    // Stage 2 deals 2, plus 2 for the 2★ Gimli and 1 for Legolas.
     expect(report.damage).toEqual([{ seat: 1, amount: 2 + 2 + 1 }]);
     expect(playerOf(game, 1).hp).toBe(hp - 5);
   });
@@ -246,7 +236,6 @@ describe('PvP rounds', () => {
     expect(report.fights.map((f) => f.kind)).toEqual(['pvp', 'ghost']);
     const ghost = report.fights[1]!;
     expect(playerOf(game, ghost.away!).recentOpponents).not.toContain(ghost.home);
-    // Every fight is a draw between empty boards, and each player fought once.
     expect(game.state.players.map((p) => p.hp)).toEqual(hp.map((h) => h! - 2));
   });
 });
@@ -275,8 +264,6 @@ describe('eliminations', () => {
     for (const seat of [0, 1, 2, 3]) playerOf(game, seat).rollShop();
     for (const [seat, hp] of [[0, 1], [1, 2], [2, 1], [3, 50]] as const) playerOf(game, seat).hp = hp;
     const report = game.advance()!;
-    // Every fight is a draw between empty boards, so everyone takes 2: 0, 1 and 2 are out
-    // together, and 1 has the most HP left. 0 and 2 tie, so the seed orders them.
     expect(report.eliminated).toHaveLength(3);
     expect(report.eliminated[0]).toBe(1);
     expect(playerOf(game, 1).placement).toBe(2);
@@ -338,14 +325,12 @@ describe('later Councils', () => {
     });
     const before = game.state.players[0]!.gold;
     const groups = game.state.council!.groups;
-    // Let the other player pick first if they are ahead in the order.
     if (groups[0]!.includes(1) && !groups[0]!.includes(0)) game.act(1, { type: 'pick', option: 1 });
     expect(game.act(0, { type: 'pick', option: 0 }).ok).toBe(true);
     expect(playerOf(game, 0).gold).toBe(before);
     expect(playerOf(game, 0).items).toContain(option.item);
     expect(playerOf(game, 0).waiting).toEqual([option.unitId]);
     expect(copies(game)).toEqual(STARTING_COPIES);
-    // Selling a bench unit when the Council is over makes room: the waiting unit takes its slot.
     expect(playerOf(game, 0).sell({ bench: 4 }).ok).toBe(true);
     expect(playerOf(game, 0).waiting).toEqual([]);
     expect(playerOf(game, 0).bench[4]!.unitId).toBe(option.unitId);
@@ -361,7 +346,6 @@ describe('whole games', () => {
     expect(copies(game)).toEqual(STARTING_COPIES);
   });
 
-  // Four whole games take a few seconds, more on a busy machine than the 5 s a test gets by default.
   it('are the same for the same seed and the same calls', () => {
     const play = (seed: number) => JSON.stringify(playRandomly(createGame({ seed, players: 5 }), 3));
     expect(play(30)).toBe(play(30));

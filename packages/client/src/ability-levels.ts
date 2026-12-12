@@ -1,8 +1,3 @@
-// How loud each unit's ability sound plays, in whole percents: each chosen take moved half the way to
-// the median take's loudness, so a quiet take isn't lost under the music and a loud one doesn't drown
-// the rest (docs/game-spec.md section 12, Sound, Ability sounds). Written by
-// art/sound-study/levels.mjs from the takes in ability-sounds.ts; run it again after a take changes.
-
 import type { UnitId } from '@lotr-tactics/sim';
 
 export const ABILITY_LEVELS: Readonly<Record<UnitId, number>> = {

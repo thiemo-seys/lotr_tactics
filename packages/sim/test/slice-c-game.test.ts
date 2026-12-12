@@ -1,9 +1,3 @@
-// Roster slice C in the game: the pool's copies and the bots (docs/design.md section 8; docs/game-spec.md
-// sections 11 and 13, roster slice C), from game-spec 13's roster slice C test.
-//
-// Written from the spec before the build: the new ids are read through casts so that this file
-// compiles before the data has them.
-
 import { describe, expect, it } from 'vitest';
 import { Autopilot } from '../src/bots/autopilot.js';
 import { POOL_COPIES } from '../src/data/economy.js';
@@ -15,7 +9,6 @@ import { playerOf, poolOf } from './fixtures.js';
 
 const NEW = ['gloin', 'bandobras', 'arwen', 'alatar'] as const;
 
-/** Copies of each unit anywhere: pool, shops, Council options and owned units (as game.test.ts counts them). */
 function copies(game: Game): Map<UnitId, number> {
   const total = new Map(UNIT_IDS.map((id) => [id, game.state.pool.count(id)]));
   const add = (id: UnitId, n: number) => total.set(id, total.get(id)! + n);
@@ -29,23 +22,18 @@ function copies(game: Game): Map<UnitId, number> {
 }
 
 describe('the pool with roster slice C (design 8)', () => {
-  // With roster slice D's Shelob, a ninth 5-cost, since (slice-d-game.test.ts).
   it('starts at 702 copies: 9 units at every cost, with the copies per cost unchanged', () => {
-    // 9 × 22 + 9 × 20 + 9 × 17 + 9 × 10 + 9 × 9 = 198 + 180 + 153 + 90 + 81 = 702.
     const pool = new Pool();
     const costs: Cost[] = [1, 2, 3, 4, 5];
     expect(costs.map((cost) => POOL_COPIES[cost])).toEqual([22, 20, 17, 10, 9]);
     expect(costs.map((cost) => pool.countOfCost(cost))).toEqual([198, 180, 153, 90, 81]);
     expect(costs.reduce((sum, cost) => sum + pool.countOfCost(cost), 0)).toBe(702);
-    // Glóin costs 1, Bandobras 2, Arwen and Alatar 3.
     expect(NEW.map((id) => pool.count(id as UnitId))).toEqual([22, 20, 17, 17]);
   });
 });
 
 describe('bots with roster slice C (game-spec 11)', () => {
   it('place Glóin and Bandobras at the front, Arwen behind them and Alatar at the back', () => {
-    // game-spec 11: Glóin and Bandobras are Bruisers (row 3), Arwen a Fighter (row 2), Alatar a Caster
-    // with Range 4 (row 0). None is a Captain apart from Glóin, a melee one, who stands at the front anyway.
     const game = createGame({ seed: 6, players: 2 });
     const autopilot = new Autopilot(game, 6);
     autopilot.playUntil(() => game.state.stage === 2 && game.state.round === 1 && game.state.phase === 'planning');

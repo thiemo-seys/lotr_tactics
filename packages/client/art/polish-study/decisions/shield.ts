@@ -1,6 +1,3 @@
-// Shields: Galadriel's Light of the Eldar shields Aragorn, two Orcs strike him, and the third blow
-// breaks the shield and goes through. Today's look is a faint faceted shell that ripples when hit.
-
 import * as THREE from 'three';
 import { decision } from '../decision.js';
 import { Burst, Glow, Ring, additive, canvasTexture, easeIn, easeOut, glowSprite, groundQuad, hash, kick, ringTexture, shellMaterial, smooth, through } from '../kit.js';
@@ -10,26 +7,19 @@ import { Shell } from '../../effects-study/fx.js';
 type K = 'galadriel' | 'aragorn' | 'shagrat' | 'grishnakh';
 
 interface Hit {
-  /** When the blow lands. */
   readonly t: number;
   readonly from: Actor;
-  /** How much shield is left after it, from 0 to 1 of what was given. */
   readonly left: number;
 }
 
 interface Beats {
   readonly cast: number;
   readonly release: number;
-  /** When the shield lands on Aragorn. */
   readonly land: number;
   readonly hits: readonly Hit[];
-  /** When the last blow breaks it. */
   readonly broke: number;
-  /** The middle of the shell round Aragorn. */
   centre(t: number, out?: THREE.Vector3): THREE.Vector3;
-  /** The way from the shell's middle to a blow's source, at a time. */
   towards(hit: Hit, out?: THREE.Vector3): THREE.Vector3;
-  /** How much of the shield is left at `t`, from 1 as it lands to 0 as it breaks. */
   left(t: number): number;
   readonly radius: number;
   readonly colour: number;
@@ -38,7 +28,6 @@ interface Beats {
 const LIGHT = 0xe8f4ff;
 const PALE = 0x9fd8ff;
 
-/** The facets' shell, its faces lit one by one: each face's brightness is worked out each frame. */
 class Facets {
   readonly mesh: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
   readonly edges: THREE.LineSegments<THREE.EdgesGeometry, THREE.LineBasicMaterial>;
@@ -62,7 +51,6 @@ class Facets {
     this.mesh.renderOrder = this.edges.renderOrder = 6;
     parent.add(this.mesh, this.edges);
   }
-  /** Lights each face by `light(direction of its middle)`. */
   light(f: (dir: THREE.Vector3, face: number) => number): void {
     this.centroids.forEach((dir, i) => {
       const k = f(dir, i);
@@ -82,7 +70,6 @@ class Facets {
   }
 }
 
-/** Runes drawn on a canvas, after the Elvish letters' strokes, for the runic rings. */
 const RUNES = [
   'M6 18 C6 8, 12 4, 14 10 M14 10 C15 14, 18 14, 18 6',
   'M5 6 L12 18 L19 6 M9 12 L15 12',
@@ -100,7 +87,6 @@ function runeTexture(i: number): THREE.Texture {
   });
 }
 
-/** Shards and a flash where a shell breaks: the shared end of most options. */
 function shatter(ctx: Ctx, at: THREE.Vector3, t: number, colour: number, o: { count: number; flash: number; hex?: boolean }): void {
   ctx.add(new Burst(ctx.root, { count: o.count, at, start: t, colour, size: [0.05, 0.12], speed: [2.2, 4.5], life: [0.45, 0.85], up: 0.7, gravity: 7, glow: true, shard: true, seed: 3 }));
   ctx.add(new Glow(ctx.root, () => at, (x) => o.flash * kick(x - t, 0.3, 0.1), 2.4, colour));
@@ -130,7 +116,6 @@ export default decision<Beats, K>({
     c.grishnakh.face = c.aragorn;
     c.galadriel.play(cast, 'cast');
     c.galadriel.play(release + 0.5, 'idle');
-    // The cast's gathering glow, as the game draws it.
     ctx.add(new Glow(ctx.root, (t) => c.galadriel.hand(t), (t) => (t >= cast && t < release + 0.1 ? Math.min(1, (t - cast) / (release - cast)) * (t < release ? 1 : 1 - (t - release) / 0.1) : 0), 1.4, LIGHT));
     c.aragorn.shield(land, 0.42);
 
@@ -210,7 +195,6 @@ export default decision<Beats, K>({
           const spin = 0.5 * t + 3 * (1 - grow);
           shell.place(b.centre(t, centre), b.radius * (0.4 + 0.6 * grow) * (1 + 0.05 * kick(age, 0.4, 0.4)), spin);
           const left = b.left(t);
-          // Faces light in a sweep from the bottom as it lands, then by the blows on them.
           const rot = new THREE.Matrix4().makeRotationY(-spin);
           shell.light((dir, face) => {
             const sweep = smooth((age * 3.2 - (dir.y + 1) * 0.5) * 2);
@@ -302,7 +286,6 @@ export default decision<Beats, K>({
           ctx.root.add(group);
           return { group, torus, glyphs };
         });
-        // Which hit takes off which ring: the first two hits each break one, the last breaks the last.
         const offAt = b.hits.map((h) => h.t);
         ctx.each((t) => {
           const centre = b.centre(t);
@@ -376,7 +359,6 @@ export default decision<Beats, K>({
             const r = (k: number) => hash(i, k);
             const a0 = r(1) * Math.PI * 2;
             const dir = new THREE.Vector3(Math.cos(a0 + t * 0.9), 0, Math.sin(a0 + t * 0.9));
-            // A mote goes when a blow lands on its side, or as the shield wears, or as it breaks.
             let gone = Infinity;
             b.hits.forEach((h, k) => {
               const side = dir.dot(new THREE.Vector3(dirs[k]!.x, 0, dirs[k]!.z).normalize());
@@ -418,7 +400,6 @@ export default decision<Beats, K>({
         ctx.root.add(shellOut, shellIn);
         const pool = groundQuad(ctx.root, 2.4, additive(PALE, ringTexture(0.62, 0.22)));
         const halo = groundQuad(ctx.root, 2.4, additive(0xffffff, ringTexture(0.2, 0.55)));
-        // The column of light that drops the shield on.
         const columnTexture = canvasTexture(64, (g) => {
           const h = g.createLinearGradient(0, 0, 64, 0);
           h.addColorStop(0, 'rgba(255,255,255,0)');
@@ -447,7 +428,6 @@ export default decision<Beats, K>({
             shellOut.scale.setScalar(scale);
             shellIn.position.copy(centre);
             shellIn.scale.setScalar(scale * 0.93);
-            // Flickers once it is low.
             const flicker = left < 0.5 && left > 0 ? 0.75 + 0.25 * Math.sin(t * 43) * Math.sin(t * 17) : 1;
             for (const [m, k] of [
               [outer, 0.9],
@@ -467,7 +447,6 @@ export default decision<Beats, K>({
             (pool.material as THREE.MeshBasicMaterial).opacity = 0.35 + 0.25 * left;
             (halo.material as THREE.MeshBasicMaterial).opacity = 0.25 * left + b.hits.reduce((s, h) => s + 0.6 * kick(t - h.t, 0.3, 0.1), 0);
           }
-          // The column, from just before the shield lands.
           const cx = through(t, b.land - 0.12, 0.6);
           column.visible = cx >= 0;
           if (cx >= 0) {
@@ -475,7 +454,6 @@ export default decision<Beats, K>({
             column.scale.set(1 - 0.7 * easeIn(cx), 1, 1 - 0.7 * easeIn(cx));
             column.material.opacity = 0.9 * (1 - easeIn(cx));
           }
-          // Light on the unit and the ground: a glow while it lasts, a flare on each blow and as it breaks.
           let k = live ? 0.6 + 0.6 * left : 0;
           k += 6 * kick(age, 0.4, 0.1);
           for (const h of b.hits) k += 5 * kick(t - h.t, 0.3, 0.08);
@@ -485,11 +463,9 @@ export default decision<Beats, K>({
             light.intensity = Math.max(light.intensity, k);
           }
         });
-        // Sparks spiralling in as it lands, and a ring on the ground.
         ctx.add(new Burst(ctx.root, { count: 22, at: b.centre(b.land), start: b.land, colour: LIGHT, size: [0.03, 0.06], speed: [2.5, 4], life: [0.35, 0.6], up: 0.5, glow: true, shard: true, seed: 2 }));
         ctx.add(new Ring(ctx.root, { at: b.centre(b.land).setY(0.04), start: b.land, seconds: 0.5, from: 0.3, to: 1.5, colour: PALE, opacity: 0.9, width: 0.06, blending: THREE.AdditiveBlending }));
         ctx.screen(b.land, '#cfe6ff', 0.12, 0.25);
-        // Each blow: sparks off the shell where it strikes, a small hit-stop and shake.
         b.hits.slice(0, -1).forEach((h, i) => {
           const at = b.centre(h.t).addScaledVector(dirs[i]!, b.radius);
           ctx.add(new Burst(ctx.root, { count: 16, at, start: h.t, colour: 0xffffff, size: [0.02, 0.05], speed: [2.5, 5], life: [0.2, 0.4], up: 0.3, glow: true, shard: true, towards: dirs[i]!, spread: 0.9, seed: 11 + i }));
@@ -497,7 +473,6 @@ export default decision<Beats, K>({
           ctx.stop(h.t, 0.05);
           ctx.shake(h.t, 0.03);
         });
-        // The break.
         const at = b.centre(b.broke);
         ctx.add(new Burst(ctx.root, { count: 48, at, start: b.broke + 0.1, colour: PALE, size: [0.05, 0.14], speed: [2.5, 5.5], life: [0.5, 1], up: 0.6, gravity: 8, glow: true, shard: true, seed: 21 }));
         ctx.add(new Burst(ctx.root, { count: 30, at, start: b.broke + 0.1, colour: 0xffffff, size: [0.02, 0.04], speed: [3, 6], life: [0.25, 0.5], up: 0.4, glow: true, seed: 22 }));

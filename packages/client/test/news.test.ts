@@ -3,14 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { UNITS } from '@lotr-tactics/sim';
 import { NEWS, NEWS_SHOWN, menuNews, newUnits, newsDate, versionAfter, versionTag } from '../src/news.js';
 
-// The menu's news (docs/server-spec.md section 10, Menu): posts written by hand, newest first, with a
-// post for each released version in CHANGELOG.md, maybe one for the unreleased version, and each
-// post's units among the ones its version adds.
-
 const CHANGELOG = readFileSync(new URL('../../../CHANGELOG.md', import.meta.url), 'utf8');
 const GAME_VERSION = (JSON.parse(readFileSync(new URL('../../../package.json', import.meta.url), 'utf8')) as { version: string }).version;
 
-/** Each version CHANGELOG.md lists, newest first, with its lines. */
 const VERSIONS = [...CHANGELOG.matchAll(/^## (\d+\.\d+\.\d+) \(([^)]*)\)$/gm)].map((match, i, all) => ({
   version: match[1]!,
   released: match[2] !== 'unreleased',

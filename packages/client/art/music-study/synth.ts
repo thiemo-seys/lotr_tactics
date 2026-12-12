@@ -1,8 +1,3 @@
-// The study's synthesized candidate (README.md): a Victory and a Defeat built, like the game's
-// stings, only from the interface sounds' tones in src/sound.ts, so a pick goes into CUES as data.
-// Longer and fuller than the stings they would replace: a drum, a run, a brass chord over a low
-// root, bells and a breath of noise.
-
 import { bell, brass, drum, note, pluck, type CueSound } from '../../src/sound.js';
 
 export const SYNTH: Readonly<Record<'victory' | 'defeat', CueSound>> = {

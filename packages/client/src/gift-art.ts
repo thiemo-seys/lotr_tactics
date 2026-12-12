@@ -1,22 +1,14 @@
-// How each Gift of Lothlórien looks on its card in the offer (docs/game-spec.md section 12, Gifts):
-// the scene painted behind it and the units standing in it, from their portraits; the pill that says
-// what kind of Gift it is and when it acts, from the Gift data; and its effect's sentences with the
-// numbers marked out. No Three.js or DOM, so it can be tested.
-
 import { GIFTS, TRAITS, type GiftId, type UnitId } from '@lotr-tactics/sim';
 import { TRAIT_ICONS, type IconName } from './icons.js';
 import { giftEffects } from './gifts.js';
 
-/** The painted backdrop of a card's art, a gradient in `styles/gift-offer.css` (`.scene-<name>`). */
 export type GiftScene = 'shire' | 'plains' | 'dawn' | 'wood' | 'starlight' | 'hoard' | 'forge' | 'stone' | 'fire' | 'shadow';
 
 export interface GiftArt {
   readonly scene: GiftScene;
-  /** Up to two units whose portraits stand in the scene, the first on the left; none shows the Gift's kind as an emblem. */
   readonly units: readonly UnitId[];
 }
 
-/** Each Gift's art: a scene and the units that belong to its story. */
 export const GIFT_ART: { readonly [K in GiftId]: GiftArt } = {
   'bilbos-purse': { scene: 'shire', units: ['bilbo'] },
   'second-breakfast': { scene: 'shire', units: ['pippin', 'merry'] },
@@ -61,14 +53,12 @@ export const GIFT_ART: { readonly [K in GiftId]: GiftArt } = {
   'ringwraiths-call': { scene: 'shadow', units: ['witch-king', 'khamul'] },
 };
 
-/** What kind of Gift it is and when it acts, for the pill under its art: "Gold · At once". */
 export interface GiftTag {
   readonly kind: string;
   readonly when: 'At once' | 'Every round' | 'Every fight' | 'Fight start' | 'Always';
   readonly icon: IconName;
 }
 
-/** A Gift's kind and when it acts, from its data: a crest names its trait; a Gift of several effects takes its first. */
 export function giftTag(id: GiftId): GiftTag {
   const { combat, economy } = GIFTS[id];
   if (combat?.crest !== undefined) return { kind: `Crest · ${TRAITS[combat.crest].name}`, when: 'Always', icon: TRAIT_ICONS[combat.crest] };
@@ -85,7 +75,6 @@ export function giftTag(id: GiftId): GiftTag {
   return { kind: 'Shop', when: 'Always', icon: 'level' };
 }
 
-/** A piece of an effect's sentence: plain text, or a number to mark out. */
 export interface EffectPart {
   readonly text: string;
   readonly number: boolean;
@@ -93,7 +82,6 @@ export interface EffectPart {
 
 const NUMBER = /(\d+(?:\.\d+)?%?)/;
 
-/** A Gift's effect, one sentence per effect, each split so its numbers can be marked out. */
 export function giftEffectParts(id: GiftId): EffectPart[][] {
   return giftEffects(id).map((line) =>
     line

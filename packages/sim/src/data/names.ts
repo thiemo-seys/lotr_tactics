@@ -1,19 +1,9 @@
-// The display names of the game's content (docs/ip-swap.md): every unit's and its ability's, the
-// summons', the PvE monsters' and their abilities', the traits', the items' and the Gifts'. The data
-// files read their names from here, so renaming content is editing this file alone. Ids, which the
-// protocol, the client's files and saved settings use, never change with a name.
-//
-// A name is only shown, except an ability's: its cast event carries it (sim-spec section 14), so
-// renaming an ability changes the fights' event logs and their golden hashes, though no fight's
-// outcome. Names, unlike numbers, aren't placeholders: they are the content's own.
-
 import type { GiftId } from './gifts.js';
 import type { ItemId } from './items.js';
 import type { MonsterId } from './monsters.js';
 import type { TraitId } from './traits.js';
 import type { SummonId, UnitId } from './units.js';
 
-/** A unit's name and its ability's, in the order of sim-spec section 7.1. */
 export const UNIT_NAMES: { readonly [K in UnitId]: { readonly name: string; readonly ability: string } } = {
   sam: { name: 'Sam', ability: 'Loyal' },
   merry: { name: 'Merry', ability: 'Barrow-blade' },
@@ -59,7 +49,6 @@ export const UNIT_NAMES: { readonly [K in UnitId]: { readonly name: string; read
   bandobras: { name: 'Bandobras', ability: 'Bullroarer' },
   arwen: { name: 'Arwen', ability: 'Evenstar' },
   alatar: { name: 'Alatar', ability: 'Blue fire' },
-  // Sting of Shelob in full, so it isn't read as the Sting item (docs/glossary.md section 11).
   shelob: { name: 'Shelob', ability: 'Sting of Shelob' },
 };
 
@@ -68,7 +57,6 @@ export const SUMMON_NAMES: { readonly [K in SummonId]: string } = {
   'eye-nazgul': "Eye's Nazgûl",
 };
 
-/** A PvE monster's name, and its ability's if it has one. */
 export const MONSTER_NAMES: { readonly [K in MonsterId]: { readonly name: string; readonly ability?: string } } = {
   goblin: { name: 'Moria goblin' },
   'goblin-archer': { name: 'Goblin archer' },
@@ -100,7 +88,6 @@ export const TRAIT_NAMES: { readonly [K in TraitId]: string } = {
   sage: 'Sage',
 };
 
-/** Item components, combined items and the Rings of Power. */
 export const ITEM_NAMES: { readonly [K in ItemId]: string } = {
   blade: 'Blade',
   bow: 'Bow',

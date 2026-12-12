@@ -1,9 +1,3 @@
-// Draws roster slice C's Grace and the save that graces.ts says are live (docs/viewer-spec.md section
-// 5, Grace and the save): the Evenstar's gem at a unit's chest, the fall of light as Grace lands, and
-// the save's burst of rays and ring of sparks. Part of FxView (fx.ts): its glows, sparks and lines are
-// FxView's own layers, and its gems and settings are layers FxView begins, ends and disposes with the
-// rest, so a frame adds no draw call for a mark that isn't on screen and allocates nothing.
-
 import * as THREE from 'three';
 import { hash } from './easing.js';
 import type { Effects } from './effects.js';
@@ -14,19 +8,14 @@ import { GRACE_LOOKS } from './grace-looks.js';
 import type { GemState, Graces } from './graces.js';
 import type { MutablePoint, Playback } from './playback.js';
 
-/** How many gems can be on screen at once; more are left out. */
 const CAPACITY = 24;
 
 export class GraceView {
-  /** The crescent setting, open at the top, painted over its darker edge, facing the camera. */
   private readonly settings: Layer;
   private readonly settingEdges: Layer;
-  /** The gem in it: faceted, lit like the models, and bright. */
   private readonly gems: Layer;
-  /** Its own layers, for FxView to begin, end, compile and dispose with its others. */
   readonly layers: readonly Layer[];
 
-  // Scratch, so a frame allocates nothing.
   private readonly matrix = new THREE.Matrix4();
   private readonly q = new THREE.Quaternion();
   private readonly toCamera = new THREE.Vector3();
@@ -42,13 +31,11 @@ export class GraceView {
   private readonly at: MutablePoint = { x: 0, z: 0 };
   private readonly gem: GemState = { grow: 0, glint: 0 };
 
-  /** `billboard` turns a glow to face the camera, as FxView keeps it each frame. */
   constructor(
     private readonly shared: SharedLayers,
     private readonly billboard: THREE.Quaternion,
   ) {
     const { arc } = GRACE_LOOKS.gem;
-    // A ring in the plane facing +z, its gap at the top, so it cradles the gem as a crescent.
     const crescent = (inner: number, outer: number) => new THREE.RingGeometry(inner, outer, 18, 1, Math.PI * 1.5 - arc / 2, arc);
     this.settingEdges = new Layer(crescent(0.5, 1.12), paint({ side: THREE.DoubleSide }), CAPACITY, 7, true);
     this.settings = new Layer(crescent(0.62, 1), paint({ side: THREE.DoubleSide }), CAPACITY, 8, true);
@@ -56,10 +43,8 @@ export class GraceView {
     this.layers = [this.settingEdges, this.settings, this.gems];
   }
 
-  /** Fills the layers from the marks live at `time`. */
   draw(fx: Effects, playback: Playback, units: FxUnits, time: number): void {
     const g = fx.graces;
-    // The camera's frame inside the turned group: towards it, and its right and up.
     this.toCamera.copy(FORWARD).applyQuaternion(this.billboard);
     this.side.set(1, 0, 0).applyQuaternion(this.billboard);
     this.up.copy(UP).applyQuaternion(this.billboard);
@@ -68,7 +53,6 @@ export class GraceView {
     this.drawSaves(g, playback, units, time);
   }
 
-  /** The gem in its crescent at the unit's chest, a little towards the camera, with its faint glinting glow. */
   private drawGems(g: Graces, playback: Playback, units: FxUnits, time: number): void {
     const { colour, edge, shine, size, gem: across, ahead, glow } = GRACE_LOOKS.gem;
     for (let n = 0; n < g.gems.length; n++) {
@@ -81,7 +65,6 @@ export class GraceView {
       this.matrix.compose(this.p, this.billboard, this.s.setScalar(scale));
       this.settingEdges.put(this.matrix, this.colour.setHex(edge), 0.85 * grow);
       this.settings.put(this.matrix, this.colour.setHex(colour), 0.95 * grow);
-      // The gem sits in the crescent's cup, a tall diamond rising above its horns.
       this.a.copy(this.p).addScaledVector(this.up, -0.1 * scale);
       const g2 = across * (0.5 + 0.5 * grow);
       this.matrix.compose(this.a, this.billboard, this.s.set(g2 * 0.75, g2, g2 * 0.6));
@@ -90,7 +73,6 @@ export class GraceView {
     }
   }
 
-  /** A beam of light falling onto the unit as Grace lands, in the ability's colour, with a glow at its head. */
   private drawFalls(g: Graces, playback: Playback, units: FxUnits, time: number): void {
     const { from, tail, width, glow } = GRACE_LOOKS.fall;
     for (let n = 0; n < g.falls.length; n++) {
@@ -107,7 +89,6 @@ export class GraceView {
     }
   }
 
-  /** The save: eight rays of white light bursting from the chest in the camera's plane, a ring of pale sparks, and a flash. */
   private drawSaves(g: Graces, playback: Playback, units: FxUnits, time: number): void {
     const { rays, length, width, colour, sparks, spread, spark, flash } = GRACE_LOOKS.save;
     for (let n = 0; n < g.saves.length; n++) {
@@ -122,7 +103,6 @@ export class GraceView {
         const angle = (i / rays) * Math.PI * 2 + Math.PI / rays;
         const c = Math.cos(angle);
         const s = Math.sin(angle);
-        // Each ray's inner end leaves the chest a little behind its tip.
         this.d.copy(this.side).multiplyScalar(c).addScaledVector(this.up, s);
         this.a.copy(this.p).addScaledVector(this.d, 0.12 + 0.35 * length * out * 0.5);
         this.b.copy(this.p).addScaledVector(this.d, 0.12 + length * out * (i % 2 === 0 ? 1 : 0.7));
@@ -137,7 +117,6 @@ export class GraceView {
     }
   }
 
-  /** Where a unit's chest is at `time`, into `this.p`. */
   private chest(playback: Playback, units: FxUnits, unit: number, time: number): THREE.Vector3 {
     const { x, z } = playback.positionInto(this.at, unit, time);
     return this.p.set(x, units.chest(unit), z);
@@ -155,7 +134,6 @@ export class GraceView {
     this.shared.sparks.put(this.matrix, this.colour.setHex(colour).multiplyScalar(strength));
   }
 
-  /** A unit cylinder stretched from `a` to `b`, `radius` thick, in light. */
   private segment(a: THREE.Vector3, b: THREE.Vector3, radius: number, colour: number, strength: number): void {
     this.d.subVectors(b, a);
     const length = this.d.length();

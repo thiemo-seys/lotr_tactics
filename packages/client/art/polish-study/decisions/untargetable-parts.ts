@@ -1,11 +1,7 @@
-// Pieces of the untargetable decision: a copy of a unit's body in a shader of its own (a ghost),
-// which follows its clips, and the label's untargetable icon.
-
 import * as THREE from 'three';
 import { NOISE_GLSL, canvasTexture } from '../kit.js';
 import type { Actor } from '../stage.js';
 
-/** How a ghost is drawn: a shimmering rim, diagonal hatching, or burning away along a line. */
 export type GhostMode = 'rim' | 'hatch' | 'dissolve';
 
 export interface GhostUniforms {
@@ -14,16 +10,10 @@ export interface GhostUniforms {
   opacity: { value: number };
   colour: { value: THREE.Color };
   edge: { value: THREE.Color };
-  /** For `hatch`, the stripes show above this height; for `dissolve`, the line it burns along. */
   cut: { value: number };
-  /** For `dissolve`: 1 keeps what is above the line, -1 what is below it. */
   keep: { value: number };
 }
 
-/**
- * A material for a ghost of a rigged body, additive so it never hides what is behind it. It works
- * on skinned meshes (it runs the skinning chunks), so a ghost follows the unit's clips.
- */
 export function ghostMaterial(mode: GhostMode, colour: number, edge = 0xffffff): THREE.ShaderMaterial & { uniforms: GhostUniforms } {
   const uniforms: GhostUniforms = {
     time: { value: 0 },
@@ -56,7 +46,7 @@ export function ghostMaterial(mode: GhostMode, colour: number, edge = 0xffffff):
     transparent: true,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
-    vertexShader: /* glsl */ `
+    vertexShader: `
       #include <common>
       #include <skinning_pars_vertex>
       varying vec3 vNormalV;
@@ -75,7 +65,7 @@ export function ghostMaterial(mode: GhostMode, colour: number, edge = 0xffffff):
         vViewDir = normalize(-mv.xyz);
         gl_Position = projectionMatrix * mv;
       }`,
-    fragmentShader: /* glsl */ `
+    fragmentShader: `
       uniform float time; uniform float opacity; uniform vec3 colour; uniform vec3 edge; uniform float cut; uniform float keep;
       varying vec3 vNormalV; varying vec3 vViewDir; varying vec3 vWorld;
       ${NOISE_GLSL}
@@ -88,11 +78,6 @@ export function ghostMaterial(mode: GhostMode, colour: number, edge = 0xffffff):
   }) as THREE.ShaderMaterial & { uniforms: GhostUniforms };
 }
 
-/**
- * A ghost of `actor`'s body in `material`, posed as its body is each frame (call `follow` in
- * `ctx.each`, which runs after the actors are posed). It hangs beside the body rather than in it, so
- * it still shows when the body has faded to nothing.
- */
 export function ghost(actor: Actor, material: THREE.Material): { readonly object: THREE.Object3D; follow(): void } {
   const shell = actor.copy.shell(material);
   shell.object.traverse((o) => (o.renderOrder = 6));
@@ -101,7 +86,6 @@ export function ghost(actor: Actor, material: THREE.Material): { readonly object
   return shell;
 }
 
-/** The label's untargetable icon (icons.ts): an eye struck through, in white with a dark outline. */
 export function untargetableIcon(): THREE.Texture {
   return canvasTexture(128, (g) => {
     g.scale(128 / 24, 128 / 24);
@@ -124,7 +108,6 @@ export function untargetableIcon(): THREE.Texture {
   });
 }
 
-/** A glyph, such as "?", in a colour with a dark outline. */
 export function glyphTexture(text: string, colour: string): THREE.Texture {
   return canvasTexture(128, (g) => {
     g.font = '900 104px "DejaVu Sans", "Liberation Sans", sans-serif';
@@ -139,7 +122,6 @@ export function glyphTexture(text: string, colour: string): THREE.Texture {
   });
 }
 
-/** A hexagon's outline in dashes, for the ground under a unit that can't be targeted. */
 export function dashedHexTexture(): THREE.Texture {
   return canvasTexture(256, (g) => {
     g.translate(128, 128);
@@ -158,7 +140,6 @@ export function dashedHexTexture(): THREE.Texture {
   });
 }
 
-/** A soft dark spot, for a shadow on the ground. */
 export function shadowTexture(): THREE.Texture {
   return canvasTexture(128, (g) => {
     const r = g.createRadialGradient(64, 64, 0, 64, 64, 64);

@@ -1,24 +1,14 @@
-// The menu's news (docs/server-spec.md section 10, Menu): posts written by hand for the people who
-// play, newest first, with a post for each released version, written as it is released, and maybe
-// one for the unreleased version (CHANGELOG.md, Versions). No DOM, so it can be tested.
-
 import { TRAIT_NAMES, UNITS, type UnitId } from '@lotr-tactics/sim';
 
 export interface NewsPost {
-  /** The day it was written, as `2026-12-09`. */
   readonly date: string;
   readonly title: string;
-  /** For a version's post, the version it is about, as `0.2.0`. */
   readonly version?: string;
-  /** A paragraph of text. */
   readonly text: string;
-  /** Short lines listed under the text, each a highlight. */
   readonly points?: readonly string[];
-  /** Units shown under the text, at most 3, each with its portrait, traits and cost: for a version's post, units it adds. */
   readonly units?: readonly UnitId[];
 }
 
-/** The posts, newest first. A new post goes at the top. */
 export const NEWS: readonly NewsPost[] = [
   {
     date: '2026-12-09',
@@ -41,23 +31,19 @@ export const NEWS: readonly NewsPost[] = [
   },
 ];
 
-/** How many posts the menu shows: the newest open, the ones after it closed. */
 export const NEWS_SHOWN = 4;
 
-/** The posts the menu shows, newest first. */
 export function menuNews(posts: readonly NewsPost[] = NEWS): readonly NewsPost[] {
   return posts.slice(0, NEWS_SHOWN);
 }
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-/** A post's date as the menu writes it, such as `9 Dec 2026`, the same in every locale. */
 export function newsDate(date: string): string {
   const [year, month, day] = date.split('-').map(Number) as [number, number, number];
   return `${day} ${MONTHS[month - 1]} ${year}`;
 }
 
-/** Whether version `a` comes after version `b`, both as `0.2.0`. */
 export function versionAfter(a: string, b: string): boolean {
   const left = a.split('.').map(Number);
   const right = b.split('.').map(Number);
@@ -68,7 +54,6 @@ export function versionAfter(a: string, b: string): boolean {
   return false;
 }
 
-/** A post's version tag, `v0.2.0`, with "in development" for one after the version being played: unreleased. */
 export function versionTag(version: string, released: string): string {
   return versionAfter(version, released) ? `v${version} · in development` : `v${version}`;
 }
@@ -77,11 +62,9 @@ export interface NewUnit {
   readonly id: UnitId;
   readonly name: string;
   readonly cost: number;
-  /** Its origin's and its classes' names. */
   readonly traits: readonly string[];
 }
 
-/** What a post shows of each of its units. */
 export function newUnits(ids: readonly UnitId[]): NewUnit[] {
   return ids.map((id) => {
     const unit = UNITS[id];

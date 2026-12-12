@@ -1,7 +1,3 @@
-/* The menu's news (docs/server-spec.md section 10, Menu), under the top bar on the right: the newest
-   post open, the ones before it closed to their titles, and a link to the full changelog; left out
-   where the window is too small for it beside the title and the figures. */
-
 .news {
   position: absolute;
   top: 88px;
@@ -54,7 +50,6 @@
   display: none;
 }
 
-/* A chevron, pointing right while the post is closed and down while it is open. */
 .news-post summary::after {
   grid-row: 1;
   grid-column: 2;

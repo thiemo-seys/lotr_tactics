@@ -44,7 +44,6 @@ describe('Statuses', () => {
     expect(statuses.modifiers().slowPct).toBe(25);
     statuses.expire(150);
     expect(statuses.modifiers().slowPct).toBe(0);
-    // A status added after everything expired still expires on time.
     statuses.addSlow(10, 200);
     expect(statuses.expire(199)).toBe(false);
     expect(statuses.expire(200)).toBe(true);
@@ -86,10 +85,8 @@ describe('Statuses', () => {
     statuses.addShield(50, 60);
     statuses.addShield(30, 60);
     expect(statuses.shield).toBe(180);
-    // The 50 goes first, then 20 of the 30.
     expect(statuses.absorb(70)).toBe(70);
     expect(statuses.shield).toBe(110);
-    // The rest of the 30 expires at tick 60, leaving the 100.
     expect(statuses.expire(60)).toBe(false);
     expect(statuses.shield).toBe(100);
     expect(statuses.absorb(150)).toBe(100);
@@ -100,13 +97,10 @@ describe('Statuses', () => {
   it('renews Wounded to the larger percent and the later expiry, each on its own, from the latest source (sim-spec 12.1)', () => {
     const statuses = new Statuses();
     expect(statuses.woundBy(1, 50, 136)).toEqual({ source: 1, pct: 50, expiresTick: 136 });
-    // A smaller percent with a later expiry: the old percent stays, the expiry moves on.
     expect(statuses.woundBy(2, 30, 200)).toEqual({ source: 2, pct: 50, expiresTick: 200 });
-    // A larger percent with an earlier expiry: the percent rises, the expiry stays.
     expect(statuses.woundBy(3, 70, 150)).toEqual({ source: 3, pct: 70, expiresTick: 200 });
     expect(statuses.wounded()).toEqual({ source: 3, pct: 70, expiresTick: 200 });
     expect(statuses.woundedPct()).toBe(70);
-    // It ends at the renewed expiry, not the earlier ones.
     statuses.expire(150);
     expect(statuses.woundedPct()).toBe(70);
     statuses.expire(200);
@@ -119,7 +113,6 @@ function ticksOf(events: readonly CombatEvent[], type: 'attack' | 'move', unit: 
   return ofType(events, type).flatMap((e) => (e.unit === unit ? [e.tick] : []));
 }
 
-/** Sam (A, id 0) and Dáin (B, id 1), a 4-cost Tank (design.md section 5), side by side, so they only attack. */
 const DUEL = input([placed('sam', 3, 3)], [placed('dain', 3, 3)]);
 
 describe('statuses in a fight', () => {
@@ -137,7 +130,6 @@ describe('statuses in a fight', () => {
       expiresTick: 60,
       trait: null,
     });
-    // A shorter stun changes nothing.
     const eventCount = fight.events.length;
     fight.applyStatus(1, 0, { kind: 'stun', seconds: 1 });
     expect(fight.events).toHaveLength(eventCount);
@@ -160,7 +152,6 @@ describe('statuses in a fight', () => {
   });
 
   it('lets a step under way finish, then holds the unit until the stun ends', () => {
-    // Far apart, so both walk towards each other.
     const fight = new Fight(input([placed('sam', 3, 0)], [placed('dain', 3, 0)]));
     const move = ofType(fight.step(), 'move').find((e) => e.unit === 0)!;
     expect(move).toMatchObject({ tick: 1, arriveTick: 16 });
@@ -183,7 +174,6 @@ describe('statuses in a fight', () => {
     expect(dain.stats.attackSpeed).toBeCloseTo(0.45, 10);
     events.push(...stepTo(fight, 200));
     expect(dain.stats.attackSpeed).toBe(0.6);
-    // 1 + 30 / 0.3 = 101, then 101 + 30 / 0.45 = 167.67, then 168 + 30 / 0.6 = 218.
     expect(ticksOf(events, 'attack', 1)).toEqual([1, 101, 168]);
   });
 
@@ -199,8 +189,6 @@ describe('statuses in a fight', () => {
     const dain = fight.state.units[1]!;
     expect([dain.stats.armor, dain.stats.magicResist]).toEqual([27.5, 38.5]);
 
-    // Sam's 45 Attack Damage (63 on a crit) against Armor 27.5 until tick 120, then 55. He attacks on
-    // 1, 51, 101 and 151, and his blows land 7 ticks later (sim-spec 9).
     const hits = ofType(stepTo(fight, 200), 'damage').filter((e) => e.source === 0);
     expect(hits.map((h) => h.tick)).toEqual([8, 58, 108, 158]);
     for (const hit of hits) {
@@ -226,7 +214,6 @@ describe('statuses in a fight', () => {
     const fight = new Fight(DUEL);
     fight.addShield(0, 0, 100.4, 4);
     expect(fight.events.at(-1)).toEqual({ type: 'shield', tick: 0, source: 0, target: 0, amount: 100, expiresTick: 120, gift: null });
-    // A shield that rounds to 0 isn't added.
     const eventCount = fight.events.length;
     fight.addShield(0, 0, 0.4, 4);
     expect(fight.events).toHaveLength(eventCount);
@@ -234,7 +221,6 @@ describe('statuses in a fight', () => {
     const sam = fight.state.units[0]!;
     let shield = 100;
     let health = sam.health;
-    // Uglúk attacks on 1, 51, 101 and 151; his blows land 7 ticks later (sim-spec 9).
     const hits = ofType(stepTo(fight, 200), 'damage').filter((e) => e.target === 0);
     expect(hits.map((h) => h.tick)).toEqual([8, 58, 108, 158]);
     for (const hit of hits) {
@@ -250,7 +236,6 @@ describe('statuses in a fight', () => {
   it('gives the defender mana from damage its shield absorbed', () => {
     const fight = new Fight(DUEL);
     fight.addShield(0, 0, 1000, 4);
-    // Uglúk's blow from tick 1 lands on 8 (sim-spec 9).
     const hit = ofType(stepTo(fight, 8), 'damage').find((e) => e.target === 0)!;
     expect(hit.tick).toBe(8);
     expect(hit.absorbed).toBe(hit.amount);
@@ -260,7 +245,6 @@ describe('statuses in a fight', () => {
   });
 
   it('makes enemies drop an untargetable unit at once and choose another target', () => {
-    // Sam (id 0) starts next to Uglúk (id 1); Legolas (id 2) stands at the back.
     const fight = new Fight(input([placed('sam', 3, 3)], [placed('dain', 3, 3), placed('legolas', 3, 0)]));
     const sam = fight.state.units[0]!;
     stepTo(fight, 1);
@@ -272,7 +256,6 @@ describe('statuses in a fight', () => {
     const events = stepTo(fight, 2);
     expect(sam.target).toBe(2);
     expect(ticksOf(events, 'move', 0)).toEqual([2]);
-    // It keeps its new target after the status ends, while Uglúk keeps attacking.
     events.push(...stepTo(fight, 60));
     expect(sam.target).toBe(2);
     expect(ofType(events, 'damage').some((e) => e.source === 0 && e.target === 1)).toBe(false);
@@ -280,7 +263,6 @@ describe('statuses in a fight', () => {
   });
 
   it('wastes projectiles at an untargetable unit, and waits while no enemy is targetable', () => {
-    // Legolas (A, id 0) and Haldir (B, id 1) stand 3 hexes apart: projectiles take 8 ticks.
     const fight = new Fight(input([placed('legolas', 3, 1)], [placed('haldir', 3, 3)]));
     stepTo(fight, 1);
     fight.applyStatus(1, 1, { kind: 'untargetable', seconds: 1 });
@@ -290,12 +272,10 @@ describe('statuses in a fight', () => {
     expect(landed(1)).toBe(true);
     expect(fight.state.units[0]!.target).toBeNull();
     expect(ticksOf(events, 'attack', 0)).toEqual([]);
-    // From tick 31 Haldir can be targeted again; Legolas's next attack is ready at 1 + 30 / 0.75 = 41.
     expect(ticksOf(stepTo(fight, 41), 'attack', 0)).toEqual([41]);
   });
 
   it('expires statuses before resolving the queue', () => {
-    // Haldir is untargetable until the start of tick 9, when Legolas's projectile is due, so it lands.
     const fight = new Fight(input([placed('legolas', 3, 1)], [placed('haldir', 3, 3)]));
     stepTo(fight, 1);
     fight.applyStatus(1, 1, { kind: 'untargetable', seconds: 8 / 30 });

@@ -1,7 +1,3 @@
-// Lifesteal: Gollum, wounded by Shagrat, uses My precious on him, three bites 0.1 s apart, each
-// healing him for half the damage it deals. Today nothing ties the damage he deals to the Health he
-// gets back: only his green numbers and a glow.
-
 import * as THREE from 'three';
 import { decision } from '../decision.js';
 import { Burst, Flight, Glow, additive, easeIn, easeOut, envelope, glowMap, glowSprite, groundQuad, hash, kick, ringTexture, smooth, stretch } from '../kit.js';
@@ -11,9 +7,7 @@ import { BAR_WIDTH, barPoint, barSprite, fillHealth, healthEnd, streamMaterial, 
 type K = 'gollum' | 'shagrat';
 
 interface Bite {
-  /** When it lands. */
   readonly t: number;
-  /** Shagrat's health lost, and Gollum's gained (half of it, on his smaller bar). */
   readonly dealt: number;
   readonly healed: number;
 }
@@ -21,32 +15,20 @@ interface Bite {
 interface Beats {
   readonly cast: number;
   readonly bites: readonly Bite[];
-  /**
-   * Lands the heals on Gollum's bar, each `delay` seconds after its bite (as long as what carries it
-   * takes to reach him; 0, as the game does) and filling over `fill`, with their numbers, then
-   * Shagrat's blow after. Each look calls it once.
-   */
   apply(o: { delay: number; fill: number }): void;
-  /** Where a bite's Health leaves Shagrat: his chest, a little towards Gollum. */
   from(t: number, out?: THREE.Vector3): THREE.Vector3;
-  /** Where it goes into Gollum: his chest. */
   to(t: number, out?: THREE.Vector3): THREE.Vector3;
 }
 
-/** My precious's colour (unit-looks.ts), a paler cut, and the green of heals. */
 const GOLD = 0xf0c040;
 const PALE_GOLD = 0xfff0b8;
 const GREEN = 0x8cf07a;
-/** A physical hit's sparks (look.ts). */
 const SPARKS = 0xffd27a;
 
-/** A little further back than the page's framing, and aimed higher, so the numbers over Shagrat show. */
 const VIEW = viewOver([at(3, 3), at(3, 4)], 6.3, 0.6);
 
-/** The heals' numbers spread a little, so three in 0.2 s don't sit on one another. */
 const DRIFT = [-0.3, 0, 0.3];
 
-/** Today's impact at a bite: the physical sparks and a small glow at Shagrat (effects.ts, land). */
 function impact(ctx: Ctx, at: Actor, t: number, seed: number): void {
   ctx.add(new Burst(ctx.root, { count: 8, at: at.chest(t), start: t, colour: SPARKS, size: [0.03, 0.06], speed: [3, 6], life: [0.2, 0.3], up: 0.4, glow: true, shard: true, seed }));
   ctx.add(new Glow(ctx.root, (x) => at.chest(x), (x) => kick(x - t, 0.18, 0.15), 1, 0xfff0d0));
@@ -71,14 +53,12 @@ export default decision<Beats, K>({
     c.gollum.face = c.shagrat;
     c.shagrat.face = c.gollum;
 
-    // Shagrat's first blow.
     c.shagrat.play(0.2, 'attack');
     c.shagrat.play(0.9, 'idle');
     c.gollum.hit(0.42, c.shagrat.position(0.42), 0.8);
     c.gollum.damage(0.42, 0.17);
     ctx.number(c.gollum, 0.42, '150', NUMBER_COLOURS.physical);
 
-    // My precious: the wind-up, then three bites.
     c.gollum.play(cast, 'cast');
     c.gollum.play(release + 0.6, 'idle');
     ctx.add(new Glow(ctx.root, (t) => c.gollum.hand(t), (t) => (t >= cast && t < release + 0.1 ? Math.min(1, (t - cast) / (release - cast)) * (t < release ? 1 : 1 - (t - release) / 0.1) : 0), 1.4, GOLD));
@@ -89,7 +69,6 @@ export default decision<Beats, K>({
       ctx.number(c.shagrat, b.t, '90', NUMBER_COLOURS.physical, { drift: DRIFT[i] });
     });
 
-    // Shagrat strikes back.
     const back = 2.35;
     c.shagrat.play(back, 'attack');
     c.shagrat.play(back + 0.7, 'idle');
@@ -125,7 +104,6 @@ export default decision<Beats, K>({
       b.apply({ delay: 0, fill: 0 });
       b.bites.forEach((bite, i) => {
         impact(ctx, c.shagrat, bite.t, 3 + i);
-        // The heal reaches Gollum, an ally of its caster: a glow in the ability's colour.
         ctx.add(new Glow(ctx.root, (t) => c.gollum.chest(t), (t) => kick(t - bite.t, 0.4, 0.15), 1.6, GOLD));
       });
     },
@@ -163,7 +141,6 @@ export default decision<Beats, K>({
               s.material.opacity = 1 - (k / TRAIL) ** 1.4;
             });
           });
-          // A puff where it goes in.
           const arrive = bite.t + travel;
           ctx.add(new Glow(ctx.root, (t) => c.gollum.chest(t), (t) => 0.8 * kick(t - arrive, 0.3, 0.12), 1.2, GREEN));
           ctx.add(new Burst(ctx.root, { count: 6, at: b.to(arrive), start: arrive, colour: GREEN, size: [0.025, 0.045], speed: [1, 2], life: [0.25, 0.4], up: 1, gravity: -1, glow: true, seed: 20 + i }));
@@ -209,7 +186,6 @@ export default decision<Beats, K>({
             for (const s of beads) s.visible = false;
             return;
           }
-          // It shoots out from Gollum to the Orc, holds, then snaps in two and each half whips back.
           const reach = easeOut((t - hook) / 0.08);
           const broken = t >= snap ? easeIn((t - snap) / 0.18) : 0;
           if (broken === 0) {
@@ -234,7 +210,6 @@ export default decision<Beats, K>({
             e.scale.setScalar(0.32);
             e.material.opacity = 0.9 * (1 - broken);
           }
-          // Beads: a bright one from each bite, small ones in between, all running back to Gollum.
           beads.forEach((s, k) => {
             const bite = b.bites[k % 3]!;
             const start = bite.t + Math.floor(k / 3) * 0.05;
@@ -286,7 +261,6 @@ export default decision<Beats, K>({
             const flying = x >= 0 && x < 1;
             p.edge.visible = p.body.visible = p.glow.visible = flying;
             if (flying) {
-              // From the middle of the chunk the bite took off Shagrat's bar, to the end of Gollum's.
               const end = healthEnd(c.shagrat, bite.t);
               barPoint(ctx, c.shagrat, t, end + bite.dealt * 0.5, from);
               barPoint(ctx, c.gollum, t, healthEnd(c.gollum, bite.t + travel - 0.001), to);
@@ -344,7 +318,6 @@ export default decision<Beats, K>({
               const x = (t - start) / travel;
               s.visible = x >= 0 && x < 1;
               if (!s.visible) return;
-              // Spiralling in towards the axis as it goes, from a ring round the Orc's chest.
               const e = easeIn(x);
               const turn = r(2) * Math.PI * 2 + x * 9;
               const radius = (0.3 + 0.15 * r(3)) * (1 - e);
@@ -355,7 +328,6 @@ export default decision<Beats, K>({
             });
           });
         });
-        // He swallows: a swell and a flush with each.
         const gulps = b.bites.map((bite) => bite.t + travel);
         c.gollum.grow = (t) => 1 + gulps.reduce((s, g) => s + 0.1 * kick(t - g, 0.26, 0.35), 0);
         c.gollum.tint = (t) => ({ colour: GREEN, k: gulps.reduce((s, g) => s + 0.35 * kick(t - g, 0.4, 0.2), 0) });
@@ -409,7 +381,6 @@ export default decision<Beats, K>({
         });
         const first = b.bites[0]!.t + travel;
         const end = b.bites.at(-1)!.t + travel;
-        // The ring at his feet, and the light under it.
         const ring = new THREE.Mesh(
           new THREE.TorusGeometry(0.5, 0.04, 6, 40),
           new THREE.MeshStandardMaterial({ color: 0xffd36a, emissive: GOLD, emissiveIntensity: 0.4, metalness: 0.6, roughness: 0.3, flatShading: true, transparent: true }),
@@ -433,7 +404,6 @@ export default decision<Beats, K>({
             pool.position.set(p.x, 0.03, p.z);
             (pool.material as THREE.MeshBasicMaterial).opacity = k * (0.1 + 0.15 * fed + 0.2 * pulse);
           }
-          // Light: red on the Orc as each bite tears, gold on Gollum as each arrives.
           let orc = 0;
           let gollum = 0;
           for (const bite of b.bites) {

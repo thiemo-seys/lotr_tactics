@@ -1,5 +1,3 @@
-// The One Ring in the fight (docs/sim-spec.md section 12.6).
-
 import { describe, expect, it } from 'vitest';
 import { Fight, type CombatInput, type PlacedUnit, type UnitState } from '../src/combat/combat.js';
 import { finalDamage } from '../src/combat/damage.js';
@@ -37,7 +35,6 @@ describe('the One Ring', () => {
   it('gives its bearer 10% more damage per point of Corruption', () => {
     const fight = new Fight(input([bearing('gimli', 3, 3, 3)], [placed('beregond', 3, 3)]));
     const gimli = unitOf(fight, 'gimli');
-    // Gimli's blow from tick 1 lands on 8 (sim-spec 9).
     const hit = ofType(stepTo(fight, 8), 'damage').find((e) => e.source === gimli.id)!;
     const target = fight.state.units[hit.target]!;
     const raw = (gimli.stats.attackDamage * (hit.crit ? gimli.stats.critDamagePct : 100)) / 100;
@@ -49,10 +46,8 @@ describe('the One Ring', () => {
     const burdened = unitOf(new Fight(input([bearing('gimli', 3, 3, 5)], [placed('beregond', 3, 3)])), 'gimli');
     expect(burdened.stats.maxHealth).toBe(plain.stats.maxHealth - Math.round((plain.stats.maxHealth * 10) / 100));
     expect(burdened.health).toBe(burdened.stats.maxHealth);
-    // Sam next to the bearer: the drawbacks act as if Corruption were 2 lower, so no Burden at 5.
     const helped = new Fight(input([bearing('gimli', 3, 3, 5), placed('sam', 2, 3)], [placed('beregond', 3, 3)]));
     expect(unitOf(helped, 'gimli').stats.maxHealth).toBe(plain.stats.maxHealth);
-    // Sam further away doesn't help.
     const far = new Fight(input([bearing('gimli', 3, 3, 5), placed('sam', 0, 0)], [placed('beregond', 3, 3)]));
     expect(unitOf(far, 'gimli').stats.maxHealth).toBe(burdened.stats.maxHealth);
   });
@@ -65,7 +60,6 @@ describe('the One Ring', () => {
     const shields = ofType(fight.events, 'shield');
     expect(shields.filter((e) => e.target === gimli.id).map((e) => e.source)).toEqual([gimli.id]);
     expect(shields.some((e) => e.source === aragorn.id && e.target === aragorn.id)).toBe(true);
-    // At Corruption 6 the Star of Elendil still reaches him.
     const below = new Fight(input([bearing('gimli', 3, 3, 6), placed('aragorn', 2, 3, 1, ['star-of-elendil'])], [placed('beregond', 3, 3)]));
     expect(ofType(below.events, 'shield').some((e) => e.target === unitOf(below, 'gimli').id && e.amount === 300)).toBe(true);
   });
@@ -78,13 +72,11 @@ describe('the One Ring', () => {
     const attacks = ofType(early, 'attack').filter((e) => e.unit === gimli.id);
     expect(attacks.length).toBeGreaterThan(0);
     expect(attacks.every((e) => e.target === hama.id)).toBe(true);
-    // Its blows land on the ally 7 ticks after each attack (sim-spec 9).
     for (const attack of attacks.filter((e) => e.hitTick <= 90)) {
       const blow = early.find((e) => (e.type === 'damage' || e.type === 'dodge') && e.tick === attack.hitTick && e.source === gimli.id);
       expect(blow, `blow from tick ${attack.tick}`).toMatchObject({ tick: attack.tick + 7 });
     }
     expect(ofType(early, 'cast').some((e) => e.unit === gimli.id)).toBe(false);
-    // Afterwards it fights the enemy again.
     const later = stepTo(fight, 200);
     expect(ofType(later, 'attack').some((e) => e.unit === gimli.id && fight.state.units[e.target]!.team === 'B')).toBe(true);
   });
@@ -100,7 +92,6 @@ describe('the One Ring', () => {
     const gimli = unitOf(fight, 'gimli');
     const eye = unitOf(fight, 'eye-nazgul', 'B');
     expect(eye).toMatchObject({ summon: true, origin: 'nazgul', ring: null });
-    // It belongs to its team, not to any unit on it.
     expect(ofType(fight.events, 'spawn').find((e) => e.unit === eye.id)?.owner).toBeNull();
     expect(distance(eye.hex, gimli.hex)).toBe(1);
     expect(eye.stats.maxHealth).toBe(RING.eye.health + 4 * RING.eye.healthPerCorruption);
@@ -109,12 +100,10 @@ describe('the One Ring', () => {
     const attacks = ofType(early, 'attack').filter((e) => e.unit === eye.id);
     expect(attacks.length).toBeGreaterThan(0);
     expect(attacks.every((e) => e.target === gimli.id)).toBe(true);
-    // Its blows land on the invisible bearer 7 ticks after each attack (sim-spec 9 and 12.6).
     for (const attack of attacks.filter((e) => e.hitTick <= 89)) {
       const blow = early.find((e) => (e.type === 'damage' || e.type === 'dodge') && e.tick === attack.hitTick && e.source === eye.id);
       expect(blow, `blow from tick ${attack.tick}`).toMatchObject({ tick: attack.tick + 7 });
     }
-    // Nobody else attacks the invisible bearer.
     expect(ofType(early, 'attack').filter((e) => e.target === gimli.id && e.unit !== eye.id)).toHaveLength(0);
   });
 

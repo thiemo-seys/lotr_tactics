@@ -55,7 +55,6 @@ describe('the Gift chips', () => {
     expect(lastingTotal(record('treasure-of-erebor', { gold: 2 }))).toEqual({ amount: 2, kind: 'gold' });
     expect(totalText({ amount: 6, kind: 'gold' })).toBe('+6');
     expect(totalText({ amount: 4, kind: 'xp' })).toBe('+4 XP');
-    // Gifts of a fixed amount, of shop odds, and those that act in fights have no total.
     for (const gift of ['bilbos-purse', 'mirror-of-galadriel', 'beorns-honey', 'pocketses'] as const) {
       expect(lastingTotal(record(gift, { gold: 12, items: ['blade'] }))).toBeNull();
     }
@@ -97,13 +96,10 @@ describe('the Gift chips', () => {
     const owner = { board, bench };
     expect(fellowshipAmp(board)).toBe(8);
     expect(fellowshipChange(owner, null)).toEqual({ now: 8, after: null });
-    // An Elf from the bench adds an origin; a third Hobbit doesn't.
     expect(fellowshipChange(owner, { from: { bench: 0 }, to: { row: 2, col: 0 } })).toEqual({ now: 8, after: 12 });
     expect(fellowshipChange(owner, { from: { bench: 1 }, to: { row: 2, col: 0 } })).toEqual({ now: 8, after: null });
-    // Benching the only Dwarf takes one away; swapping him for the Elf keeps the count.
     expect(fellowshipChange(owner, { from: { row: 3, col: 1 }, to: { bench: 2 } })).toEqual({ now: 8, after: 4 });
     expect(fellowshipChange(owner, { from: { row: 3, col: 1 }, to: { bench: 0 } })).toEqual({ now: 8, after: null });
-    // Moving on the board changes nothing.
     expect(fellowshipChange(owner, { from: { row: 3, col: 1 }, to: { row: 0, col: 5 } })).toEqual({ now: 8, after: null });
     const moved = boardAfterMove(owner, { bench: 0 }, { row: 3, col: 0 });
     expect(moved[boardSlot({ row: 3, col: 0 })]).toEqual({ unitId: 'legolas', items: [] });

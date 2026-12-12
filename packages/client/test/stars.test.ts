@@ -39,7 +39,7 @@ describe('star scale', () => {
   });
 
   it('never grows a model past the hex', () => {
-    const reach = 0.91; // a Rider's horse
+    const reach = 0.91;
     expect(starScale(3, reach)).toBeCloseTo(HEX_RADIUS / reach, 10);
     expect(starScale(3, reach) * reach).toBeCloseTo(HEX_RADIUS, 10);
     expect(starScale(2, reach)).toBeLessThan(1.04);

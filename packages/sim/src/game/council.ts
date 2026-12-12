@@ -1,5 +1,3 @@
-// The Council of Elrond: options and pick order (docs/game-spec.md section 9.6).
-
 import { COMPONENTS, type ItemId } from '../data/items.js';
 import { COUNCIL } from '../data/rounds.js';
 import type { UnitId } from '../data/units.js';
@@ -9,18 +7,11 @@ import { councilCosts } from './schedule.js';
 
 export interface CouncilOption {
   unitId: UnitId;
-  /** An item component or a Ring of Power (section 9.12); null for the option that brings the One Ring instead. */
   item: ItemId | null;
-  /** Whether this option brings the One Ring (section 9.11). */
   ring: boolean;
-  /** The seat that picked it, or null while it is still there. */
   pickedBy: number | null;
 }
 
-/**
- * Rolls the options, taking their units out of the pool: for each, a cost drawn evenly from the
- * stage's costs that have copies left, then a unit as in a shop roll, then a component.
- */
 export function rollCouncilOptions(pool: Pool, stage: number, rng: Rng): CouncilOption[] {
   const options: CouncilOption[] = [];
   for (let i = 0; i < COUNCIL.options; i++) {
@@ -34,7 +25,6 @@ export function rollCouncilOptions(pool: Pool, stage: number, rng: Rng): Council
 
 /** The groups that pick in turn: by HP, lowest first, ties in a seeded order, in groups of two. */
 export function pickGroups(players: readonly { readonly seat: number; readonly hp: number }[], rng: Rng): number[][] {
-  // The shuffle settles ties; the sort is stable.
   const order = shuffle(rng, players).sort((a, b) => a.hp - b.hp);
   const groups: number[][] = [];
   for (let i = 0; i < order.length; i += COUNCIL.groupSize) groups.push(order.slice(i, i + COUNCIL.groupSize).map((p) => p.seat));

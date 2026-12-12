@@ -1,11 +1,4 @@
 /* global console, process */
-// Builds the motes study (README.md) into a folder that stands alone, to share: the page, its
-// script, the Mordor arena and the models of the units it shows, and nothing else.
-//
-//   node art/motes-study/build.mjs <out dir> [--json]      (from packages/client)
-//
-// With --json, the arena and the models are written as glTF in JSON, their binary data embedded, in
-// `.json` files, for a host that serves JSON but not .glb; the loader reads either.
 
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -18,7 +11,6 @@ const args = process.argv.slice(2);
 const json = args.includes('--json');
 const out = resolve(args.find((a) => !a.startsWith('--')) ?? join(here, 'dist'));
 const extension = json ? '.json' : '.glb';
-/** The units study.ts places, by id: each one's 1★ and 2★ models. */
 const UNITS = ['gandalf', 'legolas', 'aragorn', 'gimli', 'ugluk', 'gorbag', 'shagrat', 'lurtz'];
 const models = UNITS.flatMap((id) => [id, `${id}-2`]).filter((name) => existsSync(join(client, 'public/models', `${name}.glb`)));
 
@@ -31,13 +23,11 @@ await build({
   logLevel: 'warn',
   plugins: [
     {
-      // Only the models shipped beside the page, so nothing asks for one that isn't there.
       name: 'study-models',
       resolveId: (id) => (id === 'virtual:models' ? '\0virtual:models' : undefined),
       load: (id) => (id === '\0virtual:models' ? `export default ${JSON.stringify(models.sort())};` : undefined),
     },
     {
-      // The models' and the arenas' extension, when they are written as JSON.
       name: 'study-extension',
       enforce: 'pre',
       transform: (code, id) => (json && id.endsWith('/src/assets.ts') ? code.replace(/extension: (['"`])\.glb\1/g, "extension: '.json'") : undefined),
@@ -46,7 +36,6 @@ await build({
   build: { outDir: out, emptyOutDir: true, chunkSizeWarningLimit: 2000, assetsInlineLimit: 0 },
 });
 
-/** A .glb as glTF in JSON, its binary chunk embedded in its buffer's data URI. */
 function toJson(from, to) {
   const glb = readFileSync(from);
   const jsonLength = glb.readUInt32LE(12);

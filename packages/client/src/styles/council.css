@@ -1,11 +1,3 @@
-/*
- * The Council of Elrond on the play page (docs/game-spec.md section 12, Council): the pick order as a
- * row of wax seals, a group to each bracket, and the nine options as cards led by their unit's
- * portrait. A pick is stamped as it comes: a wax seal on its card, and the unit it took on its
- * picker's seal. Imported at the top of style.css, so its rules start at #council to win over the
- * panels' own.
- */
-
 #council {
   top: calc(50% + 18px);
   left: 50%;
@@ -39,7 +31,6 @@
   --cost: var(--cost-5);
 }
 
-/* Whose turn it is, at the end of the title's line. */
 #council .panel-head {
   gap: 12px;
 }
@@ -71,7 +62,6 @@
   text-transform: uppercase;
 }
 
-/* The pick order: each group's seals over a bracket, with a tick under a group that has picked and an arrow under the one picking. */
 #council .council-order {
   display: flex;
   gap: 24px;
@@ -201,7 +191,6 @@
   color: var(--gold-bright);
 }
 
-/* The options: the portrait fills the card, with its name, traits and item over the bottom. */
 #council #options {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -253,7 +242,6 @@
   object-position: 50% 20%;
 }
 
-/* A unit with no portrait yet shows its origin's emblem. */
 #council .council-card > .emblem {
   position: absolute;
   top: 22%;
@@ -317,7 +305,6 @@
   color: var(--text);
 }
 
-/* The rings: the One Ring's card smoulders; a Ring of Power's has a gilded double frame. Each names its ring. */
 #council .council-card.one-ring {
   animation: council-ember 2.4s var(--ease) infinite;
 }
@@ -338,7 +325,6 @@
   color: var(--gold-bright);
 }
 
-/* A taken option: greyed, with its picker's wax seal stamped on it and their name under. */
 #council .council-card.taken {
   animation: none;
 }
@@ -464,7 +450,6 @@
   }
 }
 
-/* With less motion, picks are shown as they end: stamped, without the stamping. */
 @media (prefers-reduced-motion: reduce) {
   #council :is(.council-card, .seal, .council-status, .wax) {
     animation: none !important;

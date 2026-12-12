@@ -1,12 +1,3 @@
-// Plays a game again from an error report, to where it went wrong, and reruns the input that threw
-// (docs/server-spec.md section 13.4).
-//
-//   pnpm replay <report.json> [--view <file>]
-//
-// The file holds a game report, a server log line with one (an `error` line's `report`, or a
-// `client-report` line's `server`), or a whole log, whose last such line is used. `--view` writes
-// what the reporting seat saw at that point, as the page would have it, to a file.
-
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { PROTOCOL_VERSION, findMatchReport, fingerprint, replayRecord, type GameReport, type MatchInput } from '../src/index.js';
@@ -18,12 +9,10 @@ if (args.length !== 1 || (viewAt >= 0 && viewFile === undefined)) {
   console.error('Usage: pnpm replay <report.json> [--view <file>]');
   process.exit(2);
 }
-// pnpm runs the script in packages/server, so a path is taken from where the command was typed.
 const where = (path: string) => resolve(process.env.INIT_CWD ?? process.cwd(), path);
 
 const report = readReport(where(args[0]!));
 const record = report.match!;
-// A file that can't be used exits with 2, like one with no report in it.
 const usable = (() => {
   try {
     replayRecord(record, 0);
@@ -43,7 +32,6 @@ if (report.version !== version || report.protocol !== PROTOCOL_VERSION) {
 const people = record.people.flatMap((person, seat) => (person ? [seat] : []));
 console.log(`Game: seed ${record.seed}, ${record.people.length} seats, people in ${people.length === 0 ? 'none' : people.join(', ')}, ${record.inputs.length} inputs${record.complete ? '' : ' (the record was full, so it stops early)'}`);
 if (report.at !== null) console.log(`Reported at ${report.at.stage}-${report.at.round}, ${report.at.step}`);
-// A game against bots, with the person in seat 0, starts the same in the browser from its seed (server-spec section 9, Chosen seeds).
 if (people.length === 1 && people[0] === 0) console.log(`Its start in the browser, on a server that takes chosen seeds (pnpm dev): play.html#bots&seed=${record.seed}`);
 const failing = report.error?.input ?? null;
 if (report.error !== null) {
@@ -51,10 +39,8 @@ if (report.error !== null) {
   console.log(failing === null ? '  It came from outside the match.' : `  It was thrown handling input ${failing}: ${describe(record.inputs[failing])}`);
 }
 
-// Everything before the failing input, or every input.
 const before = replayRecord(record, failing ?? record.inputs.length);
 const { state } = before.match.game;
-// What the reporting seat saw then, before the failing input is run again.
 const seat = report.seat ?? people[0] ?? 0;
 const seen = viewFile === undefined ? null : before.match.view(seat);
 console.log(`\nPlayed ${before.played} inputs: ${state.stage}-${state.round}, ${before.match.stepKind}`);
@@ -97,7 +83,6 @@ function describe(input: MatchInput | undefined): string {
   return `${kind} at ${(at / 1000).toFixed(1)} s ${JSON.stringify(rest)}`;
 }
 
-/** The report in a file: the whole file as JSON, or the last line of a log that holds one. */
 function readReport(path: string): GameReport {
   let text: string;
   try {
@@ -119,9 +104,7 @@ function readReport(path: string): GameReport {
           found = report;
           count++;
         }
-      } catch {
-        // Not JSON: another kind of line.
-      }
+      } catch {}
     }
     if (count > 1) console.log(`${count} lines hold a game report; playing the last.`);
   }

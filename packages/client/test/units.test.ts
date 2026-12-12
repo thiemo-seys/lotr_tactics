@@ -22,7 +22,6 @@ describe('what a fighter needs of its model', () => {
   it('has an ability for every roster unit, the monsters given one, and no summon', () => {
     expect(UNIT_IDS.every((id) => hasAbility(id))).toBe(true);
     for (const id of Object.keys(MONSTERS) as MonsterId[]) expect(hasAbility(id), id).toBe(MONSTERS[id].ability !== undefined);
-    // docs/animation-plan.md, Workflow 3: the goblins, goblin archers, wargs and both summons never cast.
     for (const id of ['goblin', 'goblin-archer', 'warg', 'orc-grunt', 'eye-nazgul'] as const) expect(hasAbility(id), id).toBe(false);
     for (const id of ['cave-troll', 'watcher', 'mumak', 'balrog'] as const) expect(hasAbility(id), id).toBe(true);
   });

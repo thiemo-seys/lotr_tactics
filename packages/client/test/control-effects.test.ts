@@ -1,9 +1,3 @@
-// Slice A2's control effects in the viewer (docs/viewer-spec.md sections 4 and 5): displacements carrying units
-// along their paths (playback.ts), the clips and facing they play (animation.ts), and the marks they leave
-// (effects.ts): knockback dust, swap ribbons, a thrown unit in place of the boulder, the silence's seal, the taunt's
-// line, the execute's slash and a shrug's flare at the head or the feet. The fights are real ones from presets, and
-// each test first pins the events it relies on, so a change in the sim fails there rather than as a wrong drawing.
-
 import { TICKS_PER_SECOND, createCombat, type Combat, type CombatEvent, type DisplaceEvent } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
 import { fightFacing, fightPose, type ClipLengths, type Pose } from '../src/animation.js';
@@ -17,21 +11,18 @@ const T = TICKS_PER_SECOND;
 
 const LENGTHS: ClipLengths = { idle: 2.4, move: 0.6, attack: 0.9, cast: 0.7, stun: 0.8, death: 0.4, victory: 0.5 };
 
-/** A fight between two boards, with its effects, stepped by hand. */
 function fight(a: BoardChoice, b: BoardChoice, seed: number, wrap: (combat: Combat) => Combat = (c) => c): { p: Playback; fx: Effects } {
   const p = new Playback(wrap(createCombat({ seed, stage: 2, teams: fightBoards(a, b, seed) })));
   p.playing = false;
   return { p, fx: new Effects(p) };
 }
 
-/** Steps a fight to a tick, with display time on it. */
 function stepTo(p: Playback, fx: Effects, tick: number): void {
   while (p.combat.tick < tick && !p.combat.isOver()) p.step();
   p.time = Math.max(p.time, tick);
   fx.update();
 }
 
-/** The fight, with events added after the sim's own on their ticks, which the sim's state doesn't know of. */
 function withEvents(added: readonly CombatEvent[]): (fight: Combat) => Combat {
   return (fight) => {
     const events = [...fight.events];
@@ -72,11 +63,6 @@ function displaces(p: Playback): DisplaceEvent[] {
   return p.combat.events.filter((e): e is DisplaceEvent => e.type === 'displace');
 }
 
-/**
- * The control preset against the rohirrim preset, seed 4: 0 Boromir, 1 Treebeard, 2 Théoden, 3 Sam, 4 Sauron,
- * 5 Grishnákh, 6 the Ringwraith (team A); 7 Sam, 8 Háma, 9 Merry, 10 Théoden, 11 Aragorn, 12 Éomer, 13 Legolas
- * (team B). All seven of slice A2's abilities are cast.
- */
 function controlFight(): { p: Playback; fx: Effects } {
   return fight('control', 'rohirrim', 4);
 }
@@ -85,7 +71,6 @@ describe('displacement playback', () => {
   it('carries a knocked-back unit from where it is drawn part-way through a move, taking over from it', () => {
     const { p, fx } = controlFight();
     stepTo(p, fx, 237);
-    // Grishnákh steps from (-1, 6) to (-1, 5) from 232 to 247; Théoden's charge knocks him back to (-2, 6) on 237.
     expect(p.combat.events).toContainEqual({ type: 'move', tick: 232, unit: 5, from: { q: -1, r: 6 }, to: { q: -1, r: 5 }, arriveTick: 247 });
     expect(displaces(p).at(-1)).toEqual({ type: 'displace', tick: 237, unit: 5, source: 10, kind: 'knockback', path: [{ q: -1, r: 5 }, { q: -2, r: 6 }], departTick: 237, arriveTick: 242 });
     const drawn = between(at(-1, 6), at(-1, 5), 5 / 15);
@@ -98,7 +83,6 @@ describe('displacement playback', () => {
   it('goes through each hex of a knockback’s path at an even pace', () => {
     const { p, fx } = controlFight();
     stepTo(p, fx, 299);
-    // Sauron's Sweep knocks Théoden (10) 2 hexes, from (2, 2) through (1, 2) to (0, 2), from 299 to 309.
     expect(displaces(p).at(-1)).toMatchObject({ unit: 10, source: 4, kind: 'knockback', path: [{ q: 2, r: 2 }, { q: 1, r: 2 }, { q: 0, r: 2 }], arriveTick: 309 });
     expectNear(p.position(10, 299), at(2, 2));
     expectNear(p.position(10, 304), at(1, 2));
@@ -109,8 +93,6 @@ describe('displacement playback', () => {
   it('carries both units of a swap to each other’s hexes, one from part-way through its move', () => {
     const { p, fx } = controlFight();
     stepTo(p, fx, 284);
-    // Sam (3) swaps with Grishnákh (5) on 284, both arriving on 289; Grishnákh is stepping from (-1, 5) to (-1, 4)
-    // from 277 to 292.
     expect(displaces(p).filter((e) => e.tick === 284)).toEqual([
       { type: 'displace', tick: 284, unit: 3, source: 3, kind: 'swap', path: [{ q: -2, r: 6 }, { q: -1, r: 5 }], departTick: 284, arriveTick: 289 },
       { type: 'displace', tick: 284, unit: 5, source: 3, kind: 'swap', path: [{ q: -1, r: 4 }, { q: -2, r: 6 }], departTick: 284, arriveTick: 289 },
@@ -132,8 +114,6 @@ describe('displacement playback', () => {
   });
 
   it('sets a dash off from where its caster was displaced to in its wind-up, on the same ticks', () => {
-    // The control preset against the rohirrim preset, seed 5: Grishnákh (5) casts Sneak on 143, to dash from (0, 6)
-    // to (0, 5) from 154 to 159. Here something knocks him to (-1, 6) on 148, arriving on 153, before he sets off.
     const knock: DisplaceEvent = { type: 'displace', tick: 148, unit: 5, source: 9, kind: 'knockback', path: [{ q: 0, r: 6 }, { q: -1, r: 6 }], departTick: 148, arriveTick: 153 };
     const { p, fx } = fight('control', 'rohirrim', 5, withEvents([knock]));
     stepTo(p, fx, 154);
@@ -160,14 +140,12 @@ describe('displacement clips and facing', () => {
     const { p, fx } = controlFight();
     stepTo(p, fx, 250);
     const pose = (time: number): Pose => fightPose(p, 5, LENGTHS, { time });
-    // Stepping before, then `stun` fading in over the move from 237 until it arrives on 242.
     expect(pose(236).clip).toBe('move');
     expect(pose(238)).toMatchObject({ clip: 'stun', from: { clip: 'move' } });
     expect(pose(241)).toMatchObject({ clip: 'stun', from: null, weight: 1 });
     expect(pose(241).time).toBeCloseTo(4 / T, 9);
     expect(pose(244).clip).not.toBe('stun');
     expect(p.history(5).stuns).toEqual([]);
-    // Facing: the way it was stepping, not the way it is pushed.
     const stepping = facing(at(-1, 6), at(-1, 5))!;
     for (const time of [237.5, 239, 241.5]) {
       p.time = time;
@@ -186,7 +164,6 @@ describe('displacement clips and facing', () => {
   it('plays move at a dash’s pace for both units of a swap, cutting in, and faces the way each goes', () => {
     const { p, fx } = controlFight();
     stepTo(p, fx, 225);
-    // Team B's Sam (7) casts Loyal on 200, releasing on 212, when he and Merry (9) swap, arriving on 222.
     expect(displaces(p).filter((e) => e.tick === 212).map((e) => [e.unit, e.kind, e.arriveTick])).toEqual([
       [7, 'swap', 222],
       [9, 'swap', 222],
@@ -209,7 +186,6 @@ describe('displacement effects', () => {
     const dust = fx.knockDust.find((d) => d.unit === 5)!;
     expect(dust).toMatchObject({ start: 237, arrive: 242 });
     expect(dust.end).toBeCloseTo(242 + EFFECTS.knockback.fade * T, 9);
-    // The charge's blow on him on 237 squashes him but doesn't push him: the knockback already moves him.
     const hit = fx.hits.find((h) => h.target === 5 && h.start === 237)!;
     expect(hit).toMatchObject({ source: 10, push: false });
     p.time = 238;
@@ -233,10 +209,8 @@ describe('displacement effects', () => {
   it('flies a thrown unit in the lob’s arc in place of the boulder, tumbling, and hides the thrower’s boulder', () => {
     const { p, fx } = controlFight();
     stepTo(p, fx, 266);
-    // Before the release the boulder is on its way to fly.
     const boulder = fx.missiles.find((m) => m.from === 1 && m.lob)!;
     expect(boulder).toMatchObject({ start: 267, end: 290, kind: 'stone' });
-    // Háma can be lifted as Treebeard casts on 252, so no boulder is in his hand through the wind-up.
     expect(fx.boulderHidden(1, 251.5)).toBe(false);
     expect(fx.boulderHidden(1, 252)).toBe(true);
     expect(fx.boulderHidden(1, 266.5)).toBe(true);
@@ -252,17 +226,13 @@ describe('displacement effects', () => {
     expect(flying.lift).toBe(0);
     expect(fx.thrownInto(flying, 8, 290)).toBe(false);
     expect(fx.thrownInto(flying, 1, 278.5)).toBe(false);
-    // Treebeard's own boulder is hidden as the unit flies in its place.
     expect(fx.boulderHidden(1, 268)).toBe(true);
     expect(fx.boulderHidden(1, 267 + EFFECTS.throw.hideBoulder * T)).toBe(false);
-    // It lands with the lob's blast.
     stepTo(p, fx, 290);
     expect(fx.bursts.some((b) => b.heart && b.start === 290)).toBe(true);
   });
 
   it('flies the boulder when no unit is thrown, and flares at a Hobbit’s feet as it shrugs off a throw or knockback', () => {
-    // The control preset against a random board, seed 293: on 179 Sam (13) shrugs off Treebeard's throw, and Frodo (7)
-    // Sauron's knockback, which knocks Sam back, his one shrug spent.
     const { p, fx } = fight('control', 'random', 293);
     stepTo(p, fx, 179);
     expect(p.combat.events.filter((e) => e.type === 'shrug')).toEqual([
@@ -272,7 +242,6 @@ describe('displacement effects', () => {
     expect(displaces(p).filter((e) => e.unit === 13 && e.kind === 'throw')).toEqual([]);
     expect(fx.thrown).toEqual([]);
     expect(fx.missiles.filter((m) => m.from === 1 && m.lob)).toEqual([expect.objectContaining({ start: 179, end: 202 })]);
-    // Sam had a shrug left as the cast started, so Treebeard held the boulder through the wind-up.
     expect(fx.boulderHidden(1, 178)).toBe(false);
     expect(fx.boulderHidden(1, 180)).toBe(false);
     expect(fx.shrugFlares).toEqual([
@@ -296,7 +265,6 @@ describe('status marks', () => {
   it('seals a silenced unit’s head while its silence lasts, ending it as it dies', () => {
     const { p, fx } = controlFight();
     stepTo(p, fx, 123);
-    // The Ringwraith's Black Breath silences Legolas (13) from 123 to 213; he dies on 154.
     expect(p.combat.events).toContainEqual(expect.objectContaining({ type: 'status', tick: 123, target: 13, status: 'silence', expiresTick: 213 }));
     expect(fx.seals).toEqual([{ start: 123, end: 213, unit: 13 }]);
     expect(p.combat.state.units[13]!.statuses.has('silence')).toBe(true);
@@ -309,7 +277,6 @@ describe('status marks', () => {
     stepTo(p, fx, 154);
     expect([8, 10, 11].map((u) => fx.taunterOf(u))).toEqual([null, null, null]);
     stepTo(p, fx, 155);
-    // Boromir's Horn of Gondor taunts Háma, Théoden and Aragorn until 215; Sam and Merry shrug it off.
     expect([7, 8, 9, 10, 11].map((u) => fx.taunterOf(u))).toEqual([null, 0, null, 0, 0]);
     stepTo(p, fx, 214);
     expect(fx.taunterOf(10)).toBe(0);
@@ -318,7 +285,6 @@ describe('status marks', () => {
   });
 
   it('ends a taunt’s line early as its taunter dies', () => {
-    // The control preset against a random board, seed 1: Boromir's taunt ends with him on 358.
     const { p, fx } = fight('control', 'random', 1);
     stepTo(p, fx, 357);
     const taunted = p.combat.state.units.filter((u) => fx.taunterOf(u.id) === 0).map((u) => u.id);
@@ -329,7 +295,6 @@ describe('status marks', () => {
   });
 
   it('moves a taunt’s line to a newer taunter, and pulses it only without reduced motion', () => {
-    // combat.state as a newer taunt leaves it: unit 2 taunted by 1, then by 0.
     const units = [0, 1, 2].map((id) => ({ id, alive: true, taunter: null as number | null }));
     const p = { combat: { events: [], tick: 0, state: { units } }, time: 0, history: () => ({ steps: [], death: null }) } as unknown as Playback;
     const fx = new Effects(p);
@@ -348,24 +313,20 @@ describe('status marks', () => {
 
 describe('execute', () => {
   it('slashes an executed unit in the executor’s ability colour, with dark-red sparks, a hit-stop and its bar’s chunk', () => {
-    // The control preset against the rohirrim preset, seed 5: Grishnákh (5) executes Merry (9) on 159.
     const { p, fx } = fight('control', 'rohirrim', 5);
     stepTo(p, fx, 159);
     expect(p.combat.events.filter((e) => e.type === 'death' && e.tick === 159)).toEqual([{ type: 'death', tick: 159, unit: 9, executedBy: 5 }]);
     expect(fx.slashes).toEqual([expect.objectContaining({ start: 159, unit: 9, executor: 5, colour: ABILITY_LOOKS.grishnakh!.colour })]);
     expect(fx.bursts).toContainEqual(expect.objectContaining({ start: 159, unit: 9, colour: EFFECTS.execute.sparks, count: EFFECTS.execute.count }));
     expect(fx.hitStops).toContainEqual(expect.objectContaining({ start: 159, units: [5, 9] }));
-    // No shake: it isn't a big moment.
     expect(fx.shakes.filter((s) => s.start === 159)).toEqual([]);
     expect(fx.poseTime(5, 160)).toBe(159);
-    // The chunk of the bar for what it had left holds, then drains, as a hit's does.
     const hold = EFFECTS.drain.hold * T;
     expect(fx.executeDrain(9, 159)).toBe(1);
     expect(fx.executeDrain(9, 159 + hold - 0.5)).toBe(1);
     expect(fx.executeDrain(9, 159 + hold + (EFFECTS.drain.seconds * T) / 2)).toBeCloseTo(0.5, 9);
     expect(fx.executeDrain(9, 159 + hold + EFFECTS.drain.seconds * T)).toBe(-1);
     expect(fx.executeDrain(5, 159)).toBe(-1);
-    // Reduced motion keeps the slash and the sparks, and leaves out the hit-stop.
     fx.still = true;
     expect(fx.poseTime(5, 160)).toBe(160);
     expect(fx.slashes.length).toBe(1);

@@ -1,14 +1,4 @@
 /* global console, process, window */
-// Records the ability-effects study (README.md): every scene in both styles, frame by frame at 30
-// frames a second whatever speed the machine draws at, then the two styles side by side.
-//
-//   node packages/client/art/effects-study/record.mjs <out dir> [scene ...] [--width=1280] [--height=720]
-//   node packages/client/art/effects-study/record.mjs <out dir> [scene ...] --stills=0.5,1.2
-//
-// --stills writes <scene>-<style>-<seconds>.jpg at those times instead, to check a scene quickly.
-// Starts Vite on the client, opens the study in headless Chromium and writes, for each scene,
-// <scene>-grounded.mp4, <scene>-punchy.mp4 and <scene>.mp4 (both side by side) with ffmpeg.
-// Playwright isn't one of the repo's dependencies: this uses the copy installed on the machine.
 
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -51,7 +41,6 @@ try {
         continue;
       }
       const frames = fs.mkdtempSync(path.join(outDir, `.frames-${scene}-${style}-`));
-      // A breath before and after, so each loop starts and ends at rest.
       const total = Math.ceil((duration + 0.5) * FPS);
       const started = Date.now();
       for (let i = 0; i < total; i++) {
@@ -65,7 +54,6 @@ try {
       console.log(`${scene} ${style}: ${total} frames in ${((Date.now() - started) / 1000).toFixed(0)} s`);
     }
     if (stills !== null) continue;
-    // Side by side; the shorter one holds its last frame.
     execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', videos[0], '-i', videos[1], '-filter_complex', '[0:v]tpad=stop_mode=clone:stop_duration=1[a];[1:v]tpad=stop_mode=clone:stop_duration=1[b];[a][b]hstack=inputs=2:shortest=1[v]', '-map', '[v]', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '22', '-movflags', '+faststart', path.join(outDir, `${scene}.mp4`)]);
   }
 } finally {

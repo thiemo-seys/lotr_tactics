@@ -1,6 +1,3 @@
-// The One Ring's state and the Rings of Power supply on their own (docs/game-spec.md sections
-// 9.11 and 9.12). Whole games with them are in ring-game.test.ts and rings-game.test.ts.
-
 import { describe, expect, it } from 'vitest';
 import type { PlacedUnit } from '../src/combat/combat.js';
 import { RING_OF_POWER_IDS } from '../src/combat/items.js';
@@ -12,7 +9,6 @@ import { Ring } from '../src/game/ring.js';
 import { RingSupply } from '../src/game/ring-supply.js';
 import { createRng } from '../src/rng.js';
 
-/** A Ring held by seat 0, borne by unit 1. */
 function held(): Ring {
   const ring = new Ring();
   ring.offer(RING.firstStage);
@@ -22,10 +18,6 @@ function held(): Ring {
 
 const view = (ring: Ring) => ({ state: ring.state, holder: ring.holder, bearer: ring.bearer, corruption: ring.corruption });
 
-/**
- * A fight between seats `home` (team A) and `away`, with the Ring's bearer on `bearer`'s side as
- * the given unit, and Gollum surviving on `gollum`'s side.
- */
 function fight(
   kind: FightReport['kind'],
   home: number,
@@ -105,7 +97,6 @@ describe('the One Ring', () => {
         fight('pve', 0, null, { bearer: frodo }),
         fight('ghost', 0, 3, { bearer: frodo }),
         fight('pvp', 0, 1, { bearer: { side: 'A', unitId: 'gimli' } }),
-        // A ghost of the holder's board, fought by someone else.
         fight('ghost', 4, 0, { bearer: { side: 'B', unitId: 'frodo' } }),
       ],
       () => null,
@@ -144,7 +135,6 @@ describe('the Rings of Power supply', () => {
       drawn.set(id, (drawn.get(id) ?? 0) + 1);
     }
     expect(Object.fromEntries(drawn)).toEqual(Object.fromEntries(RING_OF_POWER_IDS.map((id) => [id, ITEMS[id].ringOfPower!.copies])));
-    // Empty: no ring, and no number used.
     const next = rng();
     const again = createRng(5);
     for (let i = 0; i < start; i++) again();

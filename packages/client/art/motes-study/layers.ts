@@ -1,26 +1,18 @@
-// The five ambient layers the motes study (README.md) offers for Mordor, each drawn on the GPU from
-// the time alone, so a frame costs the CPU nothing per particle: embers, falling ash, breathing lava,
-// smoke and ash gusts. Not part of the game: the one picked moves into src/ with its numbers in look.ts.
-
 import * as THREE from 'three';
 
-/** Uniforms every layer reads, shared by reference, so setting one sets it for all. */
 export const shared = {
   uTime: { value: 0 },
   uCam: { value: new THREE.Vector3() },
-  /** Device pixels per world unit at a depth of 1: a point's size in pixels is size × uScale / depth. */
   uScale: { value: 1 },
   uFogNear: { value: 43 },
   uFogFar: { value: 150 },
-  /** The board and bench on the ground, as min x, min z, max x, max z. */
   uBoard: { value: new THREE.Vector4() },
-  /** Where the wind blows, per second along the ground: from Mount Doom, off to the far left. */
   uWind: {
     value: new THREE.Vector2(0.8, 0.6).normalize().multiplyScalar(0.45),
   },
 };
 
-const COMMON = /* glsl */ `
+const COMMON = `
   uniform float uTime;
   uniform vec3 uCam;
   uniform float uScale;
@@ -47,7 +39,6 @@ const COMMON = /* glsl */ `
   }
 `;
 
-/** A seeded generator, so each layer is the same every load. */
 export function random(seed: number): () => number {
   let a = seed >>> 0;
   return () => {
@@ -65,7 +56,6 @@ function seeds(count: number, rng: () => number): Float32Array {
   return out;
 }
 
-/** A layer of points, drawn up to `count` of `max`. */
 abstract class PointLayer {
   readonly object: THREE.Points;
   protected readonly geometry = new THREE.BufferGeometry();
@@ -84,10 +74,6 @@ abstract class PointLayer {
   }
 }
 
-// ---------------------------------------------------------------------------------------------
-// 1. Embers rising from the rivers of fire, and a few sparks from the cracks.
-
-/** A point the embers rise from, with 0 for a river of fire and 1 for a crack. */
 export interface Spawn {
   readonly p: THREE.Vector3;
   readonly kind: 0 | 1;
@@ -106,7 +92,7 @@ export class Embers extends PointLayer {
       transparent: true,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
-      vertexShader: /* glsl */ `
+      vertexShader: `
         ${COMMON}
         attribute vec4 aSeed;
         attribute float aKind;
@@ -141,7 +127,7 @@ export class Embers extends PointLayer {
           gl_PointSize = max(s, 1.5);
         }
       `,
-      fragmentShader: /* glsl */ `
+      fragmentShader: `
         uniform float uBright;
         varying float vHeat;
         varying float vAlpha;
@@ -171,9 +157,6 @@ export class Embers extends PointLayer {
   }
 }
 
-// ---------------------------------------------------------------------------------------------
-// 2. Ash falling through the whole scene, turning as it falls.
-
 const ASH_BOX = {
   min: new THREE.Vector3(-24, -1, -28),
   size: new THREE.Vector3(48, 17, 50),
@@ -185,7 +168,6 @@ export class Ash extends PointLayer {
     uFall: { value: 0.55 },
     uSize: { value: 0.11 },
     uOpacity: { value: 0.95 },
-    /** How much of the ash over the board is taken away: 1 for none over it. */
     uClear: { value: 0.85 },
     uBoxMin: { value: ASH_BOX.min },
     uBoxSize: { value: ASH_BOX.size },
@@ -194,7 +176,7 @@ export class Ash extends PointLayer {
     const material = new THREE.ShaderMaterial({
       transparent: true,
       depthWrite: false,
-      vertexShader: /* glsl */ `
+      vertexShader: `
         ${COMMON}
         attribute vec4 aSeed;
         uniform float uFall;
@@ -228,7 +210,7 @@ export class Ash extends PointLayer {
           vWarm = step(0.88, aSeed.z);
         }
       `,
-      fragmentShader: /* glsl */ `
+      fragmentShader: `
         uniform float uOpacity;
         varying float vAlpha;
         varying float vSpin;
@@ -262,11 +244,6 @@ export class Ash extends PointLayer {
   }
 }
 
-// ---------------------------------------------------------------------------------------------
-// 3. Breathing lava: the glow of the fire and the cracks flowing and swelling, heat shimmer over
-// the rivers, and firelight flickering on their banks.
-
-/** How strongly each glowing material of the arena breathes. */
 const BREATHING: Record<string, number> = {
   lava: 1,
   lavahot: 1.1,
@@ -278,7 +255,6 @@ const BREATHING: Record<string, number> = {
 
 export class Breath {
   readonly uPulse = { value: 0.6 };
-  /** Makes the arena's glowing materials breathe by uPulse. */
   constructor(arena: THREE.Object3D) {
     const done = new Set<THREE.Material>();
     arena.traverse((object) => {
@@ -295,7 +271,7 @@ export class Breath {
           '#include <project_vertex>',
           '#include <project_vertex>\n  vBreathP = (modelMatrix * vec4(transformed, 1.0)).xyz;',
         );
-        shader.fragmentShader = /* glsl */ `
+        shader.fragmentShader = `
           varying vec3 vBreathP;
           uniform float uTime;
           uniform float uPulse;
@@ -314,7 +290,6 @@ export class Breath {
   }
 }
 
-/** Lights low over the rivers of fire, flickering, too short to reach the board. */
 export class Firelight {
   readonly lights: THREE.PointLight[] = [];
   strength = 1;
@@ -326,7 +301,6 @@ export class Firelight {
       this.lights.push(light);
     }
   }
-  /** Lit and flickering at `time`, or out. Always in the scene, so turning it on compiles no shader. */
   update(time: number, on: boolean): void {
     this.lights.forEach((light, i) => {
       const f = 0.72 + 0.14 * Math.sin(time * 7.3 + i * 1.7) + 0.09 * Math.sin(time * 13.1 + i * 2.9) + 0.05 * Math.sin(time * 23.7 + i * 0.6);
@@ -335,12 +309,7 @@ export class Firelight {
   }
 }
 
-/**
- * Heat shimmer: the frame, once graded, drawn again with its pixels pushed about where a mask says,
- * the mask being the lava itself and sheets standing over it, hidden behind anything nearer.
- */
 export class Shimmer {
-  /** Where the graded frame is drawn instead of the canvas while the shimmer is on. */
   readonly frame = new THREE.WebGLRenderTarget(1, 1);
   private readonly mask = new THREE.WebGLRenderTarget(1, 1, {
     depthBuffer: false,
@@ -360,7 +329,7 @@ export class Shimmer {
       tDepth: { value: null },
       uRes: { value: new THREE.Vector2(1, 1) },
     };
-    const hidden = /* glsl */ `
+    const hidden = `
       uniform sampler2D tDepth;
       uniform vec2 uRes;
       bool behind() { return gl_FragCoord.z > texture2D(tDepth, gl_FragCoord.xy / uRes).x + 0.0001; }
@@ -371,7 +340,6 @@ export class Shimmer {
       depthWrite: false,
       blending: THREE.AdditiveBlending,
     } as const;
-    // The lava's own surfaces, where they show.
     const surface = new THREE.ShaderMaterial({
       ...blend,
       uniforms: this.maskUniforms,
@@ -386,7 +354,6 @@ export class Shimmer {
       copy.frustumCulled = false;
       this.scene.add(copy);
     }
-    // Sheets standing over the rivers, turned to the camera about the upright.
     const corners = [-1, -1, 1, -1, 1, 1, -1, 1];
     const centre: number[] = [];
     const corner: number[] = [];
@@ -407,7 +374,7 @@ export class Shimmer {
       new THREE.ShaderMaterial({
         ...blend,
         uniforms: this.maskUniforms,
-        vertexShader: /* glsl */ `
+        vertexShader: `
           attribute vec2 aCorner;
           varying vec2 vUv;
           void main() {
@@ -418,7 +385,7 @@ export class Shimmer {
             gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
           }
         `,
-        fragmentShader: /* glsl */ `
+        fragmentShader: `
           ${hidden}
           varying vec2 vUv;
           void main() {
@@ -445,7 +412,7 @@ export class Shimmer {
           uAmount: this.uAmount,
         },
         vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
-        fragmentShader: /* glsl */ `
+        fragmentShader: `
           uniform sampler2D tFrame;
           uniform sampler2D tMask;
           uniform float uTime;
@@ -474,7 +441,6 @@ export class Shimmer {
     this.css.set(width, height);
   }
 
-  /** Draws the mask with the scene's depth, then the frame, shimmering, to the canvas. */
   finish(renderer: THREE.WebGLRenderer, camera: THREE.Camera, depth: THREE.Texture, toCanvas: () => void): void {
     this.maskUniforms.tDepth.value = depth;
     renderer.setRenderTarget(this.mask);
@@ -486,11 +452,7 @@ export class Shimmer {
   }
 }
 
-// ---------------------------------------------------------------------------------------------
-// 4. Smoke: banks drifting with the wind beyond the court, and steam rising off the fire.
-
-/** 1 over the rivers of fire, as mordor.py's channel() has them, in the scene's axes (its y is -z). */
-const RIVER_HEAT = /* glsl */ `
+const RIVER_HEAT = `
   float riverHeat(vec2 xz) {
     float yB = -xz.y;
     float far = 1.0 - smoothstep(0.0, 1.0, abs(yB - (17.5 + 2.5 * sin(xz.x * 0.12))) / 7.0);
@@ -517,7 +479,6 @@ export class Smoke {
     uBoxSize: { value: SMOKE_BOX.size },
   };
 
-  /** `banks` drift at heights from `ground`; `plumes` rise from spots on the fire. */
   constructor(banks: readonly THREE.Vector3[], plumes: readonly THREE.Vector3[]) {
     this.max = banks.length + plumes.length;
     const quad = new THREE.PlaneGeometry(1, 1);
@@ -525,7 +486,6 @@ export class Smoke {
     this.geometry.index = quad.index;
     this.geometry.setAttribute('position', quad.getAttribute('position'));
     this.geometry.setAttribute('uv', quad.getAttribute('uv'));
-    // Banks and plumes in turn, so any number drawn has some of each.
     const all: { p: THREE.Vector3; plume: number }[] = [];
     for (let i = 0; i < Math.max(banks.length, plumes.length); i++) {
       if (i < banks.length) all.push({ p: banks[i]!, plume: 0 });
@@ -542,7 +502,7 @@ export class Smoke {
       transparent: true,
       depthWrite: false,
       uniforms: this.uniforms,
-      vertexShader: /* glsl */ `
+      vertexShader: `
         ${COMMON}
         ${RIVER_HEAT}
         attribute vec4 aCentre;
@@ -588,7 +548,7 @@ export class Smoke {
           vSeed = aSeed.z;
         }
       `,
-      fragmentShader: /* glsl */ `
+      fragmentShader: `
         uniform float uTime;
         uniform float uOpacity;
         varying vec2 vUv;
@@ -623,24 +583,18 @@ export class Smoke {
   }
 }
 
-/** Spots for the smoke banks: anywhere in its box, a little above the ground. */
 export function bankSpots(count: number): THREE.Vector3[] {
   const rng = random(41);
   return Array.from({ length: count }, () => new THREE.Vector3(SMOKE_BOX.min.x + rng() * SMOKE_BOX.size.x, 0, SMOKE_BOX.min.z + rng() * SMOKE_BOX.size.z));
 }
-
-// ---------------------------------------------------------------------------------------------
-// 5. Ash gusts: pale dust skating along the ground in fronts that sweep across with the wind.
 
 const GUST_BOX = {
   min: new THREE.Vector3(-24, 0, -26),
   size: new THREE.Vector3(48, 0, 46),
 };
 
-/** The height of the ground, on a grid, as a texture the gusts sample. */
 export interface Ground {
   readonly texture: THREE.Texture;
-  /** min x, min z, size x, size z */
   readonly box: THREE.Vector4;
 }
 
@@ -661,7 +615,7 @@ export class Gusts extends PointLayer {
       transparent: true,
       depthWrite: false,
       uniforms,
-      vertexShader: /* glsl */ `
+      vertexShader: `
         ${COMMON}
         attribute vec4 aSeed;
         uniform sampler2D tHeight;
@@ -694,7 +648,7 @@ export class Gusts extends PointLayer {
           gl_PointSize = max(s, 1.5);
         }
       `,
-      fragmentShader: /* glsl */ `
+      fragmentShader: `
         uniform float uOpacity;
         varying float vAlpha;
         void main() {
@@ -718,23 +672,15 @@ export class Gusts extends PointLayer {
   }
 }
 
-// ---------------------------------------------------------------------------------------------
-// What the layers need from the arena: where its fire and cracks are, and how high its ground is.
-
-/** The arena's materials that make up its ground, for its height. */
 const GROUND = /^(mortar|slab|kerb|ash|cinder|scorch|ember|lava|crust|char)/;
 
 export interface ArenaParts {
-  /** Points on the rivers of fire, by area, shuffled. */
   readonly lava: THREE.Vector3[];
-  /** Points on the glowing cracks, shuffled. */
   readonly cracks: THREE.Vector3[];
-  /** The meshes of the fire's surface, for the shimmer's mask. */
   readonly lavaMeshes: THREE.Mesh[];
   readonly ground: Ground;
 }
 
-/** Reads what the layers need from the arena's meshes, by their materials' names. */
 export function readArena(arena: THREE.Object3D, keepOut: (x: number, z: number) => boolean): ArenaParts {
   const rng = random(7);
   const lavaMeshes: THREE.Mesh[] = [];
@@ -768,7 +714,6 @@ export function readArena(arena: THREE.Object3D, keepOut: (x: number, z: number)
       a.fromBufferAttribute(pos, ia).applyMatrix4(object.matrixWorld);
       b.fromBufferAttribute(pos, ib).applyMatrix4(object.matrixWorld);
       c.fromBufferAttribute(pos, ic).applyMatrix4(object.matrixWorld);
-      // The fire round Mount Doom's crater is far off and high: no camera sees it.
       if (isLava && a.y < 5 && Math.abs(a.x) < 34 && a.z > -34 && a.z < 26) lavaTris.push(new THREE.Triangle(a.clone(), b.clone(), c.clone()));
       if (isCrack) crackTris.push(new THREE.Triangle(a.clone(), b.clone(), c.clone()));
       if (isGround) {
@@ -781,7 +726,6 @@ export function readArena(arena: THREE.Object3D, keepOut: (x: number, z: number)
       }
     }
   });
-  // Fill the cells no face landed in from their neighbours.
   for (let pass = 0; pass < 8; pass++) {
     for (let row = 0; row < rows; row++) {
       for (let col = 0; col < cols; col++) {
@@ -837,7 +781,6 @@ export function readArena(arena: THREE.Object3D, keepOut: (x: number, z: number)
   };
 }
 
-/** Points at least `apart` from each other, from `points` in order, at most `count`. */
 export function spread(points: readonly THREE.Vector3[], apart: number, count: number): THREE.Vector3[] {
   const out: THREE.Vector3[] = [];
   for (const p of points) {

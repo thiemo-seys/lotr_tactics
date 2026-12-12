@@ -1,5 +1,3 @@
-// What each Gift has given, in `PlayerView.giftRecords` (docs/game-spec.md section 9.10, Records).
-
 import { describe, expect, it } from 'vitest';
 import { COMBINED_ITEM_IDS } from '../src/combat/items.js';
 import { INCOME, PLAYER, SHOP, XP } from '../src/data/economy.js';
@@ -22,13 +20,11 @@ function setup(gold = 0) {
   return { pool, player };
 }
 
-/** Picks a Gift by offering exactly it. */
 function take(player: Player, gift: GiftId): void {
   player.giftOffer = [gift];
   expect(player.pickGift(0)).toEqual({ ok: true });
 }
 
-/** Gives a player Gifts as if picked, without their rewards. */
 function hold(player: Player, ...gifts: GiftId[]): void {
   player.gifts.push(...gifts);
 }
@@ -37,7 +33,6 @@ const empty = (gift: GiftId): GiftRecord => ({ gift, gold: 0, xp: 0, rerolls: 0,
 
 const recordOf = (player: Player, gift: GiftId) => player.giftRecords.find((r) => r.gift === gift)!;
 
-/** Empties the pool of every unit of a cost but one. */
 function leaveOnly(pool: Pool, unitId: UnitId): void {
   const cost = UNITS[unitId].cost;
   for (const id of Object.keys(UNITS) as UnitId[]) if (UNITS[id].cost === cost && id !== unitId) pool.take(id, pool.count(id));
@@ -51,7 +46,6 @@ describe('gift records', () => {
     take(player, 'beorns-honey');
     take(player, 'guard-of-the-citadel');
     expect(player.giftRecords).toEqual([empty('mirror-of-galadriel'), empty('beorns-honey'), empty('guard-of-the-citadel')]);
-    // A Gift held without being picked has its record too.
     hold(player, 'second-breakfast');
     expect(player.giftRecords.map((r) => r.gift)).toEqual(player.gifts);
   });
@@ -61,7 +55,6 @@ describe('gift records', () => {
     take(player, 'bilbos-purse');
     take(player, 'pocketses');
     take(player, 'celebrimbors-forge');
-    // The same draws from the Gift generator, in the same order: components, then combined items.
     const rng = createRng(GIFT_SEED);
     const components = [0, 1].map(() => COMPONENTS[randomInt(rng, COMPONENTS.length)]!);
     const combined = [0, 1].map(() => COMBINED_ITEM_IDS[randomInt(rng, COMBINED_ITEM_IDS.length)]!);
@@ -79,7 +72,6 @@ describe('gift records', () => {
     expect(recordOf(player, 'muster-of-rohan').units).toEqual(player.bench.filter((u) => u !== null).map((u) => u.unitId));
     expect(recordOf(player, 'muster-of-rohan').units).toHaveLength(2);
 
-    // No 5-costs left: Return of the King gives a 4-cost, and its record says which.
     const fallback = setup();
     for (const id of Object.keys(UNITS) as UnitId[]) if (UNITS[id].cost === 5) fallback.pool.take(id, fallback.pool.count(id));
     take(fallback.player, 'return-of-the-king');
@@ -87,7 +79,6 @@ describe('gift records', () => {
     expect(UNITS[gained!].cost).toBe(4);
     expect(fallback.player.bench[0]!.unitId).toBe(gained);
 
-    // Only one 5-cost left, and two copies of it on the bench: it merges, and is recorded.
     const merging = setup();
     leaveOnly(merging.pool, 'sauron');
     merging.pool.take('sauron', 2);
@@ -97,7 +88,6 @@ describe('gift records', () => {
     expect(merging.player.bench[0]).toMatchObject({ unitId: 'sauron', star: 2 });
     expect(recordOf(merging.player, 'return-of-the-king').units).toEqual(['sauron']);
 
-    // A full bench: the unit waits for room, and is recorded.
     const full = setup();
     for (let slot = 0; slot < PLAYER.benchSize; slot++) {
       full.pool.take('gimli');
@@ -115,7 +105,6 @@ describe('gift records', () => {
     player.startRound();
     expect(player.reroll().ok).toBe(true);
     expect(recordOf(player, 'second-breakfast')).toEqual({ ...empty('second-breakfast'), rerolls: 1, gold: SHOP.rerollCost });
-    // A reroll paid for in gold isn't the Gift's.
     expect(player.reroll().ok).toBe(true);
     expect(player.gold).toBe(10 - SHOP.rerollCost);
     expect(recordOf(player, 'second-breakfast').rerolls).toBe(1);
@@ -154,7 +143,6 @@ describe('gift records', () => {
     expect(gain(10 * INCOME.maxInterest)).toBe(0);
     expect(gain(10 * (INCOME.maxInterest + 2))).toBe(2);
     expect(gain(10 * (INCOME.maxInterest + extra + 5))).toBe(extra);
-    // It adds up over rounds.
     const { player } = setup(200);
     take(player, 'treasure-of-erebor');
     player.collectIncome(0);

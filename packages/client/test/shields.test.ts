@@ -1,6 +1,3 @@
-// Shields in a fight: the aegis round a shielded unit, its wear, blows, breaking and the column of
-// light (docs/viewer-spec.md section 5, Shields).
-
 import { TICKS_PER_SECOND, type DamageEvent, type ShieldEvent } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
 import { SHIELD_LOOKS } from '../src/shield-looks.js';
@@ -70,7 +67,6 @@ describe('the aegis', () => {
     s.shield(shield(0, 1, 100, 200), false);
     s.shield(shield(0, 1, 100, 100), false);
     s.damage(damage(10, 1, 50, 50));
-    // The shield expiring at 100 took the blow; once it goes, the other is whole, and the shell takes no more wear from it.
     s.damage(damage(110, 1, 50, 50));
     const aegis = s.aegises[0]!;
     expect(s.leftAt(aegis, 10)).toBeCloseTo(0.75);

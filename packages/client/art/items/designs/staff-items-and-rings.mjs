@@ -1,20 +1,14 @@
-// Batch 5: Ent-draught, Athelas, Wizard's Staff and the Rings of Power, three designs each.
 import { INK, blur, gold, silver, wood, gem, mix, rays, sparkle } from '../kit.mjs';
 
-// ---------------------------------------------------------------- local helpers
-
-/** A flame with its base centred at (x, y), h tall, w half-wide, its tip leaning by `lean`. */
 const flame = (x, y, h, w, lean = 0) =>
   `M${x - w} ${y}C${x - w} ${y - h * .45} ${x + lean - w * .25} ${y - h * .62} ${x + lean} ${y - h}C${x + lean + w * .2} ${y - h * .58} ${x + w} ${y - h * .45} ${x + w} ${y}Q${x} ${y + w * .7} ${x - w} ${y}z`;
 
-/** A leaf from (0, 0) to (0, -len), w half-wide, placed by `t`. */
 const leaf = (t, len, w, fill, vein = '#14532d') =>
   `<g transform="${t}"><path d="M0 0C${w} ${-len * .28} ${w * .85} ${-len * .72} 0 ${-len}C${-w * .85} ${-len * .72} ${-w} ${-len * .28} 0 0z" fill="${fill}" stroke="${INK}" stroke-width=".8" stroke-linejoin="round"/>
    <path d="M0 -1V${-len * .92}" stroke="${vein}" stroke-width=".7" opacity=".8"/>
    <path d="M0 ${-len * .3}l${w * .55} ${-len * .1}M0 ${-len * .5}l${w * .5} ${-len * .1}M0 ${-len * .7}l${w * .4} ${-len * .08}M0 ${-len * .3}l${-w * .55} ${-len * .1}M0 ${-len * .5}l${-w * .5} ${-len * .1}M0 ${-len * .7}l${-w * .4} ${-len * .08}" stroke="${vein}" stroke-width=".4" opacity=".6"/>
    <path d="M${-w * .35} ${-len * .2}C${-w * .6} ${-len * .45} ${-w * .5} ${-len * .7} ${-w * .1} ${-len * .88}" fill="none" stroke="#fff" stroke-width=".5" opacity=".45"/></g>`;
 
-/** Metal gradients for a ring: face (lit top), wall (its side), inner (the far inside wall). */
 const metals = {
   gold: ['#fff4c4', '#f2cd6a', '#b8841f', '#6e4a0e'],
   mithril: ['#ffffff', '#dfe7f2', '#9aa8bc', '#4a5568'],
@@ -29,7 +23,6 @@ const metalDefs = (p, kind) => {
     <linearGradient id="${p}front" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".3" stop-color="${b}"/><stop offset=".62" stop-color="${c}"/><stop offset=".85" stop-color="${b}"/><stop offset="1" stop-color="${d}"/></linearGradient>`;
 };
 
-/** A ring lying at an angle: band of half-width w and depth d, centred at (cx, cy). Needs metalDefs. */
 function angledRing(p, cx, cy, rx, ry, w, d, extra = '') {
   const ri = rx - w, rri = ry - w * .5;
   const ell = (x, y, a, b) => `M${x - a} ${y}a${a} ${b} 0 1 0 ${2 * a} 0a${a} ${b} 0 1 0 ${-2 * a} 0z`;
@@ -42,7 +35,6 @@ function angledRing(p, cx, cy, rx, ry, w, d, extra = '') {
     <path d="M${cx - rx + 2} ${cy + d * .55}A${rx} ${ry} 0 0 0 ${cx - rx * .3} ${cy + ry + d * .45}" fill="none" stroke="#fff" stroke-width=".5" opacity=".4"/>`;
 }
 
-/** A ring standing upright, seen from the front: outer radius R, inner r, with depth behind. Needs metalDefs. */
 function frontRing(p, cx, cy, R, r, extra = '') {
   return `<path fill-rule="evenodd" d="M${cx - R + 1.6} ${cy + 1.2}a${R} ${R} 0 1 0 ${2 * R} 0a${R} ${R} 0 1 0 ${-2 * R} 0zM${cx - r + 1.6} ${cy + 1.2}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0z" fill="url(#${p}wall)" stroke="${INK}" stroke-width=".9"/>
     <path fill-rule="evenodd" d="M${cx - R} ${cy}a${R} ${R} 0 1 0 ${2 * R} 0a${R} ${R} 0 1 0 ${-2 * R} 0zM${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0z" fill="url(#${p}front)" stroke="${INK}" stroke-width=".9"/>
@@ -51,7 +43,6 @@ function frontRing(p, cx, cy, R, r, extra = '') {
     <path d="M${cx + r * .7} ${cy + r * .7}A${r + .8} ${r + .8} 0 0 1 ${cx - r * .2} ${cy + r + .8}" fill="none" stroke="#fff" stroke-width=".5" opacity=".5"/>`;
 }
 
-/** A brilliant seen from the side: girdle at y, w half-wide, h deep. */
 function sideGem(p, name, cx, cy, w, h, colour) {
   const lt = mix(colour, '#ffffff', .55), dk = mix(colour, '#000000', .55);
   return `<defs><linearGradient id="${p}${name}c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="${lt}"/><stop offset="1" stop-color="${colour}"/></linearGradient>
@@ -63,7 +54,6 @@ function sideGem(p, name, cx, cy, w, h, colour) {
     <path d="M${cx - w * .7} ${cy - .6}L${cx - w * .45} ${cy - h * .34}" stroke="#fff" stroke-width=".7" stroke-linecap="round"/>`;
 }
 
-/** A brilliant seen from above: an octagon with its table, r across. */
 function topGem(p, name, cx, cy, r, colour) {
   const pt = (rad, i) => { const a = (i / 8) * Math.PI * 2 + Math.PI / 8; return [cx + Math.cos(a) * rad, cy + Math.sin(a) * rad]; };
   const poly = (rad) => [...Array(8).keys()].map((i) => pt(rad, i).map((v) => v.toFixed(2)).join(' ')).join('L');
@@ -76,16 +66,12 @@ function topGem(p, name, cx, cy, r, colour) {
     <path d="M${cx - r * .45} ${cy - r * .1}L${cx - r * .1} ${cy - r * .45}" stroke="#fff" stroke-width="${(r * .14).toFixed(2)}" stroke-linecap="round" opacity=".9"/>`;
 }
 
-/** A gold cup the gem of an angled ring sits in, with four claws. */
 const bezel = (p, cx, cy, w) => `<path d="M${cx - w} ${cy - 1}H${cx + w}L${cx + w * .55} ${cy + 4.6}H${cx - w * .55}z" fill="url(#${p}face)" stroke="${INK}" stroke-width=".8" stroke-linejoin="round"/>
   <path d="M${cx - w * .8} ${cy + .4}H${cx + w * .8}" stroke="#fff" stroke-width=".4" opacity=".6"/>`;
 const claws = (p, cx, cy, w) => [-1, -.38, .38, 1].map((k) => `<path d="M${cx + k * w * .92} ${cy - .6}l${-k * .5} -2.6" stroke="url(#${p}face)" stroke-width="1.6" stroke-linecap="round"/><path d="M${cx + k * w * .92} ${cy - .6}l${-k * .5} -2.6" stroke="${INK}" stroke-width=".35" stroke-linecap="round" opacity=".7"/>`).join('');
 
-// ---------------------------------------------------------------- Rings of Power
-
 const ringItem = (id, name, bg, variants) => ({ id, name, kind: 'ring', recipe: null, bg, variants });
 
-// Narya: gold and ruby, fire.
 const naryaFire = (p) => `<defs>${metalDefs(p, 'gold')}${blur(p, 1.5)}${blur(p, 4)}
     <linearGradient id="${p}fl" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffe066"/><stop offset=".45" stop-color="#ff8a1f"/><stop offset="1" stop-color="#c2200c"/></linearGradient>
     <linearGradient id="${p}fi" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#fff3a0"/><stop offset="1" stop-color="#ffb02e"/></linearGradient></defs>
@@ -127,7 +113,6 @@ const naryaSun = (p) => {
   ${sparkle(27.6, 22.6, 3.4)}${sparkle(48, 12, 1.6, .8)}`;
 };
 
-// Nenya: mithril and a white stone, water.
 const nenyaRipples = (p) => `<defs>${metalDefs(p, 'mithril')}${blur(p, 3)}
     <linearGradient id="${p}water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe8ff" stop-opacity=".5"/><stop offset="1" stop-color="#1e5fa0" stop-opacity=".1"/></linearGradient></defs>
   <ellipse cx="32" cy="47" rx="26" ry="9" fill="url(#${p}water)"/>
@@ -165,7 +150,6 @@ const nenyaWave = (p) => `<defs>${metalDefs(p, 'mithril')}${blur(p, 2.5)}
   ${bezel(p, 40, 39.6, 4.6)}${sideGem(p, 'white', 40, 38.4, 5.2, 5.6, '#d8e2ee')}${claws(p, 40, 39.6, 4.6)}
   ${sparkle(40, 35.4, 5)}${sparkle(22, 50, 1.4, .8)}`;
 
-// Vilya: gold and sapphire, air.
 const vilyaWind = (p) => `<defs>${metalDefs(p, 'gold')}${blur(p, 3)}</defs>
   <circle cx="32" cy="28" r="12" fill="#60a5fa" opacity=".5" filter="url(#${p}blur3)"/>
   <g fill="none" stroke="#e0f2ff" stroke-linecap="round">
@@ -211,7 +195,6 @@ const vilyaWings = (p) => {
   ${sparkle(28.4, 23, 3)}${sparkle(51, 44, 1.4, .8)}${sparkle(13, 44, 1.2, .8)}`;
 };
 
-// The Seven: heavy dwarf gold, a square emerald, runes.
 const squareGem = (p, cx, cy, s) => `<defs>${gem(p, 'em', '#10b981')}</defs>
   <rect x="${cx - s}" y="${cy - s}" width="${2 * s}" height="${2 * s}" rx=".6" fill="url(#${p}gem-em)" stroke="${INK}" stroke-width=".9"/>
   <rect x="${cx - s * .5}" y="${cy - s * .5}" width="${s}" height="${s}" fill="#a7f3d0" opacity=".55" stroke="#065f46" stroke-width=".4"/>
@@ -262,7 +245,6 @@ const sevenDoor = (p) => `<defs>${metalDefs(p, 'dwarf')}${blur(p, 3)}
   ${squareGem(p, 32, 32, 4.6)}
   ${sparkle(36.4, 28.2, 3)}`;
 
-// The Nine: black iron, a dead pale stone, shadow.
 const nineSmoke = (p) => `<defs>${metalDefs(p, 'iron')}${blur(p, 2)}${blur(p, 4)}</defs>
   <path d="M18 44c-6-8 4-12-2-20-3-4 0-10 4-12-1 6 6 8 4 16-1 5 4 8 2 14zM44 44c6-6-2-12 3-18 3-4 1-9-2-11 0 6-6 8-3 15 2 5-3 8-2 13z" fill="#05070a" opacity=".85" filter="url(#${p}blur2)"/>
   <path d="M22 40c-3-6 3-10 0-16M42 40c3-5-2-9 1-15M32 30c-2-5 2-9 0-14" fill="none" stroke="#b9d8c8" stroke-width="1.1" opacity=".75" filter="url(#${p}blur2)"/>
@@ -303,8 +285,6 @@ const nineCrown = (p) => {
   <path d="M32 20v-6" stroke="#e5f0ff" stroke-width=".6" opacity=".7"/>
   ${sparkle(32, 14.6, 2.2, .9)}${sparkle(48, 30, 1.2, .7)}`;
 };
-
-// ---------------------------------------------------------------- Ent-draught
 
 const entBowl = (p) => `<defs>${blur(p, 2.5)}${blur(p, 5)}
     <linearGradient id="${p}stone" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b9b29f"/><stop offset=".45" stop-color="#6f6a5c"/><stop offset="1" stop-color="#2c2a24"/></linearGradient>
@@ -353,8 +333,6 @@ const entCup = (p) => `<defs>${wood(p)}${blur(p, 3)}
   ${leaf('translate(18 19) rotate(-60)', 10, 3.4, `url(#${p}leaf)`)}${leaf('translate(20 17) rotate(-25)', 9, 3, `url(#${p}leaf)`)}${leaf('translate(44 18) rotate(35)', 8, 2.8, `url(#${p}leaf)`)}
   ${sparkle(30, 19.4, 3)}${sparkle(42, 9, 1.4, .8)}`;
 
-// ---------------------------------------------------------------- Athelas
-
 const athelasSprig = (p) => `<defs>${blur(p, 3)}
     <linearGradient id="${p}leaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9f99d"/><stop offset=".5" stop-color="#4ade80"/><stop offset="1" stop-color="#14532d"/></linearGradient></defs>
   <circle cx="32" cy="28" r="16" fill="#bbf7d0" opacity=".35" filter="url(#${p}blur3)"/>
@@ -394,8 +372,6 @@ const athelasBundle = (p) => `<defs>${blur(p, 4)}
   <path d="M36.6 47c3 1 4 4 3 6M37 46.4c3.4-.4 5.4 1 6 3" fill="none" stroke="url(#${p}twine)" stroke-width="1.1" stroke-linecap="round"/>
   ${[[14, 18], [50, 20], [46, 40], [16, 40]].map(([x, y]) => `<path d="M${x - 1.6} ${y}h3.2M${x} ${y - 1.6}v3.2" stroke="#fefce8" stroke-width="1" stroke-linecap="round"/>`).join('')}
   ${sparkle(32, 12, 2.6)}${sparkle(24, 26, 1.4, .8)}`;
-
-// ---------------------------------------------------------------- Wizard's Staff
 
 const staffGnarled = (p) => `<defs>${wood(p)}${blur(p, 2)}${blur(p, 4)}
     <radialGradient id="${p}crystal" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#e0f2ff"/><stop offset="1" stop-color="#7cb7f0"/></radialGradient></defs>

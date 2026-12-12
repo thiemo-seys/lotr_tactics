@@ -2,12 +2,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { AIM_YAWS, aimOf } from '../src/aim.js';
 
-// Which way archers' models shoot (docs/viewer-spec.md section 5, Facing): the client's table against AIM_YAW in the
-// models' scripts, which CI can't build, so a script changed without the table fails here.
-
 const UNITS_DIR = new URL('../art/units/', import.meta.url);
 
-/** AIM_YAW in a model's script, or null if it sets none. */
 function scriptAim(name: string): number | null {
   const match = /^AIM_YAW = (-?\d+(?:\.\d+)?)/m.exec(readFileSync(new URL(`${name}.py`, UNITS_DIR), 'utf8'));
   return match === null ? null : Number(match[1]);

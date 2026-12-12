@@ -51,7 +51,6 @@ describe('boards', () => {
       expect(boardFor(choice, 2, 'B')).toEqual(board);
       expect(board.every((p) => Object.hasOwn(MONSTERS, p.unitId))).toBe(true);
     }
-    // The same monsters as the game's own PvE rounds, from stage 6 on for `later`.
     expect(boardFor('pve-1-1', 1, 'B')).toEqual(pveRound(1, 1).monsters.map((m) => ({ ...m, star: 1, items: [] })));
     expect(boardFor('pve-later', 1, 'B')).toEqual(pveRound(6, 7).monsters.map((m) => ({ ...m, star: 1, items: [] })));
     expect(boardFor('pve-later', 1, 'B').map((p) => p.unitId)).toContain('balrog');

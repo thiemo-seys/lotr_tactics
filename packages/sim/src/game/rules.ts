@@ -1,7 +1,3 @@
-// Whether a player may take an action now, and why not (docs/game-spec.md section 9.3). Pure
-// functions of what the player can see, so the game, the bots and the client all ask the same
-// rules.
-
 import { combine, isComponent, isRingOfPower } from '../combat/items.js';
 import { PLAYER, SHOP, XP } from '../data/economy.js';
 import { MAX_ITEMS, type ComponentId, type ItemId } from '../data/items.js';
@@ -17,14 +13,12 @@ export type ActionResult = { readonly ok: true } | { readonly ok: false; readonl
 
 export const OK: ActionResult = { ok: true };
 
-/** Why a buy is refused when the bench has no free slot, which the client shows its own way. */
 export const BENCH_FULL = 'The bench is full.';
 
 export function fail(reason: string): ActionResult {
   return { ok: false, reason };
 }
 
-/** What the rules need to know about the game, beyond the player. */
 export interface ActionContext {
   readonly type: RoundType;
   readonly phase: Phase;
@@ -32,7 +26,6 @@ export interface ActionContext {
   readonly ring: RingView;
 }
 
-/** Whether a player may take an action now, and why not. The game applies only actions that pass. */
 export function checkAction(player: PlayerView, context: ActionContext, action: Action): ActionResult {
   if (player.placement !== null) return fail('That player is out of the game.');
   if (typeof action !== 'object' || action === null) return fail('Unknown action.');
@@ -71,10 +64,6 @@ export function checkAction(player: PlayerView, context: ActionContext, action: 
   }
 }
 
-/**
- * While the fights play (section 9.4): shopping, buying XP, the bench and the player's items, but
- * not the board, which stays as it fought, nor Gifts or the One Ring.
- */
 function checkDuringFights(player: PlayerView, action: Action): ActionResult {
   switch (action.type) {
     case 'buy':
@@ -94,7 +83,6 @@ function checkDuringFights(player: PlayerView, action: Action): ActionResult {
     case 'combine':
       return checkCombine(player, action.item, action.with);
     case 'removeItems':
-      // As for giving an item: the place first, then the checks of section 7.7.
       return onBench(action.from) ?? checkRemoveItems(player, action.from);
     case 'gift':
     case 'rerollGifts':
@@ -106,13 +94,11 @@ function checkDuringFights(player: PlayerView, action: Action): ActionResult {
   }
 }
 
-/** Null for a bench slot; otherwise why the place can't be used while the fights play. */
 function onBench(place: Place): ActionResult | null {
   if (!isPlace(place)) return fail('There is no such place.');
   return 'bench' in place ? null : fail('Units on the board are fighting.');
 }
 
-/** A Council pick (section 9.6): in the player's group's turn, once, of an option still there. */
 export function checkPick(player: PlayerView, { phase, council }: ActionContext, option: number): ActionResult {
   if (phase !== 'council' || council === null) return fail('There is no Council now.');
   if (!council.groups[council.group]!.includes(player.seat)) return fail("It isn't your turn to pick.");
@@ -123,20 +109,11 @@ export function checkPick(player: PlayerView, { phase, council }: ActionContext,
   return OK;
 }
 
-/**
- * Whether a new 1★ copy of a unit merges at once (section 7.2): with two 1★ copies the player
- * owns, or, while the fights play, two on the bench, since copies on the board merge only once the
- * fights end.
- */
 export function completesMerge(player: PlayerView, unitId: UnitId, fighting: boolean): boolean {
   const copies = fighting ? player.bench.filter((u) => u !== null) : ownedUnits(player).map(({ unit }) => unit);
   return copies.filter((u) => u.unitId === unitId && u.star === 1).length >= 2;
 }
 
-/**
- * Buying needs the gold, and a free bench slot unless the unit merges at once (section 7.2).
- * `fighting` is true while the fights play.
- */
 export function checkBuy(player: PlayerView, slot: number, fighting = false): ActionResult {
   if (!isIndex(slot, SHOP.size)) return fail('There is no such shop slot.');
   const unitId = player.shop[slot];
@@ -152,7 +129,6 @@ export function checkSell(player: PlayerView, from: Place): ActionResult {
   return OK;
 }
 
-/** Units can swap anywhere, but a bench unit can only go to a free board place below the level's limit. */
 export function checkMove(player: PlayerView, from: Place, to: Place): ActionResult {
   if (!isPlace(from) || !isPlace(to)) return fail('There is no such place.');
   if (unitAt(player, from) === null) return fail('There is no unit there.');
@@ -163,7 +139,6 @@ export function checkMove(player: PlayerView, from: Place, to: Place): ActionRes
   return OK;
 }
 
-/** A free reroll from a Gift, or the reroll cost. */
 export function checkReroll(player: PlayerView): ActionResult {
   return player.freeRerolls > 0 || player.gold >= SHOP.rerollCost ? OK : fail('Not enough gold.');
 }
@@ -179,7 +154,6 @@ export function checkLock(locked: unknown): ActionResult {
   return typeof locked === 'boolean' ? OK : fail('The lock must be on or off.');
 }
 
-/** Giving one of the player's items to a unit on the bench or the board (section 7.7). */
 export function checkEquip(player: PlayerView, item: number, to: Place): ActionResult {
   if (!isIndex(item, player.items.length)) return fail('There is no such item.');
   if (!isPlace(to)) return fail('There is no such place.');
@@ -191,7 +165,6 @@ export function checkEquip(player: PlayerView, item: number, to: Place): ActionR
   return OK;
 }
 
-/** Combining two of the player's components into the recipe's item, off a unit (section 7.7). */
 export function checkCombine(player: PlayerView, item: number, other: number): ActionResult {
   if (!isIndex(item, player.items.length) || !isIndex(other, player.items.length)) return fail('There is no such item.');
   if (item === other) return fail("An item can't combine with itself.");
@@ -199,10 +172,6 @@ export function checkCombine(player: PlayerView, item: number, other: number): A
   return OK;
 }
 
-/**
- * Smith's Tongs taking every item off a unit on the bench or the board (section 7.7): the player
- * must have one, and the unit at the place must hold an item. The One Ring isn't one of its items.
- */
 export function checkRemoveItems(player: PlayerView, from: Place): ActionResult {
   if (player.tongs < 1) return fail("You have no Smith's Tongs.");
   if (!isPlace(from)) return fail('There is no such place.');
@@ -212,7 +181,6 @@ export function checkRemoveItems(player: PlayerView, from: Place): ActionResult 
   return OK;
 }
 
-/** Taking one of the Gifts on offer (section 9.10). */
 export function checkGift(player: PlayerView, option: number): ActionResult {
   const offer = player.giftOffer;
   if (offer === null) return fail('There is no Gift to pick.');
@@ -220,14 +188,12 @@ export function checkGift(player: PlayerView, option: number): ActionResult {
   return OK;
 }
 
-/** One reroll per offer. */
 export function checkRerollGifts(player: PlayerView): ActionResult {
   if (player.giftOffer === null) return fail('There is no Gift to reroll.');
   if (player.giftRerolled) return fail('This offer has been rerolled already.');
   return OK;
 }
 
-/** The One Ring's holder gives it to any unit it owns (section 9.11). */
 export function checkGiveRing(player: PlayerView, ring: RingView, to: Place): ActionResult {
   if (ring.state !== 'held' || ring.holder !== player.seat) return fail("You don't hold the One Ring.");
   if (!isPlace(to)) return fail('There is no such place.');
@@ -235,7 +201,6 @@ export function checkGiveRing(player: PlayerView, ring: RingView, to: Place): Ac
   return OK;
 }
 
-/** Mount Doom (section 9.11): the holder's bearer is a Hobbit, after enough fights borne by Hobbits. */
 export function checkDestroyRing(player: PlayerView, ring: RingView): ActionResult {
   if (ring.state !== 'held' || ring.holder !== player.seat) return fail("You don't hold the One Ring.");
   const bearer = ownedUnits(player).find(({ unit }) => unit.id === ring.bearer)?.unit;
@@ -244,11 +209,6 @@ export function checkDestroyRing(player: PlayerView, ring: RingView): ActionResu
   return OK;
 }
 
-/**
- * A unit's items after it is given one (section 7.7): a component combines with a lone component
- * the unit holds, taking its place; otherwise the item goes at the end, if the unit holds fewer
- * than 3. Null if the unit can't take it, which includes a second Ring of Power (section 9.12).
- */
 export function addItem(held: readonly ItemId[], item: ItemId): ItemId[] | null {
   if (isRingOfPower(item) && held.some(isRingOfPower)) return null;
   const lone = held.findIndex(isComponent);

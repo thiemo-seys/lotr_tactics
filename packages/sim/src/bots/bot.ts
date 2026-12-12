@@ -1,5 +1,3 @@
-// A bot that plays one seat through the same actions as a person (docs/game-spec.md section 11).
-
 import type { PlacedUnit } from '../combat/combat.js';
 import { preyOf, teamTraitCounts } from '../combat/fighters.js';
 import { isBoundToTheOne, isRingOfPower } from '../combat/items.js';
@@ -31,14 +29,8 @@ import { distance, fromPlacement, inFile } from '../hex.js';
 import { createRng, deriveSeed } from '../rng.js';
 import { TRAIT_IDS, focusTraits, traitsOf } from './focus.js';
 
-/** Bots' random streams start here (game-spec.md section 4). */
 const BOT_STREAM = 100;
 
-/**
- * The row each stat template prefers, in the player's perspective: 3 is the front. Tanks and
- * Bruisers at the front, Fighters and Skirmishers behind them, and the templates with Range 3 or 4
- * at the back (section 11).
- */
 const PREFERRED_ROW: Readonly<Record<TemplateId, number>> = {
   tank: 3,
   bruiser: 3,
@@ -49,22 +41,17 @@ const PREFERRED_ROW: Readonly<Record<TemplateId, number>> = {
   support: 0,
 };
 
-/** A unit the bot owns, with where it is. */
 type Placed = { unit: OwnedUnit; place: Place };
 
-/** The templates that aren't an attacker's: a bot's attacker is on none of them (section 11, Items). */
 const NOT_ATTACKERS: ReadonlySet<TemplateId> = new Set(['tank', 'caster', 'support']);
 
-/** Columns from the middle out. */
 const COLUMN_ORDER = [3, 2, 4, 1, 5, 0, 6];
 
-/** The role of an item: its own for a component or a Ring of Power, its first component's for a combined item. */
 function itemRole(item: ItemId, tuning: BotTuning): ItemRole {
   const recipe = ITEMS[item].recipe;
   return tuning.itemRoles[recipe === null ? (item as keyof BotTuning['itemRoles']) : recipe[0]];
 }
 
-/** Whether a unit is of an item's kin: a Ring of Power is stronger on it (section 9.12). */
 function isKin(item: ItemId, unit: OwnedUnit): boolean {
   return ITEMS[item].ringOfPower?.kin?.origins.includes(UNITS[unit.unitId].origin) === true;
 }
@@ -82,7 +69,6 @@ function isCaster(unit: OwnedUnit): boolean {
 }
 
 export class Bot {
-  /** A seeded liking for each trait, so bots in one lobby play different comps. */
   private readonly taste: ReadonlyMap<TraitId, number>;
   focus: TraitId[] = [];
   private focusStage = 0;
@@ -90,14 +76,12 @@ export class Bot {
   constructor(
     readonly seat: number,
     seed: number,
-    /** The numbers it plays by: `BOT`, unless a balance run compares other numbers. */
     private readonly tuning: BotTuning = BOT,
   ) {
     const rng = createRng(deriveSeed(seed, BOT_STREAM + seat));
     this.taste = new Map(TRAIT_IDS.map((trait) => [trait, rng() * this.tuning.tasteWeight]));
   }
 
-  /** Plays one planning phase. */
   plan(game: Game): void {
     if (game.state.phase !== 'planning' || this.me(game).placement !== null) return;
     this.chooseFocus(game);
@@ -118,7 +102,6 @@ export class Bot {
     this.guardPrey(game);
   }
 
-  /** Picks a Council option if it is this bot's turn: the one it wants most, the first if tied. */
   pick(game: Game): void {
     const council = game.state.council;
     if (council === null || !council.groups[council.group]!.includes(this.seat)) return;
@@ -138,7 +121,6 @@ export class Bot {
     if (best >= 0) game.act(this.seat, { type: 'pick', option: best });
   }
 
-  /** Picks from a Gift offer, rerolling once if nothing on it is good enough (section 11). */
   private chooseGift(game: Game): void {
     const best = () => {
       const offer = this.me(game).giftOffer ?? [];
@@ -185,7 +167,6 @@ export class Bot {
     return game.state.stage >= this.tuning.rollFromStage && me.level >= this.targetLevel(game);
   }
 
-  /** Picks the traits to build around at the start of each stage (section 11, Focus traits). */
   private chooseFocus(game: Game): void {
     const { stage } = game.state;
     if (stage < this.tuning.focusFromStage || stage === this.focusStage) return;
@@ -200,7 +181,6 @@ export class Bot {
     }
   }
 
-  /** How much the bot wants another copy of a unit. */
   private want(me: PlayerView, unitId: UnitId): number {
     const copies = ownedUnits(me).filter((o) => o.unit.unitId === unitId);
     if (copies.filter((o) => o.unit.star === 1).length >= MERGE_SIZE - 1) return this.tuning.want.merge;
@@ -210,7 +190,6 @@ export class Bot {
     return score;
   }
 
-  /** How much the bot wants to keep a unit it owns. */
   private worth(me: PlayerView, unit: OwnedUnit): number {
     let score = UNITS[unit.unitId].cost * copiesIn(unit.star) * this.tuning.want.perCost;
     const twin = ownedUnits(me).some((o) => o.unit !== unit && o.unit.unitId === unit.unitId && o.unit.star === unit.star);
@@ -235,7 +214,6 @@ export class Bot {
     }
   }
 
-  /** Sells the least useful bench unit if it is worth less than `than`. */
   private sellWorst(game: Game, than: number): boolean {
     const me = this.me(game);
     let worst = -1;
@@ -258,7 +236,6 @@ export class Bot {
     }
   }
 
-  /** Puts the strongest units on the board and lines them up by template and Range (section 11). */
   private arrange(game: Game): void {
     const me = this.me(game);
     const chosen = ownedUnits(me)
@@ -267,7 +244,6 @@ export class Bot {
       .slice(0, me.level);
     const chosenIds = new Set(chosen.map((u) => u.id));
 
-    // Swap unchosen board units with chosen bench units, then fill free places.
     for (const { unit, place } of ownedUnits(me)) {
       if ('bench' in place || chosenIds.has(unit.id)) continue;
       const waiting = ownedUnits(this.me(game)).find((o) => 'bench' in o.place && chosenIds.has(o.unit.id));
@@ -282,11 +258,6 @@ export class Bot {
     }
   }
 
-  /**
-   * Destroys the One Ring as soon as it can, unless that would cost it a ring of the Three or the
-   * Nine, and otherwise keeps it on a board unit: a Hobbit if it has one, else its attacker
-   * (section 11).
-   */
   private bearRing(game: Game): void {
     const { ring } = game.state;
     if (ring.state !== 'held' || ring.holder !== this.seat) return;
@@ -307,19 +278,12 @@ export class Bot {
     if (holder !== undefined) game.act(this.seat, { type: 'ring', to: holder.place });
   }
 
-  /**
-   * While another living player's board has the Nazgûl trait active, moves the unit their Nazgûl
-   * would make the prey out of the front row to a place in the row behind with a frontliner in front
-   * of it, where it can (section 11, Guarding the prey). It swaps places with a melee unit there, which
-   * holds the front in its stead, or else takes a free place.
-   */
   private guardPrey(game: Game): void {
     if (!this.tuning.guardPrey || !this.hunted(game)) return;
     const me = this.me(game);
     const prey = this.prey(game);
     const front = TEAM_ROWS - 1;
     if (prey === null || prey.row !== front) return;
-    // A Tank or Bruiser prey holds the front itself; only a prey that can't is pulled back.
     const preyUnit = unitAt(me, prey);
     if (preyUnit !== null && this.tuning.preyHoldsFront.includes(templateOf(preyUnit))) return;
     const hexOf = (place: BoardPlace) => fromPlacement('A', place);
@@ -327,23 +291,19 @@ export class Bot {
     for (const col of COLUMN_ORDER) {
       const place = { col, row: front - 1 };
       const there = unitAt(me, place);
-      // Only a melee unit goes to the front in the prey's place.
       if (there !== null && !MELEE_TEMPLATES.has(templateOf(there))) continue;
-      // The frontliners once it has moved: the one swapped in, and the others already there.
       const guards = me.board.filter((u, slot) => {
         const at = boardPlace(slot);
         return u !== null && at.row === front && at.col !== prey.col && distance(hexOf(at), hexOf(place)) === 1;
       }).length;
       const swappedIn = there !== null && distance(hexOf(prey), hexOf(place)) === 1 ? 1 : 0;
       if (guards + swappedIn === 0) continue;
-      // A swap keeps the front as full as it was; then more guards; then the column order.
       const rank = (there !== null ? 10 : 0) + guards + swappedIn;
       if (best === null || rank > best.rank) best = { place, rank };
     }
     if (best !== null) game.act(this.seat, { type: 'move', from: prey, to: best.place });
   }
 
-  /** Whether another living player's board has the Nazgûl trait active. Everyone sees boards and Gifts. */
   private hunted(game: Game): boolean {
     return game.state.players.some((p) => {
       if (p.seat === this.seat || p.placement !== null) return false;
@@ -352,10 +312,6 @@ export class Bot {
     });
   }
 
-  /**
-   * The board place of the unit another player's Nazgûl would make their prey, as the client shows it,
-   * with its breeding pits stacks as they stand, or null.
-   */
   private prey(game: Game): BoardPlace | null {
     const me = this.me(game);
     const { ring } = game.state;
@@ -372,12 +328,10 @@ export class Bot {
     return prey === null ? null : places[prey]!;
   }
 
-  /** How strong a unit is, for choosing the board and item holders. Ties go to the older unit. */
   private strength(me: PlayerView, unit: OwnedUnit): number {
     return this.worth(me, unit) * 10 - unit.id / 1e6;
   }
 
-  /** Its board units, strongest first, and which of them is its attacker, caster and tank (section 11, Items). */
   private holders(me: PlayerView): { board: Placed[]; holders: Record<ItemRole, Placed | undefined> } {
     const board = ownedUnits(me)
       .filter((o) => !('bench' in o.place))
@@ -391,18 +345,11 @@ export class Bot {
     return { board, holders };
   }
 
-  /** The units an item goes to first, in order: board units of its kin, then its role's holder. */
   private preferredFor(item: ItemId, board: readonly Placed[], holders: Record<ItemRole, Placed | undefined>): Placed[] {
     const preferred = holders[itemRole(item, this.tuning)];
     return [...board.filter((o) => isKin(item, o.unit)), ...(preferred === undefined ? [] : [preferred])];
   }
 
-  /**
-   * Uses one Smith's Tongs, if it has any, on the first unit holding at least `tongsMinItems`
-   * items that they no longer suit (section 11): any on the bench, or one on the board that its
-   * first item would now go past, to a unit of the ring's kin or the role's holder that can take
-   * it. Board units first, then the bench, each in order. At most one a round.
-   */
   private useTongs(game: Game): void {
     const me = this.me(game);
     if (me.tongs < 1) return;
@@ -422,26 +369,19 @@ export class Bot {
     if (target !== undefined) game.act(this.seat, { type: 'removeItems', from: target.place });
   }
 
-  /**
-   * Gives each of its items, in order, to a board unit by the item's role (section 11): the
-   * attacker, caster or tank, or else the strongest board unit that can take it.
-   */
   private equip(game: Game): void {
     const { board, holders } = this.holders(this.me(game));
     if (board.length === 0) return;
     for (let i = 0; i < this.me(game).items.length; ) {
       const item = this.me(game).items[i]!;
-      // Units get new items as this goes, so look at each one as it is now.
       const holder = [...this.preferredFor(item, board, holders), ...board].find(
         (o) => addItem(unitAt(this.me(game), o.place)!.items, item) !== null,
       );
-      // A given item leaves the list, so the next one takes its index.
       if (holder === undefined || !game.act(this.seat, { type: 'equip', item: i, to: holder.place }).ok) i++;
     }
   }
 }
 
-/** Board places for units: each template in its preferred row, from the middle out, spilling to the nearest row. */
 function layout(units: readonly OwnedUnit[]): Map<number, BoardPlace> {
   const taken = new Set<string>();
   const places = new Map<number, BoardPlace>();
@@ -462,14 +402,6 @@ function layout(units: readonly OwnedUnit[]): Map<number, BoardPlace> {
   return places;
 }
 
-/**
- * Moves each Captain, strongest first, along its row to the column whose file holds the most it
- * should lead (section 11, Board): a melee Captain the strongest attacker other than itself, a ranged
- * Captain the frontliners. Each ally in the file counts 1, and `lead` if it is one the Captain
- * should lead; allies already in an earlier Captain's file count nothing, since Captains don't
- * stack. A unit in the column it moves to takes its old place, in the same row. Ties go to the
- * column first from the middle out. `units` are in order of strength.
- */
 function leadFiles(units: readonly OwnedUnit[], places: Map<number, BoardPlace>, lead: number): void {
   const covered = new Set<number>();
   const hexOf = (id: number) => fromPlacement('A', places.get(id)!);
@@ -502,7 +434,6 @@ function leadFiles(units: readonly OwnedUnit[], places: Map<number, BoardPlace>,
   }
 }
 
-/** Moves a unit to a place in `places`, swapping with the unit there if any. Returns where it was. */
 function moveWithin(units: readonly OwnedUnit[], places: Map<number, BoardPlace>, id: number, to: BoardPlace): BoardPlace {
   const from = places.get(id)!;
   const there = units.find((u) => u.id !== id && boardSlot(places.get(u.id)!) === boardSlot(to));
@@ -511,7 +442,6 @@ function moveWithin(units: readonly OwnedUnit[], places: Map<number, BoardPlace>
   return from;
 }
 
-/** A unit's preferred row by its template; a unit with its own Range of 3 or more goes to the back. */
 function preferredRow(unit: OwnedUnit): number {
   const def = UNITS[unit.unitId];
   const range = def.range ?? TEMPLATES[def.template].range;

@@ -1,9 +1,4 @@
 /* global console, process */
-// Builds the ability-sound study (README.md) to stand alone in <out dir>: the page at its top, with
-// only the models its staged fights use and the arena, so it can be opened or shared without the
-// rest of the client.
-//
-//   node packages/client/art/sound-study/build.mjs <out dir>
 
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -17,8 +12,6 @@ const { build } = await import(load.resolve('vite'));
 const outDir = path.resolve(process.argv[2] ?? '');
 if (!process.argv[2]) throw new Error('usage: build.mjs <out dir>');
 
-// The fighters the staged fights use, from takes.ts's `at(...)` placements, and the models they
-// need besides, such as summons', from its `extraModels`.
 const takes = fs.readFileSync(path.join(import.meta.dirname, 'takes.ts'), 'utf8');
 const placed = [...takes.matchAll(/at\('([a-z-]+)'/g)].map((m) => m[1]);
 const extra = [...takes.matchAll(/extraModels: \[([^\]]*)\]/g)].flatMap((m) => [...m[1].matchAll(/'([a-z-]+)'/g)].map((n) => n[1]));

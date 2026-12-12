@@ -1,6 +1,3 @@
-// The study's scenes (README.md): one ability each, with the wind-up and travel times proposed for
-// the sim, and the basic attacks round it, drawn in either style.
-
 import * as THREE from 'three';
 import { add, distance, fromOffset, scale, subtract, toOffset } from '@lotr-tactics/sim';
 import { Arrow, Ball, Burst, Chevrons, Daze, Flare, Flight, Glow, HexMarks, Number3D, Ribbon, Ring, Scorch, Shell, easeOut, kick, smooth, stretch, type Timed } from './fx.js';
@@ -16,9 +13,7 @@ export interface SceneDef {
   build(c: Ctx): void;
 }
 
-/** Projectiles fly at the sim's 12 hexes a second, 1.73 world units a hex. */
 const SPEED = 12 * Math.sqrt(3);
-/** When a melee blow lands after its attack starts: the strike in the attack clip. */
 const STRIKE = 0.22;
 
 const TYPE_COLOUR = { physical: '#ff9a3c', magic: '#6cb6ff', true: '#ffffff', absorbed: '#d6d2ca' } as const;
@@ -31,7 +26,6 @@ function hexesWithin(col: number, row: number, radius: number): THREE.Vector3[] 
   return out;
 }
 
-/** A hit landing: the target's reaction, its number and health, and sparks or dust. */
 function impact(c: Ctx, target: Actor, t: number, from: THREE.Vector3, amount: number, frac: number, type: DamageType, o: { power?: number; big?: boolean; sparks?: boolean } = {}): void {
   const S = c.style;
   const power = o.power ?? 0.7;
@@ -54,21 +48,18 @@ function impact(c: Ctx, target: Actor, t: number, from: THREE.Vector3, amount: n
   }
 }
 
-/** A basic melee attack: the clip, and the blow landing at its strike. */
 function strike(c: Ctx, attacker: Actor, target: Actor, t: number, amount: number, frac: number): void {
   attacker.play(t, 'attack');
   attacker.face = target.home;
   impact(c, target, t + STRIKE, attacker.home, amount, frac, 'physical', { power: 0.55 });
 }
 
-/** A glow at a point above a unit: a staff's tip, a horn. */
 function tip(actor: Actor, up: number, forward: number, towards: THREE.Vector3): THREE.Vector3 {
   const p = actor.head(0).add(new THREE.Vector3(0, up, 0));
   const d = new THREE.Vector3().subVectors(towards, actor.home).setY(0).normalize();
   return p.addScaledVector(d, forward);
 }
 
-/** A thin line from caster to target that firms up through the wind-up: the punchy style's aim. */
 function aimLine(c: Ctx, from: THREE.Vector3, to: THREE.Vector3, start: number, end: number, colour: number): Timed {
   const mesh = new THREE.Mesh(
     new THREE.CylinderGeometry(1, 1, 1, 5, 1, true),
@@ -85,8 +76,6 @@ function aimLine(c: Ctx, from: THREE.Vector3, to: THREE.Vector3, start: number, 
     },
   };
 }
-
-// ---------------------------------------------------------------------------------------------
 
 const ranger: SceneDef = {
   name: 'ranger',
@@ -138,8 +127,6 @@ const ranger: SceneDef = {
   },
 };
 
-// ---------------------------------------------------------------------------------------------
-
 const fire: SceneDef = {
   name: 'fire',
   title: 'Fire of Orthanc',
@@ -174,7 +161,6 @@ const fire: SceneDef = {
     const staff = tip(saruman!, 0.45, 0.25, centre);
     const flight = new Flight(staff, centre.clone().setY(0.25), release, release + 0.75, S.punchy ? 3.2 : 2.4);
     const land = flight.land;
-    // The fire gathers at the staff.
     c.add(new Glow(c.root, () => staff, (t) => (t >= cast && t < release + 0.05 ? (S.punchy ? 1.2 : 0.6) * easeOut((t - cast) / 0.5) : 0), S.punchy ? 1.4 : 0.8, 0xff8a2a));
     c.add({
       update(t) {
@@ -191,12 +177,10 @@ const fire: SceneDef = {
         ? { radius: 0.24, colour: 0xffd27a, emissive: 0xff7a1a, trailColour: 0xff7a20, trail: 16, trailGap: 0.018, trailSize: 1.1, blending: THREE.AdditiveBlending }
         : { radius: 0.17, colour: 0xffb060, emissive: 0xff5a10, trailColour: 0xff6a18, trail: 9, trailGap: 0.022, trailSize: 0.55, blending: THREE.AdditiveBlending }),
     );
-    // Smoke left behind it.
     for (let i = 1; i < 9; i++) {
       const ti = release + (i / 9) * 0.75;
       c.add(new Burst(c.root, { count: 2, at: flight.at(ti)!, start: ti, colour: S.punchy ? 0x6a5a50 : 0x3e3530, size: [0.12, 0.2], speed: [0.1, 0.3], life: [0.5, 0.9], up: 1, gravity: -0.5, shape: 'puff', opacity: S.punchy ? 0.35 : 0.55, seed: i }));
     }
-    // The blast.
     c.add(new Flare(c.light(1), centre.clone().setY(1), land, 0.9, S.punchy ? 60 : 40, 0xff8a3a));
     c.add(new Glow(c.root, () => centre.clone().setY(0.6), (t) => kick(t - land, 0.5, 0.1) * (S.punchy ? 1.5 : 1), S.punchy ? 5 : 3, 0xff9a40));
     c.add(new Burst(c.root, { count: S.punchy ? 44 : 28, at: centre.clone().setY(0.3), start: land, colour: 0xffa040, size: [0.05, 0.12], speed: [3, S.punchy ? 9 : 6], life: [0.3, 0.8], up: 0.9, gravity: 5, glow: true, seed: 7 }));
@@ -221,8 +205,6 @@ const fire: SceneDef = {
     }
   },
 };
-
-// ---------------------------------------------------------------------------------------------
 
 const pass: SceneDef = {
   name: 'pass',
@@ -270,7 +252,6 @@ const pass: SceneDef = {
     });
     if (S.punchy) {
       c.add(new HexMarks(c.root, hexesWithin(3, 4, 2), 0x9fd0ff, cast, blow, 0.45));
-      // Light drawn into the staff as it winds up.
       c.add(new Burst(c.root, { count: 18, at: staff, start: cast, colour: 0xcfe4ff, size: [0.03, 0.06], speed: [-3, -1.5], life: [0.35, 0.55], up: 0.3, gravity: 0, drag: 0.01, glow: true, stagger: 0.2, seed: 3 }));
     }
     const ground = centre.clone().setY(0.05);
@@ -303,8 +284,6 @@ const pass: SceneDef = {
     }
   },
 };
-
-// ---------------------------------------------------------------------------------------------
 
 const charge: SceneDef = {
   name: 'charge',
@@ -342,7 +321,6 @@ const charge: SceneDef = {
     if (S.punchy) c.add(new HexMarks(c.root, line.map((h) => at(h.col, h.row)), 0xffd34d, cast, go, 0.3));
     const dir = new THREE.Vector3().subVectors(end, theoden!.home).normalize();
     const side = new THREE.Vector3(-dir.z, 0, dir.x);
-    // Each enemy on the line is struck as he reaches it, and thrown aside.
     [gorbag!, grishnakh!].forEach((target, i) => {
       const t = go + ((i + 1) / 3) * (arrive - go) - 0.03;
       const sign = i === 0 ? 1 : -1;
@@ -362,7 +340,6 @@ const charge: SceneDef = {
         ),
       );
     });
-    // Dust from the hooves, and in the punchy style a trail of light.
     for (let i = 0; i <= 10; i++) {
       const ti = go + (i / 10) * (arrive - go);
       c.add(new Burst(c.root, { count: 3, at: theoden!.position(ti).setY(0.08), start: ti, colour: 0x8a7660, size: [0.12, 0.22], speed: [0.4, 1], life: [0.5, 0.9], up: 0.5, gravity: -0.3, drag: 3, shape: 'puff', opacity: S.punchy ? 0.35 : 0.55, seed: i + 20 }));
@@ -373,8 +350,6 @@ const charge: SceneDef = {
     }
   },
 };
-
-// ---------------------------------------------------------------------------------------------
 
 const horn: SceneDef = {
   name: 'horn',

@@ -1,21 +1,14 @@
-// Batch 3: Bow of the Galadhrim, Grond, Miruvor, King's Banner, Palantír and Oakenshield, three designs each.
 import { INK, blur, gem, gold, silver, sparkle, steel, wood } from '../kit.mjs';
 
-// ---------------------------------------------------------------- Local helpers
-
-/** A mallorn leaf at (x, y), pointing along `ang` degrees (0 = up), `len` long. */
 const leaf = (x, y, ang, len, fill, vein = true) =>
   `<g transform="translate(${x} ${y}) rotate(${ang})"><path d="M0 0Q${len * .42} ${-len * .45} 0 ${-len}Q${-len * .42} ${-len * .45} 0 0z" fill="${fill}" stroke="${INK}" stroke-width=".7" stroke-linejoin="round"/>${vein ? `<path d="M0 -.6V${-len * .86}" stroke="${INK}" stroke-width=".45" opacity=".55"/>` : ''}</g>`;
 
-/** An oak leaf at (x, y), pointing along `ang`, scaled by `s` (12 long at s = 1). */
 const oakLeaf = (x, y, ang, s, fill) =>
   `<g transform="translate(${x} ${y}) rotate(${ang}) scale(${s})"><path d="M0 0C-2-1-3-3-1.8-4C-3.6-4.6-4-7-2-7.6C-3.4-9-2.4-11.4 0-12C2.4-11.4 3.4-9 2-7.6C4-7 3.6-4.6 1.8-4C3-3 2-1 0 0z" fill="${fill}" stroke="${INK}" stroke-width="${.7 / s}" stroke-linejoin="round"/><path d="M0-.4V-10.6M0-4.6l-1.6-1M0-4.6l1.6-1M0-8l-1.2-.8M0-8l1.2-.8" stroke="${INK}" stroke-width="${.4 / s}" opacity=".5" fill="none"/></g>`;
 
-/** An acorn at (x, y), scaled by `s`. */
 const acorn = (x, y, s) =>
   `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-2.4 0c0 2.6 1 4.4 2.4 4.4S2.4 2.6 2.4 0z" fill="#c98a3c" stroke="${INK}" stroke-width=".5"/><path d="M-2.8.4C-2.8-1.4-1.6-2.4 0-2.4S2.8-1.4 2.8.4z" fill="#6b4524" stroke="${INK}" stroke-width=".5"/><path d="M0-2.4v-1.2" stroke="${INK}" stroke-width=".6"/><path d="M-1 1.4c0 1.2.4 2 1 2.4" stroke="#fff" stroke-width=".4" opacity=".6" fill="none"/></g>`;
 
-/** An arrow along +x from the origin, `len` long. */
 const arrow = (len, head, fletch, glow = '') =>
   `<path d="M4 -.75H${len - 5}v1.5H4z" fill="#d6b27a" stroke="${INK}" stroke-width=".5"/>` +
   `<path d="M4 -.3H${len - 5}" stroke="#fff3d6" stroke-width=".35" opacity=".8"/>` +
@@ -23,16 +16,13 @@ const arrow = (len, head, fletch, glow = '') =>
   `<path d="M${len - 7} -2.6L${len} 0L${len - 7} 2.6L${len - 5.6} 0z" fill="${head}" stroke="${INK}" stroke-width=".6" stroke-linejoin="round"/>` +
   `<path d="M0 -3.2L6.5 -.7H9L3.4 -3.4zM0 3.2L6.5 .7H9L3.4 3.4z" fill="${fletch}" stroke="${INK}" stroke-width=".55" stroke-linejoin="round"/>`;
 
-/** Embers: small glowing dots at fixed places. */
 const embers = (pts, colour) => pts.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${colour}"/><circle cx="${x}" cy="${y}" r="${r * .45}" fill="#fff6c8"/>`).join('');
 
-/** A White Tree in white, its trunk's foot at (x, y), `s` = scale (26 tall at 1). */
 const whiteTree = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})" fill="none" stroke="#f4f1e8" stroke-linecap="round">
   <path d="M0 0V-18" stroke-width="1.7"/>
   <path d="M0-8Q-5-11-8-17M0-8Q5-11 8-17M0-13Q-3-16-4.6-22M0-13Q3-16 4.6-22M0-18V-24M0 0l-3 1.8M0 0l3 1.8M-8-17l-2.4-1.4M8-17l2.4-1.4" stroke-width="1.1"/>
   <g fill="#fff" stroke="none"><circle cx="-8" cy="-17.4" r="1.3"/><circle cx="8" cy="-17.4" r="1.3"/><circle cx="-4.6" cy="-22.4" r="1.2"/><circle cx="4.6" cy="-22.4" r="1.2"/><circle cx="0" cy="-24.4" r="1.3"/><circle cx="-10.4" cy="-18.4" r=".9"/><circle cx="10.4" cy="-18.4" r=".9"/></g></g>`;
 
-/** Five-pointed star at (x, y), radius r. */
 const star5 = (x, y, r, fill) => {
   let d = '';
   for (let i = 0; i < 10; i++) {
@@ -46,8 +36,6 @@ const fire = (p) => `<radialGradient id="${p}fire" cx=".5" cy=".5" r=".5"><stop 
 const iron = (p) => `<linearGradient id="${p}iron" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#9097a3"/><stop offset=".35" stop-color="#4a4e58"/><stop offset=".7" stop-color="#24262d"/><stop offset="1" stop-color="#0f1014"/></linearGradient>`;
 const leafGold = (p, id = 'lf') => `<linearGradient id="${p}${id}" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#fff1a0"/><stop offset=".4" stop-color="#e2c444"/><stop offset=".75" stop-color="#9aa52a"/><stop offset="1" stop-color="#4f6a18"/></linearGradient>`;
 const paleWood = (p) => `<linearGradient id="${p}pw" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff2c4"/><stop offset=".35" stop-color="#e2c07a"/><stop offset=".7" stop-color="#a87a32"/><stop offset="1" stop-color="#5e3e12"/></linearGradient>`;
-
-// ---------------------------------------------------------------- Bow of the Galadhrim
 
 function bowLongbow(p) {
   const defs = `<defs>${gold(p)}${wood(p)}${paleWood(p)}${leafGold(p)}${blur(p, 1.6)}${blur(p, 5)}</defs>`;
@@ -117,8 +105,6 @@ function bowQuiver(p) {
     <path d="M13 20Q22 30 20 44" fill="none" stroke="url(#${p}leather)" stroke-width="2.2" opacity="0"/>
     ${sparkle(48.6, 14.6, 3.4)}${sparkle(14, 44, 1.6, .75)}`;
 }
-
-// ---------------------------------------------------------------- Grond
 
 function grondRam(p) {
   const defs = `<defs>${iron(p)}${fire(p)}${blur(p, 1.2)}${blur(p, 5)}
@@ -201,8 +187,6 @@ function grondHammer(p) {
     ${sparkle(47, 16, 3)}`;
 }
 
-// ---------------------------------------------------------------- Miruvor
-
 function miruvorFlask(p) {
   const defs = `<defs>${silver(p)}${gold(p)}${wood(p)}${leafGold(p)}${blur(p, 1.4)}${blur(p, 4)}
     <radialGradient id="${p}lth" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#b67a46"/><stop offset=".5" stop-color="#6e3f1e"/><stop offset="1" stop-color="#2a1408"/></radialGradient>
@@ -275,8 +259,6 @@ function miruvorGoblet(p) {
     <path d="M41 23c0 1.4-1 2-1 3.2" stroke="#ffd859" stroke-width="1.2" stroke-linecap="round" fill="none"/>
     ${sparkle(46.6, 12, 3)}${sparkle(16.4, 20, 2, .8)}${sparkle(48, 40, 1.4, .6)}`;
 }
-
-// ---------------------------------------------------------------- King's Banner
 
 function bannerStandard(p) {
   const cloth = 'M15 12.4H49V48L41.4 43L32 51.6L22.6 43L15 48z';
@@ -356,8 +338,6 @@ function bannerCrossed(p) {
     ${sparkle(45, 7, 2.4, .9)}${sparkle(14, 52, 1.4, .6)}`;
 }
 
-// ---------------------------------------------------------------- Palantír
-
 function palantirEye(p) {
   const defs = `<defs>${iron(p)}${blur(p, 1.4)}${blur(p, 4)}
     <radialGradient id="${p}orb" cx=".42" cy=".38" r=".66"><stop offset="0" stop-color="#3a2230"/><stop offset=".6" stop-color="#140c16"/><stop offset="1" stop-color="#050307"/></radialGradient>
@@ -431,8 +411,6 @@ function palantirOrbit(p) {
     <circle cx="51.4" cy="15.6" r="1.4" fill="#e0ccff"/><circle cx="51.4" cy="15.6" r="2.8" fill="#c09bff" opacity=".5" filter="url(#${p}blur1.2)"/>
     ${sparkle(46, 44, 2.2, .85)}${sparkle(16, 11, 1.8, .8)}`;
 }
-
-// ---------------------------------------------------------------- Oakenshield
 
 function oakBranch(p) {
   const defs = `<defs>${gold(p)}${gem(p, 'b', '#38bdf8')}${blur(p, 1.2)}${blur(p, 4)}

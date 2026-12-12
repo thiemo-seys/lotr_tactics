@@ -1,10 +1,3 @@
-// Growing power, the Istari trait (docs/design.md section 4, docs/sim-spec.md sections 10.6 and
-// 12.3): each Istari cast that goes off at its release gives every living Istari ally +12 Ability
-// Power for the rest of the fight, after the effects that land at the release; interrupted casts,
-// and casts whose caster dies in the wind-up, give nothing; the trait gives no mana.
-//
-// Boards are in board coordinates: `b` places a team B unit by its board hex (sim-spec 5).
-
 import { describe, expect, it } from 'vitest';
 import { Fight, simulateCombat, type PlacedUnit, type UnitState } from '../src/combat/combat.js';
 import type { CombatEvent } from '../src/combat/events.js';
@@ -27,11 +20,6 @@ function fill(unit: UnitState): void {
   Object.assign(unit, { mana: unit.base.maxMana });
 }
 
-/**
- * Growing power's stacks: fight-long Ability Power buffs from the trait (sim-spec 12.3, 14). The
- * spec doesn't name the `stat` of an Ability Power buff; `abilityPower` is the stat's name in the
- * unit's stats.
- */
 const istariStacks = (events: readonly CombatEvent[]) =>
   ofType(events, 'status').filter((e) => (e as { trait?: string | null }).trait === 'istari');
 
@@ -41,8 +29,6 @@ describe('growing power', () => {
   });
 
   it('gives every living Istari +12 Ability Power at the release, in action-slot order, and its lob lands with it', () => {
-    // Radagast casts Flock on tick 1: a 0.5 s wind-up, so the release is on 16 and the lob lands on
-    // 39 (sim-spec 10.6). Slots by column: Radagast (3, 0) is 0, Gandalf (4, 0) 1.
     const fight = new Fight(input([placed('radagast', 3, 0), placed('gandalf', 4, 0)], [b('gimli', 3, 4)]));
     const [radagast, gandalf, gimli] = [unitOf(fight, 'radagast', 'A'), unitOf(fight, 'gandalf', 'A'), unitOf(fight, 'gimli', 'B')];
     stunUntil(fight, gimli, 100);
@@ -53,18 +39,13 @@ describe('growing power', () => {
       expect.objectContaining({ tick: 16, target: radagast.id, status: 'buff', stat: 'abilityPower', value: 12, expiresTick: null, trait: 'istari' }),
       expect.objectContaining({ tick: 16, target: gandalf.id, status: 'buff', stat: 'abilityPower', value: 12, expiresTick: null, trait: 'istari' }),
     ]);
-    // 100 + 20 (Sorcerer, two Sorcerers) + 12.
     expect([radagast.stats.abilityPower, gandalf.stats.abilityPower]).toEqual([132, 132]);
-    // Flock, 0.8 D magic at cost 2, worked out when it lands: 200 × 0.8 × 1.25 × 132 / 100 = 264, against
-    // Gimli's Magic Resist 40: 188.57 → 189 (sim-spec 10.2).
     expect(ofType(events, 'damage').filter((e) => e.source === radagast.id && e.kind === 'ability').map((e) => [e.tick, e.target, e.amount, e.damageType])).toEqual([
       [39, gimli.id, 189, 'magic'],
     ]);
   });
 
   it('gives nothing without the trait', () => {
-    // Radagast and Saruman: two Sorcerers (+20) but one Istari, Saruman being Isengard. 200 × 0.8 ×
-    // 1.25 × 120 / 100 = 240, against Magic Resist 40: 171.43 → 171.
     const fight = new Fight(input([placed('radagast', 3, 0), placed('saruman', 4, 0)], [b('gimli', 3, 4)]));
     const [radagast, gimli] = [unitOf(fight, 'radagast', 'A'), unitOf(fight, 'gimli', 'B')];
     stunUntil(fight, gimli, 100);
@@ -76,9 +57,6 @@ describe('growing power', () => {
   });
 
   it('comes after a strike’s own effects, so the cast’s strike doesn’t have it and the next one does', () => {
-    // Gandalf casts You shall not pass on tick 1 (0.6 s, release 19) and again on 22, his ready tick
-    // (release 40). 1.0 D magic at cost 5 against Gimli's Magic Resist 40 (Bruiser, cost 3):
-    // 200 × 2 × 1.2 = 480 → 342.86 → 343, then 200 × 2 × 1.32 = 528 → 377.14 → 377.
     const fight = new Fight(input([placed('gandalf', 3, 0), placed('radagast', 5, 0)], [b('gimli', 3, 4)]));
     const [gandalf, gimli] = [unitOf(fight, 'gandalf', 'A'), unitOf(fight, 'gimli', 'B')];
     stunUntil(fight, gimli, 100);
@@ -101,7 +79,6 @@ describe('growing power', () => {
   });
 
   it('goes to every living Istari, both at its one breakpoint, and to no other ally', () => {
-    // Slots by column: Gandalf (1, 0), Radagast (3, 0), Saruman (5, 0), an Isengard Sorcerer, Elrond (6, 0).
     const fight = new Fight(input([placed('radagast', 3, 0), placed('gandalf', 1, 0), placed('saruman', 5, 0), placed('elrond', 6, 0)], [b('gimli', 3, 4)]));
     const [gandalf, radagast] = (['gandalf', 'radagast'] as const).map((id) => unitOf(fight, id, 'A'));
     stunUntil(fight, unitOf(fight, 'gimli', 'B'), 100);
@@ -111,8 +88,6 @@ describe('growing power', () => {
   });
 
   it('gives nothing for an interrupted cast, and comes when the cast goes off again', () => {
-    // Beregond, next to Radagast, bashes him on 13, in his wind-up (release 16): an interrupt. The
-    // stun ends on 43; Radagast casts again then and releases on 58.
     const fight = new Fight(input([placed('radagast', 3, 3), placed('gandalf', 0, 0)], [b('beregond', 3, 4)]));
     const [radagast, beregond] = [unitOf(fight, 'radagast', 'A'), unitOf(fight, 'beregond', 'B')];
     fill(radagast);
@@ -141,7 +116,6 @@ describe('growing power', () => {
   });
 
   it('gives the Istari no mana each second', () => {
-    // Nobody can attack, so the Istari's mana would only come from the trait.
     const fight = new Fight(input([placed('radagast', 3, 0), placed('gandalf', 4, 0)], [b('gimli', 3, 4)]));
     const [radagast, gandalf, gimli] = [unitOf(fight, 'radagast', 'A'), unitOf(fight, 'gandalf', 'A'), unitOf(fight, 'gimli', 'B')];
     fight.applyStatus(gimli.id, gimli.id, { kind: 'stun', seconds: 45 });

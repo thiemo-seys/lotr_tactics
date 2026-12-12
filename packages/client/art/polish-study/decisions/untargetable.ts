@@ -1,7 +1,3 @@
-// Untargetable: Shagrat and Grishnákh attack Frodo, who uses Slip away: untargetable for 2 s, then a
-// strike with Sting. The Orcs lose him, stop and look round; he comes back and strikes. Today he
-// only drops to 35% opacity, with no moment of going or coming back.
-
 import * as THREE from 'three';
 import { decision } from '../decision.js';
 import { Burst, Glow, Ring, additive, easeIn, easeOut, envelope, glowSprite, groundQuad, hash, kick, smooth } from '../kit.js';
@@ -13,26 +9,16 @@ type K = 'frodo' | 'shagrat' | 'grishnakh';
 
 interface Beats {
   readonly cast: number;
-  /** When he becomes untargetable, and when it ends and his strike lands. */
   readonly vanish: number;
   readonly back: number;
-  /** When the Orcs have lost him and start to look round, and when they give up. */
   readonly search: readonly [number, number];
 }
 
-/** Slip away's colour (unit-looks.ts); Sting's blue, which glows when Orcs are near. */
 const SLIP = 0xd8e4ff;
 const STING = 0x8fc8ff;
-/** A physical hit's sparks (look.ts). */
 const SPARKS = 0xffd27a;
-/** The game's fade for an untargetable unit (scene.ts, UNTARGETABLE_OPACITY). */
 const TODAY_OPACITY = 0.35;
 
-/**
- * Turns `actor` to look round between `t0` and `t1` without moving it: its facing is `angle(t)`
- * radians from the way to `towards`, laid down as short steps of a few millimetres, so it is a pure
- * function of time. Its own clip plays on.
- */
 function lookRound(actor: Actor, t0: number, t1: number, towards: THREE.Vector3, angle: (t: number) => number): void {
   const step = 0.04;
   const base = towards.clone().sub(actor.position(t0)).setY(0).normalize();
@@ -43,10 +29,8 @@ function lookRound(actor: Actor, t0: number, t1: number, towards: THREE.Vector3,
   }
 }
 
-/** A turn from `from` to `to` radians between `t0` and `t1`, eased. */
 const turn = (t: number, t0: number, t1: number, from: number, to: number) => from + (to - from) * smooth((t - t0) / (t1 - t0));
 
-/** Today's impact of the strike on Shagrat: the physical sparks and a small glow (effects.ts, land). */
 function impact(ctx: Ctx, at: Actor, t: number): void {
   ctx.add(new Burst(ctx.root, { count: 8, at: at.chest(t), start: t, colour: SPARKS, size: [0.03, 0.06], speed: [3, 6], life: [0.2, 0.3], up: 0.4, glow: true, shard: true, seed: 5 }));
   ctx.add(new Glow(ctx.root, (x) => at.chest(x), (x) => kick(x - t, 0.18, 0.15), 1, 0xfff0d0));
@@ -75,7 +59,6 @@ export default decision<Beats, K>({
     c.shagrat.face = c.frodo;
     c.grishnakh.face = c.frodo;
 
-    // The Orcs' blows before he goes.
     const blows: { t: number; from: Actor; amount: number; text: string }[] = [
       { t: 0.15, from: c.shagrat, amount: 0.14, text: '120' },
       { t: 0.4, from: c.grishnakh, amount: 0.12, text: '105' },
@@ -88,16 +71,13 @@ export default decision<Beats, K>({
       c.frodo.damage(at, b.amount);
       ctx.number(c.frodo, at, b.text, NUMBER_COLOURS.physical);
     }
-    // Grishnákh's next blow comes down where Frodo was, and finds nothing.
     c.grishnakh.play(1.0, 'attack');
     c.grishnakh.play(1.7, 'idle');
 
-    // Slip away: the wind-up and its glow, as the game draws it.
     c.frodo.play(cast, 'cast');
     c.frodo.play(vanish + 0.5, 'idle');
     ctx.add(new Glow(ctx.root, (t) => c.frodo.hand(t), (t) => (t >= cast && t < vanish + 0.1 ? Math.min(1, (t - cast) / (vanish - cast)) * (t < vanish ? 1 : 1 - (t - vanish) / 0.1) : 0), 1.4, SLIP));
 
-    // They look round for him. Shagrat turns one way then the other; Grishnákh steps in, looks, steps back.
     const frodoAt = c.frodo.home;
     const search: [number, number] = [1.45, 2.95];
     lookRound(c.shagrat, 1.45, 2.95, frodoAt, (t) => (t < 2.0 ? turn(t, 1.45, 1.7, 0, 1.15) : t < 2.7 ? turn(t, 2.0, 2.35, 1.15, -1.2) : turn(t, 2.7, 2.95, -1.2, 0)));
@@ -107,14 +87,12 @@ export default decision<Beats, K>({
     lookRound(c.grishnakh, 1.9, 2.65, frodoAt, (t) => (t < 2.3 ? turn(t, 1.9, 2.1, 0, -1.3) : turn(t, 2.3, 2.5, -1.3, 0.9)));
     c.grishnakh.move(2.65, 2.95, g, { face: false });
 
-    // He comes back with Sting's blow already falling.
     c.frodo.play(back - 0.22, 'attack');
     c.frodo.play(back + 0.5, 'idle');
     c.shagrat.hit(back, c.frodo.position(back), 1.3);
     c.shagrat.damage(back, 0.3);
     ctx.number(c.shagrat, back, '338', NUMBER_COLOURS.physical, { big: true });
 
-    // The label's untargetable icon while it lasts, at the left of the bar's top.
     const icon = new THREE.Sprite(new THREE.SpriteMaterial({ map: untargetableIcon(), transparent: true, depthTest: false, depthWrite: false }));
     icon.renderOrder = 13;
     ctx.root.add(icon);
@@ -133,7 +111,6 @@ export default decision<Beats, K>({
     blurb: 'The game as it is.',
     build(ctx, c, b) {
       c.frodo.alpha = (t) => (t >= b.vanish && t < b.back ? TODAY_OPACITY : 1);
-      // The status reaches Frodo, its caster's ally: a glow in the ability's colour.
       ctx.add(new Glow(ctx.root, (t) => c.frodo.chest(t), (t) => kick(t - b.vanish, 0.4, 0.15), 1.6, SLIP));
       impact(ctx, c.shagrat, b.back);
     },
@@ -161,7 +138,6 @@ export default decision<Beats, K>({
           material.uniforms.time.value = t;
           material.uniforms.opacity.value = 1.6 * k + 1.5 * kick(t - b.vanish, 0.35, 0.15) + 1.5 * kick(t - b.back + 0.1, 0.3, 0.3);
         });
-        // Leaves: whirled off him as he goes, and back in as he returns.
         const leafMaterial = new THREE.MeshStandardMaterial({ color: 0xd2e6c8, emissive: 0x6a9a70, emissiveIntensity: 0.6, flatShading: true, side: THREE.DoubleSide });
         const N = 12;
         const leaves = new Outlined(ctx.root, LEAF, N * 2, leafMaterial, { width: 0.3 });
@@ -178,7 +154,6 @@ export default decision<Beats, K>({
             const start = going ? b.vanish - 0.05 + r(2) * 0.1 : b.back - 0.05 - life;
             const x = (t - start) / life;
             if (x < 0 || x >= 1) return null;
-            // Going: out and up in a spiral. Coming: the same path run backwards, into him.
             const y = going ? x : 1 - x;
             const a = r(3) * Math.PI * 2 + y * 4;
             const radius = 0.2 + 0.7 * easeOut(y);
@@ -206,7 +181,6 @@ export default decision<Beats, K>({
         const ringGlow = glowSprite(ctx.root, 0xffd36a, { order: 7 });
         const shadow = groundQuad(ctx.root, 1.6, new THREE.MeshBasicMaterial({ color: 0x000000, map: shadowTexture(), transparent: true, depthWrite: false }));
         ctx.each((t) => {
-          // In his hand as he puts it on; hanging at his chest while he is gone; back in his hand as he takes it off.
           const on = t >= b.vanish - 0.15 && t < b.back + 0.12;
           ring.visible = ringGlow.visible = on;
           if (on) {
@@ -234,7 +208,6 @@ export default decision<Beats, K>({
             (shadow.material as THREE.MeshBasicMaterial).opacity = 0.5 * k;
           }
         });
-        // The world shifts: a dark ripple and the screen dimming as he goes; a flash as he comes back.
         const at = c.frodo.home.clone().setY(0.04);
         ctx.add(new Ring(ctx.root, { at, start: b.vanish, seconds: 0.6, from: 0.2, to: 2.2, colour: 0x1a1220, opacity: 0.75, width: 0.25 }));
         ctx.add(new Ring(ctx.root, { at, start: b.vanish + 0.06, seconds: 0.55, from: 0.2, to: 1.8, colour: 0xffe2a0, opacity: 0.6, width: 0.05, blending: THREE.AdditiveBlending }));
@@ -258,12 +231,10 @@ export default decision<Beats, K>({
           ctx.add(new Burst(ctx.root, { count: 16, at: c.frodo.home.clone().setY(0.45), start: t, colour: 0xa8a39a, size: [0.16, 0.3], speed: [0.8, 1.8], life: [0.55, 0.85], up: 0.6, gravity: -0.6, drag: 4, shape: 'puff', seed }));
         puff(b.vanish - 0.03, 2);
         puff(b.back - 0.08, 3);
-        // A thin wisp keeps curling off him while he is hidden.
         for (let k = 0; k < 6; k++) {
           const t = b.vanish + 0.25 + k * 0.28;
           ctx.add(new Burst(ctx.root, { count: 3, at: c.frodo.home.clone().setY(0.25 + 0.15 * (k % 3)), start: t, colour: 0xb8b2a8, size: [0.08, 0.14], speed: [0.2, 0.45], life: [0.6, 0.8], up: 2, gravity: -0.5, shape: 'puff', opacity: 0.7, seed: 10 + k }));
         }
-        // A "?" over each Orc while it looks for him, and a "!" over Shagrat as the blow lands.
         const question = glyphTexture('?', '#ffe08a');
         const bang = glyphTexture('!', '#ffb070');
         const marks = [c.shagrat, c.grishnakh].map((orc, i) => ({ orc, i, sprite: new THREE.Sprite(new THREE.SpriteMaterial({ map: question, transparent: true, depthTest: false, depthWrite: false })) }));
@@ -317,7 +288,6 @@ export default decision<Beats, K>({
           if (!live) return;
           shell.follow();
           material.uniforms.time.value = t;
-          // The stripes wipe down from his head as he goes, and back up off him as he returns.
           const down = easeOut((t - b.vanish) / wipe);
           const up = easeIn((t - (b.back - 0.05)) / 0.2);
           material.uniforms.cut.value = t < b.back - 0.05 ? top * (1 - down) - 0.05 : top * up - 0.05;
@@ -344,10 +314,8 @@ export default decision<Beats, K>({
           if (t < b.vanish || t >= b.back) return 1;
           return 1 - smooth((t - b.vanish) / 0.12) + smooth((t - (b.back - 0.03)) / 0.03);
         };
-        // The dissolve going, and forming again from the feet up as he comes back.
         const dissolve = ghostMaterial('dissolve', 0x5d7ab8, 0xe8f2ff);
         const burning = ghost(c.frodo, dissolve);
-        // The outline while he is unseen.
         const rim = ghostMaterial('rim', 0x7f9ad8, 0xd8e6ff);
         const outline = ghost(c.frodo, rim);
         const light0 = ctx.light(0);
@@ -385,7 +353,6 @@ export default decision<Beats, K>({
             shadow.position.set(p.x, 0.03, p.z);
             (shadow.material as THREE.MeshBasicMaterial).opacity = 0.55 * s;
           }
-          // Motes: torn off upward as he goes, drifting round him, rushing back in as he returns.
           motes.forEach((m, i) => {
             const r = (n: number) => hash(i, n);
             const a = r(1) * Math.PI * 2 + t * (0.6 + 0.6 * r(2));
@@ -418,7 +385,6 @@ export default decision<Beats, K>({
             m.scale.setScalar(size);
             m.material.opacity = 0.95;
           });
-          // Light: a cold flare as he goes, Sting's blue as he strikes.
           const lk = 4 * kick(t - b.vanish, 0.45, 0.1);
           if (lk > 0.01) {
             light0.position.copy(c.frodo.chest(t)).y += 0.3;
@@ -432,7 +398,6 @@ export default decision<Beats, K>({
             light1.intensity = Math.max(light1.intensity, sk);
           }
         });
-        // The arc of Sting's blow, sweeping across in front of him.
         const arcMaterial = additive(STING);
         const arc = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.62, 32, 1, 0, Math.PI * 0.9), arcMaterial);
         arc.renderOrder = 8;
@@ -451,14 +416,12 @@ export default decision<Beats, K>({
         });
         c.frodo.tint = (t) => ({ colour: STING, k: 0.6 * kick(t - b.back, 0.4, 0.1) + 0.4 * kick(t - b.vanish, 0.25, 0.1) });
         c.shagrat.tint = (t) => ({ colour: 0xffffff, k: 0.5 * kick(t - b.back, 0.15, 0.1) });
-        // Going: a hit-stop, a dark ripple, the screen dimming.
         const at = c.frodo.home.clone().setY(0.04);
         ctx.stop(b.vanish, 0.06);
         ctx.shake(b.vanish, 0.03);
         ctx.screen(b.vanish, '#140e24', 0.35, 0.5);
         ctx.add(new Ring(ctx.root, { at, start: b.vanish, seconds: 0.7, from: 0.3, to: 2.4, colour: 0x120c1c, opacity: 0.8, width: 0.3 }));
         ctx.add(new Ring(ctx.root, { at, start: b.vanish + 0.04, seconds: 0.6, from: 0.3, to: 2, colour: 0xb8c8ff, opacity: 0.8, width: 0.04, blending: THREE.AdditiveBlending }));
-        // Coming back: the strike.
         ctx.stop(b.back, 0.09);
         ctx.shake(b.back, 0.08);
         ctx.screen(b.back, '#e8f2ff', 0.16, 0.25);

@@ -1,4 +1,3 @@
-/* A trait's icon on a hexagon in the trait's own colour (--trait, set on it); grey while the trait isn't active. */
 .trait-badge {
   --face: #2c3544;
   --ink: #a9b3c3;

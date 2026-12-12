@@ -1,11 +1,3 @@
-// A Gift's reward arriving on the play page (docs/game-spec.md section 12, Gifts, The reward
-// arriving): when the person picks a Gift that gives something at once, or one is picked for them as
-// planning ends, the picked card folds away into a spark in its tier's colour, and what it gave flies
-// from there along an arc to where it went, one after another, and pulses as it lands. What flies and
-// where is worked out in rewards.ts; this draws it, with the Web Animations API, so nothing runs in
-// the frame loop. Under reduced motion nothing flies: the card closes and what it gave pulses where
-// it landed.
-
 import { PLAYER, UNITS, type PlayerView, type UnitId } from '@lotr-tactics/sim';
 import { GIFT_TIER_ICONS } from '../icons.js';
 import { portraitUrl } from '../portraits.js';
@@ -16,23 +8,17 @@ import { el, icon } from '../ui/dom.js';
 
 const element = (id: string) => document.getElementById(id) as HTMLElement;
 
-/** A target on the page: an element that pulses as what flies lands on it, or a point on the board. */
 interface Landing {
   readonly at: ScreenPoint;
   readonly element: HTMLElement | null;
 }
 
 export class RewardFlights {
-  /** The person's view the last frame saw, to find a pick between views. */
   private last: PlayerView | null = null;
   private readonly reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
   constructor(private readonly scene: FightScene) {}
 
-  /**
-   * Each frame, before the Gift offer is hidden: with the person's view now, or null out of a game,
-   * plays the reward of a Gift picked since the last.
-   */
   watch(me: PlayerView | null): void {
     const before = this.last;
     this.last = me;
@@ -44,7 +30,6 @@ export class RewardFlights {
   private play(reward: GiftReward): void {
     const from = this.fold(reward);
     const still = this.reducedMotion.matches;
-    // The places are read once the card has folded, when the page has drawn the view that brought them.
     window.setTimeout(
       () => {
         reward.flights.forEach((flight, i) => {
@@ -57,10 +42,6 @@ export class RewardFlights {
     );
   }
 
-  /**
-   * Folds the picked card, or the offer's button while it is hidden, into a spark in the tier's
-   * colour, and gives where the flights leave from: the card's middle.
-   */
   private fold(reward: GiftReward): ScreenPoint {
     const card = reward.option === null ? null : document.querySelector<HTMLElement>(`#gift-options .gift-card:nth-child(${reward.option + 1})`);
     const source = [card, element('gift-options'), element('show-gifts')].find((e) => e !== null && e.getClientRects().length > 0 && e.getBoundingClientRect().width > 0) ?? null;
@@ -68,7 +49,6 @@ export class RewardFlights {
     const at = rect === null ? { x: window.innerWidth / 2, y: window.innerHeight * 0.3 } : { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
     const still = this.reducedMotion.matches;
     if (source !== null && rect !== null && source === card) {
-      // A copy of the card stays where it was as the panel goes, and folds away.
       const ghost = card.cloneNode(true) as HTMLElement;
       ghost.classList.add('reward-fold');
       Object.assign(ghost.style, { left: `${rect.left}px`, top: `${rect.top}px`, width: `${rect.width}px`, height: `${rect.height}px` });
@@ -87,7 +67,6 @@ export class RewardFlights {
       spark.style.left = `${at.x}px`;
       spark.style.top = `${at.y}px`;
       document.body.append(spark);
-      // It glows from the fold until the last flight has left.
       const seconds = flightDelay(reward.flights.length - 1) + REWARD.flight / 2;
       spark.animate(
         [
@@ -101,7 +80,6 @@ export class RewardFlights {
     return at;
   }
 
-  /** Flies what a flight carries from `from` to where it lands, leaving `index` flights after the first, and pulses it there. */
   private fly(flight: RewardFlight, from: ScreenPoint, landing: Landing, index: number): void {
     const piece = flightPiece(flight);
     piece.classList.add('reward-flight');
@@ -124,11 +102,6 @@ export class RewardFlights {
     };
   }
 
-  /**
-   * Where a flight lands: the gold tile; an item's chip in the tray, or the tray's list where the
-   * chip is scrolled out of sight; a unit's bench slot or board hex, or the bench's right end while it
-   * waits for room.
-   */
   private landing(flight: RewardFlight): Landing {
     if (flight.kind === 'gold') return onElement(element('stat-gold'));
     if (flight.kind === 'item') {
@@ -141,7 +114,6 @@ export class RewardFlights {
   }
 }
 
-/** What flies: coins with the gold, an item's chip, or a unit's portrait framed by its cost. */
 function flightPiece(flight: RewardFlight): HTMLElement {
   if (flight.kind === 'gold') return el('div', 'reward-gold', icon('gold'), el('b', '', `+${flight.amount}`));
   if (flight.kind === 'item') return el('div', 'reward-item', itemChip(flight.item, 'md', false));
@@ -157,7 +129,6 @@ function face(id: UnitId): Element {
   return image;
 }
 
-/** What lands pulses once: an element in place, or a ring on the board. */
 function pulse(landing: Landing): void {
   const duration = REWARD.pulse * 1000;
   if (landing.element !== null) {
@@ -189,7 +160,6 @@ function onElement(target: HTMLElement): Landing {
   return { at: { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }, element: target };
 }
 
-/** Whether an element shows within the list that scrolls it. */
 function within(target: HTMLElement, list: HTMLElement): boolean {
   const rect = target.getBoundingClientRect();
   if (rect.width === 0) return false;

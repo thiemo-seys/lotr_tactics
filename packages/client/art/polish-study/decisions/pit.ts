@@ -1,7 +1,3 @@
-// Summon pit: the look picked for summons, From the pits, has the grunts come up out of the ground
-// at their hexes. This decision puts five ways of opening and shutting that pit side by side, on the
-// same scene as the summons decision: the first is the pick as it stands.
-
 import * as THREE from 'three';
 import { stoneTiles } from '../../../src/tiles.js';
 import { decision } from '../decision.js';
@@ -9,7 +5,6 @@ import { Burst, Glow, Ring, additive, canvasTexture, easeIn, easeOut, groundQuad
 import type { Actor, Ctx } from '../stage.js';
 import { DUST, EMBER, R, SHAFT, SUMMON, back, corners, fromThePits, holeMaterial, lavaMaterial, reveal, seamsTexture, tileAt, wallMaterial, type Beats, type K } from './summon.js';
 
-/** The tile's own colour and stone shading, for pieces of the tile that move. */
 function stoneOf(ctx: Ctx, at: THREE.Vector3): { tile: THREE.Color; stone: THREE.MeshStandardMaterial } {
   const tile = tileAt(ctx, at).colour.multiplyScalar(0.82);
   const stone = new THREE.MeshStandardMaterial({ color: tile.clone(), flatShading: true, transparent: true });
@@ -17,7 +12,6 @@ function stoneOf(ctx: Ctx, at: THREE.Vector3): { tile: THREE.Color; stone: THREE
   return { tile, stone };
 }
 
-/** The hole through the board at a hex and the shaft of fire under it, drawn after the board and before the units. */
 function shaftAt(ctx: Ctx, at: THREE.Vector3): (t: number, open: boolean) => void {
   const hole = new THREE.Mesh(new THREE.CircleGeometry(R, 6, Math.PI / 2).rotateX(-Math.PI / 2), holeMaterial());
   hole.position.set(at.x, 0.001, at.z);
@@ -44,7 +38,6 @@ function shaftAt(ctx: Ctx, at: THREE.Vector3): (t: number, open: boolean) => voi
   };
 }
 
-/** The hex's seams glowing: quickening before it splits, then white-hot where it has shut, cooling. */
 function seams(ctx: Ctx, at: THREE.Vector3, opens: number, shuts: number, texture: THREE.Texture): void {
   const quad = groundQuad(ctx.root, 2 * R * 1.04, additive(0xff7a2a, texture), 0.012);
   const hot = new THREE.Color(0xffe0a0);
@@ -61,7 +54,6 @@ function seams(ctx: Ctx, at: THREE.Vector3, opens: number, shuts: number, textur
   });
 }
 
-/** Firelight at a hex, at the height and strength `f` gives, or none. */
 function firelight(ctx: Ctx, i: number, at: THREE.Vector3, f: (t: number) => { k: number; y: number }): void {
   const light = ctx.light(i as 0 | 1);
   ctx.each((t) => {
@@ -73,7 +65,6 @@ function firelight(ctx: Ctx, i: number, at: THREE.Vector3, f: (t: number) => { k
   });
 }
 
-/** The grunt hidden in the shaft until `start`, then up out of it in a leap and down onto its hex. Returns when it lands. */
 function leap(ctx: Ctx, g: Actor, b: Beats, start: number, o: { climb?: number; drop?: number; apex?: number; from?: number } = {}): number {
   const climb = o.climb ?? 0.3;
   const drop = o.drop ?? 0.18;
@@ -89,7 +80,6 @@ function leap(ctx: Ctx, g: Actor, b: Beats, start: number, o: { climb?: number; 
   return start + climb + drop;
 }
 
-/** Glowing from the fire, cooling once it has landed. */
 function hot(g: Actor, from: number, lands: number, k = 0.6): void {
   g.tint = (t) => {
     const x = t < from ? 0 : k * (1 - smooth((t - lands) / 1));
@@ -98,16 +88,10 @@ function hot(g: Actor, from: number, lands: number, k = 0.6): void {
 }
 
 interface Slab {
-  /** Turns the slab on its hinge, positive taking its free edge down, and moves the hinge up and out. */
   place(angle: number, lift?: number, out?: number): void;
   show(visible: boolean): void;
 }
 
-/**
- * A piece of the tile: a polygon of its top in the tile's own coordinates (x, z), as thick as the
- * tile, hinged on the edge from `a` to `b`. Its stone matches the tile's, as the tile shader reads
- * the tile's own coordinates.
- */
 function slab(ctx: Ctx, at: THREE.Vector3, points: readonly THREE.Vector2[], a: THREE.Vector2, b: THREE.Vector2, material: THREE.Material): Slab {
   const thick = 0.12;
   const geometry = new THREE.ExtrudeGeometry(new THREE.Shape(points.map((p) => new THREE.Vector2(p.x, -p.y))), { depth: thick, bevelEnabled: false });
@@ -136,7 +120,6 @@ function slab(ctx: Ctx, at: THREE.Vector3, points: readonly THREE.Vector2[], a: 
   };
 }
 
-/** The ground's answer as a pit shuts: dust out from under it, sparks from the seams, steam, a small shake. */
 function slam(ctx: Ctx, at: THREE.Vector3, t: number, i: number): void {
   ctx.add(new Ring(ctx.root, { at: at.clone().setY(0.05), start: t, seconds: 0.45, from: 0.5, to: 1.35, colour: 0xd8c4a0, opacity: 0.8, width: 0.1, sides: 6 }));
   ctx.add(new Burst(ctx.root, { count: 12, at: at.clone().setY(0.06), start: t, colour: DUST, size: [0.08, 0.15], speed: [1.2, 2.4], life: [0.4, 0.7], up: 0.2, gravity: 1, shape: 'puff', opacity: 0.7, seed: 10 + i }));
@@ -145,22 +128,17 @@ function slam(ctx: Ctx, at: THREE.Vector3, t: number, i: number): void {
   ctx.shake(t, 0.035);
 }
 
-/** As a pit opens: fire and embers up out of it, and a burst of light. */
 function burst(ctx: Ctx, at: THREE.Vector3, t: number, i: number): void {
   ctx.add(new Burst(ctx.root, { count: 24, at: at.clone().setY(0.05), start: t + 0.03, colour: 0xffa040, size: [0.02, 0.05], speed: [1.5, 3.5], life: [0.4, 0.9], up: 3, gravity: 1, glow: true, stagger: 0.3, seed: 60 + i }));
   ctx.add(new Glow(ctx.root, () => at.clone().setY(0.2), (s) => 0.9 * kick(s - t, 0.3, 0.06), 1.8, 0xff7a30));
 }
 
-/** Gothmog's call, which every pit shares: a shake, a hit-stop and a flash of fire as the ground breaks. */
 function call(ctx: Ctx, c: Record<K, Actor>, b: Beats): void {
   ctx.shake(b.arrive, 0.07);
   ctx.stop(b.arrive + 0.02, 0.06);
   ctx.screen(b.arrive, '#ff8a40', 0.12, 0.3);
   ctx.add(new Ring(ctx.root, { at: c.gothmog.position(b.arrive).setY(0.05), start: b.arrive, seconds: 0.5, from: 0.4, to: 2.4, colour: EMBER, opacity: 0.9, width: 0.05, blending: THREE.AdditiveBlending, sides: 6 }));
 }
-
-// ---------------------------------------------------------------------------------------------
-// 2. Heaved crater: the six wedges shoved up and apart
 
 function crater(ctx: Ctx, c: Record<K, Actor>, b: Beats): void {
   const texture = seamsTexture();
@@ -177,7 +155,6 @@ function crater(ctx: Ctx, c: Record<K, Actor>, b: Beats): void {
     ctx.each((t) => {
       const open = t >= opens && t < lands;
       shaft(t, open);
-      // Shoved up with a jolt, trembling as the fire pushes under them, then dropped back flat.
       const up = back(Math.min(1, Math.max(0, (t - opens) / 0.16)), 2) * (1 - easeIn(Math.min(1, Math.max(0, (t - settles) / 0.15))));
       wedges.forEach((w, k) => {
         w.show(open);
@@ -194,10 +171,6 @@ function crater(ctx: Ctx, c: Record<K, Actor>, b: Beats): void {
   call(ctx, c, b);
 }
 
-// ---------------------------------------------------------------------------------------------
-// 3. Fissure: the hex tears in two along a jagged line, both halves tipping into the chasm
-
-/** The tear across the hex, corner to corner along z, jagged. */
 function tear(): THREE.Vector2[] {
   const points: THREE.Vector2[] = [];
   for (let j = 0; j <= 8; j++) {
@@ -221,7 +194,6 @@ function tearTexture(line: readonly THREE.Vector2[]): THREE.CanvasTexture {
     g.beginPath();
     line.forEach((p, k) => (k === 0 ? g.moveTo(c + p.x * scale, c + p.y * scale) : g.lineTo(c + p.x * scale, c + p.y * scale)));
     g.stroke();
-    // Hairline branches off the tear, and the rim.
     g.lineWidth = 3;
     line.slice(2, 7).forEach((p, k) => {
       const side = k % 2 === 0 ? 1 : -1;
@@ -255,7 +227,6 @@ function fissure(ctx: Ctx, c: Record<K, Actor>, b: Beats): void {
     ctx.each((t) => {
       const open = t >= opens && t < lands;
       shaft(t, open);
-      // Torn apart, grinding: the halves drop in a jerk, then swing back up and slam together.
       const x = Math.min(1, Math.max(0, (t - opens) / 0.18));
       const jerk = x < 0.5 ? 0.6 * easeOut(x / 0.5) : 0.6 + 0.4 * easeIn((x - 0.5) / 0.5);
       const angle = 1.0 * jerk * (1 - easeIn(Math.min(1, Math.max(0, (t - shuts) / 0.12))));
@@ -272,9 +243,6 @@ function fissure(ctx: Ctx, c: Record<K, Actor>, b: Beats): void {
   });
   call(ctx, c, b);
 }
-
-// ---------------------------------------------------------------------------------------------
-// 4. Fire lift: the whole tile sinks into the fire and comes back up with the grunt on it
 
 function lift(ctx: Ctx, c: Record<K, Actor>, b: Beats): void {
   const texture = seamsTexture();
@@ -293,7 +261,6 @@ function lift(ctx: Ctx, c: Record<K, Actor>, b: Beats): void {
     tile.visible = false;
     ctx.root.add(tile);
     const shaft = shaftAt(ctx, at);
-    /** The top of the tile: dropping, at the bottom in the fire, then up past the ground and back down onto it. */
     const level = (t: number) => {
       if (t < sank) return bottom * easeIn(Math.max(0, (t - opens) / (sank - opens)));
       if (t < rises) return bottom;
@@ -313,15 +280,11 @@ function lift(ctx: Ctx, c: Record<K, Actor>, b: Beats): void {
     seams(ctx, at, opens, lands, texture);
     firelight(ctx, i, at, (t) => ({ k: t >= opens && t < lands ? 7 : 2 * (t >= lands ? 1 - smooth((t - lands) / 1.2) : 0), y: t < lands ? Math.min(0.4, level(t) + 0.6) : 0.4 }));
     burst(ctx, at, opens, i);
-    // Fire licking up round the tile's edges as it comes.
     ctx.add(new Burst(ctx.root, { count: 26, at: at.clone().setY(-0.7), start: rises, colour: 0xff7a2a, size: [0.08, 0.16], speed: [0.9, 1.7], life: [0.35, 0.6], up: 3.2, gravity: -3, drag: 0.5, glow: true, opacity: 0.8, stagger: rise - 0.1, seed: 80 + i }));
     slam(ctx, at, lands, i);
   });
   call(ctx, c, b);
 }
-
-// ---------------------------------------------------------------------------------------------
-// 5. Eruption: no pit to see, a column of fire bursts up out of the hex and the grunt is in it
 
 function flameMaterial(): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
@@ -330,8 +293,8 @@ function flameMaterial(): THREE.ShaderMaterial {
     depthWrite: false,
     blending: THREE.AdditiveBlending,
     side: THREE.DoubleSide,
-    vertexShader: /* glsl */ `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-    fragmentShader: /* glsl */ `
+    vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `
       uniform float time; uniform float k;
       varying vec2 vUv;
       ${NOISE_GLSL}
@@ -358,14 +321,12 @@ function eruption(ctx: Ctx, c: Record<K, Actor>, b: Beats): void {
     column.renderOrder = 3;
     column.visible = false;
     ctx.root.add(column);
-    // Up through the floor inside the fire: the board hides what is still under it.
     reveal(g, b, (t) => (t < opens + 0.04 ? 0 : 1));
     g.barShown = (t) => t >= lands;
     hot(g, opens, lands + 0.2, 1);
     ctx.each((t) => {
       const x = t - opens;
       if (x < up) g.group.position.y += -0.9 * (1 - easeOut(Math.max(0, x / up)));
-      // Bursts up tall, roars, then falls back into the ground.
       const grow = easeOut(Math.min(1, Math.max(0, x / 0.1)));
       const fall = smooth((x - 0.35) / 0.3);
       const k = x < 0 ? 0 : grow * (1 - fall);
@@ -386,8 +347,6 @@ function eruption(ctx: Ctx, c: Record<K, Actor>, b: Beats): void {
   });
   call(ctx, c, b);
 }
-
-// ---------------------------------------------------------------------------------------------
 
 const AAA = 'AAA: ';
 

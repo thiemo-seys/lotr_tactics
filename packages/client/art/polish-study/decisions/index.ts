@@ -1,5 +1,3 @@
-// The decisions of the polish study, in the order the page lists them: the ones seen in most fights first.
-
 import type { Decision } from '../decision.js';
 import shield from './shield.js';
 import heal from './heal.js';

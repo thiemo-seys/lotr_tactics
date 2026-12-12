@@ -1,41 +1,29 @@
-// The play page's trait highlight in the scene (docs/game-spec.md section 12, The trait highlight):
-// while a trait's line is hovered, a sigil turns on the ground under each unit that counts towards
-// it, a ring in the trait's colour with its icon in medallions round it. Nothing else on the board
-// changes. Each trait's sigil is drawn once into a texture, the first time it is needed.
-
 import * as THREE from 'three';
 import type { ItemId, Team, TraitId } from '@lotr-tactics/sim';
 import { iconSvg, TRAIT_ICONS } from './icons.js';
 import { SIGILS } from './look.js';
 import { TRAIT_COLOURS } from './traits.js';
 
-/** A unit, as the sigils ask whether it counts towards the trait. */
 export interface SigilUnit {
   readonly unitId: string;
   readonly items: readonly ItemId[];
 }
 
-/** The trait hovered, and which units count towards it (play/trait-highlight.ts). */
 export interface TraitLit {
   readonly trait: TraitId;
   readonly match: (unit: SigilUnit) => boolean;
 }
 
-/** What the sigils need of a unit's view in the scene. */
 export interface SigilView {
-  /** Placed where the unit stands. */
   readonly group: THREE.Object3D;
   readonly unitId: string;
-  /** The near side, A, is the person's in a fight. */
   readonly look: Team;
   readonly overlay: { readonly items: readonly ItemId[] };
 }
 
-/** A trait's sigil as a texture; `drawn` is called if it is finished later, as its icon loads. */
 export type SigilTexture = (trait: TraitId, drawn: () => void) => THREE.Texture;
 
 export class Sigils {
-  /** The sigils, which the scene adds. */
   readonly group = new THREE.Group();
   private lit: TraitLit | null = null;
   private readonly textures = new Map<TraitId, THREE.Texture>();
@@ -43,17 +31,14 @@ export class Sigils {
   private readonly geometry = new THREE.PlaneGeometry(SIGILS.size, SIGILS.size);
   private readonly material = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false });
   private readonly at = new THREE.Vector3();
-  /** The unit asked about, kept so a frame allocates nothing. */
   private readonly unit: { unitId: string; items: SigilUnit['items'] } = { unitId: '', items: [] };
   private shown = 0;
 
-  /** `changed` asks the scene for a frame, as a sigil's texture is finished; `texture` draws one. */
   constructor(
     private readonly changed: () => void,
     private readonly texture: SigilTexture = sigilTexture,
   ) {}
 
-  /** Puts sigils under the units of the trait `lit`, or none, asking for a frame if that changes them. */
   show(lit: TraitLit | null): void {
     if (lit === this.lit) return;
     this.lit = lit;
@@ -64,11 +49,6 @@ export class Sigils {
     this.changed();
   }
 
-  /**
-   * Places the sigils for the frame about to be drawn: under every unit of the board and bench on
-   * screen in `planning` that counts, and the near side's in `fight`; the far side's never. They turn
-   * at `seconds`, unless `still`, as reduced motion asks.
-   */
   update(planning: Iterable<SigilView>, fight: readonly SigilView[], seconds: number, still: boolean): void {
     if (this.lit === null && this.shown === 0) return;
     this.shown = 0;
@@ -110,13 +90,8 @@ export class Sigils {
   }
 }
 
-/** The ink of the medallions, dark under any trait's colour, as the shop's lit trait names. */
 const INK = '#1b120a';
 
-/**
- * A trait's sigil, drawn on a canvas: a glowing ring in its colour, a dashed ring inside it, and its
- * icon in medallions on the outer ring. The ring is there at once and the icons once they load.
- */
 export function sigilTexture(trait: TraitId, drawn: () => void): THREE.Texture {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = SIGILS.pixels;
@@ -167,7 +142,6 @@ export function sigilTexture(trait: TraitId, drawn: () => void): THREE.Texture {
   return texture;
 }
 
-/** An icon as an SVG file of its own, in `colour`, with the fills the page's styles give it (style.css, `.icon .f`). */
 function iconImage(name: (typeof TRAIT_ICONS)[TraitId], colour: string): string {
   return iconSvg(name)
     .replace('<svg ', `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" style="color:${colour}" `)

@@ -1,9 +1,3 @@
-// The play page's side panels (docs/game-spec.md section 12): the trait tracker on the left, from
-// the sim's count of the board on screen, the person's or another player's they are looking at, or
-// the person's side while their fight plays, and the players list on the right with the person's
-// Gifts under it, as they were in planning while the fight plays (PlayFlow.shownView). A player's
-// row shows their board when clicked.
-
 import { GIFTS, TRAITS, type GiftId, type GiftRecord, type OwnedUnit, type Place, type PlayerView } from '@lotr-tactics/sim';
 import { fellowshipChange, lastingTotal, totalText, type AmpChange } from '../gifts.js';
 import { ordinal, type PlayFlow, type TrackedTeam } from '../flow.js';
@@ -16,13 +10,6 @@ import { traitBadge } from '../ui/chips.js';
 import { el, icon, rebuild } from '../ui/dom.js';
 import { setTip } from '../ui/tooltip.js';
 
-/**
- * Whose board the trait tracker shows, besides its units: `owner` names the player when it isn't the
- * person's own; `heat` and `pits` are that player's forge of Erebor's heat and breeding pits stacks,
- * which the Dwarf and Isengard rows show; `ring` is where the One Ring is on the person's own board,
- * for whom its Sages would feed; and on another player's board in planning, `hunt` gives the person's
- * unit their Nazgûl would hunt, for the Nazgûl trait's tooltip.
- */
 export interface TrackerOwner {
   readonly owner?: string | null;
   readonly heat?: number | null;
@@ -31,7 +18,6 @@ export interface TrackerOwner {
   readonly hunt?: (() => OwnedUnit | null) | null;
 }
 
-/** What the trait tracker last showed: a new team comes with each state from the game, and each fight. */
 let tracked: { team: TrackedTeam | null; owner: string | null; heat: number | null; pits: number | null; ring: TrackerOwner['ring']; hunt: (() => OwnedUnit | null) | null } = {
   team: null,
   owner: null,
@@ -41,7 +27,6 @@ let tracked: { team: TrackedTeam | null; owner: string | null; heat: number | nu
   hunt: null,
 };
 
-/** The trait tracker: every trait on a board, or the person's side in a fight, active ones first. */
 export function renderTraits(panel: HTMLElement, team: TrackedTeam, { owner = null, heat = null, pits = null, ring = null, hunt = null }: TrackerOwner = {}): void {
   if (team === tracked.team && owner === tracked.owner && heat === tracked.heat && pits === tracked.pits) {
     tracked.hunt = hunt;
@@ -60,17 +45,12 @@ export function renderTraits(panel: HTMLElement, team: TrackedTeam, { owner = nu
 }
 
 function traitRow(row: TraitRow, owner: string | null, heat: number | null, pits: number | null): HTMLElement {
-  // A crest's +1 shows beside the count, as a pip in its tier's colour.
   const pip = row.crest === null ? null : el('span', `crest-pip tier-${row.crest.tier}`, icon('brooch'), '+1');
-  // How many count and the next breakpoint, or how many alone once the top one is reached; a crest
-  // with no unit of its trait says what it needs instead.
   const count = row.waiting
     ? el('span', 'trait-count', pip)
     : el('span', 'trait-count', pip, el('b', '', String(row.count)), row.next === null ? null : el('span', 'trait-next', `/${row.next}`));
   const top = row.level !== null && row.next === null;
-  // The forge's heat, on the Dwarf row, set apart from the count.
   const forge = forgeProgress(row.trait, heat);
-  // The breeding pits' stacks, on the Isengard row, set apart from the count as a White Hand's banner.
   const stacks = row.trait === 'isengard' && pits !== null ? pits : null;
   const item = el(
     'div',
@@ -82,7 +62,6 @@ function traitRow(row: TraitRow, owner: string | null, heat: number | null, pits
     stacks === null ? null : el('span', 'trait-heat trait-pits', icon('isengard'), el('b', '', String(stacks))),
   );
   item.style.setProperty('--trait', TRAIT_COLOURS[row.trait]);
-  // Hovered or focused, it highlights the trait's units (play/trait-highlight.ts).
   item.dataset.trait = row.trait;
   item.tabIndex = 0;
   const crest = row.crest === null ? '' : `, ${row.waiting ? 'a crest waiting for one' : 'one of them a crest'}`;
@@ -91,17 +70,10 @@ function traitRow(row: TraitRow, owner: string | null, heat: number | null, pits
     'aria-label',
     `${row.name}: ${row.count}${crest}${row.level === null ? ', not active' : `, active at ${row.breakpoints[row.level]}`}${next}${forge === null ? '' : `, forge heat ${forge}`}${stacks === null ? '' : `, breeding pits ${stacks} ${stacks === 1 ? 'stack' : 'stacks'}`}`,
   );
-  // The rows are rebuilt only when the counts change, so the trait's units are read from the board
-  // and bench on screen when hovered: buying or benching a unit changes them without changing a row.
   setTip(item, () => traitTip(row.trait, row, owner, tracked.team === null ? undefined : traitUnits(row.trait, tracked.team), notesOf(row, owner, stacks)));
   return item;
 }
 
-/**
- * What a trait does on the board on screen now, for its tooltip: the breeding pits' stacks on the
- * Isengard row; with the Sage trait active, whom its Sages would feed; and on another player's board,
- * with their Nazgûl active, whom of the person's they would hunt.
- */
 function notesOf(row: TraitRow, owner: string | null, stacks: number | null): string[] {
   const own = owner === null;
   if (row.trait === 'isengard' && stacks !== null) {
@@ -115,24 +87,16 @@ function notesOf(row: TraitRow, owner: string | null, stacks: number | null): st
 
 let listed: { state: unknown; lobby: unknown; viewing: string; move: string } = { state: null, lobby: null, viewing: '', move: '' };
 
-/** A unit being dragged in planning, and where the drop would put it, which The Fellowship's chip shows the amp after. */
 export type DragMove = { readonly from: Place; readonly to: Place } | null;
 
-/**
- * The players list, in standings order, with the person's Gifts under it. Clicking a player shows
- * their board. `move` is a unit's drop the person is dragging towards, for The Fellowship's chip.
- */
 export function renderPlayers(panel: HTMLElement, flow: PlayFlow, move: DragMove = null): void {
-  // As it was in planning while the person's fight plays, so it doesn't give the outcome away.
   const s = flow.shownView();
-  // Which boards can be looked at, and whose is on screen.
   const viewing = `${flow.canViewBoards}-${flow.viewed()?.seat ?? flow.you}`;
   const moveKey = JSON.stringify(move);
   if (listed.state === s && listed.lobby === flow.lobby && listed.viewing === viewing && listed.move === moveKey) return;
   listed = { state: s, lobby: flow.lobby, viewing, move: moveKey };
   const rows = playerRows(s.players, flow.lobby?.seats, flow.you, s.ring, (seat) => flow.seatName(seat));
   const shown = flow.viewed()?.seat ?? flow.you;
-  // Rebuilding the rows would lose the keyboard's place in the list, so it is given back after.
   const focused = panel.contains(document.activeElement) ? (document.activeElement as HTMLElement).dataset.seat : undefined;
   const amp = s.me.gifts.includes('fellowship') ? fellowshipChange(s.me, move) : null;
   rebuild(panel, JSON.stringify([rows, s.ring.corruption, s.me.gifts, s.me.giftRecords, amp, viewing]), () => [
@@ -149,14 +113,12 @@ export function renderPlayers(panel: HTMLElement, flow: PlayFlow, move: DragMove
   if (focused !== undefined) panel.querySelector<HTMLElement>(`.player-row[data-seat="${focused}"]`)?.focus();
 }
 
-/** A row's board: whether it is the one on screen, and how to show it. */
 interface RowBoard {
   readonly shown: boolean;
   readonly open: () => void;
 }
 
 function playerRow(row: PlayerRow, corruption: number, board: RowBoard | null): HTMLElement {
-  // The winner has a place too, but isn't out.
   const out = row.placement !== null && row.placement > 1;
   const badges = el(
     'span',
@@ -166,7 +128,6 @@ function playerRow(row: PlayerRow, corruption: number, board: RowBoard | null): 
     row.away ? el('span', 'badge away', icon('away')) : null,
     board?.shown === true && !row.you ? el('span', 'badge viewing', icon('viewer')) : null,
   );
-  // A medallion with the player's crest, ringed by their HP, beside a plate with their name and HP.
   const crest = el('span', 'crest', icon(row.crest === null ? 'board' : TRAIT_ICONS[row.crest.origin]));
   if (row.crest !== null) crest.style.setProperty('--crest', row.crest.colour);
   const status =
@@ -209,14 +170,8 @@ function playerRow(row: PlayerRow, corruption: number, board: RowBoard | null): 
   return item;
 }
 
-/** The total each lasting Gift's chip last showed, so one that grows swells (docs/game-spec.md section 12, What a lasting Gift has given). */
 const shownTotals = new Map<GiftId, number>();
 
-/**
- * The person's Gifts, each with its tier's icon and what it does when hovered, with what it drew if
- * it drew at random. A lasting Gift's chip ends with what it has given so far, swelling as it grows,
- * and The Fellowship's with its amp now, and what a unit's drop would make it.
- */
 function yourGifts(p: PlayerView, amp: AmpChange | null): HTMLElement[] {
   if (p.gifts.length === 0) return [];
   const list = el(
@@ -239,12 +194,10 @@ function yourGifts(p: PlayerView, amp: AmpChange | null): HTMLElement[] {
   return [list];
 }
 
-/** What a Gift's chip ends with: a lasting Gift's total so far, or The Fellowship's amp; nothing for the rest. */
 function giftValue(id: GiftId, record: GiftRecord | undefined, amp: AmpChange | null): HTMLElement | null {
   if (id === 'fellowship' && amp !== null) {
     const now = `+${amp.now}%`;
     if (amp.after === null) return el('span', 'gift-value', now);
-    // Where the row is narrow, what it would become goes under what it is.
     return el('span', 'gift-value change', el('span', '', now, el('i', '', ' →')), el('b', amp.after > amp.now ? 'up' : 'down', `+${amp.after}%`));
   }
   const total = record === undefined ? null : lastingTotal(record);

@@ -1,11 +1,3 @@
-// The ability-sound study (README.md): every unit's ability, with synthesized takes for each, played
-// over the game's own fight viewer. Each unit's cast is a short staged fight in the sim, with the
-// caster at full mana, so the view shows the real models, clips and effects, and each part of a take
-// is timed from the real `cast` event: the wind-up, each hit's release and each hit's landing.
-//
-// Open /art/sound-study/index.html in `pnpm dev`; `build.mjs <out dir>` builds it to stand alone.
-// Not part of the game: the fights here are staged by setting a unit's mana by hand.
-
 import * as THREE from 'three';
 import { TICKS_PER_SECOND, UNITS } from '@lotr-tactics/sim';
 import { Playback } from '../../src/playback.js';
@@ -16,20 +8,14 @@ import { stage, timing } from './staging.js';
 import { STUDY, type Take } from './takes.js';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
-/** Real time before the staged fight starts moving, so the cast isn't the first thing drawn. */
 const LEAD = 0.35;
-/** How long the view runs on after the sound has died away. */
 const TAIL = 1.5;
 
 const TIMINGS = STUDY.map(timing);
 
-// ---------------------------------------------------------------------------------------------
-// A take put together on its timing: every tone, from the cast
-
 interface Built {
   readonly tones: readonly Tone[];
   readonly marks: readonly { readonly at: number; readonly label: string }[];
-  /** Seconds from the cast to the last tone's end. */
   readonly length: number;
 }
 
@@ -41,7 +27,6 @@ function build(i: number, take: Take): Built {
   const rel = t.releases.map((r) => r - t.cast);
   const imp = t.impacts.map((x) => x - t.cast);
   const tones: Tone[] = [...take.cast];
-  // A hit's release lasts to its impact; a single release with several impacts, a charge's, to the last.
   rel.forEach((r, k) => take.release !== undefined && tones.push(...shift(take.release(k, ((rel.length === 1 ? imp.at(-1) : imp[k]) ?? r) - r), r)));
   imp.forEach((x, k) => tones.push(...shift(take.impact(k), x)));
   const first = imp[0] ?? 0;
@@ -49,9 +34,6 @@ function build(i: number, take: Take): Built {
   const marks = [{ at: 0, label: 'cast' }, ...(strike ? [{ at: first, label: 'strike' }] : [{ at: rel[0] ?? 0, label: 'release' }, { at: first, label: imp.length > 1 ? 'impacts' : 'impact' }])];
   return { tones, marks, length: Math.max(...tones.map(toneEnd)) };
 }
-
-// ---------------------------------------------------------------------------------------------
-// The score: pitch on a log scale over time, loudness as thickness
 
 const LO = Math.log(30);
 const HI = Math.log(14000);
@@ -101,9 +83,6 @@ function draw(svg: SVGSVGElement, b: Built, mini: boolean): void {
   svg.dataset.w = String(W - L - R);
   svg.dataset.span = String(span);
 }
-
-// ---------------------------------------------------------------------------------------------
-// Sound: as src/audio.ts plays a cue, with a pitch factor
 
 let ctx: AudioContext | null = null;
 let out: GainNode;
@@ -170,29 +149,18 @@ function playTone(c: AudioContext, t: Tone, now: number, f: number): void {
   source.onended = () => gain.disconnect();
 }
 
-// ---------------------------------------------------------------------------------------------
-// The page
-
-// A new key for the seventh round, whose units' takes moved: picks kept under the old one would
-// point at its new takes.
 const PICKS_KEY = 'ability-sound-picks-a1';
-// The takes chosen so far are the picks to start from, until the person picks in this browser, but
-// for the units picking again since their abilities changed.
 let picks: Record<string, number> = Object.fromEntries(STUDY.flatMap((u) => (u.chosen === undefined || u.changed !== undefined ? [] : [[u.id, u.chosen]])));
 try {
   const kept = localStorage.getItem(PICKS_KEY);
   if (kept !== null) picks = JSON.parse(kept) as Record<string, number>;
-} catch {
-  // Picks last only as long as the page.
-}
-// The page opens on the first unit with no take chosen yet, or else on the first picking again.
+} catch {}
 const unchosen = STUDY.findIndex((u) => u.chosen === undefined);
 const FIRST = Math.max(0, unchosen >= 0 ? unchosen : STUDY.findIndex((u) => u.changed !== undefined));
 let cur = { u: FIRST, k: picks[STUDY[FIRST]!.id] ?? 0 };
 
 const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z" fill="currentColor"/></svg>';
 
-/** The chosen unit's ability and takes, on the right. */
 function renderUnit(): void {
   const u = STUDY[cur.u]!;
   const unit = UNITS[u.id];
@@ -225,21 +193,15 @@ function drawAll(): void {
   $('picks').innerHTML = STUDY.map((x) => `<div><span>${UNITS[x.id].name}</span><span>${picks[x.id] !== undefined ? x.takes[picks[x.id]!]!.name : 'none yet'}</span></div>`).join('');
 }
 
-// Where the page is shared from a host that serves the models from elsewhere, `assets.json` beside
-// it maps each model's path, such as `models/gandalf.glb`, to its URL. Without it they load as usual.
 try {
   const response = await fetch('./assets.json');
   const urls = response.ok ? ((await response.json()) as Record<string, string>) : {};
   THREE.DefaultLoadingManager.setURLModifier((url) => urls[url.split('/').slice(-2).join('/')] ?? url);
-} catch {
-  // No map: the models load from beside the page.
-}
+} catch {}
 
-// The view: the game's fight scene, showing the chosen unit's staged fight.
 const scene = new FightScene($('view'));
 let playback: Playback;
 let staged = -1;
-/** Where the shown run is in time: the audio clock's time at the fight's start, and when it stops. */
 let run: { start: number; stop: number; cast: number } | null = null;
 
 function show(ui: number): void {
@@ -269,7 +231,6 @@ function play(): void {
   run = { start, stop: t.cast + b.length + TAIL, cast: t.cast };
 }
 
-/** Moves the fight on to the audio clock, and the score's playhead with it. */
 function follow(): void {
   if (run === null || ctx === null) return;
   const seconds = Math.min(ctx.currentTime - run.start, run.stop);
@@ -312,7 +273,6 @@ async function copy(text: string): Promise<void> {
   }
 }
 
-/** Shows a unit's takes and its staged fight, at its pick. */
 function selectUnit(ui: number): void {
   cur = { u: ui, k: picks[STUDY[ui]!.id] ?? 0 };
   renderUnit();
@@ -342,9 +302,7 @@ document.addEventListener('click', (e) => {
     else picks[id] = k;
     try {
       localStorage.setItem(PICKS_KEY, JSON.stringify(picks));
-    } catch {
-      // Picks last only as long as the page.
-    }
+    } catch {}
     drawAll();
     return;
   }
@@ -363,8 +321,6 @@ $('copy').addEventListener('click', () => {
   void copy(parts.join('\n'));
 });
 $('copyPicks').addEventListener('click', () => void copy(STUDY.map((u) => `${UNITS[u.id].name} (${UNITS[u.id].ability.name}): ${picks[u.id] !== undefined ? u.takes[picks[u.id]!]!.name : 'no pick'}`).join('\n')));
-// Space plays the take again, up and down play the take above or below, and left and right go
-// from unit to unit.
 document.addEventListener('keydown', (e) => {
   const target = e.target as HTMLElement;
   if (target.closest('input, summary') !== null || e.altKey || e.ctrlKey || e.metaKey) return;
@@ -382,8 +338,6 @@ new ResizeObserver(() => drawAll()).observe($('panel'));
 renderUnit();
 drawAll();
 show(FIRST);
-// For checking the page in a headless browser: where the shown fight is, and its staging.
-// `at(unit, seconds)` shows a unit's staged fight that far in, silently, for stills.
 function at(ui: number, seconds: number): void {
   show(ui);
   playback.playing = true;

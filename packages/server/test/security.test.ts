@@ -5,11 +5,9 @@ describe('originAllowed', () => {
   it('lets a page open a WebSocket on its own origin', () => {
     expect(originAllowed('http://localhost:8080', 'localhost:8080', [])).toBe(true);
     expect(originAllowed('https://tactics.example.com', 'tactics.example.com', [])).toBe(true);
-    // The Vite dev server's page, through its proxy, which keeps the Host.
     expect(originAllowed('http://localhost:5173', 'localhost:5173', [])).toBe(true);
     expect(originAllowed('http://192.168.1.20:5173', '192.168.1.20:5173', [])).toBe(true);
     expect(originAllowed('http://[::1]:8080', '[::1]:8080', [])).toBe(true);
-    // Docker's and some LAN names have underscores.
     expect(originAllowed('http://lotr_box:8080', 'lotr_box:8080', [])).toBe(true);
   });
 
@@ -25,7 +23,6 @@ describe('originAllowed', () => {
     expect(originAllowed('http://localhost:5173', 'localhost:8080', [])).toBe(false);
     expect(originAllowed('https://tactics.example.com.evil.example', 'tactics.example.com', [])).toBe(false);
     expect(originAllowed('https://evil.example', undefined, [])).toBe(false);
-    // http and https on the same host differ only in their default ports.
     expect(originAllowed('http://tactics.example.com', 'tactics.example.com:443', [])).toBe(false);
   });
 
@@ -77,7 +74,6 @@ describe('parseAllowedOrigins', () => {
 });
 
 describe('securityHeaders', () => {
-  /** The Content-Security-Policy's directives, by name. */
   const policy = (host?: string, inline = false) => {
     const csp = securityHeaders(host, inline)['Content-Security-Policy']!;
     return new Map(csp.split('; ').map((directive) => [directive.split(' ')[0]!, directive.split(' ').slice(1)] as const));
@@ -105,7 +101,6 @@ describe('securityHeaders', () => {
     expect(policy('tactics.example.com').get('connect-src')).toEqual(["'self'", 'ws://tactics.example.com', 'wss://tactics.example.com']);
     expect(policy('[::1]:8080').get('connect-src')).toEqual(["'self'", 'ws://[::1]:8080', 'wss://[::1]:8080']);
     expect(policy('lotr_box:8080').get('connect-src')).toEqual(["'self'", 'ws://lotr_box:8080', 'wss://lotr_box:8080']);
-    // A Host that could carry another directive is left out.
     expect(policy("a.example; script-src 'unsafe-inline'").get('connect-src')).toEqual(["'self'"]);
     expect(policy("a.example; script-src 'unsafe-inline'").get('script-src')).toEqual(["'self'"]);
     expect(policy(undefined).get('connect-src')).toEqual(["'self'"]);

@@ -1,24 +1,11 @@
-// The arena's fire breathing (docs/viewer-spec.md section 3, Ambience): its glowing materials
-// swelling and flowing, firelight flickering on the ground round the fire, and the mask of where
-// heat shimmers, which post.ts pushes the frame's pixels about by. The glow and the firelight are
-// worked into the arena's own shaders, so they cost a few sums a pixel and no lights the rest of the
-// scene would pay for. Numbers in ambient-looks.ts.
-
 import * as THREE from 'three';
 import type { LavaLook } from './ambient-looks.js';
 import type { Shared } from './ambient-layers.js';
 import type { Heat } from './post.js';
 
-/** The firelight's colour, and how bright it is on the ground at its point at full strength. */
 const FIRELIGHT = { colour: new THREE.Color(1, 0.42, 0.13), strength: 1.6 };
 
-/**
- * Works the glow and the firelight into every material of the arena: `glowing` names the materials
- * that breathe, with how strongly (whole percent), and `fire` the points the firelight comes from.
- * Returns what moves the firelight's flicker on to a time, in seconds, once a frame for every pixel.
- */
 export function breathe(arena: THREE.Object3D, glowing: Readonly<Record<string, number>>, look: LavaLook, shared: Shared, fire: readonly THREE.Vector3[]): (seconds: number) => void {
-  // Each point's flicker, in w, is the same for every pixel it lights, so it is worked out here.
   const points = fire.map((p) => new THREE.Vector4(p.x, p.y, p.z, 1));
   const flicker = (seconds: number) => {
     points.forEach((point, i) => {
@@ -44,7 +31,7 @@ export function breathe(arena: THREE.Object3D, glowing: Readonly<Record<string, 
         '#include <project_vertex>',
         '#include <project_vertex>\n  vAmbientP = (modelMatrix * vec4(transformed, 1.0)).xyz;',
       );
-      shader.fragmentShader = /* glsl */ `
+      shader.fragmentShader = `
         #define FIRE_N ${points.length}
         ${kind > 0 ? '#define BREATHES' : ''}
         varying vec3 vAmbientP;
@@ -87,10 +74,6 @@ export function breathe(arena: THREE.Object3D, glowing: Readonly<Record<string, 
   return flicker;
 }
 
-/**
- * Where heat shimmers: the fire's own surfaces (`fire`), and sheets standing over it at `sheets`,
- * turned to the camera about the upright, each hidden behind anything nearer, by the scene's depth.
- */
 export class HeatMask implements Heat {
   private readonly scene = new THREE.Scene();
   private readonly uniforms = { tDepth: { value: null as THREE.Texture | null }, uRes: { value: new THREE.Vector2(1, 1) } };
@@ -101,7 +84,7 @@ export class HeatMask implements Heat {
     fire: readonly THREE.Mesh[],
     sheets: readonly THREE.Vector3[],
   ) {
-    const hidden = /* glsl */ `
+    const hidden = `
       uniform sampler2D tDepth;
       uniform vec2 uRes;
       bool behind() { return gl_FragCoord.z > texture2D(tDepth, gl_FragCoord.xy / uRes).x + 0.0001; }
@@ -138,7 +121,7 @@ export class HeatMask implements Heat {
       geometry,
       new THREE.ShaderMaterial({
         ...blend,
-        vertexShader: /* glsl */ `
+        vertexShader: `
           attribute vec2 aCorner;
           varying vec2 vUv;
           void main() {
@@ -149,7 +132,7 @@ export class HeatMask implements Heat {
             gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
           }
         `,
-        fragmentShader: /* glsl */ `
+        fragmentShader: `
           ${hidden}
           varying vec2 vUv;
           void main() {

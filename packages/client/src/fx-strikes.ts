@@ -1,12 +1,3 @@
-// Draws the signature strikes that strikes.ts says are live (docs/viewer-spec.md section 5, Signature
-// strikes): each hex heating under its telegraph through the wind-up, flashing white-hot as it lands
-// and cooling to glowing cracks; grit lifting round the caster over a dark patch; the swing's trail of
-// fire round the caster; a burning shockwave across the ground, dust and flung rock; the cracks the
-// blow leaves, embers rising off them; and the light gathering and flaring. Part of FxView (fx.ts):
-// its sparks are FxView's own layer, its lights FxView's two, and its hexes, dark patches, trails,
-// shockwaves, cracks, rocks and dust layers FxView begins, ends, compiles and disposes with the rest,
-// so a frame allocates nothing.
-
 import { TICKS_PER_SECOND } from '@lotr-tactics/sim';
 import * as THREE from 'three';
 import { easeIn, easeOut, hash, kick } from './easing.js';
@@ -20,24 +11,21 @@ import { swingAt, type BlowState, type HeatState, type StrikeBlow, type Strikes 
 
 const T = TICKS_PER_SECOND;
 
-/** How many blows can land at once, and how many hexes burn at once; more are left out. */
 const CAPACITY = 6;
 const HEXES = 64;
 
-/** Just above the telegraph's fill and under its edge (fx.ts, GROUND.mark), then the shockwave and cracks over it. */
 const MOLTEN = 0.031;
 const DARK = 0.026;
 const WAVE = 0.046;
 const CRACKS = 0.04;
 
-/** A hex's heat, in the instance's colour, from its `heat` attribute: heat, flash, cool and seed. */
 function moltenMaterial(): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     uniforms: { time: { value: 0 } },
     transparent: true,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
-    vertexShader: /* glsl */ `
+    vertexShader: `
       attribute vec4 heat;
       varying vec2 vLocal;
       varying vec3 vColour;
@@ -48,7 +36,7 @@ function moltenMaterial(): THREE.ShaderMaterial {
         vHeat = heat;
         gl_Position = projectionMatrix * viewMatrix * modelMatrix * instanceMatrix * vec4(position, 1.0);
       }`,
-    fragmentShader: /* glsl */ `
+    fragmentShader: `
       uniform float time;
       varying vec2 vLocal;
       varying vec3 vColour;
@@ -76,7 +64,6 @@ function moltenMaterial(): THREE.ShaderMaterial {
   });
 }
 
-/** The swing's trail of fire, a piece of it an instance, from its `fire` attribute: strength, how far back along the trail, and seed. */
 function fireMaterial(): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     uniforms: { time: { value: 0 } },
@@ -84,7 +71,7 @@ function fireMaterial(): THREE.ShaderMaterial {
     depthWrite: false,
     blending: THREE.AdditiveBlending,
     side: THREE.DoubleSide,
-    vertexShader: /* glsl */ `
+    vertexShader: `
       attribute vec3 fire;
       varying vec2 vUv;
       varying vec3 vColour;
@@ -95,7 +82,7 @@ function fireMaterial(): THREE.ShaderMaterial {
         vFire = fire;
         gl_Position = projectionMatrix * viewMatrix * modelMatrix * instanceMatrix * vec4(position, 1.0);
       }`,
-    fragmentShader: /* glsl */ `
+    fragmentShader: `
       uniform float time;
       varying vec2 vUv;
       varying vec3 vColour;
@@ -115,14 +102,13 @@ function fireMaterial(): THREE.ShaderMaterial {
   });
 }
 
-/** The burning shockwave on the ground, in the instance's colour, from its `wave` attribute: how far out, how strong, and seed. */
 function waveMaterial(): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     uniforms: { time: { value: 0 } },
     transparent: true,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
-    vertexShader: /* glsl */ `
+    vertexShader: `
       attribute vec3 wave;
       varying vec2 vUv;
       varying vec3 vColour;
@@ -133,7 +119,7 @@ function waveMaterial(): THREE.ShaderMaterial {
         vWave = wave;
         gl_Position = projectionMatrix * viewMatrix * modelMatrix * instanceMatrix * vec4(position, 1.0);
       }`,
-    fragmentShader: /* glsl */ `
+    fragmentShader: `
       uniform float time;
       varying vec2 vUv;
       varying vec3 vColour;
@@ -154,7 +140,6 @@ function waveMaterial(): THREE.ShaderMaterial {
   });
 }
 
-/** Cracks running out from the middle, white, for the instance's colour to tint. */
 function cracksTexture(): THREE.Texture {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 256;
@@ -181,28 +166,21 @@ function cracksTexture(): THREE.Texture {
 }
 
 export class StrikeView {
-  /** The molten hexes, and their `heat` attribute. */
   private readonly molten: Layer;
   private readonly heat: THREE.InstancedBufferAttribute;
   private readonly moltenMaterial: THREE.ShaderMaterial;
-  /** The dark patch under a caster through its wind-up, and the scorch its blow leaves. */
   private readonly dark: Layer;
-  /** The swing's trail, a piece an instance, and its `fire` attribute. */
   private readonly trail: Layer;
   private readonly fire: THREE.InstancedBufferAttribute;
   private readonly fireMaterial: THREE.ShaderMaterial;
-  /** The burning shockwaves, and their `wave` attribute. */
   private readonly waves: Layer;
   private readonly wave: THREE.InstancedBufferAttribute;
   private readonly waveMaterial: THREE.ShaderMaterial;
   private readonly cracks: Layer;
-  /** The grit lifting through the wind-up and flung by the blow, lit like the models. */
   private readonly rocks: Layer;
   private readonly dust: Layer;
-  /** Its own layers, for FxView to begin, end, compile and dispose with its others. */
   readonly layers: readonly Layer[];
 
-  // Scratch, so a frame allocates nothing.
   private readonly matrix = new THREE.Matrix4();
   private readonly q = new THREE.Quaternion();
   private readonly euler = new THREE.Euler();
@@ -213,7 +191,6 @@ export class StrikeView {
   private readonly hexState: HeatState = { heat: 0, flash: 0, cool: 0 };
   private readonly blowState: BlowState = { gather: 0, trail: 0, age: 0, wave: 0, cracks: 0 };
 
-  /** `billboard` turns dust to face the camera, as FxView keeps it each frame; `lamp` lights the blow. */
   constructor(
     private readonly shared: SharedLayers,
     private readonly billboard: THREE.Quaternion,
@@ -236,7 +213,6 @@ export class StrikeView {
     this.layers = [this.molten, this.dark, this.trail, this.waves, this.cracks, this.rocks, this.dust];
   }
 
-  /** Fills the layers from the strikes live at `time`. */
   draw(fx: Effects, playback: Playback, units: FxUnits, time: number): void {
     const strikes = fx.strikes;
     const clock = strikes.still ? 0 : time / T;
@@ -258,7 +234,6 @@ export class StrikeView {
     }
   }
 
-  /** A blow: the dark patch and grit through its wind-up, then its swing, shockwave, rock, dust, cracks, embers and light. */
   private drawBlow(strikes: Strikes, blow: StrikeBlow, units: FxUnits, time: number): void {
     const { gather, trail, age, wave, cracks } = strikes.blowInto(this.blowState, blow, time);
     const { windup, light: glow } = STRIKE_LOOKS;
@@ -269,13 +244,11 @@ export class StrikeView {
     if (!strikes.still) this.drawGrit(blow, gather, age, time);
     if (age < 0) return;
     this.lamp(1, this.p.set(blow.cx, 0.8, blow.cz), glow.colour, glow.flare * kick(age, glow.flareSeconds, 0.06));
-    // The scorch the blow leaves, under its cracks.
     const { cracks: look } = STRIKE_LOOKS;
     if (cracks < 1) {
       const size = Math.min(look.size, 2 * blow.reach);
       this.flat(this.dark, blow.cx, DARK, blow.cz, size * 0.7, 0x140a04, 0.5 * (1 - easeIn(cracks)));
       const spread = strikes.still ? 1 : 0.6 + 0.4 * easeOut(cracks * 8);
-      // White-hot, cooling to the ability's colour.
       this.colour.setHex(STRIKE_LOOKS.white).lerp(this.other.setHex(blow.colour), Math.min(1, cracks * 2.5));
       this.matrix.compose(this.p.set(blow.cx, CRACKS, blow.cz), this.q.identity(), this.s.setScalar(size * spread));
       this.cracks.put(this.matrix, this.colour.multiplyScalar(1 - easeIn(cracks)));
@@ -289,7 +262,6 @@ export class StrikeView {
     if (strikes.still) return;
     if (trail > 0.001) this.drawTrail(blow, trail, units, time);
     this.drawDust(blow, age);
-    // Embers rising off the cracks.
     for (let i = 0; i < look.embers; i++) {
       const since = age - 0.15 - 0.6 * hash(blow.seed, i);
       const life = 0.8 + 0.6 * hash(blow.seed, i + 10);
@@ -302,7 +274,6 @@ export class StrikeView {
     }
   }
 
-  /** The grit: lifting round the caster through the wind-up, bobbing, then flung out by the blow and falling. */
   private drawGrit(blow: StrikeBlow, gather: number, age: number, time: number): void {
     const { windup } = STRIKE_LOOKS;
     if (gather <= 0 && age < 0) return;
@@ -327,7 +298,6 @@ export class StrikeView {
     }
   }
 
-  /** The swing's trail of fire round the caster, from its head back along where it has swept, a piece at a time. */
   private drawTrail(blow: StrikeBlow, strength: number, units: FxUnits, time: number): void {
     const { swing } = STRIKE_LOOKS;
     const back = (swing.trail * T) / swing.slices;
@@ -340,7 +310,6 @@ export class StrikeView {
         const angle = blow.from + blow.span * (ahead + behind) * 0.5;
         const length = blow.span * (ahead - behind) * mid * 1.15;
         this.p.set(blow.x + Math.cos(angle) * mid, height, blow.z + Math.sin(angle) * mid);
-        // Its local z out from the caster, its x along the swing.
         this.q.setFromEuler(this.euler.set(0, Math.PI / 2 - angle, 0));
         this.matrix.compose(this.p, this.q, this.s.set(length, 1, swing.outer - swing.inner));
         this.fire.setXYZ(this.trail.next, strength, i / swing.slices, hash(blow.seed, 5));
@@ -350,7 +319,6 @@ export class StrikeView {
     }
   }
 
-  /** Dust thrown up round the blow, out from its heart. */
   private drawDust(blow: StrikeBlow, age: number): void {
     const { dust } = STRIKE_LOOKS;
     const ring = Math.max(0.8, blow.reach * 0.75);
@@ -370,7 +338,6 @@ export class StrikeView {
     }
   }
 
-  /** The ability's colour, for a strike to burn in. */
   private tint(colour: number): THREE.Color {
     return this.colour.setHex(colour);
   }

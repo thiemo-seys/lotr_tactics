@@ -1,5 +1,3 @@
-// Tests for the size ratchet (size-ratchet.mjs), run by `pnpm test` with Node's own test runner.
-
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -46,7 +44,6 @@ describe('checkSizes', () => {
 
   it('fails a budgeted file that is now within the cap, until it leaves the budget', () => {
     assert.deepEqual(kinds(checkSizes({ 'big.ts': 500 }, { 'big.ts': 900 }, CAP)), [['big.ts', 'withinCap']]);
-    // Even at its budget: a budget within the cap allows nothing the cap doesn't.
     assert.deepEqual(kinds(checkSizes({ 'big.ts': 400 }, { 'big.ts': 400 }, CAP)), [['big.ts', 'withinCap']]);
   });
 
@@ -109,7 +106,6 @@ describe('sourceCounts', () => {
       write('packages/client/src/style.css', 'a\n');
       write('packages/sim/scripts/balance.ts', 'a\nb\nc\n');
       write('scripts/tool.mjs', 'a');
-      // Not source: data, tests, art, and anything in node_modules or dist.
       write('packages/client/src/livery.json', '{}\n');
       write('packages/sim/test/combat.test.ts', 'a\n');
       write('packages/client/art/units/gimli.py', 'a\n');

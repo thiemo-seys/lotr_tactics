@@ -1,13 +1,9 @@
-// The button that switches the frame rate cap on and off (docs/viewer-spec.md section 6), on both
-// pages. The choice is remembered in the browser. Until the person chooses, the cap is off.
-
 import { CAPPED_FPS, FrameCap } from '../frame-cap.js';
 import { textTip } from '../tips.js';
 import { setTip } from './tooltip.js';
 
 const KEY = 'lotr-tactics-frame-cap';
 
-/** A frame cap switched by `button`, on or off as the person last left it, or off until they choose. */
 export function frameCapButton(button: HTMLElement): FrameCap {
   const cap = new FrameCap(read() ?? false);
   const show = () => button.setAttribute('aria-pressed', String(cap.on));
@@ -22,13 +18,11 @@ export function frameCapButton(button: HTMLElement): FrameCap {
     cap.on = !cap.on;
     show();
     save(cap.on);
-    // A click with the mouse doesn't keep the keyboard, so the space bar keeps its job on the page.
     if (event.detail > 0) button.blur();
   });
   return cap;
 }
 
-/** The person's choice, or null if they haven't made one. */
 function read(): boolean | null {
   try {
     const saved = localStorage.getItem(KEY);
@@ -41,7 +35,5 @@ function read(): boolean | null {
 function save(on: boolean): void {
   try {
     localStorage.setItem(KEY, on ? 'on' : 'off');
-  } catch {
-    // The choice just isn't remembered.
-  }
+  } catch {}
 }

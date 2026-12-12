@@ -1,8 +1,3 @@
-/* The Gift offer (play/gift-offer.ts; docs/game-spec.md section 12, Gifts): the board dims and three
-   tall gilded cards are dealt over it, each with its tier's gem, its art, its tag, name and effect.
-   Everything inside is sized in --u, a pixel at most, less where the board's area is smaller, so the
-   whole reveal fits any window the play page fits. */
-
 #gift-offer {
   --glow: var(--tier-gold);
   --u: min(1px, 100cqh / 620, 100cqw / 1000);
@@ -13,7 +8,6 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  /* Clear of the round's banner above and the level, gold and Ready bar that floats over the foot. */
   padding: var(--hud-banner-clear, 12px) 0 64px;
   overflow: hidden;
   container-type: size;
@@ -36,7 +30,6 @@
   --glow: var(--tier-mithril);
 }
 
-/* Shafts of light from above, and motes drifting up through them. */
 .gift-rays {
   position: absolute;
   top: -12%;
@@ -116,7 +109,6 @@
   }
 }
 
-/* The title: the tier's name over the gilded words. */
 .gift-head {
   position: relative;
   display: flex;
@@ -180,7 +172,6 @@
   height: calc(var(--u) * 14);
 }
 
-/* The three cards. */
 #gift-options {
   display: flex;
   gap: calc(var(--u) * 42);
@@ -239,8 +230,6 @@
   transform: translateY(calc(var(--u) * -10)) scale(1.02);
 }
 
-/* The copy of the picked card that folds into the reward's spark (play/rewards.ts), outside the
-   offer: sized from its own width, and not dealt again. */
 .gift-card.reward-fold {
   --u: calc(100cqw / 268);
   container-type: size;
@@ -274,7 +263,6 @@
   border-radius: calc(var(--u) * 13);
 }
 
-/* What kind of Gift and when it acts, on a pill over the art's foot. */
 .gc-tag {
   position: relative;
   z-index: 1;
@@ -355,7 +343,6 @@
   box-shadow: 0 2px 0 #000;
 }
 
-/* The tier's gem, set in the card's top edge: its shape says the tier as well as its colour. */
 .gc-gem {
   position: absolute;
   top: calc(var(--u) * -21);
@@ -379,7 +366,6 @@
   height: calc(var(--u) * 24);
 }
 
-/* Reroll and See the board, and the rule for an offer left unpicked. */
 .gift-actions {
   display: flex;
   gap: calc(var(--u) * 16);
@@ -424,7 +410,6 @@
   color: var(--text-dim);
 }
 
-/* A short board: less art, and the rule left out, so the cards' words keep their size. */
 @container (max-height: 470px) {
   .gift-head {
     gap: 4px;

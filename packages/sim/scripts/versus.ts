@@ -1,12 +1,3 @@
-// Plays 8-bot games with two sets of bot numbers in alternating seats and prints how each set
-// places (docs/game-spec.md section 11, Head to head).
-//
-//   pnpm --filter @lotr-tactics/sim versus [games] [first seed] [changes]
-//
-// Side A plays by `BOT` (data/bots.ts); side B by `BOT` with `changes`, a JSON object of top-level
-// fields, such as '{"tongsMinItems":4}'. A plays the even seats in even seeds and the odd seats in
-// odd seeds, so each side sits in every seat equally often over an even number of games.
-
 import { playBotGame } from '../src/bots/autopilot.js';
 import { BOT, type BotTuning } from '../src/data/bots.js';
 

@@ -1,39 +1,28 @@
-// What a seat sees of the game and of a round (docs/server-spec.md section 6). Views are plain
-// copies, so they can be sent or kept while the game goes on.
-
 import type { CombatInput, CombatResult, CouncilState, GameState, Phase, PlayerView, RingView, RoundReport, RoundType } from '@lotr-tactics/sim';
 
 export type StepKind = 'council' | 'planning' | 'fight' | 'over';
 
 export interface StepView {
   readonly kind: StepKind;
-  /** Milliseconds left when the view was made, or null when the game is over. */
   readonly ms: number | null;
 }
 
-/** What every player sees of a player. */
 export type PublicPlayer = Omit<PlayerView, 'shop' | 'shopLocked' | 'xp' | 'giftOffer' | 'giftRerolled'>;
 
 export interface MatchView {
-  /** The seat this view is for. */
   readonly you: number;
   readonly step: StepView;
   readonly stage: number;
   readonly round: number;
   readonly type: RoundType;
   readonly phase: Phase;
-  /** The receiver's own player, in full. */
   readonly me: PlayerView;
-  /** Everyone, in seat order, including the receiver. */
   readonly players: readonly PublicPlayer[];
   readonly council: CouncilState | null;
-  /** The One Ring, which everyone sees. */
   readonly ring: RingView;
-  /** Seats that are Ready in this step. */
   readonly ready: readonly number[];
 }
 
-/** A fight as sent: the result without its events, which a client replays from the input. */
 export interface FightRecord {
   readonly kind: 'pvp' | 'ghost' | 'pve';
   readonly home: number;

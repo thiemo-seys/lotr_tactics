@@ -1,6 +1,3 @@
-// The page render.mjs opens: renders the game's own end-of-fight stings and the study's synthesized
-// candidate offline, as the game plays them (src/audio.ts), for the study page to play as files.
-
 import { renderTones } from '../../src/audio.js';
 import { CUES, type Cue } from '../../src/sound.js';
 import { SYNTH } from './synth.js';

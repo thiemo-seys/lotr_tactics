@@ -1,15 +1,3 @@
-// Golden hashes: one for each kind of fight, and one for whole bot games. A change that shouldn't
-// alter fights or games must leave them all as they are. A change that means to alter them
-// updates the hashes (vitest -u), and the diff shows which kinds of fight it altered. Its commit
-// says so in a Golden trailer, with the other trailers at the end of its message, naming each
-// changed key and saying why, such as
-//
-//   Golden: gifts, itemsAgainstTraits, mirrors: Saruman's cast events name Fire of Orthanc again
-//
-// CI checks each commit of a pull request for it (scripts/check-golden-trailers.ts,
-// docs/sim-spec.md section 15). The bot games' hashes have no keys, so for them the trailer only
-// says that they change and why.
-
 import { describe, expect, it } from 'vitest';
 import { playBotGame } from '../src/bots/autopilot.js';
 import { simulateCombat, type CombatInput, type PlacedUnit } from '../src/combat/combat.js';
@@ -24,12 +12,10 @@ import { BOARDS, hash, hashEvents, input, mirrorMatch, placed } from './helpers.
 
 const SEEDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
-/** One hash for the event logs of a list of fights. */
 function hashFights(fights: readonly CombatInput[]): string {
   return hash(fights.map((fight) => hashEvents(simulateCombat(fight).events)).join(','));
 }
 
-/** Aragorn bears the One Ring, with Sam next to him or not. */
 function ringBoard(corruption: number, sam: boolean): PlacedUnit[] {
   return [
     { ...placed('aragorn', 3, 3), ring: corruption },
@@ -40,7 +26,6 @@ function ringBoard(corruption: number, sam: boolean): PlacedUnit[] {
   ];
 }
 
-/** The Three on their own bearers, a Ring of the Seven, and two Rings of the Nine. */
 const RINGS_OF_POWER: PlacedUnit[] = [
   placed('gimli', 2, 3, 1, ['ring-of-the-seven']),
   placed('boromir', 3, 3, 1, ['ring-of-the-nine']),
@@ -51,7 +36,6 @@ const RINGS_OF_POWER: PlacedUnit[] = [
   placed('elrond', 4, 0, 1, ['vilya']),
 ];
 
-/** Units holding several items that act at the same moment, so the order they act in shows. */
 const STACKED: PlacedUnit[] = [
   placed('gimli', 3, 3, 1, ['elven-cloak', 'dragon-helm', 'vilya']),
   placed('dain', 2, 3, 1, ['star-of-elendil', 'kings-banner', 'nenya']),
@@ -63,25 +47,13 @@ const STACKED: PlacedUnit[] = [
   placed('gandalf', 3, 0, 1, ['athelas', 'sting', 'narya']),
 ];
 
-/** Gifts that act in fights, apart from the crests. */
 const FIGHT_GIFTS = GIFT_IDS.filter((id) => GIFTS[id].combat !== undefined && GIFTS[id].combat.crest === undefined);
 
-/** Crest Gifts, each with the trait it counts towards. */
 const CRESTS = GIFT_IDS.flatMap((id) => {
   const crest = GIFTS[id].combat?.crest;
   return crest === undefined ? [] : [{ id, trait: crest }];
 });
 
-/**
- * Team A for a crest: one unit short of its trait's second breakpoint, or its first for a trait
- * with one (Istari) or whose fights read only whether it is active (Isengard, whose level sets only
- * the stacks the game raises), so the crest raises its level or makes it active, along the front
- * row, for Gondor, then two units without the trait behind the first two, in their files (sim-spec
- * 5, File), for Captain. The holders are the last in the roster's order, so that a lone Istari
- * lives to cast. Captain's leave out Large units: with Sauron among Shagrat and Glóin, no team A
- * unit deals damage from a living Captain's file, so the crest would change nothing; with Gothmog
- * in his place, the Captains stand in each other's files.
- */
 function crestBoard(trait: TraitId): PlacedUnit[] {
   const { breakpoints } = TRAITS[trait];
   const breakpoint = breakpoints[trait === 'isengard' ? 0 : Math.min(1, breakpoints.length - 1)]!;
@@ -91,7 +63,6 @@ function crestBoard(trait: TraitId): PlacedUnit[] {
   return [...holders.map((id, col) => placed(id, col, 3)), ...others.map((id, col) => placed(id, col, 2))];
 }
 
-/** A crest's fights against the full board, with the crest or without it, and team A with 5 breeding pits stacks. */
 function crestFights(crest: { id: GiftId; trait: TraitId }, withCrest: boolean): CombatInput[] {
   return [1, 2, 3].map((seed) => ({
     ...input(crestBoard(crest.trait), BOARDS.full, seed),
@@ -100,7 +71,6 @@ function crestFights(crest: { id: GiftId; trait: TraitId }, withCrest: boolean):
   }));
 }
 
-/** Every PvE round's monsters against two boards, at each stage the round comes in: the later round at two, so monsters grow. */
 function monsterFights(): CombatInput[] {
   return Object.entries(PVE_ROUNDS).flatMap(([key, round]) => {
     const monsters = round.monsters.map((m): PlacedUnit => ({ ...m, star: 1, items: [] }));
@@ -162,7 +132,6 @@ describe('golden hashes', () => {
       const { game, reports } = playBotGame(seed);
       const rounds = reports.map((r) => ({
         ...r,
-        // The fight hashes above cover the events.
         fights: r.fights.map(({ result, ...fight }) => ({ ...fight, result: { ...result, events: undefined } })),
       }));
       const players = game.state.players.map((p) => ({

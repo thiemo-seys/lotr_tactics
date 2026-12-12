@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LoadQueue, OPENING, URGENT } from '../src/load-queue.js';
 
-// The order the pages load their files in (docs/game-spec.md section 12, Loading): a few at a time,
-// most urgent first, each once.
-
-/** A queue whose loads are recorded as they start and finished by hand. */
 function recorded(slots: number) {
   const queue = new LoadQueue(slots);
   const started: string[] = [];
@@ -14,7 +10,6 @@ function recorded(slots: number) {
       started.push(key);
       return new Promise<void>((resolve, reject) => finish.set(key, (ok) => (ok ? resolve() : reject(new Error(key)))));
     });
-  /** Ends a load, and lets the queue start the next. */
   const end = async (key: string, ok = true) => {
     finish.get(key)!(ok);
     for (let i = 0; i < 5; i++) await Promise.resolve();
@@ -51,7 +46,6 @@ describe('the load queue', () => {
     add('c', 3);
     add('b', 4);
     add('b', URGENT);
-    // Were `a` moved down to 5, it would start after `c`.
     add('a', 5);
     expect(queue.queued).toBe(3);
     await end('running');
@@ -69,7 +63,6 @@ describe('the load queue', () => {
     expect(started).toEqual(['opening', 'later']);
     add('drawn', URGENT);
     add('later-2', 3);
-    // What already runs behind goes on; nothing more starts behind until the urgent load ends.
     expect(started).toEqual(['opening', 'later', 'drawn']);
     await end('drawn');
     expect(started).toEqual(['opening', 'later', 'drawn', 'later-2']);

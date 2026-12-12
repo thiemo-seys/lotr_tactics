@@ -76,7 +76,6 @@ describe('shop rolls', () => {
     const pool = new Pool();
     emptyCost(pool, 1);
     const rng = createRng(3);
-    // Level 3 is 75% 1-cost and 25% 2-cost.
     for (let i = 0; i < 100; i++) expect(UNITS[pool.rollShopSlot(3, rng)!].cost).toBe(2);
   });
 

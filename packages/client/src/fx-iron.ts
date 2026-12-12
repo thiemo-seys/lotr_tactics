@@ -1,12 +1,3 @@
-// Draws what irons.ts says of units immune to stuns, beside their iron skins (iron-skins.ts;
-// docs/viewer-spec.md section 5, Statuses, Iron skin): a pool of cold light under each, a hex of dark
-// iron round it with a glowing edge, and a steady cold light on it; as it comes, steel sparks rising
-// off it and a flare; as a stun bounces off, sparks where it struck, the stun's three gold stars
-// coming round its head and breaking into gold sparks, a steel hex ring out across the ground and a
-// flare; and as it ends, grey flakes of iron falling off it. Part of FxView (fx.ts): its sparks and
-// glows are FxView's own, its lights FxView's two, and its pools, hexes, rings, stars and flakes layers
-// FxView begins, ends, compiles and disposes with the rest, so a frame allocates nothing.
-
 import { TICKS_PER_SECOND } from '@lotr-tactics/sim';
 import * as THREE from 'three';
 import { easeIn, easeOut, hash, kick } from './easing.js';
@@ -20,16 +11,13 @@ import type { MutablePoint, Playback } from './playback.js';
 
 const T = TICKS_PER_SECOND;
 
-/** How many units can be immune at once, and how many bounces can show at once; more are left out. */
 const CAPACITY = 16;
 
-/** Just above the tiles' tops (fx.ts, GROUND): the pool, then the hex and its edge, then a bounce's ring. */
 const POOL = 0.04;
 const HEX = 0.044;
 const EDGE = 0.046;
 const RING = 0.05;
 
-/** A five-pointed star, as the stun's are, a fifth as deep as it is wide. */
 function starGeometry(): THREE.BufferGeometry {
   const shape = new THREE.Shape();
   for (let i = 0; i < 10; i++) {
@@ -41,7 +29,6 @@ function starGeometry(): THREE.BufferGeometry {
   return new THREE.ExtrudeGeometry(shape, { depth: 0.35, bevelEnabled: false }).translate(0, 0, -0.175);
 }
 
-/** A hex outline lying on the ground, a corner towards +z as the board's hexes, from `inner` to 1 across. */
 function hexRing(inner: number): THREE.BufferGeometry {
   return flatOn(new THREE.RingGeometry(inner, 1, 6, 1, Math.PI / 2));
 }
@@ -53,10 +40,8 @@ export class IronView {
   private readonly rings: Layer;
   private readonly stars: Layer;
   private readonly flakes: Layer;
-  /** Its own layers, for FxView to begin, end, compile and dispose with its others. */
   readonly layers: readonly Layer[];
 
-  // Scratch, so a frame allocates nothing.
   private readonly matrix = new THREE.Matrix4();
   private readonly q = new THREE.Quaternion();
   private readonly e = new THREE.Euler();
@@ -68,7 +53,6 @@ export class IronView {
   private readonly from: MutablePoint = { x: 0, z: 0 };
   private readonly state: IronState = { strength: 0, sweep: -9, flash: 0, age: 0, left: 0 };
 
-  /** `billboard` turns glows and flakes to face the camera, as FxView keeps it each frame; `lamp` lights it. */
   constructor(
     private readonly shared: SharedLayers,
     private readonly billboard: THREE.Quaternion,
@@ -83,7 +67,6 @@ export class IronView {
     this.layers = [this.pools, this.hexes, this.edges, this.rings, this.stars, this.flakes];
   }
 
-  /** Fills the layers from the iron skins and bounces live at `time`. */
   draw(fx: Effects, playback: Playback, units: FxUnits, time: number): void {
     const { skins, bounces, still } = fx.irons;
     for (let i = 0; i < skins.length; i++) {
@@ -102,15 +85,12 @@ export class IronView {
     const { x, z } = playback.positionInto(this.at, skin.unit, time);
     const chest = units.chest(skin.unit);
     const g = s.strength;
-    // Its ground: a pool of light, and a hex of iron with a glowing edge, wavering.
     this.flat(this.pools, x, POOL, z, pool.size, steel, pool.strength * g + 0.5 * s.flash);
     this.flat(this.hexes, x, HEX, z, hex.radius, iron, hex.dark * g);
     this.flat(this.edges, x, EDGE, z, hex.radius, steel, g * (hex.glow + (still ? 0 : 0.15 * Math.sin((time / T) * 4))) + s.flash);
-    // Its cold light, flaring as it comes.
     const k = g * 0.9 + (still ? 0 : rise.flare * kick(s.age, 0.4, 0.1));
     if (k > 0.01) this.lamp(0, this.p.set(x, chest + 0.4, z), cold, k);
     if (still) return;
-    // As it comes, steel sparks rise off it.
     for (let i = 0; i < rise.sparks; i++) {
       const life = rise.seconds * (0.6 + 0.4 * hash(skin.seed, i));
       const since = s.age / life;
@@ -120,7 +100,6 @@ export class IronView {
       const up = (1.2 + 1.6 * hash(skin.seed, i + 60)) * s.age;
       this.spark(this.p.set(x + Math.cos(a) * r * (1 + since), 0.3 + up - 0.5 * s.age * s.age, z + Math.sin(a) * r * (1 + since)), 0.035 * (1 - since), steel, 1 - since);
     }
-    // As it ends, grey flakes of iron fall off it, one after another.
     const after = -s.left;
     for (let i = 0; i < fall.flakes; i++) {
       const since = after + 0.3 - 0.25 * hash(skin.seed, i + 80);
@@ -141,7 +120,6 @@ export class IronView {
     const age = (time - bounce.start) / T;
     const { x, z } = playback.positionInto(this.at, bounce.unit, time);
     const chest = units.chest(bounce.unit);
-    // Where it struck: towards its source, at the chest.
     const { x: sx, z: sz } = playback.positionInto(this.from, bounce.source, bounce.start);
     const dx = sx - x;
     const dz = sz - z;
@@ -151,7 +129,6 @@ export class IronView {
     this.lamp(1, this.p.set(cx, chest + 0.3, cz), 0xffffff, look.flare * kick(age, 0.35, 0.06));
     this.glow(this.p.set(cx, chest, cz), 1.8, 0xffffff, 1.3 * kick(age, 0.25, 0.08));
     if (age < look.ringSeconds) this.flat(this.rings, x, RING, z, 0.5 + (look.ring - 0.5) * easeOut(age / look.ringSeconds), steel, 1 - age / look.ringSeconds);
-    // The stun's stars come round its head, and break.
     const head = chest * 1.55;
     const hold = 0.14;
     for (let i = 0; i < look.stars; i++) {
@@ -174,7 +151,6 @@ export class IronView {
       }
     }
     if (still) return;
-    // Sparks thrown off the plates where it struck, back towards the stun's source.
     for (let i = 0; i < look.sparks; i++) {
       const life = 0.2 + 0.25 * hash(bounce.seed, i);
       if (age >= life) continue;

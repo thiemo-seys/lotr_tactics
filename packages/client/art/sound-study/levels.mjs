@@ -1,15 +1,4 @@
 /* global console, process, window */
-// Writes src/ability-levels.ts, how loud each unit's ability sound plays (docs/game-spec.md section
-// 12, Sound, Ability sounds). It renders each unit's chosen take in headless Chromium, as the game
-// plays it (levels-page.ts), measures its loudest tenth of a second, and moves each take half the way
-// to the median take's loudness, so a quiet take isn't lost under the music and a loud one doesn't
-// drown the rest, while the cheap units' takes stay quieter than the big ones. Run it after a take
-// changes; the noise in the takes is random, so a level can move by a percent from one run to the next:
-//
-//   node packages/client/art/sound-study/levels.mjs
-//
-// Playwright isn't one of the repo's dependencies: this uses the copy installed on the machine, as
-// art/portraits/portraits.mjs does.
 
 import fs from 'node:fs';
 import os from 'node:os';
@@ -20,13 +9,11 @@ import { build } from 'vite';
 const load = createRequire(import.meta.url);
 const { chromium } = load('playwright');
 
-/** How much of each take's distance from the median take's loudness is taken away. */
 const LEVELLING = 0.5;
 
 const CLIENT = path.join(import.meta.dirname, '../..');
 const OUT = path.join(CLIENT, 'src/ability-levels.ts');
 
-// The page, built to one script: audio.ts lists the music files, which aren't needed here.
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ability-levels-'));
 const music = {
   name: 'no-music',

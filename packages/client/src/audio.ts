@@ -1,9 +1,3 @@
-// Plays the play page's sound with Web Audio (docs/game-spec.md section 12, Sound): the interface's
-// sounds, made from the tones in sound.ts, the units' ability sounds in fights (ability-sounds.ts), and
-// the music: the tracks, crossfading between them, the call to arms as a fight starts, leading
-// into the battle music, and the music for a won or lost fight in place of its sting. What plays when is worked out in sound.ts and ability-watch.ts; this only
-// makes it heard.
-
 import musicFiles from 'virtual:music';
 import { ABILITY_FADE, type AbilityHearing } from './ability-watch.js';
 import { assetUrl } from './assets.js';
@@ -33,39 +27,32 @@ import {
 } from './sound.js';
 import type { Show } from './flow.js';
 
-/** A track's state: not asked for yet, loading, ready, or with no file to play. */
 type Loaded = { state: 'loading' } | { state: 'ready'; buffer: AudioBuffer } | { state: 'missing' };
 
 interface Playing {
   readonly file: MusicFile;
   readonly source: AudioBufferSourceNode;
   readonly gain: GainNode;
-  /** The context's time at which it plays from `offset` seconds into its file. */
   readonly from: number;
   readonly offset: number;
 }
 
-/** The call to arms as a fight starts, and when it started in the context's time. */
 interface CallToArms {
   readonly source: AudioBufferSourceNode;
   readonly gain: GainNode;
   readonly at: number;
 }
 
-/** A Victory's or Defeat's music, playing once, and when it ends in the context's time. */
 interface Outcome {
   readonly source: AudioBufferSourceNode;
   readonly gain: GainNode;
   readonly end: number;
 }
 
-/** How many straight steps an equal-power fade is drawn with. */
 const FADE_STEPS = 16;
 
-/** How far each cast's ability sound is pitched up or down at random, so a unit casting often doesn't sound like a loop. */
 const ABILITY_SPREAD = 0.04;
 
-/** One cast's ability sound: its own gain, so it can be cut off, its pitch, and when its last tone ends. */
 interface Voice {
   readonly gain: GainNode;
   readonly pitch: number;
@@ -78,24 +65,19 @@ export class SoundSystem {
   private effects!: GainNode;
   private abilities!: GainNode;
   private music!: GainNode;
-  /** Lowers the music under the big stings. */
   private duck!: GainNode;
   private noise!: AudioBuffer;
   private readonly files = new Map<MusicFile, Loaded>();
   private playing: Playing | null = null;
   private callToArms: CallToArms | null = null;
   private outcome: Outcome | null = null;
-  /** Where each track that resumes left off, in seconds into its file. */
   private readonly positions = new Map<MusicFile, number>();
   private wanted: Track | null = null;
-  /** When each sound last started, in the context's time, so the same sound can't pile up. */
   private readonly lastPlayed = new Map<Cue, number>();
-  /** The casts whose ability sounds are playing, by cast. */
   private readonly voices = new Map<string, Voice>();
 
   constructor(private settings: SoundSettings) {
     listen((name) => this.play(name));
-    // Browsers start sound only after the person presses something.
     const start = () => this.start();
     for (const type of ['pointerdown', 'pointerup', 'click', 'keydown'] as const) window.addEventListener(type, start, { capture: true });
     document.addEventListener('visibilitychange', () => {
@@ -105,26 +87,21 @@ export class SoundSystem {
     });
   }
 
-  /** Changes the settings, which take effect at once. */
   set(settings: SoundSettings): void {
     const battle = this.settings.battle;
     this.settings = settings;
     if (this.context === null) return;
-    // A new choice of battle music loads now, so the next fight starts with it, and crossfades to
-    // it at once if a fight is on.
     if (settings.battle !== battle) {
       this.load(this.context, musicFile('battle', settings));
       this.follow();
     }
     const now = this.context.currentTime;
     this.master.gain.setTargetAtTime(settings.muted ? 0 : 1, now, 0.03);
-    // The Effects volume sets both the interface's sounds and the ability sounds, each at its place in the mix.
     this.effects.gain.setTargetAtTime(MIX.effects * volumeGain(settings.effects), now, 0.03);
     this.abilities.gain.setTargetAtTime(MIX.abilities * volumeGain(settings.effects), now, 0.03);
     this.music.gain.setTargetAtTime(MIX.music * volumeGain(settings.music), now, 0.03);
   }
 
-  /** The track the page wants now for its step, which plays once its file has loaded. */
   want(step: Show['kind']): void {
     const track = musicFor(step);
     if (this.wanted === track) return;
@@ -135,7 +112,6 @@ export class SoundSystem {
     this.follow();
   }
 
-  /** Plays one of the interface's sounds. */
   play(name: Cue): void {
     const context = this.context;
     if (context === null || context.state !== 'running') return;
@@ -160,7 +136,6 @@ export class SoundSystem {
     }
   }
 
-  /** Plays the parts of ability sounds due this frame, and cuts off the casts that ended early. */
   hearAbilities(hearing: AbilityHearing): void {
     const context = this.context;
     if (context === null) return;
@@ -174,7 +149,6 @@ export class SoundSystem {
       voice.gain.gain.linearRampToValueAtTime(0, now + ABILITY_FADE);
       setTimeout(() => voice.gain.disconnect(), (ABILITY_FADE + 0.1) * 1000);
     }
-    // Sounds already playing finish; new ones aren't started while nothing can be heard.
     const silent = context.state !== 'running' || this.settings.muted || this.settings.effects === 0;
     for (const part of hearing.play) {
       if (silent) continue;
@@ -189,7 +163,6 @@ export class SoundSystem {
       for (const tone of part.tones) playTone(context, voice.gain, this.noise, tone, now, voice.pitch);
       voice.end = Math.max(voice.end, now + cueLength({ tones: part.tones }));
     }
-    // A cast whose sound has ended lets go of its gain.
     for (const [key, voice] of this.voices) {
       if (voice.end > now - 1) continue;
       this.voices.delete(key);
@@ -215,18 +188,12 @@ export class SoundSystem {
     this.music.connect(this.duck).connect(this.master);
     this.noise = noiseBuffer(context);
     this.set(this.settings);
-    // Both tracks, the call to arms and the outcomes' music load now, so the first fight's music starts with it.
     for (const track of TRACKS) this.load(context, musicFile(track, this.settings));
     this.load(context, CALL_TO_ARMS);
     for (const file of Object.values(OUTCOME_MUSIC)) this.load(context, file);
     this.follow();
   }
 
-  /**
-   * The call to arms as a fight starts: the calm music fades out under it, and the battle music comes
-   * in as it ends (`follow`). With the music off or the call to arms's file missing, the effects' short
-   * call plays in its place.
-   */
   private callToFight(): void {
     const context = this.context;
     if (context === null || context.state !== 'running') return;
@@ -252,16 +219,11 @@ export class SoundSystem {
     this.callToArms = call;
   }
 
-  /**
-   * A Victory's or Defeat's music in place of its sting, once its file has loaded (`outcomeOrSting`):
-   * the battle music fades out under it, and comes back in once it ends.
-   */
   private playOutcome(context: AudioContext, file: MusicFile): void {
     const loaded = this.files.get(file);
     if (loaded?.state !== 'ready') return;
     const now = context.currentTime;
     this.stopOutcome(now);
-    // A fight cut short during its call to arms: the call gives way to the music too.
     this.stopCallToArms(now, OUTCOME_FADE);
     const source = context.createBufferSource();
     source.buffer = loaded.buffer;
@@ -269,8 +231,6 @@ export class SoundSystem {
     gain.gain.value = OUTCOME_LEVEL / 100;
     source.connect(gain).connect(this.music);
     source.start(now);
-    // The track under it fades out and comes back as the music ends. A change of track meanwhile, as
-    // planning comes, replaces both fades with its own, and the new track waits for the music to end (follow).
     const end = now + loaded.buffer.duration;
     const track = this.playing;
     if (track !== null) {
@@ -285,7 +245,6 @@ export class SoundSystem {
     this.outcome = outcome;
   }
 
-  /** Fades a Victory's or Defeat's music out, if it is playing: another takes its place, or a fight starts. */
   private stopOutcome(now: number): void {
     const outcome = this.outcome;
     if (outcome === null) return;
@@ -294,7 +253,6 @@ export class SoundSystem {
     outcome.source.stop(now + OUTCOME_FADE + 0.05);
   }
 
-  /** Fades the call to arms out over `length` seconds, if it is playing: the fight was left before it ended. */
   private stopCallToArms(now: number, length = CROSSFADE): void {
     const call = this.callToArms;
     if (call === null) return;
@@ -303,7 +261,6 @@ export class SoundSystem {
     call.source.stop(now + length + 0.05);
   }
 
-  /** Loads the wanted track's file if need be, and crossfades to it once it is ready. */
   private follow(): void {
     const context = this.context;
     if (context === null || this.wanted === null) return;
@@ -314,7 +271,6 @@ export class SoundSystem {
       return;
     }
     if (loaded.state !== 'ready') {
-      // Nothing to play for this step: the other track fades out.
       if (loaded.state === 'missing') this.fadeOut(context.currentTime, CROSSFADE);
       return;
     }
@@ -326,7 +282,6 @@ export class SoundSystem {
     source.loop = true;
     const gain = context.createGain();
     gain.gain.setValueAtTime(0, now);
-    // After the call to arms on its first beat, or after a Victory's or Defeat's music (trackEntry).
     const { from, length } = trackEntry(now, this.callToArms === null ? null : this.callToArms.at + CALL_ENTRY, this.outcome?.end ?? null);
     fade(gain.gain, 0, 1, from, length);
     const offset = resumes(file) ? (this.positions.get(file) ?? 0) % loaded.buffer.duration : 0;
@@ -335,7 +290,6 @@ export class SoundSystem {
     this.playing = { file, source, gain, from, offset };
   }
 
-  /** Fades out the track playing, over `length` seconds, remembering where it was if it resumes. */
   private fadeOut(now: number, length: number): void {
     const old = this.playing;
     if (old === null) return;
@@ -370,17 +324,12 @@ export class SoundSystem {
   }
 }
 
-/**
- * Fades a gain from `from` to `to` over `length` seconds from `start`, along the equal-power curve
- * drawn in straight steps, replacing any fade it was on.
- */
 function fade(param: AudioParam, from: number, to: number, start: number, length: number): void {
   param.cancelScheduledValues(start);
   param.setValueAtTime(from, start);
   for (let i = 1; i <= FADE_STEPS; i++) param.linearRampToValueAtTime(fadeGain(from, to, i / FADE_STEPS), start + (length * i) / FADE_STEPS);
 }
 
-/** A gentle limiter before the speakers, so sounds that land together don't clip. */
 function limiter(context: BaseAudioContext): DynamicsCompressorNode {
   const node = context.createDynamicsCompressor();
   node.threshold.value = -10;
@@ -392,7 +341,6 @@ function limiter(context: BaseAudioContext): DynamicsCompressorNode {
   return node;
 }
 
-/** Plays one tone of a sound into `out`, starting `now` plus its `at`, its pitch times `pitch`. */
 function playTone(context: BaseAudioContext, out: AudioNode, noise: AudioBuffer, tone: Tone, now: number, pitch = 1): void {
   const start = now + (tone.at ?? 0);
   const end = start + tone.attack + tone.decay;
@@ -433,15 +381,10 @@ function playTone(context: BaseAudioContext, out: AudioNode, noise: AudioBuffer,
   source.onended = () => gain.disconnect();
 }
 
-/**
- * One of the interface's sounds rendered offline at full volume, as it would play: for listening to
- * each in turn, and for checking how loud it is.
- */
 export function renderCue(name: Cue, sampleRate = 44100): Promise<AudioBuffer> {
   return renderTones(CUES[name].tones, sampleRate);
 }
 
-/** Tones rendered offline at full volume, as they would play, such as a cast's ability sound, for checking how loud they are. */
 export function renderTones(tones: readonly Tone[], sampleRate = 44100): Promise<AudioBuffer> {
   const context = new OfflineAudioContext(1, Math.ceil((cueLength({ tones }) + 0.1) * sampleRate), sampleRate);
   const out = context.createGain();
@@ -451,13 +394,11 @@ export function renderTones(tones: readonly Tone[], sampleRate = 44100): Promise
   return context.startRendering();
 }
 
-/** Sets a pitch or a band's centre, times `pitch`, gliding to `to` by the tone's end if it has one. */
 function glide(param: AudioParam, tone: Tone, start: number, end: number, pitch: number): void {
   param.setValueAtTime(tone.hz * pitch, start);
   if (tone.to !== undefined) param.exponentialRampToValueAtTime(tone.to * pitch, end);
 }
 
-/** A second of white noise, looped by the sounds that use it. */
 function noiseBuffer(context: BaseAudioContext): AudioBuffer {
   const buffer = context.createBuffer(1, context.sampleRate, context.sampleRate);
   const data = buffer.getChannelData(0);

@@ -9,7 +9,6 @@ const input: CombatInput = {
   teams: { A: [{ unitId: 'aragorn', star: 1, col: 3, row: 0, items: [] }], B: [{ unitId: 'gimli', star: 1, col: 3, row: 0, items: [] }] },
 };
 
-/** The result as the server sends it: through JSON, without its events. */
 function sent(): FightRecord['result'] {
   const { outcome, survivors, finalTick } = simulateCombat(input);
   const result = { outcome, survivors, finalTick };
@@ -33,7 +32,6 @@ describe('the replay check', () => {
     const winner = replay.outcome === 'A' ? 'A' : 'B';
     const survivors = { ...result.survivors, [winner]: [] };
     expect(replayDifferences({ ...result, outcome: 'draw', survivors }, replay).map((d) => d.field)).toEqual(['outcome', 'survivors']);
-    // A survivor at another star level.
     const starred = { ...result.survivors, [winner]: result.survivors[winner].map((s) => ({ ...s, star: 2 })) };
     expect(replayDifferences({ ...result, survivors: starred }, replay).map((d) => d.field)).toEqual(['survivors']);
   });
@@ -42,7 +40,6 @@ describe('the replay check', () => {
     const replay = simulateCombat(input);
     const result = { ...sent(), damage: 12 } as FightRecord['result'];
     expect(replayDifferences(result, replay)).toEqual([{ field: 'damage', sent: 12, replayed: undefined }]);
-    // The events, which the server never sends, aren't compared.
     expect(replayDifferences(sent(), { ...replay, events: [] })).toEqual([]);
   });
 });

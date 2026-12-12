@@ -1,7 +1,3 @@
-// The play page's menu and lobby screen (docs/server-spec.md section 10): the menu's key art, title
-// and news; the lobby code with a button to copy the join link, and the 8 seats as cards with
-// who sits there.
-
 import { assetUrl } from '../assets.js';
 import type { PlayFlow } from '../flow.js';
 import { menuNews, newUnits, newsDate, versionTag, type NewsPost } from '../news.js';
@@ -10,10 +6,6 @@ import { portraitOrEmblem } from '../ui/tip-card.js';
 
 const element = (id: string) => document.getElementById(id) as HTMLElement;
 
-/**
- * Fills in what the menu shows from the start: the key art; the title, its last word set apart, as
- * "Tactics" is under "LOTR"; the news; and the versions.
- */
 export function setUpMenu(version: string, protocol: number): void {
   setText(element('version'), `v${version} · protocol ${protocol}`);
   (element('key-art') as HTMLImageElement).src = assetUrl('keyArt', 'menu');
@@ -26,7 +18,6 @@ export function setUpMenu(version: string, protocol: number): void {
   show(element('news'), posts.length > 0);
 }
 
-/** A post, open for the newest: its title, then its date and version, its text, its points and its units. */
 function newsPost(post: NewsPost, version: string, open: boolean): HTMLDetailsElement {
   const details = el(
     'details',
@@ -77,7 +68,6 @@ export function renderLobby(flow: PlayFlow): void {
       const away = seat.kind === 'person' && !seat.connected;
       const kindIcon = seat.kind === 'empty' ? 'empty' : seat.kind === 'bot' ? 'bot' : 'person';
       const state = seat.kind === 'empty' ? 'Open seat' : seat.kind === 'bot' ? 'Bot' : away ? 'Away' : you ? 'You' : 'Connected';
-      // The host's badge is only an icon, so the text names the host; on a narrow seat "· Host" goes onto a line of its own.
       const status = i === l.host ? `${state} ·\u00a0Host` : state;
       const card = el(
         'li',

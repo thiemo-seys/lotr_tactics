@@ -1,12 +1,3 @@
-// Which effects of abilities, hits and statuses are live at a display time, and how far through
-// they are (docs/viewer-spec.md section 5, Effects): the punchy style. It reads the fight's events as
-// the playback processes them and keeps a list of each kind of effect; the scene draws them. Every
-// effect is a function of display time, so pausing, single steps and the speed control move it as
-// they move everything else, and the frame rate changes nothing. Effects come only on the ticks of
-// the events that make them, so on frames between ticks this allocates nothing: the lists keep
-// their arrays, ended effects are dropped in place, and the queries write into what they are given.
-// No Three.js and no DOM, so it can be tested.
-
 import {
   GIFTS,
   TICKS_PER_SECOND,
@@ -94,23 +85,17 @@ export { TEAM_HALVES, sweepHead, sweepLight, sweepShareAt, type TeamHalf } from 
 
 const T = TICKS_PER_SECOND;
 
-/** Seconds of the look's times as ticks of display time. */
 const ticks = (seconds: number): number => seconds * T;
 const TIER_RANK: Readonly<Record<GiftTier, number>> = { silver: 0, gold: 1, mithril: 2 };
-/** Ticks a hit-stop holds, and then takes to catch up at twice the speed. */
 export const HIT_STOP_TICKS = ticks(EFFECTS.big.hitStop);
-/** The interrupt's drop and fizzle, from their own module (drops.ts). */
 export { DROP_TICKS, dropShare, fizzleColour };
 
-/** A ring that doesn't show (giftRingInto, hornRingInto). */
 const NO_RING = { size: 0, strength: 0 } as const;
 
-/** Scratch points, so the queries allocate nothing. */
 const at: MutablePoint = { x: 0, z: 0 };
 const other: MutablePoint = { x: 0, z: 0 };
 
 export class Effects {
-  /** Reduced motion: no shake, hit-stop, screen flash or squash (section 5, Effects). */
   still = false;
   readonly gathers: Gather[] = [];
   readonly marks: HexMark[] = [];
@@ -136,52 +121,30 @@ export class Effects {
   readonly shrugFlares: ShrugFlare[] = [];
   readonly knockDust: KnockDust[] = [];
   readonly thrown: Thrown[] = [];
-  /** Wind-ups of throws set to lift a unit, through which the thrower holds no boulder (`boulderHidden`). */
   readonly emptyHands: (Timed & { readonly unit: number })[] = [];
   readonly slashes: Slash[] = [];
   readonly seals: Seal[] = [];
-  /** How many of the fight's events have been read. */
   private read = 0;
-  /** Casts with landings still to come. */
   private readonly pending: CastFx[] = [];
-  /** Each unit's latest cast, while it lasts, by unit id. */
   private readonly casting: (CastFx | undefined)[] = [];
-  /** Counts bursts, to scatter each one's sparks its own way. */
   private bursted = 0;
-  /** Each side's `gift` events read so far, for the turn of the next. */
   private readonly giftSlots: Record<Team, number> = { A: 0, B: 0 };
-  /** Ranged basic attacks still in flight, whose landing sparks at the target if it hits. */
   private readonly shots: { readonly source: number; readonly target: number; readonly hitTick: number }[] = [];
-  /** The ticks of each unit's `shrug` events, by unit id. */
   private readonly shrugTicks: number[][] = [];
-  /** The ticks of each unit's stacks of growing power and the tide of battle, by trait, then unit id. */
   private readonly stackTicks: Record<StackTrait, number[][]> = { istari: [], rohan: [] };
 
-  /** Roster slice B's marks: pulls, drains, Despair and feeding (tethers.ts). */
   readonly tethers: Tethers;
-  /** Roster slice C's Grace and the save (graces.ts). */
   readonly graces: Graces;
-  /** Roster slice D's poison (poisons.ts). */
   readonly poisons: Poisons;
-  /** Shields' aegis of light, its wear, its blows and its break (shields.ts). */
   readonly shields = new Shields();
-  /** An ability's heals: the healer's circle, the ribbons and the blooms (heals.ts). */
   readonly heals = new Heals();
-  /** Lifesteal's ribbons, an ability's bites and the hunger (lifesteal.ts). */
   readonly lifesteal: Lifesteal;
-  /** Horns' blasts, and the columns and chains of the units they reach (horns.ts). */
   readonly horns: Horns;
-  /** Signature strikes' molten hexes and their blows (strikes.ts). */
   readonly strikes = new Strikes();
-  /** Spell bolts' fire, kindling, and striking each unit it reaches (bolts.ts). */
   readonly bolts = new Bolts();
-  /** Units that can't be targeted: when each goes and comes back (unseen.ts). */
   readonly unseen: Unseens;
-  /** Units immune to stuns: their iron skins, and the stuns that bounce off them (irons.ts). */
   readonly irons: Irons;
-  /** Summons coming up out of the ground in a column of fire (eruptions.ts). */
   readonly eruptions = new Eruptions();
-  /** The parts that only drop their marks as they end, and those that read each event themselves. */
   private readonly parts: readonly { prune(time: number, still: boolean): void; event?(e: CombatEvent): void }[];
 
   constructor(readonly playback: Playback) {
@@ -196,12 +159,7 @@ export class Effects {
     this.update();
   }
 
-  /**
-   * Reads the events of the ticks processed since the last call, settles the landings that have come
-   * and drops the effects that have ended. The scene calls it each frame before drawing.
-   */
   update(): void {
-    // Before settling, so a landing knows its bites (land).
     this.lifesteal.update(this.still);
     const { events } = this.playback.combat;
     for (; this.read < events.length; this.read++) this.record(events[this.read]!);
@@ -220,15 +178,10 @@ export class Effects {
     this.giftColumns, this.hornRings, this.preys, this.shrugFlares, this.knockDust, this.thrown, this.emptyHands, this.slashes, this.seals,
   ];
 
-  // Queries, for the scene to draw a frame. Each writes into what it is given, or returns a number.
-
-  /** How bright a telegraphed hex is at `time`: building and pulsing faster towards its landing, then flashing and fading. */
   markInto(out: MarkState, mark: HexMark, time = this.playback.time): MarkState {
-    // A broken cast's never flashes, though it lands within the drop.
     if (time < mark.land || mark.dropped !== null) {
       const x = clamp01((time - mark.start) / Math.max(1, mark.land - mark.start));
       const pulse = 0.5 + 0.5 * Math.sin(x * x * 26);
-      // A broken cast's drops to nothing.
       const left = dropShare(mark, time);
       out.fill = (0.08 + 0.14 * x + 0.06 * pulse) * left;
       out.edge = (0.35 + 0.45 * x) * left;
@@ -240,23 +193,19 @@ export class Effects {
     return out;
   }
 
-  /** How firm an aim line is, from 0 as the wind-up starts to 1 at its end. */
   aimFirmness(line: AimLine, time = this.playback.time): number {
     return clamp01((time - line.start) / Math.max(1, line.release - line.start));
   }
 
-  /** How much of an aim line shows: all of it, unless its cast was interrupted, when it drops to nothing. */
   aimStrength(line: AimLine, time = this.playback.time): number {
     return dropShare(line, time);
   }
 
-  /** How strong the glow gathering at a caster is: up through the wind-up, then out just after the release, or to nothing as its cast is interrupted. */
   gatherStrength(gather: Gather, time = this.playback.time): number {
     if (time < gather.release || gather.dropped !== null) return easeOut((Math.min(time, gather.release) - gather.start) / Math.max(1, gather.release - gather.start)) * dropShare(gather, time);
     return 1 - clamp01((time - gather.release) / Math.max(1e-6, gather.end - gather.release));
   }
 
-  /** Where a missile flies from and to along the ground at `time`, and how far along it is. */
   missileInto(out: MissileState, missile: Missile, time = this.playback.time): MissileState {
     const from = this.playback.positionInto(at, missile.from, missile.start);
     out.fromX = from.x;
@@ -273,17 +222,10 @@ export class Effects {
     return out;
   }
 
-  /** How much of a ribbon shows: 1 while its charge rides, fading once it arrives. */
   ribbonStrength(ribbon: Ribbon, time = this.playback.time): number {
     return 1 - smooth((time - ribbon.arrive) / Math.max(1e-6, ribbon.end - ribbon.arrive));
   }
 
-  /**
-   * The prey's ring on the ground under it (section 5, The prey) at `time`: `grow`, from 0 at its
-   * `prey` event to 1 over `EFFECTS.prey.grow` seconds, and `pulse`, how far through the ping that
-   * runs out from the ring `EFFECTS.prey.pulse` times a second, from 0 to 1; under reduced motion,
-   * no ping (-1). False if the mark isn't live then.
-   */
   preyRingInto(out: { grow: number; pulse: number }, prey: PreyMark, time = this.playback.time): boolean {
     if (time < prey.start || time >= prey.end) return false;
     const age = time - prey.start;
@@ -292,7 +234,6 @@ export class Effects {
     return true;
   }
 
-  /** The team hunting a unit as its prey at `time`, or null if it isn't one (section 5, The prey). */
   preyHunter(unit: number, time = this.playback.time): Team | null {
     for (let i = 0; i < this.preys.length; i++) {
       const prey = this.preys[i]!;
@@ -301,11 +242,6 @@ export class Effects {
     return null;
   }
 
-  /**
-   * Whether a unit is being thrown at `time` (section 5, Travel, Throw), and if so, how high its feet
-   * are on the lob's arc, how far it has tumbled and which way it flies. A unit that dies on the way
-   * stays where it died, in the air too, until it breaks up.
-   */
   thrownInto(out: ThrownState, unit: number, time = this.playback.time): boolean {
     const { steps, death } = this.playback.history(unit);
     if (death !== null && time > death) time = death;
@@ -322,12 +258,6 @@ export class Effects {
     return false;
   }
 
-  /**
-   * Whether a caster's own boulder is hidden at `time` (section 5, Travel, Throw): through the
-   * wind-up of a throw set to lift a unit, and for EFFECTS.throw.hideBoulder from the release of a
-   * throw that flew a unit, as its cast clip would show the boulder leaving its hand, until the hand
-   * tears up another.
-   */
   boulderHidden(unit: number, time = this.playback.time): boolean {
     for (let i = 0; i < this.emptyHands.length; i++) {
       const h = this.emptyHands[i]!;
@@ -341,11 +271,6 @@ export class Effects {
     return false;
   }
 
-  /**
-   * How much of an executed unit's draining chunk is left at `time` (section 5, Execute): all of what
-   * its bar last showed, held, then draining, as a hit's chunk does; −1 when it isn't showing one, so
-   * its label goes as any dead unit's does.
-   */
   executeDrain(unit: number, time = this.playback.time): number {
     for (let i = 0; i < this.slashes.length; i++) {
       const slash = this.slashes[i]!;
@@ -358,10 +283,6 @@ export class Effects {
     return -1;
   }
 
-  /**
-   * The unit that taunts `unit`, while `combat.state` gives it one and both are alive (section 5,
-   * Statuses, Taunt): its line ends as the taunt does, early or not, and moves with a newer taunt.
-   */
   taunterOf(unit: number): number | null {
     const units = this.playback.combat.state.units;
     const state = units[unit];
@@ -369,14 +290,12 @@ export class Effects {
     return units[state.taunter]?.alive === true ? state.taunter : null;
   }
 
-  /** How strongly a taunt's line pulses at `time`, from 1 − EFFECTS.taunt.pulse to 1; steady under reduced motion. */
   tauntPulse(time = this.playback.time): number {
     if (this.still) return 1;
     const { pulse, rate } = EFFECTS.taunt;
     return 1 - pulse * (0.5 + 0.5 * Math.cos((time / T) * rate * 2 * Math.PI));
   }
 
-  /** How many shrugs a Hobbit's stout heart has left at `time` (section 4, Overlay): what it has now, in `combat.state`, and the shrugs it spent after `time`. */
   shrugsLeft(unit: number, time = this.playback.time): number {
     let left = this.playback.combat.state.units[unit]?.shrugs ?? 0;
     const spent = this.shrugTicks[unit];
@@ -384,11 +303,6 @@ export class Effects {
     return left;
   }
 
-  /**
-   * A unit's stacks of growing power (Istari) or the tide of battle (Rohan) at `time`: one for each
-   * `status` event with that trait it has had (section 4, Overlay). The Archer trait's and other
-   * buffs for the rest of the fight count for nothing here.
-   */
   stacks(unit: number, trait: StackTrait, time = this.playback.time): number {
     const ticks = this.stackTicks[trait][unit];
     if (ticks === undefined) return 0;
@@ -397,7 +311,6 @@ export class Effects {
     return count;
   }
 
-  /** How a unit's hits leave it at `time`: its push and squash. */
   hitInto(out: HitState, unit: number, time = this.playback.time): HitState {
     out.x = 0;
     out.z = 0;
@@ -412,11 +325,9 @@ export class Effects {
       if (h.target !== unit) continue;
       const age = time - h.start;
       if (age < 0) continue;
-      // A poison's tick struck nothing: no squash or push (section 5, Poison and Wounded).
       if (!this.still && h.blow) out.squash = Math.max(out.squash, kick(age, squashTicks, 0.25));
       const push = kick(age, pushTicks, 0.18);
       if (push <= 0 || h.source === unit || !h.push) continue;
-      // Away from where the source stood as it struck, from where the unit stood then.
       const self = this.playback.positionInto(at, unit, h.start);
       const source = this.playback.positionInto(other, h.source, h.start);
       const dx = self.x - source.x;
@@ -426,7 +337,6 @@ export class Effects {
       pushX += (dx / length) * push;
       pushZ += (dz / length) * push;
     }
-    // Several hits at once push no further than one.
     const length = Math.hypot(pushX, pushZ);
     const scale = length > 1 ? hit.push / length : hit.push;
     out.x = pushX * scale;
@@ -434,7 +344,6 @@ export class Effects {
     return out;
   }
 
-  /** How much health a unit's draining chunk shows at `time`: what it just lost, held, then draining. */
   drain(unit: number, time = this.playback.time): number {
     const hold = ticks(EFFECTS.drain.hold);
     const drain = ticks(EFFECTS.drain.seconds);
@@ -449,12 +358,6 @@ export class Effects {
     return total;
   }
 
-  /**
-   * The time a unit's clip is posed at: `time`, the playback's pose time (Playback.poseTime), except
-   * through a big moment's hit-stop that holds it, which holds its pose for HIT_STOP_TICKS from the
-   * moment, then catches it up at twice the speed, so it is back in step HIT_STOP_TICKS later. Under
-   * reduced motion, `time`.
-   */
   poseTime(unit: number, time = this.playback.poseTime): number {
     if (this.still) return time;
     for (let i = this.hitStops.length - 1; i >= 0; i--) {
@@ -466,7 +369,6 @@ export class Effects {
     return time;
   }
 
-  /** How far the camera is shaken at `time`; nothing under reduced motion. */
   shakeInto(out: Vec3Out, time = this.playback.time): Vec3Out {
     out.x = 0;
     out.y = 0;
@@ -480,7 +382,6 @@ export class Effects {
       amplitude += shake.amplitude * Math.exp(-age * 11);
     }
     if (amplitude === 0) return out;
-    // Big moments together shake no further than one.
     amplitude = Math.min(amplitude, EFFECTS.big.shake);
     const seconds = time / T;
     out.x = amplitude * Math.sin(seconds * 97);
@@ -489,7 +390,6 @@ export class Effects {
     return out;
   }
 
-  /** The screen's flash at `time`: the strongest live one; none under reduced motion. */
   screenInto(out: ScreenState, time = this.playback.time): ScreenState {
     out.strength = 0;
     if (this.still) return out;
@@ -505,13 +405,11 @@ export class Effects {
     return out;
   }
 
-  /** How big a floating number is, from EFFECTS.numbers.pop times its size as it starts to its size. */
   numberScale(startTick: number, time = this.playback.time): number {
     const x = (time - startTick) / ticks(EFFECTS.numbers.seconds);
     return x < 0 || x >= 1 ? 1 : 1 + (EFFECTS.numbers.pop - 1) * (1 - easeOut(x));
   }
 
-  /** Whether a unit is stunned at `time`, and if so, for how long it has been and will be, in seconds. */
   stunInto(out: StunState, unit: number, time = this.playback.time): boolean {
     const { stuns, death } = this.playback.history(unit);
     if (death !== null && death <= time) return false;
@@ -526,29 +424,17 @@ export class Effects {
     return false;
   }
 
-  /** How big a silence's seal is, from 0 as it starts to 1, and back to 0 as it ends. */
   grow(effect: Timed, seconds: number, time = this.playback.time): number {
     const span = ticks(seconds);
     return easeOut((time - effect.start) / span) * (1 - smooth((time - (effect.end - span)) / span));
   }
 
-  /**
-   * How far a dead unit has broken up, from 0 as it breaks, where it would start to sink,
-   * `delaySeconds` after its death (section 5, Death), to 1 once its shards have gone; below 0
-   * before, and always below 0 for a living unit.
-   */
   shardsShare(unit: number, delaySeconds: number, time = this.playback.time): number {
     const { death } = this.playback.history(unit);
     if (death === null) return -1;
     return (time - death - ticks(delaySeconds)) / ticks(EFFECTS.shards.seconds);
   }
 
-  // Gifts (section 5, Effects, Gifts). Under reduced motion only the rings at the feet show.
-
-  /**
-   * Where a team's sweep is at `time`, for the team drawn as the near side (`near`), which decides
-   * which way is left to right on screen. Its strength is 0 when it doesn't show.
-   */
   sweepInto(out: SweepState, sweep: GiftSweep, near: Team, time = this.playback.time): SweepState {
     const share = (time - sweep.start) / Math.max(1e-6, sweep.end - sweep.start);
     out.dir = near === 'A' ? 1 : -1;
@@ -558,11 +444,6 @@ export class Effects {
     return out;
   }
 
-  /**
-   * How a ring at a unit's feet is at `time`: it swells in from GIFT_FX.ring.from to `to` across and
-   * fades, over GIFT_FX.ring.seconds from when the sweep passes the unit, or from its Gift under
-   * reduced motion, where the sweep doesn't show.
-   */
   giftRingInto(out: GiftRingState, ring: GiftRing, near: Team, time = this.playback.time): GiftRingState {
     const { ring: look, sweep } = GIFT_FX;
     const delay = this.still ? 0 : sweepShareAt(ring.x, near) * ticks(sweep.seconds);
@@ -574,13 +455,11 @@ export class Effects {
     return out;
   }
 
-  /** Seconds since a mana Gift's fireworks set off, or −1 when they don't show (reduced motion). */
   giftSparksAge(sparks: GiftSparks, time = this.playback.time): number {
     if (this.still || time < sparks.start || time >= sparks.end) return -1;
     return (time - sparks.start) / T;
   }
 
-  /** Light of Valinor's column at `time`: dropping, then thinning and fading. Nothing under reduced motion. */
   columnInto(out: ColumnState, column: GiftColumn, time = this.playback.time): ColumnState {
     const { drop, height, thin } = GIFT_FX.column;
     const age = time - column.start;
@@ -598,7 +477,6 @@ export class Effects {
     return out;
   }
 
-  /** One of the Horn's rings at `time`: rolling out and fading. Nothing under reduced motion. */
   hornRingInto(out: GiftRingState, ring: HornRing, time = this.playback.time): GiftRingState {
     const x = (time - ring.start) / Math.max(1e-6, ring.end - ring.start);
     if (this.still || x < 0 || x >= 1) return Object.assign(out, NO_RING);
@@ -606,8 +484,6 @@ export class Effects {
     out.strength = GIFT_FX.horn.strength * Math.min(1, x * 12) * (1 - easeIn(x));
     return out;
   }
-
-  // Recording
 
   private record(e: CombatEvent): void {
     for (let i = 0; i < this.parts.length; i++) this.parts[i]!.event?.(e);
@@ -622,12 +498,10 @@ export class Effects {
         this.cast(e);
         break;
       case 'dash': {
-        // A Rider's flank charge leaves a ribbon in the Rider trait's colour, and dust (section 5, The flank charge).
         if (e.kind === 'flank') {
           if (e.arriveTick > e.departTick) this.ribbons.push({ start: e.departTick, end: e.arriveTick + ticks(EFFECTS.ribbon.fade), arrive: e.arriveTick, unit: e.unit, colour: EFFECTS.flank.colour, swap: false });
           break;
         }
-        // A charge's ribbon, from its cast.
         const cast = this.casting[e.unit];
         if (cast?.charge === true && cast.tick === e.tick) {
           const ribbon: Ribbon = { start: e.departTick, end: e.arriveTick + ticks(EFFECTS.ribbon.fade), arrive: e.arriveTick, unit: e.unit, colour: cast.look.colour, swap: false };
@@ -642,11 +516,9 @@ export class Effects {
         this.hits.push({ start: e.tick, end: e.tick + lasts, target: e.target, source: e.source, lost: e.amount - e.absorbed, push: !e.poison, blow: !e.poison });
         this.shields.damage(e);
         this.bolts.damage(e, this.missiles);
-        // A poison's tick has its number and chunk, and no sparks (section 5, Poison and Wounded).
         if (e.poison) break;
         if (e.kind === 'ability') this.reach(e.source, e.target, e.tick, e.damageType);
         else if (e.kind === 'attack') this.shotLands(e.source, e.target, e.tick);
-        // Trait damage is a flank charge's, which lands with an impact's sparks.
         else if (e.kind === 'trait') this.impact(e.target, e.tick, e.damageType);
         break;
       }
@@ -657,13 +529,9 @@ export class Effects {
         this.shields.shield(e, this.reach(e.source, e.target, e.tick, null));
         break;
       case 'status':
-        // A buff for the rest of the fight comes from a trait or an item, such as growing power's
-        // stack on an Istari as the caster's ability goes off, never from what the ability reaches.
         if (e.expiresTick !== null) this.reach(e.source, e.target, e.tick, null);
         if (e.trait === 'istari' || e.trait === 'rohan') (this.stackTicks[e.trait][e.target] ??= []).push(e.tick);
-        // A dead unit shows no status (and the sim gives it none); its marks ended as it died.
         if (this.dead(e.target, e.tick)) break;
-        // Buffs for the rest of the fight (traits and items) show nothing.
         if (e.status === 'buff' && e.stat !== null) {
           if (e.expiresTick !== null) this.statusRing(e.target, 'buff', EFFECTS.buff.colours[e.stat as BuffStat], e.tick, e.expiresTick);
         } else if (e.status === 'slow' && e.expiresTick !== null) {
@@ -671,7 +539,6 @@ export class Effects {
         } else if (e.status === 'reduce' && e.expiresTick !== null) {
           this.statusRing(e.target, 'reduce', EFFECTS.rings.reduce, e.tick, e.expiresTick);
         } else if (e.status === 'silence') {
-          // A silence that comes while one lasts extends it.
           const end = e.expiresTick ?? Infinity;
           const seal = this.seals.find((s) => s.unit === e.target && s.end > e.tick);
           if (seal === undefined) this.seals.push({ start: e.tick, end, unit: e.target });
@@ -691,7 +558,6 @@ export class Effects {
         break;
       }
       case 'prey':
-        // A new prey takes the mark from the team's last.
         for (const prey of this.preys) if (prey.team === e.team) prey.end = Math.min(prey.end, Math.max(prey.start, e.tick));
         this.preys.push({ start: e.tick, end: Infinity, unit: e.unit, team: e.team });
         break;
@@ -700,7 +566,6 @@ export class Effects {
         if (cast !== undefined) this.cancel(cast, e.tick);
         this.endStatuses(e.unit, e.tick);
         this.shields.death(e.unit, e.tick);
-        // A Rider dying on its flank charge stops there, and a unit knocked back or thrown where it died.
         this.stopRibbons(e.unit, e.tick);
         for (const dust of this.knockDust) if (dust.unit === e.unit && dust.arrive > e.tick) dust.arrive = Math.max(dust.start, e.tick);
         for (const thrown of this.thrown) if (thrown.unit === e.unit) cut(thrown, e.tick);
@@ -716,12 +581,6 @@ export class Effects {
     }
   }
 
-  /**
-   * A Gift acting at tick 0 (section 5, Effects, Gifts), shown in its turn of the lead-in (opening.ts):
-   * stat Gifts sweep their team's half and ring its units' feet (those in one turn share them, in the
-   * highest tier), mana Gifts set off fireworks, Light of Valinor drops its columns, and the Horn rolls
-   * its rings. Hands of the King, The Last Alliance and The Fellowship emit none.
-   */
   private gift(e: GiftEvent): void {
     const { combat, tier } = GIFTS[e.gift];
     if (combat === undefined) return;
@@ -762,17 +621,11 @@ export class Effects {
     }
   }
 
-  /** Whether a unit has died by `tick`. */
   private dead(unit: number, tick: number): boolean {
     const { death } = this.playback.history(unit);
     return death !== null && death <= tick;
   }
 
-  /**
-   * A unit died on `tick`: its status marks end with it, not on its empty hex at their expiry. Its
-   * living auras go over AURA_LOOKS.out from the death, as at their end. Stun stars read the unit's
-   * state and history (`stunInto`), so they are gone already; its shell fades as it dies (shields.ts).
-   */
   private endStatuses(unit: number, tick: number): void {
     const shrink = ticks(AURA_LOOKS.out);
     for (const ring of this.statusRings) if (ring.unit === unit) ring.end = Math.max(ring.start, Math.min(ring.end, tick + shrink));
@@ -780,11 +633,6 @@ export class Effects {
     for (const seal of this.seals) if (seal.unit === unit) seal.end = Math.max(seal.start, Math.min(seal.end, tick + fade));
   }
 
-  /**
-   * An ability moved a unit (section 5, Displacement): a knockback's or pull's dust, a swap's faint ribbon, or
-   * for a throw, the unit flying in place of the boulder, whose lob is cut before it leaves. Its hit's
-   * push on the same tick is skipped for a knockback, which already moves it.
-   */
   private displace(e: DisplaceEvent): void {
     switch (e.kind) {
       case 'knockback':
@@ -807,11 +655,6 @@ export class Effects {
     }
   }
 
-  /**
-   * A unit executed (section 5, Execute): a slash across it in the executing ability's colour, a
-   * burst of dark-red sparks, and a big moment's hit-stop on the executor and the unit, without the
-   * shake. Its label's draining chunk is `executeDrain`.
-   */
   private execute(e: DeathEvent): void {
     const executor = e.executedBy!;
     const { execute } = EFFECTS;
@@ -820,7 +663,6 @@ export class Effects {
     this.hitStops.push({ start: e.tick, end: e.tick + 2 * HIT_STOP_TICKS, units: [executor, e.unit] });
   }
 
-  /** The look of a unit's ability, from what it is. */
   private lookOf(unit: number): AbilityLook {
     const unitId = this.playback.combat.state.units[unit]?.unitId;
     if (unitId === undefined) return EFFECTS.abilityDefault.physical;
@@ -828,14 +670,12 @@ export class Effects {
     return abilityLook(unitId, damageTypeOf(ability));
   }
 
-  /** A ring under a unit, or the one it has of that kind lasting longer. */
   private statusRing(unit: number, kind: StatusRing['kind'], colour: number, tick: number, end: number): void {
     const ring = this.statusRings.find((r) => r.unit === unit && r.kind === kind && r.end > tick);
     if (ring === undefined) this.statusRings.push({ start: tick, end, unit, kind, colour });
     else ring.end = Math.max(ring.end, end);
   }
 
-  /** What a cast shows from its wind-up to its landings, from its aims (sim-spec section 14, Aims). */
   private cast(e: CastEvent): void {
     const { playback } = this;
     const unit = playback.combat.state.units[e.unit]!;
@@ -860,25 +700,21 @@ export class Effects {
     own(this.gathers, { start: e.tick, end: e.releaseTick + ticks(EFFECTS.gather.fade), unit: e.unit, colour: look.colour, release: e.releaseTick, dropped: null }, Infinity, e.releaseTick);
     this.heals.cast(e, abilityOf(unit.unitId), own);
     this.bolts.cast(e, look, own);
-    // A horn's blast takes the place of its wave and its taunt's shockwave.
     const horn = this.horns.cast(e, abilityOf(unit.unitId), caster, own);
 
     for (const aim of e.aims) {
-      // Projectiles and lobs that have left land if the caster dies; strikes, dashes and charges need it.
       const flies = aim.delivery === 'projectile' || aim.delivery === 'lob';
       const area = aim.select === 'area' && aim.centre !== null && aim.hexes.some((h) => distance(h.hex, aim.centre!) >= EFFECTS.big.flashRadius);
       for (const h of aim.hexes) this.landing(cast, h.landTick, area || aim.delivery === 'lob', flies ? e.releaseTick : h.landTick);
       for (const u of aim.units) {
         for (let k = 0; k < aim.hits; k++) {
           const land = u.landTick + k * aim.hitGap;
-          // A projectile needs its caster until it is loosed: a bounce's at the release, hit `k`'s `k` gaps after.
           const loosed = aim.select === 'bounce' ? e.releaseTick : e.releaseTick + k * aim.hitGap;
           this.landing(cast, land, false, aim.delivery === 'projectile' ? loosed : land);
         }
       }
 
       if (aim.side === 'ally') {
-        // A wave on the ground from the caster through the hexes; the units reached glow as they are.
         if (aim.hexes.length > 0 && !horn) {
           const centre = aim.centre === null ? caster : hexToWorld(aim.centre);
           const land = aim.hexes[0]!.landTick;
@@ -888,17 +724,14 @@ export class Effects {
         continue;
       }
 
-      // Telegraph: the hexes, lit until each lands.
       for (const h of aim.hexes) {
         const { x, z } = hexToWorld(h.hex);
         own(this.marks, { start: e.tick, end: h.landTick + ticks(EFFECTS.telegraph.linger), x, z, land: h.landTick, colour: look.colour, team, dropped: null }, flies ? e.releaseTick : h.landTick, h.landTick);
       }
 
       if (aim.delivery === 'projectile' && aim.units.length > 0) this.projectiles(cast, aim, e, own);
-      // A pull's aim line, so its unit reads before it is seized (section 5, Pull).
       else if (aim.delivery === 'pull') for (const u of aim.units) own(this.aimLines, { start: e.tick, end: e.releaseTick, source: e.unit, target: u.unit, colour: look.colour, team, release: e.releaseTick, dropped: null }, Infinity, e.releaseTick);
       else if (aim.delivery === 'projectile' && aim.hexes.length > 0) {
-        // A line projectile flies along its hexes, from the caster to the last.
         const last = aim.hexes.at(-1)!;
         const to = hexToWorld(last.hex);
         own(this.missiles, { start: e.releaseTick, end: last.landTick, kind: look.projectile ?? 'arrow', colour: look.colour, from: e.unit, to: null, toX: to.x, toZ: to.z, lob: false }, e.releaseTick, last.landTick);
@@ -911,7 +744,6 @@ export class Effects {
         if (throwAim !== undefined) cast.boulder = lob;
         const lift = throwAim?.units[0];
         if (lift !== undefined) {
-          // A target that can be lifted as the cast starts, not Large nor a Hobbit with a shrug left, is held in place of the boulder.
           const target = playback.combat.state.units[lift.unit];
           if (target !== undefined && !isLarge(target.unitId) && !(target.team !== unit.team && target.shrugs > 0)) {
             own(this.emptyHands, { start: e.tick, end: e.releaseTick, unit: e.unit }, Infinity, e.releaseTick);
@@ -921,10 +753,7 @@ export class Effects {
         own(this.scorches, { start: land, end: land + ticks(scorch.seconds), x: centre.x, z: centre.z }, e.releaseTick, land);
       }
 
-      // Impact: a shockwave out to the hexes, from the centre; or at each hex of a line or charge as it
-      // lands, and of a cone in a sweep out from the caster, so a cone shows its hexes, not a circle.
       if (aim.hexes.length === 0 || (horn && aim.select === 'enemiesWithin')) continue;
-      // A signature strike's blow takes the place of its shockwave (strikes.ts).
       if (this.strikes.aim(e, aim, look.colour, caster, own)) continue;
       const { shockwave } = EFFECTS;
       const needs = flies ? e.releaseTick : 0;
@@ -940,7 +769,6 @@ export class Effects {
         const land = aim.hexes[0]!.landTick;
         const to = reach(centre, aim.hexes);
         own(this.rings, { start: land, end: land + ticks(shockwave.seconds), x: centre.x, z: centre.z, from: 0.3, to, colour: look.colour, strength: 1 }, needs || land, land);
-        // A second ring a moment behind the first, not as far.
         own(this.rings, { start: land + 1.5, end: land + 1.5 + ticks(shockwave.seconds) * 1.2, x: centre.x, z: centre.z, from: 0.3, to: to * 0.85, colour: look.colour, strength: 0.3 }, needs || land, land);
         const heart = aim.delivery === 'lob';
         own(this.bursts, { start: land, end: land + ticks(0.6), unit: null, x: centre.x, y: 0.35, z: centre.z, colour: look.colour, count: Math.min(46, 10 + 6 * aim.hexes.length), speed: 4 + 2 * to, seed: this.bursted++, heart }, needs || land, land);
@@ -950,7 +778,6 @@ export class Effects {
     this.casting[e.unit] = cast;
   }
 
-  /** An aim of units by projectile: an aim line to each, and one projectile a hit, or a bounce hopping along them. */
   private projectiles(cast: CastFx, aim: CastAim, e: CastEvent, own: Own): void {
     const { look, team } = cast;
     const kind = look.projectile ?? 'arrow';
@@ -959,7 +786,6 @@ export class Effects {
       const u = aim.units[i]!;
       if (!bounce || i === 0) own(this.aimLines, { start: e.tick, end: e.releaseTick, source: e.unit, target: u.unit, colour: look.colour, team, release: e.releaseTick, dropped: null }, Infinity, e.releaseTick);
       if (bounce) {
-        // Hop `i` from the unit before, as that one is reached.
         const start = i === 0 ? e.releaseTick : aim.units[i - 1]!.landTick;
         const from = i === 0 ? e.unit : aim.units[i - 1]!.unit;
         own(this.missiles, { start, end: u.landTick, kind, colour: look.colour, from, to: u.unit, toX: 0, toZ: 0, lob: false }, e.releaseTick, u.landTick);
@@ -981,10 +807,6 @@ export class Effects {
     }
   }
 
-  /**
-   * A unit an event of a cast's landing reached: its sparks and glow, and whether the landing is big,
-   * come once the tick is over. Whether the event was a landing's, rather than a trait's or an item's.
-   */
   private reach(source: number, target: number, tick: number, type: DamageType | null): boolean {
     const cast = this.casting[source];
     const landing = cast?.landings.find((l) => l.tick === tick && !l.done);
@@ -999,11 +821,6 @@ export class Effects {
     return true;
   }
 
-  /**
-   * A basic attack hit on `tick`: if it was a ranged one's shot landing, a few sparks and a small
-   * glow at the target, in the shot's colour (section 5, Projectiles). A dodged or wasted shot has
-   * none, and is dropped once its tick has passed (`settle`).
-   */
   private shotLands(source: number, target: number, tick: number): void {
     const i = this.shots.findIndex((s) => s.source === source && s.target === target && s.hitTick === tick);
     if (i < 0) return;
@@ -1017,16 +834,13 @@ export class Effects {
     this.glows.push({ start: tick, end, unit: target, x: 0, y: 0, z: 0, colour, size: impact.glow });
   }
 
-  /** An impact's sparks and glow at a unit hit on `tick` outside an ability: a flank charge's. */
   private impact(unit: number, tick: number, type: DamageType): void {
     const { sparks, impactGlow } = EFFECTS;
     this.bursts.push({ start: tick, end: tick + ticks(sparks.seconds), unit, x: 0, y: 0, z: 0, colour: sparks[type], count: sparks.count, speed: sparks.speed, seed: this.bursted++, heart: false });
     this.glows.push({ start: tick, end: tick + ticks(impactGlow.seconds), unit, x: 0, y: 0, z: 0, colour: 0xfff0d0, size: impactGlow.size });
   }
 
-  /** Settles the landings of the ticks processed: sparks and glows at the units they reached, and the big moments. */
   private settle(tick: number): void {
-    // Shots that have come and hit nothing: dodged, or wasted on a target gone.
     for (let i = 0; i < this.shots.length; i++) if (this.shots[i]!.hitTick <= tick) this.shots.splice(i--, 1);
     for (let c = 0; c < this.pending.length; c++) {
       const cast = this.pending[c]!;
@@ -1071,22 +885,12 @@ export class Effects {
     if (landing.flash) this.flashes.push({ start: tick, end: tick + ticks(big.flashSeconds), colour: cast.look.colour, strength: big.flash });
   }
 
-  /**
-   * The caster died on `tick`: what of its cast needed it alive from then on never comes, and what is
-   * showing ends. Its projectiles and lobs that have left land anyway, with their impacts: the cast
-   * stays pending until they have, and `settle` drops it then.
-   */
   private cancel(cast: CastFx, tick: number): void {
     for (const { effect, needs } of cast.owned) if (needs > tick) cut(effect, tick);
     for (const landing of cast.landings) if (landing.needs > tick) landing.done = true;
     this.stopRibbons(cast.unit, tick);
   }
 
-  /**
-   * A stun took hold in a cast's wind-up on `e.tick` (section 5, Interrupt): its telegraph, aim lines
-   * and glow drop to nothing over DROP_TICKS, its glow breaks into a fizzle, and nothing more of it
-   * comes: no release, ribbon, projectile, lob, impact or big moment.
-   */
   private interrupt(e: InterruptEvent): void {
     const i = this.pending.findIndex((c) => c.unit === e.unit && c.tick === e.castTick);
     if (i < 0) return;
@@ -1109,11 +913,6 @@ export class Effects {
     this.fizzles.push({ start: tick, end: tick + ticks(fizzle.seconds), unit: cast.unit, colour: fizzleColour(cast.look.colour), count: fizzle.count, seed: this.bursted++ });
   }
 
-  /**
-   * The fight ended on `tick`, and nothing after it happens: what of each pending cast hasn't come by
-   * then never does, and what is showing ends, so none of it plays on in the afterglow. The landings
-   * on `tick` itself still settle, and then every pending cast is dropped (`settle`).
-   */
   private finish(tick: number): void {
     for (const cast of this.pending) {
       for (const { effect, comes } of cast.owned) if (comes > tick) cut(effect, tick);
@@ -1122,13 +921,11 @@ export class Effects {
     this.stopRibbons(null, tick);
   }
 
-  /** A charge stopping on `tick`, a unit's or (for null) every one: its ribbon fades from there. */
   private stopRibbons(unit: number | null, tick: number): void {
     for (const ribbon of this.ribbons) if ((unit === null || ribbon.unit === unit) && ribbon.arrive > tick) ribbon.arrive = Math.max(tick, ribbon.start);
   }
 }
 
-/** Ends an effect on `tick`, if it hasn't ended by then; one that hasn't started never shows. */
 function cut(effect: Timed, tick: number): void {
   effect.end = Math.min(effect.end, Math.max(tick, effect.start));
 }

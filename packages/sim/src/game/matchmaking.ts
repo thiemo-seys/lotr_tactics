@@ -1,13 +1,8 @@
-// Pairing players for PvP rounds (docs/game-spec.md section 9.5).
-
 import { shuffle, type Rng } from '../rng.js';
 
 export interface Pairing {
-  /** Team A. */
   readonly home: number;
-  /** Team B: the opponent, or the owner of the ghost board. */
   readonly away: number;
-  /** The away board is a ghost copy, and its owner isn't affected by the fight. */
   readonly ghost: boolean;
 }
 
@@ -23,11 +18,9 @@ export function pairPlayers(seats: readonly number[], recentOpponents: (seat: nu
   let best: Pairing[] = [];
   let bestRepeats = Infinity;
 
-  /** Pairs up `left` after `pairings`. Returns true once a pairing with no repeats is found. */
   const search = (left: readonly number[], pairings: Pairing[], repeats: number): boolean => {
     if (repeats >= bestRepeats) return false;
     if (left.length === 0) {
-      // Real fights first, then the ghost fight.
       best = [...pairings.filter((p) => !p.ghost), ...pairings.filter((p) => p.ghost)];
       bestRepeats = repeats;
       return repeats === 0;
@@ -50,7 +43,6 @@ export function pairPlayers(seats: readonly number[], recentOpponents: (seat: nu
     search(order, [], 0);
     return best;
   }
-  // Every choice of who fights a ghost, from the last in the order, and of whose ghost it is.
   for (const home of [...order].reverse()) {
     const rest = order.filter((seat) => seat !== home);
     for (const away of rest) {

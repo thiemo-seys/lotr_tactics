@@ -1,8 +1,3 @@
-// How traits read in the client (docs/game-spec.md section 12): what each trait does at each
-// breakpoint, built from the trait data so the numbers shown are always the sim's, and the rows of
-// the trait tracker, from the sim's own count of a board's traits. No Three.js or DOM, so it can be
-// tested.
-
 import {
   GIFTS,
   FORGE,
@@ -33,10 +28,6 @@ export const TRAIT_IDS = Object.keys(TRAITS) as TraitId[];
 
 const RIDER = TRAITS.rider.levels[0]!;
 
-/**
- * Whose board a trait's text is about: the person's ("you", "your") or another player's, by name
- * ("Bot 3", "Bot 3's").
- */
 interface Whose {
   readonly you: string;
   readonly your: string;
@@ -44,12 +35,6 @@ interface Whose {
 
 const YOURS: Whose = { you: 'you', your: 'your' };
 
-/**
- * What a trait does, for whoever's board it is: a rule that holds at every level, if any; then, for
- * a trait with several levels, what they give in one sentence, `effect`, and each level's own
- * numbers, `value`, so the sentence isn't repeated for each (docs/game-spec.md section 12, Trait
- * tracker); for a trait with one level, `level`, the whole of what it gives.
- */
 type Rule = string | ((whose: Whose) => string);
 type TraitText<V> =
   | { readonly rule?: Rule; readonly effect: Rule; readonly value: (values: V) => string }
@@ -125,17 +110,13 @@ const RULES: { readonly [K in TraitId]: TraitText<TraitValues[K]> } = {
 export interface TraitInfo {
   readonly name: string;
   readonly kind: 'Origin' | 'Class';
-  /** What the trait does at every level, if anything. */
   readonly rule: string | null;
-  /** What its levels give, without their numbers, for a trait with several; null for a trait with one, whose level says it all. */
   readonly effect: string | null;
-  /** Each breakpoint: the units it needs and what it gives: its numbers after `effect`, or the whole sentence. */
   readonly levels: readonly { readonly count: number; readonly text: string }[];
 }
 
 const said = (rule: Rule | undefined, whose: Whose): string | null => (rule === undefined ? null : typeof rule === 'string' ? rule : rule(whose));
 
-/** A trait's name, kind, rule and what each breakpoint gives, from the trait data. */
 export function traitInfo(trait: TraitId, owner: string | null = null): TraitInfo {
   const def = TRAITS[trait];
   const text = RULES[trait] as TraitText<unknown>;
@@ -153,12 +134,6 @@ function capital(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-/**
- * Each trait's own colour, which its badge, its tracker row, its tooltip and the unit cards' trait
- * tags wear while it is active, whatever level it has reached, and the shop cards' badges always
- * (docs/game-spec.md section 12, Trait tracker and Shop bar). Each is light enough for dark ink on it,
- * and no two are alike.
- */
 export const TRAIT_COLOURS: Readonly<Record<TraitId, string>> = {
   hobbit: '#ea9a52',
   elf: '#62d5bf',
@@ -183,36 +158,23 @@ export const TRAIT_COLOURS: Readonly<Record<TraitId, string>> = {
 export interface TraitRow {
   readonly trait: TraitId;
   readonly name: string;
-  /** How many count towards it, as the sim counts them. */
   readonly count: number;
   readonly breakpoints: readonly number[];
-  /** The active level's index into `breakpoints`, or null if the trait isn't active. */
   readonly level: number | null;
-  /** The next breakpoint to reach, or null once the top one is reached. */
   readonly next: number | null;
-  /** How many of them are units, without a crest's +1. */
   readonly units: number;
-  /** The crest Gift that adds one more, with its tier, or null (docs/game-spec.md section 12, Crests). */
   readonly crest: { readonly gift: GiftId; readonly tier: GiftTier } | null;
-  /** A crest whose trait has no unit on the board, so it counts nothing yet. */
   readonly waiting: boolean;
 }
 
-/** The next breakpoint above `count`, or null once the top one is reached. */
 export function nextBreakpoint(count: number, breakpoints: readonly number[]): number | null {
   return breakpoints.find((b) => b > count) ?? null;
 }
 
-/** How far up its breakpoints a trait has got, 1 at the top one, -1 while it isn't active. */
 function reach(row: TraitRow): number {
   return row.level === null ? -1 : (row.level + 1) / row.breakpoints.length;
 }
 
-/**
- * The trait tracker's rows: every trait the board's units count towards, as the sim counts them,
- * with crest Gifts and the Nine's Nazgûl. The board is a player's, or their side in a fight. Active
- * traits come first, the furthest up their breakpoints first, then the rest by how many count.
- */
 export function traitRows(board: readonly (TraitHolder | null)[], gifts: readonly GiftId[]): TraitRow[] {
   const units = board.filter((u) => u !== null);
   const counts = teamTraitCounts(units, gifts);
@@ -226,7 +188,6 @@ export function traitRows(board: readonly (TraitHolder | null)[], gifts: readonl
     const crest = crests.get(trait) ?? null;
     const count = counts[trait];
     const { name, breakpoints } = TRAITS[trait];
-    // A crest with no unit of its trait counts nothing, but waits in a row of its own.
     if (count === undefined) return crest === null ? [] : [{ trait, name, count: 0, breakpoints, level: null, next: breakpoints[0]!, units: 0, crest, waiting: true }];
     const level = levels[trait] ?? null;
     return [{ trait, name, count, breakpoints, level, next: nextBreakpoint(count, breakpoints), units: unitCounts[trait] ?? 0, crest, waiting: false }];
@@ -234,42 +195,27 @@ export function traitRows(board: readonly (TraitHolder | null)[], gifts: readonl
   return rows.sort((a, b) => reach(b) - reach(a) || b.count - a.count || a.name.localeCompare(b.name));
 }
 
-/** A unit with a trait, and the copies of it a player owns. */
 export interface TraitUnit {
   readonly id: UnitId;
   readonly name: string;
   readonly cost: Cost;
-  /** The star level of each copy owned, on the board or the bench, highest first. */
   readonly stars: readonly Star[];
-  /** Whether a copy is on the board, where it counts towards the trait. */
   readonly onBoard: boolean;
-  /** Whether it has the trait only through a Ring of the Nine its copies wear: then `stars` are the wearers'. */
   readonly nine: boolean;
 }
 
-/** A unit on a board or bench, as a player's view or a fight's side has it. */
 export type StarredHolder = TraitHolder & { readonly star: Star };
 
 type Units = readonly (StarredHolder | null)[];
 
-/** Whether a unit wears a Ring of the Nine, which makes it a Nazgûl (design.md, Ring of the Nine). */
 const wearsNine = (unit: { readonly items: readonly ItemId[] }) => unit.items.some((id) => ITEMS[id].effect?.kind === 'nazgul');
 
-/**
- * Whether a unit counts towards a trait, as the trait tracker counts it, for the trait's highlight
- * (game-spec section 12, The trait highlight): by its origin and classes, and for the Nazgûl by wearing a
- * Ring of the Nine too. A monster or summon counts towards none.
- */
 export function countsTowards(trait: TraitId, unit: { readonly unitId: string; readonly items: readonly ItemId[] }): boolean {
   if (!Object.hasOwn(UNITS, unit.unitId)) return false;
   const def = UNITS[unit.unitId as UnitId];
   return def.origin === trait || (def.classes as readonly TraitId[]).includes(trait) || (trait === 'nazgul' && wearsNine(unit));
 }
 
-/**
- * Every roster unit with a trait, by cost then name, with the copies `owner` has on the board and
- * the bench; for the Nazgûl, then the other units wearing a Ring of the Nine, which count too.
- */
 export function traitUnits(trait: TraitId, owner: { readonly board: Units; readonly bench?: Units }): TraitUnit[] {
   const has = (id: UnitId) => UNITS[id].origin === trait || (UNITS[id].classes as readonly TraitId[]).includes(trait);
   const tile = (id: UnitId, nine: boolean): TraitUnit => {
@@ -280,26 +226,15 @@ export function traitUnits(trait: TraitId, owner: { readonly board: Units; reado
   const byCost = (a: TraitUnit, b: TraitUnit) => a.cost - b.cost || a.name.localeCompare(b.name);
   const roster = (Object.keys(UNITS) as UnitId[]).filter(has).map((id) => tile(id, false));
   if (trait !== 'nazgul') return roster.sort(byCost);
-  // Only roster units wear rings; a fight's side may name a monster, which has no traits.
   const isUnit = (id: string): id is UnitId => id in UNITS;
   const wearers = new Set([...owner.board, ...(owner.bench ?? [])].flatMap((u) => (u !== null && isUnit(u.unitId) && !has(u.unitId) && wearsNine(u) ? [u.unitId] : [])));
   return [...roster.sort(byCost), ...[...wearers].map((id) => tile(id, true)).sort(byCost)];
 }
 
-/**
- * The forge of Erebor's heat towards its next component, as the Dwarf trait's row shows it, such as
- * "3/4" (game-spec section 12, The forge's heat); null for every other trait, or with no heat known.
- */
 export function forgeProgress(trait: TraitId, heat: number | null): string | null {
   return trait === 'dwarf' && heat !== null ? `${heat}/${FORGE.heatPerComponent}` : null;
 }
 
-/**
- * The person's unit another player's Nazgûl would make their prey (game-spec section 12, The prey),
- * from the sim's `preyOf` on the person's board, as fight input, and their Gifts: `bearer` is the
- * unit bearing the One Ring, with its Corruption. Null if the board has none. It is the prey as
- * things stand; the One Ring equipping itself before the fights can change it.
- */
 export function huntedUnit(
   board: readonly (OwnedUnit | null)[],
   gifts: readonly GiftId[],
@@ -312,12 +247,6 @@ export function huntedUnit(
   return prey === null ? null : (units[prey] ?? null);
 }
 
-/**
- * The unit a board's Sages would feed (game-spec section 12, Feeding the carry), from the sim's
- * `fedUnitOf` on the board, its Gifts and its breeding pits stacks: a planning board by slot, or a
- * fight's side as placed. Null with the Sage trait inactive or no unit to feed. It is the unit as
- * things stand at the start of a fight; in the fight, the fed unit can change as units die.
- */
 export function fedUnit<U extends StarredHolder>(
   board: readonly (U | null)[],
   gifts: readonly GiftId[],
@@ -329,7 +258,6 @@ export function fedUnit<U extends StarredHolder>(
   return fed === null ? null : (units[fed] ?? null);
 }
 
-/** A board's units as fight input, in order: a unit placed already keeps its hex, one in a slot takes the slot's. */
 function asPlaced<U extends StarredHolder>(board: readonly (U | null)[], ring: { readonly bearer: number | null; readonly corruption: number } | null) {
   const units: U[] = [];
   const placed: PlacedUnit[] = [];
@@ -345,7 +273,6 @@ function asPlaced<U extends StarredHolder>(board: readonly (U | null)[], ring: {
   return { units, placed };
 }
 
-/** What a player's breeding pits stacks give now, for the Isengard trait's tooltip, or say they wait; none at 0. */
 export function pitsNote(stacks: number, active: boolean, own: boolean): string | null {
   if (stacks <= 0) return null;
   const whose = `${own ? 'Your' : 'Their'} ${stacks} ${stacks === 1 ? 'stack' : 'stacks'}`;
@@ -354,18 +281,15 @@ export function pitsNote(stacks: number, active: boolean, own: boolean): string 
   return `${whose} ${one ? 'gives' : 'give'} Isengard units +${stacks * PITS.ampPctPerStack}% damage and +${stacks * PITS.healthPerStack} Health.`;
 }
 
-/** The unit a board's Sages would feed, for the Sage trait's tooltip, or that there is none. */
 export function fedNote(fed: StarredHolder | null, own: boolean): string {
   const whose = own ? 'your' : 'their';
   return fed === null ? `${capital(whose)} Sages would find no ally to feed.` : `${capital(whose)} Sages would feed ${whose} ${fed.star}★ ${displayName(fed.unitId)}.`;
 }
 
-/** The person's unit another player's Nazgûl would hunt, for the Nazgûl trait's tooltip, or that there is none. */
 export function huntNote(prey: StarredHolder | null): string {
   return prey === null ? 'Their Nazgûl would find no prey on your board.' : `Their Nazgûl would hunt your ${prey.star}★ ${displayName(prey.unitId)}.`;
 }
 
-/** What a crest's waiting row says in place of its breakpoints: the trait's one unit it needs. */
 export function crestNeeds(trait: TraitId): string {
   return `Needs one ${TRAITS[trait].name} on the board`;
 }

@@ -10,10 +10,8 @@ describe('NetStats', () => {
       const id = net.ping(i * 1000);
       expect(net.pong(id, i * 1000 + 10 + i)).toBe(true);
     }
-    // The first two, of 10 and 11 ms, are gone.
     expect(net.roundTrips(12_000)).toEqual({ last: 21, average: 16.5, best: 12, worst: 21 });
     expect(net.lostPings(12_000)).toBe(0);
-    // An answer to no ping, or to one already answered, is ignored.
     expect(net.pong(1, 20_000)).toBe(false);
     expect(net.pong(99, 20_000)).toBe(false);
   });
@@ -62,7 +60,6 @@ describe('NetStats', () => {
     net.sent(100, 0);
     for (let i = 0; i < 10; i++) net.received(500, 1000 + i * 100);
     expect(net.rates(4000)).toEqual({ sentMessages: 0.2, sentBytes: 20, receivedMessages: 2, receivedBytes: 1000 });
-    // Five seconds on, the send has dropped out of the window; the totals keep it.
     expect(net.rates(TRAFFIC_MS + 500).sentMessages).toBe(0);
     expect([net.sentMessages, net.sentBytes, net.receivedMessages, net.receivedBytes, net.lastReceivedAt]).toEqual([1, 100, 10, 5000, 1900]);
   });

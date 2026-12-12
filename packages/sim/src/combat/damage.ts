@@ -1,6 +1,3 @@
-// Damage and the rolls of a basic attack (docs/sim-spec.md sections 9 and 9.1).
-// Percentages are whole numbers, multiplied together and divided once (section 4).
-
 import { MANA, OVERTIME } from '../data/rules.js';
 import type { DamageType } from '../data/units.js';
 import { roll, type Rng } from '../rng.js';
@@ -11,29 +8,21 @@ export interface AttackRoll {
   readonly crit: boolean;
 }
 
-/**
- * Rolls a basic attack: dodge first, only if the target can dodge, then crit unless it was dodged.
- * Uses one or two numbers from the generator.
- */
 export function rollAttack(rng: Rng, critChancePct: number, dodgePct: number): AttackRoll {
   if (dodgePct > 0 && roll(rng, dodgePct / 100)) return { dodged: true, crit: false };
   return { dodged: false, crit: roll(rng, critChancePct / 100) };
 }
 
-/** The overtime damage multiplier for a tick: 100 before overtime, then +10 per full second of it. */
 export function overtimePct(tick: number): number {
   return 100 + OVERTIME.damagePctPerSecond * overtimeSeconds(tick);
 }
 
 export interface DamageModifiers {
-  /** The sum of the damage amps on the source. */
   readonly ampPct: number;
   readonly overtimePct: number;
-  /** Damage reduction on the target. */
   readonly reductionPct: number;
 }
 
-/** Final damage from raw damage (section 9.1): amps and overtime, then resists, then reduction, rounded. */
 export function finalDamage(
   raw: number,
   type: DamageType,
@@ -47,7 +36,6 @@ export function finalDamage(
   return Math.max(0, Math.round(amount));
 }
 
-/** Mana a unit gains from one hit of `damage`, counting shield-absorbed damage. */
 export function manaFromDamage(damage: number): number {
   return Math.min(Math.floor((damage * MANA.fromDamagePct) / 100), MANA.fromDamageMaxPerHit);
 }

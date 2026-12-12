@@ -11,19 +11,16 @@ import { FakeHost, last, testMatch, timeOut, type TestMatch } from './helpers.js
 
 afterEach(() => vi.restoreAllMocks());
 
-/** A view without its step's time left, which depends on when it was asked for. */
 function timeless(t: TestMatch['match'], seat: number) {
   const { step, ...rest } = t.view(seat);
   return { ...rest, step: step.kind };
 }
 
-/** A match with two people who shop, Ready up, drop out and come back, and leave, over several rounds. */
 function busyMatch(): TestMatch {
   const t = testMatch(3, [0, 2]);
   const { match } = t;
   match.act(0, { type: 'equip', item: 0, to: { bench: 0 } });
   match.act(2, { type: 'buy', slot: 0 });
-  // Refused: it changes nothing, so it isn't kept.
   match.act(2, { type: 'move', from: { bench: 7 }, to: { bench: 6 } });
   match.ready(0);
   match.ready(2);
@@ -56,15 +53,12 @@ describe('match records', () => {
       cap.maxInputs = 3;
       expect(match.act(0, { type: 'buy', slot: 0 }).ok).toBe(true);
       expect(match.act(0, { type: 'move', from: { bench: 0 }, to: { bench: 1 } }).ok).toBe(true);
-      // Full, but nothing has been left out yet.
       expect(kinds()).toEqual(['start', 'act', 'act']);
       expect(match.record().complete).toBe(true);
-      // Past the cap, an input is acted on but not kept, and the record says it is incomplete.
       expect(match.act(0, { type: 'move', from: { bench: 1 }, to: { bench: 2 } }).ok).toBe(true);
       expect(match.act(0, { type: 'move', from: { bench: 1 }, to: { bench: 3 } }).ok).toBe(false);
       expect(kinds()).toEqual(['start', 'act', 'act']);
       expect(match.record().complete).toBe(false);
-      // An input refused past the cap takes nothing out of the record.
       const kept = match.record().inputs;
       expect(match.act(0, { type: 'move', from: { bench: 7 }, to: { bench: 6 } }).ok).toBe(false);
       expect(match.record().inputs).toEqual(kept);
@@ -83,7 +77,6 @@ describe('match records', () => {
     expect(inputs.filter((i) => i.kind === 'connect')).toHaveLength(2);
     expect(inputs.filter((i) => i.kind === 'leave')).toEqual([expect.objectContaining({ seat: 2 })]);
     expect(inputs.filter((i) => i.kind === 'timeout').length).toBeGreaterThan(10);
-    // Times only go forward.
     expect(inputs.every((input, i) => i === 0 || input.at >= inputs[i - 1]!.at)).toBe(true);
   });
 
@@ -100,7 +93,6 @@ describe('match records', () => {
   it('play a whole game again to the same places', () => {
     const t = testMatch(11, [0]);
     for (let i = 0; i < 400 && !t.match.isOver(); i++) {
-      // Once the person is out, the bots play the rest in the next update.
       if (t.match.isFinishing()) t.match.update();
       else if (t.match.stepKind === 'planning' || t.match.stepKind === 'fight') t.match.ready(0);
       else timeOut(t);
@@ -113,7 +105,6 @@ describe('match records', () => {
   });
 
   it('keep each step the bots play once everyone is out, however the updates slice them, and log the end once', () => {
-    /** A match with one person, who leaves in 1-1's planning, logging to a list. */
     const left = () => {
       const host = new FakeHost();
       const logs: LogEntry[] = [];
@@ -131,7 +122,6 @@ describe('match records', () => {
     expect(atOnce.match.isOver()).toBe(true);
 
     const sliced = left();
-    // A clock that moves on a millisecond each time it is read, so each update plays a step or so.
     sliced.host.now = () => ++sliced.host.time;
     let updates = 0;
     let midway: { count: number; fingerprint: string } | null = null;
@@ -141,7 +131,6 @@ describe('match records', () => {
     }
     expect(updates).toBeGreaterThan(20);
 
-    // The same inputs, a step each, apart from their times, and the game ends the same.
     const record = sliced.match.record();
     expect(kinds(record.inputs)).toEqual(kinds(atOnce.match.record().inputs));
     expect(record.inputs.filter((i) => i.kind === 'step').length).toBeGreaterThan(20);
@@ -150,7 +139,6 @@ describe('match records', () => {
       expect(logs.filter((e) => e.event === 'match-finished')).toEqual([expect.objectContaining({ people: [0] })]);
     }
 
-    // Played again, the whole record ends the same, and part of it stops where the game was then.
     const replay = replayRecord(JSON.parse(JSON.stringify(record)));
     expect(replay.match.isOver()).toBe(true);
     expect(fingerprint(replay.match.game.state)).toBe(fingerprint(sliced.match.game.state));
@@ -169,7 +157,6 @@ describe('match records', () => {
   });
 });
 
-/** A connection that keeps what it's sent. */
 class FakeClient implements Client {
   readonly inbox: ServerMessage[] = [];
   constructor(readonly id: number) {}
@@ -178,13 +165,11 @@ class FakeClient implements Client {
   }
 }
 
-/** A connection that has said hello with this protocol version, as every client does first. */
 function greeted<T extends Client>(lobbies: Lobbies, client: T): T {
   lobbies.receive(client, JSON.stringify({ type: 'hello', protocol: PROTOCOL_VERSION }));
   return client;
 }
 
-/** Lobbies that log to a list, with one lobby whose game has started, its host in seat 0. */
 function startedLobby(seed = 6) {
   const host = new FakeHost();
   const logs: LogEntry[] = [];
@@ -205,7 +190,6 @@ describe('logs from lobbies', () => {
     expect(logs.find((e) => e.event === 'match-started')).toEqual({ level: 'info', event: 'match-started', seed: 6, people: 1, bots: 7, lobby: code });
     say({ type: 'act', action: { type: 'buy', slot: 99 } });
     expect(logs.at(-1)).toMatchObject({ level: 'info', event: 'refused', connection: 1, lobby: code, seat: 0, request: 'act' });
-    // The person leaves, and the lobby closes before its game plays on: it never finished.
     say({ type: 'leave' });
     host.wait(1);
     lobbies.update();
@@ -217,7 +201,6 @@ describe('logs from lobbies', () => {
 
   it('log a game that ends while its person watches as finished, and close its lobby once nobody is connected', () => {
     const { host, logs, lobbies, client, say, code } = startedLobby(13);
-    // The person Readies through every step until they are knocked out, and stays to watch.
     for (let i = 0; i < 2000 && !logs.some((e) => e.event === 'match-finished'); i++) {
       say({ type: 'ready' });
       host.wait(1);
@@ -236,7 +219,6 @@ describe('errors in a match', () => {
   it('are logged with a report that plays the game again to the input that threw, and close the lobby', () => {
     const { host, logs, lobbies, client, code } = startedLobby();
     lobbies.receive(client, JSON.stringify({ type: 'ready' }));
-    // A bot breaks as it plans 1-2, which planning starts once the fights' step times out.
     const plan = Bot.prototype.plan;
     vi.spyOn(Bot.prototype, 'plan').mockImplementation(function (this: Bot, game) {
       if (game.state.round === 2) throw new Error('A bot tripped.');
@@ -252,12 +234,10 @@ describe('errors in a match', () => {
     const failing = report.error!.input!;
     expect(report.match!.inputs[failing]!.kind).toBe('timeout');
     expect(failing).toBe(report.match!.inputs.length - 1);
-    // The lobby closes, and the person is told.
     expect(last(client.inbox, 'left')).toEqual({ type: 'left', reason: BROKEN_GAME });
     expect(logs.at(-1)).toEqual({ level: 'info', event: 'lobby-closed', lobby: code, reason: 'error' });
     expect(lobbies.count).toBe(0);
 
-    // Played again, the input before is where the game was, and the failing input throws again.
     const before = replayRecord(report.match!, failing);
     expect(before.error).toBeNull();
     expect([before.match.game.state.round, before.match.stepKind]).toEqual([1, 'fight']);
@@ -335,12 +315,10 @@ describe('errors in a match', () => {
 
     const entry = logs.find((e) => e.event === 'error')!;
     expect(entry).toMatchObject({ level: 'error', where: 'message:join', lobby: code, error: { message: 'The join tripped.' } });
-    // A game can't be joined once it has started, so there is no game to report on.
     expect(entry.report).toBeNull();
     expect(logs.at(-1)).toEqual({ level: 'info', event: 'lobby-closed', lobby: code, reason: 'error' });
     expect(lobbies.count).toBe(0);
     expect(last(frodo.inbox, 'left')).toEqual({ type: 'left', reason: BROKEN_GAME });
-    // Sam never had a place in it, so the join is refused.
     expect(last(sam.inbox, 'refused')).toEqual({ type: 'refused', request: 'join', reason: 'Something went wrong on the server.' });
   });
 

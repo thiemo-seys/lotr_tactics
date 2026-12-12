@@ -1,10 +1,3 @@
-// Roster slice D's unit, Shelob, as data and on the board (docs/design.md sections 2, 4 and 5;
-// docs/sim-spec.md sections 7.1, 10.5, 10.6 and 12.2 to 12.3, and 15's roster slice D items on Sting of
-// Shelob and `data.test.ts`). The poison and Wounded are in poison.test.ts and wounded.test.ts.
-//
-// Written from the spec before the build: `shelob` is read through casts so that this file compiles
-// before the data has it.
-
 import { describe, expect, it } from 'vitest';
 import { Fight } from '../src/combat/combat.js';
 import { teamTraitCounts } from '../src/combat/fighters.js';
@@ -15,7 +8,6 @@ import { a, b, stage, statusEvent, unitOf } from './shelob.js';
 
 const SHELOB: string = 'shelob';
 
-/** A unit's definition, looked up by a string id. */
 interface Def {
   readonly id: string;
   readonly cost: number;
@@ -52,8 +44,6 @@ describe('the roster with Shelob (design 5; sim-spec 7.1)', () => {
   });
 
   it('has 7 Mordor units and 7 Burglars', () => {
-    // Mordor: Grishnákh, Gorbag, Shagrat, Gothmog, the Olog-hai, the Mouth of Sauron and Shelob.
-    // Burglar: Merry, Grishnákh, the Ringwraith, Bilbo, Gollum, Frodo and Shelob (design 4).
     expect(roster.filter((u) => u.origin === 'mordor')).toHaveLength(7);
     expect(roster.filter((u) => u.classes.includes('burglar'))).toHaveLength(7);
   });
@@ -76,7 +66,6 @@ describe('Shelob (design 5, with roster slice D)', () => {
   });
 
   it('has 1,120 Health, 88 Attack Damage, 0.65 Attack Speed, Range 1, 50 Armor and Magic Resist and mana 10 / 80 at 1★', () => {
-    // sim-spec 7.3: the Bruiser's 700 and 55 × (1 + 0.15 × 4) = 1,120 and 88; 30 + 5 × 4 = 50.
     const fight = new Fight(input([a('shelob', 3, 0)], [b('gimli', 3, 7)]));
     const base = unitOf(fight, 'shelob', 'A').base;
     expect([base.maxHealth, base.attackDamage, base.attackSpeed, base.range, base.armor, base.magicResist, base.startMana, base.maxMana]).toEqual([
@@ -85,7 +74,6 @@ describe('Shelob (design 5, with roster slice D)', () => {
   });
 
   it('casts Sting of Shelob: `target`, stun 1.5 s, then poison 0.4 D true a second for 4 s with Wounded 50%; a 0.5 s strike', () => {
-    // sim-spec 10.3: `{ kind: 'poison', pct, seconds, type, woundedPct }`, pct the D multiple in whole percents.
     const ability = units[SHELOB]!.ability;
     expect(ability).toMatchObject({ name: 'Sting of Shelob', windupSeconds: 0.5, delivery: 'strike' });
     expect(ability.steps).toEqual([
@@ -106,10 +94,6 @@ describe('Shelob (design 5, with roster slice D)', () => {
   });
 
   it('with Grishnákh, Mordor 2 and Burglar 2: the grunt is spread to her, and she leaps at tick 0 though Large', () => {
-    // Shelob on (3, 3) and Grishnákh on (5, 3): both row 3, so Shelob, the lower column, has action
-    // slot 0. Mordor 2: 1 grunt, given to the first Mordor unit in action-slot order (sim-spec 12.3),
-    // Shelob. Burglar 2: both leap at tick 0, with a `dash` of kind `leap` departing on 0; a leap is
-    // her own move, not a displacement (design 4). Team B stands on board rows 7, far from both.
     const fight = new Fight(input([a('shelob', 3, 3), a('grishnakh', 5, 3)], [b('gimli', 3, 7), b('haldir', 0, 7)]));
     const [shelob, grishnakh] = [unitOf(fight, 'shelob', 'A'), unitOf(fight, 'grishnakh', 'A')];
     expect(teamTraitCounts([{ unitId: SHELOB as UnitId, items: [] }, { unitId: 'grishnakh', items: [] }], [])).toMatchObject({ mordor: 2, burglar: 2 });
@@ -127,10 +111,6 @@ describe('Shelob (design 5, with roster slice D)', () => {
 
 describe('Sting of Shelob’s wind-up and Large (sim-spec 10.5 and 10.6)', () => {
   it('a stun in her 0.5 s wind-up interrupts it: nothing lands, and she casts again afresh once the stun ends', () => {
-    // Beregond (team B) on board (3, 4), next to her, casts Shield bash on 1 and releases on 13, inside
-    // her wind-up (1 to 15): she is stunned to 43, with the `interrupt` after the stun's `status`, and her
-    // mana is back at 80. On 43 she casts again, releasing on 58, ready on 61: Beregond is stunned to
-    // 103 and poisoned to 178.
     const s = stage([a('shelob', 3, 3)], [b('beregond', 3, 4)], { free: { beregond: 0 }, fill: ['beregond'], keepShelob: true });
     const [shelob, beregond] = [s.shelob, unitOf(s.fight, 'beregond', 'B')];
     s.to(13);
@@ -150,9 +130,6 @@ describe('Sting of Shelob’s wind-up and Large (sim-spec 10.5 and 10.6)', () =>
   });
 
   it('she isn’t displaced: Bandobras’s knockback leaves her where she stands, and his blow lands', () => {
-    // Bandobras (cost 2) on board (3, 4), next to her, casts Bullroarer on 1 and releases on 13: 1.2 D
-    // × 1.25 = 300 physical, 300 × 100 / 150 = 200, and a knockback of 2 that a Large unit ignores,
-    // emitting nothing (sim-spec 10.6, Displacement).
     const s = stage([a('shelob', 3, 3)], [b('bandobras', 3, 4)], { casts: [], free: { bandobras: 0 }, fill: ['bandobras'] });
     const [shelob, bandobras] = [s.shelob, unitOf(s.fight, 'bandobras', 'B')];
     const hex = { ...shelob.hex };

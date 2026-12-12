@@ -1,5 +1,3 @@
-// Items in the fight (docs/sim-spec.md section 12.4).
-
 import { describe, expect, it } from 'vitest';
 import { Fight, simulateCombat, type CombatInput, type UnitState } from '../src/combat/combat.js';
 import { finalDamage } from '../src/combat/damage.js';
@@ -15,7 +13,6 @@ function unitOf(fight: Fight, unitId: UnitId, team: Team = 'A'): UnitState {
   return fight.state.units.find((u) => u.unitId === unitId && u.team === team)!;
 }
 
-/** Steps a fight to the end, keeping each tick's events. */
 function runAll(fightInput: CombatInput): { fight: Fight; events: CombatEvent[] } {
   const fight = new Fight(fightInput);
   while (!fight.isOver()) fight.step();
@@ -84,7 +81,6 @@ describe('item stats', () => {
   it('stack with trait bonuses', () => {
     const fight = new Fight(input([placed('gimli', 3, 3, 1, ['mail']), placed('dain', 2, 3)], [placed('sam', 3, 3)]));
     const gimli = unitOf(fight, 'gimli');
-    // Dwarf 2: +30 Armor.
     expect(gimli.stats.armor).toBe(gimli.base.armor + 30 + 20);
   });
 });
@@ -111,7 +107,6 @@ describe('items at combat start', () => {
     const neighbour = unitOf(fight, 'boromir');
     const far = unitOf(fight, 'legolas');
     const shields = ofType(fight.events, 'shield').filter((e) => e.source === holder.id);
-    // Boromir is in slot 0, Aragorn in slot 1.
     expect(shields.map((s) => [s.target, s.amount, s.expiresTick])).toEqual([
       [neighbour.id, 300, 240],
       [holder.id, 300, 240],
@@ -147,7 +142,6 @@ describe('items at combat start', () => {
 
 describe('items in the fight', () => {
   it('Andúril: each kill gives +15% Attack Damage for the rest of the fight', () => {
-    // Dáin rather than Gimli, whose own tally for a kill by his ability is the same buff.
     const { fight, events } = runAll(input([placed('dain', 3, 3, 3, ['anduril'])], [placed('sam', 3, 3), placed('merry', 2, 3)]));
     const dain = unitOf(fight, 'dain');
     const deaths = ofType(events, 'death');
@@ -155,7 +149,6 @@ describe('items in the fight', () => {
     const gained = buffs(events, dain.id, 'attackDamagePct', 15);
     expect(gained.map((e) => e.tick)).toEqual(deaths.map((e) => e.tick));
     expect(gained.every((e) => e.expiresTick === null && e.source === dain.id)).toBe(true);
-    // Each buff comes right after its death, before the fight ends.
     for (const buff of gained) expect(events[events.indexOf(buff) - 1]).toMatchObject({ type: 'death' });
   });
 
@@ -180,7 +173,6 @@ describe('items in the fight', () => {
     expect(hidden).toHaveLength(1);
     expect(hidden[0]!.expiresTick).toBe(hidden[0]!.tick + 30);
     expect(buffs(events, sam.id, 'attackSpeedPct', 40).map((e) => e.tick)).toEqual([hidden[0]!.tick]);
-    // The damage that set it off left Sam below half Health.
     const taken = ofType(events, 'damage').filter((e) => e.target === sam.id && e.tick <= hidden[0]!.tick);
     const healthAfter = sam.stats.maxHealth - taken.reduce((sum, e) => sum + e.amount - e.absorbed, 0);
     expect(healthAfter * 2).toBeLessThan(sam.stats.maxHealth);
@@ -328,12 +320,10 @@ describe('items in the fight', () => {
   });
 
   it('Phial of Galadriel: only the strongest Magic Resist reduction counts', () => {
-    // Merry's Barrow-blade lowers Magic Resist by 30% too; together they stay at 30%.
     const fight = new Fight(input([placed('merry', 3, 3, 1, ['phial'])], [placed('gimli', 3, 3)]));
     const gimli = unitOf(fight, 'gimli', 'B');
     const merry = unitOf(fight, 'merry');
     while (!fight.isOver() && !ofType(fight.events, 'cast').some((e) => e.unit === merry.id)) fight.step();
-    // Barrow-blade lands at the release, 12 ticks after the cast (sim-spec 10.6).
     stepTo(fight, fight.tick + 12);
     expect(ofType(fight.events, 'status').some((e) => e.source === merry.id && e.target === gimli.id && e.stat === 'magicResist')).toBe(true);
     expect(gimli.stats.magicResist).toBeCloseTo((gimli.base.magicResist * 70) / 100);
@@ -347,7 +337,6 @@ describe('items in the fight', () => {
     const heals = ofType(events, 'heal').filter((e) => e.source === merry.id);
     expect(heals.length).toBeGreaterThan(0);
     for (const heal of heals) {
-      // Merry's wind-up is 0.4 s, 12 ticks (sim-spec 10.6).
       expect(casts.some((c) => c.tick + 12 === heal.tick)).toBe(true);
       expect(heal.amount).toBeLessThanOrEqual(200);
       expect(fight.state.units[heal.target]!.team).toBe('A');
@@ -359,7 +348,6 @@ describe('items and fairness', () => {
   it('a board with every item replays identically and stays symmetric in a mirror match', () => {
     const fightInput = input(BOARDS.items, BOARDS.items, 7);
     expect(simulateCombat(fightInput).events).toEqual(simulateCombat(fightInput).events);
-    // Team B's units are the mirror of team A's.
     const fight = new Fight(fightInput);
     for (const unit of fight.state.units.filter((u) => u.team === 'A')) {
       const twin = fight.state.units.find((u) => u.team === 'B' && u.unitId === unit.unitId)!;

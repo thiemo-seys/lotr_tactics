@@ -1,10 +1,3 @@
-// Roster slice C's Grace and the save in the viewer (docs/viewer-spec.md section 5, Grace and the save): the
-// Evenstar's gem from its `status` event until a save, its expiry or the unit's death, kept through a newer Grace,
-// and its fall of light (graces.ts); the save's burst, hit-stop and its Grace's heal filling the bar from its sliver
-// (graces.ts, label-marks.ts); the burst with no heal at Grip; an execute through Grace; reduced motion; the label's
-// icon and the card's line. The fights are real ones from the gaps preset, and each test first pins the events it
-// relies on, so a change in the sim fails there.
-
 import { TICKS_PER_SECOND, createCombat, type Combat, type CombatEvent } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
 import { fightBoards, type BoardChoice } from '../src/boards.js';
@@ -31,7 +24,6 @@ function stepTo(p: Playback, fx: Effects, tick: number): void {
   fx.update();
 }
 
-/** The fight without the events `drop` picks, as at Grip, where a Grace's heal does nothing and emits none. */
 function without(drop: (e: CombatEvent) => boolean): (fight: Combat) => Combat {
   return (fight) => {
     const events: CombatEvent[] = [];
@@ -68,11 +60,6 @@ const grace = (tick: number, source: number, target: number, expiresTick: number
   trait: null,
 });
 
-/**
- * The gaps preset against the control preset, seed 10: 0 Glóin, 1 Gimli, 2 Bandobras, 4 Arwen (team A); 9
- * Treebeard, 13 Grishnákh (team B). Arwen graces Glóin on 132, whom Grishnákh executes through it on 159, and
- * Gimli on 286, whom Treebeard's blow on 308 would have killed: the save, and Arwen's heal of 345.
- */
 const gapsFight = () => fight('control', 10);
 
 describe('the gem', () => {
@@ -84,7 +71,6 @@ describe('the gem', () => {
     expect(fx.graces.falls).toEqual([{ start: 132, end: 132 + GRACE_LOOKS.fall.seconds * T, unit: 0, colour: ABILITY_LOOKS.arwen!.colour }]);
     const state: GemState = { grow: 0, glint: 0 };
     const gem = fx.graces.gems[0]!;
-    // It grows in over GRACE_LOOKS.gem.grow.
     expect(fx.graces.gemInto(state, gem, 132).grow).toBe(0);
     expect(fx.graces.gemInto(state, gem, 132 + GRACE_LOOKS.gem.grow * T).grow).toBe(1);
     expect(fx.graces.fallShare(fx.graces.falls[0]!, 132)).toBe(0);
@@ -112,7 +98,6 @@ describe('the gem', () => {
     stepTo(p, fx, 159);
     expect(p.combat.events.filter((e) => e.type === 'death' && e.tick === 159)).toEqual([{ type: 'death', tick: 159, unit: 0, executedBy: 13 }]);
     expect(p.combat.events.filter((e) => e.type === 'damage' && e.savedBy !== null)).toEqual([]);
-    // The execute's slash, as for any executed unit, and the gem shrinking away with it.
     expect(fx.slashes).toEqual([expect.objectContaining({ start: 159, unit: 0, executor: 13 })]);
     const gem = fx.graces.gems.find((g) => g.unit === 0)!;
     const shrink = GRACE_LOOKS.gem.grow * T;
@@ -126,8 +111,6 @@ describe('the gem', () => {
   });
 
   it('is kept through a newer Grace, to the newer one’s expiry, and fades out as an unspent Grace expires', () => {
-    // The gaps preset against the control preset, seed 9: Arwen graces Glóin (0) on 284, again on 374 while that
-    // one lasts, and again on 518, with no save between.
     const { p, fx } = fight('control', 9);
     stepTo(p, fx, 380);
     expect(p.combat.events).toContainEqual(grace(284, 4, 0, 434));
@@ -135,11 +118,9 @@ describe('the gem', () => {
     expect(p.combat.events.filter((e) => e.type === 'damage' && e.savedBy !== null && e.tick >= 284)).toEqual([]);
     const gems = fx.graces.gems.filter((g) => g.unit === 0);
     expect(gems).toEqual([{ start: 284, end: 524, unit: 0, out: GRACE_LOOKS.gem.fade * T }]);
-    // The newer Grace's fall of light comes as it lands, the gem staying whole.
     expect(fx.graces.falls.filter((f) => f.unit === 0).map((f) => f.start)).toEqual([374]);
     const state: GemState = { grow: 0, glint: 0 };
     expect(fx.graces.gemInto(state, gems[0]!, 380).grow).toBe(1);
-    // An unspent Grace fades over GRACE_LOOKS.gem.fade to its expiry, with no burst.
     const fade = GRACE_LOOKS.gem.fade * T;
     expect(fx.graces.gemInto(state, gems[0]!, 524 - fade).grow).toBe(1);
     expect(fx.graces.gemInto(state, gems[0]!, 524 - fade / 2).grow).toBeCloseTo(0.5, 6);
@@ -159,18 +140,15 @@ describe('the save', () => {
     const gimli = p.combat.state.units[1]!;
     expect(gimli.health).toBe(346);
     expect(hasStatus(gimli, 'grace')).toBe(false);
-    // The gem goes at once, broken, and the burst takes its place.
     expect(fx.graces.gems.filter((g) => g.unit === 1)).toEqual([]);
     expect(fx.graces.saves).toEqual([expect.objectContaining({ start: 308, unit: 1, source: 4, heal: 345 })]);
     const save = fx.graces.saves[0]!;
     expect(fx.graces.burstShare(save, 308)).toBe(0);
     expect(fx.graces.burstShare(save, 308 + (GRACE_LOOKS.save.seconds * T) / 2)).toBeCloseTo(0.5, 9);
     expect(fx.graces.burstShare(save, 308 + GRACE_LOOKS.save.seconds * T)).toBe(-1);
-    // A big moment's hit-stop on the unit alone, without the shake.
     expect(fx.hitStops).toContainEqual({ start: 308, end: 308 + 2 * HIT_STOP_TICKS, units: [1] });
     expect(fx.shakes.filter((s) => s.start === 308)).toEqual([]);
     expect(fx.poseTime(1, 309)).toBe(308);
-    // The hit shows as any does, its chunk what it took, down to the sliver; the heal is held back, then fills.
     expect(fx.drain(1, 308)).toBe(8);
     const { hold, fill } = GRACE_LOOKS.save;
     expect(fx.graces.healHeld(1, 308)).toBe(345);
@@ -213,8 +191,6 @@ describe('the card’s Grace line', () => {
 
 describe('the gaps preset', () => {
   it('shows Glóin’s Cleaving blow, Bandobras’s knockback and Alatar’s Blue fire bouncing', () => {
-    // Against the control preset, seed 10: Blue fire bounces between 4 enemies on 190 and Bullroarer knocks Boromir
-    // (8) back 2 hexes on 252; seed 2: Glóin casts his Cleaving blow on 190 and it lands on 202, 180 true damage.
     const ten = createCombat({ seed: 10, stage: 2, teams: fightBoards('gaps', 'control', 10) });
     while (ten.tick < 260) ten.step();
     const blue = ten.events.find((e) => e.type === 'cast' && e.unit === 6);

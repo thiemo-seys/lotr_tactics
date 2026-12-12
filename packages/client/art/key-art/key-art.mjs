@@ -1,13 +1,4 @@
 /* global console, process, Buffer, window */
-// Renders the menu's key art into packages/client/public/key-art/menu.webp (docs/server-spec.md
-// section 10, Menu). It serves the client with Vite, opens art/key-art/ in headless Chromium, which
-// draws the figures from the game's models (render.ts), and saves what it draws. Run it after one of
-// their models or liveries changes:
-//
-//   pnpm key-art
-//
-// Playwright isn't one of the repo's dependencies: this uses the copy installed on the machine, as
-// art/portraits/portraits.mjs does.
 
 import fs from 'node:fs';
 import path from 'node:path';

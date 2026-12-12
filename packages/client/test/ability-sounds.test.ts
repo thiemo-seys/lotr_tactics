@@ -37,7 +37,6 @@ describe('ability sounds', () => {
     const levels = Object.values(ABILITY_LEVELS);
     expect(Math.min(...levels)).toBeGreaterThan(25);
     expect(Math.max(...levels)).toBeLessThan(400);
-    // A level above 100 lifts a quiet take, and one below lowers a loud one; the loudest takes are the big units'.
     expect(ABILITY_LEVELS.gollum).toBeGreaterThan(100);
     expect(ABILITY_LEVELS.gandalf).toBeLessThan(100);
   });
@@ -56,7 +55,6 @@ describe('ability sounds', () => {
   });
 });
 
-/** Plays a fight frame by frame at 60 frames a second, with the parts the watch plays and when, in ticks. */
 function listen(playback: Playback, seconds: number, speed = 1): { time: number; part: AbilityPart }[] {
   playback.speed = speed;
   const watch = new AbilityWatch();
@@ -74,7 +72,6 @@ describe('the ability watch', () => {
       const t = timing(u);
       const sound = ABILITY_SOUNDS[u.id];
       const expected = [t.cast, ...(sound.release ? t.releases : []), ...t.impacts].map((s) => s * TICKS_PER_SECOND).sort((a, b) => a - b);
-      // The first cast only: the staged fight plays on after it.
       const heard = listen(new Playback(stage(u).combat), t.impacts.at(-1)! + 0.5).filter((h) => h.part.cast === `${stage(u).caster}@${Math.round(t.cast * TICKS_PER_SECOND)}`);
       expect(heard.map((h) => h.time).length, u.id).toBe(expected.length);
       heard.forEach((h, i) => {
@@ -96,9 +93,7 @@ describe('the ability watch', () => {
     expect(heard.at(-1)!.time).toBeGreaterThanOrEqual(t.impacts[0]! * TICKS_PER_SECOND);
   });
 
-  // Casts written out, for what staged fights can't easily show.
   const units = [{ unitId: 'gandalf' }, { unitId: 'legolas' }, { unitId: 'goblin' }, ...Array.from({ length: 8 }, () => ({ unitId: 'sam' })), { unitId: 'frodo' }];
-  // One fight per test, its time moved on between calls, as a playback's is: a new object would be a new fight.
   const fight = (time: number): Watched & { time: number } => ({ combat: { state: { units } }, time, speed: 1 });
   const cast = (unit: number, tick: number, releaseTick = tick + 12): CastEvent => ({ type: 'cast', tick, unit, ability: '', releaseTick, readyTick: releaseTick + 6, aims: [] });
 
@@ -146,12 +141,10 @@ describe('the ability watch', () => {
     expect(later.hear(g, [{ type: 'death', tick: 14, unit: 0 } as CombatEvent]).stop).toEqual([]);
   });
 
-  /** A cast of `unit` at tick 1, released at 13, whose one aim hits `hits` times `gap` ticks apart from tick `land`. */
   const aimed = (unit: number, delivery: 'strike' | 'projectile', hits: number, gap: number, land: number): CastEvent => ({
     ...cast(unit, 1),
     aims: [{ side: 'enemy', delivery, units: [{ unit: 2, landTick: land }], hexes: [], hits, hitGap: gap }] as unknown as CastEvent['aims'],
   });
-  /** Plays a cast tick by tick to tick 120, with the caster dying at `dies`, if given, and gives the parts' ticks. */
   const played = (event: CastEvent, dies?: number): number[] => {
     const watch = new AbilityWatch();
     const f = fight(1);
@@ -166,7 +159,6 @@ describe('the ability watch', () => {
 
   it("drops the shots a caster that dies after its release never looses, but not those it loosed", () => {
     expect(ABILITY_SOUNDS.legolas.release).toBeDefined();
-    // Shots loosed at 13, 16 and 19, landing at 20, 23 and 26.
     const volley = aimed(1, 'projectile', 3, 3, 20);
     expect(played(volley)).toEqual([1, 13, 16, 19, 20, 23, 26]);
     expect(played(volley, 17)).toEqual([1, 13, 16, 20, 23]);
@@ -175,7 +167,6 @@ describe('the ability watch', () => {
   it('drops the strike hits and delayed steps that land after their caster has died', () => {
     expect(played(aimed(0, 'strike', 3, 5, 13))).toEqual([1, 13, 18, 23]);
     expect(played(aimed(0, 'strike', 3, 5, 13), 15)).toEqual([1, 13]);
-    // Frodo's Slip away: the cast, the release, and the delayed step's hit 2 seconds on.
     const slip = cast(11, 1);
     expect(played(slip)).toEqual([1, 13, 13 + 2 * TICKS_PER_SECOND]);
     expect(played(slip, 20)).toEqual([1, 13]);

@@ -1,11 +1,3 @@
-// Draws the eruptions eruptions.ts says are live (docs/viewer-spec.md section 5, Summons, Eruption):
-// on a summon's hex, its seams flashing white-hot and cooling, a roaring column of fire bursting up
-// and falling back into the ground, a flash and the fire's light, embers thrown up, dark rocks flung
-// out, a ring of fire out over the ground, and smoke rising after. The scene raises the summon out of
-// the ground inside it. Part of FxView (fx.ts): its embers and flash are FxView's own sparks and glows,
-// its light one of FxView's two, and its columns, seams, rings, rocks and smoke layers FxView begins,
-// ends, compiles and disposes with the rest, so a frame allocates nothing.
-
 import { TICKS_PER_SECOND } from '@lotr-tactics/sim';
 import * as THREE from 'three';
 import { easeIn, easeOut, hash, kick, smooth } from './easing.js';
@@ -19,14 +11,11 @@ import type { Playback } from './playback.js';
 
 const T = TICKS_PER_SECOND;
 
-/** How many summons can erupt at once; more are left out. */
 const CAPACITY = 8;
 
-/** Just above the tiles' tops (fx.ts, GROUND): the seams, then the ring. */
 const SEAMS = 0.03;
 const RING = 0.05;
 
-/** A column of fire, open at both ends, rising from its foot: tongues of flame licking up it, white-hot where its noise runs hot. Its `flame` attribute is how strong it is. */
 function flameMaterial(): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     uniforms: { time: { value: 0 } },
@@ -34,7 +23,7 @@ function flameMaterial(): THREE.ShaderMaterial {
     depthWrite: false,
     blending: THREE.AdditiveBlending,
     side: THREE.DoubleSide,
-    vertexShader: /* glsl */ `
+    vertexShader: `
       attribute float flame;
       varying vec2 vUv;
       varying float vFlame;
@@ -43,7 +32,7 @@ function flameMaterial(): THREE.ShaderMaterial {
         vFlame = flame;
         gl_Position = projectionMatrix * viewMatrix * modelMatrix * instanceMatrix * vec4(position, 1.0);
       }`,
-    fragmentShader: /* glsl */ `
+    fragmentShader: `
       uniform float time;
       varying vec2 vUv;
       varying float vFlame;
@@ -59,12 +48,10 @@ function flameMaterial(): THREE.ShaderMaterial {
   });
 }
 
-/** The six corners of a hex `r` from its middle to a corner, round from the one on +y, as the board's tiles have them. */
 function corners(r: number): [number, number][] {
   return [0, 1, 2, 3, 4, 5].map((k) => [r * Math.sin((k * Math.PI) / 3), r * Math.cos((k * Math.PI) / 3)]);
 }
 
-/** A hex's seams: jagged spokes from its middle out to its corners, and its rim a little in from its edge, white on clear. */
 function seamsTexture(): THREE.Texture {
   const size = 256;
   const canvas = document.createElement('canvas');
@@ -107,10 +94,8 @@ export class EruptionView {
   private readonly rings: Layer;
   private readonly rocks: Layer;
   private readonly smoke: Layer;
-  /** Its own layers, for FxView to begin, end, compile and dispose with its others. */
   readonly layers: readonly Layer[];
 
-  // Scratch, so a frame allocates nothing.
   private readonly matrix = new THREE.Matrix4();
   private readonly q = new THREE.Quaternion();
   private readonly e = new THREE.Euler();
@@ -119,7 +104,6 @@ export class EruptionView {
   private readonly colour = new THREE.Color();
   private readonly hot = new THREE.Color(ERUPTION_LOOKS.hot);
 
-  /** `billboard` turns the flash and the smoke to face the camera, as FxView keeps it each frame; `lamp` lights the fire. */
   constructor(
     private readonly shared: SharedLayers,
     private readonly billboard: THREE.Quaternion,
@@ -136,7 +120,6 @@ export class EruptionView {
     this.layers = [this.columns, this.seams, this.rings, this.rocks, this.smoke];
   }
 
-  /** Fills the layers from the eruptions live at `time`. */
   draw(fx: Effects, _playback: Playback, _units: FxUnits, time: number): void {
     const { list, still } = fx.eruptions;
     this.material.uniforms.time!.value = still ? 0 : time / T;
@@ -150,11 +133,9 @@ export class EruptionView {
     const { column, seams, firelight, flash, ring, fire, cool, light: glow } = ERUPTION_LOOKS;
     const { x, z, seed } = eruption;
     const age = (time - eruption.start) / T;
-    // The fire's light: a flare as it bursts, dying away; one of the two lights, by the summon, so two side by side each have one.
     const flicker = still ? 1 : 0.88 + 0.12 * Math.sin(age * 23 + seed);
     const k = (firelight.flare * kick(age, firelight.seconds, 0.05) + firelight.ember * (1 - smooth(age / firelight.fade))) * flicker;
     if (k > 0.01) this.lamp((eruption.unit % 2) as 0 | 1, this.p.set(x, firelight.height, z), glow, k);
-    // The column bursts up tall, roars, then falls back into the ground.
     const grow = easeOut(age / column.grow);
     const fall = smooth((age - column.falls) / column.fall);
     const strength = grow * (1 - fall);
@@ -163,16 +144,13 @@ export class EruptionView {
       this.matrix.compose(this.p.set(x, 0, z), this.q.identity(), this.s.set(1 + 0.15 * fall, Math.max(0.05, grow * (1 - 0.85 * fall)), 1 + 0.15 * fall));
       this.columns.put(this.matrix, this.colour.setHex(fire));
     }
-    // The seams, white-hot as it bursts and cooling to a dull red.
     const after = 1 - smooth(age / seams.cool);
     this.flat(this.seams, x, SEAMS, z, seams.size, this.colour.setHex(cool).lerp(this.hot, after * after), Math.min(1, after * 1.3));
-    // A flash over it, and a ring of fire out over the ground.
     this.glow(x, firelight.height, z, flash.size, fire, flash.strength * kick(age, flash.seconds, 0.06));
     if (age < ring.seconds) this.flat(this.rings, x, RING, z, ring.from + (ring.to - ring.from) * easeOut(age / ring.seconds), this.colour.setHex(0xffa060), 0.9 * (1 - age / ring.seconds));
     if (!still) this.thrown(eruption, age);
   }
 
-  /** What it throws out: embers rising and falling, dark rocks flung out, and smoke rising after. */
   private thrown(eruption: Eruption, age: number): void {
     const { embers, rocks, smoke } = ERUPTION_LOOKS;
     const { x, z, seed } = eruption;

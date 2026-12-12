@@ -1,9 +1,3 @@
-// Roster slice D in the game: the pool's copies and the bots (docs/design.md section 8; docs/game-spec.md
-// sections 11 and 13, roster slice D), from game-spec 13's roster slice D item.
-//
-// Written from the spec before the build: `shelob` is read through casts so that this file compiles
-// before the data has it.
-
 import { describe, expect, it } from 'vitest';
 import { Autopilot } from '../src/bots/autopilot.js';
 import { POOL_COPIES } from '../src/data/economy.js';
@@ -15,7 +9,6 @@ import { playerOf, poolOf } from './fixtures.js';
 
 const SHELOB = 'shelob' as string as UnitId;
 
-/** Copies of each unit anywhere: pool, shops, Council options and owned units (as game.test.ts counts them). */
 function copies(game: Game): Map<UnitId, number> {
   const total = new Map(UNIT_IDS.map((id) => [id, game.state.pool.count(id)]));
   const add = (id: UnitId, n: number) => total.set(id, total.get(id)! + n);
@@ -30,7 +23,6 @@ function copies(game: Game): Map<UnitId, number> {
 
 describe('the pool with roster slice D (design 8)', () => {
   it('starts at 702 copies: 9 units at every cost, with the copies per cost unchanged, Shelob’s 9 among the 5-costs', () => {
-    // 9 × 22 + 9 × 20 + 9 × 17 + 9 × 10 + 9 × 9 = 198 + 180 + 153 + 90 + 81 = 702.
     const pool = new Pool();
     const costs: Cost[] = [1, 2, 3, 4, 5];
     expect(costs.map((cost) => POOL_COPIES[cost])).toEqual([22, 20, 17, 10, 9]);

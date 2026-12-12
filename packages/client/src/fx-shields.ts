@@ -1,10 +1,3 @@
-// Draws the shields that shields.ts says are live (docs/viewer-spec.md section 5, Shields): the aegis
-// of light round a shielded unit, with the ripples of the blows it absorbs, its cracks and the pool
-// of its light on the ground; the column of light that drops an ability's shield on; and the shell
-// breaking. Part of FxView (fx.ts): its glows and sparks are FxView's own layers, and its shells,
-// pools, columns, rings and shards are layers FxView begins, ends, compiles and disposes with the
-// rest, so a frame adds no draw call for a mark that isn't on screen and allocates nothing.
-
 import { TICKS_PER_SECOND } from '@lotr-tactics/sim';
 import * as THREE from 'three';
 import { easeIn, easeOut, hash, kick } from './easing.js';
@@ -18,21 +11,13 @@ import type { AegisState, Shields } from './shields.js';
 
 const T = TICKS_PER_SECOND;
 
-/** How many of each piece can be on screen at once; more are left out. */
 const CAPACITY = { shells: 24, columns: 12, rings: 24, shards: 360 } as const;
 
-/** Just above the tiles' tops, under the other effects' marks (fx.ts, GROUND). */
 const POOL = 0.018;
 const RING = 0.05;
 
-/** No blow to ripple: its age, in seconds, is past any ripple's. */
 const NO_BLOW = 99;
 
-/**
- * The shell's light, added to the scene: a bright rim, light flowing through it, a fine hex lattice,
- * ripples running out from up to two blows, a flash where each struck, and cracks as it wears. Its
- * instance colour is its strength, and its own attributes the cracks, a seed and the two blows.
- */
 function aegisMaterial(): THREE.ShaderMaterial {
   const { colour, core, lattice } = SHIELD_LOOKS.shell;
   const { speed, seconds } = SHIELD_LOOKS.hit;
@@ -47,7 +32,7 @@ function aegisMaterial(): THREE.ShaderMaterial {
     depthWrite: false,
     blending: THREE.AdditiveBlending,
     side: THREE.DoubleSide,
-    vertexShader: /* glsl */ `
+    vertexShader: `
       attribute vec2 aegisState;
       attribute vec4 aegisBlowA;
       attribute vec4 aegisBlowB;
@@ -70,7 +55,7 @@ function aegisMaterial(): THREE.ShaderMaterial {
         vBlowB = aegisBlowB;
         gl_Position = projectionMatrix * view;
       }`,
-    fragmentShader: /* glsl */ `
+    fragmentShader: `
       uniform float time;
       uniform vec3 colour;
       uniform vec3 core;
@@ -115,24 +100,17 @@ function aegisMaterial(): THREE.ShaderMaterial {
 }
 
 export class ShieldView {
-  /** The shells, each its own light: a sphere smooth enough for its rim. */
   private readonly shells: Layer;
   private readonly state: THREE.InstancedBufferAttribute;
   private readonly blowA: THREE.InstancedBufferAttribute;
   private readonly blowB: THREE.InstancedBufferAttribute;
   private readonly material: THREE.ShaderMaterial;
-  /** A soft pool of each shell's light on the ground under it. */
   private readonly pools: Layer;
-  /** The columns of light that drop ability shields on, fading towards the top. */
   private readonly columns: Layer;
-  /** Thin rings on the ground, as a shield lands and as it breaks. */
   private readonly rings: Layer;
-  /** A breaking shell's shards. */
   private readonly shards: Layer;
-  /** Its own layers, for FxView to begin, end, compile and dispose with its others. */
   readonly layers: readonly Layer[];
 
-  // Scratch, so a frame allocates nothing.
   private readonly matrix = new THREE.Matrix4();
   private readonly q = new THREE.Quaternion();
   private readonly e = new THREE.Euler();
@@ -145,13 +123,10 @@ export class ShieldView {
   private readonly from: MutablePoint = { x: 0, z: 0 };
   private readonly aegis: AegisState = { size: 0, strength: 0, crack: 0, left: 0 };
   private readonly flying: ThrownState = { lift: 0, tumble: 0, way: 0 };
-  /** The frame's effects and time, for `lift`. */
   private fx: Effects | null = null;
   private time = 0;
-  /** How far a thrown unit is off the ground now: its shell flies with it. Made once, so a frame allocates nothing. */
   private readonly lift = (unit: number): number => (this.fx !== null && this.fx.thrownInto(this.flying, unit, this.time) ? this.flying.lift : 0);
 
-  /** `billboard` turns a glow to face the camera, as FxView keeps it each frame. */
   constructor(
     private readonly shared: SharedLayers,
     private readonly billboard: THREE.Quaternion,
@@ -168,7 +143,6 @@ export class ShieldView {
     this.layers = [this.shells, this.pools, this.columns, this.rings, this.shards];
   }
 
-  /** Fills the layers from the shields live at `time`. */
   draw(fx: Effects, playback: Playback, units: FxUnits, time: number): void {
     const shields = fx.shields;
     const lift = this.lift;
@@ -181,7 +155,6 @@ export class ShieldView {
     this.drawBreaks(shields, playback, units, time, lift);
   }
 
-  /** Each shell round its unit, while it has a shield, with the ripples of its last two blows, and its pool. */
   private drawShells(shields: Shields, playback: Playback, units: FxUnits, time: number, lift: (unit: number) => number): void {
     const { colour } = SHIELD_LOOKS.shell;
     const pool = SHIELD_LOOKS.pool;
@@ -204,9 +177,7 @@ export class ShieldView {
     }
   }
 
-  /** The `back`-th latest blow on a shell, into `out` at `slot`: the way to where it struck, and its age in seconds. */
   private blow(playback: Playback, blows: readonly number[], unit: number, time: number, back: number, out: THREE.InstancedBufferAttribute, slot: number): void {
-    // The blows past `time`, from scrubbing back, don't count.
     let i = blows.length - 2;
     while (i >= 0 && blows[i]! > time) i -= 2;
     i -= 2 * (back - 1);
@@ -218,7 +189,6 @@ export class ShieldView {
     out.setXYZW(slot, this.d.x, this.d.y, this.d.z, (time - blows[i]!) / T);
   }
 
-  /** An ability's shield landing: the column of light dropping onto the unit, sparks spiralling in, a ring and a flash. */
   private drawLandings(shields: Shields, playback: Playback, units: FxUnits, time: number): void {
     if (shields.still) return;
     const { seconds, from, width, height, colour, sparks, ring, flash } = SHIELD_LOOKS.land;
@@ -228,12 +198,10 @@ export class ShieldView {
       if (x < 0 || x >= 1) continue;
       const { x: ux, z: uz } = playback.positionInto(this.at, mark.unit, time);
       const chest = units.chest(mark.unit);
-      // Dropping fast from above, narrowing and fading as it lands.
       const bottom = from * (1 - easeOut(Math.min(1, x * 3)));
       const w = width * (1 - 0.7 * easeIn(x));
       this.matrix.compose(this.p.set(ux, bottom, uz), this.q.identity(), this.s.set(w, height, w));
       this.columns.put(this.matrix, this.colour.setHex(colour).multiplyScalar(0.9 * (1 - easeIn(x))));
-      // Sparks spiralling in onto the shell.
       const r = Math.min(SHIELD_LOOKS.shell.maxRadius, chest * SHIELD_LOOKS.shell.size + SHIELD_LOOKS.shell.pad);
       const y = x / 0.6;
       if (y < 1) {
@@ -249,7 +217,6 @@ export class ShieldView {
     }
   }
 
-  /** A blow the shell absorbed: sparks off it where it struck, and a glow there. */
   private drawBlows(shields: Shields, playback: Playback, units: FxUnits, time: number, lift: (unit: number) => number): void {
     if (shields.still) return;
     const { sparks, sparkSeconds, spark, glow } = SHIELD_LOOKS.hit;
@@ -259,7 +226,6 @@ export class ShieldView {
       if (age < 0 || age >= sparkSeconds) continue;
       const r = this.centre(playback, units, mark.unit, mark.start, lift);
       this.towards(playback, mark.unit, mark.source, mark.start);
-      // The struck point, where the unit stands now.
       const { x, z } = playback.positionInto(this.at, mark.unit, time);
       this.p.set(x + this.d.x * r, this.c.y + this.d.y * r, z + this.d.z * r);
       const share = age / sparkSeconds;
@@ -276,7 +242,6 @@ export class ShieldView {
     }
   }
 
-  /** A shell breaking: shards of its light and white sparks flying out and falling, a flash and a ring. */
   private drawBreaks(shields: Shields, playback: Playback, units: FxUnits, time: number, lift: (unit: number) => number): void {
     const { seconds, shards, sparks, flash, ring, colour, spark } = SHIELD_LOOKS.break;
     for (let n = 0; n < shields.breaks.length; n++) {
@@ -290,7 +255,6 @@ export class ShieldView {
       this.ring(cx, cz, 0.4 + (ring - 0.4) * easeOut(share), colour, 1 - share);
       for (let i = 0; i < shards + sparks; i++) {
         const shard = i < shards;
-        // A way out over the sphere, each its own.
         const u = hash(mark.seed, 3 * i + 1);
         const v = hash(mark.seed, 3 * i + 2);
         const a = u * Math.PI * 2;
@@ -312,7 +276,6 @@ export class ShieldView {
     }
   }
 
-  /** The middle of a unit's shell at `time`, into `this.c`, and its radius. */
   private centre(playback: Playback, units: FxUnits, unit: number, time: number, lift: (unit: number) => number): number {
     const { size, pad, maxRadius, centre } = SHIELD_LOOKS.shell;
     const r = Math.min(maxRadius, units.chest(unit) * size + pad);
@@ -321,7 +284,6 @@ export class ShieldView {
     return r;
   }
 
-  /** The way from a unit to the unit that struck it, as they stood on `tick`, a little upwards, into `this.d`. */
   private towards(playback: Playback, unit: number, source: number, tick: number): void {
     const { x, z } = playback.positionInto(this.at, unit, tick);
     const { x: sx, z: sz } = playback.positionInto(this.from, source, tick);

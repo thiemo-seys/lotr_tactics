@@ -1,6 +1,3 @@
-// The Mordor-origin units (docs/design.md section 5), in the order of docs/sim-spec.md section 7.1.
-// All numbers are placeholders until balancing.
-
 import { UNIT_NAMES } from '../names.js';
 import type { UnitDef, UnitId } from '../units.js';
 import {
@@ -51,7 +48,6 @@ export const MORDOR = {
     template: 'bruiser',
     ability: {
       name: UNIT_NAMES.gothmog.ability, windupSeconds: 0.4, delivery: 'strike',
-      // Summon first, so the new grunts get the buff.
       steps: [step(SELF, summon('orc-grunt', 2)), step(alliesWithin(2, 'mordor'), buff('attackDamagePct', 25, 5))],
     },
   },
@@ -64,7 +60,6 @@ export const MORDOR = {
     template: 'tank',
     ability: {
       name: UNIT_NAMES.shagrat.ability, windupSeconds: 0.4, delivery: 'strike',
-      // Buffs with no seconds: they last the rest of the fight and add up over his casts.
       steps: [step(ADJACENT_ENEMIES, damage(70)), step(SELF, buff('armor', 20), buff('magicResist', 20))],
     },
   },
@@ -98,7 +93,6 @@ export const MORDOR = {
     classes: ['burglar'],
     template: 'bruiser',
     large: true,
-    // The stun first, so a Hobbit that shrugs it off is poisoned all the same.
     ability: { name: UNIT_NAMES.shelob.ability, windupSeconds: 0.5, delivery: 'strike', steps: [step(TARGET, stun(1.5), poison(40, 4, 'true', 50))] },
   },
 } satisfies Partial<Record<UnitId, UnitDef>>;

@@ -1,6 +1,3 @@
-// Keeping a map of views in step with a frame's items (view-sync.ts), as the scene does for its
-// floating numbers.
-
 import { describe, expect, it } from 'vitest';
 import { sync, type EffectView } from '../src/view-sync.js';
 

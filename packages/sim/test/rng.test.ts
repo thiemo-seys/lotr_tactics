@@ -38,7 +38,6 @@ describe('createRng', () => {
 
 describe('roll', () => {
   it('succeeds only when the next number is below the chance', () => {
-    // The first number for seed 42 is 0.6011037519201636.
     expect(roll(createRng(42), 0.6011037519201636)).toBe(false);
     expect(roll(createRng(42), 0.6011037519201637)).toBe(true);
   });

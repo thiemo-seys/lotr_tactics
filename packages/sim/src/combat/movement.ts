@@ -1,5 +1,3 @@
-// Pathfinding and the choice of where to step (docs/sim-spec.md sections 8 and 11).
-
 import { MOVEMENT } from '../data/rules.js';
 import { boardIndex, distance, hexEquals, isOnBoard, neighbours, type Hex } from '../hex.js';
 import type { Team } from '../types.js';
@@ -8,15 +6,8 @@ import type { Claim } from './queue.js';
 import { chooseTarget, type Candidate, type TargetingRules } from './targeting.js';
 import { toTicks } from './time.js';
 
-/** How long one step takes. The unit is busy until it arrives. */
 export const MOVE_TICKS = toTicks(MOVEMENT.secondsPerHex);
 
-/**
- * A hex on the board is free if no living unit of `units` stands on it or has claimed it for a dash
- * or charge still winding up, and no living caster's swap, throw or pull has claimed it for its
- * release (section 10.4). With `mover`, its own hex and the claims made for it count as free, and a
- * claimed hex it stands on stays free to it until it leaves. Callers check that the hex is on the board.
- */
 export function freeTo(mover: Unit | null, units: readonly Unit[], claims: readonly Claim[]): (hex: Hex) => boolean {
   const taken = new Set<number>();
   for (const u of units) {
@@ -30,15 +21,11 @@ export function freeTo(mover: Unit | null, units: readonly Unit[], claims: reado
   return (hex) => !taken.has(boardIndex(hex));
 }
 
-/** The free hexes a unit can walk to, in breadth-first order, and the first step towards each. */
 export interface Reach {
-  /** Nearest first, in the team's neighbour order within each distance. Excludes the start. */
   readonly hexes: readonly Hex[];
-  /** The first step on the path to the hex with the same index. */
   readonly firstSteps: readonly Hex[];
 }
 
-/** Breadth-first search over free hexes from `start`, visiting neighbours in the team's perspective order. */
 export function explore(team: Team, start: Hex, isFree: (hex: Hex) => boolean): Reach {
   const seen = new Set([boardIndex(start)]);
   const hexes: Hex[] = [];
@@ -56,7 +43,6 @@ export function explore(team: Team, start: Hex, isFree: (hex: Hex) => boolean): 
   return { hexes, firstSteps };
 }
 
-/** The first step towards the first reachable hex within `range` of `target`, or null if there is none. */
 export function stepTowards(reach: Reach, target: Hex, range: number): Hex | null {
   const i = reach.hexes.findIndex((hex) => distance(hex, target) <= range);
   return i < 0 ? null : reach.firstSteps[i]!;
@@ -64,16 +50,9 @@ export function stepTowards(reach: Reach, target: Hex, range: number): Hex | nul
 
 export interface MovePlan<C> {
   readonly target: C;
-  /** Null when the unit is already in range of the target. */
   readonly step: Hex | null;
 }
 
-/**
- * Plans the move of a unit that is out of range of its target. If no path leads within range of
- * the target, the unit switches to the target it would choose among the enemies it can reach: its
- * prey if it hunts one and can reach it, otherwise by the Burglar or default rule (section 8).
- * Returns null when it can reach no enemy, so it waits.
- */
 export function planMove<C extends Candidate>(
   team: Team,
   from: Hex,

@@ -1,10 +1,8 @@
-// The One Ring's chip: three designs, each drawn at the four Corruption tiers.
 import { INK, blur, grain, mix, sparkle } from '../kit.mjs';
 
 export const TIERS = { boon: '#f3d27a', burden: '#f2a14a', grip: '#f06a4c', betrayal: '#e0457a' };
 const HEAT = { boon: 0, burden: 1, grip: 2, betrayal: 3 };
 
-/** A dark iron frame whose rim and glow take the tier's colour; hotter tiers burn brighter. */
 export function frame(p, tier, inner) {
   const t = TIERS[tier], h = HEAT[tier];
   return `<defs>${grain(p)}${blur(p, 2)}
@@ -28,7 +26,6 @@ export function frame(p, tier, inner) {
     <circle cx="32" cy="32" r="25.6" fill="none" stroke="${t}" stroke-width=".4" opacity=".4"/>`;
 }
 
-/** Fiery letters along an arc of an ellipse, made of small strokes like a script. */
 function letters(cx, cy, rx, ry, from, to, n, colour, w) {
   let d = '';
   for (let i = 0; i < n; i++) {
@@ -47,7 +44,6 @@ function letters(cx, cy, rx, ry, from, to, n, colour, w) {
 }
 
 const EMBERS = [[14, 40, 1], [50, 44, 1.2], [20, 18, .8], [44, 14, .9], [11, 28, .7], [54, 26, .8], [26, 52, .9], [40, 54, .7], [30, 10, .6], [57, 36, .6]];
-/** Fire round the band: embers from Burden, flames from Grip, black smoke at Betrayal. */
 function heat(p, h, cx, cy, rx, front) {
   if (h === 0) return '';
   if (front) return EMBERS.slice(0, h * 3 + 1).map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r * 1.1}" fill="#ffb347" opacity=".95"/><circle cx="${x}" cy="${y}" r="${r * 2.6}" fill="#ff6a1a" opacity=".35" filter="url(#${p}blur1.2)"/>`).join('');
@@ -61,7 +57,6 @@ function heat(p, h, cx, cy, rx, front) {
   return out;
 }
 
-/** The band at an angle: its top face, the inner wall behind, the outer wall in front, with the script. */
 function band(p, cx, cy, rx, ry, th, heat_, tierColour) {
   const irx = rx * .72, iry = ry * .6;
   const fire = heat_ >= 2 ? '#ff3b1f' : '#ff7a2a';

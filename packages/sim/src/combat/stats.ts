@@ -1,8 +1,3 @@
-// Stat derivation and modifiers (docs/sim-spec.md sections 7 and 10.2).
-//
-// Percentages are whole numbers. Formulas multiply them and divide once at the end, so a result
-// that should be exactly x.5 is exactly x.5 and rounds as it would by hand.
-
 import { RING } from '../data/ring.js';
 import { ABILITIES, STAT_LIMITS } from '../data/rules.js';
 import {
@@ -19,7 +14,6 @@ import type { Star } from '../types.js';
 export interface Stats {
   readonly maxHealth: number;
   readonly attackDamage: number;
-  /** Attacks per second. */
   readonly attackSpeed: number;
   readonly range: number;
   readonly armor: number;
@@ -35,10 +29,6 @@ export interface BaseStats extends Stats {
   readonly maxMana: number;
 }
 
-/**
- * Everything currently changing a unit's stats, already combined: bonuses are summed, while for
- * slows and reductions only the strongest one counts (section 12.1). Missing fields are 0.
- */
 export interface StatModifiers {
   readonly health: number;
   readonly attackDamagePct: number;
@@ -69,10 +59,8 @@ const NO_MODIFIERS: StatModifiers = {
   dodgePct: 0,
 };
 
-/** Modifiers where only the strongest counts (section 12.1); every other modifier adds up. */
 const STRONGEST_ONLY: ReadonlySet<keyof StatModifiers> = new Set(['slowPct', 'armorReductionPct', 'magicResistReductionPct']);
 
-/** Combines modifiers from several sources, such as traits and statuses. */
 export function combineModifiers(...parts: readonly Partial<StatModifiers>[]): StatModifiers {
   const combined: { -readonly [K in keyof StatModifiers]: number } = { ...NO_MODIFIERS };
   for (const part of parts) {
@@ -84,7 +72,6 @@ export function combineModifiers(...parts: readonly Partial<StatModifiers>[]): S
   return combined;
 }
 
-/** Stats for a unit at a star level, before traits, buffs and statuses (section 7.3): from its own template, and its own Range if it has one. */
 export function baseStats(unit: UnitDef, star: Star): BaseStats {
   const template = TEMPLATES[unit.template];
   const tweaks = unit.statTweaks ?? {};
@@ -107,7 +94,6 @@ export function baseStats(unit: UnitDef, star: Star): BaseStats {
   };
 }
 
-/** Stats for a PvE monster at a stage, before buffs and statuses (game-spec.md section 9.8). */
 export function monsterStats(monster: MonsterDef, stage: number): BaseStats {
   const s = monster.stats;
   const growth = monster.growth;
@@ -128,7 +114,6 @@ export function monsterStats(monster: MonsterDef, stage: number): BaseStats {
   };
 }
 
-/** Stats for the Eye's Nazgûl at a Corruption (section 12.6). It has no ability, so its mana is unused. */
 export function eyeStats(corruption: number): BaseStats {
   const e = RING.eye;
   return {
@@ -147,7 +132,6 @@ export function eyeStats(corruption: number): BaseStats {
   };
 }
 
-/** Stats for an Orc grunt at a stage (section 7.5). Grunts have no ability, so their mana is unused. */
 export function gruntStats(stage: number): BaseStats {
   const g = ORC_GRUNT_STATS;
   const stagesAfterFirst = stage - 1;
@@ -167,7 +151,6 @@ export function gruntStats(stage: number): BaseStats {
   };
 }
 
-/** Stats with modifiers applied (section 7.4). */
 export function finalStats(base: Stats, modifiers: Partial<StatModifiers>): Stats {
   const m = { ...NO_MODIFIERS, ...modifiers };
   const attackSpeed = (base.attackSpeed * (100 + m.attackSpeedPct) * (100 - m.slowPct)) / 10_000;
@@ -185,10 +168,6 @@ export function finalStats(base: Stats, modifiers: Partial<StatModifiers>): Stat
   };
 }
 
-/**
- * An ability's damage, shield or heal value (section 10.2), before amps and resists and not yet
- * rounded. `pct` is the ability's number as a percent of the base value: 1.0 D is 100.
- */
 export function abilityValue(base: 'D' | 'S' | 'H', pct: number, cost: Cost, star: Star, abilityPower: number): number {
   const costPct = 100 + ABILITIES.costPctPerCost * (cost - 1);
   return (ABILITIES.base[base] * pct * costPct * ABILITIES.starPct[star - 1]! * abilityPower) / 100_000_000;

@@ -1,6 +1,3 @@
-// The trait highlight in the scene (docs/game-spec.md section 12, The trait highlight): the sigils
-// under the units with the trait.
-
 import * as THREE from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import type { ItemId, Team, TraitId } from '@lotr-tactics/sim';
@@ -8,7 +5,6 @@ import { SIGILS } from '../src/look.js';
 import { Sigils, type SigilView, type TraitLit } from '../src/sigils.js';
 import { countsTowards } from '../src/traits.js';
 
-/** A unit's view, standing `at`. */
 function view(unitId: string, { look = 'A' as Team, items = [] as ItemId[], at = [0, 0, 0] as [number, number, number] } = {}): SigilView {
   const group = new THREE.Group();
   group.position.set(...at);
@@ -17,7 +13,6 @@ function view(unitId: string, { look = 'A' as Team, items = [] as ItemId[], at =
 
 const lit = (trait: TraitId): TraitLit => ({ trait, match: (unit) => countsTowards(trait, unit) });
 const shown = (sigils: Sigils) => sigils.group.children.filter((disc) => disc.visible);
-/** Draws no canvas: a texture named for its trait. */
 const texture = vi.fn((trait: TraitId) => Object.assign(new THREE.Texture(), { name: trait }));
 
 describe('the sigils', () => {

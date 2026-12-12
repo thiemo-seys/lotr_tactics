@@ -1,12 +1,3 @@
-// Draws the horns that horns.ts says are live (docs/viewer-spec.md section 5, Horns): the glow and
-// light gathering at the caster's hand through the wind-up; as the horn sounds, a dome of rippling air
-// and light bursting out over the hexes it reaches, shafts of light from the hand, a bright ring and a
-// gold one on the ground, dust thrown up as it passes and a pool of light under it; a column of light,
-// embers and a hex ring on each ally as it reaches it; and a chain of light snapping from the caster to
-// each enemy it taunts. Part of FxView (fx.ts): its glows, sparks and lines are FxView's own layers,
-// its lights FxView's two, and its domes, rays, pools, rings, dust, columns and links layers FxView
-// begins, ends, compiles and disposes with the rest, so a frame allocates nothing.
-
 import { TICKS_PER_SECOND } from '@lotr-tactics/sim';
 import * as THREE from 'three';
 import { easeIn, easeOut, hash, kick } from './easing.js';
@@ -20,19 +11,14 @@ import type { MutablePoint, Playback } from './playback.js';
 
 const T = TICKS_PER_SECOND;
 
-/** How many horns can sound at once; more are left out. */
 const CAPACITY = 4;
-/** How many units horns can reach at once. */
 const CALLS = 24;
 
-/** Just above the tiles' tops, under the other effects' marks (fx.ts, GROUND). */
 const POOL = 0.035;
 const RING = 0.05;
 
-/** Every other link of a chain turns a quarter about the chain, as links do. */
 const QUARTER_TURN = new THREE.Quaternion().setFromAxisAngle(FORWARD, Math.PI / 2);
 
-/** A shaft's or a column's texture: bright at its foot, fading to nothing at its top, soft at its sides. */
 function fadeUpTexture(): THREE.Texture {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 64;
@@ -54,7 +40,6 @@ function fadeUpTexture(): THREE.Texture {
   return new THREE.CanvasTexture(canvas);
 }
 
-/** The blast's dome, added to the scene: air rippling through it, brighter at its rim. Its instance colour's red is its strength. */
 function domeMaterial(): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     uniforms: { time: { value: 0 }, height: { value: HORN_LOOKS.blast.height }, colour: { value: new THREE.Color(HORN_LOOKS.colour) }, core: { value: new THREE.Color(0xffffff) } },
@@ -62,7 +47,7 @@ function domeMaterial(): THREE.ShaderMaterial {
     depthWrite: false,
     blending: THREE.AdditiveBlending,
     side: THREE.DoubleSide,
-    vertexShader: /* glsl */ `
+    vertexShader: `
       varying vec3 vP;
       varying vec3 vNormal;
       varying vec3 vView;
@@ -78,7 +63,7 @@ function domeMaterial(): THREE.ShaderMaterial {
         vStrength = instanceColor.r;
         gl_Position = projectionMatrix * view;
       }`,
-    fragmentShader: /* glsl */ `
+    fragmentShader: `
       uniform float time;
       uniform vec3 colour;
       uniform vec3 core;
@@ -99,24 +84,16 @@ function domeMaterial(): THREE.ShaderMaterial {
 export class HornView {
   private readonly domes: Layer;
   private readonly domeMaterial: THREE.ShaderMaterial;
-  /** The shafts of light from the caster's hand. */
   private readonly rays: Layer;
-  /** The pools of light under the blasts. */
   private readonly pools: Layer;
-  /** The blast's bright ring and its wider gold one, and the hex rings under the allies. */
   private readonly thinRings: Layer;
   private readonly wideRings: Layer;
   private readonly hexRings: Layer;
-  /** The dust thrown up as the blast passes. */
   private readonly dust: Layer;
-  /** The allies' columns of light. */
   private readonly columns: Layer;
-  /** The taunted enemies' chains' links. */
   private readonly links: Layer;
-  /** Its own layers, for FxView to begin, end, compile and dispose with its others. */
   readonly layers: readonly Layer[];
 
-  // Scratch, so a frame allocates nothing.
   private readonly matrix = new THREE.Matrix4();
   private readonly q = new THREE.Quaternion();
   private readonly turn = new THREE.Quaternion();
@@ -130,7 +107,6 @@ export class HornView {
   private readonly at: MutablePoint = { x: 0, z: 0 };
   private readonly blast: BlastState = { gather: 0, out: 0, radius: 0, strength: 0 };
 
-  /** `billboard` turns a glow to face the camera, as FxView keeps it each frame; `lamp` lights the caster and the allies. */
   constructor(
     private readonly shared: SharedLayers,
     private readonly billboard: THREE.Quaternion,
@@ -152,7 +128,6 @@ export class HornView {
     this.layers = [this.domes, this.rays, this.pools, this.thinRings, this.wideRings, this.hexRings, this.dust, this.columns, this.links];
   }
 
-  /** Fills the layers from the horns live at `time`. */
   draw(fx: Effects, playback: Playback, units: FxUnits, time: number): void {
     const horns = fx.horns;
     this.domeMaterial.uniforms.time!.value = time / T;
@@ -165,7 +140,6 @@ export class HornView {
     }
   }
 
-  /** A blast: its hand's glow and light, then its dome, rays, rings, dust and pool. */
   private drawBlast(horns: Horns, blast: HornBlast, playback: Playback, units: FxUnits, time: number): void {
     if (time < blast.start || time >= blast.end) return;
     const { gather, out, radius, strength } = horns.blastInto(this.blast, blast, time);
@@ -187,7 +161,6 @@ export class HornView {
     }
     const wide = (age - look.lag) / (look.seconds * 1.2);
     if (wide >= 0 && wide < 1) this.flat(this.wideRings, blast.x, blast.z, look.from + (blast.reach * 0.8 - look.from) * easeOut(wide), colour, 0.5 * (1 - easeIn(wide)));
-    // Shafts of light from the hand as it sounds, turning.
     const rx = (age + 0.05) / hand.raySeconds;
     if (rx < 1) {
       const length = (0.4 + (hand.ray - 0.4) * easeOut(rx * 2)) / hand.ray;
@@ -197,7 +170,6 @@ export class HornView {
         this.rays.put(this.matrix, this.colour.setHex(core).multiplyScalar(0.7 * (1 - easeIn(rx)) * (0.6 + 0.4 * hash(i, 5))));
       }
     }
-    // Dust thrown up along the ground as the blast passes.
     const { dust } = HORN_LOOKS;
     for (let i = 0; i < dust.puffs; i++) {
       const seed = blast.release + i;
@@ -219,7 +191,6 @@ export class HornView {
     }
   }
 
-  /** An ally the blast reached: its column of light rising and narrowing, embers going up, a hex ring and a light. */
   private drawColumn(horns: Horns, call: HornCall, playback: Playback, units: FxUnits, time: number): void {
     const { ally, colour, core } = HORN_LOOKS;
     const age = (time - call.start) / T;
@@ -232,7 +203,6 @@ export class HornView {
     this.columns.put(this.matrix, this.colour.setHex(colour).multiplyScalar(0.75 * (1 - easeIn(x))));
     if (horns.still) return;
     if (age < ally.ringSeconds) this.flat(this.hexRings, ux, uz, 0.3 + (ally.ring - 0.3) * easeOut(age / ally.ringSeconds), colour, 1 - age / ally.ringSeconds);
-    // Embers going up round it, each setting off a little after the last.
     for (let i = 0; i < ally.embers; i++) {
       const since = age - 0.25 * hash(call.seed, i);
       const life = 0.6 + 0.4 * hash(call.seed, i + 10);
@@ -245,7 +215,6 @@ export class HornView {
     }
   }
 
-  /** A taunted enemy: a chain of light from the caster's chest to its own, snapping out, sagging, pulling taut and fading, and sparks as it catches. */
   private drawChain(horns: Horns, call: HornCall, playback: Playback, units: FxUnits, time: number): void {
     const { chain, colour, core } = HORN_LOOKS;
     const age = (time - call.start) / T;
@@ -285,7 +254,6 @@ export class HornView {
     }
   }
 
-  /** The caster's hand, above its chest and a little ahead, as the cast's gathering glow is (fx.ts), into `out`. */
   private hand(units: FxUnits, unit: number, x: number, z: number, out: THREE.Vector3): THREE.Vector3 {
     const facing = units.facing(unit);
     return out.set(x + Math.sin(facing) * 0.25, units.chest(unit) + 0.45, z + Math.cos(facing) * 0.25);

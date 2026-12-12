@@ -1,10 +1,3 @@
-/*
- * The end of the game on the play page (docs/game-spec.md section 12, End; play/over.ts): two halves
- * of the same width, the standings with the top three on a podium on the left, and the person's
- * Fellowship, the board they ended the game with, on the right. Imported at the top of style.css,
- * so its rules start at #result to win over the panels' own.
- */
-
 #result.over {
   top: calc(50% + 18px);
   display: grid;
@@ -14,7 +7,6 @@
   padding: 24px 28px;
 }
 
-/* No board to show, as for a page that came to the game after the person was out: the standings alone. */
 #result.over.single {
   grid-template-columns: minmax(0, 1fr);
   width: min(560px, calc(100% - 500px));
@@ -33,7 +25,6 @@
   color: var(--bronze);
 }
 
-/* The left half: the place, the podium and the places below it. */
 #result.over .over-standings {
   display: flex;
   flex-direction: column;
@@ -161,7 +152,6 @@
   border-color: var(--bronze);
 }
 
-/* Each step's height tells the places apart, as well as its metal and its place. */
 #result.over .plinth {
   box-sizing: border-box;
   display: flex;
@@ -188,7 +178,6 @@
   border-color: #6b7688;
 }
 
-/* A player still in has no place yet: a plain step, lower than the medal steps. */
 #result.over .step.still-in .plinth {
   min-height: 96px;
 }
@@ -268,7 +257,6 @@
   color: var(--text-muted);
 }
 
-/* 4th place and below, under the podium as its base. */
 #result.over .places {
   box-sizing: border-box;
   width: 100%;
@@ -306,7 +294,6 @@
   font-weight: 700;
 }
 
-/* The right half: the person's Fellowship. */
 #result.over .over-fellowship {
   display: flex;
   flex-direction: column;
@@ -372,7 +359,6 @@
   object-position: 50% 20%;
 }
 
-/* A unit with no portrait yet shows its origin's emblem. */
 #result.over .over-unit > .emblem {
   position: absolute;
   top: 18%;

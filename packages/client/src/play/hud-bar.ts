@@ -1,9 +1,3 @@
-// The play page's HUD (docs/game-spec.md section 12): at the top, HP, the streak and the One Ring's
-// status, with the stage tracker in the middle, the stage's rounds as icons by type; at the bottom,
-// by the shop, the level with its XP and the board count, gold and a timer that drains and turns
-// urgent. While the person's fight plays, the stats are as they were in its round's planning
-// (PlayFlow.shownView), and the tracker shows its round's result only once its results do.
-
 import { GIFTS, RING, roundType } from "@lotr-tactics/sim";
 import BRAND from "../brand.json";
 import type { PlayFlow } from "../flow.js";
@@ -36,14 +30,12 @@ import { el, icon, rebuild, setText, show, toggle } from "../ui/dom.js";
 import { dropdown } from "../ui/dropdown.js";
 import { setTip } from "../ui/tooltip.js";
 
-/** The round type at the end of the tracker, and what the banner under the round on screen calls it. */
 const ROUND_SHORT = { council: "Council", pvp: "PvP", pve: "PvE" } as const;
 const ROUND_BANNERS = {
   council: "Council of Elrond",
   pvp: "Player fight",
   pve: "Monster fight",
 } as const;
-/** What a Council round adds to its name; a fight's name says it all. */
 const ROUND_HINTS = {
   council: "Pick a unit and the item it brings, the lowest HP first.",
   pvp: null,
@@ -70,32 +62,20 @@ export class HudBar {
   private readonly xpBar = this.pill("level").querySelector(
     ".xp-bar i",
   ) as HTMLElement;
-  /** The board count's "+1 free", shown while the board has room in planning. */
   private readonly boardFree = this.pill("board").querySelector(
     ".free",
   ) as HTMLElement;
   private readonly ring = this.pill("ring-status");
   private readonly mountDoom = element("mount-doom");
-  /** The drain bar's width in steps of half a percent, to write it only when it moves. */
   private drained = -1;
-  /** The state the stats were last drawn from: they change only with a new state or step. */
   private drawn: { state: unknown; step: string } = { state: null, step: "" };
-  /**
-   * The round the stage tracker was last drawn for, and how many results had been shown then: it
-   * changes only with one of them, so other frames, a fight's among them, don't work it out again.
-   */
   private readonly tracked = { stage: -1, round: -1, outcomes: -1 };
 
-  /**
-   * The brooch badges on the pieces lasting Gifts change: Reroll, the level and the gold, each in the
-   * colour of the highest tier among its Gifts, naming them when hovered (game-spec section 12, Gift badges).
-   */
   private readonly badges: Readonly<Record<BadgedPiece, HTMLElement>> = {
     reroll: giftBadge(element("reroll"), false),
     level: giftBadge(this.pill("level"), true),
     gold: giftBadge(this.pill("gold"), true),
   };
-  /** The badges' Gifts as last drawn. */
   private badged = "";
 
   constructor(private readonly flow: PlayFlow) {
@@ -131,8 +111,6 @@ export class HudBar {
       ];
       return { ...textTip(`Level ${s.level}`, ...lines), odds: odds.rows };
     });
-    // The board count sits in the level's tile but has no tooltip (game-spec section 12, Tooltips):
-    // a tip that is always empty keeps the level's from opening over it.
     setTip(this.pill("board"), () => null);
     setTip(this.pill("waiting"), () => {
       const { waiting } = this.shownStats();
@@ -175,8 +153,6 @@ export class HudBar {
       return;
     }
     const { stage, round } = flow.shownRound();
-    // A round's result shows once its results have been shown (PlayFlow.outcome), as the HUD's stats
-    // do (PlayFlow.shownView), so the person's fight doesn't give it away while it plays.
     if (
       stage !== tracked.stage ||
       round !== tracked.round ||
@@ -289,7 +265,6 @@ export class HudBar {
     }
   }
 
-  /** The person's stats as shown: during their fight, from its planning, with the units that fight on the board. */
   private shownStats(): HudStats {
     const { flow } = this;
     return hudStats(
@@ -305,11 +280,6 @@ const OUTCOME_ICONS = {
   Draw: "level",
 } as const;
 
-/**
- * A round in the stage tracker: its type's icon in the type's colour, marked as played, on screen or
- * to come, with the person's result. The round on screen carries a banner under it with its number
- * and type.
- */
 function roundNode(stage: number, node: StageNode): HTMLElement {
   const item = el(
     "li",
@@ -338,8 +308,6 @@ function roundNode(stage: number, node: StageNode): HTMLElement {
     "aria-label",
     `Round ${stage}-${node.round}: ${ROUND_NAMES[node.type]}. ${when}${node.outcome === null ? "" : ` ${node.outcome}.`}`,
   );
-  // Whether it is played, on now or to come shows in how it is drawn, so the tip leaves it out.
-  // The banner's words, which only the current round's node shows.
   setTip(
     item,
     textTip(
@@ -351,11 +319,6 @@ function roundNode(stage: number, node: StageNode): HTMLElement {
   return item;
 }
 
-/**
- * A brooch badge on the corner of a HUD piece, hidden until a lasting Gift changes the piece. On a
- * button, a click on the badge is the badge's, not the button's, and it takes no focus of its own,
- * since a button holds nothing focusable.
- */
 function giftBadge(piece: HTMLElement, focusable: boolean): HTMLElement {
   const badge = el("span", "gift-badge", icon("brooch"));
   badge.hidden = true;

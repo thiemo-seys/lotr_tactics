@@ -1,18 +1,9 @@
-// How a shop card marks a unit the person already has, what a click on a card does, and the sale
-// the shop bar offers while a unit is dragged (docs/game-spec.md section 12). No Three.js or DOM, so it can be tested.
-
 import { BENCH_FULL, UNITS, sellPrice, type ActionResult, type Star, type UnitId } from '@lotr-tactics/sim';
 
-/** A refusal's reason as a shop card shows it: without its full stop. */
 export function cardReason(reason: string): string {
   return reason.replace(/\.$/, '');
 }
 
-/**
- * How a shop card is marked, from the star levels of the person's copies of its unit on the bench
- * and the board and whether buying it merges at once (the sim's `completesMerge`): `none` without
- * a copy, `owned` with one, and `completes` when buying it makes a 2★ from two 1★ copies now.
- */
 export type ShopMark = 'none' | 'owned' | 'completes';
 
 export function shopMark(owned: readonly Star[], merges: boolean): ShopMark {
@@ -20,12 +11,6 @@ export function shopMark(owned: readonly Star[], merges: boolean): ShopMark {
   return merges ? 'completes' : 'owned';
 }
 
-/**
- * What a shop card shows and does, from the rules' answer to buying it: `buy` buys it; `bench-full`
- * looks like `buy`, with no reason on the card, and a click shows that the bench is full instead;
- * `refused` is greyed out with the reason on the card, and a click does nothing. A full bench is
- * `refused` too while `ownBench` is false, when another player's bench is on screen.
- */
 export type ShopBuy = 'buy' | 'bench-full' | 'refused';
 
 export function shopBuy(result: ActionResult, ownBench: boolean): ShopBuy {
@@ -33,37 +18,22 @@ export function shopBuy(result: ActionResult, ownBench: boolean): ShopBuy {
   return result.reason === BENCH_FULL && ownBench ? 'bench-full' : 'refused';
 }
 
-/**
- * What the shop bar offers while a unit is dragged: its name and the gold it sells for.
- */
 export interface SaleOffer {
   readonly name: string;
   readonly price: number;
 }
 
-/** The sale offered for a dragged unit, from the rules' answer to selling it; null when it can't be sold now. */
 export function saleOffer(unit: { readonly unitId: UnitId; readonly star: Star }, result: ActionResult): SaleOffer | null {
   if (!result.ok) return null;
   return { name: UNITS[unit.unitId].name, price: sellPrice(unit) };
 }
 
-/** Letters that are vowels in a name, accented ones among them; a "y" is one except at the start of a word. */
 const VOWELS = new Set('aeiouyáéíóúâêîôûäëïöü');
 
-/** Pairs of consonants a syllable can start with, which a break between syllables keeps together. */
 const ONSETS = new Set(['bl', 'br', 'ch', 'cl', 'cr', 'dr', 'dw', 'fl', 'fr', 'gl', 'gr', 'gw', 'kh', 'ph', 'pl', 'pr', 'sc', 'sh', 'sk', 'sl', 'sm', 'sn', 'sp', 'st', 'sw', 'th', 'tr', 'tw', 'wh', 'wr']);
 
-/** A soft hyphen: where a line may break inside a word, showing a hyphen if it does. */
 export const SOFT_HYPHEN = '\u00ad';
 
-/**
- * A unit's name with a soft hyphen between its syllables, so a shop card too narrow for it breaks
- * it onto two lines where it reads well: "Grish-nákh", "Bere-gond", rather than anywhere. Between
- * two vowels, a lone consonant starts the next syllable (Be-re-gond); of two or more, the next
- * syllable takes the last, or the last two where they can start one together (Gor-bag, Grish-nákh,
- * Ring-wraith, Gala-driel). Each side of a break keeps at least two letters; spaces and hyphens
- * break as they are.
- */
 export function syllableBreaks(name: string): string {
   return name.replace(/\p{L}+/gu, (word) => {
     const lower = word.toLowerCase();
@@ -75,7 +45,6 @@ export function syllableBreaks(name: string): string {
       while (i < lower.length && vowel(i)) i++;
       const start = i;
       while (i < lower.length && !vowel(i)) i++;
-      // The consonants between this vowel and the next, if there is a next.
       if (i === lower.length || i === start) continue;
       const cluster = lower.slice(start, i);
       const at = cluster.length === 1 ? start : ONSETS.has(cluster.slice(-2)) ? i - 2 : i - 1;

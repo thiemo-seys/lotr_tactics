@@ -1,14 +1,7 @@
-// The performance stats' graph of frame times (docs/viewer-spec.md section 6, Performance stats): a
-// bar for each of the last frames, as tall as it took, against a line at the target frame's time.
-// A frame over it is a bar that crosses the line, so it is told by its height as well as its colour.
-
-/** The graph's size in CSS pixels. */
 const WIDTH = 96;
 const HEIGHT = 24;
-/** The frame time at the top of the graph, in milliseconds: longer frames reach it. */
 const TOP_MS = 50;
 
-/** Draws `times`, oldest first, against the target frame's time, `targetMs`. */
 export function drawGraph(canvas: HTMLCanvasElement, times: readonly number[], targetMs: number): void {
   const ratio = Math.min(devicePixelRatio, 2);
   if (canvas.width !== WIDTH * ratio) {

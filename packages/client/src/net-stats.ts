@@ -1,12 +1,5 @@
-// What the performance stats count of the play page's connection to the game server
-// (docs/viewer-spec.md section 6, Performance stats): messages and bytes each way, and the round
-// trip of `ping`. connection.ts counts into it. No DOM, so it can be tested.
-
-/** How far back, in milliseconds, the rates of messages and bytes look. */
 export const TRAFFIC_MS = 5000;
-/** Round trips kept for their average, best and worst. */
 const ROUND_TRIPS = 10;
-/** A ping with no answer after this many milliseconds is lost. */
 export const PING_LOST_MS = 10_000;
 
 export type LinkState = 'connecting' | 'open' | 'reconnecting' | 'closed';
@@ -18,7 +11,6 @@ interface Traffic {
 }
 
 export interface TrafficRates {
-  /** Messages and bytes a second, each way, over the last 5 seconds. */
   readonly sentMessages: number;
   readonly sentBytes: number;
   readonly receivedMessages: number;
@@ -26,21 +18,18 @@ export interface TrafficRates {
 }
 
 export interface RoundTrips {
-  /** The last, average, best and worst of the last 10 round trips, in milliseconds. */
   readonly last: number;
   readonly average: number;
   readonly best: number;
   readonly worst: number;
 }
 
-/** How many bytes `text` takes in UTF-8, as it goes over the WebSocket, without encoding it. */
 export function utf8Bytes(text: string): number {
   let bytes = 0;
   for (let i = 0; i < text.length; i++) {
     const code = text.charCodeAt(i);
     if (code < 0x80) bytes += 1;
     else if (code < 0x800) bytes += 2;
-    // A surrogate pair is one character of 4 bytes; a lone surrogate is encoded as U+FFFD, of 3.
     else if (code >= 0xd800 && code < 0xdc00 && i + 1 < text.length && (text.charCodeAt(i + 1) & 0xfc00) === 0xdc00) {
       bytes += 4;
       i++;
@@ -49,22 +38,14 @@ export function utf8Bytes(text: string): number {
   return bytes;
 }
 
-/**
- * A connection's traffic and round trips, counted only while the performance stats are on (`start`
- * and `stop`), and its state, which is always kept.
- */
 export class NetStats {
   state: LinkState = 'connecting';
-  /** Times the connection has opened again after dropping. */
   reconnects = 0;
-  /** Whether traffic and pings are counted: from when the stats are switched on until they are switched off. */
   counting = false;
-  /** Totals since the stats were switched on, across reconnects. */
   sentMessages = 0;
   sentBytes = 0;
   receivedMessages = 0;
   receivedBytes = 0;
-  /** When the last message came from the server, or null before any. */
   lastReceivedAt: number | null = null;
   private readonly traffic: Traffic[] = [];
   private readonly pings = new Map<number, number>();
@@ -72,7 +53,6 @@ export class NetStats {
   private readonly trips: number[] = [];
   private lost = 0;
 
-  /** Starts counting afresh. */
   start(): void {
     this.counting = true;
     this.sentMessages = 0;
@@ -86,7 +66,6 @@ export class NetStats {
     this.lost = 0;
   }
 
-  /** Stops counting; pings waiting for an answer are forgotten. */
   stop(): void {
     this.counting = false;
     this.pings.clear();
@@ -107,7 +86,6 @@ export class NetStats {
     this.record({ at: now, bytes, sent: false });
   }
 
-  /** A ping sent at `now`: its id, for the `ping` message. */
   ping(now: number): number {
     this.expire(now);
     const id = this.nextPing++;
@@ -115,7 +93,6 @@ export class NetStats {
     return id;
   }
 
-  /** The answer to ping `id` came at `now`. False for an id not waiting for one, such as a lost ping's. */
   pong(id: number, now: number): boolean {
     const sentAt = this.pings.get(id);
     if (sentAt === undefined) return false;
@@ -125,7 +102,6 @@ export class NetStats {
     return true;
   }
 
-  /** The connection dropped: pings waiting for an answer are forgotten rather than counted lost. */
   dropped(): void {
     this.pings.clear();
   }
@@ -141,7 +117,6 @@ export class NetStats {
     };
   }
 
-  /** Pings that had no answer within 10 seconds, whether or not any has had one. */
   lostPings(now: number): number {
     this.expire(now);
     return this.lost;

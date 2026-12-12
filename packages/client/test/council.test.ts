@@ -30,11 +30,9 @@ describe('the Council pick order', () => {
 
   it('stamps only the picks made since the last view of the same Council', () => {
     const fresh = new FreshPicks();
-    // Opening mid-Council stamps nothing.
     expect([...fresh.update('2-4', council(1, [5, null, 2, null]))]).toEqual([]);
     expect([...fresh.update('2-4', council(1, [5, 7, 2, null]))]).toEqual([1]);
     expect([...fresh.update('2-4', council(1, [5, 7, 2, null]))]).toEqual([]);
-    // A new Council starts afresh.
     expect([...fresh.update('3-4', council(0, [4, null, null, null]))]).toEqual([]);
   });
 });

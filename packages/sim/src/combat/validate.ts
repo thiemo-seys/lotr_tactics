@@ -1,5 +1,3 @@
-// Checking a fight's input (docs/sim-spec.md section 13).
-
 import { GIFTS } from '../data/gifts.js';
 import { MAX_ITEMS } from '../data/items.js';
 import { MONSTERS } from '../data/monsters.js';
@@ -17,7 +15,6 @@ function isCorruption(value: number): boolean {
   return Number.isInteger(value) && value >= 0 && value < RING.consumedAt;
 }
 
-/** Throws on input the server should never send. */
 export function validate(input: CombatInput): void {
   if (!Number.isInteger(input.seed)) throw new Error(`The seed must be an integer, not ${input.seed}.`);
   if (!Number.isInteger(input.stage) || input.stage < 1) {

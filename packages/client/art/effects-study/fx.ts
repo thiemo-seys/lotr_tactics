@@ -1,33 +1,19 @@
-// Effects for the ability-effects study (README.md): two styles and the pieces both are built from.
-// Every piece is a pure function of the scene's time, so any frame can be drawn on its own and the
-// recordings come out the same each time.
-
 import * as THREE from 'three';
 
 export type StyleName = 'grounded' | 'punchy';
 
-/** What tells the two styles apart. The scenes read these, and branch on `punchy` for the rest. */
 export interface Style {
   readonly name: StyleName;
   readonly label: string;
   readonly punchy: boolean;
-  /** A hit lights the model up: how bright, for how long, in what colour. */
   readonly flash: { readonly intensity: number; readonly seconds: number; readonly colour: number };
-  /** How far a hit pushes the target back, in world units, and over how long. */
   readonly flinch: { readonly distance: number; readonly seconds: number };
-  /** Squash and stretch on hits. */
   readonly squash: number;
-  /** How long a big impact freezes everything, in seconds. */
   readonly hitStop: number;
-  /** Camera shake on a big impact, in world units. */
   readonly shake: number;
-  /** Where an area or line ability will land, shown on the ground while it winds up. */
   readonly telegraph: boolean;
-  /** Damage numbers: size, and a pop as they appear. */
   readonly numbers: { readonly size: number; readonly pop: number; readonly rise: number; readonly seconds: number };
-  /** A trailing white chunk on the health bar that drains after a hit. */
   readonly drainBar: boolean;
-  /** Blending for glows: additive light, or plain paint. */
   readonly glow: THREE.Blending;
 }
 
@@ -62,15 +48,10 @@ export const STYLES: Record<StyleName, Style> = {
   },
 };
 
-/** Something drawn in time: it sets itself up for the scene's time `t`, in seconds. */
 export interface Timed {
   update(t: number): void;
 }
 
-// ---------------------------------------------------------------------------------------------
-// Small helpers
-
-/** A hash of two numbers to [0, 1), for scattering particles the same way every time. */
 export function hash(a: number, b: number): number {
   const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
   return s - Math.floor(s);
@@ -83,7 +64,6 @@ export const smooth = (x: number) => {
   const c = clamp01(x);
   return c * c * (3 - 2 * c);
 };
-/** Up fast, then back down: a hit's push. Rises over the first `rise` of the time, then falls. */
 export function kick(age: number, seconds: number, rise = 0.18): number {
   const x = age / seconds;
   if (x < 0 || x >= 1) return 0;
@@ -91,7 +71,6 @@ export function kick(age: number, seconds: number, rise = 0.18): number {
 }
 
 let glowTexture: THREE.Texture | null = null;
-/** A soft round spot, for glows and flashes. */
 export function glowMap(): THREE.Texture {
   if (glowTexture !== null) return glowTexture;
   const canvas = document.createElement('canvas');
@@ -113,7 +92,6 @@ const FACET = new THREE.IcosahedronGeometry(1, 0);
 const SHARD = new THREE.TetrahedronGeometry(1, 0);
 const UP = new THREE.Vector3(0, 1, 0);
 
-/** Sets a unit cylinder (height 1 along y, centred) to run from `a` to `b`. */
 export function stretch(mesh: THREE.Object3D, a: THREE.Vector3, b: THREE.Vector3, radius: number): void {
   const d = new THREE.Vector3().subVectors(b, a);
   const length = d.length();
@@ -124,37 +102,27 @@ export function stretch(mesh: THREE.Object3D, a: THREE.Vector3, b: THREE.Vector3
   mesh.scale.set(radius, length, radius);
 }
 
-// ---------------------------------------------------------------------------------------------
-// Pieces
-
 export interface BurstOptions {
   readonly count: number;
   readonly at: THREE.Vector3;
   readonly start: number;
   readonly colour: number;
-  /** Size of each piece, from min to max. */
   readonly size: readonly [number, number];
-  /** Speed out from `at`, from min to max. */
   readonly speed: readonly [number, number];
   readonly life: readonly [number, number];
-  /** How far up the pieces head, 0 for flat out along the ground, 1 for straight up. */
   readonly up?: number;
-  /** A direction to head in, mixed with the scatter. */
   readonly towards?: THREE.Vector3;
   readonly spread?: number;
   readonly gravity?: number;
   readonly drag?: number;
-  /** How the size changes over a piece's life: 'shrink' to nothing, or 'puff' up then out, for smoke. */
   readonly shape?: 'shrink' | 'puff';
   readonly glow?: boolean;
   readonly opacity?: number;
   readonly shard?: boolean;
-  /** How long the pieces take to all set out, so a burst can stream rather than pop. */
   readonly stagger?: number;
   readonly seed?: number;
 }
 
-/** A burst of faceted pieces: sparks, embers, debris, dust or smoke. */
 export class Burst implements Timed {
   readonly mesh: THREE.InstancedMesh;
   private readonly pieces: { v: THREE.Vector3; size: number; life: number; delay: number; spin: THREE.Vector3 }[] = [];
@@ -219,7 +187,6 @@ export class Burst implements Timed {
   }
 }
 
-/** A soft glow: a flash, a light at a staff's tip, the heart of an explosion. */
 export class Glow implements Timed {
   readonly sprite: THREE.Sprite;
   constructor(
@@ -246,7 +213,6 @@ export class Glow implements Timed {
   }
 }
 
-/** A ring along the ground, growing from `from` to `to` in radius: a shockwave, or a wave of dust. */
 export class Ring implements Timed {
   readonly mesh: THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial>;
   constructor(
@@ -286,7 +252,6 @@ export class Ring implements Timed {
 const HEX_FILL = new THREE.CircleGeometry(0.84, 6, Math.PI / 2);
 const HEX_EDGE = new THREE.RingGeometry(0.74, 0.88, 6, 1, Math.PI / 2);
 
-/** Hexes lit on the ground: where an ability will land, then the flash as it does. */
 export class HexMarks implements Timed {
   private readonly group = new THREE.Group();
   private readonly fill: THREE.MeshBasicMaterial;
@@ -321,7 +286,6 @@ export class HexMarks implements Timed {
     this.group.visible = visible;
     if (!visible) return;
     if (t < this.land) {
-      // Builds up as it winds up, pulsing faster towards the end.
       const x = (t - this.start) / (this.land - this.start);
       const pulse = 0.5 + 0.5 * Math.sin(x * x * 26);
       this.fill.opacity = 0.08 + 0.14 * x + 0.06 * pulse;
@@ -334,7 +298,6 @@ export class HexMarks implements Timed {
   }
 }
 
-/** A dark mark left on the ground, fading. */
 export class Scorch implements Timed {
   readonly mesh: THREE.Mesh<THREE.CircleGeometry, THREE.MeshBasicMaterial>;
   constructor(
@@ -361,7 +324,6 @@ export class Scorch implements Timed {
   }
 }
 
-/** A point light that flares: fire lighting the ground and the units round it. */
 export class Flare implements Timed {
   constructor(
     private readonly light: THREE.PointLight,
@@ -380,7 +342,6 @@ export class Flare implements Timed {
   }
 }
 
-/** Something that flies from one place to another, along a straight line or an arc. */
 export class Flight {
   constructor(
     readonly from: THREE.Vector3,
@@ -389,7 +350,6 @@ export class Flight {
     readonly land: number,
     readonly arc = 0,
   ) {}
-  /** Where it is at `t`, or null when it isn't in the air. */
   at(t: number, out = new THREE.Vector3()): THREE.Vector3 | null {
     if (t < this.start || t >= this.land) return null;
     return this.atFraction((t - this.start) / (this.land - this.start), out);
@@ -401,7 +361,6 @@ export class Flight {
   }
 }
 
-/** An arrow along a flight, pointing the way it goes, with a streak behind it. */
 export class Arrow implements Timed {
   private readonly group = new THREE.Group();
   private readonly streak: THREE.Mesh<THREE.CylinderGeometry, THREE.MeshBasicMaterial>;
@@ -449,7 +408,6 @@ export class Arrow implements Timed {
   }
 }
 
-/** A ball that flies, with a trail of glowing copies behind it: a fireball, a bolt. */
 export class Ball implements Timed {
   private readonly core: THREE.Mesh;
   private readonly trail: THREE.Sprite[] = [];
@@ -492,7 +450,6 @@ export class Ball implements Timed {
   }
 }
 
-/** A faceted shell round a unit: a shield. */
 export class Shell implements Timed {
   private readonly mesh: THREE.Mesh<THREE.IcosahedronGeometry, THREE.MeshStandardMaterial>;
   private readonly edges: THREE.LineSegments<THREE.EdgesGeometry, THREE.LineBasicMaterial>;
@@ -508,7 +465,6 @@ export class Shell implements Timed {
       edgeOpacity: number;
       pop: number;
       blending: THREE.Blending;
-      /** Times the shell is hit, when it ripples. */
       hits?: readonly number[];
     },
   ) {
@@ -567,7 +523,6 @@ const STAR = (() => {
   return new THREE.ExtrudeGeometry(shape, { depth: 0.35, bevelEnabled: false });
 })();
 
-/** Things circling a stunned unit's head: stars, or a few faint motes. */
 export class Daze implements Timed {
   private readonly pieces: THREE.Mesh[] = [];
   constructor(
@@ -618,7 +573,6 @@ const CHEVRON = (() => {
   return new THREE.ExtrudeGeometry(shape, { depth: 0.2, bevelEnabled: false });
 })();
 
-/** Chevrons rising round a unit: a buff. */
 export class Chevrons implements Timed {
   private readonly pieces: THREE.Mesh[] = [];
   constructor(
@@ -651,7 +605,6 @@ export class Chevrons implements Timed {
   }
 }
 
-/** A ribbon along a path, fading at its tail: a charge's trail. */
 export class Ribbon implements Timed {
   private readonly mesh: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
   private readonly positions: Float32Array;
@@ -703,7 +656,6 @@ export class Ribbon implements Timed {
   }
 }
 
-/** A floating number, drawn on a canvas once. */
 export class Number3D implements Timed {
   private readonly sprite: THREE.Sprite;
   private readonly aspect: number;

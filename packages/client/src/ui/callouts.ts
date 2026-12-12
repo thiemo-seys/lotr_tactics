@@ -1,9 +1,3 @@
-// The plaques naming each Gift as its `gift` event plays (docs/viewer-spec.md section 5, Effects,
-// Gifts), over the 3D view on both pages: a small leather plaque with the Gift's tier icon and name,
-// the near side's at the bottom left and the far side's at the top left, from callouts.ts. They are
-// made as a fight is shown; each frame only writes a plaque's opacity and slide when they change, and
-// allocates nothing.
-
 import type { CombatEvent, Team } from '@lotr-tactics/sim';
 import { calloutInto, calloutsOf, type Callout, type CalloutFrame } from '../callouts.js';
 import type { Opening } from '../opening.js';
@@ -13,7 +7,6 @@ import { el, icon } from './dom.js';
 interface Plaque {
   readonly callout: Callout;
   readonly element: HTMLElement;
-  /** What the element shows now, to write only changes. */
   opacity: number;
   offset: number;
 }
@@ -31,7 +24,6 @@ export class CalloutView {
     container.append(this.root);
   }
 
-  /** The plaques for a fight's `gift` events, with `side` the team drawn as the near side, in their turns of `opening`. */
   show(events: readonly CombatEvent[], side: Team, opening?: Opening): void {
     this.clear();
     this.plaques = calloutsOf(events, opening).map((callout) => {
@@ -42,13 +34,11 @@ export class CalloutView {
     });
   }
 
-  /** The plaques at `seconds` of fight time; under reduced motion (`still`) they don't slide. */
   update(seconds: number, still: boolean): void {
     const { frame } = this;
     for (let i = 0; i < this.plaques.length; i++) {
       const plaque = this.plaques[i]!;
       calloutInto(frame, plaque.callout, seconds, still);
-      // In steps of a hundredth, so a plaque that holds writes nothing.
       const opacity = Math.round(frame.opacity * 100) / 100;
       const offset = Math.round(frame.offset * 100) / 100;
       if (opacity !== plaque.opacity) {

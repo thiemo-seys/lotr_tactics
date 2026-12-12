@@ -1,95 +1,39 @@
-// How the scene looks round the units (docs/viewer-spec.md section 3): where the camera sits and how
-// far the mouse can move it, the arena the board stands in, the lights, the fog, and the blur, grade
-// and vignette laid over each frame (post.ts). No Three.js and no DOM, so it can be tested.
-
 import { CONTROL_LOOKS } from './control-looks.js';
 import type { ShotLook } from './unit-looks.js';
 
-/** A point or direction in the scene, as x, y and z. */
 export type Vec3 = readonly [number, number, number];
 
-/**
- * Where the camera starts, behind the near side's back row. `board` frames the board alone, for the
- * fight viewer. `bench` stands higher and further back, so the bench in front fits too, for the
- * play page in planning and fights alike. The camera stays where the person puts it: a fight with
- * the person as team B is drawn turned round, so their side is near, rather than the camera moving.
- */
 export const CAMERA = {
   board: { position: [0, 12.5, 12.5], target: [0, 0, -0.4] },
   bench: { position: [0, 14, 13], target: [0, 0, 2.4] },
 } as const satisfies Record<string, { position: Vec3; target: Vec3 }>;
 
-/** How the camera frames the board: the board alone, or the board and the bench. */
 export type Framing = keyof typeof CAMERA;
 
-/** The camera's vertical field of view, in degrees. */
 export const CAMERA_FOV = 45;
 
-/** The most device pixels the scene draws per CSS pixel. */
 export const MAX_PIXEL_RATIO = 2;
 
-/** A camera view: where it is and what it looks at. */
 export interface CameraView {
   readonly position: Vec3;
   readonly target: Vec3;
 }
 
-/**
- * How far the mouse can move the camera, so it always looks down into the arena and never past its
- * edge: the angle from straight down it can tip to, in radians; how near and far it can zoom, in
- * world units from what it looks at; and how far from the board's centre it can pan, along the
- * ground.
- */
 export const CAMERA_LIMITS = { maxPolar: 1.05, minDistance: 8, maxDistance: 24, maxPan: 9 } as const;
 
-/** How high over the bench, in world units, the note that it is full stands (docs/game-spec.md section 12). */
 export const BENCH_NOTE_HEIGHT = 2.6;
 
-/**
- * The colour of the pawns, on both sides alike: a unit looks the same whichever side it fights for,
- * and only the colour of its health bar tells the sides apart (docs/viewer-spec.md section 4). The
- * models' livery colours are in livery.ts.
- */
 export const PAWN_COLOUR = 0x8a8378;
 
-/**
- * The sides' colours: the near side's (A) blue and the far side's red, on health bars and the edges of
- * telegraphs and aim lines. style.css has them as `--team-near` and `--team-far`, and the art scripts
- * copy them (test/board-copies.test.ts).
- */
 export const TEAM_COLOURS = { A: 0x4a90d9, B: 0xd9534f } as const;
 
-/**
- * The trait highlight (docs/game-spec.md section 12, The trait highlight): under each unit
- * with the trait, a ring in its colour, `size` across and `lift` above the ground, with its icon in
- * `icons` medallions round it, drawn into a texture `pixels` square, turning `turn` radians a second.
- */
 export const SIGILS = { size: 1.7, lift: 0.03, icons: 6, pixels: 512, turn: 0.25 } as const;
 
-/**
- * Each half of the board in two shades of stone, alternating by column: the near side's half as A,
- * pale sandstone, and the other as B, a darker, redder stone. The art scripts copy them too.
- */
 export const BOARD_COLOURS = { A: [0xc9ac84, 0xbfa17a], B: [0x9e7a62, 0x94705a] } as const;
 
-/**
- * The blur round the board, as a lens with a shallow focus has it: none within `inner` of what the
- * camera looks at (the board, the bench and the units on them), along the ground, growing to
- * `maxRadius` CSS pixels at `outer` and beyond, and on the background.
- */
 export const BLUR = { inner: 11, outer: 20, maxRadius: 8 } as const;
 
-/**
- * How an arena is lit and coloured. `atmosphere`: the background, which the fog fades into, and the
- * fog's range in world units from the camera, which starts past the board's far corner from any
- * camera the limits allow, so it never dims a unit. `lights`: a sky over a ground, and a sun from
- * `sunFrom`. `grade`, laid over the frame in display colours: warmth multiplies red, green and blue;
- * then saturation and contrast. The board and units get `centre` of it, so the livery and health
- * bars stay true, and the rest of the arena all of it, as the blur grows. The vignette darkens the
- * corners to `1 - vignette`, from `vignetteInner` to `vignetteOuter` of the way out.
- */
 export interface ArenaLook {
-  /** Its name in the settings. */
   readonly name: string;
   readonly atmosphere: { readonly colour: number; readonly fogNear: number; readonly fogFar: number };
   readonly lights: {
@@ -111,18 +55,12 @@ export interface ArenaLook {
   };
 }
 
-/** Mordor's fog, lights and grade, which its three arenas share. */
 const MORDOR = {
   atmosphere: { colour: 0x3a1610, fogNear: 43, fogFar: 150 },
   lights: { sky: 0xffb08a, ground: 0x4a1c10, ambient: 1.45, sun: 0xffc49a, sunIntensity: 2.0, sunFrom: [-9, 11, 7] },
   grade: { warmth: [1.05, 0.98, 0.92], saturation: 0.95, contrast: 1.08, centre: 0.35, vignette: 0.48, vignetteInner: 0.32, vignetteOuter: 0.95 },
 } as const;
 
-/**
- * The arenas the board can stand in (docs/viewer-spec.md section 3, Arena), each a .glb in
- * public/arenas built from packages/client/art/arenas/<id>.py, in the order the settings list them.
- * Which one is drawn is the person's choice; it changes nothing in a fight.
- */
 export const ARENAS = {
   ruins: {
     name: 'Ruins',
@@ -159,36 +97,25 @@ export const ARENAS = {
 
 export type ArenaId = keyof typeof ARENAS;
 
-/** Every arena, in the order the settings list them. */
 export const ARENA_IDS = Object.keys(ARENAS) as readonly ArenaId[];
 
-/** The arena until the person chooses one. */
 export const DEFAULT_ARENA: ArenaId = 'mordor';
 
-/** A remembered choice, such as one read from the browser, as an arena: the default if it names none. */
 export function arenaOf(saved: string | null | undefined): ArenaId {
   return saved !== null && saved !== undefined && Object.hasOwn(ARENAS, saved) ? (saved as ArenaId) : DEFAULT_ARENA;
 }
 
-/** How far a camera view's position is from its target, and its angle from straight down, in radians. */
 export function cameraAngles(view: { position: Vec3; target: Vec3 }): { distance: number; polar: number } {
   const [dx, dy, dz] = [0, 1, 2].map((i) => view.position[i]! - view.target[i]!) as [number, number, number];
   const distance = Math.hypot(dx, dy, dz);
   return { distance, polar: Math.acos(dy / distance) };
 }
 
-/** How much a point on the ground `distance` from what the camera looks at is blurred, from 0 to 1, as the shader works it out. */
 export function blurAt(distance: number): number {
   const t = Math.min(Math.max((distance - BLUR.inner) / (BLUR.outer - BLUR.inner), 0), 1);
   return t * t * (3 - 2 * t);
 }
 
-/**
- * The stone pattern on the board's hexes (tiles.ts), as how far each part moves the tile's colour,
- * up or down, as a share of it: broad mottling, fine grain, hairline cracks (darkening), wear along
- * the edges (darkening, over about `edgeWidth` world units in from them), pale scuffs, and a border
- * carved `borderInset` world units in from the edges (darkening, with a pale lip inside it).
- */
 export const TILE_TEXTURE = {
   mottle: 0.2,
   grain: 0.07,
@@ -200,25 +127,9 @@ export const TILE_TEXTURE = {
   border: 0.24,
 } as const;
 
-// ---------------------------------------------------------------------------------------------
-// Effects (docs/viewer-spec.md section 5, Effects): the punchy style, from the study in
-// art/effects-study/ (its `STYLES.punchy`). Colours are sRGB hex, sizes world units, times seconds.
-
-// The ability and shot tables, by unit, are in unit-looks.ts.
 export { ABILITY_LOOKS, SHOT_LOOKS, type AbilityLook, type ProjectileKind, type ShotKind, type ShotLook } from './unit-looks.js';
 
 export const EFFECTS = {
-  /**
-   * A ranged basic attack's shot (SHOT_LOOKS), lighter than an ability's projectile. It leaves from
-   * the shooter's muzzle (models.ts: where its attack clip looses it, or `ahead` of its chest without
-   * one) and flies to the target's chest, rising in an arc of `arc` times the distance along the
-   * ground. An arrow is drawn `across` and `along` times its model, with a `streak` long behind it
-   * and `width` times an ability's streak; a stone `stone` big with a shorter streak; a bolt a
-   * spinning shard of light `size` across and `stretch` times that long, in a glow `glow` across,
-   * with `trail` glowing copies behind it, the first `trailSize` across. A `flash` glows at the
-   * muzzle as it leaves, bright for a bolt and faint for an arrow or stone; and `impact` sparks burst
-   * where one lands, in its colour.
-   */
   shot: {
     default: { kind: 'bolt', colour: 0xffc850 } as ShotLook,
     ahead: 0.3,
@@ -230,129 +141,43 @@ export const EFFECTS = {
     flash: { seconds: 0.14, bolt: 0.95, arrow: 0.45 },
     impact: { count: 5, speed: 3.5, seconds: 0.22, glow: 0.7 },
   },
-  /** An ability not in ABILITY_LOOKS: physical gold, magic blue-white, true white. */
   abilityDefault: {
     physical: { colour: 0xffc850, projectile: 'arrow' },
     magic: { colour: 0xbfe0ff, projectile: 'bolt' },
     true: { colour: 0xffffff, projectile: 'bolt' },
   },
-  /** Sparks at a unit an ability reaches, by damage type; more for a big moment. */
   sparks: { physical: 0xffd27a, magic: 0x8ac8ff, true: 0xffffff, count: 8, bigCount: 16, seconds: 0.3, speed: 6 },
-  /** The edges of telegraphs and aim lines, in the sides' colours. */
   sides: TEAM_COLOURS,
-  /** The glow gathering at a caster through its wind-up, fading out this long after the release. */
   gather: { size: 1.4, fade: 0.1 },
-  /** A telegraphed hex flashes for this long after it lands. */
   telegraph: { linger: 0.6 },
-  /**
-   * A cast a stun interrupts in its wind-up (section 5, Interrupt): its telegraph, aim lines and glow
-   * drop to nothing over `drop` seconds, and its glow breaks into a fizzle: `count` sparks, fewer and
-   * smaller than an impact's, in the ability's colour dulled `dull` of the way to `grey` and dimmed to
-   * `dim` of its brightness, which scatter out at up to `speed` and fall under `gravity` over `seconds`.
-   */
   interrupt: { drop: 0.1, fizzle: { seconds: 0.3, count: 6, speed: 1.6, gravity: 7, size: 0.035, grey: 0x8c8a86, dull: 0.6, dim: 0.65 } },
-  /** An aim line's width, from the start of the wind-up to its end. */
   aimLine: { from: 0.012, to: 0.032 },
-  /**
-   * A lob's arc above the line from caster to landing: low enough that it stays below the
-   * labels of the units between caster and target from the starting camera, rather than behind them.
-   */
   lob: { arc: 1.3, trail: 1.1 },
-  /** How much bigger an arrow is drawn than its model, across and along: thick enough to read in a volley. */
   arrow: { across: 1.9, along: 1.3 },
-  /**
-   * The streak behind an arrow or a thrown stone: a bright core in the ability's colour, light added
-   * to what is behind, over a wider edge painted at `edgeOpacity` in a deep, saturated cut of that
-   * colour (`edgeLightness`), so it reads on pale stone and shells too, where added light washes out.
-   */
   streak: { length: 3.2, width: 0.08, edge: 0.15, edgeOpacity: 0.6, edgeLightness: 0.3, stoneLength: 1.6 },
-  /** A thrown stone's size (a lobbed one's is bigger) and colour, dark, to stand out from the sandstone. */
   stone: { size: 0.28, lobSize: 0.34, colour: 0x5e5244 },
-  /** A charge's ribbon: how far back it trails, in seconds of the charge, how wide, and its fade after. */
   ribbon: { seconds: 0.35, width: 1.1, fade: 0.35 },
-  /**
-   * A shockwave ring on landing, out to the aim's hexes; its band as a share of its radius; and for a
-   * cone, how long after its nearest hex's ring each further hex's comes, in seconds per world unit.
-   * Rings fade out over `edgeFade` world units across the board's edge, half inside it and half past it.
-   */
   shockwave: { seconds: 0.7, width: 0.07, sweep: 0.025, edgeFade: 0.5 },
-  /** A lob's scorch on the ground. */
   scorch: { colour: 0x1a1008, strength: 0.55, seconds: 2.2, radius: 1.5 },
-  /** A wave on the ground from the caster, for an ally aim: dimmer than a shockwave, as it threatens nothing. */
   wave: { seconds: 0.8, strength: 0.4 },
-  /** A glow at a unit an ability reaches. */
   impactGlow: { seconds: 0.18, size: 1, bigSize: 1.6 },
-  /** Every hit: a push away from the source and back, and a squash that springs back. */
   hit: { push: 0.22, pushSeconds: 6 / 30, squash: 0.16, squashSeconds: 0.22 },
-  /** The health bar's pale chunk for health just lost: it holds, then drains. */
   drain: { hold: 0.25, seconds: 0.35 },
-  /** Floating numbers pop in from this many times their size over `seconds`. */
   numbers: { pop: 1.7, seconds: 4 / 30 },
-  /**
-   * Big moments: an ability reaching `units` or more enemies on one landing, or reaching one with a
-   * wind-up of `windup` seconds or more. The camera shakes by up to `shake`, dying away over
-   * `shakeSeconds`; the caster and the units reached hold their pose `hitStop` seconds, then catch
-   * up at twice the speed; an area of radius `flashRadius` or a lob flashes the screen.
-   */
   big: { units: 3, windup: 0.5, shake: 0.14, shakeSeconds: 0.5, hitStop: 0.08, flashRadius: 2, flash: 0.22, flashSeconds: 0.3 },
-  /** Gold stars circling a stunned unit's head. */
   stun: { colour: 0xffd34d, count: 3, size: 0.13, radius: 0.36, turnsPerSecond: 1, grow: 0.15 },
-  /** A buff's colour for each stat, its living aura's (aura-looks.ts). */
   buff: {
     colours: { attackDamagePct: 0xff8a4a, attackSpeedPct: 0xffd34d, armor: 0xffc94d, magicResist: 0xb89cff, abilityPower: 0x7fc8ff },
   },
-  /**
-   * A Rider's flank charge (section 5, The flank charge): its ribbon, and the dust behind it, as an
-   * ability's charge has, in the Rider trait's colour, the horsemen's green-gold.
-   */
   flank: { colour: 0xc8e070 },
-  /**
-   * The Nazgûl's prey (section 5, The prey), in the hunting side's colour (`sides`), for the rest of
-   * the fight: a mark beside its health bar, which pulses gently, and its hex on the ground under it,
-   * outlined at `size` times a hex's edge at `strength` and lit faintly at `fill`, growing in over
-   * `grow` seconds, with a ping running out from it to `ping` times its size, `pulse` times a second.
-   */
   prey: { grow: 0.25, pulse: 0.8, size: 1.1, ping: 1.4, strength: 1, fill: 0.45 },
-  /**
-   * The Captain's file in planning (section 5, The Captain's file): its hexes lit faintly in this
-   * colour, a pale steel blue apart from the drop marker's gold and red, `fill` and `edge` strong.
-   */
   file: { colour: 0xd8e4ff, fill: 0.16, edge: 0.55 },
-  /** The colours effects.ts records for slowed and reduced units' auras, icy blue and dark red (aura-looks.ts draws them). */
   rings: { slow: 0x9fd8ff, reduce: 0x8a1f1a },
-  /** A dying unit breaks into shards in its livery colour, which fall and fade. */
   shards: { count: 16, seconds: 0.7, size: [0.06, 0.14], speed: [1.5, 3.5], gravity: 10 },
-  /** Dust thrown up behind a charge, a puff every `every` seconds of it. */
   dust: { colour: 0x8a7660, every: 0.1, seconds: 0.8, size: 0.2 },
   ...CONTROL_LOOKS,
 } as const;
 
-/**
- * How the Gifts that act at tick 0 look in a fight (docs/viewer-spec.md section 5, Effects, Gifts),
- * from their `gift` events; effects.ts works out what is live and fx.ts draws it. Times in seconds,
- * sizes in world units.
- *
- * - `tiers`: each Gift tier's colour, as the `--tier-*` tokens in style.css.
- * - `sweep` (stat Gifts): one band of light a team crossing its half left to right on screen over
- *   `seconds`, from `pad` past one side of the board to `pad` past the other: a soft strip `band` wide
- *   at `strength`, its head bright, and behind it each hex of the half lighting to `hex` as the head
- *   passes and fading over `hexFade`, its edge painted in a deep cut of the colour (`edgeLightness`)
- *   at up to `edgeOpacity`, so a silver one reads on pale stone.
- * - `ring` (stat Gifts): a twelve-sided ring at the feet of each unit listed, as the sweep passes it
- *   (at once under reduced motion), swelling from `from` to `to` across over the first `swell` of
- *   `seconds` and fading over the rest; a bright core at `strength` over a painted edge `edge` wider.
- * - `mana`: fireworks over each unit listed: a mote rises from its chest to `above` its head over
- *   `rise`, then bursts into `count` faceted sparks streaking out at up to `speed` and falling under
- *   `gravity`, `size` across and `stretch` times that long, gone `seconds` from the start, with a
- *   flash `flash` across.
- * - `column` (Light of Valinor): a hexagonal column of warm gold `height` tall and `radius` wide, at
- *   `strength`, drops onto each unit listed over `drop`, with a pale core `core` of its width, then
- *   thins to `thin` of its width and fades, gone `seconds` from the start; a glow `glow` across where
- *   it lands, and its hex lit.
- * - `horn` (Horn of Helm Hammerhand): `count` rings, `gap` apart, each rolling out over `seconds`
- *   from the middle of the Horn team's back edge across the enemy half, a thin band `width` of its
- *   radius on the ground with a low wall `wall` tall over it, fading upwards, at `strength`.
- */
 export const GIFT_FX = {
   tiers: { silver: 0xcfd8e3, gold: 0xe9bb4b, mithril: 0x7fe0f2 },
   sweep: { seconds: 1, band: 1.1, pad: 1.6, hex: 0.5, hexFade: 0.15, strength: 0.5, edgeLightness: 0.42, edgeOpacity: 0.75 },
@@ -362,37 +187,6 @@ export const GIFT_FX = {
   horn: { count: 3, gap: 0.4, seconds: 1.4, width: 0.018, wall: 0.45, strength: 0.9 },
 } as const;
 
-/**
- * The star-up (docs/viewer-spec.md section 4, Star-up), "Gathering + Forge": its times in seconds
- * from its start, sizes in world units, and colours, silver at 2★ and gold at 3★. starup.ts works out
- * what is live and how far through from them, and fx.ts and scene.ts draw it.
- *
- * - `stagger`: how far apart merges found in one view start, in the order of their places.
- * - `shards`: each spent copy's shards: `count` of them, each setting off up to `delay` after the
- *   first and flying `seconds`, up to `arc` above the straight line at the middle of its arc and
- *   `wander` to its side there, from `spread` round where the copy stood, `rise` above the ground,
- *   into the kept copy's chest; `size` across. One from outside the board and bench comes from
- *   `below` the screen's bottom edge, in world units at the ground.
- * - `brace` (2★): the kept copy squashes `squash` and glows `glow` over `seconds`, from `at`.
- * - `swap`: when the new model takes the old one's place at 2★; at 3★ the crack does.
- * - `spring`: the new model springs up `up` and settles over `seconds`, from a squash of `from`.
- * - `glow`: the new model's glow, from `strength`, fading over `seconds`.
- * - `flash`: a flash at the kept copy's chest, as wide as given for each star level, over `seconds`.
- * - `rings`: hex-shaped rings on the ground from `from` out to each of `to`, each `gap` behind the
- *   one before, over `seconds` (the second `later` longer).
- * - `medal`: the label's medallion turns `turn` degrees, swaps its badge edge-on, and turns back
- *   over `seconds`, swelling by `pop`; rays burst behind it from the swap, over `raySeconds`, out to
- *   `rays` times their size.
- * - `shell` (3★): the kept copy's model in gold, lit from within at `glow`, shrinking from `from` to
- *   `to` times its size over `seconds`, from `at`.
- * - `blow` (3★): one hammer blow at `at`: `sparks` sparks over `sparkSeconds`, the shell pulsing to
- *   `pulse` over `pulseSeconds`, a squash of `squash` over `seconds`, and a shake of `shake`
- *   dying away over `shakeSeconds`.
- * - `crack` (3★): at `at`, after a hit-stop of `hitStop`: `shards` gold shards fly out over
- *   `seconds`, and the camera shakes by `shake` over `shakeSeconds`.
- * - `pillar` (3★): a pillar of light `height` tall and `radius` wide, which thins and fades over `seconds`.
- * - `still`: under reduced motion, the old model fades out as the new one fades in over `seconds`.
- */
 export const STAR_UP = {
   stagger: 0.25,
   colours: { 2: 0xdfe6ee, 3: 0xf3d27a },
@@ -411,13 +205,6 @@ export const STAR_UP = {
   still: { seconds: 0.3 },
 } as const;
 
-// ---- Gifts made clear: row Gifts lighting their rows while a unit is dragged (client-engineer's block).
-
-/**
- * While the person drags a unit in planning, each row a row Gift reaches (docs/game-spec.md section
- * 12, Drag and drop) has its hexes' stone mixed `tint` of the way to its tier's colour, `colours`, the
- * --tier-* tokens of style.css; its tag stands `tagGap` to the left of the row's leftmost hex.
- */
 export const GIFT_ROWS = {
   tint: 0.62,
   colours: { silver: 0xcfd8e3, gold: 0xe9bb4b, mithril: 0x7fe0f2 },

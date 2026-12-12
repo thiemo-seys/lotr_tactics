@@ -1,30 +1,12 @@
-// What is laid over each frame (docs/viewer-spec.md section 3, Arena): the scene is drawn into a
-// multisampled texture, with its depth; a half-size copy of it, each pixel with how blurred it is, is
-// blurred across and then down, more the further along the ground from what the camera looks at; then
-// one pass over the canvas takes the sharp scene where it is in focus and the blurred copy where it
-// isn't, grades it, warmer and softer away from the board, with a vignette, and writes it in display
-// colours. Where an arena's fire shimmers (ambient-lava.ts), that pass first pushes the pixels about
-// where the heat's mask says. The numbers are in look.ts and ambient-looks.ts.
-//
-// The blur is at half size, and the blur, grade and shimmer are one pass, since what a frame costs
-// the GPU is mostly how many pixels it fills how many times: a pass over a whole canvas at two
-// device pixels a CSS pixel is over five million of them.
-
 import * as THREE from 'three';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import { ARENAS, BLUR, DEFAULT_ARENA, type ArenaLook } from './look.js';
 
-/**
- * What the canvas needs: the scene is drawn into a texture that is multisampled and has its own
- * depth, so all that is ever drawn to the canvas is one quad over the whole of it.
- */
 export const CANVAS: THREE.WebGLRendererParameters = { antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' };
 
-/** How much smaller than the canvas, each way, the blurred copy and the heat's mask are. */
 const SMALL = 2;
 
-/** Works out, from the depth buffer, how far along the ground from the focus a pixel is, and so how blurred it is. */
-const BLUR_MASK = /* glsl */ `
+const BLUR_MASK = `
   uniform sampler2D tDepth;
   uniform mat4 projectionInverse;
   uniform mat4 cameraWorld;
@@ -41,7 +23,7 @@ const BLUR_MASK = /* glsl */ `
   }
 `;
 
-const VERTEX = /* glsl */ `
+const VERTEX = `
   varying vec2 vUv;
   void main() {
     vUv = uv;
@@ -49,8 +31,7 @@ const VERTEX = /* glsl */ `
   }
 `;
 
-/** The half-size copy: the scene's colour, and in alpha how blurred it is there, which the blur then reads for each tap with its colour. */
-const COPY_FRAGMENT = /* glsl */ `
+const COPY_FRAGMENT = `
   uniform sampler2D tColour;
   varying vec2 vUv;
   ${BLUR_MASK}
@@ -60,11 +41,7 @@ const COPY_FRAGMENT = /* glsl */ `
   }
 `;
 
-/**
- * One direction of the blur: nine taps along `direction`, spread by how blurred the pixel is. A tap on
- * something in focus counts for little, so the board and units don't smear into the blur round them.
- */
-const BLUR_FRAGMENT = /* glsl */ `
+const BLUR_FRAGMENT = `
   uniform sampler2D tColour;
   uniform vec2 direction;
   varying vec2 vUv;
@@ -89,12 +66,7 @@ const BLUR_FRAGMENT = /* glsl */ `
   }
 `;
 
-/**
- * The frame, in display colours, written to the canvas: the scene, sharp in focus and from the
- * blurred copy out of it, graded, with the vignette. With HEAT, its pixels are first pushed about
- * where the heat's mask is, by up to `amount` CSS pixels.
- */
-const FRAME_FRAGMENT = /* glsl */ `
+const FRAME_FRAGMENT = `
   uniform sampler2D tColour;
   uniform sampler2D tBlurred;
   /** How much of the blurred copy shows for each share of the blur: all of it once the blur spreads over more than the copy's own pixels. */
@@ -148,29 +120,21 @@ const FRAME_FRAGMENT = /* glsl */ `
   }
 `;
 
-/** Heat shimmering over an arena's fire: how far it pushes pixels, its time, and its mask. */
 export interface Heat {
-  /** In CSS pixels. */
   readonly amount: number;
-  /** In seconds. */
   readonly time: number;
-  /** Draws into `target` where the heat shimmers, 0 to 1 in red, hidden behind what `depth` has nearer. */
   drawMask(renderer: THREE.WebGLRenderer, camera: THREE.Camera, depth: THREE.Texture, target: THREE.WebGLRenderTarget): void;
 }
 
 export class Post {
-  /** The scene as drawn, multisampled, with its depth. */
   private readonly scene: THREE.WebGLRenderTarget;
-  /** The scene at half size, then blurred across, then (in the first again) across and down. */
   private readonly small: THREE.WebGLRenderTarget;
   private readonly across: THREE.WebGLRenderTarget;
   private readonly copy: THREE.ShaderMaterial;
   private readonly blur: THREE.ShaderMaterial;
-  /** The last pass, without the heat and with it: a shader each, so a still arena pays nothing for it. */
   private readonly frame: THREE.ShaderMaterial;
   private readonly frameHeat: THREE.ShaderMaterial;
   private readonly quad = new FullScreenQuad();
-  /** The heat's mask, at half size, while an arena's fire shimmers; never drawn into otherwise. */
   private readonly mask = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false });
   private pixelRatio = 1;
 
@@ -179,7 +143,6 @@ export class Post {
     this.scene = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4, depthTexture: new THREE.DepthTexture(1, 1) });
     this.small = new THREE.WebGLRenderTarget(1, 1, options);
     this.across = new THREE.WebGLRenderTarget(1, 1, options);
-    // Where the camera is and what it looks at are the same for every pass, so they share them.
     const where = {
       tDepth: { value: this.scene.depthTexture },
       projectionInverse: { value: new THREE.Matrix4() },
@@ -207,7 +170,6 @@ export class Post {
       ...where,
     };
     this.frame = pass(FRAME_FRAGMENT, look);
-    // The same uniforms, so a grade or a size set on one is set on both.
     this.frameHeat = pass(
       FRAME_FRAGMENT,
       { ...look, tMask: { value: this.mask.texture }, time: { value: 0 }, css: { value: new THREE.Vector2(1, 1) }, amount: { value: 0 } },
@@ -216,7 +178,6 @@ export class Post {
     this.setGrade(ARENAS[DEFAULT_ARENA].grade);
   }
 
-  /** Grades each frame as an arena has it (look.ts, ArenaLook). */
   setGrade(grade: ArenaLook['grade']): void {
     const u = this.frame.uniforms;
     (u.warmth!.value as THREE.Vector3).set(...grade.warmth);
@@ -228,15 +189,10 @@ export class Post {
     u.vignetteOuter!.value = grade.vignetteOuter;
   }
 
-  /**
-   * What the scene is drawn into. Shaders compiled ahead of a draw must be compiled with it bound,
-   * since three.js builds a different program for a render target than for the canvas.
-   */
   get target(): THREE.WebGLRenderTarget {
     return this.scene;
   }
 
-  /** Sizes the textures for a canvas of `width` by `height` CSS pixels at `pixelRatio`. */
   setSize(width: number, height: number, pixelRatio: number): void {
     this.pixelRatio = pixelRatio;
     const w = Math.max(1, Math.floor(width * pixelRatio));
@@ -245,19 +201,16 @@ export class Post {
     for (const target of [this.small, this.across, this.mask]) target.setSize(Math.ceil(w / SMALL), Math.ceil(h / SMALL));
     const u = this.frame.uniforms;
     u.aspect!.value = width / Math.max(1, height);
-    // All of the blurred copy once the blur reaches as far as one of its pixels.
     u.sharpness!.value = (BLUR.maxRadius * pixelRatio) / SMALL;
     (this.frameHeat.uniforms.css!.value as THREE.Vector2).set(width, height);
   }
 
-  /** Draws `scene` from `camera`, in focus round `focus`, to the canvas, shimmering where `heat` says. */
   render(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera, focus: THREE.Vector3, heat: Heat | null = null): void {
     const where = this.frame.uniforms;
     (where.projectionInverse!.value as THREE.Matrix4).copy(camera.projectionMatrixInverse);
     (where.focus!.value as THREE.Vector3).copy(focus);
     renderer.setRenderTarget(this.scene);
     renderer.render(scene, camera);
-    // Drawing the scene brought it up to date.
     (where.cameraWorld!.value as THREE.Matrix4).copy(camera.matrixWorld);
 
     const { width, height } = this.scene;

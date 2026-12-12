@@ -1,7 +1,3 @@
-// Buffs and debuffs: Éowyn's Shieldmaiden raises her own Armor and Magic Resist, Sharku's Warg bite
-// slows Merry, and Merry's Barrow-blade cuts Sharku's Armor and Magic Resist, so the three statuses
-// land and last side by side. Today each is the same thin hex ring under the unit, in another colour.
-
 import * as THREE from 'three';
 import { decision } from '../decision.js';
 import { Burst, Glow, Ring, additive, canvasTexture, easeIn, easeOut, glowSprite, groundQuad, hash, kick, smooth, NOISE_GLSL } from '../kit.js';
@@ -15,7 +11,6 @@ interface Mark {
   readonly kind: Kind;
   readonly on: Actor;
   readonly by: Actor;
-  /** When it lands, and when it runs out. */
   readonly start: number;
   readonly end: number;
 }
@@ -24,21 +19,14 @@ interface Beats {
   readonly marks: readonly Mark[];
 }
 
-/** Today's colours (look.ts, EFFECTS.buff's Armor and EFFECTS.rings), and today's ring sizes. */
 const TODAY = { buff: { colour: 0xffc94d, size: 0.86 }, slow: { colour: 0x9fd8ff, size: 0.76 }, reduce: { colour: 0x8a1f1a, size: 0.96 } } as const;
-/** The options' colours: today's, with the reduction's red lifted so it shows on the dark ground. */
 const GOLD = 0xffc94d;
 const ICE = 0x9fd8ff;
 const RED = 0xe0402c;
 const COLOURS: Record<Kind, number> = { buff: GOLD, slow: ICE, reduce: RED };
 
-/** How much of a mark's time is left, from 1 as it lands to 0 as it runs out. */
 const left = (m: Mark, t: number) => Math.max(0, Math.min(1, (m.end - t) / (m.end - m.start)));
 
-// ---------------------------------------------------------------------------------------------
-// 1. Patterned rings
-
-/** A ring's pattern: a double line with points at its corners, dashes, or a broken, toothed band. */
 function ringTexture(kind: Kind): THREE.CanvasTexture {
   return canvasTexture(256, (g) => {
     const c = 128;
@@ -69,19 +57,16 @@ function ringTexture(kind: Kind): THREE.CanvasTexture {
     if (kind === 'buff') {
       line(100, 7);
       line(84, 4);
-      // A point out from each corner, like a crown's.
       for (let i = 0; i < 6; i++) {
         const a = -Math.PI / 2 + (i / 6) * Math.PI * 2;
         const along = (r: number, side: number) => [c + Math.cos(a) * r + Math.cos(a + Math.PI / 2) * side, c + Math.sin(a) * r + Math.sin(a + Math.PI / 2) * side] as [number, number];
         shape([along(104, -9), along(122, 0), along(104, 9)]);
       }
     } else if (kind === 'slow') {
-      // Three dashes a side, a gap at each corner.
       const side = 92;
       line(92, 9, [side / 3 - 13, 13]);
       g.setLineDash([]);
     } else {
-      // Six broken pieces, their inner edges toothed.
       for (let i = 0; i < 6; i++) {
         const pts: [number, number][] = [];
         const s0 = i / 6 + 0.012;
@@ -94,15 +79,14 @@ function ringTexture(kind: Kind): THREE.CanvasTexture {
   });
 }
 
-/** A ring's material: its pattern in its colour, the part of its time used up dimmed, going round. */
 function drainMaterial(map: THREE.Texture, colour: number): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     uniforms: { map: { value: map }, colour: { value: new THREE.Color(colour) }, opacity: { value: 1 }, left: { value: 1 }, flash: { value: 0 } },
     transparent: true,
     depthWrite: false,
     side: THREE.DoubleSide,
-    vertexShader: /* glsl */ `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-    fragmentShader: /* glsl */ `
+    vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `
       uniform sampler2D map; uniform vec3 colour; uniform float opacity; uniform float left; uniform float flash;
       varying vec2 vUv;
       void main() {
@@ -127,7 +111,6 @@ function patternedRing(ctx: Ctx, m: Mark): void {
     const p = m.on.position(t);
     const age = t - m.start;
     quad.position.set(p.x, 0.045, p.z);
-    // Snaps in from bigger; the slow's turns slowly, the reduction's shudders inward now and then.
     const snap = 1 + 0.4 * (1 - easeOut(age / 0.25));
     const shudder = m.kind === 'reduce' ? 1 - 0.035 * kick((age % 1.1) - 0.2, 0.25, 0.3) : 1;
     quad.scale.setScalar(snap * shudder);
@@ -138,12 +121,8 @@ function patternedRing(ctx: Ctx, m: Mark): void {
   });
 }
 
-// ---------------------------------------------------------------------------------------------
-// 2. Badges
-
 const SHIELD = 'M12 2.8l7.5 2.8v5.8c0 4.7-3.1 8.2-7.5 9.8-4.4-1.6-7.5-5.1-7.5-9.8V5.6z';
 
-/** A badge's glyph, white with a dark outline: a shield with arrows up, an hourglass, or a cracked shield with arrows down. */
 function badgeIcon(kind: Kind): THREE.CanvasTexture {
   return canvasTexture(128, (g) => {
     g.scale(128 / 24, 128 / 24);
@@ -182,15 +161,14 @@ function badgeIcon(kind: Kind): THREE.CanvasTexture {
   });
 }
 
-/** A badge: a dark disc with its glyph, and a rim that runs down as its time does. */
 function badgeMaterial(icon: THREE.Texture, colour: number): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     uniforms: { map: { value: icon }, colour: { value: new THREE.Color(colour) }, opacity: { value: 1 }, left: { value: 1 }, flash: { value: 0 } },
     transparent: true,
     depthWrite: false,
     depthTest: false,
-    vertexShader: /* glsl */ `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-    fragmentShader: /* glsl */ `
+    vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `
       uniform sampler2D map; uniform vec3 colour; uniform float opacity; uniform float left; uniform float flash;
       varying vec2 vUv;
       void main() {
@@ -224,7 +202,6 @@ function badge(ctx: Ctx, m: Mark): void {
     mesh.visible = live;
     if (!live) return;
     const age = t - m.start;
-    // It leaves the unit's chest and pops up into place over its bar.
     m.on.bar(t, slot).add(new THREE.Vector3(0, 0.26, 0));
     m.on.chest(t, from);
     const fly = easeOut(age / 0.22);
@@ -233,7 +210,6 @@ function badge(ctx: Ctx, m: Mark): void {
     const out = 1 - easeIn((t - (m.end - 0.14)) / 0.14);
     const pop = 1 + 0.45 * kick(age - 0.2, 0.3, 0.2);
     mesh.scale.setScalar(0.4 * (0.4 + 0.6 * fly) * pop * out);
-    // It blinks in its last half second, as it is about to run out.
     const blink = m.end - t < 0.6 ? 0.65 + 0.35 * Math.cos((m.end - t) * 26) : 1;
     material.uniforms.opacity!.value = blink;
     material.uniforms.left!.value = left(m, t);
@@ -241,10 +217,6 @@ function badge(ctx: Ctx, m: Mark): void {
   });
 }
 
-// ---------------------------------------------------------------------------------------------
-// 3. Rise, hang, fall: one kind of mote, told apart by how it moves
-
-/** Which cycle of a looping mote is showing at `t`, and how far through it, or null if none: none starts outside the mark. */
 function cycle(t: number, m: Mark, period: number, phase: number): { born: number; x: number; n: number } | null {
   const n = Math.floor((t - m.start - phase) / period);
   const born = m.start + phase + n * period;
@@ -252,7 +224,6 @@ function cycle(t: number, m: Mark, period: number, phase: number): { born: numbe
   return { born, x: (t - born) / period, n };
 }
 
-/** Streaks of light rising round a unit, from its feet to over its head: a buff. */
 function risingMotes(ctx: Ctx, m: Mark, o: { count: number; colour: number; width: number; length: number; seed: number }): void {
   const sprites = Array.from({ length: o.count }, () => glowSprite(ctx.root, o.colour, { order: 6 }));
   ctx.each((t) => {
@@ -273,7 +244,6 @@ function risingMotes(ctx: Ctx, m: Mark, o: { count: number; colour: number; widt
   });
 }
 
-/** Ice facets hanging round a unit's shins, turning slowly: a slow. */
 function hangingIce(ctx: Ctx, m: Mark, o: { count: number; size: number; seed: number }): void {
   const material = new THREE.MeshStandardMaterial({ color: 0xe6f6ff, emissive: ICE, emissiveIntensity: 0.55, flatShading: true, roughness: 0.25 });
   const geometry = new THREE.OctahedronGeometry(1, 0);
@@ -291,7 +261,6 @@ function hangingIce(ctx: Ctx, m: Mark, o: { count: number; size: number; seed: n
       mesh.visible = live;
       if (!live) return;
       const r = (k: number) => hash(o.seed * 3.1 + i, k);
-      // Gathers in from wide as it lands, turns slowly, and drops to the ground as it ends.
       const gather = easeOut(age / 0.3);
       const a = (i / o.count) * Math.PI * 2 + age * 0.32;
       const radius = 0.42 + 0.06 * r(1) + 0.5 * (1 - gather);
@@ -304,7 +273,6 @@ function hangingIce(ctx: Ctx, m: Mark, o: { count: number; size: number; seed: n
   });
 }
 
-/** Dark flakes peeling off a unit's shoulders and falling, tumbling, to the ground: a reduction. */
 function fallingFlakes(ctx: Ctx, m: Mark, o: { count: number; size: number; colour: number; edge: number; seed: number }): void {
   const material = new THREE.MeshStandardMaterial({ color: o.colour, emissive: o.edge, emissiveIntensity: 1, flatShading: true });
   const geometry = new THREE.TetrahedronGeometry(1, 0);
@@ -332,9 +300,6 @@ function fallingFlakes(ctx: Ctx, m: Mark, o: { count: number; size: number; colo
   });
 }
 
-// ---------------------------------------------------------------------------------------------
-// 4. Tokens: shields round a buffed unit, ice spikes round a slowed one's feet, a broken shield over a reduced one
-
 function shieldShape(): THREE.Shape {
   const s = new THREE.Shape();
   s.moveTo(0, 0.5);
@@ -347,7 +312,6 @@ function shieldShape(): THREE.Shape {
   return s;
 }
 
-/** Half a shield, split down a jagged line: the left half, or the right with `right`. */
 function halfShield(right: boolean): THREE.ExtrudeGeometry {
   const crack: [number, number][] = [
     [0.04, 0.52],
@@ -383,7 +347,6 @@ function orbitingShields(ctx: Ctx, m: Mark): void {
     const live = t >= m.start && t < m.end;
     const age = t - m.start;
     const chest = m.on.chest(t);
-    // Out from the chest as it lands; back in, turning faster, as it ends.
     const out = easeOut(age / 0.3) * (1 - easeIn((t - (m.end - 0.25)) / 0.25));
     shields.forEach((mesh, i) => {
       mesh.visible = live;
@@ -420,7 +383,6 @@ function iceShackle(ctx: Ctx, m: Mark, o: { count?: number; scale?: number; seed
       const r = (k: number) => hash((o.seed ?? 1) * 9.1 + i, k);
       const a = (i / count) * Math.PI * 2 + r(1) * 0.4;
       const radius = (0.36 + 0.06 * r(2)) * scale;
-      // Shoots up with an overshoot, one after another.
       const x = (age - i * 0.025) / 0.22;
       const up = x <= 0 ? 0 : x >= 1 ? 1 : 1 + 2.2 * (x - 1) ** 3 + 1.2 * (x - 1) ** 2;
       mesh.position.set(p.x + Math.cos(a) * radius, 0, p.z + Math.sin(a) * radius);
@@ -429,7 +391,6 @@ function iceShackle(ctx: Ctx, m: Mark, o: { count?: number; scale?: number; seed
       mesh.scale.set(scale, scale * (0.6 + 0.6 * r(4)) * Math.max(0, up), scale);
     });
   });
-  // It shatters as it ends.
   ctx.add(new Burst(ctx.root, { count: 18, at: m.on.position(m.end).setY(0.25), start: m.end, colour: 0xd8f0ff, size: [0.03, 0.07], speed: [1.2, 2.6], life: [0.3, 0.55], up: 0.6, gravity: 7, shard: true, seed: 4 }));
   ctx.add(new Burst(ctx.root, { count: 10, at: m.on.position(m.start).setY(0.1), start: m.start, colour: 0xe8f6ff, size: [0.05, 0.1], speed: [1, 2], life: [0.3, 0.5], up: 0.2, glow: true, seed: 6 }));
 }
@@ -450,7 +411,6 @@ function brokenShield(ctx: Ctx, m: Mark): void {
     right.set(1, 0, 0).applyQuaternion(ctx.camera.quaternion).setY(0).normalize();
     const yaw = Math.atan2(-right.z, right.x);
     const at = m.on.head(t).addScaledVector(right, 0.6).add(new THREE.Vector3(0, -0.3, 0));
-    // Whole for a moment, then it snaps in two; the halves drift apart and tip; they drop as it ends.
     const snap = easeOut((age - 0.12) / 0.18);
     const fall = t > m.end ? (t - m.end) / 0.3 : 0;
     halves.forEach((mesh, i) => {
@@ -472,10 +432,6 @@ function brokenShield(ctx: Ctx, m: Mark): void {
   ctx.add(new Burst(ctx.root, { count: 10, at: m.on.head(m.start + 0.12).add(new THREE.Vector3(0.6, -0.3, 0)), start: m.start + 0.12, colour: 0xff7a50, size: [0.02, 0.045], speed: [1.5, 3], life: [0.2, 0.4], up: 0.3, glow: true, shard: true, seed: 8 }));
 }
 
-// ---------------------------------------------------------------------------------------------
-// 5. AAA: ground decals in shaders, skins over the models, light and particles
-
-/** A decal's material: `runes` turning in a gold circle, `frost` spreading in crystals, or `cracks` glowing in scorched ground. */
 function decalMaterial(mode: 'runes' | 'frost' | 'cracks', colour: number): THREE.ShaderMaterial {
   const body = {
     runes: `float ring = smoothstep(0.035, 0.0, abs(r - 0.36)) + smoothstep(0.02, 0.0, abs(r - 0.42)) * 0.8 + smoothstep(0.018, 0.0, abs(r - 0.25)) * 0.6;
@@ -506,8 +462,8 @@ function decalMaterial(mode: 'runes' | 'frost' | 'cracks', colour: number): THRE
     transparent: true,
     depthWrite: false,
     blending: mode === 'runes' ? THREE.AdditiveBlending : THREE.NormalBlending,
-    vertexShader: /* glsl */ `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-    fragmentShader: /* glsl */ `
+    vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `
       uniform vec3 colour; uniform float opacity; uniform float grow; uniform float time;
       varying vec2 vUv;
       ${NOISE_GLSL}
@@ -534,7 +490,6 @@ function decal(ctx: Ctx, m: Mark, mode: 'runes' | 'frost' | 'cracks', colour: nu
   });
 }
 
-/** A column of light standing over a unit, its light running upward. */
 function column(ctx: Ctx, m: Mark, colour: number): void {
   const texture = canvasTexture(64, (g) => {
     const h = g.createLinearGradient(0, 0, 64, 0);
@@ -566,7 +521,6 @@ function column(ctx: Ctx, m: Mark, colour: number): void {
   });
 }
 
-/** Low mist drifting round a unit's feet. */
 function mist(ctx: Ctx, m: Mark, colour: number): void {
   const puffs = Array.from({ length: 8 }, () => glowSprite(ctx.root, colour, { blending: THREE.NormalBlending, order: 3 }));
   ctx.each((t) => {
@@ -586,13 +540,11 @@ function mist(ctx: Ctx, m: Mark, colour: number): void {
 
 function aaa(ctx: Ctx, c: Record<K, Actor>, b: Beats): void {
   const [buff, slow, reduce] = (['buff', 'slow', 'reduce'] as const).map((k) => b.marks.find((m) => m.kind === k)!);
-  // The buff: a turning ring of runes and a column of light, light running up her armour, sparks rising.
   decal(ctx, buff!, 'runes', GOLD, 2.1, (t) => ({ opacity: lasting(t, buff!.start, buff!.end, 0.25, 0.35), grow: easeOut((t - buff!.start) / 0.35) }));
   column(ctx, buff!, GOLD);
   risingMotes(ctx, buff!, { count: 18, colour: 0xffe7a0, width: 0.05, length: 0.24, seed: 2 });
   const gold = skinMaterial({ colour: GOLD, pattern: 'plates', rim: 1.8 });
   const goldSkin = skin(buff!.on, gold);
-  // The slow: frost spreading on the ground, ice round the feet, a frosted skin and mist.
   decal(ctx, slow!, 'frost', 0xcfeaff, 2.0, (t) => {
     const g = lasting(t, slow!.start, slow!.end + 0.3, 0.05, 0.3);
     return { opacity: g, grow: t < slow!.end ? easeOut((t - slow!.start) / 0.5) : 1 - easeIn((t - slow!.end) / 0.3) };
@@ -601,7 +553,6 @@ function aaa(ctx: Ctx, c: Record<K, Actor>, b: Beats): void {
   mist(ctx, slow!, 0xdcefff);
   const frost = skinMaterial({ colour: ICE, pattern: 'frost', rim: 1.6 });
   const frostSkin = skin(slow!.on, frost);
-  // The reduction: cracks glowing in scorched ground, cracks in the armour, flakes falling.
   decal(ctx, reduce!, 'cracks', 0xff4a28, 2.3, (t) => ({ opacity: lasting(t, reduce!.start, reduce!.end, 0.08, 0.4), grow: easeOut((t - reduce!.start) / 0.3) }));
   fallingFlakes(ctx, reduce!, { count: 16, size: 0.05, colour: 0x3a1410, edge: 0xc02a18, seed: 7 });
   const scorched = skinMaterial({ colour: 0xff5030, pattern: 'cracks', rim: 3 });
@@ -615,7 +566,6 @@ function aaa(ctx: Ctx, c: Record<K, Actor>, b: Beats): void {
     gold.uniforms.time.value = t;
     gold.uniforms.opacity.value = gb * 0.55 + 1.2 * kick(t - buff!.start, 0.4, 0.1);
     gold.uniforms.fill.value = 0.25;
-    // A band of light runs up her every 1.2 s.
     const sweepAge = (t - buff!.start) % 1.2;
     gold.uniforms.sweep.value = gb > 0 ? -0.2 + sweepAge * 1.6 : -9;
     const gs = lasting(t, slow!.start, slow!.end, 0.3, 0.3);
@@ -624,7 +574,6 @@ function aaa(ctx: Ctx, c: Record<K, Actor>, b: Beats): void {
     const gr = lasting(t, reduce!.start, reduce!.end, 0.1, 0.4);
     scorched.uniforms.time.value = t;
     scorched.uniforms.opacity.value = gr * (0.75 + 0.25 * hash(Math.floor(t * 12), 3)) + kick(t - reduce!.start, 0.3, 0.1);
-    // Light: warm on Éowyn, a red glow from the cracks under Sharku.
     const warm = ctx.light(0);
     const k0 = gb * 1.4 + 5 * kick(t - buff!.start, 0.45, 0.1);
     if (k0 > 0.01) {
@@ -643,7 +592,6 @@ function aaa(ctx: Ctx, c: Record<K, Actor>, b: Beats): void {
   });
   c.merry.tint = (t) => ({ colour: ICE, k: 0.14 * lasting(t, slow!.start, slow!.end, 0.3, 0.3) });
 
-  // The landings: a flash of light on the buff, frost and a hit-stop on the bite, shards off the armour on the cut.
   ctx.add(new Burst(ctx.root, { count: 20, at: buff!.on.chest(buff!.start), start: buff!.start, colour: 0xffe7a0, size: [0.03, 0.06], speed: [2, 4], life: [0.35, 0.6], up: 1.2, gravity: 1, glow: true, shard: true, seed: 12 }));
   ctx.add(new Ring(ctx.root, { at: buff!.on.position(buff!.start).setY(0.05), start: buff!.start, seconds: 0.45, from: 0.3, to: 1.4, colour: GOLD, opacity: 0.9, width: 0.06, blending: THREE.AdditiveBlending, sides: 6 }));
   ctx.screen(buff!.start, '#ffe6a8', 0.1, 0.25);
@@ -657,8 +605,6 @@ function aaa(ctx: Ctx, c: Record<K, Actor>, b: Beats): void {
   ctx.shake(reduce!.start, 0.05);
   ctx.screen(reduce!.start, '#ff6a48', 0.1, 0.22);
 }
-
-// ---------------------------------------------------------------------------------------------
 
 export default decision<Beats, K>({
   id: 'marks',
@@ -677,13 +623,10 @@ export default decision<Beats, K>({
     c.eowyn.face = c.sharku;
     c.merry.face = c.sharku;
     c.sharku.face = c.merry;
-    // Éowyn's Shieldmaiden: a blow on Sharku, and her Armor and Magic Resist up.
     const shieldmaiden = windUp(ctx, c.eowyn, 0.2, 0.4, 0xfff0c0);
     strike(ctx, c.eowyn, c.sharku, shieldmaiden, 0.11, 1);
-    // Sharku's Warg bite: a blow on Merry, who attacks 30% slower.
     const bite = windUp(ctx, c.sharku, 1.0, 0.4, 0xe0573e);
     strike(ctx, c.sharku, c.merry, bite, 0.14, 2);
-    // Merry's Barrow-blade, while slowed: a blow on Sharku, and his Armor and Magic Resist cut.
     const blade = windUp(ctx, c.merry, 1.9, 0.4, 0xbfe0ff);
     strike(ctx, c.merry, c.sharku, blade, 0.1, 3);
     const marks: Mark[] = [
@@ -691,7 +634,6 @@ export default decision<Beats, K>({
       { kind: 'slow', on: c.merry, by: c.sharku, start: bite, end: 3.7 },
       { kind: 'reduce', on: c.sharku, by: c.merry, start: blade, end: 4.7 },
     ];
-    // Blows between: Éowyn's land harder once his Armor is cut; Merry swings slower while slowed.
     swing(ctx, c.eowyn, c.sharku, 1.45, 0.05);
     swing(ctx, c.sharku, c.merry, 2.4, 0.06);
     swing(ctx, c.eowyn, c.sharku, 2.85, 0.08);

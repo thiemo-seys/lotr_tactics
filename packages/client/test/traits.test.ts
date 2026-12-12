@@ -13,7 +13,6 @@ describe('trait text', () => {
       expect(info.name).toBe(TRAITS[trait].name);
       expect(info.levels.map((l) => l.count)).toEqual(TRAITS[trait].breakpoints);
       const several = TRAITS[trait].breakpoints.length > 1;
-      // A trait with several levels says what they give once, then each level's numbers.
       expect(info.effect !== null).toBe(several);
       for (const { text } of [...info.levels, { text: info.effect ?? '.' }]) expect(text).not.toContain('undefined');
       if (several) {
@@ -34,7 +33,6 @@ describe('trait text', () => {
     expect(traitInfo('elf').levels.map((l) => l.text)).toEqual(['+20% Attack Speed', '+45% Attack Speed, 20% Dodge']);
     expect(traitInfo('mordor')).toMatchObject({ name: 'Mordor', effect: 'Orc grunts spawn at combat start.' });
     expect(traitInfo('isengard').levels.map((l) => l.text)).toEqual(['1 stack', '2 stacks']);
-    // The pits gain stacks only when the trait is active as the fight starts, on whoever's board it is.
     expect(traitInfo('isengard')).toMatchObject({ effect: 'The pits gain stacks each round your fight starts with the trait active.' });
     expect(traitInfo('isengard', 'Bot 3')).toMatchObject({ effect: "The pits gain stacks each round Bot 3's fight starts with the trait active.", rule: expect.stringContaining("Bot 3's stacks are kept") });
     expect(traitInfo('sage').levels.map((l) => l.text)).toEqual(['10 mana', '20 mana', '35 mana']);
@@ -46,7 +44,6 @@ describe('trait text', () => {
   });
 
   it('keeps in the sentence the numbers that are the same at every level', () => {
-    // The shield's length and the Archers' cap are said once, so they must not differ between levels.
     expect(new Set(TRAITS.guardian.levels.map((v) => v.shieldSeconds)).size).toBe(1);
     expect(new Set(TRAITS.archer.levels.map((v) => v.maxStacks)).size).toBe(1);
     expect(traitInfo('guardian')).toMatchObject({ effect: 'Guardians start combat with a shield for 8 seconds.' });
@@ -60,7 +57,6 @@ describe('trait text', () => {
       effect: 'Dwarves gain Armor, and the forge gains heat each round your fight starts.',
     });
     expect(traitInfo('dwarf').levels.map((l) => l.text)).toEqual(['+30 Armor, 1 heat', '+60 Armor, 2 heat']);
-    // On another player's board, the forge is theirs.
     expect(traitInfo('dwarf', 'Bot 3')).toMatchObject({
       rule: expect.stringContaining('every 4 heat makes Bot 3 a random item component'),
       effect: "Dwarves gain Armor, and the forge gains heat each round Bot 3's fight starts.",
@@ -78,7 +74,6 @@ describe('trait text', () => {
     expect(traitInfo('rider').levels[2]!.text).toBe('400');
     expect(traitInfo('captain')).toMatchObject({ effect: "Allies in a Captain's file deal more damage." });
     expect(traitInfo('captain').levels[0]!.text).toBe('+10%');
-    // Nothing is left of the rules A1 replaced.
     const all = TRAIT_IDS.map((t) => JSON.stringify(traitInfo(t))).join(' ');
     expect(all).not.toMatch(/Large units|mana every second|attack \d+% slower|next to a Captain|target other units first/);
   });
@@ -90,7 +85,6 @@ describe("the trait tracker's crests", () => {
     const rows = traitRows(board, ['shire-folk', 'guard-of-the-citadel']);
     const hobbit = rows.find((r) => r.trait === 'hobbit')!;
     expect(hobbit).toMatchObject({ count: 3, units: 2, level: 0, crest: { gift: 'shire-folk', tier: 'mithril' }, waiting: false });
-    // Sam and Gimli are Guardians, so the gold crest counts one more.
     expect(rows.find((r) => r.trait === 'guardian')).toMatchObject({ units: 2, count: 3, crest: { gift: 'guard-of-the-citadel', tier: 'gold' } });
     expect(rows.find((r) => r.trait === 'dwarf')).toMatchObject({ units: 1, count: 1, crest: null, waiting: false });
   });
@@ -102,7 +96,6 @@ describe("the trait tracker's crests", () => {
     expect(rows.at(-1)).toBe(rider);
     expect(crestNeeds('rider')).toBe('Needs one Rider on the board');
     expect(crestNeeds('guardian')).toBe('Needs one Guardian on the board');
-    // On an empty board, the crest still waits.
     expect(traitRows([null], ['horse-lords']).map((r) => [r.trait, r.waiting])).toEqual([['rider', true]]);
   });
 });
@@ -123,7 +116,6 @@ describe('the trait tracker', () => {
     const elves: UnitId[] = ['legolas', 'haldir', 'elrond', 'galadriel'];
     const board = [...elves.map((id) => unit(id)), unit('treebeard'), unit('gimli'), unit('dain'), unit('frodo')];
     const rows = traitRows(board, []);
-    // Elves and the Ent are at their top breakpoints, the Elves with more units; the Dwarves at their first.
     expect(rows.slice(0, 3).map((r) => [r.trait, r.level, r.next])).toEqual([
       ['elf', 1, null],
       ['ent', 0, null],
@@ -176,7 +168,6 @@ describe("a trait's units", () => {
       ['gimli', [1], true],
       ['frodo', [1], false],
     ]);
-    // Khamûl is a Nazgûl anyway, so the ring adds no tile for him.
     expect(units.filter((u) => u.id === 'khamul')).toEqual([expect.objectContaining({ nine: false, stars: [1, 1], onBoard: true })]);
     expect(units.filter((u) => u.onBoard).length).toBe(traitRows(board, []).find((r) => r.trait === 'nazgul')!.count);
     expect(traitUnits('dwarf', { board, bench }).find((u) => u.id === 'gimli')).toMatchObject({ stars: [1, 1], nine: false });
@@ -203,7 +194,6 @@ describe("traits' colours", () => {
   });
 
   it('are light enough for dark ink on them', () => {
-    // Relative luminance, from the sRGB channels.
     const luminance = (hex: string) => {
       const [r, g, b] = [1, 3, 5].map((i) => {
         const c = parseInt(hex.slice(i, i + 2), 16) / 255;
@@ -233,13 +223,9 @@ describe("the forge's heat and the Nazgûl's prey", () => {
     board[3] = sam;
     board[10] = gimli;
     board[24] = legolas;
-    // The enemy holding the most items.
     expect(huntedUnit(board, [], null, 2)).toBe(gimli);
-    // The One Ring's bearer before anyone.
     expect(huntedUnit(board, [], { bearer: sam.id, corruption: 2 }, 2)).toBe(sam);
-    // The Ring held without a bearer changes nothing.
     expect(huntedUnit(board, [], { bearer: null, corruption: 2 }, 2)).toBe(gimli);
-    // The bench is never hunted.
     expect(huntedUnit([...empty.slice(0, 3), sam, ...empty.slice(4)], [], null, 2)).toBe(sam);
   });
 
@@ -260,15 +246,12 @@ describe("the forge's heat and the Nazgûl's prey", () => {
     board[3] = grima;
     board[10] = lurtz;
     board[24] = gimli;
-    // One Sage: the trait isn't active.
     expect(fedUnit(board, [], 0)).toBeNull();
     board[4] = bilbo;
-    // The non-Sage ally holding the most items.
     expect(fedUnit(board, [], 0)).toBe(lurtz);
     expect(fedNote(lurtz, true)).toBe('Your Sages would feed your 1★ Lurtz.');
     expect(fedNote(lurtz, false)).toBe('Their Sages would feed their 1★ Lurtz.');
     expect(fedNote(null, true)).toBe('Your Sages would find no ally to feed.');
-    // A fight's side, as placed.
     const side: PlacedUnit[] = [
       { unitId: 'grima', star: 1, col: 1, row: 1, items: [] },
       { unitId: 'bilbo', star: 2, col: 2, row: 1, items: [] },

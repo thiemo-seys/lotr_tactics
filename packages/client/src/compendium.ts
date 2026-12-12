@@ -1,8 +1,3 @@
-// What the Compendium says (docs/game-spec.md section 12, The Compendium): the play page's book of the
-// game's units, traits, items, statuses and rules, built from the sim's data through the same
-// formatters as the tooltips, so its numbers are always the sim's. No Three.js or DOM, so it can be
-// tested; ui/compendium.ts draws it.
-
 import {
   ABILITIES,
   COMPONENTS,
@@ -42,11 +37,9 @@ import { ROLES, unitTip } from './tips.js';
 import { TRAIT_IDS, traitInfo, type TraitInfo } from './traits.js';
 import { isRosterUnit } from './units.js';
 
-/** The Compendium's two looks, chosen in the play page's menu: the dark codex, or Lórien's light pages. */
 export const BOOK_LOOKS = ['codex', 'lorien'] as const;
 export type BookLook = (typeof BOOK_LOOKS)[number];
 
-/** A saved look, or the codex for anything else, as before the person chooses. */
 export function bookLookOf(saved: string | null | undefined): BookLook {
   return (BOOK_LOOKS as readonly (string | null | undefined)[]).includes(saved) ? (saved as BookLook) : 'codex';
 }
@@ -68,11 +61,9 @@ export interface BookUnit {
   readonly role: string;
   readonly traits: readonly TraitId[];
   readonly ability: { readonly name: string; readonly mana: string | null; readonly lines: readonly (readonly AbilityPart[])[] };
-  /** Its stats at 1★, 2★ and 3★. */
   readonly stats: readonly [readonly BookStat[], readonly BookStat[], readonly BookStat[]];
 }
 
-/** Every roster unit, cheapest first, then by name. */
 export function bookUnits(): BookUnit[] {
   return UNIT_IDS.filter(isRosterUnit)
     .map((id): BookUnit => {
@@ -108,11 +99,9 @@ function unitStats(id: UnitId, star: Star): BookStat[] {
 
 export interface BookTrait extends TraitInfo {
   readonly id: TraitId;
-  /** Its roster units, cheapest first. */
   readonly units: readonly { readonly id: UnitId; readonly name: string; readonly cost: Cost }[];
 }
 
-/** Every trait, origins first, each with what it does and its units. */
 export function bookTraits(): BookTrait[] {
   return TRAIT_IDS.map((id) => ({
     id,
@@ -127,10 +116,6 @@ export interface BookItem extends ItemInfo {
   readonly id: ItemId;
 }
 
-/**
- * The recipe grid: a row and a column for each component, and in each cell the item those two
- * make, so the grid is symmetric.
- */
 export function recipeGrid(): { readonly components: readonly ComponentId[]; readonly cells: readonly (readonly (ItemId | null)[])[] } {
   const made = new Map<string, ItemId>();
   for (const id of Object.keys(ITEMS) as ItemId[]) {
@@ -143,7 +128,6 @@ export function recipeGrid(): { readonly components: readonly ComponentId[]; rea
   };
 }
 
-/** Every item: the components, the combined items and the Rings of Power, in the data's order. */
 export function bookItems(): BookItem[] {
   return (Object.keys(ITEMS) as ItemId[]).map((id) => ({ id, ...itemInfo(id) }));
 }
@@ -155,7 +139,6 @@ export interface BookStatus {
   readonly icon: IconName;
   readonly name: string;
   readonly text: string;
-  /** The roster units whose ability puts it on a unit. */
   readonly from: readonly UnitId[];
 }
 
@@ -171,7 +154,6 @@ const STATUSES: readonly Omit<BookStatus, 'from' | 'icon'>[] = [
   { id: 'untargetable', name: 'Untargetable', text: "Can't be chosen as a target; attacks and abilities aimed at it miss." },
 ];
 
-/** The statuses a unit's label can show, each with its icon, what it does and whose abilities give it. */
 export function bookStatuses(): BookStatus[] {
   return STATUSES.map((s) => ({
     ...s,
@@ -190,13 +172,11 @@ export interface BookRule {
   readonly title: string;
   readonly icon: IconName;
   readonly lines: readonly string[];
-  /** A table of numbers, such as the shop's odds by level. */
   readonly table?: { readonly head: readonly string[]; readonly rows: readonly (readonly string[])[] };
 }
 
 const ROUND_NAMES: Readonly<Record<RoundType, string>> = { pve: 'PvE', pvp: 'PvP', council: 'Council' };
 
-/** The game's rules, short, from the data: rounds, gold, levels and the shop, units, and fights. */
 export function bookRules(): BookRule[] {
   const streak = STREAK_GOLD.map((s) => `${s.from}+: ${s.gold}`).join(', ');
   const levels = Object.entries(XP.toLevel).map(([level, xp]) => `${level}: ${xp}`).join(', ');
@@ -257,7 +237,6 @@ export function bookRules(): BookRule[] {
   ];
 }
 
-/** The play page's keys. */
 export const BOOK_KEYS: readonly { readonly key: string; readonly what: string }[] = [
   { key: 'D', what: 'Reroll' },
   { key: 'F', what: 'Buy XP' },
@@ -268,7 +247,6 @@ export const BOOK_KEYS: readonly { readonly key: string; readonly what: string }
   { key: 'Esc', what: 'Close the Compendium, or go back to your board' },
 ];
 
-/** Text with its accents taken off and in lower case, so "eowyn" finds Éowyn. */
 export function folded(text: string): string {
   return text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 }
@@ -277,7 +255,6 @@ export interface BookHit {
   readonly tab: BookTab;
   readonly id: string;
   readonly name: string;
-  /** What it is: "Unit", "Origin", "Combined item" and so on. */
   readonly kind: string;
 }
 
@@ -290,10 +267,6 @@ export interface BookIndex {
 
 const ITEM_KINDS: Readonly<Record<ItemInfo['kind'], string>> = { component: 'Component', combined: 'Item', 'ring-of-power': 'Ring of Power' };
 
-/**
- * What a search finds, names first, then what mentions it: a unit by its name, traits or ability, a
- * trait by its name or text, an item by its name, recipe or effect, a status by its name or text.
- */
 export function search(book: BookIndex, query: string): BookHit[] {
   const q = folded(query.trim());
   if (q === '') return [];
@@ -312,7 +285,6 @@ export function search(book: BookIndex, query: string): BookHit[] {
   return [...hits.filter((h) => h.named), ...hits.filter((h) => !h.named)].map((h) => h.hit);
 }
 
-/** A whole-number percent as a multiplier, such as 180 as "1.8×". */
 function times(pct: number): string {
   return `${pct / 100}×`;
 }

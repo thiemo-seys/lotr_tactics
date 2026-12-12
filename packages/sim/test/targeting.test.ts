@@ -17,7 +17,6 @@ const NEAREST = { farthest: false };
 describe('chooseTarget', () => {
   const from = fromOffset({ col: 3, row: 3 });
 
-  // 4, 2 and 5 hexes from (3, 3).
   const spread = [unit('d4', 3, 7), unit('d2', 3, 5), unit('d5', 0, 6)];
 
   it('picks the nearest candidate', () => {
@@ -29,11 +28,9 @@ describe('chooseTarget', () => {
   });
 
   it('breaks distance ties by row, then column, in the chooser’s perspective', () => {
-    // All three are next to (3, 3).
     const enemies = [unit('row4col4', 4, 4), unit('row4col3', 3, 4), unit('row3', 2, 3)];
     expect(chooseTarget('A', from, enemies, NEAREST)?.name).toBe('row3');
     expect(chooseTarget('A', from, enemies.slice(0, 2), NEAREST)?.name).toBe('row4col3');
-    // Team B makes the same choice on the mirrored board.
     const mirrored = enemies.map((e) => ({ ...e, hex: mirror(e.hex) }));
     expect(chooseTarget('B', mirror(from), mirrored, NEAREST)?.name).toBe('row3');
     expect(chooseTarget('B', mirror(from), mirrored.slice(0, 2), NEAREST)?.name).toBe('row4col3');

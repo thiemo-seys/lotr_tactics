@@ -1,5 +1,3 @@
-// Units as they start a fight (docs/sim-spec.md sections 6.2, 7 and 12), without running one.
-
 import { describe, expect, it } from 'vitest';
 import type { PlacedUnit } from '../src/combat/combat.js';
 import { createSummon, createUnit, effectsOf, giftAmpPct, originsOf, teamSetup, type Unit } from '../src/combat/fighters.js';
@@ -14,7 +12,6 @@ import { placed } from './helpers.js';
 
 let nextId = 0;
 
-/** A unit as its team's placements and Gifts make it. */
 function unit(p: PlacedUnit, options: { placements?: readonly PlacedUnit[]; gifts?: GiftId[]; team?: Team } = {}): Unit {
   const placements = options.placements ?? [p];
   const setup = teamSetup(placements, options.gifts ?? []);
@@ -50,7 +47,6 @@ describe('starting units', () => {
     expect(legolas!.stats.armor).toBe(plainLegolas!.stats.armor);
     expect(legolas!.stats.attackDamage).toBeCloseTo((plainLegolas!.base.attackDamage * 115) / 100);
     for (const u of [gimli!, legolas!]) expect(u.mana).toBe(u.base.startMana + GIFTS['gandalfs-fireworks'].combat!.startMana!);
-    // More Gift mana than the unit can hold fills it to its max mana.
     const setup = { ...teamSetup(placements, []), giftMana: 1000 };
     const full = createUnit(front, { id: nextId++, team: 'A', slot: 0, stage: 2, setup, placements });
     expect(full.mana).toBe(full.base.maxMana);
@@ -70,7 +66,6 @@ describe('starting units', () => {
     const placements = [placed('boromir', 3, 3, 1, ['ring-of-the-nine']), placed('faramir', 2, 3), placed('legolas', 3, 0)];
     const units = placements.map((p) => unit(p, { placements }));
     const fellowship = GIFTS.fellowship.combat!;
-    // Gondor, Nazgûl and Elf.
     expect(giftAmpPct([fellowship], units)).toBe(3 * fellowship.damageAmpPctPerOrigin!);
     expect(giftAmpPct([fellowship, GIFTS['last-alliance'].combat!], units)).toBe(3 * fellowship.damageAmpPctPerOrigin! + GIFTS['last-alliance'].combat!.damageAmpPct!);
   });
@@ -95,7 +90,6 @@ describe('team trait counts', () => {
       placed('ringwraith', 3, 2),
       placed('boromir', 1, 3, 1, ['ring-of-the-nine']),
     ];
-    // Sam and Boromir are Guardians (design.md section 5).
     expect(teamTraitCounts(board, [])).toEqual({ hobbit: 2, guardian: 2, burglar: 2, nazgul: 2, gondor: 1, captain: 1 });
     expect(teamTraitCounts(board, ['shire-folk', 'burglars-contract', 'horse-lords'])).toEqual({
       hobbit: 3,
@@ -105,7 +99,6 @@ describe('team trait counts', () => {
       gondor: 1,
       captain: 1,
     });
-    // The fight's own placements and a player's owned units count the same way.
     const owned = board.map((p, id) => ({ id, unitId: p.unitId, star: p.star, items: p.items }));
     expect(teamTraitCounts(owned, ['shire-folk'])).toEqual(teamTraitCounts(board, ['shire-folk']));
     const monsters = [{ ...placed('sam', 3, 3), unitId: 'goblin' as const }, { ...placed('sam', 2, 3), unitId: 'cave-troll' as const }];
@@ -113,13 +106,10 @@ describe('team trait counts', () => {
   });
 
   it("give exactly the levels a fight's teams start with", () => {
-    // Théoden and Gimli wear the Nine, so with the Ringwraith three count as Nazgûl: its second level.
     const nine = [placed('ringwraith', 3, 2), placed('theoden', 4, 3, 1, ['ring-of-the-nine']), placed('gimli', 2, 3, 1, ['ring-of-the-nine'])];
     const cases: [GiftId[], Record<string, number>][] = [
       [[], { nazgul: 1 }],
-      // Théoden's Captain and Gimli's Guardian reach their first level with a crest each.
       [['captains-horn', 'guard-of-the-citadel'], { nazgul: 1, captain: 0, guardian: 0 }],
-      // A crest for a trait the team doesn't have adds nothing.
       [['shire-folk'], { nazgul: 1 }],
     ];
     for (const [gifts, levels] of cases) {

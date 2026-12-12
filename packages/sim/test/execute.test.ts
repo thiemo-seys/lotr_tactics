@@ -1,14 +1,3 @@
-// Slice A2's execute: Grishnákh's Sneak (docs/design.md sections 5 and 7, Control effects;
-// docs/sim-spec.md sections 2, 9.1, 10.3, 10.5, 12.4 and 14), and the "Control effects,
-// displacement and execute" tests of section 15 for it.
-//
-// Grishnákh on (3, 3) casts Sneak on tick 1 at the enemy with the lowest Health, next to him on
-// (3, 4), so he stays put and the stab lands at the release, 1 + 11 = 12 (sim-spec 10.6). 1.2 D at
-// cost 1 is 240 physical. A unit the stab leaves alive with Health × 100 < max Health × 15 dies at
-// once: no `damage` event for it, a `death` with `executedBy` Grishnákh (sim-spec 10.3, `execute`).
-//
-// Boards are given in board coordinates: `b` places a team B unit by its board hex (sim-spec 5).
-
 import { describe, expect, it } from 'vitest';
 import { Fight, type PlacedUnit, type UnitState } from '../src/combat/combat.js';
 import type { CombatEvent } from '../src/combat/events.js';
@@ -17,27 +6,20 @@ import type { UnitId } from '../src/data/units.js';
 import type { Team } from '../src/types.js';
 import { castsOf, deathsOf, input, ofType, placed, shrugEventsOf, stepTo } from './helpers.js';
 
-/** A team B unit placed on board hex (col, row): its own (6 − col, 7 − row) (sim-spec 5). */
 const b = (unitId: UnitId, col: number, row: number, items: readonly ItemId[] = []): PlacedUnit => placed(unitId, 6 - col, 7 - row, 1, items);
 
 function unitOf(fight: Fight, unitId: UnitState['unitId'], team: Team): UnitState {
   return fight.state.units.find((u) => u.unitId === unitId && u.team === team)!;
 }
 
-/** Stuns a unit, from itself, so that it acts again on `tick` (its stun's expiry tick, sim-spec 12.1). */
 function stunUntil(fight: Fight, unit: UnitState, tick: number): void {
   fight.applyStatus(unit.id, unit.id, { kind: 'stun', seconds: (tick - fight.tick) / 30 });
 }
 
-/** [tick, target, amount, absorbed] of the ability damage a unit dealt. */
 function abilityHits(events: readonly CombatEvent[], source: UnitState): [number, number, number, number][] {
   return ofType(events, 'damage').flatMap((e) => (e.source === source.id && e.kind === 'ability' ? [[e.tick, e.target, e.amount, e.absorbed]] : []));
 }
 
-/**
- * Grishnákh, with `items`, against `victim` on (3, 4) on `health` Health, and Éomer far off on (3, 7)
- * (780 Health, so never the lowest), everyone but Grishnákh stunned. `prepare` runs on tick 0.
- */
 function sneak(victim: PlacedUnit, health: number, options: { A?: readonly PlacedUnit[]; B?: readonly PlacedUnit[]; until?: number; prepare?: (fight: Fight, victim: UnitState) => void } = {}) {
   const fight = new Fight(input([placed('grishnakh', 3, 3, 1, options.A?.[0]?.items ?? []), ...(options.A?.slice(1) ?? [])], [victim, ...(options.B ?? [b('eomer', 3, 7)])]));
   const grishnakh = unitOf(fight, 'grishnakh', 'A');
@@ -52,8 +34,6 @@ function sneak(victim: PlacedUnit, health: number, options: { A?: readonly Place
 
 describe('execute (sim-spec 10.3)', () => {
   it('kills a unit the stab leaves below 15% of its max Health, with no `damage` event for the kill and a `death` naming Grishnákh', () => {
-    // Haldir (450 Health, Armor 15): 240 × 100 / 115 = 208.70 → 209. From 276 that leaves 67, and
-    // 67 × 100 = 6,700 < 450 × 15 = 6,750.
     const { fight, grishnakh, target, events } = sneak(b('haldir', 3, 4), 276);
     expect(castsOf(events)).toMatchObject([{ tick: 1, unit: grishnakh.id, ability: 'Sneak', releaseTick: 12, readyTick: 15 }]);
     expect(events.filter((e) => e.tick === 12 && (e.type === 'damage' || e.type === 'death'))).toEqual([
@@ -65,8 +45,6 @@ describe('execute (sim-spec 10.3)', () => {
   });
 
   it('leaves a unit at exactly 15% alive, and executes one a Health point below', () => {
-    // Aragorn: 600 × 1.6 = 960 Health and Armor 30 + 20 = 50: 240 × 100 / 150 = 160. From 304 that
-    // leaves 144, and 144 × 100 = 14,400 = 960 × 15: not below. From 303, 143: below.
     const at15 = sneak(b('aragorn', 3, 4), 304);
     expect(abilityHits(at15.events, at15.grishnakh)).toEqual([[12, at15.target.id, 160, 0]]);
     expect(deathsOf(at15.events)).toEqual([]);
@@ -76,7 +54,6 @@ describe('execute (sim-spec 10.3)', () => {
   });
 
   it('kills past a shield, which takes the stab', () => {
-    // A 1,000 shield absorbs all 209; Haldir keeps his 50 Health, 50 × 100 < 6,750.
     const { grishnakh, target, events } = sneak(b('haldir', 3, 4), 50, {
       prepare: (fight, haldir) => fight.addShield(haldir.id, haldir.id, 1000, 10),
     });
@@ -86,7 +63,6 @@ describe('execute (sim-spec 10.3)', () => {
   });
 
   it('does nothing to a unit the step missed', () => {
-    // Haldir, on 10 Health, becomes untargetable on 5, in the wind-up: the stab misses him (sim-spec 10.6).
     const { target, events } = sneak(b('haldir', 3, 4), 10, {
       until: 20,
       prepare: (fight, haldir) => {
@@ -100,9 +76,6 @@ describe('execute (sim-spec 10.3)', () => {
   });
 
   it('makes the kill Grishnákh’s: the tide of battle, Andúril and a new prey follow the death as for any kill', () => {
-    // Team A: Khamûl and the Witch-king (Nazgûl, hunting Haldir, who holds the most items), Háma and
-    // Gamling (Rohan). The on-death hooks in order (sim-spec 9.1): the tide of battle for Háma, then
-    // Gamling (action-slot order), then Andúril's +15% Attack Damage for Grishnákh, then the new prey, Éomer.
     const { fight, grishnakh, target, events } = sneak(b('haldir', 3, 4, ['blade']), 276, {
       A: [placed('grishnakh', 3, 3, 1, ['anduril']), placed('khamul', 0, 0), placed('witch-king', 1, 0), placed('hama', 5, 0), placed('gamling', 6, 0)],
     });
@@ -120,10 +93,7 @@ describe('execute (sim-spec 10.3)', () => {
   });
 
   it.each([
-    // Treebeard (Large): 650 × 1.6 = 1,040 Health, Armor 60: 240 × 100 / 160 = 150; 305 − 150 = 155,
-    // 15,500 < 15,600.
     ['a Large unit, Treebeard', b('treebeard', 3, 4), 305],
-    // The Cave Troll (Large monster): 2,400 Health, Armor 40: 171.43 → 171; 530 − 171 = 359, 35,900 < 36,000.
     ['a monster, the Cave Troll', { unitId: 'cave-troll', star: 1, col: 3, row: 3, items: [] } satisfies PlacedUnit, 530],
   ] as const)('executes %s like any other', (_, victim, health) => {
     const { grishnakh, target, events } = sneak(victim, health);
@@ -132,9 +102,6 @@ describe('execute (sim-spec 10.3)', () => {
   });
 
   it('executes a summon like any other', () => {
-    // Team B's Gorbag and Shagrat make the Mordor trait active: one grunt (stage 2: 400 Health, Armor 20),
-    // here on 259 Health, the lowest. Grishnákh dashes to it: 240 × 100 / 120 = 200, leaving 59, and
-    // 5,900 < 6,000.
     const fight = new Fight(input([placed('grishnakh', 3, 3)], [b('gorbag', 2, 7), b('shagrat', 4, 7)]));
     const grishnakh = unitOf(fight, 'grishnakh', 'A');
     const grunt = unitOf(fight, 'orc-grunt', 'B');
@@ -148,8 +115,6 @@ describe('execute (sim-spec 10.3)', () => {
   });
 
   it('isn’t shrugged off: a Hobbit with a shrug left is executed, spending none', () => {
-    // Merry and Pippin make the Hobbit trait active: 1 shrug each, and +100 Health. Merry: 575 + 100
-    // = 675 Health, Armor 25: 240 × 100 / 125 = 192; 293 − 192 = 101, 10,100 < 675 × 15 = 10,125.
     const { grishnakh, target, events } = sneak(b('merry', 3, 4), 293, { B: [b('pippin', 3, 7)] });
     expect(deathsOf(events)).toEqual([{ type: 'death', tick: 12, unit: target.id, executedBy: grishnakh.id }]);
     expect(shrugEventsOf(events)).toEqual([]);

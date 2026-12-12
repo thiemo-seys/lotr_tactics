@@ -1,10 +1,7 @@
-// Batch 2: the swords and the arrow made with a Blade.
 import { INK, blur, gold, silver, steel, wood, gem, sparkle, rays } from '../kit.mjs';
 import { anduril as andurilTest } from './examples.mjs';
 
-// ---- helpers (vertical, centred on x = 32, tip at the top) ----
 const lg = (id, stops, x2 = 1, y2 = 0) => `<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}">${stops.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}"${a === undefined ? '' : ` stop-opacity="${a}"`}/>`).join('')}</linearGradient>`;
-/** Lit and shadow halves of a blade, light colours first. */
 const bladeGrad = (p, name, l0, l1, r0, r1) => lg(`${p}${name}L`, [[0, l0], [1, l1]]) + lg(`${p}${name}R`, [[0, r0], [1, r1]]);
 function straight(T, B, w) {
   const s = T + w * 1.9;
@@ -18,7 +15,6 @@ function leaf(T, B, w) {
     edge: `M${32 - w * .35} ${T + (B - T) * .22}Q${32 - w * 1.1} ${m} ${32 - w * .55} ${B - .6}`, tipEdge: '',
   };
 }
-/** Draws a blade from its paths: glow (optional), halves, outline, edge light. */
 const bladeSvg = (p, b, name, { glow, glowBlur = 2.2, fuller, fullerCol = '#3c4a60', extra = '' } = {}) =>
   (glow ? `<path d="${b.all}" fill="${glow}" opacity=".9" filter="url(#${p}blur${glowBlur})" transform="translate(32 0) scale(1.35 1) translate(-32 0)"/>` : '') +
   `<path d="${b.R}" fill="url(#${p}${name}R)"/><path d="${b.L}" fill="url(#${p}${name}L)"/>` +
@@ -26,7 +22,6 @@ const bladeSvg = (p, b, name, { glow, glowBlur = 2.2, fuller, fullerCol = '#3c4a
   extra +
   `<path d="${b.all}" fill="none" stroke="${INK}" stroke-width=".9" stroke-linejoin="round"/>` +
   `<path d="${b.edge}" stroke="#fff" stroke-width=".5" fill="none" opacity=".85"/>` + (b.tipEdge ? `<path d="${b.tipEdge}" stroke="#fff" stroke-width=".55" opacity=".9"/>` : '');
-/** A wrapped grip from y0 to y1. */
 const grip = (y0, y1, w, fill, line = '#c48d5a') => {
   let d = '';
   for (let y = y0 + 1.8; y < y1; y += 2.3) d += `M${32 - w + .2} ${y}l${w * 2 - .4} -1.3`;
@@ -34,15 +29,12 @@ const grip = (y0, y1, w, fill, line = '#c48d5a') => {
 };
 const O = `stroke="${INK}" stroke-width=".9" stroke-linejoin="round"`;
 const glint = (x, y, r, o) => sparkle(x, y, r, o);
-/** A small horse head facing right, about 11 wide and 12 tall, its neck at the bottom left. */
 const horseHead = 'M0 12C.2 8.6.6 5.4 2.2 3.2 3.4 1.6 4.8.8 6 .6L6.6-1.6 7.8.4C9.6 1 10.8 2.4 11.4 4.4L12.2 7.2C12.4 8.2 11.6 8.9 10.6 8.6L8 7.6C7.2 8.8 6.6 10.4 6.6 12z';
 
-// ======================= Andúril =======================
 function andurilShards(p) {
   const defs = `<defs>${gold(p)}${wood(p)}${blur(p, 1.5)}${blur(p, 4)}${bladeGrad(p, 'bl', '#ffffff', '#cfdced', '#9fb0c6', '#4a5a73')}${gem(p, 'r', '#c81e1e')}
     <radialGradient id="${p}forge" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe7a8"/><stop offset=".5" stop-color="#ff8a2a" stop-opacity=".6"/><stop offset="1" stop-color="#ff5a00" stop-opacity="0"/></radialGradient></defs>`;
   const b = straight(5, 40, 4.6);
-  // Three shards with glowing seams between them, the middle one a little out of line.
   const seams = [[16.5, 17.8], [27.5, 28.9]];
   const cut = (y0, y1) => `<clipPath id="${p}c${y0}"><rect x="20" y="${y0}" width="24" height="${y1 - y0}"/></clipPath>`;
   const clips = `<defs>${cut(0, 16.5)}${cut(17.8, 27.5)}${cut(28.9, 41)}</defs>`;
@@ -73,8 +65,6 @@ function andurilSun(p) {
      <path d="M32 53.8c2.4 0 3.6 1.4 3.6 3s-1.6 3-3.6 3-3.6-1.4-3.6-3 1.2-3 3.6-3z" fill="url(#${p}gold)" ${O}/><path d="M32 54.9l.9 1.9-.9 1.9-.9-1.9z" fill="#fff"/>` + glint(32, 7, 3.6);
 }
 
-// ======================= Black Arrow =======================
-/** The Black Arrow drawn upright, its head at the top; length from y 4 to 60. */
 function blackArrow(p, { head = 4, nock = 60 } = {}) {
   const h = head;
   return `<path d="M32 ${h + 13}V${nock - 2}" stroke="#0a0706" stroke-width="3.6" stroke-linecap="round"/>
@@ -120,7 +110,6 @@ function arrowScale(p) {
 function arrowBow(p) {
   const defs = `<defs>${arrowDefs(p)}${wood(p)}
     ${lg(`${p}yew`, [[0, '#e0a868'], [.4, '#9a5a2a'], [1, '#3e1e0a']], 0, 1)}</defs>`;
-  // Upright: the bow bulges up, the string drawn back to the nock at the bottom.
   const bow = 'M7 30C12 16 22 10 32 10s20 6 25 20l-2.4.8C50 19.6 42 14.2 32 14.2S14 19.6 9.4 30.8z';
   return defs + `<g transform="rotate(45 32 32) translate(32 33) scale(.86) translate(-32 -32)">
     <path d="M8.2 30.4L32 52.6 55.8 30.4" fill="none" stroke="#e9e1cf" stroke-width=".8"/>
@@ -133,8 +122,6 @@ function arrowBow(p) {
     ${blackArrow(p, { head: 1.5, nock: 54 })}</g>` + glint(50, 12, 2.8);
 }
 
-// ======================= Orcrist =======================
-/** Orcrist upright: a long, slightly curved Elven blade, blue-white on its edge. */
 function orcristSword(p) {
   return `<path d="M33.6 3.5C36.6 12 37 26 35.4 40.5H29.4C29.6 27 30.4 14 33.6 3.5z" fill="#8fd8ff" opacity=".75" filter="url(#${p}blur2.2)" transform="translate(32 0) scale(1.5 1) translate(-32 0)"/>
     <path d="M33.6 4C36.4 12.4 36.8 26.4 35.2 40.4H32.2C33 26.6 33.4 14 33.6 4z" fill="url(#${p}obR)"/>
@@ -177,11 +164,9 @@ function orcristSwift(p) {
     <g transform="rotate(45 32 32) translate(0 1)">${orcristSword(p)}</g>` + glint(49.5, 13, 3.4);
 }
 
-// ======================= Sting =======================
 const stingDefs = (p) => `${silver(p)}${wood(p)}${blur(p, 2.2)}${blur(p, 4)}${gem(p, 'b', '#38bdf8')}
   ${bladeGrad(p, 'sb', '#ffffff', '#d8f2ff', '#8fd0f5', '#2f78b8')}
   <radialGradient id="${p}aura" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#bff0ff"/><stop offset=".45" stop-color="#38bdf8" stop-opacity=".55"/><stop offset="1" stop-color="#0369a1" stop-opacity="0"/></radialGradient>`;
-/** Sting upright: a broad leaf-shaped blade, short hilt; from y 6 to about 58. */
 function stingSword(p, T = 6, B = 38) {
   const b = leaf(T, B, 6);
   return bladeSvg(p, b, 'sb', { glow: '#5cd0ff', fuller: [T + 6, B - 1], fullerCol: '#1e5f99',
@@ -198,7 +183,6 @@ function stingGlow(p) {
 }
 
 function stingWeb(p) {
-  // A web in the top corners, Sting point-down in the earth.
   const web = (flip) => {
     let d = '';
     const spokes = [0, 18, 36, 54, 72, 90].map((a) => [Math.cos(a * Math.PI / 180), Math.sin(a * Math.PI / 180)]);
@@ -237,10 +221,8 @@ function stingSheath(p) {
     </g>` + glint(17, 21, 2.2, .9) + glint(30, 14, 1.6, .8);
 }
 
-// ======================= Herugrim =======================
 const heruDefs = (p) => `${gold(p)}${wood(p)}${blur(p, 2.2)}${blur(p, 4)}${steel(p)}${gem(p, 'g', '#16a34a')}
   ${lg(`${p}hg`, [[0, '#3f7a3a'], [.5, '#1f4a1e'], [1, '#0b200a']])}`;
-/** Herugrim upright: broad blade, straight gold guard with knot ends, green grip, a horse-head pommel. */
 function heruSword(p) {
   const b = straight(4.5, 39.5, 4.4);
   const knot = 'M30 13c1.2-1.6 2.8-1.6 4 0-1.2 1.6-2.8 1.6-4 0zM30 13c1.2 1.6 2.8 1.6 4 0';
@@ -287,11 +269,9 @@ function heruGable(p) {
     `<g transform="translate(32 33) scale(.94) translate(-32 -33)">${heruSword(p)}</g>` + glint(32, 6.6, 3.2);
 }
 
-// ======================= Glamdring =======================
 const glamDefs = (p) => `${gold(p)}${silver(p)}${wood(p)}${blur(p, 1.2)}${blur(p, 2.2)}${blur(p, 4)}${gem(p, 'b', '#60a5fa')}
   ${bladeGrad(p, 'gb', '#ffffff', '#eef5ff', '#bccbe0', '#6a7c98')}
   ${lg(`${p}gg`, [[0, '#f0ead8'], [.5, '#bfb69a'], [1, '#6a6048']])}`;
-/** Glamdring upright: a broad straight blade, a silver guard curving down to the blade, a pale grip. */
 function glamSword(p, glow = '#dff0ff') {
   const b = straight(5, 40, 4.1);
   return bladeSvg(p, b, 'gb', { glow, fuller: [12.5, 38], fullerCol: '#4b6a96',
@@ -325,7 +305,6 @@ function glamStaff(p) {
 }
 
 function glamLife(p) {
-  // A helix of healing light round the blade, in front and behind.
   let back = '', front = '';
   for (let i = 0; i < 4; i++) {
     const y = 10 + i * 8.4;

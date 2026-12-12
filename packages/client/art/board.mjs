@@ -1,40 +1,4 @@
 /* global console, process, URL, window */
-// Renders .glb models on the game's board with three.js in headless Chromium, with the camera,
-// lights and board of packages/client/src/scene.ts and look.ts (without the arena, the blur or the
-// grade), so a model can be judged at the size it is played at. Each model's `team` material is
-// recoloured to its unit's livery from packages/client/src/livery.json, the same on both sides, the
-// way the client does it: the unit is the file's name without `.glb` and a star level's `-2` or `-3`,
-// and a file named after no unit (a study's, say) gets the default livery. The models stand next to
-// today's pawn, in its stone colour, for scale. With --stars, the labels' health bars tell the sides
-// apart, as in the game.
-//
-//   node packages/client/art/board.mjs <out dir> <model.glb> [--toon] [--scale=2]
-//   node packages/client/art/board.mjs <out dir> --lineup <a.glb> <b.glb> ... [--scale=2]
-//   node packages/client/art/board.mjs <out dir> --stars <study.json> [--unit=N] [--scale=2]
-//
-// Writes board.png (the game's default camera, 1600x900), board-zoom.png (the same angle, closer)
-// and labels.json (where each model is in both pictures). --lineup puts each model, up to 7, in its
-// own column, seen from behind on the near side and from the front on the far side; otherwise one model stands in a small fight.
-// --toon draws three-step toon shading, and any material named `outline` unlit, as a client could.
-// --scale=2 renders at twice the pixel density.
-//
-// --stars lays out a star-level study (star-study/README.md): three units in rows, at 1, 2 and 3
-// stars from left to right, the near side in rows 1 to 3 seen from behind and the far side in rows 4
-// to 6 seen from the front, each with the game's label (name, stars and a health bar). The JSON file says how each star
-// shows; model paths in it are relative to the file. --unit=N shows only the Nth unit, close up, in
-// rows 2 and 5. Also writes board-far.png, from behind the red side, and the scale, reach and
-// height of each model in labels.json:
-//
-//   { "units": [{ "name": "Frodo", "models": ["frodo.glb", "frodo.glb", "frodo-3.glb"], "rider": false }],
-//     "grow": [100, 110, 120],     // scale per star, in percent
-//     "riderGrow": [100, 103, 103],// the same for Riders and Large units
-//     "fit": true,                 // never grow a model past the hex's 0.94 radius
-//     "base": "rim" | "pips" | "rim+pips" | "team" | null, // a low stand: silver and gold rim, pips, both, or the team colour
-//     "trim": true,                // colour the `trim` material iron, silver, gold
-//     "aura": [false, false, true] // a faint glow per star
-//   }
-//
-// Playwright isn't one of the repo's dependencies: this uses the copy installed on the machine.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -65,7 +29,6 @@ if (!outDir || models.length === 0) {
 }
 fs.mkdirSync(outDir, { recursive: true });
 const scale = Number(args.find((a) => a.startsWith('--scale='))?.slice('--scale='.length) ?? 1);
-// Each model's livery, from its file name (livery.ts, liveryOf).
 const LIVERY = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, '../src/livery.json'), 'utf8'));
 function livery(file) {
   const unit = path.basename(file, '.glb').replace(/-[23]$/, '');
@@ -443,7 +406,6 @@ await page.evaluate(() => window.zoom());
 await page.screenshot({ path: path.join(outDir, 'board-zoom.png') });
 labels.zoom = await page.evaluate(() => window.labels());
 if (study) {
-  // From behind the red side, to see the blue models' fronts.
   await page.evaluate(() => window.zoomFar());
   await page.screenshot({ path: path.join(outDir, 'board-far.png') });
   labels.measured = await page.evaluate(() => window.measured());

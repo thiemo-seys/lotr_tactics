@@ -29,7 +29,6 @@ const damage = (source: number, target: number, amount: number, damageType: 'phy
   poison: false,
 });
 
-// Team A: Gothmog (0) with a grunt (3), and Sam (1). Team B: Gimli (2) and the Eye's Nazgûl (4).
 const events: CombatEvent[] = [
   spawn(0, 'gothmog', 'A'),
   spawn(1, 'sam', 'A'),
@@ -68,7 +67,6 @@ describe('damage meter', () => {
   });
 
   it('counts an execute for no one, dealt or taken, as it has no damage event', () => {
-    // Gimli (2) executed by Gothmog (0) after the fight above: the Health it took is no one's.
     const executed: CombatEvent[] = [...events, { type: 'death', tick: 4, unit: 2, executedBy: 0 }];
     expect(meterRows(executed, 'A', 'dealt').map((r) => [r.unitId, r.total])).toEqual(meterRows(events, 'A', 'dealt').map((r) => [r.unitId, r.total]));
     expect(meterRows(executed, 'B', 'taken').map((r) => [r.unitId, r.total, r.dead])).toEqual([
@@ -92,8 +90,6 @@ describe('damage meter', () => {
   });
 
   it('counts a save’s damage as what the unit took, with no overkill, and its Grace’s heal for the Grace’s giver', () => {
-    // Gimli (2) with Grace from Sam (1), whose blow from Gothmog (0) would have killed him: he took 8, down to 1
-    // Health, then Sam's Grace healed him 345.
     const saved: CombatEvent[] = [
       ...events,
       { ...damage(0, 2, 8), tick: 5, savedBy: 1 } as CombatEvent,
@@ -107,8 +103,6 @@ describe('damage meter', () => {
   });
 
   it('counts a poison’s damage for its poisoner in its type’s part, after its death too, and a Wounded heal as what it restored', () => {
-    // The lair preset against the full preset, seed 53: Shelob (1) poisons Aragorn (10) for 160 true damage a
-    // second, four ticks, three of them after she dies on 308; Aragorn's Andúril heals him 120, Wounded.
     const events = simulateCombat({ seed: 53, stage: 2, teams: fightBoards('lair', 'full', 53) }).events;
     expect(events).toContainEqual({ type: 'death', tick: 308, unit: 1, executedBy: null });
     const upTo = (tick: number) => events.filter((e) => e.tick <= tick);
@@ -134,7 +128,6 @@ describe('damage meter', () => {
       },
     });
     const dealt = result.events.filter((e) => e.type === 'damage' && result.events.some((s) => s.type === 'spawn' && s.unit === e.source && s.team === 'A'));
-    // The grunts do some of it.
     expect(dealt.some((e) => e.type === 'damage' && e.source !== 0)).toBe(true);
     const rows = meterRows(result.events, 'A', 'dealt');
     expect(rows.map((r) => r.unitId)).toEqual(['gothmog']);
@@ -168,7 +161,6 @@ describe("the meter's Gift part", () => {
       },
       { unit: 1, unitId: 'sam', star: 1, dead: false, total: 200, parts: [{ part: 'gift', amount: 200, gift: 'light-of-valinor' }] },
     ]);
-    // Only the Healing tab has them.
     expect(meterRows(withGifts, 'A', 'dealt').every((row) => row.parts.length === 0)).toBe(true);
   });
 

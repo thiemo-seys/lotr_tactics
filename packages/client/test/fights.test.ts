@@ -3,7 +3,6 @@ import type { CombatInput, Outcome, Survivor } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
 import { victorOf } from '../src/fights.js';
 
-/** A finished fight with only what victorOf reads. */
 function fight(kind: FightRecord['kind'], outcome: Outcome, survivors: { A?: Survivor[]; B?: Survivor[] }, away: number | null = 3): FightRecord {
   return {
     kind,
@@ -18,7 +17,6 @@ describe('victorOf', () => {
   it('is null unless the other side won', () => {
     expect(victorOf(fight('pvp', 'A', { A: [{ unitId: 'sam', star: 1 }] }), 0)).toBeNull();
     expect(victorOf(fight('pvp', 'draw', {}), 0)).toBeNull();
-    // The away seat plays team B, so A winning beats it.
     expect(victorOf(fight('pvp', 'B', { B: [{ unitId: 'sam', star: 1 }] }), 3)).toBeNull();
   });
 
