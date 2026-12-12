@@ -278,10 +278,14 @@ export class Fight implements Combat, CastContext {
     }
   }
 
-  // Each is applied before the next is asked for, so a module that yields one at a time sees what
-  // the one before did. Damage lands only on a living unit while the fight is on.
+  // Each is applied before the next is asked for, so a module that yields one at a time sees what the one
+  // before did. Once the fight is over nothing more is asked for or applied (section 13).
   private applyAll(happenings: Iterable<Happening>): void {
-    for (const happening of happenings) this.apply(happening);
+    if (this.outcome !== null) return;
+    for (const happening of happenings) {
+      this.apply(happening);
+      if (this.outcome !== null) return;
+    }
   }
 
   private apply(happening: Happening): void {
@@ -295,15 +299,14 @@ export class Fight implements Combat, CastContext {
       case 'heal':
         return this.heal(happening.source, happening.target, happening.amount, happening.gift);
       case 'damage':
-        if (this.outcome === null && happening.target.alive) {
-          this.dealDamage(happening.source, happening.target, happening.raw, { type: happening.type, kind: happening.from });
-        }
+        if (happening.target.alive) this.dealDamage(happening.source, happening.target, happening.raw, { type: happening.type, kind: happening.from });
         return;
       case 'summon':
         this.summon(happening.team, happening.owner, happening.near, happening.unitId, happening.base);
         return;
       case 'gift':
-        return this.giftEvent(happening.team, happening.gift, happening.units);
+        this.events.push({ type: 'gift', tick: this.tick, team: happening.team, gift: happening.gift, units: happening.units.map((u) => u.id) });
+        return;
     }
   }
 
@@ -889,10 +892,6 @@ export class Fight implements Combat, CastContext {
 
   targetableEnemies(unit: Unit): Unit[] {
     return this.living(enemyOf(unit.team)).filter((u) => this.targetableTo(unit, u));
-  }
-
-  private giftEvent(team: Team, gift: GiftId, units: readonly Unit[]): void {
-    this.events.push({ type: 'gift', tick: this.tick, team, gift, units: units.map((u) => u.id) });
   }
 
   private addUnit(unit: Unit, owner: Unit | null = null): void {

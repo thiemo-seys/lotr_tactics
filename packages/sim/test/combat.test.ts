@@ -203,6 +203,22 @@ describe('end of combat', () => {
     expect(result.finalTick).toBeLessThan(LAST_TICK);
   });
 
+  it('processes nothing after the end: a Dragon-helm that kills the last enemy stops its holder’s healing that second (section 13)', () => {
+    const fight = new Fight({
+      ...input([placed('gimli', 3, 3, 1, ['dragon-helm', 'elven-cloak'])], [placed('sam', 3, 3)]),
+      gifts: { A: ['hands-of-the-king'], B: [] },
+    });
+    const [gimli, sam] = fight.state.units as [UnitState, UnitState];
+    const wounds = 100;
+    for (const unit of [gimli, sam]) fight.applyStatus(unit.id, unit.id, { kind: 'stun', seconds: 2 });
+    Object.assign(gimli, { health: gimli.stats.maxHealth - wounds });
+    Object.assign(sam, { health: 1 });
+    const events = stepTo(fight, 30);
+    expect(events.slice(events.findIndex((e) => e.type === 'damage')).map((e) => e.type)).toEqual(['damage', 'death', 'end']);
+    expect(fight.isOver()).toBe(true);
+    expect(gimli.health).toBe(gimli.stats.maxHealth - wounds);
+  });
+
   it('is a draw when both teams are still alive after tick 1349', () => {
     const combat = new Fight(input([placed('sam', 3, 0)], [placed('gimli', 3, 0)]));
     combat.applyStatus(0, 0, { kind: 'untargetable', seconds: 60 });
