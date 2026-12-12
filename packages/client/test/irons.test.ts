@@ -71,6 +71,16 @@ describe('an iron skin', () => {
     expect(irons.skins.map((s) => [s.unit, s.until, s.end])).toEqual([[0, 150, 150 + tail], [1, 120, 120 + tail]]);
   });
 
+  it('shows a skin that comes as the last one peels away, rather than the one peeling', () => {
+    const irons = new Irons(fake(['ugluk']).playback);
+    irons.event(immune(100, 0, 190));
+    irons.event(immune(195, 0, 290));
+    expect(irons.skins).toHaveLength(2);
+    expect(irons.at(0, 196)?.start).toBe(195);
+    expect(irons.at(0, 150)?.start).toBe(100);
+    expect(irons.ironInto(fresh(), irons.at(0, 250)!, 250).strength).toBe(1);
+  });
+
   it('with reduced motion, neither closes, peels nor runs a band of light up it', () => {
     const irons = new Irons(fake(['ugluk']).playback);
     irons.event(immune(100, 0, 190));
