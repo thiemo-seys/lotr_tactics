@@ -7,5 +7,5 @@
   "packages/client/src/style.css": 6774,
   "packages/client/src/tips.ts": 511,
   "packages/sim/src/combat/combat.ts": 940,
-  "packages/sim/src/game/player.ts": 563
+  "packages/sim/src/game/player.ts": 559
 }

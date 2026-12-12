@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { POOL_COPIES, SHOP } from '../src/data/economy.js';
 import { UNITS, type Cost } from '../src/data/units.js';
-import { Pool, UNIT_IDS, copiesIn } from '../src/game/pool.js';
+import { Pool, UNIT_IDS, copiesIn, leftOutOfShop } from '../src/game/pool.js';
 import { createRng } from '../src/rng.js';
 
 const COSTS: Cost[] = [1, 2, 3, 4, 5];
@@ -96,5 +96,67 @@ describe('shop rolls', () => {
     };
     expect(roll(11)).toEqual(roll(11));
     expect(roll(11)).not.toEqual(roll(12));
+  });
+});
+
+describe('copies the player can be offered (docs/game-spec.md section 6.2)', () => {
+  const owned = (unitId: 'sam' | 'gimli', star: 1 | 2 | 3, id: number) => ({ id, unitId, star, items: [] });
+
+  it('leaves out the units owned at 3★ on the bench or the board, and no others', () => {
+    const bench = [owned('sam', 3, 1), owned('gimli', 2, 2), null];
+    const board = [null, owned('gimli', 1, 3)];
+    expect([...leftOutOfShop({ bench, board })]).toEqual(['sam']);
+    expect([...leftOutOfShop({ bench: [owned('gimli', 2, 4)], board: [owned('sam', 3, 5)] })]).toEqual(['sam']);
+  });
+
+  it('counts a cost without the units left out', () => {
+    const pool = new Pool();
+    expect(pool.countOfCost(1, new Set(['sam']))).toBe(9 * 22 - 22);
+    expect(pool.countOfCost(1)).toBe(9 * 22);
+  });
+
+  it('never offers a unit left out, and leaves its copies in the pool', () => {
+    const pool = new Pool();
+    const rng = createRng(21);
+    for (let i = 0; i < 500; i++) {
+      const id = pool.rollShopSlot(1, rng, new Set(['sam']))!;
+      expect(id).not.toBe('sam');
+      pool.put(id);
+    }
+    expect(pool.count('sam')).toBe(22);
+  });
+
+  it('rolls exactly as before with nothing left out', () => {
+    const roll = (leftOut?: ReadonlySet<'sam'>) => {
+      const pool = new Pool();
+      const rng = createRng(31);
+      return Array.from({ length: 50 }, () => pool.rollShopSlot(5, rng, leftOut));
+    };
+    expect(roll(new Set())).toEqual(roll());
+  });
+
+  it("gives a cost no weight, and draws two numbers for a filled slot, when its only copies are left out", () => {
+    const pool = new Pool();
+    for (const id of UNIT_IDS) if (UNITS[id].cost === 1 && id !== 'sam') pool.take(id, pool.count(id));
+    const rng = createRng(8);
+    const reference = createRng(8);
+    expect(pool.rollShopSlot(1, rng, new Set(['sam']))).toBeNull();
+    expect(rng()).toBe(reference());
+    expect(UNITS[pool.rollShopSlot(3, rng, new Set(['sam']))!].cost).toBe(2);
+    reference();
+    reference();
+    expect(rng()).toBe(reference());
+  });
+
+  it('falls back to the next lower cost with copies to offer, and takes nothing, with no draw, when none has any', () => {
+    const pool = new Pool();
+    emptyCost(pool, 2);
+    for (const id of UNIT_IDS) if (UNITS[id].cost === 1 && id !== 'sam') pool.take(id, pool.count(id));
+    const rng = createRng(6);
+    const reference = createRng(6);
+    expect(pool.takeOfCostOrLower(2, rng, new Set(['sam']))).toBeNull();
+    expect(rng()).toBe(reference());
+    expect(pool.count('sam')).toBe(22);
+    expect(pool.takeOfCostOrLower(2, rng, new Set())).toBe('sam');
   });
 });

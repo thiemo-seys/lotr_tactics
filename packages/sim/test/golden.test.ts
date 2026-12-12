@@ -152,8 +152,8 @@ describe('golden hashes', () => {
     });
     expect(games).toMatchInlineSnapshot(`
       [
-        "d3d3df6c",
-        "f068bfc0",
+        "87cd9558",
+        "76a1d01",
         "fe3669e8",
       ]
     `);

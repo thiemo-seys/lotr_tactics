@@ -86,6 +86,7 @@ What changes in the game for the people who play it: new content, changed rules 
 ### Shop, economy and rounds
 
 - **Changed** The pool holds 702 copies, with 9 units at every cost, so a given unit shows up in the shop a little less often.
+- **Changed** A 3★ leaves your shop: while you own a unit at 3★, on the board or the bench, your shop no longer offers it and nor do your Gifts' units, so the other units of its cost come up more often for you. Its copies stay in the pool for everyone else, a Council still offers it, and selling it brings it back from your next roll.
 
 ### Bots
 
