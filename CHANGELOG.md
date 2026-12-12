@@ -30,8 +30,15 @@ What changes in the game for the people who play it: new content, changed rules 
 
 - The version is the `version` in the root `package.json`, which the play page's menu shows.
 - While the game is at 0.x, a release that adds or changes content or rules raises the minor version (0.2.0 to 0.3.0); one with only fixes raises the patch (0.2.0 to 0.2.1).
-- The unreleased version's heading says `(unreleased)`. To release it, replace that with the release date, as `(2027-01-15)`, set the root `package.json` to its number in the same commit, and open the next version above it.
-- Releasing a version, write its post in the menu's news, or update the one it has, in the same commit: `NEWS` in `packages/client/src/news.ts`, newest first, a title and a few lines for the people who play on what the version brings, with at most 3 of the units it adds. `test/news.test.ts` fails when a released version has no post, and when a post's units aren't among its version's **New** units. The unreleased version can have a post too, shown on the menu as in development.
+- The unreleased version's heading says `(unreleased)`.
+- Each released version has a post in the menu's news: `NEWS` in `packages/client/src/news.ts`, newest first, a title and a few lines for the people who play on what the version brings, with at most 3 of the units it adds. The unreleased version can have a post too, shown on the menu as in development; once it has one, the post stays true to its changelog lines as they change, though it need not list each one. `test/news.test.ts` fails when a released version has no post, and when a post's units aren't among its version's **New** units; it can't tell whether a post covers what its version brings.
+- To release a version, do all of this in one commit:
+  1. Read its lines here from the top, and bring them up to date with the game as it is: each line says what the version brings, not the fixes along the way to it.
+  2. Write its news post, or bring the one it has up to date with those lines: what it says is still true, and its points cover the version's main additions.
+  3. Replace `(unreleased)` with the release date, as `(2027-01-15)`, and set the root `package.json`'s `version` to its number.
+  4. If `PROTOCOL-CHANGELOG.md` has an unreleased protocol version, its heading names this release, as `(game 0.2.0)`.
+  5. Open the next version above it, as `## 0.3.0 (unreleased)`.
+  6. Run `pnpm check`.
 
 ---
 

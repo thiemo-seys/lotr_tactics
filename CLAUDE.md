@@ -10,7 +10,7 @@ Browser-based, 8-player auto battler in the style of Teamfight Tactics, with Lor
 - `docs/content-checklist.md`: when a new unit, trait, item, Gift, monster or summon is done, and the complexity budget it has to fit.
 - `docs/glossary.md`: the terms the docs use, each with one meaning.
 - `docs/ip-swap.md`: everywhere the game carries The Lord of the Rings, and how to replace it.
-- `CHANGELOG.md` and `PROTOCOL-CHANGELOG.md`: what changes for players, and what the client and the server must agree on, each with how to keep it.
+- `CHANGELOG.md` and `PROTOCOL-CHANGELOG.md`: what changes for players, and what the client and the server must agree on, each with how to keep it; `CHANGELOG.md` also has the steps to release a version, its news post among them.
 
 ## Commands
 
