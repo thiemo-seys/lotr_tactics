@@ -15,7 +15,7 @@ You find out what is too strong or too weak, and by how much, and change the num
 
 - **The targets.** `packages/sim/src/data/balance.ts` holds what balance is measured against (`docs/game-spec.md` section 11, Balance targets): a band for each unit's and active trait's average place, and each combined item's, Ring of Power's and Gift's top-4 rate, around the others it is fairly compared with, a minimum sample, and the game length at full timers against about 30 minutes. Work from what is outside them, not from the raw tables.
 - **The nightly report.** `.github/workflows/balance.yml` plays 2,500 games from seed 1 every night. Its job summary lists what is outside its targets; the artifact has the full text report and `balance.json`, with every judged name's figure, standard error, band and verdict. Read the latest before a run of your own (`gh run list --workflow balance.yml`, `gh run download <id>`), and compare two nights to see what a change on `main` did: they play the same seeds.
-- **The targets are tuning data too.** Change a band or the minimum sample only with a reason from the noise of a run, and update the note in `data/balance.ts` and `game-spec.md` to match. Don't widen a band to make an outlier go away.
+- **The targets are tuning data too.** Change a band or the minimum sample only with a reason from the noise of a run, and update the working in `docs/game-spec.md` section 11, Balance targets, to match. Don't widen a band to make an outlier go away.
 
 ## Measuring
 

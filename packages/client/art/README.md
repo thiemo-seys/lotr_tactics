@@ -1025,7 +1025,42 @@ node packages/client/art/board.mjs /tmp/board/gimli packages/client/public/model
 node packages/client/art/board.mjs /tmp/board/stars --stars <study.json> --unit=0
 ```
 
-`board.mjs` renders models on the game's board with three.js in headless Chromium, with the client's camera and lights and each model in its unit's livery (`src/livery.json`), so a model can be judged at the size and in the colour it is played in. `--lineup` puts several side by side, and `--stars` lays a unit out at 1★, 2★ and 3★ with the growth and trim the client gives it (a base too, if the options ask for one, though the client no longer draws one), and a label 1.8 above the ground, times the scale, which the client sets higher for a Large model or to clear a model's clips (`docs/viewer-spec.md` section 4, Star levels); `star-study/options/chosen.json` is an example. Its header lists the options.
+`board.mjs` renders models on the game's board with three.js in headless Chromium, with the client's camera and lights and each model in its unit's livery (`src/livery.json`), so a model can be judged at the size and in the colour it is played in. `--lineup` puts several side by side, and `--stars` lays a unit out at 1★, 2★ and 3★ with the growth and trim the client gives it (a base too, if the options ask for one, though the client no longer draws one), and a label 1.8 above the ground, times the scale, which the client sets higher for a Large model or to clear a model's clips (`docs/viewer-spec.md` section 4, Star levels); `star-study/options/chosen.json` is an example. The models stand next to today's pawn, in its stone colour, for scale. It uses the camera, lights and board of `src/scene.ts` and `look.ts`, without the arena, the blur or the grade, and recolours each model's `team` material as the client does: the unit is the file's name without `.glb` and a star level's `-2` or `-3`, and a file named after no unit, such as a study's, gets the default livery.
+
+```bash
+node packages/client/art/board.mjs <out dir> <model.glb> [--toon] [--scale=2]
+node packages/client/art/board.mjs <out dir> --lineup <a.glb> <b.glb> ... [--scale=2]
+node packages/client/art/board.mjs <out dir> --stars <study.json> [--unit=N] [--scale=2]
+```
+
+- **Outputs:** `board.png` (the game's default camera, 1600×900), `board-zoom.png` (the same angle, closer) and `labels.json` (where each model is in both pictures).
+- **`--lineup`:** puts each model, up to 7, in its own column, seen from behind on the near side and from the front on the far side. Without it, one model stands in a small fight.
+- **`--toon`:** draws three-step toon shading, and any material named `outline` unlit, as a client could.
+- **`--scale=2`:** renders at twice the pixel density.
+- **`--stars`:** lays out a star-level study (`star-study/README.md`): three units in rows, at 1, 2 and 3 stars from left to right, the near side in rows 1 to 3 seen from behind and the far side in rows 4 to 6 seen from the front, each with the game's label (name, stars and a health bar), whose health bars tell the sides apart, as in the game. It also writes `board-far.png`, from behind the red side, and the scale, reach and height of each model in `labels.json`.
+- **`--unit=N`:** with `--stars`, shows only the Nth unit, close up, in rows 2 and 5.
+
+A `--stars` study file says how each star shows. Its model paths are relative to the file:
+
+```json
+{
+  "units": [{ "name": "Frodo", "models": ["frodo.glb", "frodo.glb", "frodo-3.glb"], "rider": false }],
+  "grow": [100, 110, 120],
+  "riderGrow": [100, 103, 103],
+  "fit": true,
+  "base": "rim",
+  "trim": true,
+  "aura": [false, false, true]
+}
+```
+
+- `grow`: the scale at each star, in percent; `riderGrow` the same for Riders and Large units.
+- `fit`: never grow a model past the hex's 0.94 radius.
+- `base`: a low stand, `"rim"` (a silver and gold rim), `"pips"`, `"rim+pips"`, `"team"` (the team colour) or `null`.
+- `trim`: colour the `trim` material iron, silver and gold.
+- `aura`: a faint glow at each star.
+
+Playwright isn't one of the repo's dependencies: `board.mjs` uses the copy installed on the machine.
 
 ## Portraits
 
