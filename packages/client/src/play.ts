@@ -38,6 +38,7 @@ import { preloadImages } from './ui/preload.js';
 import { soundControls } from './ui/sound-panel.js';
 import { blockDisabledClicks, fillIcons, isEnabled, setText, show, toggle } from './ui/dom.js';
 import { installErrorReports } from './ui/error-panel.js';
+import { bugLink } from './ui/bug-link.js';
 import { fighterTip, ownedUnitTip } from './tips.js';
 import { huntedUnit } from './traits.js';
 import { tipCard } from './ui/tip-card.js';
@@ -155,10 +156,15 @@ element('leave-game').addEventListener('click', () => {
 });
 const copyFight = element('copy-fight');
 let copiedFight: ReturnType<typeof setTimeout> | undefined;
-copyFight.addEventListener('click', () => {
+function shownFightLink(): string | null {
   const input = flow.fightInput();
-  if (input === null) return;
-  const link = fightLink(new URL('./index.html', location.href).href, input, __APP_VERSION__);
+  return input === null ? null : fightLink(new URL('./index.html', location.href).href, input, __APP_VERSION__);
+}
+bugLink(element<HTMLAnchorElement>('report-bug'), () => ({ fight: shownFightLink() }));
+bugLink(element<HTMLAnchorElement>('about-bug'), () => ({}));
+copyFight.addEventListener('click', () => {
+  const link = shownFightLink();
+  if (link === null) return;
   const byHand = () => void prompt('Copy the fight link:', link);
   if (navigator.clipboard === undefined) return byHand();
   void navigator.clipboard.writeText(link).then(() => {

@@ -1,0 +1,53 @@
+name: Bug report
+description: Something in the game doesn't work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public, so leave out anything you don't want others to see.
+        Report a bug in the game's menu, the fight viewer's bar or the error panel fills in what it can below.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you saw, and when.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Play against bots with seed 7
+        2. In round 2-1, …
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Shown at the bottom of the menu, such as v0.2.0.
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+  - type: input
+    id: fight
+    attributes:
+      label: Fight link
+      description: For a bug in a fight, Copy fight link in the top bar's menu while it plays or in its results.
+  - type: textarea
+    id: report
+    attributes:
+      label: Error report
+      description: When the game said "Something went wrong", Copy report in that panel.
+      render: json
+  - type: textarea
+    id: stats
+    attributes:
+      label: Performance stats
+      description: For a page that runs slowly, Copy stats in the Performance stats panel.
+      render: json

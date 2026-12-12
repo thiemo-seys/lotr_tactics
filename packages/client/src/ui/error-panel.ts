@@ -1,5 +1,7 @@
 import { errorInfo } from '@lotr-tactics/server';
 import { ReportGate, canSend, type PageInfo, type PageReport, type Sending } from '../report.js';
+import { errorTitle } from '../bug-report.js';
+import { bugUrl } from './bug-link.js';
 import { el, icon, setText } from './dom.js';
 
 export type BuildReport = (error: unknown, page: PageInfo) => PageReport;
@@ -18,7 +20,8 @@ export function installErrorReports(build: BuildReport): void {
     if (busy) return;
     busy = true;
     try {
-      if (!gate.take(errorInfo(error))) return;
+      const info = errorInfo(error);
+      if (!gate.take(info)) return;
       let made: PageReport | { readonly error: unknown };
       try {
         made = build(error, pageInfo());
@@ -28,7 +31,7 @@ export function installErrorReports(build: BuildReport): void {
       const text = JSON.stringify(made);
       console.error('LOTR Tactics error report:', made);
       const first = panel === null;
-      if (first) panel = new ErrorPanel(text, canSend(location.protocol) ? 'sending' : 'unsent');
+      if (first) panel = new ErrorPanel(text, bugUrl({ title: errorTitle(info), report: text }), canSend(location.protocol) ? 'sending' : 'unsent');
       void send(text).then((sending) => {
         if (first) panel?.sending(sending);
       });
@@ -67,12 +70,17 @@ class ErrorPanel {
   private readonly field: HTMLTextAreaElement;
   constructor(
     private readonly text: string,
+    bugUrl: string,
     sending: Sending,
   ) {
     this.line = el('p', 'error-line');
     this.copy = el('button', 'btn btn-secondary btn-sm', icon('log'), el('span', 'label', 'Copy report'));
     this.copy.type = 'button';
     this.copy.addEventListener('click', () => void this.copyReport());
+    const github = el('a', 'btn btn-secondary btn-sm', icon('bug'), el('span', 'label', 'Report on GitHub'));
+    github.href = bugUrl;
+    github.target = '_blank';
+    github.rel = 'noopener';
     const close = el('button', 'btn btn-ghost btn-sm btn-icon', icon('cross'));
     close.type = 'button';
     close.setAttribute('aria-label', 'Close');
@@ -87,7 +95,7 @@ class ErrorPanel {
       el('div', 'panel-head', el('h2', '', icon('alert'), 'Something went wrong'), close),
       this.line,
       this.field,
-      el('div', 'actions', this.copy),
+      el('div', 'actions', this.copy, github),
     );
     this.root.setAttribute('role', 'alert');
     this.sending(sending);

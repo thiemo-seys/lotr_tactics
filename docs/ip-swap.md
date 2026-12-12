@@ -42,7 +42,7 @@ The rest, the concept names written into the interface's sentences and the docs,
 
 ### The game's name, tagline and notice
 
-1. Edit `packages/client/src/brand.json`: `name`, `tagline`, and `notice` if the owners named in it change. `source` is the repository's address, for the About panel's links.
+1. Edit `packages/client/src/brand.json`: `name`, `tagline`, and `notice` if the owners named in it change. `source` is the repository's address, for the About panel's links and the bug reports' issue form (`viewer-spec.md` section 6, Bug reports), which `.github/ISSUE_TEMPLATE/bug_report.yml` must be in.
 2. Edit the server's start-up line in `packages/server/src/main.ts`, and the name in `README.md`, `CLAUDE.md`, `NOTICE.md` and `LICENSE`'s copyright line.
 3. Leave the npm scope, the image tag and the storage keys, which players don't see: renaming a storage key loses each player's saved name and settings.
 4. `pnpm build`, and check the built `dist/play.html` and `dist/index.html` say the new name.

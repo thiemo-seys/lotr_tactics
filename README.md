@@ -47,6 +47,10 @@ On a fresh Linux server (a Hetzner Cloud VPS with Ubuntu 24.04, for example):
 
 To update, run `git pull && docker compose up -d --build`. Games live in memory, so a restart ends every game in progress. Pages left open from before reload themselves to the new build as they reconnect (`docs/server-spec.md` section 8).
 
+### Bug reports
+
+Players report bugs as issues on this repository, with the form in `.github/ISSUE_TEMPLATE/bug_report.yml`, labelled `bug`. Report a bug in the play page's menu, its About panel and the fight viewer's bar, and Report on GitHub in the panel a page shows when something goes wrong, open the form with the version, the browser, and a fight link or the page's error report filled in (`docs/viewer-spec.md` section 6, Bug reports). A fight link plays the fight in the viewer; an error report's lobby and time find the server's own report in the log, below. The links go to `source` in `packages/client/src/brand.json`, so a fork that changes it takes its bug reports with it.
+
 ### Logs and error reports
 
 The server writes its logs to standard output, one line of JSON each (`docs/server-spec.md` section 13.2): connections, lobbies, matches with their seeds, refused messages and errors. Docker keeps the last 100 MB of them, in files of 20 MB (`compose.yaml`): `docker compose logs -f game` follows them, and `docker compose logs --no-log-prefix game > game.log` saves them to a file.

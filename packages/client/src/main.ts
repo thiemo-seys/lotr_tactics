@@ -18,6 +18,7 @@ import { hoverUnits } from './ui/unit-hover.js';
 import { displayName } from './units.js';
 import { initTooltips, setTip, updateTip } from './ui/tooltip.js';
 import { installErrorReports } from './ui/error-panel.js';
+import { bugLink } from './ui/bug-link.js';
 import { pageReport } from './report.js';
 import './style.css';
 
@@ -46,6 +47,7 @@ installErrorReports((error, page) =>
 );
 fillIcons(document);
 initTooltips(tipCard);
+bugLink(element<HTMLAnchorElement>('report-bug'), () => ({ fight: location.href }));
 const boardA = element<HTMLSelectElement>('board-a');
 const boardB = element<HTMLSelectElement>('board-b');
 const seedInput = element<HTMLInputElement>('seed');
