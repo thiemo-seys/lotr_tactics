@@ -1,20 +1,3 @@
-"""Film-look study: Treebeard, design c, "Marching to Isengard" (designs.json, README.md).
-
-The oak-like Treebeard (treebeard-a.py) mid-stride: his right foot thrown forward and his left
-pushing off behind him, roots torn from the ground trailing from his heels, his trunk bowed forward
-into the march, the boulder raised overhead in both hands, ready to hurl, and his beard swinging out
-to his right with the stride. His crown is swept a little further back, out of the boulder's way.
-
-He keeps the 1★ rig: this script imports treebeard-a.py, changes its numbers, replaces his feet and
-his hands with the marching ones and builds him, so he has the same 19 bones and the same clips. His
-rest pose, the one drawn here, is the stride: the boulder rides his right hand (`boulder`), and the
-left hand that steadies it is free in his clips, which swat with it.
-
-    film-study/make.sh treebeard-c
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import importlib
 import math
 import os
@@ -73,9 +56,6 @@ a.ARM_TWIG = {'l': (V(0.9, 0.3, -0.2), 0.16)}
 
 
 def overhead_hand(side):
-    """The hand on one side of the boulder, from below: its palm against the rock, three long twig
-    fingers spread up round it and the thumb round its front. Returns the palm, the wrist and the
-    way the fingers point."""
     s = -1 if side == 'right' else 1
     centre = a.BOULDER
     down = V(s * 0.8, 0.05, -0.6).normalized()

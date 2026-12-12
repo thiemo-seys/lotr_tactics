@@ -1,16 +1,3 @@
-"""Pippin's options in the roster study (README.md here), his clips as his script has them, unfitted
-(units/pippin.py). A is Gimli's Berserker (../study_clips.py) carried over to a thrower of stones:
-the stone cocked behind his head and circling, his empty left hand up before him to aim; in the
-victory the stone smacked twice into his left palm. B is Pippin's cheek: the stone tossed up and
-caught as he rocks on his heels, a hand on his hip; then a jig, the stone flung high and caught, and
-a showman's ta-da.
-
-The stone is on a bone of its own, `stone` (../../clips.py, Stone): `stone_at` moves it from the
-fingers, in the hand's own frame, so a toss is drawn in the model's frame and turned into the hand's.
-
-Coordinates are the rig's: z up, the model faces -Y, its left is +X. Turns are (pitch, tilt, yaw).
-"""
-
 import math
 
 from clips import Body, Keys, frames_for, wave
@@ -21,13 +8,10 @@ WIDE = 0.4
 
 
 def palm(b, x=-0.2, y=-0.75, z=-0.25, elbow=(0.9, 0.1, -0.5)):
-    """The empty left hand up before him, by its shoulder (Body.near())."""
     return b.arm(b.off, b.near(x, y, z, b.off), elbow=elbow)
 
 
 def tossed(rig, ch, height, spin=0.0, hand='r'):
-    """`ch` with the stone `height` above the fingers, straight up in the model's frame, turned
-    `spin` degrees as it flies."""
     if height <= 0:
         ch['stone'] = V(0, 0, 0)
         ch['stone_at'] = V(0, 0, 0)
@@ -39,7 +23,6 @@ def tossed(rig, ch, height, spin=0.0, hand='r'):
 
 
 def flight(f, start, end, height):
-    """A stone's height over its flight from frame `start` to `end`: a parabola, `height` at the top."""
     if f <= start or f >= end:
         return 0.0
     u = (f - start) / (end - start)
@@ -47,9 +30,6 @@ def flight(f, start, end, height):
 
 
 def berserker_idle(rig, hand='r', seconds=1.6):
-    """Gimli's Berserker idle for Pippin: a low, wide crouch, bouncing on his toes four times a loop,
-    leaning in, the stone cocked behind his head and circling as if winding up to throw, his left hand
-    up before him to aim, the head darting from foe to foe."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -72,9 +52,6 @@ def berserker_idle(rig, hand='r', seconds=1.6):
 
 
 def berserker_victory(rig, hand='r', seconds=2.2):
-    """Gimli's Berserker victory for Pippin: a crouch, then a roar, arms flung wide, the stone high,
-    head thrown back and the body shaking with it; then the stone smacked twice into his left palm,
-    held up before him, and thrust up high as he roars again."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -101,8 +78,6 @@ def berserker_victory(rig, hand='r', seconds=2.2):
 
 
 def toss_idle(rig, hand='r', seconds=2.4):
-    """Cheek: rocking on his heels, a hand on his hip, the stone tossed up out by his shoulder and
-    caught twice a loop, spinning, his eyes following it up and down, the other way between."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -129,9 +104,6 @@ def toss_idle(rig, hand='r', seconds=2.4):
 
 
 def jig_victory(rig, hand='r', seconds=2.6):
-    """Cheek: a jig, four hops from foot to foot, kicking out the other and swinging his arms; then the
-    stone flung high and caught over his head; then a ta-da, the stone held up, the other arm flung
-    out and a heel cocked, grinning with his head on one side, held."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg

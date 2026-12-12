@@ -1,16 +1,3 @@
-"""Gothmog, design a of the film-look study: At the Pelennor (README.md, designs.json).
-
-His 1★ model (../units/gothmog.py), changed to the films' lieutenant of Morgul: hunched, his back
-rounded and his head thrust low and forward; bare-headed, his pale, sallow skull and face swollen
-with growths, the biggest over his left brow and cheek, which drag his left eye down into a sagging
-socket; his left arm withered, thin and bare, a claw clutching the war-banner's pole; armoured in
-black iron; and in his right hand a long hooked blade raised high in place of the cleaver. The team
-colour stays where it was: the banner, the mantle round his neck and the tabard from his belt. His
-rig and clips are the 1★ model's.
-
-    blender --background --factory-startup --python-exit-code 1 --python gothmog-a.py -- <out.glb>
-"""
-
 import math
 import os
 import sys
@@ -19,6 +6,7 @@ import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from clips import fit
 from kit import (
     BOOTS,
     CLOTH,
@@ -34,8 +22,8 @@ from kit import (
     lean,
     loft,
     lump,
-    nearest_on_polyline,
     material,
+    nearest_on_polyline,
     part,
     reset,
     stoop,
@@ -45,7 +33,6 @@ from kit import (
     tube,
     turn,
 )
-from clips import fit
 from rig import Rig, hold, joint
 
 SKIN = 0x8A8670
@@ -85,7 +72,6 @@ def new_objects(before):
 
 
 def bend(root, end, upper, lower, pole):
-    """The middle joint of a limb from root to end, its bones upper and lower long, bent towards pole."""
     root, end, pole = Vector(root), Vector(end), Vector(pole)
     axis = end - root
     reach = min(axis.length, upper + lower - 1e-3)
@@ -103,12 +89,10 @@ HUNCH = (0.62, 0.98, 0.15, 0.06)
 
 
 def leaned(p):
-    """Where a point of the upright body is once he leans."""
     return PIVOT + Matrix.Rotation(math.radians(LEAN), 3, 'X') @ (Vector(p) - PIVOT)
 
 
 def hunched(p):
-    """Where a point of the upright body is once he leans and hunches."""
     return stooped(leaned(p), *HUNCH)
 
 
@@ -284,7 +268,6 @@ GROWTHS = [
 
 
 def h(x, y, z):
-    """A point of the head, from HEAD in the head's own (unscaled) measure."""
     return HEAD + HEAD_SCALE * V(x, y, z)
 
 
@@ -296,13 +279,11 @@ def head():
 
 
 def triangles(verts, faces):
-    """The faces as triangles of points, fanned from each face's first point."""
     return [(Vector(verts[f[0]]), Vector(verts[f[i]]), Vector(verts[f[i + 1]]))
             for f in faces for i in range(1, len(f) - 1)]
 
 
 def frontmost(tris, x, z):
-    """The least y of the triangles under (x, z), seen along y: the front of the head there."""
     best = None
     for a, b, c in tris:
         det = (b.x - a.x) * (c.z - a.z) - (c.x - a.x) * (b.z - a.z)
@@ -337,7 +318,6 @@ def features():
     surface = triangles(verts, faces)
 
     def on(x, z, lift):
-        """A point of the head at (x, z) laid `lift` proud of its front."""
         p = h(x, 0, z)
         return V(p.x, frontmost(surface, p.x, p.z) - lift, p.z)
 
@@ -390,9 +370,6 @@ UPPER_ARM, FOREARM = 0.28, 0.29
 
 
 def arm(side, shoulder, fist, pole, grip, withered=False):
-    """An arm from the shoulder to a fist at `fist` closed round a grip along `grip`, the elbow bent
-    towards `pole`: bare, with an iron vambrace on the forearm; or `withered`, thin, bony and bare to
-    a small clawed hand."""
     s = side[0]
     reach = (fist - shoulder).normalized()
     elbow = bend(shoulder, fist - 0.05 * reach, UPPER_ARM, FOREARM, pole)
@@ -449,7 +426,6 @@ def cleaver():
 
 
 def cleaver_out():
-    """The way the blade's edge faces: out from his head, turned EDGE_TURN degrees forward."""
     out = V(-math.cos(math.radians(EDGE_TURN)), -math.sin(math.radians(EDGE_TURN)), 0)
     return (out - out.dot(HAFT) * HAFT).normalized()
 
@@ -562,9 +538,6 @@ CLIPS = fit({
 
 
 def build(cloak=None):
-    """Makes him in a fresh scene, every part bound to its bone and his joints marked, and returns
-    the rig to finish() him with. His 2★ model (gothmog-2.py) passes its cloak as `cloak`, a function
-    that makes it hanging from his shoulders, once he leans, after the tabard and the buckle."""
     reset()
     make_materials()
     legs()

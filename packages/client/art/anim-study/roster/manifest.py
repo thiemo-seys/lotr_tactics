@@ -1,11 +1,3 @@
-"""Writes manifest.json for the roster study's page (index.html, README.md here): every unit of the
-roster in the sim's order, with its name, cost, livery, and for today's model and each option built,
-the size of its .glb against its kind's limit, and the lengths of its idle and victory, with the options' names and notes from
-notes_<id>.json. Plain Python, no Blender:
-
-    python3 manifest.py
-"""
-
 import json
 import os
 import re
@@ -21,13 +13,11 @@ LIMITS = {'foot': 200_000, 'large': 300_000, 'mounted': 300_000}
 
 
 def kind_of(unit):
-    """A unit's rig kind, from its script: 'foot' unless its Rig says otherwise."""
     found = re.search(r"kind='([a-z-]+)'", open(os.path.join(SCRIPTS, f'{unit}.py'), encoding='utf-8').read())
     return found.group(1) if found else 'foot'
 
 
 def roster():
-    """(id, name, cost) of every unit, in the order units.ts lists them."""
     text = open(UNITS, encoding='utf-8').read()
     text = text[text.index('export const UNITS'):]
     found = re.findall(r"\n    id: '([a-z-]+)',\n    name: '([^']+)',\n    cost: (\d)", text)
@@ -35,7 +25,6 @@ def roster():
 
 
 def clips(path):
-    """A .glb's size in bytes and its idle and victory lengths in seconds, from its JSON chunk."""
     data = open(path, 'rb').read()
     length = struct.unpack_from('<I', data, 12)[0]
     gltf = json.loads(data[20 : 20 + length])

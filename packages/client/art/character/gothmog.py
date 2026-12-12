@@ -1,19 +1,9 @@
-"""Gothmog's idle and victory, "The general" (../README.md, Idle and victory).
-
-- idle: Hunched and leering, his weight rolling onto the banner and back, he sweeps the blade out
-  across the field to send his Orcs on, and draws it back to his shoulder with a jeer.
-- victory: The blade pointed down at the fallen foe, then the banner rocked to and fro as he laughs,
-  head thrown back, and the blade swept up to point on at the next foe.
-
-Chosen as option B of the roster study (../anim-study/roster/).
-"""
-
 import math
 
 from clips import Body, Keys, Pole, arc, fit, frames_for, sweep_dir, wave
 from rig import Clip, V
-from character.common import axe_up, bob, feet
 
+from character.common import axe_up, bob, feet
 
 HAND = 'r'
 
@@ -25,15 +15,11 @@ OUT = 0.4
 
 
 def blade_at(b, phi, rise, x, y, z):
-    """The blade held out level-ish round the front (sweep_dir()), its fist at a point by the shoulder."""
     aim, face = sweep_dir(phi, rise)
     return b.arm(b.hand, b.near(x, y, z), b.rig.aim(b.hand, aim, face), (0.9, 0.2, -0.3))
 
 
 def command_idle(rig, hand=HAND, seconds=3.2):
-    """Hunched and leering, his weight rolling onto the banner and back; once a loop the blade swept
-    out from his shoulder, round across the field before him as if sending his Orcs on, and drawn back
-    up to his shoulder; the head following it, then turning back with a jeer."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -61,9 +47,6 @@ def command_idle(rig, hand=HAND, seconds=3.2):
 
 
 def general_victory(rig, hand=HAND, seconds=2.8):
-    """The blade pointed down at the fallen foe; then the banner heaved up and rocked to and fro as he
-    laughs, head thrown back and shaking; then planted, and the blade swept up and out to point on at
-    the next foe, held."""
     b = Body(rig, hand)
     p = Pole(rig, POLE)
     n = frames_for(seconds)

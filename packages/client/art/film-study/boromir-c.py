@@ -1,30 +1,13 @@
-"""Film-look study, Boromir c: Last stand at Amon Hen (designs.json), a 3★ look.
-
-Design a, With the Fellowship (boromir-a.py), copied and changed: the same man and outfit, torn, the
-hems of his tunic and cloak ragged, with three black-fletched Uruk arrows in his chest, his sword
-planted point-down in the ground beside him with his right hand on its hilt, the Horn of Gondor let
-down in his left hand, and the round shield on his back dented at the rim, with a fourth arrow in it.
-
-A 3★ look, so it is built to the book budget (kit.BOOK_BUDGET). The rig is Boromir's: the same bones
-and clips. His pose as built is changed (the sword point-down at his right foot, the horn hanging by
-his left hip, and above his belt he is bowed forward by his wounds, as kit.stoop() bends a figure), so
-the clips start from it; the arrows ride his spine, and the one in the shield with it.
-
-    blender --background --factory-startup --python-exit-code 1 --python boromir-c.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
 
 import bpy
-
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from clips import fit
 from kit import (
     BOOK_BUDGET,
     BOOTS,
@@ -51,7 +34,6 @@ from kit import (
     tube,
     wind,
 )
-from clips import fit
 from rig import Rig, hold, joint
 
 SKIN = 0xD9A280
@@ -157,7 +139,6 @@ PELVIS, WAIST = V(0, 0.0, 0.64), V(0, -0.004, 0.73)
 
 
 def torso():
-    """Builds the body and returns its two pieces, to lay the baldric on."""
     rings = [ellipse(0, cy, z, rx, ry, 8, 22.5) for z, rx, ry, cy in TORSO]
     rings[0] = [p + V(0, 0, 0.05 if i % 2 else 0.0) for i, p in enumerate(rings[0])]
     verts, faces, bands = loft(rings)
@@ -178,10 +159,6 @@ def torso():
 
 
 def strap(name, centres, half, mat, bodies, lift=0.008):
-    """A flat strap along the line through `centres`, laid on the surfaces of `bodies`: each point is
-    moved to `lift` off the nearest surface, with the strap's width square to the line and to the
-    surface there, and then each quad is pulled out wherever it would sink into a ridge between its
-    corners. Returns the strap's vertices, two to a point, the first of each on the same side."""
     points, polygons = [], []
     for body in bodies:
         base = len(points)
@@ -190,7 +167,6 @@ def strap(name, centres, half, mat, bodies, lift=0.008):
     tree = BVHTree.FromPolygons(points, polygons)
 
     def off(p):
-        """How far p is in front of the nearest surface, and that surface's normal."""
         near, normal, _, _ = tree.find_nearest(p)
         return (p - near).dot(normal), normal
 
@@ -438,7 +414,6 @@ def shield():
 
 
 def arrow(name, at, out, length=0.34):
-    """An arrow stuck in at `at`, its shaft standing out along `out`, black-fletched at its end."""
     out = Vector(out).normalized()
     tube(f'{name}-shaft', at - 0.02 * out, at + length * out, [(0, 0.013), (1, 0.012)], M['shaft'], n=3)
     u = out.cross(V(0, 0, 1)).normalized()
@@ -461,7 +436,6 @@ WOUNDS = [
 
 
 def arrows(chest):
-    """The arrows in his chest, laid where each meets the front of it."""
     data = chest.data
     tree = BVHTree.FromPolygons([v.co.copy() for v in data.vertices], [list(p.vertices) for p in data.polygons])
     with bone('spine'):
@@ -475,7 +449,6 @@ UPPER_ARM, FOREARM = 0.21, 0.23
 
 
 def elbow(shoulder, fist, pole):
-    """Where the elbow goes for an arm from `shoulder` to `fist`, bent towards `pole`."""
     d = fist - shoulder
     reach = min(d.length, UPPER_ARM + FOREARM - 1e-3)
     along = (UPPER_ARM**2 - FOREARM**2 + reach**2) / (2 * reach)
@@ -486,7 +459,6 @@ def elbow(shoulder, fist, pole):
 
 
 def arm(side, shoulder, fist, pole, grip):
-    """A burgundy sleeve, a leather bracer and a fist closed round a grip running along `grip`."""
     s = side[0]
     bend = elbow(shoulder, fist, pole)
     wrist = fist + (bend - fist).normalized() * 0.045
@@ -519,7 +491,6 @@ def sword():
 
 
 def blade():
-    """Builds the sword and returns its point and the way one edge faces."""
     along = SWORD
     across = along.cross(V(0, 1, 0)).normalized()
     thick = across.cross(along)
@@ -555,7 +526,6 @@ L_POLE = V(0.8, 1, 0.1)
 
 
 def horn_at(t):
-    """The point of the horn's centre line at t, and the way it runs there."""
     a, b, c, d = HORN_CURVE
     p = (1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t * t * c + t**3 * d
     ahead = 3 * (1 - t) ** 2 * (b - a) + 6 * (1 - t) * t * (c - b) + 3 * t * t * (d - c)
@@ -597,9 +567,6 @@ CLIPS = fit({
 
 
 def build(helm=None):
-    """Makes him in a fresh scene, every part bound to its bone and his joints marked, and returns
-    the rig to finish() him with. His 2★ model (boromir-2.py) passes its helm as `helm`, a function
-    that makes it, which he wears over his hair, bound to his head."""
     reset()
     make_materials()
     legs()

@@ -1,37 +1,22 @@
-"""Khamûl's idle and victory, "The hunter" (../README.md, Idle and victory).
-
-- idle: The horse casting about with its head low like a hound, pawing, as he hunches forward, the
-  hood sweeping the field, snapping round and sniffing, the sword held low.
-- victory: The horse rears and wheels as he throws back his hood and shrieks, shuddering, claw
-  raised; down with a stamp, then he leans out and points the sword at the next prey.
-
-Chosen as option B of the roster study (../anim-study/roster/).
-"""
-
 import math
 
 from clips import Body, Keys, Steed, arc, fit, frames_for, haunches, hoof, mount_grounded, seated, together, wave
 from rig import Clip, V
+
 from character.eomer import darting, rein, restless, wheeled
 
 
 def kept(clips):
-    """His clips' wrapping (units/khamul.py)."""
     return fit(clips, between=True)
 
 
 def low_blade(b, reach=0.0):
-    """The sword held low out at his right, its point down and ahead past the horse's shoulder."""
     aim, face = arc(122 - 12 * reach, b.yaw(-10))
     return b.arm(b.hand, b.near(0.42, -0.25 - 0.12 * reach, -0.3 + 0.1 * reach), b.rig.aim(b.hand, aim, face),
                  (0.7, 0.4, -0.3))
 
 
 def hunt_idle(rig, hand='r', seconds=3.0):
-    """On the scent: the black horse casting about with its head low like a hound, pawing; Khamûl
-    hunched forward, the hood thrust out and sweeping slowly across the field, snapping round to one
-    side and the other and sniffing, the sword held low out at his right, the claw on the rein
-    reaching ahead."""
     b = Body(rig, hand)
     m = Steed(rig)
     n = frames_for(seconds)
@@ -55,10 +40,6 @@ def hunt_idle(rig, hand='r', seconds=3.0):
 
 
 def shriek_victory(rig, hand='r', seconds=2.6):
-    """The Nazgûl's cry: the horse rears high and wheels round on its haunches as he throws back his
-    hood and shrieks, shuddering, the claw raised, the sword held low; down with a stamp as it wheels
-    back; then he leans out over its neck, the hood thrust forward and the sword levelled down at the
-    next prey, the horse's head low, held."""
     b = Body(rig, hand)
     m = Steed(rig)
     n = frames_for(seconds)

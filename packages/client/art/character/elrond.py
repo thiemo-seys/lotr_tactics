@@ -1,27 +1,14 @@
-"""Elrond's idle and victory, "Lord of Imladris" (../README.md, Idle and victory).
-
-- idle: The staff planted, the open hand held out palm first to ward and swept slowly across the
-  field as he turns after it, thrust out at each end.
-- victory: A deep bow, then the hand swept up from his knee to high over his head in a blessing as
-  he rises, the staff lifted with it and struck down.
-
-Chosen as option B of the roster study (../anim-study/roster/).
-"""
-
 import math
 
 from clips import Body, Keys, Pole, fit, frames_for, robed, wave
 from rig import Clip, V
-from character.gandalf import off_hand, staff
 
+from character.gandalf import off_hand, staff
 
 HAND = 'l'
 
 
 def lord_idle(rig, hand=HAND, seconds=3.0):
-    """The staff planted, the open hand held out palm first to ward, swept slowly across the field from
-    his right to his left and back, the body turning after it and the weight shifting, the head
-    leading; at each end of the sweep the palm is thrust out, as if to hold back what comes."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -43,9 +30,6 @@ def lord_idle(rig, hand=HAND, seconds=3.0):
 
 
 def lord_victory(rig, hand=HAND, seconds=2.6):
-    """A deep bow, the open hand drawn to his breast and the staff held close; then the hand swept out
-    and up from beside his knee, across the front to high over his head in a blessing as he rises, the
-    staff lifted with it and struck down on the ground as the hand reaches the top, the head up; held."""
     b = Body(rig, hand)
     p = Pole(rig, hand)
     n = frames_for(seconds)

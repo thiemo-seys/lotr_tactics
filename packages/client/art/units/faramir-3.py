@@ -1,30 +1,3 @@
-"""Faramir, Steward of Gondor: Faramir's 3★ model, the book moment (docs/viewer-spec.md section 4,
-"Star levels").
-
-Built on faramir.py, the same Faramir: a Man of heroic proportions, 1.42 to the top of his head, with
-grey eyes under dark brows, the green of the Rangers of Ithilien on his arms, his great bow of pale
-yew and the team colour on his hooded cloak. At the crowning of the King before the gate of Minas
-Tirith, Faramir, the last Steward, surrenders his office and holds out the white rod of the Stewards;
-Aragorn gives the rod back to him and bids him do his office still, and he is made Prince of
-Ithilien (The Return of the King, VI 5). Here he stands as that Steward, the rod given back to him:
-- his hood thrown back and his green mask pulled down to his throat, so his face shows, with the dark
-  hair of the Men of Gondor to his collar;
-- the black and silver of Gondor over his Ranger's green: a black surcoat to the knees, bordered with
-  silver, with the White Tree on the breast, and his green sleeves and gauntlets;
-- a Steward's long mantle in the team colour, over his shoulders and down his back to his calves, its
-  hood bunched at his nape, so the team colour shows from in front, from above and from behind;
-- the white rod of the Stewards with its golden knob, upright in his right hand above his head;
-- his great bow, strung, in his left hand at his side, its back turned out so its curve shows from in
-  front and from behind: he is still an Archer.
-The books don't say what he wears that day; the black and silver are Gondor's, as the Guards of the
-Citadel wear them. His fittings, the belt buckle, the mantle's brooch, the rod's golden knob and the
-bands either side of the bow's grip, use `trim`.
-
-    blender --background --factory-startup --python-exit-code 1 --python faramir-3.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -98,7 +71,6 @@ def yaw(degrees):
 
 
 def bend(root, end, upper, lower, pole):
-    """The middle joint of a limb from root to end, its bones upper and lower long, bent towards pole."""
     root, end, pole = Vector(root), Vector(end), Vector(pole)
     axis = end - root
     reach = min(axis.length, upper + lower - 1e-3)
@@ -111,7 +83,6 @@ def bend(root, end, upper, lower, pole):
 
 
 def flat(name, points, faces, mat, normal, lift=0.0):
-    """A flat detail laid on a surface, lifted off it by `lift` along `normal` and wound to face it."""
     normal = Vector(normal).normalized()
     verts = [Vector(p) + lift * normal for p in points]
     return part(name, verts, faces, mat, outward=normal)
@@ -284,7 +255,6 @@ NECK_Z = [1.06, 1.075, 1.09, 1.075, 1.06, 1.035, 1.015, 1.035]
 
 
 def scarf():
-    """The green mask, pulled down off his face into a scarf round his throat, over the mantle's collar."""
     lower = ellipse(0, 0.01, 0, 0.11, 0.106, 8, 0, [z - 0.006 for z in NECK_Z])
     upper = ellipse(0, 0.004, 0, 0.098, 0.098, 8, 0, [z + 0.042 for z in NECK_Z])
     verts, faces, _ = loft([lower, upper])
@@ -365,7 +335,7 @@ def bow():
     side = STRING_SIDE.cross(BOW_UP).normalized()
     centres = [BOW_FIST + u * BOW_UP + w * STRING_SIDE for u, w, _ in STAVE]
     rings = []
-    for k, (u, w, t) in enumerate(STAVE):
+    for k, (_u, _w, t) in enumerate(STAVE):
         if t == 0:
             continue
         ahead = (centres[k + 1] - centres[k - 1]).normalized()
@@ -385,8 +355,6 @@ def bow():
 
 
 def rod():
-    """The white rod "with a golden knob" that Denethor holds in the Tower Hall (The Return of the
-    King, V 1): the knob is `trim`, gold at 3 stars."""
     foot, head = ROD_FIST - ROD_BELOW * ROD_UP, ROD_FIST + ROD_ABOVE * ROD_UP
     tube('rod', foot, head, [(0, 0.021), (1, 0.021)], M['rod'], n=6)
     cone('rod-foot', foot, foot - 0.018 * ROD_UP, 0.021, M['rod'], n=6, back=None)
@@ -394,14 +362,12 @@ def rod():
 
 
 def arm(side, shoulder, elbow, wrist):
-    """A green sleeve from the shoulder to the elbow, and the forearm in a green gauntlet."""
     cuff = elbow.lerp(wrist, 0.35)
     bent_tube(f'arm-{side}', [shoulder, elbow, cuff, wrist], [0.074, 0.06, 0.07, 0.052],
               [M['tunic'], M['gauntlet']], band_mats=[0, 0, 1])
 
 
 def fist(side, at, wrist, grip):
-    """A gauntleted fist at `at`, closed round a grip running along `grip`."""
     reach = (at - wrist).normalized()
     along = (grip - grip.dot(reach) * reach).normalized()
     box(f'fist-{side}', at, [reach, along, reach.cross(along)], (0.05, 0.056, 0.046), M['gauntlet'], 0.85)

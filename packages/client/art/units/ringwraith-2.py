@@ -1,28 +1,3 @@
-"""A Ringwraith, one of the Nine: its 2★ model, with its gear (docs/viewer-spec.md section 4, "Star
-levels").
-
-The 1★ Ringwraith (ringwraith.py) plus one piece, a long sword of steel drawn in the left hand, as the
-Nine came up Weathertop against Frodo: "in their haggard hands were swords of steel" (The Fellowship
-of the Ring, I 11). The haggard hand that reached out with the Black Breath closes round its grip and
-holds it up, the blade rising almost upright beside the hood, a little out and back, so that it
-reads as a drawn sword from in front and from behind. Its guard and pommel are `trim`, as are the
-knife's, the clasp, the buckle and the bosses on the shoulders. The hood stays dark and faceless:
-the face is for the 3★.
-
-It is rigged as the 1★ is: this script imports ringwraith.py, builds it with the fist and the sword
-in its left hand in place of the claw, bound to the hand (ringwraith.build()), and finishes it with
-the 1★'s rig, so it has the same bones and clips and moves as it does at 1★ (../README.md, Gear
-models), but for the death, in which fit() lifts the hand further to keep the sword out of the
-ground (below). Main's 2★ model, built before the rig, tipped the knife up a little further, so that
-the static model reached no further than 0.85 from its centre and the client grew it the full 10%; a
-2★ model is scaled by its reach as it stands, which the 1★'s cloak and knife already make 0.88, so
-the knife is the 1★'s.
-
-    blender --background --factory-startup --python-exit-code 1 --python ringwraith-2.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so its right hand is at -X.
-"""
-
 import importlib
 import os
 import sys
@@ -46,8 +21,6 @@ SWORD_GRIP = 0.15
 
 
 def sword():
-    """The fist and the sword in it, made inside the 1★'s `with bone('hand_l'):` in place of the claw,
-    so they go with the hand."""
     M['steel'] = material('steel', STEEL, roughness=0.4, metallic=0.1)
     M['grip'] = material('grip', GRIP, roughness=0.8)
     ahead = (ringwraith.L_WRIST - ringwraith.L_ELBOW).normalized()

@@ -1,51 +1,3 @@
-"""Legolas, design b of the film-look study (README.md): "At Helm's Deep".
-
-Built on design a (legolas-a.py), with the same platinum-blond hair, its temple plaits and the locks
-before his shoulders, and the same long Lórien bow. Changed from it: an elven cloak over his
-shoulders to his knees, back in the team colour as the 1-star's short cloak is (with the baldric),
-pinned with a leaf of trim; a dark tunic in place of the jerkin and green tunic; leather bracers and
-belt; and the bow drawn fully, the string to his right cheek, his elbow up and out and his head turned
-along the arrow. The knives are left off, as the design doesn't name them, to pay for the cloak. The
-rig is his own. As he stands at the full draw, his clips take a cheek archer's options, as Faramir's
-do: his shot draws only a little deeper and flies his hand back past his ear, his flurry snaps it out
-from his cheek, dazed it comes off the string ahead of his chest (`off_ahead`), and winning it
-clenches lower and further forward.
-
-What follows is the 1-star script's own description.
-
-Legolas, the Elf: an Archer of the Fellowship, in the Faceted style (docs/viewer-spec.md section 4).
-
-Tall and slim beside the Dwarf: 1.48 to the crown, shoulders about 0.42 across, long legs and a narrow
-waist, long straight dark hair and a smooth, beardless face with pointed ears. Clad in green and brown,
-as the books have him, with his bow of Mirkwood held out in his left hand, an arrow nocked and half
-drawn, and a quiver on his back. The team colour is his short Lórien cloak and the baldric across his
-chest.
-
-He is the Elves' reference rig (../rig.py), which Haldir, Elrond and Galadriel follow: every part is
-bound to the bone it moves with, and his clips come from the library (../clips.py), fitted by fit()
-to the bow he holds half drawn. The Elves' idle and run are his: a calm stance, breathing slowly, and
-a light, upright run with long strides, unlike the Dwarves' heavy one. He is an archer at the draw
-(../README.md): the middle of the string and the nocked arrow follow bones of their own, so the
-string is kept in his fingers as he stands and runs. His shot draws him fully from the half draw he
-stands at before the loose, puts the loosed arrow away in the quiver on his back (the viewer's arrow
-flies in its place) and draws a fresh one over his shoulder. His cast (Flurry) is five arrows loosed
-as fast as he can nock them. Stunned or winning, he lets the string down and keeps the arrow in his
-fingers: dazed, his bow droops; as he wins, he holds it aloft. Falling, he sinks to his knees leaning on
-his bow, the arrow on its string. His legs and arms bend at the knee and elbow where their tubes
-already met, his tunic at the belt, and his long hair hangs from his head down his back, so the rig
-costs no triangles.
-
-His fittings, the leaf clasp at the throat of his cloak, the baldric's buckle, the bands round the
-quiver and the collars either side of the bow's grip, use `trim`, which the client colours iron,
-silver or gold by star level (docs/viewer-spec.md section 4, "Star levels"). His 2★ model is
-legolas-2.py, which imports this script and builds him with the quiver of the Galadhrim in place of
-his own (build()), and his 3★ model legolas-3.py.
-
-    blender --background --factory-startup --python-exit-code 1 --python legolas.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -54,6 +6,7 @@ import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from clips import fit
 from kit import (
     BOOTS,
     EYES,
@@ -75,7 +28,6 @@ from kit import (
     trim_material,
     tube,
 )
-from clips import fit
 from rig import Rig, hold, joint
 
 HAIR = 0xE6DCB4
@@ -122,7 +74,6 @@ def yaw(degrees):
 
 
 def turned(point, degrees):
-    """A point turned about the vertical axis through the origin; positive turns it to his left."""
     return yaw(degrees) @ Vector(point)
 
 
@@ -133,7 +84,6 @@ def turn(objects, degrees):
 
 
 def bend(root, end, upper, lower, pole):
-    """The middle joint of a limb from root to end, its bones upper and lower long, bent towards pole."""
     root, end, pole = Vector(root), Vector(end), Vector(pole)
     axis = end - root
     reach = min(axis.length, upper + lower - 1e-3)
@@ -146,8 +96,6 @@ def bend(root, end, upper, lower, pole):
 
 
 def nearest_on_path(points):
-    """A function giving the point on the polyline through `points` nearest to a point: the inside of
-    a bent form such as a bow's stave, to wind its faces."""
     points = [Vector(p) for p in points]
 
     def nearest(c):
@@ -242,8 +190,6 @@ OCTAGON = [math.radians(22.5 + 45 * i) for i in range(8)]
 
 
 def torso_point(degrees, z, out=0.0):
-    """The point on the torso's surface at a corner of its octagons (22.5 + 45k degrees from +X) and
-    height z, pushed out by `out`."""
     for (z0, rx0, ry0, cy0), (z1, rx1, ry1, cy1) in zip(TORSO, TORSO[1:]):
         if z0 <= z <= z1:
             t = (z - z0) / (z1 - z0)
@@ -282,8 +228,6 @@ CLOAK_SPAN = 296.0, 604.0
 
 
 def arc(rx, ry, cy, heights, fold=0.0, n=11):
-    """n points round the cloak across CLOAK_SPAN, at heights interpolated from (degrees from the
-    middle of his back, z); every other one pushed out by `fold`, for the folds."""
     start, end = CLOAK_SPAN
     points = []
     for i in range(n):
@@ -343,7 +287,6 @@ def arrows():
 
 
 def fletching(name, base, up, length, width):
-    """Two crossed vanes of feather from `base` along `up`."""
     a, b = frame(up)
     verts, faces = [], []
     for w in (a, b):
@@ -499,11 +442,10 @@ def bow():
 
 
 def stave():
-    """Builds the bow and its string, and returns the bow's upper end."""
     side = AIM.cross(BOW_UP).normalized()
     centres = [GRIP + u * BOW_UP - w * AIM for u, w, _ in STAVE]
     rings = []
-    for k, (u, w, t) in enumerate(STAVE):
+    for k, (_u, _w, t) in enumerate(STAVE):
         if t == 0:
             continue
         ahead = (centres[k + 1] - centres[k - 1]).normalized()
@@ -542,7 +484,6 @@ def stave():
 
 
 def nocked():
-    """The arrow: a shaft from the nock past the grip and a leaf-shaped steel head. Returns its point."""
     side = AIM.cross(BOW_UP).normalized()
     point = GRIP + REST * BOW_UP + 0.125 * AIM
     tube('arrow', NOCK - 0.015 * AIM, point, [(0, 0.009), (1, 0.009)], M['shaft'], n=3)
@@ -579,7 +520,6 @@ def arms():
 
 
 def limb(side, shoulder, elbow, wrist, fist, bracer=False):
-    """A sleeve to just past the elbow and the forearm from inside it, so the elbow bends without a gap."""
     s = side[0]
     with bone(f'upper_arm_{s}'):
         tube(f'upper-arm-{side}', shoulder, elbow, [(-0.12, 0.064), (1.08, 0.052)], M['tunic'])
@@ -605,10 +545,6 @@ BONES = {'string': ('hand_l', 'nock', 'loose'), 'arrow': ('hand_l', 'nock', 'arr
 
 
 def build(quiver=None):
-    """Makes him in a fresh scene, every part bound to its bone and his joints marked, and returns
-    the rig to finish() him with. His 2★ model (legolas-2.py) passes its quiver as `quiver`, a
-    function that makes it, which he carries in place of his own, bound to his spine as it is, before
-    his body turns."""
     reset()
     make_materials()
     legs()

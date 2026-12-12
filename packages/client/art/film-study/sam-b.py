@@ -1,14 +1,3 @@
-"""Film-look study, Sam b, "With the Fellowship" (designs.json): sam.py with the grey-green elven cloak
-of Lorien in its own colour, its leaf brooch a bright green, sandy curls, and a bigger pack, hung
-with a cooking pot on its left side and a saucepan on its back under the coil of elven rope. His
-short sword is drawn. The livery moves off the cloak to his waistcoat, seen at the front under the
-cowl. The frying pan stays in his left hand, his Guardian's shield (the design hangs it on the pack;
-the pack carries his other pans instead). Otherwise sam.py: the same body, rig and clips. A gear
-model's budget: the pots cost about 50 triangles over the unit's 800.
-
-    film-study/make.sh sam-b
-"""
-
 import math
 import os
 import sys
@@ -111,7 +100,6 @@ THATCH_MIDDLE = (5.5, 0.62)
 
 
 def foot(name, ankle, yaw, inner):
-    """A big bare foot, its big toe towards `inner` (+1 for the right foot, -1 for the left)."""
     turn = Matrix.Rotation(math.radians(yaw), 3, 'Z')
     at = V(ankle.x, ankle.y, 0)
 
@@ -252,7 +240,6 @@ def head():
 
 
 def head_ring(z):
-    """The head's half-width, half-depth and centre y at height z."""
     for (z0, *low), (z1, *high) in pairwise(HEAD):
         if z0 <= z <= z1:
             t = (z - z0) / (z1 - z0)
@@ -316,8 +303,6 @@ L_SHOULDER, L_ELBOW, L_WRIST = V(0.156, 0.0, 0.5), V(0.25, 0.02, 0.375), V(0.272
 
 
 def arm(side, shoulder, elbow, wrist, up):
-    """A linen sleeve rolled to the elbow, the bare forearm and a big fist; `up` is where its thumb
-    points. Returns the middle of the fist. The rolled sleeve overlaps the forearm, so it bends."""
     s = side[0]
     with bone(f'upper_arm_{s}'):
         tube(f'sleeve-{side}', shoulder, elbow, [(0, 0.056), (1.1, 0.064)], M['shirt'])
@@ -352,7 +337,6 @@ def pan():
 
 
 def iron(fist):
-    """The pan from the fist up: returns its middle and the way its bottom faces."""
     along = PAN_UP
     turn = math.radians(PAN_TURN)
     ahead = V(math.sin(turn), -math.cos(turn), 0)
@@ -394,7 +378,6 @@ def sword():
 
 
 def blade(fist):
-    """The sword from the fist up: returns its point and the way its right-hand edge faces."""
     width = V(1, 0, 0)
     width = (width - width.dot(SWORD) * SWORD).normalized()
     flat = SWORD.cross(width).normalized()
@@ -477,8 +460,6 @@ COIL = V(0, 0.282, 0.611), (0.092, 0.06), 0.024
 
 
 def pack_ring(z, w, front, back, wrap):
-    """Seven points round the bag counter-clockwise from above, from its left side round the flat
-    back to the front, whose corners wrap forward."""
     middle = (front + back) / 2
     return [V(w, middle, z), V(0.85 * w, back, z), V(-0.85 * w, back, z), V(-w, middle, z),
             V(-0.72 * w, front - wrap, z), V(0, front, z), V(0.72 * w, front - wrap, z)]
@@ -537,8 +518,6 @@ SAUCEPAN_AT, SAUCEPAN_RADIUS = V(-0.04, 0.345, 0.37), 0.068
 
 
 def pots():
-    """A sooty cooking pot hung by its bail on the pack's left side, and a saucepan hung on its back
-    by the handle, its bottom outwards."""
     n = 6
     low = ellipse(POT_AT.x, POT_AT.y, POT_AT.z - POT_HIGH / 2, 0.85 * POT_RADIUS, 0.85 * POT_RADIUS, n, 0)
     mid = ellipse(POT_AT.x, POT_AT.y, POT_AT.z, POT_RADIUS, POT_RADIUS, n, 0)
@@ -571,7 +550,6 @@ BUCKLE = 0.026, 0.022
 
 
 def buckle(name, centre, along, out):
-    """A square buckle lying on a strap: `along` runs down the strap and `out` away from it."""
     out = out.normalized()
     along = (along - along.dot(out) * out).normalized()
     across = along.cross(out)
@@ -598,10 +576,6 @@ RIG = Rig(
 
 
 def build(hood=None):
-    """Makes him in a fresh scene, every part bound to its bone and his joints marked, and returns
-    the rig to finish() him with. His 2★ model (sam-2.py) passes the hood of his cloak drawn up as
-    `hood`, a function that makes it over his curls, before he leans; he wears it bound to his head,
-    in place of the hood thrown back on his spine."""
     reset()
     make_materials()
     legs()

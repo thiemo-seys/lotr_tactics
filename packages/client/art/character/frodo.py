@@ -1,23 +1,10 @@
-"""Frodo's idle and victory, "Ring-bearer" (../README.md, Idle and victory).
-
-- idle: Wary and crouched, Sting held out, he snaps a look over each shoulder, hunches over the Ring
-  with his hand at his chest, then lifts Sting before his eyes to see whether it glows.
-- victory: Sting raised to the light, then his hand closes on the Ring and he hunches over it,
-  trembling, before he throws it off, head back, Sting thrust high and his fist on his heart.
-
-Its helpers are shared: balin, bilbo, dain, sam import them from here.
-
-Chosen as option B of the roster study (../anim-study/roster/).
-"""
-
 from clips import Body, Keys, arc, fit, frames_for
 from rig import Clip, V
+
 from character.common import axe_up, bob, feet, shield_at
 
 
 def looped(k, f, n, lag):
-    """A looping clip's keyed channels at frame f, those in `lag` that many frames behind, wrapping
-    round the loop so it still ends where it starts."""
     ch = k(f)
     for name, frames in lag.items():
         if name in ch:
@@ -26,22 +13,16 @@ def looped(k, f, n, lag):
 
 
 def blade(b, theta, at, elbow=(0.8, 0.3, -0.4), yaw=0.0, tilt=0.0, hand=None):
-    """A hand at `at` (Body.near()), what it holds swung over the top to `theta` (arc()), turned by
-    `yaw` (towards the weapon's side) and tipped by `tilt` degrees."""
     hand = hand or b.hand
     aim, face = arc(theta, b.yaw(yaw), tilt)
     return b.arm(hand, at, b.rig.aim(hand, aim, face), elbow)
 
 
 def ring_at(b, lift=0.0):
-    """The free hand closed on the Ring under his shirt, at the middle of his chest."""
     return shield_at(b, -0.42, -0.72, -0.16 + lift, elbow=(0.8, 0.2, -0.6))
 
 
 def watch_idle(rig, hand='r', seconds=3.2):
-    """The Ring-bearer's watch: crouched and wary, Sting held out, he snaps a look over his right
-    shoulder, then his left, Sting swinging round with him; his hand goes to the Ring at his chest as
-    he hunches over it; then he lifts Sting before his eyes to see whether it glows."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -76,9 +57,6 @@ def watch_idle(rig, hand='r', seconds=3.2):
 
 
 def bearer_victory(rig, hand='r', seconds=2.6):
-    """Sting raised before his eyes and turned to the light; then his hand closes on the Ring and he
-    hunches over it, shaking; then he throws it off, head back, Sting thrust up high, his fist on his
-    heart."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg

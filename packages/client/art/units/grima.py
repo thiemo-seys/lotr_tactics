@@ -1,40 +1,3 @@
-"""Gríma Wormtongue, counsellor of Théoden and the creature of Saruman: a Sorcerer and Sage of Isengard,
-in the Faceted style (docs/viewer-spec.md section 4).
-
-After the books, where he sits at the feet of Théoden's chair: "a wizened figure of a man, with a
-pale wise face and heavy-lidded eyes" (The Two Towers, III 6), and after the films' costume design,
-pale and thin, lank black hair to his shoulders, robed in black with a heavy collar of fur. A Man,
-but bent and shrunken, his head thrust forward and down on his neck, about 1.36 to the top of his
-head as he stoops, where a Man stands 1.42. He has no beard and no weapon in sight but a thin knife,
-held low in his right hand, its point up along his wrist, with its black sheath at his right hip
-under the fur. His left hand is held up before his chest, its fingers curled, as if to wring it with
-the other.
-
-His livery, Isengard's (packages/client/src/livery.json): the heavy collar of fur over his shoulders,
-open at the front, seen from every side and from above, and the long ends of a stole hanging from
-under it down the front of his robe, so his black robe frames the livery from in front and behind.
-Everything else is black, pale skin and the steel of his knife.
-
-He is rigged as the Istari are (gandalf.py, saruman.py), his robe to the ground in three pieces: the
-chest on the spine, the skirt and the girdle on the hips, and the robe below the knees on a bone of
-its own, `robe`, which hangs plumb under him (robed()). His knife is on a bone of its own, `knife`,
-from his right hand, so it can be thrown and another drawn from the sheath at his hip, as Pippin's
-stones are (pippin.py, ../clips.py, Stone). His attack is the knife flicked overhand at the foe
-(pelt), and another drawn; his cast (Wormtongue, whispering to the enemy with the most mana) is a
-lean in to whisper, his left hand cupped by his mouth and his head craned forward, the poison let
-out at its height (whisper()). His idle and victory are his own (../character/grima.py; ../README.md,
-Idle and victory).
-
-His fittings, the clasps on the collar's front edges, the knife's guard and the sheath's chape, use
-`trim`, which the client colours iron, silver or gold by star level (docs/viewer-spec.md section 4,
-"Star levels"). His 2★ model is grima-2.py, which builds him with a chain of office over his collar
-(build()), and his 3★ model grima-3.py.
-
-    blender --background --factory-startup --python-exit-code 1 --python grima.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand, with the knife, is at -X.
-"""
-
 import math
 import os
 import sys
@@ -43,13 +6,13 @@ import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from clips import Body, Keys, fit, frames_for, robed, timed
 from kit import (
     EYES,
     STEEL,
     V,
     bone,
     box,
-    cone,
     ellipse,
     finish,
     loft,
@@ -64,7 +27,6 @@ from kit import (
     trim_material,
     tube,
 )
-from clips import Body, Keys, fit, frames_for, robed, timed
 from rig import Clip, Rig, joint
 
 ROBE = 0x2C2A29
@@ -93,8 +55,6 @@ def make_materials():
 
 
 def front_triangles(rings, closed=True):
-    """The forward-facing triangles of a lofted surface, to place things on its front with
-    on_surface()."""
     verts, faces, _ = loft(rings, closed)
     triangles = []
     for a, b, c, d in faces:
@@ -367,8 +327,6 @@ def hair(fall=True):
 
 
 def sleeve(side, shoulder, elbow, wrist, hand):
-    """The sleeve to the elbow, and the bell sleeve and the bare wrist on the forearm, each on its bone,
-    with the joints of the arm; `hand` is the end of the hand, where the wrist runs to."""
     s = side[0]
     with bone(f'upper_arm_{s}'):
         tube(f'sleeve-{side}', shoulder, elbow, [(0, 0.078), (1.1, 0.07)], M['robe'])
@@ -421,8 +379,6 @@ def knife_hand():
 
 
 def sheath():
-    """The knife's sheath at his right hip, black leather with a chape of trim; where another knife
-    waits in it to be drawn is the joint `pouch` (../clips.py, Stone)."""
     with bone('hips'):
         tube('sheath', SHEATH_MOUTH, SHEATH_TIP, [(0, 0.026), (0.85, 0.02), (1, 0.008)], M['leather'], n=4, phase=45)
         tube('chape', SHEATH_MOUTH.lerp(SHEATH_TIP, 0.82), SHEATH_TIP, [(0, 0.023), (1, 0.01)], M['trim'], n=4,
@@ -431,7 +387,6 @@ def sheath():
 
 
 def wringing_hand():
-    """His left hand held up before his chest, its fingers curled, its knuckles forward."""
     ahead = (L_WRIST - L_ELBOW).normalized()
     fist = L_WRIST + 0.045 * ahead
     sleeve('left', L_SHOULDER, L_ELBOW, L_WRIST, fist)
@@ -442,7 +397,6 @@ def wringing_hand():
 
 
 def whisper(rig, seconds=0.9, height=4):
-    """His cast, timed to the sim (timed())."""
     b = Body(rig, 'r')
     n = frames_for(seconds)
     leg = b.leg
@@ -471,10 +425,6 @@ BONES = {'robe': ('root', 'robe_top', 'robe_foot'), 'knife': ('hand_r', 'knife_m
 
 
 def build(chain=None, palantir=None):
-    """Makes him in a fresh scene, every part bound to its bone and his joints marked, and returns
-    the rig to finish() him with. His 2★ model (grima-2.py) passes its chain of office as `chain`, made
-    on his collar; his 3★ model (grima-3.py) passes the palantír as `palantir`, made in place of his
-    wringing left hand."""
     reset()
     make_materials()
     shoes()

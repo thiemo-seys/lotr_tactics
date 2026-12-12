@@ -1,19 +1,3 @@
-"""Gimli as a chibi collectible vinyl toy, for the art style study (README.md).
-
-Super-deformed: the helmet, face and beard make well over half his height, on a stubby barrel of a
-body with an oversized axe and shield. Forms are round and smooth-shaded, with crisp edges only
-where a moulded toy would have them (the blade's edge, the shield's rim and boss, the belt).
-Colours are bright and clean with a slight sheen, like painted vinyl, and the team colour is the
-boldest block: the hood thrown back over his shoulders, the cape and the shield's face.
-
-    blender --background --factory-startup --python-exit-code 1 --python chibi.py -- <out.glb>
-
-Most parts are generated rather than taken from Blender's primitives, so that each one spends its
-few triangles where the silhouette needs them and leaves out faces nobody can see. Rounded forms
-come from the shapes themselves rather than bevel modifiers, which would cost more than the
-budget allows.
-"""
-
 import math
 import os
 import sys
@@ -45,7 +29,6 @@ LEFT_FIST = Vector((0.27, -0.12, 0.35))
 
 
 def frame(z_axis, x_hint) -> Matrix:
-    """A rotation that turns local +Z to `z_axis`, with local +X as close to `x_hint` as it can be."""
     z = Vector(z_axis).normalized()
     x = Vector(x_hint)
     x = (x - z * x.dot(z)).normalized()
@@ -53,22 +36,12 @@ def frame(z_axis, x_hint) -> Matrix:
 
 
 def place(verts, center=(0, 0, 0), z_axis=(0, 0, 1), x_hint=(1, 0, 0), scale=(1, 1, 1)):
-    """Local vertices scaled per axis, turned by `frame(z_axis, x_hint)` and moved to `center`."""
     turn = frame(z_axis, x_hint)
     sx, sy, sz = scale
     return [Vector(center) + turn @ Vector((v.x * sx, v.y * sy, v.z * sz)) for v in verts]
 
 
 def lathe(profile, segments, arc=None, plan=None, angles=None):
-    """A surface of revolution about +Z from `profile`, a list of (radius, height) points.
-
-    Walk the profile with the outside on its right (upwards for a dome); a radius of 0 at either
-    end closes it with a pole. `arc` = (start, end) in degrees, 0 at +X and 90 at +Y, makes an open
-    sheet instead of a full turn, and `angles` (degrees, increasing) a full turn through those
-    angles instead of even steps. `plan(index, angle, radius, height)` may move each point, for
-    shapes that aren't round. Returns the vertices, the faces, each face's band (the index of the
-    profile segment it came from) and the rings of vertex indices.
-    """
     if angles is not None:
         angles = [math.radians(a) for a in angles]
         arc = None
@@ -107,7 +80,6 @@ def lathe(profile, segments, arc=None, plan=None, angles=None):
 
 
 def sphere_profile(latitudes):
-    """A lathe profile for a unit sphere through `latitudes` in degrees, from the bottom up."""
     points = []
     for lat in latitudes:
         r = math.cos(math.radians(lat))
@@ -116,13 +88,10 @@ def sphere_profile(latitudes):
 
 
 def ring_edges(ring):
-    """The edges round a closed ring of vertex indices."""
     return list(zip(ring, ring[1:] + ring[:1]))
 
 
 def build(name, verts, faces, face_materials, sharp=(), sharp_angle=None):
-    """A smooth-shaded mesh object with a material per face. Edges in `sharp` (vertex index pairs)
-    and, with `sharp_angle` in degrees, edges between faces meeting at more than it stay crisp."""
     data = bpy.data.meshes.new(name)
     data.from_pydata([tuple(v) for v in verts], [], [tuple(f) for f in faces])
     slots = []
@@ -146,16 +115,12 @@ def build(name, verts, faces, face_materials, sharp=(), sharp_angle=None):
 
 
 def ellipsoid(name, mat, center, radii, segments, latitudes, z_axis=(0, 0, 1), x_hint=(1, 0, 0)):
-    """A smooth ellipsoid with its poles along `z_axis`; `radii` are along local x, y and z."""
     verts, faces, _, _ = lathe(sphere_profile(latitudes), segments)
     verts = place(verts, center, z_axis, x_hint, radii)
     return build(name, verts, faces, [mat] * len(faces))
 
 
 def puff_field(puffs, sharpness):
-    """The smooth union of ellipsoids, each a (centre, radii) pair: below 1 inside, 1 on the skin.
-    Where two puffs meet they bulge together a little, like cloud or stuffed vinyl."""
-
     def value(p):
         total = 0.0
         for c, (rx, ry, rz) in puffs:
@@ -168,11 +133,6 @@ def puff_field(puffs, sharpness):
 
 
 def blob(name, mat, puffs, center, z_axis, x_hint, polar, angles, sharpness=6.0):
-    """A cloud of puffs as one smooth surface: a UV sphere around `center`, its pole along
-    `z_axis` (local +X along `x_hint`), with rings at the `polar` angles from the pole and spokes
-    at `angles` round it, all in degrees. Every vertex is pushed out along its ray to the
-    outermost skin of the puffs, so the lobes merge without seams. A lobe only shows as a round
-    bump in the outline if three or four spokes cross it."""
     turn = frame(z_axis, x_hint)
     origin = Vector(center)
     profile = [
@@ -200,9 +160,6 @@ def blob(name, mat, puffs, center, z_axis, x_hint, polar, angles, sharpness=6.0)
 
 
 def decal(name, mat, center, radius, latitude, longitude, size, lift=(0.003, 0.009), points=8):
-    """A domed oval lying on a sphere, like a printed eye on a toy: `size` is its half width and
-    half height, `lift` how far its edge and its middle stand off the surface. Longitude 0 faces
-    the front (-Y) and grows towards his left (+X)."""
     lat, lon = math.radians(latitude), math.radians(longitude)
     normal = Vector((math.cos(lat) * math.sin(lon), -math.cos(lat) * math.cos(lon), math.sin(lat)))
     across = Vector((0, 0, 1)).cross(normal).normalized()
@@ -217,8 +174,6 @@ def decal(name, mat, center, radius, latitude, longitude, size, lift=(0.003, 0.0
 
 
 def helmet(steel, brass):
-    """A round steel cap, a little big for him, like a toy's. A brass band frames his face and ties
-    the helmet to his buckle, and a brass knob on top is its finial."""
     dome = [(0.272, 0.0), (0.252, 0.1), (0.198, 0.192), (0.11, 0.257), (0, 0.28)]
     verts, faces, _, _ = lathe(dome, 12)
     build('helmet', place(verts, (0, 0.005, HELMET_BASE)), faces, [steel] * len(faces))
@@ -230,7 +185,6 @@ def helmet(steel, brass):
 
 
 def head(skin, hair):
-    """Only the band under the helmet shows: the face in front, his hair round the back."""
     verts, faces, _, _ = lathe(sphere_profile([-55, -20, 4, 25]), 10)
     verts = place(verts, HEAD, scale=(HEAD_RADIUS,) * 3)
     mats = []
@@ -242,8 +196,6 @@ def head(skin, hair):
 
 
 def face(eye, glint, rosy, beard_mat):
-    """Big dark eyes with a glint, rosy cheeks, bushy brows from under the band and a big round
-    nose sitting on the moustache."""
     for side in (-1, 1):
         decal(f'eye-{side}', eye, HEAD, HEAD_RADIUS, 1, 22 * side, (0.042, 0.058))
         decal(
@@ -267,8 +219,6 @@ def face(eye, glint, rosy, beard_mat):
 
 
 def beard(mat):
-    """The cloud: cheeks, jaw and a chest of beard in one puffy shape, pinched at the bottom where
-    it is tucked into his belt, with a moustache over it."""
     puffs = [
         ((0, -0.19, 0.47), (0.15, 0.1, 0.14)),
         ((0, -0.215, 0.575), (0.12, 0.065, 0.055)),
@@ -289,9 +239,6 @@ def beard(mat):
 
 
 def body(tunic, mail, leather, brass):
-    """A barrel of mail to mid-thigh over a green tunic hem, a broad belt with a brass buckle, and
-    two round boots underneath."""
-
     def belly(index, angle, r, h):
         front = max(0.0, -math.sin(angle)) ** 2
         return r + (0.0, 0.0, 0.035, 0.04)[index] * front, h
@@ -311,8 +258,6 @@ def body(tunic, mail, leather, brass):
 
 
 def arms(mail, leather, skin):
-    """Stubby arms: a mail sleeve, a leather bracer and a big round mitt of a fist. The left fist
-    is hidden by the shield, so it is a plain cap."""
     for side, fist in ((-1, RIGHT_FIST), (1, LEFT_FIST)):
         shoulder = Vector((SHOULDER.x * side, SHOULDER.y, SHOULDER.z))
         reach = (fist - shoulder).length
@@ -329,11 +274,6 @@ def arms(mail, leather, skin):
 
 
 def cloak(team):
-    """His hood, thrown back, makes a broad mantle over his shoulders, with the hood itself
-    bunched in his nape and its point down his back, and a short cape hangs to his knees: team
-    colour from the front, the back and above. The mantle is open in front, where the beard hides
-    it anyway."""
-
     def hunch(index, angle, r, h):
         back = max(0.0, math.sin(angle)) ** 2
         return r + (0.01, 0.04, 0.05)[index] * back, h + (0.0, 0.03, 0.05)[index] * back
@@ -358,8 +298,6 @@ def cloak(team):
 
 
 def axe(steel, wood):
-    """An oversized war axe, upright in his right fist with its head beside his own: one broad
-    crescent blade pointing out to his right, so it shows face-on from the front and the back."""
     axis = Vector((-0.1, -0.2, 1)).normalized()
     profile = [(0, -0.25), (0.04, -0.215), (0.03, 0.54), (0, 0.566)]
     verts, faces, bands, _ = lathe(profile, 5)
@@ -388,9 +326,6 @@ def axe(steel, wood):
 
 
 def shield(team, steel, leather):
-    """A big round shield on his left arm, held forward and tipped up to the camera: a domed
-    team-colour face inside a steel rim, with a steel boss. Its back is covered in dark leather,
-    so from behind it doesn't outshine the cape."""
     axis = Vector((0.42, -1, 0.3)).normalized()
     profile = [(0, -0.01), (0.272, 0.012), (0.242, 0.036), (0.075, 0.046), (0, 0.088)]
     verts, faces, bands, rings = lathe(profile, 14)

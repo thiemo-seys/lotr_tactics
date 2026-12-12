@@ -1,38 +1,22 @@
-"""Bandobras's idle and victory, "Green Fields" (../README.md, Idle and victory).
-
-- idle: His horse shifting and stamping under him, tossing its head, as he waggles the club over its
-  right shoulder like a golfer at the tee, eyes on the field; then a practice swing, short and low, and
-  the club back up beside him.
-- victory: Up in his stirrups, the club whirled round over his head, the horse stamping and tossing its
-  head; then down in the saddle, the club laid on his shoulder, and a great laugh that shakes him.
-
-Made for him when he joined the roster with slice C, in the manner of the roster study's picks
-(../anim-study/roster/), with the Riders' helpers (eomer.py). Neither rears: his horse is a small one.
-"""
-
 import math
 
 from clips import Body, Keys, Steed, arc, fit, frames_for, mount_grounded, seated
 from rig import Clip, V
+
 from character.common import bob
 from character.eomer import rein, restless, window
 
 
 def club(b, theta, at, elbow=(0.8, 0.4, -0.2), yaw=0.0):
-    """The club hand at `at` (Body.near()), the club swung over the top to `theta` (arc()) and turned
-    `yaw` to his side."""
     aim, face = arc(theta, b.yaw(yaw))
     return b.arm(b.hand, b.near(*at), b.rig.aim(b.hand, aim, face), elbow)
 
 
 def shouldered(b, lift=0.0):
-    """The club laid back on his right shoulder, `lift` raising it off."""
     return club(b, -60 + 12 * lift, (0.15, 0.05, 0.3 + 0.1 * lift), (0.9, 0.2, -0.3), 10)
 
 
 def tee_idle(rig, hand='r', seconds=3.2):
-    """The horse shifting and stamping, tossing its head; the club waggled low over its right shoulder,
-    then a short practice swing and back up beside him."""
     b = Body(rig, hand)
     m = Steed(rig)
     n = frames_for(seconds)
@@ -63,8 +47,6 @@ def tee_idle(rig, hand='r', seconds=3.2):
 
 
 def fields_victory(rig, hand='r', seconds=2.8):
-    """Up in his stirrups, the club whirled round over his head, the horse stamping; then down in the
-    saddle, the club on his shoulder, laughing."""
     b = Body(rig, hand)
     m = Steed(rig)
     n = frames_for(seconds)

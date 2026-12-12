@@ -1,26 +1,3 @@
-"""Meriadoc Brandybuck, Merry, of Buckland: his 2★ model, with his gear (docs/viewer-spec.md section
-4, "Star levels").
-
-The 1★ Merry (merry.py) plus one piece, the small round shield of Rohan which Éowyn gave him when she
-armed him for the ride to Gondor (The Return of the King). It is held up before him in his guard
-hand, turned out to his left: its face the team colour, so it reads from the front, its rim and boss
-`trim`, and its back of wooden boards, seen past his left side from behind.
-
-Everything else is as at 1★: the team colour on his scarf, and `trim` on his fittings: the blade's
-cross-guard and pommel, the belt buckle and the buttons down his jacket's edge. The gold damask on
-the blade is decoration.
-
-It is rigged as the 1★ is: this script imports merry.py, builds him with the shield in his guard
-hand, bound to it (merry.build()), and finishes him with the 1★'s rig, so he has the same bones and
-clips and moves as he does at 1★ (../README.md, Gear models). Main's 2★ model, built before the rig,
-set his guard arm further out to his left to carry the shield; this one keeps the 1★'s arm and holds
-the shield where its fist is, a little further in before him.
-
-    blender --background --factory-startup --python-exit-code 1 --python merry-2.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import importlib
 import math
 import os
@@ -61,7 +38,6 @@ LOW = 0.015
 
 
 def shield(fist):
-    """The shield, held by its grip in his guard fist (`fist`, its middle), bound to his left hand."""
     n = SHIELD_SIDES
 
     def ring(r, y):

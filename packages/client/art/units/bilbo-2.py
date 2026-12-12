@@ -1,30 +1,3 @@
-"""Bilbo Baggins, the burglar of The Hobbit: his 2★ model, with his gear (docs/viewer-spec.md section
-4, "Star levels").
-
-The 1★ Bilbo (bilbo.py) plus one piece, Sting in place of the short broad seax. Bilbo takes it from
-the trolls' lair, an elven knife made in Gondolin that is a sword to a hobbit (The Hobbit, "Roast
-Mutton" and "Riddles in the Dark"), and names it in Mirkwood after he kills his first spider ("Flies
-and Spiders"). It is the same blade as Frodo's (frodo.py), since Bilbo gives it to him in Rivendell:
-straight and slender, longer than the seax, with a plain cross-guard. He holds it out in front of
-him, as he does when Gollum comes on him in the dark, forward, a little out to his right and a little
-up; his other hand still asks the riddle. Plain bright steel, with no glow.
-
-Everything else is as at 1★: the team colour on the borrowed cloak, the cape over his shoulders and
-the hood down his back, and `trim` on his fittings: the waistcoat's buttons, the clasp at his throat,
-the hood's tassel, and Sting's cross-guard and pommel.
-
-It is rigged as the 1★ is: this script imports bilbo.py, builds him with Sting in his right hand in
-place of the seax, bound to it as the seax is (bilbo.build()), and finishes him with the 1★'s rig, so
-he has the same bones and clips and moves as he does at 1★ (../README.md, Gear models). Main's 2★
-model, built before the rig, moved his right arm out to thrust Sting further to his right; this one
-keeps the 1★'s arm and fist, and Sting lies in the fist along the seax's line, the way the clips aim
-what that hand holds.
-
-    blender --background --factory-startup --python-exit-code 1 --python bilbo-2.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import importlib
 import math
 import os
@@ -52,8 +25,6 @@ STING_STATIONS = [(0.0, 0.026, 0.009), (0.55, 0.022, 0.008), (0.86, 0.013, 0.006
 
 
 def sting(fist):
-    """Sting from the fist out, called inside the 1★'s `with bone('hand_r'):` in place of the seax:
-    returns the seax's point and the way its edge faces, for hold()."""
     along = bilbo.KNIFE
     level = bilbo.V(along.y, -along.x, 0).normalized()
     upright = level.cross(along).normalized()

@@ -1,33 +1,9 @@
-"""The horse mounted units ride, in the Faceted style (docs/viewer-spec.md section 4, README.md).
-
-Éomer's horse (units/eomer.py), built from parameters so that each Rider can have his own: a
-compact, deep-chested horse with a long head, a crest of mane and a sweeping tail, nose to tail
-inside the hex. `horse()` builds it after `reset()` and returns a `Horse`: where the rider sits,
-where his feet hang and where the reins start. Éomer's script is the example of seating a rider.
-
-The horse makes its `coat`, `horsehair` and `blaze` materials from its colours. Its bridle is
-`leather` with a `trim` browband, its eyes `eyes` and its tack `team`, in the kit's colours unless
-the rider's script made those materials first. It is 550 to 580 triangles, with its markings and
-tack, which leaves the rider about 620 of MOUNTED_BUDGET.
-
-A rigged rider asks for its horse rigged too, `horse(..., rigged=True)`: its parts are then bound to
-the horse's own bones (MOUNT_BONES, named mount_...), its joints are marked, and its legs are built
-standing, each in three parts that overlap where they bend, at no cost in triangles. `Horse.rig` is
-then the rig.Mount its rider's Rig takes, whose `raised` foreleg the clips lift as it stands.
-Without it the horse builds exactly as it always has, unbound.
-
-Coordinates are Blender's, as in kit.py: z up, and the horse faces -Y, so its left is +X.
-"""
-
 import math
 from contextlib import nullcontext
 from dataclasses import dataclass
 from itertools import pairwise
 
 import bpy
-from mathutils import Matrix, Vector
-from mathutils.bvhtree import BVHTree
-
 from kit import (
     EYES,
     LEATHER,
@@ -43,6 +19,8 @@ from kit import (
     trim_material,
     wind,
 )
+from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
 from rig import MOUNT_LEGS, Mount, joint
 
 M = {}
@@ -50,8 +28,6 @@ RIGGED = False
 
 
 def on(name):
-    """Binds the parts made inside it to the horse's bone `name` when the horse is rigged, and does
-    nothing when it isn't."""
     return bone(name) if RIGGED else nullcontext()
 
 
@@ -70,8 +46,6 @@ def make_materials(coat, points, blaze):
 
 
 class Surface:
-    """The outside of some parts, to lay details on."""
-
     def __init__(self, *objects):
         verts, faces = [], []
         for obj in objects:
@@ -81,8 +55,6 @@ class Surface:
         self.tree = BVHTree.FromPolygons(verts, faces)
 
     def onto(self, inside, direction, margin=0.0):
-        """Where the ray from far out along `direction` back towards `inside` first meets the
-        surface, moved `margin` further out: the outermost point of the surface that way."""
         d = Vector(direction).normalized()
         hit = self.tree.ray_cast(Vector(inside) + 3.0 * d, -d)[0]
         if hit is None:
@@ -105,7 +77,6 @@ BREAST, BUTTOCKS = V(0, -0.49, 0.61), V(0, 0.52, 0.615)
 
 
 def body_row(y):
-    """The BODY row at y, between the rows either side."""
     for a, b in pairwise(BODY):
         if a[0] <= y <= b[0]:
             t = (y - a[0]) / (b[0] - a[0])
@@ -114,8 +85,6 @@ def body_row(y):
 
 
 def body_ring(y, top, bottom, half, k_top=1.0, k_bottom=1.0, grow=0.0):
-    """Eight points round the body at y, the first on its left (+X) side just above the middle;
-    flat on top and underneath."""
     cz = (top + bottom) / 2
     rz = (top - bottom) / 2 / C8 + grow
     rx = half / C8 + grow
@@ -147,7 +116,6 @@ NECK = [
 
 
 def neck_ring(crest, throat, half):
-    """Six points round the neck: the crest, down its left side to the throat and up its right."""
     c, t = V(0, *crest), V(0, *throat)
     upper, lower = c.lerp(t, 0.3), c.lerp(t, 0.72)
     side = V(1, 0, 0)
@@ -174,7 +142,6 @@ UP_FACE = DOWN_FACE.cross(V(1, 0, 0))
 
 
 def head_row(t):
-    """The HEAD row at t, between the rows either side."""
     for a, b in pairwise(HEAD):
         if a[0] <= t <= b[0]:
             f = (t - a[0]) / (b[0] - a[0])
@@ -183,8 +150,6 @@ def head_row(t):
 
 
 def head_ring(t, above, below, brow, cheek, grow=0.0):
-    """Six points round the head at t: the ridge of the face, down its left side to the jaw and up
-    its right; `grow` moves them all out, for a strap or a marking laid on it."""
     p = HEAD_START.lerp(HEAD_END, t)
     above, below, brow, cheek = above + grow, below + grow, brow + grow, cheek + grow
     side = V(1, 0, 0)
@@ -248,7 +213,6 @@ TURN_FROM, TURN_TO = -0.32, -0.62
 
 
 def turned(p, turn):
-    """A point of the neck or head, turned with them `turn` degrees to the horse's left."""
     f = min(max((TURN_FROM - p.y) / (TURN_FROM - TURN_TO), 0.0), 1.0)
     a = math.radians(turn) * f
     x, y = p.x, p.y - TURN_FROM
@@ -316,18 +280,11 @@ KNEE_OVERLAP, FETLOCK_OVERLAP = 0.032, 0.026
 
 
 def beyond(ring, before, points, i, j, distance):
-    """The ring at points[j] carried on along its bands from the ring `before` at points[i], by
-    `distance` along the leg."""
     t = distance / (points[j] - points[i]).length
     return [p + t * (p - q) for p, q in zip(ring, before)]
 
 
 def jointed_leg(name, leg, points, rings, mats, band_mats):
-    """One of a rigged mount's legs, `leg` one of rig.MOUNT_LEGS, through `points` (its top, its
-    knee or hock, its fetlock or wrist, and down to the hoof or paw) and its `rings`, one at each
-    point: three overlapping parts named after `name`, on its bones mount_<fore|hind>_<upper|lower|
-    foot>_<l|r>, each band coloured from `band_mats` as the unrigged leg's; and its joints marked.
-    Returns the leg's bones, (upper, lower, foot)."""
     kind, side = leg.split('_')
     last = len(points) - 1
     pieces = [
@@ -349,8 +306,6 @@ def jointed_leg(name, leg, points, rings, mats, band_mats):
 
 
 def standing_legs():
-    """A rigged horse's four legs, all standing, since a raised foreleg is a pose its clips give it.
-    Returns each leg's bones."""
     mats = [M['coat'], M['horsehair']]
     chains = {}
     for s in (-1, 1):
@@ -383,7 +338,6 @@ CLOTH = 0.016
 
 
 def saddle_cloth():
-    """The team's saddle-cloth over the back under him, hanging down the flanks to points behind."""
     rows = []
     for y, drop in ((-0.2, 0.055), (0.04, 0.075), (0.28, 0.11)):
         ring = body_ring(*body_row(y), grow=CLOTH)
@@ -408,9 +362,6 @@ DAGS = [0.08, 0.055, 0.09]
 
 
 def caparison():
-    """A long cloth in the team colour over the back and down the flanks to a ragged hem below the
-    belly, from the withers to the croup, its corners swept forward over the shoulders and back over
-    the quarters."""
     rows = []
     for y, hem in CAPARISON:
         ring = body_ring(*body_row(y), grow=CLOTH)
@@ -431,8 +382,6 @@ def caparison():
 
 
 def breast_strap(surface):
-    """A broad strap in the team colour round the breast, under the throat, from the front of the
-    cloth on one side to the other."""
     centre, steps, half = V(0, -0.3, 0), 12, 0.032
     upper, lower = [], []
     for k in range(steps + 1):
@@ -457,11 +406,6 @@ STIRRUPS = (V(-0.31, -0.025, 0.43), V(0.31, -0.025, 0.43))
 
 @dataclass
 class Horse:
-    """Where the rider of a horse() goes, in the model's frame. Éomer (units/eomer.py) sits with his
-    hips just above the seat, his knees forward and out over the flanks and his ankles at the
-    stirrups; his reins run from his hand to the bits by way of points beside the neck, turned().
-    A rigged horse's `rig` is the rig.Mount its rider's Rig takes, and None for one unrigged."""
-
     seat: Vector
     stirrups: tuple[Vector, Vector]
     bits: tuple[Vector, Vector]
@@ -471,13 +415,9 @@ class Horse:
 
     @property
     def saddle_height(self) -> float:
-        """How high he sits: the top of the cloth."""
         return self.seat.z
 
     def turned(self, point) -> Vector:
-        """A point by the neck or head, placed as if the horse looked straight ahead, turned with
-        them: where the reins pass the neck. On a smaller horse the point is placed on it as on the
-        Men's horse, scaled with it."""
         if self.scale == 1.0:
             return turned(Vector(point), self.turn)
         return self.scale * turned(Vector(point), self.turn)
@@ -499,9 +439,6 @@ BENDS = {'fore_l': V(0, -1, 0), 'fore_r': V(0, -1, 0), 'hind_l': V(0, 1, 0), 'hi
 
 
 def mount_rig(chains, bones=MOUNT_BONES, bends=BENDS, raised=None, free=()):
-    """The rig.Mount of a mount whose legs' bones are `chains` (jointed_leg()), after its other
-    `bones`: each leg's upper bone hangs from the body. `free` names bones its script moves itself
-    (rig.Mount)."""
     out = dict(bones)
     for leg in MOUNT_LEGS:
         upper, lower, foot = chains[leg]
@@ -513,19 +450,6 @@ def mount_rig(chains, bones=MOUNT_BONES, bends=BENDS, raised=None, free=()):
 
 def horse(coat, points, blaze=None, stripe=False, tack='saddle-cloth', raised='left', turn=20, rigged=False,
           scale=1.0):
-    """Builds a horse and returns where its rider goes.
-
-    `coat` and `points` are sRGB colours: the body, and the mane, tail and lower legs. Its markings
-    are a white or other `blaze` down the face (its colour, or None) and a dun's dark `stripe` down
-    the back. `tack` is 'saddle-cloth', Éomer's, or 'caparison', a longer cloth hanging low down the
-    flanks, as for the Nazgûl's black horses; both come with the breast strap. `raised` is the
-    foreleg lifted, ready to charge, 'left' or 'right', or None for all four hooves down. `turn` is
-    how many degrees the head turns to the horse's left, so it shows past the rider from behind;
-    negative turns it to the right. `rigged` binds it to its own bones for a rigged rider, with all
-    four legs built down and the raised one lifted by the clips instead (`Horse.rig`). `scale` builds it
-    smaller or larger about its middle on the ground, its joints and where its rider goes with it, as
-    Bandobras's pony-sized horse is (units/bandobras.py).
-    """
     global RIGGED
     made = set(bpy.context.scene.objects)
     if tack not in TACK or raised not in RAISED:

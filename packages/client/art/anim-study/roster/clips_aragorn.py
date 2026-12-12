@@ -1,17 +1,3 @@
-"""Aragorn's options in the roster study (README.md here), fitted as his clips are (units/aragorn.py,
-fit() with the standard in his left hand and kept in the room between frames). In the idles the
-standard stays planted, as fit() keeps it; the victories move it themselves (`free`).
-
-A is Gimli's Berserker (../study_clips.py) carried over to a Captain with a long blade and a
-standard: the crouch and the bounce, the sword cocked by his head; then the roar with the sword flung
-wide and the standard lifted and shaking, the standard's butt slammed twice on the ground, and the
-sword raised. B is Strider, a Ranger who leads: stalking, the sword's point up at the foe and
-circling; then the sword swept round over his head and pointed at the foe as he steps in and tips the
-standard forward, a command to advance, thrust twice and held.
-
-Coordinates are the rig's: z up, the model faces -Y, its left is +X. Turns are (pitch, tilt, yaw).
-"""
-
 import math
 
 from clips import Body, Keys, Pole, arc, fit, frames_for, wave
@@ -22,8 +8,6 @@ FIT = {'pole': 'l', 'between': True}
 
 
 def pole(rig, p, rise=0.0, lean=0.0, way=(1, 0), shift=(0, 0)):
-    """The standard's channels: its butt moved by `shift` across the ground and `rise` up, leaning
-    `lean` degrees towards `way`."""
     butt = p.butt + V(shift[0], shift[1], rise)
     if lean:
         return p.leaning(butt, lean, way)
@@ -31,9 +15,6 @@ def pole(rig, p, rise=0.0, lean=0.0, way=(1, 0), shift=(0, 0)):
 
 
 def berserker_victory(rig, hand='r', seconds=2.2):
-    """Gimli's Berserker victory for Aragorn: a crouch, then a roar, the sword flung wide and the
-    standard lifted and tipped out, head thrown back and the body shaking with it; then the standard's
-    butt slammed twice on the ground, the sword cocked; then the sword thrust up high, held."""
     b = Body(rig, hand)
     p = Pole(rig, 'l')
     n = frames_for(seconds)
@@ -63,9 +44,6 @@ def berserker_victory(rig, hand='r', seconds=2.2):
 
 
 def prowl_idle(rig, hand='r', seconds=2.8):
-    """Strider stalking: low and leaning in, stepping softly from foot to foot, the sword held out
-    before him with its point up at the foe and circling, the head low and steady on the foe, turning
-    with each step; the standard planted beside him."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -92,9 +70,6 @@ def prowl_idle(rig, hand='r', seconds=2.8):
 
 
 def command_victory(rig, hand='r', seconds=2.6):
-    """A command to advance: the sword swept back low, then round over his head; then pointed up at
-    the foe as he steps in and tips the standard forward, his head up with a cry; thrust at the foe
-    twice more, and held, pointing the way."""
     b = Body(rig, hand)
     p = Pole(rig, 'l')
     n = frames_for(seconds)

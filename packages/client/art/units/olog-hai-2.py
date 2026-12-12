@@ -1,22 +1,3 @@
-"""The Olog-hai: its 2★ model, with its gear (docs/viewer-spec.md section 4, "Star levels").
-
-The 1★ Olog-hai (olog-hai.py), the armoured troll of Mordor with its war-hammer and round shield, plus
-one piece of gear: spikes of black iron, a row of three standing up and back along the ridge of its
-hump, through the ragged cloth of its livery, and a great horn of iron on the crown of each pauldron.
-They break the line of its back and shoulders into a jagged crest, seen from in front, from behind and
-from above, and leave its head for the mail of its 3★ model (olog-hai-3.py). Its fittings use `trim`
-as on the 1★ model.
-
-It is rigged as the 1★ is: this script imports olog-hai.py, builds it with the spikes (build()), those
-on its hump bound to its spine and those on its pauldrons to its upper arms, as the pauldrons are, and
-finishes it with the 1★'s rig, so it has the same bones and clips and moves as it does at 1★
-(../README.md, Gear models).
-
-    blender --background --factory-startup --python-exit-code 1 --python olog-hai-2.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so its right hand is at -X.
-"""
-
 import importlib
 import os
 import sys
@@ -37,7 +18,6 @@ HORN = 0.2
 
 
 def spikes():
-    """The spikes, made once its arms are on (olog-hai.build())."""
     with bone('spine'):
         for k, (at, way, length, radius) in enumerate(HUMP_SPIKES):
             base = olog.hunched(at - 0.03 * way.normalized())

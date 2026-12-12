@@ -1,24 +1,6 @@
-"""Radagast's options in the roster study (README.md here).
-
-A, Berserker: the wizard's battle stance of Gandalf's A (clips_gandalf.py), the staff in his left hand
-and the bird on his right fist held out at the foe like a falconer's, ready to loose; a roar with the
-staff and the bird flung wide, the staff slammed twice on the ground before him, and raised high.
-B, In character (Bird-tongue): twitchy and birdlike, hopping from foot to foot, pecking and cocking
-his head, chattering to the bird on his fist as he rocks on the staff; a jig, hopping from foot to
-foot with the staff waved overhead, the bird tossed up off his fist and caught again, and a grin with
-the staff and the bird held up.
-
-Wrapped as units/radagast.py wraps his clips: his robe hangs plumb (robed()), the staff, in his left
-hand, is his to move (fit()'s `free`), kept in the hex and out of the ground.
-"""
-
 import math
 
 from clips import Body, Keys, Pole, degrees_of, frames_for, wave
-from mathutils import Quaternion
-from rig import Clip, V
-from study_clips import bob, feet
-
 from clips_gandalf import (
     berserker_staff_idle,
     berserker_staff_victory,
@@ -26,6 +8,9 @@ from clips_gandalf import (
     staff,
     wizard,
 )
+from mathutils import Quaternion
+from rig import Clip, V
+from study_clips import bob, feet
 
 HAND = 'l'
 
@@ -47,7 +32,6 @@ def berserker_victory(rig):
 
 
 def bird_up(rig, ch, fist, rise):
-    """The bird lifted `rise` off the fist, upright in the model's frame, as the fist is posed in `ch`."""
     if rise <= 1e-4:
         return
     perch = rig.solve(ch)[f'hand_{fist}'].turn
@@ -55,9 +39,6 @@ def bird_up(rig, ch, fist, rise):
 
 
 def chatter_idle(rig, hand=HAND, seconds=2.4):
-    """Twitchy as a bird: hopping from foot to foot, the head cocked from side to side and pecking in
-    quick nods, chattering to the bird on his fist held up by his face; the staff, planted, rocked from
-    side to side as he hops."""
     b = Body(rig, hand)
     p = Pole(rig, hand)
     n = frames_for(seconds)
@@ -85,9 +66,6 @@ def chatter_idle(rig, hand=HAND, seconds=2.4):
 
 
 def jig_victory(rig, hand=HAND, seconds=2.8):
-    """A jig: four hops from foot to foot, the staff waved round overhead and the bird tossed up off
-    his fist and caught again; then a last hop and a grin, the staff held up high and the bird on his
-    fist held up beside it, the head cocked."""
     b = Body(rig, hand)
     p = Pole(rig, hand)
     n = frames_for(seconds)
@@ -138,7 +116,6 @@ def jig_victory(rig, hand=HAND, seconds=2.8):
 
 
 def _spun(u):
-    """A turn of u of the way round about the upright: the bird spins once as it is tossed."""
     return Quaternion((0, 0, 1), math.tau * u)
 
 

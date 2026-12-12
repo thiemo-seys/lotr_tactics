@@ -1,44 +1,3 @@
-"""Khamûl the Easterling, second of the Nine: Nazgûl, Rider (docs/design.md section 5), in the Faceted
-style of Gimli, the reference model (gimli.py, docs/viewer-spec.md section 4).
-
-The Black Rider who hunts the hobbits through the Shire, as the books first show him: a tall figure on
-a great black horse, wrapped in a great black cloak and hood so that only his boots in the high
-stirrups show below it, and no face to be seen. He is of the Ringwraith's family (ringwraith.py): the
-same peaked black hood round a faceless dark with the faint gleam of two eyes, the long grey robe
-where the cloak parts, haggard grey hands and a ragged mantle in the team colour. He leans forward in
-the saddle, hunting, his hood thrust ahead, a long sword of pale steel raised in his right hand,
-ready to ride down whatever he finds, the reins gathered in his left.
-
-The horse is the shared one (../mounts.py), black, with a caparison in the team colour hanging down
-its flanks and the breast strap, one foreleg raised to charge and its head turned well to its left,
-so that from behind it shows beside his hood rather than over it. The team colour is the mantle, the
-rim of the hood and the horse's cloth, seen from in front, from behind and from above. From behind,
-the black hood rises over the mantle, and the black cloak falls over the saddle onto the cloth over
-the horse's quarters, so he reads as a Nazgûl rider whichever way he faces.
-
-He is rigged as Éomer is (eomer.py, the reference rider), he and his horse one model on one
-armature, and in the Ringwraith's way (ringwraith.py, the Nazgûl's reference): the hood is his head,
-turning inside the mantle's collar, the mantle rides his spine, and his sleeves bend at the elbow.
-His cloak and the robe in its opening bend at a ring inside the waist, his legs at the knee, at
-rings they had, so the rig costs no triangles; his skirts ride his hips over the horse's back. His
-clips are the library's mounted ones: the horse gallops a stride a hex, tosses its head as he cuts
-down with the sword and goes down with him; his cast, Shadow ride, is a charge (charge), the horse
-springing out at full stretch as he levels the sword at the line. His idle and victory are his own
-(../character/khamul.py; ../README.md, Idle and victory).
-
-His fittings use `trim`, which the client colours iron, silver or gold by star level
-(docs/viewer-spec.md section 4, "Star levels"): the sword's cross-guard and pommel, a round clasp
-closing the mantle at his throat, the stirrups under his boots, the bosses where the breast strap
-meets the caparison and two on the caparison over the croup, and the horse's browband. The sword's
-fittings and the bosses on the croup show from behind, the clasp, the bosses on the breast and the
-browband from in front, and the stirrups from both. His 2★ model is khamul-2.py, which imports this
-script and builds him with a lance in place of the sword (build()), and his 3★ khamul-3.py.
-
-    blender --background --factory-startup --python-exit-code 1 --python khamul.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -154,9 +113,6 @@ KNEE_OVERLAP = 0.03
 
 
 def legs():
-    """Each leg as it was built, through the hip, knee and ankle, but in two at the knee ring, as
-    Éomer's: the thigh carried on past it, the shin from above it. Returns the parts, which the
-    skirts clear."""
     objects = []
     for s in (-1, 1):
         flip = V(s, 1, 1)
@@ -216,8 +172,6 @@ PELVIS, WAIST = PIVOT, V(0, 0.06, 0.955)
 
 
 def ring_round(rx, ry, cy, opening, zs):
-    """N_CLOAK points round from the left edge of the opening, round the back, to the right edge;
-    `zs` is a height or a function of the angle's sine."""
     ring = []
     for i in range(N_CLOAK):
         a = math.radians(-90 + opening + (360 - 2 * opening) * i / (N_CLOAK - 1))
@@ -438,7 +392,6 @@ def sleeve(side, shoulder, elbow, wrist):
 
 
 def fist(name, wrist, elbow, up):
-    """A fist on the hand's bone, its joint at its middle, which it returns."""
     s = 'l' if 'left' in name else 'r'
     ahead = (wrist - elbow).normalized()
     up = (up - up.dot(ahead) * ahead).normalized()
@@ -463,8 +416,6 @@ def sword(made=None):
 
 
 def blade(grip, made=None):
-    """Makes the sword, or `made` in its place, and returns where its point is and the way an edge
-    faces."""
     if made is None:
         return sword_blade(grip)
     made(grip)
@@ -520,10 +471,6 @@ CLIPS = fit({
 
 
 def build(lance=None):
-    """Makes him and his horse in a fresh scene, every part bound to its bone and the joints marked,
-    and returns the rig to finish() them with. His 2★ model (khamul-2.py) passes its lance as
-    `lance`, a function of the grip in his right fist that makes it there in place of the sword,
-    once he leans, as the sword is made."""
     reset()
     make_materials()
     mount = horse(COAT, POINTS, tack='caparison', raised='right', turn=40, rigged=True)

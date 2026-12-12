@@ -1,22 +1,6 @@
-"""Saruman's options in the roster study (README.md here).
-
-A, Berserker: the wizard's battle stance of Gandalf's A (clips_gandalf.py), the palantir held out
-before him like a shield; a roar with the staff and the palantir flung wide, the staff slammed twice
-on the ground before him, and raised high.
-B, In character (The White Hand): he bows his head into the palantir held up before his face, then
-looks up and sweeps the staff across the field, choosing his prey; the palantir and the staff raised
-high together, the staff planted with a crack, and he draws himself up, turned half away, chin up in
-disdain.
-
-Wrapped as units/saruman.py wraps his clips: his beard hangs (hanging()), his robe hangs plumb
-(robed()), the staff is his to move (fit()'s `free`), kept in the hex and out of the ground.
-"""
-
 import math
 
 from clips import Body, Keys, Pole, frames_for, wave
-from rig import Clip, V
-
 from clips_gandalf import (
     berserker_staff_idle,
     berserker_staff_victory,
@@ -24,6 +8,7 @@ from clips_gandalf import (
     staff,
     wizard,
 )
+from rig import Clip, V
 
 ORB = {
     'guard': ((0.05, -0.75, -0.2), None, (0.8, 0.1, -0.6)),
@@ -43,9 +28,6 @@ def berserker_victory(rig):
 
 
 def white_hand_idle(rig, hand='r', seconds=3.2):
-    """Half the loop bowed into the palantir held up before his face, the staff planted; then the head
-    comes up, the palantir sinks to his chest and the staff is lifted and swept across the field from
-    his right to his left, pointing out his prey, the body turning after it; and set down again."""
     b = Body(rig, hand)
     p = Pole(rig, hand)
     n = frames_for(seconds)
@@ -69,9 +51,6 @@ def white_hand_idle(rig, hand='r', seconds=3.2):
 
 
 def white_hand_victory(rig, hand='r', seconds=2.8):
-    """Gathered over the palantir, then the palantir and the staff raised high together, the head
-    thrown back; the staff brought down and planted with a crack, the palantir drawn to his chest; then
-    he draws himself up, turned half away from the fallen, chin up, looking down on them."""
     b = Body(rig, hand)
     p = Pole(rig, hand)
     n = frames_for(seconds)

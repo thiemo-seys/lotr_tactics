@@ -1,36 +1,16 @@
-"""Balin's options in the roster study (README.md here). A is Gimli's Berserker carried over to the
-old captain with his walking axe and Durin's standard: the crouch and the bounce with the axe cocked
-out by his shoulder and the standard planted, the roar with the standard heaved up, and the standard
-driven into the ground twice for the signature; B is the Lord of Moria: rallying his kin, the axe
-pointed at the foe and beckoning them on, then the standard waved high, planted, and a bow, at your
-service.
-
-His clips are fitted as his script fits them (units/balin.py): kept in his hex, the standard held by
-fit(pole='l'), planted as he stands, and his beard hanging from his chin (hanging()). The victories,
-and B's idle, move the standard themselves (`free`), with the pole's channels (clips.Pole).
-
-Coordinates are the rig's: z up, the model faces -Y, its left is +X. Turns are (pitch, tilt, yaw)
-degrees: pitch tips the top forward, tilt to its left, yaw turns the front to its left.
-"""
-
 import math
 
-from clips import Body, Keys, Pole, arc, fit, frames_for, hanging, wave
+from clips import Body, Keys, Pole, fit, frames_for, hanging, wave
 from clips_frodo import blade, looped, roar
 from rig import Clip, V, turn_of
 from study_clips import axe_up, bob, feet
 
 
 def standard(p, lift=0.0, tilt=0.0, dx=0.0):
-    """The standard's channels: lifted by `lift`, moved out by `dx` and tipped `tilt` degrees out to
-    his left about the hand, in the model's frame."""
     return p.channels(p.wrist + V(dx, 0, lift), turn_of((0, tilt, 0)))
 
 
 def balin_berserk_idle(rig, hand='r', seconds=1.6):
-    """A low, wide crouch, bouncing on his toes four times a loop, leaning in, the walking axe
-    cocked out by his shoulder and circling, its long haft down past his side, the standard planted
-    in his other hand, the head darting from foe to foe."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -51,9 +31,6 @@ def balin_berserk_idle(rig, hand='r', seconds=1.6):
 
 
 def balin_berserk_victory(rig, hand='r', seconds=2.4):
-    """A crouch under the standard, then a roar: the standard heaved up and out, the axe flung wide,
-    head thrown back and the body shaking with it; then the standard driven into the ground twice,
-    a stamp with each, the axe cocked; then the axe thrust up high, the standard lifted beside it."""
     b = Body(rig, hand)
     p = Pole(rig, 'l')
     n = frames_for(seconds)
@@ -76,9 +53,6 @@ def balin_berserk_victory(rig, hand='r', seconds=2.4):
 
 
 def rally_idle(rig, hand='r', seconds=3.6):
-    """Rallying his kin: the axe pointed at the foe, leaning in after it; a look back over his
-    shoulder, beckoning them on with the axe, twice; then the standard heaved up and thumped down
-    with a stamp, and a nod."""
     b = Body(rig, hand)
     p = Pole(rig, 'l')
     n = frames_for(seconds)
@@ -110,9 +84,6 @@ def rally_idle(rig, hand='r', seconds=3.6):
 
 
 def lord_victory(rig, hand='r', seconds=2.8):
-    """The standard heaved up and waved high from side to side, the axe raised with it, his head
-    up to watch it fly; then planted with a stamp; then a deep, courtly bow, the axe swept out wide:
-    at your service."""
     b = Body(rig, hand)
     p = Pole(rig, 'l')
     n = frames_for(seconds)

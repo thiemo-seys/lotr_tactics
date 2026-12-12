@@ -1,23 +1,3 @@
-"""Bandobras at the Battle of the Green Fields: his 3★ model, the book moment (docs/viewer-spec.md section
-4, "Star levels").
-
-The same Bandobras as bandobras.py, the big hobbit on his palomino in his waistcoat and short cape, at
-his height in the books: charging the ranks of the goblins of Mount Gram in the Green Fields of the
-Northfarthing, the day he knocked their king Golfimbul's head off with his club (The Hobbit, I; The
-Fellowship of the Ring, Prologue). His horse charges, its left foreleg up, and he has the club swung
-up high and back over his head, about to bring it round, his eyes on the foe. Over his curls is the old Took's green hood, thrown back on his shoulders, a
-hobbit going to war in his own clothes; the club's head is bound with a second iron ring.
-
-This script builds the 1★ model with the horse unrigged and its foreleg raised (bandobras.build()), his
-right arm and the club raised (bandobras.R_ELBOW, R_WRIST and CLUB_UP, read as he is built) and the hood
-and the ring on (`gear`), and finishes it static, without its rig (kit.unbound()), as the book models
-are.
-
-    blender --background --factory-startup --python-exit-code 1 --python bandobras-3.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand, with the club, is at -X.
-"""
-
 import importlib
 import os
 import sys
@@ -36,7 +16,6 @@ RAISED_CLUB = V(-0.25, 0.75, 0.6).normalized()
 
 
 def hood():
-    """The green hood thrown back on his shoulders behind his curls, and the second ring on the club."""
     M['hood'] = material('hood', HOOD, roughness=0.9)
     levels = [
         [(-0.11, 0.06, 0.585), (0.0, 0.1, 0.6), (0.11, 0.06, 0.585)],

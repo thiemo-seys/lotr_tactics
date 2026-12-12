@@ -1,28 +1,15 @@
-"""Boromir's idle and victory, "Horn of Gondor" (../README.md, Idle and victory).
-
-- idle: Loosening his sword arm, the blade swung in a figure of eight at his side, his weight
-  rocking with it, chin up.
-- victory: The horn to his lips and the sword thrust up in a long blast that shakes him, then both
-  arms flung up high, the horn in his fist.
-
-Chosen as option B of the roster study (../anim-study/roster/).
-"""
-
 import math
 
 from clips import Body, Keys, arc, fit, frames_for, wave
 from mathutils import Quaternion, Vector
 from rig import Clip, V, turn_of
-from character.common import axe_up, bob, feet
 
+from character.common import axe_up, bob, feet
 
 FIT = {'between': True}
 
 
 def eight_idle(rig, hand='r', seconds=2.4):
-    """Loosening his sword arm: the sword swung in a figure of eight out at his side, twice a loop,
-    his weight rocking with it from foot to foot, the shoulders rolling, the horn held up at his chest,
-    chin up and the head turning to watch the foe."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -48,9 +35,6 @@ def eight_idle(rig, hand='r', seconds=2.4):
 
 
 def horn_victory(rig, hand='r', seconds=2.5):
-    """The Horn of Gondor: a breath drawn, crouched; then drawn up tall, the horn to his lips and the
-    sword thrust up high, head back, a long blast that shakes him; then the horn lowered and both
-    arms flung up high, the horn in his fist, roaring, held."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg

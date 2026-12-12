@@ -1,33 +1,3 @@
-"""Legolas, the Elf: an Archer of the Fellowship, in the Faceted style (docs/viewer-spec.md section 4).
-
-Tall and slim beside the Dwarf: 1.48 to the crown, shoulders about 0.42 across, long legs and a narrow
-waist, and a smooth, beardless face with pointed ears. Dressed as the films' costume design has him
-with the Fellowship: long platinum-blond hair, with a thin plait from each temple back over the ear and
-a lock falling in front of each shoulder; a green tunic under a leather jerkin, with leather bracers
-on both forearms; and twin long knives with white handles sheathed on his back either side of the
-quiver. The team colour is his tunic, its sleeves and its skirt below the jerkin, and the baldric
-across his chest.
-
-His 3★ model, the book moment (docs/viewer-spec.md section 4, "Star levels"): the same Elf as
-legolas.py, with the bow Galadriel gave him, "a bow such as the Galadhrim used, longer and stouter
-than the bows of Mirkwood, and strung with a string of elf-hair" (The Fellowship of the Ring, II 8),
-at its greatest moment. On the Anduin by night, with Orcs shooting from the eastern shore, he sprang
-ashore, strung it and stood peering back over the River, his head dark against the stars; when a
-great winged shape came out of the blackness in the South, "the great bow of Lórien sang", and the
-shape fell out of the air (II 9). Here he draws it full, to his jaw, aimed up into the sky to his
-left, his head tipped back to follow the arrow.
-
-The bow is the read: taller than he is, stouter than his own bow and bent further, in pale wood,
-white touched with gold, its grip wrapped in leather between collars of `trim` and its tips capped
-with `trim`, and its string of elf-hair nearly white. On his back is the quiver of the Galadhrim that
-came with the bow, between his knives, as on his 2★ model (legolas-2.py). His other fittings, the
-baldric's buckle, the guards of his knives and the quiver's bands and rim, use `trim`.
-
-    blender --background --factory-startup --python-exit-code 1 --python legolas-3.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -113,7 +83,6 @@ def yaw(degrees):
 
 
 def turned(point, degrees):
-    """A point turned about the vertical axis through the origin; positive turns it to his left."""
     return yaw(degrees) @ Vector(point)
 
 
@@ -124,14 +93,11 @@ def turn(objects, degrees):
 
 
 def head_point(p):
-    """A point of his head, built facing ahead, as it is in the pose: tipped back to look up, then
-    turned along the arrow."""
     tip = Matrix.Rotation(math.radians(-HEAD_PITCH), 3, 'X')
     return yaw(HEAD_YAW) @ (NECK + tip @ (Vector(p) - NECK))
 
 
 def bend(root, end, upper, lower, pole):
-    """The middle joint of a limb from root to end, its bones upper and lower long, bent towards pole."""
     root, end, pole = Vector(root), Vector(end), Vector(pole)
     axis = end - root
     reach = min(axis.length, upper + lower - 1e-3)
@@ -144,8 +110,6 @@ def bend(root, end, upper, lower, pole):
 
 
 def nearest_on_path(points):
-    """A function giving the point on the polyline through `points` nearest to a point: the inside of
-    a bent form such as a bow's stave, to wind its faces."""
     points = [Vector(p) for p in points]
 
     def nearest(c):
@@ -222,8 +186,6 @@ OCTAGON = [math.radians(22.5 + 45 * i) for i in range(8)]
 
 
 def torso_point(degrees, z, out=0.0):
-    """The point on the torso's surface at a corner of its octagons (22.5 + 45k degrees from +X) and
-    height z, pushed out by `out`."""
     for (z0, rx0, ry0, cy0), (z1, rx1, ry1, cy1) in zip(TORSO, TORSO[1:]):
         if z0 <= z <= z1:
             t = (z - z0) / (z1 - z0)
@@ -300,7 +262,6 @@ def knives():
 
 
 def fletching(name, base, up, length, width):
-    """Two crossed vanes of feather from `base` along `up`."""
     a, b = frame(up)
     verts, faces = [], []
     for w in (a, b):
@@ -446,7 +407,7 @@ def bow():
         return [c + t * back, c + WIDTH * t * side, c - t * back, c - WIDTH * t * side]
 
     rings = []
-    for k, (u, w, t) in enumerate(STAVE):
+    for k, (_u, _w, t) in enumerate(STAVE):
         if t == 0:
             continue
         rings.append(ring(centres[k], (centres[k + 1] - centres[k - 1]).normalized(), t))

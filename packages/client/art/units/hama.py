@@ -1,42 +1,3 @@
-"""Háma, Doorward of King Théoden: a Man of Rohan on foot, a Guardian (docs/viewer-spec.md section 4).
-
-Built like Gimli (gimli.py), the reference, and in the family of Éomer (eomer.py): every form a
-low-segment shape or a hand-placed set of vertices, shaded flat, in the muted green, gold and earth
-of Rohan. From the books, not the films: the captain of the guards at the doors of Meduseld, who bar
-the way; tall men in long bright corslets, their golden hair braided on their shoulders and the sun
-blazoned on their shields.
-
-A Man, about 1.43 to the top of his helm, and heavier than his kin: broad, in a long mail coat to
-the knees over the green of Rohan, belted, and high boots. A tall helm with a stiff brush of dark
-horse-hair standing along its crest, not Éomer's long white plume; fair braids over his shoulders
-and a full fair beard. A Guardian standing at the door: a big round shield held forward on his left
-arm, the sun on its face, and his ash spear planted upright beside his right foot.
-
-The team colour is the shield's face and his short cloak, a mantle over the shoulders and a cape
-down his back to the hips. From behind, his crested helm, his hair falling over the mantle, the
-spear and the shield's rim show round and above it.
-
-He is rigged as Rohan on foot (../rig.py, ../clips.py), as Éowyn is (eowyn.py): Aragorn's run, and
-the shield held up as he runs. His idle and victory are his own (../character/hama.py; ../README.md,
-Idle and victory). His boots bend at the ring round the ankle and at the top of the cuff, where his
-leg goes into it, and his mail coat at the belt, all at rings they already had, so the rig costs no
-triangles; his cape hangs from a bone of its own and his hair and braids ride his spine, so his helm
-turns within them. The spear is a pole stood beside him, as Aragorn's standard is (fit(pole='r'));
-he thrusts it up over his shield, its point raised and turned out so the long shaft stays in the hex
-and the blow shows from in front and behind.
-
-His fittings, the helm's band, the shield's boss, the belt buckle, the spear's socket and the two
-round brooches that pin his cloak on his shoulders, use `trim`, which the client colours iron,
-silver or gold by star level (docs/viewer-spec.md section 4, "Star levels"); from behind, the band,
-the brooches and the socket show it. The sun on his shield stays gilt. His 2★ model is hama-2.py,
-which imports this script and builds him with its shoulder-guards on (build()), and his 3★ model
-hama-3.py.
-
-    blender --background --factory-startup --python-exit-code 1 --python hama.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand, on the spear, is at -X.
-"""
-
 import math
 import os
 import sys
@@ -45,6 +6,7 @@ import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from clips import fit
 from kit import (
     BOOTS,
     BRASS,
@@ -73,7 +35,6 @@ from kit import (
     tube,
     wind,
 )
-from clips import fit
 from rig import Rig, hold, joint
 
 SKIN = 0xD9A383
@@ -103,7 +64,6 @@ def make_materials():
 
 
 def flat(name, points, faces, mat, normal, lift=0.0):
-    """A flat detail laid on a surface, lifted off it by `lift` along `normal` and wound to face it."""
     normal = Vector(normal).normalized()
     verts = [Vector(p) + lift * normal for p in points]
     return part(name, verts, faces, mat, outward=normal)
@@ -381,8 +341,6 @@ L_SHOULDER, L_ELBOW = V(0.225, 0.01, 0.905), V(0.315, 0.0, 0.715)
 
 
 def arm(side, shoulder, elbow, fist, grip, cuff=True):
-    """A mail sleeve, the green tunic's cuff and a leather bracer, and a fist closed round a grip
-    running along `grip`."""
     s = side[0]
     wrist = fist + (elbow - fist).normalized() * 0.046
     with bone(f'upper_arm_{s}'):
@@ -481,7 +439,6 @@ def spear(fist):
 
 
 def spear_parts(fist):
-    """Builds the spear standing through his fist and returns its point and the way its flat faces."""
     along = (fist - SPEAR_BUTT).normalized()
     top = SPEAR_BUTT + SPEAR_LENGTH * along
     tube('shaft', SPEAR_BUTT + 0.06 * along, top, [(0, 0.02), (1, 0.018)], M['wood'])
@@ -514,9 +471,6 @@ CLIPS = fit({
 
 
 def build(spaulders=None):
-    """Makes him in a fresh scene, every part bound to its bone and the joints marked, and returns the
-    rig to finish() him with. His 2★ model (hama-2.py) passes its shoulder-guards as `spaulders`, a
-    function that makes them on his upper arms, before he leans."""
     reset()
     make_materials()
     legs()

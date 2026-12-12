@@ -1,27 +1,3 @@
-"""Film-look study: Sauron, design a, "In the prologue" (designs.json, README.md).
-
-A copy of his 1★ script (../units/sauron.py), reshaped from an iron-crowned lord in a red cape and a
-robe into the towering figure of black spiked iron: no cape and no robe, but plate from head to foot,
-his legs in cuisses and greaves under a skirt of long iron lames, a closed helm with its crown of
-spikes built into it and a slit visor, pauldrons in stepped lames bristling with spikes, the great
-mace in his right hand, and the One Ring, gold, on a finger of the open left hand he holds up. The
-Eye is gone from his breastplate.
-
-Team colour (tagged `livery` in designs.json): a dull ember glow at his joints, where his plates
-part, at the neck, the waist, the elbows and the knees. The slit of his visor smoulders in an ember
-of its own.
-
-He keeps a rig of his own: the 16 bones of every model and none more, since the cape and the robe
-are gone; his legs now show and bend at the knee, and the front lames of his skirt ride his thighs
-as tassets do, the rest his hips. His clips are the 1★'s, without draped() and robed().
-
-sauron-c.py (the Necromancer) imports this script for his armour.
-
-    film-study/make.sh sauron-a
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -84,16 +60,12 @@ def capped_tube(name, start, end, stations, mats, band_mats=None, n=6, phase=0.0
 
 
 def cone(name, base, apex, r, n, mats, phase=0.0, squash=1.0):
-    """A point: a ring of n round `base` drawn to `apex`, open at the base, which hides inside
-    another part."""
     ring = segment(base, apex, [(0, r)], n, phase, squash)[0]
     verts = ring + [Vector(apex)]
     return part(name, verts, [(i, (i + 1) % n, n) for i in range(n)], mats, inside=base)
 
 
 def blade(name, foot, tip, width, thick, mat):
-    """A flat spike: a diamond in section, wide across `width` (a vector) and thin, from its foot,
-    hidden in a plate, to its point."""
     foot, tip = Vector(foot), Vector(tip)
     w = Vector(width)
     t = (tip - foot).normalized().cross(w).normalized() * thick
@@ -103,7 +75,6 @@ def blade(name, foot, tip, width, thick, mat):
 
 
 def ember_ring(name, start, end, r, n=8):
-    """A glowing seam where two plates part: a short band in the team colour round the joint."""
     tube(name, start, end, [(0, r), (1, r)], M['team'], n=n, phase=360 / n / 2)
 
 
@@ -119,8 +90,6 @@ LIFT = 0.1
 
 
 def leg(side, at, yaw):
-    """A sabaton with a pointed toe, a greave flaring onto it, a knee with an ember seam and a
-    spiked poleyn, and a cuisse up into the skirt."""
     s = side[0]
     turn = Matrix.Rotation(math.radians(yaw), 3, 'Z')
     outlines = [(z, [side_, heel, (-heel[0], heel[1]), (-side_[0], side_[1]), (-toe[0], toe[1]), toe])
@@ -423,7 +392,6 @@ def rig():
 
 
 def armour():
-    """Everything above the legs and the skirt: the torso, the arms, the head and the pauldrons."""
     torso()
     ring_hand()
     head()

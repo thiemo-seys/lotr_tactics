@@ -1,11 +1,3 @@
-"""Film-look study, Sam a, "Gardener of Bag End" (designs.json): sam.py without the elven cloak, dressed
-for the garden as the films first show him. Sandy curls, a cream shirt with its sleeves rolled to the
-elbows, a waistcoat over it, and his gardener's straw hat tied to the back of his pack. The livery,
-which was the cloak, is the waistcoat. He keeps his pan and his sword, and sam.py's rig and clips.
-
-    film-study/make.sh sam-a
-"""
-
 import math
 import os
 import sys
@@ -105,7 +97,6 @@ THATCH_MIDDLE = (5.5, 0.62)
 
 
 def foot(name, ankle, yaw, inner):
-    """A big bare foot, its big toe towards `inner` (+1 for the right foot, -1 for the left)."""
     turn = Matrix.Rotation(math.radians(yaw), 3, 'Z')
     at = V(ankle.x, ankle.y, 0)
 
@@ -249,7 +240,6 @@ def head():
 
 
 def head_ring(z):
-    """The head's half-width, half-depth and centre y at height z."""
     for (z0, *low), (z1, *high) in pairwise(HEAD):
         if z0 <= z <= z1:
             t = (z - z0) / (z1 - z0)
@@ -313,8 +303,6 @@ L_SHOULDER, L_ELBOW, L_WRIST = V(0.156, 0.0, 0.5), V(0.25, 0.02, 0.375), V(0.272
 
 
 def arm(side, shoulder, elbow, wrist, up):
-    """A linen sleeve rolled to the elbow, the bare forearm and a big fist; `up` is where its thumb
-    points. Returns the middle of the fist. The rolled sleeve overlaps the forearm, so it bends."""
     s = side[0]
     with bone(f'upper_arm_{s}'):
         tube(f'sleeve-{side}', shoulder, elbow, [(0, 0.056), (1.1, 0.064)], M['shirt'])
@@ -349,7 +337,6 @@ def pan():
 
 
 def iron(fist):
-    """The pan from the fist up: returns its middle and the way its bottom faces."""
     along = PAN_UP
     turn = math.radians(PAN_TURN)
     ahead = V(math.sin(turn), -math.cos(turn), 0)
@@ -391,7 +378,6 @@ def sword():
 
 
 def blade(fist):
-    """The sword from the fist up: returns its point and the way its right-hand edge faces."""
     width = V(1, 0, 0)
     width = (width - width.dot(SWORD) * SWORD).normalized()
     flat = SWORD.cross(width).normalized()
@@ -453,8 +439,6 @@ COIL = V(0, 0.282, 0.611), (0.092, 0.06), 0.024
 
 
 def pack_ring(z, w, front, back, wrap):
-    """Seven points round the bag counter-clockwise from above, from its left side round the flat
-    back to the front, whose corners wrap forward."""
     middle = (front + back) / 2
     return [V(w, middle, z), V(0.85 * w, back, z), V(-0.85 * w, back, z), V(-w, middle, z),
             V(-0.72 * w, front - wrap, z), V(0, front, z), V(0.72 * w, front - wrap, z)]
@@ -511,7 +495,6 @@ BUCKLE = 0.026, 0.022
 
 
 def buckle(name, centre, along, out):
-    """A square buckle lying on a strap: `along` runs down the strap and `out` away from it."""
     out = out.normalized()
     along = (along - along.dot(out) * out).normalized()
     across = along.cross(out)
@@ -541,8 +524,6 @@ PACK_IN, PACK_TIP = 0.045, 0.025
 
 
 def build():
-    """Makes him in a fresh scene, every part bound to its bone and his joints marked, and returns
-    the rig to finish() him with."""
     reset()
     make_materials()
     legs()

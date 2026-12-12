@@ -1,53 +1,3 @@
-"""Rigs and clips for the game's models (docs/viewer-spec.md section 4, Rigs and clips; README.md).
-
-A rigged model's script does three things as it builds its parts:
-
-- binds each part to a bone, inside `with kit.bone('hand_r'):`, rigidly: every vertex follows that
-  one bone with weight 1, so the faceted parts move as solid pieces;
-- marks its joints with `joint()` next to the parts they belong to, and what each hand holds with
-  `hold()`. Marks are points that lean(), turn() and stoop() carry with the parts, so the bones sit
-  where the joints end up, and the rest pose is the model as built;
-- ends with `finish(name, rig=Rig(clips=...))`, naming a style from the clip library (clips.py), or
-  its own function, for each of the seven clips.
-
-finish() then reads the marks, builds the armature from them (the 16 bones in BONES, and any of the
-script's own), binds the mesh, keyframes every clip at 30 frames a second, checks the bones, the
-binding and the clips, warns about frames that reach outside the hex or under the ground, and
-exports the skin and one glTF animation per clip. Before it makes the clips it keeps each bone's
-vertices, so a clip style can measure the parts it moves (`points()`, `lowest()`), such as a sole
-it keeps on the ground.
-
-Riders. A rider and its mount are one model on one armature: the mount's script binds its parts to
-bones of its own, named mount_..., and returns a `Mount`, which the rider's Rig takes
-(`Rig(kind='mounted', mount=...)`). The rider's hips then hang from the mount's seat, its body; its
-feet are placed, and its hands' paths in the model's frame drawn, on the seat's frame, so they go
-with the mount; and the mount's legs are posed by IK on the ground as the rider's legs are on foot.
-mounts.py builds the horse and units/eomer.py, the reference rider, rides it.
-
-Beasts. A beast with no rider, the warg and the Mûmak, is rigged as a mount alone: its script binds
-its parts to mount_... bones and passes its Mount to `Rig(kind='beast', mount=...)`, or 'large-beast'
-for a Large one. It has `root` and the mount's bones, hanging from it as they would under a rider, and
-none of the 16 bones of a figure, so the mounted clip styles drive it without their rider (clips.py,
-Beasts). beasts.py builds the warg and units/warg.py rigs it, and units/mumak.py builds and rigs the
-Mûmak.
-
-Creatures of their own shape. The Watcher in the Water is neither a figure nor a beast: its script binds
-its parts to bones of its own (`body`, and its tentacles' chains) and passes them to
-`Rig(kind='large-creature', bones=...)`. It has `root` and those bones alone, and its clips are its own
-functions (units/watcher.py). Shelob is one too, on the same kind: her fore-body, fangs, abdomen and
-sting and her eight legs of three bones, posed by IK of her script's own (units/shelob.py).
-
-Poses. A clip gives, for each frame, a few channels (clips.py lists them); `Rig.solve()` turns them
-into a motion for each bone, with two-bone IK for arms and legs that have a target. Turns are in
-degrees about the armature's own axes, in the rest pose, relative to the parent bone:
-
-- pitch, about X: positive tips the top forward (towards -Y), as lean() does;
-- tilt, about Y: positive tips the top towards the model's left (+X);
-- yaw, about Z: positive turns the front towards the model's left (+X), as turn() does.
-
-Coordinates are Blender's: z up, the model faces -Y, its left is +X.
-"""
-
 import importlib
 import math
 import os
@@ -107,9 +57,6 @@ ACTIONS = ('attack', 'cast')
 
 
 def crowding(co, ahead: bool):
-    """How far each point is from the centre, as a share of how far it may reach in its direction
-    (docs/viewer-spec.md section 4, Size): over 1 is outside. Within the hex (kit.HEX_RADIUS), or with
-    `ahead`, for an attack or cast, up to kit.AHEAD_REACH within kit.AHEAD_ANGLE of straight ahead (-Y)."""
     from kit import AHEAD_ANGLE, AHEAD_REACH, HEX_RADIUS
 
     radii = np.hypot(co[:, 0], co[:, 1])
@@ -120,12 +67,6 @@ def crowding(co, ahead: bool):
 
 
 def measured(co, ahead: bool):
-    """How far each point is from the centre on the ground, measured against the hex: its distance, and
-    with `ahead`, for an attack or cast, for a point in the wedge ahead (crowding()), its distance times
-    kit.HEX_RADIUS / kit.AHEAD_REACH. So kit.HEX_RADIUS is the edge of the clip's room in every
-    direction, and a fitted clip that keeps what its hands hold `room` (clips.ROOM) from the centre by
-    this measure keeps it the same share inside its room ahead as to its sides. Without `ahead` it is
-    the distance, exactly."""
     from kit import AHEAD_ANGLE, AHEAD_REACH, HEX_RADIUS
 
     radii = np.hypot(co[:, 0], co[:, 1])
@@ -140,14 +81,6 @@ DATA = os.path.join(CLIENT, '..', 'sim', 'src', 'data')
 
 
 class Timing:
-    """When a fighter's attack strikes and its cast is at its height, in frames, from the sim's data and
-    the viewer's (timing()): `melee` (range 1) or not, `strike` (the frame its blow lands or its shot
-    leaves), `release` (the frame its ability's effects leave or land, or its dash or charge sets off: its
-    wind-up), `hits` (the frames each of its ability's hits is struck or loosed on, the first at the
-    release), and `dash`, whether its ability dashes or charges, so `move` carries it on from the release.
-    A fighter with no ability (`ability` False: some monsters and the summons) never casts, so it has no
-    release or hits, and its model no `cast` (wanted())."""
-
     def __init__(self, unit, melee, strike, release, hits, dash):
         self.unit, self.melee, self.strike, self.release, self.hits, self.dash = unit, melee, strike, release, hits, dash
 
@@ -156,14 +89,10 @@ class Timing:
         return self.release is not None
 
     def wanted(self) -> tuple:
-        """The clips its model has, in order: all of CLIPS, or without `cast` for a fighter with no ability."""
         return CLIPS if self.ability else tuple(c for c in CLIPS if c != 'cast')
 
 
 def character_clips(unit: str) -> dict:
-    """A unit's idle and victory in its own character, `{clip: spec}` from character/<id>.py (README.md,
-    Idle and victory), for Rig.build() to take where its script gives none of its own; nothing for a
-    unit without a module there, such as a monster or a summon."""
     module = unit.replace('-', '_')
     if not os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'character', f'{module}.py')):
         return {}
@@ -172,7 +101,6 @@ def character_clips(unit: str) -> dict:
 
 
 def ticks(seconds: float) -> int:
-    """Seconds as ticks (frames), as the sim's toTicks() rounds them: Math.round, halves up."""
     return math.floor(seconds * FPS + 0.5)
 
 
@@ -193,12 +121,6 @@ SUMMON_STATS = {'orc-grunt': ('templates.ts', 'ORC_GRUNT_STATS'), 'eye-nazgul': 
 
 
 def timing(unit: str) -> Timing:
-    """A unit's, monster's or summon's Timing, read from packages/sim/src/data (units.ts for each unit's
-    template, wind-up, hits and dash; templates.ts for which templates are melee, MELEE_TEMPLATES;
-    monsters.ts for each monster's range, and its ability's wind-up, hits and dash if it has one; SUMMONS
-    in units.ts for the summons, which have none, with their range from SUMMON_STATS; rules.ts for the
-    ticks a second, the melee blow's delay and the gap between hits) and the viewer's playback.ts
-    (SHOT_DELAY_TICKS). The units are in data/units/, a file for each origin, gathered by units.ts."""
     if not _TIMINGS:
         rules = _read(DATA, 'rules.ts')
         if _number(rules, 'TICKS_PER_SECOND') != FPS:
@@ -269,10 +191,6 @@ def V(x, y, z):
 
 
 def joint(name: str, point) -> bpy.types.Object:
-    """Marks a joint (BONES lists the ones every model needs) at `point`, as the parts round it are
-    built: a one-vertex mesh that lean(), turn() and stoop() carry along with the parts, which
-    finish() reads and removes. Make it where the parts it moves with are made, so it ends up
-    in the same set of parts a pose is given to."""
     data = bpy.data.meshes.new(f'joint-{name}')
     data.from_pydata([tuple(point)], [], [])
     obj = bpy.data.objects.new(f'joint-{name}', data)
@@ -282,23 +200,17 @@ def joint(name: str, point) -> bpy.types.Object:
 
 
 def hold(hand: str, grip, tip, face) -> None:
-    """Says what a hand ('l' or 'r') holds, so clips can aim it: it runs from `grip` to its business
-    end at `tip` (an axe's head, a blade's point, a staff's top, a bow's upper end), and faces from
-    there towards the point `face` (a blade's edge, a shield's front, where a bow shoots). Mark it
-    with the item, so it is posed with it."""
     joint(f'grip_{hand}', grip)
     joint(f'tip_{hand}', tip)
     joint(f'face_{hand}', face)
 
 
 def turn_of(degrees) -> Quaternion:
-    """A turn given as (pitch, tilt, yaw) in degrees about the armature's X, Y and Z, pitch first."""
     p, t, y = degrees
     return Euler((math.radians(p), math.radians(t), math.radians(y)), 'XYZ').to_quaternion()
 
 
 def basis(a, b) -> Matrix:
-    """An orthonormal frame with its first axis along `a` and its second towards `b`."""
     x = Vector(a).normalized()
     y = Vector(b) - Vector(b).dot(x) * x
     if y.length < 1e-9:
@@ -308,14 +220,10 @@ def basis(a, b) -> Matrix:
 
 
 def aligning(a_from, b_from, a_to, b_to) -> Quaternion:
-    """The rotation taking direction `a_from` to `a_to`, with `b_from` turned towards `b_to`."""
     return (basis(a_to, b_to) @ basis(a_from, b_from).transposed()).to_quaternion()
 
 
 def two_bone(start, target, l1, l2, pole):
-    """Two-bone IK: where the middle joint and the end go for bones of lengths l1 and l2 from
-    `start` to reach `target`, the middle joint bending towards `pole`. Out of reach, the end
-    points at the target as far as it goes."""
     d = target - start
     dist = d.length
     ahead = d / dist if dist > 1e-9 else Vector(pole).orthogonal().normalized()
@@ -331,8 +239,6 @@ def two_bone(start, target, l1, l2, pole):
 
 
 class Motion:
-    """How a bone moves in a pose: a vertex at x in the rest pose goes to `at + turn @ (x - head)`."""
-
     __slots__ = ('turn', 'at', 'head')
 
     def __init__(self, turn: Quaternion, at: Vector, head: Vector):
@@ -343,19 +249,6 @@ class Motion:
 
 
 class Mount:
-    """What a mount adds to its rider's rig, for Rig(mount=...) (docs/viewer-spec.md section 4): a
-    rider and its mount are one model on one armature, the rider's `hips` hanging from the mount's
-    `seat` bone, so the rider moves with it.
-
-    `bones` are the mount's own, `{name: (parent, head joint, tail joint)}`, each named mount_...,
-    parents before children and the first hanging from `root`. `legs` gives each of MOUNT_LEGS
-    that the mount stands on its three bones from the body down, (upper, lower, foot), which clips
-    pose by IK on the ground as they pose a rider's legs (clips.py), and `bends` the way each leg's
-    middle joint points as it bends: forward for a horse's knee, back for its hock. `raised` names a
-    leg the mount holds up as it stands, ready to charge, or None. `free` names bones of the mount's
-    that its script moves itself, such as the Mûmak's trunk, which clips.mount_grounded() doesn't hold
-    the body up by (the script keeps them out of the ground)."""
-
     def __init__(self, bones, legs, bends, seat: str = 'mount_body', raised=None, free=()):
         self.bones = {name: tuple(spec) for name, spec in bones.items()}
         self.free = tuple(free)
@@ -381,16 +274,6 @@ class Mount:
 
 
 class Clip:
-    """A clip: its length in frames (the frame of its last key; a loop's last frame is its first
-    again), whether it loops, the frames it marks (`strike` for an attack, `height` for a cast, and
-    for a cast that sets off on a dash or charge `off`, where it springs, clips.py), the frames each
-    of a cast's hits is struck or loosed on (`hits`, the first its height: one, unless it looses or
-    strikes again), `begin`, how far into its first key it begins once retimed, if not clips.BEGIN of the
-    way from rest, `muzzle`, for a ranged attack, where its shot leaves: `(bone, point)`, a point on the
-    model as built that the bone carries (the arrow's rest on the bow, a staff's head, a stone in the
-    fingers), which Rig.export() poses on the strike frame; and `pose(frame)`, the channels at a frame
-    (clips.py)."""
-
     def __init__(self, frames: int, pose, loop: bool = False, marks=None, hits=None, begin=None, muzzle=None):
         self.frames, self.pose, self.loop, self.marks = frames, pose, loop, dict(marks or {})
         self.hits = list(hits) if hits is not None else None
@@ -398,7 +281,6 @@ class Clip:
         self.muzzle = muzzle
 
     def with_pose(self, pose) -> 'Clip':
-        """This clip with another pose function, as a wrapper fitting it to a model makes it."""
         return Clip(self.frames, pose, self.loop, self.marks, self.hits, self.begin, self.muzzle)
 
     @property
@@ -407,21 +289,6 @@ class Clip:
 
 
 class Rig:
-    """A model's skeleton and clips. `clips` gives each of CLIPS a style from clips.py, as
-    `(name, {options})` or a name alone, or a function `rig -> Clip` of the script's own: all seven,
-    or the six without `cast` for a monster or summon with no ability (Timing.wanted()). `bones`
-    adds the script's own bones, `{name: (parent, head joint, tail joint)}`, such as a cape's.
-    `kind` sets the bone budget and the size limit: 'foot', 'large' or 'mounted', or 'beast' or
-    'large-beast' for a beast with no rider, or 'large-creature' for a creature of its own shape. A
-    rider passes its `mount` (Mount), whose bones join the rig and whose seat its hips hang from. A beast
-    passes its own body as `mount` too, and has its bones and `root` alone, none of a figure's (`beast`).
-    A creature has no mount, and `root` and its own `bones` alone (`figure` is false for both). A 2★
-    gear model finishes with its 1★ model's rig,
-    `geared()`, which raises the size limit to GEAR_BYTES.
-
-    finish() reads the joints, after which the rig's measurements (`joint()`, `held()`, `rest`,
-    `height`) are there for the clip styles."""
-
     def __init__(self, clips, bones=None, kind: str = 'foot', mount=None):
         if kind not in MAX_BONES:
             raise ValueError(f'a rig\'s kind is one of {", ".join(MAX_BONES)}, not "{kind}"')
@@ -471,14 +338,11 @@ class Rig:
         self._points = {}
 
     def geared(self) -> 'Rig':
-        """This rig, a 1★ model's, for its 2★ gear model, the 1★ model with its gear (README.md, Gear
-        models): the same bones and clips, with a gear model's size limit (GEAR_BYTES)."""
         self.gear = True
         return self
 
 
     def read_joints(self) -> None:
-        """Reads the joint marks where the model's posing left them, and removes them."""
         scene = bpy.context.scene
         marks = [o for o in scene.objects if o.get('joint')]
         for o in marks:
@@ -505,13 +369,10 @@ class Rig:
         return (self.joints[tail] - self.joints[head]).length
 
     def reach(self, limb: str) -> float:
-        """How far an arm or leg reaches, from shoulder to wrist or hip to ankle, straightened."""
         upper, lower, _ = self.limbs[limb]
         return self.length(upper) + self.length(lower)
 
     def held(self, hand: str):
-        """What a hand holds: (grip, tip, axis, face), with `axis` from the grip to the tip and
-        `face` square to it; or None if it holds nothing."""
         if f'grip_{hand}' not in self.joints:
             return None
         grip, tip = self.joints[f'grip_{hand}'], self.joints[f'tip_{hand}']
@@ -521,7 +382,6 @@ class Rig:
         return grip.copy(), tip.copy(), axis, face
 
     def _item(self, hand: str):
-        """The axis and face a hand's aim turns: its item's, or the hand's own."""
         held = self.held(hand)
         if held is not None:
             return held[2], held[3]
@@ -530,8 +390,6 @@ class Rig:
         return axis.normalized(), self._hinge(f'arm_{hand}')
 
     def _hinge(self, limb: str) -> Vector:
-        """The axis a limb's middle joint bends about in the rest pose: for a mount's leg, which may
-        stand straight, the way it bends when it bends towards its pole."""
         upper, lower, _ = self.limbs[limb]
         u1 = self.joints[self.bones[upper][2]] - self.joints[self.bones[upper][1]]
         u2 = self.joints[self.bones[lower][2]] - self.joints[self.bones[lower][1]]
@@ -545,8 +403,6 @@ class Rig:
         return n.normalized()
 
     def _pole(self, limb: str) -> Vector:
-        """Where a limb's middle joint points in the rest pose, away from the line through its ends:
-        for a mount's leg, the way it bends (Mount), square to that line."""
         upper, lower, _ = self.limbs[limb]
         start = self.joints[self.bones[upper][1]]
         middle = self.joints[self.bones[upper][2]]
@@ -558,7 +414,6 @@ class Rig:
 
     @property
     def rest(self) -> dict:
-        """Every channel's value in the rest pose (clips.py lists the channels)."""
         r = {'hips_at': V(0, 0, 0)} if self.figure else {}
         for bone in self.bones:
             if bone != 'root':
@@ -579,15 +434,11 @@ class Rig:
         return r
 
     def aim(self, hand: str, axis, face) -> Quaternion:
-        """The turn of `hand` from its rest that points what it holds along `axis`, its edge or
-        front towards `face`: a value for the `hand_r_aim` channel."""
         rest_axis, rest_face = self._item(hand)
         return aligning(rest_axis, rest_face, Vector(axis), Vector(face))
 
     @property
     def trunk(self) -> list:
-        """The bones the hips carry with them, and no arm or leg does: the hips, the spine, the head
-        and the script's own bones on them, such as a cape. Raising the hips raises these alike."""
         limbs = {b for chain in LIMBS.values() for b in chain}
         out = []
         for name in self.bones:
@@ -599,14 +450,9 @@ class Rig:
         return out
 
     def points(self, bone: str) -> np.ndarray:
-        """The vertices that follow `bone`, where they are in the rest pose: an array of (x, y, z)
-        rows, empty if none do."""
         return self._points.get(bone, np.zeros((0, 3)))
 
     def lowest(self, channels: dict, bones=None) -> float:
-        """How high the lowest vertex of the model, or of the parts on `bones`, is in the pose of
-        some channels: below 0 where the pose reaches under the ground, and infinite if the bones
-        have no parts."""
         motions = self.solve(channels)
         low = math.inf
         for bone in self._points if bones is None else bones:
@@ -619,12 +465,6 @@ class Rig:
 
 
     def solve(self, channels: dict) -> dict:
-        """Each bone's Motion for a pose's channels (clips.py). Channels left out keep the rest
-        pose. An arm whose hand has a target (`hand_r_at`), a leg whose foot has one (`foot_r_at`)
-        and a mount's leg whose foot has one (`mount_fore_l_at`) are posed by IK; otherwise each of
-        their bones turns as given. The script's own bones and the mount's may move as well as
-        turn (`mount_body_at`). A rider's frame is its mount's seat, which its hips hang from and
-        its feet and its hands' paths drawn in the model's frame (`hand_r_world`) move with."""
         ch = channels
         j = self.joints
         motions = {}
@@ -689,7 +529,6 @@ class Rig:
         return motions
 
     def order(self) -> list:
-        """The bones, each after the bone it hangs from."""
         out = []
 
         def visit(name):
@@ -704,11 +543,6 @@ class Rig:
         return out
 
     def between(self, a: dict, b: dict, u: float) -> dict:
-        """The Motions the client shows a share `u` of the way from one keyed frame's Motions (solve())
-        to the next's: three.js turns each bone from its parent the short way round between the two
-        (a slerp), and moves the hips, and a bone a clip moves, in a straight line, as a glTF's linear
-        keys ask. So a bone that turns far in one frame swings round, carrying all below it, rather
-        than taking the path the clip's frames trace (docs/viewer-spec.md section 5)."""
         out = {}
         for name in self.order():
             parent = self.bones[name][0]
@@ -726,10 +560,6 @@ class Rig:
         return out
 
     def _own(self, motions, ch, fk, bones) -> None:
-        """Poses bones not posed yet, in order, each from its parent: a mount's leg whose foot has a
-        target (`mount_fore_l_at`, where the foot's head goes on the ground's frame) by IK, its knee
-        towards `mount_fore_l_bend` and its foot turned by its own channel on the ground's frame, as
-        a rider's feet are; every other bone by its own turn."""
         j = self.joints
         for bone in bones:
             if bone in motions:
@@ -747,7 +577,6 @@ class Rig:
                 motions[bone] = fk(bone, motions[self.bones[bone][0]])
 
     def _limb(self, motions, limb, parent, target, pole):
-        """Poses a limb's two upper bones by IK so its end reaches `target`."""
         upper, lower, _ = self.limbs[limb]
         j = self.joints
         a, b, c = j[self.bones[upper][1]], j[self.bones[upper][2]], j[self.bones[lower][2]]
@@ -760,8 +589,6 @@ class Rig:
         motions[lower] = Motion(aligning(c - b, hinge, end - middle, bent), middle, b)
 
     def _locals(self, motions, moving=()):
-        """Blender's pose for some Motions: each bone's rotation, and the location of the hips and
-        of the bones in `moving`."""
         bones = self.armature.data.bones
         out = {}
         for name, motion in motions.items():
@@ -779,7 +606,6 @@ class Rig:
 
 
     def check_parts(self, parts) -> None:
-        """Fails unless every vertex of every part follows exactly one of the rig's bones."""
         for o in parts:
             if o.type != 'MESH':
                 raise RuntimeError(f'{o.name}: a rigged model is made of meshes only')
@@ -793,8 +619,6 @@ class Rig:
                     raise RuntimeError(f'{o.name}: every vertex must follow one bone with weight 1')
 
     def build(self, model: bpy.types.Object, height: float) -> None:
-        """Builds the armature and binds `model` to it, makes and checks the clips, and warns about
-        frames that reach outside the hex."""
         self.height = height
         unit = re.sub(r'-[23]$', '', model.name)
         self.timing = timing(unit)
@@ -827,7 +651,6 @@ class Rig:
               + (f'; its shot leaves from {self.muzzle()}' if self.clips['attack'].muzzle is not None else ''))
 
     def _measure(self, model) -> None:
-        """Keeps each bone's vertices as the model stands, for points() and lowest()."""
         groups = {g.index: g.name for g in model.vertex_groups}
         points = {}
         for v in model.data.vertices:
@@ -930,7 +753,6 @@ class Rig:
             raise RuntimeError('its ability dashes or charges from its release, so its cast must spring then (`off`)')
 
     def _keyframe(self, name: str, clip: Clip) -> None:
-        """The clip as an action of its own, keyed on every frame, with a slot for the armature."""
         action = bpy.data.actions.new(name)
         slot = action.slots.new(id_type='OBJECT', name=self.armature.name)
         strip = action.layers.new('clip').strips.new(type='KEYFRAME')
@@ -969,8 +791,6 @@ class Rig:
             curve.update()
 
     def _play(self, name: str) -> None:
-        """Puts a clip on the armature, or none, from the rest pose: a bone the clip has no curves
-        for stays at rest, as the exporter and the client leave it."""
         data = self.armature.animation_data
         data.action = None
         for bone in self.armature.pose.bones:
@@ -982,11 +802,6 @@ class Rig:
         data.action_slot = action.slots[0]
 
     def _check_frames(self, model) -> None:
-        """Poses the model in every frame of every clip, as Blender plays the actions back, and
-        between them as the client does (between()), and warns when one reaches outside its room
-        (crowding(): the hex, or for an attack or cast further ahead) or under the ground, or the
-        death doesn't end low. Fails if Blender's pose doesn't match the rig's own (a mistake in this
-        kit)."""
         from kit import AHEAD_ANGLE, AHEAD_REACH, HEX_RADIUS
 
         scene = bpy.context.scene
@@ -1066,10 +881,6 @@ class Rig:
         scene.frame_set(0)
 
     def muzzle(self):
-        """Where a ranged attack's shot leaves on its strike frame, as the attack's style names it
-        (Clip.muzzle), in the model's frame as the client loads it: glTF's, y up and +z the way the
-        model faces (Blender's (x, y, z) is glTF's (x, z, -y)), rounded to 4 places; None for an attack
-        that names none, a melee blow."""
         clip = self.clips['attack']
         if clip.muzzle is None:
             return None
@@ -1078,12 +889,6 @@ class Rig:
         return [round(c, 4) + 0.0 for c in (at.x, at.z, -at.y)]
 
     def export(self, model: bpy.types.Object, out: str) -> None:
-        """Exports the mesh, its skin and one animation per clip, sampled on every frame. The
-        armature's extras carry `reach`: the furthest from its centre any frame of any clip takes the
-        model, on frames or between them as the client shows them, which the client bounds its meshes
-        by (docs/viewer-spec.md section 4, "Models"); `strike` and `hits`, when it strikes and casts (no
-        `hits` for a fighter with no ability, which has no cast);
-        and for a ranged attack `muzzle`, where its shot leaves (muzzle())."""
         for o in bpy.context.scene.objects:
             o.select_set(o in (model, self.armature))
         self.armature['reach'] = round(max(self.radius, self.radius_between), 4)

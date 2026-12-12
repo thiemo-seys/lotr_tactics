@@ -1,30 +1,16 @@
-"""Merry's idle and victory, "Knife-fighter" (../README.md, Idle and victory).
-
-- idle: Weaving from foot to foot on his toes, the blade held low and forward, feinting quick jabs
-  and beckoning the foe on.
-- victory: The stab that brought down the Witch-king, driven home from his hip; then the blade to
-  his brow in an esquire's salute, and up on a hop.
-
-Chosen as option B of the roster study (../anim-study/roster/).
-"""
-
 from clips import Body, Keys, arc, fit, frames_for, wave
 from rig import Clip, V
-from character.common import axe_up, bump, feet
 
+from character.common import axe_up, bump, feet
 
 WIDE = 0.4
 
 
 def guard(b, x=-0.08, y=-0.72, z=-0.05, elbow=(0.9, 0.1, -0.4)):
-    """The empty guard hand up before him, by its shoulder (Body.near())."""
     return b.arm(b.off, b.near(x, y, z, b.off), elbow=elbow)
 
 
 def fighter_idle(rig, hand='r', seconds=2.4):
-    """A knife-fighter on his toes: weaving from side to side, stepping onto each foot in turn, the
-    barrow-blade held low and forward and twice a loop feinting a quick jab, the guard hand out before
-    him beckoning the foe on, the head low and steady, cocked to one side."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -53,10 +39,6 @@ def fighter_idle(rig, hand='r', seconds=2.4):
 
 
 def esquire_victory(rig, hand='r', seconds=2.5):
-    """The stab that brought down the Witch-king: dropped low, the blade drawn back by his hip and
-    driven forward and up at full stretch; then up straight, heels together, the blade raised before
-    his face in an esquire's salute; then a hop with the blade thrust high, landing proud, the guard
-    fist on his hip."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg

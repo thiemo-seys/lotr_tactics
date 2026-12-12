@@ -1,32 +1,3 @@
-"""Gollum, once Sméagol: Hobbit, Burglar, a 3-cost unit (docs/design.md section 5), in the Faceted
-style of Gimli, the reference model (gimli.py, docs/viewer-spec.md section 4), and of Frodo's family
-(frodo.py), which sets the Hobbits' look.
-
-The same Gollum as gollum.py, after the films' creature: a hobbit of the Stoor kind wasted by the Ring
-to skin and bone, grey-white from long years kept from the sun, and almost naked, his ribs standing out
-in ridges along his sides and the knobs of his spine down his hunched back, his arms and legs long and
-thin, his fingers thin and bony, his feet long, flat and splayed, a few lank strands of hair on his
-bald head, and huge pale-blue eyes, a rim of white round each, with a small dark pupil. He has no
-blade: his weapons are his teeth and his hands. He wears nothing but a ragged loincloth, a flap in
-front and one behind, with a cord tied round it.
-
-His 3★ model, the book moment (docs/viewer-spec.md section 4, "Star levels"): Gollum at the Forbidden
-Pool below Henneth Annûn (The Two Towers, IV 6). By night he has been fishing in the pool, where it is
-death for a stranger to be found, and he squats on a rock at its edge with his catch, muttering to
-himself over it, heedless of the archers in the dark above him. He crouches as he does at 1★, but up
-on the rock, so he sits higher and there is more of him to see. One fish is crosswise in his jaws;
-another, a fat one, hangs by the head from his right fist, held out at his side so its whole shape and
-its forked tail show from in front and from behind; the claws of his left hand hook over the rock's
-edge. His huge eyes shine in the dark like lamps, their pale blue brighter than at 1★. The fish are
-dark olive-grey on the back over pale flanks, and the rock is wet grey stone. His loincloth is the team
-colour, as at 1★, and his scraps of goblin metal `trim`: a crude buckle on his cord, at the small of
-his back, and a clip bent round a lock of his hair over his left ear. No Ring.
-
-    blender --background --factory-startup --python-exit-code 1 --python gollum-3.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -107,7 +78,6 @@ CURL_SPAN = 0.16
 
 
 def hunched(p):
-    """Where a point of the upright body is once he crouches."""
     p = Vector(p)
     t = clamp01((p.z - MID.z) / CURL_SPAN)
     if t > 0:
@@ -122,7 +92,6 @@ def hunch(objects):
 
 
 def bend(root, end, upper, lower, pole):
-    """The middle joint of a limb from root to end, its bones upper and lower long, bent towards pole."""
     root, end, pole = Vector(root), Vector(end), Vector(pole)
     axis = end - root
     reach = min(axis.length, upper + lower - 1e-3)
@@ -166,7 +135,6 @@ def torso():
 
 
 def torso_at(z):
-    """The half-width, half-depth and centre y of the body at height z, upright."""
     for (z0, *a), (z1, *b) in zip(TORSO, TORSO[1:]):
         if z0 <= z <= z1:
             t = (z - z0) / (z1 - z0)
@@ -182,15 +150,12 @@ BUCKLE = (0.01, 0.031, 0.024)
 
 
 def band_at(z):
-    """The half-width and half-depth of the loincloth's band at height z, upright."""
     (z0, rx0, ry0), (z1, rx1, ry1) = LOIN_LOW, LOIN_HIGH
     t = (z - z0) / (z1 - z0)
     return rx0 + (rx1 - rx0) * t, ry0 + (ry1 - ry0) * t
 
 
 def flap(name, top, drops, rags, out):
-    """A ragged flap of cloth hanging straight down from the points `top`, each by its `drops`, with a
-    rag hanging further between each two by `rags`, its hem pushed `out`."""
     n = len(top)
     bottom = [p + out - V(0, 0, d) for p, d in zip(top, drops)]
     verts = list(top) + bottom
@@ -202,7 +167,6 @@ def flap(name, top, drops, rags, out):
 
 
 def loincloth():
-    """The band, which crouches with his hips, and its two flaps, which hang straight down from it."""
     n = 8
     z0, rx0, ry0 = LOIN_LOW
     z1, rx1, ry1 = LOIN_HIGH
@@ -250,8 +214,6 @@ def skull_rings():
 
 
 def on_skull(x, y, z, lift):
-    """The point of the skull's surface at height z in the direction of (x, y) from its middle, `lift`
-    out from it."""
     rings = skull_rings() + [[APEX] * 8]
     heights = [ring[0].z for ring in rings]
     k = max(i for i, h in enumerate(heights[:-1]) if h <= z) if z >= heights[0] else 0
@@ -275,7 +237,6 @@ def on_skull(x, y, z, lift):
 
 
 def head():
-    """The head in its own frame, upright and facing -Y, its origin under the chin."""
     rings = skull_rings()
     verts, faces, _ = loft(rings)
     apex = len(verts)
@@ -361,7 +322,6 @@ def hair():
 
 
 def head_frame(at):
-    """The matrix that carries the head from its own frame to `at`, its socket, tipped back."""
     return (Matrix.Translation(at) @ Matrix.Rotation(math.radians(HEAD_TILT), 4, 'X')
             @ Matrix.Scale(HEAD_SCALE, 4) @ Matrix.Translation(-HEAD_SOCKET))
 
@@ -373,8 +333,6 @@ LEG = [0.052, 0.037, 0.031]
 
 
 def hand(name, wrist, ahead, up, inner, fingers):
-    """A long thin hand: a flat palm from `wrist` along `ahead`, its back towards `up`, and fingers
-    given in its own frame as (knuckle, middle, tip, radius), each point (along, inwards, up)."""
     ahead = Vector(ahead).normalized()
     up = Vector(up)
     up = (up - up.dot(ahead) * ahead).normalized()
@@ -408,9 +366,6 @@ L_WRIST, L_AHEAD, L_UP = V(0.21, -0.17, 0.045), V(-0.05, -1, -0.3), V(0, 0, 1)
 
 
 def arms(fist, through):
-    """Each arm from the hunched shoulder, the elbow bent out like a spider's: the left to his hand on
-    the rock, the right up to his fist round a fish at `fist`, the fish running through it along
-    `through`."""
     shoulder = hunched(V(0.1, 0.12, 0.405))
     elbow = bend(shoulder, L_WRIST, UPPER_ARM, FOREARM, shoulder + V(0.7, 0.3, 0.12))
     bent_tube('arm-left', [shoulder, elbow, L_WRIST + 0.02 * L_AHEAD.normalized()], ARM, M['skin'], n=6)
@@ -436,9 +391,6 @@ TAIL_FIN = 0.075, 0.055, 0.025
 
 
 def fish(name, snout, tail, back, deep=1.0):
-    """A fish from its `snout` to the root of its tail, its back towards `back`, `deep` times as deep
-    in the body as FISH_BODY: a dark back over pale flanks and belly, a forked tail and a fin on its
-    back."""
     snout, tail = Vector(snout), Vector(tail)
     axis = tail - snout
     length = axis.length
@@ -478,7 +430,6 @@ HEAD_OUT = 0.03
 
 
 def catch(mouth):
-    """The fish in his teeth, and the one in his hand."""
     length, offset, along, back = BITTEN
     along = along.normalized()
     middle = mouth + offset
@@ -515,8 +466,6 @@ L_FOOT, L_YAW = V(0.16, 0.11, 0), 20
 
 
 def foot(name, at, yaw, inner):
-    """A big bare foot at `at`, turned by `yaw`, its big toe towards `inner` (+1 for the right foot,
-    -1 for the left); returns where the shin goes into it."""
     spin = Matrix.Rotation(math.radians(yaw), 3, 'Z')
 
     def place(p):
@@ -533,7 +482,6 @@ def foot(name, at, yaw, inner):
 
 
 def legs():
-    """Each leg from the hip to its foot, the knee bent high, out and forward: a frog's crouch."""
     for side, sign, at, yaw in (('right', -1, R_FOOT, R_YAW), ('left', 1, L_FOOT, L_YAW)):
         ankle = foot(f'foot-{side}', at, yaw, -sign)
         hip = hunched(V(sign * 0.065, 0.125, 0.2))

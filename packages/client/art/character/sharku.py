@@ -1,28 +1,17 @@
-"""Sharku's idle and victory, "Warg-chief" (../README.md, Idle and victory).
-
-- idle: The warg stalking low, slinking from side to side with its jaws snapping, as he sits back
-  cackling, shoulders shaking, waving the blade in loose circles.
-- victory: The warg sits back on its haunches and howls as he cackles and shakes, waving the blade
-  round over his head, then holds it up.
-
-Chosen as option B of the roster study (../anim-study/roster/).
-"""
-
 import math
 
 from clips import Body, Keys, Steed, arc, frames_for, hinged, mount_grounded, seated, together, tweened, wave
 from rig import Clip, V
-from character.eomer import rein, restless, up
+
 from character.common import bob
+from character.eomer import rein, restless, up
 
 
 def jaw(rig, degrees):
-    """The warg's jaw opened `degrees` (shut when negative), as a channel."""
     return {'mount_jaw': hinged(rig, 'mount_jaw', degrees)}
 
 
 def blade_circling(b, f, n, high=0.45, cycles=2):
-    """The blade waved in loose circles up by his head, `cycles` a loop."""
     c, s = math.cos(math.tau * cycles * f / n), math.sin(math.tau * cycles * f / n)
     aim, face = arc(-5 + 25 * s, b.yaw(10 * c))
     return b.arm(b.hand, b.near(0.46 + 0.08 * c, -0.12, high + 0.08 * s), b.rig.aim(b.hand, aim, face),
@@ -30,9 +19,6 @@ def blade_circling(b, f, n, high=0.45, cycles=2):
 
 
 def prowl_idle(rig, hand='r', seconds=2.4):
-    """The warg stalking low, its head down and swinging, slinking from side to side and kneading the
-    ground, its jaws snapping twice a loop; Sharku sitting back on it, cackling, his head bobbing and his
-    shoulders shaking, the blade waved in loose circles by his head, the rein hand jerking."""
     b = Body(rig, hand)
     m = Steed(rig)
     n = frames_for(seconds)
@@ -57,9 +43,6 @@ def prowl_idle(rig, hand='r', seconds=2.4):
 
 
 def howl_victory(rig, hand='r', seconds=2.4):
-    """The warg sits back on its haunches and howls, its head thrown up and its jaws wide, and holds it;
-    Sharku, leaning back with it, cackles and shakes, waving the blade round over his head, then holds
-    it up."""
     b = Body(rig, hand)
     m = Steed(rig)
     n = frames_for(seconds)

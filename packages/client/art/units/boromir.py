@@ -1,47 +1,3 @@
-"""Boromir, Gondor, Captain: the Steward's elder son, of the Fellowship, with the Horn of Gondor raised.
-
-Built in the Faceted style of the reference, Gimli (gimli.py, docs/viewer-spec.md section 4), in the
-family of Aragorn (aragorn.py), who sets the look of Gondor: every form is a low-segment shape or a
-hand-placed set of vertices, shaded flat. A Man of heroic proportions, 1.42 to the top of his head,
-dressed as the films' costume design has him with the Fellowship: light-brown hair to his shoulders,
-swept back from his brow, and a short auburn beard and moustache; a burgundy tunic to mid-thigh under
-a belted jerkin of dark leather, laced over the tunic at his breast, with burgundy sleeves and leather
-bracers. From the books: a tall Man who wore a great horn tipped with silver on a baldric, and bore a
-long sword and a round shield. He is a Captain: he holds the great horn up in his left hand, ready to
-sound it, and his sword ready in his right, its point up and out. The round shield is slung on his
-back, leather-faced with a metal rim and boss, by a broad baldric of tan leather with a metal mount,
-which crosses his breast from his left hip and goes over his right shoulder. The team colour is his
-cloak: over his shoulders under a thick collar of fur, and down his back to his calves, under the
-shield.
-
-He is rigged as Aragorn, Gondor's reference (aragorn.py, ../rig.py): Gondor's run, the horn held up
-as he runs, a forehand slash with the sword, followed through ahead of him so his fist stays out of
-his chest, and for his cast (Horn of Gondor) the horn put to his lips and sounded, his head thrown
-back, the sword held out to the side. Dazed, he lets the horn hang from his hand by his hip, and as
-he dies it falls from his hand. His idle and victory are his own (../character/boromir.py;
-../README.md, Idle and victory). His boots bend at the ankle ring and his jerkin at the belt, split
-at rings they already had, so the rig costs no triangles; the baldric that crosses the belt follows
-his hips below it and his chest above.
-
-Beside the other Men of Gondor he is the horn, the burgundy, the fur collar and the round shield, and
-his light-brown hair and beard set him apart from Aragorn's dark ones: Aragorn holds his sword high
-and a banner, Faramir is a hooded ranger with a bow, and Beregond has a winged helm and a tall
-shield. From behind, as the near side sees him, the round shield on the cloak, the fur collar and the
-horn held up beside his head tell him; from the front, the horn, the burgundy and the baldric across
-his jerkin.
-
-His fittings, the shield's rim and boss, the horn's tip and bands, the sword's guard and pommel, the
-baldric's mount and the belt buckle, use `trim`, which the client colours iron, silver or gold by
-star level (docs/viewer-spec.md section 4, "Star levels"): from behind the shield's rim and boss show
-it, and from the front the mount, the buckle and the horn's bands. His 2★ model is boromir-2.py, which
-imports this script and builds him with its helm over his hair (build()), and his 3★ model
-boromir-3.py.
-
-    blender --background --factory-startup --python-exit-code 1 --python boromir.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -50,6 +6,7 @@ from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from clips import fit
 from kit import (
     BOOTS,
     CLOTH,
@@ -74,7 +31,6 @@ from kit import (
     tube,
     wind,
 )
-from clips import fit
 from rig import Rig, hold, joint
 
 SKIN = 0xD9A280
@@ -176,7 +132,6 @@ PELVIS, WAIST = V(0, 0.0, 0.64), V(0, -0.004, 0.73)
 
 
 def torso():
-    """Builds the body and returns its two pieces, to lay the baldric on."""
     rings = [ellipse(0, cy, z, rx, ry, 8, 22.5) for z, rx, ry, cy in TORSO]
     verts, faces, bands = loft(rings)
     face_mats = [TORSO_BANDS[b] for b in bands]
@@ -196,10 +151,6 @@ def torso():
 
 
 def strap(name, centres, half, mat, bodies, lift=0.008):
-    """A flat strap along the line through `centres`, laid on the surfaces of `bodies`: each point is
-    moved to `lift` off the nearest surface, with the strap's width square to the line and to the
-    surface there, and then each quad is pulled out wherever it would sink into a ridge between its
-    corners. Returns the strap's vertices, two to a point, the first of each on the same side."""
     points, polygons = [], []
     for body in bodies:
         base = len(points)
@@ -208,7 +159,6 @@ def strap(name, centres, half, mat, bodies, lift=0.008):
     tree = BVHTree.FromPolygons(points, polygons)
 
     def off(p):
-        """How far p is in front of the nearest surface, and that surface's normal."""
         near, normal, _, _ = tree.find_nearest(p)
         return (p - near).dot(normal), normal
 
@@ -450,7 +400,6 @@ UPPER_ARM, FOREARM = 0.21, 0.23
 
 
 def elbow(shoulder, fist, pole):
-    """Where the elbow goes for an arm from `shoulder` to `fist`, bent towards `pole`."""
     d = fist - shoulder
     reach = min(d.length, UPPER_ARM + FOREARM - 1e-3)
     along = (UPPER_ARM**2 - FOREARM**2 + reach**2) / (2 * reach)
@@ -461,7 +410,6 @@ def elbow(shoulder, fist, pole):
 
 
 def arm(side, shoulder, fist, pole, grip):
-    """A burgundy sleeve, a leather bracer and a fist closed round a grip running along `grip`."""
     s = side[0]
     bend = elbow(shoulder, fist, pole)
     wrist = fist + (bend - fist).normalized() * 0.045
@@ -494,7 +442,6 @@ def sword():
 
 
 def blade():
-    """Builds the sword and returns its point and the way one edge faces."""
     along = SWORD
     across = along.cross(V(0, 1, 0)).normalized()
     thick = across.cross(along)
@@ -530,7 +477,6 @@ L_POLE = V(1, 0.25, -0.6)
 
 
 def horn_at(t):
-    """The point of the horn's centre line at t, and the way it runs there."""
     a, b, c, d = HORN_CURVE
     p = (1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t * t * c + t**3 * d
     ahead = 3 * (1 - t) ** 2 * (b - a) + 6 * (1 - t) * t * (c - b) + 3 * t * t * (d - c)
@@ -570,9 +516,6 @@ CLIPS = fit({
 
 
 def build(helm=None):
-    """Makes him in a fresh scene, every part bound to its bone and his joints marked, and returns
-    the rig to finish() him with. His 2★ model (boromir-2.py) passes its helm as `helm`, a function
-    that makes it, which he wears over his hair, bound to his head."""
     reset()
     make_materials()
     legs()

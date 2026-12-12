@@ -1,30 +1,16 @@
-"""Sam's idle and victory, "Getting the hang of this" (../README.md, Idle and victory).
-
-- idle: Squared up and stubborn, he swings the pan down at the foe like a club, jabs the sword out
-  twice, then stamps and sets his chin.
-- victory: The pan heaved high and brought down with a clang on a foe's head, held up and looked at
-  with two nods, then hoisted high, the sword's fist on his hip.
-
-Chosen as option B of the roster study (../anim-study/roster/).
-"""
-
 from clips import Body, Keys, arc, fit, frames_for
 from rig import Clip, V
-from character.frodo import blade, looped
+
 from character.common import bob, feet
+from character.frodo import blade, looped
 
 
 def pan(b, theta, at, elbow=(0.8, 0.2, -0.5), yaw=0.0, tilt=0.0):
-    """The pan swung by its handle over the top to `theta` (arc(): 0 upright, its bottom to the
-    front; 90 level ahead, its bottom down), at `at` by the left shoulder, turned by `yaw` degrees
-    towards the left and tipped `tilt` degrees out to the left."""
     aim, face = arc(theta, -b.yaw(yaw), -b.side * tilt)
     return b.arm(b.off, b.near(*at, b.off), b.rig.aim(b.off, aim, face), elbow)
 
 
 def grit_idle(rig, hand='r', seconds=2.8):
-    """Squared up and stubborn: he hefts the pan high and swings it down at the foe like a club,
-    jabs the sword out twice, then stamps and sets his chin."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -62,9 +48,6 @@ def grit_idle(rig, hand='r', seconds=2.8):
 
 
 def hang_of_it_victory(rig, hand='r', seconds=2.6):
-    """The pan heaved high and brought down with a clang on a foe's head; then held up before his
-    face and looked at, with two nods, as if he were getting the hang of this; then hoisted high,
-    the sword's fist on his hip, chest out."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg

@@ -1,24 +1,12 @@
-"""Saruman's idle and victory, "The White Hand" (../README.md, Idle and victory).
-
-- idle: Bowed into the palantir held up before his face, then he looks up and sweeps the staff
-  across the field, choosing his prey, and sets it down.
-- victory: Palantir and staff raised high together, the staff planted with a crack, then he draws
-  himself up, turned half away from the fallen, chin raised in disdain.
-
-Chosen as option B of the roster study (../anim-study/roster/).
-"""
-
 import math
 
 from clips import Body, Keys, Pole, frames_for, wave
 from rig import Clip, V
+
 from character.gandalf import off_hand, staff, wizard
 
 
 def white_hand_idle(rig, hand='r', seconds=3.2):
-    """Half the loop bowed into the palantir held up before his face, the staff planted; then the head
-    comes up, the palantir sinks to his chest and the staff is lifted and swept across the field from
-    his right to his left, pointing out his prey, the body turning after it; and set down again."""
     b = Body(rig, hand)
     p = Pole(rig, hand)
     n = frames_for(seconds)
@@ -42,9 +30,6 @@ def white_hand_idle(rig, hand='r', seconds=3.2):
 
 
 def white_hand_victory(rig, hand='r', seconds=2.8):
-    """Gathered over the palantir, then the palantir and the staff raised high together, the head
-    thrown back; the staff brought down and planted with a crack, the palantir drawn to his chest; then
-    he draws himself up, turned half away from the fallen, chin up, looking down on them."""
     b = Body(rig, hand)
     p = Pole(rig, hand)
     n = frames_for(seconds)

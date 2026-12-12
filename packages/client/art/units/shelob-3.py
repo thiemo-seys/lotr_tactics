@@ -1,22 +1,3 @@
-"""Shelob at the mouth of Torech Ungol: her 3★ model, the book moment (docs/viewer-spec.md section 4,
-"Star levels").
-
-The same spider as shelob.py, with the web and the leavings of her prey of her 2★ model (shelob-2.py),
-rearing over a bundle bound in her cords as Sam found her over Frodo: "there was Shelob ... and
-there before her lay ... his master", bound "from ankle to shoulder" (The Two Towers, IV 10). She stands
-on her hind legs, her first two pairs raised before her, her fangs spread over the bundle, which lies
-across the front of her hex, grey and wound with darker cords; her eyes are lit brighter than at 1★ and
-2★.
-
-This script builds the 2★ model (shelob.build() with shelob-2.web()), poses it on her rig as she rears,
-each part moved with the bone it is bound to, then makes the bundle and finishes static,
-without her rig (kit.unbound()), as the book models are.
-
-    blender --background --factory-startup --python-exit-code 1 --python shelob-3.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so her right is at -X.
-"""
-
 import importlib
 import os
 import sys
@@ -48,7 +29,6 @@ BUNDLE_BANDS = [1, 0, 1, 0, 1, 0]
 
 
 def posed(rig):
-    """Moves every part with the bone it is bound to, into POSE."""
     rig.read_joints()
     motions = rig.solve(shelob.channels(rig, POSE))
     for obj in bpy.context.scene.objects:
@@ -62,14 +42,12 @@ def posed(rig):
 
 
 def lit():
-    """Her eyes lit brighter (the material is hers alone)."""
     bsdf = M['eyes'].node_tree.nodes['Principled BSDF']
     bsdf.inputs['Emission Strength'].default_value = EYES_LIT
     bsdf.inputs['Emission Color'].default_value = linear(shelob.EYE)
 
 
 def bundle():
-    """The bundle bound in her cords, under her fangs."""
     web, cord = M['web'], material('cord', CORD, roughness=0.95)
     bent_tube('bundle', BUNDLE, BUNDLE_RADII, [web, cord], band_mats=BUNDLE_BANDS, n=6,
               start=BUNDLE[0] + 0.03 * (BUNDLE[0] - BUNDLE[1]).normalized(),

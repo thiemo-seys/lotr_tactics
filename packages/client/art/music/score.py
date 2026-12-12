@@ -1,16 +1,3 @@
-"""Scores for the music tracks, written in Python and rendered with FluidSynth.
-
-A score is a set of parts, each a General MIDI instrument on its own channel, and notes placed on
-a grid of sixteenths. `render` writes it as MIDI, renders three passes with FluidSynth and the
-FluidR3 General MIDI soundfont (MIT licence), cuts the middle one out to the sample so the end's
-reverb rings on into the start and the track loops without a seam, evens the loudness to
--16 LUFS and encodes an MP3 with ffmpeg.
-
-Needs `fluidsynth`, `ffmpeg` and the soundfont (Debian and Ubuntu: `apt-get install fluidsynth
-fluid-soundfont-gm ffmpeg`). Python's standard library only; the humanising is seeded, so the same
-score gives the same file.
-"""
-
 import json
 import random
 import re
@@ -32,7 +19,6 @@ KICK, SNARE, CRASH, TOM_LOW, TOM_MID, TOM_HIGH = 35, 38, 49, 41, 45, 48
 
 
 def pitch(name):
-    """MIDI note number of a note name such as 'D4', 'Bb3' or 'C#5' (C4 = 60); numbers pass through."""
     if isinstance(name, int):
         return name
     m = NOTE.fullmatch(name)
@@ -44,12 +30,6 @@ def pitch(name):
 
 
 class Score:
-    """
-    `parts` maps a part's name to (channel, program, pan, reverb send): program is the General
-    MIDI program, 0-based (on channel 9, the drum kit), pan runs from 0 (left) to 127 (right).
-    Bars are `bar_steps` sixteenths long: 16 for 4/4, 12 for 6/8 or 3/4. `bpm` counts quarters.
-    """
-
     def __init__(self, parts, bpm, bars, bar_steps=16, seed=7):
         self.parts = parts
         self.bpm = bpm
@@ -59,7 +39,6 @@ class Score:
         self.rand = random.Random(seed)
 
     def note(self, part, name, start, length, velocity, gate=0.9, jitter=True):
-        """A note `length` sixteenths long from `start`, in sixteenths from the top."""
         channel = self.parts[part][0]
         key = pitch(name)
         on = round(start * STEP)
@@ -72,16 +51,13 @@ class Score:
         self.events.append((off, 0, bytes([0x80 | channel, key, 0])))
 
     def phrase(self, part, bar, notes, velocity, octave=0, gate=0.9):
-        """Notes as (name, start, length) in sixteenths within the bar, shifted by `octave`."""
         for name, start, length in notes:
             self.note(part, pitch(name) + 12 * octave, bar * self.bar_steps + start, length, velocity, gate)
 
     def seconds(self):
-        """How long one pass of the score lasts."""
         return self.bars * self.bar_steps / 4 * 60 / self.bpm
 
     def midi(self, times=1):
-        """The score played `times` times end to end, as a type 0 standard MIDI file."""
         head = [(0, 0, b'\xff\x51\x03' + round(60_000_000 / self.bpm).to_bytes(3, 'big'))]
         for channel, program, pan, reverb in self.parts.values():
             head.append((0, 0, bytes([0xC0 | channel, program])))
@@ -113,7 +89,6 @@ def run(*args):
 
 
 def render(score, out, room=0.55, level=0.6):
-    """Renders the score to a seamless MP3 loop at `out`, with FluidSynth's reverb at `room` and `level`."""
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
@@ -138,10 +113,6 @@ def render(score, out, room=0.55, level=0.6):
 
 
 def render_once(score, out, tail=2.5, room=0.55, level=0.6, loudness=-16):
-    """
-    Renders the score once to an MP3 at `out`, for a piece that plays once rather than looping: the
-    score's length and then `tail` seconds for its last notes and the reverb to ring out.
-    """
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
     length = score.bars * score.bar_steps * STEP + round(tail * score.bpm / 60 * PPQ)
@@ -171,10 +142,6 @@ CHORD = re.compile(r'([A-G][#b]?)(m?)')
 
 
 def chord(name, low):
-    """
-    A triad in root position as MIDI notes, its root the first at or above `low`: 'Dm' is D minor,
-    'Bb' B flat major. chord('Dm', 'A2') is D3, F3 and A3.
-    """
     m = CHORD.fullmatch(name)
     if m is None:
         raise ValueError(name)
@@ -184,5 +151,4 @@ def chord(name, low):
 
 
 def root(name, low):
-    """The chord's root, the first at or above `low`."""
     return chord(name, low)[0]

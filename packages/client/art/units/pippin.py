@@ -1,40 +1,3 @@
-"""Peregrin Took, Pippin: Hobbit, Archer, a 1-cost unit (docs/design.md section 5), in the Faceted
-style of Gimli, the reference model (gimli.py, docs/viewer-spec.md section 4), and of Frodo's family
-(frodo.py): the same build, round face, curls and big bare feet.
-
-After the films' costume design, as he is at home in the Shire: the youngest of the four hobbits,
-quick and curious, slimmer than the others, with light-brown curls and no beard, in breeches, a
-cream shirt, a waistcoat and a blue-grey jacket open wide over it, and no shoes, for his feet are big
-and thatched on top with curling hair. He wears no cloak. Hobbits are good shots with a stone, and he
-has no bow: his ranged weapon is a stone cocked in his right hand beside his head, ready to throw,
-with a bulging pouch of more at his right hip. He stands as a thrower winds up, his left foot
-forward and his throwing shoulder turned back, his left arm hanging at his side, grinning.
-
-Hobbit proportions, as Frodo's but slimmer: about 0.86 to the top of his curls, the head a third of
-that, a small belly, and feet bigger than life. Told apart from the other hobbits by the throwing arm
-raised beside his head and the blue-grey jacket. The team colour is his waistcoat, which fills the
-front of the open jacket from the belt to the shirt's collar, seen from the front and from above.
-From behind, as the near side is seen, his curls show above the jacket and its short skirt over his
-seat, the raised arm and its stone beside them, the pouch at his hip and his legs and feet below.
-
-He is rigged as Frodo is (frodo.py, ../rig.py), the Hobbits' reference rig. To bend, his body is two
-pieces that meet at the belt, the breeches, the belt and the jacket's skirt on his hips and the
-jacket and waistcoat on his spine from a ring inside the belt, and each sleeve is two, at the elbow;
-neither costs a triangle. The stone is on a bone of its own, `stone`, so it can be thrown and wait
-in the pouch while he fetches another (../clips.py, Stone). His clips are a Hobbit's, with a stone
-thrown overhand and, for his cast, Stone toss, one skimmed side-arm to skip from foe to foe. His
-idle and victory are his own (../character/pippin.py; ../README.md, Idle and victory).
-
-His fittings, the belt buckle, the waistcoat's buttons and the ring that gathers the pouch's neck,
-use `trim`, which the client colours iron, silver or gold by star level (docs/viewer-spec.md section 4,
-"Star levels"). His 2★ model is pippin-2.py, which imports this script and builds him with the
-barrow-blade drawn in his left hand (build()), and his 3★ model pippin-3.py.
-
-    blender --background --factory-startup --python-exit-code 1 --python pippin.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -108,8 +71,6 @@ def lerp(a, b, t):
 
 
 def twisted(point, low=TWIST_LOW, high=TWIST_HIGH, degrees=TWIST):
-    """Where twist() carries a point: turned about the upright axis, by nothing below `low`, by the
-    whole of `degrees` above `high` and smoothly more in between; to his left (+X) for positive."""
     t = min(max((point.z - low) / (high - low), 0.0), 1.0)
     a = math.radians(degrees) * t * t * (3 - 2 * t)
     c, s = math.cos(a), math.sin(a)
@@ -117,8 +78,6 @@ def twisted(point, low=TWIST_LOW, high=TWIST_HIGH, degrees=TWIST):
 
 
 def twist(objects, low=TWIST_LOW, high=TWIST_HIGH, degrees=TWIST):
-    """Twists objects built square about the upright axis through the origin, more the higher they
-    are, as a thrower winds up: unlike turn() it bends, so parts that meet still meet."""
     for obj in objects:
         for v in obj.data.vertices:
             v.co = twisted(v.co, low, high, degrees)
@@ -145,7 +104,6 @@ THATCH_MIDDLE = (5.5, 0.62)
 
 
 def foot(name, ankle, yaw, inner):
-    """A big bare foot, its big toe towards `inner` (+1 for the right foot, -1 for the left)."""
     turn = Matrix.Rotation(math.radians(yaw), 3, 'Z')
     at = V(ankle.x, ankle.y, 0)
 
@@ -243,8 +201,6 @@ def torso():
 
 
 def fittings():
-    """The belt buckle and the waistcoat's buttons: the buckle on the belt, on his hips, and the
-    buttons on the waistcoat, on his spine."""
     with bone('hips'):
         box('buckle', V(0, -0.117, 0.31), [V(1, 0, 0), V(0, 0, 1), V(0, 1, 0)], (0.025, 0.022, 0.008), M['trim'],
             0.85)
@@ -309,7 +265,6 @@ def head():
 
 
 def head_ring(z):
-    """The head's half-width, half-depth and centre y at height z."""
     for (z0, *low), (z1, *high) in pairwise(HEAD):
         if z0 <= z <= z1:
             t = (z - z0) / (z1 - z0)
@@ -375,9 +330,6 @@ ELBOW = 0.02
 
 
 def left_arm(fist_bone='hand_l'):
-    """His left arm, hanging at his side: a jacket sleeve in two that overlap at the elbow, the
-    shirt's cuff at the wrist, and a fist, its knuckles forward and its thumb up, on `fist_bone`.
-    Built square, and twisted with his body."""
     with bone('upper_arm_l'):
         past = 1 + ELBOW / (L_ELBOW - L_SHOULDER).length
         tube('sleeve-left', L_SHOULDER, L_ELBOW, [(0, 0.05), (past, 0.047)], M['jacket'])
@@ -452,12 +404,6 @@ RIG = Rig(
 
 
 def build(blade=None):
-    """Makes him in a fresh scene, every part bound to its bone and his joints marked, and returns
-    the rig to finish() him with. His 2★ model (pippin-2.py) passes the barrow-blade as `blade`, a
-    function that makes it in his left fist, where the twist has carried it, before he leans. The
-    fist then rides his forearm with the blade, the wrist held stiff: the clips turn his empty hand
-    freely, and as he dies it falls out by his knee, turned over, which would put a blade in it 23 cm
-    into the ground."""
     reset()
     make_materials()
     legs()

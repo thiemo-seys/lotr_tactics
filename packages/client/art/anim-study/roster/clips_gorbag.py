@@ -1,20 +1,3 @@
-"""Gorbag's options in the roster study (README.md here): an Orc archer of Minas Morgul, at the draw
-with a short horn bow in his left hand, drawn to under his chin (units/gorbag.py).
-
-A, Berserker: Gimli's Berserker carried over to the bow: the low, wide crouch bouncing on his toes,
-the drawn bow swinging from foe to foe; the roar with the arms flung wide and shaking, then the bow
-brandished at the foe twice and held aloft.
-
-B, In character: a jeering Orc: a bow-legged waddle from foot to foot, the drawn bow snapping from
-one target to the next and his head bobbing in a cackle; then the arrow jabbed at the fallen foe
-twice, his fist with it beaten on his chest, a cackle with the bow shaken over his head, and a leer
-down at the foe, the arrow pointed at it.
-
-Both are fitted as his shipped clips are (fit(bow='l', between=True)): in idle the drawing hand stays
-on the string wherever the bow goes; in victory the string is let down and the arrow stays in his
-fingers.
-"""
-
 import math
 
 from clips import Body, Bow, Keys, fit, frames_for, turned, wave
@@ -25,8 +8,6 @@ BOW = 'l'
 
 
 def held_up(b, w, out, height, lean, ahead=0.0):
-    """The bow held up at arm's length, upright on its string's line, its face out to its side (as the
-    library's `aloft`), `ahead` of the shoulder (a share of the arm, forward when positive)."""
     up = turned(V(0, 0, 1), (0, b.yaw(-lean), 0))
     face = b.out(1, 0, 0)
     face = (face - face.dot(up) * up).normalized()
@@ -34,8 +15,6 @@ def held_up(b, w, out, height, lean, ahead=0.0):
 
 
 def berserker_idle(rig, seconds=1.6):
-    """A low, wide crouch, bouncing on his toes four times a loop, leaning in over the drawn bow, which
-    swings from foe to foe as his chest turns and bobs with each bounce; the head darting."""
     b = Body(rig, BOW)
     w = Bow(rig, BOW)
     n = frames_for(seconds)
@@ -56,9 +35,6 @@ def berserker_idle(rig, seconds=1.6):
 
 
 def berserker_victory(rig, seconds=2.2):
-    """A crouch as the string is let down, then a roar: the bow and the arrow hand flung wide and high,
-    head thrown back and the body shaking with it; then the bow brandished at the foe twice, thrust up
-    and out before him, and held aloft as he roars again."""
     b = Body(rig, BOW)
     w = Bow(rig, BOW)
     n = frames_for(seconds)
@@ -94,13 +70,10 @@ def berserker_victory(rig, seconds=2.2):
 
 
 def snap(u, turns=2, sharp=5.0):
-    """-1 to 1 over a loop, held one way, then snapped to the other, `turns` times each way."""
     return math.tanh(sharp * math.sin(math.tau * turns * u)) / math.tanh(sharp)
 
 
 def jeer_idle(rig, seconds=2.4):
-    """A bow-legged waddle from foot to foot, a heel lifting with each, the drawn bow snapping from one
-    target to the next as the chest turns, his head thrust forward and bobbing in a cackle twice a loop."""
     b = Body(rig, BOW)
     w = Bow(rig, BOW)
     n = frames_for(seconds)
@@ -124,9 +97,6 @@ def jeer_idle(rig, seconds=2.4):
 
 
 def jeer_victory(rig, seconds=2.6):
-    """The bow dropped to his side as he leans in over the fallen foe and jabs the arrow at it twice,
-    jeering; then his fist, the arrow in it, beaten twice on his chest; a cackle, head back and the
-    bow shaken over his head; and he leans in again, leering, the arrow pointed down at the foe."""
     b = Body(rig, BOW)
     w = Bow(rig, BOW)
     n = frames_for(seconds)

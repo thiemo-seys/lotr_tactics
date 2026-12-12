@@ -1,27 +1,3 @@
-"""Aragorn, Gondor, Captain: Strider, the Ranger of the North, with his sword raised and the standard of the White Tree.
-
-Built in the Faceted style of the reference, Gimli (gimli.py, docs/viewer-spec.md section 4): every
-form is a low-segment shape or a hand-placed set of vertices, shaded flat. A Man of heroic
-proportions, 1.42 to the top of his head, dressed as the films' costume design has the Ranger:
-shaggy dark hair to his shoulders and a short dark beard and moustache; a long coat of dark leather,
-belted, open down the front over an olive jerkin; and high boots with turned-down cuffs. His
-ranger's cloak is the team colour: over his shoulders, its hood down on his back, and down his back
-to his calves.
-
-His 3★ model, the book moment (docs/viewer-spec.md section 4, "Star levels"): King Elessar, the
-same Aragorn as aragorn.py, the Ranger crowned. The crown of Gondor sits on his hair as the books
-tell it, a tall white helm with wings of pearl and silver like a sea-bird's, a circlet with seven
-gems, the Elendilmir, a white star, on his brow, and a jewel at its peak; his hair falls from under
-its circlet. Andúril is raised in his right hand, and Arwen's standard replaces the plain one: on
-black, the White Tree with seven stars about it and a high crown above, on both faces, flying out
-from the pole. The gems are off-white, never blue. Fittings use `trim`: the belt buckle, Andúril's
-cross-guard and the standard's spear-point.
-
-    blender --background --factory-startup --python-exit-code 1 --python aragorn-3.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -35,8 +11,8 @@ from kit import (
     CLOTH,
     EYES,
     STEEL,
-    V,
     WOOD,
+    V,
     box,
     ellipse,
     finish,
@@ -283,7 +259,6 @@ HELM_BANDS = [0, 1, 1, 1, 1]
 
 
 def gem(name, centre, out, size, mat):
-    """A cut gem set in a surface: a four-sided point standing `size` proud of it along `out`."""
     out = Vector(out).normalized()
     a = out.cross(V(0, 0, 1)).normalized()
     b = out.cross(a).normalized()
@@ -395,7 +370,6 @@ L_WRIST = L_FIST + (L_ELBOW - L_FIST).normalized() * 0.045
 
 
 def arm(side, shoulder, elbow, wrist, fist, grip):
-    """The coat's sleeve, to the wrist, and a fist closed round a grip running along `grip`."""
     tube(f'sleeve-{side}', shoulder, elbow, [(0, 0.078), (1.1, 0.065)], M['coat'])
     forearm = [(-0.15, 0.06), (0.35, 0.066), (1.0, 0.06)]
     tube(f'forearm-{side}', elbow, wrist, forearm, M['coat'])
@@ -441,7 +415,6 @@ EMBLEM_U = 0.215
 
 
 def flag_y(u):
-    """The banner's y at `u` out from the pole, along its ripples."""
     for (u0, y0, _), (u1, y1, _) in zip(FLAG, FLAG[1:]):
         if u <= u1:
             return FLAG_Y + y0 + (y1 - y0) * (u - u0) / (u1 - u0)
@@ -449,7 +422,6 @@ def flag_y(u):
 
 
 def device(name, points, faces, lift, normal):
-    """A flat device on the banner: (u, z) points, laid on its ripples and lifted off its face."""
     verts = [V(POLE.x + u, flag_y(u) + lift, z) for u, z in points]
     part(name, verts, faces, M['mithril'], outward=normal)
 

@@ -1,34 +1,3 @@
-"""Gothmog, the lieutenant of Minas Morgul: an Orc Captain, in the Faceted style (docs/viewer-spec.md
-section 4).
-
-Of Gorbag's people (gorbag.py), the Orcs of Morgul, with their big pointed ears and heavy tusked jaw,
-but a warlord, as the films' costume and creature design have him: big, with long arms and bowed legs,
-hunched, his head thrust low and forward, his pale, sallow face swollen with growths that drag his
-left eye down into a sagging socket, and his left arm withered. He is armoured in black iron, and he
-is a Captain: his withered claw holds the banner of Morgul planted beside him, and his right hand
-raises a long hooked blade. The team colour is the banner, which bears the sign of Morgul on both
-faces, a pale moon with a death's face; the ragged mantle round his neck, under his pauldrons and
-down his back; and the ragged tabard hanging from his belt.
-
-His 3★ model, the book moment (docs/viewer-spec.md section 4, "Star levels"): the lieutenant of
-Morgul at his height, taking command on the Pelennor when the Black Captain fell and flinging the
-reserves into the fray (The Return of the King, V 6). The same Orc as gothmog.py, hunched as at 1★,
-in the same stance with the same hooked blade raised and his withered left arm bare, but the
-war-banner gives way to the great standard of his command: an iron pole, taller, with a broad
-spear-point, a long cross-bar with spiked finials, a deeper banner with a larger moon, and a long
-black streamer falling from each end of the bar. His helm rises tall to a point, its crest a fan of
-five long spikes; no crown, which is his master's. It sits cocked on his swollen skull, tipped over to
-his right, the growth over his left brow bulging out under its rim and pushing that side up, above the
-sagging eye, its raw lid and the swollen cheek of his 1★ face. His plate is heavier: broader pauldrons
-with a second lame and a third spike, and iron on his right upper arm. He keeps the long black cloak of
-his 2★ model (gothmog-2.py). The team colour stays in the banner, the mantle and the tabard; the
-fittings use `trim`, the moon stays bone, and his armour has no red on it.
-
-    blender --background --factory-startup --python-exit-code 1 --python gothmog-3.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -101,7 +70,6 @@ def new_objects(before):
 
 
 def bend(root, end, upper, lower, pole):
-    """The middle joint of a limb from root to end, its bones upper and lower long, bent towards pole."""
     root, end, pole = Vector(root), Vector(end), Vector(pole)
     axis = end - root
     reach = min(axis.length, upper + lower - 1e-3)
@@ -119,12 +87,10 @@ HUNCH = (0.62, 0.98, 0.15, 0.06)
 
 
 def leaned(p):
-    """Where a point of the upright body is once he leans."""
     return PIVOT + Matrix.Rotation(math.radians(LEAN), 3, 'X') @ (Vector(p) - PIVOT)
 
 
 def hunched(p):
-    """Where a point of the upright body is once he leans and hunches."""
     return stooped(leaned(p), *HUNCH)
 
 
@@ -293,18 +259,15 @@ GROWTHS = [
 
 
 def h(x, y, z):
-    """A point of the head, from HEAD in the head's own (unscaled) measure."""
     return HEAD + HEAD_SCALE * V(x, y, z)
 
 
 def triangles(verts, faces):
-    """The faces as triangles of points, fanned from each face's first point."""
     return [(Vector(verts[f[0]]), Vector(verts[f[i]]), Vector(verts[f[i + 1]]))
             for f in faces for i in range(1, len(f) - 1)]
 
 
 def frontmost(tris, x, z):
-    """The least y of the triangles under (x, z), seen along y: the front of the head there."""
     best = None
     for a, b, c in tris:
         det = (b.x - a.x) * (c.z - a.z) - (c.x - a.x) * (b.z - a.z)
@@ -335,7 +298,6 @@ def head():
     surface = triangles(verts, faces)
 
     def on(x, z, lift):
-        """A point of the head at (x, z) laid `lift` proud of its front."""
         p = h(x, 0, z)
         return V(p.x, frontmost(surface, p.x, p.z) - lift, p.z)
 
@@ -423,9 +385,6 @@ UPPER_ARM, FOREARM = 0.28, 0.29
 
 
 def arm(side, shoulder, fist, pole, grip, withered=False):
-    """An arm from the shoulder to a fist at `fist` closed round a grip along `grip`, the elbow bent
-    towards `pole`: plated in iron above the elbow, bare below, with an iron vambrace on the forearm;
-    or `withered`, as at 1★, thin, bony and bare to a small clawed hand."""
     reach = (fist - shoulder).normalized()
     elbow = bend(shoulder, fist - 0.05 * reach, UPPER_ARM, FOREARM, pole)
     wrist = fist - 0.05 * (fist - elbow).normalized()

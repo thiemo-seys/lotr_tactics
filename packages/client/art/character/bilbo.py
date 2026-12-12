@@ -1,28 +1,15 @@
-"""Bilbo's idle and victory, "Riddler" (../README.md, Idle and victory).
-
-- idle: Bobbing on his heels with his head cocking from side to side, he taps his temple twice, wags
-  a finger at the foe and pats his pocket with a sly look, the knife swaying low.
-- victory: A jig of two hops with a foot kicked up on each, a sweeping bow to the crowd as at his
-  party, then up with the knife flourished high and his finger raised: he has a riddle.
-
-Chosen as option B of the roster study (../anim-study/roster/).
-"""
-
 from clips import Body, Keys, fit, frames_for, wave
 from rig import Clip, V, turn_of
-from character.frodo import blade, looped
+
 from character.common import axe_up, bob, feet, shield_at
+from character.frodo import blade, looped
 
 
 def wag(b, at, degrees):
-    """The riddling hand at `at` by its shoulder, finger raised, turned `degrees` from side to side."""
     return b.arm(b.off, b.near(*at, b.off), turn_of((0, degrees, 0)), (0.9, 0.1, -0.4))
 
 
 def riddler_idle(rig, hand='r', seconds=3.2):
-    """Bobbing on his heels, his head cocking from side to side: he taps his temple twice, thinking;
-    wags a finger at the foe; then pats his waistcoat pocket with a sly look, the knife held low
-    and swaying."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -66,9 +53,6 @@ def riddler_idle(rig, hand='r', seconds=3.2):
 
 
 def party_victory(rig, hand='r', seconds=2.7):
-    """A jig: two hops, a foot kicked up on each, arms up; then a sweeping bow to the crowd, as at
-    his party, the knife swept out wide and the other hand on his heart; then up again, chin up,
-    the knife flourished high and the finger raised by his temple: he has thought of a riddle."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg

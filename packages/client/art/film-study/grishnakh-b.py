@@ -1,47 +1,3 @@
-"""Grishnákh, design b of the film-look study (README.md): "Sneaking".
-
-Design a (grishnakh-a.py), lanky, pale and bald in his harness and short cape, changed: crawling
-low, his hips dropped (DROP) on deeper-bent legs splayed wide, his body thrown forward nearly level
-and his head craned up to peer ahead, his fists down by the ground with a blade in each; and a third
-knife clamped crosswise in his teeth, its grip out by his right cheek and its blade past his left.
-The rig and clips are his own, unchanged.
-
-What follows is the 1-star script's own description.
-
-Grishnákh, the Orc: a Burglar of Mordor, in the Faceted style (docs/viewer-spec.md section 4).
-
-Sauron's spy among Saruman's Uruk-hai, as the books have him: "a short crook-legged creature, very
-broad and with long arms that hung almost to the ground". Of Gorbag's family (gorbag.py), which sets
-the Orcs' look: the sallow olive skin, slanted eyes under a shelf of brow, tusks, big pointed ears,
-crude iron and leather. But the broadest and most crooked of them and, crouching, the lowest: about
-1.1 to the point of his hood, his bowed legs spread wide, his back curled into a hump and his head
-thrust far out in front of it, tipped up to peer at his prey past a long hooked nose and a jutting
-chin. His long bare arms hang almost to the ground, a long knife in his right fist and a curved
-dagger in his left, held low and splayed out, ready to dart in and stab. The team colour is his
-ragged hood, drawn to a point and pierced by his ears, and the short ragged cape over his shoulders
-and hump, seen from in front, from behind and from above; from behind, his ears, his arms and both
-blades show round it, and his jerkin and belt below it.
-
-He is rigged as Gorbag, the Orcs' reference (gorbag.py, ../rig.py), with the Orcs' idle and run: a
-restless low crouch and a low, scuttling run, both blades swinging. He stabs with the long knife,
-driven straight out from his hip; his cast (Sneak) is a lunging stab with his whole crooked body
-behind it, as he darts in on the weakest. Stunned, he sways and his blades droop; falling, he drops
-to his knees and the knife falls in front of him; winning, he brandishes it. His legs and arms are
-each one bent tube as they were built, now in two pieces that overlap at the knee and the elbow, the
-upper a little wider past the joint and the lower starting inside it, so they bend without a gap
-and cost no triangles; his body bends at the belt.
-
-His fittings, the blades' cross-guards and pommels, the belt buckle and the studs on the back of his
-belt and jerkin, use `trim`, which the client colours iron, silver or gold by star level
-(docs/viewer-spec.md section 4, "Star levels"). His 2★ model is grishnakh-2.py, which imports this
-script and builds him with its bandolier of knives slung over his cape (build()), and his 3★ model
-grishnakh-3.py.
-
-    blender --background --factory-startup --python-exit-code 1 --python grishnakh.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -50,6 +6,7 @@ import bpy
 from mathutils import Matrix, Vector, geometry
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from clips import fit
 from kit import (
     BOOTS,
     CLOTH,
@@ -75,7 +32,6 @@ from kit import (
     tube,
     wind,
 )
-from clips import fit
 from rig import Rig, hold, joint
 
 SKIN = 0xB0AC9C
@@ -120,7 +76,6 @@ TWIST_FROM, TWIST_SPAN = 0.45, 0.3
 
 
 def hunched(p):
-    """Where a point of the upright body is once he crouches and turns."""
     p = Vector(p)
     t = min(max((p.z - MID.z) / CURL_SPAN, 0.0), 1.0)
     twist = TWIST * min(max((p.z - TWIST_FROM) / TWIST_SPAN, 0.0), 1.0)
@@ -151,10 +106,6 @@ def stretch(objects):
 
 
 def jointed(name, points, radii, mats, band_mats, bones, at=1, overlap=0.025, grow=1.08, shrink=0.94):
-    """A bent tube as bent_tube() builds it along `points`, open at both ends, but in two pieces on two
-    bones that overlap where it bends, at ring `at`: the upper piece reaches `overlap` past that ring,
-    a little wider (`grow`), and the lower starts `overlap` before it, a little narrower (`shrink`),
-    inside it. So the joint bends without a gap, and the pieces have as many bands as the tube had."""
     points = [Vector(p) for p in points]
     rings = path_rings(points, radii, 6)
     line = nearest_on_polyline(points)
@@ -170,7 +121,6 @@ def jointed(name, points, radii, mats, band_mats, bones, at=1, overlap=0.025, gr
 
 
 def bend(root, end, upper, lower, pole):
-    """The middle joint of a limb from root to end, its bones upper and lower long, bent towards pole."""
     root, end, pole = Vector(root), Vector(end), Vector(pole)
     axis = end - root
     reach = min(axis.length, upper + lower - 1e-3)
@@ -259,8 +209,6 @@ def torso():
 
 
 def on_torso(degrees, z):
-    """The point of the upright torso at `degrees` round from +X (90 is the middle of his back) and
-    height z, on its octagons, and the way out of it there."""
     for (z0, rx0, ry0, cy0), (z1, rx1, ry1, cy1) in zip(TORSO, TORSO[1:]):
         if z0 <= z <= z1:
             break
@@ -281,14 +229,11 @@ def on_torso(degrees, z):
 
 
 def stud(name, degrees, z, size=0.017):
-    """A stud of trim, a low four-sided point, on the upright torso."""
     at, out = on_torso(degrees, z)
     cone(name, at - 0.004 * out, at + 1.3 * size * out, size, M['trim'], n=4, phase=45, back=None)
 
 
 def fittings():
-    """The belt buckle in front, and studs on the back of his belt and of his jerkin below the cape,
-    where they show from behind between its rags."""
     with bone('hips'):
         at, out = on_torso(270, 0.46)
         box('buckle', at + 0.006 * out, [out, V(1, 0, 0), V(0, 0, 1)], (0.01, 0.045, 0.036), M['trim'], 0.7)
@@ -305,8 +250,6 @@ HARNESS_Z, HARNESS_TILT, HARNESS_WIDTH = 0.67, 0.155, 0.055
 
 
 def harness():
-    """Two leather straps crossed over his bare chest and back, each from one shoulder, under his
-    cape, down to the other hip: tilted rings round his upright body."""
     for name, sign in (('left', 1), ('right', -1)):
         verts = []
         for k in range(8):
@@ -364,7 +307,6 @@ CROWN = (0, 0.03, 0.3)
 
 
 def h(x, y, z):
-    """A point of the head, from HEAD in the head's own (unscaled) measure."""
     return HEAD + HEAD_SCALE * V(HEAD_LONG[0] * x, y, HEAD_LONG[1] * z)
 
 
@@ -429,7 +371,6 @@ def features():
     face, jaw = front(1), front(0)
 
     def on(tris, x, z, lift):
-        """A point of the head at (x, z) laid `lift` proud of the surface `tris`."""
         p = h(x, 0, z)
         return V(p.x, on_surface(tris, p.x, p.z) - lift, p.z)
 
@@ -479,8 +420,6 @@ L_FIST, L_BLADE, L_EDGE = V(0.42, -0.14, 0.15), V(0.65, -0.72, 0.2), V(-0.5, 0, 
 
 
 def arm(side, shoulder, fist, pole, fist_up):
-    """An arm from the shoulder to a fist at `fist`, its elbow bent towards `pole`; returns the way the
-    fist's grip points."""
     s = side[0]
     reach = (fist - shoulder).normalized()
     wrist_at = fist - 0.055 * reach
@@ -502,10 +441,6 @@ def arm(side, shoulder, fist, pole, fist_up):
 
 
 def blade(name, root, along, edge, stations, tip, curve=0.0):
-    """A blade from `root` along `along`, its edge towards `edge`, a diamond in section. `stations` are
-    (distance from the root, width to the edge, width to the spine, half-thickness); `tip` is the point's
-    distance and how far towards the spine it lies. `curve` bends the blade towards its spine by
-    curve times the distance squared."""
     along = along.normalized()
     edge = (edge - edge.dot(along) * along).normalized()
     flat = along.cross(edge)
@@ -567,9 +502,6 @@ CLIPS = fit({
 
 
 def build(bandolier=None):
-    """Makes him in a fresh scene, every part bound to its bone and his joints marked, and returns
-    the rig to finish() him with. His 2★ model (grishnakh-2.py) passes its bandolier as `bandolier`,
-    a function that makes it on his upright body over the cape, before he hunches."""
     reset()
     make_materials()
     legs()

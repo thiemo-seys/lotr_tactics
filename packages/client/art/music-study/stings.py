@@ -1,19 +1,3 @@
-"""Scored candidates for the music that plays as a fight is won or lost (README.md).
-
-Three pairs, each a Victory and a Defeat, written with the battle music's own score helpers
-(`../music/score.py`) and rendered once with FluidSynth, like the call to arms:
-
-- `horn`: the call to arms answered. Its dotted climb, in D major for a win, and in D minor,
-  halting and falling back, for a loss. Picked for the game: its scores are `../music/victory.py`
-  and `../music/defeat.py`.
-- `hearth`: from the calm music's world. A jig on the fiddle and flute for a win, a lament on the
-  flute over the harp for a loss.
-- `jingle`: in the manner of Clash, the handheld-battle loop. A quick run and hook for a win, a
-  cheeky chromatic fall for a loss.
-
-    python3 packages/client/art/music-study/stings.py <out dir> [names]
-"""
-
 import sys
 from pathlib import Path
 
@@ -46,12 +30,11 @@ def held(score, part, keys, start, length, velocity):
         score.note(part, key, start, length, velocity, gate=0.98)
 
 
-from victory import compose as horn_victory
 from defeat import compose as horn_defeat
+from victory import compose as horn_victory
 
 
 def hearth_victory():
-    """A jig in 6/8, four bars at 120 dotted quarters a minute, on the fiddle and flute in D."""
     s = Score(FOLK, 180, 4, bar_steps=12)
     tune = [
         [('D5', 0, 2), ('F#5', 2, 2), ('A5', 4, 2), ('B5', 6, 2), ('A5', 8, 2), ('F#5', 10, 2)],
@@ -76,7 +59,6 @@ def hearth_victory():
 
 
 def hearth_defeat():
-    """A lament in 3/4, three bars at 76 BPM: the flute alone over the harp, in D Dorian."""
     s = Score(FOLK, 76, 3, bar_steps=12)
     s.phrase('flute', 0, [('A4', 0, 4), ('G4', 4, 2), ('F4', 6, 4), ('E4', 10, 2)], 82)
     s.phrase('flute', 1, [('D4', 0, 6), ('E4', 6, 2), ('F4', 8, 2), ('E4', 10, 2)], 76)
@@ -93,7 +75,6 @@ def hearth_defeat():
 
 
 def jingle_victory():
-    """Two bars at 152 BPM, like Clash: a quick climb, a hook over G and A, then two stabs and a held D."""
     s = Score(HANDHELD, 152, 2)
     lead = [('D5', 0, 1), ('F#5', 1, 1), ('A5', 2, 1), ('D6', 3, 3), ('C#6', 6, 1), ('B5', 7, 1),
             ('B5', 8, 2), ('D6', 10, 2), ('C#6', 12, 2), ('E6', 14, 2)]
@@ -124,7 +105,6 @@ def jingle_victory():
 
 
 def jingle_defeat():
-    """Two bars at 112 BPM: a muted trumpet falling by half steps, A to F sharp, then a low D thud."""
     s = Score(HANDHELD, 112, 2)
     fall = [('A4', 0, 3), ('G#4', 4, 3), ('G4', 8, 3), ('F#4', 12, 10)]
     for name, start, length in fall:
@@ -151,7 +131,7 @@ PIECES = {
 
 if __name__ == '__main__':
     if len(sys.argv) < 2:
-        sys.exit(__doc__)
+        sys.exit('usage: python3 packages/client/art/music-study/stings.py <out dir> [names]')
     out = Path(sys.argv[1])
     for name in sys.argv[2:] or PIECES:
         compose, tail = PIECES[name]

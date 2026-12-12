@@ -1,26 +1,14 @@
-"""Legolas's idle and victory, "Poise" (../README.md, Idle and victory).
-
-- idle: Light on his feet, the weight flicking from toe to toe, the half-drawn bow gliding from foe
-  to foe with the head a beat ahead.
-- victory: A light leap in which he spins once on the spot, landing low, then rising into a hero's
-  pose: the bow up and out, the arrow swept back behind him.
-
-Chosen as option B of the roster study (../anim-study/roster/).
-"""
-
 import math
 
 from clips import Body, Bow, Keys, frames_for, sole_lift, wave
 from mathutils import Vector
 from rig import Clip, V
-from character.faramir import arrow_way, at_draw, upright, won
+
 from character.common import bob
+from character.faramir import arrow_way, at_draw, upright, won
 
 
 def poised_idle(rig, seconds=2.4, draw=0.0):
-    """Light on his feet: the weight flicking from one foot to the other twice a loop, the heel of the
-    foot it leaves lifting, the hips swaying; the bow at his half draw gliding across the field and
-    back, rising and dipping as it goes, the head a beat ahead of it."""
     w = Bow(rig, 'l')
     b = Body(rig, 'l')
     n = frames_for(seconds)
@@ -45,9 +33,6 @@ def poised_idle(rig, seconds=2.4, draw=0.0):
 
 
 def spin_victory(rig, seconds=2.2):
-    """A gather, then a light leap in which he spins once on the spot, the bow held up beside him; he
-    lands low, then rises into a hero's pose and holds it: the front knee bent, the bow held up and
-    out at arm's length, the arrow swept back low behind him, the head turned to the field."""
     w = Bow(rig, 'l')
     b = Body(rig, 'l')
     n = frames_for(seconds)

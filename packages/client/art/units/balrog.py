@@ -1,52 +1,3 @@
-"""The Balrog of Moria, Durin's Bane: the late-game Large PvE monster (packages/sim/src/data/monsters.ts),
-in the Faceted style (docs/viewer-spec.md section 4).
-
-After the films' Balrog, as faithfully as the style allows: a massive, hunched, bestial demon, its broad
-bull's skull carried low before its shoulders, with a deep brow, a heavy jaw hanging open on a mouth of
-fire, and great thick horns sweeping out from the brow and curving forward, the silhouette people
-remember. Its hide is charred and rocky, like cooling lava, in facets of `hide` and `crust` with here and
-there a facet of `ember` glowing through, and molten cracks of `fire` across its chest, belly, back,
-arms, thighs and tail. Fire bursts from the back of its head behind the horns, and from its shoulders and
-the hump of its back, as broad tongues of flame (faceted faces in two emissive colours, `fire` and
-`flame`, flat shaded, no textures). Bat wings of shadow are raised up and back behind it; it is huge
-across the shoulders, with long, heavy arms and great clawed fists; it stands on digitigrade legs, the
-knee forward and the hock back, on three-clawed feet; and a long, spiked tail curls round behind it to
-its right. In its right hand a sword whose blade is a tongue of flame, its hilt black iron; in its left
-a whip of six thongs of flame, hanging from an iron handle.
-
-About 3.0 tall to the tips of its wings, 2.7 to the tips of its horns, built at full size as Treebeard
-is (treebeard.py, the Large pattern) and reaching 0.89 from its centre.
-
-Its livery, ember (packages/client/src/livery.json), is the scorched crust of its hide: great plates over
-its shoulders, which show from the front and from above, a ridge of dorsal plates down its spine between
-the wings, which shows from behind, and a girdle with a tattered hanging before and behind, dull and
-matte against the black of it and the brightness of the fire. Its fittings, the sword's guard and
-pommel, the whip's band and the girdle's buckle, use `trim`, which the client colours iron at 1★, the
-only star level a monster has.
-
-It is rigged as a Large figure (../rig.py, Rig(kind='large')) with the 16 bones and nine of its own: the
-whip's three, `whip_1` to `whip_3`, from the handle out; its wings, `wing_l` and `wing_r`, on the spine;
-the fire of its head, `mane`, on its head; and its tail's three, `tail_1` to `tail_3`, the first hanging
-from the root and carried where the hips go (tailed()), as a robe is, so the hips can go down past it.
-Its legs bend at the knee, where the thigh runs on inside the shin; its hock is the rig's ankle, so the
-foot bone carries the shank and the paw; its body bends at the waist, where the upper body runs on inside
-the lower; and its arms at the elbow.
-
-Its attack is a ranged one in the sim (range 2, monsters.ts): a bolt of fire. It sweeps the sword up
-and back beside its right shoulder, outside its horn, and slashes it down before it, flinging the bolt
-from the blade's point at the foe as the shot leaves on frame 3 (its muzzle). Its cast, Whip of flame (a
-cone of the three hexes ahead and the three beyond them, at the end of a 0.5 s wind-up), draws the whip
-back behind it, swings it up outside its left horn and cracks it out across the cone in front on the
-release, the thongs streaming ahead, then sweeps them down to the right. As it wins it rears up, sword
-and whip raised and its wings lifted. The whip hangs and trails after the hand in every other clip
-(clips.swaying()), the fire of its head streams after the head, and the tail and wings are kept out of
-the ground and inside the hex in every frame (relieved()).
-
-    blender --background --factory-startup --python-exit-code 1 --python balrog.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so its right hand is at -X.
-"""
-
 import math
 import os
 import random
@@ -129,8 +80,6 @@ def skin():
 
 
 def lava(n, bands, seed, glow=0.06):
-    """Material indexes for the faces of a lofted tube of n sides: hide and crust in a checker, so the
-    facets read, and here and there a facet of ember glowing through, the same every build."""
     rnd = random.Random(seed)
     out = []
     for f in range(n * bands):
@@ -140,8 +89,6 @@ def lava(n, bands, seed, glow=0.06):
 
 
 def limb(name, points, radii, n, seed, glow=0.06, end=None, side=None):
-    """A bent tube of hide along `points` (path_rings()), open at its ends unless `end` gives a point to
-    draw it to; returns its rings and points, so cracks can be laid along it."""
     points = [Vector(p) for p in points]
     rings = path_rings(points, radii, n, 0.0, side)
     verts, faces, _ = loft(rings)
@@ -158,7 +105,6 @@ def limb(name, points, radii, n, seed, glow=0.06, end=None, side=None):
 
 
 def crack(name, centres, normals, width=0.03):
-    """A molten crack: a thin strip of fire along the surface through `centres`, lifted along `normals`."""
     verts = []
     for i, c in enumerate(centres):
         ahead = centres[min(i + 1, len(centres) - 1)] - centres[max(i - 1, 0)]
@@ -170,7 +116,6 @@ def crack(name, centres, normals, width=0.03):
 
 
 def ring_crack(name, rings, points, path, width=0.03, lift=1.06):
-    """A crack along a tube's surface: `path` is (ring, position round the ring) pairs, both fractional."""
     centres, normals = [], []
     for k, pos in path:
         k0 = int(k)
@@ -189,10 +134,6 @@ def ring_crack(name, rings, points, path, width=0.03, lift=1.06):
 
 
 def flame(name, base, way, length, radius, curl=None, n=3, phase=0.0):
-    """A tongue of flame from `base` (hidden in what it rises from) along `way`, about `length` long: a
-    faceted point of n sides, bent towards `curl` as it rises, its lower band `fire` and its tip `flame`.
-    Each tongue is a little different, seeded by its name, so the fire flickers rather than standing in
-    a crown."""
     base, way = Vector(base), Vector(way).normalized()
     jitter = random.Random(name)
     length *= jitter.uniform(0.8, 1.15)
@@ -234,7 +175,6 @@ def body_ring(z, rx, front, back, cy):
 
 
 def body_row(z):
-    """The BODY row at height z, between the rows either side."""
     for a, b in zip(BODY, BODY[1:]):
         if a[0] <= z <= b[0]:
             t = (z - a[0]) / (b[0] - a[0])
@@ -243,8 +183,6 @@ def body_row(z):
 
 
 def on_body(z, angle, k=1.03):
-    """A point on the body at height z, `angle` degrees round from its left (+X) towards its back (+Y),
-    pushed out by k, and the outward normal there (level)."""
     _, rx, front, back, cy = body_row(z)
     a = math.radians(angle)
     s = math.sin(a)
@@ -291,9 +229,6 @@ def body():
 
 
 def livery():
-    """The livery, the scorched crust of its hide in matte ember: great plates over its shoulders and a
-    ridge of dorsal plates down its spine, on the spine, and a girdle round its hips with a tattered
-    hanging before and behind, on the hips, its buckle in trim."""
     with bone('spine'):
         for s in (-1, 1):
             c = V(s * 0.46, 0.0, 2.07)
@@ -341,8 +276,6 @@ def livery():
 
 
 def back_fire():
-    """Fire rising from its shoulders and the hump of its back behind its head, streaming up and a little
-    back, in broad tongues that join the fire of its head, on the spine."""
     with bone('spine'):
         for k, (base, way, length, r) in enumerate((
             ((0.0, 0.14, 2.2), (0, 0.25, 1), 0.56, 0.15),
@@ -415,7 +348,6 @@ def legs():
 
 
 def foot(side, ankle):
-    """A heavy clawed foot: a pad from the ankle to the ground, three great claws ahead and a spur behind."""
     at = V(ankle.x, ankle.y, 0)
     rows = [(0.0, -0.08, 0.13, 0.19), (0.07, -0.07, 0.13, 0.18), (0.15, 0.0, 0.09, 0.09)]
     rings = [[at + V(rx * math.cos(math.radians(30 + 60 * i)), cy + ry * math.sin(math.radians(30 + 60 * i)), z)
@@ -442,7 +374,6 @@ TAIL_BONES = ('tail_1', 'tail_2', 'tail_3')
 
 
 def tail_bone(p):
-    """The bone of the length of the tail a point is nearest."""
     points = TAIL + [TAIL_TIP]
     nearest = min(range(len(points)), key=lambda i: (points[i] - p).length)
     return TAIL_BONES[0] if nearest < 2 else TAIL_BONES[1] if nearest < 4 else TAIL_BONES[2]
@@ -539,8 +470,6 @@ def horns():
 
 
 def mane():
-    """The fire of its head: broad tongues bursting from the back of its skull behind the horns,
-    streaming up and a little back, on a bone of its own (`mane`) that streams after the head."""
     with bone('mane'):
         for k, (base, way, length, r) in enumerate((
             ((0.0, 0.08, 0.36), (0, 0.4, 1), 0.5, 0.12),
@@ -571,8 +500,6 @@ THONGS = 6
 
 
 def arm(side, along):
-    """An arm from its shoulder to its fist, round what it holds, which runs along `along`; cracks of
-    fire down the outside of it, and great claws curled over the fist."""
     shoulder, elbow, wrist, fist = ARMS[side]
     s = 1 if side == 'left' else -1
     c = side[0]
@@ -605,8 +532,6 @@ def arm(side, along):
 
 
 def sword():
-    """A blade like a stabbing tongue of fire, wavering as it narrows to its point, with three flames
-    licking back off its edges, on a hilt of black iron, its guard and pommel in trim."""
     fist = ARMS['right'][3]
     along = SWORD
     edge = (SWORD_EDGE - SWORD_EDGE.dot(along) * along).normalized()
@@ -635,9 +560,6 @@ def sword():
 
 
 def whip():
-    """The whip of many thongs: an iron handle in the left fist, and six thongs of flame from its end,
-    brightest at their tips, on the whip's three bones, each thong's points following the bone of the
-    length they are on, so the thongs bend where the bones turn."""
     fist = ARMS['left'][3]
     root = fist + HANDLE_END * HANDLE
     chain = [root + p for p in WHIP]
@@ -645,7 +567,6 @@ def whip():
     tube('handle-band', root - 0.03 * HANDLE, root + 0.02 * HANDLE, [(0, 0.045), (1, 0.045)], M['trim'], n=5)
 
     def follows(p):
-        """The bone of the length of the whip a point of a thong is on."""
         heights = [c.z for c in chain]
         if p.z > heights[1] + 0.02:
             return 'whip_1'
@@ -685,10 +606,6 @@ WHIP_BONES = ('whip_1', 'whip_2', 'whip_3')
 
 
 def slash(rig):
-    """Its attack: the sword raised before its right shoulder, outside the horn, and tipped back, the
-    body turned to it and rearing, then over and slashed down before it, the body bowing in after it, so
-    that on frame 3 the blade points down at the foe ahead, and the bolt of fire leaves from its point
-    (its muzzle); a hold, and the sword brought back up to where it is held."""
     b = Body(rig, 'r')
     n = frames_for(0.6)
     leg = b.leg
@@ -731,10 +648,6 @@ def slash(rig):
 
 
 def lashed(rig, ch, yaw, swings, room=ROOM - 0.1, ahead=True):
-    """Channels `ch` with the whip's bones turned so each length points `swings` degrees round from
-    hanging down towards behind its heading (90 behind, 180 up, 270 ahead, 360 down again), the heading
-    `yaw` degrees round from straight ahead to its left. A length that points ahead and down droops
-    further, towards hanging, as far as it must to keep the whip in its room and out of the ground."""
     ch = dict(ch)
     heading = Matrix.Rotation(math.radians(yaw), 3, 'Z')
 
@@ -770,12 +683,6 @@ def lashed(rig, ch, yaw, swings, room=ROOM - 0.1, ahead=True):
 
 
 def lash(rig):
-    """Its cast, Whip of flame: the whip drawn back behind it, low, the body turned to it and rearing;
-    swung up outside its left horn, the thongs trailing up behind the hand; then cracked out across the
-    front on frame 4 as keyed (its height, the end of its wind-up once retimed), the arm thrown forward
-    and down and the thongs streaming out at the foes ahead; swept on across to its right as the thongs
-    fall to the ground; held, and drawn back to hang by its side. The sword is held up and out to its
-    right all the while."""
     b = Body(rig, 'l')
     n = frames_for(0.8)
     height = 4
@@ -829,8 +736,6 @@ RAISED = 16
 
 
 def rearing(rig):
-    """Its victory: a gathering crouch, then reared up, the sword thrust high, the whip hand raised, its
-    wings lifted and its head thrown back, held from frame RAISED."""
     b = Body(rig, 'r')
     n = frames_for(0.8)
     leg = b.leg
@@ -862,18 +767,12 @@ def rearing(rig):
 
 
 def whip_hangs(clips):
-    """The clips with the whip hanging from the hand and trailing after it, each length after the one
-    before (clips.swaying())."""
     for name in WHIP_BONES:
         clips = swaying(clips, name, share=1.0, lag=2, drag=0.5)
     return clips
 
 
 def tucked(clips, clip, hand, elbow, by):
-    """The clips with `clip`'s `hand` turning its elbow in towards `elbow`, all the way by frame `by`:
-    the library's falls swing a hand's elbow out to its side, as a Man's, and a Large figure's long arm
-    would swing it out of its hex."""
-
     def tucking(rig, name, spec):
         made_clip = made(rig, name, spec)
         if name != clip:
@@ -896,12 +795,6 @@ LIFTED = 0.06
 
 
 def tailed(clips):
-    """The clips with the tail carried where the hips take it, as clips.robed() carries a robe: its first
-    bone hangs from the root, so it is no part of the trunk and the hips can go down past it as the
-    Balrog kneels (clips.grounded() would hold them up on it), and in every frame it goes where the hips
-    take its root and turns as they turn. In the loops its last two lengths sway slowly from side to
-    side, the end after the middle. Where the hips would take it under the ground, it rests on it."""
-
     def wrapped(rig, clip, spec):
         made_clip = made(rig, clip, spec)
         pose, n, loop = made_clip.pose, made_clip.frames, made_clip.loop
@@ -935,9 +828,6 @@ SUNK = {'death': V(0, 0, -0.45)}
 
 
 def steadied(clips, shares=SHARES, added=ADDED, sunk=SUNK):
-    """The clips with each turn named in `shares` scaled by its share, and each in `added` turned
-    further, all of it by the clip's last frame."""
-
     def wrapped(rig, clip, spec):
         made_clip = made(rig, clip, spec)
         if clip not in shares and clip not in added and clip not in sunk:
@@ -971,11 +861,6 @@ MARGIN = 0.03
 
 
 def relieved(clips, chains, room=ROOM):
-    """The clips with each bone of `chains` (lists of bones, each hanging from the one before) turned,
-    in every frame where it must be, by as little as it takes about one of AXES at its head, to keep
-    what is on it and on the bones after it out of the ground and in the clip's room: the wings, which
-    the body carries forward as it bows, folded in, and the tail lifted where the hips take it down."""
-
     def wrapped(rig, clip, spec):
         made_clip = made(rig, clip, spec)
         pose = made_clip.pose
@@ -1045,8 +930,6 @@ CLIPS = fit(relieved(tailed(SWAYED), [['wing_l'], ['wing_r'], list(TAIL_BONES)])
 
 
 def build():
-    """Makes it in a fresh scene, every part bound to its bone and its joints marked, and returns the
-    rig to finish() it with."""
     reset()
     make_materials()
     legs()

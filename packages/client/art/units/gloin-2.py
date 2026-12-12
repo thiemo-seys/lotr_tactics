@@ -1,21 +1,3 @@
-"""Glóin: his 2★ model, with his gear (docs/viewer-spec.md section 4, "Star levels").
-
-The 1★ Glóin (gloin.py), the old Dwarf in his travelling hood with his forked beard and broad axe,
-plus one piece of gear: pauldrons of Erebor, a domed steel cop over each shoulder, over the mantle of
-his cloak, with a lame under it and a rolled rim of `trim` along the cop's lower edge, so his shoulders
-read broad and armoured from in front, from behind and from above. The client colours the rims iron,
-silver or gold by star level, as every fitting.
-
-It is rigged as the 1★ is: this script imports gloin.py, builds him with the pauldrons on
-(gloin.build()), each bound to the upper arm it covers, as Aragorn's spaulders are, so they turn with
-his arms, and finishes him with the 1★'s rig, so he has the same bones and clips and moves as he does at
-1★ (../README.md, Gear models).
-
-    blender --background --factory-startup --python-exit-code 1 --python gloin-2.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand, with the axe, is at -X.
-"""
-
 import importlib
 import math
 import os
@@ -59,7 +41,6 @@ def pauldron(s, shoulder, elbow):
 
 
 def pauldrons():
-    """The pauldrons, made on his shoulders over the mantle (gloin.build())."""
     pauldron(-1, gloin.R_SHOULDER, gloin.R_ELBOW)
     pauldron(1, gloin.L_SHOULDER, gloin.L_ELBOW)
 

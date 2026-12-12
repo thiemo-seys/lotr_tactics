@@ -1,23 +1,3 @@
-"""Alatar going into the East: his 3★ model, the book moment (docs/viewer-spec.md section 4, "Star
-levels").
-
-The same Alatar as alatar.py, in his sea-blue robe and falling cap with his driftwood staff, at the
-height of what the books tell of him: the Blue Wizards went into the East of Middle-earth and never came
-back into the West, and it is guessed that they did much there against Sauron, among peoples who had
-fallen under his shadow (Unfinished Tales, IV 2, "The Istari"). He is set out on that road, a
-travelling cloak of dusty grey over his shoulders, open at the front and pinned with a clasp of
-`trim`, and he holds up on his open left hand a flame of the light he brought over the Sea, kindled
-blue, as the crystal in his staff burns with it.
-
-This script builds the 1★ model with his left arm raised, the hand held up before his shoulder palm up
-(alatar.L_ELBOW and L_WRIST, read as he is built), and the cloak and the flames on (`gear`), and
-finishes it static, without its rig (kit.unbound()), as the book models are.
-
-    blender --background --factory-startup --python-exit-code 1 --python alatar-3.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand, on the staff, is at -X.
-"""
-
 import importlib
 import math
 import os
@@ -55,8 +35,6 @@ def cloak_ring(front, back, rx, ry, cy, fold, opening):
 
 
 def flame(name, base, height, radius, lean):
-    """A flame of blue fire: four tongues rising from `base`, the middle one tallest and leaning
-    `lean`, the others lower and flaring out from it."""
     for k, (dx, dy, h, w) in enumerate(((0.0, 0.0, 1.0, 1.0), (1.0, 0.2, 0.62, 0.7), (-0.9, 0.3, 0.68, 0.7),
                                         (0.1, -1.0, 0.55, 0.65))):
         root = base + V(dx * radius, dy * radius, 0)
@@ -66,7 +44,6 @@ def flame(name, base, height, radius, lean):
 
 
 def road():
-    """The cloak, the clasp and the flames, made as he is built (alatar.build())."""
     M['cloak'] = material('cloak', CLOAK, roughness=0.9)
     M['fire'] = material('fire', FIRE, roughness=0.5, emission=FIRE, emission_strength=1.5)
     rings = [cloak_ring(*level) for level in CLOAK_LEVELS]

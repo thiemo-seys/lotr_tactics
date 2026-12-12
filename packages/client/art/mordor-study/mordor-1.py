@@ -1,12 +1,3 @@
-"""Mordor study, tier 1: Faceted, refined (README.md, The tiers). The slopes of Orodruin as today's
-arena lays them out (../arenas/mordor.py), still flat-shaded low-poly, with big clear facets, but
-more crafted: basalt slabs with bevelled and chipped edges and hewn tops in six tones, cracks that
-split the slabs into recessed fissures with glowing floors and ember walls, rivers of fire with
-terraced, faceted banks, hot threads and a few cooled crust plates, spurs of several shards each
-with strata and a broken face, scree, ash drifts, bones and broken Orc spears beyond the band, Orc
-stakes with crossbars and torn rags, Mount Doom with its crater and many flows, and Barad-dûr with
-buttresses, a stepped crown, its two horns and the Eye between them."""
-
 import itertools
 import math
 import os
@@ -33,10 +24,9 @@ from arena import (
     smooth,
     zone,
 )
+from hd import finish_hd
 from kit import V, bent_tube, material, part, reset, wind
 from kit import cone as point
-
-from hd import finish_hd
 
 CEILING = 100000
 FLOOR = (12.0, 12.0)
@@ -54,15 +44,12 @@ def centre_right(y):
 
 
 def channel(x, y):
-    """1 in a river of fire, 0 out of it: one sweeping across the far side, one down the right."""
     far = 1 - smooth(abs(y - centre_far(x)) / 2.6)
     right = (1 - smooth(abs(x - centre_right(y)) / 2.0)) * smooth((y + 30) / 6)
     return max(far, right)
 
 
 def height(x, y):
-    """Today's ground, a little rougher, with the rivers' banks terraced: a shelf of scorched rock
-    above the fire, then the drop into it."""
     d = box_distance(x, y, FLOOR)
     rough = 0.6 * math.sin(x * 0.41 + 0.3) * math.sin(y * 0.37 + 0.9) + 0.35 * math.sin(x * 0.9 + y * 0.7)
     fine = 0.12 * math.sin(x * 1.7 + 0.4) * math.sin(y * 1.5 + 1.1)
@@ -73,7 +60,6 @@ def height(x, y):
 
 
 def axis(fine, reach, grow, limit):
-    """Grid lines from -limit to limit: `fine` apart out to `reach`, then each `grow` times the last."""
     half = [0.0]
     step = fine
     while half[-1] < limit - 1e-6:
@@ -85,8 +71,6 @@ def axis(fine, reach, grow, limit):
 
 
 class Ground:
-    """The faceted ground as a mesh and a tree to find heights on it."""
-
     def __init__(self, M):
         jitter = random.Random(9)
         xs = axis(0.9, 27, 1.17, 90)
@@ -144,14 +128,12 @@ class Ground:
 
 
 def surface(G, x, y):
-    """The top of whatever is underfoot: a slab of the floor or the ground."""
     if abs(x) < FLOOR[0] - 2.5 and abs(y) < FLOOR[1] - 2.5:
         return FLOOR_TOP
     return max(G.z(x, y), FLOOR_TOP - 0.06) if box_distance(x, y, FLOOR) < 0.1 else G.z(x, y)
 
 
 def inset(poly, widths):
-    """A counter-clockwise outline moved inward by `widths` (one per point, or one for all)."""
     n = len(poly)
     widths = widths if isinstance(widths, (list, tuple)) else [widths] * n
     out = []
@@ -166,11 +148,6 @@ def inset(poly, widths):
 
 
 def slab_piece(name, outline, place, mats, mat, seed, relief, fissure=(), ember=None, drop=(), spall=1.0):
-    """One slab, or one piece of a broken slab, from its outline seen from above (counter-clockwise,
-    local to the slab), placed by `place` (local point to world): straight sides, a bevel round the
-    top that is deeper at its chips, and a hewn top of a few facets. Sides along the edges in
-    `fissure` are split, their lower half in `ember`, the fire showing up the crack. Points in
-    `drop` are chips, their bevel taken lower."""
     jitter = random.Random(seed)
     n = len(outline)
     bevel_h = jitter.uniform(0.025, 0.04)
@@ -221,8 +198,6 @@ def slab_place(cx, cy, top, tilt, yaw=0.0):
 
 
 def chipped_outline(h, jitter, where):
-    """A squared slab's outline, half-size `h`, its corners knocked off and its edges notched.
-    Returns the points and which of them are chips."""
     corners = [V(-h, -h, 0), V(h, -h, 0), V(h, h, 0), V(-h, h, 0)]
     big = 0.3 if where == 'court' else 0.45
     out, chips = [], set()
@@ -246,8 +221,6 @@ def chipped_outline(h, jitter, where):
 
 
 def clip_chain(points, h):
-    """The part of a crack (local points) that crosses the square of half-size `h` from one side to
-    another: entry, inner points and exit, or None."""
     def inside(p):
         return abs(p.x) <= h and abs(p.y) <= h
 
@@ -294,8 +267,6 @@ def clip_chain(points, h):
 
 
 def side_of(p, h):
-    """Which side of the square a point on its edge is on (0 bottom, 1 right, 2 top, 3 left) and
-    how far along it, counter-clockwise."""
     d = [abs(p.y + h), abs(p.x - h), abs(p.y - h), abs(p.x + h)]
     s = d.index(min(d))
     along = [p.x + h, p.y + h, h - p.x, h - p.y][s]
@@ -303,15 +274,12 @@ def side_of(p, h):
 
 
 def snap(p, h, keep=0.14):
-    """A point on the square's edge, kept `keep` from its corners."""
     s, along = side_of(p, h)
     along = min(max(along, keep), 2 * h - keep)
     return [V(-h + along, -h, 0), V(h, -h + along, 0), V(h - along, h, 0), V(-h, h - along, 0)][s]
 
 
 def split_square(h, chain, gap):
-    """The square of half-size `h` broken along `chain` into two counter-clockwise pieces, drawn
-    apart by `gap`. Returns each piece's outline and the indices of its edges along the crack."""
     corners = [V(-h, -h, 0), V(h, -h, 0), V(h, h, 0), V(-h, h, 0)]
     entry, exit_ = snap(chain[0], h), snap(chain[-1], h)
     se, _ = side_of(entry, h)
@@ -329,7 +297,7 @@ def split_square(h, chain, gap):
         return out
 
     normals = []
-    for i, p in enumerate(line):
+    for i, _p in enumerate(line):
         a = line[max(i - 1, 0)]
         b = line[min(i + 1, len(line) - 1)]
         d = (b - a).normalized()
@@ -364,8 +332,6 @@ def split_square(h, chain, gap):
 
 
 def crack_lines():
-    """Cracks across the floor round the board, off the hexes, as today's arena lays them, a little
-    longer: each a jagged line of points, some with a branch."""
     jitter = random.Random(31)
     lines = []
     tries = 0
@@ -390,8 +356,6 @@ def crack_lines():
 
 
 def floor(M, G):
-    """The floor: hex frames under the hexes, a bed of mortar, slabs chipped and bevelled, some
-    broken by the cracks into pieces over glowing fissures."""
     for i, c in enumerate(hex_centres()):
         hex_frame(f'mortar.{i}', c, 0.9, 1.0, FLOOR_TOP - 0.08, FLOOR_TOP + 0.02, M['mortar'])
     bz = FLOOR_TOP - 0.16
@@ -451,7 +415,6 @@ def floor(M, G):
 
 
 def rubble(M, G, cx, cy, count, seed):
-    """Where a slab of the floor's ragged edge is gone, its broken pieces lie tipped in the ash."""
     jitter = random.Random(seed)
     for k in range(count):
         x, y = cx + jitter.uniform(-0.6, 0.6), cy + jitter.uniform(-0.6, 0.6)
@@ -470,7 +433,6 @@ def rubble(M, G, cx, cy, count, seed):
 
 
 def ground_cracks(M, G):
-    """Glowing cracks in the ash beyond the floor, each a bright thread between dark lips."""
     jitter = random.Random(33)
     verts, faces, fm = [], [], []
     made = tries = 0
@@ -522,8 +484,6 @@ def ground_cracks(M, G):
 
 
 def lava(M, G):
-    """The rivers' surface: a fine sheet near the board, coarser beyond, rippled along the flow,
-    with a hot thread wandering down each river's middle."""
     jitter = random.Random(4)
     mats = [M['lava'], M['lavahot'], M['lavadim']]
 
@@ -566,7 +526,6 @@ def lava(M, G):
 
 
 def crusts(M, G):
-    """A few cooled crust plates riding the fire, in rafts of two or three with glowing seams."""
     jitter = random.Random(81)
     made = tries = 0
     while made < 46 and tries < 6000:
@@ -608,8 +567,6 @@ def crusts(M, G):
 
 
 def shard(name, base, r, h, lean, M, seed, n=6):
-    """A shard of black rock: a leaning, tapering prism in bands of strata, each band stepping in a
-    little, its top snapped off along a slanting broken face of fresher rock."""
     jitter = random.Random(seed)
     stations = [(0.0, 1.0), (0.3, 0.8), (0.33, 0.72), (0.62, 0.52), (0.65, 0.45)]
     cut_dir = jitter.uniform(0, math.tau)
@@ -647,7 +604,6 @@ def shard(name, base, r, h, lean, M, seed, n=6):
 
 
 def spur(M, G, name, x, y, h, r, seed):
-    """A spur of black rock: three to five leaning shards together, scree at their feet."""
     jitter = random.Random(seed)
     count = jitter.randint(3, 5)
     for k in range(count):
@@ -701,7 +657,6 @@ def spurs(M, G, layout):
 
 
 def scatter(M, G, layout):
-    """Stones over the floor and the ash: pebbles in the court, bigger beyond."""
     jitter = random.Random(71)
     placed = tries = 0
     while placed < 320 and tries < 16000:
@@ -725,7 +680,6 @@ def scatter(M, G, layout):
 
 
 def drifts(M, G):
-    """Low drifts of ash blown over the floor's ragged edge and banked against the spurs."""
     jitter = random.Random(91)
     made = tries = 0
     while made < 56 and tries < 5000:
@@ -740,8 +694,6 @@ def drifts(M, G):
 
 
 def stakes(M, G, layout):
-    """Iron stakes with crossbars and torn red rags, the Orcs' marks, along the floor's edge beyond
-    the band."""
     jitter = random.Random(51)
     from arena import block
 
@@ -776,8 +728,6 @@ def stakes(M, G, layout):
 
 
 def bones(M, G, layout):
-    """Bones and broken Orc spears in the ash beyond the band: a beast's ribcage now and then, loose
-    bones, skulls, and spears lying or stuck in the ground."""
     jitter = random.Random(61)
 
     def spot(near):
@@ -860,8 +810,6 @@ def bones(M, G, layout):
 
 
 def doom(M, G):
-    """Mount Doom, burning, off to the left: a faceted cone with a broken crater, its fire, and
-    rivers of fire down its flanks, some forking."""
     jitter = random.Random(61)
     cx, cy = -70.0, 55.0
     base_z = height(cx, cy) - 2
@@ -944,7 +892,6 @@ def doom(M, G):
 
 
 def lava_strip(name, pts, mat):
-    """A ribbon of fire along points on a slope, each (point, half-width)."""
     verts, faces = [], []
     for k, (p, w) in enumerate(pts):
         q = pts[min(k + 1, len(pts) - 1)][0]
@@ -960,8 +907,6 @@ def lava_strip(name, pts, mat):
 
 
 def barad_dur(M, G):
-    """Barad-dûr far behind: a stepped plinth, a shaft girt with buttresses in tiers, a stepped crown
-    of spikes, and two horns curving up round the Eye."""
     bx, by = 34.0, 92.0
     z = height(bx, by) - 1
     T, trim = M['tower'], M['towertrim']
@@ -1010,7 +955,6 @@ def barad_dur(M, G):
 
 
 def ranges(M):
-    """Mountain ranges round, as today's, with a lower shoulder beside each peak."""
     jitter = random.Random(62)
     bx = 34
     for k in range(16):

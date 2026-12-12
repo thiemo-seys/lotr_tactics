@@ -1,17 +1,3 @@
-"""Merry, film-look study, design b: With the Fellowship (designs.json).
-
-A copy of the 1★ Merry (../units/merry.py), in the same knife-fighter's crouch with the barrow-blade
-held low, rigged the same, in the grey-green cloak of Lórien the Fellowship were given: draped over
-both shoulders and hanging to his calves behind him, its hood thrown back, pinned at his throat with
-the green leaf brooch. Light-brown curls, a brown jerkin and linen sleeves under it. The cloak has its
-own grey-green; the team colour moves to his scarf, wound thick round his neck above the cloak's
-collar, so it shows all round, with its end down his chest. The cloak swings on the cape bone.
-
-    blender --background --factory-startup --python-exit-code 1 --python merry-b.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -92,13 +78,11 @@ def lerp(a, b, t):
 
 
 def tipped(point, pivot, degrees):
-    """Where lean() carries a point."""
     tip = Matrix.Rotation(math.radians(degrees), 4, 'X')
     return (Matrix.Translation(pivot) @ tip @ Matrix.Translation(-pivot)) @ point
 
 
 def leaned(point):
-    """Where the drop and the lean carry a point of the upper body built upright."""
     return tipped(point - V(0, 0, DROP), HIPS, LEAN)
 
 
@@ -123,7 +107,6 @@ THATCH_MIDDLE = (5.5, 0.62)
 
 
 def foot(name, ankle, yaw, inner):
-    """A big bare foot, its big toe towards `inner` (+1 for the right foot, -1 for the left)."""
     turn = Matrix.Rotation(math.radians(yaw), 3, 'Z')
     at = V(ankle.x, ankle.y, 0)
 
@@ -159,7 +142,6 @@ SHIN_TOP = 0.02
 
 
 def knee(hip, ankle, out):
-    """Where the knee bends to, with the leg's lengths, towards `out`."""
     d = ankle - hip
     length = d.length
     d = d.normalized()
@@ -286,7 +268,6 @@ def head():
 
 
 def head_ring(z):
-    """The head's half-width, half-depth and centre y at height z."""
     for (z0, *low), (z1, *high) in pairwise(HEAD):
         if z0 <= z <= z1:
             t = (z - z0) / (z1 - z0)
@@ -384,7 +365,6 @@ def cloak_ring(back, side, front, rx, ry, cy, start, end, fold, k):
 
 
 def cloak():
-    """The cloak, built in the world after the lean, on the cape bone. Returns the middle of its hem."""
     rings = [[leaned(cloak_ring(*r[0], *r[1:], k)) for k in range(CLOAK_POINTS)] for r in CLOAK_RINGS]
     centre = sum(rings[-1], V(0, 0, 0)) / CLOAK_POINTS
     for z, wide, back, draw in SKIRT:
@@ -403,8 +383,6 @@ def cloak():
 
 
 def hood_and_brooch():
-    """The hood thrown back, bunched on his upper back, and the leaf brooch at his throat, built
-    upright and carried by the lean."""
     a, g, b = V(-0.1, 0.165, 0.47), V(0, 0.2, 0.485), V(0.1, 0.165, 0.47)
     c, e, d = V(-0.13, 0.2, 0.39), V(0, 0.262, 0.405), V(0.13, 0.2, 0.39)
     f = V(0, 0.27, 0.29)
@@ -430,8 +408,6 @@ ELBOW = 0.02
 
 
 def arm(side, shoulder, elbow, wrist, up):
-    """A full linen sleeve gathered at the wrist, in two that overlap at the elbow, as Frodo's, and
-    a big fist; `up` is where its thumb points. Returns the middle of the fist."""
     s = side[0]
     with bone(f'upper_arm_{s}'):
         past = 1 + ELBOW / (elbow - shoulder).length
@@ -459,7 +435,6 @@ INLAY = (0.04, 0.26, 0.5), 0.012
 
 
 def station(t):
-    """The blade's half-width and half-thickness at the fraction t of its length."""
     for (t0, w0, h0), (t1, w1, h1) in pairwise(BLADE_STATIONS):
         if t0 <= t <= t1:
             f = (t - t0) / (t1 - t0)
@@ -477,7 +452,6 @@ def blade():
 
 
 def barrow_blade(fist):
-    """The barrow-blade from the fist out: returns its point and the way its right-hand edge faces."""
     level = V(BLADE_DIR.y, -BLADE_DIR.x, 0).normalized()
     upright = level.cross(BLADE_DIR).normalized()
     if upright.z < 0:
@@ -522,7 +496,6 @@ def barrow_blade(fist):
 
 
 def guard_arm():
-    """His guard arm, up before him: returns the middle of the fist."""
     x, z = SHOULDER
     return arm('left', leaned(V(x, 0.0, z)), L_ELBOW, L_WRIST, V(0, 0, 1))
 
@@ -544,8 +517,6 @@ RIG = Rig(
 
 
 def build(shield=None):
-    """Makes him in a fresh scene, every part bound to its bone and his joints marked, and returns
-    the rig to finish() him with."""
     reset()
     make_materials()
     legs()

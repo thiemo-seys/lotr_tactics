@@ -1,19 +1,3 @@
-"""Gandalf's options in the roster study (README.md here), and the staff-wielders' clips that Saruman,
-Radagast and Elrond borrow (clips_saruman.py, clips_radagast.py, clips_elrond.py).
-
-A, Berserker: a wizard's battle stance, the staff levelled at the foe and the other hand raised to
-cast, bouncing on his toes; a roar with the arms flung wide, the staff slammed twice on the ground
-before him, and raised high.
-B, In character (Command): Gandalf's stern watch over the field, his hand on Glamdring, the staff
-lifted and struck down once a loop; the staff raised high with the light, planted, and a laugh.
-
-Wrapped as units/gandalf.py wraps his clips: his beard hangs (hanging()), his robe hangs plumb
-(robed()), and in B's idle his left hand rests on Glamdring's hilt (resting()). The staff is his to
-move in both (fit()'s `free`), kept in the hex and out of the ground.
-
-Coordinates are the rig's: z up, the model faces -Y, its left is +X.
-"""
-
 import math
 
 from clips import (
@@ -34,15 +18,11 @@ from study_clips import bob, feet
 
 
 def staff(b, p, x, y, z, lean, inward=0.0, out=0.0, world=1.0):
-    """Channels for the staff hand: the grip moved (x outwards, y, z) shares of the arm's reach from
-    where it stands, the staff tipped `lean` degrees forward, `inward` across the front and `out` to
-    its own side; in the model's frame, or with `world` 0 the chest's."""
     reach = b.rig.reach(f'arm_{b.hand}')
     return staff_at(p, p.grip + reach * b.out(x, y, z), staff_way(b, p, lean, inward, out), world)
 
 
 def off_hand(b, x, y, z, tip=None, elbow=None):
-    """The other hand at a point by its shoulder, (x outwards, y, z) shares of its arm's reach."""
     return b.arm(b.off, b.near(x, y, z, b.off), None if tip is None else b.tip(tip), elbow)
 
 
@@ -56,10 +36,6 @@ OPEN = {
 
 
 def berserker_staff_idle(rig, hand='r', seconds=1.8, hops=3, low=0.12, others=OPEN, lean=-6.0, out=22.0, grip=(0.08, -0.4, 0.3)):
-    """A wizard's battle stance: crouched low with the feet wide, bouncing on the toes `hops` times a
-    loop, leaning in, the staff gripped high and tipped `out` degrees out to its side like a weapon
-    raised (`lean` forward: tipped towards the game camera, a staff all but vanishes), circling, the
-    other hand raised before the chest to cast, the head darting from foe to foe."""
     b = Body(rig, hand)
     p = Pole(rig, hand)
     n = frames_for(seconds)
@@ -84,10 +60,6 @@ def berserker_staff_idle(rig, hand='r', seconds=1.8, hops=3, low=0.12, others=OP
 
 
 def berserker_staff_victory(rig, hand='r', seconds=2.4, others=OPEN, ahead=0.42, flung=22.0):
-    """A crouch over the staff, then a roar: the arms flung wide, the staff high on one side and the
-    other hand on the other, the head thrown back and the body shaking with it; then the staff
-    slammed twice on the ground before him, the body dropping behind each blow, and raised high
-    overhead as he roars again, held."""
     b = Body(rig, hand)
     p = Pole(rig, hand)
     n = frames_for(seconds)
@@ -123,8 +95,6 @@ def berserker_staff_victory(rig, hand='r', seconds=2.4, others=OPEN, ahead=0.42,
 
 
 def wizard(idle, victory, pole='r', rest=None, beard=True):
-    """Clips wrapped as the Istari's: the staff fitted but left to the clips, the robe hung plumb, the
-    beard hanging, and with `rest` the other hand on Glamdring's hilt in the clips named."""
     clips = fit({'idle': idle, 'victory': victory}, pole=pole, free=('idle', 'victory'), ahead=1.0)
     if rest:
         clips = resting(clips, held=rest)
@@ -134,9 +104,6 @@ def wizard(idle, victory, pole='r', rest=None, beard=True):
 
 
 def command_idle(rig, hand='r', seconds=3.0):
-    """A stern watch over the field: leaning on the staff, his hand on Glamdring's hilt, the head
-    turning slowly from one side of the field to the other with a sharp glance back; once a loop he
-    draws himself up, lifts the staff and strikes it down with a nod, as if to say: enough."""
     b = Body(rig, hand)
     p = Pole(rig, hand)
     n = frames_for(seconds)
@@ -161,9 +128,6 @@ def command_idle(rig, hand='r', seconds=3.0):
 
 
 def command_victory(rig, hand='r', seconds=2.8):
-    """The staff raised high at full stretch, its light over the field, the other hand flung out and
-    the head thrown back; then planted with a crack and leant on, a hand on his hip, and a great laugh
-    that shakes him, settling into a grin."""
     b = Body(rig, hand)
     p = Pole(rig, hand)
     n = frames_for(seconds)

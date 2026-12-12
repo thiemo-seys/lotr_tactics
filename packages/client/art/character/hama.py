@@ -1,32 +1,18 @@
-"""Háma's idle and victory, "Doorward" (../README.md, Idle and victory).
-
-- idle: Barring the door behind his shield, the spear planted beside him, its butt knocked on the
-  ground twice a loop, his head lifting in challenge after each.
-- victory: Three knocks of the spear on the ground, a stamp and a shout on each, as the guard calls
-  at the door; then the spear thrust high and the shield raised.
-
-Chosen as option B of the roster study (../anim-study/roster/).
-"""
-
 import math
 
 from clips import Body, Keys, Pole, fit, frames_for, wave
 from rig import Clip, V
+
 from character.common import bump, feet, shield_at
 
 
 def spear_at(b, at, lean=0.0, out=0.0, elbow=(0.9, 0.3, -0.4)):
-    """The spear hand at `at`, the shaft upright but for leaning `lean` degrees towards the front and
-    `out` degrees out to his side (in when negative), the flat of its head across."""
     t, o = math.radians(lean), math.radians(out)
     axis = V(math.sin(o), -math.sin(t), math.cos(t) * math.cos(o))
     return b.arm(b.hand, at, b.aim(axis, (0, -1, 0)), elbow)
 
 
 def doorward_idle(rig, hand='r', seconds=2.8):
-    """Barring the door: feet set wide behind the shield, the spear planted beside him; twice a loop
-    he lifts it and knocks its butt on the ground, his body dropping into the knock and his head
-    lifting in challenge after it, chest heaving."""
     b = Body(rig, hand)
     p = Pole(rig, hand)
     n = frames_for(seconds)
@@ -51,9 +37,6 @@ def doorward_idle(rig, hand='r', seconds=2.8):
 
 
 def knock_victory(rig, hand='r', seconds=2.6):
-    """Three knocks of the spear's butt on the ground, each with a stamp of the left foot and a shout,
-    head up, the shield before him; then a gather and the spear thrust high, the shield raised,
-    head thrown back, and held."""
     b = Body(rig, hand)
     p = Pole(rig, hand)
     n = frames_for(seconds)

@@ -1,47 +1,3 @@
-"""Gothmog, the lieutenant of Minas Morgul: an Orc Captain, in the Faceted style (docs/viewer-spec.md
-section 4).
-
-Of Gorbag's people (gorbag.py), the Orcs of Morgul, with their big pointed ears, heavy tusked jaw and
-black hair, but a warlord, as the films' costume and creature design have him at the Pelennor: big,
-with long arms and bowed legs, and hunched, his back rounded and his head thrust low and forward from
-his shoulders, about 1.3 to the top of his skull. He is bare-headed, his skull and face pale and
-sallow and swollen with growths: the biggest over his left brow and temple, which pushes his left ear
-out, one swelling his left cheek and knobs on his crown. They drag his left eye down into a sagging
-socket, the eye clouded and its lower lid hanging raw, while his right glares slanted under a
-scowling brow; lank black hair hangs round the back of his skull, and his mouth is open in a roar.
-His left arm is withered, thin, bony and bare to a small claw with long nails. He is armoured in black
-iron: a ridged cuirass over a skirt of plates, spiked pauldrons, greaves and spiked knee-cops, and on
-his right arm a vambrace and a spiked cop at the elbow. He is a Captain: his withered claw clutches the
-war-banner of Morgul, planted beside him, and his right hand raises a long hooked blade high, its
-broad blade curling out and down at the top into a hook, the edge on the inside of the curl. The team
-colour is the banner, which bears the sign of Morgul on both faces, a pale moon with a death's face;
-the ragged mantle round his neck, under his pauldrons and down his back; and the ragged tabard
-hanging from his belt.
-
-He is rigged as Gorbag, the Orcs' reference (gorbag.py, ../rig.py), with the Orcs' run, his hunch in
-his rest pose as Gorbag's stoop is, and as Aragorn (aragorn.py) carries the standard of Gondor he
-carries the war-banner (../clips.py, fit(pole=...)): it stays planted while he fights and is
-stunned, is carried clear of the ground as he runs and tips over across his hex as he falls. He
-hacks straight down with the hooked blade, bringing it over and back out past his head and ears, his
-elbow leading it down; his cast (Unleash the Orcs) heaves the banner up and stamps it down again as
-he thrusts the blade high, calling the Orcs on, as Balin rallies his Dwarves. Falling, he sinks to
-his knees with the blade upright beside him as the banner topples across his hex. His idle and
-victory are his own (../character/gothmog.py; ../README.md, Idle and victory). His legs bend at the
-knee, where the thigh and the greave already overlap, his arms at the elbow, and his body at the
-belt, where his cuirass now starts inside it, so the rig costs no triangles.
-
-His fittings, the rims of his pauldrons, his belt buckle, the band binding the hooked blade to its
-haft and its pommel, and the standard's spear-point and the finials of its cross-bar, use `trim`,
-which the client colours iron, silver or gold by star level (docs/viewer-spec.md section 4, "Star
-levels"). The pale moon stays bone: it is a device, not a fitting. His 2★ model is gothmog-2.py,
-which imports this script and builds him with its long black cloak hanging from his shoulders under
-the mantle (build()), and his 3★ model gothmog-3.py.
-
-    blender --background --factory-startup --python-exit-code 1 --python gothmog.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -50,6 +6,7 @@ import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from clips import fit
 from kit import (
     BOOTS,
     CLOTH,
@@ -65,8 +22,8 @@ from kit import (
     lean,
     loft,
     lump,
-    nearest_on_polyline,
     material,
+    nearest_on_polyline,
     part,
     reset,
     stoop,
@@ -76,7 +33,6 @@ from kit import (
     tube,
     turn,
 )
-from clips import fit
 from rig import Rig, hold, joint
 
 SKIN = 0x8A8670
@@ -116,7 +72,6 @@ def new_objects(before):
 
 
 def bend(root, end, upper, lower, pole):
-    """The middle joint of a limb from root to end, its bones upper and lower long, bent towards pole."""
     root, end, pole = Vector(root), Vector(end), Vector(pole)
     axis = end - root
     reach = min(axis.length, upper + lower - 1e-3)
@@ -134,12 +89,10 @@ HUNCH = (0.62, 0.98, 0.15, 0.06)
 
 
 def leaned(p):
-    """Where a point of the upright body is once he leans."""
     return PIVOT + Matrix.Rotation(math.radians(LEAN), 3, 'X') @ (Vector(p) - PIVOT)
 
 
 def hunched(p):
-    """Where a point of the upright body is once he leans and hunches."""
     return stooped(leaned(p), *HUNCH)
 
 
@@ -315,7 +268,6 @@ GROWTHS = [
 
 
 def h(x, y, z):
-    """A point of the head, from HEAD in the head's own (unscaled) measure."""
     return HEAD + HEAD_SCALE * V(x, y, z)
 
 
@@ -327,13 +279,11 @@ def head():
 
 
 def triangles(verts, faces):
-    """The faces as triangles of points, fanned from each face's first point."""
     return [(Vector(verts[f[0]]), Vector(verts[f[i]]), Vector(verts[f[i + 1]]))
             for f in faces for i in range(1, len(f) - 1)]
 
 
 def frontmost(tris, x, z):
-    """The least y of the triangles under (x, z), seen along y: the front of the head there."""
     best = None
     for a, b, c in tris:
         det = (b.x - a.x) * (c.z - a.z) - (c.x - a.x) * (b.z - a.z)
@@ -368,7 +318,6 @@ def features():
     surface = triangles(verts, faces)
 
     def on(x, z, lift):
-        """A point of the head at (x, z) laid `lift` proud of its front."""
         p = h(x, 0, z)
         return V(p.x, frontmost(surface, p.x, p.z) - lift, p.z)
 
@@ -421,9 +370,6 @@ UPPER_ARM, FOREARM = 0.28, 0.29
 
 
 def arm(side, shoulder, fist, pole, grip, withered=False):
-    """An arm from the shoulder to a fist at `fist` closed round a grip along `grip`, the elbow bent
-    towards `pole`: bare, with an iron vambrace on the forearm; or `withered`, thin, bony and bare to
-    a small clawed hand."""
     s = side[0]
     reach = (fist - shoulder).normalized()
     elbow = bend(shoulder, fist - 0.05 * reach, UPPER_ARM, FOREARM, pole)
@@ -480,7 +426,6 @@ def hooked_blade():
 
 
 def edge_out():
-    """The way the blade's edge faces: out from his head, turned EDGE_TURN degrees forward."""
     out = V(-math.cos(math.radians(EDGE_TURN)), -math.sin(math.radians(EDGE_TURN)), 0)
     return (out - out.dot(HAFT) * HAFT).normalized()
 
@@ -591,9 +536,6 @@ CLIPS = fit({
 
 
 def build(cloak=None):
-    """Makes him in a fresh scene, every part bound to its bone and his joints marked, and returns
-    the rig to finish() him with. His 2★ model (gothmog-2.py) passes its cloak as `cloak`, a function
-    that makes it hanging from his shoulders, once he leans and hunches, after the tabard and the buckle."""
     reset()
     make_materials()
     legs()

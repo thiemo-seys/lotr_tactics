@@ -1,35 +1,20 @@
-"""Glóin's idle and victory, "Envoy of Erebor" (../README.md, Idle and victory).
-
-- idle: Planted wide, his fist on his hip, he rocks back on his heels and forward onto his toes, chin
-  up, swings the broad axe up onto his shoulder, taps it there twice, and brings it down before him to
-  lean on it, with a jut of his forked beard.
-- victory: The axe swung up and round onto his shoulder; then a great laugh, his head thrown back and
-  his round belly shaking; then the axe thrust up high, his fist still on his hip and his chin up.
-
-Made for him when he joined the roster with slice C, in the manner of the roster study's picks
-(../anim-study/roster/). His left fist stays on his hip in both, as it does as he stands (resting()).
-"""
-
 from clips import Body, Keys, arc, fit, frames_for, resting
 from rig import Clip, V
+
 from character.common import axe_up, bob, feet
 from character.gimli import looped
 
 
 def axe_at(b, theta, at, elbow=(0.8, 0.3, -0.4), yaw=0.0):
-    """The axe hand at `at` (Body.near()), the haft swung over the top to `theta` (arc())."""
     aim, face = arc(theta, b.yaw(yaw))
     return b.arm(b.hand, at, b.rig.aim(b.hand, aim, face), elbow)
 
 
 def shouldered(b, lift=0.0):
-    """The broad axe laid back over his right shoulder, the fist before it, `lift` raising it."""
     return axe_at(b, -48 + 10 * lift, b.near(0.14, -0.3, 0.2 + 0.08 * lift), (0.7, 0.2, -0.6), yaw=-6)
 
 
 def envoy_idle(rig, hand='r', seconds=3.2):
-    """Rocking heel to toe, chin up; the axe up onto his shoulder, tapped twice, then down before him
-    to lean on, his beard jutting."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -61,8 +46,6 @@ def envoy_idle(rig, hand='r', seconds=3.2):
 
 
 def laugh_victory(rig, hand='r', seconds=2.6):
-    """The axe swung up onto his shoulder; a great laugh, his head back and his belly shaking; then
-    the axe thrust up high, his chin up."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg

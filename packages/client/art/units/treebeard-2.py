@@ -1,30 +1,3 @@
-"""Treebeard, the Ent: his 2★ model, with his gear (docs/viewer-spec.md section 4, "Star levels").
-
-Fangorn, the oldest of the Ents, after the films' creature design: a huge, gnarled old oak that
-walks, a thick trunk of knotted bark on legs like the trunks of oaks splaying into roots, long branch
-arms ending in twig fingers, a long beard of grey moss and twigs under a broad, slow face with heavy
-brows, and leafy branches growing out of his crown, with a boulder in his right hand for Boulder, his
-ability. Built at full size, about 2.4 to the top of his crown and inside his hex.
-
-Team colour is on his leaves: the crown of branches on his head, the leafy twigs on his arms and, here,
-the young branches on his shoulders. The moss on his shoulders and the ends of his beard are a mossy
-green of their own.
-
-His 2★ model, with his gear: the 1★ Treebeard (treebeard.py) plus one piece. An Ent's gear is what
-grows on him, so it is young branches in leaf: the leafy twigs on the backs of his shoulders have
-grown on into two young boughs, each rising behind his head, forking and spreading in leaf, so that
-with his crown they make the crown of a tree, from the front, from behind and from above, and his arms
-stay free. His lichen, as on the 1★, uses `trim`, which the client colours by star level.
-
-It is rigged as the 1★ is: this script imports treebeard.py, builds him with the young branches
-(treebeard.build()), bound to his spine with the twigs they grow from, and finishes him with the 1★'s
-rig, so he has the same bones and clips and moves as he does at 1★ (../README.md, Gear models).
-
-    blender --background --factory-startup --python-exit-code 1 --python treebeard-2.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import importlib
 import os
 import sys
@@ -57,8 +30,6 @@ YOUNG_LEAVES = [
 
 
 def young_branches():
-    """The young boughs, called by the 1★ build after his lichen, before he stoops and is scaled.
-    They ride his spine, with the twigs they grow on from."""
     M['branches'] = material('branches', BRANCHES_BARK, roughness=0.9)
     with bone('spine'):
         for k, (points, radii) in enumerate(BOUGHS):

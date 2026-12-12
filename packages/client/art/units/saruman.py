@@ -1,48 +1,3 @@
-"""Saruman the White, of the Istari: a Sorcerer, in the Faceted style (docs/viewer-spec.md section 4).
-
-Drawn from the books, not the films: the head of the Istari and lord of Orthanc, tall and proud,
-with a long face, a high forehead and deep dark eyes under black brows; his hair and long beard white,
-with strands of black still about his lips. He wears no hat, and holds his head high. His robe is
-white to the ground. A straight black staff with a pale stone at its head is planted at his right
-side, and in his left hand he weighs the palantir of Orthanc, a dark globe of crystal, set in a
-footed cup. He stands upright, where Gandalf stoops.
-
-Gandalf's people (gandalf.py): about 1.48 to the top of his head, a Man's proportions in a robe;
-the staff goes higher. The team colour is a short cape over his shoulders, open at the front, seen
-from every side and from above, and the long ends of a stole hanging from under it down the front
-of his robe on either side of the beard. His long white hair falls over the cape at his back, so
-from behind he is a white-haired wizard in a white robe as much as the team's colour. Everything
-else is white, black and skin.
-
-He is rigged as Gandalf, the Istari's reference (gandalf.py, ../rig.py), with the Istari's run, his
-staff planted beside him (fit(pole='r')). His robe to the ground is in three pieces, as Gandalf's
-is: the chest on the spine, from a ring inside the girdle; the skirt and the girdle on the hips,
-down inside the robe below the knees; and the robe below the knees on a bone of its own, `robe`,
-which hangs plumb under him, twists after his knees as he strides and rests on the ground as he
-sinks into it (robed()). His legs are hidden but for the toes of his shoes, which step out from
-under the hem. His long beard hangs from his chin on a bone of its own, `beard` (hanging()), with
-the black strands on it. The stole bends at the girdle: its top on the spine, down over the girdle,
-and its ends on the hips, from under it. The hair that falls down his back lies on the spine, its
-top following his head. Splitting the robe costs 24 triangles and the band tucked under the beard's
-top 12; the stole and the girdle bend at bands they already had.
-
-He points his staff at the foe to shoot (point), as Gandalf does. For his cast (Fire of Orthanc, an
-explosion on the farthest enemy) he raises the staff high overhead as he bows his head to the
-palantir held up before his face, seeking the farthest foe, then sweeps the staff over and down to
-point at it far off, hurling the fire (hurl). His idle and victory are his own
-(../character/saruman.py; ../README.md, Idle and victory).
-
-His fittings, the clasps on the cape's front edges, the cup and knop at the staff's head and the
-ferrule at its foot, and the cup the palantir sits in, use `trim`, which the client colours iron,
-silver or gold by star level (docs/viewer-spec.md section 4, "Star levels"). His 2★ model is
-saruman-2.py, which imports this script and builds him with a high collar on his cape and his long
-hair gathered inside it (build()), and his 3★ model saruman-3.py.
-
-    blender --background --factory-startup --python-exit-code 1 --python saruman.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand, on the staff, is at -X.
-"""
-
 import math
 import os
 import sys
@@ -51,6 +6,7 @@ import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from clips import fit, hanging, robed
 from kit import (
     EYES,
     V,
@@ -72,7 +28,6 @@ from kit import (
     trim_material,
     tube,
 )
-from clips import fit, hanging, robed
 from rig import Rig, hold, joint
 
 ROBE = 0xD9D3C6
@@ -104,8 +59,6 @@ def make_materials():
 
 
 def front_triangles(rings, closed=True):
-    """The forward-facing triangles of a lofted surface, to place things on its front with
-    on_surface()."""
     verts, faces, _ = loft(rings, closed)
     triangles = []
     for a, b, c, d in faces:
@@ -447,8 +400,6 @@ SLEEVE_DROOP = 0.07
 
 
 def sleeve(side, shoulder, elbow, wrist, hand):
-    """The sleeve to the elbow, and the bell sleeve and the bare wrist on the forearm, each on its bone,
-    with the joints of the arm; `hand` is the end of the hand, where the wrist runs to."""
     s = side[0]
     with bone(f'upper_arm_{s}'):
         tube(f'sleeve-{side}', shoulder, elbow, [(0, 0.078), (1.1, 0.07)], M['robe'])
@@ -561,10 +512,6 @@ RIG = Rig(bones={'robe': ('root', 'robe_top', 'robe_foot'), 'beard': ('head', 'b
 
 
 def build(collar=None):
-    """Makes him in a fresh scene, every part bound to its bone and his joints marked, and returns
-    the rig to finish() him with. His 2★ model (saruman-2.py) passes its collar as `collar`, a
-    function that makes it on his cape, which gathers his long hair inside it, so the fall of hair
-    down his back is left out."""
     reset()
     make_materials()
     shoes()

@@ -1,26 +1,3 @@
-"""Balin, film-look study, design c: Old warrior (designs.json).
-
-Built on design a (balin-a.py, a copy of ../units/balin.py): the same bald head with its white
-fringe and tufts, his long white beard, drooping brows and burgundy coat, but a heavier build, made
-for fighting: his coat broader and deeper, his shoulders wider and his arms thicker. A ridged dwarf
-helm of dark iron is pushed back on his head, its brim high on his bald forehead and its ridge
-running back over his crown. A cloak in the team colour hangs from his shoulders to his calves,
-lined with fur that shows along its edges and rolls round his shoulders as a thick collar. He holds a
-great two-handed axe across his body as Dáin holds his mattock (../units/dain.py): his right fist
-low at his right hip, his left further up the haft, its double head over his left shoulder, the
-haft passing in front of his beard.
-
-His banner, his Captain's prop, can't be in a hand that holds the axe: it is a small standard on a
-short pole strapped to his back, rising over his helm, its flag in the team colour.
-
-The rig is the 1★'s bones with the cloak's (`cape`, as Gimli's) and Dáin's two-handed clips: both
-hands on the haft (clips.both_hands()), `smite` and `slam` kept before his beard (`beard`).
-
-    blender --background --factory-startup --python-exit-code 1 --python balin-c.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -96,7 +73,6 @@ PIVOT = V(0, 0, 0.33)
 
 
 def leaned(p):
-    """Where the lean carries a point of the upper body built upright."""
     tip = Matrix.Rotation(math.radians(LEAN), 3, 'X')
     return PIVOT + tip @ (Vector(p) - PIVOT)
 
@@ -396,8 +372,6 @@ HEAD_TURN = -10
 
 
 def arm(side, shoulder, elbow, fist, grip):
-    """A padded sleeve, closed past the elbow so its hollow doesn't show as the elbow folds to the haft,
-    a forearm with a wool cuff and a big fist closed round the haft, as Dain's."""
     s = side[0]
     with bone(f'upper_arm_{s}'):
         bent_tube(f'sleeve-{side}', [shoulder, shoulder.lerp(elbow, 1.12)], [0.118, 0.096], M['coat'], end='cap')
@@ -417,8 +391,6 @@ def arm(side, shoulder, elbow, fist, grip):
 
 
 def block(name, a, b, u, v, half_a, half_b, mat):
-    """A block from the rectangle round `a` to the one round `b`, each with half-sizes along the unit
-    vectors u and v: a tapered bar or a blade. Dain's."""
     verts = []
     for c, (hu, hv) in ((a, half_a), (b, half_b)):
         verts += [c + su * hu * u + sv * hv * v for su, sv in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
@@ -490,8 +462,6 @@ CLIPS = hanging(both_hands(fit({
 
 
 def build():
-    """Makes him in a fresh scene, every part bound to its bone and his joints marked, and returns
-    the rig to finish() him with."""
     reset()
     make_materials()
     legs()

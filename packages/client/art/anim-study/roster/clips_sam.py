@@ -1,14 +1,3 @@
-"""Sam's options in the roster study (README.md here). A is Gimli's Berserker carried over to a
-hobbit with a sword and his pan for a shield, crouched lower and bouncing higher for his size, the
-sword beaten on the pan for the signature; B is Sam's grit: the pan swung like a club and the sword
-jabbed out at the foe, then a great clang of the pan on a foe's head, and a look at the pan with a
-nod, as if he were getting the hang of this.
-
-The Hobbits' helpers are Frodo's (clips_frodo.py). Coordinates are the rig's: z up, the model faces
--Y, its left is +X. Turns are (pitch, tilt, yaw) degrees: pitch tips the top forward, tilt to its
-left, yaw turns the front to its left.
-"""
-
 from clips import Body, Keys, arc, fit, frames_for
 from clips_frodo import berserk_idle, blade, looped, roar
 from rig import Clip, V
@@ -16,7 +5,6 @@ from study_clips import axe_up, bob, feet, shield_at
 
 
 def pan_up(b, f, n):
-    """The pan up before him as a shield, rising and falling with the bounce."""
     up = bob(f, n, 4)
     return shield_at(b, -0.15, -0.62, -0.4 + 0.04 * up)
 
@@ -26,9 +14,6 @@ def sam_berserk_idle(rig):
 
 
 def sam_berserk_victory(rig, hand='r', seconds=2.3):
-    """A crouch, then the roar: arms flung wide, the sword and the pan high, head thrown back and the
-    body shaking with it; then the sword beaten twice on the pan with a clang, and held high, the
-    pan up beside it, as he roars again."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -53,16 +38,11 @@ def sam_berserk_victory(rig, hand='r', seconds=2.3):
 
 
 def pan(b, theta, at, elbow=(0.8, 0.2, -0.5), yaw=0.0, tilt=0.0):
-    """The pan swung by its handle over the top to `theta` (arc(): 0 upright, its bottom to the
-    front; 90 level ahead, its bottom down), at `at` by the left shoulder, turned by `yaw` degrees
-    towards the left and tipped `tilt` degrees out to the left."""
     aim, face = arc(theta, -b.yaw(yaw), -b.side * tilt)
     return b.arm(b.off, b.near(*at, b.off), b.rig.aim(b.off, aim, face), elbow)
 
 
 def grit_idle(rig, hand='r', seconds=2.8):
-    """Squared up and stubborn: he hefts the pan high and swings it down at the foe like a club,
-    jabs the sword out twice, then stamps and sets his chin."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -100,9 +80,6 @@ def grit_idle(rig, hand='r', seconds=2.8):
 
 
 def hang_of_it_victory(rig, hand='r', seconds=2.6):
-    """The pan heaved high and brought down with a clang on a foe's head; then held up before his
-    face and looked at, with two nods, as if he were getting the hang of this; then hoisted high,
-    the sword's fist on his hip, chest out."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg

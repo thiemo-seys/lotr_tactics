@@ -1,16 +1,3 @@
-"""Film-look study, Sam c, "In Cirith Ungol" (designs.json), a 3-star fit: sam.py come to the tower to
-rescue Frodo, in what he took from the dead orcs. A scavenged orc helm, crude dark iron, too big
-for him, sitting low over his brows and ears, with a jagged crest and cheek-guards; a too-big
-leather jerkin over his own shirt and breeches, hanging to his thighs, belted, its hem ragged.
-Sting, glowing faintly blue for the orcs about, upright in his right hand; the Phial of Galadriel
-lit and held up in his left, a star of white light. His elven cloak hangs behind him over the
-jerkin and keeps the livery, as sam.py has it (the design isn't tagged `livery`), and his frying
-pan, his Guardian's shield, is slung on his back over it. No pack. The same rig and clips as
-sam.py, his left hand now holding up the Phial; the book budget, as a 3-star model.
-
-    film-study/make.sh sam-c
-"""
-
 import math
 import os
 import sys
@@ -119,7 +106,6 @@ THATCH_MIDDLE = (5.5, 0.62)
 
 
 def foot(name, ankle, yaw, inner):
-    """A big bare foot, its big toe towards `inner` (+1 for the right foot, -1 for the left)."""
     turn = Matrix.Rotation(math.radians(yaw), 3, 'Z')
     at = V(ankle.x, ankle.y, 0)
 
@@ -260,7 +246,6 @@ def head():
 
 
 def head_ring(z):
-    """The head's half-width, half-depth and centre y at height z."""
     for (z0, *low), (z1, *high) in pairwise(HEAD):
         if z0 <= z <= z1:
             t = (z - z0) / (z1 - z0)
@@ -324,8 +309,6 @@ L_SHOULDER, L_ELBOW, L_WRIST = V(0.156, 0.0, 0.5), V(0.29, -0.07, 0.465), V(0.28
 
 
 def arm(side, shoulder, elbow, wrist, up):
-    """A linen sleeve rolled to the elbow, the bare forearm and a big fist; `up` is where its thumb
-    points. Returns the middle of the fist. The rolled sleeve overlaps the forearm, so it bends."""
     s = side[0]
     with bone(f'upper_arm_{s}'):
         tube(f'sleeve-{side}', shoulder, elbow, [(0, 0.056), (1.1, 0.064)], M['shirt'])
@@ -361,8 +344,6 @@ def phial():
 
 
 def light(fist):
-    """The little crystal bottle from the fist up, and the light in it: a glowing ball with a star of
-    rays about it. Returns its top."""
     base = fist + 0.02 * PHIAL_UP
     top = base + PHIAL_HIGH * PHIAL_UP
     cone('phial', base, top, PHIAL_RADIUS, M['light'], n=5, back=base - 0.012 * PHIAL_UP)
@@ -388,7 +369,6 @@ def sword():
 
 
 def blade(fist):
-    """The sword from the fist up: returns its point and the way its right-hand edge faces."""
     width = V(1, 0, 0)
     width = (width - width.dot(SWORD) * SWORD).normalized()
     flat = SWORD.cross(width).normalized()
@@ -542,8 +522,6 @@ RIG = Rig(
 
 
 def build():
-    """Makes him in a fresh scene, every part bound to its bone and his joints marked, and returns
-    the rig to finish() him with."""
     reset()
     make_materials()
     legs()

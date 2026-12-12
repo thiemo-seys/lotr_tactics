@@ -1,25 +1,3 @@
-"""Lurtz, the Uruk-hai: an Archer of Isengard, his 2★ model, with his gear (docs/viewer-spec.md
-section 4, "Star levels").
-
-The 1★ Lurtz (lurtz.py) plus one piece, the sword of the Uruk-hai. The great Orcs Aragorn finds dead
-at Parth Galen "were armed with short broad-bladed swords, not with the curved scimitars usual with
-Orcs" (The Two Towers, III 1). His hangs bare at his left hip through a ring on a strap from his
-belt: a straight, broad blade of plain steel, its flat turned square to his back, so it shows beside
-his leg from in front and from behind, with a heavy cross-guard and pommel of `trim`. The rest of the
-trim is as on the 1★: the buckle, the quiver's bands, the bracers' bands and the ferrules of the bow's
-grip.
-
-It is rigged as the 1★ is: this script imports lurtz.py, builds him with the sword hung from his
-belt, bound to his hips with the belt (lurtz.build()), and finishes him with the 1★'s rig, so he has
-the same bones and clips and moves as he does at 1★ (../README.md, Gear models). Main's 2★ model also
-shortened the arrow's point, so that, standing still, he reached less far and the client grew him
-more for his stars; rigged, his reach is his clips', which the arrow is part of, so it is the 1★'s.
-
-    blender --background --factory-startup --python-exit-code 1 --python lurtz-2.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import importlib
 import os
 import sys
@@ -57,8 +35,6 @@ BELT_RING = V(0.22, -0.01, 0.6)
 
 
 def sword():
-    """The sword, as main drew it, called inside the 1★'s build after his arms. It hangs from his
-    belt, so it rides his hips with it."""
     M['steel'] = material('steel', STEEL, roughness=0.4, metallic=0.1)
     before = set(bpy.context.scene.objects)
     down = SWORD_DOWN.normalized()

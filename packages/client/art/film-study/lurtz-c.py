@@ -1,19 +1,3 @@
-"""Lurtz, design c of the film-look study: Newly bred (README.md, designs.json).
-
-Design a (lurtz-a.py), the bald Uruk-hai with the White Hand painted across his face, smeared with
-the mud of the pits he was bred in: patches of it on his skull, his bare arms, his chest plate and his
-legs. He stands square, his head thrown back in a roar, his mouth wide on its teeth, and holds his
-great black bow across his chest, strung but not drawn, his left fist on the grip and his right on
-the upper limb by his shoulder. The team colour stays on his cape and his war-kilt.
-
-It imports design a and changes his stance, head, bow and arms. With the bow no longer drawn he has
-no string or arrow bones: he is rigged with the 16, and shoots from rest (`shot` without `drawn`,
-which names no muzzle for the viewer's arrow); his cast lifts the bow high over his head (`staff`),
-since the heavy cast `shot` is loosed from the draw he no longer stands at.
-
-    blender --background --factory-startup --python-exit-code 1 --python lurtz-c.py -- <out.glb>
-"""
-
 import importlib
 import math
 import os
@@ -54,15 +38,12 @@ RIGHT_GRIP = 18
 
 
 def on_arc(degrees):
-    """The point of the stave's middle line that many degrees round the arc from the grip (towards
-    the upper tip when positive), and the direction out of the arc there (the bow's back)."""
     a = math.radians(degrees)
     out = math.sin(a) * BOW_UP + math.cos(a) * BOW_FACE
     return BOW_GRIP - BOW_RADIUS * BOW_FACE + BOW_RADIUS * out, out
 
 
 def slung_bow():
-    """The bow, in his left fist, held across his chest, with its string straight between its tips."""
     side = BOW_FACE.cross(BOW_UP)
     with bone('hand_l'):
         rings = []
@@ -87,7 +68,6 @@ def slung_bow():
 
 
 def held_arms():
-    """His left fist on the grip, his right on the upper limb by his shoulder, his elbows out."""
     left, right = A.posed(A.SHOULDER), A.posed(V(-A.SHOULDER.x, A.SHOULDER.y, A.SHOULDER.z))
     up = BOW_UP
     A.arm('left', left, BOW_GRIP + V(0, 0.01, 0), left + V(0.3, -0.05, -0.2), up, 'leather')
@@ -96,7 +76,6 @@ def held_arms():
 
 
 def roaring():
-    """Design a's face with its mouth thrown wide on its teeth."""
     painted()
     mouth = bpy.data.objects['mouth']
     bpy.data.objects.remove(mouth)
@@ -124,7 +103,6 @@ painted = A.features
 
 
 def thrown_back_head():
-    """Design a's head, square to his body rather than turned down an arrow, and thrown back."""
     before = set(bpy.context.scene.objects)
     with bone('head'):
         roaring()

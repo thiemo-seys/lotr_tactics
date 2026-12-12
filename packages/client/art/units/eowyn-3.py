@@ -1,29 +1,3 @@
-"""Éowyn, the Lady of Ithilien: Éowyn's 3★ model, the book moment (docs/viewer-spec.md section 4,
-"Star levels").
-
-The same Éowyn as eowyn.py, the shieldmaiden who stood bare-headed before the Lord of the Nazgûl,
-at her height after it: healed, standing on the walls of the City on the day the Shadow departed, fair
-and queenly in the mantle Faramir wrapped her in, made for his mother Finduilas, "of deep blue as the
-night, broidered with silver stars about hem and throat" (The Return of the King, VI 5, "The Steward
-and the King"). The mantle is the team colour, so on the near side it is the book's own deep blue,
-with silver stars round its hem and about her throat. Under it she is in a pale gown to the ground,
-white as the books dress her, girt with `trim` ("her white robe girt with silver", The Two Towers,
-III 6). She keeps her sword, raised in her right hand as on her 1★, so she still reads as a
-Guardian; her left arm is wrapped in the mantle, holding it close.
-
-Her face and her long golden hair, framing her face in two locks and falling down her back over the
-mantle, are the 1★'s, so she is the same woman from every side. The team colour is the mantle, from
-the shoulders round her back to her ankles, seen from the front, from behind and from above.
-
-Her fittings, the girdle and its clasp, the clasp at her throat, the two brooches on her shoulders
-and the sword's cross-guard and pommel, use `trim`, which the client colours gold at 3★. The stars
-are their own silver.
-
-    blender --background --factory-startup --python-exit-code 1 --python eowyn-3.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so her right hand, with the sword, is at -X.
-"""
-
 import math
 import os
 import sys
@@ -80,7 +54,6 @@ def make_materials():
 
 
 def triangles(verts, faces, keep=lambda centre: True):
-    """The faces as triangles, for on_surface(), keeping those whose centre passes `keep`."""
     found = []
     for face in faces:
         points = [verts[i] for i in face]
@@ -90,8 +63,6 @@ def triangles(verts, faces, keep=lambda centre: True):
 
 
 def star(name, centre, normal, up, radius, mat, points=5):
-    """A flat star laid on a surface at `centre`, facing along `normal` with its top point towards
-    `up`: tips and notches round a middle raised a little, so its facets catch the light."""
     n = Vector(normal).normalized()
     u = Vector(up) - Vector(up).dot(n) * n
     u.normalize()
@@ -159,8 +130,6 @@ GIRDLE_CLASP = V(0, -0.108, 0.77)
 
 
 def girdle_end(skirt_front):
-    """The end of the girdle, hanging from its clasp down the front of the gown to below the knee,
-    a narrow strip ending in a point, laid on the skirt's folds."""
     top = LEANING @ (GIRDLE_CLASP + V(0, -0.006, -0.02))
     half = 0.017
     rows = [[top + V(half, 0, 0), top + V(-half, 0, 0)]]
@@ -272,7 +241,6 @@ def brooches(dome, shoulder):
 
 
 def shoulder_top(shoulder, elbow):
-    """The top of a sleeve where it leaves the shoulder, and the way up and out from it."""
     _, v = frame(elbow - shoulder)
     up = -v if v.z < 0 else v
     return shoulder + 0.05 * up, (up + V(0, 0, 1)).normalized()
@@ -282,8 +250,6 @@ THROAT_STARS = (4, 5, 6, 7)
 
 
 def throat(dome, neck):
-    """Silver stars about the throat, one on each face of the mantle round the front of her neck,
-    and the clasp that closes it under her chin."""
     for i in THROAT_STARS:
         corners = [dome[i], dome[(i + 1) % 8], neck[(i + 1) % 8], neck[i]]
         centre = sum(corners, Vector()) / 4
@@ -323,7 +289,6 @@ def long_mantle():
 
 
 def hem_stars(lo, hi):
-    """A silver star on each face of the mantle's hem, all the way round."""
     for i in range(MANTLE_POINTS - 1):
         corners = [lo[i], lo[i + 1], hi[i + 1], hi[i]]
         centre = sum(corners, Vector()) / 4
@@ -363,7 +328,6 @@ R_ELBOW, R_WRIST, R_FIST = V(-0.37, 0.035, 0.88), V(-0.4, -0.045, 1.09), V(-0.40
 
 
 def arm(side, shoulder, elbow, wrist, fist, grip):
-    """A sleeve of her gown and a fist closed round a grip running along `grip`."""
     tube(f'sleeve-{side}', shoulder, elbow, [(0, 0.056), (1.1, 0.047)], M['gown'])
     forearm = [(-0.15, 0.045), (0.5, 0.047), (1.0, 0.058)]
     tube(f'forearm-{side}', elbow, wrist, forearm, M['gown'])

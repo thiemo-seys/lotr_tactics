@@ -1,33 +1,3 @@
-"""Balin son of Fundin, Dwarf, Captain: his 2★ model, with his gear (docs/viewer-spec.md section 4,
-"Star levels").
-
-The 1★ Balin (balin.py) plus one piece, the jewelled belt of great magnificence Bilbo saw on him when
-he came to Bag End years after the quest (The Hobbit, "The Last Stage"). It is a broad girdle of
-plates in `trim`, set with white gems, in place of his plain brown belt and its studs, slung on his
-hips over his burgundy coat, so it shows all round his back and either side of his beard from in
-front. His other fittings, the point on the banner pole and the walking axe's shoe, point and collar,
-use `trim` too.
-
-Main's model, built before the rig, had him wear it over his beard, as his brother Dwalin wore his
-tucked into a golden belt ("An Unexpected Party"), crossing the beard in front with a lozenge clasp
-and a great white gem in the middle, and the beard's forks a few inches longer below it, as Bilbo
-saw it then. Rigged, the girdle rides his hips and the beard hangs from his chin on a bone of its
-own, which swings it up to 5 cm forward, 13 cm up and 18 cm aside of his hips as he heaves the
-standard, wins and runs: over the beard, the girdle would cut through it. So he wears it under his
-beard, as his plain belt is at 1★: the beard hangs over it in front, and its plates and gems show
-either side of the beard and all round his back. The clasp, which the beard would hide, is left out,
-and the beard is as long as at 1★: the longer forks reached the ground as he falls to his knees,
-which would have held his hips up off them (clips.grounded()), changing the 1★'s clip.
-
-It is rigged as the 1★ is: this script imports balin.py, builds him with the girdle on his hips in
-place of the plain belt, bound to them as the belt is (balin.build()), and finishes him with the 1★'s
-rig, so he has the same bones and clips and moves as he does at 1★ (../README.md, Gear models).
-
-    blender --background --factory-startup --python-exit-code 1 --python balin-2.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import importlib
 import math
 import os
@@ -49,7 +19,6 @@ GEM_FACES = [0, 1, 2, 3, 4, 5, 7]
 
 
 def coat_at(z):
-    """The coat's octagon at height z, as (half-width, half-depth, centre y), from balin.TORSO."""
     for (z0, rx0, ry0, cy0), (z1, rx1, ry1, cy1) in zip(balin.TORSO, balin.TORSO[1:]):
         if z0 <= z <= z1:
             t = (z - z0) / (z1 - z0)

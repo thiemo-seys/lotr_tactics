@@ -1,14 +1,3 @@
-"""Builds a unit with one of the roster study's options for `idle` and `victory` (README.md here), its
-other clips as they ship in units/<id>.py.
-
-    blender --background --factory-startup --python-exit-code 1 --python build.py -- <out.glb> <id> <option>
-
-The options are in clips_<id>.py, beside this script: `OPTIONS = {'a': {'idle': spec, 'victory':
-spec}, 'b': {...}}`, each spec as Rig takes it (a style's name, with options, or a function of the
-rig). The study lets an idle last up to 4 s (rig.LENGTHS: 1.5 to 3 s) and a model be 30% bigger than
-its limit, for its own builds only, so each option's cost in bytes shows rather than stops it.
-"""
-
 import importlib
 import importlib.util
 import os
@@ -30,7 +19,6 @@ BUDGETS = {'foot': UNIT_BUDGET, 'mounted': MOUNTED_BUDGET, 'large': LARGE_BUDGET
 
 
 def options_of(unit):
-    """The unit's study options, from clips_<id>.py, loaded by its path, since an id may have a hyphen."""
     path = os.path.join(HERE, f'clips_{unit}.py')
     spec = importlib.util.spec_from_file_location(f'clips_{unit.replace("-", "_")}', path)
     module = importlib.util.module_from_spec(spec)

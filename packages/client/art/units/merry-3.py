@@ -1,37 +1,3 @@
-"""Meriadoc Brandybuck, Merry, of Buckland: Hobbit, Burglar, a 1-cost unit (docs/design.md section
-5), in the Faceted style of Gimli, the reference model (gimli.py, docs/viewer-spec.md section 4), and
-of Frodo's family (frodo.py).
-
-His 3★ model, the book moment (docs/viewer-spec.md section 4, "Star levels"): Merry at his height,
-the same hobbit as merry.py, after the films' costume design, in the same knife-fighter's crouch,
-now esquire of Rohan of the household of Meduseld (The Return of the King, V 2) in the livery of the
-Mark:
-
-- A little taller from the Ent-draughts (The Two Towers, III 4): his body, from the ankles to the
-  neck, is 8% taller than at 1★; his head and his feet are as they were.
-- The small helm and the round shield Éowyn gave him when she armed him for the ride to Gondor: the
-  helm a rounded steel cap on a band of `trim`, his light-brown curls showing below it at the sides
-  and the back; the shield as at 2★ (merry-2.py), its face the team colour, its rim and boss `trim`.
-- The livery of the Mark in its banner's colours, green and white, over a shirt of bright mail:
-  the tunic white over his chest and green below, with a white hem, and mail sleeves.
-- The barrow-blade that struck the Witch-king on the Pelennor Fields (V 6), held as at 1★.
-- The horn of the Mark that Éowyn gave him after the war, "small but cunningly wrought all of fair
-  silver with a baldric of green" (VI 6, Many Partings), which he blows to rouse the Shire (VI 8,
-  The Scouring of the Shire): its green baldric over his right shoulder and across his chest, it
-  hangs from it at his left hip by its mouthpiece, its bell down and out, below his shield.
-
-The team colour is, as at 1★, his scarf, wound thick round his neck with its long end flung back over
-his left shoulder and down his back, and, from the front, the shield's face as well. Over his
-shoulders, thrown back to free his arms with its hood bunched on his back, is his elven cloak of
-Lórien, grey-green as the films have it, pinned at its corners by two brooches. Fittings use `trim`:
-the blade's cross-guard and pommel, the belt buckle, the brooches, the helm's band and the shield's
-rim and boss. The horn is all silver, and the gold damask on the blade is decoration.
-
-    blender --background --factory-startup --python-exit-code 1 --python merry-3.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -125,13 +91,11 @@ def lerp(a, b, t):
 
 
 def tipped(point, pivot, degrees):
-    """Where lean() carries a point."""
     tip = Matrix.Rotation(math.radians(degrees), 4, 'X')
     return (Matrix.Translation(pivot) @ tip @ Matrix.Translation(-pivot)) @ point
 
 
 def leaned(point):
-    """Where the drop and the lean carry a point of the upper body built upright."""
     return tipped(point - V(0, 0, DROP), HIPS, LEAN)
 
 
@@ -156,7 +120,6 @@ THATCH_MIDDLE = (5.5, 0.62)
 
 
 def foot(name, ankle, yaw, inner):
-    """A big bare foot, its big toe towards `inner` (+1 for the right foot, -1 for the left)."""
     turn = Matrix.Rotation(math.radians(yaw), 3, 'Z')
     at = V(ankle.x, ankle.y, 0)
 
@@ -190,7 +153,6 @@ ANKLE_Z = 0.06
 
 
 def knee(hip, ankle, out):
-    """Where the knee bends to, with the leg's lengths, towards `out`."""
     d = ankle - hip
     length = d.length
     d = d.normalized()
@@ -296,7 +258,6 @@ def head():
 
 
 def head_ring(z):
-    """The head's half-width, half-depth and centre y at height z."""
     for (z0, *low), (z1, *high) in pairwise(HEAD):
         if z0 <= z <= z1:
             t = (z - z0) / (z1 - z0)
@@ -371,7 +332,6 @@ def helm_radius(z):
 
 
 def under_helm(p):
-    """Where a point of his curls goes when the helm is on: pressed in to inside it."""
     low, tuck = TUCK
     if p.z <= low:
         return p
@@ -461,8 +421,6 @@ BALDRIC_LIFT = 0.012
 
 
 def on_torso(z, degrees, lift):
-    """A point on the torso, upright, at height z and `degrees` round, lifted off its face, and the
-    way out from the face there."""
     for (z0, *low), (z1, *high) in pairwise(TORSO):
         if z0 <= z <= z1:
             rx, ry, cy = (lerp(a, b, (z - z0) / (z1 - z0)) for a, b in zip(low, high))
@@ -480,7 +438,6 @@ def on_torso(z, degrees, lift):
 
 
 def strap(name, points):
-    """A flat strap of the baldric through (centre, out) points, facing `out`."""
     verts = []
     for k, (c, out) in enumerate(points):
         ahead = points[min(k + 1, len(points) - 1)][0] - points[max(k - 1, 0)][0]
@@ -516,8 +473,6 @@ GROW_FROM, GROW_TO = 0.06, 0.45
 
 
 def grown(p):
-    """Where the Ent-draughts carry a point of him as built at 1★: up, stretched between the ankles
-    and the neck, and lifted by the whole of it above the neck, so his head and feet keep their size."""
     z = p.z
     if z > GROW_FROM:
         z = GROW_FROM + (min(z, GROW_TO) - GROW_FROM) * GROW + max(z - GROW_TO, 0.0)
@@ -536,7 +491,6 @@ L_ELBOW, L_WRIST = V(0.248, -0.125, 0.31), V(0.272, -0.253, 0.398)
 
 
 def arm(side, shoulder, elbow, wrist, up):
-    """A sleeve of mail to the wrist, and a big fist; `up` is where its thumb points."""
     bent_tube(f'sleeve-{side}', [shoulder, elbow, wrist], [0.05, 0.048, 0.04], M['mail'])
     ahead = (wrist - elbow).normalized()
     up = (up - up.dot(ahead) * ahead).normalized()
@@ -553,7 +507,6 @@ INLAY = (0.04, 0.26, 0.5), 0.012
 
 
 def station(t):
-    """The blade's half-width and half-thickness at the fraction t of its length."""
     for (t0, w0, h0), (t1, w1, h1) in pairwise(BLADE_STATIONS):
         if t0 <= t <= t1:
             f = (t - t0) / (t1 - t0)

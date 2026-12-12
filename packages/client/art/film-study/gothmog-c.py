@@ -1,16 +1,3 @@
-"""Gothmog, design c of the film-look study: Before the walls (README.md, designs.json).
-
-Design a's Gothmog (gothmog-a.py), hunched, his left arm withered on the war-banner's pole and his
-pale, swollen head bare, here wrapped in a long black cloak that hangs from under his red mantle to
-the ground and round to his sides, in place of the spiked pauldrons; his skull scarred as well as
-swollen, with dark old cuts across his crown and face; and directing his troops before the walls,
-his hooked blade thrust out ahead of him, pointing the way, from beside the Morgul banner. The team
-colour stays on the banner, the mantle and the tabard. It imports design a; the rig and clips are
-the 1★ model's.
-
-    blender --background --factory-startup --python-exit-code 1 --python gothmog-c.py -- <out.glb>
-"""
-
 import importlib
 import math
 import os
@@ -55,8 +42,6 @@ SCAR_WIDTH = 0.014
 
 
 def hung(p):
-    """The bone a point of the cloak follows: his spine on his body, and the root where it flares to
-    the ground, as the 2★ cloak does (../units/gothmog-2.py)."""
     return 'root' if p.z < 0.5 else None
 
 
@@ -85,7 +70,6 @@ swollen = A.features
 
 
 def scarred():
-    """Design a's swollen head, with dark old cuts laid across it."""
     swollen()
     skull = bpy.data.objects['skull'].data
     tris = A.triangles([v.co for v in skull.vertices], [tuple(p.vertices) for p in skull.polygons])

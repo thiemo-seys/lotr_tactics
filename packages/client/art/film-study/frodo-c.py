@@ -1,14 +1,3 @@
-"""Film-look study, Frodo c, "In Mordor" (designs.json), a 3-star fit: frodo.py at the end of the road.
-Gaunt, the belly gone and the cheeks hollow, his face smudged with dirt and his eyes shadowed, his
-dark curls matted. The elven cloak is in tatters, its hem torn into rags and its cowl fallen open,
-and his filthy shirt is torn open on the mithril coat, which shows in rows of bright and darker
-rings. The Ring hangs on its chain at his throat, gold with a faint glint. The livery stays on the
-cloak, as frodo.py has it (the design isn't tagged `livery`). Sting is kept, plain steel. The same
-rig and clips as frodo.py; the book budget, as a 3-star model.
-
-    film-study/make.sh frodo-c
-"""
-
 import math
 import os
 import sys
@@ -111,7 +100,6 @@ THATCH_MIDDLE = (5.5, 0.62)
 
 
 def foot(name, ankle, yaw, inner):
-    """A big bare foot, its big toe towards `inner` (+1 for the right foot, -1 for the left)."""
     turn = Matrix.Rotation(math.radians(yaw), 3, 'Z')
     at = V(ankle.x, ankle.y, 0)
 
@@ -268,7 +256,6 @@ def head():
 
 
 def head_ring(z):
-    """The head's half-width, half-depth and centre y at height z."""
     for (z0, *low), (z1, *high) in pairwise(HEAD):
         if z0 <= z <= z1:
             t = (z - z0) / (z1 - z0)
@@ -335,8 +322,6 @@ ELBOW = 0.02
 
 
 def arm(side, shoulder, elbow, wrist, up):
-    """A full linen sleeve gathered at the wrist, in two that overlap at the elbow, and a big fist;
-    `up` is where its thumb points. Returns the middle of the fist."""
     s = side[0]
     with bone(f'upper_arm_{s}'):
         past = 1 + ELBOW / (elbow - shoulder).length
@@ -370,7 +355,6 @@ def sting():
 
 
 def blade(fist):
-    """Sting from the fist out: returns its point and the way its right-hand edge faces."""
     level = V(STING.y, -STING.x, 0).normalized()
     upright = level.cross(STING).normalized()
     if upright.z < 0:
@@ -402,7 +386,6 @@ COWL_GAP = 32
 
 
 def at_angle(values, degrees):
-    """Eight values at 45-degree steps from +X, read at any angle."""
     k = (degrees % 360) / 45
     i = int(k)
     return lerp(values[i % 8], values[(i + 1) % 8], k - i)
@@ -473,7 +456,6 @@ def ring():
 
 
 def fittings():
-    """The belt buckle, on the front of the belt, with his hips."""
     with bone('hips'):
         box('buckle', V(0, -0.128, 0.305), [V(1, 0, 0), V(0, 0, 1), V(0, 1, 0)], (0.026, 0.024, 0.008), M['trim'],
             0.85)
@@ -547,9 +529,6 @@ RIG = Rig(
 
 
 def build(staff=None):
-    """Makes him in a fresh scene, every part bound to its bone and his joints marked, and returns
-    the rig to finish() him with. His 2★ model (frodo-2.py) passes its staff as `staff`, a function
-    that makes it in his left fist, given the fist's middle, before he leans."""
     reset()
     make_materials()
     legs()

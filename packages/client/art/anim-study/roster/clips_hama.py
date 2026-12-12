@@ -1,17 +1,3 @@
-"""Háma's options in the roster study (README.md here).
-
-A is Gimli's Berserker (../study_clips.py) with a spear: the low, wide crouch and the bounce, the spear
-cocked high by his head, its point leaning at the foe, and the shield up; the roar with the arms flung
-wide, then the shaft beaten twice on the shield's rim, and the spear raised.
-
-B is the Doorward of Meduseld who bars the way: the spear planted beside him and its butt knocked on
-the ground, the shield set before him, the head lifting in challenge; winning, three knocks of the
-spear on the ground with a stamp and a shout on each, as the guard calls at the door, then the
-spear thrust high.
-
-Coordinates are the rig's: z up, the model faces -Y, its left is +X. The spear is in the right hand.
-"""
-
 import math
 
 from clips import Body, Keys, Pole, fit, frames_for, wave
@@ -20,17 +6,12 @@ from study_clips import bob, bump, feet, shield_at
 
 
 def spear_at(b, at, lean=0.0, out=0.0, elbow=(0.9, 0.3, -0.4)):
-    """The spear hand at `at`, the shaft upright but for leaning `lean` degrees towards the front and
-    `out` degrees out to his side (in when negative), the flat of its head across."""
     t, o = math.radians(lean), math.radians(out)
     axis = V(math.sin(o), -math.sin(t), math.cos(t) * math.cos(o))
     return b.arm(b.hand, at, b.aim(axis, (0, -1, 0)), elbow)
 
 
 def berserker_spear_idle(rig, hand='r', seconds=1.6):
-    """A low, wide crouch, bouncing on his toes four times a loop, leaning in, the spear cocked high by
-    his head, its point leaning at the foe and circling, the shield up before him, the head darting
-    from foe to foe."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -53,9 +34,6 @@ def berserker_spear_idle(rig, hand='r', seconds=1.6):
 
 
 def berserker_spear_victory(rig, hand='r', seconds=2.2):
-    """A crouch, then a roar: arms flung wide, the spear and the shield high, head thrown back and the
-    body shaking with it; then the shaft beaten twice on the shield's rim, and the spear thrust high
-    as he roars again."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -85,9 +63,6 @@ def berserker_spear_victory(rig, hand='r', seconds=2.2):
 
 
 def doorward_idle(rig, hand='r', seconds=2.8):
-    """Barring the door: feet set wide behind the shield, the spear planted beside him; twice a loop
-    he lifts it and knocks its butt on the ground, his body dropping into the knock and his head
-    lifting in challenge after it, chest heaving."""
     b = Body(rig, hand)
     p = Pole(rig, hand)
     n = frames_for(seconds)
@@ -112,9 +87,6 @@ def doorward_idle(rig, hand='r', seconds=2.8):
 
 
 def knock_victory(rig, hand='r', seconds=2.6):
-    """Three knocks of the spear's butt on the ground, each with a stamp of the left foot and a shout,
-    head up, the shield before him; then a gather and the spear thrust high, the shield raised,
-    head thrown back, and held."""
     b = Body(rig, hand)
     p = Pole(rig, hand)
     n = frames_for(seconds)

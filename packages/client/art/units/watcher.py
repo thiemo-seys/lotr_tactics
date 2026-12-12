@@ -1,36 +1,3 @@
-"""The Watcher in the Water: a Large PvE monster (packages/sim/src/data/monsters.ts), in the Faceted style
-(docs/viewer-spec.md section 4).
-
-After the book (The Fellowship of the Ring, A Journey in the Dark), not the films: out of the dark
-water before the West-gate of Moria come long sinuous arms, pale green and luminous and wet, with
-fingers at their ends; of the thing itself nothing is seen but the arms and a stirring of the water.
-So it is a dark pool on its hex, a still disc of black water ringed by a low rim of weedy stone, a
-glistening dark mass half-risen in the middle of it with two pale eyes, and six tentacles rising out
-of the mass, arched and curling, pale green and faintly glowing, each ending in three crooked
-fingers: about 2.0 tall, and inside its hex. The pool is part of the model, so it goes where the
-Watcher goes.
-
-Its livery, murky water green (packages/client/src/livery.json), is the pool's rim, a ring of weedy
-stone round the water that shows from in front, from behind and from above, darker and duller than the
-pale green of the arms, so the two read apart. It has no fittings to show a star level, and a monster
-is always 1★, so its rim's stones are `trim`, which the client colours iron.
-
-It is rigged as a creature of its own shape (../rig.py, Rig(kind='large-creature')): `root`, with the
-pool on it; `body`, its mass; and its tentacles, each a chain of four bones from the body out,
-`tentacle_<n>_<k>`, every ring of each arm following the bone of the length it is on, so the arms
-bend where their bones turn. None of a figure's bones and none of a mount's: its clips are its own,
-written here. It idles in a slow writhing, each arm a wave running up it; it moves in a gliding
-ripple, its arms streaming back; its attack (its range of 2 makes it a ranged attack in the sim, a
-bolt) flings its foremost arm forward, the shot leaving its fingers on frame 3 (its muzzle); its cast,
-Tentacles (damage and stun round its target at the end of a 0.5 s wind-up), rears every arm up high
-and slams them down before it at the release; dazed, its arms droop and sway; dying, they flail and
-collapse into the pool as its mass slumps; and as it wins it raises them all, writhing.
-
-    blender --background --factory-startup --python-exit-code 1 --python watcher.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so its left is +X.
-"""
-
 import math
 import os
 import sys
@@ -91,8 +58,6 @@ SIDES = 12
 
 
 def pool():
-    """The dark water, a disc on the ground, and the rim of weedy stone round it in the livery, a low
-    ridge with a few stones set in it."""
     ring = [V(POOL * math.cos(math.tau * (i + 0.5) / SIDES), POOL * math.sin(math.tau * (i + 0.5) / SIDES), SURFACE)
             for i in range(SIDES)]
     verts = ring + [V(0, 0, SURFACE)]
@@ -117,8 +82,6 @@ MASS_RADII = (0.42, 0.4, 0.36)
 
 
 def mass():
-    """Its body: a glistening dark mass half-risen from the water, its underside cut off at the
-    water, with two pale eyes on its front."""
     blob = lump('mass', MASS, MASS_RADII, M['slime'], seed=7, rough=0.12, subdivisions=1)
     for v in blob.data.vertices:
         v.co.z = max(v.co.z, SURFACE + 0.004)
@@ -145,23 +108,18 @@ BASE = (0.14, 0.24)
 
 
 def radius_at(t):
-    """An arm's radius `t` of the way along it: thick where it leaves the mass, tapering to its end."""
     return 0.072 * (1 - t) ** 0.85 + 0.016
 
 
 def radial(a):
-    """The way out from the middle at `a` degrees round from straight ahead, towards its left."""
     return V(math.sin(math.radians(a)), -math.cos(math.radians(a)), 0)
 
 
 def across(a):
-    """Square to radial(a), level: the way an arm bends to its side."""
     return V(math.cos(math.radians(a)), math.sin(math.radians(a)), 0)
 
 
 def arm_points(n):
-    """Arm n's line: up out of the mass, bowing out and back in as it rises, with an S to its side,
-    and its end hooked over, out and down (or curled in, for a negative hook), as a question mark."""
     a, height, reach, hook, s = ARMS[n - 1]
     out, side = radial(a), across(a)
     points = []
@@ -184,8 +142,6 @@ def tip_of(n):
 
 
 def arm(n):
-    """Arm n: a tapering tube, its facets pale above and paler below, each ring following the bone of
-    the length it is on, drawn to a point, with three crooked fingers spread from its end."""
     points = arm_points(n)
     rings = path_rings(points, [radius_at(i / (POINTS - 1)) for i in range(POINTS)], 5, 90 * n, None)
     verts, faces, _ = loft(rings)
@@ -239,13 +195,10 @@ def arm_turn(n, out, side):
 
 
 def forward_turn(degrees):
-    """A bend towards straight ahead (-Y), whatever way an arm stands: its top tipped forward."""
     return Quaternion(V(1, 0, 0), math.radians(degrees))
 
 
 def channels(bends, body=(0, 0, 0), at=(0, 0, 0), ahead=None):
-    """A frame's channels: each arm's bends (out, side) for its lengths, and for arms named in `ahead`
-    a bend towards straight ahead added at each length (degrees), the body's turn and where it moves."""
     ch = {'body': V(*body), 'body_at': V(*at)}
     for n, lengths in bends.items():
         for k, (out, side) in enumerate(lengths, 1):
@@ -257,7 +210,6 @@ def channels(bends, body=(0, 0, 0), at=(0, 0, 0), ahead=None):
 
 
 def lowest_and_room(rig, ch, chain, wedge):
-    """How low the parts on some bones reach, and how far into their room (rig.crowding())."""
     motions = rig.solve(ch)
     co = []
     for b in chain:
@@ -273,10 +225,6 @@ ROOM = 0.965
 
 
 def kept(rig, pose, wedge=False):
-    """A pose function with each arm's lengths bent less where the arm beyond them would go under the
-    ground or out of the clip's room, from the body out: each as little less as keeps the rest of the
-    arm in, as it is bent, or if none does, straight on from the length before."""
-
     def fits(ch, chain):
         low, crowd = lowest_and_room(rig, ch, chain, wedge)
         return low >= GROUND and crowd <= ROOM
@@ -307,9 +255,6 @@ def kept(rig, pose, wedge=False):
 
 
 def writhe(f, n_frames, cycles, amp, phase_of, run=0.12):
-    """Each arm's bends at frame f of a loop n_frames long: a wave running up each arm, `cycles` times
-    a loop, `amp` degrees out and to its side at each length (a list of four), each arm from its own
-    phase."""
     bends = {}
     for n in range(1, len(ARMS) + 1):
         p = phase_of(n)
@@ -323,8 +268,6 @@ def phase(n):
 
 
 def idle(rig):
-    """A slow writhing: a wave running up each arm, out and back and to and fro, each arm in its own
-    time; its mass rising and sinking a little as it breathes. 2.4 s."""
     n = round(2.4 * FPS)
 
     def pose(f):
@@ -336,8 +279,6 @@ def idle(rig):
 
 
 def move(rig):
-    """A gliding ripple, one a hex step: its arms streaming back as it glides, a quicker wave running up
-    them, its mass bobbing twice. 0.6 s."""
     n = round(0.6 * FPS)
 
     def pose(f):
@@ -354,9 +295,6 @@ def rest_bends():
 
 
 def keyed(keys, n, wedge=False, rig=None):
-    """A one-shot pose function from keys: [(frame, ease, bends, ahead, body, at)], each moving into it
-    from the key before with its ease, its bends and its turns ahead mixed length by length."""
-
     def at_frame(f):
         if f <= keys[0][0]:
             k0 = k1 = keys[0]
@@ -385,9 +323,6 @@ def uniform(bend):
 
 
 def attack(rig):
-    """Its foremost arm drawn back up and over, then flung forward on frame 3, the bolt leaving its
-    fingers as it points at the foe; whipping on down, then drawn back up to where it stood, the other
-    arms recoiling. 0.6 s."""
     n = round(0.6 * FPS)
     rest = rest_bends()
     drawn = dict(rest)
@@ -413,9 +348,6 @@ def attack(rig):
 
 
 def raised(spread=10.0, lift=30.0, twist=0.0):
-    """Every arm raised high and spread: leaning out from the body `spread` degrees, its end lifted
-    `lift` degrees out of its hook so it points up, and turned `twist` degrees to its side, every
-    other arm the other way, as it writhes."""
     out = {}
     for k in range(1, len(ARMS) + 1):
         hook = 1 if ARMS[k - 1][3] > 0 else -1
@@ -425,9 +357,6 @@ def raised(spread=10.0, lift=30.0, twist=0.0):
 
 
 def cast(rig):
-    """Tentacles: every arm reared up high and spread, leaning back and writhing, through its wind-up; then slammed
-    down before it at the release, the end of its wind-up, the front arms reaching out over the
-    ground ahead and the back arms arching over its mass; held, then drawn back up. 0.9 s."""
     h = rig.timing.release
     n = round(0.9 * FPS)
     rest = rest_bends()
@@ -448,7 +377,6 @@ def cast(rig):
 
 
 def stun(rig):
-    """Dazed: its arms sagging, their ends hung over its mass, swaying slowly, its mass sagging. 1.2 s."""
     n = round(1.2 * FPS)
 
     def pose(f):
@@ -460,8 +388,6 @@ def stun(rig):
 
 
 def death(rig):
-    """Struck, its arms flail up, then collapse out and down into the pool, curling as they fall, and
-    its mass slumps forward into the water. Ends low. 0.5 s."""
     n = round(0.5 * FPS)
     rest = rest_bends()
     flail = {k: [(-6, 6 * (1 if k % 2 else -1)), (-10, -8 * (1 if k % 2 else -1)), (-12, 8), (-8, 0)] for k in range(1, len(ARMS) + 1)}
@@ -476,8 +402,6 @@ def death(rig):
 
 
 def victory(rig):
-    """It raises every arm high and spread, their ends lifted out of their hooks, writhing as they
-    rise, its mass lifting, and holds them up. 0.8 s."""
     n = round(0.8 * FPS)
     rest = rest_bends()
     keys = [
@@ -493,8 +417,6 @@ CLIPS = {'idle': idle, 'move': move, 'attack': attack, 'cast': cast, 'stun': stu
 
 
 def build():
-    """Makes it in a fresh scene, every part bound to its bone and its joints marked, and returns the
-    rig to finish() it with."""
     reset()
     make_materials()
     with bone('root'):

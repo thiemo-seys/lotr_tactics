@@ -1,25 +1,14 @@
-"""Gimli's options in the roster study (README.md here). A is the Berserker chosen in the first
-study (../study_clips.py), as it was; B is Gimli in character: spoiling for a fight, then counting
-his kill.
-
-Coordinates are the rig's: z up, the model faces -Y, its left is +X. Turns are (pitch, tilt, yaw)
-degrees: pitch tips the top forward, tilt to its left, yaw turns the front to its left.
-"""
-
 from clips import Body, Keys, arc, fit, frames_for
 from rig import Clip, V
 from study_clips import axe_up, berserker_idle, berserker_victory, bob, feet, shield_at
 
 
 def blow(b, theta, at, elbow=(0.8, 0.3, -0.4), yaw=0.0):
-    """The axe hand at `at`, the axe swung over the top to `theta` (arc()), turned by `yaw`."""
     aim, face = arc(theta, b.yaw(yaw))
     return b.arm(b.hand, at, b.rig.aim(b.hand, aim, face), elbow)
 
 
 def looped(k, f, n, lag):
-    """A looping clip's keyed channels at frame f, those in `lag` that many frames behind, wrapping
-    round the loop so it still ends where it starts."""
     ch = k(f)
     for name, frames in lag.items():
         if name in ch:
@@ -28,8 +17,6 @@ def looped(k, f, n, lag):
 
 
 def itching_idle(rig, hand='r', seconds=2.4):
-    """Spoiling for a fight: feet wide, rocking into it, he cuts the air with the axe, punches the
-    shield out at the foe, and cuts again, the head nodding into every blow."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -67,9 +54,6 @@ def itching_idle(rig, hand='r', seconds=2.4):
 
 
 def tally_victory(rig, hand='r', seconds=2.6):
-    """A finishing blow: the axe heaved far back and brought down to the ground before him; a stamp
-    on the fallen foe; then he turns to his left to boast of the count, the axe shaken high, the
-    shield arm thrown wide, chin up."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg

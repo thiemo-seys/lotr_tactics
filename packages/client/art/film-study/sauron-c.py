@@ -1,25 +1,3 @@
-"""Film-look study: Sauron, design c, "The Necromancer" (designs.json, README.md).
-
-The Necromancer of the Hobbit films: a shifting figure of flame and smoke with a faint armoured
-outline inside it. The outline is the armour of design a (sauron-a.py), which this script imports,
-from the waist up, the helm with its crown of spikes, the spiked pauldrons, the gauntlets and the
-great mace, drawn in smoke grey over black, without the Ring. Below the waist he has no legs: a column
-of smoke twists up out of a smoky pool on the ground, and tongues of flame lick up round him, orange
-with bright cores, rising behind his shoulders and his crown and curling round the smoke in front.
-The visor's slit burns brightest.
-
-Team colour: the ember at his joints and in the seams of his pauldrons, as in design a.
-
-A static model, as the task allows: no rig. A smoke column has no legs to walk on, so it would need
-clips of its own (a glide rather than a stride); the armour's parts are built on their bones by
-sauron-a.py and unbound here before it is finished. Flat shading still applies; the flames use the
-kit's emission, which the glTF carries as an emissive colour, so they glow in the game too.
-
-    film-study/make.sh sauron-c
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import importlib
 import math
 import os
@@ -137,7 +115,6 @@ def tongues():
 
 
 def unbind():
-    """A static model: the armour's joints removed and its parts unbound from their bones."""
     for o in list(bpy.context.scene.objects):
         if o.get('joint'):
             bpy.data.objects.remove(o)

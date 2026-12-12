@@ -1,18 +1,3 @@
-"""Treebeard's options in the roster study (README.md here). He is Large: his energy is big and slow,
-heavy beats rather than a bounce.
-
-A, Berserker: braced wide and low, swaying heavily, the boulder cocked back by his shoulder and his
-open hand reaching for the foe; a great roar with both arms flung up and out that shakes him, the
-boulder pounded twice into his open palm, and raised high.
-B, In character (Slow rage): an Ent roused at last: slow, deep breaths that swell his trunk, a
-ponderous lean as he glowers over the field, and once a loop a root-foot lifted and stamped down; the
-march on Isengard, a great stamp with each foot, then a "Hoom" with his head thrown back and both
-arms raised like branches.
-
-Wrapped as units/treebeard.py wraps his clips: fitted (fit(), between frames too), his beard and his
-crown of leaves swaying after him (swaying()).
-"""
-
 import math
 
 from clips import Body, Keys, fit, frames_for, swaying, wave
@@ -21,26 +6,18 @@ from study_clips import bob, feet
 
 
 def boulder(b, x, y, z, elbow=(0.9, 0.2, -0.3)):
-    """The boulder's hand at a point by its shoulder, (x outwards, y, z) shares of the arm's reach, the
-    palm under it as it rests."""
     return b.arm(b.hand, b.near(x, y, z), None, elbow)
 
 
 def open_hand(b, x, y, z, elbow=(0.8, 0.1, -0.5)):
-    """The open left hand at a point by its shoulder, (x outwards, y, z) shares of the arm's reach."""
     return b.arm(b.off, b.near(x, y, z, b.off), None, elbow)
 
 
 def by_rest(b, hand, x, y, z, elbow=None):
-    """A hand moved from where it rests by (x outwards, y, z) shares of its arm's reach: low before
-    his great trunk and beard, a hand is placed from its rest, which clears them."""
     return b.arm(hand, b.wrist(hand, x, y, z), None, elbow)
 
 
 def berserker_idle(rig, hand='r', seconds=3.0):
-    """Braced wide and low, leaning in, two slow, heavy dips a loop and a sway from side to side, the
-    boulder cocked back by his shoulder and circling, his open hand reaching out for the foe, the head
-    swinging slowly from foe to foe."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -63,10 +40,6 @@ def berserker_idle(rig, hand='r', seconds=3.0):
 
 
 def berserker_victory(rig, hand='r', seconds=3.0):
-    """Gathered low; then a great roar, both arms flung up and out, the boulder high, the head thrown
-    back and the body shaking slowly with it; then the boulder heaved up high on his right and hammered
-    down before him twice, the body bowing and dropping into each blow, the open hand braced out low;
-    and raised high overhead, held."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -93,9 +66,6 @@ def berserker_victory(rig, hand='r', seconds=3.0):
 
 
 def rage_idle(rig, hand='r', seconds=3.2):
-    """Roused: one slow, deep breath a loop that swells his trunk and lifts his arms, a ponderous lean
-    forward as he glowers over the field, the head turning slowly; and once a loop his right root-foot
-    lifted high and stamped down, the body jolting with it."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -118,9 +88,6 @@ def rage_idle(rig, hand='r', seconds=3.2):
 
 
 def rage_victory(rig, hand='r', seconds=3.0):
-    """The march on Isengard: a root-foot lifted high and stamped down, then the other, the arms
-    swinging and the body rocking over each; gathered low, then a great "Hoom", the head thrown back
-    and both arms raised high like branches, the boulder up in one; held."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -147,7 +114,6 @@ def rage_victory(rig, hand='r', seconds=3.0):
 
 
 def ent(clips):
-    """Clips wrapped as units/treebeard.py wraps his."""
     return swaying(swaying(fit(clips, between=True), 'beard', share=0.6, lag=2, drag=0.5), 'leaves', lag=2, drag=0.5)
 
 

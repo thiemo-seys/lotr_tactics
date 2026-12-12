@@ -1,19 +1,3 @@
-"""Renders a model for review with Cycles on the CPU (README.md).
-
-    blender --background --factory-startup --python-exit-code 1 --python preview.py -- <model.glb> <out dir> [--quick]
-
-Writes one PNG per view and sheet.png, a 4 x 2 grid of them:
-
-    hero (blue)   hero (red)   game-back (blue)   game-front (red)
-    front         left         back               right
-
-`hero` is three-quarters on the model's left; `game-back` and `game-front` look down at the game
-camera's 45 degrees, from behind (how the near side is seen) and in front (the far side); the bottom
-row turns the model round. Every style is framed the same, so sizes compare. --quick renders only
-hero.png, smaller and with fewer samples. Single-sided materials, such as an inverted-hull outline,
-draw as three.js draws them.
-"""
-
 import math
 import os
 import sys
@@ -85,9 +69,6 @@ if team is None:
 
 
 def single_sided(mat):
-    """Draws a single-sided material the way three.js does: seen by the camera on its front faces
-    only, and invisible to light. Cycles has no backface culling, and an inverted-hull outline
-    would otherwise cage the model in shadow."""
     nodes, links = mat.node_tree.nodes, mat.node_tree.links
     out = next(n for n in nodes if n.type == 'OUTPUT_MATERIAL' and n.is_active_output)
     surface = out.inputs['Surface'].links[0].from_socket
@@ -154,7 +135,6 @@ distance = reach / math.tan(camera.data.angle / 2)
 
 
 def shoot(name, turn, elevation, colour):
-    """Renders the model turned by `turn` degrees, from `elevation` degrees above, in a team colour."""
     pivot.rotation_euler = (0, 0, math.radians(turn))
     team.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = linear(TEAM[colour])
     up = math.radians(elevation)
@@ -179,7 +159,6 @@ VIEWS = [
 paths = [shoot(*view) for view in (VIEWS[:1] if quick else VIEWS)]
 
 if not quick:
-
     def pixels(path):
         image = bpy.data.images.load(path)
         array = np.array(image.pixels[:], dtype=np.float32).reshape(SIZE, SIZE, 4)

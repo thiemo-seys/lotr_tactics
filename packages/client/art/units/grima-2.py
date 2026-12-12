@@ -1,20 +1,3 @@
-"""Gríma Wormtongue: his 2★ model, with his gear (docs/viewer-spec.md section 4, "Star levels").
-
-The 1★ Gríma (grima.py), the stooped, pale counsellor in black with his collar of fur and his knife,
-plus one piece of gear: a chain of office, as Théoden's counsellor wore it in Meduseld, of heavy
-links of `trim` hung in a deep curve across his chest from one side of his collar to the other, with
-a pendant at its lowest, over the stole of his livery. It catches the eye on his black robe from in
-front and above, and the client colours it iron, silver or gold by star level, as every fitting.
-
-It is rigged as the 1★ is: this script imports grima.py, builds him with the chain on his chest
-(grima.build()), bound to his spine as the collar is, and finishes him with the 1★'s rig, so he has
-the same bones and clips and moves as he does at 1★ (../README.md, Gear models).
-
-    blender --background --factory-startup --python-exit-code 1 --python grima-2.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand, with the knife, is at -X.
-"""
-
 import importlib
 import math
 import os
@@ -34,7 +17,6 @@ LINK = (0.02, 0.012, 0.016)
 
 
 def along(t):
-    """The point a share t along the chain, from his right end to his left, through LOW."""
     a, b = ENDS
     x = a.x + (b.x - a.x) * t
     sag = math.sin(math.pi * t)
@@ -42,7 +24,6 @@ def along(t):
 
 
 def chain():
-    """The chain of office, made on his collar (grima.build())."""
     with bone('spine'):
         for k in range(LINKS):
             t = (k + 0.5) / LINKS

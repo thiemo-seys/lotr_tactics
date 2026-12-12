@@ -1,9 +1,3 @@
-"""Each unit's livery colour, from packages/client/src/livery.json, which the client reads too
-(docs/viewer-spec.md section 4, Livery). No bpy, so it runs and is checked outside Blender.
-
-    python3 packages/client/art/livery.py <model.glb>...   # prints each model's unit and colour
-"""
-
 import json
 import os
 import re
@@ -18,13 +12,10 @@ def load():
 
 
 def unit_of(model_path):
-    """The unit a model file is of: its name without `.glb` and a star level's `-2` or `-3`."""
     return re.sub(r'-[23]$', '', os.path.splitext(os.path.basename(model_path))[0])
 
 
 def livery(model_path, data=None):
-    """The livery colour of the unit a model file is of, as 0xrrggbb: the unit's own, its faction's,
-    or the default for a file named after no unit, such as a study's."""
     data = data or load()
     value = data['units'].get(unit_of(model_path))
     colour = data['default'] if value is None else value if value.startswith('#') else data['factions'][value]

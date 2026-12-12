@@ -1,30 +1,13 @@
-"""Legolas's options in the roster study (README.md here).
-
-A is the archers' Berserker (clips_faramir.py): the low, wide crouch and the bounce, the bow up
-before him and the arrow at the half draw he stands at, tugged deeper with each bounce; the roar with
-the arms flung wide, then the bow thrust up twice and held high.
-
-B is the Elf's poise: light on his feet, the weight flicking from foot to foot on his toes, the bow
-gliding from foe to foe; winning, he spins on the spot in a light leap and lands low in a hero's
-pose, the bow up and the arrow swept back.
-
-Coordinates are the rig's: z up, the model faces -Y, its left is +X. The bow is in the left hand.
-"""
-
 import math
-
-from mathutils import Vector
 
 from clips import Body, Bow, Keys, frames_for, sole_lift, wave
 from clips_faramir import arrow_way, at_draw, berserker_bow_idle, berserker_bow_victory, upright, won
+from mathutils import Vector
 from rig import Clip, V
 from study_clips import bob
 
 
 def poised_idle(rig, seconds=2.4, draw=0.0):
-    """Light on his feet: the weight flicking from one foot to the other twice a loop, the heel of the
-    foot it leaves lifting, the hips swaying; the bow at his half draw gliding across the field and
-    back, rising and dipping as it goes, the head a beat ahead of it."""
     w = Bow(rig, 'l')
     b = Body(rig, 'l')
     n = frames_for(seconds)
@@ -49,9 +32,6 @@ def poised_idle(rig, seconds=2.4, draw=0.0):
 
 
 def spin_victory(rig, seconds=2.2):
-    """A gather, then a light leap in which he spins once on the spot, the bow held up beside him; he
-    lands low, then rises into a hero's pose and holds it: the front knee bent, the bow held up and
-    out at arm's length, the arrow swept back low behind him, the head turned to the field."""
     w = Bow(rig, 'l')
     b = Body(rig, 'l')
     n = frames_for(seconds)

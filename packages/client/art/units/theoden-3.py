@@ -1,30 +1,3 @@
-"""Théoden at the charge on the Pelennor: his 3★ model, the book moment (docs/viewer-spec.md section
-4, "Star levels").
-
-Built on theoden.py, the same old king on the same grey Snowmane: the crowned helm, the long white
-hair and beard, Herugrim and the golden shield, the team colour in his cloak and the horse's
-saddle-cloth and breast strap, and the fittings in `trim`. Where the 1★ holds Herugrim high to rally
-the Riders, this is the charge itself, at dawn on the Pelennor Fields, when the king cried to
-Snowmane and no one could overtake him (The Return of the King, V 5, "The Ride of the Rohirrim"):
-"His golden shield was uncovered, and lo! it shone like an image of the Sun".
-- Snowmane at full gallop: both forelegs reaching out, the near hind under him on the ground and
-  the off hind thrown out behind, the neck stretched, and the mane and tail streaming.
-- Théoden leans into the charge with Herugrim thrust forward.
-- The golden shield, turned to the front and a little bigger, bears the Sun: a pale gold disc and
-  twelve rays on its deeper gold, muted, with no glow of its own.
-- His long white hair and his cloak stream out behind him in the wind of the ride, lifted clear of
-  the croup, so the grey quarters show under the cloak from behind and the cloak shows round his
-  head from in front.
-
-His fittings, Herugrim's guard and pommel, the clasps of his cloak, the belt buckle, the shield's
-rim, the stirrups and the horse's browband, use `trim`, which the client colours gold at 3★; the
-crown and the field of the shield stay `gold`.
-
-    blender --background --factory-startup --python-exit-code 1 --python theoden-3.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -151,7 +124,6 @@ REINS = V(0.3, -0.5, 0.8)
 
 
 def arm(side, shoulder, elbow, wrist, fist, grip):
-    """A mail sleeve, a leather bracer and a fist closed round a grip running along `grip`."""
     tube(f'sleeve-{side}', shoulder, elbow, [(0, 0.078), (1.12, 0.064)], M['mail'])
     forearm = [(-0.2, 0.058), (0.3, 0.068), (1.0, 0.06)]
     tube(f'forearm-{side}', elbow, wrist, forearm, [M['tunic'], M['leather']], [0, 1])
@@ -281,8 +253,6 @@ def mantle():
 
 
 def clasps(dome, shoulder):
-    """A round clasp each side of his beard, pinning the mantle at the front: a low five-sided boss on
-    the facet between the front of the dome and of the shoulders."""
     for s, (i, j) in ((1, (6, 7)), (-1, (6, 5))):
         a, b, c, d = dome[i], dome[j], shoulder[j], shoulder[i]
         normal = (b - a).cross(d - a).normalized()
@@ -450,8 +420,6 @@ def gallop():
 
 
 def planted():
-    """The near hind under the bounding horse: its joints go with it, but the hoof stays level on the
-    ground."""
     joints = [j + V(0.14, 0.03, 0) for j in GALLOP_HIND[1]]
     bounded = [BOUNDING @ j for j in joints[:-1]] + [joints[-1]]
     bent_tube('horse-hind-1', bounded, HIND_RADII, [HORSE['coat'], HORSE['horsehair']], LEG_BANDS,

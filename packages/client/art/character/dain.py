@@ -1,26 +1,11 @@
-"""Dáin's idle and victory, "Ironfoot" (../README.md, Idle and victory).
-
-- idle: Pawing the ground like a boar, a stamp of each iron-shod foot, the hammer hefted twice in
-  his hands, then his neck cracked to one side and the other.
-- victory: His head drawn back and a headbutt with the body thrown in behind it, a shake of the
-  head, then the hammer slung on his shoulder, a fist on his hip, and a laugh with his head thrown
-  back.
-
-Chosen as option B of the roster study (../anim-study/roster/).
-"""
-
 from clips import Body, Haft, Keys, arc, both_hands, fit, frames_for, hanging, mix
 from rig import Clip, V
-from character.frodo import looped
+
 from character.common import feet, shield_at
+from character.frodo import looped
 
 
 def grip(b, h, mid, aim, elbow=(0.7, 0.3, -0.5), apart=0.24):
-    """The hammer held in both hands as haft_blow() holds it: the middle of the hands at `mid`, from
-    the middle of the shoulders in units of the shorter arm's reach, the haft pointing along `aim` up
-    to the head, both with x outwards on the hammer hand's side, the head's faces turned with it
-    from how they are built; in the model's frame. both_hands() or on_haft() puts the left hand on
-    the haft."""
     rig = b.rig
     middle = (rig.joint('shoulder_l') + rig.joint('shoulder_r')) / 2
     reach = min(rig.reach('arm_l'), rig.reach('arm_r'))
@@ -32,18 +17,12 @@ def grip(b, h, mid, aim, elbow=(0.7, 0.3, -0.5), apart=0.24):
 
 
 def hammer_up(b, height=0.95, out=0.45, lean=20.0, theta=0.0, ahead=0.05):
-    """The hammer held up in its fist, as raise holds it with `out` and `lean`: the haft up beside
-    the head, tipped `lean` degrees out to its own side so the butt clears his crest, `theta` from
-    upright towards the front (arc()), the fist `ahead` of the shoulder."""
     aim, _ = arc(theta, 0.0, b.yaw(lean))
     return b.arm(b.hand, b.near(out, -ahead, height), b.rig.aim(b.hand, aim, b.out(1, 0, 0)), (0.9, 0.2, -0.3),
                  world=0.0)
 
 
 def on_haft(rig, k, held):
-    """A keyed one-shot clip's pose function with the left hand on the haft as much as `held(f)`
-    says, 0 to 1: at 1 where both_hands() would put it, at 0 as keyed, and between, on the way. Both
-    hands are keyed in the model's frame, as the haft's hand is, so the two blend."""
     h = Haft(rig, 'r')
 
     def pose(f):
@@ -64,8 +43,6 @@ def on_haft(rig, k, held):
 
 
 def ramp(f, *spans):
-    """1 where the left hand holds the haft: `spans` are (let go from, let go by, take hold from,
-    take hold by) frames, easing between."""
     w = 1.0
     for a, b_, c, d in spans:
         if a <= f < b_:
@@ -78,9 +55,6 @@ def ramp(f, *spans):
 
 
 def ironfoot_idle(rig, hand='r', seconds=3.0):
-    """Ironfoot pawing the ground like a boar: a stamp of the right iron-shod foot and of the left,
-    head down; the hammer hefted twice in his hands; then his neck cracked to one side and the
-    other, with a roll of the shoulders."""
     b = Body(rig, hand)
     h = Haft(rig, hand)
     n = frames_for(seconds)
@@ -113,11 +87,8 @@ def ironfoot_idle(rig, hand='r', seconds=3.0):
 
 
 def headbutt_victory(rig, hand='r', seconds=2.7):
-    """The head drawn back, then a headbutt, the body thrown in behind it and the arms pulled back;
-    a shake of the head; then the hammer swung up onto his shoulder, his fist on his hip, and a
-    laugh with his head thrown back, shaking with it."""
     b = Body(rig, hand)
-    h = Haft(rig, hand)
+    Haft(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
     hip = b.arm(b.off, b.wrist(b.off, 0.12, 0.15, 0.18), elbow=(1.0, 0.3, 0))

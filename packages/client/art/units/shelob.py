@@ -1,65 +1,8 @@
-"""Shelob: a Large Mordor Burglar at 5-cost (roster slice D, docs/roster-plan.md), in the Faceted style
-(docs/viewer-spec.md section 4, Models).
-
-After the book's words (The Two Towers, IV 9, "Shelob's Lair") and the films' creature design: "the
-most loathly shape that he had ever beheld", a huge spider, "great horns she had, and behind her short
-stalk-like neck was her huge swollen body, a vast bloated bag, swaying and sagging between her legs; its
-great bulk was black, blotched with livid marks"; "her legs were bent, with great knobbed joints high
-above her back", and "a forest of hairs" stood out on them, "and at each leg's end there was a claw".
-So: a black, bloated abdomen blotched with livid marks, its sting a horn at its tip; a smaller
-fore-body with a cluster of many eyes, glowing, and two fangs below them; and eight legs, their knees
-arching high above her, spined, ending in claws. Large, built at her full size within her hex: her
-body low, her abdomen about 1.0 to its top, her legs splayed to 0.88 from her centre and their knees
-arching to 1.49, so she stands taller than a Man and as wide as her hex.
-
-Her livery, a colour of her own (packages/client/src/livery.json), is on the marks across the top of
-her abdomen, a chevron and a bar, and a band at each femur's knee, under its great knob, seen from in
-front, from behind and from above; the other marks are a pale livid grey. Her eyes are a cluster of
-small facets in an emissive material, the one bright part besides her livery, as the Balrog's fire is.
-She has no fittings, so the hooked claws at her legs' ends are `trim`, which the client colours iron,
-silver or gold by star level.
-
-She is rigged as a creature of her own shape (../rig.py, Rig(kind='large-creature')): `root`; `body`,
-her fore-body with her eyes, hanging from `root` where a figure's `hips` would be; `fang_l` and
-`fang_r` on it; `abdomen`, hanging from `body`, and `sting`, its tip with the sting, from `abdomen`, so
-her cast can curl it under and forward; and her legs, each a chain of three bones from the body out,
-`leg_<n>_<k>_l` and `leg_<n>_<k>_r` (n from 1, the foremost, to 4, and k from 1 at the body to 3, the
-claw): 30 bones, within a Large unit's 32. Her clips are her own, written here, as the Watcher's are
-(units/watcher.py): her legs are placed by a small IK of their own (`channels()`), each claw on a
-target on the ground or in the air, its foot laid the pose's way and its knee bent the pose's way, so
-her feet stay planted as her body moves above them. Her long legs set her room: her body can rise only
-about 0.2 before her knees leave her hex, so as she rears her first two pairs of legs rise with their
-knees bent up and back over her, and her abdomen swings from her waist (`pedicel`).
-
-- `idle`: crouched low, her legs lifting and testing the ground one by one round her, her forelegs
-  reaching and tapping, her abdomen pulsing, her fangs working, 2.4 s.
-- `move`: a scuttle, her legs in two sets of four stepping in turn (the first and third on one side
-  with the second and fourth on the other), one cycle a hex, her body low and level, 0.6 s.
-- `attack`: reared a little, her forelegs lifted and her fangs spread, then striking down with her
-  fangs and slamming her forelegs ahead on frame 7, 0.67 s.
-- `cast`, Sting of Shelob: she rears steeply, her first two pairs of legs raised, lifting her abdomen
-  against her rear, then curls it under her and drives it forward between her legs, her forelegs
-  spreading to let it through, the sting at the edge of her hex ahead at the release, the end of its
-  0.5 s wind-up (frame 15); she holds it, then draws it back, 0.93 s.
-- `stun`: her legs splayed as she sags, swaying, her abdomen sagging, 1.2 s.
-- `death`: struck, she rears, then sinks, her forelegs curling in under her and her hind legs beside
-  her abdomen, ending 1.11 tall inside her hex, 0.5 s.
-- `victory`: rearing with her forelegs raised, then drumming them on the ground, and rearing again,
-  held, 1.8 s.
-
-Her 2★ gear model (shelob-2.py) is this model with the leavings of her prey in her web, on the same
-rig; her 3★ book model (shelob-3.py) poses this one rearing over a bundle bound in her cords.
-
-    blender --background --factory-startup --python-exit-code 1 --python shelob.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so her left is +X.
-"""
-
 import math
 import os
 import sys
 
-from mathutils import Quaternion, Vector
+from mathutils import Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from clips import EASES, degrees_of, wave
@@ -110,16 +53,11 @@ def make_materials():
 
 
 def ring(y, rx, rz, cz, n, phase=0.0):
-    """n points round an ellipse square to the Y axis at `y`, `rx` across and `rz` up round height `cz`,
-    counter-clockwise seen from in front, the first `phase` degrees up from her left."""
     return [V(rx * math.cos(a), y, cz + rz * math.sin(a))
             for a in (math.radians(phase) + math.tau * i / n for i in range(n))]
 
 
 def hull(name, rows, front, back, mats, paint=None, n=8, phase=0.0):
-    """A closed faceted body along Y: rings at `rows` (y, half-width, half-height, centre height),
-    drawn to a point at each end, its faces in `mats` by `paint(band, segment)` (0 to n - 1 round from
-    `phase`, then the end caps as bands -1 and len(rows) - 1), or all the first."""
     rings = [ring(y, rx, rz, cz, n, phase) for y, rx, rz, cz in rows]
     verts, faces, bands = loft(rings)
     face_mats = [paint(b, k % n) if paint else 0 for k, b in enumerate(bands)]
@@ -157,7 +95,6 @@ EYES = [
 
 
 def fore_body():
-    """Her fore-body, low and broad, its carapace faceted, with her eyes in front."""
     hull('fore-body', BODY, BODY_FRONT, BODY_BACK, [M['chitin']])
     for i, (c, look, r, k) in enumerate(EYES):
         for s in (1, -1):
@@ -179,8 +116,6 @@ FANG_TIP = V(0.022, -0.565, 0.235)
 
 
 def fangs():
-    """Her two fangs, hanging from under her eyes: a thick base in her chitin, curving down and in to
-    a point of old horn."""
     for s, side in ((1, 'l'), (-1, 'r')):
         points = [V(s * p.x, p.y, p.z) for p in FANGS]
         tip = V(s * FANG_TIP.x, FANG_TIP.y, FANG_TIP.z)
@@ -213,8 +148,6 @@ STING_POINT = V(0, 0.775, 0.34)
 
 
 def abdomen():
-    """Her abdomen, a vast bloated bag, black and blotched, its marks across the top in her livery."""
-
     def paint(band, face):
         for k, name in enumerate(('team', 'livid'), 1):
             if (band, face) in MARKS[name]:
@@ -228,7 +161,6 @@ def abdomen():
 
 
 def sting():
-    """Her sting, a horn at the abdomen's tip curving down, its point of old horn."""
     bent_tube('sting', STING_LINE, [0.06, 0.045, 0.03], [M['sting'], M['fang']], band_mats=[0, 1], n=5,
               end=STING_POINT)
     joint('sting_tip', STING_POINT)
@@ -246,7 +178,6 @@ LEG_SIDES = 5
 
 
 def leg_joints(n, s):
-    """Leg n's joints on side s (1 her left, -1 her right): hip, knee, ankle and claw."""
     angle, hip, knee_z, reach, ankle_z = LEGS[n]
     a = math.radians(angle)
     hip = V(s * hip.x, hip.y, hip.z)
@@ -258,8 +189,6 @@ def leg_joints(n, s):
 
 
 def leg(n, side, s):
-    """Leg n: its femur, bowed out a little and swelling to the great knob of its knee, banded in her
-    livery; its tibia, spined, down to the knob of its ankle; and its foot, tapering to a hooked claw."""
     hip, knee, ankle, claw = leg_joints(n, s)
     out = V(claw.x - hip.x, claw.y - hip.y, 0).normalized()
     with bone(f'leg_{n}_1_{side}'):
@@ -318,8 +247,6 @@ MOVES = ('body_at', 'abdomen_at')
 
 
 class Legs:
-    """Each leg's measurements as it stands, from the rig's joints."""
-
     def __init__(self, rig):
         self.rest = {}
         for n, side in LEG_IDS:
@@ -340,8 +267,6 @@ def measured(rig):
 
 
 def resolved(rig, pose):
-    """A pose with every value given outright: each turn and move, and each leg's `claw_at`, `sole` and
-    `knee`, so two poses mix value by value (mixed())."""
     out = {name: tuple(pose.get(name, (0, 0, 0))) for name in TURNS + MOVES}
     for n, side in LEG_IDS:
         _, _, ankle0, claw0, _, pole = measured(rig).rest[(n, side)]
@@ -358,7 +283,6 @@ def resolved(rig, pose):
 
 
 def channels(rig, pose):
-    """The rig's channels for a pose (above)."""
     pose = resolved(rig, pose) if ('claw_at', 1, 'l') not in pose else pose
     ch = {name: V(*pose[name]) for name in TURNS + MOVES}
     body = rig.solve({'body': ch['body'], 'body_at': ch['body_at']})['body']
@@ -382,13 +306,10 @@ def channels(rig, pose):
 
 
 def mixed(a, b, u):
-    """A pose a share `u` of the way from resolved pose `a` to resolved pose `b`, value by value."""
     return {key: tuple(x + (y - x) * u for x, y in zip(a[key], b[key])) for key in a}
 
 
 def keyed(rig, keys):
-    """A one-shot pose function from keys, [(frame, ease, pose)], each pose eased into from the key
-    before with its ease (clips.EASES); before the first key the first pose, after the last the last."""
     keys = [(f, ease, resolved(rig, pose)) for f, ease, pose in keys]
 
     def at(f):
@@ -403,8 +324,6 @@ def keyed(rig, keys):
 
 
 def legs_set(pose, legs, claw=None, foot=None):
-    """A pose with the claws and feet of some legs set to the same offset and turn, given for the left
-    side and mirrored for the right (x and the tilt and yaw negated)."""
     out = dict(pose)
     for n, side in legs:
         s = 1 if side == 'l' else -1
@@ -416,7 +335,6 @@ def legs_set(pose, legs, claw=None, foot=None):
 
 
 def fangs_open(pose, yaw, pitch=0.0):
-    """Her fangs spread `yaw` degrees out (or in, below 0) and tipped `pitch` degrees, forward below 0."""
     return {**pose, 'fang_l': (pitch, 0, yaw), 'fang_r': (pitch, 0, -yaw)}
 
 
@@ -428,7 +346,6 @@ FORE = both(1)
 
 
 def out_of(n, side, r):
-    """The point `r` from her centre on the ground along leg n's line, and the way out along it."""
     a = math.radians(LEGS[n][0])
     s = 1 if side == 'l' else -1
     way = V(s * math.sin(a), -math.cos(a), 0)
@@ -436,8 +353,6 @@ def out_of(n, side, r):
 
 
 def idle(rig):
-    """Crouched low, her legs shifting and testing the ground one by one round her, the forelegs reaching
-    out and tapping; her abdomen pulsing, her fore-body turning to look about, her fangs working. 2.4 s."""
     n = round(2.4 * FPS)
     order = [(1, 'l'), (3, 'r'), (2, 'l'), (4, 'r'), (1, 'r'), (3, 'l'), (2, 'r'), (4, 'l')]
     span = n // len(order)
@@ -466,9 +381,6 @@ def idle(rig):
 
 
 def move(rig):
-    """A scuttle, one cycle a hex: her legs in two sets of four stepping in turn, the first and third on
-    one side with the second and fourth on the other, each lifted and swung ahead as the other set
-    pushes back; her body low and level, bobbing at each footfall. 0.6 s."""
     n = round(0.6 * FPS)
     first = {(1, 'l'), (3, 'l'), (2, 'r'), (4, 'r')}
     strides = {1: 0.07, 2: 0.12, 3: 0.12, 4: 0.07}
@@ -501,9 +413,6 @@ def move(rig):
 
 
 def attack(rig):
-    """Reared a little, her forelegs lifted and her fangs spread; then striking down and ahead with her
-    fangs, her forelegs slammed down before her, the blow on frame 7 as the sim lands it; then settling
-    back. 0.67 s."""
     t = rig.timing.strike
     n = round(0.67 * FPS)
     reared = fangs_open({'body': (-12, 0, 0), 'body_at': (0, 0, 0.1), 'abdomen': (6, 0, 0)}, 22, -15)
@@ -524,9 +433,6 @@ def attack(rig):
 
 
 def reared_legs(p, lift=1.0):
-    """Her threat as she rears: her first two pairs of legs raised high before her, the first pair's
-    knees bent up and back over her and the second's up and in, so they keep to her room and clear of
-    her body, as she stands on the other two."""
     p.update(legs_set({}, FORE, claw=(-0.12, 0.02, 0.62 * lift), foot=(-105 * lift, 0, 0)))
     p.update(legs_set({}, both(2), claw=(-0.16, -0.06, 0.48 * lift), foot=(-75 * lift, 0, 0)))
     for side, s in SIDES:
@@ -536,10 +442,6 @@ def reared_legs(p, lift=1.0):
 
 
 def cast(rig):
-    """Sting of Shelob: she rears up steeply through the wind-up, her forelegs raised and her fangs
-    spread, her abdomen swinging down under her; at the release she lunges, the abdomen curled forward
-    between her legs, driving the sting into the hex ahead; she holds it there a moment, then draws it
-    back and settles. 0.93 s."""
     h = rig.timing.release
     n = 28
     gather = reared_legs(fangs_open({'body': (-8, 0, 0), 'body_at': (0, 0.02, 0.06), 'abdomen': (8, 0, 0)}, 8), 0.3)
@@ -560,8 +462,6 @@ def cast(rig):
 
 
 def stun(rig):
-    """Dazed: her body sagging low so her legs splay, swaying from side to side, her abdomen sagging
-    behind her, her fangs hanging open. 1.2 s."""
     n = round(1.2 * FPS)
 
     def pose(f):
@@ -577,8 +477,6 @@ def stun(rig):
 
 
 def death(rig):
-    """Struck, she rears, her forelegs flung up; then she sinks, her abdomen settling on the ground and
-    her legs curling in over and under her as a dead spider's do, ending low and inside her hex. 0.5 s."""
     n = round(0.5 * FPS)
     struck = fangs_open({'body': (-14, 0, 0), 'body_at': (0, 0, 0.1), 'abdomen': (8, 0, 0)}, 24)
     struck = legs_set(struck, FORE, claw=(-0.12, 0.0, 0.32), foot=(-60, 0, 0))
@@ -596,8 +494,6 @@ def death(rig):
 
 
 def victory(rig):
-    """She rears with her forelegs raised high, then drums them on the ground before her, one and the
-    other, and rears again, her forelegs held up and her fangs spread. 1.8 s."""
     n = round(1.8 * FPS)
 
     def reared(lift=1.0):
@@ -631,9 +527,6 @@ CLIPS = {'idle': idle, 'move': move, 'attack': attack, 'cast': cast, 'stun': stu
 
 
 def build(gear=None, book=None):
-    """Makes her in a fresh scene, every part bound to its bone and its joints marked, and returns the
-    rig to finish() her with. Her 2★ model (shelob-2.py) passes the leavings of her prey as `gear`, and
-    her 3★ model (shelob-3.py) its book moment as `book`, each made once she is built."""
     reset()
     make_materials()
     with bone('body'):

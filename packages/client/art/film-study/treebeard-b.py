@@ -1,18 +1,3 @@
-"""Film-look study: Treebeard, design b, "Rowan-like" (designs.json, README.md).
-
-The oak-like Treebeard (treebeard-a.py) grown as a rowan: taller and thinner, on longer legs, with
-longer, slimmer branch arms, a narrow face of paler, smoother bark, and clusters of red berries in the
-leaves of his crown, his shoulders and his arm. Still towering, but less bulky; less moss, a lighter
-beard. He keeps his boulder and the 1★ rig: this script imports treebeard-a.py, changes its numbers
-and builds him with them, so he has the same 19 bones and the same clips.
-
-Team colour is on his leaves, as in design a; the berries are a red of their own.
-
-    film-study/make.sh treebeard-b
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import importlib
 import os
 import sys

@@ -1,39 +1,3 @@
-"""The Olog-hai: a troll of Mordor, a Large Guardian, in the Faceted style (docs/viewer-spec.md section 4).
-
-After the books, where Sauron bred them in the south of Mirkwood and the borders of Mordor: trolls
-"of greater size and power", as strong and cunning as they were fierce, who did not fade in the Sun,
-and who came to the Black Gate "clad in mail" with "round shields, huge and black" (The Return of the
-King, V 10). A hulking biped about 2.3 tall, on the Cave Troll's pattern (cave-troll.py) and built at
-full size as Treebeard is (treebeard.py, the Large pattern): short, thick legs on great flat feet, a
-massive chest and a hump of shoulder over a head thrust out low, but straighter-backed than the cave
-troll, a soldier of the Dark Tower. Its hide is a dark stony grey, faceted in darker scales, as if
-"made of stone". It is armoured: a breastplate of black iron over its chest, a riveted gorget round its
-neck, iron pauldrons over its shoulders and an iron cap with a nose-guard on its skull. In its right
-hand it holds a war-hammer of black iron upright, and on its left forearm is strapped a great round
-shield, which leaves that hand free to seize.
-
-Its livery, Mordor's (packages/client/src/livery.json): the face of its round shield, seen from in
-front and from either side, a loincloth hanging before and behind from its belt, and a ragged cloth
-over its hump and down its back, seen from above and behind. Its fittings, the gorget's rivets, the
-shield's boss and the hammer's bands, use `trim`, which the client colours iron, silver or gold by
-star level (docs/viewer-spec.md section 4, "Star levels").
-
-It is rigged as a Large figure (../rig.py, Rig(kind='large')) with the 16 bones, as the Cave Troll is:
-its legs bend at the knee where the thigh runs on inside the shin, its body at the waist where the
-upper body runs on inside the lower, and its arms at the elbow. The shield is bound to its left
-forearm, and bound to the hand, so fit() keeps it in the hex with the hand. Its attack is an overhand
-blow of the hammer brought down onto the foe ahead (hammer_blow()), as Sauron's mace is (smash with
-`onto`), but kept closer in, as a troll's broad shoulders and long arms need. Its cast, Troll's grip (seize the farthest enemy
-within 3 hexes and drag it next to it, then smash it), is its own (grip()): the free left hand thrust
-far out ahead to seize, clutching at the release, hauled back to its chest, and the hammer brought
-down on what it has dragged in. Its idle and victory are its own (../character/olog_hai.py; ../README.md,
-Idle and victory). Its 2★ model is olog-hai-2.py, and its 3★ model olog-hai-3.py.
-
-    blender --background --factory-startup --python-exit-code 1 --python olog-hai.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so its right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -102,8 +66,6 @@ def new_objects(before):
 
 
 def scaly(faces, n, belly=None):
-    """Material indexes for the faces of a lofted tube of n sides: hide and scales in a checker, so the
-    facets read as scales, and the faces `belly` picks (by face index in its band and band) pale."""
     out = []
     for f in range(len(faces)):
         i, band = f % n, f // n
@@ -119,7 +81,6 @@ CURL_SPAN = 0.3
 
 
 def hunched(p):
-    """Where a point of the upright body is once it stoops."""
     p = Vector(p)
     t = min(max((p.z - MID.z) / CURL_SPAN, 0.0), 1.0)
     if t > 0:
@@ -134,7 +95,6 @@ def hunch(objects):
 
 
 def bend(root, end, upper, lower, pole):
-    """The middle joint of a limb from root to end, its bones upper and lower long, bent towards pole."""
     root, end, pole = Vector(root), Vector(end), Vector(pole)
     axis = end - root
     reach = min(axis.length, upper + lower - 1e-3)
@@ -213,7 +173,6 @@ def ring(z, rx, ry, cy):
 
 
 def at_height(z):
-    """The BODY row at height z, between the rows either side."""
     for a, b in zip(BODY, BODY[1:]):
         if a[0] <= z <= b[0]:
             t = (z - a[0]) / (b[0] - a[0])
@@ -222,13 +181,11 @@ def at_height(z):
 
 
 def front(i):
-    """Whether face i of a ring of SIDES faces the front, from 18 degrees round from its left."""
     a = 18 + 36 * (i + 0.5)
     return 220 < a < 320
 
 
 def breast(i):
-    """Whether face i of a ring of SIDES is under the breastplate, which comes round to its sides."""
     a = 18 + 36 * (i + 0.5)
     return 190 < a < 350
 
@@ -261,8 +218,6 @@ def body():
 
 
 def loincloth():
-    """A ragged loincloth of the team colour, hanging from its belt before and behind, on the
-    hips."""
     for name, y, sign, drop in (('loincloth-front', -0.35, -1, 0.48), ('loincloth-back', 0.33, 1, 0.42)):
         top = 1.05
         width = 0.2
@@ -277,8 +232,6 @@ def loincloth():
 
 
 def back_rag():
-    """A ragged cloth of the team colour tied at the collar and hanging over the hump and down the back,
-    in points, on the spine."""
     rows = []
     for z, grow in ((1.8, 0.06), (1.68, 0.05), (1.52, 0.05), (1.38, 0.05)):
         _, rx, ry, cy = at_height(z)
@@ -296,7 +249,6 @@ def back_rag():
 
 
 def collar():
-    """A gorget of black iron riveted round its neck, over the top of its breastplate."""
     rings = [ring(z, 0.28, 0.26, 0.03) for z in (1.75, 1.87)]
     verts, faces, _ = loft(rings)
     with bone('spine'):
@@ -320,7 +272,6 @@ CROWN = (0, 0.05, 0.39)
 
 
 def head_origin():
-    """The middle of the underside of its jaw, thrust out low before its hump."""
     return hunched(NECK) + V(0, -0.13, -0.1)
 
 
@@ -409,8 +360,6 @@ SHIELD_SIDES = 10
 
 
 def arm(side, fist, pole, across, scutes=True):
-    """An arm from its shoulder to a fist at `fist`, the elbow bent towards `pole`, the fist's flat
-    turned towards `across`; returns its elbow and wrist."""
     s = 'l' if side == 'left' else 'r'
     shoulder = SHOULDERS[1 if s == 'l' else -1]
     reach = (fist - shoulder).normalized()
@@ -447,8 +396,6 @@ def arm(side, fist, pole, across, scutes=True):
 
 
 def pauldron(side, shoulder):
-    """A curved plate of black iron over the shoulder, from before it round to behind, on the upper
-    arm, with a rivet of trim at its crown."""
     s = 1 if side == 'left' else -1
     rows = []
     for down, r in ((0, 0.17), (40, 0.18), (75, 0.185)):
@@ -467,9 +414,6 @@ def pauldron(side, shoulder):
 
 
 def shield(elbow, wrist):
-    """A great round shield of black iron, its face of the team colour with an iron rim and a boss of
-    trim, strapped on the left forearm, facing out before it; returns its centre, the way it faces and
-    its up."""
     along = (wrist - elbow).normalized()
     face = V(0.15, -1, 0.05)
     face = (face - face.dot(along) * along).normalized()
@@ -498,8 +442,6 @@ def shield(elbow, wrist):
 
 
 def hammer():
-    """A war-hammer of black iron on a haft of dark wood, banded below its head and with a spike behind
-    it; on the right hand, which holds it low on the haft."""
     butt, top = R_FIST + BUTT_AT * HAFT, R_FIST + END_AT * HAFT
     tube('haft', butt, top, [(0, 0.04), (0.5, 0.045), (1, 0.045)], M['wood'], n=6)
     face = (HEAD_FACE - HEAD_FACE.dot(HAFT) * HAFT).normalized()
@@ -530,7 +472,6 @@ BLOW_AT = GRAB + 8
 
 
 def grip(rig, seconds=0.9):
-    """Its cast, Troll's grip, timed to the sim (timed()): seize, drag, smash."""
     b = Body(rig, 'r')
     n = frames_for(seconds)
     leg = b.leg
@@ -588,7 +529,6 @@ BLOW_BODY = [
 
 
 def hammer_blow(rig, seconds=0.6):
-    """Its attack, timed to the sim (timed())."""
     b = Body(rig, 'r')
     n = frames_for(seconds)
     leg = b.leg
@@ -616,10 +556,6 @@ CLIPS = fit({
 }, between=True)
 
 def build(gear=None, book=None):
-    """Makes it in a fresh scene, every part bound to its bone and its joints marked, and returns the
-    rig to finish() it with. Its 2★ model (olog-hai-2.py) passes its spikes as `gear`, and its 3★ model
-    (olog-hai-3.py) its mail as `book`: each a function that makes them once its arms are on, at the
-    measure it is built in, before it is grown to its size."""
     reset()
     make_materials()
     legs()

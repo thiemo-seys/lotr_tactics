@@ -1,13 +1,3 @@
-"""Calm music: Hearth.
-
-The music out of fights, for the menu, the lobby, Councils, planning and the end: a harp rolling
-under a wooden flute in D Dorian, a soft string pad and a cello on the roots, a hand drum every
-other bar, and a warmer middle where the cello takes the tune. Calm enough to think over.
-32 bars of 4/4 at 84 BPM, about 91 seconds.
-
-    python3 packages/client/art/music/calm.py [out.mp3]
-"""
-
 import sys
 
 from score import MUSIC, Score, chord, render, root
@@ -62,14 +52,12 @@ SONG = [
 
 
 def harp(score, bar, name, velocity, low='D3'):
-    """The harp rolling up and down the chord in eighths."""
     r, third, fifth = chord(name, low)
     for i, key in enumerate([r, fifth, r + 12, third + 12, fifth + 12, third + 12, r + 12, fifth]):
         score.note('harp', key, bar * 16 + 2 * i, 4, velocity + (10 if i % 4 == 0 else 0), gate=1)
 
 
 def ground(score, bar, name, pad, drum):
-    """The cello's root under the chord, the pad, and the hand drum every other bar."""
     top = bar * 16
     score.note('bass', root(name, 'C2'), top, 16, 52, gate=0.98)
     if pad:

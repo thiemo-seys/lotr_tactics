@@ -1,29 +1,16 @@
-"""Beregond's idle and victory, "Citadel Guard" (../README.md, Idle and victory).
-
-- idle: Braced low behind the tall shield, peering over its rim, shoving it forward and stabbing
-  over it.
-- victory: The shield lifted and grounded with a stamp, the sword to his brow in salute, then thrust
-  up with a cry.
-
-Chosen as option B of the roster study (../anim-study/roster/).
-"""
-
 import math
 
 from clips import Body, Keys, arc, fit, frames_for, wave
 from rig import Clip, V
+
 from character.common import axe_up, bump, feet
 
 
 def square(b):
-    """The shield hand's turn holding the shield upright, its face to the front."""
     return b.aim((0.08, 0.0, 1.0), (0.0, -1.0, 0.0), b.off)
 
 
 def wall_idle(rig, hand='r', seconds=2.8):
-    """Braced low behind the tall shield, the left foot forward, peering over its rim: the shield
-    shoved forward twice a loop with his weight behind it, and between the shoves the sword, cocked
-    over the rim, stabbed out over it and drawn back; the head bobbing to look over the rim."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -52,9 +39,6 @@ def wall_idle(rig, hand='r', seconds=2.8):
 
 
 def salute_victory(rig, hand='r', seconds=2.6):
-    """The tall shield lifted and grounded before him with a stamp of the left foot; then the sword
-    brought up before his face in salute, the body drawn up straight; then thrust up high with a cry,
-    head back, the shield still grounded, held."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg

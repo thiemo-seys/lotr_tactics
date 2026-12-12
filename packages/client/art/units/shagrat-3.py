@@ -1,22 +1,3 @@
-"""Shagrat, captain of the Tower of Cirith Ungol: his 3★ model, the book moment (docs/viewer-spec.md
-section 4, "Star levels").
-
-Shagrat as he fought his way out of the Tower with his spoil (The Return of the King, VI 1): the
-same Orc as shagrat.py, in the helm of the Tower of his 2★ model (shagrat-2.py), with the bundle he
-was carrying to Barad-dûr slung at the small of his back from his belt: Frodo's grey elven-cloak
-rolled up and tied with cord, the mithril coat showing white at its end, "a mail-shirt of silver
-rings" the Orcs had fought over. It hangs below his cape, seen from behind and from either side,
-the mithril's glint catching the eye against his dark mail.
-
-This script builds the 1★ model with the 2★ helm and the bundle (shagrat.build()) and finishes it
-static, without its rig (kit.unbound()), as the book models are. His fittings use `trim` as on the
-1★ model; the mithril is white, not trim: it is the spoil, not a fitting.
-
-    blender --background --factory-startup --python-exit-code 1 --python shagrat-3.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand, with the blade, is at -X.
-"""
-
 import importlib
 import os
 import sys
@@ -37,8 +18,6 @@ ROLL_HALF = (0.19, 0.08, 0.085)
 
 
 def bundle():
-    """The bundle, made once his arms are on (shagrat.build()): the rolled cloak across his back, the
-    mithril showing at its right end, and a cord round its middle."""
     M['elven'] = material('elven-cloak', ELVEN_GREY, roughness=0.9)
     M['mithril'] = material('mithril', MITHRIL, roughness=0.35, metallic=0.12)
     axes = [V(1, 0, 0), V(0, 1, 0.15), V(0, -0.15, 1)]

@@ -1,17 +1,3 @@
-"""Uglúk, design b of the film-look study: Armoured (README.md, designs.json).
-
-Design a's Uruk (ugluk-a.py), dark-skinned with the heavy cleaver, in plate and under the Uruk-hai's
-helm, as Lurtz's design b has it (lurtz-b.py): a deep bowl of dark iron over his skull and his face
-down to the nose, a keel along its crown jutting forward over the brow, slanted eye-holes his pale
-eyes glint in, a rim of trim, and the White Hand painted on its front. His cuirass and pauldrons are
-dark plate in place of the studded leather, and his tall shield bears the White Hand as before. The
-team colour is the shield's face and the panels of his tabard below the belt. It imports design a
-and builds its head and armour in place of the bare head, mane and leather; the rig and clips are
-the 1★ model's.
-
-    blender --background --factory-startup --python-exit-code 1 --python ugluk-b.py -- <out.glb>
-"""
-
 import importlib
 import os
 import sys
@@ -65,8 +51,6 @@ def rings_of(table):
 
 
 def helmed():
-    """The head under the helm, in place of design a's features(): his jaw with its mouth and short
-    tusks, the helm with its rim, keel, eye-holes and the White Hand."""
     rings = rings_of(JAW)
     verts, faces, _ = loft(rings)
     faces.append(tuple(range(8)))

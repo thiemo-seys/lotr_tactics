@@ -1,14 +1,3 @@
-"""Sharku's options in the roster study (README.md here), tweened as his clips are (units/sharku.py:
-tweened()): the warg under him with its jaw, his blade in his right hand and the rein in his left. A is
-the Berserker on wargback (clips_eomer.py): the warg pawing, snarling and tossing its head, Sharku
-crouched over its neck with the blade cocked; the warg rears as he roars with his arms flung wide,
-its jaws open, then the blade pumped twice and raised. B is the warg-chief: the warg stalking low,
-slinking from side to side with its jaws snapping, as Sharku sits back cackling and waves his blade;
-then the warg sits back and howls as he laughs and brandishes the blade over his head.
-
-Coordinates are the rig's: z up, the model faces -Y, its left is +X. Turns are (pitch, tilt, yaw).
-"""
-
 import math
 
 from clips import Body, Keys, Steed, arc, frames_for, hinged, mount_grounded, seated, together, tweened, wave
@@ -21,24 +10,18 @@ PAWS = (('fore_l', 0.02, 0.2, 0.4), ('fore_r', 0.27, 0.2, 0.35), ('fore_l', 0.52
 
 
 def sharku_idle(rig, hand='r', seconds=2.0):
-    """The Berserker on wargback: the warg pawing, snarling and tossing its head, Sharku crouched over
-    its neck with the blade cocked by his head."""
     return fury_idle(rig, hand, seconds, stamps=PAWS, cock=(0.48, -0.2, 0.3), theta=-30.0, jaw=14.0)
 
 
 def sharku_victory(rig, hand='r', seconds=2.4):
-    """The warg rears, its jaws open, as he roars with his arms flung wide; the blade pumped twice and
-    raised."""
     return fury_victory(rig, hand, seconds, rear=0.6, out=0.3, wide=0.8, jaw=16.0)
 
 
 def jaw(rig, degrees):
-    """The warg's jaw opened `degrees` (shut when negative), as a channel."""
     return {'mount_jaw': hinged(rig, 'mount_jaw', degrees)}
 
 
 def blade_circling(b, f, n, high=0.45, cycles=2):
-    """The blade waved in loose circles up by his head, `cycles` a loop."""
     c, s = math.cos(math.tau * cycles * f / n), math.sin(math.tau * cycles * f / n)
     aim, face = arc(-5 + 25 * s, b.yaw(10 * c))
     return b.arm(b.hand, b.near(0.46 + 0.08 * c, -0.12, high + 0.08 * s), b.rig.aim(b.hand, aim, face),
@@ -46,9 +29,6 @@ def blade_circling(b, f, n, high=0.45, cycles=2):
 
 
 def prowl_idle(rig, hand='r', seconds=2.4):
-    """The warg stalking low, its head down and swinging, slinking from side to side and kneading the
-    ground, its jaws snapping twice a loop; Sharku sitting back on it, cackling, his head bobbing and his
-    shoulders shaking, the blade waved in loose circles by his head, the rein hand jerking."""
     b = Body(rig, hand)
     m = Steed(rig)
     n = frames_for(seconds)
@@ -73,9 +53,6 @@ def prowl_idle(rig, hand='r', seconds=2.4):
 
 
 def howl_victory(rig, hand='r', seconds=2.4):
-    """The warg sits back on its haunches and howls, its head thrown up and its jaws wide, and holds it;
-    Sharku, leaning back with it, cackles and shakes, waving the blade round over his head, then holds
-    it up."""
     b = Body(rig, hand)
     m = Steed(rig)
     n = frames_for(seconds)

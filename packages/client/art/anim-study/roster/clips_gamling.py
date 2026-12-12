@@ -1,18 +1,5 @@
-"""Gamling's options in the roster study (README.md here), fitted and hung as his clips are
-(units/gamling.py: fit() with `between`, his beard and hair hanging()), led by the great horn in his
-left hand, the reins in his right. A is the Berserker on horseback (clips_eomer.py): the horse
-stamping and tossing under him, the horn brandished like a club; a rear and a roar, the horn pumped
-twice and raised. B is the Horn of the Hornburg: short blasts on the horn as the horse stamps and
-tosses, a look round between them; then a half-rear and a long blast with his head thrown back,
-the horse stamping under it, and the horn raised high.
 
-Coordinates are the rig's: z up, the model faces -Y, its left is +X. Turns are (pitch, tilt, yaw).
-"""
-
-import math
-
-from clips import Body, Keys, Steed, arc, fit, frames_for, hanging, haunches, hoof, mount_grounded, seated, together
-from clips import wave
+from clips import Body, Keys, Steed, fit, frames_for, hanging, haunches, hoof, mount_grounded, seated, together, wave
 from clips_eomer import darting, fury_idle, fury_victory, rein, restless, up
 from rig import Clip, V, turn_of
 from study_clips import bump
@@ -21,24 +8,19 @@ HORN = 'l'
 
 
 def kept(clips):
-    """His clips' wrapping (units/gamling.py)."""
     return hanging(hanging(fit(clips, between=True)), bone='hair')
 
 
 def gamling_idle(rig, hand=HORN, seconds=2.0):
-    """The Berserker on horseback, the horn cocked out by his head like a club and circling."""
     return fury_idle(rig, hand, seconds, cock=(0.42, -0.22, 0.3), theta=-30.0, off=low_rein)
 
 
 def gamling_victory(rig, hand=HORN, seconds=2.4):
-    """The Berserker's rear and roar, then the horn pumped twice, and raised clear of his helm."""
     b = Body(rig, hand)
     return fury_victory(rig, hand, seconds, out=0.35, guard=low_rein(b), off_finale=low_rein(b))
 
 
 def sounding(rig, b, ch, u, lift=10.0):
-    """A pose's channels with the horn a share `u` of the way from where the pose holds it to his lips,
-    its bell tipped `lift` degrees up, going with his head as it sounds (as clips.py's sound does)."""
     if u <= 0.0:
         return ch
     hand = b.hand
@@ -59,12 +41,10 @@ def sounding(rig, b, ch, u, lift=10.0):
 
 
 def ready(b):
-    """The horn held up at his left side, ready, a little higher than it rests."""
     return b.arm(b.hand, b.wrist(b.hand, 0.06, -0.04, 0.12), b.tip(-10))
 
 
 def low_rein(b, f=0, n=1):
-    """The rein hand kept forward and low, clear of his beard."""
     return rein(b, 0.0, -0.1, 0.03)
 
 
@@ -72,9 +52,6 @@ BLASTS = (('fore_l', 0.2, 0.16, 0.45), ('fore_r', 0.5, 0.16, 0.45), ('hind_l', 0
 
 
 def alarm_idle(rig, hand=HORN, seconds=3.0):
-    """Sounding the alarm: the horn held ready as he twists in the saddle to look over each shoulder,
-    then put to his lips for two short blasts, head thrown back, as the horse stamps and tosses its
-    head at each."""
     b = Body(rig, hand)
     m = Steed(rig)
     n = frames_for(seconds)
@@ -95,9 +72,6 @@ def alarm_idle(rig, hand=HORN, seconds=3.0):
 
 
 def horn_victory(rig, hand=HORN, seconds=2.6):
-    """The Horn of the Hornburg: a breath drawn as the horse gathers, then a half-rear as he sets the
-    horn to his lips and sounds it long, head thrown back; the horse down and stamping under the call,
-    tossing its head; then the horn swung up and held high, his head up, the horse standing proud."""
     b = Body(rig, hand)
     m = Steed(rig)
     n = frames_for(seconds)

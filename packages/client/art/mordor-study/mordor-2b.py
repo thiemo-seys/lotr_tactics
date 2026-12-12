@@ -1,26 +1,3 @@
-"""Mordor study, design 2b: Faceted, fine, refined (README.md, The tiers; ceiling 250,000 triangles).
-
-Design 2 (mordor-2.py) refined after the person chose it: the same flat-shaded diorama broken into
-many small planes, with these changes.
-
-- The floor is a crafted pavement rather than a grid: slabs of varied lengths in staggered courses
-  (ashlar), some great flags across two courses, a ring of big kerb stones framing it, and beyond
-  the kerb broken pieces tipped into the ash. Top bevels are wider, and worn or chipped edges take a
-  lighter stone, so the facets read from the fight camera. Near the hexes the stones are level and
-  plain; wear grows with distance from the board.
-- Fewer, purposeful fissures: they run in from the rivers of fire and die out towards the board,
-  tapering, widest and brightest by the fire, dim further in, and unlit hairlines within 1.5 of a
-  hex or the bench; no glow there at all.
-- The rivers' banks are broken ledges and blocks of cooled basalt, a few columns among them, each
-  glowing at the waterline, instead of continuous shelves.
-- Two broken Orc gate pillars frame the far corners, one standing with a crown of iron horns and a
-  banner of the Red Eye, one snapped with its top fallen beside it; banners of the Eye hang on the
-  stakes in view, and the bones and broken gear lie in a few scenes rather than sprinkled evenly.
-- Mount Doom and Barad-dûr, which no camera in the game sees, are plain silhouettes.
-
-Everything is built into a few accumulators (Acc) rather than one Blender object per part, so the
-build stays quick at this size."""
-
 import math
 import os
 import random
@@ -57,8 +34,6 @@ WIND = Vector((0.8, -0.6)).normalized()
 
 
 class Acc:
-    """Many parts' faces gathered into one mesh, each face with its material."""
-
     def __init__(self, name):
         self.name = name
         self.verts = []
@@ -80,7 +55,6 @@ class Acc:
         return base
 
     def add_faces(self, base, faces, mats, face_mats=None, inside=None, outward=None):
-        """Faces indexing the vertices from `base`, wound away from `inside` or along `outward`."""
         mats = list(mats) if isinstance(mats, (list, tuple)) else [mats]
         if inside is not None or outward is not None:
             faces = wind(self.verts[base:], faces, inside, outward)
@@ -113,7 +87,6 @@ def triangulate_quads(quads):
 
 
 def bands(rings, closed=True):
-    """Quads joining consecutive rings of vertex indices of the same length."""
     faces = []
     for r in range(len(rings) - 1):
         a, b = rings[r], rings[r + 1]
@@ -135,7 +108,6 @@ def _hash(i, j, seed):
 
 
 def vnoise(x, y, seed=0):
-    """Smooth value noise in 0..1."""
     i, j = math.floor(x), math.floor(y)
     fx, fy = x - i, y - j
     sx, sy = fx * fx * (3 - 2 * fx), fy * fy * (3 - 2 * fy)
@@ -150,7 +122,6 @@ def fbm(x, y, seed=0):
 
 
 def channel(x, y):
-    """1 in a river of fire, 0 out of it: one sweeping across the far side, one down the right."""
     far = 1 - smooth(abs(y - (17.5 + 2.5 * math.sin(x * 0.12))) / 2.6)
     right = (1 - smooth(abs(x - (17.0 + 1.8 * math.sin(y * 0.15 + 1))) / 2.0)) * smooth((y + 30) / 6)
     return max(far, right)
@@ -160,21 +131,17 @@ HEXES = [(c.x, c.y) for c in hex_centres()]
 
 
 def board_distance(x, y):
-    """Roughly how far (x, y) is from the nearest hex of the board or the bench, 0 on them."""
     d = min((x - cx) ** 2 + (y - cy) ** 2 for cx, cy in HEXES) ** 0.5 - 0.87
     return max(0.0, min(d, box_distance(x, y + 7.45, (8.0, 1.1))))
 
 
 def lava_distance(x, y):
-    """Roughly how far (x, y) is from the edge of a river of fire."""
     far = abs(y - (17.5 + 2.5 * math.sin(x * 0.12))) - 2.6
     right = abs(x - (17.0 + 1.8 * math.sin(y * 0.15 + 1))) - 2.0 if y > -30 else 99.0
     return max(0.0, min(far, right))
 
 
 def heat(x, y):
-    """How hot the ground is, 0 to 1: hottest by the rivers of fire, a little warmer far from the
-    board, and cold within 1.5 of a hex or the bench, so no glow comes near the units."""
     bd = board_distance(x, y)
     if bd < 1.5:
         return 0.0
@@ -191,7 +158,6 @@ def base_height(x, y):
 
 
 def height(x, y):
-    """The ground: base_height, sunk into the rivers of fire (their stepped banks are built on it)."""
     base = base_height(x, y)
     return base - channel(x, y) * (base - LAVA_Z + 1.0)
 
@@ -261,7 +227,6 @@ def resample(poly, spacing):
 
 
 def offset(poly, d):
-    """A CCW polygon moved inward by `d`, each corner along its mitre."""
     n = len(poly)
     out = []
     for i in range(n):
@@ -282,14 +247,9 @@ def under_board(x, y):
 
 
 def slab_piece(acc, M, poly, origin, turn, mat, rng, relief, inner, notches, spacing=0.22, bev=0.07, drop=0.05, thick=0.16, wear=0.4, bottom=False):
-    """One stone: `poly` (2D, CCW, about the stone's middle) as a slab `thick` deep with a chiselled
-    bevel `bev` wide and `drop` deep round its top, chips knocked out of its edge (`notches`), and a
-    top of small facets that rise and fall by up to `relief`, in `inner` rings. Stretches of the
-    bevel, about `wear` of it, are worn pale, and so is every chip, so the edges catch the eye.
-    Its underside is closed only when it is tipped up enough to show (`bottom`)."""
     B = resample(poly, spacing) if inner else poly
     n = len(B)
-    I = offset(B, bev)
+    inset = offset(B, bev)
     side = [-drop + rng.uniform(-0.006, 0.004) for _ in range(n)]
     ph = (rng.uniform(0, 6.3), rng.uniform(0, 6.3), rng.uniform(1.5, 3.5), rng.uniform(1.5, 3.5))
 
@@ -297,7 +257,7 @@ def slab_piece(acc, M, poly, origin, turn, mat, rng, relief, inner, notches, spa
         wave = 0.5 + 0.5 * math.sin(q.x * ph[2] + ph[0]) * math.sin(q.y * ph[3] + ph[1])
         return -relief * (0.6 * wave + 0.4 * rng.random())
 
-    top = [rel(q) for q in I]
+    top = [rel(q) for q in inset]
     chipped = [False] * n
     for _ in range(notches):
         k0, run, depth = rng.randrange(n), rng.randint(2, 4), rng.uniform(0.025, 0.06)
@@ -305,15 +265,15 @@ def slab_piece(acc, M, poly, origin, turn, mat, rng, relief, inner, notches, spa
             k = (k0 + m) % n
             w = 1.0 if 0 < m < run - 1 else 0.6
             side[k] -= depth * w
-            pull = I[k] - B[k]
+            pull = inset[k] - B[k]
             if pull.length > 1e-6:
-                I[k] = I[k] + pull.normalized() * bev * 0.9 * w
+                inset[k] = inset[k] + pull.normalized() * bev * 0.9 * w
             top[k] -= depth * 0.45 * w
             chipped[k] = True
-    rings2 = [I]
+    rings2 = [inset]
     zs = [top]
     for t in inner:
-        ring = [q * (1 - t) for q in I]
+        ring = [q * (1 - t) for q in inset]
         rings2.append(ring)
         zs.append([rel(q) for q in ring])
     middle = Vector((0.0, 0.0))
@@ -347,8 +307,6 @@ def slab_piece(acc, M, poly, origin, turn, mat, rng, relief, inner, notches, spa
 
 
 def slab_pieces(rng, ax, ay, wear):
-    """The stones a slab of half-sizes (ax, ay) breaks into, as (polygon, extra sink, extra tilt):
-    plain near the board, and with `wear` more often chipped at a corner, cracked or split."""
     rect = [Vector((-ax, -ay)), Vector((ax, -ay)), Vector((ax, ay)), Vector((-ax, ay))]
     m = min(ax, ay)
     poly = []
@@ -393,7 +351,6 @@ def slab_pieces(rng, ax, ay, wear):
 
 
 def ashlar_courses(rng, y0, y1):
-    """The edges of the pavement's courses from y0 to y1, each 0.8 to 1.4 deep."""
     ys = [y0]
     while y1 - ys[-1] > 1e-6:
         d = rng.choice((0.8, 0.95, 1.1, 1.25, 1.4))
@@ -404,12 +361,10 @@ def ashlar_courses(rng, y0, y1):
 
 
 def joints(rng, x0, x1, avoid, lengths=((0.75, 1.3), (1.1, 1.9), (1.6, 2.5))):
-    """Where the stones of a course meet from x0 to x1, each stone's length from one of `lengths`,
-    none within 0.28 of a joint in `avoid` (the course before), so the joints stagger."""
     xs = [x0]
     while x1 - xs[-1] > 1e-6:
         rest = x1 - xs[-1]
-        for tries in range(16):
+        for _tries in range(16):
             x = xs[-1] + rng.uniform(*rng.choice(lengths))
             if x1 - x < 0.7:
                 x = x1 if rest <= lengths[-1][1] + 0.1 else xs[-1] + rest / 2 + rng.uniform(-0.3, 0.3)
@@ -420,8 +375,6 @@ def joints(rng, x0, x1, avoid, lengths=((0.75, 1.3), (1.1, 1.9), (1.6, 2.5))):
 
 
 def floor(acc, M):
-    """The pavement round the board: its mortar bed, the hex frames under the hexes, and slabs laid
-    in staggered courses with great flags among them, inside a kerb (kerb())."""
     rng = random.Random(5)
     for i, c in enumerate(hex_centres()):
         hex_frame(f'mortar.{i}', c, 0.9, 1.0, FLOOR_TOP - 0.08, FLOOR_TOP + 0.02, M['mortar'])
@@ -499,8 +452,6 @@ def floor(acc, M):
 
 
 def kerb(acc, M):
-    """A ring of big kerb stones round the pavement, a step above it, with a square block at each
-    corner: the frame the floor breaks up beyond."""
     rng = random.Random(7)
     px, py = PAVE
     ox, oy = px + KERB, py + KERB
@@ -529,8 +480,6 @@ def kerb(acc, M):
 
 
 def rubble(acc, M, surface, layout):
-    """The pavement breaking up beyond the kerb: stones of its courses tipped, sunk and scattered in
-    the ash, thinning out with distance."""
     rng = random.Random(17)
     placed = tries = 0
     while placed < 64 and tries < 9000:
@@ -556,8 +505,6 @@ def rubble(acc, M, surface, layout):
 
 
 def rr_point(hx, hy, e, s):
-    """The point `s` along the rounded rectangle `e` outside the box (hx, hy), from the start of its
-    right side, and the outward direction there."""
     q = math.pi / 2 * e
     lens = (2 * hy, q, 2 * hx, q, 2 * hy, q, 2 * hx, q)
     k = 0
@@ -656,8 +603,6 @@ def ground(acc, M):
 
 
 class Surface:
-    """Where the ground, the floor or a slab is under a point, by casting a ray down onto them."""
-
     def __init__(self, accs):
         verts, faces = [], []
         for acc in accs:
@@ -672,7 +617,6 @@ class Surface:
 
 
 def spacing(a, b, near, fine, coarse):
-    """Grid lines from a to b: `fine` apart within `near` of 0, `coarse` beyond."""
     lines, t = [a], a
     while t < b - 1e-6:
         t = min(b, t + (fine if abs(t) < near else coarse))
@@ -681,7 +625,6 @@ def spacing(a, b, near, fine, coarse):
 
 
 def lava_sheet(acc, M, xs, ys, seed, along_x):
-    """A sheet of fire on the lines `xs` by `ys`, rippled, streaked hotter along its flow."""
     rng = random.Random(seed)
     ny = len(ys)
     verts = [V(x, y, LAVA_Z + rng.uniform(-0.03, 0.03)) for x in xs for y in ys]
@@ -700,8 +643,6 @@ def lava_sheet(acc, M, xs, ys, seed, along_x):
 
 
 def clip(poly, point, normal):
-    """The part of a convex polygon on the side of the line through `point` that `normal` points
-    away from."""
     out = []
     for p, q in zip(poly, poly[1:] + poly[:1]):
         dp, dq = (p - point).dot(normal), (q - point).dot(normal)
@@ -713,8 +654,6 @@ def clip(poly, point, normal):
 
 
 def crust_plate(acc, M, pts, rng, hot=False):
-    """A plate of cooled crust floating on the fire: `pts` (2D, CCW, world) as a low faceted slab, its
-    sides glowing, its top domed a little and broken into facets."""
     n = len(pts)
     c = centroid(pts)
     top = LAVA_Z + rng.uniform(0.035, 0.075)
@@ -736,8 +675,6 @@ def crust_plate(acc, M, pts, rng, hot=False):
 
 
 def raft(acc, M, x, y, along, rx, ry, rng):
-    """A raft of crust cracked into plates: the cells round a few seeds in an ellipse, with seams of
-    fire between them."""
     d = Vector((math.cos(along), math.sin(along)))
     s = Vector((-d.y, d.x))
     centre = Vector((x, y))
@@ -762,17 +699,14 @@ def raft(acc, M, x, y, along, rx, ry, rng):
 
 
 def far_axis(t):
-    """The far river's middle at x = t, and the way it flows."""
     return Vector((t, 17.5 + 2.5 * math.sin(t * 0.12))), Vector((1, 0.3 * math.cos(t * 0.12))).normalized()
 
 
 def right_axis(t):
-    """The right river's middle at y = t, and the way it flows."""
     return Vector((17.0 + 1.8 * math.sin(t * 0.15 + 1), t)), Vector((0.27 * math.cos(t * 0.15 + 1), 1)).normalized()
 
 
 def waterline(centre, out):
-    """How far from `centre` along `out` the ground rises out of the fire, or None."""
     lo, hi = 0.0, 4.5
     if height(*(centre + out * lo)) > LAVA_Z or height(*(centre + out * hi)) < LAVA_Z:
         return None
@@ -786,9 +720,6 @@ def waterline(centre, out):
 
 
 def basalt(acc, M, x, y, along, length, width, top, rng, n=6, hot=True, tilt=6.0, cap=None, dip=None):
-    """A block of cooled basalt standing in or by the fire: an irregular prism `length` by `width`
-    turned to `along` (radians), its top at `top`, broken and tipped a little, its foot glowing where
-    the fire licks it (`hot`) and its top a few facets with a bevelled edge."""
     d = Vector((math.cos(along), math.sin(along)))
     s = Vector((-d.y, d.x))
     pts = []
@@ -820,9 +751,6 @@ def basalt(acc, M, x, y, along, length, width, top, rng, n=6, hot=True, tilt=6.0
 
 
 def ledge_piece(acc, M, pts, top, rng, hot=True, dip=None, tilt=3.0):
-    """A slab of cooled basalt over the outline `pts` (2D, world): its top at `top`, faceted, with a
-    bevelled edge, dipping by `dip` (a 2D vector, its length in radians, pointing up the slope), its
-    foot glowing where it stands in the fire (`hot`)."""
     pts = ccw(pts)
     c = centroid(pts)
     local = [p - c for p in pts]
@@ -851,9 +779,6 @@ def ledge_piece(acc, M, pts, top, rng, hot=True, dip=None, tilt=3.0):
 
 
 def ledge(acc, M, stations, inner, outer, top, rng, hot, near):
-    """A shelf of cooled basalt along a bank, cracked across into pieces that have settled at
-    slightly different heights. `stations` are (point at the water, outward direction, flow);
-    the shelf runs from `inner` to `outer` along each outward direction (negative: over the fire)."""
     k = len(stations) - 1
     seed = rng.randrange(1000)
     ins, outs = [], []
@@ -895,10 +820,6 @@ def ledge(acc, M, stations, inner, outer, top, rng, hot, near):
 
 
 def banks(acc, M, axis, t0, t1, rng, seed):
-    """The banks of a river of fire as broken shelves of cooled basalt: a ledge at the waterline,
-    jutting a little over the fire and cracked into settled pieces, sometimes a second, higher
-    ledge behind it, gaps of bare bank between, now and then a cluster of columns, and blocks
-    calved off into the fire; every foot in the fire glowing."""
     blocks = 0
     for side in (-1, 1):
         t = t0
@@ -980,9 +901,6 @@ def rivers(acc, M):
 
 
 def fissures(acc, M, surface):
-    """Fissures that run in from the rivers of fire towards the board and die out before it, and a
-    few out in the ash: each widest and brightest where the ground is hot (heat()), narrowing and
-    dimming as it goes, an unlit hairline near the board, and ending at least 0.9 from a hex."""
     rng = random.Random(31)
 
     def walk(p, a, steps, step, bias):
@@ -1032,8 +950,6 @@ def fissures(acc, M, surface):
 
 
 def fissure(acc, M, surface, pts, strength, rng):
-    """A fissure along `pts`: a fiery core sunk between raised charred lips, its width and glow
-    following the heat along it, tapering at both ends."""
     across = (-2.2, -1.1, -0.35, 0.0, 0.35, 1.1, 2.2)
     lift = (0.004, 0.018, 0.006, 0.002, 0.006, 0.018, 0.004)
     strip = (0, 1, 2, 2, 1, 0)
@@ -1086,8 +1002,6 @@ def lump(acc, mat, centre, radii, rng, rough=0.2, sub=0, turn=None):
 
 
 def angular(acc, mat, centre, radii, rng, points=14, turn=None):
-    """A broken stone: the hull of points scattered over a squashed ball, so every face is a flat,
-    sharp-edged plane, as basalt breaks."""
     rx, ry, rz = radii
     turn = turn or rotation(rng.uniform(-12, 12), rng.uniform(-12, 12), rng.uniform(0, 360))
     centre = Vector(centre)
@@ -1112,7 +1026,6 @@ def angular(acc, mat, centre, radii, rng, points=14, turn=None):
 
 
 def tube(acc, mat, pts, radii, n=5, phase=0.0, caps=(True, True)):
-    """A faceted tube along `pts`, `radii` at each point."""
     verts = []
     for i, p in enumerate(pts):
         d = pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]
@@ -1143,7 +1056,7 @@ def chain_link(acc, mat, centre, d, side, length=0.17, width=0.1, wire=0.022):
     path = [centre + d * math.cos(math.tau * k / 6) * length / 2 + side * math.sin(math.tau * k / 6) * width / 2 for k in range(6)]
     normal = d.cross(side).normalized()
     verts = []
-    for k, p in enumerate(path):
+    for _k, p in enumerate(path):
         out = (p - centre).normalized()
         for j in range(4):
             a = math.tau * j / 4 + math.pi / 4
@@ -1154,7 +1067,6 @@ def chain_link(acc, mat, centre, d, side, length=0.17, width=0.1, wire=0.022):
 
 
 def chain(acc, mat, pts, rng):
-    """Links along the polyline `pts`, each turned a quarter from the last."""
     step = 0.13
     k = 0
     for p, q in zip(pts, pts[1:]):
@@ -1170,8 +1082,6 @@ def chain(acc, mat, pts, rng):
 
 
 def shard(acc, M, base, axis, r, rng, n=6, strata=3, detail=True, pointed=True):
-    """A shard of black rock from `base` along `axis`: stacked strata, each stepping in at a ledge
-    dusted with ash, their faces fractured, its top a spike or a broken plane."""
     h = axis.length
     a = axis.normalized()
     u, v = frame(a)
@@ -1259,7 +1169,6 @@ def shard(acc, M, base, axis, r, rng, n=6, strata=3, detail=True, pointed=True):
 
 
 def drift(acc, M, surface, x, y, toward, length, width, hz, rng):
-    """A drift of ash: a low faceted mound, highest at its end `toward` the thing it piles against."""
     ang = math.atan2(toward.y, toward.x)
     ca, sa = math.cos(ang), math.sin(ang)
     seg, rings = 14, 4
@@ -1405,9 +1314,6 @@ def rag(acc, M, top_left, top_right, drop, rng):
 
 
 def banner(acc, M, top_left, top_right, drop, rng, torn=0.15, cols=6, rows=10):
-    """A banner of the Red Eye hung from `top_left` to `top_right`: black cloth falling `drop`, a
-    little folded and torn at its foot, and the Eye on both faces, a red almond with a black slit
-    and a few tongues of flame, set just off the cloth and following its folds."""
     across = top_right - top_left
     width = across.length
     normal = across.cross(V(0, 0, 1)).normalized()
@@ -1461,15 +1367,13 @@ def banner(acc, M, top_left, top_right, drop, rng, torn=0.15, cols=6, rows=10):
         base = acc.add_verts([place(x, y, 0.02 * face) for x, y in outline] + [place(0, 0, 0.02 * face)])
         k = len(outline)
         acc.add_faces(base, [(i, (i + 1) % k, k) for i in range(k)], M['eyesign'], outward=normal * face)
-        for (rx, ry), (tx, ty), (wx, wy) in rays:
+        for (rx, ry), (tx, ty), (wx, _wy) in rays:
             tri = [place(rx - wx, ry, 0.019 * face), place(tx, ty, 0.019 * face), place(rx + wx, ry, 0.019 * face)]
             acc.add(tri, [(0, 1, 2)], M['eyesign'], outward=normal * face)
         acc.add([place(x, y, 0.03 * face) for x, y in slit], [(0, 1, 2, 3)], M['char'], outward=normal * face)
 
 
 def stake(acc, M, surface, x, y, h, k, rng, flag=False):
-    """An iron stake with a crossbar, a spearhead and barbs, a torn rag or a banner of the Red Eye
-    (`flag`), and a chain hung on it."""
     z0 = surface.z(x, y) - 0.05
     turn = rotation(rng.uniform(-6, 6), rng.uniform(-6, 6), rng.uniform(-30, 30))
     o = V(x, y, z0)
@@ -1542,7 +1446,6 @@ def stake(acc, M, surface, x, y, h, k, rng, flag=False):
 
 
 def bones(acc, M, surface, x, y, rng):
-    """A few bones lying where something fell: long bones, a rib cage, a skull."""
     z = surface.z(x, y)
     a0 = rng.uniform(0, math.tau)
     for i in range(rng.randint(2, 4)):
@@ -1569,8 +1472,6 @@ def bones(acc, M, surface, x, y, rng):
 
 
 def shield(acc, M, surface, x, y, rng):
-    """A broken Orc shield lying tipped on the ground: a round face of hide with a wedge torn out, an
-    iron rim and a spiked boss."""
     n = 14
     gap = rng.randrange(n)
     r = rng.uniform(0.38, 0.48)
@@ -1598,7 +1499,6 @@ def shield(acc, M, surface, x, y, rng):
 
 
 def helm(acc, M, surface, x, y, rng):
-    """An Orc helm fallen on its side: a dome with a brim, a nose guard and a spike."""
     z = surface.z(x, y)
     n = 10
     turn = rotation(rng.uniform(60, 100), rng.uniform(-20, 20), rng.uniform(0, 360))
@@ -1630,8 +1530,6 @@ def broken_spear(acc, M, surface, x, y, rng):
 
 
 def debris(acc, M, surface, layout):
-    """Bones and broken Orc gear in a few scenes beyond the court, stones in clusters beyond the
-    kerb, and ash drifted against the kerb."""
     rng = random.Random(91)
     for x, y, kind in ((-12.3, -2.0, 'fight'), (11.3, 7.9, 'bones'), (12.2, -4.6, 'shield'), (11.3, -10.2, 'helm'), (-2.8, 12.2, 'spears'), (-11.4, -10.4, 'bones'), (3.0, -12.4, 'shield')):
         if channel(x, y) > 0.05:
@@ -1653,7 +1551,7 @@ def debris(acc, M, surface, layout):
             helm(acc, M, surface, x, y, rng)
             bones(acc, M, surface, x + 0.4, y - 0.3, rng)
         else:
-            for k in range(3):
+            for _k in range(3):
                 broken_spear(acc, M, surface, x + rng.uniform(-0.4, 0.4), y + rng.uniform(-0.3, 0.3), rng)
             helm(acc, M, surface, x + 0.6, y + 0.2, rng)
     clusters = tries = 0
@@ -1687,7 +1585,6 @@ def debris(acc, M, surface, layout):
 
 
 def stakes(acc, M, surface, layout):
-    """Iron stakes: those in view with banners of the Red Eye, the rest with rags."""
     rng = random.Random(51)
     places = [(-6.6, 12.3, True), (5.4, 12.9, True), (13.2, 3.2, True), (-12.9, 1.2, True), (-12.0, -11.8, False), (12.0, -11.8, False), (-5.0, -12.6, False), (5.5, -12.6, False)]
     for k, (x, y, flag) in enumerate(places):
@@ -1698,8 +1595,6 @@ def stakes(acc, M, surface, layout):
 
 
 def chamfered(half, cut, spacing, rng, rough):
-    """A square of half-size `half` with its corners cut by `cut`, its edges in steps of about
-    `spacing` pushed in and out by up to `rough`: a rough-hewn block's outline, CCW."""
     pts = []
     for k in range(4):
         a = math.pi / 2 * k
@@ -1711,7 +1606,6 @@ def chamfered(half, cut, spacing, rng, rough):
 
 
 def iron_band(acc, M, o, turn, r, z, n=8):
-    """A band of iron round a pillar: an octagon a little wider than the stone, rusted on its face."""
     rings = []
     verts = []
     for dz, rr in ((-0.08, r), (-0.05, r + 0.05), (0.05, r + 0.05), (0.08, r)):
@@ -1726,10 +1620,6 @@ def iron_band(acc, M, o, turn, r, z, n=8):
 
 
 def pillar(acc, M, surface, x, y, rng, broken, fall):
-    """An Orc gate pillar on a stepped plinth: courses of rough-hewn black stone, each set a little
-    askew, bound with iron bands that bristle with spikes. Standing, it is crowned with a wider stone
-    and four iron horns round a spike with a skull on it, and a banner of the Red Eye hangs on its
-    face; `broken`, it is snapped off, its top lying in the ash towards `fall`, with rubble round."""
     g = min(surface.z(x + dx, y + dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1))
     turn = rotation(0, 0, rng.uniform(-6, 6))
     z = g - 0.2
@@ -1816,8 +1706,6 @@ def pillars(acc, M, surface, layout):
 
 
 def lathe(acc, centre, profile, n, mats, rng, jitter=0.0, phase=0.0):
-    """A shape turned about the upright through `centre`: `profile` is (radius, height, material
-    index) per ring, the material for the band above it; the top is capped."""
     verts = []
     for r, z, _ in profile:
         for i in range(n):
@@ -1837,8 +1725,6 @@ def lathe(acc, centre, profile, n, mats, rng, jitter=0.0, phase=0.0):
 
 
 def doom(acc, M, rng):
-    """Orodruin as a plain silhouette, since no camera in the game turns to it: a cone with a
-    glowing crater and a pall of smoke."""
     cx, cy = -70.0, 55.0
     o = V(cx, cy, height(cx, cy) - 2)
     profile = [(34.0, 0.0, 0), (21.0, 15.0, 0), (11.0, 30.0, 1), (5.5, 44.0, 2), (4.0, 41.5, 3)]
@@ -1849,7 +1735,6 @@ def doom(acc, M, rng):
 
 
 def tower(acc, M, rng):
-    """Barad-dûr as a plain silhouette: a tiered shaft on a mound, two horns and the Eye."""
     bx, by = 34.0, 92.0
     o = V(bx, by, height(bx, by) - 1)
     lump(acc, M['rock'][2], o + V(0, 0, -2), (17, 15, 7), rng, rough=0.15, sub=0)
@@ -1884,7 +1769,7 @@ def distance(acc, M):
     doom(acc, M, rng)
     tower(acc, M, rng)
     bx = 34
-    for k in range(14):
+    for _k in range(14):
         a = rng.uniform(0, math.tau)
         r = rng.uniform(85, 120)
         x, y = math.cos(a) * r, math.sin(a) * r
@@ -1903,7 +1788,6 @@ def distance(acc, M):
 
 
 def check_room(accs):
-    """Nothing tall in the court or the band (arena.py, COURT and LOW_BAND)."""
     worst = {'court': 0.0, 'low': 0.0}
     for acc in accs:
         for p in acc.verts:

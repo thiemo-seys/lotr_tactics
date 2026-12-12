@@ -1,28 +1,3 @@
-"""Haldir, the Elf: his 2★ model, with his gear (docs/viewer-spec.md section 4, "Star levels").
-
-The 1★ Haldir (haldir.py) plus one piece, a coil of hithlain, the rope of the Galadhrim, slung over
-his right shoulder and across his body to his left hip, where a band of `trim` binds its turns. The
-Galadhrim let down a ladder of such rope from their flet for the Company, bridged the Silverlode with
-it, and gave them coils of it for the boats, slender, silken and grey like the elven-cloaks (The
-Fellowship of the Ring, II 6 and II 8). The coil crosses his chest and mantle from in front, and his
-cloak and long hair from behind, in a mid grey that shows against his pale hair.
-
-Everything else is as at 1★: the team colour on his long cloak, its hood thrown back as a mantle, and
-the sash at his waist, and `trim` on his fittings: the leaf that clasps his cloak, the brooch on the
-sash's knot, the quiver's mouth and foot, the bands at the bow's grip and the clasp in his hair, and
-now the band round the coil.
-
-It is rigged as the 1★ is: this script imports haldir.py, builds him with the coil laid on him as he
-stands (haldir.build()), and finishes him with the 1★'s rig, so he has the same bones and clips and
-moves as he does at 1★ (../README.md, Gear models). The coil is bound to his spine, but where it lies
-on the back of his cloak it follows the cloak's bone (`cape`), so it lifts with the cloak as the cloak
-streams behind him when he runs; on his spine there, the cloak swung out over it and hid it.
-
-    blender --background --factory-startup --python-exit-code 1 --python haldir-2.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import importlib
 import math
 import os
@@ -51,7 +26,6 @@ COIL_SURFACES = {'skirt', 'chest', 'mantle', 'hood', 'cloak', 'hair-tail', 'hair
 
 
 def lay_on(start, target):
-    """The first point on one of COIL_SURFACES on the way from `start` to `target`, and its name."""
     bpy.context.view_layer.update()
     depsgraph = bpy.context.evaluated_depsgraph_get()
     direction = (target - start).normalized()
@@ -67,8 +41,6 @@ def lay_on(start, target):
 
 
 def coil():
-    """The coil, made last in the 1★'s build, laid on him as he stands, and bound to his spine and,
-    where it lies on the back of his cloak, to the cloak."""
     M['rope'] = material('rope', ROPE, roughness=0.8)
     middle = (COIL_TOP + COIL_BOTTOM) / 2
     up = (COIL_TOP - middle).normalized()

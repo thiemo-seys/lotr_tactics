@@ -1,32 +1,3 @@
-"""Frodo Baggins, the Ring-bearer: Hobbit, Burglar, a 2-cost unit (docs/design.md section 5), in the
-Faceted style of Gimli, the reference model (gimli.py, docs/viewer-spec.md section 4).
-
-From the books rather than the films: a hobbit about three and a half feet tall, round in the face
-and the belly, with curly brown hair and no beard, in breeches, a linen shirt and a waistcoat, and no
-shoes, for his feet are big, leather-soled and thatched on top with curling brown hair. Over them
-the elven cloak of Lórien, its hood thrown back, held at the throat by a clasp like a green leaf.
-Sting, the elven blade that is a sword to a hobbit, is held ready, low and forward: plain bright
-steel, with no glow.
-
-Hobbit proportions: 0.88 to the top of his curls, the head a third of that, a round belly, short
-sturdy legs and feet bigger than life, the clearest sign of a hobbit at game size. The team colour
-is the cloak: the hood's cowl round his neck and shoulders, the hood thrown back down his back, its
-dark hollow under his curls, and a short cape to above his knees. From behind, as the near side is
-seen, his curls show above it, his sleeves and Sting beside it and his legs and feet below it.
-
-Star-level study, the 3-star "book moment" (star-study/HANDOFF.md, option 5): Frodo at his height,
-the same hobbit as star-study/frodo.py, with the mithril coat Bilbo gave him in Rivendell glinting
-where the elven cloak opens at the chest. From the books: a shirt of rings of silvered steel, light
-and close-fitting, with a belt of pearls and crystals, worn under his clothes until the road wore
-them away. Here it covers his chest and upper arms and hangs below the belt over his breeches, in
-rows of light and darker rings so it reads as mail; the cloak, longer and fuller, is clasped at the
-throat by a bigger leaf in a metal setting and falls open over his chest. Sting is raised higher,
-plain steel with no glow. The mithril is a muted light silver-grey, metallic 0.15, nothing blue.
-Fittings (the leaf's setting, the buckle, Sting's guard and pommel) use `trim`.
-
-    blender --background --factory-startup --python-exit-code 1 --python star-study/frodo-3.py -- star-study/models/frodo-3.glb
-"""
-
 import math
 import os
 import sys
@@ -124,7 +95,6 @@ THATCH_MIDDLE = (5.5, 0.62)
 
 
 def foot(name, ankle, yaw, inner):
-    """A big bare foot, its big toe towards `inner` (+1 for the right foot, -1 for the left)."""
     turn = Matrix.Rotation(math.radians(yaw), 3, 'Z')
     at = V(ankle.x, ankle.y, 0)
 
@@ -264,7 +234,6 @@ def head():
 
 
 def head_ring(z):
-    """The head's half-width, half-depth and centre y at height z."""
     for (z0, *low), (z1, *high) in pairwise(HEAD):
         if z0 <= z <= z1:
             t = (z - z0) / (z1 - z0)
@@ -328,7 +297,6 @@ L_SHOULDER, L_ELBOW, L_WRIST = V(0.138, 0.0, 0.495), V(0.235, -0.012, 0.4), V(0.
 
 
 def arm(side, shoulder, elbow, wrist, up):
-    """A full linen sleeve gathered at the wrist, and a big fist; `up` is where its thumb points."""
     mid = shoulder.lerp(elbow, 0.5)
     bent_tube(f'sleeve-{side}', [shoulder, mid, elbow, wrist], [0.056, 0.056, 0.052, 0.04],
               [M['mithril'], M['mail'], M['shirt']], [0, 1, 2])
@@ -377,7 +345,6 @@ COWL_GAP = 30
 
 
 def at_angle(values, degrees):
-    """Eight values at 45-degree steps from +X, read at any angle."""
     k = (degrees % 360) / 45
     i = int(k)
     return lerp(values[i % 8], values[(i + 1) % 8], k - i)

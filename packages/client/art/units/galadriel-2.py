@@ -1,26 +1,3 @@
-"""Galadriel, the Lady of Lórien: her 2★ model, with her gear (docs/viewer-spec.md section 4, "Star
-levels").
-
-The 1★ Galadriel (galadriel.py) plus one piece, the circlet she wore when she came down the Silverlode
-in her swan-ship to bid the Company farewell: "a circlet of golden flowers was in her hair" (The
-Fellowship of the Ring, II 8). It is of the mallorn's gold, its golden leaves and yellow flowers: a
-band about her brow with leaves standing up round her head and small flowers between them, the largest
-over her forehead, so it crowns her from in front, from behind and from above. Its gold is paler than
-her hair, so it shows against it.
-
-Everything else is as at 1★: the team colour on her mantle and her girdle, and `trim` on her
-fittings: the brooches and the chain that fasten the mantle, the clasp on the girdle's knot, the cup
-the phial stands in, the band about her raised forearm and the clasp that binds her hair.
-
-It is rigged as the 1★ is: this script imports galadriel.py, builds her with the circlet on her head,
-bound to it (galadriel.build()), and finishes her with the 1★'s rig, so she has the same bones and
-clips and moves as she does at 1★ (../README.md, Gear models).
-
-    blender --background --factory-startup --python-exit-code 1 --python galadriel-2.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so her right hand, with the light, is at -X.
-"""
-
 import importlib
 import os
 import sys
@@ -45,8 +22,6 @@ LEAF = (0.074, 0.025, 0.36)
 
 
 def circlet():
-    """The circlet of golden flowers, made inside the 1★'s `with bone('head'):`, so it turns with her
-    head."""
     M['gold'] = material('gold', GOLD, roughness=0.45, metallic=0.1)
     lower = [V(*p) for p in CIRCLET]
     upper = [p + V(0, 0, CIRCLET_DEPTH) for p in lower]

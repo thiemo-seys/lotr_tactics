@@ -1,12 +1,3 @@
-"""Battle music: Gallop.
-
-Riders on the plain: a 6/8 gallop in the low strings, war drums on the beats, a fiddle tune in D
-Dorian over it and a broad horn theme in the middle. Less a game loop than a cavalry run.
-56 bars of 6/8, 112 dotted quarters a minute, about 60 seconds.
-
-    python3 packages/client/art/music/battle_gallop.py [out.mp3]
-"""
-
 import sys
 
 from score import CRASH, KICK, MUSIC, SNARE, TOM_HIGH, TOM_LOW, TOM_MID, Score, chord, render, root
@@ -69,7 +60,6 @@ RUN = ['A4', 'Bb4', 'C#5', 'D5', 'E5', 'F5', 'G5', 'A5', 'Bb5', 'C#6', 'D6', 'E6
 
 
 def gallop(score, bar, name, drive):
-    """The gallop in the low strings, the bass, timpani and drums for one bar."""
     top = bar * STEPS
     r, third, fifth = chord(name, 'A2')
     for half in (0, 6):
@@ -88,13 +78,11 @@ def gallop(score, bar, name, drive):
 
 
 def held(score, bar, name, part, low, velocity):
-    """The chord held for the bar."""
     for key in chord(name, low):
         score.note(part, key, bar * STEPS, STEPS, velocity, gate=0.98, jitter=False)
 
 
 def arpeggio(score, bar, name, part, low, velocity):
-    """Running eighths up and down the chord."""
     r, third, fifth = chord(name, low)
     for i, key in enumerate([r, third, fifth, r + 12, fifth, third]):
         score.note(part, key, bar * STEPS + 2 * i, 2, velocity + (8 if i % 3 == 0 else 0), gate=0.7)

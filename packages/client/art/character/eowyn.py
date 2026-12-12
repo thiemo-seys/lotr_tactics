@@ -1,29 +1,16 @@
-"""Éowyn's idle and victory, "Shieldmaiden" (../README.md, Idle and victory).
-
-- idle: A duellist's guard behind the shield, rocking forward and back over her front foot, the
-  sword's point circling at the foe's face.
-- victory: The sword raised before her face in salute, swept round in a great circle at her side,
-  then a stamp forward and the sword thrust high, head thrown back.
-
-Chosen as option B of the roster study (../anim-study/roster/).
-"""
-
 import math
 
 from clips import Body, Keys, arc, fit, frames_for, wave
 from rig import Clip, V
+
 from character.common import axe_up, shield_at
 
 
 def fitted(**clips):
-    """The clips fitted as Éowyn's are, kept in their room between frames too."""
     return fit(clips, between=True)
 
 
 def duel_idle(rig, hand='r', seconds=2.4):
-    """A duellist's guard, the left foot forward under the shield: the weight rocking forward over it
-    and back twice a loop, the front foot sliding with it, the sword raised before her with its
-    point circling at the foe's face, the head steady on the foe and the body turned behind the shield."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -49,9 +36,6 @@ def duel_idle(rig, hand='r', seconds=2.4):
 
 
 def defiant_victory(rig, hand='r', seconds=2.4):
-    """The sword brought up before her face in a salute, her head bowed to it; swept down and round
-    in a great circle at her side; then a stamp forward on the left foot, the sword thrust up high and
-    the shield before her, her head thrown back, and held."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg

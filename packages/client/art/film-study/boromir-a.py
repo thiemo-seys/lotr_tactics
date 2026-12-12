@@ -1,20 +1,3 @@
-"""Film-look study, Boromir a: With the Fellowship (designs.json).
-
-A copy of Boromir's 1★ script (../units/boromir.py), changed to the Boromir of the films, so that he
-reads as a different man from Aragorn: shoulder-length light-brown hair, swept back, and a short
-auburn beard; a burgundy tunic to mid-thigh under a dark leather jerkin, belted, with burgundy sleeves
-and leather bracers; a cloak in the team colour with a heavy fur collar over his shoulders; the round
-shield, leather-faced with a metal rim and boss, slung on his back by a pale baldric across his
-breast; and the Horn of Gondor raised in his left hand, his sword ready in his right.
-
-The rig is Boromir's, unchanged: the same bones, joints and clips, so he is drawn in his rest pose
-like the others.
-
-    blender --background --factory-startup --python-exit-code 1 --python boromir-a.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -23,6 +6,7 @@ from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from clips import fit
 from kit import (
     BOOTS,
     CLOTH,
@@ -47,7 +31,6 @@ from kit import (
     tube,
     wind,
 )
-from clips import fit
 from rig import Rig, hold, joint
 
 SKIN = 0xD9A280
@@ -149,7 +132,6 @@ PELVIS, WAIST = V(0, 0.0, 0.64), V(0, -0.004, 0.73)
 
 
 def torso():
-    """Builds the body and returns its two pieces, to lay the baldric on."""
     rings = [ellipse(0, cy, z, rx, ry, 8, 22.5) for z, rx, ry, cy in TORSO]
     verts, faces, bands = loft(rings)
     face_mats = [TORSO_BANDS[b] for b in bands]
@@ -169,10 +151,6 @@ def torso():
 
 
 def strap(name, centres, half, mat, bodies, lift=0.008):
-    """A flat strap along the line through `centres`, laid on the surfaces of `bodies`: each point is
-    moved to `lift` off the nearest surface, with the strap's width square to the line and to the
-    surface there, and then each quad is pulled out wherever it would sink into a ridge between its
-    corners. Returns the strap's vertices, two to a point, the first of each on the same side."""
     points, polygons = [], []
     for body in bodies:
         base = len(points)
@@ -181,7 +159,6 @@ def strap(name, centres, half, mat, bodies, lift=0.008):
     tree = BVHTree.FromPolygons(points, polygons)
 
     def off(p):
-        """How far p is in front of the nearest surface, and that surface's normal."""
         near, normal, _, _ = tree.find_nearest(p)
         return (p - near).dot(normal), normal
 
@@ -423,7 +400,6 @@ UPPER_ARM, FOREARM = 0.21, 0.23
 
 
 def elbow(shoulder, fist, pole):
-    """Where the elbow goes for an arm from `shoulder` to `fist`, bent towards `pole`."""
     d = fist - shoulder
     reach = min(d.length, UPPER_ARM + FOREARM - 1e-3)
     along = (UPPER_ARM**2 - FOREARM**2 + reach**2) / (2 * reach)
@@ -434,7 +410,6 @@ def elbow(shoulder, fist, pole):
 
 
 def arm(side, shoulder, fist, pole, grip):
-    """A burgundy sleeve, a leather bracer and a fist closed round a grip running along `grip`."""
     s = side[0]
     bend = elbow(shoulder, fist, pole)
     wrist = fist + (bend - fist).normalized() * 0.045
@@ -467,7 +442,6 @@ def sword():
 
 
 def blade():
-    """Builds the sword and returns its point and the way one edge faces."""
     along = SWORD
     across = along.cross(V(0, 1, 0)).normalized()
     thick = across.cross(along)
@@ -503,7 +477,6 @@ L_POLE = V(1, 0.25, -0.6)
 
 
 def horn_at(t):
-    """The point of the horn's centre line at t, and the way it runs there."""
     a, b, c, d = HORN_CURVE
     p = (1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t * t * c + t**3 * d
     ahead = 3 * (1 - t) ** 2 * (b - a) + 6 * (1 - t) * t * (c - b) + 3 * t * t * (d - c)
@@ -545,9 +518,6 @@ CLIPS = fit({
 
 
 def build(helm=None):
-    """Makes him in a fresh scene, every part bound to its bone and his joints marked, and returns
-    the rig to finish() him with. His 2★ model (boromir-2.py) passes its helm as `helm`, a function
-    that makes it, which he wears over his hair, bound to his head."""
     reset()
     make_materials()
     legs()

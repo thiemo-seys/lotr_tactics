@@ -1,18 +1,3 @@
-"""Éowyn's options in the roster study (README.md here), and the helpers for a Rohirrim on foot with a
-round shield on the left arm that Háma's borrow (clips_hama.py).
-
-A is Gimli's Berserker (../study_clips.py) as it is, the sword in place of the axe: the low, wide
-crouch and the bounce, the sword cocked by her head and the shield up; the roar with the arms flung
-wide, then the sword beaten twice on the shield and raised.
-
-B is the shieldmaiden who stood before the Witch-king: a duellist's guard, the weight rocking forward
-and back over her front foot, the sword's point circling at the foe's face over the shield; winning,
-she brings the sword up before her face in a salute, sweeps it down and round at her side, then
-stamps forward and thrusts it high with the shield before her, head thrown back.
-
-Coordinates are the rig's: z up, the model faces -Y, its left is +X. The sword is in the right hand.
-"""
-
 import math
 
 from clips import Body, Keys, arc, fit, frames_for, wave
@@ -21,14 +6,10 @@ from study_clips import axe_up, berserker_idle, berserker_victory, shield_at
 
 
 def fitted(**clips):
-    """The clips fitted as Éowyn's are, kept in their room between frames too."""
     return fit(clips, between=True)
 
 
 def duel_idle(rig, hand='r', seconds=2.4):
-    """A duellist's guard, the left foot forward under the shield: the weight rocking forward over it
-    and back twice a loop, the front foot sliding with it, the sword raised before her with its
-    point circling at the foe's face, the head steady on the foe and the body turned behind the shield."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -54,9 +35,6 @@ def duel_idle(rig, hand='r', seconds=2.4):
 
 
 def defiant_victory(rig, hand='r', seconds=2.4):
-    """The sword brought up before her face in a salute, her head bowed to it; swept down and round
-    in a great circle at her side; then a stamp forward on the left foot, the sword thrust up high and
-    the shield before her, her head thrown back, and held."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg

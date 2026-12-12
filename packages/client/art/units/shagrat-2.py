@@ -1,23 +1,3 @@
-"""Shagrat, captain of the Tower of Cirith Ungol: his 2★ model, with his gear (docs/viewer-spec.md
-section 4, "Star levels").
-
-The 1★ Shagrat (shagrat.py), the hunched, long-armed Orc of the Tower with his shield of the Red Eye
-and his broad orc-blade, plus one piece of gear: a helm of the Tower in place of his crest of hair. It
-is a tall, peaked cap of black iron, down over his brow and the back of his skull, with a nose-guard
-before his nose, a short spike at its peak in `trim`, the captain's mark, and the Red Eye of Mordor
-on its brow, as on his shield, "the badge of the Eye" the Orcs of the Tower wore (The Two Towers, IV
-10). Its peak rises over his hunched shoulders, seen from in front, from behind and from above. His
-other fittings use `trim` as on the 1★ model.
-
-It is rigged as the 1★ is: this script imports shagrat.py, builds him with the helm on his head
-(shagrat.build()), bound to his head as the crest was, and finishes him with the 1★'s rig, so he has
-the same bones and clips and moves as he does at 1★ (../README.md, Gear models).
-
-    blender --background --factory-startup --python-exit-code 1 --python shagrat-2.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand, with the blade, is at -X.
-"""
-
 import importlib
 import os
 import sys
@@ -45,7 +25,6 @@ def ring(row, z, grow, ahead):
 
 
 def helm():
-    """The helm, made on his head (shagrat.head()), in place of his crest."""
     rings = [ring(*row) for row in HELM]
     verts, faces, _ = loft(rings)
     verts.append(h(*PEAK))

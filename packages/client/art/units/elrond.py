@@ -1,44 +1,3 @@
-"""Elrond Half-elven, master of Rivendell: an Elf Sorcerer, in the Faceted style (docs/viewer-spec.md
-section 4).
-
-From the books, not the films: ageless, "venerable as a king crowned with many winters, and yet hale
-as a tried warrior", his hair dark as the shadows of twilight under a circlet of silver. Legolas's
-people (legolas.py): tall and slim, 1.50 to the crown, a smooth beardless face and pointed ears; but
-robed to the ground like a lord, in plum-grey over a pale under-robe, with a silver girdle and wide
-sleeves.
-
-A Sorcerer by his staff: slender and straight, of pale wood, its head a bud of silver leaves round a
-pale light, held upright in his left hand. His right hand is raised and open, as he heals.
-
-The team colour is his long mantle: over his shoulders, open at the front and down to his knees,
-lowest at the back, so it shows from the front, from behind and from above. His long dark hair falls
-over it at the back, and the circlet, the staff, the raised hand, the wide sleeves and the plum robe
-below it keep him recognisable from behind.
-
-He is rigged as Legolas, the Elves' reference (legolas.py, ../rig.py), with the Elves' light run.
-His robe to the ground is in three pieces, as the Ringwraith's is (ringwraith.py): the chest on the
-spine, from a ring inside the girdle; the skirt on the hips, down to a ring inside the robe below
-the knees; and the robe below the knees on a bone of its own, `robe`, which hangs plumb under him,
-twists after his knees as he strides and rests on the ground as he sinks into it (../clips.py,
-robed()), so his run doesn't glide and his death goes down into his robes. His legs are hidden but
-for the toes of his shoes, which show under the hem as he strides. The staff stays planted as he
-fights, is carried as he runs and falls across his hex as he falls. He looses his bolts from his
-open hand, thrust out at the foe (bolt); his cast (Healer of Rivendell) heaves the staff up and
-strikes it down as his open hand goes up in blessing (plant). His idle and victory are his own
-(../character/elrond.py; ../README.md, Idle and victory).
-
-His fittings, the clasp of his mantle, the clasp of his girdle, a clasp binding his hair between his
-shoulders, and the band under the staff's head and the ferrule at its foot, use `trim`, which the
-client colours iron, silver or gold by star level (docs/viewer-spec.md section 4, "Star levels"). The
-silver circlet and the silver leaves of the staff stay silver. His 2★ model is elrond-2.py, which
-imports this script and builds him with a long sword at his hip (build()), and his 3★ model
-elrond-3.py.
-
-    blender --background --factory-startup --python-exit-code 1 --python elrond.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -47,6 +6,7 @@ from itertools import pairwise
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from clips import fit, robed
 from kit import (
     EYES,
     V,
@@ -66,7 +26,6 @@ from kit import (
     trim_material,
     tube,
 )
-from clips import fit, robed
 from rig import Rig, hold, joint
 
 ROBE = 0x5B4A5D
@@ -98,7 +57,6 @@ def make_materials():
 
 
 def interpolate(table, x):
-    """The value at x in a table of (x, value) pairs, straight between them."""
     for (x0, y0), (x1, y1) in pairwise(table):
         if x0 <= x <= x1:
             return y0 + (y1 - y0) * (x - x0) / (x1 - x0)
@@ -106,7 +64,6 @@ def interpolate(table, x):
 
 
 def bend(root, end, upper, lower, pole):
-    """The middle joint of a limb from root to end, its bones upper and lower long, bent towards pole."""
     root, end, pole = Vector(root), Vector(end), Vector(pole)
     axis = end - root
     reach = min(axis.length, upper + lower - 1e-3)
@@ -227,7 +184,6 @@ def mantle_ring(rx, ry, cy, gap, heights, fold):
 
 
 def mantle_back():
-    """The back of the mantle as triangles, for on_surface(): where his hair lies on it."""
     verts, faces, _ = loft([mantle_ring(*level) for level in MANTLE], closed=False)
     triangles = []
     for face in faces:
@@ -407,7 +363,6 @@ def right_arm():
 
 
 def open_hand(name, wrist, along, palm):
-    """An open hand from the wrist along `along`, its palm facing `palm`, the thumb spread."""
     palm = (palm - palm.dot(along) * along).normalized()
     across = along.cross(palm)
     stations = [(0.0, 0.032, 0.017), (0.08, 0.047, 0.016), (0.155, 0.037, 0.01)]
@@ -467,7 +422,6 @@ def staff():
 
 
 def staff_parts():
-    """Builds the staff, its head and its light, and returns the top of the light."""
     up = STAFF_UP
     foot = STAFF_GRIP - (STAFF_GRIP.z / up.z) * up
     top = STAFF_GRIP + SHAFT * up
@@ -520,9 +474,6 @@ CLIPS = robed(fit({
 
 
 def build(sword=None):
-    """Makes him in a fresh scene, every part bound to its bone and his joints marked, and returns
-    the rig to finish() him with. His 2★ model (elrond-2.py) passes its sword as `sword`, a function
-    that makes it, last, at his hip."""
     reset()
     make_materials()
     shoes()

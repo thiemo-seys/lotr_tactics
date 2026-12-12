@@ -1,41 +1,26 @@
-"""Uglúk's idle and victory, "Fighting Uruk-hai" (../README.md, Idle and victory).
-
-- idle: Standing tall at the draw, he stamps on the spot, left then right, the bow jolting up as each
-  foot lands, his head swinging to glare round him.
-- victory: Two stamps, the bow swung down at the fallen foe with each, then the string let down and
-  the bow thrust up high and pumped twice as he bellows, his fist up beside it, and held.
-
-His idle and victory as a Guardian, option B of the roster study (../anim-study/roster/), stamped with
-the shield and the cleaver; since he took up the bow, they stamp with the bow drawn instead.
-"""
-
 import math
 
 from clips import Body, Bow, Keys, fit, frames_for, wave
 from rig import Clip, V
+
 from character.common import feet
 
 BOW = 'l'
 
 
 def stamp_idle(rig, seconds=2.4):
-    """Standing tall at the draw, chest out, stamping on the spot, left then right, each foot lifted and
-    brought down hard, the body jarring and the drawn bow jolting up as it lands; the head swinging to
-    glare round him."""
     b = Body(rig, BOW)
     w = Bow(rig, BOW)
     n = frames_for(seconds)
     leg = b.leg
 
     def lift(f, start):
-        """A foot's lift for a stamp beginning at a share `start` of the loop: up quick, down hard."""
         u = (f / n - start) % 1.0
         if u > 0.22:
             return 0.0
         return math.sin(math.pi * (u / 0.22) ** 0.7)
 
     def landed(f, start):
-        """1 the moment the foot lands, dying away over the frames after."""
         u = (f / n - start - 0.22) % 1.0
         return math.exp(-u * 18.0) if u < 0.4 else 0.0
 
@@ -55,9 +40,6 @@ def stamp_idle(rig, seconds=2.4):
 
 
 def uruk_victory(rig, seconds=2.8):
-    """Two stamps, the drawn bow swung down at the fallen foe with each and the body jarring; then the
-    string let down (fit()) and the bow thrust up high and pumped twice as he bellows, head back, his
-    drawing fist thrust up beside it; held."""
     b = Body(rig, BOW)
     w = Bow(rig, BOW)
     n = frames_for(seconds)

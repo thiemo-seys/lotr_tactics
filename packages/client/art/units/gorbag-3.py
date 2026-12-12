@@ -1,34 +1,3 @@
-"""Gorbag, the Orc: an Archer of Minas Morgul, in the Faceted style (docs/viewer-spec.md section 4).
-
-Squat, broad and stooped, as the books have orcs, and pale and scarred, as the films have the orcs of
-Minas Morgul: about 1.2 to the top of his head as he stands and 1.35 upright, with long arms, bowed
-legs and his head thrust forward on a bull neck. A heavy, jutting jaw with tusks, a wide mouth, a
-flat nose, slanted eyes under a shelf of brow, and pointed ears, smaller than a goblin's and swept
-back, the left one torn short. His skin is a pale, dead grey, his bald skull misshapen and scarred,
-with a few patchy wisps of coarse black hair. He wears scrap armour, blackened and mismatched: plates
-lashed on his chest and belly, a crude pauldron of two lames over his bow shoulder, the upper one
-rusted, with two spikes, and a plate hanging from his belt over each thigh. He draws a short, sharply
-recurved bow of pale horn, a black-feathered arrow on the string, and a quiver of them rides his back.
-The team colour is his ragged cowl, which hangs in rags over his hump, long down his back and short in
-front over his plates, and his loincloth, whose front flap bears the sign of Minas Morgul: a pale moon
-with a death's face.
-
-His 3★ model, the book moment (docs/viewer-spec.md section 4, "Star levels"): Gorbag as captain of
-the company from Minas Morgul at the Tower of Cirith Ungol (The Two Towers, IV 10; The Return of the
-King, VI 1), the same orc as gorbag.py with the same bow drawn. He wears a captain's black mail over
-his chest and arms, under his scrap plates and pauldron, and the orc-helm of his 2★ model
-(gorbag-2.py) over his scarred crown, the scar through his right eye and the ends of his wisps
-showing below it. The war-standard of his company rides on a pole at his back: a black banner
-bearing the sign of Minas Morgul, the Moon disfigured with a ghastly face of death, on both faces.
-It flies out to his right from behind his shoulder, so it reads from the front and from behind
-without hiding his head or his bow. His bow is a great bow, longer in the limb. The team colour stays
-in his cowl and loincloth; fittings, the helm's band and the standard's spear-point use `trim`.
-
-    blender --background --factory-startup --python-exit-code 1 --python gorbag-3.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -111,7 +80,6 @@ TWIST_FROM, TWIST_SPAN = 0.5, 0.3
 
 
 def hunched(p):
-    """Where a point of the upright body is once he stoops and turns."""
     p = Vector(p)
     t = min(max((p.z - MID.z) / CURL_SPAN, 0.0), 1.0)
     twist = TWIST * min(max((p.z - TWIST_FROM) / TWIST_SPAN, 0.0), 1.0)
@@ -128,7 +96,6 @@ def hunch(objects):
 
 
 def bend(root, end, upper, lower, pole):
-    """The middle joint of a limb from root to end, its bones upper and lower long, bent towards pole."""
     root, end, pole = Vector(root), Vector(end), Vector(pole)
     axis = end - root
     reach = min(axis.length, upper + lower - 1e-3)
@@ -141,7 +108,6 @@ def bend(root, end, upper, lower, pole):
 
 
 def nearest_on_path(points):
-    """A function giving the point on the polyline through `points` nearest to a point."""
     points = [Vector(p) for p in points]
 
     def nearest(c):
@@ -230,8 +196,6 @@ def cowl():
 
 
 def torso_surface(x, z, side=-1):
-    """The point of the upright torso's front (side -1) or back (side 1) at x and height z, on its
-    octagons: flat across the middle face, sloping back round the faces beside it."""
     for (z0, rx0, ry0, cy0), (z1, rx1, ry1, cy1) in zip(TORSO, TORSO[1:]):
         if z0 <= z <= z1:
             break
@@ -250,8 +214,6 @@ PLATES = [
 
 
 def scrap():
-    """Scrap armour, as at 1★: mismatched plates of blackened iron on his chest and belly, and a crude
-    pauldron of two lames over his bow shoulder, on the cowl, with a spike."""
     for k, (corners, proud) in enumerate(PLATES):
         verts = [torso_surface(x, z) - V(0, proud, 0) for x, z in corners]
         part(f'plate-{k}', verts, [(0, 1, 2, 3)], M['iron'], outward=V(0, -1, 0))
@@ -275,7 +237,6 @@ def scrap():
 
 
 def tassets():
-    """A scrap plate hanging from the belt over the front of each thigh, as at 1★."""
     for s, hip, knee in ((1, L_HIP, L_KNEE), (-1, R_HIP, R_KNEE)):
         down = (knee - hip).normalized()
         top = [V(s * 0.085, hip.y - 0.17, 0.46), V(s * 0.2, hip.y - 0.1, 0.455)]
@@ -327,7 +288,6 @@ CROWN = (0.02, 0.05, 0.32)
 
 
 def h(x, y, z):
-    """A point of the head, from HEAD in the head's own (unscaled) measure."""
     return HEAD + HEAD_SCALE * V(x, y, z)
 
 
@@ -335,8 +295,6 @@ SKULL_CENTRE = (0, -0.01, 0.15)
 
 
 def on_skull(tris, direction, lift=0.0):
-    """The point of the skull seen from inside it along `direction` (in the head's own frame), and
-    the way out there, laid `lift` proud of it."""
     origin = h(*SKULL_CENTRE)
     d = V(*direction).normalized()
     best = None
@@ -421,7 +379,6 @@ def head():
     face, jaw = front(1), front(0)
 
     def on(tris, x, z, lift):
-        """A point of the head at (x, z) laid `lift` proud of the surface `tris`."""
         p = h(x, 0, z)
         return V(p.x, on_surface(tris, p.x, p.z) - lift, p.z)
 
@@ -530,7 +487,6 @@ EMBLEM_R = 0.095
 
 
 def flag_y(u):
-    """The banner's y at `u` out from the pole, along its ripples."""
     for (u0, y0, _), (u1, y1, _) in zip(FLAG, FLAG[1:]):
         if u <= u1:
             return POLE.y + y0 + (y1 - y0) * (u - u0) / (u1 - u0)
@@ -538,7 +494,6 @@ def flag_y(u):
 
 
 def device(name, points, faces, lift, normal, mat):
-    """A flat device on the banner: (u, z) points, laid on its ripples and lifted off its face."""
     verts = [V(POLE.x - u, flag_y(u) + lift, z) for u, z in points]
     part(name, verts, faces, mat, outward=normal)
 
@@ -642,7 +597,6 @@ FERRULE = (0.05, 0.085)
 
 
 def bow_axes():
-    """The arrow's direction, the way up the bow and the direction across the bow's plane."""
     y, e, c = (math.radians(a) for a in (AIM_YAW, ELEVATION, CANT))
     aim = V(math.sin(y) * math.cos(e), -math.cos(y) * math.cos(e), math.sin(e))
     right = aim.cross(V(0, 0, 1)).normalized()
@@ -716,7 +670,6 @@ UPPER_ARM, FOREARM = 0.27, 0.28
 
 
 def arm(side, shoulder, fist, pole, fist_up):
-    """An arm from the shoulder to a fist at `fist`, its elbow bent towards `pole`."""
     reach = (fist - shoulder).normalized()
     wrist_at = fist - 0.05 * reach
     elbow = bend(shoulder, wrist_at, UPPER_ARM, FOREARM, pole)

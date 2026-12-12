@@ -1,25 +1,3 @@
-"""A goblin archer of Moria: a PvE monster (packages/sim/src/data/monsters.ts), in the Faceted style
-(docs/viewer-spec.md section 4).
-
-The Moria goblin (goblin.py) with a bow: the same scrawny, stooped body, big head, bat ears and big pale
-eyes, built by the goblin's build() with this script's bow in place of its blade, its shield and the arms
-that hold them. It draws a short, crude bow of dark wood, bound with cord at the grip, to under its jutting
-chin, as Gorbag does (gorbag.py), a black-feathered arrow on the string, and a quiver of them rides its
-hump. Its livery, Moria rust, is the goblin's: the cowl and the loincloth's flaps.
-
-It is an archer at the draw (../README.md, An archer at the draw), as Gorbag is: the middle of the string
-and the nocked arrow follow bones of their own, so the string stays in its fingers as it stands and runs,
-and its shot flies its hand out past its shoulder and fetches the next arrow from the quiver on its back
-(anchor 'chin'). Its shot leaves from the arrow's rest on the bow, which the export writes as its
-`muzzle`. It has no ability, so it never casts and has six clips, without `cast`. Its fittings, the
-quiver's bands and the bow's ferrules, and the goblin's buckle, use `trim`.
-
-    blender --background --factory-startup --python-exit-code 1 --python goblin-archer.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so its right hand is at -X. Like the goblin, it is
-built in the measure of Gorbag's and shrunk at the end (goblin.SCALE).
-"""
-
 import importlib
 import math
 import os
@@ -29,8 +7,8 @@ import bpy
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import V, bone, finish, loft, material, nearest_on_polyline, part, segment, tube
 from clips import fit
+from kit import V, bone, finish, loft, material, nearest_on_polyline, part, segment, tube
 from rig import Rig, hold, joint
 
 goblin = importlib.import_module('goblin')
@@ -89,7 +67,6 @@ STRING_END = STAVE[3][1] - STAVE[3][2]
 
 
 def bow_axes():
-    """The arrow's direction, the way up the bow and the direction across the bow's plane."""
     y, e, c = (math.radians(a) for a in (AIM_YAW, ELEVATION, CANT))
     aim = V(math.sin(y) * math.cos(e), -math.cos(y) * math.cos(e), math.sin(e))
     right = aim.cross(V(0, 0, 1)).normalized()
@@ -104,7 +81,6 @@ def grip():
 
 
 def stave():
-    """Builds the bow and its string."""
     aim, up, side = bow_axes()
     middle = grip()
 
@@ -149,7 +125,6 @@ def stave():
 
 
 def nocked():
-    """The arrow: a shaft, a black-feathered end and a crude iron head. Returns its point."""
     aim, up, side = bow_axes()
     head = NOCK + (DRAW + 0.1) * aim
     tube('arrow', NOCK - 0.01 * aim, head, [(0, 0.009), (1, 0.009)], M['wood'], n=3)
@@ -178,8 +153,6 @@ BONES = {'string': ('hand_l', 'nock', 'loose'), 'arrow': ('hand_l', 'nock', 'arr
 
 
 def bow():
-    """The archer's part of the build, on the goblin's hunched body: the quiver on its hump, the bow at
-    the draw with its string and arrow, and the arms that hold them. Returns the archer's rig."""
     M.update(
         bow=material('bow', WOOD, roughness=0.85),
         string=material('string', STRING, roughness=0.8),

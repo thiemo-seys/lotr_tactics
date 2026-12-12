@@ -1,50 +1,3 @@
-"""Balin son of Fundin, Dwarf, Captain: Lord of Moria, in the Faceted style of Gimli, the reference
-model (gimli.py, docs/viewer-spec.md section 4).
-
-After the films' costume, as he sets out with Thorin's company: an old Dwarf, the eldest of the
-company, kindly and wise, with a long white beard. Built like Gimli, every form a low-segment shape or
-a hand-placed set of vertices, shaded flat, and of his build: about 1.12 to the crown of his head, the
-head a third of that, shoulders about half his height wide. His head is bald on top, a dome of skin,
-with a fringe of white hair round the back and big white tufts standing out over his ears; his bushy
-white brows droop with age, kinder than Gimli's frown, and his beard falls in two forks past his belt.
-He wears a padded coat of burgundy to his knees, quilted in a roll round his barrel chest, its sleeves
-burgundy too, with a thick roll of grey wool round his neck, grey cuffs and a broad brown belt.
-
-He is a Captain: in his left hand he holds the banner of Durin's folk on a pole planted beside him, a
-pale anvil under a crown on the team colour, flying out to his left above his head, so it reads from
-in front and from behind without the pole crossing it; in his right, a walking axe, a long haft
-planted by his right foot with a small bearded head at its top. The banner is all of his team colour:
-his coat is his own burgundy, the same on both sides.
-
-He is rigged as Gimli is (gimli.py, the Dwarves' reference rig): every part bound to the bone it
-moves with, his joints marked as the parts round them are built. To bend, his legs are a thigh and a
-shin, as Gimli's, which costs 24 triangles, and his coat is a skirt on his hips and a chest on his
-spine that starts deep inside the belt, so it stays in it as he bends, which costs none; the chest
-runs up over his shoulders to his neck under the collar, which rides his spine, and his skull and
-its tufts ride his head. His long beard is in two: the top on his head, and the rest on a bone of
-its own that hangs from his chin, overlapping it by a band (12 triangles), so it follows his head
-where it joins his face but keeps hanging down his chest as he nods and looks about
-(clips.hanging()). His clips (../clips.py) are Gimli's, fitted by fit() to the standard: a Dwarf's
-heavy run, a chop of the axe, brought down across his front so the long haft's foot passes beside
-him rather than through him, and a fall to his knees; the standard stays planted as he fights and is
-stunned, is carried clear of the ground as he runs and tips over across his hex as he falls. His
-cast, Lord of Moria, is a Captain's rally to the standard (plant): heaved up and planted again with
-a stamp, the axe thrust high. His idle and victory are his own (../character/balin.py; ../README.md,
-Idle and victory).
-
-His fittings, the point on the banner pole, the axe's iron shoe, the point on its top and the collar
-under its head, and the studs on his belt, use `trim`, which the client colours iron, silver or gold
-by star level (docs/viewer-spec.md section 4, "Star levels"); from behind the pole's point, the axe's
-point and collar and the studs on the back of the belt show it, and from in front the points, the
-axe's fittings and the studs either side of his beard. His brows are open at the back, where they lie
-on his brow, since nobody sees there. His 2★ model is balin-2.py, which imports this script and
-builds him with its jewelled belt in place of the plain one (build()), and his 3★ model balin-3.py.
-
-    blender --background --factory-startup --python-exit-code 1 --python balin.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -115,7 +68,6 @@ PIVOT = V(0, 0, 0.33)
 
 
 def leaned(p):
-    """Where the lean carries a point of the upper body built upright."""
     tip = Matrix.Rotation(math.radians(LEAN), 3, 'X')
     return PIVOT + tip @ (Vector(p) - PIVOT)
 
@@ -341,9 +293,6 @@ def beard():
 
 
 def arm(side, shoulder, elbow, wrist, fist, fist_up, thumb=False):
-    """A padded sleeve, the coat's forearm from the elbow with a grey cuff, and a big fist closed round
-    a grip running along `fist_up`; the sleeve overlaps the forearm, so it bends at the elbow, as
-    Gimli's."""
     s = side[0]
     with bone(f'upper_arm_{s}'):
         tube(f'sleeve-{side}', shoulder, elbow, [(0, 0.108), (1.12, 0.088)], M['coat'])
@@ -501,10 +450,6 @@ CLIPS = hanging(fit({
 
 
 def build(girdle=None):
-    """Makes him in a fresh scene, every part bound to its bone and his joints marked, and returns
-    the rig to finish() him with. His 2★ model (balin-2.py) passes its jewelled belt as `girdle`, a
-    function that makes it on his hips before he leans, which takes the place of the plain belt and
-    its studs."""
     reset()
     make_materials()
     legs()

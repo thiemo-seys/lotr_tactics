@@ -1,31 +1,3 @@
-"""Samwise Gamgee: Hobbit, Guardian, a 1-cost unit (docs/design.md section 5), in the Faceted style
-of Gimli, the reference model (gimli.py, docs/viewer-spec.md section 4), and of Frodo's family
-(frodo.py): the same build, round face, curls and big bare feet.
-
-His 3★ model, the book moment (docs/viewer-spec.md section 4, "Star levels"): Sam against Shelob,
-the same hobbit as sam.py, after the films' costume design, with his pack, its rope and the elven
-cloak of Lórien. From The Two Towers, IV 10, "The Choices of Master Samwise": Frodo lies stung, Sam
-stands over him with Sting, and as he cries to Elbereth in a tongue he does not know, the Phial of
-Galadriel "blazed suddenly like a white torch in his hand. It flamed like a star that leaping from
-the firmament sears the dark air with intolerable light." He holds the star-glass up high in his left
-hand, its light a star of white rays, and Sting ready in his right; the pan is gone from his hand,
-and his mouth is open in the cry. The light is an off-white that glows, as Aragorn's gems do, never
-blue.
-
-As at 1★, he has sandy curls, a sun-browned face and a cream shirt with its sleeves rolled to the
-elbows, and the team colour is his waistcoat, seen from the front between the cowl and the belt and
-the pack's straps over it. The cloak is grey-green, as at 2★ (sam-2.py) and in the films: its cowl
-round his shoulders under the straps, pinned at his throat with a long bright-green leaf, the hood
-thrown back and bunched at his nape over the pack, and the cloak under the pack to above his knees.
-From behind, as the near side is seen, his sandy curls show above the hood, the pack and its rope in
-the middle of the cloak, and the Phial and Sting either side. Fittings (Sting's guard and pommel, the
-brooch's stem and the buckles) use `trim`.
-
-    blender --background --factory-startup --python-exit-code 1 --python sam-3.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -127,7 +99,6 @@ THATCH_MIDDLE = (5.5, 0.62)
 
 
 def foot(name, ankle, yaw, inner):
-    """A big bare foot, its big toe towards `inner` (+1 for the right foot, -1 for the left)."""
     turn = Matrix.Rotation(math.radians(yaw), 3, 'Z')
     at = V(ankle.x, ankle.y, 0)
 
@@ -246,7 +217,6 @@ def head():
 
 
 def head_ring(z):
-    """The head's half-width, half-depth and centre y at height z."""
     for (z0, *low), (z1, *high) in pairwise(HEAD):
         if z0 <= z <= z1:
             t = (z - z0) / (z1 - z0)
@@ -310,8 +280,6 @@ L_SHOULDER, L_ELBOW, L_WRIST = V(0.156, 0.0, 0.5), V(0.245, -0.04, 0.635), V(0.2
 
 
 def arm(side, shoulder, elbow, wrist, up):
-    """A linen sleeve rolled to the elbow, the bare forearm and a big fist; `up` is where its thumb
-    points. Returns the middle of the fist."""
     tube(f'sleeve-{side}', shoulder, elbow, [(0, 0.056), (1.1, 0.064)], M['shirt'])
     tube(f'forearm-{side}', elbow, wrist, [(-0.1, 0.044), (1, 0.036)], M['skin'])
     ahead = (wrist - elbow).normalized()
@@ -430,8 +398,6 @@ COIL = V(0, 0.282, 0.611), (0.092, 0.06), 0.024
 
 
 def pack_ring(z, w, front, back, wrap):
-    """Seven points round the bag counter-clockwise from above, from its left side round the flat
-    back to the front, whose corners wrap forward."""
     middle = (front + back) / 2
     return [V(w, middle, z), V(0.85 * w, back, z), V(-0.85 * w, back, z), V(-w, middle, z),
             V(-0.72 * w, front - wrap, z), V(0, front, z), V(0.72 * w, front - wrap, z)]
@@ -488,7 +454,6 @@ BUCKLE = 0.026, 0.022
 
 
 def buckle(name, centre, along, out):
-    """A square buckle lying on a strap: `along` runs down the strap and `out` away from it."""
     out = out.normalized()
     along = (along - along.dot(out) * out).normalized()
     across = along.cross(out)

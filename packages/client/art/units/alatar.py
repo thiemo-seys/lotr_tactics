@@ -1,56 +1,11 @@
-"""Alatar the Blue, of the Istari: a Sorcerer, in the Faceted style (docs/viewer-spec.md section 4).
-
-Drawn from the books: one of the two Blue Wizards, the Ithryn Luin, who came over the Sea with
-Saruman, clad in sea-blue, and went into the East and did not come back (Unfinished Tales, IV 2,
-"The Istari"). Neither book nor film gives his look beyond the blue, so the rest is this model's own:
-Gandalf's people (gandalf.py), a Man's proportions in a robe to the ground, but younger and upright,
-as Saruman stands (saruman.py), not bent as Gandalf is; a dark beard streaked with grey, forked at its
-end; weathered skin, from the roads of the East; and in place of a hat a tall soft cap whose point
-falls forward, as the eastern magi's do, so his outline is none of the other three wizards'.
-
-A Sorcerer by his staff, held in his right hand and planted beside him: straight pale driftwood, from
-the shores he came by, cleft at its head into two horns that hold a pale crystal of sea-light, the
-blue fire he casts. His left hand is held open before him, palm up, at his hip: empty, ready for
-the fire.
-
-About 1.48 to the top of his head; the cap goes to 1.73 and the staff higher. The team colour is his
-robe, from the neck to the ground, and its sleeves, and his cap: the sea-blue of the Blue Wizards
-from every side and from above. A sash of pale sand round his middle, knotted at his left hip with
-its ends hanging, and the band of his cap in the same pale sand keep it from reading as one blue
-column, and his dark beard runs down the front of it. Everything else is sand, driftwood, earth and
-skin.
-
-He is rigged as Gandalf, the Istari's reference (gandalf.py, ../rig.py), with the Istari's run, his
-staff planted beside him (fit(pole='r')). His robe to the ground is in three pieces, as Saruman's is:
-the chest on the spine, from a ring inside the sash; the skirt and the sash on the hips, down inside
-the robe below the knees; and the robe below the knees on a bone of its own, `robe`, which hangs plumb
-under him (robed()). His legs are hidden but for the toes of his boots. His beard hangs from his chin
-on a bone of its own, `beard` (hanging()), so he has the Istari's 18 bones.
-
-He points his staff at the foe to shoot (point), as the others do. For his cast (Blue fire, a bolt
-that bounces from foe to foe) he raises the staff high as he gazes into his open hand held up
-before his face, kindling the fire, then sweeps the staff over and down at the foe, hurling it
-(hurl). His idle and victory are his own (../character/alatar.py; ../README.md, Idle and victory).
-
-His fittings, the ring his sash is drawn through at the knot, the clasp on his cap's band, and the
-staff's ferrule and the band binding its cleft head, use `trim`, which the client colours iron,
-silver or gold by star level (docs/viewer-spec.md section 4, "Star levels"). His 2★ model is
-alatar-2.py, which imports this script and builds him with a case of eastern scrolls slung across
-his back (build()), and his 3★ model alatar-3.py.
-
-    blender --background --factory-startup --python-exit-code 1 --python alatar.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand, on the staff, is at -X.
-"""
-
 import math
 import os
 import sys
 
-import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from clips import fit, hanging, robed
 from kit import (
     BOOTS,
     EYES,
@@ -73,7 +28,6 @@ from kit import (
     trim_material,
     tube,
 )
-from clips import fit, hanging, robed
 from rig import Rig, hold, joint
 
 SASH = 0xCDBE9A
@@ -137,8 +91,6 @@ def torso_rings():
 
 
 def front_triangles(rings, closed=True):
-    """The forward-facing triangles of a lofted surface, to place things on its front with
-    on_surface()."""
     verts, faces, _ = loft(rings, closed)
     triangles = []
     for a, b, c, d in faces:
@@ -371,8 +323,6 @@ SLEEVE_DROOP = 0.07
 
 
 def sleeve(side, shoulder, elbow, wrist, hand):
-    """The sleeve to the elbow, and the bell sleeve and the bare wrist on the forearm, each on its bone,
-    with the joints of the arm; `hand` is the middle of the hand, where the wrist runs to."""
     s = side[0]
     with bone(f'upper_arm_{s}'):
         tube(f'sleeve-{side}', shoulder, elbow, [(0, 0.078), (1.1, 0.07)], M['team'])
@@ -394,8 +344,6 @@ def sleeve(side, shoulder, elbow, wrist, hand):
 
 
 def open_hand():
-    """His left hand held out open before his hip, palm up: a palm, the fingers flat ahead of it and
-    a little spread, and the thumb out to the side."""
     ahead = L_WRIST - L_ELBOW
     ahead = V(ahead.x, ahead.y, 0).normalized()
     up = V(0, 0, 1)
@@ -491,9 +439,6 @@ RIG = Rig(bones={'robe': ('root', 'robe_top', 'robe_foot'), 'beard': ('head', 'b
 
 
 def build(gear=None):
-    """Makes him in a fresh scene, every part bound to its bone and his joints marked, and returns
-    the rig to finish() him with. His 2★ model (alatar-2.py) passes its scroll case as `gear`, a
-    function that makes it on his back."""
     reset()
     make_materials()
     boots()

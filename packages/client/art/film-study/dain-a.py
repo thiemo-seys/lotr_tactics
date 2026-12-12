@@ -1,26 +1,3 @@
-"""Dáin, film-look study, design a: Lord of the Iron Hills (designs.json).
-
-A copy of ../units/dain.py, changed: the Dáin of the Hobbit films rather than the books' iron-grey
-lord. His coif and crowned helm are gone: his head is shaved at the sides, with a crest of red hair
-standing up from his brow and swept back over his crown to his nape, like a mohawk. His beard is red,
-broad at the cheeks and forked into two clasped locks as before, and his moustache is braided into
-two thick braids that sweep out and curl up past his cheeks like a boar's tusks, clasped near their
-tips. He is in heavy plate: a breastplate, a broad pauldron over each shoulder with a gold rim,
-plate on his forearms and shins, his iron-shod boots, and a skirt of dark mail under it. He fights
-with a war hammer in place of the mattock, held the same way across his body in both hands: a big
-square head, its socket bound in gold. His round shield is still slung on his back.
-
-The team colour is, as at 1★, his shield's face, seen from behind, and the tabard that hangs from
-his belt over the front of his mail, seen from the front (no longer on his chest, which is plate).
-
-The rig is the 1★'s, with the same bones and clips; the pauldrons ride his upper arms, the crest and
-the braided tusks his head.
-
-    blender --background --factory-startup --python-exit-code 1 --python dain-a.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -84,8 +61,6 @@ def make_materials():
 
 
 def block(name, a, b, u, v, half_a, half_b, mat):
-    """A block from the rectangle round `a` to the one round `b`, each with half-sizes along the unit
-    vectors u and v: a tapered bar, a blade or a hammer's poll."""
     verts = []
     for c, (hu, hv) in ((a, half_a), (b, half_b)):
         verts += [c + su * hu * u + sv * hv * v for su, sv in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
@@ -460,9 +435,6 @@ CLIPS = hanging(both_hands(fit({
 
 
 def build(sword=None):
-    """Makes him in a fresh scene, every part bound to its bone and his joints marked, and returns
-    the rig to finish() him with. His 2★ model (dain-2.py) passes its sword as `sword`, a function
-    that makes it behind his left hip, on his belt, before he leans."""
     reset()
     make_materials()
     legs()

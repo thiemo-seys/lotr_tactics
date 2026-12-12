@@ -1,32 +1,3 @@
-"""Théoden in the long cloak of a king: his 2★ model, with his gear (docs/viewer-spec.md section 4,
-"Star levels").
-
-Built on theoden.py, the same old king on the same grey Snowmane, Herugrim held high to rally the
-Riders and the golden shield on his left arm, with one piece added: a king's long cloak in place of
-the 1★ cape. It hangs from under his mantle down his back, over the cantle and the whole of
-Snowmane's croup, and falls over the quarters on both sides, the tail coming out from under it; on
-his right it sweeps out from the flank under his raised sword arm. Where the 1★ cape is narrow, so
-the grey quarters show round it from behind, this covers them, and from in front its sweep shows
-past him on the side his shield doesn't hide. It is in the team colour, as the cape was, with the
-mantle and the horse's saddle-cloth and breast strap.
-
-His fittings, Herugrim's guard and pommel, the clasps of his cloak, the belt buckle, the shield's
-rim, the stirrups and the horse's browband, use `trim`, which the client colours silver at 2★; the
-crown and the golden shield's face stay `gold`. His 3★ model is theoden-3.py.
-
-It is rigged as the 1★ is: this script imports theoden.py and builds him and his horse with the
-cloak in place of the cape's folds (theoden.build()), then finishes them with the 1★'s rig, so they
-have the same bones and clips and move as they do at 1★ (../README.md, Gear models). The cloak is
-one sheet over three bones, each row of it on the bone of what it lies on, and it stretches between
-them as they move: its top two rows, on his back, on the cape's bone, so it streams behind him from
-his shoulders as the cape does; the row at the saddle on his hips, which turn with the saddle; and
-the rows over the croup, with the dags, on the horse's body.
-
-    blender --background --factory-startup --python-exit-code 1 --python theoden-2.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import importlib
 import math
 import os
@@ -59,8 +30,6 @@ CLOAK_BONES = ['cape', 'cape', 'hips', 'mount_body', 'mount_body']
 
 
 def cloak():
-    """Made once he leans (theoden.build()), as main made it, since it lies over the horse as well as
-    down his back: the rows on his back are leaned as he is, and those over the croup are not."""
     rows = []
     for middle, edge, rx, ry, cy, spread, fold in CLOAK_BACK:
         ring = []

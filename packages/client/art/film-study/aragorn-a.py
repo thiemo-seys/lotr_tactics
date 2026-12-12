@@ -1,19 +1,3 @@
-"""Film-look study, Aragorn a: Strider at Bree (designs.json).
-
-A copy of Aragorn's 1★ script (../units/aragorn.py), changed to the Ranger of the films: shaggy
-shoulder-length dark hair parted in the middle and a short beard; a long dark leather coat, open at
-the front over a jerkin and belted; high boots with turned-down cuffs; and a hooded ranger's cloak in
-the team colour, its hood down on his back. He keeps the White Tree standard for his Captain role,
-and a plain sword raised. No fillet, no star, no Tree on his breast: he is not yet a king.
-
-The rig is Aragorn's, unchanged: the same bones, joints and clips, so he is drawn in his rest pose
-like the others.
-
-    blender --background --factory-startup --python-exit-code 1 --python aragorn-a.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -21,13 +5,14 @@ import sys
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from clips import fit
 from kit import (
     BOOTS,
     CLOTH,
     EYES,
     STEEL,
-    V,
     WOOD,
+    V,
     bone,
     box,
     ellipse,
@@ -42,7 +27,6 @@ from kit import (
     trim_material,
     tube,
 )
-from clips import fit
 from rig import Rig, hold, joint
 
 SKIN = 0xC48C6C
@@ -76,7 +60,6 @@ def make_materials():
 
 
 def flat(name, points, faces, mat, normal, lift=0.0):
-    """A flat detail laid on a surface, lifted off it by `lift` along `normal` and wound to face it."""
     normal = Vector(normal).normalized()
     verts = [Vector(p) + lift * normal for p in points]
     return part(name, verts, faces, mat, outward=normal)
@@ -102,7 +85,6 @@ TREE_FACES = [(0, 1, 2, 5), (5, 2, 3, 4)] + [(6, a, b) for a, b in zip(_OUTLINE,
 
 
 def tree_points(place):
-    """The tree's points, each (u, v) placed in the model by `place`."""
     return [place(u, v) for u, v in TREE_POINTS]
 
 
@@ -349,7 +331,6 @@ L_WRIST = L_FIST + (L_ELBOW - L_FIST).normalized() * 0.045
 
 
 def arm(side, shoulder, elbow, wrist, fist, grip):
-    """The coat's sleeve, to the wrist, and a fist closed round a grip running along `grip`."""
     s = side[0]
     with bone(f'upper_arm_{s}'):
         tube(f'sleeve-{side}', shoulder, elbow, [(0, 0.078), (1.1, 0.065)], M['coat'])
@@ -378,7 +359,6 @@ def anduril():
 
 
 def blade():
-    """Builds the sword and returns its point and the way one edge faces."""
     along = SWORD
     across = along.cross(V(0, 1, 0)).normalized()
     thick = across.cross(along)
@@ -446,8 +426,6 @@ CLIPS = fit({
 
 
 def build():
-    """Makes him in a fresh scene, every part bound to its bone and his joints marked, and returns
-    the rig to finish() him with."""
     reset()
     make_materials()
     legs()

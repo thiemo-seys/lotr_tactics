@@ -1,8 +1,3 @@
-"""The Dwarrowdelf: the board on a platform of dark polished stone in the great halls of
-Moria, its edges dropping sheer into darkness, narrow bridges running out to vast square pillars
-that rise out of the deep and up past the light, fire in braziers round the platform, and lines of
-inlaid silver in the floor. Dark and cool, with the warm firelight on the units."""
-
 import os
 import random
 import sys
@@ -51,8 +46,6 @@ def build():
 
 
 def floor(M):
-    """Big square flags laid in a grid, set level, the platform's edge a kerb of long blocks over a
-    sheer drop, its sides stepped in as they go down."""
     jitter = random.Random(1)
     hx, hy = PLATFORM
     slab = 2.4
@@ -71,8 +64,6 @@ def floor(M):
 
 
 def inlay(M):
-    """Lines of inlaid silver in the floor round the court, glowing faintly, with a rune at each
-    corner."""
     z = FLOOR_TOP + 0.003
     for half, width in (((9.9, 10.8), 0.09), ((11.3, 12.2), 0.05)):
         hx, hy = half
@@ -90,8 +81,6 @@ def inlay(M):
 
 
 def pillar(M, name, x, y, width=3.4, top=34.0, seed=0):
-    """A vast square pillar rising from the deep past the light, with carved bands every few
-    courses and a wider footing where a bridge meets it."""
     jitter = random.Random(seed)
     block(f'{name}.shaft', (x, y, (DEEP + top) / 2), (width, width, top - DEEP), M['pillar'], yaw=0, chamfer=0.15)
     z = DEEP + 6
@@ -103,7 +92,6 @@ def pillar(M, name, x, y, width=3.4, top=34.0, seed=0):
 
 
 def bridge(M, name, start, end, width=2.2):
-    """A narrow bridge of long stones without a rail, under it a thin arch going down into the dark."""
     sx, sy = start
     ex, ey = end
     along_x = abs(ex - sx) > abs(ey - sy)
@@ -131,7 +119,6 @@ def bridges_and_pillars(M):
 
 
 def brazier(M, name, x, y, size=1.0):
-    """A dwarven brazier: a squared stone foot, an iron bowl, embers and a fire."""
     block(f'{name}.foot', (x, y, FLOOR_TOP + 0.25 * size), (0.9 * size, 0.9 * size, 0.5 * size), M['band'], chamfer=0.06)
     block(f'{name}.stem', (x, y, FLOOR_TOP + 0.5 * size + 0.35 * size), (0.45 * size, 0.45 * size, 0.7 * size), M['iron'], chamfer=0.04)
     top = FLOOR_TOP + 1.2 * size
@@ -152,7 +139,6 @@ def braziers(M):
 
 
 def scatter(M):
-    """A few broken stones and a fallen axe-head's worth of rubble along the edges; the court bare."""
     jitter = random.Random(51)
     placed = tries = 0
     while placed < 50 and tries < 3000:

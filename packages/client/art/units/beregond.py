@@ -1,36 +1,3 @@
-"""Beregond son of Baranor, Gondor, Guardian: a Guard of the Citadel of Minas Tirith.
-
-Built in the Faceted style of the reference, Gimli (gimli.py, docs/viewer-spec.md section 4), and in
-the family of Aragorn (aragorn.py): every form is a low-segment shape or a hand-placed set of
-vertices, shaded flat. A Man of heroic proportions, his head where Aragorn's is, in the livery the
-books give the Guards of the Citadel: a black surcoat over mail with a white tree blossoming beneath
-a silver crown on the breast, and a tall helm with long cheek-guards, set above them with the white
-wings of sea-birds. The wings are his read on the board: they spread up and out from his temples,
-their faces to the front and back, so they show from either side of it.
-
-He is a Guardian: a tall shield held forward on his left arm, its face the team colour with the White
-Tree on it, and an arming sword ready in his right hand, held low with its point up and out. The team
-colour is also on his short cloak, a mantle over the shoulders and a cape down his back to the hips;
-from behind, his helm and wings, the sword and the shield's rim show round and above it.
-
-He is rigged as Aragorn, Gondor's reference (aragorn.py, ../rig.py): Gondor's run, the shield held
-up as he runs, a thrust past the shield, which stays before him, and for his cast (Shield bash) the
-shield drawn in and driven forward with his whole weight behind it. His idle and victory are his own
-(../character/beregond.py; ../README.md, Idle and victory). His legs, one loft from the sole to the
-hose, bend at the ankle ring and at the top of the greave, and his surcoat at the belt, split at
-rings they already had, so the rig costs no triangles: he has only seven to spare.
-
-His fittings, the belt buckle, the sword's guard and pommel and the binding round the shield's rim,
-use `trim`, which the client colours iron, silver or gold by star level (docs/viewer-spec.md section
-4, "Star levels"); from behind, the guard, the pommel and the rim's edge show it. His 2★ model is
-beregond-2.py, which imports this script and builds him with its spear in his shield hand (build()),
-and his 3★ model beregond-3.py.
-
-    blender --background --factory-startup --python-exit-code 1 --python beregond.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand, on the sword, is at -X.
-"""
-
 import math
 import os
 import sys
@@ -39,6 +6,7 @@ import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from clips import fit
 from kit import (
     BOOTS,
     CLOTH,
@@ -65,7 +33,6 @@ from kit import (
     tube,
     wind,
 )
-from clips import fit
 from rig import Rig, hold, joint
 
 SKIN = 0xC79272
@@ -97,20 +64,16 @@ def make_materials():
 
 
 def new_objects(before):
-    """The objects added to the scene since `before`, a set of the objects then."""
     return [o for o in bpy.context.scene.objects if o not in before]
 
 
 def flat(name, points, faces, mat, normal, lift=0.0):
-    """A flat detail laid on a surface, lifted off it by `lift` along `normal` and wound to face it."""
     normal = Vector(normal).normalized()
     verts = [Vector(p) + lift * normal for p in points]
     return part(name, verts, faces, mat, outward=normal)
 
 
 def bend(root, end, upper, lower, pole):
-    """Where the elbow goes on a limb from `root` to `end` with bones `upper` and `lower` long, bent
-    towards the point `pole`."""
     axis = end - root
     reach = min(max(axis.length, abs(upper - lower) + 1e-4), upper + lower - 1e-4)
     axis.normalize()
@@ -425,8 +388,6 @@ UPPER_ARM, FOREARM = 0.23, 0.235
 
 
 def arm(side, shoulder, fist, pole, grip, ahead=None):
-    """A mail sleeve, a leather bracer and a fist closed round a grip running along `grip`, the elbow
-    bent towards `pole`. The knuckles point along the forearm, or along `ahead`."""
     s = side[0]
     reach = (fist - shoulder).normalized()
     elbow = bend(shoulder, fist - 0.05 * reach, UPPER_ARM, FOREARM, pole)
@@ -460,13 +421,11 @@ RIM = 0.024
 
 
 def on_shield(u, v, w=0.0):
-    """A point of the shield: u across, v up, and w forward of the plane of its edge, on its curve."""
     bulge = BULGE * (1 - min((u / SHIELD_W) ** 2, 1.0))
     return SHIELD_CENTRE + SHIELD_TURN @ V(u, -(bulge + w), v)
 
 
 def inset(outline, width):
-    """The outline moved in by `width`, each point along the bisector of its corner."""
     points = [Vector((u, v)) for u, v in outline]
     n = len(points)
     moved = []
@@ -517,7 +476,6 @@ def sword():
 
 
 def blade():
-    """Builds the sword and returns its point and the way one edge faces."""
     d = BLADE
     across = d.cross(V(0, 1, 0)).normalized()
     thick = across.cross(d).normalized()
@@ -552,9 +510,6 @@ CLIPS = fit({
 
 
 def build(spear=None):
-    """Makes him in a fresh scene, every part bound to its bone and his joints marked, and returns
-    the rig to finish() him with. His 2★ model (beregond-2.py) passes its spear as `spear`, a function
-    that makes it in his shield hand, once his arms are made and before he leans."""
     reset()
     make_materials()
     legs()

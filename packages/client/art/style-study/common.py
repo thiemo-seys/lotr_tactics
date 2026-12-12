@@ -1,15 +1,3 @@
-"""Shared helpers for the art style study: one unit built in five styles (README.md).
-
-A style script calls `reset()`, builds the model from meshes with materials from `material()`, and
-ends with `finish()`, which joins, checks and exports it. Run it headless:
-
-    blender --background --factory-startup --python-exit-code 1 --python <style>.py -- <out.glb>
-
-Conventions (from the low-poly-artist agent): 1 Blender unit is 1 game unit; the origin is the
-centre of the model's base, on the ground; the model faces -Y, which is +Z in the game; the part
-that shows the team uses a material named `team`; no textures; one object in the export.
-"""
-
 import sys
 
 import bpy
@@ -22,7 +10,6 @@ HEX_RADIUS = 0.94
 
 
 def output_path() -> str:
-    """The .glb path given after `--` on the command line."""
     argv = sys.argv
     if '--' not in argv or len(argv) <= argv.index('--') + 1:
         raise RuntimeError('usage: blender ... --python <style>.py -- <out.glb>')
@@ -30,15 +17,12 @@ def output_path() -> str:
 
 
 def reset() -> None:
-    """An empty scene, 1 Blender unit to 1 game unit."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.scene.unit_settings.system = 'METRIC'
     bpy.context.scene.unit_settings.scale_length = 1.0
 
 
 def linear(colour: int) -> tuple[float, float, float, float]:
-    """An sRGB hex colour such as 0x4a90d9, as the linear RGBA Blender and glTF store."""
-
     def channel(c: int) -> float:
         c /= 255
         return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
@@ -55,12 +39,6 @@ def material(
     emission_strength: float = 1.0,
     backface_culling: bool = False,
 ) -> bpy.types.Material:
-    """A plain coloured material, or the existing one with this name.
-
-    Keep `metallic` low (0.2 at most): the game has no environment map, so metal looks dark in
-    three.js. Show steel with a light grey instead. `backface_culling` exports the material as
-    single-sided, which an inverted-hull outline needs.
-    """
     existing = bpy.data.materials.get(name)
     if existing is not None:
         return existing
@@ -79,14 +57,10 @@ def material(
 
 
 def team_material() -> bpy.types.Material:
-    """The material the client recolours for each team."""
     return material('team', TEAM_BLUE)
 
 
 def primitive(kind: str, mat: bpy.types.Material, scale=(1, 1, 1), **kwargs) -> bpy.types.Object:
-    """Adds a `bpy.ops.mesh.primitive_<kind>_add` mesh (cube, cylinder, cone, uv_sphere,
-    ico_sphere, torus, ...) with one material, and returns it. Other arguments, such as
-    `location`, `rotation`, `vertices` or `radius`, go to the operator."""
     getattr(bpy.ops.mesh, f'primitive_{kind}_add')(**kwargs)
     obj = bpy.context.active_object
     obj.scale = scale
@@ -95,7 +69,6 @@ def primitive(kind: str, mat: bpy.types.Material, scale=(1, 1, 1), **kwargs) -> 
 
 
 def mesh(name: str, verts, faces, mat: bpy.types.Material) -> bpy.types.Object:
-    """A mesh object from vertices and faces (lists of vertex indices), with one material."""
     data = bpy.data.meshes.new(name)
     data.from_pydata([tuple(v) for v in verts], [], [tuple(f) for f in faces])
     data.validate()
@@ -106,13 +79,6 @@ def mesh(name: str, verts, faces, mat: bpy.types.Material) -> bpy.types.Object:
 
 
 def finish(name: str, budget: int = 800, flat: bool = True) -> bpy.types.Object:
-    """Joins every mesh into one object called `name`, checks it and exports it as a .glb.
-
-    Applies modifiers and transforms and shades every face flat, unless `flat` is False, which
-    keeps the script's own smooth and sharp settings. Fails over the triangle `budget`, without a
-    `team` material, or with an image texture; warns when the model doesn't stand on the origin or
-    reaches outside its hex. Prints a summary line starting with MODEL.
-    """
     out = output_path()
     scene = bpy.context.scene
     layer = bpy.context.view_layer

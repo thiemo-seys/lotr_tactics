@@ -1,36 +1,3 @@
-"""Treebeard, the Ent: a Large Guardian in the Faceted style (docs/viewer-spec.md section 4).
-
-Fangorn, the oldest of the Ents, after the films' creature design: a huge, gnarled old oak that
-walks. His body is a thick trunk of knotted bark with hardly a waist, his legs are the trunks of oaks
-splaying into roots on the ground, his arms are long branches of bark ending in twig fingers, and a
-long beard of grey moss and twigs hangs from a broad, slow face with heavy brows and a great knot of
-a nose. Leafy branches grow out of his crown, like the top of a broken trunk, and out of the backs of
-his shoulders, and a leafy twig out of each forearm. He guards by sheer mass, planted wide, with a
-boulder in his right hand for Boulder, his ability. Built at full size, about 2.4 to the top of his
-crown and inside his hex.
-
-Team colour is on his leaves: the crown of branches on his head and the leafy twigs on his shoulders
-and his arms. The moss on his shoulders and the ends of his beard are a mossy green of their own.
-
-He is rigged (../rig.py) as a Large unit, with three bones of his own: his beard, which hangs from
-his chin and sways after him, the crown of branches on his head, which sways after it, and the
-boulder, which leaves his hand when he hurls it and is torn up again from the ground (../clips.py,
-swaying() and heave). His legs bend at the knee and his trunk at the waist, where each runs on
-inside the next, and his arms at the elbow; slow and heavy, he strides long and low on his root-like
-feet. His idle and victory are his own (../character/treebeard.py; ../README.md, Idle and victory).
-
-An Ent wears no buckles or clasps, so his trim grows on him: patches of lichen on his bark, on the
-plates of his trunk and legs and the back of his head. They use `trim`, which the client colours
-iron, silver or gold by star level (docs/viewer-spec.md section 4, "Star levels"), as lichen grows
-grey, silver or gold on an old tree. His 2★ model is treebeard-2.py, which imports this script and
-builds him with young boughs growing on from the leafy twigs on his shoulders (build()), and his 3★
-model treebeard-3.py.
-
-    blender --background --factory-startup --python-exit-code 1 --python treebeard.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import random
@@ -97,13 +64,10 @@ def make_materials():
 
 
 def bark(ridges, groove):
-    """Where the points of a ring of bark go: for each ridge, the two edges of a flat plate and the
-    bottom of the groove after it, pulled in by `groove`. Pairs of (fraction of a turn, radius)."""
     return [((r + f) / ridges, k) for r in range(ridges) for f, k in ((0, 1), (0.5, 1), (0.75, 1 - groove))]
 
 
 def furrow_mats(faces, n):
-    """For a loft of bark() rings of n points: 0 for the faces of the plates, 1 for the furrows."""
     return [0 if f[0] % n % 3 == 0 else 1 for f in faces]
 
 
@@ -112,9 +76,6 @@ def round_ring(n):
 
 
 def path_rings(points, radii, pattern, phase=0.0, squash=1.0):
-    """Rings round a bent path, one for each radius, carried along the path without twisting; each
-    ring's points are placed by `pattern` (from bark() or round_ring()). There may be more points
-    than radii: the rest only steer the last rings."""
     pts = [Vector(p) for p in points]
     dirs = []
     for i in range(len(pts)):
@@ -140,7 +101,6 @@ def path_rings(points, radii, pattern, phase=0.0, squash=1.0):
 
 
 def nearest_on_path(points):
-    """A function giving the point on a polyline nearest to a point."""
     pts = [Vector(p) for p in points]
 
     def nearest(p):
@@ -157,11 +117,6 @@ def nearest_on_path(points):
 
 
 def limb(name, points, radii, mats, band_mats=None, n=6, phase=0.0, squash=1.0, stripes=False):
-    """A faceted tube along a bent path, open at its first ring (hide it inside another part). With
-    one more point than radii it closes in a point at the last one, as a finger, root or twig does:
-    its triangles round the point are paired into quads from the point (paired()), each split back
-    along the edge the two share. `stripes` gives every other face the second material, for bark
-    grooved along its length."""
     rings = path_rings(points, radii, round_ring(n), phase, squash)
     verts, faces, bands = loft(rings)
     if stripes:
@@ -200,8 +155,6 @@ ICO_FACES = [
 
 
 def sphere(subdivisions):
-    """Points on the unit sphere and triangles: an icosahedron, each triangle split in four
-    `subdivisions` times."""
     verts = [Vector(p).normalized() for p in ICO_VERTS]
     faces = list(ICO_FACES)
     for _ in range(subdivisions):
@@ -215,8 +168,6 @@ def sphere(subdivisions):
 
 
 def midpoint(verts, middle, a, b):
-    """The index of the point on the unit sphere halfway between points a and b, added to `verts`
-    the first time the edge is split."""
     key = (min(a, b), max(a, b))
     if key not in middle:
         middle[key] = len(verts)
@@ -225,12 +176,6 @@ def midpoint(verts, middle, a, b):
 
 
 def paired(faces):
-    """The triangles of a closed mesh, wound outward, as quads: each with a neighbour across one of its
-    edges, every triangle in one quad (a perfect matching, found the same way every time). Each quad
-    runs (one end of the shared edge, the neighbour's far corner, the other end, its own far corner),
-    so it is split back into the same two triangles along that edge, from its first corner to its
-    third, as Blender splits a quad: the same shape, with four vertices for two triangles where two
-    triangles flat-shaded have six. The two share one facet's shading."""
     edges = {}
     for i, f in enumerate(faces):
         for k in range(3):
@@ -265,10 +210,6 @@ def paired(faces):
 
 
 def lump(name, centre, radii, mat, seed, rough=0.1, subdivisions=0, turn=(0, 0, 0), quads=True):
-    """A rough ball: a sphere() scaled to `radii`, each point pushed in or out by up to `rough`
-    (the same every build, from `seed`) and turned by `turn` (degrees about x, y and z). Burls and
-    clumps of leaves and moss are made of quads (paired()), which halves the facets that catch the
-    light but keeps the shape; the boulder, with `quads` False, keeps every facet."""
     rotation = (
         Matrix.Rotation(math.radians(turn[2]), 3, 'Z')
         @ Matrix.Rotation(math.radians(turn[1]), 3, 'Y')
@@ -287,7 +228,6 @@ def lump(name, centre, radii, mat, seed, rough=0.1, subdivisions=0, turn=(0, 0, 
 
 
 def leaf_clump(name, centre, size, seed, turn=0):
-    """A clump of leaves in the team colour."""
     return lump(name, centre, size, M['team'], seed, rough=0.16, turn=(0, 0, turn))
 
 
@@ -600,7 +540,6 @@ def arm(side, shoulder, elbow, wrist, fist):
 
 
 def finger(name, points, radius=0.036):
-    """A long twig of a finger along `points`, tapering to a point."""
     points = [Vector(p) for p in points]
     end = points[-1] + 0.04 * (points[-1] - points[-2]).normalized()
     radii = [radius * (1 - 0.35 * i / (len(points) - 1)) for i in range(len(points))]
@@ -676,8 +615,6 @@ LOBES = (1.0, 0.86)
 
 
 def surface(*names):
-    """Parts' faces, for finding the bark under a patch: a leg's thigh and shin, or the trunk's two
-    pieces, so a patch lies on the outer of them where one runs on inside the other."""
     verts, polys = [], []
     for name in names:
         data = bpy.data.objects[name].data
@@ -687,9 +624,6 @@ def surface(*names):
 
 
 def lichen_patch(name, tree, target, axis, along, size, seed):
-    """A patch of lichen on the bark in `tree`, where a line from `axis` out through `target` meets
-    it: `size` is half its length, which runs along `along`, and half its width, and `seed` gives
-    its outline."""
     out = (target - axis).normalized()
     hit, normal, _, _ = tree.ray_cast(target + 0.3 * out, -out)
     if hit is None:
@@ -701,7 +635,6 @@ def lichen_patch(name, tree, target, axis, along, size, seed):
     spin = Matrix.Rotation(jitter.uniform(0, math.tau), 3, n)
 
     def on_bark(p, lift):
-        """`p`, in the plate's plane, lifted off it, or off the bark where the bark is higher."""
         under, _, _, _ = tree.ray_cast(p + 0.15 * n, -n, 0.3)
         rise = max(0.0, (under - p).dot(n)) if under is not None else 0.0
         return p + (rise + lift) * n
@@ -720,12 +653,7 @@ def lichen_patch(name, tree, target, axis, along, size, seed):
 
 
 def trunk_plate(z, near):
-    """The middle of the plate of trunk bark at height `z` facing nearest to `near` (degrees
-    counter-clockwise from his left, +X, seen from above; his front is 270): the point, the trunk's
-    axis beside it and the way the plate runs, winding up with the grain."""
-
     def plates(height):
-        """The middle of each plate at `height`, between the rings of TRUNK, and the axis there."""
         for (z0, *low), (z1, *high) in pairwise(TRUNK):
             if z0 <= height <= z1:
                 rx, ry, cy = (a + (b - a) * (height - z0) / (z1 - z0) for a, b in zip(low, high))
@@ -743,9 +671,6 @@ def trunk_plate(z, near):
 
 
 def leg_plate(side, t, near):
-    """The middle of the plate of bark on a leg, `t` of the way from the hip to the ankle, facing
-    nearest to `near` (degrees, as for trunk_plate()): the point, the leg's axis there and the way
-    the plate runs down the leg."""
     _, hip, knee, ankle, _ = next(leg for leg in LEGS if leg[0] == side)
     path = [hip, knee, knee.lerp(ankle, 0.55), ankle]
     n = LEG_RIDGES
@@ -799,7 +724,6 @@ PROBES = [V(math.cos(math.tau * k / 8), math.sin(math.tau * k / 8), 0) for k in 
 
 
 def bone_of(obj):
-    """The one bone a part is bound to, or None if its vertices follow more than one."""
     groups = {g.group for v in obj.data.vertices for g in v.groups}
     return obj.vertex_groups[groups.pop()].name if len(groups) == 1 else None
 
@@ -843,10 +767,6 @@ def leave_out_unseen():
 
 
 def build(branches=None):
-    """Makes him in a fresh scene, every part bound to its bone and his joints marked, and returns
-    the rig to finish() him with. His 2★ model (treebeard-2.py) passes its young branches as
-    `branches`, a function that makes them, growing on from the leafy twigs on his shoulders, after
-    his lichen and before he stoops and is scaled."""
     reset()
     make_materials()
     legs()

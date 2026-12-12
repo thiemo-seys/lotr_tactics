@@ -1,58 +1,9 @@
-"""The clip library: the seven clips a rigged model plays (docs/viewer-spec.md section 4, Rigs and
-clips), keyframed in Python from the rig's proportions (rig.py, README.md).
-
-A script picks a style for each clip in its Rig, with options, or gives a function of its own:
-
-    Rig(clips={'idle': 'ready', 'attack': ('chop', {'hand': 'r'}), 'cast': my_cast, ...})
-
-A style is a function `(rig, **options) -> Clip`, registered with `@style(clip, name)`, so a new one
-joins the library by being written here. Its pose at a frame is a dict of channels, all optional,
-which Rig.solve() reads; what isn't given stays as in the rest pose (`rig.rest` has every one):
-
-- `hips_at`: where the hips move to, as an offset from where they stand (the root's frame);
-- a bone's name (`hips`, `spine`, `head`, `cape`, ...): its turn from its parent, (pitch, tilt,
-  yaw) in degrees (rig.py says which way each goes);
-- `hand_r_at`: where the right wrist reaches, a point in the rest pose's coordinates that moves
-  with the chest (the spine), so the arm is posed by IK; `elbow_r` is the way the elbow points;
-  `hand_r_aim` is how the hand, and what it holds, turns from its rest on the chest: a quaternion,
-  most easily `rig.aim('r', axis, face)`, which points the held thing from its grip to its tip
-  along `axis`, its edge or front towards `face` (rig.held()). `hand_r_world` (0 to 1) moves all
-  three from the chest's frame to the model's own, for a weapon's path drawn where it goes
-  whatever the body does, or a hand that drops its weapon on the ground;
-- `foot_r_at`: where the right ankle goes, on the ground's frame, so the leg is posed by IK, with
-  `knee_r` where the knee points and `foot_r` the foot's turn on the ground;
-- and the same for the left (`_l`). An arm or leg without a target turns bone by bone instead.
-
-Timing (rig.py checks it): a style keys an attack's blow, or its shot, on frame 3 (BLOW), which it
-marks as `strike`, and a cast's `height` on a frame of its own, 3 to 6, and timed() then fits both to
-the unit's timing in the sim, so a melee blow lands on frame 7 and a cast is at its height at the end
-of its ability's wind-up, frames 11 to 18 (Timing below); the frames in the styles' docstrings are
-their own keys. A death lasts at most half a second and ends low; idle, move and stun loop, ending where they start. Motion is eased so it reads
-as weight, not machinery: a wind-up before a blow, a blow that gathers speed into the hit, a
-rebound and a slow settle after it, a head and cape that follow a frame or two behind.
-
-The ground (rig.py warns about any frame under it): a foot placed on it rises by `sole_lift()`, which
-measures the foot's own parts as it rolls, and a keyed clip that brings the body or the feet down
-to it is `grounded()`, which stops them on it instead of passing through.
-
-Between frames (rig.py warns about those too): the client shows the poses between frames, turning
-each bone the short way round from one to the next (Rig.between()), so a bone that turns far in a
-frame swings what hangs from it round in an arc, which can reach out of the hex where neither frame
-does. fit(between=True), or tweened() for a script that doesn't fit its clips, keeps what the hands
-hold, and a mount's feet, in the hex and out of the ground between frames as well (kept_between()).
-
-An attack's or a cast's room reaches further ahead than the hex (rig.crowding(), docs/viewer-spec.md
-section 4, Size), and the fitting tools keep what the hands hold in that room there: in the hex to the
-sides and behind, and up to kit.AHEAD_REACH straight ahead (rig.measured(), ROOM).
-"""
-
 import math
 import re
 
 import numpy as np
 from mathutils import Quaternion, Vector
-
-from rig import ACTIONS, BETWEEN, CLIPS, FPS, LIMBS, STRIKE, Clip, V, aligning, measured, turn_of
+from rig import ACTIONS, BETWEEN, CLIPS, FPS, LIMBS, Clip, V, aligning, measured, turn_of
 
 BLOW = 3
 
@@ -60,8 +11,6 @@ STYLES = {name: {} for name in CLIPS}
 
 
 def style(clip: str, name: str):
-    """Registers a style for a clip under a name a script can pick."""
-
     def register(fn):
         STYLES[clip][name] = fn
         return fn
@@ -82,7 +31,6 @@ DIRECTION = re.compile(r'^(elbow|knee)_[lr]$')
 
 
 def mix(name, a, b, u):
-    """A channel's value a share `u` of the way from `a` to `b`: turns the short way round."""
     if isinstance(a, (int, float)):
         return a + (b - a) * u
     if isinstance(a, Quaternion):
@@ -98,11 +46,6 @@ def mix(name, a, b, u):
 
 
 class Keys:
-    """A one-shot clip's channels from key poses. `key(frame, ease, **channels)` sets channels at a
-    frame, each moving into it from its key before with `ease` (EASES). Before its first key a
-    channel holds that key's value, and after its last key the last one. `lag` delays channels by
-    some frames, so they follow behind (a head, a cape)."""
-
     def __init__(self, lag=None):
         self.channels = {}
         self.lag = dict(lag or {})
@@ -130,19 +73,14 @@ class Keys:
 
 
 def wave(frame, frames, cycles=1, phase=0.0):
-    """A sine that loops over a clip: `cycles` whole cycles in `frames`, `phase` in cycles."""
     return math.sin(math.tau * (cycles * frame / frames + phase))
 
 
 def turned(direction, degrees):
-    """A direction turned by (pitch, tilt, yaw) degrees (rig.py)."""
     return turn_of(degrees) @ Vector(direction)
 
 
 def arc(theta, yaw=0.0, tilt=0.0):
-    """Aim and face for a blade swung over the top: `theta` degrees from upright towards the front
-    (0 upright, 90 level ahead, 135 down in front, negative behind), the edge leading, the swing
-    turned by `yaw` and tipped by `tilt` degrees."""
     t = math.radians(theta)
     aim = V(0, -math.sin(t), math.cos(t))
     face = V(0, -math.cos(t), -math.sin(t))
@@ -150,9 +88,6 @@ def arc(theta, yaw=0.0, tilt=0.0):
 
 
 def sweep_dir(phi, rise=0.0):
-    """Aim and face for a blade swept round level: `phi` degrees round from the model's left (+X)
-    towards the back (+Y), so 180 is its right and 270 straight ahead; the edge leads the way phi
-    grows, which is a sweep from the right across the front to the left. `rise` tips it up."""
     p, r = math.radians(phi), math.radians(rise)
     aim = V(math.cos(p) * math.cos(r), math.sin(p) * math.cos(r), math.sin(r))
     face = V(-math.sin(p), math.cos(p), 0)
@@ -160,8 +95,6 @@ def sweep_dir(phi, rise=0.0):
 
 
 def leading(aims):
-    """For a weapon swung through `aims` (directions at successive keys), the way its edge faces at
-    each: where its tip is heading, square to the blade."""
     faces = []
     for i, aim in enumerate(aims):
         ahead = Vector(aims[min(i + 1, len(aims) - 1)]) - Vector(aims[max(i - 1, 0)])
@@ -171,10 +104,6 @@ def leading(aims):
 
 
 class Body:
-    """Places and turns relative to a rig, for the hand that holds the weapon (`hand`) and the other
-    (`off`), written once for either: `side` is +1 for the left (+X) and -1 for the right, and x
-    runs outwards from the middle on the side of the hand named."""
-
     def __init__(self, rig, hand='r'):
         self.rig = rig
         self.hand = hand
@@ -187,36 +116,28 @@ class Body:
         return self.side if (hand or self.hand) == self.hand else -self.side
 
     def out(self, x, y, z, hand=None):
-        """A direction, x outwards on `hand`'s side."""
         return V(self.sign(hand) * x, y, z)
 
     def yaw(self, degrees):
-        """A yaw turning the front towards the weapon's side."""
         return self.side * degrees
 
     def near(self, x, y, z, hand=None):
-        """A point by `hand`'s shoulder, in units of its arm's reach, x outwards."""
         hand = hand or self.hand
         return self.rig.joint(f'shoulder_{hand}') + self.rig.reach(f'arm_{hand}') * self.out(x, y, z, hand)
 
     def wrist(self, hand=None, x=0.0, y=0.0, z=0.0):
-        """`hand`'s wrist where it rests, moved by (x outwards, y, z) in units of its arm's reach."""
         hand = hand or self.hand
         return self.rest[f'hand_{hand}_at'] + self.rig.reach(f'arm_{hand}') * self.out(x, y, z, hand)
 
     def aim(self, axis, face, hand=None):
-        """`hand`'s turn pointing what it holds along `axis`, its edge or front towards `face`,
-        both with x outwards on its side."""
         hand = hand or self.hand
         return self.rig.aim(hand, self.out(*axis, hand), self.out(*face, hand))
 
     @staticmethod
     def tip(degrees):
-        """A hand's turn tipping what it holds forward (back when negative) about the wrist."""
         return turn_of((degrees, 0, 0))
 
     def arm(self, hand, at, aim=None, elbow=None, world=None):
-        """Channels for an arm reaching by IK."""
         ch = {f'hand_{hand}_at': at}
         if aim is not None:
             ch[f'hand_{hand}_aim'] = aim
@@ -227,18 +148,15 @@ class Body:
         return ch
 
     def held(self, hand=None):
-        """An arm at rest, by IK, with every channel set: for a clip's first and last keys."""
         hand = hand or self.hand
         return {k: self.rest[k] for k in (f'hand_{hand}_at', f'hand_{hand}_aim', f'elbow_{hand}', f'hand_{hand}_world')}
 
     def planted(self, **channels):
-        """Channels with both feet where they stand, so the knees take up what the hips do."""
         out = {f'foot_{s}_at': self.rest[f'foot_{s}_at'] for s in ('l', 'r')}
         out.update(channels)
         return out
 
     def still(self):
-        """The rest pose with every channel a one-shot clip moves set: its first and last key."""
         ch = self.planted(**self.held(self.hand), **self.held(self.off))
         ch['hips_at'] = V(0, 0, 0)
         for bone in self.rig.bones:
@@ -257,10 +175,6 @@ TOUCH = 1e-6
 
 
 def sole_lift(rig, s, pitch):
-    """How far foot `s` must rise, pitched by `pitch` degrees about its ankle (toes down when
-    positive), so its lowest point is on the ground and nothing of it under: measured on the parts
-    that follow the foot, every corner of the sole included, or for a foot with none, such as one
-    under a robe, on a heel and a toe reckoned from its joints."""
     ankle = rig.joint(f'ankle_{s}')
     pitched = turn_of((pitch, 0, 0))
     points = rig.points(f'foot_{s}')
@@ -275,11 +189,6 @@ def sole_lift(rig, s, pitch):
 
 
 def grounded(rig, pose):
-    """A clip's pose function kept out of the ground: in each frame, a foot placed by IK that would
-    reach under it rises just enough to rest on it, and so do the hips, carrying the body, when a part
-    of the body would (rig.trunk). For keyed clips, whose keys say where the body comes to rest but not
-    how it passes the ground on the way: a kneel whose hem touches down stops there."""
-
     def lifted(frame):
         ch = pose(frame)
         for s in ('l', 'r'):
@@ -297,8 +206,6 @@ def grounded(rig, pose):
 
 @style('idle', 'ready')
 def ready(rig, hand='r', seconds=2.4, breath=1.0, sway=1.0, crouch=0.04):
-    """Standing ready, weapon up: two breaths and one slow shift of weight a loop, the feet planted,
-    the head looking round a little. `crouch` bends the knees, a share of the leg."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -326,14 +233,6 @@ def ready(rig, hand='r', seconds=2.4, breath=1.0, sway=1.0, crouch=0.04):
 
 @style('move', 'run')
 def run(rig, hand='r', seconds=0.5, heavy=0.5, stride=0.34, lift=0.3, lean=12.0, carry='high', off='pump'):
-    """A run: two strides a cycle, each foot down for a little under half of it, so the body is in
-    the air between strides. A quarter of the way through it is in the air with the legs apart, the
-    left about to land and the right just pushed off: the stride a dash holds (viewer-spec section 5).
-    `heavy` (0 to 1) deepens the bob and the crouch and keeps the feet down longer; `stride` and
-    `lift` are shares of the leg; `lean` is how far the body leans into it, in degrees. `carry` is
-    how the weapon hand runs: 'high' holds the weapon up, ready, 'pump' swings it like the other arm,
-    'steady' keeps it where it rests on the chest, as a drawn bow is carried; `off` is how the other
-    hand runs, the same ways: 'high' for a horn or a shield held up."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -341,7 +240,6 @@ def run(rig, hand='r', seconds=0.5, heavy=0.5, stride=0.34, lift=0.3, lean=12.0,
     lands = {'r': 1 - ground / 2, 'l': 0.5 - ground / 2}
 
     def foot(s, phase):
-        """Ankle offset (forward is -y) and the foot's pitch, `phase` after the foot lands."""
         u = phase % 1.0
         reach = stride * leg / 2
         if u < ground:
@@ -389,27 +287,6 @@ def run(rig, hand='r', seconds=0.5, heavy=0.5, stride=0.34, lift=0.3, lean=12.0,
 @style('attack', 'chop')
 def chop(rig, hand='r', seconds=0.6, low=1.0, steep=0.0, out=0.0, wide=0.0, clear=0.0, lift=36.0,
          elbow=0.0, early=0.0, slow=0):
-    """An overhand chop with an axe or a heavy blade, its path drawn where it goes: drawn back over
-    the shoulder, brought over the top and down in front with the body behind it, landing on
-    frame 3, a small rebound, a hold, and a slow, heavy recovery. `low` (0 to 1) is how far down
-    in front the blow ends. For a long blade, `steep` turns it that many degrees further down as it
-    lands, so it cleaves down rather than reaching level, and `out` that many towards its own side,
-    so it shows past the body from behind. `wide` draws it back and brings it over further out on
-    its own side, a share of the arm's reach, so the fist clears a big head of hair.
-
-    `clear` and `lift` are for a long-hafted blade held up beside a big head thrust out over the
-    blow (Gothmog's cleaver): `clear` brings it over the top and lifts it back afterwards that share
-    of the arm's reach further out on its own side, past the head and its ears; `lift` is how far
-    from upright the blade points as it is lifted back (degrees, as arc() takes them), so with more
-    it still points down as the fist comes back, and the butt of the haft passes outside the chest
-    rather than through it.
-
-    `elbow`, `early` and `slow` keep a long blade in the hex between frames, as the client shows
-    them (Blows kept in the hex between frames, below): `elbow` (0 to 1) brings the elbow that share
-    of the way to pointing forward and down on frame 2, leading the blade, so the arm turns less in
-    the one frame the blow comes down in (leading_elbow()); `early` turns the blade that many degrees
-    further down on frame 2, so it has less to turn on the way to the blow; and `slow` lifts it back
-    that many frames later, so the recovery is eased over more frames."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -449,10 +326,6 @@ def chop(rig, hand='r', seconds=0.6, low=1.0, steep=0.0, out=0.0, wide=0.0, clea
 
 @style('attack', 'swing')
 def swing(rig, hand='r', seconds=0.55, wide=0.0, ahead=0.0):
-    """A forehand slash with a blade, high on its own side across and down to the other, its edge
-    leading, landing on frame 3, then a follow-through and a recovery. `wide` draws it back further
-    out on its own side, a share of the arm's reach, so the fist clears a big head of hair; `ahead`
-    carries the follow-through that share further ahead, so the fist clears a round belly."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -480,13 +353,6 @@ def swing(rig, hand='r', seconds=0.55, wide=0.0, ahead=0.0):
 
 @style('attack', 'thrust')
 def thrust(rig, hand='r', seconds=0.55, guard=False, out=0.0, wide=0.0, rise=0.0):
-    """A thrust with a spear or a blade: drawn back by the hip, driven straight ahead with a lunge
-    on frame 3, held, and drawn back. With `guard` the other hand keeps its shield still before the
-    body as the blade goes past it; `out` turns the thrust that many degrees towards the weapon's
-    own side, so it shows past the body from behind. `wide` draws it back that share of the arm's
-    reach further out by the hip, so the fist clears a body that `out` would turn it into. `rise`
-    points it that many degrees up from level, as a long spear is thrust up over a shield: level, a
-    spear held by its middle reaches out of the hex at both ends."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -519,13 +385,6 @@ def thrust(rig, hand='r', seconds=0.55, guard=False, out=0.0, wide=0.0, rise=0.0
 
 @style('attack', 'shot')
 def shot(rig, bow='l', seconds=0.6, drawn=False, **drawn_options):
-    """A bow shot: the bow held out at the full draw, the arrow loosed on frame 3 as the drawing
-    hand flies back past the ear, a held follow-through, then the bow lowered. `bow` is the hand
-    holding it, which hold() describes from its grip to its upper end, facing where it shoots.
-
-    With `drawn`, for a model that stands at full draw, the shot is drawn_shot()'s: loosed from the
-    draw it stands at, the arrow gone to its quiver, and a fresh one drawn from it and nocked;
-    `drawn_options` go to drawn_shot()."""
     if drawn:
         return drawn_shot(rig, bow, seconds, BLOW, **{'jolt': 1.0, **drawn_options})
     if drawn_options:
@@ -551,8 +410,6 @@ def shot(rig, bow='l', seconds=0.6, drawn=False, **drawn_options):
 
 @style('attack', 'throw')
 def throw(rig, hand='r', seconds=0.55):
-    """An overhand throw: the hand cocked back behind the head, whipped over the shoulder and
-    letting go on frame 3, arm out ahead, then a follow-through down and a recovery."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -579,8 +436,6 @@ def throw(rig, hand='r', seconds=0.55):
 
 @style('cast', 'staff')
 def staff(rig, hand='r', seconds=0.7, height=5):
-    """A staff raised high over the head, at its height on frame `height`, held there a moment
-    with the body drawn up tall, then brought down."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -600,10 +455,6 @@ def staff(rig, hand='r', seconds=0.7, height=5):
 
 @style('cast', 'sweep')
 def sweep(rig, hand='r', seconds=0.8, height=4, guard=True):
-    """A wide, level sweep of the weapon round the front, from far round on its own side to the
-    other, straight ahead on frame `height`; then, with `guard`, the weapon brought back across the
-    front and held up at its side while the shield on the other arm comes up in front, both held
-    braced before they come back."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -650,10 +501,6 @@ def sweep(rig, hand='r', seconds=0.8, height=4, guard=True):
 
 @style('cast', 'duck')
 def duck(rig, hand='r', seconds=0.7, height=4, away=1.0):
-    """Slipping out of sight: a glance aside, then down and away to the other hand's side, small and
-    curled over the weapon laid across the belly, the free hand drawing the hood up over the head
-    and the cape swung round behind, lowest on frame `height`; held a moment, then up again. `away`
-    is how far aside and how far round. It is grounded()."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -676,10 +523,6 @@ def duck(rig, hand='r', seconds=0.7, height=4, away=1.0):
 
 @style('cast', 'brace')
 def brace(rig, hand='r', seconds=0.8, height=4):
-    """Bracing to cover another: what the other hand holds as a shield (hold() describes it from the
-    grip up, facing the enemy) drawn in, then thrust up before the face with the body set low behind
-    it and the weapon cocked up beside it, at its height on frame `height`; a shove into it, held
-    braced, and lowered."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -703,14 +546,6 @@ def brace(rig, hand='r', seconds=0.8, height=4):
 
 @style('cast', 'lunge')
 def lunge(rig, hand='r', seconds=0.7, height=4, reach=1.0, rise=0.0, wide=0.0):
-    """A lunging stab, its path drawn where it goes: the blade drawn back low by the hip and the body
-    coiled over the back foot, then driven ahead with the whole body behind it and the other arm
-    flung back, furthest on frame `height`; a twist of the blade, held, and drawn out. `reach` is how
-    far the hand goes, a share of the arm's, and `rise` how many degrees the blade points up from
-    level (down when negative): less of one and more of the other keep a long blade in the hex.
-    `wide` draws it back that share of the arm's reach further out by the hip, so the fist and the
-    hilt clear a round belly as the body coils. Frame 2, as the body drives forward out of its coil, is
-    `off`: where a unit whose ability dashes sets off (timed())."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -740,15 +575,6 @@ def lunge(rig, hand='r', seconds=0.7, height=4, reach=1.0, rise=0.0, wide=0.0):
 
 @style('stun', 'dazed')
 def dazed(rig, hand='r', seconds=1.2, droop=1.0, low=0.0, off_low=0.0, off_back=0.08, off_ahead=0.0):
-    """Dazed: knees gone soft, the body swaying in a slow loop, the head lolling behind it, the
-    weapon drooping towards the ground and the other hand hanging. `low` (0 to 1) drops a weapon
-    held up high as the model stands that share of the way to hang by its hip, pointing down;
-    `off_low` does the same for what the other hand holds up high, a horn or a torch, which hangs
-    from it by its hip. `off_back` is how far back the other hand hangs as it swings, a share of the
-    arm's reach: less, or 0, for a hand that rests before the chest, as a drawing hand on the string
-    under the jaw does (Lurtz's), so it sags in front of the chest rather than into it. `off_ahead`
-    is for a drawing hand at the cheek, whose arrow stays in its fingers: it comes down that share of
-    the arm's reach out before the chest, the arrow turned down past the bow (let_down())."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -786,18 +612,6 @@ def dazed(rig, hand='r', seconds=1.2, droop=1.0, low=0.0, off_low=0.0, off_back=
 @style('death', 'knees')
 def knees(rig, hand='r', seconds=0.5, slump=1.0, lay=0.3, dropped=False, behind=0.15, back=0.0,
           fall=(0.1, -0.1, -0.15)):
-    """Struck, then down on both knees, the toes tucked under, and slumping forward over them, the
-    weapon dropped on the ground in front and the other hand hanging: ends low, inside the hex. It is
-    grounded(), so a skirt or hem that reaches the ground as the body slumps rests on it. `lay` is
-    how high the dropped weapon's hand comes to rest, a share of the leg: higher keeps a broad
-    guard out of the ground on short legs. With `dropped` the other hand lets what it holds fall out
-    and down by its knee too, a horn or a banner, rather than resting it upright as a shield. `behind`
-    is how far behind the pelvis the feet are tucked, a share of the leg: less, or below 0, keeps them
-    under a robe that goes forward with the body (robed()), where they would poke out behind it. `back`
-    settles the hips that share of the leg further back as the knees go, so a tall body that slumps
-    deep, a Large one, keeps its head inside the hex. `fall` is where the weapon hand goes as the
-    knees give, (out, back, up) from where it rests in shares of the arm's reach: further back and
-    lower keeps a long bow, whose top falls forward as it goes down, in the hex between frames."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -837,11 +651,6 @@ def knees(rig, hand='r', seconds=0.5, slump=1.0, lay=0.3, dropped=False, behind=
 
 @style('victory', 'raise')
 def raise_(rig, hand='r', seconds=0.8, out=0.08, lean=0.0):
-    """The weapon thrust up high: a small dip to gather, up past the top, and settling into a proud
-    hold, chest out and looking up, which the last frame keeps. `out` is how far out from the
-    shoulder the fist goes up, a share of the arm's reach: more for a big head of hair. `lean` tips
-    the weapon that many degrees out to its own side as it is held up, so a long-hafted one holds its
-    head up beside the body rather than far above it."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -865,9 +674,6 @@ def raise_(rig, hand='r', seconds=0.8, out=0.08, lean=0.0):
 
 
 class Steed:
-    """Places and turns for a rider's mount (rig.Mount), written once for a horse or a warg: where
-    each of its legs stands, channels for its legs, body, neck, head and tail, and how it stands."""
-
     def __init__(self, rig):
         if rig.mount is None:
             raise RuntimeError('a mounted style needs a Rig with a mount')
@@ -885,38 +691,25 @@ class Steed:
         self.parts = [b for b in ('mount_neck', 'mount_head', 'mount_tail', 'mount_jaw') if b in rig.bones]
 
     def lift(self, leg, pitch):
-        """How far a foot pitched by `pitch` degrees about its head (its fetlock; the toe back when
-        positive) must move up from where it stands to rest on the ground: down when negative."""
         head = self.fetlock[leg]
         points = self.rig.points(self.legs[leg][2])
         row = np.array(turn_of((pitch, 0, 0)).to_matrix())[2]
         return -head.z - float(((points - np.array(head)) @ row).min())
 
     def foot(self, leg, at=(0, 0, 0), pitch=0.0, bend=None):
-        """Channels for `leg` reaching by IK, its foot's head moved by `at` from where it stands, on
-        the ground's frame, and the foot pitched by `pitch` degrees; `bend` turns the way the middle
-        joint points by a (pitch, tilt, yaw) of its own."""
         limb = f'mount_{leg}'
         way = self.rest[f'{limb}_bend']
         return {f'{limb}_at': self.fetlock[leg] + Vector(at), self.legs[leg][2]: V(pitch, 0, 0),
                 f'{limb}_bend': turned(way, bend) if bend else way}
 
     def planted(self, leg, dy=0.0, pitch=0.0, dx=0.0):
-        """`leg` with its foot on the ground, `dy` behind where it stands (ahead when negative), and
-        pitched by `pitch` degrees, resting on the ground."""
         return self.foot(leg, V(dx, dy, self.lift(leg, pitch)), pitch)
 
     def held_up(self, leg, k=1.0):
-        """`leg` lifted as the mount stands ready to charge, a share `k` of the way: the knee
-        forward, the foot tucked back under it."""
         r = self.reach[leg]
         return self.foot(leg, V(0, -0.33 * r * k, 0.4 * r * k), 75 * k)
 
     def folded(self, leg, top, low=0.06):
-        """`leg` folded under the body as it lies down, its top now at `top`: the middle joint down
-        by the ground the way the leg bends, and the lower leg folded back along the ground under
-        it, the foot laid along the ground too (a forefoot that folds back under a knee turned up
-        behind it, any other forward)."""
         upper, lower, _ = self.legs[leg]
         l1, l2 = self.rig.length(upper), self.rig.length(lower)
         way = self.rest[f'mount_{leg}_bend']
@@ -928,16 +721,12 @@ class Steed:
         return self.foot(leg, end - self.fetlock[leg] + V(0, 0, 0.02), pitch)
 
     def body(self, pitch=0.0, tilt=0.0, yaw=0.0, at=(0, 0, 0), about=None):
-        """Channels turning the body by (pitch, tilt, yaw) degrees about the point `about`, its middle
-        by default, and then moving it by `at`."""
         turn = turn_of((pitch, tilt, yaw))
         pivot = self.centre if about is None else Vector(about)
         offset = pivot + turn @ (self.centre - pivot) - self.centre + Vector(at)
         return {'mount_body': V(pitch, tilt, yaw), 'mount_body_at': offset}
 
     def stance(self, legs=True, raised=1.0):
-        """Channels for the mount standing as built, its raised leg held up a share `raised` of the
-        way; with `legs` its other feet are placed where they stand, for a clip that moves its body."""
         ch = self.body()
         for leg in self.legs:
             if leg == self.raised:
@@ -950,16 +739,10 @@ class Steed:
 
 
 def rider(rig, hand):
-    """The rider's Body on a mount, or None for a beast with no rider (rig.BEASTS), whose clips leave
-    out the rider's channels."""
     return None if rig.beast else Body(rig, hand)
 
 
 def seated(b, m, legs=True, **channels):
-    """The rider at rest on its mount, which stands, with every channel a mounted one-shot clip
-    moves set: its first and last key. `legs` places the mount's feet, for a clip that moves its
-    body; without it its standing legs are left as built. With no rider (`b` None, a beast), the
-    mount alone."""
     ch = {bone: V(0, 0, 0) for bone in m.rig.bones if bone != 'root'}
     if b is not None:
         ch['hips_at'] = V(0, 0, 0)
@@ -972,11 +755,6 @@ def seated(b, m, legs=True, **channels):
 
 @style('idle', 'saddle')
 def saddle(rig, hand='r', seconds=2.0, breath=1.0, sway=1.0, pant=0.0, jaw='mount_jaw'):
-    """A rider sitting its mount, which stands: two breaths a loop and a slow shift of the mount's
-    weight from side to side, its head nodding and turning a little and its tail swishing, a raised
-    foreleg held up, ready to charge; the rider breathing and looking round, the weapon rocking in
-    its hand and the rein hand giving to the mount's head. A beast with no rider stands so alone;
-    `pant` works its jaw that many degrees either way, four times a loop, as a wolf pants."""
     b = rider(rig, hand)
     m = Steed(rig)
     n = frames_for(seconds)
@@ -1014,15 +792,6 @@ def saddle(rig, hand='r', seconds=2.0, breath=1.0, sway=1.0, pant=0.0, jaw='moun
 @style('move', 'gallop')
 def gallop(rig, hand='r', seconds=16 / 30, stride=0.55, fold=1.0, bob=1.0, bound=0.0, lean=10.0, carry=8.0,
             tail=16.0):
-    """A gallop, a stride a cycle (one hex step): the hind feet strike, then the fore, each foot down
-    for under a third of the stride, and a quarter of the way through the mount is in the air, at
-    full stretch, its forefeet reaching and its hind feet just pushed off: the leap a dash holds.
-    The body rocks over the legs, the neck nods and the tail streams; the rider sits it, leaning
-    into it, the weapon carried tipped forward by `carry` degrees and the rein hand giving to the
-    head. `stride` is how far each foot travels while down, a share of the leg; `fold` how high the
-    feet fold up behind, `bob` how far the body rises and falls, and `tail` how many degrees the tail
-    streams up behind. `bound` (0 to 1) brings each pair of feet down closer together, the body lower
-    and rocking more: a bounding lope, as a wolf runs. A beast with no rider runs so alone."""
     b = rider(rig, hand)
     m = Steed(rig)
     n = frames_for(seconds)
@@ -1032,7 +801,6 @@ def gallop(rig, hand='r', seconds=16 / 30, stride=0.55, fold=1.0, bob=1.0, bound
     lands = {'hind_l': 0.75, 'hind_r': 0.75 + lead, 'fore_l': 0.37, 'fore_r': 0.37 + lead}
 
     def leg_at(leg, u):
-        """The foot's head (from where it stands) and pitch, `u` of a stride after it lands."""
         u %= 1.0
         reach = stride * m.reach[leg] / 2
         fore = leg.startswith('fore')
@@ -1084,11 +852,6 @@ def gallop(rig, hand='r', seconds=16 / 30, stride=0.55, fold=1.0, bob=1.0, bound
 
 
 def mount_grounded(rig, m, pose):
-    """A mounted clip's pose function kept out of the ground: in each frame, each of the mount's legs
-    placed by IK whose lower leg or foot would reach under the ground rises until it rests on it; its
-    tail, if it would, lifts behind; and its body rises, carrying the rider, if a part of the body
-    or the rider would. For keyed clips that bring the mount down, as `fall` does. Bones the mount's
-    script moves itself (rig.Mount's `free`, such as the Mûmak's trunk) don't hold it up."""
     lower = {leg: [chain[1], chain[2]] for leg, chain in m.legs.items()}
     tail = [b for b in rig.bones if b.startswith('mount_tail')]
     held = {b for s in ('l', 'r') for b in LIMBS[f'arm_{s}']}
@@ -1120,8 +883,6 @@ def mount_grounded(rig, m, pose):
 
 
 def spear_clip(rig, hand, seconds, strike, charge):
-    """A spear stabbed down from the saddle beside the mount's shoulder, its point kept inside the
-    hex; with `charge` raised higher and driven harder as the mount rises and slams down under it."""
     b = Body(rig, hand)
     m = Steed(rig)
     n = frames_for(seconds)
@@ -1176,31 +937,16 @@ def spear_clip(rig, hand, seconds, strike, charge):
 
 @style('attack', 'spear')
 def spear_thrust(rig, hand='r', seconds=0.6):
-    """A spear stabbed down from the saddle: raised high by the shoulder, the point down at the foe,
-    then driven down and forward along its length beside the mount's shoulder, landing on frame 3,
-    as the mount tosses its head; then drawn back out past the hip and lifted upright."""
     return spear_clip(rig, hand, seconds, BLOW, False)
 
 
 @style('cast', 'spear')
 def spear_charge(rig, hand='r', seconds=0.7, height=4):
-    """A stab with the mount's whole weight behind it: the mount rising, forefeet off the ground,
-    as the rider lifts the spear high, then slamming down and forward as he drives it down beside
-    its shoulder, at full stretch on frame `height`; then the spear drawn back and lifted upright."""
     return spear_clip(rig, hand, seconds, height, True)
 
 
 @style('attack', 'cut')
 def cut(rig, hand='r', seconds=0.55, out=1.0, across=0.0, early=0.0):
-    """A blade, an axe or a mace swung down from the saddle on its own side: drawn back high over the
-    shoulder, then over the top and down past the mount's shoulder with the body behind it, landing
-    on frame 3, a rebound and a recovery, while the mount tosses its head. `out` is how far out to its
-    side the blow comes down, clear of the mount.
-
-    `across` and `early` keep a long blade in the hex between frames, as the client shows them
-    (Blows kept in the hex between frames, below): on frame 2 the blade is turned `across` degrees in
-    across the front and `early` degrees further down, so as it comes over level it points ahead
-    rather than out past the hex, and is swept out to its side only as it comes down."""
     b = Body(rig, hand)
     m = Steed(rig)
     n = frames_for(seconds)
@@ -1229,8 +975,6 @@ def cut(rig, hand='r', seconds=0.55, out=1.0, across=0.0, early=0.0):
 
 
 def hinged(rig, bone, degrees):
-    """The turn, as a channel, opening a jaw on `bone` by `degrees` about its own hinge: square to the
-    jaw and level, as the head it hangs from is turned in the rest pose."""
     _, head, tail = rig.bones[bone]
     along = rig.joint(tail) - rig.joint(head)
     axis = along.cross(V(0, 0, 1)).normalized()
@@ -1242,9 +986,6 @@ def hinged(rig, bone, degrees):
 
 @style('cast', 'bite')
 def bite(rig, hand='r', seconds=0.7, height=4, jaw='mount_jaw'):
-    """The mount bites: its head drawn back and its jaws wide, then lunging, the body thrown forward
-    behind it and the head snapping round to its side so it keeps inside the hex, the jaws shut on
-    frame `height`; a shake of the head and back. The rider leans back over it, the weapon raised."""
     b = Body(rig, hand)
     m = Steed(rig)
     n = frames_for(seconds)
@@ -1267,11 +1008,6 @@ def bite(rig, hand='r', seconds=0.7, height=4, jaw='mount_jaw'):
 
 @style('stun', 'reel')
 def reel(rig, hand='r', seconds=1.2, droop=1.0, low=0.0):
-    """Dazed in the saddle: the mount's head hanging and swaying from side to side, its raised foot
-    put down, its tail limp; the rider slumped and swaying with it, the head lolling, the weapon
-    slack against the shoulder and the rein hand dropped. `low` (0 to 1) brings a weapon the rider
-    sits holding up high that share of the way down to rest by its thigh, hanging slack down the
-    mount's flank (the Riders below). A beast with no rider reels so alone."""
     b = rider(rig, hand)
     m = Steed(rig)
     n = frames_for(seconds)
@@ -1310,11 +1046,6 @@ def reel(rig, hand='r', seconds=1.2, droop=1.0, low=0.0):
 
 @style('death', 'fall')
 def fall(rig, hand='r', seconds=0.5, roll=1.0):
-    """Struck, rider and mount go down together: the mount's head flung up, its forelegs buckling to
-    its knees and its hind legs folding under it, until it lies on its belly, rolled a little on its
-    side, its neck curled round and its head low; the rider thrown back, then slumped forward over
-    its neck, the weapon dropped along its flank. Ends low, inside the hex. It is mount_grounded(). A
-    beast with no rider goes down so alone."""
     b = rider(rig, hand)
     m = Steed(rig)
     n = frames_for(seconds)
@@ -1323,11 +1054,9 @@ def fall(rig, hand='r', seconds=0.5, roll=1.0):
     k.key(0, **seated(b, m))
 
     def fold(body, leg):
-        """A leg folded under the body posed by `body`."""
         return m.folded(leg, rig.solve(body)[m.legs[leg][0]].at)
 
     def riding(make):
-        """The rider's channels, made by `make` from its Body, or none for a beast."""
         return {} if b is None else make(b, b.off)
 
     k.key(2, 'out', **m.body(-3, 0, 0, at=V(0, 0.01, 0.0)), mount_neck=V(-12, 0, 0), mount_head=V(-8, 0, 0),
@@ -1369,12 +1098,6 @@ def fall(rig, hand='r', seconds=0.5, roll=1.0):
 
 @style('victory', 'rear')
 def rear(rig, hand='r', seconds=1.2, rear=1.0, out=0.08):
-    """The mount rears, forefeet pawing, and comes down with a stamp to stand proud, its neck arched
-    and a raised foreleg up again, while the rider leans into the rear and thrusts the weapon up high,
-    and holds it there. `rear` is how high it rears: 0 for a stamp alone. `out` is how far out from
-    the shoulder the fist goes up, a share of the arm's reach, as raise's: more to hold the weapon
-    clear of a big hood (the Riders below). It is mount_grounded(). A beast with no rider rears so
-    alone."""
     b = rider(rig, hand)
     m = Steed(rig)
     n = frames_for(seconds)
@@ -1390,7 +1113,6 @@ def rear(rig, hand='r', seconds=1.2, rear=1.0, out=0.08):
         return b.arm(hand, b.near(out, -0.05, height), b.rig.aim(hand, aim, b.out(1, 0, 0)), (0.9, 0.2, -0.3))
 
     def riding(make):
-        """The rider's channels, made by `make` from its Body, or none for a beast."""
         return {} if b is None else make(b, b.off)
 
     def merged(*parts, **channels):
@@ -1426,7 +1148,6 @@ def rear(rig, hand='r', seconds=1.2, rear=1.0, out=0.08):
 
 
 def together(*parts, **channels):
-    """One pose's channels from several, the later winning."""
     out = {}
     for part in parts:
         out.update(part)
@@ -1435,30 +1156,16 @@ def together(*parts, **channels):
 
 
 def hoof(m, leg, dy, dz, pitch):
-    """A mount's `leg` with its foot off the ground: `dy` behind where it stands (ahead when
-    negative) and `dz` above it, both shares of the leg's reach, pitched by `pitch` degrees and kept
-    clear of the ground as it turns."""
     r = m.reach[leg]
     return m.foot(leg, V(0, dy * r, dz * r + max(0.0, m.lift(leg, pitch))), pitch)
 
 
 def haunches(m):
-    """The point a mount rises about on its hind legs: over its hind feet."""
     return sum((m.fetlock[leg] for leg in m.hind), Vector()) / len(m.hind) + V(0, 0, 0.15 * m.height)
 
 
 @style('cast', 'charge')
 def charge(rig, hand='r', seconds=0.7, height=4, stretch=1.0, out=16.0, wide=0.0):
-    """A charge through the foes' line: the mount gathered on its haunches, its forehand rising, as
-    the rider draws the blade back high; then springing out at full stretch, forefeet reaching and
-    hind feet pushed off, the rider leaning into it and sweeping the blade forward over the top;
-    landing on its forefeet as the blade is levelled down at the line ahead, `out` degrees out to its
-    own side, at its height on frame `height`; then the hind feet come under it, it pulls up, and the
-    blade is lifted back. Levelled, its flat is turned up, so it shows from above and behind rather
-    than edge on. `stretch` is how far the mount reaches out, and `wide` draws the blade back and
-    lifts it again that share of the arm's reach further out on its own side, clear of a big hood. It
-    is mount_grounded(). Frame 1, as it springs from its haunches, is `off`: where the charge sets off
-    on its dash (timed())."""
     b = Body(rig, hand)
     m = Steed(rig)
     n = frames_for(seconds)
@@ -1507,13 +1214,6 @@ def charge(rig, hand='r', seconds=0.7, height=4, stretch=1.0, out=16.0, wide=0.0
 
 @style('cast', 'leap')
 def leap(rig, hand='r', seconds=0.8, height=4, spring=1.0, out=1.0):
-    """A leap that comes down in a slam: the mount sunk on its haunches, forefeet tucked up, as the
-    rider rears back with the weapon drawn high over the shoulder; up and over, every foot off the
-    ground, the weapon at the top of its swing; then down onto its forefeet with a crash as the rider
-    brings the weapon down past the mount's shoulder with the body over it, at its height on frame
-    `height`; then the hind feet land and it stands. `spring` is how high it leaps, and `out` how far
-    out to its own side the blow comes down, as cut's. It is mount_grounded(). Frame 1, as it springs
-    from its haunches, is `off`: where the leap sets off on its dash (timed())."""
     b = Body(rig, hand)
     m = Steed(rig)
     n = frames_for(seconds)
@@ -1561,11 +1261,6 @@ def leap(rig, hand='r', seconds=0.8, height=4, spring=1.0, out=1.0):
 
 @style('attack', 'trample')
 def trample(rig, hand='r', seconds=0.6, rear=1.0):
-    """The mount strikes out with its forefeet, for a rider whose hands hold no weapon to strike with,
-    such as a horn and the reins: half-reared, forefeet pawing high, then struck down onto the foe
-    ahead, landing on frame 3, its head thrust down after them; a rebound, and it stands. The rider
-    leans into the rear and is jolted back as the feet come down, what it holds kept up, the rein hand
-    giving. `rear` is how high it rears. It is mount_grounded()."""
     b = Body(rig, hand)
     m = Steed(rig)
     n = frames_for(seconds)
@@ -1596,13 +1291,6 @@ def trample(rig, hand='r', seconds=0.6, rear=1.0):
 
 @style('cast', 'sound')
 def sound(rig, hand='l', seconds=0.8, height=5, rear=1.0, lift=0.0):
-    """A horn sounded from the saddle: a breath drawn, then the horn in `hand` put to the lips, the
-    rider drawn up tall, head thrown back, as the mount half-rears, forefeet off the ground and its
-    head up, at its height on frame `height`, and held while it sounds; then the mount comes down with
-    a stamp and the horn is lowered. As for the horn style on foot, the script marks the mouthpiece
-    (`mouthpiece`) and the lips (`mouth`) with joint(): the horn goes with the head as it sounds, its
-    bell tipped `lift` degrees further up. `rear` is how high the mount rises. It is
-    mount_grounded()."""
     if 'mouth' not in rig.joints or 'mouthpiece' not in rig.joints:
         raise RuntimeError('the sound style needs the joints "mouth" and "mouthpiece" marked')
     b = Body(rig, hand)
@@ -1649,18 +1337,11 @@ def sound(rig, hand='l', seconds=0.8, height=5, rear=1.0, lift=0.0):
 
 
 def haunches_point(m):
-    """The point a mount gathers onto its haunches about: above the middle of its hind feet."""
     return sum((m.fetlock[leg] for leg in m.hind), Vector()) / len(m.hind) + V(0, 0, 0.15 * m.height)
 
 
 @style('attack', 'maul')
 def maul(rig, seconds=0.53, reach=1.0, leap=1.0, heavy=1.0, jaw='mount_jaw'):
-    """A beast's lunging bite: gathered back on its haunches, its head drawn in and its jaws wide, it
-    springs forward off its hind feet, its forefeet leaving the ground a share `leap` of the way, and
-    snaps its jaws shut at full stretch on frame 3, its body thrown forward `reach` of a share of its
-    height; then it lands on its forefeet, worries what it bit with a shake of its head, and settles
-    back to stand. `heavy` (0 to 1) scales every turn down, for a great beast that lunges with its
-    weight rather than its spring; without a jaw it is a lunge of the head, as a gore with tusks."""
     m = Steed(rig)
     n = frames_for(seconds)
     h = m.height
@@ -1673,7 +1354,6 @@ def maul(rig, seconds=0.53, reach=1.0, leap=1.0, heavy=1.0, jaw='mount_jaw'):
     planted = together(*(m.planted(leg) for leg in m.legs))
 
     def sprung(lift, ahead):
-        """The forefeet off the ground, `lift` of a share of its height, tucked `ahead` forward."""
         return together(*(m.foot(leg, V(0, -ahead * h, (lift + 0.04 * i) * h), (55 + 10 * i) * leap)
                           for i, leg in enumerate(m.fore)))
 
@@ -1697,10 +1377,6 @@ def maul(rig, seconds=0.53, reach=1.0, leap=1.0, heavy=1.0, jaw='mount_jaw'):
 
 @style('victory', 'howl')
 def howl(rig, seconds=1.0, sit=1.0, heavy=1.0, jaw='mount_jaw'):
-    """A beast's victory: it sits back on its haunches, its forefeet planted, throws its head up to the
-    sky with its jaws open and howls, and holds it. `sit` is how far down onto its haunches it settles,
-    and `heavy` (0 to 1) scales the turns, as maul's does; without a jaw the head is thrown up alone, as
-    a great beast trumpets. It is mount_grounded()."""
     m = Steed(rig)
     n = frames_for(seconds)
     h = m.height
@@ -1722,15 +1398,6 @@ def howl(rig, seconds=1.0, sit=1.0, heavy=1.0, jaw='mount_jaw'):
 
 @style('cast', 'stampede')
 def stampede(rig, seconds=0.6, height=4, rear=1.0, heavy=1.0, surge=1.0):
-    """A great beast's charge through the foes' line, for an ability that dashes (the Mûmak's Trample):
-    it rocks back onto its haunches, its weight off its forefeet, then rears, its forefeet lifting and
-    its head thrown up; then it crashes down on its forefeet and surges forward, its head lowered, on
-    frame `height`, which it marks `off` too, where the dash sets off (timed()), so `move` carries it on
-    from there; a stamp forward and a settle follow, which show only if no dash carries it off. `rear`
-    is how far it rears and lifts its forefeet, `surge` how far it is thrown forward as it comes down,
-    a share of its height, and `heavy` (0 to 1) scales its turns, as maul's does. Written from a mount's
-    measurements alone (Steed), as maul and howl are, so it needs no jaw or rider. It is
-    mount_grounded()."""
     m = Steed(rig)
     n = frames_for(seconds)
     h = m.height
@@ -1757,12 +1424,6 @@ def stampede(rig, seconds=0.6, height=4, rear=1.0, heavy=1.0, surge=1.0):
 
 @style('death', 'founder')
 def founder(rig, seconds=0.5, kneel=10.0, roll=14.0, sink=0.5, heavy=1.0):
-    """A great beast going down where it stands: struck, its head flung up, it sinks as its forelegs
-    buckle, the forehand dropping `kneel` degrees, then its hind legs fold too, until it lies on its
-    belly, sunk `sink` of a share of its height and rolled `roll` degrees onto its left side, its head
-    sagged to the ground. It keeps over its own legs rather than pitching forward onto its knees as
-    `fall` does, so a beast with a long head or a load on its back ends low and inside its hex. `heavy`
-    scales the turns of its neck and head. It is mount_grounded()."""
     m = Steed(rig)
     n = frames_for(seconds)
     h = m.height
@@ -1794,10 +1455,6 @@ GIVE = 0.005
 
 
 def made(rig, clip, spec):
-    """The Clip a Rig's spec gives for `clip`, as Rig makes it: a style's name, with or without
-    options, its attack or cast retimed to the unit's Timing (timed()); or a function of the rig, which
-    times its own clip. An attack's or a cast's options may give `begin`, how far into the style's first
-    key the retimed clip begins (Timing below)."""
     if callable(spec):
         return spec(rig)
     name, options = (spec, {}) if isinstance(spec, str) else spec
@@ -1819,7 +1476,6 @@ LONGEST = {'attack': 27, 'cast': 30}
 
 
 def at_rest(rig, name, value):
-    """A channel's value in the rest pose: rig.rest's, or for one of a bone's own (`string_at`) none."""
     if name in rig.rest:
         return rig.rest[name]
     if isinstance(value, Quaternion):
@@ -1830,8 +1486,6 @@ def at_rest(rig, name, value):
 
 
 def timed(rig, clip, made_clip):
-    """An attack or a cast a style made, `made_clip`, fitted to the unit's Timing (Timing above); any
-    other clip as made."""
     t = rig.timing
     if t is None or clip not in ('attack', 'cast'):
         return made_clip
@@ -1859,10 +1513,6 @@ def timed(rig, clip, made_clip):
 
 
 def retimed(rig, made_clip, keyed, at, lead, fast, last, longest, marks, hits=None):
-    """`made_clip` with its frame `keyed` moved to `at`: from BEGIN of the way into its first key (or its own `begin`), easing into
-    it by frame `lead`; its frames up to `fast` before `keyed` drawn out over the frames from there to
-    `fast` before `at`; and its last `fast` frames to `keyed`, those on to FOLLOW after `last`, and the
-    rest at their own pace, the rest drawn in only as far as it must be to last no more than `longest`."""
     n = made_clip.frames
     pose = made_clip.pose
     end = min(last + FOLLOW, n)
@@ -1874,7 +1524,6 @@ def retimed(rig, made_clip, keyed, at, lead, fast, last, longest, marks, hits=No
     start = {name: at_rest(rig, name, value) for name, value in first.items()}
 
     def keyed_frame(f):
-        """The style's frame shown at frame f, from frame `lead` on."""
         for (f0, s0), (f1, s1) in zip(knots, knots[1:]):
             if f <= f1:
                 return s0 if f1 == f0 else s0 + (s1 - s0) * (f - f0) / (f1 - f0)
@@ -1895,14 +1544,6 @@ def retimed(rig, made_clip, keyed, at, lead, fast, last, longest, marks, hits=No
 
 
 def fit(clips, room=ROOM, pole=None, free=(), bow=None, between=False, **holding_options):
-    """A Rig's clips, `{clip: spec}` as Rig takes them, each fitted to the model (above): back comes
-    a function of the rig for each. `holding_options` go to holding(). With `bow`, the hand holding a
-    bow the model stands at full draw with, the drawing hand stays on the string or lets it down
-    (strung(), An archer at the draw below). With `between`, what the hands hold is kept in the clip's
-    room and out of the ground between frames too, as the client shows them (kept_between()): for a
-    fast blow, whose arm turns so far in a frame that it would swing what it holds out between two.
-    An attack's or a cast's room reaches further ahead (rig.ACTIONS, rig.measured())."""
-
     def fitted(rig, clip, spec):
         clip_ = made(rig, clip, spec)
         pose = clip_.pose
@@ -1920,7 +1561,6 @@ def fit(clips, room=ROOM, pole=None, free=(), bow=None, between=False, **holding
 
 
 def posed(rig, motions, bone):
-    """Where the vertices that follow `bone` are in a pose's motions: an array of (x, y, z) rows."""
     points = rig.points(bone)
     if not len(points):
         return points
@@ -1929,8 +1569,6 @@ def posed(rig, motions, bone):
 
 
 def moving_hand(rig, motions, ch, s, shift):
-    """How far to move hand `s`'s target, in the frame it is given in (the chest's, the model's, or
-    between them by `hand_s_world`), to move the hand by `shift` in the model's frame."""
     w = float(ch.get(f'hand_{s}_world', 0.0))
     chest = np.array(motions['spine'].turn.to_matrix())
     seat = np.array(motions[rig.seat].turn.to_matrix())
@@ -1938,7 +1576,6 @@ def moving_hand(rig, motions, ch, s, shift):
 
 
 def below(rig, bone):
-    """`bone` and every bone that hangs from it, such as the string and the arrow on a bow hand."""
     out = [bone]
     for name, (parent, _, _) in rig.bones.items():
         if parent in out and name not in out:
@@ -1947,11 +1584,6 @@ def below(rig, bone):
 
 
 def kept(rig, pose, room=ROOM, ahead=False):
-    """A clip's pose function with, in every frame, each hand that reaches for a target drawn in as
-    far as it must to keep what it holds (the parts on it and on the bones hanging from it) `room`
-    from the centre, and lifted as far as it must to keep them out of the ground. With `ahead`, for an
-    attack or a cast, how far is measured against the clip's room ahead (rig.measured()), so what the
-    hand holds may reach further straight ahead."""
     held = {s: below(rig, f'hand_{s}') for s in ('l', 'r')}
 
     def fitted(frame):
@@ -1983,8 +1615,6 @@ def kept(rig, pose, room=ROOM, ahead=False):
 
 
 def hull_of(points):
-    """The convex hull of some points, as the normals and offsets of its faces' planes, each normal
-    turned out: a point p is inside by min(offsets - normals @ p), below 0 outside."""
     import bmesh
 
     bm = bmesh.new()
@@ -2008,32 +1638,6 @@ def hull_of(points):
 
 
 def kept_between(rig, clip, room=ROOM, steps=BETWEEN, floor=SUNK, bend=150.0, ahead=False):
-    """A clip's pose function kept in the hex, or with `ahead`, for an attack or a cast, in its room
-    ahead too (rig.measured(), as kept() takes it), and out of the ground between its frames too, as
-    the client shows them (Rig.between()). Three.js turns each bone the short way round from one frame
-    to the next, so an arm that swings far in one frame, as a blow does between its last frame drawn
-    back and the frame it lands on, carries what its hand holds round in an arc about the shoulder,
-    reaching further out than on either frame, which fit() keeps in the hex: a long weapon can reach
-    outside the hex between two frames that keep inside. And a mount's leg folding fast can dip a
-    hoof into the ground.
-
-    Wherever, at `steps` steps from each frame to the next, what a hand holds would reach outside the
-    hex, the arm is moved on the frames either side, a few degrees at a time and by the same on both,
-    in whichever of three ways brings it in most (turned_arm()): the elbow bent further, the hand
-    drawn in towards the shoulder about it (`tuck`, to `bend` degrees from straight at most); the
-    hand, and what it holds, turned about the elbow's axis (`wrist`); or the whole arm turned about
-    the chest's upright through the shoulder (`swing`). Each turns every bone of the arm by the same
-    amount on both frames, so the arc between them keeps its shape and only comes in: re-placing the
-    hand by IK instead would change how far each bone turns, and a blow that turns near half a circle
-    in a frame would then swing the short way round, backwards. No move may take what the hand holds
-    out further between other frames, or take the hand, or what it holds, more than GIVE into the
-    convex hull of the head or of the chest (every part on `spine`: a rougher test than clash.py's,
-    which takes only the chest's material and the surface), or GIVE deeper than the clip already
-    takes it; so a blow drawn back close by the head may stay a
-    little outside the hex between frames, and finish() says so. Wherever what a hand holds would go
-    more than `floor` under the ground between frames, the hand is lifted on the frames either side,
-    the nearer more; and wherever a mount's lower leg or foot would, the mount is lifted whole, its
-    rider on it and the feet it places with it."""
     from kit import HEX_RADIUS
 
     n = clip.frames
@@ -2049,24 +1653,15 @@ def kept_between(rig, clip, room=ROOM, steps=BETWEEN, floor=SUNK, bend=150.0, ah
         return np.concatenate([posed(rig, between, b).reshape(-1, 3) for b in held[s]])
 
     def model_at(m, ch, s):
-        """Where hand `s`'s target is in the model's frame, as solve() places it: it may be out of
-        reach, beyond the wrist."""
         target = Vector(ch[f'hand_{s}_at'])
         seat = m[rig.seat](target) if rig.seat != 'root' else target
         return m['spine'](target).lerp(seat, float(ch.get(f'hand_{s}_world', 0.0)))
 
     def frame_of(m, ch, s):
-        """The turn that takes hand `s`'s channels, which are given in the chest's frame, the model's or
-        between them (`hand_s_world`), to the model's."""
         seat = m[rig.seat].turn if rig.seat != 'root' else Quaternion()
         return m['spine'].turn.slerp(seat, float(ch.get(f'hand_{s}_world', 0.0)))
 
     def turned_arm(g, s, kind, degrees):
-        """Moves hand `s`'s arm on frame g, in a way that turns each of its bones by the same amount on
-        any frame it is used on, so the arc to the next frame keeps its shape: `tuck` bends the elbow,
-        the hand drawn in about it towards the shoulder, what it holds still pointing as it did;
-        `wrist` turns the hand, and what it holds, about the elbow's axis; `swing` turns the whole arm
-        about the chest's upright through the shoulder. False if the elbow can't bend that far."""
         upper, lower, end = LIMBS[f'arm_{s}']
         m, ch = motions[g], frames[g]
         hinge = m[upper].turn @ rig._hinge(f'arm_{s}')
@@ -2095,9 +1690,6 @@ def kept_between(rig, clip, room=ROOM, steps=BETWEEN, floor=SUNK, bend=150.0, ah
     hulls = [(b, hull_of(rig.points(b))) for b in ('head', 'spine') if len(rig.points(b)) >= 4]
 
     def gap(f, s):
-        """How deep hand `s`, and what it holds, go into the convex hull of the head or the chest
-        (the parts on `spine`), on frames f and f + 1 and halfway between them, as clash.py measures
-        it: below 0 when they stay out of both."""
         deep = -math.inf
         for pose in (motions[f], rig.between(motions[f], motions[f + 1], 0.5), motions[f + 1]):
             p = held_at(pose, s)
@@ -2108,8 +1700,6 @@ def kept_between(rig, clip, room=ROOM, steps=BETWEEN, floor=SUNK, bend=150.0, ah
         return deep
 
     def reach(f, s):
-        """How far from the centre what hand `s` holds reaches between frames f and f + 1, and on
-        them, measured against the clip's room (rig.measured())."""
         far = 0.0
         for step in range(steps + 1):
             between = motions[f + step // steps] if step in (0, steps) else rig.between(motions[f], motions[f + 1], step / steps)
@@ -2197,11 +1787,6 @@ def kept_between(rig, clip, room=ROOM, steps=BETWEEN, floor=SUNK, bend=150.0, ah
 
 
 def tweened(clips, only=None, room=ROOM):
-    """A Rig's clips, `{clip: spec}` as Rig takes them, kept in their room and out of the ground
-    between frames as well as on them (kept_between()), for a script that doesn't fit() its clips: all
-    of them, or those named in `only`, an attack or a cast in its room ahead too (rig.ACTIONS). Back
-    comes a function of the rig for each, as fit() gives."""
-
     def wrapped(rig, clip, spec):
         made_clip = made(rig, clip, spec)
         if only is not None and clip not in only:
@@ -2212,10 +1797,6 @@ def tweened(clips, only=None, room=ROOM):
 
 
 class Pole:
-    """A pole one hand holds stood on the ground beside the body: a standard, a banner or a staff,
-    bound to the hand, which hold() describes from its grip up to its top. Channels for the hand,
-    planting it, carrying it, lifting it or leaning it."""
-
     def __init__(self, rig, hand):
         held = rig.held(hand)
         if held is None:
@@ -2235,20 +1816,15 @@ class Pole:
                 f'elbow_{h}': self.elbow.copy()}
 
     def planted(self):
-        """Where it stands, whatever the body does: the hand where it rests, in the model's frame."""
         return self.channels(self.wrist, Quaternion())
 
     def lifted(self, rise):
-        """Lifted straight up by `rise`, in the model's frame."""
         return self.channels(self.wrist + V(0, 0, rise), Quaternion())
 
     def carried(self, rise, tip):
-        """Carried on the chest's frame, lifted by `rise` and its top tipped `tip` degrees forward."""
         return self.channels(self.wrist + V(0, 0, rise), turn_of((tip, 0, 0)), world=0.0)
 
     def leaning(self, butt, lean, way):
-        """Its butt at `butt`, on the ground, and leaning `lean` degrees from upright towards `way`, a
-        direction across the ground."""
         way = V(way[0], way[1], 0).normalized()
         axis = math.cos(math.radians(lean)) * V(0, 0, 1) + math.sin(math.radians(lean)) * way
         turn = self.axis.rotation_difference(axis)
@@ -2256,13 +1832,6 @@ class Pole:
 
 
 def holding(rig, clip, made_clip, hand, rise=0.12, tip=8.0, clear=0.05, fall=48.0, ahead=0.95, aside=0.42):
-    """A clip's pose function (`made_clip`, a Clip of `clip`) with hand `hand` holding a pole stood on
-    the ground (fit()): planted where it stands in `idle`, `attack`, `cast` and `stun`; in `move`
-    carried on the chest's frame, tipped `tip` degrees forward and lifted by `rise`, or more if a
-    frame would bring it within `clear` of the ground; in `death`, once struck, tipping over as the
-    body goes down until it leans `fall` degrees, its top coming down ahead and in (`ahead` of a
-    turn towards the front) and its butt sliding back along the ground, so it ends across the hex
-    beside the body, `aside` from its middle; in `victory` lifted by `rise` as the weapon goes up."""
     p = Pole(rig, hand)
     pose, n = made_clip.pose, made_clip.frames
 
@@ -2299,18 +1868,6 @@ def holding(rig, clip, made_clip, hand, rise=0.12, tip=8.0, clear=0.05, fall=48.
 
 @style('cast', 'rally')
 def rally(rig, hand='r', seconds=0.8, height=4, low=1.0, steep=0.0, out=0.0, lead=0.0, elbow=0.0):
-    """A Captain's blow and rally: drawn far back, a great overhand blow down in front with the body
-    thrown behind it, at its height on frame `height`; then the weapon swept back up and thrust high
-    overhead, chest out and head up, held a moment to rally the allies round, and lowered. `low` (0
-    to 1) is how far down in front the blow ends, as chop's. For a long blade, `steep` and `out` turn
-    the blow, and the rebound after it, that many degrees further down and towards its own side, as
-    chop's do: a long blade levelled in front reaches out of the hex, so fit() draws the hand in
-    until the fist is in the chest, and the blade then sweeps up through the body to the rally.
-    `lead` turns the frame before the blow that share of `steep` and `out` as well, as chop turns its
-    frame before the blow by half of them, so a long blade turns less in the one frame it comes down
-    in, and doesn't sweep out of the hex between the two as the client shows them. `elbow` (0 to 1)
-    brings the elbow forward and down on the frame before the blow, leading the blade, as chop's does
-    (leading_elbow())."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -2353,12 +1910,6 @@ def rally(rig, hand='r', seconds=0.8, height=4, low=1.0, steep=0.0, out=0.0, lea
 
 @style('cast', 'horn')
 def horn(rig, hand='l', seconds=0.8, height=5, lift=8.0):
-    """A horn sounded: a breath drawn, then the horn in `hand` raised and its mouthpiece put to the
-    lips, the body drawn up tall, chest out and head thrown back, its bell tipped `lift` degrees
-    further up, at its height on frame `height` and held while it sounds; then lowered. The weapon
-    in the other hand is held out to the side. The script marks the horn's mouthpiece (`mouthpiece`)
-    and the lips (`mouth`) with joint(); the horn goes with the head as it sounds, so it stays at the
-    lips whatever the head does."""
     if 'mouth' not in rig.joints or 'mouthpiece' not in rig.joints:
         raise RuntimeError('the horn style needs the joints "mouth" and "mouthpiece" marked')
     b = Body(rig, hand)
@@ -2398,10 +1949,6 @@ def horn(rig, hand='l', seconds=0.8, height=5, lift=8.0):
 
 @style('cast', 'bash')
 def bash(rig, hand='r', seconds=0.7, height=4):
-    """A shield bash with the shield on the other arm: drawn in against the chest, edge on, the body
-    wound away and low; then driven straight ahead, its face square to the front, the body and the
-    hips behind it, at its height on frame `height`; held a moment, and brought back on guard. The
-    weapon is drawn back, ready to follow up."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -2426,14 +1973,10 @@ def bash(rig, hand='r', seconds=0.7, height=4):
 
 
 def degrees_of(turn):
-    """A turn as the (pitch, tilt, yaw) degrees a bone's channel takes."""
     return V(*(math.degrees(a) for a in Quaternion(turn).to_euler('XYZ')))
 
 
 class Bow:
-    """A bow drawn in hand `hand` as the model stands, the other hand (`draw`) at the nock, with the
-    string and the arrow on the bones `string` and `arrow` if the rig has them (above)."""
-
     def __init__(self, rig, hand='l', string='string', arrow='arrow'):
         if rig.held(hand) is None:
             raise RuntimeError(f'hand_{hand} holds no bow: say what it holds with hold()')
@@ -2472,16 +2015,12 @@ class Bow:
             self.quiver = (turn, foot - down * (length + 0.06))
 
     def strung(self, ch, s, nocked=False):
-        """Sets the string `s` of the way from full draw (0) to let down (1), below 0 drawn further;
-        with `nocked`, the arrow goes with it."""
         if self.string:
             ch[f'{self.string}_at'] = s * self.slack
         if self.arrow and nocked:
             ch[f'{self.arrow}_at'] = s * self.slack
 
     def on_string(self, ch, s, motions=None):
-        """Channels for the drawing hand on the string, `s` let down as strung() takes it, as it rests
-        on it at full draw: worked out from where the bow hand is."""
         motions = motions or self.rig.solve(ch)
         bow, chest = motions[f'hand_{self.hand}'], motions['spine']
         at = bow(self.wrist) + bow.turn @ (s * self.slack)
@@ -2490,30 +2029,22 @@ class Bow:
                 f'elbow_{h}': chest.turn @ self.elbow}
 
     def stowed(self, motions):
-        """Where the arrow goes in its quiver, on the bone the quiver rides (`worn`): its turn, and where
-        its head (the nock) goes."""
         worn = motions[self.worn]
         turn, at = self.quiver
         return worn.turn @ turn, worn(at)
 
     def arrow_to(self, ch, motions, turn, at):
-        """Sets the arrow's channels so it goes where `turn` and `at` say, from the bow hand's motion."""
         parent = motions[self.rig.bones[self.arrow][0]]
         back = parent.turn.inverted()
         ch[self.arrow] = degrees_of(back @ turn)
         ch[f'{self.arrow}_at'] = back @ (Vector(at) - parent(self.head))
 
     def in_hand(self, ch, motions=None):
-        """Sets the arrow's channels so it stays in the drawing hand's fingers, as it was on the string
-        at full draw, wherever the hand goes."""
         motions = motions or self.rig.solve(ch)
         hand = motions[f'hand_{self.draw}']
         self.arrow_to(ch, motions, hand.turn, hand(self.head))
 
     def swung(self, degrees, push=0.0, drop=0.0, tip=0.0):
-        """Channels for the bow hand swung `degrees` up about its shoulder (down when negative), square
-        to the shot, the bow turning with the arm, as an archer raises or lowers it; pushed `push`
-        along the shot, dropped `drop`, and the bow's top tipped `tip` degrees forward over the shot."""
         up = Quaternion(self.across, math.radians(degrees))
         tipped = Quaternion(self.across, math.radians(-tip))
         at = self.shoulder + up @ (self.bow_rest - self.shoulder) + push * (up @ self.aim) - V(0, 0, drop)
@@ -2521,9 +2052,6 @@ class Bow:
         return {f'hand_{h}_at': at, f'hand_{h}_aim': up @ tipped, f'elbow_{h}': up @ self.bow_elbow}
 
     def pointed(self, degrees, push=0.0, drop=0.0, tip=0.0, point=0.0):
-        """swung()'s channels, the bow then tipped `point` degrees further forward about the nock rather
-        than the hand, its arrow pointing at the ground: so the string, and a drawing hand on it, come no
-        higher than the nock as the bow is drawn and raised again."""
         ch = self.swung(degrees, push, drop, tip)
         if point:
             h = self.hand
@@ -2539,47 +2067,6 @@ JOLT_DRAW = 0.2
 
 def drawn_shot(rig, bow, seconds, loose, rise=0.0, recoil=1.0, string='string', arrow='arrow', mark='strike',
                deeper=0.1, quiver='back', anchor='cheek', snap=None, point=0.0, gather=1.0, wide=1.0, jolt=0.0):
-    """A shot from the full draw the model stands at (Bow), loosed on frame `loose`: the draw pulled
-    a little deeper, the shot raised `rise` degrees as it is held (a long, heavy shot), then loosed,
-    the string snapping straight and the drawing hand flying back past the ear while the bow arm
-    kicks `recoil`; then, with a quiver and an arrow bone, the hand reaches back over the shoulder,
-    draws a fresh arrow from the quiver, brings it over to the string, nocks it and draws again, as
-    it stands. The loosed arrow is put away in the quiver, which stands in for it flying. `mark` names
-    the frame it is loosed on: an attack's `strike` or a cast's `height`.
-
-    `deeper` is how far past the draw the model stands at the string is pulled before the loose, a
-    share of its travel from there to let down (Bow.slack): a little for a model at full draw, about
-    1 to draw fully one that stands half drawn. `quiver` is where the fresh arrow comes from: 'back',
-    over the shoulder from a quiver on the back, or 'hip', down beside the body from a quiver hanging
-    at the drawing hand's hip, which rides on the hips; the arrow comes up out of it point first.
-
-    `anchor` is where the drawing hand holds the string: 'cheek', by the face, for the hand to fly
-    back past the ear; or 'chin', under the chin and ahead of the face, as Legolas draws, where flying
-    back would go through it: the hand flies out past the front of its shoulder instead, goes up
-    beside the head, well out from it, to a quiver on the back, and brings the arrow down in front of
-    its shoulder and across under the chin to the string. `snap`, for a body that leans over the chin,
-    is where the hand flies to instead, (out, back, up) from where it rests on the string, as flurry()
-    takes it.
-
-    `point` and `gather` are for a bow drawn close before the face (Gorbag's): while the fresh arrow is
-    taken and nocked, the bow is tipped forward `point` degrees more about the nock (Bow.pointed()),
-    its arrow pointing at the ground, so its upper limb leans away from the face and the arrow on the
-    slack string reaches less far out; and it comes in a share `gather` as far as the string is
-    slack, rather than all the way, keeping it clear of the face, the drawing hand reaching out to
-    the string instead.
-
-    `wide` scales how far out to the drawing hand's side the fresh arrow swings on its way from the
-    quiver to the string: less for a long arrow (Lurtz's), whose point would swing out of the hex
-    between frames as the client shows them.
-
-    `jolt` (0 to 1) is how hard the loose reads at the game camera's distance, for an attack, whose
-    first frame is seen at full weight: from frame 0 the string is drawn `JOLT_DRAW` more of its
-    travel, the bow raised and pushed out and the body crouched and leaning into the shot; then on the
-    loose the body jolts back, the bow arm kicks up and out with the bow rolling forward over it, the
-    drawing hand flies well back and out (or with `anchor` 'chin' out to its side at the shoulder's
-    height), and the head follows it, all held for a few frames before the hand fetches the next
-    arrow. At 0 it is the light loose a heavy cast's shot keeps.
-    """
     if quiver not in ('back', 'hip'):
         raise ValueError(f'quiver is "back" or "hip", not "{quiver}"')
     if anchor not in ('cheek', 'chin') or (anchor == 'chin' and quiver != 'back'):
@@ -2660,7 +2147,6 @@ def drawn_shot(rig, bow, seconds, loose, rise=0.0, recoil=1.0, string='string', 
     cache = {}
 
     def relation():
-        """How the arrow sits in the hand as the hand takes it from the quiver, on frame `grab`."""
         if 'grab' not in cache:
             ch = pose(grab, relate=False)
             motions = rig.solve(ch)
@@ -2716,25 +2202,12 @@ def drawn_shot(rig, bow, seconds, loose, rise=0.0, recoil=1.0, string='string', 
 @style('cast', 'shot')
 def heavy_shot(rig, bow='l', seconds=0.8, height=6, rise=14.0, recoil=1.4, string='string', arrow='arrow',
                **drawn_options):
-    """A heavy shot from the full draw the model stands at, loosed at its height on frame `height`:
-    the bow raised `rise` degrees and held a moment for a long shot, then loosed with a harder kick,
-    and a fresh arrow drawn from the quiver (drawn_shot(), which takes `drawn_options`)."""
     return drawn_shot(rig, bow, seconds, height, rise, recoil, string, arrow, mark='height', **drawn_options)
 
 
 @style('victory', 'aloft')
 def aloft(rig, bow='l', seconds=0.8, out=0.7, height=0.7, lean=10.0, string='string', arrow='arrow',
           clench=(0.06, 0.02, -0.4)):
-    """An archer's victory from the full draw it stands at (Bow): a dip to gather as the drawing hand
-    comes off the string, then the bow thrust up and out at arm's length, past the top, standing
-    upright on its string's line with its face out to its side, so its curve shows from behind and in
-    front and its string clears the head; settling into a proud hold that the last frame keeps, chest
-    out and looking up, the drawing hand clenched at the chest. `out` and `height` place the bow hand
-    by its shoulder, in shares of the arm's reach; `lean` tips the bow's top in over the head, in
-    degrees, so its lower tip clears the hip. With fit(bow=...) the string is let down and the arrow
-    stays in the drawing hand. `clench` is where the drawing hand goes, (out, back, up) from where it
-    rests on the string, in shares of its arm's reach with x outwards on its side: down to the chest,
-    or for a model whose chest is turned under that hand, out in front of it."""
     w = Bow(rig, bow, string, arrow)
     b = Body(rig, bow)
     n = frames_for(seconds)
@@ -2763,12 +2236,8 @@ def aloft(rig, bow='l', seconds=0.8, out=0.7, height=0.7, lean=10.0, string='str
 
 
 def strung(rig, clip, made_clip, bow, string='string', arrow='arrow'):
-    """A clip's pose function for a model at full draw (Bow): in `idle` and `move` the drawing hand
-    stays on the string, wherever the bow hand goes; in `stun`, `death` and `victory` the string is
-    let down over the first frames and the drawing hand left to the style, the arrow staying in its
-    fingers, but for the death, where it falls with the bow."""
     w = Bow(rig, bow, string, arrow)
-    pose, n = made_clip.pose, made_clip.frames
+    pose = made_clip.pose
     if clip in ('idle', 'move'):
         def drawn(f):
             ch = pose(f)
@@ -2790,13 +2259,6 @@ def strung(rig, clip, made_clip, bow, string='string', arrow='arrow'):
 
 @style('cast', 'plant')
 def plant(rig, hand='r', pole='l', seconds=0.8, height=4, rise=0.2, out=0.08):
-    """A Captain's rally to the standard: the pole the other hand holds (`pole`, which hold()
-    describes from its grip up to its top, and which fit(pole=..., free=('cast',)) leaves to this
-    style) heaved up off the ground by `rise` as the body gathers under it, turned to it; then driven
-    down into the ground again with a stamp, at its height on frame `height`, as the weapon is
-    thrust up high, chest out and head up; held while the allies rally to it, and lowered. `out` is
-    how far out from the shoulder the weapon goes up, a share of the arm's reach: more takes a fist
-    held up beside a big head up past it rather than through it (Gothmog's)."""
     b = Body(rig, hand)
     p = Pole(rig, pole)
     n = frames_for(seconds)
@@ -2824,14 +2286,6 @@ def plant(rig, hand='r', pole='l', seconds=0.8, height=4, rise=0.2, out=0.08):
 
 
 def hanging(clips, bone='beard', share=0.8):
-    """A Rig's clips, `{clip: spec}` as Rig takes them or as fit() gives them, with the script's own
-    bone `bone`, which hangs from the head (a long beard, from the chin), turned in every frame to take
-    back a share `share` of the head's nod and tilt, so it hangs down the chest as the head nods,
-    looks up or lolls, rather than swinging out from it or through it; it still turns as the head
-    turns from side to side. Where that would take it under the ground, as a body slumps, it takes
-    back less, so it rests on the ground. Back comes a function of the rig for each clip, as from
-    fit()."""
-
     def hung(rig, clip, spec):
         made_clip = made(rig, clip, spec)
         pose = made_clip.pose
@@ -2858,11 +2312,6 @@ def hanging(clips, bone='beard', share=0.8):
 
 
 class Haft:
-    """A weapon held in both hands, as a mattock, a great axe or a maul is: `hand` holds it low on the
-    haft, from its grip up to its head as hold() describes it, and the other hand holds it further up,
-    where it holds it as the model stands. Channels for `hand` putting its grip where a blow goes
-    (held_at()), and for the other hand on the haft wherever that is (on())."""
-
     def __init__(self, rig, hand='r'):
         held = rig.held(hand)
         if held is None:
@@ -2879,16 +2328,10 @@ class Haft:
         self.elbow = rig.rest[f'elbow_{self.off}']
 
     def held_at(self, at, axis, face):
-        """`hand`'s wrist and turn putting its grip at `at`, the haft along `axis` up to the head and the
-        head's face towards `face`, in the model's frame."""
         turn = self.rig.aim(self.hand, axis, face)
         return Vector(at) - turn @ (self.grip - self.wrist), turn
 
     def on(self, ch, low=0.12, motions=None):
-        """Channels for the other hand holding the haft where the pose `ch` puts it, as near as it can
-        reach to where it holds it as the model stands, sliding along it no nearer the grip than `low`
-        and no further than a little short of the head; and how far short of the haft it falls, 0 if
-        it reaches."""
         motions = motions or self.rig.solve(ch)
         weapon, chest = motions[f'hand_{self.hand}'], motions['spine']
         shoulder = np.array(chest(self.rig.joint(f'shoulder_{self.off}')))
@@ -2907,13 +2350,6 @@ class Haft:
 
 
 def both_hands(clips, hand='r', held=('idle', 'move', 'attack', 'cast'), low=0.12):
-    """A Rig's clips, `{clip: spec}` as Rig takes them or as fit() gives them, for a weapon held in both
-    hands (Haft): in the clips named in `held` the other hand keeps hold of the haft wherever the
-    weapon goes, sliding along it as far as it must to reach; in the others it lets go and does as
-    the style has it, as a dazed or falling model would. Give it fit()'s clips, so the weapon is kept
-    in the hex before the other hand takes hold. A build warns where the other hand can't reach the
-    haft. Back comes a function of the rig for each clip, as from fit()."""
-
     def gripped(rig, clip, spec):
         made_clip = made(rig, clip, spec)
         if clip not in held:
@@ -2938,16 +2374,6 @@ def both_hands(clips, hand='r', held=('idle', 'move', 'attack', 'cast'), low=0.1
 
 
 def haft_blow(rig, hand, seconds, mark, frame, path, body, crouch, apart=0.24):
-    """A blow with a weapon held in both hands (Haft), its path drawn where it goes. `path` is keys of
-    (frame, ease, where the middle of the two hands goes, the way the haft points from them up to its
-    head, and the way the elbow points). The middle of the hands is a point from the middle of the
-    shoulders, in units of the shorter arm's reach; it and the haft's way have x outwards on `hand`'s
-    side. Keep the hands where both arms reach, before the chest. `hand`'s grip goes half of `apart`
-    down the haft from the middle, and both_hands() puts the other hand on the haft above it. The
-    head's face leads the swing up to frame `frame`, which it marks as `mark`, and stays down after
-    it as the weapon comes back up. `body` is keys of (frame, ease, hips, spine and head as pitch and
-    a yaw towards `hand`'s side), and `crouch` of (frame, ease, how low the hips go and how far
-    forward, shares of the leg)."""
     b = Body(rig, hand)
     h = Haft(rig, hand)
     n = frames_for(seconds)
@@ -2977,14 +2403,6 @@ def haft_blow(rig, hand, seconds, mark, frame, path, body, crouch, apart=0.24):
 
 @style('attack', 'smite')
 def smite(rig, hand='r', seconds=0.6, beard=False):
-    """A blow with a weapon held in both hands (both_hands()), `hand` low on the haft and the other
-    hand above it, as a mattock is held across the body with its head over the other shoulder: wound
-    up with the body turned to that side and the head drawn back high over that shoulder, then
-    brought over and down in an arc on that side, landing on frame 3 low before it, as the body leans
-    in behind it; a rebound, a hold, and a slow, heavy recovery. The hands stay before the chest, so
-    a long haft keeps its head in the hex, and the blow shows beside the body from behind and from
-    in front. With `beard`, the hands and the haft keep out before a long beard and clear of a big
-    helm (beard_smite(), Blows before a long beard below)."""
     if beard:
         return haft_blow(rig, hand, seconds, 'strike', BLOW, *beard_smite(BLOW))
     path = [
@@ -3013,12 +2431,6 @@ def smite(rig, hand='r', seconds=0.6, beard=False):
 
 @style('cast', 'slam')
 def slam(rig, hand='r', seconds=0.8, height=4, beard=False):
-    """A greater blow with a weapon held in both hands (both_hands()), as smite's but slammed down
-    into the ground before the other hand's side: heaved up higher, the body rising and turned away
-    to that side, then brought over and down with the whole body dropping behind it, its head
-    striking the ground at its height on frame `height` (fit() keeps it on the ground, not through
-    it); held, braced, as the ground shakes, then lifted out and back. With `beard`, as smite's, the
-    hands and the haft keep out before a long beard and clear of a big helm (beard_slam())."""
     if beard:
         return haft_blow(rig, hand, seconds, 'height', height, *beard_slam(height))
     path = [
@@ -3046,8 +2458,6 @@ def slam(rig, hand='r', seconds=0.8, height=4, beard=False):
 
 
 def beard_smite(strike):
-    """smite's keys with `beard`, for haft_blow(): the path, the body and the crouch of a blow that
-    lands on frame `strike`."""
     s = strike
     path = [
         (0, 'smooth', (-0.04, -0.76, 0.33), (-0.56, 0.49, 0.67), (0.7, 0.3, -0.5)),
@@ -3073,8 +2483,6 @@ def beard_smite(strike):
 
 
 def beard_slam(height):
-    """slam's keys with `beard`, for haft_blow(): heaved higher than smite's, the body rising, and
-    slammed down onto the ground at its height on frame `height`, the body dropping lower behind it."""
     h = height
     path = [
         (0, 'smooth', (-0.06, -0.76, 0.37), (-0.57, 0.49, 0.66), (0.7, 0.3, -0.4)),
@@ -3101,8 +2509,6 @@ def beard_slam(height):
 
 
 def let_down(rig, b, off, ahead, droop, swing):
-    """dazed's channels for the other hand, `off`, with `off_ahead` (`ahead`): where its wrist goes,
-    its turn and the way its elbow points, as the body sways (`swing`, -1 to 1)."""
     across = rig.joint('shoulder_l') - rig.joint('shoulder_r')
     front = V(across.y, -across.x, 0).normalized()
     at = b.wrist(off, 0.0, 0.03 * swing, -0.3 * droop) + ahead * rig.reach(f'arm_{off}') * front
@@ -3113,19 +2519,6 @@ def let_down(rig, b, off, ahead, droop, swing):
 @style('cast', 'flurry')
 def flurry(rig, bow='l', seconds=0.8, height=3, shots=5, every=3, deeper=0.5, recoil=0.7, snap=(0.08, 0.1, 0.03),
            sweep=0.0, string='string', arrow='arrow', point=0.0):
-    """A flurry of shots from the draw the model stands at (Bow): drawn `deeper` (as drawn_shot() takes
-    it) and loosed at its height on frame `height`, then again every `every` frames, `shots` in all,
-    the drawing hand snapping back from each loose and catching the string again at once with a fresh
-    arrow from its fingers, drawing and loosing while the bow arm kicks (`recoil`) and steadies. After
-    the last the hand flies back, comes to the string again and draws as the model stands. Each loosed
-    arrow is put away in the quiver, which stands in for it flying, and the fresh one is on the string
-    as the hand takes it. `snap` is where the hand snaps to from each loose, (out, back, up) on the chest
-    from where it rests on the string, x outwards on its side: back past the cheek for a model that
-    draws to it, out to its side for one that draws to under its chin, ahead of its face. `sweep` turns
-    the body that many degrees across the shots, from the weapon's side round to the other, an arrow
-    for each of several foes: a volley. `point` tips the bow forward that many degrees more as the hand
-    catches the string after the last, its arrow pointing at the ground, as drawn_shot() takes it, for a
-    bow drawn close before the face."""
     w = Bow(rig, bow, string, arrow)
     b = Body(rig, bow)
     n = frames_for(seconds)
@@ -3194,16 +2587,6 @@ def flurry(rig, bow='l', seconds=0.8, height=3, shots=5, every=3, deeper=0.5, re
 
 @style('attack', 'bolt')
 def bolt(rig, hand='r', seconds=0.6, rise=10.0, reach=1.0, lunge=1.0):
-    """A bolt loosed from the hand, a sorcerer's attack: what it holds (hold(): an open hand from its
-    wrist to its fingertips with its palm as the face, or a light held up in it) drawn back behind the
-    shoulder and turned up on frame 0, seen at full weight, the body turned away from the foe and
-    rocked back; then punched out at it at the height of the shoulder, the arm straight, reaching for a
-    point `reach` (in shares of the arm's length) beyond where it can, so it stays straight as the
-    lunge carries the shoulder forward, the face to the foe and tipped `rise` degrees up, loosing the
-    bolt on frame 3 as the body lunges in after it `lunge` (0 to 1), the shoulder driven forward and
-    the other hand flung back, unless
-    fit() holds a staff in it; held a few frames, and drawn back. The bolt leaves from the middle of
-    what it holds, a little before its face (its muzzle)."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -3238,11 +2621,6 @@ def bolt(rig, hand='r', seconds=0.6, rise=10.0, reach=1.0, lunge=1.0):
 
 @style('cast', 'beacon')
 def beacon(rig, hand='r', seconds=0.8, height=5, out=0.1):
-    """A light held up as a beacon (Galadriel's star-glass, which hold() describes from the fist up to
-    the top of its light): drawn in before the breast, the body gathered over it; then lifted high
-    overhead at full stretch, `out` of the arm's reach out from the shoulder, at its height on frame
-    `height`, the body drawn up tall and the head thrown back, the other hand spread out low; held while
-    it shines, and lowered."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -3265,18 +2643,6 @@ def beacon(rig, hand='r', seconds=0.8, height=5, out=0.1):
 
 
 def robed(clips, bone='robe', share=0.8, sway=0.4, kick=0.25):
-    """A Rig's clips, `{clip: spec}` as Rig takes them or as fit() gives them, for a robe or a long coat
-    to the ground whose lower part, below the knees, is on a bone of the script's own, `bone`, hanging
-    from the root (units/ringwraith.py): in every frame it goes where the hips take it and turns as they
-    turn about the upright, but takes back a share `share` of their pitch and tilt, so it hangs plumb
-    under the body; it twists after the knees, `sway` of the way the line between them turns, and its
-    hem lifts on the side of the knee that comes forward, `kick` as many degrees as it twists, so a
-    stride shows through it; and it rests on the ground where the hips would take it under, so the
-    body sinks into it as they go down, as into a skirt that lies on the ground. Build the robe above it on
-    the hips, reaching down inside it, so no gap opens as the body sinks. As it hangs from the root it
-    is no part of the trunk (rig.trunk), so grounded() lets the hips go down into it. Back comes a
-    function of the rig for each clip, as from fit()."""
-
     def wrapped(rig, clip, spec):
         made_clip = made(rig, clip, spec)
         pose = made_clip.pose
@@ -3307,11 +2673,6 @@ def robed(clips, bone='robe', share=0.8, sway=0.4, kick=0.25):
 
 @style('cast', 'grasp')
 def grasp(rig, hand='r', seconds=0.7, height=4, reach=1.0):
-    """A hand thrust out to seize the enemy, a Nazgûl's Black Breath: reared up and back, the empty
-    other hand drawn back by its shoulder and the weapon low by the hip; then the hand thrust out at
-    the enemy's face, the body leaning in after it and the head thrust forward, furthest on frame
-    `height`; held as it clutches, hunched over it, and drawn back. `reach` is how far the hand goes,
-    a share of the arm's."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -3335,14 +2696,6 @@ def grasp(rig, hand='r', seconds=0.7, height=4, reach=1.0):
 
 @style('cast', 'riposte')
 def riposte(rig, hand='r', seconds=0.8, height=5, reach=1.0, rise=12.0, out=20.0, cover=1.0):
-    """A parry and a riposte, a Guardian's strike from behind its shield: the shield on the other arm
-    (hold() describes it from the grip up, facing the enemy) thrust up before the face as the body
-    sets low behind it, the blade cocked back by the shoulder; then the shield swept out to its side
-    as the blade is driven out past it and up at the enemy, `rise` degrees above level, with the body
-    behind it, furthest on frame `height`; held, drawn back, and on guard again. `reach` is how far
-    the hand goes, a share of the arm's; `out` turns the thrust that many degrees towards the weapon's
-    own side, so it shows past the body from behind; and `cover` is how far across the face the shield
-    comes."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -3382,31 +2735,16 @@ def riposte(rig, hand='r', seconds=0.8, height=5, reach=1.0, rise=12.0, out=20.0
 
 
 def staff_at(p, at, axis, world=1.0):
-    """Channels for pole `p`'s hand (Pole) holding it with its grip at `at` and the staff along `axis`
-    from the grip up, turned the least way from where it stands: in the model's frame, or with `world`
-    0 on the chest's."""
     turn = p.axis.rotation_difference(Vector(axis).normalized())
     return p.channels(Vector(at) - turn @ (p.grip - p.wrist), turn, world)
 
 
 def staff_way(b, p, lean, inward=0.0, out=0.0):
-    """The way pole `p` points from its grip, from where it stands tipped `lean` degrees forward (back
-    when negative), turned `inward` degrees across the front towards the other hand's side and tipped
-    `out` degrees out to its own side (Body `b`, for the hand that holds it)."""
     return turn_of((0, 0, b.yaw(-inward))) @ turn_of((0, b.yaw(out), 0)) @ turn_of((lean, 0, 0)) @ p.axis
 
 
 @style('attack', 'point')
 def point(rig, hand='r', seconds=0.6, tip=55.0, inward=18.0, back=30.0, rise=0.65, thrust=0.3, lunge=1.0):
-    """A sorcerer's shot from the head of a staff stood beside the body (hold() describes it from the
-    grip up to its head; fit(pole=..., free=('attack',)) leaves it to this style). On frame 0, seen at
-    full weight, it is lifted and its head drawn `back` degrees back over the shoulder, the body turned
-    away to it and rocked back on its heels; then swung over the hand, which rises `rise` of the arm's
-    reach by the body, and thrust out at the foe on frame 3, `thrust` of the arm's reach ahead, its
-    head `tip` degrees forward from upright, near level, and `inward` degrees in across the front, as
-    the body lunges in after it `lunge` (0 to 1) and the other hand is flung back: the shot leaves
-    from its head. Held there a few frames, then drawn back and set down again where it stands. The
-    hand stays close by the body, so a long staff's head and butt stay in the attack's room."""
     b = Body(rig, hand)
     p = Pole(rig, hand)
     n = frames_for(seconds)
@@ -3442,13 +2780,6 @@ def point(rig, hand='r', seconds=0.6, tip=55.0, inward=18.0, back=30.0, rise=0.6
 
 @style('cast', 'bar')
 def bar(rig, hand='r', seconds=0.8, height=4, ahead=0.45, lift=0.65, back=15.0, lean=8.0, thrust=True):
-    """Barring the way with a staff stood beside the body (hold() from the grip up to its head;
-    fit(pole=..., free=('cast',)) leaves it to this style): on frame 0, seen at full weight, it is
-    heaved up high, its foot `lift` off the ground and its head tipped `back` degrees back, the body
-    drawn up and leaning back; then struck down, its foot hitting the ground `ahead` (a share of the
-    leg) in front of where it stands, at its height on frame `height`, the staff leaning `lean` degrees
-    back towards the body as the body drops behind it, and with `thrust` the other hand thrust out and
-    up at the foe; held as the ground shakes, and set back down where it stands."""
     b = Body(rig, hand)
     p = Pole(rig, hand)
     n = frames_for(seconds)
@@ -3483,14 +2814,6 @@ def bar(rig, hand='r', seconds=0.8, height=4, ahead=0.45, lift=0.65, back=15.0, 
 
 @style('cast', 'hurl')
 def hurl(rig, hand='r', seconds=0.8, height=4, tip=58.0, inward=12.0, lift=0.35, gaze=True):
-    """Fire hurled from the head of a staff stood beside the body at a foe far off (hold() from the grip
-    up to its head; fit(pole=..., free=('cast',)) leaves it to this style): on frame 0, seen at full
-    weight, the staff is raised high, upright, the hand `lift` above where it holds it, the body drawn up
-    tall, and with `gaze` the other hand holds what it carries up before the face, the head bowed to it,
-    seeking the foe; the staff is tipped back, gathering, then swept over and down until its head points
-    at the foe far off, `tip` degrees forward from upright and `inward` degrees in across the front, at
-    its height on frame `height`, as the body is thrown after it and the other hand swings down and back;
-    held, and set back down where it stands."""
     b = Body(rig, hand)
     p = Pole(rig, hand)
     n = frames_for(seconds)
@@ -3527,16 +2850,6 @@ def hurl(rig, hand='r', seconds=0.8, height=4, tip=58.0, inward=12.0, lift=0.35,
 
 @style('cast', 'flock')
 def flock(rig, hand='l', seconds=0.8, height=4, bird='bird', lift=0.3, fly=(0.38, 0.55, 0.12), facing=-100.0):
-    """Birds called down on the foe, as Radagast calls his flock: on frame 0, seen at full weight, the
-    staff stood beside the body (hold() from the grip up to its head; fit(pole=..., free=('cast',))
-    leaves it to this style) is gripped where it stands and the other hand, a bird perched on its fist
-    on a bone of the model's own (`bird`, hanging from the hand), is drawn in low before the chest, the
-    body crouched over them; then both are flung up, the staff raised high, the hand `lift` above where
-    it holds it, and the fist thrown up and out to its side, the head thrown back, at its height on
-    frame `height`, as the bird leaps from the fist and flies out and up towards the foe, `fly` (ahead,
-    up and out to the fist's side) from where it sat, clear of the head, turned `facing` degrees about
-    the upright to face the way it flies; it circles back and lands on the fist again as both come
-    down."""
     b = Body(rig, hand)
     p = Pole(rig, hand)
     n = frames_for(seconds)
@@ -3589,12 +2902,6 @@ def flock(rig, hand='l', seconds=0.8, height=4, bird='bird', lift=0.3, fly=(0.38
 
 
 def resting(clips, hand='l', bone='hips', held=('idle', 'move', 'attack')):
-    """A Rig's clips, `{clip: spec}` as Rig takes them or as fit() gives them, with `hand` resting on a
-    part that `bone` carries, as a hand rests on the hilt of a sword sheathed at the hip: in the clips
-    named in `held` it goes where `bone` takes it as the model stands, turned with it, whatever the
-    chest does; in the others it does as the style has it. Back comes a function of the rig for each
-    clip, as from fit()."""
-
     def on(rig, clip, spec):
         made_clip = made(rig, clip, spec)
         if clip not in held:
@@ -3619,13 +2926,6 @@ def resting(clips, hand='l', bone='hips', held=('idle', 'move', 'attack')):
 
 @style('cast', 'riddle')
 def riddle(rig, hand='r', seconds=0.7, height=4, wide=0.4, clear=0.3, up=(-0.05, -0.25, 0.1)):
-    """A riddle in the dark, and a stab while the foe puzzles over it (Bilbo's Riddles in the Dark):
-    lunge()'s stab, with the free hand, which the model holds up by its head, raised higher with its
-    finger up as the blade is drawn back, and held up before the face as the blade goes in, furthest
-    on frame `height`, rather than flung back. `up` is where that hand goes as the blade goes in, from
-    where it rests: (out, back, up) in shares of its arm's reach. The blade comes back out by the hip,
-    `clear` of the arm's reach further out than lunge() brings it, so the fist clears a round belly;
-    `wide` is lunge()'s."""
     clip = lunge(rig, hand, seconds, height, wide=wide)
     k = clip.pose
     b = Body(rig, hand)
@@ -3640,12 +2940,6 @@ def riddle(rig, hand='r', seconds=0.7, height=4, wide=0.4, clear=0.3, up=(-0.05,
 
 
 class Stone:
-    """A stone that a hand throws and then takes another from a pouch (Pippin's): on a bone of the
-    model's own (`bone`, hanging from the hand, from the stone's middle out), which stays in the hand's
-    fingers until it is thrown, waits in the pouch while the hand comes round to it, standing in for
-    the stone the viewer flies, and is in the fingers again as they come out of the pouch. The joint
-    `pouch` marks where a stone waits inside the pouch, which rides `worn`, the hips."""
-
     def __init__(self, rig, hand='r', bone='stone', worn='hips'):
         if bone not in rig.bones or 'pouch' not in rig.joints:
             raise RuntimeError(f'a thrown stone needs a bone "{bone}" and the joint "pouch"')
@@ -3654,17 +2948,12 @@ class Stone:
         self.wrist = rig.joint(f'wrist_{hand}')
         self.pouch = rig.joint('pouch')
 
-    def dip(self, b, hips_at=V(0, 0, 0), rise=0.04):
-        """Channels for the hand down at the pouch, reaching into it from outside, pointing down and in
-        with its palm in, so the stone in its fingers is `rise` above where one waits: in the model's own
-        frame, with the hips moved by `hips_at` and not turned."""
+    def dip(self, b, hips_at=(0, 0, 0), rise=0.04):
         aim = self.rig.aim(self.hand, b.out(-0.3, 0.0, -0.95), b.out(-0.95, 0.0, 0.3))
         at = self.pouch + Vector(hips_at) + V(0, 0, rise) - aim @ (self.head - self.wrist)
         return b.arm(self.hand, at, aim, (0.7, 0.6, 0.0), world=1.0)
 
     def stowed(self, ch):
-        """Sets the stone's channels so it waits in the pouch, turned as it rests, wherever the pouch's
-        bone takes it."""
         motions = self.rig.solve(ch)
         parent = motions[self.rig.bones[self.bone][0]]
         worn = motions[self.worn]
@@ -3674,9 +2963,6 @@ class Stone:
         return ch
 
     def thrown(self, pose, loose, fetch):
-        """`pose`'s channels with the stone in the pouch from frame `loose`, when it is let go, until
-        frame `fetch`, when the hand is in the pouch, and in the hand's fingers otherwise."""
-
         def posed(f):
             ch = pose(f)
             if loose <= f < fetch:
@@ -3689,12 +2975,6 @@ class Stone:
 
 
 def stone_throw(rig, hand, seconds, mark, frame, path, body, stone, fetch_body):
-    """A throw from a hand cocked by the head (Pippin's), its path drawn where it goes: `path` gives
-    (frame, ease, wrist by the shoulder in shares of the arm's reach, the hand's direction, the spine's
-    pitch and yaw) at each key up to the follow-through, the stone let go on `frame`; `body` gives
-    more channels at frames. Then the hand goes down to the pouch for the next stone (Stone.dip()), its
-    body bent over it as `fetch_body` says, comes up out by the shoulder and is cocked again by the
-    head, as it rests."""
     b = Body(rig, hand)
     s = Stone(rig, hand, stone)
     n = frames_for(seconds)
@@ -3722,11 +3002,6 @@ def stone_throw(rig, hand, seconds, mark, frame, path, body, stone, fetch_body):
 
 @style('attack', 'pelt')
 def pelt(rig, hand='r', seconds=0.67, stone='stone', wide=0.0):
-    """A stone thrown overhand from a hand cocked by the head (Pippin's): drawn back further behind
-    the shoulder, the body turned and leaning back; whipped over the shoulder, wide of the curls, and
-    let go on frame 3 with the arm out ahead and the weight thrown forward; a follow-through down in
-    front; then the next stone fetched from the pouch at the hip (stone_throw()). `wide` brings it over
-    that share of the arm's reach further out on its own side."""
     b = Body(rig, hand)
     leg = b.leg
     path = [
@@ -3746,11 +3021,6 @@ def pelt(rig, hand='r', seconds=0.67, stone='stone', wide=0.0):
 
 @style('cast', 'skim')
 def skim(rig, hand='r', seconds=0.8, height=4, stone='stone'):
-    """A stone skimmed side-arm, low and flat, to skip from foe to foe (Pippin's Stone toss): crouched
-    and turned to its side with the hand drawn back low and wide by the hip; whipped round level at the
-    waist and let go on frame `height`, its height, with the arm out ahead and the body low and turned
-    through after it; a follow-through across the front; then the next stone fetched from the pouch at
-    the hip (stone_throw())."""
     b = Body(rig, hand)
     leg = b.leg
     path = [
@@ -3769,8 +3039,6 @@ def skim(rig, hand='r', seconds=0.8, height=4, stone='stone'):
 
 
 def pinned(rig, ch, paw):
-    """Sets `ch`'s channels for the hand `paw` flat on the ground where it rests, whatever the body
-    does."""
     ch[f'hand_{paw}_at'] = rig.joint(f'wrist_{paw}')
     ch[f'hand_{paw}_aim'] = Quaternion()
     ch[f'hand_{paw}_world'] = 1.0
@@ -3779,11 +3047,6 @@ def pinned(rig, ch, paw):
 
 
 def paw_down(clips, paw='l', held=('stun', 'victory')):
-    """A Rig's clips, `{clip: spec}` as Rig takes them, with the hand `paw` flat on the ground where it
-    rests in the clips named in `held`, as a creature on all fours keeps a forepaw down (Gollum's),
-    and the body kept out of the ground (grounded()); in the others it does as the style has it. Back
-    comes a function of the rig for each clip, as from fit()."""
-
     def on(rig, clip, spec):
         made_clip = made(rig, clip, spec)
         if clip not in held:
@@ -3795,16 +3058,11 @@ def paw_down(clips, paw='l', held=('stun', 'victory')):
 
 
 def darting(u, turns=2, sharp=4.0):
-    """A look that darts, over a loop, from -1 to 1: held one way, then darted to the other, `turns`
-    times each way a loop; the higher `sharp`, the quicker the dart."""
     return math.tanh(sharp * math.sin(math.tau * turns * u)) / math.tanh(sharp)
 
 
 @style('idle', 'lurk')
 def lurk(rig, hand='r', paw='l', seconds=2.4, breath=1.0, look=8.0):
-    """Crouched like a prowling creature, the hand `paw` flat on the ground and the other lifted
-    (Gollum's): quick, shallow breaths, six to a loop, a slow rock from side to side, the head darting
-    `look` degrees one way and then the other as it watches, and the lifted hand's fingers flexing."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -3826,13 +3084,6 @@ def lurk(rig, hand='r', paw='l', seconds=2.4, breath=1.0, look=8.0):
 @style('move', 'scuttle')
 def scuttle(rig, hand='r', paw='l', seconds=0.5, heavy=0.2, stride=0.32, lift=0.09, lean=6.0, reach=0.8, rise=0.08,
             splay=0.7, flat=0.3):
-    """A creature's scuttle, low and quick (Gollum's): run()'s two strides a cycle, short and low on bent
-    legs, with the hand `paw` pawing along the ground like a third foot, down with the foot on the
-    other side, its stride `reach` of the feet's and lifted `rise` of the leg as it comes forward; the
-    lifted hand held up, clawing. `splay` turns the knees that share of the way from where they point
-    as it stands to level, so legs folded like a frog's fold out to the sides rather than up over
-    the back. `flat` is the share of run()'s roll of each foot from heel to toe it keeps: long, flat
-    feet rolled up onto their toes would lift the whole leg high. It is grounded()."""
     clip = run(rig, hand, seconds, heavy=heavy, stride=stride, lift=lift, lean=lean, carry='high', off='steady')
     n = clip.frames
     leg = min(rig.reach('leg_l'), rig.reach('leg_r'))
@@ -3867,10 +3118,6 @@ def scuttle(rig, hand='r', paw='l', seconds=0.5, heavy=0.2, stride=0.32, lift=0.
 
 @style('attack', 'rake')
 def rake(rig, hand='r', paw='l', seconds=0.53, wide=0.3):
-    """A claw raked down at the foe (Gollum's): the lifted hand drawn up and back beside the head, `wide`
-    of the arm's reach further out from it, the body reared back on its haunches; raked down and
-    across in front on frame 3 as the body lunges after it, the head thrust out; held, and drawn back.
-    The hand `paw` stays flat on the ground. It is grounded()."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -3896,11 +3143,6 @@ def rake(rig, hand='r', paw='l', seconds=0.53, wide=0.3):
 
 @style('cast', 'bites')
 def bites(rig, hand='r', paw='l', seconds=0.8, height=4, every=3, count=3):
-    """Bites at the foe as fast as the jaws can snap (Gollum's My precious): gathered, the head drawn back
-    and the lifted hand cocked; then the body lunging and the head thrust out and snapping down,
-    `count` times, the first on frame `height`, its height, and one `every` few frames after, the body
-    drawn back a little between, as the lifted hand clutches the foe before it; then back. The hand
-    `paw` stays flat on the ground. It is grounded()."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -3927,10 +3169,6 @@ def bites(rig, hand='r', paw='l', seconds=0.8, height=4, every=3, count=3):
 
 @style('stun', 'cowed')
 def cowed(rig, hand='r', paw='l', seconds=1.2, droop=0.5, sink=0.03):
-    """Dazed on all fours (Gollum's): dazed()'s swaying body and lolling head, the hand `paw` flat on
-    the ground and the lifted hand sunk `sink` lower, limp, swaying a little with the body; both are
-    kept where they hang whatever the chest does, since a hand held far out before the body would
-    swing into the ground as it slumps. It is grounded()."""
     clip = dazed(rig, hand, seconds, droop=droop)
     n = clip.frames
     wrist = rig.joint(f'wrist_{hand}')
@@ -3952,9 +3190,6 @@ def cowed(rig, hand='r', paw='l', seconds=1.2, droop=0.5, sink=0.03):
 
 @style('death', 'sprawl')
 def sprawl(rig, hand='r', paw='l', seconds=0.5):
-    """Struck: reared back with a shriek, the head thrown back and the lifted hand flung up; then down
-    flat on the belly, the hands splayed on the ground ahead and the legs sprawled behind, the head
-    down between the hands (Gollum's). Ends low inside the hex; it is grounded()."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -3979,14 +3214,6 @@ def sprawl(rig, hand='r', paw='l', seconds=0.5):
 
 
 def swaying(clips, bone, share=0.0, lag=2, drag=0.5):
-    """A Rig's clips, `{clip: spec}` as Rig takes them or as fit() gives them, with the script's own bone
-    `bone`, which hangs from another (a long beard from the chin, leaves on a head, a branch), swaying
-    after it: in every frame it turns as its parent turned `lag` frames before, `drag` of the way, so it
-    trails behind a turn, a bow or a heave and catches up as its parent stops; and it takes back a share
-    `share` of its parent's tilt from upright, so a beard hangs down from the chin as the body bows or
-    rears, rather than swinging out from the chest or into it. A loop trails across its seam, so it still
-    loops; a one-shot clip trails from its first frame. Where it would go under the ground, it turns
-    less, so it rests on the ground. Back comes a function of the rig for each clip, as from fit()."""
     up = V(0, 0, 1)
 
     def swayed(rig, clip, spec):
@@ -3996,7 +3223,6 @@ def swaying(clips, bone, share=0.0, lag=2, drag=0.5):
         seen = {}
 
         def hung(f):
-            """Frame f's channels, the parent's turn, and the turn the bone would hang at."""
             if f not in seen:
                 ch = pose(f)
                 turn = rig.solve(ch)[parent].turn
@@ -4027,8 +3253,6 @@ def swaying(clips, bone, share=0.0, lag=2, drag=0.5):
 
 
 def placed(rig, ch, bone, at, turn):
-    """Channels with the script's own bone `bone` moved so its head is at `at` and it is turned by
-    `turn`, both in the model's own frame, wherever its parent is."""
     parent = rig.solve(ch)[rig.bones[bone][0]]
     back = parent.turn.inverted()
     ch[bone] = degrees_of(back @ turn)
@@ -4038,16 +3262,6 @@ def placed(rig, ch, bone, at, turn):
 
 @style('cast', 'heave')
 def heave(rig, hand='r', seconds=0.8, height=4, boulder='boulder', inside='boulder_inside', fetch=13, room=ROOM):
-    """A boulder hurled at the foe and another torn up from the ground (Treebeard's Boulder): drawn back
-    high behind the shoulder in the hand it lies on, the body turned and rearing; heaved up over the
-    shoulder and lobbed out ahead, let go at its height on frame `height` with the weight thrown after
-    it; the arm swept on down in front as the body bows over it, down to the ground, where on frame
-    `fetch` the hand grips another and tears it up, turning it back onto the palm as the body rises.
-
-    The boulder is on a bone of the model's own, `boulder`, hanging from the hand from its middle, and
-    hold() describes it from the palm to its middle. It flies on out of the hand for a frame after it
-    is let go, as far as its room ahead lets it, then waits inside the body at the joint `inside` (on the
-    spine), standing in for the one hurled, until the hand tears up another."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -4093,14 +3307,11 @@ def heave(rig, hand='r', seconds=0.8, height=4, boulder='boulder', inside='bould
     size = float(np.hypot(*(points - np.array(middle))[:, :2].T).max()) if len(points) else 0.0
 
     def reaching(centre):
-        """How far the boulder reaches with its middle at `centre`, on the ground and measured against
-        the cast's room (rig.measured()): its far side, straight out from the centre."""
         r = centre.length
         edge = centre * ((r + size) / r) if r > 1e-9 else centre
         return float(measured(np.array([[edge.x, edge.y, 0.0]]), True)[0])
 
     def held(f):
-        """Where the boulder's middle is and how it is turned in frame f, in the hand."""
         m = rig.solve(pose(f))[hand_bone]
         return m(middle), m.turn
 
@@ -4127,14 +3338,6 @@ def heave(rig, hand='r', seconds=0.8, height=4, boulder='boulder', inside='bould
 
 
 def draped(clips, bone='cape', share=0.5, hang=0.0, slack=0.05, room=ROOM):
-    """A Rig's clips, `{clip: spec}` as Rig takes them or as fit() gives them, for a long cape, down to the
-    hem of a robe, on the script's own bone `bone`, which hangs from the spine (units/sauron.py). In every
-    frame it swings a share `share` of what a style swings a cape, as a long cape swings less than a short
-    one, and lies on the back as the body bows; with `hang` it takes back that share of the spine's tilt
-    from upright, so it hangs more from the shoulders. Where its hem would come in under the body, nearer
-    the hips than it hangs at rest by more than `slack`, or go under the ground as the body sinks, it
-    swings back out; and where any of it would reach out of the hex, `room` from the centre, it swings
-    in, which comes first. Back comes a function of the rig for each clip, as from fit()."""
     up = V(0, 0, 1)
 
     def fitted(rig, clip, spec):
@@ -4157,11 +3360,9 @@ def draped(clips, bone='cape', share=0.5, hang=0.0, slack=0.05, room=ROOM):
             points = posed(rig, motions, bone)
 
             def turned_back(degrees):
-                """The world turn hung, turned `degrees` further back about the X axis through its top."""
                 return Quaternion(V(1, 0, 0), math.radians(degrees)) @ hung
 
             def where(degrees):
-                """Its hem, and its points, turned so."""
                 turn = turned_back(degrees) @ spine.inverted()
                 moved = (points - np.array(top)) @ np.array(turn.to_matrix()).T + np.array(top)
                 return top + turn @ (cape(hem) - top), moved
@@ -4171,7 +3372,6 @@ def draped(clips, bone='cape', share=0.5, hang=0.0, slack=0.05, room=ROOM):
                 return float(np.hypot(moved[:, 0], moved[:, 1]).max()) if len(moved) else 0.0
 
             def under(degrees):
-                """In under the body, or under the ground, turned so."""
                 at, moved = where(degrees)
                 return (at - hips).y < behind or (len(moved) and float(moved[:, 2].min()) < -TOUCH)
 
@@ -4198,33 +3398,6 @@ def draped(clips, bone='cape', share=0.5, hang=0.0, slack=0.05, room=ROOM):
 
 @style('attack', 'smash')
 def smash(rig, hand='r', seconds=0.6, out=10.0, inward=8.0, drop=0.0, coil=0.0, slow=0, onto=False):
-    """An overhand blow with a weapon too long to swing level in the hex, a great mace or maul in one
-    hand (Sauron's), its path drawn where it goes: raised up and back over the shoulder, the body turned
-    to its side and rearing; swung up over the top with the fist high and drawn back over the shoulder,
-    so its head stays in the hex as it passes level over the head; then brought down steep, out before
-    the weapon's side, nearly upright, to land on frame 3 low by the knee as the body bows in behind it,
-    where it shows past the body from behind; a
-    rebound and a hold; then lifted back up across the front of the body, where there is room for its
-    head, and up past the face to rest. `out` turns the blow that many degrees to its own side, so it
-    shows past the body from behind; `inward` turns its pass over the top that many in over the head, so
-    its head stays in the hex.
-
-    `drop` (0 to 1) is for a weapon so long that, swung from level over the head down to the knee in
-    the one frame before the blow lands, it would sweep level out of the hex between the two frames as
-    the client shows them (fit()'s `between`): on frame 2 its head has already come over the top and
-    dropped steep past its own side, the fist kept back by the shoulder, so it passes level over the
-    head between frames 1 and 2, with the fist still back, and only then is the fist driven down and
-    forward.
-
-    `coil` and `slow` keep it in the hex between frames, as the client shows them (Blows kept in the
-    hex between frames, below): `coil` keeps the body turned that many degrees further to the
-    weapon's side on frame 2, the hips half as far, so it uncoils into the blow and the arm swings
-    less between frames 2 and 3; `slow` lifts the weapon back that many frames later, so it swings
-    across the front over more frames.
-
-    `onto` brings the blow down before the body onto the foe ahead instead of by the knee, using the
-    room an attack has ahead of the hex (docs/viewer-spec.md section 4, Size), and the other options
-    don't apply to it (smash_onto())."""
     if onto:
         return smash_onto(rig, hand, seconds)
     b = Body(rig, hand)
@@ -4269,20 +3442,6 @@ def smash(rig, hand='r', seconds=0.6, out=10.0, inward=8.0, drop=0.0, coil=0.0, 
 
 
 def smash_onto(rig, hand, seconds):
-    """smash with `onto` (Sauron's): the blow comes down before the body onto the foe in the next hex,
-    rather than by the knee. Raised up and back over the shoulder as smash raises it, the body turned to
-    the weapon's side and rearing; then the fist high over the head, the head coming over upright; then
-    on frame 3 driven down and forward, the arm reaching ahead and in towards the middle, the head 50
-    degrees below level before the chest, the body bowed into it and turned the other way, so the
-    weapon's shoulder leads; a rebound and a hold, the head still on the foe; then lifted back as smash
-    lifts it, across the front past the belly and up before the chest, to rest.
-
-    The arm swings the head down in a plane by the middle, inside the 30 degrees ahead where an attack
-    may reach 1.3, so it needs neither smash's `drop` nor `coil` to keep it in its room between frames:
-    a weapon swung down the weapon's own side, at the shoulder's width, would reach out past the edge of
-    the wedge, where the room is the hex's. The fist can't reach further ahead than the arm is long, so
-    the body turns the weapon's shoulder forward to carry it there. A melee attack lunges at its blow
-    (docs/viewer-spec.md section 5), which takes the head the rest of the way onto the foe."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -4324,12 +3483,6 @@ def smash_onto(rig, hand, seconds):
 
 @style('cast', 'reap')
 def reap(rig, hand='r', seconds=0.8, height=4, drop=70.0, turn=45.0):
-    """A great sweep of a weapon too long to swing level in the hex (Sauron's Sweep): held out before
-    the weapon's side and tipped down steeply, `drop` degrees below level, it is swept round the front
-    by the body as it turns, its head scything through the foes at the height of their knees: wound up
-    turned far to its own side, straight ahead at its height on frame `height`, and on round to the
-    other side, `turn` degrees either way between the hips and the spine, then held there, braced, and
-    brought back. The hand stays before the chest, so the head keeps inside the hex all the way round."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -4339,8 +3492,6 @@ def reap(rig, hand='r', seconds=0.8, height=4, drop=70.0, turn=45.0):
     d = math.radians(drop)
 
     def held(across, at):
-        """The hand before the chest, its weapon tipped down and turned `across` degrees from ahead
-        towards the other side."""
         a = math.radians(across)
         way = b.out(-math.sin(a) * math.cos(d), -math.cos(a) * math.cos(d), -math.sin(d))
         return b.arm(hand, b.near(*at), b.rig.aim(hand, way, b.out(-math.cos(a), math.sin(a), 0)), (0.8, 0.3, -0.4))
@@ -4374,9 +3525,6 @@ ELBOW_LEADING = (0.3, -0.8, -0.5)
 
 
 def leading_elbow(share):
-    """The way the elbow points on the frame before an overhand blow (chop's frame 2, rally's frame
-    before its height): `share` (0 to 1) of the way from up by the head to forward and down, leading
-    the blade into the blow."""
     if not share:
         return ELBOW_UP
     return tuple(a + (b - a) * share for a, b in zip(ELBOW_UP, ELBOW_LEADING))

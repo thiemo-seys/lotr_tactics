@@ -1,32 +1,3 @@
-"""Glóin son of Gróin, the Dwarf: Gimli's father, of Thorin's company (docs/viewer-spec.md section 4).
-
-Built on Gimli's pattern (gimli.py), the Dwarves' reference: the same height, about 1.15 to the peak of
-his hood, the same heavy boots, the legs a thigh and a shin and the body two pieces that bend at the
-belt. But he is older and stouter than his son, so he reads apart from him at a glance: his travelling
-hood is drawn up over his head, pointed and falling back, where Gimli wears a steel cap; his beard is
-long and forked, grey through its red, each fork bound with a clasp; his belly is round under a long
-coat of brown leather; and he carries no shield but a broad axe, a bearded blade a third wider than his
-son's on a longer haft, his left fist set on his hip. The team colour is his travelling cloak: the hood,
-the mantle it falls to and the long cape down his back, which shows his Captaincy, seen from the front,
-from behind and from above.
-
-He is rigged as Gimli is (../rig.py): every part bound to the bone it moves with, his joints marked as
-the parts round them are built, 17 bones (the 16 and his cape). His clips come from the library
-(../clips.py): the Dwarves' heavy run, an overhand chop of the axe onto the foe ahead, as his son's, and
-for his cast, Cleaving blow, a Captain's great overhand blow and the axe thrust up after it (`rally`);
-his left fist stays on his hip as he stands, runs and strikes (`resting()`). His idle and victory are
-his own (../character/gloin.py).
-
-His fittings, the buckle, the clasp of his cloak, the clasps of his beard and the axe's socket, finial
-and pommel, use `trim`, which the client colours iron, silver or gold by star level (docs/viewer-spec.md
-section 4, "Star levels"). His 2★ model is gloin-2.py, which builds him with pauldrons of Erebor on his
-shoulders (build()), and his 3★ model gloin-3.py, at the Council of Elrond.
-
-    blender --background --factory-startup --python-exit-code 1 --python gloin.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -455,10 +426,6 @@ CLIPS = resting(fit({
 
 
 def build(pauldrons=None, hood_made=None, attire=None):
-    """Makes him in a fresh scene, every part bound to its bone and his joints marked, and returns the
-    rig to finish() him with. His 2★ model (gloin-2.py) passes its pauldrons as `pauldrons`, made on his
-    shoulders over the mantle; his 3★ model (gloin-3.py) passes `hood_made`, what he wears on his head
-    in place of the hood, and `attire`, made once the rest of him is, before he leans."""
     reset()
     make_materials()
     legs()

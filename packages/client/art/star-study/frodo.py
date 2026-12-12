@@ -1,29 +1,3 @@
-"""Frodo Baggins, the Ring-bearer: Hobbit, Burglar, a 2-cost unit (docs/design.md section 5), in the
-Faceted style of Gimli, the reference model (gimli.py, docs/viewer-spec.md section 4).
-
-From the books rather than the films: a hobbit about three and a half feet tall, round in the face
-and the belly, with curly brown hair and no beard, in breeches, a linen shirt and a waistcoat, and no
-shoes, for his feet are big, leather-soled and thatched on top with curling brown hair. Over them
-the elven cloak of Lórien, its hood thrown back, held at the throat by a clasp like a green leaf.
-Sting, the elven blade that is a sword to a hobbit, is held ready, low and forward: plain bright
-steel, with no glow.
-
-Hobbit proportions: 0.88 to the top of his curls, the head a third of that, a round belly, short
-sturdy legs and feet bigger than life, the clearest sign of a hobbit at game size. The team colour
-is the cloak: the hood's cowl round his neck and shoulders, the hood thrown back down his back, its
-dark hollow under his curls, and a short cape to above his knees. From behind, as the near side is
-seen, his curls show above it, his sleeves and Sting beside it and his legs and feet below it.
-
-Star-level study copy (star-study/HANDOFF.md, option 3, trim): the same as units/frodo.py but for
-its fittings, which use a material named `trim` that the study's renderer colours iron, silver or
-gold by star level: Sting's cross-guard and pommel, the setting behind the leaf clasp, the belt
-buckle and the waistcoat's buttons.
-
-    blender --background --factory-startup --python-exit-code 1 --python star-study/frodo.py -- star-study/models/frodo.glb
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -115,7 +89,6 @@ THATCH_MIDDLE = (5.5, 0.62)
 
 
 def foot(name, ankle, yaw, inner):
-    """A big bare foot, its big toe towards `inner` (+1 for the right foot, -1 for the left)."""
     turn = Matrix.Rotation(math.radians(yaw), 3, 'Z')
     at = V(ankle.x, ankle.y, 0)
 
@@ -235,7 +208,6 @@ def head():
 
 
 def head_ring(z):
-    """The head's half-width, half-depth and centre y at height z."""
     for (z0, *low), (z1, *high) in pairwise(HEAD):
         if z0 <= z <= z1:
             t = (z - z0) / (z1 - z0)
@@ -299,7 +271,6 @@ L_SHOULDER, L_ELBOW, L_WRIST = V(0.138, 0.0, 0.495), V(0.235, -0.012, 0.4), V(0.
 
 
 def arm(side, shoulder, elbow, wrist, up):
-    """A full linen sleeve gathered at the wrist, and a big fist; `up` is where its thumb points."""
     bent_tube(f'sleeve-{side}', [shoulder, elbow, wrist], [0.05, 0.048, 0.04], M['shirt'])
     ahead = (wrist - elbow).normalized()
     up = (up - up.dot(ahead) * ahead).normalized()
@@ -360,7 +331,6 @@ def cowl():
 
 
 def fittings():
-    """The belt buckle and the waistcoat's buttons, on the front of the torso."""
     box('buckle', V(0, -0.132, 0.305), [V(1, 0, 0), V(0, 0, 1), V(0, 1, 0)], (0.026, 0.024, 0.008), M['trim'], 0.85)
     for y, z in ((-0.17, 0.37), (-0.188, 0.41), (-0.165, 0.445)):
         at = V(0, y, z)

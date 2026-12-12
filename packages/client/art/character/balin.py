@@ -1,29 +1,15 @@
-"""Balin's idle and victory, "Lord of Moria" (../README.md, Idle and victory).
-
-- idle: Rallying his kin: the axe pointed at the foe, a look back over his shoulder beckoning them
-  on, then the standard heaved up and thumped down with a stamp and a nod.
-- victory: The standard heaved up and waved high from side to side, the axe raised with it, then
-  planted with a stamp, and a deep, courtly bow with the axe swept out wide: at your service.
-
-Chosen as option B of the roster study (../anim-study/roster/).
-"""
-
 from clips import Body, Keys, Pole, fit, frames_for, hanging
 from rig import Clip, V, turn_of
-from character.frodo import blade, looped
+
 from character.common import axe_up
+from character.frodo import blade, looped
 
 
 def standard(p, lift=0.0, tilt=0.0, dx=0.0):
-    """The standard's channels: lifted by `lift`, moved out by `dx` and tipped `tilt` degrees out to
-    his left about the hand, in the model's frame."""
     return p.channels(p.wrist + V(dx, 0, lift), turn_of((0, tilt, 0)))
 
 
 def rally_idle(rig, hand='r', seconds=3.6):
-    """Rallying his kin: the axe pointed at the foe, leaning in after it; a look back over his
-    shoulder, beckoning them on with the axe, twice; then the standard heaved up and thumped down
-    with a stamp, and a nod."""
     b = Body(rig, hand)
     p = Pole(rig, 'l')
     n = frames_for(seconds)
@@ -55,9 +41,6 @@ def rally_idle(rig, hand='r', seconds=3.6):
 
 
 def lord_victory(rig, hand='r', seconds=2.8):
-    """The standard heaved up and waved high from side to side, the axe raised with it, his head
-    up to watch it fly; then planted with a stamp; then a deep, courtly bow, the axe swept out wide:
-    at your service."""
     b = Body(rig, hand)
     p = Pole(rig, 'l')
     n = frames_for(seconds)

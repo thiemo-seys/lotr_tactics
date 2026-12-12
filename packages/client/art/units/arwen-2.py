@@ -1,21 +1,3 @@
-"""Arwen: her 2★ model, with her gear (docs/viewer-spec.md section 4, "Star levels").
-
-The 1★ Arwen (arwen.py), Elrond's daughter on white Asfaloth with Hadhafang in her hand, plus one piece
-of gear: Hadhafang's scabbard, long, slender and a little curved like the blade, of dark leather, hung
-from her girdle at her left hip and lying back along Asfaloth's flank over the saddle-cloth, its
-locket at the mouth and its chape at the point in `trim`. It is a long dark stroke across the white
-horse, so it reads from her left, from above and from behind, and doesn't hide the cloak or the gown.
-The client colours the locket and the chape iron, silver or gold by star level, as every fitting.
-
-It is rigged as the 1★ is: this script imports arwen.py, builds her with the scabbard on (arwen.build()),
-bound to her hips, which it hangs from, so it rides with her, and finishes her with the 1★'s rig, so she
-has the same bones and clips and moves as she does at 1★ (../README.md, Gear models).
-
-    blender --background --factory-startup --python-exit-code 1 --python arwen-2.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so her right hand, with the sword, is at -X.
-"""
-
 import importlib
 import os
 import sys
@@ -46,7 +28,6 @@ MOUTH, POINT, BOW = V(0.2, 0.0, 0.86), V(0.3, 0.44, 0.55), V(0.03, 0.0, 0.02)
 
 
 def scabbard():
-    """Hadhafang's scabbard at her left hip, made before she leans (arwen.build())."""
     M['sheath'] = material('sheath', SHEATH, roughness=0.75)
     points = [MOUTH.lerp(POINT, t) + 4 * t * (1 - t) * BOW for t in (0, 0.25, 0.5, 0.75, 1)]
     edge = V(0, 0, -1)

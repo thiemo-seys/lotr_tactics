@@ -1,39 +1,3 @@
-"""Théoden, King of Rohan, on Snowmane: a mounted Captain (docs/viewer-spec.md section 4).
-
-Built like Gimli (gimli.py), the reference, and in the family of Éomer (eomer.py): every form a
-low-segment shape or a hand-placed set of vertices, shaded flat. He rides Snowmane, the shared horse
-from ../mounts.py in a light grey with darker grey points, one foreleg raised and the head turned
-to its right, so that it shows under his raised sword from behind. He is an old king renewed: long
-white hair, heavy white brows and a long white beard over his mail, under a steel helm ringed by a
-gold circlet with points. A Captain, he holds Herugrim high to rally the Riders; a Rider, he charges with the golden
-shield on his left arm and the reins in that hand. The team colour is his cloak, a mantle over the
-shoulders and a cape down his back, and the horse's saddle-cloth and breast strap; everything else
-is muted green, gold, grey and earth.
-
-He is rigged as Éomer is (eomer.py, the reference rider): he and Snowmane are one model on one
-armature, the horse rigged by horse() with bones of its own (mount_...) and his hips hanging from
-its body. His clips are the library's mounted ones (../clips.py): Snowmane gallops a stride a hex,
-tosses its head as he cuts down with Herugrim, hangs its head when stunned and goes down with him.
-His cast, Forth Eorlingas!, is a charge (charge): Snowmane springs and stretches out at full gallop
-as he levels Herugrim at the line, and lands as he drives it through; then he lifts it high again.
-His idle and victory are his own (../character/theoden.py; ../README.md, Idle and victory). To bend,
-his legs are a thigh and a shin and his mail a skirt on his hips and a chest on his spine, split at
-rings they already had, so they cost no triangles. His long beard and his long hair hang on bones of
-their own from his head (clips.hanging()), so they stay on his chest and his back as his head nods;
-his cape has its own bone too.
-
-His fittings, Herugrim's guard and pommel, the clasps of his cloak, the belt buckle, the shield's
-rim, the stirrups and the horse's browband, use `trim`, which the client colours iron, silver or
-gold by star level (docs/viewer-spec.md section 4, "Star levels"). The circlet on his helm is a
-crown and the shield's face is the golden shield, so they stay `gold` at every level. His 2★ model
-is theoden-2.py, which imports this script and builds him with a king's long cloak in place of the
-cape (build()), and his 3★ model theoden-3.py.
-
-    blender --background --factory-startup --python-exit-code 1 --python theoden.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -185,8 +149,6 @@ REINS = V(0.3, -0.5, 0.8)
 
 
 def arm(side, shoulder, elbow, wrist, fist, grip):
-    """A mail sleeve, a leather bracer and a fist closed round a grip running along `grip`, each on
-    its bone, and the arm's joints."""
     s = side[0]
     with bone(f'upper_arm_{s}'):
         tube(f'sleeve-{side}', shoulder, elbow, [(0, 0.078), (1.12, 0.064)], M['mail'])
@@ -350,8 +312,6 @@ def shoulders():
 
 
 def clasps(dome, shoulder):
-    """A round clasp each side of his beard, pinning the mantle at the front: a low five-sided boss on
-    the facet between the front of the dome and of the shoulders."""
     for s, (i, j) in ((1, (6, 7)), (-1, (6, 5))):
         a, b, c, d = dome[i], dome[j], shoulder[j], shoulder[i]
         normal = (b - a).cross(d - a).normalized()
@@ -484,11 +444,6 @@ CLIPS = hanging(hanging(fit({
 
 
 def build(cloak=None):
-    """Makes him and his horse in a fresh scene, every part bound to its bone and the joints marked,
-    and returns the rig to finish() them with. His 2★ model (theoden-2.py) passes its long cloak as
-    `cloak`, a function that makes it in place of the cape's folds. Since it lies over the horse's
-    croup as well as down his back, it is made once he leans, as main made it, its rows on his back
-    leaned with him; the cape's bone stays, and carries its top."""
     reset()
     make_materials()
     mount = horse(COAT, POINTS, blaze=None, stripe=False, tack='saddle-cloth', raised='right', turn=-28,

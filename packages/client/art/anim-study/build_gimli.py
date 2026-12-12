@@ -1,13 +1,3 @@
-"""Builds Gimli with one of the study's pairs of `idle` and `victory` (study_clips.py, README.md here),
-his other five clips as they are in units/gimli.py.
-
-    blender --background --factory-startup --python-exit-code 1 --python build_gimli.py -- <out.glb> <style>
-
-Some of the study's idles are longer than the rig kit allows (rig.LENGTHS: 1.5 to 3 s), and a longer
-clip is a bigger file, so this script widens the limits for its own build only: idle to 4 s, and a
-figure on foot to 260,000 bytes.
-"""
-
 import importlib
 import os
 import sys

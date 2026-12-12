@@ -1,17 +1,3 @@
-"""Boromir's options in the roster study (README.md here), fitted as his clips are (units/boromir.py,
-fit(), kept in the room between frames). He holds his sword in his right hand and the great horn up
-in his left.
-
-A is Gimli's Berserker (../study_clips.py) carried over to a Captain with a sword and a horn: the
-crouch and the bounce, the sword cocked by his head and the horn held up before him as a guard; then
-the roar with both arms flung wide, the flat of the sword beaten twice on his left bracer, held
-across before him, and the sword raised. B is the Horn of Gondor: loosening his sword arm, the blade
-swung in a figure of eight at his side, rocking on his feet; then the horn sounded with the sword
-thrust up, a long blast that shakes him, and both arms raised high.
-
-Coordinates are the rig's: z up, the model faces -Y, its left is +X. Turns are (pitch, tilt, yaw).
-"""
-
 import math
 
 from clips import Body, Keys, arc, fit, frames_for, wave
@@ -23,14 +9,10 @@ FIT = {'between': True}
 
 
 def guard(b, x, y, z, elbow=(0.9, 0.1, -0.4)):
-    """The horn hand by its shoulder (Body.near()), the horn turned as it rests."""
     return b.arm(b.off, b.near(x, y, z, b.off), elbow=elbow)
 
 
 def berserker_idle(rig, hand='r', seconds=1.6):
-    """Gimli's Berserker idle for Boromir: a low, wide crouch, bouncing on his toes four times a loop,
-    leaning in, the sword cocked by his head and circling, the horn held up before him like a guard,
-    the head darting from foe to foe."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -55,9 +37,6 @@ def berserker_idle(rig, hand='r', seconds=1.6):
 
 
 def berserker_victory(rig, hand='r', seconds=2.2):
-    """Gimli's Berserker victory for Boromir: a crouch, then a roar, the sword and the horn flung wide
-    and high, head thrown back and the body shaking with it; then the flat of the sword beaten twice on
-    his left bracer, the forearm held across before him; then the sword thrust up high, held."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -87,9 +66,6 @@ def berserker_victory(rig, hand='r', seconds=2.2):
 
 
 def eight_idle(rig, hand='r', seconds=2.4):
-    """Loosening his sword arm: the sword swung in a figure of eight out at his side, twice a loop,
-    his weight rocking with it from foot to foot, the shoulders rolling, the horn held up at his chest,
-    chin up and the head turning to watch the foe."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -115,9 +91,6 @@ def eight_idle(rig, hand='r', seconds=2.4):
 
 
 def horn_victory(rig, hand='r', seconds=2.5):
-    """The Horn of Gondor: a breath drawn, crouched; then drawn up tall, the horn to his lips and the
-    sword thrust up high, head back, a long blast that shakes him; then the horn lowered and both
-    arms flung up high, the horn in his fist, roaring, held."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg

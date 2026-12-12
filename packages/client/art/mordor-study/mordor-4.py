@@ -1,21 +1,3 @@
-"""Mordor, tier 4 of the high-poly study (README.md, The tiers): Detailed, up to 1,000,000 triangles,
-smooth-shaded with hard edges kept on rock fractures and made things.
-
-The same arena as ../arenas/mordor.py, the slopes of Orodruin, built with realistic-leaning forms in
-the same palette: worn basalt slabs with rounded, chipped edges, surface relief and ash in their pits,
-some split by glowing fissures, sunken and heaved at the floor's ragged edge; terrain with ridges,
-radial gullies and erosion on a fine grid near the floor, coarser far out, cut by glowing gashes;
-rivers of fire with crust plates, hot seams and churning swells between banks of cooled ropy lava;
-spurs of columnar basalt and fractured crags with scree at their feet and ash drifted in their lee;
-bones, skulls and broken Orc gear beyond the band; iron stakes with chains, hooks and tattered rags;
-Mount Doom with its crater, flows and smoke, and Barad-dûr with buttresses, galleries, spikes and the
-crown of horns about the Eye.
-
-Most geometry is made with numpy into one accumulator (`Acc`) and becomes a single mesh, so a
-million triangles build in reasonable time. Seeded `random.Random` only; the noise is a seeded
-gradient noise.
-"""
-
 import math
 import os
 import random
@@ -87,7 +69,6 @@ def face_normals(verts, faces):
 
 
 def orient(verts, faces, inside=None, outward=None):
-    """Faces wound to face away from `inside` (a point or one per face) or along `outward`."""
     n = face_normals(verts, faces)
     if outward is not None:
         away = np.broadcast_to(np.asarray(outward, float), n.shape)
@@ -100,8 +81,6 @@ def orient(verts, faces, inside=None, outward=None):
 
 
 class Acc:
-    """Collects geometry from many generators into one mesh, with a material index per face."""
-
     def __init__(self, mats):
         self.lib = mats
         self.mats = []
@@ -118,7 +97,6 @@ class Acc:
         return self.index[name]
 
     def add(self, verts, groups):
-        """`groups`: (faces, mats, inside, outward) sharing `verts`; unused vertices are dropped."""
         verts = np.asarray(verts, float).reshape(-1, 3)
         out = []
         for faces, mats, inside, outward in groups:
@@ -177,15 +155,12 @@ class Acc:
 
 
 def grid_quads(nu, nv):
-    """Quads of an nu x nv vertex grid indexed i * nv + j."""
-    I, J = np.meshgrid(np.arange(nu - 1), np.arange(nv - 1), indexing='ij')
-    a = I * nv + J
+    iu, J = np.meshgrid(np.arange(nu - 1), np.arange(nv - 1), indexing='ij')
+    a = iu * nv + J
     return np.stack([a, a + nv, a + nv + 1, a + 1], -1).reshape(-1, 4)
 
 
 def tube(points, radii, n, phase=0.0, squash=1.0, cap0=True, cap1=True, closed=False):
-    """A tube along `points` (radius per point): vertices, quads with an inside point per quad,
-    and end caps as triangle fans. `closed` joins the last point to the first (a ring)."""
     P = np.asarray(points, float)
     m = len(P)
     T = np.empty_like(P)
@@ -257,8 +232,6 @@ def _fade(t):
 
 
 class Noise:
-    """Seeded gradient noise in two and three dimensions, about -1 to 1, on numpy arrays."""
-
     def __init__(self, seed):
         r = random.Random(seed)
         p = list(range(256))
@@ -370,7 +343,6 @@ CENTRES = np.array([(c.x, c.y) for c in hex_centres()])
 
 
 def on_board(x, y, margin=1.15, bench=True):
-    """Numpy `arena.on_board_or_bench`."""
     x = np.asarray(x, float)
     y = np.asarray(y, float)
     dx = np.abs(x[..., None] - CENTRES[:, 0])
@@ -390,7 +362,6 @@ def right_centre(y):
 
 
 def channels(x, y):
-    """1 in a river of fire, 0 out of it: one across the far side, one down the right into it."""
     far = 1 - sm(np.abs(y - far_centre(x)) / 2.6)
     right = (1 - sm(np.abs(x - right_centre(y)) / 2.0)) * sm((y + 30) / 6) * (1 - sm((y - 19) / 4))
     return far, right
@@ -402,7 +373,6 @@ def channel(x, y):
 
 
 def make_fissures():
-    """Glowing gashes in the ash beyond the floor, from its edge outwards."""
     jitter = random.Random(81)
     out = []
     tries = 0
@@ -431,7 +401,6 @@ FISSURES = make_fissures()
 
 
 def polyline_dist(x, y, pts):
-    """Distance from points to a polyline and how far along it the nearest point is (0 to 1)."""
     seg = np.diff(pts, axis=0)
     lens = np.hypot(seg[:, 0], seg[:, 1])
     cum = np.concatenate([[0], np.cumsum(lens)])
@@ -465,8 +434,6 @@ def fissure_carve(x, y):
 
 
 def terrain(x, y, fissures=True):
-    """The ground's height: ash plains round the floor rising into ridged hills, radial gullies, the
-    rivers' channels and the gashes cut in."""
     x, y = np.broadcast_arrays(np.asarray(x, float), np.asarray(y, float))
     shape = x.shape
     x, y = x.ravel(), y.ravel()
@@ -489,7 +456,6 @@ def terrain(x, y, fissures=True):
 
 
 def axis(lo, hi, flo, fhi, step, grow=1.1, maxstep=7.0):
-    """Coordinates from lo to hi: `step` apart between flo and fhi, growing apart beyond."""
     n = max(1, int(round((fhi - flo) / step)))
     fine = list(np.linspace(flo, fhi, n + 1))
     left, x, s = [], flo, step
@@ -510,7 +476,6 @@ SLAB_D = 0.07
 
 
 def make_cracks():
-    """Glowing cracks across the floor round the board, off the hexes, some forking."""
     jitter = random.Random(31)
     out = []
     while len(out) < 30:
@@ -546,9 +511,6 @@ def make_cracks():
 
 
 class Piece:
-    """A basalt slab or a piece of one: a convex quad (counter-clockwise from above), its top worn,
-    rounded and chipped at the edges, with relief, ash in its pits and the grooves of cracks."""
-
     def __init__(self, corners, t0, tilt, mat, rnd, where, cracks, glow_edges=(), step=0.075):
         self.c = np.asarray(corners, float)
         self.centre = self.c.mean(0)
@@ -582,7 +544,6 @@ class Piece:
             self.step = min(self.step, 0.06)
 
     def edist(self, X, Y):
-        """How far inside the slab's worn outline a point is (negative outside it)."""
         d = np.stack([(X - self.c[k, 0]) * self.nl[k, 0] + (Y - self.c[k, 1]) * self.nl[k, 1] for k in range(4)], -1)
         d.sort(-1)
         a, b = d[..., 0], d[..., 1]
@@ -649,7 +610,9 @@ class Piece:
         Z, E, G, pits = self.z(X, Y)
         top = np.stack([X, Y, Z], 1)
         quads = grid_quads(nu, nv)
-        avg = lambda a: a[quads].mean(1)
+        def avg(a):
+            return a[quads].mean(1)
+
         mats = np.full(len(quads), acc.m(self.mat))
         if not hidden:
             mats[avg(E) < -0.004] = acc.m('slabchip')
@@ -677,8 +640,6 @@ class Piece:
 
 
 def slab_floor(acc, cracks):
-    """The floor: 2-unit slabs over |x|, |y| < 12, level in the court, tipped beyond it, ragged at the
-    edge, where some are split by glowing fissures, heaved up or sunk into the ash."""
     jitter = random.Random(5)
     slab_mats = [f'slab{i}' for i in range(6)]
     pieces = []
@@ -768,7 +729,6 @@ def slab_floor(acc, cracks):
 
 
 def hidden_piece(p):
-    """Whether a slab lies wholly under the board's hexes and their frames."""
     u = np.linspace(0.02, 0.98, 9)
     U, Vv = np.meshgrid(u, u, indexing='ij')
     c0, c1, c2, c3 = p.c
@@ -777,7 +737,6 @@ def hidden_piece(p):
 
 
 def fragments(acc, pieces, cx, cy, rnd, cracks, slab_mats):
-    """A slab broken up at the floor's edge: a few smaller pieces, tipped and half sunk."""
     for _ in range(rnd.randint(1, 3)):
         px, py = cx + rnd.uniform(-0.6, 0.6), cy + rnd.uniform(-0.6, 0.6)
         r = rnd.uniform(0.35, 0.6)
@@ -791,7 +750,6 @@ def fragments(acc, pieces, cx, cy, rnd, cracks, slab_mats):
 
 
 def slab_bed(acc, seams):
-    """Grit under the slabs, seen in the gaps, with glowing seams along some of them."""
     xs = np.linspace(-9.9, 9.9, 12)
     X, Y = np.meshgrid(xs, xs, indexing='ij')
     verts = np.stack([X.ravel(), Y.ravel(), np.full(X.size, BED_Z)], 1)
@@ -814,7 +772,6 @@ def slab_bed(acc, seams):
 
 
 def crack_strips(acc, cracks, pieces):
-    """The glowing floor of each crack: a thin strip down its groove, or in the gap between slabs."""
     verts, quads, mats = [], [], []
     for pts, strength in cracks:
         seg = np.diff(pts, axis=0)
@@ -874,7 +831,6 @@ def piece_at(pieces, x, y):
 
 
 def surface(pieces, x, y):
-    """The top of whatever is at (x, y): a slab or the ground."""
     p = piece_at(pieces, x, y)
     if p is not None:
         return float(p.z(np.array([x]), np.array([y]))[0][0])
@@ -885,8 +841,6 @@ GROUND_F, GROUND_N = 26.0, 290
 
 
 def ground(acc):
-    """The ash-waste: a fine grid out to 26 from the board, rings coarsening out to 150, the floor
-    left out where the slabs lie and the rivers' beds where the lava hides them."""
     F, n = GROUND_F, GROUND_N
     xs = np.linspace(-F, F, n + 1)
     X, Y = np.meshgrid(xs, xs, indexing='ij')
@@ -957,7 +911,6 @@ def ground(acc):
 
 
 def fissure_strips(acc):
-    """The glowing floor of each gash in the ash, a strip laid in its bottom."""
     step = 2 * GROUND_F / GROUND_N
 
     def mesh_z(x, y):
@@ -968,7 +921,7 @@ def fissure_strips(acc):
         z01, z11 = terrain(i * step - GROUND_F, (j + 1) * step - GROUND_F), terrain((i + 1) * step - GROUND_F, (j + 1) * step - GROUND_F)
         return (z00 * (1 - tx) + z10 * tx) * (1 - ty) + (z01 * (1 - tx) + z11 * tx) * ty
 
-    for pts, width, depth in FISSURES:
+    for pts, _width, _depth in FISSURES:
         seg = np.diff(pts, axis=0)
         lens = np.hypot(seg[:, 0], seg[:, 1])
         cum = np.concatenate([[0], np.cumsum(lens)])
@@ -1026,7 +979,6 @@ def lava(acc):
 
 
 def river_frames():
-    """Each river as (point of a station along it, across direction) functions and the stretch seen."""
     def far(s, u):
         return s, far_centre(s) + u
 
@@ -1037,7 +989,6 @@ def river_frames():
 
 
 def clip(poly, n, offset):
-    """The part of a convex polygon where p . n <= offset."""
     out = []
     m = len(poly)
     for k in range(m):
@@ -1052,8 +1003,6 @@ def clip(poly, n, offset):
 
 
 def crust(acc):
-    """Plates of cooled crust riding the lava, tiled like cracked ice with hot seams between them:
-    crowded along the banks, broken up in the open middle of each river."""
     jitter = random.Random(101)
     far, right = river_frames()
     verts, tris, quads, tmats, qmats, tin, qin = [], [], [], [], [], [], []
@@ -1103,7 +1052,6 @@ def crust(acc):
 
 
 def plate(verts, tris, quads, tmats, qmats, tin, qin, acc, W, jitter):
-    """One crust plate over the outline W: a low dome, its rim sunk in the lava and glowing."""
     c = W.mean(0)
     mids = (W + np.roll(W, -1, 0)) / 2
     mids = c + (mids - c) * np.array([[jitter.uniform(0.9, 1.04)] for _ in range(len(W))])
@@ -1133,7 +1081,6 @@ def plate(verts, tris, quads, tmats, qmats, tin, qin, acc, W, jitter):
 
 
 def banks(acc):
-    """Banks of cooled, ropy lava along both sides of both rivers, hot at the lava's edge."""
     far, right = river_frames()
     for frame, side, lo, hi in ((far, -1, -40, 12.8), (far, 1, -34, 34), (right, -1, -30, 12.5), (right, 1, -22, 13.0)):
         ns = int((hi - lo) / 0.14)
@@ -1167,8 +1114,6 @@ def banks(acc):
 
 
 def fracture(verts, rnd, centre, size, planes):
-    """Flattens the rock beyond a few random planes, as if split off: returns which plane, if any,
-    each vertex was pressed onto (-1 for none)."""
     hit = np.full(len(verts), -1)
     for k in range(planes):
         a = rnd.uniform(0, TAU)
@@ -1210,7 +1155,6 @@ def icosphere(sub):
 
 
 def rock_templates():
-    """Broken stones of a few kinds: pebbles, stones and boulders, each with fractured faces."""
     out = []
     for k in range(18):
         sub = 0 if k < 6 else (1 if k < 14 else 2)
@@ -1225,8 +1169,6 @@ def rock_templates():
 
 
 class Rocks:
-    """Many stones placed from the templates, gathered and added at once."""
-
     def __init__(self, acc):
         self.acc = acc
         self.tpl = rock_templates()
@@ -1257,7 +1199,6 @@ class Rocks:
 
 
 def crag_shard(acc, base, h, r, rnd, segs=22, rings=20, lean=(0.0, 0.0), squash=0.7):
-    """A jagged shard of black rock: a tapering, noisy, strata-banded spire with fractured faces."""
     off = rnd.uniform(0, 100)
     yaw = rnd.uniform(0, TAU)
     shard_mat = acc.m(rnd.choice(('rock0', 'rock0', 'rock2', 'rock1')))
@@ -1302,17 +1243,17 @@ def crag_shard(acc, base, h, r, rnd, segs=22, rings=20, lean=(0.0, 0.0), squash=
         verts[over] -= np.outer(d[over], nv)
         hit[over] = k
     nr = rings
-    I, K = np.meshgrid(np.arange(nr - 1), np.arange(segs), indexing='ij')
-    q = np.stack([I * segs + K, I * segs + (K + 1) % segs, (I + 1) * segs + (K + 1) % segs, (I + 1) * segs + K], -1).reshape(-1, 4)
+    ir, K = np.meshgrid(np.arange(nr - 1), np.arange(segs), indexing='ij')
+    q = np.stack([ir * segs + K, ir * segs + (K + 1) % segs, (ir + 1) * segs + (K + 1) % segs, (ir + 1) * segs + K], -1).reshape(-1, 4)
     top = (nr - 1) * segs
     apex_i = len(verts) - 1
     tri = np.array([(top + k, top + (k + 1) % segs, apex_i) for k in range(segs)])
-    axis_pts = lambda f: np.stack([np.full(len(f), base[0]), np.full(len(f), base[1]), verts[f][:, :, 2].mean(1)], 1) + np.outer(np.clip((verts[f][:, :, 2].mean(1) - base[2]) / h, 0, 1) ** 1.4, [lean[0], lean[1], 0])
+    def axis_pts(f):
+        return np.stack([np.full(len(f), base[0]), np.full(len(f), base[1]), verts[f][:, :, 2].mean(1)], 1) + np.outer(np.clip((verts[f][:, :, 2].mean(1) - base[2]) / h, 0, 1) ** 1.4, [lean[0], lean[1], 0])
 
     def mats(f):
         fn = face_normals(verts, f)
         up = fn[:, 2] / (np.linalg.norm(fn, axis=1) + 1e-12)
-        zc = verts[f][:, :, 2].mean(1)
         m = np.full(len(f), shard_mat)
         fresh = (hit[f] >= 0).all(1) & (hit[f] == hit[f][:, :1]).all(1)
         m[fresh] = acc.m('rockfresh')
@@ -1337,8 +1278,6 @@ def crag(acc, x, y, h, r, seed, detail):
 
 
 def column(acc, x, y, z0, top, rad, rnd, lean, detail, mat, tilt_top):
-    """One basalt column: an irregular five- to seven-sided prism with worn corners, jointed, its top
-    broken off at a slant."""
     sides = rnd.choice((5, 6, 6, 6, 7))
     ph = rnd.uniform(0, TAU)
     angs = [ph + TAU * k / sides + rnd.uniform(-0.12, 0.12) for k in range(sides)]
@@ -1395,8 +1334,6 @@ def column(acc, x, y, z0, top, rad, rnd, lean, detail, mat, tilt_top):
 
 
 def columns(acc, rocks, x, y, h, r, seed, detail):
-    """A spur of columnar basalt: a cluster of columns, tallest in the middle, broken at slants,
-    with fallen drums at its foot."""
     rnd = random.Random(seed)
     spacing = rnd.uniform(0.42, 0.55)
     R = r * 1.25
@@ -1419,7 +1356,7 @@ def columns(acc, rocks, x, y, h, r, seed, detail):
             t = rnd.uniform(0.15, 0.55)
             a = rnd.uniform(0, TAU)
             column(acc, px, py, g - 0.4, g + hh, spacing * 0.5 * 0.96, rnd, lean, detail > 0, rnd.choice(mats), (math.cos(a) * t, math.sin(a) * t))
-    for k in range(rnd.randint(2, 5) if detail else 0):
+    for _k in range(rnd.randint(2, 5) if detail else 0):
         a = rnd.uniform(0, TAU)
         d = R + rnd.uniform(0.2, 1.2)
         px, py = x + math.cos(a) * d, y + math.sin(a) * d
@@ -1435,8 +1372,6 @@ def columns(acc, rocks, x, y, h, r, seed, detail):
 
 
 def spurs(acc, rocks, layout):
-    """Spurs of black rock round the floor, beyond the band: columnar basalt and fractured crags,
-    scree fanning from their feet, and low shards in the band."""
     jitter = random.Random(41)
     placed = tries = 0
     while placed < 34 and tries < 4000:
@@ -1472,7 +1407,6 @@ def spurs(acc, rocks, layout):
 
 
 def scree(rocks, x, y, r, jitter, count):
-    """Broken stone fanned out from a spur's foot, thicker towards the floor."""
     towards = math.atan2(-y, -x)
     for _ in range(count):
         a = towards + jitter.gauss(0, 1.0)
@@ -1485,7 +1419,6 @@ def scree(rocks, x, y, r, jitter, count):
 
 
 def stones(rocks, pieces, layout):
-    """Loose stones: a few pebbles in the court, more in the band and the ash beyond."""
     jitter = random.Random(71)
     placed = tries = 0
     while placed < 460 and tries < 20000:
@@ -1503,7 +1436,6 @@ def stones(rocks, pieces, layout):
 
 
 def drift(acc, pieces, x, y, length, width, height, yaw, rnd):
-    """A drift of ash: a soft mound, steep on its windward side, draped over what it lies on."""
     nr, na = 7, 18
     verts = []
     ca, sa = math.cos(yaw), math.sin(yaw)
@@ -1552,7 +1484,6 @@ def drifts(acc, pieces, layout):
 
 
 def ellipsoid(centre, radii, M, nu=10, nv=7):
-    """Vertices and faces of a UV ellipsoid turned by M."""
     verts = [(0, 0, -1.0)]
     for i in range(1, nv):
         phi = -math.pi / 2 + math.pi * i / nv
@@ -1580,8 +1511,6 @@ def add_ellipsoid(acc, mat, centre, radii, M, nu=10, nv=7):
 
 
 def skull(acc, x, y, z, s, rnd, M=None):
-    """A skull: the brain-case, a heavy brow, cheekbones, the face below with dark sockets and nose,
-    and the jaw."""
     if M is None:
         M = rot_z(rnd.uniform(0, TAU)) @ rot_x(rnd.uniform(-0.4, 0.4)) @ rot_y(rnd.uniform(-0.3, 0.3))
     o = np.array([x, y, z])
@@ -1605,8 +1534,6 @@ def long_bone(acc, p, q, r):
 
 
 def ribcage(acc, x, y, size, yaw, rnd):
-    """The bones of some great beast lying on its side, half sunk in the ash: the upper ribs curving
-    up and over like sickles from a buried spine, the lower ones splayed flat in the ash."""
     g = float(terrain(x, y))
     R = rot_z(yaw)
     o = np.array([x, y, g])
@@ -1635,7 +1562,6 @@ def ribcage(acc, x, y, size, yaw, rnd):
 
 
 def beast_skull(acc, x, y, z, s, yaw):
-    """A great horned skull, long in the snout, its sockets dark."""
     M = rot_z(yaw) @ rot_x(-0.15)
     o = np.array([x, y, z])
     bone = acc.m('bone')
@@ -1649,7 +1575,6 @@ def beast_skull(acc, x, y, z, s, yaw):
 
 
 def spear(acc, base, direction, length, rnd, broken=True):
-    """A broken Orc spear: a shaft splintered at the break and its crude iron head."""
     d = np.asarray(direction, float)
     d /= np.linalg.norm(d)
     b = np.asarray(base, float)
@@ -1682,7 +1607,6 @@ def spear(acc, base, direction, length, rnd, broken=True):
 
 
 def shield(acc, x, y, z, rnd, M):
-    """A round Orc shield of iron-bound planks with a spiked boss."""
     r = rnd.uniform(0.3, 0.42)
     n = 16
     verts = [(0, 0, 0.05)]
@@ -1706,7 +1630,6 @@ def shield(acc, x, y, z, rnd, M):
 
 
 def helm(acc, x, y, z, rnd, M):
-    """An Orc helm: an iron cap with a brim, a nose-guard and a spike."""
     o = np.array([x, y, z])
     r = rnd.uniform(0.13, 0.16)
     v, t, q = ellipsoid((0, 0, 0), (r, r * 1.1, r * 0.95), np.eye(3), 12, 8)
@@ -1723,7 +1646,6 @@ def helm(acc, x, y, z, rnd, M):
 
 
 def remains(acc, pieces, layout):
-    """Bones, skulls and the broken gear of Orcs beyond the band."""
     jitter = random.Random(121)
     placed = tries = 0
     while placed < 140 and tries < 9000:
@@ -1760,7 +1682,7 @@ def remains(acc, pieces, layout):
             M = rot_z(jitter.uniform(0, TAU)) @ rot_x(jitter.uniform(0.3, 1.6))
             helm(acc, x, y, z + 0.08, jitter, M)
         placed += 1
-    for k, (x, y) in enumerate(((-15.5, -4.5), (14.0, -12.5))):
+    for _k, (x, y) in enumerate(((-15.5, -4.5), (14.0, -12.5))):
         layout.take(x, y, 1.5)
         yaw = jitter.uniform(0, TAU)
         size = jitter.uniform(1.7, 2.2)
@@ -1770,7 +1692,6 @@ def remains(acc, pieces, layout):
 
 
 def chain(acc, p, q, sag, rnd):
-    """An iron chain hanging from p to q, sagging by `sag`, its links turned alternately."""
     p, q = np.asarray(p, float), np.asarray(q, float)
     length = np.linalg.norm(q - p) + sag
     n = max(3, int(length / 0.075))
@@ -1820,7 +1741,6 @@ def hook(acc, top, yaw):
 
 
 def banner(acc, left, right, height, yaw, rnd):
-    """A torn red rag hanging from a crossbar, rippling, its bottom edge in tatters, holes burnt."""
     cols, rows = 10, 16
     left, right = np.asarray(left, float), np.asarray(right, float)
     out = np.array([math.cos(yaw + math.pi / 2), math.sin(yaw + math.pi / 2), 0])
@@ -1849,8 +1769,6 @@ def banner(acc, left, right, height, yaw, rnd):
 
 
 def stakes(acc, layout):
-    """Iron stakes of the Orcs along the floor's edge beyond the band: a spiked shaft with collars, a
-    barbed crossbar hung with a torn rag, chains and hooks, and on some a skull."""
     jitter = random.Random(51)
     spots = [(-12.0, 11.8), (12.0, 11.8), (-12.0, -11.8), (12.0, -11.8), (-12.4, 1.0), (-5.0, -12.6), (5.5, -12.6), (-6, 12.4)]
     for k, (x, y) in enumerate(spots):
@@ -1901,15 +1819,14 @@ def stakes(acc, layout):
 
 
 def radial(acc, cx, cy, rs, angles, zfun, matfun, inside_z):
-    """A mountain as rings of points round (cx, cy): z = zfun(R, A); rings[0] may be a point."""
     R, A = np.meshgrid(rs, angles, indexing='ij')
     X = cx + R * np.cos(A)
     Y = cy + R * np.sin(A)
     Z = zfun(R, A, X, Y)
     nr, na = R.shape
     verts = np.stack([X.ravel(), Y.ravel(), Z.ravel()], 1)
-    I, K = np.meshgrid(np.arange(nr - 1), np.arange(na), indexing='ij')
-    q = np.stack([I * na + K, I * na + (K + 1) % na, (I + 1) * na + (K + 1) % na, (I + 1) * na + K], -1).reshape(-1, 4)
+    ir, K = np.meshgrid(np.arange(nr - 1), np.arange(na), indexing='ij')
+    q = np.stack([ir * na + K, ir * na + (K + 1) % na, (ir + 1) * na + (K + 1) % na, (ir + 1) * na + K], -1).reshape(-1, 4)
     q = orient(verts, q, outward=(0, 0, 1))
     mats = matfun(verts, q)
     acc.add(verts, [(q, mats, None, (0, 0, 1))])
@@ -1917,8 +1834,6 @@ def radial(acc, cx, cy, rs, angles, zfun, matfun, inside_z):
 
 
 def doom(acc):
-    """Orodruin: a broad ashen shield, a steep upper cone, its crater full of fire, glowing flows down
-    its flanks and a plume of smoke leaning away on the wind."""
     cx, cy = -70.0, 55.0
     g = float(terrain(cx, cy)) - 2
     nd = NZ['doom']
@@ -1989,8 +1904,6 @@ def doom(acc):
 
 
 def barad_dur(acc):
-    """The Dark Tower: a rocky mound, a stepped body with buttresses and galleries, windows lit
-    within, rows of spikes, and above all the crown of horns about the Eye."""
     bx, by = 34.0, 92.0
     g = float(terrain(bx, by)) - 1
     jitter = random.Random(141)
@@ -2091,9 +2004,8 @@ def barad_dur(acc):
 
 
 def ranges(acc):
-    """Ash-grey mountain ranges round the plain, ridged and gullied."""
     jitter = random.Random(61)
-    bx, by = 34, 92
+    bx = 34
     placed = 0
     for k in range(40):
         if placed >= 20:

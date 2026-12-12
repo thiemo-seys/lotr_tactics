@@ -1,30 +1,3 @@
-"""The Eye's Nazgûl: the summon the Eye sends after the One Ring's bearer (packages/sim/src/data/units.ts,
-SUMMONS; docs/sim-spec.md section 12.6), in the Faceted style (docs/viewer-spec.md section 4).
-
-A Ringwraith on foot, built on the Ringwraith (ringwraith.py), hooded and faceless, cloaked and robed in
-black to the ground, with the Nazgûl's ragged mantle and haggard grey claw. It is a hunter, as the Black
-Riders were in the Shire, stooping and sniffing after the Ring: its body bends forward from the waist, so
-its hood is thrust out low over its reaching claw (STOOP), and the two points of light in the dark of
-its hood burn red, the Eye's own fire, where the Ringwraith's are pale. In its right hand, in place of
-the Morgul-knife, it carries a long, pale blade, slim and glimmering with a cold light, held low and
-pointing ahead at what it hunts.
-
-It imports the Ringwraith's script, as the 2★ models import their 1★ (../README.md, Gear models), and
-builds it with its blade (ringwraith.build(blade=...)), then stoops the whole of it, joints and all, and
-gives its eyes their colour. It keeps the Ringwraith's rig: the hood is the head, and the robe to the
-ground bends at the waist and below the knees, the robe below them on its own bone, `robe`, which
-robed() hangs plumb under it. It has no ability, so it never casts and has six clips, without `cast`
-(../rig.py, Timing.wanted()).
-
-Its livery is the Nazgûl's (packages/client/src/livery.json): the mantle and the rim of the hood, as
-the Ringwraith's. Its fittings, the clasp, the belt's buckle, the bosses and the blade's guard and
-pommel, use `trim`, which the client colours iron at 1★, the only star level a summon has.
-
-    blender --background --factory-startup --python-exit-code 1 --python eye-nazgul.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so its right hand is at -X.
-"""
-
 import importlib
 import math
 import os
@@ -34,8 +7,8 @@ import bpy
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import V, box, cone, finish, linear, loft, material, part, stoop
 from clips import fit, robed
+from kit import V, box, cone, finish, linear, loft, material, part, stoop
 from rig import Rig
 
 ringwraith = importlib.import_module('ringwraith')
@@ -53,8 +26,6 @@ BLADE_ROLL = 50
 
 
 def pale_blade():
-    """Builds the fist and the long pale blade in it, and returns its grip, its point and the way an edge
-    faces, as the Ringwraith's knife() does."""
     M['pale'] = material('pale', PALE, roughness=0.3, metallic=0.1, emission=PALE, emission_strength=0.6)
     elbow, wrist = ringwraith.R_ELBOW, ringwraith.R_WRIST
     ahead = (wrist - elbow).normalized()
@@ -92,7 +63,6 @@ def pale_blade():
 
 
 def burning_eyes():
-    """The two points of light in its hood, red with the Eye's fire."""
     eyes = M['eyes']
     bsdf = eyes.node_tree.nodes['Principled BSDF']
     bsdf.inputs['Base Color'].default_value = linear(EMBER)
@@ -110,8 +80,6 @@ CLIPS = robed(fit({
 
 
 def build():
-    """Makes it in a fresh scene, on the Ringwraith with its pale blade, stooped, every part bound to its
-    bone and the joints marked, and returns the rig to finish() it with."""
     ringwraith.build(blade=pale_blade)
     stoop(bpy.context.scene.objects, **STOOP)
     burning_eyes()

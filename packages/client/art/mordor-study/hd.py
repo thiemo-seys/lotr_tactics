@@ -1,18 +1,3 @@
-"""What the Mordor study's designs share (README.md): `finish_hd()`, which ends a design's script as
-`arena.finish_arena()` ends an arena's, but for a high-poly arena.
-
-It differs from `finish_arena()` in three ways:
-
-- the triangle budget is the design's own, given by its tier (README.md, The tiers);
-- faces in the materials named in `smooth` are smooth-shaded, with edges sharper than `sharp_angle`
-  degrees kept hard, and the arena is exported with normals, so the study's viewer render
-  (render.mjs) draws it with those normals instead of shading every face flat; a design with no
-  smooth materials is exported without normals and drawn flat, as today's arenas are;
-- it writes to `out/<name>.glb` here (left out of git) unless a path is given after `--`.
-
-The occlusion bake is the same as the arenas', and so are the checks on materials.
-"""
-
 import math
 import os
 import sys
@@ -36,8 +21,6 @@ def output_path(name: str) -> str:
 
 
 def finish_hd(name: str, budget: int, smooth=(), sharp_angle=38.0, ao_distance=1.6, ao_floor=0.32, samples=32):
-    """Joins every mesh into one object, smooth-shades the faces of the `smooth` materials, checks
-    it against `budget`, bakes occlusion and exports it. Prints a line starting with MODEL."""
     out = output_path(name)
     scene = bpy.context.scene
     layer = bpy.context.view_layer

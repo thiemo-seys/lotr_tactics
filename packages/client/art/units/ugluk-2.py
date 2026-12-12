@@ -1,27 +1,3 @@
-"""Uglúk, the Uruk-hai: his 2★ model, with his gear (docs/viewer-spec.md section 4, "Star levels").
-
-The 1★ Uglúk (ugluk.py) plus one piece, the great war-horn a captain of the Uruk-hai would sound to
-drive his company on the hunt across Rohan (The Two Towers, III 3). It is a great ox-horn, pale, its
-mouthpiece and the rim of its bell bound in `trim`, hanging at his left hip from a baldric of dark
-leather that runs from under his right pauldron across his chest and his back. It hangs mouthpiece up
-outside his thigh, below his bow arm, its bell down, so it reads beside his leg from in front and
-from behind, and the baldric crosses his studded cuirass in front and runs under his mane behind. The
-fittings of the 1★ use `trim` as before.
-
-It is rigged as the 1★ is: this script imports ugluk.py, builds him with the baldric and the horn on
-his upright body, turned into the draw with it (ugluk.build()), and finishes him with the 1★'s rig, so he has the
-same bones and clips and moves as he does at 1★ (../README.md, Gear models). The baldric rides his
-spine with the cuirass it lies on, down to where it comes over his belt, and from there his hips, with
-the belt and the horn that hangs from it at his hip.
-
-    blender --background --factory-startup --python-exit-code 1 --python ugluk-2.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand, at the string, is at -X.
-
-Main hung the horn at his right hip, below his cleaver arm; since he took up the bow, his quiver hangs
-there, so the horn and its baldric are mirrored to his left.
-"""
-
 import importlib
 import math
 import os
@@ -53,7 +29,6 @@ HORN_BANDS = [1, 0, 0, 0, 1]
 
 
 def octagon_y(x, rx, ry, cy, side):
-    """The y of the front (side -1) or back (side 1) of an octagon set like the torso's rings."""
     angles = (math.radians(a) for a in (202.5, 247.5, 292.5, 337.5))
     corners = [(rx * math.cos(a), ry * math.sin(a)) for a in angles]
     x = min(max(x, corners[0][0]), corners[-1][0])
@@ -65,7 +40,6 @@ def octagon_y(x, rx, ry, cy, side):
 
 
 def facet(x, z):
-    """Which facet of the torso's front or back is under x at height z, and its band of rings."""
     rx = surface_ring(z)[0]
     corner = 0.383 * rx
     band = sum(z > ring[0] for ring in TORSO)
@@ -73,8 +47,6 @@ def facet(x, z):
 
 
 def strap_run(side):
-    """Points down one run of the baldric, on the torso and over the belt, with a point wherever it
-    crosses a crease of the torso, so it never dips into the cuirass."""
     (x0, z0), (x1, z1) = STRAP_RUN
 
     def at(t):
@@ -101,14 +73,10 @@ def strap_run(side):
 
 
 def on_belt(p):
-    """The bone a point of the baldric follows: his hips where it comes over the belt and down to
-    the horn, as the belt does, and otherwise his spine, with the cuirass."""
     return 'hips' if p.z < BELT_Z[1] else None
 
 
 def baldric():
-    """A strap of dark leather from under his right pauldron, across his chest and his back, to the
-    horn at his left hip, built upright to turn with his body."""
     line = strap_run(-1) + [HANG] + strap_run(1)[::-1]
     verts, faces = [], []
     for k, p in enumerate(line):
@@ -126,9 +94,6 @@ def baldric():
 
 
 def horn():
-    """The great war-horn, hanging at his left hip: mouthpiece up, curving out and down to its bell,
-    whose mouth is dark inside the trim rim. It hangs from the baldric where it comes over his belt,
-    so it rides his hips."""
     with bone('hips'):
         bent_tube('horn', HORN_LINE, HORN_RADII, [M['horn'], M['trim']], HORN_BANDS, n=6, start='cap')
         bell = path_rings(HORN_LINE, HORN_RADII, n=6)[-1]
@@ -136,7 +101,6 @@ def horn():
 
 
 def war_horn():
-    """The piece, as main drew it, called inside the 1★'s build after his pauldrons, before he turns into the draw."""
     M['horn'] = material('horn', HORN, roughness=0.6)
     baldric()
     horn()

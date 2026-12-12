@@ -1,30 +1,3 @@
-"""Elrond Half-elven, master of Rivendell: an Elf Sorcerer, in the Faceted style (docs/viewer-spec.md
-section 4).
-
-From the books, not the films: ageless, "venerable as a king crowned with many winters, and yet hale
-as a tried warrior", his hair dark as the shadows of twilight. Legolas's people (legolas.py): tall and
-slim, a smooth beardless face and pointed ears; robed to the ground like a lord, in plum-grey, with a
-silver girdle and wide sleeves. A Sorcerer by his staff: slender and straight, of pale wood, its head
-a bud of silver leaves round a pale light, held upright in his left hand. The team colour is his long
-mantle, open at the front and down to his knees, lowest at the back, with his long dark hair over it.
-
-His 3★ model, the book moment (docs/viewer-spec.md section 4, "Star levels"): Elrond as the herald
-of Gil-galad, the same lord as elrond.py, as he tells the Council: "I was the herald of Gil-galad and
-marched with his host" (The Fellowship of the Ring, II 2). The circlet gives way to a tall helm of the
-Noldor, drawn in to a point, with a leaf rising up its front where the circlet's leaf was; his dark
-hair still falls from under it down his back. Under his mantle he wears mail, showing on his chest and
-down the front of his robe, and from his girdle hangs the herald's tabard with his lord's arms, silver
-stars on a dark field, "the countless stars of heaven's field" of the lay of Gil-galad (I 11), never
-blue. His long sword, the 2★ model's (elrond-2.py), is drawn and raised in his right hand, and its
-scabbard hangs empty at his hip. He keeps his staff in his left hand, so he still reads as a
-Sorcerer, and the dark banner and raised sword of Aragorn's 3★ model are not repeated. The helm's
-band, the sword's cross-guard and pommel, the scabbard's fittings and his other fittings use `trim`.
-
-    blender --background --factory-startup --python-exit-code 1 --python elrond-3.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -92,7 +65,6 @@ def make_materials():
 
 
 def interpolate(table, x):
-    """The value at x in a table of (x, value) pairs, straight between them."""
     for (x0, y0), (x1, y1) in pairwise(table):
         if x0 <= x <= x1:
             return y0 + (y1 - y0) * (x - x0) / (x1 - x0)
@@ -100,7 +72,6 @@ def interpolate(table, x):
 
 
 def bend(root, end, upper, lower, pole):
-    """The middle joint of a limb from root to end, its bones upper and lower long, bent towards pole."""
     root, end, pole = Vector(root), Vector(end), Vector(pole)
     axis = end - root
     reach = min(axis.length, upper + lower - 1e-3)
@@ -194,7 +165,6 @@ def mantle_ring(rx, ry, cy, gap, heights, fold):
 
 
 def mantle_back():
-    """The back of the mantle as triangles, for on_surface(): where his hair lies on it."""
     verts, faces, _ = loft([mantle_ring(*level) for level in MANTLE], closed=False)
     triangles = []
     for face in faces:
@@ -208,8 +178,6 @@ LIFT_AT, LIFT_SPREAD, LIFT, PUSH = 30, 42, 0.085, 0.03
 
 
 def lifted(ring, k):
-    """A mantle ring with its points near the scabbard lifted by k of the lift, as the scabbard pushes
-    the hem up and out."""
     out = []
     for p in ring:
         a = math.degrees(math.atan2(p.y - 0.03, p.x))
@@ -391,8 +359,6 @@ def right_arm():
 
 
 def sword():
-    """His long sword, drawn: a long blade, a flattened diamond in section, its flats to the front and
-    back; a cross-guard and a pommel in `trim`, and a grip bound in silver-grey wire."""
     along = SWORD_UP
     across = along.cross(V(0, 1, 0)).normalized()
     thick = across.cross(along)
@@ -486,8 +452,6 @@ MOUTH, CHAPE = V(0.108, -0.088, 0.8), V(0.36, 0.38, 0.1)
 
 
 def sheath(name, a, b, half_width, half_depth, mat, width):
-    """A length of the scabbard from a to b, lens-shaped in section: `half_width` along `width`, its
-    edges, and `half_depth` across its flat. Each half-size is a number or one for each end."""
     hw = half_width if isinstance(half_width, tuple) else (half_width, half_width)
     hd = half_depth if isinstance(half_depth, tuple) else (half_depth, half_depth)
     return bent_tube(name, [a, b], [(hw[0], hd[0]), (hw[1], hd[1])], mat, n=6, side=width)

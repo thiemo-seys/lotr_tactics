@@ -1,33 +1,19 @@
-"""Grishnákh's idle and victory, "Sneak" (../README.md, Idle and victory).
-
-- idle: Low and creeping, weaving from side to side like a snake, his blades circling and flicking
-  out in turn, his head darting about and lifting to sniff.
-- victory: Gloating over the fallen foe, he whets the knife twice along the dagger, holds it up to
-  admire it, and cackles, hunched and shaking, in a leering crouch.
-
-Chosen as option B of the roster study (../anim-study/roster/).
-"""
-
 import math
 
 from clips import Body, Keys, arc, fit, frames_for, sweep_dir, wave
 from rig import Clip, V
-from character.common import bob, feet
 
+from character.common import bob, feet
 
 HAND = 'r'
 
 
 def dagger(b, x, y, z, theta=80.0, yaw=0.0, elbow=(0.9, 0.2, -0.4)):
-    """The dagger hand at a point by its shoulder (Body.near()), its blade `theta` degrees from upright
-    towards the front (arc()), turned `yaw` degrees in."""
     aim, face = arc(theta, b.side * -yaw)
     return b.arm(b.off, b.near(x, y, z, b.off), b.rig.aim(b.off, aim, face), elbow)
 
 
 def creep_idle(rig, hand=HAND, seconds=2.4):
-    """Low and creeping, weaving from side to side like a snake, a heel lifting as the weight leaves
-    it; the blades circling and flicking out in turn, the head darting about and tipping up to sniff."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -56,10 +42,6 @@ def creep_idle(rig, hand=HAND, seconds=2.4):
 
 
 def gloat_victory(rig, hand=HAND, seconds=2.8):
-    """Gloating over the fallen foe: the dagger held up before his chest and the knife whetted along
-    it twice, long scraping strokes; then the knife held up before his eyes, his head cocked to admire
-    it; and a hunched cackle that shakes his shoulders, which ends in a crooked, leering crouch, the
-    knife still up and the dagger low."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg

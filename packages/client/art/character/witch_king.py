@@ -1,28 +1,17 @@
-"""Witch-king's idle and victory, "Lord of the Nazgûl" (../README.md, Idle and victory).
-
-- idle: The horse stamping heavily, its head low and swinging, as he thrusts the pale fire up and
-  out at the foe twice a loop, the mace drawn back, the hood fixing on one foe and another.
-- victory: The horse half-rears, pawing, as he whirls the mace twice round at his side; down with a
-  heavy stamp, then the fire thrust out at the foe under the mace held high.
-
-Chosen as option B of the roster study (../anim-study/roster/).
-"""
-
 import math
 
 from clips import Body, Keys, Steed, arc, fit, frames_for, haunches, hoof, mount_grounded, seated, together
 from rig import Clip, V
-from character.eomer import darting, restless, up
+
 from character.common import bob
+from character.eomer import darting, restless, up
 
 
 def kept(clips):
-    """His clips' wrapping (units/witch-king.py)."""
     return fit(clips, between=True)
 
 
 def fire(b, x=0.0, y=0.0, z=0.0):
-    """The fire hand moved from where it is held out (Body.wrist())."""
     return b.arm(b.off, b.wrist(b.off, x, y, z))
 
 
@@ -30,10 +19,6 @@ HEAVY = (('fore_l', 0.05, 0.22, 0.5), ('fore_r', 0.55, 0.22, 0.5))
 
 
 def dread_idle(rig, hand='r', seconds=2.8):
-    """Dread: the black horse stamping heavily, a foot at a time, its head low and swinging; the
-    Witch-king upright, the mace held high and hefted, the pale fire thrust up and out at the foe twice
-    a loop as if to hurl it, the mace drawn back as it goes, the hood turning slowly to fix on one foe
-    and then another."""
     b = Body(rig, hand)
     m = Steed(rig)
     n = frames_for(seconds)
@@ -60,9 +45,6 @@ def dread_idle(rig, hand='r', seconds=2.8):
 
 
 def whirl_victory(rig, hand='r', seconds=2.6):
-    """The mace whirled twice round at his side as the horse half-rears, forefeet pawing; down
-    with a heavy stamp; then the fire thrust out at the foe under the mace held high, the hood thrust
-    after it, the horse's head low, held."""
     b = Body(rig, hand)
     m = Steed(rig)
     n = frames_for(seconds)

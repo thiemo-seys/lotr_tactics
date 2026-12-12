@@ -1,25 +1,3 @@
-"""Gimli, the Dwarf: his 2★ model, with his gear (docs/viewer-spec.md section 4, "Star levels").
-
-The 1★ Gimli (gimli.py) plus one piece: in place of his round cap, the cap he chose at Edoras when
-the Company was armed for war ("he chose a cap of iron and leather that fitted well upon his round
-head", The Two Towers, III 6), drawn as a dwarf's war-cap of iron. It is taller, rises to a spike,
-and has a deep band of trim set with rivets, a nasal, and a skirt of plates over his cheeks and the
-back of his neck, so from behind and above, as well as from the front, his head reads as a bigger
-helm.
-
-Everything else is as at 1★: the team colour on his hood thrown back as a mantle, his cape and his
-shield's face, and `trim` on his fittings: the war-cap's band, rivets and spike, the belt buckle, the
-shield's rim and boss, and the axe's finial, socket and pommel.
-
-It is rigged as the 1★ is: this script imports gimli.py, builds him with the war-cap in place of the
-round cap, bound to his head as the cap is (gimli.build()), and finishes him with the 1★'s rig, so he
-has the same bones and clips and moves as he does at 1★ (../README.md, Gear models).
-
-    blender --background --factory-startup --python-exit-code 1 --python gimli-2.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import importlib
 import math
 import os
@@ -58,9 +36,6 @@ NASAL = [(-0.185, 0.975, 0.017), (-0.226, 0.93, 0.014), (-0.243, 0.886, 0.01)]
 
 
 def war_cap():
-    """The cap of iron he chose at Edoras, as a dwarf's war-cap: a tall dome on a band of trim set
-    with rivets, a spike, a nasal, and a skirt of plates for his cheeks and neck, so from behind and
-    above his head reads as a bigger helm than the round cap at 1 star."""
     rings = [ellipse(0, 0.015, z, r, r * 0.97, 8, 0) for z, r in CAP]
     verts, faces, bands = loft(rings)
     face_mats = [0 if b < 2 else 1 for b in bands]

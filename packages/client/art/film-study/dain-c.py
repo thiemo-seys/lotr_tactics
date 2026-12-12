@@ -1,30 +1,3 @@
-"""Dáin, film-look study, design c: On his war boar (designs.json), a 3★ fit.
-
-Design a's Dáin (dain-a.py: his red crest, his red beard with its braided, upturned tusks, his heavy
-plate and his war hammer) riding an armoured war boar into battle. The boar is built here, by boar(),
-as its own mount, the way ../units/sharku.py builds its warg: big, deep-chested and short-legged,
-higher at the shoulders than at the rump, in a dark brown hide with a crest of black bristles down
-its neck and back; a heavy wedge of a head carried low, its flat snout thrust forward and two pale
-tusks curving up out of its jaw; small ears laid back. Its armour: an iron plate over its brow and
-down its snout with a spike on the brow, and an iron peytral across its breast with a gold rim. Over
-its back, under the saddle, a cloth in the team colour hangs down both flanks. Dáin sits upright on
-it, his hammer raised in his right fist, a rein in his left, the tabard of his hauberk hanging over
-the boar's withers in front of him.
-
-This makes him look like a Rider (designs.json, `clash`): a class change or a 3★ look. Tagged
-`star`, so it is built to the mounted 3★ budget.
-
-He and the boar are rigged as one, as Sharku and his warg are: the boar has bones of its own
-(mount_..., its legs each three parts that overlap where they bend, by ../mounts.py's jointed_leg())
-and his hips hang from its body. His head, beard and braids are design a's, built where he stands
-and lifted into the saddle. His clips are the library's mounted ones: the boar breathing, galloping,
-tossing its head as he cuts down with the hammer, and for his cast a leap that comes down in a slam.
-
-    blender --background --factory-startup --python-exit-code 1 --python dain-c.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import importlib.util
 import math
 import os
@@ -85,8 +58,6 @@ def new_objects(before):
 
 
 def tufts(name, spikes, mats, tuft_mats=None):
-    """Tufts of bristle or spikes, as Sharku's: each a three-sided point from a triangle of three
-    points on a surface, which it hides, out to a tip. `spikes` are (base, tip)."""
     verts, faces, face_mats = [], [], []
     for k, (base, tip) in enumerate(spikes):
         first = len(verts)
@@ -100,7 +71,6 @@ def tufts(name, spikes, mats, tuft_mats=None):
 
 
 def bend(root, end, upper, lower, pole):
-    """The middle joint of a limb from root to end, its bones upper and lower long, bent towards pole."""
     root, end, pole = Vector(root), Vector(end), Vector(pole)
     axis = end - root
     reach = min(axis.length, upper + lower - 1e-3)
@@ -116,8 +86,6 @@ C8 = math.cos(math.pi / 8)
 
 
 def ring8(y, top, bottom, half, k_top=1.0, k_bottom=1.0, grow=0.0):
-    """Eight points round the body at y, flat on top and underneath, the first on its left (+X) side
-    just above the middle; `grow` moves them all out, for cloth laid on it. Sharku's warg's."""
     cz = (top + bottom) / 2
     rz = (top - bottom) / 2 / C8 + grow
     rx = half / C8 + grow
@@ -246,8 +214,6 @@ def boar_head():
 
 
 def chanfron():
-    """An iron plate over the boar's brow and down its snout, standing off the hide, with a spike on
-    the brow."""
     rows = []
     for t, lift in ((0.05, 0.02), (0.4, 0.02), (0.82, 0.015)):
         _, above, _, brow, _ = head_row(t)
@@ -268,7 +234,6 @@ def head_row(t):
 
 
 def bristles():
-    """A crest of black bristles down the top of its neck and along its back to the saddle."""
     crest = [hp(0.06, 0.14, 0), V(0, *NECK[2][0]), V(0, *NECK[1][0]), V(0, -0.33, 0.75)]
     spikes = []
     for f, h in ((0.3, 0.07), (1.0, 0.1), (1.7, 0.12), (2.5, 0.1)):
@@ -284,8 +249,6 @@ def bristles():
 
 
 def peytral():
-    """An iron plate across the boar's breast, below its neck, rimmed in gold: a band round the front
-    of the body and the neck's root."""
     rows = []
     for y, grow in ((-0.43, 0.02), (-0.33, 0.02)):
         ring = ring8(*body_row(y), grow=grow)
@@ -334,9 +297,6 @@ CLOTH_GAP = 0.016
 
 
 def saddle_cloth():
-    """The cloth over the boar's back under the saddle, in the team colour, from its withers over its
-    loins and its rump, hanging down its flanks to a straight hem: seen from the sides and, over the
-    rump, from behind."""
     rows = []
     for y, drop in ((-0.26, 0.05), (-0.06, 0.08), (0.14, 0.09), (0.32, 0.08), (0.44, 0.04)):
         ring = ring8(*body_row(y), grow=CLOTH_GAP)
@@ -348,7 +308,6 @@ def saddle_cloth():
 
 
 def saddle():
-    """A deep leather saddle on the cloth: the seat, and a high cantle behind him."""
     top = ring8(*body_row(SEAT_Y), grow=CLOTH_GAP)
     seat = (top[1] + top[2]) / 2
     box('saddle', seat + V(0, 0.02, 0.012), [V(0, 0, 1), V(1, 0, 0), V(0, 1, 0)], (0.02, 0.17, 0.2), M['leather'])
@@ -367,8 +326,6 @@ SEAT_Y = 0.02
 
 
 def boar():
-    """Builds the boar, armoured, with its cloth and saddle, its parts on its own bones; returns
-    where its rider sits and its rig."""
     with bone('mount_body'):
         boar_body()
         peytral()
@@ -399,7 +356,6 @@ RIDER = 0.8
 
 
 def seated(seat):
-    """The move from where design a's body stands to where it sits, at `seat` on the saddle."""
     pivot = V(0, 0, STAND)
     tip = Matrix.Rotation(math.radians(LEAN), 4, 'X')
     size = Matrix.Scale(RIDER, 4)
@@ -491,8 +447,6 @@ def rein_arm():
 
 
 def rein(held, knot):
-    """A leather rein from his fist down to a ring on the peytral at the boar's chest: the end in his
-    fist follows it, the rest the boar's neck."""
     width = V(0, 0, 0.013)
     path = [held, (held + knot) / 2 + V(0, -0.02, 0.02), knot]
     verts = [p + width for p in path] + [p - width for p in path]

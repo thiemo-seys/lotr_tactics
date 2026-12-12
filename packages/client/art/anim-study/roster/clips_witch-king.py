@@ -1,43 +1,25 @@
-"""The Witch-king's options in the roster study (README.md here), fitted as his clips are
-(units/witch-king.py: fit() with `between`): the great mace in his right hand, the pale fire burning in
-his left, his reins knotted on the withers. A is the Berserker on horseback (clips_eomer.py): the black
-horse stamping and tossing under him, the mace cocked; a rear and a roar with the mace and the fire
-flung wide, then the mace beaten down twice past the horse's shoulder, and raised. B is the Lord of
-the Nazgûl: the fire thrust out at the foe as the horse stamps heavily, its head low, the mace held
-high; then the mace whirled twice round at his side as the horse half-rears, and the fire thrust out
-at the foe again under the raised mace.
-
-Coordinates are the rig's: z up, the model faces -Y, its left is +X. Turns are (pitch, tilt, yaw).
-"""
-
 import math
 
-from clips import Body, Keys, Steed, arc, fit, frames_for, haunches, hoof, mount_grounded, seated
-from clips import together, wave
+from clips import Body, Keys, Steed, arc, fit, frames_for, haunches, hoof, mount_grounded, seated, together
 from clips_eomer import darting, fury_idle, fury_victory, restless, up
 from rig import Clip, V
 from study_clips import bob
 
 
 def kept(clips):
-    """His clips' wrapping (units/witch-king.py)."""
     return fit(clips, between=True)
 
 
 def fire(b, x=0.0, y=0.0, z=0.0):
-    """The fire hand moved from where it is held out (Body.wrist())."""
     return b.arm(b.off, b.wrist(b.off, x, y, z))
 
 
 def wk_idle(rig, hand='r', seconds=2.0):
-    """The Berserker on horseback, the mace cocked by his crown, the fire held up before him."""
     return fury_idle(rig, hand, seconds, cock=(0.4, -0.1, 0.4), theta=-28.0,
                      off=lambda b, f, n: fire(b, 0.02, -0.04, 0.03 + 0.04 * bob(f, n, 4)))
 
 
 def wk_victory(rig, hand='r', seconds=2.4):
-    """The Berserker's rear and roar, then the mace beaten down twice past the horse's shoulder, each
-    with a stamp, and raised."""
     b = Body(rig, hand)
     cocked = b.arm(hand, b.near(0.38, 0.1, 0.7), b.rig.aim(hand, *arc(-35)), (0.9, 0.2, -0.3))
     aim, face = arc(138, b.yaw(20))
@@ -50,10 +32,6 @@ HEAVY = (('fore_l', 0.05, 0.22, 0.5), ('fore_r', 0.55, 0.22, 0.5))
 
 
 def dread_idle(rig, hand='r', seconds=2.8):
-    """Dread: the black horse stamping heavily, a foot at a time, its head low and swinging; the
-    Witch-king upright, the mace held high and hefted, the pale fire thrust up and out at the foe twice
-    a loop as if to hurl it, the mace drawn back as it goes, the hood turning slowly to fix on one foe
-    and then another."""
     b = Body(rig, hand)
     m = Steed(rig)
     n = frames_for(seconds)
@@ -80,9 +58,6 @@ def dread_idle(rig, hand='r', seconds=2.8):
 
 
 def whirl_victory(rig, hand='r', seconds=2.6):
-    """The mace whirled twice round at his side as the horse half-rears, forefeet pawing; down
-    with a heavy stamp; then the fire thrust out at the foe under the mace held high, the hood thrust
-    after it, the horse's head low, held."""
     b = Body(rig, hand)
     m = Steed(rig)
     n = frames_for(seconds)

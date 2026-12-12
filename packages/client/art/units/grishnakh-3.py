@@ -1,32 +1,3 @@
-"""Grishnákh, the Orc: a Burglar of Mordor, in the Faceted style (docs/viewer-spec.md section 4).
-
-His 3★ model, the book moment (docs/viewer-spec.md section 4, "Star levels"): the same crouching orc
-as grishnakh.py, lanky, pale and bald, on the night under the eaves of Fangorn when he steals Merry
-and Pippin out of the Uruk-hai's camp, one under each long arm, hoping to find on them the Ring they
-do not have (The Two Towers, III 3, "The Uruk-hai").
-
-- He is as at 1★: drawn out narrow and tall, his grey-white skin bare to the waist under his harness
-  of two crossed leather straps, his bald head long and narrow with the old scar across his scalp,
-  his crooked snarl over yellowed teeth, his smaller pointed ears, his long thin arms in iron
-  bracers, and the short ragged cape over his shoulders and hump, open in front.
-- His blades are back in his belt to free his arms: the long knife and the curved dagger in dark
-  sheaths crossed over his seat, their hilts up on either side of the small of his back.
-- The captives, bound hand and foot in their grey-green cloaks of Lórien, are crushed to his sides
-  face down, their heads behind him and their legs forward, where his hands clutch their bound
-  ankles. So the camera behind him, as the near side is seen, finds their curls, Merry's chestnut
-  and Pippin's straw, and the camera in front their big bare feet, with their heads beyond his
-  sides. They are smaller than the hobbits' own models but keep a hobbit's big curly head and big
-  feet, and nothing on them is the team colour.
-
-The team colour is his cape, as at 1★. Fittings use `trim`: the guards and pommels of the blades in
-his belt, the belt buckle, the studs on his belt, the rings where his straps cross, and two rivets on
-each bracer, which show from in front.
-
-    blender --background --factory-startup --python-exit-code 1 --python grishnakh-3.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -108,7 +79,6 @@ TWIST_FROM, TWIST_SPAN = 0.45, 0.3
 
 
 def hunched(p):
-    """Where a point of the upright body is once he crouches and turns."""
     p = Vector(p)
     t = min(max((p.z - MID.z) / CURL_SPAN, 0.0), 1.0)
     twist = TWIST * min(max((p.z - TWIST_FROM) / TWIST_SPAN, 0.0), 1.0)
@@ -139,7 +109,6 @@ def stretch(objects):
 
 
 def bend(root, end, upper, lower, pole):
-    """The middle joint of a limb from root to end, its bones upper and lower long, bent towards pole."""
     root, end, pole = Vector(root), Vector(end), Vector(pole)
     axis = end - root
     reach = min(axis.length, upper + lower - 1e-3)
@@ -207,8 +176,6 @@ def torso():
 
 
 def on_torso(degrees, z):
-    """The point of the upright torso at `degrees` round from +X (90 is the middle of his back) and
-    height z, on its octagons, and the way out of it there."""
     for (z0, rx0, ry0, cy0), (z1, rx1, ry1, cy1) in zip(TORSO, TORSO[1:]):
         if z0 <= z <= z1:
             break
@@ -229,14 +196,11 @@ def on_torso(degrees, z):
 
 
 def stud(name, degrees, z, size=0.017):
-    """A stud of trim, a low four-sided point, on the upright torso."""
     at, out = on_torso(degrees, z)
     cone(name, at - 0.004 * out, at + 1.3 * size * out, size, M['trim'], n=4, phase=45, back=None)
 
 
 def fittings():
-    """The belt buckle in front, studs on the back of his belt, and the rings where his straps cross,
-    in front and behind."""
     at, out = on_torso(270, 0.46)
     box('buckle', at + 0.006 * out, [out, V(1, 0, 0), V(0, 0, 1)], (0.01, 0.045, 0.036), M['trim'], 0.7)
     for degrees in (45, 90, 135):
@@ -251,8 +215,6 @@ HARNESS_Z, HARNESS_TILT, HARNESS_WIDTH = 0.67, 0.155, 0.055
 
 
 def harness():
-    """Two leather straps crossed over his bare chest and back, each from one shoulder, under his
-    cape, down to the other hip: tilted rings round his upright body."""
     for name, sign in (('left', 1), ('right', -1)):
         verts = []
         for k in range(8):
@@ -308,7 +270,6 @@ CROWN = (0, 0.03, 0.3)
 
 
 def h(x, y, z):
-    """A point of the head, from HEAD in the head's own (unscaled) measure."""
     return HEAD + HEAD_SCALE * V(HEAD_LONG[0] * x, y, HEAD_LONG[1] * z)
 
 
@@ -353,7 +314,6 @@ def head():
     face, jaw = front(1), front(0)
 
     def on(tris, x, z, lift):
-        """A point of the head at (x, z) laid `lift` proud of the surface `tris`."""
         p = h(x, 0, z)
         return V(p.x, on_surface(tris, p.x, p.z) - lift, p.z)
 
@@ -400,7 +360,6 @@ BELT_KNIVES = [('knife', 118, V(-0.75, 0.0, 1.0), 0.3), ('dagger', 62, V(0.75, 0
 
 
 def drawn_out(p):
-    """Where a point of the upright body is once he is hunched and drawn out."""
     return lanky(hunched(p))
 
 
@@ -417,8 +376,6 @@ def belt_knives():
 
 
 def sheathed(name, mouth, low, out):
-    """A blade in a dark sheath from its tip at `low` to its mouth, the hilt beyond, its flat towards
-    `out`: a guard and pommel of trim and a leather grip, as on the drawn blades of the 1★."""
     along = (mouth - low).normalized()
     side = along.cross(out).normalized()
     bent_tube(f'{name}-sheath', [mouth, low], [(0.034, 0.015), (0.022, 0.011)], M['boots'], n=4, phase=45,
@@ -488,8 +445,6 @@ POLE = V(0.15, 0.35, -0.1)
 
 
 def arm(side, shoulder, hand, fingers, up, pole):
-    """An arm from the shoulder to a hand at `hand`, its fingers along `fingers`, its back towards
-    `up`, the elbow bent towards `pole`."""
     wrist = hand - HAND_HALF[0] * fingers
     elbow = bend(shoulder, wrist, UPPER_ARM, FOREARM, pole)
     ahead = (wrist - elbow).normalized()

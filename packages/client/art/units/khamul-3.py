@@ -1,31 +1,3 @@
-"""Khamûl the Black Easterling, lieutenant of Dol Guldur: his 3★ model, the book moment
-(docs/viewer-spec.md section 4, "Star levels").
-
-The second of the Nine, as Unfinished Tales shows him in "The Hunt for the Ring": Khamûl the
-Easterling, the Witch-king's lieutenant, who held Dol Guldur for Sauron and led the hunt for the Ring
-into the Shire, the Black Rider sniffing along the road and asking at Farmer Maggot's gate (The
-Fellowship of the Ring, I 3-4). Here he rides at his height, armed as the Easterling king he once
-was, terrible:
-- a war-helm of black iron over his hood, round-shouldered and drawn up to a spike, not a crown,
-  which is the Witch-king's (witch-king.py); under its brow the hood's rim in the team colour still
-  frames the faceless dark and the faint gleam of his eyes;
-- his great black horse in black war-gear: a chanfron down its face with a spike on the brow, and a
-  crinet of plates over the crest of its neck where the mane was;
-- the long black lance of his 2★ model (khamul-2.py), with a ragged black pennon flying out from
-  under its head to his right.
-He is still the same Black Rider: the black hood round a faceless dark, the ragged mantle and the
-caparison in the team colour, the grey robe and the haggard hands, leaning forward in the saddle,
-hunting. The books don't describe his war-gear; its shapes are this model's own.
-
-His fittings, the spike of the helm, the lance's socket and shoe, the clasp at his throat, the
-stirrups, the bosses on the caparison and the horse's browband, use `trim`, which the client colours
-gold at 3★.
-
-    blender --background --factory-startup --python-exit-code 1 --python khamul-3.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -229,8 +201,6 @@ SHOULDER_Z, SHOULDER_Y = CLOAK_RINGS[-1][0], CLOAK_RINGS[-1][3]
 
 
 def ring_round(rx, ry, cy, opening, zs):
-    """N_CLOAK points round from the left edge of the opening, round the back, to the right edge;
-    `zs` is a height or a function of the angle's sine."""
     ring = []
     for i in range(N_CLOAK):
         a = math.radians(-90 + opening + (360 - 2 * opening) * i / (N_CLOAK - 1))

@@ -1,13 +1,3 @@
-"""Galadriel's idle and victory, "Lady of Light" (../README.md, Idle and victory).
-
-- idle: She seems to float, rising, sinking and swaying, the light carried round in a slow circle
-  before her and her other hand weaving under it.
-- victory: Bowed over the light, she rises tall with both arms flung up, head back, as the power
-  shakes her, then sinks back to calm, the light held to her breast.
-
-Chosen as option B of the roster study (../anim-study/roster/).
-"""
-
 import math
 
 from clips import Body, Keys, fit, frames_for, robed, wave
@@ -15,19 +5,14 @@ from rig import Clip, V
 
 
 def glass(b, x, y, z, elbow=(0.9, 0.2, -0.3)):
-    """The light's hand at a point by its shoulder, (x outwards, y, z) shares of the arm's reach."""
     return b.arm(b.hand, b.near(x, y, z), None, elbow)
 
 
 def palm(b, x, y, z, elbow=(0.8, 0.1, -0.5)):
-    """The open hand at a point by its shoulder, (x outwards, y, z) shares of the arm's reach."""
     return b.arm(b.off, b.near(x, y, z, b.off), None, elbow)
 
 
 def lady_idle(rig, hand='r', seconds=3.2):
-    """Seeming to float: rising and sinking slowly, swaying in a figure of eight, the light carried
-    round in a slow circle before her at the height of her face and her open hand weaving under it the
-    other way, the head tilting after it."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -48,9 +33,6 @@ def lady_idle(rig, hand='r', seconds=3.2):
 
 
 def lady_victory(rig, hand='r', seconds=2.8):
-    """The light drawn in to her breast as she bows over it; then she rises tall with both arms flung
-    up and out, the light high, the head thrown back, and the power shakes her; then she sinks back to
-    calm, the light held to her breast, the open hand out low beside her, the head a little bowed."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
