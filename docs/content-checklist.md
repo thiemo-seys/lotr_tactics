@@ -143,7 +143,7 @@ Built in the sim and the game with roster slice B: the rules are in `design.md` 
 | Sage (new class, 2/4/6, 6 units, no spare) | feeding the carry, one rule | | rule about 21 words; each breakpoint's "10" / "20" / "35" | | the `feed` event, its thread and log line; `fedUnitOf` and the tooltip line; a Gold crest, The Red Book (`red-book`) |
 | Dark Lord, Istari, Hobbit (changed words) | none | | within today's | | |
 
-Saruman, Lurtz, Sharku, Bilbo, Elrond and Galadriel change traits only. The numbers are *(placeholders)*, compared there with their cost tiers.
+Saruman, Lurtz, Sharku, Bilbo, Elrond and Galadriel change traits only. The numbers are *(placeholders)*, compared with their cost tiers.
 
 ## 10. Roster slice C
 
@@ -175,4 +175,4 @@ Built in the sim and the game with roster slice D: the rules are in `design.md` 
 | Mordor (7 units, 2/4/6, a spare) | none | | unchanged | | |
 | Burglar (7 units, 2/4/6, a spare, a 5-cost) | none | | unchanged | | |
 
-The numbers are *(placeholders)*, against like content: the poison's 0.4 D a second for 4 seconds, 1.6 D of true damage in all on one unit, with Saruman's 1.0 D true on a small area and Aragorn's 1.4 D with a heal at 5-cost, and Gandalf's 2 s stun with his 1.0 D area beside her 1.5 s; Wounded's 50% *(placeholder, chosen with the slice, since the plan gives none)* with overtime's cut of up to 70% and the Mouth of Sauron's 25% Despair, which reaches an area where Wounded reaches one unit. After the slice every non-unique trait has a spare but the Nazgûl, by design, and every cost tier 9 units.
+The numbers are *(placeholders)*, against like content: the poison's 0.4 D a second for 4 seconds, 1.6 D of true damage in all on one unit, with Saruman's 1.0 D true on a small area and Aragorn's 1.4 D with a heal at 5-cost, and Gandalf's 2 s stun with his 1.0 D area beside her 1.5 s; Wounded's 50% *(placeholder, chosen with the slice)* with overtime's cut of up to 70% and the Mouth of Sauron's 25% Despair, which reaches an area where Wounded reaches one unit. After the slice every non-unique trait has a spare but the Nazgûl, by design, and every cost tier 9 units.
