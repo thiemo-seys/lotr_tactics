@@ -15,7 +15,7 @@ Browser-based, 8-player auto battler in the style of Teamfight Tactics, with Lor
 - `docs/content-checklist.md`: when a new unit, trait, item, Gift, monster or summon is done, with the files and commands for each, and the complexity budget content has to fit; `packages/client/test/content.test.ts` checks what is cheap to check, and `packages/client/test/pending.ts` lists, with why, content still waiting for a piece.
 - `docs/ip-swap.md`: everywhere the game carries The Lord of the Rings, in names, art and text, and how to replace each kind; `LICENSE` (MIT, for the code only), `NOTICE.md` (what it doesn't cover) and `CREDITS.md` (third-party assets and their licences) are at the root.
 - `docs/glossary.md`: the terms the design doc and the specs use, each with one meaning, and how to say the words that need a qualifier (its section 11).
-- `CHANGELOG.md`: what changes in the game for the people who play it, by version, and how to keep it.
+- `CHANGELOG.md`: what changes in the game for the people who play it, by version, how to keep it, and the steps to release a version, its news post among them.
 - `PROTOCOL-CHANGELOG.md`: what changes in what the client and the server must agree on, by protocol version, which is separate from the game's, and what counts as a change.
 
 ## Status
