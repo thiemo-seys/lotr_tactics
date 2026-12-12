@@ -292,7 +292,6 @@ function startPage(): void {
   const hash = new URLSearchParams(location.hash.slice(1));
   const seat = savedSeat();
   const updated = takeUpdated();
-  // As below: a `#bots` link before a seat to rejoin.
   test.on = linkTestMode(hash, seat !== null && savedTestMode(), import.meta.env.DEV);
   saveTestMode(test.on);
   // The link stays until the game has a seat, so a reload behind the loading screen starts it again.
@@ -341,6 +340,8 @@ function backToMenu(message: string): void {
   connection?.close();
   connection = null;
   pendingBots = false;
+  test.on = false;
+  saveTestMode(false);
   flow.reset(message);
   // The next game's Council and Gift offer open shown, though their rounds repeat, even when it
   // starts before a frame out of a game has been drawn.
