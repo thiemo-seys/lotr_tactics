@@ -138,6 +138,15 @@ packages/sim/
       isengard.ts     the breeding pits' Health and damage amp (section 12.3)
       sage.ts         feeding the carry: the fed unit and its mana (section 12.3)
       rider.ts        the flank charge: when it is due and the enemy it goes for (section 12.3)
+      guardian.ts     Guardian shields (section 12.3)
+      mordor.ts       Orc grunts (section 12.3)
+      ent.ts          the Ents' healing each second (section 12.3)
+      archer.ts       the Archers' Attack Speed for each attack (section 12.3)
+      rohan.ts        the tide of battle (section 12.3)
+      istari.ts       growing power (section 12.3)
+      item-effects.ts what a unit's items do at each moment of a fight (sections 12.4 and 12.7)
+      gift-effects.ts what a team's Gifts do in a fight, with their `gift` events (section 12.5)
+      happenings.ts   what those modules return for combat.ts to apply: buffs, shields, statuses, heals, damage, summons and `gift` events
       items.ts        item stats and the items a unit holds
       events.ts       event types
     index.ts
@@ -151,26 +160,26 @@ packages/sim/
 A new trait, item, Gift or ring effect, or a change to one that would add more than a line or two to `combat.ts`, goes like this:
 
 1. **Numbers** in `data/`, as always.
-2. **Rules** in a module of their own in `combat/`, named for what they are (one trait, such as `combat/rohan.ts`, or a family, such as `combat/rings.ts` for the Rings of Power). Its functions are pure queries over the fight's units and what the moment needs (the tick, the team's trait levels through `activeTrait`, a unit's item effects through `effectsOf`), and they return what happens, each with its source and target, in the order it happens: the buffs, shields, heals, damage, statuses or summons. `modifiers.ts` (damage amps, damage reductions and auras), `preyAmong` in `fighters.ts` and `select` in `abilities.ts` already work this way.
-3. **The call** from `combat.ts`, at the hook point for the moment the rule names (the table below): a few lines that call the module and apply what it returns with the fight's primitives, which emit the events: `addPermanentBuff`, `addShield`, `applyStatus`, `heal`, `dealDamage` and `summon`, and a `QueueEntry`, resolved in `resolve`, for anything due on a later tick.
+2. **Rules** in a module of their own in `combat/`, named for what they are (one trait, such as `combat/rohan.ts`, or a family, such as `combat/rings.ts` for the Rings of Power). Its functions are pure queries over the fight's units and what the moment needs (the tick, the team's trait levels through `activeTrait`, a unit's item effects through `effectsOf`), and they return what happens, each with its source and target, in the order it happens: the buffs, shields, heals, damage, statuses or summons, as a list of `Happening`s (`combat/happenings.ts`). Where one depends on the one before having been applied, such as a heal pulse that picks its ally after the unit's own regeneration, the function is a generator that yields them one at a time instead (`itemsEachSecond`, `lowHealthEffects` and `castHeals` in `item-effects.ts`). A count a rule keeps on a unit, such as an Archer's stacks or the uses of an item's effect, is raised where the rule is worked out. A selection comes through the `UnitsFor` the fight passes in, which chooses as an ability's selector does (section 10.3). The traits' modules (`guardian.ts`, `mordor.ts`, `ent.ts`, `archer.ts`, `rohan.ts`, `istari.ts`), `item-effects.ts` and `gift-effects.ts` work this way, as do `modifiers.ts` (damage amps, damage reductions and auras), `preyAmong` in `fighters.ts` and `select` in `abilities.ts`.
+3. **The call** from `combat.ts`, at the hook point for the moment the rule names (the table below): a line or two that call the module and hand what it returns to `applyAll`, which applies each `Happening` before it asks for the next, with the fight's primitives, which emit the events: `addPermanentBuff`, `addShield`, `applyStatus`, `heal`, `dealDamage`, `summon` and `giftEvent`. Damage from a `Happening` lands only on a living unit while the fight is on. Anything due on a later tick is a `QueueEntry`, resolved in `resolve`.
 4. **Tests** of the module on its own, and of the rule in a fight.
 
 | Moment | Where `combat.ts` calls it | What it calls there now |
 |---|---|---|
 | A unit is made: static stats, mana, shrugs | `start`, through `teamSetup` and `createUnit` in `fighters.ts`, `traitModifiers` in `traits.ts` and `itemModifiers` in `items.ts` | Gondor, item stats, Gift stats and mana |
-| Tick 0, in the numbered steps of section 6.2 | `start` | Guardian, Light of Valinor, Star of Elendil, King's Banner, Miruvor, Orc grunts, the Eye's Nazgûl, the prey, leaps, Elven Rope, the Horn |
+| Tick 0, in the numbered steps of section 6.2 | `start` | the Gifts' `gift` events for stats and mana (`giftsReaching` in `gift-effects.ts`), Guardian (`guardianShields` in `guardian.ts`), Light of Valinor (`startShieldGifts` and `giftStartShields`), Star of Elendil, King's Banner, Miruvor and Nenya (`itemsAtStart` in `item-effects.ts`), Orc grunts (`orcGrunts` in `mordor.ts`), the Eye's Nazgûl, the prey, leaps, Elven Rope (`opensWithStun` and `openingStuns`), the Horn (`giftStuns`) |
 | Each tick, step 1 of section 6.4 | `expireStatuses`, `rampOvertime`, `updateAuras` (`auraField` in `modifiers.ts`) | the Phial of Galadriel, Narya |
-| Each second, step 3 of section 6.4 | `regenerate` | Ent, Elven Cloak, Dragon-helm, Nenya, Vilya, Hands of the King |
+| Each second, step 3 of section 6.4 | `regenerate` | Ent (`entRegen` in `ent.ts`), Elven Cloak, Dragon-helm, Nenya and Vilya (`itemsEachSecond`), Hands of the King (`giftRegen`) |
 | A unit's act, before it casts | `act` | the flank charge (`flankDue` and `flankEnemy` in `combat/rider.ts`, made by `flankCharge`), Betrayal (`betray`) |
-| A basic attack fires | `attack` | Archer, Grond, Bows of the Galadhrim |
-| A basic attack lands | `hit` | Oakenshield |
-| A cast, at the cast tick | `cast`, queueing what comes at the release | Athelas, growing power |
-| Ability damage | `abilityDamage` | Sting |
-| Any damage | `dealDamage`, with `damageAmpPct` and `damageReductionPct` from `modifiers.ts`, `save` from `grace.ts`, then `checkLowHealth` | the amps from traits, Gifts and rings; Grace; Glamdring; Orcrist and Herugrim |
+| A basic attack fires | `attack` | Palantír (`attackMana`), Archer (`archerStack` in `archer.ts`), Grond (`attackStacks`), Bows of the Galadhrim (`extraAttacks`) |
+| A basic attack lands | `hit` | Oakenshield (`reflections`) |
+| A cast, at the cast tick | `cast`, queueing what comes at the release | Athelas (`healsOnCast`, then `castHeals` at the release), growing power (`growsPower`, then `growingPower` in `istari.ts`) |
+| Ability damage | `abilityDamage` | Sting (`critsAbilities`) |
+| Any damage | `dealDamage`, with `damageAmpPct` and `damageReductionPct` from `modifiers.ts`, `save` from `grace.ts`, then `lowHealthEffects` and `healsFromDamage` | the amps from traits, Gifts and rings; Grace; Orcrist and Herugrim; Glamdring |
 | A status taking hold | `applyStatus` | Stout hearts (`shrugsOff`), interrupts |
 | A heal | `heal`, for every heal of section 9.2 | overtime's cut, then Wounded's (`statuses.ts`) |
 | The queue | `resolve`, for an entry of kind `poison` | the poison's damage (`combat/poison.ts`) |
-| A death | `kill` | the tide of battle, Andúril, an ability step's kill buff, the next prey |
+| A death | `kill` | the tide of battle (`tideOfBattle` in `rohan.ts`), Andúril (`killBuffs`), an ability step's kill buff, the next prey |
 | Targeting | `targetingRules`, `targetableTo` | the hunt, the Ring's bearer |
 
 Roster slice B's rules are in their own modules and hook in at these points:

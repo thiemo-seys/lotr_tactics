@@ -27,11 +27,11 @@ Everything in scope in `sim-spec.md` section 1 is built.
 | Abilities | built | `sim-spec.md` 10 | `data/ability-types.ts` (the selectors, effects and steps abilities are written in), `combat/abilities.ts` (selectors, placement), `combat/combat.ts` (casting, effects) |
 | Wind-up and travel times, melee blows that land as the swing connects | built | `sim-spec.md` 9, 10.6 | `combat/combat.ts`; numbers in `data/rules.ts`, each ability's wind-up and delivery in `data/units.ts` and `data/monsters.ts` |
 | Interrupts: a stun in a wind-up stops the cast, spending no mana | built | `design.md` 7, Mana and abilities; `sim-spec.md` 10.6, Interrupts | `combat/combat.ts`, the `interrupt` event in `combat/events.ts` |
-| Traits | built | `sim-spec.md` 12.2, 12.3 | `combat/traits.ts` (counting, static bonuses), `combat/combat.ts` (the rest) |
-| Items | built | `sim-spec.md` 12.4 | `data/items.ts`, `combat/items.ts` (stats, recipes), `combat/combat.ts` (effects) |
-| Gifts of Lothlórien in fights | built | `sim-spec.md` 12.5 | `data/gifts.ts`, `combat/combat.ts` |
+| Traits | built | `sim-spec.md` 12.2, 12.3 | `combat/traits.ts` (counting, static bonuses); a module for each trait that acts in the fight, such as `combat/guardian.ts`, `combat/rohan.ts` and `combat/rider.ts`, called from `combat/combat.ts` (`sim-spec.md` 3, Where new code goes) |
+| Items | built | `sim-spec.md` 12.4 | `data/items.ts`, `combat/items.ts` (stats, recipes), `combat/item-effects.ts` (effects, by the moment they act), `combat/modifiers.ts` (amps, reductions and auras) |
+| Gifts of Lothlórien in fights | built | `sim-spec.md` 12.5 | `data/gifts.ts`, `combat/gift-effects.ts`, `combat/fighters.ts` (stats, mana and amps) |
 | The One Ring's bearer and the Eye's Nazgûl | built | `sim-spec.md` 12.6 | `data/ring.ts`, `combat/combat.ts` |
-| Rings of Power in fights: the Three and the Nine | built | `sim-spec.md` 12.7 | `data/items.ts`, `combat/combat.ts` |
+| Rings of Power in fights: the Three and the Nine | built | `sim-spec.md` 12.7 | `data/items.ts`, `combat/item-effects.ts` (Nenya, Vilya), `combat/modifiers.ts` (Narya, the Nine's amp), `combat/fighters.ts` (the Nine's Nazgûl) |
 | PvE monsters | built | `sim-spec.md` 7.6 | `data/monsters.ts` |
 | Roster slice A1: templates and ranges, long melee, cost moves, the rewritten traits | built, untuned | `roster-plan.md`, slice A1 | `data/units.ts`, `data/traits.ts`, `data/templates.ts`, `combat/` |
 | Roster slice A2: knockbacks, swaps and throws, taunts, silences and executes, which Large units resist and stout hearts shrug, and the seven abilities that use them | built, untuned | `roster-plan.md`, slice A2; `design.md` 7, Control effects; `sim-spec.md` 10.6 | `combat/combat.ts` (the `displace` event, claims), `combat/statuses.ts`, `combat/targeting.ts`, `knockbackPath` in `hex.ts`, `data/units.ts`; shown in the client by `playback.ts`, `effects.ts`, `fx.ts`, `ui/labels.ts`, `tips.ts` and `log.ts` |
