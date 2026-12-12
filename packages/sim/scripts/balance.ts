@@ -9,12 +9,13 @@ import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 // The match runner's step timers, for the game length. The sim can't depend on the server, which
 // depends on it, so this script reaches for the one file it needs, which imports nothing.
-import { TIMERS } from '../../server/src/config.js';
+import { TIMERS, fightLeadSeconds } from '../../server/src/config.js';
 import { playBotGame } from '../src/bots/autopilot.js';
 import { traitLevels } from '../src/combat/traits.js';
 import { isCombined, isRingOfPower } from '../src/combat/items.js';
 import type { PlacedUnit } from '../src/combat/combat.js';
 import { BALANCE } from '../src/data/balance.js';
+import { TICKS_PER_SECOND } from '../src/data/rules.js';
 import { GIFTS, type GiftId } from '../src/data/gifts.js';
 import { ITEMS, type ItemId } from '../src/data/items.js';
 import { TRAITS, type TraitId } from '../src/data/traits.js';
@@ -93,7 +94,7 @@ for (let seed = firstSeed; seed < firstSeed + games; seed++) {
   });
   millis += performance.now() - start;
   rounds += reports.length;
-  lengths.push(gameSeconds(timedRounds(reports, game.state.players.length), TIMERS));
+  lengths.push(gameSeconds(timedRounds(reports, game.state.players.length, (f) => fightLeadSeconds(f.result.events) * TICKS_PER_SECOND), TIMERS));
   const last = reports[reports.length - 1]!;
   endStages.set(last.stage, (endStages.get(last.stage) ?? 0) + 1);
   for (const report of reports) stages.get(report.stage)!.out += report.eliminated.length;

@@ -512,7 +512,7 @@ export class FightScene {
     this.effects = new Effects(playback);
     this.side = side;
     // What the fight's Gifts show in the page: a plaque for each, and the mana they gave (section 5, Effects, Gifts).
-    this.callouts.show(playback.combat.events, side);
+    this.callouts.show(playback.combat.events, side, playback.opening);
     this.giftMana = giftManaOf(playback.combat.events, playback.combat.state.units);
     this.fightLayer.rotation.y = side === 'B' ? Math.PI : 0;
     this.fx.group.rotation.y = this.fightLayer.rotation.y;

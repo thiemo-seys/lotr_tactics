@@ -5,8 +5,10 @@
 import { TICKS_PER_SECOND, type Combat, type CombatEvent, type DisplaceEvent, type Outcome, type SpawnEvent, type Stats } from '@lotr-tactics/sim';
 import type { FloatingText, History, Lunge, Projectile, StepRecord, TextKind, UnitHistory } from './history.js';
 import { HEX_SPACING, hexToWorld, pointDistance, type Point } from './layout.js';
+import { Opening, type OpeningTimes } from './opening.js';
 
 export type * from './history.js';
+export { FIGHT_OPENING } from './opening.js';
 
 /** A point the scene writes into, so drawing a frame allocates nothing. */
 export interface MutablePoint {
@@ -84,12 +86,15 @@ export class Playback {
   /** How each unit spawned, for where one of the person's fighters stands in the game (tray.ts). */
   readonly spawns = new Map<number, SpawnEvent>();
 
-  /** `leadSeconds`: how long the board stands still before tick 0 (docs/viewer-spec.md section 5, The lead-in). */
+  /** The lead-in before tick 0 (docs/viewer-spec.md section 5, The lead-in), and when its Gifts take their turns. */
+  readonly opening: Opening;
+
   constructor(
     readonly combat: Combat,
-    leadSeconds = 0,
+    times?: OpeningTimes,
   ) {
-    this.time = -leadSeconds * TICKS_PER_SECOND;
+    this.opening = new Opening(combat.events, times);
+    this.time = -this.opening.leadTicks;
     this.poseTime = this.time;
     this.record(combat.events);
   }

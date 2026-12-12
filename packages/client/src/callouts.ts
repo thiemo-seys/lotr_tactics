@@ -6,6 +6,7 @@
 
 import { GIFTS, TICKS_PER_SECOND, type CombatEvent, type GiftId, type GiftTier, type Team, type UnitState } from '@lotr-tactics/sim';
 import { TIER_RANK } from './gifts.js';
+import type { Opening } from './opening.js';
 
 /**
  * A callout's timing, in seconds of fight time: it slides in over `slide`, holds `hold`, and fades
@@ -21,18 +22,22 @@ export interface Callout {
   readonly tier: GiftTier;
   /** Its place in its side's stack, from 0, in the order of the events. */
   readonly slot: number;
-  /** When it starts to slide in, in seconds from the fight's start. */
+  /** When it starts to slide in, in seconds from the fight's start: below 0 in the lead-in. */
   readonly start: number;
 }
 
-/** A callout for each `gift` event, in their order, stacked on each team's side 0.15 s apart. */
-export function calloutsOf(events: readonly CombatEvent[]): Callout[] {
+/**
+ * A callout for each `gift` event, in their order, stacked on each team's side: each as its Gift's
+ * turn in the lead-in starts (opening.ts), or 0.15 s apart in a fight whose Gifts take no turns.
+ */
+export function calloutsOf(events: readonly CombatEvent[], opening?: Opening): Callout[] {
   const slots: Record<Team, number> = { A: 0, B: 0 };
   return events.flatMap((event): Callout[] => {
     if (event.type !== 'gift') return [];
     const slot = slots[event.team]++;
     const { name, tier } = GIFTS[event.gift];
-    return [{ team: event.team, gift: event.gift, name, tier, slot, start: event.tick / TICKS_PER_SECOND + slot * CALLOUT.stagger }];
+    const start = opening?.turned === true ? opening.giftTick(slot) / TICKS_PER_SECOND : event.tick / TICKS_PER_SECOND + slot * CALLOUT.stagger;
+    return [{ team: event.team, gift: event.gift, name, tier, slot, start }];
   });
 }
 

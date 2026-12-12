@@ -1,8 +1,8 @@
 // One game on the server: steps, timers, bots and Ready votes (docs/server-spec.md section 5), and
 // the record of its inputs that plays it again (section 13.1).
 
-import { Autopilot, TICKS_PER_SECOND, createGame, type Action, type ActionResult, type Game } from '@lotr-tactics/sim';
-import { MATCH, TIMERS } from './config.js';
+import { Autopilot, createGame, type Action, type ActionResult, type Game } from '@lotr-tactics/sim';
+import { MATCH, TIMERS, longestShown } from './config.js';
 import { CouncilPace } from './council-pace.js';
 import type { Host } from './host.js';
 import { SILENT, type Logger } from './log.js';
@@ -389,10 +389,11 @@ export class Match {
         // The game stays in the round while its fights play, so people can shop.
         const report = this.game.fight();
         const record = roundRecord(report);
-        const longest = Math.max(0, ...report.fights.map((f) => f.result.finalTick)) / TICKS_PER_SECOND;
+        // The longest fight with its lead-in, so nobody's opening is cut short.
+        const longest = longestShown(report.fights);
         this.readySeats.clear();
         this.round = record;
-        this.step = { kind: 'fight', endsAt: this.after(TIMERS.fightLead + longest + TIMERS.fightHold + TIMERS.results + TIMERS.slack) };
+        this.step = { kind: 'fight', endsAt: this.after(longest + TIMERS.fightHold + TIMERS.results + TIMERS.slack) };
         // Nobody watches the fights of a game the bots are finishing; its states show the standings.
         if (!this.everyoneOut()) for (const seat of this.audience()) this.options.send(seat, { type: 'round', round: record });
         return;

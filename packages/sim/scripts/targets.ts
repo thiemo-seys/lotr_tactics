@@ -137,7 +137,6 @@ export interface StepTimers {
   readonly councilPick: number;
   readonly planning: number;
   readonly giftOffer: number;
-  readonly fightLead: number;
   readonly fightHold: number;
   readonly results: number;
   readonly slack: number;
@@ -146,6 +145,7 @@ export interface StepTimers {
 /** A round as the match runner times it: a Council's groups, or planning and the fight step. */
 export type TimedRound =
   | { readonly kind: 'council'; readonly groups: number }
+  /** `longestTicks`: the longest fight with its lead-in, as the match runner times the fight step. */
   | { readonly kind: 'fights'; readonly giftOffer: boolean; readonly longestTicks: number };
 
 /** What `timedRounds` needs of a round report. */
@@ -158,9 +158,14 @@ export interface ReportTiming {
 
 /**
  * The rounds of a game from its reports, in order from 1-1, with the Councils between them, which
- * have no report: a Council has a turn for each group of living players.
+ * have no report: a Council has a turn for each group of living players. `leadTicks` is a fight's
+ * lead-in before tick 0 (`fightLeadSeconds` in packages/server/src/config.ts).
  */
-export function timedRounds(reports: readonly ReportTiming[], players: number): TimedRound[] {
+export function timedRounds<R extends ReportTiming>(
+  reports: readonly R[],
+  players: number,
+  leadTicks: (fight: R['fights'][number]) => number = () => 0,
+): TimedRound[] {
   const rounds: TimedRound[] = [];
   let [stage, round] = [1, 1];
   let alive = players;
@@ -173,7 +178,7 @@ export function timedRounds(reports: readonly ReportTiming[], players: number): 
     rounds.push({
       kind: 'fights',
       giftOffer: GIFT_ROUNDS[`${stage}-${round}`] !== undefined,
-      longestTicks: Math.max(0, ...report.fights.map((f) => f.result.finalTick)),
+      longestTicks: Math.max(0, ...report.fights.map((f) => leadTicks(f) + f.result.finalTick)),
     });
     alive -= report.eliminated.length;
     [stage, round] = nextRound(stage, round);
@@ -184,12 +189,12 @@ export function timedRounds(reports: readonly ReportTiming[], players: number): 
 /**
  * A round's length with every step running its full time (docs/server-spec.md section 5.1): each
  * Council group's turn; or planning, longer when Gifts are offered, since a person still in the
- * game has an offer, then the fight step, the lead-in, the longest fight and the hold, results and slack.
+ * game has an offer, then the fight step, the longest fight with its lead-in and the hold, results and slack.
  */
 export function roundSeconds(round: TimedRound, timers: StepTimers): number {
   if (round.kind === 'council') return round.groups * timers.councilPick;
   const planning = timers.planning + (round.giftOffer ? timers.giftOffer : 0);
-  return planning + timers.fightLead + round.longestTicks / TICKS_PER_SECOND + timers.fightHold + timers.results + timers.slack;
+  return planning + round.longestTicks / TICKS_PER_SECOND + timers.fightHold + timers.results + timers.slack;
 }
 
 export function gameSeconds(rounds: readonly TimedRound[], timers: StepTimers): number {

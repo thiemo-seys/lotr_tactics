@@ -16,7 +16,7 @@ export const HORN_LOOKS = {
    * bright ring on the ground with a wider gold one `lag` behind; a pool of light `pool` across on the
    * ground, fading over `poolSeconds`.
    */
-  blast: { seconds: 0.55, from: 0.3, height: 0.45, strength: 0.7, lag: 0.08, pool: 3.2, poolSeconds: 1.2 },
+  blast: { seconds: 0.85, from: 0.3, height: 0.45, strength: 0.7, lag: 0.08, pool: 3.2, poolSeconds: 1.2 },
   /**
    * At the caster's hand: a glow gathering through the wind-up, `glow` across, and a light `gather`
    * strong; as the horn sounds the glow flares, `rays` shafts of light `ray` long burst from it,
@@ -24,13 +24,13 @@ export const HORN_LOOKS = {
    */
   hand: { glow: 1.8, gather: 2, rays: 9, ray: 2.2, raySeconds: 0.6, flare: 6, flareSeconds: 0.6, light: 0xffd890 },
   /** Dust thrown up along the ground as the blast passes: `puffs` places round it, three puffs each, `size` across, lasting `seconds`. */
-  dust: { puffs: 18, colour: 0xa08a6c, size: 0.34, seconds: 0.9, strength: 0.55 },
+  dust: { puffs: 18, colour: 0xa08a6c, size: 0.34, seconds: 1.3, strength: 0.55 },
   /**
    * Each ally the blast reaches, as it reaches it: a column of light `height` high rising from it and
    * narrowing over `seconds`; `embers` embers rising round it; a hex ring spreading to `ring` across
    * over `ringSeconds`; a light `light` strong on the allies, in `lightColour`.
    */
-  ally: { height: 2.6, radius: 0.5, seconds: 0.8, embers: 12, ring: 0.85, ringSeconds: 0.5, light: 4, lightColour: 0xffc860 },
+  ally: { height: 2.6, radius: 0.5, seconds: 1.1, embers: 12, ring: 0.85, ringSeconds: 0.8, light: 4, lightColour: 0xffc860 },
   /**
    * Each enemy its cast taunts, as the blast reaches it: a chain of `links` links of light from the
    * caster's chest to its own snaps out over `snap` of its `seconds`, sagging, pulls taut and fades

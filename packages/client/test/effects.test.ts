@@ -8,7 +8,7 @@ import { PRESETS, fightBoards, type BoardChoice } from '../src/boards.js';
 import { DROP_TICKS, Effects, HIT_STOP_TICKS, TEAM_HALVES, abilityLook, abilityOf, damageTypeOf, fizzleColour, shotLook, sweepHead, sweepLight, sweepShareAt, type ColumnState, type GiftRingState, type SweepState, type HitState, type StatusRing, type MarkState, type MissileState, type ScreenState, type StunState, type Vec3Out } from '../src/effects.js';
 import { BOARD_EXTENT, hexToWorld } from '../src/layout.js';
 import { ABILITY_LOOKS, EFFECTS, GIFT_FX, SHOT_LOOKS } from '../src/look.js';
-import { Playback } from '../src/playback.js';
+import { FIGHT_OPENING, Playback } from '../src/playback.js';
 import { SHIELD_LOOKS } from '../src/shield-looks.js';
 
 const T = TICKS_PER_SECOND;
@@ -149,10 +149,10 @@ describe('wind-up', () => {
     const late = fx.markInto(mark(), m, m.land - 0.5).edge;
     expect(late).toBeGreaterThan(early);
     expect(fx.markInto(mark(), m, m.land - 0.5).fill).toBeGreaterThan(fx.markInto(mark(), m, cast.tick).fill - 0.06);
-    // A flash on the landing, brighter than the wind-up, fading to nothing over 0.35 s.
+    // A flash on the landing, brighter than the wind-up, fading to nothing over the linger.
     expect(fx.markInto(mark(), m, m.land)).toEqual({ fill: 0.55, edge: 0.9 });
-    expect(fx.markInto(mark(), m, m.land + 0.35 * T).fill).toBeCloseTo(0, 10);
-    expect(m.end).toBeCloseTo(m.land + 0.35 * T, 10);
+    expect(fx.markInto(mark(), m, m.land + EFFECTS.telegraph.linger * T).fill).toBeCloseTo(0, 10);
+    expect(m.end).toBeCloseTo(m.land + EFFECTS.telegraph.linger * T, 10);
     // Gone from the list once over.
     stepTo(p, fx, Math.ceil(m.end));
     expect(fx.marks).not.toContain(m);
@@ -1016,11 +1016,11 @@ describe('Gifts', () => {
     expect(at(drop).strength).toBe(0);
   });
 
-  it('rolls three mithril rings from the middle of the Horn team’s back edge across the enemy half, 0.3 s apart, and none under reduced motion', () => {
+  it('rolls three mithril rings from the middle of the Horn team’s back edge across the enemy half, a moment apart, and none under reduced motion', () => {
     const { fx } = giftFight();
     const { horn } = GIFT_FX;
     expect(fx.hornRings.map((r) => [r.team, r.start, r.end])).toEqual(
-      [0, 1, 2].map((i) => ['B', seconds(i * horn.gap), seconds(i * horn.gap + horn.seconds)]),
+      [0, 1, 2].map((i) => ['B', seconds(i * horn.gap), seconds(i * horn.gap) + seconds(horn.seconds)]),
     );
     // Team B's back edge is the far edge of the board, past its own back row.
     const ring = fx.hornRings[0]!;
@@ -1046,11 +1046,31 @@ describe('Gifts', () => {
     for (const list of [fx.giftSweeps, fx.giftRings, fx.giftSparks, fx.giftColumns, fx.hornRings]) expect(list).toHaveLength(0);
   });
 
+  it('plays each Gift in its turn of the lead-in, its own sweep and rings, a turn after its side’s one before', () => {
+    const p = new Playback(createCombat({ seed: 1, stage: 2, teams: fightBoards('full', 'traits', 1), gifts: GIFTED }), FIGHT_OPENING);
+    const fx = new Effects(p);
+    const events = p.combat.events.filter((e): e is GiftEvent => e.type === 'gift');
+    const slots = { A: 0, B: 0 };
+    const turns = events.map((e) => ({ e, start: p.opening.giftTick(slots[e.team]++) }));
+    // Every turn comes in the lead-in, after the still board, and the last ends at tick 0.
+    expect(Math.min(...turns.map((t) => t.start))).toBe(-p.opening.leadTicks + seconds(FIGHT_OPENING.still));
+    expect(Math.max(...turns.map((t) => t.start))).toBe(-seconds(FIGHT_OPENING.turn));
+    const stat = turns.filter((t) => GIFTS[t.e.gift].combat?.stats !== undefined);
+    expect(fx.giftSweeps.map((s) => [s.team, s.start, s.colour])).toEqual(stat.map((t) => [t.e.team, t.start, GIFT_FX.tiers[GIFTS[t.e.gift].tier]]));
+    for (const t of stat) for (const unit of t.e.units) expect(fx.giftRings.some((r) => r.unit === unit && r.start === t.start)).toBe(true);
+    const valinor = turns.find((t) => t.e.gift === 'light-of-valinor')!;
+    expect(fx.giftColumns.every((c) => c.start === valinor.start)).toBe(true);
+    const horn = turns.find((t) => t.e.gift === 'horn-of-helm')!;
+    expect(fx.hornRings[0]!.start).toBe(horn.start);
+    const mana = turns.filter((t) => GIFTS[t.e.gift].combat?.startMana !== undefined).map((t) => t.start);
+    expect(new Set(fx.giftSparks.map((s) => s.start))).toEqual(new Set(mana));
+  });
+
   it('drops each Gift’s effects once they are over, keeping the same lists', () => {
     const { p, fx } = giftFight();
     const lists = [fx.giftSweeps, fx.giftRings, fx.giftSparks, fx.giftColumns, fx.hornRings];
     expect(lists.every((l) => l.length > 0)).toBe(true);
-    stepTo(p, fx, seconds(2));
+    stepTo(p, fx, seconds(3));
     lists.forEach((list, i) => expect([fx.giftSweeps, fx.giftRings, fx.giftSparks, fx.giftColumns, fx.hornRings][i]).toBe(list));
     expect(lists.every((l) => l.length === 0)).toBe(true);
   });
