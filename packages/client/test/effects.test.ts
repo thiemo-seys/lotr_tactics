@@ -563,24 +563,6 @@ describe('impact', () => {
       else expect(r.start).toBeGreaterThan(aim.hexes[i]!.landTick);
     }
   });
-
-  it('sends a wave over the ground from the caster for an ally aim, dimmer than a shockwave, and a glow at each ally reached', () => {
-    // Horn of Gondor's second step buffs the allies round Boromir; its first taunts the enemies round him, with a
-    // shockwave of its own.
-    const { p, fx } = fight('tanks', 'mixed', 1);
-    const cast = toCast(p, fx, 'Horn of Gondor');
-    const allyAim = cast.aims[1]!;
-    expect(allyAim.side).toBe('ally');
-    const centre = hexToWorld(allyAim.centre!);
-    const waves = fx.rings.filter((r) => r.colour === ABILITY_LOOKS.boromir!.colour && r.strength === EFFECTS.wave.strength);
-    expect(waves).toEqual([expect.objectContaining({ x: centre.x, z: centre.z, start: cast.releaseTick })]);
-    expect(EFFECTS.wave.strength).toBeLessThan(1);
-    const events = stepTo(p, fx, cast.releaseTick);
-    const team = p.combat.state.units[cast.unit]!.team;
-    const buffed = new Set(events.filter((e) => e.type === 'status' && e.source === cast.unit && e.status === 'buff').map((e) => (e.type === 'status' ? e.target : -1)));
-    const glowing = fx.glows.flatMap((g) => (g.start === cast.releaseTick && g.colour === ABILITY_LOOKS.boromir!.colour && g.unit !== null ? [g.unit] : []));
-    expect(new Set(glowing.filter((u) => p.combat.state.units[u]!.team === team))).toEqual(buffed);
-  });
 });
 
 describe('hits', () => {

@@ -61,9 +61,9 @@ export interface StarUpPieces {
 }
 
 /**
- * A part of FxView drawn by a module of its own (fx-tethers.ts, fx-graces.ts, fx-poisons.ts,
- * fx-shields.ts, fx-heals.ts, fx-lifesteal.ts): its layers, which FxView begins, ends, compiles and disposes with its
- * others, and how it fills them from the effects live at `time`.
+ * A part of FxView drawn by a module of its own, as fx-part-list.ts lists them: its layers, which
+ * FxView begins, ends, compiles and disposes with its others, and how it fills them from the effects
+ * live at `time`.
  */
 export interface FxPart {
   readonly layers: readonly Layer[];

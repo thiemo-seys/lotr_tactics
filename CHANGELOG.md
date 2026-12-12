@@ -134,6 +134,7 @@ What changes in the game for the people who play it: new content, changed rules 
 
 ### Art and animation
 
+- **Changed** A horn sounds as one: gold light gathers at the caster's hand, then a dome of rippling air and light bursts out over the hexes it reaches, throwing up dust, a column of light rises from each ally it rallies as it gets there, and a chain of light snaps out to each enemy it taunts. Boromir's Horn of Gondor and Gamling's Horn of the Hornburg have it, as do the rallies of Balin, Uglúk and Gothmog.
 - **Changed** Buffs, slows and Armor or Magic Resist cuts each have their own living aura in place of the same thin ring: a buffed unit stands in a turning circle of runes and a column of light, its armour lit; a slowed one on spreading frost, ice spikes round its feet; a weakened one on scorched, glowing ground, its armour cracked and flaking.
 - **Changed** Lifesteal shows as a ribbon of gold light torn out of the unit struck into the unit that drinks it, its health bar filling as it arrives. Gollum's bites rip shards from his target and feed a gold ring turning at his feet, brighter with every bite.
 - **Changed** An ability's heal shows as one: a circle of runes turns under the healer as it gathers the light, ribbons of light whip to each unit it heals, and a sigil blooms under each with a column of rising light and motes, while its health bar fills and glows.
