@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
-import { checkSizes, countLines, lowerBudget, sourceCounts } from './size-ratchet.mjs';
+import { WORDS, checkSizes, countLines, countWords, docCounts, lowerBudget, sourceCounts } from './size-ratchet.mjs';
 
 const CAP = 500;
 const kinds = (problems) => problems.map(({ path: file, kind }) => [file, kind]);
@@ -117,6 +117,66 @@ describe('sourceCounts', () => {
         'packages/sim/scripts/balance.ts': 3,
         'packages/sim/src/combat/combat.ts': 2,
         'scripts/tool.mjs': 1,
+      });
+    } finally {
+      fs.rmSync(base, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('countWords', () => {
+  it('counts words as wc -w does, split on any whitespace', () => {
+    assert.equal(countWords(''), 0);
+    assert.equal(countWords('  \n'), 0);
+    assert.equal(countWords('one'), 1);
+    assert.equal(countWords('two words\n'), 2);
+    assert.equal(countWords('| a | `b`, c.\n\n- d'), 7);
+  });
+});
+
+describe('checkSizes for docs, in words', () => {
+  it('fails a doc over the cap that the budget doesn’t list, telling it to say less', () => {
+    const problems = checkSizes({ 'docs/new.md': 3001 }, {}, 3000, WORDS);
+    assert.deepEqual(kinds(problems), [['docs/new.md', 'overCap']]);
+    assert.match(problems[0].message, /docs\/new\.md has 3001 words, over the cap of 3000\. Say it in fewer words/);
+  });
+
+  it('fails a doc that grew past its budget, saying a rule may raise it by hand', () => {
+    const problems = checkSizes({ 'docs/spec.md': 9010 }, { 'docs/spec.md': 9000 }, 3000, WORDS);
+    assert.deepEqual(kinds(problems), [['docs/spec.md', 'grew']]);
+    assert.match(problems[0].message, /it grew by 10\. Take out as many words as you add/);
+    assert.match(problems[0].message, /raise its budget in scripts\/doc-budget\.json by hand in the same change/);
+  });
+
+  it('passes a doc whose budget was raised to its count', () => {
+    assert.deepEqual(checkSizes({ 'docs/spec.md': 9010 }, { 'docs/spec.md': 9010 }, 3000, WORDS), []);
+  });
+});
+
+describe('docCounts', () => {
+  it('counts the words of the Markdown files under the roots and the root docs, and nothing else', () => {
+    const base = fs.mkdtempSync(path.join(os.tmpdir(), 'doc-budget-'));
+    const write = (file, text) => {
+      fs.mkdirSync(path.dirname(path.join(base, file)), { recursive: true });
+      fs.writeFileSync(path.join(base, file), text);
+    };
+    try {
+      write('docs/design.md', 'one two three\n');
+      write('docs/reports/study.md', 'one two\n');
+      write('packages/client/art/README.md', 'one\n');
+      write('packages/client/art/style-study/results/README.md', 'one two\n');
+      write('.claude/agents/playtester.md', 'one two three four\n');
+      write('CLAUDE.md', 'one two\n');
+      write('CHANGELOG.md', 'one two three\n');
+      write('docs/table.json', '{}\n');
+      write('packages/client/art/node_modules/x/README.md', 'one\n');
+      assert.deepEqual(docCounts(base, ['docs', 'packages/client/art', '.claude/agents'], ['CLAUDE.md', 'README.md']), {
+        '.claude/agents/playtester.md': 4,
+        'CLAUDE.md': 2,
+        'docs/design.md': 3,
+        'docs/reports/study.md': 2,
+        'packages/client/art/README.md': 1,
+        'packages/client/art/style-study/results/README.md': 2,
       });
     } finally {
       fs.rmSync(base, { recursive: true, force: true });
