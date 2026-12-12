@@ -57,6 +57,7 @@ import { labelMarksInto, noMarks } from './label-marks.js';
 import { isLarge, modelStar } from './units.js';
 import { sync, type EffectView } from './view-sync.js';
 import { Sigils } from './sigils.js';
+import { CameraHold } from './camera-hold.js';
 
 /** How far a board hex's corners are from its centre. */
 const HEX_TILE_RADIUS = HEX_RADIUS;
@@ -233,6 +234,8 @@ export class FightScene {
   private readonly scene = new THREE.Scene();
   private readonly camera = new THREE.PerspectiveCamera(CAMERA_FOV, 1, 0.1, 100);
   private readonly controls: OrbitControls;
+  /** Whether the mouse moves the camera: the play page locks it unless the person frees it, and dragging holds it. */
+  readonly cameraHold = new CameraHold((enabled) => { this.controls.enabled = enabled; }, () => this.resetCamera());
   /**
    * Everything that belongs to the current fight, or the planning board's units. Turned half round
    * for a fight with team B near.
@@ -487,11 +490,6 @@ export class FightScene {
     const settled = models.done >= models.total;
     const shaders = settled && modelShaders().every((shader) => this.shaders.get(shader) === 'ready');
     return { done: models.done + (this.arena.settled ? 1 : 0) + (shaders ? 1 : 0), total: models.total + 2 };
-  }
-
-  /** Turns the mouse controls on or off, so dragging a unit doesn't also turn the camera. */
-  set cameraControls(enabled: boolean) {
-    this.controls.enabled = enabled;
   }
 
   /** Whether a fight is shown, rather than the planning board and bench. */
