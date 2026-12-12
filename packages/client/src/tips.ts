@@ -1,7 +1,6 @@
 import {
   GIFTS,
   MELEE_TEMPLATES,
-  MERGE_SIZE,
   MONSTERS,
   SUMMONS,
   TRAITS,
@@ -43,6 +42,7 @@ import {
   type UnitState,
 } from '@lotr-tactics/sim';
 import { abilityParts, type AbilityPart, type Caster } from './abilities.js';
+import { ownedFoot, shopperFoot } from './card-foot.js';
 import { TIER_NAMES, giftDraw, giftEffect, giftEffects, highestTier, type GiftBadge, type GiftDraw } from './gifts.js';
 import { streakSteps, type IncomeRow, type IncomeView, type StepsView, type Streak } from './hud.js';
 import { GIFT_TIER_ICONS, TRAIT_ICONS, type IconName } from './icons.js';
@@ -252,7 +252,7 @@ export function unitTip(id: UnitId, note?: Tip['note'], shopper?: Shopper): Tip 
       items: [],
       ring: null,
       ability: { name: def.ability.name, mana: manaOf(stats), lines: abilityParts(def.ability, casterOf(id, 1, stats.abilityPower)) },
-      foot: shopper === undefined ? [] : ownedLine(shopper.owned),
+      foot: shopper === undefined ? [] : shopperFoot(shopper.owned),
     },
     ...(note === undefined ? {} : { note }),
   };
@@ -262,6 +262,7 @@ export interface CardOwner {
   readonly board: readonly (TraitHolder | null)[];
   readonly gifts: readonly GiftId[];
   readonly pitsStacks?: number;
+  readonly yours?: boolean;
 }
 
 export function ownedUnitTip(unit: OwnedUnit, ring: number | null = null, owner?: CardOwner, place: Place | null = null, oneRingCorruption = 0): Tip {
@@ -289,7 +290,7 @@ export function ownedUnitTip(unit: OwnedUnit, ring: number | null = null, owner?
       items: unit.items,
       ring,
       ability: { name: def.ability.name, mana: manaOf(base), lines: abilityParts(def.ability, casterOf(unit.unitId, unit.star, stats.abilityPower)) },
-      foot: ring === null ? [] : [`Bears the One Ring, at Corruption ${ring}.`],
+      foot: ownedFoot(unit.star, ring, owner?.yours === true && place !== null),
     },
   };
 }
@@ -476,14 +477,6 @@ function stat(label: string, value: number, before: number, digits = 0, gift?: G
 function range(hexes: number, melee: boolean): CardStat {
   if (!melee) return { label: 'Range', value: String(hexes), change: null };
   return { label: hexes <= 1 ? 'Range' : `Range ${hexes}`, value: 'Melee', change: null };
-}
-
-function ownedLine(owned: readonly Star[]): string[] {
-  if (owned.length === 0) return [];
-  const ones = owned.filter((s) => s === 1).length;
-  const short = ones % MERGE_SIZE;
-  const more = ones === 0 ? '' : short === 0 ? ' · they make a 2★ once the fight ends' : ` · ${MERGE_SIZE - short} more for 2★`;
-  return [`You own ${owned.length}${more}`];
 }
 
 function hexColour(colour: number): string {
