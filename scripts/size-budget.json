@@ -6,6 +6,6 @@
   "packages/client/src/scene.ts": 1274,
   "packages/client/src/style.css": 6774,
   "packages/client/src/tips.ts": 518,
-  "packages/sim/src/combat/combat.ts": 1041,
+  "packages/sim/src/combat/combat.ts": 1040,
   "packages/sim/src/game/player.ts": 563
 }

@@ -72,6 +72,14 @@ type StackTrait = Extract<TraitId, 'rohan' | 'istari' | 'archer'>;
 
 type KillBuff = NonNullable<Extract<Effect, { kind: 'damage' }>['killBuff']>;
 
+interface Blow {
+  readonly type: DamageType;
+  readonly kind: DamageEvent['kind'];
+  readonly crit?: boolean;
+  readonly killBuff?: KillBuff | undefined;
+  readonly poison?: boolean;
+}
+
 export class Fight implements Combat, CastContext {
   tick = 0;
   readonly events: CombatEvent[] = [];
@@ -276,7 +284,7 @@ export class Fight implements Combat, CastContext {
     const arriveTick = this.dashNow(unit, dashHex(unit.team, unit.hex, enemy.hex, isFree), 'flank');
     unit.busyUntil = arriveTick + DASH_RECOVERY_TICKS;
     if (distance(unit.hex, enemy.hex) !== 1) return true;
-    if (arriveTick === this.tick) this.dealDamage(unit, enemy, rider.chargeDamage, 'physical', false, 'trait');
+    if (arriveTick === this.tick) this.dealDamage(unit, enemy, rider.chargeDamage, { type: 'physical', kind: 'trait' });
     else this.queue.push({ kind: 'flank', dueTick: arriveTick, source: unit, target: enemy, damage: rider.chargeDamage });
     return true;
   }
@@ -317,7 +325,7 @@ export class Fight implements Combat, CastContext {
         if (effect.kind !== 'burn') continue;
         for (const enemy of this.selectFor(unit, { kind: 'adjacentEnemies' }).units) {
           if (this.outcome !== null) return;
-          if (enemy.alive) this.dealDamage(unit, enemy, (unit.stats.maxHealth * effect.maxHealthPct) / 100, 'magic', false, 'item');
+          if (enemy.alive) this.dealDamage(unit, enemy, (unit.stats.maxHealth * effect.maxHealthPct) / 100, { type: 'magic', kind: 'item' });
         }
       }
       for (const { id, regenPct } of this.gifts[unit.team]) {
@@ -543,11 +551,11 @@ export class Fight implements Combat, CastContext {
         return;
       case 'flank':
         if (entry.source.alive && this.targetableTo(entry.source, entry.target)) {
-          this.dealDamage(entry.source, entry.target, entry.damage, 'physical', false, 'trait');
+          this.dealDamage(entry.source, entry.target, entry.damage, { type: 'physical', kind: 'trait' });
         }
         return;
       case 'poison':
-        if (entry.target.alive) this.dealDamage(entry.source, entry.target, entry.value, entry.damageType, false, 'ability', undefined, true);
+        if (entry.target.alive) this.dealDamage(entry.source, entry.target, entry.value, { type: entry.damageType, kind: 'ability', poison: true });
         return;
     }
   }
@@ -791,7 +799,7 @@ export class Fight implements Combat, CastContext {
     const canCrit = effect.canCrit === true || effectsOf(caster, 'abilityCrit').length > 0;
     const crit = canCrit && rollAttack(this.rng, caster.stats.critChancePct, 0).crit && !isCritImmune(target);
     const raw = (value * bonusPct * (crit ? caster.stats.critDamagePct : 100)) / 10_000;
-    return this.dealDamage(caster, target, raw, effect.type, crit, 'ability', effect.killBuff);
+    return this.dealDamage(caster, target, raw, { type: effect.type, kind: 'ability', crit, killBuff: effect.killBuff });
   }
 
   private heal(source: Unit, target: Unit, amount: number, gift: GiftId | null = null): void {
@@ -867,23 +875,14 @@ export class Fight implements Combat, CastContext {
     }
     const crit = rolled && !isCritImmune(target);
     const raw = (source.stats.attackDamage * (crit ? source.stats.critDamagePct : 100) * damagePct) / 10_000;
-    const dealt = this.dealDamage(source, target, raw, 'physical', crit, 'attack');
+    const dealt = this.dealDamage(source, target, raw, { type: 'physical', kind: 'attack', crit });
     for (const { effect } of effectsOf(target, 'reflect')) {
       if (dealt <= 0 || !source.alive || this.outcome !== null) continue;
-      this.dealDamage(target, source, (dealt * effect.pct) / 100, 'magic', false, 'item');
+      this.dealDamage(target, source, (dealt * effect.pct) / 100, { type: 'magic', kind: 'item' });
     }
   }
 
-  private dealDamage(
-    source: Unit,
-    target: Unit,
-    raw: number,
-    damageType: DamageType,
-    crit: boolean,
-    kind: DamageEvent['kind'],
-    killBuff?: KillBuff,
-    poison = false,
-  ): number {
+  private dealDamage(source: Unit, target: Unit, raw: number, { type: damageType, kind, crit = false, killBuff, poison = false }: Blow): number {
     const final = finalDamage(raw, damageType, target.stats, {
       ampPct: damageAmpPct(source, target, this.ampContexts[source.team]),
       overtimePct: overtimePct(this.tick),
