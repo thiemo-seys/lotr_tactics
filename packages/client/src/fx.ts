@@ -29,13 +29,7 @@ import type { Point } from './layout.js';
 import { EFFECTS, GIFT_FX, STAR_UP } from './look.js';
 import type { MutablePoint, Playback } from './playback.js';
 import { FORWARD, Layer, UP, arrowGeometry, faceted, fading, flatOn, glowTexture, light, live, paint, shade, starGeometry, through, withBoardFade } from './fx-parts.js';
-import { GraceView } from './fx-graces.js';
-import { PoisonView } from './fx-poisons.js';
-import { AuraView } from './fx-auras.js';
-import { HealView } from './fx-heals.js';
-import { LifestealView } from './fx-lifesteal.js';
-import { ShieldView } from './fx-shields.js';
-import { TetherView } from './fx-tethers.js';
+import { fxParts } from './fx-part-list.js';
 import type { FxPart, FxUnits, Lamp, StarUpPieces } from './fx-types.js';
 import { shardShare } from './starup.js';
 
@@ -210,7 +204,7 @@ export class FxView {
     const lamp: Lamp = (light, at, colour, intensity) => {
       if (intensity > this.lights[light].intensity) this.lamp(this.lights[light], at, colour, intensity);
     };
-    this.parts = [new TetherView(shared, billboard), new GraceView(shared, billboard), new PoisonView(shared, billboard), new ShieldView(shared, billboard), new HealView(shared, billboard, lamp), new LifestealView(shared, billboard, lamp), new AuraView(shared, billboard, lamp)];
+    this.parts = fxParts(shared, billboard, lamp);
     this.layers = [
       this.glows, this.sparks, this.marks, this.edges, this.rings, this.scorches, this.lines, this.sideLines, this.streakEdges, this.streaks,
       this.arrows, this.orbs, this.darts, this.stones, this.stars, this.shards, this.dust, this.ribbons,

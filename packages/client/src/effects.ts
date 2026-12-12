@@ -25,12 +25,14 @@ import {
 } from '@lotr-tactics/sim';
 import { AURA_LOOKS } from './aura-looks.js';
 import { abilityLook, abilityOf, damageTypeOf, isLarge, shotLook } from './ability-looks.js';
+import { DROP_TICKS, dropShare, fizzleColour } from './drops.js';
 import { clamp01, easeIn, easeOut, kick, smooth } from './easing.js';
 import { HEX_REACH, HEX_SPACING, hexToWorld, ringReach as reach } from './layout.js';
 import { EFFECTS, GIFT_FX, type AbilityLook } from './look.js';
 import type { MutablePoint, Playback } from './playback.js';
 import { Graces } from './graces.js';
 import { Heals } from './heals.js';
+import { Horns } from './horns.js';
 import { Lifesteal } from './lifesteal.js';
 import { Shields } from './shields.js';
 import { Poisons } from './poisons.js';
@@ -94,27 +96,8 @@ const TIER_RANK: Readonly<Record<GiftTier, number>> = { silver: 0, gold: 1, mith
 /** Ticks a hit-stop holds, and then takes to catch up at twice the speed. */
 export const HIT_STOP_TICKS = ticks(EFFECTS.big.hitStop);
 
-/** Ticks a broken cast's telegraph, aim lines and glow take to drop to nothing (section 5, Interrupt). */
-export const DROP_TICKS = ticks(EFFECTS.interrupt.drop);
-
-/**
- * How much of a wind-up's effect is left at `time`: all of it, unless its cast was interrupted,
- * from when it drops evenly to nothing over DROP_TICKS.
- */
-export function dropShare(effect: Droppable, time: number): number {
-  return effect.dropped === null ? 1 : 1 - clamp01((time - effect.dropped) / DROP_TICKS);
-}
-
-/** A fizzle's colour: the ability's, dulled towards grey by EFFECTS.interrupt.fizzle.dull and dimmed to its `dim`. */
-export function fizzleColour(colour: number): number {
-  const { grey, dull, dim } = EFFECTS.interrupt.fizzle;
-  const channel = (shift: number): number => {
-    const c = (colour >> shift) & 0xff;
-    const g = (grey >> shift) & 0xff;
-    return Math.round((c + (g - c) * dull) * dim) << shift;
-  };
-  return channel(16) | channel(8) | channel(0);
-}
+/** The interrupt's drop and fizzle, from their own module (drops.ts). */
+export { DROP_TICKS, dropShare, fizzleColour };
 
 /** A landing of a cast: the units its events reached on that tick, which decide its sparks and whether it is big. */
 interface Landing {
@@ -220,9 +203,12 @@ export class Effects {
   readonly heals = new Heals();
   /** Lifesteal's ribbons, an ability's bites and the hunger (lifesteal.ts). */
   readonly lifesteal: Lifesteal;
+  /** Horns' blasts, and the columns and chains of the units they reach (horns.ts). */
+  readonly horns: Horns;
 
   constructor(readonly playback: Playback) {
     this.lifesteal = new Lifesteal(playback);
+    this.horns = new Horns(playback);
     this.tethers = new Tethers(playback);
     this.graces = new Graces(playback, this.hitStops, HIT_STOP_TICKS);
     this.poisons = new Poisons(playback);
@@ -246,6 +232,7 @@ export class Effects {
     this.poisons.update(this.still);
     this.shields.prune(time, this.still);
     this.heals.prune(time, this.still);
+    this.horns.prune(time, this.still);
   }
 
   private readonly lists: readonly Timed[][] = [
@@ -702,6 +689,7 @@ export class Effects {
         this.shields.shield(e, this.reach(e.source, e.target, e.tick, null));
         break;
       case 'status':
+        this.horns.status(e);
         // A buff for the rest of the fight comes from a trait or an item, such as growing power's
         // stack on an Istari as the caster's ability goes off, never from what the ability reaches.
         if (e.expiresTick !== null) this.reach(e.source, e.target, e.tick, null);
@@ -910,6 +898,8 @@ export class Effects {
     };
     own(this.gathers, { start: e.tick, end: e.releaseTick + ticks(EFFECTS.gather.fade), unit: e.unit, colour: look.colour, release: e.releaseTick, dropped: null }, Infinity, e.releaseTick);
     this.heals.cast(e, abilityOf(unit.unitId), own);
+    // A horn's blast takes the place of its wave and its taunt's shockwave.
+    const horn = this.horns.cast(e, abilityOf(unit.unitId), caster, own);
 
     for (const aim of e.aims) {
       // Projectiles and lobs that have left land if the caster dies; strikes, dashes and charges need it.
@@ -927,7 +917,7 @@ export class Effects {
 
       if (aim.side === 'ally') {
         // A wave on the ground from the caster through the hexes; the units reached glow as they are.
-        if (aim.hexes.length > 0) {
+        if (aim.hexes.length > 0 && !horn) {
           const centre = aim.centre === null ? caster : hexToWorld(aim.centre);
           const land = aim.hexes[0]!.landTick;
           const { wave } = EFFECTS;
@@ -971,7 +961,7 @@ export class Effects {
 
       // Impact: a shockwave out to the hexes, from the centre; or at each hex of a line or charge as it
       // lands, and of a cone in a sweep out from the caster, so a cone shows its hexes, not a circle.
-      if (aim.hexes.length === 0) continue;
+      if (aim.hexes.length === 0 || (horn && aim.select === 'enemiesWithin')) continue;
       const { shockwave } = EFFECTS;
       const needs = flies ? e.releaseTick : 0;
       if (aim.select === 'line' || aim.select === 'cone') {
@@ -1107,7 +1097,7 @@ export class Effects {
         const colour = type === null ? cast.look.colour : sparks[type];
         this.bursts.push({ start: tick, end: tick + ticks(sparks.seconds), unit, x: 0, y: 0, z: 0, colour, count: isBig ? sparks.bigCount : sparks.count, speed: sparks.speed, seed: this.bursted++, heart: false });
         this.glows.push({ start: tick, end: tick + ticks(impactGlow.seconds), unit, x: 0, y: 0, z: 0, colour: 0xfff0d0, size: isBig ? impactGlow.bigSize : impactGlow.size });
-      } else if (!this.heals.bloomed(unit, tick) && !this.lifesteal.bit(unit, tick)) {
+      } else if (!this.heals.bloomed(unit, tick) && !this.lifesteal.bit(unit, tick) && !this.horns.rallied(unit, tick)) {
         this.glows.push({ start: tick, end: tick + ticks(0.4), unit, x: 0, y: 0, z: 0, colour: cast.look.colour, size: 1.6 });
       }
     }
