@@ -594,7 +594,7 @@ The planning view is the person's half of the board and their bench, from the sa
 
 It works in planning and while the person's fight and its results are on screen, until the next match step (9.4). In a Council it stays, empty, so the board's view keeps its size. It holds Buy XP, Reroll and Lock, each with its key and cost, and:
 
-- **Shop cards:** the unit's portrait, or its origin's icon without one; its cost, name and traits; and a star badge for each copy the person owns.
+- **Shop cards:** the unit's portrait, or its origin's icon without one; its cost, name and traits; and a star badge for each copy the person owns. On a narrow card, a name too long for its line breaks between its syllables onto a second line, and nowhere else.
   - A gold border marks a unit the person has a copy of. The card glows when buying it would make a 2★ at once from two 1★ copies (while the fights play, two on the bench).
   - A card that can't be bought is greyed, with the reason from `checkAction` in place of its traits, which its tooltip still names. A full bench is the exception: the card looks as usual, and a click shows "Your bench is full" over the bench. While another player's bench is on screen (12.6), the card shows the reason as the others do.
 - **Item tray:** the person's items as chips (`viewer-spec.md` section 2, Item art).
@@ -692,7 +692,7 @@ For a few seconds once every fight of the round has ended, the results show the 
 
 - **Outcome:** Victory, Defeat, Draw or No fight. Under a Defeat, the victor: the other side's strongest survivor, by cost, then star level, then the first in action-slot order; summons aren't survivors. It shows as its portrait, or the round's icon for a monster or when no survivor is left, with the opponent's name, or the monster's in PvE ("Monsters" with no survivor).
 - **HP:** the share of starting HP left taking the hit, with the HP lost.
-- **Gold:** each part as a chip, as the gold tooltip lists it (12.4), but with the fights' gold from the round's report (`RoundGold`). Coins fly into a purse that counts up. A chip's tooltip says what it is for where its name doesn't. The interest is worked out as the results open, and doesn't change if the person spends.
+- **Gold:** each part as a chip, as the gold tooltip lists it (12.4), but with the fights' gold from the round's report (`RoundGold`). One coin per gold flies from each chip into a purse that counts up, at most 24 coins, bigger ones above that. A chip's tooltip says what it is for where its name doesn't. The interest is worked out as the results open, and doesn't change if the person spends.
 - **Forged:** the components the forge of Erebor made the person (`forged` in the round's report).
 - **Out:** a person knocked out sees that instead of the gold. Other players' damage isn't listed; the players list shows their HP.
 - **Reduced motion:** the results show how they end, and still fade. A page that comes to them late shows them faded.
@@ -700,7 +700,7 @@ For a few seconds once every fight of the round has ended, the results show the 
 
 ### 12.11 End
 
-- **Left:** the person's place out of the number of players, "You win!" for a win, then the standings. The top three stand on a podium, each with the place, a medal or trophy and its ordinal, so the place isn't told by colour alone. Each shows their strongest unit (by cost, then star level, then name), whether they are a bot, their first two active traits and their level. Fourth and below get a line each. A player still in, while the game goes on without the person, has their HP in place of a place.
+- **Left:** the person's place out of the number of players, "You win!" for a win, then the standings. The top three stand on a podium, second, first and third from left to right, each with the place, a medal or trophy and its ordinal, so the place isn't told by colour alone. Each shows their strongest unit (by cost, then star level, then name), whether they are a bot, their first two active traits and their level. Fourth and below get a line each. A player still in, while the game goes on without the person, stands on a plain step, lower than the medal steps and in no medal's metal, with their HP in place of a place.
 - **Right:** the person's Fellowship: their last board, strongest first, as cards with their unit cards on hover; their level and active traits; and New game and Back to menu.
 - **Last boards:** a player's units go back to the pool when they are eliminated (9.9, step 6), so the page shows the last board it saw while they were still in. A player it never saw still in shows no board; a person without one sees the left half alone.
 

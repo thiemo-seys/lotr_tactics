@@ -206,8 +206,8 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Aims | What a `cast` event says each ability step locked and when it lands, so the client can show it. | `sim-spec.md` 14 |
 | Passive | An always-on rule attached to a unit (the Witch-king's). | `sim-spec.md` 10.3 |
 | Building block | A selector, effect or passive that abilities are written from in data. | `sim-spec.md` 10.3 |
-| Mechanic | Engine work that content needs and the sim or the game doesn't have yet: a building block, a status, a trait's rule, a passive or a rule outside fights. Content brings at most one new mechanic. | `design.md` 4; `content-checklist.md` 2 |
-| Complexity budget | The limits new content keeps to: one new mechanic, the ability steps, effects and text a unit's ability may have, the traits a unit may have, and a trait's breakpoints, spare and text. | `design.md` 4; `content-checklist.md` 2 |
+| Mechanic | Engine work that content needs and the sim or the game doesn't have yet: a building block, a status, a trait's rule, a passive or a rule outside fights. Content brings at most one new mechanic. | `content-checklist.md` 2 |
+| Complexity budget | The limits new content keeps to: one new mechanic, the ability steps, effects and text a unit's ability may have, the traits a unit may have, and a trait's breakpoints, spare and text. | `content-checklist.md` 2 |
 | D, S, H | The base values for ability damage, shields and heals. An ability's number is a multiple of one. | `design.md` 5; `sim-spec.md` 10.2 |
 | Cost factor, star factor | The multipliers that scale an ability's value by the unit's cost and star level. | `sim-spec.md` 10.2 |
 | Summon | A unit created during a fight: Orc grunts and the Eye's Nazgûl. Summons don't count towards traits or as survivors. Also the effect that creates one. | `sim-spec.md` 7.5, 10.3, 12.6 |

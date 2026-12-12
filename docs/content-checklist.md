@@ -143,7 +143,7 @@ Built in the sim and the game with roster slice B: the rules are in `design.md` 
 | Sage (new class, 2/4/6, 6 units, no spare) | feeding the carry, one rule | | rule about 21 words; each breakpoint's "10" / "20" / "35" | | the `feed` event, its thread and log line; `fedUnitOf` and the tooltip line; a Gold crest, The Red Book (`red-book`) |
 | Dark Lord, Istari, Hobbit (changed words) | none | | within today's | | |
 
-Saruman, Lurtz, Sharku, Bilbo, Elrond and Galadriel change traits only. The numbers are the plan's, *(placeholders)*, compared there with their cost tiers.
+Saruman, Lurtz, Sharku, Bilbo, Elrond and Galadriel change traits only. The numbers are *(placeholders)*, compared there with their cost tiers.
 
 ## 10. Roster slice C
 
@@ -163,7 +163,7 @@ Built in the sim and the game with roster slice C: the rules are in `design.md` 
 | Sage (7 units, 2/4/6, a spare) | none | | unchanged | | |
 | Captain (10 units), Sorcerer (8 units) | none | | unchanged | | |
 
-The numbers are the plan's, *(placeholders)*, against like content: Glóin's 0.9 D with Beregond's 1.0 D and a stun and Háma's 0.8 D and Armor; Bandobras's 1.2 D with the 2-cost Ringwraith's 1.2 D and a silence; Alatar's 4 hops of 0.6 D with Pippin's 3 of 0.7 D; Arwen's 1.0 H with Elrond's 1.0 H on two allies at 4-cost. After the slice, Mordor and Burglar are the only traits still without a spare, until slice D, and the Nazgûl by design.
+The numbers are *(placeholders)*, against like content: Glóin's 0.9 D with Beregond's 1.0 D and a stun and Háma's 0.8 D and Armor; Bandobras's 1.2 D with the 2-cost Ringwraith's 1.2 D and a silence; Alatar's 4 hops of 0.6 D with Pippin's 3 of 0.7 D; Arwen's 1.0 H with Elrond's 1.0 H on two allies at 4-cost. After the slice, Mordor and Burglar are the only traits still without a spare, until slice D, and the Nazgûl by design.
 
 ## 11. Roster slice D
 
@@ -175,4 +175,4 @@ Built in the sim and the game with roster slice D: the rules are in `design.md` 
 | Mordor (7 units, 2/4/6, a spare) | none | | unchanged | | |
 | Burglar (7 units, 2/4/6, a spare, a 5-cost) | none | | unchanged | | |
 
-The numbers are the plan's, *(placeholders)*, against like content: the poison's 0.4 D a second for 4 seconds, 1.6 D of true damage in all on one unit, with Saruman's 1.0 D true on a small area and Aragorn's 1.4 D with a heal at 5-cost, and Gandalf's 2 s stun with his 1.0 D area beside her 1.5 s; Wounded's 50% *(placeholder, chosen with the slice, since the plan gives none)* with overtime's cut of up to 70% and the Mouth of Sauron's 25% Despair, which reaches an area where Wounded reaches one unit. After the slice every non-unique trait has a spare but the Nazgûl, by design, and every cost tier 9 units.
+The numbers are *(placeholders)*, against like content: the poison's 0.4 D a second for 4 seconds, 1.6 D of true damage in all on one unit, with Saruman's 1.0 D true on a small area and Aragorn's 1.4 D with a heal at 5-cost, and Gandalf's 2 s stun with his 1.0 D area beside her 1.5 s; Wounded's 50% *(placeholder, chosen with the slice, since the plan gives none)* with overtime's cut of up to 70% and the Mouth of Sauron's 25% Despair, which reaches an area where Wounded reaches one unit. After the slice every non-unique trait has a spare but the Nazgûl, by design, and every cost tier 9 units.
