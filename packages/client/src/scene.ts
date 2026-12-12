@@ -39,6 +39,8 @@ import { copyModel, loadModels, modelShader, modelShaders, modelsLoaded, opening
 import type { Progress } from './loading.js';
 import { AuraSkins } from './aura-skins.js';
 import { IronSkins } from './iron-skins.js';
+import { ERUPTION_LOOKS } from './eruption-looks.js';
+import type { EruptionBody } from './eruptions.js';
 import { UnseenSkins } from './unseen-skins.js';
 import { Effects, shotLook, type HitState, type ScreenState, type ThrownState, type Vec3Out } from './effects.js';
 import { FxView, type FxUnits, type StarUpPieces } from './fx.js';
@@ -371,12 +373,7 @@ export class FightScene {
   /** The skins over the units' models: the living auras', the iron skin of one immune to stuns, and the ghosts of one that can't be targeted, which fade its body (section 5, Statuses). */
   private readonly skins = [new AuraSkins(), new IronSkins(), new UnseenSkins()] as const;
   /** The board, One Ring and look the planning view was last built for, so an unchanged one isn't compared again. */
-  private planningFor: {
-    readonly player: PlanningBoard;
-    readonly bearer: number | null;
-    readonly corruption: number | null;
-    readonly look: Team;
-  } | null = null;
+  private planningFor: { readonly player: PlanningBoard; readonly bearer: number | null; readonly corruption: number | null; readonly look: Team } | null = null;
   /** Counts frames, to mark the views of effects still in the playback's lists (`sync`). */
   private frame = 0;
   /** The pose each rigged unit is set to, written afresh for each, so a frame allocates nothing. */
@@ -386,6 +383,8 @@ export class FightScene {
   private readonly lunge: MutablePoint = { x: 0, z: 0 };
   /** A thrown unit's lift and tumble (effects.ts, thrownInto), and scratch to turn it about its chest. */
   private readonly flying: ThrownState = { lift: 0, tumble: 0, way: 0 };
+  /** A summon's eruption, as it comes up out of the ground in a column of fire (eruptions.ts). */
+  private readonly rising: EruptionBody = { shown: true, label: true, depth: 0, heat: 0 };
   private readonly tumbleAxis = new THREE.Vector3();
   private readonly tumbleUp = new THREE.Vector3();
   /** What a fighting unit's label marks, written afresh for each likewise. */
@@ -1100,17 +1099,18 @@ export class FightScene {
       // executed unit's label stays a moment longer, its bar's chunk draining (section 5, Execute).
       const broken = effects.shardsShare(id, sinkDelay(animator?.lengths ?? null)) >= 0;
       const executed = unit.alive ? -1 : effects.executeDrain(id);
-      view.group.visible = !broken || executed >= 0;
+      // A summon is hidden until it shows in its column of fire, then rises in it, glowing (eruptions.ts).
+      const rising = effects.eruptions.bodyInto(this.rising, id, playback.time) ? this.rising : null;
+      view.group.visible = (!broken || executed >= 0) && (rising?.shown ?? true);
       view.squash.visible = !broken;
       if (!view.group.visible) continue;
-
       const position = playback.positionInto(this.at, id);
       const lunge = playback.lungeInto(this.lunge, id);
       // A hit pushes it away from the source and squashes it (effects.ts).
       const hit = effects.hitInto(this.hit, id);
       // A thrown unit flies the lob's arc, tumbling about its chest (section 5, Travel, Throw).
       const thrown = effects.thrownInto(this.flying, id);
-      view.group.position.set(position.x + lunge.x + hit.x, thrown ? this.flying.lift : 0, position.z + lunge.z + hit.z);
+      view.group.position.set(position.x + lunge.x + hit.x, thrown ? this.flying.lift : (rising?.depth ?? 0), position.z + lunge.z + hit.z);
       const squash = EFFECTS.hit.squash * hit.squash;
       view.squash.scale.set(1 + squash / 2, 1 - squash, 1 + squash / 2);
       if (thrown) {
@@ -1143,8 +1143,8 @@ export class FightScene {
       let opacity = 1;
       for (const skins of this.skins) opacity = Math.min(opacity, skins.update(id, view.squash, body, effects, playback.time));
       body.fade(opacity);
-
-      view.label.visible = unit.alive || executed >= 0;
+      body.glow(rising === null ? 0 : ERUPTION_LOOKS.glow, rising?.heat ?? 0);
+      view.label.visible = (unit.alive || executed >= 0) && (rising?.label ?? true);
       if (!unit.alive && executed >= 0) view.overlay.executed(executed);
       if (unit.alive) view.overlay.update(unit, effects.drain(id), labelMarksInto(this.marks, effects, id, this.side));
     }

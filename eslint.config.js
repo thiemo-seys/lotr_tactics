@@ -21,13 +21,13 @@ const BOUNDARY = 'keep logic without Three.js or the DOM in a module of its own 
 // B's, C's and D's marks, fx-shields.ts the shields' aegis, fx-heals.ts an ability's heals,
 // fx-lifesteal.ts lifesteal, fx-auras.ts the auras of buffs, slows and reductions, fx-horns.ts horns,
 // fx-strikes.ts signature strikes, fx-bolts.ts spell bolts, fx-unseen.ts what is round a unit that
-// can't be targeted and fx-iron.ts what is round one immune to stuns, as parts of fx.ts's FxView;
-// ambient.ts, ambient-layers.ts and ambient-lava.ts draw an arena's ambience as parts of arena.ts's
-// ArenaStage; sigils.ts draws the trait highlight, aura-skins.ts the auras' skins over the models,
-// iron-skins.ts the iron skin of a unit immune to stuns and unseen-skins.ts the ghosts of one that
-// can't be targeted, as parts of scene.ts's FightScene; warm-up.ts draws the effects' pieces once,
-// unseen, ahead of the first real ones.
-const THREE_MODULES = ['sigils.ts', 'ambient.ts', 'ambient-layers.ts', 'ambient-lava.ts', 'animator.ts', 'arena.ts', 'fx.ts', 'fx-parts.ts', 'fx-tethers.ts', 'fx-graces.ts', 'fx-poisons.ts', 'fx-shields.ts', 'fx-heals.ts', 'fx-lifesteal.ts', 'fx-auras.ts', 'fx-horns.ts', 'fx-strikes.ts', 'fx-bolts.ts', 'fx-unseen.ts', 'fx-iron.ts', 'aura-skins.ts', 'iron-skins.ts', 'unseen-skins.ts', 'models.ts', 'post.ts', 'scene.ts', 'tiles.ts', 'warm-up.ts'];
+// can't be targeted fx-iron.ts what is round one immune to stuns and fx-eruption.ts a summon's column
+// of fire, as parts of fx.ts's FxView; ambient.ts, ambient-layers.ts and ambient-lava.ts draw an
+// arena's ambience as parts of arena.ts's ArenaStage; sigils.ts draws the trait highlight,
+// aura-skins.ts the auras' skins over the models, iron-skins.ts the iron skin of a unit immune to
+// stuns and unseen-skins.ts the ghosts of one that can't be targeted, as parts of scene.ts's
+// FightScene; warm-up.ts draws the effects' pieces once, unseen, ahead of the first real ones.
+const THREE_MODULES = ['sigils.ts', 'ambient.ts', 'ambient-layers.ts', 'ambient-lava.ts', 'animator.ts', 'arena.ts', 'fx.ts', 'fx-parts.ts', 'fx-tethers.ts', 'fx-graces.ts', 'fx-poisons.ts', 'fx-shields.ts', 'fx-heals.ts', 'fx-lifesteal.ts', 'fx-auras.ts', 'fx-horns.ts', 'fx-strikes.ts', 'fx-bolts.ts', 'fx-unseen.ts', 'fx-iron.ts', 'fx-eruption.ts', 'aura-skins.ts', 'iron-skins.ts', 'unseen-skins.ts', 'models.ts', 'post.ts', 'scene.ts', 'tiles.ts', 'warm-up.ts'];
 // The modules that use the page: those, and the DOM pieces in ui/ and play/.
 const DOM_MODULES = [
   ...THREE_MODULES,
