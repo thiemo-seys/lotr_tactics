@@ -27,7 +27,7 @@
 
 /* Below the width the whole row needs at its widest, late in a long fight in overtime with a link's
    note, the playback takes a row to itself under the rest. */
-@media (max-width: 1809px) {
+@media (max-width: 1846px) {
   #controls {
     flex-wrap: wrap;
     row-gap: 8px;
@@ -43,7 +43,7 @@
 
 /* Where the row is tight, the brand and a link's note show only their icons; the note's tooltip
    gives its words. */
-@media (max-width: 1479px), (min-width: 1810px) and (max-width: 2079px) {
+@media (max-width: 1479px), (min-width: 1847px) and (max-width: 2116px) {
   #controls .brand .brand-text {
     display: none;
   }
@@ -129,7 +129,7 @@
   white-space: nowrap;
 }
 
-@media (max-width: 1479px), (min-width: 1810px) and (max-width: 2079px) {
+@media (max-width: 1479px), (min-width: 1847px) and (max-width: 2116px) {
   .pill.linked .label {
     display: none;
   }

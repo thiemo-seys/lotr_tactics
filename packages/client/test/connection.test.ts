@@ -253,6 +253,58 @@ describe('SocketConnection', () => {
   });
 });
 
+describe('SocketConnection stats', () => {
+  beforeEach(() => {
+    FakeSocket.all = [];
+    vi.stubGlobal('WebSocket', FakeSocket);
+    vi.stubGlobal('sessionStorage', fakeStorage());
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('pings only once welcomed, keeps the pong to itself, and times the round trip', () => {
+    const got: ServerMessage[] = [];
+    const connection = new SocketConnection('ws://test/ws', { message: (m) => got.push(m), closed: () => {} }, { page: { protocol: PROTOCOL_VERSION, build: DEV_BUILD } });
+    const socket = FakeSocket.all.at(-1)!;
+    expect(connection.net.state).toBe('connecting');
+    connection.ping(0);
+    socket.open();
+    connection.ping(0);
+    // Not queued behind the handshake, where it would be timed late: dropped until the welcome.
+    expect(socket.sent).toEqual([{ type: 'hello', protocol: PROTOCOL_VERSION }]);
+    expect(connection.net.state).toBe('open');
+    socket.receive({ type: 'welcome', protocol: PROTOCOL_VERSION, build: DEV_BUILD });
+    connection.ping(1000);
+    const ping = socket.sent.at(-1)!;
+    expect(ping).toEqual({ type: 'ping', id: 1 });
+    socket.receive({ type: 'pong', id: 1 });
+    expect(got).toEqual([]);
+    expect(connection.net.roundTrips(Infinity)).not.toBeNull();
+    // Two messages each way, counted in bytes as they go over the socket.
+    expect([connection.net.sentMessages, connection.net.receivedMessages]).toEqual([2, 2]);
+    expect(connection.net.sentBytes).toBe(JSON.stringify({ type: 'hello', protocol: PROTOCOL_VERSION }).length + JSON.stringify(ping).length);
+    connection.close();
+    expect(connection.net.state).toBe('closed');
+  });
+
+  it('says it is reconnecting while it tries to get its seat back', () => {
+    vi.useFakeTimers();
+    try {
+      const connection = new SocketConnection('ws://test/ws', { message: () => {}, closed: () => {} }, { page: { protocol: PROTOCOL_VERSION, build: DEV_BUILD } });
+      const socket = FakeSocket.all.at(-1)!;
+      socket.open();
+      socket.receive({ type: 'welcome', protocol: PROTOCOL_VERSION, build: DEV_BUILD });
+      socket.receive({ type: 'joined', code: 'ABCDE', seat: 0, token: 't' });
+      socket.close();
+      expect([connection.net.state, connection.net.reconnects]).toEqual(['reconnecting', 1]);
+      vi.advanceTimersByTime(1000);
+      FakeSocket.all.at(-1)!.open();
+      expect(connection.net.state).toBe('open');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
 describe('a test start from a link', () => {
   const parse = (hash: string) => linkTestStart(new URLSearchParams(hash));
 

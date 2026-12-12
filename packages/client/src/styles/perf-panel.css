@@ -1,0 +1,179 @@
+/* The performance stats panel (docs/viewer-spec.md section 6, Performance stats), at the board's
+   bottom left on both pages: one line and a graph, which opens into the details. */
+
+.perf-panel {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  z-index: var(--z-panel);
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 8px;
+  width: 300px;
+  max-height: calc(100% - 24px);
+  padding: 6px 8px;
+  background: var(--glass);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Above the play page's level, gold and timer, which float over the board's bottom edge, and below
+   its top bar; over the traits panel, if the two meet, and scrolling if it is taller than the room. */
+body.in-game .perf-panel {
+  bottom: 72px;
+  max-height: calc(100% - 72px - 76px);
+}
+
+.perf-panel:not(.open) {
+  width: auto;
+}
+
+.perf-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.perf-summary {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex: 1;
+  white-space: nowrap;
+}
+
+.perf-pace {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.perf-pace .mark {
+  font-size: 10px;
+}
+
+.perf-pace .word {
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.pace-smooth .mark {
+  color: var(--success);
+}
+
+.pace-uneven .mark {
+  color: var(--warning);
+}
+
+.pace-slow .mark {
+  color: var(--danger);
+}
+
+.perf-ms {
+  color: var(--text-muted);
+}
+
+.perf-graph {
+  width: 96px;
+  height: 24px;
+  flex: none;
+}
+
+.perf-open {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  color: var(--text-muted);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.perf-open:hover,
+.perf-open:focus-visible {
+  color: var(--text-strong);
+  background: rgba(var(--shade-hover-rgb), 0.9);
+}
+
+.perf-open svg {
+  width: 16px;
+  height: 16px;
+  transition: transform 0.15s;
+}
+
+/* The chevron points up to open the details above the line, and down to put them away. */
+.perf-panel.open .perf-open svg {
+  transform: rotate(180deg);
+}
+
+.perf-details {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.perf-details[hidden] {
+  display: none;
+}
+
+.perf-details h3 {
+  margin: 0 0 2px;
+  font: 700 10px/1.4 var(--font-body);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.perf-section {
+  margin: 0;
+  font-size: 12px;
+}
+
+.perf-section > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.perf-section dt {
+  color: var(--text-muted);
+}
+
+.perf-section dd {
+  margin: 0;
+  text-align: right;
+  color: var(--text);
+}
+
+.perf-copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 5px 10px;
+  font: 600 12px/1 var(--font-body);
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.perf-copy:hover,
+.perf-copy:focus-visible {
+  background: var(--surface-hover);
+}
+
+.perf-copy svg {
+  width: 14px;
+  height: 14px;
+}

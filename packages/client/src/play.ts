@@ -26,6 +26,7 @@ import { ShopBar } from './play/shop-bar.js';
 import { renderPlayers, renderTraits } from './play/side-panels.js';
 import { traitHighlight } from './play/trait-highlight.js';
 import { renderViewingBar } from './play/viewing-bar.js';
+import { rememberName } from './play/player-name.js';
 import { pageReport, type PageInfo, type PageReport } from './report.js';
 import { FightScene } from './scene.js';
 import { DEFAULT_SOUND, SoundWatch, cue, type Hearing } from './sound.js';
@@ -34,6 +35,9 @@ import { frameCapButton } from './ui/frame-cap.js';
 import { freeCameraButton } from './ui/free-camera.js';
 import { LoadingScreen } from './ui/loading-screen.js';
 import { MeterPanel } from './ui/meter.js';
+import { PerfPanel } from './ui/perf-panel.js';
+import { perfSwitch } from './ui/perf-switch.js';
+import { fightRows, gameRows } from './perf-rows.js';
 import { preloadImages } from './ui/preload.js';
 import { soundControls } from './ui/sound-panel.js';
 import { blockDisabledClicks, fillIcons, isEnabled, setText, show, toggle } from './ui/dom.js';
@@ -46,8 +50,6 @@ import { hoverUnits } from './ui/unit-hover.js';
 import { displayName } from './units.js';
 import { initTooltips, setTipKeepClear, tipShown, updateTip } from './ui/tooltip.js';
 import './style.css';
-
-const NAME_KEY = 'lotr-tactics-name';
 
 const element = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 // Errors the page doesn't catch become reports (game-spec section 12, Errors).
@@ -93,6 +95,14 @@ const book = compendium(element('compendium'), element<HTMLButtonElement>('compe
 const frameCap = frameCapButton(element('frame-cap'));
 // The camera stays where it starts unless the person frees it (viewer-spec.md section 3, Camera).
 freeCameraButton(element('free-camera'), scene.cameraHold);
+// The performance stats, while the person has them on (viewer-spec.md section 6, Performance stats).
+const perf = new PerfPanel(document.querySelector('main')!, scene, frameCap, {
+  page: 'play',
+  game: () => [...gameRows(flow.show.kind, flow.lobby?.code ?? null, flow.you, botsGame), ...(flow.show.kind === 'fight' ? fightRows(flow.show.playback, true) : [])],
+  extra: () => ({ round: flow.state === null ? null : `${flow.state.stage}-${flow.state.round}`, fight: flow.fightInput() === null ? null : fightHash(flow.fightInput()!, __APP_VERSION__) }),
+  net: () => connection,
+});
+perfSwitch(element('perf-stats'), perf);
 // Everything a game draws loads from the moment the page opens, behind the menu: the scene's models
 // and arena, the shop's portraits and the item chips' art. A game waits behind the loading screen
 // only for what its opening shows (load-order.ts; game-spec section 12, Loading).
@@ -153,8 +163,7 @@ setUpCouncil();
 
 // Menu and lobby
 
-nameInput.value = readName();
-nameInput.addEventListener('change', () => saveName(nameInput.value));
+rememberName(nameInput);
 element('play-bots').addEventListener('click', () => playBots());
 element('create').addEventListener('click', () => goOnline().send({ type: 'create', name: nameInput.value }));
 element('join').addEventListener('click', () => {
@@ -264,6 +273,7 @@ requestAnimationFrame(function frame(now) {
     requestAnimationFrame(frame);
     return;
   }
+  perf.begin(now);
   const elapsed = (now - last) / 1000;
   const seconds = Math.min(elapsed, 0.1);
   last = now;
@@ -277,11 +287,15 @@ requestAnimationFrame(function frame(now) {
   for (const name of soundWatch.hear(hearing(now))) cue(name);
   sound.hearAbilities(abilityWatch.hear(flow.show.kind === 'fight' ? flow.show.playback : null, flow.fightEvents));
   sound.want(flow.show.kind);
+  perf.lap('Game');
   render(now);
   // A Captain whose card shows under the pointer lights its file.
   scene.markFileOf(tipShown());
-  scene.render();
+  perf.lap('Page');
+  perf.draw('Scene');
   updateTip();
+  perf.lap('Tooltip');
+  perf.end(now);
   requestAnimationFrame(frame);
 });
 
@@ -481,20 +495,4 @@ function render(now: number): void {
     renderTraits(traitsPanel, viewed ?? flow.trackedTeam(), { owner: viewed === null ? null : flow.seatName(viewed.seat), heat, pits, ring: viewed === null ? flow.planningRing() : null, hunt });
   }
   renderPlayers(playersPanel, flow, drag.planned);
-}
-
-function readName(): string {
-  try {
-    return localStorage.getItem(NAME_KEY) ?? '';
-  } catch {
-    return '';
-  }
-}
-
-function saveName(name: string): void {
-  try {
-    localStorage.setItem(NAME_KEY, name);
-  } catch {
-    // The name just isn't remembered.
-  }
 }

@@ -229,7 +229,7 @@ const BENCH_TILE = 1.4;
 const noseMaterial = new THREE.MeshStandardMaterial({ color: 0xf5f5f5, flatShading: true });
 
 export class FightScene {
-  private readonly renderer = new THREE.WebGLRenderer(CANVAS);
+  readonly renderer = new THREE.WebGLRenderer(CANVAS);
   private readonly labels = new CSS2DRenderer();
   private readonly scene = new THREE.Scene();
   private readonly camera = new THREE.PerspectiveCamera(CAMERA_FOV, 1, 0.1, 100);
