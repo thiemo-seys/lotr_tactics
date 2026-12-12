@@ -173,7 +173,7 @@ export class PlayFlow {
   /**
    * The person's finished fight, which stays on screen through its results and the wait after them
    * with its units' clips running on (docs/viewer-spec.md section 5, Animation); null when they had
-   * none, or skipped it before its end, which leaves it as it was.
+   * none, or it was cut short before its end by the next step, which leaves it as it was.
    */
   private finished: Playback | null = null;
 
@@ -296,11 +296,6 @@ export class PlayFlow {
     if (this.show.kind !== 'planning' || this.state!.ready.includes(this.you)) return;
     cue('ready');
     this.hooks.send({ type: 'ready' });
-  }
-
-  /** Skips the rest of the fight to its results. */
-  skip(now: number): void {
-    if (this.show.kind === 'fight') this.showResults(this.show.round, now);
   }
 
   // What the page shows

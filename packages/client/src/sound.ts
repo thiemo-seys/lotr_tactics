@@ -447,7 +447,7 @@ export class SoundWatch {
     const cues: Cue[] = [];
     const fight = now.fight;
     const lastFight = last?.fight ?? null;
-    // The fight's sting as it ends, or as it is skipped before it does.
+    // The fight's sting as it ends, or as the next step cuts it short before it does.
     if (fight?.over === true) this.endFight(fight, cues);
     if (lastFight !== null && lastFight.id !== fight?.id) this.endFight(lastFight, cues);
 
