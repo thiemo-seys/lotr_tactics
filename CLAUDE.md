@@ -9,8 +9,6 @@ Browser-based, 8-player auto battler in the style of Teamfight Tactics, with Lor
 - `docs/viewer-spec.md`: spec for the fight viewer in `packages/client`.
 - `docs/game-spec.md`: implementation spec for the game around the fights: shop, economy, rounds and bots.
 - `docs/server-spec.md`: spec for online play: lobbies, the match runner, the protocol and the Node server in `packages/server`.
-- `docs/animation-plan.md`: the plan for rigging and animating the units, in two workflows, with where it has got to.
-- `docs/roster-plan.md`: the plan for growing the roster to 45 units and 18 traits and fixing what a design review found, in slices, with where it has got to; `docs/design.md` describes only what is built.
 - `docs/status.md`: what is built, where it is specified and its main files, and what is still open.
 - `docs/content-checklist.md`: when a new unit, trait, item, Gift, monster or summon is done, with the files and commands for each, and the complexity budget content has to fit; `packages/client/test/content.test.ts` checks what is cheap to check, and `packages/client/test/pending.ts` lists, with why, content still waiting for a piece.
 - `docs/ip-swap.md`: everywhere the game carries The Lord of the Rings, in names, art and text, and how to replace each kind; `LICENSE` (MIT, for the code only), `NOTICE.md` (what it doesn't cover) and `CREDITS.md` (third-party assets and their licences) are at the root.

@@ -206,8 +206,8 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Aims | What a `cast` event says each ability step locked and when it lands, so the client can show it. | `sim-spec.md` 14 |
 | Passive | An always-on rule attached to a unit (the Witch-king's). | `sim-spec.md` 10.3 |
 | Building block | A selector, effect or passive that abilities are written from in data. | `sim-spec.md` 10.3 |
-| Mechanic | Engine work that content needs and the sim or the game doesn't have yet: a building block, a status, a trait's rule, a passive or a rule outside fights. Content brings at most one new mechanic. | `content-checklist.md` 2 |
-| Complexity budget | The limits new content keeps to: one new mechanic, the ability steps, effects and text a unit's ability may have, the traits a unit may have, and a trait's breakpoints, spare and text. | `content-checklist.md` 2 |
+| Mechanic | Engine work that content needs and the sim or the game doesn't have yet: a building block, a status, a trait's rule, a passive or a rule outside fights. Content brings at most one new mechanic. | `design.md` 4; `content-checklist.md` 2 |
+| Complexity budget | The limits new content keeps to: one new mechanic, the ability steps, effects and text a unit's ability may have, the traits a unit may have, and a trait's breakpoints, spare and text. | `design.md` 4; `content-checklist.md` 2 |
 | D, S, H | The base values for ability damage, shields and heals. An ability's number is a multiple of one. | `design.md` 5; `sim-spec.md` 10.2 |
 | Cost factor, star factor | The multipliers that scale an ability's value by the unit's cost and star level. | `sim-spec.md` 10.2 |
 | Summon | A unit created during a fight: Orc grunts and the Eye's Nazgûl. Summons don't count towards traits or as survivors. Also the effect that creates one. | `sim-spec.md` 7.5, 10.3, 12.6 |
@@ -220,7 +220,7 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Status | A state on a unit, timed except for a fight-long buff: stun, stun immunity, silence, taunt, slow, reduction, buff, untargetable, Despair, Grace, poison or Wounded. Shields follow their own rules. A displacement isn't a status. | `sim-spec.md` 12.1 |
 | Control effect | A stun, a silence, a taunt or an enemy's displacement (a knockback, a throw or a pull): what a Hobbit's stout heart shrugs off. Only a stun interrupts. Despair, a mana drain, poison and Wounded aren't control effects. | `design.md` 7; `sim-spec.md` 12.1, 12.3 |
 | Poison, poisoned | Shelob's: a status under which a unit takes ability damage every 1 s for its duration (`ABILITIES.poisonTickSeconds`), a value worked out as it landed, through the queue, and is Wounded while it lasts. Once landed it is the unit's: it goes on if its source falls or the unit becomes untargetable. Its damage never crits and can't be dodged. Several add up. Not a control effect. Also the effect that gives it (`poison`). | `design.md` 5, 7; `sim-spec.md` 9.1, 10.3, 10.6, 12.1 |
-| Wounded | From Shelob's poison: a status that cuts every heal a unit receives by a percent, after overtime's cut. A unit has one: a new one keeps the stronger percent and the later end. It doesn't touch shields, and a Grace still saves. Not a control effect. Not *Wound*, the word an earlier draft of Isengard's trait used (`roster-plan.md`, Target traits). | `design.md` 7; `sim-spec.md` 9.2, 12.1 |
+| Wounded | From Shelob's poison: a status that cuts every heal a unit receives by a percent, after overtime's cut. A unit has one: a new one keeps the stronger percent and the later end. It doesn't touch shields, and a Grace still saves. Not a control effect. | `design.md` 7; `sim-spec.md` 9.2, 12.1 |
 | Despair | A status that cuts all the damage a unit deals by a percent, subtracted from its damage amps; only the strongest applies (the Mouth of Sauron's). Not a control effect. | `design.md` 7; `sim-spec.md` 9.1, 12.1 |
 | Silence | Can't start a cast; mana still fills, and the unit attacks and moves. It doesn't stop a cast already winding up. | `design.md` 7; `sim-spec.md` 12.1 |
 | Taunt | The taunted unit's target is its taunter, ahead of every other targeting rule, while it lasts. A newer taunt replaces the older; it ends early when the taunter dies or becomes untargetable to the unit. However it ends, the unit drops its target and chooses afresh. | `design.md` 7; `sim-spec.md` 8, 12.1 |
@@ -250,7 +250,7 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Unique trait | An origin with one unit and one breakpoint: Ent and Dark Lord. | `design.md` 4 |
 | Count (trait) | The number of distinct unit ids on a team with the trait, plus one for each crest. A unit id also has Nazgûl if any copy of it on the board wears a Ring of the Nine. Summons and monsters don't count. | `sim-spec.md` 12.2 |
 | Breakpoint | A count at which a trait's bonus starts or grows. | `design.md` 4 |
-| Spare (trait) | A trait's members beyond its top breakpoint, so two players can both build it. A unique trait needs none. | `roster-plan.md`, Target traits; `content-checklist.md` 2 |
+| Spare (trait) | A trait's members beyond its top breakpoint, so two players can both build it. A unique trait needs none. | `design.md` 4; `content-checklist.md` 2 |
 | Active | A trait whose count has reached its first breakpoint. | `sim-spec.md` 12.2 |
 | Trait level | Which of a trait's breakpoints is active. See *level* in section 11. | `sim-spec.md` 12.2, 14 |
 | Crest | A Gift that counts as one more unit towards a trait, as long as the team has at least one unit with it. | `design.md` 9; `sim-spec.md` 12.2 |

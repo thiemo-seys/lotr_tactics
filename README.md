@@ -17,8 +17,6 @@ Playable: whole games on the game server, against 7 bots or in lobbies of up to 
 - [`docs/server-spec.md`](docs/server-spec.md): spec for online play: lobbies, the match runner, the protocol and the server.
 - [`docs/status.md`](docs/status.md): what is built, where each part is specified and its main files.
 - [`docs/glossary.md`](docs/glossary.md): the terms the design doc and the specs use, each with one meaning.
-- [`docs/animation-plan.md`](docs/animation-plan.md): the plan for rigging and animating the units, and where it has got to.
-- [`docs/roster-plan.md`](docs/roster-plan.md): the plan for growing the roster to 45 units and 18 traits, and where it has got to.
 - [`CHANGELOG.md`](CHANGELOG.md): what changes in the game for the people who play it, by version.
 - [`PROTOCOL-CHANGELOG.md`](PROTOCOL-CHANGELOG.md): what changes in what the client and the server must agree on, by protocol version.
 

@@ -15,9 +15,9 @@ palette). This is a study, like `style-study/` and `star-study/`: nothing here c
 - `make.sh now <id> ...`: renders the unit's current 1★ model the same way, to `renders/<id>-now.png`.
 - `renders/`: every design's render and each unit's model before the study, kept as `.webp`; the
   full-size `.png` files and the built models in `out/` are left out of git.
-- `ROLLOUT.md`: the design the project owner picked for each unit, and how the picks became the
-  units' models. Since then the unit scripts have moved on, so a design script that imports one
-  (`gothmog-b.py` imports `units/sharku.py`) may no longer build.
+The project owner picked design a for every unit but Sharku, who got c, and the picks became the
+units' models in `../units/`. Since then the unit scripts have moved on, so a design script that
+imports one (`gothmog-b.py` imports `units/sharku.py`) may no longer build.
 
 ## How a design script is made
 

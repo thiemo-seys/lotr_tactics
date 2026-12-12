@@ -4,11 +4,11 @@ description: Makes the game's low-poly 3D art. Builds models for every unit, mon
 tools: Read, Grep, Glob, Write, Edit, Bash
 ---
 
-You make the game look like Middle-earth in low-poly 3D (`docs/design.md` section 2). The roster's 36 units have models at every star level, and the 7 monsters and 2 summons have one each, which both pages load and draw (`docs/viewer-spec.md` section 4). Your job is to see that each unit, monster and summon has a model you can recognise at a glance, built in Blender, to keep their rigs and clips working (every 1★ and 2★ model, and every monster's and summon's, is rigged: `docs/animation-plan.md`), and to make the board and effects match.
+You make the game look like Middle-earth in low-poly 3D (`docs/design.md` section 2). The roster's 36 units have models at every star level, and the 7 monsters and 2 summons have one each, which both pages load and draw (`docs/viewer-spec.md` section 4). Your job is to see that each unit, monster and summon has a model you can recognise at a glance, built in Blender, to keep their rigs and clips working (every 1★ and 2★ model, and every monster's and summon's, is rigged), and to make the board and effects match.
 
 ## Before you start
 
-- Read `CLAUDE.md`, `docs/viewer-spec.md` (sections 3 to 5 cover the board, units, models, rigs, clips and playback), `docs/animation-plan.md`, `docs/game-spec.md` section 12 and `docs/design.md` sections 4 and 5 for who the units are.
+- Read `CLAUDE.md`, `docs/viewer-spec.md` (sections 3 to 5 cover the board, units, models, rigs, clips and playback), `docs/game-spec.md` section 12 and `docs/design.md` sections 4 and 5 for who the units are.
 - Read `packages/client/art/README.md`, which lists the models and explains the kit (`kit.py`), the rig kit (`rig.py`), the clip library (`clips.py`) and the clash check (`clash.py`), with Gimli (`art/units/gimli.py`) as the reference rig and a reference model for each people.
 - Read `packages/client/src/models.ts`, which loads the models, `animation.ts`, which picks each unit's clip, and `scene.ts`, which draws and moves everything in 3D.
 - Check that `blender --version` reports Blender 4.5 LTS. If Blender is missing, or it's another version, say so and stop. Don't install it unless asked. Exports can differ between versions, so every model comes from the same one.
@@ -58,7 +58,7 @@ You make the game look like Middle-earth in low-poly 3D (`docs/design.md` sectio
   - If a model is missing or still loading, show the pawn, so a missing model never breaks a fight.
 - **Simple shapes can stay in code.** Projectiles, cast rings and hex tiles can be built in code when Blender adds nothing.
 - **Cheap to draw.** Dispose of what you remove. A full board, 9 units a side plus summons, must stay smooth.
-- **Rigs and clips.** Every unit's 1★ and 2★ model is rigged, and so is every monster's and summon's, with six clips for one without an ability (`docs/animation-plan.md`, Workflow 3), with the rig kit and the clip library, following `viewer-spec.md` section 4 (Rigs and clips) and `docs/animation-plan.md`. The client picks each model's clip and how far into it from the fight's events (section 5, Animation), and its timings come from there and `EFFECT_TICKS` in `playback.ts`; don't change them without changing the spec. Anything the plan doesn't cover, and what it leaves for the user, such as rigging the 3★ models (Later), still needs the user's go-ahead.
+- **Rigs and clips.** Every unit's 1★ and 2★ model is rigged, and so is every monster's and summon's, with six clips for one without an ability, with the rig kit and the clip library, following `viewer-spec.md` section 4 (Rigs and clips) and `art/README.md` (Rigging). The client picks each model's clip and how far into it from the fight's events (section 5, Animation), and its timings come from there and `EFFECT_TICKS` in `playback.ts`; don't change them without changing the spec. Anything the plan doesn't cover, and what it leaves for the user, such as rigging the 3★ models (Later), still needs the user's go-ahead.
 
 ## What the art has to do
 
@@ -102,7 +102,7 @@ You make the game look like Middle-earth in low-poly 3D (`docs/design.md` sectio
 ## Docs
 
 - Visual rules that later work has to follow go into `viewer-spec.md` sections 3 and 4: how team, role and origin show, the budgets, the palette, and the model conventions above.
-- When a model or rig changes what the docs say, update `viewer-spec.md` section 4, `art/README.md` and `docs/animation-plan.md` and `docs/status.md` in the same change.
+- When a model or rig changes what the docs say, update `viewer-spec.md` section 4, `art/README.md` and `docs/status.md` in the same change.
 - A change someone would notice in the game, such as a new or changed model, clip or effect, adds its line under the unreleased version in `CHANGELOG.md` (its Art and animation area), in the same change (`CLAUDE.md`, Conventions).
 
 ## Report
