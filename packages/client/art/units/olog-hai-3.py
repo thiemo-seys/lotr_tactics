@@ -1,22 +1,3 @@
-"""The Olog-hai at the Black Gate: its 3★ model, the book moment (docs/viewer-spec.md section 4, "Star
-levels").
-
-The same troll as olog-hai.py, with the spikes of its 2★ model (olog-hai-2.py), as the trolls of
-Gorgoroth came to the battle before the Morannon, "clad in mail" (The Return of the King, V 10): a
-hauberk of grey mail hangs from under its breastplate past its belt nearly to its knees, flaring over
-its hips, under the ragged loincloth of its livery, and a hood of mail falls from under its iron cap
-over the back of its neck to its gorget. The grey of the mail breaks the dark stone of its body and
-legs, so it reads as armoured from every side.
-
-This script builds the 1★ model with the 2★ spikes and the mail (olog-hai.build()) and finishes it
-static, without its rig (kit.unbound()), as the book models are. Its fittings use `trim` as on the
-1★ model.
-
-    blender --background --factory-startup --python-exit-code 1 --python olog-hai-3.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so its right hand is at -X.
-"""
-
 import importlib
 import math
 import os
@@ -35,8 +16,6 @@ HOOD_TOP = [(0.17, 0.0, 0.25), (0.13, 0.12, 0.25), (0.0, 0.17, 0.25), (-0.13, 0.
 
 
 def mail():
-    """The hauberk's skirt, on its hips, and the hood of mail, on its head; made once its arms are on
-    (olog-hai.build())."""
     M['mail'] = material('mail', MAIL, roughness=0.8, metallic=0.05)
     rings = [[olog.hunched(p) for p in olog.ellipse(0, cy, z, rx, ry, olog.SIDES, 18)] for z, rx, ry, cy in SKIRT]
     verts, faces, _ = loft(rings)

@@ -1,21 +1,3 @@
-"""Film-look study, Boromir b: Captain at Osgiliath (designs.json).
-
-Design a (boromir-a.py), copied and changed: the same light-brown hair and auburn beard, bare-headed,
-now in the plate of Gondor: a steel breastplate with a high collar standing up round his neck, steel
-pauldrons edged in blued steel, a fauld of blued lames over mail to his knees, mail sleeves and steel
-vambraces. The Horn of Gondor is raised to his lips in his left hand, his sword ready in his right,
-and behind him stands the Steward's plain white banner, planted. His cloak, in the team colour, hangs
-from his shoulders behind the pauldrons; the fur collar, the shield and the baldric are left off.
-
-The rig is Boromir's: the same bones and clips. His left hand holds the horn at his lips as built, as
-his cast (`horn`) brings it there; the banner's pole stands on the ground, bound to `root`, so it stays
-planted whatever he does.
-
-    blender --background --factory-startup --python-exit-code 1 --python boromir-b.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -23,6 +5,7 @@ import sys
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from clips import fit
 from kit import (
     BOOTS,
     CLOTH,
@@ -48,7 +31,6 @@ from kit import (
     tube,
     wind,
 )
-from clips import fit
 from rig import Rig, hold, joint
 
 SKIN = 0xD9A280
@@ -327,7 +309,6 @@ UPPER_ARM, FOREARM = 0.21, 0.23
 
 
 def elbow(shoulder, fist, pole):
-    """Where the elbow goes for an arm from `shoulder` to `fist`, bent towards `pole`."""
     d = fist - shoulder
     reach = min(d.length, UPPER_ARM + FOREARM - 1e-3)
     along = (UPPER_ARM**2 - FOREARM**2 + reach**2) / (2 * reach)
@@ -341,8 +322,6 @@ PAULDRON = [(-0.08, 0.1), (0.1, 0.152), (0.3, 0.144), (0.44, 0.088)]
 
 
 def arm(side, shoulder, fist, pole, grip):
-    """A mail sleeve under a steel pauldron, a steel vambrace and a fist closed round a grip running
-    along `grip`."""
     s = side[0]
     bend = elbow(shoulder, fist, pole)
     wrist = fist + (bend - fist).normalized() * 0.045
@@ -376,7 +355,6 @@ def sword():
 
 
 def blade():
-    """Builds the sword and returns its point and the way one edge faces."""
     along = SWORD
     across = along.cross(V(0, 1, 0)).normalized()
     thick = across.cross(along)
@@ -412,7 +390,6 @@ L_POLE = V(1, 0.1, -0.7)
 
 
 def horn_at(t):
-    """The point of the horn's centre line at t, and the way it runs there."""
     a, b, c, d = HORN_CURVE
     p = (1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t * t * c + t**3 * d
     ahead = 3 * (1 - t) ** 2 * (b - a) + 6 * (1 - t) * t * (c - b) + 3 * t * t * (d - c)
@@ -454,9 +431,6 @@ CLIPS = fit({
 
 
 def build(helm=None):
-    """Makes him in a fresh scene, every part bound to its bone and his joints marked, and returns
-    the rig to finish() him with. His 2★ model (boromir-2.py) passes its helm as `helm`, a function
-    that makes it, which he wears over his hair, bound to his head."""
     reset()
     make_materials()
     legs()

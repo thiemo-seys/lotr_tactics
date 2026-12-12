@@ -1,35 +1,3 @@
-"""A Moria goblin: a PvE monster (packages/sim/src/data/monsters.ts), in the Faceted style
-(docs/viewer-spec.md section 4).
-
-The orcs of Moria, of Gorbag's family (gorbag.py sets the Orcs' look) but smaller, scrawnier and more
-stooped: about 1.0 to the top of the head as it stoops, bent almost double over bowed legs, with long,
-thin arms that hang to its knees, splayed bare feet and a bare, bony chest. A big bald head thrust out
-on its neck, the jaw jutting with small tusks, a hooked nose, great bat ears, and big pale eyes for the
-dark under the mountains. Sallow, grey-green skin, scraps of cloth and leather, and crude iron. It hacks
-with a crude curved blade and keeps a small round shield of boards, rimmed and bossed in iron.
-
-The goblin archer (goblin-archer.py) is this goblin with a bow: it imports this script and builds it
-with its bow, its quiver and its arms at the draw (build()), in place of the blade, the shield and the
-arms that hold them. Up to four of them share a board with a Large boss, so they read but stay modest.
-
-Its livery, Moria rust (packages/client/src/livery.json), is its ragged cowl over its hump and its
-shoulders, its loincloth's flaps before and behind, and the face of its shield, so it shows from in
-front, behind and above. Its fittings, the belt buckle and the shield's boss, use `trim`, which the
-client colours iron at 1★, the only star level a monster has.
-
-It is rigged as the Orcs are (gorbag.py, ../README.md, Monsters and summons): every part is bound to
-the bone it moves with, the stoop is in the rest pose, and its legs bend at the knee where the thigh
-and shin meet, its arms at the elbow and its body at the belt. It has no ability, so it never casts and
-has six clips, without `cast` (../rig.py, Timing.wanted()).
-
-The body is built in the measure of Gorbag's, an Orc of 1.2, and shrunk to the goblin's size at the
-end (SCALE), joints and all, so the clips are made for the goblin as it stands.
-
-    blender --background --factory-startup --python-exit-code 1 --python goblin.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so its right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -38,6 +6,7 @@ import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from clips import fit
 from kit import (
     CLOTH,
     LEATHER,
@@ -59,7 +28,6 @@ from kit import (
     tube,
     wind,
 )
-from clips import fit
 from rig import Rig, hold, joint
 
 SKIN = 0x878868
@@ -104,7 +72,6 @@ CURL_SPAN = 0.22
 
 
 def hunched(p):
-    """Where a point of the upright body is once it stoops."""
     p = Vector(p)
     t = min(max((p.z - MID.z) / CURL_SPAN, 0.0), 1.0)
     if t > 0:
@@ -119,14 +86,12 @@ def hunch(objects):
 
 
 def shrink(objects):
-    """Shrinks the goblin, built in Gorbag's measure, to its own size about the origin on the ground."""
     for obj in objects:
         for v in obj.data.vertices:
             v.co = SCALE * v.co
 
 
 def bend(root, end, upper, lower, pole):
-    """The middle joint of a limb from root to end, its bones upper and lower long, bent towards pole."""
     root, end, pole = Vector(root), Vector(end), Vector(pole)
     axis = end - root
     reach = min(axis.length, upper + lower - 1e-3)
@@ -238,7 +203,6 @@ CROWN = (0, 0.03, 0.31)
 
 
 def h(x, y, z):
-    """A point of the head, from HEAD in the head's own (unscaled) measure."""
     return HEAD + HEAD_SCALE * V(x, y, z)
 
 
@@ -277,7 +241,6 @@ def features():
     face, jaw = front(1) + front(2), front(0)
 
     def on(tris, x, z, lift):
-        """A point of the head at (x, z) laid `lift` proud of the surface `tris`."""
         p = h(x, 0, z)
         return V(p.x, on_surface(tris, p.x, p.z) - lift, p.z)
 
@@ -346,9 +309,6 @@ SHOULDERS = {s: hunched(V(s * 0.19, 0.04, 0.78)) for s in (-1, 1)}
 
 
 def arm(side, fist, pole, fist_up, ahead=None, bracer=True):
-    """A thin arm from the shoulder to a fist at `fist`, its elbow bent towards `pole`; the fist points
-    along the forearm, or along `ahead` when it grips something square to it. A crude iron bracer on
-    the forearm, unless `bracer` is False."""
     s = side[0]
     shoulder = SHOULDERS[1 if s == 'l' else -1]
     reach = (fist - shoulder).normalized()
@@ -381,14 +341,12 @@ BLADE_STATIONS = [(0.0, 0.028, 0.009), (0.45, 0.034, 0.009), (0.8, 0.044, 0.008)
 
 
 def blade_frame():
-    """The way up the blade, the way its back faces (the way it curves) and across its flat."""
     d = EDGE_UP
     back = (V(0, 1, 0.3) - V(0, 1, 0.3).dot(d) * d).normalized()
     return d, back, d.cross(back).normalized()
 
 
 def blade_at(t):
-    """The middle of the blade at a fraction `t` of its length from the guard, on its curve."""
     d, back, _ = blade_frame()
     guard = R_FIST + 0.065 * d
     return guard + t * LENGTH * d + CURVE * t * t * back
@@ -430,7 +388,6 @@ SHIELD_DOME = 0.03
 
 
 def on_shield(u, v, w):
-    """A point of the shield: u across, v up and w forward of the plane of its rim."""
     return SHIELD_CENTRE + SHIELD_TURN @ V(u, -w, v)
 
 
@@ -483,10 +440,6 @@ CLIPS = fit({
 
 
 def build(bow=None):
-    """Makes it in a fresh scene, every part bound to its bone and its joints marked, shrinks it to
-    its size and returns the rig to finish() it with. The goblin archer (goblin-archer.py) passes its
-    bow as `bow`: a function that makes, on the hunched body, the bow, the quiver and the arms at the
-    draw, in place of the blade, the shield and the arms that hold them, and returns the archer's rig."""
     reset()
     make_materials()
     legs()

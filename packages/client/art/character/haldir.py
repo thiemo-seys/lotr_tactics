@@ -1,23 +1,11 @@
-"""Haldir's idle and victory, "March-warden" (../README.md, Idle and victory).
-
-- idle: Tall and stern, the great bow lifted from a level aim to a high volley, drawn deeper and
-  held as he leans back into it, then lowered, the gaze sweeping the field.
-- victory: The bow held out level before him with his head bowed over it, then swept up and held
-  level over his head, chest out, the cloak streaming.
-
-Chosen as option B of the roster study (../anim-study/roster/).
-"""
-
 from clips import Body, Bow, Keys, frames_for, wave
 from rig import Clip, V
-from character.faramir import arrow_way, at_draw, level, won
+
 from character.common import bob
+from character.faramir import arrow_way, at_draw, level, won
 
 
 def volley_idle(rig, seconds=3.0, draw=0.15):
-    """Tall and watchful: the bow lifted from a level aim to a high volley over a beat, the draw
-    deepened and held at the top with the body leaning back into it, then lowered again, the gaze
-    sweeping from one side of the field to the other as it goes; the cloak lifts as he leans back."""
     w = Bow(rig, 'l')
     b = Body(rig, 'l')
     n = frames_for(seconds)
@@ -41,9 +29,6 @@ def volley_idle(rig, seconds=3.0, draw=0.15):
 
 
 def salute_victory(rig, seconds=2.6):
-    """The string let down as he gathers; the bow brought round and held out level before him at arm's
-    length, his head bowed over it, the arrow at his side; then swept up and held level over his head,
-    chest out and looking up, the cloak streaming, and held."""
     w = Bow(rig, 'l')
     b = Body(rig, 'l')
     n = frames_for(seconds)

@@ -1,32 +1,3 @@
-"""Haldir, the Elf: a march-warden of the Galadhrim and an Archer, in the Faceted style
-(docs/viewer-spec.md section 4).
-
-Of Legolas's family (legolas.py): 1.48 tall standing, slim, shoulders about 0.42 across, long legs and a
-smooth face with pointed ears. From the books, the Elves of Lórien are clad in grey, in cloaks that
-take the colour of the wood, and keep watch on the borders with their great bows. So Haldir is in grey
-and silver, with long, pale silver-fair hair down his back. He looses a volley, his ability: the long
-bow raised high and drawn to the corner of his jaw, aimed up over the field to his left, and he bends
-away from the shot, his drawing elbow raised out to his right. Legolas half-draws level and to the
-side; Haldir's raised bow and high elbow are his own outline, from in front and from behind. His
-quiver hangs at his right hip. The team colour is his long cloak, its hood thrown back as a mantle
-over his shoulders, and the sash at his waist.
-
-His 3★ model, the book moment (docs/viewer-spec.md section 4, "Star levels"): Haldir on Cerin
-Amroth, the same Elf as haldir.py, at the end of his great passage in the books (The Fellowship of the
-Ring, II 6). He has led the Company blindfold through the Naith to the green hill in the heart of
-Lórien, where, as he tells them, the winter flowers bloom in the unfading grass, the yellow elanor and
-the pale niphredil. Two tufts of that grass grow at his sides, clear of the base's pips, with elanor
-like small golden stars and niphredil white, nodding on slender stalks. He stands among them as a
-warden of the Galadhrim at his height, in their silver-grey: his cloak falls long to his ankles,
-clasped on his breast with a mallorn leaf, a circlet with a white gem is on his brow, and his bow is
-longer still. The gold is pale and the gem white, so the team colour is still the only saturated part.
-The circlet, the brooch and the fittings use `trim`.
-
-    blender --background --factory-startup --python-exit-code 1 --python haldir-3.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -118,8 +89,6 @@ def smooth(t):
 
 
 def body(p):
-    """A point of his body, built upright and facing -Y, carried into the pose: below the waist it
-    turns with his hips; above it, it bends away from the shot and turns with his chest."""
     p = Vector(p)
     k = smooth((p.z - 0.78) / 0.22)
     pivot = V(0, 0, WAIST)
@@ -135,14 +104,12 @@ NECK = V(0, 0.004, 1.13)
 
 
 def head_point(p):
-    """A point of his head, built upright and facing -Y, turned and tipped up along the arrow."""
     p = Vector(p) - NECK
     p = rotation('Z', HEAD_YAW) @ (rotation('Y', -HEAD_ROLL) @ (rotation('X', -HEAD_PITCH) @ p))
     return body(NECK) + p
 
 
 def carry(objects, place):
-    """Moves every vertex of objects built in a part's own frame to where `place` puts it."""
     for obj in objects:
         for v in obj.data.vertices:
             v.co = place(v.co)
@@ -153,7 +120,6 @@ def new_objects(before):
 
 
 def bend(root, end, upper, lower, pole):
-    """The middle joint of a limb from root to end, its bones upper and lower long, bent towards pole."""
     root, end, pole = Vector(root), Vector(end), Vector(pole)
     axis = end - root
     reach = min(axis.length, upper + lower - 1e-3)
@@ -235,7 +201,6 @@ def torso():
 
 
 def torso_point(degrees, z, out=0.0):
-    """The point on the torso's surface at `degrees` from +X and height z, pushed out by `out`."""
     for (z0, rx0, ry0, cy0), (z1, rx1, ry1, cy1) in zip(TORSO, TORSO[1:]):
         if z0 <= z <= z1:
             t = (z - z0) / (z1 - z0)
@@ -335,7 +300,6 @@ def quiver():
 
 
 def fletching(name, base, up, length, width):
-    """Two crossed vanes of feather from `base` along `up`."""
     a, b = frame(up)
     verts, faces = [], []
     for w in (a, b):
@@ -474,7 +438,7 @@ def bow():
     side = AIM.cross(BOW_UP).normalized()
     centres = [GRIP + u * BOW_UP - w * AIM for u, w, _ in STAVE]
     rings = []
-    for k, (u, w, t) in enumerate(STAVE):
+    for k, (_u, _w, t) in enumerate(STAVE):
         if t == 0:
             continue
         ahead = (centres[k + 1] - centres[k - 1]).normalized()
@@ -503,7 +467,6 @@ def bow():
 
 
 def bow_arm(shoulder, elbow, wrist):
-    """The sleeve of his tunic and a leather bracer on the forearm, nearly straight at the elbow."""
     tube('upper-arm-left', shoulder, elbow, [(-0.12, 0.062), (1.08, 0.05)], M['tunic'])
     stations = [(-0.08, 0.052), (0.38, 0.053), (1.0, 0.045)]
     tube('forearm-left', elbow, wrist, stations, [M['tunic'], M['leather']], [0, 1])

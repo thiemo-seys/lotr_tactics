@@ -1,13 +1,3 @@
-"""The Victory music: the call to arms answered, as the person's fight is won.
-
-The horns climb the call's dotted figure again, now in D major, over a rising roll; the trumpets
-climb over G and A; then a full D major chord with a crash, the choir and the glockenspiel running
-up. Three bars of 4/4 at 126 BPM, about 5.7 seconds, then 2.5 seconds ringing out. It plays once,
-in place of the battle music, which comes back in after it (`OUTCOME_MUSIC` in `src/outcome-music.ts`).
-
-    python3 packages/client/art/music/victory.py [out.mp3]
-"""
-
 import sys
 
 from outcome import PARTS, call, held, tremolo
@@ -15,7 +5,6 @@ from score import CRASH, MUSIC, SNARE, TOM_LOW, Score, chord, render_once
 
 
 def compose():
-    """Three bars at 126 BPM: the call in D major, G and A climbing, then D with everything."""
     s = Score(PARTS, 126, 3)
     s.note('taiko', 'D3', 0, 2, 112)
     s.note('timpani', 'D2', 0, 4, 100)

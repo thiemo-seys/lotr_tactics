@@ -1,43 +1,3 @@
-"""Gamling the Old, of Rohan, on his dark bay horse: a Rider who sounds the Horn of the Hornburg
-(docs/viewer-spec.md section 4).
-
-Built like Gimli (gimli.py), the reference, and seated as Éomer is (eomer.py), on the shared horse
-from ../mounts.py: every form a low-segment shape or a hand-placed set of vertices, shaded flat.
-From the books: an old Rider, a captain of the men of the Westfold at Helm's Deep, where the great
-horn of Helm sounds. His horse is a dark bay, a dark brown body with black mane, tail and legs and a
-small white star, standing square on all four hooves. He sits upright in a green tunic with mail
-sleeves, a long grey beard down his chest and long grey hair down his back under a tall pointed
-helm, and holds up a great ivory horn bound in metal in his left fist, ready to sound, its bell
-above his helm. The team colour is his cloak, a mantle over the shoulders and a cape down his back,
-and the horse's saddle-cloth and breast strap; everything else is muted green, grey, gold and earth.
-Beside the other mounted Rohirrim he is the horn on his left, the iron-grey hair, the spike on his
-helm and the dark horse: Éomer has a spear, a white plume and a dun, Théoden a sword in his right
-hand, white hair, a crowned helm and a grey.
-
-He is rigged as Éomer is (eomer.py, the reference rider): he and his horse are one model on one
-armature, the horse rigged by horse() with bones of its own (mount_...) and his hips hanging from
-its body. His clips are the library's mounted ones, his left hand, with the horn, leading: the horse
-gallops a stride a hex, hangs its head when stunned and goes down with him. With no weapon in his
-hands, he fights with his horse, which rears and strikes down with its forefeet (trample); his cast,
-the Horn of the Hornburg, sets the horn to his lips as the horse half-rears (sound). His idle and
-victory are his own (../character/gamling.py; ../README.md, Idle and victory). To bend, his legs are
-a thigh and a shin and his body a skirt on his hips and a chest on his spine, split at rings they
-already had, so they cost no triangles. His long beard and hair hang on bones of their own from his
-head (clips.hanging()), so they stay on his chest and back as his head nods; his cape has its own
-bone too.
-
-His fittings, the helm's band and spike, the horn's bands, the two round brooches that pin his cloak
-on his shoulders and the horse's browband, use `trim`, which the client colours iron, silver or gold
-by star level (docs/viewer-spec.md section 4, "Star levels"); the helm's and the horn's show from in
-front, from behind and from above, and the brooches from behind and above. His 2★ model is
-gamling-2.py, which imports this script and builds him with a long sword at his belt (build()), and
-his 3★ model gamling-3.py.
-
-    blender --background --factory-startup --python-exit-code 1 --python gamling.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand, on the reins, is at -X.
-"""
-
 import math
 import os
 import sys
@@ -170,7 +130,6 @@ L_POLE = V(1, 0.35, -0.45)
 
 
 def elbow(shoulder, fist, pole):
-    """Where the elbow goes for an arm from `shoulder` to `fist`, bent towards `pole`."""
     d = fist - shoulder
     reach = min(d.length, UPPER_ARM + FOREARM - 1e-3)
     along = (UPPER_ARM**2 - FOREARM**2 + reach**2) / (2 * reach)
@@ -181,7 +140,6 @@ def elbow(shoulder, fist, pole):
 
 
 def arm(side, shoulder, elbow, wrist, fist, fist_up):
-    """A mail sleeve, a leather bracer and a big fist, each on its bone, and the arm's joints."""
     s = side[0]
     with bone(f'upper_arm_{s}'):
         tube(f'sleeve-{side}', shoulder, elbow, [(0, 0.078), (1.12, 0.064)], M['mail'])
@@ -324,7 +282,6 @@ BROOCHES = [(1, 30), (-1, 180)]
 
 
 def mantle_point(ring, angle):
-    """The point of an eight-point mantle ring at `angle` degrees round from +X."""
     k = angle / 45
     i = int(k) % 8
     return ring[i].lerp(ring[(i + 1) % 8], k - int(k))
@@ -394,7 +351,6 @@ HORN_GRIP = 0.33
 
 
 def horn_at(t):
-    """The point of the horn's centre line at t, and the way it runs there."""
     a, b, c, d = HORN_CURVE
     p = (1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t * t * c + t**3 * d
     ahead = 3 * (1 - t) ** 2 * (b - a) + 6 * (1 - t) * t * (c - b) + 3 * t * t * (d - c)
@@ -442,7 +398,6 @@ def reins(mount):
 
 
 def star(mount):
-    """A small white star on the horse's face, below the forelock."""
     top = head_ring(*head_row(0.37), grow=0.006)
     middle = head_ring(*head_row(0.42), grow=0.006)
     bottom = head_ring(*head_row(0.47), grow=0.006)
@@ -464,9 +419,6 @@ CLIPS = hanging(hanging(fit({
 
 
 def build(sword=None):
-    """Makes him and his horse in a fresh scene, every part bound to its bone and the joints marked,
-    and returns the rig to finish() them with. His 2★ model (gamling-2.py) passes its sword as
-    `sword`, a function that makes it at his left hip, before he leans."""
     reset()
     make_materials()
     mount = horse(COAT, POINTS, tack='saddle-cloth', raised=None, turn=-18, rigged=True)

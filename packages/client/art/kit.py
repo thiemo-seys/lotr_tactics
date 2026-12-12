@@ -1,25 +1,3 @@
-"""What the game's models share, in the Faceted style (docs/viewer-spec.md section 4, README.md).
-
-A model script calls `reset()`, builds the model from parts with materials from `material()`, and
-ends with `finish()`, which joins, checks and exports it to packages/client/public/models/. Run it
-headless:
-
-    blender --background --factory-startup --python-exit-code 1 --python units/<id>.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, and the model faces -Y, which is +Z in the game, so a character's
-right hand is at -X. 1 Blender unit is 1 game unit, and the origin is the centre of the model's
-base, on the ground.
-
-Forms are built from hand-placed vertices: rings of points (`ellipse()`, `segment()`, or
-`path_rings()` along a bent line) joined into bands of quads by `loft()`, and made into a mesh by
-`part()`, which winds every face to point outwards. `lean()`, `turn()` and `stoop()` pose parts
-built upright. Gimli (units/gimli.py) is the reference for how they are used.
-
-A rigged model (rig.py) binds each part to a bone as it is made, inside `with bone(name):`, which
-every helper here honours, since they all end in `part()` or `primitive()`; and it passes its `Rig`
-to `finish()`, which builds the armature and the clips and exports them with the mesh.
-"""
-
 import math
 import os
 import random
@@ -62,7 +40,6 @@ EYES = 0x1E1612
 
 
 def output_path(name: str) -> str:
-    """The .glb path given after `--` on the command line, or the model's place in public/models."""
     argv = sys.argv
     if '--' in argv and len(argv) > argv.index('--') + 1:
         return argv[argv.index('--') + 1]
@@ -71,15 +48,12 @@ def output_path(name: str) -> str:
 
 
 def reset() -> None:
-    """An empty scene, 1 Blender unit to 1 game unit."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.scene.unit_settings.system = 'METRIC'
     bpy.context.scene.unit_settings.scale_length = 1.0
 
 
 def linear(colour: int) -> tuple[float, float, float, float]:
-    """An sRGB hex colour such as 0x4a90d9, as the linear RGBA Blender and glTF store."""
-
     def channel(c: int) -> float:
         c /= 255
         return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
@@ -95,10 +69,6 @@ def material(
     emission: int | None = None,
     emission_strength: float = 1.0,
 ) -> bpy.types.Material:
-    """A plain coloured material, or the existing one with this name.
-
-    Keep `metallic` at MAX_METALLIC or below; `finish()` fails a model above it.
-    """
     existing = bpy.data.materials.get(name)
     if existing is not None:
         return existing
@@ -116,7 +86,6 @@ def material(
 
 
 def team_material() -> bpy.types.Material:
-    """The material the client recolours for each team."""
     return material('team', TEAM_BLUE)
 
 
@@ -125,11 +94,6 @@ _BINDING = []
 
 @contextmanager
 def bone(name: str, follows=None):
-    """Binds every part made inside it to the bone `name`, rigidly: each vertex follows that one bone
-    with weight 1, so the part moves as a solid piece (docs/viewer-spec.md section 4, Rigs and clips).
-    `follows`, for the rare vertex that should follow another bone on purpose (the middle of a
-    bowstring following the drawing hand), is a function of a vertex's position, as the part is
-    made, giving that bone's name, or None to stay on `name`."""
     _BINDING.append((name, follows))
     try:
         yield
@@ -138,7 +102,6 @@ def bone(name: str, follows=None):
 
 
 def _bind(obj: bpy.types.Object) -> None:
-    """Puts a new part's vertices in the vertex group of the bone they follow, if one is bound."""
     if not _BINDING:
         return
     name, follows = _BINDING[-1]
@@ -152,17 +115,10 @@ def _bind(obj: bpy.types.Object) -> None:
 
 
 def trim_material() -> bpy.types.Material:
-    """Fittings such as buckles, clasps, sword guards and bridle mounts, which the client colours
-    iron, silver or gold by star level (docs/viewer-spec.md section 4, "Star levels"). Brass here,
-    for previews."""
     return material('trim', BRASS, roughness=0.55, metallic=0.1)
 
 
 def primitive(kind: str, mat: bpy.types.Material, scale=(1, 1, 1), **kwargs) -> bpy.types.Object:
-    """Adds a `bpy.ops.mesh.primitive_<kind>_add` mesh (cube, cylinder, cone, ico_sphere, ...) with
-    one material, and returns it. Other arguments, such as `location`, `rotation`, `vertices` or
-    `radius`, go to the operator. Keep segment counts low: 4 to 8 round a cylinder or cone, and
-    subdivisions=1 for an ico sphere."""
     getattr(bpy.ops.mesh, f'primitive_{kind}_add')(**kwargs)
     obj = bpy.context.active_object
     obj.scale = scale
@@ -176,7 +132,6 @@ def V(x, y, z):
 
 
 def newell(points):
-    """A polygon's normal (not normalised), sound for slightly bent polygons."""
     n = Vector((0.0, 0.0, 0.0))
     for p, q in zip(points, points[1:] + points[:1]):
         n.x += (p.y - q.y) * (p.z + q.z)
@@ -186,8 +141,6 @@ def newell(points):
 
 
 def wind(verts, faces, inside=None, outward=None):
-    """Faces wound to point away from `inside` (a point, or a function of the face's centre giving
-    one) or along `outward`, so normals are right however a face was listed."""
     verts = [Vector(v) for v in verts]
     wound = []
     for face in faces:
@@ -202,8 +155,6 @@ def wind(verts, faces, inside=None, outward=None):
 
 
 def part(name, verts, faces, mats, face_mats=None, inside=None, outward=None):
-    """A mesh object with one or more materials (`face_mats` indexes `mats` per face), its faces
-    wound by `wind()` when given `inside` or `outward`."""
     mats = list(mats) if isinstance(mats, (list, tuple)) else [mats]
     if inside is not None or outward is not None:
         faces = wind(verts, faces, inside, outward)
@@ -222,8 +173,6 @@ def part(name, verts, faces, mats, face_mats=None, inside=None, outward=None):
 
 
 def ellipse(cx, cy, z, rx, ry, n, phase=0.0, zs=None):
-    """n points round an ellipse, counter-clockwise from above, the first at `phase` degrees from +X.
-    `zs` gives each point its own height."""
     points = []
     for i in range(n):
         a = math.radians(phase) + math.tau * i / n
@@ -232,7 +181,6 @@ def ellipse(cx, cy, z, rx, ry, n, phase=0.0, zs=None):
 
 
 def loft(rings, closed=True):
-    """Quads joining consecutive rings of equal length: vertices, faces and each face's band."""
     n = len(rings[0])
     verts = [Vector(v) for ring in rings for v in ring]
     faces, bands = [], []
@@ -245,7 +193,6 @@ def loft(rings, closed=True):
 
 
 def on_surface(triangles, x, z):
-    """The y of the first triangle under (x, z), seen along y: places a detail on a surface."""
     for a, b, c in triangles:
         det = (b.x - a.x) * (c.z - a.z) - (c.x - a.x) * (b.z - a.z)
         u = ((x - a.x) * (c.z - a.z) - (c.x - a.x) * (z - a.z)) / det
@@ -256,7 +203,6 @@ def on_surface(triangles, x, z):
 
 
 def frame(axis):
-    """Unit vectors u, v across `axis` such that (u, v, axis) is right-handed."""
     a = Vector(axis).normalized()
     helper = V(0, 0, 1) if abs(a.z) < 0.95 else V(0, 1, 0)
     u = a.cross(helper).normalized()
@@ -264,7 +210,6 @@ def frame(axis):
 
 
 def segment(start, end, stations, n, phase=0.0, squash=1.0):
-    """Rings of n points round the line from `start` to `end`; `stations` are (fraction, radius)."""
     start, end = Vector(start), Vector(end)
     u, v = frame(end - start)
     rings = []
@@ -279,15 +224,12 @@ def segment(start, end, stations, n, phase=0.0, squash=1.0):
 
 
 def nearest_on_line(a, b):
-    """A function giving the point on the line through a and b nearest to a point."""
     a, b = Vector(a), Vector(b)
     d = (b - a).normalized()
     return lambda p: a + d * (p - a).dot(d)
 
 
 def nearest_on_polyline(points):
-    """A function giving the point on the polyline through `points` nearest to a point: the inside
-    of a bent form, to wind its faces round."""
     points = [Vector(p) for p in points]
 
     def nearest(c):
@@ -304,18 +246,12 @@ def nearest_on_polyline(points):
 
 
 def tube(name, start, end, stations, mats, band_mats=None, n=6, phase=0.0, squash=1.0):
-    """A faceted tube along a straight line, open at both ends (they hide inside other parts)."""
     verts, faces, bands = loft(segment(start, end, stations, n, phase, squash))
     face_mats = [band_mats[b] for b in bands] if band_mats else None
     return part(name, verts, faces, mats, face_mats, inside=nearest_on_line(start, end))
 
 
 def path_rings(points, radii, n=6, phase=0.0, side=None, level_end=False):
-    """Rings of n points round the bent line through `points`, one at each point with its radius,
-    square to the line there (to the bisector at a bend). A radius is a number, or (across, deep) for
-    a flattened ring. `side` is the way `across` points, kept square to the line; without it the
-    first ring's is carried down the line without twisting. `level_end` lays the last ring level,
-    for a foot or hoof on the ground."""
     points = [Vector(p) for p in points]
     rings, axis, across = [], None, None
     for k, p in enumerate(points):
@@ -346,9 +282,6 @@ def path_rings(points, radii, n=6, phase=0.0, side=None, level_end=False):
 
 def bent_tube(name, points, radii, mats, band_mats=None, n=6, phase=0.0, side=None, level_end=False,
               start=None, end=None):
-    """A faceted tube along the bent line through `points`, on path_rings(): limbs, tails, staves,
-    branches, horns, braids and bows. Each end is left open (None) where it hides inside another
-    part, closed by a flat cap ('cap'), or drawn to the point given as `start` or `end`."""
     points = [Vector(p) for p in points]
     rings = path_rings(points, radii, n, phase, side, level_end)
     verts, faces, bands = loft(rings)
@@ -371,10 +304,6 @@ def bent_tube(name, points, radii, mats, band_mats=None, n=6, phase=0.0, side=No
 
 
 def cone(name, base, apex, radius, mat, n=6, phase=0.0, squash=1.0, back='cap'):
-    """A closed point: a ring of n round `base`, square to the line to `apex`, drawn to `apex`, for
-    spikes, claws, crown tines, horns and pommels. `back` closes the base with a flat cap ('cap'),
-    draws it to a second point given (a pommel or a gem), or leaves it open (None) where it hides
-    inside another part."""
     base, apex = Vector(base), Vector(apex)
     verts = segment(base, apex, [(0, radius)], n, phase, squash)[0] + [apex]
     faces = [(i, (i + 1) % n, n) for i in range(n)]
@@ -387,8 +316,6 @@ def cone(name, base, apex, radius, mat, n=6, phase=0.0, squash=1.0, back='cap'):
 
 
 def box(name, centre, axes, half, mat, taper=1.0):
-    """A box round `centre` with half-sizes `half` along three unit `axes`; the face towards
-    +axes[0] is scaled by `taper`, which reads as knuckles or a bevel."""
     a, b, c = (Vector(x).normalized() for x in axes)
     verts = []
     for sa in (-1, 1):
@@ -413,8 +340,6 @@ ICOSAHEDRON_FACES = [
 
 
 def icosphere(subdivisions=0):
-    """Points on the unit sphere and its triangles: an icosahedron, each triangle split in four
-    `subdivisions` times (20, 80 or 320 triangles)."""
     verts = [Vector(p).normalized() for p in ICOSAHEDRON]
     faces = list(ICOSAHEDRON_FACES)
     middle = {}
@@ -437,9 +362,6 @@ def icosphere(subdivisions=0):
 
 
 def lump(name, centre, radii, mat, seed, rough=0.1, subdivisions=0, angles=(0, 0, 0)):
-    """A rough ball for boulders, stones and clumps of leaves: an icosphere() scaled to `radii`
-    (half-sizes along x, y and z, or one radius), each point pushed in or out by up to `rough` of
-    it, the same every build for the same `seed`, and turned by `angles` (degrees about x, y, z)."""
     rx, ry, rz = (radii,) * 3 if isinstance(radii, (int, float)) else radii
     rotation = (
         Matrix.Rotation(math.radians(angles[2]), 3, 'Z')
@@ -457,7 +379,6 @@ def lump(name, centre, radii, mat, seed, rough=0.1, subdivisions=0, angles=(0, 0
 
 
 def lean(objects, pivot, degrees):
-    """Tips objects forward (towards -Y) about a horizontal axis through `pivot`."""
     tip = Matrix.Rotation(math.radians(degrees), 4, 'X')
     turn = Matrix.Translation(pivot) @ tip @ Matrix.Translation(-pivot)
     for obj in objects:
@@ -465,8 +386,6 @@ def lean(objects, pivot, degrees):
 
 
 def turn(objects, pivot, degrees):
-    """Turns objects about an upright axis through `pivot`, to the model's left (+X) for positive
-    degrees: the sideways counterpart of lean(), for twisted poses."""
     pivot = Vector(pivot)
     spin = Matrix.Rotation(math.radians(degrees), 4, 'Z')
     turning = Matrix.Translation(pivot) @ spin @ Matrix.Translation(-pivot)
@@ -475,7 +394,6 @@ def turn(objects, pivot, degrees):
 
 
 def stooped(point, low, high, forward, drop=0.0):
-    """Where stoop() carries a point: for placing a part on a body after it stoops."""
     p = Vector(point)
     t = min(max((p.z - low) / (high - low), 0.0), 1.0)
     s = t * t * (3 - 2 * t)
@@ -483,18 +401,12 @@ def stooped(point, low, high, forward, drop=0.0):
 
 
 def stoop(objects, low, high, forward, drop=0.0):
-    """Bends objects built upright forward, as hunched Orcs, Gollum and old figures stoop: nothing
-    below height `low` moves, and above it each point is carried forward (towards -Y) and down,
-    smoothly more the higher it is, by the whole of `forward` and `drop` from height `high` up.
-    Unlike lean() it bends rather than tips, so parts that meet still meet: give it the whole body."""
     for obj in objects:
         for v in obj.data.vertices:
             v.co = stooped(v.co, low, high, forward, drop)
 
 
 def unbound() -> None:
-    """Removes every joint mark and every part's binding to a bone, so a 3★ book model built with its
-    rigged 1★ script's build() finishes static, as the book models are (README.md, Star levels)."""
     for obj in list(bpy.context.scene.objects):
         if obj.get('joint'):
             bpy.data.objects.remove(obj)
@@ -503,18 +415,6 @@ def unbound() -> None:
 
 
 def finish(name: str, budget: int = UNIT_BUDGET, rig=None) -> bpy.types.Object:
-    """Joins every mesh into one object called `name`, checks it and exports it as a .glb.
-
-    Applies modifiers and transforms and shades every face flat. Fails over the triangle `budget`,
-    without a `team` material, with an image texture or with a material more metallic than
-    MAX_METALLIC; warns when the model doesn't stand on the origin, reaches outside its hex or has no
-    `trim` material for the client to colour by star level.
-    Prints a summary line starting with MODEL.
-
-    With a `rig` (rig.Rig), it also reads the rig's joints, builds the armature and binds the mesh
-    to it, builds and checks the clips, and exports the skin and the clips with the mesh; see
-    rig.py. Without one, nothing may be bound to a bone.
-    """
     out = output_path(name)
     scene = bpy.context.scene
     layer = bpy.context.view_layer

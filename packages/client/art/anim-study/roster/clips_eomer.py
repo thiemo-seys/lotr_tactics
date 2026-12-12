@@ -1,43 +1,37 @@
-"""Éomer's options in the roster study (README.md here), tweened as his clips are (units/eomer.py), and
-the Riders' moves that the other Riders' options share (clips_theoden.py, clips_gamling.py,
-clips_khamul.py, clips_witch-king.py and clips_sharku.py import them from here).
-
-A is Gimli's Berserker on horseback: a mount that can't stand still under a rider crouched and
-bouncing in the saddle, the weapon cocked; then a rear as the rider roars with the arms flung wide,
-shaking, the mount down with a stamp, two beats and the weapon raised. B is the Marshal of the
-Riddermark: the horse wheeling this way and that under him, the spear shaken aloft; then a full wheel
-on the haunches, a rear with the spear thrust up, and the spear thrust up and on at the foe.
-
-Coordinates are the rig's: z up, the model faces -Y, its left is +X. Turns are (pitch, tilt, yaw)
-degrees: pitch tips the top forward (a mount's body nose down), tilt to its left, yaw turns the front
-to its left.
-"""
-
 import math
 
-from clips import Body, Keys, Steed, arc, frames_for, hinged, hoof, haunches, mount_grounded, seated, together, tweened
-from clips import wave
+from clips import (
+    Body,
+    Keys,
+    Steed,
+    arc,
+    frames_for,
+    haunches,
+    hinged,
+    hoof,
+    mount_grounded,
+    seated,
+    together,
+    tweened,
+    wave,
+)
 from mathutils import Vector
 from rig import Clip, V, turn_of
 from study_clips import bob
 
 
 def stamp(u):
-    """A hoof's lift through a stamp, `u` 0 to 1 through it: lifted, then struck down hard."""
     if u <= 0.0 or u >= 1.0:
         return 0.0
     return math.sin(math.pi * u ** 1.6)
 
 
 def window(f, n, start, length):
-    """How far through a window of a loop frame `f` is, 0 to 1, or -1 outside it: `start` and `length`
-    are shares of the loop's `n` frames, and a window may run on past its end into its start."""
     u = ((f / n - start) % 1.0) / length
     return u if u < 1.0 else -1.0
 
 
 def darting(f, n, looks, snap=0.3):
-    """A head's yaw darting from look to look (degrees), a snap and a hold each, over a loop."""
     k = len(looks)
     x = (f / n * k) % k
     i = int(x)
@@ -47,8 +41,6 @@ def darting(f, n, looks, snap=0.3):
 
 
 def toss(u):
-    """A toss of a mount's head through it, `u` 0 to 1: (neck, head) pitch, the head dipped, then
-    flung up."""
     if u < 0.0:
         return 0.0, 0.0
     if u < 0.35:
@@ -59,11 +51,6 @@ def toss(u):
 
 
 def restless(rig, m, f, n, stamps=(), tosses=(), sidle=1.0, tail=1.0, snort=1.0, arch=0.0, low=0.0):
-    """A mount that can't stand still, at frame `f` of a loop of `n`: each of `stamps`, (leg, start,
-    length, height), lifts a hoof `height` of its leg's reach and strikes it down; each of `tosses`,
-    (start, length), dips its head and flings it up with a snort that shakes it; it sidles from side
-    to side (`sidle`), its tail lashing (`tail`). `arch` draws its head in, and `low` drops its body
-    and head, as a wolf stalks."""
     h = m.height
     ch = m.stance()
     front = 0.0
@@ -93,9 +80,6 @@ def restless(rig, m, f, n, stamps=(), tosses=(), sidle=1.0, tail=1.0, snort=1.0,
 
 
 def wheeled(m, ch, degrees):
-    """A pose's channels with the mount, and the rider on it, turned `degrees` about the upright through
-    the model's origin (its yaw), so it wheels round where it stands and stays in its hex: its body
-    turned and moved round, and each foot's place and the way its leg bends turned with it."""
     if not degrees:
         return ch
     out = dict(ch)
@@ -115,10 +99,6 @@ def wheeled(m, ch, degrees):
 
 
 def stepping(m, f, angle, every, lift, high=0.12, phases=None):
-    """The mount's feet stepping round as it wheels by `angle(f)` degrees: each foot lifted for `lift`
-    frames every `every` frames (at its share of `phases`), set down where the turn will be halfway
-    through its next stand, and held there: its channels, in the mount's frame before it is wheeled
-    (wheeled() turns them), as (leg channels, the yaw of the body they are placed for)."""
     phases = phases or {'fore_l': 0.0, 'hind_r': 0.25, 'fore_r': 0.5, 'hind_l': 0.75}
     out = {}
     for leg, phase in phases.items():
@@ -143,9 +123,6 @@ def stepping(m, f, angle, every, lift, high=0.12, phases=None):
 
 
 def placed(m, leg, degrees, dz=0.0, pitch=0.0):
-    """`leg`'s channels with its foot turned round `degrees` about the origin from where it stands,
-    lifted `dz` of its reach and pitched `pitch` degrees: for a mount wheeling, its body turned by
-    wheeled() a different amount."""
     turn = turn_of((0, 0, degrees))
     ch = hoof(m, leg, 0.0, dz, pitch) if dz > 0 else m.planted(leg)
     limb = f'mount_{leg}'
@@ -157,19 +134,15 @@ def placed(m, leg, degrees, dz=0.0, pitch=0.0):
 
 
 def up(b, theta, height, out=0.08, ahead=-0.05):
-    """The weapon hand thrust up: the fist `height` arm's reach over the shoulder, what it holds
-    `theta` degrees from upright towards the front, its edge outwards."""
     aim, _ = arc(theta)
     return b.arm(b.hand, b.near(out, ahead, height), b.rig.aim(b.hand, aim, b.out(1, 0, 0)), (0.9, 0.2, -0.3))
 
 
 def flung(b, x=0.72, y=0.0, z=0.42):
-    """The other hand flung wide and high, as in a roar."""
     return b.arm(b.off, b.near(x, y, z, b.off), elbow=(0.6, 0.4, -0.7))
 
 
 def rein(b, x=0.0, y=-0.06, z=0.08):
-    """The rein hand moved from where it rests (Body.wrist()): up and in, shortening the rein."""
     return b.arm(b.off, b.wrist(b.off, x, y, z))
 
 
@@ -181,12 +154,6 @@ FURY_TOSSES = ((0.36, 0.2), (0.84, 0.2))
 def fury_idle(rig, hand='r', seconds=2.0, stamps=FURY_STAMPS, tosses=FURY_TOSSES, cock=(0.3, -0.22, 0.3),
               theta=-35.0, swirl=1.0, held=None, off=None, crouch=1.0, looks=(14, -10, 18, -16), sidle=1.0,
               low=0.0, jaw=None):
-    """The Berserker on horseback: the mount can't stand still, stamping, tossing its head with a snort
-    and sidling, its tail lashing; the rider crouched forward over its neck, bouncing in the saddle four
-    times a loop, the weapon cocked by the head and circling (`cock`, a point by the shoulder in arm's
-    reaches, `theta` its angle from upright towards the front, `swirl` how far it circles), the rein
-    hand up and short, the head darting from foe to foe. `held(b, f, n)` gives the weapon hand's
-    channels instead, and `off(b, f, n)` the other's. `jaw` (degrees) works a jaw, a snarl."""
     b = Body(rig, hand)
     m = Steed(rig)
     n = frames_for(seconds)
@@ -220,14 +187,6 @@ def fury_idle(rig, hand='r', seconds=2.0, stamps=FURY_STAMPS, tosses=FURY_TOSSES
 
 def fury_victory(rig, hand='r', seconds=2.4, rear=1.0, out=0.08, wide=0.7, beat='pump', guard=None, struck=None,
                  cocked=None, finale=None, off_finale=None, jaw=None):
-    """The Berserker's victory on horseback: the mount gathers, then rears, forefeet pawing, as the
-    rider roars, the weapon and the other arm flung wide and high, head thrown back, shaking with it;
-    down with a stamp, then two beats, each with a stamp of a forefoot: `beat` 'pump' thrusts the
-    weapon up twice, 'shield' beats it on what the other arm holds up before the chest (`guard`, the
-    other hand's channels; `struck`, the weapon hand's at the beat; `cocked`, drawn back for it); then
-    the weapon raised and held high (`finale`, `off_finale`) on the mount standing proud. `rear` is how
-    high it rears, `out` how far out the fist goes up and `wide` how far the arms are flung. `jaw`
-    opens a jaw in the roar (degrees)."""
     b = Body(rig, hand)
     m = Steed(rig)
     n = frames_for(seconds)
@@ -292,9 +251,6 @@ def fury_victory(rig, hand='r', seconds=2.4, rear=1.0, out=0.08, wide=0.7, beat=
 
 
 def marshal_idle(rig, hand='r', seconds=3.0, swing=24.0):
-    """The horse wheeling this way and that under him, its feet stepping round, its head tossing and
-    pulling against the rein; Éomer upright and eager, the spear held up and shaken at the foe on each
-    turn, looking the way the horse turns and then back across the field."""
     b = Body(rig, hand)
     m = Steed(rig)
     n = frames_for(seconds)
@@ -321,9 +277,6 @@ def marshal_idle(rig, hand='r', seconds=3.0, swing=24.0):
 
 
 def marshal_victory(rig, hand='r', seconds=2.6):
-    """A full wheel on the haunches, the forehand up and the hind feet stepping round, the spear held
-    high and shaken; then a rear with the spear thrust up as he cries out; down with a stamp, and the
-    spear thrust up and on at the foe, high over the horse's head, its raised foreleg up, held."""
     b = Body(rig, hand)
     m = Steed(rig)
     n = frames_for(seconds)

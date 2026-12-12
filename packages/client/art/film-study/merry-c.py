@@ -1,21 +1,3 @@
-"""Merry, film-look study, design c: Esquire of Rohan (designs.json), a 3★ fit.
-
-A copy of the 1★ Merry (../units/merry.py), in the same knife-fighter's crouch with the barrow-blade
-held low, rigged the same, armed as an esquire of Rohan: a small Rohirric helm, steel on a gold band
-with cheek-guards, a gilded comb from his brow to its crown and a horse-tail plume hanging back from
-behind it over his nape; a green cloak of the Mark, thrown back off his shoulders, with its cowl
-round his neck; a leather jerkin over mail, the mail on his arms and below the jerkin's skirt; and
-the little horn of the Mark at his left hip, on its baldric over his right shoulder. Light-brown
-curls show under the helm.
-
-The cloak has the green of the Mark of its own; the team colour is the helm's plume and the horn's
-baldric, so it shows from above and behind and across his chest.
-
-    blender --background --factory-startup --python-exit-code 1 --python merry-c.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -103,13 +85,11 @@ def lerp(a, b, t):
 
 
 def tipped(point, pivot, degrees):
-    """Where lean() carries a point."""
     tip = Matrix.Rotation(math.radians(degrees), 4, 'X')
     return (Matrix.Translation(pivot) @ tip @ Matrix.Translation(-pivot)) @ point
 
 
 def leaned(point):
-    """Where the drop and the lean carry a point of the upper body built upright."""
     return tipped(point - V(0, 0, DROP), HIPS, LEAN)
 
 
@@ -134,7 +114,6 @@ THATCH_MIDDLE = (5.5, 0.62)
 
 
 def foot(name, ankle, yaw, inner):
-    """A big bare foot, its big toe towards `inner` (+1 for the right foot, -1 for the left)."""
     turn = Matrix.Rotation(math.radians(yaw), 3, 'Z')
     at = V(ankle.x, ankle.y, 0)
 
@@ -170,7 +149,6 @@ SHIN_TOP = 0.02
 
 
 def knee(hip, ankle, out):
-    """Where the knee bends to, with the leg's lengths, towards `out`."""
     d = ankle - hip
     length = d.length
     d = d.normalized()
@@ -297,7 +275,6 @@ def head():
 
 
 def head_ring(z):
-    """The head's half-width, half-depth and centre y at height z."""
     for (z0, *low), (z1, *high) in pairwise(HEAD):
         if z0 <= z <= z1:
             t = (z - z0) / (z1 - z0)
@@ -380,7 +357,6 @@ def helm_radius(z):
 
 
 def under_helm(p):
-    """Where a point of his curls goes when the helm is on: pressed in to inside it."""
     low, tuck = TUCK
     if p.z <= low:
         return p
@@ -476,8 +452,6 @@ BALDRIC_LIFT = 0.012
 
 
 def on_body(z, degrees, lift):
-    """A point on the body, upright, at height z and `degrees` round, lifted off its face, and the
-    way out from the face there."""
     for (z0, *low), (z1, *high) in pairwise(BODY):
         if z0 <= z <= z1:
             rx, ry, cy = (lerp(a, b, (z - z0) / (z1 - z0)) for a, b in zip(low, high))
@@ -495,7 +469,6 @@ def on_body(z, degrees, lift):
 
 
 def strap(name, points):
-    """A flat strap of the baldric through (centre, out) points, facing `out`."""
     verts = []
     for k, (c, out) in enumerate(points):
         ahead = points[min(k + 1, len(points) - 1)][0] - points[max(k - 1, 0)][0]
@@ -535,8 +508,6 @@ ELBOW = 0.02
 
 
 def arm(side, shoulder, elbow, wrist, up):
-    """A sleeve of mail, in two that overlap at the elbow, as Frodo's, and
-    a big fist; `up` is where its thumb points. Returns the middle of the fist."""
     s = side[0]
     with bone(f'upper_arm_{s}'):
         past = 1 + ELBOW / (elbow - shoulder).length
@@ -564,7 +535,6 @@ INLAY = (0.04, 0.26, 0.5), 0.012
 
 
 def station(t):
-    """The blade's half-width and half-thickness at the fraction t of its length."""
     for (t0, w0, h0), (t1, w1, h1) in pairwise(BLADE_STATIONS):
         if t0 <= t <= t1:
             f = (t - t0) / (t1 - t0)
@@ -582,7 +552,6 @@ def blade():
 
 
 def barrow_blade(fist):
-    """The barrow-blade from the fist out: returns its point and the way its right-hand edge faces."""
     level = V(BLADE_DIR.y, -BLADE_DIR.x, 0).normalized()
     upright = level.cross(BLADE_DIR).normalized()
     if upright.z < 0:
@@ -627,7 +596,6 @@ def barrow_blade(fist):
 
 
 def guard_arm():
-    """His guard arm, up before him: returns the middle of the fist."""
     x, z = SHOULDER
     return arm('left', leaned(V(x, 0.0, z)), L_ELBOW, L_WRIST, V(0, 0, 1))
 
@@ -650,10 +618,6 @@ RIG = Rig(
 
 
 def build(shield=None):
-    """Makes him in a fresh scene, every part bound to its bone and his joints marked, and returns
-    the rig to finish() him with. His 2★ model (merry-2.py) passes its shield as `shield`, a function
-    that makes it held in his guard fist, given the fist's middle; like his arms, it is made where the
-    lean has carried them."""
     reset()
     make_materials()
     legs()

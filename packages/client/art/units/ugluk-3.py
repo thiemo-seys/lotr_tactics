@@ -1,26 +1,3 @@
-"""Uglúk, captain of the Uruk-hai of Isengard: his 3★ model, the book moment (docs/viewer-spec.md
-section 4, "Star levels").
-
-Uglúk at his height, captain of the Uruk-hai on the hunt across Rohan and at his last stand at the
-eaves of Fangorn (The Two Towers, III 3): the same Uruk as ugluk.py, in the same studded leather and
-livery, the White Hand painted across his face and his mane falling from under his helm down his back
-and in a lock over each shoulder, the yew bow of the Uruk-hai drawn, and the war-horn of his 2★ model
-(ugluk-2.py) at his left hip. His helm is a captain's great helm of black iron, deep, down over the
-back of his skull, its S-rune of white metal large on the brow, and a raised comb along its ridge
-from brow to nape, the captain's mark, in `trim`, so at 3★ a line of gold rises over his head from in
-front and runs down the back of the helm from behind.
-
-The helm is the one his book model wore as a Guardian, the shield and the sword raised over his
-shoulder given up for the bow he took up. This script builds the 1★ model with the 2★ horn and the
-helm (ugluk.build()) and finishes it static, without its rig (kit.unbound()), as the book models are.
-Fittings use `trim`: the helm's comb, the bow's ferrules, the quiver's mouth, the buckle, the rivets
-on his pauldrons and the studs across his chest, and the horn's mouthpiece and bell.
-
-    blender --background --factory-startup --python-exit-code 1 --python ugluk-3.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand, at the string, is at -X.
-"""
-
 import importlib
 import os
 import sys
@@ -54,7 +31,6 @@ COMB_HALF = 0.016
 
 
 def helm():
-    """The helm, made on his head as it is built, square and upright, before it turns with him."""
     rings = [[h(p.x, p.y, z) for p in ellipse(0, cy, 0, rx, ry, 8, 22.5)] for z, rx, ry, cy in HELM]
     rings[0] = [h((p.x - HEAD.x) / HEAD_SCALE, (p.y - HEAD.y) / HEAD_SCALE, z) for p, z in zip(rings[0], RIM_Z)]
     verts, faces, _ = loft(rings)
@@ -83,7 +59,6 @@ def helm():
 
 
 def comb():
-    """The comb: a raised fin of trim along the helm's ridge, a little thinner at its edge."""
     n = len(COMB_TOP)
     foot = [[h(side * COMB_HALF, y, z) for y, z in COMB_FOOT] for side in (-1, 1)]
     edge = [[h(side * COMB_HALF * 0.8, y, z) for y, z in COMB_TOP] for side in (-1, 1)]

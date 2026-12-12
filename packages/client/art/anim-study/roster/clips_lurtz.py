@@ -1,21 +1,3 @@
-"""Lurtz's options in the roster study (README.md here): the first of the Uruk-hai, upright and
-heavy, at the draw with a great black bow in his left hand, drawn to his jaw (units/lurtz.py).
-
-A, Berserker: Gimli's Berserker carried over to the bow: the low, wide crouch bouncing on his toes,
-the drawn bow swinging from foe to foe; the roar with the arms flung wide and shaking, then the bow
-brandished at the foe twice and held aloft.
-
-B, In character: the hunter who shot Boromir. A slow, heavy stalk, his weight rolling from foot to
-foot and his shoulders heaving with snarling breaths, the drawn bow tracking one foe across the field;
-then, still at the draw, he rears back with the bow flung up and stamps forward into a bellow over
-the fallen foe, the drawn bow swung down at it,
-and the draw pulled deeper, slow and deliberate, aimed down at it to finish it, held.
-
-His idles are fitted as his shipped clips are (fit(bow='l')): the drawing hand stays on the string
-wherever the bow goes. A's victory lets the string down and keeps the arrow in his fingers, as
-fit(bow=...) does; B's keeps the drawing hand on the string all through, and draws it deeper.
-"""
-
 import math
 
 from clips import ROOM, Body, Bow, Keys, fit, frames_for, kept, turned, wave
@@ -26,8 +8,6 @@ BOW = 'l'
 
 
 def held_up(b, w, out, height, lean, ahead=0.0):
-    """The bow held up at arm's length, upright on its string's line, its face out to its side (as the
-    library's `aloft`), `ahead` of the shoulder (a share of the arm, forward when positive)."""
     up = turned(V(0, 0, 1), (0, b.yaw(-lean), 0))
     face = b.out(1, 0, 0)
     face = (face - face.dot(up) * up).normalized()
@@ -35,13 +15,10 @@ def held_up(b, w, out, height, lean, ahead=0.0):
 
 
 def pointing(w, b, x, y, z):
-    """The drawing hand's turn that points the arrow in its fingers along (x outwards, y, z)."""
     return w.aim.rotation_difference(b.out(x, y, z, w.draw).normalized())
 
 
 def berserker_idle(rig, seconds=1.6):
-    """A low, wide crouch, bouncing on his toes four times a loop, leaning in over the drawn bow, which
-    swings from foe to foe as his chest turns and bobs with each bounce; the head darting."""
     b = Body(rig, BOW)
     w = Bow(rig, BOW)
     n = frames_for(seconds)
@@ -63,9 +40,6 @@ def berserker_idle(rig, seconds=1.6):
 
 
 def berserker_victory(rig, seconds=2.2):
-    """A crouch as the string is let down, then a roar: the bow and the arrow hand flung wide and high,
-    head thrown back and the body shaking with it; then the bow brandished at the foe twice, thrust up
-    and out before him, and held aloft as he roars again."""
     b = Body(rig, BOW)
     w = Bow(rig, BOW)
     n = frames_for(seconds)
@@ -101,9 +75,6 @@ def berserker_victory(rig, seconds=2.2):
 
 
 def stalk_idle(rig, seconds=3.2):
-    """A slow, heavy stalk on the spot: his weight rolling from foot to foot, a heel lifting as it
-    leaves it, his shoulders heaving with two snarling breaths a loop, the drawn bow tracking one foe
-    across the field and back with his chest, his head down along the arrow."""
     b = Body(rig, BOW)
     w = Bow(rig, BOW)
     n = frames_for(seconds)
@@ -126,9 +97,6 @@ def stalk_idle(rig, seconds=3.2):
 
 
 def finish_victory(rig, seconds=2.6):
-    """Still at the draw, the bow flung up as he rears back, then swung down at the fallen foe as he
-    stamps forward and bellows over it, bowed and shaking with it; then he straightens, raises the bow a little and draws it deeper,
-    slowly, aimed down at the foe to finish it, and holds."""
     b = Body(rig, BOW)
     w = Bow(rig, BOW)
     n = frames_for(seconds)

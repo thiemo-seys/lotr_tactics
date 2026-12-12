@@ -1,17 +1,3 @@
-"""Gollum's options in the roster study (README.md here). His script keeps his left hand (the paw) flat
-on the ground in his idle and his raise (units/gollum.py, `lurk`, paw_down()) and grounds every clip
-that moves his hips, since his loincloth hangs nearly to the ground; these do the same, lifting the
-paw only where they mean to.
-
-A is Gimli's Berserker (../study_clips.py) carried over to a creature on all fours: a frog's crouch,
-bouncing on his haunches, the claw cocked by his head, the eyes darting; then reared up on his
-haunches with both arms flung wide in a hiss that shakes him, both hands slapped twice on the ground,
-and the claw raised. B is his glee: rubbing his hands together and rocking, precious; then two
-gleeful hops, the hands clutched to his chest and a cackle that shakes him.
-
-Coordinates are the rig's: z up, the model faces -Y, its left is +X. Turns are (pitch, tilt, yaw).
-"""
-
 import math
 
 from clips import TOUCH, Body, Keys, darting, frames_for, grounded, pinned, wave
@@ -20,8 +6,6 @@ from study_clips import bob, feet
 
 
 def floored(rig, ch):
-    """`ch` with each hand lifted, where it would reach under the ground, to rest its lowest point on
-    it, in the frame the hand is given in."""
     for s in ('l', 'r'):
         if f'hand_{s}_at' not in ch:
             continue
@@ -37,9 +21,6 @@ def floored(rig, ch):
 
 
 def berserker_idle(rig, hand='r', paw='l', seconds=1.6):
-    """Gimli's Berserker idle for Gollum: a frog's crouch, sunk low and bouncing on his haunches four
-    times a loop, leaning in, the claw cocked up by his head and circling, the paw flat on the ground,
-    the head darting from foe to foe."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -61,9 +42,6 @@ def berserker_idle(rig, hand='r', paw='l', seconds=1.6):
 
 
 def berserker_victory(rig, hand='r', paw='l', seconds=2.2):
-    """Gimli's Berserker victory for Gollum: gathered low, then reared up on his haunches, both arms
-    flung wide, head back in a hiss that shakes him; then both hands raised and slapped on the ground
-    before him twice; then the claw raised high, the paw back on the ground, held."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -84,7 +62,6 @@ def berserker_victory(rig, hand='r', paw='l', seconds=2.2):
         k.key(f, hips_at=reared + V(0, 0, 0.012 * s * leg), spine=V(-28, 4 * s, 3 * s), head=V(-26, -4 * s, 8 * s))
 
     def both(height, ahead=0.0, world=1.0):
-        """Both hands before him, `height` over where they rest on the ground, in the model's frame."""
         ch = {}
         for s in ('l', 'r'):
             at = V(rest['l'].x * (1 if s == 'l' else -1) * 0.9, rest['l'].y - ahead, rest['l'].z + height)
@@ -116,8 +93,6 @@ def berserker_victory(rig, hand='r', paw='l', seconds=2.2):
 
 
 def clutched(b, rub=0.0, lift=0.0):
-    """Both hands together before his chest, in its frame, rubbing round each other by `rub` (a turn,
-    0 to 1), raised `lift` of the arm's reach."""
     c, s = math.cos(math.tau * rub), math.sin(math.tau * rub)
     ch = {}
     for hand, sign in ((b.hand, 1), (b.off, -1)):
@@ -128,9 +103,6 @@ def clutched(b, rub=0.0, lift=0.0):
 
 
 def precious_idle(rig, hand='r', seconds=2.4):
-    """His glee: sat up on his haunches, his hands together before his chest, rubbing round each other,
-    rocking eagerly forward and back twice a loop, his head bobbing and tipping from side to side as
-    he gloats, quick breaths."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -151,9 +123,6 @@ def precious_idle(rig, hand='r', seconds=2.4):
 
 
 def glee_victory(rig, hand='r', paw='l', seconds=2.6):
-    """His glee: two hops on all fours, springing up with his arms flung out; then the hands clutched
-    to his chest, hunched over them; then a cackle, head thrown back and the body shaking with it;
-    then hunched again, gloating, his head on one side, held."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg

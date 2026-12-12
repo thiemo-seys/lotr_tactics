@@ -1,47 +1,3 @@
-"""Éomer, design b of the film-look study (README.md): "Bare-headed after Helm's Deep".
-
-Built on design a (eomer-a.py): his long dark-blond hair, his stubble and design a's plumed helm.
-Changed from it: he rides bare-headed, his hair over the top of his head with his brow showing and
-loose locks falling before his shoulders; the helm, with its cheek guards and white crest, hangs by a
-strap from the back of the saddle on his left, on its side, its crown turned out and its crest falling
-down the horse's flank; he wears a leather jerkin over mail in place of the dark scale; and he holds
-his spear low, his arm down by his side and its point lowered past the horse's right shoulder. His
-cloak stays green, in the team colour. The rig and clips are his own, unchanged; the hung helm rides
-the horse's body.
-
-What follows is the 1-star script's own description.
-
-Éomer, a Rider of Rohan on his horse: a mounted spearman (docs/viewer-spec.md section 4).
-
-Built like Gimli (gimli.py), the reference: every form a low-segment shape or a hand-placed set of
-vertices, shaded flat. The horse reads first, the shared one from ../mounts.py: a compact,
-deep-chested dun with a long head, a crest of dark mane and a sweeping tail, one foreleg raised,
-ready to charge, and nose to tail inside the hex. On it Éomer sits tall in a mail shirt with his
-ash spear upright: a Man, his head about a quarter of his height, under a tall helm with a long
-white horse-tail plume, his flaxen hair long. The team colour is his cloak and the horse's
-saddle-cloth and breast strap, seen from the front, from behind and from above; everything else is
-muted green, gold and earth.
-
-He is the reference rider (../rig.py, ../clips.py): he and his horse are one model on one armature,
-the horse rigged by horse() with bones of its own (mount_...) and his hips hanging from its body, so
-he rides it. His feet keep to the stirrups and his hands to the spear and the reins, whose ends
-follow the horse's head and his hand. His clips are the library's mounted ones: the horse stands
-with a foreleg raised, gallops a stride a hex, tosses its head as he stabs down with the spear,
-rises and slams down under a harder stab for his cast (Spear thrust), hangs its head when stunned,
-goes down with him, and rears when they win. To bend, his legs are a thigh and a shin and his mail
-a skirt on his hips and a chest on his spine, split at rings they already had, so they cost no
-triangles; nor do the horse's jointed legs.
-
-His fittings, the belt buckle, the helm's band, the spear's socket and the horse's browband, use
-`trim`, which the client colours iron, silver or gold by star level (docs/viewer-spec.md section 4,
-"Star levels"). His 2★ model is eomer-2.py, which imports this script and builds him with its
-shield on his left arm (build()), and his 3★ model eomer-3.py.
-
-    blender --background --factory-startup --python-exit-code 1 --python eomer.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -58,8 +14,8 @@ from kit import (
     LEATHER,
     MOUNTED_BUDGET,
     STEEL,
-    V,
     WOOD,
+    V,
     bone,
     box,
     ellipse,
@@ -114,7 +70,6 @@ def make_materials():
 
 
 def nearest_on_polyline(points):
-    """A function giving the point on the polyline through `points` nearest to a point."""
     points = [Vector(p) for p in points]
 
     def nearest(c):
@@ -131,10 +86,6 @@ def nearest_on_polyline(points):
 
 
 def bend(joints, radii, n=6, phase=0.0, side=None, flat_end=False):
-    """Rings of n points round a bent line through `joints`, each square to the line there (to the
-    bisector at a bend). A radius is a number, or (across, deep) for a flattened ring. `side` is the
-    direction `across` points, kept square to the line; without it the first ring's is carried down
-    the line without twisting. `flat_end` lays the last ring level, for a hoof on the ground."""
     joints = [Vector(j) for j in joints]
     rings, across = [], None
     for k, p in enumerate(joints):
@@ -164,8 +115,6 @@ def bend(joints, radii, n=6, phase=0.0, side=None, flat_end=False):
 
 def limb(name, joints, radii, mats, band_mats=None, n=6, phase=0.0, side=None, flat_end=False, cap=False,
          tip=None):
-    """A faceted tube through `joints` (see bend()), open at the start, and at the end closed by a
-    flat cap, drawn to a point at `tip`, or left open."""
     joints = [Vector(j) for j in joints]
     rings = bend(joints, radii, n, phase, side, flat_end)
     verts, faces, bands = loft(rings)
@@ -532,9 +481,6 @@ CLIPS = fit({
 
 
 def build(shield=None):
-    """Makes him and his horse in a fresh scene, every part bound to its bone and the joints marked,
-    and returns the rig to finish() them with. His 2★ model (eomer-2.py) passes its shield as
-    `shield`, a function that makes it on his left arm, before he leans."""
     reset()
     make_materials()
     mount = horse(COAT, POINTS, blaze=BLAZE, stripe=True, tack='saddle-cloth', raised='left', turn=20, rigged=True)

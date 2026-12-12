@@ -1,57 +1,3 @@
-"""Checks a rigged model's clips for what its hands carry passing through its head or its chest.
-
-    blender --background --factory-startup --python packages/client/art/clash.py -- <model.glb> \
-        <chest material>[,<material>...] [--clips=attack,cast] [--leave=brim,...] \
-        [--carried=bone,...] [--targets=bone,...] [--chest-on=bone]
-
-(The clips may also come third, without `--clips=`, as the check used before it was in the kit.)
-
-What it tests, in every frame of every clip, at the clips' 30 frames a second and on the half frames
-between, and in the rest pose:
-
-- What the hands carry: the parts on `hand_l` and `hand_r` and on every bone below them, such as an
-  archer's `string` and `arrow`, Pippin's `stone`, Radagast's `bird` or Treebeard's `boulder`, and on
-  the bones `--carried` names and those below them (a shield strapped to `forearm_l`). Points are
-  sampled every centimetre along the edges between their vertices, posed as the skin poses them, so
-  an edge from one bone to another, such as a bowstring's, is tested where it is drawn.
-- What they mustn't go into: the head, every part on `head`; and the chest, the largest island (by
-  the volume of its hull) of the parts on `spine` in the chest material, so a quiver, a pauldron or a
-  strap in the same material is left out. Give two or more materials, such as `sable,silver`, for a
-  chest whose emblem or band is a material of its own. `--leave` leaves materials out of every target,
-  such as a hat's brim, which stands out from the head. `--targets` tests the parts on more bones,
-  such as a `beard` or a `cape`. `--chest-on` names the bone the chest is on, for a creature with no
-  `spine`, such as Shelob, whose fore-body is on `body`; a model with nothing on `head` has no head
-  to test.
-
-A point clashes when it is more than 4 mm (`MARGIN`) inside the target's convex hull and as far under
-its real surface, by the nearest face and that face's normal; its depth is the lesser of the two.
-For each frame with a clash it prints the deepest point of each carried bone in each target, with the
-materials of the edge it is on and of the face it is under:
-
-    CLASH attack frame 2.5: hand_r (iron/skin) 27 mm into the head (skin), from (-0.21, -0.08, 0.93)
-    to (-0.05, -0.11, 1.02)
-
-`from` is where the point is on what is carried, and `to` where it is in the target, both on the
-model as built, in Blender's frame (+X its left, -Y its front, +Z up). A line for each clip then
-sums up each bone and target: the frames and the deepest. `CLASH rest` lines are the rest pose, the
-model as built, so a clash there is in every frame that hardly moves the hand. It ends with a count
-and exits 0: a clash is for a person to judge.
-
-Its limits. Check what it reports against a render (`preview.py --clips --frames --size`) before
-changing anything:
-
-- Convex hulls overstate. The hull of a wide part, such as a pauldron, a hood or a cape, takes in
-  the space between it and the body. The surface test only rules a point out where the nearest face
-  turns its front to it, and the inside of a hood, or the space behind a cape or under a pauldron's
-  rim, is behind a face. A hand at the cheek inside a hood, or tucked under a pauldron, is reported
-  though nothing shows.
-- A mouthpiece at the lips, a cup at the mouth or a hand drawn to the cheek is in the head by design.
-- A real clash can be hidden: a fist in a big beard, the butt of a haft inside the body behind the
-  hand that holds it, a knuckle in the tip of an ear. Whether it shows is for the render to say.
-- It samples edges, not faces, so a flat blade's middle can pass through a thin part unseen; and it
-  doesn't look for the carried parts in the arms, the legs, the other hand or a mount.
-"""
-
 import sys
 from collections import defaultdict
 
@@ -66,7 +12,6 @@ STEP = 0.01
 
 
 def options():
-    """The model, the chest's materials and the named options, from after Blender's `--`."""
     plain, named = [], {'clips': [], 'leave': [], 'carried': [], 'targets': [], 'chest-on': []}
     for arg in sys.argv[sys.argv.index('--') + 1:]:
         if arg.startswith('--'):
@@ -108,13 +53,10 @@ REST = np.array([tuple(to_armature @ v.co) for v in me.vertices])
 
 
 def where(i):
-    """A vertex as built, in the model's frame."""
     return tuple(arm.matrix_world @ Vector(REST[i]))
 
 
 class Target:
-    """A part the carried parts mustn't go into: its bone, convex hull and surface."""
-
     def __init__(self, name, bone, faces):
         self.name, self.bone = name, bone
         ids = sorted({i for f in faces for i in me.polygons[f].vertices})
@@ -142,11 +84,9 @@ class Target:
         self.tree = BVHTree.FromPolygons([tuple(p) for p in REST], [tuple(me.polygons[f].vertices) for f in faces])
 
     def hull(self, q):
-        """How deep each point is inside the hull: its least distance to a face, below 0 outside."""
         return np.min(self.offsets[None, :] - q @ self.normals.T, axis=1)
 
     def under(self, q):
-        """How deep a point is under the surface, by the nearest face and its normal, and that face."""
         loc, normal, index, dist = self.tree.find_nearest(Vector(q))
         if loc is None:
             return -1.0, None
@@ -154,7 +94,6 @@ class Target:
 
 
 def islands(faces):
-    """The faces split into the pieces they make, joined where vertices meet."""
     parent = {}
 
     def find(i):
@@ -184,7 +123,6 @@ def islands(faces):
 
 
 def on(bone, keep=lambda m: True):
-    """The faces whose every vertex follows the bone, in materials kept and not left out."""
     return [p.index for p in me.polygons if all(owner[i] == bone for i in p.vertices)
             and keep(material[p.index]) and material[p.index] not in OPTS['leave']]
 
@@ -236,12 +174,10 @@ print(f'CARRIED {", ".join(sorted(by_bone))}: {len(shares)} points')
 
 
 def skins():
-    """Each bone's skin matrix in the pose the scene is at: from the model as built to as posed."""
     return {pb.name: np.array(pb.matrix @ bones[pb.name].matrix_local.inverted()) for pb in arm.pose.bones}
 
 
 def clashes(skin):
-    """The deepest clash of each carried bone in each target: (bone, target, depth, what, into, points)."""
     posed = np.zeros_like(REST)
     for bone, ids in by_bone.items():
         m = skin[bone]
@@ -270,7 +206,6 @@ def line(when, bone, target, d, what, into, at):
 
 
 def spans(frames):
-    """Frames as runs: 0 to 4.5, 9."""
     runs, start, last = [], frames[0], frames[0]
     for f in frames[1:]:
         if f - last > 0.5:

@@ -1,42 +1,3 @@
-"""Galadriel, the Lady of Lórien: an Elf Sorcerer, in the Faceted style (docs/viewer-spec.md section 4).
-
-From the books, not the films: very tall, grave and beautiful, clad wholly in white, with hair of
-deep gold. Legolas's people (legolas.py): the tallest of them, 1.52 to the crown, slender, a smooth
-face and pointed ears, but in a long white gown to the ground with a narrow waist, a flared and
-pleated skirt that trails behind her, and wide hanging sleeves.
-
-A Sorcerer by her light: the star-glass, the phial that holds the light of Eärendil's star, raised
-high before her in her right hand, small, bright and white, its rays a star. Her left hand is held
-out low and open, palm forward.
-
-The team colour is her mantle, over her shoulders and down her back to her thighs, open at the front,
-and her girdle, whose long ends hang down the front of the gown. Her deep-gold hair falls over the
-mantle to her waist, and the white gown spreads below it, so from behind she is gold and white as
-much as the team's colour.
-
-She is rigged as Legolas, the Elves' reference (legolas.py, ../rig.py), with the Elves' light run,
-and her gown to the ground as Elrond's robe is (elrond.py): the bodice on the spine, from inside the
-girdle; the skirt and the girdle on the hips, down to a ring inside the gown below the knees; and
-the gown below the knees, with its train, on a bone of its own, `robe`, which hangs plumb under her,
-twists after her knees as she strides and rests on the ground as she sinks into it (../clips.py,
-robed()). Her legs are hidden; small pale slippers, their toes showing under the hem, step out from
-under it as she runs, so the run doesn't glide. She looses her bolts from the star-glass, thrust out
-at the foe (bolt); her cast (Light of the Eldar) gathers it in to her breast and lifts it high over
-her head (beacon). Her idle and victory are her own (../character/galadriel.py; ../README.md, Idle
-and victory).
-
-Her fittings use `trim`, which the client colours iron, silver or gold by star level
-(docs/viewer-spec.md section 4, "Star levels"): from in front, the two brooches and the chain that
-fasten the mantle across her breast, the clasp on the girdle's knot and the cup the phial stands in;
-from every side, the band about her raised forearm; and from behind, the clasp that binds her hair
-between her shoulders. Her 2★ model is galadriel-2.py, which imports this script and builds her with
-a circlet of golden flowers on her head (build()), and her 3★ model galadriel-3.py.
-
-    blender --background --factory-startup --python-exit-code 1 --python galadriel.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so her right hand, with the light, is at -X.
-"""
-
 import math
 import os
 import sys
@@ -45,6 +6,7 @@ from itertools import pairwise
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from clips import fit, robed
 from kit import (
     EYES,
     V,
@@ -62,7 +24,6 @@ from kit import (
     trim_material,
     tube,
 )
-from clips import fit, robed
 from rig import Rig, hold, joint
 
 GOWN = 0xDDD8CC
@@ -92,7 +53,6 @@ def make_materials():
 
 
 def interpolate(table, x):
-    """The value at x in a table of (x, value) pairs, straight between them."""
     for (x0, y0), (x1, y1) in pairwise(table):
         if x0 <= x <= x1:
             return y0 + (y1 - y0) * (x - x0) / (x1 - x0)
@@ -100,7 +60,6 @@ def interpolate(table, x):
 
 
 def bend(root, end, upper, lower, pole):
-    """The middle joint of a limb from root to end, its bones upper and lower long, bent towards pole."""
     root, end, pole = Vector(root), Vector(end), Vector(pole)
     axis = end - root
     reach = min(axis.length, upper + lower - 1e-3)
@@ -113,7 +72,6 @@ def bend(root, end, upper, lower, pole):
 
 
 def triangles(verts, faces, keep=lambda centre: True):
-    """The faces as triangles, for on_surface(), keeping those whose centre passes `keep`."""
     found = []
     for face in faces:
         points = [verts[i] for i in face]
@@ -165,7 +123,6 @@ def skirt():
 
 
 def skirt_front(x, z):
-    """The y of the front of the skirt at (x, z), seen from in front."""
     verts, faces, _ = loft(skirt_rings())
     return on_surface(triangles(verts, faces, lambda c: c.y < 0), x, z)
 
@@ -275,7 +232,6 @@ def mantle_ring(rx, ry, cy, gap, heights, fold):
 
 
 def mantle_back():
-    """The back of the mantle as triangles, for on_surface(): where her hair lies on it."""
     verts, faces, _ = loft([mantle_ring(*level) for level in MANTLE], closed=False)
     return triangles(verts, faces, lambda c: c.y > 0.03)
 
@@ -516,9 +472,6 @@ CLIPS = robed(fit({
 
 
 def build(circlet=None):
-    """Makes her in a fresh scene, every part bound to its bone and her joints marked, and returns
-    the rig to finish() her with. Her 2★ model (galadriel-2.py) passes its circlet as `circlet`, a
-    function that makes it, which she wears on her head, bound to it."""
     reset()
     make_materials()
     slippers()

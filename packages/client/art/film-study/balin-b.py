@@ -1,24 +1,3 @@
-"""Balin, film-look study, design b: Lord of Moria (designs.json), a 3★ fit.
-
-Built on design a (balin-a.py, a copy of ../units/balin.py): the same bald head with its white
-fringe and tufts, his long white beard and drooping brows. As lord of Moria he wears a coat of mail
-to his knees, mail sleeves and leather bracers, and over it the burgundy coat of design a worn as a
-mantle: across his shoulders, with its grey wool collar, and down his back to his calves as a cloak.
-A slim crown of gold sits round his bald head above his brows, with seven small points for the seven
-stars of Durin. In his right hand his bearded axe, as at 1★; in his left the standard of Durin,
-bigger than the 1★'s banner and in the team colour: the anvil and hammer under a crown and seven
-stars, as on the West-gate, flying out to his left over a swallowtail of three tails.
-
-Tagged `livery` and `star`: the team colour is the standard alone, and the extra detail (the cloak,
-the crown, the bigger standard) is what a 3★ look might add, built to the 3★ budget.
-
-The rig is the 1★'s, with one more bone: the cloak hangs from his upper back on `cape`, as Gimli's.
-
-    blender --background --factory-startup --python-exit-code 1 --python balin-b.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -94,7 +73,6 @@ PIVOT = V(0, 0, 0.33)
 
 
 def leaned(p):
-    """Where the lean carries a point of the upper body built upright."""
     tip = Matrix.Rotation(math.radians(LEAN), 3, 'X')
     return PIVOT + tip @ (Vector(p) - PIVOT)
 
@@ -382,8 +360,6 @@ def beard():
 
 
 def arm(side, shoulder, elbow, wrist, fist, fist_up, thumb=False):
-    """A mail sleeve, the coat's cuff at the elbow, a leather bracer and a big fist closed round a
-    grip running along `fist_up`; the sleeve overlaps the cuff, so it bends at the elbow, as Gimli's."""
     s = side[0]
     with bone(f'upper_arm_{s}'):
         tube(f'sleeve-{side}', shoulder, elbow, [(0, 0.104), (1.12, 0.084)], M['mail'])
@@ -554,10 +530,6 @@ CLIPS = hanging(fit({
 
 
 def build(girdle=None):
-    """Makes him in a fresh scene, every part bound to its bone and his joints marked, and returns
-    the rig to finish() him with. His 2★ model (balin-2.py) passes its jewelled belt as `girdle`, a
-    function that makes it on his hips before he leans, which takes the place of the plain belt and
-    its studs."""
     reset()
     make_materials()
     legs()

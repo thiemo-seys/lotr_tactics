@@ -1,30 +1,17 @@
-"""Gamling's idle and victory, "Horn of the Hornburg" (../README.md, Idle and victory).
-
-- idle: He twists in the saddle to look over each shoulder, then puts the horn to his lips for two
-  short blasts, head back, as the horse stamps and tosses at each.
-- victory: The horse half-rears as he sounds the horn long, head thrown back, stamping under the
-  call; then the horn swung up and held high.
-
-Chosen as option B of the roster study (../anim-study/roster/).
-"""
-
 from clips import Body, Keys, Steed, fit, frames_for, hanging, haunches, hoof, mount_grounded, seated, together, wave
 from rig import Clip, V, turn_of
-from character.eomer import darting, rein, restless, up
-from character.common import bump
 
+from character.common import bump
+from character.eomer import darting, rein, restless, up
 
 HORN = 'l'
 
 
 def kept(clips):
-    """His clips' wrapping (units/gamling.py)."""
     return hanging(hanging(fit(clips, between=True)), bone='hair')
 
 
 def sounding(rig, b, ch, u, lift=10.0):
-    """A pose's channels with the horn a share `u` of the way from where the pose holds it to his lips,
-    its bell tipped `lift` degrees up, going with his head as it sounds (as clips.py's sound does)."""
     if u <= 0.0:
         return ch
     hand = b.hand
@@ -45,12 +32,10 @@ def sounding(rig, b, ch, u, lift=10.0):
 
 
 def ready(b):
-    """The horn held up at his left side, ready, a little higher than it rests."""
     return b.arm(b.hand, b.wrist(b.hand, 0.06, -0.04, 0.12), b.tip(-10))
 
 
 def low_rein(b, f=0, n=1):
-    """The rein hand kept forward and low, clear of his beard."""
     return rein(b, 0.0, -0.1, 0.03)
 
 
@@ -58,9 +43,6 @@ BLASTS = (('fore_l', 0.2, 0.16, 0.45), ('fore_r', 0.5, 0.16, 0.45), ('hind_l', 0
 
 
 def alarm_idle(rig, hand=HORN, seconds=3.0):
-    """Sounding the alarm: the horn held ready as he twists in the saddle to look over each shoulder,
-    then put to his lips for two short blasts, head thrown back, as the horse stamps and tosses its
-    head at each."""
     b = Body(rig, hand)
     m = Steed(rig)
     n = frames_for(seconds)
@@ -81,9 +63,6 @@ def alarm_idle(rig, hand=HORN, seconds=3.0):
 
 
 def horn_victory(rig, hand=HORN, seconds=2.6):
-    """The Horn of the Hornburg: a breath drawn as the horse gathers, then a half-rear as he sets the
-    horn to his lips and sounds it long, head thrown back; the horse down and stamping under the call,
-    tossing its head; then the horn swung up and held high, his head up, the horse standing proud."""
     b = Body(rig, hand)
     m = Steed(rig)
     n = frames_for(seconds)

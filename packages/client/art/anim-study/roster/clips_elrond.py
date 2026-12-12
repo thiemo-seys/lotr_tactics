@@ -1,23 +1,8 @@
-"""Elrond's options in the roster study (README.md here).
-
-A, Berserker: the battle stance of Gandalf's A (clips_gandalf.py) as the herald of Gil-galad: the
-staff in his left hand raised like a weapon and his open right hand held up palm out to ward, light
-on his toes; a roar with the staff and the hand flung wide, the staff slammed twice on the ground
-before him, and raised high.
-B, In character (Lord of Imladris): a lord's watch, the staff planted and the open hand held out
-warding, swept slowly across the field as he turns after it; a deep bow, then the hand swept up from
-his knee to high over his head in a blessing as he rises and the staff is lifted and struck down.
-
-Wrapped as units/elrond.py wraps his clips: his robe hangs plumb (robed()); the staff, in his left
-hand, is his to move in A and in B's victory (fit()'s `free`), and planted in B's idle.
-"""
-
 import math
 
 from clips import Body, Keys, Pole, fit, frames_for, robed, wave
-from rig import Clip, V
-
 from clips_gandalf import berserker_staff_idle, berserker_staff_victory, off_hand, staff
+from rig import Clip, V
 
 HAND = 'l'
 
@@ -39,9 +24,6 @@ def berserker_victory(rig):
 
 
 def lord_idle(rig, hand=HAND, seconds=3.0):
-    """The staff planted, the open hand held out palm first to ward, swept slowly across the field from
-    his right to his left and back, the body turning after it and the weight shifting, the head
-    leading; at each end of the sweep the palm is thrust out, as if to hold back what comes."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -63,9 +45,6 @@ def lord_idle(rig, hand=HAND, seconds=3.0):
 
 
 def lord_victory(rig, hand=HAND, seconds=2.6):
-    """A deep bow, the open hand drawn to his breast and the staff held close; then the hand swept out
-    and up from beside his knee, across the front to high over his head in a blessing as he rises, the
-    staff lifted with it and struck down on the ground as the hand reaches the top, the head up; held."""
     b = Body(rig, hand)
     p = Pole(rig, hand)
     n = frames_for(seconds)

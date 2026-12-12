@@ -1,27 +1,3 @@
-"""Gollum, once Sméagol: his 2★ model, with his gear (docs/viewer-spec.md section 4, "Star levels").
-
-The 1★ Gollum (gollum.py) plus one piece, the leash of The Two Towers, IV 1, "The Taming of Sméagol".
-Sam's rope of Lórien, grey and silken, is bound round his left ankle, and its long end trails behind
-him over the ground and lies in a loose coil at his left, where it shows from behind and, past his
-knee, from in front. It is the elven rope that burned and froze him as he wailed, the grey of Lórien,
-clean and silky: darker than his grey-white skin, so its turns show round his pale ankle, and never
-blue. The thick rope and its spiral coil are drawn bigger than life, so they read at game size.
-
-Everything else is as at 1★: the team colour on his loincloth, and `trim` on his scraps of goblin
-metal: the buckle on his cord and the clip in his hair.
-
-It is rigged as the 1★ is: this script imports gollum.py, builds him with the rope round his left
-ankle (gollum.build()), and finishes him with the 1★'s rig, so he has the same bones and clips and
-moves as he does at 1★ (../README.md, Gear models). The turns round his ankle are bound to his left
-shin, and so is the end of the rope that leaves them; the rest of it lies on the ground, bound to the
-root, which never moves, so as his leg moves the rope between them stretches and slackens, and the
-coil stays where it lies.
-
-    blender --background --factory-startup --python-exit-code 1 --python gollum-2.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import importlib
 import math
 import os
@@ -46,8 +22,6 @@ HELD = 0.05
 
 
 def leash(knee, ankle):
-    """The rope round his left ankle, and its end trailing behind him into a loose coil: called as the
-    1★'s legs are made, given the left knee and ankle."""
     M['rope'] = material('rope', ROPE, roughness=0.65)
     up = (knee - ankle).normalized()
     low, high, r = BAND

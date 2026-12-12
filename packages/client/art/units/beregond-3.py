@@ -1,25 +1,3 @@
-"""Beregond, Captain of the White Company: Beregond's 3★ model, the book moment (docs/viewer-spec.md
-section 4, "Star levels").
-
-Built on beregond-2.py, the same Beregond: a Man in mail under the winged helm of the Guard, the tall
-shield with the White Tree on his left arm, his arming sword in his right hand and the long spear of
-his 2★ model in his shield hand. For holding the door of Rath Dínen against Denethor's servants, the
-King sends him out of the Guard of the Citadel but makes him captain of the White Company, the guard
-of Faramir, Prince of Ithilien (The Return of the King, V 7 and VI 5), and here he is that captain:
-- the white of his company (the books name it but don't describe its livery, so its white comes
-  from its name): a white surcoat over the mail, the tree and crown on its breast in silver thread;
-- a captain's helm, loftier than a guard's, with a gilded brow band, still with the white wings of
-  sea-birds;
-- a captain's long cloak in the team colour, down his back to his calves, under the mantle;
-- a white pennon on his spear, flying out from below its head on the side away from his helm.
-His fittings, the helm's band, the buckle, the sword's guard and pommel, the shield's rim and the
-spear's socket, use `trim`.
-
-    blender --background --factory-startup --python-exit-code 1 --python beregond-3.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand, on the sword, is at -X.
-"""
-
 import math
 import os
 import sys
@@ -88,20 +66,16 @@ def make_materials():
 
 
 def new_objects(before):
-    """The objects added to the scene since `before`, a set of the objects then."""
     return [o for o in bpy.context.scene.objects if o not in before]
 
 
 def flat(name, points, faces, mat, normal, lift=0.0):
-    """A flat detail laid on a surface, lifted off it by `lift` along `normal` and wound to face it."""
     normal = Vector(normal).normalized()
     verts = [Vector(p) + lift * normal for p in points]
     return part(name, verts, faces, mat, outward=normal)
 
 
 def bend(root, end, upper, lower, pole):
-    """Where the elbow goes on a limb from `root` to `end` with bones `upper` and `lower` long, bent
-    towards the point `pole`."""
     axis = end - root
     reach = min(max(axis.length, abs(upper - lower) + 1e-4), upper + lower - 1e-4)
     axis.normalize()
@@ -372,8 +346,6 @@ UPPER_ARM, FOREARM = 0.23, 0.235
 
 
 def arm(side, shoulder, fist, pole, grip, ahead=None):
-    """A mail sleeve, a leather bracer and a fist closed round a grip running along `grip`, the elbow
-    bent towards `pole`. The knuckles point along the forearm, or along `ahead`."""
     reach = (fist - shoulder).normalized()
     elbow = bend(shoulder, fist - 0.05 * reach, UPPER_ARM, FOREARM, pole)
     wrist = fist - 0.035 * (fist - elbow).normalized()
@@ -399,13 +371,11 @@ RIM = 0.024
 
 
 def on_shield(u, v, w=0.0):
-    """A point of the shield: u across, v up, and w forward of the plane of its edge, on its curve."""
     bulge = BULGE * (1 - min((u / SHIELD_W) ** 2, 1.0))
     return SHIELD_CENTRE + SHIELD_TURN @ V(u, -(bulge + w), v)
 
 
 def inset(outline, width):
-    """The outline moved in by `width`, each point along the bisector of its corner."""
     points = [Vector((u, v)) for u, v in outline]
     n = len(points)
     moved = []

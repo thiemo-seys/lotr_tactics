@@ -1,32 +1,3 @@
-"""Balin son of Fundin, Dwarf, Captain: Lord of Moria at his height, his 3★ model, the book moment
-(docs/viewer-spec.md section 4, "Star levels"), in the Faceted style of Gimli, the reference model
-(gimli.py).
-
-The same old Dwarf as balin.py, after the films' costume, built the same way and in the same pose:
-bald on top, with a fringe of white hair round the back of his head and big white tufts over his
-ears, his long white beard in two forks, his bushy white brows drooping with age, the banner of
-Durin's folk in his left hand and his walking axe planted by his right foot. Here he is lord of Moria
-while his colony was strong, as the Book of Mazarbul tells it (The Fellowship of the Ring, "The Bridge
-of Khazad-dûm"): "Balin is now lord of Moria", and then "we found truesilver".
-
-- A long coat of mithril mail to his calves, in place of his padded coat: rows of light and darker
-  rings, a muted light silver-grey with nothing blue in it, dagged at the hem, its sleeves mithril to
-  the elbow. His burgundy coat is cut down to a short mantle over his shoulders, with its roll of
-  grey wool round his neck, so he is still the Balin of the 1★ from in front and from behind.
-- A crown of Durin's line on his bald head: a tall band of gold above his brow with seven points,
-  each tipped with a white star-gem, for the crown with seven stars over Durin's emblem on the
-  West-gate (The Fellowship of the Ring, "A Journey in the Dark").
-- The jewelled belt of his 2★ model (balin-2.py), plates of `trim` set with white gems, worn on his
-  hips and over his beard, whose forks hang below it, as long as at 2★.
-
-The team colour is, as at 1★, the banner, and all of it. Fittings use `trim`: the belt's plates and
-clasp, the point on the banner pole, and the walking axe's shoe, point and collar.
-
-    blender --background --factory-startup --python-exit-code 1 --python balin-3.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -102,7 +73,6 @@ PIVOT = V(0, 0, 0.33)
 
 
 def leaned(p):
-    """Where the lean carries a point of the upper body built upright."""
     tip = Matrix.Rotation(math.radians(LEAN), 3, 'X')
     return PIVOT + tip @ (Vector(p) - PIVOT)
 
@@ -172,7 +142,6 @@ CLASP = 0.4
 
 
 def coat_at(z):
-    """The coat's octagon at height z, as (half-width, half-depth, centre y), from TORSO."""
     for (z0, rx0, ry0, cy0), (z1, rx1, ry1, cy1) in zip(TORSO, TORSO[1:]):
         if z0 <= z <= z1:
             t = (z - z0) / (z1 - z0)
@@ -299,7 +268,6 @@ CROWN_Y = 0.02
 
 
 def at_angle(ring, centre, degrees):
-    """The point of a ring of eight round `centre` in the direction `degrees` from +X."""
     d = V(math.cos(math.radians(degrees)), math.sin(math.radians(degrees)), 0)
     for a, b in zip(ring, ring[1:] + ring[:1]):
         e, w = b - a, a - centre
@@ -368,8 +336,6 @@ def beard():
 
 
 def arm(side, shoulder, elbow, wrist, fist, fist_up, thumb=False):
-    """A sleeve of the mithril coat, its darker cuff at the elbow, a leather bracer and a big fist
-    closed round a grip running along `fist_up`."""
     tube(f'sleeve-{side}', shoulder, elbow, [(0, 0.104), (1.12, 0.084)], M['mithril'])
     forearm = [(-0.2, 0.074), (0.3, 0.09), (1.0, 0.082)]
     tube(f'forearm-{side}', elbow, wrist, forearm, [M['mail'], M['leather']], [0, 1])

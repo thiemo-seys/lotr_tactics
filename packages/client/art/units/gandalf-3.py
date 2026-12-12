@@ -1,28 +1,3 @@
-"""Gandalf the White, of the Istari: a Sorcerer, in the Faceted style (docs/viewer-spec.md section 4).
-
-His 3★ model, the book moment (docs/viewer-spec.md section 4, "Star levels"): the same Gandalf as
-gandalf.py, come back as the White Rider, as Aragorn, Legolas and Gimli saw him in Fangorn: "His
-hair was white as snow in the sunshine; and gleaming white was his robe; the eyes under his deep
-brows were bright, piercing as the rays of the sun; power was in his hand" (The Two Towers, III 5,
-"The White Rider"). His hat is gone with his grey rags: his head is bare, with white hair over it,
-and he stands straighter, "grown suddenly tall". Robe, sleeves and cloak are a warm, muted
-off-white, so he reads as white without glaring, and the hair and beard a lighter white; the staff
-is white, with its small cold light as before. Glamdring is raised in his left hand, as on the 2★
-(gandalf-2.py). Nothing of his own glows, and no ring is on his hand: Narya is not shown.
-
-His face, beard, boots and staff are shaped as on the 1★, with a high forehead where the hat was
-and shorter brows, which would otherwise show over his bare head from behind; his raised arm and
-sword are the 2★'s. The team colour moves from the hat and scarf to a mantle over his shoulders,
-longest down his back and closed under the beard, which reads from the front, from behind and from
-above; the clasp on his right shoulder now pins it. His fittings use `trim`, as on the 1★: the
-clasp, the belt's buckle, the staff's band and ferrule, Glamdring's cross-guard and pommel and the
-locket of its scabbard.
-
-    blender --background --factory-startup --python-exit-code 1 --python gandalf-3.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand, on the staff, is at -X.
-"""
-
 import math
 import os
 import sys
@@ -32,9 +7,9 @@ from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from kit import (
+    BOOK_BUDGET,
     BOOTS,
     EYES,
-    BOOK_BUDGET,
     LEATHER,
     V,
     box,
@@ -89,7 +64,6 @@ def stoop_shift(z):
 
 
 def stoop(objects):
-    """Bends objects built upright into his stoop, so parts that meet still meet."""
     for obj in objects:
         for v in obj.data.vertices:
             v.co.y -= stoop_shift(v.co.z)
@@ -101,8 +75,6 @@ def carry(objects, offset):
 
 
 def nearest_on_polyline(points):
-    """A function giving the point on a crooked line nearest to a point: the inside of a rod."""
-
     def nearest(p):
         best = None
         for a, b in zip(points, points[1:]):
@@ -117,8 +89,6 @@ def nearest_on_polyline(points):
 
 
 def rod_rings(stations, n, twist=0.0):
-    """Rings of n points round a crooked line of (centre, radius) stations, each square to the line
-    there and turned `twist` degrees from the one before, so the facets wind like a grain."""
     points = [p for p, _ in stations]
     rings = []
     for i, (p, r) in enumerate(stations):
@@ -234,8 +204,6 @@ CLASP = (V(-0.214, -0.142, 0.945), V(-0.6, -0.78, 0.2))
 
 
 def fittings():
-    """The buckle of his belt, on its front-right face beside the beard, and the clasp that pins his
-    mantle at the front of his right shoulder."""
     z = (ROBE_RINGS[0][0] + ROBE_RINGS[1][0]) / 2
     rx = (ROBE_RINGS[0][1] + ROBE_RINGS[1][1]) / 2
     ry = (ROBE_RINGS[0][2] + ROBE_RINGS[1][2]) / 2
@@ -388,7 +356,6 @@ LIGHT_R, LIGHT_H = 0.04, 0.062
 
 
 def staff_stations():
-    """The staff's (centre, radius) stations, its foot on the ground."""
     stations = []
     foot = -STAFF_GRIP.z / STAFF_UP.z
     for t, r, kink in STAFF:

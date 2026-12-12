@@ -1,47 +1,3 @@
-"""Gorbag, the Orc: an Archer of Minas Morgul, in the Faceted style (docs/viewer-spec.md section 4).
-
-Squat, broad and stooped, as the books have orcs, and pale and scarred, as the films have the orcs of
-Minas Morgul: about 1.2 to the top of his head as he stands and 1.35 upright, with long arms, bowed
-legs and his head thrust forward on a bull neck. A heavy, jutting jaw with tusks, a wide mouth, a
-flat nose, slanted eyes under a shelf of brow, and pointed ears, smaller than a goblin's and swept
-back, the left one torn short. His skin is a pale, dead grey. His bald skull is misshapen, pushed up
-and back to his left, with raw scars across it, from his brow over the crown, across his left
-temple and down through his right eye, and a few patchy wisps of coarse black hair. Over his leather
-jerkin he wears scrap armour, blackened and mismatched: plates lashed on his chest and belly, a crude
-pauldron of two lames over his bow shoulder, the upper one rusted, with two spikes, and a plate
-hanging from his belt over each thigh. He draws a short, sharply recurved bow of pale horn, a
-black-feathered arrow on the string, and a quiver of them rides his back. The team colour is his
-ragged cowl, which hangs in rags over his hump, long down his back and short in front over his
-plates, and his loincloth, whose front flap bears the sign of Minas Morgul: a pale moon with a
-death's face.
-
-He is the Orcs' reference rig (../rig.py), which Grishnakh, Ugluk, Lurtz and Gothmog follow: every
-part is bound to the bone it moves with, the stoop is in the rest pose, and his clips come from the
-library (../clips.py), fitted by fit() to the bow he stands drawn with. The Orcs' run is his: a low,
-scuttling run, the knees well bent and the body thrust forward over them. He is an archer at the
-draw (../README.md): the middle of the string and the nocked arrow follow bones of their own, so the
-string stays in his fingers as he stands and runs. He draws to under his chin, so his shot flies his
-hand out past his shoulder and fetches the next arrow over it from the quiver on his back (anchor
-'chin'); his cast (Volley) is three arrows loosed as fast as he can nock them. Stunned, he lets the
-string down and keeps the arrow in his fingers, and his bow droops. Falling, he goes down on his
-knees over his bow, held upright in his left hand, and reaches to the ground with his right, as
-Legolas does. His idle and victory are his own (../character/gorbag.py; ../README.md, Idle and
-victory). His legs bend at the knee where the thigh and shin already meet, his arms at the elbow,
-and his body at the belt, where the jerkin starts inside it, so the rig costs no triangles. His
-scrap plates and pauldron ride his spine with the jerkin and the cowl they lie on, and the plates
-over his thighs his hips with the belt they hang from.
-
-His fittings, the binding of the quiver's mouth and the band round its foot, the belt buckle, the
-bands at the top of his vambraces and the ferrules either side of the bow's grip, use `trim`, which
-the client colours iron, silver or gold by star level (docs/viewer-spec.md section 4, "Star
-levels"). His 2★ model is gorbag-2.py, which imports this script and builds him with its orc-helm on
-his head (build()), and his 3★ model gorbag-3.py.
-
-    blender --background --factory-startup --python-exit-code 1 --python gorbag.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -50,6 +6,7 @@ import bpy
 from mathutils import Matrix, Vector, geometry
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from clips import fit
 from kit import (
     BOOTS,
     CLOTH,
@@ -72,7 +29,6 @@ from kit import (
     tube,
     wind,
 )
-from clips import fit
 from rig import Rig, hold, joint
 
 SKIN = 0x9A9A8E
@@ -122,7 +78,6 @@ TWIST_FROM, TWIST_SPAN = 0.5, 0.3
 
 
 def hunched(p):
-    """Where a point of the upright body is once he stoops and turns."""
     p = Vector(p)
     t = min(max((p.z - MID.z) / CURL_SPAN, 0.0), 1.0)
     twist = TWIST * min(max((p.z - TWIST_FROM) / TWIST_SPAN, 0.0), 1.0)
@@ -139,7 +94,6 @@ def hunch(objects):
 
 
 def bend(root, end, upper, lower, pole):
-    """The middle joint of a limb from root to end, its bones upper and lower long, bent towards pole."""
     root, end, pole = Vector(root), Vector(end), Vector(pole)
     axis = end - root
     reach = min(axis.length, upper + lower - 1e-3)
@@ -152,7 +106,6 @@ def bend(root, end, upper, lower, pole):
 
 
 def nearest_on_path(points):
-    """A function giving the point on the polyline through `points` nearest to a point."""
     points = [Vector(p) for p in points]
 
     def nearest(c):
@@ -261,8 +214,6 @@ def cowl():
 
 
 def torso_surface(x, z, side=-1):
-    """The point of the upright torso's front (side -1) or back (side 1) at x and height z, on its
-    octagons: flat across the middle face, sloping back round the faces beside it."""
     for (z0, rx0, ry0, cy0), (z1, rx1, ry1, cy1) in zip(TORSO, TORSO[1:]):
         if z0 <= z <= z1:
             break
@@ -281,8 +232,6 @@ PLATES = [
 
 
 def scrap():
-    """Scrap armour: mismatched plates of blackened iron on his chest and belly, and a crude
-    pauldron of two lames over his bow shoulder, on the cowl, with a spike."""
     for k, (corners, proud) in enumerate(PLATES):
         verts = [torso_surface(x, z) - V(0, proud, 0) for x, z in corners]
         part(f'plate-{k}', verts, [(0, 1, 2, 3)], M['iron'], outward=V(0, -1, 0))
@@ -306,7 +255,6 @@ def scrap():
 
 
 def tassets():
-    """A scrap plate hanging from the belt over the front of each thigh, on his hips."""
     for s, hip, knee in ((1, L_HIP, L_KNEE), (-1, R_HIP, R_KNEE)):
         down = (knee - hip).normalized()
         top = [V(s * 0.085, hip.y - 0.17, 0.46), V(s * 0.2, hip.y - 0.1, 0.455)]
@@ -358,7 +306,6 @@ CROWN = (0.02, 0.05, 0.32)
 
 
 def h(x, y, z):
-    """A point of the head, from HEAD in the head's own (unscaled) measure."""
     return HEAD + HEAD_SCALE * V(x, y, z)
 
 
@@ -381,8 +328,6 @@ SKULL_CENTRE = (0, -0.01, 0.15)
 
 
 def on_skull(tris, direction, lift=0.0):
-    """The point of the skull seen from inside it along `direction` (in the head's own frame), and
-    the way out there, laid `lift` proud of it."""
     origin = h(*SKULL_CENTRE)
     d = V(*direction).normalized()
     best = None
@@ -471,7 +416,6 @@ def features(helm=None):
     face, jaw = front(1), front(0)
 
     def on(tris, x, z, lift):
-        """A point of the head at (x, z) laid `lift` proud of the surface `tris`."""
         p = h(x, 0, z)
         return V(p.x, on_surface(tris, p.x, p.z) - lift, p.z)
 
@@ -576,7 +520,6 @@ FERRULE = (0.05, 0.085)
 
 
 def bow_axes():
-    """The arrow's direction, the way up the bow and the direction across the bow's plane."""
     y, e, c = (math.radians(a) for a in (AIM_YAW, ELEVATION, CANT))
     aim = V(math.sin(y) * math.cos(e), -math.cos(y) * math.cos(e), math.sin(e))
     right = aim.cross(V(0, 0, 1)).normalized()
@@ -607,7 +550,6 @@ def bow():
 
 
 def stave():
-    """Builds the bow and its string."""
     aim, up, side = bow_axes()
     middle = grip()
 
@@ -652,7 +594,6 @@ def stave():
 
 
 def nocked():
-    """The arrow: a shaft, a black-feathered end and a crude iron head. Returns its point."""
     aim, up, side = bow_axes()
     head = NOCK + (DRAW + 0.12) * aim
     tube('arrow', NOCK - 0.01 * aim, head, [(0, 0.009), (1, 0.009)], M['wood'], n=3)
@@ -672,7 +613,6 @@ UPPER_ARM, FOREARM = 0.27, 0.28
 
 
 def arm(side, shoulder, fist, pole, fist_up):
-    """An arm from the shoulder to a fist at `fist`, its elbow bent towards `pole`."""
     reach = (fist - shoulder).normalized()
     wrist_at = fist - 0.05 * reach
     elbow = bend(shoulder, wrist_at, UPPER_ARM, FOREARM, pole)
@@ -714,10 +654,6 @@ BONES = {'string': ('hand_l', 'nock', 'loose'), 'arrow': ('hand_l', 'nock', 'arr
 
 
 def build(helm=None):
-    """Makes him in a fresh scene, every part bound to its bone and his joints marked, and returns
-    the rig to finish() him with. His 2★ model (gorbag-2.py) passes its orc-helm as `helm`, a function
-    that makes it, which he wears on his bald head, bound to his head as his skull is, before the head
-    turns on his neck."""
     reset()
     make_materials()
     legs()

@@ -1,38 +1,3 @@
-"""The Mouth of Sauron, Lieutenant of the Tower of Barad-dûr: a Sorcerer and Sage of Mordor, in the
-Faceted style (docs/viewer-spec.md section 4).
-
-After the books, where he rides out of the Black Gate to parley: "a tall and evil shape", "robed all
-in black", wearing a helm "tall and black", whose face was "rather a fearful mask, more like a skull
-than a living head" (The Return of the King, V 10); and after the films' costume design, where the
-helm hides all but his huge mouth. He is on foot here (docs/roster-plan.md, Open question 11). A Man,
-tall, about 1.66 to the peak of his helm, robed to the ground in black over black armour, the plates
-of which show down the front of his robe, with an iron belt and wide black sleeves. His helm is tall
-and narrow, of black iron, closed over his eyes and nose and coming down to a point between them, a
-band of `trim` round its brow; under it only his jaw shows, grey as a corpse's, and a huge mouth,
-wide and dark, rimmed with long teeth. His right hand is raised and open, as he points his scorn; in
-his left he holds up his tokens, the mithril coat of Frodo folded over his fist.
-
-His livery, Mordor's (packages/client/src/livery.json): his long mantle, over his shoulders, open at
-the front and down to his knees, lowest at the back, as Elrond's (elrond.py), so it shows from the
-front, from behind and from above, framed by the black of his robe and helm.
-
-He is rigged as the robed Elves are (elrond.py, ../rig.py), his robe to the ground in three pieces:
-the chest on the spine, from a ring inside the belt; the skirt on the hips; and the robe below the
-knees on a bone of its own, `robe`, which hangs plumb under him (robed()). He looses his bolts from
-his open hand, thrust out at the foe (bolt); for his cast (The Herald's tokens) he holds the mithril
-coat up high overhead for the foes to see, his other hand spread low (beacon). His idle and victory
-are his own (../character/mouth_of_sauron.py; ../README.md, Idle and victory).
-
-His fittings, the mantle's clasp, the belt's buckle and the band round his helm, use `trim`, which
-the client colours iron, silver or gold by star level (docs/viewer-spec.md section 4, "Star levels").
-The mithril stays white: it is a token, not a fitting. His 2★ model is mouth-of-sauron-2.py, which
-builds him with the Eye on his helm (build()), and his 3★ model mouth-of-sauron-3.py.
-
-    blender --background --factory-startup --python-exit-code 1 --python mouth-of-sauron.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -41,6 +6,7 @@ from itertools import pairwise
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from clips import fit, robed
 from kit import (
     EYES,
     V,
@@ -58,7 +24,6 @@ from kit import (
     trim_material,
     tube,
 )
-from clips import fit, robed
 from rig import Rig, hold, joint
 
 ROBE = 0x2A2827
@@ -88,7 +53,6 @@ def make_materials():
 
 
 def interpolate(table, x):
-    """The value at x in a table of (x, value) pairs, straight between them."""
     for (x0, y0), (x1, y1) in pairwise(table):
         if x0 <= x <= x1:
             return y0 + (y1 - y0) * (x - x0) / (x1 - x0)
@@ -96,7 +60,6 @@ def interpolate(table, x):
 
 
 def bend(root, end, upper, lower, pole):
-    """The middle joint of a limb from root to end, its bones upper and lower long, bent towards pole."""
     root, end, pole = Vector(root), Vector(end), Vector(pole)
     axis = end - root
     reach = min(axis.length, upper + lower - 1e-3)
@@ -259,14 +222,11 @@ def mirror(p):
 
 
 def jaw_y(z):
-    """How far forward the front of his jaw is at height z, from the front of its top to the chin."""
     t = (z - CHIN.z) / (JAW_FRONT.z - CHIN.z)
     return CHIN.y + t * (JAW_FRONT.y - CHIN.y)
 
 
 def head(eye=None):
-    """His head on `head`: the helm, the jaw and the mouth; and with `eye` (his 2★ model's), the Eye
-    made on the helm's brow."""
     with bone('head'):
         helm()
         jaw()
@@ -342,7 +302,6 @@ def right_arm():
 
 
 def open_hand(name, wrist, along, palm):
-    """An open hand from the wrist along `along`, its palm facing `palm`, the thumb spread."""
     palm = (palm - palm.dot(along) * along).normalized()
     across = along.cross(palm)
     stations = [(0.0, 0.032, 0.017), (0.08, 0.047, 0.016), (0.155, 0.037, 0.01)]
@@ -363,8 +322,6 @@ TOKEN_GRIP = V(0.3, -0.2, 1.02)
 
 
 def left_arm(tokens=None):
-    """Holding up the tokens before him at his side, the forearm forward and up; the wide sleeve hangs
-    from it. With `tokens` (his 3★ model's), those made in his fist in place of the mithril coat alone."""
     fist = TOKEN_GRIP
     elbow_guess = (L_SHOULDER + fist) / 2 + V(0.12, 0.2, -0.3)
     wrist = fist - 0.05 * (fist - elbow_guess).normalized()
@@ -397,8 +354,6 @@ def left_arm(tokens=None):
 
 
 def mithril_coat(fist):
-    """The mithril coat, held up by its collar in his fist and hanging below it before his forearm: a
-    shirt of bright rings, its body and its short sleeves spread; returns the top of what he holds."""
     face = V(0, -1, 0)
     centre = fist + V(0.0, -0.06, -0.13)
     box('mithril', centre, [face, V(1, 0, 0), V(0, 0, 1)], (0.012, 0.085, 0.13), M['mithril'], 0.9)
@@ -419,9 +374,6 @@ CLIPS = robed(fit({
 
 
 def build(eye=None, tokens=None):
-    """Makes him in a fresh scene, every part bound to its bone and his joints marked, and returns
-    the rig to finish() him with. His 2★ model (mouth-of-sauron-2.py) passes the Eye on his helm as
-    `eye`, and his 3★ model (mouth-of-sauron-3.py) his tokens as `tokens`, made in his left fist."""
     reset()
     make_materials()
     shoes()

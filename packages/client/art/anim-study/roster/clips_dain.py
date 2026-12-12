@@ -1,20 +1,3 @@
-"""Dáin's options in the roster study (README.md here). A is Gimli's Berserker carried over to the
-lord of the Iron Hills with his war hammer in both hands: the crouch and the bounce with the hammer
-cocked over his left shoulder, the roar with the hammer up in one fist and the other flung wide, and
-the haft beaten twice on the iron plate of his forearm for the signature; B is Ironfoot, brash and
-blunt: pawing the ground with his iron-shod feet and cracking his neck, then a headbutt, a shake of
-the head, and the hammer slung on his shoulder as he laughs.
-
-His clips are fitted as his script fits them (units/dain.py): kept in his hex between frames too, the
-left hand kept on the haft in his idle (both_hands()), and his beard hanging from his chin
-(hanging()). The victories let go of the haft and take hold of it again themselves (`on_haft()`).
-Like his blows, the hammer stays before his beard: the hands beside it and past it, the haft
-across in front of it (art/README.md, Blows before a long beard).
-
-Coordinates are the rig's: z up, the model faces -Y, its left is +X. Turns are (pitch, tilt, yaw)
-degrees: pitch tips the top forward, tilt to its left, yaw turns the front to its left.
-"""
-
 from clips import Body, Haft, Keys, arc, both_hands, fit, frames_for, hanging, mix, wave
 from clips_frodo import looped
 from rig import Clip, V
@@ -22,11 +5,6 @@ from study_clips import bob, feet, shield_at
 
 
 def grip(b, h, mid, aim, elbow=(0.7, 0.3, -0.5), apart=0.24):
-    """The hammer held in both hands as haft_blow() holds it: the middle of the hands at `mid`, from
-    the middle of the shoulders in units of the shorter arm's reach, the haft pointing along `aim` up
-    to the head, both with x outwards on the hammer hand's side, the head's faces turned with it
-    from how they are built; in the model's frame. both_hands() or on_haft() puts the left hand on
-    the haft."""
     rig = b.rig
     middle = (rig.joint('shoulder_l') + rig.joint('shoulder_r')) / 2
     reach = min(rig.reach('arm_l'), rig.reach('arm_r'))
@@ -38,18 +16,12 @@ def grip(b, h, mid, aim, elbow=(0.7, 0.3, -0.5), apart=0.24):
 
 
 def hammer_up(b, height=0.95, out=0.45, lean=20.0, theta=0.0, ahead=0.05):
-    """The hammer held up in its fist, as raise holds it with `out` and `lean`: the haft up beside
-    the head, tipped `lean` degrees out to its own side so the butt clears his crest, `theta` from
-    upright towards the front (arc()), the fist `ahead` of the shoulder."""
     aim, _ = arc(theta, 0.0, b.yaw(lean))
     return b.arm(b.hand, b.near(out, -ahead, height), b.rig.aim(b.hand, aim, b.out(1, 0, 0)), (0.9, 0.2, -0.3),
                  world=0.0)
 
 
 def on_haft(rig, k, held):
-    """A keyed one-shot clip's pose function with the left hand on the haft as much as `held(f)`
-    says, 0 to 1: at 1 where both_hands() would put it, at 0 as keyed, and between, on the way. Both
-    hands are keyed in the model's frame, as the haft's hand is, so the two blend."""
     h = Haft(rig, 'r')
 
     def pose(f):
@@ -70,8 +42,6 @@ def on_haft(rig, k, held):
 
 
 def ramp(f, *spans):
-    """1 where the left hand holds the haft: `spans` are (let go from, let go by, take hold from,
-    take hold by) frames, easing between."""
     w = 1.0
     for a, b_, c, d in spans:
         if a <= f < b_:
@@ -84,9 +54,6 @@ def ramp(f, *spans):
 
 
 def dain_berserk_idle(rig, hand='r', seconds=1.6):
-    """A low, wide crouch, bouncing on his iron-shod toes four times a loop, leaning in, the hammer
-    cocked in both hands with its head high over his left shoulder, circling, the head darting from
-    foe to foe."""
     b = Body(rig, hand)
     h = Haft(rig, hand)
     n = frames_for(seconds)
@@ -109,12 +76,8 @@ def dain_berserk_idle(rig, hand='r', seconds=1.6):
 
 
 def dain_berserk_victory(rig, hand='r', seconds=2.5):
-    """A crouch over the hammer, then a roar: the hammer swung up in his fist and the other fist
-    flung wide, head thrown back and the body shaking with it; then the haft beaten twice on the
-    iron plate of his other forearm, held up before him; then the hammer thrust up high, the other
-    fist up beside it."""
     b = Body(rig, hand)
-    h = Haft(rig, hand)
+    Haft(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
     lifted = hammer_up(b, 0.9, out=0.45, lean=18, theta=-10)
@@ -143,9 +106,6 @@ def dain_berserk_victory(rig, hand='r', seconds=2.5):
 
 
 def ironfoot_idle(rig, hand='r', seconds=3.0):
-    """Ironfoot pawing the ground like a boar: a stamp of the right iron-shod foot and of the left,
-    head down; the hammer hefted twice in his hands; then his neck cracked to one side and the
-    other, with a roll of the shoulders."""
     b = Body(rig, hand)
     h = Haft(rig, hand)
     n = frames_for(seconds)
@@ -178,11 +138,8 @@ def ironfoot_idle(rig, hand='r', seconds=3.0):
 
 
 def headbutt_victory(rig, hand='r', seconds=2.7):
-    """The head drawn back, then a headbutt, the body thrown in behind it and the arms pulled back;
-    a shake of the head; then the hammer swung up onto his shoulder, his fist on his hip, and a
-    laugh with his head thrown back, shaking with it."""
     b = Body(rig, hand)
-    h = Haft(rig, hand)
+    Haft(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
     hip = b.arm(b.off, b.wrist(b.off, 0.12, 0.15, 0.18), elbow=(1.0, 0.3, 0))

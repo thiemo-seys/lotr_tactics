@@ -1,26 +1,14 @@
-"""Aragorn's idle and victory, "Strider" (../README.md, Idle and victory).
-
-- idle: Stalking low from foot to foot, the sword held out with its point up at the foe and
-  circling, his eyes steady on it.
-- victory: The sword swept round over his head, then pointed at the foe as he steps in and tips the
-  standard forward: a command to advance, held.
-
-Chosen as option B of the roster study (../anim-study/roster/).
-"""
-
 import math
 
 from clips import Body, Keys, Pole, arc, fit, frames_for, wave
 from rig import Clip, V
-from character.common import bob, bump, feet
 
+from character.common import bob, bump, feet
 
 FIT = {'pole': 'l', 'between': True}
 
 
 def pole(rig, p, rise=0.0, lean=0.0, way=(1, 0), shift=(0, 0)):
-    """The standard's channels: its butt moved by `shift` across the ground and `rise` up, leaning
-    `lean` degrees towards `way`."""
     butt = p.butt + V(shift[0], shift[1], rise)
     if lean:
         return p.leaning(butt, lean, way)
@@ -28,9 +16,6 @@ def pole(rig, p, rise=0.0, lean=0.0, way=(1, 0), shift=(0, 0)):
 
 
 def prowl_idle(rig, hand='r', seconds=2.8):
-    """Strider stalking: low and leaning in, stepping softly from foot to foot, the sword held out
-    before him with its point up at the foe and circling, the head low and steady on the foe, turning
-    with each step; the standard planted beside him."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -57,9 +42,6 @@ def prowl_idle(rig, hand='r', seconds=2.8):
 
 
 def command_victory(rig, hand='r', seconds=2.6):
-    """A command to advance: the sword swept back low, then round over his head; then pointed up at
-    the foe as he steps in and tips the standard forward, his head up with a cry; thrust at the foe
-    twice more, and held, pointing the way."""
     b = Body(rig, hand)
     p = Pole(rig, 'l')
     n = frames_for(seconds)

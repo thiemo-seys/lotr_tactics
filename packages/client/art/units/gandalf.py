@@ -1,49 +1,3 @@
-"""Gandalf the Grey, of the Istari: a Sorcerer, in the Faceted style (docs/viewer-spec.md section 4).
-
-Drawn from the books, not the films: an old man, tall but a little bent, with a long white beard
-and bushy white eyebrows under a tall pointed hat with a wide brim; a long grey cloak over a grey
-robe to the ground, a scarf, heavy black boots, and a gnarled staff with a small cold light at its
-tip. Glamdring hangs sheathed at his left hip, his hand on its hilt. Built like Gimli (gimli.py):
-every form a low-segment shape or a hand-placed set of vertices, shaded flat.
-
-About 1.45 to the hat brim, a Man's proportions in a robe; the hat's point and the staff go higher.
-The team colour is his hat, seen from every side and from above, and his scarf: wound round his
-neck, one end down his chest beside the beard and the other thrown back over his shoulder. A dark
-band round the hat keeps brim and crown apart from above. Everything else is grey, white and earth.
-
-He is the Istari's reference rig (../rig.py, ../clips.py), which Saruman and Radagast follow: every
-part is bound to the bone it moves with, his joints are marked as the parts round them are built, so
-the stoop carries them, and his clips come from the library, fitted by fit() to the staff he stands
-on the ground beside him. The robe and the cloak to the ground are in three pieces each, as the
-Ringwraith's are (ringwraith.py): the chest and the cloak's shoulders on the spine, from inside the
-belt; the skirt, the belt and the cloak's middle on the hips, down inside the robe below the knees;
-and the robe and the cloak below the knees on a bone of their own, `robe`, which hangs plumb under
-him, twists after his knees as he strides and rests on the ground as he sinks into it (robed()), so
-his run doesn't glide and his death goes down into his robes. His legs are hidden but for the boots,
-which step out from under the hem. His long beard hangs from his chin on a bone of its own, `beard`,
-as Balin's does (balin.py, hanging()), so it hangs down his chest as his head nods. His left hand
-stays on Glamdring's hilt as he stands, runs and shoots (resting()).
-
-The Istari's run is his: a short, low run under the robe with the staff carried upright. He points
-his staff at the foe to shoot (point); for his cast (You shall not pass) he heaves it up high and
-strikes it down on the ground before him, his other hand thrust out at the foe (bar). His idle and
-victory are his own (../character/gandalf.py; ../README.md, Idle and victory). Splitting the robe,
-the cloak and the beard costs 52 triangles, which the budget had room for.
-
-His fittings use `trim`, which the client colours iron, silver or gold by star level
-(docs/viewer-spec.md section 4, "Star levels"): Glamdring's cross-guard and pommel and the locket
-at the scabbard's mouth, the clasp that pins his cloak at his right shoulder, the buckle of his belt
-beside the beard, and on the staff a band binding it below the knob and a ferrule at its foot, which
-show from behind as well. With the rig they would be 7 triangles over the budget, so his robe stops
-at his shoulders, under the mantle and the scarf, where nobody sees it. His 2★ model is
-gandalf-2.py, which imports this script and builds him with Glamdring drawn in his left hand
-(build()), and his 3★ model gandalf-3.py.
-
-    blender --background --factory-startup --python-exit-code 1 --python gandalf.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand, on the staff, is at -X.
-"""
-
 import math
 import os
 import sys
@@ -52,6 +6,7 @@ import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from clips import fit, hanging, resting, robed
 from kit import (
     BOOTS,
     EYES,
@@ -74,7 +29,6 @@ from kit import (
     trim_material,
     tube,
 )
-from clips import fit, hanging, resting, robed
 from rig import Rig, hold, joint
 
 CLOAK = 0x6C6862
@@ -113,7 +67,6 @@ def stoop_shift(z):
 
 
 def stoop(objects):
-    """Bends objects built upright into his stoop, so parts that meet still meet."""
     for obj in objects:
         for v in obj.data.vertices:
             v.co.y -= stoop_shift(v.co.z)
@@ -125,8 +78,6 @@ def carry(objects, offset):
 
 
 def nearest_on_polyline(points):
-    """A function giving the point on a crooked line nearest to a point: the inside of a rod."""
-
     def nearest(p):
         best = None
         for a, b in zip(points, points[1:]):
@@ -141,8 +92,6 @@ def nearest_on_polyline(points):
 
 
 def rod_rings(stations, n, twist=0.0):
-    """Rings of n points round a crooked line of (centre, radius) stations, each square to the line
-    there and turned `twist` degrees from the one before, so the facets wind like a grain."""
     points = [p for p, _ in stations]
     rings = []
     for i, (p, r) in enumerate(stations):
@@ -175,7 +124,6 @@ ROBE_TOP, ROBE_FOOT = V(0, 0.012, 0.36), V(0, 0.02, 0.0)
 
 
 def pleated(z, rx, ry, cy, pleat):
-    """A ring of the skirt: a ridge at every other point, one of them down the middle of the front."""
     ring = []
     for i in range(12):
         a = math.tau * i / 12
@@ -273,9 +221,6 @@ CLASP = (V(-0.198, -0.138, 0.962), V(-0.62, -0.74, 0.25))
 
 
 def fittings():
-    """The buckle of his belt, on its front-right face beside the beard, and the clasp that pins his
-    cloak at the front of his right shoulder, where the mantle turns from his chest to his arm. The
-    buckle goes with the belt, on his hips, and the clasp with the mantle, on his spine."""
     z = (ROBE_RINGS[0][0] + ROBE_RINGS[1][0]) / 2
     rx = (ROBE_RINGS[0][1] + ROBE_RINGS[1][1]) / 2
     ry = (ROBE_RINGS[0][2] + ROBE_RINGS[1][2]) / 2
@@ -463,8 +408,6 @@ L_SHOULDER, L_ELBOW = V(0.205, -0.02, 1.02), V(0.32, 0.045, 0.84)
 
 
 def arm(side, shoulder, elbow, wrist, fist, grip, thumb=False):
-    """A wide sleeve to the elbow, a bell sleeve on the forearm and a big fist closed round a grip
-    running along `grip`, each on its bone."""
     s = side[0]
     with bone(f'upper_arm_{s}'):
         tube(f'sleeve-{side}', shoulder, elbow, [(0, 0.08), (1.12, 0.072)], M['robe'])
@@ -504,7 +447,6 @@ LIGHT_R, LIGHT_H = 0.04, 0.062
 
 
 def staff_stations():
-    """The staff's (centre, radius) stations, its foot on the ground."""
     stations = []
     foot = -STAFF_GRIP.z / STAFF_UP.z
     for t, r, kink in STAFF:
@@ -524,7 +466,6 @@ def staff():
 
 
 def staff_parts():
-    """Builds the staff, its twig and its light, and returns the top of the light."""
     stations = staff_stations()
     rings = rod_rings(stations, 5, STAFF_TWIST)
     rings[0] = [V(p.x, p.y, 0.0) for p in rings[0]]
@@ -597,9 +538,6 @@ RIG = Rig(bones={'robe': ('root', 'robe_top', 'robe_foot'), 'beard': ('head', 'b
 
 
 def build(sword=None):
-    """Makes him in a fresh scene, every part bound to its bone and his joints marked, and returns
-    the rig to finish() him with. His 2★ model (gandalf-2.py) passes Glamdring drawn as `sword`, a
-    function that makes it in his left hand, bound to it, in place of the hilt at his hip."""
     reset()
     make_materials()
     boot('boot-right', RIGHT_ANKLE, RIGHT_YAW)

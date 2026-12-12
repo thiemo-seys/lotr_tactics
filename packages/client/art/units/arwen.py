@@ -1,40 +1,3 @@
-"""Arwen Evenstar on Asfaloth: Elf, Rider, Sage (docs/viewer-spec.md section 4).
-
-After the films' design of her ride to the Ford of Bruinen, as the roster's look chose it
-(docs/viewer-spec.md section 4, "With roster slice C"), never an actor's likeness: Elrond's daughter,
-dark-haired and fair, riding Glorfindel's white horse Asfaloth with Frodo's pursuers behind her, in a
-riding gown of dusk violet under a grey riding cloak, the sword Hadhafang, slender and a little curved,
-in her right hand. Legolas's people (legolas.py): slender, a smooth face and pointed ears, and from
-Galadriel (galadriel.py) the face, the long hair and the build, seated as Éomer is (eomer.py, the
-reference rider) on the shared horse from ../mounts.py in white with pale grey points. On her breast
-hangs the Evenstar, a white gem in a setting of `trim`. She rides as the Elves rode, without reins:
-the bridle has none, and her left hand is free, resting on her thigh.
-
-About 1.53 to the crown of her head in the saddle. The team colour is her cloak, a mantle over the
-shoulders and a cape down her back over the saddle, and the horse's saddle-cloth and breast strap: the
-Elves' grey, darker than the white horse it lies on. Her dark hair falls over the cloak from her head,
-and the violet gown shows in front and in her sleeves, so she is dark and violet against the white
-horse from every side.
-
-She is rigged as Éomer is: she and her horse are one model on one armature, the horse rigged by horse()
-with bones of its own (mount_...) and her hips hanging from its body. Her body bends at the girdle, the
-skirt on her hips and the bodice on her spine; her legs are a thigh and a shin, the gown falling over
-each; her cape and her long hair have bones of their own (`cape`, `hair`, clips.hanging()), so they
-stream out behind her. Her attack is the library's mounted `cut`, Hadhafang brought down beside the
-horse's shoulder; her cast, Evenstar, is her own (evenstar(), below): she lifts her left hand high and
-open, palm out over her allies, her head up, as the light the client draws comes from it. Her idle and
-victory are her own (../character/arwen.py; ../README.md, Idle and victory).
-
-Her fittings, the Evenstar's setting, Hadhafang's guard and pommel, the girdle's clasp and the horse's
-browband, use `trim`, which the client colours iron, silver or gold by star level (docs/viewer-spec.md
-section 4, "Star levels"). Her 2★ model is arwen-2.py, which imports this script and builds her with her
-gear (build()), and her 3★ model arwen-3.py.
-
-    blender --background --factory-startup --python-exit-code 1 --python arwen.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so her right hand, with the sword, is at -X.
-"""
-
 import math
 import os
 import sys
@@ -320,7 +283,6 @@ def sleeve(side, shoulder, elbow, wrist, hand_end):
 
 
 def segment_bell(elbow, cuff):
-    """The bell sleeve's rings, from inside the upper sleeve to a wide mouth hanging below the wrist."""
     rings = segment(elbow, cuff, [(-0.12, 0.05), (0.5, 0.06), (1.0, 0.095)], 6, 30)
     for p in rings[-1]:
         drop = cuff.z - p.z
@@ -383,9 +345,6 @@ def hadhafang(fist):
 
 
 def evenstar(rig, seconds=0.8, height=4):
-    """Hadhafang lowered to her side, her left hand drawn in to the Evenstar on her breast, then lifted
-    high and open, palm out over her allies, her head up and her body drawn tall, at its height on frame
-    `height`; held as the light goes out from it, and lowered to rest. Timed to the sim (timed())."""
     b = Body(rig, 'r')
     m = Steed(rig)
     n = frames_for(seconds)
@@ -415,10 +374,6 @@ CLIPS = hanging(fit({
 
 
 def build(gear=None, raised=None):
-    """Makes her and her horse in a fresh scene, every part bound to its bone and the joints marked,
-    and returns the rig to finish() them with. Her 2★ model (arwen-2.py) passes its gear as `gear`, a
-    function that makes it on her before she leans; her 3★ model (arwen-3.py) builds the horse unrigged
-    with a foreleg `raised` (mounts.horse()), and gets no rig back."""
     reset()
     make_materials()
     mount = horse(COAT, POINTS, tack='saddle-cloth', raised=raised, turn=20, rigged=raised is None)

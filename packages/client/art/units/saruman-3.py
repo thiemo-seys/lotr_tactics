@@ -1,37 +1,3 @@
-"""Saruman the White, of the Istari: a Sorcerer, in the Faceted style (docs/viewer-spec.md section 4).
-
-Drawn from the books, not the films: the head of the Istari and lord of Orthanc, tall and proud,
-with a long face, a high forehead and deep dark eyes under black brows; his hair and long beard white,
-with strands of black still about his lips. He wears no hat, and holds his head high. His robe is
-white to the ground. A straight black staff with a pale stone at its head is planted at his right
-side, and in his left hand he weighs the palantir of Orthanc, a dark globe of crystal, set in a
-footed cup. He stands upright, where Gandalf stoops.
-
-Gandalf's people (gandalf.py): about 1.48 to the top of his head, a Man's proportions in a robe;
-the staff goes higher. The team colour is a short cape over his shoulders, open at the front, seen
-from every side and from above, and the long ends of a stole hanging from under it down the front
-of his robe on either side of the beard. Everything else is white, black and skin.
-
-His 3★ model, the book moment (docs/viewer-spec.md section 4, "Star levels"): Saruman of Many
-Colours, the same Saruman as saruman.py, as Gandalf saw him at Orthanc: "his robes, which had
-seemed white, were not so, but were woven of all colours, and if he moved they shimmered and
-changed hue so that the eye was bewildered" (The Fellowship of the Ring, II 2, "The Council of
-Elrond"). Every facet of his robe and sleeves is one of five muted hues, pale ochre, sage,
-dove-grey, lavender-grey and pale gold, never the same as a facet beside it, all as light as the
-1★'s ivory: from afar he is still in white, and close to he shimmers. None is blue or red, so the
-team colour is still the only saturated part. Down his back from under the cape falls a great
-cloak, woven the same way, its train spread on the ground behind him, as when he spoke from Orthanc
-to Théoden and Gandalf: "cloaked in a great cloak, the colour of which was not easy to tell, for it
-changed if they moved their eyes or if he stirred" (The Two Towers, III 10, "The Voice of
-Saruman"). He keeps his 2★ gear, the high collar with his hair gathered inside it and the trimmed
-hem, and his staff and the palantir. There he named himself Ring-maker, but no ring is shown.
-Fittings use `trim`, as on the 1★.
-
-    blender --background --factory-startup --python-exit-code 1 --python saruman-3.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand, on the staff, is at -X.
-"""
-
 import math
 import os
 import random
@@ -100,8 +66,6 @@ def make_materials():
 
 
 def front_triangles(rings, closed=True):
-    """The forward-facing triangles of a lofted surface, to place things on its front with
-    on_surface()."""
     verts, faces, _ = loft(rings, closed)
     triangles = []
     for a, b, c, d in faces:
@@ -177,8 +141,6 @@ def great_cloak():
 
 
 def weave(seed=5):
-    """Gives every facet made in `robe` (the robe, its sleeves and the great cloak) one of the HUES,
-    at random but the same every build, and never the hue of a facet it shares an edge with."""
     hues = [M[f'robe-{name}'] for name in HUES]
     pick = random.Random(seed)
     for obj in sorted(bpy.context.scene.objects, key=lambda o: o.name):

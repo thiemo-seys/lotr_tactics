@@ -1,33 +1,3 @@
-"""The Witch-king of Angmar at the broken Gate of Minas Tirith: his 3★ model, the book moment
-(docs/viewer-spec.md section 4, "Star levels").
-
-From The Return of the King, V 4, "The Siege of Gondor". Grond has broken the Gate, and the Lord of
-the Nazgûl rides in under the arch on his black horse, a great black shape grown to a vast menace of
-despair. Gandalf bars the way, and the Black Rider "flung back his hood, and behold! he had a kingly
-crown; and yet upon no head visible was it set." Then he "lifted high his sword and flames ran down
-the blade."
-
-It is the same rider as witch-king.py, on the same black horse with the caparison in the team
-colour, its left foreleg raised: the ragged mantle, the black cloak and skirts, the hauberk, the
-haggard grey hands and the cold, pale fire still burning in his left. But the hood lies flung back
-on his shoulders, a black fold with its rim in the team colour, and where his head should be there
-is only darkness: a dark flame rising from the collar of the mantle, narrower than a head and drawn
-up and back to a point, with the deadly gleam of two eyes in it. Round its tip the crown of steel
-hangs on nothing, with clear space between its band and the dark. The book has red fires shining
-between the crown and the mantled shoulders; here that space shows only the dark. In place of the
-mace he holds up a long sword, out to his right, and pale flames run along both its edges, white
-and pale gold, never red. It is raised no higher than the mace was, so the model is no taller.
-
-The team colour is the mantle, the rim of the fallen hood and the horse's cloth, seen from in
-front, from behind and from above. His fittings, the sword's cross-guard and pommel, the clasp at
-his throat, the buckle of his belt, the stirrup irons and the horse's browband, use `trim`, which
-the client colours gold at 3★. The crown of steel stays steel.
-
-    blender --background --factory-startup --python-exit-code 1 --python witch-king-3.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -99,9 +69,6 @@ N_CLOAK = 13
 
 
 def around(rx, ry, cy, opening, z, fold=0.0):
-    """N_CLOAK points round from the left front edge of an opening `opening` degrees either side of
-    the front, round the back, to the right edge; `z` is a height or a function of the sine of the
-    angle (-1 in front, 1 behind). Every other point stands out by `fold`."""
     ring = []
     for i in range(N_CLOAK):
         a = math.radians(-90 + opening + (360 - 2 * opening) * i / (N_CLOAK - 1))
@@ -111,8 +78,6 @@ def around(rx, ry, cy, opening, z, fold=0.0):
 
 
 def ragged(name, edge, tips, mat, centre):
-    """Rags hanging from a run of points `edge`, one from each edge between them, each given as
-    (where along it the rag hangs, how far it flares out from `centre`, how far it falls)."""
     verts, faces = list(edge), []
     for k, (along, flare, drop) in enumerate(tips):
         p = edge[k].lerp(edge[k + 1], along)
@@ -148,8 +113,6 @@ HIP, KNEE = V(0.115, 0.0, 0.06), V(0.30, -0.17, -0.08)
 
 
 def legs(mount):
-    """His boots below the skirts, and his thighs, for the skirts to clear: they are hidden under
-    the skirts, so they are removed once the skirts are made."""
     thighs = []
     for s, ankle in zip((-1, 1), mount.stirrups):
         flip = V(s, 1, 1)
@@ -218,8 +181,6 @@ def cloak():
 
 
 def plate(name, centre, out, up, half, depth, mat, taper=0.7):
-    """A small fitting standing `depth` out from a surface at `centre` along `out`: a plate of
-    half-sizes `half` across and along `up`, its face smaller than its foot by `taper`, and no back."""
     out, up = Vector(out).normalized(), Vector(up).normalized()
     across = up.cross(out).normalized()
     up = out.cross(across)

@@ -1,26 +1,12 @@
-"""Alatar's idle and victory, "Into the East" (../README.md, Idle and victory).
-
-- idle: Leaning on his staff, he raises his open left hand before him and gazes into it, as if into a
-  flame not yet kindled; then lowers it and turns his head and shoulders slowly to his left, looking
-  far off into the East, and back.
-- victory: The staff raised high and held there, his open hand lifted to the sky beside it and his
-  head thrown back; then the staff planted, and his hand laid on his breast as he bows his head.
-
-Made for him when he joined the roster with slice C, in the manner of the roster study's picks
-(../anim-study/roster/), with the staff helpers the Istari share (gandalf.py).
-"""
-
 import math
 
 from clips import Body, Keys, Pole, frames_for, wave
 from rig import Clip, V
+
 from character.gandalf import off_hand, staff, wizard
 
 
 def east_idle(rig, hand='r', seconds=3.4):
-    """The first half of the loop his open hand raised before his face and his head bowed to it, the
-    staff planted and leant on; the second half the hand lowered to his hip and his gaze turned far off
-    to his left, the shoulders following, and back."""
     b = Body(rig, hand)
     p = Pole(rig, hand)
     n = frames_for(seconds)
@@ -44,8 +30,6 @@ def east_idle(rig, hand='r', seconds=3.4):
 
 
 def east_victory(rig, hand='r', seconds=2.8):
-    """The staff raised high, his open hand lifted to the sky beside it and the head thrown back,
-    held; then the staff planted, his hand laid on his breast and his head bowed."""
     b = Body(rig, hand)
     p = Pole(rig, hand)
     n = frames_for(seconds)

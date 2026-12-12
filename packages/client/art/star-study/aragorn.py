@@ -1,22 +1,3 @@
-"""Aragorn, Gondor, Captain: Isildur's heir, with Andúril raised and the standard of the White Tree.
-
-Built in the Faceted style of the reference, Gimli (gimli.py, docs/viewer-spec.md section 4): every
-form is a low-segment shape or a hand-placed set of vertices, shaded flat. A Man of heroic
-proportions, 1.42 to the top of his head, in the black and silver of Gondor: a black surcoat over
-mail with the White Tree on the breast, the Star of Elendil on a fillet at his brow, and a ranger's
-high boots. His cloak is the team colour, its hood thrown back over his shoulders as a mantle. He
-is a Captain: he holds the reforged sword high to rally his allies, and in his other hand the
-standard Arwen made for him, the White Tree on black.
-
-Star-study copy of units/aragorn.py: the same model, with its fittings (the belt buckle, Andúril's
-cross-guard and the standard's spear-point) in a `trim` material that the renderer recolours iron,
-silver or gold by star level.
-
-    blender --background --factory-startup --python-exit-code 1 --python aragorn.py -- models/aragorn.glb
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -74,7 +55,6 @@ def make_materials():
 
 
 def flat(name, points, faces, mat, normal, lift=0.0):
-    """A flat detail laid on a surface, lifted off it by `lift` along `normal` and wound to face it."""
     normal = Vector(normal).normalized()
     verts = [Vector(p) + lift * normal for p in points]
     return part(name, verts, faces, mat, outward=normal)
@@ -100,7 +80,6 @@ TREE_FACES = [(0, 1, 2, 5), (5, 2, 3, 4)] + [(6, a, b) for a, b in zip(_OUTLINE,
 
 
 def tree_points(place):
-    """The tree's points, each (u, v) placed in the model by `place`."""
     return [place(u, v) for u, v in TREE_POINTS]
 
 
@@ -326,7 +305,6 @@ L_WRIST = L_FIST + (L_ELBOW - L_FIST).normalized() * 0.045
 
 
 def arm(side, shoulder, elbow, wrist, fist, grip):
-    """A mail sleeve, a leather bracer and a fist closed round a grip running along `grip`."""
     tube(f'sleeve-{side}', shoulder, elbow, [(0, 0.078), (1.1, 0.065)], M['mail'])
     forearm = [(-0.15, 0.06), (0.35, 0.069), (1.0, 0.06)]
     tube(f'forearm-{side}', elbow, wrist, forearm, [M['mail'], M['leather']], [0, 1])

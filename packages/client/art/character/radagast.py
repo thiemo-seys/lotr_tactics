@@ -1,27 +1,16 @@
-"""Radagast's idle and victory, "Bird-tongue" (../README.md, Idle and victory).
-
-- idle: Twitchy and birdlike, hopping from foot to foot, pecking and cocking his head, chattering to
-  the bird on his fist as he rocks on his staff.
-- victory: A jig from foot to foot, the staff waved round overhead and the bird tossed up off his
-  fist and caught, ending in a grin with staff and bird held up.
-
-Chosen as option B of the roster study (../anim-study/roster/).
-"""
-
 import math
 
 from clips import Body, Keys, Pole, degrees_of, frames_for, wave
 from mathutils import Quaternion
 from rig import Clip, V
-from character.gandalf import off_hand, staff, wizard
-from character.common import bob, feet
 
+from character.common import bob, feet
+from character.gandalf import off_hand, staff, wizard
 
 HAND = 'l'
 
 
 def bird_up(rig, ch, fist, rise):
-    """The bird lifted `rise` off the fist, upright in the model's frame, as the fist is posed in `ch`."""
     if rise <= 1e-4:
         return
     perch = rig.solve(ch)[f'hand_{fist}'].turn
@@ -29,9 +18,6 @@ def bird_up(rig, ch, fist, rise):
 
 
 def chatter_idle(rig, hand=HAND, seconds=2.4):
-    """Twitchy as a bird: hopping from foot to foot, the head cocked from side to side and pecking in
-    quick nods, chattering to the bird on his fist held up by his face; the staff, planted, rocked from
-    side to side as he hops."""
     b = Body(rig, hand)
     p = Pole(rig, hand)
     n = frames_for(seconds)
@@ -59,9 +45,6 @@ def chatter_idle(rig, hand=HAND, seconds=2.4):
 
 
 def jig_victory(rig, hand=HAND, seconds=2.8):
-    """A jig: four hops from foot to foot, the staff waved round overhead and the bird tossed up off
-    his fist and caught again; then a last hop and a grin, the staff held up high and the bird on his
-    fist held up beside it, the head cocked."""
     b = Body(rig, hand)
     p = Pole(rig, hand)
     n = frames_for(seconds)
@@ -112,7 +95,6 @@ def jig_victory(rig, hand=HAND, seconds=2.8):
 
 
 def _spun(u):
-    """A turn of u of the way round about the upright: the bird spins once as it is tossed."""
     return Quaternion((0, 0, 1), math.tau * u)
 
 

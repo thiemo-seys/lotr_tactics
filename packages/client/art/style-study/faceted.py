@@ -1,15 +1,3 @@
-"""Gimli in the Faceted style: classic low-poly done with care (README.md).
-
-Every form is a low-segment shape or a hand-placed set of vertices, shaded flat, so the facets catch
-the light like chiselled stone. Heroic proportions: about 1.15 tall, the head a third of that, and
-shoulders nearly as wide as he is tall. A muted, earthy palette in which only the team colour is
-saturated.
-
-    blender --background --factory-startup --python-exit-code 1 --python faceted.py -- <out.glb>
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -57,7 +45,6 @@ def V(x, y, z):
 
 
 def newell(points):
-    """A polygon's normal (not normalised), sound for the slightly bent polygons used here."""
     n = Vector((0.0, 0.0, 0.0))
     for p, q in zip(points, points[1:] + points[:1]):
         n.x += (p.y - q.y) * (p.z + q.z)
@@ -67,8 +54,6 @@ def newell(points):
 
 
 def wind(verts, faces, inside=None, outward=None):
-    """Faces wound to point away from `inside` (a point, or a function of the face's centre giving
-    one) or along `outward`, so normals are right however a face was listed."""
     verts = [Vector(v) for v in verts]
     wound = []
     for face in faces:
@@ -83,8 +68,6 @@ def wind(verts, faces, inside=None, outward=None):
 
 
 def part(name, verts, faces, mats, face_mats=None, inside=None, outward=None):
-    """A mesh object with one or more materials (`face_mats` indexes `mats` per face), its faces
-    wound by `wind()` when given `inside` or `outward`."""
     mats = list(mats) if isinstance(mats, (list, tuple)) else [mats]
     if inside is not None or outward is not None:
         faces = wind(verts, faces, inside, outward)
@@ -102,8 +85,6 @@ def part(name, verts, faces, mats, face_mats=None, inside=None, outward=None):
 
 
 def ellipse(cx, cy, z, rx, ry, n, phase=0.0, zs=None):
-    """n points round an ellipse, counter-clockwise from above, the first at `phase` degrees from +X.
-    `zs` gives each point its own height."""
     points = []
     for i in range(n):
         a = math.radians(phase) + math.tau * i / n
@@ -112,7 +93,6 @@ def ellipse(cx, cy, z, rx, ry, n, phase=0.0, zs=None):
 
 
 def loft(rings, closed=True):
-    """Quads joining consecutive rings of equal length: vertices, faces and each face's band."""
     n = len(rings[0])
     verts = [Vector(v) for ring in rings for v in ring]
     faces, bands = [], []
@@ -125,7 +105,6 @@ def loft(rings, closed=True):
 
 
 def on_surface(triangles, x, z):
-    """The y of the first triangle under (x, z), seen along y: places a detail on a surface."""
     for a, b, c in triangles:
         det = (b.x - a.x) * (c.z - a.z) - (c.x - a.x) * (b.z - a.z)
         u = ((x - a.x) * (c.z - a.z) - (c.x - a.x) * (z - a.z)) / det
@@ -136,7 +115,6 @@ def on_surface(triangles, x, z):
 
 
 def frame(axis):
-    """Unit vectors u, v across `axis` such that (u, v, axis) is right-handed."""
     a = Vector(axis).normalized()
     helper = V(0, 0, 1) if abs(a.z) < 0.95 else V(0, 1, 0)
     u = a.cross(helper).normalized()
@@ -144,7 +122,6 @@ def frame(axis):
 
 
 def segment(start, end, stations, n, phase=0.0, squash=1.0):
-    """Rings of n points round the line from `start` to `end`; `stations` are (fraction, radius)."""
     start, end = Vector(start), Vector(end)
     u, v = frame(end - start)
     rings = []
@@ -159,22 +136,18 @@ def segment(start, end, stations, n, phase=0.0, squash=1.0):
 
 
 def nearest_on_line(a, b):
-    """A function giving the point on the line through a and b nearest to a point."""
     a, b = Vector(a), Vector(b)
     d = (b - a).normalized()
     return lambda p: a + d * (p - a).dot(d)
 
 
 def tube(name, start, end, stations, mats, band_mats=None, n=6, phase=0.0, squash=1.0):
-    """A faceted tube along a straight line, open at both ends (they hide inside other parts)."""
     verts, faces, bands = loft(segment(start, end, stations, n, phase, squash))
     face_mats = [band_mats[b] for b in bands] if band_mats else None
     return part(name, verts, faces, mats, face_mats, inside=nearest_on_line(start, end))
 
 
 def box(name, centre, axes, half, mat, taper=1.0):
-    """A box round `centre` with half-sizes `half` along three unit `axes`; the face towards
-    +axes[0] is scaled by `taper`, which reads as knuckles or a bevel."""
     a, b, c = (Vector(x).normalized() for x in axes)
     verts = []
     for sa in (-1, 1):
@@ -498,7 +471,6 @@ def axe():
 
 
 def lean(objects, pivot, degrees):
-    """Tips objects forward (towards -Y) about a horizontal axis through `pivot`."""
     tip = Matrix.Rotation(math.radians(degrees), 4, 'X')
     turn = Matrix.Translation(pivot) @ tip @ Matrix.Translation(-pivot)
     for obj in objects:

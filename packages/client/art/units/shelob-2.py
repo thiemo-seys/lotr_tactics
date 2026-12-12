@@ -1,21 +1,3 @@
-"""Shelob: her 2★ model, with her gear (docs/viewer-spec.md section 4, "Star levels").
-
-The 1★ Shelob (shelob.py), the great spider of Cirith Ungol, with the leavings of her prey caught in her
-web: grey cords of it over her abdomen and wadded round her legs, a sheet of it on each flank, and in
-them an Orc's helm, its rim in `trim`, on her left flank and a broken spear, its head standing up and
-back, on her right. "Little she knew of or cared for towers, or rings, or anything devised by mind or
-hand" (The Two Towers, IV 9): what she has eaten is all she wears. The grey of the web breaks her black
-from every side, so she reads at 2★ without hiding the livery across the top of her abdomen.
-
-She is rigged as the 1★ is: this script imports shelob.py, builds her with the web (build()), what is on
-her abdomen bound to it and each wad on a leg to its femur, and finishes her with the 1★'s rig, so she
-has the same bones and clips and moves as she does at 1★ (../README.md, Gear models).
-
-    blender --background --factory-startup --python-exit-code 1 --python shelob-2.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so her right is at -X.
-"""
-
 import importlib
 import math
 import os
@@ -34,8 +16,6 @@ SHAFT = 0x6E5538
 
 
 def on_abdomen(y, degrees, out=1.0):
-    """A point on her abdomen at `y`, `degrees` round from her left (90 on top, 180 her right), `out`
-    times as far from its axis as its skin is."""
     rows = shelob.ABDOMEN
     for (y0, rx0, rz0, cz0), (y1, rx1, rz1, cz1) in zip(rows, rows[1:]):
         if y0 <= y <= y1:
@@ -47,7 +27,6 @@ def on_abdomen(y, degrees, out=1.0):
 
 
 def axis_at(y):
-    """The abdomen's axis at `y`, to wind a sheet's faces away from."""
     p = on_abdomen(y, 0, 0.0)
     return V(0, y, p.z)
 
@@ -65,7 +44,6 @@ def cord(name, a, b, k=7):
 
 
 def sheet(name, ys, degrees, out, rows=3, cols=4):
-    """A sheet of web on her flank, standing off her and sagging further from her in its middle."""
     verts, faces = [], []
     for i in range(rows):
         for j in range(cols):
@@ -81,7 +59,6 @@ def sheet(name, ys, degrees, out, rows=3, cols=4):
 
 
 def helm():
-    """An Orc's helm, caught in the web on her left flank, its crown outward and its rim in `trim`."""
     seat = on_abdomen(0.56, 24, 1.08)
     way = V(0.75, 0.5, 0.45).normalized()
     cone('orc-helm', seat, seat + 0.13 * way, 0.1, M['iron'], n=6, phase=30, back=None)
@@ -91,7 +68,6 @@ def helm():
 
 
 def spear():
-    """A broken spear, snapped in the web on her right flank, its head standing up and back."""
     start = on_abdomen(0.5, 150, 0.92)
     way = V(-0.3, 0.25, 0.92).normalized()
     neck = start + 0.2 * way
@@ -102,7 +78,6 @@ def spear():
 
 
 def femur_at(n, side, t):
-    """A point along leg n's femur, t of the way from its hip to its knee, bowed as shelob.leg() bows it."""
     s = 1 if side == 'l' else -1
     hip, knee, _, claw = shelob.leg_joints(n, s)
     out = V(claw.x - hip.x, claw.y - hip.y, 0).normalized()
@@ -110,7 +85,6 @@ def femur_at(n, side, t):
 
 
 def wad(n, side, t0, t1):
-    """A wad of web wound round a femur, with a strand hanging from it."""
     points = [femur_at(n, side, t0 + (t1 - t0) * k / 3) for k in range(4)]
     with bone(f'leg_{n}_1_{side}'):
         bent_tube(f'wad-{n}-{side}', points, [0.062, 0.078, 0.074, 0.06], M['web'], n=5,
@@ -121,7 +95,6 @@ def wad(n, side, t0, t1):
 
 
 def web():
-    """Her gear, made once she is built (shelob.build())."""
     M['web'] = material('web', WEB, roughness=0.95)
     M['iron'] = material('iron', IRON, roughness=0.6, metallic=0.1)
     M['shaft'] = material('wood', SHAFT, roughness=0.8)

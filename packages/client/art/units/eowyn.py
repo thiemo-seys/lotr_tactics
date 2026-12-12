@@ -1,43 +1,3 @@
-"""Éowyn, shieldmaiden of Rohan: a Guardian on foot, in the Faceted style (docs/viewer-spec.md section 4).
-
-Built like Gimli (gimli.py), the reference, and in the family of her brother Éomer (eomer.py): every
-form a low-segment shape or a hand-placed set of vertices, shaded flat, in the muted green, gold and
-earth of Rohan. From the books, not the films: tall and slender, fair, her long hair like a river of
-gold, standing as she stood before the Lord of the Nazgûl when the helm of her secrecy had fallen
-from her, a sword in her hand and her shield raised.
-
-A woman of Rohan, 1.40 to the crown, a little less than a Man and slimmer: narrow shoulders, a
-narrow belted waist, a mail shirt over a green kirtle that flares to the knee, and high riding
-boots. Bare-headed, so her pale-gold hair is the first thing seen of her from every side: parted
-over a smooth face, framing it in two locks to her breast, and falling down her back over her cloak
-to the waist. A Guardian: a round shield held forward on her left arm, a sword raised in her right,
-ready to strike.
-
-The team colour is the shield's face and her short cloak, a mantle over the shoulders and a cape
-down her back to the hips, seen from the front, from behind and from above. Her hair lies over the
-cape, so from behind she is gold as much as the team's colour.
-
-She is rigged as Rohan on foot (../rig.py, ../clips.py), in the family of Éomer, Rohan's reference
-rider (eomer.py), and moving as a Man does, with Aragorn's run (aragorn.py). Her idle and victory
-are her own (../character/eowyn.py; ../README.md, Idle and victory). Her boots bend at the ring
-round the ankle and her mail at the belt, both split at rings they already had; her thighs, which
-the kirtle hid, are added as hose, so a stride or a kneel shows legs rather than empty boots (24
-triangles). Her hair, her locks and her short cloak ride her spine, so her head turns within her
-hair. She chops with her sword and her cast (Shieldmaiden) is a parry and a riposte: the shield up
-before her face, then the sword driven past it and up at the enemy (riposte).
-
-Her fittings, the shield's boss and rim, the sword's cross-guard and pommel, the belt buckle and the
-two round brooches that pin her cloak on her shoulders, use `trim`, which the client colours iron,
-silver or gold by star level (docs/viewer-spec.md section 4, "Star levels"); from behind, the
-brooches, the sword's fittings and the shield's rim show it. Her golden hair stays her own colour.
-Her 2★ model is eowyn-2.py, which imports this script and builds her in its corslet (build()), and
-her 3★ model eowyn-3.py.
-
-    blender --background --factory-startup --python-exit-code 1 --python eowyn.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so her right hand, with the sword, is at -X.
-"""
-
 import math
 import os
 import sys
@@ -46,6 +6,7 @@ import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from clips import fit
 from kit import (
     BOOTS,
     EYES,
@@ -71,7 +32,6 @@ from kit import (
     trim_material,
     tube,
 )
-from clips import fit
 from rig import Rig, hold, joint
 
 SKIN = 0xE4B999
@@ -102,7 +62,6 @@ def make_materials():
 
 
 def triangles(verts, faces, keep=lambda centre: True):
-    """The faces as triangles, for on_surface(), keeping those whose centre passes `keep`."""
     found = []
     for face in faces:
         points = [verts[i] for i in face]
@@ -320,7 +279,6 @@ def brooches():
 
 
 def shoulder_top(shoulder, elbow):
-    """The top of a sleeve where it leaves the shoulder, and the way up and out from it."""
     _, v = frame(elbow - shoulder)
     up = -v if v.z < 0 else v
     return shoulder + 0.05 * up, (up + V(0, 0, 1)).normalized()
@@ -378,8 +336,6 @@ L_ELBOW = V(0.28, 0.04, 0.82)
 
 
 def arm(side, shoulder, elbow, wrist, fist, grip):
-    """A mail sleeve, a bracer and a fist closed round a grip running along `grip`. The sleeve runs on
-    past the elbow and the bracer starts above it, so the elbow bends without a gap."""
     s = side[0]
     with bone(f'upper_arm_{s}'):
         tube(f'sleeve-{side}', shoulder, elbow, [(0, 0.058), (1.1, 0.048)], M['mail'])
@@ -408,7 +364,6 @@ def sword():
 
 
 def blade():
-    """Builds the sword in her fist and returns its point and the way an edge faces."""
     along = SWORD
     across = along.cross(V(0, 1, 0)).normalized()
     thick = across.cross(along)
@@ -484,9 +439,6 @@ CLIPS = fit({
 
 
 def build(corslet=None):
-    """Makes her in a fresh scene, every part bound to its bone and the joints marked, and returns the
-    rig to finish() her with. Her 2★ model (eowyn-2.py) passes its corslet as `corslet`, a function
-    that makes its long skirt in place of the kirtle, on her hips, before she leans."""
     reset()
     make_materials()
     legs()

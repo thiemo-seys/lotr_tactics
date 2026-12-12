@@ -1,30 +1,3 @@
-"""Boromir's last stand at Parth Galen: Boromir's 3★ model, the book moment (docs/viewer-spec.md
-section 4, "Star levels").
-
-Built on boromir.py, the same Boromir, as the films' costume design has him with the Fellowship: a
-Man of heroic proportions with light-brown hair to his shoulders, swept back from his brow, and a short
-auburn beard, in a burgundy tunic under a jerkin of dark leather, with burgundy sleeves and leather
-bracers, the tan baldric across his breast and the team colour on his cloak under its collar of fur.
-In the woods of Parth Galen, holding off the Uruk-hai from Merry and Pippin, he "had
-blown his great horn till the woods rang", and at first the Orcs drew back (The Two Towers, III 3);
-when Aragorn found him he was "pierced with many black-feathered arrows" (III 1). Here he stands at
-that height:
-- the Horn of Gondor at his lips, sounding, in his left hand, its bell high beside his head;
-- his round shield, leather-faced, brought round from his back onto his left arm, its face to the
-  foe, with black-feathered Orc arrows standing in it rather than in him;
-- his long sword raised in his right hand, its outer edge notched;
-- his cloak long, to his ankles, and swept back behind him, so that with the shield off his back,
-  his back is all team colour;
-- the belt Galadriel gave him (The Fellowship of the Ring, II 8), which Faramir saw on him "as it
-  were of linked golden leaves" (The Two Towers, IV 5), in place of his belt.
-His fittings, the shield's rim and boss, the horn's tip and bands, the sword's guard and pommel, the
-baldric's mount and the buckle, use `trim`, as on the 1★.
-
-    blender --background --factory-startup --python-exit-code 1 --python boromir-3.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -154,7 +127,6 @@ LEAF = (0.5, 0.024, 0.008)
 
 
 def torso():
-    """Builds the body and returns it, to lay the baldric on."""
     rings = [ellipse(0, cy, z, rx, ry, 8, 22.5) for z, rx, ry, cy in TORSO]
     verts, faces, bands = loft(rings)
     face_mats = [0 if (b == LACED and i % 8 == FRONT) else TORSO_BANDS[b] for i, b in enumerate(bands)]
@@ -185,10 +157,6 @@ def torso():
 
 
 def strap(name, centres, half, mat, bodies, lift=0.008):
-    """A flat strap along the line through `centres`, laid on the surfaces of `bodies`: each point is
-    moved to `lift` off the nearest surface, with the strap's width square to the line and to the
-    surface there, and then each quad is pulled out wherever it would sink into a ridge between its
-    corners. Returns the strap's vertices, two to a point, the first of each on the same side."""
     points, polygons = [], []
     for body in bodies:
         base = len(points)
@@ -197,7 +165,6 @@ def strap(name, centres, half, mat, bodies, lift=0.008):
     tree = BVHTree.FromPolygons(points, polygons)
 
     def off(p):
-        """How far p is in front of the nearest surface, and that surface's normal."""
         near, normal, _, _ = tree.find_nearest(p)
         return (p - near).dot(normal), normal
 
@@ -428,7 +395,6 @@ def shield():
 
 
 def arrow(name, start, ahead, length):
-    """An Orc arrow standing out of a surface: a shaft with black feathers at its end."""
     end = start + length * ahead
     tube(name, start, end, [(0, 0.008), (1, 0.008)], M['shaft'], n=3)
     long, high = FLETCH
@@ -444,7 +410,6 @@ UPPER_ARM, FOREARM = 0.21, 0.23
 
 
 def elbow(shoulder, fist, pole):
-    """Where the elbow goes for an arm from `shoulder` to `fist`, bent towards `pole`."""
     d = fist - shoulder
     reach = min(d.length, UPPER_ARM + FOREARM - 1e-3)
     along = (UPPER_ARM**2 - FOREARM**2 + reach**2) / (2 * reach)
@@ -455,7 +420,6 @@ def elbow(shoulder, fist, pole):
 
 
 def arm(side, shoulder, fist, pole, grip):
-    """A burgundy sleeve, a leather bracer and a fist closed round a grip running along `grip`."""
     bend = elbow(shoulder, fist, pole)
     wrist = fist + (bend - fist).normalized() * 0.045
     tube(f'sleeve-{side}', shoulder, bend, [(0, 0.08), (1.1, 0.066)], M['burgundy'])
@@ -522,7 +486,6 @@ L_POLE = V(1, 0.1, -0.8)
 
 
 def horn_at(t):
-    """The point of the horn's centre line at t, and the way it runs there."""
     a, b, c, d = HORN_CURVE
     p = (1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t * t * c + t**3 * d
     ahead = 3 * (1 - t) ** 2 * (b - a) + 6 * (1 - t) * t * (c - b) + 3 * t * t * (d - c)

@@ -1,27 +1,3 @@
-"""Treebeard roused, at the breaking of Isengard: Treebeard's 3★ model, the book moment
-(docs/viewer-spec.md section 4, "Star levels").
-
-The same Treebeard as treebeard.py: Fangorn, the oldest of the Ents, after the films' creature design,
-a huge, gnarled old oak that walks, a thick trunk of knotted bark on legs like the trunks of oaks
-splaying into roots, long branch arms ending in twig fingers, a long beard of grey moss and twigs under
-a broad, slow face with heavy brows and a great knot of a nose, and leafy branches growing out of his
-crown and his shoulders. Here he is at his height in the books, when the Ents broke Isengard (The Two
-Towers, III 9, "Flotsam and Jetsam"): as Merry tells it, they tore the gates down and ate into the
-ring-wall, their fingers and toes freezing on to rock and tearing it up like bread-crust. He stands
-upright and planted, no longer stooping, and in place of his boulder he heaves a great block of the
-ring-wall's dressed stone up over his head in both hands, two courses deep and broken off in a step,
-his twig fingers hooked over its top. The crown of branches on his head is swept back under it like a
-mane. Raising it keeps his footprint narrow, inside his hex. His deep eyes glint pale gold. No water
-is shown.
-
-Team colour is on his leaves, as on the 1★: the crown of branches on his head and the leafy twigs on
-his shoulders and his arms. His lichen uses `trim`, which the client colours by star level.
-
-    blender --background --factory-startup --python-exit-code 1 --python treebeard-3.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import random
@@ -85,13 +61,10 @@ def make_materials():
 
 
 def bark(ridges, groove):
-    """Where the points of a ring of bark go: for each ridge, the two edges of a flat plate and the
-    bottom of the groove after it, pulled in by `groove`. Pairs of (fraction of a turn, radius)."""
     return [((r + f) / ridges, k) for r in range(ridges) for f, k in ((0, 1), (0.5, 1), (0.75, 1 - groove))]
 
 
 def furrow_mats(faces, n):
-    """For a loft of bark() rings of n points: 0 for the faces of the plates, 1 for the furrows."""
     return [0 if f[0] % n % 3 == 0 else 1 for f in faces]
 
 
@@ -100,9 +73,6 @@ def round_ring(n):
 
 
 def path_rings(points, radii, pattern, phase=0.0, squash=1.0):
-    """Rings round a bent path, one for each radius, carried along the path without twisting; each
-    ring's points are placed by `pattern` (from bark() or round_ring()). There may be more points
-    than radii: the rest only steer the last rings."""
     pts = [Vector(p) for p in points]
     dirs = []
     for i in range(len(pts)):
@@ -128,7 +98,6 @@ def path_rings(points, radii, pattern, phase=0.0, squash=1.0):
 
 
 def nearest_on_path(points):
-    """A function giving the point on a polyline nearest to a point."""
     pts = [Vector(p) for p in points]
 
     def nearest(p):
@@ -145,9 +114,6 @@ def nearest_on_path(points):
 
 
 def limb(name, points, radii, mats, band_mats=None, n=6, phase=0.0, squash=1.0, stripes=False):
-    """A faceted tube along a bent path, open at its first ring (hide it inside another part). With
-    one more point than radii it closes in a point at the last one, as a finger, root or twig does.
-    `stripes` gives every other face the second material, for bark grooved along its length."""
     rings = path_rings(points, radii, round_ring(n), phase, squash)
     verts, faces, bands = loft(rings)
     if stripes:
@@ -177,8 +143,6 @@ ICO_FACES = [
 
 
 def lump(name, centre, radii, mat, seed, rough=0.1, turn=(0, 0, 0)):
-    """A rough ball: an icosahedron scaled to `radii`, each point pushed in or out by up to `rough`
-    (the same every build, from `seed`) and turned by `turn` (degrees about x, y and z)."""
     rotation = (
         Matrix.Rotation(math.radians(turn[2]), 3, 'Z')
         @ Matrix.Rotation(math.radians(turn[1]), 3, 'Y')
@@ -194,7 +158,6 @@ def lump(name, centre, radii, mat, seed, rough=0.1, turn=(0, 0, 0)):
 
 
 def leaf_clump(name, centre, size, seed, turn=0):
-    """A clump of leaves in the team colour."""
     return lump(name, centre, size, M['team'], seed, rough=0.16, turn=(0, 0, turn))
 
 
@@ -438,7 +401,6 @@ def arm(side, shoulder, elbow, wrist):
 
 
 def finger(name, points, radius=0.036):
-    """A long twig of a finger along `points`, tapering to a point."""
     points = [Vector(p) for p in points]
     end = points[-1] + 0.04 * (points[-1] - points[-2]).normalized()
     radii = [radius * (1 - 0.35 * i / (len(points) - 1)) for i in range(len(points))]
@@ -476,9 +438,6 @@ def block():
 
 
 def gripping_hand(side):
-    """A hand on an end of the block: the palm flat on the end, three long twig fingers up it and
-    hooked over its top edge, as an Ent's fingers freeze on to rock, and the thumb round its front.
-    Returns the wrist."""
     s = -1 if side == 'right' else 1
     stones = [course[0 if s < 0 else -1] for course in COURSES]
     courses = sum(1 for x0, x1 in stones if abs((x0 if s < 0 else x1) - s * BLOCK_HALF[0]) < 1e-6)
@@ -520,15 +479,11 @@ LOBES = (1.0, 0.86)
 
 
 def surface(name):
-    """A part's faces, for finding the bark under a patch."""
     data = bpy.data.objects[name].data
     return BVHTree.FromPolygons([v.co.copy() for v in data.vertices], [tuple(p.vertices) for p in data.polygons])
 
 
 def lichen_patch(name, tree, target, axis, along, size, seed):
-    """A patch of lichen on the bark in `tree`, where a line from `axis` out through `target` meets
-    it: `size` is half its length, which runs along `along`, and half its width, and `seed` gives
-    its outline."""
     out = (target - axis).normalized()
     hit, normal, _, _ = tree.ray_cast(target + 0.3 * out, -out)
     if hit is None:
@@ -540,7 +495,6 @@ def lichen_patch(name, tree, target, axis, along, size, seed):
     spin = Matrix.Rotation(jitter.uniform(0, math.tau), 3, n)
 
     def on_bark(p, lift):
-        """`p`, in the plate's plane, lifted off it, or off the bark where the bark is higher."""
         under, _, _, _ = tree.ray_cast(p + 0.15 * n, -n, 0.3)
         rise = max(0.0, (under - p).dot(n)) if under is not None else 0.0
         return p + (rise + lift) * n
@@ -560,12 +514,7 @@ def lichen_patch(name, tree, target, axis, along, size, seed):
 
 
 def trunk_plate(z, near):
-    """The middle of the plate of trunk bark at height `z` facing nearest to `near` (degrees
-    counter-clockwise from his left, +X, seen from above; his front is 270): the point, the trunk's
-    axis beside it and the way the plate runs, winding up with the grain."""
-
     def plates(height):
-        """The middle of each plate at `height`, between the rings of TRUNK, and the axis there."""
         for (z0, *low), (z1, *high) in pairwise(TRUNK):
             if z0 <= height <= z1:
                 rx, ry, cy = (a + (b - a) * (height - z0) / (z1 - z0) for a, b in zip(low, high))
@@ -583,9 +532,6 @@ def trunk_plate(z, near):
 
 
 def leg_plate(side, t, near):
-    """The middle of the plate of bark on a leg, `t` of the way from the hip to the ankle, facing
-    nearest to `near` (degrees, as for trunk_plate()): the point, the leg's axis there and the way
-    the plate runs down the leg."""
     _, hip, knee, ankle, _ = next(leg for leg in LEGS if leg[0] == side)
     path = [hip, knee, knee.lerp(ankle, 0.55), ankle]
     n = LEG_RIDGES

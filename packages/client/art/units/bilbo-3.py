@@ -1,40 +1,3 @@
-"""Bilbo Baggins, the burglar of The Hobbit: Hobbit, Burglar, a 3-cost unit (docs/design.md section
-5), in the Faceted style of Gimli, the reference model (gimli.py, docs/viewer-spec.md section 4), and
-of Frodo's family (frodo.py): the same build, round face, curls and big bare feet.
-
-From the books rather than the films: a well-to-do, rather portly hobbit, old now and white-haired
-but spry, in a bottle-green waistcoat with bright brass buttons over a linen shirt and brown
-breeches, and no shoes. Over them, the hood and cloak he borrowed from Dwalin for his adventure, too
-big for him: a short cape over his shoulders, open down the front from a clasp at his throat, and
-the hood thrown back, hanging down his back in a long point to a tassel. His head is cocked, one
-bushy white brow raised over a lopsided grin. No Ring shows.
-
-Hobbit proportions, as Frodo's: 0.86 to the top of his curls, the head a third of that, the roundest
-belly of the hobbits and feet bigger than life, thatched with grey. The team colour is the borrowed
-cloak: the cape over his shoulders, seen from the front, from behind and from above, its two fronts
-framing his waistcoat, and the hood down his back.
-
-His 3★ model, the book moment (docs/viewer-spec.md section 4, "Star levels"): Bilbo at his height,
-the same old hobbit as bilbo.py, on the night he brings the Arkenstone of Thrain, the Heart of the
-Mountain, to Bard and the Elvenking, and gives it up to make peace (The Hobbit, "A Thief in the
-Night"): "It was as if a globe had been filled with moonlight and hung before them". He holds it out
-before him on the open palm of his left hand, the hand that asks the riddle at 1★ and 2★, raised and
-out to his left, so it shows beside his curls from behind and beside the cape from in front. It is a
-globe of many facets, "a globe with a thousand facets" as Thorin remembers it, larger than his hand
-can close over, and white with a pale light of its own: an off-white that glows, never blue. Under
-his waistcoat, which he wears open, is the small coat of mail Thorin gave him, "wrought for some
-elf-prince long ago" ("Not at Home"): the mithril coat Frodo wears at 3★ (frodo-3.py), seen here
-Bilbo's own way, in rows of light and darker rings down the front between the waistcoat's open
-fronts, on his upper arms below the cape, and in a jagged hem below the waistcoat all round, so it
-shows from behind too. He still holds Sting out as on his 2★ model (bilbo-2.py). His fittings, the
-bright buttons, now down his right front edge, the clasp at his throat, the hood's tassel and
-Sting's cross-guard and pommel, use `trim`.
-
-    blender --background --factory-startup --python-exit-code 1 --python bilbo-3.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -45,8 +8,8 @@ from mathutils import Matrix
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from kit import (
-    EYES,
     BOOK_BUDGET,
+    EYES,
     LEATHER,
     V,
     bent_tube,
@@ -137,7 +100,6 @@ THATCH_MIDDLE = (5.5, 0.62)
 
 
 def foot(name, ankle, yaw, inner):
-    """A big bare foot, its big toe towards `inner` (+1 for the right foot, -1 for the left)."""
     turn = Matrix.Rotation(math.radians(yaw), 3, 'Z')
     at = V(ankle.x, ankle.y, 0)
 
@@ -200,7 +162,6 @@ BUTTON_SIZE = 0.024
 
 
 def torso_ring(z):
-    """The torso's half-width, half-depth and centre y at height z."""
     for (z0, *low), (z1, *high) in pairwise(TORSO):
         if z0 <= z <= z1:
             t = (z - z0) / (z1 - z0)
@@ -209,7 +170,6 @@ def torso_ring(z):
 
 
 def opening(z):
-    """How far either side of the front the waistcoat lies open at height z (degrees)."""
     for (z0, *_), (z1, *_), a0, a1 in zip(TORSO, TORSO[1:], OPENING, OPENING[1:]):
         if z0 <= z <= z1:
             return lerp(a0, a1, (z - z0) / (z1 - z0))
@@ -217,19 +177,16 @@ def opening(z):
 
 
 def ring_angles(gap):
-    """The angles of a ring's points from his left (+X), with the opening `gap` either side of the front."""
     return [0, 45, 90, 135, 180, 225, 270 - gap, 270, 270 + gap, 315]
 
 
 def on_torso(z, degrees, lift=0.0):
-    """The point of the torso at height z and `degrees` round from his left (+X), lifted off it."""
     rx, ry, cy = torso_ring(z)
     a = math.radians(degrees)
     return V((rx + lift) * math.cos(a), cy + (ry + lift) * math.sin(a), z)
 
 
 def clear(p, gap):
-    """p, moved forward or back until it is at least `gap` outside the torso."""
     if not TORSO[0][0] <= p.z <= TORSO[-1][0]:
         return p
     rx, ry, cy = torso_ring(p.z)
@@ -354,7 +311,6 @@ def head():
 
 
 def head_ring(z):
-    """The head's half-width, half-depth and centre y at height z."""
     for (z0, *low), (z1, *high) in pairwise(HEAD):
         if z0 <= z <= z1:
             t = (z - z0) / (z1 - z0)
@@ -418,15 +374,12 @@ L_SHOULDER, L_ELBOW, L_WRIST = V(0.14, 0.0, 0.49), V(0.25, -0.05, 0.45), V(0.3, 
 
 
 def sleeve(side, shoulder, elbow, wrist):
-    """The coat's short sleeve of mail over the upper arm, in two rows, and the linen below it."""
     mid = shoulder.lerp(elbow, 0.5)
     bent_tube(f'sleeve-{side}', [shoulder, mid, elbow, wrist], [0.056, 0.056, 0.052, 0.041],
               [M['mithril'], M['mail'], M['shirt']], [0, 1, 2])
 
 
 def arm(side, shoulder, elbow, wrist, up):
-    """A sleeve and a big fist; `up` is where its thumb points. Returns the fist's centre and its
-    axes: ahead, up and across."""
     sleeve(side, shoulder, elbow, wrist)
     ahead = (wrist - elbow).normalized()
     up = (up - up.dot(ahead) * ahead).normalized()
@@ -500,7 +453,6 @@ CAPE_GAPS = [0.012, 0.028, 0.0, 0.0]
 
 
 def cape_ring(rx, ry, cy, gap, side, back, front, clearance):
-    """Nine points round the cape from its left front edge to its right, `clearance` outside him."""
     ring = []
     for i in range(9):
         a = math.radians(270 + gap + (360 - 2 * gap) * i / 8)
@@ -550,8 +502,6 @@ def hood():
 
 
 def cock(objects, pivot, degrees):
-    """Tips objects sideways about the forward axis through `pivot`, to his left (+X) for positive
-    degrees: the head cocked."""
     tip = Matrix.Rotation(math.radians(degrees), 4, 'Y')
     turning = Matrix.Translation(pivot) @ tip @ Matrix.Translation(-pivot)
     for obj in objects:

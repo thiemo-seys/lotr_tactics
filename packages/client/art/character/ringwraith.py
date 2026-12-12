@@ -1,32 +1,18 @@
-"""Ringwraith's idle and victory, "Hunter" (../README.md, Idle and victory).
-
-- idle: Hunched low and swaying, the hood thrust out and casting about for the scent in quick jerks,
-  the claw groping ahead and snapping shut, the knife twitching low.
-- victory: Rears up to its full height, arms spread like black wings, and shrieks; then stoops and
-  stabs the knife down at the fallen, the claw clenched, and looms there.
-
-Chosen as option B of the roster study (../anim-study/roster/).
-"""
-
 from clips import Body, Keys, arc, fit, frames_for, robed, wave
 from rig import Clip, V
+
 from character.common import feet
 
 
 def wrapped(**clips):
-    """The clips as the Ringwraith's are: fitted, then the robe hung from the hips."""
     return robed(fit(clips, between=True))
 
 
 def claw_at(b, x, y, z, elbow=(0.9, 0.1, -0.4)):
-    """The claw at a point by its shoulder (Body.near())."""
     return b.arm(b.off, b.near(x, y, z, b.off), elbow=elbow)
 
 
 def hunting_idle(rig, hand='r', seconds=3.2):
-    """Hunched low, swaying slowly from side to side, the hood thrust out and casting about for the
-    scent in quick jerks; once a loop the claw gropes out ahead and snaps shut, drawing back; the
-    knife held low and twitching."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -52,9 +38,6 @@ def hunting_idle(rig, hand='r', seconds=3.2):
 
 
 def looming_victory(rig, hand='r', seconds=2.6):
-    """It rears up from its hunch to its full height, arms spread wide like black wings, the hood thrown
-    back in a shriek that shakes it; then stoops, the knife stabbed down at the fallen before it and
-    the claw clenched before its hood, and looms there."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg

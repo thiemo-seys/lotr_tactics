@@ -1,22 +1,10 @@
-"""Bilbo's options in the roster study (README.md here). A is Gimli's Berserker carried over to a
-hobbit with a short knife and his riddling hand, crouched lower and bouncing higher for his size,
-the riddling hand up for a guard, and two quick stabs for the signature; B is the riddler: bobbing
-on his heels, he taps his temple, wags a finger at the foe and pats his pocket, then dances a jig,
-bows to the crowd as at his party, and straightens with his finger raised.
-
-The Hobbits' helpers are Frodo's (clips_frodo.py). Coordinates are the rig's: z up, the model faces
--Y, its left is +X. Turns are (pitch, tilt, yaw) degrees: pitch tips the top forward, tilt to its
-left, yaw turns the front to its left.
-"""
-
-from clips import Body, Keys, arc, fit, frames_for, wave
+from clips import Body, Keys, fit, frames_for, wave
 from clips_frodo import berserk_idle, blade, looped, roar
 from rig import Clip, V, turn_of
 from study_clips import axe_up, bob, feet, shield_at
 
 
 def finger_guard(b, f, n):
-    """The riddling hand up before him, finger raised, rising and falling with the bounce."""
     up = bob(f, n, 4)
     return shield_at(b, -0.2, -0.75, -0.15 + 0.05 * up, elbow=(0.9, 0.1, -0.4))
 
@@ -26,9 +14,6 @@ def bilbo_berserk_idle(rig):
 
 
 def bilbo_berserk_victory(rig, hand='r', seconds=2.3):
-    """A crouch, then the roar: arms flung wide, the knife high, head back, shaking with it; then two
-    quick stabs straight ahead, the body thrown behind each, and the knife thrust up high as he
-    roars again, the free hand up with its finger raised."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -54,14 +39,10 @@ def bilbo_berserk_victory(rig, hand='r', seconds=2.3):
 
 
 def wag(b, at, degrees):
-    """The riddling hand at `at` by its shoulder, finger raised, turned `degrees` from side to side."""
     return b.arm(b.off, b.near(*at, b.off), turn_of((0, degrees, 0)), (0.9, 0.1, -0.4))
 
 
 def riddler_idle(rig, hand='r', seconds=3.2):
-    """Bobbing on his heels, his head cocking from side to side: he taps his temple twice, thinking;
-    wags a finger at the foe; then pats his waistcoat pocket with a sly look, the knife held low
-    and swaying."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -105,9 +86,6 @@ def riddler_idle(rig, hand='r', seconds=3.2):
 
 
 def party_victory(rig, hand='r', seconds=2.7):
-    """A jig: two hops, a foot kicked up on each, arms up; then a sweeping bow to the crowd, as at
-    his party, the knife swept out wide and the other hand on his heart; then up again, chin up,
-    the knife flourished high and the finger raised by his temple: he has thought of a riddle."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg

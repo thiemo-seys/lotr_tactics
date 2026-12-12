@@ -1,24 +1,3 @@
-"""Faramir, Gondor, Archer: his 2★ model, with his gear (docs/viewer-spec.md section 4, "Star levels").
-
-The 1★ Faramir (faramir.py) plus one piece, the long sword of Gondor at his left hip, for the
-Rangers of Ithilien "all had swords at their sides" (The Two Towers, IV 4). It hangs from his belt
-below the cloak, the hilt forward and the scabbard swept back and out past his left leg, so it shows
-from behind as well as from in front. Its cross-guard, pommel, locket, middle band and chape are
-`trim`, like his other fittings, so it reads as a line of them at his hip.
-
-Everything else is as at 1★: the team colour on his hooded cloak, the hood up, and `trim` on his
-fittings: the belt buckle, the clasp at the throat of his cloak, the buckle of the quiver's strap on
-his breast, the quiver's mouth and its shod foot, and the bands either side of the bow's grip.
-
-It is rigged as the 1★ is: this script imports faramir.py, builds him with the sword at his left hip,
-bound to his hips as the belt it hangs from is (faramir.build()), and finishes him with the 1★'s rig,
-so he has the same bones and clips and moves as he does at 1★ (../README.md, Gear models).
-
-    blender --background --factory-startup --python-exit-code 1 --python faramir-2.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import importlib
 import os
 import sys

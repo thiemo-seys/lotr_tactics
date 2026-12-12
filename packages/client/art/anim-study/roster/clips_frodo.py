@@ -1,16 +1,3 @@
-"""Frodo's options in the roster study (README.md here). A is Gimli's Berserker carried over to a
-hobbit with Sting and a free hand: crouched lower and bouncing higher for his size, the free hand up
-for a guard, and Sting slashed in a cross for the signature; B is the Ring-bearer: wary, watching
-over each shoulder, a hand at the Ring under his shirt, then Sting held up to the light and thrown
-high in defiance.
-
-Frodo is the Hobbits' reference rig, so Sam's and Bilbo's options (clips_sam.py, clips_bilbo.py)
-use the helpers here: `looped()`, `blade()`, `berserk_idle()` and `roar()`.
-
-Coordinates are the rig's: z up, the model faces -Y, its left is +X. Turns are (pitch, tilt, yaw)
-degrees: pitch tips the top forward, tilt to its left, yaw turns the front to its left.
-"""
-
 import math
 
 from clips import Body, Keys, arc, fit, frames_for, wave
@@ -19,8 +6,6 @@ from study_clips import axe_up, bob, feet, shield_at
 
 
 def looped(k, f, n, lag):
-    """A looping clip's keyed channels at frame f, those in `lag` that many frames behind, wrapping
-    round the loop so it still ends where it starts."""
     ch = k(f)
     for name, frames in lag.items():
         if name in ch:
@@ -29,8 +14,6 @@ def looped(k, f, n, lag):
 
 
 def blade(b, theta, at, elbow=(0.8, 0.3, -0.4), yaw=0.0, tilt=0.0, hand=None):
-    """A hand at `at` (Body.near()), what it holds swung over the top to `theta` (arc()), turned by
-    `yaw` (towards the weapon's side) and tipped by `tilt` degrees."""
     hand = hand or b.hand
     aim, face = arc(theta, b.yaw(yaw), tilt)
     return b.arm(hand, at, b.rig.aim(hand, aim, face), elbow)
@@ -38,10 +21,6 @@ def blade(b, theta, at, elbow=(0.8, 0.3, -0.4), yaw=0.0, tilt=0.0, hand=None):
 
 def berserk_idle(rig, hand='r', seconds=1.6, crouch=0.25, hop=0.08, wide=0.04, dart=18.0, lean=16.0,
                  cocked=(0.3, -0.25, 0.15), theta=-45.0, circle=0.05, guard=None):
-    """Gimli's Berserker idle (../study_clips.py) for any figure: a low, wide crouch (`crouch` of the
-    leg), bouncing on the toes four times a loop (`hop`), leaning in, the weapon cocked by the head
-    (`cocked`, by the shoulder, pointing `theta` from upright) and circling, the head darting from
-    foe to foe (`dart` degrees). `guard(b, f, n)` gives the other hand's channels."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -66,8 +45,6 @@ def berserk_idle(rig, hand='r', seconds=1.6, crouch=0.25, hop=0.08, wide=0.04, d
 
 
 def roar(k, b, start, end, arms, lean=-16.0, head=-28.0):
-    """The Berserker's roar, keyed from frame `start`: the arms flung wide (`arms`, channels), the
-    chest thrown out and the head back, and the body shaking with it every 3 frames to `end`."""
     leg = b.leg
     k.key(start, 'out', hips_at=V(0, 0, -0.02 * leg), spine=V(lean, 0, 0), head=V(head, 0, 0), cape=V(18, 0, 0),
           **arms)
@@ -78,7 +55,6 @@ def roar(k, b, start, end, arms, lean=-16.0, head=-28.0):
 
 
 def open_guard(b, f, n):
-    """The free hand up before him, open, rising and falling with the bounce."""
     up = bob(f, n, 4)
     return shield_at(b, -0.2, -0.7, -0.3 + 0.05 * up, elbow=(0.9, 0.1, -0.4))
 
@@ -88,9 +64,6 @@ def frodo_berserk_idle(rig):
 
 
 def frodo_berserk_victory(rig, hand='r', seconds=2.4):
-    """A crouch, then the roar: arms flung wide, Sting high, head back, shaking with it; then Sting
-    slashed down across him from high on his right to low on his left and backhanded up and out, and thrust up
-    high as he roars again, the free fist up."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -116,14 +89,10 @@ def frodo_berserk_victory(rig, hand='r', seconds=2.4):
 
 
 def ring_at(b, lift=0.0):
-    """The free hand closed on the Ring under his shirt, at the middle of his chest."""
     return shield_at(b, -0.42, -0.72, -0.16 + lift, elbow=(0.8, 0.2, -0.6))
 
 
 def watch_idle(rig, hand='r', seconds=3.2):
-    """The Ring-bearer's watch: crouched and wary, Sting held out, he snaps a look over his right
-    shoulder, then his left, Sting swinging round with him; his hand goes to the Ring at his chest as
-    he hunches over it; then he lifts Sting before his eyes to see whether it glows."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -158,9 +127,6 @@ def watch_idle(rig, hand='r', seconds=3.2):
 
 
 def bearer_victory(rig, hand='r', seconds=2.6):
-    """Sting raised before his eyes and turned to the light; then his hand closes on the Ring and he
-    hunches over it, shaking; then he throws it off, head back, Sting thrust up high, his fist on his
-    heart."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg

@@ -1,12 +1,3 @@
-"""Gimli in the Minimal style: abstract and faceless (README.md).
-
-A board-game piece of a dozen bold solids: a dome helmet resting on a wedge of beard, a stout mail
-body on two block boots, a hood, cape and shield face in the team colour, and a half-disc axe. No
-face and no small detail: the silhouette and a few colour blocks carry the character.
-
-    blender --background --factory-startup --python-exit-code 1 --python minimal.py -- <out.glb>
-"""
-
 import math
 import os
 import sys
@@ -32,7 +23,6 @@ HEAD = (0.0, -0.03)
 
 
 def body_radius(z):
-    """The body is a barrel that widens from the hem to broad shoulders."""
     return 0.29 + (z - HEM) * (0.37 - 0.29) / (SHOULDER - HEM)
 
 
@@ -41,16 +31,12 @@ def transform(verts, matrix):
 
 
 def ring(radius, z, sides=SIDES, spin=FLAT, centre=(0.0, 0.0)):
-    """A regular polygon at height z, counter-clockwise seen from above."""
     step = math.tau / sides
     angles = [spin + k * step for k in range(sides)]
     return [(centre[0] + radius * math.cos(a), centre[1] + radius * math.sin(a), z) for a in angles]
 
 
 def loft(sections, cap_start=True, cap_end=True):
-    """Joins rings of points into a tube. Every ring runs counter-clockwise seen from the end the
-    rings stack towards, and has the same length, or one point for a pole. Returns vertices, faces
-    and, for each face, the gap between rings it spans (a cap counts with the gap next to it)."""
     verts, faces, gaps, starts = [], [], [], []
     for section in sections:
         starts.append(len(verts))
@@ -77,7 +63,6 @@ def loft(sections, cap_start=True, cap_end=True):
 
 
 def solid(name, verts, faces, mats, face_mats=None):
-    """A mesh object; `face_mats` gives each face an index into `mats`."""
     obj = mesh(name, verts, faces, mats[0])
     for mat in mats[1:]:
         obj.data.materials.append(mat)
@@ -88,8 +73,6 @@ def solid(name, verts, faces, mats, face_mats=None):
 
 def lathe(name, profile, mats, gap_mats=None, sides=SIDES, spin=FLAT, centre=(0.0, 0.0),
           cap_start=True, cap_end=True, matrix=None):
-    """A solid of revolution from (radius, height) points, bottom to top; radius 0 is a pole.
-    `gap_mats` picks a material for each band between profile points."""
     sections = [ring(r, z, sides, spin, centre) if r > 0 else [(*centre, z)] for r, z in profile]
     verts, faces, gaps = loft(sections, cap_start, cap_end)
     if matrix is not None:
@@ -99,7 +82,6 @@ def lathe(name, profile, mats, gap_mats=None, sides=SIDES, spin=FLAT, centre=(0.
 
 
 def slab(name, outline, depth, mat, matrix):
-    """A flat solid: an (x, z) outline, counter-clockwise seen from the front, `depth` thick."""
     front = [(x, -depth / 2, z) for x, z in outline]
     back = [(x, depth / 2, z) for x, z in outline]
     verts, faces, _ = loft([back, front])
@@ -107,7 +89,6 @@ def slab(name, outline, depth, mat, matrix):
 
 
 def beam(name, start, end, radius, mat, sides=4):
-    """A prism from `start` to `end`, open at the start: a haft's butt faces the ground."""
     start, end = Vector(start), Vector(end)
     axis = end - start
     turn = Vector((0, 0, 1)).rotation_difference(axis.normalized()).to_matrix().to_4x4()
@@ -116,7 +97,6 @@ def beam(name, start, end, radius, mat, sides=4):
 
 
 def frame(origin, up, out):
-    """A matrix whose local +Z runs along `up` and local +X towards `out`."""
     z = Vector(up).normalized()
     x = (Vector(out) - Vector(out).dot(z) * z).normalized()
     y = z.cross(x)

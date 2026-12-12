@@ -1,22 +1,26 @@
-"""Théoden's idle and victory, "Forth Eorlingas" (../README.md, Idle and victory).
-
-- idle: Snowmane stepping high in place, neck arched, as the King rides the line, Herugrim held
-  aloft and swept across the front as he calls to it.
-- victory: Snowmane surges forward a stride as he points Herugrim at the foe, pulls up into a half-
-  rear as he whirls it overhead, then the sword raised to the sky with his cry.
-
-Chosen as option B of the roster study (../anim-study/roster/).
-"""
-
 import math
 
-from clips import Body, Keys, Steed, arc, fit, frames_for, hanging, haunches, hoof, mount_grounded, seated, sweep_dir, together
+from clips import (
+    Body,
+    Keys,
+    Steed,
+    arc,
+    fit,
+    frames_for,
+    hanging,
+    haunches,
+    hoof,
+    mount_grounded,
+    seated,
+    sweep_dir,
+    together,
+)
 from rig import Clip, V
+
 from character.eomer import rein, restless, up
 
 
 def kept(clips):
-    """His clips' wrapping (units/theoden.py)."""
     return hanging(hanging(fit(clips, between=True)), bone='hair')
 
 
@@ -26,10 +30,6 @@ PIAFFE = (('fore_l', 0.0, 0.22, 0.4), ('hind_r', 0.0, 0.22, 0.14), ('fore_r', 0.
 
 
 def rally_idle(rig, hand='r', seconds=2.4):
-    """Riding the line: Snowmane stepping high in place, a diagonal pair at a time, its neck arched
-    and its head tossing; the King tall in the saddle, Herugrim held aloft and swept from his right
-    across the front to his left and back, pointing along the line as he calls to it, his head
-    following the blade and thrown up on each call."""
     b = Body(rig, hand)
     m = Steed(rig)
     n = frames_for(seconds)
@@ -54,10 +54,6 @@ def rally_idle(rig, hand='r', seconds=2.4):
 
 
 def forth_victory(rig, hand='r', seconds=2.5):
-    """"Forth Eorlingas!": Herugrim drawn back, Snowmane surging forward a stride, the King leaning
-    into it, the blade pointed at the foe; pulled up into a half-rear as he whirls the sword round
-    over his head; down with a stamp, and the sword raised to the sky with his head thrown back,
-    Snowmane's neck arched and a foreleg up, held."""
     b = Body(rig, hand)
     m = Steed(rig)
     n = frames_for(seconds)

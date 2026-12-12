@@ -1,24 +1,3 @@
-"""Dáin, film-look study, design b: In his battle helm (designs.json).
-
-Built on design a (dain-a.py, a copy of ../units/dain.py): the same red beard with its forked locks
-and its moustache braided into upturned tusks, the same heavy plate. Over his head, in place of his
-bare crest, a squat battle helm of dark iron: a low dome on a band of trim, two short horns curving
-out and up from its sides, and a plate hanging from its brim over each cheek. A big round shield is
-on his left arm, held before him as Gimli holds his (../units/gimli.py), and his war hammer, shorter
-in the haft now, is in his right fist, upright and leaning forward.
-
-The team colour is the shield's face, seen from the front, and the tabard hanging from his belt, before
-and behind him: with his shield on his arm, its back is what shows past his left side from behind, so
-the tabard's back panel, under the slung shield at 1★, carries the team colour there.
-
-The rig is the 1★'s bones with Gimli's clips, for a weapon in one hand and a shield on the other arm:
-a chop of the hammer, and for his cast the shield driven forward (`bash`).
-
-    blender --background --factory-startup --python-exit-code 1 --python dain-b.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -85,8 +64,6 @@ def make_materials():
 
 
 def block(name, a, b, u, v, half_a, half_b, mat):
-    """A block from the rectangle round `a` to the one round `b`, each with half-sizes along the unit
-    vectors u and v: a tapered bar, a blade or a hammer's poll."""
     verts = []
     for c, (hu, hv) in ((a, half_a), (b, half_b)):
         verts += [c + su * hu * u + sv * hv * v for su, sv in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
@@ -392,8 +369,6 @@ BUTT_AT = -0.17
 
 
 def arm(side, shoulder, elbow, wrist, fist, fist_up):
-    """A sleeve of dark mail, a plate vambrace and a big fist closed round a grip running along
-    `fist_up`; the sleeve overlaps the forearm, so it bends at the elbow, as Gimli's; and his pauldron."""
     s = side[0]
     with bone(f'upper_arm_{s}'):
         tube(f'sleeve-{side}', shoulder, elbow, [(0, 0.104), (1.12, 0.084)], M['mail'])
@@ -461,8 +436,6 @@ CLIPS = hanging(fit({
 
 
 def build():
-    """Makes him in a fresh scene, every part bound to its bone and his joints marked, and returns
-    the rig to finish() him with."""
     reset()
     make_materials()
     legs()

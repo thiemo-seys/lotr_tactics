@@ -1,15 +1,3 @@
-"""Merry's options in the roster study (README.md here). His script leaves its clips unfitted
-(units/merry.py); these are kept in his hex by fit(), since the long blade reaches further in them.
-
-A is Gimli's Berserker (../study_clips.py) carried over to a Hobbit with a long blade and an empty
-guard hand: the blade cocked wide of his curls, the guard fist up before him, and in the victory the
-flat of the blade beaten twice on his guard forearm. B is a bold knife-fighter of Buckland: weaving
-on his feet, feinting with the barrow-blade and beckoning; then the stab that brought down the
-Witch-king, a salute as an esquire, and the blade up on a hop.
-
-Coordinates are the rig's: z up, the model faces -Y, its left is +X. Turns are (pitch, tilt, yaw).
-"""
-
 import math
 
 from clips import Body, Keys, arc, fit, frames_for, wave
@@ -20,14 +8,10 @@ WIDE = 0.4
 
 
 def guard(b, x=-0.08, y=-0.72, z=-0.05, elbow=(0.9, 0.1, -0.4)):
-    """The empty guard hand up before him, by its shoulder (Body.near())."""
     return b.arm(b.off, b.near(x, y, z, b.off), elbow=elbow)
 
 
 def berserker_idle(rig, hand='r', seconds=1.6):
-    """Gimli's Berserker idle for Merry: a low, wide crouch, bouncing on his toes four times a loop,
-    leaning in, the blade cocked wide of his curls and circling, the guard fist up before him, the
-    head darting from foe to foe."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -52,9 +36,6 @@ def berserker_idle(rig, hand='r', seconds=1.6):
 
 
 def berserker_victory(rig, hand='r', seconds=2.2):
-    """Gimli's Berserker victory for Merry: a crouch, then a roar, arms flung wide, the blade high,
-    head thrown back and the body shaking with it; then the flat of the blade beaten twice on his
-    guard forearm, held across before him, and raised high as he roars again."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -84,9 +65,6 @@ def berserker_victory(rig, hand='r', seconds=2.2):
 
 
 def fighter_idle(rig, hand='r', seconds=2.4):
-    """A knife-fighter on his toes: weaving from side to side, stepping onto each foot in turn, the
-    barrow-blade held low and forward and twice a loop feinting a quick jab, the guard hand out before
-    him beckoning the foe on, the head low and steady, cocked to one side."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -115,10 +93,6 @@ def fighter_idle(rig, hand='r', seconds=2.4):
 
 
 def esquire_victory(rig, hand='r', seconds=2.5):
-    """The stab that brought down the Witch-king: dropped low, the blade drawn back by his hip and
-    driven forward and up at full stretch; then up straight, heels together, the blade raised before
-    his face in an esquire's salute; then a hop with the blade thrust high, landing proud, the guard
-    fist on his hip."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg

@@ -1,36 +1,3 @@
-"""Lurtz, the Uruk-hai: an Archer of Isengard, in the Faceted style (docs/viewer-spec.md section 4).
-
-One of the great Orcs that Saruman bred, as the films' costume and creature design have the Uruk-hai:
-heavy and straight-legged, nearly as tall as a Man and upright where the Orcs of Mordor stoop, bald,
-broad and heavy, with skin of a dark brown-black and pale yellow eyes that show in it, and the White
-Hand of Saruman painted across his face in white. He draws a great bow hard to his jaw, a long arrow
-on the string, and a quiver of them rides his back. The team colour is his short ragged cape, open at
-the front, and the ragged flaps of his war-kilt before and behind; the White Hand is on the front
-flap, small and pale, as Gorbag bears the Moon of Morgul on his, and again between his shoulder
-blades.
-
-His 3★ model, the book moment (docs/viewer-spec.md section 4, "Star levels"): Lurtz as captain of
-the Uruk-hai archers at Parth Galen, whose arrows brought Boromir down: Aragorn found him "pierced
-with many black-feathered arrows" (The Two Towers, III 1). The same Uruk as lurtz.py, his face painted
-with the White Hand as at 1★, the palm over his nose and mouth and the fingers up over his eyes to
-under the rim of his helm, with his small swept-back ears and no tusks, drawing the same way, armed
-as their captain. He wears a hauberk of black mail, as the great Orcs do (the orc-chieftain in Moria
-is "clad in black mail from head to foot", The Fellowship of the Ring, II 5): its sleeves over his
-upper arms in rows of lighter and darker rings, and below his belt split over each thigh to the knee,
-with the plate of dark iron he wears at 1★ over its chest. His helm is a great helm of iron over his
-bald head, taller and peaked, tipped back so his eyes show under it, with cheek-plates, a guard over
-his nape and the S-rune of white metal large on its brow. And he draws the great yew bow of the
-Uruk-hai, "in length and shape like the bows of Men" (III 1), its tips capped, a black-feathered
-arrow on the string and a full quiver of them on his back. He keeps the broad-bladed sword of his 2★
-model (lurtz-2.py) at his hip. The team colour stays in his cape and the flaps of his war-kilt, with
-the White Hand on them. Fittings use `trim`: the helm's brow band, the buckle, the quiver's bands,
-the bracers' bands, the ferrules and capped tips of the bow and the sword's guard and pommel.
-
-    blender --background --factory-startup --python-exit-code 1 --python lurtz-3.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -123,7 +90,6 @@ def yaw(degrees):
 
 
 def posed(p):
-    """Where a point of the body, built upright and square, is once he turns into the draw."""
     p = Vector(p)
     s = smooth((p.z - TWIST_FROM) / TWIST_SPAN)
     p = yaw(HIPS_YAW + TWIST * s) @ p
@@ -137,7 +103,6 @@ def pose(objects):
 
 
 def bend(root, end, upper, lower, pole):
-    """The middle joint of a limb from root to end, its bones upper and lower long, bent towards pole."""
     root, end, pole = Vector(root), Vector(end), Vector(pole)
     axis = end - root
     reach = min(axis.length, upper + lower - 1e-3)
@@ -217,9 +182,6 @@ HAND_THUMB = [(-0.25, -0.18), (-0.24, 0.02), (-0.4, 0.2), (-0.46, 0.1)]
 
 
 def white_hand(name, plate, centre, size, facing):
-    """The White Hand laid flat on the triangles `plate`, which face along y (`facing` is -1 for a
-    face to the front and 1 for one to the back), its middle at `centre` (x, z)."""
-
     def at(u, v):
         x, z = centre[0] - facing * size * u, centre[1] + size * v
         return V(x, on_surface(plate, x, z) + facing * 0.005, z)
@@ -245,8 +207,6 @@ CAPE_SPAN = 290.0, 610.0
 
 
 def arc(rx, ry, cy, heights, fold=0.0, n=9):
-    """n points round the cape across CAPE_SPAN, at heights interpolated from (degrees from the
-    middle of his back, z); every other one pushed out by `fold`, for the folds."""
     start, end = CAPE_SPAN
     points = []
     for i in range(n):
@@ -333,7 +293,6 @@ def quiver():
 
 
 def fletching(name, base, up, length, width):
-    """Two crossed vanes of feather from `base` along `up`."""
     a, b = frame(up)
     verts, faces = [], []
     for w in (a, b):
@@ -372,12 +331,10 @@ NAPE = 1.24, 0.085
 
 
 def h(x, y, z):
-    """A point of the head, from HEAD in the head's own (unscaled) measure."""
     return HEAD + HEAD_SCALE * V(x, y, z)
 
 
 def head_point(x, y, z):
-    """Where a point of the head, in its own measure, is once the head turns."""
     return HEAD + yaw(HEAD_YAW) @ (HEAD_SCALE * V(x, y, z))
 
 
@@ -411,7 +368,6 @@ def head():
     paint(surface)
 
     def on(x, z, lift):
-        """A point of the head at (x, z) laid `lift` proud of its front, over the paint."""
         p = h(x, 0, z)
         return V(p.x, frontmost(surface, p.x, p.z) - lift, p.z)
 
@@ -436,13 +392,11 @@ def head():
 
 
 def triangles(verts, faces):
-    """The faces as triangles of points, fanned from each face's first point."""
     return [(Vector(verts[f[0]]), Vector(verts[f[i]]), Vector(verts[f[i + 1]]))
             for f in faces for i in range(1, len(f) - 1)]
 
 
 def frontmost(tris, x, z):
-    """The least y of the triangles under (x, z), seen along y: the front of the head there."""
     best = None
     for a, b, c in tris:
         det = (b.x - a.x) * (c.z - a.z) - (c.x - a.x) * (b.z - a.z)
@@ -470,8 +424,6 @@ PAINT_LIFT = 0.006
 
 
 def paint(tris):
-    """The White Hand laid on the front of the head (the triangles `tris`)."""
-
     def at(x, z, lift=PAINT_LIFT):
         p = h(x, 0, z)
         return V(p.x, frontmost(tris, p.x, p.z) - lift, p.z)
@@ -563,7 +515,6 @@ STAVE = [(-46, 0, 0), (-40.5, 0.018, 0.016), (-35, 0.022, 0.019), (-23, 0.029, 0
 
 
 def bow_axes():
-    """The arrow's direction, the way up the bow and the direction across the bow's plane."""
     y, e, c = (math.radians(a) for a in (AIM_YAW, ELEVATION, CANT))
     aim = V(math.sin(y) * math.cos(e), -math.cos(y) * math.cos(e), math.sin(e))
     right = aim.cross(V(0, 0, 1)).normalized()
@@ -578,8 +529,6 @@ def grip():
 
 
 def on_stave(degrees):
-    """The point of the stave's middle line that many degrees round the arc from the grip, and the
-    direction out of the arc there (the bow's back)."""
     aim, up, _ = bow_axes()
     a = math.radians(degrees)
     out = math.sin(a) * up + math.cos(a) * aim
@@ -626,7 +575,6 @@ SHOULDER = V(0.24, 0.0, 0.93)
 
 
 def arm(side, shoulder, fist, pole, fist_up, bracer):
-    """A bare arm from the shoulder to a fist at `fist`, its elbow bent towards `pole`, with a bracer."""
     reach = (fist - shoulder).normalized()
     elbow = bend(shoulder, fist - 0.055 * reach, UPPER_ARM, FOREARM, pole)
     wrist = fist - 0.055 * (fist - elbow).normalized()

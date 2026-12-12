@@ -1,20 +1,3 @@
-"""Gimli in the Storybook style, "ink and watercolour" (README.md).
-
-A storybook illustration come to life: flat, matte watercolour colours, a bold ink line round every
-shape, and elegant, exaggerated forms: a tall rounded helmet, a great sweeping beard tucked into the
-belt, a barrel body tapering to small boots and a big crescent axe.
-
-The ink line is an inverted hull: every part gets a copy pushed out along its normals, with its faces
-reversed, in the backface-culled `outline` material, so only its far side draws, as a rim round the
-shape. A rim only shows where a part's silhouette stands clear of what is behind it, so the parts are
-rounded layers that sit on one another rather than shapes that meet in a crease.
-
-    blender --background --factory-startup --python-exit-code 1 --python storybook.py -- <out.glb> [--flat]
-
---flat shades every face flat instead of smooth with sharp creases, to compare the two under toon
-shading (smooth won).
-"""
-
 import math
 import os
 import sys
@@ -47,8 +30,6 @@ INKED: list[tuple[bpy.types.Object, float]] = []
 
 
 def loft(rings, cap_start=True, cap_end=True, closed=False):
-    """Vertices and faces joining rings of points in order; a ring of one point is a pole.
-    `closed` joins the last ring back to the first, for a torus, and leaves the ends uncapped."""
     verts, faces, first = [], [], []
     for r in rings:
         first.append(len(verts))
@@ -72,7 +53,6 @@ def loft(rings, cap_start=True, cap_end=True, closed=False):
 
 
 def ellipse(z, rx, ry, n, cy=0.0, phase=0.0):
-    """n points round an ellipse at height z, from the front (-Y) towards the left (+X)."""
     return [
         Vector((rx * math.sin(a), cy - ry * math.cos(a), z))
         for a in (phase + 2 * math.pi * i / n for i in range(n))
@@ -80,7 +60,6 @@ def ellipse(z, rx, ry, n, cy=0.0, phase=0.0):
 
 
 def tube(points, radii, sides=6, phase=0.0, cap_start=True, cap_end=True):
-    """A tube along a path; a radius of 0 ends it in a point."""
     pts = [Vector(p) for p in points]
     axis = (pts[-1] - pts[0]).normalized()
     ref = Vector((0, 0, 1)) if abs(axis.z) < 0.7 else Vector((0, -1, 0))
@@ -98,7 +77,6 @@ def tube(points, radii, sides=6, phase=0.0, cap_start=True, cap_end=True):
 
 
 def revolve(profile, n, phase=0.0, cap_start=True, cap_end=True):
-    """Rings round the local Z axis from (radius, height) pairs; a radius of 0 is a pole."""
     rings = [
         [Vector((0, 0, h))]
         if r == 0
@@ -109,7 +87,6 @@ def revolve(profile, n, phase=0.0, cap_start=True, cap_end=True):
 
 
 def shade(obj, smooth=True, crease=50.0):
-    """Smooth shading with sharp edges past `crease` degrees, so toon bands follow the forms."""
     if smooth and SMOOTH:
         obj.data.shade_smooth()
         obj.data.set_sharp_from_angle(angle=math.radians(crease))
@@ -118,8 +95,6 @@ def shade(obj, smooth=True, crease=50.0):
 
 
 def shape(name, verts, faces, mats, face_mats=None, ink=LINE, smooth=True, crease=50.0):
-    """A part from vertices and faces, normals outward, with materials per face and an ink line
-    (`ink` is its weight, or None for none)."""
     obj = mesh(name, verts, faces, mats[0])
     for m in mats[1:]:
         obj.data.materials.append(m)
@@ -137,7 +112,6 @@ def shape(name, verts, faces, mats, face_mats=None, ink=LINE, smooth=True, creas
 
 
 def solid(name, kind, mat, ink=LINE, smooth=True, crease=50.0, **kwargs):
-    """A primitive part with its transform baked in, so its ink line is even in world space."""
     obj = primitive(kind, mat, **kwargs)
     obj.name = name
     obj.data.transform(obj.matrix_basis)
@@ -149,7 +123,6 @@ def solid(name, kind, mat, ink=LINE, smooth=True, crease=50.0, **kwargs):
 
 
 def pillow(name, mat, centre, size, turn=(0, 0, 0), ink=FINE):
-    """A small octahedron, smooth shaded into a soft lump: brows, a hand half hidden by the shield."""
     sx, sy, sz = size
     verts = [(sx, 0, 0), (-sx, 0, 0), (0, sy, 0), (0, -sy, 0), (0, 0, sz), (0, 0, -sz)]
     faces = [(0, 2, 4), (2, 1, 4), (1, 3, 4), (3, 0, 4), (2, 0, 5), (1, 2, 5), (3, 1, 5), (0, 3, 5)]
@@ -158,7 +131,6 @@ def pillow(name, mat, centre, size, turn=(0, 0, 0), ink=FINE):
 
 
 def place(verts, rotation, offset):
-    """Vertices turned by a rotation matrix and moved."""
     return [rotation @ Vector(v) + Vector(offset) for v in verts]
 
 
@@ -279,8 +251,12 @@ def cloak(m):
             for grid, k in ((outer, 1.0), (inner, 1.0 - 0.03 / ry)):
                 grid.append(Vector(((k * rx + ridge) * math.sin(phi), (k * ry + ridge) * math.cos(phi), zj)))
     verts = outer + inner
-    o = lambda r, c: r * cols + c
-    i = lambda r, c: len(outer) + r * cols + c
+    def o(r, c):
+        return r * cols + c
+
+    def i(r, c):
+        return len(outer) + r * cols + c
+
     faces = []
     for r in range(len(rows) - 1):
         for c in range(cols - 1):
@@ -337,8 +313,6 @@ def axe(m):
 
 
 def inked(parts):
-    """The ink line: for each part, a hull pushed out along its normals with its faces reversed, in a
-    backface-culled material, so only its far side shows, as a rim round the part."""
     ink = material('outline', INK, roughness=1.0, backface_culling=True)
     hulls = []
     for obj, weight in parts:

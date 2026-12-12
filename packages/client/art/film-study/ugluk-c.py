@@ -1,16 +1,3 @@
-"""Uglúk, design c of the film-look study: Bare-headed veteran (README.md, designs.json).
-
-Design a's Uruk (ugluk-a.py), dark-skinned in studded leather with the heavy cleaver, his black mane
-tied back: drawn into one thick tail from the back of his head, bound at the nape with a ring of trim,
-with no locks over his shoulders. His face is bare of paint, to show an old fighter's scars, pale on
-his dark skin: a gash down through his left brow and eye to the cheek, one across his right cheek and
-one up his forehead into his hair. His left tusk is broken off short. He carries a round shield in
-place of the tall one, the White Hand on its face. The team colour is the shield's face and the
-panels of his tabard below the belt. It imports design a; the rig and clips are the 1★ model's.
-
-    blender --background --factory-startup --python-exit-code 1 --python ugluk-c.py -- <out.glb>
-"""
-
 import importlib
 import math
 import os
@@ -64,8 +51,6 @@ def round_shield():
 
 
 def scars(tris):
-    """In place of the painted hand: his scars, each a strip laid on his face that tapers to its ends."""
-
     def at(x, z, lift=0.006):
         p = h(x, 0, z)
         return V(p.x, A.frontmost(tris, p.x, p.z) - lift, p.z)

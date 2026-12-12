@@ -1,22 +1,3 @@
-"""The Mouth of Sauron before the Black Gate: his 3★ model, the book moment (docs/viewer-spec.md
-section 4, "Star levels").
-
-The same Mouth of Sauron as mouth-of-sauron.py, with the Eye of his 2★ model (mouth-of-sauron-2.py)
-on his helm, at the moment of his parley in the books: he held up to the Captains of the West the
-tokens of Frodo's capture, "first a short sword that Sam had carried, and next a grey cloak with an
-elven-brooch, and last the coat of mithril-mail" (The Return of the King, V 10). He holds all three
-up in his left fist: the coat as at 1★, the grey cloak hanging behind it, longer, with its green
-leaf-brooch at the top, and Sam's short sword upright above his fist, its blade bright.
-
-This script builds the 1★ model with the Eye and the tokens in his fist (build()) and finishes it
-static, without its rig (kit.unbound()), as the book models are. His fittings use `trim` as on the
-1★ model.
-
-    blender --background --factory-startup --python-exit-code 1 --python mouth-of-sauron-3.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import importlib
 import os
 import sys
@@ -35,8 +16,6 @@ BLADE = 0.3
 
 
 def tokens(fist):
-    """The cloak and the sword, made in his left fist with the coat (mouth.left_arm()); returns the
-    top of what he holds up, the sword's point."""
     M['cloak'] = material('elven-cloak', ELVEN_GREY, roughness=0.9)
     M['brooch'] = material('brooch', BROOCH, roughness=0.5)
     M['steel'] = material('steel', STEEL, roughness=0.4, metallic=0.12)

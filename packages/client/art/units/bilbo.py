@@ -1,42 +1,3 @@
-"""Bilbo Baggins, the burglar of The Hobbit: Hobbit, Burglar, a 3-cost unit (docs/design.md section
-5), in the Faceted style of Gimli, the reference model (gimli.py, docs/viewer-spec.md section 4), and
-of Frodo's family (frodo.py): the same build, round face, curls and big bare feet.
-
-From the books rather than the films: a well-to-do, rather portly hobbit, old now and white-haired
-but spry, in a bottle-green waistcoat with bright brass buttons over a linen shirt and brown
-breeches, and no shoes. Over them, the hood and cloak he borrowed from Dwalin for his adventure, too
-big for him: a short cape over his shoulders, open down the front from a brass clasp at his throat,
-and the hood thrown back, hanging down his back in a long point to a brass tassel. He holds a short
-broad knife low by his hip, its back broken down to the point, a seax rather than a sword like
-Sting, and raises his other hand by his head, a finger leaning to his temple: a riddle in the dark.
-His head is cocked, one bushy white brow raised over a lopsided grin. No Ring shows.
-
-Hobbit proportions, as Frodo's: 0.86 to the top of his curls, the head a third of that, the roundest
-belly of the hobbits and feet bigger than life, thatched with grey. Told apart from the other
-hobbits by his white hair, the green waistcoat and its buttons, the raised hand and the short broad
-knife. The team colour is the borrowed cloak: the cape over his shoulders, seen from the front, from
-behind and from above, its two fronts framing his waistcoat, and the hood down his back. From
-behind, as the near side is seen, his white curls show above it, his raised hand and the knife
-either side of it, and his waistcoat and breeches below it.
-
-He is rigged as Frodo is (frodo.py, ../rig.py), the Hobbits' reference rig. To bend, his body is two
-pieces that meet under his belly, the breeches and the waistcoat's lower band on his hips and the
-rest of the waistcoat on his spine from a ring deep inside that band, and each sleeve is two, at the
-elbow; neither costs a triangle. Dwalin's hood swings behind him on a bone of its own, `cape`; the
-short cape rides his spine. His clips (../clips.py) are a Hobbit's, with a quick stab of the knife,
-drawn back wide of his round belly, and for his cast, Riddles in the Dark, a stab under his raised
-finger. His idle and victory are his own (../character/bilbo.py; ../README.md, Idle and victory).
-
-His fittings, the waistcoat's buttons, the clasp at his throat, the hood's tassel and the knife's
-cross-guard and pommel, use `trim`, which the client colours iron, silver or gold by star level
-(docs/viewer-spec.md section 4, "Star levels"). His 2★ model is bilbo-2.py, which imports this
-script and builds him with Sting in place of the seax (build()), and his 3★ model bilbo-3.py.
-
-    blender --background --factory-startup --python-exit-code 1 --python bilbo.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -132,7 +93,6 @@ THATCH_MIDDLE = (5.5, 0.62)
 
 
 def foot(name, ankle, yaw, inner):
-    """A big bare foot, its big toe towards `inner` (+1 for the right foot, -1 for the left)."""
     turn = Matrix.Rotation(math.radians(yaw), 3, 'Z')
     at = V(ankle.x, ankle.y, 0)
 
@@ -206,7 +166,6 @@ BUTTON_SIZE = 0.026
 
 
 def torso_ring(z, rings=TORSO):
-    """The torso's half-width, half-depth and centre y at height z."""
     for (z0, *low), (z1, *high) in pairwise(rings):
         if z0 <= z <= z1:
             t = (z - z0) / (z1 - z0)
@@ -215,14 +174,11 @@ def torso_ring(z, rings=TORSO):
 
 
 def torso_front(z):
-    """The front corner of the torso at height z: of the hips' piece below the ring under the belly,
-    and of the chest's above it."""
     _, ry, cy = torso_ring(z, TORSO if z <= TORSO[LOWER - 1][0] else CHEST)
     return V(0, cy - ry, z)
 
 
 def clear(p, gap):
-    """p, moved forward or back until it is at least `gap` outside the torso."""
     if not TORSO[0][0] <= p.z <= TORSO[-1][0]:
         return p
     rx, ry, cy = torso_ring(p.z)
@@ -336,7 +292,6 @@ def head():
 
 
 def head_ring(z):
-    """The head's half-width, half-depth and centre y at height z."""
     for (z0, *low), (z1, *high) in pairwise(HEAD):
         if z0 <= z <= z1:
             t = (z - z0) / (z1 - z0)
@@ -404,8 +359,6 @@ ELBOW = 0.02
 
 
 def arm(side, shoulder, elbow, wrist, up):
-    """A full linen sleeve gathered at the wrist, in two that overlap at the elbow, and a big fist;
-    `up` is where its thumb points. Returns the fist's centre and its axes: ahead, up and across."""
     s = side[0]
     with bone(f'upper_arm_{s}'):
         past = 1 + ELBOW / (elbow - shoulder).length
@@ -453,7 +406,6 @@ def knife(made=None):
 
 
 def seax(fist):
-    """The knife from the fist out: returns its point and the way its edge faces."""
     level = V(KNIFE.y, -KNIFE.x, 0).normalized()
     upright = level.cross(KNIFE).normalized()
     if upright.z < 0:
@@ -493,7 +445,6 @@ CAPE_GAPS = [0.012, 0.028, 0.0, 0.0]
 
 
 def cape_ring(rx, ry, cy, gap, side, back, front, clearance):
-    """Nine points round the cape from its left front edge to its right, `clearance` outside him."""
     ring = []
     for i in range(9):
         a = math.radians(270 + gap + (360 - 2 * gap) * i / 8)
@@ -543,8 +494,6 @@ def hood():
 
 
 def cock(objects, pivot, degrees):
-    """Tips objects sideways about the forward axis through `pivot`, to his left (+X) for positive
-    degrees: the head cocked."""
     tip = Matrix.Rotation(math.radians(degrees), 4, 'Y')
     turning = Matrix.Translation(pivot) @ tip @ Matrix.Translation(-pivot)
     for obj in objects:
@@ -567,10 +516,6 @@ RIG = Rig(
 
 
 def build(blade=None):
-    """Makes him in a fresh scene, every part bound to its bone and his joints marked, and returns
-    the rig to finish() him with. His 2★ model (bilbo-2.py) passes Sting as `blade`, a function
-    that makes it from his right fist out, which he holds in place of the seax, bound to his hand as
-    it is, before he leans."""
     reset()
     make_materials()
     legs()

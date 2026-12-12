@@ -1,24 +1,12 @@
-"""The Mouth of Sauron's idle and victory, "The Herald" (../README.md, Idle and victory).
-
-- idle: Tall and still, his weight shifting slowly, he holds the tokens up before him and gives them a
-  slow shake, as if to show them, while his open hand turns over at his side in scorn and his helm
-  tilts, mocking.
-- victory: He throws his head back and laughs, his body jerking with it, his open hand spread wide
-  and the tokens held high; then lowers his head to leer at the fallen, and holds.
-
-Made for him when he joined the roster, in the manner of the roster study's picks (../anim-study/roster/).
-"""
-
 import math
 
 from clips import Body, Keys, fit, frames_for, wave
 from rig import Clip, V
+
 from character.common import feet
 
 
 def herald(rig, hand='r', seconds=3.2):
-    """Tall, his weight shifting slowly; the tokens held up and shaken slowly twice a loop; his open
-    hand turning over at his side; his helm tilting one way, then the other."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -39,8 +27,6 @@ def herald(rig, hand='r', seconds=3.2):
 
 
 def laughs(rig, hand='r', seconds=2.6):
-    """Head thrown back, laughing, the body jerking with each laugh, the open hand flung out wide and
-    the tokens held high; then the head lowered to leer at the fallen; held."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg

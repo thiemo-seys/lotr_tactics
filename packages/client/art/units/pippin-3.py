@@ -1,33 +1,3 @@
-"""Peregrin Took, Pippin: Hobbit, Archer, a 1-cost unit (docs/design.md section 5), in the Faceted
-style of Gimli, the reference model (gimli.py, docs/viewer-spec.md section 4), and of Frodo's family
-(frodo.py): the same build, round face, curls and big bare feet.
-
-His 3★ model, the book moment (docs/viewer-spec.md section 4, "Star levels"): Pippin as a Guard of
-the Citadel of Minas Tirith, Ernil i Pheriannath, the same hobbit as pippin.py, after the films'
-costume design, with his light-brown curls, a little taller from the Ent-draughts of Fangorn: his
-body is longer, so he stands about 5% taller, with his head and feet as they were. He wears the black
-and silver of the Guard (The Return of the King, V 4): a small hauberk whose rings are "black as
-jet", showing below the surcoat and on his upper arms, with the cream shirt of his 1★ model at his
-forearms; a short black surcoat with the token of the Tree in silver on the breast; and a
-high-crowned helm "set with a silver star in the centre of the circlet". The helm is silver, as the
-Guards' helms are "wrought of mithril" (V 1). The book gives Pippin's own helm small raven-wings, but
-black wings vanish against the board at game size, so it has the small white wings of sea-birds that
-the Guards wear (V 1). His curls show under it at the sides and the back. He keeps his cloak of
-Lórien, clasped with the green leaf and opened a little at the front to show the Tree; the
-barrow-blade of his 2★ model (pippin-2.py), "the written blade of Westernesse" he fights with before
-the Black Gate (V 10); and the stone cocked to throw. The silver is a light, neutral grey, never blue.
-
-The team colour is the cloak. At 1★ it is his waistcoat, which the Guard's black covers here, so the
-cloak, flung back off his throwing shoulder and wrapped round his left side, carries it: seen from the
-front as its collar and the panel across his chest, and from behind across his back to his seat. His
-fittings, the leaf's setting, the belt buckle, the pouch's ring and the blade's cross-guard and
-pommel, use `trim`.
-
-    blender --background --factory-startup --python-exit-code 1 --python pippin-3.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -113,8 +83,6 @@ def lerp(a, b, t):
 
 
 def twisted(point, low=TWIST_LOW, high=TWIST_HIGH, degrees=TWIST):
-    """Where twist() carries a point: turned about the upright axis, by nothing below `low`, by the
-    whole of `degrees` above `high` and smoothly more in between; to his left (+X) for positive."""
     t = min(max((point.z - low) / (high - low), 0.0), 1.0)
     a = math.radians(degrees) * t * t * (3 - 2 * t)
     c, s = math.cos(a), math.sin(a)
@@ -122,8 +90,6 @@ def twisted(point, low=TWIST_LOW, high=TWIST_HIGH, degrees=TWIST):
 
 
 def twist(objects, low=TWIST_LOW, high=TWIST_HIGH, degrees=TWIST):
-    """Twists objects built square about the upright axis through the origin, more the higher they
-    are, as a thrower winds up: unlike turn() it bends, so parts that meet still meet."""
     for obj in objects:
         for v in obj.data.vertices:
             v.co = twisted(v.co, low, high, degrees)
@@ -150,7 +116,6 @@ THATCH_MIDDLE = (5.5, 0.62)
 
 
 def foot(name, ankle, yaw, inner):
-    """A big bare foot, its big toe towards `inner` (+1 for the right foot, -1 for the left)."""
     turn = Matrix.Rotation(math.radians(yaw), 3, 'Z')
     at = V(ankle.x, ankle.y, 0)
 
@@ -240,8 +205,6 @@ TREE_FOOT = 0.36
 
 
 def tree(rings):
-    """The Tree broidered in silver on the breast of the surcoat, laid on its flat front between the
-    belt and the chest."""
     front = []
     for low, high in ((2, 3), (3, 4)):
         p, q, r, s = rings[low][5], rings[low][6], rings[high][6], rings[high][5]
@@ -255,7 +218,6 @@ def tree(rings):
 
 
 def fittings():
-    """The belt buckle, on the front of the torso below the surcoat's Tree."""
     box('buckle', V(0, -0.117, 0.31), [V(1, 0, 0), V(0, 0, 1), V(0, 1, 0)], (0.025, 0.022, 0.008), M['trim'], 0.85)
 
 
@@ -314,7 +276,6 @@ def head():
 
 
 def head_ring(z):
-    """The head's half-width, half-depth and centre y at height z."""
     for (z0, *low), (z1, *high) in pairwise(HEAD):
         if z0 <= z <= z1:
             t = (z - z0) / (z1 - z0)
@@ -538,8 +499,6 @@ def grown(point):
 
 
 def grow(objects):
-    """Lengthens the body between the ankles and the neck and carries what is above it up, the
-    barrow-blade with his fist."""
     rigid = [o for o in objects if o.name.split('.')[0] in RIGID]
     grip = next(o for o in rigid if o.name.startswith('grip'))
     anchor = sum((v.co for v in grip.data.vertices), V(0, 0, 0)) / len(grip.data.vertices)

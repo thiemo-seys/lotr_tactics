@@ -1,26 +1,14 @@
-"""Gorbag's idle and victory, "Jeer" (../README.md, Idle and victory).
-
-- idle: A bow-legged waddle from foot to foot, the drawn bow snapping from one target to the next,
-  his head bobbing in a cackle.
-- victory: He leans in and jabs the arrow at the fallen foe twice, beats his chest with it, cackles
-  with the bow shaken over his head, then leers down at the foe, the arrow pointed at it.
-
-Chosen as option B of the roster study (../anim-study/roster/).
-"""
-
 import math
 
 from clips import Body, Bow, Keys, fit, frames_for, turned, wave
 from rig import Clip, V, aligning
-from character.common import bob, feet
 
+from character.common import bob, feet
 
 BOW = 'l'
 
 
 def held_up(b, w, out, height, lean, ahead=0.0):
-    """The bow held up at arm's length, upright on its string's line, its face out to its side (as the
-    library's `aloft`), `ahead` of the shoulder (a share of the arm, forward when positive)."""
     up = turned(V(0, 0, 1), (0, b.yaw(-lean), 0))
     face = b.out(1, 0, 0)
     face = (face - face.dot(up) * up).normalized()
@@ -28,13 +16,10 @@ def held_up(b, w, out, height, lean, ahead=0.0):
 
 
 def snap(u, turns=2, sharp=5.0):
-    """-1 to 1 over a loop, held one way, then snapped to the other, `turns` times each way."""
     return math.tanh(sharp * math.sin(math.tau * turns * u)) / math.tanh(sharp)
 
 
 def jeer_idle(rig, seconds=2.4):
-    """A bow-legged waddle from foot to foot, a heel lifting with each, the drawn bow snapping from one
-    target to the next as the chest turns, his head thrust forward and bobbing in a cackle twice a loop."""
     b = Body(rig, BOW)
     w = Bow(rig, BOW)
     n = frames_for(seconds)
@@ -58,9 +43,6 @@ def jeer_idle(rig, seconds=2.4):
 
 
 def jeer_victory(rig, seconds=2.6):
-    """The bow dropped to his side as he leans in over the fallen foe and jabs the arrow at it twice,
-    jeering; then his fist, the arrow in it, beaten twice on his chest; a cackle, head back and the
-    bow shaken over his head; and he leans in again, leering, the arrow pointed down at the foe."""
     b = Body(rig, BOW)
     w = Bow(rig, BOW)
     n = frames_for(seconds)

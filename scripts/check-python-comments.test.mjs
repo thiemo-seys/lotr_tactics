@@ -1,4 +1,4 @@
-// Tests for the Python comment check (check-python-comments.py), run by `pnpm test` with Node's own test runner.
+// Tests for the Python comment and docstring check (check-python-comments.py), run by `pnpm test` with Node's own test runner.
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -20,8 +20,8 @@ function check(source) {
 }
 
 describe('check-python-comments', () => {
-  it('passes code without comments, a # in a string and a docstring included', () => {
-    const result = check('"""A docstring."""\nCOLOUR = "#aa3322"\nx = f"{1}#"\n');
+  it('passes code without comments or docstrings, with a # in a string and a string assigned', () => {
+    const result = check('COLOUR = "#aa3322"\nx = f"{1}#"\nUSAGE = """usage: x"""\nprint("a")\n');
     assert.equal(result.status, 0, result.stdout + result.stderr);
   });
 
@@ -35,5 +35,19 @@ describe('check-python-comments', () => {
     const result = check('import os  # noqa: F401\n');
     assert.equal(result.status, 1);
     assert.match(result.stdout, /example\.py:1: comment '# noqa: F401'/);
+  });
+
+  it('fails a module, function or class docstring', () => {
+    const result = check('"""The module."""\n\n\ndef f():\n    """What f does."""\n    return 1\n\n\nclass C:\n    """A C."""\n');
+    assert.equal(result.status, 1);
+    assert.match(result.stdout, /example\.py:1: docstring 'The module\.'/);
+    assert.match(result.stdout, /example\.py:5: docstring 'What f does\.'/);
+    assert.match(result.stdout, /example\.py:10: docstring 'A C\.'/);
+  });
+
+  it('fails a bare string anywhere else, such as under an assignment', () => {
+    const result = check('x = 1\n"""What x is."""\n');
+    assert.equal(result.status, 1);
+    assert.match(result.stdout, /example\.py:2: docstring 'What x is\.'/);
   });
 });

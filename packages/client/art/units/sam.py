@@ -1,39 +1,3 @@
-"""Samwise Gamgee: Hobbit, Guardian, a 1-cost unit (docs/design.md section 5), in the Faceted style
-of Gimli, the reference model (gimli.py, docs/viewer-spec.md section 4), and of Frodo's family
-(frodo.py): the same build, round face, curls and big bare feet.
-
-After the films' costume design, as the gardener of Bag End setting out: a sturdy, plain-spoken
-hobbit, the stoutest of the four, sun-browned, with sandy curls. He wears a cream linen shirt with its
-sleeves rolled to the elbows and a waistcoat over it, and no cloak. He carries the heaviest pack of
-the four, with the cooking gear inside, a coil of grey rope strapped on top and his gardener's straw
-hat tied to its back. He has a short sword but no shield, so he guards with what he has: the broader
-of his two pans, raised in his left hand like a buckler, its black iron bottom to the enemy, and the
-sword upright in his right. He stands square on his big bare feet, planted to hold his ground.
-
-Hobbit proportions, as Frodo's, a little broader: 0.88 to the top of his curls, the head a third of
-that, the roundest belly of the four. The team colour is his waistcoat, from the belt to his
-shoulders, seen from the front between the pack's straps and from above, with the shirt's open
-collar round his neck. From behind, as the near side is seen, his sandy curls show above the pack,
-the straw hat and the rope on it, and the pan and the sword either side.
-
-He is rigged as Frodo is (frodo.py, the Hobbits' reference rig): every part bound to the bone it
-moves with, his joints marked as the parts round them are built, and his body in two pieces that
-meet at the belt, which costs no triangles; his legs and arms already bend at the knee cuffs and the
-rolled sleeves. He has the 16 bones: the pack sits against his back and moves with his spine, its
-straps lying over his shoulders and down the waistcoat, and the hat with it. His clips (../clips.py)
-run as Frodo's do; he chops with the sword, and for his cast, Loyal, braces behind the pan thrust up
-before him. His idle and victory are his own (../character/sam.py; ../README.md, Idle and victory).
-
-His fittings, the sword's cross-guard and pommel, the buckles on the pack's straps and the buckle
-that fastens its flap, use `trim`, which the client colours iron, silver or gold by star level
-(docs/viewer-spec.md section 4, "Star levels"). His 2★ model is sam-2.py, which imports this script
-and builds him in the grey-green cloak of Lórien (build()), and his 3★ model sam-3.py.
-
-    blender --background --factory-startup --python-exit-code 1 --python sam.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -132,7 +96,6 @@ THATCH_MIDDLE = (5.5, 0.62)
 
 
 def foot(name, ankle, yaw, inner):
-    """A big bare foot, its big toe towards `inner` (+1 for the right foot, -1 for the left)."""
     turn = Matrix.Rotation(math.radians(yaw), 3, 'Z')
     at = V(ankle.x, ankle.y, 0)
 
@@ -276,7 +239,6 @@ def head():
 
 
 def head_ring(z):
-    """The head's half-width, half-depth and centre y at height z."""
     for (z0, *low), (z1, *high) in pairwise(HEAD):
         if z0 <= z <= z1:
             t = (z - z0) / (z1 - z0)
@@ -340,8 +302,6 @@ L_SHOULDER, L_ELBOW, L_WRIST = V(0.156, 0.0, 0.5), V(0.25, 0.02, 0.375), V(0.272
 
 
 def arm(side, shoulder, elbow, wrist, up):
-    """A linen sleeve rolled to the elbow, the bare forearm and a big fist; `up` is where its thumb
-    points. Returns the middle of the fist. The rolled sleeve overlaps the forearm, so it bends."""
     s = side[0]
     with bone(f'upper_arm_{s}'):
         tube(f'sleeve-{side}', shoulder, elbow, [(0, 0.056), (1.1, 0.064)], M['shirt'])
@@ -376,7 +336,6 @@ def pan():
 
 
 def iron(fist):
-    """The pan from the fist up: returns its middle and the way its bottom faces."""
     along = PAN_UP
     turn = math.radians(PAN_TURN)
     ahead = V(math.sin(turn), -math.cos(turn), 0)
@@ -418,7 +377,6 @@ def sword():
 
 
 def blade(fist):
-    """The sword from the fist up: returns its point and the way its right-hand edge faces."""
     width = V(1, 0, 0)
     width = (width - width.dot(SWORD) * SWORD).normalized()
     flat = SWORD.cross(width).normalized()
@@ -480,8 +438,6 @@ COIL = V(0, 0.282, 0.611), (0.092, 0.06), 0.024
 
 
 def pack_ring(z, w, front, back, wrap):
-    """Seven points round the bag counter-clockwise from above, from its left side round the flat
-    back to the front, whose corners wrap forward."""
     middle = (front + back) / 2
     return [V(w, middle, z), V(0.85 * w, back, z), V(-0.85 * w, back, z), V(-w, middle, z),
             V(-0.72 * w, front - wrap, z), V(0, front, z), V(0.72 * w, front - wrap, z)]
@@ -530,7 +486,6 @@ BUCKLE = 0.026, 0.022
 
 
 def on_chest(tree, p, lift):
-    """The nearest point to p on the chest, `lift` out from it, and the chest's outward normal there."""
     at, normal, _, _ = tree.find_nearest(p)
     if normal.dot(V(at.x, at.y, 0)) < 0:
         normal = -normal
@@ -559,7 +514,6 @@ def straps():
 
 
 def buckle(name, centre, along, out):
-    """A square buckle lying on a strap: `along` runs down the strap and `out` away from it."""
     out = out.normalized()
     along = (along - along.dot(out) * out).normalized()
     across = along.cross(out)
@@ -587,9 +541,6 @@ PACK_IN, PACK_TIP = 0.045, 0.025
 
 
 def build(cloak=None):
-    """Makes him in a fresh scene, every part bound to its bone and his joints marked, and returns
-    the rig to finish() him with. His 2★ model (sam-2.py) passes its cloak as `cloak`, a function that
-    makes it on his spine, round his shoulders and under the pack, before he leans."""
     reset()
     make_materials()
     legs()

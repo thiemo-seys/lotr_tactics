@@ -1,37 +1,3 @@
-"""Dáin Ironfoot, King under the Mountain: his 3★ model, the book moment (docs/viewer-spec.md
-section 4, "Star levels").
-
-The same old Dwarf as dain.py, after the films' costume: bareheaded, his head shaved at the sides
-under a crest of red hair swept back to his nape, his red beard forked into two clasped locks and his
-moustache braided into two tusks curling up past his cheeks, in heavy plate rimmed with gold over a
-skirt of dark mail. Here he is at his height and his end: King under the Mountain, old, venerable and
-rich by Glóin's news at Rivendell (The Fellowship of the Ring, II 1), at the Gate of Erebor in the War
-of the Ring, where he stood over the body of King Brand of Dale until he fell (The Return of the King,
-Appendix A). He fights as the Dwarves of the Iron Hills do, with his weapon in both hands and his
-round shield slung at his back ("In battle they wielded heavy two-handed mattocks", The Hobbit, "The
-Clouds Burst"), not with his shield on his arm and his weapon raised in one hand, as Gimli's 3★
-fights at Helm's Deep:
-
-- His war hammer raised over his left shoulder to strike, higher and steeper than the 1★ holds it,
-  its head above his crest.
-- The crown of Erebor on his bare head: a deep gold band round it above his brows, with eight broad
-  peaks touching like a range of mountains, the one over his brow the tallest, as the Lonely Mountain
-  stands alone, and his red crest rising through it.
-- A long king's cloak in the team colour, falling from his shoulders behind his pauldrons to his
-  heels, under the slung shield.
-- A raven of Erebor perched on his right pauldron, for the ravens that were the messengers of the
-  Kings under the Mountain (The Hobbit, "Not at Home").
-
-The team colour is the cloak, seen from behind and from the sides, the shield's face over it, and the
-tabard that hangs from his belt over the front of his mail, seen from the front. Fittings use `trim`:
-the clasps on his beard's locks, the belt buckle, the shield's rim and boss and the hammer's socket
-and butt cap. The crown and the rims of his pauldrons are gold, not trim.
-
-    blender --background --factory-startup --python-exit-code 1 --python dain-3.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -98,8 +64,6 @@ def make_materials():
 
 
 def block(name, a, b, u, v, half_a, half_b, mat):
-    """A block from the rectangle round `a` to the one round `b`, each with half-sizes along the unit
-    vectors u and v: a tapered bar, a blade or a hammer's poll."""
     verts = []
     for c, (hu, hv) in ((a, half_a), (b, half_b)):
         verts += [c + su * hu * u + sv * hv * v for su, sv in ((-1, -1), (1, -1), (1, 1), (-1, 1))]

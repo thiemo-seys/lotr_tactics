@@ -1,31 +1,3 @@
-"""An Orc grunt: the summon of the Orc trait and Gothmog's ability (packages/sim/src/data/units.ts,
-SUMMONS), in the Faceted style (docs/viewer-spec.md section 4).
-
-A plain Orc of Mordor, of Gorbag's family (gorbag.py sets the Orcs' look) but a little smaller and
-plainer: about 1.1 to the top of its helm as it stoops, squat and broad, with long arms, bowed legs and
-its head thrust forward on a bull neck. A jutting, tusked jaw, a flat nose and big pointed ears under a
-crude iron cap with a nose-guard; sallow, olive-grey skin, a dark leather jerkin and heavy boots. It
-carries a crude axe, a broad, notched blade on a short haft, and its other fist hangs empty and ready.
-
-Its livery, the Orcs' colour (packages/client/src/livery.json), is its ragged cowl over its shoulders and
-hump and its tabard's flaps before and behind, so it shows from in front, behind and above; the tabard's
-front bears the Red Eye of Mordor. Its fittings, the belt buckle and the band round the axe's haft, use
-`trim`, which the client colours iron at 1★, the only star level a summon has.
-
-It is rigged as the Orcs are (gorbag.py, ../README.md, Monsters and summons): every part is bound to the
-bone it moves with, the stoop is in the rest pose, and its legs bend at the knee where the thigh and shin
-meet, its arms at the elbow and its body at the belt. It has no ability, so it never casts and has six
-clips, without `cast` (../rig.py, Timing.wanted()). The client draws it at its own size, as it does
-every model, not as a small pawn.
-
-The body is built in the measure of Gorbag's and shrunk to the grunt's size at the end (SCALE), joints
-and all, so the clips are made for the grunt as it stands.
-
-    blender --background --factory-startup --python-exit-code 1 --python orc-grunt.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so its right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -34,6 +6,7 @@ import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from clips import fit
 from kit import (
     BOOTS,
     CLOTH,
@@ -55,7 +28,6 @@ from kit import (
     tube,
     wind,
 )
-from clips import fit
 from rig import Rig, hold, joint
 
 SKIN = 0x75705F
@@ -103,7 +75,6 @@ CURL_SPAN = 0.22
 
 
 def hunched(p):
-    """Where a point of the upright body is once it stoops."""
     p = Vector(p)
     t = min(max((p.z - MID.z) / CURL_SPAN, 0.0), 1.0)
     if t > 0:
@@ -118,14 +89,12 @@ def hunch(objects):
 
 
 def shrink(objects):
-    """Shrinks the grunt, built in Gorbag's measure, to its own size about the origin on the ground."""
     for obj in objects:
         for v in obj.data.vertices:
             v.co = SCALE * v.co
 
 
 def bend(root, end, upper, lower, pole):
-    """The middle joint of a limb from root to end, its bones upper and lower long, bent towards pole."""
     root, end, pole = Vector(root), Vector(end), Vector(pole)
     axis = end - root
     reach = min(axis.length, upper + lower - 1e-3)
@@ -239,7 +208,6 @@ CROWN = (0, 0.02, 0.36)
 
 
 def h(x, y, z):
-    """A point of the head, from HEAD in the head's own (unscaled) measure."""
     return HEAD + HEAD_SCALE * V(x, y, z)
 
 
@@ -279,7 +247,6 @@ def features():
     face, jaw = front(1), front(0)
 
     def on(tris, x, z, lift):
-        """A point of the head at (x, z) laid `lift` proud of the surface `tris`."""
         p = h(x, 0, z)
         return V(p.x, on_surface(tris, p.x, p.z) - lift, p.z)
 
@@ -310,7 +277,6 @@ def features():
 
 
 def cap():
-    """A crude iron cap, pointed, its rim low on the brow, with a nose-guard down over the nose."""
     rim = ellipse(0, 0.0, 0, 0.152, 0.16, 8, 22.5)
     rim = [h(p.x, p.y, 0.205 + 0.05 * max(p.y, 0) / 0.16) for p in rim]
     middle = [h(p.x, p.y + 0.01, 0.285) for p in ellipse(0, 0, 0, 0.125, 0.13, 8, 22.5)]
@@ -398,7 +364,6 @@ UPPER_ARM, FOREARM = 0.27, 0.28
 
 
 def arm(side, shoulder, fist, pole, fist_up):
-    """An arm from the shoulder to a fist at `fist`, its elbow bent towards `pole`."""
     reach = (fist - shoulder).normalized()
     wrist_at = fist - 0.05 * reach
     elbow = bend(shoulder, wrist_at, UPPER_ARM, FOREARM, pole)
@@ -436,8 +401,6 @@ CLIPS = fit({
 
 
 def build():
-    """Makes it in a fresh scene, every part bound to its bone and its joints marked, shrinks it to its
-    size and returns the rig to finish() it with."""
     reset()
     make_materials()
     legs()

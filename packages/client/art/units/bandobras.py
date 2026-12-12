@@ -1,42 +1,3 @@
-"""Bandobras "Bullroarer" Took on his horse: Hobbit, Rider, Captain-in-the-saddle (docs/viewer-spec.md
-section 4).
-
-From the books: the Old Took's great-grand-uncle, "so huge (for a hobbit) that he could ride a horse",
-four foot five, who charged the goblins of Mount Gram in the Battle of the Green Fields and knocked their
-king Golfimbul's head clean off with a wooden club, so that it sailed a hundred yards and went down a
-rabbit-hole; and so the game of golf was invented (The Hobbit, I; The Fellowship of the Ring, Prologue).
-Neither book nor film gives more of his look, so the rest is this model's own, as a Hobbit after Frodo,
-the Hobbits' reference (frodo.py): a round face and belly, brown curls, no beard, a white shirt, a
-waistcoat and breeches, and big bare feet thatched with curling hair, hanging well above where a Man's
-stirrups would be. He is a big hobbit, his head and body Frodo's at 1.1 times the size, and sits a
-smaller horse than the Men's, the shared one in ../mounts.py at 0.82 (horse(scale=...)), a palomino with
-a pale mane and tail and a white blaze. His club, in his right fist, is a long knobbly cudgel of dark
-wood, held up beside him; his left hand holds the reins.
-
-About 1.33 to the top of his curls in the saddle, his horse's ears at 1.03. The team colour is his
-waistcoat, from the front; a short cape over his shoulders down his back, from behind and from above;
-and the horse's saddle-cloth and breast strap. Everything else is linen, earth, gold and dark wood.
-
-He is rigged as Éomer is (eomer.py, the reference rider): he and his horse are one model on one
-armature, the horse rigged by horse() with bones of its own (mount_...) and his hips hanging from its
-body. To bend, his body is Frodo's, the breeches on his hips and the waistcoat on his spine from inside
-the belt, his legs a thigh and a shin, his sleeves two at the elbow; his cape has its own bone. His
-attack is the library's mounted `cut`, the club brought down beside the horse's shoulder; his cast,
-Bullroarer, is his own (bullroarer(), below): the club drawn back high behind his head, then swung
-down and through low beside the horse's shoulder and on up before him in a golfer's full swing, his
-eyes following the blow out across the field. His idle and victory are his own
-(../character/bandobras.py; ../README.md, Idle and victory).
-
-His fittings, the belt buckle, the waistcoat's buttons, the iron ring binding his club's head and the
-horse's browband, use `trim`, which the client colours iron, silver or gold by star level
-(docs/viewer-spec.md section 4, "Star levels"). His 2★ model is bandobras-2.py, which imports this
-script and builds him with his gear (build()), and his 3★ model bandobras-3.py.
-
-    blender --background --factory-startup --python-exit-code 1 --python bandobras.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand, with the club, is at -X.
-"""
-
 import math
 import os
 import sys
@@ -111,7 +72,6 @@ LEANING = Matrix.Translation(SEAT) @ Matrix.Rotation(math.radians(LEAN), 4, 'X')
 
 
 def carried(p):
-    """Where a point of Frodo's build goes on him."""
     return CARRY @ Vector(p)
 
 
@@ -230,7 +190,6 @@ def hairline(degrees):
 
 
 def hair():
-    """Frodo's mop of curls (frodo.py), in fewer, bigger curls."""
     centre, (rx, ry, rz) = MOP
     n = HAIR_POINTS
     rings = [[], [], [], []]
@@ -329,8 +288,6 @@ CLUB_UP = V(-0.12, -0.32, 0.94).normalized()
 
 
 def arm(side, shoulder, elbow, wrist, up):
-    """A full linen sleeve gathered at the wrist, in two that overlap at the elbow, and a big fist;
-    `up` is where its thumb points. Returns the middle of the fist."""
     s = side[0]
     with bone(f'upper_arm_{s}'):
         past = 1 + ELBOW / (elbow - shoulder).length
@@ -406,10 +363,6 @@ def reins(mount, fist):
 
 
 def bullroarer(rig, seconds=0.8, height=4):
-    """The club drawn back level behind his shoulder, his body wound round to it and his eye on the foe;
-    swung down and through, low beside the horse's right shoulder, at its height on frame `height`,
-    and on up before him, his body unwinding after it and his head up to watch the blow sail away;
-    held, and back to the saddle. Timed to the sim (timed())."""
     b = Body(rig, 'r')
     m = Steed(rig)
     n = frames_for(seconds)
@@ -449,10 +402,6 @@ CLIPS = fit({
 
 
 def build(gear=None, raised=None):
-    """Makes him and his horse in a fresh scene, every part bound to its bone and the joints marked,
-    and returns the rig to finish() them with. His 2★ model (bandobras-2.py) passes its gear as `gear`,
-    a function that makes it on him before he leans; his 3★ model (bandobras-3.py) builds the horse
-    unrigged with a foreleg `raised` (mounts.horse()), and gets no rig back."""
     reset()
     make_materials()
     mount = horse(COAT, POINTS, blaze=BLAZE, tack='saddle-cloth', raised=raised, turn=20, rigged=raised is None,

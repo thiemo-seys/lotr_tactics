@@ -1,22 +1,3 @@
-"""The animation study's clips: five pairs of `idle` and `victory` for Gimli, each less subtle than
-the library's `ready` and `raise` (README.md here). Each is a clip style as clips.py writes them, a
-function of the rig, so the one chosen can join the library as it is.
-
-1. bold: the library's own idle and victory turned up: deep breaths, a big shift of weight and a
-   look round; a leap with the axe thrust up and pumped twice.
-2. swagger: the axe propped on his shoulder, rocking on his heels; the axe planted head down to lean
-   on, and a belly laugh.
-3. berserker: a low, wide crouch, bouncing on his toes, axe cocked and shield up; a roar with his
-   arms flung wide, then the axe beaten on the shield.
-4. bounce: a springy bob in time, the axe swinging like a pendulum; a hop, the axe twirled at his
-   side, and a hero's pose.
-5. warden: the axe stood head down by his foot, a hand on its butt, a slow look across the field;
-   three stamps with the axe thrust up on each, a war cry.
-
-Coordinates are the rig's: z up, the model faces -Y, its left is +X. Turns are (pitch, tilt, yaw)
-degrees: pitch tips the top forward, tilt to its left, yaw turns the front to its left.
-"""
-
 import math
 
 from clips import Body, Keys, arc, frames_for, wave
@@ -24,19 +5,16 @@ from rig import Clip, V
 
 
 def bob(f, n, cycles=1, phase=0.0):
-    """0 to 1 and back over a loop, `cycles` times: 0 on frame 0 (with no phase), 1 halfway."""
     return 0.5 - 0.5 * math.cos(math.tau * (cycles * f / n + phase))
 
 
 def bump(f, start, end):
-    """0 outside frames start to end, rising smoothly to 1 halfway between and back."""
     if f <= start or f >= end:
         return 0.0
     return math.sin(math.pi * (f - start) / (end - start)) ** 2
 
 
 def feet(b, lift_l=None, lift_r=None):
-    """Both feet's channels: where they stand, or moved by an offset each."""
     ch = {}
     for s, off in (('l', lift_l), ('r', lift_r)):
         at = b.rest[f'foot_{s}_at']
@@ -45,20 +23,15 @@ def feet(b, lift_l=None, lift_r=None):
 
 
 def axe_up(b, height=0.98, theta=0.0, out=0.08, ahead=-0.05):
-    """The axe hand thrust up: the fist `height` arm's reach over the shoulder, the haft `theta`
-    degrees from upright towards the front, the blade outwards."""
     aim, _ = arc(theta)
     return b.arm(b.hand, b.near(out, ahead, height), b.rig.aim(b.hand, aim, b.out(1, 0, 0)), (0.9, 0.2, -0.3))
 
 
 def shield_at(b, x, y, z, elbow=(0.9, 0.1, -0.4)):
-    """The shield hand at a point by its shoulder (Body.near()), the shield facing as it rests."""
     return b.arm(b.off, b.near(x, y, z, b.off), elbow=elbow)
 
 
 def bold_idle(rig, hand='r', seconds=2.4):
-    """`ready` turned up: two deep breaths that lift the shoulders, a big shift of weight from foot
-    to foot, the head looking well round, the axe rocking and lifting with each breath."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -81,8 +54,6 @@ def bold_idle(rig, hand='r', seconds=2.4):
 
 
 def bold_victory(rig, hand='r', seconds=1.6):
-    """A crouch to gather, a leap with the axe thrust up, a landing, then the axe pumped twice and
-    held high, chest out, the shield arm flung wide."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -107,14 +78,11 @@ def bold_victory(rig, hand='r', seconds=1.6):
 
 
 def shouldered(b, lift=0.0):
-    """The axe propped on his shoulder: the fist before it, the haft back over it, the blade up."""
     return b.arm(b.hand, b.near(0.06, -0.5, -0.4 + lift),
                  b.aim((0.08, 0.8, 0.58), (1.0, 0.0, 0.2)), (0.8, 0.2, -0.55))
 
 
 def swagger_idle(rig, hand='r', seconds=3.0):
-    """The axe propped on his shoulder, chest out, rocking from heel to toe, the head turning slowly
-    to look about him, the axe hefted on the shoulder twice a loop, the shield hand on his hip."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -137,8 +105,6 @@ def swagger_idle(rig, hand='r', seconds=3.0):
 
 
 def swagger_victory(rig, hand='r', seconds=2.2):
-    """The axe swung up and planted head down before him, a hand on its butt to lean on, the other on
-    his hip; then a belly laugh, head thrown back and shoulders shaking, which settles into a grin."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -169,8 +135,6 @@ def swagger_victory(rig, hand='r', seconds=2.2):
 
 
 def berserker_idle(rig, hand='r', seconds=1.6):
-    """A low, wide crouch, bouncing on his toes four times a loop, leaning in, the axe cocked by his
-    head and circling, the shield up before him, the head darting from foe to foe."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -195,8 +159,6 @@ def berserker_idle(rig, hand='r', seconds=1.6):
 
 
 def berserker_victory(rig, hand='r', seconds=2.2):
-    """A crouch, then a roar: arms flung wide, the axe and the shield high, head thrown back and the
-    body shaking with it; then the axe beaten twice on the shield, and held high as he roars again."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -226,8 +188,6 @@ def berserker_victory(rig, hand='r', seconds=2.2):
 
 
 def bounce_idle(rig, hand='r', seconds=2.0):
-    """A springy bob, four times a loop, the body rolling side to side on every other beat, the head
-    nodding on the off-beat, and the axe and the shield swinging opposite ways like pendulums."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -251,8 +211,6 @@ def bounce_idle(rig, hand='r', seconds=2.0):
 
 
 def bounce_victory(rig, hand='r', seconds=2.2):
-    """A crouch and a hop, the axe thrown up; a landing; the axe twirled twice at his side; then a
-    hop into a hero's pose, feet wide, the axe held up on high, the shield forward."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -282,8 +240,6 @@ def bounce_victory(rig, hand='r', seconds=2.2):
 
 
 def grounded_axe(b, lift=0.0):
-    """The axe stood head down by his right foot, his hand on the butt of its haft, in the model's
-    own frame so it stays put while the body moves."""
     grip, tip, _, _ = b.rig.held(b.hand)
     reach = (tip - grip).length + 0.21
     at = V(b.side * 0.40, -0.2, reach + 0.05 + lift)
@@ -293,9 +249,6 @@ def grounded_axe(b, lift=0.0):
 
 
 def warden_idle(rig, hand='r', seconds=3.2):
-    """Standing over the axe stood head down by his foot, a hand on its butt: slow, deep breaths, the
-    weight leaning towards the axe and back, a long look across the field from one side to the
-    other, and once a loop the axe lifted and knocked down on the ground."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -318,8 +271,6 @@ def warden_idle(rig, hand='r', seconds=3.2):
 
 
 def warden_victory(rig, hand='r', seconds=2.4):
-    """The axe swept up, the shield to his chest; three stamps, right, left, right, the axe thrust up
-    on each as he cries out; then a last cry, head back, the axe on high and the shield fist up."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg

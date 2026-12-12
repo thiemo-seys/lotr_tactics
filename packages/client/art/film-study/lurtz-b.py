@@ -1,15 +1,3 @@
-"""Lurtz, design b of the film-look study: Under a helm (README.md, designs.json).
-
-Design a (lurtz-a.py), the films' Uruk-hai archer with his dark skin, bare arms, chest plate and
-huge black bow, under the Uruk-hai's helm: a deep bowl of dark iron that covers his skull and his
-face down to the nose, with a keel along its crown that juts forward over the brow, two slanted
-eye-holes his pale eyes glint in, and the White Hand painted on its front, the palm over the face
-plate and the fingers spread up the bowl. His heavy jaw shows under it. It imports design a and
-builds its head in place of the bald one; the rig and clips are the 1★ model's.
-
-    blender --background --factory-startup --python-exit-code 1 --python lurtz-b.py -- <out.glb>
-"""
-
 import importlib
 import os
 import sys
@@ -63,8 +51,6 @@ def rings_of(table):
 
 
 def helmed():
-    """The head under the helm, in place of design a's features(): his jaw, the helm with its keel,
-    eye-holes and the White Hand."""
     rings = rings_of(JAW)
     verts, faces, _ = loft(rings)
     faces.append(tuple(range(8)))

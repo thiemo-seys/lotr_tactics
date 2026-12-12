@@ -1,17 +1,3 @@
-"""Galadriel's options in the roster study (README.md here).
-
-A, Berserker: a battle stance with the star-glass for a weapon: crouched low, light on her toes, the
-light cocked high by her head and her open hand held out before her to ward; a roar with the light
-and the hand flung wide that shakes her, the light thrust out at the foe twice, and raised high.
-B, In character (Lady of Light): she seems to float, rising and sinking and swaying, the light
-carried round in a slow circle before her and her other hand weaving under it; then drawn in, she
-rises tall with both arms flung up, the light high and her head thrown back as the power shakes her
-(her "All shall love me and despair"), and sinks back to calm, the light held to her breast.
-
-Wrapped as units/galadriel.py wraps her clips: her gown hangs plumb (robed()), and what her hands hold
-is kept in the hex and out of the ground (fit()).
-"""
-
 import math
 
 from clips import Body, Keys, fit, frames_for, robed, wave
@@ -20,19 +6,14 @@ from study_clips import bob, feet
 
 
 def glass(b, x, y, z, elbow=(0.9, 0.2, -0.3)):
-    """The light's hand at a point by its shoulder, (x outwards, y, z) shares of the arm's reach."""
     return b.arm(b.hand, b.near(x, y, z), None, elbow)
 
 
 def palm(b, x, y, z, elbow=(0.8, 0.1, -0.5)):
-    """The open hand at a point by its shoulder, (x outwards, y, z) shares of the arm's reach."""
     return b.arm(b.off, b.near(x, y, z, b.off), None, elbow)
 
 
 def berserker_idle(rig, hand='r', seconds=1.8, hops=3):
-    """Crouched low with the feet wide, bouncing on her toes `hops` times a loop and leaning in, the
-    light cocked high by her head and circling, the open hand held out before her to ward, the head
-    darting from foe to foe."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -54,9 +35,6 @@ def berserker_idle(rig, hand='r', seconds=1.8, hops=3):
 
 
 def berserker_victory(rig, hand='r', seconds=2.4):
-    """A crouch, the light drawn to her breast; a roar, the arms flung wide, the light high on one side
-    and the open hand on the other, the head thrown back and the body shaking with it; then the light
-    thrust out at the foe twice with a stamp, and held high overhead."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -86,9 +64,6 @@ def berserker_victory(rig, hand='r', seconds=2.4):
 
 
 def lady_idle(rig, hand='r', seconds=3.2):
-    """Seeming to float: rising and sinking slowly, swaying in a figure of eight, the light carried
-    round in a slow circle before her at the height of her face and her open hand weaving under it the
-    other way, the head tilting after it."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -109,9 +84,6 @@ def lady_idle(rig, hand='r', seconds=3.2):
 
 
 def lady_victory(rig, hand='r', seconds=2.8):
-    """The light drawn in to her breast as she bows over it; then she rises tall with both arms flung
-    up and out, the light high, the head thrown back, and the power shakes her; then she sinks back to
-    calm, the light held to her breast, the open hand out low beside her, the head a little bowed."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg

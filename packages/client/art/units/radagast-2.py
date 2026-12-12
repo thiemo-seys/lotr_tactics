@@ -1,25 +1,3 @@
-"""Radagast the Brown, of the Istari: his 2★ model, with his gear (docs/viewer-spec.md section 4,
-"Star levels").
-
-The 1★ Radagast (radagast.py) plus one piece, a badger at his heel. He "has much lore of herbs and
-beasts" (The Fellowship of the Ring, II 2) and "spent his days among the wild creatures" (Unfinished
-Tales, "The Istari"). It trots at his right heel, low and broad, its coat grizzled grey-brown and its
-legs black, its head white with a black bar over each eye. It is turned a little out from him, so
-each of the game's cameras sees it three-quarters on, its barred head included, beside his robe and
-clear of it.
-
-Everything else is as at 1★: the team colour on his hat and his sash, and `trim` on his fittings.
-
-It is rigged as the 1★ is: this script imports radagast.py, builds him with the badger at his heel
-(radagast.build()), and finishes him with the 1★'s rig, so he has the same bones and clips and moves
-as he does at 1★ (../README.md, Gear models). The badger is bound to `root`: it stands where it is
-on the ground as he moves, dazed or falling, and goes where the viewer moves him.
-
-    blender --background --factory-startup --python-exit-code 1 --python radagast-2.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand, with the bird, is at -X.
-"""
-
 import importlib
 import math
 import os
@@ -56,7 +34,6 @@ BADGER_LEGS = [(0.075, -0.09), (-0.075, -0.09), (0.08, 0.1), (-0.08, 0.1)]
 
 
 def badger():
-    """The badger, made last in the 1★'s build, on the ground at his right heel and bound to `root`."""
     M['badger'] = material('badger', BADGER, roughness=0.95)
     M['badger_white'] = material('badger-white', BADGER_WHITE, roughness=0.9)
     M['badger_black'] = material('badger-black', BADGER_BLACK, roughness=0.9)

@@ -1,43 +1,3 @@
-"""Shagrat, captain of the Tower of Cirith Ungol: an Orc Guardian and Captain of Mordor, in the Faceted
-style (docs/viewer-spec.md section 4).
-
-Of Gorbag's family (gorbag.py), which sets the Orcs' look: the heavy, jutting jaw with tusks, the flat
-nose and slanted eyes under a shelf of brow. But Shagrat as the books have him: "a large orc with long
-arms that, as he ran crouched, reached to the ground" (The Return of the King, VI 1). So he is big and
-heavy, broad in the chest, hunched over at the shoulders as the Orcs of Mordor stoop, about 1.33 to the
-top of his head as he stands, with long arms that hang to his knees. His skin is the swart grey-brown
-of the Orcs of the Tower, his eyes a red glare under the brow, his tusks long, his left ear torn short;
-bare-headed, a crest of coarse black hair runs over his skull from his brow to his nape. He wears a
-cuirass of black iron plates over a skirt of mail, broad pauldrons of rusted iron, iron bracers,
-greaves and knee-cops. He is a Guardian: a tall shield held forward on his left arm, bearing the Red
-Eye of Mordor, the badge of the Tower's garrison; and a heavy, broad orc-blade in his right fist,
-widening to a clipped end, its edge out to his right. He is a Captain: a short ragged cape hangs from
-his shoulders down his back.
-
-The team colour is the shield's face round the Eye, his cape, and his tabard: a ragged panel hanging
-from his belt before him and one behind. From behind, his crest, the cape, the pauldrons, the blade
-and the back of the shield show.
-
-He is rigged as Gorbag, the Orcs' reference (gorbag.py, ../rig.py), with the Orcs' run, his shield held
-up before him as he runs. His attack is an overhand chop with the long arm; his cast (Captain of the
-Tower) sweeps the blade round the foes about him and brings the shield up to cover himself. Stunned,
-he sways and his guard drops; falling, he lays his shield down before him as he kneels. His idle and
-victory are his own (../character/shagrat.py; ../README.md, Idle and victory). His body is built
-upright, as Uglúk's is (ugluk.py), and bent by hunched(); his legs bend at the knee, where the thigh
-and the greave overlap, and his body at the belt, where the cuirass starts inside it; the tabard
-hangs from the belt on his hips and the cape from his spine, so the rig costs no triangles.
-
-His fittings use `trim`, which the client colours iron, silver or gold by star level
-(docs/viewer-spec.md section 4, "Star levels"): the binding round the shield's rim, the blade's guard
-and pommel, the belt buckle, the rivets on his pauldrons and the studs across his chest. The Eye
-stays red: it is a device, not a fitting. His 2★ model is shagrat-2.py, which builds him with a helm
-of the Tower (build()), and his 3★ model shagrat-3.py.
-
-    blender --background --factory-startup --python-exit-code 1 --python shagrat.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand, with the blade, is at -X.
-"""
-
 import math
 import os
 import sys
@@ -47,6 +7,7 @@ import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from clips import Body, Keys, fit, frames_for, sweep_dir, timed
 from kit import (
     BOOTS,
     EYES,
@@ -72,7 +33,6 @@ from kit import (
     tube,
     wind,
 )
-from clips import Body, Keys, fit, frames_for, sweep_dir, timed
 from rig import Clip, Rig, hold, joint
 
 SKIN = 0x4A433C
@@ -116,7 +76,6 @@ def new_objects(before):
 
 
 def bend(root, end, upper, lower, pole):
-    """The middle joint of a limb from root to end, its bones upper and lower long, bent towards pole."""
     root, end, pole = Vector(root), Vector(end), Vector(pole)
     axis = end - root
     reach = min(axis.length, upper + lower - 1e-3)
@@ -136,7 +95,6 @@ CURL_SPAN = 0.22
 
 
 def hunched(p):
-    """Where a point of the upright body is once he stoops."""
     p = Vector(p)
     t = min(max((p.z - MID.z) / CURL_SPAN, 0.0), 1.0)
     if t > 0:
@@ -204,7 +162,6 @@ STUDS = [(-0.12, 0.79), (0.12, 0.79), (-0.19, 0.9), (0.0, 0.92), (0.19, 0.9)]
 
 
 def surface_ring(z):
-    """The upright torso's half-width, half-depth and centre y at height z."""
     for (z0, *a), (z1, *b) in pairwise(TORSO):
         if z0 <= z <= z1:
             t = (z - z0) / (z1 - z0)
@@ -213,7 +170,6 @@ def surface_ring(z):
 
 
 def surface(x, z, side):
-    """The y of the upright torso's front (side -1) or back (side 1) at x and height z."""
     rx, ry, cy = surface_ring(z)
     angles = (math.radians(a) for a in (202.5, 247.5, 292.5, 337.5))
     corners = [(rx * math.cos(a), ry * math.sin(a)) for a in angles]
@@ -226,7 +182,6 @@ def surface(x, z, side):
 
 
 def rivet(name, at, out, size=0.022, rise=0.018):
-    """A rivet's head: a low four-sided point standing `rise` proud of the surface at `at`, along `out`."""
     out = Vector(out).normalized()
     cone(name, at - 0.004 * out, at + rise * out, size, M['trim'], n=4, phase=45, back=None)
 
@@ -297,8 +252,6 @@ CAPE_RAGS = [0.08, 0.11, 0.13, 0.09, 0.14, 0.1, 0.12, 0.08]
 
 
 def cape_ring(rx, ry, cy, heights, fold=0.0, n=9):
-    """n points round CAPE_SPAN at heights interpolated from (degrees from the middle of his back, z),
-    every other one pushed out by `fold`."""
     start, end = CAPE_SPAN
     points = []
     for i in range(n):
@@ -375,12 +328,10 @@ TOP = (0, 0.03, 0.375)
 
 
 def h(x, y, z):
-    """A point of the head, from HEAD in the head's own (unscaled) measure."""
     return HEAD + HEAD_SCALE * V(x, y, z)
 
 
 def head(helm=None):
-    """His head on `head`, and with `helm` (his 2★ model's), the helm made in place of the crest."""
     with bone('head'):
         features(crest=helm is None)
         if helm is not None:
@@ -460,7 +411,6 @@ SLIT = [(0.0, 0.135), (0.022, 0.06), (0.0, -0.01), (-0.022, 0.06)]
 
 
 def on_shield(u, v, w):
-    """A point of the shield: u across, v up, and w forward of the plane of its edge, on its curve."""
     bulge = BULGE * (1 - min((u / SHIELD_W) ** 2, 1.0))
     return SHIELD_CENTRE + SHIELD_TURN @ V(u, -(bulge + w), v)
 
@@ -543,8 +493,6 @@ UPPER_ARM, FOREARM = 0.34, 0.33
 
 
 def arm(side, shoulder, fist, pole, fist_up, ahead=None):
-    """An arm from the shoulder to a fist at `fist`, its elbow bent towards `pole`; the fist points
-    along the forearm, or along `ahead` when it grips something square to it."""
     s = side[0]
     reach = (fist - shoulder).normalized()
     elbow = bend(shoulder, fist - 0.06 * reach, UPPER_ARM, FOREARM, pole)
@@ -577,7 +525,6 @@ TIGHTEN = 6
 
 
 def captain(rig, seconds=0.8, height=4):
-    """His cast, timed to the sim (timed()): sweep, sweep back, and the shield up."""
     b = Body(rig, 'r')
     n = frames_for(seconds)
     leg = b.leg
@@ -619,10 +566,6 @@ CLIPS = fit({
 
 
 def build(helm=None, bundle=None):
-    """Makes him in a fresh scene, every part bound to its bone and his joints marked, and returns the
-    rig to finish() him with. His 2★ model (shagrat-2.py) passes its helm as `helm`, a function that
-    makes it on his head, in place of his crest; his 3★ model (shagrat-3.py) passes `bundle`, made
-    after his arms."""
     reset()
     make_materials()
     legs()

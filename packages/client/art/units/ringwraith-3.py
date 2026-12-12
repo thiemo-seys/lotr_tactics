@@ -1,28 +1,3 @@
-"""A Ringwraith, one of the Nine, as Frodo saw them on Weathertop when he put on the Ring: its 3★
-model, the book moment (docs/viewer-spec.md section 4, "Star levels").
-
-From The Fellowship of the Ring, I 11, "A Knife in the Dark": with the Ring on, Frodo could see
-beneath their black wrappings. "In their white faces burned keen and merciless eyes; under their
-mantles were long grey robes; upon their grey hairs were helms of silver; in their haggard hands were
-swords of steel." It is the same tall, gaunt Ringwraith as ringwraith.py, stooping forward, with the
-ragged mantle in the team colour, the black cloak with its torn hem, the Morgul-knife low in its right
-hand and the long sword of its 2★ model (ringwraith-2.py) held up in its left. But the hood has
-fallen back onto its shoulders, its lining in the team colour, and the Ringwraith shows as the Ring
-shows it: a white, gaunt face, long in the chin and hollow in the cheeks, with keen eyes burning pale
-in dark sockets; a helm of silver, open-faced, rising to a peak over the crown as the hood did; long
-grey hair from under it to the shoulders; and the black cloak parted above and below the belt on the
-long grey robe.
-
-The eyes burn a pale, cold white, never red or blue, and the silver is a light grey. It wears a helm,
-not a crown: the tallest of them, crowned, is the Witch-king (witch-king.py). No Ring is shown, though
-the scene is seen through it. The fittings, the clasp, the buckle, the bosses on the shoulders and
-the guards and pommels of the knife and the sword, use `trim`.
-
-    blender --background --factory-startup --python-exit-code 1 --python ringwraith-3.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so its right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -82,7 +57,6 @@ def make_materials():
 
 
 def nearest_on_polyline(points):
-    """A function giving the point on the bent line through `points` nearest to a point."""
     points = [Vector(p) for p in points]
 
     def nearest(c):
@@ -99,9 +73,6 @@ def nearest_on_polyline(points):
 
 
 def limb(name, points, radii, mats, band_mats=None, n=6, phase=0.0, squash=1.0):
-    """A faceted tube along the bent line through `points`, with a ring of radius `radii[k]` at each,
-    square to the bend there and not twisting along it. A last radius of 0 ends it in a point; the
-    other end is open, to hide inside another part."""
     points = [Vector(p) for p in points]
     dirs = [(b - a).normalized() for a, b in zip(points, points[1:])]
     axes = [dirs[0]] + [(a + b).normalized() for a, b in zip(dirs, dirs[1:])] + [dirs[-1]]
@@ -124,8 +95,6 @@ def limb(name, points, radii, mats, band_mats=None, n=6, phase=0.0, squash=1.0):
 
 
 def dags(name, edge, tips, mat, inside):
-    """Ragged points hanging from a run of vertices `edge`: one per edge between them, each given as
-    (where along the edge it hangs, how far out it flares, its z)."""
     verts = list(edge)
     faces = []
     for k, (a, b) in enumerate(zip(edge, edge[1:])):
@@ -430,7 +399,6 @@ BOSS = 0.58
 
 
 def cloak_at(z):
-    """The cloak's ring at height `z`, between the rings of CLOAK_RINGS round it."""
     for low, high in zip(CLOAK_RINGS, CLOAK_RINGS[1:]):
         if low[0] <= z <= high[0]:
             t = (z - low[0]) / (high[0] - low[0])
@@ -439,8 +407,6 @@ def cloak_at(z):
 
 
 def fittings():
-    """The clasp at the throat, the belt cinching the cloak at the waist with its buckle, and a boss
-    pinning the mantle on each shoulder; the knife's guard and pommel are in knife()."""
     w, h, rise = CLASP_SIZE
     out = V(0, -1, 0.2).normalized()
     verts = [CLASP + V(0, 0, h), CLASP + V(w, 0, 0), CLASP - V(0, 0, h), CLASP - V(w, 0, 0), CLASP + rise * out]

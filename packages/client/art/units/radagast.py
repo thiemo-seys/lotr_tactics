@@ -1,51 +1,3 @@
-"""Radagast the Brown, of the Istari: a Sorcerer, in the Faceted style (docs/viewer-spec.md section 4).
-
-Drawn from the books, not the films: the wizard of Rhosgobel by Mirkwood, a master of shapes and
-changes of hue, with much lore of herbs and beasts; birds are especially his friends. Gandalf's
-people (gandalf.py): an old man robed to the ground, a beard and a broad hat, a little bent. But he
-is stouter and rougher than Gandalf: an earth-brown robe with a ragged hem, a short mantle of moss
-green with a leafy edge, a grey-brown beard, a wide floppy hat with a low rounded crown instead of
-Gandalf's tall point, and a herb pouch at his hip.
-
-A Sorcerer by his staff: a crooked branch, held in his left hand, still in leaf at its head. His
-birds are his own mark: one on the crown of his hat, one on the staff's leaves with its wings up,
-and one on his right fist, which he holds up before him.
-
-About 1.45 to the hat's brim; the crown, the staff and the birds go higher. The team colour is his
-hat, seen from every side and from above, and a sash round his middle knotted at his right hip, its
-ends hanging down his robe. The birds stay greys and browns, and everything else is earth and moss.
-
-He is rigged as Gandalf, the Istari's reference (gandalf.py, ../rig.py), with the Istari's run, his
-staff planted beside him in his left hand (fit(pole='l')). His robe to the ground is in three
-pieces, as Gandalf's is: the chest on the spine, from a ring inside the sash; the skirt and the sash
-on the hips, down inside the robe below the knees; and the robe below the knees, with its ragged
-hem, on a bone of its own, `robe`, which hangs plumb under him, twists after his knees as he strides
-and rests on the ground as he sinks into it (robed()). His legs are hidden but for the boots, which
-step out from under the hem. His beard is short enough to stay on his head. The bird on his fist
-sits on a bone of its own, `bird`, so it can fly. The split costs 24 triangles, paid for with 26
-nobody sees: the robe's band from the shoulders to the neck, under the mantle, and the staff's ring
-inside his fist.
-
-He points his staff at the foe to shoot (point), as Gandalf does. For his cast (Flock) he calls his
-birds down on the foe: crouched over the staff with his fist drawn in, he flings both up, the staff
-high and the fist thrown up before his face, and the bird on it leaps off and flies out and up
-towards the foe, circles back and lands on his fist again (flock). His idle and victory are his own
-(../character/radagast.py; ../README.md, Idle and victory).
-
-His few fittings, a brooch on the hat's band, the ring his sash is drawn through beside the knot, the
-clasp of the herb pouch's flap, and the staff's ferrule and a band binding it below its fork, use
-`trim`, which the client colours iron, silver or gold by star level (docs/viewer-spec.md section 4,
-"Star levels"). With the rig they would be 8 triangles over the budget, so triangles nobody sees pay
-for them: his brows are open at the back, where they lie on his brow, his thumb has no side against
-his fist, and the staff's side shoot is open at its end, inside its leaves. His 2★ model is
-radagast-2.py, which imports this script and builds him with a badger at his heel (build()), and his
-3★ model radagast-3.py.
-
-    blender --background --factory-startup --python-exit-code 1 --python radagast.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand, with the bird, is at -X.
-"""
-
 import math
 import os
 import sys
@@ -55,6 +7,7 @@ import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from clips import fit, robed
 from kit import (
     BOOTS,
     EYES,
@@ -80,7 +33,6 @@ from kit import (
     trim_material,
     tube,
 )
-from clips import fit, robed
 from rig import Rig, hold, joint
 
 ROBE = 0x7B6346
@@ -118,12 +70,10 @@ STOOP_FROM, STOOP_TO, STOOP = 0.6, 1.15, 0.06
 
 
 def bent(point):
-    """Where the stoop carries a point of the body built upright."""
     return stooped(point, STOOP_FROM, STOOP_TO, STOOP)
 
 
 def since(before):
-    """The objects made since `before`, a set of the scene's objects."""
     return [o for o in bpy.context.scene.objects if o not in before]
 
 
@@ -133,7 +83,6 @@ def carry(objects, offset):
 
 
 def tilt(objects, pivot, back, side=0.0):
-    """Tips objects back (towards +Y) by `back` degrees and to his left (+X) by `side` degrees."""
     rotation = Matrix.Rotation(math.radians(side), 4, 'Y') @ Matrix.Rotation(math.radians(-back), 4, 'X')
     turning = Matrix.Translation(pivot) @ rotation @ Matrix.Translation(-pivot)
     for obj in objects:
@@ -141,10 +90,6 @@ def tilt(objects, pivot, back, side=0.0):
 
 
 def bird(name, seat, facing, size=1.0, wings=0.0, tilt_up=18.0):
-    """A chunky little bird perched with its feet at `seat`, facing along `facing` (a direction in the
-    ground plane): a round body with a buff breast, a round head, a short dark beak and a cocked tail.
-    `wings` above 0 raises its wings that high, as it balances on a swaying perch. Its body tips up
-    at the front by `tilt_up` degrees."""
     f = V(facing[0], facing[1], 0).normalized()
     u = V(0, 0, 1)
     s = f.cross(u)
@@ -235,8 +180,6 @@ PELVIS, WAIST = V(0, 0.0, 0.62), V(0, 0.1, 0.74)
 
 
 def skirt_at(z, degrees, out=0.0):
-    """A point on the skirt between its pleats, at height z and `degrees` round from +X, or `out`
-    beyond it."""
     for (z0, rx0, ry0, cy0, _), (z1, rx1, ry1, cy1, _) in pairwise(SKIRT):
         if z0 <= z <= z1:
             t = (z - z0) / (z1 - z0)
@@ -287,7 +230,6 @@ RING_AT, RING_Z, RING = 0.64, 0.742, (0.034, 0.016)
 
 
 def flat_ring(name, centre, out, up, outer, inner):
-    """A flat square ring of `trim` facing along `out`: four bands round a square hole."""
     out = out.normalized()
     up = (up - up.dot(out) * out).normalized()
     across = up.cross(out)
@@ -470,8 +412,6 @@ BROOCH_Z = 0.021
 
 
 def droop(a):
-    """How far the brim's edge hangs at `a` radians round from +X: turned up in front (-Y), down at
-    the sides and lowest behind."""
     front = -math.sin(a)
     return 0.06 * max(front, 0.0) ** 2 - 0.05 * (1 - abs(front)) - 0.07 * max(-front, 0.0)
 
@@ -517,8 +457,6 @@ R_FIST = V(-0.45, -0.175, 1.05)
 
 
 def arm(side, shoulder, elbow, wrist, fist, grip, thumb=0):
-    """A wide sleeve to the elbow, a bell sleeve on the forearm and a big fist closed round a grip
-    running along `grip`, each on its bone, with the joints of the arm. Returns the top of the fist."""
     s = side[0]
     shoulder = bent(shoulder)
     with bone(f'upper_arm_{s}'):
@@ -596,7 +534,6 @@ def staff():
 
 
 def branch():
-    """Builds the staff, its leaves and its bird, and returns the top of the staff."""
     points, radii = [], []
     for t, r, kink in STAFF:
         if t is None:
@@ -635,9 +572,6 @@ RIG = Rig(bones={'robe': ('root', 'robe_top', 'robe_foot'), 'bird': ('hand_r', '
 
 
 def build(badger=None):
-    """Makes him in a fresh scene, every part bound to its bone and his joints marked, and returns
-    the rig to finish() him with. His 2★ model (radagast-2.py) passes its badger as `badger`, a
-    function that makes it, last, on the ground at his heel."""
     reset()
     make_materials()
     boot('boot-right', RIGHT_ANKLE, RIGHT_YAW)

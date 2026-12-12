@@ -1,14 +1,3 @@
-"""Gimli as a hand-carved, hand-painted wooden game piece: the Carved style of the art study.
-
-Every unit is one carved figure standing on a turned plinth painted in its team's colour, so the
-board reads as a tabletop and the units as its pieces. Forms are compact and knife-cut. The chamfers
-are part of each part's geometry (a step in a turned profile, the inset face of a slab) rather than
-a bevel modifier over everything, so only the edges that catch the light cost triangles. Each part
-prints its triangle count, to see where the budget goes.
-
-    blender --background --factory-startup --python-exit-code 1 --python carved.py -- <out.glb>
-"""
-
 import math
 import os
 import sys
@@ -16,9 +5,8 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import bpy
-from mathutils import Matrix, Vector
-
 from common import finish, material, reset, team_material
+from mathutils import Matrix, Vector
 
 BEECH = 0xC89A63
 WALNUT = 0x7A5232
@@ -36,8 +24,6 @@ BARE = 0.72
 
 
 class Paint:
-    """The model's materials, named after what they are."""
-
     def __init__(self):
         self.team = team_material()
         self.team.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = PAINT
@@ -54,8 +40,6 @@ class Paint:
 
 
 class Carving:
-    """One part: vertices, faces and a material per face, placed by `matrix` and built into a mesh."""
-
     def __init__(self, name: str, matrix: Matrix | None = None):
         self.name = name
         self.matrix = matrix if matrix is not None else Matrix.Identity(4)
@@ -89,7 +73,6 @@ class Carving:
 
 
 def place(x: float = 0, y: float = 0, z: float = 0, turn_z: float = 0, tilt_x: float = 0) -> Matrix:
-    """A matrix that tilts about X, then turns about Z (degrees), then moves to (x, y, z)."""
     return (
         Matrix.Translation((x, y, z))
         @ Matrix.Rotation(math.radians(turn_z), 4, 'Z')
@@ -98,7 +81,6 @@ def place(x: float = 0, y: float = 0, z: float = 0, turn_z: float = 0, tilt_x: f
 
 
 def whittle(k: int, seed: int) -> float:
-    """A repeatable pseudo-random number in [-1, 1] for column k of a part."""
     x = math.sin(k * 12.9898 + seed * 78.233) * 43758.5453
     return 2 * (x - math.floor(x)) - 1
 
@@ -107,13 +89,6 @@ def turn(
     c: Carving, profile, mats, segments: int, phase: float = 0.0, scale=(1.0, 1.0),
     top=None, bottom=None, cut: float = 0.0, hidden=(),
 ):
-    """Turns a profile of (radius, height) points, listed from the bottom up, about the part's Z axis,
-    as on a lathe. mats[i] paints the band from profile[i] to profile[i + 1]; `top` and `bottom` paint
-    caps. `phase` in degrees; with an even count, 180 / segments puts a flat face at the front.
-
-    `cut` carves it by hand instead: each column of facets is moved round and in or out a little, the
-    same all the way up, so the facets come out uneven as a knife leaves them but stay flat. `hidden`
-    lists segments to leave out, where another part always covers them."""
     seed = sum(map(ord, c.name))
     columns = []
     for k in range(segments):
@@ -135,7 +110,6 @@ def turn(
 
 
 def outline_inset(outline, d: float) -> list[Vector]:
-    """A counter-clockwise outline moved inward by d, each corner along its bisector."""
     out = []
     n = len(outline)
     for i in range(n):
@@ -148,10 +122,6 @@ def outline_inset(outline, d: float) -> list[Vector]:
 
 
 def plank(c: Carving, outline, depth: float, chamfer: float, face_mat, both: bool = False):
-    """A slab cut from a plank. The outline is (x, z) points, counter-clockwise seen from the front;
-    the front face is at y = 0 facing -y, inset by `chamfer` so its edge is cut at 45 degrees, and the
-    slab runs back to y = depth, open at the back where it goes into the body. `both` cuts the back
-    the same way and closes it, for a blade seen from both sides."""
     inner = outline_inset(outline, chamfer)
     front = [c.vert(p.x, 0, p.y) for p in inner]
     rim = [c.vert(x, chamfer, z) for x, z in outline]
@@ -173,8 +143,6 @@ def plank(c: Carving, outline, depth: float, chamfer: float, face_mat, both: boo
 
 
 def tube(c: Carving, points, radii, mats, sides: int = 6):
-    """A bent limb through `points`, with a ring of `sides` at each; mats[i] paints the stretch from
-    points[i] to points[i + 1]. Its ends are left open: they go into the body and the fist."""
     points = [Vector(p) for p in points]
     rings = []
     for i, (p, r) in enumerate(zip(points, radii)):
@@ -195,8 +163,6 @@ FIST = 0.56
 
 
 def plinth(p: Paint):
-    """A turned base: a bead at the foot, a gilt step, a drum and a chamfered top, in team paint.
-    It is the strongest team cue from every side, so it stays round and fairly fine."""
     c = Carving('plinth')
     profile = [(0.45, 0.0), (0.47, 0.032), (0.445, 0.055), (0.392, 0.066), (0.382, 0.11), (0.352, PLINTH_TOP)]
     turn(c, profile, [p.team, p.team, p.brass, p.team, p.team], 14, top=p.team)
@@ -204,7 +170,6 @@ def plinth(p: Paint):
 
 
 def legs(p: Paint):
-    """Short trouser legs in heavy boots, feet apart and toes turned out a little."""
     sole = [(0.066, -0.1), (0.066, 0.07), (-0.066, 0.07), (-0.066, -0.1), (-0.035, -0.152), (0.035, -0.152)]
     for side in (-1, 1):
         boot = Carving('boot', place(0.12 * side, -0.03, PLINTH_TOP, turn_z=-12 * side))
@@ -224,7 +189,6 @@ def legs(p: Paint):
 
 
 def torso(p: Paint):
-    """A barrel of mail from mid-thigh up under the mantle: broad, deep and squat."""
     c = Carving('torso')
     profile = [(0.27, 0.31), (0.245, 0.4), (0.27, 0.6)]
     turn(c, profile, [p.mail] * 2, 8, phase=22.5, scale=(1.0, 0.8), cut=1, hidden=(0, 1, 2))
@@ -232,7 +196,6 @@ def torso(p: Paint):
 
 
 def belt(p: Paint):
-    """A broad belt, carried forward over the beard so the beard is tucked in behind it."""
     c = Carving('belt')
     ring = [
         (0.259, 0.086), (0.107, 0.207), (-0.107, 0.207), (-0.259, 0.086),
@@ -253,7 +216,6 @@ def belt(p: Paint):
 
 
 def beard(p: Paint):
-    """The beard: a slab carved into four locks, from the cheeks down into the belt."""
     c = Carving('beard')
     rows = [(0.865, 0.15, -0.168), (0.7, 0.178, -0.296), (0.5, 0.152, -0.298)]
     across = [
@@ -273,7 +235,6 @@ def beard(p: Paint):
 
 
 def head(p: Paint):
-    """A block of a head: bare wood face, a big blunt wedge of a nose, painted eyes, a moustache."""
     c = Carving('head')
     faces = [p.beard, p.beard, p.beard, p.beard, p.beard, p.skin, p.skin, p.skin]
     angles = [math.radians(22.5 + 45 * k) for k in range(8)]
@@ -303,7 +264,6 @@ def head(p: Paint):
 
 
 def helmet(p: Paint):
-    """A rounded steel cap on a rim band that juts out over the eyes like a heavy brow."""
     c = Carving('helmet', place(0, -0.01, 0))
     profile = [(0.205, 0.94), (0.21, 1.0), (0.183, 1.012), (0.17, 1.08), (0.108, 1.16), (0.0, 1.2)]
     turn(c, profile, [p.steel] * 5, 8, phase=22.5, scale=(1.0, 0.95), cut=1)
@@ -311,8 +271,6 @@ def helmet(p: Paint):
 
 
 def mantle(p: Paint):
-    """The hood, thrown back: a thick roll over the shoulders, and its cowl lying on the cape. With
-    the cape, the shield's face and the plinth, it shows the team from the front, back and above."""
     c = Carving('mantle')
     profile = [(0.302, 0.575), (0.325, 0.65), (0.215, 0.825), (0.13, 0.86)]
     turn(c, profile, [p.team] * 3, 8, phase=22.5, scale=(1.0, 0.86), cut=1)
@@ -323,7 +281,6 @@ def mantle(p: Paint):
 
 
 def cape(p: Paint):
-    """A short cape down the back to the knees, carved in three folds."""
     c = Carving('cape')
     rows = [(0.7, 0.275, 0.0), (0.5, 0.31, 0.022), (0.27, 0.34, 0.04)]
     columns = 7
@@ -344,8 +301,6 @@ def cape(p: Paint):
 
 
 def arms(p: Paint):
-    """Arms carved close to the body: mail sleeves to the elbow, leather bracers, a big fist. The
-    left forearm is behind the shield."""
     radii = [0.078, 0.07, 0.074]
     right = Carving('right-arm')
     wrist = (HAFT.x + 0.03, HAFT.y + 0.035, FIST)
@@ -361,8 +316,6 @@ def arms(p: Paint):
 
 
 def axe(p: Paint):
-    """A broad, single-bladed war axe with a crescent edge, carved thick, its edge turned outward so
-    it shows in silhouette from the front and the back."""
     haft = Carving('haft', place(HAFT.x, HAFT.y, 0))
     turn(haft, [(0.031, 0.3), (0.031, 0.98)], [p.wood], 6, phase=30, top=p.wood)
     haft.build()
@@ -376,8 +329,6 @@ def axe(p: Paint):
 
 
 def shield(p: Paint):
-    """A round shield on the left arm, turned toward the front and tipped back so its face shows
-    from above: team face, steel rim and boss, bare boards behind."""
     c = Carving('shield', place(0.405, -0.13, 0.47, turn_z=40, tilt_x=80))
     profile = [(0.25, -0.02), (0.218, 0.048), (0.19, 0.03), (0.06, 0.045), (0.0, 0.085)]
     turn(c, profile, [p.steel, p.steel, p.team, p.steel], 12, bottom=p.boards)

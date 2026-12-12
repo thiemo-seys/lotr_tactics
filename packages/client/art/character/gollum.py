@@ -1,23 +1,12 @@
-"""Gollum's idle and victory, "Precious" (../README.md, Idle and victory).
-
-- idle: Sat up on his haunches, rubbing his hands together before his chest and rocking eagerly, his
-  head bobbing and tipping as he gloats.
-- victory: Two gleeful hops, arms flung out; then his hands clutched to his chest and a cackle, head
-  thrown back, that shakes him.
-
-Chosen as option B of the roster study (../anim-study/roster/).
-"""
-
 import math
 
-from clips import Body, Keys, TOUCH, frames_for, grounded, pinned, wave
+from clips import TOUCH, Body, Keys, frames_for, grounded, pinned, wave
 from rig import Clip, V
+
 from character.common import bob, feet
 
 
 def floored(rig, ch):
-    """`ch` with each hand lifted, where it would reach under the ground, to rest its lowest point on
-    it, in the frame the hand is given in."""
     for s in ('l', 'r'):
         if f'hand_{s}_at' not in ch:
             continue
@@ -33,8 +22,6 @@ def floored(rig, ch):
 
 
 def clutched(b, rub=0.0, lift=0.0):
-    """Both hands together before his chest, in its frame, rubbing round each other by `rub` (a turn,
-    0 to 1), raised `lift` of the arm's reach."""
     c, s = math.cos(math.tau * rub), math.sin(math.tau * rub)
     ch = {}
     for hand, sign in ((b.hand, 1), (b.off, -1)):
@@ -45,9 +32,6 @@ def clutched(b, rub=0.0, lift=0.0):
 
 
 def precious_idle(rig, hand='r', seconds=2.4):
-    """His glee: sat up on his haunches, his hands together before his chest, rubbing round each other,
-    rocking eagerly forward and back twice a loop, his head bobbing and tipping from side to side as
-    he gloats, quick breaths."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -68,9 +52,6 @@ def precious_idle(rig, hand='r', seconds=2.4):
 
 
 def glee_victory(rig, hand='r', paw='l', seconds=2.6):
-    """His glee: two hops on all fours, springing up with his arms flung out; then the hands clutched
-    to his chest, hunched over them; then a cackle, head thrown back and the body shaking with it;
-    then hunched again, gloating, his head on one side, held."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg

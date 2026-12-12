@@ -1,32 +1,3 @@
-"""Samwise Gamgee, the Hobbit: his 2★ model, with his gear (docs/viewer-spec.md section 4, "Star
-levels").
-
-The 1★ Sam (sam.py) in the elven cloak of Lórien. From The Fellowship of the Ring, II 8, "Farewell to
-Lórien": each of the Company was given a hood and cloak of the grey stuff the Galadhrim wove, made to
-his size, light and warm, of a hue hard to name, grey and green under the trees; and each cloak was
-fastened about the neck with a brooch like a green leaf veined with silver. Here it is the films'
-grey-green: a cowl round his shoulders, pinned at his throat with a long bright-green leaf on a stem
-of `trim`, and the cloak from under the cowl to above his knees, worn under the pack, so it shows
-either side of the pack and below it from behind. Its hood is not drawn: the pack sits against his
-back, where it would lie. With the cloak the Shire's gardener of his 1★ model becomes one of the
-Fellowship.
-
-Everything else is as at 1★: the team colour on his waistcoat, which shows between the cowl's hem and
-his belt, and `trim` on his fittings: the sword's cross-guard and pommel, the buckles on the pack's
-straps, under the cowl now, and the buckle that fastens its flap. The straw hat stays tied to the pack.
-
-It is rigged as the 1★ is: this script imports sam.py, builds him with the cloak on his spine
-(sam.build()), and finishes him with the 1★'s rig, so he has the same bones and clips and moves as he
-does at 1★ (../README.md, Gear models). The cloak moves with his spine, as the pack does, so its back
-stays inside the pack in every clip; the straps that lie on his waistcoat at 1★ run under the cowl.
-The piece was the hood of his cloak drawn up over his curls while his 1★ model wore the cloak; his 1★
-model now wears none, so the piece is the cloak.
-
-    blender --background --factory-startup --python-exit-code 1 --python sam-2.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import importlib
 import math
 import os
@@ -85,8 +56,6 @@ def cape():
 
 
 def cloak():
-    """The cloak, on his spine as the pack is: called after the pack and its straps, before he
-    leans."""
     M['cloak'] = material('cloak', CLOAK, roughness=0.9)
     M['leaf'] = material('leaf', LEAF, roughness=0.6)
     with bone('spine'):

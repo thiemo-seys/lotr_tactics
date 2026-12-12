@@ -1,23 +1,3 @@
-"""Beregond, Gondor, Guardian: his 2★ model, with his gear (docs/viewer-spec.md section 4, "Star
-levels").
-
-The 1★ Beregond (beregond.py) plus one piece, the long spear of a Guard of the Citadel, carried
-upright in his shield hand behind the shield. It leans out from his left side, so the shaft and its
-broad leaf-shaped head stand clear of the helm's wing from the front and from behind and rise above
-it; its socket is `trim`, like the buckle, the sword's guard and pommel and the shield's rim.
-
-Everything else is as at 1★: the team colour on his shield, his mantle and his cape, and `trim` on
-his fittings: the belt buckle, the sword's guard and pommel and the binding round the shield's rim.
-
-It is rigged as the 1★ is: this script imports beregond.py, builds him with the spear in his shield
-hand, bound to it as the shield is (beregond.build()), and finishes him with the 1★'s rig, so he has
-the same bones and clips and moves as he does at 1★ (../README.md, Gear models).
-
-    blender --background --factory-startup --python-exit-code 1 --python beregond-2.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand, on the sword, is at -X.
-"""
-
 import importlib
 import os
 import sys

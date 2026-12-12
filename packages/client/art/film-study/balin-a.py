@@ -1,24 +1,3 @@
-"""Balin, film-look study, design a: Thorin's company (designs.json).
-
-A copy of ../units/balin.py, changed: the Balin of the Hobbit films' company rather than the hooded
-lord of the books. His hood, mantle and circlet are gone: his head is bald on top, a dome of skin,
-with a fringe of white hair round the back and big white tufts standing out over his ears; his long
-white beard and drooping white brows are as before. He wears a padded coat of burgundy to his knees,
-its sleeves burgundy too, with a grey wool collar rolled round his neck and grey cuffs, and a broad
-brown belt. In his right hand, a walking axe: a long haft planted by his right foot with a small
-bearded head at the top. In his left, as before, the banner of Durin's folk.
-
-Tagged `livery`: the team colour moves off the hood and mantle, which were most of it, onto the
-banner alone, so the burgundy coat is his own colour on both sides.
-
-The rig is the 1★'s, with the same bones and clips; the skull, tufts and collar ride `head` and
-`spine` as the hood and mantle did.
-
-    blender --background --factory-startup --python-exit-code 1 --python balin-a.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -91,7 +70,6 @@ PIVOT = V(0, 0, 0.33)
 
 
 def leaned(p):
-    """Where the lean carries a point of the upper body built upright."""
     tip = Matrix.Rotation(math.radians(LEAN), 3, 'X')
     return PIVOT + tip @ (Vector(p) - PIVOT)
 
@@ -317,8 +295,6 @@ def beard():
 
 
 def arm(side, shoulder, elbow, wrist, fist, fist_up, thumb=False):
-    """A mail sleeve, the coat's cuff at the elbow, a leather bracer and a big fist closed round a
-    grip running along `fist_up`; the sleeve overlaps the cuff, so it bends at the elbow, as Gimli's."""
     s = side[0]
     with bone(f'upper_arm_{s}'):
         tube(f'sleeve-{side}', shoulder, elbow, [(0, 0.108), (1.12, 0.088)], M['coat'])
@@ -477,10 +453,6 @@ CLIPS = hanging(fit({
 
 
 def build(girdle=None):
-    """Makes him in a fresh scene, every part bound to its bone and his joints marked, and returns
-    the rig to finish() him with. His 2★ model (balin-2.py) passes its jewelled belt as `girdle`, a
-    function that makes it on his hips before he leans, which takes the place of the plain belt and
-    its studs."""
     reset()
     make_materials()
     legs()

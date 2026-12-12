@@ -1,27 +1,14 @@
-"""Lurtz's idle and victory, "Hunter" (../README.md, Idle and victory).
-
-- idle: A slow, heavy stalk, his weight rolling from foot to foot and his shoulders heaving with
-  snarling breaths, the drawn bow tracking one foe across the field.
-- victory: Still at the draw, he rears back with the bow flung up, stamps forward into a bellow over
-  the fallen foe, then draws deeper, slow and deliberate, aimed down at it to finish it.
-
-Chosen as option B of the roster study (../anim-study/roster/).
-"""
-
 import math
 
-from clips import Body, Bow, Keys, ROOM, fit, frames_for, kept, wave
+from clips import ROOM, Body, Bow, Keys, fit, frames_for, kept, wave
 from rig import Clip, V
-from character.common import bob, feet
 
+from character.common import bob, feet
 
 BOW = 'l'
 
 
 def stalk_idle(rig, seconds=3.2):
-    """A slow, heavy stalk on the spot: his weight rolling from foot to foot, a heel lifting as it
-    leaves it, his shoulders heaving with two snarling breaths a loop, the drawn bow tracking one foe
-    across the field and back with his chest, his head down along the arrow."""
     b = Body(rig, BOW)
     w = Bow(rig, BOW)
     n = frames_for(seconds)
@@ -44,9 +31,6 @@ def stalk_idle(rig, seconds=3.2):
 
 
 def finish_victory(rig, seconds=2.6):
-    """Still at the draw, the bow flung up as he rears back, then swung down at the fallen foe as he
-    stamps forward and bellows over it, bowed and shaking with it; then he straightens, raises the bow a little and draws it deeper,
-    slowly, aimed down at the foe to finish it, and holds."""
     b = Body(rig, BOW)
     w = Bow(rig, BOW)
     n = frames_for(seconds)

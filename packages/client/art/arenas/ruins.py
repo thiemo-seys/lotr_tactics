@@ -1,13 +1,3 @@
-"""The ruins: a court of old Gondor gone to grass, as at Osgiliath or Amon Hen, where the board is
-laid on the paving among broken columns, tumbled drums and walls fallen to rubble
-(docs/viewer-spec.md section 3, Arena).
-
-Warm, worn sandstone in a narrow range of browns, so the units and their team colours are what
-stand out. The court round the board and the bench is kept clear; low rubble and grass ring it,
-and the tall ruins stand beyond, on all four sides, since the camera looks from behind either
-team's back row.
-"""
-
 import math
 import os
 import random
@@ -45,8 +35,6 @@ FLOOR = (26, 22)
 
 
 class Layout:
-    """Where things stand, so props don't sink into each other."""
-
     def __init__(self):
         self.taken = []
 
@@ -81,8 +69,6 @@ def build():
 
 
 def ground(M):
-    """Dirt under everything, the paving, under the board too, since its hexes are translucent, and
-    the mortar the hexes are set in, which shows in the gaps between them."""
     big = 90
     z = FLOOR_TOP - 0.1
     part('dirt', [V(-big, -big, z), V(big, -big, z), V(big, big, z), V(-big, big, z)], [(0, 1, 2, 3)], M['dirt'], outward=V(0, 0, 1))
@@ -121,8 +107,6 @@ def ground(M):
 
 
 def column(M, layout, name, x, y, height, seed, radius=0.55, whole=False, lean=0.0, lean_dir=0.0):
-    """A column of drums on a two-step plinth: broken off at `height`, or `whole` with its capital.
-    `lean` tips the shaft by that many degrees towards `lean_dir` (degrees from +x)."""
     jitter = random.Random(seed)
     layout.take(x, y, 1.15)
     base = FLOOR_TOP
@@ -169,7 +153,6 @@ def column(M, layout, name, x, y, height, seed, radius=0.55, whole=False, lean=0
 
 
 def lie_drum(M, name, x, y, heading, radius, length, seed):
-    """A drum lying on its side on the paving, its axis along `heading` (radians from +x)."""
     jitter = random.Random(seed)
     a = V(math.cos(heading), math.sin(heading), 0)
     centre = V(x, y, FLOOR_TOP + radius * 0.93)
@@ -192,8 +175,6 @@ def columns(M, layout):
 
 
 def wall(M, layout, name, start, end, heights, seed, depth=0.85):
-    """A wall of squared blocks in courses from `start` to `end` (x, y), broken down to the number of
-    courses `heights` gives along it (a list, from start to end), the top course gapped."""
     jitter = random.Random(seed)
     sx, sy = start
     ex, ey = end
@@ -251,7 +232,6 @@ def walls(M, layout):
 
 
 def fallen_column(M, layout, name, x, y, heading, drums, seed, radius=0.55):
-    """A column lying where it fell, its drums apart and askew."""
     jitter = random.Random(seed)
     h = math.radians(heading)
     a = V(math.cos(h), math.sin(h), 0)
@@ -270,8 +250,6 @@ def fallen(M, layout):
 
 
 def statue(M, layout, name, x, y, facing, seed):
-    """The plinth of a fallen king, his feet still on it and his legs broken off at the shin; the
-    rest of him long gone."""
     jitter = random.Random(seed)
     layout.take(x, y, 2.4)
     base = FLOOR_TOP
@@ -307,7 +285,6 @@ def statues(M, layout):
 
 
 def rubble_heap(M, name, x, y, radius, count, seed, size=0.35):
-    """Broken stone heaped round (x, y): blocky rocks, bigger and higher towards the middle."""
     jitter = random.Random(seed)
     for k in range(count):
         angle = jitter.uniform(0, math.tau)
@@ -322,8 +299,6 @@ def rubble_heap(M, name, x, y, radius, count, seed, size=0.35):
 
 
 def rubble(M, layout):
-    """Boulders and heaps of broken stone where the walls and columns leave room: the corners, and
-    the band round the court, where only low things go."""
     jitter = random.Random(41)
     corners = [(-11.6, 10.8), (11.4, 10.6), (-11.2, -10.9), (11.8, -10.6), (-16.0, 7.5), (16.2, -7.0), (-16.4, -9.0), (16.0, 9.5)]
     for k, (x, y) in enumerate(corners):
@@ -349,8 +324,6 @@ def rubble(M, layout):
 
 
 def scatter(M, layout):
-    """Loose stones and tufts of grass over everything, a few in the court where they don't get in
-    the way: off the board, and off the bench in front of team A."""
     jitter = random.Random(51)
     centres = list(hex_centres())
 

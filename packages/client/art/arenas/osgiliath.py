@@ -1,8 +1,3 @@
-"""Osgiliath at dusk: today's ruined court, but on the bank of the Anduin. The paving
-gives way to grass and reeds, the river runs along the far side and the left, a broken bridge
-crosses it, and ruined towers stand on the far bank against a dusk sky. Warm stone, green grass and
-cool blue water, under a low orange sun."""
-
 import math
 import os
 import random
@@ -10,6 +5,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
+import ruins
 from arena import (
     FLOOR_TOP,
     Layout,
@@ -27,13 +23,11 @@ from arena import (
     zone,
 )
 from kit import V, material, reset
-import ruins
 
 WATER_Z = -0.95
 
 
 def river_depth(x, y):
-    """0 on dry land, 1 in the river: the Anduin along the far side, a channel down the left."""
     far = smooth((y - 14.5) / 3.0) * (1 - smooth((y - 40) / 3))
     left = smooth((-x - 14.0) / 3.0) * smooth((y + 18) / 4)
     return max(far, left)
@@ -102,8 +96,6 @@ def build():
 
 
 def bridge(M):
-    """The broken bridge of Osgiliath: piers marching across the river, some still carrying a stretch
-    of deck, one arch fallen into the water."""
     jitter = random.Random(61)
     x = 9.0
     piers = [14.0, 20.5, 27.0, 33.5, 40.0]
@@ -126,7 +118,6 @@ def bridge(M):
 
 
 def tower(M, name, x, y, height, width, seed):
-    """A ruined tower on the far bank: squared courses, its top broken off unevenly."""
     jitter = random.Random(seed)
     course = 1.4
     for c in range(int(height / course)):
@@ -154,7 +145,6 @@ def far_bank(M):
 
 
 def reeds(M):
-    """Reeds along the water's edge."""
     jitter = random.Random(81)
     placed = 0
     while placed < 120:
@@ -167,7 +157,6 @@ def reeds(M):
 
 
 def near_court(x, y):
-    """In the court or so close to it that a leaning blade of grass could reach in."""
     return abs(x) < 9.6 and abs(y) < 10.6
 
 

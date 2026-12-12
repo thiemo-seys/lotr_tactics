@@ -1,22 +1,3 @@
-"""Film-look study, Aragorn c: Paths of the Dead (designs.json).
-
-Design a, Strider (aragorn-a.py), copied and changed: the same long leather coat over the jerkin,
-beard and high boots, now with leather bracers over his sleeves and the ranger's hood pulled up
-over his head, its brim shading his brow, his dark hair showing under it; and in his left hand, beside
-and behind him, the banner of the King unfurled: broad and black, with the White Tree, the seven stars
-about it and the high crown above, as Arwen made it.
-
-The cloak, hood and mantle stay in the team colour (the design isn't tagged `livery`), so they draw in
-Aragorn's livery; the design's weathered grey-green would need the team colour moved to a smaller part.
-
-The rig is Aragorn's: the same bones and clips. His left hand holds the standard's pole lower and
-further back, beside his left foot, so the banner stands behind his shoulder.
-
-    blender --background --factory-startup --python-exit-code 1 --python aragorn-c.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -24,13 +5,14 @@ import sys
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from clips import fit
 from kit import (
     BOOTS,
     CLOTH,
     EYES,
     STEEL,
-    V,
     WOOD,
+    V,
     bone,
     box,
     ellipse,
@@ -45,7 +27,6 @@ from kit import (
     trim_material,
     tube,
 )
-from clips import fit
 from rig import Rig, hold, joint
 
 SKIN = 0xC48C6C
@@ -79,7 +60,6 @@ def make_materials():
 
 
 def flat(name, points, faces, mat, normal, lift=0.0):
-    """A flat detail laid on a surface, lifted off it by `lift` along `normal` and wound to face it."""
     normal = Vector(normal).normalized()
     verts = [Vector(p) + lift * normal for p in points]
     return part(name, verts, faces, mat, outward=normal)
@@ -105,7 +85,6 @@ TREE_FACES = [(0, 1, 2, 5), (5, 2, 3, 4)] + [(6, a, b) for a, b in zip(_OUTLINE,
 
 
 def tree_points(place):
-    """The tree's points, each (u, v) placed in the model by `place`."""
     return [place(u, v) for u, v in TREE_POINTS]
 
 
@@ -272,7 +251,6 @@ def features():
 
 
 def compact(verts, faces):
-    """Drops the vertices no face uses."""
     used = sorted({i for f in faces for i in f})
     index = {old: new for new, old in enumerate(used)}
     return [verts[i] for i in used], [tuple(index[i] for i in f) for f in faces]
@@ -355,7 +333,6 @@ L_FIST = V(POLE.x, POLE.y, 0.82)
 
 
 def elbow(shoulder, fist, pole, upper=0.21, fore=0.23):
-    """Where the elbow goes for an arm from `shoulder` to `fist`, bent towards `pole`."""
     d = fist - shoulder
     reach = min(d.length, upper + fore - 1e-3)
     along = (upper**2 - fore**2 + reach**2) / (2 * reach)
@@ -370,8 +347,6 @@ L_WRIST = L_FIST + (L_ELBOW - L_FIST).normalized() * 0.045
 
 
 def arm(side, shoulder, elbow, wrist, fist, grip):
-    """The coat's sleeve, a leather bracer over it and a fist closed round a grip running along
-    `grip`."""
     s = side[0]
     with bone(f'upper_arm_{s}'):
         tube(f'sleeve-{side}', shoulder, elbow, [(0, 0.078), (1.1, 0.065)], M['coat'])
@@ -400,7 +375,6 @@ def anduril():
 
 
 def blade():
-    """Builds the sword and returns its point and the way one edge faces."""
     along = SWORD
     across = along.cross(V(0, 1, 0)).normalized()
     thick = across.cross(along)
@@ -487,8 +461,6 @@ CLIPS = fit({
 
 
 def build():
-    """Makes him in a fresh scene, every part bound to its bone and his joints marked, and returns
-    the rig to finish() him with."""
     reset()
     make_materials()
     legs()

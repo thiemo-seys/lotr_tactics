@@ -1,40 +1,3 @@
-"""Faramir, Gondor, Archer: Boromir's brother, Captain of the Rangers of Ithilien.
-
-Built in the Faceted style of the reference, Gimli (gimli.py, docs/viewer-spec.md section 4), in the
-family of Aragorn (aragorn.py), who sets the look of Gondor: every form is a low-segment shape or a
-hand-placed set of vertices, shaded flat. A Man of heroic proportions, 1.42 to the top of his hood,
-dressed as the books dress the Rangers of Ithilien: green and brown of varied hues, green gauntlets,
-and the face hooded and masked with green but for the eyes, which are grey under dark brows. He
-draws a great bow to the full for his heavy shot, aimed a little upward and to his left, so the bow
-shows its curve to the game's camera from behind and in front, and long arrows stand out of the
-quiver on his back. The team colour is his hooded cloak, the hood up.
-
-He is rigged as Aragorn, Gondor's reference (aragorn.py, ../rig.py), with Gondor's run, and he is
-the archer the library's drawn shot was made on (../clips.py, An archer at the draw): he stands,
-breathes and runs at full draw, the drawing hand kept on the string; the middle of the string and
-the nocked arrow follow bones of their own, so his shot snaps the string straight, puts the loosed
-arrow away in the quiver (the viewer's arrow flies in its place), and draws a fresh one from it,
-swinging it up past his shoulder clear of his hood, nocks it and draws again. His cast (Ranger's
-shot) is a heavier shot, raised for the farthest foe. Stunned, he lets the string down and keeps the
-arrow in his fingers: his bow droops, and his drawing hand comes down off the string before his
-chest, the arrow pointing down past the bow, clear of his chest and his mask and inside his hex
-(clips.let_down()). Falling, his bow arm sags back and down as his knees give, so the bow's top,
-falling forward, stays in his hex, and he drops bow and arrow together. His idle and victory are his
-own (../character/faramir.py; ../README.md, Idle and victory). His legs and arms bend at the knee
-and elbow rings they already had, and his tunic at the belt, so the rig costs no triangles.
-
-His fittings, the belt buckle, the clasp at the throat of his cloak, the buckle of the quiver's strap
-on his breast, the quiver's mouth and its shod foot, and the bands either side of the bow's grip, use
-`trim`, which the client colours iron, silver or gold by star level (docs/viewer-spec.md section 4,
-"Star levels"); from behind, the quiver's mouth and foot and the bow's bands show it. His 2★ model is
-faramir-2.py, which imports this script and builds him with its sword at his left hip (build()), and
-his 3★ model faramir-3.py.
-
-    blender --background --factory-startup --python-exit-code 1 --python faramir.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -44,6 +7,7 @@ import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from clips import fit
 from kit import (
     BOOTS,
     EYES,
@@ -69,7 +33,6 @@ from kit import (
     turn,
     wind,
 )
-from clips import fit
 from rig import Rig, hold, joint
 
 SKIN = 0xD4A07E
@@ -115,7 +78,6 @@ def yaw(degrees):
 
 
 def turned(point, degrees, pivot=(0, 0, 0)):
-    """A point turned about the upright through `pivot`; positive turns it to his left."""
     return Vector(pivot) + yaw(degrees) @ (Vector(point) - Vector(pivot))
 
 
@@ -124,9 +86,6 @@ def new_objects(before):
 
 
 def jointed(name, points, radii, mats, band_mats, pieces):
-    """A bent tube as bent_tube() builds it along `points`, open at both ends, but lofted in pieces
-    that share the rings where they meet, each on its own bone: `pieces` are (bone, first ring, last
-    ring). So a limb bends at a ring it already has and costs no triangles more."""
     rings = path_rings(points, radii, 6)
     line = nearest_on_polyline(points)
     for bone_name, first, last in pieces:
@@ -136,7 +95,6 @@ def jointed(name, points, radii, mats, band_mats, pieces):
 
 
 def bend(root, end, upper, lower, pole):
-    """The middle joint of a limb from root to end, its bones upper and lower long, bent towards pole."""
     root, end, pole = Vector(root), Vector(end), Vector(pole)
     axis = end - root
     reach = min(axis.length, upper + lower - 1e-3)
@@ -225,7 +183,6 @@ def torso():
 
 
 def torso_point(degrees, z, out=0.0):
-    """The point on the torso's surface at `degrees` from +X and height z, pushed out by `out`."""
     for (z0, rx0, ry0, cy0), (z1, rx1, ry1, cy1) in pairwise(TORSO):
         if z0 <= z <= z1:
             t = (z - z0) / (z1 - z0)
@@ -312,7 +269,6 @@ def arrows():
 
 
 def fletching(name, base, up, length, width):
-    """Two crossed vanes of feather from `base` along `up`."""
     a, b = frame(up)
     verts, faces = [], []
     for w in (a, b):
@@ -450,11 +406,10 @@ def bow():
 
 
 def stave():
-    """Builds the bow and its string, and returns the bow's upper end and the arrow's point."""
     side = AIM.cross(BOW_UP).normalized()
     centres = [GRIP + u * BOW_UP - w * AIM for u, w, _ in STAVE]
     rings = []
-    for k, (u, w, t) in enumerate(STAVE):
+    for k, (_u, _w, t) in enumerate(STAVE):
         if t == 0:
             continue
         ahead = (centres[k + 1] - centres[k - 1]).normalized()
@@ -477,7 +432,6 @@ def stave():
 
 
 def nocked(tip):
-    """The arrow: a long shaft from the nock past the grip and a broad steel head for a heavy shot."""
     side = AIM.cross(BOW_UP).normalized()
     point = tip - 0.08 * AIM
     tube('arrow', NOCK - 0.02 * AIM, point, [(0, 0.01), (1, 0.01)], M['wood'], n=3)
@@ -490,8 +444,6 @@ def nocked(tip):
 
 
 def arm(side, shoulder, elbow, wrist, fist):
-    """A green sleeve from the shoulder to the elbow, and the forearm in a green gauntlet: one tube as
-    it was built, in two at the elbow."""
     s = side[0]
     cuff = elbow.lerp(wrist, 0.35)
     jointed(f'arm-{side}', [shoulder, elbow, cuff, wrist], [0.074, 0.06, 0.07, 0.052],
@@ -537,9 +489,6 @@ BONES = {'string': ('hand_l', 'nock', 'loose'), 'arrow': ('hand_l', 'nock', 'arr
 
 
 def build(sword=None):
-    """Makes him in a fresh scene, every part bound to its bone and his joints marked, and returns
-    the rig to finish() him with. His 2★ model (faramir-2.py) passes its sword as `sword`, a function
-    that makes it at his left hip in the torso's frame, before the torso is turned into the pose."""
     reset()
     make_materials()
     legs()

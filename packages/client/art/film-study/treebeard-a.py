@@ -1,23 +1,3 @@
-"""Film-look study: Treebeard, design a, "Oak-like" (designs.json, README.md).
-
-A copy of his 1★ script (../units/treebeard.py), reshaped from a slim, man-shaped figure under a cap
-of leaves into a huge, gnarled tree: a thick trunk body of knotted bark with no waist to speak of,
-legs like the trunks of oaks splaying into roots, long branch arms of bark ending in twig fingers, a
-long beard of moss and twigs, a broad slow face under heavy brows with a great knot of a nose, and
-leafy branches growing up out of his crown and his shoulders. He keeps his boulder (Boulder, his
-ability) and his 1★ rig: the same 19 bones (beard, leaves, boulder) and the same clips.
-
-Team colour is on his leaves: the crown of branches and the leafy twigs on his shoulders and arms.
-The moss on his shoulders and the ends of his beard are a mossy green of their own.
-
-treebeard-b.py (rowan-like) and treebeard-c.py (marching to Isengard) import this script and change
-its numbers, so most of what follows is read through module-level names they can override.
-
-    film-study/make.sh treebeard-a
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import random
@@ -88,13 +68,10 @@ def make_materials():
 
 
 def bark(ridges, groove):
-    """Where the points of a ring of bark go: for each ridge, the two edges of a flat plate and the
-    bottom of the groove after it, pulled in by `groove`. Pairs of (fraction of a turn, radius)."""
     return [((r + f) / ridges, k) for r in range(ridges) for f, k in ((0, 1), (0.5, 1), (0.75, 1 - groove))]
 
 
 def furrow_mats(faces, n):
-    """For a loft of bark() rings of n points: 0 for the faces of the plates, 1 for the furrows."""
     return [0 if f[0] % n % 3 == 0 else 1 for f in faces]
 
 
@@ -103,8 +80,6 @@ def round_ring(n):
 
 
 def path_rings(points, radii, pattern, phase=0.0, squash=1.0):
-    """Rings round a bent path, one for each radius, carried along the path without twisting; each
-    ring's points are placed by `pattern` (from bark() or round_ring())."""
     pts = [Vector(p) for p in points]
     dirs = []
     for i in range(len(pts)):
@@ -146,9 +121,6 @@ def nearest_on_path(points):
 
 
 def limb(name, points, radii, mats, band_mats=None, n=6, phase=0.0, squash=1.0, stripes=False):
-    """A faceted tube along a bent path, open at its first ring. With one more point than radii it
-    closes in a point at the last one, as a finger, root or twig does. `stripes` gives every other
-    face the second material, for bark grooved along its length."""
     rings = path_rings(points, radii, round_ring(n), phase, squash)
     verts, faces, bands = loft(rings)
     if stripes:
@@ -199,7 +171,6 @@ def midpoint(verts, middle, a, b):
 
 
 def lump(name, centre, radii, mat, seed, rough=0.1, subdivisions=0, turn=(0, 0, 0)):
-    """A rough ball: rocks, burls and clumps of leaves or moss."""
     rotation = (
         Matrix.Rotation(math.radians(turn[2]), 3, 'Z')
         @ Matrix.Rotation(math.radians(turn[1]), 3, 'Y')
@@ -216,8 +187,6 @@ def lump(name, centre, radii, mat, seed, rough=0.1, subdivisions=0, turn=(0, 0, 
 
 
 def leaf_clump(name, centre, size, seed, turn=0):
-    """A clump of leaves in the team colour, with a cluster of berries in it when the design has
-    them (treebeard-b.py)."""
     lump(name, centre, size, M['team'], seed, rough=0.16, turn=(0, 0, turn))
     if BERRY is not None and seed % 2 == 0:
         jitter = random.Random(seed + 100)
@@ -236,7 +205,7 @@ def berries(name, at, seed):
     corners = [V(r, 0, 0), V(-r, 0, 0), V(0, r, 0), V(0, -r, 0), V(0, 0, r), V(0, 0, -r)]
     faces = [(0, 2, 4), (2, 1, 4), (1, 3, 4), (3, 0, 4), (2, 0, 5), (1, 2, 5), (3, 1, 5), (0, 3, 5)]
     verts, tris = [], []
-    for k, offset in enumerate(BERRY_CLUSTER):
+    for _k, offset in enumerate(BERRY_CLUSTER):
         spin = Matrix.Rotation(jitter.uniform(0, math.pi), 3, 'Z')
         centre = Vector(at) + offset
         tris += [tuple(len(verts) + i for i in f) for f in faces]
@@ -561,7 +530,6 @@ def arm(side, shoulder, elbow, wrist, fist):
 
 
 def finger(name, points, radius=0.036):
-    """A long twig of a finger along `points`, tapering to a point."""
     points = [Vector(p) for p in points]
     end = points[-1] + 0.04 * (points[-1] - points[-2]).normalized()
     radii = [radius * (1 - 0.35 * i / (len(points) - 1)) for i in range(len(points))]
@@ -744,8 +712,6 @@ def body_lichen():
 
 
 def build(extra=None, pose=None):
-    """Makes him in a fresh scene and returns his rig. `extra` makes more parts before he stoops (a
-    design's additions), and `pose` moves the parts once he is built, before he is scaled."""
     reset()
     make_materials()
     legs()

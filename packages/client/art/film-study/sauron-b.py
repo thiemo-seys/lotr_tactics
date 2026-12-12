@@ -1,23 +1,3 @@
-"""Film-look study: Sauron, design b, "The Eye" (designs.json, README.md).
-
-The Eye of the films atop Barad-dur: a great eye of fire, taller than it is wide, a black slit of a
-pupil in a yellow iris that burns orange at its rim, wreathed in flames that stream upward, held
-between the two black horns of the tower's crown, which curve in over it, jagged along their edges,
-on a small stepped plinth of black stone with ember-lit windows. The mace is gone.
-
-The Eye is lidless and looks both ways: its pupil is on both faces, so the near side, which sees its
-units from behind, sees it as the far side does.
-
-Team colour: the outermost tongues of the Eye's flames, which burn darkest, and the windows of the
-plinth, so the livery reads as the Eye's own fire.
-
-A new script on the kit, and a static model, as the task allows: no rig.
-
-    film-study/make.sh sauron-b
-
-Coordinates are Blender's: z up, the model faces -Y, so its right is at -X.
-"""
-
 import math
 import os
 import sys

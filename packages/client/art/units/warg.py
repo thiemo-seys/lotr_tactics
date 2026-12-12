@@ -1,30 +1,3 @@
-"""A warg of the Moria warband: a PvE monster (packages/sim/src/data/monsters.ts), in the Faceted style
-(docs/viewer-spec.md section 4).
-
-One of the great evil wolves that run with the goblins of the Misty Mountains, riderless and wild: the
-warg Sharku rode before his remake (../beasts.py, warg()), but a pack animal on the hunt rather than a mount. It
-is darker, a sooty grey-black with a dull buff underside, its back about 0.6 off the ground; it carries
-its head low and straight before it, jaws open on bone fangs and yellow eyes glaring under the brow;
-its hackles stand up in a ragged dark crest from its skull along its bare back to its rump, where
-Sharku's warg has his saddle-cloth, and its bushy tail hangs low behind it, as a wolf's does when it
-stalks. Up to four of them share a board (round 2-7), so they read as a pack but stay modest.
-
-Its livery, Moria rust (packages/client/src/livery.json), is a ragged rag wound round its neck by its
-goblin masters, studded with crude iron spikes in `trim` (which the client colours iron at 1★, the only
-star level a monster has), with a dag hanging under its throat in front and two long tattered ends
-knotted at its nape that trail back over its withers, so it shows from in front, from behind and from
-above against the dark coat.
-
-It is rigged as a beast (../rig.py, Rig(kind='beast')): `root` and the warg's own bones, `mount_body`
-where a figure's hips would be, its neck, head and biting jaw, its tail and its legs, three bones each,
-and none of a figure's; the clip library's mounted styles move it without their rider, with a bite and
-a howl of a beast's own (../clips.py, Beasts). It has no ability, so it never casts and has six clips.
-
-    blender --background --factory-startup --python-exit-code 1 --python warg.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so its left is +X.
-"""
-
 import os
 import sys
 
@@ -73,8 +46,6 @@ TAIL = ([V(0, 0.42, 0.54), V(0, 0.53, 0.55), V(0.01, 0.62, 0.47), V(0.02, 0.67, 
 
 
 def neck_at(k, grow=1.0):
-    """The ring round the neck `k` of the way along its rows (NECK), from inside the body to the back
-    of the skull, pushed out `grow` times from its middle."""
     i = min(int(k), len(NECK) - 2)
     f = k - i
     a, b = neck_ring(*NECK[i]), neck_ring(*NECK[i + 1])
@@ -83,10 +54,6 @@ def neck_at(k, grow=1.0):
 
 
 def war_collar():
-    """A ragged rag in the team colour wound round the neck, broad, from behind the shoulders' ruff
-    to behind the jaw, with a dag hanging under its throat; two long tattered ends knotted at the nape
-    trailing back over the withers; and crude iron spikes studding it. Returns where on it a rein
-    would be tied, high on its left, as warg()'s `neck` must."""
     back, front = neck_at(0.7, 1.22), neck_at(1.8, 1.2)
     verts, faces, _ = loft([back, front])
     for i, drop in ((3, V(0, 0.02, -0.15)), (2, V(0.02, 0.03, -0.07)), (4, V(-0.02, 0.03, -0.07))):
@@ -119,8 +86,6 @@ def war_collar():
 
 
 def crest():
-    """Its hackles up all down its bare back: a ragged crest of dark tufts along the spine from the
-    withers to the rump, each leaning back."""
     spikes = []
     for y, height, back, aside in ((-0.3, 0.085, 0.1, 0.012), (-0.17, 0.065, 0.11, -0.015), (-0.04, 0.075, 0.12, 0.01),
                                    (0.09, 0.05, 0.11, -0.01), (0.22, 0.06, 0.1, 0.012), (0.35, 0.04, 0.09, 0.0)):
@@ -142,8 +107,6 @@ CLIPS = tweened({
 
 
 def build():
-    """Makes it in a fresh scene, every part bound to its bone and its joints marked, and returns the
-    rig to finish() it with."""
     reset()
     make_materials()
     beast = warg(M, turn=0, lower=LOWER, neck=war_collar, tail=TAIL, back=crest)

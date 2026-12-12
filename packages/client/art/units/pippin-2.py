@@ -1,29 +1,3 @@
-"""Peregrin Took, Pippin: his 2★ model, with his gear (docs/viewer-spec.md section 4, "Star levels").
-
-The 1★ Pippin (pippin.py) plus one piece, his blade from the Barrow-downs drawn in his free left hand.
-Tom Bombadil gave each hobbit "a dagger, long, leaf-shaped, and keen, of marvellous workmanship" (The
-Fellowship of the Ring, I 8), a sword to a hobbit; it is the blade Pippin lays at Denethor's feet when
-he offers his service, and "the written blade of Westernesse" with which he kills a troll before the
-Black Gate (The Return of the King, V 1 and V 10). Plain bright steel, with no glow, held up and
-forward from the fist that hangs at his side, its flat to the front, so it shows beside him from the
-front and from behind.
-
-Everything else is as at 1★: the team colour on his waistcoat, and `trim` on his fittings: the belt
-buckle, the waistcoat's buttons and the ring that gathers the pouch's neck, and the blade's
-cross-guard and pommel.
-
-It is rigged as the 1★ is: this script imports pippin.py, builds him with the blade in his left fist
-(pippin.build()), and finishes him with the 1★'s rig, so he has the same bones and clips and moves as
-he does at 1★ (../README.md, Gear models). While his 1★ model wore a cloak over his left arm, which
-had its joints but no parts, this piece brought the arm out with a sleeve and a fist of its own. His
-1★ arm now hangs at his side, sleeve and fist, so the blade goes through the 1★ fist, and the fist and
-the blade ride the forearm, the wrist held stiff (the note on BLADE_ALONG says why).
-
-    blender --background --factory-startup --python-exit-code 1 --python pippin-2.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import importlib
 import os
 import sys
@@ -56,7 +30,6 @@ BLADE_STATIONS = [(0.0, 0.022, 0.008), (0.55, 0.03, 0.008), (0.84, 0.02, 0.006)]
 
 
 def barrow_blade():
-    """The blade in his left fist, called after the twist, before he leans."""
     M['steel'] = material('steel', BLADE, roughness=0.4, metallic=0.1)
     wrist, end = pippin.twisted(pippin.L_WRIST), pippin.twisted(pippin.L_FIST)
     fist = wrist + 0.03 * (end - wrist).normalized()

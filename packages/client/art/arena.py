@@ -1,24 +1,3 @@
-"""What the arenas share: the ground the board stands on and what stands round it (docs/viewer-spec.md
-section 3, Arena; README.md, Arenas).
-
-An arena script, in arenas/, calls kit.reset(), builds its floor and props from parts with the
-helpers here and in kit.py, and ends with `finish_arena()`, which joins them, bakes ambient
-occlusion into the vertex colours and exports the arena to packages/client/public/arenas/. Run it
-headless:
-
-    blender --background --factory-startup --python-exit-code 1 --python arenas/<id>.py [-- <out.glb>]
-
-Coordinates are Blender's, as for the models: z up, 1 Blender unit to 1 game unit, and the board's
-centre at the origin. Blender's -Y is the game's +Z, towards team A's back row and the camera that
-looks from behind it; +Y is towards team B's. The board's hexes are the client's, and their tops
-are at 0, so an arena's floor is a little lower (FLOOR_TOP).
-
-An arena is static and drawn as one mesh per material. Its faces are flat-shaded by the client,
-so it is exported without normals, its vertices shared between faces, and its only colour beyond
-its materials is the baked occlusion, which darkens the corners, gaps and feet of things as the
-scene's lights can't.
-"""
-
 import math
 import os
 import random
@@ -48,14 +27,12 @@ LOW_BAND = (10.6, 11.2)
 
 
 def hex_centres():
-    """The centres of the board's hexes, in Blender coordinates."""
     for row in range(BOARD_ROWS):
         for col in range(BOARD_COLS):
             yield V(SQRT3 * (col + 0.5 * (row & 1)) - HALF_X, 1.5 * row - HALF_Y, 0)
 
 
 def in_hex(point, centre, radius):
-    """Whether a point, seen from above, is inside the pointy-top hex round `centre`."""
     dx, dy = abs(point.x - centre.x), abs(point.y - centre.y)
     if dx > radius * SQRT3 / 2 or dy > radius:
         return False
@@ -63,7 +40,6 @@ def in_hex(point, centre, radius):
 
 
 def zone(x, y):
-    """Where a point is: 'court', 'low' or 'open' (COURT and LOW_BAND above)."""
     ax, ay = abs(x), abs(y)
     if ax < COURT[0] and ay < COURT[1]:
         return 'court'
@@ -73,10 +49,6 @@ def zone(x, y):
 
 
 def drum(name, start, end, radius, mat, n=8, chamfer=0.06, phase=0.0, broken=None, seed=0, cap_start=True):
-    """A faceted cylinder from `start` to `end`, its ends chamfered by `chamfer`: a column's drum, a
-    shaft, a fallen piece. `broken`, a length, breaks the end at `end` off raggedly: each point of it
-    is pulled back along the axis by up to that much, the same every build for the same `seed`.
-    `cap_start=False` leaves the start open, where it stands on something."""
     start, end = Vector(start), Vector(end)
     axis = end - start
     length = axis.length
@@ -116,9 +88,6 @@ def drum(name, start, end, radius, mat, n=8, chamfer=0.06, phase=0.0, broken=Non
 
 
 def block(name, centre, size, mat, yaw=0.0, tilt=(0.0, 0.0), chamfer=0.05):
-    """A squared stone with chamfered top edges: a slab, a wall's ashlar, a plinth. `size` is its
-    full width, depth and height; it turns by `yaw` degrees about the upright and tips by `tilt`
-    (degrees about x and y). Its bottom is left open, as it stands on something."""
     cx, cy, cz = centre
     w, d, h = (s / 2 for s in size)
     c = min(chamfer, w / 3, d / 3, h)
@@ -143,8 +112,6 @@ def block(name, centre, size, mat, yaw=0.0, tilt=(0.0, 0.0), chamfer=0.05):
 
 
 def rock(name, centre, radii, mat, seed, yaw=None, squash=0.75):
-    """A chunky, blocky rock: a box whose corners are pushed about and whose top is narrowed, so it
-    reads as broken stone rather than a pebble. `radii` are half-sizes along x, y and z."""
     jitter = random.Random(seed)
     rx, ry, rz = radii
     yaw = jitter.uniform(0, 360) if yaw is None else yaw
@@ -163,7 +130,6 @@ def rock(name, centre, radii, mat, seed, yaw=None, squash=0.75):
 
 
 def tuft(name, centre, mat, seed, height=0.35, blades=5):
-    """A tuft of grass: thin blades fanning out from a point, each a narrow three-sided spike."""
     jitter = random.Random(seed)
     objects = []
     base = Vector(centre)
@@ -189,7 +155,6 @@ def _rotation(axis, degrees):
 
 
 def hex_prism(name, centre, radius, z0, z1, mat):
-    """A pointy-top hex prism, as the board's hexes are (a corner towards ±y), open underneath."""
     bottom = ellipse(centre.x, centre.y, z0, radius, radius, 6, phase=90)
     top = ellipse(centre.x, centre.y, z1, radius, radius, 6, phase=90)
     faces = [(i, (i + 1) % 6, 6 + (i + 1) % 6, 6 + i) for i in range(6)] + [tuple(range(6, 12))]
@@ -197,10 +162,6 @@ def hex_prism(name, centre, radius, z0, z1, mat):
 
 
 def hex_frame(name, centre, inner, outer, z0, z1, mat):
-    """A pointy-top hex frame, as the board's hexes are (a corner towards ±y): its top between
-    `inner` and `outer` from the centre, its outer side down to `z0`, its inner side down to `z0`
-    too, open underneath."""
-
     def ring(radius, z):
         return ellipse(centre.x, centre.y, z, radius, radius, 6, phase=90)
 
@@ -220,8 +181,6 @@ def hex_frame(name, centre, inner, outer, z0, z1, mat):
 
 
 class Layout:
-    """Where things stand, so props don't sink into each other."""
-
     def __init__(self):
         self.taken = []
 
@@ -238,16 +197,11 @@ def smooth(t):
 
 
 def box_distance(x, y, half):
-    """How far (x, y) is outside the box of half-sizes `half`, 0 inside it."""
     dx, dy = max(abs(x) - half[0], 0.0), max(abs(y) - half[1], 0.0)
     return math.hypot(dx, dy)
 
 
 def ground(name, mats, height, pick, extent=(70, 70), cell=2.0, skip=None, seed=0, wobble=0.3):
-    """Rolling ground over |x| < extent[0], |y| < extent[1]: a grid of `cell`, each vertex at
-    `height(x, y)` and nudged by up to `wobble` along the ground, each triangle its own facet, its
-    material `pick(x, y, z, slope)` (an index into `mats`). Cells whose middle `skip(x, y)` leaves
-    out are left out, where a floor of slabs lies instead."""
     jitter = random.Random(seed)
     nx, ny = int(extent[0] * 2 // cell), int(extent[1] * 2 // cell)
     x0, y0 = -nx * cell / 2, -ny * cell / 2
@@ -278,9 +232,6 @@ def ground(name, mats, height, pick, extent=(70, 70), cell=2.0, skip=None, seed=
 
 
 def slab_floor(name, mats, half, slab, gap, seed, top=FLOOR_TOP, ragged=0.0, tilt_out=0.6, skip=None):
-    """A floor of squared slabs over |x| < half[0], |y| < half[1], level in the court and a little
-    sunk and tipped beyond it; past the box shrunk by `ragged`, slabs go missing more and more, and
-    none lies where `skip(x, y)`."""
     jitter = random.Random(seed)
     nx, ny = int(half[0] // slab), int(half[1] // slab)
     for i in range(-nx, nx):
@@ -299,7 +250,6 @@ def slab_floor(name, mats, half, slab, gap, seed, top=FLOOR_TOP, ragged=0.0, til
 
 
 def cone(name, base, radius, height, mat, n=7, seed=0, lean=(0.0, 0.0), squash=1.0):
-    """A faceted cone or spire, its tip pushed by `lean` (x, y), its base `radius` wide."""
     jitter = random.Random(seed)
     ring = ellipse(base.x, base.y, base.z, radius, radius * squash, n, phase=jitter.uniform(0, 360))
     ring = [p + V(jitter.uniform(-0.12, 0.12) * radius, jitter.uniform(-0.12, 0.12) * radius, 0) for p in ring]
@@ -310,7 +260,6 @@ def cone(name, base, radius, height, mat, n=7, seed=0, lean=(0.0, 0.0), squash=1
 
 
 def frustum(name, base, r0, r1, height, mat, n=8, phase=0.0, cap=True):
-    """A faceted tapering shaft from `base`, `r0` wide at its foot and `r1` at its top."""
     bottom = ellipse(base.x, base.y, base.z, r0, r0, n, phase=phase)
     top = ellipse(base.x, base.y, base.z + height, r1, r1, n, phase=phase)
     faces = [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
@@ -320,7 +269,6 @@ def frustum(name, base, r0, r1, height, mat, n=8, phase=0.0, cap=True):
 
 
 def blob(name, centre, radii, mat, seed, n=6, rings=3):
-    """A lumpy faceted ball: a canopy of leaves, a bush, a cloud of smoke."""
     jitter = random.Random(seed)
     rx, ry, rz = radii
     verts = [centre + V(0, 0, -rz * jitter.uniform(0.7, 0.9))]
@@ -344,8 +292,6 @@ def blob(name, centre, radii, mat, seed, n=6, rings=3):
 
 
 def flame(name, base, size, mats, seed):
-    """A fire: a tall flickering tongue with smaller ones round it, orange, and a pale yellow core,
-    all glowing (`mats`: outer, inner)."""
     jitter = random.Random(seed)
     cone(f'{name}.tongue', base, size * 0.3, size * 1.5, mats[0], n=5, seed=seed, lean=(jitter.uniform(-0.12, 0.12) * size, jitter.uniform(-0.12, 0.12) * size))
     for k in range(3):
@@ -356,7 +302,6 @@ def flame(name, base, size, mats, seed):
 
 
 def water(name, mat, x0, x1, y0, y1, z, cell=3.0, seed=0, ripple=0.04):
-    """A sheet of water, faceted by small ripples so the light catches it."""
     jitter = random.Random(seed)
     nx, ny = max(1, int((x1 - x0) // cell)), max(1, int((y1 - y0) // cell))
     verts, faces = [], []
@@ -371,8 +316,6 @@ def water(name, mat, x0, x1, y0, y1, z, cell=3.0, seed=0, ripple=0.04):
 
 
 def mountain(name, base, radius, height, mats, seed, snow=None, n=9):
-    """A faceted peak with a ragged ring of shoulders; with `snow` (a height share), the top above it
-    is capped in `mats[1]`."""
     jitter = random.Random(seed)
     rings = [(0.0, 1.0), (0.45, 0.62), (0.78, 0.3)]
     pts = []
@@ -401,7 +344,6 @@ def mountain(name, base, radius, height, mats, seed, snow=None, n=9):
 
 
 def pine(name, base, height, mats, seed):
-    """A conifer: a trunk (`mats[0]`) and three stacked cones of needles (`mats[1]`)."""
     jitter = random.Random(seed)
     frustum(f'{name}.trunk', base, height * 0.05, height * 0.03, height * 0.3, mats[0], n=5, cap=False)
     for k in range(3):
@@ -411,8 +353,6 @@ def pine(name, base, height, mats, seed):
 
 
 def leaves(name, mats, count, area, seed, avoid, size=(0.1, 0.18), z=FLOOR_TOP + 0.005):
-    """Fallen leaves or petals: small flat diamonds scattered over `area` (x0, x1, y0, y1), none
-    where `avoid(x, y)`."""
     jitter = random.Random(seed)
     verts, faces, fm = [], [], []
     x0, x1, y0, y1 = area
@@ -434,7 +374,6 @@ def leaves(name, mats, count, area, seed, avoid, size=(0.1, 0.18), z=FLOOR_TOP +
 
 
 def on_board_or_bench(x, y, margin=1.15):
-    """Whether (x, y) is on a hex of the board or on the bench in front of team A."""
     p = V(x, y, 0)
     if any(in_hex(p, c, margin) for c in hex_centres()):
         return True
@@ -442,7 +381,6 @@ def on_board_or_bench(x, y, margin=1.15):
 
 
 def output_path(name: str) -> str:
-    """The .glb path given after `--` on the command line, or the arena's place in public/arenas."""
     argv = sys.argv
     if '--' in argv and len(argv) > argv.index('--') + 1:
         return argv[argv.index('--') + 1]
@@ -451,12 +389,6 @@ def output_path(name: str) -> str:
 
 
 def finish_arena(name: str, budget: int = ARENA_BUDGET, ao_distance=1.6, ao_floor=0.32, samples=48) -> bpy.types.Object:
-    """Joins every mesh into one object called `name`, checks it, bakes ambient occlusion into its
-    vertex colours and exports it as a .glb, without normals (the client shades it flat).
-
-    The occlusion is reached within `ao_distance`, and the darkest it makes anything is `ao_floor`
-    of its colour. Fails over the triangle `budget`, with an image texture or with a material more
-    metallic than MAX_METALLIC. Prints a summary line starting with MODEL."""
     out = output_path(name)
     scene = bpy.context.scene
     layer = bpy.context.view_layer
@@ -517,8 +449,6 @@ def finish_arena(name: str, budget: int = ARENA_BUDGET, ao_distance=1.6, ao_floo
 
 
 def bake_occlusion(arena, distance, floor, samples):
-    """Bakes ambient occlusion into a colour attribute on the arena's vertices, with Cycles, and
-    lifts it so nothing goes darker than `floor` of its colour."""
     scene = bpy.context.scene
     scene.render.engine = 'CYCLES'
     scene.cycles.device = 'CPU'

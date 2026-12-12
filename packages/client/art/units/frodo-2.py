@@ -1,29 +1,3 @@
-"""Frodo Baggins, the Ring-bearer: his 2★ model, with his gear (docs/viewer-spec.md section 4, "Star
-levels").
-
-The 1★ Frodo (frodo.py) plus one piece, the staff Faramir gave him in Ithilien for the road to Mordor
-(The Two Towers, IV 7, "Journey to the Cross-roads"): a stout staff of polished wood, shod with iron,
-with a carven head through which runs a plaited thong of leather, cut down to a hobbit's height and
-newly shod, and made of lebethron, the fair tree beloved of the woodwrights of Gondor. He holds it in
-his free left hand beside him, so it rises above his curls, beside him from the front and from
-behind.
-
-Everything else is as at 1★: the team colour on his waistcoat, between the fronts of his jacket,
-and `trim` on his fittings: the staff's iron shoe and the collar under its head, Sting's cross-guard
-and pommel, the belt buckle and the waistcoat's buttons.
-
-It is rigged as the 1★ is: this script imports frodo.py, builds him with the staff in his left fist,
-bound to his hand as the fist is (frodo.build()), and finishes him with the 1★'s rig, so he has the
-same bones and clips and moves as he does at 1★ (../README.md, Gear models). Main's 2★ model, built
-before the rig, moved his left arm in to plant the staff upright on the ground; this one keeps the
-1★'s arm, out to his side, and the staff runs through its fist, held clear of the ground and shorter
-than main drew it (the note on STAFF_UP says why).
-
-    blender --background --factory-startup --python-exit-code 1 --python frodo-2.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import importlib
 import math
 import os
@@ -73,8 +47,6 @@ THONG_RADIUS = 0.0065
 
 
 def staff(fist):
-    """The staff through his left fist (`fist`, its middle, as built before he leans), bound to the
-    hand that holds it: built tipped back by his lean, so it stands as STAFF_UP says once he leans."""
     M['wood'] = material('wood', STAFF_WOOD, roughness=0.5)
     unlean = Matrix.Rotation(math.radians(-frodo.LEAN), 3, 'X')
     up = unlean @ STAFF_UP

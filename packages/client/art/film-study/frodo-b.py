@@ -1,11 +1,3 @@
-"""Film-look study, Frodo b, "With the Fellowship" (designs.json): frodo.py with the grey-green elven
-cloak of Lorien in its own colour, its leaf brooch a bright green, his curls dark brown, and Sting
-glowing a faint blue. The livery moves off the cloak to his waistcoat, which shows at the front
-between the cowl and the belt. Otherwise frodo.py: the same body, rig and clips.
-
-    film-study/make.sh frodo-b
-"""
-
 import math
 import os
 import sys
@@ -102,7 +94,6 @@ THATCH_MIDDLE = (5.5, 0.62)
 
 
 def foot(name, ankle, yaw, inner):
-    """A big bare foot, its big toe towards `inner` (+1 for the right foot, -1 for the left)."""
     turn = Matrix.Rotation(math.radians(yaw), 3, 'Z')
     at = V(ankle.x, ankle.y, 0)
 
@@ -244,7 +235,6 @@ def head():
 
 
 def head_ring(z):
-    """The head's half-width, half-depth and centre y at height z."""
     for (z0, *low), (z1, *high) in pairwise(HEAD):
         if z0 <= z <= z1:
             t = (z - z0) / (z1 - z0)
@@ -311,8 +301,6 @@ ELBOW = 0.02
 
 
 def arm(side, shoulder, elbow, wrist, up):
-    """A full linen sleeve gathered at the wrist, in two that overlap at the elbow, and a big fist;
-    `up` is where its thumb points. Returns the middle of the fist."""
     s = side[0]
     with bone(f'upper_arm_{s}'):
         past = 1 + ELBOW / (elbow - shoulder).length
@@ -346,7 +334,6 @@ def sting():
 
 
 def blade(fist):
-    """Sting from the fist out: returns its point and the way its right-hand edge faces."""
     level = V(STING.y, -STING.x, 0).normalized()
     upright = level.cross(STING).normalized()
     if upright.z < 0:
@@ -393,8 +380,6 @@ def cowl():
 
 
 def fittings():
-    """The belt buckle and the waistcoat's buttons, on the front of the torso: the buckle on the belt,
-    with his hips, and the buttons on the waistcoat, with his spine."""
     with bone('hips'):
         box('buckle', V(0, -0.132, 0.305), [V(1, 0, 0), V(0, 0, 1), V(0, 1, 0)], (0.026, 0.024, 0.008), M['trim'],
             0.85)
@@ -463,9 +448,6 @@ RIG = Rig(
 
 
 def build(staff=None):
-    """Makes him in a fresh scene, every part bound to its bone and his joints marked, and returns
-    the rig to finish() him with. His 2★ model (frodo-2.py) passes its staff as `staff`, a function
-    that makes it in his left fist, given the fist's middle, before he leans."""
     reset()
     make_materials()
     legs()

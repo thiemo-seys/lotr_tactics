@@ -1,35 +1,3 @@
-"""Sauron, the Dark Lord: a Large Captain in the Faceted style (docs/viewer-spec.md section 4).
-
-Built at full size, after the films' design of him in the war of the Last Alliance: a towering figure
-of black spiked iron with no cape and no robe, plate from head to foot. His legs are in cuisses and
-greaves under a skirt of long iron lames, his knees and elbows thrust out in spiked poleyns and
-couters, and his pauldrons are stepped lames bristling with spikes. His closed helm has a crown of
-spikes wrought into it, the tallest over his brow, and a slit of a visor smouldering like an ember.
-He holds the great flanged mace in his right hand and the left raised open at his shoulder, its
-fingers hooked into claws, with the One Ring, gold, on its middle finger. He stands about 2.3 to the
-top of his crown.
-
-The team colour is a dull ember glow where his plates part, at the neck, the waist, the elbows and
-the knees, in the seams between the lames of his skirt and his pauldrons: his livery, the colour of a
-fire banked under iron. The slit of his visor burns brighter, an ember of its own.
-
-He is rigged (../rig.py) as a Large unit, with the 16 bones every model has and none of his own: he
-wears no cape or robe. His legs show and bend at the knee, and the front lames of his skirt ride his
-thighs as tassets do, the rest of it his hips. He strikes overhand with the mace, down before him
-onto the foe in the next hex, and sweeps it round in a great level arc for his cast (Sweep). His
-idle and victory are his own (../character/sauron.py; ../README.md, Idle and victory).
-
-His fittings use `trim`, which the client colours iron, silver or gold by star level
-(docs/viewer-spec.md section 4, "Star levels"): the mace's collar and pommel. The Ring stays gold,
-for it is the Ring and not a fitting. His 2★ model is sauron-2.py, which imports this script and
-builds him with its haute-pieces standing up from his pauldrons (build()), and his 3★ model
-sauron-3.py.
-
-    blender --background --factory-startup --python-exit-code 1 --python sauron.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -80,7 +48,6 @@ def make_materials():
 
 
 def capped_tube(name, start, end, stations, mats, band_mats=None, n=6, phase=0.0):
-    """A tube like the kit's, closed at its end by a flat cap: for a cuff wider than the hand."""
     rings = segment(start, end, stations, n, phase)
     verts, faces, bands = loft(rings)
     face_mats = [band_mats[b] for b in bands] if band_mats else [0] * len(faces)
@@ -91,16 +58,12 @@ def capped_tube(name, start, end, stations, mats, band_mats=None, n=6, phase=0.0
 
 
 def cone(name, base, apex, r, n, mats, phase=0.0, squash=1.0):
-    """A point: a ring of n round `base` drawn to `apex`, open at the base, which hides inside
-    another part."""
     ring = segment(base, apex, [(0, r)], n, phase, squash)[0]
     verts = ring + [Vector(apex)]
     return part(name, verts, [(i, (i + 1) % n, n) for i in range(n)], mats, inside=base)
 
 
 def blade(name, foot, tip, width, thick, mat):
-    """A flat spike: a diamond in section, wide across `width` (a vector) and thin, from its foot,
-    hidden in a plate, to its point."""
     foot, tip = Vector(foot), Vector(tip)
     w = Vector(width)
     t = (tip - foot).normalized().cross(w).normalized() * thick
@@ -110,7 +73,6 @@ def blade(name, foot, tip, width, thick, mat):
 
 
 def ember_ring(name, start, end, r, n=8):
-    """A glowing seam where two plates part: a short band in the team colour round the joint."""
     tube(name, start, end, [(0, r), (1, r)], M['team'], n=n, phase=360 / n / 2)
 
 
@@ -126,8 +88,6 @@ LIFT = 0.1
 
 
 def leg(side, at, yaw):
-    """A sabaton with a pointed toe, a greave flaring onto it, a knee with an ember seam and a
-    spiked poleyn, and a cuisse up into the skirt."""
     s = side[0]
     turn = Matrix.Rotation(math.radians(yaw), 3, 'Z')
     outlines = [(z, [side_, heel, (-heel[0], heel[1]), (-side_[0], side_[1]), (-toe[0], toe[1]), toe])
@@ -427,7 +387,6 @@ RIG = Rig(kind='large', clips=CLIPS)
 
 
 def armour():
-    """Everything above the legs and the skirt: the torso, the arms, the head and the pauldrons."""
     torso()
     ring_hand()
     head()
@@ -436,10 +395,6 @@ def armour():
 
 
 def build(haute=None):
-    """Makes him in a fresh scene, every part bound to its bone and his joints marked, and returns
-    the rig to finish() him with. His 2★ model (sauron-2.py) passes its haute-pieces as `haute`, a
-    function that makes them standing up from his pauldrons, before his body is raised onto his legs
-    and leans."""
     reset()
     make_materials()
     leg('right', R_FOOT, R_YAW)

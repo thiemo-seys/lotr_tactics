@@ -1,8 +1,3 @@
-"""The terrace of Edoras: the board on a paved terrace on top of a green hill under an open
-sky, the ground falling away on every side to golden grassland, the gable of a great hall of Rohan
-behind the far side, banners on tall poles, and the White Mountains, capped with snow, fading into
-the haze. Bright, airy and cool, the opposite of a closed court."""
-
 import math
 import os
 import random
@@ -79,7 +74,6 @@ def build():
 
 
 def terrace_edge(M):
-    """The terrace's retaining wall of big squared stones, its top a low kerb at the paving's edge."""
     jitter = random.Random(21)
     hx, hy = TERRACE
     for side in range(4):
@@ -99,8 +93,6 @@ def terrace_edge(M):
 
 
 def hall(M, layout):
-    """The gable end of a great hall beyond the far side: a stone plinth, dark timber walls, a steep
-    thatched roof, and crossed beams carved like horses' heads at the peak, gilded."""
     cx, cy = HALL
     w, d, wall_h, roof_h = 12.0, 18.0, 3.6, 7.0
     base = FLOOR_TOP + 0.6
@@ -128,7 +120,6 @@ def hall(M, layout):
 
 
 def banner(M, name, x, y, z, height, seed):
-    """A tall pole with a crossbar and a long green banner with a gold border hanging from it."""
     jitter = random.Random(seed)
     block(f'{name}.pole', (x, y, z + height / 2), (0.18, 0.18, height), M['beam'], chamfer=0.03)
     block(f'{name}.bar', (x, y, z + height - 0.25), (1.8, 0.12, 0.12), M['beam'], chamfer=0.02)
@@ -151,7 +142,6 @@ def banners(M, layout):
 
 
 def mountains(M):
-    """The White Mountains, all round, far off in the haze."""
     jitter = random.Random(41)
     for k in range(22):
         a = math.tau * k / 22 + jitter.uniform(-0.1, 0.1)

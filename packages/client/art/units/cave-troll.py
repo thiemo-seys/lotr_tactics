@@ -1,36 +1,3 @@
-"""The Cave Troll of Moria: a Large PvE monster (packages/sim/src/data/monsters.ts), in the Faceted style
-(docs/viewer-spec.md section 4).
-
-After the books, where it forces the door of Mazarbul: a huge arm and shoulder with a dark skin of
-greenish scales, and a great flat foot without toes. A hulking biped about 2.2 tall as it stoops, built
-at full size as Treebeard is (treebeard.py, the Large pattern): short, thick legs on great flat toeless
-feet, a pot belly and a massive hunched chest, a hump of shoulder over a small head thrust out low on
-its neck (a heavy brow over small dull eyes, a broad flat nose, small pointed ears and an underbite
-with tusks), long arms with heavy forearms, and a crude great club of a tree-trunk, banded and spiked
-with iron, held across its body in both hands. Its hide is scaled in facets of dark green and darker,
-its belly paler. An iron collar is riveted round its neck, with a length of broken chain hanging from
-it, where its masters chained it in the dark.
-
-Its livery, Moria rust (packages/client/src/livery.json), as the goblins' is: a ragged cloth tied at
-the collar and hanging over its hump and down its back, seen from above and behind, and a loincloth
-hanging before and behind from a rope belt, seen from in front and behind. Its fittings, the collar's
-rivets and the club's iron bands, use `trim`, which the client colours iron at 1★, the only star level
-a monster has.
-
-It is rigged as a Large figure (../rig.py, Rig(kind='large')) with the 16 bones, as Treebeard is: its
-legs bend at the knee where the thigh runs on inside the shin, its body at the waist where the upper
-body runs on inside the lower, and its arms at the elbow. Its club is held in both hands, as Dáin's
-mattock is (dain.py, clips.both_hands()), and its blows are its own, drawn along the library's path for
-a weapon in both hands (../clips.py, haft_blow()): it brings the club over its head and down on the foe
-ahead, and for Smash, its ability (stun the foes next to it, at the end of a 0.5 s wind-up), it heaves
-it up higher and slams it into the ground before it on the release. As it wins it thrusts the club up
-over its head in both hands.
-
-    blender --background --factory-startup --python-exit-code 1 --python cave-troll.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so its right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -101,8 +68,6 @@ def new_objects(before):
 
 
 def scaly(faces, n, belly=None):
-    """Material indexes for the faces of a lofted tube of n sides: hide and scales in a checker, so the
-    facets read as scales, and the faces `belly` picks (by face index in its band and band) pale."""
     out = []
     for f in range(len(faces)):
         i, band = f % n, f // n
@@ -118,7 +83,6 @@ CURL_SPAN = 0.3
 
 
 def hunched(p):
-    """Where a point of the upright body is once it stoops."""
     p = Vector(p)
     t = min(max((p.z - MID.z) / CURL_SPAN, 0.0), 1.0)
     if t > 0:
@@ -133,7 +97,6 @@ def hunch(objects):
 
 
 def bend(root, end, upper, lower, pole):
-    """The middle joint of a limb from root to end, its bones upper and lower long, bent towards pole."""
     root, end, pole = Vector(root), Vector(end), Vector(pole)
     axis = end - root
     reach = min(axis.length, upper + lower - 1e-3)
@@ -212,7 +175,6 @@ def ring(z, rx, ry, cy):
 
 
 def at_height(z):
-    """The BODY row at height z, between the rows either side."""
     for a, b in zip(BODY, BODY[1:]):
         if a[0] <= z <= b[0]:
             t = (z - a[0]) / (b[0] - a[0])
@@ -221,7 +183,6 @@ def at_height(z):
 
 
 def front(i):
-    """Whether face i of a ring of SIDES faces the front, from 18 degrees round from its left."""
     a = 18 + 36 * (i + 0.5)
     return 220 < a < 320
 
@@ -253,8 +214,6 @@ def body():
 
 
 def loincloth():
-    """A ragged loincloth of the team colour, hanging from the rope belt before and behind, on the
-    hips."""
     for name, y, sign, drop in (('loincloth-front', -0.35, -1, 0.48), ('loincloth-back', 0.33, 1, 0.42)):
         top = 1.05
         width = 0.2
@@ -269,8 +228,6 @@ def loincloth():
 
 
 def back_rag():
-    """A ragged cloth of the team colour tied at the collar and hanging over the hump and down the back,
-    in points, on the spine."""
     rows = []
     for z, grow in ((1.8, 0.06), (1.68, 0.05), (1.52, 0.05), (1.38, 0.05)):
         _, rx, ry, cy = at_height(z)
@@ -288,7 +245,6 @@ def back_rag():
 
 
 def collar():
-    """An iron collar riveted round its neck, with a broken chain hanging from it down its back."""
     rings = [ring(z, 0.27, 0.25, 0.03) for z in (1.77, 1.87)]
     verts, faces, _ = loft(rings)
     with bone('spine'):
@@ -306,8 +262,6 @@ def collar():
 
 
 def link(name, centre, along, flat, broken=False):
-    """A chain link round `centre`, long along `along`, lying in the plane of `along` and `flat`: four
-    bars round it, or three for a link broken open."""
     side = (flat - flat.dot(along) * along).normalized()
     half_l, half_w, r = 0.085, 0.05, 0.022
     corners = [centre + half_l * along + half_w * side, centre + half_l * along - half_w * side,
@@ -331,7 +285,6 @@ CROWN = (0, 0.05, 0.39)
 
 
 def head_origin():
-    """The middle of the underside of its jaw, thrust out low before its hump."""
     return hunched(NECK) + V(0, -0.13, -0.1)
 
 
@@ -394,7 +347,6 @@ BUTT_AT, HEAD_AT, END_AT = -0.14, 0.74, 0.96
 
 
 def arm(side, fist, pole):
-    """An arm from its shoulder to a fist at `fist` round the haft, the elbow bent towards `pole`."""
     s = 'l' if side == 'left' else 'r'
     shoulder = SHOULDERS[1 if s == 'l' else -1]
     reach = (fist - shoulder).normalized()
@@ -428,8 +380,6 @@ def arm(side, fist, pole):
 
 
 def club():
-    """A stripped tree-trunk, thin at the grip and swelling to a knotted head, banded with iron and
-    studded with iron spikes; on the right hand, which holds it from its grip up to its head."""
     along = HAFT
     butt, end = R_FIST + BUTT_AT * HAFT, R_FIST + END_AT * HAFT
     stations = [(0.0, 0.05), (0.45, 0.06), (0.72, 0.11), (0.93, 0.14), (1.0, 0.12)]
@@ -513,13 +463,10 @@ SLAM_CROUCH = [(0, 'smooth', -0.02, -0.02), (SMASH - 2, 'in', -0.03, 0.0), (SMAS
 
 
 def overhead(rig):
-    """Its attack: the club over its head and down on the foe ahead, timed to the sim (timed())."""
     return timed(rig, 'attack', haft_blow(rig, 'r', 0.67, 'strike', BLOW, OVERHEAD, OVERHEAD_BODY, OVERHEAD_CROUCH))
 
 
 def smash(rig):
-    """Its cast, Smash: the club heaved up and slammed into the ground before it, at its height at the end
-    of the wind-up (timed())."""
     return timed(rig, 'cast', haft_blow(rig, 'r', 0.8, 'height', SMASH, SLAM, SLAM_BODY, SLAM_CROUCH))
 
 
@@ -541,8 +488,6 @@ HELD_UP_CROUCH = [(0, 'smooth', 0.0, 0.0), (6, 'smooth', 0.06, 0.0), (12, 'out',
 
 
 def victory(rig):
-    """Its victory: the club lifted in both hands and thrust up over its head, the body rearing back
-    and the head thrown up, and held there from frame RAISED (haft_blow() would bring it back down)."""
     made_clip = haft_blow(rig, 'r', 0.8, 'height', 12, HELD_UP, HELD_UP_BODY, HELD_UP_CROUCH)
     pose = made_clip.pose
     return Clip(made_clip.frames, lambda f: pose(min(f, RAISED)))
@@ -560,8 +505,6 @@ CLIPS = both_hands(fit({
 
 
 def build():
-    """Makes it in a fresh scene, every part bound to its bone and its joints marked, and returns the
-    rig to finish() it with."""
     reset()
     make_materials()
     legs()

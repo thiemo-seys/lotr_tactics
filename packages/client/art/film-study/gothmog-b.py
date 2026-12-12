@@ -1,19 +1,3 @@
-"""Gothmog, design b of the film-look study: Mounted on a warg (README.md, designs.json).
-
-Design a's Gothmog (gothmog-a.py), hunched, his pale head swollen with growths, his left eye sagging,
-in black iron with spiked pauldrons, riding Sharku's warg (../units/sharku.py, imported as it is): he
-crouches forward over its withers as Sharku does, his hooked blade raised in his right hand and the
-rein in the claw of his withered left. The war-banner of Morgul, which a Captain carries, rides in a
-socket behind the saddle, standing up behind him at his left. The team colour is the banner, his
-ragged mantle (Sharku's cloak), the warg's saddle-cloth and the rag at its throat. Like Dáin's boar,
-a mount clashes with his Captain class.
-
-He is rigged as Sharku is: the warg's bones and his on one armature, with Sharku's mounted clips
-(the banner, socketed on the warg's back, rides `mount_body`).
-
-    blender --background --factory-startup --python-exit-code 1 --python gothmog-b.py -- <out.glb>
-"""
-
 import importlib
 import os
 import sys
@@ -23,8 +7,7 @@ import bpy
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), os.path.join(HERE, '..', 'units'), HERE]
-from kit import MOUNTED_BUDGET, V, bone, box, finish, lean, loft, part, reset, segment, tube, wind
-from kit import ellipse
+from kit import MOUNTED_BUDGET, V, bone, box, ellipse, finish, lean, loft, part, reset, segment, tube, wind
 from mathutils import Vector
 from rig import Rig, hold, joint
 
@@ -50,7 +33,6 @@ A.FLAG_Y = A.POLE_FOOT.y - 0.03
 
 
 def legs():
-    """Sharku's legs astride the warg (sharku.legs()), in black iron greaves to the knee."""
     for s in (-1, 1):
         flip = V(s, 1, 1)
         side = 'l' if s > 0 else 'r'
@@ -74,7 +56,6 @@ def legs():
 
 
 def torso():
-    """Sharku's body in the saddle (sharku.torso()), in a cuirass of black iron over the breeches."""
     mats = [M['cloth'], M['leather'], M['iron'], M['skin']]
 
     def inside(c):

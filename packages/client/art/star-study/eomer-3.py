@@ -1,18 +1,3 @@
-"""Éomer King, after Théoden: the 3-star "book moment" of the star-level study (HANDOFF.md).
-
-Star-study model built on star-study/eomer.py, the same Éomer on the same dun: a Rider of Rohan in
-mail with his ash spear, the team colour in his cloak and the horse's saddle-cloth and breast strap,
-and the fittings in `trim`. As King of the Mark he wears a crowned helm, a circlet of points round
-it under the long white horse-tail crest, and his lance carries the royal banner of Rohan: a white
-horse running on green ("the white horse upon the green", The Return of the King, V 6). The banner
-flies back and out from his right, beside his head, so it reads from the front and from behind
-and stays well inside the hex.
-
-    blender --background --factory-startup --python-exit-code 1 --python eomer-3.py -- models/eomer-3.glb
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -78,7 +63,6 @@ def make_materials():
 
 
 def nearest_on_polyline(points):
-    """A function giving the point on the polyline through `points` nearest to a point."""
     points = [Vector(p) for p in points]
 
     def nearest(c):
@@ -95,10 +79,6 @@ def nearest_on_polyline(points):
 
 
 def bend(joints, radii, n=6, phase=0.0, side=None, flat_end=False):
-    """Rings of n points round a bent line through `joints`, each square to the line there (to the
-    bisector at a bend). A radius is a number, or (across, deep) for a flattened ring. `side` is the
-    direction `across` points, kept square to the line; without it the first ring's is carried down
-    the line without twisting. `flat_end` lays the last ring level, for a hoof on the ground."""
     joints = [Vector(j) for j in joints]
     rings, across = [], None
     for k, p in enumerate(joints):
@@ -128,8 +108,6 @@ def bend(joints, radii, n=6, phase=0.0, side=None, flat_end=False):
 
 def limb(name, joints, radii, mats, band_mats=None, n=6, phase=0.0, side=None, flat_end=False, cap=False,
          tip=None):
-    """A faceted tube through `joints` (see bend()), open at the start, and at the end closed by a
-    flat cap, drawn to a point at `tip`, or left open."""
     joints = [Vector(j) for j in joints]
     rings = bend(joints, radii, n, phase, side, flat_end)
     verts, faces, bands = loft(rings)
@@ -370,8 +348,6 @@ TINES = [0.105, 0.075] * 4
 
 
 def crown():
-    """A circlet of trim round the helm over its brim band, with eight points rising against the
-    helm, tall ones front, back and at the sides."""
     lower = ellipse(0, HEAD_Y, CROWN_Z, CROWN_R, CROWN_R, 8, 0)
     upper = ellipse(0, HEAD_Y, CROWN_Z + 0.035, CROWN_R - 0.004, CROWN_R - 0.004, 8, 0)
     verts, faces, _ = loft([lower, upper])
@@ -403,8 +379,6 @@ WAVE = 0.03
 
 
 def royal_banner(top, along):
-    """The banner of the Mark on the lance below its head: green, with the white horse on both
-    faces."""
     hoist = LEANING @ R_FIST + BANNER_FROM * along
     normal = along.cross(BANNER_OUT).normalized()
 
@@ -426,7 +400,6 @@ def royal_banner(top, along):
 
 
 def trim_horse():
-    """The horse's browband, made `brass` by mounts.py, becomes trim too."""
     brass = bpy.data.materials.get('brass')
     if brass is None:
         return

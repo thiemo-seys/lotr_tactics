@@ -1,38 +1,21 @@
-"""Gandalf's idle and victory, "Command" (../README.md, Idle and victory).
-
-- idle: A stern watch over the field, leaning on his staff with his hand on Glamdring, the head
-  sweeping from side to side; once a loop he draws himself up and strikes the staff down.
-- victory: The staff raised high at full stretch, its light over the field, then planted with a
-  crack and leant on, a hand on his hip, as a great laugh shakes him.
-
-Its helpers are shared: elrond, radagast, saruman import them from here.
-
-Chosen as option B of the roster study (../anim-study/roster/).
-"""
-
 import math
 
 from clips import Body, Keys, Pole, fit, frames_for, hanging, resting, robed, staff_at, staff_way, wave
 from rig import Clip, V
+
 from character.common import bob
 
 
 def staff(b, p, x, y, z, lean, inward=0.0, out=0.0, world=1.0):
-    """Channels for the staff hand: the grip moved (x outwards, y, z) shares of the arm's reach from
-    where it stands, the staff tipped `lean` degrees forward, `inward` across the front and `out` to
-    its own side; in the model's frame, or with `world` 0 the chest's."""
     reach = b.rig.reach(f'arm_{b.hand}')
     return staff_at(p, p.grip + reach * b.out(x, y, z), staff_way(b, p, lean, inward, out), world)
 
 
 def off_hand(b, x, y, z, tip=None, elbow=None):
-    """The other hand at a point by its shoulder, (x outwards, y, z) shares of its arm's reach."""
     return b.arm(b.off, b.near(x, y, z, b.off), None if tip is None else b.tip(tip), elbow)
 
 
 def wizard(idle, victory, pole='r', rest=None, beard=True):
-    """Clips wrapped as the Istari's: the staff fitted but left to the clips, the robe hung plumb, the
-    beard hanging, and with `rest` the other hand on Glamdring's hilt in the clips named."""
     clips = fit({'idle': idle, 'victory': victory}, pole=pole, free=('idle', 'victory'), ahead=1.0)
     if rest:
         clips = resting(clips, held=rest)
@@ -42,9 +25,6 @@ def wizard(idle, victory, pole='r', rest=None, beard=True):
 
 
 def command_idle(rig, hand='r', seconds=3.0):
-    """A stern watch over the field: leaning on the staff, his hand on Glamdring's hilt, the head
-    turning slowly from one side of the field to the other with a sharp glance back; once a loop he
-    draws himself up, lifts the staff and strikes it down with a nod, as if to say: enough."""
     b = Body(rig, hand)
     p = Pole(rig, hand)
     n = frames_for(seconds)
@@ -69,9 +49,6 @@ def command_idle(rig, hand='r', seconds=3.0):
 
 
 def command_victory(rig, hand='r', seconds=2.8):
-    """The staff raised high at full stretch, its light over the field, the other hand flung out and
-    the head thrown back; then planted with a crack and leant on, a hand on his hip, and a great laugh
-    that shakes him, settling into a grin."""
     b = Body(rig, hand)
     p = Pole(rig, hand)
     n = frames_for(seconds)

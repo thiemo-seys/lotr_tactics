@@ -1,29 +1,3 @@
-"""Sauron, the Dark Lord: his 3★ model, the book moment (docs/viewer-spec.md section 4, "Star levels").
-
-The same Sauron as sauron.py, after the films' design of him in the war of the Last Alliance: a
-towering figure of black spiked iron with no cape and no robe, plate from head to foot, a skirt of
-long iron lames, spiked poleyns and couters, a closed helm with a crown of spikes wrought into it and
-a slit of a visor smouldering like an ember, the great flanged mace in his right hand and the left
-raised open, its fingers hooked into claws, with the One Ring, gold, on its middle finger.
-
-Here he is at the height of his power in war, as he came forth at the end of the siege of Barad-dûr
-and fought Gil-galad and Elendil on the slopes of Orodruin, the Ring on his hand (The Fellowship of
-the Ring, II 2, "The Council of Elrond"; The Silmarillion, "Of the Rings of Power and the Third Age").
-His plate is heavier: broader pauldrons bristling with more and longer spikes, and the haute-pieces
-of his 2★ model about his neck. His helm rises taller under an iron crown of cruel pinnacles, all the
-way round, after the crown of his own Dark Tower ("the cruel pinnacles and iron crown of the topmost
-tower of Barad-dûr", The Return of the King, VI 3), and the great mace is raised high beside his helm
-to strike.
-
-The team colour is the ember glow where his plates part, as on the 1★: at the neck, the waist, the
-elbows and the knees, and in the seams of his skirt and his pauldrons. His fittings use `trim` as on
-the 1★ model, and the haute-pieces' rolled edges too.
-
-    blender --background --factory-startup --python-exit-code 1 --python sauron-3.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -71,7 +45,6 @@ def make_materials():
 
 
 def capped_tube(name, start, end, stations, mats, band_mats=None, n=6, phase=0.0):
-    """A tube like the kit's, closed at its end by a flat cap: for a cuff wider than the hand."""
     rings = segment(start, end, stations, n, phase)
     verts, faces, bands = loft(rings)
     face_mats = [band_mats[b] for b in bands] if band_mats else [0] * len(faces)
@@ -82,16 +55,12 @@ def capped_tube(name, start, end, stations, mats, band_mats=None, n=6, phase=0.0
 
 
 def cone(name, base, apex, r, n, mats, phase=0.0, squash=1.0):
-    """A point: a ring of n round `base` drawn to `apex`, open at the base, which hides inside
-    another part."""
     ring = segment(base, apex, [(0, r)], n, phase, squash)[0]
     verts = ring + [Vector(apex)]
     return part(name, verts, [(i, (i + 1) % n, n) for i in range(n)], mats, inside=base)
 
 
 def blade(name, foot, tip, width, thick, mat):
-    """A flat spike: a diamond in section, wide across `width` (a vector) and thin, from its foot,
-    hidden in a plate, to its point."""
     foot, tip = Vector(foot), Vector(tip)
     w = Vector(width)
     t = (tip - foot).normalized().cross(w).normalized() * thick
@@ -101,7 +70,6 @@ def blade(name, foot, tip, width, thick, mat):
 
 
 def ember_ring(name, start, end, r, n=8):
-    """A glowing seam where two plates part: a short band in the team colour round the joint."""
     tube(name, start, end, [(0, r), (1, r)], M['team'], n=n, phase=360 / n / 2)
 
 
@@ -117,8 +85,6 @@ LIFT = 0.1
 
 
 def leg(side, at, yaw):
-    """A sabaton with a pointed toe, a greave flaring onto it, a knee with an ember seam and a
-    spiked poleyn, and a cuisse up into the skirt."""
     s = side[0]
     turn = Matrix.Rotation(math.radians(yaw), 3, 'Z')
     outlines = [(z, [side_, heel, (-heel[0], heel[1]), (-side_[0], side_[1]), (-toe[0], toe[1]), toe])

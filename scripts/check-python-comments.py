@@ -1,14 +1,4 @@
-"""Fail when a Python file in the repository has a comment.
-
-The Python scripts carry no comments: names, helpers and docstrings say what the code does
-(CLAUDE.md, Conventions). `pnpm lint` runs this, so CI and `pnpm check` do too.
-
-    python3 scripts/check-python-comments.py            check every Python file git tracks
-    python3 scripts/check-python-comments.py FILE...    check these files
-
-It reads each file with Python's own tokenizer, so a `#` inside a string is not a comment.
-"""
-
+import ast
 import io
 import subprocess
 import sys
@@ -17,9 +7,17 @@ import tokenize
 
 def comments(source):
     return [
-        (token.start[0], token.string)
+        (token.start[0], 'comment', token.string)
         for token in tokenize.generate_tokens(io.StringIO(source).readline)
         if token.type == tokenize.COMMENT
+    ]
+
+
+def bare_strings(source):
+    return [
+        (node.lineno, 'docstring', node.value.value.strip().splitlines()[0] if node.value.value.strip() else '')
+        for node in ast.walk(ast.parse(source))
+        if isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant) and isinstance(node.value.value, str)
     ]
 
 
@@ -33,13 +31,13 @@ def main(paths):
     for path in paths or tracked_python_files():
         with open(path, encoding='utf-8') as file:
             source = file.read()
-        found += [(path, line, text) for line, text in comments(source)]
-    for path, line, text in found:
-        print(f'{path}:{line}: comment {text!r}')
+        found += [(path, *finding) for finding in sorted(comments(source) + bare_strings(source))]
+    for path, line, kind, text in found:
+        print(f'{path}:{line}: {kind} {text!r}')
     if found:
         print(
-            f'\n{len(found)} comment(s) in Python files. Python scripts carry no comments: '
-            'rename, extract a helper or write a docstring instead.',
+            f'\n{len(found)} comment(s) or docstring(s) in Python files. Python scripts carry neither: '
+            'rename or extract a helper instead.',
             file=sys.stderr,
         )
         return 1

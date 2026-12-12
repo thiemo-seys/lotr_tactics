@@ -5,3 +5,4 @@ coverage/
 __pycache__/
 .env
 packages/client/art/items/gallery.html
+.ruff_cache/

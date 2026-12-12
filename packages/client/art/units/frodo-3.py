@@ -1,27 +1,3 @@
-"""Frodo Baggins, the Ring-bearer: Hobbit, Burglar, a 2-cost unit (docs/design.md section 5), in the
-Faceted style of Gimli, the reference model (gimli.py, docs/viewer-spec.md section 4).
-
-His 3★ model, the book moment (docs/viewer-spec.md section 4, "Star levels"): Frodo at his height,
-the same hobbit as frodo.py, after the films' costume design, with the mithril coat Bilbo gave him in
-Rivendell glinting where his waistcoat opens at the chest, under the elven cloak of Lórien. From the
-books: a shirt of rings of silvered steel, light and close-fitting, with a belt of pearls and
-crystals, worn under his clothes until the road wore them away. Here it covers his chest and upper
-arms and hangs below the belt over his breeches, in rows of light and darker rings so it reads as
-mail. His waistcoat hangs open over it, its two fronts either side of his belly. Over them the cloak,
-grey-green as the films have it, falls from a cowl round his shoulders, clasped at the throat by a
-bright green leaf in a metal setting, its hood thrown back, and is swept back off his sword arm.
-Sting is raised higher, plain steel with no glow. The mithril is a muted light silver-grey, metallic
-0.15, nothing blue.
-
-As at 1★, he has dark-brown curls, a round face, the white linen shirt at his forearms, breeches and
-big bare feet, and the team colour is his waistcoat: its fronts on his belly, seen from the front
-between the cowl and the belt, with the mithril between them. From behind, as the near side is seen,
-his curls show above the grey-green cloak, and the mail below it and on his right, where the cloak is
-swept back. Fittings (the leaf's setting, the buckle, Sting's guard and pommel) use `trim`.
-
-    blender --background --factory-startup --python-exit-code 1 --python frodo-3.py [-- <out.glb>]
-"""
-
 import math
 import os
 import sys
@@ -122,7 +98,6 @@ THATCH_MIDDLE = (5.5, 0.62)
 
 
 def foot(name, ankle, yaw, inner):
-    """A big bare foot, its big toe towards `inner` (+1 for the right foot, -1 for the left)."""
     turn = Matrix.Rotation(math.radians(yaw), 3, 'Z')
     at = V(ankle.x, ankle.y, 0)
 
@@ -262,7 +237,6 @@ def head():
 
 
 def head_ring(z):
-    """The head's half-width, half-depth and centre y at height z."""
     for (z0, *low), (z1, *high) in pairwise(HEAD):
         if z0 <= z <= z1:
             t = (z - z0) / (z1 - z0)
@@ -326,7 +300,6 @@ L_SHOULDER, L_ELBOW, L_WRIST = V(0.138, 0.0, 0.495), V(0.235, -0.012, 0.4), V(0.
 
 
 def arm(side, shoulder, elbow, wrist, up):
-    """A full linen sleeve gathered at the wrist, and a big fist; `up` is where its thumb points."""
     mid = shoulder.lerp(elbow, 0.5)
     bent_tube(f'sleeve-{side}', [shoulder, mid, elbow, wrist], [0.056, 0.056, 0.052, 0.04],
               [M['mithril'], M['mail'], M['shirt']], [0, 1, 2])
@@ -375,7 +348,6 @@ COWL_GAP = 30
 
 
 def at_angle(values, degrees):
-    """Eight values at 45-degree steps from +X, read at any angle."""
     k = (degrees % 360) / 45
     i = int(k)
     return lerp(values[i % 8], values[(i + 1) % 8], k - i)

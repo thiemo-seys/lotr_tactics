@@ -1,21 +1,10 @@
-"""Sauron's idle and victory, "The Dark Lord" (../README.md, Idle and victory).
-
-- idle: Searching like the Eye, his head sweeping slowly across the field as his weight rolls from
-  foot to foot, the mace on his shoulder and the Ring hand held out, turned slowly over as if
-  crushing what it holds.
-- victory: Rising to his full height, the Ring hand thrust high over his head, then brought slowly
-  down, palm down, as he looms over the fallen and bows his head to it, the mace lifted behind him.
-
-Chosen as option B of the roster study (../anim-study/roster/).
-"""
-
 import math
 
 from clips import Body, Keys, arc, fit, frames_for, wave
 from mathutils import Quaternion
 from rig import Clip, V
-from character.common import bob, feet
 
+from character.common import bob, feet
 
 HAND = 'r'
 
@@ -37,28 +26,20 @@ PALM_DOWN = turn((1, 0, 0), 90)
 
 
 def mace_up(b, height, theta=0.0, out=OUT, ahead=-0.05):
-    """The mace held up, its fist `height` arm's reach over the shoulder, its head `theta` degrees from
-    upright towards the front and tipped LEAN degrees out to its side, as his shipped raise holds it."""
     aim, _ = arc(theta, 0.0, b.yaw(LEAN))
     return b.arm(b.hand, b.near(out, ahead, height), b.rig.aim(b.hand, aim, b.out(1, 0, 0)), (0.9, 0.2, -0.3))
 
 
 def claw(b, x, y, z, aim=None, elbow=(0.7, 0.2, -0.6)):
-    """The Ring hand at a point by its shoulder (Body.near()), turned `aim` from where it rests."""
     return b.arm(b.off, b.near(x, y, z, b.off), aim, elbow)
 
 
 def shouldered(b, rock=0.0):
-    """The mace resting back on his right shoulder, its head up behind him."""
     aim, face = arc(-55 + 6 * rock, 0.0, b.yaw(15))
     return b.arm(b.hand, b.near(0.3, -0.35, -0.05 + 0.03 * rock), b.rig.aim(b.hand, aim, face), (0.9, 0.2, -0.5))
 
 
 def eye_idle(rig, hand=HAND, seconds=3.6):
-    """Searching like the Eye: his head sweeping slowly across the field, lingering at either side,
-    as his weight rolls ponderously from foot to foot and he breathes slow and deep; the mace resting
-    back on his shoulder, the Ring hand held out before him palm up, slowly turned over and down as if
-    crushing what it holds, and opened again."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -83,10 +64,6 @@ def eye_idle(rig, hand=HAND, seconds=3.6):
 
 
 def dominion_victory(rig, hand=HAND, seconds=2.8):
-    """Rising to his full height, the Ring hand thrust high over his head, head thrown back; held a
-    moment, the iron frame trembling with power; then the hand brought slowly down before him, palm
-    down, as he looms forward over the fallen and bows his head to it, pressing it into the dust, the
-    mace lifted high behind him."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg

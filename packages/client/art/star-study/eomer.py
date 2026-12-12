@@ -1,23 +1,3 @@
-"""Éomer, a Rider of Rohan on his horse: a mounted spearman (docs/viewer-spec.md section 4).
-
-Built like Gimli (gimli.py), the reference: every form a low-segment shape or a hand-placed set of
-vertices, shaded flat. The horse reads first, the shared one from ../mounts.py: a compact,
-deep-chested dun with a long head, a crest of dark mane and a sweeping tail, one foreleg raised,
-ready to charge, and nose to tail inside the hex. On it Éomer sits tall in a mail shirt with his
-ash spear upright: a Man, his head about a quarter of his height, under a tall helm with a long
-white horse-tail plume, his flaxen hair long. The team colour is his cloak and the horse's
-saddle-cloth and breast strap, seen from the front, from behind and from above; everything else is
-muted green, gold and earth.
-
-Star-study copy of units/eomer.py: the same model, with its fittings (the belt buckle, the helm's
-band, the spear's socket and the horse's browband) in a `trim` material that the renderer recolours
-iron, silver or gold by star level.
-
-    blender --background --factory-startup --python-exit-code 1 --python eomer.py -- models/eomer.glb
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -81,7 +61,6 @@ def make_materials():
 
 
 def nearest_on_polyline(points):
-    """A function giving the point on the polyline through `points` nearest to a point."""
     points = [Vector(p) for p in points]
 
     def nearest(c):
@@ -98,10 +77,6 @@ def nearest_on_polyline(points):
 
 
 def bend(joints, radii, n=6, phase=0.0, side=None, flat_end=False):
-    """Rings of n points round a bent line through `joints`, each square to the line there (to the
-    bisector at a bend). A radius is a number, or (across, deep) for a flattened ring. `side` is the
-    direction `across` points, kept square to the line; without it the first ring's is carried down
-    the line without twisting. `flat_end` lays the last ring level, for a hoof on the ground."""
     joints = [Vector(j) for j in joints]
     rings, across = [], None
     for k, p in enumerate(joints):
@@ -131,8 +106,6 @@ def bend(joints, radii, n=6, phase=0.0, side=None, flat_end=False):
 
 def limb(name, joints, radii, mats, band_mats=None, n=6, phase=0.0, side=None, flat_end=False, cap=False,
          tip=None):
-    """A faceted tube through `joints` (see bend()), open at the start, and at the end closed by a
-    flat cap, drawn to a point at `tip`, or left open."""
     joints = [Vector(j) for j in joints]
     rings = bend(joints, radii, n, phase, side, flat_end)
     verts, faces, bands = loft(rings)
@@ -368,7 +341,6 @@ def reins(mount):
 
 
 def trim_horse():
-    """The horse's browband, made `brass` by mounts.py, becomes trim too."""
     brass = bpy.data.materials.get('brass')
     if brass is None:
         return

@@ -1,14 +1,3 @@
-"""The Defeat music: the call to arms broken off, as the person's fight is lost.
-
-The horns start the call's climb in D minor, low and slow, break off at its third and sink back
-to D; the trombones go to B flat and A, and settle on D minor with a tubular bell tolling and the
-timpani rolling away. Two bars of 4/4 at 72 BPM, about 6.7 seconds, then 3 seconds ringing out.
-It plays once, in place of the battle music, which comes back in after it (`OUTCOME_MUSIC` in
-`src/outcome-music.ts`).
-
-    python3 packages/client/art/music/defeat.py [out.mp3]
-"""
-
 import sys
 
 from outcome import PARTS, held, tremolo
@@ -16,7 +5,6 @@ from score import MUSIC, Score, chord, render_once
 
 
 def compose():
-    """Two bars at 72 BPM: the call in D minor, low and halting, falling back onto D minor and a toll."""
     s = Score(PARTS, 72, 2)
     s.note('timpani', 'D2', 0, 4, 84)
     s.note('bass', 'D2', 0, 16, 74, gate=0.98)

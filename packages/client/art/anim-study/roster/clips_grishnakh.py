@@ -1,18 +1,3 @@
-"""Grishnákh's options in the roster study (README.md here): a lanky, crooked Orc of Mordor, a long
-knife in his right fist and a curved dagger in his left (units/grishnakh.py).
-
-A, Berserker: Gimli's Berserker carried over to two blades: the low, wide crouch bouncing on his toes,
-the knife cocked by his head and the dagger held out before him in place of a shield; the roar with
-the arms flung wide that shakes him, then the knife beaten twice across the dagger, and raised.
-
-B, In character: the sneak who would have the Ring off the hobbits. A low, creeping weave from side to
-side, his blades circling and flicking and his head darting and sniffing about; then, gloating over
-the fallen foe, the knife whetted twice along the dagger, held up before his eyes to admire, and a
-hunched, shaking cackle.
-
-Both are fitted as his shipped clips are (fit(between=True)).
-"""
-
 import math
 
 from clips import Body, Keys, arc, fit, frames_for, sweep_dir, wave
@@ -23,15 +8,11 @@ HAND = 'r'
 
 
 def dagger(b, x, y, z, theta=80.0, yaw=0.0, elbow=(0.9, 0.2, -0.4)):
-    """The dagger hand at a point by its shoulder (Body.near()), its blade `theta` degrees from upright
-    towards the front (arc()), turned `yaw` degrees in."""
     aim, face = arc(theta, b.side * -yaw)
     return b.arm(b.off, b.near(x, y, z, b.off), b.rig.aim(b.off, aim, face), elbow)
 
 
 def berserker_idle(rig, hand=HAND, seconds=1.6):
-    """A low, wide crouch, bouncing on his toes four times a loop, leaning in, the knife cocked by his
-    head and circling, the dagger held out before him, point at the foe, the head darting."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -55,9 +36,6 @@ def berserker_idle(rig, hand=HAND, seconds=1.6):
 
 
 def berserker_victory(rig, hand=HAND, seconds=2.2):
-    """A crouch, then a roar: arms flung wide, both blades high, head thrown back and the body shaking
-    with it; then the knife beaten twice across the dagger held up before him, and held high as he
-    roars again."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -87,8 +65,6 @@ def berserker_victory(rig, hand=HAND, seconds=2.2):
 
 
 def creep_idle(rig, hand=HAND, seconds=2.4):
-    """Low and creeping, weaving from side to side like a snake, a heel lifting as the weight leaves
-    it; the blades circling and flicking out in turn, the head darting about and tipping up to sniff."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -117,10 +93,6 @@ def creep_idle(rig, hand=HAND, seconds=2.4):
 
 
 def gloat_victory(rig, hand=HAND, seconds=2.8):
-    """Gloating over the fallen foe: the dagger held up before his chest and the knife whetted along
-    it twice, long scraping strokes; then the knife held up before his eyes, his head cocked to admire
-    it; and a hunched cackle that shakes his shoulders, which ends in a crooked, leering crouch, the
-    knife still up and the dagger low."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg

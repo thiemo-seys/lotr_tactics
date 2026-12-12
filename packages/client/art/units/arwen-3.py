@@ -1,24 +1,3 @@
-"""Arwen giving the Evenstar: her 3★ model, the book moment (docs/viewer-spec.md section 4, "Star levels").
-
-The same Arwen as arwen.py, Elrond's daughter on white Asfaloth, dark-haired, in her violet gown and the
-Elves' grey cloak, Hadhafang upright in her right hand, at her height in the books: Queen Arwen, who
-chose a mortal life, holding out to the Ring-bearer the white gem that hung on her breast on a chain of
-silver, her gift to him (The Return of the King, VI 6). Her left hand is raised before her, the gem
-hanging from it on its chain, and the Evenstar is gone from her breast; about her dark hair is a fillet
-of silver set with white gems, after the cap of silver lace netted with them she wore at the feast in
-Rivendell (The Fellowship of the Ring, II 1); and Asfaloth stands with his left foreleg raised, as the
-book riders' horses do.
-
-This script builds the 1★ model with the horse unrigged and its foreleg raised (arwen.build()), her left
-arm raised (arwen.L_ELBOW and L_WRIST, read as she is built), the gem on her breast taken off and the
-chain, the gem and the fillet on (`gear`), and finishes it static, without its rig (kit.unbound()), as the
-book models are. The fillet and the gem's chain are `trim`, which the client colours muted gold at 3★.
-
-    blender --background --factory-startup --python-exit-code 1 --python arwen-3.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so her right hand, with the sword, is at -X.
-"""
-
 import importlib
 import os
 import sys
@@ -39,8 +18,6 @@ CIRCLET = [(0.132, 0.0, 1.43), (0.096, 0.096, 1.435), (0.0, 0.133, 1.44), (-0.09
 
 
 def gift():
-    """The Evenstar off her breast and hanging from her raised hand on its chain; the fillet on her hair.
-    Made before she leans (arwen.build())."""
     for name in ('evenstar', 'evenstar-setting'):
         bpy.data.objects.remove(bpy.data.objects[name])
     ahead = (RAISED_WRIST - RAISED_ELBOW).normalized()

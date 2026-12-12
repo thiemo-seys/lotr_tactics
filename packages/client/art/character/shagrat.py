@@ -1,30 +1,17 @@
-"""Shagrat's idle and victory, "Captain of the Tower" (../README.md, Idle and victory).
-
-- idle: Hunched and restless, he rocks from foot to foot, his long blade arm swinging low, and twice a
-  loop knocks the flat of the blade on the rim of his shield, glaring round him.
-- victory: He hammers the blade on his shield three times, the shield shoved out at the fallen foe,
-  then thrusts the blade up high and roars, the shield raised, and holds it.
-
-Made for him when he joined the roster, in the manner of the roster study's picks (../anim-study/roster/).
-"""
-
 import math
 
 from clips import Body, Keys, arc, fit, frames_for, wave
 from rig import Clip, V
-from character.common import axe_up, bump, feet, shield_at
+
+from character.common import axe_up, feet, shield_at
 
 
 def knocks(rig, hand='r', seconds=2.4):
-    """Hunched, rocking from foot to foot, the blade arm swinging low by his knee; twice a loop the blade
-    is brought across and its flat knocked on the shield's rim, the shield jarring, and the head swings to
-    glare round him."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
 
     def knock(f):
-        """1 as the blade meets the shield, twice a loop, rising and falling over a fifth of it."""
         u = (f / n) % 0.5
         return math.sin(math.pi * u / 0.2) ** 2 if u < 0.2 else 0.0
 
@@ -47,9 +34,6 @@ def knocks(rig, hand='r', seconds=2.4):
 
 
 def hammers(rig, hand='r', seconds=2.4):
-    """The blade beaten on the shield three times, the shield shoved out at the fallen foe with each,
-    the body jarring; then the blade thrust up high as he rears back and roars, the shield raised, and
-    held."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg

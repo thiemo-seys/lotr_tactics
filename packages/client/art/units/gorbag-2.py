@@ -1,25 +1,3 @@
-"""Gorbag, the Orc: an Archer of Minas Morgul, his 2★ model, with his gear (docs/viewer-spec.md
-section 4, "Star levels").
-
-The 1★ Gorbag (gorbag.py) plus one piece, an orc-helm of Minas Morgul, like the orc-helms in the
-Tower of Cirith Ungol (The Return of the King, VI 1): a close-fitting cap of crude iron on a band of
-`trim`, with a beak-like nose-guard and the pale moon of Morgul on its brow. It covers his scarred
-bald crown, his ears come out through its sides, and the scar through his right eye and the ends of
-his patchy wisps show below it. Everything else is as at 1★: the pale grey skin and the scrap armour,
-the team colour on his ragged cowl and his loincloth, and `trim` on his other fittings, the quiver's
-bands, the belt buckle, the vambraces' bands and the ferrules of the bow's grip.
-
-It is rigged as the 1★ is: this script imports gorbag.py, builds him with the helm on his head,
-bound to his head as his skull is and turned with it on his neck (gorbag.build()), and finishes him
-with the 1★'s rig, so he has the same bones and clips and moves as he does at 1★ (../README.md, Gear
-models). It is the helm as main drew it, without the scalp-lock main brought out through its crown,
-since the 1★ Gorbag is bald and has none.
-
-    blender --background --factory-startup --python-exit-code 1 --python gorbag-2.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import importlib
 import math
 import os
@@ -56,8 +34,6 @@ def helm_ring(grow, heights):
 
 
 def helm():
-    """The helm, as main drew it but for the scalp-lock, called inside the 1★'s `with bone('head'):`
-    after his skull, so all of it is on his head and turns with it."""
     rings = [helm_ring(grow, heights) for grow, heights in HELM]
     verts, faces, bands = loft(rings)
     face_mats = [HELM_BANDS[b] for b in bands]

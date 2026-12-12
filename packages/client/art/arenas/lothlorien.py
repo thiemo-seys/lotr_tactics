@@ -1,8 +1,3 @@
-"""The woods of Lothlórien: the board on a floor of pale elven stone in a glade, ringed by
-the vast silver-grey trunks of mallorn trees with their roots flaring into the grass, golden leaves
-in the canopy above and fallen all over the ground, white and gold flowers, and silver lanterns on
-slender posts glowing blue-white. Cool, soft and bright, with gold for warmth."""
-
 import math
 import os
 import random
@@ -70,8 +65,6 @@ def build():
 
 
 def mallorn(M, layout, name, x, y, radius, seed, canopy=True):
-    """A mallorn: a smooth silver trunk, eight-sided, its roots flaring in buttresses into the grass,
-    rising out of sight, with a few great boughs and golden leaves high up."""
     jitter = random.Random(seed)
     layout.take(x, y, radius * 1.9)
     base = V(x, y, height(x, y) - 0.3)
@@ -102,8 +95,7 @@ def trees(M, layout):
     for k, (x, y, r) in enumerate(ring):
         base = mallorn(M, layout, f'mallorn{k}', x, y, r, 100 + k)
         if k == 1:
-            from kit import ellipse
-            from kit import part
+            from kit import ellipse, part
 
             z = base.z + 7.5
             outer = ellipse(x, y, z, r + 2.6, r + 2.6, 10)
@@ -131,7 +123,6 @@ def trees(M, layout):
 
 
 def lantern(M, name, x, y, z, height):
-    """A slender white post with a hooked arm and a glowing lantern."""
     block(f'{name}.post', (x, y, z + height / 2), (0.1, 0.1, height), M['post'], chamfer=0.02)
     block(f'{name}.arm', (x + 0.15, y, z + height - 0.05), (0.35, 0.07, 0.07), M['post'], chamfer=0.01)
     top = V(x + 0.3, y, z + height - 0.45)
@@ -149,9 +140,6 @@ def lanterns(M, layout):
 
 
 def floor_cover(M, layout):
-    """Fallen golden leaves everywhere, thicker off the paving; white and gold flowers in the grass;
-    a few tufts."""
-
     def on_paving(x, y):
         return abs(x) < FLOOR[0] - 1 and abs(y) < FLOOR[1] - 1
 

@@ -1,22 +1,3 @@
-"""Glóin at the Council of Elrond: his 3★ model, the book moment (docs/viewer-spec.md section 4, "Star
-levels").
-
-The same Glóin as gloin.py, in his travelling cloak with his forked beard and broad axe, at his height in
-the books: the envoy of King Dáin at the Council of Elrond, where Frodo sat beside him, "a dwarf of
-importance, richly clad" (The Fellowship of the Ring, II 1 and 2). Indoors in Rivendell his hood is
-thrown back, his grey-red hair bound at his nape, and he wears the riches the book gives him: "round his
-neck hung a chain of silver and diamonds", and "a silver belt", here a broad belt of plates of `trim` set
-with white stones over his coat. Since gems and plates of `trim` are coloured gold at 3★, the chain and
-the belt are its fittings, the diamonds white.
-
-This script builds the 1★ model with the hood thrown back (gloin.build(hood_made=...)) and the chain and
-belt on (`attire`), and finishes it static, without its rig (kit.unbound()), as the book models are.
-
-    blender --background --factory-startup --python-exit-code 1 --python gloin-3.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand, with the axe, is at -X.
-"""
-
 import importlib
 import math
 import os
@@ -33,8 +14,6 @@ DIAMOND = 0xEEF2F6
 
 
 def bare_head():
-    """His head with the hood thrown back: his grey-red hair over his crown, bound at his nape, and the
-    hood bunched on the back of his neck, made in place of the hood (gloin.build())."""
     M['diamond'] = material('diamond', DIAMOND, roughness=0.2)
     rings = [ellipse(0, 0.025, z, rx, ry, 8, 22.5) for z, rx, ry in
              ((0.93, 0.158, 0.15), (1.0, 0.148, 0.142), (1.07, 0.1, 0.1))]
@@ -53,7 +32,6 @@ def bare_head():
 
 
 def riches():
-    """The chain of silver and diamonds round his neck, over his beard, and the silver belt."""
     with bone('spine'):
         ends = V(-0.2, -0.17, 0.79), V(0.2, -0.17, 0.79)
         low = V(0, -0.36, 0.6)

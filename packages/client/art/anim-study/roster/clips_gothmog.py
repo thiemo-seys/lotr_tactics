@@ -1,22 +1,3 @@
-"""Gothmog's options in the roster study (README.md here): the hunched lieutenant of Morgul, a long
-hooked blade held up in his right fist and the war-banner of Minas Morgul planted at his left
-(units/gothmog.py).
-
-A, Berserker: Gimli's Berserker carried over to the blade and the banner: the low, wide crouch
-bouncing on his toes, the blade cocked by his head and circling, the banner planted beside him; the
-roar with the blade flung wide and the banner heaved up, shaking; then the banner pounded on the
-ground twice as the blade is thrust up with each, and the blade held high.
-
-B, In character: the general who sends the Orcs on: "The age of Men is over." Hunched and leering,
-his weight rolling onto the banner and back, he sweeps the blade out across the field to send his
-Orcs forward and draws it back to his shoulder; then the blade pointed down at the fallen foe, the
-banner rocked to and fro as he laughs, head back and shaking, and the blade swept up and out to point
-on at the next foe.
-
-Both are fitted as his shipped clips are (fit(pole='l', between=True)): the banner stays planted in
-the idles; the victories hold it themselves (free), as his cast does.
-"""
-
 import math
 
 from clips import Body, Keys, Pole, arc, fit, frames_for, sweep_dir, wave
@@ -29,8 +10,6 @@ OUT = 0.4
 
 
 def berserker_idle(rig, hand=HAND, seconds=1.6):
-    """A low, wide crouch, bouncing on his toes four times a loop, leaning in, the blade cocked by his
-    head and circling, the banner planted beside him, the head darting from foe to foe."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -53,9 +32,6 @@ def berserker_idle(rig, hand=HAND, seconds=1.6):
 
 
 def berserker_victory(rig, hand=HAND, seconds=2.4):
-    """A crouch under the banner, then a roar: the blade flung wide and the banner heaved up, head thrown
-    back and the body shaking with it; then the banner pounded down on the ground twice, the blade
-    thrust up with each, and held high as he roars again."""
     b = Body(rig, hand)
     p = Pole(rig, POLE)
     n = frames_for(seconds)
@@ -85,15 +61,11 @@ def berserker_victory(rig, hand=HAND, seconds=2.4):
 
 
 def blade_at(b, phi, rise, x, y, z):
-    """The blade held out level-ish round the front (sweep_dir()), its fist at a point by the shoulder."""
     aim, face = sweep_dir(phi, rise)
     return b.arm(b.hand, b.near(x, y, z), b.rig.aim(b.hand, aim, face), (0.9, 0.2, -0.3))
 
 
 def command_idle(rig, hand=HAND, seconds=3.2):
-    """Hunched and leering, his weight rolling onto the banner and back; once a loop the blade swept
-    out from his shoulder, round across the field before him as if sending his Orcs on, and drawn back
-    up to his shoulder; the head following it, then turning back with a jeer."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -121,9 +93,6 @@ def command_idle(rig, hand=HAND, seconds=3.2):
 
 
 def general_victory(rig, hand=HAND, seconds=2.8):
-    """The blade pointed down at the fallen foe; then the banner heaved up and rocked to and fro as he
-    laughs, head thrown back and shaking; then planted, and the blade swept up and out to point on at
-    the next foe, held."""
     b = Body(rig, hand)
     p = Pole(rig, POLE)
     n = frames_for(seconds)

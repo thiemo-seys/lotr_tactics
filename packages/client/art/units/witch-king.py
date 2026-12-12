@@ -1,46 +1,3 @@
-"""The Witch-king of Angmar, Lord of the Nazgûl: Nazgûl, Rider and Sorcerer (docs/design.md section 5),
-in the Faceted style of Gimli, the reference model (gimli.py, docs/viewer-spec.md section 4).
-
-The Black Captain as the books show him at the gate of Minas Tirith and on the Pelennor: a great
-black shape on a black horse, black-mantled, huge and threatening. A crown of steel he bore, but
-between rim and robe nothing could be seen, only the darkness of the hood and a deadly gleam of
-eyes. A hauberk shows where his cloak parts. His great mace he holds up in his right hand, ready to
-bring it down, and in his left, held out before him, burns a cold, pale fire.
-
-He is of the Ringwraith's family (ringwraith.py): the same peaked black hood round a faceless dark
-with two pale eyes, a ragged mantle in the team colour, haggard grey hands. What tells him from the
-Ringwraith and from Khamûl (khamul.py) is the tall crown of steel round his hood, the great flanged
-mace raised beside it, the pale fire in his hand and the way he sits his horse: upright, as a king.
-
-The horse is the shared one (../mounts.py), black, with the long caparison in the team colour down
-its flanks and the breast strap, its left foreleg raised and its head turned to its right, away from
-the fire. The team colour is the mantle, the rim of the hood and the horse's cloth, seen from in
-front, from behind and from above; above it, the crown and the mace show from every side.
-
-He is rigged as Éomer is (eomer.py, the reference rider), he and his horse one model on one
-armature, and in the Ringwraith's way (ringwraith.py, the Nazgûl's reference): the hood and the
-crown are his head, turning inside the mantle's collar, the mantle rides his spine, and his sleeves
-bend at the elbow. His cloak and the hauberk in its opening bend at a ring inside the waist, at
-rings they had, so the rig costs no triangles; his skirts ride his hips over the horse's back, his
-boots his shins. His clips are the library's mounted ones: the horse gallops a stride a hex, tosses
-its head as he brings the mace down and goes down with him; his cast, Morgul mace, is a leap (leap):
-the horse sinks on its haunches and springs, and comes down with a crash as he slams the mace down
-beside it. His idle and victory are his own (../character/witch_king.py; ../README.md, Idle and
-victory).
-
-His fittings use `trim`, which the client colours iron, silver or gold by star level
-(docs/viewer-spec.md section 4, "Star levels"): the mace's pommel, a band on its haft and the socket
-under its head, which show from every side; a lozenge clasp closing the mantle at his throat and the
-buckle of the belt on his hauberk, from in front; the stirrup irons under his boots, from in front
-and behind; and the horse's browband. The crown of steel stays steel: it is a crown, not a fitting.
-His 2★ model is witch-king-2.py, which imports this script and builds him with its pauldrons on
-(build()), and his 3★ model witch-king-3.py.
-
-    blender --background --factory-startup --python-exit-code 1 --python witch-king.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -115,9 +72,6 @@ N_CLOAK = 13
 
 
 def around(rx, ry, cy, opening, z, fold=0.0):
-    """N_CLOAK points round from the left front edge of an opening `opening` degrees either side of
-    the front, round the back, to the right edge; `z` is a height or a function of the sine of the
-    angle (-1 in front, 1 behind). Every other point stands out by `fold`."""
     ring = []
     for i in range(N_CLOAK):
         a = math.radians(-90 + opening + (360 - 2 * opening) * i / (N_CLOAK - 1))
@@ -127,8 +81,6 @@ def around(rx, ry, cy, opening, z, fold=0.0):
 
 
 def ragged(name, edge, tips, mat, centre):
-    """Rags hanging from a run of points `edge`, one from each edge between them, each given as
-    (where along it the rag hangs, how far it flares out from `centre`, how far it falls)."""
     verts, faces = list(edge), []
     for k, (along, flare, drop) in enumerate(tips):
         p = edge[k].lerp(edge[k + 1], along)
@@ -164,8 +116,6 @@ HIP, KNEE = V(0.115, 0.0, 0.06), V(0.30, -0.17, -0.08)
 
 
 def legs(mount):
-    """His boots below the skirts, on his shins and feet, and his thighs, for the skirts to clear:
-    they are hidden under the skirts, so they are removed once the skirts are made."""
     thighs = []
     for s, ankle in zip((-1, 1), mount.stirrups):
         flip = V(s, 1, 1)
@@ -253,8 +203,6 @@ def cloak():
 
 
 def plate(name, centre, out, up, half, depth, mat, taper=0.7):
-    """A small fitting standing `depth` out from a surface at `centre` along `out`: a plate of
-    half-sizes `half` across and along `up`, its face smaller than its foot by `taper`, and no back."""
     out, up = Vector(out).normalized(), Vector(up).normalized()
     across = up.cross(out).normalized()
     up = out.cross(across)
@@ -586,9 +534,6 @@ CLIPS = fit({
 
 
 def build(pauldrons=None):
-    """Makes him and his horse in a fresh scene, every part bound to its bone and the joints marked,
-    and returns the rig to finish() them with. His 2★ model (witch-king-2.py) passes its pauldrons as
-    `pauldrons`, a function that makes them over his mantle and sleeves, before he leans."""
     reset()
     make_materials()
     mount = horse(COAT, POINTS, tack='caparison', raised='left', turn=-30, rigged=True)

@@ -1,28 +1,3 @@
-"""Gandalf the Grey, of the Istari: his 2★ model, with his gear (docs/viewer-spec.md section 4, "Star
-levels").
-
-The 1★ Gandalf (gandalf.py) plus one piece, Glamdring drawn in his free hand, as he stood on the
-Bridge of Khazad-dûm, leaning on his staff, while "in his other hand Glamdring gleamed, cold and
-white" (The Fellowship of the Ring, II 5). In the book the staff is in his left hand; here it stays in
-his right, as on the 1★, and the sword rises from his left fist up beside him, out to his left and
-clear of the hat from in front and from behind. The blade is bright, pale steel, never blue and
-without a glow; its cross-guard and pommel are `trim`, as are the locket of the empty scabbard at his
-hip and his other fittings.
-
-Everything else is as at 1★: the team colour on his hat and his scarf, and `trim` on his fittings.
-
-It is rigged as the 1★ is: this script imports gandalf.py, builds him with Glamdring drawn in his left
-fist, bound to it, and the scabbard left empty at his hip (gandalf.build()), and finishes him with the
-1★'s rig, so he has the same bones and clips and moves as he does at 1★ (../README.md, Gear models).
-Main's 2★ model, built before the rig, raised his left arm to hold the sword up by his head; the 1★
-arm rests on the hilt at his hip as he stands, runs and shoots (resting()), and is kept, so here the
-fist that rested on the hilt holds the sword drawn, point up, the blade rising past his shoulder.
-
-    blender --background --factory-startup --python-exit-code 1 --python gandalf-2.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand, on the staff, is at -X.
-"""
-
 import importlib
 import os
 import sys
@@ -49,7 +24,6 @@ POINT = 0.84
 
 
 def drawn():
-    """Glamdring drawn, made inside the 1★'s `with bone('hand_l'):`, so it goes with his fist."""
     M['blade'] = material('blade', BLADE, roughness=0.3, metallic=0.1)
     width = SWORD_UP.cross(V(0, 1, 0)).normalized()
     thick = SWORD_UP.cross(width)

@@ -1,50 +1,3 @@
-"""Sharku, an Orc wolf-rider: a Rider on a warg, in the Faceted style (docs/viewer-spec.md section 4).
-
-Built like Gimli (gimli.py), the reference, and of Gorbag's family (gorbag.py), which sets the Orcs'
-look: the same big pointed ears, heavy jaw and crude iron and leather. Sharku is the old chief of the
-wolf-riders, bare-headed: his skin a dead grey, his face wrinkled, creased across the brow and down
-the cheeks under bushy white brows, his crown bald and long, stringy white hair hanging in thin locks
-from the sides and back of his head, past his jaw and over his shoulders, those behind into his
-collar; a gap-toothed snarl, one tusk left on his left and a broken stub on his right; a ruff of shaggy
-grey fur over the shoulders of his cloak, and old leather. What sets him apart from the other Orcs,
-who all go on foot, is his mount, one of the great evil wolves the Orcs ride in packs, built here by
-warg() as its own mount rather than the shared horse.
-
-The warg is big and mangy, built like a hyena: its withers humped high in front of him over a deep
-chest and its back sloping down to lower, narrower haunches, its back about 0.7 off the ground and
-nose to tail inside the hex. Its coat is dark and grizzled, darker along its spine, pale underneath and
-bare in patches; its thick neck carries a heavy head with a broad, blunt muzzle scarred across the
-bridge and down its left side, thrust out and turned to its left so that it shows past him, its jaws
-open on bone fangs, pale eyes and short, rounded ears pinned back; its hackles bristle in a dark
-crest from its skull to its withers, with a ruff round its neck, a shaggy underline and a short,
-bushy, dark-tipped tail carried out behind; its thick forelegs braced and its hind legs gathered
-under it, ready to spring. On it Sharku crouches forward and out to his right, a rein in his left fist
-and a broad curved blade raised in his right. The team colour is his ragged cloak, the warg's ragged
-saddle-cloth and the rag knotted round its throat, seen from in front, from behind and from above;
-his white hair, the fur on his shoulders and the blade show above it, and the warg's tail and
-quarters below it.
-
-He and the warg are rigged as one (../rig.py, ../clips.py), as Éomer and his horse are (eomer.py,
-the reference rider): the warg has bones of its own (mount_..., with a jaw that bites) and his hips
-hang from its body. His clips are the library's mounted ones: the warg lopes low with its back
-rocking, a bound a hex, tosses its head as he cuts down with his blade, bites for his cast (Warg
-bite), hangs its head and sways when stunned, and goes down with him. His idle and victory are his
-own (../character/sharku.py; ../README.md, Idle and victory). To bend, the warg's legs are each
-three parts and his jerkin two, split at rings they already had, so they cost no triangles, and the
-warg's fangs and fur are split between the bones they follow. To keep to the budget, the warg leaves
-out faces nobody sees: its back under the saddle-cloth and him, and the flat of its belly.
-
-His fittings, the blade's guard and pommel, the bands at the top of his bracers and the ring his rein
-is tied to at the warg's throat, use `trim`, which the client colours iron, silver or gold by star
-level (docs/viewer-spec.md section 4, "Star levels"). His 2★ model is sharku-2.py, which imports this
-script and builds him and the warg with its round black shield strapped to his rein arm (build()),
-and his 3★ model sharku-3.py.
-
-    blender --background --factory-startup --python-exit-code 1 --python sharku.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -128,7 +81,6 @@ def new_objects(before):
 
 
 def bend(root, end, upper, lower, pole):
-    """The middle joint of a limb from root to end, its bones upper and lower long, bent towards pole."""
     root, end, pole = Vector(root), Vector(end), Vector(pole)
     axis = end - root
     reach = min(axis.length, upper + lower - 1e-3)
@@ -141,8 +93,6 @@ def bend(root, end, upper, lower, pole):
 
 
 def tufts(name, spikes, mats, tuft_mats=None):
-    """Tufts of fur, spikes or fangs: each a three-sided point from a triangle of three points on a
-    surface, which it hides, out to a tip. `spikes` are (base, tip); `tuft_mats` indexes `mats`."""
     verts, faces, face_mats = [], [], []
     for k, (base, tip) in enumerate(spikes):
         first = len(verts)
@@ -156,8 +106,6 @@ def tufts(name, spikes, mats, tuft_mats=None):
 
 
 def shaggy_tube(name, points, radii, mats, band_mats=None, n=6, phase=0.0, side=None, rough=0.0, end=None):
-    """A bent tube, as kit.bent_tube(), its rings pushed out and in by `rough` at alternate points so
-    it reads as clumps of fur; open at the start and drawn to the point `end`."""
     points = [Vector(p) for p in points]
     rings = path_rings(points, radii, n, phase, side)
     for r, ring in enumerate(rings):
@@ -179,7 +127,6 @@ BIG_X, BIG_Z = 1.06, 1.12
 
 
 def big(p):
-    """Where a point of the warg as built goes once it is drawn broader and taller."""
     return V(BIG_X * p.x, p.y, BIG_Z * p.z)
 
 
@@ -187,8 +134,6 @@ C8 = math.cos(math.pi / 8)
 
 
 def ring8(y, top, bottom, half, k_top=1.0, k_bottom=1.0, grow=0.0):
-    """Eight points round the body at y, flat on top and underneath, the first on its left (+X) side
-    just above the middle; `grow` moves them all out, for cloth laid on it."""
     cz = (top + bottom) / 2
     rz = (top - bottom) / 2 / C8 + grow
     rx = half / C8 + grow
@@ -215,7 +160,6 @@ MANGE = {(1, 7), (1, 4), (4, 6), (4, 3), (5, 7), (0, 6), (5, 2)}
 
 
 def body_row(y):
-    """The BODY row at y, between the rows either side."""
     for a, b in pairwise(BODY):
         if a[0] <= y <= b[0]:
             t = (y - a[0]) / (b[0] - a[0])
@@ -254,7 +198,6 @@ NECK = [
 
 
 def neck_ring(crest, throat, half):
-    """Six points round the neck: the crest, down its left side to the throat and up its right."""
     c, t = V(0, *crest), V(0, *throat)
     upper, lower = c.lerp(t, 0.3), c.lerp(t, 0.72)
     side = V(1, 0, 0)
@@ -290,7 +233,6 @@ HEAD = [
 
 
 def head_row(t):
-    """The HEAD row at t, between the rows either side."""
     for a, b in pairwise(HEAD):
         if a[0] <= t <= b[0]:
             f = (t - a[0]) / (b[0] - a[0])
@@ -299,27 +241,20 @@ def head_row(t):
 
 
 def hp(t, up, side):
-    """A point of the head: t along it from the back of the skull, `up` above the line, `side` to
-    its left."""
     return SKULL_BACK + t * ALONG + up * UP + side * SIDE
 
 
 def head_ring(t, above, below, brow, cheek):
-    """Six points round the head at t: the ridge, its left side at the brow and at the jaw-line,
-    under the line, and its right side."""
     return [hp(t, above, 0), hp(t, 0.5 * above, brow), hp(t, -0.45 * below, cheek), hp(t, -below, 0),
             hp(t, -0.45 * below, -cheek), hp(t, 0.5 * above, -brow)]
 
 
 def lip(t, s):
-    """The jaw-line on side s (1 for the left, -1 for the right) at t."""
     _, _, below, _, cheek = head_row(t)
     return hp(t, -0.45 * below, s * cheek)
 
 
 def on_brow(t, s, f):
-    """A point on the upper facet of side s of the face at t, `f` of the way from the ridge to the
-    brow, laid just proud of it."""
     _, above, _, brow, _ = head_row(t)
     p = hp(t, above, 0).lerp(hp(t, 0.5 * above, s * brow), f)
     return p + 0.005 * (UP + s * SIDE).normalized()
@@ -423,7 +358,6 @@ def warg_head():
 
 
 def hackles():
-    """A crest of dark, bristling tufts along the top of the neck from the skull to the withers."""
     crest = [hp(0.04, 0.105, 0), V(0, *NECK[2][0]), V(0, *NECK[1][0]), V(0, -0.31, 0.73),
              V(0, -0.2, 0.7)]
     spikes = []
@@ -440,7 +374,6 @@ def hackles():
 
 
 def ruff():
-    """A ruff of shaggy tufts round the neck, swept back over the shoulders; pale at the throat."""
     ring = neck_ring(*NECK[1])
     centre = neck_centre(1)
     back = (neck_centre(0) - neck_centre(1)).normalized()
@@ -455,10 +388,6 @@ def ruff():
 
 
 def collar():
-    """A ragged rag in the team colour knotted round the warg's throat behind its jaw, its ends
-    hanging down its chest: the team colour on the mount from in front. Returns where on it, high on
-    the warg's left, the rein is tied, before the head turns."""
-
     def ring(f, grow):
         a, b = neck_ring(*NECK[1]), neck_ring(*NECK[2])
         centre = neck_centre(1).lerp(neck_centre(2), f)
@@ -487,7 +416,6 @@ TURN_FROM, TURN_TO = -0.3, -0.58
 
 
 def turned(p, turn=TURN):
-    """A point of the neck or head, placed as if the warg looked straight ahead, turned with them."""
     p = Vector(p)
     f = min(max((TURN_FROM - p.y) / (TURN_FROM - TURN_TO), 0.0), 1.0)
     a = math.radians(turn) * f
@@ -508,8 +436,6 @@ LEGS = [
 
 
 def warg_legs():
-    """The four legs, each in three overlapping parts on its bones (mounts.jointed_leg()), with the
-    fur on each: the breeches on the thigh, the feathering on the forearm. Returns each leg's bones."""
     chains = {}
     for name, joints, radii, x, ahead in LEGS:
         s = 1 if x > 0 else -1
@@ -547,7 +473,6 @@ TAIL_TIP = V(0.04, 0.775, 0.34)
 
 
 def belly_fringe():
-    """Shaggy tufts hanging along the underline, from the chest to the flank."""
     spikes, mats = [], []
     for y, drop, back in ((-0.42, 0.1, 0.05), (-0.28, 0.11, 0.07), (-0.12, 0.09, 0.07), (0.05, 0.07, 0.06)):
         ring = ring8(*body_row(y))
@@ -570,8 +495,6 @@ CLOTH_GAP = 0.016
 
 
 def saddle_cloth():
-    """A ragged cloth over the warg's back under him, from its withers to its loins, hanging down
-    its flanks in points."""
     rows = []
     for y, drop in ((-0.34, 0.1), (-0.17, 0.09), (0.03, 0.1), (0.24, 0.08)):
         ring = ring8(*body_row(y), grow=CLOTH_GAP)
@@ -595,9 +518,6 @@ def saddle_cloth():
 
 @dataclass
 class Warg:
-    """Where the rider of a warg() goes, in the model's frame, as mounts.Horse is for a horse, and
-    its bones for the rider's Rig."""
-
     seat: Vector
     knot: Vector
     turn: float
@@ -615,8 +535,6 @@ WARG_BENDS = {'fore_l': V(0, 1, 0), 'fore_r': V(0, 1, 0), 'hind_l': V(0, -1, 0),
 
 
 def warg():
-    """Builds the warg, with its saddle-cloth, its parts on its own bones, and returns where its
-    rider goes."""
     start = set(bpy.context.scene.objects)
     with bone('mount_body'):
         warg_body()
@@ -666,7 +584,6 @@ ROLL = -12
 
 
 def hunched(p):
-    """Where a point of the upright body is once he leans and curls forward and out to his right."""
     p = Vector(p)
     t = min(max((p.z - MID.z) / CURL_SPAN, 0.0), 1.0)
     if t > 0:
@@ -725,7 +642,6 @@ def cloak():
 
 
 def mantle():
-    """A ruff of shaggy fur over the shoulders of his cloak: tufts round its dome, swept out and down."""
     spikes = []
     for k in range(8):
         a = math.radians(22.5 + 45 * k)
@@ -767,7 +683,6 @@ SKULL = [
 
 
 def head_origin():
-    """The middle of the underside of his jaw, out in front of his hunched neck."""
     return hunched(V(0, 0.0, 1.1)) + V(0, -0.07, -0.05)
 
 
@@ -795,8 +710,6 @@ LOCK_WIDTH = 0.058
 
 
 def shortened(points, keep):
-    """The points of a line, each moved along it to `keep` of the way it was from its start, so the
-    line runs that share of its length, the same way."""
     lengths = [0.0]
     for a, b in pairwise(points):
         lengths.append(lengths[-1] + (b - a).length)
@@ -925,7 +838,6 @@ UPPER_ARM, FOREARM = 0.27, 0.28
 
 
 def arm(side, shoulder, fist, pole, fist_up):
-    """An arm from the shoulder to a fist at `fist`, its elbow bent towards `pole`."""
     s = side[0]
     reach = (fist - shoulder).normalized()
     elbow = bend(shoulder, fist - 0.05 * reach, UPPER_ARM, FOREARM, pole)
@@ -991,8 +903,6 @@ def arms():
 
 
 def rein(mount):
-    """The rein, a leather strap from his fist over the ruff to the rag round the warg's throat, made
-    once he is seated: the end in his fist follows it, the rest the warg's neck."""
     width = V(0, 0, 0.013)
     fist = REIN_FIST + V(0, 0, RIDE)
     held = fist + V(0, -0.04, 0)
@@ -1004,7 +914,6 @@ def rein(mount):
 
 
 def rein_ring(knot):
-    """The metal ring the rein is tied to, lying flat on the rag round the warg's throat."""
     out = (knot - big(turned(neck_centre(1).lerp(neck_centre(2), 0.5)))).normalized()
     at = knot + 0.008 * out
     outer, inner = (segment(at - 0.01 * out, at + 0.01 * out, [(0.5, r)], 6, 30)[0] for r in (0.036, 0.021))
@@ -1049,9 +958,6 @@ CLIPS = tweened({
 
 
 def build(shield=None):
-    """Makes him and the warg in a fresh scene, every part bound to its bone and the joints marked,
-    and returns the rig to finish() them with. His 2★ model (sharku-2.py) passes its shield as
-    `shield`, a function that makes it on his rein arm, after his arms and before he is seated."""
     reset()
     make_materials()
     mount = warg()

@@ -1,13 +1,3 @@
-"""Film-look study, Gollum a, "In the Emyn Muil" (designs.json): gollum.py as the films show him, pale
-grey-white and skeletal, nearly naked. His rag tunic is gone: his ribs stand out in ridges along his
-sides and the knobs of his spine down his hunched back, his limbs are thinner, and his huge eyes are
-pale blue with small dark pupils. He crouches on all fours, the right hand now down near the ground
-too, its claws hooked. The livery moves to his loincloth, the only thing he wears. Otherwise gollum.py:
-the same rig and clips.
-
-    film-study/make.sh gollum-a
-"""
-
 import math
 import os
 import sys
@@ -16,6 +6,7 @@ import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from clips import paw_down
 from kit import (
     EYES,
     V,
@@ -36,7 +27,6 @@ from kit import (
     trim_material,
     tube,
 )
-from clips import paw_down
 from rig import Rig, joint
 
 SKIN = 0xB8B4A4
@@ -84,7 +74,6 @@ CURL_SPAN = 0.16
 
 
 def hunched(p):
-    """Where a point of the upright body is once he crouches."""
     p = Vector(p)
     t = clamp01((p.z - MID.z) / CURL_SPAN)
     if t > 0:
@@ -99,7 +88,6 @@ def hunch(objects):
 
 
 def bend(root, end, upper, lower, pole):
-    """The middle joint of a limb from root to end, its bones upper and lower long, bent towards pole."""
     root, end, pole = Vector(root), Vector(end), Vector(pole)
     axis = end - root
     reach = min(axis.length, upper + lower - 1e-3)
@@ -150,7 +138,6 @@ def torso():
 
 
 def chest_at(z):
-    """The half-width, half-depth and centre y of the body at height z, upright."""
     rings = [(r[0], r[1], r[2], r[3]) for r in TORSO if r[0] < CHEST[0][0]] + CHEST
     for (z0, *a), (z1, *b) in zip(rings, rings[1:]):
         if z0 <= z <= z1:
@@ -160,8 +147,6 @@ def chest_at(z):
 
 
 def kerchief():
-    """The rag round his neck and over his shoulders, built upright with the body, so that the crouch
-    lays it over his hunched shoulders and down his upper back."""
     n = 8
     neck = ellipse(0, 0.125, 0.49, 0.066, 0.06, n, 0)
     dome = ellipse(0, 0.12, 0.445, 0.126, 0.096, n, 0)
@@ -184,7 +169,6 @@ def kerchief():
 
 
 def knot():
-    """The knot under his chin, a little to his left, and the rag's two torn ends hanging from it."""
     at = hunched(V(0.03, 0.07, 0.47)) + V(0, -0.01, -0.01)
     lump('knot', at, (0.032, 0.028, 0.026), M['team'], seed=3, rough=0.15)
     for k, (end, width) in enumerate(((V(-0.06, -0.012, -0.17), 0.04), (V(0.07, -0.004, -0.13), 0.034))):
@@ -212,15 +196,12 @@ BUCKLE = (0.01, 0.031, 0.024)
 
 
 def band_at(z):
-    """The half-width and half-depth of the loincloth's band at height z, upright."""
     (z0, rx0, ry0), (z1, rx1, ry1) = LOIN_LOW, LOIN_HIGH
     t = (z - z0) / (z1 - z0)
     return rx0 + (rx1 - rx0) * t, ry0 + (ry1 - ry0) * t
 
 
 def flap(name, top, drops, rags, out):
-    """A ragged flap of cloth hanging straight down from the points `top`, each by its `drops`, with a
-    rag hanging further between each two by `rags`, its hem pushed `out`."""
     n = len(top)
     bottom = [p + out - V(0, 0, d) for p, d in zip(top, drops)]
     verts = list(top) + bottom
@@ -232,7 +213,6 @@ def flap(name, top, drops, rags, out):
 
 
 def loincloth():
-    """The band, which crouches with his hips, and its two flaps, which hang straight down from it."""
     n = 8
     z0, rx0, ry0 = LOIN_LOW
     z1, rx1, ry1 = LOIN_HIGH
@@ -280,8 +260,6 @@ def skull_rings():
 
 
 def on_skull(x, y, z, lift):
-    """The point of the skull's surface at height z in the direction of (x, y) from its middle, `lift`
-    out from it."""
     rings = skull_rings() + [[APEX] * 8]
     heights = [ring[0].z for ring in rings]
     k = max(i for i, h in enumerate(heights[:-1]) if h <= z) if z >= heights[0] else 0
@@ -305,7 +283,6 @@ def on_skull(x, y, z, lift):
 
 
 def head():
-    """The head in its own frame, upright and facing -Y, its origin under the chin."""
     rings = skull_rings()
     verts, faces, _ = loft(rings)
     apex = len(verts)
@@ -391,7 +368,6 @@ def hair():
 
 
 def head_frame(at):
-    """The matrix that carries the head from its own frame to `at`, its socket, tipped back."""
     return (Matrix.Translation(at) @ Matrix.Rotation(math.radians(HEAD_TILT), 4, 'X')
             @ Matrix.Scale(HEAD_SCALE, 4) @ Matrix.Translation(-HEAD_SOCKET))
 
@@ -401,8 +377,6 @@ THIGH, SHIN = 0.24, 0.25
 
 
 def hand(name, wrist, ahead, up, inner, fingers):
-    """A long thin hand: a flat palm from `wrist` along `ahead`, its back towards `up`, and fingers
-    given in its own frame as (knuckle, middle, tip, radius), each point (along, inwards, up)."""
     ahead = Vector(ahead).normalized()
     up = Vector(up)
     up = (up - up.dot(ahead) * ahead).normalized()
@@ -439,8 +413,6 @@ SOCKET = 0.02
 
 
 def limb(name, upper, lower, root, middle, end, radii):
-    """An arm or leg in two pieces that bend at the middle joint: the upper closed in a bony point
-    just past it, and the lower starting inside that."""
     along = (middle - root).normalized()
     with bone(upper):
         bent_tube(f'{name}-upper', [root, middle], radii[:2], M['skin'], n=6, end=middle + KNOB * along)
@@ -449,7 +421,6 @@ def limb(name, upper, lower, root, middle, end, radii):
 
 
 def arms():
-    """Each arm from the hunched shoulder to its hand, the elbow bent out and back like a spider's."""
     for side, sign, wrist, ahead, up, fingers, pole in (
         ('left', 1, L_WRIST, L_AHEAD, V(0, 0, 1), FLAT, V(0.7, 0.3, 0.12)),
         ('right', -1, R_WRIST, R_AHEAD, V(0, 0.5, 1), CLAW, V(-0.6, 0.35, 0.2)),
@@ -493,8 +464,6 @@ L_FOOT, L_YAW = V(0.2, 0.13, 0), 25
 
 
 def foot(name, at, yaw, inner):
-    """A big bare foot at `at`, turned by `yaw`, its big toe towards `inner` (+1 for the right foot,
-    -1 for the left); returns where the shin goes into it."""
     spin = Matrix.Rotation(math.radians(yaw), 3, 'Z')
 
     def place(p):
@@ -512,8 +481,6 @@ def foot(name, at, yaw, inner):
 
 
 def legs(leash=None):
-    """Each leg from the hip to its foot, the knee bent high, out and forward: a frog's crouch. His 2★
-    model's `leash` is made on the left leg, given its knee and ankle."""
     for side, sign, at, yaw in (('right', -1, R_FOOT, R_YAW), ('left', 1, L_FOOT, L_YAW)):
         s = side[0]
         with bone(f'foot_{s}'):
@@ -546,9 +513,6 @@ RIG = Rig(
 
 
 def build(leash=None):
-    """Makes him in a fresh scene, every part bound to its bone and his joints marked, and returns
-    the rig to finish() him with. His 2★ model (gollum-2.py) passes the rope tied round his left ankle
-    as `leash`, a function that makes it given the left knee and ankle, as the legs are made."""
     reset()
     make_materials()
     legs(leash)

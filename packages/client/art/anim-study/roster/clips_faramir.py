@@ -1,20 +1,3 @@
-"""Faramir's options in the roster study (README.md here), and the archers' helpers Legolas's and
-Haldir's options borrow (clips_legolas.py, clips_haldir.py).
-
-An archer's Berserker carries Gimli's (../study_clips.py) over to a bow: the low, wide crouch and
-the bounce, the bow up before him and an arrow on the string rather than an axe cocked by the head; the
-roar with the arms flung wide, the bow out to one side and the arrow in the other fist; then the bow
-brandished, thrust up twice, and held high. Faramir and Haldir stand at full draw, and a half draw put
-Faramir's hand in his face and the arrow's point out of the hex, so theirs eases the string a fifth of
-the way off the full draw and tugs it with each bounce; Legolas stands at a half draw already.
-
-B is the Ranger of Ithilien: crouched in ambush at full draw, the aim snapping from foe to foe and
-held; winning, he rises, signals his men with the arrow held high, looking back over his shoulder,
-then turns to the field with the bow and the arrow both raised.
-
-Coordinates are the rig's: z up, the model faces -Y, its left is +X. The bow is in the left hand.
-"""
-
 import math
 
 from clips import ROOM, Body, Bow, Keys, fit, frames_for, kept, kept_between, turned, wave
@@ -23,11 +6,6 @@ from study_clips import bob, feet
 
 
 def at_draw(make, bow='l'):
-    """An idle spec for an archer, `make(rig) -> (Clip, draw)`, where draw(f) is how far the string is
-    let down on frame f (0 the draw the model stands at, 1 let down, below 0 drawn further): kept in
-    its room on and between frames, as fit(between=True) keeps it, then the string set at that draw,
-    the arrow nocked on it and the drawing hand on the string."""
-
     def spec(rig):
         clip, draw = make(rig)
         w = Bow(rig, bow)
@@ -51,14 +29,10 @@ def at_draw(make, bow='l'):
 
 
 def won(fn, **options):
-    """A victory spec for an archer: `fn(rig, **options)` fitted as the units fit theirs, the string
-    let down over the first frames and the arrow kept in the drawing hand (clips.strung())."""
     return fit({'victory': lambda rig: fn(rig, **options)}, bow='l', between=True)['victory']
 
 
 def upright(b, w, at, lean=0.0, elbow=(0.9, 0.3, -0.3), face_out=1.0):
-    """The bow hand at `at`, the bow standing upright on its string's line, its face out to its side
-    (towards the front with face_out 0), its top tipped `lean` degrees in over the head (aloft's)."""
     up = turned(V(0, 0, 1), (0, b.yaw(-lean), 0))
     face = b.out(face_out, -(1 - face_out), 0).normalized()
     face = (face - face.dot(up) * up).normalized()
@@ -66,17 +40,12 @@ def upright(b, w, at, lean=0.0, elbow=(0.9, 0.3, -0.3), face_out=1.0):
 
 
 def level(b, w, at, ahead=0.0, elbow=(0.6, 0.4, -0.6)):
-    """The bow hand at `at`, the bow held level across the body, its string's line along the
-    shoulders, its face (where it shoots) turned `ahead` of up towards the front: held overhead or out
-    before him like a staff."""
     across = b.out(1, 0, 0)
     face = V(0, -math.sin(math.radians(ahead)), math.cos(math.radians(ahead)))
     return b.arm(b.hand, at, aligning(w.chord, w.aim, across, face), elbow)
 
 
 def arrow_way(w, b, direction, at, elbow=None):
-    """The drawing hand at `at`, turned so the arrow in its fingers points along `direction` (x out on
-    the drawing hand's side), on the chest."""
     d = b.out(*direction, w.draw).normalized()
     ch = {f'hand_{w.draw}_at': at, f'hand_{w.draw}_aim': w.aim.rotation_difference(d)}
     if elbow is not None:
@@ -86,11 +55,6 @@ def arrow_way(w, b, direction, at, elbow=None):
 
 def berserker_bow_idle(rig, seconds=1.6, draw=0.45, pulse=0.25, raise_=-2.0, wide=0.045, spine=10.0, head=-4.0,
                        push=0.03, shy=0.05):
-    """A low, wide crouch, bouncing on his toes four times a loop, leaning in, the bow up before him
-    and circling a little, the arrow on the string and the draw tugged with each bounce, the head
-    darting from foe to foe. `draw` is how far the string is let down from the draw the model stands
-    at, `pulse` how far it is tugged; `shy` moves the hips away from the bow, so the bow and its arrow
-    keep in the hex without being drawn in against the chest."""
     w = Bow(rig, 'l')
     b = Body(rig, 'l')
     n = frames_for(seconds)
@@ -113,9 +77,6 @@ def berserker_bow_idle(rig, seconds=1.6, draw=0.45, pulse=0.25, raise_=-2.0, wid
 
 def berserker_bow_victory(rig, seconds=2.2, wide_out=0.7, wide_up=0.4, high=0.95, clench=(0.4, -0.15, 0.0),
                           flung=(0.55, 0.05, 0.42), lean=10.0):
-    """A crouch, then a roar: arms flung wide, the bow out and up on one side, the arrow in the other
-    fist, head thrown back and the body shaking with it; then the bow brandished, thrust up twice with
-    a stamp, and held high as he roars again, the drawing fist up at his side with the arrow in it."""
     w = Bow(rig, 'l')
     b = Body(rig, 'l')
     n = frames_for(seconds)
@@ -151,9 +112,6 @@ def berserker_bow_victory(rig, seconds=2.2, wide_out=0.7, wide_up=0.4, high=0.95
 
 
 def ambush_idle(rig, seconds=3.2):
-    """Crouched in ambush at full draw, the weight shifting low from foot to foot, the aim snapping from
-    one foe to the next, three across and back, held still on each with a breath; the head turns a
-    beat before the bow."""
     w = Bow(rig, 'l')
     b = Body(rig, 'l')
     n = frames_for(seconds)
@@ -183,9 +141,6 @@ def ambush_idle(rig, seconds=3.2):
 
 
 def signal_victory(rig, seconds=2.4):
-    """The string let down as he rises; he turns back over his shoulder and thrusts the arrow up high,
-    a signal to his men, the bow swung down by his side; then turns to the field and raises the bow
-    and the arrow both, arms up and wide, chest out, and holds."""
     w = Bow(rig, 'l')
     b = Body(rig, 'l')
     n = frames_for(seconds)

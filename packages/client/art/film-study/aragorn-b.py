@@ -1,20 +1,3 @@
-"""Film-look study, Aragorn b: At the Black Gate (designs.json), a 3★ look.
-
-Design a, Strider (aragorn-a.py), copied and changed: the beard stays, his hair is swept back from his
-brow to his shoulders, and he wears black plate: a breastplate with the White Tree embossed in silver
-on it, a high gorget, pauldrons edged in silver, a fauld of black lames over mail to the knee and
-black vambraces. Andúril is raised in his right hand and the White Tree standard is in his left. No
-crown: he looks like a king without one. His cloak, in the team colour, hangs from his shoulders
-behind the pauldrons; the ranger's hood and mantle are gone.
-
-A 3★ look, so it is built to the book budget (kit.BOOK_BUDGET). The rig is Aragorn's: the same bones
-and clips; the pauldrons ride the upper arms, as his 2★ spaulders do.
-
-    blender --background --factory-startup --python-exit-code 1 --python aragorn-b.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -22,13 +5,14 @@ import sys
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from clips import fit
 from kit import (
     BOOK_BUDGET,
     CLOTH,
     EYES,
     STEEL,
-    V,
     WOOD,
+    V,
     bone,
     box,
     ellipse,
@@ -43,7 +27,6 @@ from kit import (
     trim_material,
     tube,
 )
-from clips import fit
 from rig import Rig, hold, joint
 
 SKIN = 0xC48C6C
@@ -80,7 +63,6 @@ def make_materials():
 
 
 def flat(name, points, faces, mat, normal, lift=0.0):
-    """A flat detail laid on a surface, lifted off it by `lift` along `normal` and wound to face it."""
     normal = Vector(normal).normalized()
     verts = [Vector(p) + lift * normal for p in points]
     return part(name, verts, faces, mat, outward=normal)
@@ -106,7 +88,6 @@ TREE_FACES = [(0, 1, 2, 5), (5, 2, 3, 4)] + [(6, a, b) for a, b in zip(_OUTLINE,
 
 
 def tree_points(place):
-    """The tree's points, each (u, v) placed in the model by `place`."""
     return [place(u, v) for u, v in TREE_POINTS]
 
 
@@ -348,8 +329,6 @@ LAME = [(0.28, 0.128), (0.48, 0.122), (0.55, 0.122)]
 
 
 def arm(side, shoulder, elbow, wrist, fist, grip):
-    """A mail sleeve under a black pauldron, a black vambrace and a fist closed round a grip running
-    along `grip`."""
     s = side[0]
     with bone(f'upper_arm_{s}'):
         tube(f'sleeve-{side}', shoulder, elbow, [(0, 0.078), (1.1, 0.065)], M['mail'])
@@ -380,7 +359,6 @@ def anduril():
 
 
 def blade():
-    """Builds Andúril and returns its point and the way one edge faces."""
     along = SWORD
     across = along.cross(V(0, 1, 0)).normalized()
     thick = across.cross(along)
@@ -448,8 +426,6 @@ CLIPS = fit({
 
 
 def build():
-    """Makes him in a fresh scene, every part bound to its bone and his joints marked, and returns
-    the rig to finish() him with."""
     reset()
     make_materials()
     legs()

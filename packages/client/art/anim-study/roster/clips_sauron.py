@@ -1,22 +1,3 @@
-"""Sauron's options in the roster study (README.md here): the Dark Lord in black spiked plate, Large
-and heavy, a great flanged mace in his right hand and the left raised open, clawed, the One Ring on
-it (units/sauron.py). A Large unit keeps his weight: big, slow beats rather than a bounce, and the
-mace, as long as the hex is wide, kept near upright.
-
-A, Berserker: Gimli's Berserker carried over to a giant: a low, wide stance sinking and surging twice
-a loop, the mace cocked back over his shoulder and circling, the clawed hand thrust out at the foe;
-the roar with the arms flung wide, the whole iron frame shaking with it; then the mace's haft beaten
-twice into his open left palm, and the mace held high.
-
-B, In character: the Dark Lord's menace. Searching like the Eye, his head sweeping slowly across the
-field as his weight rolls ponderously from foot to foot, the mace resting back on his shoulder, the
-Ring hand held out palm up and turned slowly over, as if crushing what it holds; then the Ring hand
-raised high over his head as he rises to his full height, and brought slowly down before him, palm
-down, as he looms over the fallen and bows his head to it, pressing it into the dust.
-
-Both are fitted as his shipped clips are (fit(between=True)).
-"""
-
 import math
 
 from clips import Body, Keys, arc, fit, frames_for, wave
@@ -38,21 +19,15 @@ PALM_DOWN = turn((1, 0, 0), 90)
 
 
 def mace_up(b, height, theta=0.0, out=OUT, ahead=-0.05):
-    """The mace held up, its fist `height` arm's reach over the shoulder, its head `theta` degrees from
-    upright towards the front and tipped LEAN degrees out to its side, as his shipped raise holds it."""
     aim, _ = arc(theta, 0.0, b.yaw(LEAN))
     return b.arm(b.hand, b.near(out, ahead, height), b.rig.aim(b.hand, aim, b.out(1, 0, 0)), (0.9, 0.2, -0.3))
 
 
 def claw(b, x, y, z, aim=None, elbow=(0.7, 0.2, -0.6)):
-    """The Ring hand at a point by its shoulder (Body.near()), turned `aim` from where it rests."""
     return b.arm(b.off, b.near(x, y, z, b.off), aim, elbow)
 
 
 def berserker_idle(rig, hand=HAND, seconds=2.4):
-    """A low, wide stance, sinking and surging twice a loop with the weight of a giant, leaning in, the
-    mace cocked back over his shoulder and circling slowly, the clawed Ring hand thrust out at the foe,
-    the head turning from foe to foe."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -76,9 +51,6 @@ def berserker_idle(rig, hand=HAND, seconds=2.4):
 
 
 def berserker_victory(rig, hand=HAND, seconds=2.6):
-    """A heavy crouch, then a roar: arms flung wide, the mace high and the clawed hand up, head thrown
-    back, the whole iron frame shaking with it; then the mace's haft beaten twice into his open palm
-    before his chest, and the mace held high."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -106,16 +78,11 @@ def berserker_victory(rig, hand=HAND, seconds=2.6):
 
 
 def shouldered(b, rock=0.0):
-    """The mace resting back on his right shoulder, its head up behind him."""
     aim, face = arc(-55 + 6 * rock, 0.0, b.yaw(15))
     return b.arm(b.hand, b.near(0.3, -0.35, -0.05 + 0.03 * rock), b.rig.aim(b.hand, aim, face), (0.9, 0.2, -0.5))
 
 
 def eye_idle(rig, hand=HAND, seconds=3.6):
-    """Searching like the Eye: his head sweeping slowly across the field, lingering at either side,
-    as his weight rolls ponderously from foot to foot and he breathes slow and deep; the mace resting
-    back on his shoulder, the Ring hand held out before him palm up, slowly turned over and down as if
-    crushing what it holds, and opened again."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -140,10 +107,6 @@ def eye_idle(rig, hand=HAND, seconds=3.6):
 
 
 def dominion_victory(rig, hand=HAND, seconds=2.8):
-    """Rising to his full height, the Ring hand thrust high over his head, head thrown back; held a
-    moment, the iron frame trembling with power; then the hand brought slowly down before him, palm
-    down, as he looms forward over the fallen and bows his head to it, pressing it into the dust, the
-    mace lifted high behind him."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg

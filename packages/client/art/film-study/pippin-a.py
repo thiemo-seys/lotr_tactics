@@ -1,16 +1,3 @@
-"""Pippin, film-look study, design a: In the Shire (designs.json).
-
-A copy of the 1★ Pippin (../units/pippin.py), in the same thrower's wind-up with a stone cocked by his
-head and the pouch of more at his hip, rigged the same, dressed as the films show him at home:
-light-brown curls, a blue-grey jacket open over a rust waistcoat and a cream shirt, and no cloak, so
-his left arm is out, hanging at his side. The waistcoat is the team colour, with the shirt's collar
-above it; the jacket has a short skirt behind and at the sides, over his breeches.
-
-    blender --background --factory-startup --python-exit-code 1 --python pippin-a.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -84,8 +71,6 @@ def lerp(a, b, t):
 
 
 def twisted(point, low=TWIST_LOW, high=TWIST_HIGH, degrees=TWIST):
-    """Where twist() carries a point: turned about the upright axis, by nothing below `low`, by the
-    whole of `degrees` above `high` and smoothly more in between; to his left (+X) for positive."""
     t = min(max((point.z - low) / (high - low), 0.0), 1.0)
     a = math.radians(degrees) * t * t * (3 - 2 * t)
     c, s = math.cos(a), math.sin(a)
@@ -93,8 +78,6 @@ def twisted(point, low=TWIST_LOW, high=TWIST_HIGH, degrees=TWIST):
 
 
 def twist(objects, low=TWIST_LOW, high=TWIST_HIGH, degrees=TWIST):
-    """Twists objects built square about the upright axis through the origin, more the higher they
-    are, as a thrower winds up: unlike turn() it bends, so parts that meet still meet."""
     for obj in objects:
         for v in obj.data.vertices:
             v.co = twisted(v.co, low, high, degrees)
@@ -121,7 +104,6 @@ THATCH_MIDDLE = (5.5, 0.62)
 
 
 def foot(name, ankle, yaw, inner):
-    """A big bare foot, its big toe towards `inner` (+1 for the right foot, -1 for the left)."""
     turn = Matrix.Rotation(math.radians(yaw), 3, 'Z')
     at = V(ankle.x, ankle.y, 0)
 
@@ -219,8 +201,6 @@ def torso():
 
 
 def fittings():
-    """The belt buckle and the waistcoat's buttons: the buckle on the belt, on his hips, and the
-    buttons on the waistcoat, on his spine."""
     with bone('hips'):
         box('buckle', V(0, -0.117, 0.31), [V(1, 0, 0), V(0, 0, 1), V(0, 1, 0)], (0.025, 0.022, 0.008), M['trim'],
             0.85)
@@ -285,7 +265,6 @@ def head():
 
 
 def head_ring(z):
-    """The head's half-width, half-depth and centre y at height z."""
     for (z0, *low), (z1, *high) in pairwise(HEAD):
         if z0 <= z <= z1:
             t = (z - z0) / (z1 - z0)
@@ -351,8 +330,6 @@ ELBOW = 0.02
 
 
 def left_arm():
-    """His left arm, hanging at his side: a jacket sleeve in two that overlap at the elbow, the
-    shirt's cuff at the wrist, and a fist. Built square, and twisted with his body."""
     with bone('upper_arm_l'):
         past = 1 + ELBOW / (L_ELBOW - L_SHOULDER).length
         tube('sleeve-left', L_SHOULDER, L_ELBOW, [(0, 0.05), (past, 0.047)], M['jacket'])
@@ -429,10 +406,6 @@ RIG = Rig(
 
 
 def build(blade=None):
-    """Makes him in a fresh scene, every part bound to its bone and his joints marked, and returns
-    the rig to finish() him with. His 2★ model (pippin-2.py) passes its left arm and the barrow-blade
-    in its hand as `blade`, a function that makes them on the left arm's joints, where the twist has
-    carried them, before he leans."""
     reset()
     make_materials()
     legs()

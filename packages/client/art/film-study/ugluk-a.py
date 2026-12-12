@@ -1,16 +1,3 @@
-"""Uglúk, design a of the film-look study: Leader of the hunt (README.md, designs.json).
-
-His 1★ model (../units/ugluk.py), changed to the films' Uruk-hai: bare-headed, with skin of a dark
-brown-black, a long black mane falling down his back and in locks over his shoulders, and the White
-Hand of Saruman painted across his face, as on Lurtz's (lurtz-a.py); armoured in studded leather, a
-brown cuirass and pauldrons set with studs, over the skirt of mail; and a heavy cleaver in place of
-the short sword. He keeps his tall shield with the White Hand. The team colour is the shield's face
-and the panels of his tabard below the belt: the yoke and the panels over his chest are left off, so
-the studded leather shows. His rig and clips are the 1★ model's.
-
-    blender --background --factory-startup --python-exit-code 1 --python ugluk-a.py -- <out.glb>
-"""
-
 import math
 import os
 import sys
@@ -20,9 +7,9 @@ import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from clips import fit
 from kit import (
     BOOTS,
-    bent_tube,
     CLOTH,
     EYES,
     LEATHER,
@@ -30,6 +17,7 @@ from kit import (
     STEEL,
     WOOD,
     V,
+    bent_tube,
     bone,
     box,
     cone,
@@ -47,7 +35,6 @@ from kit import (
     tube,
     wind,
 )
-from clips import fit
 from rig import Rig, hold, joint
 
 SKIN = 0x30261F
@@ -88,7 +75,6 @@ def new_objects(before):
 
 
 def bend(root, end, upper, lower, pole):
-    """The middle joint of a limb from root to end, its bones upper and lower long, bent towards pole."""
     root, end, pole = Vector(root), Vector(end), Vector(pole)
     axis = end - root
     reach = min(axis.length, upper + lower - 1e-3)
@@ -105,7 +91,6 @@ LEAN = 6
 
 
 def leaned(p):
-    """Where a point of the upright body is once he leans."""
     return PIVOT + Matrix.Rotation(math.radians(LEAN), 3, 'X') @ (Vector(p) - PIVOT)
 
 
@@ -186,8 +171,6 @@ def torso():
 
 
 def split(name, verts, faces, mat, bone_of):
-    """One sheet's faces, already wound, made into a part on each bone `bone_of(centre)` gives a face,
-    so a sheet that hangs over a bend can bend with it."""
     groups = {}
     for f in faces:
         centre = sum((Vector(verts[i]) for i in f), Vector()) / len(f)
@@ -200,7 +183,6 @@ def split(name, verts, faces, mat, bone_of):
 
 
 def surface_ring(z):
-    """The upright torso's half-width, half-depth and centre y at height z."""
     for (z0, *a), (z1, *b) in pairwise(TORSO):
         if z0 <= z <= z1:
             t = (z - z0) / (z1 - z0)
@@ -209,7 +191,6 @@ def surface_ring(z):
 
 
 def surface(x, z, side):
-    """The y of the upright torso's front (side -1) or back (side 1) at x and height z."""
     rx, ry, cy = surface_ring(z)
     angles = (math.radians(a) for a in (202.5, 247.5, 292.5, 337.5))
     corners = [(rx * math.cos(a), ry * math.sin(a)) for a in angles]
@@ -260,8 +241,6 @@ def tabard():
 
 
 def rivet(name, at, out, size=0.022, rise=0.018):
-    """A rivet's head: a low four-sided point standing `rise` proud of the surface at `at`, along
-    `out`, its foot just under the surface."""
     out = Vector(out).normalized()
     cone(name, at - 0.004 * out, at + rise * out, size, M['trim'], n=4, phase=45, back=None)
 
@@ -322,13 +301,10 @@ TOP = (0, 0.03, 0.385)
 
 
 def hair_face(band, i):
-    """Whether face i of a band of the skull is his hair: round the back from the mouth up, at his
-    temples above the brow, and all over the crown, leaving his forehead bare for the White Hand."""
     return (band >= 1 and i < 4) or (band == 3 and i in (4, 7))
 
 
 def h(x, y, z):
-    """A point of the head, from HEAD in the head's own (unscaled) measure."""
     return HEAD + HEAD_SCALE * V(x, y, z)
 
 
@@ -341,13 +317,11 @@ def head():
 
 
 def triangles(verts, faces):
-    """The faces as triangles of points, fanned from each face's first point."""
     return [(Vector(verts[f[0]]), Vector(verts[f[i]]), Vector(verts[f[i + 1]]))
             for f in faces for i in range(1, len(f) - 1)]
 
 
 def frontmost(tris, x, z):
-    """The least y of the triangles under (x, z), seen along y: the front of the head there."""
     best = None
     for a, b, c in tris:
         det = (b.x - a.x) * (c.z - a.z) - (c.x - a.x) * (b.z - a.z)
@@ -375,8 +349,6 @@ PAINT_LIFT = 0.006
 
 
 def paint(tris):
-    """The White Hand laid on the front of the head (the triangles `tris`)."""
-
     def at(x, z, lift=PAINT_LIFT):
         p = h(x, 0, z)
         return V(p.x, frontmost(tris, p.x, p.z) - lift, p.z)
@@ -445,7 +417,6 @@ def features():
     paint(surface)
 
     def on(x, z, lift):
-        """A point of the head at (x, z) laid `lift` proud of its front, over the paint."""
         p = h(x, 0, z)
         return V(p.x, frontmost(surface, p.x, p.z) - lift, p.z)
 
@@ -467,8 +438,6 @@ def features():
 
 
 def tusks(on, broken=()):
-    """Tusks from the lower jaw, up past the lip; a side in `broken` (-1 his right, 1 his left) snapped
-    off short."""
     for s in (-1, 1):
         x = s * 0.09
         base = on(x, 0.03, 0.0)
@@ -488,7 +457,6 @@ MANE_SPLIT = 1.17
 
 
 def mane(tied=False):
-    """The mane; `tied` leaves out the locks over his shoulders (design c ties it back)."""
     with bone('spine', follows=lambda p: 'head' if p.z > MANE_SPLIT else None):
         points, radii, end = MANE_FALL
         bent_tube('mane', points, radii, M['hair'], n=5, phase=90, side=V(1, 0, 0), end=end)
@@ -528,7 +496,6 @@ DIGITS = [
 
 
 def on_shield(u, v, w):
-    """A point of the shield: u across, v up, and w forward of the plane of its edge, on its curve."""
     bulge = BULGE * (1 - min((u / SHIELD_W) ** 2, 1.0))
     return SHIELD_CENTRE + SHIELD_TURN @ V(u, -(bulge + w), v)
 
@@ -618,8 +585,6 @@ UPPER_ARM, FOREARM = 0.3, 0.29
 
 
 def arm(side, shoulder, fist, pole, fist_up, ahead=None):
-    """An arm from the shoulder to a fist at `fist`, its elbow bent towards `pole`; the fist points
-    along the forearm, or along `ahead` when it grips something square to it."""
     s = side[0]
     reach = (fist - shoulder).normalized()
     elbow = bend(shoulder, fist - 0.06 * reach, UPPER_ARM, FOREARM, pole)
@@ -659,9 +624,6 @@ CLIPS = fit({
 
 
 def build(horn=None):
-    """Makes him in a fresh scene, every part bound to its bone and his joints marked, and returns
-    the rig to finish() him with. His 2★ model (ugluk-2.py) passes its war-horn as `horn`, a function
-    that makes it and its baldric on his upright body, before he leans."""
     reset()
     make_materials()
     legs()

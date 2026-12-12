@@ -1,29 +1,3 @@
-"""Gimli, the Dwarf: the reference model for the Faceted style (docs/viewer-spec.md section 4).
-
-Built in the art style study (../style-study/faceted.py) and kept as it was chosen there. Every form
-is a low-segment shape or a hand-placed set of vertices, shaded flat, so the facets catch the light
-like chiselled stone. Heroic proportions: about 1.15 tall, the head a third of that, and shoulders
-nearly as wide as he is tall. A muted, earthy palette in which only the team colour is saturated:
-his hood, cape and shield face.
-
-He is the reference rig too (../rig.py): every part is bound to the bone it moves with, his joints
-are marked as the parts round them are built, and his clips come from the library (../clips.py), his
-cast from a sweep of his axe with his shield brought up after it ("And my axe!"). His idle and
-victory are his own (../character/gimli.py; ../README.md, Idle and victory). To bend at the knee and
-the belt, his legs are a thigh and a shin and his mail is two pieces, paid for by dropping the band
-of mail hidden under his mantle and the caps of the axe's socket.
-
-His fittings, the helmet's band, the belt buckle, the shield's rim and boss, and the axe's finial,
-socket and pommel, use `trim`, which the client colours iron, silver or gold by star level
-(docs/viewer-spec.md section 4, "Star levels"). His 2★ model is gimli-2.py, which imports this
-script and builds him with its war-cap in place of the round cap (build()), and his 3★ model
-gimli-3.py.
-
-    blender --background --factory-startup --python-exit-code 1 --python gimli.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -483,9 +457,6 @@ RIG = Rig(
 
 
 def build(cap=None):
-    """Makes him in a fresh scene, every part bound to its bone and his joints marked, and returns
-    the rig to finish() him with. His 2★ model (gimli-2.py) passes its war-cap as `cap`, a function
-    that makes it, which he wears in place of the round cap, bound to his head as it is."""
     reset()
     make_materials()
     legs()

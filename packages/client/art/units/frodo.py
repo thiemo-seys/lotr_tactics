@@ -1,39 +1,3 @@
-"""Frodo Baggins, the Ring-bearer: Hobbit, Burglar, a 2-cost unit (docs/design.md section 5), in the
-Faceted style of Gimli, the reference model (gimli.py, docs/viewer-spec.md section 4).
-
-After the films' costume design, as he is at Bag End before the road: a hobbit about three and a half
-feet tall, round in the face and the belly, with dark-brown curls and no beard, in breeches, a white
-linen shirt with braces, a waistcoat, and over it a short corduroy jacket, open at the front, to his
-hips; and no shoes, for his feet are big, leather-soled and thatched on top with curling dark hair. He
-wears no cloak. Sting, the elven blade that is a sword to a hobbit, is held ready, low and forward:
-plain bright steel, with no glow.
-
-Hobbit proportions: 0.88 to the top of his curls, the head a third of that, a round belly, short
-sturdy legs and feet bigger than life, the clearest sign of a hobbit at game size. The team colour
-is the waistcoat, seen from the front between the jacket's fronts, from the belt up to his chest,
-where the shirt's open collar and the braces show above it; the jacket is a brown-olive, so the
-waistcoat stands out against it. From behind, as the near side is seen, his dark curls show above the
-jacket, his sleeves and Sting beside it and his legs and feet below it.
-
-He is the Hobbits' reference rig (../rig.py), as Gimli is everyone's: every part is bound to the
-bone it moves with and his joints are marked as the parts round them are built. To bend, his body is
-two pieces that meet at the belt, the breeches on his hips and the waistcoat on his spine from
-inside the belt, and each sleeve is two, at the elbow; neither costs a triangle. The jacket and the
-braces ride his spine with the waistcoat. He has the 16 bones. His clips (../clips.py) are a
-Hobbit's, which the other Hobbits follow: a light, quick run on his big feet, a slash of Sting, and
-for his cast, Slip away, a duck down and aside, small and curled over Sting, his free hand up behind
-his head. His idle and victory are his own (../character/frodo.py; ../README.md, Idle and victory).
-
-His fittings, Sting's cross-guard and pommel, the belt buckle and the waistcoat's buttons, use
-`trim`, which the client colours iron, silver or gold by star level (docs/viewer-spec.md section 4,
-"Star levels"). His 2★ model is frodo-2.py, which imports this script and builds him with Faramir's
-staff in his left hand (build()), and his 3★ model frodo-3.py.
-
-    blender --background --factory-startup --python-exit-code 1 --python frodo.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -123,7 +87,6 @@ THATCH_MIDDLE = (5.5, 0.62)
 
 
 def foot(name, ankle, yaw, inner):
-    """A big bare foot, its big toe towards `inner` (+1 for the right foot, -1 for the left)."""
     turn = Matrix.Rotation(math.radians(yaw), 3, 'Z')
     at = V(ankle.x, ankle.y, 0)
 
@@ -268,7 +231,6 @@ def head():
 
 
 def head_ring(z):
-    """The head's half-width, half-depth and centre y at height z."""
     for (z0, *low), (z1, *high) in pairwise(HEAD):
         if z0 <= z <= z1:
             t = (z - z0) / (z1 - z0)
@@ -335,8 +297,6 @@ ELBOW = 0.02
 
 
 def arm(side, shoulder, elbow, wrist, up):
-    """A full linen sleeve gathered at the wrist, in two that overlap at the elbow, and a big fist;
-    `up` is where its thumb points. Returns the middle of the fist."""
     s = side[0]
     with bone(f'upper_arm_{s}'):
         past = 1 + ELBOW / (elbow - shoulder).length
@@ -371,7 +331,6 @@ def sting():
 
 
 def blade(fist):
-    """Sting from the fist out: returns its point and the way its right-hand edge faces."""
     level = V(STING.y, -STING.x, 0).normalized()
     upright = level.cross(STING).normalized()
     if upright.z < 0:
@@ -432,8 +391,6 @@ def jacket():
 
 
 def fittings():
-    """The belt buckle and the waistcoat's buttons, on the front of the torso: the buckle on the belt,
-    with his hips, and the buttons on the waistcoat, with his spine."""
     with bone('hips'):
         box('buckle', V(0, -0.132, 0.305), [V(1, 0, 0), V(0, 0, 1), V(0, 1, 0)], (0.026, 0.024, 0.008), M['trim'],
             0.85)
@@ -457,9 +414,6 @@ RIG = Rig(
 
 
 def build(staff=None):
-    """Makes him in a fresh scene, every part bound to its bone and his joints marked, and returns
-    the rig to finish() him with. His 2★ model (frodo-2.py) passes its staff as `staff`, a function
-    that makes it in his left fist, given the fist's middle, before he leans."""
     reset()
     make_materials()
     legs()

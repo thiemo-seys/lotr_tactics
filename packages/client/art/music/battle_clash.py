@@ -1,15 +1,3 @@
-"""Battle music: Clash, a handheld-battle loop in Middle-earth colours.
-
-A looping battle theme in the manner of the old handheld monster-battle games: fast, short
-four-bar phrases, a catchy hook that keeps coming back, a driving bass, and a loop of about a
-minute. It is coloured like Middle-earth rather than like a chip: horns, low strings, taiko and
-timpani, a fiddle, a piccolo for the whistle. D minor, with A major as the dominant.
-
-    python3 packages/client/art/music/battle_clash.py [out.mp3]
-
-Rendered by `score.py`, which says what it needs.
-"""
-
 import sys
 
 from score import CRASH, KICK, MUSIC, SNARE, TOM_HIGH, TOM_LOW, TOM_MID, Score, pitch, render
@@ -92,7 +80,6 @@ BUILD = [
 RUN = ['A4', 'Bb4', 'C#5', 'D5', 'E5', 'F5', 'G5', 'A5', 'Bb5', 'C#6', 'D6', 'E6', 'F6', 'E6', 'D6', 'C#6']
 
 def chord_bar(score, bar, chord, section):
-    """Bass, ostinato, timpani and drums for one bar."""
     root, tones = CHORDS[chord]
     low = pitch(root + '2')
     if low > pitch('A2'):
@@ -126,7 +113,6 @@ def chord_bar(score, bar, chord, section):
 
 
 def pad_bar(score, bar, chord, part, velocity, octave=4):
-    """A held chord, the chord's tones from `octave` up."""
     _, tones = CHORDS[chord]
     base = pitch(tones[0] + str(octave))
     for t in tones:
@@ -136,7 +122,6 @@ def pad_bar(score, bar, chord, part, velocity, octave=4):
 
 
 def spiccato_bar(score, bar, chord, velocity):
-    """Violins in sixteenths, an arpeggio of the chord."""
     _, tones = CHORDS[chord]
     keys = [pitch(t + '5') for t in tones]
     keys = [k - 12 if k > pitch('D6') else k for k in keys]
@@ -146,7 +131,6 @@ def spiccato_bar(score, bar, chord, velocity):
 
 
 def fill(score, bar):
-    """A tom fill over the second half of the bar, back into the top."""
     toms = [TOM_HIGH, TOM_HIGH, TOM_MID, TOM_MID, TOM_LOW, TOM_LOW, TOM_MID, TOM_LOW]
     for i, tom in enumerate(toms):
         score.note('drums', tom, bar * 16 + 8 + i, 1, 70 + i * 4)

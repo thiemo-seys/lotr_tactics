@@ -16,6 +16,7 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pipx install ruff==0.16.9
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test

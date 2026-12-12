@@ -1,31 +1,3 @@
-"""Elrond Half-elven, master of Rivendell: his 2★ model, with his gear (docs/viewer-spec.md section 4,
-"Star levels").
-
-The 1★ Elrond (elrond.py) plus one piece, a long sword of the Noldor, for the "tried warrior in the
-fulness of his strength" the books see in him at the feast in Rivendell (The Fellowship of the Ring,
-II 1). It hangs at his left hip from a silver-grey belt across his chest, its hilt rising in the
-opening of his mantle, and its scabbard sweeps back under the mantle and out below its hem behind his
-left leg, so it shows from in front and from behind. Its cross-guard, pommel, locket, bands and chape
-use `trim`, with his other fittings.
-
-Everything else is as at 1★: the team colour on his long mantle, and `trim` on his fittings: the
-clasps of his mantle, his girdle and his hair, and the band and the ferrule of his staff.
-
-It is rigged as the 1★ is: this script imports elrond.py, builds him with the sword at his hip
-(elrond.build()), and finishes him with the 1★'s rig, so he has the same bones and clips and moves as
-he does at 1★ (../README.md, Gear models). The sword hangs from his hips, as the girdle does, and the
-belt lies on his chest, on his spine, its end on the locket following his hips.
-
-As main drew it, the scabbard ran 0.88 from its mouth to a chape 0.1 above the ground behind his left
-heel, sweeping back under the mantle and lifting its hem. Here the 1★ mantle is kept as it is, and
-the scabbard is 0.67 long, 5 degrees less steep, its chape 0.3 above the ground: as main had it, the
-chape went 12 cm into the ground as he sinks to his knees in his death (frame 7).
-
-    blender --background --factory-startup --python-exit-code 1 --python elrond-2.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import importlib
 import os
 import sys
@@ -60,15 +32,12 @@ BELT_END = 0.86
 
 
 def sheath(name, a, b, half_width, half_depth, mat, width):
-    """A length of the scabbard from a to b, lens-shaped in section: `half_width` along `width`, its
-    edges, and `half_depth` across its flat. Each half-size is a number or one for each end."""
     hw = half_width if isinstance(half_width, tuple) else (half_width, half_width)
     hd = half_depth if isinstance(half_depth, tuple) else (half_depth, half_depth)
     return bent_tube(name, [a, b], [(hw[0], hd[0]), (hw[1], hd[1])], mat, n=6, side=width)
 
 
 def sword():
-    """The sword at his hip, made last in the 1★'s build: the sword on his hips, the belt on his chest."""
     M['scabbard'] = material('scabbard', SCABBARD, roughness=0.6, metallic=0.05)
     down = (CHAPE - MOUTH).normalized()
     length = (CHAPE - MOUTH).length

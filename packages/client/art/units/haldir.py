@@ -1,42 +1,3 @@
-"""Haldir, the Elf: a march-warden of the Galadhrim and an Archer, in the Faceted style
-(docs/viewer-spec.md section 4).
-
-Of Legolas's family (legolas.py): 1.48 tall standing, slim, shoulders about 0.42 across, long legs and a
-smooth face with pointed ears. From the books, the Elves of Lórien are clad in grey, in cloaks that
-take the colour of the wood, and keep watch on the borders with their great bows. So Haldir is in grey
-and silver, with long, pale silver-fair hair down his back. He looses a volley, his ability: the long
-bow raised high and drawn to the corner of his jaw, aimed up over the field to his left, and he bends
-away from the shot, his drawing elbow raised out to his right. Legolas half-draws level and to the
-side; Haldir's raised bow and high elbow are his own outline, from in front and from behind. His
-quiver hangs at his right hip. The team colour is his long cloak, its hood thrown back as a mantle
-over his shoulders, and the sash at his waist.
-
-He is rigged as Legolas, the Elves' reference (legolas.py, ../rig.py), with the Elves' light run,
-and he is an archer at the draw (../README.md): the middle of the string and the nocked arrow follow
-bones of their own, so he stands and runs at full draw, the string in his fingers. His shot snaps
-the string straight and puts the loosed arrow away in his quiver (the viewer's arrow flies in its
-place); as the quiver hangs at his right hip, his hand goes down to it for a fresh arrow, which
-comes up out of it point first, and nocks it (quiver='hip'). His cast (Lórien volley) is three
-arrows loosed one after another, turning from one foe to the next. Stunned, he lets the string down
-and keeps the arrow in his fingers; falling, he drops bow and arrow together. His idle and victory
-are his own (../character/haldir.py; ../README.md, Idle and victory). His fist rests against the
-corner of his jaw rather than in it, so it clears his face as he moves. His long cloak hangs from a
-bone of its own, so it streams behind him as he runs; his legs and arms bend where their tubes
-already met and his tunic at the sash, and his long hair hangs from his head down his back, so the
-rig costs no triangles.
-
-His fittings use `trim`, which the client colours iron, silver or gold by star level
-(docs/viewer-spec.md section 4, "Star levels"): the leaf that clasps his cloak at the throat, the
-brooch pinning the sash's knot, the quiver's mouth and its shod foot, and the bands either side of the
-bow's grip, seen from in front; and from behind, the clasp that binds his long hair between his
-shoulders, and the bow's bands again. His 2★ model is haldir-2.py, which imports this script and
-builds him with a coil of hithlain slung over his shoulder (build()), and his 3★ model haldir-3.py.
-
-    blender --background --factory-startup --python-exit-code 1 --python haldir.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -45,6 +6,7 @@ import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from clips import fit
 from kit import (
     EYES,
     V,
@@ -66,7 +28,6 @@ from kit import (
     trim_material,
     tube,
 )
-from clips import fit
 from rig import Rig, hold, joint
 
 SKIN = 0xE4C1A2
@@ -121,8 +82,6 @@ def smooth(t):
 
 
 def body(p):
-    """A point of his body, built upright and facing -Y, carried into the pose: below the waist it
-    turns with his hips; above it, it bends away from the shot and turns with his chest."""
     p = Vector(p)
     k = smooth((p.z - 0.78) / 0.22)
     pivot = V(0, 0, WAIST)
@@ -138,14 +97,12 @@ NECK = V(0, 0.004, 1.13)
 
 
 def head_point(p):
-    """A point of his head, built upright and facing -Y, turned and tipped up along the arrow."""
     p = Vector(p) - NECK
     p = rotation('Z', HEAD_YAW) @ (rotation('Y', -HEAD_ROLL) @ (rotation('X', -HEAD_PITCH) @ p))
     return body(NECK) + p
 
 
 def carry(objects, place):
-    """Moves every vertex of objects built in a part's own frame to where `place` puts it."""
     for obj in objects:
         for v in obj.data.vertices:
             v.co = place(v.co)
@@ -156,7 +113,6 @@ def new_objects(before):
 
 
 def bend(root, end, upper, lower, pole):
-    """The middle joint of a limb from root to end, its bones upper and lower long, bent towards pole."""
     root, end, pole = Vector(root), Vector(end), Vector(pole)
     axis = end - root
     reach = min(axis.length, upper + lower - 1e-3)
@@ -256,7 +212,6 @@ def torso():
 
 
 def torso_point(degrees, z, out=0.0):
-    """The point on the torso's surface at `degrees` from +X and height z, pushed out by `out`."""
     for (z0, rx0, ry0, cy0), (z1, rx1, ry1, cy1) in zip(TORSO, TORSO[1:]):
         if z0 <= z <= z1:
             t = (z - z0) / (z1 - z0)
@@ -375,7 +330,6 @@ def arrows():
 
 
 def fletching(name, base, up, length, width):
-    """Two crossed vanes of feather from `base` along `up`."""
     a, b = frame(up)
     verts, faces = [], []
     for w in (a, b):
@@ -515,11 +469,10 @@ def bow():
 
 
 def stave():
-    """Builds the bow and its string, and returns the bow's upper end."""
     side = AIM.cross(BOW_UP).normalized()
     centres = [GRIP + u * BOW_UP - w * AIM for u, w, _ in STAVE]
     rings = []
-    for k, (u, w, t) in enumerate(STAVE):
+    for k, (_u, _w, t) in enumerate(STAVE):
         if t == 0:
             continue
         ahead = (centres[k + 1] - centres[k - 1]).normalized()
@@ -541,7 +494,6 @@ def stave():
 
 
 def nocked():
-    """The arrow: a shaft from the nock past the grip and a leaf-shaped silver head. Returns its point."""
     side = AIM.cross(BOW_UP).normalized()
     point = GRIP + REST * BOW_UP + 0.13 * AIM
     tube('arrow', NOCK - 0.015 * AIM, point, [(0, 0.009), (1, 0.009)], M['wood'], n=3)
@@ -554,7 +506,6 @@ def nocked():
 
 
 def bow_arm(shoulder, elbow, wrist):
-    """The sleeve of his tunic and a leather bracer on the forearm, nearly straight at the elbow."""
     with bone('upper_arm_l'):
         tube('upper-arm-left', shoulder, elbow, [(-0.12, 0.062), (1.08, 0.05)], M['tunic'])
     stations = [(-0.08, 0.052), (0.38, 0.053), (1.0, 0.045)]
@@ -615,9 +566,6 @@ BONES = {
 
 
 def build(coil=None):
-    """Makes him in a fresh scene, every part bound to its bone and his joints marked, and returns
-    the rig to finish() him with. His 2★ model (haldir-2.py) passes its coil of rope as `coil`, a
-    function that makes it, last, laid on what it crosses as he stands."""
     reset()
     make_materials()
     legs()

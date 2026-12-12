@@ -1,23 +1,12 @@
-"""Gríma's idle and victory, "Wormtongue" (../README.md, Idle and victory).
-
-- idle: Stooped and furtive, his weight shifting, he wrings his hands before his chest, the knife kept
-  low against his wrist, and his head darts from side to side, glancing round him.
-- victory: He creeps forward a step over the fallen, rubbing his hands, then straightens a little and
-  lifts the knife before his face to look along it, sneering, and holds it there.
-
-Made for him when he joined the roster, in the manner of the roster study's picks (../anim-study/roster/).
-"""
-
 import math
 
 from clips import Body, Keys, fit, frames_for, wave
 from rig import Clip, V
+
 from character.common import feet
 
 
 def wringing(rig, hand='r', seconds=2.8):
-    """Stooped, his weight shifting from foot to foot; his hands meet before his chest and wring, the
-    knife low; his head darts from side to side, lingering at each side."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -40,8 +29,6 @@ def wringing(rig, hand='r', seconds=2.8):
 
 
 def sneer(rig, hand='r', seconds=2.4):
-    """A creeping step forward over the fallen, rubbing his hands; then straightening a little, the
-    knife lifted before his face to look along it, his head cocked, sneering; held."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg

@@ -1,41 +1,24 @@
-"""Treebeard's idle and victory, "Slow rage" (../README.md, Idle and victory).
-
-- idle: An Ent roused: slow, deep breaths that swell his trunk, a glowering lean over the field, and
-  once a loop a root-foot lifted high and stamped down.
-- victory: The march on Isengard: a great stamp with each foot, then a "Hoom" with his head thrown
-  back and both arms raised like branches, the boulder high.
-
-Chosen as option B of the roster study (../anim-study/roster/).
-"""
-
 import math
 
 from clips import Body, Keys, fit, frames_for, swaying, wave
 from rig import Clip, V
+
 from character.common import feet
 
 
 def boulder(b, x, y, z, elbow=(0.9, 0.2, -0.3)):
-    """The boulder's hand at a point by its shoulder, (x outwards, y, z) shares of the arm's reach, the
-    palm under it as it rests."""
     return b.arm(b.hand, b.near(x, y, z), None, elbow)
 
 
 def open_hand(b, x, y, z, elbow=(0.8, 0.1, -0.5)):
-    """The open left hand at a point by its shoulder, (x outwards, y, z) shares of the arm's reach."""
     return b.arm(b.off, b.near(x, y, z, b.off), None, elbow)
 
 
 def by_rest(b, hand, x, y, z, elbow=None):
-    """A hand moved from where it rests by (x outwards, y, z) shares of its arm's reach: low before
-    his great trunk and beard, a hand is placed from its rest, which clears them."""
     return b.arm(hand, b.wrist(hand, x, y, z), None, elbow)
 
 
 def rage_idle(rig, hand='r', seconds=3.2):
-    """Roused: one slow, deep breath a loop that swells his trunk and lifts his arms, a ponderous lean
-    forward as he glowers over the field, the head turning slowly; and once a loop his right root-foot
-    lifted high and stamped down, the body jolting with it."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -58,9 +41,6 @@ def rage_idle(rig, hand='r', seconds=3.2):
 
 
 def rage_victory(rig, hand='r', seconds=3.0):
-    """The march on Isengard: a root-foot lifted high and stamped down, then the other, the arms
-    swinging and the body rocking over each; gathered low, then a great "Hoom", the head thrown back
-    and both arms raised high like branches, the boulder up in one; held."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -87,7 +67,6 @@ def rage_victory(rig, hand='r', seconds=3.0):
 
 
 def ent(clips):
-    """Clips wrapped as units/treebeard.py wraps his."""
     return swaying(swaying(fit(clips, between=True), 'beard', share=0.6, lag=2, drag=0.5), 'leaves', lag=2, drag=0.5)
 
 

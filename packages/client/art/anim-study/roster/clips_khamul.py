@@ -1,14 +1,3 @@
-"""Khamûl's options in the roster study (README.md here), fitted as his clips are (units/khamul.py: fit()
-with `between`), the sword held out from his hood as his clips hold it. A is the Berserker on horseback
-(clips_eomer.py): the black horse stamping and tossing under him, the sword cocked wide of the hood; a
-rear and a roar with the arms flung wide, the sword pumped twice and raised. B is the Black Rider on
-the hunt: the horse casting about with its head low like a hound, the hood thrust out and sweeping,
-snapping round and sniffing, the sword held low; then a rear as he wheels with a shriek, the claw
-up, and the sword levelled down at the next prey.
-
-Coordinates are the rig's: z up, the model faces -Y, its left is +X. Turns are (pitch, tilt, yaw).
-"""
-
 import math
 
 from clips import Body, Keys, Steed, arc, fit, frames_for, haunches, hoof, mount_grounded, seated, together, wave
@@ -17,32 +6,24 @@ from rig import Clip, V
 
 
 def kept(clips):
-    """His clips' wrapping (units/khamul.py)."""
     return fit(clips, between=True)
 
 
 def khamul_idle(rig, hand='r', seconds=2.0):
-    """The Berserker on horseback, the sword cocked out wide of the hood."""
     return fury_idle(rig, hand, seconds, cock=(0.46, -0.2, 0.3), theta=-28.0)
 
 
 def khamul_victory(rig, hand='r', seconds=2.4):
-    """The Berserker's rear and roar, the sword pumped twice and raised clear of the hood."""
     return fury_victory(rig, hand, seconds, out=0.35, wide=0.78)
 
 
 def low_blade(b, reach=0.0):
-    """The sword held low out at his right, its point down and ahead past the horse's shoulder."""
     aim, face = arc(122 - 12 * reach, b.yaw(-10))
     return b.arm(b.hand, b.near(0.42, -0.25 - 0.12 * reach, -0.3 + 0.1 * reach), b.rig.aim(b.hand, aim, face),
                  (0.7, 0.4, -0.3))
 
 
 def hunt_idle(rig, hand='r', seconds=3.0):
-    """On the scent: the black horse casting about with its head low like a hound, pawing; Khamûl
-    hunched forward, the hood thrust out and sweeping slowly across the field, snapping round to one
-    side and the other and sniffing, the sword held low out at his right, the claw on the rein
-    reaching ahead."""
     b = Body(rig, hand)
     m = Steed(rig)
     n = frames_for(seconds)
@@ -66,10 +47,6 @@ def hunt_idle(rig, hand='r', seconds=3.0):
 
 
 def shriek_victory(rig, hand='r', seconds=2.6):
-    """The Nazgûl's cry: the horse rears high and wheels round on its haunches as he throws back his
-    hood and shrieks, shuddering, the claw raised, the sword held low; down with a stamp as it wheels
-    back; then he leans out over its neck, the hood thrust forward and the sword levelled down at the
-    next prey, the horse's head low, held."""
     b = Body(rig, hand)
     m = Steed(rig)
     n = frames_for(seconds)

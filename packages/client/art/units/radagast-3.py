@@ -1,38 +1,3 @@
-"""Radagast the Brown, of the Istari: a Sorcerer, in the Faceted style (docs/viewer-spec.md section 4).
-
-Drawn from the books, not the films: the wizard of Rhosgobel by Mirkwood, a master of shapes and
-changes of hue, with much lore of herbs and beasts; birds are especially his friends. Gandalf's
-people (gandalf.py): an old man robed to the ground, a beard and a broad hat, a little bent. But he
-is stouter and rougher than Gandalf: an earth-brown robe with a ragged hem, a short mantle of moss
-green with a leafy edge, a grey-brown beard, a wide floppy hat with a low rounded crown instead of
-Gandalf's tall point, and a herb pouch at his hip.
-
-A Sorcerer by his staff: a crooked branch, held in his left hand, still in leaf at its head. His
-birds are his own mark: one on the crown of his hat, one on the staff's leaves with its wings up,
-and one on his right fist, which he holds up before him.
-
-About 1.45 to the hat's brim; the crown, the staff and the birds go higher. The team colour is his
-hat, seen from every side and from above, and a sash round his middle knotted at his right hip, its
-ends hanging down his robe. The birds stay greys and browns, and everything else is earth and moss.
-
-His 3★ model, the book moment (docs/viewer-spec.md section 4, "Star levels"): the same Radagast as
-radagast.py, sending the birds out with news for Gandalf. From The Fellowship of the Ring, II 2,
-"The Council of Elrond": he bade the birds and beasts that were his friends bring news to Gandalf at
-Orthanc, the Eagles of the Mountains went far and wide, and so Gwaihir the Windlord, the swiftest of
-the Great Eagles, came to Orthanc and bore Gandalf away. A great eagle alights on his right fist,
-held out from his side, and faces him: side-on to both of the game's cameras, so its hooked beak
-shows, with its wings half-spread before and behind him and raised a little, its tail fanned and
-lowered as it brakes and its talons gripping his fist. It is brown with a golden head and nape,
-golden coverts on its wings, darker fingered flight feathers and a pale yellow beak: brown and gold,
-never blue. It is a wild lord of the air, not a falconer's bird, so it wears no jesses or hood. The
-small birds on his hat and his staff stay; the one on his fist has given way. Fittings use `trim`,
-as on the 1★.
-
-    blender --background --factory-startup --python-exit-code 1 --python radagast-3.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand, with the eagle, is at -X.
-"""
-
 import math
 import os
 import sys
@@ -111,12 +76,10 @@ STOOP_FROM, STOOP_TO, STOOP = 0.6, 1.15, 0.06
 
 
 def bent(point):
-    """Where the stoop carries a point of the body built upright."""
     return stooped(point, STOOP_FROM, STOOP_TO, STOOP)
 
 
 def since(before):
-    """The objects made since `before`, a set of the scene's objects."""
     return [o for o in bpy.context.scene.objects if o not in before]
 
 
@@ -126,7 +89,6 @@ def carry(objects, offset):
 
 
 def tilt(objects, pivot, back, side=0.0):
-    """Tips objects back (towards +Y) by `back` degrees and to his left (+X) by `side` degrees."""
     rotation = Matrix.Rotation(math.radians(side), 4, 'Y') @ Matrix.Rotation(math.radians(-back), 4, 'X')
     turning = Matrix.Translation(pivot) @ rotation @ Matrix.Translation(-pivot)
     for obj in objects:
@@ -134,10 +96,6 @@ def tilt(objects, pivot, back, side=0.0):
 
 
 def bird(name, seat, facing, size=1.0, wings=0.0, tilt_up=18.0):
-    """A chunky little bird perched with its feet at `seat`, facing along `facing` (a direction in the
-    ground plane): a round body with a buff breast, a round head, a short dark beak and a cocked tail.
-    `wings` above 0 raises its wings that high, as it balances on a swaying perch. Its body tips up
-    at the front by `tilt_up` degrees."""
     f = V(facing[0], facing[1], 0).normalized()
     u = V(0, 0, 1)
     s = f.cross(u)
@@ -217,8 +175,6 @@ ROBE_BANDS = [1, 0]
 
 
 def skirt_at(z, degrees, out=0.0):
-    """A point on the skirt between its pleats, at height z and `degrees` round from +X, or `out`
-    beyond it."""
     for (z0, rx0, ry0, cy0, _), (z1, rx1, ry1, cy1, _) in pairwise(SKIRT):
         if z0 <= z <= z1:
             t = (z - z0) / (z1 - z0)
@@ -255,7 +211,6 @@ RING_AT, RING_Z, RING = 0.64, 0.742, (0.034, 0.016)
 
 
 def flat_ring(name, centre, out, up, outer, inner):
-    """A flat square ring of `trim` facing along `out`: four bands round a square hole."""
     out = out.normalized()
     up = (up - up.dot(out) * out).normalized()
     across = up.cross(out)
@@ -423,8 +378,6 @@ BROOCH_Z = 0.021
 
 
 def droop(a):
-    """How far the brim's edge hangs at `a` radians round from +X: turned up in front (-Y), down at
-    the sides and lowest behind."""
     front = -math.sin(a)
     return 0.06 * max(front, 0.0) ** 2 - 0.05 * (1 - abs(front)) - 0.07 * max(-front, 0.0)
 
@@ -547,7 +500,6 @@ def eagle(perch_top):
 
 
 def wing(s):
-    """Its left wing (s = 1) or right (s = -1): flat feathers in the plane of the wing."""
     span = V(s * WING_SPAN.x, WING_SPAN.y, WING_SPAN.z).normalized()
     back = V(0, 1, 0)
     back = (back - back.dot(span) * span).normalized()

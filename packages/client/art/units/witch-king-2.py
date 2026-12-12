@@ -1,33 +1,3 @@
-"""The Witch-king of Angmar in the war-gear of the Black Captain: his 2★ model, with its gear
-(docs/viewer-spec.md section 4, "Star levels").
-
-Built on witch-king.py, the same Lord of the Nazgûl on the same black horse, with one piece added:
-pauldrons of steel over the mantle, the war-gear of the Black Captain as he leads the host of Minas
-Morgul against Minas Tirith (The Return of the King, V 4). Each is a cop arched over the shoulder and
-two lames stepping down the upper arm, the lower edged and closed at its end in `trim`. They broaden
-his shoulders past the mantle, so they read from behind as well as in front, and they stand clear of
-it, so that its team colour still shows down his back, at his throat and round them. The books give
-him a hauberk under the mantle but don't describe his armour further, so their shape is this
-model's own: plain and round, not spiked. The hood, the crown and the mace in his raised right hand
-are as at 1★, since his 3★ model (witch-king-3.py) changes those.
-
-His fittings use `trim`, which the client colours silver at 2★: the edges and ends of the
-pauldrons' lower lames, the mace's pommel, a band on its haft and the socket under its head, a
-lozenge clasp closing the mantle at his throat, the buckle of the belt on his hauberk, the stirrup
-irons under his boots and the horse's browband. The crown of steel stays steel: it is a crown, not a
-fitting.
-
-It is rigged as the 1★ is: this script imports witch-king.py, builds him and his horse with a
-pauldron on each upper arm, bound to it (witch-king.build()), and finishes them with the 1★'s rig,
-so they have the same bones and clips and move as they do at 1★ (../README.md, Gear models). The
-pauldrons are laid over the 1★'s mantle and upper sleeves, which the rig split from the sleeves
-below the elbow, as main laid them over its mantle and whole sleeves.
-
-    blender --background --factory-startup --python-exit-code 1 --python witch-king-2.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import importlib
 import math
 import os
@@ -61,8 +31,6 @@ PAULDRON_CLEAR = 0.014
 
 
 def arches(start, end, stations, up):
-    """Arches of ARCH points over the line from `start` to `end`, one at each station, their tops
-    towards `up`."""
     axis = (end - start).normalized()
     top = (up - up.dot(axis) * axis).normalized()
     side = axis.cross(top)
@@ -72,8 +40,6 @@ def arches(start, end, stations, up):
 
 
 def pauldrons():
-    """Made after the 1★'s sleeves and before he leans, over his mantle and his upper sleeves, each
-    pauldron on the upper arm it is strapped to, so it moves with the arm as the sleeve does."""
     surface = Surface(*(bpy.data.objects[n] for n in ('mantle', 'sleeve-right', 'sleeve-left')))
     for side, (start, end) in PAULDRON_LINES.items():
         up = V(math.copysign(ARCH_UP, end.x), 0, 1).normalized()

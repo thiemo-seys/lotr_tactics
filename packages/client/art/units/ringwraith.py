@@ -1,40 +1,3 @@
-"""A Ringwraith, one of the Nine: Nazgûl, Burglar (docs/design.md section 5), in the Faceted style of
-Gimli, the reference model (gimli.py, docs/viewer-spec.md section 4).
-
-From the books rather than the films: tall and gaunt, cloaked and hooded in black, with no face under
-the hood, only darkness and the faint gleam of two eyes. Seen through the Ring, a long grey robe shows
-where the black cloak parts, and the hands are haggard and grey. The right hand holds the Morgul-knife
-low and forward, a long thin blade with a cold, pale glint; the left reaches out with the Black
-Breath. About 1.55 tall to the peak of the hood, robed to the ground with a ragged hem, under which
-dark boots show as it strides.
-
-The team colour is a ragged mantle over the shoulders, seen from in front, behind and above, and the
-rim of the hood round the dark face. The black hood rises above the mantle, so the Nazgûl reads from
-behind as well.
-
-It is the Nazgûl's reference rig (../rig.py, ../clips.py), which Khamûl and the Witch-king follow:
-the hood is the head, and the robe to the ground bends at the waist and below the knees. The cloak
-and the grey robe are in three pieces: the chest on the spine, from a ring inside the waist; the
-skirt on the hips, down to a ring inside the robe below the knees; and the robe below the knees,
-with its ragged hem, on a bone of its own, `robe`, which hangs plumb under the body, twists after
-the knees as it strides and rests on the ground as the body sinks into it (robed()), so the run
-doesn't glide and the death goes down into its own robes. The legs are hidden but for the boots,
-which show under the hem as it runs. The sleeves bend at the elbow, the upper sleeve carried on past
-it. Its idle and victory are its own (../character/ringwraith.py; ../README.md, Idle and victory).
-
-Its fittings, the lozenge clasp at the throat, the Morgul-knife's guard and pommel, the buckle of the
-belt cinching the cloak at the waist and two bosses pinning the mantle on the shoulders, use `trim`,
-which the client colours iron, silver or gold by star level (docs/viewer-spec.md section 4, "Star
-levels"): the clasp and the buckle show from the front, the bosses and the pommel from behind too.
-Its 2★ model is ringwraith-2.py, which imports this script and builds it with a sword in its left hand
-(build()), and its 3★ model ringwraith-3.py. The Eye's Nazgûl, a summon, is built on it too
-(eye-nazgul.py), with a long pale blade in its right hand in place of the knife.
-
-    blender --background --factory-startup --python-exit-code 1 --python ringwraith.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so its right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -42,6 +5,7 @@ import sys
 from mathutils import Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from clips import fit, robed
 from kit import (
     BOOTS,
     V,
@@ -57,7 +21,6 @@ from kit import (
     team_material,
     trim_material,
 )
-from clips import fit, robed
 from rig import Rig, hold, joint
 
 CLOAK = 0x2C2A2B
@@ -85,7 +48,6 @@ def make_materials():
 
 
 def nearest_on_polyline(points):
-    """A function giving the point on the bent line through `points` nearest to a point."""
     points = [Vector(p) for p in points]
 
     def nearest(c):
@@ -102,8 +64,6 @@ def nearest_on_polyline(points):
 
 
 def limb_rings(points, radii, n=6, phase=0.0, squash=1.0):
-    """Rings of n round the bent line through `points`, with radius `radii[k]` at each, square to the
-    bend there and not twisting along it."""
     points = [Vector(p) for p in points]
     dirs = [(b - a).normalized() for a, b in zip(points, points[1:])]
     axes = [dirs[0]] + [(a + b).normalized() for a, b in zip(dirs, dirs[1:])] + [dirs[-1]]
@@ -118,9 +78,6 @@ def limb_rings(points, radii, n=6, phase=0.0, squash=1.0):
 
 
 def limb(name, points, radii, mats, band_mats=None, n=6, phase=0.0, squash=1.0):
-    """A faceted tube along the bent line through `points`, with a ring of radius `radii[k]` at each,
-    square to the bend there and not twisting along it. A last radius of 0 ends it in a point; the
-    other end is open, to hide inside another part."""
     points = [Vector(p) for p in points]
     rings = limb_rings(points, radii, n, phase, squash)
     pointed = radii[-1] == 0
@@ -135,8 +92,6 @@ def limb(name, points, radii, mats, band_mats=None, n=6, phase=0.0, squash=1.0):
 
 
 def dags(name, edge, tips, mat, inside):
-    """Ragged points hanging from a run of vertices `edge`: one per edge between them, each given as
-    (where along the edge it hangs, how far out it flares, its z)."""
     verts = list(edge)
     faces = []
     for k, (a, b) in enumerate(zip(edge, edge[1:])):
@@ -180,7 +135,6 @@ def cloak_ring(z, rx, ry, cy, fold, opening, zs=None):
 
 
 def robe_ring(z, rx, ry, cy, _fold, opening):
-    """The grey robe behind the cloak's opening, a little wider than it: three points across."""
     spread = opening + 6
     return [V(0.93 * rx * math.cos(a), cy + 0.93 * ry * math.sin(a), z)
             for a in (math.radians(d) for d in (-90 - spread, -90, -90 + spread))]
@@ -368,7 +322,6 @@ def sleeve(side, shoulder, elbow, wrist):
 
 
 def claw():
-    """The left hand, open and reaching, its long fingers hooked."""
     ahead = (L_WRIST - L_ELBOW).normalized()
     down = (V(0, 0, -1) - V(0, 0, -1).dot(ahead) * ahead).normalized()
     across = ahead.cross(down)
@@ -393,7 +346,6 @@ BLADE_ROLL = 40
 
 
 def knife():
-    """Builds the fist and the knife in it, and returns its grip, its point and the way an edge faces."""
     ahead = (R_WRIST - R_ELBOW).normalized()
     fist = R_WRIST + 0.05 * ahead
     up = (KNIFE - KNIFE.dot(ahead) * ahead).normalized()
@@ -446,7 +398,6 @@ BOSS = 0.58
 
 
 def cloak_at(z):
-    """The cloak's ring at height `z`, between the rings of CLOAK_RINGS round it."""
     for low, high in zip(CLOAK_RINGS, CLOAK_RINGS[1:]):
         if low[0] <= z <= high[0]:
             t = (z - low[0]) / (high[0] - low[0])
@@ -455,8 +406,6 @@ def cloak_at(z):
 
 
 def fittings():
-    """The clasp at the throat, the belt cinching the cloak at the waist with its buckle, and a boss
-    pinning the mantle on each shoulder; the knife's guard and pommel are in knife()."""
     w, h, rise = CLASP_SIZE
     out = V(0, -1, 0.2).normalized()
     verts = [CLASP + V(0, 0, h), CLASP + V(w, 0, 0), CLASP - V(0, 0, h), CLASP - V(w, 0, 0), CLASP + rise * out]
@@ -496,12 +445,6 @@ CLIPS = robed(fit({
 
 
 def build(sword=None, blade=None):
-    """Makes it in a fresh scene, every part bound to its bone and the joints marked, and returns the
-    rig to finish() it with. Its 2★ model (ringwraith-2.py) passes its sword as `sword`, a function
-    that makes the fist and the sword in it, which the left hand holds in place of the claw. The Eye's
-    Nazgûl (eye-nazgul.py) passes its blade as `blade`, a function that makes the right fist and what
-    it holds in place of the knife, and returns its grip, its point and the way an edge faces, as
-    knife() does."""
     reset()
     make_materials()
     legs()

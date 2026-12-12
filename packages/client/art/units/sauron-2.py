@@ -1,22 +1,3 @@
-"""Sauron, the Dark Lord: his 2★ model, with his gear (docs/viewer-spec.md section 4, "Star levels").
-
-The 1★ Sauron (sauron.py), the towering figure of black spiked iron with no cape, plus one piece, a
-pair of haute-pieces, tall plates of iron standing up from his pauldrons round either side of his
-neck and helm, their rolled top edges in `trim`. They raise his shoulders into a high guard about his
-head that shows from in front, from behind and from above, between the spikes of his pauldrons, and
-leave the head itself for the taller crown-helm of his 3★ model (sauron-3.py). His other fittings use
-`trim` as on the 1★ model.
-
-It is rigged as the 1★ is: this script imports sauron.py, builds him with the haute-pieces standing
-up from his pauldrons and leaned with him (sauron.build()), bound to his spine as the pauldrons are,
-and finishes him with the 1★'s rig, so he has the same bones and clips and moves as he does at 1★
-(../README.md, Gear models).
-
-    blender --background --factory-startup --python-exit-code 1 --python sauron-2.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import importlib
 import math
 import os
@@ -42,8 +23,6 @@ HAUTE_BANDS = [0, 1, 1, 0]
 
 
 def haute_pieces():
-    """The haute-pieces, called inside the 1★'s build after the mace, before his body is raised onto
-    his legs and leans. They stand up from the pauldrons, so they ride his spine with them."""
     n = len(HAUTE_SECTION)
     for side, s in (('right', -1), ('left', 1)):
         verts, sections = [], []

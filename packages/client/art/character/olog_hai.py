@@ -1,25 +1,11 @@
-"""The Olog-hai's idle and victory, "Troll of Mordor" (../README.md, Idle and victory).
-
-- idle: Hulking and slow, it breathes deep, its weight rolling from foot to foot, the shield held
-  before it and the hammer hanging heavy at its side; once a loop it snorts, its head jerking up and
-  round as it scents the field.
-- victory: It crouches, gathering, the hammer lowered before it, then rears up to its full height
-  and roars, the hammer thrust high over its head and pumped twice, the shield raised, and holds it.
-
-Made for it when it joined the roster, in the manner of the roster study's picks (../anim-study/roster/).
-"""
-
-import math
 
 from clips import Body, Keys, arc, fit, frames_for, wave
 from rig import Clip, V
+
 from character.common import bump, feet
 
 
 def snorts(rig, hand='r', seconds=3.0):
-    """Breathing slow and deep, the weight rolling from foot to foot, the shield held before it and the
-    hammer hanging at its side, swinging a little; once a loop a snort, the head jerked up and round,
-    the shoulders hunching."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -42,17 +28,11 @@ def snorts(rig, hand='r', seconds=3.0):
 
 
 def raised(b, height, theta=0.0):
-    """The hammer thrust up, its fist `height` arm's reach over the shoulder and a little before it, the
-    haft `theta` degrees from upright towards the front, the elbow kept before it, not out to its side,
-    so its long arm stays in its hex."""
     aim, _ = arc(theta)
     return b.arm(b.hand, b.near(0.0, -0.12, height), b.rig.aim(b.hand, aim, b.out(1, 0, 0)), (0.3, -0.4, -0.6))
 
 
 def roars(rig, hand='r', seconds=2.6):
-    """Crouching to gather, the hammer lowered before it; then rearing up to its full height as it roars,
-    head thrown back, the hammer thrust high over its head and pumped twice, the shield raised beside it;
-    held."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg

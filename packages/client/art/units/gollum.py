@@ -1,48 +1,3 @@
-"""Gollum, once Sméagol: Hobbit, Burglar, a 3-cost unit (docs/design.md section 5), in the Faceted
-style of Gimli, the reference model (gimli.py, docs/viewer-spec.md section 4), and of Frodo's family
-(frodo.py), which sets the Hobbits' look.
-
-After the films' creature, as he dogs the hobbits through the Emyn Muil: a hobbit of the Stoor kind
-wasted by the Ring to skin and bone, grey-white from long years kept from the sun, and almost naked.
-His ribs stand out in ridges along his sides, the hollows between them in shadow, and the knobs of his
-spine run down his hunched back; his arms and legs are long and thin, his fingers thin and bony, and
-a few lank strands of hair cling to his bald head. His eyes are huge and pale blue, a rim of white
-round each, with a small dark pupil and a faint light in them. He crouches on all fours like a
-prowling frog, his head thrust out in front of his shoulders and tipped back to watch his prey, his
-mouth open in a hiss over a few sharp teeth: his left hand flat on the ground and his right poised
-just above it, its fingers hooked like claws. He has no blade: his weapons are his teeth and his
-hands (My precious, three bites). No Ring.
-
-A hobbit, but the lowest of them: 0.64 to the top of his head as he crouches, against Frodo's 0.88,
-his head as big as Frodo's on a thin body, and his feet bigger still, long, flat and splayed. He
-wears nothing but a ragged loincloth, so it is the team colour: a band round his hips, with a flap
-hanging in front down between his knees and one behind. From the front his eyes and face show over
-his hands; from behind and above, as the near side is seen, the loincloth under his ridged back, with
-his bald head and its strands, his elbows, his knees and his big feet round them.
-
-He is rigged on the 16 bones every model has (../rig.py). His arms and legs are two pieces each,
-which bend at the elbow and the knee: the upper closed in a bony point just past it and the lower
-starting inside that, 24 triangles in all, since his limbs fold too far for open tubes to hide their
-ends. His body bends at the thin waist, the seat on his hips and the ribs on his spine from a ring
-inside it, closed round the base of his neck; the knobs of his spine ride his spine and the
-loincloth his hips. He moves as a creature, not as a Hobbit (../clips.py): a low scuttle with his
-left hand pawing along; a claw raked down at the foe; three bites for his cast, My precious; dazed
-on all fours; and a death flat on his belly. His idle and victory are his own
-(../character/gollum.py; ../README.md, Idle and victory).
-
-He has no metal worth the name, so his fittings are scraps from the goblins he caught in the dark
-under the Misty Mountains: a crude buckle on the cord he ties round his hips over the loincloth, at
-the small of his back, and a clip bent round a lock of his hair over his left ear. They use `trim`,
-which the client colours iron, silver or gold by star level (docs/viewer-spec.md section 4, "Star
-levels"): the buckle shows from behind and the clip from either side. His 2★ model is gollum-2.py,
-which imports this script and builds him with the elven rope tied round his left ankle (build()),
-and his 3★ model gollum-3.py.
-
-    blender --background --factory-startup --python-exit-code 1 --python gollum.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -117,7 +72,6 @@ CURL_SPAN = 0.16
 
 
 def hunched(p):
-    """Where a point of the upright body is once he crouches."""
     p = Vector(p)
     t = clamp01((p.z - MID.z) / CURL_SPAN)
     if t > 0:
@@ -132,7 +86,6 @@ def hunch(objects):
 
 
 def bend(root, end, upper, lower, pole):
-    """The middle joint of a limb from root to end, its bones upper and lower long, bent towards pole."""
     root, end, pole = Vector(root), Vector(end), Vector(pole)
     axis = end - root
     reach = min(axis.length, upper + lower - 1e-3)
@@ -184,7 +137,6 @@ def torso():
 
 
 def chest_at(z):
-    """The half-width, half-depth and centre y of the body at height z, upright."""
     rings = [(r[0], r[1], r[2], r[3]) for r in TORSO if r[0] < CHEST[0][0]] + CHEST
     for (z0, *a), (z1, *b) in zip(rings, rings[1:]):
         if z0 <= z <= z1:
@@ -201,15 +153,12 @@ BUCKLE = (0.01, 0.031, 0.024)
 
 
 def band_at(z):
-    """The half-width and half-depth of the loincloth's band at height z, upright."""
     (z0, rx0, ry0), (z1, rx1, ry1) = LOIN_LOW, LOIN_HIGH
     t = (z - z0) / (z1 - z0)
     return rx0 + (rx1 - rx0) * t, ry0 + (ry1 - ry0) * t
 
 
 def flap(name, top, drops, rags, out):
-    """A ragged flap of cloth hanging straight down from the points `top`, each by its `drops`, with a
-    rag hanging further between each two by `rags`, its hem pushed `out`."""
     n = len(top)
     bottom = [p + out - V(0, 0, d) for p, d in zip(top, drops)]
     verts = list(top) + bottom
@@ -221,7 +170,6 @@ def flap(name, top, drops, rags, out):
 
 
 def loincloth():
-    """The band, which crouches with his hips, and its two flaps, which hang straight down from it."""
     n = 8
     z0, rx0, ry0 = LOIN_LOW
     z1, rx1, ry1 = LOIN_HIGH
@@ -269,8 +217,6 @@ def skull_rings():
 
 
 def on_skull(x, y, z, lift):
-    """The point of the skull's surface at height z in the direction of (x, y) from its middle, `lift`
-    out from it."""
     rings = skull_rings() + [[APEX] * 8]
     heights = [ring[0].z for ring in rings]
     k = max(i for i, h in enumerate(heights[:-1]) if h <= z) if z >= heights[0] else 0
@@ -294,7 +240,6 @@ def on_skull(x, y, z, lift):
 
 
 def head():
-    """The head in its own frame, upright and facing -Y, its origin under the chin."""
     rings = skull_rings()
     verts, faces, _ = loft(rings)
     apex = len(verts)
@@ -380,7 +325,6 @@ def hair():
 
 
 def head_frame(at):
-    """The matrix that carries the head from its own frame to `at`, its socket, tipped back."""
     return (Matrix.Translation(at) @ Matrix.Rotation(math.radians(HEAD_TILT), 4, 'X')
             @ Matrix.Scale(HEAD_SCALE, 4) @ Matrix.Translation(-HEAD_SOCKET))
 
@@ -390,8 +334,6 @@ THIGH, SHIN = 0.24, 0.25
 
 
 def hand(name, wrist, ahead, up, inner, fingers):
-    """A long thin hand: a flat palm from `wrist` along `ahead`, its back towards `up`, and fingers
-    given in its own frame as (knuckle, middle, tip, radius), each point (along, inwards, up)."""
     ahead = Vector(ahead).normalized()
     up = Vector(up)
     up = (up - up.dot(ahead) * ahead).normalized()
@@ -428,8 +370,6 @@ SOCKET = 0.02
 
 
 def limb(name, upper, lower, root, middle, end, radii):
-    """An arm or leg in two pieces that bend at the middle joint: the upper closed in a bony point
-    just past it, and the lower starting inside that."""
     along = (middle - root).normalized()
     with bone(upper):
         bent_tube(f'{name}-upper', [root, middle], radii[:2], M['skin'], n=6, end=middle + KNOB * along)
@@ -438,7 +378,6 @@ def limb(name, upper, lower, root, middle, end, radii):
 
 
 def arms():
-    """Each arm from the hunched shoulder to its hand, the elbow bent out and back like a spider's."""
     for side, sign, wrist, ahead, up, fingers, pole in (
         ('left', 1, L_WRIST, L_AHEAD, V(0, 0, 1), FLAT, V(0.7, 0.3, 0.12)),
         ('right', -1, R_WRIST, R_AHEAD, V(0, 0.5, 1), CLAW, V(-0.6, 0.35, 0.2)),
@@ -482,8 +421,6 @@ L_FOOT, L_YAW = V(0.2, 0.13, 0), 25
 
 
 def foot(name, at, yaw, inner):
-    """A big bare foot at `at`, turned by `yaw`, its big toe towards `inner` (+1 for the right foot,
-    -1 for the left); returns where the shin goes into it."""
     spin = Matrix.Rotation(math.radians(yaw), 3, 'Z')
 
     def place(p):
@@ -501,8 +438,6 @@ def foot(name, at, yaw, inner):
 
 
 def legs(leash=None):
-    """Each leg from the hip to its foot, the knee bent high, out and forward: a frog's crouch. His 2★
-    model's `leash` is made on the left leg, given its knee and ankle."""
     for side, sign, at, yaw in (('right', -1, R_FOOT, R_YAW), ('left', 1, L_FOOT, L_YAW)):
         s = side[0]
         with bone(f'foot_{s}'):
@@ -533,9 +468,6 @@ RIG = Rig(
 
 
 def build(leash=None):
-    """Makes him in a fresh scene, every part bound to its bone and his joints marked, and returns
-    the rig to finish() him with. His 2★ model (gollum-2.py) passes the rope tied round his left ankle
-    as `leash`, a function that makes it given the left knee and ankle, as the legs are made."""
     reset()
     make_materials()
     legs(leash)

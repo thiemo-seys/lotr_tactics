@@ -1,21 +1,3 @@
-"""Uglúk's options in the roster study (README.md here): the Uruk-hai's captain, upright and broad, a
-cleaver held up in his right fist and a tall shield bearing the White Hand on his left arm
-(units/ugluk.py).
-
-A, Berserker: Gimli's Berserker as chosen (../study_clips.py), which fits a blade and a shield as it
-fits an axe and a shield, the blow brought further across onto his shield: the low, wide crouch bouncing on his toes, the cleaver cocked by his head
-and the shield up; the roar with the arms flung wide that shakes him, the cleaver beaten twice on the
-shield, and raised.
-
-B, In character: "We are the fighting Uruk-hai!" A captain who drives his Orcs on with his fist:
-standing tall and glaring round him, he stamps on the spot, left and right, punching the shield out
-with each stamp and rolling the cleaver at his side; then two stamps and two shield-bashes at the
-fallen foe, the cleaver thrust up and pumped twice as he bellows, and brought down to point at the
-next foe, the shield up.
-
-Both are fitted as his shipped clips are (fit(between=True)).
-"""
-
 import math
 
 from clips import Body, Keys, arc, fit, frames_for, wave
@@ -24,10 +6,6 @@ from study_clips import axe_up, berserker_idle, feet, shield_at
 
 
 def berserker_victory(rig, hand='r', seconds=2.2):
-    """Gimli's Berserker victory (../study_clips.py), the blow brought across onto the shield before
-    him: a crouch, then a roar, arms flung wide, the cleaver and the shield high, head thrown back and
-    the body shaking with it; then the cleaver beaten twice on the shield's face, and held high as he
-    roars again."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -55,22 +33,17 @@ def berserker_victory(rig, hand='r', seconds=2.2):
 
 
 def stamp_idle(rig, hand='r', seconds=2.4):
-    """Standing tall, chest out, stamping on the spot, left then right, each foot lifted and brought
-    down hard, the shield punched out as it lands and the body jarring on it; the cleaver rolled at
-    his side, and the head swinging to glare round him."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
 
     def lift(f, start):
-        """A foot's lift for a stamp beginning at a share `start` of the loop: up quick, down hard."""
         u = (f / n - start) % 1.0
         if u > 0.22:
             return 0.0
         return math.sin(math.pi * (u / 0.22) ** 0.7)
 
     def landed(f, start):
-        """1 the moment the foot lands, dying away over the frames after."""
         u = (f / n - start - 0.22) % 1.0
         return math.exp(-u * 18.0) if u < 0.4 else 0.0
 
@@ -94,9 +67,6 @@ def stamp_idle(rig, hand='r', seconds=2.4):
 
 
 def uruk_victory(rig, hand='r', seconds=2.8):
-    """The cleaver swung up by his head and the shield forward; two stamps, each with the shield bashed
-    out at the fallen foe and a jar of the body; the cleaver thrust up high and pumped twice as he
-    bellows, head back; then brought down to point at the next foe, the shield up, and held."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg

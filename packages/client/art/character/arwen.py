@@ -1,36 +1,21 @@
-"""Arwen's idle and victory, "Flight to the Ford" (../README.md, Idle and victory).
-
-- idle: Asfaloth restless under her, stamping and tossing his head, as she looks back over her left
-  shoulder and then her right for the riders behind, Hadhafang held up beside her; then she leans to lay
-  her open hand on his neck, steadying him, and looks ahead again.
-- victory: Asfaloth stamps once and tosses his head as she lifts Hadhafang high; then the sword is
-  lowered to her side, her left hand on the Evenstar at her breast, her head bowed.
-
-Made for her when she joined the roster with slice C, in the manner of the roster study's picks
-(../anim-study/roster/), with the Riders' helpers (eomer.py). Neither rears: she rides as the Elves
-ride, light in the saddle, and her horse answers her without reins.
-"""
-
 import math
 
 from clips import Body, Keys, Steed, fit, frames_for, hanging, hoof, mount_grounded, seated, wave
 from rig import Clip, V
+
 from character.common import bob
 from character.eomer import darting, restless, up, window
 
 
 def kept(clips):
-    """Her clips' wrapping (units/arwen.py)."""
     return hanging(fit(clips, between=True), bone='hair')
 
 
 def ready(b, lift=0.0):
-    """Hadhafang held up beside her, a little higher than it rests, `lift` raising it."""
     return b.arm(b.hand, b.wrist(b.hand, 0.04, -0.04, 0.08 + 0.1 * lift), b.tip(-8 - 6 * lift))
 
 
 def stroke(b, u):
-    """Her left hand laid on Asfaloth's neck, `u` 0 to 1 of the way there from her thigh."""
     if u <= 0.0:
         return {}
     at = b.wrist(b.off).lerp(b.wrist(b.off, -0.12, -0.36, 0.1), u)
@@ -38,13 +23,10 @@ def stroke(b, u):
 
 
 def breast(b):
-    """Her left hand on the Evenstar at her breast."""
     return b.arm(b.off, b.near(-0.45, -0.45, -0.35, b.off), None, (0.8, 0.0, -0.6))
 
 
 def ford_idle(rig, hand='r', seconds=3.2):
-    """Asfaloth restless, stamping and tossing his head; she looks back over each shoulder for the
-    riders behind, Hadhafang up beside her, then leans to lay her hand on his neck."""
     b = Body(rig, hand)
     m = Steed(rig)
     n = frames_for(seconds)
@@ -68,8 +50,6 @@ def ford_idle(rig, hand='r', seconds=3.2):
 
 
 def ford_victory(rig, hand='r', seconds=2.6):
-    """Hadhafang lifted high as Asfaloth stamps and tosses his head; then lowered to her side, her hand
-    on the Evenstar, her head bowed."""
     b = Body(rig, hand)
     m = Steed(rig)
     n = frames_for(seconds)

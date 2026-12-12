@@ -1,24 +1,12 @@
-"""Pippin's idle and victory, "Cheek" (../README.md, Idle and victory).
-
-- idle: Rocking on his heels, a hand on his hip, tossing the stone up and catching it, his eyes
-  following it.
-- victory: A jig from foot to foot, the stone flung high and caught over his head, then a showman's
-  ta-da, head on one side.
-
-Chosen as option B of the roster study (../anim-study/roster/).
-"""
-
 from clips import Body, Keys, frames_for, wave
 from rig import Clip, V
-from character.common import bump, feet
 
+from character.common import bump, feet
 
 WIDE = 0.4
 
 
 def tossed(rig, ch, height, spin=0.0, hand='r'):
-    """`ch` with the stone `height` above the fingers, straight up in the model's frame, turned
-    `spin` degrees as it flies."""
     if height <= 0:
         ch['stone'] = V(0, 0, 0)
         ch['stone_at'] = V(0, 0, 0)
@@ -30,7 +18,6 @@ def tossed(rig, ch, height, spin=0.0, hand='r'):
 
 
 def flight(f, start, end, height):
-    """A stone's height over its flight from frame `start` to `end`: a parabola, `height` at the top."""
     if f <= start or f >= end:
         return 0.0
     u = (f - start) / (end - start)
@@ -38,8 +25,6 @@ def flight(f, start, end, height):
 
 
 def toss_idle(rig, hand='r', seconds=2.4):
-    """Cheek: rocking on his heels, a hand on his hip, the stone tossed up out by his shoulder and
-    caught twice a loop, spinning, his eyes following it up and down, the other way between."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -66,9 +51,6 @@ def toss_idle(rig, hand='r', seconds=2.4):
 
 
 def jig_victory(rig, hand='r', seconds=2.6):
-    """Cheek: a jig, four hops from foot to foot, kicking out the other and swinging his arms; then the
-    stone flung high and caught over his head; then a ta-da, the stone held up, the other arm flung
-    out and a heel cocked, grinning with his head on one side, held."""
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg

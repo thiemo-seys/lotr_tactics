@@ -1,23 +1,3 @@
-"""Gimli at Helm's Deep: his 3★ model, the book moment (docs/viewer-spec.md section 4, "Star levels").
-
-The same Dwarf as gimli.py, in the war-cap from Edoras of his 2★ model (gimli-2.py), on the night of
-Helm's Deep (The Two Towers, III 7), when he fought on the wall of the Hornburg and out of the
-postern gate, and slew forty-two Orcs to Legolas's forty-one. He stands as at 1★ with his shield on
-his left arm, but his right arm is up and his axe raised high to strike, gripped low on the haft
-for a full swing, and its edge is notched: "Alas! My axe is notched: the forty-second had an iron
-collar on his neck" (III 8). The raised axe puts a new shape above his head, seen from behind as
-well as from the front, the biggest change that reads at the game's size; no crown and no long
-mithril coat, which are Balin's as lord of Moria.
-
-The team colour is, as at 1★, his hood thrown back as a mantle, his cape and his shield's face.
-Fittings use `trim`: the war-cap's band, rivets and spike, the belt buckle, the shield's rim and
-boss, and the axe's finial, socket and pommel.
-
-    blender --background --factory-startup --python-exit-code 1 --python gimli-3.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -402,9 +382,6 @@ NASAL = [(-0.185, 0.975, 0.017), (-0.226, 0.93, 0.014), (-0.243, 0.886, 0.01)]
 
 
 def war_cap():
-    """The cap of iron he chose at Edoras, as a dwarf's war-cap: a tall dome on a band of trim set
-    with rivets, a spike, a nasal, and a skirt of plates for his cheeks and neck, so from behind and
-    above his head reads as a bigger helm than the round cap at 1 star."""
     rings = [ellipse(0, 0.015, z, r, r * 0.97, 8, 0) for z, r in CAP]
     verts, faces, bands = loft(rings)
     face_mats = [0 if b < 2 else 1 for b in bands]

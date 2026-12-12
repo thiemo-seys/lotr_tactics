@@ -1,32 +1,3 @@
-"""Gamling at the dawn at Helm's Deep: his 3★ model, the book moment (docs/viewer-spec.md section 4,
-"Star levels").
-
-Built on gamling.py, the same old Rider on the same dark bay with its small white star: the long
-iron-grey hair and beard, the tall pointed helm, the team colour in his cloak and the horse's
-saddle-cloth and breast strap, and the long sword of his 2★ model (gamling-2.py) at his belt. Where
-the 1★ holds the horn up, ready, this is the moment it sounds: the dawn at Helm's Deep, when the
-great horn of Helm rings out from the Hornburg and the King rides out with the lords of his house
-(The Two Towers, III 7).
-- The great horn is at his lips, sounding: bigger than the 1★'s, bound with four bands, its bell
-  raised high and forward.
-- His horse rears, both forelegs off the ground, the right high and the left pawing, and he leans
-  into it. Reared, the horse draws its head in, so the model reaches less far from its centre and
-  the client draws it the full 10% bigger.
-- He wears a captain's long mail, burnished pale, the Riders' "burnished shirts of mail" that "hung
-  down upon their knees" (III 2).
-- A captain's crest, a long tail of black horse-hair, as the leader of the Riders wears a white one
-  (III 2), springs from the spike of his helm and streams back over his grey hair, and his cloak,
-  longer, is blown back over the horse's croup.
-
-His fittings, the helm's band and spike, the horn's bands, the brooches on his shoulders, the
-sword's hilt, locket and chape and the horse's browband, use `trim`, which the client colours gold
-at 3★.
-
-    blender --background --factory-startup --python-exit-code 1 --python gamling-3.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand, on the reins, is at -X.
-"""
-
 import math
 import os
 import sys
@@ -136,7 +107,6 @@ L_POLE = V(1, 0.2, -0.6)
 
 
 def elbow(shoulder, fist, pole):
-    """Where the elbow goes for an arm from `shoulder` to `fist`, bent towards `pole`."""
     d = fist - shoulder
     reach = min(d.length, UPPER_ARM + FOREARM - 1e-3)
     along = (UPPER_ARM**2 - FOREARM**2 + reach**2) / (2 * reach)
@@ -270,7 +240,6 @@ BROOCHES = [(1, 30), (-1, 180)]
 
 
 def mantle_point(ring, angle):
-    """The point of an eight-point mantle ring at `angle` degrees round from +X."""
     k = angle / 45
     i = int(k) % 8
     return ring[i].lerp(ring[(i + 1) % 8], k - int(k))
@@ -329,7 +298,6 @@ HORN_GRIP = 0.33
 
 
 def horn_at(t):
-    """The point of the horn's centre line at t, and the way it runs there."""
     a, b, c, d = HORN_CURVE
     p = (1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t * t * c + t**3 * d
     ahead = 3 * (1 - t) ** 2 * (b - a) + 6 * (1 - t) * t * (c - b) + 3 * t * t * (d - c)
@@ -365,7 +333,6 @@ def reins(mount):
 
 
 def star(mount):
-    """A small white star on the horse's face, below the forelock."""
     top = head_ring(*head_row(0.37), grow=0.006)
     middle = head_ring(*head_row(0.42), grow=0.006)
     bottom = head_ring(*head_row(0.47), grow=0.006)
@@ -411,8 +378,6 @@ def remove(name):
 
 
 def paw():
-    """The left foreleg lifted too, so both are off the ground; the hind legs are made again once the
-    horse has reared (hind_legs())."""
     for name in ('horse-fore-1', 'horse-hind-1', 'horse-hind--1'):
         remove(name)
     bent_tube('horse-fore-1', PAWING, FORE_RADII, [HORSE['coat'], HORSE['horsehair']], LEG_BANDS,
@@ -420,8 +385,6 @@ def paw():
 
 
 def hind_legs():
-    """The hind legs under the reared horse: their joints go with it, but the hooves stay level on the
-    ground."""
     for s in (-1, 1):
         joints = [j + V(s * 0.14, 0.03 if s > 0 else 0, 0) for j in HIND]
         reared = [REARING @ j for j in joints[:-1]] + [joints[-1]]

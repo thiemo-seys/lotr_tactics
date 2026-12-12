@@ -1,40 +1,38 @@
-"""Théoden's options in the roster study (README.md here), fitted and hung as his clips are
-(units/theoden.py: fit() with `between`, his beard and hair hanging()). A is the Berserker on horseback
-(clips_eomer.py): Snowmane stamping and tossing under him, Herugrim cocked; a rear and a roar, then
-Herugrim beaten twice on the golden shield strapped to his left forearm, and raised. B is the King at
-the Pelennor: Snowmane stepping high in place as he rides the line, Herugrim aloft and swept along
-it; then the charge, "Forth Eorlingas!", pulled up into a half-rear as the sword is whirled overhead,
-and raised to the sky with his cry.
-
-Coordinates are the rig's: z up, the model faces -Y, its left is +X. Turns are (pitch, tilt, yaw).
-"""
-
 import math
 
-from clips import Body, Keys, Steed, arc, fit, frames_for, hanging, haunches, hoof, mount_grounded, seated, sweep_dir
-from clips import together, wave
+from clips import (
+    Body,
+    Keys,
+    Steed,
+    arc,
+    fit,
+    frames_for,
+    hanging,
+    haunches,
+    hoof,
+    mount_grounded,
+    seated,
+    sweep_dir,
+    together,
+)
 from clips_eomer import fury_idle, fury_victory, rein, restless, up
 from rig import Clip, V
 from study_clips import bob
 
 
 def kept(clips):
-    """His clips' wrapping (units/theoden.py)."""
     return hanging(hanging(fit(clips, between=True)), bone='hair')
 
 
 def theoden_idle(rig, hand='r', seconds=2.0):
-    """The Berserker on horseback, Herugrim cocked by his crown and the shield arm up with the rein."""
     return fury_idle(rig, hand, seconds, cock=(0.3, -0.2, 0.32), theta=-30.0, off=shield_low)
 
 
 def shield_low(b, f, n):
-    """The rein hand, with the shield on its forearm, kept forward and low, clear of his beard."""
     return rein(b, 0.0, -0.1, 0.02 + 0.02 * bob(f, n, 4))
 
 
 def theoden_victory(rig, hand='r', seconds=2.4):
-    """The Berserker's rear and roar, then Herugrim beaten twice on the shield, and raised."""
     b = Body(rig, hand)
     guard = b.arm(b.off, b.near(0.0, -0.74, -0.42, b.off), elbow=(0.9, 0.1, -0.4))
     aim, face = arc(94, b.yaw(-38))
@@ -49,10 +47,6 @@ PIAFFE = (('fore_l', 0.0, 0.22, 0.4), ('hind_r', 0.0, 0.22, 0.14), ('fore_r', 0.
 
 
 def rally_idle(rig, hand='r', seconds=2.4):
-    """Riding the line: Snowmane stepping high in place, a diagonal pair at a time, its neck arched
-    and its head tossing; the King tall in the saddle, Herugrim held aloft and swept from his right
-    across the front to his left and back, pointing along the line as he calls to it, his head
-    following the blade and thrown up on each call."""
     b = Body(rig, hand)
     m = Steed(rig)
     n = frames_for(seconds)
@@ -77,10 +71,6 @@ def rally_idle(rig, hand='r', seconds=2.4):
 
 
 def forth_victory(rig, hand='r', seconds=2.5):
-    """"Forth Eorlingas!": Herugrim drawn back, Snowmane surging forward a stride, the King leaning
-    into it, the blade pointed at the foe; pulled up into a half-rear as he whirls the sword round
-    over his head; down with a stamp, and the sword raised to the sky with his head thrown back,
-    Snowmane's neck arched and a foreleg up, held."""
     b = Body(rig, hand)
     m = Steed(rig)
     n = frames_for(seconds)

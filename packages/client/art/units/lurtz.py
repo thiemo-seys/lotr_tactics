@@ -1,44 +1,3 @@
-"""Lurtz, the Uruk-hai: an Archer of Isengard, in the Faceted style (docs/viewer-spec.md section 4).
-
-One of the great Orcs that Saruman bred, as the films' costume and creature design have the Uruk-hai
-hunting at Amon Hen: heavy and straight-legged, nearly as tall as a Man and upright where the Orcs of
-Mordor stoop, about 1.44 to the top of his bald head, broad and heavy, with skin of a dark brown-black
-and pale yellow eyes that show in it. The White Hand of Saruman is painted across his face in white:
-the palm over his nose and mouth, the fingers spread up over his eyes and brow onto his bare skull,
-and the thumb out along his right cheek. His ears are small and pointed, swept back close to his
-head, and he has no tusks. He is bare-armed to the bracers, with a plate of dark iron over his chest
-and black leather below his belt: an archer, lighter-armed than Ugluk's shield-bearers. He draws a
-huge black bow, longer round its arc than he is tall and heavier in the limb than a Man's, hard to
-his jaw, the stave bent round in a deep arc and a long arrow on the string, and a quiver of them
-rides his back. The team colour is his short ragged cape, open at the front, and the ragged flaps of
-his war-kilt before and behind; the White Hand is on the front flap, small and pale, as Gorbag bears
-the Moon of Morgul on his, and again between his shoulder blades.
-
-He is rigged as Gorbag, the Orcs' reference (gorbag.py, ../rig.py), with the Orcs' run, but an
-Uruk's: upright where they stoop, so the same stride carries him taller. He is an archer at the draw
-(../README.md), as Faramir (faramir.py) is: the middle of the string and the nocked arrow follow
-bones of their own, so he stands and runs with the great bow drawn. Its top tips only a little to
-his right, so the long stave clears his face. His shot snaps the string straight, flies his hand
-back past his ear and fetches a fresh arrow over his shoulder from the quiver on his back, the
-loosed one put away in it (the viewer's arrow flies in its place); his cast (Piercing arrow) is a
-heavier shot, raised for a long flight. Stunned, he lets the string down and keeps the arrow in his
-fingers, his bow hanging by his hip. Falling, he drops bow and arrow together. His idle and victory
-are his own (../character/lurtz.py; ../README.md, Idle and victory). His legs bend at the knee,
-where the thigh and the shin already overlap, his arms at the elbow, and his body at the belt, where
-the plate on his chest now starts inside it, so the rig costs no triangles.
-
-His fittings use `trim`, which the client colours iron, silver or gold by star level
-(docs/viewer-spec.md section 4, "Star levels"): the belt buckle, the bands round the quiver, the band
-at the top of each bracer and the ferrules either side of the bow's grip. The White Hand, on his face,
-his cape and his kilt, is a device, not a fitting, and stays white. His 2★ model is lurtz-2.py, which
-imports this script and builds him with its sword hung at his left hip (build()), and his 3★ model
-lurtz-3.py.
-
-    blender --background --factory-startup --python-exit-code 1 --python lurtz.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -48,6 +7,7 @@ import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from clips import fit
 from kit import (
     BOOTS,
     LEATHER,
@@ -68,7 +28,6 @@ from kit import (
     trim_material,
     tube,
 )
-from clips import fit
 from rig import Rig, hold, joint
 
 SKIN = 0x30261F
@@ -125,7 +84,6 @@ def yaw(degrees):
 
 
 def posed(p):
-    """Where a point of the body, built upright and square, is once he turns into the draw."""
     p = Vector(p)
     s = smooth((p.z - TWIST_FROM) / TWIST_SPAN)
     p = yaw(HIPS_YAW + TWIST * s) @ p
@@ -139,7 +97,6 @@ def pose(objects):
 
 
 def bend(root, end, upper, lower, pole):
-    """The middle joint of a limb from root to end, its bones upper and lower long, bent towards pole."""
     root, end, pole = Vector(root), Vector(end), Vector(pole)
     axis = end - root
     reach = min(axis.length, upper + lower - 1e-3)
@@ -228,9 +185,6 @@ HAND_THUMB = [(-0.25, -0.18), (-0.24, 0.02), (-0.4, 0.2), (-0.46, 0.1)]
 
 
 def white_hand(name, plate, centre, size, facing):
-    """The White Hand laid flat on the triangles `plate`, which face along y (`facing` is -1 for a
-    face to the front and 1 for one to the back), its middle at `centre` (x, z)."""
-
     def at(u, v):
         x, z = centre[0] - facing * size * u, centre[1] + size * v
         return V(x, on_surface(plate, x, z) + facing * 0.005, z)
@@ -256,8 +210,6 @@ CAPE_SPAN = 290.0, 610.0
 
 
 def arc(rx, ry, cy, heights, fold=0.0, n=9):
-    """n points round the cape across CAPE_SPAN, at heights interpolated from (degrees from the
-    middle of his back, z); every other one pushed out by `fold`, for the folds."""
     start, end = CAPE_SPAN
     points = []
     for i in range(n):
@@ -361,7 +313,6 @@ def arrows():
 
 
 def fletching(name, base, up, length, width):
-    """Two crossed vanes of feather from `base` along `up`."""
     a, b = frame(up)
     verts, faces = [], []
     for w in (a, b):
@@ -388,12 +339,10 @@ TOP = (0, 0.025, 0.388)
 
 
 def h(x, y, z):
-    """A point of the head, from HEAD in the head's own (unscaled) measure."""
     return HEAD + HEAD_SCALE * V(x, y, z)
 
 
 def head_point(x, y, z):
-    """Where a point of the head, in its own measure, is once the head turns."""
     return HEAD + yaw(HEAD_YAW) @ (HEAD_SCALE * V(x, y, z))
 
 
@@ -409,13 +358,11 @@ def head():
 
 
 def triangles(verts, faces):
-    """The faces as triangles of points, fanned from each face's first point."""
     return [(Vector(verts[f[0]]), Vector(verts[f[i]]), Vector(verts[f[i + 1]]))
             for f in faces for i in range(1, len(f) - 1)]
 
 
 def frontmost(tris, x, z):
-    """The least y of the triangles under (x, z), seen along y: the front of the head there."""
     best = None
     for a, b, c in tris:
         det = (b.x - a.x) * (c.z - a.z) - (c.x - a.x) * (b.z - a.z)
@@ -443,8 +390,6 @@ PAINT_LIFT = 0.006
 
 
 def paint(tris):
-    """The White Hand laid on the front of the head (the triangles `tris`)."""
-
     def at(x, z, lift=PAINT_LIFT):
         p = h(x, 0, z)
         return V(p.x, frontmost(tris, p.x, p.z) - lift, p.z)
@@ -509,7 +454,6 @@ def features():
     paint(surface)
 
     def on(x, z, lift):
-        """A point of the head at (x, z) laid `lift` proud of its front, over the paint."""
         p = h(x, 0, z)
         return V(p.x, frontmost(surface, p.x, p.z) - lift, p.z)
 
@@ -545,7 +489,6 @@ STAVE = [(-48, 0, 0), (-39, 0.025, 0.022), (-25, 0.034, 0.03), (-10, 0.044, 0.03
 
 
 def bow_axes():
-    """The arrow's direction, the way up the bow and the direction across the bow's plane."""
     y, e, c = (math.radians(a) for a in (AIM_YAW, ELEVATION, CANT))
     aim = V(math.sin(y) * math.cos(e), -math.cos(y) * math.cos(e), math.sin(e))
     right = aim.cross(V(0, 0, 1)).normalized()
@@ -560,8 +503,6 @@ def grip():
 
 
 def on_stave(degrees):
-    """The point of the stave's middle line that many degrees round the arc from the grip, and the
-    direction out of the arc there (the bow's back)."""
     aim, up, _ = bow_axes()
     a = math.radians(degrees)
     out = math.sin(a) * up + math.cos(a) * aim
@@ -587,7 +528,6 @@ def bow():
 
 
 def stave():
-    """Builds the bow and its string."""
     aim, up, side = bow_axes()
     rings = []
     for degrees, t, w in STAVE[1:-1]:
@@ -611,8 +551,6 @@ def stave():
 
 
 def nocked():
-    """The arrow, drawn to the head: a long shaft, a broad iron head past the bow, grey fletching.
-    Returns its point."""
     aim, up, side = bow_axes()
     head = NOCK + (DRAW + 0.035) * aim
     tube('arrow', NOCK - 0.015 * aim, head, [(0, 0.01), (1, 0.01)], M['wood'], n=3)
@@ -633,7 +571,6 @@ SHOULDER = V(0.24, 0.0, 0.93)
 
 
 def arm(side, shoulder, fist, pole, fist_up, bracer):
-    """A bare arm from the shoulder to a fist at `fist`, its elbow bent towards `pole`, with a bracer."""
     s = side[0]
     reach = (fist - shoulder).normalized()
     elbow = bend(shoulder, fist - 0.055 * reach, UPPER_ARM, FOREARM, pole)
@@ -674,9 +611,6 @@ BONES = {'string': ('hand_l', 'nock', 'loose'), 'arrow': ('hand_l', 'nock', 'arr
 
 
 def build(sword=None):
-    """Makes him in a fresh scene, every part bound to its bone and his joints marked, and returns
-    the rig to finish() him with. His 2★ model (lurtz-2.py) passes its sword as `sword`, a function
-    that makes it hanging at his left hip, turned with his hips, after his arms."""
     reset()
     make_materials()
     legs()

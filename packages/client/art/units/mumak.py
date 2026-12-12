@@ -1,41 +1,3 @@
-"""The Mûmak of Harad: a Large PvE monster (packages/sim/src/data/monsters.ts), in the Faceted style
-(docs/viewer-spec.md section 4).
-
-After Sam's sight of one in Ithilien (The Two Towers, Of Herbs and Stewed Rabbit), not the films: a
-great grey beast like a moving hill, its legs like trees, its ears spread like sails, its long snout
-upraised like a serpent, its small eyes red and raging, its upturned hornlike tusks bound with bands
-of gold, its trappings of scarlet and gold flapping in tatters about it, and a war-tower on its back.
-It is huge, but stylised and chunky so that it stands inside its hex as every unit does: short in the
-body, its legs pillars under it, its head carried straight before it and its trunk hanging close under
-its face. On its back an open howdah, low so that it doesn't hide what stands behind it, its light
-canopy about 1.9 to the tip of its finial; the beast is the main mass.
-
-Its livery, Harad crimson (packages/client/src/livery.json), is its trappings: a great cloth over its
-back under the howdah, its gold-bordered skirts hanging in dags down its flanks, a back-cloth down
-its rump either side of its tail, a broad band round its breast, a frontlet on its brow, the hangings
-round the howdah and its canopy, so it shows from in front, from behind and from above against the
-grey hide. Its gold fittings, the bands on its tusks, the bosses on its cloths and the frontlet and
-the canopy's finial, use `trim`, which the client colours iron at 1★, the only star level a monster
-has; the cloths' borders are a muted gold of their own (`gold`).
-
-It is rigged as a Large beast (../rig.py, Rig(kind='large-beast')): `root` and a mount's bones, as the
-warg is (../beasts.py), its body where a figure's hips would be, its neck, head and tail, and its legs,
-three bones each, a thigh or upper leg, a lower leg and a foot; and bones of its own on its head: its
-trunk, a chain of three (`mount_trunk_1` to `mount_trunk_3`), and its ears (`mount_ear_l` and
-`mount_ear_r`). The howdah and its canopy ride its body. The clip library's mounted styles move it
-without a rider, with a beast's own attack and victory (../clips.py, Beasts): it stands breathing and
-shifting its weight, ambles a heavy stride, gores with its tusks as it lunges (`maul` without a jaw),
-reels, goes down on its belly and trumpets as it wins (`howl` without a jaw). Trample, its ability,
-charges through the line ahead (a dash from the end of its 0.35 s wind-up), so its cast (`stampede`)
-rears through the wind-up and crashes down, setting off, as it ends; `move` carries it on from there.
-trunked() below swings its trunk and its ears in every clip: the trunk hangs from its face whatever its
-head does, curls and swings with what it does, and is raised high as it trumpets.
-
-    blender --background --factory-startup --python-exit-code 1 --python mumak.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so its left is +X.
-"""
-
 import math
 import os
 import sys
@@ -68,7 +30,6 @@ from kit import (
 from mounts import jointed_leg, mount_rig
 from rig import Rig, crowding, joint, turn_of
 
-
 HIDE = 0x7B7671
 DARK_HIDE = 0x625D59
 EAR = 0x8A7470
@@ -99,7 +60,6 @@ def make_materials():
 
 
 def checker(n_faces, ring=8, dark=3):
-    """A face's material for a faceted hide: every `dark`th facet round each band the darker shade."""
     return [1 if (f + f // ring) % dark == 0 else 0 for f in range(n_faces)]
 
 
@@ -156,7 +116,6 @@ def head_ring(row, grow=0.0):
 
 
 def head_at(y, grow=0.0):
-    """The head's ring at y, between the rows either side."""
     for a, b in zip(HEAD, HEAD[1:]):
         if b[0] <= y <= a[0]:
             t = (y - a[0]) / (b[0] - a[0])
@@ -192,8 +151,6 @@ def head():
 
 
 def frontlet():
-    """A crimson frontlet over its brow and down its face, between its eyes, edged in gold, with a
-    gold boss on it and a dag hanging over the root of its trunk."""
     rows = []
     for y in (-0.55, -0.63, -0.71, -0.765):
         ring = head_at(y, 0.012)
@@ -212,8 +169,6 @@ def frontlet():
 
 
 def ears():
-    """Great ears like sails, spread out from the sides of its head: a sheet of hide behind and a
-    paler sheet before it, on bones of their own so they flap."""
     for s, side in ((1, 'l'), (-1, 'r')):
         root_top, root_low = V(s * 0.25, -0.5, 1.34), V(s * 0.27, -0.55, 0.9)
         outline = [root_top, V(s * 0.39, -0.42, 1.42), V(s * 0.53, -0.33, 1.26), V(s * 0.57, -0.32, 1.0),
@@ -262,7 +217,6 @@ def trunk():
 
 
 def tusks():
-    """Great tusks upturned like horns from under its face, each bound with two bands of gold."""
     for s in (-1, 1):
         points = [V(s * 0.11, -0.64, 0.87), V(s * 0.145, -0.73, 0.77), V(s * 0.2, -0.8, 0.76),
                   V(s * 0.255, -0.83, 0.86), V(s * 0.29, -0.81, 0.98)]
@@ -315,7 +269,6 @@ def legs():
 
 
 def tail():
-    """A thin tail hanging from its rump, a dark tuft at its end."""
     points = [V(0, 0.55, 1.03), V(0, 0.63, 0.94), V(0, 0.68, 0.76), V(0, 0.69, 0.58)]
     rings = path_rings(points, [0.035, 0.03, 0.024, 0.02], 4, 45, V(1, 0, 0))
     verts, faces, _ = loft(rings)
@@ -327,8 +280,6 @@ CLOTH = 0.02
 
 
 def caparison():
-    """A great crimson cloth over its back from its shoulders to its haunches, its skirts hanging
-    down its flanks bordered in gold and ending in tattered dags, with gold bosses on them."""
     rows = []
     drop = 0.13
     for y in (-0.4, -0.2, 0.02, 0.24, 0.42):
@@ -355,8 +306,6 @@ def caparison():
 
 
 def breast_band():
-    """A broad crimson band round its breast below its neck, bordered in gold, holding the cloth on,
-    with a gold boss on either side."""
     rings = [ring8(*body_row(y), grow=CLOTH * 1.5) for y in (-0.48, -0.455, -0.375, -0.35)]
     verts, faces, bands = loft(rings)
     face_mats = [1 if b in (0, 2) else 0 for b in bands]
@@ -368,8 +317,6 @@ def breast_band():
 
 
 def back_cloth():
-    """A crimson cloth over its haunches and down its rump, either side of its tail, edged in gold
-    and hanging in dags, so the livery shows from behind."""
     for s in (-1, 1):
         cols = (7, 0, 1) if s > 0 else (4, 3, 2)
         rows = []
@@ -464,8 +411,6 @@ TRUNK_BONES = ('mount_trunk_1', 'mount_trunk_2', 'mount_trunk_3')
 
 
 def coiled(k, curls):
-    """The trunk coiled a share k of the way to `curls`, each length's pitch: its tip first, then its
-    middle, then its root, so it curls up from the tip rather than swinging out straight."""
     shares = (max(0.0, (k - 0.4) / 0.6), min(1.0, max(0.0, (k - 0.15) / 0.55)), min(1.0, k / 0.35))
     return [(c * EASE(sh), 0) for c, sh in zip(curls, shares)]
 
@@ -475,8 +420,6 @@ def EASE(u):
 
 
 def trunk_pose(clip, f, n, marks):
-    """Each trunk length's (pitch, tilt) and each ear's spread, in degrees, at frame f of a clip n frames
-    long with its marks (strike, height): the trunk's own motion in each clip."""
     u = f / n
     if clip == 'idle':
         swing = 9 * wave(f, n, 1)
@@ -519,8 +462,6 @@ STEP = 30
 
 
 def trunked(clips, lag=1, share=1.0):
-    """A Rig's clips, `{clip: spec}` as Rig takes them or as tweened() gives them, with its trunk and
-    ears moved in every frame (above). Back comes a function of the rig for each clip."""
     up = V(0, 0, 1)
 
     def moved(rig, clip, spec):
@@ -530,7 +471,6 @@ def trunked(clips, lag=1, share=1.0):
         seen = {}
 
         def hung(f):
-            """The turn the trunk's first length would hang at in frame f, in the model's frame."""
             if f not in seen:
                 turn = rig.solve(pose(f))['mount_head'].turn
                 tilt = up.rotation_difference(turn @ up)
@@ -541,11 +481,6 @@ def trunked(clips, lag=1, share=1.0):
             return float(crowding(np.array([p[:]]), ahead)[0])
 
         def kept(ch, b, prev):
-            """Bone b of the trunk turned about the model's own X, as little as it must be, so its end
-            keeps in its room and off the ground, on this frame and on the way to it from the frame
-            before, `prev` (how far it was turned then, where its head was and where it pointed, or
-            None): by no more than STEP further than it was turned then, if it can, so it doesn't flip
-            from one way to the other. Returns the same for this frame."""
             _, head_joint, tail_joint = rig.bones[b]
             rest_way = rig.joint(tail_joint) - rig.joint(head_joint)
             length = rest_way.length
@@ -588,8 +523,6 @@ def trunked(clips, lag=1, share=1.0):
             return d, at, new
 
         def trunk_at(f, prev):
-            """Frame f's channels with the trunk and ears, the trunk kept as it was on the frame before
-            (`prev`, each length's turn, which this updates)."""
             ch = dict(pose(f))
             turn = rig.solve(ch)['mount_head'].turn
             now = hung(f)
@@ -651,8 +584,6 @@ def raise_up(objects):
 
 
 def build():
-    """Makes it in a fresh scene, every part bound to its bone and its joints marked, and returns the
-    rig to finish() it with."""
     reset()
     make_materials()
     with bone('mount_body'):

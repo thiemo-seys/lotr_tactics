@@ -1,30 +1,3 @@
-"""Háma, captain of the King's guard: his 3★ model, the book moment (docs/viewer-spec.md section 4, "Star
-levels").
-
-The same Háma as hama.py, at his height in the books: captain of the King's guard, riding with
-Théoden to Helm's Deep, where he fell before the Gate of the Hornburg and was laid in a grave of his
-own beneath its shadow (The Two Towers, III 7 and 8). He is on foot, as on the 1★, with the round
-shield forward on his left arm and the ash spear planted by his right foot, so he is still read as
-a Guardian, and he keeps the shoulder-guards of his 2★ model (hama-2.py).
-
-What marks him out is what the books give the guards of Meduseld and the leaders of the Mark:
-- the long bright corslet of the guards at the doors (III 6), burnished pale and reaching to his
-  shins;
-- a captain's crest: his own brush of horse-hair along the helm, white now, as the leader of the
-  Riders in III 2 wears a white horse-tail on his helm, and a long white tail springing from it,
-  arching up over the crown and falling down his back over his golden hair. The brush keeps it his:
-  Éomer's plume rises from the top of a plain helm;
-- a long cloak in the team colour, to the calves, over the mantle;
-- the sun on his shield, with the shield's rim bound in `trim` like its boss.
-
-His fittings, the helm's band, the shield's rim and boss, the belt buckle, the spear's socket, the
-brooches and the shoulder-guards' edges, use `trim`, which the client colours gold at 3★.
-
-    blender --background --factory-startup --python-exit-code 1 --python hama-3.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand, on the spear, is at -X.
-"""
-
 import math
 import os
 import sys
@@ -34,9 +7,9 @@ from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from kit import (
+    BOOK_BUDGET,
     BOOTS,
     BRASS,
-    BOOK_BUDGET,
     EYES,
     LEATHER,
     STEEL,
@@ -89,7 +62,6 @@ def make_materials():
 
 
 def flat(name, points, faces, mat, normal, lift=0.0):
-    """A flat detail laid on a surface, lifted off it by `lift` along `normal` and wound to face it."""
     normal = Vector(normal).normalized()
     verts = [Vector(p) + lift * normal for p in points]
     return part(name, verts, faces, mat, outward=normal)
@@ -347,8 +319,6 @@ L_SHOULDER, L_ELBOW = V(0.225, 0.01, 0.905), V(0.315, 0.0, 0.715)
 
 
 def arm(side, shoulder, elbow, fist, grip, cuff=True):
-    """A mail sleeve, the green tunic's cuff and a leather bracer, and a fist closed round a grip
-    running along `grip`."""
     wrist = fist + (elbow - fist).normalized() * 0.046
     tube(f'sleeve-{side}', shoulder, elbow, [(0, 0.086), (1.1, 0.07)], M['mail'])
     if cuff:

@@ -1,19 +1,3 @@
-"""Pippin, film-look study, design c: Guard of the Citadel (designs.json), a 3★ fit.
-
-A copy of the 1★ Pippin (../units/pippin.py), in the same thrower's wind-up with a stone cocked by his
-head and the pouch of more at his hip, rigged the same, in the black and silver of the Guard of the
-Citadel as the films show him: a black surcoat to mid-thigh with the White Tree in silver on the
-breast, over mail that shows on his arms, at his neck and below the surcoat's hem, and a small round
-silver helm with the white wings of sea-birds swept up and back from its sides. Light-brown curls
-show under it. No cloak, so his left arm is out, hanging at his side.
-
-The team colour is his belt, a broad sash round his waist, which shows on the black from every side.
-
-    blender --background --factory-startup --python-exit-code 1 --python pippin-c.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand is at -X.
-"""
-
 import math
 import os
 import sys
@@ -93,8 +77,6 @@ def lerp(a, b, t):
 
 
 def twisted(point, low=TWIST_LOW, high=TWIST_HIGH, degrees=TWIST):
-    """Where twist() carries a point: turned about the upright axis, by nothing below `low`, by the
-    whole of `degrees` above `high` and smoothly more in between; to his left (+X) for positive."""
     t = min(max((point.z - low) / (high - low), 0.0), 1.0)
     a = math.radians(degrees) * t * t * (3 - 2 * t)
     c, s = math.cos(a), math.sin(a)
@@ -102,8 +84,6 @@ def twisted(point, low=TWIST_LOW, high=TWIST_HIGH, degrees=TWIST):
 
 
 def twist(objects, low=TWIST_LOW, high=TWIST_HIGH, degrees=TWIST):
-    """Twists objects built square about the upright axis through the origin, more the higher they
-    are, as a thrower winds up: unlike turn() it bends, so parts that meet still meet."""
     for obj in objects:
         for v in obj.data.vertices:
             v.co = twisted(v.co, low, high, degrees)
@@ -130,7 +110,6 @@ THATCH_MIDDLE = (5.5, 0.62)
 
 
 def foot(name, ankle, yaw, inner):
-    """A big bare foot, its big toe towards `inner` (+1 for the right foot, -1 for the left)."""
     turn = Matrix.Rotation(math.radians(yaw), 3, 'Z')
     at = V(ankle.x, ankle.y, 0)
 
@@ -248,7 +227,6 @@ TREE_FOOT = 0.345
 
 
 def tree(rings):
-    """The Tree in silver on the breast of the surcoat, laid on its front."""
     front = []
     for low, high in ((0, 1), (1, 2), (2, 3)):
         for a, b in ((4, 5), (5, 6), (6, 7)):
@@ -263,7 +241,6 @@ def tree(rings):
 
 
 def fittings():
-    """The sash's buckle, on his hips."""
     with bone('hips'):
         box('buckle', V(0, -0.122, 0.31), [V(1, 0, 0), V(0, 0, 1), V(0, 1, 0)], (0.025, 0.022, 0.008), M['trim'],
             0.85)
@@ -324,7 +301,6 @@ def head():
 
 
 def head_ring(z):
-    """The head's half-width, half-depth and centre y at height z."""
     for (z0, *low), (z1, *high) in pairwise(HEAD):
         if z0 <= z <= z1:
             t = (z - z0) / (z1 - z0)
@@ -429,8 +405,6 @@ ELBOW = 0.02
 
 
 def left_arm():
-    """His left arm, hanging at his side: a sleeve of mail in two that overlap at the elbow, and a
-    fist. Built square, and twisted with his body."""
     with bone('upper_arm_l'):
         past = 1 + ELBOW / (L_ELBOW - L_SHOULDER).length
         tube('sleeve-left', L_SHOULDER, L_ELBOW, [(0, 0.05), (past, 0.047)], M['mail'])
@@ -504,10 +478,6 @@ RIG = Rig(
 
 
 def build(blade=None):
-    """Makes him in a fresh scene, every part bound to its bone and his joints marked, and returns
-    the rig to finish() him with. His 2★ model (pippin-2.py) passes its left arm and the barrow-blade
-    in its hand as `blade`, a function that makes them on the left arm's joints, where the twist has
-    carried them, before he leans."""
     reset()
     make_materials()
     legs()

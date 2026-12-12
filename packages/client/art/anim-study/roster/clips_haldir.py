@@ -1,17 +1,3 @@
-"""Haldir's options in the roster study (README.md here).
-
-A is the archers' Berserker (clips_faramir.py): the low, wide crouch and the bounce, the bow up
-before him and an arrow on the string, the draw tugged with each bounce; the roar with the arms flung wide, then
-the bow thrust up twice and held high.
-
-B is the march-warden's watch: tall and stern, the great bow lifted from a level aim to a high volley
-and lowered again, the draw deepened at the top and the body leaning back into it, the gaze sweeping
-the field; winning, he holds the bow out level before him and bows his head over it, then sweeps it
-up and holds it level over his head, the cloak streaming.
-
-Coordinates are the rig's: z up, the model faces -Y, its left is +X. The bow is in the left hand.
-"""
-
 from clips import Body, Bow, Keys, frames_for, wave
 from clips_faramir import arrow_way, at_draw, berserker_bow_idle, berserker_bow_victory, level, won
 from rig import Clip, V
@@ -19,9 +5,6 @@ from study_clips import bob
 
 
 def volley_idle(rig, seconds=3.0, draw=0.15):
-    """Tall and watchful: the bow lifted from a level aim to a high volley over a beat, the draw
-    deepened and held at the top with the body leaning back into it, then lowered again, the gaze
-    sweeping from one side of the field to the other as it goes; the cloak lifts as he leans back."""
     w = Bow(rig, 'l')
     b = Body(rig, 'l')
     n = frames_for(seconds)
@@ -45,9 +28,6 @@ def volley_idle(rig, seconds=3.0, draw=0.15):
 
 
 def salute_victory(rig, seconds=2.6):
-    """The string let down as he gathers; the bow brought round and held out level before him at arm's
-    length, his head bowed over it, the arrow at his side; then swept up and held level over his head,
-    chest out and looking up, the cloak streaming, and held."""
     w = Bow(rig, 'l')
     b = Body(rig, 'l')
     n = frames_for(seconds)

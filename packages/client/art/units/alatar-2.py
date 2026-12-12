@@ -1,23 +1,3 @@
-"""Alatar: his 2★ model, with his gear (docs/viewer-spec.md section 4, "Star levels").
-
-The 1★ Alatar (alatar.py), the Blue Wizard in his sea-blue robe and falling cap with his driftwood
-staff, plus one piece of gear: a case of scrolls slung across his back, the lore he gathered on the
-roads of the East, on a strap of dark leather from his right shoulder across his chest, under his
-beard, to his left hip. The case is a long tube of the same leather, capped at each end with `trim`,
-its top standing up behind his right shoulder with the rolled end of a scroll showing, so it reads
-from behind, from above and against his outline from in front. The client colours the caps iron,
-silver or gold by star level, as every fitting.
-
-It is rigged as the 1★ is: this script imports alatar.py, builds him with the case on (alatar.build()),
-the case and the strap bound to his spine, as a quiver is, so they lean and turn with his back, and
-finishes him with the 1★'s rig, so he has the same bones and clips and moves as he does at 1★
-(../README.md, Gear models).
-
-    blender --background --factory-startup --python-exit-code 1 --python alatar-2.py [-- <out.glb>]
-
-Coordinates are Blender's: z up, the model faces -Y, so his right hand, on the staff, is at -X.
-"""
-
 import importlib
 import os
 import sys
@@ -41,18 +21,16 @@ STRAP_HALF = 0.022
 
 
 def strap_band(points, out):
-    """A flat band along `points`, STRAP_HALF either side, square to `out` and the way it runs."""
     left, right = [], []
     for i, p in enumerate(points):
         a, b = points[max(i - 1, 0)], points[min(i + 1, len(points) - 1)]
         side = (b - a).cross(out).normalized()
         left.append(p + STRAP_HALF * side)
         right.append(p - STRAP_HALF * side)
-    return [[l, r] for l, r in zip(left, right)]
+    return [[a, b] for a, b in zip(left, right)]
 
 
 def scroll_case():
-    """The case and its strap, made on his back and chest (alatar.build())."""
     M['strap'] = material('strap', STRAP, roughness=0.85)
     M['parchment'] = material('parchment', PARCHMENT, roughness=0.9)
     with bone('spine'):
