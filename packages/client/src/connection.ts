@@ -4,6 +4,7 @@
 
 import { PROTOCOL_VERSION, type ClientMessage, type ServerMessage, type TestStart } from '@lotr-tactics/server';
 import { checkVersions, type Versions } from './handshake.js';
+import { NetStats, utf8Bytes } from './net-stats.js';
 
 export interface ConnectionEvents {
   /** A message from the game. The connection answers the handshake's `welcome` itself and doesn't pass it on. */
@@ -16,6 +17,10 @@ export interface Connection {
   send(message: ClientMessage): void;
   /** Closes the connection on purpose: no reconnecting, and no `closed` event. */
   close(): void;
+  /** Its traffic and round trips, for the performance stats. */
+  readonly net?: NetStats;
+  /** Times a round trip to the server at `now`, if the connection is open; the answer goes into `net`. */
+  ping?(now: number): void;
 }
 
 /**
@@ -170,6 +175,7 @@ export class SocketConnection implements Connection {
   private welcomed = false;
   private readonly page: Versions;
   private readonly reload: () => void;
+  readonly net = new NetStats();
 
   constructor(
     private readonly url: string,
@@ -183,14 +189,27 @@ export class SocketConnection implements Connection {
 
   send(message: ClientMessage): void {
     const text = JSON.stringify(message);
-    if (this.welcomed && this.socket?.readyState === WebSocket.OPEN) this.socket.send(text);
+    if (this.welcomed && this.socket?.readyState === WebSocket.OPEN) this.write(this.socket, text);
     else this.queue.push(text);
+  }
+
+  ping(now: number): void {
+    // Only on a connection that is open and welcomed, so a ping is never queued and timed late.
+    if (!this.welcomed || this.socket?.readyState !== WebSocket.OPEN) return;
+    this.write(this.socket, JSON.stringify({ type: 'ping', id: this.net.ping(now) } satisfies ClientMessage));
   }
 
   close(): void {
     this.closing = true;
+    this.net.state = 'closed';
     this.setSeat(null);
     this.socket?.close();
+  }
+
+  /** Sends on `socket`, counting it. */
+  private write(socket: WebSocket, text: string): void {
+    socket.send(text);
+    this.net.sent(utf8Bytes(text), performance.now());
   }
 
   private open(rejoin: boolean): void {
@@ -199,11 +218,19 @@ export class SocketConnection implements Connection {
     this.welcomed = false;
     socket.addEventListener('open', () => {
       this.connected = true;
-      socket.send(JSON.stringify({ type: 'hello', protocol: this.page.protocol } satisfies ClientMessage));
+      this.net.state = 'open';
+      this.write(socket, JSON.stringify({ type: 'hello', protocol: this.page.protocol } satisfies ClientMessage));
     });
     socket.addEventListener('message', (event) => {
       if (this.closing) return;
-      const message = JSON.parse(String(event.data)) as ServerMessage;
+      const text = String(event.data);
+      this.net.received(utf8Bytes(text), performance.now());
+      const message = JSON.parse(text) as ServerMessage;
+      // A ping's answer is for the stats alone.
+      if (message.type === 'pong') {
+        this.net.pong(message.id, performance.now());
+        return;
+      }
       if (message.type === 'welcome') {
         this.welcome(socket, message, rejoin);
         return;
@@ -218,11 +245,15 @@ export class SocketConnection implements Connection {
     });
     socket.addEventListener('close', () => {
       if (this.closing) return;
+      this.net.dropped();
       if (this.seat !== null && this.retries < RETRY_SECONDS.length) {
+        this.net.state = 'reconnecting';
+        this.net.reconnects++;
         setTimeout(() => this.open(true), RETRY_SECONDS[this.retries++]! * 1000);
         return;
       }
       this.closing = true;
+      this.net.state = 'closed';
       this.events.closed(
         this.connected
           ? 'Lost the connection to the game server.'
@@ -241,6 +272,7 @@ export class SocketConnection implements Connection {
         storeText(UPDATED_KEY, server.build);
         // The seat stays saved, so the reloaded page rejoins it.
         this.closing = true;
+        this.net.state = 'closed';
         socket.close();
         this.reload();
         return;
@@ -250,14 +282,15 @@ export class SocketConnection implements Connection {
     }
     if (check.kind === 'refused') {
       this.closing = true;
+      this.net.state = 'closed';
       this.setSeat(null);
       socket.close();
       this.events.closed(check.reason);
       return;
     }
     this.welcomed = true;
-    if (rejoin && this.seat !== null) socket.send(JSON.stringify({ type: 'rejoin', ...this.seat }));
-    for (const text of this.queue.splice(0)) socket.send(text);
+    if (rejoin && this.seat !== null) this.write(socket, JSON.stringify({ type: 'rejoin', ...this.seat }));
+    for (const text of this.queue.splice(0)) this.write(socket, text);
   }
 
   private setSeat(seat: Seat | null): void {

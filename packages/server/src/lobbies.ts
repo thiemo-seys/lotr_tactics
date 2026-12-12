@@ -154,6 +154,11 @@ export class Lobbies {
       return null;
     }
     if (!this.welcomed.has(client)) return OUT_OF_DATE;
+    // Answered in a lobby or out of one, and touches nothing else.
+    if (message.type === 'ping') {
+      client.send({ type: 'pong', id: message.id });
+      return null;
+    }
     const place = this.places.get(client) ?? null;
     if (message.type === 'create' || message.type === 'join' || message.type === 'rejoin') {
       if (place !== null) return 'Leave your lobby first.';

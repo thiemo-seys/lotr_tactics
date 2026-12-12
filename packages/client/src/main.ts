@@ -11,7 +11,10 @@ import { arenaSelect, savedArena } from './ui/arena-choice.js';
 import { el, fillIcons, icon, rebuild, setText, show, toggle } from './ui/dom.js';
 import { fighterTip } from './tips.js';
 import { frameCapButton } from './ui/frame-cap.js';
+import { fightRows } from './perf-rows.js';
 import { MeterPanel } from './ui/meter.js';
+import { PerfPanel } from './ui/perf-panel.js';
+import { perfSwitch } from './ui/perf-switch.js';
 import { tipCard } from './ui/tip-card.js';
 import { hoverUnits } from './ui/unit-hover.js';
 import { displayName } from './units.js';
@@ -78,6 +81,13 @@ for (const select of [boardA, boardB]) {
 const scene = new FightScene(element('view'), 'board', savedArena());
 arenaSelect(element<HTMLSelectElement>('arena'), scene);
 ambienceButton(element('ambience'), scene);
+// The performance stats, while the person has them on (section 6, Performance stats).
+const perf = new PerfPanel(document.querySelector('main')!, scene, frameCap, {
+  page: 'viewer',
+  game: () => fightRows(playback, false),
+  extra: () => ({ fight: linked === null ? settings : { link: linked.version } }),
+});
+perfSwitch(element('perf-stats'), perf);
 let settings = readSettings();
 // A fight from a link the play page copied, played instead of the boards chosen above until New
 // fight (section 6, Fight links).
@@ -138,14 +148,20 @@ requestAnimationFrame(function frame(now) {
     requestAnimationFrame(frame);
     return;
   }
+  perf.begin(now);
   // A long pause, such as a background tab, shouldn't fast-forward the fight.
   const seconds = Math.min((now - last) / 1000, 0.1);
   last = now;
-  appendLog(playback, playback.advance(seconds));
+  const events = playback.advance(seconds);
+  perf.lap('Fight');
+  appendLog(playback, events);
   showClock();
   meter.render({ events: playback.combat.events, team: 'A' });
-  scene.render();
+  perf.lap('Page');
+  perf.draw('Scene');
   updateTip();
+  perf.lap('Tooltip');
+  perf.end(now);
   requestAnimationFrame(frame);
 });
 

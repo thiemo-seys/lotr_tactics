@@ -359,6 +359,11 @@ describe('messages', () => {
       { type: 'hello' },
       { type: 'hello', protocol: String(PROTOCOL_VERSION) },
       { type: 'hello', protocol: 1.5 },
+      { type: 'ping' },
+      { type: 'ping', id: -1 },
+      { type: 'ping', id: 0.5 },
+      { type: 'ping', id: 0x100000000 },
+      { type: 'ping', id: '1' },
     ];
     for (const message of bad) {
       clients[0]!.inbox.length = 0;
@@ -427,5 +432,32 @@ describe('the handshake', () => {
     lobbies.receive(other, hello(PROTOCOL_VERSION + 1));
     lobbies.receive(other, JSON.stringify({ type: 'start' }));
     expect(other.inbox.at(-1)).toEqual({ type: 'refused', request: 'start', reason: OUT_OF_DATE });
+  });
+});
+
+describe('ping', () => {
+  it('answers a ping with a pong carrying its id, in a lobby or out of one, and changes nothing', () => {
+    const { clients, say, lobbies } = lobbyOf(['Frodo', 'Sam']);
+    clients[0]!.inbox.length = 0;
+    clients[1]!.inbox.length = 0;
+    say(clients[0]!, { type: 'ping', id: 7 });
+    say(clients[0]!, { type: 'ping', id: 0xffffffff });
+    // Only the sender is answered, and nothing else is sent: no lobby or state changed.
+    expect(clients[0]!.inbox).toEqual([
+      { type: 'pong', id: 7 },
+      { type: 'pong', id: 0xffffffff },
+    ]);
+    expect(clients[1]!.inbox).toEqual([]);
+    const outside = new FakeClient();
+    say(outside, { type: 'ping', id: 1 });
+    expect(outside.inbox.slice(1)).toEqual([{ type: 'pong', id: 1 }]);
+    expect(lobbies.count).toBe(1);
+  });
+
+  it('is refused before the handshake, as every other message is', () => {
+    const { lobbies } = setup();
+    const old = new FakeClient();
+    lobbies.receive(old, JSON.stringify({ type: 'ping', id: 1 }));
+    expect(old.inbox).toEqual([{ type: 'refused', request: 'ping', reason: OUT_OF_DATE }]);
   });
 });

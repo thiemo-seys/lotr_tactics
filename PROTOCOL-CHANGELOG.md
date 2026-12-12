@@ -41,6 +41,7 @@ A client-only change, such as to a panel, a model or a sound, doesn't change the
 - **Messages** New `welcome`, server to client: the server's protocol version and the build id of the client it serves, in answer to every `hello`.
 - **Meaning** `refused` has a new reason, "This page is out of date. Reload it to play.", for any message from a connection that hasn't said `hello` with the server's protocol version, such as one from a client from before the handshake.
 - **Messages** `create` (client to server) takes an optional `testStart`, `{ stage, round, gold }`, which has bots play every seat until that round begins and then gives each person the gold. Only a server started with `--chosen-seeds` plays it; any other refuses the `create` with "This server doesn't take chosen seeds." Stage and round must be whole numbers from 1 to 99 and gold one from 0 to 9999, or the `create` is malformed.
+- **Messages** New `ping`, client to server, with an `id`, a whole number from 0 to 2³² − 1, and `pong`, server to client, its answer with the same id, for the performance stats' round trip. The server answers a `ping` from a welcomed connection in a lobby or out of one and changes nothing else; a `ping` without such an id is malformed.
 
 ## Version 1 (game 0.1.0)
 

@@ -51,6 +51,7 @@ export const ICONS = {
   sound: '<path class="f" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
   muted: '<path class="f" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9.5l5 5M20.5 9.5l-5 5"/>',
   gauge: '<path class="f" d="M3.5 17.5a8.5 8.5 0 0 1 17 0z"/><path d="M12 17.5l4-5.5M6.5 13.5l1 .6M12 9v1.2M17.5 13.5l-1 .6"/><circle class="s" cx="12" cy="17.5" r="1.4"/>',
+  pulse: '<path d="M2.5 12.5h4l2.5-6.5 4.5 12 2.5-5.5h5.5"/>',
   camera: '<rect class="f" x="2.8" y="7" width="12.7" height="10" rx="2"/><path d="M15.5 10.6l5.7-3.1v9l-5.7-3.1"/>',
   arena: '<path class="f" d="M8.5 7.5h7v10h-7z"/><path d="M7.5 7.5l1.4-2.2 2 1 1.6-2.1 1.4 1.6 1.9-.6.7 2.3M6 17.5h12M4.5 20.5h15"/>',
   // Results

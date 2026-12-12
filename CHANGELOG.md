@@ -99,6 +99,7 @@ What changes in the game for the people who play it: new content, changed rules 
 - **New** The menu shows the protocol version beside the game's version, as `v0.1.0 · protocol 1`.
 - **New** Copy fight link, in the top bar's menu while your fight plays and in its results, copies a link that plays the fight again in the fight viewer, for a bug report.
 - **New** The fight viewer plays a fight from a link, with a note saying it came from a game, from another version's game, which may play out differently, or that the link is broken and why.
+- **New** Performance stats, a switch in the top bar's menu and beside the fight viewer's clock, shows a panel with the frame rate, frame times and a graph of them, how long the graphics card takes where the browser can tell, what is drawn, where each frame's time goes, and in a game the connection's round trip and traffic. Copy stats copies it all for a bug report. It is off until you turn it on, and remembered.
 - **Changed** Shop cards show each trait as a hexagon badge in the trait's own colour, icons only, beside the unit's name on the strip along the bottom; hovering a card still names its traits.
 - **Changed** In fights, the far side's health bars end in a forked swallowtail and the near side's stay square, so the sides can be told apart without telling green from red.
 - **Changed** A unit card's raised and lowered stats, and a trait count that reaches a new level, have a small triangle pointing up or down as well as their green or red.

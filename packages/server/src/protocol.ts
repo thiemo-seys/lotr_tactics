@@ -30,7 +30,9 @@ export type ClientMessage =
   | { readonly type: 'start' }
   | { readonly type: 'leave' }
   | { readonly type: 'act'; readonly action: Action }
-  | { readonly type: 'ready' };
+  | { readonly type: 'ready' }
+  /** Asks for a `pong` with the same id, to time the round trip for the performance stats (docs/server-spec.md section 8). */
+  | { readonly type: 'ping'; readonly id: number };
 
 export interface SeatView {
   readonly kind: 'empty' | 'person' | 'bot';
@@ -60,7 +62,9 @@ export type ServerMessage =
   | { readonly type: 'state'; readonly state: MatchView }
   | { readonly type: 'round'; readonly round: RoundRecord }
   | { readonly type: 'left'; readonly reason: string }
-  | { readonly type: 'refused'; readonly request: ClientMessage['type'] | 'unknown'; readonly reason: string };
+  | { readonly type: 'refused'; readonly request: ClientMessage['type'] | 'unknown'; readonly reason: string }
+  /** The answer to a `ping`, with its id. */
+  | { readonly type: 'pong'; readonly id: number };
 
 /** Longest string accepted in a message. Names are cut shorter later. */
 const MAX_TEXT = 200;
@@ -95,6 +99,9 @@ export function parseClientMessage(text: string): ClientMessage | null {
     case 'leave':
     case 'ready':
       return { type: data.type };
+    case 'ping':
+      // An id is a whole number that fits in 32 bits without a sign, as a seed is.
+      return isSeed(data.id) ? { type: 'ping', id: data.id } : null;
     case 'act':
       // The game checks the rest of the action.
       return isRecord(data.action) && typeof data.action.type === 'string' ? { type: 'act', action: data.action as unknown as Action } : null;

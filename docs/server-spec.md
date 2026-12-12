@@ -224,7 +224,8 @@ type ClientMessage =
   | { type: 'start' }
   | { type: 'leave' }
   | { type: 'act'; action: Action }      // game-spec.md section 10
-  | { type: 'ready' };
+  | { type: 'ready' }
+  | { type: 'ping'; id: number };       // id: a whole number from 0 to 2³² − 1; for the performance stats' round trip
 ```
 
 **Server to client**
@@ -237,7 +238,8 @@ type ServerMessage =
   | { type: 'state'; state: MatchView }      // whenever the game, the step or Ready votes change
   | { type: 'round'; round: RoundRecord }    // when a round with fights ends its planning, just before the fight step's state
   | { type: 'left'; reason: string }         // the connection is no longer in a lobby
-  | { type: 'refused'; request: ClientMessage['type'] | 'unknown'; reason: string };   // 'unknown' for a malformed message
+  | { type: 'refused'; request: ClientMessage['type'] | 'unknown'; reason: string }   // 'unknown' for a malformed message
+  | { type: 'pong'; id: number };            // the answer to a ping, with its id
 
 interface LobbyView {
   code: string;
@@ -256,6 +258,7 @@ interface SeatView {
 - Anything the client sends that isn't allowed gets `refused` with a reason, and changes nothing. Examples: a message that doesn't match `ClientMessage`, any message before a `hello` with the server's protocol version, an unknown code, a full or started lobby, `start` from someone who isn't the lobby host, or an action the game refuses.
 - `act` is refused in the `over` step and from seats that are out. In a fight step the game's rules allow only shopping, the bench and the player's items, and refuse anything that touches the board (section 5.1, `game-spec.md` section 9.4).
 - After `joined`, the server sends `lobby`. Once the game has started, it also sends `state`, and during a fight step, the `round` first, unless the bots are finishing a game whose people are all out (section 5.1). A person who rejoins mid-fight can therefore play the fight from the start.
+- `ping` gets `pong` with the same id at once, in a lobby or out of one, and changes nothing else; like every other message, it is refused before a `hello` with the server's protocol version, and it counts towards the connection's message limit (section 9). The play page sends one every 2 seconds only while the performance stats are on (`viewer-spec.md` section 6, Performance stats), to time the round trip.
 - `left` is sent after `leave`, when the lobby closes, and when the same seat rejoins from another connection. A lobby whose game breaks closes at once (section 13.2), with the reason "Something went wrong with this game, and it has ended."; a client shows it as it shows any `left` reason, so this needs nothing new of either side.
 
 ---
@@ -325,7 +328,7 @@ The play page (`game-spec.md` section 12) talks to a `Connection`. The connectio
   - If the next match step starts before the client has finished showing the fight, it moves on to the new match step at once.
   - Names come from the lobby. The players list shows bots, and people who are disconnected.
 - **Against bots:** Play against bots sends `create` with the person's name and then `start`, once loading is done (`game-spec.md` section 12, Loading), so the person is alone in the lobby and bots take the other 7 seats. Its lobby screen isn't shown and its code isn't put in the URL, since nobody can join a started game. With nobody else in the game, Ready ends planning at once, and a fight step ends once the person has watched the fight and its results. It needs the game server, as every game does: without it, the menu says it can't be reached.
-- **Versions** (`handshake.ts`, `connection.ts`): the connection answers the handshake itself (section 8) and passes on only the messages after it. It holds back what the page sends, a `rejoin` included, until the `welcome`, then:
+- **Versions** (`handshake.ts`, `connection.ts`): the connection answers the handshake itself (section 8) and passes on only the messages after it, but for `pong`, which it keeps for the performance stats with the messages and bytes it sends and receives (`net-stats.ts`). It holds back what the page sends, a `rejoin` included, until the `welcome`, then:
   - plays if the protocol versions are the same and so are the builds, or either build is the dev build;
   - otherwise, in a built page, reloads the page to get the server's build, at most once for each server build: it keeps the server build it reloaded for in session storage, and without session storage it doesn't reload and goes on as a page that already has. The seat stays saved, so the reloaded page rejoins its game, and a page with no seat to rejoin says on the menu that the game was updated;
   - after a reload for that build, without session storage, or in the dev server's page, which a reload wouldn't change, plays if the protocol versions are the same, since the fights' check below still guards what is shown, and otherwise goes back to the menu with a message saying which side is out of date.
@@ -374,6 +377,7 @@ The play page (`game-spec.md` section 12) talks to a `Connection`. The connectio
 - A test start refused by a server that doesn't take chosen seeds, and on one that does, the game starting at that round's Council or planning with the gold given only to people; test starts out of range are malformed.
 - Malformed messages are refused without changing anything.
 - Every `hello` gets `welcome` with the server's protocol version and build; messages before a `hello` with the server's protocol version, or after one with another, are refused as out of date and open no lobby.
+- `ping` gets `pong` with its id, only to its sender, in a lobby or out of one, and nothing else changes; a `ping` without an id from 0 to 2³² − 1 is malformed.
 
 **Server**
 - Two WebSocket clients on a real server join one lobby, start, and see the same Council.
@@ -395,7 +399,7 @@ The play page (`game-spec.md` section 12) talks to a `Connection`. The connectio
 
 **Client**
 - A game against bots, started with the messages Play against bots sends, puts the person in seat 0 with bots in the other 7 and reaches its end, with every fight's replay matching its result.
-- The handshake's check: playing, reloading once for each server build, playing on or going to the menu after that or without session storage, and a dev page never reloading. A `SocketConnection` sends only `hello` until the `welcome`, says it again on each reconnection before rejoining and holds back what the page sends until then, forgets its seat when it goes to the menu, and a page reloaded for a new build rejoins its seat.
+- The handshake's check: playing, reloading once for each server build, playing on or going to the menu after that or without session storage, and a dev page never reloading. A `SocketConnection` sends only `hello` until the `welcome`, says it again on each reconnection before rejoining and holds back what the page sends until then, forgets its seat when it goes to the menu, and a page reloaded for a new build rejoins its seat. It pings only once welcomed, keeps `pong` to itself, and counts messages, bytes, round trips and its state, reconnecting included.
 - The fights' check finds each field of a result that differs from the replay, whatever the order of keys, and a fight that differs isn't played: its results show, saying so, and the mismatch is reported with its input.
 - In a browser, two pages play the first rounds of a game in one lobby with no console errors.
 
