@@ -21,10 +21,12 @@ You write tests that check the code does what the specs say. You work from the s
 ## Writing a test
 
 - Test through the public API where you can: `createCombat` and `simulateCombat` (`sim-spec.md` section 14), `createGame` and its actions (`game-spec.md` section 10), the match runner with the fake host (`server-spec.md` sections 5 and 12). Test a lower-level function only when the spec defines it, such as the hex maths.
-- Work out every expected value by hand from the spec, and write the working in a comment with the section it comes from:
+- Work out every expected value by hand from the spec. Name the section it comes from in the `describe` or test name, and write the working as the expression that gives the expected value, not in a comment, since tests carry none (`CLAUDE.md`, Conventions):
 
   ```ts
-  // sim-spec 9.1: 55 Attack Damage × 100 / (100 + 40 Armor) = 39.29 → 39
+  it('reduces damage by Armor (sim-spec 9.1)', () => {
+    expect(hit.damage).toBe(Math.round((55 * 100) / (100 + 40)));
+  });
   ```
 
 - Never run the code to find out what a test should expect.
