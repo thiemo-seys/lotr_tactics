@@ -13,6 +13,7 @@ import { SoundSystem } from './audio.js';
 import { yourTeam } from './fights.js';
 import { LoadingGate, addProgress } from './loading.js';
 import { imageLoadOrder } from './load-order.js';
+import { clickSounds } from './play/click-sounds.js';
 import { DragAndDrop } from './play/drag.js';
 import { HudBar } from './play/hud-bar.js';
 import { renderLobby, renderMenu, setUpMenu } from './play/menu.js';
@@ -29,6 +30,7 @@ import { FightScene } from './scene.js';
 import { DEFAULT_SOUND, SoundWatch, cue, type Hearing } from './sound.js';
 import { arenaMenu, savedArena } from './ui/arena-choice.js';
 import { frameCapButton } from './ui/frame-cap.js';
+import { freeCameraButton } from './ui/free-camera.js';
 import { LoadingScreen } from './ui/loading-screen.js';
 import { MeterPanel } from './ui/meter.js';
 import { preloadImages } from './ui/preload.js';
@@ -52,18 +54,8 @@ installErrorReports(playReport);
 fillIcons(document);
 setUpMenu(__APP_VERSION__, PROTOCOL_VERSION);
 initTooltips(tipCard);
-// A click on a button, or a soft "no" on a disabled one, before disabled clicks are stopped.
-// Buttons whose action has its own sound, and cards, which send actions, play that instead.
-document.addEventListener(
-  'click',
-  (event) => {
-    const target = event.target instanceof Element ? event.target.closest('button, a.btn, a.hud-menu-item, [role="button"]') : null;
-    if (target === null) return;
-    if (target.closest('[aria-disabled="true"]') !== null) cue('denied');
-    else if (!target.matches('[data-sound="own"], .unit-card, .council-card, .gift-card')) cue('click');
-  },
-  { capture: true },
-);
+// Click sounds, before disabled clicks are stopped.
+clickSounds();
 blockDisabledClicks();
 
 const view = element('view');
@@ -100,6 +92,8 @@ traitHighlight(traitsPanel, element('shop'), scene.highlight);
 // The Compendium, in the look chosen in the menu (game-spec section 12, The Compendium).
 const book = compendium(element('compendium'), element<HTMLButtonElement>('compendium-open'), element('hud-menu-list'));
 const frameCap = frameCapButton(element('frame-cap'));
+// The camera stays where it starts unless the person frees it (viewer-spec.md section 3, Camera).
+freeCameraButton(element('free-camera'), scene.cameraHold);
 // Everything a game draws loads from the moment the page opens, behind the menu: the scene's models
 // and arena, the shop's portraits and the item chips' art. A game waits behind the loading screen
 // only for what its opening shows (load-order.ts; game-spec section 12, Loading).

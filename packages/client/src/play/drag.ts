@@ -201,14 +201,14 @@ export class DragAndDrop {
     this.pointer = event.pointerId;
     cue('pickup');
     this.time = this.now();
-    this.scene.cameraControls = false;
+    this.scene.cameraHold.dragging = true;
     suppressTips(true);
     toggle(document.body, 'grabbing', true);
   }
 
   private end(): void {
     this.pointer = -1;
-    this.scene.cameraControls = true;
+    this.scene.cameraHold.dragging = false;
     this.scene.markPlace(null);
     this.scene.markUnit(null);
     this.scene.markGiftRows([]);
