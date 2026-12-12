@@ -32,7 +32,7 @@ Start with whatever the change you were given touches.
   - reroll (D), buy XP (F) and the lock;
   - moving units between bench and board, and giving items;
   - Council picks, Gift offers and rerolls, and the One Ring;
-  - Ready (Space), fights at each speed, and skipping a fight;
+  - Ready (Space); without `&test`, no speed or Skip in a fight; with `&test`, fights at each speed, and Skip fight and Skip results;
   - the results, the end screen and New game.
   - Copy fight link in the top bar's menu during a fight, and the link in the fight viewer: the same fight, with its note. Attach a fight link to any bug in a fight.
 - **Online** (`docs/server-spec.md` section 10):

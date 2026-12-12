@@ -1,6 +1,6 @@
 import { DEV_BUILD, PROTOCOL_VERSION, type ClientMessage, type MatchView, type ServerMessage } from '@lotr-tactics/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { SocketConnection, againstBots, linkSeed, linkTestStart, savedSeat, takeUpdated } from '../src/connection.js';
+import { SocketConnection, againstBots, linkSeed, linkTestStart, saveTestMode, savedSeat, savedTestMode, takeUpdated } from '../src/connection.js';
 import { yourFight, yourTeam } from '../src/fights.js';
 import { ServerGame, fakeHost, flush } from './server-game.js';
 
@@ -267,5 +267,24 @@ describe('a test start from a link', () => {
     for (const hash of ['bots&seed=7', 'bots&round=3', 'bots&round=0-2', 'bots&round=3-2&gold=-5', 'bots&gold=lots', 'bots&gold=1.5', 'bots&gold=10000', 'bots&round=100-1']) {
       expect(parse(hash)).toBeNull();
     }
+  });
+});
+
+describe('test mode for the tab', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('is kept across a reload, and forgotten', () => {
+    vi.stubGlobal('sessionStorage', fakeStorage());
+    expect(savedTestMode()).toBe(false);
+    saveTestMode(true);
+    expect(savedTestMode()).toBe(true);
+    saveTestMode(false);
+    expect(savedTestMode()).toBe(false);
+  });
+
+  it('is off without session storage, and saving it throws nothing', () => {
+    vi.stubGlobal('sessionStorage', undefined);
+    expect(() => saveTestMode(true)).not.toThrow();
+    expect(savedTestMode()).toBe(false);
   });
 });
