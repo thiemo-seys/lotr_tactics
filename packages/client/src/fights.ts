@@ -1,4 +1,4 @@
-import type { FightRecord, RoundRecord } from '@lotr-tactics/server';
+import { TIMERS, type FightRecord, type MatchView, type RoundRecord } from '@lotr-tactics/server';
 import { MONSTERS, UNITS, type FighterId, type MonsterId, type Star, type Team, type UnitId } from '@lotr-tactics/sim';
 
 export function yourFight(round: RoundRecord, seat: number): FightRecord | null {
@@ -28,4 +28,10 @@ export function victorOf(fight: FightRecord, seat: number): Victor | null {
 
 function costOf(id: FighterId): number {
   return Object.hasOwn(UNITS, id) ? UNITS[id as UnitId].cost : MONSTERS[id as MonsterId].cost;
+}
+
+export function allFoughtAt(round: RoundRecord, state: MatchView | null, stateAt: number): number {
+  if (state === null || state.stage !== round.stage || state.round !== round.round) return -Infinity;
+  if (state.step.kind !== 'fight' || state.step.ms === null) return Infinity;
+  return stateAt + state.step.ms - (TIMERS.results + TIMERS.slack) * 1000;
 }
