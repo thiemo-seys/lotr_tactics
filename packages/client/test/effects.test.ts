@@ -1,11 +1,11 @@
 // Which effects are live at a display time, and how far through (docs/viewer-spec.md section 5, Effects).
 
-import { GIFTS, MELEE_TEMPLATES, MONSTERS, TICKS_PER_SECOND, UNITS, createCombat, type AttackEvent, type CastEvent, type Combat, type CombatEvent, type DamageEvent, type GiftEvent, type GiftId, type GiftTier } from '@lotr-tactics/sim';
+import { GIFTS, MELEE_TEMPLATES, MONSTERS, TICKS_PER_SECOND, UNITS, createCombat, type AttackEvent, type CastEvent, type Combat, type PlacedUnit, type CombatEvent, type DamageEvent, type GiftEvent, type GiftId, type GiftTier } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
 import { AURA_LOOKS } from '../src/aura-looks.js';
 import { auraInto, type AuraState } from '../src/auras.js';
 import { PRESETS, fightBoards, type BoardChoice } from '../src/boards.js';
-import { DROP_TICKS, Effects, HIT_STOP_TICKS, TEAM_HALVES, abilityLook, fizzleColour, shotLook, sweepHead, sweepLight, sweepShareAt, type ColumnState, type GiftRingState, type SweepState, type HitState, type StatusRing, type MarkState, type MissileState, type ScreenState, type StunState, type Vec3Out } from '../src/effects.js';
+import { DROP_TICKS, Effects, HIT_STOP_TICKS, TEAM_HALVES, abilityLook, abilityOf, damageTypeOf, fizzleColour, shotLook, sweepHead, sweepLight, sweepShareAt, type ColumnState, type GiftRingState, type SweepState, type HitState, type StatusRing, type MarkState, type MissileState, type ScreenState, type StunState, type Vec3Out } from '../src/effects.js';
 import { BOARD_EXTENT, hexToWorld } from '../src/layout.js';
 import { ABILITY_LOOKS, EFFECTS, GIFT_FX, SHOT_LOOKS } from '../src/look.js';
 import { Playback } from '../src/playback.js';
@@ -38,6 +38,31 @@ function stepTo(p: Playback, fx: Effects, tick: number): CombatEvent[] {
   if (p.time < tick) p.time = tick;
   fx.update();
   return events;
+}
+
+/** The fight, with each event the sim emits passed through `map`. */
+function withEvents(map: (e: CombatEvent) => CombatEvent): (fight: Combat) => Combat {
+  return (fight) => {
+    const events = fight.events.map(map);
+    return {
+      get tick() {
+        return fight.tick;
+      },
+      get state() {
+        return fight.state;
+      },
+      get events() {
+        return events;
+      },
+      step() {
+        const stepped = fight.step().map(map);
+        events.push(...stepped);
+        return stepped;
+      },
+      isOver: () => fight.isOver(),
+      result: () => fight.result(),
+    };
+  };
 }
 
 /** The fight, with a `death` event for `unit` added after the sim's own events on `tick`. */
@@ -564,6 +589,32 @@ describe('impact', () => {
       if (away[i]! < near + 0.1) expect(h.land).toBe(aim.hexes[i]!.landTick);
       else expect(h.land).toBeGreaterThan(aim.hexes[i]!.landTick);
     }
+  });
+  it('sends a wave over the ground from the caster for an ally aim, dimmer than a shockwave, and a glow at each ally reached', () => {
+    // Every ally aim over hexes today is a rally round its caster, drawn as a horn (horns.test.ts), so this reads
+    // Gothmog's Unleash the Orcs with its rally's aim as one of adjacent allies, which the sim can select.
+    const place = (unitId: PlacedUnit['unitId'], col: number, row: number, star: 1 | 2 = 1): PlacedUnit => ({ unitId, star, col, row, items: [] });
+    const A = [place('gothmog', 3, 3, 2), place('shagrat', 2, 3), place('grishnakh', 4, 3)];
+    const B = [place('beregond', 3, 3), place('bilbo', 4, 3), place('frodo', 2, 3)];
+    const asAdjacent = (e: CombatEvent): CombatEvent =>
+      e.type === 'cast' ? { ...e, aims: e.aims.map((aim) => (aim.select === 'alliesWithin' ? { ...aim, select: 'adjacentAllies' } : aim)) } : e;
+    const p = new Playback(withEvents(asAdjacent)(createCombat({ seed: 1, stage: 2, teams: { A, B } })));
+    p.playing = false;
+    const fx = new Effects(p);
+    const cast = toCast(p, fx, 'Unleash the Orcs');
+    const allyAim = cast.aims.find((aim) => aim.side === 'ally' && aim.hexes.length > 0)!;
+    const colour = abilityLook('gothmog', damageTypeOf(abilityOf('gothmog')!)).colour;
+    const centre = hexToWorld(allyAim.centre!);
+    const land = allyAim.hexes[0]!.landTick;
+    const waves = fx.rings.filter((r) => r.colour === colour && r.strength === EFFECTS.wave.strength);
+    expect(waves).toEqual([expect.objectContaining({ x: centre.x, z: centre.z, start: land })]);
+    expect(EFFECTS.wave.strength).toBeLessThan(1);
+    const events = stepTo(p, fx, land);
+    const team = p.combat.state.units[cast.unit]!.team;
+    const buffed = new Set(events.filter((e) => e.type === 'status' && e.source === cast.unit && e.status === 'buff').map((e) => (e.type === 'status' ? e.target : -1)));
+    expect(buffed.size).toBeGreaterThan(0);
+    const glowing = fx.glows.flatMap((g) => (g.start === land && g.colour === colour && g.unit !== null ? [g.unit] : []));
+    expect(new Set(glowing.filter((u) => p.combat.state.units[u]!.team === team))).toEqual(buffed);
   });
 });
 
