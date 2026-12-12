@@ -28,7 +28,7 @@ const status = (tick: number, target: number, expiresTick: number | null, kind: 
 describe('a unit unseen', () => {
   it('burns away as it goes, fading its body to nothing, then shows only its outline and the spot under it', () => {
     const unseens = new Unseens(fake().playback);
-    unseens.status(status(100, 3, 160));
+    unseens.event(status(100, 3, 160));
     const [unseen] = unseens.list;
     expect(unseen).toMatchObject({ start: 100, back: 160, end: 160 + tail, unit: 3 });
     const s = unseenInto(fresh(), unseen!, 100, false);
@@ -42,7 +42,7 @@ describe('a unit unseen', () => {
 
   it('forms again from the feet up through the last UNSEEN_LOOKS.form seconds, its body back as it can be targeted again', () => {
     const unseens = new Unseens(fake().playback);
-    unseens.status(status(100, 3, 160));
+    unseens.event(status(100, 3, 160));
     const unseen = unseens.list[0]!;
     const s = unseenInto(fresh(), unseen, 160 - (UNSEEN_LOOKS.form / 2) * T, false);
     expect(s.coming).toBeCloseTo(0.5);
@@ -57,7 +57,7 @@ describe('a unit unseen', () => {
 
   it('with reduced motion, neither burns nor forms: its body is gone at once and its outline steady', () => {
     const unseens = new Unseens(fake().playback);
-    unseens.status(status(100, 3, 160));
+    unseens.event(status(100, 3, 160));
     const s = unseenInto(fresh(), unseens.list[0]!, 101, true);
     expect(s).toMatchObject({ going: -1, coming: -1, body: 0, outline: 1, shadow: 1 });
     expect(unseenInto(s, unseens.list[0]!, 160, true).body).toBe(1);
@@ -65,22 +65,22 @@ describe('a unit unseen', () => {
 
   it('is extended by a status that comes while it lasts, and starts afresh after', () => {
     const unseens = new Unseens(fake().playback);
-    unseens.status(status(100, 3, 160));
-    unseens.status(status(150, 3, 200));
+    unseens.event(status(100, 3, 160));
+    unseens.event(status(150, 3, 200));
     expect(unseens.list).toHaveLength(1);
     expect(unseens.list[0]).toMatchObject({ start: 100, back: 200, end: 200 + tail });
-    unseens.status(status(300, 3, 330));
+    unseens.event(status(300, 3, 330));
     expect(unseens.list).toHaveLength(2);
-    unseens.status(status(300, 4, 330, 'stun'));
+    unseens.event(status(300, 4, 330, 'stun'));
     expect(unseens.list).toHaveLength(2);
   });
 
   it('comes back as it dies, or as the fight ends, and shows nothing for a unit dead already', () => {
     const { playback, end } = fake({ 3: 130, 5: 90 });
     const unseens = new Unseens(playback);
-    unseens.status(status(100, 3, 160));
-    unseens.status(status(100, 4, 160));
-    unseens.status(status(100, 5, 160));
+    unseens.event(status(100, 3, 160));
+    unseens.event(status(100, 4, 160));
+    unseens.event(status(100, 5, 160));
     expect(unseens.list.map((u) => u.unit)).toEqual([3, 4]);
     end(140);
     unseens.prune(120, false);

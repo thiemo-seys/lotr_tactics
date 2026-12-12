@@ -2,12 +2,12 @@
 // targeted burns away upward into motes of pale light as it goes, with a dark ripple running out
 // across the ground and a cold flare; while it is unseen, only a faint wavering outline, drifting motes
 // and a dark spot on the ground stay where it is; as it comes back, the motes rush in and it forms
-// again from the feet up. Effects (effects.ts) keeps one and passes it each `status` event as it
-// reads it; unseen-skins.ts draws the body's ghosts and fades the body, and fx-unseen.ts the rest.
-// Each window is a function of display time, and on frames between ticks this allocates nothing. No
-// Three.js and no DOM, so it can be tested.
+// again from the feet up. Effects (effects.ts) keeps one and passes it each event as it reads it;
+// unseen-skins.ts draws the body's ghosts and fades the body, and fx-unseen.ts the rest. Each window
+// is a function of display time, and on frames between ticks this allocates nothing. No Three.js and
+// no DOM, so it can be tested.
 
-import { TICKS_PER_SECOND, type StatusEvent } from '@lotr-tactics/sim';
+import { TICKS_PER_SECOND, type CombatEvent } from '@lotr-tactics/sim';
 import { smooth } from './easing.js';
 import type { Timed } from './effect-types.js';
 import type { Playback } from './playback.js';
@@ -77,9 +77,9 @@ export class Unseens {
 
   constructor(private readonly playback: Playback) {}
 
-  /** A `status` event: an untargetable one starts a window, or extends the one that lasts. */
-  status(e: StatusEvent): void {
-    if (e.status !== 'untargetable') return;
+  /** Reads an event: an untargetable `status` starts a window, or extends the one that lasts. */
+  event(e: CombatEvent): void {
+    if (e.type !== 'status' || e.status !== 'untargetable') return;
     const back = e.expiresTick ?? Infinity;
     const death = this.playback.history(e.target).death;
     if (death !== null && death <= e.tick) return;
