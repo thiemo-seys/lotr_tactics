@@ -58,7 +58,7 @@ You make the game look like Middle-earth in low-poly 3D (`docs/design.md` sectio
   - If a model is missing or still loading, show the pawn, so a missing model never breaks a fight.
 - **Simple shapes can stay in code.** Projectiles, cast rings and hex tiles can be built in code when Blender adds nothing.
 - **Cheap to draw.** Dispose of what you remove. A full board, 9 units a side plus summons, must stay smooth.
-- **Rigs and clips.** Every unit's 1★ and 2★ model is rigged, and so is every monster's and summon's, with six clips for one without an ability, with the rig kit and the clip library, following `viewer-spec.md` section 4 (Rigs and clips) and `art/README.md` (Rigging). The client picks each model's clip and how far into it from the fight's events (section 5, Animation), and its timings come from there and `EFFECT_TICKS` in `playback.ts`; don't change them without changing the spec. Anything the plan doesn't cover, and what it leaves for the user, such as rigging the 3★ models (Later), still needs the user's go-ahead.
+- **Rigs and clips.** Every unit's 1★ and 2★ model is rigged, and so is every monster's and summon's, with six clips for one without an ability, with the rig kit and the clip library, following `viewer-spec.md` section 4 (Rigs and clips) and `art/README.md` (Rigging). The client picks each model's clip and how far into it from the fight's events (section 5, Animation), and its timings come from there and `EFFECT_TICKS` in `playback.ts`; don't change them without changing the spec. Anything those don't cover, and what `docs/status.md` (Open) leaves for the user, such as rigging the 3★ models, still needs the user's go-ahead.
 
 ## What the art has to do
 
