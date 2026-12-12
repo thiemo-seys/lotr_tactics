@@ -346,7 +346,7 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Pending (content) | Content in the game that still lacks a piece its definition of done asks for, such as a portrait or a model, or is over its complexity budget, listed with why in `packages/client/test/pending.ts` until it has it. | `content-checklist.md` |
 | Near side, far side | The two sides of a fight as drawn: the near side on the half nearer the camera, the person's own on the play page and team A in the fight viewer, and the far side across from it. The near side's health bars are green and square at their end, the far side's red and forked. | `viewer-spec.md` 4 |
 | Pawn | A placeholder shape drawn for a unit, monster or summon whose model is missing or still loading. | `viewer-spec.md` 4 |
-| Display time | How far a fight's playback has got, in ticks: the last tick processed plus the share of the next one. | `viewer-spec.md` 5 |
+| Display time | How far a fight's playback has got, in ticks: the last tick processed plus the share of the next one, or below 0 during the lead-in. | `viewer-spec.md` 5 |
 | Telegraph | The hexes an enemy ability has locked, lit in the ability's colour through its wind-up and flashing as each lands. | `viewer-spec.md` 5 |
 | Big moment | An ability landing on 3 or more enemies at once, or one with a long wind-up landing on at least one: it shakes the camera and brings a hit-stop. | `viewer-spec.md` 5 |
 | Hit-stop | A brief hold of some units' clips, which then catch up, for a big moment or a star-up. Nothing else stops, and the fight's clock runs on. | `viewer-spec.md` 4, 5 |
