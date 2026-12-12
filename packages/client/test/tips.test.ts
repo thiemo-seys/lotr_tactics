@@ -151,6 +151,26 @@ describe('tooltips', () => {
     expect(alone.traits[1]).toMatchObject({ trait: 'guardian', count: '1', active: false });
   });
 
+  it('say on a 3★ of the person’s own, on their board or bench, that their shop no longer offers it, and nowhere else (viewer-spec section 4, Unit cards, Foot)', () => {
+    const line = 'Your shop no longer offers it while you own it at 3★.';
+    const gimli3 = { id: 1, unitId: 'gimli', star: 3, items: [] } as const;
+    const mine = { board: [gimli3], gifts: [], yours: true };
+    expect(ownedUnitTip(gimli3, null, mine, { row: 3, col: 3 }).unit!.foot).toEqual([line]);
+    expect(ownedUnitTip(gimli3, null, mine, { bench: 0 }).unit!.foot).toEqual([line]);
+    expect(ownedUnitTip(gimli3, 2, mine, { bench: 0 }).unit!.foot).toEqual(['Bears the One Ring, at Corruption 2.', line]);
+    for (const star of [1, 2] as const) expect(ownedUnitTip({ ...gimli3, star }, null, mine, { bench: 0 }).unit!.foot).toEqual([]);
+    expect(ownedUnitTip(gimli3, null, { ...mine, yours: false }, { bench: 0 }).unit!.foot).toEqual([]);
+    expect(ownedUnitTip(gimli3, null, { board: [gimli3], gifts: [] }, { bench: 0 }).unit!.foot).toEqual([]);
+    expect(ownedUnitTip(gimli3).unit!.foot).toEqual([]);
+    expect(unitTip('gimli', undefined, { owned: [3], board: [gimli3], gifts: [] }).unit!.foot).toEqual(['You own 1']);
+    const combat = createCombat({
+      seed: 1,
+      stage: 2,
+      teams: { A: [{ unitId: 'gimli', star: 3, col: 3, row: 3, items: [] }], B: [{ unitId: 'goblin', star: 1, col: 3, row: 3, items: [] }] },
+    });
+    expect(fighterTip(combat.state.units[0]!, 'Gimli').unit!.foot).not.toContain(line);
+  });
+
   it('show a fighting unit as it is now, with what it has dealt and taken', () => {
     const combat = createCombat({
       seed: 1,

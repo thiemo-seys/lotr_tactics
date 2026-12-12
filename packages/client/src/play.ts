@@ -127,7 +127,7 @@ hoverUnits(view, scene, (pick) => {
   if (owned === undefined) return null;
   const ring = flow.ringOf(owner.seat);
   const held = flow.state!.ring;
-  return ownedUnitTip(owned.unit, ring?.bearer === owned.unit.id ? ring.corruption : null, owner, owned.place, held.state === 'held' ? held.corruption : 0);
+  return ownedUnitTip(owned.unit, ring?.bearer === owned.unit.id ? ring.corruption : null, { ...owner, yours: owner.seat === flow.you }, owned.place, held.state === 'held' ? held.corruption : 0);
 });
 
 const gifts = new GiftOffer(flow, () => loading);
