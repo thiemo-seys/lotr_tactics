@@ -33,12 +33,14 @@ import type { MutablePoint, Playback } from './playback.js';
 import { Graces } from './graces.js';
 import { Heals } from './heals.js';
 import { Horns } from './horns.js';
+import { Strikes } from './strikes.js';
 import { Lifesteal } from './lifesteal.js';
 import { Shields } from './shields.js';
 import { Poisons } from './poisons.js';
 import { SWEEP_PATH, TEAM_HALVES, sweepHead, sweepShareAt } from './team-halves.js';
 import { Tethers } from './tethers.js';
 import { prune } from './timed.js';
+import type { CastFx, Landing, Own } from './cast-fx.js';
 import type {
   AimLine,
   Burst,
@@ -98,48 +100,6 @@ export const HIT_STOP_TICKS = ticks(EFFECTS.big.hitStop);
 
 /** The interrupt's drop and fizzle, from their own module (drops.ts). */
 export { DROP_TICKS, dropShare, fizzleColour };
-
-/** A landing of a cast: the units its events reached on that tick, which decide its sparks and whether it is big. */
-interface Landing {
-  readonly tick: number;
-  /**
-   * The tick its caster must be alive to for it to come: the landing itself for a strike, a dash's or
-   * a charge's; a projectile's loosing, or a bounce's, line projectile's or lob's release, as what
-   * has left lands anyway (sim-spec section 10.6, In flight). Of several on one tick, the soonest.
-   */
-  needs: number;
-  /** An area of radius `big.flashRadius` or more, or a lob: a big one flashes the screen. */
-  flash: boolean;
-  readonly reached: number[];
-  /** For each unit reached, its damage type if the ability damaged it, or null. */
-  readonly types: (DamageType | null)[];
-  done: boolean;
-}
-
-/**
- * An effect that needs its caster alive until `needs`: one that hasn't come by the caster's death
- * never does. `comes` is the tick of what it shows coming (a release or a landing): one that hasn't
- * by the fight's end never does either.
- */
-interface Owned {
-  readonly effect: Timed;
-  readonly needs: number;
-  readonly comes: number;
-}
-
-/** A cast whose landings are still to come. */
-interface CastFx {
-  readonly unit: number;
-  readonly team: Team;
-  readonly look: AbilityLook;
-  readonly tick: number;
-  readonly release: number;
-  readonly charge: boolean;
-  /** The lob that flies as a boulder unless its throw's unit flies in its place (section 5, Travel, Throw). */
-  boulder: Missile | null;
-  readonly landings: Landing[];
-  readonly owned: Owned[];
-}
 
 /** Scratch points, so the queries allocate nothing. */
 const at: MutablePoint = { x: 0, z: 0 };
@@ -205,6 +165,8 @@ export class Effects {
   readonly lifesteal: Lifesteal;
   /** Horns' blasts, and the columns and chains of the units they reach (horns.ts). */
   readonly horns: Horns;
+  /** Signature strikes' molten hexes and their blows (strikes.ts). */
+  readonly strikes = new Strikes();
 
   constructor(readonly playback: Playback) {
     this.lifesteal = new Lifesteal(playback);
@@ -233,6 +195,7 @@ export class Effects {
     this.shields.prune(time, this.still);
     this.heals.prune(time, this.still);
     this.horns.prune(time, this.still);
+    this.strikes.prune(time, this.still);
   }
 
   private readonly lists: readonly Timed[][] = [
@@ -962,6 +925,8 @@ export class Effects {
       // Impact: a shockwave out to the hexes, from the centre; or at each hex of a line or charge as it
       // lands, and of a cone in a sweep out from the caster, so a cone shows its hexes, not a circle.
       if (aim.hexes.length === 0 || (horn && aim.select === 'enemiesWithin')) continue;
+      // A signature strike's blow takes the place of its shockwave (strikes.ts).
+      if (this.strikes.aim(e, aim, look.colour, caster, own)) continue;
       const { shockwave } = EFFECTS;
       const needs = flies ? e.releaseTick : 0;
       if (aim.select === 'line' || aim.select === 'cone') {
@@ -1163,9 +1128,6 @@ export class Effects {
     for (const ribbon of this.ribbons) if ((unit === null || ribbon.unit === unit) && ribbon.arrive > tick) ribbon.arrive = Math.max(tick, ribbon.start);
   }
 }
-
-/** Adds an effect of a cast to its list, owned by the cast (Owned). */
-type Own = <E extends Timed>(list: E[], effect: E, needs: number, comes: number) => void;
 
 /** Ends an effect on `tick`, if it hasn't ended by then; one that hasn't started never shows. */
 function cut(effect: Timed, tick: number): void {
