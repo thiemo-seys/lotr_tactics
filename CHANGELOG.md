@@ -132,6 +132,7 @@ What changes in the game for the people who play it: new content, changed rules 
 - **Fix** The fight viewer's top bar keeps every control on screen from 1280 pixels wide: where one row can't hold them all, the playback controls take a second row, and the clock no longer wraps.
 - **Fix** A unit card's name too long for one line no longer runs under its traits: the banner grows to fit it, and the name has more room before it wraps, so the Mouth of Sauron's fits on one.
 - **Fix** An item, the One Ring or Smith's Tongs being dragged no longer jumps away from the pointer when the reason it can't go somewhere, such as a unit with no items to take off, appears under it.
+- **Fix** The results no longer open as soon as your own fight ends while other players' fights are still on: your units celebrate or idle on the board until every fight of the round has ended, and then everyone's results open together.
 
 ### Art and animation
 

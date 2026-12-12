@@ -1,7 +1,7 @@
 import { TIMERS, fightLeadSeconds, type ClientMessage, type FightRecord, type LobbyView, type MatchView, type RoundRecord, type ServerMessage } from '@lotr-tactics/server';
 import { TICKS_PER_SECOND, simulateCombat, type CombatEvent, type CombatInput, type PlayerView, type Team } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
-import { yourFight, yourTeam } from '../src/fights.js';
+import { allFoughtAt, yourFight, yourTeam } from '../src/fights.js';
 import { PlayFlow, coinValues, forgedFor, ordinal, outcomeText, roundChange, standings, type FlowHooks, type RoundChange } from '../src/flow.js';
 import type { ReplayMismatch } from '../src/replay.js';
 import { skip } from '../src/test-mode.js';
@@ -24,7 +24,7 @@ function recorded(send: (message: ClientMessage) => void = () => {}) {
 }
 
 function finish(flow: PlayFlow, now: number): void {
-  while (flow.show.kind === 'fight') flow.update(1, now);
+  for (let i = 0; i < 10000 && flow.show.kind === 'fight'; i++) flow.update(1, now);
 }
 
 const lobby = (started: boolean): LobbyView => ({
@@ -178,7 +178,11 @@ describe('the play flow', () => {
         expect(flow.trackedTeam().board).toBe(show.fight.input.teams[yourTeam(show.fight, 0)]);
         expect(flow.outcome(show.round.stage, show.round.round)).toBeNull();
         const outcomes = flow.outcomesShown;
-        flow.update(1000, host.time);
+        const allFought = host.time + flow.state!.step.ms! - (TIMERS.results + TIMERS.slack) * 1000;
+        flow.update(1000, allFought - 1);
+        expect(show.playback.combat.isOver()).toBe(true);
+        expect(flow.show.kind).toBe('fight');
+        flow.update(0, allFought);
         expect(flow.show.kind).toBe('results');
         expect(flow.fightInput()).toBe(show.fight.input);
         expect(flow.shownView()).toBe(flow.state);
@@ -240,7 +244,7 @@ describe("while the person's fight plays", () => {
     ({
       stage,
       round,
-      step: { kind, ms: 30000 },
+      step: { kind, ms: kind === 'fight' ? (TIMERS.results + TIMERS.slack) * 1000 : 30000 },
       council: null,
       me: { seat: 0, hp, gold, streak: 0, placement: null, board: [null], gifts: [] },
       players: [{ seat: 0, hp, gold, streak: 0, placement: null }],
@@ -292,6 +296,7 @@ describe("while the person's fight plays", () => {
     flow.receive({ type: 'state', state: state('planning', 2, 2, 93) }, 5000);
     const next = { ...good, round: 2 };
     flow.receive({ type: 'round', round: next }, 5010);
+    flow.receive({ type: 'state', state: state('fight', 2, 2, 93) }, 5010);
     expect(flow.show.kind).toBe('fight');
     expect(calls.fights).toEqual(['A']);
     expect(calls.mismatches).toHaveLength(1);
@@ -354,6 +359,37 @@ describe("while the person's fight plays", () => {
     const left = [cut.playback.time, cut.playback.poseTime];
     cut.flow.update(1, 30);
     expect([cut.playback.time, cut.playback.poseTime]).toEqual(left);
+  });
+
+  it('keep the finished fight on the board until every fight of the round has ended, then open the results (server-spec 5.3)', () => {
+    const { flow } = recorded();
+    const longer = 20000;
+    const fightStep = (stage: number, round: number, ms: number) => ({ ...state('fight', stage, round, 93), step: { kind: 'fight', ms } }) as MatchView;
+    flow.receive({ type: 'state', state: state('planning', 2, 1, 100) }, 0);
+    flow.receive({ type: 'round', round: record(0, 1) }, 10);
+    flow.receive({ type: 'state', state: fightStep(2, 1, longer + (TIMERS.results + TIMERS.slack) * 1000) }, 10);
+    if (flow.show.kind !== 'fight') throw new Error('The fight should be on screen.');
+    const { playback } = flow.show;
+    flow.update(1000, 20);
+    expect(playback.combat.isOver()).toBe(true);
+    expect(flow.show.kind).toBe('fight');
+    flow.receive({ type: 'state', state: fightStep(2, 1, longer - 5000 + (TIMERS.results + TIMERS.slack) * 1000) }, 5010);
+    const posed = playback.poseTime;
+    flow.update(1, 10 + longer - 1);
+    expect(flow.show.kind).toBe('fight');
+    expect(playback.poseTime).toBeGreaterThan(posed);
+    flow.update(0, 10 + longer);
+    expect(flow.show).toEqual({ kind: 'results', round: flow.shownRound(), until: 10 + longer + TIMERS.results * 1000 });
+  });
+
+  it('wait for the fight step before opening the results, but not for a round the game has left behind', () => {
+    const round = record(0, 1);
+    const ms = 9000;
+    const fightStep = { ...state('fight', 2, 1, 93), step: { kind: 'fight', ms } } as MatchView;
+    expect(allFoughtAt(round, fightStep, 100)).toBe(100 + ms - (TIMERS.results + TIMERS.slack) * 1000);
+    expect(allFoughtAt(round, state('planning', 2, 1, 100), 100)).toBe(Infinity);
+    expect(allFoughtAt(round, state('planning', 2, 2, 93), 100)).toBe(-Infinity);
+    expect(allFoughtAt(round, null, 100)).toBe(-Infinity);
   });
 
   it("skip in test mode: the fight to its results, leaving it as it was, then the results, so the person is Ready", () => {
@@ -642,7 +678,7 @@ describe("other players' boards", () => {
         flow.ready();
       } else if (show.kind === 'fight') {
         expect(flow.viewed()).toBeNull();
-        flow.update(1000, host.time);
+        flow.update(1000, host.time + flow.state!.step.ms!);
       } else if (show.kind === 'results') {
         flow.update(0, show.until);
       } else {
@@ -688,7 +724,7 @@ describe('the damage meter', () => {
         flow.update(0.2, host.time);
         expect(flow.meterFight()).toEqual({ events: show.playback.combat.events, team: yourTeam(show.fight, 0) });
         expect(show.playback.combat.isOver()).toBe(false);
-        finish(flow, host.time);
+        finish(flow, host.time + flow.state!.step.ms!);
         const recap = flow.meterFight()!;
         expect(recap.team).toBe(yourTeam(show.fight, 0));
         expect(recap.events).toEqual(simulateCombat(show.fight.input).events);
