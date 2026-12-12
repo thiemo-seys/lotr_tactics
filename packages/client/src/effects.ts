@@ -34,6 +34,7 @@ import { Graces } from './graces.js';
 import { Heals } from './heals.js';
 import { Horns } from './horns.js';
 import { Strikes } from './strikes.js';
+import { Bolts } from './bolts.js';
 import { Lifesteal } from './lifesteal.js';
 import { Shields } from './shields.js';
 import { Poisons } from './poisons.js';
@@ -101,6 +102,9 @@ export const HIT_STOP_TICKS = ticks(EFFECTS.big.hitStop);
 /** The interrupt's drop and fizzle, from their own module (drops.ts). */
 export { DROP_TICKS, dropShare, fizzleColour };
 
+/** A ring that doesn't show (giftRingInto, hornRingInto). */
+const NO_RING = { size: 0, strength: 0 } as const;
+
 /** Scratch points, so the queries allocate nothing. */
 const at: MutablePoint = { x: 0, z: 0 };
 const other: MutablePoint = { x: 0, z: 0 };
@@ -167,10 +171,15 @@ export class Effects {
   readonly horns: Horns;
   /** Signature strikes' molten hexes and their blows (strikes.ts). */
   readonly strikes = new Strikes();
+  /** Spell bolts' fire, kindling, and striking each unit it reaches (bolts.ts). */
+  readonly bolts = new Bolts();
+  /** The parts that only drop their marks as they end. */
+  private readonly parts: readonly { prune(time: number, still: boolean): void }[];
 
   constructor(readonly playback: Playback) {
     this.lifesteal = new Lifesteal(playback);
     this.horns = new Horns(playback);
+    this.parts = [this.shields, this.heals, this.horns, this.strikes, this.bolts];
     this.tethers = new Tethers(playback);
     this.graces = new Graces(playback, this.hitStops, HIT_STOP_TICKS);
     this.poisons = new Poisons(playback);
@@ -192,10 +201,7 @@ export class Effects {
     this.tethers.update(this.still);
     this.graces.update(this.still);
     this.poisons.update(this.still);
-    this.shields.prune(time, this.still);
-    this.heals.prune(time, this.still);
-    this.horns.prune(time, this.still);
-    this.strikes.prune(time, this.still);
+    for (let i = 0; i < this.parts.length; i++) this.parts[i]!.prune(time, this.still);
   }
 
   private readonly lists: readonly Timed[][] = [
@@ -556,11 +562,7 @@ export class Effects {
     const { ring: look, sweep } = GIFT_FX;
     const delay = this.still ? 0 : sweepShareAt(ring.x, near) * ticks(sweep.seconds);
     const x = (time - ring.start - delay) / ticks(look.seconds);
-    if (x < 0 || x >= 1) {
-      out.size = 0;
-      out.strength = 0;
-      return out;
-    }
+    if (x < 0 || x >= 1) return Object.assign(out, NO_RING);
     const swell = easeOut(x / look.swell);
     out.size = look.from + (look.to - look.from) * swell;
     out.strength = Math.min(1, x / (0.4 * look.swell)) * (1 - easeIn((x - look.swell) / (1 - look.swell)));
@@ -594,11 +596,7 @@ export class Effects {
   /** One of the Horn's rings at `time`: rolling out and fading. Nothing under reduced motion. */
   hornRingInto(out: GiftRingState, ring: HornRing, time = this.playback.time): GiftRingState {
     const x = (time - ring.start) / Math.max(1e-6, ring.end - ring.start);
-    if (this.still || x < 0 || x >= 1) {
-      out.size = 0;
-      out.strength = 0;
-      return out;
-    }
+    if (this.still || x < 0 || x >= 1) return Object.assign(out, NO_RING);
     out.size = 0.3 + (ring.to - 0.3) * (1 - (1 - x) ** 1.6);
     out.strength = GIFT_FX.horn.strength * Math.min(1, x * 12) * (1 - easeIn(x));
     return out;
@@ -637,6 +635,7 @@ export class Effects {
         const lasts = ticks(Math.max(hit.pushSeconds, hit.squashSeconds, drain.hold + drain.seconds));
         this.hits.push({ start: e.tick, end: e.tick + lasts, target: e.target, source: e.source, lost: e.amount - e.absorbed, push: !e.poison, blow: !e.poison });
         this.shields.damage(e);
+        this.bolts.damage(e, this.missiles);
         // A poison's tick has its number and chunk, and no sparks (section 5, Poison and Wounded).
         if (e.poison) break;
         if (e.kind === 'ability') this.reach(e.source, e.target, e.tick, e.damageType);
@@ -861,6 +860,7 @@ export class Effects {
     };
     own(this.gathers, { start: e.tick, end: e.releaseTick + ticks(EFFECTS.gather.fade), unit: e.unit, colour: look.colour, release: e.releaseTick, dropped: null }, Infinity, e.releaseTick);
     this.heals.cast(e, abilityOf(unit.unitId), own);
+    this.bolts.cast(e, look, own);
     // A horn's blast takes the place of its wave and its taunt's shockwave.
     const horn = this.horns.cast(e, abilityOf(unit.unitId), caster, own);
 
