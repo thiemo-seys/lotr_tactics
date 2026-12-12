@@ -72,6 +72,7 @@ The milestone in `server-spec.md` is built. Everything here but `server.ts` and 
 | Match records, logs and error reports: each match keeps its inputs, the server logs one line of JSON per event, an error closes only its own lobby with a report that plays the game again, and pages send their own reports with `POST /report`, shown in an error panel | built | `server-spec.md` 13; `game-spec.md` 12, Errors; `viewer-spec.md` 6 | `match.ts`, `report.ts`, `log.ts`, `lobbies.ts`, `server.ts`; `pnpm replay` in `scripts/replay.ts`; the client's `report.ts` and `ui/error-panel.ts` |
 | Chosen seeds: a server started with `--chosen-seeds`, as `pnpm dev`'s is, plays `play.html#bots&seed=7` from the same start again | built | `server-spec.md` 9 | `server.ts`, `main.ts`, `lobbies.ts` |
 | Test starts: on such a server, `play.html#bots&seed=7&round=3-2&gold=50` starts a game against bots at round 3-2, the bots having played every seat up to it, with 50 gold more for the person | built | `game-spec.md` 12, Test starts; `server-spec.md` 5.4 | `match.ts`, `lobbies.ts`, `protocol.ts`, `Game.grantGold` in the sim, `connection.ts` |
+| Test mode: in a dev build, `play.html#bots&seed=7&test` adds the fight's speed (1×, 2×, 4×) and Skip, for the fight and then its results, to the play page's top bar; players' builds have neither | built | `game-spec.md` 12, Test mode | `test-mode.ts`, `play.ts`, `connection.ts` |
 | Deploying with Docker and Caddy | built | `README.md`, Deploying | `Dockerfile`, `compose.yaml`, `Caddyfile` |
 
 ## Client pages (`packages/client`)

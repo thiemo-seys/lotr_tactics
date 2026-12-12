@@ -63,6 +63,8 @@ export interface Seat {
 }
 
 const SEAT_KEY = 'lotr-tactics-seat';
+/** Set while this tab is in test mode (test-mode.ts). */
+const TEST_MODE_KEY = 'lotr-tactics-test-mode';
 /** The server build this tab last reloaded for, so it reloads at most once for each. */
 const RELOADED_KEY = 'lotr-tactics-reloaded-for';
 /** Set as the tab reloads for a new build, and taken when the page opens again. */
@@ -87,6 +89,25 @@ function saveSeat(seat: Seat | null): void {
     else sessionStorage.setItem(SEAT_KEY, JSON.stringify(seat));
   } catch {
     // Without storage, a reload can't rejoin, but the game still works.
+  }
+}
+
+/** Whether this tab was last in test mode, so a reload that rejoins its game stays in it. */
+export function savedTestMode(): boolean {
+  try {
+    return sessionStorage.getItem(TEST_MODE_KEY) !== null;
+  } catch {
+    return false;
+  }
+}
+
+/** Keeps test mode for this tab, or forgets it. */
+export function saveTestMode(on: boolean): void {
+  try {
+    if (on) sessionStorage.setItem(TEST_MODE_KEY, '1');
+    else sessionStorage.removeItem(TEST_MODE_KEY);
+  } catch {
+    // Without storage, a reload leaves test mode.
   }
 }
 

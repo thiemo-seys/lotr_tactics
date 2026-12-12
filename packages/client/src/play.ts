@@ -4,7 +4,8 @@
 
 import { ownedUnits } from '@lotr-tactics/sim';
 import { LOBBY, PROTOCOL_VERSION, type ServerMessage, type TestStart } from '@lotr-tactics/server';
-import { PAGE_VERSIONS, SocketConnection, againstBots, linkSeed, linkTestStart, savedSeat, socketUrl, takeUpdated, type Connection } from './connection.js';
+import { PAGE_VERSIONS, SocketConnection, againstBots, linkSeed, linkTestStart, saveTestMode, savedSeat, savedTestMode, socketUrl, takeUpdated, type Connection } from './connection.js';
+import { linkTestMode, nextSpeed, skip, skipLabel } from './test-mode.js';
 import { LastBoards } from './end.js';
 import { fightHash, fightLink } from './fight-link.js';
 import { PlayFlow, outcomeText } from './flow.js';
@@ -105,6 +106,8 @@ let connection: Connection | null = null;
 /** The game is one against bots, started from the menu, whose lobby has no link to share. */
 let botsGame = false;
 /** A game against bots waits to start on the server until loading is done: false, or its seed, null for a random one. */
+/** Test mode (test-mode.ts): speed and Skip in the top bar, in a dev build only; its speed holds from fight to fight. */
+const test = { on: false, speed: 1 };
 let pendingBots: false | { readonly seed: number | null; readonly testStart: TestStart | null } = false;
 const flow = new PlayFlow({
   send: (message) => connection?.send(message),
@@ -215,6 +218,13 @@ element('mount-doom').addEventListener('click', () => flow.act({ type: 'destroyR
 element('buy-xp').addEventListener('click', () => flow.act({ type: 'buyXp' }));
 element('lock').addEventListener('click', () => flow.act({ type: 'lock', locked: !flow.me().shopLocked }));
 element('timer').addEventListener('click', () => flow.ready());
+const speedButton = element<HTMLButtonElement>('speed');
+const skipButton = element<HTMLButtonElement>('skip');
+speedButton.addEventListener('click', () => {
+  test.speed = nextSpeed(test.speed);
+  setText(speedButton.querySelector('.label')!, `${test.speed}×`);
+});
+skipButton.addEventListener('click', () => skip(flow, performance.now()));
 window.addEventListener('keydown', (event) => {
   if (event.target instanceof HTMLInputElement || loading) return;
   if (event.key === 'Escape' && aboutOpen) {
@@ -262,6 +272,7 @@ requestAnimationFrame(function frame(now) {
   loading = (pendingBots !== false || flow.inGame) && !loadingGate.passes(loadProgress(), elapsed);
   if (!loading && pendingBots !== false) startBots(pendingBots.seed, pendingBots.testStart);
   loadingScreen.render(loading ? loadProgress() : null);
+  if (test.on && flow.show.kind === 'fight') flow.show.playback.speed = test.speed;
   flow.update(seconds, now);
   for (const name of soundWatch.hear(hearing(now))) cue(name);
   sound.hearAbilities(abilityWatch.hear(flow.show.kind === 'fight' ? flow.show.playback : null, flow.fightEvents));
@@ -281,6 +292,9 @@ function startPage(): void {
   const hash = new URLSearchParams(location.hash.slice(1));
   const seat = savedSeat();
   const updated = takeUpdated();
+  // As below: a `#bots` link before a seat to rejoin.
+  test.on = linkTestMode(hash, seat !== null && savedTestMode(), import.meta.env.DEV);
+  saveTestMode(test.on);
   // The link stays until the game has a seat, so a reload behind the loading screen starts it again.
   if (hash.has('bots')) playBots(linkSeed(hash.get('seed')), linkTestStart(hash));
   else if (seat !== null) goOnline().send({ type: 'rejoin', ...seat });
@@ -398,6 +412,10 @@ function render(now: number): void {
   gifts.render(inGame && planning && viewed === null ? flow.state!.me.giftOffer : null);
   show(viewingBar, viewed !== null);
   show(result, step.kind === 'results' || step.kind === 'waiting' || step.kind === 'over');
+  show(speedButton, test.on && step.kind === 'fight');
+  const skipping = test.on ? skipLabel(step) : null;
+  show(skipButton, skipping !== null);
+  if (skipping !== null) setText(skipButton.querySelector('.label')!, skipping);
   show(element('leave-game'), inGame);
   show(copyFight, flow.fightInput() !== null);
   // Out of a game only, so the top bar keeps one row and its height in a fight.
