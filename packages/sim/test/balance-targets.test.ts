@@ -31,7 +31,7 @@ const TARGETS: BalanceTargets = {
   gameSeconds: { target: 1800, within: 300 },
 };
 
-const TIMERS: StepTimers = { councilPick: 15, planning: 30, giftOffer: 15, fightLead: 1, fightHold: 1, results: 4, slack: 2 };
+const TIMERS: StepTimers = { councilPick: 15, planning: 30, giftOffer: 15, fightHold: 1, results: 4, slack: 2 };
 
 /** A tally of the given final places. */
 function tally(places: readonly number[]): Tally {
@@ -160,6 +160,12 @@ describe('game length', () => {
     expect(rounds[0]).toEqual({ kind: 'fights', giftOffer: false, longestTicks: 600 });
   });
 
+  it('times each round’s longest fight with its lead-in, as the match runner does', () => {
+    // Each fight gets 30 ticks of lead-in for every 100 ticks it lasts: 600 ticks lead in 180.
+    const rounds = timedRounds(reports('1-3', 600), 8, (f) => (3 * f.result.finalTick) / 10);
+    expect(rounds[0]).toEqual({ kind: 'fights', giftOffer: false, longestTicks: 780 });
+  });
+
   it('adds the Gift offer time in the rounds that offer Gifts (docs/game-spec.md section 9.10)', () => {
     const rounds = timedRounds(reports('4-2', 0), 8);
     const offered = rounds.flatMap((r, i) => (r.kind === 'fights' && r.giftOffer ? [i] : []));
@@ -174,14 +180,14 @@ describe('game length', () => {
 
   it('times each step at its full length, as the match runner does (docs/server-spec.md section 5.1)', () => {
     expect(roundSeconds({ kind: 'council', groups: 4 }, TIMERS)).toBe(60);
-    // 30 s of planning, the 1 s lead-in, a 20 s fight, then 1 + 4 + 2 s.
-    expect(roundSeconds({ kind: 'fights', giftOffer: false, longestTicks: 20 * TICKS_PER_SECOND }, TIMERS)).toBe(58);
-    expect(roundSeconds({ kind: 'fights', giftOffer: true, longestTicks: 0 }, TIMERS)).toBe(53);
+    // 30 s of planning, a 20 s fight, then 1 + 4 + 2 s.
+    expect(roundSeconds({ kind: 'fights', giftOffer: false, longestTicks: 20 * TICKS_PER_SECOND }, TIMERS)).toBe(57);
+    expect(roundSeconds({ kind: 'fights', giftOffer: true, longestTicks: 0 }, TIMERS)).toBe(52);
     const rounds = [
       { kind: 'fights', giftOffer: false, longestTicks: 20 * TICKS_PER_SECOND },
       { kind: 'council', groups: 4 },
     ] as const;
-    expect(gameSeconds(rounds, TIMERS)).toBe(118);
+    expect(gameSeconds(rounds, TIMERS)).toBe(117);
   });
 
   it('judges the average game against the target', () => {

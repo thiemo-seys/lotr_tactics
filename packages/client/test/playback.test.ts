@@ -67,7 +67,7 @@ describe('Playback timing', () => {
   });
 
   it('holds the board still through a lead-in before tick 0, then plays on as usual', () => {
-    const p = new Playback(createCombat({ seed: 1, stage: 2, teams: { A: PRESETS.full, B: PRESETS.full } }), 1);
+    const p = new Playback(createCombat({ seed: 1, stage: 2, teams: { A: PRESETS.full, B: PRESETS.full } }), { still: 1, turn: 0 });
     // Display time and pose time start a second's ticks below 0; nothing is stepped until tick 1.
     expect([p.time, p.poseTime]).toEqual([-TICKS_PER_SECOND, -TICKS_PER_SECOND]);
     expect(p.advance(0.5)).toEqual([]);
@@ -85,7 +85,7 @@ describe('Playback timing', () => {
   });
 
   it('steps from the lead-in to tick 0 first, whose events it already has, then a tick at a time', () => {
-    const p = new Playback(createCombat({ seed: 1, stage: 2, teams: { A: PRESETS.full, B: PRESETS.full } }), 1);
+    const p = new Playback(createCombat({ seed: 1, stage: 2, teams: { A: PRESETS.full, B: PRESETS.full } }), { still: 1, turn: 0 });
     p.playing = false;
     expect(p.step()).toEqual([]);
     expect([p.combat.tick, p.time, p.poseTime]).toEqual([0, 0, 0]);

@@ -243,7 +243,7 @@ export const EFFECTS = {
   /** The glow gathering at a caster through its wind-up, fading out this long after the release. */
   gather: { size: 1.4, fade: 0.1 },
   /** A telegraphed hex flashes for this long after it lands. */
-  telegraph: { linger: 0.35 },
+  telegraph: { linger: 0.6 },
   /**
    * A cast a stun interrupts in its wind-up (section 5, Interrupt): its telegraph, aim lines and glow
    * drop to nothing over `drop` seconds, and its glow breaks into a fizzle: `count` sparks, fewer and
@@ -275,11 +275,11 @@ export const EFFECTS = {
    * cone, how long after its nearest hex's ring each further hex's comes, in seconds per world unit.
    * Rings fade out over `edgeFade` world units across the board's edge, half inside it and half past it.
    */
-  shockwave: { seconds: 0.45, width: 0.07, sweep: 0.025, edgeFade: 0.5 },
+  shockwave: { seconds: 0.7, width: 0.07, sweep: 0.025, edgeFade: 0.5 },
   /** A lob's scorch on the ground. */
   scorch: { colour: 0x1a1008, strength: 0.55, seconds: 2.2, radius: 1.5 },
   /** A wave on the ground from the caster, for an ally aim: dimmer than a shockwave, as it threatens nothing. */
-  wave: { seconds: 0.5, strength: 0.4 },
+  wave: { seconds: 0.8, strength: 0.4 },
   /** A glow at a unit an ability reaches. */
   impactGlow: { seconds: 0.18, size: 1, bigSize: 1.6 },
   /** Every hit: a push away from the source and back, and a squash that springs back. */
@@ -355,11 +355,11 @@ export const EFFECTS = {
  */
 export const GIFT_FX = {
   tiers: { silver: 0xcfd8e3, gold: 0xe9bb4b, mithril: 0x7fe0f2 },
-  sweep: { seconds: 0.6, band: 1.1, pad: 1.6, hex: 0.5, hexFade: 0.15, strength: 0.5, edgeLightness: 0.42, edgeOpacity: 0.75 },
-  ring: { seconds: 0.8, swell: 0.3, from: 0.35, to: 0.82, strength: 0.95, edge: 0.06, edgeLightness: 0.3, edgeOpacity: 0.7 },
-  mana: { seconds: 0.75, rise: 0.14, above: 0.35, count: 16, speed: 2.2, gravity: 3.2, size: 0.035, stretch: 3.5, flash: 1.2 },
-  column: { seconds: 0.6, drop: 0.1, height: 3.6, radius: 0.36, core: 0.4, thin: 0.25, strength: 0.4, colour: 0xffcf6a, glow: 1.8 },
-  horn: { count: 3, gap: 0.3, seconds: 1, width: 0.018, wall: 0.45, strength: 0.9 },
+  sweep: { seconds: 1, band: 1.1, pad: 1.6, hex: 0.5, hexFade: 0.15, strength: 0.5, edgeLightness: 0.42, edgeOpacity: 0.75 },
+  ring: { seconds: 1.2, swell: 0.3, from: 0.35, to: 0.82, strength: 0.95, edge: 0.06, edgeLightness: 0.3, edgeOpacity: 0.7 },
+  mana: { seconds: 1.1, rise: 0.14, above: 0.35, count: 16, speed: 2.2, gravity: 3.2, size: 0.035, stretch: 3.5, flash: 1.2 },
+  column: { seconds: 1, drop: 0.2, height: 3.6, radius: 0.36, core: 0.4, thin: 0.25, strength: 0.4, colour: 0xffcf6a, glow: 1.8 },
+  horn: { count: 3, gap: 0.4, seconds: 1.4, width: 0.018, wall: 0.45, strength: 0.9 },
 } as const;
 
 /**

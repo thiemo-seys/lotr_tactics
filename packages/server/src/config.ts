@@ -1,7 +1,7 @@
 // Timers and limits for matches, lobbies and the server (docs/server-spec.md).
 // All numbers are placeholders. Durations are in seconds.
 
-import { PLAYERS } from '@lotr-tactics/sim';
+import { PLAYERS, TICKS_PER_SECOND, type CombatEvent } from '@lotr-tactics/sim';
 
 export const TIMERS = {
   /** A Council group's turn to pick. */
@@ -15,8 +15,10 @@ export const TIMERS = {
   planning: 30,
   /** Extra planning time when someone has a Gift offer to choose from. */
   giftOffer: 15,
-  /** How long a fight's board stands still on screen before the fight starts (docs/viewer-spec.md section 5, The lead-in). */
+  /** How long a fight's board stands still on screen before its Gifts' turns (docs/viewer-spec.md section 5, The lead-in). */
   fightLead: 1,
+  /** Each Gift's turn in a fight's lead-in, one after another on each side, before the fight starts. */
+  giftTurn: 1,
   /** How long a finished fight stays on screen before the results. */
   fightHold: 1,
   /** How long the results stay on screen. */
@@ -24,6 +26,29 @@ export const TIMERS = {
   /** Extra time in a fight step for slow connections. */
   slack: 2,
 } as const;
+
+/** The most `gift` events either side has in a fight (they all come at tick 0): the Gift turns of its lead-in. */
+export function giftTurns(events: readonly CombatEvent[]): number {
+  const turns = { A: 0, B: 0 };
+  for (const e of events) {
+    if (e.tick > 0) break;
+    if (e.type === 'gift') turns[e.team]++;
+  }
+  return Math.max(turns.A, turns.B);
+}
+
+/**
+ * How long a fight's lead-in lasts before tick 0, in seconds (docs/viewer-spec.md section 5, The
+ * lead-in): the still board, then a turn for each Gift on the side with the most.
+ */
+export function fightLeadSeconds(events: readonly CombatEvent[]): number {
+  return TIMERS.fightLead + giftTurns(events) * TIMERS.giftTurn;
+}
+
+/** The longest of a round's fights with its lead-in, in seconds. */
+export function longestShown(fights: readonly { readonly result: { readonly finalTick: number; readonly events: readonly CombatEvent[] } }[]): number {
+  return Math.max(0, ...fights.map((f) => fightLeadSeconds(f.result.events) + f.result.finalTick / TICKS_PER_SECOND));
+}
 
 export const MATCH = {
   /**

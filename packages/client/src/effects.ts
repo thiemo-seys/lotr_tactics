@@ -148,6 +148,8 @@ export class Effects {
   private readonly casting: (CastFx | undefined)[] = [];
   /** Counts bursts, to scatter each one's sparks its own way. */
   private bursted = 0;
+  /** Each side's `gift` events read so far, for the turn of the next. */
+  private readonly giftSlots: Record<Team, number> = { A: 0, B: 0 };
   /** Ranged basic attacks still in flight, whose landing sparks at the target if it hits. */
   private readonly shots: { readonly source: number; readonly target: number; readonly hitTick: number }[] = [];
   /** The ticks of each unit's `shrug` events, by unit id. */
@@ -715,18 +717,16 @@ export class Effects {
   }
 
   /**
-   * A Gift acting at tick 0 (section 5, Effects, Gifts): by what it gives, as the Gift data says. Stat
-   * Gifts share one sweep a team and one ring a unit, in the highest tier's colour among them; mana
-   * Gifts set off fireworks, Light of Valinor drops its columns, and the Horn rolls its rings. A Gift
-   * with stats and mana does both. Hands of the King, The Last Alliance and The Fellowship emit none.
+   * A Gift acting at tick 0 (section 5, Effects, Gifts), shown in its turn of the lead-in (opening.ts):
+   * stat Gifts sweep their team's half and ring its units' feet (those in one turn share them, in the
+   * highest tier), mana Gifts set off fireworks, Light of Valinor drops its columns, and the Horn rolls
+   * its rings. Hands of the King, The Last Alliance and The Fellowship emit none.
    */
   private gift(e: GiftEvent): void {
-    const def = GIFTS[e.gift];
-    const combat = def.combat;
+    const { combat, tier } = GIFTS[e.gift];
     if (combat === undefined) return;
-    const { tier } = def;
     const colour = GIFT_FX.tiers[tier];
-    const { tick } = e;
+    const tick = this.playback.opening.giftTick(this.giftSlots[e.team]++);
     const higher = (effect: { tier: GiftTier; colour: number }): void => {
       if (TIER_RANK[tier] <= TIER_RANK[effect.tier]) return;
       effect.tier = tier;

@@ -30,11 +30,11 @@ export const STRIKE_LOOKS = {
    */
   swing: { inner: 0.35, outer: 1.3, height: 0.85, pad: 0.35, lead: 0.14, follow: 0.06, trail: 0.18, fade: 0.2, slices: 28 },
   /** The burning shockwave across the ground, out past the hexes' reach over `seconds`. */
-  wave: { seconds: 0.5, strength: 1.3 },
+  wave: { seconds: 0.8, strength: 1.3 },
   /** Dust thrown up round the blow: `puffs` places, three puffs each, `size` across, lasting `seconds`. */
-  dust: { puffs: 16, colour: 0x9a8670, size: 0.38, seconds: 1, strength: 0.5 },
+  dust: { puffs: 16, colour: 0x9a8670, size: 0.38, seconds: 1.4, strength: 0.5 },
   /** The cracks the blow leaves in the ground, `size` across, cooling from white-hot over `seconds`; embers rising off them. */
-  cracks: { size: 3.2, seconds: 1.7, embers: 24 },
+  cracks: { size: 3.2, seconds: 2.4, embers: 24 },
   /** The light: gathering at the caster through the wind-up to `gather`, flaring to `flare` at the blow over `flareSeconds`. */
   light: { colour: 0xff9a40, gather: 2.5, flare: 12, flareSeconds: 0.7 },
 } as const;

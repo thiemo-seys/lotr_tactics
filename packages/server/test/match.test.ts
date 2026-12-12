@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { TICKS_PER_SECOND } from '@lotr-tactics/sim';
-import { TIMERS } from '../src/config.js';
+import { TICKS_PER_SECOND, type CombatEvent } from '@lotr-tactics/sim';
+import { TIMERS, fightLeadSeconds, giftTurns, longestShown } from '../src/config.js';
 import { Match, type MatchRecord } from '../src/match.js';
 import { fingerprint, replayRecord } from '../src/report.js';
 import type { ServerMessage } from '../src/protocol.js';
@@ -27,6 +27,26 @@ function toCouncilTurn(seed: number): TestMatch {
   expect([t.match.game.state.stage, t.match.game.state.round]).toEqual([2, 4]);
   return t;
 }
+
+describe('a fight’s lead-in', () => {
+  const gift = (team: 'A' | 'B', tick = 0): CombatEvent => ({ type: 'gift', tick, team, gift: 'beorns-honey', units: [] });
+
+  it('gives each side’s Gifts a turn after the still board, as long as the side with the most', () => {
+    expect(giftTurns([])).toBe(0);
+    expect(fightLeadSeconds([])).toBe(TIMERS.fightLead);
+    const events = [gift('A'), gift('B'), gift('B'), gift('B')];
+    expect(giftTurns(events)).toBe(3);
+    expect(fightLeadSeconds(events)).toBe(TIMERS.fightLead + 3 * TIMERS.giftTurn);
+  });
+
+  it('makes the fight step as long as the longest fight with its own lead-in', () => {
+    const fight = (finalTick: number, events: CombatEvent[]) => ({ result: { finalTick, events } });
+    // The shorter fight has two Gift turns more, which make it the longer to watch.
+    const fights = [fight(30 * TICKS_PER_SECOND, []), fight(29 * TICKS_PER_SECOND, [gift('A'), gift('A')])];
+    expect(longestShown(fights)).toBe(TIMERS.fightLead + 2 * TIMERS.giftTurn + 29);
+    expect(longestShown([])).toBe(0);
+  });
+});
 
 describe('Match steps', () => {
   it('starts at 1-1 planning with the starting kits and a shop, the bots having planned, and a timer for the people', () => {
@@ -91,8 +111,9 @@ describe('Match steps', () => {
     expect([round.stage, round.round]).toEqual([1, 2]);
     // The round comes just before the fight step's state.
     expect(t.inbox[0]!.at(-1)!.type).toBe('state');
-    const longest = Math.max(...round.fights.map((f) => f.result.finalTick)) / TICKS_PER_SECOND;
-    const seconds = TIMERS.fightLead + longest + TIMERS.fightHold + TIMERS.results + TIMERS.slack;
+    // No Gifts yet in round 1-2, so each fight's lead-in is the still board alone.
+    const longest = TIMERS.fightLead + Math.max(...round.fights.map((f) => f.result.finalTick)) / TICKS_PER_SECOND;
+    const seconds = longest + TIMERS.fightHold + TIMERS.results + TIMERS.slack;
     const ms = Math.ceil(seconds * 1000);
     expect(t.match.view(0).step.ms).toBe(ms);
     t.host.wait((ms - 1) / 1000);

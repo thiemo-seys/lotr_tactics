@@ -6,6 +6,7 @@
 
 import type { CombatEvent, Team } from '@lotr-tactics/sim';
 import { calloutInto, calloutsOf, type Callout, type CalloutFrame } from '../callouts.js';
+import type { Opening } from '../opening.js';
 import { GIFT_TIER_ICONS } from '../icons.js';
 import { el, icon } from './dom.js';
 
@@ -30,10 +31,10 @@ export class CalloutView {
     container.append(this.root);
   }
 
-  /** The plaques for a fight's `gift` events, with `side` the team drawn as the near side. */
-  show(events: readonly CombatEvent[], side: Team): void {
+  /** The plaques for a fight's `gift` events, with `side` the team drawn as the near side, in their turns of `opening`. */
+  show(events: readonly CombatEvent[], side: Team, opening?: Opening): void {
     this.clear();
-    this.plaques = calloutsOf(events).map((callout) => {
+    this.plaques = calloutsOf(events, opening).map((callout) => {
       const element = el('div', `gift-callout tier-${callout.tier}`, icon(GIFT_TIER_ICONS[callout.tier]), el('span', '', callout.name));
       element.style.opacity = '0';
       (callout.team === side ? this.near : this.far).append(element);

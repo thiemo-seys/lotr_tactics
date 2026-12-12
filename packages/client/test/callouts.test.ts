@@ -1,6 +1,7 @@
 import { createCombat, type CombatEvent, type CombatInput, type GiftId, type PlacedUnit, type UnitId } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
 import { CALLOUT, calloutInto, calloutsOf, castSpent, giftManaOf, type CalloutFrame } from '../src/callouts.js';
+import { Opening } from '../src/opening.js';
 
 const placed = (unitId: UnitId, col: number, row: number): PlacedUnit => ({ unitId, star: 1, col, row, items: [] });
 // Gimli in the front row, Legolas in the back row; Gandalf on the other side.
@@ -26,6 +27,19 @@ describe('Gift callouts', () => {
     expect(callouts[4]).toMatchObject({ name: 'Horn of Helm Hammerhand', tier: 'mithril' });
     // Gifts with no event, such as The Fellowship and crests, have no plaque.
     expect(calloutsOf(createCombat(input(['fellowship', 'shire-folk', 'last-alliance'])).events)).toEqual([]);
+  });
+
+  it('slide in as each Gift’s turn in the lead-in starts, one turn apart on each side', () => {
+    const combat = createCombat(input(['high-ground', 'beorns-honey', 'light-of-valinor'], ['gandalfs-fireworks', 'horn-of-helm']));
+    // Three turns of a second after the still board: the last ends at tick 0.
+    const opening = new Opening(combat.events, { still: 1, turn: 1 });
+    expect(calloutsOf(combat.events, opening).map((c) => [c.team, c.gift, c.start])).toEqual([
+      ['A', 'high-ground', -3],
+      ['A', 'beorns-honey', -2],
+      ['B', 'gandalfs-fireworks', -3],
+      ['A', 'light-of-valinor', -1],
+      ['B', 'horn-of-helm', -2],
+    ]);
   });
 
   it('slide in, hold 1.6 s, fade over 0.3 s and go', () => {

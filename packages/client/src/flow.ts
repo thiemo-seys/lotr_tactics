@@ -34,7 +34,7 @@ import {
   type ServerMessage,
 } from '@lotr-tactics/server';
 import { victorOf, yourFight, yourTeam, type Victor } from './fights.js';
-import { Playback } from './playback.js';
+import { FIGHT_OPENING, Playback } from './playback.js';
 import { replayDifferences, type ReplayMismatch } from './replay.js';
 import { actionCue, cue } from './sound.js';
 import type { DecidedFight } from './hud.js';
@@ -580,7 +580,7 @@ export class PlayFlow {
     }
     // The damage meter's recap after the fight.
     this.recap = { round, events: replay.events };
-    const playback = new Playback(createCombat(fight.input), TIMERS.fightLead);
+    const playback = new Playback(createCombat(fight.input), FIGHT_OPENING);
     this.hooks.fight(playback, yourTeam(fight, this.you));
     this.show = { kind: 'fight', round, fight, playback };
   }

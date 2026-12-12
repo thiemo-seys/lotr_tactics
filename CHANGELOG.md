@@ -92,7 +92,7 @@ What changes in the game for the people who play it: new content, changed rules 
 
 - **Changed** The Gift offer is a reveal: the board dims and the three Gifts are dealt in as tall gilded cards, each with its tier's gem, painted art with the units of its story, a line saying what kind of Gift it is and when it acts, and its effect with the numbers picked out. Take one with a click or the keys 1, 2 and 3; Hide is now See the board.
 - **Changed** The menu is a landing screen: the title large on the left, your name as a player's card, Play as a gold banner, then Create lobby and Join under "Play online", with key art on the right and the versions along the bottom.
-- **Changed** A fight no longer starts the moment it appears: both sides stand still for a second first, then the Gifts, opening leaps and first moves play out. The fight step is a second longer to allow for it.
+- **Changed** A fight no longer starts the moment it appears: both sides stand still for a second, then each side's Gifts take their turns, a second each, with their plaques, and only then do the opening leaps and first moves play out. The fight step is longer to allow for it.
 - **New** See the board on the Council puts it away so your board shows, and Back to the Council brings it back; it also comes back when your turn starts or ends. The B key does the same there and on the Gift offer, and both show it.
 - **New** A Recipes button beside your items opens a grid of what every pair of components makes, ticking the items you can make now and counting them on the button.
 - **New** The menu has a News panel: posts on each version and other news, the newest open, with some of a version's new units, each its portrait, cost and traits, and a link to the full changelog; not in small windows.
@@ -135,6 +135,8 @@ What changes in the game for the people who play it: new content, changed rules 
 
 ### Art and animation
 
+- **Changed** The Gifts' marks at the start of a fight play more slowly, each in its own turn, so each reads: a stat Gift's sweep and rings, the fireworks, Light of Valinor's columns and the Horn's rings.
+- **Changed** Abilities that strike an area leave their marks longer: a telegraphed hex's flash as it lands, the shockwave and the ally wave, a signature strike's burning wave, dust and cracks, and a horn's blast, dust and columns.
 - **Changed** Summons erupt: the seams of their hex flash white-hot, a roaring column of fire bursts up with embers, rocks and a ring of fire, and the grunt rises out of the ground inside it, glowing and cooling. The Mordor trait's grunts and Gothmog's Unleash the Orcs come this way.
 - **Changed** A unit immune to stuns wears an iron skin: riveted plates of steel light close up it from the feet over a hex of iron, a stun that bounces off flares them with sparks as its gold stars break, and as it ends the plates peel away in falling flakes. Uglúk's Bred for war and Miruvor have it.
 - **Changed** A unit that can't be targeted goes into the unseen: it burns away from the feet up into motes of pale light, with a dark ripple across the ground, and stays only as a faint wavering outline with motes drifting round it until the motes rush back and it forms again. Frodo's Slip away, the One Ring's bearer at the start of a fight and Orcrist have it.
