@@ -92,7 +92,7 @@ describe('Match steps', () => {
     // The round comes just before the fight step's state.
     expect(t.inbox[0]!.at(-1)!.type).toBe('state');
     const longest = Math.max(...round.fights.map((f) => f.result.finalTick)) / TICKS_PER_SECOND;
-    const seconds = longest + TIMERS.fightHold + TIMERS.results + TIMERS.slack;
+    const seconds = TIMERS.fightLead + longest + TIMERS.fightHold + TIMERS.results + TIMERS.slack;
     const ms = Math.ceil(seconds * 1000);
     expect(t.match.view(0).step.ms).toBe(ms);
     t.host.wait((ms - 1) / 1000);

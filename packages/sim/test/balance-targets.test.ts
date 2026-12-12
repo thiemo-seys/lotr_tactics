@@ -31,7 +31,7 @@ const TARGETS: BalanceTargets = {
   gameSeconds: { target: 1800, within: 300 },
 };
 
-const TIMERS: StepTimers = { councilPick: 15, planning: 30, giftOffer: 15, fightHold: 1, results: 4, slack: 2 };
+const TIMERS: StepTimers = { councilPick: 15, planning: 30, giftOffer: 15, fightLead: 1, fightHold: 1, results: 4, slack: 2 };
 
 /** A tally of the given final places. */
 function tally(places: readonly number[]): Tally {
@@ -174,14 +174,14 @@ describe('game length', () => {
 
   it('times each step at its full length, as the match runner does (docs/server-spec.md section 5.1)', () => {
     expect(roundSeconds({ kind: 'council', groups: 4 }, TIMERS)).toBe(60);
-    // 30 s of planning, a 20 s fight, then 1 + 4 + 2 s.
-    expect(roundSeconds({ kind: 'fights', giftOffer: false, longestTicks: 20 * TICKS_PER_SECOND }, TIMERS)).toBe(57);
-    expect(roundSeconds({ kind: 'fights', giftOffer: true, longestTicks: 0 }, TIMERS)).toBe(52);
+    // 30 s of planning, the 1 s lead-in, a 20 s fight, then 1 + 4 + 2 s.
+    expect(roundSeconds({ kind: 'fights', giftOffer: false, longestTicks: 20 * TICKS_PER_SECOND }, TIMERS)).toBe(58);
+    expect(roundSeconds({ kind: 'fights', giftOffer: true, longestTicks: 0 }, TIMERS)).toBe(53);
     const rounds = [
       { kind: 'fights', giftOffer: false, longestTicks: 20 * TICKS_PER_SECOND },
       { kind: 'council', groups: 4 },
     ] as const;
-    expect(gameSeconds(rounds, TIMERS)).toBe(117);
+    expect(gameSeconds(rounds, TIMERS)).toBe(118);
   });
 
   it('judges the average game against the target', () => {
