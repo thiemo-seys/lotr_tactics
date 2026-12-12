@@ -11,6 +11,7 @@ import { HornView } from './fx-horns.js';
 import { LifestealView } from './fx-lifesteal.js';
 import { PoisonView } from './fx-poisons.js';
 import { ShieldView } from './fx-shields.js';
+import { StrikeView } from './fx-strikes.js';
 import { TetherView, type SharedLayers } from './fx-tethers.js';
 import type { FxPart, Lamp } from './fx-types.js';
 
@@ -25,5 +26,6 @@ export function fxParts(shared: SharedLayers, billboard: Quaternion, lamp: Lamp)
     new LifestealView(shared, billboard, lamp),
     new AuraView(shared, billboard, lamp),
     new HornView(shared, billboard, lamp),
+    new StrikeView(shared, billboard, lamp),
   ];
 }

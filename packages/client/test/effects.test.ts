@@ -511,9 +511,10 @@ describe('impact', () => {
     expect(reached.length).toBeGreaterThan(0);
     // The Ringwraith's Black Breath lands on the same tick, with sparks of its own.
     for (const unit of reached) expect(fx.bursts).toContainEqual(expect.objectContaining({ unit, start: cast.releaseTick, colour: EFFECTS.sparks.magic }));
-    // And a shockwave out to the aim's hexes from its centre, with a burst there.
+    // A strike, so its blow spreads out to the aim's hexes from its centre in place of a shockwave (strikes.test.ts).
     const centre = hexToWorld(cast.aims[0]!.centre!);
-    expect(fx.rings.some((r) => r.x === centre.x && r.z === centre.z && r.start === cast.releaseTick && r.to > 3)).toBe(true);
+    expect(fx.strikes.blows.some((b) => b.cx === centre.x && b.cz === centre.z && b.release === cast.releaseTick && b.reach > 3)).toBe(true);
+    expect(fx.rings.some((r) => r.x === centre.x && r.z === centre.z && r.start === cast.releaseTick)).toBe(false);
   });
 
   it('sparks at the target of a ranged basic attack as its shot lands, in the shot’s colour, and not for a melee blow', () => {
@@ -544,23 +545,24 @@ describe('impact', () => {
     expect(blow.fx.bursts.some((b) => b.unit === blow.attack.target && b.start === blow.attack.hitTick)).toBe(false);
   });
 
-  it('sweeps a ring over each of a cone’s hexes, out from the caster, rather than a circle round it', () => {
+  it('lands on each of a cone’s hexes in a sweep out from the caster, rather than a circle round it', () => {
     // Sauron's Sweep, random against random, seed 2, stage 3.
     const { p, fx } = fight('random', 'random', 2, undefined, 3);
     const cast = toCast(p, fx, 'Sweep');
     const aim = cast.aims[0]!;
     expect(aim.select).toBe('cone');
-    const rings = fx.rings.filter((r) => r.colour === ABILITY_LOOKS.sauron!.colour);
-    expect(rings.map((r) => ({ x: r.x, z: r.z }))).toEqual(aim.hexes.map((h) => hexToWorld(h.hex)));
-    // None reaches past its own hex.
-    expect(rings.every((r) => r.to <= 1.1)).toBe(true);
-    // The nearest first, from its landing; further ones after.
+    // A strike, so its hexes are molten ones (strikes.test.ts), and its blow has no ring round them.
+    const hexes = fx.strikes.hexes.filter((h) => h.colour === ABILITY_LOOKS.sauron!.colour);
+    expect(hexes.map((h) => ({ x: h.x, z: h.z }))).toEqual(aim.hexes.map((h) => hexToWorld(h.hex)));
+    expect(fx.strikes.blows).toContainEqual(expect.objectContaining({ unit: cast.unit, cone: true }));
+    expect(fx.rings.filter((r) => r.colour === ABILITY_LOOKS.sauron!.colour)).toEqual([]);
+    // The nearest first, as it lands; further ones after.
     const caster = p.position(cast.unit, cast.tick);
-    const away = rings.map((r) => Math.hypot(r.x - caster.x, r.z - caster.z));
+    const away = hexes.map((h) => Math.hypot(h.x - caster.x, h.z - caster.z));
     const near = Math.min(...away);
-    for (const [i, r] of rings.entries()) {
-      if (away[i]! < near + 0.1) expect(r.start).toBe(aim.hexes[i]!.landTick);
-      else expect(r.start).toBeGreaterThan(aim.hexes[i]!.landTick);
+    for (const [i, h] of hexes.entries()) {
+      if (away[i]! < near + 0.1) expect(h.land).toBe(aim.hexes[i]!.landTick);
+      else expect(h.land).toBeGreaterThan(aim.hexes[i]!.landTick);
     }
   });
 });

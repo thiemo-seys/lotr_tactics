@@ -8,6 +8,7 @@
 
 import { TICKS_PER_SECOND, type AbilityDef, type CastEvent, type StatusEvent } from '@lotr-tactics/sim';
 import { clamp01, easeIn, easeOut } from './easing.js';
+import type { Own } from './cast-fx.js';
 import type { Droppable, Timed } from './effect-types.js';
 import { HORN_LOOKS } from './horn-looks.js';
 import { HEX_REACH, HEX_SPACING, hexToWorld, ringReach, type Point } from './layout.js';
@@ -51,9 +52,6 @@ export interface BlastState {
   /** How strong it is, 1 as it sounds and fading as it goes; dropping to 0 with an interrupt. */
   strength: number;
 }
-
-/** Adds an effect of a cast to its list, owned by the cast, as effects.ts's Own. */
-type Own = <E extends Timed>(list: E[], effect: E, needs: number, comes: number) => void;
 
 /** How many ticks after it sounds a blast `reach` across gets `distance` from its centre: its edge, from HORN_LOOKS.blast.from, eases out. */
 export function passesAfter(reach: number, distance: number): number {
