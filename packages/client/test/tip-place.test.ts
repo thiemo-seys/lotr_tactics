@@ -14,18 +14,15 @@ describe('placeTip', () => {
   it('keeps the card inside the window', () => {
     expect(placeTip(box(0, 500, 40, 540), card, view).left).toBe(TIP_GAP);
     expect(placeTip(box(1580, 500, 1600, 540), card, view).left).toBe(1600 - 300 - TIP_GAP);
-    // Neither above nor below fits: as low as fits.
     expect(placeTip(box(700, 200, 800, 700), card, { width: 1600, height: 600 }).top).toBe(600 - 400 - TIP_GAP);
   });
 
   it('keeps clear of what the element lights, such as a Captain’s file, beside them both on the element’s side', () => {
-    // A Captain left of the middle, whose file runs up the board from its label: the card goes to their left.
     const label = box(500, 420, 596, 450);
     const file = box(470, 120, 700, 520);
     const left = placeTip(label, card, view, file);
     expect(left.left + card.width).toBeLessThanOrEqual(470 - TIP_GAP);
     expect(left.top).toBe(435 - 200);
-    // One right of the middle: to their right.
     const right = placeTip(box(1004, 420, 1100, 450), card, view, box(900, 120, 1130, 520));
     expect(right.left).toBe(1130 + TIP_GAP);
   });

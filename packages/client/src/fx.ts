@@ -1,10 +1,3 @@
-// Draws the effects effects.ts says are live (docs/viewer-spec.md section 5, Effects): the punchy
-// style, ported from the study in art/effects-study/ (fx.ts there). Each kind of piece is one
-// instanced mesh made once, with its material, so a frame draws a few meshes whatever is on screen,
-// the first effect of a kind compiles no new shader (the scene compiles them all as it starts, with
-// the two point lights the effects light the ground with already in it), and a frame allocates
-// nothing: each frame fills the instances afresh from the effects' lists.
-
 import { TICKS_PER_SECOND, type Team } from '@lotr-tactics/sim';
 import * as THREE from 'three';
 import {
@@ -37,7 +30,6 @@ export type { FxUnits, StarUpPieces } from './fx-types.js';
 
 const T = TICKS_PER_SECOND;
 
-/** How many pieces of each kind can be on screen at once; more are left out. */
 const CAPACITY = {
   glows: 320,
   sparks: 900,
@@ -64,20 +56,15 @@ const CAPACITY = {
   seals: 24,
 } as const;
 
-/** How many glowing copies trail a fireball or bolt, and how far apart they are in ticks. */
 const TRAIL = { fireball: 16, bolt: 8, stone: 5 } as const;
 const TRAIL_GAP = 0.55;
 
-/** How many segments a charge's ribbon is drawn in. */
 const RIBBON_SEGMENTS = 14;
 
-/** The ground, for marks and rings: just above the tiles' tops, in the order they stack. */
 const GROUND = { scorch: 0.022, mark: 0.03, ring: 0.045, status: 0.04 } as const;
 
 export class FxView {
-  /** Everything the effects draw, turned with the fight's layer (scene.ts). */
   readonly group = new THREE.Group();
-  /** Two point lights, in the scene from the start: a caster's gathering glow, and an impact's flare. */
   readonly lights = [new THREE.PointLight(0xffffff, 0, 7, 1.6), new THREE.PointLight(0xffffff, 0, 9, 1.6)] as const;
   private readonly glows: Layer;
   private readonly sparks: Layer;
@@ -97,34 +84,23 @@ export class FxView {
   private readonly shards: Layer;
   private readonly dust: Layer;
   private readonly ribbons: Layer;
-  /** Hex-shaped rings on the ground, for star-ups. */
   private readonly hexRings: Layer;
-  // Gifts at tick 0 (docs/viewer-spec.md section 5, Effects, Gifts).
-  /** Stat Gifts' bands of light across a team's half, bright at the head. */
   private readonly sweeps: Layer;
-  /** Twelve-sided rings at the feet of the units stat Gifts reached: a bright core over a painted edge. */
   private readonly giftRings: Layer;
   private readonly giftRingEdges: Layer;
-  /** Mana Gifts' fireworks: faceted shards streaking out over a unit's head. */
   private readonly giftShards: Layer;
-  /** Light of Valinor's hexagonal columns, fading towards the top. */
   private readonly columns: Layer;
-  /** The Horn's faceted rings on the ground, and the low walls over them, fading upwards. */
   private readonly hornRings: Layer;
   private readonly hornWalls: Layer;
-  /** A silenced unit's eight-sided seal over its head (docs/viewer-spec.md section 5, Statuses). */
   private readonly seals: Layer;
-  /** Roster slices B's, C's and D's marks, shields' aegis of light and an ability's heals, each drawn by a module of its own. */
   private readonly parts: readonly FxPart[];
   private readonly layers: Layer[];
 
-  // Scratch, so a frame allocates nothing.
   private readonly matrix = new THREE.Matrix4();
   private readonly look = new THREE.Matrix4();
   private readonly q = new THREE.Quaternion();
   private readonly spin = new THREE.Quaternion();
   private readonly billboard = new THREE.Quaternion();
-  /** From the scene's frame into the group's, which turns with the fight: for star-ups, placed in the scene's. */
   private readonly unturn = new THREE.Quaternion();
   private readonly e = new THREE.Euler();
   private readonly p = new THREE.Vector3();
@@ -139,11 +115,8 @@ export class FxView {
   private readonly at: MutablePoint = { x: 0, z: 0 };
   private readonly mark: MarkState = { fill: 0, edge: 0 };
   private readonly flight: MissileState = { fromX: 0, fromZ: 0, toX: 0, toZ: 0, share: 0 };
-  /** Where an archer's ability arrows and aim lines leave its bow (FxUnits.bow). */
   private readonly bow: Vec3Out = { x: 0, y: 0, z: 0 };
-  /** Where a basic attack's shot leaves (FxUnits.muzzle). */
   private readonly muzzle: Vec3Out = { x: 0, y: 0, z: 0 };
-  /** A shot's start and colour, for its trail. */
   private readonly shotTrail = { start: 0, colour: 0 };
   private readonly stun: StunState = { age: 0, left: 0 };
   private readonly sweep: SweepState = { head: 0, dir: 1, speed: 0, strength: 0 };
@@ -151,7 +124,6 @@ export class FxView {
   private readonly column: ColumnState = { bottom: 0, width: 1, strength: 0, landing: -1 };
   private readonly preyRing = { grow: 0, pulse: 0 };
   private readonly flying: ThrownState = { lift: 0, tumble: 0, way: 0 };
-  /** The side drawn as the near one, whose edges are blue (EFFECTS.sides). */
   side: Team = 'A';
   private drawn = false;
 
@@ -161,7 +133,6 @@ export class FxView {
     this.glows = new Layer(disc, light({ map: glowMap }), CAPACITY.glows, 5);
     this.sparks = new Layer(new THREE.IcosahedronGeometry(1, 0), light(), CAPACITY.sparks, 4);
     this.marks = new Layer(flatOn(new THREE.CircleGeometry(0.84, 6, Math.PI / 2)), light(), CAPACITY.marks, 1);
-    // Edges in the sides' colours and rings under units are painted, so they read on pale stone.
     this.edges = new Layer(flatOn(new THREE.RingGeometry(0.76, 0.88, 6, 1, Math.PI / 2)), paint(), CAPACITY.edges, 1, true);
     const ringMaterial = light({ side: THREE.DoubleSide });
     withBoardFade(ringMaterial);
@@ -169,21 +140,17 @@ export class FxView {
     this.scorches = new Layer(flatOn(new THREE.CircleGeometry(1, 9)), shade(), CAPACITY.scorches, 1);
     this.lines = new Layer(new THREE.CylinderGeometry(1, 1, 1, 5, 1, true), light(), CAPACITY.lines, 3);
     this.sideLines = new Layer(new THREE.CylinderGeometry(1, 1, 1, 5, 1, true), paint(), CAPACITY.lines, 3, true);
-    // A streak's painted edge, then its bright core over it.
     this.streakEdges = new Layer(new THREE.CylinderGeometry(1, 0.15, 1, 6, 1, true), paint(), CAPACITY.streaks, 3, true);
     this.streaks = new Layer(new THREE.CylinderGeometry(1, 0.15, 1, 6, 1, true), light(), CAPACITY.streaks, 4);
     this.arrows = new Layer(arrowGeometry(), faceted({ vertexColors: true, emissive: 0x3a2400 }), CAPACITY.arrows);
     this.orbs = new Layer(new THREE.IcosahedronGeometry(1, 0), new THREE.MeshBasicMaterial(), CAPACITY.orbs);
-    // A bolt of light: a faceted shard along +z, stretched as it is drawn.
     this.darts = new Layer(new THREE.OctahedronGeometry(1, 0), new THREE.MeshBasicMaterial(), CAPACITY.darts);
     this.stones = new Layer(new THREE.DodecahedronGeometry(1, 0), faceted(), CAPACITY.stones);
     this.stars = new Layer(starGeometry(), faceted({ color: EFFECTS.stun.colour, emissive: EFFECTS.stun.colour, emissiveIntensity: 0.9 }), CAPACITY.stars);
     this.shards = new Layer(new THREE.TetrahedronGeometry(1, 0), faceted(), CAPACITY.shards);
     this.dust = new Layer(new THREE.IcosahedronGeometry(1, 0), faceted({ transparent: true, opacity: 0.35, depthWrite: false }), CAPACITY.dust, 2);
     this.ribbons = new Layer(flatOn(new THREE.PlaneGeometry(1, 1)), light({ side: THREE.DoubleSide }), CAPACITY.ribbons, 3);
-    // Its corners towards ±z, as the board's hexes have them.
     this.hexRings = new Layer(flatOn(new THREE.RingGeometry(0.84, 1, 6, 1, Math.PI / 2)), light({ side: THREE.DoubleSide }), CAPACITY.hexRings, 2);
-    // Gifts. The band, and the Horn's rings and walls, stop at the board's edge, as shockwaves do.
     const sweepMaterial = light({ side: THREE.DoubleSide, vertexColors: true });
     withBoardFade(sweepMaterial);
     this.sweeps = new Layer(fading(flatOn(new THREE.PlaneGeometry(1, 1, 8, 1)), 'x', 0.5, -0.5), sweepMaterial, CAPACITY.sweeps, 1);
@@ -200,7 +167,6 @@ export class FxView {
     this.hornWalls = new Layer(fading(new THREE.CylinderGeometry(1, 1, 1, 24, 1, true).translate(0, 0.5, 0), 'y', 0, 1), wallMaterial, CAPACITY.hornRings, 2);
     this.seals = new Layer(flatOn(new THREE.RingGeometry(0.62, 1, 8, 1)), paint({ side: THREE.DoubleSide }), CAPACITY.seals, 5, true);
     const [shared, billboard] = [{ glows: this.glows, sparks: this.sparks, lines: this.lines }, this.billboard];
-    // A part's light takes the one it asks for, if nothing lights it brighter.
     const lamp: Lamp = (light, at, colour, intensity) => {
       if (intensity > this.lights[light].intensity) this.lamp(this.lights[light], at, colour, intensity);
     };
@@ -214,12 +180,10 @@ export class FxView {
     for (const layer of this.layers) this.group.add(layer.mesh);
   }
 
-  /** Every mesh of the effects, all of them, for compiling their shaders before the first is drawn. */
   get meshes(): readonly THREE.Object3D[] {
     return this.layers.map((layer) => layer.mesh);
   }
 
-  /** Draws nothing, as when no fight is shown. Whether that changed what is on screen. */
   hide(): boolean {
     if (!this.drawn) return false;
     for (const layer of this.layers) {
@@ -232,10 +196,8 @@ export class FxView {
     return true;
   }
 
-  /** Starts a frame: every layer empty, and the lights out. Then `drawFight` and `drawStarUps` fill them, and `end`. */
   begin(camera: THREE.Camera): void {
     this.drawn = true;
-    // Billboards face the camera from inside the turned group.
     this.unturn.copy(this.group.quaternion).invert();
     this.billboard.copy(this.unturn).multiply(camera.quaternion);
     for (let i = 0; i < this.layers.length; i++) this.layers[i]!.begin();
@@ -243,12 +205,10 @@ export class FxView {
     this.lights[1].intensity = 0;
   }
 
-  /** Ends a frame, sending what the layers hold to the GPU. */
   end(): void {
     for (let i = 0; i < this.layers.length; i++) this.layers[i]!.end();
   }
 
-  /** Fills the layers from the fight's effects live at the playback's display time. */
   drawFight(fx: Effects, playback: Playback, units: FxUnits): void {
     const time = playback.time;
     this.drawGathers(fx, playback, units, time);
@@ -267,11 +227,6 @@ export class FxView {
     for (let i = 0; i < this.parts.length; i++) this.parts[i]!.draw(fx, playback, units, time);
   }
 
-  /**
-   * Fills the layers with a Captain's file in planning (docs/viewer-spec.md section 5, The Captain's
-   * file): its hexes on the half on screen, lit faintly in their own colour, under the drop marker.
-   * `points` are their centres in the scene's frame.
-   */
   drawFile(points: readonly Point[]): void {
     const { file } = EFFECTS;
     for (let i = 0; i < points.length; i++) {
@@ -282,12 +237,6 @@ export class FxView {
     }
   }
 
-  /**
-   * Fills the layers with the star-ups' pieces (docs/viewer-spec.md section 4, Star-up): the spent
-   * copies' shards gathering into the kept copy, the flash, the hex rings, the hammer blow's sparks,
-   * the shell's shards as it cracks, and the pillar. Placed in the scene's frame, so the ones on the
-   * bench stay there while a fight with team B near is turned round.
-   */
   drawStarUps(list: readonly StarUpPieces[]): void {
     for (let n = 0; n < list.length; n++) {
       const pieces = list[n]!;
@@ -302,7 +251,6 @@ export class FxView {
     const { shards } = STAR_UP;
     const id = starUp.id % 1000;
     if (f.gathering) {
-      // Each spent copy's shards arc from where it stood into the kept copy's chest.
       for (let c = 0; c < starUp.spent.length; c++) {
         const sx = sources[3 * c]!;
         const sy = sources[3 * c + 1]!;
@@ -348,7 +296,6 @@ export class FxView {
       this.flat(this.hexRings, this.p.x, this.p.y, this.p.z, rings.from + (to - rings.from) * easeOut(r), 0, colour, 0.95 * (1 - r) ** 1.4);
     }
     if (f.sparks >= 0) {
-      // The hammer blow's sparks fly from the shell, with a glow where it strikes.
       const { blow } = STAR_UP;
       const age = f.sparks;
       const k = age / blow.sparkSeconds;
@@ -365,7 +312,6 @@ export class FxView {
       this.glow(this.p, 1.3, colour, 1.2 * (1 - k) ** 2);
     }
     if (f.crack >= 0) {
-      // The shell cracks off into shards that fly out, fall and shrink away.
       const tau = f.crack * STAR_UP.crack.seconds;
       for (let i = 0; i < STAR_UP.crack.shards; i++) {
         const key = id * 0.71 + i;
@@ -385,7 +331,6 @@ export class FxView {
       }
     }
     if (f.pillar >= 0) {
-      // A pillar of light: it shoots up, then thins and fades, with a white core.
       const { height, radius } = STAR_UP.pillar;
       const u = f.pillar;
       const grow = easeOut(Math.min(1, u / 0.18));
@@ -398,7 +343,6 @@ export class FxView {
     }
   }
 
-  /** A star-up's shard at a point in the scene's frame, in `this.colour`. */
   private shard(at: THREE.Vector3, turn: THREE.Quaternion, size: number): void {
     if (size <= 0.001) return;
     at.applyQuaternion(this.unturn);
@@ -413,7 +357,6 @@ export class FxView {
       if (!live(g, time)) continue;
       const k = fx.gatherStrength(g, time);
       if (k <= 0.001) continue;
-      // At its staff or hand: above its chest, a little ahead of it.
       const { x, z } = playback.positionInto(this.at, g.unit, time);
       const facing = units.facing(g.unit);
       const y = units.chest(g.unit) + 0.45;
@@ -445,10 +388,8 @@ export class FxView {
       const to = playback.positionInto(this.at, line.target, time);
       this.p2.set(to.x, units.chest(line.target), to.z);
       const width = aimLine.from + (aimLine.to - aimLine.from) * k;
-      // A broken cast's drops to nothing.
       const left = fx.aimStrength(line, time);
       if (left <= 0.001) continue;
-      // Edged in the side's colour, with the ability's colour down the middle.
       this.segment(this.sideLines, this.p, this.p2, width, this.sideColour(line.team), (0.25 + 0.6 * k * k) * left, true);
       this.segment(this.lines, this.p, this.p2, width * 0.5, line.colour, (0.3 + 0.7 * k * k) * left);
     }
@@ -460,8 +401,6 @@ export class FxView {
       const m = fx.missiles[n]!;
       if (!live(m, time)) continue;
       const f = fx.missileInto(this.flight, m, time);
-      // A lob leaves the caster's hand or staff, above its chest, and comes down on the ground; an
-      // archer's arrow leaves its bow.
       let fromY = units.chest(m.from) + (m.lob ? 0.45 : 0);
       if (m.kind === 'arrow' && !m.lob && units.bow(m.from, this.bow)) {
         f.fromX += this.bow.x;
@@ -494,7 +433,6 @@ export class FxView {
           this.colour.setHex(stone.colour);
           this.stones.put(this.matrix, this.colour);
           if (!m.lob) {
-            // A thrown stone streaks like an arrow, shorter, so a small one reads on pale stone.
             this.along(this.p3, f, fromY, toY, arc, Math.max(0, f.share - streak.stoneLength / length));
             this.streak(this.p3, this.p, m.colour);
           }
@@ -503,7 +441,7 @@ export class FxView {
           break;
         }
         default: {
-          if (!m.lob && m.kind === 'bolt') break; // A spell bolt is living fire (bolts.ts, isSpellBolt); a fireball or a lobbed bolt a bright core with a glowing trail.
+          if (!m.lob && m.kind === 'bolt') break;
           const fire = m.kind === 'fireball';
           this.e.set(time * 0.3, time * 0.23, 0);
           this.q.setFromEuler(this.e);
@@ -517,21 +455,13 @@ export class FxView {
     }
   }
 
-  /**
-   * Ranged basic attacks' shots in flight (docs/viewer-spec.md section 5, Projectiles), in their
-   * shooter's look: from where its attack clip looses them, its muzzle, or an archer's bow, turned the
-   * way it faces, to the target's chest wherever it is, in a shallow arc; with a flash at the muzzle
-   * as each leaves. Their impacts are effects.ts's bursts.
-   */
   private drawShots(playback: Playback, units: FxUnits, time: number): void {
     const { shot } = EFFECTS;
     const { projectiles } = playback;
     for (let n = 0; n < projectiles.length; n++) {
       const pr = projectiles[n]!;
-      // It leaves as the shooter's attack clip looses it, and is gone as it lands.
       if (time < pr.startTick || time >= pr.hitTick) continue;
       const look = units.shot(pr.source);
-      // From its muzzle where the shooter stood as it loosed, or else ahead of its chest the way it shoots.
       const f = this.flight;
       let fromY: number;
       if (units.muzzle(pr.source, this.muzzle)) {
@@ -553,7 +483,6 @@ export class FxView {
       const arc = shot.arc[look.kind] * ground;
       const length = Math.hypot(ground, toY - fromY) || 1;
       this.along(this.p, f, fromY, toY, arc, f.share);
-      // Pointing along its flight, a little ahead.
       this.along(this.p2, f, fromY, toY, arc, Math.min(1, f.share + 0.02));
       if (this.p2.distanceToSquared(this.p) < 1e-10) this.p2.set(f.toX, toY, f.toZ);
       this.look.lookAt(this.p2, this.p, UP);
@@ -578,7 +507,6 @@ export class FxView {
           break;
         }
         default: {
-          // A shard of light, spinning about its flight, in a glow with a trail of glows behind it.
           const { bolt } = shot;
           this.q.multiply(this.spin.setFromAxisAngle(FORWARD, time * 0.6));
           this.matrix.compose(this.p, this.q, this.s.set(bolt.size, bolt.size, bolt.size * bolt.stretch));
@@ -589,7 +517,6 @@ export class FxView {
           this.trail(f, fromY, toY, arc, pr.hitTick - pr.startTick, time, this.shotTrail, bolt.trail, bolt.trailSize, 0.85);
         }
       }
-      // The flash at the muzzle as it leaves.
       const flash = (time - pr.startTick) / (shot.flash.seconds * T);
       if (flash < 1) {
         this.p.set(f.fromX, fromY, f.fromZ);
@@ -599,10 +526,6 @@ export class FxView {
     }
   }
 
-  /**
-   * A streak from `tail` to `head`: a wide edge painted in a deep, saturated cut of `colour`, which
-   * reads on pale stone and shells, and a bright core of light in `colour` down its middle.
-   */
   private streak(tail: THREE.Vector3, head: THREE.Vector3, colour: number, width = 1): void {
     const { streak } = EFFECTS;
     this.tint.setHex(colour).getHSL(this.hsl);
@@ -611,7 +534,6 @@ export class FxView {
     this.segment(this.streaks, tail, head, streak.width * width, colour, 1);
   }
 
-  /** Glowing copies behind a missile, each further back in time, smaller and fainter. */
   private trail(f: MissileState, fromY: number, toY: number, arc: number, span: number, time: number, m: { start: number; colour: number }, count: number, size: number, strength: number): void {
     for (let i = 0; i < count; i++) {
       const back = time - i * TRAIL_GAP;
@@ -628,7 +550,6 @@ export class FxView {
     for (let n = 0; n < fx.ribbons.length; n++) {
       const r = fx.ribbons[n]!;
       if (!live(r, time)) continue;
-      // A swap's is thinner and fainter than a charge's, without its dust or glow.
       const strength = fx.ribbonStrength(r, time) * (r.swap ? EFFECTS.swap.strength : 1);
       const width = ribbon.width * (r.swap ? EFFECTS.swap.width : 1);
       const head = Math.min(time, r.arrive);
@@ -649,7 +570,6 @@ export class FxView {
         this.p.copy(this.p2);
       }
       if (r.swap) continue;
-      // Dust thrown up from the hooves, a puff every few ticks of the charge.
       const every = dust.every * T;
       for (let tk = r.start; tk <= Math.min(time, r.arrive); tk += every) {
         const age = (time - tk) / (dust.seconds * T);
@@ -671,17 +591,11 @@ export class FxView {
     }
   }
 
-  /**
-   * Units an ability moves (docs/viewer-spec.md section 5, Knockback and Travel): a knockback's dust,
-   * kicked up at its feet as it sets off and trailing behind it, and a thrown unit's trail of glows
-   * along its arc, as a lob's. The thrown unit itself the scene lifts (effects.ts, thrownInto).
-   */
   private drawDisplacements(fx: Effects, playback: Playback, units: FxUnits, time: number): void {
     const { knockback, dust } = EFFECTS;
     for (let n = 0; n < fx.knockDust.length; n++) {
       const d = fx.knockDust[n]!;
       if (!live(d, time)) continue;
-      // The kick as it sets off: puffs thrown out round its feet.
       const kickAge = (time - d.start) / (knockback.seconds * 1.6 * T);
       if (kickAge < 1) {
         const at = playback.positionInto(this.at, d.unit, d.start);
@@ -694,7 +608,6 @@ export class FxView {
           this.dust.put(this.matrix, this.colour.setHex(dust.colour));
         }
       }
-      // A puff every few ticks of the way, each fading.
       const every = knockback.every * T;
       for (let tk = d.start; tk <= Math.min(time, d.arrive); tk += every) {
         const age = (time - tk) / (knockback.seconds * T);
@@ -730,7 +643,6 @@ export class FxView {
       const b = fx.bursts[n]!;
       if (!live(b, time)) continue;
       const age = (time - b.start) / T;
-      // From the unit's chest where it stood as it was reached, or the point.
       if (b.unit === null) this.p.set(b.x, b.y, b.z);
       else {
         const at = playback.positionInto(this.at, b.unit, b.start);
@@ -758,7 +670,6 @@ export class FxView {
         this.sparks.put(this.matrix, this.colour.setHex(b.colour));
       }
       if (b.heart) {
-        // The heart of a lob's blast: a big glow, and light on the ground round it.
         const k = kick(time - b.start, 0.5 * T, 0.1);
         this.p2.set(b.x, 0.6, b.z);
         this.glow(this.p2, 4.5, b.colour, 1.4 * k);
@@ -778,10 +689,6 @@ export class FxView {
     }
   }
 
-  /**
-   * A broken cast's fizzle: a few dull sparks from where its glow gathered (drawGathers), which
-   * scatter a little and fall, shrinking, with a faint puff at their heart.
-   */
   private drawFizzles(fx: Effects, playback: Playback, units: FxUnits, time: number): void {
     const { fizzle } = EFFECTS.interrupt;
     for (let n = 0; n < fx.fizzles.length; n++) {
@@ -830,7 +737,6 @@ export class FxView {
       this.matrix.compose(this.p, this.q.identity(), this.s.setScalar(scorch.radius * (0.7 + 0.3 * easeOut(x * 4))));
       this.scorches.put(this.matrix, this.colour);
     }
-    // The Nazgûl's prey: its hex lit and outlined in the hunting side's colour, with a ping running out from it.
     const { prey } = EFFECTS;
     for (let n = 0; n < fx.preys.length; n++) {
       const mark = fx.preys[n]!;
@@ -845,7 +751,6 @@ export class FxView {
   }
 
   private drawStatuses(fx: Effects, playback: Playback, units: FxUnits, time: number): void {
-    // Stars circling a stunned unit's head.
     const { stun } = EFFECTS;
     for (let unit = 0; unit < units.count(); unit++) {
       if (!fx.stunInto(this.stun, unit, time)) continue;
@@ -862,8 +767,6 @@ export class FxView {
         this.stars.put(this.matrix, this.colour.setHex(0xffffff));
       }
     }
-    // A Hobbit's gold flare where a stun's stars would have circled, as it shrugs the stun off: a glow
-    // swelling and fading, and a ring of sparks flying out round its head.
     const { shrug } = EFFECTS;
     for (let n = 0; n < fx.shrugFlares.length; n++) {
       const f = fx.shrugFlares[n]!;
@@ -871,7 +774,6 @@ export class FxView {
       const x = through(f, time);
       const { x: ux, z: uz } = playback.positionInto(this.at, f.unit, time);
       if (f.feet) {
-        // At its feet, on the side the blow came from: the motes thrown out along the ground there.
         const { x: sx, z: sz } = playback.positionInto(this.at, f.source, f.start);
         const toward = Math.atan2(sx - ux, sz - uz);
         const fx0 = ux + Math.sin(toward) * shrug.side;
@@ -898,7 +800,6 @@ export class FxView {
         this.sparks.put(this.matrix, this.colour.setHex(shrug.colour));
       }
     }
-    // A silenced unit's seal of mist over its head, turning slowly.
     const { silence } = EFFECTS;
     for (let n = 0; n < fx.seals.length; n++) {
       const seal = fx.seals[n]!;
@@ -921,7 +822,6 @@ export class FxView {
         this.dust.put(this.matrix, this.colour.setHex(silence.mist));
       }
     }
-    // A taunt's line from the taunted unit's chest to its taunter's, in the taunter's side's colour.
     const { taunt } = EFFECTS;
     const pulse = fx.tauntPulse(time);
     for (let unit = 0; unit < units.count(); unit++) {
@@ -933,7 +833,6 @@ export class FxView {
       this.p2.set(to.x, units.chest(taunter), to.z);
       this.segment(this.sideLines, this.p, this.p2, taunt.width, this.sideColour(units.team(taunter)), taunt.strength * pulse, true);
     }
-    // An execute's slash across the unit, facing the camera: cutting across, then fading.
     const { execute } = EFFECTS;
     for (let n = 0; n < fx.slashes.length; n++) {
       const slash = fx.slashes[n]!;
@@ -975,7 +874,6 @@ export class FxView {
         this.q.setFromEuler(this.e);
         const size = (shards.size[0] + (shards.size[1] - shards.size[0]) * hash(key, 9)) * (1 - easeIn(share));
         this.matrix.compose(this.p, this.q, this.s.setScalar(size));
-        // The livery, and a darker cut of it, so the facets read.
         this.colour.setHex(livery);
         if (i % 3 === 2) this.colour.multiplyScalar(0.55);
         this.shards.put(this.matrix, this.colour);
@@ -983,11 +881,6 @@ export class FxView {
     }
   }
 
-  /**
-   * The Gifts that acted at tick 0 (docs/viewer-spec.md section 5, Effects, Gifts): stat Gifts' sweeps
-   * lighting the hexes of their half and the rings at their units' feet, mana Gifts' fireworks, Light
-   * of Valinor's columns and the Horn's rings. effects.ts says what shows under reduced motion.
-   */
   private drawGifts(fx: Effects, playback: Playback, units: FxUnits, time: number): void {
     const { sweep, ring, mana, column, horn } = GIFT_FX;
     for (let n = 0; n < fx.giftSweeps.length; n++) {
@@ -995,10 +888,8 @@ export class FxView {
       const state = fx.sweepInto(this.sweep, s, this.side, time);
       if (state.strength <= 0) continue;
       const half = TEAM_HALVES[s.team];
-      // The band, its head bright, trailing behind it.
       const depth = Math.abs(half.back - half.middle);
       this.flat(this.sweeps, state.head - (state.dir * sweep.band) / 2, GROUND.mark + 0.004, (half.back + half.middle) / 2, 1, state.dir > 0 ? 0 : Math.PI, s.colour, sweep.strength * state.strength, sweep.band, depth);
-      // Each hex of the half lights as the head passes it.
       for (let i = 0; i < half.hexes.length; i++) {
         const h = half.hexes[i]!;
         const l = sweepLight(state, h.x);
@@ -1023,14 +914,12 @@ export class FxView {
       const chest = units.chest(f.unit);
       const top = chest / 0.85 + mana.above;
       if (age < mana.rise) {
-        // A mote rising from its chest.
         this.p.set(x, chest + (top - chest) * easeOut(age / mana.rise), z);
         this.matrix.compose(this.p, this.q.identity(), this.s.setScalar(mana.size * 1.2));
         this.sparks.put(this.matrix, this.colour.setHex(0xffffff).lerp(this.tint.setHex(f.colour), 0.5));
         this.glow(this.p, 0.45, f.colour, 0.9);
         continue;
       }
-      // Bursting over its head, the sparks flying out every way and falling.
       const t = age - mana.rise;
       const life = mana.seconds - mana.rise;
       this.p.set(x, top, z);
@@ -1047,14 +936,12 @@ export class FxView {
         const drag = 3;
         const travel = ((1 - Math.exp(-drag * t)) / drag) * speed;
         this.p2.set(x + Math.cos(angle) * across * travel, Math.max(0.05, top + rise * travel - 0.5 * mana.gravity * t * t), z + Math.sin(angle) * across * travel);
-        // A faceted shard streaking the way it flies.
         const v = speed * Math.exp(-drag * t);
         this.d.set(Math.cos(angle) * across * v, rise * v - mana.gravity * t, Math.sin(angle) * across * v);
         if (this.d.lengthSq() < 1e-8) this.d.set(0, -1, 0);
         this.q.setFromUnitVectors(FORWARD, this.d.normalize());
         const size = mana.size * (0.7 + 0.6 * hash(key, 4)) * (1 - easeIn(k));
         this.matrix.compose(this.p2, this.q, this.s.set(size, size, size * mana.stretch));
-        // Every third a paler cut, so the burst twinkles.
         this.colour.setHex(f.colour);
         if (j % 3 === 0) this.colour.lerp(this.tint.setHex(0xffffff), 0.6);
         this.giftShards.put(this.matrix, this.colour);
@@ -1075,7 +962,6 @@ export class FxView {
         this.columns.put(this.matrix, this.colour.setHex(0xfff6dc).multiplyScalar(1.4 * column.strength * state.strength));
       }
       if (state.landing >= 0) {
-        // Where it lands: a flash, and its hex lit gold.
         const k = state.landing;
         this.p.set(x, 0.35, z);
         this.glow(this.p, column.glow * (0.6 + 0.4 * k), column.colour, k * k);
@@ -1094,32 +980,25 @@ export class FxView {
     }
   }
 
-  /** How high a thrown unit is lifted at `time`, so what is drawn on it flies with it; 0 for any other. */
   private lift(fx: Effects, unit: number, time: number): number {
     return fx.thrownInto(this.flying, unit, time) ? this.flying.lift : 0;
   }
 
-  /** A deep cut of a colour, its hue and saturation at `lightness`, painted under light so it reads on pale stone. */
   private deep(colour: number, lightness: number): number {
     this.tint.setHex(colour).getHSL(this.hsl);
     return this.tint.setHSL(this.hsl.h, this.hsl.s, lightness).getHex();
   }
 
-  // Placing pieces
-
-  /** A point `share` of the way along a missile's path, `arc` above the line at its middle. */
   private along(out: THREE.Vector3, f: MissileState, fromY: number, toY: number, arc: number, share: number): THREE.Vector3 {
     return out.set(f.fromX + (f.toX - f.fromX) * share, fromY + (toY - fromY) * share + arc * 4 * share * (1 - share), f.fromZ + (f.toZ - f.fromZ) * share);
   }
 
-  /** A glow at a point, facing the camera, `size` across, in `colour` at `strength`. */
   private glow(at: THREE.Vector3, size: number, colour: number, strength: number): void {
     if (strength <= 0.001) return;
     this.matrix.compose(at, this.billboard, this.s.setScalar(size));
     this.glows.put(this.matrix, this.colour.setHex(colour).multiplyScalar(Math.min(1.5, strength)));
   }
 
-  /** A piece lying on the ground, turned `yaw` about the vertical, scaled by `scale`, or `sx` across and `sz` along. */
   private flat(layer: Layer, x: number, y: number, z: number, scale: number, yaw: number, colour: number, strength: number, sx = scale, sz = scale): void {
     if (strength <= 0.001) return;
     this.p.set(x, y, z);
@@ -1129,7 +1008,6 @@ export class FxView {
     layer.put(this.matrix, this.colour.setHex(colour).multiplyScalar(strength));
   }
 
-  /** A piece lying on the ground in a layer with alpha, painted in `colour` at `opacity`. */
   private paintFlat(layer: Layer, x: number, y: number, z: number, scale: number, colour: number, opacity: number): void {
     if (opacity <= 0.001) return;
     this.p.set(x, y, z);
@@ -1137,7 +1015,6 @@ export class FxView {
     layer.put(this.matrix, this.colour.setHex(colour), Math.min(1, opacity));
   }
 
-  /** A unit cylinder stretched from `a` to `b`, `radius` thick; `painted`, at `strength` opacity. */
   private segment(layer: Layer, a: THREE.Vector3, b: THREE.Vector3, radius: number, colour: number, strength: number, painted = false): void {
     this.d.subVectors(b, a);
     const length = this.d.length();
@@ -1149,7 +1026,6 @@ export class FxView {
     else layer.put(this.matrix, this.colour.setHex(colour).multiplyScalar(strength));
   }
 
-  /** Puts a point light at a point in the group, in world space. */
   private lamp(lamp: THREE.PointLight, at: THREE.Vector3, colour: number, intensity: number): void {
     lamp.position.copy(at).applyQuaternion(this.group.quaternion);
     lamp.color.setHex(colour);

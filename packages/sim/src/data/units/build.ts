@@ -1,13 +1,6 @@
-// The building blocks abilities are written with (docs/sim-spec.md section 10.3): selectors,
-// effects and steps, as the unit tables in this folder use them. Ability numbers are percents of the
-// base values in rules.ts, so "1.2 D" in the docs is `damage(120)` and "0.6 S" is `shield(60)`.
-// Other percentages are whole numbers too, and durations are in seconds.
-
 import type { OriginId } from '../traits.js';
 import type { AbilityStep, BonusVs, BuffStat, DamageType, Effect, Selector, UnitSelector } from '../ability-types.js';
 import type { SummonId } from '../units.js';
-
-// Selectors
 
 export const SELF: UnitSelector = { kind: 'self' };
 export const TARGET: UnitSelector = { kind: 'target' };
@@ -31,8 +24,6 @@ export const areaAtThrowLanding = (radius: number): Selector => ({ kind: 'area',
 export const lineThroughTarget = (length: number | 'edge'): Selector => ({ kind: 'line', length });
 export const bounce = (count: number, jump: number): Selector => ({ kind: 'bounce', count, jump });
 
-// Effects
-
 type DamageOptions = Partial<Pick<Extract<Effect, { kind: 'damage' }>, 'hits' | 'canCrit' | 'bonusVs' | 'killBuff'>>;
 
 export const damage = (pct: number, type: DamageType = 'physical', options: DamageOptions = {}): Effect => ({
@@ -46,7 +37,6 @@ export const slow = (pct: number, seconds: number): Effect => ({ kind: 'slow', p
 export const shield = (pct: number): Effect => ({ kind: 'shield', pct });
 export const heal = (pct: number): Effect => ({ kind: 'heal', pct });
 export const healFromDamage = (pct: number): Effect => ({ kind: 'healFromDamage', pct });
-/** A buff for `seconds`, or with none, for the rest of the fight. */
 export const buff = (stat: BuffStat, amount: number, seconds?: number): Effect =>
   seconds === undefined ? { kind: 'buff', stat, amount } : { kind: 'buff', stat, amount, seconds };
 export const reduceResists = (pct: number, seconds: number, bonusVs?: BonusVs): Effect => ({
@@ -73,8 +63,6 @@ export const drainMana = (amount: number): Effect => ({ kind: 'drainMana', amoun
 export const despair = (pct: number, seconds: number): Effect => ({ kind: 'despair', pct, seconds });
 export const grace = (pct: number, seconds: number): Effect => ({ kind: 'grace', pct, seconds });
 export const poison = (pct: number, seconds: number, type: DamageType, woundedPct: number): Effect => ({ kind: 'poison', pct, seconds, type, woundedPct });
-
-// Steps
 
 export const step = (select: Selector, ...effects: Effect[]): AbilityStep => ({ select, effects });
 export const after = (delaySeconds: number, ...steps: AbilityStep[]): AbilityStep => ({ delaySeconds, steps });

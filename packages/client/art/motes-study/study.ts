@@ -1,9 +1,3 @@
-// The motes study (README.md): Mordor, the default arena, with the game's board, lights, fog, blur
-// and grade and a few idling units, and five ambient layers to turn on and off and tune, so the
-// person can pick what moves in it. Not part of the game.
-//
-// Open /art/motes-study/index.html in `pnpm dev`, or build it to share with build.mjs.
-
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -20,9 +14,6 @@ import { Ash, Breath, Embers, Firelight, Gusts, Shimmer, Smoke, bankSpots, readA
 
 const LOOK = ARENAS.mordor;
 
-// ---------------------------------------------------------------------------------------------
-// The choices
-
 interface Slider {
   readonly key: string;
   readonly label: string;
@@ -36,7 +27,6 @@ interface Toggle {
   readonly key: string;
   readonly label: string;
   readonly value: boolean;
-  /** The slider it turns on and off. */
   readonly slider?: string;
 }
 interface Option {
@@ -251,22 +241,15 @@ function restore(): State {
     if (typeof saved.units === 'boolean') fresh.units = saved.units;
     if (typeof saved.freeze === 'boolean') fresh.freeze = saved.freeze;
     if (typeof saved.wind === 'number') fresh.wind = saved.wind;
-  } catch {
-    // No storage, or something unreadable in it: start afresh.
-  }
+  } catch {}
   return fresh;
 }
 let state = restore();
 function save(): void {
   try {
     localStorage.setItem(STORE, JSON.stringify(state));
-  } catch {
-    // Not remembered, then.
-  }
+  } catch {}
 }
-
-// ---------------------------------------------------------------------------------------------
-// The scene, as the game draws it
 
 const stage = document.getElementById('stage')!;
 const statusEl = document.getElementById('status')!;
@@ -279,8 +262,6 @@ const post = new Post();
 const shimmerTarget: { current: THREE.WebGLRenderTarget | null } = {
   current: null,
 };
-// The shimmer needs the graded frame as a texture: while it is on, what Post draws to the canvas
-// goes to the shimmer's target instead.
 const toTarget = renderer.setRenderTarget.bind(renderer);
 renderer.setRenderTarget = (target, face, level) => toTarget(target ?? shimmerTarget.current, face, level);
 
@@ -294,7 +275,6 @@ sun.position.set(...LOOK.lights.sunFrom);
 scene.add(sun);
 post.setGrade(LOOK.grade);
 
-// The board and the bench, as scene.ts draws them.
 function tiles(): THREE.Group {
   const group = new THREE.Group();
   const lathe = (radius: number, sides: number) =>
@@ -328,7 +308,6 @@ function tiles(): THREE.Group {
 }
 scene.add(tiles());
 
-// The board and bench on the ground, which the layers keep clear.
 const rect = {
   minX: Infinity,
   minZ: Infinity,
@@ -351,9 +330,6 @@ for (let slot = 0; slot < PLAYER.benchSize; slot++) {
 }
 shared.uBoard.value.set(rect.minX, rect.minZ, rect.maxX, rect.maxZ);
 const fromBoard = (x: number, z: number) => Math.hypot(Math.max(rect.minX - x, 0, x - rect.maxX), Math.max(rect.minZ - z, 0, z - rect.maxZ));
-
-// ---------------------------------------------------------------------------------------------
-// Units idling on the board, with their health bars, to judge the layers against.
 
 const CAST: readonly {
   unit: UnitId;
@@ -423,9 +399,6 @@ async function placeUnits(): Promise<void> {
   });
 }
 
-// ---------------------------------------------------------------------------------------------
-// The arena and the layers
-
 interface Layers {
   readonly embers: Embers;
   readonly ash: Ash;
@@ -446,7 +419,6 @@ async function loadArena(): Promise<void> {
   if (shippedAsJson(url)) await preload(url, progress);
   const gltf = await new GLTFLoader().loadAsync(url, (event) => progress(event.loaded, event.total));
   const arena = gltf.scene;
-  // As arena.ts has it: shaded flat, and never moving.
   arena.traverse((object) => {
     if (!(object instanceof THREE.Mesh)) return;
     const material = object.material as THREE.Material;
@@ -458,7 +430,6 @@ async function loadArena(): Promise<void> {
 
   const parts = readArena(arena, (x, z) => fromBoard(x, z) < 2);
   const spawns: Spawn[] = [];
-  // Mostly the rivers, a few sparks from the cracks, mixed so any amount has both.
   for (let i = 0, k = 0; spawns.length < 2000 && (i < parts.lava.length || k < parts.cracks.length); ) {
     if (spawns.length % 6 === 5 && k < parts.cracks.length) spawns.push({ p: parts.cracks[k++]!, kind: 1 });
     else if (i < parts.lava.length) spawns.push({ p: parts.lava[i++]!, kind: 0 });
@@ -510,9 +481,6 @@ function apply(): void {
   gusts.uniforms.uSpeed.value = s.gusts.speed as number;
 }
 
-// ---------------------------------------------------------------------------------------------
-// The camera
-
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.minDistance = CAMERA_LIMITS.minDistance;
@@ -539,9 +507,6 @@ function resize(): void {
   camera.updateProjectionMatrix();
 }
 new ResizeObserver(resize).observe(stage);
-
-// ---------------------------------------------------------------------------------------------
-// Drawing
 
 const clock = { time: 0, last: performance.now() };
 const frameTimes: number[] = [];
@@ -579,9 +544,6 @@ setInterval(() => {
   const mean = frameTimes.reduce((s, x) => s + x, 0) / Math.max(1, frameTimes.length);
   fpsEl.textContent = mean > 0 ? `${Math.round(1 / mean)} fps` : '';
 }, 500);
-
-// ---------------------------------------------------------------------------------------------
-// The panel
 
 const optionsEl = document.getElementById('options')!;
 const presetsEl = document.getElementById('presets')!;
@@ -639,7 +601,6 @@ function sync(): void {
   save();
 }
 
-/** The choice in words, to paste back into the conversation. */
 function summary(): string {
   const on = OPTIONS.map((o, i) => ({ o, i })).filter(({ o }) => state[o.id].on);
   if (on.length === 0) return 'Nothing: Mordor as it is today.';
@@ -691,8 +652,6 @@ document.addEventListener('click', (event) => {
   }
 });
 
-// ---------------------------------------------------------------------------------------------
-
 frame(state.camera);
 sync();
 resize();
@@ -710,7 +669,6 @@ void Promise.all([
 
 declare global {
   interface Window {
-    /** For render.mjs: sets the state and the time, and draws. */
     study: {
       set(next: Partial<State>): void;
       ready(): boolean;

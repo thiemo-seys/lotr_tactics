@@ -18,20 +18,17 @@ function setup(gold = 100, seed = 1) {
   return { pool, player, context };
 }
 
-/** Puts a unit straight into the shop, taking it from the pool. */
 function stock(player: Player, pool: Pool, slot: number, unitId: UnitId): void {
   pool.take(unitId);
   player.shop[slot] = unitId;
 }
 
-/** Gives the player a unit at a place, taking its copies from the pool. */
 function give(player: Player, pool: Pool, place: Place, unitId: UnitId, star: Star = 1, id = 100, items: readonly ItemId[] = []): void {
   pool.take(unitId, copiesIn(star));
   if ('bench' in place) player.bench[place.bench] = { id, unitId, star, items };
   else player.board[boardSlot(place)] = { id, unitId, star, items };
 }
 
-/** Copies of each unit in the pool, the shop and owned units. */
 function copies(pool: Pool, players: readonly Player[]): Map<UnitId, number> {
   const total = new Map(UNIT_IDS.map((id) => [id, pool.count(id)]));
   for (const player of players) {
@@ -52,7 +49,6 @@ describe('buying', () => {
     give(player, pool, { bench: 0 }, 'gimli');
     stock(player, pool, 2, 'frodo');
     expect(player.buy(2)).toEqual({ ok: true });
-    // Frodo is a 4-cost (design.md section 5).
     expect(player.gold).toBe(6);
     expect(player.shop[2]).toBeNull();
     expect(player.bench[1]).toMatchObject({ unitId: 'frodo', star: 1 });
@@ -152,13 +148,11 @@ describe('gaining a unit', () => {
     player.gain('pippin');
     expect(player.waiting).toEqual(['merry', 'pippin']);
     expect(copies(pool, [player])).toEqual(STARTING_COPIES);
-    // A third Sam merges at once and frees a slot, which the oldest waiting unit takes.
     pool.take('sam');
     player.gain('sam');
     expect(player.bench[0]!.star).toBe(2);
     expect(player.bench[1]!.unitId).toBe('merry');
     expect(player.waiting).toEqual(['pippin']);
-    // Selling a bench unit frees its slot for the next waiting unit.
     expect(player.sell({ bench: 3 }).ok).toBe(true);
     expect(player.waiting).toEqual([]);
     expect(player.bench[3]!.unitId).toBe('pippin');
@@ -308,7 +302,6 @@ describe('items', () => {
     expect(addItem(['anduril', 'staff'], 'blade')).toEqual(['anduril', 'glamdring']);
     expect(addItem(['anduril'], 'phial')).toEqual(['anduril', 'phial']);
     expect(addItem(['sting'], 'blade')).toEqual(['sting', 'blade']);
-    // A full unit still takes a component that completes its lone one.
     expect(addItem(['anduril', 'phial', 'bow'], 'bow')).toEqual(['anduril', 'phial', 'galadhrim-bow']);
     expect(addItem(['anduril', 'phial', 'sting'], 'bow')).toBeNull();
     expect(addItem(['anduril', 'phial', 'bow'], 'grond')).toBeNull();
@@ -357,7 +350,6 @@ describe('items', () => {
     give(player, pool, { bench: 2 }, 'sam', 1, 101, ['cloak', 'phial', 'grond']);
     stock(player, pool, 0, 'sam');
     expect(player.buy(0).ok).toBe(true);
-    // The Cloak completes the Blade; the Phial fills the third place, and the Grond goes back.
     expect(unitAt(player, { col: 3, row: 3 })).toEqual({ id: 100, unitId: 'sam', star: 2, items: ['anduril', 'sting', 'phial'] });
     expect(player.bench[2]).toBeNull();
     expect(player.items).toEqual(['grond']);
@@ -537,7 +529,6 @@ describe('copies', () => {
       expect(player.boardCount()).toBeLessThanOrEqual(player.level);
     }
     expect(copies(pool, players)).toEqual(STARTING_COPIES);
-    // Merges happen at once, so nobody owns three copies at 1★ or 2★.
     for (const player of players) {
       for (const star of [1, 2]) {
         for (const id of UNIT_IDS) {

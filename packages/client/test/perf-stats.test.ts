@@ -4,12 +4,10 @@ import { FrameProbe, FrameStats, GRAPH_FRAMES, PartTimes, formatBytes, formatCou
 describe('FrameStats', () => {
   it('counts the frames of the last second, the ones drawn, and their average and worst time', () => {
     const stats = new FrameStats();
-    // 60 frames 1000/60 ms apart over a second, every other one drawn, then one 50 ms hitch.
     let at = 0;
     for (let i = 0; i < 60; i++) stats.add((at += 1000 / 60), 1000 / 60, i % 2 === 0);
     stats.add((at += 50), 50, true);
     const summary = stats.summary(at);
-    // The first frame, a whole second before the hitch, is out of the window.
     expect(summary.fps).toBe(59);
     expect(summary.drawn).toBe(30);
     expect(summary.worstMs).toBe(50);
@@ -20,7 +18,6 @@ describe('FrameStats', () => {
     const stats = new FrameStats();
     for (let i = 1; i <= 400; i++) stats.add(i * 20, 20, true);
     expect(stats.graph()).toHaveLength(GRAPH_FRAMES);
-    // 20 ms frames: a second holds 50, and a minute later nothing is left.
     expect(stats.summary(8000).fps).toBe(50);
     expect(stats.summary(60_000)).toEqual({ fps: 0, drawn: 0, averageMs: 0, worstMs: 0, low: 1000 / 20 });
     stats.clear();
@@ -30,11 +27,8 @@ describe('FrameStats', () => {
 
 describe('lowFps', () => {
   it('gives the frame rate of the slowest 1% of frames, at least one, from their average time', () => {
-    // 99 smooth frames and one slow one: the slowest 1% is that frame.
     expect(lowFps([...Array<number>(99).fill(10), 100])).toBe(10);
-    // 199 smooth frames and one slow one: the slowest 1% is it and a smooth one, 55 ms on average.
     expect(lowFps([...Array<number>(199).fill(10), 100])).toBeCloseTo(1000 / 55, 6);
-    // Fewer than 100 frames: the slowest alone.
     expect(lowFps([10, 40, 20])).toBe(25);
     expect(lowFps([])).toBeNull();
   });
@@ -49,7 +43,6 @@ describe('PartTimes', () => {
       { name: 'update', ms: 2 },
       { name: 'draw', ms: 10 },
     ]);
-    // One slow frame moves the average a tenth of the way.
     parts.add('draw', 20);
     expect(parts.get('draw')).toBeCloseTo(11, 6);
     for (let i = 0; i < 200; i++) parts.add('draw', 20);
@@ -75,7 +68,6 @@ describe('FrameProbe', () => {
       { name: 'update', ms: 1 },
       { name: 'draw', ms: 4 },
     ]);
-    // The first frame starts the count; the next two are 16 ms apart, the second of them drawn.
     expect(probe.frames.summary(32)).toMatchObject({ fps: 2, drawn: 1, averageMs: 16 });
   });
 
@@ -108,7 +100,6 @@ describe('FrameProbe across a hidden tab', () => {
     probe.end();
     probe.begin(16);
     probe.end();
-    // Hidden for 30 seconds: no frames, then the page is shown again.
     probe.skipGap();
     probe.begin(30_016);
     probe.end();

@@ -32,7 +32,6 @@ import {
 
 const unit = (id: number, star: Star): OwnedUnit => ({ id, unitId: 'sam', star, items: [] });
 
-/** A player with these units on the bench, at this level. */
 const player = (level: number, stars: Star[] = []): PlayerView =>
   ({ seat: 0, level, placement: null, bench: stars.map((star, i) => unit(i + 1, star)), board: [] }) as unknown as PlayerView;
 
@@ -52,7 +51,6 @@ describe('sounds', () => {
         expect(tone.gain, name).toBeGreaterThan(0);
         expect(tone.gain, name).toBeLessThanOrEqual(50);
       }
-      // Tones that sound at once add up; the limiter catches a little more.
       const startsTogether = (at: number) => sound.tones.filter((t) => (t.at ?? 0) <= at && at < (t.at ?? 0) + t.attack + t.decay);
       for (const tone of sound.tones) {
         const total = startsTogether((tone.at ?? 0) + tone.attack).reduce((sum, t) => sum + t.gain, 0);
@@ -91,9 +89,7 @@ describe('the music', () => {
 
   it('sounds the call to arms when the calm music gives way to the person’s fight, and only then', () => {
     expect(callToArmsFor('calm', 'fight')).toBe(true);
-    // Opening on a fight already playing.
     expect(callToArmsFor(null, 'fight')).toBe(false);
-    // A person who is out goes from the end straight to each round's results, with no fight of their own.
     expect(musicFor('results')).toBe('battle');
     expect(callToArmsFor(musicFor('over'), 'results')).toBe(false);
     expect(callToArmsFor('calm', 'waiting')).toBe(false);
@@ -114,12 +110,9 @@ describe('the music', () => {
     expect(outcomeMusic('defeat', DEFAULT_SOUND)).toBe('defeat');
     expect(outcomeMusic('draw', DEFAULT_SOUND)).toBeNull();
     expect(outcomeMusic('champion', DEFAULT_SOUND)).toBeNull();
-    // With the music off or everything muted, the stings play: the music would go unheard.
     expect(outcomeMusic('victory', { ...DEFAULT_SOUND, music: 0 })).toBeNull();
     expect(outcomeMusic('defeat', { ...DEFAULT_SOUND, muted: true })).toBeNull();
-    // With only the effects off, the music still plays: it is music.
     expect(outcomeMusic('victory', { ...DEFAULT_SOUND, effects: 0 })).toBe('victory');
-    // Every piece is in public/music, as the build lists it.
     for (const file of Object.values(OUTCOME_MUSIC)) expect(existsSync(new URL(`../public/music/${file}.mp3`, import.meta.url)), file).toBe(true);
     expect(resumes('victory')).toBe(false);
   });
@@ -129,29 +122,21 @@ describe('the music', () => {
     expect(outcomeOrSting('victory', DEFAULT_SOUND, files('ready'))).toBe('victory');
     expect(outcomeOrSting('defeat', DEFAULT_SOUND, files('ready'))).toBe('defeat');
     for (const state of ['loading', 'missing', null] as const) expect(outcomeOrSting('victory', DEFAULT_SOUND, files(state)), String(state)).toBe('sting');
-    // A Draw, and every other sound, plays as its sting whatever is loaded.
     expect(outcomeOrSting('draw', DEFAULT_SOUND, files('ready'))).toBe('sting');
     expect(outcomeOrSting('coin', DEFAULT_SOUND, files('ready'))).toBe('sting');
-    // With the Effects at 0 the music still plays, but no sting does.
     const noEffects = { ...DEFAULT_SOUND, effects: 0 };
     expect(outcomeOrSting('victory', noEffects, files('ready'))).toBe('victory');
     expect(outcomeOrSting('victory', noEffects, files('missing'))).toBe('none');
     expect(outcomeOrSting('draw', noEffects, files('ready'))).toBe('none');
-    // With the music at 0 the sting plays; muted, nothing does.
     expect(outcomeOrSting('defeat', { ...DEFAULT_SOUND, music: 0 }, files('ready'))).toBe('sting');
     expect(outcomeOrSting('victory', { ...DEFAULT_SOUND, muted: true }, files('ready'))).toBe('none');
   });
 
   it('brings a track in after the call to arms on its beat, and after a Victory’s or Defeat’s music once it ends', () => {
-    // Nothing before it: a crossfade from now.
     expect(trackEntry(10, null, null)).toEqual({ from: 10, length: CROSSFADE });
-    // A Victory's or Defeat's music ending later: the track waits for it.
     expect(trackEntry(10, null, 16.5)).toEqual({ from: 16.5, length: CROSSFADE });
-    // One already over: from now.
     expect(trackEntry(10, null, 8)).toEqual({ from: 10, length: CROSSFADE });
-    // The call to arms still playing: at full volume on the battle music's first beat.
     expect(trackEntry(10, 12, null)).toEqual({ from: 12, length: DECLICK });
-    // A call to arms whose entry has passed: a crossfade from now.
     expect(trackEntry(10, 9, null)).toEqual({ from: 10, length: CROSSFADE });
   });
 
@@ -161,7 +146,6 @@ describe('the music', () => {
     expect(fadeGain(0.6, 0, 0)).toBeCloseTo(0.6);
     expect(fadeGain(0.6, 0, 1)).toBeCloseTo(0);
     for (const t of [0.1, 0.25, 0.5, 0.75, 0.9]) {
-      // The power of the two tracks together stays that of one at full volume.
       expect(fadeGain(0, 1, t) ** 2 + fadeGain(1, 0, t) ** 2).toBeCloseTo(1);
       expect(fadeGain(0, 1, t)).toBeGreaterThan(fadeGain(0, 1, t - 0.05));
     }
@@ -209,7 +193,6 @@ describe('action sounds', () => {
     listen((name) => heard.push(name));
     const sent: string[] = [];
     const flow = new PlayFlow({ send: (m) => sent.push(m.type), fight: () => {}, menu: () => {}, joinable: () => {}, mismatch: () => {} });
-    // Out of the game nothing is sent, so the action is refused.
     flow.act({ type: 'reroll' });
     flow.show = { kind: 'council' };
     flow.act({ type: 'pick', option: 0 });
@@ -238,7 +221,6 @@ describe('action sounds', () => {
     await new Promise((done) => setTimeout(done, 0));
     expect(flow.show.kind).toBe('planning');
     heard.length = 0;
-    // Selling from an empty bench slot is refused by the rules; it is still sent, and the game refuses it too.
     const refused: Action = { type: 'sell', from: { bench: flow.me().bench.length - 1 } };
     expect(flow.me().bench.at(-1)).toBeNull();
     expect(flow.check(refused).ok).toBe(false);
@@ -268,7 +250,6 @@ describe('the sounds that follow the game', () => {
     const watch = new SoundWatch();
     watch.hear(hearing({ me: player(3, [1, 1]) }));
     expect(watch.hear(hearing({ me: player(4, [1, 1]) }))).toEqual(['levelUp']);
-    // The bells play as the star-up swaps the model or cracks the shell (starup.ts), not as the view comes.
     expect(watch.hear(hearing({ me: player(4, [2]) }))).toEqual([]);
     watch.hear(hearing({ me: player(4, [2, 2, 2]) }));
     expect(watch.hear(hearing({ me: player(4, [3]) }))).toEqual([]);
@@ -321,7 +302,6 @@ describe('the sounds that follow the game', () => {
       expect(watch.hear(hearing({ step: 'results', me: out, secondsLeft: null }))).toEqual([]);
       expect(watch.hear(hearing({ step: 'over', me: out, secondsLeft: null }))).toEqual([]);
     }
-    // A new game, after the menu, plays it again.
     watch.hear(hearing({ step: 'menu', me: null, secondsLeft: null }));
     watch.hear(hearing({ step: 'results' }));
     expect(watch.hear(hearing({ step: 'over', me: out, secondsLeft: null }))).toEqual(['knockedOut']);
@@ -338,7 +318,6 @@ describe('sound settings', () => {
     const v = SETTINGS_VERSION;
     expect(readSettings(JSON.stringify({ version: v, muted: true, music: 20, effects: 100, battle: 'gallop' }))).toEqual({ muted: true, music: 20, effects: 100, battle: 'gallop' });
     expect(readSettings(JSON.stringify({ version: v, battle: 'march' }))).toEqual(DEFAULT_SOUND);
-    // Settings saved before a choice was there keep the rest and get its default.
     expect(readSettings(JSON.stringify({ version: v, muted: true, music: 20, effects: 100 }))).toEqual({ muted: true, music: 20, effects: 100, battle: 'clash' });
     expect(readSettings('not json')).toEqual(DEFAULT_SOUND);
     expect(readSettings('null')).toEqual(DEFAULT_SOUND);

@@ -1,5 +1,3 @@
-// Places on a player's bench and board (docs/game-spec.md section 7).
-
 import { describe, expect, it } from 'vitest';
 import { PLAYER } from '../src/data/economy.js';
 import { BOARD_COLS } from '../src/hex.js';
@@ -7,7 +5,6 @@ import { TEAM_ROWS, boardPlace, boardSlot, isPlace, ownedUnits, placeOf, samePla
 
 const unit = (id: number): OwnedUnit => ({ id, unitId: 'sam', star: 1, items: [] });
 
-/** A bench and board with unit 1 on the board at (2, 3), unit 2 at (0, 0) and unit 3 on bench slot 4. */
 function owner() {
   const board = new Array<OwnedUnit | null>(BOARD_COLS * TEAM_ROWS).fill(null);
   const bench = new Array<OwnedUnit | null>(PLAYER.benchSize).fill(null);

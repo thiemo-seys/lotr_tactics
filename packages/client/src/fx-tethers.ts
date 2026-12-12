@@ -1,9 +1,3 @@
-// Draws roster slice B's marks that tethers.ts says are live (docs/viewer-spec.md section 5, Pulls,
-// drains, Despair and feeding): the pull's chain, the drain's wisp, the Despair circlet and the
-// Sage's thread of light. Part of FxView (fx.ts): its glows, sparks and lines are FxView's own
-// layers, and its chain links and circlets are layers FxView begins, ends and disposes with the rest,
-// so a frame adds no draw call for a mark that isn't on screen and allocates nothing.
-
 import * as THREE from 'three';
 import { hash } from './easing.js';
 import type { Effects } from './effects.js';
@@ -13,10 +7,8 @@ import type { MutablePoint, Playback } from './playback.js';
 import { TETHER_LOOKS } from './tether-looks.js';
 import { SAGE_COLOUR, type FeedState, type Tethers } from './tethers.js';
 
-/** How many pieces of each kind can be on screen at once; more are left out. */
 const CAPACITY = { links: 120, circlets: 24 } as const;
 
-/** FxView's layers the marks share: glows facing the camera, sparks, and lines of light. */
 export interface SharedLayers {
   readonly glows: Layer;
   readonly sparks: Layer;
@@ -24,15 +16,11 @@ export interface SharedLayers {
 }
 
 export class TetherView {
-  /** The pull's chain links: faceted, lit like the models. */
   private readonly links: Layer;
-  /** The Despair circlet, a ring with a gap, painted over its darker edge. */
   private readonly circlets: Layer;
   private readonly circletEdges: Layer;
-  /** Its own layers, for FxView to begin, end, compile and dispose with its others. */
   readonly layers: readonly Layer[];
 
-  // Scratch, so a frame allocates nothing.
   private readonly matrix = new THREE.Matrix4();
   private readonly q = new THREE.Quaternion();
   private readonly twist = new THREE.Quaternion();
@@ -47,7 +35,6 @@ export class TetherView {
   private readonly circlet = { grow: 0, bob: 0 };
   private readonly feed: FeedState = { head: 0, strength: 0, burst: -1 };
 
-  /** `billboard` turns a glow to face the camera, as FxView keeps it each frame. */
   constructor(
     private readonly shared: SharedLayers,
     private readonly billboard: THREE.Quaternion,
@@ -60,7 +47,6 @@ export class TetherView {
     this.layers = [this.links, this.circletEdges, this.circlets];
   }
 
-  /** Fills the layers from the marks live at `time`. */
   draw(fx: Effects, playback: Playback, units: FxUnits, time: number): void {
     const t = fx.tethers;
     this.drawPulls(t, playback, units, time);
@@ -69,7 +55,6 @@ export class TetherView {
     this.drawFeeds(t, playback, units, time);
   }
 
-  /** A pull's chain from the caster's hand to the unit's chest, over a thin line of light. */
   private drawPulls(t: Tethers, playback: Playback, units: FxUnits, time: number): void {
     const { links, link, width, dark, line, hand } = TETHER_LOOKS.pull;
     for (let n = 0; n < t.pulls.length; n++) {
@@ -88,7 +73,6 @@ export class TetherView {
       if (length < 1e-3) continue;
       this.q.setFromUnitVectors(UP, this.d.divideScalar(length));
       this.colour.setHex(pull.colour).multiplyScalar(dark);
-      // As many links as fit, up to `links`, each turned a quarter about the chain from the last.
       const count = Math.min(links, Math.max(1, Math.round(length / link)));
       for (let i = 0; i < count; i++) {
         this.p.copy(this.a).addScaledVector(this.d, ((i + 0.5) / count) * length);
@@ -99,7 +83,6 @@ export class TetherView {
     }
   }
 
-  /** A drain's wisp, from the unit that lost the mana to the caster, in an arc, with a short trail. */
   private drawWisps(t: Tethers, playback: Playback, units: FxUnits, time: number): void {
     const { size, arc, trail } = TETHER_LOOKS.drain;
     for (let n = 0; n < t.wisps.length; n++) {
@@ -121,7 +104,6 @@ export class TetherView {
     }
   }
 
-  /** The broken circlet hanging low over a unit in Despair, sinking and rising. */
   private drawDespair(t: Tethers, playback: Playback, units: FxUnits, time: number): void {
     const { colour, edge, size, above, tilt, opacity, bob } = TETHER_LOOKS.despair;
     for (let n = 0; n < t.despairs.length; n++) {
@@ -131,7 +113,6 @@ export class TetherView {
       if (grow <= 0.001) continue;
       const { x, z } = playback.positionInto(this.at, mark.unit, time);
       this.p.set(x, units.chest(mark.unit) / 0.85 + above + bob * sink, z);
-      // Tipped forward a little, its gap to one side, each unit's its own way round.
       this.e.set(tilt, units.facing(mark.unit) + hash(mark.unit, 7) * Math.PI, 0, 'YXZ');
       this.q.setFromEuler(this.e);
       const scale = size * (0.6 + 0.4 * grow);
@@ -141,7 +122,6 @@ export class TetherView {
     }
   }
 
-  /** A Sage's thread of light running to the fed unit's mana bar, with motes, and its burst there. */
   private drawFeeds(t: Tethers, playback: Playback, units: FxUnits, time: number): void {
     const { width, motes, burst, bar } = TETHER_LOOKS.feed;
     for (let n = 0; n < t.feeds.length; n++) {
@@ -156,7 +136,6 @@ export class TetherView {
       this.p.lerpVectors(this.a, this.b, f.head);
       this.segment(this.shared.lines, this.a, this.p, width, SAGE_COLOUR, f.strength);
       this.glow(this.p, 0.35, SAGE_COLOUR, f.strength);
-      // Motes running along it towards its head; none under reduced motion.
       if (!t.still) {
         const run = ((time - thread.start) / 6) % 1;
         for (let i = 0; i < motes; i++) {
@@ -165,7 +144,6 @@ export class TetherView {
           this.spark(this.d, 0.045, SAGE_COLOUR, f.strength);
         }
       }
-      // The burst at the fed unit's mana bar as it arrives, when it fed some mana.
       if (f.burst < 0) continue;
       this.glow(this.b, 0.6 * (1 - f.burst), SAGE_COLOUR, 1.2 * (1 - f.burst));
       if (t.still) continue;
@@ -190,7 +168,6 @@ export class TetherView {
     this.shared.sparks.put(this.matrix, this.colour.setHex(colour).multiplyScalar(strength));
   }
 
-  /** A unit cylinder stretched from `a` to `b`, `radius` thick, in light. */
   private segment(layer: Layer, a: THREE.Vector3, b: THREE.Vector3, radius: number, colour: number, strength: number): void {
     this.d.subVectors(b, a);
     const length = this.d.length();

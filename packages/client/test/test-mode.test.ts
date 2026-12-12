@@ -8,7 +8,6 @@ describe('test mode', () => {
     expect(linkTestMode(hash('bots&seed=7&test'), false, true)).toBe(true);
     expect(linkTestMode(hash('bots&test&round=3-2&gold=50'), false, true)).toBe(true);
     expect(linkTestMode(hash('bots&seed=7&test'), true, false)).toBe(false);
-    // A `#bots` link without it turns it off, whatever the tab had.
     expect(linkTestMode(hash('bots&seed=7'), true, true)).toBe(false);
     expect(linkTestMode(hash('lobby=ABCDE&test'), false, true)).toBe(false);
   });

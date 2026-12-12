@@ -1,11 +1,3 @@
-// The living auras' skins over the units' models (docs/viewer-spec.md section 5, Statuses, Living
-// auras): a buffed unit's armour lit in its stat's colour, riveted plates with a band of light running
-// up them; a slowed unit frosted over; a weakened one's armour cracked, glowing and flickering. Each is
-// a copy of the model, its bones following the model's as a star-up's shell does (models.ts, Shell),
-// drawn additively over it in a shader of light. A part of the scene (scene.ts), which hands it each
-// unit's body as it poses it; auras.ts says how strong each is. A unit's skin of a kind is made the
-// first time it needs one and kept, hidden, until its body goes, so a frame allocates nothing.
-
 import { TICKS_PER_SECOND } from '@lotr-tactics/sim';
 import * as THREE from 'three';
 import { AURA_LOOKS } from './aura-looks.js';
@@ -19,14 +11,12 @@ import type { Shell } from './models.js';
 type Kind = StatusRing['kind'];
 const KINDS: readonly Kind[] = ['buff', 'slow', 'reduce'];
 
-/** What a skin needs of a unit's body: whether it is a model, what turns, and copies of it in a material. */
 export interface SkinBody {
   readonly model: boolean;
   readonly turn: THREE.Object3D;
   shell(material: THREE.Material): Shell;
 }
 
-/** The body's pattern for each kind: riveted plates, frost with crystal lines, or glowing cracks. */
 const PATTERNS: Record<Kind, string> = {
   buff: `vec2 q = vec2(atan(vP.z, vP.x) * 1.6, vP.y * 7.0);
          vec2 e = abs(fract(q) - 0.5);
@@ -37,18 +27,16 @@ const PATTERNS: Record<Kind, string> = {
   reduce: `body = smoothstep(0.045, 0.0, abs(fxNoise(vP * 9.0) - 0.5)) * (0.7 + 0.3 * sin(time * 9.0 + vP.y * 12.0));`,
 };
 
-/** How strong each kind's pattern is against its rim alone, and how sharp its rim is. */
 const FILL: Record<Kind, number> = { buff: 0.25, slow: 1, reduce: 1 };
 const RIM: Record<Kind, number> = { buff: 1.8, slow: 1.6, reduce: 3 };
 
-/** A skin's material: a fresnel rim, its kind's pattern, and a band of light at `sweep`, following the rig. The buff's riveted plates are the iron skin's too (iron-skins.ts). */
 export function skinMaterial(kind: Kind): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     uniforms: { time: { value: 0 }, colour: { value: new THREE.Color() }, opacity: { value: 0 }, sweep: { value: -9 } },
     transparent: true,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
-    vertexShader: /* glsl */ `
+    vertexShader: `
       #include <common>
       #include <skinning_pars_vertex>
       varying vec3 vN;
@@ -67,7 +55,7 @@ export function skinMaterial(kind: Kind): THREE.ShaderMaterial {
         vV = normalize(-mv.xyz);
         gl_Position = projectionMatrix * mv;
       }`,
-    fragmentShader: /* glsl */ `
+    fragmentShader: `
       uniform float time;
       uniform vec3 colour;
       uniform float opacity;
@@ -86,30 +74,25 @@ export function skinMaterial(kind: Kind): THREE.ShaderMaterial {
   });
 }
 
-/** A unit's skin of one kind: its copy of the model, and its own material, a clone of its kind's. */
 interface Skin {
   readonly shell: Shell;
   readonly material: THREE.ShaderMaterial;
 }
 
-/** A unit's skins, for the body they copy. */
 interface Entry {
   readonly body: SkinBody;
   readonly skins: Record<Kind, Skin | null>;
 }
 
 export class AuraSkins {
-  /** One material for each kind, which each skin's is a clone of, so they share its shader. */
   private readonly materials = { buff: skinMaterial('buff'), slow: skinMaterial('slow'), reduce: skinMaterial('reduce') };
   private readonly entries: (Entry | undefined)[] = [];
   private readonly aura: AuraState = { strength: 0, landed: 0, age: 0, spread: 0, ending: 0 };
 
-  /** A skin of each kind on `copy`, for the scene to compile with a model's shader, so the first skin compiles nothing. */
   samples(body: Pick<SkinBody, 'shell'>): THREE.Object3D[] {
     return KINDS.map((kind) => body.shell(this.materials[kind]).object);
   }
 
-  /** Shows the skins of the unit `id`, whose body is `body` in `parent`, as its auras are at `time`, and gives how opaque its body is: 1. Call it after the body is posed. */
   update(id: number, parent: THREE.Object3D, body: SkinBody, effects: Effects, time: number): number {
     let entry = this.entries[id];
     if (entry !== undefined && entry.body !== body) entry = this.drop(id);
@@ -132,7 +115,6 @@ export class AuraSkins {
     return 1;
   }
 
-  /** Removes and frees every skin, as the scene clears its units. */
   clear(): void {
     for (let id = 0; id < this.entries.length; id++) this.drop(id);
     this.entries.length = 0;
@@ -164,7 +146,6 @@ export class AuraSkins {
   private make(kind: Kind, parent: THREE.Object3D, body: SkinBody): Skin {
     const material = this.materials[kind].clone();
     const shell = body.shell(material);
-    // Drawn after the model, which it lies over.
     shell.object.traverse((node) => (node.renderOrder = 4));
     parent.add(shell.object);
     return { shell, material };

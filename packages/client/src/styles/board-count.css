@@ -1,9 +1,3 @@
-/* The board count, in the level's tile by the shop: the level sets how many units the board takes,
-   so the two read together (docs/game-spec.md section 12, HUD). While the board has room for more units in
-   planning the count turns to red wax, pulses and says how many, such as "+1 free", so the words
-   carry it as well as the colour. */
-
-/* More specific than style.css's level rule, which this file's import comes before. */
 .player-bar .hud-tile.stat.level {
   padding-right: 6px;
 }
@@ -51,7 +45,6 @@
   color: #ffd2c8;
 }
 
-/* The level's Gift badge goes on the seal's corner, clear of the count at the tile's end. */
 .player-bar .stat.level > .gift-badge {
   right: auto;
   left: -7px;

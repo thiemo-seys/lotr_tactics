@@ -1,15 +1,9 @@
-// PvE monsters (docs/game-spec.md section 9.8). Placeholders until PvE is designed.
-// All numbers are placeholders until balancing. Percentages are whole numbers, durations in seconds.
-//
-// Monsters are units with no origin or classes, so they have no traits, and they are always 1★.
-
 import type { StatTemplate } from './templates.js';
 import { MONSTER_NAMES } from './names.js';
 import type { AbilityDef, Cost, UnitId } from './units.js';
 
 export type MonsterId = 'goblin' | 'goblin-archer' | 'warg' | 'cave-troll' | 'watcher' | 'mumak' | 'balrog';
 
-/** Anything that can be placed on a board: a unit or a monster. */
 export type FighterId = UnitId | MonsterId;
 
 export interface MonsterDef {
@@ -17,10 +11,8 @@ export interface MonsterDef {
   readonly name: string;
   readonly large?: boolean;
   readonly stats: StatTemplate;
-  /** Ability values scale like a unit of this cost. */
   readonly cost: Cost;
   readonly ability?: AbilityDef;
-  /** Health and Attack Damage grow by this percent for each stage after `afterStage`. */
   readonly growth?: { readonly pctPerStage: number; readonly afterStage: number };
 }
 

@@ -11,10 +11,6 @@ function monster(unitId: MonsterId, col: number, row: number): PlacedUnit {
   return { unitId, star: 1, col, row, items: [] };
 }
 
-/**
- * Fills a monster's mana so it casts on tick 1, stuns everyone else until after `until`, and
- * returns the events from its cast to `until`.
- */
 function castBy(caster: PlacedUnit, enemies: readonly PlacedUnit[], until: number) {
   const fight = new Fight(input([caster], enemies));
   const [self, ...others] = fight.state.units;
@@ -71,7 +67,6 @@ describe('monsters in a fight', () => {
     const [, goblin, sam] = combat.state.units;
     expect(goblin!.origin).toBeNull();
     expect(goblin!.stats.maxHealth).toBe(350);
-    // Sam and Merry make the Hobbit trait active (+100, design.md section 4); the goblin doesn't count towards anything.
     expect(sam!.stats.maxHealth).toBe(650 + 100);
   });
 
@@ -88,11 +83,9 @@ describe('monsters in a fight', () => {
   });
 
   it('take no bonus damage from Dwarves when Large', () => {
-    // design.md section 4: the Dwarf trait is Armor and the forge of Erebor, with no amp against Large.
     const dwarves = [placed('gimli', 3, 3), placed('dain', 2, 3)];
     const firstHit = (target: MonsterId) => {
       const fight = new Fight(input(dwarves, [monster(target, 3, 3)]));
-      // The blow from tick 1 lands on 8 (sim-spec 9).
       const hits = ofType(stepTo(fight, 8), 'damage').filter((e) => e.source === 0 && e.kind === 'attack');
       return { hit: hits[0], fight };
     };
@@ -105,10 +98,6 @@ describe('monsters in a fight', () => {
 
 describe('monster abilities', () => {
   const effects = (id: MonsterId): Effect[] => MONSTERS[id].ability!.steps.flatMap((s) => ('effects' in s ? s.effects : []));
-
-  // Monsters' wind-ups are 0.5 s, 15 ticks, or 0.35 s, 11, for the Mûmak (sim-spec 7.6), so a cast on
-  // tick 1 releases on 16, or 12. Their targets aren't Hobbits, whose stout hearts would shrug the
-  // stuns off (sim-spec 12.3).
 
   it('Cave Troll: Smash damages and stuns adjacent enemies at its release', () => {
     const { events } = castBy(monster('cave-troll', 3, 3), [placed('beregond', 3, 3), placed('hama', 2, 3), placed('legolas', 3, 0)], 16);
@@ -138,9 +127,6 @@ describe('monster abilities', () => {
   });
 
   it('Mûmak: Trample rides through a line, damaging and stunning', () => {
-    // The line from (3, 3) through Beregond on (3, 4) runs (3, 4), (2, 5), (2, 6); Háma on (3, 5) and
-    // Uglúk on (3, 6) are off it. Release 12: Beregond is struck on 17, and the Mûmak arrives on the
-    // farthest free hex, (2, 6), 3 hexes away, on 27; ready on 30.
     const { events } = castBy(monster('mumak', 3, 3), [placed('beregond', 3, 3), placed('hama', 3, 2), placed('ugluk', 3, 1)], 27);
     expect(castsOf(events)).toMatchObject([{ type: 'cast', ability: 'Trample', releaseTick: 12, readyTick: 30 }]);
     expect(ofType(events, 'damage').map((e) => [e.tick, e.target])).toEqual([[17, 1]]);

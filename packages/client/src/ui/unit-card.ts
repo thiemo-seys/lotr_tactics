@@ -1,8 +1,3 @@
-// Draws a unit's card (docs/viewer-spec.md section 4, Unit cards), from the `UnitCard` tips.ts makes:
-// a banner with the unit's portrait on its livery colour, its role and star level, name, cost gem and
-// traits; in a fight its Health, shield and mana bars and statuses; four stats large and the rest
-// small; its items; its ability with its mana and what it does; and lines at the foot.
-
 import type { AbilityPart } from '../abilities.js';
 import { portraitUrl } from '../portraits.js';
 import type { CardStat, Tip, UnitCard } from '../tips.js';
@@ -51,7 +46,6 @@ function banner(card: UnitCard): HTMLElement {
               el('span', 'uc-trait-name', TRAITS[t.trait].name),
               t.count === null ? null : el('span', 'uc-count', t.count, t.reaches ? trendMark('up') : null),
             );
-            // An active trait wears its own colour, as in the trait tracker.
             if (t.active) tag.style.setProperty('--trait', TRAIT_COLOURS[t.trait]);
             return tag;
           }),
@@ -61,7 +55,6 @@ function banner(card: UnitCard): HTMLElement {
   return head;
 }
 
-/** The unit's portrait, which the card names, so it says nothing to a screen reader. */
 function portrait(src: string): HTMLElement {
   const image = document.createElement('img');
   image.className = 'uc-portrait';
@@ -102,16 +95,10 @@ function moreStat(stat: CardStat): HTMLElement {
   return el('span', stat.label === 'Amp' ? 'uc-amp' : '', `${stat.label} `, el('b', change(stat), stat.value, trendMark(stat.change)), giftPart(stat));
 }
 
-/** What Gifts add to a stat, small after it in the highest tier's colour among them. */
 function giftPart(stat: CardStat): HTMLElement | null {
   return stat.gift === undefined ? null : el('small', `uc-gift tier-${stat.gift.tier}`, stat.gift.value);
 }
 
-/**
- * A small triangle after a raised or lowered stat, or a trait count that reaches a new level, pointing
- * up or down, so the change shows by its shape as well as its colour (viewer-spec.md section 4, Unit
- * cards).
- */
 function trendMark(change: CardStat['change']): HTMLElement | null {
   if (change === null) return null;
   const mark = el('i', `uc-trend ${change}`);
@@ -149,7 +136,6 @@ function ability(card: UnitCard): HTMLElement {
   );
 }
 
-/** A number bold, coloured by its damage type; with its value at each star level, the caster's lit. */
 function abilityPart(part: AbilityPart, star: UnitCard['star']): Node {
   if ('text' in part) return document.createTextNode(part.text);
   const className = part.damage === undefined ? 'uc-value' : `uc-value ${part.damage}`;

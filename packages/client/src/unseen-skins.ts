@@ -1,12 +1,3 @@
-// The ghosts of a unit that can't be targeted (docs/viewer-spec.md section 5, Statuses, Into the
-// Unseen): as it goes, a copy of its body burning away from the feet up along a ragged line of cold
-// light, and forming again from the feet up as it comes back; while it is unseen, a faint outline of
-// it, wavering. Each is a copy of the model, its bones following the model's as a star-up's shell does
-// (models.ts, Shell), drawn additively so it never hides what is behind it. A part of the scene
-// (scene.ts), which hands it each unit's body as it poses it and fades the body as it says; unseen.ts
-// says how far through each is. A unit's ghosts are made the first time it needs them and kept,
-// hidden, until its body goes, so a frame allocates nothing.
-
 import { TICKS_PER_SECOND } from '@lotr-tactics/sim';
 import * as THREE from 'three';
 import type { Effects } from './effects.js';
@@ -17,16 +8,13 @@ import { UNSEEN_LOOKS } from './unseen-looks.js';
 
 type Kind = 'burn' | 'rim';
 
-/** What a ghost needs of a unit's body: whether it is a model, what turns, how tall it is, and copies of it in a material. */
 export interface GhostBody {
   readonly model: boolean;
   readonly turn: THREE.Object3D;
-  /** Where its label's bottom edge sits, just above its head. */
   readonly labelHeight: number;
   shell(material: THREE.Material): Shell;
 }
 
-/** What each kind draws: burning along a ragged line at `cut` above the ground, or a rim of light rippling with noise. */
 const BODIES: Record<Kind, string> = {
   burn: `float d = (h + (fxFbm(vWorld * 6.0) - 0.5) * 0.35 - cut) * keep;
          if (d < 0.0) discard;
@@ -38,7 +26,6 @@ const BODIES: Record<Kind, string> = {
         vec3 c = mix(colour, edge, rim * n);`,
 };
 
-/** A ghost's material, following the rig: its `cut` and `keep` say where a burning one burns, and which side of it it keeps. */
 function ghostMaterial(kind: Kind): THREE.ShaderMaterial {
   const burn = kind === 'burn';
   return new THREE.ShaderMaterial({
@@ -54,7 +41,7 @@ function ghostMaterial(kind: Kind): THREE.ShaderMaterial {
     transparent: true,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
-    vertexShader: /* glsl */ `
+    vertexShader: `
       #include <common>
       #include <skinning_pars_vertex>
       varying vec3 vN;
@@ -73,7 +60,7 @@ function ghostMaterial(kind: Kind): THREE.ShaderMaterial {
         vV = normalize(-mv.xyz);
         gl_Position = projectionMatrix * mv;
       }`,
-    fragmentShader: /* glsl */ `
+    fragmentShader: `
       uniform float time;
       uniform float opacity;
       uniform vec3 colour;
@@ -94,35 +81,26 @@ function ghostMaterial(kind: Kind): THREE.ShaderMaterial {
   });
 }
 
-/** A unit's ghost of one kind: its copy of the model, and its own material, a clone of its kind's. */
 interface Ghost {
   readonly shell: Shell;
   readonly material: THREE.ShaderMaterial;
 }
 
-/** A unit's ghosts, for the body they copy. */
 interface Entry {
   readonly body: GhostBody;
   readonly ghosts: Record<Kind, Ghost | null>;
 }
 
 export class UnseenSkins {
-  /** One material for each kind, which each ghost's is a clone of, so they share its shader. */
   private readonly materials = { burn: ghostMaterial('burn'), rim: ghostMaterial('rim') };
   private readonly entries: (Entry | undefined)[] = [];
   private readonly state: UnseenState = { going: -1, coming: -1, body: 1, outline: 0, shadow: 0, age: 0, left: 0 };
   private readonly feet = new THREE.Vector3();
 
-  /** A ghost of each kind on `copy`, for the scene to compile with a model's shader, so the first ghost compiles nothing. */
   samples(body: Pick<GhostBody, 'shell'>): THREE.Object3D[] {
     return [body.shell(this.materials.burn).object, body.shell(this.materials.rim).object];
   }
 
-  /**
-   * Shows the ghosts of the unit `id`, whose body is `body` in `parent`, as it is at `time`, and gives
-   * how opaque its body is: 1 unless it can't be targeted. A pawn, which has no ghosts, fades only to
-   * UNSEEN_LOOKS.pawn. Call it after the body is posed.
-   */
   update(id: number, parent: THREE.Object3D, body: GhostBody, effects: Effects, time: number): number {
     let entry = this.entries[id];
     if (entry !== undefined && entry.body !== body) entry = this.drop(id);
@@ -155,7 +133,6 @@ export class UnseenSkins {
     return s.body;
   }
 
-  /** Removes and frees every ghost, as the scene clears its units. */
   clear(): void {
     for (let id = 0; id < this.entries.length; id++) this.drop(id);
     this.entries.length = 0;
@@ -177,7 +154,6 @@ export class UnseenSkins {
   private make(kind: Kind, parent: THREE.Object3D, body: GhostBody): Ghost {
     const material = this.materials[kind].clone();
     const shell = body.shell(material);
-    // Drawn after the model and the auras' skins.
     shell.object.traverse((node) => (node.renderOrder = 5));
     parent.add(shell.object);
     return { shell, material };

@@ -1,10 +1,3 @@
-/*
- * The Recipes panel (docs/game-spec.md section 12, Shop bar): a leather panel framed in brass over
- * the board, above the item tray, with the grid of every pair of components on the left and the
- * chosen item's card on the right. An item the person can make carries a gold tick as well as its
- * glow, so it never rests on colour alone.
- */
-
 .recipe-panel {
   --cell: 62px;
   position: absolute;
@@ -27,7 +20,6 @@
     inset 0 1px 0 rgba(255, 220, 170, 0.12);
 }
 
-/* Its stitching. */
 .recipe-panel::before {
   position: absolute;
   inset: 7px;
@@ -146,7 +138,6 @@
   height: 24px;
 }
 
-/* A component along an edge, with how many the person holds. */
 .recipe-head {
   position: relative;
   display: flex;
@@ -215,7 +206,6 @@
   --size: calc(var(--cell) * 0.77);
 }
 
-/* The items made from two of one component, down the diagonal. */
 .recipe-cell.double {
   box-shadow: inset 0 0 0 1px rgba(240, 201, 135, 0.32);
 }
@@ -235,12 +225,10 @@
   transform: scale(1.1);
 }
 
-/* Only what the person can make: the rest fade. */
 .recipe-cell.dim {
   opacity: 0.2;
 }
 
-/* The tick on an item the person can make, on a gold coin. */
 .recipe-ready {
   display: grid;
   place-items: center;
@@ -263,7 +251,6 @@
   bottom: -5px;
 }
 
-/* The chosen item's card. */
 .recipe-detail {
   display: flex;
   flex-direction: column;
@@ -366,7 +353,6 @@
   box-shadow: inset 0 0 0 1px rgba(243, 210, 122, 0.5);
 }
 
-/* An empty slot, dashed, for what the item still needs. */
 .recipe-missing {
   width: 16px;
   height: 16px;
@@ -374,7 +360,6 @@
   border-radius: 4px;
 }
 
-/* On a short window the grid shrinks, so the panel stays under the top bar. */
 @media (max-height: 860px) {
   .recipe-panel {
     --cell: 52px;

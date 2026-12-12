@@ -1,5 +1,3 @@
-// The fight viewer page: controls, URL state and the frame loop (docs/viewer-spec.md section 6).
-
 import { LAST_TICK, OVERTIME_START_TICK, TICKS_PER_SECOND, createCombat, type CombatEvent, type CombatInput } from '@lotr-tactics/sim';
 import { BOARD_GROUPS, boardLabel, fightBoards, isBoardChoice, type BoardChoice } from './boards.js';
 import { linkNote, readFightLink, type LinkedFight } from './fight-link.js';
@@ -28,25 +26,21 @@ interface Settings {
   readonly b: BoardChoice;
   readonly seed: number;
   readonly stage: number;
-  /** Each team's breeding pits stacks (section 6, Pits). */
   readonly pitsA: number;
   readonly pitsB: number;
 }
 
 const DEFAULTS: Settings = { a: 'full', b: 'traits', seed: 1, stage: 2, pitsA: 0, pitsB: 0 };
 
-/** Lines kept in the event log. */
 const LOG_LIMIT = 1000;
 
 const element = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-// Errors the page doesn't catch become reports, with the fight on screen (section 6, Errors).
 installErrorReports((error, page) =>
   pageReport({
     source: 'viewer',
     version: __APP_VERSION__,
     page,
     error,
-    // A fight from a link is in the page's URL already.
     known: { fight: linked === null ? settings : { link: linked.version }, tick: playback.combat.tick },
   }),
 );
@@ -66,7 +60,6 @@ const overtime = clock.querySelector('.overtime') as HTMLElement;
 const banner = element('banner');
 const log = element('log');
 const logButton = element('toggle-log');
-// The viewer takes no side, so the meter has its own switch between the teams.
 const meter = new MeterPanel(element('meter'), element('toggle-meter'), true);
 const frameCap = frameCapButton(element('frame-cap'));
 
@@ -81,7 +74,6 @@ for (const select of [boardA, boardB]) {
 const scene = new FightScene(element('view'), 'board', savedArena());
 arenaSelect(element<HTMLSelectElement>('arena'), scene);
 ambienceButton(element('ambience'), scene);
-// The performance stats, while the person has them on (section 6, Performance stats).
 const perf = new PerfPanel(document.querySelector('main')!, scene, frameCap, {
   page: 'viewer',
   game: () => fightRows(playback, false),
@@ -89,12 +81,9 @@ const perf = new PerfPanel(document.querySelector('main')!, scene, frameCap, {
 });
 perfSwitch(element('perf-stats'), perf);
 let settings = readSettings();
-// A fight from a link the play page copied, played instead of the boards chosen above until New
-// fight (section 6, Fight links).
 const link = readFightLink(new URLSearchParams(location.hash.slice(1)));
 let linked: LinkedFight | null = link !== null && 'input' in link ? link : null;
 showLink(link);
-/** The fight's input, for its units' cards. */
 let input: CombatInput = { seed: 0, stage: 1, teams: { A: [], B: [] } };
 showSettings(settings);
 let playback = start();
@@ -122,8 +111,6 @@ element('restart').addEventListener('click', () => (playback = start()));
 playButton.addEventListener('click', togglePlay);
 element('step').addEventListener('click', stepOnce);
 speedControl.addEventListener('change', () => (playback.speed = speed()));
-// A speed picked with the mouse doesn't keep the keyboard, so Space and ArrowRight still pause and
-// step; from the keyboard (a click with no detail), the arrows go on choosing the speed.
 speedControl.addEventListener('click', (event) => {
   if (event.detail > 0 && event.target instanceof HTMLInputElement) event.target.blur();
 });
@@ -143,13 +130,11 @@ window.addEventListener('keydown', (event) => {
 
 let last = performance.now();
 requestAnimationFrame(function frame(now) {
-  // With the cap on, the frames in between are skipped, and the next one run counts their time.
   if (!frameCap.due(now)) {
     requestAnimationFrame(frame);
     return;
   }
   perf.begin(now);
-  // A long pause, such as a background tab, shouldn't fast-forward the fight.
   const seconds = Math.min((now - last) / 1000, 0.1);
   last = now;
   const events = playback.advance(seconds);
@@ -167,7 +152,6 @@ requestAnimationFrame(function frame(now) {
 
 function start(): Playback {
   input = linked?.input ?? { seed: settings.seed, stage: settings.stage, teams: fightBoards(settings.a, settings.b, settings.seed), pits: { A: settings.pitsA, B: settings.pitsB } };
-  // The same lead-in as the play page's, so a fight starts as it would in a game.
   const next = new Playback(createCombat(input), FIGHT_OPENING);
   next.speed = speed();
   showPlaying(true);
@@ -189,19 +173,16 @@ function stepOnce(): void {
   showClock();
 }
 
-/** The play button shows pause while playing, and play while paused. */
 function showPlaying(playing: boolean): void {
   toggle(playButton, 'playing', playing);
   playButton.setAttribute('aria-label', playing ? 'Pause' : 'Play');
 }
 
-/** The speed picked in the speed control. */
 function speed(): number {
   const checked = speedControl.querySelector<HTMLInputElement>('input:checked');
   return checked === null ? 1 : Number(checked.value);
 }
 
-/** The fight and tick the clock and banner last showed, so a frame without a new tick writes nothing. */
 let clockFight: Playback | null = null;
 let clockTick = -1;
 
@@ -218,7 +199,6 @@ function showClock(): void {
   if (over) {
     const { outcome, finalTick } = playback.combat.result();
     rebuild(banner, `${outcome}-${finalTick}`, () => {
-      // The viewer takes no side: either team's win is a win.
       banner.className = `outcome-banner ${outcome === 'draw' ? 'draw' : 'victory'}`;
       return [
         el('span', 'banner-line'),
@@ -260,7 +240,6 @@ function readSettings(): Settings {
   };
 }
 
-/** The settings as the page's hash, the Pits fields only when they aren't 0. */
 function settingsHash({ a, b, seed, stage, pitsA, pitsB }: Settings): URLSearchParams {
   const params = new URLSearchParams({ a, b, seed: String(seed), stage: String(stage) });
   if (pitsA > 0) params.set('pitsA', String(pitsA));
@@ -271,14 +250,12 @@ function settingsHash({ a, b, seed, stage, pitsA, pitsB }: Settings): URLSearchP
 function showSettings({ a, b, seed, stage, pitsA, pitsB }: Settings): void {
   boardA.value = a;
   boardB.value = b;
-  // A linked fight's seed and stage, so New fight can play the chosen boards in its conditions.
   seedInput.value = String(linked?.input.seed ?? seed);
   stageInput.value = String(linked?.input.stage ?? stage);
   pitsInputs.A.value = String(linked?.input.pits?.A ?? pitsA);
   pitsInputs.B.value = String(linked?.input.pits?.B ?? pitsB);
 }
 
-/** Where the fight on screen came from, if a link: a game, an older version's game, or a link that is broken. */
 function showLink(from: ReturnType<typeof readFightLink>): void {
   const note = element('linked');
   const shown = linkNote(from, __APP_VERSION__);
@@ -288,7 +265,6 @@ function showLink(from: ReturnType<typeof readFightLink>): void {
   toggle(note, 'broken', shown.tone === 'broken');
   toggle(note, 'older', shown.tone === 'older');
   note.setAttribute('aria-label', shown.text);
-  // Where the top bar is too narrow for the note's label, as for the brand's, the tip says it.
   const narrow = matchMedia('(max-width: 1500px)');
   setTip(note, () => {
     const body = shown.tip === null ? undefined : [{ text: shown.tip.text, bad: shown.tone === 'broken' }];
@@ -297,7 +273,6 @@ function showLink(from: ReturnType<typeof readFightLink>): void {
   });
 }
 
-/** A 32-bit integer from user input, or the fallback. */
 function toInteger(value: string | null, fallback: number): number {
   const number = Number(value);
   return value !== null && value.trim() !== '' && Number.isFinite(number) ? Math.trunc(number) | 0 : fallback;

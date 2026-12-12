@@ -12,10 +12,8 @@ function freeExcept(blocked: Hex[]): (hex: Hex) => boolean {
   return (hex) => !taken.has(boardIndex(hex));
 }
 
-/** Row 2 is blocked except for column 6. */
 const WALL = [0, 1, 2, 3, 4, 5].map((col) => o(col, 2));
 
-/** Steps from `start` until within `range` of `target`, re-planning every step as units do. */
 function walk(start: Hex, target: Hex, range: number, blocked: Hex[]): Hex[] {
   const path: Hex[] = [];
   let at = start;
@@ -59,7 +57,6 @@ describe('explore', () => {
 describe('stepTowards', () => {
   it('takes a shortest path around blockers', () => {
     const path = walk(o(0, 0), o(0, 4), 1, WALL);
-    // 7 steps to the gap at (6, 2), then 6 more to a hex next to (0, 4).
     expect(path).toHaveLength(13);
     expect(path).toContainEqual(o(6, 2));
   });
@@ -70,7 +67,6 @@ describe('stepTowards', () => {
   });
 
   it('returns null when no reachable hex is in range', () => {
-    // The corner (0, 0) only touches (1, 0) and (0, 1).
     const reach = explore('A', o(3, 5), freeExcept([o(0, 0), o(1, 0), o(0, 1)]));
     expect(stepTowards(reach, o(0, 0), 1)).toBeNull();
     expect(stepTowards(reach, o(0, 0), 2)).not.toBeNull();
@@ -90,7 +86,6 @@ describe('planMove', () => {
 
   it('switches to an enemy it can reach when the target is walled in', () => {
     const trapped = enemy('trapped', o(6, 7));
-    // (6, 7) only touches (6, 6) and (5, 7).
     const guards = [enemy('guard1', o(6, 6)), enemy('guard2', o(5, 7))];
     const all = [trapped, ...guards];
     const plan = planMove('A', o(3, 3), 1, trapped, all, rules, freeExcept(all.map((e) => e.hex)));
@@ -131,7 +126,6 @@ describe('planMove', () => {
 
   it('waits when it can reach no enemy', () => {
     const target = enemy('target', o(3, 7));
-    // The unit at (0, 0) is boxed in by allies.
     const plan = planMove('A', o(0, 0), 1, target, [target], rules, freeExcept([o(1, 0), o(0, 1), target.hex]));
     expect(plan).toBeNull();
   });

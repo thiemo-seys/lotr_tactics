@@ -23,9 +23,7 @@ describe('page reports', () => {
       known: { state },
     });
     expect(report.error!.stack).toContain('No board.');
-    // The record is the server's: replay finds none in a page's report alone.
     expect(findMatchReport(report)).toBeNull();
-    // Through JSON, as it is sent, it is the same.
     expect(JSON.parse(JSON.stringify(report))).toEqual(report);
   });
 

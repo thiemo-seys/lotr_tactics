@@ -1,5 +1,3 @@
-// The balance runner's targets (docs/game-spec.md section 11, Balance targets).
-
 import { describe, expect, it } from 'vitest';
 import {
   anyOutside,
@@ -33,14 +31,12 @@ const TARGETS: BalanceTargets = {
 
 const TIMERS: StepTimers = { councilPick: 15, planning: 30, giftOffer: 15, fightHold: 1, results: 4, slack: 2 };
 
-/** A tally of the given final places. */
 function tally(places: readonly number[]): Tally {
   const t = new Tally();
   for (const place of places) t.add(place);
   return t;
 }
 
-/** `n` appearances at each of the given places. */
 function repeat(places: readonly number[], n: number): number[] {
   return places.flatMap((place) => Array<number>(n).fill(place));
 }
@@ -57,9 +53,7 @@ describe('tallies', () => {
     expect([t.count, t.top4, t.wins]).toEqual([4, 2, 1]);
     expect(statValue(t, 'averagePlace')).toBe(4);
     expect(statValue(t, 'top4Pct')).toBe(50);
-    // Places 1, 2, 5, 8 spread by √7.5 around 4; over √4.
     expect(standardError(t, 'averagePlace')).toBeCloseTo(Math.sqrt(7.5) / 2, 10);
-    // √(0.5 × 0.5 / 4) = 0.25.
     expect(standardError(t, 'top4Pct')).toBeCloseTo(25, 10);
   });
 });
@@ -74,7 +68,6 @@ describe('judging names', () => {
     ];
     const judged = judge(rows, TARGETS);
     expect(Object.fromEntries(judged.map((j) => [j.name, j.verdict]))).toEqual({ Even: 'inside', Other: 'inside', Strong: 'strong', Weak: 'weak' });
-    // Strong's others: Even, Other and Weak, averaging (4.5 + 4.5 + 5.5) / 3.
     const strong = judged.find((j) => j.name === 'Strong')!;
     expect(strong.reference).toBeCloseTo(14.5 / 3, 10);
     expect([strong.low, strong.high]).toEqual([strong.reference! - 0.5, strong.reference! + 0.5]);
@@ -82,7 +75,6 @@ describe('judging names', () => {
   });
 
   it("leaves a name out of its own reference, so it can't pull its band towards itself", () => {
-    // With itself in, the reference would be 4.85 and its 5.2 inside the band; against 4.5 alone it is out.
     const rows = [row('units', 'Even', 'cost 1', repeat([4, 5], 10)), row('units', 'Worse', 'cost 1', repeat([5, 5, 5, 5, 6], 4))];
     expect(judge(rows, TARGETS).find((j) => j.name === 'Worse')).toMatchObject({ value: 5.2, reference: 4.5, verdict: 'weak' });
   });
@@ -123,7 +115,6 @@ describe('judging names', () => {
       'Its few others': 'too few',
     });
     expect(judged.find((j) => j.name === 'Alone')).toMatchObject({ reference: null, low: null, high: null });
-    // Rare has a reference but too few appearances; Common has 40, but its only other has 9.
     expect(judged.find((j) => j.name === 'Rare')!.reference).toBe(100);
     expect(judged.find((j) => j.name === 'Common')!.reference).toBeNull();
   });
@@ -135,7 +126,6 @@ describe('judging names', () => {
 });
 
 describe('game length', () => {
-  /** Reports for each round from 1-1 that isn't a Council, up to and including `last`, with fights of `ticks`. */
   function reports(last: string, ticks: number, eliminated: Record<string, number[]> = {}): ReportTiming[] {
     const out: ReportTiming[] = [];
     let [stage, round] = [1, 1];
@@ -151,9 +141,7 @@ describe('game length', () => {
 
   it('puts the Councils between the reports, a turn for each group of living players', () => {
     const rounds = timedRounds(reports('3-5', 600, { '2-2': [3, 4, 5] }), 8);
-    // 3 rounds in stage 1, 7 in stage 2 and 5 in stage 3.
     expect(rounds).toHaveLength(15);
-    // 2-4 with 5 players alive: groups of 2, 2 and 1. 3-4 the same.
     expect(rounds[6]).toEqual({ kind: 'council', groups: 3 });
     expect(rounds[13]).toEqual({ kind: 'council', groups: 3 });
     expect(rounds.filter((r) => r.kind === 'council')).toHaveLength(2);
@@ -161,7 +149,6 @@ describe('game length', () => {
   });
 
   it('times each round’s longest fight with its lead-in, as the match runner does', () => {
-    // Each fight gets 30 ticks of lead-in for every 100 ticks it lasts: 600 ticks lead in 180.
     const rounds = timedRounds(reports('1-3', 600), 8, (f) => (3 * f.result.finalTick) / 10);
     expect(rounds[0]).toEqual({ kind: 'fights', giftOffer: false, longestTicks: 780 });
   });
@@ -169,7 +156,6 @@ describe('game length', () => {
   it('adds the Gift offer time in the rounds that offer Gifts (docs/game-spec.md section 9.10)', () => {
     const rounds = timedRounds(reports('4-2', 0), 8);
     const offered = rounds.flatMap((r, i) => (r.kind === 'fights' && r.giftOffer ? [i] : []));
-    // 2-1, 3-2 and 4-2: the 4th, 12th and 19th rounds.
     expect(offered).toEqual([3, 11, 18]);
   });
 
@@ -180,7 +166,6 @@ describe('game length', () => {
 
   it('times each step at its full length, as the match runner does (docs/server-spec.md section 5.1)', () => {
     expect(roundSeconds({ kind: 'council', groups: 4 }, TIMERS)).toBe(60);
-    // 30 s of planning, a 20 s fight, then 1 + 4 + 2 s.
     expect(roundSeconds({ kind: 'fights', giftOffer: false, longestTicks: 20 * TICKS_PER_SECOND }, TIMERS)).toBe(57);
     expect(roundSeconds({ kind: 'fights', giftOffer: true, longestTicks: 0 }, TIMERS)).toBe(52);
     const rounds = [
@@ -210,7 +195,6 @@ describe('the report', () => {
     expect(lines[0]).toMatch(/^Outside targets/);
     expect(lines[1]).toContain('30.0 min');
     expect(lines[1]).toContain('on target');
-    // Strong's others average 4.5, so its band is 4.00 to 5.00.
     expect(lines).toContainEqual(expect.stringMatching(/units\s+Strong\s+strong\s+average place 3\.50, band 4\.00 to 5\.00, 20 appearances/));
     expect(lines.some((line) => line.includes('Even'))).toBe(false);
     expect(lines).toContainEqual(expect.stringMatching(/Too few to judge, gifts: Rare \(3\)/));

@@ -1,11 +1,3 @@
-// Checks that each commit in a range that changes a golden hash says so in a Golden trailer
-// (golden-trailer.ts, docs/sim-spec.md section 15, Determinism). CI runs it over a pull request's
-// commits, which land on main as they are. Plain Node, which strips the types, and git; no packages.
-//
-//   pnpm --filter @lotr-tactics/sim golden-trailers [base] [head]
-//
-// base defaults to origin/main and head to HEAD; it checks the commits in base..head, merges apart.
-
 import { execFileSync } from 'node:child_process';
 import { appendFileSync } from 'node:fs';
 import {
@@ -29,9 +21,7 @@ function git(...args: string[]): string {
   return execFileSync('git', args, { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
 }
 
-/** The golden hashes a commit changes, from the golden files it touches, before and after it. */
 function goldenChanges(commit: string): GoldenChange[] {
-  // Raw, NUL-separated: ":oldmode newmode oldblob newblob status", then the path.
   const fields = git('diff-tree', '-r', '-z', '--root', '--no-renames', '--no-commit-id', commit).split('\0');
   const before: Snapshot[] = [];
   const after: Snapshot[] = [];

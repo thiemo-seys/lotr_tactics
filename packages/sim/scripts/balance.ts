@@ -1,14 +1,5 @@
-// Plays many 8-bot games and prints statistics for balancing, then what is outside its target
-// (docs/game-spec.md section 11, Balance runner and Balance targets).
-//
-//   pnpm balance [games] [first seed] [--strict] [--json <file>]
-//
-// --strict exits with 1 if anything is outside its target; --json writes the results to a file.
-
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-// The match runner's step timers, for the game length. The sim can't depend on the server, which
-// depends on it, so this script reaches for the one file it needs, which imports nothing.
 import { TIMERS, fightLeadSeconds } from '../../server/src/config.js';
 import { playBotGame } from '../src/bots/autopilot.js';
 import { traitLevels } from '../src/combat/traits.js';
@@ -31,7 +22,6 @@ const positional = args.filter((arg, i) => !arg.startsWith('--') && !(jsonAt >= 
 const games = Number(positional[0] ?? 100);
 const firstSeed = Number(positional[1] ?? 1);
 
-/** Running totals of placements for each name, with the group the targets compare it within. */
 class Placements {
   private readonly totals = new Map<string, { group: string | null; tally: Tally }>();
 
@@ -64,13 +54,10 @@ const traits = new Placements('traits');
 const items = new Placements('items');
 const rings = new Placements('rings');
 const gifts = new Placements('gifts');
-// Not judged: the focus traits are the bots' choice.
 const focus = new Placements('traits');
-/** Each game's length in seconds with every step running its full time. */
 const lengths: number[] = [];
 const endStages = new Map<number, number>();
 const pve = new Map<string, { won: number; fought: number }>();
-/** Per stage: the games that reach it, totals over living players after planning in its first round, and eliminations. */
 const stages = new Map<number, { round: string; games: number; alive: number; hp: number; level: number; gold: number; out: number }>();
 let rounds = 0;
 let millis = 0;
@@ -99,8 +86,6 @@ for (let seed = firstSeed; seed < firstSeed + games; seed++) {
   endStages.set(last.stage, (endStages.get(last.stage) ?? 0) + 1);
   for (const report of reports) stages.get(report.stage)!.out += report.eliminated.length;
 
-  // Each player's board in their last fight, which is the one they finished with.
-  // And the Gifts they had then, since an eliminated player's Gifts are gone.
   const giftsOf = new Map<number, readonly GiftId[]>();
   const boards = new Map<number, readonly PlacedUnit[]>();
   for (const report of reports) {
@@ -171,7 +156,6 @@ console.log();
 for (const line of outsideTargets(judgements, length, BALANCE)) console.log(line);
 
 if (jsonFile !== undefined) {
-  // pnpm runs the script in packages/sim, so a relative path is taken from where pnpm was run.
   const path = resolve(process.env.INIT_CWD ?? process.cwd(), jsonFile);
   const outside = judgements.filter((j) => j.verdict === 'strong' || j.verdict === 'weak');
   const results = { games, firstSeed, msPerGame: millis / games, roundsPerGame: rounds / games, targets: BALANCE, gameLength: length, outside, judgements };

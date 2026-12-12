@@ -1,17 +1,9 @@
-// Renders the menu's key art (docs/server-spec.md section 10, Menu), in the page that
-// art/key-art/key-art.mjs opens in headless Chromium: heroes of the Fellowship at 3★ standing before
-// the Balrog, from the game's own models, loaded the way the game does (src/models.ts), so they have
-// their livery and trim. The camera looks up at them a little, a warm key light from the front left,
-// fire behind the Balrog and a cold rim light; the figures stand on a clear background with their
-// shadows, cropped to what is drawn: the menu draws the sky and the glow behind them.
-
 import * as THREE from 'three';
 import type { UnitState } from '@lotr-tactics/sim';
 import { copyModel, loadModels } from '../../src/models.js';
 
 type Figure = { readonly id: UnitState['unitId']; readonly star: 1 | 2 | 3; readonly at: readonly [number, number]; readonly turn?: number; readonly scale?: number };
 
-/** Who stands where, in board units with +z towards the camera, turned in radians and scaled from their star level's size. */
 const FIGURES: readonly Figure[] = [
   { id: 'balrog', star: 1, at: [0.2, -5], scale: 1.7 },
   { id: 'gandalf', star: 3, at: [0, 0.6] },
@@ -22,10 +14,8 @@ const FIGURES: readonly Figure[] = [
   { id: 'eowyn', star: 3, at: [-3.4, -0.9], turn: 0.5 },
 ];
 
-/** The render's size before it is cropped to what is drawn, in pixels. */
 const WIDTH = 3200;
 const HEIGHT = 1800;
-/** Clear pixels kept round what is drawn when cropping. */
 const MARGIN = 32;
 
 const canvas = document.getElementById('key-art') as HTMLCanvasElement;
@@ -62,7 +52,6 @@ function lights(scene: THREE.Scene): void {
   scene.add(crown);
 }
 
-/** Waits for each figure's model, then renders them and returns the image cropped to what is drawn, as a WebP data URL. */
 async function keyArt(quality: number): Promise<string> {
   const copies = [];
   for (const figure of FIGURES) {
@@ -97,7 +86,6 @@ async function keyArt(quality: number): Promise<string> {
   return crop(quality);
 }
 
-/** The render cropped to its drawn pixels, with a margin, as a WebP data URL. */
 function crop(quality: number): string {
   const flat = document.createElement('canvas');
   flat.width = WIDTH;

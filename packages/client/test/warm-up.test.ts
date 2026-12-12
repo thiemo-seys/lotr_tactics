@@ -1,5 +1,3 @@
-// The effects' warm-up (docs/viewer-spec.md section 5, Effects, Cost).
-
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { WarmUp } from '../src/warm-up.js';
@@ -16,7 +14,6 @@ function setUp() {
   const busy = layer(2);
   const group = new THREE.Group().add(empty, busy);
   const scene = new THREE.Scene().add(group);
-  // Like a pawn's star-up shell, which is in no scene until a star-up.
   const loose = new THREE.Group().add(new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial()));
   const compiling: (() => void)[] = [];
   const targets: unknown[] = [];

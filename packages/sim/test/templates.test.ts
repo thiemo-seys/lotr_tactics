@@ -1,6 +1,3 @@
-// Stat templates named by each unit, units' own Range, the cost moves and the class changes of
-// slice A1 (docs/design.md section 5, docs/sim-spec.md sections 7.1 to 7.3).
-
 import { describe, expect, it } from 'vitest';
 import { baseStats } from '../src/combat/stats.js';
 import { POOL_COPIES } from '../src/data/economy.js';
@@ -10,7 +7,6 @@ import { UNIT_IDS } from '../src/game/pool.js';
 
 const ROSTER = Object.values(UNITS);
 
-/** design.md section 5's unit tables: cost, template and Range of each unit. */
 const TABLE: Readonly<Record<UnitId, readonly [cost: number, template: string, range: number]>> = {
   sam: [1, 'tank', 1],
   pippin: [1, 'archer', 3],
@@ -85,7 +81,6 @@ describe('stat templates', () => {
   });
 
   it('derive a Bruiser’s stats: Balin at cost 2', () => {
-    // sim-spec 7.3: 700 × 1.15 = 805, 55 × 1.15 = 63.25 → 63, Armor and Magic Resist 30 + 5.
     expect(baseStats(UNITS.balin, 1)).toEqual({
       maxHealth: 805,
       attackDamage: 63,
@@ -103,26 +98,19 @@ describe('stat templates', () => {
   });
 
   it('derive a Support’s stats: Elrond at cost 4 and Galadriel at cost 5', () => {
-    // 500 × 1.45 = 725, 35 × 1.45 = 50.75 → 51, 20 + 15; 500 × 1.6 = 800, 35 × 1.6 = 56, 20 + 20.
     expect(baseStats(UNITS.elrond, 1)).toMatchObject({ maxHealth: 725, attackDamage: 51, attackSpeed: 0.6, range: 3, armor: 35, magicResist: 35, startMana: 40, maxMana: 80 });
     expect(baseStats(UNITS.galadriel, 1)).toMatchObject({ maxHealth: 800, attackDamage: 56, attackSpeed: 0.6, range: 3, armor: 40, magicResist: 40, startMana: 40, maxMana: 80 });
   });
 
   it('take a unit’s own Range and everything else from its template', () => {
-    // Pippin: the Archer template at cost 1, Range 3.
     expect(baseStats(UNITS.pippin, 1)).toMatchObject({ maxHealth: 450, attackDamage: 46, attackSpeed: 0.75, range: 3, armor: 15, startMana: 0, maxMana: 60 });
-    // Radagast: the Caster at cost 2: 450 × 1.15 = 517.5 → 518, 35 × 1.15 = 40.25 → 40.
     expect(baseStats(UNITS.radagast, 1)).toMatchObject({ maxHealth: 518, attackDamage: 40, attackSpeed: 0.65, range: 3, armor: 20, startMana: 20, maxMana: 70 });
-    // Éomer: the Fighter at cost 3: 600 × 1.3 = 780, 55 × 1.3 = 71.5 → 72.
     expect(baseStats(UNITS.eomer, 1)).toMatchObject({ maxHealth: 780, attackDamage: 72, attackSpeed: 0.7, range: 2, armor: 40, startMana: 0, maxMana: 60 });
-    // Treebeard: the Tank at cost 5: 650 × 1.6 = 1040, 45 × 1.6 = 72.
     expect(baseStats(UNITS.treebeard, 1)).toMatchObject({ maxHealth: 1040, attackDamage: 72, attackSpeed: 0.6, range: 2, armor: 60, startMana: 30, maxMana: 90 });
-    // Sauron: the Bruiser at cost 5: 700 × 1.6 = 1120, 55 × 1.6 = 88.
     expect(baseStats(UNITS.sauron, 1)).toMatchObject({ maxHealth: 1120, attackDamage: 88, attackSpeed: 0.65, range: 2, armor: 50, startMana: 10, maxMana: 80 });
   });
 
   it('don’t come from the first class: Éowyn, a Guardian, is a Fighter, and Gimli, a Guardian, a Bruiser', () => {
-    // Éowyn at cost 4: 600 × 1.45 = 870; Gimli at cost 3: 700 × 1.3 = 910, 55 × 1.3 = 71.5 → 72.
     expect(baseStats(UNITS.eowyn, 1)).toMatchObject({ maxHealth: 870, attackSpeed: 0.7, armor: 45, startMana: 0, maxMana: 60 });
     expect(baseStats(UNITS.gimli, 1)).toMatchObject({ maxHealth: 910, attackDamage: 72, attackSpeed: 0.65, armor: 40, startMana: 10, maxMana: 80 });
   });
@@ -143,7 +131,6 @@ describe('costs and classes', () => {
   });
 
   it('put the copies of each cost in the pool, by the moved costs', () => {
-    // design.md section 8: 22, 20, 17, 10 and 9 copies per unit, for 9 units at every cost.
     const perCost = [1, 2, 3, 4, 5].map((cost) => UNIT_IDS.filter((id) => UNITS[id].cost === cost).reduce((n, id) => n + POOL_COPIES[UNITS[id].cost], 0));
     expect(perCost).toEqual([9 * 22, 9 * 20, 9 * 17, 9 * 10, 9 * 9]);
   });

@@ -1,12 +1,3 @@
-// Draws the lifesteal that lifesteal.ts says is live (docs/viewer-spec.md section 5, Lifesteal): the
-// ribbon of gold light each hit tears out of the unit struck into the unit that drinks it, with a glow
-// at its head and one on the drinker as it arrives; for an ability's bite, shards torn out of the unit
-// bitten towards the drinker, a flash on it, a red light on it and a gold one on the drinker; and the
-// hunger, a faceted gold ring turning at the drinker's feet over a pool of light, brighter with each
-// bite, with sparks rising from its feet as it is fed. Part of FxView (fx.ts): its glows, sparks and
-// lines are FxView's own layers, its lights FxView's two, and its rings, halos and pools layers FxView
-// begins, ends, compiles and disposes with the rest, so a frame allocates nothing.
-
 import { TICKS_PER_SECOND } from '@lotr-tactics/sim';
 import * as THREE from 'three';
 import { hash, kick } from './easing.js';
@@ -20,25 +11,17 @@ import type { MutablePoint, Playback } from './playback.js';
 
 const T = TICKS_PER_SECOND;
 
-/** How many hungers can be on screen at once; more are left out. */
 const CAPACITY = 8;
 
-/** Just above the tiles' tops, under the other effects' marks (fx.ts, GROUND). */
 const POOL = 0.03;
-/** Where the ring floats, above the pool. */
 const RING = 0.07;
 
 export class LifestealView {
-  /** The hungers' gold rings: faceted, lit like the models, fading by instance. */
   private readonly rings: Layer;
-  /** A glow along each ring, brighter as it is fed. */
   private readonly halos: Layer;
-  /** The pools of gold light under them. */
   private readonly pools: Layer;
-  /** Its own layers, for FxView to begin, end, compile and dispose with its others. */
   readonly layers: readonly Layer[];
 
-  // Scratch, so a frame allocates nothing.
   private readonly matrix = new THREE.Matrix4();
   private readonly q = new THREE.Quaternion();
   private readonly p = new THREE.Vector3();
@@ -48,10 +31,8 @@ export class LifestealView {
   private readonly at: MutablePoint = { x: 0, z: 0 };
   private readonly sip: SipState = { tail: 0, head: 0 };
   private readonly hunger: HungerState = { strength: 0, fed: 0, pulse: 0 };
-  /** The ribbon being drawn, from the unit struck to the drinker. */
   private readonly curve: CurveRibbon;
 
-  /** `billboard` turns a glow to face the camera, as FxView keeps it each frame; `lamp` lights the drinker and the unit bitten. */
   constructor(
     private readonly shared: SharedLayers,
     private readonly billboard: THREE.Quaternion,
@@ -66,14 +47,12 @@ export class LifestealView {
     this.layers = [this.rings, this.halos, this.pools];
   }
 
-  /** Fills the layers from the lifesteal live at `time`. */
   draw(fx: Effects, playback: Playback, units: FxUnits, time: number): void {
     const lifesteal = fx.lifesteal;
     for (let n = 0; n < lifesteal.sips.length; n++) this.drawSip(lifesteal, lifesteal.sips[n]!, playback, units, time);
     this.drawHungers(lifesteal, playback, time);
   }
 
-  /** A sip's ribbon, the glows at its head and on the drinker, and for a bite its shards, flash and lights. */
   private drawSip(lifesteal: Lifesteal, sip: Sip, playback: Playback, units: FxUnits, time: number): void {
     if (time < sip.start || time >= sip.end) return;
     const { ribbon, bite, colour, core } = LIFESTEAL_LOOKS;
@@ -82,13 +61,11 @@ export class LifestealView {
     const { x: tx, z: tz } = playback.positionInto(this.at, sip.unit, time);
     curve.b.set(tx, units.chest(sip.unit), tz);
     const { x: sx, z: sz } = playback.positionInto(this.at, sip.from, time);
-    // From the chest of the unit struck, a little towards the drinker.
     curve.a.set(sx, units.chest(sip.from), sz);
     this.d.subVectors(curve.b, curve.a).setY(0);
     if (this.d.lengthSq() > 1e-6) curve.a.addScaledVector(this.d.normalize(), 0.2);
     const age = (time - sip.start) / T;
     const arrived = (time - sip.arrive) / T;
-    // The glow on the drinker as it arrives, and its light.
     this.glow(curve.b, ribbon.arrive * k, core, 0.75 * kick(arrived, 0.35, 0.1));
     if (sip.bite) {
       this.glow(curve.a, bite.flash, bite.flashColour, kick(age, 0.2, 0.1));
@@ -102,7 +79,6 @@ export class LifestealView {
       if (head < 1) this.glow(curve.point(head, this.p), ribbon.glow * k, 0xffffff, k);
     }
     if (!sip.bite || age >= bite.seconds) return;
-    // Shards torn out of the unit bitten, flung towards the drinker and spreading.
     this.d.subVectors(curve.b, curve.a).normalize();
     for (let i = 0; i < bite.shards; i++) {
       const life = bite.seconds * (0.6 + 0.4 * hash(sip.seed, i));
@@ -120,7 +96,6 @@ export class LifestealView {
     }
   }
 
-  /** Each hunger's ring at its drinker's feet, while the drinker lives. */
   private drawHungers(lifesteal: Lifesteal, playback: Playback, time: number): void {
     const { hunger, colour, core } = LIFESTEAL_LOOKS;
     const seconds = time / T;
@@ -139,7 +114,6 @@ export class LifestealView {
       this.matrix.compose(this.p.set(x, POOL, z), this.q.identity(), this.s.setScalar(hunger.pool));
       this.pools.put(this.matrix, this.colour.setHex(colour).multiplyScalar(k * (0.2 + 0.3 * fed + 0.4 * pulse)));
       this.lamp(0, this.p.set(x, 1.2, z), colour, 0.3 * k);
-      // As it is fed, pale gold sparks rise from its feet.
       if (still || mark.arrivals.length < hunger.bites) continue;
       const fedAt = mark.arrivals[hunger.bites - 1]!;
       const age = (time - fedAt) / T;

@@ -1,23 +1,3 @@
-// Roster slice B's pull: the Olog-hai's Troll's grip (docs/design.md sections 4, Large, and 5;
-// docs/sim-spec.md sections 10.3, 10.4 Pull, 10.5, 10.6 Pulls, 12.3 Stout hearts and 14), and the
-// "Pull" item of section 15's roster slice B tests.
-//
-// Written from the spec before the build: the new ids, effects and events are read through casts so
-// that this file compiles before the data and the event types have them.
-//
-// Boards are given in board coordinates: team A's own coordinates are the board's, and `b` places a
-// team B unit by its board hex (sim-spec 5). Axial coordinates in comments are (q, r), with
-// q = col − (row − (row & 1)) / 2, and distance (|dq| + |dr| + |dq + dr|) / 2.
-//
-// The Olog-hai (sim-spec 10.5, design 5): cost 4, Bruiser, Mordor, Guardian, Large. Troll's grip is
-// `farthestEnemyWithin(3)`: pull next to self; damage 1.2 D physical, with a 0.5 s wind-up (15 ticks)
-// and a strike. 1.2 D at cost 4 is 1.2 × 200 × 1.75 = 420 physical (sim-spec 10.2). Alone on his team
-// no trait of his is active, so no shield and no grunts. Cast on tick 1, he releases on 16; the smash
-// lands at 16 + 5d, and he is ready 3 ticks after that (sim-spec 10.6).
-//
-// He stands on (3, 3), axial (2, 3). His neighbours: (4, 3) (3, 3)ax, (4, 2) (3, 2)ax, (3, 2) (2, 2)ax,
-// (2, 3) (1, 3)ax, (3, 4) (1, 4)ax and (4, 4) (2, 4)ax.
-
 import { describe, expect, it } from 'vitest';
 import { Fight, simulateCombat, type PlacedUnit, type UnitState } from '../src/combat/combat.js';
 import type { CombatEvent } from '../src/combat/events.js';
@@ -27,13 +7,10 @@ import { fromOffset, mirror, type Hex } from '../src/hex.js';
 import type { Star, Team } from '../src/types.js';
 import { castsOf, displacesOf, hashEvents, input, ofType, placed, shrugEventsOf, stepTo } from './helpers.js';
 
-/** A hex by its board (col, row). */
 const at = (col: number, row: number): Hex => fromOffset({ col, row });
 
-/** A team A unit on board hex (col, row); the id is a string so slice B's ids compile before the data has them. */
 const a = (unitId: string, col: number, row: number, items: readonly ItemId[] = [], star: Star = 1): PlacedUnit => placed(unitId as UnitId, col, row, star, items);
 
-/** A team B unit placed on board hex (col, row): its own (6 − col, 7 − row) (sim-spec 5). */
 const b = (unitId: string, col: number, row: number, items: readonly ItemId[] = [], star: Star = 1): PlacedUnit => placed(unitId as UnitId, 6 - col, 7 - row, star, items);
 
 const OLOG = 'olog-hai';
@@ -42,7 +19,6 @@ function unitOf(fight: Fight, unitId: string, team: Team): UnitState {
   return fight.state.units.find((u) => u.unitId === unitId && u.team === team)!;
 }
 
-/** Stuns a unit, from itself, so that it acts again on `tick` (its stun's expiry tick, sim-spec 12.1). */
 function stunUntil(fight: Fight, unit: UnitState, tick: number): void {
   fight.applyStatus(unit.id, unit.id, { kind: 'stun', seconds: (tick - fight.tick) / 30 });
 }
@@ -51,30 +27,22 @@ function fill(unit: UnitState): void {
   Object.assign(unit, { mana: unit.base.maxMana });
 }
 
-/** [tick, target, amount] of the ability damage a unit dealt. */
 function abilityHits(events: readonly CombatEvent[], source: UnitState): [number, number, number][] {
   return ofType(events, 'damage').flatMap((e) => (e.source === source.id && e.kind === 'ability' ? [[e.tick, e.target, e.amount]] : []));
 }
 
-/** What a unit did on its action steps: [tick, type] of its attacks, moves and casts. */
 function actions(events: readonly CombatEvent[], unit: UnitState): [number, string][] {
   return events.flatMap((e) => ((e.type === 'attack' || e.type === 'move' || e.type === 'cast') && e.unit === unit.id ? [[e.tick, e.type]] : []));
 }
 
-/** [tick, to] of a unit's moves. */
 function moves(events: readonly CombatEvent[], unit: UnitState): [number, Hex][] {
   return ofType(events, 'move').flatMap((e) => (e.unit === unit.id ? [[e.tick, e.to]] : []));
 }
 
-/** The `displace` event sim-spec 14 gives for a pull of `unit` by `source` along `path`, set off on `tick`. */
 function pulled(tick: number, unit: UnitState, source: UnitState, path: readonly Hex[], arriveTick: number) {
   return { type: 'displace', tick, unit: unit.id, source: source.id, kind: 'pull', path, departTick: tick, arriveTick };
 }
 
-/**
- * The Olog-hai on (3, 3) with `A`'s other units, against `B`, with full mana; every other unit is
- * stunned until `free[unitId]` or 400.
- */
 function grip(B: readonly PlacedUnit[], options: { A?: readonly PlacedUnit[]; free?: Readonly<Record<string, number>> } = {}) {
   const fight = new Fight(input([a(OLOG, 3, 3), ...(options.A ?? [])], B));
   const olog = unitOf(fight, OLOG, 'A');
@@ -84,13 +52,6 @@ function grip(B: readonly PlacedUnit[], options: { A?: readonly PlacedUnit[]; fr
 }
 
 describe('the pull (sim-spec 10.4 and 10.6, Pulls)', () => {
-  /**
-   * Haldir on (3, 6), axial (0, 6), is 3 from the Olog-hai: the farthest enemy within 3. Of the
-   * hexes next to the Olog-hai, (3, 4) and (4, 4) are both 2 from him ((1, 4) and (2, 4) axial);
-   * the others are 3 or 4. Both are in row 4, and team A's tie-break takes the lower column, (3, 4).
-   * So d = 2: the smash is due on 16 + 10 = 26, and he is ready on 29. Haldir (cost 1 Archer, Armor
-   * 15) takes 420 × 100 / 115 = 365.22 → 365.
-   */
   function haldirGripped() {
     const { fight, olog } = grip([b('haldir', 3, 6)]);
     return { fight, olog, haldir: unitOf(fight, 'haldir', 'B') };
@@ -104,7 +65,6 @@ describe('the pull (sim-spec 10.4 and 10.6, Pulls)', () => {
     expect(cast.aims).toEqual([
       { step: 0, select: 'farthestEnemyWithin', side: 'enemy', delivery: 'pull', units: [{ unit: haldir.id, landTick: 26 }], hexes: [], hits: 1, hitGap: 0, centre: null },
     ]);
-    // Nothing moves before the release, and nothing lands.
     expect(displacesOf(events)).toEqual([]);
     expect(haldir.hex).toEqual(at(3, 6));
     expect(abilityHits(events, olog)).toEqual([]);
@@ -120,19 +80,11 @@ describe('the pull (sim-spec 10.4 and 10.6, Pulls)', () => {
     events.push(...stepTo(fight, 30));
     expect(abilityHits(events, olog)).toEqual([[26, haldir.id, 365]]);
     expect(actions(events, olog).filter(([tick]) => tick > 1)[0]![0]).toBe(29);
-    // The Olog-hai stays on his hex throughout.
     expect(olog.hex).toEqual(at(3, 3));
   });
 
   it('chooses the enemy and the destination with the section 5 tie-break in each side’s perspective', () => {
-    // Haldir on (1, 5), axial (−1, 5), and Gimli on (5, 6), axial (2, 6), are both 3 from the
-    // Olog-hai; team A's tie-break takes the lower row, Haldir's 5. Of the Olog-hai's neighbours, (2, 3)
-    // and (3, 4), axial (1, 3) and (1, 4), are 2 from Haldir, the rest 3 or more: the lower row, (2, 3).
-    // d = 2, so Haldir arrives on 26. Mirrored, with the Olog-hai on team B, the same choice in team
-    // B's perspective gives the mirror images; board coordinates would have taken Gimli and the other hex.
     const run = (ologTeam: Team) => {
-      // In both fights the Olog-hai is on his own (3, 3) and the enemies on their own (5, 2) and (1, 1):
-      // board (1, 5) and (5, 6) on team B, and their mirror images on team A.
       const theirs = [placed('haldir', 5, 2), placed('gimli', 1, 1)];
       const fight = new Fight(ologTeam === 'A' ? input([a(OLOG, 3, 3)], theirs) : input(theirs, [a(OLOG, 3, 3)]));
       const olog = unitOf(fight, OLOG, ologTeam);
@@ -152,7 +104,6 @@ describe('the pull (sim-spec 10.4 and 10.6, Pulls)', () => {
   });
 
   it('does nothing at all with no enemy within 3: no aim units, no damage, the mana spent, ready 3 ticks after the release', () => {
-    // Haldir on (3, 7), axial (0, 7), is 4 away.
     const { fight, olog } = grip([b('haldir', 3, 7)]);
     const events = stepTo(fight, 1);
     expect(olog.mana).toBe(0);
@@ -165,9 +116,6 @@ describe('the pull (sim-spec 10.4 and 10.6, Pulls)', () => {
   });
 
   it('claims the destination at the cast, so no other unit moves onto it', () => {
-    // Gimli on (2, 4), axial (0, 4), 2 from the Olog-hai, is stunned until 2. In team B's order his
-    // first step towards the Olog-hai would be (3, 4), axial (1, 4); it is claimed, so he goes elsewhere.
-    // Haldir, on (3, 6), is still the farthest within 3, and is pulled onto (3, 4) on 16.
     const { fight, olog } = grip([b('haldir', 3, 6), b('gimli', 2, 4)], { free: { gimli: 2 } });
     const [haldir, gimli] = [unitOf(fight, 'haldir', 'B'), unitOf(fight, 'gimli', 'B')];
     const events = stepTo(fight, 16);
@@ -178,11 +126,6 @@ describe('the pull (sim-spec 10.4 and 10.6, Pulls)', () => {
   });
 
   it('claims it from the pulled unit too, which is pulled from where it stands at the release and arrives at release + 5d', () => {
-    // Gimli on (4, 5), axial (2, 5), is 2 from the Olog-hai, straight along d5: the only hex next to
-    // him 1 from Gimli is (4, 4), axial (2, 4), so d = 1 and the smash is due on 21. It is also the
-    // only hex next to the Olog-hai that Gimli could step onto, and it is claimed: he steps elsewhere on
-    // 2, and is pulled from that hex on 16, still arriving on 21. Gimli (cost 3 Bruiser, Armor 40)
-    // takes 420 × 100 / 140 = 300.
     const { fight, olog } = grip([b('gimli', 4, 5)], { free: { gimli: 2 } });
     const gimli = unitOf(fight, 'gimli', 'B');
     const events = stepTo(fight, 15);
@@ -196,7 +139,6 @@ describe('the pull (sim-spec 10.4 and 10.6, Pulls)', () => {
   });
 
   it('doesn’t move a unit already next to him, and smashes it at the release', () => {
-    // Gimli on (3, 4): his own hex is the destination, at distance 0.
     const { fight, olog } = grip([b('gimli', 3, 4)]);
     const gimli = unitOf(fight, 'gimli', 'B');
     const events = stepTo(fight, 20);
@@ -208,7 +150,6 @@ describe('the pull (sim-spec 10.4 and 10.6, Pulls)', () => {
   });
 
   it('doesn’t move a Large unit, and smashes it where it stands at the release', () => {
-    // Sauron (cost 5 Bruiser, Armor 50) on (3, 6): no destination, so d = 0. 420 × 100 / 150 = 280.
     const { fight, olog } = grip([b('sauron', 3, 6)]);
     const sauron = unitOf(fight, 'sauron', 'B');
     const events = stepTo(fight, 30);
@@ -220,9 +161,6 @@ describe('the pull (sim-spec 10.4 and 10.6, Pulls)', () => {
   });
 
   it('is shrugged off by a Hobbit with a shrug left, which stays put and is smashed at release + 5d', () => {
-    // Pippin on (3, 6) and Sam on (6, 7), 5 away: two Hobbits, a shrug each. Pippin's destination is
-    // (3, 4), claimed at the cast, d = 2; on 16 he shrugs the pull off, and the smash lands on him on
-    // 26 where he stands. Pippin (cost 1 Archer, Armor 15): 365.
     const { fight, olog } = grip([b('pippin', 3, 6), b('sam', 6, 7)]);
     const pippin = unitOf(fight, 'pippin', 'B');
     expect(pippin.shrugs).toBe(1);
@@ -244,8 +182,6 @@ describe('the pull (sim-spec 10.4 and 10.6, Pulls)', () => {
   });
 
   it('moves no unit that has become untargetable by the release, misses it, and lets the claim lapse at the release', () => {
-    // Haldir becomes untargetable on 10, for 1 s. Gimli on (2, 4), stunned until 17, then steps onto
-    // (3, 4), the first hex in team B's order next to the Olog-hai, now free.
     const { fight, olog } = grip([b('haldir', 3, 6), b('gimli', 2, 4)], { free: { gimli: 17 } });
     const [haldir, gimli] = [unitOf(fight, 'haldir', 'B'), unitOf(fight, 'gimli', 'B')];
     stepTo(fight, 10);
@@ -258,9 +194,6 @@ describe('the pull (sim-spec 10.4 and 10.6, Pulls)', () => {
   });
 
   it('with no free hex next to him, claims nothing, moves no one, and smashes at the release', () => {
-    // His four neighbours on team A's half hold stunned allies, none of them a Captain (whose file would
-    // give him an amp), and (3, 4) and (4, 4) stunned enemies; Haldir on (3, 6) is still the farthest
-    // within 3.
     const { fight, olog } = grip([b('haldir', 3, 6), b('gimli', 3, 4), b('dain', 4, 4)], {
       A: [a('gamling', 4, 3), a('hama', 4, 2), a('legolas', 3, 2), a('radagast', 2, 3)],
     });
@@ -273,9 +206,6 @@ describe('the pull (sim-spec 10.4 and 10.6, Pulls)', () => {
   });
 
   it('with no free hex next to him, spends no shrug on a Hobbit, as nothing displaces it', () => {
-    // The board above, with Pippin where Haldir stood, the farthest enemy within 3, and Sam out of reach
-    // so the Hobbits' trait is active. A pull with no destination isn't a displacement (design 4,
-    // sim-spec 12.3 step 1), so Pippin's stout heart keeps its shrug.
     const { fight, olog } = grip([b('pippin', 3, 6), b('gimli', 3, 4), b('dain', 4, 4), b('sam', 6, 7)], {
       A: [a('gamling', 4, 3), a('hama', 4, 2), a('legolas', 3, 2), a('radagast', 2, 3)],
     });
@@ -290,7 +220,6 @@ describe('the pull (sim-spec 10.4 and 10.6, Pulls)', () => {
   });
 
   it('frees the claim and pulls no one when he is interrupted', () => {
-    // Stunned on 7, in his wind-up: Gimli on (2, 4), stunned until 8, steps onto (3, 4), free again.
     const { fight, olog } = grip([b('haldir', 3, 6), b('gimli', 2, 4)], { free: { gimli: 8 } });
     const [haldir, gimli] = [unitOf(fight, 'haldir', 'B'), unitOf(fight, 'gimli', 'B')];
     const events = stepTo(fight, 7);
@@ -304,8 +233,6 @@ describe('the pull (sim-spec 10.4 and 10.6, Pulls)', () => {
   });
 
   it('pulls no one when he dies in his wind-up', () => {
-    // On 1 Health; Beregond on (4, 4), next to him, strikes him on 1 and the blow lands on 8. Gamling,
-    // stunned far off, keeps team A in the fight.
     const { fight, olog } = grip([b('haldir', 3, 6), b('beregond', 4, 4)], { A: [a('gamling', 0, 0)], free: { beregond: 1 } });
     const haldir = unitOf(fight, 'haldir', 'B');
     Object.assign(olog, { health: 1 });
@@ -327,8 +254,6 @@ describe('the pull (sim-spec 10.4 and 10.6, Pulls)', () => {
   });
 
   it('leaves the unit to arrive, unsmashed, when he dies after the release', () => {
-    // Beregond on (4, 4), stunned until 17, strikes the Olog-hai, on 1 Health from 16, on 17; the blow
-    // lands on 24, before the smash is due on 26.
     const { fight, olog } = grip([b('haldir', 3, 6), b('beregond', 4, 4)], { A: [a('gamling', 0, 0)], free: { beregond: 17 } });
     const haldir = unitOf(fight, 'haldir', 'B');
     const events = stepTo(fight, 16);
@@ -341,10 +266,6 @@ describe('the pull (sim-spec 10.4 and 10.6, Pulls)', () => {
   });
 
   it('leaves a pulled unit in its own wind-up its cast', () => {
-    // Haldir, stunned until 10 at full mana, casts Lórien volley on 10 (0.4 s, release 22) at the
-    // Olog-hai, 3 away at the cast. Pulled on 16, in his wind-up, he isn't interrupted; his arrow leaves
-    // on 22 and lands on 22 + ceil(3 × 30 / 12) = 30, the flight worked out at the cast. 0.7 D at cost 1
-    // is 140: 140 × 100 / 145 (the Olog-hai's Armor, 30 + 15) = 96.55 → 97.
     const { fight, olog } = grip([b('haldir', 3, 6)], { free: { haldir: 10 } });
     const haldir = unitOf(fight, 'haldir', 'B');
     fill(haldir);

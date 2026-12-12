@@ -1,5 +1,3 @@
-// Acceptance criteria from docs/sim-spec.md section 15: determinism, fairness and speed.
-
 import { describe, expect, it } from 'vitest';
 import { simulateCombat } from '../src/combat/combat.js';
 import { BOARDS, hashEvents, input, mirrorMatch, placed } from './helpers.js';
@@ -19,9 +17,6 @@ describe('determinism', () => {
 });
 
 describe('fairness', () => {
-  // Over 1,000 seeds, the standard deviation of a 50% win share is about 1.6%. A thousand 9 v 9
-  // fights take a few seconds, more with other test files running alongside, so these tests get
-  // more time than the default 5 s; the performance test below checks speed.
   it.each(Object.entries(BOARDS))('gives a %s board about even odds against its own mirror', { timeout: 30_000 }, (_, board) => {
     let winsA = 0;
     let winsB = 0;
@@ -39,7 +34,7 @@ describe('fairness', () => {
 describe('performance', () => {
   it('runs a 9 v 9 fight in well under 10 ms', () => {
     const fights = Array.from({ length: 60 }, (_, seed) => mirrorMatch(BOARDS.full, seed + 1));
-    for (const fight of fights.slice(0, 10)) simulateCombat(fight); // Warm up the JIT.
+    for (const fight of fights.slice(0, 10)) simulateCombat(fight);
     const start = Date.now();
     for (const fight of fights.slice(10)) simulateCombat(fight);
     const msPerFight = (Date.now() - start) / 50;

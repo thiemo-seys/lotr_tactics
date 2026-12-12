@@ -1,5 +1,3 @@
-// The tables in docs/design.md that are generated from packages/sim/src/data.
-
 import { POOL_COPIES, SHOP, STREAK_GOLD, XP } from '../../src/data/economy.js';
 import { GIFT_ROUNDS, GIFTS, type GiftDef, type GiftTier } from '../../src/data/gifts.js';
 import { COMPONENTS, ITEMS, type ItemDef, type ItemEffect, type RingFamily } from '../../src/data/items.js';
@@ -33,19 +31,14 @@ import { fixed, inDocOrder, type DocTable } from './types.js';
 
 const ROSTER = Object.values(UNITS);
 
-// Section 4, Traits
-
 const unitsWith = (trait: TraitId) => ROSTER.filter((u) => u.origin === trait || (u.classes as readonly string[]).includes(trait));
 
-/** The trait's values at each breakpoint. */
 const values = <K extends TraitId>(trait: K, pick: (level: Readonly<TraitLevels[K]>) => number) => TRAITS[trait].levels.map(pick);
 
-/** A value the trait gives the same at every breakpoint, such as its shield's 8 seconds, once. */
 const once = (all: readonly number[]) => slash([...new Set(all)]);
 
 const onlyUnit = (origin: OriginId) => unitsWith(origin).map((u) => u.name).join(', ');
 
-/** The Effect column, by trait: its wording, with the numbers from the data. */
 const TRAIT_EFFECTS: { readonly [K in TraitId]: () => string } = {
   hobbit: () =>
     `Hobbits gain ${slash(values('hobbit', (l) => l.health), '+')} Health and have **stout hearts**: each Hobbit shrugs off the first ` +
@@ -113,8 +106,6 @@ function traitTable(kind: 'origin' | 'class'): string {
   );
 }
 
-// Section 5, Units
-
 function unitTable(cost: Cost): DocTable {
   return {
     id: `units-${cost}`,
@@ -154,7 +145,6 @@ export function abilityValuesTable(): string {
   );
 }
 
-/** The order of the rows for one wind-up. */
 const DELIVERY_ORDER = ['dash', 'charge', 'pull', 'strike', 'projectile', 'lob'];
 
 function abilityTimingTable(): string {
@@ -194,8 +184,6 @@ function statTemplatesTable(): string {
   );
 }
 
-// Section 6, Items
-
 function componentsTable(): string {
   return table(
     ['Component', 'Stat'],
@@ -203,11 +191,9 @@ function componentsTable(): string {
   );
 }
 
-/** What a combined item or a Ring of Power does, in the words of the item tables. */
 function itemEffectText(effect: ItemEffect, item: ItemDef): string {
   const kin = item.ringOfPower?.kin;
   const names = kin?.origins.map((o) => traitName(o)) ?? [];
-  /** "(+30% on an Elf or Istari)": the value on a holder of the ring's kin. */
   const onKin = (value: number, prefix = '', suffix = '') =>
     kin ? ` (${prefix}${(value * kin.pct) / 100}${suffix} on ${article(names[0]!)} ${names.join(' or ')})` : '';
   switch (effect.kind) {
@@ -285,8 +271,6 @@ function combinedItemsTable(): string {
   );
 }
 
-// Section 8, Economy
-
 function streakTable(): string {
   return table(
     ['Streak', 'Bonus gold'],
@@ -305,7 +289,6 @@ function levelsTable(): string {
     xp: XP.toLevel[i + 1],
     odds: odds.map((o) => (o === 0 ? '' : `${o}%`)),
   }));
-  // Levels reached without XP that roll the same shops share a row, as levels 1 and 2 do.
   const rows: typeof levels = [];
   for (const level of levels) {
     const last = rows[rows.length - 1];
@@ -322,8 +305,6 @@ function poolTable(): string {
   const costs = Object.keys(POOL_COPIES).map(Number) as Cost[];
   return table(['Cost', ...costs.map(String)], [['Copies', ...costs.map((c) => POOL_COPIES[c])]]);
 }
-
-// Section 9, Round structure
 
 const ROUND_TYPES: Readonly<Record<RoundType, string>> = { pvp: 'PvP', pve: 'PvE', council: 'Council of Elrond' };
 
@@ -405,7 +386,6 @@ function corruptionTable(): string {
 
 const FAMILIES: Readonly<Record<RingFamily, string>> = { three: 'The Three', seven: 'The Seven', nine: 'The Nine' };
 
-/** The Three's names in the docs; the data has only the first word. */
 const RING_TITLES: Readonly<Record<string, string>> = { Narya: 'the Ring of Fire', Nenya: 'the Ring of Adamant', Vilya: 'the Ring of Air' };
 
 function ringsTable(): string {
@@ -423,18 +403,14 @@ function ringsTable(): string {
 
 type PveKey = keyof typeof PVE_ROUNDS;
 
-/** Said of a monster the first time the table names it. */
 const FIRST_MENTION: Readonly<Partial<Record<MonsterId, string>>> = { 'goblin-archer': 'goblins with bows' };
 
 function pveTable(): string {
   const rounds = Object.keys(PVE_ROUNDS) as PveKey[];
   const stageOf = (round: PveKey) => (round === 'later' ? LAST_PVE_STAGE + 1 : Number(round.split('-')[0]));
-  /** The kinds of monster in a round, in the order they are placed: a Large one first is the round's boss. */
   const kinds = (round: PveKey) => [...new Set(PVE_ROUNDS[round].monsters.map((m) => m.unitId))];
-  /** The most of a kind of monster in any of the rounds. */
   const most = (group: readonly PveKey[], id: MonsterId) =>
     Math.max(...group.map((round) => PVE_ROUNDS[round].monsters.filter((m) => m.unitId === id).length));
-  // A stage's rounds against the same kinds of monster share a row, as 1-2 and 1-3 do.
   const sameRow = (a: PveKey, b: PveKey) => a !== 'later' && b !== 'later' && stageOf(a) === stageOf(b) && kinds(a).join() === kinds(b).join();
   const rows: PveKey[][] = [];
   for (const round of rounds) {
@@ -445,7 +421,6 @@ function pveTable(): string {
   const named = new Set<MonsterId>();
   const name = (group: readonly PveKey[], id: MonsterId, inList: boolean) => {
     const plain = monsterName(id, most(group, id));
-    // Common nouns go lower case inside a list; names such as Warg and Moria keep their capitals.
     const text = inList && id === 'goblin-archer' ? plain.toLowerCase() : plain;
     const note = !named.has(id) && FIRST_MENTION[id] ? ` (${FIRST_MENTION[id]})` : '';
     named.add(id);

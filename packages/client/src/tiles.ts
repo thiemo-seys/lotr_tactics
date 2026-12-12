@@ -1,13 +1,7 @@
-// The board's hexes as worn stone tiles (docs/viewer-spec.md section 3, Board): their colour
-// mottled, grained, crossed by a few hairline cracks, darker and chipped towards their edges and
-// with a border carved in from them, worked out in the shader from each point on the tile, so it
-// stays sharp at any zoom and needs no image. Each tile has its own pattern, from where it stands.
-// The numbers are in look.ts.
-
 import * as THREE from 'three';
 import { TILE_TEXTURE } from './look.js';
 
-const NOISE = /* glsl */ `
+const NOISE = `
   varying vec3 vTile;
   varying vec2 vTileSeed;
 
@@ -41,10 +35,6 @@ const NOISE = /* glsl */ `
   }
 `;
 
-/**
- * Lays the stone pattern over `material`'s colour, for an InstancedMesh of the hex tile, whose
- * corners are `radius` from its centre and point along ±z.
- */
 export function stoneTiles(material: THREE.MeshStandardMaterial, radius: number): void {
   const t = TILE_TEXTURE;
   material.onBeforeCompile = (shader) => {
@@ -93,7 +83,6 @@ export function stoneTiles(material: THREE.MeshStandardMaterial, radius: number)
       }`,
     );
   };
-  // The pattern is part of the shader, so a copy keyed apart from plain materials.
   material.customProgramCacheKey = () => 'stone-tiles';
   material.needsUpdate = true;
 }

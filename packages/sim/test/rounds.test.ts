@@ -83,7 +83,6 @@ describe('matchmaking', () => {
   });
 
   it('avoids the last 3 opponents when it can', () => {
-    // Everyone has fought their neighbours on the circle of 8; plenty of others are left.
     const recent = (seat: number) => [(seat + 1) % 8, (seat + 7) % 8, (seat + 4) % 8];
     for (let seed = 0; seed < 50; seed++) {
       for (const { home, away } of pairPlayers([0, 1, 2, 3, 4, 5, 6, 7], recent, createRng(seed))) {
@@ -93,7 +92,6 @@ describe('matchmaking', () => {
   });
 
   it('avoids recent opponents with an odd count too, ghosts included', () => {
-    // 0 and 1 just met, so one of them fights 2 and the other fights 2's ghost.
     const recent = (seat: number) => (seat === 0 ? [1] : seat === 1 ? [0] : []);
     for (let seed = 0; seed < 30; seed++) {
       const pairings = pairPlayers([0, 1, 2], recent, createRng(seed));

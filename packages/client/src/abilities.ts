@@ -1,9 +1,3 @@
-// What an ability does, in words (docs/game-spec.md section 12, docs/viewer-spec.md section 4):
-// written from the ability's steps in the data, with its numbers worked out by the sim's own
-// `abilityValue` at a star level and Ability Power, so the text always says what the fight does.
-// Each line is a sentence that starts with a verb ("Deals…", "Gives…", "Gains…"), names the units
-// once and then calls them "it" or "them". No Three.js or DOM, so it can be tested.
-
 import {
   ABILITIES,
   SUMMONS,
@@ -31,17 +25,13 @@ const BUFF_NAMES: Readonly<Record<BuffStat, { readonly name: string; readonly pc
   abilityPower: { name: 'Ability Power', pct: false },
 };
 
-/** How strong a caster's ability is: its cost and star level scale it, and Ability Power multiplies it. */
 export interface Caster {
   readonly cost: Cost;
   readonly star: Star;
-  /** 100 is the base. */
   readonly abilityPower: number;
-  /** The caster's origin, if it has one: says whether "Orc allies around it" include itself. */
   readonly origin?: OriginId;
 }
 
-/** One sentence per step of the ability (or two steps that read as one), then its passive if it has one. */
 export function describeAbility(ability: AbilityDef, caster: Caster): string[] {
   const lines = describeSteps(ability.steps, caster);
   const passive = ability.passive;
@@ -55,7 +45,6 @@ export function describeAbility(ability: AbilityDef, caster: Caster): string[] {
 
 type PlainStep = Extract<AbilityStep, { readonly select: Selector }>;
 
-/** A step, with the steps after it that do the same thing to other units folded in. */
 interface Group {
   readonly selects: readonly Selector[];
   readonly effects: readonly Effect[];
@@ -68,7 +57,6 @@ function describeSteps(steps: readonly AbilityStep[], caster: Caster): string[] 
     const step = steps[i]!;
     if ('delaySeconds' in step) {
       const later = describeSteps(step.steps, caster).map((line) => lowerFirst(line).replace(/\.$/, '')).join(', then ');
-      // "Becomes untargetable for 2s, then…" when the delay is how long the step before lasted.
       if (previous !== null && lines.length > 0 && lastsExactly(previous.effects, step.delaySeconds)) {
         lines.push(`${lines.pop()!.replace(/\.$/, '')}, then ${later}.`);
       } else {
@@ -84,7 +72,6 @@ function describeSteps(steps: readonly AbilityStep[], caster: Caster): string[] 
       next = steps[++i + 1];
     }
     let text = clause(group, caster);
-    // A step that only moves the caster leads into the next one: "Dashes to …, then deals …".
     if (group.effects.every((e) => e.kind === 'dashAdjacentTo') && next !== undefined && !('delaySeconds' in next)) {
       text = `${text}, then ${clause({ selects: [next.select], effects: next.effects }, caster)}`;
       i++;
@@ -103,7 +90,6 @@ function lastsExactly(effects: readonly Effect[], s: number): boolean {
   return effects.length > 0 && effects.every((e) => 'seconds' in e && e.seconds === s);
 }
 
-/** The units a step acts on: named the first time, "it" or "them" after that. */
 class Units {
   private said = false;
 
@@ -112,14 +98,12 @@ class Units {
     private readonly plural: boolean,
   ) {}
 
-  /** As an object: "its target", then "it". */
   get(): string {
     if (this.said) return this.plural ? 'them' : 'it';
     this.said = true;
     return this.phrase;
   }
 
-  /** Something of theirs: "the Attack Speed of adjacent enemies", then "their Attack Speed". */
   their(thing: string): string {
     if (this.said) return `${this.plural ? 'their' : 'its'} ${thing}`;
     this.said = true;
@@ -127,16 +111,13 @@ class Units {
   }
 }
 
-/** One thing a step does: a verb (as "deals" and as "dealing"), what follows it, and how long it lasts. */
 interface Part {
   readonly verb: readonly [string, string];
   readonly words: () => string;
   readonly seconds?: number;
-  /** For "gives" and "gains": what is given, so a second gift after the first needs no verb or units. */
   readonly gift?: string;
 }
 
-/** A step as a clause without its subject: "deals 200 physical damage to its target and stuns it for 1s". */
 function clause(group: Group, caster: Caster): string {
   const self = group.selects.length === 1 && group.selects[0]!.kind === 'self';
   const dashLine = group.effects.some((e) => e.kind === 'dashThroughLine');
@@ -147,7 +128,6 @@ function clause(group: Group, caster: Caster): string {
   for (let k = 0; k < effects.length; k++) {
     const effect = effects[k]!;
     if (effect.kind === 'buff') {
-      // Buffs of the same size and length read as one: "+25 Armor and Magic Resist".
       const names = [BUFF_NAMES[effect.stat].name];
       let next = effects[k + 1];
       while (next?.kind === 'buff' && next.amount === effect.amount && next.seconds === effect.seconds && BUFF_NAMES[next.stat].pct === BUFF_NAMES[effect.stat].pct) {
@@ -155,7 +135,6 @@ function clause(group: Group, caster: Caster): string {
         next = effects[++k + 1];
       }
       const { pct } = BUFF_NAMES[effect.stat];
-      // A buff with no length lasts the rest of the fight, each cast adding its own (sim-spec 10.3).
       const forever = effect.seconds === undefined ? ' for the rest of the fight (stacks)' : '';
       parts.push(give(`+${effect.amount}${pct ? '%' : ''} ${names.join(' and ')}${forever}`, effect.seconds, self, units));
     } else if (effect.kind === 'dashAdjacentTo') lead.push({ verb: ['dashes', 'dashing'], words: () => `to ${units.get()}` });
@@ -163,14 +142,12 @@ function clause(group: Group, caster: Caster): string {
     else parts.push(partOf(effect, self, units, caster));
   }
   if (dashLine) {
-    // "Dashes along a 3-hex line, dealing … to enemies on it and stunning them…".
     const leadText = render(lead, 0);
     return parts.length === 0 ? leadText : `${leadText}, ${render(parts, 1)}`;
   }
   return render([...lead, ...parts], 0);
 }
 
-/** Parts joined as "A, B and C"; a gift after a gift drops its verb, and a duration shared with the next part is said once. */
 function render(parts: readonly Part[], form: 0 | 1): string {
   const texts = parts.map((part, i) => {
     const before = parts[i - 1];
@@ -183,7 +160,6 @@ function render(parts: readonly Part[], form: 0 | 1): string {
   });
   if (texts.length <= 1) return texts[0] ?? '';
   const first = texts.slice(0, -1);
-  // "its target and enemies next to it, and slows…": a comma when an "and" came before.
   return `${first.join(', ')}${first.some((t) => t.includes(' and ')) ? ',' : ''} and ${texts.at(-1)!}`;
 }
 
@@ -197,7 +173,6 @@ function partOf(effect: Effect, self: boolean, units: Units, caster: Caster): Pa
         effect.bonusVs === undefined ? '' : ` (${times(effect.bonusVs.pct)} against ${originsText(effect.bonusVs)})`,
       ].join('');
       const amount = `${value('D', effect.pct)} ${effect.type} damage`;
-      // Gimli's tally: "…; each enemy it kills gives it +15% Attack Damage for the rest of the fight".
       const kill = effect.killBuff;
       const tally = kill === undefined ? '' : `; each enemy it kills gives it +${kill.amount}${BUFF_NAMES[kill.stat].pct ? '%' : ''} ${BUFF_NAMES[kill.stat].name} for the rest of the fight`;
       return hits > 1
@@ -250,11 +225,8 @@ function partOf(effect: Effect, self: boolean, units: Units, caster: Caster): Pa
     case 'despair':
       return { verb: ['plunges', 'plunging'], words: () => `${units.get()} into Despair (${effect.pct}% less damage dealt)`, seconds: effect.seconds };
     case 'grace':
-      // "5s of Grace", ahead of what Grace does, which would otherwise end on the seconds.
       return give(`${seconds(effect.seconds)} of Grace: survives fatal damage and heals ${value('H', effect.pct)}`, undefined, self, units);
     case 'poison':
-      // "poisons it for 4s: 160 true damage a second, and it is Wounded (50% less healing)", its
-      // length ahead of what it does, as Grace's is.
       return {
         verb: ['poisons', 'poisoning'],
         words: () => {
@@ -270,18 +242,15 @@ function partOf(effect: Effect, self: boolean, units: Units, caster: Caster): Pa
   }
 }
 
-/** A shield or a buff: the caster "gains" it, other units are "given" it. */
 function give(gift: string, s: number | undefined, self: boolean, units: Units): Part {
   return self
     ? { verb: ['gains', 'gaining'], words: () => gift, seconds: s, gift }
     : { verb: ['gives', 'giving'], words: () => `${units.get()} ${gift}`, seconds: s, gift };
 }
 
-/** The units a step's selectors pick, as words. */
 function unitsOf(selects: readonly Selector[], caster: Caster): Units {
   const phrases = selects.map((s) => selectorText(s, caster));
   if (phrases.length === 1) return new Units(phrases[0]!.text, phrases[0]!.plural);
-  // Steps folded together: "itself and the nearest ally", the caster first.
   const ordered = [...phrases.filter((p) => p.text === 'itself'), ...phrases.filter((p) => p.text !== 'itself')];
   return new Units(ordered.map((p) => p.text).join(' and '), true);
 }
@@ -294,7 +263,6 @@ function selectorText(select: Selector, caster: Caster): { readonly text: string
     case 'lowestHealthPctAllies':
       return select.count === 1 ? { text: 'the ally with the lowest Health %', plural: false } : many(`the ${select.count} allies with the lowest Health %`);
     case 'lowestHealthPctAllyWithin':
-      // With the caster among the candidates, it is named as included, between commas, so what follows reads on.
       return { text: `the ally with the lowest Health % within ${hexes(select.radius)}${select.self ? ', itself included,' : ''}`, plural: false };
     case 'allAllies':
       return many('all allies');
@@ -359,7 +327,6 @@ function unitText(select: UnitSelector): string {
   }
 }
 
-/** The origins a bonus is against, by their trait names: "Nazgûl", "Orc and Nazgûl". */
 function originsText(bonus: BonusVs): string {
   return bonus.origins.map((o) => TRAITS[o].name).join(' and ');
 }
@@ -384,34 +351,23 @@ function lowerFirst(text: string): string {
   return text.charAt(0).toLowerCase() + text.slice(1);
 }
 
-/** A piece of an ability's sentence: plain words, or a number, bold on the card. */
 export type AbilityPart =
   | { readonly text: string }
   | {
-      /** The number at the caster's star level. */
       readonly value: string;
-      /** The number at 1★, 2★ and 3★, when it changes with the star level. */
       readonly stars?: readonly [string, string, string];
-      /** The kind of damage the number deals, if it is damage. */
       readonly damage?: DamageType;
     };
 
 const NUMBER = /\d+(?:\.\d+)?%?/g;
 const DAMAGE_AFTER = /^ (physical|magic|true) damage/;
 
-/**
- * What an ability does, as `describeAbility` says it, cut into words and numbers for a unit card:
- * a number that changes with the star level carries its value at each level, at the caster's Ability
- * Power, and a damage number says what kind. Without a star level, such as for a monster, numbers
- * carry only their value.
- */
 export function abilityParts(ability: AbilityDef, caster: Caster, byStar = true): AbilityPart[][] {
   const lines = describeAbility(ability, caster);
   const others = byStar ? ([1, 2, 3] as const).map((star) => describeAbility(ability, { ...caster, star })) : null;
   return lines.map((line, i) => {
     const words = line.split(NUMBER);
     const numbers = line.match(NUMBER) ?? [];
-    // Each star level's line, if it is the same sentence with other numbers.
     const levels = others?.map((lines) => lines[i] ?? '');
     const per = levels?.every((l) => l.split(NUMBER).join('|') === words.join('|')) === true ? levels.map((l) => l.match(NUMBER) ?? []) : null;
     const parts: AbilityPart[] = [];

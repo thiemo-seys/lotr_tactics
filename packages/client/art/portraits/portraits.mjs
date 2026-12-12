@@ -1,13 +1,4 @@
 /* global console, process, Buffer, window */
-// Renders each unit's portrait for the shop's unit cards into packages/client/public/portraits/<id>.webp
-// (docs/viewer-spec.md section 4, Portraits). It serves the client with Vite, opens art/portraits/ in
-// headless Chromium, which draws each unit's 1★ model the way the game does (render.ts), and saves
-// what it draws. Run it after a 1★ model or a livery changes:
-//
-//   pnpm portraits [id ...]    every unit when no id is given
-//
-// Playwright isn't one of the repo's dependencies: this uses the copy installed on the machine, as
-// art/board.mjs does.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -17,7 +8,6 @@ import { createServer } from 'vite';
 const load = createRequire(import.meta.url);
 const { chromium } = load('playwright');
 
-/** Each portrait's width and height in pixels: twice the largest a card draws it, for sharp screens. */
 const SIZE = 384;
 const QUALITY = 0.82;
 
@@ -43,7 +33,6 @@ try {
     console.log(`PORTRAIT ${id} ${bytes.length} bytes`);
     written++;
   }
-  // A unit whose model is missing or failed to load gets no portrait: say so, so its old one isn't left in place unseen.
   const wanted = only.size > 0 ? [...only] : await page.evaluate(() => window.unitIds);
   const missing = wanted.filter((id) => !(id in portraits));
   if (missing.length > 0) throw new Error(`No portrait for ${missing.join(', ')}: its 1★ model is missing or didn't load`);

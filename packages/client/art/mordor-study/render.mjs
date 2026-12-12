@@ -1,21 +1,4 @@
 /* global console, process, document, localStorage, performance, window, setTimeout, HTMLCanvasElement */
-// Renders designs of the Mordor study (README.md) in the real fight viewer, with Mordor chosen in the
-// settings and the design's .glb served in place of public/arenas/mordor.glb, from three cameras:
-// the fight camera the viewer starts with, a low view from the near left at the tilt limit (the
-// arena study's two), and a close view of the far edge of the floor and the river of fire.
-//
-//   node packages/client/art/mordor-study/render.mjs <out dir> <design or .glb> ... [--port=5198]
-//
-// A design is a name such as mordor-3, read from out/mordor-3.glb; `now` renders the game's arena,
-// since 7 December 2026 design 2b.
-// Writes <design>-fight.jpg, <design>-low.jpg and <design>-close.jpg, and prints the time the page
-// took to load the arena and the time a frame's work took once it had (its callback, then
-// reading back a pixel for the drawing to be done), both measured in headless Chromium with a
-// software renderer, so only useful to compare designs with each other.
-//
-// The viewer shades arenas flat (src/arena.ts). A design exported with normals (hd.py) is drawn
-// with them: the page's arena.ts is patched, for these renders only, to leave a mesh with normals
-// smooth-shaded. Playwright isn't one of the repo's dependencies: this uses the copy on the machine.
 
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -68,8 +51,6 @@ try {
       page.on('pageerror', (e) => console.error(`${name} page error:`, e.message));
       page.on('console', (m) => m.type() === 'warning' && /arena/.test(m.text()) && console.error(`${name}:`, m.text()));
       await page.addInitScript(() => localStorage.setItem('lotr-tactics-arena', 'mordor'));
-      // Times each frame's work: its callback, then reading back a pixel so the drawing is done, not just
-      // queued (gl.finish() doesn't wait for Chromium's GPU process).
       await page.addInitScript(() => {
         const contexts = [];
         const getContext = HTMLCanvasElement.prototype.getContext;
@@ -78,7 +59,6 @@ try {
           if (context !== null && /webgl/.test(args[0]) && !contexts.includes(context)) contexts.push(context);
           return context;
         };
-        // Several callbacks can run in one frame: their times are added up under the frame's timestamp.
         const frames = new Map();
         const pixel = new Uint8Array(4);
         window.__frames = frames;
@@ -122,7 +102,6 @@ try {
       await page.waitForTimeout(1500);
       const file = path.join(outDir, `${name}-${view}.jpg`);
       await page.screenshot({ path: file, type: 'jpeg', quality: 86, clip: { x: 0, y: 62, width: 1600, height: 838 } });
-      // Then the frame time with the fight playing again: paused, the viewer draws nothing new.
       await page.keyboard.press('Space');
       const frame = await page.evaluate(async () => {
         window.__frames.clear();

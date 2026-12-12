@@ -1,9 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LOAD_STALL_SECONDS, LoadingGate, addProgress, loadingCaption, shareOf } from '../src/loading.js';
 
-// The play page's loading screen (docs/game-spec.md section 12, Loading): a game waits behind it
-// until the models, the arena and the art have settled, or loading stalls.
-
 describe('loading progress', () => {
   it('adds parts together, counting no part past its total', () => {
     expect(addProgress({ done: 3, total: 36 }, { done: 1, total: 2 }, { done: 9, total: 4 })).toEqual({ done: 8, total: 42 });
@@ -30,7 +27,6 @@ describe('the loading gate', () => {
   it('stays open once it has opened', () => {
     const gate = new LoadingGate();
     expect(gate.passes({ done: 1, total: 1 }, 0)).toBe(true);
-    // A unit's 2★ model loading later doesn't bring the screen back.
     expect(gate.passes({ done: 1, total: 2 }, 0)).toBe(true);
   });
 

@@ -1,12 +1,3 @@
-// Draws the living auras that auras.ts says are live (docs/viewer-spec.md section 5, Statuses, Living
-// auras), on the board: under a buffed unit a turning circle of runes in its stat's colour, a column
-// of light and streaks rising round it; under a slowed one frost spreading, ice spikes round its feet
-// and mist; under a weakened one scorched ground with glowing cracks and flakes falling off it; and
-// each landing's sparks, flash, ring and light. The skins over the models are aura-skins.ts's. Part
-// of FxView (fx.ts): its glows, sparks and lines are FxView's own layers, its lights FxView's two,
-// and its decals, columns, spikes, flakes, mist and rings layers FxView begins, ends, compiles and
-// disposes with the rest, so a frame allocates nothing.
-
 import { TICKS_PER_SECOND } from '@lotr-tactics/sim';
 import * as THREE from 'three';
 import { AURA_LOOKS } from './aura-looks.js';
@@ -21,14 +12,11 @@ import type { MutablePoint, Playback } from './playback.js';
 
 const T = TICKS_PER_SECOND;
 
-/** How many auras of a kind can be on screen at once; more are left out. */
 const CAPACITY = 24;
 
-/** Just above the tiles' tops, as the status rings were (fx.ts, GROUND.status), the runes over the frost and cracks. */
 const DECAL = 0.042;
 const RUNES = 0.05;
 
-/** The pattern of each kind's ground, for the instance's colour, at the strength, spread and seed in its `aura` attribute. */
 const DECALS = {
   runes: `float ring = smoothstep(0.035, 0.0, abs(r - 0.36)) + smoothstep(0.02, 0.0, abs(r - 0.42)) * 0.8 + smoothstep(0.018, 0.0, abs(r - 0.25)) * 0.6;
           float ang = atan(p.y, p.x);
@@ -52,14 +40,13 @@ const DECALS = {
            gl_FragColor = vec4(col, inside * strength * (0.55 + crack * 0.45));`,
 } as const;
 
-/** A ground decal's material, `pattern` in the instance's colour; its `time` holds still under reduced motion. */
 function decalMaterial(pattern: keyof typeof DECALS): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     uniforms: { time: { value: 0 } },
     transparent: true,
     depthWrite: false,
     blending: pattern === 'runes' ? THREE.AdditiveBlending : THREE.NormalBlending,
-    vertexShader: /* glsl */ `
+    vertexShader: `
       attribute vec3 aura;
       varying vec2 vUv;
       varying vec3 vColour;
@@ -70,7 +57,7 @@ function decalMaterial(pattern: keyof typeof DECALS): THREE.ShaderMaterial {
         vAura = aura;
         gl_Position = projectionMatrix * viewMatrix * modelMatrix * instanceMatrix * vec4(position, 1.0);
       }`,
-    fragmentShader: /* glsl */ `
+    fragmentShader: `
       uniform float time;
       varying vec2 vUv;
       varying vec3 vColour;
@@ -87,7 +74,6 @@ function decalMaterial(pattern: keyof typeof DECALS): THREE.ShaderMaterial {
   });
 }
 
-/** A column of light's texture: bright down its middle, fading to nothing at its sides and its top. */
 function columnTexture(): THREE.Texture {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 64;
@@ -109,7 +95,6 @@ function columnTexture(): THREE.Texture {
   return new THREE.CanvasTexture(canvas);
 }
 
-/** A decal layer with its `aura` attribute: strength, spread and seed for each instance. */
 interface Decal {
   readonly layer: Layer;
   readonly aura: THREE.InstancedBufferAttribute;
@@ -126,19 +111,13 @@ export class AuraView {
   private readonly runes: Decal;
   private readonly frost: Decal;
   private readonly cracks: Decal;
-  /** The buffs' columns of light. */
   private readonly columns: Layer;
-  /** The slows' ice spikes, and the reductions' flakes: faceted, lit like the models. */
   private readonly spikes: Layer;
   private readonly flakes: Layer;
-  /** The slows' mist, drifting round their feet. */
   private readonly mist: Layer;
-  /** The hex rings spreading as buffs land. */
   private readonly rings: Layer;
-  /** Its own layers, for FxView to begin, end, compile and dispose with its others. */
   readonly layers: readonly Layer[];
 
-  // Scratch, so a frame allocates nothing.
   private readonly matrix = new THREE.Matrix4();
   private readonly q = new THREE.Quaternion();
   private readonly p = new THREE.Vector3();
@@ -149,7 +128,6 @@ export class AuraView {
   private readonly aura: AuraState = { strength: 0, landed: 0, age: 0, spread: 0, ending: 0 };
   private readonly cycle: CycleState = { x: 0, n: 0 };
 
-  /** `billboard` turns a glow to face the camera, as FxView keeps it each frame; `lamp` lights the auras' units. */
   constructor(
     private readonly shared: SharedLayers,
     private readonly billboard: THREE.Quaternion,
@@ -169,7 +147,6 @@ export class AuraView {
     this.layers = [this.frost.layer, this.cracks.layer, this.runes.layer, this.columns, this.spikes, this.flakes, this.mist, this.rings];
   }
 
-  /** Fills the layers from the auras live at `time`. */
   draw(fx: Effects, playback: Playback, units: FxUnits, time: number): void {
     const still = fx.still;
     const seconds = still ? 0 : time / T;
@@ -188,7 +165,6 @@ export class AuraView {
     }
   }
 
-  /** A buff: its circle of runes, its column, streaks rising, and as it lands sparks, a flash, a hex ring and a warm light. */
   private buff(ring: StatusRing, x: number, z: number, chest: number, time: number, still: boolean): void {
     const { strength: k, landed, age, spread, ending } = this.aura;
     const look = AURA_LOOKS.buff;
@@ -203,7 +179,6 @@ export class AuraView {
       this.glow(this.p.set(x, chest, z), 1.4, 0xfff0c0, landed);
     }
     if (still) return;
-    // Streaks of light rising round it, from its feet to over its head.
     const top = chest * 1.9 + 0.25;
     for (let i = 0; i < look.motes; i++) {
       const seed = ring.unit * 31 + i;
@@ -219,7 +194,6 @@ export class AuraView {
     this.burst(ring, x, chest, z, age, look.sparks, 0xffe7a0, 1.2, 0.6, 1);
   }
 
-  /** A slow: its frost, ice spikes and mist, a flash and shards of ice as it lands, and its spikes shattering as it ends. */
   private slow(ring: StatusRing, x: number, z: number, chest: number, time: number, still: boolean): void {
     const { strength: k, landed, age, spread, ending } = this.aura;
     const look = AURA_LOOKS.slow;
@@ -228,7 +202,6 @@ export class AuraView {
       this.glow(this.p.set(x, chest, z), 1.6, 0xe8f6ff, landed);
       this.lamp(1, this.p, look.colour, look.light * landed);
     }
-    // The spikes shoot up one after another, with an overshoot, and shrink away as it ends.
     const shrink = 1 - easeIn(ending);
     for (let i = 0; i < look.spikes; i++) {
       const seed = ring.unit * 17 + i;
@@ -242,7 +215,6 @@ export class AuraView {
       this.matrix.compose(this.p.set(x + Math.cos(a) * out, 0, z + Math.sin(a) * out), this.q, this.s.set(0.8, height, 0.8));
       this.spikes.put(this.matrix, this.colour.setHex(0xd8f0ff));
     }
-    // Mist drifting round its feet.
     for (let i = 0; i < look.puffs; i++) {
       const sec = still ? 0 : time / T;
       const a = (i / look.puffs) * Math.PI * 2 + sec * 0.25 * (i % 2 === 0 ? 1 : -1);
@@ -252,18 +224,15 @@ export class AuraView {
     }
     if (still) return;
     this.burst(ring, x, chest, z, age, look.shards, 0xe8f6ff, 0.3, 6, 2);
-    // As it ends, the spikes shatter.
     if (ending > 0) this.burst(ring, x, 0.25, z, ending * AURA_LOOKS.out, look.shatter, 0xd8f0ff, 0.6, 7, 3);
   }
 
-  /** A reduction: its scorched ground, flakes falling, a throbbing red light, and dark shards and hot sparks as it lands. */
   private reduce(ring: StatusRing, x: number, z: number, chest: number, time: number, still: boolean): void {
     const { strength: k, landed, age, spread } = this.aura;
     const look = AURA_LOOKS.reduce;
     this.decal(this.cracks, x, DECAL, z, look.cracks, look.colour, k, spread, ring.unit);
     this.lamp(1, this.p.set(x, 0.35, z), 0xff4a28, look.glow * k * (1 + (still ? 0 : 0.4 * Math.sin((time / T) * 7))) + look.light * landed);
     if (still) return;
-    // Dark flakes peeling off its shoulders and falling, tumbling, to the ground.
     const from = chest + 0.25;
     for (let i = 0; i < look.flakes; i++) {
       const seed = ring.unit * 23 + i;
@@ -289,7 +258,6 @@ export class AuraView {
     d.layer.put(this.matrix, this.colour.setHex(colour));
   }
 
-  /** `count` sparks bursting from a point `age` seconds after the aura's landing, each its own way, rising by `up`, falling by `gravity`. */
   private burst(ring: StatusRing, x: number, y: number, z: number, age: number, count: number, colour: number, up: number, gravity: number, salt: number): void {
     if (age < 0 || age >= 0.6) return;
     for (let i = 0; i < count; i++) {

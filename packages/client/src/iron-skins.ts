@@ -1,12 +1,3 @@
-// The iron skin of a unit immune to stuns (docs/viewer-spec.md section 5, Statuses, Iron skin):
-// riveted iron plates of cold steel light over its model, closing up it from the feet as it comes,
-// flaring with a band of light running up them as a stun bounces off, and peeling away down it as it
-// ends. A copy of the model, its bones following the model's as a star-up's shell does (models.ts,
-// Shell), in the buff's skin shader (aura-skins.ts), drawn additively over it. A part of the scene
-// (scene.ts), which hands it each unit's body as it poses it; irons.ts says how far through each is.
-// A unit's skin is made the first time it needs one and kept, hidden, until its body goes, so a frame
-// allocates nothing.
-
 import { TICKS_PER_SECOND } from '@lotr-tactics/sim';
 import * as THREE from 'three';
 import { skinMaterial, type SkinBody } from './aura-skins.js';
@@ -15,7 +6,6 @@ import { IRON_LOOKS } from './iron-looks.js';
 import type { IronState } from './irons.js';
 import type { Shell } from './models.js';
 
-/** A unit's skin: its copy of the model, its own material, and the body it copies. */
 interface Skin {
   readonly body: SkinBody;
   readonly shell: Shell;
@@ -23,17 +13,14 @@ interface Skin {
 }
 
 export class IronSkins {
-  /** The material each skin's is a clone of, so they share its shader. */
   private readonly material = skinMaterial('buff');
   private readonly skins: (Skin | undefined)[] = [];
   private readonly state: IronState = { strength: 0, sweep: -9, flash: 0, age: 0, left: 0 };
 
-  /** A skin on `copy`, for the scene to compile with a model's shader; it is the auras' buff skin's shader, compiled already. */
   samples(body: Pick<SkinBody, 'shell'>): THREE.Object3D[] {
     return [body.shell(this.material).object];
   }
 
-  /** Shows the iron skin of the unit `id`, whose body is `body` in `parent`, as it is at `time`, and gives how opaque its body is: 1. Call it after the body is posed. */
   update(id: number, parent: THREE.Object3D, body: SkinBody, effects: Effects, time: number): number {
     let skin = this.skins[id];
     if (skin !== undefined && skin.body !== body) skin = this.drop(id);
@@ -59,7 +46,6 @@ export class IronSkins {
     return 1;
   }
 
-  /** Removes and frees every skin, as the scene clears its units. */
   clear(): void {
     for (let id = 0; id < this.skins.length; id++) this.drop(id);
     this.skins.length = 0;
@@ -68,7 +54,6 @@ export class IronSkins {
   private make(id: number, parent: THREE.Object3D, body: SkinBody): Skin {
     const material = this.material.clone();
     const shell = body.shell(material);
-    // Drawn after the model, which it lies over.
     shell.object.traverse((node) => (node.renderOrder = 4));
     parent.add(shell.object);
     return (this.skins[id] = { body, shell, material });

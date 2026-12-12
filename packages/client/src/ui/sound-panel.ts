@@ -1,6 +1,3 @@
-// The play page's sound button and its panel (docs/game-spec.md section 12, Sound): mute, the
-// music and effects volumes and the choice of battle music, remembered in the browser.
-
 import type { SoundSystem } from '../audio.js';
 import { BATTLE_MUSIC, SETTINGS_VERSION, readSettings, type SoundSettings } from '../sound.js';
 import { textTip } from '../tips.js';
@@ -10,17 +7,14 @@ import { setTip } from './tooltip.js';
 
 const KEY = 'lotr-tactics-sound';
 
-/** Wires the sound button to its panel and the settings to `system`, as the person last left them. */
 export function soundControls(button: HTMLElement, panel: HTMLElement, system: SoundSystem): void {
   let settings = read();
   system.set(settings);
 
-  // A toggle in the list, like the frame cap in the menu, which leaves the list open.
   const mute = el('button', 'hud-menu-item sound-mute', icon('muted'), 'Mute', el('span', 'check'));
   mute.type = 'button';
   const music = slider('Music', settings.music);
   const effects = slider('Effects', settings.effects);
-  // The battle music, one of a few pieces, like a segmented switch.
   const choices = BATTLE_MUSIC.map(({ id, name }) => {
     const button = el('button', 'sound-option', name);
     button.type = 'button';
@@ -50,13 +44,11 @@ export function soundControls(button: HTMLElement, panel: HTMLElement, system: S
   show();
 
   setTip(button, () => textTip('Sound', settings.muted ? 'Muted.' : `Music ${settings.music}, effects ${settings.effects}.`));
-  // Opens under the button, and closes on a press elsewhere or Escape, like the menu.
   dropdown(button, panel);
   mute.addEventListener('click', (event) => {
     change({ muted: !settings.muted });
     if (event.detail > 0) mute.blur();
   });
-  // While a slider moves, the volume follows it; it is remembered once it is let go.
   music.input.addEventListener('input', () => change({ music: music.input.valueAsNumber }, false));
   effects.input.addEventListener('input', () => change({ effects: effects.input.valueAsNumber }, false));
   for (const input of [music.input, effects.input]) input.addEventListener('change', () => save(settings));
@@ -86,7 +78,5 @@ function read(): SoundSettings {
 function save(settings: SoundSettings): void {
   try {
     localStorage.setItem(KEY, JSON.stringify({ ...settings, version: SETTINGS_VERSION }));
-  } catch {
-    // The settings just aren't remembered.
-  }
+  } catch {}
 }

@@ -1,7 +1,3 @@
-// The play page's click sounds (docs/game-spec.md section 12): a click on a button, or a soft "no"
-// on a disabled one, heard before disabled clicks are stopped. Buttons whose action has its own
-// sound, and cards, which send actions, play that instead.
-
 import { cue } from '../sound.js';
 
 export function clickSounds(): void {

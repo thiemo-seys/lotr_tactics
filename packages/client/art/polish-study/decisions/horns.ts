@@ -1,7 +1,3 @@
-// Horns and rallies: Boromir sounds the Horn of Gondor. The three Orcs within 2 hexes are taunted onto
-// him and turn on him; Aragorn, Gimli and Legolas round him gain Armor and Magic Resist. Today a cast
-// on allies only sends a faint wave across the ground, so a horn looks weaker than the Horn Gift.
-
 import * as THREE from 'three';
 import { decision } from '../decision.js';
 import { Burst, Glow, Ring, additive, canvasTexture, easeIn, easeOut, glowSprite, groundQuad, hash, iconTexture, kick, ringTexture, shellMaterial, smooth, through } from '../kit.js';
@@ -15,20 +11,14 @@ type K = 'boromir' | 'aragorn' | 'gimli' | 'legolas' | 'shagrat' | 'gorbag' | 'g
 
 interface Beats {
   readonly cast: number;
-  /** When the horn sounds: the taunt and the buffs land. */
   readonly release: number;
   readonly enemies: readonly Actor[];
-  /** The allies the buffs reach, Boromir among them. */
   readonly allies: readonly Actor[];
-  /** Where Boromir stands. */
   readonly centre: THREE.Vector3;
-  /** The hexes within 2 of him, and how far a wave over them reaches. */
   readonly hexes: readonly THREE.Vector3[];
   readonly cells: readonly Cell[];
   readonly reach: number;
-  /** The horn's bell, as his clip holds it. */
   bell(out?: THREE.Vector3): THREE.Vector3;
-  /** How far a unit stands from Boromir, along the ground. */
   away(unit: Actor): number;
 }
 
@@ -37,7 +27,6 @@ const PALE_GOLD = 0xffe7a8;
 const WHITE = 0xfff6e0;
 const BUFF = EFFECTS.buff.colours;
 
-/** A flat chevron pointing along +x, on the ground: what draws a taunted unit's eye to its taunter. */
 const ARROW = (() => {
   const s = new THREE.Shape();
   s.moveTo(-0.5, -0.45);
@@ -52,7 +41,6 @@ const ARROW = (() => {
   return g;
 })();
 
-/** Chevrons on the ground in front of each taunted unit, sliding towards its taunter: the taunt's shape. */
 function drawnIn(ctx: Ctx, b: Beats, boromir: Actor, when: (unit: Actor) => number, colour: number, o: { count?: number; size?: number } = {}): void {
   const count = o.count ?? 3;
   const material = additive(colour);
@@ -85,7 +73,6 @@ function drawnIn(ctx: Ctx, b: Beats, boromir: Actor, when: (unit: Actor) => numb
   }
 }
 
-/** A unit pulled a little towards Boromir as the taunt takes it: a blow from behind it. */
 function yank(unit: Actor, boromir: Actor, t: number, power = 0.9): void {
   const p = unit.position(t);
   const q = boromir.position(t);
@@ -121,7 +108,6 @@ export default decision<Beats, K>({
     const enemies = [c.shagrat, c.gorbag, c.grishnakh];
     const allies = [c.boromir, c.aragorn, c.gimli, c.legolas];
 
-    // Before the horn the Orcs are on Aragorn and Gimli; after it, on Boromir.
     c.boromir.face = c.shagrat;
     c.aragorn.face = c.shagrat;
     c.gimli.face = c.gorbag;
@@ -150,11 +136,8 @@ export default decision<Beats, K>({
     blow(c.gimli, c.gorbag, release + 1.4, 0.07);
     blow(c.shagrat, c.boromir, release + 1.62, 0.04);
 
-    // The cast's gathering glow, as the game draws it.
     ctx.add(new Glow(ctx.root, (t) => c.boromir.hand(t), (t) => (t >= cast && t < release + 0.1 ? Math.min(1, (t - cast) / (release - cast)) * (t < release ? 1 : 1 - (t - release) / 0.1) : 0), EFFECTS.gather.size, GOLD));
 
-    // What lasts, as today: the taunt's line from each Orc's chest to Boromir's, pulsing faintly, and
-    // the buffs' thin rings, Armor's gold under Magic Resist's lilac.
     const { taunt } = EFFECTS;
     for (const e of enemies) {
       ctx.add(
@@ -215,7 +198,6 @@ export default decision<Beats, K>({
     build(ctx, c, b) {
       telegraph(ctx, b.hexes, GOLD, 'A', b.cast, b.release);
       shockwave(ctx, b.centre, b.reach, b.release, GOLD, { sparks: 46 });
-      // The allies' wave, at 40%.
       ctx.add(new Ring(ctx.root, { at: b.centre.clone().setY(0.047), start: b.release, seconds: EFFECTS.wave.seconds, from: 0.3, to: b.reach, colour: GOLD, opacity: EFFECTS.wave.strength, width: EFFECTS.shockwave.width, blending: THREE.AdditiveBlending, sides: 64 }));
       for (const e of b.enemies) reached(ctx, e, b.release, { enemy: true, colour: GOLD, big: true, from: b.centre });
       for (const a of b.allies) reached(ctx, a, b.release, { enemy: false, colour: GOLD, big: true });
@@ -253,7 +235,6 @@ export default decision<Beats, K>({
             band.mesh.material.opacity = 0.8 * band.k * (1 - easeIn(x));
           }
         });
-        // The horn's blast at the bell.
         ctx.add(new Glow(ctx.root, () => b.bell(), (t) => 1.2 * kick(t - b.release, 0.35, 0.12), 1.4, PALE_GOLD));
         const passes = (u: Actor) => ringPasses(b.release, 0.7, 0.4, b.reach, b.away(u));
         for (const e of b.enemies) yank(e, c.boromir, passes(e), 0.9);
@@ -298,7 +279,6 @@ export default decision<Beats, K>({
               const x = through(t, start, (arrive(u) - b.release) + 0.02);
               m.visible = x >= 0;
               if (x < 0) return;
-              // A crescent flying out to the unit, bulging towards it and swelling as it goes.
               const along = easeOut(x);
               const size = 0.3 + 0.35 * along;
               const dx = d.x / length;
@@ -310,7 +290,6 @@ export default decision<Beats, K>({
             });
           });
         }
-        // The mark each one lands as, over its head: an ally's shield with a chevron up, an Orc's challenge.
         const shield = iconTexture('M12 2 L20 5 L20 11 C20 16 16.5 20 12 22 C7.5 20 4 16 4 11 L4 5 Z M12 7 L7.5 12.5 L9.6 14.2 L12 11.3 L14.4 14.2 L16.5 12.5 Z');
         const challenge = iconTexture('M12 2 L22.5 20.5 L1.5 20.5 Z M10.6 8 L13.4 8 L12.9 14.5 L11.1 14.5 Z M12 15.6 A1.5 1.5 0 1 0 12 18.6 A1.5 1.5 0 1 0 12 15.6 Z');
         for (const u of targets) {
@@ -326,7 +305,6 @@ export default decision<Beats, K>({
             icon.position.set(head.x, head.y + 0.25 + 0.15 * easeOut(x), head.z);
             icon.scale.setScalar(0.6 * pop * Math.min(1, x * 8));
             icon.material.opacity = 1 - easeIn((x - 0.6) / 0.4);
-            // An Orc's challenge tips over towards Boromir.
             if (enemy) {
               const side = Math.sign(c.boromir.position(t).x - u.position(t).x) || 1;
               icon.material.rotation = -side * 0.5 * easeOut((t - t0) / 0.3);
@@ -352,7 +330,6 @@ export default decision<Beats, K>({
           g.lineWidth = 5;
           g.strokeRect(4, 4, 120, 184);
           g.fillStyle = '#f4f1e6';
-          // The White Tree: a trunk, boughs and a crown, with stars over it.
           g.fillRect(60, 70, 8, 80);
           g.beginPath();
           g.moveTo(64, 30);
@@ -373,7 +350,6 @@ export default decision<Beats, K>({
             g.arc(x, y, 4, 0, Math.PI * 2);
             g.fill();
           }
-          // The banner's tails.
           g.clearRect(0, 168, 128, 24);
           g.fillStyle = '#15171c';
           g.beginPath();
@@ -412,7 +388,6 @@ export default decision<Beats, K>({
           flag.material.opacity = fade * 0.92;
           flag.scale.set(1, Math.max(0.01, easeOut(x * 1.2)), 1);
           flag.position.set(0, 1.0 - 0.7 * flag.scale.y, 0);
-          // It ripples in the wind, more towards its free edge.
           const pos = flagGeometry.attributes.position!;
           for (let i = 0; i < pos.count; i++) {
             const vx = rest[i * 3]!;
@@ -426,7 +401,6 @@ export default decision<Beats, K>({
           halo.scale.setScalar(2.2 * rise);
           halo.material.opacity = 0.55 * fade * (0.6 + kick(t - b.release, 0.5, 0.2));
         });
-        // Streamers of light from the banner to each ally, landing as the tree on its chest.
         const tree = iconTexture('M12 2 L15 6 L19 5 L17 9 L21 11 L16.5 12 L13 11 L13 21 L11 21 L11 11 L7.5 12 L3 11 L7 9 L5 5 L9 6 Z', { fill: '#fffaf0' });
         const allies = b.allies.filter((a) => a !== c.boromir);
         allies.forEach((a, i) => {
@@ -465,7 +439,6 @@ export default decision<Beats, K>({
           });
           ctx.add(new Glow(ctx.root, (t) => a.chest(t), (t) => kick(t - land, 0.45, 0.15), 1.5, GOLD));
         });
-        // The Orcs drawn in.
         for (const e of b.enemies) yank(e, c.boromir, b.release + 0.05, 0.8);
         drawnIn(ctx, b, c.boromir, () => b.release + 0.05, WHITE, { count: 2 });
         ctx.add(new Glow(ctx.root, () => b.bell(), (t) => 1.2 * kick(t - b.release, 0.35, 0.1), 1.3, PALE_GOLD));
@@ -481,7 +454,6 @@ export default decision<Beats, K>({
         const hexDist = (p: THREE.Vector3) => Math.round(Math.hypot(p.x - b.centre.x, p.z - b.centre.z) / 1.732);
         const holders = new Map<string, Actor>();
         for (const u of [...b.allies, ...b.enemies]) holders.set(`${u.home.x.toFixed(2)},${u.home.z.toFixed(2)}`, u);
-        // The board's own stone tiles, copied over the hexes in reach, that jump and drop as the blast passes.
         const tiles = stoneHexes(ctx, b.cells);
         const lit = new THREE.Color();
         b.cells.forEach((cell, i) => {
@@ -507,7 +479,6 @@ export default decision<Beats, K>({
           });
           ctx.add(new Burst(ctx.root, { count: 6, at: new THREE.Vector3(h.x, 0.08, h.z), start: t0 + 0.2, colour: 0x9a8670, size: [0.08, 0.15], speed: [0.8, 1.6], life: [0.4, 0.7], up: 0.2, gravity: 0.5, opacity: 0.6, shape: 'puff', seed: h.x * 3 + h.z }));
         });
-        // A hex outline rising up through each ally, the buff taking hold.
         for (const a of b.allies) {
           const t0 = b.release + hexDist(a.home) * 0.11 + 0.05;
           const hex = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.7, 6, 1, Math.PI / 2), additive(GOLD));
@@ -538,7 +509,6 @@ export default decision<Beats, K>({
       blurb:
         'AAA: the horn’s blast as a shockwave of air and light that bursts from the bell, with shafts of light, dust thrown up along the ground and gold light on the units. Each ally is lit from within and a column of light rises from it; each Orc is yanked round on a chain of light.',
       build(ctx, c, b) {
-        // The blast: a dome of rippling air and light from Boromir, out to the reach.
         const dome = shellMaterial({ colour: 0xffd27a, core: 0xffffff, pattern: 'noise', rim: 1.4, body: 0.25 });
         const sphere = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 16, 0, Math.PI * 2, 0, Math.PI / 2), dome);
         sphere.renderOrder = 7;
@@ -571,7 +541,6 @@ export default decision<Beats, K>({
             dome.uniforms.opacity.value = 0.9 * (1 - easeIn(x));
             dome.uniforms.hitAges.value = [99, 99, 99, 99];
           }
-          // Shafts of light from the bell as it sounds, turning.
           const rx = through(t, b.release - 0.05, 0.6);
           rays.visible = rx >= 0;
           if (rx >= 0) {
@@ -580,7 +549,6 @@ export default decision<Beats, K>({
             rays.scale.setScalar(0.4 + 1.8 * easeOut(rx * 2));
             rays.children.forEach((ray, i) => (((ray as THREE.Mesh).material as THREE.MeshBasicMaterial).opacity = 0.7 * (1 - easeIn(rx)) * (0.6 + 0.4 * hash(i, 5))));
           }
-          // Light gathering at the horn through the wind-up, then flaring as it sounds.
           const gather = t >= b.cast && t < b.release ? 2 * easeIn((t - b.cast) / (b.release - b.cast)) : 0;
           const flare = 9 * kick(t - b.release, 0.6, 0.08);
           if (gather + flare > 0.01) {
@@ -596,7 +564,6 @@ export default decision<Beats, K>({
           }
         });
         ctx.add(new Glow(ctx.root, () => b.bell(), (t) => (t >= b.cast && t < b.release ? easeIn((t - b.cast) / 0.4) * 0.7 : 0) + 1.6 * kick(t - b.release, 0.45, 0.1), 1.8, PALE_GOLD));
-        // Dust thrown up along the ground as the blast passes, and a bright ring at its foot.
         for (let i = 0; i < 18; i++) {
           const a = (i / 18) * Math.PI * 2 + hash(i, 1) * 0.3;
           const r = 1.2 + hash(i, 2) * (b.reach - 1.5);
@@ -609,7 +576,6 @@ export default decision<Beats, K>({
         ctx.shake(b.release, 0.12);
         ctx.screen(b.release, '#ffe2a0', 0.16, 0.35);
 
-        // Each ally: lit from within, a column of light rising from it, embers going up.
         const column = new THREE.CylinderGeometry(0.42, 0.5, 2.6, 6, 1, true);
         column.translate(0, 1.3, 0);
         for (const a of b.allies) {
@@ -642,7 +608,6 @@ export default decision<Beats, K>({
           allyLight.color.setHex(0xffc860);
           allyLight.intensity = k;
         });
-        // Each Orc: a chain of light snaps from Boromir to it and yanks it round.
         const link = new THREE.TorusGeometry(0.06, 0.016, 4, 8);
         for (const e of b.enemies) {
           const t0 = passes(e);

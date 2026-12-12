@@ -63,12 +63,10 @@ describe('SentAction', () => {
     const shown = sent.show(before, 0)!;
     expect(shown.board[boardSlot(hex)]?.id).toBe(2);
     expect(sent.show(before, 0)).toBe(shown);
-    // A view from someone else's action, before the game has made the move: still drawn made.
     const other = { ...player(), gold: 9 };
     const again = sent.show(other, 0)!;
     expect(again.board[boardSlot(hex)]?.id).toBe(2);
     expect(again.gold).toBe(9);
-    // The game has made it: the unit has left the bench.
     expect(sent.show(afterMove(player(), { bench: 2 }, hex), 0)).toBeNull();
   });
 

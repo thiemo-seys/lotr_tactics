@@ -1,6 +1,3 @@
-// Spell bolts: Alatar's Blue fire leaps from Orc to Orc. Today every caster's projectile is the same
-// spinning shard of light with a short trail of glows, recoloured; only Saruman's fireball is its own.
-
 import * as THREE from 'three';
 import { decision } from '../decision.js';
 import { Burst, Glow, Ring, Scorch, additive, canvasTexture, easeIn, easeOut, glowSprite, groundQuad, hash, kick, ringTexture, stretch, through, NOISE_GLSL } from '../kit.js';
@@ -22,15 +19,10 @@ interface Hop {
 interface Beats {
   readonly cast: number;
   readonly release: number;
-  /** The bolt's hops, from Alatar to the first Orc, then from each to the next. */
   readonly hops: readonly Hop[];
-  /** Where a hop leaves: Alatar's hand at the release, or the Orc it last struck. */
   origin(hop: Hop, out?: THREE.Vector3): THREE.Vector3;
-  /** Where the bolt is at `t`, and on which hop; null when it isn't in the air. */
   bolt(t: number, out?: THREE.Vector3): { hop: Hop; x: number } | null;
-  /** The bolt's point on hop `hop` at share `x` of it. */
   along(hop: Hop, x: number, out?: THREE.Vector3): THREE.Vector3;
-  /** Alatar's open left hand, where he kindles the fire, and the top of his staff, as his clip holds them now. */
   palm(out?: THREE.Vector3): THREE.Vector3;
   staff(out?: THREE.Vector3): THREE.Vector3;
 }
@@ -38,7 +30,6 @@ interface Beats {
 const SEA = ABILITY_LOOKS.alatar!.colour;
 const CORE = 0xe8fbff;
 
-/** A flame's texture: a round body with a tongue of fire licking up from it, white at its heart, pointing up. */
 function flameTexture(): THREE.CanvasTexture {
   return canvasTexture(128, (g) => {
     const layers: [string, number][] = [
@@ -53,7 +44,6 @@ function flameTexture(): THREE.CanvasTexture {
       g.beginPath();
       g.moveTo(64 - r, cy);
       g.arc(64, cy, r, Math.PI, 0, true);
-      // The tongue: up the right side, a lick to the left near its tip, down the left side.
       g.bezierCurveTo(64 + r, cy - 30 * k, 64 + 16 * k, cy - 52 * k, 64 + 6 * k, cy - 92 * k);
       g.bezierCurveTo(64 - 4 * k, cy - 70 * k, 64 - 22 * k, cy - 66 * k, 64 - 14 * k, cy - 50 * k);
       g.bezierCurveTo(64 - 30 * k, cy - 40 * k, 64 - r, cy - 20 * k, 64 - r, cy);
@@ -62,7 +52,6 @@ function flameTexture(): THREE.CanvasTexture {
   });
 }
 
-/** A ring of runes on a disc: the rune sigil. */
 function sigilTexture(): THREE.CanvasTexture {
   return canvasTexture(256, (g) => {
     g.translate(128, 128);
@@ -76,7 +65,6 @@ function sigilTexture(): THREE.CanvasTexture {
     g.beginPath();
     g.arc(0, 0, 80, 0, Math.PI * 2);
     g.stroke();
-    // Runes round the band, and a star of lines inside.
     for (let i = 0; i < 8; i++) {
       g.save();
       g.rotate((i / 8) * Math.PI * 2);
@@ -108,7 +96,6 @@ function sigilTexture(): THREE.CanvasTexture {
   });
 }
 
-/** A jagged path from `a` to `b` in `n` steps, its kinks fixed by `seed`; up to `x` of the way. */
 function jag(a: THREE.Vector3, b: THREE.Vector3, n: number, seed: number, amount: number, x = 1): THREE.Vector3[] {
   const d = new THREE.Vector3().subVectors(b, a);
   const side = new THREE.Vector3(-d.z, 0, d.x).normalize();
@@ -127,7 +114,6 @@ function jag(a: THREE.Vector3, b: THREE.Vector3, n: number, seed: number, amount
   return out;
 }
 
-/** A pool of thin rods drawn along polylines each frame: lightning. */
 class Rods {
   private readonly meshes: THREE.Mesh<THREE.CylinderGeometry, THREE.MeshBasicMaterial>[] = [];
   private used = 0;
@@ -178,7 +164,6 @@ export default decision<Beats, K>({
     c.alatar.face = c.grishnakh;
     c.alatar.play(cast, 'cast');
     c.alatar.play(cast + 1, 'idle');
-    // Each hop takes the sim's time at 12 hexes a second; all three are 2 hexes.
     const hops: Hop[] = [];
     let from: Actor | null = null;
     let start = release;
@@ -194,7 +179,6 @@ export default decision<Beats, K>({
       ctx.number(h.to, h.land, '96', NUMBER_COLOURS.magic);
     }
 
-    // The cast's gathering glow, as the game draws it.
     ctx.add(new Glow(ctx.root, (t) => c.alatar.hand(t), (t) => (t >= cast && t < release + 0.1 ? Math.min(1, (t - cast) / (release - cast)) * (t < release ? 1 : 1 - (t - release) / 0.1) : 0), EFFECTS.gather.size, SEA));
 
     const palmGrip = new Grip(c.alatar, 'hand_l');
@@ -232,7 +216,6 @@ export default decision<Beats, K>({
     blurb: 'The game as it is.',
     build(ctx, c, b) {
       aimLine(ctx, c.alatar, b.hops[0]!.to, b.cast, b.release, SEA);
-      // The bolt: a faceted orb, white tinged a third of the way to its colour, spinning, with eight glows behind it.
       const orb = new THREE.Mesh(new THREE.IcosahedronGeometry(0.14, 0), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffffff).lerp(new THREE.Color(SEA), 0.35) }));
       orb.visible = false;
       ctx.root.add(orb);
@@ -246,7 +229,6 @@ export default decision<Beats, K>({
           orb.rotation.set(t * 9, t * 7, 0);
         }
         trail.forEach((s, i) => {
-          // Each hop is its own projectile, so its trail starts where the hop does.
           const back = t - i * 0.018;
           s.visible = at !== null && back >= at.hop.start;
           if (!s.visible) return;
@@ -281,7 +263,6 @@ export default decision<Beats, K>({
         const halo = glowSprite(ctx.root, SEA, { order: 4 });
         const p = new THREE.Vector3();
         const ahead = new THREE.Vector3();
-        // Shards shed along the way: each a little tetrahedron left where the crystal was, tumbling down.
         const SHARDS = 26;
         const shardGeometry = new THREE.TetrahedronGeometry(1, 0);
         const shards = Array.from({ length: SHARDS }, (_, i) => {
@@ -320,7 +301,6 @@ export default decision<Beats, K>({
             (m.material as THREE.MeshBasicMaterial).opacity = 1 - age / 0.45;
           });
         });
-        // The launch: a flash at the staff's head and a hex of light under Alatar.
         ctx.add(new Glow(ctx.root, () => b.staff(), (t) => kick(t - b.release, 0.25, 0.1), 1.1, CORE));
         ctx.add(new Glow(ctx.root, () => b.staff(), (t) => (t >= b.cast && t < b.release ? 0.6 * easeIn((t - b.cast) / 0.5) : 0), 0.8, SEA));
         b.hops.forEach((h, i) => {
@@ -350,12 +330,10 @@ export default decision<Beats, K>({
         }));
         const side = new THREE.Vector3();
         const up = new THREE.Vector3(0, 1, 0);
-        // Where wisp `w` is at `t`: weaving round the bolt's line, close in at each end of a hop.
         const place = (w: (typeof wisps)[number], t: number, out: THREE.Vector3): boolean => {
           const tt = t - w.lag;
           if (tt < b.release) {
             if (t < b.cast + 0.1 || t >= b.release) return false;
-            // Gathering round his raised hand through the wind-up.
             const k = easeOut((t - b.cast - 0.1) / 0.3);
             const a = w.phase + t * 9 * w.spin;
             b.palm(out).add(new THREE.Vector3(Math.cos(a) * 0.18 * k, 0.1 + 0.08 * Math.sin(a * 1.3), Math.sin(a) * 0.18 * k));
@@ -388,7 +366,6 @@ export default decision<Beats, K>({
             });
           }
         });
-        // A splash where they strike, and the Orc lit for a moment.
         b.hops.forEach((h, i) => {
           ctx.add(new Burst(ctx.root, { count: 16, at: h.to.chest(h.land), start: h.land, colour: 0x9ff0ff, size: [0.025, 0.05], speed: [1.5, 3.5], life: [0.25, 0.5], up: 0.6, gravity: 2, glow: true, seed: 20 + i }));
           ctx.add(new Glow(ctx.root, (t) => h.to.chest(t), (t) => kick(t - h.land, 0.3, 0.1), 1.4, SEA));
@@ -405,7 +382,6 @@ export default decision<Beats, K>({
         const glowRods = new Rods(ctx.root, 120, SEA, 5);
         const coreRods = new Rods(ctx.root, 120, CORE, 6);
         const staff = new THREE.Vector3();
-        // Where each arc's ends are: Alatar's staff for the first, the Orc it last struck for the rest.
         const ends = (h: (typeof b.hops)[number], t: number): [THREE.Vector3, THREE.Vector3] => [h.from === null ? b.staff(staff).clone() : h.from.chest(t), h.to.chest(t)];
         ctx.each((t) => {
           glowRods.begin();
@@ -416,12 +392,10 @@ export default decision<Beats, K>({
             if (x < 0 || age > 0.3) return;
             const [a, z] = ends(h, t);
             const fade = age < 0 ? 1 : 1 - age / 0.3;
-            // Re-drawn 30 times a second, as lightning flickers.
             const frame = Math.floor(t * 30);
             const points = jag(a, z, 9, i * 31 + frame, 0.32, x);
             glowRods.line(points, 0.05, 0.55 * fade);
             coreRods.line(points, 0.014, fade * (0.7 + 0.3 * hash(frame, i)));
-            // Forks off the main arc.
             for (let f = 0; f < 2; f++) {
               const at = 2 + Math.floor(hash(i + f, frame) * 5);
               if (at >= points.length - 1) continue;
@@ -435,7 +409,6 @@ export default decision<Beats, K>({
           glowRods.end();
           coreRods.end();
         });
-        // A flare where it leaves and where each strikes, and the struck Orc lit blue for a moment.
         ctx.add(new Glow(ctx.root, () => b.staff(), (t) => kick(t - b.release, 0.35, 0.05), 1.3, CORE));
         ctx.add(new Glow(ctx.root, () => b.staff(), (t) => (t >= b.cast && t < b.release ? 0.3 + 0.4 * Math.abs(Math.sin(t * 37)) : 0), 0.7, SEA));
         b.hops.forEach((h, i) => {
@@ -474,7 +447,6 @@ export default decision<Beats, K>({
         const halo = glowSprite(ctx.root, SEA, { order: 5 });
         const p = new THREE.Vector3();
         const palm = new THREE.Vector3();
-        // Runes left hanging in the air behind it.
         const glyphs = Array.from({ length: 12 }, (_, i) => {
           const s = glowSprite(ctx.root, i % 2 === 0 ? CORE : SEA, { map: sigil, order: 6 });
           return s;
@@ -492,7 +464,6 @@ export default decision<Beats, K>({
               [discCore, 0.6],
             ] as const) {
               m.position.copy(where);
-              // Tipped towards the camera so its runes read, spinning on its face.
               m.quaternion.copy(ctx.camera.quaternion);
               m.rotateX(-0.9);
               m.rotateZ(-t * 16);
@@ -515,7 +486,6 @@ export default decision<Beats, K>({
             g.material.opacity = 0.8 * (1 - age / 0.4);
           });
         });
-        // Each strike stamps the sigil on the ground under the Orc.
         b.hops.forEach((h, i) => {
           const stamp = groundQuad(ctx.root, 1, additive(SEA, sigil), 0.05);
           const flash = groundQuad(ctx.root, 1, additive(CORE, sigil), 0.052);
@@ -551,7 +521,7 @@ export default decision<Beats, K>({
             transparent: true,
             depthWrite: false,
             blending: THREE.AdditiveBlending,
-            vertexShader: /* glsl */ `
+            vertexShader: `
               varying vec3 vLocal; varying vec3 vN; varying vec3 vV;
               void main() {
                 vLocal = position;
@@ -559,7 +529,7 @@ export default decision<Beats, K>({
                 vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz);
                 gl_Position = projectionMatrix * mv;
               }`,
-            fragmentShader: /* glsl */ `
+            fragmentShader: `
               uniform float time; uniform float opacity;
               varying vec3 vLocal; varying vec3 vN; varying vec3 vV;
               ${NOISE_GLSL}
@@ -598,7 +568,6 @@ export default decision<Beats, K>({
           ball.position.copy(where);
           shell.position.copy(where);
           if (at !== null) {
-            // Stretched back along its flight.
             b.along(at.hop, Math.min(1, at.x + 0.05), ahead);
             ball.lookAt(ahead);
             shell.lookAt(ahead);
@@ -615,7 +584,6 @@ export default decision<Beats, K>({
           light.color.setHex(0x5fd8ff);
           light.intensity = at !== null ? 6 : 3 * kindle;
         });
-        // Fire and smoke streaming behind it.
         const end = b.hops.at(-1)!.land;
         const PUFFS = 40;
         const puffs = Array.from({ length: PUFFS }, (_, i) => glowSprite(ctx.root, i % 4 === 0 ? CORE : SEA, { order: 5 }));
@@ -644,13 +612,10 @@ export default decision<Beats, K>({
             s.material.opacity = 0.35 * (1 - age / 0.9);
           });
         });
-        // The launch: light on Alatar's face, a burst from his hand.
         ctx.add(new Burst(ctx.root, { count: 16, at: c.alatar.hand(b.release), start: b.release, colour: CORE, size: [0.02, 0.045], speed: [2, 4], life: [0.15, 0.3], up: 0.3, towards: new THREE.Vector3().subVectors(b.hops[0]!.to.home, c.alatar.home).normalize(), spread: 1, glow: true, seed: 3 }));
-        // Each strike: a flare of fire, light, sparks, a scorch, a hit-stop and a shake.
         const flareLight = ctx.light(1);
         const flame = flameTexture();
         b.hops.forEach((h, i) => {
-          // The fire catches on the Orc and burns there a moment.
           const burn = [0, 1].map((k) => glowSprite(ctx.root, 0xffffff, { map: flame, blending: k === 0 ? THREE.NormalBlending : THREE.AdditiveBlending, order: 8 + k }));
           ctx.each((t) => {
             const x = through(t, h.land + 0.04, 0.6);

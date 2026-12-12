@@ -5,10 +5,6 @@ import { COMMAND, DOCS, updateDoc, type Doc } from '../scripts/doc-tables/index.
 import { joinRegions, splitRegions } from '../scripts/doc-tables/markdown.js';
 import { SHOP } from '../src/data/economy.js';
 
-// The docs' tables generated from data/ (docs/design.md's header): the docs must be as
-// `pnpm docs:tables` writes them, and their hand-written ability text, checked tables and phrases
-// must agree with the data.
-
 const ROOT = new URL('../../../', import.meta.url);
 const read = (doc: Doc) => readFileSync(new URL(doc.path, ROOT), 'utf8');
 const doc = (path: string) => DOCS.find((d) => d.path === path)!;
@@ -31,7 +27,6 @@ describe('the docs and the data', () => {
 });
 
 describe('generating the tables', () => {
-  // Each change is measured against the doc as it is, so these hold while the doc is out of step too.
   const design = doc('docs/design.md');
   const text = read(design);
   const now = updateDoc(design, text);

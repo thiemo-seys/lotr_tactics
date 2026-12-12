@@ -5,7 +5,6 @@ import { createRng } from '../src/rng.js';
 const NO_MODIFIERS = { ampPct: 0, overtimePct: 100, reductionPct: 0 };
 
 describe('rollAttack', () => {
-  // The first two numbers for seed 42 are 0.601... and 0.448....
   it('rolls only crit when the target cannot dodge', () => {
     const rng = createRng(42);
     expect(rollAttack(rng, 25, 0)).toEqual({ dodged: false, crit: false });
@@ -47,14 +46,12 @@ describe('finalDamage', () => {
 
   it('applies amps and overtime before resists, and damage reduction last', () => {
     const target = { armor: 25, magicResist: 0 };
-    // 100 × 1.25 × 1.2 × 100 / 125 × 0.5 = 60
     expect(finalDamage(100, 'physical', target, { ampPct: 25, overtimePct: 120, reductionPct: 50 })).toBe(60);
   });
 
   it('rounds to a whole number, with exact halves rounding up', () => {
     const target = { armor: 0, magicResist: 0 };
     expect(finalDamage(42.4, 'physical', target, NO_MODIFIERS)).toBe(42);
-    // 45 × 0.5 = 22.5 exactly.
     expect(finalDamage(45, 'true', target, { ...NO_MODIFIERS, reductionPct: 50 })).toBe(23);
   });
 

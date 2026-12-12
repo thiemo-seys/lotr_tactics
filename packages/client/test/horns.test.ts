@@ -1,10 +1,3 @@
-// Horns (docs/viewer-spec.md section 5, Horns): a cast that rallies the allies round its caster, as a
-// blast from the caster gathering through the wind-up and bursting out over the hexes it reaches as it
-// sounds, a column of light on each ally its rally reaches and a chain to each enemy it taunts, each
-// as the blast gets to it, in place of the wave, shockwave and glows Effects draws for another cast.
-// The fight is a real one, the tanks against the mixed board on seed 1, where Boromir (id 4) casts
-// Horn of Gondor on 202 to sound on 214, and the test pins the events it relies on first.
-
 import { TICKS_PER_SECOND, createCombat, type CastEvent, type CombatEvent } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
 import { fightBoards } from '../src/boards.js';
@@ -18,7 +11,6 @@ import { Playback } from '../src/playback.js';
 const T = TICKS_PER_SECOND;
 const state = (): BlastState => ({ gather: 0, out: 0, radius: 0, strength: 0 });
 
-/** The fight to Boromir's Horn of Gondor, its cast and the events up to its sounding. */
 function horn(): { p: Playback; fx: Effects; cast: CastEvent; events: CombatEvent[] } {
   const p = new Playback(createCombat({ seed: 1, stage: 2, teams: fightBoards('tanks', 'mixed', 1) }));
   p.playing = false;
@@ -41,7 +33,6 @@ describe("a horn's blast", () => {
     expect(passesAfter(4, 0)).toBe(0);
     expect(passesAfter(4, 4)).toBeCloseTo(seconds * T);
     expect(passesAfter(4, 9)).toBeCloseTo(seconds * T);
-    // It eases out, so it is past half its reach in under half its time.
     expect(passesAfter(4, from + (4 - from) / 2)).toBeLessThan((seconds * T) / 2);
     let last = -1;
     for (let d = 0.5; d < 4; d += 0.5) {
@@ -62,7 +53,6 @@ describe("a horn's blast", () => {
     const sounded = at(blast, 112 + HORN_LOOKS.blast.seconds * T);
     expect(sounded.out).toBeCloseTo(1);
     expect(sounded.radius).toBeCloseTo(4);
-    // Interrupted on 106, ending 3 ticks later: half by 107.5, nothing by 109.
     const dropped = { ...blast, dropped: 106, end: 109 };
     expect(at(dropped, 107.5).strength).toBeCloseTo(0.5);
     expect(at(dropped, 109).strength).toBe(0);
@@ -100,7 +90,6 @@ describe('Horn of Gondor', () => {
       expect(c.start).toBeCloseTo(214 + passesAfter(blast.reach, far(c.unit)));
       expect(c.end - c.start).toBeCloseTo((c.ally ? HORN_LOOKS.ally.seconds : HORN_LOOKS.chain.seconds) * T);
     }
-    // Boromir, at its heart, is reached as it sounds; Éomer, further off, after.
     expect(calls.find((c) => c.unit === 4)!.start).toBe(214);
     expect(calls.find((c) => c.unit === 3)!.start).toBeGreaterThan(214);
     expect(fx.horns.rallied(3, 214)).toBe(true);

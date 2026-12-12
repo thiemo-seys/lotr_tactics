@@ -1,10 +1,3 @@
-// Lifesteal in the viewer (docs/viewer-spec.md section 5, Lifesteal): a ribbon from the unit struck to
-// the drinker for each hit that heals the unit that dealt it, its bar holding the heal back until the
-// ribbon arrives; for an ability's bites, the hunger at the drinker's feet, fed by each, in place of the
-// glow an ally reached gets; none of it for a heal to itself that isn't lifesteal. The fight is a real
-// one, Gollum biting Shagrat and Boromir with Glamdring beside him, and the test pins the events it
-// relies on first, so a change in the sim fails there. The rest are made up, to reach cases it lacks.
-
 import { TICKS_PER_SECOND, createCombat, type CastEvent, type CombatEvent, type DamageEvent, type HealEvent, type PlacedUnit } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
 import { Effects } from '../src/effects.js';
@@ -20,7 +13,6 @@ function placed(unitId: PlacedUnit['unitId'], col: number, row: number, items: P
   return { unitId, star: 1, col, row, items };
 }
 
-/** Gollum beside Boromir, who holds Glamdring, with Shagrat and Grishnákh across from them. */
 function fight(): { p: Playback; fx: Effects } {
   const A = [placed('gollum', 3, 3), placed('boromir', 2, 3, ['glamdring'])];
   const B = [placed('shagrat', 3, 3), placed('grishnakh', 4, 3)];
@@ -35,7 +27,6 @@ function stepTo(p: Playback, fx: Effects, tick: number): void {
   fx.update();
 }
 
-/** Gollum's first My precious, and the ticks of its three bites: each a `damage` from him then a `heal` of him. */
 function bites(p: Playback, fx: Effects): { cast: CastEvent; ticks: number[]; heals: HealEvent[] } {
   let cast: CastEvent | undefined;
   while (cast === undefined) {
@@ -92,13 +83,10 @@ describe("Gollum's My precious", () => {
     const [first, , last] = fx.lifesteal.sips.filter((s) => s.unit === cast.unit) as [Sip, Sip, Sip];
     const fill = LIFESTEAL_LOOKS.ribbon.fill * T;
     expect(fx.lifesteal.healHeld(cast.unit, first.start - 0.5)).toBe(0);
-    // Before the second bite, only the first is held, all of it until it arrives.
     expect(fx.lifesteal.healHeld(cast.unit, first.start + 0.5)).toBeCloseTo(first.amount);
-    // As the last arrives, it is held whole and the first has filled the bar.
     const atLast = fx.lifesteal.healHeld(cast.unit, last.arrive);
     expect(atLast).toBeGreaterThanOrEqual(last.amount);
     expect(fx.lifesteal.healHeld(cast.unit, last.arrive + fill)).toBe(0);
-    // The label's marks hold it back too.
     p.time = last.arrive;
     expect(labelMarksInto(noMarks(), fx, cast.unit, 'A').healHeld).toBeCloseTo(atLast);
   });
@@ -119,7 +107,6 @@ describe("Glamdring's lifesteal", () => {
   });
 });
 
-/** A stand-in for Playback with only what Lifesteal reads: the events, the units and the display time. */
 function stub(units: { unitId: string; items: string[] }[]): { playback: Playback; events: CombatEvent[] } {
   const events: CombatEvent[] = [];
   const playback = { time: 0, combat: { events, state: { units } } } as unknown as Playback;
@@ -149,11 +136,8 @@ describe('what counts as lifesteal', () => {
       { unitId: 'boromir', items: ['glamdring'] },
     ]);
     const lifesteal = new Lifesteal(playback);
-    // A heal on a later tick than its damage, as regeneration's would be.
     events.push(damage(10, 0, 1, 'ability'), heal(11, 0));
-    // A Gift's heal on the tick it dealt damage.
     events.push(damage(20, 2, 1, 'attack'), heal(20, 2, 'hands-of-the-king'));
-    // A unit that can't drink, healed on the tick it dealt damage.
     events.push(damage(30, 1, 0, 'attack'), heal(30, 1));
     lifesteal.update(false);
     expect(lifesteal.sips).toEqual([]);

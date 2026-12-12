@@ -1,10 +1,3 @@
-// The ability-effects study (README.md): the game's arena, board, lights, grade and rigged models,
-// playing scripted ability timelines in two styles. Not part of the game: the timelines here are
-// proposals, with wind-up and travel times the sim doesn't have yet.
-//
-// Open /art/effects-study/index.html in `pnpm dev`, with #scene=<name>&style=<grounded|punchy>.
-// `record.mjs` drives it frame by frame through `window.study`.
-
 import * as THREE from 'three';
 import { BOARD_HEXES, TEAM_ROWS, fromOffset, toOffset, type Star, type UnitId } from '@lotr-tactics/sim';
 import { CLIPS, type ClipName } from '../../src/animation.js';
@@ -16,9 +9,6 @@ import { Post } from '../../src/post.js';
 import { stoneTiles } from '../../src/tiles.js';
 import { STYLES, kick, type Style, type StyleName, type Timed } from './fx.js';
 import { SCENES, type SceneDef } from './scenes.js';
-
-// ---------------------------------------------------------------------------------------------
-// The board, as scene.ts draws it.
 
 const HEX_TILE_RADIUS = HEX_RADIUS;
 const TILE_HEIGHT = 0.16;
@@ -50,18 +40,13 @@ function buildBoard(): THREE.InstancedMesh {
   return board;
 }
 
-/** The ground point at a hex, by column and row. */
 export function at(col: number, row: number): THREE.Vector3 {
   const { x, z } = hexToWorld(fromOffset({ col, row }));
   return new THREE.Vector3(x, 0, z);
 }
 
-// ---------------------------------------------------------------------------------------------
-// Units
-
 const TEAM_BAR = { A: 0x4f9be8, B: 0xe0503e } as const;
 const BAR = { width: 1.05, height: 0.11 } as const;
-/** How long a change of clip takes to fade in. */
 const FADE = 0.1;
 const LOOPS = new Set<ClipName>(['idle', 'move', 'stun']);
 
@@ -75,9 +60,7 @@ interface Segment {
   readonly t1: number;
   readonly from: THREE.Vector3;
   readonly to: THREE.Vector3;
-  /** Height of a hop over the segment, for a knock-up. */
   readonly hop: number;
-  /** Turn to face the way it goes. */
   readonly face: boolean;
 }
 interface Hit {
@@ -97,11 +80,9 @@ export interface ActorSpec {
   readonly team: 'A' | 'B';
   readonly col: number;
   readonly row: number;
-  /** Health at the start, from 0 to 1. */
   readonly hp?: number;
 }
 
-/** A unit in a scene, with everything it does over the scene's time. */
 export class Actor {
   readonly group = new THREE.Group();
   private readonly turn = new THREE.Group();
@@ -115,12 +96,9 @@ export class Actor {
   private readonly hits: Hit[] = [];
   private readonly bars: BarKey[];
   private readonly materials: THREE.MeshStandardMaterial[] = [];
-  /** Each material's own emissive colour, which a hit's flash is added to. */
   private readonly emissive: THREE.Color[] = [];
-  /** Where it looks when it isn't going anywhere. */
   face: THREE.Vector3 | null = null;
   death: number | null = null;
-  /** Whether it breaks into shards as it dies, rather than sinking. */
   shatter = false;
   private readonly bg: THREE.Sprite;
   private readonly fill: THREE.Sprite;
@@ -175,7 +153,6 @@ export class Actor {
     this.shieldBar = sprite(0xf2efe8, 12);
   }
 
-  /** Where it stands at `t`. */
   position(t: number, out = new THREE.Vector3()): THREE.Vector3 {
     out.copy(this.home);
     for (const s of this.segments) {
@@ -205,14 +182,12 @@ export class Actor {
     this.clipKeys.sort((a, b) => a.t - b.t);
     return this;
   }
-  /** Goes from where it is to `to`, between `t0` and `t1`. */
   move(t0: number, t1: number, to: THREE.Vector3, o: { hop?: number; face?: boolean; clip?: boolean } = {}): this {
     const from = this.position(t0);
     from.y = 0;
     this.segments.push({ t0, t1, from, to: to.clone(), hop: o.hop ?? 0, face: o.face ?? true });
     this.segments.sort((a, b) => a.t0 - b.t0);
     if (o.clip ?? true) {
-      // One stride a hex, as the game's steps go.
       const length = this.copy.lengths?.move ?? 1;
       this.play(t0, 'move', (length * Math.max(1, from.distanceTo(to) / 1.73)) / (t1 - t0));
       this.play(t1, 'idle');
@@ -223,7 +198,6 @@ export class Actor {
     this.hits.push({ t, from: from.clone(), power });
     return this;
   }
-  /** Loses `amount` of its health, shield first. Returns how much the shield took. */
   damage(t: number, amount: number): number {
     const last = this.barAt(t);
     const absorbed = Math.min(last.shield, amount);
@@ -254,7 +228,6 @@ export class Actor {
   }
 
   update(t: number, style: Style): void {
-    // Where it is, with the push of hits.
     const p = this.position(t);
     let push = 0;
     let flash = 0;
@@ -273,13 +246,10 @@ export class Actor {
       squash = Math.max(squash, kick(age, 0.22, 0.25) * Math.min(1.2, hit.power));
     }
     this.group.position.copy(p).addScaledVector(away, style.flinch.distance);
-    // Squash on the hit, then stretch back.
     const s = style.squash * squash;
     this.squash.scale.set(1 + s * 0.5, 1 - s, 1 + s * 0.5);
-    // Flash.
     this.materials.forEach((m, i) => m.emissive.setHex(style.flash.colour).multiplyScalar(flash * style.flash.intensity).add(this.emissive[i]!));
 
-    // Facing: the way it goes, or towards what it faces.
     let facing: number | null = null;
     for (const seg of this.segments) {
       if (t >= seg.t0 && t < seg.t1 && seg.face) facing = Math.atan2(seg.to.x - seg.from.x, seg.to.z - seg.from.z);
@@ -294,7 +264,6 @@ export class Actor {
       this.turn.rotation.y += delta;
     }
 
-    // Clips: the latest started, fading in from the one before.
     if (this.mixer !== null) {
       let i = 0;
       for (let k = 0; k < this.clipKeys.length; k++) if (this.clipKeys[k]!.t <= t) i = k;
@@ -321,7 +290,6 @@ export class Actor {
       this.mixer.update(0);
     }
 
-    // Death: sink and fade, or break up.
     let opacity = 1;
     if (this.death !== null && t >= this.death) {
       const age = t - this.death;
@@ -337,7 +305,6 @@ export class Actor {
     this.copy.fade(opacity);
     this.copy.object.visible = opacity > 0.001;
 
-    // Health bar, with the shield after it, and a draining chunk in the punchy style.
     const bar = this.barAt(t);
     const showBar = opacity > 0.001;
     const total = Math.max(1, bar.hp + bar.shield);
@@ -368,21 +335,15 @@ export class Actor {
   }
 }
 
-// ---------------------------------------------------------------------------------------------
-// A scene being built
-
 export interface Ctx {
   readonly style: Style;
   readonly root: THREE.Group;
   readonly camera: THREE.PerspectiveCamera;
   actor(spec: ActorSpec): Actor;
   add<T extends Timed>(timed: T): T;
-  /** A freeze of everything for the style's hit-stop, at a time in the scene. */
   stop(t: number, scale?: number): void;
   shake(t: number, scale?: number): void;
-  /** A flash of the whole screen. */
   screen(t: number, colour: string, strength: number, seconds?: number): void;
-  /** A point light for fire and flashes, already in the scene so it costs no new shader. */
   light(i: number): THREE.PointLight;
 }
 
@@ -395,7 +356,6 @@ interface Built {
   readonly stops: { t: number; d: number }[];
   readonly shakes: { t: number; a: number }[];
   readonly screens: { t: number; colour: string; strength: number; seconds: number }[];
-  /** Length in display time, with the stops. */
   readonly duration: number;
 }
 
@@ -439,7 +399,6 @@ const arena = loadArena(DEFAULT_ARENA).then((object) => {
   if (object !== null) scene.add(object);
 });
 
-/** Waits for every model a scene needs. */
 async function models(specs: readonly ActorSpec[]): Promise<void> {
   for (let tries = 0; tries < 600; tries++) {
     if (specs.every((s) => copyModel(s.unit, s.star ?? 1) !== null)) return;
@@ -489,7 +448,6 @@ async function load(name: string, styleName: StyleName): Promise<number> {
     light: (i) => lights[i]!,
   };
   def.build(ctx);
-  // Face the nearest of the other side, unless the scene says otherwise.
   for (const a of actors) {
     if (a.face !== null) continue;
     let best: Actor | null = null;
@@ -507,7 +465,6 @@ async function load(name: string, styleName: StyleName): Promise<number> {
   return duration;
 }
 
-/** The scene's own time at a display time: display time less the hit-stops before it. */
 function sceneTime(b: Built, display: number): number {
   let offset = 0;
   for (const s of b.stops) {
@@ -527,7 +484,6 @@ function draw(display: number): void {
   for (const a of b.actors) a.update(t, b.style);
   for (const x of b.timed) x.update(t);
 
-  // Camera, shaken in display time, so it shakes through a hit-stop.
   const { position, target } = b.def.camera;
   let shake = 0;
   for (const s of b.shakes) {
@@ -539,7 +495,6 @@ function draw(display: number): void {
   focus.set(target[0], target[1], target[2]);
   camera.lookAt(focus);
 
-  // The whole screen's flash.
   let flash = 0;
   let colour = '#ffffff';
   for (const s of b.screens) {
@@ -556,9 +511,6 @@ function draw(display: number): void {
 
   post.render(renderer, scene, camera, focus);
 }
-
-// ---------------------------------------------------------------------------------------------
-// Live view and the recorder's hooks
 
 const params = new URLSearchParams(location.hash.slice(1));
 const recording = params.has('record');

@@ -1,11 +1,3 @@
-// Iron skin (docs/viewer-spec.md section 5, Statuses, Iron skin): a unit immune to stuns has iron
-// plates close up it, a stun bouncing off them flares them, and they peel away as it ends. The sim
-// emits nothing for a stun the immunity blocks, so a bounce is read off the cast with a stun. The
-// fights are real ones: Beregond and Bilbo against Uglúk alone on seed 1, where Uglúk's Bred for war
-// makes him immune from 149 to 239 and Bilbo's Riddles in the Dark lands on him at 181; and with
-// Gandalf against Uglúk and Lurtz, where Beregond's Shield bash stuns Uglúk at 168, before his Bred for
-// war. The tests pin the events they rely on first. The rest use a playback of their own.
-
 import { TICKS_PER_SECOND, createCombat, type CastEvent, type CombatEvent, type PlacedUnit, type StatusEvent } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
 import { Effects } from '../src/effects.js';
@@ -18,7 +10,6 @@ const tail = IRON_LOOKS.fall.seconds * T;
 const fresh = (): IronState => ({ strength: 0, sweep: -9, flash: 0, age: 0, left: 0 });
 const placed = (unitId: PlacedUnit['unitId'], col: number, row: number): PlacedUnit => ({ unitId, star: 1, col, row, items: [] });
 
-/** A playback with only what Irons reads of one: the units' ids, deaths by unit, the fight's end and its tick. */
 function fake(unitIds: string[], deaths: Record<number, number> = {}): { playback: Playback; end(tick: number): void; at(tick: number): void } {
   const stub = {
     ended: null as { tick: number } | null,
@@ -30,7 +21,6 @@ function fake(unitIds: string[], deaths: Record<number, number> = {}): { playbac
 
 const immune = (tick: number, target: number, expiresTick: number): StatusEvent =>
   ({ type: 'status', tick, source: target, target, status: 'stunImmune', stat: null, value: null, expiresTick, trait: null });
-/** Beregond's Shield bash, a strike on `target` that damages and stuns, landing on `land`. */
 const bash = (tick: number, unit: number, target: number, land: number): CastEvent => ({
   type: 'cast', tick, unit, ability: 'Shield bash', releaseTick: land, readyTick: land + 3,
   aims: [{ step: 0, select: 'target', side: 'enemy', delivery: 'strike', units: [{ unit: target, landTick: land }], hexes: [], hits: 1, hitGap: 0, centre: null }],
@@ -100,11 +90,9 @@ describe('a stun bouncing off', () => {
     irons.event(hit(152, 1, 0));
     expect(irons.bounces).toMatchObject([{ start: 152, unit: 0, source: 1 }]);
     expect(irons.ironInto(fresh(), irons.skins[0]!, 152 + 0.05 * T).flash).toBeGreaterThan(0.5);
-    // A hit off its landing tick, or on a unit with no skin, is no bounce.
     irons.event(hit(153, 1, 0));
     irons.event(bash(160, 2, 1, 172));
     irons.event(hit(172, 2, 1));
-    // An interrupted cast lands nothing.
     irons.event(bash(170, 2, 0, 182));
     irons.event({ type: 'interrupt', tick: 175, unit: 2, source: 0 } as CombatEvent);
     irons.event(hit(182, 2, 0));
@@ -118,13 +106,11 @@ describe('a stun bouncing off', () => {
     const { playback } = fake(['ugluk', 'shelob', 'gandalf']);
     const irons = new Irons(playback);
     irons.event(immune(100, 0, 190));
-    // Sting of Shelob stuns and poisons, and deals no damage as it lands.
     irons.event({
       type: 'cast', tick: 120, unit: 1, ability: 'Sting of Shelob', releaseTick: 135, readyTick: 138,
       aims: [{ step: 0, select: 'target', side: 'enemy', delivery: 'strike', units: [{ unit: 0, landTick: 135 }], hexes: [], hits: 1, hitGap: 0, centre: null }],
     });
     irons.event({ type: 'status', tick: 135, source: 1, target: 0, status: 'poison', stat: null, value: 40, expiresTick: 255, trait: null });
-    // You shall not pass stuns an area: its aim is hexes, and its damage lands on those standing on them.
     irons.event({
       type: 'cast', tick: 140, unit: 2, ability: 'You shall not pass', releaseTick: 158, readyTick: 161,
       aims: [{ step: 0, select: 'area', side: 'enemy', delivery: 'strike', units: [], hexes: [{ hex: { q: 2, r: 2 }, landTick: 158 }, { hex: { q: 3, r: 2 }, landTick: 158 }], hits: 1, hitGap: 0, centre: { q: 2, r: 2 } }],
@@ -133,7 +119,6 @@ describe('a stun bouncing off', () => {
     expect(irons.bounces).toMatchObject([{ start: 135, unit: 0, source: 1 }, { start: 158, unit: 0, source: 2 }]);
   });
 
-  /** Plays `teams` on seed 1, gathering each bounce and the stun immunity and stun events. */
   function play(A: PlacedUnit[], B: PlacedUnit[]): { bounces: string[]; statuses: (number | null | string)[][] } {
     const p = new Playback(createCombat({ seed: 1, stage: 2, teams: { A, B } }));
     p.playing = false;

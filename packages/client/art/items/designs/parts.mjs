@@ -1,8 +1,6 @@
-// Batch 1: the six item parts, three designs each. Plain, well-made gear: richly shaded, not legendary.
 import { INK, blur, gem, sparkle, steel, wood } from '../kit.mjs';
 import { blade as testBlade } from './examples.mjs';
 
-// Local materials. Each takes the drawing's prefix.
 const iron = (p) => `<linearGradient id="${p}iron" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e6eaef"/><stop offset=".35" stop-color="#a7b0bc"/><stop offset=".7" stop-color="#606a77"/><stop offset="1" stop-color="#363d47"/></linearGradient>`;
 const bronze = (p) => `<linearGradient id="${p}bronze" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#f3cf9e"/><stop offset=".4" stop-color="#b8793f"/><stop offset=".75" stop-color="#6b3f19"/><stop offset="1" stop-color="#a5703d"/></linearGradient>`;
 const cloth = (p, light, mid, dark) => `<linearGradient id="${p}cloth" x1="0" y1="0" x2="1" y2=".25"><stop offset="0" stop-color="${light}"/><stop offset=".45" stop-color="${mid}"/><stop offset="1" stop-color="${dark}"/></linearGradient>`;
@@ -10,16 +8,12 @@ const leaf = (p) => `<linearGradient id="${p}leaf" x1="0" y1="1" x2="1" y2="0"><
 const cake = (p) => `<linearGradient id="${p}cake" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#fff6dc"/><stop offset=".5" stop-color="#f1dca6"/><stop offset="1" stop-color="#d6b06a"/></linearGradient>
   <linearGradient id="${p}cakeside" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9ac62"/><stop offset="1" stop-color="#8f6128"/></linearGradient>`;
 const o = (w = .9) => `stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
-/** Diagonal leather wraps across a grip from y0 to y1. */
 const wraps = (x0, x1, y0, y1, step = 2.4, colour = '#c48d5a') => {
   let d = '';
   for (let y = y0 + step; y <= y1; y += step) d += `M${x0} ${y.toFixed(1)}L${x1} ${(y - 1.4).toFixed(1)}`;
   return `<path d="${d}" stroke="${colour}" stroke-width=".6" opacity=".85"/>`;
 };
-/** Rings of chain mail: a pattern in the given colours. */
 const mailPattern = (p, dark, light) => `<pattern id="${p}mail" width="3.2" height="2.6" patternUnits="userSpaceOnUse"><circle cx="1.6" cy="1.3" r="1.25" fill="none" stroke="${dark}" stroke-width=".55"/><circle cx="1.6" cy="1.05" r="1.1" fill="none" stroke="${light}" stroke-width=".35" opacity=".8"/><circle cx="0" cy="2.6" r="1.25" fill="none" stroke="${dark}" stroke-width=".55"/><circle cx="3.2" cy="2.6" r="1.25" fill="none" stroke="${dark}" stroke-width=".55"/></pattern>`;
-
-// ---------------------------------------------------------------- Blade
 
 function broadsword(p) {
   return `<defs>${steel(p)}${bronze(p)}${wood(p)}</defs>
@@ -64,8 +58,6 @@ function seax(p) {
     </g>
     ${sparkle(17.5, 16.5, 2.8)}`;
 }
-
-// ---------------------------------------------------------------- Bow
 
 function arrowShaft(p, x0, x1, y) {
   return `<rect x="${x1}" y="${y - .7}" width="${x0 - x1}" height="1.4" fill="#d9b27a" ${o(.6)}/>
@@ -130,7 +122,7 @@ function drawnBow(p) {
     <path d="M7 31.4Q4.8 30 5.4 27.6M57 31.4Q59.2 30 58.6 27.6" fill="none" stroke="#3d200c" stroke-width="1.6" stroke-linecap="round"/>
     <rect x="29" y="14.8" width="6" height="6.2" rx="1.2" fill="url(#${p}leather)" ${o(.9)}/>
     <path d="M29.3 16.8H34.7M29.3 18.8H34.7" stroke="#c48d5a" stroke-width=".55"/>
-    ${'' /* the arrow */}
+    ${''}
     <rect x="31.3" y="9" width="1.4" height="37.4" fill="#d9b27a" ${o(.6)}/>
     <path d="M31.75 9.6V45.8" stroke="#fff3d6" stroke-width=".35" opacity=".8"/>
     <path d="M32 3.2L35.2 10 32 8.8 28.8 10z" fill="url(#${p}steelL)" ${o(.8)}/>
@@ -141,8 +133,6 @@ function drawnBow(p) {
     </g>
     ${sparkle(52, 11.5, 3)}${sparkle(46, 6.5, 1.2, .7)}`;
 }
-
-// ---------------------------------------------------------------- Mail
 
 function hauberk(p) {
   const shirt = 'M23 10L12.4 14.8 7 36.4 13.2 38.4 18.4 23 19.6 55.2H44.4L45.6 23 50.8 38.4 57 36.4 51.6 14.8 41 10Q38 15.2 32 15.2T23 10z';
@@ -220,8 +210,6 @@ function shield(p) {
     ${sparkle(23.5, 15.5, 2.6, .9)}`;
 }
 
-// ---------------------------------------------------------------- Cloak
-
 const CLOAK_COLOURS = ['#9a8fbb', '#4e4470', '#1d1630'];
 
 function hoodedCloak(p) {
@@ -298,8 +286,6 @@ function foldedCloak(p) {
     ${sparkle(31.6, 26.6, 2.8)}${sparkle(16, 16, 1.8, .6)}`;
 }
 
-// ---------------------------------------------------------------- Lembas
-
 function leafParcel(p) {
   return `<defs>${leaf(p)}${cake(p)}
     <linearGradient id="${p}flap" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a9cf55"/><stop offset="1" stop-color="#3c7a24"/></linearGradient></defs>
@@ -365,8 +351,6 @@ function brokenWafer(p) {
     <path d="M30.4 47.6l1.6-.6.6 1.4-1.6.6zM34 50.2l1.1-.3.4 1-1.1.3zM26.6 51l1.3-.5.5 1.1-1.3.5zM33.4 45.6l.9-.3.3.8-.9.3z" fill="#e2c27e" stroke="${INK}" stroke-width=".35"/>
     ${sparkle(15, 14, 2.2, .8)}`;
 }
-
-// ---------------------------------------------------------------- Staff
 
 function crystalStaff(p) {
   return `<defs>${wood(p)}${iron(p)}${blur(p, 2.4)}

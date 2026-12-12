@@ -1,12 +1,3 @@
-// Roster slice B's units and abilities as data (docs/design.md section 5; docs/sim-spec.md sections
-// 7.1, 10.3 and 10.5), Shagrat's fight-long buff (sim-spec 10.3, `buff` with no `seconds`, and 14) and
-// Uglúk's Bred for war (sim-spec 10.5), from section 15's roster slice B tests.
-//
-// Written from the spec before the build: the new ids, traits and effects are read through casts so
-// that this file compiles before the data has them.
-//
-// Boards are given in board coordinates: `b` places a team B unit by its board hex (sim-spec 5).
-
 import { describe, expect, it } from 'vitest';
 import { Fight, type PlacedUnit, type UnitState } from '../src/combat/combat.js';
 import type { CombatEvent } from '../src/combat/events.js';
@@ -18,7 +9,6 @@ import { castsOf, input, ofType, placed, statusesOf, stepTo } from './helpers.js
 const a = (unitId: string, col: number, row: number, items: readonly ItemId[] = [], star: Star = 1): PlacedUnit => placed(unitId as UnitId, col, row, star, items);
 const b = (unitId: string, col: number, row: number, items: readonly ItemId[] = [], star: Star = 1): PlacedUnit => placed(unitId as UnitId, 6 - col, 7 - row, star, items);
 
-/** A unit's definition, looked up by a string id. */
 interface Def {
   readonly cost: number;
   readonly origin: string;
@@ -53,7 +43,6 @@ describe('the roster (design 5, sim-spec 7.1)', () => {
   });
 
   it.each([
-    // [id, cost, origin, classes, template, range, large]
     ['grima', 1, 'isengard', ['sorcerer', 'sage'], 'support', 3, false],
     ['shagrat', 2, 'mordor', ['guardian', 'captain'], 'tank', 1, false],
     ['ugluk', 3, 'isengard', ['archer', 'captain'], 'archer', 3, false],
@@ -77,13 +66,10 @@ describe('the roster (design 5, sim-spec 7.1)', () => {
       template,
       large,
     });
-    // Range: the unit's own, or else its template's (sim-spec 7.3).
     const fight = new Fight(input([a(id, 3, 0)], [b('gimli', 3, 7)]));
     expect(unitOf(fight, id, 'A').base.range).toBe(range);
   });
 
-  // Roster slice C's four units since (slice-c-units.test.ts): Glóin, Bandobras, Arwen and Alatar; and
-  // roster slice D's Shelob (slice-d-units.test.ts).
   it('counts 45 units, 9 at every cost', () => {
     const all = Object.values(units) as Def[];
     expect(all).toHaveLength(45);
@@ -163,9 +149,6 @@ describe('the new and changed abilities as data (sim-spec 10.5)', () => {
 
 describe('Shagrat’s Captain of the Tower (sim-spec 10.3 and 10.5)', () => {
   it('strikes the adjacent enemies and buffs him for the rest of the fight, each cast adding its own', () => {
-    // Shagrat (cost 2 Tank: Armor and Magic Resist 40 + 5 = 45) on (3, 3) casts on 1: release 13. Gimli
-    // on (3, 4), next to him (Armor 40), takes 0.7 D at cost 2, 175: 175 × 100 / 140 = 125. Given full
-    // mana again on 20, he casts on 21 and releases on 33.
     const fight = new Fight(input([a('shagrat', 3, 3)], [b('gimli', 3, 4), b('haldir', 3, 7)]));
     const [shagrat, gimli] = [unitOf(fight, 'shagrat', 'A'), unitOf(fight, 'gimli', 'B')];
     for (const unit of fight.state.units) if (unit !== shagrat) stunUntil(fight, unit, 400);
@@ -185,7 +168,6 @@ describe('Shagrat’s Captain of the Tower (sim-spec 10.3 and 10.5)', () => {
     ]);
     expect(statusesOf(events, 'buff')).toEqual([buff(13, 'armor'), buff(13, 'magicResist'), buff(33, 'armor'), buff(33, 'magicResist')]);
     expect([shagrat.stats.armor, shagrat.stats.magicResist]).toEqual([85, 85]);
-    // Still there long after any timed buff would have ended.
     stepTo(fight, 200);
     expect([shagrat.stats.armor, shagrat.stats.magicResist]).toEqual([85, 85]);
   });
@@ -193,9 +175,6 @@ describe('Shagrat’s Captain of the Tower (sim-spec 10.3 and 10.5)', () => {
 
 describe('Uglúk’s Bred for war (sim-spec 10.5)', () => {
   it('reaches the Isengard allies within 2, Uglúk included, and no others', () => {
-    // Uglúk on (3, 1), axial (3, 1), casts on 1: release 13. Lurtz on (3, 2), axial (2, 2), is 1 away;
-    // Sharku on (0, 1), 3 away; Legolas on (4, 1), 1 away, isn't Isengard. Stun immunity to 13 + 90 =
-    // 103, Attack Speed to 13 + 120 = 133.
     const fight = new Fight(input([a('ugluk', 3, 1), a('lurtz', 3, 2), a('sharku', 0, 1), a('legolas', 4, 1)], [b('gimli', 3, 6)]));
     const ugluk = unitOf(fight, 'ugluk', 'A');
     for (const unit of fight.state.units) if (unit !== ugluk) stunUntil(fight, unit, 400);

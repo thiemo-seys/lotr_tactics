@@ -1,10 +1,3 @@
-// A round's results on the play page (docs/game-spec.md section 12): the person's outcome, then
-// what the round did to them, the hit their HP took and the gold coming in, played out once as the
-// results open, over the board with no panel behind them, and then faded so the board shows through.
-// Each outcome comes in its own way: a Victory in gold that bursts into sparks, a Defeat in red that
-// slams down and sheds embers, a Draw in steel. The numbers come from PlayFlow.results; this module
-// only draws and animates them.
-
 import { ITEMS, PLAYER, type UnitId } from '@lotr-tactics/sim';
 import type { RoundRecord } from '@lotr-tactics/server';
 import { coinValues, ordinal, type IncomeLine, type IncomeSource, type PlayFlow, type RoundChange, type RoundResults } from '../flow.js';
@@ -30,25 +23,19 @@ const SOURCE_ICONS: Readonly<Record<IncomeSource, IconName>> = {
   base: 'coin',
 };
 
-/** What the unit that beat the person says, one for each round in turn. */
 const TAUNTS = ['Ha!', 'Too slow!', 'Is that all?', 'Begone!', 'Run along!', 'Next!', 'Flee, fool!'] as const;
 
-/** When the outcome's title lands, in milliseconds after the results open (the CSS entrances' timing). */
 const TITLE_LANDS = { victory: 380, defeat: 340, other: 300 } as const;
-/** When the HP's hit lands, and when the coins start, in milliseconds after the results open. */
 const HIT_AT = 650;
 const COINS_AT = { hurt: 1350, unhurt: 1050 } as const;
-/** How long the coins take to leave, all of them, and how long each flies for. */
 const COIN_STREAM_MS = 1200;
 const COIN_FLIGHT_MS = 520;
-/** When the results start to fade, how long they take, and how much of them stays: they stay on screen until the next step. */
 const FADE_AT = 3000;
 const FADE_MS = 800;
 const FADED = 0.4;
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
-/** The parts of the panel the animation moves. */
 interface Parts {
   readonly title: HTMLElement;
   readonly emblem: HTMLElement;
@@ -64,20 +51,16 @@ interface Parts {
 
 export function renderResults(panel: HTMLElement, flow: PlayFlow, round: RoundRecord, waiting: boolean): void {
   const r = flow.results(round, waiting);
-  // Waiting doesn't build the panel again, so the animation plays once.
   const key = JSON.stringify(['results', { ...r, waiting: undefined }]);
   rebuild(panel, key, () => {
     const outcome = r.outcome.toLowerCase().replace(' ', '-');
     panel.className = `panel results outcome-${outcome}`;
     const { stage, parts } = build(r, flow);
     if (waiting) {
-      // A page that comes to the results later sees how they end, already faded.
       stage.classList.add('settled');
       stage.style.opacity = String(FADED);
     } else {
-      // Opaque while they play in, then faded, so the board shows through while the person shops.
       stage.animate([{ opacity: 1 }, { opacity: FADED }], { delay: FADE_AT, duration: FADE_MS, easing: 'ease-in-out', fill: 'forwards' });
-      // With reduced motion they show how they end, without the entrance, the sparks or the coins.
       if (!reducedMotion.matches) {
         prepare(parts, r.change);
         requestAnimationFrame(() => animate(panel, key, stage, parts, r));
@@ -114,7 +97,6 @@ function build(r: RoundResults, flow: PlayFlow): { stage: HTMLElement; parts: Pa
     bag = el('span', 'bag', icon('gold'));
     purse = el('span', 'purse-gold', String(gold.from + total));
     gained = el('span', 'purse-gained', `+${total} gold`);
-    // The components the forge of Erebor made, paid with the gold: its anvil, and each component's chip and name.
     const forged =
       gold.forged.length === 0
         ? null
@@ -148,7 +130,6 @@ function build(r: RoundResults, flow: PlayFlow): { stage: HTMLElement; parts: Pa
   return { stage, parts: { title, emblem, ring, flash, hp: hpNumber, float, sources, bag, purse, gained } };
 }
 
-/** Who beat the person: their strongest unit left standing over a dark vortex, taunting, with the opponent's name under it. */
 function victorBlock(victor: Victor, r: RoundResults, flow: PlayFlow): HTMLElement {
   const { unit } = victor;
   const url = unit !== null && isRosterUnit(unit.unitId) ? portraitUrl(unit.unitId as UnitId) : null;
@@ -178,9 +159,6 @@ function sourceChip(line: IncomeLine): HTMLElement {
 
 const hpPercent = (hp: number) => Math.max(0, Math.min(100, (hp / PLAYER.startingHp) * 100));
 
-// The animation
-
-/** Sets the panel to how the animation starts: HP before the hit, nothing earned yet. */
 function prepare(parts: Parts, { hp, gold }: RoundChange): void {
   parts.hp.textContent = String(hp.before);
   parts.ring.style.setProperty('--hp', String(hpPercent(hp.before)));
@@ -190,12 +168,6 @@ function prepare(parts: Parts, { hp, gold }: RoundChange): void {
   if (parts.gained !== null) parts.gained.textContent = '+0 gold';
 }
 
-/**
- * Plays the results in: the outcome's title lands (CSS) with its sparks or embers, the HP takes its
- * hit, shaking and shedding shards as its ring shrinks, then one coin per gold flies from where it
- * came from into the purse, which counts up as they land, each with its sound.
- * It stops if the panel is built again.
- */
 function animate(panel: HTMLElement, key: string, stage: HTMLElement, parts: Parts, r: RoundResults): void {
   const alive = () => panel.isConnected && panel.dataset.key === key;
   const at = (ms: number, fn: () => void) => setTimeout(() => alive() && fn(), ms);
@@ -223,7 +195,6 @@ function animate(panel: HTMLElement, key: string, stage: HTMLElement, parts: Par
         { duration: 360 },
       );
       shards(parts.emblem);
-      // The HP lost, in big red figures beside the heart, slams in.
       parts.float.animate(
         [
           { opacity: 0, transform: 'scale(2.2) rotate(-8deg)' },
@@ -274,7 +245,6 @@ function animate(panel: HTMLElement, key: string, stage: HTMLElement, parts: Par
   });
 }
 
-/** A coin from a source to the purse, on an arc; `k` varies the arc's height. */
 function fly(stage: HTMLElement, from: HTMLElement, to: HTMLElement, k: number, landed: () => void): void {
   const box = stage.getBoundingClientRect();
   const a = from.getBoundingClientRect();
@@ -304,14 +274,12 @@ function fly(stage: HTMLElement, from: HTMLElement, to: HTMLElement, k: number, 
     );
 }
 
-/** Where a particle starts in the stage, from a point in an element's box given as fractions of its size. */
 function pointIn(stage: HTMLElement, of: HTMLElement, fx: number, fy: number): { x: number; y: number } {
   const box = stage.getBoundingClientRect();
   const r = of.getBoundingClientRect();
   return { x: r.left - box.left + r.width * fx, y: r.top - box.top + r.height * fy };
 }
 
-/** A particle in the stage that plays its keyframes once and goes. */
 function particle(stage: HTMLElement, className: string, keyframes: Keyframe[], options: KeyframeAnimationOptions): void {
   const bit = el('span', className);
   stage.append(bit);
@@ -321,7 +289,6 @@ function particle(stage: HTMLElement, className: string, keyframes: Keyframe[], 
   );
 }
 
-/** A Victory's sparks: they burst from the title as it lands, while a glint runs across it. */
 function sparks(stage: HTMLElement, title: HTMLElement): void {
   title.classList.add('landed');
   const count = 18;
@@ -345,7 +312,6 @@ function sparks(stage: HTMLElement, title: HTMLElement): void {
   }
 }
 
-/** A Defeat's embers: they scatter from under the title as it slams down, and drift away falling. */
 function embers(stage: HTMLElement, title: HTMLElement): void {
   title.classList.add('landed');
   const count = 16;
@@ -368,7 +334,6 @@ function embers(stage: HTMLElement, title: HTMLElement): void {
   }
 }
 
-/** Shards that burst from the HP's emblem as it takes the hit. */
 function shards(emblem: HTMLElement): void {
   const count = 10;
   for (let i = 0; i < count; i++) {
@@ -391,7 +356,6 @@ function shards(emblem: HTMLElement): void {
   }
 }
 
-/** Calls `step` each frame for `ms` milliseconds with eased progress from 0 to 1, while `alive`. */
 function tween(ms: number, alive: () => boolean, step: (t: number) => void): void {
   const start = performance.now();
   const frame = (now: number) => {

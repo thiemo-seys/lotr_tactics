@@ -1,18 +1,9 @@
 /* global console, process, window */
-// Stills of the polish study, to check an option without watching it: with the dev server running
-// (`pnpm dev`, or `npx vite --port 5199` in packages/client), from packages/client:
-//
-//   node art/polish-study/snap.mjs <decision> <options> <times> [--out <dir>] [--url <base>] [--game]
-//
-// <options> is a comma list of option numbers, 0 for today's look and 1 to 5 for the options;
-// <times> a comma list of scene times in seconds. Writes <decision>-<option>-<time>.png into the
-// out dir (default art/polish-study/stills) and prints any errors the page logged.
 
 import { mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { createRequire } from 'node:module';
 
-// The Playwright installed on the machine, as the other art tools use it.
 const { chromium } = createRequire(import.meta.url)('playwright');
 
 const args = process.argv.slice(2);

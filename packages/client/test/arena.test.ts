@@ -1,22 +1,13 @@
-// The committed arenas in public/arenas (docs/viewer-spec.md section 3, Arena; section 7).
-
 import { BOARD_HEXES } from '@lotr-tactics/sim';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { HEX_RADIUS, hexToWorld } from '../src/layout.js';
 import { ARENA_IDS, arenaOf, ARENAS, DEFAULT_ARENA, type ArenaId } from '../src/look.js';
 
-/** An arena's triangle budget (placeholder; art/arena.py, ARENA_BUDGET). */
 const BUDGET = 48000;
 
-/** Mordor, high-poly, has a bigger one (its script's CEILING). */
 const HIGH_POLY_BUDGET: Partial<Record<ArenaId, number>> = { mordor: 250000 };
 
-/**
- * Where the arena leaves room, as |x| and |z| in the game (art/arena.py, COURT and LOW_BAND): the
- * court round the board and the bench, where nothing stands higher than a pebble or a tuft of grass,
- * and the band round it, where nothing stands higher than about the knee.
- */
 const COURT = { x: 8.6, z: 9.6, height: 0.3 };
 const LOW_BAND = { x: 10.6, z: 11.2, height: 1.2 };
 
@@ -34,7 +25,6 @@ interface Gltf {
   readonly bufferViews: readonly { readonly byteOffset?: number; readonly byteStride?: number }[];
 }
 
-/** An arena's .glb: a 12-byte header, then a JSON chunk and a binary chunk. */
 function load(id: ArenaId): { json: Gltf; bin: DataView } {
   const file = readFileSync(new URL(`../public/arenas/${id}.glb`, import.meta.url));
   const data = new DataView(file.buffer, file.byteOffset, file.byteLength);
@@ -54,7 +44,6 @@ function load(id: ArenaId): { json: Gltf; bin: DataView } {
   return { json, bin };
 }
 
-/** The positions of an accessor of float VEC3s, as x, y, z. */
 function positions(gltf: { json: Gltf; bin: DataView }, index: number): [number, number, number][] {
   const accessor = gltf.json.accessors[index]!;
   expect(accessor.type).toBe('VEC3');
@@ -76,7 +65,6 @@ describe('the arenas', () => {
     expect(ARENA_IDS).toEqual(['ruins', 'osgiliath', 'edoras', 'moria', 'lothlorien', 'mordor']);
     expect(arenaOf('mordor')).toBe('mordor');
     expect(arenaOf('ruins')).toBe('ruins');
-    // The two high-poly Mordors that were playtested beside it, remembered by a browser, are Mordor.
     for (const saved of [null, undefined, '', 'gondolin', 'toString', '__proto__', 'mordor-fine', 'mordor-refined']) expect(arenaOf(saved)).toBe(DEFAULT_ARENA);
   });
 
@@ -117,7 +105,6 @@ describe.each(ARENA_IDS)('the arena %s', (id) => {
 
   it('lies under the board: nothing under a hex reaches its top, at 0', () => {
     const centres = BOARD_HEXES.map((hex) => hexToWorld(hex));
-    // Pointy-top hexes, drawn with a radius of 0.94: corners towards ±z, flat sides towards ±x.
     const underHex = (x: number, z: number) =>
       centres.some((c) => {
         const dx = Math.abs(x - c.x);

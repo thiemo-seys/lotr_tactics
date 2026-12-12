@@ -13,7 +13,6 @@ describe('views', () => {
       expect(p).not.toHaveProperty('shop');
       expect(p).not.toHaveProperty('shopLocked');
       expect(p).not.toHaveProperty('xp');
-      // Everyone sees how many Smith's Tongs each player has (section 6; game-spec section 2).
       expect(p.tongs).toBe(1);
     }
     expect(view.me.tongs).toBe(1);
@@ -21,12 +20,10 @@ describe('views', () => {
     const json = JSON.stringify(view);
     expect(json).not.toContain('pool');
     expect(json).not.toContain('seed');
-    // Each person gets their own view.
     expect(last(t.inbox[2]!, 'state')!.state.you).toBe(2);
   });
 
   it('show every player the forge of Erebor’s heat, from 0', () => {
-    // server-spec 6: PublicPlayer passes PlayerView.forgeHeat on as it is (game-spec 5).
     const t = testMatch(25, [0, 2]);
     const view = t.match.view(0);
     expect(view.me.forgeHeat).toBe(0);
@@ -35,13 +32,10 @@ describe('views', () => {
   });
 
   it('show every player the breeding pits’ stacks, from 0, each seat its own', () => {
-    // server-spec 6: PublicPlayer passes PlayerView.pitsStacks on as it is (game-spec 5).
     const t = testMatch(25, [0, 2]);
     const view = t.match.view(0);
     expect(view.me.pitsStacks).toBe(0);
     expect(view.players.map((p) => p.pitsStacks)).toEqual(view.players.map(() => 0));
-    // Different stacks on two seats, set on the game's players: each seat's view shows its own as
-    // `me`, and every view shows each player's in their row.
     const stacks = [3, 0, 1, 0, 0, 0, 0, 0];
     t.match.game.state.players.forEach((player, seat) => Object.assign(player, { pitsStacks: stacks[seat] }));
     for (const seat of [0, 2]) {
@@ -62,7 +56,6 @@ describe('views', () => {
       expect(p).not.toHaveProperty('giftRerolled');
       expect(p).toHaveProperty('gifts');
     }
-    // The bots have already picked theirs.
     expect(view.players.filter((p) => p.seat !== 0).every((p) => p.gifts.length === 1)).toBe(true);
   });
 
@@ -77,7 +70,6 @@ describe('views', () => {
     for (const p of view.players) {
       expect(p.giftRecords).toEqual(records[p.seat]);
       expect(p.giftRecords).toHaveLength(1);
-      // Copies: not the game's own records or their lists.
       const own = records[p.seat]![0]!;
       expect(p.giftRecords[0]).not.toBe(own);
       expect(p.giftRecords[0]!.items).not.toBe(own.items);

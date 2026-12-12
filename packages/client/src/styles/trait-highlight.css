@@ -1,8 +1,3 @@
-/* The trait highlight in the shop (docs/game-spec.md section 12, The trait highlight). While a trait's
-   line in the tracker is hovered, the cards with it take a frame in its colour with its badge, over the
-   card so the gold of a copy owned still shows, and its badge on their strip grows while their other
-   badges fade. The rest stay as they are. */
-
 .unit-card .card-foot .trait-badge {
   transition:
     scale var(--fast) var(--ease),
@@ -28,7 +23,6 @@
     inset 0 0 18px color-mix(in srgb, var(--trait) 60%, transparent);
 }
 
-/* The trait's badge at the card's right edge, clear of the gem and the copies owned in its corners. */
 .unit-card .sigil-frame .trait-badge {
   position: absolute;
   top: 42px;

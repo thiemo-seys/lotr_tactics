@@ -1,15 +1,11 @@
 {
-  "packages/client/src/effects.ts": 1134,
-  "packages/client/src/flow.ts": 703,
-  "packages/client/src/fx.ts": 1166,
-  "packages/client/src/models.ts": 690,
-  "packages/client/src/scene.ts": 1657,
-  "packages/client/src/sound.ts": 525,
-  "packages/client/src/starup.ts": 522,
-  "packages/client/src/style.css": 7014,
-  "packages/client/src/tips.ts": 631,
-  "packages/sim/src/bots/bot.ts": 519,
-  "packages/sim/src/combat/combat.ts": 1265,
-  "packages/sim/src/game/game.ts": 566,
-  "packages/sim/src/game/player.ts": 695
+  "packages/client/src/effects.ts": 931,
+  "packages/client/src/flow.ts": 531,
+  "packages/client/src/fx.ts": 1042,
+  "packages/client/src/models.ts": 507,
+  "packages/client/src/scene.ts": 1274,
+  "packages/client/src/style.css": 6774,
+  "packages/client/src/tips.ts": 518,
+  "packages/sim/src/combat/combat.ts": 1041,
+  "packages/sim/src/game/player.ts": 563
 }

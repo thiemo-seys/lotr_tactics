@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CameraHold } from '../src/camera-hold.js';
 
-/** A hold that records what it turns the controls to, and how often it puts the camera back. */
 function watched() {
   const seen = { enabled: true, locks: 0 };
   const hold = new CameraHold(

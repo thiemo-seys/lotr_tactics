@@ -1,5 +1,3 @@
-// Gift events and the Gift helpers the client uses (docs/sim-spec.md sections 6.2, 12.5 and 14).
-
 import { describe, expect, it } from 'vitest';
 import { Fight, simulateCombat, type CombatInput, type PlacedUnit } from '../src/combat/combat.js';
 import type { CombatEvent, GiftEvent } from '../src/combat/events.js';
@@ -14,7 +12,6 @@ function withGifts(fightInput: CombatInput, A: readonly GiftId[], B: readonly Gi
   return { ...fightInput, gifts: { A, B } };
 }
 
-/** The ids of a team's units in the fight, in id order, which is action-slot order within a team. */
 function idsOf(fight: Fight, team: Team, which: (unitId: string) => boolean = () => true): number[] {
   return fight.state.units.filter((u) => u.team === team && which(u.unitId)).map((u) => u.id);
 }
@@ -23,7 +20,6 @@ function idOf(fight: Fight, unitId: UnitId, team: Team = 'A'): number {
   return fight.state.units.find((u) => u.unitId === unitId && u.team === team)!.id;
 }
 
-/** Plays a fight to its end and returns all its events. */
 function runOut(fight: Fight): readonly CombatEvent[] {
   while (!fight.isOver()) fight.step();
   return fight.events;
@@ -33,11 +29,9 @@ function giftEvents(events: readonly CombatEvent[]): Omit<GiftEvent, 'tick' | 't
   return ofType(events, 'gift').map(({ team, gift, units }) => ({ team, gift, units }));
 }
 
-/** Gimli in the front row, Legolas in the back row, Aragorn in neither. */
 const board = [placed('gimli', 3, 3), placed('legolas', 3, 0), placed('aragorn', 2, 1)];
 const enemies = [placed('sam', 3, 3), placed('pippin', 2, 0)];
 
-/** Gifts that act in fights, apart from the crests. */
 const FIGHT_GIFTS = GIFT_IDS.filter((id) => GIFTS[id].combat !== undefined && GIFTS[id].combat.crest === undefined);
 
 describe('gift events', () => {
@@ -46,7 +40,6 @@ describe('gift events', () => {
       withGifts(input(board, enemies), ['high-ground', 'beorns-honey', 'shield-wall'], ['gandalfs-fireworks', 'shield-wall', 'swift-as-the-wind']),
     );
     const spawns = ofType(fight.events, 'spawn').length;
-    // Nothing else comes between the spawns and these events.
     expect(fight.events.slice(0, spawns).every((e) => e.type === 'spawn')).toBe(true);
     const after = fight.events.slice(spawns, spawns + 6);
     expect(after.every((e) => e.type === 'gift' && e.tick === 0)).toBe(true);
@@ -58,7 +51,6 @@ describe('gift events', () => {
       { team: 'B', gift: 'shield-wall', units: [idOf(fight, 'sam', 'B')] },
       { team: 'B', gift: 'swift-as-the-wind', units: idsOf(fight, 'B') },
     ]);
-    // Only those six: the Gifts act at tick 0 and nowhere else.
     expect(ofType(runOut(fight), 'gift')).toHaveLength(6);
   });
 
@@ -71,10 +63,8 @@ describe('gift events', () => {
   });
 
   it('leave out a Gift that reached no unit', () => {
-    // Nobody in the front row for Shield Wall, nor the back row for High Ground.
     const fight = new Fight(withGifts(input([placed('aragorn', 2, 1)], enemies), ['shield-wall', 'high-ground', 'march-of-the-ents']));
     expect(giftEvents(fight.events)).toEqual([{ team: 'A', gift: 'march-of-the-ents', units: [idOf(fight, 'aragorn')] }]);
-    // Monsters hold no mana, so Gandalf's Fireworks gives them none.
     const goblins: PlacedUnit[] = [{ unitId: 'goblin', star: 1, col: 3, row: 3, items: [] }];
     expect(giftEvents(new Fight(withGifts(input(goblins, enemies), ['gandalfs-fireworks'])).events)).toEqual([]);
   });
@@ -85,7 +75,6 @@ describe('gift events', () => {
   });
 
   it('name Light of Valinor before step 4’s shields, after the Guardian shields, and mark its shields', () => {
-    // Sam, Beregond and Háma make Guardian active on team B.
     const fight = new Fight(withGifts(input(board, BOARDS.tanks), ['light-of-valinor'], ['light-of-valinor']));
     const events = fight.events;
     const gifts = events.flatMap((e, i) => (e.type === 'gift' ? [i] : []));
@@ -97,8 +86,6 @@ describe('gift events', () => {
     const valinor = shields.filter((e) => e.gift === 'light-of-valinor');
     expect(valinor.map((e) => e.target)).toEqual([...idsOf(fight, 'A'), ...idsOf(fight, 'B')]);
     expect(valinor.every((e) => e.amount === 200)).toBe(true);
-    // The Guardian shields come first and name no Gift; the Gift events come between them and
-    // the first of Light of Valinor's.
     const guardian = shields.filter((e) => e.gift === null);
     expect(guardian.length).toBeGreaterThan(0);
     expect(events.indexOf(guardian.at(-1)!)).toBeLessThan(gifts[0]!);
@@ -111,8 +98,6 @@ describe('gift events', () => {
   });
 
   it('name Horn of Helm Hammerhand just before its stuns, with every living enemy, summons and the stun-immune too', () => {
-    // Grishnákh and Gorbag bring an Orc grunt with them, and Merry's Miruvor makes him immune. Merry is the only
-    // Hobbit, so no stout heart shrugs a stun off.
     const B = [placed('grishnakh', 3, 3), placed('gorbag', 4, 3), placed('merry', 2, 3, 1, ['miruvor']), placed('haldir', 0, 0)];
     const fight = new Fight(withGifts(input(board, B), ['horn-of-helm'], ['horn-of-helm']));
     const events = fight.events;
@@ -122,7 +107,6 @@ describe('gift events', () => {
       { team: 'B', gift: 'horn-of-helm', units: idsOf(fight, 'A') },
     ]);
     expect(idsOf(fight, 'B', (id) => id === 'orc-grunt')).not.toHaveLength(0);
-    // Each event is followed at once by its stuns, from its own team, on the units it lists bar Merry.
     for (const horn of horns) {
       const at = events.indexOf(horn);
       const stuns = events.slice(at + 1, at + 1 + horn.units.length - (horn.team === 'A' ? 1 : 0));
@@ -137,10 +121,8 @@ describe('gift events', () => {
     const hands = heals.filter((e) => e.gift === 'hands-of-the-king');
     expect(hands.length).toBeGreaterThan(0);
     expect(hands.every((e) => e.tick % 30 === 0 && e.source === e.target && fight.state.units[e.target]!.team === 'A')).toBe(true);
-    // Hands of the King acts through the fight, so it has no gift event.
     expect(ofType(fight.events, 'gift')).toEqual([]);
 
-    // Heals and shields from traits, items and abilities name no Gift.
     const plain = runOut(new Fight(input(BOARDS.items, BOARDS.traits)));
     const healsAndShields = [...ofType(plain, 'heal'), ...ofType(plain, 'shield')];
     expect(healsAndShields.length).toBeGreaterThan(5);
@@ -153,11 +135,6 @@ describe('gift events', () => {
   });
 
   it('take nothing from the generator and change nothing in the fight', () => {
-    // The golden hash of every fight Gift's fights (golden.test.ts) from before the Gift events
-    // were added, which the fights must still give with the events and the `gift` fields taken
-    // out, and the damage events' `savedBy` and `poison`, which roster slices C and D added and which
-    // none of these fights uses. A change that means to alter these fights updates it with the golden
-    // hashes, and its Golden trailer says so too.
     const withoutGiftEvents = (events: readonly CombatEvent[]) =>
       JSON.stringify(
         events.filter((e) => e.type !== 'gift'),
@@ -195,14 +172,11 @@ describe('teamGiftAmpPct', () => {
   it('counts The Last Alliance, and The Fellowship by the distinct origins on the board', () => {
     const fellowship = GIFTS.fellowship.combat!.damageAmpPctPerOrigin!;
     const alliance = GIFTS['last-alliance'].combat!.damageAmpPct!;
-    // Dwarf, Elf and Gondor; Dáin adds no new origin.
     const units = [...board, placed('dain', 4, 3)];
     expect(teamGiftAmpPct(['fellowship'], units)).toBe(3 * fellowship);
     expect(teamGiftAmpPct(['fellowship', 'last-alliance', 'beorns-honey'], units)).toBe(3 * fellowship + alliance);
     expect(teamGiftAmpPct(['beorns-honey'], units)).toBe(0);
-    // A Ring of the Nine adds Nazgûl to its holder's origins.
     expect(teamGiftAmpPct(['fellowship'], [placed('gimli', 3, 3, 1, ['ring-of-the-nine'])])).toBe(2 * fellowship);
-    // Monsters have no origin.
     expect(teamGiftAmpPct(['fellowship', 'last-alliance'], [{ unitId: 'goblin', items: [] }])).toBe(alliance);
     expect(teamGiftAmpPct(['fellowship'], [])).toBe(0);
   });

@@ -1,7 +1,3 @@
-// What a fighting unit's label marks from combat.state (docs/viewer-spec.md section 4, Overlay): its status icons,
-// silenced, taunted, in Despair, with Grace and Wounded among them, and its mana bar greyed while it is silenced.
-// Wounded's own cases are in poisons.test.ts.
-
 import { createCombat } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
 import { fightBoards } from '../src/boards.js';
@@ -15,8 +11,6 @@ describe('label statuses', () => {
   });
 
   it('marks silenced from its statuses and taunted while combat.state names its taunter, dropping each as it ends', () => {
-    // The control preset against the rohirrim preset, seed 4: Legolas (13) is silenced from 123 to 213, and Boromir
-    // (0) taunts Háma (8) from 155 to 215.
     const fight = createCombat({ seed: 4, stage: 2, teams: fightBoards('control', 'rohirrim', 4) });
     const marked = (unit: number) => STATUSES.filter((s) => hasStatus(fight.state.units[unit]!, s));
     while (fight.tick < 122) fight.step();
@@ -30,8 +24,6 @@ describe('label statuses', () => {
   });
 
   it('marks Despair while it lasts, from its strongest percent', () => {
-    // The shadow preset against the traits preset, seed 4: the Mouth of Sauron's Despair holds the Ringwraith (12)
-    // from 167 until it dies on 225.
     const fight = createCombat({ seed: 4, stage: 2, teams: fightBoards('shadow', 'traits', 4) });
     const marked = (unit: number) => STATUSES.filter((s) => hasStatus(fight.state.units[unit]!, s));
     while (fight.tick < 166) fight.step();
@@ -41,7 +33,6 @@ describe('label statuses', () => {
   });
 
   it('marks Grace from its status until a save spends it', () => {
-    // The gaps preset against the control preset, seed 10: Arwen graces Gimli (1) on 286, and it saves him on 308.
     const fight = createCombat({ seed: 10, stage: 2, teams: fightBoards('gaps', 'control', 10) });
     const marked = (unit: number) => STATUSES.filter((s) => hasStatus(fight.state.units[unit]!, s));
     while (fight.tick < 285) fight.step();

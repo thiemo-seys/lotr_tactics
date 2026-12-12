@@ -6,15 +6,8 @@ import tseslint from 'typescript-eslint';
 // These are the only Math functions it may use; the others can differ between engines.
 const ALLOWED_MATH = ['floor', 'ceil', 'round', 'trunc', 'min', 'max', 'abs', 'sqrt', 'imul'];
 const WHY = 'the sim must be deterministic (docs/sim-spec.md section 4)';
-// The server's game code is also imported by the client (docs/server-spec.md section 3).
 const BROWSER_SAFE = 'the client imports it too; only server.ts and main.ts may use Node (docs/server-spec.md section 3)';
 
-// The client keeps its logic out of the modules that draw or use the page, so that logic runs in
-// Node and is tested (docs/viewer-spec.md section 2). Only the modules listed here may import Three.js
-// or use the DOM and the browser's globals; every other module in packages/client/src, a new one
-// included, may not. A module goes on a list only because drawing or the page is its job, with the
-// reason beside it unless the list's own comment gives it. Type-only uses, such as `el: HTMLElement`
-// in a signature or `import type` from three, are allowed, since nothing of them is left at runtime.
 const CLIENT = 'packages/client/src';
 const BOUNDARY = 'keep logic without Three.js or the DOM in a module of its own (docs/viewer-spec.md section 2; the allow-lists are in eslint.config.js)';
 // The modules that draw with Three.js: fx-tethers.ts, fx-graces.ts and fx-poisons.ts draw roster slice
@@ -41,10 +34,7 @@ const DOM_MODULES = [
 const inClient = (modules) => modules.map((module) => `${CLIENT}/${module}`);
 const ELEMENTS = ['', 'Anchor', 'Audio', 'Body', 'Button', 'Canvas', 'Dialog', 'Div', 'FieldSet', 'Form', 'Image',
   'Input', 'Label', 'LI', 'Media', 'Option', 'Paragraph', 'Select', 'Span', 'Style', 'Table', 'TextArea', 'UList', 'Video'];
-// The globals of a browser page. Those that Node has as well, such as fetch, WebSocket, URL, performance
-// and the timers, aren't on it: they don't tie a module to the page.
 const BROWSER_GLOBALS = [
-  // The window and the page.
   'window', 'self', 'document', 'navigator', 'location', 'history', 'screen', 'visualViewport', 'customElements',
   'devicePixelRatio', 'innerWidth', 'innerHeight', 'outerWidth', 'outerHeight', 'scrollX', 'scrollY',
   'getComputedStyle', 'matchMedia', 'getSelection', 'scrollTo', 'scrollBy',
@@ -52,13 +42,11 @@ const BROWSER_GLOBALS = [
   'alert', 'confirm', 'prompt', 'print', 'open', 'close', 'focus', 'blur',
   'requestAnimationFrame', 'cancelAnimationFrame', 'requestIdleCallback', 'cancelIdleCallback',
   'localStorage', 'sessionStorage', 'indexedDB', 'caches',
-  // The DOM's classes.
   'Node', 'Element', ...ELEMENTS.map((name) => `HTML${name}Element`), 'SVGElement', 'SVGSVGElement',
   'Document', 'DocumentFragment', 'Text', 'Image', 'Option', 'DOMParser', 'XMLSerializer', 'CSS', 'FontFace',
   'DOMRect', 'DOMMatrix', 'Path2D', 'CanvasRenderingContext2D', 'OffscreenCanvas', 'ImageData', 'createImageBitmap',
   'ResizeObserver', 'IntersectionObserver', 'MutationObserver',
   'UIEvent', 'MouseEvent', 'PointerEvent', 'KeyboardEvent', 'TouchEvent', 'WheelEvent', 'FocusEvent', 'InputEvent', 'DragEvent',
-  // Web Audio.
   'Audio', 'AudioContext', 'OfflineAudioContext', 'BaseAudioContext', 'AudioNode', 'AudioBuffer', 'GainNode',
   'OscillatorNode', 'AudioBufferSourceNode', 'BiquadFilterNode', 'DynamicsCompressorNode',
 ];
@@ -67,6 +55,7 @@ export default defineConfig(
   { ignores: ['**/node_modules/', '**/dist/', '**/coverage/'] },
   js.configs.recommended,
   tseslint.configs.recommended,
+  { rules: { 'no-empty': ['error', { allowEmptyCatch: true }] } },
   {
     files: ['packages/sim/src/**/*.ts'],
     rules: {

@@ -1,7 +1,3 @@
-// Numbers in the docs' prose that no generated table holds, checked as short phrases built from the
-// data. A phrase fails if the data changes and the doc doesn't, and also if the doc is reworded: then
-// change the phrase here to the new wording, keeping its numbers from the data.
-
 import { COPIES_PER_STAR, INCOME, PLAYER, SHOP, XP } from '../../src/data/economy.js';
 import { GIFT_OFFER, GIFT_ROUNDS } from '../../src/data/gifts.js';
 import { COMPONENTS, ITEMS, MAX_ITEMS, type RingFamily } from '../../src/data/items.js';
@@ -24,10 +20,8 @@ const ticks = (seconds: number) => Math.round(seconds * TICKS_PER_SECOND);
 const ROSTER = Object.values(UNITS);
 const WINDUPS = ROSTER.map((u) => u.ability.windupSeconds);
 
-/** The Council's round in a stage: "2-4". */
 const councilAt = (stage: number) => `${stage}-${SCHEDULE.laterStages.indexOf('council') + 1}`;
 
-/** "3 gold in each of rounds 1-1 to 1-3, 4 gold at 2-1, then 5 gold every PvP and PvE round". */
 function baseIncome(): string {
   const groups: { from: string; to: string; gold: number }[] = [];
   for (const [round, gold] of Object.entries(INCOME.base)) {
@@ -39,7 +33,6 @@ function baseIncome(): string {
   return `${parts.join(', ')}, then ${INCOME.standard} gold every PvP and PvE round`;
 }
 
-/** "9 at each cost", or "7 at each of costs 1 to 4 and 8 at cost 5". */
 function unitsPerCost(): string {
   const counts = [1, 2, 3, 4, 5].map((cost) => ROSTER.filter((u) => u.cost === cost).length);
   if (counts.every((c) => c === counts[0])) return `${counts[0]} at each cost`;
@@ -55,7 +48,6 @@ const rider = TRAITS.rider.levels[0]!;
 const balrog = MONSTERS.balrog.growth!;
 const [firstLevel, secondLevel] = XP.automatic;
 
-/** "Every PvE round drops item components. All but 1-1, 1-2 and 3-7 drop gold too,". */
 function pveLoot(): string {
   const rounds = Object.entries(PVE_ROUNDS);
   const without = (pick: (loot: (typeof PVE_ROUNDS)[keyof typeof PVE_ROUNDS]['loot']) => number) =>

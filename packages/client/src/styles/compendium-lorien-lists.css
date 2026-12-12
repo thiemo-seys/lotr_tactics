@@ -1,6 +1,3 @@
-/* The Compendium's Lórien look, its lists: every unit as an arched card with its cost on a leaf,
-   the traits, the recipe grid, statuses, rules and search (compendium-lorien.css has the page). */
-
 .look-lorien .cm-cards:not(.cm-trait-cards) {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -36,7 +33,6 @@
   border-radius: 43px 43px 8px 8px;
 }
 
-/* The cost on a leaf. */
 .look-lorien .cm-card-cost {
   position: absolute;
   top: 84px;
@@ -173,8 +169,6 @@
   border: 1px dashed var(--book-line-2);
   border-radius: 10px;
 }
-
-/* ---------------------------------------------------------------- Statuses, rules and search */
 
 .look-lorien .cm-status {
   background: var(--book-panel);

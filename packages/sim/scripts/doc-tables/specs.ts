@@ -1,5 +1,3 @@
-// The tables in docs/sim-spec.md and docs/game-spec.md that are generated from packages/sim/src/data.
-
 import { GIFTS } from '../../src/data/gifts.js';
 import { ITEMS, type ItemDef } from '../../src/data/items.js';
 import { MONSTERS, type MonsterDef } from '../../src/data/monsters.js';
@@ -15,8 +13,6 @@ import { table, tableRows } from './markdown.js';
 import { fixed, inDocOrder, type DocTable } from './types.js';
 
 const MONSTERS_WITH_ABILITIES = Object.values(MONSTERS).filter((m): m is MonsterDef & Required<Pick<MonsterDef, 'ability'>> => !!m.ability);
-
-// docs/sim-spec.md
 
 function statTemplatesTable(): string {
   return table(
@@ -68,17 +64,11 @@ const abilityParameters: DocTable = {
   },
 };
 
-/** The numbers a row of a hand-written table may give, and those it must. */
 interface RowNumbers {
   readonly allowed: readonly number[];
   readonly required: readonly number[];
 }
 
-/**
- * A table written by hand whose rows' numbers are checked against the data: each row is found by its
- * first cell, and the rest of the row may give only the numbers `numbers` allows and must give the
- * ones it requires. Generating leaves it as it is.
- */
 function checkedTable(id: string, from: string, keys: readonly string[], numbers: (key: string) => RowNumbers | null): DocTable {
   return {
     id,
@@ -101,7 +91,6 @@ function checkedTable(id: string, from: string, keys: readonly string[], numbers
   };
 }
 
-/** Ticks that rows may give: a second's, a melee blow's, and the first ticks of something every `seconds`. */
 const tickNumbers = (...everySeconds: number[]) => [
   TICKS_PER_SECOND,
   Math.round(ATTACKS.meleeHitSeconds * TICKS_PER_SECOND),
@@ -110,7 +99,6 @@ const tickNumbers = (...everySeconds: number[]) => [
 
 const traitIds = Object.keys(TRAITS) as TraitId[];
 
-/** A trait's numbers may be given, but the rows say how a trait acts, so none is required. */
 const traitBehaviour = checkedTable(
   'trait-behaviour',
   'TRAITS in data/traits.ts',
@@ -120,7 +108,6 @@ const traitBehaviour = checkedTable(
     if (!id) return null;
     const trait = TRAITS[id];
     const levels = numbersOf(trait.levels);
-    // The Burglars' leaps and the Riders' charges move as dashes do.
     const dash = [TICKS_PER_SECOND / MOVEMENT.dashHexesPerSecond, MOVEMENT.dashRecoverySeconds, Math.round(MOVEMENT.dashRecoverySeconds * TICKS_PER_SECOND)];
     const from = id === 'rider' ? [TRAITS.rider.levels[0]!.fromSeconds] : [];
     return { allowed: [...levels, ...trait.breakpoints, ...dash, ...tickNumbers(...from)], required: [] };
@@ -130,7 +117,6 @@ const traitBehaviour = checkedTable(
 const combinedItems = Object.values(ITEMS).filter((item) => item.recipe !== null);
 const ringsOfPower = Object.values(ITEMS).filter((item) => item.ringOfPower && item.effect && item.effect.kind !== 'goldPerRound');
 
-/** An item's numbers: its own stats and its effect's, all required. */
 function itemNumbers(items: readonly ItemDef[], key: string): RowNumbers | null {
   const item = items.find((i) => i.name === key);
   if (!item) return null;
@@ -156,7 +142,6 @@ const ringBehaviour = checkedTable(
 const giftList = Object.values(GIFTS);
 const COMBAT_GIFTS = giftList.filter((g) => g.combat && !g.combat.crest);
 
-/** A row names one Gift or several; their numbers may be given, but none is required, as a row can name several. */
 const giftBehaviour = checkedTable('gift-behaviour', 'GIFTS in data/gifts.ts', [], (key) => {
   if (key === 'Crests') return { allowed: [], required: [] };
   const gifts = key.split(', ').map((name) => COMBAT_GIFTS.find((g) => g.name === name));
@@ -174,8 +159,6 @@ export const SIM_SPEC_TABLES: readonly DocTable[] = [
   giftBehaviour,
   ringBehaviour,
 ];
-
-// docs/game-spec.md
 
 function councilCostsTable(): string {
   const costs = COUNCIL.costs;

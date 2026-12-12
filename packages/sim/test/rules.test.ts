@@ -1,5 +1,3 @@
-// Whether an action is allowed (docs/game-spec.md section 9.3), checked on plain views without a game.
-
 import { describe, expect, it } from 'vitest';
 import { PLAYER, SHOP, XP } from '../src/data/economy.js';
 import { RING } from '../src/data/ring.js';
@@ -17,7 +15,6 @@ const PLANNING: ActionContext = { type: 'pvp', phase: 'planning', council: null,
 
 const owned = (id: number, unitId: UnitId, items: ItemId[] = []): OwnedUnit => ({ id, unitId, star: 1, items });
 
-/** Seat 0 at level 5 with 10 gold, Sam in shop slot 0, and nothing owned. */
 function view(changes: Partial<PlayerView> = {}): PlayerView {
   return {
     seat: 0,
@@ -46,14 +43,12 @@ function view(changes: Partial<PlayerView> = {}): PlayerView {
   };
 }
 
-/** A board with units on its first places. */
 function board(...units: OwnedUnit[]): (OwnedUnit | null)[] {
   const places = new Array<OwnedUnit | null>(BOARD_COLS * TEAM_ROWS).fill(null);
   units.forEach((u, i) => (places[i] = u));
   return places;
 }
 
-/** The reason an action is refused, or 'ok'. */
 function reason(player: PlayerView, action: Action, context: ActionContext = PLANNING): string {
   const result = checkAction(player, context, action);
   return result.ok ? 'ok' : result.reason;
@@ -74,7 +69,6 @@ describe('checking actions', () => {
     expect(reason(view({ gold: 0 }), { type: 'buy', slot: 0 })).toBe('Not enough gold.');
     const full = new Array<OwnedUnit | null>(PLAYER.benchSize).fill(null).map((_, i) => owned(i, 'merry'));
     expect(reason(view({ bench: full }), { type: 'buy', slot: 0 })).toBe(BENCH_FULL);
-    // Two 1★ Sams, one on the board and one on the bench, merge with a third.
     const sams = [owned(100, 'sam'), ...full.slice(1)];
     expect(reason(view({ bench: sams, board: board(owned(101, 'sam')) }), { type: 'buy', slot: 0 })).toBe('ok');
   });
@@ -86,7 +80,6 @@ describe('checking actions', () => {
     expect(reason(p, { type: 'buy', slot: 0 })).toBe('ok');
     expect(completesMerge(p, 'sam', true)).toBe(false);
     expect(completesMerge(p, 'sam', false)).toBe(true);
-    // Two on the bench merge at once, fights or not.
     const two = view({ bench: [owned(100, 'sam'), owned(102, 'sam'), ...full.slice(2)] });
     expect(completesMerge(two, 'sam', true)).toBe(true);
     expect(reason(two, { type: 'buy', slot: 0 }, { ...PLANNING, phase: 'fight' })).toBe('ok');
@@ -130,7 +123,6 @@ describe('checking actions', () => {
   });
 
   it("takes items off with Smith's Tongs: the place's reasons where equip gives them, during a Council and once out", () => {
-    // game-spec 7.7, step 1, and the order settled there: in planning, Smith's Tongs, then the place, the unit and its items.
     const p = view({ tongs: 1, board: board(owned(1, 'sam', ['blade']), owned(2, 'merry')) });
     const sam = { col: 0, row: 0 };
     const merry = { col: 1, row: 0 };
@@ -141,14 +133,11 @@ describe('checking actions', () => {
     expect(reason(p, removeItems(null))).toBe('There is no such place.');
     expect(reason(p, removeItems(merry))).toBe('That unit holds no items.');
     expect(reason({ ...p, tongs: 0 }, removeItems({ bench: 9 }))).toBe("You have no Smith's Tongs.");
-    // While the fights play, as for equip: the place first, so a board place is refused as fighting
-    // whatever else is wrong, then the checks of 7.7.
     const fight: ActionContext = { ...PLANNING, phase: 'fight' };
     expect(reason({ ...p, tongs: 0 }, removeItems(sam), fight)).toBe('Units on the board are fighting.');
     expect(reason({ ...p, tongs: 0 }, removeItems({ bench: 9 }), fight)).toBe('There is no such place.');
     expect(reason({ ...p, tongs: 0 }, removeItems({ bench: 0 }), fight)).toBe("You have no Smith's Tongs.");
     expect(reason(p, removeItems({ bench: 0 }), fight)).toBe('There is no unit there.');
-    // The reasons every other action gives during a Council and for a player who is out.
     expect(reason(p, removeItems(sam), { ...PLANNING, phase: 'council' })).toBe('Units can only be bought and moved during planning.');
     expect(reason({ ...p, placement: 5 }, removeItems(sam))).toBe('That player is out of the game.');
   });

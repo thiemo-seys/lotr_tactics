@@ -3,7 +3,6 @@ import type { Host } from '../src/host.js';
 import { Match } from '../src/match.js';
 import type { ServerMessage } from '../src/protocol.js';
 
-/** A host whose clock only moves when a test moves it. */
 export class FakeHost implements Host {
   time = 0;
   private readonly rng = createRng(1);
@@ -21,7 +20,6 @@ export class FakeHost implements Host {
     return `token-${++this.tokens}`;
   }
 
-  /** Moves the clock on by some seconds, to the nearest millisecond. */
   wait(seconds: number): void {
     this.time += Math.round(seconds * 1000);
   }
@@ -30,11 +28,9 @@ export class FakeHost implements Host {
 export interface TestMatch {
   match: Match;
   host: FakeHost;
-  /** Messages sent to each seat, oldest first. */
   inbox: ServerMessage[][];
 }
 
-/** A match with people in the given seats, all connected, and bots in the others. */
 export function testMatch(seed: number, peopleSeats: number[], seats = 8): TestMatch {
   const host = new FakeHost();
   const inbox: ServerMessage[][] = Array.from({ length: seats }, () => []);
@@ -44,7 +40,6 @@ export function testMatch(seed: number, peopleSeats: number[], seats = 8): TestM
   return { match, host, inbox };
 }
 
-/** Moves the clock past the current step's end and updates the match. */
 export function timeOut(t: TestMatch): void {
   t.host.wait(t.match.view(0).step.ms! / 1000);
   t.match.update();

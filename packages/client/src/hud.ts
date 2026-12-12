@@ -1,8 +1,3 @@
-// What the play page's HUD shows (docs/game-spec.md section 12): the person's stats as the game's
-// view gives them, the streak, the timer and the One Ring's status, and what their tooltips add:
-// the gold the next round brings, the interest and streak steps, what a loss costs and what the next
-// level takes. No Three.js or DOM, so it can be tested.
-
 import {
   GIFTS,
   INCOME,
@@ -32,13 +27,11 @@ import {
 import type { PlanningRing } from "./flow.js";
 import { ringTier, type RingTier } from "./ring.js";
 
-/** Consecutive PvP wins or losses. */
 export interface Streak {
   readonly kind: "win" | "loss";
   readonly length: number;
 }
 
-/** A streak from `PlayerView.streak`: positive for wins, negative for losses. */
 export function streakOf(streak: number): Streak | null {
   return streak === 0
     ? null
@@ -46,30 +39,20 @@ export function streakOf(streak: number): Streak | null {
 }
 
 export interface HudStats {
-  /** HP left, never below 0: a player knocked out can end on less. */
   readonly hp: number;
   readonly gold: number;
   readonly level: number;
-  /** XP towards the next level, or null before XP counts and at the top level. */
   readonly xp: { readonly have: number; readonly need: number } | null;
   readonly topLevel: boolean;
   readonly board: {
     readonly fielded: number;
-    /** The level's limit. */
     readonly max: number;
-    /** How many more units the board can take, in planning; 0 while the person's side fights. */
     readonly free: number;
   };
-  /** The names of the units waiting for a bench slot, oldest first. */
   readonly waiting: readonly string[];
   readonly streak: Streak | null;
 }
 
-/**
- * The HUD's stats from a player's view. `fighting` is their side in the fight on screen, if one is:
- * the board count counts its units instead, since the game fills the board from the bench before a
- * fight, and there is no room to draw attention to.
- */
 export function hudStats(
   p: PlayerView,
   fighting: readonly (TraitHolder | null)[] | null = null,
@@ -93,10 +76,6 @@ export function hudStats(
   };
 }
 
-/**
- * The board count's label for its free room, such as "+1 free", shown with it in red: only in
- * planning, when units can be placed, and null otherwise or with the board full.
- */
 export function boardFreeLabel(
   board: HudStats["board"],
   show: string,
@@ -104,26 +83,18 @@ export function boardFreeLabel(
   return show === "planning" && board.free > 0 ? `+${board.free} free` : null;
 }
 
-/** One level's shop odds in the level and Buy XP tooltips. */
 export interface OddsRow {
-  /** The level, as its badge shows it. */
   readonly label: string;
-  /** The chance in percent that a shop slot shows a 1- to 5-cost unit. */
   readonly percents: readonly number[];
-  /** The odds the person's shop rolls with now. */
   readonly now: boolean;
-  /** For the next level, whether each cost's odds go up or down from now; null when they stay. */
   readonly trend: readonly ("up" | "down" | null)[];
 }
 
 export interface ShopOddsView {
-  /** The odds now, then at the next level if they differ. */
   readonly rows: readonly OddsRow[];
-  /** Why the odds are a higher level's, if a Gift makes them so. */
   readonly note: string | null;
 }
 
-/** The odds the person's shop rolls with, as the shop rolls them (with any Mirror of Galadriel), and those a level up would bring. */
 export function shopOddsView(p: PlayerView): ShopOddsView {
   const now = shopOdds(p.level, p.gifts);
   const rows: OddsRow[] = [
@@ -150,12 +121,10 @@ export function shopOddsView(p: PlayerView): ShopOddsView {
   return { rows, note };
 }
 
-/** The last seconds of a timer, which the HUD makes urgent. */
 export const URGENT_SECONDS = 5;
 
 export interface TimerView {
   readonly seconds: number;
-  /** How much of the step's time is left, from 1 to 0. */
   readonly fraction: number;
   readonly urgent: boolean;
 }
@@ -172,7 +141,6 @@ export function timerView(
   };
 }
 
-/** The One Ring in the HUD of the player holding it. */
 export interface RingStatus {
   readonly corruption: number;
   readonly tier: RingTier;
@@ -189,27 +157,21 @@ export function ringStatus(ring: PlanningRing | null): RingStatus | null {
       };
 }
 
-/** How the person's fight in a round went, once its results have been shown. */
 export type RoundOutcome = "Victory" | "Defeat" | "Draw";
 
-/** One round of a stage in the stage tracker. */
 export interface StageNode {
   readonly round: number;
   readonly type: RoundType;
-  /** Played, the one on screen, or still to come. */
   readonly state: "done" | "current" | "next";
-  /** The person's result in a round played or on screen, if they fought in it and it has been shown. */
   readonly outcome: RoundOutcome | null;
 }
 
-/** What each round type is called in the results and the stage tracker's labels. */
 export const ROUND_NAMES = {
   council: "Council of Elrond",
   pvp: "PvP",
   pve: "PvE",
 } as const;
 
-/** Every round of the stage on screen, in order, each with its type and how far the game has come. */
 export function stageTrack(
   stage: number,
   round: number,
@@ -227,12 +189,10 @@ export function stageTrack(
   });
 }
 
-/** A whole number of HP or damage as the HUD writes it. */
 export function plural(n: number, one: string, many = `${one}s`): string {
   return `${n} ${n === 1 ? one : many}`;
 }
 
-/** Where the game is: the round, its type and its phase, as the view gives them. */
 export interface RoundAt {
   readonly stage: number;
   readonly round: number;
@@ -240,7 +200,6 @@ export interface RoundAt {
   readonly phase: Phase;
 }
 
-/** Steps on a scale that pays more the further along it a player is: interest by gold held, streak gold by length. */
 export interface StepsView {
   readonly title: string;
   readonly steps: readonly {
@@ -248,29 +207,22 @@ export interface StepsView {
     readonly gain: string;
     readonly reached: boolean;
   }[];
-  /** What the steps mean for the player now, if the steps don't show it. */
   readonly note: string | null;
 }
 
-/** One kind of gold in the next round's income, with its amount in each column. */
 export interface IncomeRow {
   readonly label: string;
   readonly amounts: readonly number[];
 }
 
-/** The gold the person has coming by the start of the next round, as the gold tooltip shows it. */
 export interface IncomeView {
-  /** One column if what comes in doesn't hang on a fight's result, otherwise if they win and if they lose. */
   readonly columns: readonly string[];
-  /** The kinds of gold that bring any, in the order they are paid. */
   readonly rows: readonly IncomeRow[];
   readonly totals: readonly number[];
-  /** Why no interest or base income comes, if none does: a Council is next. */
   readonly note: string | null;
   readonly interest: StepsView;
 }
 
-/** The gold a fight brought a player, as the round's report gives it, before the fight step ends and pays it. */
 export interface FightGold {
   readonly win: number;
   readonly streak: number;
@@ -278,24 +230,11 @@ export interface FightGold {
   readonly rings: number;
 }
 
-/** A fight decided on screen whose gold isn't paid yet: its gold, and whether the game goes on after its round. */
 export interface DecidedFight {
   readonly gold: FightGold;
-  /** More than one player is left after the round, so there is a next round. */
   readonly goesOn: boolean;
 }
 
-/**
- * The gold a player has coming by the start of the next round (game-spec.md sections 8.1 and 9.4):
- * the fight's gold, while this round's fight is still to be paid, then the next round's interest,
- * on the gold held with the fight's gold in, and its base income, unless the next round is a
- * Council. Before the fight is decided, the fight's gold is worked out from the round: win and
- * streak gold in PvP, loot in PvE, the Seven's gold in both, with a column for a win and one for a
- * loss in PvP, since a draw counts as a loss. Once it is decided and not yet paid, `decided` gives
- * it from the round's report, in one column: the view's streak then already counts the fight. If
- * that round ends the game, no interest or base income comes.
- * Null for a player who is out, or knocked out by the fight on show, with nothing more coming.
- */
 export function incomeView(
   p: PlayerView,
   at: RoundAt,
@@ -310,8 +249,6 @@ export function incomeView(
     fighting && decided === null && at.type === "pvp"
       ? ["win", "loss"]
       : [null];
-  // The Seven pay for the board as the fight leaves it. In planning the game is still to fill it from
-  // the bench; in the fight step it has, and a level bought then fills nothing more.
   const rings = !fighting
     ? 0
     : decided !== null
@@ -378,7 +315,6 @@ export function incomeView(
   };
 }
 
-/** The interest steps, +1 gold for each 10 held up to the cap a Treasure of Erebor raises, with the steps the gold held now reaches. */
 export function interestSteps(p: PlayerView): StepsView {
   const per = INCOME.goldPerInterest;
   const now = interestOn(p.gold, p.gifts);
@@ -389,7 +325,6 @@ export function interestSteps(p: PlayerView): StepsView {
   return { title: "Interest", steps, note: null };
 }
 
-/** The streak gold steps (design.md section 8), with those the streak reaches, and what its next result in a row brings. */
 export function streakSteps(streak: Streak): StepsView {
   const steps = STREAK_GOLD.map((step, i) => {
     const next = STREAK_GOLD[i + 1];
@@ -413,13 +348,6 @@ export function streakSteps(streak: Streak): StepsView {
   };
 }
 
-/**
- * What the HP tooltip adds: the HP the last round whose results the person saw cost them, and, if
- * a fight is to come, what losing it costs (design.md section 9: stage damage plus the enemy's
- * survivors by their stars). That fight is this round's until it is decided; once it is (`fight`),
- * or during a Council, it is in the next round, which can be in the next stage, and none comes if
- * the decided round ends the game.
- */
 export function healthLines(
   p: PlayerView,
   at: RoundAt,
@@ -451,7 +379,6 @@ export function healthLines(
   return lines;
 }
 
-/** What the next level takes: the XP still needed and the Buy XP that would get it, or the round that brings it. */
 export function nextLevelLine(p: PlayerView): string | null {
   if (p.level >= PLAYER.maxLevel) return null;
   const auto = XP.automatic.find((a) => a.level > p.level);
@@ -464,7 +391,6 @@ export function nextLevelLine(p: PlayerView): string | null {
   return `${missing} XP to level ${p.level + 1}: Buy XP ${buys === 1 ? "once" : `${buys} times`}, for ${buys * XP.buyCost} gold.`;
 }
 
-/** Whether a player still has rounds to play: in the game, and not knocked out by the fight step on show, which places them only once it ends. */
 function stillIn(p: PlayerView, at: RoundAt): boolean {
   return at.phase !== "over" && p.placement === null && p.hp > 0;
 }

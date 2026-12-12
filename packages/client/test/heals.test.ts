@@ -1,10 +1,3 @@
-// An ability's heals in the viewer (docs/viewer-spec.md section 5, Heals): the healer's circle of runes
-// through its wind-up, a ribbon to each unit a heal step locked, arriving as it lands, and a bloom on
-// each unit the landing heals, in place of the glow an ally reached gets; the bar filling and the healed
-// part glowing (heals.ts, label-marks.ts); none of it for a heal that isn't an ability's. The fight is
-// a real one, Elrond healing Boromir and Gimli as two Orcs strike them, and the test pins the events it
-// relies on first, so a change in the sim fails there.
-
 import { TICKS_PER_SECOND, UNITS, createCombat, type CastEvent, type HealEvent, type PlacedUnit } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
 import { Effects } from '../src/effects.js';
@@ -19,7 +12,6 @@ function placed(unitId: PlacedUnit['unitId'], col: number, row: number): PlacedU
   return { unitId, star: 1, col, row, items: [] };
 }
 
-/** Elrond behind Boromir and Gimli, with Shagrat and Grishnákh across from them. */
 function fight(): { p: Playback; fx: Effects } {
   const A = [placed('elrond', 3, 1), placed('boromir', 3, 3), placed('gimli', 2, 3)];
   const B = [placed('shagrat', 3, 3), placed('grishnakh', 4, 3)];
@@ -28,7 +20,6 @@ function fight(): { p: Playback; fx: Effects } {
   return { p, fx: new Effects(p) };
 }
 
-/** Steps to the first cast of `ability`, reading its tick's events, and returns it. */
 function toCast(p: Playback, fx: Effects, ability: string): CastEvent {
   for (;;) {
     const cast = p.step().find((e): e is CastEvent => e.type === 'cast' && e.ability === ability);
@@ -44,7 +35,6 @@ function stepTo(p: Playback, fx: Effects, tick: number): void {
   fx.update();
 }
 
-/** A fake owner, as effects.ts's: keeps the effect on its list. */
 const own = <E extends { start: number; end: number }>(list: E[], effect: E): void => void list.push(effect);
 
 describe("Elrond's heal", () => {
@@ -57,7 +47,6 @@ describe("Elrond's heal", () => {
     for (const u of aim.units) {
       expect(fx.heals.ribbons).toContainEqual(expect.objectContaining({ unit: cast.unit, target: u.unit, land: u.landTick, start: Math.max(cast.tick, u.landTick - HEAL_LOOKS.ribbon.lead * T) }));
     }
-    // One swings out each way.
     expect(new Set(fx.heals.ribbons.map((r) => r.side))).toEqual(new Set([1, -1]));
   });
 
@@ -71,7 +60,6 @@ describe("Elrond's heal", () => {
     for (const h of heals) {
       expect(fx.heals.blooms).toContainEqual(expect.objectContaining({ unit: h.target, start: land, amount: h.amount }));
       expect(fx.glows.some((g) => g.unit === h.target && g.start === land)).toBe(false);
-      // Its bar holds the heal back as it lands, and has shown all of it once it has filled.
       expect(fx.heals.healHeld(h.target, land)).toBe(h.amount);
       expect(labelMarksInto(noMarks(), fx, h.target, 'A')).toMatchObject({ healHeld: h.amount, healed: h.amount });
       expect(fx.heals.healHeld(h.target, land + HEAL_LOOKS.bar.fill * T)).toBe(0);
@@ -88,11 +76,9 @@ describe('heals', () => {
 
   it('come only from a step that heals allies', () => {
     const h = new Heals();
-    // Aragorn's Andúril strikes its target, then heals the two allies with the lowest Health %.
     h.cast(castOf([{ ...allyAim(0, [{ unit: 5, landTick: 112 }]), side: 'enemy' }, allyAim(1, [{ unit: 1, landTick: 112 }, { unit: 2, landTick: 112 }])]), aragorn, own);
     expect(h.ribbons.map((r) => r.target)).toEqual([1, 2]);
     expect(h.circles).toHaveLength(1);
-    // A cast without a heal, or of no ability, has none of it.
     const none = new Heals();
     none.cast(castOf([allyAim(0, [{ unit: 1, landTick: 112 }])]), UNITS.gandalf.ability, own);
     none.cast(castOf([allyAim(0, [{ unit: 1, landTick: 112 }])]), null, own);

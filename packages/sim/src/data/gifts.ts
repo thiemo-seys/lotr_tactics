@@ -1,7 +1,3 @@
-// Gifts of Lothlórien (docs/design.md section 9). The ones that act in a fight are in
-// docs/sim-spec.md section 12.5, the rest in docs/game-spec.md section 9.10. All numbers are
-// placeholders until balancing. Percentages are whole numbers and durations are in seconds.
-
 import type { ItemStats } from './items.js';
 import { GIFT_NAMES } from './names.js';
 import type { TraitId } from './traits.js';
@@ -52,38 +48,26 @@ export type GiftId =
   | 'black-gate'
   | 'ringwraiths-call';
 
-/** What a Gift does in a fight, for the team that has it. Missing fields do nothing. */
 export interface GiftCombat {
-  /** Which of the team's units get `stats`: every one, or those placed in the front or back row. */
   readonly who?: 'all' | 'front' | 'back';
   readonly stats?: ItemStats;
-  /** Extra starting mana, capped at max mana. */
   readonly startMana?: number;
   readonly startShield?: { readonly amount: number; readonly seconds: number };
-  /** Healing every second, as a percent of max Health. */
   readonly regenPct?: number;
-  /** A damage amp for every unit of the team. */
   readonly damageAmpPct?: number;
-  /** A damage amp for every unit of the team, for each distinct origin among its units. */
   readonly damageAmpPctPerOrigin?: number;
-  /** Stuns every enemy at combat start. */
   readonly stunEnemiesSeconds?: number;
-  /** One more unit towards a trait, if the team has it. */
   readonly crest?: TraitId;
 }
 
-/** What a Gift does outside fights, for the player who has it. Missing fields do nothing. */
 export interface GiftEconomy {
-  /** Given when picked. */
   readonly gold?: number;
   readonly components?: number;
   readonly combinedItems?: number;
   readonly units?: { readonly cost: Cost; readonly count: number };
-  /** Lasting. */
   readonly xpPerRound?: number;
   readonly freeRerollsPerRound?: number;
   readonly maxInterest?: number;
-  /** Shops roll with the odds of this many levels higher. */
   readonly shopLevels?: number;
 }
 
@@ -94,13 +78,11 @@ export interface GiftDef {
   readonly economy?: GiftEconomy;
 }
 
-/** The rounds that offer Gifts, keyed by "stage-round", and the tier they offer. */
 export const GIFT_ROUNDS: Readonly<Record<string, GiftTier>> = { '2-1': 'silver', '3-2': 'gold', '4-2': 'mithril' };
 
 export const GIFT_OFFER = {
   options: 3,
   rerolls: 1,
-  /** An offer holds at most this many crests. */
   maxCrests: 1,
 } as const;
 

@@ -1,5 +1,3 @@
-// Gift offers, picks and rewards in the game (docs/game-spec.md section 9.10).
-
 import { describe, expect, it } from 'vitest';
 import { Bot } from '../src/bots/bot.js';
 import { isComponent } from '../src/combat/items.js';
@@ -22,7 +20,6 @@ function setup(gold = 0) {
   return { pool, player };
 }
 
-/** Gives a player Gifts as if picked, without their rewards. */
 function hold(player: Player, ...gifts: GiftId[]): void {
   player.gifts.push(...gifts);
 }
@@ -81,7 +78,6 @@ describe('gift offers', () => {
 });
 
 describe('gift rewards', () => {
-  /** Picks a Gift by offering exactly it. */
   function take(player: Player, gift: GiftId): void {
     player.giftOffer = [gift];
     expect(player.pickGift(0)).toEqual({ ok: true });
@@ -103,11 +99,9 @@ describe('gift rewards', () => {
     take(player, 'muster-of-rohan');
     const units = player.bench.filter((u) => u !== null);
     expect(units.map((u) => UNITS[u.unitId].cost)).toEqual([3, 3]);
-    // Empty the 5-cost pool: Return of the King gives a 4-cost.
     for (const id of Object.keys(UNITS) as UnitId[]) if (UNITS[id].cost === 5) pool.take(id, pool.count(id));
     take(player, 'return-of-the-king');
     expect(player.bench.filter((u) => u !== null).map((u) => UNITS[u.unitId].cost)).toEqual([3, 3, 4]);
-    // A full bench: the unit waits for room, out of the pool, and takes the first slot that frees up.
     const full = setup();
     for (let slot = 0; slot < 9; slot++) {
       full.pool.take('gimli', copiesIn(1));
@@ -141,7 +135,6 @@ describe('gift rewards', () => {
     hold(player, 'treasure-of-erebor');
     player.collectIncome(0);
     expect(player.gold).toBe(88);
-    // Level 2 shops only show 1-costs; with the Mirror they roll with level 3 odds.
     const costs = (gifts: GiftId[]) => {
       const { player: p } = setup();
       hold(p, ...gifts);
@@ -192,7 +185,6 @@ describe('gifts in the game', () => {
     const p = playerOf(game, 0);
     p.giftOffer = ['road-goes-ever-on'];
     game.act(0, { type: 'gift', option: 0 });
-    // 2 passive XP and 2 from the Gift at the start of 2-2, short of level 4's 6.
     p.xp = 0;
     game.advance();
     expect([p.level, p.xp]).toEqual([3, 4]);

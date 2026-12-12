@@ -1,10 +1,3 @@
-// Buffs, slows and reductions as living auras (docs/viewer-spec.md section 5, Statuses, Living auras):
-// each comes in as its status lands, with a flash, and goes before its end; a slow's frost draws back
-// as it goes; their motes and flakes loop while they last and none starts as one ends; the band of
-// light runs up a buffed unit's skin, and not under reduced motion. Effects records them as its status
-// rings (effects.test.ts); the fight here is a real one, Merry's Barrow-blade, Sharku's Warg bite
-// and Éowyn's Shieldmaiden, and the test pins the events it relies on first.
-
 import { TICKS_PER_SECOND, createCombat, type PlacedUnit, type StatusEvent } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
 import { AURA_LOOKS } from '../src/aura-looks.js';
@@ -31,10 +24,8 @@ describe('an aura', () => {
     expect(out.landed).toBeGreaterThan(0);
     expect(auraInto(out, r, r.start + AURA_LOOKS.in * T)).toBe(true);
     expect(out.strength).toBeCloseTo(1);
-    // Halfway, it is whole and its flash is over.
     auraInto(out, r, r.start + 2 * T);
     expect(out).toMatchObject({ strength: 1, landed: 0, ending: 0, spread: 1 });
-    // It goes over its last AURA_LOOKS.out, and is gone at its end.
     auraInto(out, r, r.end - (AURA_LOOKS.out / 2) * T);
     expect(out.ending).toBeCloseTo(0.5);
     expect(out.strength).toBeGreaterThan(0);
@@ -71,7 +62,6 @@ describe("an aura's looping pieces", () => {
     expect(cycleInto(out, r, 1.55 * T, 1, 0.3)).toBe(true);
     expect(out.n).toBe(1);
     expect(out.x).toBeCloseTo(0.25);
-    // One that would start at 2.95 s, in the last 0.1 s, doesn't; the one before runs to its end.
     expect(cycleInto(out, r, 2.96 * T, 1, 0.95)).toBe(false);
     expect(cycleInto(out, r, 2.9 * T, 1, 0.95)).toBe(true);
     expect(out.n).toBe(1);

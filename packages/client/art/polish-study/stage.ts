@@ -1,8 +1,3 @@
-// The stage of the ability-polish study (README.md): the game's board, Mordor arena, lights, grade
-// and rigged models, with a timeline that a decision's scene and each of its options fill. Adapted
-// from the effects study's (../effects-study/study.ts), in the punchy style the game draws.
-// Every piece is a pure function of the scene's time, so any frame can be drawn on its own.
-
 import * as THREE from 'three';
 import { BOARD_HEXES, TEAM_ROWS, fromOffset, toOffset, type Star, type UnitState } from '@lotr-tactics/sim';
 import { CLIPS, type ClipName } from '../../src/animation.js';
@@ -14,9 +9,6 @@ import { Number3D, STYLES, kick, type Timed } from '../effects-study/fx.js';
 
 export type { Timed };
 export const STYLE = STYLES.punchy;
-
-// ---------------------------------------------------------------------------------------------
-// The board, as scene.ts draws it.
 
 const TILE_HEIGHT = 0.16;
 const TILE_BEVEL = 0.05;
@@ -43,14 +35,10 @@ export function buildBoard(): THREE.InstancedMesh {
   return board;
 }
 
-/** The ground point at a hex, by column (0 to 6) and row (0 to 7, the near side's rows 0 to 3). */
 export function at(col: number, row: number): THREE.Vector3 {
   const { x, z } = hexToWorld(fromOffset({ col, row }));
   return new THREE.Vector3(x, 0, z);
 }
-
-// ---------------------------------------------------------------------------------------------
-// Units
 
 const TEAM_BAR = { A: 0x4f9be8, B: 0xe0503e } as const;
 const BAR = { width: 1.05, height: 0.11 } as const;
@@ -82,17 +70,14 @@ interface BarKey {
 }
 
 export interface ActorSpec {
-  /** A unit's, monster's or summon's id, written as `unit: '<id>'`: build.mjs finds the models to ship by it. */
   readonly unit: UnitState['unitId'];
   readonly star?: Star;
   readonly team: 'A' | 'B';
   readonly col: number;
   readonly row: number;
-  /** Health at the start, from 0 to 1. */
   readonly hp?: number;
 }
 
-/** A unit in a scene, with everything it does over the scene's time. */
 export class Actor {
   readonly group = new THREE.Group();
   private readonly turn = new THREE.Group();
@@ -110,18 +95,12 @@ export class Actor {
   private readonly shieldBar: THREE.Sprite;
   private readonly drain: THREE.Sprite;
   private readonly idleOffset: number;
-  /** Where it looks when it isn't going anywhere: a point, or another actor. */
   face: THREE.Vector3 | Actor | null = null;
   death: number | null = null;
-  /** An option's fade of the whole body, such as untargetable's: 1 is solid. */
   alpha: ((t: number) => number) | null = null;
-  /** An option's light from within: a colour and how strong, or null for none. */
   tint: ((t: number) => { colour: number; k: number } | null) | null = null;
-  /** An option's scale of the whole body over time, such as a summon growing in. */
   grow: ((t: number) => number) | null = null;
-  /** An option's lift of the whole body above (or below) the ground, such as a summon dropping in. */
   lift: ((t: number) => number) | null = null;
-  /** Whether its health bar is drawn. */
   barShown: (t: number) => boolean = () => true;
 
   constructor(
@@ -163,7 +142,6 @@ export class Actor {
     this.shieldBar = sprite(0xf2efe8, 12);
   }
 
-  /** Where it stands at `t`, on the ground. */
   position(t: number, out = new THREE.Vector3()): THREE.Vector3 {
     out.copy(this.home);
     for (const s of this.segments) {
@@ -174,35 +152,29 @@ export class Actor {
     }
     return out;
   }
-  /** Its chest, which projectiles leave from and strike. */
   chest(t: number, out = new THREE.Vector3()): THREE.Vector3 {
     this.position(t, out);
     out.y += this.copy.chest;
     return out;
   }
-  /** Just over its head, under its health bar. */
   head(t: number, out = new THREE.Vector3()): THREE.Vector3 {
     this.position(t, out);
     out.y += this.copy.labelHeight - 0.2;
     return out;
   }
-  /** Where its health bar is. */
   bar(t: number, out = new THREE.Vector3()): THREE.Vector3 {
     this.position(t, out);
     out.y += this.copy.labelHeight + 0.1;
     return out;
   }
-  /** The way it faces, along the ground, as drawn last. */
   forward(out = new THREE.Vector3()): THREE.Vector3 {
     return out.set(Math.sin(this.turn.rotation.y), 0, Math.cos(this.turn.rotation.y));
   }
-  /** A little ahead of its chest, where a cast leaves its hand or staff. */
   hand(t: number, out = new THREE.Vector3()): THREE.Vector3 {
     this.chest(t, out);
     const f = this.forwardAt(t);
     return out.addScaledVector(f, 0.35);
   }
-  /** The way it faces at `t`, worked out rather than read from the last frame. */
   forwardAt(t: number): THREE.Vector3 {
     const p = this.position(t);
     for (const seg of this.segments) {
@@ -225,7 +197,6 @@ export class Actor {
     this.clipKeys.sort((a, b) => a.t - b.t);
     return this;
   }
-  /** Goes from where it is to `to`, between `t0` and `t1`. */
   move(t0: number, t1: number, to: THREE.Vector3, o: { hop?: number; face?: boolean; clip?: boolean } = {}): this {
     const from = this.position(t0);
     from.y = 0;
@@ -238,12 +209,10 @@ export class Actor {
     }
     return this;
   }
-  /** A blow landing on it from `from`: it is pushed away and squashes. */
   hit(t: number, from: THREE.Vector3, power = 1): this {
     this.hits.push({ t, from: from.clone(), power });
     return this;
   }
-  /** Loses `amount` of its health (0 to 1 of the bar), its shield first. Returns how much the shield took. */
   damage(t: number, amount: number): number {
     const last = this.barAt(t);
     const absorbed = Math.min(last.shield, amount);
@@ -251,7 +220,6 @@ export class Actor {
     this.bars.sort((a, b) => a.t - b.t);
     return absorbed;
   }
-  /** Gains `amount` of health, up to full. */
   heal(t: number, amount: number): this {
     const last = this.barAt(t);
     this.bars.push({ t, hp: Math.min(1, last.hp + amount), shield: last.shield });
@@ -264,7 +232,6 @@ export class Actor {
     this.bars.sort((a, b) => a.t - b.t);
     return this;
   }
-  /** Its health and shield at `t`. */
   barAt(t: number): BarKey {
     let last = this.bars[0]!;
     for (const b of this.bars) if (b.t <= t) last = b;
@@ -343,7 +310,6 @@ export class Actor {
     const tint = this.tint?.(t) ?? null;
     this.copy.glow(tint?.colour ?? 0, tint === null ? 0 : Math.max(0, tint.k));
 
-    // Health bar, with the shield after it and the draining chunk.
     const bar = this.barAt(t);
     const showBar = this.barShown(t) && (this.death === null || t < this.death + 0.4);
     const total = Math.max(1, bar.hp + bar.shield);
@@ -372,10 +338,6 @@ export class Actor {
   }
 }
 
-// ---------------------------------------------------------------------------------------------
-// What a scene is built with
-
-/** A camera view: where it is and what it looks at. */
 export interface View {
   readonly position: readonly [number, number, number];
   readonly target: readonly [number, number, number];
@@ -384,26 +346,17 @@ export interface View {
 export interface Ctx {
   readonly root: THREE.Group;
   readonly camera: THREE.PerspectiveCamera;
-  /** Adds something drawn in time. */
   add<T extends Timed>(timed: T): T;
-  /** Calls `f` with the scene's time each frame, for anything simpler than a class. */
   each(f: (t: number) => void): void;
-  /** Holds everything for `seconds` (a hit-stop) at a time in the scene. */
   stop(t: number, seconds?: number): void;
-  /** Shakes the camera at `t`, by `amount` world units. */
   shake(t: number, amount?: number): void;
-  /** Flashes the whole screen. */
   screen(t: number, colour: string, strength: number, seconds?: number): void;
-  /** One of two point lights already in the scene, for fire and flashes. */
   light(i: 0 | 1): THREE.PointLight;
-  /** A floating number over a unit, such as "-120" or "+300", in a CSS colour. */
   number(actor: Actor, t: number, text: string, colour: string, o?: { big?: boolean; drift?: number; offset?: number }): void;
 }
 
-/** The game's colours for numbers. */
 export const NUMBER_COLOURS = { physical: '#ffa040', magic: '#7fc0ff', true: '#ffffff', heal: '#6fe06a', absorbed: '#c8c8c8' } as const;
 
-/** A number, as `Ctx.number` draws it. */
 export function floatNumber(root: THREE.Object3D, actor: Actor, t: number, text: string, colour: string, o: { big?: boolean; drift?: number; offset?: number } = {}): Timed {
   return new Number3D(root, { text, colour, at: () => actor.bar(t).add(new THREE.Vector3(o.offset ?? 0, 0.15, 0)), start: t, style: STYLE, big: o.big, drift: o.drift });
 }

@@ -1,8 +1,3 @@
-/* The art on a Gift's card in the offer (play/gift-offer.ts, from GIFT_ART in gift-art.ts): a painted
-   scene with up to two units' portraits standing in it, or the Gift's kind as an emblem, and a glint
-   that sweeps across it. Sized in the offer's --u (styles/gift-offer.css). */
-
-/* The art: a painted scene with its units standing in it, fading into the card. */
 .gc-art {
   position: relative;
   flex: none;
@@ -76,7 +71,6 @@
   }
 }
 
-/* Scenes, from GIFT_ART. */
 .scene-shire { background: radial-gradient(80% 70% at 50% 80%, #f6dc8a, #8fae4a 45%, #3f5a22 78%, #1b2810); }
 .scene-plains { background: radial-gradient(80% 70% at 50% 85%, #f6c86a, #b9792c 45%, #3d4a1c 80%, #1a200e); }
 .scene-dawn { background: radial-gradient(70% 60% at 50% 30%, #fff2c8, #a8c4e8 30%, #3c5486 62%, #141b30); }
@@ -88,7 +82,6 @@
 .scene-fire { background: radial-gradient(70% 60% at 50% 85%, #ffb35a, #c2401a 38%, #4a120a 70%, #120403); }
 .scene-shadow { background: radial-gradient(70% 60% at 50% 30%, #c9a0e0, #5a3a7a 32%, #221632 65%, #08060c); }
 
-/* A short board: less art (styles/gift-offer.css). */
 @container (max-height: 470px) {
   .gc-art {
     height: calc(var(--u) * 140);

@@ -1,4 +1,3 @@
-// The four drawings from the approved style test, as examples and as one variant each of their items.
 import { INK, blur, gold, sparkle } from '../kit.mjs';
 
 export function anduril(p) {

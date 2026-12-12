@@ -4,7 +4,6 @@ import { CALLOUT, calloutInto, calloutsOf, castSpent, giftManaOf, type CalloutFr
 import { Opening } from '../src/opening.js';
 
 const placed = (unitId: UnitId, col: number, row: number): PlacedUnit => ({ unitId, star: 1, col, row, items: [] });
-// Gimli in the front row, Legolas in the back row; Gandalf on the other side.
 const input = (A: readonly GiftId[], B: readonly GiftId[] = []): CombatInput => ({
   seed: 1,
   stage: 2,
@@ -25,13 +24,11 @@ describe('Gift callouts', () => {
     ]);
     expect(callouts[0]).toMatchObject({ name: 'High Ground', tier: 'silver' });
     expect(callouts[4]).toMatchObject({ name: 'Horn of Helm Hammerhand', tier: 'mithril' });
-    // Gifts with no event, such as The Fellowship and crests, have no plaque.
     expect(calloutsOf(createCombat(input(['fellowship', 'shire-folk', 'last-alliance'])).events)).toEqual([]);
   });
 
   it('slide in as each Gift’s turn in the lead-in starts, one turn apart on each side', () => {
     const combat = createCombat(input(['high-ground', 'beorns-honey', 'light-of-valinor'], ['gandalfs-fireworks', 'horn-of-helm']));
-    // Three turns of a second after the still board: the last ends at tick 0.
     const opening = new Opening(combat.events, { still: 1, turn: 1 });
     expect(calloutsOf(combat.events, opening).map((c) => [c.team, c.gift, c.start])).toEqual([
       ['A', 'high-ground', -3],
@@ -78,10 +75,8 @@ describe("a mana Gift's tint", () => {
       }
       const gift = unit.team === 'A' ? 35 : 15;
       expect(part).toEqual({ from: unit.base.startMana, to: Math.min(unit.base.startMana + gift, unit.base.maxMana), max: unit.base.maxMana, tier: unit.team === 'A' ? 'mithril' : 'silver' });
-      // The fight starts the unit with that mana.
       expect(unit.mana).toBe(part!.to);
     }
-    // Stat Gifts give no mana to tint.
     expect(giftManaOf(createCombat(input(['beorns-honey'])).events, combat.state.units).size).toBe(0);
   });
 
@@ -98,7 +93,6 @@ describe("a mana Gift's tint", () => {
     const other = units.find((u) => !reached.includes(u.id) && u.base.maxMana > 0 && u.base.startMana < u.base.maxMana)!;
     expect(reached.length).toBeGreaterThan(0);
     const events: CombatEvent[] = [
-      // Events that name a unit and a Gift, even a mana Gift, but aren't `gift` events: they add no mana to tint.
       { type: 'heal', tick: 0, source: other.id, target: other.id, amount: 50, gift: 'gandalfs-fireworks' },
       { type: 'shield', tick: 0, source: other.id, target: other.id, amount: 50, expiresTick: 40, gift: 'light-of-valinor' },
       { type: 'gift', tick: 0, team: 'A', gift: 'gandalfs-fireworks', units: reached },

@@ -2,9 +2,6 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import BRAND from '../src/brand.json';
 
-// The game's name, tagline, notice and source, written once in src/brand.json (docs/ip-swap.md):
-// the pages take them from there when they are built.
-
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
 
 describe('brand', () => {

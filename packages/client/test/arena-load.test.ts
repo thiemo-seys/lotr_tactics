@@ -1,6 +1,3 @@
-// Loading an arena by its id (docs/viewer-spec.md section 3, Arena): each file loads once, and one
-// that failed is tried again the next time it is picked.
-
 import * as THREE from 'three';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 

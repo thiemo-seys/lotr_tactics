@@ -5,20 +5,13 @@ import { allItemArtUrls, itemArtUrl, oneRingArtUrl, tongsArtUrl } from '../src/i
 import type { RingTier } from '../src/ring.js';
 import { PENDING, ready } from './pending.js';
 
-// The item chips' art (docs/viewer-spec.md section 2, Item art): SVGs in public/items, written by
-// art/items/items.mjs from the design picked for each item, and committed. An item still waiting for
-// its art is listed in test/pending.ts.
-
 const ART = new URL('../public/items/', import.meta.url);
 const IDS = Object.keys(ITEMS) as ItemId[];
-/** The items whose art has been made. */
 const DRAWN = ready(IDS, PENDING.itemArt);
 const TIERS: readonly RingTier[] = ['Boon', 'Burden', 'Grip', 'Betrayal'];
-/** The art that isn't an item's: the One Ring's at each tier and Smith's Tongs'. */
 const OTHERS = [...TIERS.map((tier) => `one-ring-${tier.toLowerCase()}.svg`), 'smiths-tongs.svg'];
 const FILES = [...DRAWN.map((id) => `${id}.svg`), ...OTHERS];
 
-/** Checks a file is a standalone SVG on the 64-unit grid whose every `url(#…)` names an id it holds. */
 function expectArt(name: string): void {
   const file = new URL(name, ART);
   expect(existsSync(file), `public/items/${name}`).toBe(true);

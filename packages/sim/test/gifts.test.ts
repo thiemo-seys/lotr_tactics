@@ -1,5 +1,3 @@
-// Gifts of Lothlórien in the fight (docs/sim-spec.md section 12.5).
-
 import { describe, expect, it } from 'vitest';
 import { Fight, type CombatInput, type UnitState } from '../src/combat/combat.js';
 import { finalDamage } from '../src/combat/damage.js';
@@ -61,7 +59,6 @@ describe('gifts in the fight', () => {
     const [gimli, legolas, aragorn] = (['gimli', 'legolas', 'aragorn'] as const).map((id) => unitOf(fight, id));
     for (const unit of [gimli!, legolas!, aragorn!]) expect(unit.stats.maxHealth).toBe(unit.base.maxHealth + 420);
     expect(gimli!.health).toBe(gimli!.stats.maxHealth);
-    // Gimli is in the front row, Legolas in the back row, Aragorn in neither.
     expect(gimli!.stats.armor).toBe(gimli!.base.armor + 30 + 20);
     expect(aragorn!.stats.armor).toBe(aragorn!.base.armor + 30);
     expect(legolas!.stats.attackDamage).toBeCloseTo((legolas!.base.attackDamage * 115) / 100);
@@ -75,7 +72,6 @@ describe('gifts in the fight', () => {
     expect(gimli.mana).toBe(Math.min(gimli.base.startMana + 35, gimli.base.maxMana));
     expect(gandalf.mana).toBe(Math.min(gandalf.base.startMana + 35, gandalf.base.maxMana));
     expect(gandalf.stats.abilityPower).toBe(130);
-    // A team can't have a Gift twice in a game, but copies stack in the sim: 30 + 70 is capped at 90.
     const twice: GiftId[] = ['gandalfs-fireworks', 'wisdom-of-the-istari', 'gandalfs-fireworks', 'wisdom-of-the-istari'];
     const sam = unitOf(new Fight(withGifts(input([placed('sam', 3, 3)], enemies), twice)), 'sam');
     expect(sam.mana).toBe(sam.base.maxMana);
@@ -89,7 +85,6 @@ describe('gifts in the fight', () => {
   });
 
   it('Horn of Helm Hammerhand: stuns every enemy for 1.5 seconds, unless it is immune', () => {
-    // No two Hobbits, whose stout hearts would shrug the stuns off (sim-spec 12.3).
     const fight = new Fight(
       withGifts(input(board, [placed('beregond', 3, 3), placed('merry', 2, 3, 1, ['miruvor']), placed('haldir', 0, 0)]), ['horn-of-helm']),
     );
@@ -100,7 +95,6 @@ describe('gifts in the fight', () => {
   });
 
   it('Hands of the King: units heal 1% of max Health every second', () => {
-    // Uglúk, a 3-cost Tank, lets Sam live to tick 300 (Gimli, a Bruiser now, would kill him first).
     const fight = new Fight(withGifts(input([placed('sam', 3, 3)], [placed('ugluk', 3, 3, 2)]), ['hands-of-the-king']));
     const sam = unitOf(fight, 'sam');
     const heals = ofType(stepTo(fight, 300), 'heal').filter((e) => e.target === sam.id && e.source === sam.id && e.amount <= 7);
@@ -109,10 +103,8 @@ describe('gifts in the fight', () => {
   });
 
   it('The Last Alliance and The Fellowship: damage amps for the whole team', () => {
-    // Gimli (Dwarf), Legolas (Elf) and Aragorn (Gondor) are three origins: 3 × 4% = 12%, plus 8%.
     const fight = new Fight(withGifts(input(board, [placed('beregond', 3, 3)]), ['last-alliance', 'fellowship']));
     const gimli = unitOf(fight, 'gimli');
-    // Gimli's blow from tick 1 lands on 8 (sim-spec 9).
     const hit = ofType(stepTo(fight, 8), 'damage').find((e) => e.source === gimli.id && e.kind === 'attack')!;
     const target = fight.state.units[hit.target]!;
     const raw = (gimli.stats.attackDamage * (hit.crit ? gimli.stats.critDamagePct : 100)) / 100;
@@ -123,7 +115,6 @@ describe('gifts in the fight', () => {
     expect(traitLevels(['sam'], ['guardian'])).toMatchObject({ guardian: 0 });
     expect(traitLevels(['sam', 'beregond', 'hama'], ['guardian'])).toMatchObject({ guardian: 1 });
     expect(traitLevels(['legolas'], ['guardian']).guardian).toBeUndefined();
-    // Sam alone has no Guardian shield; with the crest he does.
     const shielded = (gifts: readonly GiftId[]) =>
       ofType(new Fight(withGifts(input([placed('sam', 3, 3)], enemies), gifts)).events, 'shield').some((e) => e.amount === 200);
     expect(shielded([])).toBe(false);

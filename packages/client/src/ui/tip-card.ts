@@ -1,8 +1,3 @@
-// Draws a `Tip` (tips.ts) as the tooltip card's contents: a header with an icon, title and
-// subtitle, then a recipe, stats, text, gold coming in, steps such as interest, trait
-// breakpoints, a trait's units, shop odds and a hint or reason. A unit's card has its own layout,
-// drawn by unit-card.ts.
-
 import { ITEMS, UNITS, type UnitId } from '@lotr-tactics/sim';
 import type { GiftDraw } from '../gifts.js';
 import { portraitUrl } from '../portraits.js';
@@ -114,12 +109,6 @@ export function tipCard(tip: Tip): Node[] {
   return nodes;
 }
 
-/**
- * One of a trait's units: its portrait in a frame of its cost's colour, with its cost on a gem, a
- * star badge per copy owned and its name under it. In full colour when a copy is on the board,
- * darkened when copies are only on the bench, greyed when none are owned. A unit that is a Nazgûl
- * through a Ring of the Nine wears the ring.
- */
 function traitUnitTile(unit: TraitUnit): HTMLElement {
   const owned = unit.stars.length > 0;
   return el(
@@ -137,7 +126,6 @@ function traitUnitTile(unit: TraitUnit): HTMLElement {
   );
 }
 
-/** What a Gift drew at random: each item's chip with its name, then each unit's portrait framed by cost with its name. */
 function drawnList(drawn: GiftDraw): HTMLElement {
   return el(
     'div',
@@ -148,12 +136,10 @@ function drawnList(drawn: GiftDraw): HTMLElement {
   );
 }
 
-/** A unit's portrait, framed by its cost, or its origin's icon without one. */
 function unitFace(id: UnitId): HTMLElement {
   return el('span', 'drawn-face', portraitOrEmblem(id));
 }
 
-/** A unit's portrait, which a name beside it says, so it says nothing to a screen reader; or its origin's icon without one. */
 export function portraitOrEmblem(id: UnitId): Element {
   const url = portraitUrl(id);
   if (url === null) return icon(TRAIT_ICONS[UNITS[id].origin], 'emblem');

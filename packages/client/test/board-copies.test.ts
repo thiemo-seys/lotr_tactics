@@ -1,6 +1,3 @@
-// The art scripts, which run in Blender or a bare page and can't import the client, copy the board's
-// size and colours. These checks keep each copy the same as the client's.
-
 import { BOARD_COLS, BOARD_ROWS } from '@lotr-tactics/sim';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
@@ -10,7 +7,6 @@ import { BOARD_COLOURS, PAWN_COLOUR, TEAM_COLOURS } from '../src/look.js';
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const hex = (colour: number) => `0x${colour.toString(16).padStart(6, '0')}`;
 
-/** The one match of a pattern in a file's text, which must be there. */
 function find(text: string, pattern: RegExp): RegExpMatchArray {
   const match = text.match(pattern);
   expect(match, String(pattern)).not.toBeNull();

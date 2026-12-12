@@ -1,5 +1,3 @@
-// Rings of Power in the game (docs/game-spec.md section 9.12).
-
 import { describe, expect, it } from 'vitest';
 import { Bot } from '../src/bots/bot.js';
 import { RING_OF_POWER_IDS, isBoundToTheOne, isRingOfPower } from '../src/combat/items.js';
@@ -9,7 +7,6 @@ import { createGame, type Game } from '../src/game/game.js';
 import type { Player } from '../src/game/player.js';
 import { field, giveItems, holdRing, playerOf, poolOf, skipTo, supplyOf } from './fixtures.js';
 
-/** Every copy of each ring: in the supply, on Council options, and with players. */
 function count(game: Game): Record<RingOfPowerId, number> {
   const counts = Object.fromEntries(RING_OF_POWER_IDS.map((id) => [id, game.state.ringSupply.count(id)])) as Record<RingOfPowerId, number>;
   for (const option of game.state.council?.options ?? []) {
@@ -19,7 +16,6 @@ function count(game: Game): Record<RingOfPowerId, number> {
   return counts;
 }
 
-/** Gives seat 0 the One Ring on a Hobbit who has carried it through enough fights for Mount Doom. */
 function destroyable(game: Game, hobbit: number): void {
   const ring = holdRing(game, 0, hobbit);
   for (let i = 0; i < RING.destroy.hobbitFights; i++) ring.foughtByHobbit();
@@ -74,7 +70,6 @@ describe('wearing Rings of Power', () => {
     field(game, 0, 'gimli', { bench: 1 }, { items: ['ring-of-the-nine', 'blade'] });
     giveItems(game, 0, 'ring-of-the-seven');
     expect(game.act(0, { type: 'equip', item: 0, to: { bench: 0 } })).toEqual({ ok: false, reason: 'A unit can wear only one Ring of Power.' });
-    // A third Gimli merges the two: the Nine goes back to the player.
     poolOf(game).take('gimli');
     p.gain('gimli');
     expect(p.bench[0]!.items).toEqual(['narya', 'blade']);
@@ -91,19 +86,15 @@ describe('the Seven', () => {
       field(game, 0, 'gimli', { col: 3, row: 3 }, { items: items.gimli });
       field(game, 0, 'legolas', { col: 2, row: 0 }, { items: items.legolas });
       field(game, 0, 'beregond', { col: 4, row: 3 });
-      // The board is full for level 3, so Sam stays on the bench.
       field(game, 0, 'sam', { bench: 0 }, { items: items.sam });
       expect(playerOf(game, 0).level).toBe(3);
-      // Little enough gold that the Seven's gold can't reach an interest step before the next round.
       playerOf(game, 0).gold = 0;
       const report = game.advance()!;
       return [playerOf(game, 0).gold, report.gold.find((g) => g.seat === 0)?.rings ?? 0];
     };
-    // The gold, and the Seven's part of it in the round's report.
     const [plain] = goldAfter({});
     expect(goldAfter({ legolas: ['ring-of-the-seven'] })).toEqual([plain! + 1, 1]);
     expect(goldAfter({ gimli: ['ring-of-the-seven'], legolas: ['ring-of-the-seven'] })).toEqual([plain! + 3, 3]);
-    // Not from the bench.
     expect(goldAfter({ sam: ['ring-of-the-seven'] })).toEqual([plain, 0]);
   });
 });
@@ -145,7 +136,6 @@ describe('eliminated players', () => {
     playerOf(game, 0).returnEverything();
     field(game, 0, 'gimli', { bench: 0 }, { items: ['nenya', 'blade'] });
     giveItems(game, 0, 'ring-of-the-nine');
-    // The others field a board Gimli can't beat, so player 0 goes out first, whatever the fights' rolls.
     field(game, 1, 'sauron', { col: 3, row: 0 }, { star: 3 });
     field(game, 2, 'gandalf', { col: 3, row: 0 }, { star: 3 });
     playerOf(game, 0).hp = 1;

@@ -1,9 +1,3 @@
-// The Compendium (docs/game-spec.md section 12, The Compendium): a drawer on the play page's right that
-// opens from the top bar or with H and doesn't pause the game, with tabs for units, traits, items,
-// statuses and rules, and a search over them. What it says comes from compendium.ts; here it is drawn
-// in one set of markup that both looks, the codex and Lórien, style (styles/compendium*.css). It only
-// shows the game's data, never changes a fight.
-
 import { TRAITS, UNITS, type ItemId, type Star, type TraitId, type UnitId } from '@lotr-tactics/sim';
 import type { AbilityPart } from '../abilities.js';
 import { TRAIT_ICONS } from '../icons.js';
@@ -44,16 +38,10 @@ interface State {
   query: string;
 }
 
-/** The Compendium as play.ts drives it. */
 export interface Compendium {
-  /** Whether a game is on screen: only then can the book open; it closes and its button hides when one isn't. */
   sync(inGame: boolean): void;
 }
 
-/**
- * Builds the Compendium into `drawer`, opened and closed by `button` and by H, closed by Escape, with
- * its look chosen in the play page's menu, `menu`.
- */
 export function compendium(drawer: HTMLElement, button: HTMLButtonElement, menu: HTMLElement): Compendium {
   const book: BookIndex = { units: bookUnits(), traits: bookTraits(), items: bookItems(), statuses: bookStatuses() };
   const state: State = { tab: 'units', unit: book.units[0]!.id, star: 1, cost: null, trait: book.traits[0]!.id, item: 'blade', query: '' };
@@ -86,7 +74,6 @@ export function compendium(drawer: HTMLElement, button: HTMLButtonElement, menu:
   drawer.tabIndex = -1;
 
   const go = (change: Partial<State>) => {
-    // A star level or a cost filter redraws the same page, which keeps its place; anything else opens another.
     const samePage = Object.keys(change).every((key) => key === 'star' || key === 'cost');
     Object.assign(state, change);
     if (change.query !== undefined && searchBox.value !== change.query) searchBox.value = change.query;
@@ -96,7 +83,6 @@ export function compendium(drawer: HTMLElement, button: HTMLButtonElement, menu:
   const draw = (samePage = false) => {
     for (const { tab, t } of tabs) t.setAttribute('aria-selected', String(state.query === '' && tab === state.tab));
     const scroll = samePage ? body.scrollTop : 0;
-    // The button the person pressed is rebuilt; its new self takes the focus back, or else the page does.
     const focused = body.contains(document.activeElement) ? ((document.activeElement as HTMLElement).dataset.key ?? '') : null;
     body.dataset.tab = state.query === '' ? state.tab : 'search';
     if (state.query !== '') body.replaceChildren(...results(search(book, state.query), (hit) => go(openHit(hit))));
@@ -126,8 +112,6 @@ export function compendium(drawer: HTMLElement, button: HTMLButtonElement, menu:
   searchBox.addEventListener('input', () => go({ query: searchBox.value }));
   setTip(button, actionTip('The Compendium', 'Every unit, trait, item and status, and the rules.', null, 'H'));
 
-  // After an open menu's own Escape, which stops at the document (ui/dropdown.ts), and ahead of the
-  // page's, registered after this: Escape closes the book rather than leaving another player's board.
   window.addEventListener('keydown', (event) => {
     const typing = event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement;
     if (event.key === 'Escape' && open) {
@@ -248,7 +232,6 @@ function unitsView(book: BookIndex, state: State, go: Go): Node[] {
         button(`cm-card cost-${x.cost}`, el('span', 'cm-face', portraitOrEmblem(x.id)), el('span', 'cm-card-cost', String(x.cost)), el('span', 'cm-card-name', x.name), el('span', 'cm-card-sub', x.traits.map((t) => TRAITS[t].name).join(' · '))),
         x.id === u.id,
       );
-      // The codex shows only the face, so its name comes on hover.
       setTip(b, () => (b.closest('.look-codex') === null ? null : textTip(x.name)));
       b.dataset.key = `unit:${x.id}`;
       b.addEventListener('click', () => go({ unit: x.id }));
@@ -257,7 +240,6 @@ function unitsView(book: BookIndex, state: State, go: Go): Node[] {
   return [detail, el('section', 'cm-index', el('div', 'cm-index-head', el('h4', '', 'Every unit'), el('div', 'cm-filters', ...filters)), el('div', 'cm-cards', ...list))];
 }
 
-/** A number bold, with its value at each star level when it changes with them, the chosen one lit. */
 function abilityPart(part: AbilityPart, star: Star): Node | string {
   if ('text' in part) return part.text;
   const className = part.damage === undefined ? 'cm-value' : `cm-value ${part.damage}`;

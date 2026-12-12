@@ -1,6 +1,3 @@
-// The Rider's flank charge on its own (docs/sim-spec.md section 12.3, combat/rider.ts): when it is
-// due, and the enemy it goes for. The charge in a fight is tested in traits.test.ts.
-
 import { describe, expect, it } from 'vitest';
 import { boardUnits, type Unit } from '../src/combat/fighters.js';
 import { flankDue, flankEnemy, type FlankContext } from '../src/combat/rider.js';
@@ -20,14 +17,12 @@ describe('flankDue', () => {
     expect(flankDue(setup.traits, hama, FROM)).toBe(false);
     eomer.flankCharged = true;
     expect(flankDue(setup.traits, eomer, FROM)).toBe(false);
-    // One Rider alone doesn't make the trait active.
     const alone = boardUnits([placed('gamling', 2, 3)], [], 1, 0);
     expect(flankDue(alone.setup.traits, alone.units[0]!, FROM)).toBe(false);
   });
 });
 
 describe('flankEnemy', () => {
-  /** A Rider on (3, 2) and three enemies 1, 3 and 4 hexes away. */
   function setUp(): { rider: Unit; near: Unit; mid: Unit; far: Unit } {
     const { units } = boardUnits([placed('gamling', 0, 3), placed('hama', 1, 3), placed('sam', 2, 3), placed('merry', 3, 3)], [], 1, 0);
     const [rider, near, mid, far] = units as [Unit, Unit, Unit, Unit];
@@ -42,7 +37,6 @@ describe('flankEnemy', () => {
     const enemies = [near, mid, far];
     expect(flankEnemy(rider, REACH, ctx(enemies))).toBe(mid);
     expect(flankEnemy(rider, REACH, ctx(enemies, { prey: near }))).toBe(near);
-    // A prey out of reach isn't charged.
     expect(flankEnemy(rider, REACH, ctx(enemies, { prey: far }))).toBe(mid);
   });
 

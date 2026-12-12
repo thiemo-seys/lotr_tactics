@@ -1,10 +1,3 @@
-// Eruption (docs/viewer-spec.md section 5, Summons, Eruption): a summon an ability or a trait makes
-// comes up out of the ground on its hex in a column of fire, hidden until it shows inside it, rising
-// to the ground, its label showing once it has risen, glowing hot and cooling. The Eye's Nazgûl,
-// which no unit makes, don't erupt. The real fight is Gothmog, Shagrat and Grishnákh against
-// Beregond, Bilbo and Frodo on seed 1: the Mordor trait's grunt comes at the start, made by Shagrat,
-// and Gothmog's Unleash the Orcs brings two at 251 and two more at 531. The test pins those first.
-
 import { TICKS_PER_SECOND, createCombat, type PlacedUnit, type SpawnEvent } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
 import { Effects } from '../src/effects.js';

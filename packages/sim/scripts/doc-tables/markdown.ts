@@ -1,18 +1,12 @@
-// Markdown helpers for the generated doc tables: the regions between `<!-- data:id -->` and
-// `<!-- /data:id -->`, and the rows of a table. No Node APIs, so the sim's tests can use them.
-
 const OPEN = /^([ \t]*)<!-- data:([a-z0-9-]+) -->$/;
 const CLOSE = /^[ \t]*<!-- \/data:([a-z0-9-]+) -->$/;
 
 export interface Region {
   readonly id: string;
-  /** The opening marker's indentation, which the region's lines share (a table inside a list item). */
   readonly indent: string;
-  /** The region's content without its indentation or the blank lines round it. */
   readonly content: string;
 }
 
-/** Splits a doc into text and regions, in order. Throws on an unmatched or nested marker. */
 export function splitRegions(text: string): (string | Region)[] {
   const parts: (string | Region)[] = [];
   const lines = text.split('\n');
@@ -46,7 +40,6 @@ export function splitRegions(text: string): (string | Region)[] {
   return parts;
 }
 
-/** Puts a doc back together, each region with the content `render` gives it. */
 export function joinRegions(parts: readonly (string | Region)[], render: (region: Region) => string): string {
   return parts
     .map((part) => {
@@ -66,19 +59,17 @@ function dedent(lines: readonly string[], indent: string): string {
   return body.join('\n');
 }
 
-/** A markdown table from a header and rows of cells. */
 export function table(header: readonly string[], rows: readonly (readonly (string | number)[])[]): string {
   const line = (cells: readonly (string | number)[]) => `| ${cells.join(' | ')} |`.replace(/ {2,}\|/g, ' |');
   return [line(header), `|${header.map(() => '---').join('|')}|`, ...rows.map(line)].join('\n');
 }
 
-/** The body rows of the tables in some markdown, as trimmed cells, without the headers and separators. */
 export function tableRows(markdown: string): string[][] {
   const rows: string[][] = [];
   const lines = markdown.split('\n').map((l) => l.trim());
   lines.forEach((line, i) => {
     if (!line.startsWith('|') || /^\|[-| :]+\|$/.test(line)) return;
-    if (/^\|[-| :]+\|$/.test(lines[i + 1] ?? '')) return; // a header
+    if (/^\|[-| :]+\|$/.test(lines[i + 1] ?? '')) return;
     rows.push(
       line
         .slice(1, -1)

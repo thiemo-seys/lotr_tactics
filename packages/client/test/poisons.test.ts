@@ -1,10 +1,3 @@
-// Roster slice D's poison and Wounded in the viewer (docs/viewer-spec.md section 5, Poison and Wounded): the drops
-// of venom from a poison's `status` event until its last poison's expiry or the unit's death, one fall for several
-// poisons, and the still bead under reduced motion (poisons.ts); a poison's damage number with its drop and the
-// chunk, with no push, squash or sparks (playback.ts, effects.ts); the Wounded icon on the label and the card's
-// poisoned and Wounded lines; and the lair preset's moments. The fights are real ones, and each test first pins the
-// events it relies on, so a change in the sim fails there.
-
 import { TICKS_PER_SECOND, createCombat, type CombatEvent } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
 import { PRESETS, fightBoards, type BoardChoice } from '../src/boards.js';
@@ -43,18 +36,8 @@ const status = (tick: number, source: number, target: number, kind: 'poison' | '
   trait: null,
 });
 
-/**
- * The lair preset against the full preset, seed 53: Shelob (1) stings Aragorn (10) on 275, stunning him to 320 and
- * poisoning him to 395 for 160 true damage a second, which ticks on 305, 335, 365 and 395, though she dies on 308;
- * Wounded, his Andúril heals him 120 on 391, and Dáin (8), who isn't, 240.
- */
 const aragornFight = () => fight('full', 53);
 
-/**
- * The lair preset against the gaps preset, seed 40: Shelob (1) leaps and stings Gandalf (14) on 213 and dies on
- * 241; her poison's tick on 273 would kill him, but Arwen's (11) Grace saves him and heals him 173, cut by Wounded
- * from 345; the next, on 303, kills him.
- */
 const gandalfFight = () => fight('gaps', 40);
 
 describe('the drops of venom', () => {
@@ -67,7 +50,6 @@ describe('the drops of venom', () => {
     expect(fx.poisons.drips).toEqual([{ start: 275, end: 395 + LIFE, unit: 10, until: 395, died: Infinity }]);
     const drip = fx.poisons.drips[0]!;
     const drop: DropState = { fall: 0, size: 0, ring: -1 };
-    // The first gathers at the chest as the poison lands, then falls, and leaves its ring.
     expect(fx.poisons.dropInto(drop, drip, 0, 275)).toBe(true);
     expect(drop).toEqual({ fall: 0, size: 0, ring: -1 });
     expect(fx.poisons.dropInto(drop, drip, 0, 275 + POISON_LOOKS.drop.gather * T)).toBe(true);
@@ -78,10 +60,8 @@ describe('the drops of venom', () => {
     fx.poisons.dropInto(drop, drip, 0, 275 + (POISON_LOOKS.drop.gather + POISON_LOOKS.drop.fall) * T);
     expect(drop).toEqual({ fall: 1, size: 0, ring: 0 });
     expect(fx.poisons.dropInto(drop, drip, 0, 275 + LIFE)).toBe(false);
-    // About three a second.
     expect(DROP_GAP).toBe(T / POISON_LOOKS.drop.rate);
     expect(fx.poisons.lastDrop(drip, 300)).toBe(Math.floor(25 / DROP_GAP));
-    // None gathers once the poison has expired; the last ones finish falling.
     expect(fx.poisons.lastDrop(drip, 420)).toBe(Math.floor((395 - 275 - 1e-9) / DROP_GAP));
     expect(fx.poisons.dropInto(drop, drip, Math.ceil(120 / DROP_GAP), 400)).toBe(false);
     expect(fx.poisons.poisoned(10, 394)).toBe(true);
@@ -105,7 +85,6 @@ describe('the drops of venom', () => {
     const k = fx.poisons.lastDrop(drip, 303);
     expect(k).toBe(Math.floor((303 - 213 - 1e-9) / DROP_GAP));
     expect(fx.poisons.dropInto(drop, drip, k + 1, 305)).toBe(false);
-    // What is falling shrinks away over POISON_LOOKS.shrink.
     const at = (time: number) => (fx.poisons.dropInto(drop, drip, k, time) ? drop.size : -1);
     expect(at(303 + SHRINK / 2)).toBeLessThan(at(303));
     expect(at(303)).toBe(1);
@@ -118,7 +97,6 @@ describe('the drops of venom', () => {
     const playback = { combat: { events }, time: 0 } as unknown as Playback;
     const poisons = new Poisons(playback);
     poisons.update(false);
-    // The third comes after the first two have expired, so it starts a fall of its own.
     expect(poisons.drips).toEqual([
       { start: 10, end: 190 + LIFE, unit: 5, until: 190, died: Infinity },
       { start: 200, end: 320 + LIFE, unit: 5, until: 320, died: Infinity },
@@ -146,13 +124,11 @@ describe('a poison’s damage', () => {
     expect(p.combat.events).toContainEqual(tick);
     expect(p.texts.filter((t) => t.unit === 10 && t.startTick === 305)).toEqual([expect.objectContaining({ text: '160', kind: 'true', poison: true })]);
     expect(fx.hits.filter((h) => h.target === 10 && h.start === 305)).toEqual([expect.objectContaining({ lost: 160, push: false, blow: false })]);
-    // Its chunk, on top of what an earlier blow's still shows.
     expect(fx.drain(10, 305)).toBeGreaterThanOrEqual(160);
     const state: HitState = { x: 0, z: 0, squash: 0 };
     fx.hitInto(state, 10, 306);
     expect(state.squash).toBe(0);
     expect(fx.bursts.filter((b) => b.unit === 10 && b.start === 305)).toEqual([]);
-    // A blow's number has no drop.
     expect(p.texts.filter((t) => t.unit === 10 && t.startTick === 294)).toEqual([expect.objectContaining({ text: '59', poison: false })]);
   });
 
@@ -210,7 +186,6 @@ describe('the card’s poisoned and Wounded lines', () => {
     const lines = statusLines(fight.state.units[10]!, fight.events);
     expect(lines).toContainEqual({ icon: 'poison', text: 'Poisoned by Shelob: 160 true damage a second' });
     expect(lines).toContainEqual({ icon: 'wounded', text: 'Wounded: receives 50% less healing' });
-    // Still after her death, which leaves the poison on.
     while (fight.tick < 320) fight.step();
     expect(statusLines(fight.state.units[10]!, fight.events).filter((l) => l.icon === 'poison')).toHaveLength(1);
     while (fight.tick < 395) fight.step();
@@ -228,7 +203,6 @@ describe('the lair preset', () => {
   });
 
   it('shows Shelob’s stun, a save by Grace from her poison with its heal cut by Wounded, and a poison kill, against gaps', () => {
-    // Seed 40: Mordor at 6 brings 4 grunts; Shelob and Grishnákh leap as Burglars; Shelob stings Gandalf on 213.
     const forty = createCombat({ seed: 40, stage: 2, teams: fightBoards('lair', 'gaps', 40) });
     while (!forty.isOver()) forty.step();
     const events = forty.events;
@@ -245,7 +219,6 @@ describe('the lair preset', () => {
   });
 
   it('shows the poison’s four ticks, after Shelob’s death, and a Wounded heal beside a whole one, against full', () => {
-    // Seed 53: see aragornFight.
     const fifty = createCombat({ seed: 53, stage: 2, teams: fightBoards('lair', 'full', 53) });
     while (fifty.tick < 395) fifty.step();
     expect(fifty.events).toContainEqual(expect.objectContaining({ type: 'cast', tick: 260, unit: 1, ability: 'Sting of Shelob', releaseTick: 275 }));

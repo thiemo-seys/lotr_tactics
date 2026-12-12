@@ -1,26 +1,15 @@
-// Smith's Tongs' chip (docs/viewer-spec.md section 2, Item art): three designs of a smith's tongs in
-// blackened iron. They aren't an item, so their frame is a plain square iron one with no gems or
-// rivets (kit.mjs, kind 'tool'), on the warm dark of a forge.
 import { INK, blur, sparkle } from '../kit.mjs';
 
 const o = (w = .9) => `stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
 
-/** Blackened iron, lit from the left, in user space so a straight rein still gets its shading. */
 const iron = (p) => `<linearGradient id="${p}biron" gradientUnits="userSpaceOnUse" x1="26" y1="0" x2="38" y2="0"><stop offset="0" stop-color="#aab2bd"/><stop offset=".35" stop-color="#5f6670"/><stop offset=".7" stop-color="#30343b"/><stop offset="1" stop-color="#17191d"/></linearGradient>
   <radialGradient id="${p}rivet" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#d7dde5"/><stop offset=".45" stop-color="#6b727d"/><stop offset="1" stop-color="#16181c"/></radialGradient>`;
 
-/** Red-hot iron: white at its heart, through orange to a dull red. */
 const hot = (p) => `<linearGradient id="${p}hot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c2"/><stop offset=".35" stop-color="#ffb347"/><stop offset=".75" stop-color="#e2531a"/><stop offset="1" stop-color="#8a1f0a"/></linearGradient>`;
 
-/** A thick stroked line in blackened iron: its ink outline, the iron, and a lit edge. */
 const bar = (p, d, w) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w + 1.8}" stroke-linecap="round" stroke-linejoin="round"/>
     <path d="${d}" fill="none" stroke="url(#${p}biron)" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
 
-/**
- * The tongs upright about x = 32, jaws at the top, pivot at `pivot`, the reins spreading to the
- * bottom. The jaws bow apart by `open` and meet at y = `tip`. Each rein crosses at the pivot to
- * become the other side's jaw, as a smith's tongs are made.
- */
 function tongs(p, { tip = 8, pivot = 25, foot = 58, spread = 7.5, open = 4 } = {}) {
   const jawL = `M32 ${pivot + 1.2}C31 ${pivot - 3} ${32 - open - 1.4} ${pivot - 6} ${32 - open} ${(pivot + tip) / 2}S${31.2} ${tip + 3} ${31.2} ${tip}`;
   const jawR = `M32 ${pivot + 1.2}C33 ${pivot - 3} ${32 + open + 1.4} ${pivot - 6} ${32 + open} ${(pivot + tip) / 2}S${32.8} ${tip + 3} ${32.8} ${tip}`;
@@ -65,5 +54,4 @@ const designs = [
   },
 ];
 
-/** The tongs as the item scripts draw an item: their own kind, frame and forge-warm well. */
 export default [{ id: 'smiths-tongs', name: "Smith's Tongs", kind: 'tool', bg: ['#6e3a18', '#2a1a12'], variants: designs }];

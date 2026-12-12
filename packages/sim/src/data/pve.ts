@@ -1,17 +1,12 @@
-// PvE boards and loot (docs/game-spec.md section 9.7). Placeholders until PvE is designed.
-// Monsters are placed in team B's own perspective: row 3 is their front row.
-
 import type { MonsterId } from './monsters.js';
 
 export interface PveRound {
   readonly monsters: readonly { readonly unitId: MonsterId; readonly col: number; readonly row: number }[];
-  /** Item components, gold and Smith's Tongs for every living player (game-spec.md sections 7.7 and 9.7). */
   readonly loot: { readonly components: number; readonly gold: number; readonly tongs: number };
 }
 
 const at = (unitId: MonsterId, col: number, row: number) => ({ unitId, col, row });
 
-/** Keyed by "stage-round". `later` is every PvE round from stage 6 on. */
 export const PVE_ROUNDS: Readonly<Record<'1-1' | '1-2' | '1-3' | '2-7' | '3-7' | '4-7' | '5-7' | 'later', PveRound>> = {
   '1-1': { monsters: [at('goblin', 2, 3), at('goblin', 4, 3)], loot: { components: 1, gold: 0, tongs: 0 } },
   '1-2': { monsters: [at('goblin', 2, 3), at('goblin', 4, 3), at('goblin-archer', 3, 1)], loot: { components: 1, gold: 0, tongs: 0 } },

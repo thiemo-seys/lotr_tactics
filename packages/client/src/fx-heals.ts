@@ -1,12 +1,3 @@
-// Draws the heals that heals.ts says are live (docs/viewer-spec.md section 5, Heals): the circle of
-// runes under the healer through its wind-up, with a flash and sparks at its hand as the heal goes
-// off; the ribbons of light to the units it heals; and the bloom on each, a circle of runes under it,
-// a column of rising light, motes spiralling up it, sparks from its feet, a ring, a flash and a light
-// on it. Part of FxView (fx.ts): its glows, sparks and lines are FxView's own layers, its light one of
-// FxView's two, and its circles of runes, columns and rings layers FxView begins, ends, compiles and
-// disposes with the rest, so a frame adds no draw call for a mark that isn't on screen and allocates
-// nothing.
-
 import { TICKS_PER_SECOND } from '@lotr-tactics/sim';
 import * as THREE from 'three';
 import { easeIn, easeOut, hash, kick } from './easing.js';
@@ -20,14 +11,11 @@ import type { MutablePoint, Playback } from './playback.js';
 
 const T = TICKS_PER_SECOND;
 
-/** How many of each piece can be on screen at once; more are left out. */
 const CAPACITY = { runes: 24, columns: 12, rings: 12 } as const;
 
-/** Just above the tiles' tops, under the other effects' marks (fx.ts, GROUND). */
 const RUNES = 0.03;
 const RING = 0.045;
 
-/** A circle of runes, as Elvish letters between two rings, round a six-pointed star of leaves, in white for the instance's colour. */
 function runeTexture(): THREE.Texture {
   const n = 256;
   const canvas = document.createElement('canvas');
@@ -45,7 +33,6 @@ function runeTexture(): THREE.Texture {
     g.beginPath();
     g.arc(0, 0, 92, 0, Math.PI * 2);
     g.stroke();
-    // Runes between the rings: short strokes in threes.
     for (let i = 0; i < 16; i++) {
       g.save();
       g.rotate((i / 16) * Math.PI * 2);
@@ -79,11 +66,6 @@ function runeTexture(): THREE.Texture {
   return texture;
 }
 
-/**
- * A column of rising light, added to the scene: streaks of noise running up it, bright at its foot and
- * nothing at its top, brighter at its edges. Its instance colour is its strength, and its own
- * attribute a seed.
- */
 function risingMaterial(): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     uniforms: { time: { value: 0 }, colour: { value: new THREE.Color(HEAL_LOOKS.colour) }, core: { value: new THREE.Color(HEAL_LOOKS.core) } },
@@ -91,7 +73,7 @@ function risingMaterial(): THREE.ShaderMaterial {
     depthWrite: false,
     blending: THREE.AdditiveBlending,
     side: THREE.DoubleSide,
-    vertexShader: /* glsl */ `
+    vertexShader: `
       attribute float riseSeed;
       varying vec2 vUv;
       varying vec3 vNormal;
@@ -107,7 +89,7 @@ function risingMaterial(): THREE.ShaderMaterial {
         vSeed = riseSeed;
         gl_Position = projectionMatrix * view;
       }`,
-    fragmentShader: /* glsl */ `
+    fragmentShader: `
       uniform float time;
       uniform vec3 colour;
       uniform vec3 core;
@@ -130,18 +112,13 @@ function risingMaterial(): THREE.ShaderMaterial {
 }
 
 export class HealView {
-  /** The circles of runes under healers and under the units healed. */
   private readonly runes: Layer;
-  /** The columns of rising light. */
   private readonly columns: Layer;
   private readonly seeds: THREE.InstancedBufferAttribute;
   private readonly material: THREE.ShaderMaterial;
-  /** The rings spreading on the ground as a heal lands. */
   private readonly rings: Layer;
-  /** Its own layers, for FxView to begin, end, compile and dispose with its others. */
   readonly layers: readonly Layer[];
 
-  // Scratch, so a frame allocates nothing.
   private readonly matrix = new THREE.Matrix4();
   private readonly q = new THREE.Quaternion();
   private readonly p = new THREE.Vector3();
@@ -150,10 +127,8 @@ export class HealView {
   private readonly colour = new THREE.Color();
   private readonly at: MutablePoint = { x: 0, z: 0 };
   private readonly ribbon: RibbonState = { tail: 0, head: 0 };
-  /** The ribbon being drawn, from the healer's hand to the unit. */
   private readonly curve: CurveRibbon;
 
-  /** `billboard` turns a glow to face the camera, as FxView keeps it each frame; `lamp` lights the unit healed. */
   constructor(
     private readonly shared: SharedLayers,
     private readonly billboard: THREE.Quaternion,
@@ -169,7 +144,6 @@ export class HealView {
     this.layers = [this.runes, this.columns, this.rings];
   }
 
-  /** Fills the layers from the heals live at `time`. */
   draw(fx: Effects, playback: Playback, units: FxUnits, time: number): void {
     const heals = fx.heals;
     this.material.uniforms.time!.value = time / T;
@@ -178,7 +152,6 @@ export class HealView {
     this.drawBlooms(heals, playback, units, time);
   }
 
-  /** Each healer's circle, growing in through its wind-up, and the flash and sparks at its hand as the heal goes off. */
   private drawCircles(heals: Heals, playback: Playback, units: FxUnits, time: number): void {
     const { circle, release, core } = HEAL_LOOKS;
     for (let n = 0; n < heals.circles.length; n++) {
@@ -204,12 +177,10 @@ export class HealView {
     }
   }
 
-  /** Each ribbon of light from the healer's hand to the unit, as a run of lines along a curve, brightest at its head. */
   private drawRibbons(heals: Heals, playback: Playback, units: FxUnits, time: number): void {
     const { width, segments, glow, swing, arc } = HEAL_LOOKS.ribbon;
     for (let n = 0; n < heals.ribbons.length; n++) {
       const mark = heals.ribbons[n]!;
-      // A healer healing itself needs no ribbon: its bloom shows it.
       if (time < mark.start || time >= mark.end || mark.unit === mark.target) continue;
       const { tail, head } = heals.ribbonInto(this.ribbon, mark, time);
       if (head <= 0 || tail >= 1) continue;
@@ -223,7 +194,6 @@ export class HealView {
     }
   }
 
-  /** Each bloom on a unit healed, while the unit lives. */
   private drawBlooms(heals: Heals, playback: Playback, units: FxUnits, time: number): void {
     const { bloom, colour, core } = HEAL_LOOKS;
     for (let n = 0; n < heals.blooms.length; n++) {
@@ -238,14 +208,12 @@ export class HealView {
       this.glow(this.p.set(x, chest, z), bloom.flash, core, 1.2 * kick(age, 0.4, 0.08));
       this.lamp(1, this.p.set(x, 0.9, z), colour, bloom.light * (kick(age, 0.45, 0.08) + 0.3 * k));
       if (heals.still) continue;
-      // The column of rising light, growing up from the ground.
       const slot = this.columns.next;
       if (slot < this.columns.capacity) this.seeds.setX(slot, (mark.seed * 3.7) % 10);
       const r = bloom.radius * (0.85 + 0.15 * k);
       this.matrix.compose(this.p.set(x, 0, z), this.q.identity(), this.s.set(r, bloom.height * (0.4 + 0.6 * easeOut(age / 0.35)), r));
       this.columns.put(this.matrix, this.colour.setScalar(1.1 * k + 1.2 * kick(age, 0.3, 0.1)));
       if (age < bloom.ringSeconds) this.ring(x, z, 0.3 + (bloom.ring - 0.3) * easeOut(age / bloom.ringSeconds), colour, 1 - age / bloom.ringSeconds);
-      // Motes spiralling up it, each setting off a little after the last.
       for (let i = 0; i < bloom.motes; i++) {
         const seed = mark.seed * 41 + i;
         const m = (age - hash(seed, 1) * 0.8) / (0.6 + 0.3 * hash(seed, 2));
@@ -255,7 +223,6 @@ export class HealView {
         this.p.set(x + Math.cos(a) * out, 0.1 + 1.9 * easeOut(m) * (0.7 + 0.3 * hash(seed, 5)), z + Math.sin(a) * out);
         this.glow(this.p, 0.1 * (0.6 + 0.4 * hash(seed, 6)) * (1 - easeIn((m - 0.6) / 0.4)), hash(seed, 7) < 0.4 ? colour : 0xffffff, 1);
       }
-      // Sparks bursting up from its feet and falling back.
       for (let i = 0; i < bloom.sparks; i++) {
         const life = 0.5 + 0.4 * hash(mark.seed, i + 10);
         const s = age / life;
@@ -269,7 +236,6 @@ export class HealView {
     }
   }
 
-  /** The healer's hand, above its chest and a little ahead, as the cast's gathering glow is (fx.ts), into `out`. */
   private hand(units: FxUnits, unit: number, x: number, z: number, out: THREE.Vector3): THREE.Vector3 {
     const facing = units.facing(unit);
     return out.set(x + Math.sin(facing) * 0.25, units.chest(unit) + 0.45, z + Math.cos(facing) * 0.25);

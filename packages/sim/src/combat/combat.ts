@@ -66,41 +66,26 @@ export type { Combat, CombatInput, CombatResult, CombatState, PlacedUnit, Status
 
 const TEAMS: readonly Team[] = ['A', 'B'];
 
-/** The holder and its adjacent allies, for items at combat start (section 12.4). */
 const NEARBY_ALLIES: Selector = { kind: 'alliesWithin', radius: 1 };
 
-/** The traits whose stacks a `status` event names (section 14). */
 type StackTrait = Extract<TraitId, 'rohan' | 'istari' | 'archer'>;
 
-/** A kill buff an ability's damage carries (section 10.3, `killBuff`). */
 type KillBuff = NonNullable<Extract<Effect, { kind: 'damage' }>['killBuff']>;
 
-/**
- * The fight itself. Code outside the package uses it through `createCombat`; abilities and traits
- * use the methods that aren't part of `Combat`, and so do tests.
- */
 export class Fight implements Combat, CastContext {
   tick = 0;
   readonly events: CombatEvent[] = [];
   private readonly units: Unit[] = [];
   private readonly traits: Record<Team, TraitLevels> = { A: {}, B: {} };
-  /** The fight effects of each team's Gifts (section 12.5). */
   private readonly gifts: Record<Team, readonly TeamGift[]> = { A: [], B: [] };
-  /** What each team's damage amps depend on beyond the source and the target, set at tick 0 and when a prey changes. */
   private readonly ampContexts = {} as Record<Team, AmpContext>;
-  /** Each team's prey, while its Nazgûl trait is active and it has one (section 12.3, Hunters of the Ring). */
   private readonly prey: Record<Team, Unit | null> = { A: null, B: null };
-  /** The One Ring's Corruption while a player holds it, for the Nine; 0 otherwise. */
   private readonly oneRingCorruption: number;
   private readonly rng: Rng;
-  /** In creation order, which is also the order to resolve entries due on the same tick. */
   private queue: QueueEntry[] = [];
-  /** Each unit's latest cast, while it may still be in its wind-up (section 10.6, Interrupts). */
   private readonly windUps = new Map<Unit, WindUp>();
-  /** The hexes casts' swaps and throws have claimed until their release (section 10.4). */
   claims: Claim[] = [];
   private outcome: Outcome | null = null;
-  /** Orc grunts get stronger each stage. */
   private readonly stage: number;
 
   constructor(input: CombatInput) {
@@ -144,7 +129,6 @@ export class Fight implements Combat, CastContext {
       this.units
         .filter((u) => u.alive && u.team === team)
         .sort((a, b) => a.slot - b.slot)
-        // Summons have a SummonId, so this also leaves them out.
         .flatMap(({ unitId, star }) => (isSummonId(unitId) ? [] : [{ unitId, star }]));
     return {
       outcome: this.outcome,
@@ -154,7 +138,6 @@ export class Fight implements Combat, CastContext {
     };
   }
 
-  /** Tick 0 (section 6.2). */
   private start(input: CombatInput): void {
     // 1–2. Units, with their static trait, item and Gift bonuses and the Gondor front-row bonus.
     const rows = new Map<Unit, number>();
@@ -234,11 +217,9 @@ export class Fight implements Combat, CastContext {
       }
     }
 
-    // The Eye's Nazgûl, next to the other team's Ring bearer, unless this team is only monsters.
     for (const team of TEAMS) {
       const bearer = this.living(enemyOf(team)).find((u) => u.ring !== null);
       if (bearer === undefined || !input.teams[team].some((p) => isUnitId(p.unitId))) continue;
-      // It has no owner on its own team.
       const eye = this.summon(team, null, bearer.hex, 'eye-nazgul', eyeStats(bearer.ring!));
       if (eye !== null) eye.hunts = bearer;
     }
@@ -277,10 +258,6 @@ export class Fight implements Combat, CastContext {
     this.checkWipe();
   }
 
-  /**
-   * A Burglar's leap at combat start: next to its target, the farthest enemy, with no wind-up
-   * (section 12.3). It takes its new hex at once and is busy until it lands, plus a moment.
-   */
   private leap(unit: Unit): void {
     const target = this.ensureTarget(unit);
     if (target === null) return;
@@ -288,11 +265,6 @@ export class Fight implements Combat, CastContext {
     unit.busyUntil = arriveTick + DASH_RECOVERY_TICKS;
   }
 
-  /**
-   * A Rider's flank charge (section 12.3), its whole act: it dashes at once next to the enemy `flankEnemy` chooses, its new
-   * target. If it ends next to it, the trait damage, which can't crit or be dodged, lands as it arrives, or now if it didn't
-   * move. Returns false, doing nothing, if it can't choose an enemy, so it tries again at its next act.
-   */
   private flankCharge(unit: Unit): boolean {
     const rider = activeTrait(this.traits[unit.team], 'rider')!;
     const isFree = this.isFreeFor(unit);
@@ -309,10 +281,6 @@ export class Fight implements Combat, CastContext {
     return true;
   }
 
-  /**
-   * A leap or flank charge, which sets off at once (section 10.4): the unit's hex becomes the
-   * destination now. Returns the tick it arrives, now if it stays put.
-   */
   private dashNow(unit: Unit, to: Hex | null, kind: 'leap' | 'flank'): number {
     if (to === null || hexEquals(to, unit.hex)) return this.tick;
     const arriveTick = this.tick + dashTicks(distance(unit.hex, to));
@@ -321,10 +289,6 @@ export class Fight implements Combat, CastContext {
     return arriveTick;
   }
 
-  /**
-   * A team's Nazgûl mark their prey among the other team's living non-summon units, with a `prey`
-   * event if there is one (section 12.3, Hunters of the Ring).
-   */
   private markPrey(team: Team): void {
     const prey = preyAmong(this.living(enemyOf(team)));
     this.prey[team] = prey;
@@ -332,19 +296,13 @@ export class Fight implements Combat, CastContext {
     if (prey !== null) this.events.push({ type: 'prey', tick: this.tick, team, unit: prey.id });
   }
 
-  /** The prey a unit hunts: its team's, if it is a Nazgûl and its team's Nazgûl trait is active. */
   private preyHuntedBy(unit: Unit): Unit | null {
     return isNazgul(unit) && this.traits[unit.team].nazgul !== undefined ? this.prey[unit.team] : null;
   }
 
-  /**
-   * Ent healing, the Elven Cloak, Dragon-helm, Nenya and Vilya, and Hands of the King, on ticks 30,
-   * 60, 90, … in action order (section 6.4, step 3).
-   */
   private regenerate(first: Team): void {
     for (const unit of actionOrder(this.living(), first)) {
       if (this.outcome !== null) return;
-      // A Dragon-helm can kill a unit before its turn.
       if (!unit.alive) continue;
       const ent = activeTrait(this.traits[unit.team], 'ent');
       if (ent !== undefined && unit.origin === 'ent') this.heal(unit, unit, (unit.stats.maxHealth * ent.regenPctPerSecond) / 100);
@@ -362,24 +320,18 @@ export class Fight implements Combat, CastContext {
           if (enemy.alive) this.dealDamage(unit, enemy, (unit.stats.maxHealth * effect.maxHealthPct) / 100, 'magic', false, 'item');
         }
       }
-      // Hands of the King.
       for (const { id, regenPct } of this.gifts[unit.team]) {
         if (regenPct !== undefined && !unit.summon) this.heal(unit, unit, (unit.stats.maxHealth * regenPct) / 100, id);
       }
     }
   }
 
-  /**
-   * The Phial of Galadriel's Magic Resist reduction on enemies within reach of a living holder, and
-   * Narya's Attack Speed on allies within reach of a living bearer (sections 12.4 and 12.7).
-   */
   private updateAuras(): void {
     const living = this.living();
     const aurasOn = auraField(living);
     for (const unit of living) this.setAuras(unit, aurasOn(unit));
   }
 
-  /** Sets the auras on a unit, and refreshes its stats if any changed. */
   private setAuras(unit: Unit, { shredPct, hastePct }: Auras): void {
     if (shredPct === unit.auraShredPct && hastePct === unit.auraHastePct) return;
     unit.auraShredPct = shredPct;
@@ -387,35 +339,21 @@ export class Fight implements Combat, CastContext {
     this.refreshStats(unit);
   }
 
-  /** Nenya: a shield for the holder and its allies within reach (section 12.7). */
   private pulseShield(unit: Unit, effect: Extract<ItemEffect, { kind: 'shieldPulse' }>, pct: number): void {
     for (const ally of this.selectFor(unit, { kind: 'alliesWithin', radius: effect.radius }).units) {
       this.addShield(unit.id, ally.id, (effect.amount * pct) / 100, effect.seconds);
     }
   }
 
-  /**
-   * A buff for the rest of the fight: a stack of the tide of battle, growing power or the Archer
-   * trait (section 12.3), named by `trait`, or from an item (section 12.4) or a kill (Gimli's tally).
-   */
   private addPermanentBuff(source: Unit, target: Unit, stat: BuffStat, amount: number, trait: StackTrait | null = null): void {
     target.statuses.addBuff(stat, amount, Infinity);
     this.events.push({ type: 'status', tick: this.tick, source: source.id, target: target.id, status: 'buff', stat, value: amount, expiresTick: null, trait });
     this.refreshStats(target);
   }
 
-  /**
-   * Puts a status on a unit (section 12.1). A stun on a stun-immune unit, or a stun, stun immunity,
-   * untargetable or silence that doesn't outlast the current one, changes nothing and emits no
-   * event. A taunt replaces the current one, unless its taunter is untargetable to the unit. A Hobbit
-   * with a shrug left shrugs off an enemy's stun, silence or taunt instead, with a `shrug` event
-   * (section 12.3, Stout hearts). A stun that takes hold in a cast's wind-up interrupts the cast
-   * (section 10.6, Interrupts).
-   */
   applyStatus(sourceId: number, targetId: number, effect: StatusEffect): void {
     const target = this.units[targetId]!;
     if (!target.alive) return;
-    // Overtime shortens stuns and slows (section 6.1).
     const crowdControl = effect.kind === 'stun' || effect.kind === 'slow';
     const seconds = crowdControl ? (effect.seconds * (100 - overtimeCrowdControlCutPct(this.tick))) / 100 : effect.seconds;
     const expiresTick = this.tick + toTicks(seconds);
@@ -432,8 +370,6 @@ export class Fight implements Combat, CastContext {
         if (!target.statuses.extend(effect.kind, expiresTick)) return;
         this.events.push({ ...event, stat: null, value: null });
         if (effect.kind === 'stun') this.interrupt(target, sourceId);
-        // Enemies targeting it drop it, and choose again when they next act, unless they see through
-        // it, and the taunts it put on them end.
         if (effect.kind === 'untargetable') {
           for (const enemy of this.living(enemyOf(target.team))) {
             if (this.targetableTo(enemy, target)) continue;
@@ -444,9 +380,7 @@ export class Fight implements Combat, CastContext {
         return;
       }
       case 'taunt': {
-        // One whose taunter is already untargetable to the unit doesn't take hold, and spends no shrug.
         if (!this.targetableTo(target, this.units[sourceId]!) || this.shrugsOff(target, sourceId, 'taunt')) return;
-        // It replaces the current one, whatever their lengths, and the unit turns on its taunter at once.
         target.taunter = sourceId;
         target.tauntUntil = expiresTick;
         target.target = sourceId;
@@ -470,7 +404,6 @@ export class Fight implements Combat, CastContext {
         this.events.push({ ...event, stat: effect.stat, value: effect.amount });
         break;
       case 'despair':
-        // Not a control effect: nothing shrugs or blocks it (section 12.1).
         target.statuses.addDespair(effect.pct, expiresTick);
         this.events.push({ ...event, stat: null, value: effect.pct });
         return;
@@ -478,11 +411,6 @@ export class Fight implements Combat, CastContext {
     this.refreshStats(target);
   }
 
-  /**
-   * Stout hearts (section 12.3): a Hobbit with a shrug left spends one on a control effect from the
-   * enemy team (a stun, silence, taunt, knockback, throw or pull), which then doesn't take hold, and emits
-   * a `shrug` event in its place. Returns whether it did.
-   */
   private shrugsOff(target: Unit, sourceId: number, status: ShrugEvent['status']): boolean {
     if (target.shrugs <= 0 || this.units[sourceId]!.team === target.team) return false;
     target.shrugs--;
@@ -490,22 +418,12 @@ export class Fight implements Combat, CastContext {
     return true;
   }
 
-  /**
-   * A taunt ends (section 12.1): at its expiry, or early as its taunter dies or becomes untargetable
-   * to the unit. The unit's target is cleared, so it chooses afresh at its next act (section 8,
-   * Keeping a target). Emits nothing.
-   */
   private endTaunt(unit: Unit): void {
     unit.taunter = null;
     unit.tauntUntil = 0;
     unit.target = null;
   }
 
-  /**
-   * Moves a unit to the last hex of `path`, as an ability displaces it (section 10.6, Displacement):
-   * its hex is the new one from now, and it is busy until it arrives, or longer if it already was.
-   * Emits its `displace` event. Takes nothing from the generator.
-   */
   private displace(unit: Unit, source: Unit, kind: DisplaceEvent['kind'], path: readonly Hex[], arriveTick: number): void {
     unit.hex = path[path.length - 1]!;
     unit.displacedUntil = Math.max(unit.displacedUntil, arriveTick);
@@ -513,12 +431,6 @@ export class Fight implements Combat, CastContext {
     this.events.push({ type: 'displace', tick: this.tick, unit: unit.id, source: source.id, kind, path, departTick: this.tick, arriveTick });
   }
 
-  /**
-   * A knockback of up to `hexes` lands on the units a step reaches (section 10.4, Knockback), away
-   * from `origin`: farthest from it first, then by the section 5 tie-break in the caster's
-   * perspective, each path worked out after the units before it have moved. A unit on `origin`, a
-   * Large one or one with no room isn't moved and spends no shrug; a Hobbit may shrug it off.
-   */
   private knockBack(caster: Unit, hexes: number, units: readonly Unit[], origin: Hex): void {
     const order = units
       .filter((u) => u.alive && !hexEquals(u.hex, origin))
@@ -531,27 +443,20 @@ export class Fight implements Combat, CastContext {
     }
   }
 
-  /**
-   * Gives a unit a shield, rounded to a whole number (section 4). A shield of 0 isn't added. `gift`
-   * is the Gift that gives it, for its event (section 12.5, Gift events).
-   */
   addShield(sourceId: number, targetId: number, amount: number, seconds: number, gift: GiftId | null = null): void {
     const target = this.units[targetId]!;
     const rounded = Math.round((amount * (100 - overtimeHealShieldCutPct(this.tick))) / 100);
-    // "Mine!": the Ring's bearer takes no shields from others (section 12.6).
     if (!target.alive || rounded <= 0 || (isGripped(target) && sourceId !== targetId)) return;
     const expiresTick = this.tick + toTicks(seconds);
     target.statuses.addShield(rounded, expiresTick);
     this.events.push({ type: 'shield', tick: this.tick, source: sourceId, target: targetId, amount: rounded, expiresTick, gift });
   }
 
-  /** On each full second of overtime, gives every living unit its larger Attack Speed bonus (section 6.1). */
   private rampOvertime(): void {
     if (this.tick <= OVERTIME_START_TICK || (this.tick - OVERTIME_START_TICK) % TICKS_PER_SECOND !== 0) return;
     for (const unit of this.living()) this.refreshStats(unit);
   }
 
-  /** Removes the statuses, taunts and shields that expire this tick (section 6.4, step 1). */
   private expireStatuses(): void {
     for (const unit of this.units) {
       if (!unit.alive) continue;
@@ -560,7 +465,6 @@ export class Fight implements Combat, CastContext {
     }
   }
 
-  /** Recomputes a unit's stats after its statuses, the Phial's reduction or Narya on it change (section 7.4). */
   private refreshStats(unit: Unit): void {
     unit.stats = finalStats(
       unit.base,
@@ -571,11 +475,6 @@ export class Fight implements Combat, CastContext {
     );
   }
 
-  /**
-   * Resolves everything due this tick, in creation order (section 6.4, step 2): blows and
-   * projectiles, casts' dashes, projectiles and landings, Athelas, growing power, delayed steps,
-   * flank charges and poisons' damage.
-   */
   private resolveQueue(): void {
     while (this.outcome === null) {
       const due = this.queue.filter((e) => e.dueTick === this.tick);
@@ -591,22 +490,18 @@ export class Fight implements Combat, CastContext {
   private resolve(entry: QueueEntry): void {
     switch (entry.kind) {
       case 'projectile':
-        // A projectile at a target that died or became untargetable to the attacker is wasted. One
-        // whose attacker died still lands.
         if (this.targetableTo(entry.source, entry.target)) this.hit(entry.source, entry.target, entry.damagePct);
         return;
       case 'blow':
         if (this.blowLands(entry.source, entry.target)) this.hit(entry.source, entry.target, entry.damagePct);
         return;
       case 'depart': {
-        // A caster that died during its wind-up never sets off, and its claim lapses.
         const { unit } = entry;
         unit.claim = null;
         if (unit.alive) unit.hex = entry.to;
         return;
       }
       case 'swap': {
-        // Both claims lapse now. With the caster or the ally dead, nothing moves.
         this.claims = this.claims.filter((c) => !entry.claims.includes(c));
         const { caster, ally } = entry;
         if (!caster.alive || !ally.alive) return;
@@ -616,7 +511,6 @@ export class Fight implements Combat, CastContext {
         return;
       }
       case 'lift': {
-        // The claim lapses now: the unit takes the hex as it is lifted, or nobody does.
         const { caster, unit, claim } = entry;
         this.claims = this.claims.filter((c) => c !== claim);
         if (!caster.alive || claim === null || unit === null || unit.large || !this.targetableTo(caster, unit)) return;
@@ -637,7 +531,6 @@ export class Fight implements Combat, CastContext {
         if (entry.caster.alive) this.growPower(entry.caster);
         return;
       case 'feed': {
-        // Feeding the carry (section 12.3): the fed unit gains the mana as any mana is gained, with a `feed` event of what it gained, 0 included.
         const fed = entry.caster.alive ? fedUnitAmong(this.living(entry.caster.team)) : null;
         if (fed === null) return;
         const before = fed.mana;
@@ -646,53 +539,36 @@ export class Fight implements Combat, CastContext {
         return;
       }
       case 'delayed':
-        // Delayed steps belong to the caster's ability, so they don't happen once it has died.
         if (entry.caster.alive) this.runDelayed(entry.caster, entry.steps);
         return;
       case 'flank':
-        // A Rider that died on the way never arrives.
         if (entry.source.alive && this.targetableTo(entry.source, entry.target)) {
           this.dealDamage(entry.source, entry.target, entry.damage, 'physical', false, 'trait');
         }
         return;
       case 'poison':
-        // The unit's once it has landed: it needs only the unit alive (section 10.6, Poisons).
         if (entry.target.alive) this.dealDamage(entry.source, entry.target, entry.value, entry.damageType, false, 'ability', undefined, true);
         return;
     }
   }
 
-  /**
-   * Whether a melee blow lands (section 9): the attacker is alive, and the target is alive, still
-   * targetable to it and within its Range.
-   */
   private blowLands(source: Unit, target: Unit): boolean {
     return source.alive && distance(source.hex, target.hex) <= source.stats.range && this.targetableTo(source, target);
   }
 
-  /**
-   * Whether `unit` is targetable to `viewer` (sections 9 and 12.1): alive and not untargetable. An
-   * ally the One Ring's bearer attacks in Betrayal is always targetable to it, and the bearer is
-   * targetable, whatever makes it untargetable, to the Eye's Nazgûl and to the Nazgûl of a team whose
-   * Nazgûl trait is active (sections 12.3 and 12.6).
-   */
   private targetableTo(viewer: Unit, unit: Unit): boolean {
     if (!unit.alive) return false;
     if (unit.team === viewer.team || !unit.statuses.has('untargetable')) return true;
     return unit.ring !== null && (viewer.hunts === unit || (isNazgul(viewer) && this.traits[viewer.team].nazgul !== undefined));
   }
 
-  /** A unit's action for the tick (section 6.4, step 4). */
   private act(unit: Unit): void {
-    // A stun doesn't stop a step already under way: the unit has claimed its new hex.
     if (!unit.alive || this.tick < unit.busyUntil || unit.statuses.has('stun')) return;
     if (this.tick < unit.betrayUntil) {
       this.betray(unit);
       return;
     }
-    // The flank charge is the whole act, even at full mana (section 12.3).
     if (flankDue(this.traits[unit.team], unit, this.tick) && this.flankCharge(unit)) return;
-    // A silenced unit at full mana acts as one below it, its mana held at max (section 10.1).
     if (unit.ability !== null && unit.mana >= unit.base.maxMana && !unit.statuses.has('silence')) {
       this.cast(unit, unit.ability);
       return;
@@ -710,7 +586,7 @@ export class Fight implements Combat, CastContext {
         this.targetingRules(unit),
         this.isFreeFor(unit),
       );
-      if (plan === null) return; // No enemy is reachable, so the unit waits.
+      if (plan === null) return;
       unit.target = plan.target.id;
       target = plan.target;
       if (plan.step !== null) {
@@ -722,23 +598,12 @@ export class Fight implements Combat, CastContext {
     if (this.tick >= unit.nextAttackTick) this.attack(unit, target);
   }
 
-  /**
-   * Betrayal (section 12.6): the Ring's bearer attacks the nearest ally in range when its attack is
-   * ready, and otherwise waits. It doesn't cast, move or choose an enemy target.
-   */
   private betray(unit: Unit): void {
     const ally = this.selectFor(unit, { kind: 'nearestAlly' }).units[0];
     if (ally === undefined || distance(unit.hex, ally.hex) > unit.stats.range || this.tick < unit.nextAttackTick) return;
     this.attack(unit, ally);
   }
 
-  /**
-   * Casts an ability (sections 10.1 and 10.6). Mana resets to 0, and each step that isn't delayed
-   * selects and locks its units or hexes now; a dash or charge chooses and claims its destination.
-   * The dash's departure, the projectiles leaving, the landings, Athelas, growing power and delayed
-   * steps go into the queue, in that order, and the caster is busy, gaining no mana, until its part
-   * is done plus the recovery, unless a stun interrupts the cast in its wind-up.
-   */
   private cast(unit: Unit, ability: AbilityDef): void {
     unit.mana = 0;
     const release = this.tick + toTicks(ability.windupSeconds);
@@ -775,21 +640,12 @@ export class Fight implements Combat, CastContext {
     this.windUps.set(unit, { castTick: this.tick, release, entries: new Set(entries) });
   }
 
-  /**
-   * A stun has just taken hold on `unit` (section 10.6, Interrupts). If it is in a cast's wind-up,
-   * from the cast tick to the tick before the release, the cast is interrupted: its mana goes back
-   * to max, everything of it still in the queue is dropped, its dash's, swap's and throw's claims
-   * lapse, and the caster is no longer busy, so the stun alone holds it, and any displacement still
-   * under way. A stun on the release tick or later interrupts nothing. Takes nothing from the
-   * generator.
-   */
   private interrupt(unit: Unit, sourceId: number): void {
     const windUp = this.windUps.get(unit);
     if (windUp === undefined || this.tick >= windUp.release) return;
     this.windUps.delete(unit);
     this.events.push({ type: 'interrupt', tick: this.tick, unit: unit.id, source: sourceId, castTick: windUp.castTick });
     unit.mana = unit.base.maxMana;
-    // None of it is due this tick, so none of it is among the entries being resolved now.
     this.queue = this.queue.filter((e) => !windUp.entries.has(e));
     unit.claim = null;
     this.claims = this.claims.filter((c) => c.caster !== unit);
@@ -797,11 +653,6 @@ export class Fight implements Combat, CastContext {
     unit.castingUntil = this.tick;
   }
 
-  /**
-   * A step lands (section 10.6): on its locked units that are still alive and, for enemies,
-   * targetable, or on the units of its side standing on its locked hexes now, each at most once.
-   * A strike needs the caster alive; a projectile or lob needs to have left.
-   */
   private land(landing: Landing): void {
     const { caster, step } = landing;
     if (landing.shot === null ? !caster.alive : !landing.shot.loosed) return;
@@ -822,7 +673,6 @@ export class Fight implements Combat, CastContext {
     this.applyEffects(caster, landing.effects, targets, step.pushFrom ?? caster.hex);
   }
 
-  /** Delayed steps (section 10.6): they select when they run and land at once. */
   private runDelayed(caster: Unit, steps: readonly AbilityStep[]): void {
     for (const step of steps) {
       if (this.outcome !== null) return;
@@ -834,7 +684,6 @@ export class Fight implements Combat, CastContext {
     }
   }
 
-  /** Athelas: the ally with the lowest Health % heals, at the release of the holder's ability (section 12.4). */
   private athelas(unit: Unit): void {
     for (const { effect } of effectsOf(unit, 'healOnCast')) {
       if (this.outcome !== null) return;
@@ -843,11 +692,6 @@ export class Fight implements Combat, CastContext {
     }
   }
 
-  /**
-   * Growing power (section 12.3): at the release of an Istari's cast that went off, every living
-   * Istari on its team, the caster included, gains Ability Power for the rest of the fight, in
-   * action-slot order.
-   */
   private growPower(caster: Unit): void {
     const istari = activeTrait(this.traits[caster.team], 'istari');
     if (istari === undefined) return;
@@ -856,14 +700,7 @@ export class Fight implements Combat, CastContext {
     }
   }
 
-  /**
-   * Applies a step's effects (section 10.3): each in turn to every unit it reaches that is still
-   * alive, before the next. Each `damage` is one hit; `healFromDamage` heals from what they dealt.
-   * A knockback pushes away from `pushFrom`, the caster's hex unless the step is a charge's.
-   * Dashes, charges, swaps and throws were set up at the cast and move units at the release.
-   */
   private applyEffects(caster: Unit, effects: readonly Effect[], units: readonly Unit[], pushFrom: Hex = caster.hex): void {
-    /** Damage dealt so far, for `healFromDamage`. */
     let dealt = 0;
     for (const effect of effects) {
       if (this.outcome !== null) return;
@@ -896,7 +733,6 @@ export class Fight implements Combat, CastContext {
           this.events.push(...drainMana(caster, units, effect.amount, this.tick));
           break;
         case 'buff':
-          // With no `seconds`, for the rest of the fight, each cast adding its own.
           for (const target of units) {
             if (effect.seconds === undefined) this.addPermanentBuff(caster, target, effect.stat, effect.amount);
             else this.applyStatus(caster.id, target.id, { ...effect, seconds: effect.seconds });
@@ -919,7 +755,6 @@ export class Fight implements Combat, CastContext {
           }
           break;
         case 'execute':
-          // Not damage: past any shield, with no `damage` event, and the kill is the caster's.
           for (const target of units) {
             if (this.outcome !== null) return;
             if (target.alive && target.health * 100 < target.stats.maxHealth * effect.belowPct) this.kill(target, caster, undefined, true);
@@ -934,11 +769,6 @@ export class Fight implements Combat, CastContext {
     }
   }
 
-  /**
-   * The units a selector picks for a unit, as for its ability (section 10.3), measuring from
-   * `origin` (by default its hex), among `enemies` (by default those targetable to it) and `allies`
-   * (by default its living allies). `throwLanding` is an earlier throw's landing hex in the cast.
-   */
   selectFor(
     unit: Unit,
     selector: Selector,
@@ -954,10 +784,6 @@ export class Fight implements Combat, CastContext {
     });
   }
 
-  /**
-   * One hit of ability damage (sections 9.1 and 10.2): it can't be dodged, and crits only if the
-   * ability says so or the caster holds Sting (section 12.4). Returns the damage dealt.
-   */
   private abilityDamage(caster: Unit, target: Unit, effect: Extract<Effect, { kind: 'damage' }>): number {
     const value = abilityValue('D', effect.pct, caster.cost, caster.star, caster.stats.abilityPower);
     const { bonusVs } = effect;
@@ -968,10 +794,6 @@ export class Fight implements Combat, CastContext {
     return this.dealDamage(caster, target, raw, effect.type, crit, 'ability', effect.killBuff);
   }
 
-  /**
-   * Heals a unit, cut by overtime, then by Wounded, rounded once and capped at max Health (section
-   * 9.2). Emits nothing if no Health is restored. `gift` is the Gift that gives it, for its event.
-   */
   private heal(source: Unit, target: Unit, amount: number, gift: GiftId | null = null): void {
     if (!target.alive || (isGripped(target) && source !== target)) return;
     const received = (amount * (100 - overtimeHealShieldCutPct(this.tick)) * (100 - target.statuses.woundedPct())) / 10_000;
@@ -981,10 +803,6 @@ export class Fight implements Combat, CastContext {
     this.events.push({ type: 'heal', tick: this.tick, source: source.id, target: target.id, amount: restored, gift });
   }
 
-  /**
-   * Spawns a summon for a team next to a hex, on the team's own half (section 10.3). Returns it, or
-   * null if the team's half is full. The owner is the unit it is credited to, if any.
-   */
   private summon(team: Team, owner: Unit | null, near: Hex, unitId: SummonId, base: BaseStats): Unit | null {
     const hex = summonHex(team, near, this.isFreeFor(null));
     if (hex === null) return null;
@@ -993,22 +811,18 @@ export class Fight implements Combat, CastContext {
     const unit = createSummon(this.units.length, team, slot, unitId, hex, base);
     // It acts from the next tick, though an ability's summons appear in the queue, before units act.
     unit.busyUntil = this.tick + 1;
-    // One summoned in overtime has its Attack Speed bonus from the start (section 6.1).
     if (overtimeAttackSpeedPct(this.tick) > 0) this.refreshStats(unit);
     this.addUnit(unit, owner);
     return unit;
   }
 
-  /** Whether a hex on the board is free, to `mover` if given (section 10.4; `freeTo` in movement.ts). */
   isFreeFor(mover: Unit | null): (hex: Hex) => boolean {
     return freeTo(mover, this.units, this.claims);
   }
 
-  /** Fires a basic attack (section 9), and the extra ones from Bows of the Galadhrim (section 12.4). */
   private attack(unit: Unit, target: Unit): void {
     const manaPerAttack = effectsOf(unit, 'manaOnAttack').reduce((mana, { effect }) => mana + effect.amount, 0);
     this.gainMana(unit, MANA.perAttack + manaPerAttack);
-    // The cooldown after this attack already counts its Archer and Grond stacks.
     const archer = activeTrait(this.traits[unit.team], 'archer');
     if (archer !== undefined && unit.classes.includes('archer') && unit.archerStacks < archer.maxStacks) {
       unit.archerStacks++;
@@ -1038,11 +852,6 @@ export class Fight implements Combat, CastContext {
     });
   }
 
-  /**
-   * Fires one basic attack at `target` (section 9): emits its `attack` event and queues its blow,
-   * which lands 7 ticks later, for a unit that strikes with blows whatever its Range, or its
-   * projectile. `damagePct` is 50 for the extra attacks of a Bow of the Galadhrim.
-   */
   private fire(unit: Unit, target: Unit, damagePct: number): void {
     const ranged = !unit.melee;
     const hitTick = this.tick + (ranged ? flightTicks(distance(unit.hex, target.hex)) : MELEE_HIT_TICKS);
@@ -1050,10 +859,6 @@ export class Fight implements Combat, CastContext {
     this.queue.push({ kind: ranged ? 'projectile' : 'blow', dueTick: hitTick, source: unit, target, damagePct });
   }
 
-  /**
-   * A basic attack lands (section 9): dodge, crit, damage, then the target's Oakenshields deal
-   * damage back. `damagePct` is 50 for the extra attacks of a Bow of the Galadhrim.
-   */
   private hit(source: Unit, target: Unit, damagePct: number): void {
     const { dodged, crit: rolled } = rollAttack(this.rng, source.stats.critChancePct, target.stats.dodgePct);
     if (dodged) {
@@ -1069,10 +874,6 @@ export class Fight implements Combat, CastContext {
     }
   }
 
-  /**
-   * Runs the damage pipeline (section 9.1) and returns the final damage. `killBuff` is the source's if
-   * this damage kills; `poison` marks a poison's damage.
-   */
   private dealDamage(
     source: Unit,
     target: Unit,
@@ -1088,7 +889,6 @@ export class Fight implements Combat, CastContext {
       overtimePct: overtimePct(this.tick),
       reductionPct: damageReductionPct(source, target),
     });
-    // Shields take it first, then Grace may cut it, and the rest goes by what the unit actually took.
     const absorbed = target.statuses.absorb(final);
     const { taken, grace } = save(target, final - absorbed);
     const amount = absorbed + taken;
@@ -1099,14 +899,12 @@ export class Fight implements Combat, CastContext {
     this.gainMana(target, manaFromDamage(amount));
     if (target.health <= 0) this.kill(target, source, killBuff);
     else if (this.outcome === null) this.checkLowHealth(target);
-    // Glamdring.
     for (const { effect } of effectsOf(source, 'healOnDamage')) {
       if (this.outcome === null) this.heal(source, source, (amount * effect.pct) / 100);
     }
     return amount;
   }
 
-  /** Orcrist and Herugrim: once each, after damage leaves the holder below a share of its max Health (section 12.4). */
   private checkLowHealth(unit: Unit): void {
     for (const state of effectsOf(unit, 'lowHealth')) {
       const { effect } = state;
@@ -1122,12 +920,6 @@ export class Fight implements Combat, CastContext {
     }
   }
 
-  /**
-   * The unit dies at once and frees its hex (section 9.1), and the taunts it put on enemies end;
-   * then the on-death hooks run: the tide of battle, Andúril, the kill buff of the ability step that
-   * killed it, and, if it was a prey and the fight isn't over, the next prey. `executed` marks an
-   * execute's kill (section 10.3), whose `death` event names the killer.
-   */
   private kill(unit: Unit, killer: Unit, killBuff?: KillBuff, executed = false): void {
     unit.alive = false;
     unit.health = 0;
@@ -1145,30 +937,21 @@ export class Fight implements Combat, CastContext {
         }
       }
     }
-    // Andúril.
     for (const { effect } of effectsOf(killer, 'buffOnKill')) {
       if (killer.alive) this.addPermanentBuff(killer, killer, effect.stat, effect.amount);
     }
-    // Gimli's tally.
     if (killBuff !== undefined && killer.alive) this.addPermanentBuff(killer, killer, killBuff.stat, killBuff.amount);
-    // Hunters of the Ring: the next prey.
     if (!this.wipedOut()) {
       for (const team of TEAMS) if (this.prey[team] === unit) this.markPrey(team);
     }
     this.checkWipe();
   }
 
-  /** Mana is capped at max mana; the rest is lost (section 10.1). None is gained while casting (section 9.1). */
   private gainMana(unit: Unit, amount: number): void {
     if (this.tick < unit.castingUntil) return;
     unit.mana = Math.min(unit.mana + amount, unit.base.maxMana);
   }
 
-  /**
-   * The unit's target, choosing a new one if it has none or the old one is no longer targetable
-   * (section 8). A taunted unit's is its taunter, ahead of every other rule; the Eye's Nazgûl keeps
-   * to the Ring's bearer while it lives (section 12.6).
-   */
   ensureTarget(unit: Unit): Unit | null {
     if (unit.taunter !== null) {
       const taunter = this.units[unit.taunter]!;
@@ -1189,12 +972,10 @@ export class Fight implements Combat, CastContext {
     return chosen;
   }
 
-  /** A hunting Nazgûl goes for its prey, ahead of the Burglar rule (section 8). */
   private targetingRules(unit: Unit): TargetingRules {
     return { farthest: unit.targetsFarthest, prey: this.preyHuntedBy(unit) };
   }
 
-  /** Starts a step (section 11): the unit occupies the new hex at once and is busy until it arrives. */
   private moveTo(unit: Unit, to: Hex): void {
     const from = unit.hex;
     unit.hex = to;
@@ -1206,12 +987,10 @@ export class Fight implements Combat, CastContext {
     return this.units.filter((u) => u.alive && (team === undefined || u.team === team));
   }
 
-  /** The living enemies targetable to a unit, in id order. */
   targetableEnemies(unit: Unit): Unit[] {
     return this.living(enemyOf(unit.team)).filter((u) => this.targetableTo(unit, u));
   }
 
-  /** A `gift` event: a team's Gift acts at tick 0 on these units, in action-slot order (section 12.5, Gift events). */
   private giftEvent(team: Team, gift: GiftId, units: readonly Unit[]): void {
     this.events.push({ type: 'gift', tick: this.tick, team, gift, units: units.map((u) => u.id) });
   }
@@ -1231,14 +1010,12 @@ export class Fight implements Combat, CastContext {
     });
   }
 
-  /** Ends the fight if a team has no living units (section 13). Also run after tick 0, so an empty board loses at once. */
   private checkWipe(): void {
     const aliveA = this.units.some((u) => u.alive && u.team === 'A');
     const aliveB = this.units.some((u) => u.alive && u.team === 'B');
     if (!aliveA || !aliveB) this.end(aliveA ? 'A' : aliveB ? 'B' : 'draw');
   }
 
-  /** Whether a team has no living units, so the fight is over or about to end. */
   private wipedOut(): boolean {
     return TEAMS.some((team) => !this.units.some((u) => u.alive && u.team === team));
   }
@@ -1253,7 +1030,6 @@ export function createCombat(input: CombatInput): Combat {
   return new Fight(input);
 }
 
-/** Runs a fight to the end. */
 export function simulateCombat(input: CombatInput): CombatResult {
   const combat = createCombat(input);
   while (!combat.isOver()) combat.step();

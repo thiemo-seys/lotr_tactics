@@ -1,6 +1,3 @@
-// Trait definitions (docs/design.md section 4). Behaviour is in docs/sim-spec.md section 12.3.
-// All numbers are placeholders until balancing. Percentages are whole numbers.
-
 import { TRAIT_NAMES } from './names.js';
 
 export type OriginId =
@@ -20,42 +17,31 @@ export type ClassId = 'guardian' | 'archer' | 'rider' | 'burglar' | 'captain' | 
 
 export type TraitId = OriginId | ClassId;
 
-/** The values a trait gives at one breakpoint. */
 export interface TraitLevels {
-  /** Stout hearts: each Hobbit shrugs off its first `shrugs` stuns from the enemy team. */
   hobbit: { health: number; shrugs: number };
   elf: { attackSpeedPct: number; dodgePct: number };
-  /** The forge of Erebor: the heat a player's fight gains with the trait active (game-spec 9.4). */
   dwarf: { armor: number; forgeHeat: number };
   gondor: { armor: number; magicResist: number };
-  /** The tide of battle: Attack Speed for every non-summon death, on either team. */
   rohan: { attackSpeedPctPerDeath: number };
-  /** Growing power: Ability Power for every Istari cast that goes off. */
   istari: { abilityPowerPerCast: number };
-  /** The breeding pits: the stacks a player's fight gains with the trait active (game-spec 9.4); what each gives is `PITS`. */
   isengard: { pitsStacks: number };
   mordor: { grunts: number };
-  /** Hunters of the Ring: the damage amp on the prey, and on a prey bearing the One Ring. */
   nazgul: { preyAmpPct: number; ringBearerAmpPct: number };
   ent: { regenPctPerSecond: number };
   'dark-lord': { damageAmpPct: number };
   guardian: { shield: number; shieldSeconds: number };
   archer: { attackSpeedPctPerStack: number; maxStacks: number };
-  /** The flank charge: once, from `fromSeconds` in, to the farthest enemy within `reach` hexes. */
   rider: { chargeDamage: number; fromSeconds: number; reach: number };
   burglar: { critDamagePct: number };
   captain: { damageAmpPct: number };
   sorcerer: { abilityPower: number };
-  /** Feeding the carry: the mana the fed unit gains at each Sage cast that goes off. */
   sage: { mana: number };
 }
 
 export interface TraitDef<Level> {
   readonly name: string;
   readonly kind: 'origin' | 'class';
-  /** Distinct units needed for each level, lowest first. */
   readonly breakpoints: readonly number[];
-  /** The values at each breakpoint, in the same order. */
   readonly levels: readonly Readonly<Level>[];
 }
 
@@ -198,14 +184,11 @@ export const TRAITS: { readonly [K in TraitId]: TraitDef<TraitLevels[K]> } = {
   },
 };
 
-/** The breeding pits, the Isengard trait (sim-spec 12.3): what each of a team's stacks gives its Isengard units while the trait is active. */
 export const PITS = {
   healthPerStack: 15,
   ampPctPerStack: 1,
 } as const;
 
-/** The forge of Erebor, the Dwarf trait outside the fight (game-spec 9.4 and 9.9). */
 export const FORGE = {
-  /** Heat spent on each item component the forge makes. */
   heatPerComponent: 4,
 } as const;

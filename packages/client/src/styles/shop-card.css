@@ -1,10 +1,3 @@
-/*
- * A shop card's strip: the unit's name, and its traits as hexagon badges in their own colours, icons
- * only, as the trait tracker draws an active trait; the card's tooltip names them (docs/game-spec.md
- * section 12, Shop bar). The name keeps to one line on a wide card, ending in an ellipsis if it must,
- * as before; on a narrower card, in smaller letters, it breaks between its syllables onto a second
- * line, and two lines fit in the strip's 25px below its stitching.
- */
 .unit-card .card-foot {
   gap: 6px;
   justify-content: space-between;
@@ -43,7 +36,6 @@
     padding: 4px 5px 0 8px;
   }
 
-  /* Two lines at most: 12px × 1 × 2 = 24px, within the strip's 25px under its stitching. */
   .unit-card .card-foot .name {
     display: -webkit-box;
     -webkit-line-clamp: 2;

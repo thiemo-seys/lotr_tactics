@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 import { fightBoards } from '../src/boards.js';
 import { fightHash, fightLink, linkNote, readFightLink } from '../src/fight-link.js';
 
-/** A full fight with items, the One Ring, Gifts, the Nine's Corruption and breeding pits stacks, as a game's can have. */
 function gameFight(): CombatInput {
   const teams = fightBoards('full', 'traits', 3);
   const [first, ...rest] = teams.A;

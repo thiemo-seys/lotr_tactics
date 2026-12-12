@@ -1,10 +1,4 @@
 /* global console, process */
-// Writes the item chips' art (docs/viewer-spec.md section 2, Item art) into
-// packages/client/public/items/: one SVG per item, from the design picks.json chooses for it, and
-// one per Corruption tier for the One Ring. Run it after a design or a pick changes:
-//
-//   pnpm items              write every item's art
-//   pnpm items --gallery    also write gallery.html here: every design, three to an item, to choose from
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -15,12 +9,10 @@ import { frame, background } from './kit.mjs';
 const OUT = path.join(import.meta.dirname, '../../public/items');
 const picks = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, 'picks.json'), 'utf8'));
 
-/** An icon as a standalone SVG file on the 64-unit grid; every id in it starts with `i-`. */
 const file = (body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">${body}</svg>\n`;
 const itemSvg = (item, variant) => file(frame('i-', item.kind, ...background(item, variant), variant.draw('i-')));
 const oneRingSvg = (design, tier) => file(oneRingFrame('i-', tier, design.draw('i-', tier)));
 
-/** The design `picks` chooses for an id, failing if there is no such pick or design. */
 function picked(id, designs) {
   const pick = picks[id];
   const design = designs[pick - 1];

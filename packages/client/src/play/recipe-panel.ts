@@ -1,8 +1,3 @@
-// The Recipes button in the item tray's header and its panel (docs/game-spec.md section 12, Shop
-// bar): a grid of every pair of components and the item they make, with the person's own
-// components counted along its edges and the items they can make now marked, and a card for the
-// item under the pointer. What the grid holds comes from recipes.ts.
-
 import { ITEMS, combine, type CombinedItemId, type ComponentId, type ItemId } from '@lotr-tactics/sim';
 import { itemInfo } from '../items.js';
 import { firstRecipe, forgeableCount, heldComponents, recipeCells, recipeHeaders, recipeStatus, type RecipeCell } from '../recipes.js';
@@ -26,11 +21,9 @@ export class RecipePanel {
   private onlyForgeable = false;
 
   constructor() {
-    // Opens over the board above the tray, and closes on a press elsewhere, Escape or its close button.
     dropdown(this.button, this.panel);
     this.button.addEventListener('click', () => {
       if (this.panel.hidden) return;
-      // Each time it opens, it starts on the first item the person can make.
       this.selected = null;
       this.draw();
     });
@@ -45,7 +38,6 @@ export class RecipePanel {
     });
   }
 
-  /** Draws the button's count and the panel for the person's items. */
   render(items: readonly ItemId[]): void {
     const held = heldComponents(items);
     if (JSON.stringify(held) === JSON.stringify(this.held) && this.grid.childElementCount > 0) return;
@@ -57,7 +49,6 @@ export class RecipePanel {
     const count = forgeableCount(this.held);
     setText(this.badge, String(count));
     show(this.badge, count > 0);
-    // With nothing to make, the switch turns off, and stays off until the person turns it on again.
     if (count === 0) this.onlyForgeable = false;
     this.only.disabled = count === 0;
     this.only.setAttribute('aria-pressed', String(this.onlyForgeable));
@@ -70,7 +61,6 @@ export class RecipePanel {
     this.select(this.selected.row, this.selected.col);
   }
 
-  /** The grid: a corner, the components along the top, then each row's component and its cells. */
   private gridNodes(dim: boolean): Node[] {
     const headers = recipeHeaders(this.held);
     const header = (h: (typeof headers)[number], axis: 'row' | 'col') => {
@@ -91,7 +81,6 @@ export class RecipePanel {
     const name = ITEMS[cell.item].name;
     const button = el('button', 'recipe-cell', itemChip(cell.item, 'lg', false), cell.forgeable ? el('span', 'recipe-ready', icon('ready')) : null);
     button.type = 'button';
-    // Choosing a cell keeps the panel open and makes no click sound: it only shows the item.
     button.dataset.stay = '';
     button.dataset.sound = 'own';
     button.dataset.row = cell.row;
@@ -109,7 +98,6 @@ export class RecipePanel {
     return button;
   }
 
-  /** Marks a cell, its row and its column, and shows its item on the card. */
   private select(row: ComponentId, col: ComponentId): void {
     this.selected = { row, col };
     for (const node of this.grid.querySelectorAll<HTMLElement>('[data-row], [data-col]')) {
@@ -122,7 +110,6 @@ export class RecipePanel {
     rebuild(this.detail, JSON.stringify([item, this.held]), () => this.card(item));
   }
 
-  /** The card of the item chosen: its recipe, stats and effect, and whether the person can make it. */
   private card(item: CombinedItemId): Node[] {
     const info = itemInfo(item);
     const [a, b] = info.recipe!;

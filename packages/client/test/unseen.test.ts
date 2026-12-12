@@ -1,9 +1,3 @@
-// Into the Unseen (docs/viewer-spec.md section 5, Statuses, Into the Unseen): a unit that can't be
-// targeted burns away as it goes, stays only as an outline, drifting motes and a dark spot, and forms
-// again as it comes back. The fight is a real one, the full board against the gaps board on seed 1,
-// where Frodo (id 12) uses Slip away on 181, 383 and 546, each untargetable for 60 ticks; the test
-// pins the events it relies on first. The rest use a playback of its own, for a death and the end.
-
 import { TICKS_PER_SECOND, createCombat, type StatusEvent } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
 import { fightBoards } from '../src/boards.js';
@@ -16,7 +10,6 @@ const T = TICKS_PER_SECOND;
 const tail = UNSEEN_LOOKS.light.backSeconds * T;
 const fresh = (): UnseenState => ({ going: -1, coming: -1, body: 1, outline: 0, shadow: 0, age: 0, left: 0 });
 
-/** A playback with only what Unseens reads of one: deaths, by unit, and the fight's end. */
 function fake(deaths: Record<number, number> = {}): { playback: Playback; end(tick: number): void } {
   const stub = { ended: null as { tick: number } | null, history: (unit: number) => ({ death: deaths[unit] ?? null }) };
   return { playback: stub as unknown as Playback, end: (tick) => (stub.ended = { tick }) };

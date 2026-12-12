@@ -1,11 +1,4 @@
 /* global Buffer, console, fetch, process */
-// Generates the study's AAA candidate (README.md) with ElevenLabs' sound-effects API into
-// <out dir>/aaa-raw, two takes of each prompt; render.mjs then evens their loudness. Its music API
-// would suit better but needs a paid plan, and what the free plan makes is for non-commercial use
-// only, so these takes are for listening, not for the game. The key goes in ELEVENLABS_API_KEY,
-// unless a proxy adds it.
-//
-//   node packages/client/art/music-study/aaa.mjs <out dir>
 
 import fs from 'node:fs';
 import path from 'node:path';

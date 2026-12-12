@@ -1,5 +1,3 @@
-// The Compendium's contents (docs/game-spec.md section 12, The Compendium): built from the sim's data.
-
 import { COMPONENTS, ITEMS, SHOP, STAGE_DAMAGE, TRAITS, UNIT_IDS, UNITS, baseStats, type ItemId, type UnitId } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
 import { BOOK_LOOKS, BOOK_TABS, bookItems, bookLookOf, bookRules, bookStatuses, bookTraits, bookUnits, folded, recipeGrid, search, type BookIndex } from '../src/compendium.js';
@@ -74,7 +72,6 @@ describe('the Compendium', () => {
     expect(from('wounded')).toEqual(from('poison'));
     expect(from('grace')).toContain('arwen');
     expect(from('despair')).toContain('mouth-of-sauron');
-    // Every status the book lists is given by some unit's ability, so none is listed with nobody.
     for (const s of book.statuses) expect(s.from.length, s.id).toBeGreaterThan(0);
     for (const s of book.statuses) for (const u of s.from) expect(isRosterUnit(u as UnitId)).toBe(true);
   });

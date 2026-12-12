@@ -21,7 +21,6 @@ describe('livery.json (viewer-spec.md section 4, Livery)', () => {
   it('gives every roster unit its faction or a colour of its own', () => {
     for (const id of UNIT_IDS) {
       const livery = LIVERY.units[id];
-      // A faction named here is the unit's own, so the art tools, which can't read the sim, agree with the game.
       if (livery.startsWith('#')) expect(livery, id).toMatch(COLOUR);
       else expect(livery, id).toBe(UNITS[id].origin);
     }

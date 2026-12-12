@@ -215,7 +215,6 @@ describe("the shop odds", () => {
     expect(view.note).toBe(
       "Mirror of Galadriel: your shop rolls with the odds of level 6.",
     );
-    // One level from the top, the Mirror already gives the top level's odds, so a level up changes nothing.
     expect(
       shopOddsView(
         player({ level: PLAYER.maxLevel - 1, gifts: ["mirror-of-galadriel"] }),
@@ -370,21 +369,18 @@ describe("the gold tooltip's next round", () => {
       star: 1,
       items: ["ring-of-the-seven"],
     };
-    // Room for two: Pippin and Merry go on.
     expect(
       row(
         incomeView(player({ level: 3, board, bench }), planning(2, 1))!,
         "The Seven",
       ),
     ).toEqual([1, 1]);
-    // Room for one: only Pippin, who is first on the bench.
     expect(
       row(
         incomeView(player({ level: 2, board, bench }), planning(2, 1))!,
         "The Seven",
       ),
     ).toBeNull();
-    // In the fight step the board is already filled: a level bought then moves nobody on.
     expect(
       row(
         incomeView(player({ level: 3, board, bench }), {
@@ -573,7 +569,6 @@ describe("the HP tooltip", () => {
       type: roundType(2, last),
       phase: "fight",
     };
-    // While it plays, the loss on show is this fight's.
     expect(healthLines(player({ hp: 60 }), at, null).at(-1)).toBe(
       `Losing a fight in stage 2 costs ${stageDamage(2)}, ${survivors}`,
     );

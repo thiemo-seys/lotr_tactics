@@ -1,12 +1,3 @@
-// Signature strikes (docs/viewer-spec.md section 5, Signature strikes): a blow struck at the enemies'
-// hexes round its caster, in a cone from it or on an area, as its hexes heating through the wind-up,
-// flashing white-hot as each lands and cooling to cracks, and its blow: a swing round the caster
-// through the angle its hexes take up, a burning shockwave and cracks, in place of the shockwave
-// Effects draws for another cast. The fights are real ones, and the tests pin the events they rely on
-// first: the tanks against the mixed board on seed 1, where Gimli (id 1) casts And my axe! on 190 to
-// land on 202; and the full board against the items one on seed 1, where Gandalf (id 16) stuns Dáin
-// (id 1) on 208, in the wind-up of the Iron Hills he cast on 202.
-
 import { TICKS_PER_SECOND, createCombat, type CastAim, type CastEvent, type CombatEvent } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
 import { fightBoards, type BoardChoice } from '../src/boards.js';
@@ -23,12 +14,10 @@ const TURN = Math.PI * 2;
 const heat = (): HeatState => ({ heat: 0, flash: 0, cool: 0 });
 const blowState = (): BlowState => ({ gather: 0, trail: 0, age: 0, wave: 0, cracks: 0 });
 
-/** An aim with what isStrike reads. */
 function aim(select: CastAim['select'], delivery: CastAim['delivery'], side: CastAim['side'] = 'enemy', hexes = 1): CastAim {
   return { step: 0, select, side, delivery, units: [], hexes: Array.from({ length: hexes }, () => ({ hex: { q: 0, r: 0 }, landTick: 10 })), hits: 1, hitGap: 0, centre: null } as CastAim;
 }
 
-/** A fight stepped to the cast of `ability` by `unit`, with its effects; the events from it on are kept as it is stepped on. */
 function toCast(a: BoardChoice, b: BoardChoice, ability: string, unit: number): { p: Playback; fx: Effects; cast: CastEvent } {
   const p = new Playback(createCombat({ seed: 1, stage: 2, teams: fightBoards(a, b, 1) }));
   p.playing = false;
@@ -63,11 +52,9 @@ describe('a signature strike', () => {
     const quarter = arcOf({ x: 0, z: 0 }, [at(0), at(Math.PI / 2)]);
     expect(quarter.from).toBeCloseTo(-pad);
     expect(quarter.span).toBeCloseTo(Math.PI / 2 + 2 * pad);
-    // Either side of the half-turn: the short way across it, not round.
     const across = arcOf({ x: 0, z: 0 }, [at(Math.PI - 0.2), at(-Math.PI + 0.2)]);
     expect(across.span).toBeCloseTo(0.4 + 2 * pad);
     expect(across.from).toBeCloseTo(Math.PI - 0.2 - pad);
-    // All round it: a whole turn. Its own hex, at its feet, doesn't count.
     const ring = Array.from({ length: 6 }, (_, i) => at((i / 6) * TURN));
     expect(arcOf({ x: 0, z: 0 }, [...ring, { x: 0, z: 0 }]).span).toBeCloseTo(TURN);
   });
@@ -95,7 +82,6 @@ describe('a signature strike', () => {
     expect(cooling.cool).toBeGreaterThan(0.5);
     expect(strikes.heatInto(heat(), hex, hex.end).cool).toBe(0);
     const dropped = { ...hex, dropped: 106, end: 106 + DROP_TICKS };
-    // Half of what it had reached by then, halfway through the drop.
     expect(strikes.heatInto(heat(), dropped, 106 + DROP_TICKS / 2).heat).toBeCloseTo(((6 + DROP_TICKS / 2) / 12) * 0.5);
     expect(strikes.heatInto(heat(), dropped, 112)).toEqual({ heat: 0, flash: 0, cool: 0 });
   });
@@ -115,12 +101,10 @@ describe("Gimli's And my axe!", () => {
     expect(blow).toMatchObject({ start: 190, release: 202, x: centre.x, z: centre.z, cx: centre.x, cz: centre.z, cone: false, colour, dropped: null });
     expect(blow.reach).toBeCloseTo(HEX_SPACING + HEX_REACH);
     expect(blow.span).toBeCloseTo(TURN);
-    // Its telegraph stays; it has no shockwave rings or burst of its own.
     expect(fx.marks.filter((m) => m.start === 190 && m.colour === colour).length).toBe(6);
     stepTo(p, fx, 203);
     expect(fx.rings.filter((r) => r.colour === colour)).toEqual([]);
     expect(fx.bursts.filter((b) => b.unit === null && b.colour === colour)).toEqual([]);
-    // As it lands: the swing's trail is whole, the shockwave and cracks set off.
     const at = fx.strikes.blowInto(blowState(), blow, 202);
     expect(at).toMatchObject({ gather: 0, trail: 1, age: 0, wave: 0, cracks: 0 });
     expect(fx.strikes.blowInto(blowState(), blow, 196).gather).toBeGreaterThan(0);

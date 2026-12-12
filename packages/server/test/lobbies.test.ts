@@ -5,7 +5,6 @@ import { cleanName, type Client } from '../src/lobby.js';
 import { DEV_BUILD, PROTOCOL_VERSION, type ServerMessage } from '../src/protocol.js';
 import { FakeHost, last } from './helpers.js';
 
-/** A connection that keeps what it's sent, as JSON would deliver it. */
 class FakeClient implements Client {
   readonly inbox: ServerMessage[] = [];
 
@@ -22,7 +21,6 @@ function setup() {
   const host = new FakeHost();
   const lobbies = new Lobbies(host, { build: 'build-1' });
   const greeted = new WeakSet<Client>();
-  /** Sends a message from a connection, which says hello with this protocol version first. */
   const say = (client: Client, message: object | string) => {
     if (!greeted.has(client)) {
       greeted.add(client);
@@ -33,7 +31,6 @@ function setup() {
   return { host, lobbies, say };
 }
 
-/** A lobby with people in it, the first being the host. Returns their connections and the code. */
 function lobbyOf(names: string[]) {
   const t = setup();
   const clients = names.map(() => new FakeClient());
@@ -116,7 +113,6 @@ describe('starting', () => {
     expect(a.step).toEqual({ kind: 'planning', ms: TIMERS.planning * 1000 });
     expect([a.stage, a.round, a.type]).toEqual([1, 1, 'pve']);
     expect(a.players).toEqual(b.players);
-    // The lobby says the game started before the first state arrives.
     expect(clients[0]!.inbox.findIndex((m) => m.type === 'state')).toBeGreaterThan(clients[0]!.inbox.findLastIndex((m) => m.type === 'lobby'));
     say(clients[0]!, { type: 'start' });
     expect(clients[0]!.last('refused')!.reason).toBe('The game has already started.');
@@ -210,10 +206,8 @@ describe('closing lobbies', () => {
 
     const over = lobbyOf(['Frodo', 'Sam']);
     over.say(over.clients[0]!, { type: 'start' });
-    // Sam leaves, then Frodo: nobody can come back to see the game, so it closes without being played on.
     over.say(over.clients[1]!, { type: 'leave' });
     over.say(over.clients[0]!, { type: 'leave' });
-    // A clock that moves on a millisecond each time it is read: playing on would read it many times.
     over.host.now = () => ++over.host.time;
     const start = over.host.time;
     over.lobbies.update();
@@ -240,7 +234,6 @@ describe('closing lobbies', () => {
     }
     say(client, { type: 'create', name: 'Frodo' });
     expect(client.last('refused')).toEqual({ type: 'refused', request: 'create', reason: 'You are making new games too quickly. Wait a moment.' });
-    // Someone else isn't held up.
     const other = new FakeClient();
     say(other, { type: 'create', name: 'Sam' });
     expect(other.last('joined')).toBeDefined();
@@ -258,7 +251,6 @@ describe('closing lobbies', () => {
     expect(refused.last('refused')).toEqual({ type: 'refused', request: 'create', reason: "This server doesn't take chosen seeds." });
     expect(lobbies.count).toBe(0);
 
-    // The same chosen seed gives the same game, and the server's own seed for the lobby isn't drawn.
     const firstShop = (seed: number | undefined, randomSeed: number) => {
       const lobbies = new Lobbies(new FakeHost(), { chosenSeeds: true, seed: () => randomSeed });
       const client = new FakeClient();
@@ -298,11 +290,9 @@ describe('finishing games', () => {
       say(client, { type: 'create', name: 'Frodo' });
       say(client, { type: 'start' });
     }
-    // A clock that moves on a millisecond each time it is read, so the budget runs out.
     host.now = () => ++host.time;
     const state = (client: FakeClient) => client.last('state')!.state;
     const out = (client: FakeClient) => state(client).me.placement !== null;
-    // Each person says Ready until they are knocked out; a Council turn runs out on its timer.
     for (let i = 0; i < 2000 && !clients.every(out); i++) {
       const waiting = clients.filter((c) => !out(c));
       if (waiting.some((c) => state(c).step.kind === 'council')) {
@@ -320,10 +310,8 @@ describe('finishing games', () => {
       const seen = clients.map((c) => c.inbox.length);
       const start = host.time;
       lobbies.update();
-      // One budget for all of them, and one step past it at most, which reads the clock a few dozen times.
       expect(host.time - start).toBeLessThan(budget + 60);
       since = since.map((n, i) => (clients[i]!.inbox.length > seen[i]! || state(clients[i]!).step.kind === 'over' ? 0 : n + 1));
-      // Every game moves on at least once every 3 updates.
       expect(Math.max(...since)).toBeLessThan(clients.length);
     }
     expect(updates).toBeGreaterThan(clients.length);
@@ -335,7 +323,6 @@ describe('messages', () => {
   it('refuses malformed messages without changing anything', () => {
     const { clients, say } = lobbyOf(['Frodo']);
     say(clients[0]!, { type: 'start' });
-    // Every change sends a new state, so getting only a refusal means nothing changed.
     const bad = [
       'not json',
       '[]',
@@ -402,7 +389,6 @@ describe('the handshake', () => {
     lobbies.receive(client, hello(PROTOCOL_VERSION));
     const welcome = { type: 'welcome', protocol: PROTOCOL_VERSION, build: 'build-1' };
     expect(client.inbox).toEqual([welcome, welcome]);
-    // A server with no client build names the dev build.
     const dev = new FakeClient();
     new Lobbies(new FakeHost()).receive(dev, hello(PROTOCOL_VERSION));
     expect(dev.inbox).toEqual([{ ...welcome, build: DEV_BUILD }]);
@@ -410,7 +396,6 @@ describe('the handshake', () => {
 
   it('refuses everything from a connection before its hello, or after one with another protocol version, and opens no lobby', () => {
     const { lobbies } = setup();
-    // A client from before the handshake, which never says hello.
     const old = new FakeClient();
     lobbies.receive(old, JSON.stringify({ type: 'create', name: 'Gollum' }));
     lobbies.receive(old, JSON.stringify({ type: 'rejoin', code: 'ABCDE', token: 'token-1' }));
@@ -418,13 +403,11 @@ describe('the handshake', () => {
       { type: 'refused', request: 'create', reason: OUT_OF_DATE },
       { type: 'refused', request: 'rejoin', reason: OUT_OF_DATE },
     ]);
-    // A client from another protocol version.
     const other = new FakeClient();
     lobbies.receive(other, hello(PROTOCOL_VERSION - 1));
     lobbies.receive(other, JSON.stringify({ type: 'create', name: 'Gollum' }));
     expect(other.inbox.slice(1)).toEqual([{ type: 'refused', request: 'create', reason: OUT_OF_DATE }]);
     expect(lobbies.count).toBe(0);
-    // Saying hello with the server's version lets it in, and another version shuts it out again.
     lobbies.receive(other, hello(PROTOCOL_VERSION));
     lobbies.receive(other, JSON.stringify({ type: 'create', name: 'Sméagol' }));
     expect(other.last('joined')).toBeDefined();
@@ -442,7 +425,6 @@ describe('ping', () => {
     clients[1]!.inbox.length = 0;
     say(clients[0]!, { type: 'ping', id: 7 });
     say(clients[0]!, { type: 'ping', id: 0xffffffff });
-    // Only the sender is answered, and nothing else is sent: no lobby or state changed.
     expect(clients[0]!.inbox).toEqual([
       { type: 'pong', id: 7 },
       { type: 'pong', id: 0xffffffff },

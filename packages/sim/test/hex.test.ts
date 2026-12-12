@@ -19,7 +19,6 @@ import {
   type Hex,
 } from '../src/hex.js';
 
-/** Board hex from offset (col, row), which is easier to picture than axial. */
 function o(col: number, row: number): Hex {
   return fromOffset({ col, row });
 }
@@ -134,7 +133,6 @@ describe('compareHexes', () => {
   });
 
   it('uses team B’s own rows and columns', () => {
-    // Team B's back row is board row 7, and its column 0 is board column 6.
     expect(compareHexes('B', o(0, 7), o(0, 6))).toBeLessThan(0);
     expect(compareHexes('B', o(6, 7), o(0, 7))).toBeLessThan(0);
   });
@@ -169,7 +167,6 @@ describe('line', () => {
   });
 
   it('skips off-board hexes along the jagged side edge instead of stopping', () => {
-    // Odd rows stick out on the right, so this line alternates between column 6 and the off-board column 7.
     expect(line('A', o(6, 1), o(6, 3), 4)).toEqual([o(7, 2), o(6, 3), o(7, 4), o(6, 5)]);
     expect(line('A', o(6, 1), o(6, 3), 'edge')).toEqual([o(6, 3), o(6, 5), o(6, 7)]);
   });
@@ -205,10 +202,9 @@ describe('line', () => {
 });
 
 describe('cone', () => {
-  const centre = o(3, 3); // axial (2, 3)
+  const centre = o(3, 3);
 
   it('covers three hexes at distance 1 and three at distance 2', () => {
-    // Facing direction 0, (+1, 0).
     expect(cone('A', centre, o(5, 3))).toEqual([
       { q: 3, r: 3 },
       { q: 2, r: 4 },
@@ -220,7 +216,6 @@ describe('cone', () => {
   });
 
   it('faces the earlier direction when two are equally close', () => {
-    // Axial (4, 2) is 1 hex from both the direction-0 and direction-1 neighbours.
     expect(cone('A', centre, { q: 4, r: 2 })).toEqual(cone('A', centre, o(5, 3)));
   });
 

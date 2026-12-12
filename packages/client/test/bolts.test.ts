@@ -1,9 +1,3 @@
-// Spell bolts (docs/viewer-spec.md section 5, Spell bolts): an ability's projectile of kind `bolt`
-// flying straight to a unit, as living fire kindled at its caster's hand through the wind-up and
-// striking each unit it reaches. The fight is a real one, the full board against the gaps board on
-// seed 1, where Alatar (id 15) casts Blue fire on 190, released on 205, and its damage lands on
-// three of the units it locks; the test pins the events it relies on first.
-
 import { TICKS_PER_SECOND, createCombat, type CastEvent, type DamageEvent } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
 import { BOLT_LOOKS } from '../src/bolt-looks.js';

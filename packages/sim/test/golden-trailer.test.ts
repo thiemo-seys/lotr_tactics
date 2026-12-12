@@ -14,7 +14,6 @@ import {
 
 const PATH = 'packages/sim/test/golden.test.ts';
 
-/** A golden test file like golden.test.ts, with its two snapshots' values and comment given. */
 function goldenFile({ mirrors = 'bb5bdcbb', crests = '9e66594a', games = ['3afa21f9', 'ef40efab'], comment = 'One hash for each kind of fight.', seeds = '[1, 2, 3]' } = {}) {
   return `// ${comment}
 import { describe, expect, it } from 'vitest';
@@ -42,7 +41,6 @@ ${games.map((g) => `        "${g}",`).join('\n')}
 `;
 }
 
-/** The changes between two versions of one golden file. */
 function changesIn(before: string | undefined, after: string | undefined, path = PATH): GoldenChange[] {
   return compareSnapshots(before === undefined ? [] : extractSnapshots(path, before), after === undefined ? [] : extractSnapshots(path, after));
 }

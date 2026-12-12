@@ -1,8 +1,3 @@
-// The damage meter's panel (docs/viewer-spec.md section 8), on both pages. On the fight viewer a
-// button in the top bar opens and closes it; on the play page it is a drawer whose head, showing the
-// team's damage so far, opens and closes it. It remembers whether it was open and which tab was
-// picked. What it shows comes from meter.ts.
-
 import { GIFTS, type CombatEvent, type Team } from '@lotr-tactics/sim';
 import { METER_TABS, meterRows, meterTotal, type MeterPart, type MeterRow, type MeterShare, type MeterTab } from '../meter.js';
 import { textTip } from '../tips.js';
@@ -21,7 +16,6 @@ const PART_NAMES: Record<MeterPart, string> = {
   gift: 'Gifts',
 };
 
-/** What the meter shows: a fight's events so far, and the team whose units are listed. */
 export interface MeterSource {
   readonly events: readonly CombatEvent[];
   readonly team: Team;
@@ -31,10 +25,8 @@ export class MeterPanel {
   private open: boolean;
   private tab: MeterTab;
   private readonly rows = el('div', 'meter-rows');
-  /** The drawer's head, which opens and closes it, and its total; null with a button in the top bar. */
   private readonly handle: HTMLButtonElement | null = null;
   private readonly total = el('span', 'meter-sum');
-  /** What the panel was last drawn from, to do it again only when something changed. */
   private shown: { events: readonly CombatEvent[] | null; count: number; tab: MeterTab; team: Team | null; open: boolean } = {
     events: null,
     count: 0,
@@ -43,12 +35,6 @@ export class MeterPanel {
     open: false,
   };
 
-  /**
-   * With a `button`, it opens and closes the panel, which has a close button of its own, and
-   * `teamChoice` gives the panel its own switch between teams A and B, which `render` uses instead of
-   * the source's team. Without one, the panel is a drawer: it shows whenever there is a fight, and
-   * its head opens and closes it.
-   */
   constructor(
     private readonly panel: HTMLElement,
     private readonly button: HTMLElement | null,
@@ -91,7 +77,6 @@ export class MeterPanel {
     this.setOpen(this.open);
   }
 
-  /** Draws the meter for a fight, or hides it when there is none. Cheap when nothing changed. */
   render(source: MeterSource | null): void {
     const drawer = this.handle !== null;
     show(this.panel, source !== null && (this.open || drawer));
@@ -142,9 +127,7 @@ export class MeterPanel {
   private save(): void {
     try {
       localStorage.setItem(SAVED_KEY, JSON.stringify({ open: this.open, tab: this.tab }));
-    } catch {
-      // It just isn't remembered.
-    }
+    } catch {}
   }
 }
 
@@ -152,7 +135,6 @@ function meterRow(row: MeterRow, most: number): HTMLElement {
   const name = displayName(row.unitId);
   const bar = el('span', 'meter-bar');
   for (const { part, amount, gift } of row.parts) {
-    // What a Gift gave is hatched in its tier's colour.
     const share = el('i', gift === undefined ? `part-${part}` : `part-gift tier-${GIFTS[gift].tier}`);
     share.style.width = `${(amount / most) * 100}%`;
     bar.append(share);
@@ -170,7 +152,6 @@ function meterRow(row: MeterRow, most: number): HTMLElement {
   return item;
 }
 
-/** A part's name: its kind, or the Gift that gave it. */
 function partName({ part, gift }: MeterShare): string {
   return gift === undefined ? PART_NAMES[part] : GIFTS[gift].name;
 }

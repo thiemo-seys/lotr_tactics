@@ -21,7 +21,6 @@ describe('ability text', () => {
   });
 
   it('says once what several steps or effects share', () => {
-    // Two steps with the same shield (Sam's Loyal before slice A2), a shared duration, and two buffs of one size.
     const shields = { name: 'Loyal', windupSeconds: 0.4, delivery: 'strike', steps: [
       { select: { kind: 'self' }, effects: [{ kind: 'shield', pct: 60 }] },
       { select: { kind: 'nearestAlly' }, effects: [{ kind: 'shield', pct: 60 }] },
@@ -33,7 +32,6 @@ describe('ability text', () => {
   });
 
   it('leads with a dash', () => {
-    // Sneak is 1.2 D, with an execute below 15% (design.md section 5).
     expect(at('grishnakh')).toEqual(['Dashes to the enemy with the least Health, deals 240 physical damage to it and executes it if left below 15% Health.']);
     expect(at('khamul')).toEqual(['Dashes along a 3-hex line, dealing 315 magic damage to enemies on it and slowing their Attack Speed by 25% for 3s.']);
     expect(at('witch-king')[0]).toBe('Dashes to the enemy with the most Health, then deals 400 magic damage to adjacent enemies and slows their Attack Speed by 30% for 3s.');
@@ -73,11 +71,9 @@ describe('ability text', () => {
   it('describes roster slice C’s Evenstar, naming the caster as included, and the other three with the words that exist', () => {
     expect(at('arwen')).toEqual(['Gives the ally with the lowest Health % within 2 hexes, itself included, 5s of Grace: survives fatal damage and heals 300.']);
     expect(at('arwen', 3)).toEqual(['Gives the ally with the lowest Health % within 2 hexes, itself included, 5s of Grace: survives fatal damage and heals 675.']);
-    // True damage as Saruman's, a knockback as Sauron's, and a bounce as Pippin's.
     expect(at('gloin')).toEqual(['Deals 180 true damage to its target.']);
     expect(at('bandobras')).toEqual(['Deals 300 physical damage to its target and knocks it back 2 hexes.']);
     expect(at('alatar')).toEqual(['Deals 180 magic damage to its target, bouncing to up to 3 more enemies.']);
-    // Without the caster among the candidates, as Sam's, the selector reads as before.
     expect(at('sam')[0]).toMatch(/^Swaps places with the ally with the lowest Health % within 2 hexes and/);
   });
 
@@ -87,7 +83,6 @@ describe('ability text', () => {
       expect(at('shelob', star)).toEqual([words(star)]);
       expect(at('shelob', star)[0]!.length).toBeLessThanOrEqual(130);
     }
-    // The damage a second at its three star levels, coloured as true damage; the seconds and the percent once.
     const parts = abilityParts(UNITS.shelob.ability, { cost: 5, star: 1, abilityPower: 100, origin: 'mordor' })[0]!;
     expect(parts).toContainEqual({ value: '160', stars: ['160', '240', '360'], damage: 'true' });
     expect(parts).toContainEqual({ value: '50%' });
@@ -124,11 +119,9 @@ describe('ability parts', () => {
     const caster = { cost: UNITS.galadriel.cost, star: 2 as Star, abilityPower: 100, origin: UNITS.galadriel.origin };
     const [shield] = abilityParts(UNITS.galadriel.ability, caster);
     expect(shield).toContainEqual({ value: '375', stars: ['250', '375', '563'] });
-    // The 4s doesn't change with the star level.
     expect(shield).toContainEqual({ value: '4' });
     const gimli = abilityParts(UNITS.gimli.ability, { cost: UNITS.gimli.cost, star: 2, abilityPower: 100, origin: 'dwarf' })[0]!;
     expect(gimli.slice(0, 3)).toEqual([{ text: 'Deals ' }, { value: '405', stars: ['270', '405', '608'], damage: 'physical' }, { text: ' physical damage to adjacent enemies; each enemy it kills gives it +' }]);
-    // The tally's buff doesn't change with the star level.
     expect(gimli).toContainEqual({ value: '15%' });
     const gandalf = abilityParts(UNITS.gandalf.ability, { cost: 5, star: 1, abilityPower: 100, origin: 'istari' })[0]!;
     expect(gandalf).toContainEqual({ value: '400', stars: ['400', '600', '900'], damage: 'magic' });

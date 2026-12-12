@@ -48,7 +48,6 @@ describe("a Gift's reward arriving", () => {
       { kind: 'unit', unitId: 'theoden', place: { bench: 1 } },
       { kind: 'unit', unitId: 'eowyn', place: null },
     ]);
-    // Two more Éomers merge into the one on the bench, which keeps its id at 2★.
     const merged = { bench: bench({ id: 1, unitId: 'eomer', star: 2, items: [] }) };
     const twoEomers = { ...before, bench: bench({ id: 1, unitId: 'eomer', star: 1, items: [] }, { id: 2, unitId: 'eomer', star: 1, items: [] }) };
     expect(pickedReward(twoEomers, after('muster-of-rohan', { units: ['eomer'] }, merged))!.flights).toEqual([{ kind: 'unit', unitId: 'eomer', place: { bench: 0 } }]);
@@ -63,7 +62,6 @@ describe("a Gift's reward arriving", () => {
 
   it('shows an automatic pick the same, from the offer as it was', () => {
     const auto = pickedReward(before, after('muster-of-rohan', { units: [] }, { gifts: [...before.gifts, 'muster-of-rohan'] }));
-    // A unit Gift that found no unit has nothing to fly.
     expect(auto).toBeNull();
     const offerless = pickedReward({ ...before, giftOffer: null }, after('smaugs-hoard', { gold: 25 }));
     expect(offerless).toMatchObject({ option: null, tier: 'gold', flights: [{ kind: 'gold', amount: 25 }] });

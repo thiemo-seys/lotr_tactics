@@ -1,9 +1,3 @@
-// Roster slice B's marks in the viewer (docs/viewer-spec.md section 5, Pulls, drains, Despair and feeding): a pull
-// carrying its unit along the ground and playing `stun` (playback.ts, animation.ts), its chain from the release to
-// its arrival or its snap back (tethers.ts), its aim line and dust (effects.ts), the drain's chunk and wisp, the
-// Despair circlet, the Sage's thread and the labels' marks (label-marks.ts). The fights are real ones from the
-// shadow preset, and each test first pins the events it relies on, so a change in the sim fails there.
-
 import { TICKS_PER_SECOND, createCombat, type Combat, type CombatEvent, type CombatInput } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
 import { fightFacing, fightPose, type ClipLengths } from '../src/animation.js';
@@ -31,7 +25,6 @@ function stepTo(p: Playback, fx: Effects, tick: number): void {
   fx.update();
 }
 
-/** The fight, with events added after the sim's own on their ticks. */
 function withEvents(added: readonly CombatEvent[]): (fight: Combat) => Combat {
   return (fight) => {
     const events = [...fight.events];
@@ -59,10 +52,6 @@ function withEvents(added: readonly CombatEvent[]): (fight: Combat) => Combat {
 
 const at = (q: number, r: number): Point => hexToWorld({ q, r });
 
-/**
- * The shadow preset against the traits preset, seed 4: 0 Shagrat, 1 the Olog-hai, 4 Gríma, 5 the Mouth of
- * Sauron, 7 Saruman (team A); 9 Khamûl, 10 Éomer, 12 the Ringwraith, 15 Gandalf (team B).
- */
 const shadowFight = () => fight('traits', 4);
 
 describe('the pull', () => {
@@ -103,7 +92,6 @@ describe('the pull', () => {
     const chain = fx.tethers.pulls.find((l) => l.source === 1 && l.target === 9);
     expect(chain).toMatchObject({ start: 205, end: 215, snap: false, colour: ABILITY_LOOKS['olog-hai']!.colour });
     expect(fx.tethers.pullReach(chain!, 210)).toBe(1);
-    // Dust at its feet, as for a knockback, until just after it arrives.
     expect(fx.knockDust.find((d) => d.unit === 9)).toMatchObject({ start: 205, arrive: 215 });
     stepTo(p, fx, 216);
     expect(fx.tethers.pulls.find((l) => l.target === 9)).toBeUndefined();
@@ -112,7 +100,6 @@ describe('the pull', () => {
   it('holds the chain until the pulled unit arrives, then drops it', () => {
     const { p, fx } = shadowFight();
     stepTo(p, fx, 390);
-    // Gandalf (15) is pulled from 382 to 397 and dies on 397 to the smash.
     expect(fx.tethers.pulls.find((l) => l.target === 15)).toMatchObject({ start: 382, end: 397 });
     stepTo(p, fx, 397);
     expect(p.combat.events).toContainEqual({ type: 'death', tick: 397, unit: 15, executedBy: null });
@@ -120,8 +107,6 @@ describe('the pull', () => {
   });
 
   it('reaches the unit and snaps back when the release moves nothing', () => {
-    // The shadow preset against the rohirrim preset, seed 8, with 4 stacks: the Olog-hai's grip on Éomer (14) moves
-    // nothing, and the smash lands where he stands.
     const { p, fx } = fight('rohirrim', 8, { A: 4, B: 0 });
     stepTo(p, fx, 193);
     expect(p.combat.events.filter((e) => e.type === 'displace' && e.kind === 'pull')).toEqual([]);
@@ -138,7 +123,6 @@ describe('the pull', () => {
   });
 
   it('flares at a Hobbit’s feet as it shrugs off a pull, and the chain snaps back', () => {
-    // A made-up shrug in place of the pull, on its release.
     const shrug: CombatEvent = { type: 'shrug', tick: 193, unit: 14, source: 1, status: 'pull', left: 0 };
     const { p, fx } = fight('rohirrim', 8, { A: 4, B: 0 }, withEvents([shrug]));
     stepTo(p, fx, 194);
@@ -149,7 +133,6 @@ describe('the pull', () => {
   it('makes no chain for a cast interrupted in its wind-up', () => {
     const interrupt: CombatEvent = { type: 'interrupt', tick: 195, unit: 1, source: 9, castTick: 190 };
     const { p, fx } = fight('traits', 4, undefined, (c) => {
-      // Without the sim's own displacement for that cast, as an interrupted cast has none.
       const wrapped = withEvents([interrupt])(c);
       const step = wrapped.step.bind(wrapped);
       return Object.assign(wrapped, {
@@ -180,7 +163,6 @@ describe('the mana drain', () => {
     const w = fx.tethers.wisps[0]!;
     expect(w).toMatchObject({ from: 10, to: 4, colour: ABILITY_LOOKS.grima!.colour, start: 167 });
     expect(fx.tethers.wispShare(w, 167 + (wisp / 2) * T)).toBeCloseTo(0.5, 6);
-    // Reduced motion keeps the chunk, not the wisp's flight.
     fx.still = true;
     fx.update();
     expect(fx.tethers.wispShare(w, 167 + (wisp / 2) * T)).toBe(-1);
@@ -205,7 +187,6 @@ describe('Despair', () => {
     expect(p.combat.state.units[12]!.statuses.despairPct()).toBe(25);
     const state = { grow: 0, bob: 0 };
     expect(fx.tethers.despairInto(state, fx.tethers.despairs[0]!, 200).grow).toBeCloseTo(1, 6);
-    // The Ringwraith dies on 225: the circlet goes over its grow.
     stepTo(p, fx, 226);
     expect(fx.tethers.despairs[0]!.end).toBeCloseTo(225 + TETHER_LOOKS.despair.grow * T, 9);
     stepTo(p, fx, 240);
@@ -243,7 +224,6 @@ describe('feeding the carry', () => {
     fx.tethers.feedInto(state, empty, 195 + seconds * T + 1);
     expect(state.burst).toBe(-1);
     expect(fx.tethers.fedInto({ amount: 0, strength: 0 }, 1, 195 + seconds * T + 1).strength).toBe(0);
-    // A feed of 10 earlier: full strength, and a burst as it arrives.
     const { p: q, fx: gx } = shadowFight();
     stepTo(q, gx, 167);
     const fed = gx.tethers.feeds[0]!;

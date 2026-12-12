@@ -1,49 +1,27 @@
-// The ability-sound study's sounds (README.md): every unit, in rounds, with takes built only from the
-// tones and noise bands of src/sound.ts. A take has three parts, each timed from its own moment of
-// the cast: the wind-up starting, each hit's release, and each hit's impact.
-
 import type { PlacedUnit, UnitId } from '@lotr-tactics/sim';
 import { note, type Tone } from '../../src/sound.js';
 
 export interface Take {
   readonly name: string;
   readonly idea: string;
-  /** From the cast, through the wind-up. */
   readonly cast: readonly Tone[];
-  /**
-   * From the release of hit `k`; `travel` is that hit's time to its impact, in seconds, or for a single
-   * release with several impacts, such as a charge, the time to the last.
-   */
   readonly release?: (k: number, travel: number) => readonly Tone[];
-  /** From the impact of hit `k`. */
   readonly impact: (k: number) => readonly Tone[];
 }
 
 export interface StudyUnit {
   readonly id: UnitId;
-  /** Its ability's colour in the game's effects (src/look.ts). */
   readonly colour: string;
   readonly does: string;
   readonly chips: readonly string[];
-  /** The staged fight: the caster first, at full mana, then the rest of each team. */
   readonly teams: { readonly A: readonly PlacedUnit[]; readonly B: readonly PlacedUnit[] };
-  /** Models the staging needs that aren't placed in it, such as its summons'. */
   readonly extraModels?: readonly string[];
-  /** Units of team A that start at this share of their health, so a heal has something to do. */
   readonly hurt?: { readonly units: readonly UnitId[]; readonly pct: number };
-  /** Units of team B that start at this share of their health, so a blow can kill one. */
   readonly weakened?: { readonly units: readonly PlacedUnit['unitId'][]; readonly pct: number };
   readonly takes: readonly Take[];
-  /** The take chosen for it, by its index in `takes`, once one has been (README.md, Chosen). */
   readonly chosen?: number;
-  /**
-   * For a unit whose ability has changed since its take was chosen, what the ability was: its round
-   * picks again, with the chosen take first, as the current one (README.md, The seventh round).
-   */
   readonly changed?: string;
 }
-
-// ---- Helpers, as in src/sound.ts
 
 type Wave = Tone['wave'];
 
@@ -64,7 +42,6 @@ const pluck = (name: string, at: number, gain: number, decay: number): Tone => T
 const brass = (name: string, at: number, gain: number, decay: number, lowpass = 1400): Tone => T('sawtooth', note(name), null, at, 0.05, decay, gain, lowpass);
 const drum = (at: number, gain: number): Tone[] => [T('sine', 90, 45, at, 0.003, 0.35, gain), N(180, null, 0.7, at, 0.002, 0.12, gain * 0.6)];
 
-/** Short crackles, spread by a seeded generator so a take sounds the same each time. */
 function crackle(seed: number, from: number, to: number, count: number, gain: number, hz = 2400): Tone[] {
   let s = seed;
   const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -72,8 +49,6 @@ function crackle(seed: number, from: number, to: number, count: number, gain: nu
 }
 
 const at = (unitId: PlacedUnit['unitId'], col: number, row: number): PlacedUnit => ({ unitId, star: 1, col, row, items: [] });
-
-// ---- The units
 
 export const STUDY: readonly StudyUnit[] = [
   {
@@ -306,8 +281,6 @@ export const STUDY: readonly StudyUnit[] = [
     ],
   },
 
-  // ---- The second round
-
   {
     id: 'boromir',
     chosen: 4,
@@ -519,7 +492,6 @@ export const STUDY: readonly StudyUnit[] = [
       },
     ],
   },
-  // ---- The third round
 
   {
     id: 'pippin',
@@ -695,7 +667,6 @@ export const STUDY: readonly StudyUnit[] = [
       },
     ],
   },
-  // ---- The fourth round
 
   {
     id: 'haldir',
@@ -872,7 +843,6 @@ export const STUDY: readonly StudyUnit[] = [
       },
     ],
   },
-  // ---- The fifth round
 
   {
     id: 'faramir',
@@ -1092,7 +1062,6 @@ export const STUDY: readonly StudyUnit[] = [
       },
     ],
   },
-  // ---- The sixth round: three takes each, the first built on the pick for the nearest ability
 
   {
     id: 'sam',
@@ -1321,8 +1290,6 @@ export const STUDY: readonly StudyUnit[] = [
       },
     ],
   },
-  // ---- The seventh round: the five whose abilities slice A1 of docs/roster-plan.md changed, each with
-  // its current pick first, made for the old ability, and four takes for the ability as it is now
 
   {
     id: 'hama',
@@ -1526,7 +1493,6 @@ export const STUDY: readonly StudyUnit[] = [
       },
     ],
   },
-  // ---- The eighth round: roster slice B's four (README.md, The eighth round).
   {
     id: 'grima',
     chosen: 0,
@@ -1639,7 +1605,6 @@ export const STUDY: readonly StudyUnit[] = [
       },
     ],
   },
-  // ---- The ninth round: roster slices C's and D's five (README.md, The ninth round).
   {
     id: 'gloin',
     chosen: 1,

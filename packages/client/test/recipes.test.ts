@@ -2,15 +2,12 @@ import { COMBINED_ITEM_IDS, COMPONENTS, ITEMS } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
 import { firstRecipe, forgeableCount, heldComponents, missingFor, recipeCells, recipeHeaders, recipeStatus } from '../src/recipes.js';
 
-// The recipe grid by the item tray (docs/game-spec.md section 12, Shop bar).
-
 describe('the recipe grid', () => {
   it('has a cell for every pair of components, in both orders, showing every combined item', () => {
     const cells = recipeCells([]);
     expect(cells).toHaveLength(COMPONENTS.length * COMPONENTS.length);
     expect(new Set(cells.map((c) => c.item))).toEqual(new Set(COMBINED_ITEM_IDS));
     for (const cell of cells) expect([...ITEMS[cell.item].recipe!].sort()).toEqual([cell.row, cell.col].sort());
-    // Row by row, in the data's order.
     expect(cells.slice(0, 2).map((c) => [c.row, c.col])).toEqual([
       ['blade', 'blade'],
       ['blade', 'bow'],

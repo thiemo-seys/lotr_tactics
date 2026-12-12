@@ -3,7 +3,6 @@
 
 export type LogLevel = 'info' | 'warn' | 'error';
 
-/** One thing that happened: its level, what it was, and any fields that say more. */
 export interface LogEntry {
   readonly level: LogLevel;
   readonly event: string;
@@ -12,22 +11,17 @@ export interface LogEntry {
 
 export type Logger = (entry: LogEntry) => void;
 
-/** Logs nothing: the default, for tests that don't ask. */
 export const SILENT: Logger = () => {};
 
-/** What an error says, as plain data that survives JSON. */
 export interface ErrorInfo {
   readonly name: string;
   readonly message: string;
-  /** Null when the value thrown wasn't an Error. */
   readonly stack: string | null;
 }
 
-/** Characters of a message and of a stack that are kept. */
 const MESSAGE_LENGTH = 1000;
 const STACK_LENGTH = 8000;
 
-/** What was thrown, as plain data: an Error's name, message and stack, or another value as text. */
 export function errorInfo(error: unknown): ErrorInfo {
   if (error instanceof Error) {
     return {

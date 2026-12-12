@@ -1,7 +1,3 @@
-// The docs' tables generated from packages/sim/src/data, shared by `pnpm docs:tables`, which writes
-// them, and packages/sim/test/doc-tables.test.ts, which fails when a doc differs from them. No Node
-// APIs, so the sim's tests can use it.
-
 import { DESIGN_TABLES } from './design.js';
 import { splitRegions, joinRegions } from './markdown.js';
 import { DESIGN_PHRASES, GAME_SPEC_PHRASES, SIM_SPEC_PHRASES } from './phrases.js';
@@ -11,7 +7,6 @@ import type { DocTable, Phrase } from './types.js';
 export const COMMAND = 'pnpm docs:tables';
 
 export interface Doc {
-  /** From the repository root. */
   readonly path: string;
   readonly tables: readonly DocTable[];
   readonly phrases: readonly Phrase[];
@@ -24,15 +19,11 @@ export const DOCS: readonly Doc[] = [
 ];
 
 export interface DocResult {
-  /** The doc with its tables generated. */
   readonly text: string;
-  /** The ids of the tables whose content changed. */
   readonly changed: readonly string[];
-  /** What generating can't fix: markers, hand-written cells and phrases that don't match the data. */
   readonly problems: readonly string[];
 }
 
-/** Generates a doc's tables, and finds what in it disagrees with the data that only a person can fix. */
 export function updateDoc(doc: Doc, text: string): DocResult {
   const problems: string[] = [];
   let parts: ReturnType<typeof splitRegions>;

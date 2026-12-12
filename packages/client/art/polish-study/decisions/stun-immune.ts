@@ -1,7 +1,3 @@
-// Stun immunity: Uglúk's Bred for war makes him immune to stuns for 3 s (and raises his Attack Speed);
-// Beregond's Shield bash lands on him in that time and its stun doesn't take; then it wears off.
-// Today nothing shows on the board, only an icon on his label.
-
 import * as THREE from 'three';
 import { decision } from '../decision.js';
 import { Arrow, Burst, Flight, Glow, Ring, additive, canvasTexture, easeIn, easeOut, glowSprite, groundQuad, hash, kick, ringTexture, smooth } from '../kit.js';
@@ -11,19 +7,15 @@ import { lasting, skin, skinMaterial, strike, swing, todayRing, windUp } from '.
 type K = 'ugluk' | 'beregond';
 
 interface Beats {
-  /** When the immunity comes, and when it wears off. */
   readonly start: number;
   readonly end: number;
-  /** When the Shield bash lands, its stun bouncing off. */
   readonly bash: number;
 }
 
-/** The stun's gold (look.ts, EFFECTS.stun). */
 const STUN = 0xffd34d;
 const STEEL = 0xc8d4e0;
 const SHIELD = 'M12 2.8l7.5 2.8v5.8c0 4.7-3.1 8.2-7.5 9.8-4.4-1.6-7.5-5.1-7.5-9.8V5.6z';
 
-/** The label's stun-immunity icon (icons.ts, `stun-immune`): a shield with a tick, white with a dark outline. */
 function immuneIcon(): THREE.CanvasTexture {
   return canvasTexture(128, (g) => {
     g.scale(128 / 24, 128 / 24);
@@ -40,7 +32,6 @@ function immuneIcon(): THREE.CanvasTexture {
   });
 }
 
-/** A five-pointed star, as the game's stun stars are. */
 function starGeometry(): THREE.ExtrudeGeometry {
   const shape = new THREE.Shape();
   for (let i = 0; i < 10; i++) {
@@ -54,11 +45,6 @@ function starGeometry(): THREE.ExtrudeGeometry {
   return g;
 }
 
-/**
- * The stun's three gold stars as the bash lands, as if it were taking: they come round his head, and
- * then, as it doesn't take, they are thrown off (`ricochet`), break into sparks (`shatter`), or go up
- * in smoke (`smoke`).
- */
 function bouncingStars(ctx: Ctx, c: Record<K, Actor>, b: Beats, fate: 'ricochet' | 'shatter' | 'smoke'): void {
   const material = new THREE.MeshStandardMaterial({ color: STUN, emissive: STUN, emissiveIntensity: 0.9, flatShading: true, transparent: true });
   const geometry = starGeometry();
@@ -87,7 +73,6 @@ function bouncingStars(ctx: Ctx, c: Record<K, Actor>, b: Beats, fate: 'ricochet'
         mesh.scale.setScalar(0.13 * easeOut(age / 0.06) * (fate === 'ricochet' ? 1 : 1 - 0.3 * easeIn(age / hold)));
         return;
       }
-      // Thrown off along the way it was turning, up and out, tumbling, and falling.
       const x = age - hold;
       const from = where(i, b.bash + hold);
       const a = (i / 3) * Math.PI * 2 + hold * 6;
@@ -108,9 +93,6 @@ function bouncingStars(ctx: Ctx, c: Record<K, Actor>, b: Beats, fate: 'ricochet'
   }
 }
 
-// ---------------------------------------------------------------------------------------------
-// 1. The label's shield over his head
-
 function shieldPip(ctx: Ctx, c: Record<K, Actor>, b: Beats): void {
   const texture = immuneIcon();
   const front = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: texture, color: 0xe8eef4, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
@@ -126,7 +108,6 @@ function shieldPip(ctx: Ctx, c: Record<K, Actor>, b: Beats): void {
     halo.visible = live;
     if (!live) return;
     const age = t - b.start;
-    // It drops into the stars' place over his head, turning to show its face, and swings as the bash strikes it.
     c.ugluk.head(t, spot).add(new THREE.Vector3(0, 0.12 + 0.4 * (1 - easeOut(age / 0.25)), 0));
     const struck = kick(t - b.bash, 0.45, 0.12);
     front.position.copy(spot);
@@ -140,7 +121,6 @@ function shieldPip(ctx: Ctx, c: Record<K, Actor>, b: Beats): void {
     halo.position.copy(spot);
     halo.scale.setScalar(0.55 + 0.3 * struck);
     halo.material.opacity = (0.3 + 0.5 * struck) * out * blink;
-    // A ring runs out from it as it is struck, as a struck bell's would.
     const rx = (t - b.bash) / 0.4;
     ring.visible = rx >= 0 && rx < 1;
     ring.position.copy(spot);
@@ -152,14 +132,10 @@ function shieldPip(ctx: Ctx, c: Record<K, Actor>, b: Beats): void {
   ctx.add(new Burst(ctx.root, { count: 10, at: c.ugluk.head(b.bash).add(new THREE.Vector3(0, 0.12, 0)), start: b.bash, colour: 0xffffff, size: [0.02, 0.04], speed: [2, 4], life: [0.15, 0.3], up: 0.4, glow: true, shard: true, seed: 3 }));
 }
 
-// ---------------------------------------------------------------------------------------------
-// 2. The White Hand on the ground, raised against the bash
-
 function handTexture(): THREE.CanvasTexture {
   return canvasTexture(256, (g) => {
     g.translate(128, 136);
     const hand = new Path2D();
-    // The palm and four fingers, spread, and the thumb out to the side.
     const finger = (x: number, y: number, w: number, h: number, a: number) => {
       const p = new Path2D();
       p.roundRect(-w / 2, -h, w, h + 10, w / 2);
@@ -203,7 +179,6 @@ function whiteHand(ctx: Ctx, c: Record<K, Actor>, b: Beats): void {
     const p = c.ugluk.position(t);
     if (ground.visible) {
       const age = t - b.start;
-      // Stamped down as it comes, its fingers towards his foe; it fades from the fingers as it ends.
       ground.position.set(p.x, 0.05, p.z);
       shadow.position.set(p.x, 0.045, p.z);
       const f = c.ugluk.forwardAt(t);
@@ -213,7 +188,6 @@ function whiteHand(ctx: Ctx, c: Record<K, Actor>, b: Beats): void {
       stamp.color.setHex(t - b.bash >= 0 && t - b.bash < 0.25 ? 0xffffff : 0xe6e0d4);
       field.opacity = 0.72 * g;
     }
-    // At the bash it rises before him, palm out, and the stars break on it.
     const x = (t - b.bash + 0.04) / 0.55;
     palm.visible = x >= 0 && x < 1;
     if (palm.visible) {
@@ -230,11 +204,7 @@ function whiteHand(ctx: Ctx, c: Record<K, Actor>, b: Beats): void {
   ctx.add(new Ring(ctx.root, { at: c.ugluk.position(b.start).setY(0.05), start: b.start, seconds: 0.4, from: 0.3, to: 1.2, colour: 0xf2eee6, opacity: 0.8, width: 0.08, sides: 6 }));
 }
 
-// ---------------------------------------------------------------------------------------------
-// 3. Battle fury: a heartbeat of heat in him, steam off his shoulders
-
 function fury(ctx: Ctx, c: Record<K, Actor>, b: Beats): void {
-  // Two beats a second, the second softer, as a heart's.
   const beat = (t: number) => {
     const x = ((t - b.start) * 1.6) % 1;
     return kick(x, 0.22, 0.25) + 0.6 * kick(x - 0.22, 0.22, 0.25);
@@ -256,7 +226,6 @@ function fury(ctx: Ctx, c: Record<K, Actor>, b: Beats): void {
       const x = (t - born) / period;
       s.visible = born >= b.start && born < b.end - 0.2;
       if (!s.visible) return;
-      // Steam off each shoulder, in time with the beat.
       const side = i % 2 === 0 ? 1 : -1;
       const f = c.ugluk.forwardAt(t);
       const across = new THREE.Vector3(f.z, 0, -f.x);
@@ -265,15 +234,11 @@ function fury(ctx: Ctx, c: Record<K, Actor>, b: Beats): void {
       s.material.opacity = 0.5 * Math.sin(Math.PI * Math.min(1, x * 1.2));
     });
   });
-  // He shrugs the stun off: a shove of heat out from him, and the stars go up in smoke.
   ctx.add(new Ring(ctx.root, { at: c.ugluk.position(b.bash).setY(0.05), start: b.bash + 0.05, seconds: 0.4, from: 0.4, to: 1.5, colour: 0xff7a3a, opacity: 0.9, width: 0.1, blending: THREE.AdditiveBlending }));
   ctx.add(new Burst(ctx.root, { count: 14, at: c.ugluk.chest(b.bash), start: b.bash + 0.05, colour: 0xff8a4a, size: [0.02, 0.04], speed: [2, 4], life: [0.25, 0.45], up: 0.6, glow: true, seed: 7 }));
   ctx.add(new Burst(ctx.root, { count: 12, at: c.ugluk.chest(b.start), start: b.start, colour: 0xff8a4a, size: [0.02, 0.04], speed: [1.5, 3], life: [0.3, 0.5], up: 1.2, glow: true, seed: 8 }));
   bouncingStars(ctx, c, b, 'smoke');
 }
-
-// ---------------------------------------------------------------------------------------------
-// 4. Stakes: a ring of iron-shod stakes driven into the ground round him
 
 function stakes(ctx: Ctx, c: Record<K, Actor>, b: Beats): void {
   const geometry = new THREE.CylinderGeometry(0.06, 0.075, 0.55, 5);
@@ -307,7 +272,6 @@ function stakes(ctx: Ctx, c: Record<K, Actor>, b: Beats): void {
     posts.forEach((post, i) => {
       post.visible = live;
       if (!live) return;
-      // Slammed down one after another, leaning out; they shudder at the bash, and sink as it ends.
       const a = face + Math.PI / COUNT + (i / COUNT) * Math.PI * 2;
       const drop = easeOut((age - i * 0.03) / 0.12);
       const radius = 0.52;
@@ -321,15 +285,11 @@ function stakes(ctx: Ctx, c: Record<K, Actor>, b: Beats): void {
     band.rotation.z = face;
     band.scale.setScalar(1.12);
   });
-  // Dust as they go in, sparks off the iron at the bash.
   ctx.add(new Burst(ctx.root, { count: 14, at: c.ugluk.position(b.start).setY(0.08), start: b.start + 0.08, colour: 0x8a7660, size: [0.07, 0.13], speed: [0.8, 1.8], life: [0.4, 0.7], up: 0.25, gravity: 1, shape: 'puff', opacity: 0.7, seed: 9 }));
   const front = c.ugluk.position(b.bash).addScaledVector(c.ugluk.forwardAt(b.bash), 0.5).setY(0.45);
   ctx.add(new Burst(ctx.root, { count: 14, at: front, start: b.bash, colour: 0xffe0a0, size: [0.02, 0.04], speed: [2, 4], life: [0.15, 0.35], up: 0.5, glow: true, shard: true, seed: 10 }));
   bouncingStars(ctx, c, b, 'ricochet');
 }
-
-// ---------------------------------------------------------------------------------------------
-// 5. AAA: an iron skin
 
 function ironSkin(ctx: Ctx, c: Record<K, Actor>, b: Beats): void {
   const material = skinMaterial({ colour: STEEL, pattern: 'plates', rim: 1.6, inflate: 0.018 });
@@ -348,7 +308,6 @@ function ironSkin(ctx: Ctx, c: Record<K, Actor>, b: Beats): void {
     const age = t - b.start;
     const u = material.uniforms;
     u.time.value = t;
-    // Plates close up him from his feet as it comes; a flash runs over him at the bash; it peels away down him as it ends.
     const closing = age >= 0 && age < 0.45;
     const peeling = t >= b.end - 0.35 && t < b.end;
     u.sweep.value = closing ? -0.1 + age * 4 : peeling ? 1.6 - ((t - (b.end - 0.35)) / 0.35) * 1.8 : t >= b.bash && t < b.bash + 0.35 ? (t - b.bash) * 5 : -9;
@@ -362,7 +321,6 @@ function ironSkin(ctx: Ctx, c: Record<K, Actor>, b: Beats): void {
     (pool.material as THREE.MeshBasicMaterial).opacity = 0.22 * g + 0.5 * kick(t - b.bash, 0.4, 0.1);
     rim.material.opacity = 0.8 * g;
     rimGlow.material.opacity = g * (0.35 + 0.15 * Math.sin(t * 4)) + kick(t - b.bash, 0.35, 0.1);
-    // Cold steel light on him while it lasts, flaring at the bash.
     const k = g * 0.9 + 6 * kick(t - b.bash, 0.35, 0.06) + 3 * kick(age, 0.4, 0.1);
     if (k > 0.01) {
       const light = ctx.light(0);
@@ -371,7 +329,6 @@ function ironSkin(ctx: Ctx, c: Record<K, Actor>, b: Beats): void {
       light.intensity = Math.max(light.intensity, k);
     }
   });
-  // The bash: sparks off him where the shield strikes, the stars breaking, a hit-stop, a shake, a flash.
   const contact = c.ugluk.chest(b.bash).lerp(c.beregond.chest(b.bash), 0.4);
   const towards = c.beregond.chest(b.bash).sub(c.ugluk.chest(b.bash)).normalize();
   ctx.add(new Burst(ctx.root, { count: 26, at: contact, start: b.bash, colour: 0xfff2d0, size: [0.02, 0.05], speed: [3, 6], life: [0.2, 0.45], up: 0.5, gravity: 5, glow: true, shard: true, towards, spread: 1.4, seed: 11 }));
@@ -381,13 +338,10 @@ function ironSkin(ctx: Ctx, c: Record<K, Actor>, b: Beats): void {
   ctx.shake(b.bash, 0.08);
   ctx.screen(b.bash, '#eef4ff', 0.16, 0.25);
   bouncingStars(ctx, c, b, 'shatter');
-  // As it comes: sparks up him and a small shake; as it ends, grey flakes of iron fall off him.
   ctx.add(new Burst(ctx.root, { count: 18, at: c.ugluk.position(b.start).setY(0.3), start: b.start, colour: STEEL, size: [0.02, 0.04], speed: [1.5, 3], life: [0.3, 0.5], up: 1.6, gravity: 1, glow: true, shard: true, seed: 12 }));
   ctx.shake(b.start + 0.1, 0.03);
   ctx.add(new Burst(ctx.root, { count: 22, at: c.ugluk.chest(b.end - 0.2), start: b.end - 0.3, colour: 0x8a9098, size: [0.03, 0.06], speed: [0.6, 1.4], life: [0.4, 0.7], up: 0.3, gravity: 8, shard: true, stagger: 0.25, seed: 13 }));
 }
-
-// ---------------------------------------------------------------------------------------------
 
 export default decision<Beats, K>({
   id: 'stun-immune',
@@ -405,9 +359,7 @@ export default decision<Beats, K>({
     c.ugluk.face = c.beregond;
     const start = windUp(ctx, c.ugluk, 0.25, 0.4, 0xd04a2a);
     const end = start + 3;
-    // His Attack Speed buff, as the game draws it today: its ring under him.
     todayRing(ctx, c.ugluk, start, start + 4, 0xffd34d, 0.86);
-    // His shots, faster while buffed: an arrow each, as the game draws them.
     for (const [t, speed] of [
       [1.2, 1.25],
       [1.95, 1.25],
@@ -424,7 +376,6 @@ export default decision<Beats, K>({
       c.beregond.damage(lands, 0.05);
       ctx.number(c.beregond, lands, '50', NUMBER_COLOURS.physical);
     }
-    // Beregond's Shield bash: its blow lands, and its stun doesn't.
     const bash = windUp(ctx, c.beregond, 1.45, 0.4, 0xdfe6f0);
     strike(ctx, c.beregond, c.ugluk, bash, 0.12, 2);
     swing(ctx, c.beregond, c.ugluk, 2.75, 0.06);
@@ -437,7 +388,6 @@ export default decision<Beats, K>({
     name: 'Today',
     blurb: 'The game as it is.',
     build(ctx, c, b) {
-      // The label's icon, standing in for the label: a small shield with a tick over his bar.
       const icon = glowSprite(ctx.root, 0xffffff, { map: immuneIcon(), blending: THREE.NormalBlending, order: 13, depthTest: false });
       ctx.each((t) => {
         icon.visible = t >= b.start && t < b.end;

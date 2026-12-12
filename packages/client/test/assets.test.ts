@@ -2,9 +2,6 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ASSETS, assetUrl, type AssetKind } from '../src/assets.js';
 
-// Every file the client loads from public/, by kind (src/assets.ts, docs/ip-swap.md): replacing one is
-// replacing its file, so each kind's folder holds its files under the names the client asks for.
-
 const KINDS = Object.keys(ASSETS) as AssetKind[];
 const SRC = new URL('../src/', import.meta.url);
 

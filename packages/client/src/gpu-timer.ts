@@ -1,19 +1,11 @@
-// How long the GPU takes to draw a frame, for the performance stats (docs/viewer-spec.md section 6,
-// Performance stats), with WebGL2's timer queries where the browser offers them: Chromium does on
-// most desktops, and Firefox and Safari don't. Each frame's answer comes a few frames later.
-
-/** The extension's constants, which TypeScript's DOM types don't name. */
 interface TimerQueryExt {
   readonly TIME_ELAPSED_EXT: number;
   readonly GPU_DISJOINT_EXT: number;
 }
 
-/** Queries waiting for their answer at most; past it, frames aren't timed until one comes back. */
 const WAITING = 8;
-/** How much of each new frame's time goes into the running average. */
 const SMOOTHING = 0.1;
 
-/** Times the GPU's work between `begin` and `end`, as a running average over the frames drawn. */
 export class GpuTimer {
   private readonly ext: TimerQueryExt | null;
   private readonly waiting: WebGLQuery[] = [];
@@ -24,12 +16,10 @@ export class GpuTimer {
     this.ext = gl.getExtension('EXT_disjoint_timer_query_webgl2') as TimerQueryExt | null;
   }
 
-  /** Whether the browser can time the GPU. */
   get available(): boolean {
     return this.ext !== null;
   }
 
-  /** The GPU's average time for a drawn frame, in milliseconds, or null before the first answer. */
   get ms(): number | null {
     return this.average;
   }
@@ -41,7 +31,6 @@ export class GpuTimer {
     this.running = query;
   }
 
-  /** The frame's work is done; only a frame the scene drew is counted, since one it skipped costs the GPU nothing. */
   end(drawn: boolean): void {
     if (this.ext === null || this.running === null) return;
     this.gl.endQuery(this.ext.TIME_ELAPSED_EXT);
@@ -51,7 +40,6 @@ export class GpuTimer {
     this.collect();
   }
 
-  /** Takes in the answers that have come, oldest first, discarding them all if the GPU's clock was disturbed. */
   private collect(): void {
     const { gl } = this;
     const disjoint = gl.getParameter(this.ext!.GPU_DISJOINT_EXT) as boolean;
@@ -67,7 +55,6 @@ export class GpuTimer {
     }
   }
 
-  /** Forgets the average and every query, as when the stats are switched off. */
   reset(): void {
     if (this.running !== null && this.ext !== null) this.gl.endQuery(this.ext.TIME_ELAPSED_EXT);
     for (const query of [...this.waiting, ...(this.running === null ? [] : [this.running])]) this.gl.deleteQuery(query);

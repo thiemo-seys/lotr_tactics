@@ -1,15 +1,9 @@
-// Unit stat templates and scaling (docs/design.md section 5, docs/sim-spec.md section 7).
-// All numbers are placeholders until balancing. Percentages are whole numbers.
-
 export type TemplateId = 'tank' | 'bruiser' | 'fighter' | 'skirmisher' | 'archer' | 'caster' | 'support';
 
-/** Stats of a 1★, 1-cost unit. */
 export interface StatTemplate {
   readonly health: number;
   readonly attackDamage: number;
-  /** Attacks per second. */
   readonly attackSpeed: number;
-  /** In hexes. A unit can set its own (sim-spec 7.1). */
   readonly range: number;
   readonly armor: number;
   readonly magicResist: number;
@@ -27,13 +21,8 @@ export const TEMPLATES: Readonly<Record<TemplateId, StatTemplate>> = {
   support: { health: 500, attackDamage: 35, attackSpeed: 0.6, range: 3, armor: 20, magicResist: 20, startMana: 40, maxMana: 80 },
 };
 
-/**
- * The melee templates, whose units strike with blows whatever their Range; units on the others fire
- * projectiles (sim-spec 7.2 and 9).
- */
 export const MELEE_TEMPLATES: ReadonlySet<TemplateId> = new Set(['tank', 'bruiser', 'fighter', 'skirmisher']);
 
-/** Stats every unit starts with, whatever its template. */
 export const SHARED_STATS = {
   abilityPower: 100,
   critChancePct: 25,
@@ -41,19 +30,15 @@ export const SHARED_STATS = {
   dodgePct: 0,
 } as const;
 
-/** Added for each cost step above 1. */
 export const COST_SCALING = {
   healthAndDamagePct: 15,
   armorAndMagicResist: 5,
 } as const;
 
-/** Health and Attack Damage multiplier at 1★ / 2★ / 3★. */
 export const STAR_PCT = [100, 180, 324] as const;
 
-/** The largest stat tweak a unit may have, in percent either way. */
 export const MAX_STAT_TWEAK_PCT = 10;
 
-/** The summon from the Orc trait and Gothmog's ability. Stage-dependent stats grow per stage after 1. */
 export const ORC_GRUNT_STATS = {
   health: 300,
   healthPerStage: 100,

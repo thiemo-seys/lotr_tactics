@@ -41,7 +41,6 @@ describe('a game against bots', () => {
         const fight = yourFight(last.round, 0);
         if (fight !== null) expect(fight.home === 0 ? 'A' : 'B').toBe(yourTeam(fight, 0));
       }
-      // The person never buys anything: Ready in planning and after fights, and the timer in Councils.
       if (state.step.kind !== 'council' && state.me.placement === null) connection.send({ type: 'ready' });
       else {
         host.time += state.step.ms!;
@@ -64,7 +63,6 @@ describe('a game against bots from a link', () => {
   });
 });
 
-/** A WebSocket that a test opens, answers and reads, kept in `FakeSocket.all`. */
 class FakeSocket {
   static readonly OPEN = 1;
   static all: FakeSocket[] = [];
@@ -103,7 +101,6 @@ class FakeSocket {
   }
 }
 
-/** Session storage that lasts across the test's reloads, as a tab's does. */
 function fakeStorage() {
   const items = new Map<string, string>();
   return {
@@ -125,7 +122,6 @@ describe('SocketConnection', () => {
   });
   afterEach(() => vi.unstubAllGlobals());
 
-  /** A page's connection, as play.ts opens one, with what it passes on and how often it reloaded. */
   function connect(build = page.build) {
     const got = { messages: [] as ServerMessage[], closed: [] as string[], reloads: 0 };
     const connection = new SocketConnection(
@@ -159,7 +155,6 @@ describe('SocketConnection', () => {
     expect(stale.socket.sent).toEqual([{ type: 'hello', protocol: PROTOCOL_VERSION }]);
     expect(stale.got.closed).toEqual([]);
 
-    // The reloaded page has the server's build, and its seat.
     expect(takeUpdated()).toBe(true);
     expect(takeUpdated()).toBe(false);
     expect(savedSeat()).toEqual({ code: 'ABCDE', token: 't' });
@@ -177,7 +172,6 @@ describe('SocketConnection', () => {
     first.socket.receive({ type: 'welcome', protocol: PROTOCOL_VERSION, build: page.build });
     expect(first.got.reloads).toBe(1);
 
-    // The reload brought the old build again, as a cache might.
     const again = connect('0.2.0-old');
     again.connection.send({ type: 'create', name: 'Frodo' });
     again.socket.open();
@@ -185,7 +179,6 @@ describe('SocketConnection', () => {
     expect(again.got.reloads).toBe(0);
     expect(again.socket.sent.at(-1)).toEqual({ type: 'create', name: 'Frodo' });
 
-    // A refusal forgets the seat, which this page can't play in.
     storage.setItem('lotr-tactics-seat', JSON.stringify({ code: 'ABCDE', token: 't' }));
     const newer = connect('0.2.0-old');
     newer.socket.open();
@@ -231,7 +224,6 @@ describe('SocketConnection', () => {
       const next = FakeSocket.all.at(-1)!;
       expect(next).not.toBe(socket);
       next.open();
-      // What the page sends waits for this connection's welcome too, and goes after the rejoin.
       connection.send({ type: 'ready' });
       expect(next.sent).toEqual([{ type: 'hello', protocol: PROTOCOL_VERSION }]);
       next.receive({ type: 'welcome', protocol: PROTOCOL_VERSION, build: DEV_BUILD });
@@ -272,7 +264,6 @@ describe('SocketConnection stats', () => {
     connection.ping();
     socket.open();
     connection.ping();
-    // Not queued behind the handshake, where it would be timed late: dropped until the welcome.
     expect(socket.sent).toEqual([{ type: 'hello', protocol: PROTOCOL_VERSION }]);
     expect(connection.net.state).toBe('open');
     socket.receive({ type: 'welcome', protocol: PROTOCOL_VERSION, build: DEV_BUILD });
@@ -284,7 +275,6 @@ describe('SocketConnection stats', () => {
     socket.receive({ type: 'pong', id: 1 });
     expect(got).toEqual([]);
     expect(connection.net.roundTrips(clock)!.last).toBe(20);
-    // Two messages each way, counted in bytes as they go over the socket.
     expect([connection.net.sentMessages, connection.net.receivedMessages]).toEqual([2, 2]);
     expect(connection.net.sentBytes).toBe(JSON.stringify({ type: 'hello', protocol: PROTOCOL_VERSION }).length + JSON.stringify(ping).length);
     connection.close();
@@ -309,7 +299,6 @@ describe('SocketConnection stats', () => {
       socket.receive({ type: 'joined', code: 'ABCDE', seat: 0, token: 't' });
       socket.close();
       expect([connection.net.state, connection.net.reconnects]).toEqual(['reconnecting', 0]);
-      // The first attempt fails, as while the server is down.
       vi.advanceTimersByTime(1000);
       FakeSocket.all.at(-1)!.close();
       expect([connection.net.state, connection.net.reconnects]).toEqual(['reconnecting', 0]);

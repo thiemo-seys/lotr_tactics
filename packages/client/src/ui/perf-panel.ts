@@ -1,9 +1,3 @@
-// The performance stats panel (docs/viewer-spec.md section 6, Performance stats), on both pages
-// while the person has switched it on: the frame rate and frame times, what the renderer draws and
-// how long the GPU takes, where each frame's CPU time goes, the connection to the game server, and
-// what the page shows. Copy stats puts all of it on the clipboard as JSON, for a bug report. Its
-// counting is in perf-stats.ts, net-stats.ts and gpu-timer.ts.
-
 import { PROTOCOL_VERSION } from '@lotr-tactics/server';
 import type { WebGLRenderer } from 'three';
 import { CAPPED_FPS, type FrameCap } from '../frame-cap.js';
@@ -14,31 +8,22 @@ import { el, icon, rebuild, setText, show, toggle } from './dom.js';
 import { drawGraph } from './perf-graph.js';
 import '../styles/perf-panel.css';
 
-/** The scene the panel times and counts: its renderer, its ambience, and its draw. */
 export interface PerfScene {
   readonly renderer: WebGLRenderer;
   readonly arena: { readonly ambience: unknown };
   render(): void;
 }
 
-/** What the page tells the panel. */
 export interface PerfSource {
-  /** Which page: the viewer or the play page. */
   readonly page: 'viewer' | 'play';
-  /** The fight or game on screen, as rows. */
   game(): readonly StatRow[];
-  /** More for Copy stats than the rows give, such as a fight link. */
   extra?(): Record<string, unknown>;
-  /** The connection to the game server, if the page has one now. */
   net?(): { readonly net?: NetStats; ping?(): void } | null;
 }
 
-/** How often the panel's numbers change, in milliseconds: often enough to follow, slowly enough to read. */
 const SHOW_MS = 250;
-/** How often the round trip to the server is timed while the panel is on. */
 const PING_MS = 2000;
 const OPEN_KEY = 'lotr-tactics-perf-stats-open';
-/** A mark for each pace, so it isn't told by colour alone. */
 const PACE_MARK: Record<Pace, string> = { smooth: '●', uneven: '◆', slow: '▲' };
 
 interface Memory {
@@ -46,10 +31,6 @@ interface Memory {
   readonly jsHeapSizeLimit: number;
 }
 
-/**
- * Times a page's frames and shows the stats. The page's frame loop calls `begin`, `lap` after each
- * part of its work, `draw` around the scene's draw, and `end`; while it is off, each is a check.
- */
 export class PerfPanel {
   readonly root: HTMLElement;
   private readonly probe = new FrameProbe(() => performance.now());
@@ -63,7 +44,6 @@ export class PerfPanel {
   private open = readOpen();
   private shownAt = -Infinity;
   private pingedAt = -Infinity;
-  /** What the renderer drew in the last frame it drew. */
   private drawn = { calls: 0, triangles: 0 };
   private copied: ReturnType<typeof setTimeout> | undefined;
 
@@ -114,7 +94,6 @@ export class PerfPanel {
       this.shownAt = -Infinity;
       if (event.detail > 0) this.openButton.blur();
     });
-    // A hidden tab runs no frames: the first one back isn't counted as one frame as long as it was away.
     document.addEventListener('visibilitychange', () => this.probe.skipGap());
     this.copyButton.addEventListener('click', (event) => {
       this.copy();
@@ -126,7 +105,6 @@ export class PerfPanel {
     return this.probe.on;
   }
 
-  /** Switches the stats on or off. While off, nothing is counted and the renderer counts as it did. */
   set on(on: boolean) {
     if (on === this.probe.on) return;
     this.probe.on = on;
@@ -134,7 +112,6 @@ export class PerfPanel {
     this.gpu.reset();
     this.shownAt = -Infinity;
     this.pingedAt = -Infinity;
-    // The scene draws in several passes; the counts are of all of them, so they are reset once a frame here.
     this.renderer.info.autoReset = !on;
     this.renderer.info.reset();
     if (!on) this.source.net?.()?.net?.stop();
@@ -149,7 +126,6 @@ export class PerfPanel {
     this.probe.lap(part);
   }
 
-  /** Draws the scene, timing it on the CPU as `part` and on the GPU, and counting what it drew. */
   draw(part: string): void {
     if (!this.probe.on) {
       this.scene.render();
@@ -159,7 +135,6 @@ export class PerfPanel {
     const before = info.render.frame;
     this.gpu.begin();
     this.scene.render();
-    // The scene skips a frame where nothing on screen moves.
     const drawn = info.render.frame !== before;
     this.gpu.end(drawn);
     if (drawn) {
@@ -173,7 +148,6 @@ export class PerfPanel {
   end(now: number): void {
     if (!this.probe.on) return;
     this.probe.end();
-    // A connection is counted from the first frame the stats see it, a new one after a game ends too.
     const link = this.source.net?.() ?? null;
     if (link?.net !== undefined && !link.net.counting) link.net.start();
     if (now - this.pingedAt >= PING_MS) {
@@ -206,7 +180,6 @@ export class PerfPanel {
 
   private frameRows(frames: FrameSummary): StatRow[] {
     const cap = this.cap();
-    // The frame rate and the average frame time are on the panel's first line.
     return [
       ['Drawn', `${frames.drawn} a second`],
       ['Worst frame', formatMs(frames.worstMs)],
@@ -255,7 +228,6 @@ export class PerfPanel {
     ];
   }
 
-  /** The frame rate cap, if it is on. */
   private cap(): number | null {
     return this.frameCap.on ? CAPPED_FPS : null;
   }
@@ -267,7 +239,6 @@ export class PerfPanel {
     this.openButton.setAttribute('aria-label', this.open ? 'Fewer stats' : 'More stats');
   }
 
-  /** Everything the panel knows, as JSON, on the clipboard; where the page can't use it, shown to copy by hand. */
   private copy(): void {
     const text = JSON.stringify(this.report(performance.now()), null, 2);
     const byHand = () => void prompt('Copy the stats:', text);
@@ -302,27 +273,22 @@ export class PerfPanel {
   }
 }
 
-/** A number to a tenth, for Copy stats. */
 const tenths = (n: number) => Math.round(n * 10) / 10;
 
-/** A frame summary's numbers to a tenth. */
 function rounded(summary: FrameSummary): Record<string, number | null> {
   return Object.fromEntries(Object.entries(summary).map(([key, value]: [string, number | null]) => [key, value === null ? null : tenths(value)]));
 }
 
-/** Rows as a description list, rebuilt only when they change. */
 function fill(section: HTMLElement, rows: readonly StatRow[]): void {
   rebuild(section, rows.map(([label, value]) => `${label}:${value}`).join('|'), () =>
     rows.map(([label, value]) => el('div', '', el('dt', '', label), el('dd', '', value))),
   );
 }
 
-/** The JS heap, which only Chromium tells. */
 function heap(): Memory | null {
   return (performance as Performance & { memory?: Memory }).memory ?? null;
 }
 
-/** The graphics card, as the browser names it: some name it only through the debug extension. */
 function gpuName(gl: WebGLRenderingContext | WebGL2RenderingContext): string {
   const named = String(gl.getParameter(gl.RENDERER));
   if (named !== 'WebKit WebGL') return named;
@@ -341,7 +307,5 @@ function readOpen(): boolean {
 function saveOpen(open: boolean): void {
   try {
     localStorage.setItem(OPEN_KEY, open ? 'open' : 'closed');
-  } catch {
-    // The choice just isn't remembered.
-  }
+  } catch {}
 }

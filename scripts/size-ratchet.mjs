@@ -1,48 +1,21 @@
 /* global console, process */
-// The size ratchet: source files may not grow past a cap, and the ones already past it may only
-// shrink (CLAUDE.md, Conventions; docs/sim-spec.md section 3, Where new code goes). `pnpm lint`
-// runs it, so CI and `pnpm check` do too.
-//
-//   node scripts/size-ratchet.mjs            check every source file against the cap and the budget
-//   node scripts/size-ratchet.mjs --update   lower budgets to the files' current counts, drop the
-//                                            files now within the cap, then check
-//
-// It counts every line, blank lines and comments included, as an editor numbers them. The budget,
-// size-budget.json next to this script, lists each file already over the cap with its count. Only
-// `--update` writes it, and it never raises a budget or adds a file: a file over its budget or over
-// the cap is split instead. Raising one by hand is a decision for the review of that change.
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-/**
- * The most lines a source file may have unless the budget lists it. About the 90th percentile of the
- * source files when the ratchet came in (median 109 lines): every module written as one part of the
- * game fits, and the ones past it are the few that had taken on many parts, plus big tables.
- */
 export const CAP = 500;
 
-/**
- * Where the source files are, from the repository's root: each package's `src` and `scripts`, and
- * these scripts. Tests aren't counted: each follows its module and grows with its cases. Nor is
- * `packages/client/art`, which the game never loads: its Python scripts each build one model, arena
- * or piece of music offline, so their length is that thing's detail; its item designs are drawings,
- * one item to a function; and its studies are finished, kept as a record.
- */
 export const ROOTS = ['packages/*/src', 'packages/*/scripts', 'scripts'];
 
-/** The kinds of source file counted. */
 export const EXTENSIONS = ['.ts', '.mts', '.js', '.mjs', '.css'];
 
-/** Folders never looked into. */
 const SKIPPED = new Set(['node_modules', 'dist', 'coverage']);
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const BUDGET_FILE = path.join(import.meta.dirname, 'size-budget.json');
 const COMMAND = 'pnpm size --update';
 
-/** A file's lines as an editor numbers them: a last line without a newline counts, a final newline starts none. */
 export function countLines(text) {
   if (text.length === 0) return 0;
   let lines = 0;
@@ -50,11 +23,6 @@ export function countLines(text) {
   return text.endsWith('\n') ? lines : lines + 1;
 }
 
-/**
- * What breaks the ratchet, by file in path order: `counts` maps each source file's path to its lines
- * and `budget` each budgeted file's path to its budget. Each problem has the file's `path`, its
- * `kind`, and a `message` that says what to do.
- */
 export function checkSizes(counts, budget, cap = CAP) {
   const problems = [];
   const paths = [...new Set([...Object.keys(counts), ...Object.keys(budget)])].sort();
@@ -98,11 +66,6 @@ export function checkSizes(counts, budget, cap = CAP) {
   return problems;
 }
 
-/**
- * The budget `--update` writes: each budgeted file still over the cap at the lower of its budget and
- * its lines, in path order. Files gone or now within the cap drop out. It never raises a budget and
- * never adds a file, so a file that grew or a new one over the cap still fails the check.
- */
 export function lowerBudget(counts, budget, cap = CAP) {
   const lowered = {};
   for (const file of Object.keys(budget).sort()) {
@@ -113,7 +76,6 @@ export function lowerBudget(counts, budget, cap = CAP) {
   return lowered;
 }
 
-/** The folders a root's pattern names under `base`, where `*` is any one folder. */
 function expandRoot(base, root) {
   let dirs = [base];
   for (const part of root.split('/')) {
@@ -131,7 +93,6 @@ function expandRoot(base, root) {
   return dirs;
 }
 
-/** Every source file under the roots, by path relative to `base` with `/` between folders, with its lines. */
 export function sourceCounts(base = ROOT, roots = ROOTS) {
   const counts = {};
   const walk = (dir) => {

@@ -1,5 +1,3 @@
-// Tests for the Python comment and docstring check (check-python-comments.py), run by `pnpm test` with Node's own test runner.
-
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';

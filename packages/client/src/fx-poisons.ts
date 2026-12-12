@@ -1,10 +1,3 @@
-// Draws roster slice D's poison that poisons.ts says is live (docs/viewer-spec.md section 5, Poison and
-// Wounded): drops of venom gathering at a poisoned unit's chest and falling to the ground, each
-// leaving a small ring where it lands, or under reduced motion a still bead at the chest. Part of
-// FxView (fx.ts): its glows and sparks are FxView's shared layers, and its drops, their rims and the
-// rings are layers FxView begins, ends and disposes with the rest, so a frame adds no draw call for a
-// unit that isn't poisoned and allocates nothing.
-
 import * as THREE from 'three';
 import { hash } from './easing.js';
 import type { Effects } from './effects.js';
@@ -15,10 +8,8 @@ import type { MutablePoint, Playback } from './playback.js';
 import { POISON_LOOKS } from './poison-looks.js';
 import type { DropState } from './poisons.js';
 
-/** How many drops, and rings, can be on screen at once; more are left out. */
 const CAPACITY = 96;
 
-/** A teardrop one unit tall about its middle, its point up, in six facets round. */
 function teardrop(): THREE.BufferGeometry {
   const profile = [
     [0, -0.5],
@@ -32,19 +23,13 @@ function teardrop(): THREE.BufferGeometry {
 }
 
 export class PoisonView {
-  /** The drops: faceted, lit like the models, in the venom's dark green. */
   private readonly drops: Layer;
-  /** A pale rim round each, its back faces a little larger, so the drop's shape reads on any ground. */
   private readonly rims: Layer;
-  /** The ring each leaves where it lands, flat on the ground. */
   private readonly rings: Layer;
-  /** Its own layers, for FxView to begin, end, compile and dispose with its others. */
   readonly layers: readonly Layer[];
 
-  // Scratch, so a frame allocates nothing.
   private readonly matrix = new THREE.Matrix4();
   private readonly q = new THREE.Quaternion();
-  /** Turns a drop's point to the top of the screen, so its shape reads from the camera's height. */
   private readonly upright = new THREE.Quaternion();
   private readonly up = new THREE.Vector3();
   private readonly toCamera = new THREE.Vector3();
@@ -56,7 +41,6 @@ export class PoisonView {
   private readonly at: MutablePoint = { x: 0, z: 0 };
   private readonly drop: DropState = { fall: 0, size: 0, ring: -1 };
 
-  /** `billboard` turns a glow to face the camera, as FxView keeps it each frame. */
   constructor(
     private readonly shared: SharedLayers,
     private readonly billboard: THREE.Quaternion,
@@ -69,10 +53,8 @@ export class PoisonView {
     this.layers = [this.rims, this.drops, this.rings];
   }
 
-  /** Fills the layers from the poisons live at `time`. */
   draw(fx: Effects, playback: Playback, units: FxUnits, time: number): void {
     const poisons = fx.poisons;
-    // Towards the camera and to its right, along the ground, inside the turned group.
     this.toCamera.copy(FORWARD).applyQuaternion(this.billboard).setY(0).normalize();
     this.side.set(1, 0, 0).applyQuaternion(this.billboard).setY(0).normalize();
     this.upright.setFromUnitVectors(UP, this.up.copy(UP).applyQuaternion(this.billboard));
@@ -83,7 +65,6 @@ export class PoisonView {
       const { x, z } = playback.positionInto(this.at, drip.unit, Math.min(time, drip.died));
       const chest = units.chest(drip.unit);
       if (poisons.still) {
-        // A still bead of venom at the chest, a little towards the camera.
         const grow = poisons.beadSize(drip, time);
         if (grow <= 0.001) continue;
         this.p.set(x, chest, z).addScaledVector(this.toCamera, ahead);
@@ -93,14 +74,12 @@ export class PoisonView {
       const last = poisons.lastDrop(drip, time);
       for (let k = poisons.firstDrop(drip, time); k <= last; k++) {
         if (!poisons.dropInto(this.drop, drip, k, time)) continue;
-        // Each drop gathers at its own spot across the chest, to one side and then the other.
         const across = (k % 2 === 0 ? 1 : -1) * spread * (0.55 + 0.45 * hash(drip.unit * 131 + k, 7));
         this.p.set(x, chest, z).addScaledVector(this.toCamera, ahead).addScaledVector(this.side, across);
         const ground = POISON_LOOKS.ring.ground;
         if (this.drop.ring < 0) {
           this.p.y = chest + (ground + size / 2 - chest) * this.drop.fall;
           this.put(this.p, size * this.drop.size, colour, rim, rimScale);
-          // A faint sickly glow behind it as it gathers.
           if (this.drop.fall === 0) this.glow(this.p, glow * this.drop.size, glowColour, 0.5 * this.drop.size);
         } else {
           this.ring(this.p.setY(ground), this.drop.ring, drip.unit * 131 + k, time < drip.died ? 1 : 0.5);
@@ -109,7 +88,6 @@ export class PoisonView {
     }
   }
 
-  /** A drop, its point to the top of the screen, `height` tall, with its pale rim round it. */
   private put(at: THREE.Vector3, height: number, colour: number, rim: number, rimScale: number): void {
     if (height <= 0.001) return;
     this.matrix.compose(at, this.upright, this.s.set(height * 0.9, height, height * 0.9));
@@ -118,7 +96,6 @@ export class PoisonView {
     this.rims.put(this.matrix, this.colour.setHex(rim));
   }
 
-  /** A drop's ring on the ground, spreading and fading, with a few tiny splashes round it. */
   private ring(at: THREE.Vector3, share: number, seed: number, strength: number): void {
     const { size, sparks, spark } = POISON_LOOKS.ring;
     const r = size * (0.3 + 0.7 * (1 - (1 - share) ** 2));

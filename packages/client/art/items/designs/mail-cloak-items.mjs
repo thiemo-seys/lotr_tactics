@@ -1,12 +1,8 @@
-// Batch 4: Mithril Shirt, Dragon-helm, Star of Elendil, Elven Cloak, Elven Rope, Phial of Galadriel.
 import { INK, blur, gem, gold, rays, silver, sparkle } from '../kit.mjs';
 import { mithril, phial } from './examples.mjs';
 
 const f = (n) => n.toFixed(2);
 
-// ---- local helpers
-
-/** A mail pattern and the shading over it. */
 const mailDefs = (p) => `<pattern id="${p}mail" width="3.2" height="2.6" patternUnits="userSpaceOnUse"><circle cx="1.6" cy="1.3" r="1.25" fill="none" stroke="#5c6b80" stroke-width=".55"/><circle cx="1.6" cy="1.05" r="1.1" fill="none" stroke="#ffffff" stroke-width=".35" opacity=".8"/><circle cx="0" cy="2.6" r="1.25" fill="none" stroke="#5c6b80" stroke-width=".55"/><circle cx="3.2" cy="2.6" r="1.25" fill="none" stroke="#5c6b80" stroke-width=".55"/></pattern>
   <linearGradient id="${p}sil" x1="0" y1="0" x2="1" y2=".4"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#dfe8f4"/><stop offset=".7" stop-color="#97a8bf"/><stop offset="1" stop-color="#52627a"/></linearGradient>
   <linearGradient id="${p}shade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset=".75" stop-color="#0b1730" stop-opacity=".15"/><stop offset="1" stop-color="#0b1730" stop-opacity=".5"/></linearGradient>`;
@@ -15,14 +11,12 @@ const mailBody = (p, d, id) => `<clipPath id="${p}${id}"><path d="${d}"/></clipP
   <g clip-path="url(#${p}${id})"><rect x="5" y="5" width="54" height="54" fill="url(#${p}mail)"/><rect x="5" y="5" width="54" height="54" fill="url(#${p}shade)"/></g>
   <path d="${d}" fill="none" stroke="${INK}" stroke-width="1.1" stroke-linejoin="round"/>`;
 
-/** A twisted rope along a path: outline, silver body, twist stripes, a highlight. */
 const ropeDefs = (p) => `<linearGradient id="${p}rope" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f7fa"/><stop offset=".5" stop-color="#c5ccd3"/><stop offset="1" stop-color="#7c8794"/></linearGradient>`;
 const rope = (p, d, w = 4.2) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w + 1.8}" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="${d}" fill="none" stroke="url(#${p}rope)" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="${d}" fill="none" stroke="#5f6a78" stroke-width="${w}" stroke-dasharray=".7 1.5" opacity=".55"/>
   <path d="${d}" fill="none" stroke="#fff" stroke-width="${w * .28}" stroke-linecap="round" opacity=".55" transform="translate(-.5 -.6)"/>`;
 
-/** A smooth closed or open path through points (Catmull-Rom). */
 const smooth = (pts, closed = false) => {
   const n = pts.length, at = (i) => pts[closed ? (i + n) % n : Math.max(0, Math.min(n - 1, i))];
   let d = `M${f(pts[0][0])} ${f(pts[0][1])}`;
@@ -33,11 +27,9 @@ const smooth = (pts, closed = false) => {
   return d + (closed ? 'z' : '');
 };
 
-/** A mallorn leaf pointing up, centred on 0, 0, length about 2 * s. */
 const leaf = (fill, s = 1, vein = '#e8f5d0') => `<path d="M0 ${-s * 1.0}C${s * .62} ${-s * .55} ${s * .66} ${s * .35} 0 ${s * 1.0}C${-s * .66} ${s * .35} ${-s * .62} ${-s * .55} 0 ${-s * 1.0}z" fill="${fill}" stroke="${INK}" stroke-width=".8" stroke-linejoin="round"/>
   <path d="M0 ${-s * .8}V${s * .9}M0 ${-s * .2}L${s * .34} ${-s * .5}M0 ${s * .2}L${-s * .36} ${-s * .1}M0 ${s * .5}L${s * .32} ${s * .2}" fill="none" stroke="${vein}" stroke-width=".55" opacity=".85"/>`;
 
-/** A star with `n` points, outer radius r, inner radius ri. */
 const star = (cx, cy, n, r, ri, rot = -Math.PI / 2) => {
   let d = '';
   for (let i = 0; i < n * 2; i++) {
@@ -47,7 +39,6 @@ const star = (cx, cy, n, r, ri, rot = -Math.PI / 2) => {
   return d + 'z';
 };
 
-/** Flames rising from a base line, as one path. */
 const flames = (x0, x1, base, h, n) => {
   let d = `M${x0} ${base}`;
   const step = (x1 - x0) / n;
@@ -58,8 +49,6 @@ const flames = (x0, x1, base, h, n) => {
   return d + 'z';
 };
 const fireDefs = (p) => `<linearGradient id="${p}fire" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff3b0"/><stop offset=".35" stop-color="#ffb02e"/><stop offset=".75" stop-color="#e2481c"/><stop offset="1" stop-color="#7a120a"/></linearGradient>`;
-
-// ---- Mithril Shirt
 
 function mithrilArrow(p) {
   const shirt = 'M23 9.5L18.5 12v12.5l1.9 1V54.5h23.2V25.5l1.9-1V12L41 9.5c-1.6 3.6-5 5.8-9 5.8s-7.4-2.2-9-5.8z';
@@ -104,8 +93,6 @@ function mithrilMoon(p) {
     ${sparkle(15, 18.5, 2.6)}${sparkle(41, 33, 4.2)}${sparkle(26, 45, 1.8, .85)}${sparkle(50, 12, 1.6, .8)}`;
 }
 
-// ---- Dragon-helm
-
 const helmDefs = (p) => `${gold(p)}${fireDefs(p)}${blur(p, 1.4)}${blur(p, 3)}${blur(p, 5)}
   <linearGradient id="${p}iron" x1="0" y1="0" x2="1" y2=".3"><stop offset="0" stop-color="#e8ecf2"/><stop offset=".3" stop-color="#a9b2bf"/><stop offset=".7" stop-color="#5a6475"/><stop offset="1" stop-color="#262c38"/></linearGradient>`;
 
@@ -132,7 +119,6 @@ function helmFront(p) {
 }
 
 function helmProfile(p) {
-  // A helm in profile facing right, a dragon's head as its crest breathing fire forward.
   const shell = 'M14 38c-.6-11.4 6.6-20.4 17.6-21.4 9.6-.8 16.4 5.4 17.4 14.2l.4 4.6-6.6.4-.4 3.6 6.8.6.2 4.4c-.2 2.4-1.8 3.8-4.2 4.2l-5 .8-1.2 6.2-6.8.4-.8-6.8-8.6-1.4C17 47.2 14.4 43.6 14 38z';
   return `<defs>${helmDefs(p)}${gem(p, 'r', '#ff5a1f')}</defs>
     <path d="M42.4 10.4c4.6-3 9.8-3.4 14.8-1.4-2.4.8-4 2-4.8 3.4 2.4.4 4.4 1.6 5.6 3.4-5.2-.6-10.6-1.6-15.6-5.4z" fill="url(#${p}fire)" stroke="#7a120a" stroke-width=".5" filter="url(#${p}blur1.4)"/>
@@ -181,13 +167,10 @@ function helmWings(p) {
     ${sparkle(25, 22, 2.4)}${sparkle(52, 9.4, 1.4, .7)}`;
 }
 
-// ---- Star of Elendil
-
 const starDefs = (p) => `${silver(p)}${blur(p, 1.4)}${blur(p, 3)}${blur(p, 6)}
   <radialGradient id="${p}white" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#f2f8ff"/><stop offset=".8" stop-color="#bcd6f2"/><stop offset="1" stop-color="#6f93bf"/></radialGradient>
   <linearGradient id="${p}band" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".4" stop-color="#cdd5e0"/><stop offset=".6" stop-color="#7d889b"/><stop offset="1" stop-color="#b8c2d0"/></linearGradient>`;
 
-/** A faceted star-gem: eight points, cut into lit and shadowed facets. */
 function starGem(p, cx, cy, r) {
   let facets = '';
   for (let i = 0; i < 16; i++) {
@@ -252,14 +235,11 @@ function starShield(p) {
     ${sparkle(32, 27, 5.6)}${sparkle(17, 13, 2, .85)}${sparkle(50, 40, 1.6, .75)}`;
 }
 
-// ---- Elven Cloak
-
 const cloakDefs = (p) => `${silver(p)}${blur(p, 1.4)}${blur(p, 4)}
   <linearGradient id="${p}cl" x1="0" y1="0" x2="1" y2=".25"><stop offset="0" stop-color="#b9cdb0"/><stop offset=".35" stop-color="#7e9b78"/><stop offset=".75" stop-color="#4b6450"/><stop offset="1" stop-color="#243328"/></linearGradient>
   <linearGradient id="${p}leafg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d7f5a0"/><stop offset=".45" stop-color="#5fbf47"/><stop offset="1" stop-color="#1d5a24"/></linearGradient>
   <linearGradient id="${p}leafy" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2a8"/><stop offset=".5" stop-color="#e3b23c"/><stop offset="1" stop-color="#8a5f14"/></linearGradient>`;
 
-/** The leaf brooch: a green leaf on a silver stem, at x, y, turned by rot. */
 const brooch = (p, x, y, s, rot = -30) => `<g transform="translate(${x} ${y}) rotate(${rot})">
   <path d="M0 ${s * 1.05}v${s * .5}" stroke="url(#${p}silver)" stroke-width="${s * .22}" stroke-linecap="round"/>
   ${leaf(`url(#${p}leafg)`, s, '#f0ffd8')}
@@ -330,20 +310,15 @@ function cloakBrooch(p) {
     ${sparkle(27, 17, 2.8)}${sparkle(43, 45, 1.6, .8)}`;
 }
 
-// ---- Elven Rope
-
-/** Points on an ellipse arc from a0 to a1 (radians). */
 const arc = (cx, cy, rx, ry, a0, a1, n) => Array.from({ length: n + 1 }, (_, i) => { const a = a0 + ((a1 - a0) * i) / n; return [cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]; });
 
 function ropeCoil(p) {
-  // A coil on its side: loops stacked, each with its back half behind.
   const loops = [44, 38.5, 33, 27.5];
   let back = '', front = '';
   for (const y of loops) {
     back += rope(p, smooth(arc(32, y, 18, 6.6, Math.PI, 2 * Math.PI, 10)), 4);
     front += rope(p, smooth(arc(32, y, 18, 6.6, 0, Math.PI, 10)), 4);
   }
-  // Back halves first (lowest first), then fronts top-down so lower loops overlap upper ones.
   const tail = smooth([[50, 27.5], [53, 21], [50.6, 14], [44, 11.4], [38, 13.6]]);
   return `<defs>${ropeDefs(p)}${blur(p, 1.4)}${blur(p, 4)}</defs>
     <ellipse cx="32" cy="36" rx="23" ry="17" fill="#e6eef8" opacity=".25" filter="url(#${p}blur4)"/>
@@ -355,7 +330,6 @@ function ropeCoil(p) {
 }
 
 function ropeKnot(p) {
-  // A trefoil knot with crossings drawn over and under.
   const N = 180, s = 6.8, pts = [];
   for (let i = 0; i < N; i++) {
     const t = (i / N) * Math.PI * 2;
@@ -367,10 +341,8 @@ function ropeKnot(p) {
     const dx = pts[i][0] - pts[j][0], dy = pts[i][1] - pts[j][1];
     if (dx * dx + dy * dy < .5) crossings.push([i, j]);
   }
-  // Keep one pair per crossing: the closest of each cluster.
   const unique = [];
   for (const c of crossings) if (!unique.some((u) => Math.abs(u[0] - c[0]) < 8 && Math.abs(u[1] - c[1]) < 8)) unique.push(c);
-  // Walking along the knot, crossings alternate over and under.
   const hits = unique.flatMap(([i, j], k) => [[i, k], [j, k]]).sort((a, b) => a[0] - b[0]);
   const over = hits.filter((_, n) => n % 2 === 0).map(([i]) => i);
   const seg = (c) => smooth(Array.from({ length: 13 }, (_, k) => pts[(c - 6 + k + N) % N]));
@@ -383,7 +355,6 @@ function ropeKnot(p) {
 }
 
 function ropeLasso(p) {
-  // A loop thrown wide, its end trailing up, with stun stars where it binds.
   const loop = smooth(arc(32, 40, 20, 11, -Math.PI * .1, Math.PI * 1.85, 16));
   const tail = smooth([[50.6, 36.2], [47, 30], [44, 24], [45.6, 16.4], [52, 11.6], [55.4, 8]]);
   const back = smooth(arc(32, 40, 20, 11, Math.PI * 1.05, Math.PI * 1.95, 8));
@@ -402,10 +373,7 @@ function ropeLasso(p) {
     ${sparkle(16, 46, 2.2, .9)}${sparkle(44, 49, 1.6, .8)}`;
 }
 
-// ---- Phial of Galadriel
-
 function phialAura(p) {
-  // A tall slender phial inside a ring of light.
   const body = 'M30.2 17.6h3.6v4.6c3.4 2.4 5.6 7 5.6 13.2 0 8.4-3.2 14.6-7.4 14.6s-7.4-6.2-7.4-14.6c0-6.2 2.2-10.8 5.6-13.2z';
   return `<defs>${silver(p)}${blur(p, 1.4)}${blur(p, 4)}
     <radialGradient id="${p}glass" cx=".45" cy=".55" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#fff7d6"/><stop offset=".75" stop-color="#bfe2ff" stop-opacity=".85"/><stop offset="1" stop-color="#5d8fc9" stop-opacity=".9"/></radialGradient>
@@ -428,7 +396,6 @@ function phialAura(p) {
 }
 
 function phialStar(p) {
-  // Eärendil's light caught in a teardrop crystal on a silver chain.
   const drop = 'M32 20.4c4.6 5 9.6 10.6 9.6 17.2a9.6 9.6 0 0 1-19.2 0c0-6.6 5-12.2 9.6-17.2z';
   let chain = '';
   for (let i = 0; i < 6; i++) { const t = i / 5, x = 32 + Math.sin(t * Math.PI) * 0, y = 6 + t * 12; chain += `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${i % 2 ? .9 : 1.5}" ry="${i % 2 ? 1.5 : 1}" fill="none" stroke="url(#${p}silver)" stroke-width=".9"/>`; }

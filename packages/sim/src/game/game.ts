@@ -1,5 +1,3 @@
-// A whole game: rounds, fights, damage and placement (docs/game-spec.md sections 9 and 10).
-
 import { simulateCombat, type CombatInput, type PlacedUnit } from '../combat/combat.js';
 import { teamTraitCounts } from '../combat/fighters.js';
 import { activeTrait, traitLevelsOf } from '../combat/traits.js';
@@ -26,9 +24,7 @@ import { nextRound, playerDamage, pveRound, roundType } from './schedule.js';
 export type { FightReport, RoundGold, RoundReport } from './reports.js';
 
 export interface GameConfig {
-  /** 32-bit integer. */
   readonly seed: number;
-  /** 2 to 8. */
   readonly players: number;
 }
 
@@ -39,29 +35,19 @@ export type Action =
   | { readonly type: 'reroll' }
   | { readonly type: 'buyXp' }
   | { readonly type: 'lock'; readonly locked: boolean }
-  /** Gives the player's item at this index to the unit at `to`. */
   | { readonly type: 'equip'; readonly item: number; readonly to: Place }
-  /** Combines the player's component at `item` with the one at `with`, whose place the combined item takes. */
   | { readonly type: 'combine'; readonly item: number; readonly with: number }
-  /** Spends a Smith's Tongs to take every item off the unit at `from`. */
   | { readonly type: 'removeItems'; readonly from: Place }
-  /** Takes the Gift at this index of the player's offer. */
   | { readonly type: 'gift'; readonly option: number }
   | { readonly type: 'rerollGifts' }
-  /** The One Ring's holder gives it to the unit at `to`. */
   | { readonly type: 'ring'; readonly to: Place }
   | { readonly type: 'destroyRing' }
   | { readonly type: 'pick'; readonly option: number };
 
-/**
- * `fight` comes between a round's fights and the next round, while the fights play: players may
- * shop and use their bench, but the board stays as it fought (section 9.4).
- */
 export type Phase = 'council' | 'planning' | 'fight' | 'over';
 
 export interface CouncilOptionView {
   readonly unitId: UnitId;
-  /** An item component or a Ring of Power; null for the option that brings the One Ring. */
   readonly item: ItemId | null;
   readonly ring: boolean;
   readonly pickedBy: number | null;
@@ -69,9 +55,7 @@ export interface CouncilOptionView {
 
 export interface CouncilState {
   readonly options: readonly CouncilOptionView[];
-  /** The groups that pick in turn, as seats. */
   readonly groups: readonly (readonly number[])[];
-  /** The index of the group whose turn it is. */
   readonly group: number;
 }
 
@@ -80,48 +64,28 @@ export interface PoolView {
   countOfCost(cost: Cost): number;
 }
 
-/** A read-only view of the game. */
 export interface GameState {
   readonly stage: number;
   readonly round: number;
   readonly type: RoundType;
   readonly phase: Phase;
-  /** Goes up whenever the game moves on: to a new Council group, to planning, or to the end. */
   readonly turn: number;
   readonly players: readonly PlayerView[];
-  /** Set during a Council. */
   readonly council: CouncilState | null;
-  /** The One Ring, which everyone can see (section 9.11). */
   readonly ring: RingView;
-  /** The Rings of Power left in the supply (section 9.12). */
   readonly ringSupply: RingSupplyView;
   readonly pool: PoolView;
 }
 
 export interface Game {
   readonly state: GameState;
-  /** Applies a player's action. One that isn't allowed returns ok: false and changes nothing. */
   act(seat: number, action: Action): ActionResult;
-  /**
-   * Ends the current step: a Council group's turn (returning null); planning, by running the fights
-   * and going on to the next round (returning the fights' report); or the fight phase, by going on
-   * to the next round (returning null).
-   */
   advance(): RoundReport | null;
-  /**
-   * Ends planning by running the fights, and stays in the fight phase, where players may shop and
-   * use their bench while the fights play, until `advance()` goes on to the next round.
-   */
   fight(): RoundReport;
   isOver(): boolean;
-  /**
-   * Gives a player gold, for a test start only (`docs/game-spec.md` section 12, Test starts): it is
-   * not an action, so no player can ask for it, and a game played normally never calls it.
-   */
   grantGold(seat: number, gold: number): void;
 }
 
-/** Random stream numbers (section 4): the game's own, then one per player's shop and one per player's Gifts. */
 const GAME_STREAM = 0;
 const SHOP_STREAM = 1;
 const GIFT_STREAM = 20;
@@ -139,9 +103,7 @@ class GameImpl implements Game, GameState {
   readonly players: Player[];
   private readonly rng: Rng;
   private nextUnitId = 0;
-  /** Gold, items and Smith's Tongs the fights earned, paid when the fight phase ends (section 9.4). */
   private earned: { readonly player: Player; win: number; streak: number; loot: number; rings: number; readonly items: ItemId[]; tongs: number }[] = [];
-  /** The players this round's fights knocked out, best place first, placed when the fight phase ends (section 9.9). */
   private knockedOut: Player[] = [];
 
   constructor(config: GameConfig) {
@@ -214,11 +176,9 @@ class GameImpl implements Game, GameState {
   advance(): RoundReport | null {
     if (this.phase === 'over') throw new Error('The game is over.');
     if (this.phase === 'council') {
-      // Time is up for the group: everyone in it who hasn't picked gets a random option.
       const council = this.council!;
       for (const seat of council.groups[council.group]!) {
         if (council.options.some((o) => o.pickedBy === seat)) continue;
-        // Nobody is forced to take the One Ring.
         const left = council.options.filter((o) => o.pickedBy === null && !o.ring);
         if (left.length > 0) this.give(this.players[seat]!, left[randomInt(this.rng, left.length)]!);
       }
@@ -236,18 +196,12 @@ class GameImpl implements Game, GameState {
 
   fight(): RoundReport {
     if (this.phase !== 'planning') throw new Error('Fights start from planning.');
-    // Offers left unpicked are picked at random before the fights.
     for (const player of this.living()) player.autoPickGift();
     const report = this.runFights();
     this.phase = 'fight';
     return report;
   }
 
-  /**
-   * Ends the fight phase: the merges that waited for the board are made, the fights' gold, loot and
-   * Smith's Tongs are paid, the players they knocked out are placed, and the next round starts, unless the game
-   * is over.
-   */
   private endFights(): void {
     for (const player of this.players) player.mergeWaiting();
     this.payEarnings();
@@ -264,7 +218,6 @@ class GameImpl implements Game, GameState {
     this.earned = [];
   }
 
-  /** What a player has earned from this round's fights so far. */
   private earnings(player: Player): GameImpl['earned'][number] {
     let entry = this.earned.find((e) => e.player === player);
     if (entry === undefined) {
@@ -274,13 +227,10 @@ class GameImpl implements Game, GameState {
     return entry;
   }
 
-  // Rounds
-
   private living(): Player[] {
     return this.players.filter((p) => p.placement === null);
   }
 
-  /** Section 9.2. */
   private startRound(): void {
     this.turn++;
     this.type = roundType(this.stage, this.round);
@@ -308,7 +258,6 @@ class GameImpl implements Game, GameState {
     if (tier !== undefined) for (const player of this.living()) player.offerGifts(tier);
   }
 
-  /** Each player, in seat order, gets a random 1★ unit and component, and the kit's Smith's Tongs, which draw nothing (section 9.1). */
   private giveStartingKits(): void {
     for (const player of this.players) {
       const costs = STARTING_KIT.costs.filter((cost) => this.pool.countOfCost(cost) > 0);
@@ -323,20 +272,16 @@ class GameImpl implements Game, GameState {
     this.startRound();
   }
 
-  // Council (section 9.6)
-
   private pick(player: Player, option: number): void {
     const council = this.council!;
     this.give(player, council.options[option]!);
     if (council.groups[council.group]!.every((seat) => council.options.some((o) => o.pickedBy === seat))) this.nextCouncilGroup();
   }
 
-  /** Gives a player a Council option. A unit with no room waits for it (section 7.2). */
   private give(player: Player, option: CouncilOption): void {
     option.pickedBy = player.seat;
     if (option.item !== null) player.items.push(option.item);
     player.gain(option.unitId);
-    // Bilbo brings the Ring: he bears it if the player now owns him.
     if (option.ring) this.ring.take(player.seat, player.firstOwned('bilbo')?.id ?? null);
   }
 
@@ -357,9 +302,6 @@ class GameImpl implements Game, GameState {
     this.goToNextRound();
   }
 
-  // The One Ring (section 9.11)
-
-  /** Makes the last option bring the Ring, with Bilbo if a copy is left, when the Ring is waiting. */
   private offerRing(options: CouncilOption[]): CouncilOption[] {
     const last = options.at(-1);
     if (last === undefined || !this.ring.offer(this.stage)) return options;
@@ -373,7 +315,6 @@ class GameImpl implements Game, GameState {
     return options;
   }
 
-  /** Corruption at the start of a round with a bearer; every other round for a Hobbit. At 10 the bearer is lost. */
   private corruptRing(): void {
     const { ring } = this;
     if (ring.state !== 'held' || ring.bearer === null) return;
@@ -383,7 +324,6 @@ class GameImpl implements Game, GameState {
     if (bearer !== null && ring.corrupt(UNITS[bearer.unitId].origin === 'hobbit')) holder.remove(bearer.id);
   }
 
-  /** A held Ring with no bearer goes to a random unit on its holder's board. */
   private equipRing(): void {
     const seat = this.ring.unworn;
     if (seat === null) return;
@@ -391,22 +331,14 @@ class GameImpl implements Game, GameState {
     if (board.length > 0) this.ring.bear(board[randomInt(this.rng, board.length)]!.id);
   }
 
-  /** Mount Doom: the holder's Hobbit bearer throws the Ring in, for a reward (section 9.11). */
   private destroyRing(player: Player): void {
     this.ring.destroy();
-    // The Three fade and the Nine are undone, everywhere and for good.
     for (const p of this.living()) p.dropItems(isBoundToTheOne);
     this.ringSupply.retireBound();
     player.gold += RING.destroy.gold;
     for (let i = 0; i < RING.destroy.combinedItems; i++) player.items.push(COMBINED_ITEM_IDS[randomInt(this.rng, COMBINED_ITEM_IDS.length)]!);
   }
 
-  // Rings of Power (section 9.12)
-
-  /**
-   * Gives the last options that don't bring the One Ring a Ring of Power instead of their
-   * component, from the 2-4 Council on, while the supply has any. Each is drawn weighted by copies.
-   */
   private offerRingsOfPower(options: CouncilOption[]): CouncilOption[] {
     const { fromStage, options: count } = COUNCIL.ringsOfPower;
     if (this.stage < fromStage) return options;
@@ -417,8 +349,6 @@ class GameImpl implements Game, GameState {
     }
     return options;
   }
-
-  // Fights and results (sections 9.4 and 9.9)
 
   private runFights(): RoundReport {
     const living = this.living();
@@ -432,7 +362,6 @@ class GameImpl implements Game, GameState {
         stage: this.stage,
         teams: { A: home.placements(), B },
         gifts: { A: [...home.gifts], B: away === null ? [] : [...away.gifts] },
-        // The Nine grow with the One Ring's Corruption while it is held.
         ...(this.ring.state === 'held' ? { oneRingCorruption: this.ring.corruption } : {}),
         pits: { A: home.pitsStacks, B: away?.pitsStacks ?? 0 },
       };
@@ -470,11 +399,9 @@ class GameImpl implements Game, GameState {
         const earned = this.earnings(player);
         for (let i = 0; i < loot.components; i++) earned.items.push(COMPONENTS[randomInt(this.rng, COMPONENTS.length)]!);
         earned.loot += loot.gold;
-        // Smith's Tongs are fixed, and draw nothing.
         earned.tongs += loot.tongs;
       }
     }
-    // The forge of Erebor's components, after every player's loot, in seat order.
     const forged: { seat: number; items: ItemId[] }[] = [];
     for (const player of living.filter((p) => !p.eliminated)) {
       const items: ItemId[] = [];
@@ -492,9 +419,6 @@ class GameImpl implements Game, GameState {
       if (kind === 'pvp') remember(this.players[away!]!, home);
     }
 
-    // The order the knocked-out players finish in is settled now; they are placed when the fight
-    // phase ends, so they can shop while the fights play, like everyone else.
-    // The shuffle settles full ties; the sort is stable.
     this.knockedOut = shuffle(
       this.rng,
       living.filter((p) => p.eliminated),
@@ -515,7 +439,6 @@ class GameImpl implements Game, GameState {
     };
   }
 
-  /** The forge of Erebor and the breeding pits (section 9.4, step 1): each living player, in seat order, gains its active Dwarf and Isengard traits' heat and stacks. */
   private heatForges(living: readonly Player[]): void {
     for (const player of living) {
       const levels = traitLevelsOf(teamTraitCounts(player.placements(), player.gifts));
@@ -524,14 +447,12 @@ class GameImpl implements Game, GameState {
     }
   }
 
-  /** Places the players knocked out this round and ends the game if one or none is left (section 9.9). */
   private eliminate(): void {
     const out = this.knockedOut;
     this.knockedOut = [];
     const left = this.living().length - out.length;
     out.forEach((player, i) => {
       player.placement = left + 1 + i;
-      // Rings of Power go back to the supply; the other items and Smith's Tongs are lost.
       for (const id of player.ringsOfPower()) this.ringSupply.putBack(id);
       player.returnEverything();
       this.ring.holderOut(player.seat);

@@ -20,13 +20,6 @@ import { abilityParts, type Caster } from '../src/abilities.js';
 import { traitInfo } from '../src/traits.js';
 import { PENDING, ready, type Pending } from './pending.js';
 
-// The cheap checks of the definition of done for content (docs/content-checklist.md): that every
-// unit, monster, summon and item has the files the client draws it with and its ability's sound,
-// and that abilities and traits keep to the complexity budget. Content still waiting for a piece is
-// listed in test/pending.ts, with why. Other tests check the pieces themselves: models.test.ts the
-// models, portraits.test.ts the portraits, item-art.test.ts the item art, livery.test.ts the livery,
-// ability-sounds.test.ts the sounds and their levels, effects.test.ts the looks of abilities and shots.
-
 const CLIENT = new URL('../', import.meta.url);
 const MONSTER_IDS = Object.keys(MONSTERS) as MonsterId[];
 const SUMMON_IDS = Object.keys(SUMMONS) as SummonId[];
@@ -34,15 +27,12 @@ const ITEM_IDS = Object.keys(ITEMS) as ItemId[];
 const TRAIT_IDS = Object.keys(TRAITS) as TraitId[];
 const PICKS = JSON.parse(readFileSync(new URL('art/items/picks.json', CLIENT), 'utf8')) as Record<string, number>;
 
-/** The files of a piece that aren't there, by their paths in packages/client. */
 const missing = (...paths: string[]) => paths.filter((path) => !existsSync(new URL(path, CLIENT)));
 
-/** A piece of content's definition of done that a file or an entry shows: who must have it, and what each lacks. */
 interface Piece<Id extends string> {
   readonly what: string;
   readonly ids: readonly Id[];
   readonly pending: Pending<Id>;
-  /** What the id lacks of the piece, or nothing once it has it all. */
   readonly lacks: (id: Id) => string[];
 }
 
@@ -80,23 +70,12 @@ describe('content has what the client draws it with (docs/content-checklist.md)'
   }
 });
 
-// ---------------------------------------------------------------- The complexity budget (docs/content-checklist.md)
-
-/**
- * The most an ability's text may take on its unit card, in characters as the card shows them (each
- * number that grows with the star level as its three values, "270/405/608") and in lines, one per
- * sentence the card sets as its own paragraph: short enough to read in a glance as the card's
- * tooltip shows it (docs/content-checklist.md, Complexity budget). Gimli's 129 is the longest today
- * that fits.
- */
 const ABILITY_TEXT = { chars: 130, lines: 2 };
 
-/** An ability's text as a unit card shows it: each line with its numbers at every star level. */
 function shownText(ability: AbilityDef, caster: Caster, byStar: boolean): string[] {
   return abilityParts(ability, caster, byStar).map((line) => line.map((part) => ('text' in part ? part.text : (part.stars?.join('/') ?? part.value))).join(''));
 }
 
-/** Units and monsters with an ability, and its text. */
 const ABILITY_TEXTS: ReadonlyMap<UnitId | MonsterId, string[]> = new Map([
   ...UNIT_IDS.map((id): [UnitId, string[]] => {
     const def = UNITS[id];
@@ -110,13 +89,8 @@ const ABILITY_TEXTS: ReadonlyMap<UnitId | MonsterId, string[]> = new Map([
 
 const overTextBudget = (lines: readonly string[]) => lines.join('').length > ABILITY_TEXT.chars || lines.length > ABILITY_TEXT.lines;
 
-/**
- * The most ability steps and effects an ability may have: 2 steps and 3 effects, a dash or a delayed
- * step's effects among them, as Boromir's, Éowyn's, Khamûl's, Théoden's and the Witch-king's have.
- */
 const ABILITY_SHAPE = { steps: 2, effects: 3 };
 
-/** An ability's effects, those of its delayed steps included. */
 function effectsOf(steps: readonly AbilityStep[]): number {
   return steps.reduce((n, step) => n + ('steps' in step ? effectsOf(step.steps) : step.effects.length), 0);
 }
@@ -126,33 +100,20 @@ const ABILITIES: readonly [UnitId | MonsterId, AbilityDef][] = [
   ...MONSTER_IDS.flatMap((id): [MonsterId, AbilityDef][] => (MONSTERS[id].ability === undefined ? [] : [[id, MONSTERS[id].ability]])),
 ];
 
-/**
- * The most traits a unit may have: three, an origin and up to two classes, as Boromir, Faramir,
- * Théoden and the Witch-king have.
- */
 const TRAITS_PER_UNIT = 3;
 
-/**
- * A trait's shape: at most 3 breakpoints, as every class (2/4/6) and the Hobbit and Orc origins have;
- * and its tooltip's text, in words, no longer than today's longest: its rule the Nazgûl's hunt, the
- * sentence its levels share Rohan's tide of battle, one breakpoint's numbers the Nazgûl's, and a
- * trait with one level's whole text the Istari's growing power.
- */
 const TRAIT_SHAPE = { breakpoints: 3, ruleWords: 36, effectWords: 22, levelWords: 7, oneLevelWords: 20 };
 
 const words = (text: string | null) => (text === null ? 0 : text.split(/\s+/).filter((word) => word !== '').length);
 
-/** The roster units with a trait. */
 const membersOf = (trait: TraitId) => UNIT_IDS.filter((id) => UNITS[id].origin === trait || (UNITS[id].classes as readonly TraitId[]).includes(trait));
 
-/** A trait with members beyond its top breakpoint, or a unique one, which has one member and needs no spare. */
 function hasSpare(trait: TraitId): boolean {
   const top = TRAITS[trait].breakpoints.at(-1)!;
   const members = membersOf(trait).length;
   return members === 1 || members > top;
 }
 
-/** The Nazgûl reach their top breakpoint only with a Ring of the Nine or its crest, on purpose (docs/roster-plan.md, Target traits). */
 const SPARE_BY_DESIGN: readonly TraitId[] = ['nazgul'];
 
 describe('the complexity budget (docs/content-checklist.md)', () => {

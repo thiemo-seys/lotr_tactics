@@ -1,6 +1,3 @@
-// The ability-polish study's page (README.md): the stage, the decisions and options, and the picks,
-// kept in the browser and given in words to copy. Not part of the game.
-
 import * as THREE from 'three';
 import MODEL_FILES from 'virtual:models';
 import { assetUrl } from '../../src/assets.js';
@@ -12,9 +9,6 @@ import { preload, shippedAsJson } from '../motes-study/shipped.js';
 import type { Decision, Option } from './decision.js';
 import { DECISIONS } from './decisions/index.js';
 import { Actor, buildBoard, floatNumber, type ActorSpec, type Ctx, type Timed, type View } from './stage.js';
-
-// ---------------------------------------------------------------------------------------------
-// The scene
 
 const view = document.getElementById('view')!;
 const flashEl = document.getElementById('flash')!;
@@ -55,7 +49,6 @@ resize();
 
 interface Built {
   readonly decision: Decision;
-  /** -1 for today's look. */
   readonly option: number;
   readonly root: THREE.Group;
   readonly actors: Actor[];
@@ -65,11 +58,9 @@ interface Built {
   readonly shakes: { t: number; a: number }[];
   readonly screens: { t: number; colour: string; strength: number; seconds: number }[];
   readonly duration: number;
-  /** The close-up camera. */
   readonly view: View;
 }
 
-/** A close-up framed round the units where they start, from the game camera's angle. */
 function frame(actors: readonly Actor[]): View {
   const xs = actors.map((a) => a.home.x);
   const zs = actors.map((a) => a.home.z);
@@ -82,7 +73,6 @@ function frame(actors: readonly Actor[]): View {
 
 let built: Built | null = null;
 
-/** Waits for the models a scene needs. */
 async function models(specs: readonly ActorSpec[]): Promise<void> {
   for (let tries = 0; tries < 900; tries++) {
     if (specs.every((s) => copyModel(s.unit, s.star ?? 1) !== null)) return;
@@ -155,7 +145,6 @@ function build(decision: Decision, option: number): void {
   built = { decision, option, root, actors, timed, each, stops, shakes, screens, duration: decision.duration + stops.reduce((s, x) => s + x.d, 0), view: decision.view ?? frame(actors) };
 }
 
-/** The scene's own time at a display time: display time less the hit-stops before it. */
 function sceneTime(b: Built, display: number): number {
   let offset = 0;
   for (const s of b.stops) {
@@ -205,9 +194,6 @@ function draw(display: number): void {
   post.render(renderer, scene, camera, focus);
 }
 
-// ---------------------------------------------------------------------------------------------
-// The picks, kept in this browser
-
 const STORE = 'lotr-polish-study-v1';
 interface Saved {
   picks: Record<string, string>;
@@ -225,13 +211,8 @@ const saved = readSaved();
 function save(): void {
   try {
     localStorage.setItem(STORE, JSON.stringify(saved));
-  } catch {
-    // Not kept: the page still works.
-  }
+  } catch {}
 }
-
-// ---------------------------------------------------------------------------------------------
-// The panel
 
 const $ = (id: string) => document.getElementById(id)!;
 const decisionsEl = $('decisions');
@@ -339,7 +320,6 @@ function renderAll(): void {
 
 let loading: Promise<void> = Promise.resolve();
 
-/** Shows a decision and one of its options, or its first if `o` is null; -1 for today's look. */
 function select(d: number, o: number | null): void {
   const changedDecision = d !== current;
   current = (d + DECISIONS.length) % DECISIONS.length;
@@ -358,9 +338,6 @@ function select(d: number, o: number | null): void {
     restart();
   });
 }
-
-// ---------------------------------------------------------------------------------------------
-// Playback
 
 let playing = true;
 let speed = 1;
@@ -464,9 +441,6 @@ window.addEventListener('keydown', (e) => {
   } else return;
   e.preventDefault();
 });
-
-// ---------------------------------------------------------------------------------------------
-// Start
 
 declare global {
   interface Window {
