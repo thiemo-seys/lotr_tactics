@@ -350,6 +350,7 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Telegraph | The hexes an enemy ability has locked, lit in the ability's colour through its wind-up and flashing as each lands. | `viewer-spec.md` 5 |
 | Big moment | An ability landing on 3 or more enemies at once, or one with a long wind-up landing on at least one: it shakes the camera and brings a hit-stop. | `viewer-spec.md` 5 |
 | Hit-stop | A brief hold of some units' clips, which then catch up, for a big moment or a star-up. Nothing else stops, and the fight's clock runs on. | `viewer-spec.md` 4, 5 |
+| Lead-in | The second a fight's board stands still on screen before tick 0, which display time starts below 0 for. | `viewer-spec.md` 5 |
 | Afterglow | The 30 ticks display time runs on after a fight's end, at no more than normal speed, so its effects finish. | `viewer-spec.md` 5 |
 | Pose time | The time units' clips follow: display time until the afterglow ends, then running on while the finished fight stays on screen, so a victory plays out. | `viewer-spec.md` 5 |
 | Aegis | The shell of light the client draws round a shielded unit, from its first shield until the last expires, is used up or the unit dies: it dims and cracks as damage wears its shields and breaks into shards when it is used up. | `viewer-spec.md` 5 |

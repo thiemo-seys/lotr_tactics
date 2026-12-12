@@ -580,7 +580,7 @@ export class PlayFlow {
     }
     // The damage meter's recap after the fight.
     this.recap = { round, events: replay.events };
-    const playback = new Playback(createCombat(fight.input));
+    const playback = new Playback(createCombat(fight.input), TIMERS.fightLead);
     this.hooks.fight(playback, yourTeam(fight, this.you));
     this.show = { kind: 'fight', round, fight, playback };
   }

@@ -64,14 +64,14 @@ const lungeFrom: MutablePoint = { x: 0, z: 0 };
 const lungeTo: MutablePoint = { x: 0, z: 0 };
 
 export class Playback {
-  /** Display time in ticks: the last tick processed, plus how far into the next one playback is. */
-  time = 0;
+  /** Display time in ticks: the last tick processed, plus how far into the next one playback is; below 0 in a lead-in. */
+  time: number;
   /**
    * The time units' clips follow, in ticks (docs/viewer-spec.md section 5, Animation): display time
    * until the afterglow ends, then running on for as long as the playback is advanced, so that the
    * winners' `victory`, and anyone else's `idle`, play out while the finished fight stays on screen.
    */
-  poseTime = 0;
+  poseTime: number;
   speed = 1;
   playing = true;
   projectiles: Projectile[] = [];
@@ -84,7 +84,13 @@ export class Playback {
   /** How each unit spawned, for where one of the person's fighters stands in the game (tray.ts). */
   readonly spawns = new Map<number, SpawnEvent>();
 
-  constructor(readonly combat: Combat) {
+  /** `leadSeconds`: how long the board stands still before tick 0 (docs/viewer-spec.md section 5, The lead-in). */
+  constructor(
+    readonly combat: Combat,
+    leadSeconds = 0,
+  ) {
+    this.time = -leadSeconds * TICKS_PER_SECOND;
+    this.poseTime = this.time;
     this.record(combat.events);
   }
 
@@ -105,8 +111,16 @@ export class Playback {
     return events;
   }
 
-  /** Steps exactly one tick, for single-stepping while paused. */
+  /**
+   * Steps exactly one tick, for single-stepping while paused. During the lead-in it goes to tick 0
+   * instead, whose events are already in: the first step shows the fight as it starts.
+   */
   step(): CombatEvent[] {
+    if (this.time < 0) {
+      this.time = 0;
+      this.poseTime = 0;
+      return [];
+    }
     if (this.combat.isOver()) return [];
     const events = this.stepOnce();
     this.time = this.combat.tick;

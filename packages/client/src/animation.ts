@@ -333,7 +333,8 @@ function latestIndex(list: readonly { readonly tick: number }[], t: number, just
 }
 
 function wrap(seconds: number, length: number): number {
-  return length > 0 ? seconds % length : 0;
+  // Never below 0, as before a fight's lead-in ends, when pose time is.
+  return length > 0 ? ((seconds % length) + length) % length : 0;
 }
 
 /**

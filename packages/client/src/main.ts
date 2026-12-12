@@ -1,6 +1,7 @@
 // The fight viewer page: controls, URL state and the frame loop (docs/viewer-spec.md section 6).
 
 import { LAST_TICK, OVERTIME_START_TICK, TICKS_PER_SECOND, createCombat, type CombatEvent, type CombatInput } from '@lotr-tactics/sim';
+import { TIMERS } from '@lotr-tactics/server';
 import { BOARD_GROUPS, boardLabel, fightBoards, isBoardChoice, type BoardChoice } from './boards.js';
 import { linkNote, readFightLink, type LinkedFight } from './fight-link.js';
 import { describe, logClass } from './log.js';
@@ -167,7 +168,8 @@ requestAnimationFrame(function frame(now) {
 
 function start(): Playback {
   input = linked?.input ?? { seed: settings.seed, stage: settings.stage, teams: fightBoards(settings.a, settings.b, settings.seed), pits: { A: settings.pitsA, B: settings.pitsB } };
-  const next = new Playback(createCombat(input));
+  // The same lead-in as the play page's, so a fight starts as it would in a game.
+  const next = new Playback(createCombat(input), TIMERS.fightLead);
   next.speed = speed();
   showPlaying(true);
   scene.show(next);

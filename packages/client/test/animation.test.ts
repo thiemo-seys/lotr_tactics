@@ -265,6 +265,13 @@ describe('idle', () => {
     expectPlaying(pose(p, 1, 0.5), 'idle', 0.5 / 30 + 0.37);
   });
 
+  it('plays on through a lead-in before tick 0, wrapped into the clip rather than below its start', () => {
+    const p = walkingDuel();
+    // At −30: −1 s wrapped at 2.4 s is 1.4 s for Sam, and 1.4 + 0.37 = 1.77 s for Dáin.
+    expectPlaying(pose(p, 0, -30), 'idle', 2.4 - 1);
+    expectPlaying(pose(p, 1, -30), 'idle', 2.4 - 1 + 0.37);
+  });
+
   it('picks up where it would have been when a unit goes back to it, wrapped at the clip’s length', () => {
     const p = walkingDuel();
     // Both attack on 46 and 96. The 27-tick attack clip ends on 73, so both idle in between.

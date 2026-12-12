@@ -1,5 +1,5 @@
 import { TIMERS, type ClientMessage, type FightRecord, type LobbyView, type MatchView, type RoundRecord, type ServerMessage } from '@lotr-tactics/server';
-import { simulateCombat, type CombatEvent, type CombatInput, type PlayerView, type Team } from '@lotr-tactics/sim';
+import { TICKS_PER_SECOND, simulateCombat, type CombatEvent, type CombatInput, type PlayerView, type Team } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
 import { yourFight, yourTeam } from '../src/fights.js';
 import { PlayFlow, coinValues, forgedFor, ordinal, outcomeText, roundChange, standings, type FlowHooks, type RoundChange } from '../src/flow.js';
@@ -176,6 +176,8 @@ describe('the play flow', () => {
         expect(show.fight).toBe(yourFight(show.round, 0));
         // A fight link carries the fight as it plays, and in its results.
         expect(flow.fightInput()).toBe(show.fight.input);
+        // The board stands still for the lead-in, which the fight step allows for, before tick 0.
+        expect([show.playback.time, show.playback.combat.tick]).toEqual([-TIMERS.fightLead * TICKS_PER_SECOND, 0]);
         // The fight step's view has the fights' outcome in it, but the HUD shows HP, streaks and
         // places as they were planned; the rest is live, since the person can shop.
         const shown = flow.shownView();

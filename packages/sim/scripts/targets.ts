@@ -137,6 +137,7 @@ export interface StepTimers {
   readonly councilPick: number;
   readonly planning: number;
   readonly giftOffer: number;
+  readonly fightLead: number;
   readonly fightHold: number;
   readonly results: number;
   readonly slack: number;
@@ -183,12 +184,12 @@ export function timedRounds(reports: readonly ReportTiming[], players: number): 
 /**
  * A round's length with every step running its full time (docs/server-spec.md section 5.1): each
  * Council group's turn; or planning, longer when Gifts are offered, since a person still in the
- * game has an offer, then the fight step, the longest fight and the hold, results and slack.
+ * game has an offer, then the fight step, the lead-in, the longest fight and the hold, results and slack.
  */
 export function roundSeconds(round: TimedRound, timers: StepTimers): number {
   if (round.kind === 'council') return round.groups * timers.councilPick;
   const planning = timers.planning + (round.giftOffer ? timers.giftOffer : 0);
-  return planning + round.longestTicks / TICKS_PER_SECOND + timers.fightHold + timers.results + timers.slack;
+  return planning + timers.fightLead + round.longestTicks / TICKS_PER_SECOND + timers.fightHold + timers.results + timers.slack;
 }
 
 export function gameSeconds(rounds: readonly TimedRound[], timers: StepTimers): number {

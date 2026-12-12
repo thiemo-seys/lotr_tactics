@@ -392,7 +392,7 @@ export class Match {
         const longest = Math.max(0, ...report.fights.map((f) => f.result.finalTick)) / TICKS_PER_SECOND;
         this.readySeats.clear();
         this.round = record;
-        this.step = { kind: 'fight', endsAt: this.after(longest + TIMERS.fightHold + TIMERS.results + TIMERS.slack) };
+        this.step = { kind: 'fight', endsAt: this.after(TIMERS.fightLead + longest + TIMERS.fightHold + TIMERS.results + TIMERS.slack) };
         // Nobody watches the fights of a game the bots are finishing; its states show the standings.
         if (!this.everyoneOut()) for (const seat of this.audience()) this.options.send(seat, { type: 'round', round: record });
         return;
