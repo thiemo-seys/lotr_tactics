@@ -45,7 +45,7 @@ These are not in `design.md` yet. They were chosen to remove ambiguity and can b
 | Streaks | Only PvP fights count, ghost fights included. A draw counts as a loss for both players. PvE fights leave streaks unchanged |
 | Buying XP | Allowed from level 3 until level 9 |
 | Units in shops | Out of the pool until bought or replaced |
-| Sold out costs | A shop slot only rolls costs that have copies left |
+| Sold out costs | A shop slot only rolls costs that have copies left the player can be offered (6.2) |
 | Shop lock | Stays on until the player turns it off. Rerolling still works while locked |
 | Merged unit | Takes the place of a copy on the board if there is one, otherwise the lowest bench slot |
 | Board below the level | Before a fight, bench units fill the free board places |
@@ -153,11 +153,16 @@ The pool holds the copies of each unit (`design.md` section 8). The number of co
 
 ### 6.2 Rolling a shop
 
-A shop roll fills 5 slots in order. For each slot, using the player's shop generator:
+A shop roll fills 5 slots in order. The copies **the player can be offered** are the copies in the pool of every unit but those they own at 3★ (`design.md` section 8, Shop). For each slot, using the player's shop generator:
 
-1. **Cost:** take the odds of the player's level (`design.md` section 8) for the costs that still have copies in the pool. Draw one number and pick a cost by those weights. If no cost has weight, the slot stays empty.
-2. **Unit:** draw one number and pick a unit of that cost, weighted by its copies in the pool, going through units in data order.
+1. **Cost:** take the odds of the player's level (`design.md` section 8) for the costs that still have copies the player can be offered. Draw one number and pick a cost by those weights. If no cost has weight, the slot stays empty and draws nothing.
+2. **Unit:** draw one number and pick a unit of that cost, weighted by its copies in the pool, going through units in data order. A unit the player owns at 3★ has weight 0.
 3. Take that copy out of the pool.
+
+- **Only the weights change:** no draw is added or taken away for a unit the player owns at 3★, so a filled slot draws two numbers and an empty one none, as without the rule. A cost keeps its odds while it has any copy the player can be offered, so the other units of that cost come up more often for them. The copies they can't be offered stay in the pool for other players' rolls, Councils and other players' Gifts, and copies are conserved (6.1).
+- **When it counts:** at each roll, from the units the player owns then, on the bench or the board. Waiting units (7.2) are 1★ and never count. While the fights play, a waiting merge (7.3) that will make the 3★ hasn't happened, so the unit is offered until the fight phase ends and the 3★ forms. Once the player no longer owns it at 3★, sold (7.5) or Consumed as the One Ring's bearer (9.11), their next roll can offer it again.
+- **Copies already in the shop** when the 3★ forms, such as a second copy in the shop when buying the first makes the 3★, stay until the next roll, and can be bought as 1★ units, as any other.
+- **Not for Councils or the starting kit:** their units are picked as in step 2 with nothing left out, since a Council's options are shared (9.6), and no one owns a 3★ before 1-1 (9.1). Gift units leave out the player's 3★ units as a shop roll does (9.10).
 
 ### 6.3 Refreshing
 
@@ -309,7 +314,7 @@ During planning, living players act in any order: buy, sell, reroll, buy XP, loc
 ### 9.6 Council of Elrond
 
 - **Options:** 9, rolled at the start of the Council with the game generator. Each is a 1★ unit and an item component; the One Ring (9.11) and Rings of Power (9.12) can take the component's place.
-  - The cost is drawn evenly from the stage's costs, skipping costs with no copies left. The unit is then picked as in 6.2 and taken out of the pool.
+  - The cost is drawn evenly from the stage's costs, skipping costs with no copies left. The unit is then picked as in 6.2, step 2, and taken out of the pool. The options are shared, so no unit is left out for owning it at 3★: a unit some player owns at 3★ can still be an option.
   - The component is drawn evenly from the six.
 
   <!-- data:council-costs -->
@@ -400,7 +405,7 @@ Gifts are in `design.md` section 9 and `data/gifts.ts`.
 - **Reroll:** once per offer, during planning, the player can replace all three with three new ones, drawn the same way from the tier's Gifts other than the three shown. If too few are left, the draw takes what there is.
 - **Picking:** during planning, the player takes one of the three. The offer is gone, and the Gift is added to their Gifts. A Gift that gives something right away gives it now:
   - **gold, components, combined items or XP**, as the Gift says. Components and combined items are drawn evenly with the Gift generator.
-  - **units:** each is drawn like a Council unit (section 9.6) of the Gift's cost, and gained (7.2). If no copies of that cost are left, the next lower cost with copies is used. A unit with no room waits for it (7.2).
+  - **units:** each is drawn like a Council unit (section 9.6) of the Gift's cost, with the Gift generator, except that units the player owns at 3★ are left out as in a shop roll (6.2): they have weight 0, and only copies the player can be offered count. Each is gained (7.2) before the next is drawn, so a 3★ the first makes is left out of the second. If no copies of that cost the player can be offered are left, the next lower cost that has some is used; if no cost has any, the Gift gives no unit for it and draws nothing. A unit with no room waits for it (7.2).
 - **Automatic pick:** when planning ends, before the fights, a player who still has an offer gets one of the three at random, drawn with their Gift generator.
 - **Lasting Gifts** change the rules above: free rerolls (6.3), shop odds (6.3), interest (8.1) and XP each round (9.2).
 - **Records:** each of the player's Gifts keeps a record of what it has given, in `PlayerView.giftRecords`, one for each Gift in the order of `gifts`, so the play page can show it (section 12, Gifts). A record has the Gift and its `gold`, `xp`, `rerolls`, `items` and `units`, starting at 0 and empty, and grows as the Gift gives:
@@ -592,7 +597,7 @@ The play page, `play.html` in `packages/client`, next to the fight viewer (`view
     - HP: the HP the last round whose results they saw cost them, and, while they are still in and a fight is to come, what losing it costs (9.9): this round's fight until it is decided, then, as during a Council, the next round's, in the next stage after a stage's last round;
     - the level: the XP to the next level and how many Buy XP and how much gold that takes, or, before XP can be bought, the round that brings the next level, besides the odds;
     - the board count and the timer have no tooltip, since their tiles say it all. A shop card's or a Council option's unit card gives the unit's 1★ stats and what its ability does at each star level, how many copies the person owns, and what it would add to their traits (`viewer-spec.md` section 4, Unit cards).
-  - **Units:** hovering one of the units on the board or bench on screen, the person's or another player's, shows its card: its star level, traits with how many of its owner's board count towards them, stats at its star level with its items and, on the board, the stats of its owner's Gifts that reach it where it stands, before traits, its items, its ability with its mana and what it does at that star level, and the One Ring if it bears it; its items are on its label too. In a fight, the card shows the unit as it is now (`viewer-spec.md` section 4).
+  - **Units:** hovering one of the units on the board or bench on screen, the person's or another player's, shows its card: its star level, traits with how many of its owner's board count towards them, stats at its star level with its items and, on the board, the stats of its owner's Gifts that reach it where it stands, before traits, its items, its ability with its mana and what it does at that star level, the One Ring if it bears it, and, on a 3★ of the person's own, that their shop no longer offers it (6.2), the one place the page says so; its items are on its label too. In a fight, the card shows the unit as it is now (`viewer-spec.md` section 4).
 - **Drag and drop** moves units between the bench and the board, swapping with a unit already there; dropping a unit on the shop bar sells it. Dragging one of the person's items onto a unit gives it to that unit, dragging a component onto another of their components combines the two, and dragging Smith's Tongs onto a unit takes its items off (7.7). While the fights play, only units on the bench can be picked up, given items or have their items taken off, and a drop on the board is marked red with the rules' reason. A drag ends when planning or the fight step does.
   - While a unit is dragged, a marker on the board or bench shows where it would go, in gold if `checkAction` allows the move and in red, with its reason by the pointer, if not.
   - While a Captain is dragged over the board, or the pointer is on a Captain on the board on screen, its file lights (`viewer-spec.md` section 5, The Captain's file).
@@ -669,6 +674,11 @@ The play page, `play.html` in `packages/client`, next to the fight viewer (`view
 - Copies are conserved through buying, selling, rerolling, merging, Councils and eliminations.
 - Shop odds over many rolls match the level's odds, and sold out costs are skipped.
 - Shops don't refresh while locked.
+- A unit the player owns at 3★, on the bench or the board, is never in their rolls, refreshes and rerolls alike, while other players' rolls still offer its copies; copies of it already in the shop when the 3★ forms stay until the next roll and can be bought.
+- After the 3★ is sold, or Consumed as the One Ring's bearer, the next roll can offer the unit again; while the fights play, a 3★ waiting to merge with board copies leaves nothing out until the fight phase ends.
+- A cost whose only copies in the pool are of units the player owns at 3★ has no weight for that player, and a slot with no cost of any weight stays empty.
+- A roll draws two numbers for each filled slot and none for an empty one, with or without a 3★ owned, and a game in which no one owns a 3★ rolls exactly as before.
+- Councils still offer a unit a player owns at 3★, that player's Council included.
 
 **Bench, board and merging**
 - Merging on buying, including with a full bench and when copies are on the board, and two levels of merge from one purchase; while the fights play, copies on the board waiting until the fight phase ends.
@@ -688,6 +698,7 @@ The play page, `play.html` in `packages/client`, next to the fight viewer (`view
 **Gifts**
 - Offers in the Gift rounds only, of the right tier, never repeating a held Gift, with at most one crest.
 - One reroll, picking, the automatic pick, and each Gift's reward: gold, components, combined items, units (and their fallback cost), XP, free rerolls, shop odds, interest and XP per round.
+- Gift units leave out units the player owns at 3★: never one of them, falling back to the next lower cost when the Gift's cost has no other copies, a 3★ the first of Muster of Rohan's units makes left out of the second, and no unit, with no draw, when no cost has a copy the player can be offered.
 - Fights get both teams' Gifts.
 - Each Gift's record: gold, items and units at the pick (units after a fall back, waiting ones too), free rerolls and the gold they saved, The Road Goes Ever On's XP (none at the top level), and Treasure of Erebor's interest above the usual cap; records take no draws.
 

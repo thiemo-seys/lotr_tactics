@@ -53,6 +53,7 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Copy | One of a unit's instances, at any star level, as in three copies merging. Counted against the pool, a copy is one unit's worth: a 1★ unit is 1 copy, a 2★ is 3 and a 3★ is 9, and the total is always the same. See section 11. | `game-spec.md` 6.1, 7.3 |
 | Shop | A player's 5 shop slots, with a lock. | `game-spec.md` 6 |
 | Roll (shop) | Filling every shop slot from the pool. | `game-spec.md` 6.2 |
+| Copies the player can be offered | The copies in the pool of every unit but those a player owns at 3★: what that player's shop rolls and Gift units draw from. Councils draw from the whole pool. | `design.md` 8; `game-spec.md` 6.2 |
 | Refresh | The free roll at the start of a PvP or PvE round. A locked shop isn't refreshed. | `game-spec.md` 6.3 |
 | Reroll (shop) | A paid roll, or one of the player's free ones. | `game-spec.md` 6.3 |
 | Lock | Keeps a shop's units through the next refresh, until the player turns it off. | `game-spec.md` 6.3 |
