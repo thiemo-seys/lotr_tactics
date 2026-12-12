@@ -32,7 +32,7 @@ The rest, the concept names written into the interface's sentences and the docs,
 | Arenas | `packages/client/public/arenas/<arena id>.glb`, built by `art/arenas/<arena id>.py`; their display names in `ARENAS` in `packages/client/src/look.ts`; the studies in `art/arena-study/` and `art/mordor-study/` | Osgiliath, Edoras, Moria, Lothlórien and Mordor, their names and looks |
 | Icons | `packages/client/src/icons.ts` (the `one-ring` icon, and the origins' icons, each a people's emblem), the app icon in `packages/client/public/icons/` (a gold ring) | the One Ring, the peoples' emblems |
 | Music | `packages/client/public/music/` (`calm`, `fight-start`, `victory`, `defeat`, `battle-clash`, `battle-gallop`), from the scores in `art/music/` | nothing: composed for the game, with plain names |
-| Sounds | `packages/client/src/ability-sounds.ts` and `art/sound-study/takes.ts`: synthesized, with each take's name in a comment and in the study | only the takes' names, such as "Flame of the West", which players don't see |
+| Sounds | `packages/client/src/ability-sounds.ts` and `art/sound-study/takes.ts`: synthesized; the takes' names are only in `art/sound-study/` (`takes.ts` and its README) | only the takes' names, such as "Flame of the West", which players don't see |
 | Livery and looks | `packages/client/src/livery.json`, `ABILITY_LOOKS` and `SHOT_LOOKS` in `unit-looks.ts`, `AIM_YAWS` in `aim.ts` | nothing: colours and angles, keyed by id |
 | Docs | `docs/design.md`, the specs, `docs/glossary.md`, `docs/roster-plan.md`, `CHANGELOG.md`, `CLAUDE.md`, and the art READMEs, which cite the books and the films | everything above |
 
@@ -93,7 +93,7 @@ Then render its portrait again (next).
 ### Music and sounds
 
 1. The music carries nothing to swap. To change a track, edit its score in `packages/client/art/music/` and run `pnpm music`, or put an MP3 at `packages/client/public/music/<track>.mp3`; a missing file is skipped.
-2. The ability sounds are code (`ability-sounds.ts`), and only their comments name the takes.
+2. The ability sounds are code (`ability-sounds.ts`), which carries no names to swap; the takes are named only in `art/sound-study/` (`takes.ts` and its README).
 
 ### Icons
 

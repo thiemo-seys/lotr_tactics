@@ -34,6 +34,6 @@ The 1★ scripts are copies of `units/<id>.py` whose fittings use a `trim` mater
 ## Files
 
 - `build.sh [name ...]`: builds the scripts here into `models/` with Blender 4.5 LTS.
-- `options/*.json`: one layout per option for `board.mjs --stars` (see its header).
+- `options/*.json`: one layout per option for `board.mjs --stars` (`art/README.md`, On the board, gives the format).
 - `render.sh <out dir> [option ...]`: renders every option on the board, all three units at the game's camera and each close up.
 - `results/`: the comparison page and its pictures (`img/`), including Cycles preview sheets of each model.
