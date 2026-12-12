@@ -38,6 +38,7 @@ import type { PlanningRing } from './flow.js';
 import { copyModel, loadModels, modelShader, modelShaders, modelsLoaded, openingModelsSettled, shaderSample, type BowShot, type ModelCopy, type ModelShader, type Muzzle, type Shell } from './models.js';
 import type { Progress } from './loading.js';
 import { AuraSkins } from './aura-skins.js';
+import { UnseenSkins } from './unseen-skins.js';
 import { Effects, shotLook, type HitState, type ScreenState, type ThrownState, type Vec3Out } from './effects.js';
 import { FxView, type FxUnits, type StarUpPieces } from './fx.js';
 import { giftManaOf, type GiftMana } from './callouts.js';
@@ -75,9 +76,6 @@ const TILE_BEVEL = 0.05;
 
 /** The space between a unit's label and the floating numbers above it, in pixels. */
 const TEXT_GAP = 2;
-
-/** Opacity of an untargetable unit. */
-const UNTARGETABLE_OPACITY = 0.35;
 
 /** No Gift mana, for a scene without a fight. */
 const NO_GIFT_MANA: ReadonlyMap<number, GiftMana> = new Map();
@@ -369,8 +367,9 @@ export class FightScene {
    * materials anew.
    */
   private readonly retired: Body[] = [];
-  /** The living auras' skins over the units' models (section 5, Statuses, Living auras). */
+  /** The living auras' skins over the units' models, and the ghosts of units that can't be targeted (section 5, Statuses). */
   private readonly skins = new AuraSkins();
+  private readonly ghosts = new UnseenSkins();
   /** The board, One Ring and look the planning view was last built for, so an unchanged one isn't compared again. */
   private planningFor: {
     readonly player: PlanningBoard;
@@ -887,6 +886,7 @@ export class FightScene {
   private clear(): void {
     for (const view of this.units) this.retired.push(view.body);
     this.skins.clear();
+    this.ghosts.clear();
     for (const view of this.planning.values()) {
       this.dropStarUp(view);
       this.retired.push(view.body);
@@ -1129,7 +1129,6 @@ export class FightScene {
       // and once dead, the way it last faced.
       const angle = fightFacing(playback, id, unit.target, body.aim, body.bow?.line ?? 0);
       if (angle !== null) body.turn.rotation.y = angle;
-      body.fade(unit.statuses.has('untargetable') ? UNTARGETABLE_OPACITY : 1);
       let labelHeight = body.labelHeight;
       if (animator !== null) {
         // A big moment's hit-stop holds its pose, then catches it up. After the fight, the clips run on.
@@ -1143,6 +1142,7 @@ export class FightScene {
       }
       view.label.position.y = labelHeight;
       this.skins.update(id, view.squash, body, effects, playback.time);
+      body.fade(this.ghosts.update(id, view.squash, body, effects, playback.time));
 
       view.label.visible = unit.alive || executed >= 0;
       if (!unit.alive && executed >= 0) view.overlay.executed(executed);
@@ -1365,8 +1365,8 @@ export class FightScene {
       // The copy is never drawn, nor disposed of, so the renderer keeps the shader even while no model
       // that needs it is on screen. A shader that fails shows when a model is drawn, as it would anyway.
       const copy = shaderSample(shader);
-      // With a star-up's shell and the auras' skins of it, so the first of each compiles nothing either.
-      const sample = new THREE.Group().add(copy.object, copy.shell(this.shellMaterial).object, ...this.skins.samples(copy));
+      // With a star-up's shell, the auras' skins and the unseen's ghosts of it, so the first of each compiles nothing either.
+      const sample = new THREE.Group().add(copy.object, copy.shell(this.shellMaterial).object, ...this.skins.samples(copy), ...this.ghosts.samples(copy));
       // Compiled for what the scene is drawn into (post.ts), not the canvas, or the first real draw
       // would need another program and compile it then. Both calls choose the program at once.
       this.renderer.setRenderTarget(this.post.target);

@@ -14,6 +14,7 @@ import { PoisonView } from './fx-poisons.js';
 import { ShieldView } from './fx-shields.js';
 import { StrikeView } from './fx-strikes.js';
 import { TetherView, type SharedLayers } from './fx-tethers.js';
+import { UnseenView } from './fx-unseen.js';
 import type { FxPart, Lamp } from './fx-types.js';
 
 /** FxView's parts, on its shared glows, sparks and lines, turning glows by `billboard` and lighting with `lamp`. */
@@ -29,5 +30,6 @@ export function fxParts(shared: SharedLayers, billboard: Quaternion, lamp: Lamp)
     new HornView(shared, billboard, lamp),
     new StrikeView(shared, billboard, lamp),
     new BoltView(shared, billboard, lamp),
+    new UnseenView(shared, billboard, lamp),
   ];
 }

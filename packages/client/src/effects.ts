@@ -35,6 +35,7 @@ import { Heals } from './heals.js';
 import { Horns } from './horns.js';
 import { Strikes } from './strikes.js';
 import { Bolts } from './bolts.js';
+import { Unseens } from './unseen.js';
 import { Lifesteal } from './lifesteal.js';
 import { Shields } from './shields.js';
 import { Poisons } from './poisons.js';
@@ -173,13 +174,16 @@ export class Effects {
   readonly strikes = new Strikes();
   /** Spell bolts' fire, kindling, and striking each unit it reaches (bolts.ts). */
   readonly bolts = new Bolts();
-  /** The parts that only drop their marks as they end. */
-  private readonly parts: readonly { prune(time: number, still: boolean): void }[];
+  /** Units that can't be targeted: when each goes and comes back (unseen.ts). */
+  readonly unseen: Unseens;
+  /** The parts that only drop their marks as they end, and hear each status as it comes. */
+  private readonly parts: readonly { prune(time: number, still: boolean): void; status?(e: Extract<CombatEvent, { type: 'status' }>): void }[];
 
   constructor(readonly playback: Playback) {
     this.lifesteal = new Lifesteal(playback);
     this.horns = new Horns(playback);
-    this.parts = [this.shields, this.heals, this.horns, this.strikes, this.bolts];
+    this.unseen = new Unseens(playback);
+    this.parts = [this.shields, this.heals, this.horns, this.strikes, this.bolts, this.unseen];
     this.tethers = new Tethers(playback);
     this.graces = new Graces(playback, this.hitStops, HIT_STOP_TICKS);
     this.poisons = new Poisons(playback);
@@ -651,7 +655,7 @@ export class Effects {
         this.shields.shield(e, this.reach(e.source, e.target, e.tick, null));
         break;
       case 'status':
-        this.horns.status(e);
+        for (let i = 0; i < this.parts.length; i++) this.parts[i]!.status?.(e);
         // A buff for the rest of the fight comes from a trait or an item, such as growing power's
         // stack on an Istari as the caster's ability goes off, never from what the ability reaches.
         if (e.expiresTick !== null) this.reach(e.source, e.target, e.tick, null);
@@ -744,12 +748,8 @@ export class Effects {
         this.giftRings.push({ start: tick, end: tick + ticks(sweep.seconds + ring.seconds), unit, team: e.team, x, tier, colour });
       }
     }
-    if (combat.startMana !== undefined) {
-      for (const unit of e.units) this.giftSparks.push({ start: tick, end: tick + ticks(GIFT_FX.mana.seconds), unit, colour, seed: this.bursted++ });
-    }
-    if (combat.startShield !== undefined) {
-      for (const unit of e.units) this.giftColumns.push({ start: tick, end: tick + ticks(GIFT_FX.column.seconds), unit });
-    }
+    if (combat.startMana !== undefined) for (const unit of e.units) this.giftSparks.push({ start: tick, end: tick + ticks(GIFT_FX.mana.seconds), unit, colour, seed: this.bursted++ });
+    if (combat.startShield !== undefined) for (const unit of e.units) this.giftColumns.push({ start: tick, end: tick + ticks(GIFT_FX.column.seconds), unit });
     if (combat.stunEnemiesSeconds !== undefined) {
       const { horn } = GIFT_FX;
       const { backCentre } = TEAM_HALVES[e.team];
