@@ -114,6 +114,25 @@ describe('a stun bouncing off', () => {
     expect(irons.bounces).toEqual([]);
   });
 
+  it("bounces off from a stun's poison with no damage, and from a stun over hexes as it lands on the unit's", () => {
+    const { playback } = fake(['ugluk', 'shelob', 'gandalf']);
+    const irons = new Irons(playback);
+    irons.event(immune(100, 0, 190));
+    // Sting of Shelob stuns and poisons, and deals no damage as it lands.
+    irons.event({
+      type: 'cast', tick: 120, unit: 1, ability: 'Sting of Shelob', releaseTick: 135, readyTick: 138,
+      aims: [{ step: 0, select: 'target', side: 'enemy', delivery: 'strike', units: [{ unit: 0, landTick: 135 }], hexes: [], hits: 1, hitGap: 0, centre: null }],
+    });
+    irons.event({ type: 'status', tick: 135, source: 1, target: 0, status: 'poison', stat: null, value: 40, expiresTick: 255, trait: null });
+    // You shall not pass stuns an area: its aim is hexes, and its damage lands on those standing on them.
+    irons.event({
+      type: 'cast', tick: 140, unit: 2, ability: 'You shall not pass', releaseTick: 158, readyTick: 161,
+      aims: [{ step: 0, select: 'area', side: 'enemy', delivery: 'strike', units: [], hexes: [{ hex: { q: 2, r: 2 }, landTick: 158 }, { hex: { q: 3, r: 2 }, landTick: 158 }], hits: 1, hitGap: 0, centre: { q: 2, r: 2 } }],
+    });
+    irons.event(hit(158, 2, 0));
+    expect(irons.bounces).toMatchObject([{ start: 135, unit: 0, source: 1 }, { start: 158, unit: 0, source: 2 }]);
+  });
+
   /** Plays `teams` on seed 1, gathering each bounce and the stun immunity and stun events. */
   function play(A: PlacedUnit[], B: PlacedUnit[]): { bounces: string[]; statuses: (number | null | string)[][] } {
     const p = new Playback(createCombat({ seed: 1, stage: 2, teams: { A, B } }));
