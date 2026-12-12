@@ -503,7 +503,7 @@ export class FxView {
           break;
         }
         default: {
-          // A fireball or a bolt: a bright core with a glowing trail, thick for a lob.
+          if (!m.lob && m.kind === 'bolt') break; // A spell bolt is living fire (bolts.ts, isSpellBolt); a fireball or a lobbed bolt a bright core with a glowing trail.
           const fire = m.kind === 'fireball';
           this.e.set(time * 0.3, time * 0.23, 0);
           this.q.setFromEuler(this.e);
