@@ -42,7 +42,7 @@ import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from kit import (  # noqa: E402
+from kit import (
     BOOK_BUDGET,
     BOOTS,
     EYES,
@@ -68,22 +68,20 @@ from kit import (  # noqa: E402
     tube,
 )
 
-# Radagast's own colours (sRGB); the rest come from the kit. Browns and a muted, yellowish green,
-# kept clear of the team colours and of Gandalf's greys.
-ROBE = 0x7B6346  # earth-brown wool
-MOSS = 0x5F6A45  # the mantle and the hat's band
-LEAVES = 0x76844F  # the staff's leaves, lighter than the mantle
-HAIR = 0x9C8B76  # grey-brown
-SKIN = 0xD3A182  # weathered
-PLUMAGE = 0x9E9080  # the birds' backs: a light, warm grey-brown
-BREAST = 0xE2D3B5  # their pale buff breasts
+ROBE = 0x7B6346
+MOSS = 0x5F6A45
+LEAVES = 0x76844F
+HAIR = 0x9C8B76
+SKIN = 0xD3A182
+PLUMAGE = 0x9E9080
+BREAST = 0xE2D3B5
 BEAK = 0x3B3129
-EAGLE = 0x6A4E37  # the eagle's brown body
-EAGLE_GOLD = 0xB39462  # its golden head and nape, its legs and the coverts of its wings, muted
-QUILLS = 0x4B3A2B  # its flight feathers and tail, darker
-BILL = 0xCDB27A  # its beak and feet, a pale horn-yellow
+EAGLE = 0x6A4E37
+EAGLE_GOLD = 0xB39462
+QUILLS = 0x4B3A2B
+BILL = 0xCDB27A
 
-M = {}  # materials by name, made once the scene is reset
+M = {}
 
 
 def make_materials():
@@ -101,7 +99,7 @@ def make_materials():
         plumage=material('plumage', PLUMAGE, roughness=0.9),
         breast=material('breast', BREAST, roughness=0.9),
         beak=material('beak', BEAK, roughness=0.6),
-        trim=trim_material(),  # fittings, recoloured by star
+        trim=trim_material(),
         eagle=material('eagle', EAGLE, roughness=0.9),
         eagle_gold=material('eagle-gold', EAGLE_GOLD, roughness=0.85),
         quills=material('quills', QUILLS, roughness=0.85),
@@ -109,10 +107,6 @@ def make_materials():
     )
 
 
-# Helpers -------------------------------------------------------------------------------------------
-
-# He stoops: above the small of his back the body is carried forward, more the higher it is, by all
-# of STOOP from the base of his neck up.
 STOOP_FROM, STOOP_TO, STOOP = 0.6, 1.15, 0.06
 
 
@@ -139,9 +133,6 @@ def tilt(objects, pivot, back, side=0.0):
         obj.data.transform(turning)
 
 
-# Birds ---------------------------------------------------------------------------------------------
-
-
 def bird(name, seat, facing, size=1.0, wings=0.0, tilt_up=18.0):
     """A chunky little bird perched with its feet at `seat`, facing along `facing` (a direction in the
     ground plane): a round body with a buff breast, a round head, a short dark beak and a cocked tail.
@@ -149,14 +140,13 @@ def bird(name, seat, facing, size=1.0, wings=0.0, tilt_up=18.0):
     at the front by `tilt_up` degrees."""
     f = V(facing[0], facing[1], 0).normalized()
     u = V(0, 0, 1)
-    s = f.cross(u)  # its right
-    tip = Matrix.Rotation(math.radians(tilt_up), 3, s)  # raises the front
+    s = f.cross(u)
+    tip = Matrix.Rotation(math.radians(tilt_up), 3, s)
     unit, faces = icosphere(0)
 
     def place(p, radii, centre):
         return centre + tip @ (p.x * radii[0] * f + p.y * radii[1] * s + p.z * radii[2] * u)
 
-    # The body: an egg, longer than it is wide; its faces to the front and below are the breast.
     centre = Vector(seat) + 0.044 * size * u
     radii = (0.06 * size, 0.046 * size, 0.046 * size)
     verts = [place(p, radii, centre) for p in unit]
@@ -166,7 +156,6 @@ def bird(name, seat, facing, size=1.0, wings=0.0, tilt_up=18.0):
         face_mats.append(1 if c.x > 0.2 and c.z < 0.4 else 0)
     part(f'{name}-body', verts, faces, [M['plumage'], M['breast']], face_mats, inside=centre)
 
-    # The head, forward and up on the body, with a buff throat.
     head = centre + tip @ (0.05 * size * f + 0.04 * size * u)
     verts = [place(p, (0.036 * size,) * 3, head) for p in unit]
     face_mats = []
@@ -177,7 +166,6 @@ def bird(name, seat, facing, size=1.0, wings=0.0, tilt_up=18.0):
     cone(f'{name}-beak', head + 0.026 * size * f, head + 0.066 * size * f - 0.006 * size * u,
          0.014 * size, M['beak'], n=4, phase=45, back=None)
 
-    # The tail, cocked up behind.
     root = centre + tip @ (-0.05 * size * f + 0.012 * size * u)
     end = root - 0.072 * size * f + 0.06 * size * u
     verts = [root + 0.024 * size * s, root - 0.024 * size * s, end - 0.042 * size * s, end + 0.042 * size * s]
@@ -195,12 +183,9 @@ def bird(name, seat, facing, size=1.0, wings=0.0, tilt_up=18.0):
             part(f'{name}-wing-{k}', verts, [(0, 1, 2, 3)], M['plumage'], outward=k * s)
 
 
-# Body: a stout robe to the ground, a sash round his middle and a short mantle -------------------------
-
-# Heavy boots, of which only the toes show under the hem.
 RIGHT_ANKLE, RIGHT_YAW = V(-0.105, -0.16, 0.10), -14
 LEFT_ANKLE, LEFT_YAW = V(0.11, -0.14, 0.10), 10
-BOOT_RINGS = [  # height, then the right half of the outline: side, heel, toe
+BOOT_RINGS = [
     (0.0, [(0.076, -0.02), (0.064, 0.07), (0.06, -0.146)]),
     (0.13, [(0.07, 0.0), (0.06, 0.066), (0.054, -0.06)]),
 ]
@@ -216,24 +201,19 @@ def boot(name, ankle, yaw):
     part(name, verts, faces, M['boots'], inside=at + V(0, 0, 0.07))
 
 
-# The skirt below the sash, in twelve pleats that are deepest at the hem and gone at the waist: z,
-# half-width, half-depth, centre y and the depth of the pleats. It is wider than Gandalf's, a bell.
 SKIRT = [
-    (0.0, 0.288, 0.262, 0.02, 0.026),  # the hem, on the ground
+    (0.0, 0.288, 0.262, 0.02, 0.026),
     (0.36, 0.248, 0.22, 0.012, 0.014),
     (0.70, 0.196, 0.172, 0.0, 0.0),
 ]
-HEM_RAGS = [0.0, 0.03, 0.0, 0.012, 0.0, 0.026, 0.0, 0.016, 0.0, 0.032, 0.0, 0.01]  # the hem, worn ragged
+HEM_RAGS = [0.0, 0.03, 0.0, 0.012, 0.0, 0.026, 0.0, 0.016, 0.0, 0.032, 0.0, 0.01]
 
-# The robe from the sash up, in octagons: z, half-width, half-depth and centre y. The sash is the
-# first band, round a stout middle. It stops at the shoulders: above them the mantle, his hair and
-# his beard hide it.
 ROBE_RINGS = [
-    (0.68, 0.213, 0.19, 0.0),  # the sash, lower edge
-    (0.80, 0.216, 0.186, 0.0),  # the sash, upper edge
-    (1.02, 0.22, 0.156, 0.012),  # shoulders
+    (0.68, 0.213, 0.19, 0.0),
+    (0.80, 0.216, 0.186, 0.0),
+    (1.02, 0.22, 0.156, 0.012),
 ]
-ROBE_BANDS = [1, 0]  # the sash, then robe
+ROBE_BANDS = [1, 0]
 
 
 def skirt_at(z, degrees, out=0.0):
@@ -265,15 +245,12 @@ def robe():
     part('skirt', verts, faces, M['robe'], inside=lambda c: V(0, 0.01, c.z))
 
 
-# The sash is knotted at his right hip, a little to the front, and its two ends hang down the skirt.
-KNOT = 212  # degrees round from +X
-SASH_ENDS = [  # degrees round from the knot, the bottom's height, and half-width in degrees
+KNOT = 212
+SASH_ENDS = [
     (-5, 0.43, 7),
     (9, 0.5, 6),
 ]
 
-# The ring the sash is drawn through: how far it sits along the face of the sash from the knot's
-# corner towards the front, its height, and its outer and inner half-sizes.
 RING_AT, RING_Z, RING = 0.64, 0.742, (0.034, 0.016)
 
 
@@ -298,7 +275,7 @@ def sash():
         levels = []
         for j, z in enumerate((0.70, (0.70 + bottom) / 2, bottom)):
             middle = KNOT + turn * (j / 2)
-            fork = 0.03 if j == 2 else 0.0  # the end is cut in a fork
+            fork = 0.03 if j == 2 else 0.0
             levels.append([
                 skirt_at(z, middle - half, 0.02),
                 skirt_at(z + fork, middle, 0.03),
@@ -307,8 +284,6 @@ def sash():
         verts, faces, _ = loft(levels, closed=False)
         part(f'sash-end-{k}', verts, faces, M['team'], outward=out)
 
-    # The ring the sash is drawn through before it is knotted, flat on the face of the sash that
-    # runs from the knot towards the front.
     lower, upper = ROBE_RINGS[0], ROBE_RINGS[1]
     rx, ry = (lower[1] + upper[1]) / 2, (lower[2] + upper[2]) / 2
 
@@ -322,15 +297,13 @@ def sash():
 
 
 def pouch():
-    # A leather pouch of herbs, hanging from the sash at his right hip, towards the back. Its flap
-    # folds down over its face to a point, fastened with a clasp.
     a = math.radians(140)
     out = V(math.cos(a), math.sin(a), 0)
     along = V(-math.sin(a), math.cos(a), 0)
     up = V(0, 0, 1)
     centre = skirt_at(0.6, 140, 0.032)
     box('pouch', centre, [out, along, up], (0.03, 0.058, 0.062), M['leather'], 0.72)
-    face = centre + 0.033 * out  # just proud of its outer face
+    face = centre + 0.033 * out
     verts = [face + 0.044 * along + 0.0446 * up, face - 0.044 * along + 0.0446 * up,
              face - 0.044 * along + 0.004 * up, face - 0.026 * up, face + 0.044 * along + 0.004 * up]
     part('pouch-flap', verts, [(0, 1, 2, 3, 4)], M['boots'], outward=out)
@@ -338,8 +311,6 @@ def pouch():
     cone('pouch-clasp', clasp - 0.002 * out, clasp + 0.018 * out, 0.023, M['trim'], n=4, back=None)
 
 
-# The mantle over his shoulders, eight points round from his left (+X): the back rises, the front dips
-# under the beard. Its edge is cut in leaf-shaped tongues.
 MANTLE_NECK_Z = [1.15, 1.16, 1.175, 1.16, 1.15, 1.14, 1.13, 1.14]
 MANTLE_SHOULDER_Z = [1.035, 1.045, 1.06, 1.045, 1.035, 1.03, 1.02, 1.03]
 MANTLE_HEM_Z = [0.9, 0.9, 0.895, 0.9, 0.9, 0.91, 0.925, 0.91]
@@ -360,18 +331,14 @@ def mantle():
     part('mantle', verts, faces, M['moss'], inside=V(0, 0.02, 0.95))
 
 
-# Head ----------------------------------------------------------------------------------------------
-
-HEAD = V(0, 0, 1.33)  # the middle of his head, before the stoop carries it forward
+HEAD = V(0, 0, 1.33)
 
 
 def hair():
-    # Grey-brown hair at the sides and back, from under the hat to his mantle: a C open at the face,
-    # shaggy, from his left temple round the back to his right, its ends in locks.
     angles = [-40, 3, 46, 90, 134, 177, 220]
     levels = [(1.465, 0.12, 0.122, 0.012), (1.30, 0.168, 0.165, 0.015), (1.16, 0.182, 0.168, 0.04)]
-    shag = [0.0, 0.022, 0.0, 0.026, 0.0, 0.022, 0.0]  # how far the middle level's points stick out
-    locks = [0.0, -0.05, 0.0, -0.06, 0.0, -0.05, 0.0]  # how far each point of the ends hangs lower
+    shag = [0.0, 0.022, 0.0, 0.026, 0.0, 0.022, 0.0]
+    locks = [0.0, -0.05, 0.0, -0.06, 0.0, -0.05, 0.0]
     rings = []
     for k, (z, rx, ry, cy) in enumerate(levels):
         out = shag if k == 1 else [0.0] * len(angles)
@@ -382,8 +349,6 @@ def hair():
     part('hair', verts, faces, M['hair'], inside=lambda c: V(0, 0.01, c.z))
 
 
-# The face: a shallow pyramid of planes round the root of the nose, from under the hat round the
-# cheekbones to behind the moustache. Broader than Gandalf's.
 FACE_RIM = [
     V(-0.086, -0.095, 1.458), V(0.086, -0.095, 1.458), V(0.128, -0.08, 1.30),
     V(0.074, -0.13, 1.235), V(0, -0.142, 1.225), V(-0.074, -0.13, 1.235), V(-0.128, -0.08, 1.30),
@@ -396,20 +361,17 @@ def face():
     plate = [(rim[i], rim[(i + 1) % 7], root) for i in range(7)]
     part('face', rim + [root], [(i, (i + 1) % 7, 7) for i in range(7)], M['skin'], outward=V(0, -1, 0))
 
-    # Eyes under the brows, laid just proud of the plate.
     for s in (-1, 1):
         corners = [(s * 0.028, 1.346), (s * 0.088, 1.352), (s * 0.06, 1.326)]
         verts = [V(x, on_surface(plate, x, z) - 0.006, z) for x, z in corners]
         part(f'eye-{s}', verts, [(0, 1, 2)], M['eyes'], outward=V(0, -1, 0))
 
-    # A short, round nose with a broad tip.
     top, hump, tip = V(0, -0.15, 1.375), V(0, -0.188, 1.33), V(0, -0.222, 1.285)
     left, right, under = V(-0.056, -0.162, 1.272), V(0.056, -0.162, 1.272), V(0, -0.18, 1.25)
     verts = [top, hump, tip, left, right, under]
     faces = [(0, 3, 1), (0, 1, 4), (1, 3, 2), (1, 2, 4), (3, 5, 2), (5, 4, 2)]
     part('nose', verts, faces, M['skin'], inside=V(0, -0.12, 1.3))
 
-    # Shaggy brows, each a wedge from the root of the nose out to a tuft.
     for s in (-1, 1):
         inner = [V(s * 0.012, -0.15, 1.398), V(s * 0.012, -0.2, 1.374), V(s * 0.012, -0.158, 1.347)]
         mid = [V(s * 0.088, -0.13, 1.408), V(s * 0.09, -0.195, 1.39), V(s * 0.088, -0.14, 1.352)]
@@ -420,7 +382,6 @@ def face():
 
 
 def moustache():
-    # Two sweeps from under the nose out and down into the beard.
     for s in (-1, 1):
         root = [V(s * 0.01, -0.172, 1.258), V(s * 0.01, -0.205, 1.24), V(s * 0.01, -0.168, 1.228)]
         mid = [V(s * 0.07, -0.18, 1.242), V(s * 0.07, -0.222, 1.22), V(s * 0.07, -0.176, 1.204)]
@@ -430,8 +391,6 @@ def moustache():
         part(f'moustache-{s}', verts, faces, M['hair'], inside=sum(verts, Vector()) / len(verts))
 
 
-# The beard: bushy and broad, to the middle of his chest, its end ragged. Each level runs from his
-# right side across the front to his left: the side, the lock's ridge, the valley, then the centre.
 BEARD = [
     [(-0.135, -0.07, 1.31), (-0.128, -0.112, 1.262), (-0.072, -0.142, 1.232), (0.0, -0.15, 1.222)],
     [(-0.188, -0.08, 1.14), (-0.182, -0.19, 1.12), (-0.09, -0.218, 1.11), (0.0, -0.238, 1.105)],
@@ -450,20 +409,17 @@ def beard():
     part('beard', verts, faces, M['hair'], inside=lambda c: V(0, -0.05, c.z))
 
 
-# Hat: a wide, floppy brim, turned up in front and drooping at the sides and back, round a low, rounded
-# crown with a band of moss. A bird sits on top. -------------------------------------------------------
-
 BRIM_Z = 1.45
-BRIM = [(0.145, 0.0), (0.25, -0.025), (0.345, -0.06)]  # radius and height: inside the crown, mid, edge
-HAT_TILT, HAT_SIDE = 6, -4  # degrees it tips back, and to his left (negative: to his right)
-CROWN = [  # height above the brim, half-width, half-depth, centre x and y
+BRIM = [(0.145, 0.0), (0.25, -0.025), (0.345, -0.06)]
+HAT_TILT, HAT_SIDE = 6, -4
+CROWN = [
     (-0.015, 0.152, 0.15, 0.0, 0.0),
-    (0.042, 0.158, 0.156, 0.0, 0.0),  # the top of the band
+    (0.042, 0.158, 0.156, 0.0, 0.0),
     (0.1, 0.158, 0.154, -0.008, 0.006),
     (0.16, 0.112, 0.108, -0.024, 0.012),
 ]
-CROWN_TOP = V(-0.032, 0.016, BRIM_Z + 0.182)  # the soft crown slumps a little to his right
-BROOCH_Z = 0.021  # how high over the brim the brooch is: the middle of the band where it shows
+CROWN_TOP = V(-0.032, 0.016, BRIM_Z + 0.182)
+BROOCH_Z = 0.021
 
 
 def droop(a):
@@ -480,7 +436,7 @@ def hat():
         ring = []
         for i in range(n):
             a = math.tau * (i + 0.5) / n
-            hang = droop(a) * (0.0, 0.35, 1.0)[k]  # the brim curls down towards its edge
+            hang = droop(a) * (0.0, 0.35, 1.0)[k]
             wave = (0.016 if i % 2 else -0.012) if k == len(BRIM) - 1 else 0.0
             ring.append(V(r * math.cos(a), r * math.sin(a), BRIM_Z + dz + hang + wave))
         rings.append(ring)
@@ -497,16 +453,12 @@ def hat():
     face_mats += [0] * 8
     part('crown', verts, faces, [M['team'], M['moss']], face_mats, inside=V(0, 0.006, BRIM_Z + 0.06))
 
-    # A brooch pinned to the front of the band, a diamond standing out from it.
     base = V(0, -0.138, BRIM_Z + BROOCH_Z)
     cone('hat-brooch', base, base - V(0, 0.026, 0), 0.029, M['trim'], n=4, squash=1.2, back=None)
 
     bird('bird-hat', CROWN_TOP - V(0, 0, 0.012), (1.0, 0.12), size=1.5)
 
 
-# Arms: wide brown sleeves and big hands. The left holds the staff out from his side; the right is
-# raised out to his side, the fist closed, as the eagle's perch. Placed where the stoop has carried the
-# shoulders.
 L_SHOULDER, L_ELBOW, L_WRIST = V(0.205, 0.0, 1.02), V(0.33, 0.01, 0.85), V(0.405, -0.105, 0.932)
 R_SHOULDER, R_ELBOW, R_WRIST = V(-0.205, 0.0, 1.02), V(-0.4, 0.03, 0.93), V(-0.53, -0.04, 1.015)
 R_FIST = V(-0.55, -0.06, 1.05)
@@ -521,10 +473,9 @@ def arm(side, shoulder, elbow, wrist, fist, grip, thumb=0):
     across = ahead.cross(up)
     box(f'fist-{side}', fist, [ahead, up, across], (0.052, 0.056, 0.056), M['skin'], 0.88)
     if thumb:
-        # Pressed along the inside of the fist and over the staff, so it reads as a grip.
         centre = fist + 0.012 * ahead + 0.03 * up + thumb * 0.058 * across
         box(f'thumb-{side}', centre, [ahead, up, across], (0.044, 0.022, 0.019), M['skin'], 0.7)
-    return fist + 0.056 * up  # the top of the fist
+    return fist + 0.056 * up
 
 
 def perch():
@@ -532,40 +483,30 @@ def perch():
     eagle(top)
 
 
-# The book moment: a great eagle alighting on his fist -------------------------------------------------
-
-EAGLE_SIZE = 1.3  # it is built small and drawn this much bigger
-EAGLE_YAW = 95  # degrees it turns from facing ahead (-Y): it faces him, side-on to both of the game's cameras
-# Its body from the root of its tail to its neck, built facing -Y with its feet at the origin, on his
-# fist: points, and each ring's half-width and half-depth. It sits up as it lands.
+EAGLE_SIZE = 1.3
+EAGLE_YAW = 95
 EAGLE_BODY = [
-    (V(0, 0.11, 0.09), (0.046, 0.04)),  # the root of the tail
-    (V(0, 0.05, 0.15), (0.088, 0.08)),  # the belly
-    (V(0, -0.012, 0.24), (0.094, 0.086)),  # the breast
-    (V(0, -0.028, 0.315), (0.056, 0.05)),  # the neck
+    (V(0, 0.11, 0.09), (0.046, 0.04)),
+    (V(0, 0.05, 0.15), (0.088, 0.08)),
+    (V(0, -0.012, 0.24), (0.094, 0.086)),
+    (V(0, -0.028, 0.315), (0.056, 0.05)),
 ]
 EAGLE_VENT = V(0, 0.14, 0.07)
-EAGLE_BODY_BANDS = [0, 0, 1]  # brown, then the golden nape
+EAGLE_BODY_BANDS = [0, 0, 1]
 EAGLE_HEAD = V(0, -0.034, 0.362)
 
-# Each wing in its own plane, as (u, v) in wing-lengths: u out along it from the shoulder to the tips
-# of the primaries, v back across it from the leading edge towards the tail. Half-spread and raised a
-# little, before and behind him as it faces him, so each of the game's cameras sees one wing nearly
-# flat on and the other from above, and both stay inside the hex. Pale coverts along the leading edge,
-# dark secondaries behind them with pointed ends, and four primaries spread from the hand like
-# fingers, the gaps between them showing.
 WING_LENGTH = 0.36
 WING_SHOULDER = V(0.06, 0.0, 0.29)
-WING_SPAN = V(0.94, 0.1, 0.31)  # out, a little back and up: raised about 18 degrees (its left wing)
+WING_SPAN = V(0.94, 0.1, 0.31)
 WING = [
-    (0.0, 0.0), (0.3, -0.06), (0.6, -0.04),  # 0-2: the leading edge, from the shoulder to the wrist
-    (0.0, 0.18), (0.3, 0.15), (0.6, 0.12),  # 3-5: where the coverts end
-    (0.02, 0.44), (0.3, 0.42), (0.58, 0.36),  # 6-8: the trailing edge
-    (0.16, 0.52), (0.44, 0.48),  # 9, 10: the points of the secondaries between
-    (0.67, 0.05), (0.67, 0.17), (0.63, 0.27),  # 11-13: the roots of the primaries on the hand
-    (1.0, -0.07), (1.02, 0.07), (0.97, 0.2), (0.86, 0.33),  # 14-17: their tips
+    (0.0, 0.0), (0.3, -0.06), (0.6, -0.04),
+    (0.0, 0.18), (0.3, 0.15), (0.6, 0.12),
+    (0.02, 0.44), (0.3, 0.42), (0.58, 0.36),
+    (0.16, 0.52), (0.44, 0.48),
+    (0.67, 0.05), (0.67, 0.17), (0.63, 0.27),
+    (1.0, -0.07), (1.02, 0.07), (0.97, 0.2), (0.86, 0.33),
 ]
-WING_FACES = [  # and what each face is: 0 coverts, 1 flight feathers
+WING_FACES = [
     ((0, 1, 4, 3), 0), ((1, 2, 5, 4), 0), ((2, 11, 12, 13, 8, 5), 0),
     ((3, 4, 7, 6), 1), ((4, 5, 8, 7), 1), ((6, 7, 9), 1), ((7, 8, 10), 1),
     ((2, 11, 14), 1), ((11, 12, 15), 1), ((12, 13, 16), 1), ((13, 8, 17), 1),
@@ -579,19 +520,16 @@ def eagle(perch_top):
     parts.append(bent_tube('eagle-body', points, radii, [M['eagle'], M['eagle_gold']], EAGLE_BODY_BANDS, n=6,
                            phase=30, side=V(1, 0, 0), start=EAGLE_VENT))
 
-    # Its head, golden, and the hooked beak.
     parts.append(lump('eagle-head', EAGLE_HEAD, (0.05, 0.062, 0.05), M['eagle_gold'], seed=3, rough=0.06))
     parts.append(bent_tube('eagle-beak', [EAGLE_HEAD + V(0, -0.04, 0.008), EAGLE_HEAD + V(0, -0.088, 0.004)],
                            [0.026, 0.017], M['bill'], n=4, phase=45, end=EAGLE_HEAD + V(0, -0.114, -0.034)))
 
-    # Its feathered legs and yellow feet, gripping his fist.
     for s in (-1, 1):
         parts.append(bent_tube(f'eagle-leg-{s}', [V(s * 0.036, 0.035, 0.13), V(s * 0.03, 0.0, 0.03)],
                                [0.03, 0.022], M['eagle_gold'], n=4, phase=45))
         parts.append(cone(f'eagle-foot-{s}', V(s * 0.03, 0.0, 0.03), V(s * 0.032, -0.05, -0.012), 0.02,
                           M['bill'], n=4, phase=45, back=None))
 
-    # The tail, fanned and lowered as it brakes: feathers spread from its root, their ends ragged.
     root = V(0, 0.12, 0.085)
     ends = [V(-0.085, 0.2, -0.05), V(-0.045, 0.19, -0.06), V(-0.03, 0.22, -0.1), V(0, 0.2, -0.09),
             V(0.03, 0.22, -0.1), V(0.045, 0.19, -0.06), V(0.085, 0.2, -0.05)]
@@ -621,26 +559,22 @@ def wing(s):
                 outward=span.cross(back) * s)
 
 
-# Staff, in his left hand: a crooked branch, knotted where it bends, in leaf at its head ----------------
-
-STAFF_GRIP = V(0.43, -0.15, 0.955)  # in his fist
-STAFF_UP = V(0.07, 0.03, 1.0).normalized()  # leaning out from him a little
-STAFF = [  # distance along the staff from his fist (None for the foot, on the ground), radius, kink
+STAFF_GRIP = V(0.43, -0.15, 0.955)
+STAFF_UP = V(0.07, 0.03, 1.0).normalized()
+STAFF = [
     (0.70, 0.022, V(0, 0, 0)),
-    (0.56, 0.033, V(0.03, -0.012, 0)),  # the fork, where the side shoot grows
+    (0.56, 0.033, V(0.03, -0.012, 0)),
     (0.5, 0.034, V(0.011, -0.003, 0)),
     (0.38, 0.026, V(-0.026, 0.014, 0)),
     (0.17, 0.032, V(0.012, -0.004, 0)),
     (0.0, 0.028, V(0, 0, 0)),
     (-0.3, 0.03, V(-0.022, 0.006, 0)),
-    (-0.885, 0.033, V(0.004, 0.0, 0)),  # the top of the ferrule
+    (-0.885, 0.033, V(0.004, 0.0, 0)),
     (None, 0.028, V(0, 0, 0)),
 ]
-STAFF_METAL = (1, len(STAFF) - 2)  # its bands of metal: one binding it below the fork, and the ferrule
+STAFF_METAL = (1, len(STAFF) - 2)
 
 
-# Single leaves round the clumps: which clump, how far its edge is, which way round from +X the leaf
-# points and how far it dips.
 LEAVES_OUT = [
     ('clump', 0.11, 20, 0.35),
     ('clump', 0.11, 140, 0.3),
@@ -651,7 +585,6 @@ LEAVES_OUT = [
 
 
 def leaf(name, base, tip, width=0.034):
-    # A pointed leaf, folded a little along its rib so its two halves catch the light differently.
     along = tip - base
     side = along.cross(V(0, 0, 1)).normalized()
     lift = side.cross(along).normalized()
@@ -673,8 +606,6 @@ def staff():
     bands = [1 if k in STAFF_METAL else 0 for k in range(len(points) - 1)]
     bent_tube('staff', points, radii, [M['wood'], M['trim']], bands, n=5, level_end=True)
 
-    # The leaves: a clump round its head and a smaller one on a side shoot, each with big single
-    # leaves sticking out of it, so it reads as foliage and not as a ball.
     top = points[0]
     clump = top + 0.03 * STAFF_UP
     lump('leaves', clump, (0.125, 0.115, 0.095), M['leaves'], seed=7, rough=0.22)

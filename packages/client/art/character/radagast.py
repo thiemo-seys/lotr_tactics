@@ -17,7 +17,7 @@ from character.gandalf import off_hand, staff, wizard
 from character.common import bob, feet
 
 
-HAND = 'l'  # the staff's; the bird is on his right fist
+HAND = 'l'
 
 
 def bird_up(rig, ch, fist, rise):
@@ -41,10 +41,10 @@ def chatter_idle(rig, hand=HAND, seconds=2.4):
 
     def pose(f):
         u = f / n
-        hop_l = max(0.0, math.sin(math.tau * 2 * u)) ** 2  # the left foot up, twice a loop
+        hop_l = max(0.0, math.sin(math.tau * 2 * u)) ** 2
         hop_r = max(0.0, -math.sin(math.tau * 2 * u)) ** 2
-        peck = max(0.0, math.sin(math.tau * 4 * u)) ** 6  # quick, sharp nods
-        cock = math.copysign(abs(math.sin(math.tau * u)) ** 0.4, math.sin(math.tau * u))  # snaps from side to side
+        peck = max(0.0, math.sin(math.tau * 4 * u)) ** 6
+        cock = math.copysign(abs(math.sin(math.tau * u)) ** 0.4, math.sin(math.tau * u))
         ch = feet(b, up * hop_l, up * hop_r)
         ch['hips_at'] = V(0.06 * leg * (hop_r - hop_l), 0, -0.06 * leg + 0.03 * leg * (hop_l + hop_r))
         ch['hips'] = V(0, 6 * (hop_r - hop_l), 4 * wave(f, n, 1))
@@ -73,9 +73,8 @@ def jig_victory(rig, hand=HAND, seconds=2.8):
     k.key(0, **p.planted())
     k.key(6, hips_at=V(0, 0, -0.1 * leg), spine=V(12, 0, 0), head=V(4, 0, 0), **staff(b, p, -0.05, -0.1, 0.2, 2),
           **off_hand(b, 0.28, -0.6, -0.2, None, (0.8, 0.1, -0.6)))
-    # Four hops, from foot to foot, the staff waved round overhead, the fist pumping.
     for i, f in enumerate(range(12, 49, 9)):
-        s = 1 if i % 2 else -1  # +1: up on the left foot, the right kicked up
+        s = 1 if i % 2 else -1
         turn = math.tau * i / 4
         k.key(f, 'out', **feet(b, up if s < 0 else None, up if s > 0 else None),
               hips_at=V(-s * 0.05 * leg, 0, 0.01 * leg), hips=V(0, -s * 6, s * 8), spine=V(-6, s * 8, -s * 6),
@@ -91,7 +90,6 @@ def jig_victory(rig, hand=HAND, seconds=2.8):
     k.key(68, 'in', **feet(b), hips_at=V(0, 0, -0.04 * leg), spine=V(-6, 0, 0))
     k.key(n, hips_at=V(0, 0, -0.01 * leg), spine=V(-8, 0, 0), head=V(-14, 16, b.yaw(-6)),
           **staff(b, p, 0.25, -0.05, 1.05, -3, 0, 6), **off_hand(b, 0.4, -0.3, 0.55, None))
-    # The bird tossed up off the fist as it is pumped up, and caught again.
     toss = Keys()
     toss.key(0, rise=0.0, spin=0.0)
     for f in (18, 36):
@@ -121,5 +119,4 @@ def _spun(u):
 B = wizard(chatter_idle, jig_victory, pole=HAND, beard=False)
 
 
-# Its idle and victory, as its Rig takes them (rig.py, Rig.build()).
 CLIPS = {'idle': B['idle'], 'victory': B['victory']}

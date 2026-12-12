@@ -31,8 +31,8 @@ def poised_idle(rig, seconds=2.4, draw=0.0):
     leg = b.leg
 
     def pose(f):
-        shift = wave(f, n, 2)  # to his left on the rise
-        sweep = wave(f, n, 1)  # the bow across the field: to his left on the rise
+        shift = wave(f, n, 2)
+        sweep = wave(f, n, 1)
         ch = b.planted()
         for s, lift in (('l', max(0.0, -shift)), ('r', max(0.0, shift))):
             pitch = 22.0 * lift ** 1.5
@@ -67,7 +67,6 @@ def spin_victory(rig, seconds=2.2):
           **arrow_way(w, b, (0.2, 0.1, -1.0), b.near(0.3, 0.0, -0.75, draw), (0.5, 0.6, -0.4)))
     k.key(16, 'in', hips_at=V(0, 0, 0.12 * leg))
     k.key(21, 'out', hips_at=V(0, 0, -0.16 * leg), spine=V(12, 0, 0), head=V(-6, 0, 0))
-    # The hero's pose: the left foot forward and the knee bent, the right back, the body low over it.
     stance = {'foot_l_at': b.rest['foot_l_at'] + V(0.03, -0.12, 0),
               'foot_r_at': b.rest['foot_r_at'] + V(-0.03, 0.12, 0)}
     hero = upright(b, w, b.near(0.55, -0.12, 0.55), 6.0)

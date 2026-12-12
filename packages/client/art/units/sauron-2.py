@@ -26,29 +26,19 @@ from mathutils import Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import LARGE_GEAR_BUDGET, V, bone, finish, part, wind  # noqa: E402
+from kit import LARGE_GEAR_BUDGET, V, bone, finish, part, wind
 
-sauron = importlib.import_module('sauron')  # the 1★ model, which this one is with its gear
-M = sauron.M  # its materials, made as it builds
+sauron = importlib.import_module('sauron')
+M = sauron.M
 
 
-# The gear for 2 stars: haute-pieces --------------------------------------------------------------
-
-# Each is a plate curved round the side of his neck, its foot sunk in the pauldron: it runs from
-# HAUTE_ARC[0] to HAUTE_ARC[1] degrees round the neck (0 is straight out to his side, and negative
-# towards his front), and its top arches from HAUTE_TOP[0] at the middle to HAUTE_TOP[1] at the ends.
-# Its cross-section, out from the neck's axis: up the inner face, over the rolled top edge, which is
-# trim, and down the outer face, as (radius, height above or below the top). Main drew them from -50
-# to 50 degrees, their ends 1.73 high; on his helm, whose face juts further at its corners, the front
-# of the left one took the helm's cheek 15 mm into it as his head lolls in `stun`. So they end 6
-# degrees further back in front and 2 cm lower at the ends, which leaves the helm 1 mm into it there.
-HAUTE_AXIS = V(0, 0.02, 0)  # the neck's axis, upright through this point
+HAUTE_AXIS = V(0, 0.02, 0)
 HAUTE_ARC = (-44, 50)
 HAUTE_STEPS = 6
 HAUTE_FOOT = 1.45
 HAUTE_TOP = (1.82, 1.71)
 HAUTE_SECTION = [(0.25, None), (0.25, 0.0), (0.285, 0.014), (0.278, -0.032), (0.272, None)]
-HAUTE_BANDS = [0, 1, 1, 0]  # the inner face, the top edge's two faces, the outer face
+HAUTE_BANDS = [0, 1, 1, 0]
 
 
 def haute_pieces():
@@ -67,14 +57,12 @@ def haute_pieces():
                 verts.append(HAUTE_AXIS + r * out + V(0, 0, HAUTE_FOOT if dz is None else top + dz))
         faces, face_mats = [], []
         for k in range(HAUTE_STEPS):
-            # Wound away from the plate's middle, a little below its top.
             middle = HAUTE_AXIS + 0.265 * (sections[k] + sections[k + 1]).normalized()
             for j in range(n - 1):
                 quad = (k * n + j, (k + 1) * n + j, (k + 1) * n + j + 1, k * n + j + 1)
                 centre = sum((verts[i] for i in quad), Vector()) / 4
                 faces += wind(verts, [quad], inside=V(middle.x, middle.y, centre.z - 0.02))
                 face_mats.append(HAUTE_BANDS[j])
-        # Its two ends, closed square to the arc.
         for k, ahead in ((0, -1), (HAUTE_STEPS, 1)):
             tangent = V(0, 0, 1).cross(sections[k]) * s * ahead
             faces += wind(verts, [tuple(range(k * n, k * n + n))], outward=tangent)
@@ -84,7 +72,7 @@ def haute_pieces():
 
 
 def main():
-    rig = sauron.build(haute=haute_pieces)  # the 1★ Sauron, with the haute-pieces
+    rig = sauron.build(haute=haute_pieces)
     finish('sauron-2', budget=LARGE_GEAR_BUDGET, rig=rig.geared())
 
 

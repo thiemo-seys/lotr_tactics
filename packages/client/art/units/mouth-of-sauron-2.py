@@ -21,13 +21,12 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import EYES, GEAR_BUDGET, V, finish, material, part  # noqa: E402
+from kit import EYES, GEAR_BUDGET, V, finish, material, part
 
-mouth = importlib.import_module('mouth-of-sauron')  # the 1★ model, which this one is with his gear
-M = mouth.M  # his materials, made as he builds
+mouth = importlib.import_module('mouth-of-sauron')
+M = mouth.M
 
-EYE_RED = 0xB3261B  # the Red Eye, as on Shagrat's shield (shagrat.py)
-# The Eye on the helm's brow, as (x, z): its outer corners, its top and its bottom; and the slit.
+EYE_RED = 0xB3261B
 EYE = [(-0.062, 1.458), (0.0, 1.494), (0.062, 1.458), (0.0, 1.422)]
 SLIT = [(0.0, 1.488), (0.011, 1.458), (0.0, 1.428), (-0.011, 1.458)]
 
@@ -54,7 +53,7 @@ def eye():
 
 
 def main():
-    rig = mouth.build(eye=eye)  # the 1★ Mouth of Sauron, with the Eye on his helm
+    rig = mouth.build(eye=eye)
     finish('mouth-of-sauron-2', budget=GEAR_BUDGET, rig=rig.geared())
 
 

@@ -37,36 +37,27 @@ import bpy
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import MOUNTED_GEAR_BUDGET, V, bone, finish, loft, nearest_on_line, part, wind  # noqa: E402
-from mounts import Surface  # noqa: E402
+from kit import MOUNTED_GEAR_BUDGET, V, bone, finish, loft, nearest_on_line, part, wind
+from mounts import Surface
 
-witch_king = importlib.import_module('witch-king')  # the 1★ model, which this one is with his gear
-M = witch_king.M  # his materials, made as he builds
+witch_king = importlib.import_module('witch-king')
+M = witch_king.M
 R_SHOULDER, L_SHOULDER = witch_king.R_SHOULDER, witch_king.L_SHOULDER
 
 
-# The gear for 2 stars: pauldrons -----------------------------------------------------------------
-
-# A pauldron of steel on each shoulder, over the mantle: a cop arched over the shoulder and the top of
-# the arm, and two lames stepping down the arm from under it, the lower edged in trim. Each part is
-# built of arches over a line from the shoulder outwards, open underneath where the arm and the
-# mantle are, and stands clear of them. The lines run out over the right arm, raised to the side,
-# and down the left a little less steeply than the arm, which reaches forward with the fire.
 PAULDRON_LINES = {
     'right': (R_SHOULDER, V(-0.37, 0.06, 1.10)),
     'left': (L_SHOULDER, V(0.35, 0.0, 1.04)),
 }
-ARCH = 7  # points across an arch
-ARCH_SPAN = 105  # degrees either side of its top
-ARCH_UP = 0.35  # how far out from him the tops of the arches lean, for each unit up
-# Each part's arches along its line: (fraction of the way, radius). The cop's first arch is tucked
-# under the mantle, so it is drawn out onto it.
+ARCH = 7
+ARCH_SPAN = 105
+ARCH_UP = 0.35
 COP = [(0.1, 0.07), (0.3, 0.15), (0.55, 0.149)]
 LAMES = [
     ([(0.48, 0.14), (0.7, 0.137)], [0]),
-    ([(0.64, 0.13), (0.8, 0.127), (0.88, 0.126)], [0, 1]),  # its last band, the edge, in trim
+    ([(0.64, 0.13), (0.8, 0.127), (0.88, 0.126)], [0, 1]),
 ]
-PAULDRON_CLEAR = 0.014  # how far they stand clear of the mantle and the sleeves under them
+PAULDRON_CLEAR = 0.014
 
 
 def arches(start, end, stations, up):
@@ -89,7 +80,6 @@ def pauldrons():
         line = nearest_on_line(start, end)
 
         def clear(p, line=line):
-            # Out from the line through p, to just outside the mantle or sleeve if they reach further.
             inside = line(p)
             try:
                 hit = surface.onto(inside, p - inside, PAULDRON_CLEAR)
@@ -104,8 +94,6 @@ def pauldrons():
             faces = wind(verts, faces, inside=line)
             mats = [band_mats[min(b, len(band_mats) - 1)] for b in bands]
             if name.endswith(f'-{len(LAMES) - 1}'):
-                # The last lame is closed at its end by a plate down to the arm, so that seen along
-                # the arm it shows as a plate, not as the thin edges of the arches inside it.
                 last = len(verts) - ARCH
                 verts.append(start.lerp(end, stations[-1][0]))
                 cap = [(last + k, last + k + 1, len(verts) - 1) for k in range(ARCH - 1)]
@@ -116,7 +104,7 @@ def pauldrons():
 
 
 def main():
-    rig = witch_king.build(pauldrons=pauldrons)  # the 1★ Witch-king and his horse, with the pauldrons
+    rig = witch_king.build(pauldrons=pauldrons)
     finish('witch-king-2', budget=MOUNTED_GEAR_BUDGET, rig=rig.geared())
 
 

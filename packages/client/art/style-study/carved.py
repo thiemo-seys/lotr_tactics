@@ -15,27 +15,24 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-import bpy  # noqa: E402
-from mathutils import Matrix, Vector  # noqa: E402
+import bpy
+from mathutils import Matrix, Vector
 
-from common import finish, material, reset, team_material  # noqa: E402
+from common import finish, material, reset, team_material
 
-# Paint and bare wood, as sRGB. Wood is left bare where a folk carver would leave it (face, hands,
-# haft, the back of the shield); everything else is painted. Steel is a light grey: the game has no
-# environment map, so real metal would look dark.
-BEECH = 0xC89A63  # bare wood: face and hands
-WALNUT = 0x7A5232  # bare wood: the haft
-OAK = 0xB98A55  # bare wood: the boards of the shield, light so it shows from behind
-BEARD = 0xA4582C  # auburn, browner than the red team
-STEEL = 0xC3C9D0  # helmet, axe head, shield rim and boss
-MAIL = 0x80878F  # a darker grey than the helmet
-LEATHER = 0x4A3222  # belt, boots, bracers
-CLOTH = 0x5A4C3E  # trousers
-BRASS = 0xD6A640  # the buckle, and the gilt line round the plinth
-INK = 0x1C1612  # painted eyes
+BEECH = 0xC89A63
+WALNUT = 0x7A5232
+OAK = 0xB98A55
+BEARD = 0xA4582C
+STEEL = 0xC3C9D0
+MAIL = 0x80878F
+LEATHER = 0x4A3222
+CLOTH = 0x5A4C3E
+BRASS = 0xD6A640
+INK = 0x1C1612
 
-PAINT = 0.58  # satin paint
-BARE = 0.72  # oiled bare wood
+PAINT = 0.58
+BARE = 0.72
 
 
 class Paint:
@@ -43,7 +40,6 @@ class Paint:
 
     def __init__(self):
         self.team = team_material()
-        # The shared team material is matt; this piece is painted in satin like the rest of it.
         self.team.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = PAINT
         self.skin = material('skin', BEECH, roughness=BARE)
         self.wood = material('wood', WALNUT, roughness=BARE)
@@ -73,7 +69,6 @@ class Carving:
         return len(self.verts) - 1
 
     def face(self, indices, mat) -> None:
-        # Drop repeated corners, so a ring turned down to a point makes triangles.
         loop = [i for n, i in enumerate(indices) if i != indices[n - 1]]
         if len(loop) >= 3:
             self.faces.append(tuple(reversed(loop)) if self.flip else tuple(loop))
@@ -119,7 +114,7 @@ def turn(
     `cut` carves it by hand instead: each column of facets is moved round and in or out a little, the
     same all the way up, so the facets come out uneven as a knife leaves them but stay flat. `hidden`
     lists segments to leave out, where another part always covers them."""
-    seed = sum(map(ord, c.name))  # each part is cut a little differently
+    seed = sum(map(ord, c.name))
     columns = []
     for k in range(segments):
         a = math.radians(phase) + 2 * math.pi * (k + 0.22 * cut * whittle(k, seed)) / segments
@@ -161,7 +156,6 @@ def plank(c: Carving, outline, depth: float, chamfer: float, face_mat, both: boo
     front = [c.vert(p.x, 0, p.y) for p in inner]
     rim = [c.vert(x, chamfer, z) for x, z in outline]
     back_y = depth - chamfer if both else depth
-    # A blade cut from both sides to a sharp edge has no flat side between its chamfers.
     rear = rim if back_y <= chamfer else [c.vert(x, back_y, z) for x, z in outline]
     n = len(outline)
     c.face(front, face_mat)
@@ -195,11 +189,9 @@ def tube(c: Carving, points, radii, mats, sides: int = 6):
             c.face((rings[i][k], rings[i][k1], rings[i + 1][k1], rings[i + 1][k]), mat)
 
 
-# --- The piece, from the plinth up. The figure faces -y, so its right hand is at -x. ---
-
 PLINTH_TOP = 0.13
-HAFT = Vector((-0.37, -0.09))  # where the right fist holds the axe upright
-FIST = 0.56  # how high the fist is
+HAFT = Vector((-0.37, -0.09))
+FIST = 0.56
 
 
 def plinth(p: Paint):
@@ -213,11 +205,9 @@ def plinth(p: Paint):
 
 def legs(p: Paint):
     """Short trouser legs in heavy boots, feet apart and toes turned out a little."""
-    # The sole, counter-clockwise from above, with a blunt toe at -y.
     sole = [(0.066, -0.1), (0.066, 0.07), (-0.066, 0.07), (-0.066, -0.1), (-0.035, -0.152), (0.035, -0.152)]
     for side in (-1, 1):
         boot = Carving('boot', place(0.12 * side, -0.03, PLINTH_TOP, turn_z=-12 * side))
-        # Straight up, then the top edge cut back at a slant.
         rings = [
             [boot.vert(v.x, v.y, z) for v in outline_inset(sole, shrink)]
             for z, shrink in ((0.0, 0.0), (0.07, 0.0), (0.1, 0.022))
@@ -237,7 +227,6 @@ def torso(p: Paint):
     """A barrel of mail from mid-thigh up under the mantle: broad, deep and squat."""
     c = Carving('torso')
     profile = [(0.27, 0.31), (0.245, 0.4), (0.27, 0.6)]
-    # The three faces across the back are always under the cape.
     turn(c, profile, [p.mail] * 2, 8, phase=22.5, scale=(1.0, 0.8), cut=1, hidden=(0, 1, 2))
     c.build()
 
@@ -245,7 +234,6 @@ def torso(p: Paint):
 def belt(p: Paint):
     """A broad belt, carried forward over the beard so the beard is tucked in behind it."""
     c = Carving('belt')
-    # Counter-clockwise from above: snug round the barrel behind, flat across the beard in front.
     ring = [
         (0.259, 0.086), (0.107, 0.207), (-0.107, 0.207), (-0.259, 0.086),
         (-0.262, -0.15), (-0.17, -0.318), (0.17, -0.318), (0.262, -0.15),
@@ -254,12 +242,11 @@ def belt(p: Paint):
     lo = [c.vert(x, y, 0.47) for x, y in ring]
     hi = [c.vert(x, y, 0.545) for x, y in ring]
     top = [c.vert(x, y, 0.545) for x, y in inner]
-    for k in range(3, 8):  # the first three sides are under the cape
+    for k in range(3, 8):
         k1 = (k + 1) % 8
         c.face((lo[k], lo[k1], hi[k1], hi[k]), p.leather)
         c.face((hi[k], hi[k1], top[k1], top[k]), p.leather)
     c.build()
-    # The buckle, a brass plate with its edge cut back.
     buckle = Carving('buckle', place(0, -0.345, 0))
     plank(buckle, [(-0.055, 0.465), (0.055, 0.465), (0.055, 0.55), (-0.055, 0.55)], 0.03, 0.014, p.brass)
     buckle.build()
@@ -268,10 +255,7 @@ def belt(p: Paint):
 def beard(p: Paint):
     """The beard: a slab carved into four locks, from the cheeks down into the belt."""
     c = Carving('beard')
-    # Rows from the cheeks down: (height, half-width, how far forward the locks stand).
     rows = [(0.865, 0.15, -0.168), (0.7, 0.178, -0.296), (0.5, 0.152, -0.298)]
-    # Across the beard: (position, how far back), with a lock's crest at 0 and a groove between
-    # locks, so flat shading catches each lock on one side and leaves the other in shade.
     across = [
         (-1.0, 0.035), (-0.75, 0.0), (-0.5, 0.03), (-0.25, 0.0), (0.0, 0.032),
         (0.25, 0.0), (0.5, 0.03), (0.75, 0.0), (1.0, 0.035),
@@ -291,7 +275,6 @@ def beard(p: Paint):
 def head(p: Paint):
     """A block of a head: bare wood face, a big blunt wedge of a nose, painted eyes, a moustache."""
     c = Carving('head')
-    # Eight faces round the head, a flat one at the front: cheeks in bare wood, hair round the rest.
     faces = [p.beard, p.beard, p.beard, p.beard, p.beard, p.skin, p.skin, p.skin]
     angles = [math.radians(22.5 + 45 * k) for k in range(8)]
     rings = [[c.vert(0.185 * math.cos(a), -0.01 + 0.152 * math.sin(a), z) for a in angles] for z in (0.78, 0.975)]
@@ -299,7 +282,6 @@ def head(p: Paint):
         k1 = (k + 1) % 8
         c.face((rings[0][k], rings[0][k1], rings[1][k1], rings[1][k]), faces[k])
     front = -0.01 - 0.152 * math.cos(math.radians(22.5))
-    # The nose: a wedge from under the brow to a broad, blunt tip out over the moustache.
     tl, tr = c.vert(-0.026, front, 0.945), c.vert(0.026, front, 0.945)
     bl, br = c.vert(-0.052, front, 0.845), c.vert(0.052, front, 0.845)
     nl, nr = c.vert(-0.02, front - 0.098, 0.862), c.vert(0.02, front - 0.098, 0.862)
@@ -307,12 +289,10 @@ def head(p: Paint):
     c.face((tr, nr, br), p.skin)
     c.face((br, nr, nl, bl), p.skin)
     c.face((bl, nl, tl), p.skin)
-    # Eyes painted on deep under the brim, which hides them from above like a heavy brow.
     for x in (-0.054, 0.054):
         corners = ((-0.015, 0.893), (0.015, 0.893), (0.015, 0.925), (-0.015, 0.925))
         c.face([c.vert(x + dx, front - 0.004, z) for dx, z in corners], p.ink)
     c.build()
-    # The moustache, carved as one sweep under the nose and laid over the top of the beard.
     moustache = Carving('moustache', place(0, -0.248, 0))
     sweep = [
         (0.0, 0.808), (0.17, 0.758), (0.125, 0.834), (0.042, 0.852),
@@ -337,7 +317,6 @@ def mantle(p: Paint):
     profile = [(0.302, 0.575), (0.325, 0.65), (0.215, 0.825), (0.13, 0.86)]
     turn(c, profile, [p.team] * 3, 8, phase=22.5, scale=(1.0, 0.86), cut=1)
     c.build()
-    # The cowl seen from behind, counter-clockwise: square at the neck, pointed down the back.
     cowl = Carving('cowl', place(0, 0.278, 0, turn_z=180))
     plank(cowl, [(0.0, 0.565), (0.15, 0.73), (0.13, 0.9), (-0.13, 0.9), (-0.15, 0.73)], 0.15, 0.028, p.team)
     cowl.build()
@@ -346,7 +325,6 @@ def mantle(p: Paint):
 def cape(p: Paint):
     """A short cape down the back to the knees, carved in three folds."""
     c = Carving('cape')
-    # Rows from the shoulders down: (height, radius, how deep the folds are).
     rows = [(0.7, 0.275, 0.0), (0.5, 0.31, 0.022), (0.27, 0.34, 0.04)]
     columns = 7
     angles = [math.radians(25 + 130 * j / (columns - 1)) for j in range(columns)]
@@ -356,7 +334,6 @@ def cape(p: Paint):
         return c.vert(r * math.cos(a), 0.82 * r * math.sin(a), z)
 
     outer = [[point(r + f * deep, a, z) for a, f in zip(angles, folds)] for z, r, deep in rows]
-    # Only the side edges get a thickness: the hem faces the ground and the top is under the mantle.
     inner = [[point(r - 0.035, a, z) for a in (angles[0], angles[-1])] for z, r, _ in rows]
     for i in range(len(rows) - 1):
         for j in range(columns - 1):
@@ -377,7 +354,6 @@ def arms(p: Paint):
     left = Carving('left-arm')
     tube(left, [(0.245, 0.0, 0.67), (0.3, 0.04, 0.5), (0.35, -0.07, 0.47)], radii, [p.mail, p.leather])
     left.build()
-    # A big fist round the haft, its top edge cut back where the light catches it.
     fist = Carving('fist', place(HAFT.x, HAFT.y, FIST))
     knuckles = [(0.08, -0.055), (0.08, 0.045), (0.066, 0.066)]
     turn(fist, knuckles, [p.skin] * 2, 6, phase=30, top=p.skin, bottom=p.skin)
@@ -390,9 +366,6 @@ def axe(p: Paint):
     haft = Carving('haft', place(HAFT.x, HAFT.y, 0))
     turn(haft, [(0.031, 0.3), (0.031, 0.98)], [p.wood], 6, phase=30, top=p.wood)
     haft.build()
-    # The head in the plane of the haft, 0.88 high. Its outline runs outward from the haft along +x,
-    # counter-clockwise seen from the front, from a short poll to the edge; turning it round puts the
-    # edge at -x.
     head = Carving('axe-head', place(HAFT.x, HAFT.y + 0.03, 0.88, turn_z=180))
     blade = [
         (-0.068, 0.046), (-0.068, -0.046), (0.06, -0.05), (0.2, -0.17), (0.255, -0.088),

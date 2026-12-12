@@ -41,7 +41,7 @@ import numpy as np
 from mathutils import Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from livery import livery  # noqa: E402
+from livery import livery
 
 args = sys.argv[sys.argv.index('--') + 1 :]
 quick = '--quick' in args
@@ -59,11 +59,11 @@ model_path, out_dir = [a for a in args if not a.startswith('--')][:2]
 os.makedirs(out_dir, exist_ok=True)
 
 LIVERY = int(option('livery').lstrip('#'), 16) if option('livery') else livery(model_path)
-TILE = 0x31465F  # team A's half of the board, from scene.ts
-GROUND = 0x12161C  # the game's background
+TILE = 0x31465F
+GROUND = 0x12161C
 BACKDROP = 0x2A3039
 SIZE = int(option('size') or (224 if clips else 384 if quick else 512))
-FPS = 30  # the clips' frames are the sim's ticks
+FPS = 30
 
 
 def linear(colour):
@@ -94,7 +94,6 @@ scene.cycles.use_adaptive_sampling = True
 scene.cycles.use_denoising = True
 scene.cycles.denoiser = 'OPENIMAGEDENOISE'
 scene.cycles.max_bounces = 4
-# No tone mapping, like the game's renderer, so colours match three.js.
 scene.view_settings.view_transform = 'Standard'
 scene.view_settings.look = 'None'
 scene.render.resolution_x = scene.render.resolution_y = SIZE
@@ -107,9 +106,7 @@ world.use_nodes = True
 world.node_tree.nodes['Background'].inputs['Color'].default_value = linear(BACKDROP)
 world.node_tree.nodes['Background'].inputs['Strength'].default_value = 1.6
 
-# The model on a hex tile, on the dark ground between tiles.
 bpy.ops.import_scene.gltf(filepath=model_path)
-# A rigged model: its armature, in the rest pose, without the shapes the importer draws bones with.
 armature = next((o for o in scene.objects if o.type == 'ARMATURE'), None)
 if armature is not None:
     for shape in {b.custom_shape for b in armature.pose.bones if b.custom_shape is not None}:
@@ -162,8 +159,6 @@ def single_sided(mat):
     links.new(mix.outputs['Shader'], out.inputs['Surface'])
 
 
-# The glTF importer marks materials exported as single-sided with backface culling; --culled makes
-# every material single-sided.
 for mat in bpy.data.materials:
     if (mat.use_backface_culling or culled) and mat.use_nodes:
         single_sided(mat)
@@ -184,7 +179,6 @@ def sun(name, direction, strength, shadow=True):
     scene.collection.objects.link(light)
 
 
-# The key light comes from where the game's sun is (5, 12, 8 in three.js), relative to the camera.
 sun('key', (5, -8, 12), 2.6)
 sun('rim', (-3, 8, 6), 1.6)
 sun('fill', (-6, -4, 2), 0.5, shadow=False)
@@ -194,9 +188,6 @@ camera.data.lens = 70
 scene.collection.objects.link(camera)
 scene.camera = camera
 
-# Every model is framed the same, a box a little taller than the pawn and as wide as the hex, unless
-# --fit frames the model alone. A model taller than the box, a Large one or a rider, is framed in a box
-# as tall as it is.
 BOX_TOP = 1.5
 low = Vector((math.inf,) * 3 if fit else (-0.94, -0.94, 0))
 high = Vector((-math.inf,) * 3 if fit else (0.94, 0.94, BOX_TOP))
@@ -208,10 +199,10 @@ for o in meshes:
 tall = not fit and high.z > BOX_TOP
 target = Vector((0, 0, (low.z + high.z) / 2 - 0.05))
 reach = max(high.z - low.z, high.x - low.x, high.y - low.y) / 2 + 0.12
-if clips and not tall:  # closer, on the hex
+if clips and not tall:
     target.z -= 0.15
     reach *= 0.8
-elif clips:  # a tall model's clips raise what it holds over its head, so there is room above it
+elif clips:
     target.z += 0.13 * (high.z - low.z)
     reach *= 1.22
 distance = reach / math.tan(camera.data.angle / 2)
@@ -240,7 +231,6 @@ def pixels(path):
 def save_sheet(paths, columns, name):
     """A grid of renders, `columns` wide, saved as <name>.png in the output directory."""
     rows = -(-len(paths) // columns)
-    # Image rows run from the bottom, so the top row of the sheet is the upper end of the array.
     sheet = np.ones((rows * SIZE, columns * SIZE, 4), dtype=np.float32)
     for i, path in enumerate(paths):
         if path is None:
@@ -255,7 +245,6 @@ def save_sheet(paths, columns, name):
     print(f'SHEET {image.filepath_raw}')
 
 
-# The model faces -Y, towards the camera; turning it by -90 degrees shows its left side.
 VIEWS = [
     ('hero', -35, 12),
     ('hero-right', 35, 12),
@@ -266,9 +255,8 @@ VIEWS = [
     ('back', 180, 5),
     ('right', 90, 5),
 ]
-# A clip's rows: from the front, its right and behind, at the game camera's 45 degrees.
 CLIP_VIEWS = [('front', 0, 45), ('right', 90, 45), ('back', 180, 45)]
-DETAIL = (4, 1)  # every frame of an attack or cast from 4 before it strikes, or is at its height, to 1 after
+DETAIL = (4, 1)
 
 
 def clip_frames(name, last):

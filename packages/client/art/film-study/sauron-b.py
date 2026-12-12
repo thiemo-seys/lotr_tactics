@@ -23,7 +23,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from kit import (  # noqa: E402
+from kit import (
     LARGE_BUDGET,
     V,
     bent_tube,
@@ -39,8 +39,6 @@ from kit import (  # noqa: E402
     tube,
 )
 
-# The palette: black stone and iron, the flame's orange and the iris's pale gold. The black is
-# lifted a little so its facets show.
 STONE = 0x232428
 DARK = 0x16171A
 FLAME = 0xF08A2A
@@ -61,26 +59,22 @@ def make_materials():
     )
 
 
-# The plinth --------------------------------------------------------------------------------------
-
-# Octagonal, in steps: z and radius of each ring, from the ground to the top.
 PLINTH = [(0.0, 0.6), (0.1, 0.58), (0.1, 0.5), (0.24, 0.48), (0.24, 0.4), (0.3, 0.38)]
-WINDOWS = [-90 + 45 * k for k in range(8)]  # one in each face of the upper step
+WINDOWS = [-90 + 45 * k for k in range(8)]
 
 
 def plinth():
     rings = [[V(r * math.cos(math.radians(22.5 + 45 * i)), r * math.sin(math.radians(22.5 + 45 * i)), z)
               for i in range(8)] for z, r in PLINTH]
     verts, faces, bands = loft(rings)
-    mats = [1 if b in (1, 3) else 0 for b in bands]  # the treads of the steps are a darker stone
+    mats = [1 if b in (1, 3) else 0 for b in bands]
     top = len(verts)
     verts.append(V(0, 0, PLINTH[-1][0]))
     faces += [(len(rings[-1]) * (len(rings) - 1) + i, len(rings[-1]) * (len(rings) - 1) + (i + 1) % 8, top)
               for i in range(8)]
     mats += [1] * 8
     part('plinth', verts, faces, [M['stone'], M['dark']], mats, inside=V(0, 0, 0.1))
-    # Narrow windows lit from within, one in each face of the upper step.
-    apothem = 0.49 * math.cos(math.radians(22.5)) + 0.006  # the step's face at the window's middle, and off it
+    apothem = 0.49 * math.cos(math.radians(22.5)) + 0.006
     for k, angle in enumerate(WINDOWS):
         a = math.radians(angle)
         out, across = V(math.cos(a), math.sin(a), 0), V(-math.sin(a), math.cos(a), 0)
@@ -91,15 +85,9 @@ def plinth():
         part(f'window-{k}', verts, [(0, 1, 2, 3, 4)], M['team'], outward=out)
 
 
-# The two horns ------------------------------------------------------------------------------------
-
-# The right horn's path from its root in the plinth to its point, and its radius at each point but
-# the last; the left is its mirror. They rise apart, then curve in over the Eye.
 HORN = [V(-0.3, 0.04, 0.2), V(-0.39, 0.04, 0.9), V(-0.5, 0.04, 1.62), V(-0.44, 0.04, 2.12), V(-0.28, 0.04, 2.42),
         V(-0.1, 0.04, 2.55)]
 HORN_RADII = [0.15, 0.12, 0.1, 0.075, 0.045]
-# Jagged teeth along each horn: how far up its path (a point's index and a fraction to the next),
-# which way (out from the Eye, or in towards it, and up) and how long.
 TEETH = [(0, 0.7, 'out', 0.16), (1, 0.3, 'out', 0.2), (1, 0.8, 'out', 0.22), (2, 0.4, 'out', 0.2),
          (3, 0.3, 'out', 0.16), (1, 0.5, 'in', 0.12), (3, 0.7, 'in', 0.1)]
 
@@ -119,16 +107,10 @@ def horns():
             cone(f'tooth-{s}-{k}', foot, tip, 0.04, M['stone'], n=4, phase=45, back=None)
 
 
-# The Eye -----------------------------------------------------------------------------------------
-
-EYE = V(0, 0, 1.7)  # its middle
+EYE = V(0, 0, 1.7)
 HALF_WIDTH, HALF_HEIGHT, HALF_DEPTH = 0.26, 0.44, 0.13
-# The eye's outline, its right half from the top down, in halves of its width and height: a pointed
-# almond, taller than it is wide.
 OUTLINE = [(0.0, 1.0), (0.45, 0.74), (0.85, 0.36), (1.0, 0.0), (0.85, -0.36), (0.45, -0.74), (0.0, -1.0)]
-INNER = 0.55  # the iris's inner ring, as a share of the outline
-# The pupil, a tall slit: rows from the top down, each its height and half-width (in halves of the
-# eye's height and width), laid on the iris row by row so it follows its curve.
+INNER = 0.55
 PUPIL = [(0.9, 0.0), (0.45, 0.1), (0.0, 0.14), (-0.45, 0.1), (-0.9, 0.0)]
 
 
@@ -143,8 +125,8 @@ def eye():
     n = len(points)
     rim = [EYE + V(HALF_WIDTH * x, 0, HALF_HEIGHT * z) for x, z in points]
     verts, faces, mats = list(rim), [], []
-    sides = {}  # each face's triangles, for laying its pupil on it
-    for sign in (-1, 1):  # the front, then the back
+    sides = {}
+    for sign in (-1, 1):
         inner = [EYE + V(INNER * HALF_WIDTH * x, sign * 0.75 * HALF_DEPTH, INNER * HALF_HEIGHT * z) for x, z in points]
         first = len(verts)
         verts += inner
@@ -157,7 +139,6 @@ def eye():
         sides[sign] = [(verts[f[0]], verts[f[1]], verts[f[2]]) for f in band + fan]
         sides[sign] += [(verts[f[0]], verts[f[2]], verts[f[3]]) for f in band]
     part('eye', verts, faces, [M['flame'], M['iris']], mats, inside=EYE)
-    # The pupil, a black slit on each face, standing a little proud of the iris.
     for sign in (-1, 1):
         def on_iris(x, z, surface=sides[sign], sign=sign):
             px, pz = EYE.x + HALF_WIDTH * x, EYE.z + HALF_HEIGHT * z
@@ -178,9 +159,6 @@ def eye():
         part(f'pupil-{sign}', slit, faces, M['pupil'], outward=V(0, sign, 0))
 
 
-# The flames round the Eye: where each leaves the outline (an index into outline()), how far it
-# reaches, how wide it is at its root, how much it streams upward, and its layer: the team colour's
-# outer tongues sit behind and reach furthest, the orange ones in front of them.
 CORONA = [
     (0, 0.62, 0.13, 3.0, 'team'),
     (1, 0.56, 0.12, 2.2, 'team'), (11, 0.5, 0.12, 2.2, 'team'),
@@ -194,7 +172,7 @@ CORONA = [
     (3, 0.24, 0.08, 1.8, 'flame'), (9, 0.27, 0.08, 1.8, 'flame'),
     (4, 0.2, 0.075, 1.8, 'flame'), (8, 0.18, 0.075, 1.8, 'flame'),
 ]
-LAYER_DEPTH = {'team': 0.03, 'flame': -0.0}  # how far behind the Eye's middle plane each layer sits
+LAYER_DEPTH = {'team': 0.03, 'flame': -0.0}
 
 
 def corona():
@@ -204,7 +182,6 @@ def corona():
         root = EYE + V(0.9 * HALF_WIDTH * x, LAYER_DEPTH[layer], 0.9 * HALF_HEIGHT * z)
         out = V(x, 0, z).normalized()
         flow = (out + rise * V(0, 0, 1)).normalized()
-        # Curling up as it goes: three points along it, each turned further upward.
         p1 = root + 0.35 * reach * out
         p2 = p1 + 0.35 * reach * flow
         tip = p2 + 0.3 * reach * (flow + 0.8 * V(0, 0, 1)).normalized()

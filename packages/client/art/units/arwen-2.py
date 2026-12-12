@@ -22,7 +22,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import (  # noqa: E402
+from kit import (
     MOUNTED_GEAR_BUDGET,
     V,
     bone,
@@ -37,13 +37,11 @@ from kit import (  # noqa: E402
     wind,
 )
 
-arwen = importlib.import_module('arwen')  # the 1★ model, which this one is with her gear
-M = arwen.M  # her materials, made as she builds
+arwen = importlib.import_module('arwen')
+M = arwen.M
 
-SHEATH = 0x3A2E34  # dark leather, a little violet, so it shows on the white horse
+SHEATH = 0x3A2E34
 
-# The scabbard, from its mouth at her left hip back and down along the horse's flank to its point, bowed
-# out a little from the flank in the middle, as the blade curves.
 MOUTH, POINT, BOW = V(0.2, 0.0, 0.86), V(0.3, 0.44, 0.55), V(0.03, 0.0, 0.02)
 
 
@@ -51,7 +49,7 @@ def scabbard():
     """Hadhafang's scabbard at her left hip, made before she leans (arwen.build())."""
     M['sheath'] = material('sheath', SHEATH, roughness=0.75)
     points = [MOUTH.lerp(POINT, t) + 4 * t * (1 - t) * BOW for t in (0, 0.25, 0.5, 0.75, 1)]
-    edge = V(0, 0, -1)  # its edge down, as it hangs
+    edge = V(0, 0, -1)
     radii = [(0.03, 0.012), (0.029, 0.012), (0.026, 0.011), (0.021, 0.01), (0.014, 0.008)]
     with bone('hips'):
         rings = path_rings(points, radii, 4, side=edge)

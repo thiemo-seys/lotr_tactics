@@ -16,7 +16,7 @@ from clips import Body, Keys, arc, fit, frames_for, wave
 from rig import Clip, V
 from study_clips import axe_up, bob, bump, feet
 
-WIDE = 0.4  # how far out from the shoulder the blade goes up, past his curls: raise()'s 0.35 and a little
+WIDE = 0.4
 
 
 def guard(b, x=-0.08, y=-0.72, z=-0.05, elbow=(0.9, 0.1, -0.4)):
@@ -93,8 +93,8 @@ def fighter_idle(rig, hand='r', seconds=2.4):
     rest = b.rest[f'hand_{hand}_at']
 
     def pose(f):
-        weave = wave(f, n, 1)  # to his left on the rise
-        light_r = bump(f, 0.05 * n, 0.45 * n)  # the foot the weight is off, lifted
+        weave = wave(f, n, 1)
+        light_r = bump(f, 0.05 * n, 0.45 * n)
         light_l = bump(f, 0.55 * n, 0.95 * n)
         jab = bump(f, 0.18 * n, 0.32 * n) ** 0.6 + bump(f, 0.68 * n, 0.82 * n) ** 0.6
         beckon = bump(f, 0.36 * n, 0.5 * n) + bump(f, 0.86 * n, 1.0 * n)

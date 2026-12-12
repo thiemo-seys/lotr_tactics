@@ -23,14 +23,14 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import LARGE_GEAR_BUDGET, V, bent_tube, bone, cone, finish, material, part, tube  # noqa: E402
+from kit import LARGE_GEAR_BUDGET, V, bent_tube, bone, cone, finish, material, part, tube
 
-shelob = importlib.import_module('shelob')  # the 1★ model, which this one is with her gear
-M = shelob.M  # her materials, made as she builds
+shelob = importlib.import_module('shelob')
+M = shelob.M
 
-WEB = 0x8E8A80  # old web, grey
-IRON = 0x45413D  # the Orc's helm and the spear's head, dark iron
-SHAFT = 0x6E5538  # the spear's shaft, old wood
+WEB = 0x8E8A80
+IRON = 0x45413D
+SHAFT = 0x6E5538
 
 
 def on_abdomen(y, degrees, out=1.0):
@@ -52,11 +52,8 @@ def axis_at(y):
     return V(0, y, p.z)
 
 
-# The cords over her abdomen: each from (y, degrees) to (y, degrees), lying on it.
 CORDS = [((0.6, 212), (0.6, -32)), ((0.22, 205), (0.5, -28)), ((0.18, -25), (0.56, 200))]
-# The sheets on her flanks: the y and the degrees round they span, and how far they stand off her.
 SHEETS = [((0.17, 0.62), (-38, 30), 1.05), ((0.22, 0.63), (150, 218), 1.05)]
-# The wads round her femurs, by leg, and where along the femur each lies (from the hip, 0 to 1).
 WADS = [((2, 'r'), 0.3, 0.62), ((3, 'l'), 0.28, 0.6), ((4, 'r'), 0.3, 0.62), ((4, 'l'), 0.34, 0.6)]
 
 
@@ -89,7 +86,6 @@ def helm():
     way = V(0.75, 0.5, 0.45).normalized()
     cone('orc-helm', seat, seat + 0.13 * way, 0.1, M['iron'], n=6, phase=30, back=None)
     tube('orc-helm-rim', seat - 0.012 * way, seat + 0.02 * way, [(0, 0.112), (1, 0.104)], M['trim'], n=6, phase=30)
-    # The helm's crest, a short spike off its crown.
     crown = seat + 0.11 * way
     cone('orc-helm-spike', crown, crown + 0.07 * V(0.6, 0.3, 0.75).normalized(), 0.02, M['iron'], n=3, back=None)
 
@@ -101,7 +97,6 @@ def spear():
     neck = start + 0.2 * way
     tube('spear-shaft', start, neck, [(0, 0.017), (1, 0.015)], M['shaft'], n=4)
     cone('spear-head', neck, neck + 0.14 * way, 0.035, M['iron'], n=4, phase=45, back=neck - 0.025 * way)
-    # The broken butt, splintered, standing out of the web below.
     butt = on_abdomen(0.52, 196, 1.04)
     cone('spear-butt', butt, butt + 0.08 * V(-0.45, 0.2, -0.87).normalized(), 0.016, M['shaft'], n=4, back=None)
 
@@ -142,7 +137,7 @@ def web():
 
 
 def main():
-    rig = shelob.build(gear=web)  # the 1★ Shelob, with the leavings of her prey
+    rig = shelob.build(gear=web)
     finish('shelob-2', budget=LARGE_GEAR_BUDGET, rig=rig.geared())
 
 

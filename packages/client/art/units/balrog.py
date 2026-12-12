@@ -56,7 +56,7 @@ import numpy as np
 from mathutils import Matrix, Quaternion, Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from clips import (  # noqa: E402
+from clips import (
     BLOW,
     EASES,
     ROOM,
@@ -71,7 +71,7 @@ from clips import (  # noqa: E402
     timed,
     wave,
 )
-from kit import (  # noqa: E402
+from kit import (
     LARGE_BUDGET,
     V,
     bone,
@@ -89,22 +89,21 @@ from kit import (  # noqa: E402
     tube,
     wind,
 )
-from rig import Clip, Rig, hold, joint, measured, turn_of  # noqa: E402
+from rig import Clip, Rig, hold, joint, measured, turn_of
 
-# Its own colours (sRGB).
-HIDE = 0x181414  # its hide, charred black...
-CRUST = 0x2E2622  # ...in facets of cooled rock
-WING = 0x1F1B1E  # its wings, shadow...
-SMOKE = 0x2B262A  # ...in panels of smoke
-HORN = 0x6A5A4C  # pale horn, so the horns show against the dark of the wings and the fire
-CLAWS = 0x2A2220  # horn-dark claws, spikes and horn tips
-EMBER = 0x6E1E08  # embers glowing dimly through its hide
-FIRE = 0xF2641A  # its fire, and the molten cracks...
-FLAME = 0xFFB238  # ...brightest at the tips of the flames
-EYES = 0xFFE07A  # eyes of flame
-IRON = 0x2E2B2B  # the sword's grip and the whip's handle, black iron
+HIDE = 0x181414
+CRUST = 0x2E2622
+WING = 0x1F1B1E
+SMOKE = 0x2B262A
+HORN = 0x6A5A4C
+CLAWS = 0x2A2220
+EMBER = 0x6E1E08
+FIRE = 0xF2641A
+FLAME = 0xFFB238
+EYES = 0xFFE07A
+IRON = 0x2E2B2B
 
-M = {}  # materials by name, made once the scene is reset
+M = {}
 
 
 def make_materials():
@@ -116,14 +115,12 @@ def make_materials():
         smoke=material('smoke', SMOKE, roughness=0.95),
         horn=material('horn', HORN, roughness=0.7),
         claws=material('claws', CLAWS, roughness=0.7),
-        # The glowing parts: a dark base colour, so the light falling on them doesn't wash them out,
-        # and the colour itself as their emission, which the client keeps under a hit's flash.
         ember=material('ember', 0x3A1006, roughness=0.8, emission=EMBER, emission_strength=1.0),
         fire=material('fire', 0x5A2008, roughness=0.8, emission=FIRE, emission_strength=1.0),
         flame=material('flame', 0x6A4010, roughness=0.8, emission=FLAME, emission_strength=1.0),
         eyes=material('eyes', 0x6A5020, roughness=0.6, emission=EYES, emission_strength=1.0),
         iron=material('iron', IRON, roughness=0.6, metallic=0.1),
-        trim=trim_material(),  # the sword's guard and pommel, the whip's band, the buckle
+        trim=trim_material(),
     )
 
 
@@ -212,21 +209,15 @@ def flame(name, base, way, length, radius, curl=None, n=3, phase=0.0):
     return part(name, verts, faces, [M['fire'], M['flame']], face_mats)
 
 
-# The body ---------------------------------------------------------------------------------------
-#
-# Rings of eight round it, built hunched: z, half-width, depth before and behind, and centre y. Narrow
-# hips, a deep belly, a vast chest and shoulders with a hump of muscle behind them, the neck carried
-# forward and low. It bends at the waist in two pieces: the lower body on the hips, from the fork of the
-# legs to 1.5, and the upper body on the spine, from a ring inside it at 1.36 up to its neck.
 BODY = [
-    (0.98, 0.22, 0.17, 0.17, 0.06),  # the fork of the legs
-    (1.18, 0.35, 0.26, 0.26, 0.06),  # hips
-    (1.42, 0.33, 0.27, 0.24, 0.04),  # the belly
-    (1.66, 0.44, 0.33, 0.28, 0.0),  # under the chest
-    (1.88, 0.5, 0.36, 0.34, -0.03),  # the chest
-    (2.04, 0.53, 0.3, 0.4, -0.04),  # the shoulders, humped behind
-    (2.18, 0.34, 0.22, 0.33, -0.06),  # the hump
-    (2.25, 0.18, 0.15, 0.17, -0.2),  # the neck, carried forward
+    (0.98, 0.22, 0.17, 0.17, 0.06),
+    (1.18, 0.35, 0.26, 0.26, 0.06),
+    (1.42, 0.33, 0.27, 0.24, 0.04),
+    (1.66, 0.44, 0.33, 0.28, 0.0),
+    (1.88, 0.5, 0.36, 0.34, -0.03),
+    (2.04, 0.53, 0.3, 0.4, -0.04),
+    (2.18, 0.34, 0.22, 0.33, -0.06),
+    (2.25, 0.18, 0.15, 0.17, -0.2),
 ]
 SIDES = 8
 WAIST_TOP, WAIST_INSIDE = 1.5, 1.36
@@ -271,11 +262,10 @@ def body():
     verts, faces, _ = loft(lower)
     face_mats = lava(SIDES, 3, 11, 0.05)
     verts.append(V(0, 0.06, 0.92))
-    faces += [(i, (i + 1) % SIDES, len(verts) - 1) for i in range(SIDES)]  # closed between the legs
+    faces += [(i, (i + 1) % SIDES, len(verts) - 1) for i in range(SIDES)]
     face_mats += [0] * SIDES
     with bone('hips'):
         part('body-lower', verts, faces, skin(), face_mats, inside=lambda c: V(0, 0.04, min(max(c.z, 1.0), 2.1)))
-        # The fire within showing through its belly.
         body_crack('belly-crack', [(1.46, 272), (1.38, 268), (1.28, 274)])
         body_crack('belly-crack-left', [(1.44, 274), (1.4, 290), (1.32, 300)])
     upper = [body_ring(*body_row(WAIST_INSIDE))] + [body_ring(*row) for row in BODY[3:]]
@@ -287,13 +277,12 @@ def body():
     face_mats += [1] * SIDES
     with bone('spine'):
         part('body-upper', verts, faces, skin(), face_mats, inside=lambda c: V(0, -0.02, min(max(c.z, 1.0), 2.1)))
-        # Molten cracks from the breastbone out over its chest and down its belly, and down its back.
         for k, path in enumerate((
-            [(1.98, 268), (1.86, 262), (1.74, 270), (1.6, 266), (1.5, 272)],  # down the middle
-            [(1.86, 262), (1.9, 245), (1.84, 228), (1.92, 212)],  # out over the right breast
-            [(1.74, 270), (1.78, 290), (1.7, 308), (1.76, 326)],  # out under the left
+            [(1.98, 268), (1.86, 262), (1.74, 270), (1.6, 266), (1.5, 272)],
+            [(1.86, 262), (1.9, 245), (1.84, 228), (1.92, 212)],
+            [(1.74, 270), (1.78, 290), (1.7, 308), (1.76, 326)],
             [(1.6, 266), (1.56, 248), (1.5, 236)],
-            [(1.95, 100), (1.8, 88), (1.62, 96), (1.52, 86)],  # down the back
+            [(1.95, 100), (1.8, 88), (1.62, 96), (1.52, 86)],
         )):
             body_crack(f'chest-crack-{k}', path)
     joint('pelvis', PELVIS)
@@ -316,10 +305,10 @@ def livery():
             verts.append(c + V(0, 0.02, 0.11))
             faces += [(12 + i, 12 + (i + 1) % 6, len(verts) - 1) for i in range(6)]
             part(f'plate-{s}', verts, faces, M['team'], inside=c + V(0, 0, -0.05))
-            for k, (dx, dy) in enumerate(((0.06, -0.1), (0.1, 0.06))):  # spikes of crust standing up from it
+            for k, (dx, dy) in enumerate(((0.06, -0.1), (0.1, 0.06))):
                 b = c + V(s * dx, dy, 0.07)
                 cone(f'plate-spike-{s}-{k}', b, b + V(s * 0.05, 0.03, 0.13), 0.04, M['claws'], n=3, back=None)
-        for k, z in enumerate((2.0, 1.82, 1.64)):  # dorsal plates, each its point raised up and back
+        for k, z in enumerate((2.0, 1.82, 1.64)):
             p, _ = on_body(z, 90, 1.0)
             w = 0.13 - 0.015 * k
             verts = [p + V(-w, -0.02, 0.06), p + V(w, -0.02, 0.06), p + V(0.7 * w, 0.0, -0.08),
@@ -327,7 +316,7 @@ def livery():
             faces = [(0, 3, 4), (1, 4, 2), (3, 2, 4), (0, 4, 5), (4, 1, 5), (0, 5, 1), (0, 1, 2, 3)]
             part(f'ridge-{k}', verts, faces, M['team'], inside=p + V(0, -0.02, 0.0))
     with bone('hips'):
-        p, _ = on_body(1.46, 90, 1.0)  # the last dorsal plate, below the waist
+        p, _ = on_body(1.46, 90, 1.0)
         w = 0.085
         verts = [p + V(-w, -0.02, 0.06), p + V(w, -0.02, 0.06), p + V(0.7 * w, 0.0, -0.08),
                  p + V(-0.7 * w, 0.0, -0.08), p + V(0, 0.07, -0.03), p + V(0, 0.14, 0.12)]
@@ -356,7 +345,7 @@ def back_fire():
     back, in broad tongues that join the fire of its head, on the spine."""
     with bone('spine'):
         for k, (base, way, length, r) in enumerate((
-            ((0.0, 0.14, 2.2), (0, 0.25, 1), 0.56, 0.15),  # the great blaze behind its head
+            ((0.0, 0.14, 2.2), (0, 0.25, 1), 0.56, 0.15),
             ((0.2, 0.16, 2.16), (0.3, 0.25, 1), 0.5, 0.12),
             ((-0.2, 0.16, 2.16), (-0.3, 0.25, 1), 0.5, 0.12),
             ((0.4, 0.06, 2.12), (0.3, 0.25, 1), 0.34, 0.08),
@@ -366,10 +355,6 @@ def back_fire():
                   phase=45 * (k % 2))
 
 
-# Wings: bat wings of shadow, raised up and back from its shoulder blades, an arm up to a high wrist and
-# four fingers from it, the membrane between them scalloped, in panels of shadow and smoke. Each is on a
-# bone of its own from the spine, `wing_l` and `wing_r`, from its root to its wrist. They reach 0.89 from
-# the centre, so they may lift and fold but never spread.
 WING_ROOT = V(0.18, 0.34, 2.02)
 WING_LOW = V(0.12, 0.36, 1.5)
 WING_ELBOW = V(0.4, 0.6, 2.4)
@@ -392,7 +377,6 @@ def wings():
             cone(f'wing-claw-{side}', wrist, wrist + m(V(0.02, -0.06, 0.14)), 0.03, M['claws'], n=3, back=None)
             for k, t in enumerate(tips):
                 cone(f'wing-finger-{side}-{k}', wrist, t, 0.03, M['hide'], n=3, back=None)
-            # The membrane, fanned from the wrist, scalloped between the fingertips.
             rim = [tips[0]]
             for a, b in zip(tips, tips[1:]):
                 rim += [wrist.lerp(a.lerp(b, 0.5), 0.72), b]
@@ -405,18 +389,13 @@ def wings():
         joint(f'wing_{side}_peak', wrist)
 
 
-# Legs: digitigrade, on clawed feet -----------------------------------------------------------------
-#
-# The thigh from the hip down and forward to the knee, the shin back down to the hock, high off the
-# ground, and the shank down from it to the paw. The rig's ankle is the hock, so its foot bone carries the
-# shank and the paw together, and the knee, forward of the line from hip to hock, bends forward.
-LEG = [V(0.27, 0.06, 1.16), V(0.33, -0.2, 0.76), V(0.35, 0.16, 0.4), V(0.35, 0.02, 0.12)]  # hip, knee, hock, ankle
+LEG = [V(0.27, 0.06, 1.16), V(0.33, -0.2, 0.76), V(0.35, 0.16, 0.4), V(0.35, 0.02, 0.12)]
 
 
 def legs():
     for s, side in ((1, 'left'), (-1, 'right')):
         c = side[0]
-        dy = 0.04 if s < 0 else -0.02  # the left foot a little forward
+        dy = 0.04 if s < 0 else -0.02
         hip, knee, hock, ankle = (V(s * p.x, p.y + dy, p.z) for p in LEG)
         with bone(f'thigh_{c}'):
             past = knee + 0.07 * (hock - knee).normalized()
@@ -444,7 +423,7 @@ def foot(side, ankle):
     verts, faces, bands = loft(rings)
     face_mats = [0 if b == 0 else 1 for b in bands]
     verts.append(at + V(0, -0.08, 0))
-    faces += [(i, (i + 1) % 6, len(verts) - 1) for i in range(6)]  # the sole
+    faces += [(i, (i + 1) % 6, len(verts) - 1) for i in range(6)]
     face_mats += [0] * 6
     part(f'foot-{side}', verts, faces, [M['hide'], M['crust']], face_mats, inside=at + V(0, -0.04, 0.07))
     for k, x in enumerate((-0.08, 0.0, 0.08)):
@@ -454,14 +433,11 @@ def foot(side, ankle):
     joint(f'toe_{side[0]}', at + V(0, -0.33, 0.04))
 
 
-# The tail: long and heavy, down behind it and curling round to its right, its tip turned forward, clear
-# of the ground; on a chain of three bones, tail_1 to tail_3, each point of it following the bone of the
-# length it is on.
 TAIL = [V(0.0, 0.26, 1.12), V(0.0, 0.5, 0.86), V(-0.03, 0.64, 0.56), V(-0.15, 0.72, 0.36),
         V(-0.38, 0.68, 0.28), V(-0.58, 0.5, 0.28), V(-0.68, 0.28, 0.32)]
 TAIL_RADII = [0.13, 0.12, 0.1, 0.085, 0.07, 0.055, 0.045]
 TAIL_TIP = V(-0.66, 0.08, 0.38)
-TAIL_JOINTS = (('tail_root', 0), ('tail_a', 2), ('tail_b', 4), ('tail_end', 7))  # by index in TAIL + tip
+TAIL_JOINTS = (('tail_root', 0), ('tail_a', 2), ('tail_b', 4), ('tail_end', 7))
 TAIL_BONES = ('tail_1', 'tail_2', 'tail_3')
 
 
@@ -476,7 +452,7 @@ def tail():
     with bone('tail_1', follows=tail_bone):
         rings, points = limb('tail', TAIL, TAIL_RADII, 6, 50, 0.08, end=TAIL_TIP, side=V(0, 0, 1))
         ring_crack('tail-crack', rings, points, [(1, 1.5), (2, 1.3), (3, 1.6), (4, 1.4), (5, 1.5), (5.8, 1.5)])
-        for k, t in enumerate((1.4, 2.4, 3.4, 4.4)):  # a ridge of spikes along the top of it
+        for k, t in enumerate((1.4, 2.4, 3.4, 4.4)):
             i = int(t)
             c = points[i].lerp(points[i + 1], t - i)
             r = TAIL_RADII[i] + (TAIL_RADII[i + 1] - TAIL_RADII[i]) * (t - i)
@@ -487,20 +463,15 @@ def tail():
         joint(name, points[i])
 
 
-# The head ----------------------------------------------------------------------------------------
-
-HEAD = V(0, -0.35, 1.96)  # the middle of the underside of its jaw, before its shoulders
+HEAD = V(0, -0.35, 1.96)
 HEAD_SCALE = 1.1
 
-# The skull in rings from under the jaw up: the height above HEAD, then the left half as (x, y): the
-# side, the back corner, the back, the front corner and the front. A heavy jaw, a broad bull's skull, a
-# shelf of brow, a low crown.
 SKULL = [
-    (0.0, (0.13, 0.02), (0.09, 0.13), 0.15, (0.1, -0.17), -0.22),  # under the jaw
-    (0.1, (0.17, 0.04), (0.12, 0.17), 0.19, (0.13, -0.2), -0.27),  # the mouth
-    (0.2, (0.2, 0.05), (0.15, 0.19), 0.21, (0.12, -0.17), -0.25),  # cheeks and muzzle
-    (0.28, (0.23, 0.03), (0.16, 0.19), 0.21, (0.17, -0.18), -0.23),  # the brow, a shelf
-    (0.37, (0.17, 0.05), (0.11, 0.17), 0.18, (0.1, -0.07), -0.09),  # the crown
+    (0.0, (0.13, 0.02), (0.09, 0.13), 0.15, (0.1, -0.17), -0.22),
+    (0.1, (0.17, 0.04), (0.12, 0.17), 0.19, (0.13, -0.2), -0.27),
+    (0.2, (0.2, 0.05), (0.15, 0.19), 0.21, (0.12, -0.17), -0.25),
+    (0.28, (0.23, 0.03), (0.16, 0.19), 0.21, (0.17, -0.18), -0.23),
+    (0.37, (0.17, 0.05), (0.11, 0.17), 0.18, (0.1, -0.07), -0.09),
 ]
 CROWN = (0, 0.06, 0.41)
 
@@ -524,7 +495,7 @@ def skull():
         rings.append([hp(x, y, z) for x, y in points])
     verts, faces, bands = loft(rings)
     face_mats = [(f % 8 + b) % 2 for f, b in enumerate(bands)]
-    for f, b in enumerate(bands):  # the mouth: the front of the lowest band glows, a gaping jaw of fire
+    for f, b in enumerate(bands):
         if b == 0 and f % 8 in (5, 6):
             face_mats[f] = 2
         elif b == 0 and f % 8 in (4, 7):
@@ -536,22 +507,18 @@ def skull():
     faces += [(last + i, last + (i + 1) % 8, len(verts) - 1) for i in range(8)]
     face_mats += [1 if i % 2 else 0 for i in range(8)]
     part('skull', verts, faces, [M['hide'], M['crust'], M['fire'], M['ember']], face_mats, inside=hp(0, 0.0, 0.2))
-    # The lower jaw, hanging open below the glowing mouth, and fangs at its corners.
     jaw = [hp(0.12, -0.12, 0.04), hp(-0.12, -0.12, 0.04), hp(-0.1, -0.24, -0.04), hp(0.1, -0.24, -0.04),
            hp(0.12, 0.0, 0.02), hp(-0.12, 0.0, 0.02), hp(0.0, -0.27, -0.07)]
     faces = [(0, 1, 2, 3), (2, 6, 3), (0, 3, 4), (1, 5, 2), (0, 4, 5, 1), (4, 3, 6), (5, 6, 2), (4, 6, 5)]
     part('jaw', jaw, faces, M['hide'], inside=hp(0, -0.1, 0.0))
     for s in (-1, 1):
         cone(f'fang-{s}', hp(s * 0.1, -0.2, 0.11), hp(s * 0.09, -0.235, 0.0), 0.025, M['horn'], n=3, back=None)
-        # Eyes of flame, slanting slits deep under the brow, and nostrils that glow.
         verts = [hp(s * 0.035, -0.245, 0.235), hp(s * 0.15, -0.205, 0.27), hp(s * 0.13, -0.21, 0.215)]
         part(f'eye-{s}', verts, [(0, 1, 2)], M['eyes'], outward=V(0, -1, 0))
         verts = [hp(s * 0.03, -0.265, 0.17), hp(s * 0.08, -0.25, 0.18), hp(s * 0.06, -0.255, 0.145)]
         part(f'nostril-{s}', verts, [(0, 1, 2)], M['ember'], outward=V(0, -1, 0))
 
 
-# Great thick horns from the brow, sweeping out to the sides, then forward and up, like a bull's: pale
-# horn, darkening at the tips.
 HORN_PATH = [(0.15, -0.31, 2.3), (0.3, -0.3, 2.36), (0.43, -0.28, 2.45), (0.51, -0.35, 2.56),
         (0.5, -0.47, 2.66), (0.41, -0.55, 2.74)]
 HORN_RADII = [0.11, 0.105, 0.088, 0.066, 0.044]
@@ -590,18 +557,15 @@ def mane():
     joint('mane_tip', hp(0, 0.35, 0.8))
 
 
-# Arms, the sword and the whip ---------------------------------------------------------------------
-
-ARMS = {  # shoulder, elbow, wrist and the middle of the fist: long arms, the fists below the hips
+ARMS = {
     'right': (V(-0.5, -0.05, 2.0), V(-0.66, 0.12, 1.52), V(-0.68, -0.1, 1.1), V(-0.68, -0.17, 1.02)),
     'left': (V(0.5, -0.05, 2.0), V(0.66, 0.12, 1.52), V(0.66, -0.08, 1.08), V(0.65, -0.15, 0.99)),
 }
-SWORD = V(-0.02, -0.08, 1.0).normalized()  # held upright by its right side
-SWORD_EDGE = V(-1, -0.2, 0)  # its flat to the front, so it shows its breadth
-POMMEL_AT, GUARD_AT, TIP_AT = -0.14, 0.12, 1.02  # along the sword from the fist
-HANDLE = V(0.05, -0.35, -0.94).normalized()  # the whip's handle, down and a little forward
+SWORD = V(-0.02, -0.08, 1.0).normalized()
+SWORD_EDGE = V(-1, -0.2, 0)
+POMMEL_AT, GUARD_AT, TIP_AT = -0.14, 0.12, 1.02
+HANDLE = V(0.05, -0.35, -0.94).normalized()
 HANDLE_END = 0.28
-# The whip's chain, from the end of its handle: it hangs down and a little back from there.
 WHIP = [V(0.0, 0.0, 0.0), V(0.01, 0.01, -0.24), V(0.03, 0.07, -0.44), V(0.05, 0.16, -0.6)]
 THONGS = 6
 
@@ -717,13 +681,6 @@ def arms():
     hold('l', fist_l, root, root + 0.1 * V(0, -1, 0))
 
 
-# Its clips ----------------------------------------------------------------------------------------
-#
-# Its attack, a bolt of fire flung from its sword (a shot, on frame 3 as keyed: its range is 2), and its
-# cast, the whip lashed across the cone in front, are its own. Each is drawn where it goes, the hands'
-# paths in the model's frame as the library's blows are, from the rig's measurements (clips.Body). Its
-# horns reach out over its shoulders, so both weapons are raised outside them.
-
 WHIP_BONES = ('whip_1', 'whip_2', 'whip_3')
 
 
@@ -742,21 +699,19 @@ def slash(rig):
         aim, face = arc(theta, b.yaw(yaw))
         return b.arm('r', b.near(*at), rig.aim('r', aim, face), elbow, world=1.0)
 
-    # Its arms are long and its shoulders broad, so the sword is raised before its shoulder, the elbow
-    # down, rather than drawn back over it, which would take the elbow out of its hex.
-    up, down_in = (0.1, -0.2, -1.0), (-0.35, 0.3, -0.9)  # the elbow down as it rises, then down and in
+    up, down_in = (0.1, -0.2, -1.0), (-0.35, 0.3, -0.9)
     path = [
-        (0, 'smooth', -20, (0.17, -0.3, 0.12), -6, up),  # raised before its shoulder, outside the horn
-        (1, 'in', -35, (0.18, -0.26, 0.18), -4, up),  # tipped back, the body rearing
-        (2, 'in', 100, (0.14, -0.18, 0.28), -2, (-0.2, -0.8, -0.5)),  # over, coming down
-        (BLOW, 'in', 148, (-0.12, -0.62, -0.25), -4, down_in),  # slashed down at the foe: the bolt leaves
+        (0, 'smooth', -20, (0.17, -0.3, 0.12), -6, up),
+        (1, 'in', -35, (0.18, -0.26, 0.18), -4, up),
+        (2, 'in', 100, (0.14, -0.18, 0.28), -2, (-0.2, -0.8, -0.5)),
+        (BLOW, 'in', 148, (-0.12, -0.62, -0.25), -4, down_in),
         (BLOW + 3, 'out', 154, (-0.1, -0.6, -0.28), -4, down_in),
         (BLOW + 7, 'smooth', 150, (-0.06, -0.55, -0.32), -4, down_in),
-        (BLOW + 11, 'smooth', 120, (0.12, -0.25, -0.75), -2, down_in),  # let down by its hip
+        (BLOW + 11, 'smooth', 120, (0.12, -0.25, -0.75), -2, down_in),
     ]
     for f, ease, theta, at, yaw, elbow in path:
         k.key(f, ease, **blade(theta, at, yaw, elbow))
-    body_keys = [  # spine and hips as pitch and yaw to the sword's side, hips forward and down
+    body_keys = [
         (0, 'smooth', (-8, 6), (-2, 3), (-0.02, 0.03)),
         (1, 'in', (-11, 5), (-3, 2), (-0.02, 0.03)),
         (2, 'in', (-2, 2), (0, 1), (0.0, 0.05)),
@@ -768,7 +723,6 @@ def slash(rig):
     for f, ease, spine, hips, (ahead, low) in body_keys:
         k.key(f, ease, spine=V(spine[0], 0, b.yaw(spine[1])), hips=V(hips[0], 0, b.yaw(hips[1])),
               hips_at=V(0, -ahead * leg, -low * leg))
-    # The head turns against the body, so it keeps looking ahead and its horns stay in the hex.
     k.key(0, head=V(4, 0, b.yaw(-8)), **b.arm('l', b.wrist('l', 0.04, -0.06, 0.04)))
     k.key(BLOW, 'in', head=V(-6, 0, b.yaw(3)), **b.arm('l', b.wrist('l', 0.08, 0.14, 0.02)))
     k.key(n, **b.still())
@@ -810,7 +764,7 @@ def lashed(rig, ch, yaw, swings, room=ROOM - 0.1, ahead=True):
     for _ in range(40):
         if fits():
             break
-        swing = [a + 3 if 180 < a < 357 else a for a in swing]  # droop the lengths that point ahead
+        swing = [a + 3 if 180 < a < 357 else a for a in swing]
         apply(swing)
     return ch
 
@@ -828,7 +782,6 @@ def lash(rig):
     leg = b.leg
     k = Keys(lag={'head': 1})
     k.key(0, **b.still())
-    # (frame, ease, the whip hand by its shoulder, its elbow, the heading, and each length's swing)
     path = [
         (0, 'smooth', (0.04, 0.06, -0.3), (0.2, 0.4, -0.88), 20, (24, 16, 8)),
         (2, 'in', (0.18, 0.02, 0.5), (-0.35, 0.3, -0.9), 12, (150, 130, 110)),
@@ -843,7 +796,7 @@ def lash(rig):
         if at is not None:
             k.key(f, ease, **b.arm('l', b.near(*at), None, elbow, world=1.0))
         k.key(f, ease, lash_yaw=float(yaw), **{f'lash_{i}': float(a) for i, a in enumerate(swing)})
-    body_keys = [  # spine and hips as pitch and yaw to the whip's side, hips forward and down
+    body_keys = [
         (0, 'smooth', (-8, 12), (-2, 5), (-0.02, 0.03)),
         (2, 'in', (-10, 10), (-3, 4), (-0.02, 0.03)),
         (3, 'in', (2, 2), (1, 1), (0.01, 0.05)),
@@ -856,7 +809,6 @@ def lash(rig):
         k.key(f, ease, spine=V(spine[0], 0, b.yaw(spine[1])), hips=V(hips[0], 0, b.yaw(hips[1])),
               hips_at=V(0, -ahead * leg, -low * leg))
     up = rig.aim('r', V(0.15, -0.1, 1).normalized(), V(-1, -0.2, 0))
-    # The head turns against the body, so it keeps looking ahead and its horns stay in the hex.
     k.key(0, head=V(4, 0, b.yaw(-16)), **b.arm('r', b.wrist('r', 0.06, 0.1, 0.1), up))
     k.key(height, 'in', head=V(-8, 0, b.yaw(12)), **b.arm('r', b.wrist('r', 0.08, 0.16, 0.08), up))
     k.key(height + 5, 'smooth', head=V(-6, 0, b.yaw(20)))
@@ -873,7 +825,7 @@ def lash(rig):
     return timed(rig, 'cast', Clip(n, pose, marks={'height': height}))
 
 
-RAISED = 16  # the frame its victory holds from
+RAISED = 16
 
 
 def rearing(rig):
@@ -940,7 +892,7 @@ def tucked(clips, clip, hand, elbow, by):
     return {name: (lambda rig, name=name, spec=spec: tucking(rig, name, spec)) for name, spec in clips.items()}
 
 
-LIFTED = 0.06  # how far above the ground tailed() keeps the tail, and steadied() the body
+LIFTED = 0.06
 
 
 def tailed(clips):
@@ -964,7 +916,7 @@ def tailed(clips):
                 ch['tail_2'] = V(0, 0, 5 * wave(f, n, 1))
                 ch['tail_3'] = V(0, 0, 7 * wave(f, n, 1, -0.15))
             low = rig.lowest(ch, list(TAIL_BONES))
-            if low < LIFTED:  # it rests on the ground where the hips would take it under, its root up in the body
+            if low < LIFTED:
                 ch['tail_1_at'] = ch['tail_1_at'] + V(0, 0, LIFTED - low)
             return ch
 
@@ -973,19 +925,12 @@ def tailed(clips):
     return {clip: (lambda rig, clip=clip, spec=spec: wrapped(rig, clip, spec)) for clip, spec in clips.items()}
 
 
-# How much of a style's turn of the head and the spine each clip keeps: a Man's head lolls and his body
-# twists freely, but the Balrog's head is carried low and forward already, with horns that would swing
-# out of its hex. And the turns some clips add, eased in over the clip: as it dies it throws its head
-# back, so its horns go up rather than out ahead, the fire of its head streams back, and its wings droop
-# forward over its shoulders, so it ends low.
 SHARES = {
     'move': {'head': 0.5, 'spine': 0.6},
     'stun': {'head': 0.3, 'spine': 0.5},
     'death': {'head': 0.0, 'spine': 0.5},
 }
 ADDED = {'death': {'head': V(-36, 0, 0), 'mane': V(-50, 0, 0), 'wing_l': V(30, 0, 0), 'wing_r': V(30, 0, 0)}}
-# And how much further the hips sink in some clips: its legs are long, and a death on its knees leaves its
-# wings high, so it sinks further, its hocks folding under it.
 SUNK = {'death': V(0, 0, -0.45)}
 
 
@@ -1008,7 +953,7 @@ def steadied(clips, shares=SHARES, added=ADDED, sunk=SUNK):
             for name, turn in added.get(clip, {}).items():
                 extra = Quaternion().slerp(turn_of(turn), u)
                 ch[name] = degrees_of(extra @ turn_of(ch.get(name, (0, 0, 0))))
-            if clip in sunk:  # as far as its body stays out of the ground
+            if clip in sunk:
                 ch['hips_at'] = Vector(ch.get('hips_at', (0, 0, 0))) + u * sunk[clip]
                 low = rig.lowest(ch, rig.trunk)
                 if low < LIFTED:
@@ -1020,11 +965,9 @@ def steadied(clips, shares=SHARES, added=ADDED, sunk=SUNK):
     return {clip: (lambda rig, clip=clip, spec=spec: wrapped(rig, clip, spec)) for clip, spec in clips.items()}
 
 
-# The ways a bone may turn to keep out of the ground and in its room (relieved()): about the model's own
-# axes, either way round.
 AXES = [V(1, 0, 0), V(-1, 0, 0), V(0, 1, 0), V(0, -1, 0), V(0, 0, 1), V(0, 0, -1)]
 RELIEF_STEP, RELIEF_MOST = 2.0, 90.0
-MARGIN = 0.03  # how far inside its room and above the ground relieved() keeps them, for the frames between  # degrees
+MARGIN = 0.03
 
 
 def relieved(clips, chains, room=ROOM):
@@ -1084,13 +1027,6 @@ def relieved(clips, chains, room=ROOM):
     return {clip: (lambda rig, clip=clip, spec=spec: wrapped(rig, clip, spec)) for clip, spec in clips.items()}
 
 
-# Slow and heavy, as Treebeard's and the Cave Troll's. It stands breathing slow, the sword up; strides
-# long and low, the sword carried up and the whip swinging; flings fire from its sword and lashes its
-# whip (above); sways, dazed, the sword let down; sinks to its knees as it falls; and rears up as it
-# wins. The whip hangs and trails in every clip but its cast, where it is lashed; the fire of its head
-# streams after the head and the wings take back some of the body's bow; the tail goes where the hips
-# take it; and the wings and the tail are kept in their room and out of the ground. Kept in its room by
-# fit().
 HUNG = whip_hangs({
     'idle': ('ready', {'seconds': 2.2, 'breath': 0.8, 'sway': 0.7, 'crouch': 0.03}),
     'move': ('run', {'seconds': 0.6, 'heavy': 1.0, 'stride': 0.42, 'lift': 0.16, 'lean': 6.0}),

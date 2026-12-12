@@ -25,47 +25,30 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import GEAR_BUDGET, V, bone, box, cone, finish, tube  # noqa: E402
+from kit import GEAR_BUDGET, V, bone, box, cone, finish, tube
 
-faramir = importlib.import_module('faramir')  # the 1★ model, which this one is with his gear
-M = faramir.M  # its materials, made as it builds
+faramir = importlib.import_module('faramir')
+M = faramir.M
 
 
-# The gear for 2 stars: the long sword at his left hip -----------------------------------------------
-
-# In the torso's frame: the mouth of the scabbard, below the belt at his left side, and the way the
-# scabbard runs from it, back, down and out; the hilt runs the other way, up and forward. Main's
-# model, built before the rig, hung it from further forward and steeper (33 degrees from upright), its
-# hilt across the front of his left thigh and its chape 7 cm off the ground. Rigged, it rides his
-# hips: there his left thigh went through the hilt as he stands and runs, his bow arm through it as
-# it droops in his daze, and its chape up to 11 cm into the ground as his hips sank in his run, his
-# daze and his fall to his knees, where it would have held his hips up off his knees
-# (clips.grounded()), changing the 1★'s clip. So it hangs from further back at his side, swept back
-# 50 degrees from upright and only a little out, as long as main's: its chape clears the ground in
-# every frame and between frames of the 1★'s clips, by 3 cm, and the hilt, pointing ahead past his
-# thigh, is only grazed: by the thigh in three frames of his run and by the drooping bow arm in six
-# of his daze; the scabbard, by the bow hand as it falls past it in his fall (frames 9.5 to 12).
 SWORD_MOUTH = V(0.27, 0.08, 0.62)
-SWORD_DOWN = V(0.1983, 0.7399, -0.6428).normalized()  # 50 degrees from upright, heading 15 degrees out
-SCABBARD = 0.56  # long: the hand-and-a-half sword of a captain of Gondor
-HILT = 0.12  # from the cross-guard to the pommel
+SWORD_DOWN = V(0.1983, 0.7399, -0.6428).normalized()
+SCABBARD = 0.56
+HILT = 0.12
 
 
 def sword():
-    with bone('hips'):  # hung from the belt, it moves with his hips, as the skirt of his tunic does
+    with bone('hips'):
         sword_parts()
 
 
 def sword_parts():
     d, mouth = SWORD_DOWN, SWORD_MOUTH
     tip = mouth + SCABBARD * d
-    # The scabbard, broader across than deep, with a metal locket at its mouth, a band halfway down
-    # and a long chape at its foot.
     stations = [(0, 0.037), (0.1, 0.035), (0.44, 0.032), (0.5, 0.032), (0.78, 0.029), (1, 0.026)]
     tube('scabbard', mouth, tip, stations, [M['trim'], M['leather']], [0, 1, 0, 1, 0], n=6, squash=0.7)
     cone('chape', tip, tip + 0.05 * d, 0.026, M['trim'], n=6, squash=0.7, back=None)
 
-    # The hilt: a broad cross-guard on the mouth, the grip wound with leather, a faceted pommel.
     flat = (V(1, 0, 0) - d.x * d).normalized()
     edge = d.cross(flat).normalized()
     guard = mouth - 0.014 * d
@@ -76,7 +59,7 @@ def sword_parts():
 
 
 def main():
-    rig = faramir.build(sword=sword)  # the 1★ Faramir, with the sword at his left hip
+    rig = faramir.build(sword=sword)
     finish('faramir-2', budget=GEAR_BUDGET, rig=rig.geared())
 
 

@@ -51,20 +51,16 @@ def watch_idle(rig, hand='r', seconds=3.2):
     guard = dict(hips_at=V(0, 0, -0.1 * leg), hips=V(3, 0, 0), spine=V(10, 0, 0), head=V(-8, 0, 0))
     k = Keys()
     k.key(0, **wide, **out, **low_hand, **guard)
-    # A look over his right shoulder, snapped round, Sting with him.
     k.key(5, 'in', hips=V(3, 0, b.yaw(18)), spine=V(6, 0, b.yaw(30)), head=V(-6, 0, b.yaw(45)), hips_at=V(0, 0, -0.13 * leg),
           **blade(b, 55, b.near(0.35, -0.45, -0.15), (0.9, 0.3, -0.3)))
     k.key(14, hips=V(3, 0, b.yaw(16)), spine=V(7, 0, b.yaw(27)), head=V(-4, 0, b.yaw(40)))
-    # And over his left.
     k.key(20, 'in', hips=V(3, 0, b.yaw(-18)), spine=V(6, 0, b.yaw(-30)), head=V(-6, 0, b.yaw(-45)),
           **blade(b, 70, b.near(-0.2, -0.7, -0.15), (0.6, 0.5, -0.4)), **shield_at(b, 0.3, -0.3, -0.5))
     k.key(29, hips=V(3, 0, b.yaw(-16)), spine=V(7, 0, b.yaw(-27)), head=V(-4, 0, b.yaw(-40)))
     k.key(36, **out, **guard, **low_hand)
-    # The hand to the Ring, hunched over it, looking down.
     k.key(44, 'out', **ring_at(b), hips_at=V(0, 0.02 * leg, -0.16 * leg), spine=V(22, 0, 0), head=V(12, 0, 0),
           **blade(b, 95, b.near(0.15, -0.55, -0.4), (0.8, 0.4, -0.4)))
     k.key(56, **ring_at(b, 0.03), hips_at=V(0, 0.02 * leg, -0.15 * leg), spine=V(20, 0, b.yaw(-4)), head=V(10, 0, b.yaw(6)))
-    # Sting lifted before his eyes, turned to see whether it glows.
     k.key(66, 'out', **blade(b, 5, b.near(-0.1, -0.78, 0.2), (0.6, 0.5, -0.4), tilt=b.side * 10),
           hips_at=V(0, 0, -0.06 * leg), spine=V(0, 0, b.yaw(6)), head=V(-12, 0, b.yaw(10)), **shield_at(b, 0.1, -0.5, -0.6))
     k.key(78, **blade(b, 0, b.near(-0.08, -0.8, 0.24), (0.6, 0.5, -0.4), tilt=b.side * -14),
@@ -92,13 +88,11 @@ def bearer_victory(rig, hand='r', seconds=2.6):
           hips_at=V(0, 0, 0.0), spine=V(-6, 0, b.yaw(6)), head=V(-16, 0, b.yaw(10)), **shield_at(b, 0.25, -0.5, -0.55))
     k.key(15, **blade(b, 0, b.near(-0.06, -0.8, 0.32), (0.6, 0.5, -0.4), tilt=b.side * -14))
     k.key(20, **blade(b, 3, b.near(-0.08, -0.78, 0.3), (0.6, 0.5, -0.4), tilt=b.side * 8))
-    # The Ring's weight: his hand closes on it and he hunches over it, trembling.
     k.key(29, 'in', **ring_at(b), hips_at=V(0, 0.02 * leg, -0.2 * leg), spine=V(26, 0, 0), head=V(14, 0, 0),
           cape=V(-6, 0, 0), **blade(b, 75, b.near(0.25, -0.5, -0.4), (0.8, 0.4, -0.4)))
     for i, f in enumerate(range(32, 42, 2)):
         s = 1 if i % 2 else -1
         k.key(f, spine=V(25, 2 * s, 2 * s), head=V(14, -2 * s, 0), hips_at=V(0, 0.02 * leg, (-0.2 + 0.01 * s) * leg))
-    # Thrown off: up out of the crouch, head back, Sting thrust high, the fist on his heart.
     k.key(50, 'out', hips_at=V(0, 0, 0.03 * leg), spine=V(-14, 0, 0), head=V(-26, 0, 0), cape=V(14, 0, 0),
           **axe_up(b, 0.98, -6, out=0.35), **ring_at(b, 0.04))
     k.key(57, hips_at=V(0, 0, -0.02 * leg), spine=V(-11, 0, 0), head=V(-20, 0, 0))
@@ -107,5 +101,4 @@ def bearer_victory(rig, hand='r', seconds=2.6):
     return Clip(n, k)
 
 
-# Its idle and victory, as its Rig takes them (rig.py, Rig.build()).
 CLIPS = fit({'idle': watch_idle, 'victory': bearer_victory}, between=True)

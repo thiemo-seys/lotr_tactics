@@ -30,7 +30,7 @@ from mathutils import Matrix
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import (  # noqa: E402
+from kit import (
     GEAR_BUDGET,
     WOOD,
     V,
@@ -42,32 +42,22 @@ from kit import (  # noqa: E402
     part,
 )
 
-merry = importlib.import_module('merry')  # the 1★ model, which this one is with its gear
-M = merry.M  # its materials, made as it builds
+merry = importlib.import_module('merry')
+M = merry.M
 
 
-# The gear for 2 stars: the small round shield of Rohan, in his guard hand ---------------------------
-
-# Turned out to his left and tipped up, so its face shows from the front and its back, inside the rim,
-# from behind. Main drew it turned 18 degrees and tipped 6, held by its middle. On the 1★'s guard arm,
-# whose hand falls by his knee and turns over as he dies (`knees`, `dropped`), its upper rim went
-# 44 mm into the ground there; turned 30 and tipped 30, and held 1.5 cm above its middle (LOW), it
-# comes to rest on the ground instead, and its face shows the more from the front.
 SHIELD_TURN = Matrix.Rotation(math.radians(30), 3, 'Z') @ Matrix.Rotation(math.radians(-30), 3, 'X')
 SHIELD_SIDES = 12
-# The profile turned round its axis, from the back of the rim over its outer edge and down the
-# team-coloured face to the boss: radius and y, built facing -y (forward). The rim is bound over the
-# edge, so it shows from behind too, round the wooden boards that close the back.
 SHIELD_PROFILE = [
-    (0.14, 0.014),  # the inner edge of the rim behind, round the boards
-    (0.168, 0.0),  # the outer edge
-    (0.142, -0.022),  # the inner edge of the rim in front, where the face starts
-    (0.052, -0.036),  # the foot of the boss
+    (0.14, 0.014),
+    (0.168, 0.0),
+    (0.142, -0.022),
+    (0.052, -0.036),
 ]
-SHIELD_BANDS = [1, 1, 0]  # trim rim, behind and in front, and the team face
-BOSS = -0.078  # how far forward the boss's point stands
-GRIP = 0.03  # how far behind the shield's middle his fist holds the grip
-LOW = 0.015  # how far the shield's middle is below his fist, along its face
+SHIELD_BANDS = [1, 1, 0]
+BOSS = -0.078
+GRIP = 0.03
+LOW = 0.015
 
 
 def shield(fist):
@@ -84,19 +74,19 @@ def shield(fist):
     verts.append(V(0, BOSS, 0))
     faces += [(last + i, last + (i + 1) % n, apex) for i in range(n)]
     face_mats += [1] * n
-    faces.append(tuple(reversed(range(n))))  # the boards, wound to match the rim
+    faces.append(tuple(reversed(range(n))))
     face_mats.append(2)
-    if newell([verts[i] for i in faces[-2]]).y > 0:  # the boss's point must face forward
+    if newell([verts[i] for i in faces[-2]]).y > 0:
         faces = [tuple(reversed(f)) for f in faces]
     centre = fist + SHIELD_TURN @ V(0, -GRIP, -LOW)
     placed = [centre + SHIELD_TURN @ v for v in verts]
     M['wood'] = material('wood', WOOD, roughness=0.85)
-    with bone('hand_l'):  # held by its grip, it moves with his fist
+    with bone('hand_l'):
         part('shield', placed, faces, [M['team'], M['trim'], M['wood']], face_mats)
 
 
 def main():
-    rig = merry.build(shield=shield)  # the 1★ Merry, with the shield in his guard hand
+    rig = merry.build(shield=shield)
     finish('merry-2', budget=GEAR_BUDGET, rig=rig.geared())
 
 

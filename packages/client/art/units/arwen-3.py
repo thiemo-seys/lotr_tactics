@@ -28,15 +28,12 @@ from mathutils import Matrix
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import MOUNTED_BOOK_BUDGET, V, cone, finish, loft, part, tube, unbound  # noqa: E402
+from kit import MOUNTED_BOOK_BUDGET, V, cone, finish, loft, part, tube, unbound
 
-arwen = importlib.import_module('arwen')  # the 1★ model
+arwen = importlib.import_module('arwen')
 M = arwen.M
 
-# Her left arm raised before her, the open hand at the height of her shoulder, palm up.
 RAISED_ELBOW, RAISED_WRIST = V(0.27, -0.06, 0.98), V(0.2, -0.27, 1.07)
-# The fillet round her head above her brows and ears, lower at the front: eight points, (x, y, z),
-# from her left round the back to her right and across her forehead.
 CIRCLET = [(0.132, 0.0, 1.43), (0.096, 0.096, 1.435), (0.0, 0.133, 1.44), (-0.096, 0.096, 1.435),
            (-0.132, 0.0, 1.43), (-0.098, -0.092, 1.432), (0.0, -0.121, 1.43), (0.098, -0.092, 1.432)]
 
@@ -54,8 +51,6 @@ def gift():
     cone('gem-top', gem + V(0, 0, 0.02), gem + V(0, 0, 0.05), 0.032, M['gem'], n=4, phase=45, back=None)
     cone('gem-point', gem + V(0, 0, 0.02), gem - V(0, 0, 0.04), 0.032, M['gem'], n=4, phase=45, back=None)
 
-    # The fillet of silver about her brow, its front dipping to a white gem over her forehead, and gems
-    # set round it, as the lace of her cap was netted with them.
     def ring(lift, out):
         pts = []
         for x, y, z in CIRCLET:

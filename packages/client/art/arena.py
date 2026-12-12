@@ -28,15 +28,12 @@ import bpy
 from mathutils import Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from kit import MAX_METALLIC, V, ellipse, frame, part  # noqa: E402
+from kit import MAX_METALLIC, V, ellipse, frame, part
 
 ARENAS = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public', 'arenas'))
 
-# Triangle budget for an arena (placeholder, docs/viewer-spec.md section 3).
 ARENA_BUDGET = 48000
 
-# The board, as the client draws it (packages/client/src/layout.ts): 7 columns of pointy-top hexes,
-# 8 rows, circumradius 1 apart, centred on the origin, drawn with a radius of 0.94.
 BOARD_COLS = 7
 BOARD_ROWS = 8
 HEX_SPACING = 1.0
@@ -44,13 +41,8 @@ SQRT3 = 3**0.5
 HALF_X = SQRT3 * (BOARD_COLS - 0.5) / 2
 HALF_Y = 1.5 * (BOARD_ROWS - 1) / 2
 
-# The tops of the floor's slabs. The board's hexes stand on a dais of mortar a little above it.
 FLOOR_TOP = -0.12
 
-# Where the arena leaves room (Blender coordinates, |x| and |y|): the court round the board and the
-# bench, which nothing taller than a pebble or a tuft of grass stands in; the band round it, which
-# only low things (up to about knee height) stand in, so the cameras over either team's back row
-# see the board and the bench past them; and beyond, where anything can stand.
 COURT = (8.6, 9.6)
 LOW_BAND = (10.6, 11.2)
 
@@ -65,7 +57,6 @@ def hex_centres():
 def in_hex(point, centre, radius):
     """Whether a point, seen from above, is inside the pointy-top hex round `centre`."""
     dx, dy = abs(point.x - centre.x), abs(point.y - centre.y)
-    # Pointy-top: corners at ±y, flat sides at ±x.
     if dx > radius * SQRT3 / 2 or dy > radius:
         return False
     return dy <= radius - dx / SQRT3
@@ -79,9 +70,6 @@ def zone(x, y):
     if ax < LOW_BAND[0] and ay < LOW_BAND[1]:
         return 'low'
     return 'open'
-
-
-# Shapes ----------------------------------------------------------------------------------------
 
 
 def drum(name, start, end, radius, mat, n=8, chamfer=0.06, phase=0.0, broken=None, seed=0, cap_start=True):
@@ -117,7 +105,6 @@ def drum(name, start, end, radius, mat, n=8, chamfer=0.06, phase=0.0, broken=Non
             faces.append((r * n + i, r * n + j, (r + 1) * n + j, (r + 1) * n + i))
     last = (len(rings) - 1) * n
     if broken is not None:
-        # A ragged break: a fan from a point in the middle, pulled back too.
         verts.append(end - a * jitter.uniform(0.2 * broken, 0.6 * broken))
         middle = len(verts) - 1
         faces += [(last + i, last + (i + 1) % n, middle) for i in range(n)]
@@ -168,7 +155,6 @@ def rock(name, centre, radii, mat, seed, yaw=None, squash=0.75):
             p = V(sx * rx * k * jitter.uniform(0.8, 1.15), sy * ry * k * jitter.uniform(0.8, 1.15), z * jitter.uniform(0.85, 1.1))
             verts.append(Vector(centre) + turn @ p)
     faces = [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7), (4, 5, 9, 8), (5, 6, 10, 9), (6, 7, 11, 10), (7, 4, 8, 11), (8, 9, 10, 11), (3, 2, 1, 0)]
-    # Each quad as two triangles, since the corners pushed about bend them.
     tris = []
     for f in faces:
         if len(f) == 4:
@@ -227,16 +213,10 @@ def hex_frame(name, centre, inner, outer, z0, z1, mat):
     mid = (inner + outer) / 2
 
     def inside(p):
-        # The middle of the frame's wall nearest the face.
         d = Vector((p.x - centre.x, p.y - centre.y, 0))
         return Vector((centre.x, centre.y, (z0 + z1) / 2)) + (d.normalized() * mid if d.length > 0 else d)
 
     return part(name, verts, faces, mat, inside=inside)
-
-
-# Ground, water, trees and fire ------------------------------------------------------------------
-# What the arenas beyond the ruins share: rolling ground and floors of slabs, cones and shafts, lumps
-# of leaves, fire, water, mountains, trees and fallen leaves.
 
 
 class Layout:
@@ -461,9 +441,6 @@ def on_board_or_bench(x, y, margin=1.15):
     return abs(x) < 8.0 and abs(y + 7.45) < 1.1
 
 
-# Export ----------------------------------------------------------------------------------------
-
-
 def output_path(name: str) -> str:
     """The .glb path given after `--` on the command line, or the arena's place in public/arenas."""
     argv = sys.argv
@@ -559,7 +536,6 @@ def bake_occlusion(arena, distance, floor, samples):
     values = [0.0] * (len(attribute.data) * 4)
     attribute.data.foreach_get('color', values)
     for i in range(0, len(values), 4):
-        # The bake's grey, as linear light, lifted to the floor.
         ao = values[i]
         lifted = floor + (1 - floor) * ao
         values[i] = values[i + 1] = values[i + 2] = lifted

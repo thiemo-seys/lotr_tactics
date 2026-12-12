@@ -27,27 +27,21 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import GEAR_BUDGET, V, cone, finish, loft, material, part  # noqa: E402
+from kit import GEAR_BUDGET, V, cone, finish, loft, material, part
 
-galadriel = importlib.import_module('galadriel')  # the 1★ model, which this one is with her gear
-M = galadriel.M  # her materials, made as she builds
+galadriel = importlib.import_module('galadriel')
+M = galadriel.M
 
-GOLD = 0xE6CF86  # the circlet: the mallorn's gold, paler than her hair
+GOLD = 0xE6CF86
 
 
-# The gear for 2 stars: the circlet of golden flowers ----------------------------------------------
-
-# The band round her head, laid on her brow and hair: eight corners from her left round the back to
-# her right and the front, as the head's rings run (x, y, z of its lower edge).
 CIRCLET = [(0.126, 0.004, 1.446), (0.101, 0.099, 1.438), (0.0, 0.132, 1.434), (-0.101, 0.099, 1.438),
            (-0.126, 0.004, 1.446), (-0.105, -0.109, 1.446), (0.0, -0.122, 1.458), (0.105, -0.109, 1.446)]
-CIRCLET_DEPTH = 0.022  # how tall the band is
-# A mallorn leaf, oval with a pointed tip, as (along, across) fractions of its length and half-width:
-# its outline up one side to the tip, and the two points of its midrib.
+CIRCLET_DEPTH = 0.022
 LEAF_OUTLINE = [(0.0, 0.0), (0.28, 1.0), (0.66, 0.82), (1.0, 0.0), (0.66, -0.82), (0.28, -1.0)]
 LEAF_RIB = [(0.28, 0.0), (0.66, 0.0)]
 LEAF_FACES = [(0, 1, 6), (1, 2, 7), (1, 7, 6), (2, 3, 7), (3, 4, 7), (4, 5, 6), (4, 6, 7), (5, 0, 6)]
-LEAF = (0.074, 0.025, 0.36)  # each leaf's length, half-width, and how far it leans out as it rises
+LEAF = (0.074, 0.025, 0.36)
 
 
 def circlet():
@@ -59,8 +53,6 @@ def circlet():
     verts, faces, _ = loft([lower, upper])
     part('circlet', verts, faces, M['gold'], inside=lambda c: V(0, 0.004, c.z))
 
-    # A mallorn leaf rising from each corner of the band and leaning out, folded along its midrib so
-    # its halves catch the light differently; the one over her forehead is the tallest.
     for k, foot in enumerate(upper):
         out = V(foot.x, foot.y - 0.004, 0).normalized()
         length, half, lean = LEAF
@@ -73,8 +65,6 @@ def circlet():
         verts += [base + a * length * rise + 0.007 * out for a, _ in LEAF_RIB]
         part(f'leaf-{k}', verts, LEAF_FACES, M['gold'], outward=out)
 
-    # Yellow flowers on the band between the leaves, five-petalled bosses, and the largest at the front,
-    # over her forehead, before the tallest leaf.
     for k, (a, b) in enumerate(zip(upper, upper[1:] + upper[:1])):
         at = a.lerp(b, 0.5) - V(0, 0, 0.5 * CIRCLET_DEPTH)
         out = V(at.x, at.y - 0.004, 0).normalized()
@@ -84,7 +74,7 @@ def circlet():
 
 
 def main():
-    rig = galadriel.build(circlet=circlet)  # the 1★ Galadriel, wearing the circlet
+    rig = galadriel.build(circlet=circlet)
     finish('galadriel-2', budget=GEAR_BUDGET, rig=rig.geared())
 
 

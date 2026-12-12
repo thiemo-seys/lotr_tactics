@@ -19,15 +19,13 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import LARGE_BUDGET, V, finish  # noqa: E402
+from kit import LARGE_BUDGET, V, finish
 
 a = importlib.import_module('treebeard-a')
 
-# Rowan colours: paler, greyer bark, and red berries.
 a.BARK, a.FURROW, a.FACE, a.ROOT = 0x6A5A44, 0x4A3F31, 0x80705A, 0x54463A
 a.BERRY = 0xB33A2A
 
-# Longer legs: the body above them is raised by LIFT, and the hips with it.
 a.LIFT = 0.2
 a.LEGS = [
     ('right', V(-0.15, 0.04, 1.18), V(-0.22, 0.01, 0.64), V(-0.26, 0.1, 0.07), -14),
@@ -38,7 +36,6 @@ a.LEG_GROOVE = 0.22
 a.FOOT = [(0.0, -0.03, 0.2, 0.22), (0.1, -0.01, 0.16, 0.17), (0.2, 0.0, 0.1, 0.1)]
 a.TOES = [(-60, 0.17, 0.04), (-28, 0.25, 0.045), (0, 0.29, 0.05), (28, 0.24, 0.045), (60, 0.16, 0.04)]
 
-# A slimmer trunk (in the body's own heights, before it is raised).
 a.TRUNK = [
     (0.80, 0.24, 0.2, 0.0),
     (1.00, 0.33, 0.265, 0.0),
@@ -54,7 +51,7 @@ a.BURLS = [
     (V(0.25, -0.2, 1.08), (0.08, 0.06, 0.09), 81),
     (V(-0.3, -0.14, 1.43), (0.07, 0.06, 0.08), 82),
 ]
-a.MOSS_CLUMPS = []  # a rowan carries little moss
+a.MOSS_CLUMPS = []
 a.SHOULDER_TWIGS = [
     ([V(0.24, 0.15, 1.6), V(0.31, 0.22, 1.84), V(0.35, 0.26, 2.02)], [0.04, 0.026],
      (V(0.36, 0.26, 2.06), (0.12, 0.1, 0.1), 32)),
@@ -62,26 +59,21 @@ a.SHOULDER_TWIGS = [
      (V(-0.34, 0.28, 1.98), (0.1, 0.09, 0.09), 31)),
 ]
 
-# A narrow face: the head drawn in from the sides, the eyes, brows and moustache closer together,
-# and a thinner nose.
 a.HEAD = [(z, 0.8 * rx, 0.92 * ry, cy, push) for z, rx, ry, cy, push in a.HEAD]
 a.FACE_WIDTH = 0.8
 a.NOSE_RADII = (0.045, 0.045, 0.05)
 
-# A lighter beard, narrower, lying closer on the slimmer trunk.
 a.BEARD_LEVELS = [[(0.78 * x, y + (0.0 if k == 0 else 0.075), z) for x, y, z in level]
                   for k, level in enumerate(a.BEARD_LEVELS)]
 a.BEARD = 0x9A9A80
 a.BEARD_TWIGS = [([V(0.78 * p.x, p.y + 0.075, p.z) for p in points], radii) for points, radii in a.BEARD_TWIGS]
 
-# Longer, slimmer arms, closer in.
 a.R_SHOULDER, a.R_ELBOW = V(-0.37, 0.03, 1.5), V(-0.52, 0.12, 1.02)
 a.L_SHOULDER, a.L_ELBOW, a.L_WRIST = V(0.37, 0.03, 1.5), V(0.54, 0.1, 1.0), V(0.59, -0.14, 0.76)
 a.ARM_RADII = (0.1, 0.088, 0.078, 0.07, 0.06)
 a.BOULDER = V(-0.58, -0.3, 1.02)
 a.BOULDER_INSIDE = V(0, 0.03, 1.3)
 
-# A slender crown, more upright, berries among its leaves.
 a.CROWN_BRANCHES = [
     ([V(0.0, 0.06, 2.1), V(0.0, 0.1, 2.32), V(-0.01, 0.16, 2.5), V(-0.02, 0.2, 2.62)], [0.06, 0.045, 0.03]),
     ([V(0.06, 0.03, 2.1), V(0.15, 0.06, 2.27), V(0.23, 0.11, 2.4), V(0.28, 0.15, 2.48)], [0.05, 0.036, 0.024]),
@@ -103,7 +95,6 @@ a.CROWN_LEAVES = [
 
 
 def main():
-    # Over the 300,000 bytes a Large 1★ model may have, as design a is; the next limit up (geared()).
     finish('treebeard', budget=LARGE_BUDGET, rig=a.build().geared())
 
 

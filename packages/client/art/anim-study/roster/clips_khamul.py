@@ -31,9 +31,6 @@ def khamul_victory(rig, hand='r', seconds=2.4):
     return fury_victory(rig, hand, seconds, out=0.35, wide=0.78)
 
 
-# B: the hunter -----------------------------------------------------------------------------------
-
-
 def low_blade(b, reach=0.0):
     """The sword held low out at his right, its point down and ahead past the horse's shoulder."""
     aim, face = arc(122 - 12 * reach, b.yaw(-10))
@@ -81,7 +78,7 @@ def shriek_victory(rig, hand='r', seconds=2.6):
     k = Keys(lag={'head': 1, 'mount_head': 1, 'mount_tail': 2})
     k.key(0, **seated(b, m), spin=0.0)
     planted = together(*(m.planted(leg) for leg in m.legs))
-    aim, face = arc(70, b.yaw(-25))  # swung out wide of the body on its way down
+    aim, face = arc(70, b.yaw(-25))
     k.key(3, **b.arm(hand, b.near(0.52, -0.18, 0.05), b.rig.aim(hand, aim, face), (0.7, 0.4, -0.3)))
     k.key(7, **planted, **m.body(-4, 0, 0, at=V(0, 0.02, -0.04 * h), about=hind), mount_neck=V(8, 0, 0),
           spine=V(20, 0, 0), head=V(8, 0, 0), **low_blade(b), **rein(b, 0.0, -0.06, 0.0), spin=0.0)
@@ -94,7 +91,7 @@ def shriek_victory(rig, hand='r', seconds=2.6):
     k.key(16, 'out', **pawing(0), **m.body(-27, 0, 0, at=V(0, 0.02, 0.0), about=hind), mount_neck=V(-14, 0, 0),
           mount_head=V(-10, 0, 0), mount_tail=V(6, 0, 0), spine=V(14, 0, 0), hips=V(2, 0, 0), head=V(-34, 0, 0),
           **claw, **low_blade(b, -0.2), spin=-0.5)
-    for i, f in enumerate(range(19, 35, 2)):  # shuddering with the shriek
+    for i, f in enumerate(range(19, 35, 2)):
         s = 1 if i % 2 else -1
         k.key(f, **pawing(i // 2 + 1), spine=V(14, 3 * s, 2 * s), head=V(-34, -4 * s, 5 * s),
               **m.body(-27 + s, s, 0, at=V(0, 0.02, 0.0), about=hind),
@@ -103,7 +100,6 @@ def shriek_victory(rig, hand='r', seconds=2.6):
     k.key(36, **m.body(-24, 0, 0, at=V(0, 0.02, 0.0), about=hind), spin=-0.55)
     k.key(42, 'in', **planted, **m.body(3, 0, 0, at=V(0, 0, -0.04 * h)), mount_neck=V(10, 0, 0), mount_head=V(4, 0, 0),
           spine=V(8, 0, 0), head=V(-4, 0, 0), **rein(b, 0.0, -0.08, 0.04), spin=-0.05)
-    # Leaning out, the hood thrust forward, the sword levelled at the next prey.
     aim, face = arc(100, b.yaw(-14))
     point = b.arm(hand, b.near(0.38, -0.42, 0.05), b.rig.aim(hand, aim, face), (0.7, 0.4, -0.3))
     stalking = dict(m.stance(), mount_neck=V(16, 0, 0), mount_head=V(10, 0, 0), mount_tail=V(-4, 0, 0))

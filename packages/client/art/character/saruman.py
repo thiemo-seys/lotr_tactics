@@ -26,9 +26,9 @@ def white_hand_idle(rig, hand='r', seconds=3.2):
 
     def pose(f):
         u = f / n
-        gaze = 0.5 + 0.5 * math.cos(math.tau * u)  # 1 at the seam, 0 halfway
+        gaze = 0.5 + 0.5 * math.cos(math.tau * u)
         point = 1.0 - gaze
-        sweep = -math.cos(math.pi * min(max((u - 0.25) / 0.5, 0.0), 1.0))  # -1 to 1 across the middle
+        sweep = -math.cos(math.pi * min(max((u - 0.25) / 0.5, 0.0), 1.0))
         ch = b.planted()
         ch['hips_at'] = V(0.03 * leg * sweep * point, 0, -0.04 * leg + 0.02 * leg * point)
         ch['hips'] = V(0, 0, b.yaw(8) * sweep * point)
@@ -71,5 +71,4 @@ def white_hand_victory(rig, hand='r', seconds=2.8):
 B = wizard(white_hand_idle, white_hand_victory)
 
 
-# Its idle and victory, as its Rig takes them (rig.py, Rig.build()).
 CLIPS = {'idle': B['idle'], 'victory': B['victory']}

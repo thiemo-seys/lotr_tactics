@@ -47,7 +47,7 @@ from itertools import pairwise
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from kit import (  # noqa: E402
+from kit import (
     EYES,
     V,
     bone,
@@ -66,20 +66,19 @@ from kit import (  # noqa: E402
     trim_material,
     tube,
 )
-from clips import fit, robed  # noqa: E402
-from rig import Rig, hold, joint  # noqa: E402
+from clips import fit, robed
+from rig import Rig, hold, joint
 
-# Elrond's own colours (sRGB); the rest come from the kit.
-ROBE = 0x5B4A5D  # plum-grey
-UNDERROBE = 0xB2AA9D  # a pale, warm grey
+ROBE = 0x5B4A5D
+UNDERROBE = 0xB2AA9D
 SILVER = 0xCBCCC8
-HAIR = 0x2B2321  # dark as the shadows of twilight
-SKIN = 0xE2BFA1  # fair
+HAIR = 0x2B2321
+SKIN = 0xE2BFA1
 SHOES = 0x40363A
-STAFF_WOOD = 0xD4C7AC  # pale wood
-LIGHT = 0xEFEEE6  # a pale light, neither blue nor gold
+STAFF_WOOD = 0xD4C7AC
+LIGHT = 0xEFEEE6
 
-M = {}  # materials by name, made once the scene is reset
+M = {}
 
 
 def make_materials():
@@ -94,7 +93,6 @@ def make_materials():
         shoes=material('shoes', SHOES, roughness=0.9),
         wood=material('wood', STAFF_WOOD, roughness=0.7),
         light=material('light', LIGHT, roughness=0.6, emission=LIGHT, emission_strength=1.0),
-        # Fittings: the renderer recolours this iron, silver or gold by star level.
         trim=trim_material(),
     )
 
@@ -120,20 +118,14 @@ def bend(root, end, upper, lower, pole):
     return root + along * axis + out * side
 
 
-# Robe ----------------------------------------------------------------------------------------------
-
-# The robe from the girdle up, in octagons: z, half-width, half-depth and centre y. The girdle is the
-# first band.
 TORSO = [
-    (0.80, 0.143, 0.107, 0.0),  # the girdle, lower edge
-    (0.856, 0.137, 0.101, 0.0),  # the girdle, upper edge: the waist
-    (0.995, 0.172, 0.114, -0.006),  # chest
-    (1.09, 0.182, 0.100, 0.004),  # shoulders
-    (1.16, 0.066, 0.060, 0.008),  # neck
+    (0.80, 0.143, 0.107, 0.0),
+    (0.856, 0.137, 0.101, 0.0),
+    (0.995, 0.172, 0.114, -0.006),
+    (1.09, 0.182, 0.100, 0.004),
+    (1.16, 0.066, 0.060, 0.008),
 ]
-TORSO_BANDS = [1, 0, 0, 0]  # the girdle, then robe
-# It bends at the girdle: the girdle on his hips, and the chest on his spine from a ring inside the
-# girdle (the waist) up, in as many bands as it had.
+TORSO_BANDS = [1, 0, 0, 0]
 INSIDE_GIRDLE = (0.83, 0.128, 0.093, 0.0)
 PELVIS = V(0, 0.0, 0.72)
 GIRDLE_CLASP = V(0, -0.106, 0.829)
@@ -144,8 +136,6 @@ def torso():
     with bone('hips'):
         verts, faces, _ = loft(rings[:2])
         part('girdle', verts, faces, M['silver'], inside=lambda c: V(0, 0, c.z))
-        # The girdle's clasp, on its front, its face smaller than its back so the edges read as a
-        # bevel.
         box('girdle-clasp', GIRDLE_CLASP, [V(0, -1, 0), V(1, 0, 0), V(0, 0, 1)], (0.01, 0.03, 0.025), M['trim'],
             0.72)
     z, rx, ry, cy = INSIDE_GIRDLE
@@ -156,18 +146,12 @@ def torso():
     joint('waist', V(0, cy, z))
 
 
-# The skirt below the girdle, in twelve pleats that are deepest at the hem and gone at the waist,
-# where the girdle hides its top: z, half-width, half-depth, centre y and the depth of the pleats.
 SKIRT = [
-    (0.0, 0.265, 0.232, 0.024, 0.024),  # the hem, on the ground, trailing a little behind
+    (0.0, 0.265, 0.232, 0.024, 0.024),
     (0.42, 0.2, 0.166, 0.01, 0.012),
     (0.83, 0.132, 0.096, 0.0, 0.0),
 ]
-UNDER = (8, 9)  # the two facets either side of the ridge down the front: the under-robe
-# It is in two pieces: the robe below the knees on a bone of its own, which hangs plumb under him
-# (../clips.py, robed()), from the middle of the knees' ring to the middle of the hem; and the skirt
-# above on his hips, reaching down inside it to a ring a little inside the robe (KNEES_INSIDE), so no
-# gap opens as he sinks into it.
+UNDER = (8, 9)
 KNEES_INSIDE = (0.33, 0.198, 0.164, 0.012, 0.012)
 ROBE_TOP, ROBE_FOOT = V(0, 0.01, 0.42), V(0, 0.024, 0.0)
 
@@ -193,15 +177,11 @@ def skirt():
     joint('robe_foot', ROBE_FOOT)
 
 
-# Soft pointed shoes, of which only the toes show under the hem: the height of each ring and the right
-# half of its outline, side, heel and toe, in the foot's own frame (toes towards -y).
 SHOE_RINGS = [
     (0.0, [(0.048, -0.01), (0.04, 0.06), (0.016, -0.15)]),
     (0.065, [(0.044, 0.0), (0.038, 0.055), (0.016, -0.09)]),
 ]
-FEET = [(V(-0.085, -0.115, 0), -8), (V(0.09, -0.13, 0), 10)]  # where each stands, and its yaw
-# His legs are hidden under the robe: only their joints are marked, the hip, the knee a little forward
-# of the line from it to the ankle, so it bends forward, and the ankle over the shoe.
+FEET = [(V(-0.085, -0.115, 0), -8), (V(0.09, -0.13, 0), 10)]
 HIP_Z, KNEE_Z, ANKLE_Z = 0.72, 0.4, 0.07
 
 
@@ -224,18 +204,12 @@ def shoes():
         joint(f'toe_{s}', at + turn @ V(0, -0.15, 0.02))
 
 
-# Mantle: the team colour ---------------------------------------------------------------------------
-
-# Each ring runs from the front edge at his left, round his back, to the front edge at his right:
-# half-width, half-depth, centre y, how far either side of straight ahead the edges stop (degrees),
-# heights by degrees from the middle of his back, and the depth of the folds. The edges part lower
-# down, so it opens in a V over his chest.
 MANTLE = [
-    (0.09, 0.084, 0.012, 14, [(0, 1.215), (90, 1.18), (180, 1.15)], 0.0),  # the collar, standing at the back
-    (0.236, 0.146, 0.008, 22, [(0, 1.118), (90, 1.098), (180, 1.09)], 0.0),  # over the shoulders
+    (0.09, 0.084, 0.012, 14, [(0, 1.215), (90, 1.18), (180, 1.15)], 0.0),
+    (0.236, 0.146, 0.008, 22, [(0, 1.118), (90, 1.098), (180, 1.09)], 0.0),
     (0.262, 0.174, 0.018, 28, [(0, 0.95), (90, 0.955), (180, 0.97)], 0.012),
     (0.272, 0.205, 0.03, 32, [(0, 0.70), (90, 0.715), (180, 0.735)], 0.03),
-    (0.29, 0.236, 0.044, 36, [(0, 0.39), (60, 0.42), (120, 0.48), (180, 0.52)], 0.046),  # the hem, at his knees
+    (0.29, 0.236, 0.044, 36, [(0, 0.39), (60, 0.42), (120, 0.48), (180, 0.52)], 0.046),
 ]
 N_MANTLE = 13
 
@@ -272,7 +246,6 @@ def mantle_and_clasp():
     rings = [mantle_ring(*level) for level in MANTLE]
     verts, faces, _ = loft(rings, closed=False)
     part('mantle', verts, faces, M['team'], inside=lambda c: V(0, 0.01, c.z))
-    # A clasp at his throat, where the collar's edges meet.
     c = V(0, -0.08, 1.142)
     verts = [c + V(-0.036, 0, 0), c + V(0, -0.017, 0.0), c + V(0.036, 0, 0), c + V(0, 0, 0.034),
              c + V(0, 0, -0.034)]
@@ -280,23 +253,18 @@ def mantle_and_clasp():
     part('clasp', verts, faces, M['trim'], outward=V(0, -1, 0))
 
 
-# Head: Legolas's, a little higher and broader in the jaw ------------------------------------------
-
-# Hair over the crown, the sides and the back: rings of eight points from his left (+X) round the back
-# to his right and the front, set back where the face is.
 HAIR_RINGS = [
     [(0.088, 0.022, 1.16), (0.072, 0.088, 1.16), (0.0, 0.112, 1.16), (-0.072, 0.088, 1.16),
-     (-0.088, 0.022, 1.16), (-0.064, -0.035, 1.21), (0.0, -0.03, 1.21), (0.064, -0.035, 1.21)],  # the nape
+     (-0.088, 0.022, 1.16), (-0.064, -0.035, 1.21), (0.0, -0.03, 1.21), (0.064, -0.035, 1.21)],
     [(0.12, 0.0, 1.36), (0.096, 0.092, 1.36), (0.0, 0.126, 1.36), (-0.096, 0.092, 1.36),
-     (-0.12, 0.0, 1.36), (-0.098, -0.078, 1.36), (0.0, -0.074, 1.36), (0.098, -0.078, 1.36)],  # the temples
+     (-0.12, 0.0, 1.36), (-0.098, -0.078, 1.36), (0.0, -0.074, 1.36), (0.098, -0.078, 1.36)],
     [(0.102, 0.006, 1.445), (0.08, 0.08, 1.445), (0.0, 0.106, 1.445), (-0.08, 0.08, 1.445),
-     (-0.102, 0.006, 1.445), (-0.082, -0.088, 1.45), (0.0, -0.118, 1.458), (0.082, -0.088, 1.45)],  # the hairline
+     (-0.102, 0.006, 1.445), (-0.082, -0.088, 1.45), (0.0, -0.118, 1.458), (0.082, -0.088, 1.45)],
     [(0.064, 0.008, 1.488), (0.047, 0.051, 1.488), (0.0, 0.068, 1.488), (-0.047, 0.051, 1.488),
      (-0.064, 0.008, 1.488), (-0.047, -0.051, 1.49), (0.0, -0.068, 1.492), (0.047, -0.051, 1.49)],
 ]
 CROWN = V(0, 0.004, 1.502)
 
-# The face: the right half's corners (x < 0), mirrored, and the points down the middle.
 BROW, CHEEKBONE = V(-0.092, -0.1, 1.396), V(-0.1, -0.084, 1.305)
 JAW, CHEEK = V(-0.08, -0.036, 1.222), V(-0.048, -0.106, 1.24)
 FOREHEAD, NOSE_ROOT, MOUTH, CHIN, UNDER_CHIN = (
@@ -307,7 +275,7 @@ def mirror(p):
     return V(-p.x, p.y, p.z)
 
 
-NECK = V(0, 0.008, 1.15)  # where the head turns, inside the mantle's collar
+NECK = V(0, 0.008, 1.15)
 
 
 def head():
@@ -325,7 +293,6 @@ def features():
     faces += [(last + i, last + (i + 1) % 8, len(verts) - 1) for i in range(8)]
     part('hair', verts, faces, M['hair'], inside=V(0, 0.0, 1.32))
 
-    # A face of planes: forehead, eye sockets, high cheekbones, a firm chin.
     verts = [FOREHEAD, NOSE_ROOT, MOUTH, CHIN, UNDER_CHIN]
     faces = []
     for s in (BROW, CHEEKBONE, JAW, CHEEK), tuple(mirror(p) for p in (BROW, CHEEKBONE, JAW, CHEEK)):
@@ -335,26 +302,22 @@ def features():
     part('face', verts, faces, M['skin'], inside=V(0, 0.0, 1.32))
     sockets = {s: [(NOSE_ROOT, p(BROW), p(CHEEKBONE))] for s, p in ((-1, lambda q: q), (1, mirror))}
 
-    # Level, open eyes, almonds laid just proud of the plane under the brow.
     for s in (-1, 1):
         corners = [(s * 0.026, 1.36), (s * 0.054, 1.372), (s * 0.084, 1.364), (s * 0.054, 1.344)]
         verts = [V(x, on_surface(sockets[s], x, z) - 0.006, z) for x, z in corners]
         part(f'eye-{s}', verts, [(0, 1, 2, 3)], M['eyes'], outward=V(0, -1, 0))
 
-    # A straight nose.
     top, tip, under = V(0, -0.136, 1.365), V(0, -0.164, 1.29), V(0, -0.131, 1.28)
     left, right = V(0.023, -0.127, 1.292), V(-0.023, -0.127, 1.292)
     verts = [top, tip, under, left, right]
     faces = [(0, 3, 1), (0, 1, 4), (3, 2, 1), (1, 2, 4)]
     part('nose', verts, faces, M['skin'], inside=V(0, -0.1, 1.32))
 
-    # Level dark brows.
     for s in (-1, 1):
         verts = [V(s * 0.018, -0.139, 1.384), V(s * 0.09, -0.112, 1.394), V(s * 0.088, -0.104, 1.382),
                  V(s * 0.02, -0.132, 1.372)]
         part(f'brow-{s}', verts, [(0, 1, 2, 3)], M['hair'], outward=V(0, -1, 0.3))
 
-    # Pointed ears through the hair, swept up and back.
     for s in (-1, 1):
         base = [V(s * 0.12, -0.03, 1.295), V(s * 0.122, 0.035, 1.32), V(s * 0.122, -0.012, 1.375)]
         tip = V(s * 0.166, 0.05, 1.44)
@@ -367,9 +330,6 @@ HAIR_CLASP_Z = 1.0
 
 
 def hair_fall():
-    # Long straight hair from the back of his head, over the mantle's collar and down it to his hips:
-    # rows of five points from his left round to his right, the lower ones laid on the mantle, a little
-    # fuller down the middle.
     rows = [
         [V(0.112 * math.cos(math.radians(a)), 0.004 + 0.12 * math.sin(math.radians(a)), 1.32)
          for a in (10, 50, 90, 130, 170)],
@@ -380,18 +340,16 @@ def hair_fall():
         rows.append([V(k * half, on_surface(back, k * half, z) + 0.016 + 0.014 * (1 - k * k), z)
                      for k in (1, 0.5, 0, -0.5, -1)])
     verts, faces, _ = loft(rows, closed=False)
-    sheet = []  # the hair's triangles, for laying the clasp on it
+    sheet = []
     for face in faces:
         a, b, c, d = (verts[i] for i in face)
         sheet += [(a, b, c), (a, c, d)]
     verts.append(V(0, on_surface(back, 0, 0.73) + 0.02, 0.73))
     last = len(verts) - 6
     faces += [(last + i, last + i + 1, len(verts) - 1) for i in range(4)]
-    # It lies on his back, but its top follows his head.
     with bone('spine', follows=lambda p: 'head' if p.z > 1.25 else None):
         part('hair-fall', verts, faces, M['hair'], inside=lambda c: V(0, 0, c.z))
 
-    # A clasp binding it between his shoulders, laid on it and tilted with it, on his back with it.
     z = HAIR_CLASP_Z
     centre = V(0, on_surface(sheet, 0, z), z)
     down = V(0, on_surface(sheet, 0, z - 0.05), z - 0.05) - centre
@@ -404,7 +362,6 @@ def hair_fall():
 
 
 def circlet():
-    # A band of silver round his brow, higher at the back, with a leaf rising over his forehead.
     def ring(z_front, z_back, rx, ry, cy):
         points = []
         for i in range(8):
@@ -422,23 +379,19 @@ def circlet():
     part('circlet-leaf', verts, faces, M['silver'], outward=V(0, -1, 0))
 
 
-# Arms ----------------------------------------------------------------------------------------------
-
 UPPER_ARM, FOREARM = 0.27, 0.245
 R_SHOULDER, L_SHOULDER = V(-0.17, 0.0, 1.075), V(0.17, 0.0, 1.075)
 
 
 def right_arm():
-    # Raised and open, the palm forward. The wide sleeve has fallen back to the elbow and hangs from it;
-    # the forearm is in the under-robe's close sleeve.
     hand = V(-0.36, -0.12, 1.29)
-    along = V(-0.1, 0.05, 1.0).normalized()  # from the wrist to the fingertips
+    along = V(-0.1, 0.05, 1.0).normalized()
     wrist = hand - 0.065 * along
     elbow = bend(R_SHOULDER, wrist, UPPER_ARM, FOREARM, (R_SHOULDER + wrist) / 2 + V(-0.25, 0.1, -0.3))
     hang = elbow + V(0.01, 0.03, -0.2)
     rings = path_rings([R_SHOULDER, elbow, hang], [0.066, 0.074, 0.11], n=6)
     verts, faces, _ = loft(rings)
-    with bone('upper_arm_r'):  # the wide sleeve, hanging from the elbow
+    with bone('upper_arm_r'):
         part('sleeve-right', verts, faces, M['robe'], inside=nearest_on_polyline([R_SHOULDER, elbow, hang]))
     with bone('forearm_r'):
         tube('forearm-right', elbow, wrist, [(0, 0.05), (1, 0.04)], M['underrobe'])
@@ -450,15 +403,14 @@ def right_arm():
     joint('elbow_r', elbow)
     joint('wrist_r', wrist)
     joint('fist_r', fingers)
-    # The open hand is what it holds: from the wrist to the fingertips, the palm to the front.
     hold('r', wrist, fingers, fingers + palm)
 
 
 def open_hand(name, wrist, along, palm):
     """An open hand from the wrist along `along`, its palm facing `palm`, the thumb spread."""
     palm = (palm - palm.dot(along) * along).normalized()
-    across = along.cross(palm)  # towards the thumb, for the right hand
-    stations = [(0.0, 0.032, 0.017), (0.08, 0.047, 0.016), (0.155, 0.037, 0.01)]  # along, half-width, half-thickness
+    across = along.cross(palm)
+    stations = [(0.0, 0.032, 0.017), (0.08, 0.047, 0.016), (0.155, 0.037, 0.01)]
     rings = []
     for t, w, h in stations:
         c = wrist + t * along
@@ -467,7 +419,6 @@ def open_hand(name, wrist, along, palm):
     verts, faces, _ = loft(rings)
     faces.append((8, 9, 10, 11))
     part(name, verts, faces, M['skin'], inside=nearest_on_polyline([wrist, wrist + 0.155 * along]))
-    # The thumb, spread out and up from the side of the palm.
     base = wrist + 0.03 * along + 0.04 * across
     tip = base + 0.05 * along + 0.05 * across
     tube(name + '-thumb', base, tip, [(0, 0.017), (1, 0.013)], M['skin'], n=4, phase=45)
@@ -478,7 +429,6 @@ STAFF_UP = V(0.05, 0.012, 1.0).normalized()
 
 
 def left_arm():
-    # Holding the staff out at his side, the forearm forward; the wide sleeve hangs from it.
     fist = STAFF_GRIP
     elbow_guess = (L_SHOULDER + fist) / 2 + V(0.12, 0.2, -0.3)
     wrist = fist - 0.05 * (fist - elbow_guess).normalized()
@@ -488,10 +438,8 @@ def left_arm():
     middle = elbow.lerp(cuff, 0.5)
     points = [L_SHOULDER, elbow, middle, cuff]
     rings = path_rings(points, [0.066, 0.072, 0.08, 0.12], n=6)
-    # The cuff's lower side hangs down.
     end = rings[-1]
     rings[-1] = [p + V(0, 0, -0.09 * max(0.0, (cuff.z - p.z) / 0.12)) for p in end]
-    # The sleeve as it was built, in two at the elbow's ring, which both keep.
     line = nearest_on_polyline(points)
     for bone_name, first, last in (('upper_arm_l', 0, 1), ('forearm_l', 1, 3)):
         verts, faces, _ = loft(rings[first:last + 1])
@@ -509,16 +457,12 @@ def left_arm():
     joint('fist_l', fist)
 
 
-# Staff ---------------------------------------------------------------------------------------------
-
-
-SHAFT = 0.70  # from his grip up to the head
+SHAFT = 0.70
 
 
 def staff():
     with bone('hand_l'):
         top = staff_parts()
-    # Held by the grip, up the staff to the top of its light, facing the front.
     hold('l', STAFF_GRIP, top, top + V(0, -0.1, 0))
 
 
@@ -532,12 +476,9 @@ def staff_parts():
     verts, faces, _ = loft(rings)
     faces.append(tuple(range(12, 18)))
     part('staff', verts, faces, M['wood'], inside=nearest_on_polyline(points))
-    # A band under its head, and a ferrule shoeing its foot.
     tube('staff-band', top - 0.075 * up, top - 0.024 * up, [(0, 0.0235), (1, 0.0235)], M['trim'], n=6, phase=30)
     tube('ferrule', foot + 0.003 * up, foot + 0.08 * up, [(0, 0.02), (1, 0.0225)], M['trim'], n=6, phase=30)
 
-    # A silver cup at its head, and four silver leaves rising from it and curling in round the light,
-    # a bud about to open. They stand at the corners, so the light shows between them from every side.
     cup = top + 0.055 * up
     tube('cup', top - 0.015 * up, cup, [(0, 0.019), (0.45, 0.024), (1, 0.036)], M['silver'], n=6)
     u, v = frame(up)
@@ -546,7 +487,6 @@ def staff_parts():
         out = math.cos(a) * u + math.sin(a) * v
         leaf(f'leaf-{k}', cup + 0.024 * out - 0.012 * up, out)
 
-    # The light: a long gem standing in the cup, its lower point inside it.
     c = cup + 0.06 * up
     ring = [c + 0.038 * (math.cos(a) * u + math.sin(a) * v) for a in (math.tau * i / 6 for i in range(6))]
     verts = ring + [c + 0.13 * up, c - 0.075 * up]
@@ -555,8 +495,6 @@ def staff_parts():
     return c + 0.13 * up
 
 
-# A leaf of the staff's head, from its base up the staff: (height, how far out, half-width) at two
-# stations and at the tip, which curls back in. Its rib stands proud of its edges.
 LEAF = [(0.05, 0.042, 0.048), (0.1, 0.046, 0.038), (0.15, 0.016, 0.0)]
 RIB = 0.012
 
@@ -572,11 +510,6 @@ def leaf(name, base, out):
     part(name, verts, faces, M['silver'], outward=out)
 
 
-# His clips (../clips.py): the Elves' run, as Legolas's (legolas.py), his staff (fit(pole='l'))
-# carried as he runs; his bolt thrust out from the open hand; for his cast, the staff heaved up and
-# struck down as the hand goes up high in blessing; dazed, the hand drops; falling, he sinks to his
-# knees into his robes as the staff falls across his hex. The robe below his knees hangs plumb under
-# him through all of them (robed()).
 CLIPS = robed(fit({
     'move': ('run', {'heavy': 0.1, 'stride': 0.42, 'lift': 0.32, 'lean': 6.0}),
     'attack': ('bolt', {}),

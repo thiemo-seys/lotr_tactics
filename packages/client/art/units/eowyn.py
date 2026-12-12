@@ -46,7 +46,7 @@ import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from kit import (  # noqa: E402
+from kit import (
     BOOTS,
     EYES,
     LEATHER,
@@ -71,17 +71,16 @@ from kit import (  # noqa: E402
     trim_material,
     tube,
 )
-from clips import fit  # noqa: E402
-from rig import Rig, hold, joint  # noqa: E402
+from clips import fit
+from rig import Rig, hold, joint
 
-# Éowyn's own colours (sRGB); the rest come from the kit.
-SKIN = 0xE4B999  # fair
-HAIR = 0xDCB767  # pale gold: brighter than Galadriel's deep gold, warmer than Éomer's flaxen
-BROWS = 0x9C7642  # a darker gold, so the brows show on her fair skin
-LIPS = 0xA46D5C  # a muted rose-brown, not red
-TUNIC = 0x5A6B44  # the green of Rohan, muted, as Éomer's
+SKIN = 0xE4B999
+HAIR = 0xDCB767
+BROWS = 0x9C7642
+LIPS = 0xA46D5C
+TUNIC = 0x5A6B44
 
-M = {}  # materials by name, made once the scene is reset
+M = {}
 
 
 def make_materials():
@@ -98,12 +97,8 @@ def make_materials():
         leather=material('leather', LEATHER, roughness=0.85),
         boots=material('boots', BOOTS, roughness=0.9),
         wood=material('wood', WOOD, roughness=0.85),
-        # Fittings: the renderer recolours this iron, silver or gold by star level.
         trim=trim_material(),
     )
-
-
-# Helpers -----------------------------------------------------------------------------------------
 
 
 def triangles(verts, faces, keep=lambda centre: True):
@@ -116,26 +111,18 @@ def triangles(verts, faces, keep=lambda centre: True):
     return found
 
 
-# Legs --------------------------------------------------------------------------------------------
-
-# Feet apart, the shield-side (left) foot forward, toes turned out a little.
 R_HIP, R_ANKLE, R_YAW = V(-0.08, 0.02, 0.64), V(-0.125, 0.085, 0.10), -14
 L_HIP, L_ANKLE, L_YAW = V(0.08, -0.01, 0.64), V(0.12, -0.095, 0.10), 10
 
-# A high riding boot. The foot from the sole up, in its own frame (toes towards -y): the height of
-# each ring and the right half of it, side, heel and toe, mirrored counter-clockwise by leg().
 FOOT = [
-    (0.0, [(0.06, -0.012), (0.05, 0.07), (0.045, -0.148)]),  # the sole
-    (0.06, [(0.06, -0.006), (0.052, 0.07), (0.045, -0.114)]),  # the instep slopes back from the toe
-    (0.15, [(0.055, 0.004), (0.048, 0.056), (0.043, -0.046)]),  # round the ankle
+    (0.0, [(0.06, -0.012), (0.05, 0.07), (0.045, -0.148)]),
+    (0.06, [(0.06, -0.006), (0.052, 0.07), (0.045, -0.114)]),
+    (0.15, [(0.055, 0.004), (0.048, 0.056), (0.043, -0.046)]),
 ]
-# Then up the shin to the knee, round the leg: the height and the radius of each ring.
 SHAFT = [(0.26, 0.054), (0.40, 0.064)]
-KNEE_AHEAD = 0.012  # the knee, at the top of the boot, a little forward so the leg bends forward
-# Her thigh, in the green of her hose, from the hip down into the top of the boot: its radius at each
-# end, narrow enough below to stay inside the boot however the knee bends.
+KNEE_AHEAD = 0.012
 THIGH = (0.072, 0.05)
-THIGH_INTO_BOOT = 0.045  # how far down into the boot it reaches
+THIGH_INTO_BOOT = 0.045
 
 
 def leg(side, hip, ankle, yaw):
@@ -155,14 +142,10 @@ def leg(side, hip, ankle, yaw):
         c = axis(z)
         rings.append([c + turn @ V(r * math.cos(a), r * math.sin(a), 0)
                       for a in (math.radians(60 * i) for i in range(6))])
-    # The boot as it was built, in two at the ring round the ankle: the foot, which rolls, and the
-    # shaft up the shin to the knee.
     for bone_name, name, first, last in ((f'foot_{s}', 'foot', 0, 3), (f'shin_{s}', 'boot', 2, 5)):
         verts, faces, _ = loft(rings[first:last])
         with bone(bone_name):
             part(f'{name}-{side}', verts, faces, M['boots'], inside=lambda c: axis(c.z))
-    # Her thigh is hidden under the kirtle, whose hem comes down over the tops of the boots, until it
-    # swings forward in a stride or a kneel.
     knee = axis(SHAFT[-1][0]) + KNEE_AHEAD * (turn @ V(0, -1, 0))
     with bone(f'thigh_{s}'):
         tube(f'thigh-{side}', hip, knee, [(0.0, THIGH[0]), (1 + THIGH_INTO_BOOT / (knee - hip).length, THIGH[1])],
@@ -178,20 +161,14 @@ def legs():
     leg('left', L_HIP, L_ANKLE, L_YAW)
 
 
-# Kirtle and mail ---------------------------------------------------------------------------------
-
-# The green kirtle below the mail, flaring to the knee in six folds: z, half-width, half-depth,
-# centre y and the depth of the folds. The top ring is hidden under the mail.
 KIRTLE = [
-    (0.37, 0.235, 0.215, 0.012, 0.028),  # the hem, over the tops of her boots
+    (0.37, 0.235, 0.215, 0.012, 0.028),
     (0.49, 0.196, 0.17, 0.006, 0.016),
     (0.64, 0.15, 0.12, 0.0, 0.0),
 ]
 
 
 def kirtle(made=None):
-    # Her green kirtle, or what her 2★ model wears in its place (`made`), on her hips; the pelvis is
-    # where it was either way, so the rig is the same.
     with bone('hips'):
         (made or kirtle_part)()
     joint('pelvis', PELVIS)
@@ -210,20 +187,16 @@ def kirtle_part():
     part('kirtle', verts, faces, M['tunic'], inside=lambda c: V(0, 0.005, c.z))
 
 
-# The mail shirt as a barrel of octagons: z, half-width, half-depth, centre y and how far the front
-# two points push forward, for her breast. The belt is the band between the third and fourth rings.
 TORSO = [
-    (0.575, 0.2, 0.17, 0.004, 0.0),  # the hem, flared over the kirtle
-    (0.665, 0.17, 0.136, 0.0, 0.0),  # hips
-    (0.745, 0.136, 0.104, -0.004, 0.0),  # belt, lower edge
-    (0.795, 0.134, 0.102, -0.004, 0.0),  # belt, upper edge: the waist
-    (0.895, 0.16, 0.11, 0.0, 0.022),  # the breast
-    (0.97, 0.17, 0.104, 0.008, 0.0),  # shoulders
-    (1.005, 0.056, 0.052, 0.012, 0.0),  # neck
+    (0.575, 0.2, 0.17, 0.004, 0.0),
+    (0.665, 0.17, 0.136, 0.0, 0.0),
+    (0.745, 0.136, 0.104, -0.004, 0.0),
+    (0.795, 0.134, 0.102, -0.004, 0.0),
+    (0.895, 0.16, 0.11, 0.0, 0.022),
+    (0.97, 0.17, 0.104, 0.008, 0.0),
+    (1.005, 0.056, 0.052, 0.012, 0.0),
 ]
-TORSO_BANDS = [0, 0, 1, 0, 0, 0]  # mail, except the belt
-# It is in two pieces, which bend at the belt: the skirt and the belt on her hips, and the chest on her
-# spine from a ring inside the belt up to her neck, in as many bands as it had.
+TORSO_BANDS = [0, 0, 1, 0, 0, 0]
 INSIDE_BELT = (0.76, 0.124, 0.094, -0.004, 0.0)
 PELVIS, WAIST = V(0, 0.0, 0.64), V(0, -0.004, 0.77)
 
@@ -251,29 +224,19 @@ def torso():
     joint('waist', WAIST)
 
 
-# Head --------------------------------------------------------------------------------------------
-
-# The head as rings of eight from the neck up, each from her left side (+X) round the back to her
-# right and the front: z, then the left half, mirrored to the right, as (x, y, dz) points, each dz
-# above or below z: the side, the back corner, the back, the front corner and the front. The jaw rises
-# from a small chin to the ears, under it the throat is in shadow, and the hairline rises to the
-# parting in the middle. Above the brow the rings carry the volume of her hair.
 HEAD = [
-    (0.995, (0.05, 0.008, 0), (0.037, 0.042, 0), (0, 0.052, 0), (0.034, -0.03, 0), (0, -0.038, 0)),  # the neck
-    (1.058, (0.05, 0.004, 0), (0.038, 0.046, 0), (0, 0.056, 0), (0.034, -0.032, 0), (0, -0.04, 0)),  # the throat
+    (0.995, (0.05, 0.008, 0), (0.037, 0.042, 0), (0, 0.052, 0), (0.034, -0.03, 0), (0, -0.038, 0)),
+    (1.058, (0.05, 0.004, 0), (0.038, 0.046, 0), (0, 0.056, 0), (0.034, -0.032, 0), (0, -0.04, 0)),
     (1.09, (0.088, 0.004, 0.028), (0.068, 0.07, 0.034), (0, 0.084, 0.034), (0.042, -0.09, 0.0),
-     (0, -0.104, -0.008)),  # the jaw, from the chin up to the ears
-    (1.15, (0.106, 0.0, 0), (0.086, 0.084, 0), (0, 0.1, 0), (0.074, -0.094, 0), (0, -0.118, 0)),  # the mouth
-    (1.225, (0.118, 0.002, 0), (0.096, 0.094, 0), (0, 0.114, 0), (0.086, -0.1, 0), (0, -0.12, 0)),  # the eyes
-    (1.29, (0.126, 0.006, 0), (0.104, 0.104, 0), (0, 0.124, 0), (0.086, -0.102, 0), (0, -0.12, 0)),  # the brow
-    (1.33, (0.132, 0.01, 0), (0.108, 0.108, 0), (0, 0.13, 0), (0.08, -0.1, -0.012), (0, -0.112, 0.014)),  # hairline
+     (0, -0.104, -0.008)),
+    (1.15, (0.106, 0.0, 0), (0.086, 0.084, 0), (0, 0.1, 0), (0.074, -0.094, 0), (0, -0.118, 0)),
+    (1.225, (0.118, 0.002, 0), (0.096, 0.094, 0), (0, 0.114, 0), (0.086, -0.1, 0), (0, -0.12, 0)),
+    (1.29, (0.126, 0.006, 0), (0.104, 0.104, 0), (0, 0.124, 0), (0.086, -0.102, 0), (0, -0.12, 0)),
+    (1.33, (0.132, 0.01, 0), (0.108, 0.108, 0), (0, 0.13, 0), (0.08, -0.1, -0.012), (0, -0.112, 0.014)),
     (1.385, (0.104, 0.014, -0.012), (0.086, 0.094, -0.004), (0, 0.108, 0), (0.066, -0.078, -0.004),
-     (0, -0.084, 0)),  # the top, falling away to the sides from the parting
+     (0, -0.084, 0)),
 ]
-# The parting runs over the crown from the front of her head to the back, a low ridge.
 PARTING = [V(0, -0.036, 1.414), V(0, 0.066, 1.404)]
-# Which faces of each band are skin, by their place round the ring: 4 to 7 are her right side, the
-# right and left of her face and her left side; the rest are hair.
 SKIN_FACES = [{4, 5, 6, 7}] * 4 + [{5, 6}, {5, 6}, set()]
 
 
@@ -287,7 +250,6 @@ def head():
     rings = [head_ring(*r) for r in HEAD]
     verts, faces, bands = loft(rings)
     face_mats = [0 if i % 8 in SKIN_FACES[b] else 1 for i, b in zip(range(len(faces)), bands)]
-    # Over the top, the hair falls away either side of the parting: front (a) and back (b).
     t, a, b = (len(rings) - 1) * 8, len(verts), len(verts) + 1
     verts += PARTING
     top = [(t + 6, t + 7, a), (t + 7, t, b, a), (t, t + 1, b), (t + 1, t + 2, b),
@@ -296,32 +258,27 @@ def head():
     face_mats += [1] * len(top)
     part('head', verts, faces, [M['skin'], M['hair']], face_mats, inside=V(0, 0.0, 1.2))
 
-    # The planes either side of the middle of her face, for laying details on.
     face = []
     for r in range(2, 6):
         lo, hi = rings[r], rings[r + 1]
         for a, b in ((5, 6), (6, 7)):
             face += [(lo[a], lo[b], hi[b]), (lo[a], hi[b], hi[a])]
 
-    # Wide almond eyes, level and steady: inner corner, top, outer corner and bottom.
     for s in (-1, 1):
         corners = [(s * 0.022, 1.24), (s * 0.048, 1.255), (s * 0.08, 1.249), (s * 0.052, 1.233)]
         verts = [V(x, on_surface(face, x, z) - 0.005, z) for x, z in corners]
         part(f'eye-{s}', verts, [(0, 1, 2, 3)], M['eyes'], outward=V(0, -1, 0))
 
-    # Fine straight brows, a little lower at the inner ends: she is grave, not gentle.
     for s in (-1, 1):
         points = [(s * 0.02, 1.27), (s * 0.052, 1.284), (s * 0.082, 1.279), (s * 0.081, 1.27),
                   (s * 0.052, 1.274), (s * 0.022, 1.261)]
         verts = [V(x, on_surface(face, x, z) - 0.006, z) for x, z in points]
         part(f'brow-{s}', verts, [(0, 1, 4, 5), (1, 2, 3, 4)], M['brows'], outward=V(0, -1, 0))
 
-    # A small mouth.
     points = [(-0.026, 1.146), (0, 1.151), (0.026, 1.146), (0, 1.138)]
     verts = [V(x, on_surface(face, x, z) - 0.004, z) for x, z in points]
     part('mouth', verts, [(0, 1, 2, 3)], M['lips'], outward=V(0, -1, 0))
 
-    # A small straight nose.
     top, tip, under = V(0, -0.122, 1.265), V(0, -0.143, 1.196), V(0, -0.117, 1.186)
     left, right = V(0.019, -0.113, 1.198), V(-0.019, -0.113, 1.198)
     verts = [top, tip, under, left, right]
@@ -330,9 +287,6 @@ def head():
 
 
 def side_locks():
-    # A lock either side of her face, from under the hair at her temple down past the cheek and over
-    # the front of her shoulder to her breast: rows of its inner edge, its ridge and its outer edge,
-    # ending in a point.
     for s in (-1, 1):
         rows = [
             [V(s * 0.077, -0.09, 1.34), V(s * 0.098, -0.046, 1.345), V(s * 0.12, 0.0, 1.345)],
@@ -346,12 +300,7 @@ def side_locks():
         part(f'lock-{s}', verts, faces, M['hair'], inside=lambda c: V(0, 0.0, c.z))
 
 
-# Team colour: a mantle over the shoulders and a short cape down her back -------------------------
-
-
 def mantle():
-    # Eight points round the neck and the shoulders, starting at her left shoulder (+X); the front
-    # dips at her throat and the back rises where her hair falls over it.
     neck_z = [1.03, 1.045, 1.06, 1.045, 1.03, 1.012, 1.0, 1.012]
     neck = ellipse(0, 0.012, 0, 0.068, 0.064, 8, 0, neck_z)
     dome = ellipse(0, 0.01, 0, 0.17, 0.13, 8, 0, [z - 0.045 for z in neck_z])
@@ -365,9 +314,6 @@ def mantle():
 
 
 def brooches():
-    # A round brooch on top of each shoulder, pinning the cloak there: a low six-sided boss where
-    # the sleeve meets the mantle, facing up and a little out, beside her hair, so it shows from in
-    # front, from behind and from above.
     for side, shoulder, elbow in (('right', R_SHOULDER, R_ELBOW), ('left', L_SHOULDER, L_ELBOW)):
         top, normal = shoulder_top(shoulder, elbow)
         cone(f'brooch-{side}', top - 0.004 * normal, top + 0.016 * normal, 0.028, M['trim'], n=6, back=None)
@@ -380,9 +326,6 @@ def shoulder_top(shoulder, elbow):
     return shoulder + 0.05 * up, (up + V(0, 0, 1)).normalized()
 
 
-# The cape, from under the mantle to her hips. Each level: z at the middle and at the edges,
-# half-width, half-depth, centre y, how far short of the sides it stops (degrees) and how deep the
-# folds are.
 CAPE = [
     (0.93, 0.93, 0.218, 0.152, 0.012, 30, 0.0),
     (0.76, 0.78, 0.222, 0.168, 0.02, 26, 0.018),
@@ -406,16 +349,12 @@ def cape():
 
 
 def hair_fall(back, head_rings):
-    # Her long hair from the back of her head down over the mantle and the cape to her waist, in
-    # three locks: rows across her back from her left to her right, edge, ridge, valley, ridge,
-    # valley, ridge, edge, the lower ones laid on the cloak, each lock ending in a point.
     across = (1, 0.66, 0.33, 0, -0.33, -0.66, -1)
-    lift = (0.008, 0.03, 0.014, 0.032, 0.014, 0.03, 0.008)  # how far each stands off the cloak
+    lift = (0.008, 0.03, 0.014, 0.032, 0.014, 0.03, 0.008)
 
     def on_cloak(x, z, out):
         return V(x, on_surface(back, x, z) + out, z)
 
-    # From the widest ring of her hair, round the back of her head from side to side.
     ring = head_rings[6]
     top = [ring[0], ring[1], (ring[1] + ring[2]) / 2, ring[2], (ring[2] + ring[3]) / 2, ring[3], ring[4]]
     top = [p + 0.004 * V(p.x, p.y, 0).normalized() for p in top]
@@ -425,7 +364,7 @@ def hair_fall(back, head_rings):
         rows.append([on_cloak(f * half, z, out) for f, out in zip(across, lift)])
     verts, faces, _ = loft(rows, closed=False)
     n = len(verts)
-    q = list(range(n - 7, n))  # the last row
+    q = list(range(n - 7, n))
     for f, z in ((0.66, 0.74), (0.0, 0.7), (-0.66, 0.74)):
         verts.append(on_cloak(f * 0.088, z, 0.02))
     faces += [(q[0], q[1], n), (q[1], q[2], n), (q[2], q[3], n + 1), (q[3], q[4], n + 1),
@@ -433,12 +372,8 @@ def hair_fall(back, head_rings):
     part('hair-fall', verts, faces, M['hair'], inside=lambda c: V(0, 0.0, c.z))
 
 
-# Arms: mail sleeves to the elbow, the green of her kirtle below, leather bracers, fists ----------
-
 R_SHOULDER, L_SHOULDER = V(-0.16, 0.005, 0.962), V(0.16, 0.005, 0.962)
-# The sword arm raised out to her side, the fist at the height of her head.
 R_ELBOW, R_WRIST, R_FIST = V(-0.37, 0.035, 0.88), V(-0.4, -0.045, 1.09), V(-0.405, -0.058, 1.128)
-# The shield arm bent, the forearm forward through the straps to the grip.
 L_ELBOW = V(0.28, 0.04, 0.82)
 
 
@@ -462,15 +397,12 @@ def arm(side, shoulder, elbow, wrist, fist, grip):
     joint(f'fist_{s}', fist)
 
 
-# Sword, raised in her right hand -----------------------------------------------------------------
-
-SWORD = V(-0.32, -0.06, 1.0).normalized()  # up and out to her side, a little forward
+SWORD = V(-0.32, -0.06, 1.0).normalized()
 
 
 def sword():
     with bone('hand_r'):
         point, edge = blade()
-    # Held by the grip in her fist, from it to the point, an edge out to her right.
     hold('r', R_FIST, point, point + 0.1 * edge)
     arm('right', R_SHOULDER, R_ELBOW, R_WRIST, R_FIST, SWORD)
 
@@ -478,27 +410,23 @@ def sword():
 def blade():
     """Builds the sword in her fist and returns its point and the way an edge faces."""
     along = SWORD
-    across = along.cross(V(0, 1, 0)).normalized()  # the edges, out to the sides
-    thick = across.cross(along)  # the flats face forward and back
+    across = along.cross(V(0, 1, 0)).normalized()
+    thick = across.cross(along)
     guard = R_FIST + 0.062 * along
 
     def section(c, w, t):
         return [c + w * across, c + t * thick, c - w * across, c - t * thick]
 
-    # The blade: a flattened diamond in section, narrowing a little to its point.
     rings = [section(guard, 0.041, 0.012), section(guard + 0.46 * along, 0.034, 0.01)]
     verts, faces, _ = loft(rings)
     verts.append(guard + 0.58 * along)
     faces += [(4 + i, 4 + (i + 1) % 4, 8) for i in range(4)]
     part('blade', verts, faces, M['steel'], inside=guard + 0.25 * along)
-    # A cross-guard over her fist and a pommel under it.
     box('guard', guard, [along, across, thick], (0.016, 0.085, 0.02), M['trim'], 0.8)
     pommel = R_FIST - 0.062 * along
     cone('pommel', pommel + 0.012 * along, pommel - 0.03 * along, 0.024, M['trim'], n=4, back=pommel + 0.03 * along)
     return guard + 0.58 * along, across
 
-
-# Shield, on her left arm -------------------------------------------------------------------------
 
 SHIELD_CENTRE = V(0.27, -0.21, 0.815)
 SHIELD_TURN = Matrix.Rotation(math.radians(34), 3, 'Z') @ Matrix.Rotation(math.radians(-12), 3, 'X')
@@ -507,27 +435,22 @@ SHIELD_TURN = Matrix.Rotation(math.radians(34), 3, 'Z') @ Matrix.Rotation(math.r
 def shield():
     with bone('hand_l'):
         board()
-    # Held by the grip behind the boss, up to the top of its rim, its face to the front.
     top = SHIELD_CENTRE + SHIELD_TURN @ V(0, 0, 0.245)
     fist = SHIELD_CENTRE + SHIELD_TURN @ V(0, 0.05, 0)
     hold('l', fist, top, top + SHIELD_TURN @ V(0, -0.1, 0))
-    # The left arm comes from behind to the grip behind the boss.
     wrist = fist + (L_ELBOW - fist).normalized() * 0.04
     arm('left', L_SHOULDER, L_ELBOW, wrist, fist, SHIELD_TURN @ V(0, 0, 1))
 
 
 def board():
-    # Built facing -Y round the origin, as one profile turned round the axis: from the rim's outer
-    # edge over its crest, down the team-coloured face to the boss; the rim and boss are trim. The
-    # rim is a ridge, so no one point is inside every face: the profile is wound as a whole instead.
     n = 12
-    profile = [  # radius, y
-        (0.245, 0.0),  # outer edge
-        (0.237, -0.03),  # crest of the rim
-        (0.214, -0.02),  # inner edge of the rim, where the face starts
-        (0.072, -0.042),  # foot of the boss
+    profile = [
+        (0.245, 0.0),
+        (0.237, -0.03),
+        (0.214, -0.02),
+        (0.072, -0.042),
     ]
-    band_mats = [1, 1, 0]  # the rim in trim, then the team-coloured face
+    band_mats = [1, 1, 0]
 
     def ring(r, y):
         angles = (math.tau * (i + 0.5) / n for i in range(n))
@@ -538,29 +461,19 @@ def board():
     apex, last = len(verts), (len(profile) - 1) * n
     verts.append(V(0, -0.092, 0))
     faces += [(last + i, last + (i + 1) % n, apex) for i in range(n)]
-    face_mats += [1] * n  # the boss
-    faces.append(tuple(reversed(range(n))))  # the boards behind, wound to match the rim
+    face_mats += [1] * n
+    faces.append(tuple(reversed(range(n))))
     face_mats.append(2)
-    if newell([verts[i] for i in faces[-2]]).y > 0:  # the boss's tip must face forward
+    if newell([verts[i] for i in faces[-2]]).y > 0:
         faces = [tuple(reversed(f)) for f in faces]
     verts = [SHIELD_CENTRE + SHIELD_TURN @ v for v in verts]
     part('shield', verts, faces, [M['team'], M['trim'], M['wood']], face_mats)
 
 
-LEAN = 4  # degrees her body above the hips leans forward, into the fight
-NECK = V(0, 0.012, 1.02)  # where her head turns, in the mantle's collar
-CROWN = V(0, 0.015, 1.414)  # the top of her head, on the parting
+LEAN = 4
+NECK = V(0, 0.012, 1.02)
+CROWN = V(0, 0.015, 1.414)
 
-# Her clips (../clips.py): Rohan on foot, as a Man moves, with Aragorn's run (aragorn.py), the
-# shield held up as she runs as Beregond's is (beregond.py). She chops with her sword, from high
-# over her shoulder, wide of her hair, down and out to her right so the blow shows past her from
-# behind, over the top with her elbow up by her head as the style has it, the sword passing level
-# ahead of her on its way down, in the room an attack has ahead of her hex (docs/viewer-spec.md
-# section 4, Size; when it had to keep to the hex, her elbow led the blade down a frame early, the
-# blade turned further down there and lifted back a frame later: elbow, early, slow); her cast
-# (Shieldmaiden) is a parry and a riposte: the shield up before her face, then the sword driven past
-# it and up at the enemy. Stunned, the raised sword droops to her hip, and she dies on her knees
-# with her shield still before her.
 CLIPS = fit({
     'move': ('run', {'heavy': 0.3, 'lean': 10.0, 'off': 'high'}),
     'attack': ('chop', {'wide': 0.2, 'steep': 10.0, 'out': 25.0}),
@@ -584,7 +497,6 @@ def build(corslet=None):
         head_rings = head()
     joint('neck', NECK)
     joint('crown', CROWN)
-    # Her hair and her short cloak ride her spine, so her head turns within her hair.
     with bone('spine'):
         side_locks()
         back = mantle()

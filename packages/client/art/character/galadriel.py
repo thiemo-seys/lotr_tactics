@@ -34,7 +34,7 @@ def lady_idle(rig, hand='r', seconds=3.2):
 
     def pose(f):
         c, s = math.cos(math.tau * f / n), math.sin(math.tau * f / n)
-        lift = wave(f, n, 2, 0.25)  # twice a loop
+        lift = wave(f, n, 2, 0.25)
         ch = b.planted()
         ch['hips_at'] = V(0.05 * leg * s, 0, -0.06 * leg + 0.055 * leg * lift)
         ch['hips'] = V(0, -4 * s, 6 * wave(f, n, 2))
@@ -75,5 +75,4 @@ def lady_victory(rig, hand='r', seconds=2.8):
 B = robed(fit({'idle': lady_idle, 'victory': lady_victory}))
 
 
-# Its idle and victory, as its Rig takes them (rig.py, Rig.build()).
 CLIPS = {'idle': B['idle'], 'victory': B['victory']}

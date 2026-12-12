@@ -25,23 +25,19 @@ from mathutils import Matrix
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import LARGE_BUDGET, V, bone, box, finish  # noqa: E402
-from rig import hold, joint  # noqa: E402
+from kit import LARGE_BUDGET, V, bone, box, finish
+from rig import hold, joint
 
 a = importlib.import_module('treebeard-a')
 M = a.M
 
-# Mid-stride: the right leg forward, its knee bent over the planted foot, the left leg back and
-# straighter, pushing off. The hips drop a little into the stride.
 a.LEGS = [
     ('right', V(-0.2, -0.05, 0.93), V(-0.27, -0.31, 0.56), V(-0.31, -0.34, 0.07), -8),
     ('left', V(0.2, 0.07, 0.93), V(0.26, 0.22, 0.51), V(0.31, 0.5, 0.08), 12),
 ]
-a.LEAN = 8  # bowed forward into the march
-a.CROWN_SWEEP = 45  # the crown swept back like a mane, clear of the boulder over his head
+a.LEAN = 8
+a.CROWN_SWEEP = 45
 
-# Roots trailing from his heels, torn up as he walks: the angle from straight ahead (degrees; 180 is
-# straight back), how far each trails, and how thick it is where it leaves the foot.
 TRAILING = {
     'left': [(140, 0.32, 0.065), (172, 0.36, 0.07), (204, 0.33, 0.065), (234, 0.26, 0.055)],
     'right': [(160, 0.26, 0.05)],
@@ -66,17 +62,14 @@ def marching_foot(side, ankle, yaw):
 
 
 a.foot = marching_foot
-# Two patches of lichen left off, for the trailing roots: the back of the head, under the crown, and
-# the front of the right shin.
 a.HEAD_LICHEN = []
 a.LEG_LICHEN = a.LEG_LICHEN[1:]
 
-# The boulder over his head, up and forward of his crown, held on both hands from below its sides.
 a.BOULDER = V(0.0, 0.03, 2.41)
 R = a.BOULDER_RADIUS
 a.R_SHOULDER, a.R_ELBOW = V(-0.47, 0.03, 1.5), V(-0.66, 0.02, 1.9)
 a.L_SHOULDER, a.L_ELBOW = V(0.47, 0.03, 1.5), V(0.66, 0.01, 1.9)
-a.ARM_TWIG = {'l': (V(0.9, 0.3, -0.2), 0.16)}  # the right arm's twig is left off, for the trailing roots
+a.ARM_TWIG = {'l': (V(0.9, 0.3, -0.2), 0.16)}
 
 
 def overhead_hand(side):
@@ -85,9 +78,9 @@ def overhead_hand(side):
     way the fingers point."""
     s = -1 if side == 'right' else 1
     centre = a.BOULDER
-    down = V(s * 0.8, 0.05, -0.6).normalized()  # from the boulder's middle to the palm
+    down = V(s * 0.8, 0.05, -0.6).normalized()
     up = V(0, 0, 1)
-    ahead = (up - up.dot(down) * down).normalized()  # up the rock, where the fingers go
+    ahead = (up - up.dot(down) * down).normalized()
     across = down.cross(ahead).normalized()
     palm = centre + (R + 0.03) * down
     wrist = palm + 0.09 * down
@@ -125,8 +118,6 @@ def steadying_hand():
 a.boulder = boulder_overhead
 a.open_hand = steadying_hand
 
-# The beard swings out to his right with the stride, and forward off his bowed trunk: degrees about
-# the forward axis (to his right) and about the sideways axis (forward), round its root at his chin.
 SWING = (22, -8)
 hanging_beard = a.beard
 
@@ -146,7 +137,6 @@ a.beard = swinging_beard
 
 
 def main():
-    # Over the 300,000 bytes a Large 1★ model may have, as design a is; the next limit up (geared()).
     finish('treebeard', budget=LARGE_BUDGET, rig=a.build().geared())
 
 

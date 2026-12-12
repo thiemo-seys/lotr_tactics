@@ -29,29 +29,20 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import GEAR_BUDGET, V, bent_tube, bone, finish, material, tube  # noqa: E402
+from kit import GEAR_BUDGET, V, bent_tube, bone, finish, material, tube
 
-gollum = importlib.import_module('gollum')  # the 1★ model, which this one is with its gear
-M = gollum.M  # its materials, made as it builds
+gollum = importlib.import_module('gollum')
+M = gollum.M
 
-ROPE = 0x868C87  # the elven rope: the grey of Lórien, a little green, never blue; darker than his skin
+ROPE = 0x868C87
 
 
-# The gear for 2 stars: the elven rope, tied round his ankle as a leash ----------------------------
-
-# Where it is bound round his shin above the ankle: from and to (distance up the shin), and radius.
 BAND = 0.022, 0.07, 0.05
-# The rope from the turns down to the ground behind his heel, and out over it to his left: points
-# after the one where it leaves the turns (found from the shin).
 TRAIL = [V(0.27, 0.27, 0.03), V(0.38, 0.312, 0.0)]
-# Then it lies in a loose coil at his left, beside him so it shows from in front as well as from
-# behind: a flat spiral round its middle, turning inwards from the outer radius to the inner over
-# the sweep (degrees), from the first angle, with this many points: ten, as main drew it. (The first
-# rigged 1★ had room for only nine.)
 COIL = V(0.5, 0.2, 0.0), (0.118, 0.045), 90, 470, 10
-ROPE_R = 0.016, 0.022  # the rope's half-thickness, up and across: drawn thick, so it reads
-ROPE_LIE = 0.012  # the height of its middle where it lies on the ground
-HELD = 0.05  # how near the point where it leaves the turns the rope's vertices ride the shin
+ROPE_R = 0.016, 0.022
+ROPE_LIE = 0.012
+HELD = 0.05
 
 
 def leash(knee, ankle):
@@ -60,9 +51,8 @@ def leash(knee, ankle):
     M['rope'] = material('rope', ROPE, roughness=0.65)
     up = (knee - ankle).normalized()
     low, high, r = BAND
-    with bone('shin_l'):  # bound round the shin, it moves with it
+    with bone('shin_l'):
         tube('rope-turns', ankle + low * up, ankle + high * up, [(0, r), (1, r)], M['rope'], n=6)
-    # It leaves the turns at their back, on the outside of his leg.
     out = V(0.7, 0.7, 0)
     out = (out - out.dot(up) * up).normalized()
     start = ankle + 0.5 * (low + high) * up + (r - 0.01) * out
@@ -70,13 +60,12 @@ def leash(knee, ankle):
     coil = []
     for i in range(n):
         t = i / (n - 1)
-        a = math.radians(first - sweep * t)  # clockwise from above, the way the trail comes in
+        a = math.radians(first - sweep * t)
         radius = outer + (inner - outer) * t
         coil.append(centre + V(radius * math.cos(a), radius * math.sin(a), 0))
     points = [start] + TRAIL + coil
     points = [V(p.x, p.y, max(p.z, ROPE_LIE)) for p in points]
 
-    # Where it leaves the turns it rides the shin; everything else lies on the ground, on the root.
     def lying(p):
         return None if (p - start).length < HELD else 'root'
 
@@ -86,7 +75,7 @@ def leash(knee, ankle):
 
 
 def main():
-    rig = gollum.build(leash=leash)  # the 1★ Gollum, with the rope round his left ankle
+    rig = gollum.build(leash=leash)
     finish('gollum-2', budget=GEAR_BUDGET, rig=rig.geared())
 
 

@@ -30,32 +30,26 @@ from itertools import pairwise
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import GEAR_BUDGET, V, bent_tube, bone, finish, material, part, path_rings, wind  # noqa: E402
+from kit import GEAR_BUDGET, V, bent_tube, bone, finish, material, part, path_rings, wind
 
-ugluk = importlib.import_module('ugluk')  # the 1★ model, which this one is with its gear
-M = ugluk.M  # its materials, made as it builds
+ugluk = importlib.import_module('ugluk')
+M = ugluk.M
 TORSO = ugluk.TORSO
 surface, surface_ring = ugluk.surface, ugluk.surface_ring
 
-HORN = 0xC2AE86  # his war-horn: a great ox-horn, pale and warm
+HORN = 0xC2AE86
 
 
-# The gear for 2 stars: the war-horn ------------------------------------------------------------------
-
-STRAP = 0.028  # half the baldric's width
-# Each run of the baldric, down his chest (side -1) and down his back (side 1), built upright like the
-# cuirass it lies on: from under his right pauldron, (x, z), to his left side over the belt.
+STRAP = 0.028
 STRAP_RUN = ((-0.2, 0.975), (0.205, 0.705))
-STRAP_OFF = 0.026  # how far it stands off the torso, over the studs on his chest
-BELT_RING = (0.25, 0.2, 0.02)  # the belt's half-width, half-depth and centre y, from belt()
-BELT_Z = (0.66, 0.76)  # where the baldric rides over the belt
-HANG = V(0.255, 0.025, 0.655)  # where the two runs meet at his left hip, and the horn hangs
-# The horn, from its mouthpiece down to its bell: its centre line and radius at each ring. It curves
-# out from his thigh and back in, so it hangs clear of his leg.
+STRAP_OFF = 0.026
+BELT_RING = (0.25, 0.2, 0.02)
+BELT_Z = (0.66, 0.76)
+HANG = V(0.255, 0.025, 0.655)
 HORN_LINE = [V(0.262, 0.025, 0.676), V(0.274, 0.025, 0.646), V(0.316, 0.027, 0.572),
              V(0.345, 0.03, 0.485), V(0.345, 0.034, 0.4), V(0.336, 0.036, 0.35)]
 HORN_RADII = [0.016, 0.02, 0.031, 0.045, 0.06, 0.072]
-HORN_BANDS = [1, 0, 0, 0, 1]  # the mouthpiece and the bell's rim in trim
+HORN_BANDS = [1, 0, 0, 0, 1]
 
 
 def octagon_y(x, rx, ry, cy, side):
@@ -91,7 +85,7 @@ def strap_run(side):
     for k in range(steps):
         a, b = k / steps, (k + 1) / steps
         if facet(*at(a)) != facet(*at(b)):
-            for _ in range(20):  # bisect to the crease
+            for _ in range(20):
                 m = (a + b) / 2
                 a, b = (m, b) if facet(*at(a)) == facet(*at(m)) else (a, m)
             ts.append((a + b) / 2)
@@ -149,7 +143,7 @@ def war_horn():
 
 
 def main():
-    rig = ugluk.build(horn=war_horn)  # the 1★ Uglúk, with the war-horn and its baldric
+    rig = ugluk.build(horn=war_horn)
     finish('ugluk-2', budget=GEAR_BUDGET, rig=rig.geared())
 
 

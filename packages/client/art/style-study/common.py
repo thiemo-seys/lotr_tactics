@@ -14,12 +14,9 @@ import sys
 
 import bpy
 
-# The client recolours the `team` material (docs/viewer-spec.md section 4). These are the team
-# colours from packages/client/src/scene.ts: the near side is blue, the far side red.
 TEAM_BLUE = 0x4A90D9
 TEAM_RED = 0xD9534F
 
-# The pawn the models replace is 1.35 tall, and a hex is drawn with a circumradius of 0.94.
 PAWN_HEIGHT = 1.35
 HEX_RADIUS = 0.94
 
@@ -128,7 +125,7 @@ def finish(name: str, budget: int = 800, flat: bool = True) -> bpy.types.Object:
     layer.objects.active = parts[0]
     bpy.ops.object.parent_clear(type='CLEAR_KEEP_TRANSFORM')
     bpy.ops.object.make_single_user(type='SELECTED_OBJECTS', object=True, obdata=True)
-    bpy.ops.object.convert(target='MESH')  # applies modifiers
+    bpy.ops.object.convert(target='MESH')
     bpy.ops.object.join()
     model = layer.objects.active
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)

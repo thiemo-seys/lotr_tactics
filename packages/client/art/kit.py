@@ -30,27 +30,16 @@ from itertools import pairwise
 import bpy
 from mathutils import Matrix, Vector
 
-# The `team` material is built in TEAM_BLUE, the authoring colour the .glb files keep. The client,
-# board.mjs and preview.py all recolour it to the unit's livery from packages/client/src/livery.json
-# (docs/viewer-spec.md section 4, Livery), the same on both sides.
 TEAM_BLUE = 0x4A90D9
 
-# The pawn the models replace is 1.35 tall, and a hex is drawn with a circumradius of 0.94.
 PAWN_HEIGHT = 1.35
 HEX_RADIUS = 0.94
-# A rigged model's attack and cast may reach further ahead, towards what it strikes, than its other
-# clips: up to AHEAD_REACH from its centre within AHEAD_ANGLE degrees of straight ahead, the wedge
-# that points at the hex in front of it, and within the hex elsewhere (placeholders,
-# docs/viewer-spec.md section 4, Size).
 AHEAD_REACH = 1.3
 AHEAD_ANGLE = 30
 
-# Triangle budgets (placeholders, docs/viewer-spec.md section 4).
 UNIT_BUDGET = 800
 MOUNTED_BUDGET = 1200
 LARGE_BUDGET = 2000
-# A 2★ unit's gear model (<id>-2) has 12.5% more, and a 3★ unit's book model (<id>-3) 25% more
-# (docs/viewer-spec.md section 4, "Star levels").
 GEAR_BUDGET = 900
 MOUNTED_GEAR_BUDGET = 1350
 LARGE_GEAR_BUDGET = 2250
@@ -58,13 +47,10 @@ BOOK_BUDGET = 1000
 MOUNTED_BOOK_BUDGET = 1500
 LARGE_BOOK_BUDGET = 2500
 
-# Metal looks dark in the game, which has no environment map, so steel is a light grey instead.
 MAX_METALLIC = 0.15
 
 MODELS = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public', 'models'))
 
-# Colours most models share (sRGB): earthy and a little desaturated, so the team colour is the one
-# saturated part.
 STEEL = 0xA9B2BA
 MAIL = 0x7F8993
 LEATHER = 0x6A4A32
@@ -134,7 +120,6 @@ def team_material() -> bpy.types.Material:
     return material('team', TEAM_BLUE)
 
 
-# Binding parts to bones (rig.py): the bone parts made now follow, innermost last.
 _BINDING = []
 
 
@@ -184,9 +169,6 @@ def primitive(kind: str, mat: bpy.types.Material, scale=(1, 1, 1), **kwargs) -> 
     obj.data.materials.append(mat)
     _bind(obj)
     return obj
-
-
-# Geometry --------------------------------------------------------------------------------------
 
 
 def V(x, y, z):
@@ -372,7 +354,7 @@ def bent_tube(name, points, radii, mats, band_mats=None, n=6, phase=0.0, side=No
     verts, faces, bands = loft(rings)
     face_mats = [band_mats[b] for b in bands] if band_mats else [0] * len(faces)
     faces = wind(verts, faces, inside=nearest_on_polyline(points))
-    ends = [  # how it closes, its ring's first vertex, centre and outward direction, and material
+    ends = [
         (start, 0, points[0], points[0] - points[1], face_mats[0]),
         (end, (len(rings) - 1) * n, points[-1], points[-1] - points[-2], face_mats[-1]),
     ]
@@ -417,7 +399,6 @@ def box(name, centre, axes, half, mat, taper=1.0):
     return part(name, verts, faces, mat, inside=centre)
 
 
-# An icosahedron's corners and faces, for icosphere().
 GOLDEN = (1 + 5**0.5) / 2
 ICOSAHEDRON = [
     (-1, GOLDEN, 0), (1, GOLDEN, 0), (-1, -GOLDEN, 0), (1, -GOLDEN, 0),
@@ -436,7 +417,7 @@ def icosphere(subdivisions=0):
     `subdivisions` times (20, 80 or 320 triangles)."""
     verts = [Vector(p).normalized() for p in ICOSAHEDRON]
     faces = list(ICOSAHEDRON_FACES)
-    middle = {}  # the new point on each edge, by the edge's ends
+    middle = {}
 
     def midpoint(a, b):
         key = (min(a, b), max(a, b))
@@ -497,7 +478,7 @@ def stooped(point, low, high, forward, drop=0.0):
     """Where stoop() carries a point: for placing a part on a body after it stoops."""
     p = Vector(point)
     t = min(max((p.z - low) / (high - low), 0.0), 1.0)
-    s = t * t * (3 - 2 * t)  # rises smoothly from 0 at `low` to 1 at `high`
+    s = t * t * (3 - 2 * t)
     return p + V(0, -forward * s, -drop * s)
 
 
@@ -521,9 +502,6 @@ def unbound() -> None:
             obj.vertex_groups.clear()
 
 
-# Export ----------------------------------------------------------------------------------------
-
-
 def finish(name: str, budget: int = UNIT_BUDGET, rig=None) -> bpy.types.Object:
     """Joins every mesh into one object called `name`, checks it and exports it as a .glb.
 
@@ -541,7 +519,7 @@ def finish(name: str, budget: int = UNIT_BUDGET, rig=None) -> bpy.types.Object:
     scene = bpy.context.scene
     layer = bpy.context.view_layer
     if rig is not None:
-        rig.read_joints()  # and removes their markers, which aren't part of the model
+        rig.read_joints()
     elif any(o.get('joint') for o in scene.objects):
         raise RuntimeError(f'{name} places joints but has no rig')
     kinds = {'MESH', 'CURVE', 'SURFACE', 'META', 'FONT'}
@@ -557,7 +535,7 @@ def finish(name: str, budget: int = UNIT_BUDGET, rig=None) -> bpy.types.Object:
     layer.objects.active = parts[0]
     bpy.ops.object.parent_clear(type='CLEAR_KEEP_TRANSFORM')
     bpy.ops.object.make_single_user(type='SELECTED_OBJECTS', object=True, obdata=True)
-    bpy.ops.object.convert(target='MESH')  # applies modifiers
+    bpy.ops.object.convert(target='MESH')
     bpy.ops.object.join()
     model = layer.objects.active
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)

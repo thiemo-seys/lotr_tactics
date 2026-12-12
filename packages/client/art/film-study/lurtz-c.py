@@ -24,39 +24,33 @@ import bpy
 
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [os.path.join(HERE, '..'), HERE]  # the kit, and design a beside this one
-from clips import fit  # noqa: E402
-from kit import V, bone, finish, lean, loft, material, part, tube  # noqa: E402
-from rig import hold, joint  # noqa: E402
+sys.path[:0] = [os.path.join(HERE, '..'), HERE]
+from clips import fit
+from kit import V, bone, finish, lean, loft, material, part, tube
+from rig import hold, joint
 
 A = importlib.import_module('lurtz-a')
 M = A.M
 h = A.h
 
-MUD = 0x6A5A44  # the mud of the pits, drying pale on his dark skin
+MUD = 0x6A5A44
 
-# He stands square to the front, chest out, leaning back a little as he roars.
 A.HIPS_YAW, A.TWIST, A.LEAN = 0, 0, -4
-A.LEGS = {  # planted wide and square
+A.LEGS = {
     'right': (V(-0.1, 0.01, A.HIP_Z), V(-0.2, 0.05, 0.1), -18),
     'left': (V(0.1, -0.01, A.HIP_Z), V(0.2, -0.05, 0.1), 16),
 }
-# The quiver on the back of his cape, which no longer turns with a twist.
 A.QUIVER_FOOT, A.QUIVER_TOP = V(0.06, 0.3, 0.62), V(-0.11, 0.272, 1.08)
 
-HEAD_PITCH = 16  # degrees his head is thrown back as he roars
+HEAD_PITCH = 16
 
-# The bow, strung but not drawn, held flat across his chest: its grip before his breastbone, its
-# upper limb up to his right shoulder and its lower down past his left hip. It bends round an arc of
-# BOW_RADIUS in the plane of BOW_UP and the way its back faces (BOW_FACE, up and to his left, square to
-# BOW_UP), so its curve and its string show from in front.
 BOW_GRIP = V(0.0, -0.4, 0.82)
 BOW_UP = V(-0.86, 0.0, 0.5).normalized()
 BOW_FACE = V(0.5, -0.12, 0.86).normalized()
 BOW_RADIUS = 1.1
-BOW_TIPS = 34  # degrees round the arc from the grip to each tip
-STAVE = [(d * BOW_TIPS / 48, t, w) for d, t, w in A.STAVE]  # design a's stave, drawn out straighter
-RIGHT_GRIP = 18  # degrees round the arc from the grip where his right fist holds the upper limb
+BOW_TIPS = 34
+STAVE = [(d * BOW_TIPS / 48, t, w) for d, t, w in A.STAVE]
+RIGHT_GRIP = 18
 
 
 def on_arc(degrees):
@@ -86,7 +80,6 @@ def slung_bow():
         path = [on_arc(d)[0] for d, _, _ in STAVE]
         part('bow', verts, faces, [M['bow'], M['bow_back'], M['leather'], M['trim']], face_mats,
              inside=A.nearest_on_polyline(path))
-        # The string, straight from near one tip to near the other.
         ends = [on_arc(d)[0] - 0.012 * on_arc(d)[1] for d in (STAVE[1][0], STAVE[-2][0])]
         tube('string', ends[0], ends[1], [(0, 0.008), (1, 0.008)], M['feather'], n=3)
     top = on_arc(STAVE[-1][0])[0]
@@ -114,11 +107,9 @@ def roaring():
         p = h(x, 0, z)
         return V(p.x, A.frontmost(tris, p.x, p.z) - lift, p.z)
 
-    # The open mouth, from his left corner along the top lip to his right, then back along the bottom.
     outline = [(0.11, 0.05), (0.05, 0.088), (-0.05, 0.088), (-0.11, 0.05), (-0.06, 0.012), (0.06, 0.012)]
     verts = [on(x, z, 0.012) for x, z in outline]
     part('mouth', verts, [(0, 1, 5), (1, 2, 4, 5), (2, 3, 4)], M['jerkin'], outward=V(0, -1, 0))
-    # Jagged teeth along both lips: (x, z of the root, z of the point).
     teeth = [(0.06, 0.084, 0.06), (0.02, 0.087, 0.066), (-0.02, 0.087, 0.066), (-0.06, 0.084, 0.06),
              (0.075, 0.03, 0.06), (0.03, 0.014, 0.04), (-0.03, 0.014, 0.04), (-0.075, 0.03, 0.06)]
     verts, faces = [], []
@@ -142,10 +133,6 @@ def thrown_back_head():
     lean([o for o in bpy.context.scene.objects if o not in before], A.HEAD + V(0, 0.03, 0.08), -HEAD_PITCH)
 
 
-# Where the mud is: caked on his boots and shins to the knee, over his fists and forearms, splashed
-# up his thighs, his arms and the lower part of his chest plate, and drying on the crown and back of
-# his skull and his neck. For each part, the share of its faces it covers: everywhere, or where a
-# face's middle is below or above a height, picked the same every build.
 SMEARED = {
     'boot-left': (1.0, None), 'boot-right': (1.0, None), 'shin-left': (1.0, None), 'shin-right': (1.0, None),
     'thigh-left': (0.5, None), 'thigh-right': (0.5, None),
@@ -173,9 +160,6 @@ def smear():
                 poly.material_index = index
 
 
-# His clips: the Orcs' idle and run, as design a's but for the bow, which he carries across his chest;
-# a shot from rest, and for his cast the bow lifted high over his head. Dazed, the bow hangs by his
-# hip; falling, he drops it; winning, he raises it.
 CLIPS = fit({
     'idle': ('ready', {'hand': 'l', 'seconds': 2.0, 'crouch': 0.06}),
     'move': ('run', {'hand': 'l', 'seconds': 0.43, 'heavy': 0.7, 'stride': 0.3, 'lift': 0.25, 'lean': 6.0,

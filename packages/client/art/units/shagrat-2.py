@@ -24,19 +24,15 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import GEAR_BUDGET, V, cone, finish, loft, part  # noqa: E402
+from kit import GEAR_BUDGET, V, cone, finish, loft, part
 
-shagrat = importlib.import_module('shagrat')  # the 1★ model, which this one is with its gear
-M = shagrat.M  # its materials, made as he builds
+shagrat = importlib.import_module('shagrat')
+M = shagrat.M
 h, SKULL = shagrat.h, shagrat.SKULL
 
-# The helm, in rings of the skull's eight points (shagrat.SKULL) grown outwards: the SKULL row each
-# follows, its height above the jaw in the head's measure, how much it grows and how much further it
-# reaches forward over the brow. Its rim comes down over the brow and the back of the skull.
 HELM = [(3, 0.2, 1.14, 0.0), (4, 0.31, 1.18, 0.01)]
-PEAK = (0, 0.02, 0.43)  # its peak, a little behind the middle, so it sweeps back
-SPIKE = (0, 0.04, 0.5)  # the tip of the spike at its peak
-# The Red Eye on its brow, as (x, z) round it in the head's measure, laid on the helm's front.
+PEAK = (0, 0.02, 0.43)
+SPIKE = (0, 0.04, 0.5)
 EYE = [(-0.06, 0.255), (0.0, 0.29), (0.06, 0.255), (0.0, 0.225)]
 SLIT = [(0.0, 0.284), (0.01, 0.255), (0.0, 0.23), (-0.01, 0.255)]
 
@@ -56,13 +52,11 @@ def helm():
     faces += [(8 + i, 8 + (i + 1) % 8, len(verts) - 1) for i in range(8)]
     part('helm', verts, faces, M['iron'], inside=h(0, 0.0, 0.25))
     cone('helm-spike', h(0, 0.02, 0.4), h(*SPIKE), 0.03, M['trim'], n=4, back=None)
-    # The nose-guard, a bar of iron down from the rim before his nose.
     front = rings[0][6].y
     verts = [h(-0.022, 0, 0.21), h(0.022, 0, 0.21), h(0.018, 0, 0.11), h(-0.018, 0, 0.11)]
     for v, y in zip(verts, (front, front, front - 0.04, front - 0.04)):
         v.y = y - 0.004
     part('nose-guard', verts, [(0, 1, 2, 3)], M['iron'], outward=V(0, -1, 0))
-    # The Red Eye, on the front of the helm between its rim and its peak.
     y = (rings[0][6].y + rings[1][6].y) / 2 - 0.012
 
     def flat(points, lift):
@@ -76,7 +70,7 @@ def helm():
 
 
 def main():
-    rig = shagrat.build(helm=helm)  # the 1★ Shagrat, in the helm
+    rig = shagrat.build(helm=helm)
     finish('shagrat-2', budget=GEAR_BUDGET, rig=rig.geared())
 
 

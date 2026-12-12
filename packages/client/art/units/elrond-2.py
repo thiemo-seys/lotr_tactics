@@ -32,7 +32,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import (  # noqa: E402
+from kit import (
     GEAR_BUDGET,
     V,
     bent_tube,
@@ -48,19 +48,15 @@ from kit import (  # noqa: E402
     tube,
 )
 
-elrond = importlib.import_module('elrond')  # the 1★ model, which this one is with his gear
-M = elrond.M  # his materials, made as he builds
+elrond = importlib.import_module('elrond')
+M = elrond.M
 
-SCABBARD = 0x9C9FA3  # silver-grey: the scabbard, its belt and the wire bound round the grip
+SCABBARD = 0x9C9FA3
 
 
-# The gear for 2 stars: a long sword of the Noldor ---------------------------------------------------
-
-# It hangs at his left hip, the scabbard's mouth at the girdle and its chape out behind his left leg,
-# clear of the ground as he kneels.
 MOUTH, CHAPE = V(0.108, -0.088, 0.8), V(0.32, 0.31, 0.3)
-GRIP, POMMEL = 0.19, 0.05  # how long the grip is, and how far the pommel reaches past it
-BELT_END = 0.86  # the sword-belt follows his hips below this height, where it reaches the locket
+GRIP, POMMEL = 0.19, 0.05
+BELT_END = 0.86
 
 
 def sheath(name, a, b, half_width, half_depth, mat, width):
@@ -76,16 +72,13 @@ def sword():
     M['scabbard'] = material('scabbard', SCABBARD, roughness=0.6, metallic=0.05)
     down = (CHAPE - MOUTH).normalized()
     length = (CHAPE - MOUTH).length
-    # The flat of the scabbard lies against his leg, facing out from his middle; its edges run
-    # forward and back.
     radial = V(CHAPE.x, CHAPE.y, 0).normalized()
     flat = (radial - radial.dot(down) * down).normalized()
     width = down.cross(flat).normalized()
 
-    with bone('hips'):  # it hangs from the belt at his hip
+    with bone('hips'):
         tip = MOUTH + length * down
         sheath('scabbard', MOUTH, tip - 0.09 * down, (0.032, 0.026), (0.017, 0.014), M['scabbard'], width)
-        # The fittings stand proud of it: the locket at its mouth, two bands and the chape.
         sheath('locket', MOUTH - 0.006 * down, MOUTH + 0.07 * down, 0.038, 0.021, M['trim'], width)
         for k, at in enumerate((0.56, 0.74)):
             band = MOUTH + at * length * down
@@ -94,8 +87,6 @@ def sword():
         verts, faces, _ = loft(rings)
         part('chape', verts, faces, M['trim'], inside=nearest_on_polyline([tip - 0.1 * down, tip]))
 
-        # The hilt, rising forward out of the scabbard across his waist: a cross-guard along the
-        # blade's edges, a long grip bound in silver wire and a pommel.
         guard = MOUTH - 0.02 * down
         box('guard', guard, [down, width, flat], (0.015, 0.1, 0.02), M['trim'], 0.85)
         end = guard - GRIP * down
@@ -103,8 +94,6 @@ def sword():
         cone('pommel', end - 0.008 * down, end - POMMEL * down, 0.034, M['trim'], n=4, phase=45,
              back=end + 0.006 * down)
 
-    # The sword-belt, from under the mantle on his right shoulder across his chest to the locket: on his
-    # chest, its end on the locket going with his hips.
     path = [V(-0.118, -0.083, 1.095), V(-0.06, -0.118, 1.03), V(0.012, -0.128, 0.95), V(0.07, -0.118, 0.875),
             MOUTH + V(-0.006, -0.012, 0.03)]
     rings = path_rings(path, [(0.022, 0.006)] * len(path), n=4, phase=0, side=V(0.77, 0, 0.64))
@@ -114,7 +103,7 @@ def sword():
 
 
 def main():
-    rig = elrond.build(sword=sword)  # the 1★ Elrond, with the sword at his hip
+    rig = elrond.build(sword=sword)
     finish('elrond-2', budget=GEAR_BUDGET, rig=rig.geared())
 
 

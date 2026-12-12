@@ -18,7 +18,7 @@ BARS = 32
 PARTS = {
     'flute': (0, 73, 80, 72),
     'harp': (1, 46, 50, 60),
-    'pad': (2, 49, 64, 75),  # slow strings
+    'pad': (2, 49, 64, 75),
     'cello': (3, 42, 40, 62),
     'bass': (4, 43, 64, 50),
     'oboe': (5, 68, 92, 70),
@@ -30,7 +30,6 @@ LOW_CONGA, MUTE_CONGA = 64, 62
 A_CHORDS = ['Dm', 'C', 'G', 'Dm', 'Dm', 'F', 'C', 'Dm']
 B_CHORDS = ['F', 'C', 'Bb', 'F', 'Dm', 'C', 'G', 'A']
 
-# The tune on the flute: (note, start, length) in sixteenths.
 TUNE = [
     [('A4', 0, 6), ('G4', 6, 2), ('F4', 8, 4), ('E4', 12, 4)],
     [('D4', 0, 4), ('E4', 4, 4), ('G4', 8, 8)],
@@ -42,17 +41,14 @@ TUNE = [
     [('D5', 0, 16)],
 ]
 
-# The tune's last bar when it leads back to the top: up to the leading note and held.
 TURN = [('E5', 0, 6), ('D5', 6, 2), ('C#5', 8, 8)]
 
-# The oboe's answers under the flute's long notes in A', by the bar.
 ANSWERS = {
     1: [('E4', 8, 4), ('C4', 12, 4)],
     3: [('F4', 8, 4), ('D4', 12, 4)],
     5: [('C5', 8, 4), ('F4', 12, 4)],
 }
 
-# The middle: a broader tune for the cello.
 SONG = [
     [('A3', 0, 6), ('C4', 6, 2), ('F4', 8, 8)],
     [('E4', 0, 6), ('D4', 6, 2), ('C4', 8, 4), ('G3', 12, 4)],
@@ -88,13 +84,11 @@ def ground(score, bar, name, pad, drum):
 def compose():
     score = Score(PARTS, BPM, BARS)
     bar = 0
-    # A: the flute's tune over the harp.
     for i, name in enumerate(A_CHORDS):
         ground(score, bar, name, 0 if i < 4 else 30, i % 2 == 1)
         harp(score, bar, name, 54)
         score.phrase('flute', bar, TUNE[i], 70)
         bar += 1
-    # A': the tune again, the oboe answering in the long notes, the pad under it.
     for i, name in enumerate(A_CHORDS):
         ground(score, bar, name, 36, i % 2 == 1)
         harp(score, bar, name, 52)
@@ -102,13 +96,11 @@ def compose():
         if i in ANSWERS:
             score.phrase('oboe', bar, ANSWERS[i], 56)
         bar += 1
-    # B: warmer, in F, the cello taking a broader tune.
     for i, name in enumerate(B_CHORDS):
         ground(score, bar, name, 40, i % 2 == 1)
         harp(score, bar, name, 50, low='F3' if name in ('F', 'G', 'A') else 'Bb2')
         score.phrase('cello', bar, SONG[i], 78, gate=0.97)
         bar += 1
-    # A'': the tune on the flute and the oboe an octave apart, turning back to the top.
     for i, name in enumerate(A_CHORDS[:7] + ['A']):
         ground(score, bar, name, 34, i % 2 == 1)
         harp(score, bar, name, 54)

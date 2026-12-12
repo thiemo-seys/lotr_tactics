@@ -29,7 +29,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from beasts import (  # noqa: E402
+from beasts import (
     NECK,
     body_row,
     loft,
@@ -40,37 +40,34 @@ from beasts import (  # noqa: E402
     tufts,
     warg,
 )
-from clips import tweened  # noqa: E402
-from kit import EYES, UNIT_BUDGET, V, finish, material, part, reset, team_material, trim_material  # noqa: E402
-from rig import Rig  # noqa: E402
+from clips import tweened
+from kit import EYES, UNIT_BUDGET, V, finish, material, part, reset, team_material, trim_material
+from rig import Rig
 
-# The wild warg's colours (sRGB): darker than Sharku's grizzled grey-brown mount.
-FUR = 0x564F48  # sooty grey-black
-DARK_FUR = 0x24211E  # its hackles, the crest down its back and the tip of its tail
-PALE_FUR = 0x8C8373  # its throat, jaw and belly, a dull buff
-GLARE = 0xD8B23A  # its yellow eyes
-BONE = 0xD8CDAE  # its fangs
+FUR = 0x564F48
+DARK_FUR = 0x24211E
+PALE_FUR = 0x8C8373
+GLARE = 0xD8B23A
+BONE = 0xD8CDAE
 
-M = {}  # materials by name, made once the scene is reset
+M = {}
 
 
 def make_materials():
     M.update(
         team=team_material(),
-        eyes=material('eyes', EYES, roughness=0.6),  # the dark of its mouth
+        eyes=material('eyes', EYES, roughness=0.6),
         bone=material('bone', BONE, roughness=0.7),
         fur=material('fur', FUR, roughness=0.95),
         dark_fur=material('dark-fur', DARK_FUR, roughness=0.95),
         pale_fur=material('pale-fur', PALE_FUR, roughness=0.95),
         glare=material('warg-eyes', GLARE, roughness=0.5),
-        trim=trim_material(),  # the collar's iron spikes
+        trim=trim_material(),
     )
 
 
-# Its head is carried low and straight before it, the neck bent down over the span Sharku's turns in.
 LOWER = 14
 
-# Its tail hangs low behind it, bushy, as a wolf's does when it stalks: (points, radii, tip).
 TAIL = ([V(0, 0.42, 0.54), V(0, 0.53, 0.55), V(0.01, 0.62, 0.47), V(0.02, 0.67, 0.35)],
         [0.055, 0.09, 0.105, 0.09], V(0.025, 0.69, 0.2))
 
@@ -92,14 +89,10 @@ def war_collar():
     would be tied, high on its left, as warg()'s `neck` must."""
     back, front = neck_at(0.7, 1.22), neck_at(1.8, 1.2)
     verts, faces, _ = loft([back, front])
-    # The neck's ring: 0 the crest, 1 and 2 down its left side, 3 the throat, 4 and 5 up its right.
-    # A dag hangs from the throat, and a shorter one from either side of it.
     for i, drop in ((3, V(0, 0.02, -0.15)), (2, V(0.02, 0.03, -0.07)), (4, V(-0.02, 0.03, -0.07))):
         a, b = i, 6 + i
         verts.append((verts[a] + verts[b]) / 2 + drop)
         faces.append((a, b, len(verts) - 1))
-    # The knot at the nape, and two ends trailing back from it over the withers, one either side of
-    # the crest, each two lengths of rag and a tattered point.
     knot = back[0].lerp(front[0], 0.4) + V(0, 0, 0.015)
     for s, length in ((1, 0.32), (-1, 0.26)):
         root = [knot + V(s * 0.012, 0.0, 0.0), knot + V(s * 0.095, 0.02, -0.035)]
@@ -111,7 +104,6 @@ def war_collar():
                   (first + 4, first + 5, first + 6)]
     axis = [neck_centre(0).lerp(neck_centre(1), 0.7), neck_centre(1).lerp(neck_centre(2), 0.8)]
     part('collar', verts, faces, M['team'], inside=nearest_on_polyline(axis))
-    # Iron spikes through the rag: one either side of the crest and one low on either side.
     spikes = []
     middle = [(p + q) / 2 for p, q in zip(back, front)]
     centre = (axis[0] + axis[1]) / 2
@@ -130,21 +122,15 @@ def crest():
     """Its hackles up all down its bare back: a ragged crest of dark tufts along the spine from the
     withers to the rump, each leaning back."""
     spikes = []
-    # Each tuft: where along the back, how tall, how far it leans back and to which side.
     for y, height, back, aside in ((-0.3, 0.085, 0.1, 0.012), (-0.17, 0.065, 0.11, -0.015), (-0.04, 0.075, 0.12, 0.01),
                                    (0.09, 0.05, 0.11, -0.01), (0.22, 0.06, 0.1, 0.012), (0.35, 0.04, 0.09, 0.0)):
         ring = ring8(*body_row(y))
-        top = (ring[1] + ring[2]) / 2  # the middle of the top facet, along the line of the back
+        top = (ring[1] + ring[2]) / 2
         base = [top + V(0.045, 0.03, -0.005), top + V(-0.045, 0.03, -0.005), top + V(0, -0.05, -0.005)]
         spikes.append((base, top + V(aside, back, height)))
     tufts('warg-crest', spikes, M['dark_fur'])
 
 
-# Its clips (../clips.py): the mounted styles' mount half and a beast's own. It stands panting, weight
-# shifting, and runs a warg's bounding lope (`bound` 1, as Sharku's), its hanging tail streaming out
-# behind; it bites with a spring (`maul`), reels when dazed, goes down on its belly and howls when the
-# pack wins, in 1.0 s, so it is howling by the time the fight's playback stops. They are tweened(), so
-# its feet keep out of the ground between frames.
 CLIPS = tweened({
     'idle': ('saddle', {'seconds': 2.0, 'breath': 1.2, 'sway': 0.8, 'pant': 5.0}),
     'move': ('gallop', {'bound': 1.0, 'tail': 24.0}),

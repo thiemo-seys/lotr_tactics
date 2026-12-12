@@ -9,7 +9,7 @@ import random
 import sys
 
 sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')]
-from arena import (  # noqa: E402
+from arena import (
     FLOOR_TOP,
     Layout,
     block,
@@ -25,14 +25,13 @@ from arena import (  # noqa: E402
     tuft,
     zone,
 )
-from kit import V, material, part, reset  # noqa: E402
+from kit import V, material, part, reset
 
 TERRACE = (12.0, 12.0)
 HALL = (0.0, 24.0)
 
 
 def height(x, y):
-    # The hilltop: the terrace, and the rise the hall stands on behind it.
     d = min(box_distance(x, y, TERRACE), box_distance(x - HALL[0], y - HALL[1], (9, 11)) + 0.6)
     drop = smooth(d / 16) * 9.0
     swell = 1.6 * math.sin(x * 0.11 + 0.7) * math.sin(y * 0.09 + 0.2) * smooth((d - 6) / 20)
@@ -107,15 +106,12 @@ def hall(M, layout):
     base = FLOOR_TOP + 0.6
     layout.take(cx, cy, 9)
     block('hall.plinth', (cx, cy, base - 1.6), (w + 2, d + 2, 3.4), M['stone'], chamfer=0.12)
-    # Steps down to the terrace.
     for k in range(4):
         block(f'hall.step{k}', (cx, cy - d / 2 - 1.3 - k * 0.6, base - 0.4 - k * 0.22), (6 - k * 0.2, 0.7, 0.5), M['stone'], chamfer=0.06)
     block('hall.walls', (cx, cy, base + wall_h / 2), (w, d, wall_h), M['wood'], chamfer=0.05)
-    # Pillars along the front.
     for k in range(5):
         x = cx - w / 2 + 0.6 + k * (w - 1.2) / 4
         block(f'hall.post{k}', (x, cy - d / 2 - 0.2, base + wall_h / 2), (0.5, 0.5, wall_h), M['beam'], chamfer=0.06)
-    # The roof: two slopes and the gable's triangle.
     over = 1.0
     z0, z1 = base + wall_h, base + wall_h + roof_h
     y0, y1 = cy - d / 2 - over, cy + d / 2 + over
@@ -123,13 +119,11 @@ def hall(M, layout):
     part('hall.roof', verts, [(0, 1, 4, 3), (1, 2, 5, 4)], M['thatch'], inside=V(cx, cy, z0))
     gable = [V(cx - w / 2, cy - d / 2 + 0.05, z0), V(cx + w / 2, cy - d / 2 + 0.05, z0), V(cx, cy - d / 2 + 0.05, z1 - 0.6)]
     part('hall.gable', gable, [(0, 1, 2)], M['beam'], outward=V(0, -1, 0))
-    # Crossed horse-head beams at the peak.
     for s in (-1, 1):
         a = V(cx + s * 0.4, y0 - 0.05, z1 - 0.6)
         b = V(cx - s * 1.8, y0 - 0.05, z1 + 1.8)
         block(f'hall.horse{s}', ((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2), (0.36, 0.3, (b - a).length), M['gold'], tilt=(0, s * 37), chamfer=0.05)
         block(f'hall.head{s}', (b.x - s * 0.25, b.y, b.z + 0.1), (0.7, 0.32, 0.4), M['gold'], tilt=(0, -s * 25), chamfer=0.08)
-    # The doors.
     block('hall.door', (cx, cy - d / 2 - 0.08, base + 1.3), (2.2, 0.15, 2.6), M['gold'], chamfer=0.04)
 
 
@@ -146,7 +140,6 @@ def banner(M, name, x, y, z, height, seed):
     part(f'{name}.cloth', verts, [(0, 1, 2, 3, 4)], M['banner'], outward=V(0, -1, 0))
     back = [V(x - w, y + 0.02, top), V(x - w + sway, y + 0.17, bottom + 0.6), V(x + sway, y + 0.22, bottom), V(x + w + sway, y + 0.17, bottom + 0.6), V(x + w, y + 0.02, top)]
     part(f'{name}.back', back, [(0, 1, 2, 3, 4)], M['banner'], outward=V(0, 1, 0))
-    # A gold stripe across it.
     sv = [V(x - w + sway * 0.4, y - 0.01, top - 1.2), V(x + w + sway * 0.4, y - 0.01, top - 1.2), V(x + w + sway * 0.5, y - 0.01, top - 1.55), V(x - w + sway * 0.5, y - 0.01, top - 1.55)]
     part(f'{name}.stripe', sv, [(0, 1, 2, 3)], M['bannergold'], outward=V(0, -1, 0))
 
@@ -193,7 +186,6 @@ def scatter(M, layout):
         s = jitter.uniform(0.06, 0.12) if where == 'court' else jitter.uniform(0.1, 0.28)
         rock(f'stone.{stones}', (x, y, FLOOR_TOP + s * 0.45), (s * 1.2, s, s * 0.7), jitter.choice(M['rocks']), 700 + stones)
         stones += 1
-    # Boulders on the slopes.
     for k in range(30):
         a = jitter.uniform(0, math.tau)
         r = jitter.uniform(18, 40)

@@ -32,7 +32,7 @@ import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from kit import (  # noqa: E402
+from kit import (
     LARGE_BOOK_BUDGET,
     V,
     box,
@@ -51,29 +51,23 @@ from kit import (  # noqa: E402
     wind,
 )
 
-# Sauron's colours (sRGB): black iron, a darker black for the gauntlets and the under-plates, the
-# Ring's gold and the ember of the visor. The iron is lifted a little off black so its facets still
-# catch the light.
 IRON = 0x34363C
 BLACK = 0x1E1F23
 GOLD = 0xC9A23A
-SLIT = 0xD2581E  # the visor's glow, brighter than the ember at the joints
+SLIT = 0xD2581E
 
-M = {}  # materials by name, made once the scene is reset
+M = {}
 
 
 def make_materials():
     M.update(
-        team=team_material(),  # the ember at his joints, in his livery
+        team=team_material(),
         iron=material('iron', IRON, roughness=0.5, metallic=0.12),
         black=material('black', BLACK, roughness=0.55, metallic=0.12),
         gold=material('gold', GOLD, roughness=0.35, metallic=0.1, emission=GOLD, emission_strength=0.35),
         ember=material('ember', SLIT, roughness=0.6, emission=SLIT, emission_strength=1.2),
         trim=trim_material(),
     )
-
-
-# Helpers -----------------------------------------------------------------------------------------
 
 
 def capped_tube(name, start, end, stations, mats, band_mats=None, n=6, phase=0.0):
@@ -111,10 +105,6 @@ def ember_ring(name, start, end, r, n=8):
     tube(name, start, end, [(0, r), (1, r)], M['team'], n=n, phase=360 / n / 2)
 
 
-# Legs --------------------------------------------------------------------------------------------
-
-# Iron sabatons with pointed toes, the left foot forward: the height of each ring and the right half of
-# it, side, heel and toe, in the foot's own frame (toes towards -y).
 R_FOOT, R_YAW = V(-0.17, -0.09, 0), -12
 L_FOOT, L_YAW = V(0.17, -0.15, 0), 10
 SABATON = [
@@ -122,7 +112,7 @@ SABATON = [
     (0.085, [(0.092, -0.01), (0.076, 0.1), (0.038, -0.2)]),
     (0.18, [(0.084, 0.02), (0.07, 0.09), (0.052, -0.07)]),
 ]
-HIP_Z, KNEE_Z, ANKLE_Z = 1.0, 0.55, 0.1  # long legs: the body above them is raised by LIFT
+HIP_Z, KNEE_Z, ANKLE_Z = 1.0, 0.55, 0.1
 LIFT = 0.1
 
 
@@ -139,23 +129,18 @@ def leg(side, at, yaw):
     ankle = at + turn @ V(0, 0.03, ANKLE_Z)
     hip = V(0.12 if s == 'l' else -0.12, 0.0, HIP_Z)
     knee = hip.lerp(ankle, (HIP_Z - KNEE_Z) / (HIP_Z - ANKLE_Z)) + V(0, -0.04, 0)
-    # The greave, from inside the knee down onto the sabaton, a ridge down its front.
     tube(f'greave-{side}', knee + 0.04 * (hip - knee).normalized(), ankle + V(0, 0, 0.02),
          [(0, 0.078), (0.6, 0.07), (1.0, 0.082)], M['iron'], n=7, phase=-90 - 360 / 14)
     ember_ring(f'knee-ember-{side}', knee + 0.035 * (hip - knee).normalized(),
                knee - 0.035 * (hip - knee).normalized(), 0.082)
-    # A poleyn on the knee, its point thrust forward.
     cone(f'poleyn-{side}', knee + V(0, -0.03, 0.0), knee + V(0, -0.17, 0.03), 0.07, 5, M['black'], 90)
     tube(f'cuisse-{side}', hip + V(0, 0, 0.06), knee + 0.03 * (ankle - knee).normalized(),
          [(0, 0.105), (1, 0.085)], M['black'], n=6)
 
 
-# The skirt: long lames of iron hanging from the belt to below the knee, stepped where each lame
-# overlaps the next. Each ring: z, half-width, half-depth. Its panels are sectors round him: from and to
-# (degrees from his left, counter-clockwise from above; his front is -90), and how many points.
 SKIRT = [(1.09, 0.262, 0.215), (0.88, 0.285, 0.24), (0.895, 0.27, 0.225), (0.7, 0.3, 0.255),
          (0.715, 0.285, 0.24), (0.5, 0.315, 0.27)]
-DAG = 0.07  # every other point of the hem hangs this much lower, so the lames end in points
+DAG = 0.07
 SKIRT_PANELS = [('right', -152, -96, 4), ('left', -84, -28, 4), ('back', -22, 206, 11)]
 
 
@@ -166,23 +151,19 @@ def skirt():
         for k, p in enumerate(rings[-1]):
             p.z -= DAG * (k % 2)
         verts, faces, bands = loft(rings, closed=False)
-        mats = [1 if b % 2 else 0 for b in bands]  # the seams between the lames glow
+        mats = [1 if b % 2 else 0 for b in bands]
         part(f'skirt-{name}', verts, faces, [M['iron'], M['team']], mats, inside=lambda c: V(0, 0, c.z))
 
 
-# Torso -------------------------------------------------------------------------------------------
-
-# The breastplate as a barrel of ten facets with a keel down its front: z, half-width, half-depth,
-# centre y and how far the keel juts.
 TORSO = [
-    (0.93, 0.252, 0.2, 0.0, 0.0),  # belt, lower edge
-    (1.0, 0.256, 0.204, 0.0, 0.0),  # belt, upper edge, where the ember seam begins
-    (1.06, 0.248, 0.196, 0.0, 0.0),  # the seam's upper edge, under the breastplate
-    (0.98, 0.225, 0.18, 0.0, 0.0),  # the breastplate's lower edge, deep inside the belt
-    (1.24, 0.31, 0.225, -0.005, 0.035),  # ribs
-    (1.40, 0.355, 0.245, 0.0, 0.05),  # chest
-    (1.52, 0.335, 0.215, 0.015, 0.03),  # shoulders
-    (1.60, 0.15, 0.135, 0.02, 0.0),  # neck
+    (0.93, 0.252, 0.2, 0.0, 0.0),
+    (1.0, 0.256, 0.204, 0.0, 0.0),
+    (1.06, 0.248, 0.196, 0.0, 0.0),
+    (0.98, 0.225, 0.18, 0.0, 0.0),
+    (1.24, 0.31, 0.225, -0.005, 0.035),
+    (1.40, 0.355, 0.245, 0.0, 0.05),
+    (1.52, 0.335, 0.215, 0.015, 0.03),
+    (1.60, 0.15, 0.135, 0.02, 0.0),
 ]
 PELVIS, WAIST = V(0, 0.0, 0.92), V(0, 0.04, 1.03)
 
@@ -199,25 +180,17 @@ def torso():
     part('belt', verts, faces, [M['black'], M['team']], [b for b in bands], inside=lambda c: V(0, 0, c.z))
     verts, faces, _ = loft(rings[3:])
     part('breastplate', verts, faces, M['iron'], inside=lambda c: V(0, 0, c.z))
-    # The ember at his neck, where the helm meets the breastplate.
     ember_ring('neck-ember', V(0, 0.02, 1.57), V(0, 0.02, 1.64), 0.135, n=10)
 
 
-# Arms --------------------------------------------------------------------------------------------
-
-# The right arm is raised, the elbow out at his side and the fist before his shoulder at the height
-# of his helm, holding the mace up high to bring it down.
 R_SHOULDER, R_ELBOW = V(-0.39, 0.03, 1.45), V(-0.62, 0.0, 1.6)
 R_WRIST = V(-0.47, -0.22, 1.68)
 R_FIST = R_WRIST + 0.075 * (R_WRIST - R_ELBOW).normalized()
-# The left arm as on his 1★ model, the hand drawn in a little.
 L_SHOULDER, L_ELBOW = V(0.4, 0.03, 1.45), V(0.6, 0.0, 1.17)
 L_WRIST = V(0.66, -0.25, 1.4)
 
 
 def arm(side, shoulder, elbow, wrist, fist):
-    # A rerebrace of black plate, an ember seam at the elbow under a spiked couter, and a vambrace
-    # flaring into the gauntlet's cuff, with a fin of a spike down its outside.
     s = side[0]
     tube(f'rerebrace-{side}', shoulder, elbow, [(0, 0.1), (1.05, 0.085)], M['black'])
     ember_ring(f'elbow-ember-{side}', elbow + 0.05 * (shoulder - elbow).normalized(),
@@ -235,8 +208,6 @@ def arm(side, shoulder, elbow, wrist, fist):
 
 
 def ring_hand():
-    # The left hand raised open at his shoulder, palm out towards the foe, all five fingers hooked
-    # into claws, and on the middle finger the One Ring.
     ahead = (L_WRIST - L_ELBOW).normalized()
     up = (V(0, 0, 1) - V(0, 0, 1).dot(ahead) * ahead).normalized()
     fingers = (ahead + 1.6 * up).normalized()
@@ -246,7 +217,7 @@ def ring_hand():
     palm = L_WRIST + 0.075 * fingers
     arm('left', L_SHOULDER, L_ELBOW, L_WRIST, palm + 0.08 * fingers)
     box('palm', palm, [fingers, palm_out, inward], (0.08, 0.036, 0.085), M['black'], 0.92)
-    for k, spread in enumerate((-14, -2, 10, 22)):  # from the thumb's side outwards
+    for k, spread in enumerate((-14, -2, 10, 22)):
         a = math.radians(spread)
         fan = math.cos(a) * fingers - math.sin(a) * inward
         base = palm + 0.06 * fingers + (0.062 - 0.041 * k) * inward
@@ -256,7 +227,6 @@ def ring_hand():
         tube(f'finger-{k}', base, mid, [(0, 0.026), (1, 0.023)], M['black'], n=4, phase=45)
         cone(f'claw-{k}', mid - 0.016 * (tip - mid).normalized(), tip, 0.027, 4, M['black'], 45)
         if k == 1:
-            # The Ring, a band of gold round the finger, broad enough to catch the eye.
             d = (mid - base).normalized()
             tube('the-ring', base + 0.035 * d, base + 0.07 * d, [(0, 0.04), (1, 0.04)], M['gold'], n=6,
                  phase=30)
@@ -267,27 +237,19 @@ def ring_hand():
     cone('thumb-claw', mid - 0.016 * (tip - mid).normalized(), tip, 0.028, 4, M['black'], 45)
 
 
-# Head --------------------------------------------------------------------------------------------
-
-# The helm, ten facets round with a prow down the face to a point at the chin, a slit visor across
-# the eyes, lit like an ember, and a crown of spikes rising out of it. Each ring: z, half-width,
-# half-depth, centre y, how far the front juts, how far the slit's points are set in and how far the
-# V of the slit dips.
 SLIT_POINTS = {0: 1.0, 1: 0.45, 9: 0.45, 2: 0.1, 8: 0.1}
 HELM = [
-    (1.57, 0.14, 0.14, 0.02, 0.0, 0.0, 0.0),  # inside the neck
-    (1.6, 0.14, 0.16, 0.005, 0.13, 0.0, 0.0),  # the chin, drawn to a point
-    (1.75, 0.17, 0.19, 0.0, 0.09, 0.0, 0.03),  # the cheeks
-    (1.775, 0.17, 0.188, 0.0, 0.09, 0.03, 0.03),  # the slit, lower edge, set deep
-    (1.8, 0.17, 0.188, 0.0, 0.09, 0.008, 0.03),  # the slit, upper edge
-    (1.815, 0.185, 0.196, 0.0, 0.1, 0.0, 0.03),  # the brow, over the slit
-    (1.93, 0.19, 0.19, 0.005, 0.04, 0.0, 0.0),  # where the crown of pinnacles rises, higher than at 1★
+    (1.57, 0.14, 0.14, 0.02, 0.0, 0.0, 0.0),
+    (1.6, 0.14, 0.16, 0.005, 0.13, 0.0, 0.0),
+    (1.75, 0.17, 0.19, 0.0, 0.09, 0.0, 0.03),
+    (1.775, 0.17, 0.188, 0.0, 0.09, 0.03, 0.03),
+    (1.8, 0.17, 0.188, 0.0, 0.09, 0.008, 0.03),
+    (1.815, 0.185, 0.196, 0.0, 0.1, 0.0, 0.03),
+    (1.93, 0.19, 0.19, 0.005, 0.04, 0.0, 0.0),
     (2.02, 0.15, 0.15, 0.01, 0.0, 0.0, 0.0),
 ]
 HELM_TOP = 2.07
 SLIT_BAND = 3
-# The pinnacles of the crown, round the top of the helm from the front: angle from the front
-# (degrees, + to his left) and height. The front one is the tallest, and they go all the way round.
 CROWN_SPIKES = [(0, 0.38), (24, 0.32), (-24, 0.32), (50, 0.29), (-50, 0.29), (78, 0.25), (-78, 0.25),
                 (108, 0.2), (-108, 0.2), (140, 0.16), (-140, 0.16), (180, 0.14)]
 NECK = V(0, 0.02, 1.59)
@@ -308,7 +270,7 @@ def helm():
             if i == 0:
                 p.y -= prow
             elif i in (1, 9):
-                p.y -= 0.4 * prow  # the face is a wedge, not a barrel
+                p.y -= 0.4 * prow
             if i in SLIT_POINTS and inset:
                 flat = V(p.x, p.y - cy, 0)
                 p -= inset * flat.normalized()
@@ -327,8 +289,6 @@ def helm():
 
 
 def crown_of_spikes():
-    # Flat blades rising from the helm's crown, leaning out like the pinnacles of a tower's crown,
-    # wrought in one piece with it.
     for k, (angle, height) in enumerate(CROWN_SPIKES):
         a = math.radians(-90 + angle)
         out = V(math.cos(a), math.sin(a), 0)
@@ -338,16 +298,10 @@ def crown_of_spikes():
         blade(f'crown-spike-{k}', foot, tip, 0.038 * across, 0.022, M['iron'])
 
 
-# Pauldrons ---------------------------------------------------------------------------------------
-
-# Broader than on the 1★: a dome over each shoulder in three stepped lames, distance along its axis
-# and radius.
 PAULDRON = [(-0.09, 0.27), (0.005, 0.266), (0.022, 0.236), (0.087, 0.225), (0.104, 0.188), (0.16, 0.145)]
-PAULDRON_BANDS = [0, 1, 0, 1, 0]  # iron lames, and the seams between them glowing
+PAULDRON_BANDS = [0, 1, 0, 1, 0]
 PAULDRON_TOP = 0.215
-PAULDRON_TILT = {-1: V(-0.75, 0.04, 1), 1: V(0.42, 0, 1)}  # the right one over his raised arm
-# Spikes along the top of each pauldron, from the front to the back: angle round its axis (degrees,
-# 0 is out), and length. They sweep up and out, more and longer than on the 1★.
+PAULDRON_TILT = {-1: V(-0.75, 0.04, 1), 1: V(0.42, 0, 1)}
 PAULDRON_SPIKES = [(-70, 0.26), (-35, 0.36), (0, 0.4), (35, 0.36), (70, 0.26)]
 
 
@@ -374,12 +328,8 @@ def pauldron(side, s):
               M['black'])
 
 
-# The great mace, in his right hand ----------------------------------------------------------------
-
-HAFT = V(-0.02, -0.15, 0.99).normalized()  # raised high, leaning out and forward a little
+HAFT = V(-0.02, -0.15, 0.99).normalized()
 HEAD = 0.62
-# Each flange's outline from its foot round its edge: along the haft from the head's centre, and out.
-# They are long blades drawn to points, top and side.
 FLANGE = [(-0.2, 0.05), (-0.08, 0.19), (0.06, 0.23), (0.22, 0.05)]
 
 
@@ -428,20 +378,13 @@ def mace_parts():
     box('thumb-right', centre, [ahead, up, across], (0.06, 0.03, 0.026), M['black'], 0.7)
 
 
-# Haute-pieces, as on his 2★ model --------------------------------------------------------------
-
-# Each is a plate curved round the side of his neck, its foot sunk in the pauldron: it runs from
-# HAUTE_ARC[0] to HAUTE_ARC[1] degrees round the neck (0 is straight out to his side, and negative
-# towards his front), and its top arches from HAUTE_TOP[0] at the middle to HAUTE_TOP[1] at the ends.
-# Its cross-section, out from the neck's axis: up the inner face, over the rolled top edge, which is
-# trim, and down the outer face, as (radius, height above or below the top).
-HAUTE_AXIS = V(0, 0.02, 0)  # the neck's axis, upright through this point
+HAUTE_AXIS = V(0, 0.02, 0)
 HAUTE_ARC = (-44, 50)
 HAUTE_STEPS = 6
 HAUTE_FOOT = 1.45
 HAUTE_TOP = (1.82, 1.71)
 HAUTE_SECTION = [(0.25, None), (0.25, 0.0), (0.285, 0.014), (0.278, -0.032), (0.272, None)]
-HAUTE_BANDS = [0, 1, 1, 0]  # the inner face, the top edge's two faces, the outer face
+HAUTE_BANDS = [0, 1, 1, 0]
 
 
 def haute_pieces():
@@ -458,14 +401,12 @@ def haute_pieces():
                 verts.append(HAUTE_AXIS + r * out + V(0, 0, HAUTE_FOOT if dz is None else top + dz))
         faces, face_mats = [], []
         for k in range(HAUTE_STEPS):
-            # Wound away from the plate's middle, a little below its top.
             middle = HAUTE_AXIS + 0.265 * (sections[k] + sections[k + 1]).normalized()
             for j in range(n - 1):
                 quad = (k * n + j, (k + 1) * n + j, (k + 1) * n + j + 1, k * n + j + 1)
                 centre = sum((verts[i] for i in quad), Vector()) / 4
                 faces += wind(verts, [quad], inside=V(middle.x, middle.y, centre.z - 0.02))
                 face_mats.append(HAUTE_BANDS[j])
-        # Its two ends, closed square to the arc.
         for k, ahead in ((0, -1), (HAUTE_STEPS, 1)):
             tangent = V(0, 0, 1).cross(sections[k]) * s * ahead
             faces += wind(verts, [tuple(range(k * n, k * n + n))], outward=tangent)

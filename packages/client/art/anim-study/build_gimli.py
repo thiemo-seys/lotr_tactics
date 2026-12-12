@@ -16,13 +16,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ART = os.path.join(HERE, '..')
 sys.path[:0] = [ART, os.path.join(ART, 'units'), HERE]
 
-import rig as rig_kit  # noqa: E402
+import rig as rig_kit
 
 rig_kit.LENGTHS['idle'] = (1.5, 4.0)
-rig_kit.MAX_BYTES['foot'] = 260_000  # the longer clips cost bytes: the README records each model's size
+rig_kit.MAX_BYTES['foot'] = 260_000
 
-from kit import finish  # noqa: E402
-from study_clips import STYLES  # noqa: E402
+from kit import finish
+from study_clips import STYLES
 
 gimli = importlib.import_module('gimli')
 

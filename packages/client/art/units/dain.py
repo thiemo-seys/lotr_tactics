@@ -55,8 +55,8 @@ import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from clips import both_hands, fit, hanging  # noqa: E402
-from kit import (  # noqa: E402
+from clips import both_hands, fit, hanging
+from kit import (
     CLOTH,
     EYES,
     LEATHER,
@@ -79,17 +79,16 @@ from kit import (  # noqa: E402
     trim_material,
     tube,
 )
-from rig import Rig, hold, joint  # noqa: E402
+from rig import Rig, hold, joint
 
-# Dáin's own colours (sRGB); the rest come from the kit.
-BEARD = 0xA8442A  # red: his crest, his beard and his braids
-SKIN = 0xCF9878  # weathered
-IRON = 0x62666C  # his iron-shod boots
-PLATE = 0x777D86  # his plate, a little lighter than the livery's grey so the tabard reads against it
-DARK = 0x3A3A36  # the mail under his plate
-GOLD = 0xC9A23A  # the rims of his pauldrons
+BEARD = 0xA8442A
+SKIN = 0xCF9878
+IRON = 0x62666C
+PLATE = 0x777D86
+DARK = 0x3A3A36
+GOLD = 0xC9A23A
 
-M = {}  # materials by name, made once the scene is reset
+M = {}
 
 
 def make_materials():
@@ -120,20 +119,15 @@ def block(name, a, b, u, v, half_a, half_b, mat):
     return part(name, verts, faces, mat, inside=(a + b) / 2)
 
 
-# Legs --------------------------------------------------------------------------------------------
+LEAN = 3
 
-LEAN = 3  # degrees the body above the hips leans forward
-
-# Feet planted wide, the left a little forward, toes turned out.
 RIGHT_ANKLE, RIGHT_YAW = V(-0.175, 0.05, 0.10), -14
 LEFT_ANKLE, LEFT_YAW = V(0.175, -0.055, 0.10), 12
 
-# The iron-shod boot from the sole up, in the foot's own frame (toes towards -y): the height of each
-# ring and the right half of it, side, heel and toe, mirrored counter-clockwise by boot().
 BOOT_RINGS = [
-    (0.0, [(0.09, -0.02), (0.075, 0.08), (0.068, -0.145)]),  # the sole
-    (0.065, [(0.09, -0.01), (0.077, 0.08), (0.066, -0.108)]),  # the instep slopes back from the toe
-    (0.15, [(0.08, 0.0), (0.072, 0.074), (0.064, -0.05)]),  # round the ankle
+    (0.0, [(0.09, -0.02), (0.075, 0.08), (0.068, -0.145)]),
+    (0.065, [(0.09, -0.01), (0.077, 0.08), (0.066, -0.108)]),
+    (0.15, [(0.08, 0.0), (0.072, 0.074), (0.064, -0.05)]),
 ]
 
 
@@ -146,15 +140,12 @@ def boot(name, ankle, yaw):
     rings = [[at + turn @ V(x, y, z) for x, y in ring] for z, ring in outlines]
     verts, faces, _ = loft(rings)
     part(name, verts, faces, M['iron'], inside=at + V(0, 0, 0.07))
-    # A turned-down leather cuff.
     top = outlines[-1][1]
     cuff = [[at + turn @ V(1.22 * x, 1.22 * y + 0.006, z) for x, y in top] for z in (0.11, 0.18)]
     verts, faces, _ = loft(cuff)
     part(name + '-cuff', verts, faces, M['leather'], inside=at + V(0, 0, 0.14))
 
 
-# Each leg as it was built, one tube from the hip to the ankle, but in two at a knee halfway down and
-# a little forward, as Gimli's: the thigh's end overlapping the shin's top so the knee can bend.
 LEGS = [('r', V(-0.115, 0.02, 0.34), RIGHT_ANKLE, RIGHT_YAW), ('l', V(0.115, 0.0, 0.34), LEFT_ANKLE, LEFT_YAW)]
 KNEE_AHEAD = 0.014
 OVERLAP = 0.035
@@ -176,32 +167,23 @@ def legs():
         joint(f'ankle_{s}', ankle)
 
 
-# Body --------------------------------------------------------------------------------------------
-
-# His armour as a barrel of octagons: z, half-width, half-depth and centre y. The skirt of mail reaches
-# his knees, flared like a bell. The belt is the band between the third and fourth rings. It is in two
-# pieces, which bend at the belt, as Gimli's mail is: the skirt and the belt on his hips, and the
-# breastplate on his spine, from inside the belt (WAIST) up to the gorget round his neck.
 TORSO = [
-    (0.19, 0.308, 0.262, 0.0),  # hem, at the knee
-    (0.36, 0.27, 0.228, 0.0),  # hips
-    (0.43, 0.282, 0.24, -0.005),  # belt, lower edge
-    (0.50, 0.29, 0.248, -0.005),  # belt, upper edge
+    (0.19, 0.308, 0.262, 0.0),
+    (0.36, 0.27, 0.228, 0.0),
+    (0.43, 0.282, 0.24, -0.005),
+    (0.50, 0.29, 0.248, -0.005),
 ]
 CHEST = [
-    (0.38, 0.252, 0.212, -0.005),  # inside the belt, deep enough to stay in it as he bends
-    (0.61, 0.318, 0.244, 0.0),  # barrel chest
-    (0.71, 0.30, 0.205, 0.01),  # shoulders
-    (0.865, 0.15, 0.135, 0.02),  # a gorget round his neck
+    (0.38, 0.252, 0.212, -0.005),
+    (0.61, 0.318, 0.244, 0.0),
+    (0.71, 0.30, 0.205, 0.01),
+    (0.865, 0.15, 0.135, 0.02),
 ]
-BACK = 1.15  # how much deeper the barrel is behind than in front: a broad back under the shield
+BACK = 1.15
 BELT_BAND = 2
-TABARD = {4, 5, 6}  # the faces of each band that look forward, where the tabard is: front and corners
-TABARD_BANDS = {0, 1}  # from the hem to the belt, on the skirt; his chest is plate
-# How far the tabard hangs below the mail under each of its corners, from his right to his left.
+TABARD = {4, 5, 6}
+TABARD_BANDS = {0, 1}
 TABARD_HEM = [0.04, 0.085, 0.085, 0.04]
-# His spine bends about the back of his waist rather than its middle, so the back of his breastplate
-# stays closed under the shield as he slumps forward, and its front sinks into the belt instead.
 PELVIS, WAIST = V(0, 0, 0.33), V(0, 0.15, 0.465)
 
 
@@ -224,7 +206,6 @@ def torso():
             face_mats.append(2)
         else:
             face_mats.append(0)
-    # The tabard hangs below the hem of the mail, longest in the middle.
     first = len(verts)
     for k, drop in enumerate(TABARD_HEM):
         p = rings[0][4 + k]
@@ -244,9 +225,6 @@ def torso():
     joint('waist', WAIST)
 
 
-# Head --------------------------------------------------------------------------------------------
-
-
 NECK, CROWN = V(0, 0.02, 0.79), V(0, 0.015, 1.152)
 
 
@@ -258,8 +236,6 @@ def head():
 
 
 def features():
-    # The face: a shallow pyramid of planes round the root of the nose, from under the brow round
-    # the cheekbones to behind the moustache.
     rim = [
         V(-0.112, -0.128, 0.945), V(0.112, -0.128, 0.945), V(0.138, -0.102, 0.884),
         V(0.076, -0.153, 0.849), V(0, -0.163, 0.843), V(-0.076, -0.153, 0.849),
@@ -290,12 +266,6 @@ def features():
     part('brows', verts, faces, M['beard'], inside=V(0, -0.09, 0.94))
 
 
-# His head, shaved at the sides, and the crest of red hair -------------------------------------------
-
-# The skull as rings of eight from the neck to the dome, each given by its left half, mirrored to the
-# right: the side, the back corner, the back (y, z), the front corner and the front (y, z). Round the
-# face its front is drawn back behind the plate of the face; above the brows it is his forehead. Its
-# foot is inside the gorget at the top of his breastplate.
 SKULL = [
     ((0.14, 0.02, 0.845), (0.105, 0.12, 0.845), (0.15, 0.845), (0.12, -0.08, 0.845), (-0.1, 0.845)),
     ((0.16, 0.02, 0.975), (0.128, 0.145, 0.985), (0.185, 0.99), (0.122, -0.118, 0.966), (-0.14, 0.962)),
@@ -321,9 +291,6 @@ def skull():
         crest()
 
 
-# The crest: a ridge of red hair along the middle of his head from his brow to his nape, standing up
-# and swept back to a tail behind his head. Each section: y and z of its foot on the skull, its
-# half-width there, and how high its edge stands and how far back it is swept.
 CREST = [
     (-0.12, 1.035, 0.035, 0.03, 0.0),
     (-0.085, 1.075, 0.05, 0.09, 0.03),
@@ -333,17 +300,16 @@ CREST = [
     (0.145, 1.04, 0.052, 0.115, 0.1),
     (0.18, 0.98, 0.045, 0.075, 0.1),
 ]
-CREST_END = V(0, 0.37, 0.99)  # its swept-back tail, behind his nape
+CREST_END = V(0, 0.37, 0.99)
 
 
 def crest():
     sections = []
     for y, z, w, h, back in CREST:
-        out = V(0, y - 0.02, z - 0.93).normalized()  # out from the middle of his head
+        out = V(0, y - 0.02, z - 0.93).normalized()
         foot = V(0, y, z) - 0.015 * out
         sections.append([foot + V(-w, 0, -0.02), foot + h * out + V(0, back, 0), foot + V(w, 0, -0.02)])
     verts, faces, _ = loft(sections, closed=False)
-    # Closed at the brow, and drawn to its tail behind.
     faces.append((0, 1, 2))
     last = 3 * (len(sections) - 1)
     verts.append(CREST_END)
@@ -351,7 +317,6 @@ def crest():
     part('crest', verts, faces, M['beard'], inside=lambda c: V(0, 0.02, 0.98))
 
 
-# The two locks hang from his chin on a bone of their own (beard_root, where they part).
 BEARD_ROOT, BEARD_TIP = V(0, -0.27, 0.72), V(0, -0.28, 0.37)
 
 
@@ -367,8 +332,7 @@ def beard():
 
 
 def chin():
-    # The beard from the cheeks down over the chin, then forked into two locks.
-    half = [  # (x, y, z) of the right-side back, the lock's ridge, the valley; then the centre
+    half = [
         [(-0.158, -0.035, 0.94), (-0.146, -0.112, 0.882), (-0.078, -0.157, 0.851), (0.0, -0.17, 0.845)],
         [(-0.178, -0.07, 0.80), (-0.166, -0.212, 0.772), (-0.08, -0.238, 0.765), (0.0, -0.262, 0.762)],
         [(-0.142, -0.17, 0.675), (-0.126, -0.262, 0.668), (-0.066, -0.292, 0.662), (0.0, -0.262, 0.69)],
@@ -383,7 +347,6 @@ def chin():
 
 
 def forks():
-    # The two locks, splayed a little, ending in points below their clasps.
     for s in (-1, 1):
         points = [V(s * 0.072, -0.262, 0.73), V(s * 0.088, -0.29, 0.6), V(s * 0.1, -0.29, 0.47)]
         bent_tube(f'fork-{s}', points, [(0.068, 0.042), (0.058, 0.038), (0.042, 0.03)], M['beard'], n=5,
@@ -393,8 +356,6 @@ def forks():
 
 
 def moustache():
-    # His moustache, braided into two thick braids that sweep out from under his nose and curl up past
-    # his cheeks like a boar's tusks.
     for s in (-1, 1):
         points = [V(s * 0.025, -0.205, 0.858), V(s * 0.1, -0.245, 0.828), V(s * 0.175, -0.24, 0.86),
                   V(s * 0.215, -0.205, 0.94)]
@@ -402,25 +363,20 @@ def moustache():
         bent_tube(f'tusk-{s}', points, radii, M['beard'], n=4, phase=45, end=V(s * 0.205, -0.17, 1.02))
 
 
-# Shield, slung on his back -------------------------------------------------------------------------
-
 SHIELD_CENTRE = V(0.0, 0.275, 0.665)
-# Built facing -Y, turned to face back, upright against his back.
 SHIELD_TURN = Matrix.Rotation(math.radians(180), 3, 'Z')
 
 
 def shield():
-    # As Gimli's, a profile turned round the axis from the rim to the boss, but without the back of
-    # the rim, which faces his back.
     n = 10
-    profile = [  # radius, y
-        (0.29, 0.0),  # outer edge
-        (0.282, -0.036),  # crest of the rim
-        (0.254, -0.024),  # inner edge of the rim, where the face starts
-        (0.09, -0.046),  # foot of the boss
-        (0.066, -0.094),  # shoulder of the boss
+    profile = [
+        (0.29, 0.0),
+        (0.282, -0.036),
+        (0.254, -0.024),
+        (0.09, -0.046),
+        (0.066, -0.094),
     ]
-    band_mats = [1, 1, 0, 1]  # team, trim
+    band_mats = [1, 1, 0, 1]
 
     def ring(r, y):
         angles = (math.tau * (i + 0.5) / n for i in range(n))
@@ -432,31 +388,28 @@ def shield():
     verts.append(V(0, -0.11, 0))
     faces += [(last + i, last + (i + 1) % n, apex) for i in range(n)]
     face_mats += [1] * n
-    faces.append(tuple(reversed(range(n))))  # the boards, wound to match the rim
+    faces.append(tuple(reversed(range(n))))
     face_mats.append(2)
-    if newell([verts[i] for i in faces[-2]]).y > 0:  # the boss's tip must face outwards
+    if newell([verts[i] for i in faces[-2]]).y > 0:
         faces = [tuple(reversed(f)) for f in faces]
     verts = [SHIELD_CENTRE + SHIELD_TURN @ v for v in verts]
     with bone('spine'):
         part('shield', verts, faces, [M['team'], M['trim'], M['wood']], face_mats)
 
 
-# War hammer, held across his body in both hands, ready to strike ------------------------------------
-
 R_SHOULDER, R_ELBOW = V(-0.30, 0.02, 0.64), V(-0.37, -0.05, 0.45)
 L_SHOULDER, L_ELBOW = V(0.30, 0.02, 0.64), V(0.40, -0.10, 0.55)
-R_FIST = V(-0.17, -0.33, 0.40)  # low, at his right hip
-HAFT = V(math.cos(math.radians(40)), -0.03, math.sin(math.radians(40))).normalized()  # up to his left
-L_GRIP = 0.5  # how far up the haft from his right fist his left fist is
-HEAD_AT = 0.9  # and the head
+R_FIST = V(-0.17, -0.33, 0.40)
+HAFT = V(math.cos(math.radians(40)), -0.03, math.sin(math.radians(40))).normalized()
+L_GRIP = 0.5
+HEAD_AT = 0.9
 BUTT_AT = -0.2
-HEAD_TURN = -10  # degrees the head is turned about the haft from square across his front
+HEAD_TURN = -10
 
 
 def arm(side, shoulder, elbow, fist, grip):
     s = side[0]
     with bone(f'upper_arm_{s}'):
-        # Closed past the elbow, so its hollow doesn't show as the elbow folds to drive the haft down.
         bent_tube(f'sleeve-{side}', [shoulder, shoulder.lerp(elbow, 1.12)], [0.104, 0.084], M['mail'], end='cap')
     ahead = fist - elbow
     along = Vector(grip).normalized()
@@ -476,11 +429,8 @@ def arm(side, shoulder, elbow, fist, grip):
     joint(f'fist_{s}', fist)
 
 
-# A broad pauldron over each shoulder: a low dome of plate, open underneath, out over the top of the
-# arm and down over the shoulder, with a rim of gold. Rings of five: z above the shoulder joint, how far
-# out from it, and its radius.
 PAULDRON = [(-0.09, 0.05, 0.165), (-0.06, 0.04, 0.175), (0.06, 0.01, 0.13)]
-PAULDRON_TOP = (0.1, -0.02)  # the dome's top, above the joint and in towards the neck
+PAULDRON_TOP = (0.1, -0.02)
 
 
 def pauldron(side, shoulder):
@@ -501,8 +451,6 @@ def hammer():
         head = hammer_parts()
     arm('right', R_SHOULDER, R_ELBOW, R_FIST, HAFT)
     arm('left', L_SHOULDER, L_ELBOW, R_FIST + L_GRIP * HAFT, HAFT)
-    # Held by the right fist, low on the haft, up it to the head, the broad face outwards: the left
-    # fist holds it further up, and keeps hold of it (clips.both_hands()).
     centre, out = head
     hold('r', R_FIST, centre, centre + 0.1 * out)
 
@@ -513,17 +461,12 @@ def hammer_parts():
     tube('haft', butt, top, [(0, 0.032), (1, 0.029)], M['wood'])
     tube('butt', butt - 0.035 * along, butt + 0.05 * along, [(0, 0.042), (1, 0.038)], M['trim'], n=6)
 
-    # The head, square across the haft in the plane of his front, turned a little forward (HEAD_TURN):
-    # its broad face out and down to his left and a smaller one up towards his head, which read from
-    # the front and from behind.
     centre = R_FIST + HEAD_AT * along
     out = V(0, 1, 0).cross(along).normalized()
     out = (Matrix.Rotation(math.radians(HEAD_TURN), 3, along) @ out).normalized()
     depth = along.cross(out)
     block('socket', centre - 0.085 * along, centre + 0.085 * along, out, depth,
           (0.055, 0.052), (0.055, 0.052), M['trim'])
-    # A war hammer's head: a heavy square face either side of the socket, flaring a little to the
-    # face, the broad one out to his left.
     block('hammer', centre + 0.045 * out, centre + 0.21 * out, along, depth,
           (0.075, 0.07), (0.088, 0.082), M['steel'])
     block('back-hammer', centre - 0.045 * out, centre - 0.16 * out, along, depth,
@@ -531,10 +474,6 @@ def hammer_parts():
     return centre, out
 
 
-# His clips (../clips.py): Gimli's heavy run, the hammer in both hands; a two-handed blow heaved up
-# on his left and, for his cast, a greater one slammed into the ground, both kept before his beard
-# and clear of his head (`beard`); kept in his hex by fit(), his left hand kept on the haft by
-# both_hands() and his beard hanging from his chin.
 CLIPS = hanging(both_hands(fit({
     'move': ('run', {'heavy': 1.0}),
     'attack': ('smite', {'beard': True}),

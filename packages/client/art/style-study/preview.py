@@ -28,8 +28,8 @@ model_path, out_dir = [a for a in args if not a.startswith('--')][:2]
 os.makedirs(out_dir, exist_ok=True)
 
 TEAM = {'blue': 0x4A90D9, 'red': 0xD9534F}
-TILE = 0x31465F  # team A's half of the board, from scene.ts
-GROUND = 0x12161C  # the game's background
+TILE = 0x31465F
+GROUND = 0x12161C
 BACKDROP = 0x2A3039
 SIZE = 384 if quick else 512
 
@@ -60,7 +60,6 @@ scene.cycles.use_adaptive_sampling = True
 scene.cycles.use_denoising = True
 scene.cycles.denoiser = 'OPENIMAGEDENOISE'
 scene.cycles.max_bounces = 4
-# No tone mapping, like the game's renderer, so colours match three.js.
 scene.view_settings.view_transform = 'Standard'
 scene.view_settings.look = 'None'
 scene.render.resolution_x = scene.render.resolution_y = SIZE
@@ -73,7 +72,6 @@ world.use_nodes = True
 world.node_tree.nodes['Background'].inputs['Color'].default_value = linear(BACKDROP)
 world.node_tree.nodes['Background'].inputs['Strength'].default_value = 1.6
 
-# The model on a hex tile, on the dark ground between tiles.
 bpy.ops.import_scene.gltf(filepath=model_path)
 meshes = [o for o in scene.objects if o.type == 'MESH']
 pivot = bpy.data.objects.new('pivot', None)
@@ -114,7 +112,6 @@ def single_sided(mat):
     links.new(mix.outputs['Shader'], out.inputs['Surface'])
 
 
-# The glTF importer marks materials exported as single-sided with backface culling.
 for mat in bpy.data.materials:
     if mat.use_backface_culling and mat.use_nodes:
         single_sided(mat)
@@ -135,7 +132,6 @@ def sun(name, direction, strength, shadow=True):
     scene.collection.objects.link(light)
 
 
-# The key light comes from where the game's sun is (5, 12, 8 in three.js), relative to the camera.
 sun('key', (5, -8, 12), 2.6)
 sun('rim', (-3, 8, 6), 1.6)
 sun('fill', (-6, -4, 2), 0.5, shadow=False)
@@ -145,7 +141,6 @@ camera.data.lens = 70
 scene.collection.objects.link(camera)
 scene.camera = camera
 
-# Every model is framed the same: a box a little taller than the pawn, as wide as the hex.
 low = Vector((-0.94, -0.94, 0))
 high = Vector((0.94, 0.94, 1.5))
 for o in meshes:
@@ -171,7 +166,6 @@ def shoot(name, turn, elevation, colour):
     return path
 
 
-# The model faces -Y, towards the camera; turning it by -90 degrees shows its left side.
 VIEWS = [
     ('hero', -35, 12, 'blue'),
     ('hero-red', -35, 12, 'red'),
@@ -192,7 +186,6 @@ if not quick:
         bpy.data.images.remove(image)
         return array
 
-    # Image rows run from the bottom, so the top row of the sheet is the upper half of the array.
     sheet = np.ones((2 * SIZE, 4 * SIZE, 4), dtype=np.float32)
     for i, path in enumerate(paths):
         row, col = divmod(i, 4)

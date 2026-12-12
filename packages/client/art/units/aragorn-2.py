@@ -23,22 +23,17 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import GEAR_BUDGET, bone, finish, tube  # noqa: E402
+from kit import GEAR_BUDGET, bone, finish, tube
 
-aragorn = importlib.import_module('aragorn')  # the 1★ model, which this one is with his gear
-M = aragorn.M  # its materials, made as it builds
+aragorn = importlib.import_module('aragorn')
+M = aragorn.M
 
 
-# The gear for 2 stars: spaulders ------------------------------------------------------------------
-
-# Each lame of a spaulder, down the upper arm from the shoulder: (fraction to the elbow, radius).
-# The upper lame flares out from under the mantle; the lower one overlaps it and has a trim edge.
 UPPER_LAME = [(0.0, 0.1), (0.12, 0.152), (0.36, 0.142)]
 LOWER_LAME = [(0.3, 0.13), (0.52, 0.124), (0.6, 0.124)]
 
 
 def spaulders():
-    # Strapped round the top of each sleeve, they move with the upper arm, as the sleeve does.
     for side, shoulder, elbow in (('right', aragorn.R_SHOULDER, aragorn.R_ELBOW),
                                   ('left', aragorn.L_SHOULDER, aragorn.L_ELBOW)):
         with bone(f'upper_arm_{side[0]}'):
@@ -47,7 +42,7 @@ def spaulders():
 
 
 def main():
-    rig = aragorn.build(spaulders=spaulders)  # the 1★ Aragorn, with his spaulders
+    rig = aragorn.build(spaulders=spaulders)
     finish('aragorn-2', budget=GEAR_BUDGET, rig=rig.geared())
 
 

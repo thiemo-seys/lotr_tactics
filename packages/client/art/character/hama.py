@@ -33,9 +33,9 @@ def doorward_idle(rig, hand='r', seconds=2.8):
     leg = b.leg
 
     def pose(f):
-        u = (f % (n / 2)) / (n / 2)  # through each knock
-        lift = math.sin(math.pi * (u - 0.08) / 0.22) if 0.08 < u < 0.3 else 0.0  # up and down onto the ground
-        knock = bump(u, 0.2, 0.55)  # the body's drop into the knock
+        u = (f % (n / 2)) / (n / 2)
+        lift = math.sin(math.pi * (u - 0.08) / 0.22) if 0.08 < u < 0.3 else 0.0
+        knock = bump(u, 0.2, 0.55)
         breath = wave(f, n, 2, 0.3)
         ch = feet(b, V(0.05, -0.04, 0), V(-0.05, 0.03, 0))
         ch['hips_at'] = V(0, -0.02 * leg * knock, -0.1 * leg - 0.07 * leg * knock + 0.01 * leg * breath)
@@ -79,5 +79,4 @@ def knock_victory(rig, hand='r', seconds=2.6):
     return Clip(n, k)
 
 
-# Its idle and victory, as its Rig takes them (rig.py, Rig.build()).
 CLIPS = fit({'idle': doorward_idle, 'victory': knock_victory}, between=True)

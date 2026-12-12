@@ -26,9 +26,9 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from arena import FLOOR_TOP, Layout, hex_centres, hex_frame, zone  # noqa: E402
-from hd import finish_hd  # noqa: E402
-from kit import material, reset  # noqa: E402
+from arena import FLOOR_TOP, Layout, hex_centres, hex_frame, zone
+from hd import finish_hd
+from kit import material, reset
 
 NAME = 'mordor-4'
 CEILING = 1_000_000
@@ -37,10 +37,8 @@ LAVA_Z = -0.75
 TAU = math.tau
 SQ3 = 3**0.5
 
-# Materials -----------------------------------------------------------------------------------
 
 PALETTE = {
-    # name: (colour, roughness, metallic, emission, strength)
     'slab0': (0x3E3532, 0.9), 'slab1': (0x4A3F3A, 0.9), 'slab2': (0x352E2B, 0.9),
     'slab3': (0x443935, 0.9), 'slab4': (0x3B3431, 0.88), 'slab5': (0x4D413B, 0.9),
     'slabchip': (0x5A4D46, 0.95), 'ashpit': (0x55473F, 1.0),
@@ -79,9 +77,6 @@ def make_materials():
         else:
             out[name] = material(name, colour, roughness=rough, metallic=metal)
     return out
-
-
-# Geometry accumulator ------------------------------------------------------------------------
 
 
 def face_normals(verts, faces):
@@ -257,9 +252,6 @@ def rot_y(a):
     return np.array([[c, 0, s], [0, 1.0, 0], [-s, 0, c]])
 
 
-# Noise ---------------------------------------------------------------------------------------
-
-
 def _fade(t):
     return t * t * t * (t * (t * 6 - 15) + 10)
 
@@ -374,8 +366,6 @@ def box_dist(x, y, half=FLOOR):
     return np.hypot(dx, dy)
 
 
-# The board and the room it needs ------------------------------------------------------------
-
 CENTRES = np.array([(c.x, c.y) for c in hex_centres()])
 
 
@@ -389,9 +379,6 @@ def on_board(x, y, margin=1.15, bench=True):
     if bench:
         inside = inside | ((np.abs(x) < 8.0) & (np.abs(y + 7.45) < 1.1))
     return inside
-
-
-# The land ------------------------------------------------------------------------------------
 
 
 def far_centre(x):
@@ -493,7 +480,6 @@ def terrain(x, y, fissures=True):
     ang = np.arctan2(y, x)
     g = 1 - np.abs(np.sin(ang * 21 + NZ['gully'].fbm(x * 0.05, y * 0.05, 3) * 2.5))
     base = base - g**5 * sm((d - 2.5) / 10) * (0.16 + d * 0.025)
-    # Fine erosion streaks running down the slopes.
     streak = (1 - np.minimum(np.abs(NZ['gully'].n3(np.cos(ang) * 9, np.sin(ang) * 9, np.hypot(x, y) * 0.12)), 1)) ** 2
     base = base - streak**3 * sm((d - 6) / 12) * 0.35
     if fissures:
@@ -519,10 +505,8 @@ def axis(lo, hi, flo, fhi, step, grow=1.1, maxstep=7.0):
     return np.array(left[::-1] + fine + right)
 
 
-# The floor of slabs --------------------------------------------------------------------------
-
 BED_Z = FLOOR_TOP - 0.2
-SLAB_D = 0.07  # depth of a crack's groove
+SLAB_D = 0.07
 
 
 def make_cracks():
@@ -665,11 +649,10 @@ class Piece:
         Z, E, G, pits = self.z(X, Y)
         top = np.stack([X, Y, Z], 1)
         quads = grid_quads(nu, nv)
-        avg = lambda a: a[quads].mean(1)  # noqa: E731
+        avg = lambda a: a[quads].mean(1)
         mats = np.full(len(quads), acc.m(self.mat))
         if not hidden:
             mats[avg(E) < -0.004] = acc.m('slabchip')
-        # The sides, down from the boundary loop.
         idx = np.arange(nu * nv).reshape(nu, nv)
         loop = np.concatenate([idx[:, 0], idx[-1, 1:], idx[-2::-1, -1], idx[0, -2:0:-1]])
         n = len(loop)
@@ -700,7 +683,6 @@ def slab_floor(acc, cracks):
     slab_mats = [f'slab{i}' for i in range(6)]
     pieces = []
     seams = []
-    # Glowing seams between slabs: chosen first, so the slabs' sides beside them glow too.
     glowing = set()
     for i in range(-6, 7):
         for j in range(-6, 6):
@@ -746,7 +728,6 @@ def slab_floor(acc, cracks):
                 tilt = (rnd.uniform(-t, t), rnd.uniform(-t, t))
             edge = out > 0.0
             if edge:
-                # Heaved or sunk at the ragged edge.
                 kind = rnd.random()
                 if kind < 0.3:
                     sink -= rnd.uniform(0.06, 0.2)
@@ -902,8 +883,6 @@ def surface(pieces, x, y):
 
 GROUND_F, GROUND_N = 26.0, 290
 
-# Ground --------------------------------------------------------------------------------------
-
 
 def ground(acc):
     """The ash-waste: a fine grid out to 26 from the board, rings coarsening out to 150, the floor
@@ -949,7 +928,6 @@ def ground(acc):
     Z = terrain(P[:, 0], P[:, 1])
     verts = np.stack([P[:, 0], P[:, 1], Z], 1)
     tris = np.array(tris)
-    # Leave out what the slabs or the lava cover.
     cxy = verts[quads].mean(1)
     keep = ~((np.abs(cxy[:, 0]) < 9.6) & (np.abs(cxy[:, 1]) < 9.6))
     keep &= ~(Z[quads].max(1) < LAVA_Z - 0.25)
@@ -983,7 +961,6 @@ def fissure_strips(acc):
     step = 2 * GROUND_F / GROUND_N
 
     def mesh_z(x, y):
-        # The ground grid's own surface there, interpolated between its corners.
         fx, fy = (x + GROUND_F) / step, (y + GROUND_F) / step
         i, j = np.floor(fx), np.floor(fy)
         tx, ty = fx - i, fy - j
@@ -1019,9 +996,6 @@ def fissure_strips(acc):
             b = 3 * q
             quads += [(b, b + 1, b + 4, b + 3), (b + 1, b + 2, b + 5, b + 4)]
         acc.add(verts, [(quads, acc.m('crack'), None, (0, 0, 1))])
-
-
-# Rivers of fire -------------------------------------------------------------------------------
 
 
 def lava_surface(x, y):
@@ -1131,7 +1105,6 @@ def crust(acc):
 def plate(verts, tris, quads, tmats, qmats, tin, qin, acc, W, jitter):
     """One crust plate over the outline W: a low dome, its rim sunk in the lava and glowing."""
     c = W.mean(0)
-    # Each side broken at its middle, pushed a little in or out, so the rims are ragged.
     mids = (W + np.roll(W, -1, 0)) / 2
     mids = c + (mids - c) * np.array([[jitter.uniform(0.9, 1.04)] for _ in range(len(W))])
     W = np.stack([W, mids], 1).reshape(-1, 2)
@@ -1191,9 +1164,6 @@ def banks(acc):
         del rf
         mats[tf > 0.88] = acc.m('ash2')
         acc.add(verts, [(quads, mats, None, (0, 0, 1))])
-
-
-# Rock ----------------------------------------------------------------------------------------
 
 
 def fracture(verts, rnd, centre, size, planes):
@@ -1314,7 +1284,6 @@ def crag_shard(acc, base, h, r, rnd, segs=22, rings=20, lean=(0.0, 0.0), squash=
     planes = rnd.randint(4, 7)
     for k in range(planes + 1):
         if k == planes:
-            # A slanted break near the tip, sometimes.
             if rnd.random() < 0.5:
                 break
             tq = rnd.uniform(0.8, 0.92)
@@ -1324,7 +1293,6 @@ def crag_shard(acc, base, h, r, rnd, segs=22, rings=20, lean=(0.0, 0.0), squash=
         else:
             tq = rnd.uniform(0.15, 0.8)
             a = rnd.uniform(0, TAU)
-            # Parallel to the shard's taper, so it cuts a facet down its length.
             nv = np.array([math.cos(a), math.sin(a), (r / h) * rnd.uniform(0.6, 1.2) + rnd.uniform(-0.06, 0.06)])
             off = r * (1 - tq) ** 0.8 * rnd.uniform(0.6, 0.88)
         nv /= np.linalg.norm(nv)
@@ -1339,7 +1307,7 @@ def crag_shard(acc, base, h, r, rnd, segs=22, rings=20, lean=(0.0, 0.0), squash=
     top = (nr - 1) * segs
     apex_i = len(verts) - 1
     tri = np.array([(top + k, top + (k + 1) % segs, apex_i) for k in range(segs)])
-    axis_pts = lambda f: np.stack([np.full(len(f), base[0]), np.full(len(f), base[1]), verts[f][:, :, 2].mean(1)], 1) + np.outer(np.clip((verts[f][:, :, 2].mean(1) - base[2]) / h, 0, 1) ** 1.4, [lean[0], lean[1], 0])  # noqa: E731
+    axis_pts = lambda f: np.stack([np.full(len(f), base[0]), np.full(len(f), base[1]), verts[f][:, :, 2].mean(1)], 1) + np.outer(np.clip((verts[f][:, :, 2].mean(1) - base[2]) / h, 0, 1) ** 1.4, [lean[0], lean[1], 0])
 
     def mats(f):
         fn = face_normals(verts, f)
@@ -1399,7 +1367,6 @@ def column(acc, x, y, z0, top, rad, rnd, lean, detail, mat, tilt_top):
             dz = tx * p[0] + ty * p[1] if zs == top else 0.0
             zz = zs + dz
             verts.append((x + p[0] * sc + lean[0] * (zz - z0), y + p[1] * sc + lean[1] * (zz - z0), zz))
-    # Bevelled cap.
     inset = 0.82
     zb = top + 0.035
     for p in ring2d:
@@ -1452,7 +1419,6 @@ def columns(acc, rocks, x, y, h, r, seed, detail):
             t = rnd.uniform(0.15, 0.55)
             a = rnd.uniform(0, TAU)
             column(acc, px, py, g - 0.4, g + hh, spacing * 0.5 * 0.96, rnd, lean, detail > 0, rnd.choice(mats), (math.cos(a) * t, math.sin(a) * t))
-    # Fallen drums.
     for k in range(rnd.randint(2, 5) if detail else 0):
         a = rnd.uniform(0, TAU)
         d = R + rnd.uniform(0.2, 1.2)
@@ -1585,9 +1551,6 @@ def drifts(acc, pieces, layout):
         placed += 1
 
 
-# Remains -------------------------------------------------------------------------------------
-
-
 def ellipsoid(centre, radii, M, nu=10, nv=7):
     """Vertices and faces of a UV ellipsoid turned by M."""
     verts = [(0, 0, -1.0)]
@@ -1695,7 +1658,6 @@ def spear(acc, base, direction, length, rnd, broken=True):
     pts = [b + d * shaft * t for t in (0.0, 0.5, 1.0)]
     add_tube(acc, acc.m('wood'), pts, [r, r, r], 6, cap0=True, cap1=not broken)
     if broken:
-        # Splinters at the break.
         u = np.cross(d, [0, 0, 1.0])
         if np.linalg.norm(u) < 1e-6:
             u = np.array([1.0, 0, 0])
@@ -1786,7 +1748,6 @@ def remains(acc, pieces, layout):
         elif kind < 0.72:
             a = jitter.uniform(0, TAU)
             if jitter.random() < 0.35:
-                # Driven into the ground, leaning.
                 tilt = jitter.uniform(0.2, 0.6)
                 dvec = (math.cos(a) * math.sin(tilt), math.sin(a) * math.sin(tilt), math.cos(tilt))
                 spear(acc, (x, y, z - 0.15), dvec, jitter.uniform(1.4, 1.9), jitter, broken=jitter.random() < 0.5)
@@ -1806,9 +1767,6 @@ def remains(acc, pieces, layout):
         ribcage(acc, x, y, size, yaw, jitter)
         hx, hy = x + math.cos(yaw) * size * 1.05, y + math.sin(yaw) * size * 1.05
         beast_skull(acc, hx, hy, float(terrain(hx, hy)) - 0.05, size * 0.3, yaw + math.pi / 2 + jitter.uniform(-0.4, 0.4))
-
-
-# Stakes --------------------------------------------------------------------------------------
 
 
 def chain(acc, p, q, sag, rnd):
@@ -1915,7 +1873,6 @@ def stakes(acc, layout):
         for s in (-1, 1):
             base = at(h + 0.4)
             add_tube(acc, acc.m('iron'), [base, base + M @ np.array([s * 0.22, 0, 0.35])], [0.03, 0.0], 4, cap1=False)
-        # Crossbar, facing the board.
         yaw = math.atan2(-y, -x) + math.pi / 2 + jitter.uniform(-0.3, 0.3)
         bar = np.array([math.cos(yaw), math.sin(yaw), 0])
         cz = h + 0.3 - 0.55
@@ -1929,7 +1886,6 @@ def stakes(acc, layout):
         top_r = ends[1] - bar * 0.08 - np.array([0, 0, 0.05])
         if k % 3 != 2:
             banner(acc, top_l + np.array([0, 0, 0]) - (top_l - mid) * 0.1, top_r - (top_r - mid) * 0.1, jitter.uniform(1.3, 1.9), yaw, rnd)
-        # Chains: one from each end of the bar; one hangs free with a hook, one runs down to the ground.
         for e, s in zip(ends, (-1, 1)):
             p = e + bar * s * 0.06
             if rnd.random() < 0.5:
@@ -1942,9 +1898,6 @@ def stakes(acc, layout):
         if k in (0, 3, 5):
             skull(acc, *at(h + 0.5), 0.12, rnd, rot_z(yaw + math.pi / 2) @ rot_x(0.15))
         del up
-
-
-# The distance --------------------------------------------------------------------------------
 
 
 def radial(acc, cx, cy, rs, angles, zfun, matfun, inside_z):
@@ -1995,14 +1948,12 @@ def doom(acc):
         return m
 
     X, Y, Z = radial(acc, cx, cy, rs, angles, height, mats, g)
-    # The crater's lake of fire.
     lake = []
     for k in range(24):
         a = TAU * k / 24
         lake.append((cx + math.cos(a) * 2.4, cy + math.sin(a) * 2.4, g + 41.4))
     lake.append((cx, cy, g + 41.6))
     acc.add(lake, [([(24, k, (k + 1) % 24) for k in range(24)], acc.m('lavahot'), None, (0, 0, 1))])
-    # Flows from notches in the rim, down the gullies.
     jitter = random.Random(131)
     for f in range(9):
         a = math.radians(-120 + f * 26 + jitter.uniform(-8, 8))
@@ -2025,7 +1976,6 @@ def doom(acc):
                 quads.append((a0, a0 + 5, a0 + 6, a0 + 1))
                 mats.append(acc.m('ember') if s in (0, 3) else (acc.m('lavahot') if i < 6 else acc.m('lava')))
         acc.add(verts, [(np.array(quads), np.array(mats), None, (0, 0, 1))])
-    # Smoke: billows rising from the crater, spreading and leaning away on the wind.
     for k in range(40):
         t = (k / 39) ** 0.8
         spread = 1.0 + 9.0 * t
@@ -2060,16 +2010,13 @@ def barad_dur(acc):
         ztop = z0 + hgt
         rmid = (r0 + r1) / 2
         zm = z0 + hgt * 0.5
-        # The stage: an octagon with a flared plinth and a recessed band halfway up.
         pts = [(bx, by, z0 - (6 if i == 0 else 0.5)), (bx, by, z0 + 0.9), (bx, by, z0 + 1.1), (bx, by, zm - 0.35), (bx, by, zm - 0.2), (bx, by, zm + 0.2), (bx, by, zm + 0.35), (bx, by, ztop)]
         radii = [r0 * 1.08, r0 * 1.08, r0, rmid, rmid * 0.96, rmid * 0.96, rmid, r1]
         add_tube(acc, tower, pts, radii, n, phase=ph)
-        # Pilasters up the corners.
         for k in range(n):
             a = ph + TAU * k / n
             pa = [(bx + math.cos(a) * r0 * 1.0, by + math.sin(a) * r0 * 1.0, z0 + 1.0), (bx + math.cos(a) * r1 * 1.0, by + math.sin(a) * r1 * 1.0, ztop)]
             add_tube(acc, trim, pa, [0.32 * r0 / 6, 0.28 * r0 / 6], 4, phase=a + math.pi / 4)
-        # The gallery on top: a ledge on corbels, crenellated.
         add_tube(acc, trim, [(bx, by, ztop - 0.6), (bx, by, ztop - 0.3), (bx, by, ztop)], [r1 + 0.05, r1 + 0.7, r1 + 0.7], n, phase=ph)
         for k in range(n * 3):
             a = TAU * (k + 0.5) / (n * 3)
@@ -2082,7 +2029,6 @@ def barad_dur(acc):
             a = TAU * k / teeth
             cxk, cyk = bx + math.cos(a) * (r1 + 0.55), by + math.sin(a) * (r1 + 0.55)
             add_tube(acc, trim, [(cxk, cyk, ztop), (cxk, cyk, ztop + 0.55), (cxk, cyk, ztop + 0.85)], [0.2, 0.2, 0.05], 4, phase=a + math.pi / 4, cap1=False)
-        # Windows: lit slits in the walls' faces.
         for k in range(n):
             a = TAU * k / n
             for slot in ((-0.28, 0.28) if i < 3 else (0.0,)):
@@ -2097,7 +2043,6 @@ def barad_dur(acc):
                     tx, ty = -sa * 0.17, ca * 0.17
                     verts = [(px - tx, py - ty, zw), (px + tx, py + ty, zw), (px + tx, py + ty, zw + 1.1), (px - tx, py - ty, zw + 1.1)]
                     acc.add(verts, [([(0, 1, 2, 3)], acc.m('window'), None, (ca, sa, 0))])
-        # Buttresses on the lower stages, each crowned with a spike.
         if i < 3:
             for k in range(n):
                 a = TAU * k / n
@@ -2106,7 +2051,6 @@ def barad_dur(acc):
                 add_tube(acc, tower, pb, [1.0, 0.85, 0.6, 0.35], 5, phase=a, squash=0.45)
                 tip = np.array(pb[-1])
                 add_tube(acc, trim, [tip, tip + np.array([math.cos(a) * 0.3, math.sin(a) * 0.3, 1.5]), tip + np.array([math.cos(a) * 0.8, math.sin(a) * 0.8, 3.2])], [0.35, 0.22, 0.0], 5, cap1=False)
-        # Spikes jutting from the stages, in two rows.
         if i >= 1:
             count = 24 if i < 4 else 12
             for row in (0.3, 0.75):
@@ -2118,7 +2062,6 @@ def barad_dur(acc):
                     out = np.array([math.cos(a), math.sin(a), jitter.uniform(0.25, 0.9)])
                     L = jitter.uniform(1.2, 2.6)
                     add_tube(acc, trim, [base, base + out * L * 0.5, base + out * L + np.array([0, 0, L * 0.15])], [0.2, 0.12, 0.0], 5, cap1=False)
-    # The crown of horns about the Eye: two great horns and a ring of lesser ones.
     ztop = stages[-1][0] + stages[-1][3]
     for s in (-1, 1):
         pts = []
@@ -2181,9 +2124,6 @@ def ranges(acc):
 
         radial(acc, x, y, np.concatenate([[0.5], np.linspace(2, rad, 13)]), TAU * np.arange(44) / 44, height, mats, g)
         placed += 1
-
-
-# Building it ---------------------------------------------------------------------------------
 
 
 def build():

@@ -22,32 +22,26 @@ import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import finish, material, reset, team_material  # noqa: E402
+from common import finish, material, reset, team_material
 
-# Painted vinyl: bright, clean colours with a slight sheen (roughness 0.35 to 0.5, no metal, since
-# the game has no environment map to reflect).
-STEEL = 0xBCC9D9  # helmet, blade, shield rim and boss: light silver-blue
-MAIL = 0x93A5BE  # the mail shirt, a shade darker than the helmet so the two read apart
-BEARD = 0xD5702F  # orange auburn, kept well away from the red team's hue
+STEEL = 0xBCC9D9
+MAIL = 0x93A5BE
+BEARD = 0xD5702F
 SKIN = 0xF6C3A4
 EYE = 0x241B22
 GLINT = 0xFFFFFF
-ROSY = 0xF3A08A  # nose and cheeks, rosier than the face, so the nose reads as a ball
-TUNIC = 0x4F9A55  # a band of green under the mail, neither team's colour
-LEATHER = 0x8A4D28  # belt, bracers, boots and the back of the shield
+ROSY = 0xF3A08A
+TUNIC = 0x4F9A55
+LEATHER = 0x8A4D28
 BRASS = 0xF4C24C
 WOOD = 0xB0703A
 
-# Proportions, in game units (1 Blender unit). He stands 1.11 tall to the knob on his helmet.
 HEAD = Vector((0, 0, 0.70))
 HEAD_RADIUS = 0.25
-HELMET_BASE = 0.80  # the middle of the brass band, where the dome starts
-SHOULDER = Vector((0.165, -0.01, 0.42))  # the left one; the right mirrors it in x
+HELMET_BASE = 0.80
+SHOULDER = Vector((0.165, -0.01, 0.42))
 RIGHT_FIST = Vector((-0.315, -0.09, 0.345))
 LEFT_FIST = Vector((0.27, -0.12, 0.35))
-
-
-# --- Geometry -------------------------------------------------------------------------------------
 
 
 def frame(z_axis, x_hint) -> Matrix:
@@ -191,7 +185,6 @@ def blob(name, mat, puffs, center, z_axis, x_hint, polar, angles, sharpness=6.0)
     surface = []
     for v in verts:
         ray = (turn @ v).normalized()
-        # March in from outside, so the vertex lands on the outermost skin, then refine.
         t = 0.6
         while t > 0 and inside(origin + ray * t) > 1:
             t -= step
@@ -223,9 +216,6 @@ def decal(name, mat, center, radius, latitude, longitude, size, lift=(0.003, 0.0
     return build(name, verts, faces, [mat] * len(faces))
 
 
-# --- Parts ----------------------------------------------------------------------------------------
-
-
 def helmet(steel, brass):
     """A round steel cap, a little big for him, like a toy's. A brass band frames his face and ties
     the helmet to his buckle, and a brass knob on top is its finial."""
@@ -246,7 +236,6 @@ def head(skin, hair):
     mats = []
     for f in faces:
         middle = sum((verts[i] - HEAD for i in f), Vector()) / len(f)
-        # The face wraps round to the ears, so the head reads as a ball; hair only at the back.
         facing = math.degrees(math.atan2(middle.x, -middle.y))
         mats.append(skin if abs(facing) < 110 else hair)
     build('head', verts, faces, mats)
@@ -257,7 +246,6 @@ def face(eye, glint, rosy, beard_mat):
     nose sitting on the moustache."""
     for side in (-1, 1):
         decal(f'eye-{side}', eye, HEAD, HEAD_RADIUS, 1, 22 * side, (0.042, 0.058))
-        # The glints sit up and to the same side on both eyes, as if lit from one window.
         decal(
             f'glint-{side}', glint, HEAD, HEAD_RADIUS + 0.009, 7, 22 * side - 5, (0.013, 0.013),
             lift=(0.002, 0.003), points=4,
@@ -268,8 +256,6 @@ def face(eye, glint, rosy, beard_mat):
         )
         brow = Vector((0.09 * side, 0, 0.766))
         brow.y = -math.sqrt(HEAD_RADIUS**2 - brow.x**2 - (brow.z - HEAD.z) ** 2) - 0.014
-        # Long and soft, their poles at the ends so they show a rounded outline from the front;
-        # the inner ends a little low, for a determined look on a friendly face.
         ellipsoid(
             f'brow-{side}', beard_mat, brow, (0.03, 0.034, 0.07), 5, [-90, -30, 30, 90],
             z_axis=(1, 0, 0.2 * side), x_hint=(0, -1, 0),
@@ -284,20 +270,18 @@ def beard(mat):
     """The cloud: cheeks, jaw and a chest of beard in one puffy shape, pinched at the bottom where
     it is tucked into his belt, with a moustache over it."""
     puffs = [
-        ((0, -0.19, 0.47), (0.15, 0.1, 0.14)),  # chin and chest
-        ((0, -0.215, 0.575), (0.12, 0.065, 0.055)),  # upper lip, under the moustache
-        ((0, -0.18, 0.33), (0.08, 0.07, 0.07)),  # the end, tucked behind the belt
+        ((0, -0.19, 0.47), (0.15, 0.1, 0.14)),
+        ((0, -0.215, 0.575), (0.12, 0.065, 0.055)),
+        ((0, -0.18, 0.33), (0.08, 0.07, 0.07)),
     ]
     for side in (-1, 1):
         puffs += [
-            ((0.17 * side, -0.14, 0.56), (0.09, 0.095, 0.085)),  # cheeks
-            ((0.18 * side, -0.16, 0.43), (0.095, 0.095, 0.095)),  # jaw
+            ((0.17 * side, -0.14, 0.56), (0.09, 0.095, 0.085)),
+            ((0.18 * side, -0.16, 0.43), (0.095, 0.095, 0.095)),
         ]
-    # Pole forward and a little down, so the rings round it trace the outline seen from the front.
     spokes = [15 * k for k in range(24)]
     blob('beard', mat, puffs, (0, -0.1, 0.47), (0, -1, -0.2), (1, 0, 0), [0, 45, 95, 180], spokes)
     for side in (-1, 1):
-        # Each half droops outwards from under the nose.
         ellipsoid(
             f'moustache-{side}', mat, (0.064 * side, -0.262, 0.58), (0.048, 0.042, 0.074), 5,
             [-90, -35, 35, 90], z_axis=(side, 0, -0.45), x_hint=(0, -1, 0),
@@ -309,7 +293,6 @@ def body(tunic, mail, leather, brass):
     two round boots underneath."""
 
     def belly(index, angle, r, h):
-        # The belt bulges forward over his belly, so it passes in front of the tucked-in beard.
         front = max(0.0, -math.sin(angle)) ** 2
         return r + (0.0, 0.0, 0.035, 0.04)[index] * front, h
 
@@ -321,7 +304,6 @@ def body(tunic, mail, leather, brass):
     verts = place(verts, (0, -0.25, 0.29), (0, -1, 0.15), (1, 0, 1), (1, 0.85, 1))
     build('buckle', verts, faces, [brass] * len(faces), sharp_angle=50)
     for side in (-1, 1):
-        # Toes turned out a little, feet apart.
         verts, faces, _, _ = lathe(sphere_profile([0, 40, 90]), 5)
         toes = (math.cos(0.2 * side), math.sin(0.2 * side), 0)
         verts = place(verts, (0.105 * side, -0.03, 0), (0, 0, 1), toes, (0.08, 0.11, 0.11))
@@ -353,7 +335,6 @@ def cloak(team):
     it anyway."""
 
     def hunch(index, angle, r, h):
-        # Higher and fuller at the back, where the hood gathers.
         back = max(0.0, math.sin(angle)) ** 2
         return r + (0.01, 0.04, 0.05)[index] * back, h + (0.0, 0.03, 0.05)[index] * back
 
@@ -365,11 +346,10 @@ def cloak(team):
     length = (tip - top).length
     profile = [(0, 0), (0.17, length * 0.2), (0.13, length * 0.5), (0.05, length * 0.85), (0, length)]
     verts, faces, _, _ = lathe(profile, 6)
-    verts = place(verts, top, tip - top, (1, 0, 0), (1, 0.55, 1))  # flattened against his back
+    verts = place(verts, top, tip - top, (1, 0, 0), (1, 0.55, 1))
     build('hood', verts, faces, [team] * len(faces))
 
     def hem(index, angle, r, h):
-        # The cape hangs lowest at the middle of his back.
         return (r, h + 0.05 * (1 - math.sin(angle))) if index == 0 else (r, h)
 
     profile = [(0.3, 0.1), (0.272, 0.25), (0.25, 0.38)]
@@ -386,8 +366,6 @@ def axe(steel, wood):
     haft = place(verts, RIGHT_FIST, axis, (0, 1, 0))
     build('haft', haft, faces, [(steel, wood, wood)[b] for b in bands])
 
-    # The blade is a lens: thick along its middle, coming to an edge all round, so smooth shading
-    # rounds it like a moulded toy's and the edge stays crisp.
     outward = Vector((-1, 0, 0))
     outward = (outward - axis * outward.dot(axis)).normalized()
     normal = outward.cross(axis)

@@ -54,7 +54,7 @@ def on_haft(rig, k, held):
 
     def pose(f):
         ch = k(f)
-        ch['hand_l_world'] = ch['hand_r_world'] = 1.0  # every hand keyed in the model's frame
+        ch['hand_l_world'] = ch['hand_r_world'] = 1.0
         w = held(f)
         if w <= 0:
             return ch
@@ -81,9 +81,6 @@ def ramp(f, *spans):
         elif c <= f < d:
             w = min(w, (f - c) / (d - c))
     return w
-
-
-# A: Berserker ------------------------------------------------------------------------------------
 
 
 def dain_berserk_idle(rig, hand='r', seconds=1.6):
@@ -126,30 +123,23 @@ def dain_berserk_victory(rig, hand='r', seconds=2.5):
     bracer = shield_at(b, -0.04, -0.9, -0.14, elbow=(0.9, 0.0, -0.4))
     k = Keys(lag={'head': 1})
     k.key(0, **b.still())
-    # Crouched over it, held across him in both hands as he stands, a little lower.
     k.key(8, **b.arm(hand, b.rest[f'hand_{hand}_at'] + V(0, -0.04, -0.06), b.rest[f'hand_{hand}_aim']),
           hips_at=V(0, 0, -0.16 * leg), spine=V(3, 0, 0), head=V(-6, 0, 0))
     k.key(8, **shield_at(b, 0.1, -0.6, -0.35))
-    # The roar: heaved up in his fist and swung over to his right, the other fist flung wide.
     k.key(12, **hammer_up(b, 0.5, out=0.3, lean=-40, theta=-5, ahead=0.3), hips_at=V(0, 0, -0.06 * leg), spine=V(0, 0, 0))
     k.key(15, 'out', hips_at=V(0, 0, -0.02 * leg), spine=V(-14, 0, 0), head=V(-24, 0, 0),
           **hammer_up(b, 0.92, out=0.5, lean=22), **shield_at(b, 0.75, 0.0, 0.42, elbow=(0.6, 0.4, -0.7)))
     for i, f in enumerate(range(18, 37, 3)):
         s = 1 if i % 2 else -1
         k.key(f, hips_at=V(0, 0, (-0.03 + 0.012 * s) * leg), spine=V(-14, 4 * s, 2 * s), head=V(-24, -3 * s, 5 * s))
-    # The haft beaten twice on the plate of his forearm, held up before him.
     for f in (41, 50):
         k.key(f, **lifted, **bracer, hips_at=V(0, 0, -0.03 * leg), spine=V(-4, 0, b.yaw(8)), head=V(-6, 0, b.yaw(-4)))
         k.key(f + 4, 'in', **beat, hips_at=V(0, 0, -0.1 * leg), spine=V(6, 0, b.yaw(-6)), head=V(-2, 0, b.yaw(-6)))
-    # Thrust up high in his fist, the other fist up beside it, roaring again.
     k.key(63, 'out', hips_at=V(0, 0, 0.0), hips=V(0, 0, 0), spine=V(-10, 0, 0), head=V(-20, 0, 0),
           **hammer_up(b, 0.95), **shield_at(b, 0.45, -0.1, 0.5, elbow=(0.7, 0.3, -0.6)))
     k.key(n, hips_at=V(0, 0, -0.01 * leg), spine=V(-8, 0, 0), head=V(-17, 0, 0), **hammer_up(b, 0.93),
           **shield_at(b, 0.42, -0.1, 0.46, elbow=(0.7, 0.3, -0.6)))
     return Clip(n, on_haft(rig, k, lambda f: ramp(f, (8, 11, 999, 1000))))
-
-
-# B: In character ---------------------------------------------------------------------------------
 
 
 def ironfoot_idle(rig, hand='r', seconds=3.0):
@@ -166,16 +156,14 @@ def ironfoot_idle(rig, hand='r', seconds=3.0):
     k.key(0, **held, **rest)
     lift = V(0, 0.02, 0.32 * leg)
     for f, s in ((8, 'r'), (22, 'l')):
-        other = 1 if s == 'r' else -1  # the weight onto the other foot (+X is his left)
+        other = 1 if s == 'r' else -1
         k.key(f, 'out', **feet(b, lift if s == 'l' else None, lift if s == 'r' else None),
               hips_at=V(other * 0.05 * leg, 0, -0.05 * leg), spine=V(5, other * -4, 0), head=V(-2, 0, 0))
         k.key(f + 4, 'in', **feet(b), hips_at=V(0, 0, -0.15 * leg), spine=V(7, 0, 0), head=V(0, 0, 0))
         k.key(f + 9, hips_at=V(0, 0, -0.1 * leg), spine=V(8, 0, 0), head=V(2, 0, 0))
-    # The hammer hefted twice.
     for f in (38, 46):
         k.key(f, 'out', **grip(b, h, (-0.03, -0.86, 0.38), (-0.76, 0.22, 0.62)), hips_at=V(0, 0, -0.05 * leg))
         k.key(f + 4, 'in', **held, hips_at=V(0, 0, -0.11 * leg))
-    # The neck cracked to one side, then the other, the shoulders rolling.
     k.key(58, 'out', head=V(-4, 12, 0), spine=V(4, -5, 0), hips_at=V(0, 0, -0.07 * leg))
     k.key(61, 'in', head=V(-4, 17, 0))
     k.key(68, 'out', head=V(-4, -22, 0), spine=V(4, 5, 0))
@@ -203,24 +191,19 @@ def headbutt_victory(rig, hand='r', seconds=2.7):
                        world=0.0)
     k = Keys(lag={'head': 1})
     k.key(0, **b.still())
-    # Drawn back, the hammer let down to his side, the left hand let go out to his left, then back.
     k.key(5, **shield_at(b, 0.65, -0.35, -0.35))
     k.key(9, hips_at=V(0, 0.04 * leg, -0.05 * leg), hips=V(-4, 0, 0), spine=V(-12, 0, 0), head=V(-20, 0, 0),
           **low, **shield_at(b, 0.45, 0.2, -0.75))
-    # The headbutt.
     k.key(13, 'in', hips_at=V(0, -0.08 * leg, -0.12 * leg), hips=V(6, 0, 0), spine=V(22, 0, 0), head=V(22, 0, 0),
           **shield_at(b, 0.5, 0.3, -0.7))
     k.key(16, 'out', hips_at=V(0, -0.06 * leg, -0.1 * leg), spine=V(18, 0, 0), head=V(14, 0, 0))
-    # A shake of the head.
     k.key(22, spine=V(6, 0, 0), head=V(-4, 0, 0), hips_at=V(0, -0.03 * leg, -0.06 * leg))
     for i, f in enumerate(range(24, 34, 2)):
         s = 1 if i % 2 else -1
         k.key(f, head=V(-4, 3 * s, 16 * s))
     k.key(36, head=V(-6, 0, 0))
-    # The hammer swung up onto his shoulder, the fist on his hip.
     k.key(44, 'out', **shouldered, **hip, hips_at=V(0, 0, -0.03 * leg), hips=V(0, 0, b.yaw(4)), spine=V(-6, 0, b.yaw(6)),
           head=V(-10, 0, b.yaw(-6)))
-    # The laugh: head thrown back, shoulders shaking, settling.
     shake = list(range(48, 72, 3))
     for i, f in enumerate(shake):
         s = 1 if i % 2 else -1

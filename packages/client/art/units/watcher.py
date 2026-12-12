@@ -39,9 +39,9 @@ import numpy as np
 from mathutils import Quaternion, Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from beasts import tufts  # noqa: E402
-from clips import EASES, degrees_of, wave  # noqa: E402
-from kit import (  # noqa: E402
+from beasts import tufts
+from clips import EASES, degrees_of, wave
+from kit import (
     LARGE_BUDGET,
     V,
     bone,
@@ -57,19 +57,18 @@ from kit import (  # noqa: E402
     trim_material,
     wind,
 )
-from rig import FPS, Clip, Rig, crowding, joint, turn_of  # noqa: E402
+from rig import FPS, Clip, Rig, crowding, joint, turn_of
 
-# Its colours (sRGB).
-WATER = 0x101b18  # the black water of the pool
-SLIME = 0x26332c  # its mass, dark and wet
-ARM = 0xA9CC98  # its arms, pale green
-ARM_GLOW = 0x5E8A58  # the faint light in them
-UNDER = 0x86AC7C  # the paler facets under them
+WATER = 0x101b18
+SLIME = 0x26332c
+ARM = 0xA9CC98
+ARM_GLOW = 0x5E8A58
+UNDER = 0x86AC7C
 FINGERS = 0xC7DDB4
 EYE = 0xD6E8B0
 EYE_GLOW = 0x8FB070
 
-M = {}  # materials by name, made once the scene is reset
+M = {}
 
 
 def make_materials():
@@ -85,11 +84,9 @@ def make_materials():
     )
 
 
-# The pool ----------------------------------------------------------------------------------------
-
-POOL = 0.74  # the water's radius
-RIM_IN, RIM_TOP, RIM_OUT = 0.71, 0.81, 0.9  # the rim's inner edge, its ridge and its outer edge
-SURFACE = 0.012  # the water's height
+POOL = 0.74
+RIM_IN, RIM_TOP, RIM_OUT = 0.71, 0.81, 0.9
+SURFACE = 0.012
 SIDES = 12
 
 
@@ -109,16 +106,13 @@ def pool():
                      for i in range(SIDES)])
     verts, faces, _ = loft(rows)
     part('rim', verts, faces, M['team'], outward=V(0, 0, 1))
-    # A few stones set in the rim.
     for i, (a, size) in enumerate(((20, 0.06), (95, 0.05), (160, 0.065), (230, 0.055), (300, 0.06))):
         r = RIM_TOP + 0.01 * (i % 2)
         c = V(r * math.cos(math.radians(a)), r * math.sin(math.radians(a)), 0.05)
         lump(f'rim-stone-{i}', c, (size, size * 0.8, size * 0.55), M['trim'], seed=i + 3, rough=0.2, angles=(0, 0, a))
 
 
-# The mass -----------------------------------------------------------------------------------------
-
-MASS = V(0, 0.02, 0.16)  # the middle of its mass, half-risen from the water
+MASS = V(0, 0.02, 0.16)
 MASS_RADII = (0.42, 0.4, 0.36)
 
 
@@ -136,23 +130,18 @@ def mass():
     joint('body_top', V(0, 0.02, 0.5))
 
 
-# The arms -----------------------------------------------------------------------------------------
-#
-# Six arms rise from the mass, each arched up and out and curling over at its end: their angles round
-# it from straight ahead (towards its left), heights, how far out they reach and which way their S
-# bends. The first is the foremost, which its attack flings forward.
 ARMS = [
-    (0, 1.35, 0.5, 1.0, 1),  # 1: ahead, low, its end hooked out at the foe
-    (52, 1.7, 0.46, 0.6, -1),  # 2: ahead on its left
-    (128, 2.0, 0.42, -0.5, 1),  # 3: behind on its left, its end curled in
-    (180, 1.85, 0.46, 0.8, -1),  # 4: behind
-    (232, 2.05, 0.42, -0.4, 1),  # 5: behind on its right
-    (308, 1.6, 0.48, 0.7, -1),  # 6: ahead on its right
+    (0, 1.35, 0.5, 1.0, 1),
+    (52, 1.7, 0.46, 0.6, -1),
+    (128, 2.0, 0.42, -0.5, 1),
+    (180, 1.85, 0.46, 0.8, -1),
+    (232, 2.05, 0.42, -0.4, 1),
+    (308, 1.6, 0.48, 0.7, -1),
 ]
-LENGTHS = 4  # bones an arm
-POINTS = 11  # rings along an arm
-JOINTS = (0, 3, 5, 8, 10)  # the rings its bones' joints are at, the last its end
-BASE = (0.14, 0.24)  # where an arm starts inside the mass: out from the middle, and up
+LENGTHS = 4
+POINTS = 11
+JOINTS = (0, 3, 5, 8, 10)
+BASE = (0.14, 0.24)
 
 
 def radius_at(t):
@@ -219,7 +208,6 @@ def arm(n):
 
     with bone(f'tentacle_{n}_1', follows=follows):
         part(f'arm-{n}', verts, faces, [M['arm'], M['under']], face_mats)
-    # Three crooked fingers spread from its end.
     end, way = points[-1], (points[-1] - points[-2]).normalized()
     a = way.orthogonal().normalized()
     b = way.cross(a)
@@ -244,14 +232,6 @@ def bones():
             out[f'tentacle_{n}_{k}'] = (parent, f'tentacle_{n}_{k - 1}', f'tentacle_{n}_{k}')
     return out
 
-
-# Its clips ---------------------------------------------------------------------------------------
-#
-# Each arm bends in its own plane, out from the middle or in (`out`, degrees, positive out and down),
-# and to its side (`side`), at each of its lengths; the body bobs (`body_at`) and turns. A pose is a
-# dict of each arm's bends, [(out, side)] for its four lengths, the body's turn (pitch, tilt, yaw) and
-# where it moves to. Where a length would take its arm under the ground or out of its clip's room
-# (rig.crowding()), it bends less, length by length from the body (kept()).
 
 def arm_turn(n, out, side):
     a = ARMS[n - 1][0]
@@ -288,8 +268,8 @@ def lowest_and_room(rig, ch, chain, wedge):
     return float(co[:, 2].min()), float(crowding(co, wedge).max())
 
 
-GROUND = 0.008  # how far off the ground an arm keeps
-ROOM = 0.965  # how much of its room an arm may reach to
+GROUND = 0.008
+ROOM = 0.965
 
 
 def kept(rig, pose, wedge=False):
@@ -304,7 +284,7 @@ def kept(rig, pose, wedge=False):
     def fitted(f):
         ch = pose(f)
         low = rig.lowest(ch, ['body'])
-        if low < GROUND / 4:  # its mass lifted out of the ground where it tips
+        if low < GROUND / 4:
             ch['body_at'] = Vector(ch['body_at']) + V(0, 0, GROUND / 4 - low)
         for n in range(1, len(ARMS) + 1):
             chain = [f'tentacle_{n}_{k}' for k in range(1, LENGTHS + 1)]
@@ -362,7 +342,7 @@ def move(rig):
 
     def pose(f):
         bends = writhe(f, n, 1, [4, 6, 8, 9], phase, run=0.18)
-        ahead = {k: [-6, -6, -5, -4] for k in range(1, len(ARMS) + 1)}  # tipped back (negative, ahead)
+        ahead = {k: [-6, -6, -5, -4] for k in range(1, len(ARMS) + 1)}
         return channels(bends, body=(-3 + 1.5 * wave(f, n, 2), 0, 0), at=(0, 0.01, 0.014 + 0.012 * wave(f, n, 2, 0.25)),
                         ahead=ahead)
 
@@ -411,7 +391,7 @@ def attack(rig):
     n = round(0.6 * FPS)
     rest = rest_bends()
     drawn = dict(rest)
-    drawn[1] = [(-14, 0), (-22, 0), (-24, 0), (-20, 0)]  # in and up, the tip curled back over
+    drawn[1] = [(-14, 0), (-22, 0), (-24, 0), (-20, 0)]
     flung = dict(rest)
     flung[1] = [(18, 0), (28, 0), (24, 0), (14, 0)]
     follow = dict(rest)
@@ -453,8 +433,7 @@ def cast(rig):
     rest = rest_bends()
     reared = raised(8, 24, 6)
     writhing = raised(10, 30, -8)
-    back = {k: [-5, -5, -4, -3] for k in range(1, len(ARMS) + 1)}  # leaning back as it rears
-    # Slammed down ahead: a bend forward at every length, more for the front arms, which reach further.
+    back = {k: [-5, -5, -4, -3] for k in range(1, len(ARMS) + 1)}
     front = {1: [26, 30, 26, 18], 2: [24, 28, 24, 16], 6: [24, 28, 24, 16],
              3: [34, 36, 30, 20], 5: [34, 36, 30, 20], 4: [40, 40, 32, 22]}
     keys = [

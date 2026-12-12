@@ -27,7 +27,7 @@ def at_draw(make, bow='l'):
         clip, draw = make(rig)
         w = Bow(rig, bow)
 
-        def nocked(f):  # the string and arrow first, so the bow hand is kept in with them where they are
+        def nocked(f):
             ch = clip.pose(f)
             w.strung(ch, draw(f), nocked=True)
             return ch
@@ -87,9 +87,6 @@ def ambush_idle(rig, seconds=3.2):
     b = Body(rig, 'l')
     n = frames_for(seconds)
     leg = b.leg
-    # The foes he turns to (degrees of yaw towards his left, the bow's side), and the frame each is
-    # reached on; he holds on each till the next.
-    # The loop ends where it starts, so the yaw at n is that at 0.
     yaws = Keys()
     marks = [(0.0, 0), (-22.0, 16), (12.0, 36), (26.0, 56), (0.0, 76), (0.0, n)]
     for yaw, f in marks:
@@ -127,7 +124,6 @@ def signal_victory(rig, seconds=2.4):
     k.key(0, **b.still())
     k.key(6, hips_at=V(0, 0, -0.1 * leg), spine=V(10, 0, 0), head=V(2, 0, 0),
           **w.swung(-20, 0.0, 0.04), **arrow_way(w, b, (0.1, -0.5, -0.8), b.wrist(draw, 0.12, -0.18, -0.3)))
-    # The signal: turned to his right and back, the arrow thrust up high on that side.
     signal = arrow_way(w, b, (0.1, 0.1, 1.0), b.near(0.25, 0.05, 0.95, draw), (0.8, 0.2, -0.4))
     side = w.swung(-32, 0.0, 0.05)
     k.key(14, 'out', hips_at=V(0, 0, 0.0), hips=V(0, 0, b.yaw(-16)), spine=V(-6, b.side * 4, b.yaw(-22)),
@@ -137,7 +133,6 @@ def signal_victory(rig, seconds=2.4):
     k.key(26, 'out', spine=V(-8, b.side * 4, b.yaw(-24)), head=V(-14, 0, b.yaw(-44)), **signal)
     k.key(32, spine=V(-8, b.side * 4, b.yaw(-24)), head=V(-14, 0, b.yaw(-44)),
           **arrow_way(w, b, (0.1, 0.0, 1.0), b.near(0.25, 0.05, 0.85, draw), (0.8, 0.2, -0.4)))
-    # Turned to the field: a gather, then both raised high and wide.
     k.key(40, hips_at=V(0, 0, -0.08 * leg), hips=V(0, 0, 0), spine=V(8, 0, 0), head=V(0, 0, 0), cape=V(0, 0, 0),
           **feet(b), **w.swung(-10, 0.0, 0.02), **arrow_way(w, b, (0.1, -0.4, -0.9), b.wrist(draw, 0.12, -0.12, -0.3)))
     k.key(48, 'out', hips_at=V(0, 0, 0.012 * leg), spine=V(-12, 0, 0), head=V(-18, 0, 0), cape=V(12, 0, 0),
@@ -150,5 +145,4 @@ def signal_victory(rig, seconds=2.4):
     return Clip(n, k)
 
 
-# Its idle and victory, as its Rig takes them (rig.py, Rig.build()).
 CLIPS = {'idle': at_draw(ambush_idle), 'victory': won(signal_victory)}

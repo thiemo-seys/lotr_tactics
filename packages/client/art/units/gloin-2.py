@@ -23,14 +23,11 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import GEAR_BUDGET, V, bone, finish, loft, part  # noqa: E402
+from kit import GEAR_BUDGET, V, bone, finish, loft, part
 
-gloin = importlib.import_module('gloin')  # the 1★ model, which this one is with his gear
-M = gloin.M  # his materials, made as he builds
+gloin = importlib.import_module('gloin')
+M = gloin.M
 
-# Each piece: from and to how far along the upper arm from the shoulder, its radius there, and its
-# material; an arc of ARC points over the top and the outside of the arm, SPAN degrees either side of
-# the way out and up from it.
 PIECES = [
     ('cop', (-0.05, 0.155), (0.075, 0.15), 'steel'),
     ('rim', (0.07, 0.158), (0.095, 0.156), 'trim'),
@@ -54,7 +51,7 @@ def pauldron(s, shoulder, elbow):
                     a = math.radians(-SPAN + 2 * SPAN * i / (ARC - 1))
                     ring.append(shoulder + t * axis + r * (math.cos(a) * out + math.sin(a) * side))
                 rings.append(ring)
-            if name == 'cop':  # domed over the point of the shoulder
+            if name == 'cop':
                 top = shoulder - 0.1 * axis
                 rings.insert(0, [top + 0.55 * (p - (shoulder + t0 * axis)) for p in rings[0]])
             verts, faces, _ = loft(rings, closed=False)
@@ -68,7 +65,7 @@ def pauldrons():
 
 
 def main():
-    rig = gloin.build(pauldrons=pauldrons)  # the 1★ Glóin, with the pauldrons
+    rig = gloin.build(pauldrons=pauldrons)
     finish('gloin-2', budget=GEAR_BUDGET, rig=rig.geared())
 
 

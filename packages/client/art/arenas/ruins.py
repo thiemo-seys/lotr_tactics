@@ -15,7 +15,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..')]
-from arena import (  # noqa: E402
+from arena import (
     FLOOR_TOP,
     block,
     drum,
@@ -27,9 +27,8 @@ from arena import (  # noqa: E402
     tuft,
     zone,
 )
-from kit import V, material, part, reset  # noqa: E402
+from kit import V, material, part, reset
 
-# Colours (sRGB), warm and close together.
 SLABS = (0xA98C69, 0x9F8262, 0xB09370, 0x957A5B)
 DIRT = 0x5B4936
 MORTAR = 0x43362B
@@ -40,9 +39,9 @@ ROCKS = (0x8C7760, 0x7E6A55, 0x9A846B)
 GRASS = (0x7D9440, 0x99A04A)
 STATUE = 0xA99273
 
-SLAB = 2.0  # the paving's grid
-GAP = 0.07  # between slabs, where the dirt shows
-FLOOR = (26, 22)  # how far the paving runs, |x| and |y|; dirt beyond, under the fog
+SLAB = 2.0
+GAP = 0.07
+FLOOR = (26, 22)
 
 
 class Layout:
@@ -81,9 +80,6 @@ def build():
     scatter(M, layout)
 
 
-# The ground --------------------------------------------------------------------------------------
-
-
 def ground(M):
     """Dirt under everything, the paving, under the board too, since its hexes are translucent, and
     the mortar the hexes are set in, which shows in the gaps between them."""
@@ -103,12 +99,11 @@ def ground(M):
             where = zone(cx, cy)
             roll = jitter.random()
             if where != 'court' and roll < 0.06:
-                continue  # a slab gone, the dirt showing
+                continue
             shade = jitter.choice(M['slabs'])
             sink = jitter.uniform(-0.025, 0.012) + (0 if where == 'court' else jitter.uniform(-0.03, 0))
             tilt = (jitter.uniform(-0.7, 0.7), jitter.uniform(-0.7, 0.7)) if where != 'court' else (0, 0)
             if roll < 0.3:
-                # Two half slabs, along x or along y.
                 along_x = jitter.random() < 0.5
                 for k in (-1, 1):
                     ox, oy = (k * SLAB / 4, 0) if along_x else (0, k * SLAB / 4)
@@ -123,9 +118,6 @@ def ground(M):
                     )
             else:
                 block(f'slab.{i}.{j}', (cx, cy, FLOOR_TOP - 0.08 + sink), (SLAB - GAP, SLAB - GAP, 0.16), shade, tilt=tilt, chamfer=0.06)
-
-
-# Columns -----------------------------------------------------------------------------------------
 
 
 def column(M, layout, name, x, y, height, seed, radius=0.55, whole=False, lean=0.0, lean_dir=0.0):
@@ -166,7 +158,6 @@ def column(M, layout, name, x, y, height, seed, radius=0.55, whole=False, lean=0
         block(f'{name}.echinus', (top.x, top.y, top.z + 0.14), (1.2, 1.2, 0.28), M['column'], yaw=phase, chamfer=0.1)
         block(f'{name}.abacus', (top.x, top.y, top.z + 0.4), (1.5, 1.5, 0.24), M['plinth'], yaw=phase, chamfer=0.05)
     else:
-        # The rest of it, fallen at its foot.
         fall = math.radians(jitter.uniform(0, 360))
         for k in range(jitter.randint(1, 2)):
             d = 1.35 + k * 0.9 + jitter.uniform(0, 0.3)
@@ -186,24 +177,18 @@ def lie_drum(M, name, x, y, heading, radius, length, seed):
 
 
 def columns(M, layout):
-    # Beyond team B's half (+y): what the camera behind team A looks at over the board.
     far = [(-11.5, 4.6, False, 0, 0), (-5.6, 2.1, False, 0, 0), (0.0, 5.8, True, 0, 0), (5.6, 3.5, False, 6, 20), (11.5, 5.1, False, 0, 0)]
-    # Beyond team A's half (-y), for the camera behind team B.
     near = [(-11.5, 3.9, False, 0, 0), (-5.6, 5.4, True, 0, 0), (0.0, 1.7, False, 0, 0), (5.6, 4.7, False, 5, 200), (11.5, 2.9, False, 0, 0)]
     for k, (x, h, whole, lean, lean_dir) in enumerate(far):
         column(M, layout, f'far{k}', x, 13.2, h, 100 + k, whole=whole, lean=lean, lean_dir=lean_dir)
     for k, (x, h, whole, lean, lean_dir) in enumerate(near):
         column(M, layout, f'near{k}', x, -13.2, h, 200 + k, whole=whole, lean=lean, lean_dir=lean_dir)
-    # Down both sides.
     left = [(-6.2, 2.7), (0.4, 5.2), (6.6, 3.8)]
     right = [(-6.6, 4.3), (-0.4, 1.9), (6.2, 5.3)]
     for k, (y, h) in enumerate(left):
         column(M, layout, f'left{k}', -12.8, y, h, 300 + k)
     for k, (y, h) in enumerate(right):
         column(M, layout, f'right{k}', 12.8, y, h, 400 + k)
-
-
-# Walls -------------------------------------------------------------------------------------------
 
 
 def wall(M, layout, name, start, end, heights, seed, depth=0.85):
@@ -225,7 +210,6 @@ def wall(M, layout, name, start, end, heights, seed, depth=0.85):
         while along < length - 0.3:
             size = min(jitter.uniform(1.0, 1.7), length - along)
             mid = along + size / 2
-            # Courses here, from the profile.
             f = mid / length * (len(heights) - 1)
             i = min(int(f), len(heights) - 2)
             here = heights[i] + (heights[i + 1] - heights[i]) * (f - i)
@@ -242,7 +226,6 @@ def wall(M, layout, name, start, end, heights, seed, depth=0.85):
                     chamfer=0.06,
                 )
             along += size
-    # Fallen blocks along its foot, both sides.
     for k in range(int(length / 2.5)):
         t = jitter.uniform(0.05, 0.95)
         side = jitter.choice((-1, 1)) * jitter.uniform(0.9, 1.8)
@@ -265,9 +248,6 @@ def walls(M, layout):
     wall(M, layout, 'nearwall', (-19, -16.8), (19, -16.8), [3, 7, 4, 2, 5, 8, 6, 2, 1, 4], 12)
     wall(M, layout, 'leftwall', (-18.2, -15), (-18.2, 15), [2, 4, 6, 3, 1, 3, 5, 3], 13)
     wall(M, layout, 'rightwall', (18.2, -15), (18.2, 15), [3, 6, 2, 1, 4, 6, 3, 2], 14)
-
-
-# Fallen columns and statues ----------------------------------------------------------------------
 
 
 def fallen_column(M, layout, name, x, y, heading, drums, seed, radius=0.55):
@@ -326,9 +306,6 @@ def statues(M, layout):
     statue(M, layout, 'nearstatue', 15.0, -13.0, 180, 32)
 
 
-# Rubble, rocks and grass -------------------------------------------------------------------------
-
-
 def rubble_heap(M, name, x, y, radius, count, seed, size=0.35):
     """Broken stone heaped round (x, y): blocky rocks, bigger and higher towards the middle."""
     jitter = random.Random(seed)
@@ -354,13 +331,11 @@ def rubble(M, layout):
         for b in range(3):
             bx, by = x + jitter.uniform(-1.1, 1.1), y + jitter.uniform(-1.1, 1.1)
             r = jitter.uniform(0.55, 1.05)
-            # Nudged out of the low band, away from the court, so none of it reaches in.
             while zone(abs(bx) - 1.4 * r, abs(by) - 1.4 * r) != 'open':
                 bx += math.copysign(0.25, bx)
                 by += math.copysign(0.25, by)
             rock(f'boulder.{k}.{b}', (bx, by, FLOOR_TOP + r * 0.55), (r * 1.25, r, r * 0.8), jitter.choice(M['rocks']), 500 + k * 7 + b)
         rubble_heap(M, f'corner.{k}', x, y, 2.0, 8, 600 + k)
-    # Low rubble in the band round the court.
     placed = 0
     tries = 0
     while placed < 26 and tries < 2000:
@@ -401,7 +376,6 @@ def scatter(M, layout):
     while tufts < 240 and tries < 5000:
         tries += 1
         x, y = jitter.uniform(-24, 24), jitter.uniform(-20, 20)
-        # Grass grows in the gaps, and at the feet of things.
         x = round(x / 2.0) * 2.0 + jitter.uniform(-0.12, 0.12) if jitter.random() < 0.5 else x
         if on_board_or_bench(x, y):
             continue

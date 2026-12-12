@@ -17,7 +17,6 @@ UNITS = os.path.join(ROOT, 'packages', 'sim', 'src', 'data', 'units.ts')
 LIVERY = os.path.join(ROOT, 'packages', 'client', 'src', 'livery.json')
 PUBLIC = os.path.join(ROOT, 'packages', 'client', 'public', 'models')
 SCRIPTS = os.path.join(ROOT, 'packages', 'client', 'art', 'units')
-# A rigged model's size limit by kind, as rig.MAX_BYTES has them.
 LIMITS = {'foot': 200_000, 'large': 300_000, 'mounted': 300_000}
 
 
@@ -50,7 +49,7 @@ def clips(path):
 def main():
     livery = json.load(open(LIVERY, encoding='utf-8'))
 
-    def colour(unit):  # a unit's own colour, or its faction's (livery.ts)
+    def colour(unit):
         own = livery['units'].get(unit, livery['default'])
         return own if own.startswith('#') else livery['factions'][own]
 

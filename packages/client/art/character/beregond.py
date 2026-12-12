@@ -60,7 +60,7 @@ def salute_victory(rig, hand='r', seconds=2.6):
     leg = b.leg
     off = b.off
     rest_wrist = rig.joint(f'wrist_{off}')
-    low = rig.lowest(b.still(), [f'hand_{off}'])  # the shield's foot as it rests
+    low = rig.lowest(b.still(), [f'hand_{off}'])
     ground = V(rest_wrist.x - 0.02, rest_wrist.y - 0.12, rest_wrist.z - low + 0.004)
     lifted = ground + V(0, 0.04, 0.6)
     k = Keys(lag={'head': 1, 'cape': 2})
@@ -72,11 +72,9 @@ def salute_victory(rig, hand='r', seconds=2.6):
     k.key(12, 'in', hips_at=V(0, -0.03 * leg, -0.1 * leg), spine=V(12, 0, 0), head=V(-8, 0, 0), cape=V(8, 0, 0),
           **{f'hand_{off}_at': ground}, **feet(b))
     k.key(17, 'out', hips_at=V(0, -0.01 * leg, -0.05 * leg), spine=V(4, 0, 0), head=V(-4, 0, 0), cape=V(2, 0, 0))
-    # The salute: the hilt before his face, the blade straight up.
     brow = b.arm(hand, b.near(-0.32, -0.62, 0.38), b.rig.aim(hand, V(0, 0.08, 1), V(b.side, 0, 0)), (0.9, 0.1, -0.4))
     k.key(26, hips_at=V(0, 0, 0.0), spine=V(-5, 0, 0), head=V(-3, 0, 0), cape=V(0, 0, 0), **brow)
     k.key(40, hips_at=V(0, 0, 0.005 * leg), spine=V(-6, 0, 0), head=V(-4, 0, 0), **brow)
-    # A gather, then the sword thrust up with a cry.
     k.key(43, hips_at=V(0, 0, -0.02 * leg), spine=V(0, 0, 0), head=V(-2, 0, 0),
           **b.arm(hand, b.near(-0.05, -0.9, 0.1), b.rig.aim(hand, *arc(40)), (0.9, 0.1, -0.4)))
     k.key(46, hips_at=V(0, 0, -0.06 * leg), spine=V(6, 0, b.yaw(-4)), head=V(2, 0, 0), cape=V(-4, 0, 0),
@@ -91,5 +89,4 @@ def salute_victory(rig, hand='r', seconds=2.6):
     return Clip(n, k)
 
 
-# Its idle and victory, as its Rig takes them (rig.py, Rig.build()).
 CLIPS = fit({'idle': wall_idle, 'victory': salute_victory})

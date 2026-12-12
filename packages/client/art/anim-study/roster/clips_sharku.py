@@ -32,9 +32,6 @@ def sharku_victory(rig, hand='r', seconds=2.4):
     return fury_victory(rig, hand, seconds, rear=0.6, out=0.3, wide=0.8, jaw=16.0)
 
 
-# B: the warg-chief --------------------------------------------------------------------------------
-
-
 def jaw(rig, degrees):
     """The warg's jaw opened `degrees` (shut when negative), as a channel."""
     return {'mount_jaw': hinged(rig, 'mount_jaw', degrees)}
@@ -62,7 +59,7 @@ def prowl_idle(rig, hand='r', seconds=2.4):
         swing = 8 * math.sin(math.tau * f / n)
         ch['mount_neck'] = ch['mount_neck'] + V(4, 0, swing)
         ch['mount_head'] = ch['mount_head'] + V(-4, 0, 0.6 * swing)
-        snap = max(max(0.0, math.sin(math.tau * (f / n - 0.3) * 2)) ** 4, 0.0)  # wide, then shut quick
+        snap = max(max(0.0, math.sin(math.tau * (f / n - 0.3) * 2)) ** 4, 0.0)
         ch.update(jaw(rig, 4 + 16 * snap - 6 * (1 - snap)))
         laugh = math.sin(math.tau * 8 * f / n)
         ch['hips'] = V(-3, 0, 0)
@@ -94,7 +91,6 @@ def howl_victory(rig, hand='r', seconds=2.4):
                    mount_head=V(-34, 0, 0), mount_tail=V(-10, 0, 0), **jaw(rig, 10))
     k.key(17, 'out', **howling, spine=V(4, 0, 0), head=V(-20, 0, 0), **up(b, -10, 0.9, out=0.3),
           **rein(b, 0.0, -0.08, 0.1))
-    # Cackling, shaking with it, the blade waved round over his head.
     for i, f in enumerate(range(20, 56, 3)):
         s = 1 if i % 2 else -1
         t = (f - 20) / 36

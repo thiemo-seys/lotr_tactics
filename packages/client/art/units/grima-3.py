@@ -22,16 +22,15 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import BOOK_BUDGET, V, bone, box, finish, lump, material, unbound  # noqa: E402
+from kit import BOOK_BUDGET, V, bone, box, finish, lump, material, unbound
 
-grima = importlib.import_module('grima')  # the 1★ model
-gear = importlib.import_module('grima-2')  # his 2★ model, for the chain
+grima = importlib.import_module('grima')
+gear = importlib.import_module('grima-2')
 M = grima.M
 
-GLOBE = 0x353331  # the palantír's dark crystal, lifted so its facets show, as Saruman's (saruman.py)
+GLOBE = 0x353331
 GLOBE_R = 0.075
 
-# His left arm drawn back and up over his shoulder, the globe on his palm.
 L_ELBOW, L_WRIST = V(0.33, 0.06, 1.18), V(0.27, 0.1, 1.37)
 
 

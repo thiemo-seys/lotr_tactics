@@ -103,8 +103,8 @@ def rage_idle(rig, hand='r', seconds=3.2):
     def pose(f):
         u = f / n
         inhale = wave(f, n, 1)
-        lift = math.sin(math.pi * min(max((u - 0.5) / 0.22, 0.0), 1.0)) ** 2  # the foot up and down
-        thump = math.exp(-((u - 0.74) / 0.04) ** 2)  # the jolt as it lands
+        lift = math.sin(math.pi * min(max((u - 0.5) / 0.22, 0.0), 1.0)) ** 2
+        thump = math.exp(-((u - 0.74) / 0.04) ** 2)
         ch = feet(b, None, V(0, -0.04, 0.26 * leg * lift))
         ch['hips_at'] = V(0.06 * leg * lift, 0, -0.05 * leg + 0.025 * leg * inhale - 0.07 * leg * thump)
         ch['hips'] = V(0, 5 * lift, 3 * wave(f, n, 1, 0.3))
@@ -128,7 +128,7 @@ def rage_victory(rig, hand='r', seconds=3.0):
     k = Keys(lag={'head': 2})
     k.key(0, **b.still())
     for start, foot in ((4, 'l'), (28, 'r')):
-        s = 1 if foot == 'l' else -1  # +X is his left: the weight goes over the other foot
+        s = 1 if foot == 'l' else -1
         k.key(start + 9, 'out', **feet(b, up if foot == 'l' else None, up if foot == 'r' else None),
               hips_at=V(-s * 0.045 * leg, 0, -0.01 * leg), hips=V(0, -s * 6, 0), spine=V(-4, s * 4, s * 6),
               head=V(-12, 0, -s * 6),

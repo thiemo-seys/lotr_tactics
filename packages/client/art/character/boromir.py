@@ -37,7 +37,7 @@ def eight_idle(rig, hand='r', seconds=2.4):
         ch['spine'] = V(4 + 3 * math.cos(phi), 5 * shift, b.yaw(-6) + 10 * wave(f, n, 2))
         ch['head'] = V(-8, -3 * shift, b.yaw(6) + 16 * wave(f, n, 1, 0.3) - 6 * wave(f, n, 2))
         ch['cape'] = V(2 + 4 * abs(math.sin(phi)), -5 * shift, 0)
-        theta = 95 + 75 * math.sin(phi)  # the blade down in front, up behind, and down again
+        theta = 95 + 75 * math.sin(phi)
         aim, edge = arc(theta, b.yaw(-28 * math.sin(2 * phi)))
         at = b.near(0.42 + 0.06 * math.cos(2 * phi), -0.4 - 0.12 * math.cos(phi), -0.25 + 0.12 * math.sin(phi))
         ch.update(b.arm(hand, at, b.rig.aim(hand, aim, edge), (0.8, 0.5, -0.4)))
@@ -73,18 +73,17 @@ def horn_victory(rig, hand='r', seconds=2.5):
                                                       world=0.0))
     k.key(n, hips_at=V(0, 0, -0.005 * leg), spine=V(-12, 0, 0), head=V(-20, 0, 0), cape=V(6, 0, 0),
           **axe_up(b, 0.96, -10, out=0.45), **b.arm(off, b.near(0.42, -0.05, 0.92, off), world=0.0))
-    # How far the horn is from where it rests on the chest to the lips, as the `horn` style does it.
     at_lips = Keys().key(5, u=0.0).key(13, 'out', u=1.0).key(40, u=1.0).key(46, 'smooth', u=0.0)
     lifted = turn_of((-10, 0, 0))
 
     def pose(f):
         ch = k(f)
         u = at_lips.value('u', f)
-        if u > 0:  # between where the keys hold it on the chest and the lips, in the model's frame
+        if u > 0:
             motions = rig.solve(ch)
             chest, head = motions['spine'], motions['head']
             sounding = head.turn @ lifted
-            at = head(mouth) + head.turn @ V(0, -0.012, 0) - sounding @ (piece - wrist)  # just clear of the beard
+            at = head(mouth) + head.turn @ V(0, -0.012, 0) - sounding @ (piece - wrist)
             ch[f'hand_{off}_at'] = chest(Vector(ch[f'hand_{off}_at'])).lerp(at, u)
             ch[f'hand_{off}_aim'] = (chest.turn @ Quaternion(ch[f'hand_{off}_aim'])).slerp(sounding, u)
             ch[f'elbow_{off}'] = chest.turn @ Vector(ch.get(f'elbow_{off}', b.rest[f'elbow_{off}']))
@@ -94,5 +93,4 @@ def horn_victory(rig, hand='r', seconds=2.5):
     return Clip(n, pose)
 
 
-# Its idle and victory, as its Rig takes them (rig.py, Rig.build()).
 CLIPS = fit({'idle': eight_idle, 'victory': horn_victory}, **FIT)

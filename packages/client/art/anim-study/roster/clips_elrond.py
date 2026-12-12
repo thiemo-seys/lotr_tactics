@@ -19,10 +19,8 @@ from rig import Clip, V
 
 from clips_gandalf import berserker_staff_idle, berserker_staff_victory, off_hand, staff
 
-HAND = 'l'  # the staff's; the right hand is open
+HAND = 'l'
 
-# His open hand, which stands raised with the palm to the front: held out to ward, flung wide, drawn
-# in as he gathers, back as the staff comes down, and raised in blessing at the end.
 PALM = {
     'guard': ((0.12, -0.55, 0.25), None, (0.8, 0.1, -0.6)),
     'wide': ((0.75, 0.05, 0.5), None, (0.6, 0.4, -0.7)),
@@ -50,8 +48,8 @@ def lord_idle(rig, hand=HAND, seconds=3.0):
 
     def pose(f):
         u = f / n
-        across = math.cos(math.tau * u)  # 1: out on his right; -1: across to his left
-        push = math.cos(math.tau * u) ** 8  # at each end of the sweep
+        across = math.cos(math.tau * u)
+        push = math.cos(math.tau * u) ** 8
         ch = b.planted()
         ch['hips_at'] = V(-0.05 * leg * across, -0.015 * leg * push, -0.05 * leg)
         ch['hips'] = V(2, 2.5 * across, -10 * across)
@@ -75,18 +73,15 @@ def lord_victory(rig, hand=HAND, seconds=2.6):
     k = Keys(lag={'head': 1})
     k.key(0, **b.still())
     k.key(0, **p.planted())
-    # The bow, the hand to his breast.
     k.key(12, hips_at=V(0, 0.03 * leg, -0.08 * leg), hips=V(10, 0, 0), spine=V(24, 0, 0), head=V(14, 0, 0),
           **off_hand(b, -0.35, -0.5, -0.35, None, (0.8, 0.1, -0.5)), **staff(b, p, -0.04, 0.0, 0.0, 4))
     k.key(18, hips_at=V(0, 0.03 * leg, -0.08 * leg), hips=V(10, 0, 0), spine=V(25, 0, 0), head=V(16, 0, 0))
-    # The sweep up: low by his knee, out in front, high overhead; the staff rising with it.
     k.key(25, 'in', hips_at=V(0, 0, -0.06 * leg), hips=V(4, 0, 0), spine=V(10, 0, 0), head=V(2, 0, 0),
           **off_hand(b, 0.45, -0.45, -0.7, None, (0.8, 0.2, -0.4)), **staff(b, p, 0.0, -0.05, 0.35, 0))
     k.key(32, hips_at=V(0, 0, 0.0), hips=V(0, 0, 0), spine=V(-6, 0, 0), head=V(-10, 0, 0),
           **off_hand(b, 0.4, -0.7, 0.2, None, (0.8, 0.1, -0.6)), **staff(b, p, 0.05, -0.08, 0.6, -3))
     k.key(39, 'out', hips_at=V(0, 0, 0.03 * leg), spine=V(-12, 0, 0), head=V(-20, 0, 0),
           **off_hand(b, 0.3, -0.25, 1.0, None, (0.9, 0.2, -0.3)), **staff(b, p, 0.05, -0.08, 0.75, -4))
-    # The staff struck down as the hand reaches the top.
     k.key(43, 'in', hips_at=V(0, 0, -0.03 * leg), spine=V(-8, 0, 0), head=V(-16, 0, 0), **p.planted())
     k.key(49, 'out', hips_at=V(0, 0, 0.01 * leg), spine=V(-10, 0, 0), head=V(-18, 0, 0),
           **off_hand(b, 0.32, -0.25, 0.97, None))

@@ -9,7 +9,7 @@ import random
 import sys
 
 sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')]
-from arena import (  # noqa: E402
+from arena import (
     FLOOR_TOP,
     Layout,
     blob,
@@ -26,7 +26,7 @@ from arena import (  # noqa: E402
     tuft,
     zone,
 )
-from kit import V, material, reset  # noqa: E402
+from kit import V, material, reset
 
 FLOOR = (10.0, 11.0)
 
@@ -84,14 +84,12 @@ def mallorn(M, layout, name, x, y, radius, seed, canopy=True):
         rx, ry = x + math.cos(a) * out, y + math.sin(a) * out
         reach = radius * jitter.uniform(1.0, 1.6)
         ex, ey = x + math.cos(a) * (out + reach), y + math.sin(a) * (out + reach)
-        # A root buttress: a sloping fin from the trunk down to the grass.
         verts = [V(rx, ry, base.z + 2.2), V(ex, ey, height(ex, ey) - 0.1), V(rx + math.cos(a + 1.57) * 0.35, ry + math.sin(a + 1.57) * 0.35, base.z), V(rx - math.cos(a + 1.57) * 0.35, ry - math.sin(a + 1.57) * 0.35, base.z)]
         from kit import part
 
         part(f'{name}.root{k}', verts, [(0, 2, 1), (0, 1, 3)], M['barkdark'], inside=V(x, y, base.z + 1))
     if canopy:
         for k in range(4):
-            # Boughs reach away from the glade, never over the board.
             a = math.atan2(y, x) + math.radians(-80 + 53 * k + jitter.uniform(-12, 12))
             z = base.z + jitter.uniform(9, 16)
             d = radius + jitter.uniform(2.5, 5.0)
@@ -104,7 +102,6 @@ def trees(M, layout):
     for k, (x, y, r) in enumerate(ring):
         base = mallorn(M, layout, f'mallorn{k}', x, y, r, 100 + k)
         if k == 1:
-            # A flet round this one, high up, with a white rail.
             from kit import ellipse
             from kit import part
 
@@ -143,7 +140,6 @@ def lantern(M, name, x, y, z, height):
 
 
 def lanterns(M, layout):
-    # Tall ones beyond the band; short ones in it, under knee height.
     for k, (x, y) in enumerate([(-8.0, 12.2), (8.0, 12.2), (-11.6, -8.0), (11.6, -8.0), (-11.4, 8.0), (11.4, 8.0), (-1.5, -12.6), (-12.0, 2.0)]):
         layout.take(x, y, 0.4)
         lantern(M, f'lantern{k}', x, y, height(x, y) if zone(x, y) == 'open' else FLOOR_TOP, 2.6)
@@ -169,7 +165,6 @@ def floor_cover(M, layout):
         if on_paving(x, y) or not layout.free(x, y, 0.2):
             continue
         z = height(x, y)
-        # A flower: a little star of petals on a short stem.
         stem = jitter.uniform(0.12, 0.32)
         mat = M['flowers'][0 if jitter.random() < 0.55 else 1]
         cone(f'flower{placed}', V(x, y, z + stem), 0.11, -0.08, mat, n=5, seed=placed)

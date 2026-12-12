@@ -24,17 +24,13 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import LARGE_BOOK_BUDGET, MAIL, V, finish, loft, material, part, unbound  # noqa: E402
+from kit import LARGE_BOOK_BUDGET, MAIL, V, finish, loft, material, part, unbound
 
-olog = importlib.import_module('olog-hai')  # the 1★ model
-gear = importlib.import_module('olog-hai-2')  # its 2★ model, for the spikes
+olog = importlib.import_module('olog-hai')
+gear = importlib.import_module('olog-hai-2')
 M = olog.M
 
-# The hauberk's skirt, in rings of ten round it at the measure it is built in, before it stoops: z,
-# half-width, half-depth and centre y, from under the belt down, flaring over the hips to its hem.
 SKIRT = [(1.02, 0.44, 0.33, -0.01), (0.86, 0.45, 0.33, 0.0), (0.66, 0.47, 0.34, 0.01)]
-# The hood of mail, falling from under the cap's rim at the back of its head to the gorget: its rows,
-# each the head's measure (olog.h()) from its left round behind to its right.
 HOOD_TOP = [(0.17, 0.0, 0.25), (0.13, 0.12, 0.25), (0.0, 0.17, 0.25), (-0.13, 0.12, 0.25), (-0.17, 0.0, 0.25)]
 
 
@@ -46,7 +42,6 @@ def mail():
     verts, faces, _ = loft(rings)
     with olog.bone('hips'):
         part('hauberk', verts, faces, M['mail'], inside=lambda c: V(0, 0.0, c.z))
-    # The hood: from under the cap's rim behind, down and out to the top of the gorget.
     top = [olog.h(x, y, z) for x, y, z in HOOD_TOP]
     neck = olog.hunched(olog.NECK)
     low = []

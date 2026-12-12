@@ -18,15 +18,14 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ART = os.path.join(HERE, '..', '..')
 sys.path[:0] = [ART, os.path.join(ART, 'units'), HERE, os.path.join(HERE, '..')]
 
-import rig as rig_kit  # noqa: E402
+import rig as rig_kit
 
 rig_kit.LENGTHS['idle'] = (1.5, 4.0)
 for kind, limit in list(rig_kit.MAX_BYTES.items()):
     rig_kit.MAX_BYTES[kind] = limit * 13 // 10
 
-from kit import LARGE_BUDGET, MOUNTED_BUDGET, UNIT_BUDGET, finish  # noqa: E402
+from kit import LARGE_BUDGET, MOUNTED_BUDGET, UNIT_BUDGET, finish
 
-# The triangle budget a unit's own script passes finish(), by its rig's kind.
 BUDGETS = {'foot': UNIT_BUDGET, 'mounted': MOUNTED_BUDGET, 'large': LARGE_BUDGET}
 
 

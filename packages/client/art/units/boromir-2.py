@@ -28,28 +28,22 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import GEAR_BUDGET, V, finish, loft, part  # noqa: E402
+from kit import GEAR_BUDGET, V, finish, loft, part
 
-boromir = importlib.import_module('boromir')  # the 1★ model, which this one is with his gear
-M = boromir.M  # its materials, made as it builds
+boromir = importlib.import_module('boromir')
+M = boromir.M
 
 
-# The gear for 2 stars: his helm --------------------------------------------------------------------
-
-# Each ring of eight round his head: its height at the front, at the sides and at the back, then its
-# half-width, half-depth and centre y. The lower edge sits just over his brows in front and comes
-# down over his hair behind; the brow band, between the first two rings, is `trim`; the bowl rises
-# high above his head and closes in a blunt point.
 HELM = [
-    ((1.318, 1.288, 1.25), 0.166, 0.168, 0.004),  # the lower edge
-    ((1.352, 1.324, 1.29), 0.164, 0.166, 0.004),  # the top of the brow band
-    ((1.43, 1.43, 1.43), 0.158, 0.16, 0.008),  # the bowl
+    ((1.318, 1.288, 1.25), 0.166, 0.168, 0.004),
+    ((1.352, 1.324, 1.29), 0.164, 0.166, 0.004),
+    ((1.43, 1.43, 1.43), 0.158, 0.16, 0.008),
     ((1.52, 1.52, 1.52), 0.132, 0.136, 0.012),
     ((1.588, 1.588, 1.588), 0.08, 0.084, 0.016),
 ]
 HELM_TOP = V(0, 0.018, 1.628)
-HELM_BANDS = [1, 0, 0, 0]  # the brow band in trim, the bowl steel
-NECK_GUARD = (0.075, 0.045)  # how far the neck-guard reaches down and out behind
+HELM_BANDS = [1, 0, 0, 0]
+NECK_GUARD = (0.075, 0.045)
 
 
 def helm_ring(heights, rx, ry, cy):
@@ -73,17 +67,15 @@ def helm():
     face_mats += [0] * 8
     part('helm', verts, faces, [M['steel'], M['trim']], face_mats, inside=lambda c: V(0, 0.01, c.z))
 
-    # The neck-guard: the back of the lower edge, from one side round to the other, flared down and
-    # out over his hair.
     down, out = NECK_GUARD
-    edge = [rings[0][i] for i in (0, 1, 2, 3)]  # behind his left ear, round the back to his right
+    edge = [rings[0][i] for i in (0, 1, 2, 3)]
     flare = [p + V(0, 0, -down) + out * V(p.x, p.y - 0.004, 0).normalized() for p in edge]
     verts, faces, _ = loft([edge, flare], closed=False)
     part('neck-guard', verts, faces, M['steel'], inside=lambda c: V(0, 0.0, c.z + 0.05))
 
 
 def main():
-    rig = boromir.build(helm=helm)  # the 1★ Boromir, wearing his helm
+    rig = boromir.build(helm=helm)
     finish('boromir-2', budget=GEAR_BUDGET, rig=rig.geared())
 
 

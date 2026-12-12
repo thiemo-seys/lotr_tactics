@@ -24,15 +24,15 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import MOUNTED_GEAR_BUDGET, V, bone, cone, finish, loft, material, part  # noqa: E402
+from kit import MOUNTED_GEAR_BUDGET, V, bone, cone, finish, loft, material, part
 
-bandobras = importlib.import_module('bandobras')  # the 1★ model, which this one is with his gear
+bandobras = importlib.import_module('bandobras')
 M = bandobras.M
 
-PLANK = 0x6E4A30  # the buckler's wood, darker than the horse's coat behind it
+PLANK = 0x6E4A30
 
 RADIUS = 0.125
-FACING = V(0.75, -0.55, 0.18).normalized()  # out to his left, forward and a little up
+FACING = V(0.75, -0.55, 0.18).normalized()
 SIDES = 8
 
 
@@ -49,7 +49,6 @@ def buckler():
                 for a in (math.tau * (k + 0.5) / SIDES for k in range(SIDES))]
 
     with bone('forearm_l'):
-        # The face, a shallow cone, and its back, flat; the rim a band of trim round its edge.
         face = ring(RADIUS * 0.9, 0.012)
         verts = face + [centre + 0.03 * FACING]
         part('buckler', verts, [(i, (i + 1) % SIDES, SIDES) for i in range(SIDES)], M['plank'], outward=FACING)

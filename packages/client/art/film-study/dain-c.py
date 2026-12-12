@@ -36,8 +36,8 @@ from mathutils import Matrix, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..'))
-from clips import hanging, tweened  # noqa: E402
-from kit import (  # noqa: E402
+from clips import hanging, tweened
+from kit import (
     MOUNTED_BOOK_BUDGET,
     V,
     bent_tube,
@@ -54,21 +54,19 @@ from kit import (  # noqa: E402
     tube,
     wind,
 )
-from mounts import jointed_leg, mount_rig  # noqa: E402
-from rig import Rig, hold, joint  # noqa: E402
+from mounts import jointed_leg, mount_rig
+from rig import Rig, hold, joint
 
-# Design a, for his head, beard, braids, plate and materials.
 _spec = importlib.util.spec_from_file_location('dain_a', os.path.join(HERE, 'dain-a.py'))
 A = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(A)
 M = A.M
 
-# The boar's colours (sRGB).
-HIDE = 0x4A3A2E  # dark brown
-BRISTLE = 0x221C18  # its crest of bristles, near black
-SNOUT = 0x6A4A42  # the flat of its snout
-TUSK = 0xDCD2B8  # ivory
-IRON = 0x5A5F66  # its armour
+HIDE = 0x4A3A2E
+BRISTLE = 0x221C18
+SNOUT = 0x6A4A42
+TUSK = 0xDCD2B8
+IRON = 0x5A5F66
 
 
 def make_materials():
@@ -114,11 +112,6 @@ def bend(root, end, upper, lower, pole):
     return root + along * axis + out * side
 
 
-# The boar -----------------------------------------------------------------------------------------
-#
-# Big, deep and short-legged, higher at the shoulders than at the rump, nose to tail inside the hex.
-# It faces -Y, so its left is +X.
-
 C8 = math.cos(math.pi / 8)
 
 
@@ -137,15 +130,13 @@ def ring8(y, top, bottom, half, k_top=1.0, k_bottom=1.0, grow=0.0):
     return ring
 
 
-# The body in rings across it, from the breast to the rump: y, the top (the line of the back), the
-# bottom (the chest and belly), the half-width, and how wide the top and bottom facets are.
 BODY = [
-    (-0.44, 0.6, 0.29, 0.18, 0.7, 0.6),  # the breast
-    (-0.31, 0.75, 0.23, 0.27, 0.6, 0.6),  # the shoulders, a hump, the chest deep
-    (-0.08, 0.72, 0.23, 0.295, 0.85, 0.75),  # the ribs, a barrel
-    (0.14, 0.67, 0.25, 0.285, 0.9, 0.75),  # the belly
-    (0.32, 0.63, 0.29, 0.25, 0.85, 0.7),  # the haunches
-    (0.45, 0.57, 0.33, 0.165, 0.7, 0.6),  # the rump
+    (-0.44, 0.6, 0.29, 0.18, 0.7, 0.6),
+    (-0.31, 0.75, 0.23, 0.27, 0.6, 0.6),
+    (-0.08, 0.72, 0.23, 0.295, 0.85, 0.75),
+    (0.14, 0.67, 0.25, 0.285, 0.9, 0.75),
+    (0.32, 0.63, 0.29, 0.25, 0.85, 0.7),
+    (0.45, 0.57, 0.33, 0.165, 0.7, 0.6),
 ]
 BREAST, RUMP = V(0, -0.49, 0.45), V(0, 0.5, 0.45)
 
@@ -176,8 +167,6 @@ def boar_body():
     part('boar-body', verts, faces, M['hide'])
 
 
-# The neck: the crest (y, z), the throat (y, z) and the half-width, from inside the body to the back
-# of the skull: short and thick, carrying the head low.
 NECK = [
     ((-0.31, 0.74), (-0.42, 0.3), 0.22),
     ((-0.47, 0.69), (-0.55, 0.31), 0.2),
@@ -204,9 +193,6 @@ def boar_neck():
     part('boar-neck', verts, faces, M['hide'], inside=inside)
 
 
-# The head, a heavy wedge carried low, from the back of the skull to the flat of the snout. Each
-# section: t along it, how high the ridge stands above the line and how far below it the jaw-line is,
-# and the half-width at the brow and at the jaw-line.
 SKULL_BACK, SNOUT_END = V(0, -0.57, 0.51), V(0, -0.85, 0.29)
 ALONG = SNOUT_END - SKULL_BACK
 FORE = ALONG.normalized()
@@ -214,9 +200,9 @@ SIDE = V(1, 0, 0)
 UP = FORE.cross(SIDE)
 HEAD = [
     (0.0, 0.14, 0.15, 0.15, 0.17),
-    (0.35, 0.105, 0.115, 0.13, 0.14),  # the eyes
+    (0.35, 0.105, 0.115, 0.13, 0.14),
     (0.7, 0.072, 0.08, 0.088, 0.1),
-    (1.0, 0.07, 0.064, 0.082, 0.082),  # the snout's flat end
+    (1.0, 0.07, 0.064, 0.082, 0.082),
 ]
 
 
@@ -235,11 +221,10 @@ def boar_head():
     faces = wind(verts, faces, inside=nearest_on_polyline([SKULL_BACK, SNOUT_END]))
     face_mats = [0] * len(faces)
     last = (len(rings) - 1) * 6
-    faces += wind(verts, [tuple(range(last, last + 6))], outward=FORE)  # the flat of the snout
+    faces += wind(verts, [tuple(range(last, last + 6))], outward=FORE)
     face_mats.append(1)
     part('boar-head', verts, faces, [M['hide'], M['snout']], face_mats)
 
-    # Tusks, curving up and back out of the jaw either side of the snout.
     for s in (-1, 1):
         root = hp(0.76, -0.045, s * 0.085)
         points = [root, root + 0.045 * FORE + s * 0.045 * SIDE + 0.035 * UP,
@@ -247,7 +232,6 @@ def boar_head():
         bent_tube(f'tusk-{s}', points, [0.03, 0.025, 0.017], M['tusk'], n=3, phase=90,
                   end=root - 0.025 * FORE + s * 0.085 * SIDE + 0.22 * UP)
 
-    # Small ears, laid back.
     spikes = []
     for s in (-1, 1):
         root = hp(0.08, 0.115, s * 0.1)
@@ -255,7 +239,6 @@ def boar_head():
         spikes.append((base, root - 0.11 * FORE + 0.06 * UP + s * 0.08 * SIDE))
     tufts('boar-ears', spikes, M['hide'])
 
-    # Small dark eyes under the brow plate.
     for s in (-1, 1):
         c = hp(0.36, 0.04, s * 0.132)
         verts = [c + 0.02 * FORE, c - 0.02 * FORE + 0.012 * UP, c - 0.02 * FORE - 0.012 * UP]
@@ -306,7 +289,7 @@ def peytral():
     rows = []
     for y, grow in ((-0.43, 0.02), (-0.33, 0.02)):
         ring = ring8(*body_row(y), grow=grow)
-        rows.append([ring[i] for i in (3, 4, 5, 6, 7, 0)])  # round its sides and under its breast
+        rows.append([ring[i] for i in (3, 4, 5, 6, 7, 0)])
     verts, faces, _ = loft(rows, closed=False)
     face_mats = [0] * len(faces)
     part('peytral', verts, faces, [M['barding']], face_mats, inside=lambda c: V(0, c.y, 0.42))
@@ -320,8 +303,6 @@ def boar_tail():
     bent_tube('boar-tail', TAIL, [0.032, 0.024, 0.017], M['bristle'], n=3, phase=90, end=TAIL_END)
 
 
-# Legs, from inside the body to the hoof: the shoulder or hip, the elbow or stifle, the wrist or hock
-# and the pastern; short and stout.
 FORELEG = [V(0, -0.3, 0.44), V(0.01, -0.26, 0.25), V(0.01, -0.3, 0.1), V(0.015, -0.32, 0.035)]
 HINDLEG = [V(0, 0.31, 0.46), V(0.02, 0.21, 0.28), V(0.015, 0.37, 0.12), V(0.015, 0.35, 0.035)]
 FORE_RADII = [(0.1, 0.118), (0.07, 0.078), (0.05, 0.056), (0.05, 0.054)]
@@ -412,14 +393,9 @@ def boar():
     return seat, mount_rig(chains, bones=BOAR_BONES, bends=BOAR_BENDS)
 
 
-# Dáin, in the saddle ------------------------------------------------------------------------------
-#
-# His upper body is design a's, built where it stands (its hips at STAND) and lifted into the saddle
-# (seated()), leaning forward a little; his legs are built astride the boar.
-
-STAND = 0.31  # the height of design a's body that sits on the saddle
-LEAN = 6  # degrees he leans forward from his hips
-RIDER = 0.8  # how big he is drawn on the boar, so the boar reads as big and he as its rider
+STAND = 0.31
+LEAN = 6
+RIDER = 0.8
 
 
 def seated(seat):
@@ -430,21 +406,18 @@ def seated(seat):
     return Matrix.Translation(seat + V(0, 0.01, 0.01)) @ size @ tip @ Matrix.Translation(-pivot)
 
 
-# His hauberk in the saddle, in the frame he stands in: the ring round his hips on the saddle, the
-# belt, and design a's breastplate above; the tabard hangs from the belt over the boar's withers.
 TORSO = [
-    (0.3, 0.265, 0.225, 0.0),  # round his hips, in the saddle
-    (0.43, 0.282, 0.24, -0.005),  # belt, lower edge
-    (0.5, 0.29, 0.248, -0.005),  # belt, upper edge
+    (0.3, 0.265, 0.225, 0.0),
+    (0.43, 0.282, 0.24, -0.005),
+    (0.5, 0.29, 0.248, -0.005),
 ]
-TABARD = (4, 5, 6)  # the faces round his front under the belt
+TABARD = (4, 5, 6)
 
 
 def torso():
     rings = A.barrel(TORSO)
     verts, faces, bands = loft(rings)
     face_mats = [1 if b == 1 else 2 if i % 8 in TABARD else 0 for i, b in enumerate(bands)]
-    # The tabard hangs below his hips over the boar's withers, longest in the middle.
     first = len(verts)
     for k, drop in enumerate((0.08, 0.16, 0.16, 0.08)):
         p = rings[0][4 + k]
@@ -462,11 +435,10 @@ def torso():
     joint('waist', V(0, 0.15, 0.465))
 
 
-# His arms, in the frame he stands in: the hammer raised in his right fist, a rein in his left.
 UPPER_ARM, FOREARM = 0.22, 0.3
 R_SHOULDER, L_SHOULDER = V(-0.30, 0.02, 0.64), V(0.30, 0.02, 0.64)
 HAMMER_FIST = V(-0.42, -0.2, 0.78)
-HAFT = V(-0.18, 0.06, 1.0).normalized()  # up from his fist, leaning out and back a little
+HAFT = V(-0.18, 0.06, 1.0).normalized()
 FACE_OUT = V(-1.0, -0.25, 0.0)
 HEAD_AT, BUTT_AT = 0.42, -0.16
 REIN_FIST = V(0.16, -0.36, 0.42)
@@ -528,8 +500,6 @@ def rein(held, knot):
         part('rein', verts, [(0, 1, 4, 3), (1, 2, 5, 4)], M['leather'], outward=V(1, 0, 0))
 
 
-# His legs astride the boar: thighs forward and out over the cloth, knees gripping, feet tucked back,
-# in the model's frame from the seat.
 HIP, KNEE, ANKLE = V(0.1, 0.03, 0.035), V(0.33, -0.12, -0.1), V(0.36, 0.04, -0.27)
 
 
@@ -552,9 +522,6 @@ def legs(seat):
         joint(f'toe_{side}', heel + 0.1 * Vector(axes[0]).normalized())
 
 
-# His clips (../clips.py), the library's mounted ones: the boar breathing, galloping, tossing its head
-# as he cuts down with the hammer on his right, and for his cast a leap that comes down in a slam; kept
-# in the hex between frames, and his beard hanging from his chin.
 CLIPS = hanging(tweened({
     'idle': ('saddle', {}),
     'move': ('gallop', {}),

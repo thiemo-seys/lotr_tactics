@@ -36,28 +36,22 @@ import bpy
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import GEAR_BUDGET, V, finish, loft, material, part  # noqa: E402
+from kit import GEAR_BUDGET, V, finish, loft, material, part
 
-eowyn = importlib.import_module('eowyn')  # the 1★ model, which this one is with her gear
-M = eowyn.M  # her materials, made as she builds
+eowyn = importlib.import_module('eowyn')
+M = eowyn.M
 
-CORSLET = 0xA7B0B9  # the fair corslet, bright as polished steel, lighter than the mail of the 1★
+CORSLET = 0xA7B0B9
 
 
-# The gear for 2 stars: the fair corslet ----------------------------------------------------------
-
-# Its skirt, flaring from under the body of the corslet to the middle of her calves in twelve
-# heavy folds: z, half-width, half-depth, centre y and the depth of the folds. The top ring is hidden
-# under the corslet's body. The hem is bound in trim, a rolled edge standing out from the mail, so
-# its top catches the light from the game's camera.
 SKIRT = [
     (0.64, 0.15, 0.12, 0.0, 0.0),
     (0.5, 0.208, 0.178, 0.004, 0.01),
-    (0.355, 0.244, 0.214, 0.01, 0.015),  # the foot of the mail
-    (0.348, 0.262, 0.232, 0.012, 0.016),  # the top of the hem, stepping out
-    (0.3, 0.268, 0.238, 0.012, 0.016),  # its lower edge, over the boots
+    (0.355, 0.244, 0.214, 0.01, 0.015),
+    (0.348, 0.262, 0.232, 0.012, 0.016),
+    (0.3, 0.268, 0.238, 0.012, 0.016),
 ]
-SKIRT_BANDS = [0, 0, 1, 1]  # the corslet, then the hem
+SKIRT_BANDS = [0, 0, 1, 1]
 
 
 def corslet():
@@ -66,9 +60,6 @@ def corslet():
     the corslet's steel takes the mail's place in her materials, and they are made in it."""
     M['corslet'] = material('corslet', CORSLET, roughness=0.55, metallic=0.1)
     M['mail'] = M['corslet']
-    # Her thighs, made before it, are in its steel too, as the long skirt split for riding wraps them:
-    # in the 1★'s green they showed through the front of the skirt as each swings forward in a stride
-    # or a kneel, where under the green kirtle they didn't show.
     for side in ('left', 'right'):
         bpy.data.objects[f'thigh-{side}'].data.materials[0] = M['corslet']
     rings = []
@@ -85,7 +76,7 @@ def corslet():
 
 
 def main():
-    rig = eowyn.build(corslet=corslet)  # the 1★ Éowyn, in the corslet
+    rig = eowyn.build(corslet=corslet)
     finish('eowyn-2', budget=GEAR_BUDGET, rig=rig.geared())
 
 

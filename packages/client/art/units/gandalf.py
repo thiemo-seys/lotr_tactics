@@ -52,7 +52,7 @@ import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from kit import (  # noqa: E402
+from kit import (
     BOOTS,
     EYES,
     LEATHER,
@@ -74,19 +74,17 @@ from kit import (  # noqa: E402
     trim_material,
     tube,
 )
-from clips import fit, hanging, resting, robed  # noqa: E402
-from rig import Rig, hold, joint  # noqa: E402
+from clips import fit, hanging, resting, robed
+from rig import Rig, hold, joint
 
-# Gandalf's own colours (sRGB); the rest come from the kit. The greys are warm, so they read as wool
-# and neither as steel nor, in the game's cool light, as a washed-out blue.
 CLOAK = 0x6C6862
 ROBE = 0x8E897F
 HAIR = 0xDCD8CF
 SKIN = 0xD8A88C
-LIGHT = 0xEDEDE8  # a cold white, not blue
+LIGHT = 0xEDEDE8
 HATBAND = 0x3D3631
 
-M = {}  # materials by name, made once the scene is reset
+M = {}
 
 
 def make_materials():
@@ -102,14 +100,10 @@ def make_materials():
         hatband=material('hatband', HATBAND, roughness=0.9),
         wood=material('wood', WOOD, roughness=0.85),
         light=material('light', LIGHT, roughness=0.6, emission=LIGHT, emission_strength=1.0),
-        trim=trim_material(),  # fittings, recoloured by star
+        trim=trim_material(),
     )
 
 
-# Helpers -------------------------------------------------------------------------------------------
-
-# He stoops: above the small of his back the body is carried forward, more the higher it is, up to
-# STOOP at the base of his neck. His head and hat are carried forward by all of it.
 STOOP_FROM, STOOP_TO, STOOP = 0.62, 1.12, 0.07
 
 
@@ -163,31 +157,16 @@ def rod_rings(stations, n, twist=0.0):
     return rings
 
 
-# Body: a robe to the ground, a mantle over the shoulders and a long cloak down his back ----------------
-
-# The robe from the belt up, in octagons: z, half-width, half-depth and centre y. The belt is the
-# first band. It bends at the belt: the belt on his hips, and the chest on his spine from a ring
-# inside the belt (INSIDE_BELT) up, in as many bands as it had, so the bend costs no triangles. It
-# stops at his shoulders, open at the top: above them the mantle and the scarf close over it, so a
-# band up to his neck would never be seen.
 ROBE_RINGS = [
-    (0.70, 0.188, 0.16, 0.0),  # belt, lower edge
-    (0.78, 0.198, 0.168, 0.0),  # belt, upper edge
-    (1.03, 0.215, 0.152, 0.01),  # shoulders, inside the mantle
+    (0.70, 0.188, 0.16, 0.0),
+    (0.78, 0.198, 0.168, 0.0),
+    (1.03, 0.215, 0.152, 0.01),
 ]
 INSIDE_BELT = (0.712, 0.178, 0.15, 0.0)
-# His spine bends about the back of his waist, so his chest stays down inside his belt in front as he
-# leans back and behind as he bends forward.
 PELVIS, WAIST = V(0, 0.0, 0.64), V(0, 0.1, 0.75)
 
-# The skirt below the belt, in twelve pleats that are deepest at the hem and gone at the waist, where
-# the belt hides its top: z, half-width, half-depth, centre y and the depth of the pleats. It is in two
-# pieces: the robe below the knees on its own bone, which hangs plumb under him (../clips.py, robed()),
-# from the middle of the knees' ring to the middle of the hem; and the skirt above on his hips,
-# reaching down inside it to a ring a little inside the robe (KNEES_INSIDE), so no gap opens as he
-# sinks into it.
 SKIRT = [
-    (0.0, 0.272, 0.248, 0.02, 0.024),  # the hem, on the ground
+    (0.0, 0.272, 0.248, 0.02, 0.024),
     (0.36, 0.232, 0.205, 0.012, 0.012),
     (0.72, 0.17, 0.145, 0.0, 0.0),
 ]
@@ -228,12 +207,9 @@ def robe():
     joint('robe_foot', ROBE_FOOT)
 
 
-# Heavy boots, of which only the toes show under the hem. His legs are hidden under the robe: only
-# their joints are marked, the hip, the knee a little forward of the line from it to the ankle, so it
-# bends forward, the ankle in the boot and the toe it rolls over.
 RIGHT_ANKLE, RIGHT_YAW = V(-0.10, -0.15, 0.10), -12
 LEFT_ANKLE, LEFT_YAW = V(0.105, -0.135, 0.10), 10
-BOOT_RINGS = [  # height, then the right half of the outline: side, heel, toe
+BOOT_RINGS = [
     (0.0, [(0.074, -0.02), (0.064, 0.07), (0.058, -0.142)]),
     (0.064, [(0.074, -0.01), (0.064, 0.07), (0.054, -0.106)]),
     (0.14, [(0.068, 0.0), (0.06, 0.066), (0.054, -0.05)]),
@@ -259,8 +235,6 @@ def boot(name, ankle, yaw):
 
 
 def mantle():
-    # The cloak's shoulders, eight points round from his left (+X); the back rises, the front dips
-    # under the beard.
     neck_z = [1.15, 1.16, 1.175, 1.16, 1.15, 1.14, 1.13, 1.14]
     neck = ellipse(0, 0.02, 0, 0.128, 0.118, 8, 0, neck_z)
     shoulder_z = [1.035, 1.045, 1.06, 1.045, 1.035, 1.03, 1.02, 1.03]
@@ -271,12 +245,6 @@ def mantle():
         part('mantle', verts, faces, M['cloak'], inside=V(0, 0.02, 0.9))
 
 
-# The cloak down his back to the ground, in four folds, in three pieces that bend as the robe does:
-# from his shoulders to below his belt on the spine; from inside it down to below the knees on the
-# hips; and the rest, from outside that above the knees down to the ground, on the robe's bone. Each
-# piece's levels: z at the middle and at the edges, half-width, half-depth, centre y, how far short of
-# the sides it stops (degrees) and the folds' depth. Each piece is one band, which costs a band more
-# than the cloak in one piece had.
 CLOAK_PIECES = [
     ('spine', [(1.01, 0.97, 0.262, 0.19, 0.03, 24, 0.0), (0.70, 0.70, 0.291, 0.238, 0.033, 17, 0.02)]),
     ('hips', [(0.80, 0.79, 0.272, 0.214, 0.032, 19, 0.013), (0.40, 0.425, 0.315, 0.272, 0.038, 12, 0.035)]),
@@ -300,15 +268,14 @@ def cloak():
             part(f'cloak-{bone_name}', verts, faces, M['cloak'], inside=lambda c: V(0, 0, c.z))
 
 
-BUCKLE_AT = 0.5  # how far along the belt's front-right facet the buckle is, from the front
-CLASP = (V(-0.198, -0.138, 0.962), V(-0.62, -0.74, 0.25))  # the cloak's clasp: where, and facing
+BUCKLE_AT = 0.5
+CLASP = (V(-0.198, -0.138, 0.962), V(-0.62, -0.74, 0.25))
 
 
 def fittings():
     """The buckle of his belt, on its front-right face beside the beard, and the clasp that pins his
     cloak at the front of his right shoulder, where the mantle turns from his chest to his arm. The
     buckle goes with the belt, on his hips, and the clasp with the mantle, on his spine."""
-    # The belt's facet between the octagon's points at 202.5 and 247.5 degrees, half-way up.
     z = (ROBE_RINGS[0][0] + ROBE_RINGS[1][0]) / 2
     rx = (ROBE_RINGS[0][1] + ROBE_RINGS[1][1]) / 2
     ry = (ROBE_RINGS[0][2] + ROBE_RINGS[1][2]) / 2
@@ -319,7 +286,6 @@ def fittings():
     with bone('hips'):
         box('buckle', centre, [out, along, V(0, 0, 1)], (0.009, 0.024, 0.032), M['trim'], 0.7)
 
-    # The clasp: a round boss on the mantle's corner, facing out, forward and a little up.
     centre, out = CLASP
     out = out.normalized()
     with bone('spine'):
@@ -327,7 +293,6 @@ def fittings():
 
 
 def scarf():
-    # Wound thickly round his neck over the cloak, under the beard.
     rings = [
         ellipse(0, 0.02, 1.062, 0.166, 0.153, 8, 22.5),
         ellipse(0, 0.02, 1.115, 0.18, 0.166, 8, 22.5),
@@ -337,9 +302,6 @@ def scarf():
     with bone('spine'):
         part('scarf', verts, faces, M['team'], inside=lambda c: V(0, 0.02, c.z))
 
-    # The ends: one hangs down his chest on his left, beside the beard; the other is thrown back
-    # over his right shoulder. Each level is the inner edge, a crease and the outer edge; the last
-    # level's crease is higher, so the end is forked.
     front = [
         [V(0.055, -0.13, 1.10), V(0.108, -0.155, 1.10), V(0.16, -0.12, 1.09)],
         [V(0.088, -0.168, 0.94), V(0.138, -0.185, 0.935), V(0.185, -0.152, 0.93)],
@@ -356,18 +318,14 @@ def scarf():
             part(name, verts, faces, M['team'], outward=out)
 
 
-# Head ----------------------------------------------------------------------------------------------
-
-HEAD = V(0, 0, 1.33)  # the middle of his head, before the stoop carries it forward
-NECK, CROWN_TOP = V(0, 0.02, 1.16), V(0, 0.0, 1.47)  # where the head turns, and the top of it under the hat
+HEAD = V(0, 0, 1.33)
+NECK, CROWN_TOP = V(0, 0.02, 1.16), V(0, 0.0, 1.47)
 
 
 def hair():
-    # White hair at the sides and back, from under the hat to his scarf: a C open at the face, from
-    # his left temple round the back to his right, its ends in locks.
     angles = [-38, 5, 48, 90, 132, 175, 218]
     levels = [(1.47, 0.118, 0.12, 0.012), (1.30, 0.15, 0.152, 0.012), (1.15, 0.16, 0.152, 0.035)]
-    locks = [0.0, -0.035, 0.0, -0.04, 0.0, -0.035, 0.0]  # how far each point of the ends hangs lower
+    locks = [0.0, -0.035, 0.0, -0.04, 0.0, -0.035, 0.0]
     rings = []
     for k, (z, rx, ry, cy) in enumerate(levels):
         drop = locks if k == len(levels) - 1 else [0.0] * len(angles)
@@ -380,8 +338,6 @@ def hair():
     joint('crown', CROWN_TOP)
 
 
-# The face: a shallow pyramid of planes round the root of the nose, from under the hat round the
-# cheekbones to behind the moustache.
 FACE_RIM = [
     V(-0.08, -0.094, 1.462), V(0.08, -0.094, 1.462), V(0.122, -0.082, 1.30),
     V(0.07, -0.128, 1.235), V(0, -0.14, 1.225), V(-0.07, -0.128, 1.235), V(-0.122, -0.082, 1.30),
@@ -399,20 +355,17 @@ def features():
     plate = [(rim[i], rim[(i + 1) % 7], root) for i in range(7)]
     part('face', rim + [root], [(i, (i + 1) % 7, 7) for i in range(7)], M['skin'], outward=V(0, -1, 0))
 
-    # Deep-set eyes under the brows, laid just proud of the plate.
     for s in (-1, 1):
         corners = [(s * 0.028, 1.346), (s * 0.088, 1.352), (s * 0.06, 1.326)]
         verts = [V(x, on_surface(plate, x, z) - 0.006, z) for x, z in corners]
         part(f'eye-{s}', verts, [(0, 1, 2)], M['eyes'], outward=V(0, -1, 0))
 
-    # A long nose with a hump, its tip hanging over the moustache.
     top, hump, tip = V(0, -0.15, 1.38), V(0, -0.2, 1.335), V(0, -0.245, 1.268)
     left, right, under = V(-0.046, -0.15, 1.268), V(0.046, -0.15, 1.268), V(0, -0.168, 1.248)
     verts = [top, hump, tip, left, right, under]
     faces = [(0, 3, 1), (0, 1, 4), (1, 3, 2), (1, 2, 4), (3, 5, 2), (5, 4, 2)]
     part('nose', verts, faces, M['skin'], inside=V(0, -0.12, 1.3))
 
-    # Bushy brows, each a wedge from the root of the nose out to a tuft sticking out and up.
     for s in (-1, 1):
         inner = [V(s * 0.012, -0.15, 1.398), V(s * 0.012, -0.205, 1.372), V(s * 0.012, -0.158, 1.345)]
         mid = [V(s * 0.088, -0.13, 1.405), V(s * 0.09, -0.198, 1.388), V(s * 0.088, -0.14, 1.35)]
@@ -423,7 +376,6 @@ def features():
 
 
 def moustache():
-    # Two long sweeps from under the nose out and down over the beard.
     for s in (-1, 1):
         root = [V(s * 0.01, -0.165, 1.258), V(s * 0.01, -0.198, 1.24), V(s * 0.01, -0.162, 1.228)]
         mid = [V(s * 0.065, -0.176, 1.242), V(s * 0.065, -0.218, 1.22), V(s * 0.065, -0.172, 1.204)]
@@ -434,12 +386,6 @@ def moustache():
             part(f'moustache-{s}', verts, faces, M['hair'], inside=sum(verts, Vector()) / len(verts))
 
 
-# Long and white, from the cheeks to below his belt, in three locks (a W in section). Each level runs
-# from his right side across the front to his left: the right-side back, the lock's ridge and the
-# valley, then the centre ridge. It hangs from his chin, so the stoop carries all of it forward and it
-# falls clear of his chest. The head carries it down to its second level (BEARD_SPLIT); the rest is on
-# a bone of its own, `beard`, which hangs from his chin (../clips.py, hanging()), and starts with a
-# band tucked under the top a share TUCK of the way up and a little behind it, so no seam opens.
 BEARD = [
     [(-0.128, -0.075, 1.31), (-0.122, -0.11, 1.262), (-0.07, -0.14, 1.232), (0.0, -0.148, 1.222)],
     [(-0.162, -0.085, 1.12), (-0.156, -0.18, 1.10), (-0.076, -0.205, 1.09), (0.0, -0.225, 1.085)],
@@ -448,7 +394,7 @@ BEARD = [
     [(-0.03, -0.12, 0.62), (-0.028, -0.15, 0.616), (-0.014, -0.152, 0.613), (0.0, -0.158, 0.61)],
 ]
 BEARD_SPLIT, TUCK, TUCK_BACK = 1, 0.35, 0.012
-BEARD_ROOT, BEARD_TIP = V(0, -0.11, 1.2), V(0, -0.155, 0.61)  # the chin it hangs from, and its end
+BEARD_ROOT, BEARD_TIP = V(0, -0.11, 1.2), V(0, -0.155, 0.61)
 
 
 def beard():
@@ -469,21 +415,17 @@ def beard():
     joint('beard_tip', BEARD_TIP)
 
 
-# Hat: a wide brim drooping to its edge and a tall crown whose point bends over to his left -----------
-# The crown is taller than the brim is wide, so the point still stands clear of the brim when the
-# game's camera looks down on it from behind.
-
 BRIM_Z = 1.45
-BRIM = [(0.14, 0.0), (0.212, -0.024), (0.275, -0.068)]  # radius and height: inside the crown, mid, edge
-HAT_TILT = 5  # degrees back
-CROWN = [  # height above the brim, radius, centre x and y; a dark band round the foot of the crown
+BRIM = [(0.14, 0.0), (0.212, -0.024), (0.275, -0.068)]
+HAT_TILT = 5
+CROWN = [
     (-0.015, 0.148, 0.0, 0.0),
     (0.03, 0.141, 0.002, 0.002),
     (0.09, 0.124, 0.006, 0.006),
     (0.18, 0.091, 0.02, 0.014),
     (0.26, 0.055, 0.05, 0.022),
 ]
-CROWN_TIP = (0.322, 0.105, 0.03)  # height above the brim, x and y
+CROWN_TIP = (0.322, 0.105, 0.03)
 
 
 def hat():
@@ -492,7 +434,6 @@ def hat():
 
 
 def felt():
-    # The brim: twelve facets round, its edge a little wavy, as old felt is.
     n = 12
     rings = []
     for k, (r, dz) in enumerate(BRIM):
@@ -517,8 +458,6 @@ def felt():
     part('crown', verts, faces, [M['team'], M['hatband']], face_mats, inside=nearest_on_polyline(axis))
 
 
-# Arms: wide grey sleeves and big hands. The right holds the staff out from his side; the left rests
-# on Glamdring's hilt. Placed where the stoop has carried the shoulders.
 R_SHOULDER, R_ELBOW, R_WRIST = V(-0.205, -0.02, 1.02), V(-0.33, 0.0, 0.85), V(-0.405, -0.105, 0.932)
 L_SHOULDER, L_ELBOW = V(0.205, -0.02, 1.02), V(0.32, 0.045, 0.84)
 
@@ -545,25 +484,22 @@ def arm(side, shoulder, elbow, wrist, fist, grip, thumb=False):
     joint(f'fist_{s}', fist)
 
 
-# Staff, in his right hand: crooked, knotted where it bends, swelling to a knob with a light on top ----
-
-STAFF_GRIP = V(-0.43, -0.148, 0.955)  # in his fist
-STAFF_UP = V(-0.085, 0.03, 1.0).normalized()  # leaning out from him a little
-STAFF = [  # distance along the staff from his fist (None for the foot, on the ground, and 'ferrule'
-    # for the top of the ferrule above it), radius, kink
+STAFF_GRIP = V(-0.43, -0.148, 0.955)
+STAFF_UP = V(-0.085, 0.03, 1.0).normalized()
+STAFF = [
     (None, 0.026, V(0, 0, 0)),
     ('ferrule', 0.028, V(0, 0, 0)),
     (-0.485, 0.035, V(0.012, -0.008, 0)),
     (0.0, 0.028, V(0, 0, 0)),
     (0.447, 0.032, V(-0.01, 0.01, 0)),
-    (0.605, 0.036, V(-0.002, 0.006, 0)),  # the band binding it below the knob
+    (0.605, 0.036, V(-0.002, 0.006, 0)),
     (0.688, 0.036, V(0.004, 0.0, 0)),
-    (0.768, 0.054, V(0, 0, 0)),  # the knob
+    (0.768, 0.054, V(0, 0, 0)),
     (0.838, 0.042, V(0.006, 0.004, 0)),
 ]
-STAFF_BANDS = [1, 0, 0, 0, 0, 1, 0, 0]  # the ferrule, the wood, the band, then the wood of the knob
-FERRULE = 0.08  # how far the shod foot runs up the staff
-STAFF_TWIST = 22  # degrees each ring turns from the last
+STAFF_BANDS = [1, 0, 0, 0, 0, 1, 0, 0]
+FERRULE = 0.08
+STAFF_TWIST = 22
 LIGHT_R, LIGHT_H = 0.04, 0.062
 
 
@@ -584,7 +520,6 @@ def staff():
     with bone('hand_r'):
         top = staff_parts()
     arm('right', R_SHOULDER, R_ELBOW, R_WRIST, STAFF_GRIP, STAFF_UP, thumb=True)
-    # Held by the grip, up the staff to the top of its light, facing the front.
     hold('r', STAFF_GRIP, top, top + V(0, -0.1, 0))
 
 
@@ -592,7 +527,7 @@ def staff_parts():
     """Builds the staff, its twig and its light, and returns the top of the light."""
     stations = staff_stations()
     rings = rod_rings(stations, 5, STAFF_TWIST)
-    rings[0] = [V(p.x, p.y, 0.0) for p in rings[0]]  # the foot flat on the ground
+    rings[0] = [V(p.x, p.y, 0.0) for p in rings[0]]
     verts, faces, bands = loft(rings)
     face_mats = [STAFF_BANDS[b] for b in bands]
     apex = len(verts)
@@ -604,7 +539,6 @@ def staff_parts():
     axis = [p for p, _ in stations] + [verts[apex]]
     part('staff', verts, faces, [M['wood'], M['trim']], face_mats, inside=nearest_on_polyline(axis))
 
-    # A short side shoot below the knob, cut off: the staff was a living branch.
     root = stations[-3][0].lerp(stations[-2][0], 0.3)
     twig = root + V(-0.075, 0.012, 0.055)
     tube('twig', root, twig, [(0, 0.02), (1, 0.013)], M['wood'], n=5)
@@ -613,7 +547,6 @@ def staff_parts():
     faces = [(i, (i + 1) % 5, 5) for i in range(5)]
     part('twig-end', verts, faces, M['wood'], inside=root.lerp(twig, 0.8))
 
-    # The light: a small crystal of cold white, set in the knob.
     c, r, h = top + 0.06 * STAFF_UP, LIGHT_R, LIGHT_H
     verts = [c + V(r * math.cos(a), r * math.sin(a), 0) for a in (0.4 + k * math.pi / 2 for k in range(4))]
     verts += [c + h * STAFF_UP, c - 0.8 * h * STAFF_UP]
@@ -622,15 +555,11 @@ def staff_parts():
     return c + h * STAFF_UP
 
 
-# Glamdring, sheathed at his left hip, the hilt forward and up under his hand -------------------------
-
-HILT = V(0.226, -0.105, 0.70)  # the crossguard
-HILT_DIR = V(-0.05, -0.7, 0.71).normalized()  # from the crossguard to the pommel
+HILT = V(0.226, -0.105, 0.70)
+HILT_DIR = V(-0.05, -0.7, 0.71).normalized()
 
 
 def glamdring(drawn=None):
-    # Sheathed, his hand on the hilt; or drawn (his 2★ model's `drawn`, which makes it in that hand),
-    # the scabbard left empty at his hip. The arm is the same either way, so the rig is.
     with bone('hips'):
         sheathed(hilt=drawn is None)
     fist = HILT + 0.075 * HILT_DIR
@@ -644,8 +573,6 @@ def glamdring(drawn=None):
 def sheathed(hilt=True):
     across = (V(1, 0, 0) - V(1, 0, 0).dot(HILT_DIR) * HILT_DIR).normalized()
     flat = HILT_DIR.cross(across)
-    # The scabbard runs back under his cloak, where the rest of it is hidden; a locket of metal
-    # binds its mouth, under the cross-guard.
     axes = [-HILT_DIR, across, flat]
     box('scabbard', HILT - 0.19 * HILT_DIR, axes, (0.18, 0.03, 0.018), M['leather'], 0.75)
     box('locket', HILT - 0.04 * HILT_DIR, axes, (0.026, 0.036, 0.024), M['trim'], 0.9)
@@ -659,13 +586,6 @@ def sheathed(hilt=True):
     part('pommel', verts, faces, M['trim'], inside=pommel)
 
 
-# His clips (../clips.py), the Istari's, fitted to the staff planted beside him (fit(pole='r')): a
-# short, low run under the robe with the staff carried upright; the staff pointed at the foe for
-# each shot; for his cast (You shall not pass) the staff heaved up high and struck down on the
-# ground before him, his other hand thrust out at the foe; dazed, he leans on it; and falling, he
-# sinks to his knees into his robes as it falls across his hex. His left hand rests on Glamdring's
-# hilt as he stands, runs and shoots (resting()); his beard hangs from his chin (hanging()) and the
-# robe below his knees hangs plumb under him (robed()).
 CLIPS = robed(hanging(resting(fit({
     'move': ('run', {'heavy': 0.2, 'stride': 0.4, 'lift': 0.2, 'lean': 8.0, 'off': 'steady'}),
     'attack': ('point', {}),

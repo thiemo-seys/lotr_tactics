@@ -45,9 +45,9 @@ import numpy as np
 from mathutils import Quaternion
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from beasts import ring8, tufts  # noqa: E402
-from clips import degrees_of, made, tweened, wave  # noqa: E402
-from kit import (  # noqa: E402
+from beasts import ring8, tufts
+from clips import degrees_of, made, tweened, wave
+from kit import (
     LARGE_BUDGET,
     V,
     bone,
@@ -65,22 +65,21 @@ from kit import (  # noqa: E402
     trim_material,
     wind,
 )
-from mounts import jointed_leg, mount_rig  # noqa: E402
-from rig import Rig, crowding, joint, turn_of  # noqa: E402
+from mounts import jointed_leg, mount_rig
+from rig import Rig, crowding, joint, turn_of
 
 
-# Its colours (sRGB): a grey hide in two shades for its facets, ivory tusks, small red eyes.
 HIDE = 0x7B7671
 DARK_HIDE = 0x625D59
-EAR = 0x8A7470  # the inside of its ears
+EAR = 0x8A7470
 IVORY = 0xE0D5B6
 NAILS = 0xBDB39C
 RED_EYE = 0x8E2A1E
-GOLD = 0xA88A42  # the borders of its trappings: a muted gold, so the livery stays the saturated part
+GOLD = 0xA88A42
 WOOD = 0x8A6642
 TIMBER = 0x5B4331
 
-M = {}  # materials by name, made once the scene is reset
+M = {}
 
 
 def make_materials():
@@ -104,17 +103,13 @@ def checker(n_faces, ring=8, dark=3):
     return [1 if (f + f // ring) % dark == 0 else 0 for f in range(n_faces)]
 
 
-# The body ---------------------------------------------------------------------------------------
-#
-# Short and deep, a barrel on pillar legs, from the breast to the rump: y, the top (the line of the
-# back), the bottom (the chest and belly), the half-width, and how wide the top and bottom facets are.
 BODY = [
-    (-0.50, 1.08, 0.66, 0.27, 0.7, 0.6),  # the breast
-    (-0.38, 1.25, 0.53, 0.38, 0.8, 0.6),  # the shoulders
-    (-0.12, 1.28, 0.47, 0.43, 0.9, 0.7),  # the ribs
-    (0.16, 1.26, 0.48, 0.43, 0.9, 0.7),  # the belly
-    (0.40, 1.21, 0.55, 0.39, 0.8, 0.6),  # the haunches
-    (0.56, 1.06, 0.68, 0.27, 0.7, 0.6),  # the rump
+    (-0.50, 1.08, 0.66, 0.27, 0.7, 0.6),
+    (-0.38, 1.25, 0.53, 0.38, 0.8, 0.6),
+    (-0.12, 1.28, 0.47, 0.43, 0.9, 0.7),
+    (0.16, 1.26, 0.48, 0.43, 0.9, 0.7),
+    (0.40, 1.21, 0.55, 0.39, 0.8, 0.6),
+    (0.56, 1.06, 0.68, 0.27, 0.7, 0.6),
 ]
 BREAST, RUMP = V(0, -0.56, 0.86), V(0, 0.62, 0.88)
 
@@ -146,17 +141,12 @@ def body():
     part('mumak-body', verts, faces, [M['hide'], M['dark_hide']], face_mats)
 
 
-# The neck and head --------------------------------------------------------------------------------
-#
-# The neck is short and thick, a collar between the shoulders and the head; the head a great domed
-# skull, its brow high, narrowing to the face the trunk hangs from. Rows: y, top, bottom, half-width,
-# and how wide the top and bottom facets are.
 NECK = [(-0.36, 1.2, 0.64, 0.31, 0.8, 0.6), (-0.54, 1.28, 0.72, 0.29, 0.8, 0.6)]
 HEAD = [
-    (-0.47, 1.34, 0.74, 0.29, 0.8, 0.6),  # the back of the skull, inside the neck
-    (-0.61, 1.47, 0.76, 0.31, 0.7, 0.6),  # the brow, domed
-    (-0.71, 1.38, 0.8, 0.25, 0.7, 0.6),  # the face
-    (-0.77, 1.2, 0.86, 0.15, 0.8, 0.7),  # where the trunk springs from
+    (-0.47, 1.34, 0.74, 0.29, 0.8, 0.6),
+    (-0.61, 1.47, 0.76, 0.31, 0.7, 0.6),
+    (-0.71, 1.38, 0.8, 0.25, 0.7, 0.6),
+    (-0.77, 1.2, 0.86, 0.15, 0.8, 0.7),
 ]
 FACE = V(0, -0.79, 1.04)
 
@@ -192,10 +182,9 @@ def head():
     faces += wind(verts, [(last + i, last + (i + 1) % 8, len(verts) - 1) for i in range(8)], inside=axis[-1])
     face_mats += [0] * 8
     part('mumak-head', verts, faces, [M['hide'], M['dark_hide']], face_mats)
-    # Small red eyes, low on either side of the brow, laid on the upper side facet.
     for s in (-1, 1):
         a, b = head_at(-0.62, 0.006), head_at(-0.69, 0.006)
-        i = 0 if s > 0 else 3  # the upper side facet's top corner, on the left or the right
+        i = 0 if s > 0 else 3
         top, low = (a[i], b[i]), (a[7 if s > 0 else 4], b[7 if s > 0 else 4])
         p, q = top[0].lerp(low[0], 0.55), top[1].lerp(low[1], 0.5)
         r = top[0].lerp(low[0], 0.8).lerp(top[1].lerp(low[1], 0.8), 0.5)
@@ -209,8 +198,6 @@ def frontlet():
     for y in (-0.55, -0.63, -0.71, -0.765):
         ring = head_at(y, 0.012)
         rows.append([ring[0].lerp(ring[1], 0.35), ring[1], ring[2], ring[3].lerp(ring[2], 0.35)])
-    # The top facets of the head's rings face up; the face's front ring is the trunk's root, so the
-    # frontlet runs on down the face over the cap towards it.
     tip = FACE + V(0, -0.012, 0.03)
     verts, faces, _ = loft(rows, closed=False)
     face_mats = [1 if i in (0, 2) else 0 for i in [f % 3 for f in range(len(faces))]]
@@ -241,8 +228,6 @@ def ears():
         joint(f'mount_ear_{side}_tip', root_top.lerp(root_low, 0.2) + V(s * 0.25, 0.08, -0.05))
 
 
-# The trunk hangs close under its face, curling forward a little at the tip, as a chain of three
-# bones; the tube's rings each follow the bone of the length they are on, so it bends where they turn.
 TRUNK = [V(0, -0.7, 1.03), V(0, -0.785, 0.97), V(0, -0.805, 0.84), V(0, -0.815, 0.7), V(0, -0.82, 0.57),
          V(0, -0.82, 0.44), V(0, -0.812, 0.33), V(0, -0.8, 0.23), V(0, -0.815, 0.16)]
 TRUNK_RADII = [0.12, 0.112, 0.1, 0.09, 0.08, 0.072, 0.064, 0.058, 0.054]
@@ -259,7 +244,6 @@ def trunk_bone(p):
 
 def trunk():
     rings = path_rings(TRUNK, TRUNK_RADII, 6, 0, V(1, 0, 0))
-    # Wrinkled: every other ring a little fuller.
     for r, ring in enumerate(rings):
         if r % 2 and 0 < r < len(rings) - 1:
             for i, p in enumerate(ring):
@@ -299,10 +283,6 @@ def tusks():
             part(f'mumak-tusk-band-{s}-{k}', verts, faces, M['trim'], inside=nearest_on_line(c, d))
 
 
-# The legs ----------------------------------------------------------------------------------------
-#
-# Pillars like trees, from inside the body to the ground: the top, the knee (forward, on the forelegs
-# and the hind legs alike, as an elephant's), the ankle, the top of the foot and its round sole.
 FORELEG = [V(0, -0.3, 0.86), V(0, -0.33, 0.48), V(0, -0.31, 0.19), V(0, -0.315, 0.08), V(0, -0.32, 0.0)]
 HINDLEG = [V(0, 0.36, 0.88), V(0, 0.31, 0.5), V(0, 0.35, 0.19), V(0, 0.355, 0.08), V(0, 0.36, 0.0)]
 FORE_RADII = [0.165, 0.135, 0.11, 0.13, 0.15]
@@ -321,7 +301,6 @@ def legs():
             rings = path_rings(points, radii, 7, 0, V(1, 0, 0), level_end=True)
             chains[leg] = jointed_leg(f'mumak-{kind}-{side}', leg, points, rings, [M['hide'], M['dark_hide']],
                                       [0, 1, 0, 1])
-            # Three broad toenails round the front of its sole.
             centre = points[-1]
             nails = []
             for a in (-35, 0, 35):
@@ -344,9 +323,7 @@ def tail():
     cone('mumak-tail-tuft', V(0, 0.69, 0.62), V(0, 0.695, 0.45), 0.04, M['dark_hide'], n=4, back=None)
 
 
-# The trappings, in the livery -----------------------------------------------------------------------
-
-CLOTH = 0.02  # how far the cloth stands off the hide
+CLOTH = 0.02
 
 
 def caparison():
@@ -363,7 +340,6 @@ def caparison():
     verts, faces, _ = loft(rows, closed=False)
     width = len(rows[0])
     face_mats = [1 if f % (width - 1) in (0, width - 2) else 0 for f in range(len(faces))]
-    # Tattered dags hang from the hem between each pair of rows on each side.
     for r in range(len(rows) - 1):
         for i in (0, width - 1):
             a, b = r * width + i, (r + 1) * width + i
@@ -371,7 +347,6 @@ def caparison():
             faces.append((a, b, len(verts) - 1))
             face_mats.append(0)
     part('caparison', verts, faces, [M['team'], M['gold']], face_mats, inside=lambda c: V(0, c.y, 0.88))
-    # Gold bosses on the skirts, one between each pair of dags on either side.
     for y in (-0.3, 0.13, 0.33):
         for s in (-1, 1):
             ring = ring8(*body_row(y), grow=CLOTH)
@@ -396,19 +371,18 @@ def back_cloth():
     """A crimson cloth over its haunches and down its rump, either side of its tail, edged in gold
     and hanging in dags, so the livery shows from behind."""
     for s in (-1, 1):
-        cols = (7, 0, 1) if s > 0 else (4, 3, 2)  # from its flank to beside the tail, on its side
+        cols = (7, 0, 1) if s > 0 else (4, 3, 2)
         rows = []
         for y in (0.38, 0.48, 0.56):
             ring = ring8(*body_row(y), grow=CLOTH * 1.5)
             rows.append([ring[c] for c in cols])
         edge = rows[-1]
-        # Hanging down the rump: down and back off the hide, drawn in a little towards the tail.
         for back, drop in ((0.075, 0.13), (0.083, 0.24), (0.085, 0.27)):
             rows.append([V(p.x * 0.97, p.y + back, p.z - drop * (0.6 if i == 0 else 1.0)) for i, p in enumerate(edge)])
         verts, faces, bands = loft(rows, closed=False)
         face_mats = [1 if b == len(rows) - 2 else 0 for b in bands]
         last = (len(rows) - 1) * len(cols)
-        for i in range(len(cols) - 1):  # a dag under each width of the hem
+        for i in range(len(cols) - 1):
             a, b = verts[last + i], verts[last + i + 1]
             verts.append(a.lerp(b, 0.5) + V(0, 0.005, -0.1))
             faces.append((last + i, last + i + 1, len(verts) - 1))
@@ -419,12 +393,7 @@ def back_cloth():
         cone(f'back-cloth-boss-{s}', at, at + V(0, 0.045, 0), 0.03, M['trim'], n=5, back=None)
 
 
-# The war-tower ------------------------------------------------------------------------------------
-#
-# An open howdah of planks on its back, over the cloth, hung round with crimson cloth under its rail,
-# and a light crimson canopy on four thin posts, low and shallow, its eaves hanging in short dags, a
-# gold finial at its peak. Low and open so what stands behind it shows over it and through it.
-TOWER_Y, TOWER_X, TOWER_D = 0.07, 0.27, 0.26  # its middle and half-sizes across and along the back
+TOWER_Y, TOWER_X, TOWER_D = 0.07, 0.27, 0.26
 TOWER_BASE, TOWER_TOP = 1.38, 1.54
 POST_TOP, EAVE, PEAK = 1.75, 1.72, 1.9
 
@@ -434,7 +403,6 @@ def tower():
         x, d = TOWER_X + grow, TOWER_D + grow
         return [V(x, TOWER_Y - d, z), V(-x, TOWER_Y - d, z), V(-x, TOWER_Y + d, z), V(x, TOWER_Y + d, z)]
 
-    # The walls, flaring a little, in two courses of planks, and the floor at their top.
     rings = [rect(TOWER_BASE, -0.03), rect(1.44, -0.01), rect(TOWER_TOP)]
     verts, faces, bands = loft(rings)
     face_mats = [b for b in bands]
@@ -442,16 +410,14 @@ def tower():
     faces.append(tuple(range(verts_top, verts_top + 4)))
     face_mats.append(0)
     part('tower', verts, faces, [M['wood'], M['timber']], face_mats, inside=V(0, TOWER_Y, 1.45))
-    # A rail round the top.
     rail = [rect(TOWER_TOP - 0.01, 0.012), rect(TOWER_TOP + 0.05, 0.012)]
     verts, faces, _ = loft(rail)
     part('tower-rail', verts, faces, M['timber'], inside=V(0, TOWER_Y, TOWER_TOP))
-    # Crimson hangings round the walls under the rail, a gold band at their top, their hem in dags.
     hang = [rect(TOWER_TOP - 0.01, 0.022), rect(TOWER_TOP - 0.04, 0.022), rect(1.42, 0.022)]
     verts, faces, bands = loft(hang)
     face_mats = [1 if b == 0 else 0 for b in bands]
     hem = hang[-1]
-    for i in range(4):  # dags: three along each side
+    for i in range(4):
         a, b = hem[i], hem[(i + 1) % 4]
         for f in (1 / 6, 1 / 2, 5 / 6):
             first = len(verts)
@@ -459,12 +425,10 @@ def tower():
             faces.append((first, first + 1, first + 2))
             face_mats.append(0)
     part('tower-hangings', verts, faces, [M['team'], M['gold']], face_mats, inside=V(0, TOWER_Y, 1.5))
-    # Thin corner posts up to the canopy, open between.
     for corner in rect(TOWER_TOP):
         c = V(corner.x * 0.93, TOWER_Y + (corner.y - TOWER_Y) * 0.93, (TOWER_TOP + POST_TOP) / 2)
         box('tower-post', c, [V(0, 0, 1), V(1, 0, 0), V(0, 1, 0)], ((POST_TOP - TOWER_TOP) / 2, 0.02, 0.02),
             M['timber'])
-    # The canopy: a shallow pyramid over the posts, its eaves hanging in dags, a finial at its peak.
     eave = rect(POST_TOP, 0.025)
     apex = V(0, TOWER_Y, PEAK - 0.04)
     verts = eave + [apex]
@@ -473,7 +437,7 @@ def tower():
     skirt_top, skirt_low = rect(POST_TOP, 0.025), rect(EAVE, 0.029)
     verts, faces, _ = loft([skirt_top, skirt_low])
     face_mats = [0] * len(faces)
-    for i in range(4):  # dags: two along each side
+    for i in range(4):
         a, b = skirt_low[i], skirt_low[(i + 1) % 4]
         for f in (0.25, 0.75):
             p, q = a.lerp(b, f - 0.2), a.lerp(b, f + 0.2)
@@ -485,9 +449,6 @@ def tower():
     cone('canopy-finial', apex - V(0, 0, 0.01), V(0, TOWER_Y, PEAK), 0.03, M['trim'], n=5, back=None)
 
 
-# Its bones besides its legs': the body turns about the middle of its barrel, the neck about its root
-# in the shoulders, the head at the back of its skull, the tail at its dock; its ears and its trunk
-# hang from its head.
 MUMAK_BONES = {
     'mount_body': ('root', 'mount_middle', 'mount_breast'),
     'mount_neck': ('mount_body', 'mount_neck_root', 'mount_poll'),
@@ -501,16 +462,6 @@ MUMAK_BONES = {
 }
 TRUNK_BONES = ('mount_trunk_1', 'mount_trunk_2', 'mount_trunk_3')
 
-
-# The trunk and the ears in its clips ------------------------------------------------------------------
-#
-# The mounted styles move its body, legs, neck, head and tail; trunked() adds its trunk and its ears.
-# The trunk's first length hangs from the face as built whatever the head does (its parent's tilt taken
-# back, as clips.swaying() hangs a beard), trailing a frame behind; each clip then curls and swings it
-# (CURLS: each length's pitch and tilt, in degrees, at a share of the way through the clip, negative
-# pitch curling it forward and up). Where a length would go under the ground or out of its clip's room
-# it curls less, length by length from the head. The ears flap forward and back (yaw), and spread as it
-# trumpets.
 
 def coiled(k, curls):
     """The trunk coiled a share k of the way to `curls`, each length's pitch: its tip first, then its
@@ -527,48 +478,44 @@ def trunk_pose(clip, f, n, marks):
     """Each trunk length's (pitch, tilt) and each ear's spread, in degrees, at frame f of a clip n frames
     long with its marks (strike, height): the trunk's own motion in each clip."""
     u = f / n
-    if clip == 'idle':  # swinging slowly from side to side, its tip curling and uncurling
+    if clip == 'idle':
         swing = 9 * wave(f, n, 1)
         curl = 6 + 6 * wave(f, n, 2, 0.2)
         ears = 10 * max(0.0, wave(f, n, 2, 0.1)) ** 2
         return [(2, swing), (-curl, 0.6 * swing), (-1.5 * curl, 0.4 * swing)], ears
-    if clip == 'move':  # swinging with its stride, the ears laid back
+    if clip == 'move':
         swing = 7 * wave(f, n, 1, 0.1)
         return [(6, swing), (-8, 0.5 * swing), (-10, 0.3 * swing)], -14 + 4 * wave(f, n, 2)
-    if clip == 'stun':  # hanging limp, swaying
+    if clip == 'stun':
         swing = 6 * wave(f, n, 1, 0.2)
         return [(4, swing), (3, 0.6 * swing), (2, 0.3 * swing)], -6 + 3 * wave(f, n, 1)
-    if clip == 'attack':  # coiled up out of the way as it gores, the tip first, uncoiling as it recovers
+    if clip == 'attack':
         s = marks['strike']
         k = min(1.0, f / max(1, s - 2)) if f <= s else max(0.0, 1 - (f - s) / max(1, n - s))
         return coiled(k, (-10, -40, -120)), 18 * k
-    if clip == 'cast':  # coiled up high as it rears and trumpets, uncoiling as it crashes down to charge
+    if clip == 'cast':
         h = marks['height']
         if f <= h - 2:
             k = min(1.0, f / max(1, h - 4))
         else:
             k = max(0.0, 1 - (f - (h - 2)) / max(1, n - (h - 2)))
         return coiled(k, (-40, -80, -130)), 26 * min(1.0, 2 * k) - 4 * (1 - k)
-    if clip == 'death':  # flung up as it is struck, then curled back limp under its chin
+    if clip == 'death':
         k = min(1.0, f / 3)
         if f <= 3:
             return [(-20 * k, 0), (-20 * k, 0), (-10 * k, 0)], 10 * k
         k = (f - 3) / max(1, n - 3)
         return [(-20 + 50 * k, 0), (-20 + 50 * k, 0), (-10 + 50 * k, 0)], 10 - 20 * k
-    if clip == 'victory':  # coiled up high to trumpet as its head goes up, and held
+    if clip == 'victory':
         k = min(1.0, max(0.0, (u - 0.2) / 0.45))
         return coiled(k * k * (3 - 2 * k), (-40, -80, -130)), 30 * k
     return [(0, 0)] * 3, 0.0
 
 
-# How far each length's end must stay off the ground (its radius there and a little), and how far in
-# from the edge of its clip's room it keeps.
 TRUNK_CLEAR = {'mount_trunk_1': 0.1, 'mount_trunk_2': 0.082, 'mount_trunk_3': 0.07}
 TRUNK_ROOM = 0.96
-# Where a length must be turned to keep in, the way it is turned: up (negative pitch) in the clips that
-# curl it up, back (positive) in the rest.
 TURNS = {'attack': -1, 'cast': -1, 'victory': -1, 'idle': 1, 'move': 1, 'stun': 1, 'death': 1}
-STEP = 30  # the most a length is turned further, to keep in, from one frame to the next, where it can be
+STEP = 30
 
 
 def trunked(clips, lag=1, share=1.0):
@@ -633,7 +580,7 @@ def trunked(clips, lag=1, share=1.0):
             sign = -TURNS[clip]
             near = [d for d in feasible if abs(d - before) <= STEP]
             if near:
-                d = min(near, key=lambda d: (d * sign > 0, abs(d)))  # its own way first
+                d = min(near, key=lambda d: (d * sign > 0, abs(d)))
             else:
                 d = min(feasible, key=lambda d: abs(d - before))
             new = turn_of((d, 0, 0)) @ way
@@ -664,7 +611,7 @@ def trunked(clips, lag=1, share=1.0):
                 return trunk_at(f, {})
             if not frames:
                 prev = {}
-                for _ in range(2 if loop else 1):  # a loop twice, so its first frame follows on from its last
+                for _ in range(2 if loop else 1):
                     for g in range(n + 1):
                         frames[g] = trunk_at(g, prev)
                 if loop:
@@ -676,13 +623,6 @@ def trunked(clips, lag=1, share=1.0):
     return {clip: (lambda rig, clip=clip, spec=spec: moved(rig, clip, spec)) for clip, spec in clips.items()}
 
 
-# Its clips (../clips.py): the mounted styles' mount half and a beast's own, slow and heavy as befits
-# its size. It stands breathing and shifting its weight; ambles a heavy stride, its feet coming down
-# in pairs close together; gores, lunging with its head lowered and its tusks before it (`maul`
-# without a jaw, its forefeet kept down); rears and crashes down to charge (`stampede`); reels when
-# dazed; goes down on its belly; and trumpets as it wins, settling back with its head and trunk raised
-# (`howl` without a jaw). tweened() keeps its feet out of the ground between frames; trunked() moves its
-# trunk and its ears.
 CLIPS = trunked(tweened({
     'idle': ('saddle', {'seconds': 2.8, 'breath': 1.4, 'sway': 1.0}),
     'move': ('gallop', {'seconds': 0.6, 'stride': 0.4, 'fold': 0.45, 'bob': 0.6, 'bound': 0.3, 'tail': 10.0}),
@@ -694,11 +634,9 @@ CLIPS = trunked(tweened({
 }))
 
 
-# It is built low and raised once built (raise_up()): its legs stretched and all above them lifted
-# RAISE, joints and all, so it stands tall under its howdah.
 RAISE = 0.18
-HEAD_BACK = 0.05  # how far its neck, head, trunk and tusks are drawn back after they are built
-LEG_TOP = 0.86  # the height up to which the legs stretch
+HEAD_BACK = 0.05
+LEG_TOP = 0.86
 
 
 def raised(p):
@@ -733,7 +671,7 @@ def build():
     trunk()
     joint('mount_poll', V(0, -0.5, 1.06))
     joint('mount_nose', V(0, -0.8, 1.0))
-    for obj in set(bpy.context.scene.objects) - before:  # the head drawn in, so it keeps in the hex
+    for obj in set(bpy.context.scene.objects) - before:
         for v in obj.data.vertices:
             v.co.y += HEAD_BACK
     chains = legs()

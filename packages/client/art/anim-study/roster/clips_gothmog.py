@@ -25,10 +25,7 @@ from study_clips import axe_up, bob, feet
 
 HAND = 'r'
 POLE = 'l'
-OUT = 0.4  # how far out from his shoulder the blade goes up, past his big head and ears (raise's `out`)
-
-
-# A, Berserker ------------------------------------------------------------------------------------
+OUT = 0.4
 
 
 def berserker_idle(rig, hand=HAND, seconds=1.6):
@@ -87,9 +84,6 @@ def berserker_victory(rig, hand=HAND, seconds=2.4):
     return Clip(n, k)
 
 
-# B, In character: the general ---------------------------------------------------------------------
-
-
 def blade_at(b, phi, rise, x, y, z):
     """The blade held out level-ish round the front (sweep_dir()), its fist at a point by the shoulder."""
     aim, face = sweep_dir(phi, rise)
@@ -108,16 +102,16 @@ def command_idle(rig, hand=HAND, seconds=3.2):
 
     def pose(f):
         u = f / n
-        roll = wave(f, n, 1, 0.25)  # onto the banner (his left) on the rise
-        sweep = max(0.0, math.sin(math.pi * min(max((u - 0.1) / 0.55, 0.0), 1.0))) ** 1.5  # out and back
-        across = min(max((u - 0.18) / 0.4, 0.0), 1.0)  # how far round the sweep has gone
+        roll = wave(f, n, 1, 0.25)
+        sweep = max(0.0, math.sin(math.pi * min(max((u - 0.1) / 0.55, 0.0), 1.0))) ** 1.5
+        across = min(max((u - 0.18) / 0.4, 0.0), 1.0)
         jeer = bob(f, n, 1, 0.75 - 0.0) ** 6
         ch = feet(b, V(0.02, 0, 0), V(-0.02, 0, 0.03 * max(0.0, roll) ** 2))
         ch['hips_at'] = V(0.07 * leg * roll, -0.02 * leg * sweep, -0.08 * leg + 0.015 * leg * roll)
         ch['hips'] = V(2 + 3 * sweep, -5.0 * roll, -4.0 * sweep + 6.0 * (across - 0.5) * sweep)
         ch['spine'] = V(6 + 6.0 * sweep + 4.0 * jeer, 5.0 * roll, b.yaw(-14 * sweep + 26 * across * sweep))
         ch['head'] = V(-8 - 10.0 * jeer + 4.0 * sweep, -4.0 * roll + 10 * jeer, b.yaw(-10 * sweep + 20 * across * sweep))
-        phi = 215 + 75 * across  # from out to his right round to ahead
+        phi = 215 + 75 * across
         out = blade_at(b, phi, 55, 0.45 + 0.15 * sweep, -0.2 - 0.25 * sweep, 0.25 - 0.1 * sweep)
         aim = cock.slerp(out[f'hand_{hand}_aim'], sweep)
         ch.update(b.arm(hand, rest.lerp(out[f'hand_{hand}_at'], sweep), aim, (0.9, 0.3, -0.4)))

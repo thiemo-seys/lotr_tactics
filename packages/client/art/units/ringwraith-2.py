@@ -29,37 +29,20 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import GEAR_BUDGET, V, box, cone, finish, loft, material, part  # noqa: E402
+from kit import GEAR_BUDGET, V, box, cone, finish, loft, material, part
 
-ringwraith = importlib.import_module('ringwraith')  # the 1★ model, which this one is with its gear
-M = ringwraith.M  # its materials, made as it builds
+ringwraith = importlib.import_module('ringwraith')
+M = ringwraith.M
 
-STEEL = 0xB7BAB9  # the sword's plain steel, a neutral light grey
-GRIP = 0x1F1D1C  # its black grip
+STEEL = 0xB7BAB9
+GRIP = 0x1F1D1C
 
 
-# The gear for 2 stars: a long sword --------------------------------------------------------------
-
-# Drawn in the left hand and held up, almost upright, a little out to its left and back, its flat to
-# the front and the back. Main held it leaning forward and out (0.34, -0.12, 0.93), from the claw
-# reaching out before it; on the rigged 1★ arm, that put its point out of the hex as the Black Breath
-# thrusts the hand at the foe's face, and into the ground as the hand drops by its knee in death, so
-# fit() drew the arm in and turned it up, by up to 103 and 175 degrees. So the first rigged one leaned
-# it back over its shoulder (0.15, 0.6, 0.8), where it stayed in the hex and out of the ground in
-# every clip, the clips the 1★'s key for key; but from the side it lay back behind the hood, and as the
-# Black Breath rears back it pointed straight out behind. Now a cast may reach ahead of the hex
-# (docs/viewer-spec.md section 4, Size), the Black Breath thrusts it at the foe's face as main's did and
-# keeps its room at any lean, and only the death still draws the arm in: upright it would turn the
-# hand up by 109 degrees, main's 175, and a little back as here by 74, its point lifted out of the
-# ground as the hand drops by its knee, which renders show as the sword flung out to its side as it
-# sinks. So it leans back only that much. The cast reaches 1.70 high as it rears back, 11 cm higher
-# than the first one's, which lifts its label in fights 5 cm at 2★ (stars.ts, labelHeight()).
 SWORD = V(0.2, 0.15, 0.97).normalized()
-SWORD_LENGTH = 0.62  # from the guard to the point, which stays below the label
-# Stations along the blade: fraction of its length, half-width and half-thickness.
+SWORD_LENGTH = 0.62
 SWORD_STATIONS = [(0.0, 0.034, 0.011), (0.8, 0.026, 0.009)]
-SWORD_GUARD = 0.085  # half the cross-guard's width
-SWORD_GRIP = 0.15  # from the guard down to the pommel
+SWORD_GUARD = 0.085
+SWORD_GRIP = 0.15
 
 
 def sword():
@@ -69,11 +52,9 @@ def sword():
     M['grip'] = material('grip', GRIP, roughness=0.8)
     ahead = (ringwraith.L_WRIST - ringwraith.L_ELBOW).normalized()
     fist = ringwraith.L_WRIST + 0.045 * ahead
-    # The fist closes round the grip, its knuckles along the forearm.
     knuckles = (ahead - ahead.dot(SWORD) * SWORD).normalized()
     box('fist-left', fist, [knuckles, SWORD, knuckles.cross(SWORD)], (0.05, 0.054, 0.05), M['skin'], 0.86)
 
-    # The blade's edges lie in the plane it leans in, so its flat faces the front and the back.
     width = SWORD.cross(V(0, 1, 0)).normalized()
     side = SWORD.cross(width).normalized()
     guard = fist + 0.072 * SWORD
@@ -87,7 +68,6 @@ def sword():
     faces += [(last + i, last + (i + 1) % 4, tip) for i in range(4)]
     part('sword', verts, faces, M['steel'], inside=lambda c: guard + (c - guard).dot(SWORD) * SWORD)
 
-    # A straight cross-guard and a pommel in `trim`, and the black grip through the fist.
     box('sword-guard', guard, [SWORD, width, side], (0.014, SWORD_GUARD, 0.02), M['trim'], 0.8)
     end = guard - SWORD_GRIP * SWORD
     ringwraith.limb('sword-grip', [end, guard], [0.017, 0.017], M['grip'], n=4, phase=45)
@@ -95,7 +75,7 @@ def sword():
 
 
 def main():
-    rig = ringwraith.build(sword=sword)  # the 1★ Ringwraith, with the sword in its left hand
+    rig = ringwraith.build(sword=sword)
     finish('ringwraith-2', budget=GEAR_BUDGET, rig=rig.geared())
 
 

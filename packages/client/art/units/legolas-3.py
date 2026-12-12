@@ -36,7 +36,7 @@ import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from kit import (  # noqa: E402
+from kit import (
     BOOK_BUDGET,
     BOOTS,
     EYES,
@@ -60,20 +60,19 @@ from kit import (  # noqa: E402
     tube,
 )
 
-# Legolas's own colours (sRGB), as legolas.py's; the rest come from the kit.
-HAIR = 0xE6DCB4  # platinum blond
-BRAID = 0xB9A473  # the braids and brows, deeper than his hair so they show on it
-SKIN = 0xE4C1A2  # fair
-JERKIN = 0x5A4630  # the leather jerkin over his tunic
-LEGGINGS = 0x4E4434  # dark brown-grey
-ARROW = 0xB28C5C  # the arrows' shafts
-FEATHER = 0xDCD6C8  # grey-white fletching
-IVORY = 0xD8D4C8  # the white handles of his knives
-QUIVER = 0x7D8070  # the grey of the Galadhrim, on the quiver that came with the bow
-GALADHRIM_BOW = 0xE6D7B2  # the great bow of Lórien: pale wood, white touched with gold
-ELF_HAIR = 0xF3F1EB  # its string of elf-hair, nearly white
+HAIR = 0xE6DCB4
+BRAID = 0xB9A473
+SKIN = 0xE4C1A2
+JERKIN = 0x5A4630
+LEGGINGS = 0x4E4434
+ARROW = 0xB28C5C
+FEATHER = 0xDCD6C8
+IVORY = 0xD8D4C8
+QUIVER = 0x7D8070
+GALADHRIM_BOW = 0xE6D7B2
+ELF_HAIR = 0xF3F1EB
 
-M = {}  # materials by name, made once the scene is reset
+M = {}
 
 
 def make_materials():
@@ -82,7 +81,7 @@ def make_materials():
         skin=material('skin', SKIN, roughness=0.85),
         hair=material('hair', HAIR, roughness=0.75),
         braid=material('braid', BRAID, roughness=0.75),
-        tunic=team_material(),  # his tunic, its sleeves and its skirt, is his team colour
+        tunic=team_material(),
         jerkin=material('jerkin', JERKIN, roughness=0.8),
         leggings=material('leggings', LEGGINGS, roughness=0.9),
         boots=material('boots', BOOTS, roughness=0.9),
@@ -99,22 +98,14 @@ def make_materials():
     )
 
 
-# Pose ------------------------------------------------------------------------------------------
-#
-# His archer's open stance, as in legolas.py, but at full draw and aimed up into the night sky. The
-# arrow points AIM_YAW degrees to his left rather than straight ahead: a bow drawn straight at the
-# target is edge-on to a camera in front or behind and reads as a stick, and turned this far it shows
-# its curve to the game's camera from both sides. It rises only AIM_UP degrees: aimed much higher, the
-# long bow lies back over his head at the game's camera, and reads as Haldir's volley.
-
-TORSO_YAW = -26  # degrees his body above the hips turns to his right, the bow shoulder forward
+TORSO_YAW = -26
 HIPS_YAW = -12
-HEAD_YAW = 38  # degrees his head turns to his left, along the arrow
-AIM_YAW = 56  # degrees to his left of straight ahead that the arrow points
-AIM_UP = 16  # degrees above level
-HEAD_PITCH = 11  # degrees he looks up
-CANT = 6  # degrees the bow's top tips towards his right
-NECK = V(0, 0.01, 1.15)  # where his head tips back
+HEAD_YAW = 38
+AIM_YAW = 56
+AIM_UP = 16
+HEAD_PITCH = 11
+CANT = 6
+NECK = V(0, 0.01, 1.15)
 
 
 def yaw(degrees):
@@ -173,22 +164,17 @@ def new_objects(before):
     return [o for o in bpy.context.scene.objects if o not in before]
 
 
-# Legs --------------------------------------------------------------------------------------------
-
 HIP_Z = 0.73
 THIGH, SHIN = 0.335, 0.33
-# Feet apart, the left towards the shot and forward, the right back and turned out.
-LEGS = {  # hip joint (in the hips' frame), ankle, the foot's yaw
+LEGS = {
     'right': (V(-0.075, 0.0, HIP_Z), V(-0.125, 0.11, 0.085), -30),
     'left': (V(0.075, 0.0, HIP_Z), V(0.13, -0.09, 0.085), 12),
 }
 
-# The boot from the sole up, in the foot's own frame (toes towards -y): the height of each ring and the
-# right half of it, side, heel and toe, mirrored by boot(). Long and narrow, to a pointed toe.
 BOOT_RINGS = [
-    (0.0, [(0.056, -0.01), (0.046, 0.072), (0.022, -0.162)]),  # the sole
-    (0.055, [(0.056, 0.0), (0.048, 0.072), (0.02, -0.114)]),  # the instep slopes back from the toe
-    (0.13, [(0.049, 0.006), (0.044, 0.056), (0.035, -0.038)]),  # round the ankle
+    (0.0, [(0.056, -0.01), (0.046, 0.072), (0.022, -0.162)]),
+    (0.055, [(0.056, 0.0), (0.048, 0.072), (0.02, -0.114)]),
+    (0.13, [(0.049, 0.006), (0.044, 0.056), (0.035, -0.038)]),
 ]
 
 
@@ -208,27 +194,21 @@ def legs():
         ahead = turned(V(0, -1, 0), foot_yaw)
         knee = bend(hip, ankle, THIGH, SHIN, (hip + ankle) / 2 + 0.3 * ahead)
         tube(f'thigh-{side}', hip + V(0, 0, 0.05), knee, [(0, 0.082), (1, 0.062)], M['leggings'])
-        # Leggings to below the knee, then the tall soft boot.
         shin = [(-0.06, 0.062), (0.4, 0.055), (1.0, 0.046)]
         tube(f'shin-{side}', knee, ankle, shin, [M['leggings'], M['boots']], [0, 1])
         boot(f'boot-{side}', ankle, foot_yaw)
 
 
-# Body, in the torso's frame: facing -Y, turned into the pose by TORSO_YAW ---------------------------
-
-# The tunic and the jerkin over it as a column of octagons: z, half-width, half-depth and centre y. The
-# tunic's skirt hangs below a dark belt, the band between the third and fourth rings, and the jerkin
-# is over his chest above it.
 TORSO = [
-    (0.555, 0.178, 0.135, 0.012),  # the hem, flared over the thighs
-    (0.72, 0.14, 0.1, 0.0),  # hips
-    (0.785, 0.125, 0.09, 0.0),  # belt, lower edge
-    (0.835, 0.12, 0.087, 0.0),  # belt, upper edge: the narrow waist
-    (0.975, 0.162, 0.108, -0.006),  # chest
-    (1.07, 0.172, 0.097, 0.004),  # shoulders
-    (1.135, 0.062, 0.056, 0.008),  # neck
+    (0.555, 0.178, 0.135, 0.012),
+    (0.72, 0.14, 0.1, 0.0),
+    (0.785, 0.125, 0.09, 0.0),
+    (0.835, 0.12, 0.087, 0.0),
+    (0.975, 0.162, 0.108, -0.006),
+    (1.07, 0.172, 0.097, 0.004),
+    (1.135, 0.062, 0.056, 0.008),
 ]
-TORSO_BANDS = [0, 0, 1, 2, 2, 2]  # the tunic, the belt, the jerkin
+TORSO_BANDS = [0, 0, 1, 2, 2, 2]
 
 
 def torso():
@@ -255,14 +235,11 @@ def torso_point(degrees, z, out=0.0):
 
 
 def baldric():
-    # The quiver's strap, in the team colour: from behind his right shoulder, across his chest to his
-    # left hip and round to the quiver's foot at his back.
     path = [(202.5, 1.03), (247.5, 0.985), (292.5, 0.905), (337.5, 0.835), (22.5, 0.79), (67.5, 0.765)]
     rows = [[torso_point(a, z + dz, 0.008) for a, z in path] for dz in (-0.034, 0.034)]
     verts, faces, _ = loft(rows, closed=False)
     part('baldric', verts, faces, M['team'], inside=lambda c: V(0, 0, c.z))
 
-    # Its buckle on his breast, halfway between the corners either side of the front.
     low, high = (rows[0][1] + rows[0][2]) / 2, (rows[1][1] + rows[1][2]) / 2
     along = ((rows[0][2] + rows[1][2]) - (rows[0][1] + rows[1][1])).normalized()
     across = (high - low).normalized()
@@ -273,17 +250,11 @@ def baldric():
     box('buckle', centre + 0.006 * out, [out, along, across], (0.008, 0.026, 0.042), M['trim'], 0.75)
 
 
-# The quiver that came with the bow, "a quiver of arrows" (The Fellowship of the Ring, II 8): longer
-# and wider than his own, in the grey of the Galadhrim, banded with trim and full of arrows. It hangs on
-# his back from his left hip to above his right shoulder, so its arrows stand up beside his head: on
-# his own quiver's line (OWN_FOOT to OWN_TOP, as in legolas.py), between his knives, longer at both
-# ends, as on his 2★ model.
 OWN_FOOT, OWN_TOP = V(0.075, 0.232, 0.79), V(-0.115, 0.2, 1.19)
 ALONG = (OWN_TOP - OWN_FOOT).normalized()
 QUIVER_FOOT, QUIVER_TOP = OWN_FOOT - 0.08 * ALONG, OWN_TOP + 0.1 * ALONG
-QUIVER_RADII = 0.056, 0.072  # at the foot and the mouth
-QUIVER_BANDS = 0.12, 0.5, 0.86  # how far up it each band is
-# The arrows in it, fanned out of the mouth: across, other way across and how far each leans.
+QUIVER_RADII = 0.056, 0.072
+QUIVER_BANDS = 0.12, 0.5, 0.86
 SHEAF = [(0.04, 0.0, 0.3), (-0.038, 0.02, -0.28), (-0.012, -0.044, -0.06), (0.016, 0.046, 0.1), (0.0, 0.0, 0.0),
          (0.03, -0.03, 0.2), (-0.03, -0.02, -0.18), (-0.02, 0.04, -0.1), (0.028, 0.03, 0.16)]
 
@@ -296,7 +267,6 @@ def quiver():
     for k, t in enumerate(QUIVER_BANDS):
         r = low + (high - low) * t + 0.007
         tube(f'quiver-band-{k}', foot.lerp(top, t - 0.035), foot.lerp(top, t + 0.035), [(0, r), (1, r)], M['trim'], n=6)
-    # A rounded foot, and a rim of trim round the mouth.
     ring = segment(foot, top, [(0, low)], 6)[0]
     verts = ring + [foot - 0.04 * along]
     part('quiver-foot', verts, [(i, (i + 1) % 6, 6) for i in range(6)], M['quiver'], inside=foot)
@@ -304,7 +274,6 @@ def quiver():
     verts, faces, _ = loft(rim)
     faces.append(tuple(range(6, 12)))
     part('quiver-rim', verts, faces, M['trim'], inside=top - 0.02 * along)
-    # The fletching of the arrows standing out of the mouth, each two crossed vanes.
     across, other = frame(along)
     for k, (du, dv, tilt) in enumerate(SHEAF):
         base = top + du * across + dv * other - 0.01 * along
@@ -313,24 +282,18 @@ def quiver():
 
 
 def knives():
-    # His twin long knives, sheathed on his back either side of the quiver and parallel to it, as they
-    # are either side of his own (legolas.py), their white handles standing up beside its mouth behind
-    # his right shoulder.
     foot, top = OWN_FOOT, OWN_TOP
     along = (top - foot).normalized()
-    across = along.cross(V(0, 1, 0)).normalized()  # in the plane of his back, square to the quiver
+    across = along.cross(V(0, 1, 0)).normalized()
     out = across.cross(along).normalized()
     if out.y < 0:
         out = -out
     for k, s in enumerate((-1, 1)):
-        # Splayed a little out from the quiver, so their handles stand clear of its fletching.
         splay = (along + s * 0.2 * across).normalized()
         side = s * 0.09 * across + 0.012 * out
-        mouth = top + side - 0.06 * along  # the sheath's mouth, a little below his own quiver's
+        mouth = top + side - 0.06 * along
         tip = mouth - 0.36 * splay
-        # The sheath, broad at its mouth and narrowing to its tip; flat against his back.
         box(f'sheath-{k}', (mouth + tip) / 2, [-splay, across, out], (0.18, 0.024, 0.013), M['boots'], 0.45)
-        # A flared guard of trim at its mouth, and the white handle standing out of it.
         cone(f'guard-{k}', mouth + 0.014 * splay, mouth - 0.03 * splay, 0.038, M['trim'], n=4, phase=45,
              squash=0.45)
         box(f'handle-{k}', mouth + 0.09 * splay, [splay, across, out], (0.076, 0.017, 0.014), M['ivory'], 0.75)
@@ -348,24 +311,18 @@ def fletching(name, base, up, length, width):
     part(name, verts, faces, M['feather'])
 
 
-# Head, in its own frame: facing -Y, turned by HEAD_YAW ----------------------------------------------
-
-# Hair over the crown, the sides and the back: rings of eight points (x, y, z) from his left (+X) round
-# the back to his right and the front, set back where the face is. It hangs straight to the nape at
-# the sides and back, behind the jaw.
 HAIR_RINGS = [
     [(0.084, 0.022, 1.14), (0.07, 0.084, 1.14), (0.0, 0.108, 1.14), (-0.07, 0.084, 1.14),
-     (-0.084, 0.022, 1.14), (-0.062, -0.035, 1.19), (0.0, -0.03, 1.19), (0.062, -0.035, 1.19)],  # the nape
+     (-0.084, 0.022, 1.14), (-0.062, -0.035, 1.19), (0.0, -0.03, 1.19), (0.062, -0.035, 1.19)],
     [(0.118, 0.0, 1.34), (0.094, 0.09, 1.34), (0.0, 0.124, 1.34), (-0.094, 0.09, 1.34),
-     (-0.118, 0.0, 1.34), (-0.096, -0.078, 1.34), (0.0, -0.074, 1.34), (0.096, -0.078, 1.34)],  # the temples
+     (-0.118, 0.0, 1.34), (-0.096, -0.078, 1.34), (0.0, -0.074, 1.34), (0.096, -0.078, 1.34)],
     [(0.1, 0.006, 1.425), (0.078, 0.078, 1.425), (0.0, 0.104, 1.425), (-0.078, 0.078, 1.425),
-     (-0.1, 0.006, 1.425), (-0.08, -0.086, 1.43), (0.0, -0.116, 1.438), (0.08, -0.086, 1.43)],  # the hairline
+     (-0.1, 0.006, 1.425), (-0.08, -0.086, 1.43), (0.0, -0.116, 1.438), (0.08, -0.086, 1.43)],
     [(0.062, 0.008, 1.468), (0.046, 0.05, 1.468), (0.0, 0.066, 1.468), (-0.046, 0.05, 1.468),
      (-0.062, 0.008, 1.468), (-0.046, -0.05, 1.47), (0.0, -0.066, 1.472), (0.046, -0.05, 1.47)],
 ]
 CROWN = V(0, 0.004, 1.482)
 
-# The face: the right half's corners (x < 0), mirrored, and the points down the middle.
 BROW, CHEEKBONE = V(-0.09, -0.1, 1.376), V(-0.097, -0.085, 1.285)
 JAW, CHEEK = V(-0.074, -0.034, 1.2), V(-0.042, -0.108, 1.222)
 FOREHEAD, NOSE_ROOT, MOUTH, CHIN, UNDER_CHIN = (
@@ -383,7 +340,6 @@ def head():
     faces += [(last + i, last + (i + 1) % 8, len(verts) - 1) for i in range(8)]
     part('hair', verts, faces, M['hair'], inside=V(0, 0.0, 1.3))
 
-    # A narrow face of planes: forehead, eye sockets, high cheekbones, a pointed chin.
     verts = [FOREHEAD, NOSE_ROOT, MOUTH, CHIN, UNDER_CHIN]
     faces = []
     for s in (BROW, CHEEKBONE, JAW, CHEEK), tuple(mirror(p) for p in (BROW, CHEEKBONE, JAW, CHEEK)):
@@ -393,26 +349,22 @@ def head():
     part('face', verts, faces, M['skin'], inside=V(0, 0.0, 1.3))
     sockets = {s: [(NOSE_ROOT, p(BROW), p(CHEEKBONE))] for s, p in ((-1, lambda q: q), (1, mirror))}
 
-    # Almond eyes, a little tilted, laid just proud of the plane under the brow.
     for s in (-1, 1):
         corners = [(s * 0.022, 1.337), (s * 0.078, 1.35), (s * 0.05, 1.322)]
         verts = [V(x, on_surface(sockets[s], x, z) - 0.006, z) for x, z in corners]
         part(f'eye-{s}', verts, [(0, 1, 2)], M['eyes'], outward=V(0, -1, 0))
 
-    # A straight, narrow nose.
     top, tip, under = V(0, -0.135, 1.345), V(0, -0.162, 1.272), V(0, -0.13, 1.262)
     left, right = V(0.022, -0.126, 1.274), V(-0.022, -0.126, 1.274)
     verts = [top, tip, under, left, right]
     faces = [(0, 3, 1), (0, 1, 4), (3, 2, 1), (1, 2, 4)]
     part('nose', verts, faces, M['skin'], inside=V(0, -0.1, 1.3))
 
-    # Fine brows, rising to the outside.
     for s in (-1, 1):
         verts = [V(s * 0.018, -0.139, 1.364), V(s * 0.088, -0.112, 1.392), V(s * 0.085, -0.104, 1.38),
                  V(s * 0.02, -0.132, 1.353)]
         part(f'brow-{s}', verts, [(0, 1, 2, 3)], M['braid'], outward=V(0, -1, 0.3))
 
-    # Pointed ears through the hair, swept up and back.
     for s in (-1, 1):
         base = [V(s * 0.118, -0.03, 1.275), V(s * 0.12, 0.035, 1.3), V(s * 0.12, -0.012, 1.355)]
         tip = V(s * 0.17, 0.056, 1.43)
@@ -425,8 +377,6 @@ def head():
 
 
 def temple_braids():
-    # A thin plait from each temple back over the root of the ear and down behind it into his long
-    # hair, beaded where it is woven.
     for s in (-1, 1):
         points = [V(s * 0.1, -0.07, 1.414), V(s * 0.128, -0.022, 1.405), V(s * 0.133, 0.035, 1.37),
                   V(s * 0.124, 0.075, 1.31), V(s * 0.108, 0.098, 1.25)]
@@ -435,8 +385,6 @@ def temple_braids():
 
 
 def hair_tail():
-    # Long straight hair from the back of his head down his back to below his shoulder blades. The top
-    # is tipped back and turned with his head, the rest lies on his back, so it twists between them.
     top = [head_point(V(0.112 * math.cos(math.radians(a)), 0.006 + 0.116 * math.sin(math.radians(a)), 1.3))
            for a in (10, 50, 90, 130, 170)]
     shoulders = [turned(V(x, y, 1.12), TORSO_YAW) for x, y in
@@ -448,7 +396,6 @@ def hair_tail():
     faces += [(10 + i, 11 + i, 15) for i in range(4)]
     part('hair-tail', verts, faces, M['hair'], inside=lambda c: V(0, 0, c.z))
 
-    # A long lock falling from behind each ear over the front of his shoulder.
     for s in (-1, 1):
         points = [head_point(V(s * 0.1, 0.012, 1.3)), turned(V(s * 0.128, -0.03, 1.1), TORSO_YAW),
                   turned(V(s * 0.12, -0.092, 0.97), TORSO_YAW)]
@@ -456,28 +403,23 @@ def hair_tail():
                   end=turned(V(s * 0.115, -0.11, 0.91), TORSO_YAW))
 
 
-# Arms, the bow and the arrow, placed in the pose ----------------------------------------------------
-
-SHOULDER = V(0.165, 0.0, 1.075)  # his left shoulder joint in the torso's frame; the right mirrors it
+SHOULDER = V(0.165, 0.0, 1.075)
 UPPER_ARM, FOREARM = 0.265, 0.255
-ANCHOR = V(-0.02, -0.105, 1.16)  # by the corner of his jaw, where the full draw brings the string
-REACH = 0.6  # from the anchor to the grip: the arrow drawn to its head
+ANCHOR = V(-0.02, -0.105, 1.16)
+REACH = 0.6
 
 AIM = V(
     math.sin(math.radians(AIM_YAW)) * math.cos(math.radians(AIM_UP)),
     -math.cos(math.radians(AIM_YAW)) * math.cos(math.radians(AIM_UP)),
     math.sin(math.radians(AIM_UP)),
 )
-LEVEL_UP = (V(0, 0, 1) - AIM.z * AIM).normalized()  # square to the arrow, as near straight up as it can be
+LEVEL_UP = (V(0, 0, 1) - AIM.z * AIM).normalized()
 RIGHT_OF_AIM = AIM.cross(LEVEL_UP)
 BOW_UP = math.cos(math.radians(CANT)) * LEVEL_UP + math.sin(math.radians(CANT)) * RIGHT_OF_AIM
 GRIP = ANCHOR + REACH * AIM
-REST = 0.045  # the arrow lies this far above the middle of the grip
-NOCK = ANCHOR + REST * BOW_UP  # drawn full: the nock at the anchor
+REST = 0.045
+NOCK = ANCHOR + REST * BOW_UP
 
-# The great bow from the bottom tip to the top: (along the stave, back towards him, half-thickness).
-# Longer than his own bow, stouter, and drawn full, so its limbs bend further back towards him. The
-# grip is wrapped in leather, with a collar of trim either side, and the tips are capped with trim.
 STAVE = [
     (-0.78, 0.35, 0.0),
     (-0.7, 0.295, 0.025),
@@ -490,17 +432,17 @@ STAVE = [
     (0.7, 0.295, 0.025),
     (0.78, 0.35, 0.0),
 ]
-STAVE_BANDS = [0, 0, 0, 0, 1, 0, 0, 0, 0]  # pale wood, the grip wrapped in leather
-GRIP_COLLARS = (-0.165, -0.12), (0.12, 0.165)  # along the stave
-WIDTH = 1.1  # the limbs' width across the bow, to their thickness
+STAVE_BANDS = [0, 0, 0, 0, 1, 0, 0, 0, 0]
+GRIP_COLLARS = (-0.165, -0.12), (0.12, 0.165)
+WIDTH = 1.1
 
 
 def bow():
-    side = AIM.cross(BOW_UP).normalized()  # across the bow's plane
+    side = AIM.cross(BOW_UP).normalized()
     centres = [GRIP + u * BOW_UP - w * AIM for u, w, _ in STAVE]
 
     def ring(c, ahead, t):
-        back = side.cross(ahead)  # in the bow's plane, across the stave
+        back = side.cross(ahead)
         return [c + t * back, c + WIDTH * t * side, c - t * back, c - WIDTH * t * side]
 
     rings = []
@@ -513,10 +455,9 @@ def bow():
     for tip, ring_start in ((centres[0], 0), (centres[-1], 4 * (len(rings) - 1))):
         verts.append(tip)
         faces += [(ring_start + i, ring_start + (i + 1) % 4, len(verts) - 1) for i in range(4)]
-        face_mats += [2] * 4  # the tips capped with trim
+        face_mats += [2] * 4
     part('bow', verts, faces, [M['bow'], M['leather'], M['trim']], face_mats, inside=nearest_on_path(centres))
 
-    # A collar of trim at either end of the grip, proud of the stave.
     def stave_ring(u, grow):
         for (u0, w0, t0), (u1, w1, t1) in zip(STAVE, STAVE[1:]):
             if u0 <= u <= u1:
@@ -531,12 +472,10 @@ def bow():
         verts, faces, _ = loft([stave_ring(u0, 1.25), stave_ring(u1, 1.25)])
         part(f'grip-collar-{k}', verts, faces, M['trim'], inside=nearest_on_path(centres))
 
-    # The string of elf-hair, from tip to tip by way of the arrow's nock, drawn back to his jaw.
     top, bottom = centres[-1] - 0.03 * BOW_UP, centres[0] + 0.03 * BOW_UP
     for name, a, b in (('string-top', NOCK, top), ('string-bottom', NOCK, bottom)):
         tube(name, a, b, [(0, 0.0075), (1, 0.0075)], M['string'], n=3)
 
-    # The arrow, drawn to its head: a shaft from the nock past the grip and a leaf-shaped steel head.
     point = GRIP + REST * BOW_UP + 0.07 * AIM
     tube('arrow', NOCK - 0.015 * AIM, point, [(0, 0.009), (1, 0.009)], M['shaft'], n=3)
     socket = [point + 0.026 * side, point + 0.01 * BOW_UP, point - 0.026 * side, point - 0.01 * BOW_UP]
@@ -550,7 +489,6 @@ def arms():
     left_shoulder = turned(SHOULDER, TORSO_YAW)
     right_shoulder = turned(V(-SHOULDER.x, SHOULDER.y, SHOULDER.z), TORSO_YAW)
 
-    # The bow arm, held out straight towards the sky, the elbow turned down and out.
     fist = GRIP
     reach = (fist - left_shoulder).normalized()
     wrist = fist - 0.05 * reach
@@ -559,7 +497,6 @@ def arms():
     up = (BOW_UP - BOW_UP.dot(reach) * reach).normalized()
     box('fist-left', fist, [reach, up, reach.cross(up)], (0.045, 0.052, 0.042), M['skin'], 0.85)
 
-    # The drawing arm, the hand at his jaw and the elbow back and out to his right, behind the arrow.
     fist = NOCK - 0.012 * AIM - 0.014 * BOW_UP
     wrist = fist - 0.055 * AIM + V(-0.02, 0.02, -0.01)
     level = V(AIM.x, AIM.y, 0).normalized()

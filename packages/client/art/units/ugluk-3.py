@@ -27,32 +27,25 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import BOOK_BUDGET, V, ellipse, finish, loft, part, unbound  # noqa: E402
+from kit import BOOK_BUDGET, V, ellipse, finish, loft, part, unbound
 
-ugluk = importlib.import_module('ugluk')  # the 1★ model
-gear = importlib.import_module('ugluk-2')  # his 2★ model, for the war-horn
+ugluk = importlib.import_module('ugluk')
+gear = importlib.import_module('ugluk-2')
 M = ugluk.M
 h, HEAD, HEAD_SCALE = ugluk.h, ugluk.HEAD, ugluk.HEAD_SCALE
 
-AIM_YAW = 60  # degrees to his left of straight ahead that the arrow points, as at 1★
+AIM_YAW = 60
 
-# The captain's great helm: rings of eight, deep and tall, of black iron, flat on the brow for a
-# larger S-rune, with a comb along its ridge. Each ring: the height above HEAD, its half-width,
-# half-depth and centre y, in the head's measure. The rim comes down lower at the sides and lowest
-# behind, over the back of his skull: RIM_Z is its height at each point, from his left (+X) round
-# behind to his brow.
 HELM = [
-    (0.16, 0.182, 0.2, 0.0),  # the rim
-    (0.27, 0.186, 0.203, 0.0),  # the top of the brow-band
-    (0.345, 0.16, 0.176, 0.01),  # the bowl
-    (0.395, 0.1, 0.112, 0.016),  # the crown
+    (0.16, 0.182, 0.2, 0.0),
+    (0.27, 0.186, 0.203, 0.0),
+    (0.345, 0.16, 0.176, 0.01),
+    (0.395, 0.1, 0.112, 0.016),
 ]
 RIM_Z = [0.1, 0.075, 0.075, 0.1, 0.135, 0.16, 0.16, 0.135]
-RIDGE = [(0, -0.078, 0.424), (0, 0.11, 0.42)]  # the ridge along the crown, under the comb: its ends
-RUNE = [(-0.056, 0.245), (0.043, 0.22), (-0.043, 0.2), (0.056, 0.176)]  # the S-rune, (x, z), from its top
+RIDGE = [(0, -0.078, 0.424), (0, 0.11, 0.42)]
+RUNE = [(-0.056, 0.245), (0.043, 0.22), (-0.043, 0.2), (0.056, 0.176)]
 RUNE_WIDTH = 0.016
-# The comb along the crown from brow to nape, the captain's mark: its edge and its foot, sunk in the
-# helm, as (y, z) from front to back, and half its thickness.
 COMB_TOP = [(-0.2, 0.29), (-0.174, 0.38), (-0.112, 0.452), (-0.02, 0.494), (0.07, 0.496),
             (0.142, 0.462), (0.197, 0.382), (0.214, 0.29)]
 COMB_FOOT = [(-0.178, 0.28), (-0.145, 0.34), (-0.085, 0.385), (-0.02, 0.41), (0.07, 0.41), (0.12, 0.39),
@@ -65,8 +58,6 @@ def helm():
     rings = [[h(p.x, p.y, z) for p in ellipse(0, cy, 0, rx, ry, 8, 22.5)] for z, rx, ry, cy in HELM]
     rings[0] = [h((p.x - HEAD.x) / HEAD_SCALE, (p.y - HEAD.y) / HEAD_SCALE, z) for p, z in zip(rings[0], RIM_Z)]
     verts, faces, _ = loft(rings)
-    # The crown's points are 0 and 7 on his left, 1 and 2 behind, 3 and 4 on his right and 5 and 6 in
-    # front: a gable at each end of the ridge, and a roof down each side.
     c = (len(HELM) - 1) * 8
     f, b = len(verts), len(verts) + 1
     verts += [h(*p) for p in RIDGE]
@@ -74,7 +65,6 @@ def helm():
               (c + 2, c + 3, b), (c + 3, c + 4, f, b), (c + 4, c + 5, f)]
     part('helm', verts, faces, M['iron'], inside=h(0, 0.0, 0.2))
 
-    # The rune, laid just proud of the brow-band's flat front.
     z0, _, ry0, _ = HELM[0]
     z1, _, ry1, _ = HELM[1]
 
@@ -100,10 +90,10 @@ def comb():
     verts = foot[0] + foot[1] + edge[0] + edge[1]
     faces = []
     for k in range(n - 1):
-        faces.append((k, k + 1, 2 * n + k + 1, 2 * n + k))  # its right side
-        faces.append((n + k, n + k + 1, 3 * n + k + 1, 3 * n + k))  # its left side
-        faces.append((2 * n + k, 2 * n + k + 1, 3 * n + k + 1, 3 * n + k))  # its edge
-    faces.append((0, n, 3 * n, 2 * n))  # its front end; the back one, against the nape, is left out
+        faces.append((k, k + 1, 2 * n + k + 1, 2 * n + k))
+        faces.append((n + k, n + k + 1, 3 * n + k + 1, 3 * n + k))
+        faces.append((2 * n + k, 2 * n + k + 1, 3 * n + k + 1, 3 * n + k))
+    faces.append((0, n, 3 * n, 2 * n))
     part('comb', verts, faces, M['trim'], inside=lambda c: h(0, (c.y - HEAD.y) / HEAD_SCALE, 0.3))
 
 

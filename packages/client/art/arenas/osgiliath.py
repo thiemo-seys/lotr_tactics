@@ -9,9 +9,8 @@ import random
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-# Its own folder too, for the ruins' columns, walls and statue.
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from arena import (  # noqa: E402
+from arena import (
     FLOOR_TOP,
     Layout,
     block,
@@ -27,8 +26,8 @@ from arena import (  # noqa: E402
     water,
     zone,
 )
-from kit import V, material, reset  # noqa: E402
-import ruins  # noqa: E402
+from kit import V, material, reset
+import ruins
 
 WATER_Z = -0.95
 
@@ -82,7 +81,6 @@ def build():
     water('channel', M['water'], -80, -13, -70, 14, WATER_Z, cell=4, seed=6)
 
     layout = Layout()
-    # The ruins of the court, as today, but fewer, so the river shows past them.
     for k, (x, y, h, whole) in enumerate([(-5.6, 13.2, 2.1, False), (4.0, 13.2, 3.5, False), (13.0, 13.2, 5.1, True)]):
         ruins.column(M, layout, f'far{k}', x, y, h, 100 + k, whole=whole)
     for k, (x, h, whole) in enumerate([(-11.5, 3.9, False), (-5.6, 5.4, True), (0.0, 1.7, False), (5.6, 4.7, False), (11.5, 2.9, False)]):
@@ -114,7 +112,6 @@ def bridge(M):
         block(f'pier{k}', (x, y, WATER_Z - 2 + (top - WATER_Z + 2) / 2), (3.6, 2.6, top - WATER_Z + 2), M['walls'][k % 2], chamfer=0.1)
         block(f'cutwater{k}', (x, y, WATER_Z + 0.4), (4.4, 1.6, 1.0), M['plinth'], yaw=0, chamfer=0.2)
         if k in (0, 3):
-            # A stretch of deck to the next pier, its parapet gapped.
             mid = (y + piers[k + 1]) / 2
             block(f'deck{k}', (x, mid, top + 0.25), (3.8, 6.6, 0.5), M['walls'][0], chamfer=0.08)
             for s in (-1, 1):
@@ -122,7 +119,6 @@ def bridge(M):
                     if jitter.random() < 0.3:
                         continue
                     block(f'parapet{k}.{s}.{b}', (x + s * 1.7, y + 0.8 + b * 1.25, top + 0.75), (0.4, 1.1, 0.55), M['walls'][1], chamfer=0.05)
-        # Arches' springing, broken off.
         for s in ((1,) if k == 0 else (-1, 1)):
             rock(f'spring{k}.{s}', (x, y + s * 1.8, top - 0.2), (1.4, 0.6, 0.45), M['walls'][1], 640 + k * 2 + s)
     for k in range(5):
@@ -151,7 +147,6 @@ def far_bank(M):
         x, y = jitter.uniform(-60, 60), jitter.uniform(46, 64)
         h = jitter.uniform(5, 9)
         frustum(f'cypress{k}', V(x, y, height(x, y) - 0.1), 0.9, 0.15, h, M['cypress'], n=6)
-    # Across the channel on the left, a few cypresses too.
     for k in range(10):
         x, y = jitter.uniform(-44, -28), jitter.uniform(-30, 16)
         h = jitter.uniform(5, 8)

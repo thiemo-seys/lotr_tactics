@@ -18,9 +18,6 @@ from clips import Body, Keys, fit, frames_for, robed, wave
 from rig import Clip, V
 from study_clips import bob, feet
 
-# The star-glass stands upright in her fist, its light up: her right hand keeps that turn (no `aim`), so
-# the light stays up whatever the arm does.
-
 
 def glass(b, x, y, z, elbow=(0.9, 0.2, -0.3)):
     """The light's hand at a point by its shoulder, (x outwards, y, z) shares of the arm's reach."""
@@ -98,7 +95,7 @@ def lady_idle(rig, hand='r', seconds=3.2):
 
     def pose(f):
         c, s = math.cos(math.tau * f / n), math.sin(math.tau * f / n)
-        lift = wave(f, n, 2, 0.25)  # twice a loop
+        lift = wave(f, n, 2, 0.25)
         ch = b.planted()
         ch['hips_at'] = V(0.05 * leg * s, 0, -0.06 * leg + 0.055 * leg * lift)
         ch['hips'] = V(0, -4 * s, 6 * wave(f, n, 2))

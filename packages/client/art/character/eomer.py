@@ -206,7 +206,6 @@ def marshal_victory(rig, hand='r', seconds=2.6):
     k.key(0, **seated(b, m), spin=0.0)
     planted = together(*(m.planted(leg) for leg in m.legs))
     half = together(*(hoof(m, leg, -0.1 + 0.05 * i, 0.3 + 0.05 * i, 85) for i, leg in enumerate(m.fore)))
-    # Gathering, then the forehand up as it wheels round on its hind feet.
     k.key(5, **planted, **m.body(-3, 0, 0, at=V(0, 0.02, -0.03 * h), about=hind), spine=V(10, 0, 0),
           **up(b, 10, 0.5, out=0.15), **rein(b, 0.0, -0.02, 0.02), spin=0.0)
     k.key(10, **half, **m.body(-12, 0, 0, at=V(0, 0.02, 0.0), about=hind), mount_neck=V(-6, 0, 0), mount_head=V(4, 0, 0),
@@ -215,19 +214,17 @@ def marshal_victory(rig, hand='r', seconds=2.6):
     k.key(10, 'in', spin=0.03)
     k.key(31, 'linear', spin=0.9)
     k.key(35, 'out', spin=1.0)
-    for i, f in enumerate(range(13, 35, 3)):  # the spear shaken, the hind feet stepping round in turn
+    for i, f in enumerate(range(13, 35, 3)):
         s = 1 if i % 2 else -1
         lifted, down = m.hind[i % 2], m.hind[(i + 1) % 2]
         k.key(f, **up(b, -10 + 8 * s, 0.9 + 0.08 * s, out=0.15), spine=V(12, -6, 2 * s), head=V(-12, 0, 4 * s),
               **hoof(m, lifted, 0.0, 0.12, 30), **m.planted(down))
-    # Up on its hind legs, the spear thrust up, the cry.
     pawing = together(*(m.foot(leg, V(0, (-0.12 + 0.06 * i) * h, (0.5 + 0.06 * i) * h), 95) for i, leg in enumerate(m.fore)))
     k.key(36, **half, **m.body(-12, 0, 0, at=V(0, 0.02, 0.0), about=hind), spine=V(10, 0, 0), cape=V(10, 0, 0))
     k.key(43, 'out', **pawing, **m.body(-26, 0, 0, at=V(0, 0.02, 0.0), about=hind), mount_neck=V(-14, 0, 0),
           mount_head=V(-8, 0, 0), spine=V(20, 0, 0), head=V(-26, 0, 0), cape=V(16, 0, 0),
           **up(b, -6, 1.0, out=0.1), **rein(b, 0.04, -0.04, 0.14))
     k.key(49, **m.body(-22, 0, 0, at=V(0, 0.02, 0.0), about=hind), spine=V(18, 0, 0), head=V(-22, 0, 0))
-    # Down with a stamp; the spear thrust up and on at the foe.
     k.key(56, 'in', **planted, **m.body(3, 0, 0, at=V(0, 0, -0.04 * h)), mount_neck=V(8, 0, 0), mount_head=V(2, 0, 0),
           spine=V(6, 0, 0), head=V(-4, 0, 0), cape=V(2, 0, 0), **up(b, 40, 0.6, out=0.2))
     aim, face = arc(34, b.yaw(-6))
@@ -245,5 +242,4 @@ def marshal_victory(rig, hand='r', seconds=2.6):
     return Clip(n, mount_grounded(rig, m, pose))
 
 
-# Its idle and victory, as its Rig takes them (rig.py, Rig.build()).
 CLIPS = tweened({'idle': marshal_idle, 'victory': marshal_victory})

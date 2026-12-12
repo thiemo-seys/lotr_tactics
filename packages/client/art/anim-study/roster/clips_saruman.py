@@ -25,8 +25,6 @@ from clips_gandalf import (
     wizard,
 )
 
-# The palantir in its cup, upright as it rests: held out before him, flung wide, drawn in to the chest
-# as the staff comes down, and before him at the end.
 ORB = {
     'guard': ((0.05, -0.75, -0.2), None, (0.8, 0.1, -0.6)),
     'wide': ((0.72, 0.0, 0.42), None, (0.6, 0.4, -0.7)),
@@ -55,9 +53,9 @@ def white_hand_idle(rig, hand='r', seconds=3.2):
 
     def pose(f):
         u = f / n
-        gaze = 0.5 + 0.5 * math.cos(math.tau * u)  # 1 at the seam, 0 halfway
+        gaze = 0.5 + 0.5 * math.cos(math.tau * u)
         point = 1.0 - gaze
-        sweep = -math.cos(math.pi * min(max((u - 0.25) / 0.5, 0.0), 1.0))  # -1 to 1 across the middle
+        sweep = -math.cos(math.pi * min(max((u - 0.25) / 0.5, 0.0), 1.0))
         ch = b.planted()
         ch['hips_at'] = V(0.03 * leg * sweep * point, 0, -0.04 * leg + 0.02 * leg * point)
         ch['hips'] = V(0, 0, b.yaw(8) * sweep * point)

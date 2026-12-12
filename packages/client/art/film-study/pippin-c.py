@@ -23,7 +23,7 @@ import bpy
 from mathutils import Matrix
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from kit import (  # noqa: E402
+from kit import (
     BOOK_BUDGET,
     EYES,
     V,
@@ -44,23 +44,22 @@ from kit import (  # noqa: E402
     trim_material,
     tube,
 )
-from rig import Rig, joint  # noqa: E402
+from rig import Rig, joint
 
-# Pippin's own colours (sRGB); the rest come from the kit.
-SKIN = 0xE6B48F  # fair and young
-HAIR = 0x8A6A44  # light brown, as in the films, on his head and the tops of his feet
-SURCOAT = 0x1D1F24  # the black of the Guard
-MAIL = 0x6F757C  # his mail, dark grey, lighter than the surcoat so it reads
-BREECHES = 0x3A3732  # dark, under the livery
-STONE = 0x9C978C  # warm grey river stones
-LEATHER = 0x8E6B48  # tan: the pouch
-SILVER = 0xC9CCD2  # the helm
-TREE = 0xE8E8E4  # the Tree on his breast, brighter than the helm
-FEATHER = 0xE8E4DA  # the white wings of sea-birds on the helm
-MOUTH = 0x6A4434  # a dark line, not red
-BROWS = 0x5E4630  # darker than his curls, so they show on his fair face
+SKIN = 0xE6B48F
+HAIR = 0x8A6A44
+SURCOAT = 0x1D1F24
+MAIL = 0x6F757C
+BREECHES = 0x3A3732
+STONE = 0x9C978C
+LEATHER = 0x8E6B48
+SILVER = 0xC9CCD2
+TREE = 0xE8E8E4
+FEATHER = 0xE8E4DA
+MOUTH = 0x6A4434
+BROWS = 0x5E4630
 
-M = {}  # materials by name, made once the scene is reset
+M = {}
 
 
 def make_materials():
@@ -76,17 +75,17 @@ def make_materials():
         silver=material('silver', SILVER, roughness=0.35, metallic=0.12),
         tree=material('tree', TREE, roughness=0.4, metallic=0.05),
         feathers=material('feathers', FEATHER, roughness=0.7),
-        trim=trim_material(),  # fittings, recoloured by star
+        trim=trim_material(),
         eyes=material('eyes', EYES, roughness=0.6),
         mouth=material('mouth', MOUTH, roughness=0.8),
         brows=material('brows', BROWS, roughness=0.9),
     )
 
 
-LEAN = 3  # degrees the body above the hips leans forward
-HIPS = V(0, 0, 0.28)  # the pivot of the lean
-TWIST = -16  # degrees the shoulders turn to his right, the throwing shoulder back
-TWIST_LOW, TWIST_HIGH = 0.3, 0.52  # the twist grows from the hips to the shoulders
+LEAN = 3
+HIPS = V(0, 0, 0.28)
+TWIST = -16
+TWIST_LOW, TWIST_HIGH = 0.3, 0.52
 
 
 def lerp(a, b, t):
@@ -110,28 +109,21 @@ def twist(objects, low=TWIST_LOW, high=TWIST_HIGH, degrees=TWIST):
             v.co = twisted(v.co, low, high, degrees)
 
 
-# Feet and legs -----------------------------------------------------------------------------------
-
-# A thrower's stance: the left foot forward, the right foot back and turned out, the knees bent.
 R_ANKLE, R_YAW = V(-0.125, 0.085, 0.0), -28
 L_ANKLE, L_YAW = V(0.105, -0.095, 0.0), 12
 
-# The right foot from the sole up, in its own frame, as Frodo's: toes towards -y, the big toe's side
-# (+x) inwards. Each ring runs round from the heel; the last is round the ankle.
 FOOT = [
     [(0.0, 0.075, 0.0), (0.042, 0.05, 0.0), (0.052, -0.04, 0.0), (0.062, -0.12, 0.0), (0.046, -0.2, 0.0),
      (0.02, -0.182, 0.0), (-0.006, -0.192, 0.0), (-0.04, -0.172, 0.0), (-0.064, -0.11, 0.0),
-     (-0.046, 0.045, 0.0)],  # the sole
+     (-0.046, 0.045, 0.0)],
     [(0.0, 0.07, 0.045), (0.04, 0.046, 0.045), (0.05, -0.04, 0.04), (0.058, -0.116, 0.036),
      (0.042, -0.19, 0.036), (0.02, -0.168, 0.026), (-0.006, -0.18, 0.03), (-0.036, -0.16, 0.026),
-     (-0.058, -0.106, 0.034), (-0.044, 0.042, 0.042)],  # over the toes, the big toe the highest
+     (-0.058, -0.106, 0.034), (-0.044, 0.042, 0.042)],
     [(0.0, 0.034, 0.1), (0.028, 0.024, 0.1), (0.035, -0.008, 0.094), (0.03, -0.042, 0.084),
      (0.018, -0.062, 0.078), (0.005, -0.066, 0.076), (-0.008, -0.065, 0.076), (-0.02, -0.057, 0.078),
-     (-0.031, -0.04, 0.084), (-0.031, 0.02, 0.098)],  # round the ankle, low over the instep
+     (-0.031, -0.04, 0.084), (-0.031, 0.02, 0.098)],
 ]
-FOOT_SCALE = 1.08  # the footprint, bigger than life
-# The thatch of hair over the instep: (index round the rings, fraction from the second ring to the
-# third) of each point round its edge, jagged, and its middle, raised.
+FOOT_SCALE = 1.08
 THATCH = [(4.0, 0.42), (4.8, 0.3), (5.5, 0.36), (6.2, 0.28), (7.0, 0.42), (6.8, 0.7), (7.1, 0.95),
           (5.5, 0.85), (3.9, 0.95), (4.2, 0.7)]
 THATCH_MIDDLE = (5.5, 0.62)
@@ -161,21 +153,19 @@ def foot(name, ankle, yaw, inner):
     middle = on_top(*THATCH_MIDDLE, 0.026)
     faces = [(i, (i + 1) % len(edge), len(edge)) for i in range(len(edge))]
     part(name + '-hair', edge + [middle], faces, M['hair'], inside=middle - V(0, 0, 0.05))
-    joint(f'toe_{"r" if inner > 0 else "l"}', place((0, -0.19, 0.02)))  # the big toe's root
+    joint(f'toe_{"r" if inner > 0 else "l"}', place((0, -0.19, 0.02)))
 
 
 R_HIP, L_HIP = V(-0.072, 0.01, 0.28), V(0.072, 0.0, 0.28)
-# The knees bent forward over the feet, the back one too, so they bend that way as he runs.
 R_KNEE, L_KNEE = V(-0.108, 0.03, 0.185), V(0.1, -0.085, 0.19)
-ANKLE_Z = 0.06  # where the shin ends, inside the foot, and the ankle the foot turns about
-SHIN_TOP = 0.02  # how far above the knee the bare shin starts, inside the cuff, so the knee can bend
+ANKLE_Z = 0.06
+SHIN_TOP = 0.02
 
 
 def leg(side, hip, knee, ankle):
     s = side[0]
     ankle = V(ankle.x, ankle.y, ANKLE_Z)
     shin = (ankle - knee).normalized()
-    # Breeches to below the knee, ending in a cuff wider than the bare shin.
     with bone(f'thigh_{s}'):
         bent_tube(f'thigh-{side}', [hip, knee, knee + 0.015 * shin], [0.068, 0.058, 0.056], M['breeches'])
     with bone(f'shin_{s}'):
@@ -195,27 +185,21 @@ def legs():
         foot('foot-left', L_ANKLE, L_YAW, -1)
 
 
-# Body --------------------------------------------------------------------------------------------
-
-# Octagons from the hem of his mail to the shoulders: z, half-width, half-depth and centre y. In two
-# pieces, which bend at the belt, as Frodo's: on his hips, the mail's hem below the surcoat's, the
-# surcoat's skirt and the sash; on his spine, the surcoat from a ring inside the sash up.
 TORSO = [
-    (0.185, 0.14, 0.12, 0.012),  # the mail's hem, flared over his breeches (jagged below)
-    (0.225, 0.146, 0.126, 0.01),  # the surcoat's hem
-    (0.28, 0.138, 0.118, 0.004),  # the sash's lower edge
-    (0.34, 0.146, 0.128, -0.006),  # the sash's upper edge
+    (0.185, 0.14, 0.12, 0.012),
+    (0.225, 0.146, 0.126, 0.01),
+    (0.28, 0.138, 0.118, 0.004),
+    (0.34, 0.146, 0.128, -0.006),
 ]
-TORSO_BANDS = [0, 1, 2]  # mail, surcoat, sash
-HEM_JAG = 0.018  # every other point of the mail's hem hangs this much lower
+TORSO_BANDS = [0, 1, 2]
+HEM_JAG = 0.018
 CHEST = [
-    (0.31, 0.128, 0.108, 0.0),  # inside the sash
-    (0.4, 0.15, 0.134, -0.014),  # the belly, a little round
-    (0.47, 0.144, 0.12, -0.01),  # chest
-    (0.525, 0.118, 0.09, 0.0),  # shoulders, open above under the collar
+    (0.31, 0.128, 0.108, 0.0),
+    (0.4, 0.15, 0.134, -0.014),
+    (0.47, 0.144, 0.12, -0.01),
+    (0.525, 0.118, 0.09, 0.0),
 ]
 PELVIS, WAIST = V(0, 0.008, 0.27), V(0, -0.002, 0.31)
-# The mail's collar, round his neck above the surcoat.
 COLLAR = [(0.515, 0.12, 0.092, 0.0), (0.575, 0.064, 0.058, -0.008)]
 
 
@@ -242,9 +226,6 @@ def torso():
     joint('waist', WAIST)
 
 
-# The White Tree, as a flat emblem: (u, v) with u across, -0.5 to 0.5, and v up, 0 to 1. A trunk on
-# spreading roots, under a broad crown of five round boughs fanned from its middle, as on the 3★
-# Pippin's surcoat (pippin-3.py). The top of the trunk is part of the crown's outline.
 TREE_TRUNK = [(-0.2, 0.0), (0.2, 0.0), (0.05, 0.12), (0.045, 0.44), (-0.045, 0.44), (-0.05, 0.12)]
 TREE_HUB = (0.0, 0.66)
 
@@ -260,10 +241,10 @@ def _boughs(centres=(-4, 45, 90, 135, 184), half=10, notch=0.78):
 
 TREE_CROWN = _boughs()
 TREE_POINTS = TREE_TRUNK + [TREE_HUB] + TREE_CROWN
-_OUTLINE = list(range(7, 7 + len(TREE_CROWN))) + [4, 3]  # over the top, then under it to the trunk
+_OUTLINE = list(range(7, 7 + len(TREE_CROWN))) + [4, 3]
 TREE_FACES = [(0, 1, 2, 5), (5, 2, 3, 4)] + [(6, a, b) for a, b in zip(_OUTLINE, _OUTLINE[1:] + _OUTLINE[:1])]
-TREE_SIZE = 0.116, 0.13  # its width and height on his breast
-TREE_FOOT = 0.345  # the height of its roots, above the sash
+TREE_SIZE = 0.116, 0.13
+TREE_FOOT = 0.345
 
 
 def tree(rings):
@@ -288,16 +269,12 @@ def fittings():
             0.85)
 
 
-# Head --------------------------------------------------------------------------------------------
-
-# Octagons with a corner at the front, from under the chin to the crown: z, half-width, half-depth
-# and centre y. A round young face with full cheeks, widest below the eyes.
 HEAD = [
-    (0.585, 0.047, 0.043, -0.05),  # under the chin
-    (0.617, 0.095, 0.089, -0.03),  # the jaw and the mouth
-    (0.675, 0.124, 0.11, -0.018),  # round cheeks, the widest
-    (0.737, 0.121, 0.109, -0.012),  # the eyes and the temples
-    (0.795, 0.105, 0.097, -0.008),  # the forehead, under the curls, open above
+    (0.585, 0.047, 0.043, -0.05),
+    (0.617, 0.095, 0.089, -0.03),
+    (0.675, 0.124, 0.11, -0.018),
+    (0.737, 0.121, 0.109, -0.012),
+    (0.795, 0.105, 0.097, -0.008),
 ]
 EYE_Z = 0.713
 
@@ -305,7 +282,7 @@ EYE_Z = 0.713
 def head():
     rings = [ellipse(0, cy, z, rx, ry, 8, 0) for z, rx, ry, cy in HEAD]
     verts, faces, _ = loft(rings)
-    faces.append(tuple(range(8)))  # under the chin
+    faces.append(tuple(range(8)))
     part('head', verts, faces, M['skin'], inside=lambda c: V(0, -0.02, min(max(c.z, 0.635), 0.785)))
 
     def plane(a, b, low, high):
@@ -316,7 +293,6 @@ def head():
     jaw = plane(5, 6, 1, 2) + plane(6, 7, 1, 2)
     brow = cheeks + plane(5, 6, 3, 4) + plane(6, 7, 3, 4)
 
-    # Big round eyes, a little wide apart, just proud of the face.
     for s in (-1, 1):
         x, z = s * 0.045, EYE_Z
         corners = [(x - 0.017, z), (x - 0.009, z + 0.015), (x + 0.009, z + 0.015), (x + 0.017, z),
@@ -324,25 +300,21 @@ def head():
         verts = [V(u, on_surface(cheeks, u, w) - 0.005, w) for u, w in corners]
         part(f'eye-{s}', verts, [(0, 1, 2, 3, 4, 5)], M['eyes'], outward=V(0, -1, 0))
 
-    # A wide, cheeky grin.
     corners = [(-0.042, 0.656), (0, 0.638), (0.042, 0.656), (0, 0.627)]
     verts = [V(x, on_surface(jaw, x, z) - 0.004, z) for x, z in corners]
     part('mouth', verts, [(0, 3, 1), (1, 3, 2)], M['mouth'], outward=V(0, -1, 0))
 
-    # A short, round nose.
     top, tip, under = V(0, -0.127, 0.709), V(0, -0.15, 0.684), V(0, -0.133, 0.668)
     left, right = V(0.026, -0.121, 0.682), V(-0.026, -0.121, 0.682)
     verts = [top, left, under, right, tip]
     faces = [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)]
     part('nose', verts, faces, M['skin'], inside=V(0, -0.1, 0.685))
 
-    # Brows raised high at the inner ends, curious.
     for s in (-1, 1):
         verts = [V(s * 0.02, 0, 0.761), V(s * 0.07, 0, 0.754), V(s * 0.069, 0, 0.745), V(s * 0.022, 0, 0.752)]
         verts = [V(p.x, on_surface(brow, p.x, p.z) - 0.006, p.z) for p in verts]
         part(f'brow-{s}', verts, [(0, 1, 2, 3)], M['brows'], outward=V(0, -1, 0.2))
 
-    # Ears a little pointed, through the curls at the sides.
     for s in (-1, 1):
         base = [V(s * 0.118, -0.018, 0.671), V(s * 0.12, 0.028, 0.683), V(s * 0.115, 0.014, 0.735),
                 V(s * 0.118, -0.022, 0.72)]
@@ -360,14 +332,12 @@ def head_ring(z):
     raise ValueError(z)
 
 
-# The curls, as Frodo's: a mop round the head from a hairline low at the nape, lifted over the ears,
-# and down in a fringe over the forehead: its height at angles from his left (+X) round the back.
 HAIRLINE = [(0, 0.75), (45, 0.655), (90, 0.613), (135, 0.655), (180, 0.75), (225, 0.76), (270, 0.772),
             (315, 0.76), (360, 0.75)]
 HAIR_POINTS = 16
-CURL = 0.018  # how far each curl hangs below the hairline between them
-MOP = V(0, -0.006, 0.713), (0.148, 0.142, 0.147)  # the ellipsoid the curls fill: centre and radii
-BUMP = 0.2  # how far each other point of the mop stands out, staggered ring to ring, each a curl
+CURL = 0.018
+MOP = V(0, -0.006, 0.713), (0.148, 0.142, 0.147)
+BUMP = 0.2
 
 
 def hairline(degrees):
@@ -381,7 +351,7 @@ def hair():
     centre, (rx, ry, rz) = MOP
     n = HAIR_POINTS
     rings = [[], [], [], []]
-    high = set()  # the points that stand out
+    high = set()
     for i in range(n):
         a = math.tau * i / n
         cos, sin = math.cos(a), math.sin(a)
@@ -413,18 +383,14 @@ def hair():
     part('hair', verts, faces, M['hair'], inside=centre)
 
 
-# The helm of the Guard ------------------------------------------------------------------------------
-
-# Small and round, set on his curls, so they show under it all round: a silver cap from a circlet
-# over his brows to a low point. Each ring: z, half-width, half-depth and centre y.
 HELM = [
-    (0.798, 0.156, 0.152, -0.008),  # the circlet's lower edge, on his curls above his brows
-    (0.824, 0.158, 0.154, -0.008),  # its upper edge
-    (0.83, 0.147, 0.143, -0.006),  # the cap steps in above it
+    (0.798, 0.156, 0.152, -0.008),
+    (0.824, 0.158, 0.154, -0.008),
+    (0.83, 0.147, 0.143, -0.006),
     (0.895, 0.136, 0.132, -0.004),
     (0.955, 0.1, 0.097, 0.0),
 ]
-HELM_TOP = V(0, 0.002, 1.0)  # to a low point
+HELM_TOP = V(0, 0.002, 1.0)
 
 
 def helm():
@@ -438,15 +404,13 @@ def helm():
         wing(side)
 
 
-# A wing of a sea-bird, as (out, up) from its root on the side of the helm: a body fanned from the root
-# and three primaries along its trailing edge, swept up and back.
 WING = [(0, 0), (0, 0.1), (0.09, 0.2), (0.25, 0.28), (0.17, 0.19), (0.25, 0.15), (0.14, 0.11),
         (0.2, 0.06), (0.08, 0.035)]
 WING_FACES = [(0, 8, 6), (0, 6, 4), (0, 4, 2), (0, 2, 1), (2, 4, 3), (4, 6, 5), (6, 8, 7)]
 WING_ROOT = V(0.142, 0.03, 0.822)
-WING_OUT, WING_UP = 0.46, 0.62  # its size out from the helm and up it: taller than wide
-WING_SWEEP = 38  # degrees back from straight out to the side
-WING_LIFT = 0.1  # how far the wing leans out as it rises
+WING_OUT, WING_UP = 0.46, 0.62
+WING_SWEEP = 38
+WING_LIFT = 0.1
 
 
 def wing(side):
@@ -458,14 +422,10 @@ def wing(side):
     part(f'wing-{side}', verts, WING_FACES, M['feathers'], outward=out.cross(rise) * side)
 
 
-# Arms --------------------------------------------------------------------------------------------
-
-# The right arm, built where it ends up after the twist: cocked back beside his head with the stone,
-# the elbow high and out. The left hangs at his side, built square and twisted with his body.
 R_SHOULDER, R_ELBOW, R_WRIST = twisted(V(-0.125, 0.005, 0.5)), V(-0.245, 0.045, 0.6), V(-0.27, 0.05, 0.745)
 L_SHOULDER, L_ELBOW = V(0.125, 0.005, 0.5), V(0.17, 0.0, 0.39)
 L_WRIST, L_FIST = V(0.15, -0.09, 0.33), V(0.135, -0.13, 0.32)
-ELBOW = 0.02  # how far each half of a sleeve reaches past the elbow, inside the other, so it can bend
+ELBOW = 0.02
 
 
 def left_arm():
@@ -494,54 +454,41 @@ def throwing_arm():
         tube('cuff-right', R_ELBOW, R_WRIST, [(-ELBOW / (R_WRIST - R_ELBOW).length, 0.048), (1, 0.04)], M['mail'])
     ahead = (R_WRIST - R_ELBOW).normalized()
     back = V(0, 1, 0)
-    up = (back - back.dot(ahead) * ahead).normalized()  # the palm faces back, away from the target
+    up = (back - back.dot(ahead) * ahead).normalized()
     across = ahead.cross(up)
     fist = R_WRIST + 0.03 * ahead
     with bone('hand_r'):
         box('fist-right', fist, [ahead, up, across], (0.038, 0.04, 0.042), M['skin'], 0.86)
-    # The stone, bigger than life so it reads, held in his fingers on top of the fist, on a bone of its
-    # own, so it can be thrown and another taken from the pouch (../clips.py, Stone).
     stone = fist + 0.06 * ahead + 0.016 * up
     with bone('stone'):
         lump('stone', stone, (0.062, 0.058, 0.054), M['stone'], seed=3, rough=0.12)
     joint('shoulder_r', R_SHOULDER)
     joint('elbow_r', R_ELBOW)
     joint('wrist_r', R_WRIST)
-    joint('fist_r', fist + 0.038 * ahead)  # the end of the hand
+    joint('fist_r', fist + 0.038 * ahead)
     joint('stone_mid', stone)
     joint('stone_top', stone + 0.05 * ahead)
 
 
-# The pouch of stones -----------------------------------------------------------------------------
-
-POUCH = V(-0.165, -0.05, 0.31)  # the middle of its mouth, hung from his belt at his right hip
-POUCH_RING = [(-0.004, 0.05), (-0.028, 0.053)]  # the ring round its neck: z below the mouth, radius
+POUCH = V(-0.165, -0.05, 0.31)
+POUCH_RING = [(-0.004, 0.05), (-0.028, 0.053)]
 
 
 def pouch():
-    # A bulging leather bag of hexagons, from its frilled mouth, gathered at the neck by its
-    # drawstring, round to a blunt bottom.
-    profile = [(0.0, 0.05), (-0.016, 0.034), (-0.042, 0.064), (-0.078, 0.07), (-0.108, 0.04)]  # z, radius
+    profile = [(0.0, 0.05), (-0.016, 0.034), (-0.042, 0.064), (-0.078, 0.07), (-0.108, 0.04)]
     rings = [ellipse(POUCH.x, POUCH.y, POUCH.z + dz, r, r * 0.85, 6, 0) for dz, r in profile]
     verts, faces, _ = loft(rings)
     faces.append(tuple(range(24, 30)))
     part('pouch', verts, faces, M['leather'], inside=lambda c: V(POUCH.x, POUCH.y, max(c.z, POUCH.z - 0.1)))
-    # A metal ring round its neck, over the drawstring, where it hangs from his belt.
     rings = [ellipse(POUCH.x, POUCH.y, POUCH.z + dz, r, r * 0.85, 6, 0) for dz, r in POUCH_RING]
     verts, faces, _ = loft(rings)
     part('pouch-ring', verts, faces, M['trim'], inside=lambda c: V(POUCH.x, POUCH.y, c.z))
-    # A stone in its mouth.
     lump('pebble-1', POUCH + V(-0.004, -0.002, 0.014), 0.038, M['stone'], seed=7, rough=0.15)
-    joint('pouch', POUCH + V(0, 0, -0.06))  # where a stone waits inside it, to be taken out
+    joint('pouch', POUCH + V(0, 0, -0.06))
 
 
-# Where his head turns, inside the mail's collar, and the top of his helm.
 NECK, CROWN = V(0, 0.0, 0.575), V(0, 0.002, 1.0)
 
-# His clips (../clips.py), a Hobbit's, as Frodo's (frodo.py): his stance and his light, quick run on
-# his big feet, the stone carried cocked by his head; a stone thrown overhand from it, and for his cast,
-# Stone toss, a stone skimmed side-arm to skip from foe to foe, each then a fresh stone fetched from the
-# pouch; and the stone raised wide of his curls.
 RIG = Rig(
     bones={'stone': ('hand_r', 'stone_mid', 'stone_top')},
     clips={
@@ -585,8 +532,6 @@ def build(blade=None):
 
 
 def main():
-    # A 3★ fit: the book model's triangle budget, and the gear model's size limit, since a rigged 3★
-    # model has none of its own yet.
     finish('pippin', budget=BOOK_BUDGET, rig=build().geared())
 
 

@@ -70,7 +70,6 @@ def hunting_idle(rig, hand='r', seconds=3.2):
     def pose(f):
         sway = wave(f, n, 1)
         u = grope.value('u', f)
-        # The hood casting about: a slow sweep with quick jerks over it, steps of a sniff.
         sniff = 5.0 * wave(f, n, 8) * (1 - u)
         ch = feet(b, V(0.05, -0.03, 0), V(-0.05, 0.04, 0))
         ch['hips_at'] = V(0.09 * leg * sway, -0.02 * leg * u, -0.14 * leg + 0.015 * leg * wave(f, n, 2))
@@ -107,7 +106,6 @@ def looming_victory(rig, hand='r', seconds=2.6):
         fade = 1.0 - 0.5 * i / 9
         k.key(f, hips_at=V(0, 0, (0.02 + 0.01 * s * fade) * leg), spine=V(-12, 3 * s * fade, 2 * s * fade),
               head=V(-30, -4 * s * fade, 7 * s * fade))
-    # Stooped over the fallen, the knife stabbed down before it, the claw clenched.
     aim, face = arc(145, b.yaw(-45))
     down = b.arm(hand, b.near(0.45, -0.5, -0.35), b.rig.aim(hand, aim, face), (0.9, 0.3, -0.2))
     clench = {**claw_at(b, 0.15, -0.35, 0.7, elbow=(0.9, 0.1, -0.5)), f'hand_{b.off}_aim': b.tip(-40)}

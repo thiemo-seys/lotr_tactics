@@ -28,38 +28,26 @@ from mathutils import Matrix
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import MOUNTED_GEAR_BUDGET, V, bone, finish, loft, material, newell, part  # noqa: E402
+from kit import MOUNTED_GEAR_BUDGET, V, bone, finish, loft, material, newell, part
 
-eomer = importlib.import_module('eomer')  # the 1★ model, which this one is with its gear
-M = eomer.M  # its materials, made as it builds
+eomer = importlib.import_module('eomer')
+M = eomer.M
 LEAN = eomer.LEAN
 
-SHIELD = 0x4A6340  # the shield's painted face: the green of Rohan, deeper than his tunic, still muted
+SHIELD = 0x4A6340
 
 
-# The gear for 2 stars: a round shield of the Riders, on his left arm -------------------------------
-
-# "Painted shields" (The Two Towers, III 2), round, with a boss "overlaid with gold" like the round
-# shields of Meduseld (III 6). It is strapped on the outside of his left forearm, turned out to his
-# left and tipped back by his lean, so that it stands about upright once he leans forward: its face
-# shows from the front and, past his cape, its back from behind. Built facing -y (forward) round the
-# origin as one profile turned round its axis, from the back of the rim over its edge, then down the
-# green face to the boss: radius and y. The rim is bound over the edge, so it shows from both sides,
-# round the leather that faces the boards behind.
-# Its middle, outside his left forearm, before he leans. Main's 2★ model, built before the rig, set
-# the forearm out 4 cm to carry it; this one keeps the 1★'s arm and moves the shield in with it, so it
-# sits on the forearm as it did there.
 SHIELD_CENTRE = V(0.3075, -0.07, 0.975)
 SHIELD_TURN = Matrix.Rotation(math.radians(45), 3, 'Z') @ Matrix.Rotation(math.radians(-LEAN), 3, 'X')
 SHIELD_SIDES = 12
 SHIELD_PROFILE = [
-    (0.208, 0.016),  # the inner edge of the rim behind, round the leather back
-    (0.24, 0.0),  # the outer edge
-    (0.21, -0.02),  # the inner edge of the rim in front, where the green face starts
-    (0.056, -0.034),  # the foot of the boss
+    (0.208, 0.016),
+    (0.24, 0.0),
+    (0.21, -0.02),
+    (0.056, -0.034),
 ]
-SHIELD_BANDS = [1, 1, 0]  # trim rim, behind and in front, and the green face
-BOSS = -0.09  # how far forward the boss's point stands
+SHIELD_BANDS = [1, 1, 0]
+BOSS = -0.09
 
 
 def shield():
@@ -75,18 +63,18 @@ def shield():
     verts.append(V(0, BOSS, 0))
     faces += [(last + i, last + (i + 1) % n, apex) for i in range(n)]
     face_mats += [1] * n
-    faces.append(tuple(reversed(range(n))))  # the leather back, wound to match the rim
+    faces.append(tuple(reversed(range(n))))
     face_mats.append(2)
-    if newell([verts[i] for i in faces[-2]]).y > 0:  # the boss's point must face forward
+    if newell([verts[i] for i in faces[-2]]).y > 0:
         faces = [tuple(reversed(f)) for f in faces]
     placed = [SHIELD_CENTRE + SHIELD_TURN @ v for v in verts]
     M['shield'] = material('shield', SHIELD, roughness=0.85)
-    with bone('forearm_l'):  # strapped on, it moves with the forearm
+    with bone('forearm_l'):
         part('shield', placed, faces, [M['shield'], M['trim'], M['leather']], face_mats)
 
 
 def main():
-    rig = eomer.build(shield=shield)  # the 1★ Éomer and his horse, with the shield
+    rig = eomer.build(shield=shield)
     finish('eomer-2', budget=MOUNTED_GEAR_BUDGET, rig=rig.geared())
 
 

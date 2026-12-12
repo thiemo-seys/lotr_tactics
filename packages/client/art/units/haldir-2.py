@@ -33,28 +33,19 @@ from mathutils import Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import GEAR_BUDGET, V, bone, finish, loft, material, nearest_on_line, nearest_on_polyline, part  # noqa: E402
+from kit import GEAR_BUDGET, V, bone, finish, loft, material, nearest_on_line, nearest_on_polyline, part
 
-haldir = importlib.import_module('haldir')  # the 1★ model, which this one is with his gear
-M = haldir.M  # his materials, made as he builds
+haldir = importlib.import_module('haldir')
+M = haldir.M
 
-ROPE = 0x8A8C85  # hithlain, the grey elven rope: darker than his hair, which it crosses on his back
+ROPE = 0x8A8C85
 
 
-# The gear for 2 stars: a coil of hithlain -----------------------------------------------------------
-
-# The coil's loop, from over his right shoulder beside his neck down to his left hip, built upright and
-# carried into the pose. Each point of it is laid on whatever it crosses there (the mantle, the tunic,
-# the cloak or the long hair down his back), found by a ray cast in from outside the loop towards its
-# middle, and then pulled taut over the hollows between them. The angles go round the loop from the
-# shoulder, down his back first.
 COIL_TOP, COIL_BOTTOM = V(-0.115, 0.01, 1.16), V(0.2, 0.02, 0.78)
 COIL_ANGLES = [0, 16, 34, 55, 78, 102, 126, 148, 166, 180, 194, 212, 235, 260, 285, 310, 330, 346]
-COIL_ACROSS, COIL_RIDGE = 0.036, 0.03  # the half-width of the bundle of turns, and how far it stands out
-COIL_BINDING = 180  # where its turns are bound together, at his left hip
-COIL_CAPE = 0.4  # it goes with the cloak where it lies on it facing back more than this
-# What it lies on, the 1★'s tunic being a skirt on his hips and a chest on his spine; it passes under
-# his arms, his head, the bow and the string.
+COIL_ACROSS, COIL_RIDGE = 0.036, 0.03
+COIL_BINDING = 180
+COIL_CAPE = 0.4
 COIL_SURFACES = {'skirt', 'chest', 'mantle', 'hood', 'cloak', 'hair-tail', 'hair-clasp', 'sash-knot',
                  'sash-brooch', 'clasp'}
 
@@ -93,14 +84,11 @@ def coil():
         points.append(at + 0.004 * out)
         outs.append(out)
         on_cloak.append(name == 'cloak' and d.y > COIL_CAPE)
-    # Taut: a point in a hollow rises to the line between its neighbours.
     n = len(points)
     for _ in range(3):
         for k in range(n):
             between = (points[k - 1] + points[(k + 1) % n]) / 2
             points[k] = points[k] + max(0.0, (between - points[k]).dot(outs[k])) * outs[k]
-    # Across each point, square to the loop and along what it lies on: a flat base on it and a ridge
-    # standing out, the outside of the round bundle.
     frames = []
     for k in range(n):
         ahead = (points[(k + 1) % n] - points[k - 1]).normalized()
@@ -116,13 +104,10 @@ def coil():
     def follows(v):
         return 'cape' if any((v - q).length < 1e-5 for q in caped) else None
 
-    # Slung from his shoulder, it moves with his chest; where it lies on the back of his cloak, it goes
-    # with the cloak as it streams behind him, rather than sinking into it.
     with bone('spine', follows=follows):
         verts, faces, _ = loft(rings + rings[:1])
         middles = [p + COIL_RIDGE / 3 * out for p, (_, _, out) in zip(points, frames)]
         part('coil', verts, faces, M['rope'], inside=nearest_on_polyline(middles + middles[:1]))
-        # The band of metal binding its turns together at his hip.
         k = COIL_ANGLES.index(COIL_BINDING)
         ahead, across, out = frames[k]
         base = points[k] - 0.004 * out
@@ -133,7 +118,7 @@ def coil():
 
 
 def main():
-    rig = haldir.build(coil=coil)  # the 1★ Haldir, with the coil over his shoulder
+    rig = haldir.build(coil=coil)
     finish('haldir-2', budget=GEAR_BUDGET, rig=rig.geared())
 
 
