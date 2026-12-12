@@ -19,8 +19,8 @@ export interface Connection {
   close(): void;
   /** Its traffic and round trips, for the performance stats. */
   readonly net?: NetStats;
-  /** Times a round trip to the server at `now`, if the connection is open; the answer goes into `net`. */
-  ping?(now: number): void;
+  /** Times a round trip to the server, if the connection is open; the answer goes into `net`. */
+  ping?(): void;
 }
 
 /**
@@ -193,10 +193,11 @@ export class SocketConnection implements Connection {
     else this.queue.push(text);
   }
 
-  ping(now: number): void {
+  ping(): void {
     // Only on a connection that is open and welcomed, so a ping is never queued and timed late.
     if (!this.welcomed || this.socket?.readyState !== WebSocket.OPEN) return;
-    this.write(this.socket, JSON.stringify({ type: 'ping', id: this.net.ping(now) } satisfies ClientMessage));
+    // Timed from now, on the clock its answer is timed by, not from the start of the frame sending it.
+    this.write(this.socket, JSON.stringify({ type: 'ping', id: this.net.ping(performance.now()) } satisfies ClientMessage));
   }
 
   close(): void {
@@ -218,6 +219,7 @@ export class SocketConnection implements Connection {
     this.welcomed = false;
     socket.addEventListener('open', () => {
       this.connected = true;
+      if (rejoin) this.net.reconnects++;
       this.net.state = 'open';
       this.write(socket, JSON.stringify({ type: 'hello', protocol: this.page.protocol } satisfies ClientMessage));
     });
@@ -248,7 +250,6 @@ export class SocketConnection implements Connection {
       this.net.dropped();
       if (this.seat !== null && this.retries < RETRY_SECONDS.length) {
         this.net.state = 'reconnecting';
-        this.net.reconnects++;
         setTimeout(() => this.open(true), RETRY_SECONDS[this.retries++]! * 1000);
         return;
       }
