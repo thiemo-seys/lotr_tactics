@@ -74,6 +74,10 @@ What changes in the game for the people who play it: new content, changed rules 
 - **Changed** Hobbit, Elf, Dwarf and Istari have a unit more than their top breakpoint, with Bandobras, Arwen, Glóin and Alatar: 7, 5, 4 and 3 units. Rider has 8 units, Captain 10, Sorcerer 8 and Sage 7.
 - **Changed** Mordor and Burglar have a unit more than their top breakpoint, with Shelob: 7 units each, and Burglar has a 5-cost.
 
+### Items
+
+- **Fix** A Dragon-helm that kills the last enemy ends the fight at once: its holder's Elven Cloak, Nenya, Vilya and Hands of the King no longer heal or shield after it that second.
+
 ### Gifts of Lothlórien
 
 - **New** The Black Gate, a Mithril crest for Mordor, and The Red Book, a Gold crest for Sage.

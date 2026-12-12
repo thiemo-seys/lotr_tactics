@@ -24,6 +24,7 @@ A client-only change, such as to a panel, a model or a sound, doesn't change the
 
 ## Version 2 (unreleased)
 
+- **Fights** Nothing follows a fight's `end` event: when Dragon-helm's damage kills the last enemy, its holder's other items and the team's Hands of the King no longer heal or shield that second, so those fights' event logs end sooner.
 - **Content** New unit `shelob`.
 - **Fights** Every `damage` event carries `poison`; Shelob's Sting of Shelob poisons and Wounds, with the new `poison` and `wounded` statuses, and Wounded cuts heals, so fights with her play out differently; she joins the pool, so shops and games play out differently too.
 - **Content** New units `gloin`, `bandobras`, `arwen` and `alatar`.
