@@ -1,6 +1,6 @@
 #menu {
-  --menu-bg: radial-gradient(ellipse at 30% 40%, #1d2a24 0%, var(--bg-2) 60%, var(--bg) 100%);
-  --menu-light: radial-gradient(55% 65% at 66% 52%, rgba(214, 176, 90, 0.12), rgba(214, 176, 90, 0.04) 45%, transparent 70%);
+  --menu-bg: linear-gradient(180deg, #0a0e16 0%, var(--bg-2) 50%, #17201f 78%, #07090c 100%);
+  --menu-light: radial-gradient(14% 18% at 66% 40%, rgba(233, 200, 115, 0.12), transparent 100%), radial-gradient(60% 70% at 66% 52%, rgba(120, 150, 195, 0.3), rgba(40, 58, 82, 0.22) 40%, transparent 70%);
   position: absolute;
   inset: 0;
   z-index: var(--z-panel);
@@ -26,7 +26,7 @@ body.play:has(#menu:not([hidden])) #round {
   width: auto;
   max-width: none;
   height: min(80vh, 54vw);
-  filter: drop-shadow(0 0 40px rgba(214, 176, 90, 0.14));
+  filter: drop-shadow(0 0 40px rgba(140, 170, 220, 0.2));
 }
 
 .menu-scene::before,

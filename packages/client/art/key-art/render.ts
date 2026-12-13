@@ -14,6 +14,33 @@ const FIGURES: readonly Figure[] = [
   { id: 'eowyn', star: 3, at: [-3.4, -0.9], turn: 0.5 },
 ];
 
+type Light = { readonly colour: number; readonly intensity: number; readonly from: readonly [number, number, number] };
+type Lights = {
+  readonly exposure: number;
+  readonly sky: { readonly colour: number; readonly ground: number; readonly intensity: number };
+  readonly key: Light;
+  readonly rims: readonly Light[];
+  readonly glows: readonly (Light & { readonly distance: number })[];
+  readonly fog: { readonly colour: number; readonly near: number; readonly far: number };
+};
+
+const LIGHTS: Lights = {
+  exposure: 1.2,
+  sky: { colour: 0x9fb0cc, ground: 0x222833, intensity: 0.9 },
+  key: { colour: 0xd6e0f0, intensity: 2.3, from: [-5, 7, 8] },
+  rims: [
+    { colour: 0x7d9cff, intensity: 3.2, from: [8, 3, -4] },
+    { colour: 0xe9c873, intensity: 2.2, from: [-7, 5, -5] },
+  ],
+  glows: [
+    { colour: 0xffb45a, intensity: 10, from: [0, 2.5, -3.5], distance: 9 },
+    { colour: 0xf3d27a, intensity: 8, from: [0.2, 5.5, -3.8], distance: 7 },
+  ],
+  fog: { colour: 0x232c38, near: 13.5, far: 23 },
+};
+
+const GRADE = { warmth: [0.97, 1.0, 1.04], saturation: 0.85 } as const;
+
 const WIDTH = 3200;
 const HEIGHT = 1800;
 const MARGIN = 32;
@@ -24,32 +51,30 @@ renderer.setPixelRatio(1);
 renderer.setSize(WIDTH, HEIGHT, false);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.15;
+renderer.toneMappingExposure = LIGHTS.exposure;
 renderer.shadowMap.enabled = true;
 renderer.setClearColor(0x000000, 0);
 loadModels();
 
 function lights(scene: THREE.Scene): void {
-  scene.add(new THREE.HemisphereLight(0x7f95c0, 0x2a160a, 0.55));
-  const key = new THREE.DirectionalLight(0xffd9a0, 2.4);
-  key.position.set(-5, 7, 8);
+  scene.add(new THREE.HemisphereLight(LIGHTS.sky.colour, LIGHTS.sky.ground, LIGHTS.sky.intensity));
+  const key = new THREE.DirectionalLight(LIGHTS.key.colour, LIGHTS.key.intensity);
+  key.position.set(...LIGHTS.key.from);
   key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048);
   Object.assign(key.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12, far: 80 });
   key.shadow.bias = -0.0005;
   scene.add(key);
-  const fire = new THREE.DirectionalLight(0xff7a2a, 7);
-  fire.position.set(2, 4, -8);
-  scene.add(fire);
-  const rim = new THREE.DirectionalLight(0x6d8cff, 1.6);
-  rim.position.set(8, 3, -4);
-  scene.add(rim);
-  const glow = new THREE.PointLight(0xff6a20, 40, 12, 2);
-  glow.position.set(0, 2.5, -3.5);
-  scene.add(glow);
-  const crown = new THREE.PointLight(0xffb060, 25, 8, 2);
-  crown.position.set(0.2, 5.5, -3.8);
-  scene.add(crown);
+  for (const rim of LIGHTS.rims) {
+    const light = new THREE.DirectionalLight(rim.colour, rim.intensity);
+    light.position.set(...rim.from);
+    scene.add(light);
+  }
+  for (const glow of LIGHTS.glows) {
+    const light = new THREE.PointLight(glow.colour, glow.intensity, glow.distance, 2);
+    light.position.set(...glow.from);
+    scene.add(light);
+  }
 }
 
 async function keyArt(quality: number): Promise<string> {
@@ -64,7 +89,7 @@ async function keyArt(quality: number): Promise<string> {
     copies.push({ figure, copy });
   }
   const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(0x1a0a05, 13, 30);
+  scene.fog = new THREE.Fog(LIGHTS.fog.colour, LIGHTS.fog.near, LIGHTS.fog.far);
   lights(scene);
   const floor = new THREE.Mesh(new THREE.CircleGeometry(30, 64), new THREE.ShadowMaterial({ opacity: 0.45 }));
   floor.rotation.x = -Math.PI / 2;
@@ -92,17 +117,21 @@ function crop(quality: number): string {
   flat.height = HEIGHT;
   const context = flat.getContext('2d')!;
   context.drawImage(canvas, 0, 0);
-  const alpha = context.getImageData(0, 0, WIDTH, HEIGHT).data;
+  const image = context.getImageData(0, 0, WIDTH, HEIGHT);
+  const pixels = image.data;
   let [left, top, right, bottom] = [WIDTH, HEIGHT, 0, 0];
   for (let y = 0; y < HEIGHT; y++) {
     for (let x = 0; x < WIDTH; x++) {
-      if (alpha[(y * WIDTH + x) * 4 + 3]! < 8) continue;
+      const at = (y * WIDTH + x) * 4;
+      if (pixels[at + 3]! < 8) continue;
+      grade(pixels, at);
       left = Math.min(left, x);
       right = Math.max(right, x);
       top = Math.min(top, y);
       bottom = Math.max(bottom, y);
     }
   }
+  context.putImageData(image, 0, 0);
   left = Math.max(0, left - MARGIN);
   top = Math.max(0, top - MARGIN);
   right = Math.min(WIDTH - 1, right + MARGIN);
@@ -112,6 +141,14 @@ function crop(quality: number): string {
   out.height = bottom - top + 1;
   out.getContext('2d')!.drawImage(flat, left, top, out.width, out.height, 0, 0, out.width, out.height);
   return out.toDataURL('image/webp', quality);
+}
+
+function grade(pixels: Uint8ClampedArray, at: number): void {
+  const [r, g, b] = [0, 1, 2].map((i) => pixels[at + i]! * GRADE.warmth[i]!) as [number, number, number];
+  const grey = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  pixels[at] = grey + (r - grey) * GRADE.saturation;
+  pixels[at + 1] = grey + (g - grey) * GRADE.saturation;
+  pixels[at + 2] = grey + (b - grey) * GRADE.saturation;
 }
 
 Object.assign(window, { keyArt });
