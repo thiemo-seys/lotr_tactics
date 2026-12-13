@@ -8,6 +8,7 @@
 
 .compendium {
   --book-serif: 'Cormorant Garamond', Georgia, serif;
+  --book-bg: radial-gradient(ellipse at 30% 40%, #1d2a24 0%, var(--bg-2) 60%, var(--bg) 100%);
   position: absolute;
   top: var(--hud-clear, 0px);
   right: 0;

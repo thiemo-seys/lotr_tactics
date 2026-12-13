@@ -11,9 +11,10 @@
   align-items: center;
   padding: 10px 8px 12px;
   text-align: center;
-  background: var(--book-panel);
+  background: var(--tile);
   border: 1px solid var(--book-line);
   border-radius: 80px 80px 12px 12px;
+  box-shadow: var(--hairline);
 }
 
 .look-lorien .cm-card:not(.cm-trait-card):hover {
@@ -21,7 +22,7 @@
 }
 
 .look-lorien .cm-card[aria-pressed='true'] {
-  outline: 2px solid var(--book-accent);
+  outline: 2px solid var(--book-gold);
   outline-offset: 1px;
 }
 
@@ -29,7 +30,7 @@
   width: 86px;
   height: 96px;
   margin-bottom: 8px;
-  background: #e9e0c6;
+  background: var(--surface-3);
   border-radius: 43px 43px 8px 8px;
 }
 
@@ -44,7 +45,7 @@
   font-family: var(--font-body);
   font-size: 12px;
   font-weight: 700;
-  color: #fffdf6;
+  color: var(--edge);
   background: var(--cost);
   border: 2px solid var(--book-panel);
   border-radius: 0 70% 0 70%;
@@ -110,7 +111,7 @@
   font-family: var(--font-body);
   font-size: 12px;
   font-weight: 700;
-  color: #fffdf6;
+  color: var(--edge);
   background: var(--book-accent);
   border-radius: 0 70% 0 70%;
 }
@@ -134,7 +135,7 @@
 .look-lorien .cm-glow {
   width: 130px;
   height: 130px;
-  background: radial-gradient(circle, #3a4a32, #1d2619);
+  background: radial-gradient(circle, #1d2a24, var(--bg));
   border: 3px solid var(--book-line-2);
   border-radius: 50%;
 }
@@ -152,12 +153,12 @@
 }
 
 .look-lorien .cm-item {
-  background: #2b3826;
+  background: var(--surface-2);
   border-radius: 10px;
 }
 
 .look-lorien .cm-item:hover {
-  background: #3a4a32;
+  background: var(--surface-hover);
 }
 
 .look-lorien .cm-item[aria-pressed='true'] {

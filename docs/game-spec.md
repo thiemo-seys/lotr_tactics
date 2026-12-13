@@ -709,11 +709,11 @@ Over the whole page, in two halves.
 
 ### 12.12 The Compendium
 
-The game's book of reference, a drawer on the right, over every screen. In a game, its top bar button or H opens it, and its close button, that button, H or Escape close it. Out of a game its button is hidden and H does nothing; leaving a game closes it. It doesn't pause the game, and the level, gold and timer tiles stay over it. It says only what the data says, through the tooltips' formatters, so its numbers are the sim's. It holds nothing the game hides, such as other players' shops or the pool, and no lore or ratings.
+The game's book of reference, a drawer on the right, over every screen. In a game, its top bar button or H opens it, and its close button, that button, H or Escape close it. Out of a game its button is hidden and H does nothing; leaving a game closes it. It doesn't pause the game, and the level, gold and timer tiles stay over it. Its numbers come from the data, through the tooltips' formatters. It holds nothing the game hides, such as other players' shops or the pool, and no lore or ratings.
 
 - **Tabs:** Units, cheapest first, with each one's ability at every star level and its stats at the star level chosen. Traits, origins first, with each one's rule and breakpoints. Items, as the recipe grid and the Rings of Power, with a Ring of Power's bonus on its kin. Statuses, each with the units whose ability gives it. Rules in short: the rounds and losing, gold, levels and the shop's odds, units and merging, and fights; then the keys. A unit's traits open the trait, and a trait's units the unit.
 - **Search:** over units, traits, items and statuses, ignoring accents, so "eowyn" finds Éowyn. Names first, then mentions. A result opens in its tab. Escape clears the field, then closes the book.
-- **Looks:** the **codex**, the default, and **Lórien**, chosen in the menu and remembered. Neither shows a cost or choice by colour alone: costs are numbers, and the chosen tab, star level, filter and card each have a mark.
+- **Looks:** the **codex**, the default, and **Lórien**, chosen in the menu and remembered. Both are slate and gold. Neither shows a cost or choice by colour alone: costs are numbers, and the chosen tab, star level, filter and card each have a mark.
 
 ### 12.13 Keys and colour
 

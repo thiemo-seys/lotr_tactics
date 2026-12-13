@@ -1,52 +1,31 @@
 .compendium.look-lorien {
-  --book-ink: #26391f;
-  --book-text: #2f3a28;
-  --book-muted: #62684f;
-  --book-accent: #3d5a34;
-  --book-gold: #9a7a2c;
-  --book-panel: #fffdf6;
-  --book-line: #e4d9bb;
-  --book-line-2: #d3c49a;
-  --book-hover: #efe7d1;
-  --book-soft: #eef2e4;
-  --book-focus: #3d5a34;
+  --book-ink: var(--text-strong);
+  --book-text: var(--text);
+  --book-muted: var(--text-muted);
+  --book-accent: #93c9a2;
+  --book-gold: var(--gold-bright);
+  --book-panel: var(--surface);
+  --book-line: var(--border);
+  --book-line-2: var(--border-strong);
+  --book-hover: var(--surface-hover);
+  --book-soft: var(--surface-2);
+  --book-shade: rgba(var(--shade-rgb), 0.72);
   color: var(--book-text);
   font-family: var(--book-serif);
   font-size: 17px;
   line-height: 1.4;
-  color-scheme: light;
-  background: #f7f2e4;
-  border-left: 3px solid #b9a56d;
+  background: var(--book-bg);
+  border-left: 1px solid var(--gold);
   box-shadow: -18px 0 40px rgba(0, 0, 0, 0.45);
-}
-
-.look-lorien .cost-1 {
-  --cost: #5d6675;
-}
-
-.look-lorien .cost-2 {
-  --cost: #1f7a45;
-}
-
-.look-lorien .cost-3 {
-  --cost: #1d5fb8;
-}
-
-.look-lorien .cost-4 {
-  --cost: #7440b5;
-}
-
-.look-lorien .cost-5 {
-  --cost: #8a5e06;
 }
 
 .look-lorien .cm-head {
   background:
-    radial-gradient(ellipse 22px 9px at 8% 30%, rgba(61, 90, 52, 0.08), transparent 70%),
-    radial-gradient(ellipse 18px 7px at 36% 72%, rgba(61, 90, 52, 0.07), transparent 70%),
-    radial-gradient(ellipse 24px 9px at 64% 26%, rgba(154, 122, 44, 0.08), transparent 70%),
-    radial-gradient(ellipse 20px 8px at 90% 68%, rgba(61, 90, 52, 0.07), transparent 70%),
-    #f1ead6;
+    radial-gradient(ellipse 22px 9px at 8% 30%, rgba(147, 201, 162, 0.1), transparent 70%),
+    radial-gradient(ellipse 18px 7px at 36% 72%, rgba(147, 201, 162, 0.08), transparent 70%),
+    radial-gradient(ellipse 24px 9px at 64% 26%, rgba(214, 176, 90, 0.1), transparent 70%),
+    radial-gradient(ellipse 20px 8px at 90% 68%, rgba(147, 201, 162, 0.08), transparent 70%),
+    var(--book-shade);
 }
 
 .look-lorien .cm-mark {
@@ -57,7 +36,7 @@
   font-size: 34px;
   font-style: italic;
   font-weight: 600;
-  color: var(--book-ink);
+  color: var(--book-gold);
 }
 
 .look-lorien .cm-find {
@@ -86,7 +65,7 @@
 }
 
 .look-lorien .cm-tabs {
-  background: #f1ead6;
+  background: var(--book-shade);
   border-bottom: 1px solid var(--book-line-2);
 }
 
@@ -103,7 +82,7 @@
 
 .look-lorien .cm-tab[aria-selected='true'] {
   font-weight: 650;
-  color: var(--book-ink);
+  color: var(--book-gold);
 }
 
 .look-lorien .cm-tab[aria-selected='true']::after {
@@ -147,8 +126,9 @@
   gap: 12px;
   align-items: center;
   padding: 18px;
-  background: var(--book-panel);
+  background: var(--tile);
   border: 1px solid var(--book-line);
+  box-shadow: var(--hairline);
   border-radius: 14px;
 }
 
@@ -160,7 +140,7 @@
   width: 160px;
   height: 200px;
   overflow: hidden;
-  background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--cost) 22%, #fffdf6), #e9e0c6);
+  background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--cost) 30%, var(--surface-2)), var(--bg));
   border: 2px solid var(--book-line-2);
   border-radius: 80px 80px 12px 12px;
 }
@@ -182,7 +162,7 @@
   font-style: italic;
   font-weight: 600;
   line-height: 1.1;
-  color: var(--book-ink);
+  color: var(--book-gold);
   text-align: center;
 }
 
@@ -215,9 +195,10 @@
 }
 
 .look-lorien .cm-star[aria-pressed='true'] {
-  color: #fffdf6;
-  background: var(--book-accent);
-  border-color: var(--book-accent);
+  font-weight: 700;
+  color: var(--gold-ink);
+  background: var(--gold-gradient);
+  border-color: var(--book-gold);
 }
 
 .look-lorien .cm-rule {
@@ -248,14 +229,6 @@
   font-family: var(--font-body);
   font-size: 0.82em;
   color: var(--book-ink);
-}
-
-.look-lorien .cm-value.physical {
-  color: #9a4a0e;
-}
-
-.look-lorien .cm-value.magic {
-  color: #2950a0;
 }
 
 .look-lorien .cm-stats {
@@ -304,7 +277,7 @@
 }
 
 .look-lorien .cm-filter[aria-pressed='true'] {
-  color: #fffdf6;
-  background: var(--book-accent);
-  border-color: var(--book-accent);
+  color: var(--gold-ink);
+  background: var(--gold-gradient);
+  border-color: var(--book-gold);
 }
