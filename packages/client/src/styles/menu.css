@@ -1,12 +1,12 @@
 #menu {
+  --menu-bg: radial-gradient(ellipse at 30% 40%, #1d2a24 0%, var(--bg-2) 60%, var(--bg) 100%);
+  --menu-light: radial-gradient(55% 65% at 66% 52%, rgba(214, 176, 90, 0.12), rgba(214, 176, 90, 0.04) 45%, transparent 70%);
   position: absolute;
   inset: 0;
   z-index: var(--z-panel);
   overflow: hidden;
-  color: #efe6d4;
-  background:
-    radial-gradient(60% 70% at 66% 52%, rgba(255, 120, 40, 0.5), rgba(140, 40, 10, 0.22) 40%, transparent 70%),
-    linear-gradient(180deg, #0b1020 0%, #1a0f10 55%, #2a120a 78%, #0a0604 100%);
+  color: var(--text);
+  background: var(--menu-light), var(--menu-bg);
 }
 
 body.play:has(#menu:not([hidden])) #round {
@@ -26,7 +26,7 @@ body.play:has(#menu:not([hidden])) #round {
   width: auto;
   max-width: none;
   height: min(80vh, 54vw);
-  filter: drop-shadow(0 0 40px rgba(255, 120, 40, 0.25));
+  filter: drop-shadow(0 0 40px rgba(214, 176, 90, 0.14));
 }
 
 .menu-scene::before,
@@ -39,13 +39,13 @@ body.play:has(#menu:not([hidden])) #round {
 .menu-scene::before {
   top: auto;
   height: 30%;
-  background: linear-gradient(180deg, transparent, rgba(10, 5, 3, 0.9) 75%);
+  background: linear-gradient(180deg, transparent, rgba(var(--shade-deep-rgb), 0.9) 75%);
 }
 
 .menu-scene::after {
   background:
-    linear-gradient(90deg, rgba(5, 6, 10, 0.96) 0%, rgba(5, 6, 10, 0.86) 32%, rgba(5, 6, 10, 0) 55%),
-    radial-gradient(120% 90% at 50% 50%, transparent 60%, rgba(0, 0, 0, 0.7) 100%);
+    linear-gradient(90deg, rgba(var(--shade-deep-rgb), 0.9) 0%, rgba(var(--shade-deep-rgb), 0.72) 32%, rgba(var(--shade-deep-rgb), 0) 55%),
+    radial-gradient(120% 90% at 50% 50%, transparent 60%, rgba(var(--shade-deep-rgb), 0.75) 100%);
 }
 
 .embers,
@@ -55,7 +55,7 @@ body.play:has(#menu:not([hidden])) #round {
   left: 0;
   width: 3px;
   height: 3px;
-  color: #ffb35c;
+  color: var(--gold-bright);
   border-radius: 50%;
   box-shadow:
     48vw -6vh 2px 0, 53vw -14vh 1px 0, 58vw -3vh 2px 0, 61vw -20vh 1px 0, 64vw -9vh 2px 0,
@@ -114,7 +114,7 @@ body.play:has(#menu:not([hidden])) #round {
 #menu .title-block .eyebrow {
   justify-content: flex-start;
   font-size: 12px;
-  color: #e9a85a;
+  color: var(--gold);
   letter-spacing: 0.3em;
 }
 
@@ -127,7 +127,7 @@ body.play:has(#menu:not([hidden])) #round {
   font-weight: 700;
   line-height: 1;
   letter-spacing: 0.42em;
-  -webkit-text-fill-color: #efe0bb;
+  -webkit-text-fill-color: var(--text);
   filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.6));
 }
 
@@ -140,7 +140,7 @@ body.play:has(#menu:not([hidden])) #round {
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.6)) drop-shadow(0 0 30px rgba(255, 170, 70, 0.35));
+  filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.6)) drop-shadow(0 0 30px rgba(214, 176, 90, 0.3));
 }
 
 #menu .flourish {
@@ -158,10 +158,12 @@ body.play:has(#menu:not([hidden])) #round {
   margin: 0;
   padding: 8px 10px;
   font-size: 12.5px;
-  color: #ffe2a8;
-  background: rgba(240, 163, 58, 0.1);
-  border: 1px solid rgba(240, 163, 58, 0.35);
+  color: var(--text-strong);
+  background: var(--tile);
+  border: 1px solid var(--border-strong);
+  border-left: 3px solid var(--gold-bright);
   border-radius: var(--radius-sm);
+  box-shadow: var(--hairline);
 }
 
 .player-card {
@@ -170,13 +172,14 @@ body.play:has(#menu:not([hidden])) #round {
   align-items: center;
   padding: 6px 12px 6px 6px;
   cursor: text;
-  background: rgba(10, 10, 14, 0.7);
-  border: 1px solid rgba(233, 200, 115, 0.35);
+  background: var(--tile);
+  border: 1px solid var(--border-strong);
   border-radius: 4px;
+  box-shadow: var(--hairline), var(--hud-drop);
 }
 
 .player-card:focus-within {
-  border-color: #e9c873;
+  border-color: var(--gold-bright);
 }
 
 .player-seal {
@@ -185,8 +188,9 @@ body.play:has(#menu:not([hidden])) #round {
   place-items: center;
   width: 40px;
   height: 40px;
-  color: #1b1206;
-  background: linear-gradient(160deg, #e9c873, #7a5a1e);
+  color: var(--gold-ink);
+  background: var(--gold-gradient);
+  box-shadow: 0 0 0 1px var(--edge);
   border-radius: 3px;
 }
 
@@ -205,7 +209,7 @@ body.play:has(#menu:not([hidden])) #round {
 
 .player-field .field-label {
   font-size: 10px;
-  color: #a89978;
+  color: var(--text-muted);
   letter-spacing: 0.14em;
 }
 
@@ -213,14 +217,14 @@ body.play:has(#menu:not([hidden])) #round {
   width: 100%;
   padding: 0;
   font: 600 16px/1.2 var(--font-body);
-  color: #fff4d8;
+  color: var(--text-strong);
   background: transparent;
   border: 0;
   outline: none;
 }
 
 .player-name::placeholder {
-  color: #8f8470;
+  color: var(--text-dim);
 }
 
 .play-button {
@@ -294,7 +298,7 @@ body.play:has(#menu:not([hidden])) #round {
   align-items: center;
   margin: 0;
   font: 600 11px/1 var(--font-body);
-  color: #a89978;
+  color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 0.28em;
 }
@@ -303,7 +307,7 @@ body.play:has(#menu:not([hidden])) #round {
   flex: 1;
   height: 1px;
   content: '';
-  background: rgba(233, 200, 115, 0.25);
+  background: linear-gradient(90deg, var(--gold-deep), transparent);
 }
 
 .online-row {
@@ -320,23 +324,32 @@ body.play:has(#menu:not([hidden])) #round {
   height: 50px;
   padding: 0 14px;
   font: 700 14px/1 var(--font-display);
-  color: #f3e5c1;
+  color: var(--text-strong);
   text-transform: uppercase;
   letter-spacing: 0.08em;
   white-space: nowrap;
   cursor: pointer;
-  background: rgba(14, 14, 20, 0.75);
-  border: 1px solid rgba(233, 200, 115, 0.45);
+  background: var(--tile);
+  border: 1px solid var(--border-strong);
   border-radius: 3px;
+  box-shadow: var(--hairline), var(--hud-drop);
   transition:
-    background var(--fast) var(--ease),
+    filter var(--fast) var(--ease),
     border-color var(--fast) var(--ease);
 }
 
-.menu-button:hover,
+.menu-button .icon {
+  color: var(--gold-bright);
+}
+
+.menu-button:hover {
+  filter: brightness(1.15);
+  border-color: var(--gold);
+}
+
 .menu-button:active {
-  background: rgba(233, 200, 115, 0.14);
-  border-color: #e9c873;
+  background: var(--tile-pressed);
+  border-color: var(--gold);
 }
 
 .menu-button .icon {
@@ -348,13 +361,14 @@ body.play:has(#menu:not([hidden])) #round {
   display: flex;
   height: 50px;
   overflow: hidden;
-  background: rgba(14, 14, 20, 0.75);
-  border: 1px solid rgba(233, 200, 115, 0.45);
+  background: var(--tile);
+  border: 1px solid var(--border-strong);
   border-radius: 3px;
+  box-shadow: var(--hairline), var(--hud-drop);
 }
 
 #menu .join:focus-within {
-  border-color: #e9c873;
+  border-color: var(--gold-bright);
 }
 
 .code-input {
@@ -362,7 +376,7 @@ body.play:has(#menu:not([hidden])) #round {
   min-width: 0;
   padding: 0 12px;
   font: 700 15px/1 var(--font-body);
-  color: #fff4d8;
+  color: var(--text-strong);
   text-align: center;
   text-transform: uppercase;
   letter-spacing: 0.24em;
@@ -372,15 +386,16 @@ body.play:has(#menu:not([hidden])) #round {
 }
 
 .code-input::placeholder {
-  color: #8f8470;
+  color: var(--text-dim);
 }
 
 #menu .join-button {
   height: 100%;
-  background: rgba(233, 200, 115, 0.1);
+  background: rgba(214, 176, 90, 0.08);
   border: 0;
-  border-left: 1px solid rgba(233, 200, 115, 0.35);
+  border-left: 1px solid var(--border-strong);
   border-radius: 0;
+  box-shadow: none;
 }
 
 #menu .version {
@@ -394,11 +409,11 @@ body.play:has(#menu:not([hidden])) #round {
   padding: 0 clamp(24px, 5vw, 80px);
   margin: 0;
   font: 500 11px/1 var(--font-body);
-  color: #8f8470;
+  color: var(--text-dim);
   letter-spacing: 0.06em;
   white-space: pre;
-  background: rgba(5, 5, 7, 0.6);
-  border-top: 1px solid rgba(233, 200, 115, 0.12);
+  background: rgba(var(--shade-deep-rgb), 0.7);
+  border-top: 1px solid var(--border);
 }
 
 #menu .version-link {
@@ -439,8 +454,6 @@ body.play:has(#menu:not([hidden])) #round {
 }
 
 body.play:has(#about:not([hidden])) #backdrop {
-  background:
-    radial-gradient(60% 70% at 66% 52%, rgba(255, 120, 40, 0.3), transparent 70%),
-    linear-gradient(180deg, #0b1020 0%, #1a0f10 55%, #2a120a 78%, #0a0604 100%);
+  background: radial-gradient(ellipse at 30% 40%, #1d2a24 0%, var(--bg-2) 60%, var(--bg) 100%);
   backdrop-filter: none;
 }
