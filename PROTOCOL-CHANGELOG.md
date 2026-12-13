@@ -10,7 +10,7 @@ A change that would make a client and a server built from before and after it di
 - **Meaning**: a value whose meaning changes, such as a field that counts something else or a reason the server now sends.
 - **Content**: a unit, trait, item, Gift, ring or monster added or removed, or its id changed, since the views carry ids the client looks up.
 - **Fights**: a sim change that makes any fight play out differently, since the client replays each fight from its input in `RoundRecord`, and showing a different fight from the one the server decided is a bug.
-- **Rules**: a change to which actions the game allows (`game/rules.ts`), since the client asks it before sending one.
+- **Rules**: a change to which actions the game allows (`game/rules.ts`), since the client asks it before sending one, or to how the game plays out around the fights, such as what a shop roll or a Gift draws, since the client runs the same game layer.
 
 A client-only change, such as to a panel, a model or a sound, doesn't change the protocol.
 
