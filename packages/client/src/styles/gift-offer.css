@@ -259,7 +259,7 @@
   align-items: center;
   height: 100%;
   overflow: hidden;
-  background: linear-gradient(180deg, #1a1611, #0c0a08);
+  background: linear-gradient(180deg, #161c27, #0b0f15);
   border-radius: calc(var(--u) * 13);
 }
 
@@ -276,7 +276,7 @@
   letter-spacing: 0.13em;
   text-transform: uppercase;
   white-space: nowrap;
-  background: #21190f;
+  background: var(--card-face);
   border: 1px solid color-mix(in srgb, var(--tier) 55%, #000);
   border-radius: var(--radius-pill);
 }
@@ -338,7 +338,7 @@
   height: calc(var(--u) * 24);
   font-size: calc(var(--u) * 12);
   color: color-mix(in srgb, var(--tier) 80%, #fff);
-  background: #1d1710;
+  background: var(--surface);
   border-color: color-mix(in srgb, var(--tier) 35%, #000);
   box-shadow: 0 2px 0 #000;
 }
@@ -352,7 +352,7 @@
   width: calc(var(--u) * 42);
   height: calc(var(--u) * 42);
   color: var(--tier);
-  background: radial-gradient(circle at 40% 35%, #3a2c16, #120d06);
+  background: radial-gradient(circle at 40% 35%, #2a3344, #0b0f15);
   border-radius: 50%;
   box-shadow:
     0 0 0 calc(var(--u) * 2.5) color-mix(in srgb, var(--tier) 70%, #fff),
@@ -379,7 +379,7 @@
   font: 700 max(12px, calc(var(--u) * 14)) / 1 var(--font-display);
   color: var(--gold-bright);
   letter-spacing: 0.06em;
-  background: linear-gradient(180deg, #3a2b16, #1e160b);
+  background: linear-gradient(180deg, #212a39, #141a24);
   border: 1px solid var(--gold-deep);
   border-radius: calc(var(--u) * 10);
   box-shadow:
@@ -400,8 +400,8 @@
   font-weight: 600;
   color: var(--text);
   letter-spacing: 0;
-  background: rgba(20, 16, 10, 0.75);
-  border-color: #4a4030;
+  background: rgba(var(--shade-rgb), 0.75);
+  border-color: var(--border-strong);
 }
 
 .gift-rule {

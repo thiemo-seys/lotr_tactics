@@ -8,7 +8,7 @@
   min-width: 0;
   overflow: hidden;
   font: 700 15px/1.05 var(--font-display);
-  color: var(--parchment-light);
+  color: var(--text-strong);
   letter-spacing: 0.02em;
   text-overflow: ellipsis;
   white-space: nowrap;
