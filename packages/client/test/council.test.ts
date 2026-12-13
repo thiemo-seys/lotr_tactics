@@ -1,6 +1,6 @@
 import type { CouncilState } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
-import { FreshPicks, councilKey, councilOrder, initials } from '../src/council.js';
+import { FreshPicks, councilKey, councilOrder, councilStatus, initials } from '../src/council.js';
 import { SeeBoard } from '../src/see-board.js';
 
 const option = (pickedBy: number | null) => ({ unitId: 'sam' as const, item: 'bow' as const, ring: false, pickedBy });
@@ -9,7 +9,7 @@ function council(group: number, picks: (number | null)[]): CouncilState {
   return { options: picks.map(option), groups: [[5, 2], [0, 7], [3, 1]], group } as unknown as CouncilState;
 }
 
-describe('the Council pick order', () => {
+describe('the Council pick order (game-spec section 12.7, Council)', () => {
   it('seals a name with its first and last words’ first letters, or its first two letters', () => {
     expect(initials('Bot 3')).toBe('B3');
     expect(initials('Ann Lee Smith')).toBe('AS');
@@ -26,6 +26,15 @@ describe('the Council pick order', () => {
       { seat: 0, name: 'You', initials: 'YO', you: true, option: null },
       { seat: 7, name: 'Bot 7', initials: 'B7', you: false, option: 3 },
     ]);
+  });
+
+  it("says whose turn it is: the person's, whom their own pair waits for, or which pair is choosing", () => {
+    const name = (seat: number) => (seat === 0 ? 'You' : `Bot ${seat}`);
+    expect(councilStatus(council(1, [5, null, 2, null]), 0, true, name)).toBe('Your turn');
+    expect(councilStatus(council(1, [5, 0, 2, null]), 0, false, name)).toBe('Waiting for Bot 7');
+    expect(councilStatus(council(0, [null, null, null]), 0, false, name)).toBe('Pair 1 is choosing: Bot 5 and Bot 2');
+    expect(councilStatus(council(2, [5, 0, 2, 7, 3]), 0, false, name)).toBe('Pair 3 is choosing: Bot 1');
+    expect(councilStatus(council(3, [5, 0, 2, 7, 3, 1]), 0, false, name)).toBe('Waiting for the others');
   });
 
   it('stamps only the picks made since the last view of the same Council', () => {

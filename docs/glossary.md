@@ -380,6 +380,7 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Test start | A game against bots started at a later round for testing, as with `play.html#bots&round=3-2&gold=50`: bots play every seat, the person's too, until that round begins, and then the person gets the gold. Only a server that takes chosen seeds plays one. | `game-spec.md` 12; `server-spec.md` 5.4 |
 | Test mode | The play page's mode for testing a game against bots, from `&test` in a `#bots` link, in a dev build only: the fight's speed and Skip in the top bar. It changes what is shown, never the game. | `game-spec.md` 12 |
 | Last board (end) | On the end of the game, the board a player is shown with: their board, or for a player who was eliminated, whose units went back to the pool, the last board the page saw them with while they were still in. The person's is their Fellowship. | `game-spec.md` 12 |
+| MVP (end) | The person's unit that dealt the most damage in their last fight, shown on the end with its share. | `game-spec.md` 12.11 |
 | Victor (results) | In a Defeat's results, the unit shown as having beaten the person: the other side's strongest survivor, by cost, then star level, then the first in action-slot order. Summons aren't survivors, so a win with only summons alive shows none. | `game-spec.md` 12 |
 
 ---

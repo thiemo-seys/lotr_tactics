@@ -2,7 +2,7 @@ import { ownedUnits } from '@lotr-tactics/sim';
 import { LOBBY, PROTOCOL_VERSION, type ServerMessage, type TestStart } from '@lotr-tactics/server';
 import { PAGE_VERSIONS, SocketConnection, againstBots, linkSeed, linkTestStart, saveTestMode, savedSeat, savedTestMode, socketUrl, takeUpdated, type Connection } from './connection.js';
 import { linkTestMode, nextSpeed, skip, skipLabel } from './test-mode.js';
-import { LastBoards } from './end.js';
+import { LastBoards, LastFight } from './end.js';
 import { fightHash, fightLink } from './fight-link.js';
 import { PlayFlow, outcomeText } from './flow.js';
 import { AbilityWatch } from './ability-watch.js';
@@ -113,6 +113,7 @@ const shop = new ShopBar(flow, (item, event) => drag.startItem(item, event), () 
 const drag = new DragAndDrop(flow, scene, view, shop, element('drag-hint'));
 const rewards = new RewardFlights(scene);
 const boards = new LastBoards();
+const lastFight = new LastFight();
 hoverUnits(view, scene, (pick) => {
   const step = flow.show;
   if (pick.kind === 'fight') {
@@ -312,6 +313,7 @@ function backToMenu(message: string): void {
 function receive(message: ServerMessage): void {
   flow.receive(message, performance.now());
   boards.see(flow.lobby?.code ?? null, flow.state?.players ?? null);
+  lastFight.see(flow.lobby?.code ?? null, message.type === 'round' ? message.round : null, flow.you);
 }
 
 function playReport(error: unknown, page: PageInfo): PageReport {
@@ -403,7 +405,7 @@ function render(now: number): void {
   } else if (step.kind === 'results' || step.kind === 'waiting') {
     renderResults(result, flow, step.round, step.kind === 'waiting');
   } else if (step.kind === 'over') {
-    renderOver(result, flow, flow.alone, boards, { newGame: () => { leave(); playBots(); }, menu: leave });
+    renderOver(result, flow, flow.alone, boards, lastFight, { newGame: () => { leave(); playBots(); }, menu: leave });
   }
   show(banner, bannerShown);
   if (!traitsPanel.hidden) {

@@ -659,11 +659,11 @@ Items, the One Ring, Rings of Power, Gifts, traits, units, shop cards and button
 
 ### 12.7 Council
 
-A panel with whose turn it is ("Your turn", or who the person is waiting for), the timer, the pick order and the nine options. The person picks when it's their group's turn.
+A screen over the whole page with the pick order and the nine options; a chip says whose turn it is, with the person's seconds left. The person picks when it's their pair's turn.
 
-- **Pick order:** a seal per player still in, in order, grouped, with a tick under a group that has picked and an arrow under the one picking. A seal shows its player's initials ("B3" for Bot 3), or the person's own icon. Once they pick, it shows the unit they took and its item, and its tooltip names both.
+- **Pick order:** a seal per player still in, in order, a numbered pair to each bracket, with a tick once it has picked and an arrow while it picks. A seal shows its player's initials ("B3" for Bot 3), or the person's own icon. Once they pick, it shows the unit they took and its item, and its tooltip names both.
 - **Options:** each card shows its unit's portrait (or origin's emblem), cost, item, name and traits. The One Ring's and a Ring of Power's cards look apart and name their ring. A taken option is greyed and stamped with its picker's seal and name, "Yours" for the person's. A page that opens partway through shows earlier picks unstamped, and reduced motion shows every pick unstamped.
-- **See the board,** or B, puts the panel away to show the board. Back to the Council, B, the person's turn starting or ending, and a new Council bring it back, so they don't miss a turn.
+- **See the board,** or B, puts the screen away to show the board. Back to the Council, B, the person's turn starting or ending, and a new Council bring it back, so they don't miss a turn.
 
 ### 12.8 Gifts
 
@@ -700,13 +700,16 @@ For a few seconds once every fight of the round has ended, the results show the 
 
 ### 12.11 End
 
-- **Left:** the person's place out of the number of players, "You win!" for a win, then the standings. The top three stand on a podium, second, first and third from left to right, each with the place, a medal or trophy and its ordinal, so the place isn't told by colour alone. Each shows their strongest unit (by cost, then star level, then name), whether they are a bot, their first two active traits and their level. Fourth and below get a line each. A player still in, while the game goes on without the person, stands on a plain step, lower than the medal steps and in no medal's metal, with their HP in place of a place.
-- **Right:** the person's Fellowship: their last board, strongest first, as cards with their unit cards on hover; their level and active traits; and New game and Back to menu.
+Over the whole page, in two halves.
+
+- **Left:** the person's place out of the number of players, and "You win!" or who beat them in their last fight; then the standings. The top three stand on a podium, second, first and third from left to right, each with a medal or trophy and its ordinal, so the place isn't told by colour alone, their strongest unit, whether they are a bot and their first two active traits. Fourth and below get a line each. A player still in, while the game goes on without the person, stands on a plain step with their HP.
+- **Right:** the person's last board, strongest first; their level; the MVP; their active traits, in their level's metal with a pip per level; and New game and Back to menu.
+- **MVP:** the unit that dealt the most damage in the person's last fight, counting its summons', with its share. The page replays the fight; if it didn't see it, or the replay disagrees with the server, there is none.
 - **Last boards:** a player's units go back to the pool when they are eliminated (9.9, step 6), so the page shows the last board it saw while they were still in. A player it never saw still in shows no board; a person without one sees the left half alone.
 
 ### 12.12 The Compendium
 
-The game's book of reference, a drawer on the right. In a game, its top bar button or H opens it, and its close button, that button, H or Escape close it. Out of a game its button is hidden and H does nothing; leaving a game closes it. It doesn't pause the game, and the level, gold and timer tiles stay over it. It says only what the data says, through the tooltips' formatters, so its numbers are the sim's. It holds nothing the game hides, such as other players' shops or the pool, and no lore or ratings.
+The game's book of reference, a drawer on the right, over every screen. In a game, its top bar button or H opens it, and its close button, that button, H or Escape close it. Out of a game its button is hidden and H does nothing; leaving a game closes it. It doesn't pause the game, and the level, gold and timer tiles stay over it. It says only what the data says, through the tooltips' formatters, so its numbers are the sim's. It holds nothing the game hides, such as other players' shops or the pool, and no lore or ratings.
 
 - **Tabs:** Units, cheapest first, with each one's ability at every star level and its stats at the star level chosen. Traits, origins first, with each one's rule and breakpoints. Items, as the recipe grid and the Rings of Power, with a Ring of Power's bonus on its kin. Statuses, each with the units whose ability gives it. Rules in short: the rounds and losing, gold, levels and the shop's odds, units and merging, and fights; then the keys. A unit's traits open the trait, and a trait's units the unit.
 - **Search:** over units, traits, items and statuses, ignoring accents, so "eowyn" finds Éowyn. Names first, then mentions. A result opens in its tab. Escape clears the field, then closes the book.

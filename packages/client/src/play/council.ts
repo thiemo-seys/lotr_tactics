@@ -1,11 +1,11 @@
-import { ITEMS, UNITS, type CouncilOptionView } from '@lotr-tactics/sim';
-import { FreshPicks, councilKey, councilOrder, type OrderGroup, type OrderSeat } from '../council.js';
+import { ITEMS, TRAITS, UNITS, type CouncilOptionView } from '@lotr-tactics/sim';
+import { FreshPicks, councilKey, councilOrder, councilStatus, type OrderGroup, type OrderSeat } from '../council.js';
 import type { PlayFlow } from '../flow.js';
 import { TRAIT_ICONS } from '../icons.js';
 import { portraitUrl } from '../portraits.js';
 import { SeeBoard } from '../see-board.js';
 import { shopperOf, unitTip } from '../tips.js';
-import { itemChip, ringChip, traitTag } from '../ui/chips.js';
+import { itemChip, ringChip } from '../ui/chips.js';
 import { el, icon, rebuild, setEnabled, setText, show } from '../ui/dom.js';
 import { setTip } from '../ui/tooltip.js';
 
@@ -35,16 +35,14 @@ export function renderCouncil(flow: PlayFlow, now: number): void {
   const picks = yourPicks(flow);
   const picking = picks.includes(true);
   const status = element('council-status');
-  const waitingFor = flow.councilWaiting().map((seat) => flow.seatName(seat));
-  rebuild(status, JSON.stringify([picking, waitingFor]), () =>
-    picking ? [el('strong', '', 'Your turn')] : [el('span', '', waitingFor.length > 0 ? `Waiting for ${waitingFor.join(' and ')}` : 'Waiting for the others')],
-  );
+  const said = councilStatus(c, flow.you, picking, (seat) => flow.seatName(seat));
+  setText(status.querySelector('.status-text')!, said);
+  const seconds = picking ? flow.secondsLeft(now) : null;
+  const left = status.querySelector<HTMLElement>('.seconds')!;
+  show(left, seconds !== null);
+  if (seconds !== null) setText(left, `${seconds}`);
   status.classList.toggle('your-turn', picking);
-  const seconds = flow.secondsLeft(now);
-  const timer = element('council-timer');
-  show(timer, seconds !== null);
-  if (seconds !== null) setText(timer.querySelector('.seconds')!, `${seconds}`);
-  timer.classList.toggle('urgent', seconds !== null && seconds <= 5);
+  status.classList.toggle('urgent', seconds !== null && seconds <= 5);
 
   const order = councilOrder(c, flow.you, (seat) => flow.seatName(seat));
   const corruption = s.ring.corruption;
@@ -53,7 +51,7 @@ export function renderCouncil(flow: PlayFlow, now: number): void {
   if (options.dataset.key === key) return;
   const stamped = fresh.update(`${s.stage}-${s.round}`, c);
   const seats = new Map(order.flatMap((group) => group.seats).map((seat) => [seat.seat, seat]));
-  rebuild(element('council-order'), key, () => order.map((group) => pairView(group, c.options, corruption, stamped)));
+  rebuild(element('council-order'), key, () => order.map((group, i) => pairView(group, i + 1, c.options, corruption, stamped)));
   rebuild(options, key, () =>
     c.options.map((option, i) =>
       card(flow, option, option.pickedBy === null ? null : seats.get(option.pickedBy)!, corruption, stamped.has(i), picks[i]! ? () => flow.act({ type: 'pick', option: i }) : null),
@@ -61,10 +59,11 @@ export function renderCouncil(flow: PlayFlow, now: number): void {
   );
 }
 
-function pairView(group: OrderGroup, options: readonly CouncilOptionView[], corruption: number, stamped: Set<number>): HTMLElement {
+function pairView(group: OrderGroup, n: number, options: readonly CouncilOptionView[], corruption: number, stamped: Set<number>): HTMLElement {
   const mark = group.state === 'done' ? icon('ready', 'pair-mark') : group.state === 'now' ? icon('play', 'pair-mark') : null;
   const label = group.state === 'done' ? 'picked' : group.state === 'now' ? 'picking now' : 'still to pick';
-  const pair = el('li', `council-pair ${group.state}`, el('ol', 'seals', ...group.seats.map((seat) => sealView(seat, options, corruption, stamped))), el('span', 'bracket'), mark);
+  const seals = el('ol', 'seals', ...group.seats.map((seat) => sealView(seat, options, corruption, stamped)));
+  const pair = el('li', `council-pair ${group.state}`, seals, el('span', 'bracket'), el('span', 'pair-label', mark, `Pair ${n}`));
   pair.setAttribute('aria-label', `${group.seats.map((seat) => seat.name).join(' and ')}, ${label}`);
   return pair;
 }
@@ -102,15 +101,9 @@ function card(flow: PlayFlow, option: CouncilOptionView, picker: OrderSeat | nul
     'button',
     `council-card cost-${def.cost}${option.ring ? ' one-ring' : ''}${ringOfPower ? ' ring-of-power' : ''}${taken ? ' taken' : ''}${stamp ? ' fresh' : ''}`,
     url === null ? icon(TRAIT_ICONS[def.origin], 'emblem') : image(url),
-    el('span', 'cost-gem', String(def.cost)),
+    el('span', 'cost-gem', el('span', '', String(def.cost))),
     el('span', 'brings', broughtChip(option, corruption, 'xl')),
-    el(
-      'span',
-      'info',
-      el('span', 'name', def.name),
-      el('span', 'traits', ...[def.origin, ...def.classes].map(traitTag)),
-      el('span', 'brings-name', broughtName(option)),
-    ),
+    el('span', 'info', el('span', 'name', def.name), el('span', 'traits', [def.origin, ...def.classes].map((t) => TRAITS[t].name).join(' · ')), el('span', 'brings-name', broughtName(option))),
     picker === null
       ? null
       : el(

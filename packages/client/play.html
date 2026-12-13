@@ -118,12 +118,12 @@
           <button id="start" class="btn btn-primary"><span data-icon="play"></span>Start game</button>
         </div>
       </section>
+      <!-- The Council of Elrond: a screen over the whole page (play/council.ts, styles/council.css). -->
       <section id="council" class="panel" aria-labelledby="council-title" hidden>
         <div class="panel-head">
-          <h2 id="council-title"><span data-icon="council"></span>Council of Elrond</h2>
-          <p id="council-status" class="council-status" role="status"></p>
-          <span id="council-timer" class="timer small" hidden><span data-icon="timer"></span><span class="seconds"></span></span>
-          <button id="hide-council" class="btn btn-ghost btn-sm" aria-label="Hide the Council to see the board"><span data-icon="board"></span><span class="label">See the board</span><kbd>B</kbd></button>
+          <h2 id="council-title">Council of Elrond</h2>
+          <p id="council-status" class="council-status"><span class="status-text" role="status"></span><span class="seconds" hidden></span></p>
+          <button id="hide-council" class="btn btn-secondary" aria-label="Hide the Council to see the board"><span data-icon="board"></span><span class="label">See the board</span><kbd>B</kbd></button>
         </div>
         <ol id="council-order" class="council-order" aria-label="Pick order"></ol>
         <div id="options"></div>
