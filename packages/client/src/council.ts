@@ -35,6 +35,14 @@ export function councilOrder(council: CouncilState, you: number, name: (seat: nu
   }));
 }
 
+export function councilStatus(council: CouncilState, you: number, yourTurn: boolean, name: (seat: number) => string): string {
+  if (yourTurn) return 'Your turn';
+  const group = council.groups[council.group] ?? [];
+  const waiting = group.filter((seat) => seat !== you && !council.options.some((o) => o.pickedBy === seat)).map(name);
+  if (waiting.length === 0) return 'Waiting for the others';
+  return group.includes(you) ? `Waiting for ${waiting.join(' and ')}` : `Pair ${council.group + 1} is choosing: ${waiting.join(' and ')}`;
+}
+
 export class FreshPicks {
   private council = '';
   private seen = new Set<number>();
