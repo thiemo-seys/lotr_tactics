@@ -60,8 +60,8 @@ function positions(gltf: { json: Gltf; bin: DataView }, index: number): [number,
 }
 
 describe('the arenas', () => {
-  it('start as Mordor, and take only a choice that names one', () => {
-    expect(DEFAULT_ARENA).toBe('mordor');
+  it('start as Moria, and take only a choice that names one', () => {
+    expect(DEFAULT_ARENA).toBe('moria');
     expect(ARENA_IDS).toEqual(['ruins', 'osgiliath', 'edoras', 'moria', 'lothlorien', 'mordor']);
     expect(arenaOf('mordor')).toBe('mordor');
     expect(arenaOf('ruins')).toBe('ruins');

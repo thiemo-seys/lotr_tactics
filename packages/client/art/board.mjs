@@ -69,7 +69,7 @@ document.body.append(renderer.domElement);
 // From look.ts and layout.ts; test/board-copies.test.ts keeps these the same. The sides' old colours are left only for the star study's \`team\` base.
 const TEAM_COLOURS = { A: 0x4a90d9, B: 0xd9534f };
 const PAWN_COLOUR = 0x8a8378;
-const BOARD_COLOURS = { A: [0xc9ac84, 0xbfa17a], B: [0x9e7a62, 0x94705a] };
+const BOARD_COLOURS = { A: [0xa3afbd, 0x98a4b3], B: [0x5f6b7b, 0x586474] };
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x2a2018);
 scene.add(new THREE.HemisphereLight(0xfff1da, 0x5e4b3a, 1.55));

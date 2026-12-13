@@ -29,7 +29,7 @@ export const TEAM_COLOURS = { A: 0x4a90d9, B: 0xd9534f } as const;
 
 export const SIGILS = { size: 1.7, lift: 0.03, icons: 6, pixels: 512, turn: 0.25 } as const;
 
-export const BOARD_COLOURS = { A: [0xc9ac84, 0xbfa17a], B: [0x9e7a62, 0x94705a] } as const;
+export const BOARD_COLOURS = { A: [0xa3afbd, 0x98a4b3], B: [0x5f6b7b, 0x586474] } as const;
 
 export const BLUR = { inner: 11, outer: 20, maxRadius: 8 } as const;
 
@@ -83,8 +83,8 @@ export const ARENAS = {
   moria: {
     name: 'Moria',
     atmosphere: { colour: 0x0e1117, fogNear: 43, fogFar: 95 },
-    lights: { sky: 0x9fb0cc, ground: 0x3a2618, ambient: 1.35, sun: 0xffae66, sunIntensity: 2.3, sunFrom: [-9, 10, 7] },
-    grade: { warmth: [1.0, 1.0, 0.97], saturation: 0.92, contrast: 1.1, centre: 0.35, vignette: 0.5, vignetteInner: 0.3, vignetteOuter: 0.95 },
+    lights: { sky: 0x9fb0cc, ground: 0x222833, ambient: 1.35, sun: 0xffd2a6, sunIntensity: 2.3, sunFrom: [-9, 10, 7] },
+    grade: { warmth: [0.98, 1.0, 1.02], saturation: 0.92, contrast: 1.1, centre: 0.35, vignette: 0.5, vignetteInner: 0.3, vignetteOuter: 0.95 },
   },
   lothlorien: {
     name: 'Lothlórien',
@@ -99,7 +99,7 @@ export type ArenaId = keyof typeof ARENAS;
 
 export const ARENA_IDS = Object.keys(ARENAS) as readonly ArenaId[];
 
-export const DEFAULT_ARENA: ArenaId = 'mordor';
+export const DEFAULT_ARENA: ArenaId = 'moria';
 
 export function arenaOf(saved: string | null | undefined): ArenaId {
   return saved !== null && saved !== undefined && Object.hasOwn(ARENAS, saved) ? (saved as ArenaId) : DEFAULT_ARENA;
@@ -155,7 +155,7 @@ export const EFFECTS = {
   lob: { arc: 1.3, trail: 1.1 },
   arrow: { across: 1.9, along: 1.3 },
   streak: { length: 3.2, width: 0.08, edge: 0.15, edgeOpacity: 0.6, edgeLightness: 0.3, stoneLength: 1.6 },
-  stone: { size: 0.28, lobSize: 0.34, colour: 0x5e5244 },
+  stone: { size: 0.28, lobSize: 0.34, colour: 0x463d35 },
   ribbon: { seconds: 0.35, width: 1.1, fade: 0.35 },
   shockwave: { seconds: 0.7, width: 0.07, sweep: 0.025, edgeFade: 0.5 },
   scorch: { colour: 0x1a1008, strength: 0.55, seconds: 2.2, radius: 1.5 },

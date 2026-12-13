@@ -133,10 +133,10 @@ Gimli was the pilot for the rigs, and a second pass rigged the other 35, the Rid
 
 | Feature | State | Specified in | Main files |
 |---|---|---|---|
-| Six arenas, picked in the settings: the ruins, Osgiliath, Edoras, Moria, Lothlórien and Mordor (the default, high-poly) | built | `viewer-spec.md` 3, Arena | one script each in `art/arenas/`, sharing `art/arena.py`; `arena.ts`, `ui/arena-choice.ts`, `post.ts` (blur at half size, grade, vignette, in one pass over the canvas); numbers in `look.ts` |
+| Six arenas, picked in the settings: the ruins, Osgiliath, Edoras, Moria (the default), Lothlórien and Mordor (high-poly) | built | `viewer-spec.md` 3, Arena | one script each in `art/arenas/`, sharing `art/arena.py`; `arena.ts`, `ui/arena-choice.ts`, `post.ts` (blur at half size, grade, vignette, in one pass over the canvas); numbers in `look.ts` |
 | Mordor's ambience: embers off its fire, falling ash, the fire breathing with firelight on its banks, heat shimmer over it, and smoke and steam, all on a wind, kept clear of the board, still under reduced motion, and switched off with the Ambience switch in the settings | built | `viewer-spec.md` 3, Ambience | `ambient-looks.ts` (its numbers), `ambient.ts`, `ambient-layers.ts`, `ambient-lava.ts`; the shimmer in `post.ts`; the switch in `ui/ambience-choice.ts`; picked in `art/motes-study/` |
 
-The other five arenas have no ambience yet; each gets one with an entry in `ambient-looks.ts`. The fifth layer tried in the study, ash gusts along the ground, wasn't picked.
+Still open: the ruins' and Osgiliath's sandstone and Mordor's firelight warm the slate board. The other five arenas have no ambience yet; each gets one with an entry in `ambient-looks.ts`.
 
 The five arenas after the ruins were chosen in `art/arena-study/`. Mordor comes from a study of the Mordor arena, five designs from about 84,000 to 1.85 million triangles compared in the viewer (`art/mordor-study/`): its design 2, refined as 2b, was picked in playtesting over the first, low-poly Mordor and design 2 as it was, which left the game.
 

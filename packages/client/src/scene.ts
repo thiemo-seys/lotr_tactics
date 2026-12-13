@@ -61,7 +61,7 @@ const HEX_TILE_RADIUS = HEX_RADIUS;
 
 const BOARD_OPACITY = 0.72;
 
-const BENCH_COLOUR = 0x5f4c3b;
+const BENCH_COLOUR = 0x525c69;
 
 const TILE_HEIGHT = 0.16;
 const TILE_BEVEL = 0.05;
