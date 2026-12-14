@@ -19,13 +19,12 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DObject, CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
 import { ArenaStage } from './arena.js';
 import { fightFacing, fightPoseInto, labelLift, newPose, planningPoseInto, sinkDelay } from './animation.js';
-import { Animator } from './animator.js';
 import { HEX_RADIUS, benchToWorld, hexToWorld, placeAtPoint, type Point } from './layout.js';
 import type { Box } from './tip-place.js';
 import { fileOf, isCaptain } from './captain-file.js';
-import { ModelSwaps, Redraws } from './drawing.js';
+import { Redraws } from './drawing.js';
 import type { PlanningRing } from './flow.js';
-import { copyModel, loadModels, modelShader, modelShaders, modelsLoaded, openingModelsSettled, shaderSample, type BowShot, type ModelCopy, type ModelShader, type Muzzle, type Shell } from './models.js';
+import { loadModels, modelsLoaded, openingModelsSettled } from './models.js';
 import type { Progress } from './loading.js';
 import { AuraSkins } from './aura-skins.js';
 import { IronSkins } from './iron-skins.js';
@@ -33,13 +32,13 @@ import { ERUPTION_LOOKS } from './eruption-looks.js';
 import type { EruptionBody } from './eruptions.js';
 import { UnseenSkins } from './unseen-skins.js';
 import { Effects, shotLook, type HitState, type ScreenState, type ThrownState, type Vec3Out } from './effects.js';
-import { FxView, type FxUnits, type StarUpPieces } from './fx.js';
+import { FxView, type FxUnits } from './fx.js';
 import { giftManaOf, type GiftMana } from './callouts.js';
 import type { GiftRow } from './gifts.js';
 import { liveryOf } from './livery.js';
 import { icon } from './ui/dom.js';
 import { EFFECT_TICKS, FLOATING_TEXT, type FloatingText, type MutablePoint, type Playback } from './playback.js';
-import { BENCH_NOTE_HEIGHT, GIFT_ROWS, CAMERA, CAMERA_FOV, CAMERA_LIMITS, DEFAULT_ARENA, EFFECTS, MAX_PIXEL_RATIO, PAWN_COLOUR, STAR_UP, type ArenaId, type CameraView, type Framing } from './look.js';
+import { BENCH_NOTE_HEIGHT, GIFT_ROWS, CAMERA, CAMERA_FOV, CAMERA_LIMITS, DEFAULT_ARENA, EFFECTS, MAX_PIXEL_RATIO, PAWN_COLOUR, type ArenaId, type CameraView, type Framing } from './look.js';
 import { CANVAS, Post } from './post.js';
 import { WarmUp } from './warm-up.js';
 import { GroundShadows } from './ground-shadows.js';
@@ -47,16 +46,20 @@ import { playFov } from './framing.js';
 import { Battlefield } from './terrain.js';
 import { dressBench } from './bench.js';
 import { gridMaterial, gridColour } from './grid.js';
-import { LABEL, LARGE_PAWN_SCALE, MINOR_PAWN_SCALE } from './stars.js';
-import { StarUps, drawnStar, newStarUpFrame, starUpInto, type PlayerUnits, type StarUp } from './starup.js';
+import { LABEL } from './stars.js';
+import type { PlayerUnits } from './starup.js';
+import { StarUpView } from './starup-view.js';
 import { FloatView } from './ui/float.js';
 import { CalloutView } from './ui/callouts.js';
 import { UnitLabel } from './ui/labels.js';
 import { labelMarksInto, noMarks } from './label-marks.js';
-import { isLarge, modelStar } from './units.js';
 import { sync, type EffectView } from './view-sync.js';
 import { Sigils } from './sigils.js';
 import { CameraHold } from './camera-hold.js';
+import { Bodies, PAWN_CHEST, bowInto, facingOf, muzzleInto, pawnBody, stand, type UnitView } from './bodies.js';
+import { Picker, type UnitPick } from './picking.js';
+
+export type { UnitPick } from './picking.js';
 
 const HEX_TILE_RADIUS = HEX_RADIUS;
 
@@ -66,35 +69,7 @@ const NO_GIFT_MANA: ReadonlyMap<number, GiftMana> = new Map();
 
 const MARKER_COLOURS = { ok: 0x97ffbd, no: 0xe35d5b } as const;
 
-const PAWN_CHEST = 0.9;
-
-const COMPILE_WAIT_MS = 3000;
-
 export type PlanningBoard = PlayerUnits;
-
-interface UnitView {
-  readonly group: THREE.Group;
-  readonly squash: THREE.Group;
-  readonly unitId: UnitState['unitId'];
-  star: Star;
-  readonly owned: Star;
-  readonly team: Team;
-  readonly look: Team;
-  readonly summon: boolean;
-  readonly minor: boolean;
-  readonly key: number;
-  body: Body;
-  readonly label: CSS2DObject;
-  readonly overlay: UnitLabel;
-  starUp: StarUpParts | null;
-}
-
-interface StarUpParts {
-  old: Body | null;
-  shell: Shell | null;
-  shellMaterial: THREE.MeshStandardMaterial | null;
-  held: number;
-}
 
 interface TextView extends EffectView {
   readonly object: CSS2DObject;
@@ -102,42 +77,14 @@ interface TextView extends EffectView {
   lift: number;
 }
 
-interface Body {
-  readonly object: THREE.Object3D;
-  readonly turn: THREE.Object3D;
-  readonly model: boolean;
-  readonly unitId: UnitState['unitId'] | null;
-  readonly star: Star | null;
-  readonly labelHeight: number;
-  readonly labelRise: number;
-  readonly chest: number;
-  readonly aim: number;
-  readonly bow: BowShot | null;
-  readonly muzzle: Muzzle | null;
-  readonly animator: Animator | null;
-  fade(opacity: number): void;
-  glow(colour: number, strength: number): void;
-  shell(material: THREE.Material): Shell;
-  reset(): void;
-  dispose(): void;
-}
-
-export type UnitPick =
-  | { readonly kind: 'fight'; readonly id: number; readonly label: HTMLElement }
-  | { readonly kind: 'planning'; readonly id: number; readonly label: HTMLElement };
-
 const geometry = {
   hex: new THREE.CircleGeometry(1, 6, Math.PI / 2).rotateX(-Math.PI / 2),
-  body: new THREE.CylinderGeometry(0.3, 0.42, 0.9, 6),
-  head: new THREE.IcosahedronGeometry(0.25, 0),
-  nose: new THREE.ConeGeometry(0.09, 0.28, 4),
   hexOutline: new THREE.RingGeometry(0.78, HEX_TILE_RADIUS, 6, 1, Math.PI / 2),
   hexFill: new THREE.CircleGeometry(0.78, 6, Math.PI / 2),
   tileOutline: new THREE.RingGeometry(0.84, 0.99, 4, 1, Math.PI / 4),
   tileFill: new THREE.CircleGeometry(0.84, 4, Math.PI / 4),
 };
 
-const noseMaterial = new THREE.MeshStandardMaterial({ color: 0xf5f5f5, flatShading: true });
 
 export class FightScene {
   readonly renderer = new THREE.WebGLRenderer(CANVAS);
@@ -192,37 +139,24 @@ export class FightScene {
   private planning = new Map<number, UnitView>();
   private benchKey = '';
   private benchFor: PlanningBoard | null = null;
-  private readonly starUps = new StarUps();
-  private readonly starUpPieces = new Map<StarUp, StarUpPieces>();
-  private readonly starUpList: StarUpPieces[] = [];
-  private readonly starUpScratch = newStarUpFrame();
-  private readonly bells: Star[] = [];
-  private starUpShown = false;
-  private readonly shellMaterial = new THREE.MeshStandardMaterial({
-    color: STAR_UP.colours[3],
-    emissive: STAR_UP.colours[3],
-    emissiveIntensity: STAR_UP.shell.glow,
-    flatShading: true,
-    roughness: 0.35,
-    metalness: 0.2,
-    transparent: true,
-    opacity: 0,
-    depthWrite: false,
-  });
-  private readonly worldAt = new THREE.Vector3();
-  onStarUpBell: ((star: Star) => void) | null = null;
-  private readonly viewOf = new WeakMap<THREE.Object3D, UnitView>();
   private planningKey = '';
-  private readonly shaders = new Map<ModelShader, 'compiling' | 'ready'>();
-  private shadersReady = 0;
   readonly arena: ArenaStage;
   readonly highlight = new Sigils(() => this.redraws.change());
   private readonly shadows = new GroundShadows();
-  private readonly swaps = new ModelSwaps();
   private readonly redraws = new Redraws();
   private idlers = 0;
-  private readonly retired: Body[] = [];
   private readonly skins = [new AuraSkins(), new IronSkins(), new UnseenSkins()] as const;
+  private readonly picker = new Picker(this.renderer.domElement, this.camera, {
+    shownViews: () => this.shownViews(),
+    isOwn: (view) => this.isOwn(view),
+    aliveInFight: (key) => this.playback?.combat.state.units[key]?.alive === true,
+  });
+  private readonly bodies: Bodies = new Bodies(this.renderer, this.post.target, this.camera, this.scene, (copy): THREE.Object3D[] => [
+    copy.object,
+    copy.shell(this.starUps.shellMaterial).object,
+    ...this.skins.flatMap((skins) => skins.samples(copy)),
+  ]);
+  private readonly starUps: StarUpView = new StarUpView(this.bodies, this.picker, this.camera, () => this.redraws.change());
   private planningFor: { readonly player: PlanningBoard; readonly bearer: number | null; readonly corruption: number | null; readonly look: Team } | null = null;
   private frame = 0;
   private readonly pose = newPose();
@@ -244,13 +178,11 @@ export class FightScene {
   private filePoints: Point[] = [];
   private fileKey = '';
   private readonly fileCorner = new THREE.Vector3();
-  private readonly ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
   private readonly benchNote = document.createElement('div');
   private readonly giftRowTags: { readonly object: CSS2DObject; readonly element: HTMLElement }[] = [];
   private giftRowsShown = '';
   private readonly callouts: CalloutView;
   private giftMana: ReadonlyMap<number, GiftMana> = NO_GIFT_MANA;
-  private readonly raycaster = new THREE.Raycaster();
 
   constructor(
     private readonly container: HTMLElement,
@@ -285,9 +217,13 @@ export class FightScene {
     this.buildBenchNote();
     this.buildMarker();
     this.scene.add(this.fightLayer, this.benchLayer, this.highlight.group, this.shadows.mesh);
-    this.warmUp = new WarmUp(this.renderer, this.post.target, [this.fx.group, pawnBody(1).shell(this.shellMaterial).object], this.camera, this.scene, () => this.redraws.change());
+    this.warmUp = new WarmUp(this.renderer, this.post.target, [this.fx.group, pawnBody(1).shell(this.starUps.shellMaterial).object], this.camera, this.scene, () => this.redraws.change());
     this.resize();
     new ResizeObserver(() => this.resize()).observe(container);
+  }
+
+  set onStarUpBell(bell: ((star: Star) => void) | null) {
+    this.starUps.onBell = bell;
   }
 
   setArena(id: ArenaId): void {
@@ -297,7 +233,7 @@ export class FightScene {
   loadProgress(): Progress {
     const models = openingModelsSettled();
     const settled = models.done >= models.total;
-    const shaders = settled && modelShaders().every((shader) => this.shaders.get(shader) === 'ready');
+    const shaders = settled && this.bodies.shadersSettled;
     return { done: models.done + (this.arena.settled ? 1 : 0) + (shaders ? 1 : 0), total: models.total + 2 };
   }
 
@@ -327,7 +263,7 @@ export class FightScene {
     if (player !== this.benchFor) {
       this.benchFor = player;
       const seeing = { benchOnly: true, calm: !this.playback.combat.isOver(), still: this.reducedMotion.matches };
-      this.starUps.see(player, performance.now() / 1000, seeing);
+      this.starUps.see(player, seeing);
     }
     const bench = player.bench;
     const key = JSON.stringify([bench, ring]);
@@ -357,7 +293,7 @@ export class FightScene {
       return;
     }
     this.planningFor = { player, bearer, corruption, look };
-    this.starUps.see(player, performance.now() / 1000, { benchOnly: false, calm: false, still: this.reducedMotion.matches });
+    this.starUps.see(player, { benchOnly: false, calm: false, still: this.reducedMotion.matches });
     const key = JSON.stringify([player.board, player.bench, ring, look]);
     if (!force && this.playback === null && key === this.planningKey) return;
     this.clear();
@@ -374,7 +310,7 @@ export class FightScene {
 
   private addOwn(unit: OwnedUnit, at: Point, ring: PlanningRing | null, look: Team, layer: THREE.Group): void {
     const corruption = ring !== null && ring.bearer === unit.id ? ring.corruption : null;
-    const star = drawnStar(this.starUps.of(unit.id), unit.star, performance.now() / 1000, this.starUpScratch);
+    const star = this.starUps.starOf(unit.id, unit.star, performance.now() / 1000);
     const view = this.createView(unit.id, unit.unitId, star, 'A', look, false, unit.items, corruption, false, false, unit.star);
     view.group.position.set(at.x, 0, at.z);
     layer.add(view.group);
@@ -528,22 +464,15 @@ export class FightScene {
   }
 
   unitAt(clientX: number, clientY: number, target: EventTarget | null = null): UnitPick | null {
-    const label = target instanceof Element ? target.closest('.unit-label') : null;
-    if (label !== null) {
-      for (const view of this.shownViews()) if (view.overlay.element === label) return this.pickOf(view);
-      return null;
-    }
-    return this.viewAt(clientX, clientY, this.pickOf);
+    return this.picker.unitAt(clientX, clientY, target);
   }
 
   groundPoint(clientX: number, clientY: number): Point | null {
-    this.aimRay(clientX, clientY);
-    const hit = this.raycaster.ray.intersectPlane(this.ground, new THREE.Vector3());
-    return hit === null ? null : { x: hit.x, z: hit.z };
+    return this.picker.groundPoint(clientX, clientY);
   }
 
   planningUnitAt(clientX: number, clientY: number): number | null {
-    return this.viewAt(clientX, clientY, (view) => (this.isOwn(view) ? view.key : null));
+    return this.picker.planningUnitAt(clientX, clientY);
   }
 
   private shownViews(): UnitView[] {
@@ -552,35 +481,6 @@ export class FightScene {
 
   private isOwn(view: UnitView): boolean {
     return this.planning.get(view.key) === view;
-  }
-
-  private readonly pickOf = (view: UnitView): UnitPick | null => {
-    if (!view.group.visible) return null;
-    const label = view.overlay.element;
-    if (this.isOwn(view)) return { kind: 'planning', id: view.key, label };
-    return this.playback?.combat.state.units[view.key]?.alive === true ? { kind: 'fight', id: view.key, label } : null;
-  };
-
-  private viewAt<T>(clientX: number, clientY: number, pick: (view: UnitView) => T | null): T | null {
-    this.aimRay(clientX, clientY);
-    const groups: THREE.Object3D[] = [];
-    for (const view of this.shownViews()) if (view.group.visible) groups.push(view.group);
-    for (const hit of this.raycaster.intersectObjects(groups, true)) {
-      for (let object: THREE.Object3D | null = hit.object; object !== null; object = object.parent) {
-        const view = this.viewOf.get(object);
-        if (view === undefined) continue;
-        const picked = pick(view);
-        if (picked !== null) return picked;
-        break;
-      }
-    }
-    return null;
-  }
-
-  private aimRay(clientX: number, clientY: number): void {
-    const rect = this.renderer.domElement.getBoundingClientRect();
-    const ndc = new THREE.Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
-    this.raycaster.setFromCamera(ndc, this.camera);
   }
 
   private aim({ position, target }: CameraView): void {
@@ -602,8 +502,8 @@ export class FightScene {
   private clearBench(): void {
     for (const [id, view] of this.planning) {
       if (view.group.parent !== this.benchLayer) continue;
-      this.dropStarUp(view);
-      this.retired.push(view.body);
+      this.starUps.drop(view);
+      this.bodies.retire(view.body);
       this.planning.delete(id);
       if (this.marked === id) this.marked = null;
     }
@@ -611,11 +511,11 @@ export class FightScene {
   }
 
   private clear(): void {
-    for (const view of this.units) this.retired.push(view.body);
+    for (const view of this.units) this.bodies.retire(view.body);
     for (const skins of this.skins) skins.clear();
     for (const view of this.planning.values()) {
-      this.dropStarUp(view);
-      this.retired.push(view.body);
+      this.starUps.drop(view);
+      this.bodies.retire(view.body);
     }
     this.fightLayer = this.replaceLayer(this.fightLayer);
     this.benchLayer = this.replaceLayer(this.benchLayer);
@@ -648,11 +548,10 @@ export class FightScene {
   }
 
   render(): void {
-    this.swapInModels();
+    if (this.bodies.swapIn(modelsLoaded(), this.shownViews(), (view) => this.playback !== null && this.playback.history(view.key).death !== null)) this.redraws.change();
     const now = performance.now();
     const seconds = now / 1000;
-    for (const star of this.starUps.bellsInto(this.bells, seconds)) this.onStarUpBell?.(star);
-    this.starUps.update(seconds);
+    this.starUps.tick(seconds);
     const still = this.reducedMotion.matches;
     const strength = this.grid.strength;
     const target = this.playback !== null ? 0.14 : this.cameraHold.dragging ? 2 : 1;
@@ -663,7 +562,7 @@ export class FightScene {
       strength.value = Math.abs(delta) <= step ? target : strength.value + Math.sign(delta) * step;
       this.redraws.change();
     }
-    if (!this.redraws.due(this.playback, this.idlers, still, this.starUps.list.length > 0 || this.starUpShown, this.arena.ambience !== null)) return;
+    if (!this.redraws.due(this.playback, this.idlers, still, this.starUps.busy, this.arena.ambience !== null)) return;
     this.frame++;
     this.controls.update();
     const { playback, effects } = this;
@@ -681,12 +580,11 @@ export class FightScene {
       this.screen.strength = 0;
     }
     this.showScreenFlash();
-    this.updateStarUps(seconds);
+    this.starUps.update(seconds, this.planning);
     this.updatePlanning(seconds);
     this.shadows.end();
     this.highlight.update(this.planning.values(), this.units, seconds, still);
-    const starUps = this.starUpList;
-    this.starUpShown = starUps.length > 0;
+    const starUps = this.starUps.drawn;
     const file = fight ? [] : this.filePoints;
     if (fight || starUps.length > 0 || file.length > 0) {
       this.fx.begin(this.camera);
@@ -697,13 +595,7 @@ export class FightScene {
     } else {
       this.fx.hide();
     }
-    let shake = 0;
-    for (let i = 0; i < starUps.length; i++) if (starUps[i]!.shown && starUps[i]!.frame.shake > shake) shake = starUps[i]!.frame.shake;
-    if (shake > 0 && !still && !(fight && !playback.combat.isOver())) {
-      this.shake.x += shake * Math.sin(seconds * 97);
-      this.shake.y += shake * 0.7 * Math.sin(seconds * 131 + 1.3);
-      this.shake.z += shake * 0.4 * Math.sin(seconds * 71 + 2.1);
-    }
+    if (!still && !(fight && !playback.combat.isOver())) this.starUps.addShake(this.shake, seconds);
     const { position } = this.camera;
     position.add(this.shake);
     this.arena.backdrop(this.field.backdrop(!this.cameraHold.free, this.camera.aspect));
@@ -716,8 +608,7 @@ export class FightScene {
     this.scene.matrixWorldAutoUpdate = true;
     position.sub(this.shake);
     this.camera.updateMatrixWorld();
-    for (const body of this.retired) body.dispose();
-    this.retired.length = 0;
+    this.bodies.disposeRetired();
   }
 
   private showScreenFlash(): void {
@@ -868,212 +759,6 @@ export class FightScene {
     this.idlers = idlers;
   }
 
-  private updateStarUps(seconds: number): void {
-    const list = this.starUpList;
-    const showing = this.starUpShown;
-    list.length = 0;
-    for (const starUp of this.starUps.list) {
-      let pieces = this.starUpPieces.get(starUp);
-      if (pieces === undefined) {
-        pieces = { starUp, frame: newStarUpFrame(), shown: false, placed: false, x: 0, z: 0, chest: 0, sources: new Float32Array(3 * starUp.spent.length) };
-        this.starUpPieces.set(starUp, pieces);
-      }
-      list.push(pieces);
-      starUpInto(pieces.frame, starUp, seconds);
-      const view = this.planning.get(starUp.id);
-      pieces.shown = view !== undefined;
-      if (view !== undefined) this.showStarUp(view, pieces);
-    }
-    if (this.starUpPieces.size > list.length) {
-      for (const starUp of this.starUpPieces.keys()) if (this.starUps.of(starUp.id) !== starUp) this.starUpPieces.delete(starUp);
-    }
-    if (!showing) return;
-    for (const view of this.planning.values()) if (view.starUp !== null && this.starUps.of(view.key) === undefined) this.endStarUp(view);
-  }
-
-  private showStarUp(view: UnitView, pieces: StarUpPieces): void {
-    const { starUp, frame: f } = pieces;
-    const parts = (view.starUp ??= { old: null, shell: null, shellMaterial: null, held: 0 });
-    parts.held = f.held;
-    if (f.star !== view.star) this.restar(view, f.star);
-    if (f.oldFade >= 0) {
-      if (parts.old === null) {
-        parts.old = this.bodyFor(view.unitId, starUp.from, view.minor);
-        parts.old.turn.rotation.y = facingOf(view.body) - parts.old.aim;
-        view.squash.add(parts.old.object);
-      }
-      parts.old.fade(f.oldFade);
-    } else {
-      this.dropOld(view);
-    }
-    view.body.fade(f.newFade);
-    const q = f.squash;
-    view.squash.scale.set(1 + q / 2, 1 - q, 1 + q / 2);
-    view.body.glow(STAR_UP.colours[starUp.to === 3 ? 3 : 2], f.glow);
-    if (f.shell >= 0) {
-      if (parts.shell === null) {
-        parts.shellMaterial = this.shellMaterial.clone();
-        parts.shell = view.body.shell(parts.shellMaterial);
-        parts.shell.object.traverse((node) => (node.renderOrder = 1));
-        view.squash.add(parts.shell.object);
-      }
-      const { object } = parts.shell;
-      object.rotation.y = view.body.turn.rotation.y;
-      object.scale.setScalar(view.body.turn.scale.x * f.shell);
-      parts.shellMaterial!.opacity = f.shellOpacity;
-      parts.shellMaterial!.emissiveIntensity = f.shellGlow;
-    } else {
-      this.dropShell(view);
-    }
-    view.overlay.setStar(f.badge);
-    view.overlay.turn(f.medalTurn, f.medalPop, f.rays, f.raysScale, f.raysTurn);
-    view.group.getWorldPosition(this.worldAt);
-    pieces.x = this.worldAt.x;
-    pieces.z = this.worldAt.z;
-    pieces.chest = view.body.chest;
-    if (!pieces.placed) this.placeSources(pieces);
-  }
-
-  private placeSources(pieces: StarUpPieces): void {
-    pieces.placed = true;
-    const { spent } = pieces.starUp;
-    const { shards } = STAR_UP;
-    for (let c = 0; c < spent.length; c++) {
-      const place = spent[c]!.place;
-      let x: number;
-      let y: number = shards.rise;
-      let z: number;
-      if (place === null) {
-        const ndc = this.worldAt.set(pieces.x, 0, pieces.z).project(this.camera);
-        this.raycaster.setFromCamera(new THREE.Vector2(ndc.x, -1), this.camera);
-        const hit = this.raycaster.ray.intersectPlane(this.ground, new THREE.Vector3()) ?? new THREE.Vector3(pieces.x, 0, pieces.z + 6);
-        const towards = new THREE.Vector3(this.camera.position.x - hit.x, 0, this.camera.position.z - hit.z).normalize();
-        x = hit.x + towards.x * shards.below;
-        z = hit.z + towards.z * shards.below;
-        y = 0;
-      } else {
-        ({ x, z } = 'bench' in place ? benchToWorld(place.bench) : hexToWorld(fromPlacement('A', place)));
-      }
-      pieces.sources[3 * c] = x;
-      pieces.sources[3 * c + 1] = y;
-      pieces.sources[3 * c + 2] = z;
-    }
-  }
-
-  private endStarUp(view: UnitView): void {
-    this.dropStarUp(view);
-    if (view.star !== view.owned) this.restar(view, view.owned);
-    view.body.fade(1);
-    view.body.glow(0, 0);
-    view.squash.scale.set(1, 1, 1);
-    view.overlay.setStar(view.owned);
-    view.overlay.turn(0, 1, 0);
-    this.redraws.change();
-  }
-
-  private dropStarUp(view: UnitView): void {
-    if (view.starUp === null) return;
-    this.dropOld(view);
-    this.dropShell(view);
-    view.starUp = null;
-  }
-
-  private dropOld(view: UnitView): void {
-    const parts = view.starUp;
-    if (parts?.old == null) return;
-    view.squash.remove(parts.old.object);
-    this.retired.push(parts.old);
-    parts.old = null;
-  }
-
-  private dropShell(view: UnitView): void {
-    const parts = view.starUp;
-    if (parts?.shell == null) return;
-    view.squash.remove(parts.shell.object);
-    parts.shell.dispose();
-    parts.shellMaterial?.dispose();
-    parts.shell = null;
-    parts.shellMaterial = null;
-  }
-
-  private restar(view: UnitView, star: Star): void {
-    const facing = facingOf(view.body);
-    view.squash.remove(view.body.object);
-    this.retired.push(view.body);
-    view.body = this.bodyFor(view.unitId, star, view.minor);
-    view.body.turn.rotation.y = facing - view.body.aim;
-    view.squash.add(view.body.object);
-    view.label.position.y = view.body.labelHeight;
-    view.star = star;
-    this.redraws.change();
-  }
-
-  private swapInModels(): void {
-    this.compileShaders();
-    const progress = modelsLoaded() + this.shadersReady;
-    if (!this.swaps.due(this.shadersReady > 0, progress)) return;
-    if (this.swaps.swapIn(progress, this.shownViews(), this.swapInModel) > 0) this.redraws.change();
-  }
-
-  private compileShaders(): void {
-    const needed = modelShaders();
-    if (needed.length === this.shaders.size) return;
-    for (const shader of needed) {
-      if (this.shaders.has(shader)) continue;
-      this.shaders.set(shader, 'compiling');
-      const ready = () => {
-        if (this.shaders.get(shader) === 'ready') return;
-        this.shaders.set(shader, 'ready');
-        this.shadersReady++;
-      };
-      const copy = shaderSample(shader);
-      const sample = new THREE.Group().add(copy.object, copy.shell(this.shellMaterial).object, ...this.skins.flatMap((skins) => skins.samples(copy)));
-      this.renderer.setRenderTarget(this.post.target);
-      if (this.renderer.extensions.has('KHR_parallel_shader_compile')) {
-        this.renderer.compileAsync(sample, this.camera, this.scene).then(ready, ready);
-        setTimeout(ready, COMPILE_WAIT_MS);
-      } else {
-        this.renderer.compile(sample, this.camera, this.scene);
-        queueMicrotask(ready);
-      }
-      this.renderer.setRenderTarget(null);
-    }
-  }
-
-  private modelReady(unitId: UnitState['unitId'], star: Star): boolean {
-    const shader = modelShader(unitId, star);
-    return shader !== null && this.shaders.get(shader) === 'ready';
-  }
-
-  private readonly swapInModel = (view: UnitView): boolean => {
-    if (view.body.model) return false;
-    if (this.playback !== null && this.playback.history(view.key).death !== null) return false;
-    if (!this.modelReady(view.unitId, view.star)) return false;
-    const copy = copyModel(view.unitId, view.star);
-    if (copy === null) return false;
-    const facing = facingOf(view.body);
-    view.squash.remove(view.body.object);
-    this.retired.push(view.body);
-    view.body = modelBody(copy, view.unitId, modelStar(view.unitId, view.star));
-    view.body.turn.rotation.y = facing - view.body.aim;
-    view.squash.add(view.body.object);
-    view.label.position.y = view.body.labelHeight;
-    return true;
-  };
-
-  private bodyFor(unitId: UnitState['unitId'], given: Star, minor: boolean): Body {
-    const star = modelStar(unitId, given);
-    const i = this.retired.findIndex((body) => body.model && body.unitId === unitId && body.star === star);
-    if (i >= 0) {
-      const body = this.retired.splice(i, 1)[0]!;
-      body.reset();
-      return body;
-    }
-    const copy = this.modelReady(unitId, star) ? copyModel(unitId, star) : null;
-    if (copy !== null) return modelBody(copy, unitId, star);
-    return pawnBody(isLarge(unitId) ? LARGE_PAWN_SCALE : minor ? MINOR_PAWN_SCALE : 1);
-  }
-
   private createUnit(unit: UnitState): UnitView {
     const look = unit.team === this.side ? 'A' : 'B';
     const view = this.createView(unit.id, unit.unitId, unit.star, unit.team, look, unit.summon, unit.items, unit.ring, true, unit.base.maxMana > 0);
@@ -1097,7 +782,7 @@ export class FightScene {
     owned: Star = star,
   ): UnitView {
     const minor = summon && unitId !== 'eye-nazgul';
-    const body = this.bodyFor(unitId, star, minor);
+    const body = this.bodies.bodyFor(unitId, star, minor);
 
     const overlay = new UnitLabel({
       star: summon ? null : star,
@@ -1118,7 +803,7 @@ export class FightScene {
     group.add(squash, label);
     stand(body, team);
     const view: UnitView = { group, squash, unitId, star, owned, team, look, summon, minor, key, body, label, overlay, starUp: null };
-    this.viewOf.set(group, view);
+    this.picker.register(view);
     return view;
   }
 
@@ -1154,112 +839,6 @@ export class FightScene {
 
   private readonly removeText = ({ object }: TextView): void => {
     this.fightLayer.remove(object);
-  };
-}
-
-function stand(body: Body, team: Team): void {
-  body.turn.rotation.y = (team === 'A' ? Math.PI : 0) - body.aim;
-}
-
-function bowInto(out: Vec3Out, body: Body | undefined): boolean {
-  const bow = body?.bow;
-  if (!bow) return false;
-  const turn = body!.turn.rotation.y;
-  const cos = Math.cos(turn);
-  const sin = Math.sin(turn);
-  out.x = bow.x * cos + bow.z * sin;
-  out.y = bow.y;
-  out.z = bow.z * cos - bow.x * sin;
-  return true;
-}
-
-function muzzleInto(out: Vec3Out, body: Body | undefined): boolean {
-  const muzzle = body?.muzzle;
-  if (!muzzle) return bowInto(out, body);
-  const turn = body!.turn.rotation.y;
-  const cos = Math.cos(turn);
-  const sin = Math.sin(turn);
-  out.x = muzzle[0] * cos + muzzle[2] * sin;
-  out.y = muzzle[1];
-  out.z = muzzle[2] * cos - muzzle[0] * sin;
-  return true;
-}
-
-function facingOf(body: Body | undefined): number {
-  return body === undefined ? 0 : body.turn.rotation.y + body.aim;
-}
-
-function pawnBody(scale: number): Body {
-  const material = new THREE.MeshStandardMaterial({ color: PAWN_COLOUR, flatShading: true, transparent: true });
-  const body = new THREE.Mesh(geometry.body, material);
-  body.position.y = 0.45;
-  const head = new THREE.Mesh(geometry.head, material);
-  head.position.y = 1.1;
-  const nose = new THREE.Mesh(geometry.nose, noseMaterial);
-  nose.rotation.x = Math.PI / 2;
-  nose.position.set(0, 1.1, 0.3);
-  const object = new THREE.Group();
-  object.add(body, head, nose);
-  object.scale.setScalar(scale);
-  return {
-    object,
-    turn: object,
-    model: false,
-    unitId: null,
-    star: null,
-    labelHeight: LABEL.height * scale,
-    labelRise: 0,
-    chest: PAWN_CHEST * scale,
-    aim: 0,
-    bow: null,
-    muzzle: null,
-    animator: null,
-    fade: (opacity) => (material.opacity = opacity),
-    glow: (colour, strength) => {
-      material.emissive.setHex(colour).multiplyScalar(strength);
-    },
-    shell: (shellMaterial) => {
-      const copy = object.clone();
-      copy.traverse((node) => {
-        if (node instanceof THREE.Mesh) node.material = shellMaterial;
-      });
-      return { object: copy, follow: () => {}, dispose: () => {} };
-    },
-    reset: () => {
-      material.opacity = 1;
-      material.emissive.setHex(0);
-    },
-    dispose: () => material.dispose(),
-  };
-}
-
-function modelBody(copy: ModelCopy, unitId: UnitState['unitId'], star: Star): Body {
-  const animator = copy.clips === null || copy.lengths === null ? null : new Animator(copy.model, copy.clips, copy.lengths);
-  return {
-    object: copy.object,
-    turn: copy.model,
-    model: true,
-    unitId,
-    star,
-    labelHeight: copy.labelHeight,
-    labelRise: copy.labelRise,
-    chest: copy.chest,
-    aim: copy.aim,
-    bow: copy.bow,
-    muzzle: copy.muzzle,
-    animator,
-    fade: (opacity) => copy.fade(opacity),
-    glow: (colour, strength) => copy.glow(colour, strength),
-    shell: (material) => copy.shell(material),
-    reset: () => {
-      copy.fade(1);
-      copy.glow(0, 0);
-      animator?.reset();
-    },
-    dispose: () => {
-      animator?.dispose();
-      copy.dispose();
-    },
   };
 }
 
