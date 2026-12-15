@@ -5,9 +5,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&display=swap">
 <style>
-  /* Layout: a header with the playback controls, the roster as chips in rows by cost, then the picked
-     unit's three stages side by side: today's model and its two options, each over its notes and a
-     strip timing its victory against the results opening. The game's own palette (style.css). */
   :root {
     --bg: #0b0f15;
     --surface: #151b25;
@@ -168,19 +165,18 @@
   import * as THREE from 'three';
   import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-  const TRIM = 0x6b6f74; // iron, a 1★ unit's trim (stars.ts)
-  const IDLE_LEAD = 2.0; // seconds of idle before the fight ends, in "Fight's end"
-  const FADE = 0.1; // the game's 3-tick fade
-  const HOLD = 0.6; // seconds a finished victory holds before it loops
-  const BLEND = 0.25; // seconds a loop takes to blend from the held pose back into its start
-  const SHOWN = 1.0; // when the play page's results open over the finished fight (TIMERS.fightHold)
-  const STRIP = 3.0; // the strip's length in seconds
+  const TRIM = 0x6b6f74;
+  const IDLE_LEAD = 2.0;
+  const FADE = 0.1;
+  const HOLD = 0.6;
+  const BLEND = 0.25;
+  const SHOWN = 1.0;
+  const STRIP = 3.0;
 
   const state = { mode: 'end', cam: 'close', speed: 1, paused: matchMedia('(prefers-reduced-motion: reduce)').matches,
     t: 0, yaw: 0, unit: null };
-  window.study = state; // for scripted screenshots: study.t = 2.5 shows that moment
+  window.study = state;
 
-  // Stages: today's model and the two options, each its own scene ---------------------------------
   const canvas = document.getElementById('gl');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -234,15 +230,13 @@
       title: card.querySelector('h3'), size: card.querySelector('.size'),
       idleText: card.querySelector('.idle'), victoryText: card.querySelector('.victory'),
       fill: card.querySelector('.fill'), len: card.querySelector('.len'),
-      shown: null, // the model on show: { model, mixer, idle, victory, held, height }
+      shown: null,
     };
   });
 
-  // Models ---------------------------------------------------------------------------------------
   const loader = new GLTFLoader();
-  const models = new Map(); // by URL, so a unit seen again needn't load again
+  const models = new Map();
 
-  // A model's bytes in base64 in a .json file, where .glb isn't served (the published page), or its .glb.
   async function fetchModel(urls) {
     for (const url of urls) {
       const response = await fetch(url).catch(() => null);
@@ -278,7 +272,6 @@
         const clip = (name) => gltf.animations.find((a) => a.name === name);
         const idle = mixer.clipAction(clip('idle'));
         const victory = mixer.clipAction(clip('victory'));
-        // A second copy of the victory, held on its last frame, for a loop to blend back from.
         const held = mixer.clipAction(clip('victory').clone());
         for (const action of [victory, held]) {
           action.setLoop(THREE.LoopOnce, 1);
@@ -291,7 +284,6 @@
     return models.get(id);
   }
 
-  // The roster -----------------------------------------------------------------------------------
   let roster = [];
   const chips = new Map();
   const ready = (unit) => unit.options.length === 2;
@@ -358,7 +350,6 @@
     location.hash = roster[(i + by + roster.length) % roster.length].id;
   }
 
-  // Controls -------------------------------------------------------------------------------------
   function pick(attr, key, parse = (v) => v) {
     const buttons = document.querySelectorAll(`[data-${attr}]`);
     for (const b of buttons) b.addEventListener('click', () => {
@@ -384,7 +375,6 @@
   addEventListener('hashchange', route);
   syncPause();
 
-  // Drag any stage to turn every model.
   let drag = null;
   grid.addEventListener('pointerdown', (e) => {
     if (!e.target.closest('.view')) return;
@@ -394,9 +384,6 @@
   grid.addEventListener('pointermove', (e) => { if (drag) state.yaw = drag.yaw + (e.clientX - drag.x) * 0.012; });
   for (const ev of ['pointerup', 'pointercancel']) grid.addEventListener(ev, () => { drag = null; });
 
-  // Playback -------------------------------------------------------------------------------------
-  // Each stage loops on its own length: the idle on its own; a victory, or two seconds of idle and
-  // then the victory, holding its last pose for HOLD and then blending back into the start (BLEND).
   function pose(shown, stage, t) {
     const idleLength = shown.idle.getClip().duration;
     const victoryLength = shown.victory.getClip().duration;
@@ -415,8 +402,8 @@
     const period = lead + victoryLength + HOLD;
     const loop = Math.floor(t / period);
     const into = t - loop * period;
-    const since = into - lead; // seconds since the fight ended; below 0 while idling
-    const back = loop > 0 && into < BLEND ? 1 - into / BLEND : 0; // the last loop's held pose, blending away
+    const since = into - lead;
+    const back = loop > 0 && into < BLEND ? 1 - into / BLEND : 0;
     const w = state.mode === 'victory' ? 1 : since < 0 ? 0 : Math.min(1, since / FADE);
     shown.idle.setEffectiveWeight((1 - w) * (1 - back));
     shown.victory.time = Math.max(0, Math.min(since, victoryLength - 1e-4));
@@ -426,7 +413,6 @@
     stage.fill.style.width = `${((since < 0 ? 0 : Math.min(since, victoryLength)) / STRIP) * 100}%`;
   }
 
-  // Each camera frames the unit by its height and width, so a Hobbit and an Ent each fill the stage.
   const CAMERAS = {
     close: { polar: 72, azimuth: -28, distance: 3.9, look: 0.54 },
     near: { polar: 45, azimuth: 180, distance: 4.6, look: 0.42 },
@@ -443,7 +429,6 @@
     renderer.clear();
     renderer.setScissorTest(true);
     const c = CAMERAS[state.cam];
-    // The unit's size, from today's model, so its three stages are framed alike.
     const today = stages[0].shown ?? stages[1].shown ?? stages[2].shown;
     const size = today ? Math.max(today.height, today.width * 0.8, 1.15) : 1.15;
     const height = today ? today.height : 1.15;
@@ -454,7 +439,7 @@
       stage.turn.rotation.y = state.yaw;
       const polar = THREE.MathUtils.degToRad(c.polar);
       const az = THREE.MathUtils.degToRad(c.azimuth);
-      const distance = c.distance * (0.35 + 0.65 * size); // nearer for a big unit than its size alone would put it
+      const distance = c.distance * (0.35 + 0.65 * size);
       const look = c.look * height;
       stage.camera.position.set(
         distance * Math.sin(polar) * Math.sin(az),

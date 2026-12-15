@@ -22,11 +22,6 @@ export interface TestStart {
   readonly gold: number;
 }
 
-/**
- * Something that moved the match on, in the order it came (section 13.1). The seed, the seats and
- * these inputs play the match again, bots and all. `at` is when it came, in milliseconds since the
- * match was made, and only says when: a step's time running out is an input of its own.
- */
 export type MatchInput =
   | { readonly kind: 'start'; readonly at: number }
   | { readonly kind: 'act'; readonly at: number; readonly seat: number; readonly action: Action }
@@ -366,7 +361,6 @@ export class Match {
     }
   }
 
-  /** Bots plan in an order that starts one seat later each round. */
   private plan(): void {
     this.autopilot.plan((seat) => this.botControlled(seat));
   }

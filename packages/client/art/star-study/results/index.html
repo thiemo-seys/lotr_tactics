@@ -3,7 +3,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+SC:wght@500;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: a single reading column of option sections; each shows the option beside the recommendation, from the same camera. */
 :root {
   --bg: #f3f1ec;
   --panel: #e8e5dd;
@@ -273,7 +272,6 @@ document.querySelectorAll('[data-gallery]').forEach((el, n) => {
     bar.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
     const who = NAMES[view];
     if (solo) {
-      // The recommendation: the game's own camera and the close-up.
       pair.append(
         figure(shot(option, view, 'board-zoom'), `${who} · close up`, `${who}, recommended, close up`),
         figure(shot(option, view === 'all' ? 'all' : view, view === 'all' ? 'board' : 'board-far'), view === 'all' ? 'All three · the game\'s camera' : `${who} · from behind red (blue's fronts)`, `${who}, recommended, other view`),
@@ -281,7 +279,6 @@ document.querySelectorAll('[data-gallery]').forEach((el, n) => {
       return;
     }
     if (el.dataset.compare) {
-      // Gear is Aragorn only: compare with the recommendation's Aragorn.
       pair.append(
         figure(shot(option, view, 'board-zoom'), `${label}Aragorn · gear`, 'Aragorn with gear at each star'),
         figure(shot('recommended', el.dataset.compare, 'board-zoom'), 'Aragorn · recommended', 'Aragorn, recommended'),

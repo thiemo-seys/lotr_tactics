@@ -1,14 +1,8 @@
 #!/bin/sh
-# Builds film-look concept models and renders them for review (README.md).
-#
-#   make.sh <id>-<letter> ...   builds <id>-<letter>.py into out/<letter>/<id>.glb and renders it to renders/<id>-<letter>.png
-#   make.sh now <id> ...        renders the unit's current 1★ model, public/models/<id>.glb, to renders/<id>-now.png
-#
-# The .glb is named after the unit so preview.py draws its `team` material in the unit's livery.
 cd "$(dirname "$0")" || exit 1
 log=$(mktemp)
 trap 'rm -f "$log"' EXIT
-render() { # <glb> <png>
+render() {
   dir=$(mktemp -d)
   if ! blender --background --factory-startup --python-exit-code 1 --python ../preview.py -- "$1" "$dir" --quick --fit --size=640 > "$log" 2>&1; then
     tail -n 20 "$log" >&2; echo "FAILED render $1" >&2; rm -rf "$dir"; return 1

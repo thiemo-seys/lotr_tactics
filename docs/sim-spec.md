@@ -239,7 +239,9 @@ function mulberry32(seed: number) {
 }
 ```
 
-A roll succeeds when `rng() < chance`. Only dodge and crit rolls use the generator, besides picking the first team each tick (section 6.3).
+A roll succeeds when `rng() < chance`, and always takes one number. Only dodge and crit rolls use the generator, besides picking the first team each tick (section 6.3).
+
+The game layer's helpers in `rng.ts` take a fixed count of numbers too: `randomInt` and `randomSeed` one; `pickWeighted` one, or none and `-1` when every weight is 0; and `shuffle`, Fisher–Yates from the end, one for each item after the first. `deriveSeed` (`game-spec.md` section 4) is the murmur3 finaliser, and the generator reads its seed as unsigned, so -1 and `0xffffffff` are the same seed.
 
 ---
 

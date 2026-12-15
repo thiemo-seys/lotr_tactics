@@ -1,10 +1,4 @@
 #!/bin/sh
-# Rebuilds models and arenas from their scripts with Blender 4.5 LTS, one Blender process each, into
-# packages/client/public/models/ and public/arenas/. Prints each one's summary line and any warnings.
-#
-#   build.sh [id ...]    every script in units/ and arenas/ when no id is given; for a unit's id, its
-#                        1★ model and its 2★ and 3★ models (<id>-2.py, <id>-3.py) if it has them;
-#                        for an arena's, the arena
 
 cd "$(dirname "$0")" || exit 1
 if [ $# -eq 0 ]; then

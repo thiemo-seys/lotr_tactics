@@ -1,6 +1,3 @@
-// Structured logs from the browser-safe server code (docs/server-spec.md section 13.2). The owner
-// passes in a `Logger`: the Node server writes each entry as one line of JSON, with the time.
-
 export type LogLevel = 'info' | 'warn' | 'error';
 
 export interface LogEntry {

@@ -9,7 +9,7 @@ You build the deterministic simulation in `packages/sim`: the combat (`src/comba
 ## Before you start
 
 - Read `CLAUDE.md`, the spec sections for the task, and the `docs/design.md` sections they cite.
-- Read the code around the change and do things the way it does: where numbers live, how events are emitted, how geometric choices take the acting team. Code carries no comments but the kinds `CLAUDE.md`'s Conventions allow, such as a note on a tie-break or an order of events; the why goes in the spec.
+- Read the code around the change and do things the way it does: where numbers live, how events are emitted, how geometric choices take the acting team. Code carries no comments (`CLAUDE.md`, Conventions): a tie-break, an order of events and any other why go in the spec.
 
 ## Rules
 

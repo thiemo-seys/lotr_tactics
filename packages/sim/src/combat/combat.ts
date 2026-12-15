@@ -1,5 +1,3 @@
-// The combat simulation: createCombat / step / result (docs/sim-spec.md sections 6, 13 and 14).
-
 import { ABILITIES, MANA, TICKS_PER_SECOND } from '../data/rules.js';
 import type { GiftId } from '../data/gifts.js';
 import { RING } from '../data/ring.js';
@@ -129,7 +127,6 @@ export class Fight implements Combat, CastContext {
     if (this.outcome !== null) throw new Error('The combat is over.');
     this.tick++;
     const firstEvent = this.events.length;
-    // Section 6.4. Once a team is wiped out, nothing else is processed.
     const first = firstTeam(this.rng);
     this.expireStatuses();
     this.rampOvertime();
@@ -185,14 +182,10 @@ export class Fight implements Combat, CastContext {
         pits: setup.pits,
       };
     }
-    // The steps of section 6.2 from here, each team A's first. Gifts that gave stats or mana only
-    // name the units they reached (section 12.5, Gift events).
     for (const team of TEAMS) this.applyAll(giftsReaching(team, this.gifts[team], this.units, rows));
 
     this.applyAll(guardianShields(this.units, this.traits));
 
-    // Gifts and items at combat start, unit by unit in slot order, after the `gift` events of each
-    // team's Light of Valinor.
     for (const team of TEAMS) this.applyAll(startShieldGifts(team, this.gifts[team], this.living(team)));
     for (const unit of this.units) {
       this.applyAll(giftStartShields(unit, this.gifts[unit.team]));
@@ -211,13 +204,10 @@ export class Fight implements Combat, CastContext {
 
     for (const team of TEAMS) if (this.traits[team].nazgul !== undefined) this.markPrey(team);
 
-    // Burglar leaps, in action order. The number for the first team is taken whether or not anyone
-    // leaps, as when the Riders charged at tick 0 too, so fights without Riders draw as before.
     const first = firstTeam(this.rng);
     const burglars = this.units.filter((u) => u.classes.includes('burglar') && activeTrait(this.traits[u.team], 'burglar') !== undefined);
     for (const unit of actionOrder(burglars, first)) this.leap(unit);
 
-    // Elven Rope stuns, in action order.
     for (const unit of actionOrder(this.units.filter((u) => u.alive && opensWithStun(u)), first)) this.applyAll(openingStuns(unit, this.unitsFor));
 
     for (const team of TEAMS) this.applyAll(giftStuns(team, this.gifts[team], this.living(team)[0], this.living(enemyOf(team))));
@@ -278,8 +268,6 @@ export class Fight implements Combat, CastContext {
     }
   }
 
-  // Each is applied before the next is asked for, so a module that yields one at a time sees what the one
-  // before did. Once the fight is over nothing more is asked for or applied (section 13).
   private applyAll(happenings: Iterable<Happening>): void {
     if (this.outcome !== null) return;
     for (const happening of happenings) {
@@ -342,7 +330,6 @@ export class Fight implements Combat, CastContext {
       case 'silence':
       case 'stunImmune':
       case 'untargetable': {
-        // Stun immunity comes first, so a stun it blocks spends no shrug. It doesn't block a silence.
         const control = effect.kind === 'silence' || (effect.kind === 'stun' && !target.statuses.has('stunImmune'));
         if (control && this.shrugsOff(target, sourceId, effect.kind)) return;
         if (!target.statuses.extend(effect.kind, expiresTick)) return;
@@ -770,10 +757,8 @@ export class Fight implements Combat, CastContext {
   private summon(team: Team, owner: Unit | null, near: Hex, unitId: SummonId, base: BaseStats): Unit | null {
     const hex = summonHex(team, near, this.isFreeFor(null));
     if (hex === null) return null;
-    // The next free slot: slots run from 0 with no gaps, dead units keeping theirs.
     const slot = this.units.filter((u) => u.team === team).length;
     const unit = createSummon(this.units.length, team, slot, unitId, hex, base);
-    // It acts from the next tick, though an ability's summons appear in the queue, before units act.
     unit.busyUntil = this.tick + 1;
     if (overtimeAttackSpeedPct(this.tick) > 0) this.refreshStats(unit);
     this.addUnit(unit, owner);
@@ -791,8 +776,6 @@ export class Fight implements Combat, CastContext {
     unit.nextAttackTick = this.tick + TICKS_PER_SECOND / unit.stats.attackSpeed;
     const extras = extraAttacks(unit, target, this.unitsFor);
     this.fire(unit, target, 100);
-    // The extra attacks fire after the main one. A melee holder's blows land in that order, so one
-    // that dies to an Oakenshield on its first blow wastes the rest (section 12.4).
     for (const extra of extras) this.fire(unit, extra.target, extra.damagePct);
   }
 
@@ -840,7 +823,6 @@ export class Fight implements Combat, CastContext {
     unit.health = 0;
     for (const u of this.units) if (u.alive && u.taunter === unit.id) this.endTaunt(u);
     this.events.push({ type: 'death', tick: this.tick, unit: unit.id, executedBy: executed ? killer.id : null });
-    // The tide of battle comes even on the death that ends the fight.
     this.applyAll(tideOfBattle(unit, this.units, this.traits));
     this.applyAll(killBuffs(killer));
     if (killBuff !== undefined && killer.alive) this.addPermanentBuff(killer, killer, killBuff.stat, killBuff.amount);

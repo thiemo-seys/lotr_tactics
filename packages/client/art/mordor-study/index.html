@@ -8,12 +8,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&display=swap">
 <style>
-/* VOICE work: a comparison to choose from, in the game's own look
-   IDEA a smith's gauge: the same arena held at six levels of fidelity, today's included
-   PICTURE the game's own render, full width, with a wipe between any two levels
-   COLOUR the game's slate ground and gold (src/style.css), lava orange for cost
-   TYPE Cinzel for names, Inter for everything else
-   LAYOUT finding across the top; the wipe viewer full width; cost rows; one row per design; choice bar */
 :root{color-scheme:dark;--bg:#0b0f15;--surface:#151b25;--surface2:#1b2230;--line:#2a3444;--line2:#3b4860;--ink:#ede7d8;--strong:#fffaf0;--muted:#aab2bf;--gold:#d6b05a;--gold2:#f3d27a;--goldink:#1e1606;--lava:#ff6a1f;--display:'Cinzel',Georgia,serif;--body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);overflow-x:clip}
@@ -245,7 +239,7 @@ td:first-child{color:var(--strong);font-weight:600}
         show(data.design);
         if (typeof data.note === 'string') $('note').value = data.note;
       }
-    } catch (e) { /* Nothing chosen yet. */ }
+    } catch (e) {}
   })();
 }
 </script>

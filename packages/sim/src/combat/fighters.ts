@@ -1,8 +1,3 @@
-// The units of a fight as they start it, and what they are (docs/sim-spec.md sections 6.2, 7 and
-// 12): stats with the bonuses from traits, items, Gifts and the One Ring that hold for the whole
-// fight, origins and classes, and the item effects each unit carries. No random draws: the fight
-// itself is in combat.ts.
-
 import { GIFTS, type GiftCombat, type GiftId } from '../data/gifts.js';
 import { ITEMS, type ItemEffect, type ItemId } from '../data/items.js';
 import { MONSTERS, type FighterId, type MonsterId } from '../data/monsters.js';

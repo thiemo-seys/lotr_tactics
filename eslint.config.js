@@ -2,32 +2,34 @@ import js from '@eslint/js';
 import { defineConfig } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 
-// The sim must give identical results in every JavaScript engine (docs/sim-spec.md section 4).
-// These are the only Math functions it may use; the others can differ between engines.
 const ALLOWED_MATH = ['floor', 'ceil', 'round', 'trunc', 'min', 'max', 'abs', 'sqrt', 'imul'];
 const WHY = 'the sim must be deterministic (docs/sim-spec.md section 4)';
 const BROWSER_SAFE = 'the client imports it too; only server.ts and main.ts may use Node (docs/server-spec.md section 3)';
 
+const NO_COMMENTS = 'No comments: say what the code does with names and helpers, and write why in the docs (CLAUDE.md, Conventions).';
+const noComments = {
+  meta: { type: 'suggestion', schema: [], messages: { comment: NO_COMMENTS } },
+  create: (context) => ({
+    Program: () => {
+      for (const comment of context.sourceCode.getAllComments()) {
+        if (comment.type !== 'Shebang') context.report({ loc: comment.loc, messageId: 'comment' });
+      }
+    },
+  }),
+};
+const NODE_SCRIPT_GLOBALS = ['console', 'process', 'Buffer', 'URL', 'fetch', 'performance', 'setTimeout'];
+const PAGE_GLOBALS = ['window', 'document', 'localStorage', 'HTMLCanvasElement'];
+const readonlyGlobals = (names) => Object.fromEntries(names.map((name) => [name, 'readonly']));
+
 const CLIENT = 'packages/client/src';
 const BOUNDARY = 'keep logic without Three.js or the DOM in a module of its own (docs/viewer-spec.md section 2; the allow-lists are in eslint.config.js)';
-// The modules that draw with Three.js: fx-tethers.ts, fx-graces.ts and fx-poisons.ts draw roster slice
-// B's, C's and D's marks, fx-shields.ts the shields' aegis, fx-heals.ts an ability's heals,
-// fx-lifesteal.ts lifesteal, fx-auras.ts the auras of buffs, slows and reductions, fx-horns.ts horns,
-// fx-strikes.ts signature strikes, fx-bolts.ts spell bolts, fx-unseen.ts what is round a unit that
-// can't be targeted fx-iron.ts what is round one immune to stuns and fx-eruption.ts a summon's column
-// of fire, as parts of fx.ts's FxView; ambient.ts, ambient-layers.ts and ambient-lava.ts draw an
-// arena's ambience as parts of arena.ts's ArenaStage; sigils.ts draws the trait highlight,
-// aura-skins.ts the auras' skins over the models, iron-skins.ts the iron skin of a unit immune to
-// stuns and unseen-skins.ts the ghosts of one that can't be targeted, as parts of scene.ts's
-// FightScene; warm-up.ts draws the effects' pieces once, unseen, ahead of the first real ones.
 const THREE_MODULES = ['sigils.ts', 'ambient.ts', 'ambient-layers.ts', 'ambient-lava.ts', 'animator.ts', 'arena.ts', 'fx.ts', 'fx-parts.ts', 'fx-tethers.ts', 'fx-graces.ts', 'fx-poisons.ts', 'fx-shields.ts', 'fx-heals.ts', 'fx-lifesteal.ts', 'fx-auras.ts', 'fx-horns.ts', 'fx-strikes.ts', 'fx-bolts.ts', 'fx-unseen.ts', 'fx-iron.ts', 'fx-eruption.ts', 'aura-skins.ts', 'iron-skins.ts', 'unseen-skins.ts', 'models.ts', 'post.ts', 'scene.ts', 'tiles.ts', 'warm-up.ts'];
-// The modules that use the page: those, and the DOM pieces in ui/ and play/.
 const DOM_MODULES = [
   ...THREE_MODULES,
-  'main.ts', // the fight viewer's page
-  'play.ts', // the play page
-  'audio.ts', // plays sound.ts's choices with Web Audio, and the music
-  'connection.ts', // its WebSocket connection keeps the seat in sessionStorage and connects to the page's own host
+  'main.ts',
+  'play.ts',
+  'audio.ts',
+  'connection.ts',
   'ui/**',
   'play/**',
 ];
@@ -56,6 +58,9 @@ export default defineConfig(
   js.configs.recommended,
   tseslint.configs.recommended,
   { rules: { 'no-empty': ['error', { allowEmptyCatch: true }] } },
+  { plugins: { local: { rules: { 'no-comments': noComments } } }, rules: { 'local/no-comments': 'error' } },
+  { files: ['**/*.mjs'], languageOptions: { globals: readonlyGlobals(NODE_SCRIPT_GLOBALS) } },
+  { files: ['packages/client/art/**/*.mjs'], languageOptions: { globals: readonlyGlobals(PAGE_GLOBALS) } },
   {
     files: ['packages/sim/src/**/*.ts'],
     rules: {
@@ -71,7 +76,6 @@ export default defineConfig(
           message: `Only Math.${ALLOWED_MATH.join('/')} are allowed, and randomness comes from the seeded generator in rng.ts: ${WHY}.`,
         },
         {
-          // Keeps the allow-list above from being bypassed, e.g. `const { sin } = Math`.
           selector: "Identifier[name='Math']:not(MemberExpression > Identifier.object)",
           message: `Use Math only as Math.<function>(...): ${WHY}.`,
         },

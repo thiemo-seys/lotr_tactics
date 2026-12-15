@@ -1,10 +1,4 @@
 #!/bin/sh
-# Builds designs of the Mordor study (README.md) into out/<design>.glb with Blender 4.5 LTS, one
-# Blender process each, and prints each one's summary line, warnings and build time.
-#
-#   make.sh <design> ...    such as make.sh mordor-1 mordor-3; every design when none is given
-#
-# Uses `blender` on the PATH, or the binary in $BLENDER.
 
 cd "$(dirname "$0")" || exit 1
 BLENDER=${BLENDER:-blender}

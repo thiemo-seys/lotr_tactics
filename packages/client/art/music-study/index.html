@@ -8,12 +8,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&display=swap" />
 <style>
-/* VOICE everyday: a sound designer's listening desk, in the game's own look
-   IDEA the results screen's swallowtail banners: Victory in brass, Defeat in red, as play buttons
-   PICTURE the end of a fight as a live timeline: the battle music's level, the fight's end, the piece's waveform
-   COLOUR the game's slate ground and ink, brass for Victory, red for Defeat, leather for Draw
-   TYPE Cinzel for names and banners, Inter for the rest, as the game
-   LAYOUT laptop: title and controls over the full-width timeline, then the candidates in two columns; phone: one column */
 :root{color-scheme:dark;--bg:#0b0f15;--bg2:#121923;--bg3:#18212e;--line:#2a3444;--line2:#3b4860;--ink:#ede7d8;--strong:#fffaf0;--muted:#aab2bf;--gold:#d6b05a;--goldb:#f3d27a;--golddeep:#8f6f2a;--red:#c8473a;--redb:#e5685a;--leather:#a8875e;--steel:#8a9bb3}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
@@ -155,7 +149,6 @@ function stop(){
   playing=null;
 }
 
-// The plan of a play: when the fight ends, when the sound plays, and the battle music's level at each point.
 function plan(s,dur,bed,back){
   if(!bed)return{start:0,dur,total:dur,env:[]};
   const start=LEAD,env=[[0,0],[0.4,1],[start,1]];
@@ -250,10 +243,8 @@ document.getElementById('vol').addEventListener('input',setVol);
 document.getElementById('bed').addEventListener('change',stop);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&playing)stop();});
 
-// Each sound's length, from the list render.mjs writes.
 fetch('audio/lengths.json').then(r=>r.json()).then(len=>{for(const[f,sec]of Object.entries(len)){const el=document.querySelector(`[data-len="${f}"]`);if(el)el.textContent=`${Number(sec).toFixed(1)} s`;}}).catch(()=>{});
 
-// Picks, kept in this browser.
 const KEY='music-study-picks-v1';
 let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){}
 for(const o of['victory','defeat']){const r=saved[o]&&document.querySelector(`input[name="pick-${o}"][value="${saved[o]}"]`);if(r)r.checked=true;}
