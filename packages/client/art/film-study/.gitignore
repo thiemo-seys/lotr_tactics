@@ -1,3 +1,2 @@
-# Built models and full-size renders, rebuilt by make.sh. The renders are kept as .webp.
 out/
 renders/*.png

@@ -188,10 +188,6 @@ function selectUnit<U extends AbilityUnit>(selector: UnitSelector, ctx: Selectio
   }
 }
 
-/**
- * The hex with the most `enemies` within `radius` (section 10.4). Ties go to the hex closest to
- * the caster's target, then the section 5 tie-break.
- */
 export function bestClusterHex(team: Team, enemies: readonly Candidate[], radius: number, target: Hex | null): Hex {
   let best: Hex = BOARD_HEXES[0]!;
   let bestScore = -1;
@@ -209,12 +205,6 @@ export function bestClusterHex(team: Team, enemies: readonly Candidate[], radius
   return best;
 }
 
-/**
- * Where a dash next to `unit` ends (section 10.4): the free hex next to it closest to the caster,
- * otherwise the free hex closest to it, otherwise null. Ties go to the hex closer to the caster,
- * then the section 5 tie-break. Pass an `isFree` that counts the caster's own hex as free, so a
- * caster already next to the unit stays put.
- */
 export function dashHex(team: Team, caster: Hex, unit: Hex, isFree: (hex: Hex) => boolean): Hex | null {
   const free = BOARD_HEXES.filter(isFree);
   const order = (a: Hex, b: Hex) => distance(a, caster) - distance(b, caster) || compareHexes(team, a, b);
@@ -223,11 +213,6 @@ export function dashHex(team: Team, caster: Hex, unit: Hex, isFree: (hex: Hex) =
   return free.sort((a, b) => distance(a, unit) - distance(b, unit) || order(a, b))[0] ?? null;
 }
 
-/**
- * The free hex on the board nearest `centre`, `centre` itself if it is free, with the section 5
- * tie-break in the team's perspective; null if none is free. A throw lands its unit there (section
- * 10.4, Throw).
- */
 export function nearestFreeHex(team: Team, centre: Hex, isFree: (hex: Hex) => boolean): Hex | null {
   let best: Hex | null = null;
   for (const hex of BOARD_HEXES) {
@@ -237,12 +222,6 @@ export function nearestFreeHex(team: Team, centre: Hex, isFree: (hex: Hex) => bo
   return best;
 }
 
-/**
- * Where a pull drags a unit standing on `unit` (section 10.4, Pull): of the hexes next to the
- * caster, the free one nearest it, with the section 5 tie-break in the caster's perspective; null if
- * none is free. Pass an `isFree` for the pulled unit, so its own hex is free to it: a unit already
- * next to the caster stays where it is.
- */
 export function pullHex(team: Team, caster: Hex, unit: Hex, isFree: (hex: Hex) => boolean): Hex | null {
   let best: Hex | null = null;
   for (const hex of neighbours(team, caster)) {
@@ -265,11 +244,6 @@ export function lineDashHex(hexes: readonly Hex[], isFree: (hex: Hex) => boolean
   return hexes.findLast((hex) => isOnBoard(hex) && isFree(hex)) ?? null;
 }
 
-/**
- * Where a summon appears (sections 10.3 and 12.3): the first free hex next to `owner`, in the
- * team's neighbour order, on the team's own half; otherwise the free hex on its half nearest to
- * `owner`, with the section 5 tie-break; otherwise null.
- */
 export function summonHex(team: Team, owner: Hex, isFree: (hex: Hex) => boolean): Hex | null {
   const available = (hex: Hex) => isOnBoard(hex) && onOwnHalf(team, hex) && isFree(hex);
   const next = neighbours(team, owner).find(available);
@@ -284,7 +258,6 @@ export function onOwnHalf(team: Team, hex: Hex): boolean {
   return toOffset(perspective(team, hex)).row < BOARD_ROWS / 2;
 }
 
-/** Nearest to `from` first, with the section 5 tie-break in the caster's perspective. */
 function byDistance<U extends AbilityUnit>(team: Team, from: Hex, list: readonly U[]): U[] {
   return [...list].sort((a, b) => closerFirst(team, from, a, b));
 }
@@ -293,7 +266,6 @@ function fartherFirst(team: Team, from: Hex, a: AbilityUnit, b: AbilityUnit): nu
   return distance(from, b.hex) - distance(from, a.hex) || compareHexes(team, a.hex, b.hex);
 }
 
-/** Lower Health / max Health first, compared exactly; ties to the unit nearer `from`, then the section 5 tie-break. */
 function lowerHealthPctFirst(team: Team, from: Hex, a: AbilityUnit, b: AbilityUnit): number {
   return a.health * b.stats.maxHealth - b.health * a.stats.maxHealth || closerFirst(team, from, a, b);
 }

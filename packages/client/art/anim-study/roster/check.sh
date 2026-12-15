@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# Checks a unit's two options for clashes in idle and victory (../../clash.py), next to its shipped
-# model's, which some clothes or hair already hide: one summary line per clip with a clash.
-#   ./check.sh <id> <chest material>[,<material>...] [clash.py's other options, such as --targets=beard]
 set -uo pipefail
 cd "$(dirname "$0")"
 unit=$1

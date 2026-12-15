@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Builds the study's models from the scripts here into models/.
-#   packages/client/art/star-study/build.sh [name ...]
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 mkdir -p "$here/models"

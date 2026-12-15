@@ -5,9 +5,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&display=swap">
 <style>
-  /* Layout: a header with one row of controls, then a grid of six stages, each a 3D view over its
-     name, what it does and a strip timing its victory against the second the game holds a fight's end.
-     The palette is the game's own (packages/client/src/style.css): dark slate, parchment text, brass. */
   :root {
     --bg: #0b0f15;
     --surface: #151b25;
@@ -142,15 +139,15 @@
   import * as THREE from 'three';
   import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-  const LIVERY = 0x8a3b2a; // Gimli's, from livery.json
-  const TRIM = 0x6b6f74; // iron, a 1★ unit's trim (stars.ts)
+  const LIVERY = 0x8a3b2a;
+  const TRIM = 0x6b6f74;
   const LIMIT_KB = 200;
-  const IDLE_LEAD = 2.0; // seconds of idle before the fight ends, in "Fight's end"
-  const FADE = 0.1; // the viewer's 3-tick fade
-  const HOLD = 0.6; // seconds a finished victory holds before it loops
-  const BLEND = 0.25; // seconds a loop takes to blend from the held pose back into its start
-  const SHOWN = 1.0; // when the play page's results open over the finished fight (TIMERS.fightHold)
-  const STRIP = 3.0; // the strip's length in seconds
+  const IDLE_LEAD = 2.0;
+  const FADE = 0.1;
+  const HOLD = 0.6;
+  const BLEND = 0.25;
+  const SHOWN = 1.0;
+  const STRIP = 3.0;
 
   const STYLES = [
     { id: 'today', name: 'Today', kb: 182.1, today: true,
@@ -175,9 +172,8 @@
 
   const state = { mode: 'end', cam: 'close', speed: 1, paused: matchMedia('(prefers-reduced-motion: reduce)').matches,
     t: 0, yaw: 0 };
-  window.study = state; // for scripted screenshots: study.t = 2.5 shows that moment
+  window.study = state;
 
-  // Cards ------------------------------------------------------------------------------------------
   const grid = document.getElementById('grid');
   for (const s of STYLES) {
     const card = document.createElement('article');
@@ -199,7 +195,6 @@
     s.len = card.querySelector('.len');
   }
 
-  // Controls ---------------------------------------------------------------------------------------
   function pick(attr, key, parse = (v) => v) {
     const buttons = document.querySelectorAll(`[data-${attr}]`);
     for (const b of buttons) b.addEventListener('click', () => {
@@ -217,7 +212,6 @@
   document.getElementById('restart').addEventListener('click', () => { state.t = 0; });
   syncPause();
 
-  // Drag any stage to turn every model.
   let drag = null;
   grid.addEventListener('pointerdown', (e) => {
     if (!e.target.closest('.view')) return;
@@ -229,7 +223,6 @@
   });
   for (const ev of ['pointerup', 'pointercancel']) grid.addEventListener(ev, () => { drag = null; });
 
-  // Scenes -----------------------------------------------------------------------------------------
   const canvas = document.getElementById('gl');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -249,7 +242,6 @@
   const rimMaterial = new THREE.MeshBasicMaterial({ color: 0x55667f });
 
   const loader = new GLTFLoader();
-  // A model's bytes in base64 in a .json file, where .glb isn't served (the published page), or its .glb.
   async function loadModel(id) {
     let bytes;
     const json = await fetch(`models/gimli-${id}.json`).catch(() => null);
@@ -299,7 +291,6 @@
       s.mixer = mixer;
       s.idleAction = mixer.clipAction(clip('idle'));
       s.victoryAction = mixer.clipAction(clip('victory'));
-      // A second copy of the victory, held on its last frame, for a loop to blend back from.
       s.heldAction = mixer.clipAction(clip('victory').clone());
       for (const action of [s.victoryAction, s.heldAction]) {
         action.setLoop(THREE.LoopOnce, 1);
@@ -315,9 +306,6 @@
     });
   }
 
-  // Playback ---------------------------------------------------------------------------------------
-  // Each stage loops on its own length: the idle on its own; a victory, or two seconds of idle and
-  // then the victory, holding its last pose for HOLD and then blending back into the start (BLEND).
   function pose(s, t) {
     const idleLength = s.idleAction.getClip().duration;
     const victoryLength = s.victoryAction.getClip().duration;
@@ -336,8 +324,7 @@
     const period = lead + victoryLength + HOLD;
     const loop = Math.floor(t / period);
     const into = t - loop * period;
-    const since = into - lead; // seconds since the fight ended; below 0 while idling
-    // The last loop's held pose, blending away as this one starts.
+    const since = into - lead;
     const back = loop > 0 && into < BLEND ? 1 - into / BLEND : 0;
     const w = state.mode === 'victory' ? 1 : since < 0 ? 0 : Math.min(1, since / FADE);
     s.idleAction.setEffectiveWeight((1 - w) * (1 - back));

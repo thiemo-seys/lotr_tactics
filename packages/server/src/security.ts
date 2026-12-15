@@ -14,25 +14,12 @@ export function parseAllowedOrigins(value: string | undefined): string[] {
   return origins;
 }
 
-/**
- * Whether a WebSocket upgrade may go ahead, against cross-site WebSocket hijacking: a page on another
- * site opening a socket to the game server from a player's browser.
- *
- * - Without an `Origin` header, it may. Browsers always send one on a WebSocket upgrade, so the request
- *   comes from a program, such as the server's tests, which could send any `Origin` it liked; refusing
- *   it would protect nothing.
- * - An origin whose host and port match the request's `Host` header is the page's own, which holds
- *   behind a proxy that keeps `Host`, such as Caddy and the Vite dev server.
- * - So is any origin in the allowed list (`parseAllowedOrigins`).
- * - Anything else is refused, `null` (a sandboxed frame or a file) included.
- */
 export function originAllowed(origin: string | undefined, host: string | undefined, allowed: readonly string[]): boolean {
   if (origin === undefined) return true;
   const url = parseUrl(origin);
   if (url === null || !isHttp(url)) return false;
   if (allowed.includes(url.origin)) return true;
   if (host === undefined || !HOST.test(host)) return false;
-  // Read the Host with the origin's scheme, so a default port written out (`example.com:443`) or left
   const page = parseUrl(`${url.protocol}//${host}`);
   return page !== null && page.host === url.host;
 }

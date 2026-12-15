@@ -1,5 +1,3 @@
-/* global Buffer, console, fetch, process */
-
 import fs from 'node:fs';
 import path from 'node:path';
 

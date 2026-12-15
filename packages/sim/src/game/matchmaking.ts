@@ -6,11 +6,6 @@ export interface Pairing {
   readonly ghost: boolean;
 }
 
-/**
- * Pairs the living players. With an odd count, one of them fights a ghost of another. Goes
- * through the possible pairings in a seeded order and keeps the first with the fewest repeats of
- * recent opponents, stopping at the first with none. Eight players have only 105 pairings.
- */
 export function pairPlayers(seats: readonly number[], recentOpponents: (seat: number) => readonly number[], rng: Rng): Pairing[] {
   if (seats.length < 2) return [];
   const order = shuffle(rng, seats);

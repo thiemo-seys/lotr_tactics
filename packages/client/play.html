@@ -50,7 +50,6 @@
       <aside id="meter" class="meter" aria-label="Damage meter" hidden></aside>
       <aside id="compendium" class="compendium look-codex" hidden></aside>
       <div id="backdrop" hidden></div>
-      <!-- The landing screen, over the whole page under the top bar: the key art, the title, the ways to play and the new units. -->
       <section id="menu" aria-labelledby="menu-title" hidden>
         <div class="menu-scene" aria-hidden="true">
           <img id="key-art" class="key-art" alt="" decoding="async" />
@@ -92,7 +91,6 @@
         </aside>
         <p class="version"><span id="version"></span> · <button id="about-open" class="version-link" aria-controls="about">About</button></p>
       </section>
-      <!-- Over the menu: that the game is an unofficial fan project, and its source, licence and credits. -->
       <section id="about" class="panel" aria-labelledby="about-title" hidden>
         <h2 id="about-title">About</h2>
         <p class="about-notice">%GAME_NOTICE%</p>
@@ -118,7 +116,6 @@
           <button id="start" class="btn btn-primary"><span data-icon="play"></span>Start game</button>
         </div>
       </section>
-      <!-- The Council of Elrond: a screen over the whole page (play/council.ts, styles/council.css). -->
       <section id="council" class="panel" aria-labelledby="council-title" hidden>
         <div class="panel-head">
           <h2 id="council-title">Council of Elrond</h2>
@@ -128,7 +125,6 @@
         <ol id="council-order" class="council-order" aria-label="Pick order"></ol>
         <div id="options"></div>
       </section>
-      <!-- The Gift offer: three gilded cards dealt over the dimmed board (play/gift-offer.ts). -->
       <section id="gift-offer" class="gift-reveal" aria-labelledby="gift-title" hidden>
         <span class="gift-rays" aria-hidden="true"></span>
         <span class="gift-motes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
@@ -143,7 +139,6 @@
         </div>
         <p class="gift-rule">Left unpicked, one is taken at random when planning ends.</p>
       </section>
-      <!-- The Council and the Gift offer while they are put away, to see the board behind them (styles/see-board.css). -->
       <button id="show-council" class="btn btn-primary btn-sm board-reopen" hidden><span data-icon="council"></span><span class="label">Back to the Council</span><kbd>B</kbd></button>
       <button id="show-gifts" class="btn btn-primary btn-sm board-reopen" hidden><span data-icon="brooch"></span><span class="label">Choose a Gift</span><kbd>B</kbd></button>
       <section id="viewing" class="viewing-bar" aria-label="Another player's board" hidden></section>
@@ -195,7 +190,6 @@
             </div>
           </section>
         </div>
-        <!-- Smith's Tongs, a tool and not an item, on an iron rack of their own (styles/tongs-rack.css). -->
         <div class="tongs-rack">
           <span class="tray-label">Take off items</span>
           <div id="tongs"></div>

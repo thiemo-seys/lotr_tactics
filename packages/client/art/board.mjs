@@ -1,5 +1,3 @@
-/* global console, process, URL, window */
-
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';

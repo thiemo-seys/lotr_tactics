@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# Renders every option in options/ on the board: the whole study at the game's camera and each unit
-# close up, into <out>/<option>/. Needs the study's models in models/ (build.sh).
-#   packages/client/art/star-study/render.sh <out dir> [option ...]
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 out="${1:?usage: render.sh <out dir> [option ...]}"

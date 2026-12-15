@@ -23,7 +23,6 @@ export function rollCouncilOptions(pool: Pool, stage: number, rng: Rng): Council
   return options;
 }
 
-/** The groups that pick in turn: by HP, lowest first, ties in a seeded order, in groups of two. */
 export function pickGroups(players: readonly { readonly seat: number; readonly hp: number }[], rng: Rng): number[][] {
   const order = shuffle(rng, players).sort((a, b) => a.hp - b.hp);
   const groups: number[][] = [];

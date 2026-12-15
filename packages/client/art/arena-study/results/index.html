@@ -4,9 +4,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;500;600&display=swap">
 <style>
-  /* Layout: a column of full-width option plates, each a large picture with a camera switch, its
-     story beside it, and one choose button; the choice sits in a sticky bar at the foot.
-     Colours and type are the game's own (packages/client/src/style.css): dark slate and gold, Cinzel over Inter. */
   :root {
     color-scheme: dark;
     --bg: #0b0f15;
@@ -228,8 +225,6 @@
         show(data.option);
         if (typeof data.note === 'string') note.value = data.note;
       }
-    } catch (e) {
-      /* An empty store: nothing chosen yet. */
-    }
+    } catch (e) {}
   })();
 </script>

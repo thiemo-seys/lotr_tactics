@@ -1,9 +1,3 @@
-// Hex maths for the board (docs/sim-spec.md sections 5 and 10.4).
-// Positions are axial (q, r). Offset (col, row) is only used for placement input and for checking
-// whether a hex is on the board. Functions that make a geometric choice (neighbour order,
-// tie-breaks, lines, cones) take the acting team and make that choice in the team's own
-// perspective, so a board fighting its own mirror image behaves identically on both sides.
-
 import type { Team } from './types.js';
 
 export const BOARD_COLS = 7;
@@ -90,17 +84,11 @@ export function fromPlacement(team: Team, placement: OffsetHex): Hex {
 }
 
 export function neighbours(team: Team, hex: Hex): Hex[] {
-  // Mirroring reverses every direction, so team B's direction i is the board's direction i + 3.
   const first = team === 'A' ? 0 : 3;
   return DIRECTIONS.map((_, i) => add(hex, direction(first + i)));
 }
 
-/**
- * Tie-break order (section 5): lower row, then lower column, in the team's perspective.
- * Negative when `a` comes first. Hexes never compare equal unless they are the same hex.
- */
 export function compareHexes(team: Team, a: Hex, b: Hex): number {
-  // Within a row, column order is q order. Mirroring reverses both, so team B uses the opposite order.
   const order = a.r - b.r || a.q - b.q;
   return team === 'A' ? order : -order;
 }
@@ -113,7 +101,6 @@ export function inFile(c: Hex, h: Hex): boolean {
 
 const LINE_REACH = 16;
 
-/** Fixed nudge added before rounding a line point, so points exactly between two hexes round consistently. */
 const LINE_NUDGE = { q: 1e-6, r: 2e-6, s: -3e-6 };
 
 export function line(team: Team, from: Hex, to: Hex, length: number | 'edge'): Hex[] {
@@ -136,7 +123,6 @@ export function line(team: Team, from: Hex, to: Hex, length: number | 'edge'): H
         lerp(-start.q - start.r, -end.q - end.r, t) + LINE_NUDGE.s,
       ),
     );
-    // Along the jagged side edge a line can step off the board and back on, so skip rather than stop.
     if (length !== 'edge' || isOnBoard(hex)) hexes.push(hex);
   }
   return hexes;
@@ -175,7 +161,6 @@ export function knockbackPath(team: Team, origin: Hex, hex: Hex, hexes: number):
   return Array.from({ length: hexes }, (_, k) => perspective(team, add(from, scale(best, k + 1))));
 }
 
-/** The index of the direction whose neighbour is closest to `toward`. Ties go to the earlier direction. */
 function facing(origin: Hex, toward: Hex): number {
   let best = 0;
   let bestDistance = Infinity;
@@ -202,6 +187,5 @@ function cubeRound(q: number, r: number, s: number): Hex {
   const ds = Math.abs(rs - s);
   if (dq > dr && dq > ds) rq = -rr - rs;
   else if (dr > ds) rr = -rq - rs;
-  // Adding 0 turns -0 into 0, so equal hexes are also equal under Object.is.
   return { q: rq + 0, r: rr + 0 };
 }

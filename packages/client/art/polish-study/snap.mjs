@@ -1,5 +1,3 @@
-/* global console, process, window */
-
 import { mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { createRequire } from 'node:module';

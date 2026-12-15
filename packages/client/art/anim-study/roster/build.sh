@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Builds the roster study's models into models/: both options of each unit named, or of every unit with
-# a clips_<id>.py (README.md here). Prints each model's clips, size and warnings.
 set -euo pipefail
 cd "$(dirname "$0")"
 mkdir -p models

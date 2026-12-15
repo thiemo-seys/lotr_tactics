@@ -2,8 +2,7 @@
   "extends": "../../../tsconfig.base.json",
   "compilerOptions": {
     "types": ["node"],
-    // check-golden-trailers.ts runs in plain Node, which strips the types but doesn't rewrite imports.
     "allowImportingTsExtensions": true
   },
-  "include": [".", "../vitest.engines.config.ts"]
+  "include": [".", "../vitest.engines.config.ts", "../test/doc-tables.test.ts"]
 }

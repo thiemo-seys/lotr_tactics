@@ -30,8 +30,6 @@ jobs:
           exit 1
 
   golden-trailers:
-    # Each commit of a pull request lands on main as it is, so each one that changes a golden hash
-    # names the hashes and says why in a Golden trailer (docs/sim-spec.md section 15, Determinism).
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:

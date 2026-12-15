@@ -56,7 +56,7 @@ The rest, the concept names written into the interface's sentences and the docs,
 
 ### Concept names in the interface
 
-1. Find each with `git grep -n "<name>" packages/client packages/sim/src` and replace it in the strings players see: `play.html`'s headings and buttons, the tooltips and panels in `packages/client/src`, and the reasons in `packages/sim/src/game/rules.ts`. Comments can follow at leisure.
+1. Find each with `git grep -n "<name>" packages/client packages/sim/src` and replace it in the strings players see: `play.html`'s headings and buttons, the tooltips and panels in `packages/client/src`, and the reasons in `packages/sim/src/game/rules.ts`.
 2. Check the client's tests, which quote some of the sentences (`git grep -n "<name>" packages/client/test`).
 3. Rename the concept in `docs/design.md`, `docs/game-spec.md` and `docs/glossary.md`, and add a line to `CHANGELOG.md`.
 

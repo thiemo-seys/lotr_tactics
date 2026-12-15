@@ -12,7 +12,6 @@ function shieldPulse(unit: Unit, effect: Extract<ItemEffect, { kind: 'shieldPuls
   return unitsFor(unit, { kind: 'alliesWithin', radius: effect.radius }).map((ally) => shield(unit, ally, (effect.amount * pct) / 100, effect.seconds));
 }
 
-// The unit's items act in the order it holds them, whatever their kind.
 export function itemsAtStart(unit: Unit, unitsFor: UnitsFor): Happening[] {
   return unit.effects.flatMap(({ effect, pct }): Happening[] => {
     switch (effect.kind) {
@@ -41,8 +40,6 @@ export function openingStuns(unit: Unit, unitsFor: UnitsFor): Happening[] {
   });
 }
 
-// One at a time, in the order the unit holds its items, whatever their kind: each is worked out
-// once the one before has been applied, so a heal pulse picks its ally after the unit's own regen.
 export function* itemsEachSecond(unit: Unit, tick: number, unitsFor: UnitsFor): Generator<Happening> {
   for (const { effect, pct } of unit.effects) {
     if (effect.kind === 'regen') yield heal(unit, unit, (unit.stats.maxHealth * effect.maxHealthPct) / 100);
@@ -78,7 +75,6 @@ export interface ExtraAttack {
   readonly damagePct: number;
 }
 
-// Extra attacks go at the nearest other enemies in range, chosen as the attack fires.
 export function extraAttacks(unit: Unit, target: Unit, unitsFor: UnitsFor): ExtraAttack[] {
   const bows = effectsOf(unit, 'extraAttack');
   if (bows.length === 0) return [];
@@ -98,8 +94,6 @@ export function healsFromDamage(source: Unit, amount: number): Happening[] {
   return effectsOf(source, 'healOnDamage').map(({ effect }) => heal(source, source, (amount * effect.pct) / 100));
 }
 
-// One at a time: each low-Health effect is checked once the one before has been applied, and acts
-// once a fight.
 export function* lowHealthEffects(unit: Unit): Generator<Happening> {
   for (const state of effectsOf(unit, 'lowHealth')) {
     const { effect } = state;
@@ -120,7 +114,6 @@ export function healsOnCast(unit: Unit): boolean {
   return effectsOf(unit, 'healOnCast').length > 0;
 }
 
-// One at a time: each heal picks its ally once the one before has been applied.
 export function* castHeals(unit: Unit, unitsFor: UnitsFor): Generator<Happening> {
   for (const { effect } of effectsOf(unit, 'healOnCast')) {
     const ally = unitsFor(unit, LOWEST_ALLY)[0];

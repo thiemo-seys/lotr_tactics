@@ -1,6 +1,4 @@
 {$DOMAIN} {
-	# The game server gzips text and models itself for browsers that take gzip, and Caddy leaves what is
-	# compressed already as it is; this is for those that take another encoding. Woff2 fonts are compressed already.
 	encode {
 		zstd
 		gzip
@@ -12,12 +10,7 @@
 		}
 	}
 
-	# HTTPS only, for a year, here since only Caddy serves HTTPS. Not preloaded, and not for subdomains,
-	# which may be other sites. The game server sets the other security headers (packages/server/src/security.ts).
 	header Strict-Transport-Security "max-age=31536000"
 
-	# The game server sends the caching headers (docs/server-spec.md section 9, Caching).
-
-	# WebSocket upgrades on /ws pass through as well.
 	reverse_proxy game:8080
 }

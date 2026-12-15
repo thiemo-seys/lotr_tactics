@@ -1,19 +1,5 @@
 name: Balance
 
-# A nightly balance run: 8-bot games with `pnpm balance`, checked against the targets in
-# packages/sim/src/data/balance.ts (docs/game-spec.md section 11, Balance targets). The text
-# report and the JSON results are kept as an artifact, and what is outside its targets goes in
-# the job summary.
-#
-# It reports and doesn't fail on what is outside the targets: the game's numbers are
-# placeholders until balancing, so something is nearly always outside, and a run that is red
-# every night teaches people to ignore it. Balance isn't a property of one commit either, and
-# nothing waits on this run. It fails only when the runner itself breaks. Once the numbers are
-# final, adding --strict below makes an outlier fail the run.
-#
-# Every run plays the same seeds, from 1, so two nights' reports differ only by what changed on
-# main in between. Never on pull requests: a run takes about 25 minutes.
-
 on:
   schedule:
     - cron: '17 3 * * *'
