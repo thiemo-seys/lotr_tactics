@@ -17,11 +17,11 @@
     "docs:tables": "tsx scripts/doc-tables.ts"
   },
   "devDependencies": {
-    "@types/node": "^26.6.6",
-    "@vitest/browser-playwright": "5.0.5",
+    "@types/node": "^26.6.11",
+    "@vitest/browser-playwright": "5.1.2",
     "playwright": "1.65.2",
     "tsx": "^4.23.15",
     "typescript": "~6.0.3",
-    "vitest": "^5.0.5"
+    "vitest": "^5.1.2"
   }
 }

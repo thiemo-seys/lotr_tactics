@@ -17,17 +17,17 @@
     "music": "python3 art/music/calm.py && python3 art/music/fight_start.py && python3 art/music/victory.py && python3 art/music/defeat.py && python3 art/music/battle_clash.py && python3 art/music/battle_gallop.py"
   },
   "dependencies": {
-    "@fontsource-variable/inter": "^5.3.0",
-    "@fontsource/cinzel": "^5.3.0",
+    "@fontsource-variable/inter": "^5.3.1",
+    "@fontsource/cinzel": "^5.3.1",
     "@fontsource/cormorant-garamond": "^5.3.1",
     "@lotr-tactics/server": "workspace:*",
     "@lotr-tactics/sim": "workspace:*",
-    "three": "^0.186.1"
+    "three": "^0.187.0"
   },
   "devDependencies": {
-    "@types/three": "^0.186.0",
+    "@types/three": "^0.187.0",
     "typescript": "~6.0.3",
-    "vite": "^8.3.5",
-    "vitest": "^5.0.5"
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
   }
 }
