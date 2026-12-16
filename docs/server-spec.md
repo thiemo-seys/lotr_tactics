@@ -42,7 +42,7 @@ These are not in `design.md` yet. They were chosen to remove ambiguity and can b
 | Starting | The lobby host starts with 1 to 8 people. Nobody can join after the start |
 | Council turn | 15 seconds for each group. Bots pick one at a time, each 1.5 seconds after the turn starts or the pick before it, while someone is still in the game to watch |
 | Planning | 30 seconds (`design.md` section 9), or 45 in a round with a Gift offer. It ends early once every connected person still in the game is Ready |
-| Fight step | The round's longest fight with its lead-in, plus 1 second, 4 seconds of results and 2 seconds of slack. It ends early once every connected person still in the game has finished watching |
+| Fight step | The round's longest fight with its lead-in, plus 1 second, 6 seconds of results and 2 seconds of slack. It ends early once every connected person still in the game has finished watching |
 | Disconnecting | The seat's bot plays it until the person rejoins |
 | Leaving a game | The seat's bot plays it for the rest of the game |
 | Everyone out | Once every person is out, the bots play the rest of the game, a step at a time in the server's updates |
@@ -141,7 +141,7 @@ The match is always in one step:
 
 - A fight lasts `finalTick / TICKS_PER_SECOND` seconds.
 - A fight's lead-in lasts 1 second, plus 1 second for each Gift on the side with the most `gift` events (`fightLeadSeconds`; `viewer-spec.md` section 5, The lead-in).
-- The step length is the longest of the round's fights with its lead-in, plus 1 second for the finished fight to stay on screen, plus 4 seconds of results, plus 2 seconds of slack for slow connections.
+- The step length is the longest of the round's fights with its lead-in, plus 1 second for the finished fight to stay on screen, plus 6 seconds of results, plus 2 seconds of slack for slow connections.
 
 ### 5.4 Test starts
 

@@ -8,7 +8,7 @@ export const TIMERS = {
   fightLead: 1,
   giftTurn: 1,
   fightHold: 1,
-  results: 4,
+  results: 6,
   slack: 2,
 } as const;
 
