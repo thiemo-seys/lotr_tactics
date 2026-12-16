@@ -44,6 +44,7 @@ A client-only change, such as to a panel, a model or a sound, doesn't change the
 - **Messages** `create` (client to server) takes an optional `testStart`, `{ stage, round, gold }`, which has bots play every seat until that round begins and then gives each person the gold. Only a server started with `--chosen-seeds` plays it; any other refuses the `create` with "This server doesn't take chosen seeds." Stage and round must be whole numbers from 1 to 99 and gold one from 0 to 9999, or the `create` is malformed.
 - **Rules** A player's shop rolls and Gift units leave out the units they own at 3★ on the bench or the board, with weight 0 and no draw added or taken away, so games in which someone owns a 3★ play out differently; Councils and the starting kit leave nothing out.
 - **Messages** New `ping`, client to server, with an `id`, a whole number from 0 to 2³² − 1, and `pong`, server to client, its answer with the same id, for the performance stats' round trip. The server answers a `ping` from a welcomed connection in a lobby or out of one and changes nothing else; a `ping` without such an id is malformed.
+- **Meaning** The fight step's `ms` (in `MatchView`, server to client) holds 6 seconds of results instead of 4; the client works out when every fight of the round has ended from it, less its results and slack.
 
 ## Version 1 (game 0.1.0)
 

@@ -30,9 +30,9 @@ const HIT_AT = 650;
 const COINS_AT = { hurt: 1350, unhurt: 1050 } as const;
 const COIN_STREAM_MS = 1200;
 const COIN_FLIGHT_MS = 520;
-const FADE_AT = 3000;
-const FADE_MS = 800;
-const FADED = 0.4;
+const FADE_AT = 4500;
+const FADE_MS = 1000;
+const FADED: Keyframe = { opacity: 0, visibility: 'hidden' };
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -55,24 +55,25 @@ export function renderResults(panel: HTMLElement, flow: PlayFlow, round: RoundRe
   rebuild(panel, key, () => {
     const outcome = r.outcome.toLowerCase().replace(' ', '-');
     panel.className = `panel results outcome-${outcome}`;
-    const { stage, parts } = build(r, flow);
+    const { stage, notes, parts } = build(r, flow);
     if (waiting) {
       stage.classList.add('settled');
-      stage.style.opacity = String(FADED);
+      stage.style.opacity = '0';
+      stage.style.visibility = 'hidden';
     } else {
-      stage.animate([{ opacity: 1 }, { opacity: FADED }], { delay: FADE_AT, duration: FADE_MS, easing: 'ease-in-out', fill: 'forwards' });
+      stage.animate([{ opacity: 1, visibility: 'visible' }, FADED], { delay: FADE_AT, duration: FADE_MS, easing: 'ease-in-out', fill: 'forwards' });
       if (!reducedMotion.matches) {
         prepare(parts, r.change);
         requestAnimationFrame(() => animate(panel, key, stage, parts, r));
       }
     }
-    return [stage];
+    return [stage, ...notes];
   });
   const waitingNote = panel.querySelector<HTMLElement>('.waiting');
   if (waitingNote !== null) show(waitingNote, r.waiting);
 }
 
-function build(r: RoundResults, flow: PlayFlow): { stage: HTMLElement; parts: Parts } {
+function build(r: RoundResults, flow: PlayFlow): { stage: HTMLElement; notes: HTMLElement[]; parts: Parts } {
   const { hp, gold } = r.change;
   const ring = el('span', 'hp-ring');
   ring.style.setProperty('--hp', String(hpPercent(hp.after)));
@@ -124,10 +125,12 @@ function build(r: RoundResults, flow: PlayFlow): { stage: HTMLElement; parts: Pa
       el('div', 'result-rule', el('span', 'line'), el('span', 'outcome-icon', icon(OUTCOME_ICONS[r.outcome])), el('span', 'line')),
     ),
     el('div', 'result-body', r.victor === null ? null : victorBlock(r.victor, r, flow), hero, bottom),
+  );
+  const notes = [
     r.unshown ? el('p', 'result-unshown', icon('alert'), "This page played your fight out differently from the server, so it wasn't shown. Reload the page to update it.") : null,
     el('p', 'waiting', icon('timer'), 'Waiting for the others…'),
-  );
-  return { stage, parts: { title, emblem, ring, flash, hp: hpNumber, float, sources, bag, purse, gained } };
+  ].filter((note) => note !== null);
+  return { stage, notes, parts: { title, emblem, ring, flash, hp: hpNumber, float, sources, bag, purse, gained } };
 }
 
 function victorBlock(victor: Victor, r: RoundResults, flow: PlayFlow): HTMLElement {
