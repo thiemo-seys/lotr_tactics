@@ -50,6 +50,8 @@ These are not in `design.md` yet. They were chosen to remove ambiguity and can b
 | Hidden information | Other players' shops, shop locks, XP and Gift offers, the pool and the seed |
 | Names | 1 to 20 characters. Bots are named Bot 1, Bot 2 and so on, in seat order |
 | Games against bots | A lobby on the server with one person in it, started at once, so bots take the other 7 seats. There are no offline games |
+| First game | A game against bots that nobody can join, whose steps wait for the person while they are connected, with gentler bots (section 5.5) |
+| Idle in a first game | 20 minutes in one step with nothing from the person, after which the match treats them as disconnected until their next `act` or `ready` |
 
 ---
 
@@ -147,6 +149,15 @@ The match is always in one step:
 
 A match can be given a test start (`game-spec.md` section 12, Test starts): a round and an amount of gold. Before its first step, the seats' bots play the game, people's seats too, until that round's Council or planning begins; then each person gets the gold from the game's `grantGold`, which no action can reach, and the first step starts there. If the game ends first, the match is over. A lobby gets a test start only from a `create` on a server that takes chosen seeds (section 9).
 
+### 5.5 The first game
+
+A `create` with `firstGame` (section 8) makes a first game (`game-spec.md` section 12.19): a game against bots, started as one is, whose lobby refuses every `join` with "That game is for one person.". `firstGame` and `MatchView.firstGame` are a protocol change (`PROTOCOL-CHANGELOG.md`).
+
+- **Steps wait:** while the person is connected and not idle (below), a `council` turn waits for their pick, `planning` for their Ready, and `fight` for them to have finished watching; no `timeout` comes, and `StepView.ms` is null. The rest is as in any match: the bots in the person's Council group pick each `councilBotPick` after the last, and a Gift offer left unpicked when planning ends is picked at random.
+- **What the timers guarantee** is that every game ends. A first game keeps that: while the person is disconnected, or idle, its steps run on their usual timers and the seat's bot plays it (section 5.2), so a first game left behind ends, and its lobby closes (section 7). The person is idle after `TIMERS.firstGameIdle` (20 minutes *(placeholder)*) in one step with no `act` or `ready` from them, which comes as a `timeout` input: the seat's bot plans or picks at once, as on a disconnect, and the step ends. The steps wait again from the person's next `act` or `ready`.
+- **Bots:** the 7 bots' seats play by the first game's numbers (`game-spec.md` section 11), the person's seat's bot by the usual ones.
+- **Views and records:** `MatchView.firstGame` says it is one, so a page that rejoins shows the lessons, and the match record keeps it (section 13.1).
+
 ---
 
 ## 6. Views
@@ -166,11 +177,12 @@ interface MatchView {
   council: CouncilState | null;
   ring: RingView;              // the One Ring, which everyone sees (game-spec.md section 9.11)
   ready: number[];             // seats that are Ready in this step
+  firstGame: boolean;          // a first game (section 5.5)
 }
 
 interface StepView {
   kind: 'council' | 'planning' | 'fight' | 'over';
-  ms: number | null;           // milliseconds left when sent, or null for over
+  ms: number | null;           // milliseconds left when sent, or null for over and a first game's waiting step (section 5.5)
 }
 
 type PublicPlayer = Omit<PlayerView, 'shop' | 'shopLocked' | 'xp' | 'giftOffer' | 'giftRerolled'>;
@@ -218,8 +230,8 @@ The protocol has a version of its own, `PROTOCOL_VERSION` in `protocol.ts`, sepa
 ```ts
 type ClientMessage =
   | { type: 'hello'; protocol: number }  // the first message on each connection
-  | { type: 'create'; name: string; seed?: string; testStart?: { stage: number; round: number; gold: number } }
-      // seed: 1 to 64 letters, digits and hyphens; testStart (section 5.4): stage and round whole numbers from 1 to 99, gold from 0 to 9999; both on a server that takes chosen seeds (section 9)
+  | { type: 'create'; name: string; seed?: string; testStart?: { stage: number; round: number; gold: number }; firstGame?: boolean }
+      // seed: 1 to 64 letters, digits and hyphens; testStart (section 5.4): stage and round whole numbers from 1 to 99, gold from 0 to 9999; both on a server that takes chosen seeds (section 9); firstGame: section 5.5
   | { type: 'join'; code: string; name: string }
   | { type: 'rejoin'; code: string; token: string }
   | { type: 'start' }
@@ -309,12 +321,13 @@ The play page (`game-spec.md` section 12) talks to a `Connection`. The connectio
   - the **key art** on the right: heroes of the Fellowship at 3★ standing before the Balrog, Gandalf, Aragorn, Legolas, Gimli, Frodo and Éowyn, rendered from the game's own models with their livery by `pnpm key-art` (`packages/client/art/key-art/`) into `public/key-art/menu.webp`, against a dusk sky glowing with the Balrog's fire, and embers rising from it, left out for a person who asks the browser for reduced motion;
   - on the left, the tagline and the game's title, its last word set under the others ("LOTR" in large gold, "Tactics" under it), from `brand.json`; then:
     - a name field, as a player's card, remembered in local storage;
-    - Play, the main button, a gold banner saying it is against bots;
+    - Play, the main button, a gold banner saying it is against bots, which asks "First game?" until the person has finished a game, and Learn to play under it, which starts a first game (`game-spec.md` section 12.19);
     - under "Play online", Create lobby, and Join with a code field;
   - the **news**, under the top bar on the right: posts written by hand for the people who play (`NEWS` in `packages/client/src/news.ts`), newest first, the newest 4 shown. Each has a title, the day it was written and, for a version's post, the version, tagged "in development" while it comes after the version being played (it is unreleased); then a paragraph, optional points as a list and at most 3 of the units its version adds, each its portrait framed in its cost's colour, its name, its origin and classes, and its cost. The newest is open and the others are closed to their titles, dates and versions, opening on a click, with a chevron that points right while a post is closed and down while it is open. Under them a link opens the full `CHANGELOG.md` in a new tab. The list scrolls where the window is too low for it. Each released version in `CHANGELOG.md` has a post, and the unreleased version can have one (`CHANGELOG.md`, Versions). The news is left out in a window narrower than 1100 or lower than 680 pixels;
   - the game's version and the protocol version along the bottom, such as `v0.1.0 · protocol 1`: the `version` in the root `package.json`, set by hand when a version is released (`CHANGELOG.md`), and `PROTOCOL_VERSION` (section 8), both built into the client, then an About link (`game-spec.md` section 12, About).
 - **Links:**
   - `play.html#bots` starts a game against bots straight away, as Play against bots does. The link stays in the URL until the server has given the person their seat, so a reload behind the loading screen starts the same game again; then it comes off, so that a reload rejoins the game instead of starting another. `play.html#bots&seed=7` asks for seed 7, on a server that takes chosen seeds (section 9); a seed that can't be one, such as `7_x` or `1.5`, is left out. `play.html#bots&round=3-2&gold=50` asks for a test start there too (section 5.4, `game-spec.md` section 12, Test starts). `&test` puts a dev build's page in test mode, with the fight's speed and Skip in the top bar (`game-spec.md` section 12, Test mode); it asks nothing of the server.
+  - `play.html#first` starts a first game the same way, with `create`'s `firstGame` (section 5.5), and takes the same `&seed`, `&round`, `&gold` and `&test`.
   - `play.html#lobby=CODE` opens the menu with the code filled in.
   - While the person is in a lobby that hasn't started, the URL is that lobby's link, to share or reload. A started game puts nothing there, as when a reload rejoins one, since nobody can join it.
 - **Lobby screen:**
@@ -363,6 +376,7 @@ The play page (`game-spec.md` section 12) talks to a `Connection`. The connectio
 - While the bots finish a game, a connected person who is out gets states but no rounds, even on rejoining in a fight step.
 - Lobbies share one budget of each update between every game the bots are finishing, and take them in turn, so each moves on.
 - A match with one person who is always Ready plays to the end.
+- A first game: its steps wait, with `ms` null, while the person is connected; they run on their timers, the seat's bot playing, while the person is disconnected or idle, and wait again from their next `act` or `ready`; its bots play by the first game's numbers; `join` is refused; and its record plays it again.
 
 **Views**
 - A view hides other players' shops, shop locks, XP and Gift offers, the pool and the seed, and shows their items and Smith's Tongs.
@@ -414,7 +428,7 @@ Two smaller tools from section 9 and `viewer-spec.md` section 6 do part of this:
 
 ### 13.1 Match records
 
-- **Record:** the seed, the seats (`people` and who was `connected` at the start), the test start if there is one (section 5.4) and the match's inputs, in the order they came (`MatchRecord` in `match.ts`). That is everything a match acts on: bots are seeded from the seed and the seat (section 5.2), and the game layer is deterministic (`game-spec.md` section 4), so the same record plays the same game, bots and all.
+- **Record:** the seed, the seats (`people` and who was `connected` at the start), the test start if there is one (section 5.4), whether it is a first game (section 5.5) and the match's inputs, in the order they came (`MatchRecord` in `match.ts`). That is everything a match acts on: bots are seeded from the seed and the seat (section 5.2), and the game layer is deterministic (`game-spec.md` section 4), so the same record plays the same game, bots and all.
 - **Inputs** (`MatchInput`): `start`; a person's `act` and `ready`; a seat's `connect` (true or false); a person's `leave`; `timeout`, a step's time running out; `botPick`, a bot's time to pick in a Council turn coming (section 5.1); and `step`, a step the bots played once every person was out (section 5.1). Each has `at`, its time in milliseconds since the match was made. The time only says when: what the timers did is in the `timeout` and `botPick` inputs, and each step the bots played is a `step` input however the updates spread them, so a replay needs no clock and plays the same steps.
 - **Kept:** an input is kept as the match starts handling it. One the match or the game refuses (`ok: false`) changed nothing and is dropped, so refused messages can't fill the record. One whose handling throws stays kept, and the match notes its index as the failing input.
 - **Limit:** a match keeps at most `MATCH.maxInputs` inputs, 50,000 *(placeholder)*, far more than a game needs. Past that the record says `complete: false`, and plays again only that far.
@@ -489,5 +503,5 @@ interface GameReport {
 - With a failing input, it then reruns it, and says whether it threw the same error again, with the stack. Without one, it compares the fingerprint.
 - `--view` writes what the reporting seat saw at that point, a `MatchView`, to a file, for looking into an error in the page.
 - It exits with 0 when the error or the fingerprint came out the same, 1 when not, and 2 for a file it can't use.
-- For a game with one person in seat 0, as a game against bots is, it also gives the `play.html#bots&seed=…` link that plays the same start in the browser on a server that takes chosen seeds (section 9).
+- For a game with one person in seat 0, as a game against bots is, it also gives the `play.html#bots&seed=…` link, `#first` for a first game, that plays the same start in the browser on a server that takes chosen seeds (section 9).
 - `replayRecord` in `report.ts` does the playing: a `Match` with nobody to send to, its host's clock set to each input's time, each input acted on as the match first did (`Match.replay`). It stops at an input that throws.
