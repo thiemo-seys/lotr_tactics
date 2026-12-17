@@ -75,4 +75,4 @@ Made for the game by its own scripts or by hand, and covered by `LICENSE` as far
 
 ## Tools
 
-Used to build, test or make files, and not shipped: [TypeScript](https://www.typescriptlang.org) (Apache 2.0), [Vite](https://vite.dev) and Rolldown (MIT), [Vitest](https://vitest.dev) (MIT), [ESLint](https://eslint.org) and typescript-eslint (MIT), [pnpm](https://pnpm.io) (MIT), Blender, FluidSynth, FFmpeg, and Playwright with Chromium, each under its own licence.
+Used to build, test or make files, and not shipped: [TypeScript](https://www.typescriptlang.org) (Apache 2.0), [Vite](https://vite.dev) and Rolldown (MIT), [Vitest](https://vitest.dev) (MIT), [ESLint](https://eslint.org) and typescript-eslint (MIT), [pnpm](https://pnpm.io) (MIT), Blender, [xatlas](https://github.com/jpcy/xatlas) and its [Python bindings](https://github.com/mworchel/xatlas-python) (both MIT, for the Aragorn study's textured models in `packages/client/art/aragorn-study/`), FluidSynth, FFmpeg, and Playwright with Chromium, each under its own licence.
