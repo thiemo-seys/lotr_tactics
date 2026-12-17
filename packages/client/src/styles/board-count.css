@@ -37,8 +37,8 @@
 
 .player-bar .board-count.has-free {
   color: #fff1e8;
-  background: linear-gradient(180deg, #b3332e, #64181a);
-  border-color: var(--leather-edge);
+  background: linear-gradient(180deg, #63352d, #402322);
+  border-color: #bd7060;
 }
 
 .player-bar .board-count.has-free .icon {

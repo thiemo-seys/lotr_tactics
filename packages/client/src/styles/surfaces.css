@@ -50,3 +50,59 @@ body.play:has(#lobby:not([hidden])) #round {
   border-radius: var(--radius);
   box-shadow: inset 0 0 0 1px var(--panel-edge);
 }
+
+#hud:has(#stats:not([hidden])),
+#player-bar,
+#traits,
+#players,
+#viewing,
+body.play .tip-card {
+  --surface: #151b25;
+  --surface-2: #1b2230;
+  --surface-3: #232c3b;
+  --shade-rgb: 20, 27, 35;
+  --shade-hover-rgb: 32, 42, 48;
+  --shade-deep-rgb: 18, 25, 34;
+  --glass: rgba(var(--shade-rgb), 0.94);
+  --border: #35404b;
+  --border-strong: #485664;
+  --text-muted: #bbc3cc;
+  --text-dim: #aab2bf;
+  --leather: var(--control-wash);
+  --leather-pressed: var(--control-active);
+  --leather-edge: var(--panel-edge);
+  --hud-drop: var(--shadow-2);
+}
+
+#hud:has(#stats:not([hidden])) :is(.hud-tile, .hud-menu-list),
+.player-bar .hud-tile:is(.timer, .stat) {
+  border-width: 1px;
+  outline: none;
+  border-radius: var(--radius);
+  box-shadow: var(--inner-light), var(--shadow-2);
+}
+
+#hud:has(#stats:not([hidden])) .hud-menu-list {
+  background: var(--panel-wash);
+}
+
+#hud:has(#stats:not([hidden])) .hud-button:is(:hover, [aria-pressed='true'], [aria-expanded='true']) {
+  border-color: var(--gold);
+}
+
+#hud:has(#stats:not([hidden])) .hud-tile:focus-visible,
+#player-bar .hud-tile:focus-visible,
+#traits .trait-row:focus-visible {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 2px;
+}
+
+#traits .side-empty {
+  border: 1px solid var(--border);
+}
+
+body.play .tip-card:not(.unit) {
+  background: var(--panel-wash);
+  border-color: var(--panel-edge);
+  border-top-color: var(--accent);
+}

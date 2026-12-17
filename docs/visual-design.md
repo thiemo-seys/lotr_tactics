@@ -26,8 +26,24 @@ Then use [a seeded game](http://localhost:5173/play.html#bots&seed=7) to inspect
 
 Both captures use the same sample inventory and one unit per cost tier at 1440 pixels wide.
 
-### In a match
+## Match HUD
 
-![The shop during the first planning phase at 1280 by 800](visuals/shop-in-game.png)
+Use the shop's dark controls for actions and its panel surface for information. The current round has a gold rim and a caption. Upcoming rounds have dotted outlines. Keep health, XP and the countdown in their own colours. A player looking at someone else's board should be able to find both the gold home row and the red viewed row.
 
-The round tracker, player list, trait panel and controls above the shop still use stitched leather. Review those together next so their framing and type stay consistent across the board.
+### Before
+
+![The updated shop with the earlier HUD](visuals/shop-in-game.png)
+
+### After
+
+![The updated round tracker, side panels, gold, level and Ready button](visuals/hud-in-game.png)
+
+Both captures show the opening of seed 7 at 1280 by 800. The timer changes during capture.
+
+### Unit tooltip
+
+![A unit tooltip showing its cost, traits, stats and ability](visuals/unit-tooltip.png)
+
+Use the unit's own colours behind its portrait. Keep the stats and ability on slate so they remain legible as the portrait changes.
+
+For review, check a full stage track, active and inactive traits, an urgent timer, a full board and a low-health player. Tab through the controls and check that the focus ring remains visible.
