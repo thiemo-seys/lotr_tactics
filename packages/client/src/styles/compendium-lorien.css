@@ -16,7 +16,7 @@
   line-height: 1.4;
   color-scheme: light;
   background: #f7f2e4;
-  border-left: 3px solid #b9a56d;
+  border-left: 1px solid var(--book-gold);
   box-shadow: -18px 0 40px rgba(0, 0, 0, 0.45);
 }
 
@@ -54,21 +54,12 @@
 }
 
 .look-lorien .cm-title {
-  font-size: 34px;
-  font-style: italic;
-  font-weight: 600;
   color: var(--book-ink);
 }
 
 .look-lorien .cm-find {
   background: var(--book-panel);
   border: 1px solid var(--book-line-2);
-  border-radius: 999px;
-}
-
-.look-lorien .cm-search {
-  font-family: var(--font-body);
-  font-size: 14px;
 }
 
 .look-lorien .cm-search::placeholder {
@@ -88,13 +79,6 @@
 .look-lorien .cm-tabs {
   background: #f1ead6;
   border-bottom: 1px solid var(--book-line-2);
-}
-
-.look-lorien .cm-tab {
-  font-family: var(--font-body);
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--book-muted);
 }
 
 .look-lorien .cm-tab:hover {
