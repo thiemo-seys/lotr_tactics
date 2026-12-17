@@ -1,6 +1,6 @@
 # Models
 
-The game's 3D models of units, monsters and summons, in the Faceted style. Each model is a Blender 4.5 LTS script that exports a glTF binary to `packages/client/public/models/<id>.glb`, named by its id in `packages/sim`. The scripts are the source. The `.glb` files are committed, because CI and other machines don't have Blender. Both of the client's pages load them, with a 2★ `<id>-2.glb` and a 3★ `<id>-3.glb` when they exist (Star levels below), and play a rigged model's clips from the fight's events (`packages/client/src/models.ts` and `animation.ts`). `packages/client/test/models.test.ts` checks the committed 1★ and 2★ files.
+The game's 3D models of units, monsters and summons, in the Faceted style. Each model is a Blender 4.5 LTS script that exports a glTF binary to `packages/client/public/models/<id>.glb`, named by its id in `packages/sim`. The scripts are the source. The `.glb` files are committed, because CI and other machines don't have Blender. The client's pages load them, with a 2★ `<id>-2.glb` and a 3★ `<id>-3.glb` when they exist (Star levels below), and play a rigged model's clips from the fight's events (`packages/client/src/models.ts` and `animation.ts`). `packages/client/test/models.test.ts` checks the committed 1★ and 2★ files.
 
 `docs/viewer-spec.md` section 4 is the spec: the look, the heights, each clip's room, livery, trim, the bones, the clips and their timing, the limits and the star levels. This file doesn't repeat it. It says how the scripts meet it, how to check them, and why models are built as they are.
 
@@ -17,7 +17,7 @@ The game's 3D models of units, monsters and summons, in the Faceted style. Each 
 - `anim-study/`: the two studies that chose them, kept as they were (`anim-study/README.md`, `anim-study/roster/README.md`).
 - `units/`: three scripts per unit, named by its id: `<id>.py`, `<id>-2.py` and `<id>-3.py`, one for each star level. Gimli (`gimli.py`) is the reference model and the reference rig, and each people has one that the others follow: Frodo for Hobbits, Legolas for Elves, Aragorn for Gondor, Éomer for Rohan, Gandalf for the Istari, Gorbag for Orcs and the Ringwraith for the Nazgûl. Monsters and summons have one script each, `<id>.py`, since they are always 1★ (Monsters and summons below).
 - `arena.py` and `arenas/`: the arenas the board stands in (Arenas below).
-- `arena-study/`, `style-study/`, `star-study/` and `film-study/`: the studies that built the arenas after the ruins, and chose the style, how star levels show and the film look of 19 units, kept as they were, each with its README.
+- `arena-study/`, `style-study/`, `star-study/` and `film-study/`: the studies that built the arenas after the ruins, and chose the style, how star levels show and the film look of 19 units, kept as they were, each with its README. `aragorn-study/` tries Aragorn at three budgets.
 
 ## Star levels
 
@@ -612,7 +612,7 @@ Other wrappers fit clips to a model's own parts in the same way:
 blender --background --factory-startup --python-exit-code 1 --python packages/client/art/preview.py -- packages/client/public/models/gimli.glb /tmp/models/gimli
 ```
 
-This writes a PNG for each view and `sheet.png` with all of them. Add `--quick` to render only the three-quarter view, and `--fit` to frame the model alone instead of in the box every model shares. Add `--culled` to draw every material single-sided, as three.js would if the client culled back faces: a face wound inside out, which the double-sided export hides, shows as a hole. A rigged model is drawn in its rest pose.
+This writes a PNG per view and `sheet.png` with all of them. Add `--quick` to render only the three-quarter view, and `--fit` to frame the model alone instead of in the box every model shares. Add `--culled` to draw every material single-sided, as three.js would if the client culled back faces: a face wound inside out, which the double-sided export hides, shows as a hole. A rigged model is drawn in its rest pose.
 
 ### Previewing clips
 
@@ -658,7 +658,7 @@ node packages/client/art/board.mjs <out dir> --lineup <a.glb> <b.glb> ... [--sca
 node packages/client/art/board.mjs <out dir> --stars <study.json> [--unit=N] [--scale=2]
 ```
 
-`board.mjs` renders models on the game's board with three.js in headless Chromium, so a model can be judged at the size and in the colour it is played in. It uses the camera, lights and board of `src/scene.ts` and `look.ts`, without the arena, the blur or the grade, and recolours each model's `team` material in its unit's livery (`src/livery.json`) as the client does. The unit is the file's name without `.glb` and a star level's `-2` or `-3`; a file named after no unit, such as a study's, gets the default livery. The models stand next to today's pawn, in its stone colour, for scale.
+`board.mjs` renders models on the game's board with three.js in headless Chromium, so a model is judged at the size and colour it is played in. It uses the camera, lights and board of `src/scene.ts` and `look.ts`, without the arena, the blur or the grade, and recolours each model's `team` material in its unit's livery (`src/livery.json`) as the client does. The unit is the file's name without `.glb` and a star level's `-2` or `-3`; a file named after no unit, such as a study's, gets the default livery. The models stand next to today's pawn, in its stone colour, for scale.
 
 - **Outputs:** `board.png` (the game's default camera, 1600×900), `board-zoom.png` (the same angle, closer) and `labels.json` (where each model is in both pictures).
 - **`--lineup`:** puts each model, up to 7, in its own column, seen from behind on the near side and from the front on the far side. Without it, one model stands in a small fight.
