@@ -3,7 +3,7 @@
   "packages/client/src/flow.ts": 531,
   "packages/client/src/fx.ts": 1042,
   "packages/client/src/models.ts": 507,
-  "packages/client/src/scene.ts": 852,
+  "packages/client/src/scene.ts": 645,
   "packages/client/src/style.css": 6637,
   "packages/client/src/tips.ts": 511,
   "packages/sim/src/combat/combat.ts": 922,
