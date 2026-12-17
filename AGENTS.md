@@ -1,0 +1,1 @@
+For interface changes, follow [the visual direction](docs/visual-design.md) and [the viewer specification](docs/viewer-spec.md). Reuse the shared surfaces and check shop changes in the development style guide and on the play page.

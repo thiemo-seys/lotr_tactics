@@ -1,7 +1,7 @@
 .unit-card .card-foot {
   gap: 6px;
   justify-content: space-between;
-  padding: 4px 7px 0 10px;
+  padding: 0 7px 0 10px;
 }
 
 .unit-card .card-foot .name {
@@ -30,21 +30,26 @@
   height: 14px;
 }
 
-@container (max-width: 170px) {
-  .unit-card .card-foot {
-    gap: 4px;
-    padding: 4px 5px 0 8px;
-  }
-
+@container (max-width: 240px) {
   .unit-card .card-foot .name {
     display: -webkit-box;
     -webkit-line-clamp: 2;
-    font-size: 12px;
+    font-size: 14px;
     line-height: 1;
     white-space: normal;
     hyphens: manual;
-    overflow-wrap: normal;
     -webkit-box-orient: vertical;
+  }
+}
+
+@container (max-width: 170px) {
+  .unit-card .card-foot {
+    gap: 4px;
+    padding: 0 5px 0 8px;
+  }
+
+  .unit-card .card-foot .name {
+    font-size: 12px;
   }
 
   .unit-card .card-foot .trait-badge {
@@ -76,4 +81,11 @@
     width: 11px;
     height: 11px;
   }
+}
+
+.unit-card:focus-visible,
+.shop-button:focus-visible,
+.recipes-button:focus-visible {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 2px;
 }

@@ -1,0 +1,31 @@
+body.guide {
+  overflow: auto;
+  background: var(--scene-backdrop) fixed;
+}
+
+.guide article {
+  width: min(1120px, 94%);
+  margin: 40px auto;
+}
+
+.guide h1 {
+  color: var(--gold-bright);
+}
+
+.guide h2 {
+  margin: 32px 0 12px;
+  font-size: 16px;
+  color: var(--brass);
+}
+
+.guide-shop {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 760px) {
+  .guide-shop {
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  }
+}

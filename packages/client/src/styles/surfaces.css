@@ -1,0 +1,52 @@
+:root {
+  --scene-backdrop: radial-gradient(ellipse at 30% 40%, #1d2a24 0%, #10151d 60%, #0b0f15 100%);
+  --panel-wash: linear-gradient(160deg, #202a30, #121922 68%);
+  --panel-edge: rgba(240, 201, 135, 0.32);
+  --control-wash: linear-gradient(180deg, #303537, #1d2329);
+  --control-active: linear-gradient(180deg, #493b26, #2c241b);
+  --gold-rule: linear-gradient(90deg, transparent, var(--gold-deep) 18%, var(--gold-bright) 50%, var(--gold-deep) 82%, transparent);
+}
+
+body.play:has(#lobby:not([hidden])) {
+  background: var(--scene-backdrop);
+}
+
+body.play:has(#lobby:not([hidden])) #round {
+  visibility: hidden;
+}
+
+#lobby.panel {
+  --surface-2: #151d25;
+  --surface-3: #26313c;
+  --border: #35404b;
+  --text-muted: #bbc3cc;
+  --text-dim: #aab2bf;
+  background: var(--panel-wash);
+  border: 1px solid var(--panel-edge);
+  outline: none;
+  box-shadow: var(--shadow-3);
+}
+
+#lobby.panel::before {
+  content: '';
+}
+
+#council .council-card,
+.unit-card {
+  --portrait-light: radial-gradient(ellipse at 50% 45%, var(--cost) 0%, var(--card-face) 80%);
+}
+
+#shop-bar,
+.guide-shop {
+  --text-dim: #aab2bf;
+  --text-muted: #bbc3cc;
+  --leather-edge: #0b0f15;
+  --card-face: #17191c;
+}
+
+.tray,
+.tongs-rack {
+  background: var(--panel-wash);
+  border-radius: var(--radius);
+  box-shadow: inset 0 0 0 1px var(--panel-edge);
+}

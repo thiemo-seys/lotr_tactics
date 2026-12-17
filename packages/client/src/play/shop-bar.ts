@@ -147,7 +147,7 @@ export class ShopBar {
   }
 }
 
-function unitCard(
+export function unitCard(
   id: UnitId,
   owned: readonly Star[],
   merges: boolean,

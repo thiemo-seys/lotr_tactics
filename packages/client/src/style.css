@@ -19,6 +19,7 @@
 @import './styles/tongs-rack.css';
 @import './styles/layers.css';
 @import './styles/trait-highlight.css';
+@import './styles/surfaces.css';
 @import './styles/tray.css';
 @import './styles/recipe-panel.css';
 @import './styles/see-board.css';
@@ -507,7 +508,7 @@ kbd {
   left: 24px;
   height: 1px;
   content: '';
-  background: linear-gradient(90deg, transparent, var(--gold-deep) 18%, var(--gold-bright) 50%, var(--gold-deep) 82%, transparent);
+  background: var(--gold-rule);
 }
 
 .panel h2 {
@@ -4271,11 +4272,9 @@ body.play #traits {
   justify-content: center;
   align-items: stretch;
   padding: 18px 14px 14px;
-  background:
-    radial-gradient(ellipse at 50% 0%, rgba(255, 220, 170, 0.08), transparent 60%),
-    linear-gradient(180deg, #3d2618, #22140b);
+  background: var(--scene-backdrop);
   border-top: 2px solid var(--leather-edge);
-  box-shadow: 0 -6px 18px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 220, 170, 0.16);
+  box-shadow: 0 -6px 18px rgba(0, 0, 0, 0.45);
 }
 
 #shop-bar.resting > * {
@@ -4284,11 +4283,10 @@ body.play #traits {
 
 #shop-bar::before {
   position: absolute;
-  top: 6px;
-  right: 10px;
-  left: 10px;
+  inset: 0 0 auto;
+  height: 1px;
   content: '';
-  border-top: 1.5px dashed var(--stitch);
+  background: var(--gold-rule);
 }
 
 .shop-actions {
@@ -4306,37 +4304,22 @@ body.play #traits {
   gap: 8px;
   font: 700 14px/1 var(--font-display);
   color: var(--parchment-light);
-  background: var(--leather);
-  border: 2px solid var(--leather-edge);
-  border-radius: 9px;
-  outline: 1px dashed var(--stitch);
-  outline-offset: -5px;
-  box-shadow: inset 0 1px 0 rgba(255, 220, 170, 0.18), 0 3px 0 #140b05;
+  background: var(--control-wash);
+  border: 1px solid var(--panel-edge);
+  border-radius: var(--radius);
+  box-shadow: var(--inner-light);
 }
 
 .shop-button > .icon {
-  box-sizing: content-box;
-  width: 14px;
-  height: 14px;
-  padding: 5px;
-  color: var(--ink);
-  background: radial-gradient(circle at 35% 30%, #fff0c4, #d9a95a 60%, #8a5f26);
-  border-radius: 50%;
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
+  width: 18px;
+  height: 18px;
+  margin: 0 3px;
+  color: var(--gold-bright);
 }
 
-.shop-button:hover,
-.shop-button:active {
-  border-color: var(--leather-edge);
+.shop-button:not(:disabled, [aria-disabled='true']):hover {
+  border-color: var(--gold);
   filter: brightness(1.15);
-}
-
-.shop-button:disabled:hover,
-.shop-button:disabled:active,
-.shop-button[aria-disabled='true']:hover,
-.shop-button[aria-disabled='true']:active {
-  border-color: var(--leather-edge);
-  filter: none;
 }
 
 .shop-button .gold-cost {
@@ -4373,9 +4356,9 @@ body.play #traits {
 }
 
 #lock.on {
-  --stitch: rgba(255, 214, 140, 0.95);
-  color: #ffe3a3;
-  background: var(--leather-pressed);
+  color: var(--gold-bright);
+  background: var(--control-active);
+  border-color: var(--gold);
 }
 
 #shop {
@@ -4397,13 +4380,10 @@ body.play #traits {
   color: var(--text);
   text-align: left;
   cursor: pointer;
-  background:
-    radial-gradient(60% 75% at 50% 38%, color-mix(in srgb, var(--cost) 75%, transparent), transparent 75%),
-    repeating-conic-gradient(from 0deg at 50% 30%, rgba(255, 240, 200, 0.07) 0 5deg, transparent 5deg 13deg),
-    linear-gradient(180deg, color-mix(in srgb, var(--cost) 35%, #24150c), #120a05);
-  border: 2px solid var(--cost);
-  border-radius: 10px;
-  box-shadow: 0 0 0 2px var(--leather-edge), 0 4px 0 2px #140b05;
+  background: var(--portrait-light);
+  border: 1px solid var(--cost);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-2);
   transition:
     transform var(--fast) var(--ease),
     box-shadow var(--fast) var(--ease);
@@ -4427,11 +4407,8 @@ body.play #traits {
 
 .unit-card:hover,
 .unit-card:active {
-  transform: translateY(-5px);
-  box-shadow:
-    0 0 0 2px var(--leather-edge),
-    0 14px 26px rgba(0, 0, 0, 0.55),
-    0 0 24px color-mix(in srgb, var(--cost) 55%, transparent);
+  transform: translateY(-4px);
+  box-shadow: 0 0 0 1px var(--gold-bright), var(--shadow-3);
 }
 
 .unit-card:active {
@@ -4449,7 +4426,7 @@ body.play #traits {
   position: absolute;
   inset: 0;
   content: '';
-  background: linear-gradient(180deg, transparent 50%, rgba(14, 8, 4, 0.92) 96%);
+  background: linear-gradient(180deg, transparent 50%, var(--card-face) 100%);
 }
 
 .unit-card .art {
@@ -4553,17 +4530,7 @@ body.play #traits {
 }
 
 .unit-card .card-foot {
-  background: linear-gradient(180deg, #4a2e1c, #2c1a0f);
-  border-top: 1px solid rgba(0, 0, 0, 0.6);
-}
-
-.unit-card .card-foot::before {
-  position: absolute;
-  top: 3px;
-  right: 6px;
-  left: 6px;
-  content: '';
-  border-top: 1px dashed rgba(240, 200, 140, 0.4);
+  background: linear-gradient(180deg, var(--card-face), #10151d);
 }
 
 .unit-card .why {
@@ -4621,20 +4588,19 @@ body.play #traits {
 
 .unit-card.has-copy {
   border-color: var(--gold-bright);
-  box-shadow: 0 0 0 2px var(--leather-edge), 0 0 0 4px var(--gold-bright), 0 0 18px rgba(243, 210, 122, 0.55);
+  box-shadow: 0 0 0 1px var(--gold-bright);
 }
 
 .unit-card.has-copy:not([aria-disabled='true']):hover,
 .unit-card.has-copy:not([aria-disabled='true']):active {
   box-shadow:
-    0 0 0 2px var(--leather-edge),
-    0 0 0 4px var(--gold-bright),
+    0 0 0 2px var(--gold-bright),
     0 14px 26px rgba(0, 0, 0, 0.55),
     0 0 24px rgba(243, 210, 122, 0.7);
 }
 
 .unit-card.completes-star {
-  animation: completes-star 1.4s var(--ease) infinite;
+  box-shadow: 0 0 0 2px var(--gold-bright), 0 0 18px rgba(243, 210, 122, 0.6);
 }
 
 .unit-card.completes-star .portrait::before {
@@ -4643,17 +4609,6 @@ body.play #traits {
   content: '';
   background: radial-gradient(55% 65% at 50% 40%, rgba(255, 225, 140, 0.6), transparent 70%);
   animation: completes-star-light 1.4s var(--ease) infinite;
-}
-
-@keyframes completes-star {
-  0%,
-  100% {
-    box-shadow: 0 0 0 2px var(--leather-edge), 0 0 0 4px var(--gold-bright), 0 0 12px rgba(243, 210, 122, 0.45);
-  }
-
-  50% {
-    box-shadow: 0 0 0 2px var(--leather-edge), 0 0 0 5px var(--gold-bright), 0 0 28px rgba(243, 210, 122, 0.9);
-  }
 }
 
 @keyframes completes-star-light {
@@ -4748,7 +4703,7 @@ body.play #traits {
 }
 
 #shop-bar.offering {
-  --stitch: var(--brass);
+  border-top-color: var(--brass);
   box-shadow:
     0 -6px 18px rgba(0, 0, 0, 0.45),
     inset 0 1px 0 rgba(255, 220, 170, 0.16),
