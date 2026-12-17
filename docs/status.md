@@ -153,4 +153,4 @@ The five arenas after the ruins were chosen in `art/arena-study/`. Mordor comes 
 - **An `attack` cut short by a `cast`:** the swing doesn't hold the attacker (`sim-spec.md` 9), so an `attack` one or two ticks before a `cast` is cut short by it, and its blow lands unseen. Which clip wins is for the user.
 - **Cross-fades out of a clip's room:** a cross-fade between two clips, or a hit-stop's catch-up, can take a Large model a little past its room for a tick, or up to 3 cm into the board (the Mûmak from `move` into `idle`).
 - **More clips:** reactions to hits, a second attack and channelled casts.
-- **`design.md` 12, Still to define:** PvE enemies' stats and loot tables, whether Riders stay mounted, and lessons a first game didn't reach; leap speed and chained interrupts are chosen for now, to look at again.
+- **`design.md` 12, Still to define:** PvE enemies' stats and loot tables, and whether Riders stay mounted; leap speed and chained interrupts are chosen for now, to look at again.
