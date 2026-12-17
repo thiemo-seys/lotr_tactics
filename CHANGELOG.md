@@ -102,6 +102,7 @@ What changes in the game for the people who play it: new content, changed rules 
 
 ### Interface
 
+- **Changed** The lobby and shop now share the Council’s lighting. Shop cards have thinner frames and more room for long names, and the item tray and recipes use matching dark panels.
 - **Changed** The Gift offer is a reveal: the board dims and the three Gifts are dealt in as tall gilded cards, each with its tier's gem, painted art with the units of its story, a line saying what kind of Gift it is and when it acts, and its effect with the numbers picked out. Take one with a click or the keys 1, 2 and 3; Hide is now See the board.
 - **Changed** The menu is a landing screen: the title large on the left, your name as a player's card, Play as a gold banner, then Create lobby and Join under "Play online", with key art on the right and the versions along the bottom.
 - **Changed** A fight no longer starts the moment it appears: both sides stand still for a second, then each side's Gifts take their turns, a second each, with their plaques, and only then do the opening leaps and first moves play out. The fight step is longer to allow for it.
