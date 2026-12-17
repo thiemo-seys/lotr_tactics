@@ -47,3 +47,29 @@ Both captures show the opening of seed 7 at 1280 by 800. The timer changes durin
 Use the unit's own colours behind its portrait. Keep the stats and ability on slate so they remain legible as the portrait changes.
 
 For review, check a full stage track, active and inactive traits, an urgent timer, a full board and a low-health player. Tab through the controls and check that the focus ring remains visible.
+
+## Gifts and overlays
+
+### Gift selection
+
+Keep the artwork and the tier emblem prominent. The tier colour carries through to the frame, tag and effect numbers. The gold focus ring sits outside the frame so keyboard selection stays visible for all three tiers.
+
+![Three Gold Gifts with keyboard shortcuts and reroll controls](visuals/gift-offer.png)
+
+### The Compendium
+
+Use the Council backdrop for Codex and light pages for Lórien. Both use the same heading, navigation and search field. The focus ring surrounds the entire search field, including its icon.
+
+| Codex | Lórien |
+| --- | --- |
+| ![Dark Codex with the selected unit and roster](visuals/compendium-codex.png) | ![Light Lórien with the same unit and roster](visuals/compendium-lorien.png) |
+
+### Damage meter
+
+Keep the damage colours separate from the gold used for selection. The header rule separates the total from the tabs when the drawer opens.
+
+| Before | After |
+| --- | --- |
+| ![Stitched meter with example damage totals](visuals/damage-meter-before.png) | ![Slate meter with the same totals](visuals/damage-meter.png) |
+
+These captures use sample data in the game’s UI components. For review, test all Gift tiers, search and Escape in both Compendium looks, and the Dealt, Taken and Healing tabs with the drawer open and closed.

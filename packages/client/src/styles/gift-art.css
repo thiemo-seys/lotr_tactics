@@ -10,7 +10,7 @@
   position: absolute;
   inset: 0;
   content: '';
-  background: linear-gradient(180deg, transparent 52%, #1a1611);
+  background: linear-gradient(180deg, transparent 52%, var(--surface));
 }
 
 .gc-unit {

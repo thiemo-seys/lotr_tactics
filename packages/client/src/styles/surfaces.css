@@ -15,7 +15,7 @@ body.play:has(#lobby:not([hidden])) #round {
   visibility: hidden;
 }
 
-#lobby.panel {
+:is(#lobby, #about).panel {
   --surface-2: #151d25;
   --surface-3: #26313c;
   --border: #35404b;
@@ -27,11 +27,12 @@ body.play:has(#lobby:not([hidden])) #round {
   box-shadow: var(--shadow-3);
 }
 
-#lobby.panel::before {
+:is(#lobby, #about).panel::before {
   content: '';
 }
 
 #council .council-card,
+.look-codex .cm-portrait,
 .unit-card {
   --portrait-light: radial-gradient(ellipse at 50% 45%, var(--cost) 0%, var(--card-face) 80%);
 }
@@ -56,6 +57,11 @@ body.play:has(#lobby:not([hidden])) #round {
 #traits,
 #players,
 #viewing,
+#gift-offer,
+.gift-card.reward-fold,
+body.play .meter,
+body.play .perf-panel,
+.compendium.look-codex,
 body.play .tip-card {
   --surface: #151b25;
   --surface-2: #1b2230;
