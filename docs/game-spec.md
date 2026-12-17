@@ -68,6 +68,7 @@ These are not in `design.md` yet. They were chosen to remove ambiguity and can b
 | An eliminated player's Rings of Power | Back to the supply, while their other items are lost |
 | The forge of Erebor's components | Drawn after every player's PvE loot, for each player above 0 HP in seat order (9.9) |
 | The breeding pits' stacks | Raised with the forge's heat before the fights, in seat order, drawing nothing; a ghost fights with its owner's, monsters with none (9.4) |
+| A first game | The game's rules unchanged; only the bots' numbers (11) and the play page (12.19) differ. Each first game shows every lesson afresh |
 
 ---
 
@@ -567,6 +568,8 @@ function createGame(config: GameConfig): Game;   // throws on an invalid config
 - **Head to head:** `pnpm --filter @lotr-tactics/sim versus [games] [first seed] [changes]` (`scripts/versus.ts`) plays 8-bot games with bots playing by `data/bots.ts` in half the seats and by the same numbers with `changes`, a JSON object of its top-level fields, in the other half, alternating seats from game to game, and prints each side's average place, top-4 rate and win rate. A `Bot`, and the `Autopilot` for each seat, take the numbers they play by, `data/bots.ts` unless given others. Some numbers turn a part of how bots play off, so a change can be measured against the bots without it: `guardPrey` false for guarding the prey, `captainLead` 0 for leading files, `dwarfEarly` [0] with `dwarfPerHeat` 0 for valuing the Dwarves, and `isengardEarly` [0] with `isengardPerStack` 0 for valuing Isengard.
 - The numbers bots play by are in `data/bots.ts`. They tune the bots, not the game.
 - **Roster slice C's units:** bots need nothing new for them: they read Glóin, Bandobras, Arwen and Alatar by template, Range, traits and cost, as any unit. Glóin and Bandobras, Bruisers, stand at the front, Arwen, a Fighter, behind them, and Alatar, a Caster with Range 4, at the back. Glóin counts towards the Dwarves' early worth (`dwarfEarly`), Bandobras is a Hobbit a bot can give the One Ring to, and Arwen and Alatar are kin of the Three and Glóin of the Seven (Rings of Power above). Arwen can be a bot's attacker and take its Blades and Bows, as Gamling, whose ability deals no damage either, already can; keeping the attacker's items for a unit whose ability deals damage is a later refinement, for a balance run to show whether it matters.
+- **The first game's bots:** in a first game (12.19) the 7 bots play by `FIRST_GAME_BOTS` in `data/bots.ts`, top-level fields laid over `BOT` as `versus` lays its `changes`, so they are gentler with no new bot logic; a bot playing the person's seat keeps `BOT`. The levers, every value *(placeholder)* for balancing: `levelTargets` about a level lower at each stage; `rollFromStage` later, `maxRerollsPerRound` fewer and `panicHp` lower, for fewer 2★ and 3★ units; `focusTraits` 1, for looser comps; `captainLead` 0 and `guardPrey` false, for plainer boards; `tongsMinItems` above any unit's items; and `gifts.rerollBelow` 0. They still buy pairs and merge, so they look like they play.
+  - **Target:** a bot playing by `BOT` among 7 first-game bots averages a final place of 1.8 to 2.6 and is in the top 4 in at least 85% of games *(placeholders, in `data/balance.ts`)*, so a new player, weaker than a bot, usually finishes in the top 4. `versus --first-game` plays one seat by `BOT` and seven by `FIRST_GAME_BOTS`, the lone seat moving round the table from game to game, and prints the lone bot's figures against the target.
 - **Roster slice D's Shelob:** bots need nothing new for her either. A Bruiser with Range 1, she is placed at the front with the Tanks and Bruisers, and leaps to the enemy's back line with the other Burglars when Burglar is active; she counts towards a bot's Mordor and Burglar focus, and can be its attacker and take its Blades and Bows, as a Bruiser that isn't a Tank. Bots don't weigh the poison or Wounded against the other side's heals; countering healers is a later refinement, for a balance run to show whether it matters.
 
 ---
@@ -576,7 +579,7 @@ function createGame(config: GameConfig): Game;   // throws on an invalid config
 The play page, `play.html` in `packages/client`. Out of a game, its Settings link to the fight viewer (`viewer-spec.md`), a tool for tuning, which links back. `server-spec.md` section 10 covers the menu, lobbies and how the page follows the server.
 
 - **Running the game:** every game runs on the game server's match runner, one against bots too. Play against bots makes a lobby with the person alone in seat 0 and starts it at once, so bots take the other seats. How bots pace their picks and plans, and finish a game the person is out of, is in `server-spec.md` section 5.1.
-- **Timers:** 30 seconds of planning (`design.md` section 9), or 45 with a Gift offer, ended early by Ready. 15 seconds for the person's Council pick, after which they get a random option. The match runner keeps them.
+- **Timers:** 30 seconds of planning (`design.md` section 9), or 45 with a Gift offer, ended early by Ready. 15 seconds for the person's Council pick, after which they get a random option. The match runner keeps them. A first game has none (12.19).
 - **Seed:** random, from the game server, which never sends it (`server-spec.md` section 4). `play.html#bots` starts a game against bots, and `play.html#bots&seed=7` asks for seed 7, to play the same start again (`server-spec.md` section 10, Links).
 - **Desktops only:** the play page is for desktops and laptops, with a mouse and keyboard: no small-screen layout or touch gestures, since phones and tablets are to get apps of their own (`design.md` section 13, Phone and tablet apps). The page doesn't scroll; the board fills it. It draws at most two device pixels per CSS pixel (`viewer-spec.md` sections 2, 3 and 5).
 
@@ -627,6 +630,7 @@ On the left, every trait on the board on screen, the person's or the one they ar
 Items, the One Ring, Rings of Power, Gifts, traits, units, shop cards and buttons show a card when hovered or focused: what the data says of them, or what a button does and why it can't be used now (`viewer-spec.md` section 2, Tooltips).
 
 - **The rule:** tooltips, captions and other helper text give only what isn't shown, and why something can't be done. They don't say how to use the page, or repeat what is on screen or easy to read off it, such as the person's place by HP in the players list. A line that only restates its tile, or says something obvious, is left out. An element with nothing to add has no tooltip, such as the board count and the timer.
+- **Lessons** are the one exception to the rule: in a first game only, the mentor's lessons may say how to play and how to use the page (12.19). They still never restate what is on screen or in a tooltip, and point at where it is.
 - **Unit cards** are the exception: the same whole card wherever they show (`viewer-spec.md` section 4, Unit cards), even where a shop card or a label shows some of it. On a 3★ of the person's own, its foot says their shop no longer offers it (6.2), the one place the page says so.
 - **Smith's Tongs:** what they do, and that the One Ring stays on. The chip shows the count and a refused drop says why, so the tooltip repeats neither.
 - **Level and Buy XP:** the shop odds by cost, with any Mirror of Galadriel, for the level now and the next when its odds differ, marking which go up or down. The level also gives the XP to the next level and the Buy XP and gold that takes, or, before XP can be bought, the round that brings it.
@@ -720,7 +724,7 @@ The game's book of reference, a drawer on the right, over every screen. In a gam
 ### 12.13 Keys and colour
 
 - **Keys:** D rerolls and F buys XP, in planning and while the fights play. Space is Ready. 1, 2 and 3 take a Gift while the offer shows. B puts the Council or Gift offer away and brings it back. H opens and closes the Compendium, except while typing. Escape closes the Compendium, or else returns to the person's own board. Each key shows on its button or card, and the mouse can do the same (`design.md` section 1, Decisions over dexterity).
-- **Never colour alone** (`viewer-spec.md` section 2): on this page, a refused drop gives its reason, the shop's odds mark changes with a triangle, the person's row and the board on screen have icons in the players list, a streak has its own icon, and the trait highlight carries the trait's icon. A new state needs its cue before it ships.
+- **Never colour alone** (`viewer-spec.md` section 2): on this page, a refused drop gives its reason, the shop's odds mark changes with a triangle, the person's row and the board on screen have icons in the players list, a streak has its own icon, the trait highlight carries the trait's icon, and a lesson's mark is dashed, with the mentor's rune. A new state needs its cue before it ships.
 
 ### 12.14 Sound
 
@@ -753,7 +757,7 @@ From when the page opens, it loads what a game draws, behind the menu, a few fil
 - **The opening:** what 1-1's planning can show. That is the 1★ models of the units of the costs the starting kit and the first shop can have at level 2 (today the 1-costs), and of 1-1's monsters; the chosen arena (`viewer-spec.md` sections 3 and 4); those units' portraits; and the art of the components and Smith's Tongs.
 - **The rest,** none of it starting while a file of the opening, or one something on screen waits for, is loading: the other units' models and portraits by cost, the monsters' by the stage they first fight in, the summons', then the other items' art.
 
-A loading screen covers the first game until the opening's files and the models' shaders have loaded or failed, so the board doesn't open on pawns or empty cards. A game against bots starts on the server only then, so its timers don't run. A lobby with other people goes on at the server's pace, and keys do nothing behind the screen. After 15 seconds with nothing more loaded, the screen gives up, and the game shows with pawns for the models still missing. Later, a unit drawn before its model has loaded stands as a pawn, and its file jumps the queue, as 2★ and 3★ models do (`viewer-spec.md` section 4). Browsers keep the files between visits (`server-spec.md` section 9, Caching).
+A loading screen covers a game until the opening's files and the models' shaders have loaded or failed, so the board doesn't open on pawns or empty cards. A game against bots starts on the server only then, so its timers don't run. A lobby with other people goes on at the server's pace, and keys do nothing behind the screen. After 15 seconds with nothing more loaded, the screen gives up, and the game shows with pawns for the models still missing. Later, a unit drawn before its model has loaded stands as a pawn, and its file jumps the queue, as 2★ and 3★ models do (`viewer-spec.md` section 4). Browsers keep the files between visits (`server-spec.md` section 9, Caching).
 
 ### 12.16 About
 
@@ -770,6 +774,37 @@ An error the page doesn't catch becomes an error report (`server-spec.md` sectio
 
 - **Test starts:** `play.html#bots&seed=7&round=3-2&gold=50` starts a game against bots at round 3-2. Bots play every seat, the person's too, until that round begins, at its Council if it has one; then the person gets 50 gold more. `round` defaults to `1-1` and `gold` to 0. Only a server that takes chosen seeds plays one (`server-spec.md` sections 5.4 and 9), and the same seed and test start give the same start. A round or gold that can't be read, such as `round=3` or `gold=-5`, asks for none.
 - **Test mode:** `&test` in a `#bots` link adds the fight's speed (1×, 2×, 4×), kept from fight to fight, and Skip to the top bar, so testers needn't wait. Skip fight jumps to the results, leaving the fight on the board as it was; Skip results ends them (`server-spec.md` section 10). At 2× or 4× the finished fight's results open after its hold without waiting for the round's other fights to end. Neither changes the game, since the fights are decided before they are shown. Only a dev build has it. A page that rejoins keeps its tab's test mode; leaving for the menu, or a `#bots` link without `&test`, turns it off. A test of fight timing, the results or the match steps between rounds leaves it off.
+
+### 12.19 The first game
+
+A game against bots that teaches a new player (`design.md` section 9, The first game), run on the server as a first game (`server-spec.md` section 5.5).
+
+- **Starting one:** from a browser that hasn't seen the person finish a game, Play asks "First game?" over the menu, saying it has no timers, gentler bots and lessons: Learn as I play starts a first game, Normal game the usual game against bots. Learn to play, under Play, starts one at any time. `play.html#first` starts one straight away, and takes `&seed`, `&round`, `&gold` and `&test` as `#bots` does (12.18). New game at its end starts a normal game.
+- **Finished:** the page remembers in local storage (`lotr-tactics-finished`) once its person gets a final place in a game, any game but a test start. Leaving before that doesn't count. Without local storage, Play asks every time.
+- **The clock:** planning, the person's Council turn and their Gift offer have no time limit: the timer tile is the Ready button with no drain, the Council's chip has no seconds, and no last seconds tick. The fight step waits until the person has watched the fight and its results.
+- **The mentor:** Gandalf, with his unit's name and portrait. `packages/client/src/mentor.json` names the mentor's unit and holds the lessons' lines (`docs/ip-swap.md`); a line names content and numbers through placeholders filled from the data, so a rename or a new number reaches it. Each line is at most 2 sentences and 150 characters, in his voice: plain, warm and a little dry, with at most a short phrase from the books, such as "what to do with the time that is given us" for the welcome.
+- **A lesson** is a card with the mentor's portrait, name and line, Got it, No more lessons, and for some a link that opens the Compendium at its entry. It stands beside what it points at, placed as a tooltip is, or at the board's top left when it points at nothing; it takes no clicks but its own, and hides while something is dragged. Tooltips work as usual round it.
+- **The mentor's mark** points: a dashed frame round an element of the page, or a dashed ring on the ground under a unit, with the mentor's rune at its edge. Dashed and pale, it isn't read as a drop's marker or a trait's sigil, and it holds still under reduced motion.
+- **When:** in planning and Councils only, never in the person's fight or its results, one at a time. As each view comes, the page shows the first lesson below, in order, that it hasn't shown and whose moment holds in the person's own view (`server-spec.md` section 6), never in anything the view hides. A lesson closes on Got it, or when its moment no longer holds, as when the person has done what it says; either way it isn't shown again in that game. No more lessons closes it and shows none for the rest of the game, which stays a first game.
+- **Kept:** the lessons shown, and No more lessons, are kept in session storage with the seat, so a reload or a rejoin doesn't show them again. Each first game shows them afresh.
+
+| Lesson | Its moment | Points at | What it says |
+|---|---|---|---|
+| Welcome | The game's first planning | Ready | Nothing moves on until Ready; fights play themselves, and the person's part is between them |
+| The board | Planning, with a unit on the bench and room on the board | The board count | Only units on the board fight, as many as the level; the bench waits |
+| The shop | Planning, with gold for a shop card and nothing bought this game | The shop | Gold buys units, and each round brings more gold and a new shop |
+| Items | A component in the person's items | The item tray | An item dragged onto a unit arms it, and two components on one unit make a combined item. Compendium: Items |
+| Merging | Two 1★ copies of a unit owned | Both copies | A third copy makes a 2★, and a shop card glows when buying it would. Compendium: Rules, units and merging |
+| Traits | A trait active on the person's board | Its line in the trait tracker | Units sharing a trait gain its bonus at each breakpoint, and pointing at the line says what. Compendium: that trait |
+| HP | Planning after a round that cost the person HP | HP | Losing costs HP, more for each enemy left standing, and at 0 the person is out. Compendium: Rules, the rounds and losing |
+| Gifts | A Gift offer | The offer | A Gift lasts the whole game, so choose for the board |
+| Levels and interest | Planning, with Buy XP allowed and affordable | Buy XP, then the gold | A level fits one more unit and brings costlier ones; gold kept earns interest. Compendium: Rules, gold |
+| Selling | Planning, with a full bench | The shop bar | A unit dropped on the shop sells for all it cost |
+| The Council | The person's first Council | The options | Lowest HP picks first, two at a time, and each unit brings an item, some a Ring of Power |
+| Captains | A Captain on the person's board | That Captain | A Captain lifts the allies in its file, which pointing at it shows. Compendium: Captain |
+| The One Ring | A Council offering the One Ring | Its option | It grows stronger each round it is worn, and so do its drawbacks; nobody has to take it |
+
+- **No lesson:** streaks, rerolls and the lock, Smith's Tongs, the Recipes grid, other players' boards, the trait rules but the Captain's file (the forge of Erebor, the breeding pits, feeding the carry, the hunt and the rest), what each Ring of Power does, the One Ring's Corruption and exits, ghost fights and the damage meter. Each has its tooltip, its cue on screen when it matters or its Compendium entry, and the Traits lesson shows where trait rules are read.
 
 ---
 
@@ -850,3 +885,8 @@ An error the page doesn't catch becomes an error report (`server-spec.md` sectio
 - Bots place Tanks and Bruisers at the front and units with Range 3 or 4 at the back, and give Staffs to a Caster or Support and Blades and Bows to a unit that isn't on a Tank, Caster or Support template.
 - A full 8-bot game takes under 2 seconds in Node.
 - A full 8-bot game with the 45 units finishes, and the pool starts at 702 copies, 9 units at every cost, Shelob's 9 copies among the 5-costs, with copies conserved through it.
+
+**The first game**
+- First-game bots play by `FIRST_GAME_BOTS` laid over `BOT`, and the person's seat's bot by `BOT`; `versus --first-game` prints the lone bot's figures against its target.
+- Lessons, worked out without the DOM from a run of views: each shows at its moment, in order, one at a time, never in a fight step or twice in a game, and closes when its moment ends; none after No more lessons, nor again after a reload; and none outside a first game.
+- Play asks "First game?" until a final place is remembered, and Learn to play and `#first` start one.

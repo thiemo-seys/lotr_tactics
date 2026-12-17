@@ -846,6 +846,19 @@ Every PvE round drops item components. All but 1-1, 1-2 and 3-7 drop gold too, a
 - Fight: 30 seconds plus 15 seconds of overtime. The shop stays open while it plays.
 - Target game length: about 30 minutes; most games end around stage 6.
 
+### The first game
+
+How a new player learns: a game against 7 bots that teaches as it goes. The familiar core loop (section 1) helps those who know TFT, but this game has much that TFT hasn't, and nobody should need the Compendium before their first game. Numbers are *(placeholder)*.
+
+- **Offered:** pressing Play asks "First game?" until the person has finished a game, that is, got a final place in one; they can take it or play a normal game. The menu's Learn to play starts one at any time.
+- **No timers:** planning, the person's Council picks and their Gift offers wait for them, and Ready moves the game on, so a new player has time to read and decide (Decisions over dexterity). A first game has one person, so nobody else waits.
+- **Gentler bots:** the bots play by gentler numbers, levelling later and rolling less, so a new player usually finishes in the top 4. Only the bots' numbers change, never the rules, so what the person learns holds in every game, and bots and people stay interchangeable.
+- **The mentor:** Gandalf, who guides the Company but leaves its choices to it, gives the **lessons**: short lines in his voice, each pointing at what it is about. A lesson comes the first time its moment does, such as the first pair of copies or the first Council, not at a fixed round, so it fits any game the shop deals. Each shows once and can be dismissed, or all of them turned off.
+- **What is taught:** stage 1's three PvE rounds teach the basics: Ready, the board and bench, the shop, items, merging, traits and losing HP. Later systems are taught as they first appear: Gifts, levels and interest, selling, the Council, Captains' files and the One Ring. The other trait rules, Rings of Power, Smith's Tongs, streaks and the rest are left to their tooltips and the Compendium, which a lesson can open at its entry.
+- **The one exception:** helper text never says how to use the page ([`game-spec.md`](game-spec.md) section 12.4), except a lesson, and only in a first game.
+
+The exact behaviour is in [`game-spec.md`](game-spec.md) sections 11 and 12.19 and [`server-spec.md`](server-spec.md) section 5.5.
+
 ---
 
 ## 10. Technical architecture
@@ -929,6 +942,9 @@ Built from day one to:
    - *only the larger applies*, as only the strongest slow does: the simplest sum, but from 5 seconds into overtime Wounded does nothing, the dead-text fault Large once had.
 
    Every outcome can be explained from what's on screen (section 1) favours multiplying: a player who reads "50% less healing" sees half of what the heal would otherwise have been, whatever else cut it.
+10. **The first game's question, and lessons it didn't reach** (section 9, The first game): *open, for the user.*
+   - *When Play stops asking "First game?"*: once the person has finished a game (as designed, the user's choice), or also once they choose a normal game, so someone who knows TFT is asked once. Recommended: the second, since Learn to play stays on the menu; asking on every Play until a game is finished is a line that no longer earns its place.
+   - *Lessons a first game didn't reach*, such as the One Ring's in a game that ends before 3-4: left to the Compendium (as designed), or shown in the person's later games the first time their moment comes. Recommended: the first, which keeps the exception to the tooltip rule to the first game.
 
 All numbers marked *(placeholder)* will be tuned during balancing.
 
