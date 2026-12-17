@@ -6,7 +6,7 @@ Where each part of the game has got to, and where it lives: the doc and section 
 
 Paths are within the package's `src/`, unless they start with `art/` (`packages/client/art/`) or `public/` (`packages/client/public/`), or are given from the repository's root.
 
-Design is done for combat, units, traits, items, Gifts of Lothlórien, the One Ring, the Rings of Power, economy and rounds (`design.md`). The roster has 45 units and 18 traits, added in slices A1 to D.
+Design is done for combat, units, traits, items, Gifts of Lothlórien, the One Ring, the Rings of Power, economy, rounds and the first game (`design.md`). The roster has 45 units and 18 traits, added in slices A1 to D.
 
 ---
 
@@ -97,6 +97,7 @@ The milestone in `server-spec.md` is built. Everything here but `server.ts` and 
 | Timing that follows the sim: dashes from their release, the lunge on the blow | built | `viewer-spec.md` 5 | `playback.ts`, `animation.ts` |
 | The lead-in: a fight's board stands still for a second before tick 0, then each side's Gifts take their turns, on both pages, with the fight step longer for it | built | `viewer-spec.md` 5, The lead-in; `server-spec.md` 5.3 | `opening.ts`, `playback.ts`, `animation.ts`, `effects.ts`, `callouts.ts`, `flow.ts`, `main.ts`, `fightLeadSeconds` in `packages/server/src/config.ts`, `match.ts` |
 | Interrupts in the client: `stun` taking over the cast, the dash never setting off, the telegraph dropping away, the fizzle, the log line | built | `viewer-spec.md` 5 | `playback.ts`, `animation.ts`, `effects.ts`, `fx.ts`, `look.ts`, `log.ts` |
+| The first game: a game against bots that teaches a new player, with no timers while the person is there, gentler bots (`FIRST_GAME_BOTS`) and Gandalf's lessons, offered on Play until a game is finished and by Learn to play | designed | `design.md` 9, The first game; `game-spec.md` 11, 12.4, 12.19; `server-spec.md` 5.5, 6, 8, 10, 13.1 | |
 | Desktops only: phones and tablets aren't supported, the compact layout and touch controls taken out until they get apps of their own | built | `game-spec.md` 12, Desktops only; `design.md` 13, Phone and tablet apps | |
 
 ## Sound (play page only; the fight viewer is silent)
@@ -152,4 +153,4 @@ The five arenas after the ruins were chosen in `art/arena-study/`. Mordor comes 
 - **An `attack` cut short by a `cast`:** the swing doesn't hold the attacker (`sim-spec.md` 9), so an `attack` one or two ticks before a `cast` is cut short by it, and its blow lands unseen. Which clip wins is for the user.
 - **Cross-fades out of a clip's room:** a cross-fade between two clips, or a hit-stop's catch-up, can take a Large model a little past its room for a tick, or up to 3 cm into the board (the Mûmak from `move` into `idle`).
 - **More clips:** reactions to hits, a second attack and channelled casts.
-- **`design.md` 12, Still to define:** PvE enemies' stats and loot tables, and whether Riders stay mounted; leap speed and chained interrupts are chosen for now, to look at again.
+- **`design.md` 12, Still to define:** PvE enemies' stats and loot tables, whether Riders stay mounted, when Play stops asking "First game?" and lessons a first game didn't reach; leap speed and chained interrupts are chosen for now, to look at again.

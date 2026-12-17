@@ -25,6 +25,7 @@ The rest, the concept names written into the interface's sentences and the docs,
 | The notice | `brand.json` (`notice`), into the About panel; `README.md`, `NOTICE.md` | the owners' names |
 | Display names | `packages/sim/src/data/names.ts`: the 45 units and their abilities, the 2 summons, the 7 PvE monsters and their abilities, the 18 traits, the 32 items and Rings of Power, and the 41 Gifts | characters, places, peoples, items and events |
 | Concept names in the interface | Sentences and headings in `packages/client/play.html` (Mount Doom, Council of Elrond, Gifts of Lothlórien) and `packages/client/src` (`tips.ts`, `traits.ts`, `items.ts`, `hud.ts`, `flow.ts`, `log.ts`, `meter.ts`, `ring.ts`, `ui/labels.ts`, `ui/unit-card.ts`, `play/hud-bar.ts`, `play/panels.ts`, `play/results.ts`, the Compendium's Lórien look, named in `ui/compendium-choice.ts` and others); the reasons an action is refused, in `packages/sim/src/game/rules.ts`; the loading screen's line in `packages/client/src/loading.ts` | the One Ring, Mount Doom, the Council of Elrond, the Gifts of Lothlórien, the Eye's Nazgûl, Middle-earth, and trait names in trait descriptions |
+| The mentor | `packages/client/src/mentor.json`: the unit whose name and portrait the first game's mentor takes (`gandalf`), and the lessons' lines (`game-spec.md` section 12.19) | Gandalf and his voice, and concept names in the lines |
 | Unit, monster and summon models | `packages/client/public/models/<id>.glb`, `<id>-2.glb` and `<id>-3.glb`, built by `packages/client/art/units/<id>.py` (and `-2.py`, `-3.py`), with each unit's `idle` and `victory` in `art/character/<id>.py`; the studies in `art/film-study/`, `art/anim-study/`, `art/star-study/` and `art/style-study/` | the characters' looks, 19 of them after the films' costume and creature design (`art/film-study/`), and the 3★ models' moments from the books |
 | Portraits | `packages/client/public/portraits/<unit id>.webp`, rendered from the 1★ models by `art/portraits/` | the models' looks |
 | Key art | `packages/client/public/key-art/menu.webp`, rendered from the 3★ models of Gandalf, Aragorn, Legolas, Gimli, Frodo and Éowyn and the Balrog's by `art/key-art/` | the models' looks, and the Fellowship before the Balrog |
@@ -59,6 +60,11 @@ The rest, the concept names written into the interface's sentences and the docs,
 1. Find each with `git grep -n "<name>" packages/client packages/sim/src` and replace it in the strings players see: `play.html`'s headings and buttons, the tooltips and panels in `packages/client/src`, and the reasons in `packages/sim/src/game/rules.ts`.
 2. Check the client's tests, which quote some of the sentences (`git grep -n "<name>" packages/client/test`).
 3. Rename the concept in `docs/design.md`, `docs/game-spec.md` and `docs/glossary.md`, and add a line to `CHANGELOG.md`.
+
+### The mentor
+
+1. Edit `packages/client/src/mentor.json`: `unit`, the id of the unit who mentors, whose display name and portrait the lessons show, and the lines, rewritten in the new mentor's voice. Content and numbers in a line are placeholders filled from the data, so a display name changed in `names.ts` reaches the lines without this step.
+2. Check the client's tests that quote the lines (`git grep -n "<old line>" packages/client/test`), and add a line to `CHANGELOG.md`.
 
 ### A unit's, monster's or summon's model
 
