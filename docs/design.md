@@ -942,7 +942,7 @@ Built from day one to:
    - *only the larger applies*, as only the strongest slow does: the simplest sum, but from 5 seconds into overtime Wounded does nothing, the dead-text fault Large once had.
 
    Every outcome can be explained from what's on screen (section 1) favours multiplying: a player who reads "50% less healing" sees half of what the heal would otherwise have been, whatever else cut it.
-10. **Lessons a first game didn't reach** (section 9, The first game), such as the One Ring's in a game that ends before 3-4: *open, for the user.* Left to the Compendium (as designed), or shown in the person's later games the first time their moment comes. Recommended: the first, which keeps the exception to the tooltip rule to the first game.
+10. **Lessons a first game didn't reach** (section 9, The first game), such as the One Ring's in a game that ends before 3-4: *chosen on 17 December 2026, by the user: left to the Compendium.* Showing them in later games was the other option; this keeps the exception to the tooltip rule to the first game.
 
 All numbers marked *(placeholder)* will be tuned during balancing.
 
