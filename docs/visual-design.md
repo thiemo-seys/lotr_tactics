@@ -52,7 +52,7 @@ For review, check a full stage track, active and inactive traits, an urgent time
 
 ### Gift selection
 
-Keep the artwork and the tier emblem prominent. The tier colour carries through to the frame, tag and effect numbers. The gold focus ring sits outside the frame so keyboard selection stays visible for all three tiers.
+Keep the artwork and the tier emblem prominent. Use a two-pixel metallic frame and a soft glow around the emblem. Match the metal, tag and effect numbers to the tier. The gold focus ring sits outside the frame so keyboard selection stays visible for all three tiers.
 
 ![Three Gold Gifts with keyboard shortcuts and reroll controls](visuals/gift-offer.png)
 
