@@ -181,13 +181,15 @@
 }
 
 .gift-card {
-  --frame: color-mix(in srgb, var(--tier) 72%, var(--surface));
+  --metal-light: color-mix(in srgb, var(--tier) 35%, white);
+  --metal-shadow: color-mix(in srgb, var(--tier) 42%, #100b05);
+  --frame: linear-gradient(160deg, var(--metal-light), var(--tier) 24%, var(--metal-shadow) 53%, var(--tier) 81%, var(--metal-shadow));
   position: relative;
   display: block;
   flex: none;
   width: max(calc(var(--u) * 268), 200px);
   min-height: calc(var(--u) * 360);
-  padding: 1px;
+  padding: 2px;
   font: inherit;
   color: var(--text);
   text-align: center;
@@ -205,7 +207,7 @@
 
 .gift-card:hover,
 .gift-card:focus-visible {
-  box-shadow: 0 0 0 2px var(--gold-bright), var(--shadow-3);
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--gold-bright), var(--shadow-3);
   transform: translateY(calc(var(--u) * -6));
 }
 
@@ -241,7 +243,7 @@
   height: 100%;
   overflow: hidden;
   background: var(--panel-wash);
-  border-radius: 11px;
+  border-radius: 10px;
 }
 
 .gc-tag {
@@ -335,7 +337,10 @@
   color: var(--tier);
   background: var(--panel-wash);
   border-radius: 50%;
-  box-shadow: 0 0 0 1px var(--tier), var(--shadow-2);
+  box-shadow:
+    0 0 0 2px var(--metal-light),
+    0 0 0 4px var(--surface),
+    0 0 16px color-mix(in srgb, var(--tier) 50%, transparent);
   transform: translateX(-50%);
 }
 
