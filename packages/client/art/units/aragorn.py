@@ -261,12 +261,14 @@ def head_ring(z, half):
     return left + right
 
 
-def head():
+def head(crown=None):
     with bone('head'):
         skull()
         face()
         beard()
         hair()
+        if crown is not None:
+            crown()
     joint('neck', NECK)
     joint('crown', CROWN)
 
@@ -605,9 +607,9 @@ CROWN_OUTLINE = [(-0.046, 1.742), (0.046, 1.742), (0.052, 1.787), (0.034, 1.768)
 CROWN_HUB = (0.0, 1.758)
 
 
-def standard():
+def standard(flag=None):
     with bone('hand_l'):
-        banner()
+        (flag or banner)()
     arm('left', L_SHOULDER, L_ELBOW, L_WRIST, L_FIST, V(0, 0, 1))
     top = POLE + V(0, 0, POLE_TOP)
     hold('l', L_FIST, top, top + V(0, -0.1, 0))
@@ -690,16 +692,16 @@ CLIPS = fit({
 }, pole='l', between=True)
 
 
-def build(spaulders=None):
+def build(spaulders=None, crown=None, flag=None):
     reset()
     make_materials()
     legs()
     torso()
-    head()
+    head(crown)
     mantle()
     cloak()
     anduril()
-    standard()
+    standard(flag)
     if spaulders is not None:
         spaulders()
     return Rig(bones={'cape': ('spine', 'cape_top', 'cape_hem')}, clips=CLIPS, max_bytes=MAX_BYTES['large'])
