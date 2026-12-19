@@ -9,6 +9,7 @@ import { fingerprint, replayRecord } from '../src/report.js';
 import { FakeHost, last, testMatch, type TestMatch } from './helpers.js';
 
 const IDLE = TIMERS.firstGameIdle;
+const REJOIN = TIMERS.firstGameRejoin;
 
 function firstGame(seed: number, testStart?: { stage: number; round: number; gold: number }): TestMatch {
   const host = new FakeHost();
@@ -55,6 +56,18 @@ function playOn(t: TestMatch): void {
 
 function toPersonsCouncilTurn(t: TestMatch): void {
   while (!personsTurn(t)) playOn(t);
+}
+
+const game = (t: TestMatch) => fingerprint(t.match.game.state);
+const seat0 = (t: TestMatch) => JSON.stringify(t.match.game.state.players[0]);
+
+function expectReplays(t: TestMatch): void {
+  const record = JSON.parse(JSON.stringify(t.match.record())) as MatchRecord;
+  const replay = replayRecord(record);
+  expect(replay.error).toBeNull();
+  expect(fingerprint(replay.match.game.state)).toBe(game(t));
+  expect(replay.match.record()).toEqual(record);
+  expect(replay.match.stepKind).toBe(t.match.stepKind);
 }
 
 function tunings(match: Match): BotTuning[] {
@@ -147,22 +160,7 @@ describe('server-spec 5.5: a first game waits for its person while they are conn
   });
 });
 
-describe('server-spec 5.5: a first game runs on its timers while the person is away or idle', () => {
-  it("runs on the usual timers, the seat's bot playing, while the person is disconnected, and waits again once they rejoin", () => {
-    const t = firstGame(36);
-    t.host.wait(5);
-    t.match.setConnected(0, false);
-    expect(t.match.game.state.players[0]!.board.some((u) => u !== null)).toBe(true);
-    expect(step(t).ms).toBe((TIMERS.planning - 5) * 1000);
-    wait(t, TIMERS.planning - 5);
-    expect(t.match.stepKind).toBe('fight');
-    expect(kinds(t)).toEqual(['start', 'connect', 'timeout']);
-    t.match.setConnected(0, true);
-    expect(last(t.inbox[0]!, 'state')!.state.step).toEqual({ kind: 'fight', ms: null });
-    wait(t, IDLE / 2);
-    expect(t.match.stepKind).toBe('fight');
-  });
-
+describe('server-spec 5.5: a first game runs on its timers while the person is idle', () => {
   it(`treats the person as idle after firstGameIdle (${IDLE} s) in one step, with a timeout input, and the bot plans at once`, () => {
     const t = firstGame(37);
     wait(t, IDLE - 0.001);
@@ -223,6 +221,139 @@ describe('server-spec 5.5: a first game runs on its timers while the person is a
     expect(council!.options.some((o) => o.pickedBy !== null && council!.groups[council!.group]!.includes(o.pickedBy))).toBe(false);
     expect(step(t).ms).toBe(TIMERS.councilPick * 1000);
     expect(council!.options.some((o) => o.pickedBy === 0)).toBe(true);
+  });
+});
+
+describe('server-spec 5.2 and 5.5: a disconnect in a first game hands the seat to its bot only when the step’s time runs out', () => {
+  it('leaves planning untouched, Gift offer and gold included, through a disconnect and a reconnect within the timer, with no bot action', () => {
+    const t = firstGame(36);
+    while (!(t.match.stepKind === 'planning' && t.match.game.state.players[0]!.giftOffer !== null)) playOn(t);
+    t.host.wait(5);
+    const before = { game: game(t), gold: t.match.game.state.players[0]!.gold, inputs: inputs(t).length };
+    t.match.setConnected(0, false);
+    expect(game(t)).toBe(before.game);
+    expect(step(t).ms).toBe((TIMERS.planning + TIMERS.giftOffer - 5) * 1000);
+    wait(t, 3);
+    wait(t, 3);
+    t.match.setConnected(0, true);
+    expect(last(t.inbox[0]!, 'state')!.state.step).toEqual({ kind: 'planning', ms: null });
+    wait(t, (TIMERS.planning + TIMERS.giftOffer) * 4);
+    expect(t.match.stepKind).toBe('planning');
+    expect(game(t)).toBe(before.game);
+    expect(t.match.game.state.players[0]!.gold).toBe(before.gold);
+    expect(t.match.game.state.players[0]!.giftOffer).not.toBeNull();
+    expect(kinds(t).slice(before.inputs)).toEqual(['connect', 'connect']);
+    expectReplays(t);
+  });
+
+  it("lets the seat's bot plan at the step's usual deadline while the person is still away, from then on only at each step's deadline, and waits again once they rejoin", () => {
+    const t = firstGame(37);
+    t.host.wait(5);
+    const before = seat0(t);
+    t.match.setConnected(0, false);
+    expect(step(t).ms).toBe((TIMERS.planning - 5) * 1000);
+    wait(t, TIMERS.planning - 5 - 0.001);
+    expect([t.match.stepKind, seat0(t)]).toEqual(['planning', before]);
+    wait(t, 0.001);
+    expect(t.match.stepKind).toBe('fight');
+    expect(kinds(t)).toEqual(['start', 'connect', 'timeout']);
+    expect(t.match.game.state.players[0]!.board.some((u) => u !== null)).toBe(true);
+    wait(t, step(t).ms! / 1000);
+    expect([t.match.game.state.round, t.match.stepKind]).toEqual([2, 'planning']);
+    const entered = seat0(t);
+    expect(step(t).ms).toBe(TIMERS.planning * 1000);
+    wait(t, TIMERS.planning - 0.001);
+    expect(seat0(t)).toBe(entered);
+    wait(t, 0.001);
+    expect(t.match.stepKind).toBe('fight');
+    expect(seat0(t)).not.toBe(entered);
+    expect(kinds(t)).toEqual(['start', 'connect', 'timeout', 'timeout', 'timeout']);
+    t.match.setConnected(0, true);
+    expect(last(t.inbox[0]!, 'state')!.state.step).toEqual({ kind: 'fight', ms: null });
+    wait(t, IDLE / 2);
+    expect(t.match.stepKind).toBe('fight');
+    expectReplays(t);
+  });
+
+  it(`gives a disconnect firstGameRejoin (${REJOIN} s) when the step's deadline has passed or is nearer, and a reconnect restarts the idle count`, () => {
+    const t = firstGame(38);
+    wait(t, IDLE - 5);
+    const before = game(t);
+    t.match.setConnected(0, false);
+    expect(step(t).ms).toBe(REJOIN * 1000);
+    wait(t, REJOIN - 0.001);
+    expect([t.match.stepKind, game(t)]).toEqual(['planning', before]);
+    t.match.setConnected(0, true);
+    expect(step(t)).toEqual({ kind: 'planning', ms: null });
+    wait(t, IDLE - 0.001);
+    expect([t.match.stepKind, game(t)]).toEqual(['planning', before]);
+    t.match.setConnected(0, false);
+    wait(t, REJOIN);
+    expect(t.match.stepKind).toBe('fight');
+    expect(game(t)).not.toBe(before);
+    expect(kinds(t)).toEqual(['start', 'connect', 'connect', 'connect', 'timeout']);
+    t.match.setConnected(0, true);
+    expect(step(t)).toEqual({ kind: 'fight', ms: null });
+    expectReplays(t);
+  });
+
+  it("waits out the rejoin time from a disconnect a moment before the step's deadline", () => {
+    const t = firstGame(39);
+    t.host.wait(TIMERS.planning - 2);
+    const before = game(t);
+    t.match.setConnected(0, false);
+    expect(step(t).ms).toBe(REJOIN * 1000);
+    wait(t, 2);
+    wait(t, REJOIN - 2 - 0.001);
+    expect([t.match.stepKind, game(t)]).toEqual(['planning', before]);
+    wait(t, 0.001);
+    expect(t.match.stepKind).toBe('fight');
+    expectReplays(t);
+  });
+
+  it("keeps the person's Council turn through a disconnect while the bots in their group pick each councilBotPick, and the seat's bot picks at the turn's deadline", () => {
+    const t = firstGame(41);
+    toPersonsCouncilTurn(t);
+    const council = () => t.match.game.state.council!;
+    const at = { round: t.match.game.state.round, group: council().group };
+    const bots = council().groups[at.group]!.filter((seat) => seat !== 0 && !council().options.some((o) => o.pickedBy === seat));
+    t.match.setConnected(0, false);
+    expect(personsTurn(t)).toBe(true);
+    for (let i = 0; i < bots.length; i++) wait(t, TIMERS.councilBotPick);
+    expect(bots.every((seat) => council().options.some((o) => o.pickedBy === seat))).toBe(true);
+    expect(personsTurn(t)).toBe(true);
+    t.match.setConnected(0, true);
+    expect(step(t)).toEqual({ kind: 'council', ms: null });
+    wait(t, IDLE / 2);
+    expect(personsTurn(t)).toBe(true);
+    const away = inputs(t).length;
+    t.match.setConnected(0, false);
+    expect(step(t).ms).toBe(REJOIN * 1000);
+    wait(t, REJOIN - 0.001);
+    expect(personsTurn(t)).toBe(true);
+    wait(t, 0.001);
+    expect(kinds(t).slice(away)).toEqual(['connect', 'timeout']);
+    expect([t.match.game.state.round, t.match.stepKind, council().group]).toEqual([at.round, 'council', at.group + 1]);
+    expect(council().options.some((o) => o.pickedBy === 0)).toBe(true);
+    expectReplays(t);
+  });
+
+  it('leaves an idle person’s seat with its bot through a disconnect and a reconnect, on the usual timers, until their next act', () => {
+    const t = firstGame(40);
+    wait(t, IDLE);
+    expect(t.match.stepKind).toBe('fight');
+    t.match.setConnected(0, false);
+    expect(step(t).ms).not.toBeNull();
+    wait(t, step(t).ms! / 1000);
+    expect(t.match.stepKind).toBe('planning');
+    expect(step(t).ms).toBe(TIMERS.planning * 1000);
+    t.match.setConnected(0, true);
+    expect(step(t).ms).toBe(TIMERS.planning * 1000);
+    wait(t, TIMERS.planning);
+    expect(t.match.stepKind).toBe('fight');
+    expect(t.match.act(0, { type: 'lock', locked: true }).ok).toBe(true);
+    expect(step(t)).toEqual({ kind: 'fight', ms: null });
+    expectReplays(t);
   });
 });
 

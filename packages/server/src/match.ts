@@ -75,6 +75,7 @@ export class Match {
   private readonly firstGame: boolean;
   private readonly idle = new Set<number>();
   private readonly activeAt = new Map<number, number>();
+  private readonly awayAt = new Map<number, number>();
 
   constructor(private readonly options: MatchOptions) {
     const seats = options.people.length;
@@ -120,7 +121,7 @@ export class Match {
   }
 
   view(seat: number): MatchView {
-    const due = this.awaited().length > 0 ? null : this.step.endsAt;
+    const due = this.awaited().length > 0 ? null : this.dueAt();
     const ms = due === null ? null : Math.max(0, due - this.options.host.now());
     return matchView(this.game.state, seat, { kind: this.step.kind, ms }, this.readySeats, this.firstGame);
   }
@@ -200,10 +201,13 @@ export class Match {
     this.handle({ kind: 'connect', seat, connected }, () => {
       this.connected[seat] = connected;
       if (connected) {
+        this.awayAt.delete(seat);
+        this.heard(seat, false);
         this.resend(seat);
         return;
       }
-      this.takeOver(seat);
+      this.awayAt.set(seat, this.options.host.now());
+      if (!this.firstGame) this.takeOver(seat);
       this.endEarly();
       this.broadcast();
     });
@@ -266,10 +270,10 @@ export class Match {
     if (this.step.kind === 'over') return;
     this.handle({ kind: 'timeout' }, () => {
       const step = this.step;
-      for (const seat of this.awaited()) {
-        this.idle.add(seat);
-        this.takeOver(seat);
-      }
+      const awaited = this.awaited();
+      const away = this.away();
+      for (const seat of awaited) this.idle.add(seat);
+      for (const seat of [...awaited, ...away]) this.takeOver(seat);
       if (this.step === step) this.endStep();
       this.broadcast();
     });
@@ -385,10 +389,18 @@ export class Match {
   }
 
   private botControlled(seat: number): boolean {
-    return !this.people[seat] || !this.connected[seat] || this.idle.has(seat);
+    return !this.people[seat] || this.idle.has(seat) || (!this.connected[seat] && !this.firstGame);
   }
 
   private awaited(): number[] {
+    return this.owing().filter((seat) => this.connected[seat]);
+  }
+
+  private away(): number[] {
+    return this.owing().filter((seat) => !this.connected[seat]);
+  }
+
+  private owing(): number[] {
     if (!this.firstGame) return [];
     return this.seats().filter((seat) => !this.botControlled(seat) && this.inGame(seat) && this.owes(seat));
   }
@@ -408,9 +420,14 @@ export class Match {
 
   private dueAt(): number | null {
     const awaited = this.awaited();
-    if (awaited.length === 0) return this.step.endsAt;
-    const idleMs = TIMERS.firstGameIdle * 1000;
-    return Math.min(...awaited.map((seat) => Math.max(this.step.startedAt, this.activeAt.get(seat) ?? -Infinity) + idleMs));
+    if (awaited.length > 0) {
+      const idleMs = TIMERS.firstGameIdle * 1000;
+      return Math.min(...awaited.map((seat) => Math.max(this.step.startedAt, this.activeAt.get(seat) ?? -Infinity) + idleMs));
+    }
+    const away = this.away();
+    if (away.length === 0 || this.step.endsAt === null) return this.step.endsAt;
+    const rejoinMs = Math.ceil(TIMERS.firstGameRejoin * 1000);
+    return Math.max(this.step.endsAt, Math.min(...away.map((seat) => (this.awayAt.get(seat) ?? -Infinity) + rejoinMs)));
   }
 
   private heard(seat: number, back: boolean): void {
