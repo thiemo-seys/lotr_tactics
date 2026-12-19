@@ -778,26 +778,27 @@ A game against bots that teaches a new player (`design.md` section 9, The first 
 - **Answered:** the page remembers in local storage (`lotr-tactics-first-game-done`) once its person chooses Normal game there, or gets a final place in any game but a test start. Without local storage, Play asks every time.
 - **The clock:** planning, the person's Council turn and their Gift offer have no time limit: the timer tile is the Ready button with no drain, the Council's chip has no seconds, and no last seconds tick. The fight step waits until the fight and its results have played.
 - **The mentor:** Gandalf, with his unit's name and portrait. `packages/client/src/mentor.json` names the mentor's unit and holds the lessons' lines (`docs/ip-swap.md`); a line names content and numbers through placeholders filled from the data, so a rename or a new number reaches it. Each line is at most 2 sentences and 150 characters, in his voice: plain, warm and a little dry, with at most a short phrase from the books.
-- **A lesson** is a card with the mentor's portrait, name and line, Got it, No more lessons, and for some a link that opens the Compendium at its entry. It stands beside what it points at, placed as a tooltip is, inside the corner of a target filling half the screen, or at the board's top left when it points at nothing; it takes no clicks but its own, and hides while something is dragged or another board is viewed. Tooltips work as usual round it.
-- **The mentor's mark** points: a dashed frame round an element of the page, or a dashed ring on the ground under a unit, with the mentor's rune at its edge. Dashed and pale, it isn't read as a drop's marker or a trait's sigil, and it holds still under reduced motion.
-- **When:** in planning and Councils only, one at a time. As each view comes, the page shows the first lesson below, in order, that it hasn't shown and whose moment holds in the person's own view (`server-spec.md` section 6), never in anything the view hides; what it lacks comes from earlier views: the first planning and Council are the first the page saw, a round cost HP if planning's HP fell, and buying is a shop card gone as gold fell. Items, Merging, Traits and Captains hold in planning only, the last three not while a Gift offer covers the board. A lesson closes on Got it, or when its moment no longer holds; either way it isn't shown again in that game. No more lessons closes it and shows none for the rest of the game, which stays a first game.
+- **A lesson** is a card with the mentor's portrait, name and line, Got it, No more lessons, and for some a link that opens the Compendium at its entry. Its body lets clicks and drags through to what is under it; only its buttons and link take them. It hides while something is dragged or another board is viewed. Tooltips work as usual round it.
+- **Where the card goes:** where the layout leaves room, never over what it points at, the person's board half or bench with their units' labels, the top bar, bottom tiles, shop bar, trait tracker, or a Gift offer's or Council's options, pick order and titles. Of its places (`lesson-dock.ts`) covering none of those, it takes the one nearest what it points at; with none, the one covering least, the players list counting for little.
+- **The mentor's mark** points: a dashed frame round an element of the page, kept inside the window, or a dashed ring on the ground under a unit, with the mentor's rune at its edge. Dashed and pale, it isn't read as a drop's marker or a trait's sigil, and it holds still under reduced motion.
+- **When:** in planning and Councils only, one at a time. As each view comes, the page shows the first lesson below, in order, that it hasn't shown and whose moment holds in the person's own view (`server-spec.md` section 6), never in anything the view hides; what it lacks comes from earlier views: the first planning and Council are the first the page saw, a round cost HP if planning's HP fell, buying is a shop card gone as gold fell, and buying XP is XP or a level gained as gold fell. Items, Merging, Traits and Captains hold in planning only, the last three not while a Gift offer covers the board. A lesson closes on Got it, or when its moment no longer holds; either way it isn't shown again in that game. No more lessons closes it and shows none for the rest of the game, which stays a first game.
 - **Kept:** the lessons shown, and No more lessons, are kept in session storage with the seat, so a reload or a rejoin doesn't show them again. Each first game shows them afresh.
 
-| Lesson | Its moment | Points at | What it says |
+| Lesson | Its moment | Points at | Compendium |
 |---|---|---|---|
-| Welcome | The game's first planning | Ready | Nothing moves on until Ready; fights play themselves, and the person's part is between them |
-| The board | Planning, with a unit on the bench and room on the board | The board count | Only units on the board fight, as many as the level; the bench waits |
-| The shop | Planning, with gold for a shop card and nothing bought this game | The shop | Gold buys units, and each round brings more gold and a new shop |
-| Items | A component in the person's items | The item tray | An item dragged onto a unit arms it, and two components on one unit make a combined item. Compendium: Items |
-| Merging | Two 1★ copies of a unit owned | Both copies | A third copy makes a 2★, and a shop card glows when buying it would. Compendium: Rules, Units |
-| Traits | A trait active on the person's board | Its line in the trait tracker | Units sharing a trait gain its bonus at each breakpoint, and pointing at the line says what. Compendium: that trait |
-| HP | Planning after a round that cost the person HP | HP | Losing costs HP, more for each enemy left standing, and at 0 the person is out. Compendium: Rules, Rounds |
-| Gifts | A Gift offer | The offer | A Gift lasts the whole game, so choose for the board |
-| Levels and interest | Planning, with Buy XP allowed and affordable | Buy XP, then the gold | A level fits one more unit and brings costlier ones; gold kept earns interest. Compendium: Rules, Gold |
-| Selling | Planning, with a full bench | The shop bar | A unit dropped on the shop sells for all it cost |
-| The Council | The person's first Council | The options | Lowest HP picks first, two at a time, and each unit brings an item, some a Ring of Power |
-| Captains | A Captain on the person's board | That Captain | A Captain lifts the allies in its file, which pointing at it shows. Compendium: Captain |
-| The One Ring | A Council offering the One Ring | Its option | It grows stronger each round it is worn, and so do its drawbacks; nobody has to take it |
+| Welcome | The game's first planning | Ready | — |
+| The board | Planning, with a unit on the bench and room on the board | The board count | — |
+| The shop | Planning, with gold for a shop card, and nothing bought yet this round | The shop | — |
+| Items | A component in the person's items | The item tray | Items |
+| Merging | Two 1★ copies of a unit owned | Both copies | Rules, Units |
+| Traits | A trait active on the person's board | Its line in the trait tracker | The trait |
+| HP | Planning after a round that cost the person HP | HP | Rules, Rounds |
+| Gifts | A Gift offer | The offer, or Choose a Gift while it is put away | — |
+| Levels and interest | Planning, with Buy XP allowed and affordable, until the person first buys XP | Buy XP, then the gold | Rules, Gold |
+| Selling | Planning, with a full bench | The shop bar | — |
+| The Council | The person's first Council, until their pick | The options, or Back to the Council while it is put away | — |
+| Captains | A Captain on the person's board | That Captain | Captain |
+| The One Ring | A Council whose options included the One Ring at its start, whether or not it is still there | Its option, or once taken the seal of whoever took it | — |
 
 - **No lesson:** streaks, rerolls and the lock, Smith's Tongs, the Recipes grid, other players' boards, trait rules but the Captain's file, each Ring of Power, the One Ring's Corruption and exits, ghost fights and the damage meter: their tooltips, cues and Compendium entries teach them.
 
