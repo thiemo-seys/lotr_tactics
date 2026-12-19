@@ -1,4 +1,4 @@
-import type { ComponentId, RingOfPowerId } from './items.js';
+import { MAX_ITEMS, type ComponentId, type RingOfPowerId } from './items.js';
 import type { TemplateId } from './templates.js';
 
 type Widen<T> = T extends boolean
@@ -60,3 +60,24 @@ export const BOT = {
 } as const;
 
 export type BotTuning = Widen<typeof BOT>;
+
+export const FIRST_GAME_BOTS: Partial<BotTuning> = {
+  levelTargets: [
+    { stage: 2, round: 1, level: 3 },
+    { stage: 2, round: 5, level: 4 },
+    { stage: 3, round: 2, level: 5 },
+    { stage: 4, round: 1, level: 6 },
+    { stage: 5, round: 1, level: 7 },
+    { stage: 6, round: 1, level: 8 },
+  ],
+  rollFromStage: 5,
+  maxRerollsPerRound: 6,
+  panicHp: 30,
+  focusTraits: 1,
+  captainLead: 0,
+  guardPrey: false,
+  tongsMinItems: MAX_ITEMS + 1,
+  gifts: { ...BOT.gifts, rerollBelow: 0 },
+};
+
+export const FIRST_GAME_BOT_TUNING: BotTuning = { ...BOT, ...FIRST_GAME_BOTS };

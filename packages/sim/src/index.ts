@@ -59,5 +59,7 @@ export type {
   PoolView,
   RoundReport,
 } from './game/game.js';
+export { BOT, FIRST_GAME_BOTS, FIRST_GAME_BOT_TUNING } from './data/bots.js';
+export type { BotTuning } from './data/bots.js';
 export { Bot } from './bots/bot.js';
 export { Autopilot, playBotGame } from './bots/autopilot.js';

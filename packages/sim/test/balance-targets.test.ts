@@ -27,6 +27,7 @@ const TARGETS: BalanceTargets = {
   rings: { stat: 'top4Pct', within: 10 },
   gifts: { stat: 'top4Pct', within: 10 },
   gameSeconds: { target: 1800, within: 300 },
+  firstGame: { averagePlace: { min: 1.8, max: 2.6 }, minTop4Pct: 85 },
 };
 
 const TIMERS: StepTimers = { councilPick: 15, planning: 30, giftOffer: 15, fightHold: 1, results: 4, slack: 2 };

@@ -1,29 +1,23 @@
 import { playBotGame } from '../src/bots/autopilot.js';
-import { BOT, type BotTuning } from '../src/data/bots.js';
+import { alternating, firstGame, firstGameVerdict, sideTable, tallyPlaces } from './head-to-head.js';
+import { Tally } from './targets.js';
 
-const games = Number(process.argv[2] ?? 100);
-const firstSeed = Number(process.argv[3] ?? 1);
-const changes = JSON.parse(process.argv[4] ?? '{}') as Record<string, unknown>;
-for (const key of Object.keys(changes)) if (!(key in BOT)) throw new Error(`BOT has no field ${key}.`);
-const sides = { A: BOT, B: { ...BOT, ...changes } as BotTuning };
+const PLAYERS = 8;
+const isFirstGame = process.argv.includes('--first-game');
+const args = process.argv.slice(2).filter((arg) => arg !== '--first-game');
+const games = Number(args[0] ?? 100);
+const firstSeed = Number(args[1] ?? 1);
+const matchup = isFirstGame ? firstGame(PLAYERS) : alternating(JSON.parse(args[2] ?? '{}') as Record<string, unknown>);
 
-const totals = { A: { sum: 0, count: 0, top4: 0, wins: 0 }, B: { sum: 0, count: 0, top4: 0, wins: 0 } };
-const sideOf = (seed: number, seat: number): 'A' | 'B' => ((seed + seat) % 2 === 0 ? 'A' : 'B');
-
+const totals = { A: new Tally(), B: new Tally() };
+const started = performance.now();
 for (let seed = firstSeed; seed < firstSeed + games; seed++) {
-  const { game } = playBotGame(seed, 8, undefined, (seat) => sides[sideOf(seed, seat)]);
-  for (const player of game.state.players) {
-    const t = totals[sideOf(seed, player.seat)];
-    t.sum += player.placement!;
-    t.count++;
-    if (player.placement! <= 4) t.top4++;
-    if (player.placement === 1) t.wins++;
-  }
+  const { game } = playBotGame(seed, PLAYERS, undefined, (seat) => matchup.tuning[matchup.sideOf(seed, seat)]);
+  tallyPlaces(matchup, seed, game.state.players.map((p) => ({ seat: p.seat, placement: p.placement! })), totals);
 }
+const seconds = (performance.now() - started) / 1000;
 
-console.log(`${games} games from seed ${firstSeed}; B changes ${JSON.stringify(changes)}`);
-console.log('  side  average  top 4    win  count');
-for (const [side, t] of Object.entries(totals)) {
-  const pct = (n: number) => `${Math.round((100 * n) / t.count)}%`.padStart(5);
-  console.log(`  ${side.padEnd(4)}  ${(t.sum / t.count).toFixed(2).padStart(7)}  ${pct(t.top4)}  ${pct(t.wins)}  ${String(t.count).padStart(5)}`);
-}
+console.log(`${games} games from seed ${firstSeed}; ${matchup.title}`);
+for (const line of sideTable(totals)) console.log(line);
+if (isFirstGame) for (const line of firstGameVerdict(totals.A)) console.log(line);
+console.log(`${seconds.toFixed(1)} s, ${((1000 * seconds) / games).toFixed(0)} ms a game`);

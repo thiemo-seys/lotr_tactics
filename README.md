@@ -26,6 +26,7 @@ Playable: whole games on the game server, against 7 bots or in lobbies of up to 
 
 - `docker compose up -d --build`: build and run the game behind Caddy with HTTPS for `DOMAIN` (in `.env`); `docker build -t lotr-tactics .` builds the image alone (Deploying below).
 - `pnpm --filter @lotr-tactics/sim versus [games] [first seed] '[json changes]'`: play bots against bots with some of `data/bots.ts`'s numbers changed, swapping seats each game, and compare their average places.
+- `pnpm --filter @lotr-tactics/sim versus [games] [first seed] --first-game`: play one bot by `data/bots.ts` against seven by `FIRST_GAME_BOTS`, the lone seat moving each game, and compare its place and top-4 rate with the first game's target.
 - `pnpm --filter @lotr-tactics/sim golden-trailers [base] [head]`: check that each commit from `base` (default `origin/main`) to `head` (default `HEAD`) that changes a golden hash has a `Golden:` trailer naming it, as CI does for a pull request.
 - `pnpm --filter @lotr-tactics/sim test:engines`: check the golden hashes in Firefox, WebKit and Chromium, as CI's `golden-engines` workflow does for a change to the sim or the toolchain, after `pnpm --filter @lotr-tactics/sim exec playwright install --with-deps --only-shell firefox webkit chromium`. It never updates them.
 - `pnpm size [--update]`: the size ratchet alone, which `pnpm lint` also runs: source files in lines (`scripts/size-budget.json`) and docs in words (`scripts/doc-budget.json`); `--update` lowers budgets to files that shrank and drops those now within the cap.
