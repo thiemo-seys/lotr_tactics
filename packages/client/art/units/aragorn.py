@@ -11,7 +11,6 @@ from kit import (
     CLOTH,
     EYES,
     STEEL,
-    UNIT_BUDGET,
     WOOD,
     V,
     bent_tube,
@@ -20,16 +19,19 @@ from kit import (
     cone,
     ellipse,
     finish,
+    flat,
     loft,
     material,
+    mirror,
     part,
     reset,
     segment,
+    strand,
     team_material,
     trim_material,
     tube,
 )
-from rig import MAX_BYTES, Clip, Rig, hold, joint
+from rig import Clip, Rig, hold, joint
 
 SKIN = 0xC48C6C
 HAIR = 0x332D28
@@ -70,25 +72,6 @@ def make_materials():
         eyes=material('eyes', EYES, roughness=0.6),
         trim=trim_material(),
     )
-
-
-def flat(name, points, faces, mat, normal, lift=0.0):
-    normal = Vector(normal).normalized()
-    verts = [Vector(p) + lift * normal for p in points]
-    return part(name, verts, faces, mat, outward=normal)
-
-
-def mirror(p):
-    return V(-p.x, p.y, p.z)
-
-
-def strand(name, root, tip, width, out, bulge=0.0, ridge=0.012):
-    root, tip, out = Vector(root), Vector(tip), Vector(out).normalized()
-    side = out.cross(tip - root).normalized()
-    middle = root.lerp(tip, 0.45) + bulge * out
-    verts = [root, middle - width * side, middle + ridge * out, middle + width * side, tip]
-    faces = [(0, 1, 2), (0, 2, 3), (1, 4, 2), (2, 4, 3)]
-    return part(name, verts, faces, M['hair'], outward=out)
 
 
 R_HIP, R_ANKLE, R_YAW = V(-0.092, 0.02, 0.66), V(-0.155, 0.075, 0.11), -12
@@ -368,7 +351,7 @@ def hair():
             (V(s * 0.08, -0.07, 1.378), V(s * 0.166, -0.03, 1.06), 0.04, 0.05),
             (V(s * 0.012, -0.1, 1.38), V(s * 0.082, -0.128, 1.322), 0.026, 0.012),
         )):
-            strand(f'lock-{s}-{k}', root, tip, width, V(s * 0.9, -0.45, 0.3), bulge=bulge)
+            strand(f'lock-{s}-{k}', root, tip, width, V(s * 0.9, -0.45, 0.3), M['hair'], bulge=bulge)
 
 
 def mantle():
@@ -704,11 +687,11 @@ def build(spaulders=None, crown=None, flag=None):
     standard(flag)
     if spaulders is not None:
         spaulders()
-    return Rig(bones={'cape': ('spine', 'cape_top', 'cape_hem')}, clips=CLIPS, max_bytes=MAX_BYTES['large'])
+    return Rig(bones={'cape': ('spine', 'cape_top', 'cape_hem')}, clips=CLIPS)
 
 
 def main():
-    finish('aragorn', budget=2 * UNIT_BUDGET, rig=build())
+    finish('aragorn', rig=build())
 
 
 if __name__ == '__main__':

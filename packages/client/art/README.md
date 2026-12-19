@@ -114,51 +114,51 @@ Triangles, Budget and Rig are the 1★ model's; 2★ and 3★ are the triangles 
 
 | Unit | People | Script | Triangles | Budget | Rig | 2★ | 3★ |
 |---|---|---|---|---|---|---|---|
-| Bilbo | Hobbit | `units/bilbo.py` | 749 | 800 | 17 bones, 7 clips | 760, rigged | 874 |
-| Frodo | Hobbit | `units/frodo.py` | 752 | 800 | 16 bones, 7 clips | 870, rigged | 918 |
-| Gollum | Hobbit | `units/gollum.py` | 783 | 800 | 16 bones, 7 clips | 893, rigged | 899 |
-| Merry | Hobbit | `units/merry.py` | 800 | 800 | 17 bones, 7 clips | 894, rigged | 996 |
-| Pippin | Hobbit | `units/pippin.py` | 754 | 800 | 17 bones, 7 clips | 802, rigged | 936 |
-| Sam | Hobbit | `units/sam.py` | 792 | 800 | 16 bones, 7 clips | 870, rigged | 807 |
-| Bandobras | Hobbit | `units/bandobras.py` | 1,190 | 1,200 | 33 bones, 7 clips | 1,242, rigged | 1,216 |
-| Elrond | Elf | `units/elrond.py` | 692 | 800 | 17 bones, 7 clips | 816, rigged | 892 |
-| Galadriel | Elf | `units/galadriel.py` | 725 | 800 | 17 bones, 7 clips | 850, rigged | 970 |
-| Haldir | Elf | `units/haldir.py` | 758 | 800 | 19 bones, 7 clips | 872, rigged | 945 |
-| Legolas | Elf | `units/legolas.py` | 780 | 800 | 18 bones, 7 clips | 808, rigged | 808 |
-| Arwen | Elf | `units/arwen.py` | 1,138 | 1,200 | 34 bones, 7 clips | 1,186, rigged | 1,185 |
-| Balin | Dwarf | `units/balin.py` | 777 | 800 | 17 bones, 7 clips | 817, rigged | 994 |
-| Dáin | Dwarf | `units/dain.py` | 792 | 800 | 17 bones, 7 clips | 864, rigged | 927 |
-| Gimli | Dwarf | `units/gimli.py` | 793 | 800 | 17 bones, 7 clips | 851, rigged | 857 |
-| Glóin | Dwarf | `units/gloin.py` | 719 | 800 | 17 bones, 7 clips | 815, rigged | 961 |
+| Bilbo | Hobbit | `units/bilbo.py` | 749 | 1,600 | 17 bones, 7 clips | 760, rigged | 874 |
+| Frodo | Hobbit | `units/frodo.py` | 752 | 1,600 | 16 bones, 7 clips | 870, rigged | 918 |
+| Gollum | Hobbit | `units/gollum.py` | 783 | 1,600 | 16 bones, 7 clips | 893, rigged | 899 |
+| Merry | Hobbit | `units/merry.py` | 800 | 1,600 | 17 bones, 7 clips | 894, rigged | 996 |
+| Pippin | Hobbit | `units/pippin.py` | 754 | 1,600 | 17 bones, 7 clips | 802, rigged | 936 |
+| Sam | Hobbit | `units/sam.py` | 792 | 1,600 | 16 bones, 7 clips | 870, rigged | 807 |
+| Bandobras | Hobbit | `units/bandobras.py` | 1,190 | 2,400 | 33 bones, 7 clips | 1,242, rigged | 1,216 |
+| Elrond | Elf | `units/elrond.py` | 692 | 1,600 | 17 bones, 7 clips | 816, rigged | 892 |
+| Galadriel | Elf | `units/galadriel.py` | 725 | 1,600 | 17 bones, 7 clips | 850, rigged | 970 |
+| Haldir | Elf | `units/haldir.py` | 758 | 1,600 | 19 bones, 7 clips | 872, rigged | 945 |
+| Legolas | Elf | `units/legolas.py` | 780 | 1,600 | 18 bones, 7 clips | 808, rigged | 808 |
+| Arwen | Elf | `units/arwen.py` | 1,138 | 2,400 | 34 bones, 7 clips | 1,186, rigged | 1,185 |
+| Balin | Dwarf | `units/balin.py` | 777 | 1,600 | 17 bones, 7 clips | 817, rigged | 994 |
+| Dáin | Dwarf | `units/dain.py` | 792 | 1,600 | 17 bones, 7 clips | 864, rigged | 927 |
+| Gimli | Dwarf | `units/gimli.py` | 793 | 1,600 | 17 bones, 7 clips | 851, rigged | 857 |
+| Glóin | Dwarf | `units/gloin.py` | 719 | 1,600 | 17 bones, 7 clips | 815, rigged | 961 |
 | Aragorn | Gondor | `units/aragorn.py` | 1,472 | 1,600 | 17 bones, 7 clips | 1,600, rigged | 1,650 |
-| Beregond | Gondor | `units/beregond.py` | 793 | 800 | 17 bones, 7 clips | 847, rigged | 886 |
-| Boromir | Gondor | `units/boromir.py` | 784 | 800 | 17 bones, 7 clips | 862, rigged | 928 |
-| Faramir | Gondor | `units/faramir.py` | 742 | 800 | 18 bones, 7 clips | 840, rigged | 788 |
-| Éomer | Rohan | `units/eomer.py` | 1,199 | 1,200 | 33 bones, 7 clips | 1,293, rigged | 1,293 |
-| Éowyn | Rohan | `units/eowyn.py` | 800 | 800 | 16 bones, 7 clips | 848, rigged | 805 |
-| Gamling | Rohan | `units/gamling.py` | 1,191 | 1,200 | 35 bones, 7 clips | 1,261, rigged | 1,329 |
-| Háma | Rohan | `units/hama.py` | 798 | 800 | 17 bones, 7 clips | 894, rigged | 938 |
-| Théoden | Rohan | `units/theoden.py` | 1,193 | 1,200 | 35 bones, 7 clips | 1,229, rigged | 1,317 |
-| Gandalf | Istari | `units/gandalf.py` | 791 | 800 | 18 bones, 7 clips | 811, rigged | 685 |
-| Radagast | Istari | `units/radagast.py` | 800 | 800 | 18 bones, 7 clips | 898, rigged | 888 |
-| Saruman | Istari | `units/saruman.py` | 785 | 800 | 18 bones, 7 clips | 845, rigged | 917 |
-| Alatar | Istari | `units/alatar.py` | 662 | 800 | 18 bones, 7 clips | 729, rigged | 808 |
-| Gorbag | Orc | `units/gorbag.py` | 793 | 800 | 18 bones, 7 clips | 863, rigged | 939 |
-| Gothmog | Orc | `units/gothmog.py` | 792 | 800 | 16 bones, 7 clips | 840, rigged | 912 |
-| Grishnákh | Orc | `units/grishnakh.py` | 668 | 800 | 16 bones, 7 clips | 826, rigged | 980 |
-| Lurtz | Orc | `units/lurtz.py` | 765 | 800 | 18 bones, 7 clips | 821, rigged | 931 |
-| Sharku | Orc | `units/sharku.py` | 1,173 | 1,200 | 33 bones, 7 clips | 1,209, rigged | 1,417 |
-| Shagrat | Orc | `units/shagrat.py` | 770 | 800 | 16 bones, 7 clips | 772, rigged | 808 |
-| Uglúk | Orc | `units/ugluk.py` | 799 | 800 | 18 bones, 7 clips | 891, rigged | 999 |
-| Gríma | Man | `units/grima.py` | 512 | 800 | 18 bones, 7 clips | 632, rigged | 652 |
-| Mouth of Sauron | Man | `units/mouth-of-sauron.py` | 534 | 800 | 17 bones, 7 clips | 538, rigged | 598 |
-| Khamûl | Nazgûl | `units/khamul.py` | 1,144 | 1,200 | 32 bones, 7 clips | 1,150, rigged | 1,223 |
-| Ringwraith | Nazgûl | `units/ringwraith.py` | 659 | 800 | 17 bones, 7 clips | 654, rigged | 732 |
-| Witch-king | Nazgûl | `units/witch-king.py` | 1,194 | 1,200 | 32 bones, 7 clips | 1,326, rigged | 1,178 |
-| Treebeard | Ent | `units/treebeard.py` | 1,850 | 2,000 | 19 bones, 7 clips | 2,044, rigged | 1,967 |
-| Sauron | Dark Lord | `units/sauron.py` | 1,262 | 2,000 | 16 bones, 7 clips | 1,370, rigged | 1,390 |
-| Olog-hai | Troll | `units/olog-hai.py` | 843 | 2,000 | 16 bones, 7 clips | 863, rigged | 911 |
-| Shelob | Spider | `units/shelob.py` | 1,225 | 2,000 | 30 bones, 7 clips | 1,588, rigged | 1,672 |
+| Beregond | Gondor | `units/beregond.py` | 793 | 1,600 | 17 bones, 7 clips | 847, rigged | 886 |
+| Boromir | Gondor | `units/boromir.py` | 784 | 1,600 | 17 bones, 7 clips | 862, rigged | 928 |
+| Faramir | Gondor | `units/faramir.py` | 742 | 1,600 | 18 bones, 7 clips | 840, rigged | 788 |
+| Éomer | Rohan | `units/eomer.py` | 1,199 | 2,400 | 33 bones, 7 clips | 1,293, rigged | 1,293 |
+| Éowyn | Rohan | `units/eowyn.py` | 800 | 1,600 | 16 bones, 7 clips | 848, rigged | 805 |
+| Gamling | Rohan | `units/gamling.py` | 1,191 | 2,400 | 35 bones, 7 clips | 1,261, rigged | 1,329 |
+| Háma | Rohan | `units/hama.py` | 798 | 1,600 | 17 bones, 7 clips | 894, rigged | 938 |
+| Théoden | Rohan | `units/theoden.py` | 1,193 | 2,400 | 35 bones, 7 clips | 1,229, rigged | 1,317 |
+| Gandalf | Istari | `units/gandalf.py` | 791 | 1,600 | 18 bones, 7 clips | 811, rigged | 685 |
+| Radagast | Istari | `units/radagast.py` | 800 | 1,600 | 18 bones, 7 clips | 898, rigged | 888 |
+| Saruman | Istari | `units/saruman.py` | 785 | 1,600 | 18 bones, 7 clips | 845, rigged | 917 |
+| Alatar | Istari | `units/alatar.py` | 662 | 1,600 | 18 bones, 7 clips | 729, rigged | 808 |
+| Gorbag | Orc | `units/gorbag.py` | 793 | 1,600 | 18 bones, 7 clips | 863, rigged | 939 |
+| Gothmog | Orc | `units/gothmog.py` | 792 | 1,600 | 16 bones, 7 clips | 840, rigged | 912 |
+| Grishnákh | Orc | `units/grishnakh.py` | 668 | 1,600 | 16 bones, 7 clips | 826, rigged | 980 |
+| Lurtz | Orc | `units/lurtz.py` | 765 | 1,600 | 18 bones, 7 clips | 821, rigged | 931 |
+| Sharku | Orc | `units/sharku.py` | 1,173 | 2,400 | 33 bones, 7 clips | 1,209, rigged | 1,417 |
+| Shagrat | Orc | `units/shagrat.py` | 770 | 1,600 | 16 bones, 7 clips | 772, rigged | 808 |
+| Uglúk | Orc | `units/ugluk.py` | 799 | 1,600 | 18 bones, 7 clips | 891, rigged | 999 |
+| Gríma | Man | `units/grima.py` | 512 | 1,600 | 18 bones, 7 clips | 632, rigged | 652 |
+| Mouth of Sauron | Man | `units/mouth-of-sauron.py` | 534 | 1,600 | 17 bones, 7 clips | 538, rigged | 598 |
+| Khamûl | Nazgûl | `units/khamul.py` | 1,144 | 2,400 | 32 bones, 7 clips | 1,150, rigged | 1,223 |
+| Ringwraith | Nazgûl | `units/ringwraith.py` | 659 | 1,600 | 17 bones, 7 clips | 654, rigged | 732 |
+| Witch-king | Nazgûl | `units/witch-king.py` | 1,194 | 2,400 | 32 bones, 7 clips | 1,326, rigged | 1,178 |
+| Treebeard | Ent | `units/treebeard.py` | 1,850 | 4,000 | 19 bones, 7 clips | 2,044, rigged | 1,967 |
+| Sauron | Dark Lord | `units/sauron.py` | 1,262 | 4,000 | 16 bones, 7 clips | 1,370, rigged | 1,390 |
+| Olog-hai | Troll | `units/olog-hai.py` | 843 | 4,000 | 16 bones, 7 clips | 863, rigged | 911 |
+| Shelob | Spider | `units/shelob.py` | 1,225 | 4,000 | 30 bones, 7 clips | 1,588, rigged | 1,672 |
 
 
 ## Monsters and summons

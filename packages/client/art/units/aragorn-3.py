@@ -160,7 +160,7 @@ def standard():
 def main():
     aragorn.build(crown=crown, flag=standard)
     unbound()
-    finish('aragorn-3', budget=2 * BOOK_BUDGET)
+    finish('aragorn-3', budget=BOOK_BUDGET)
 
 
 if __name__ == '__main__':

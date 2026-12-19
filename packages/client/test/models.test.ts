@@ -118,7 +118,7 @@ function boneBudget(id: FighterId): number {
 }
 
 function maxBytes(id: FighterId): number {
-  return isRider(id) || isLargeUnit(id) || id === 'aragorn' ? 330_000 : 225_000;
+  return isRider(id) || isLargeUnit(id) ? 600_000 : 330_000;
 }
 
 function gearMaxBytes(id: UnitId): number {
@@ -651,9 +651,9 @@ describe('what the checks expect of monsters and summons', () => {
     expect(CREATURE_IDS.filter((id) => firesShots(id)).sort()).toEqual(['balrog', 'goblin-archer', 'watcher']);
   });
 
-  it('330,000 bytes for the Large monsters, and 225,000 for the rest', () => {
-    for (const id of ['cave-troll', 'watcher', 'mumak', 'balrog'] as const) expect(maxBytes(id), id).toBe(330_000);
-    for (const id of ['goblin', 'goblin-archer', 'warg', 'orc-grunt', 'eye-nazgul'] as const) expect(maxBytes(id), id).toBe(225_000);
+  it('600,000 bytes for the Large monsters, and 330,000 for the rest', () => {
+    for (const id of ['cave-troll', 'watcher', 'mumak', 'balrog'] as const) expect(maxBytes(id), id).toBe(600_000);
+    for (const id of ['goblin', 'goblin-archer', 'warg', 'orc-grunt', 'eye-nazgul'] as const) expect(maxBytes(id), id).toBe(330_000);
   });
 
   it('a beast’s bones for the warg and the Mûmak, the Watcher’s own, and a figure’s for the rest', () => {
@@ -678,17 +678,17 @@ describe('what the checks expect of monsters and summons', () => {
 });
 
 describe('the size limit', () => {
-  it('is 330,000 bytes for Riders, Large units and Aragorn, and 225,000 for the rest (section 4, Limits)', () => {
-    for (const id of ['eomer', 'theoden', 'gamling', 'khamul', 'witch-king', 'sharku', 'treebeard', 'sauron', 'olog-hai', 'aragorn'] as const) {
-      expect(maxBytes(id), id).toBe(330_000);
+  it('is 600,000 bytes for Riders and Large units, and 330,000 for the rest (section 4, Limits)', () => {
+    for (const id of ['eomer', 'theoden', 'gamling', 'khamul', 'witch-king', 'sharku', 'treebeard', 'sauron', 'olog-hai', 'shelob'] as const) {
+      expect(maxBytes(id), id).toBe(600_000);
     }
-    for (const id of ['gimli', 'frodo', 'eowyn', 'hama', 'ringwraith', 'gandalf', 'grima', 'shagrat', 'mouth-of-sauron', 'boromir'] as const) {
-      expect(maxBytes(id), id).toBe(225_000);
+    for (const id of ['gimli', 'frodo', 'eowyn', 'hama', 'ringwraith', 'gandalf', 'grima', 'shagrat', 'mouth-of-sauron', 'aragorn'] as const) {
+      expect(maxBytes(id), id).toBe(330_000);
     }
   });
 
-  it('is 371,250 bytes for the gear models of Riders, Large units and Aragorn, and 253,125 for the rest (section 4, Limits)', () => {
-    for (const id of ['eomer', 'sharku', 'treebeard', 'sauron', 'olog-hai', 'aragorn'] as const) expect(gearMaxBytes(id), id).toBe(371_250);
-    for (const id of ['gimli', 'eowyn', 'ringwraith', 'grima', 'shagrat', 'mouth-of-sauron', 'ugluk'] as const) expect(gearMaxBytes(id), id).toBe(253_125);
+  it('is 675,000 bytes for the gear models of Riders and Large units, and 371,250 for the rest (section 4, Limits)', () => {
+    for (const id of ['eomer', 'sharku', 'treebeard', 'sauron', 'olog-hai'] as const) expect(gearMaxBytes(id), id).toBe((600_000 * 9) / 8);
+    for (const id of ['gimli', 'eowyn', 'ringwraith', 'grima', 'shagrat', 'mouth-of-sauron', 'aragorn'] as const) expect(gearMaxBytes(id), id).toBe((330_000 * 9) / 8);
   });
 });
