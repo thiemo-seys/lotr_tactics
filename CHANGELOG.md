@@ -97,7 +97,7 @@ What changes in the game for the people who play it: new content, changed rules 
 
 ### Bots
 
-- **New** In a first game the bots play gentler: they level a level later, roll later and less, chase one trait, and leave Captains' files, the Nazgûl's prey, Smith's Tongs and Gift rerolls alone, so a new player usually finishes in the top 4.
+- **New** In a first game the bots play gentler: they stay a level lower, roll later and less, chase one trait, and leave Captains' files, the Nazgûl's prey, Smith's Tongs and Gift rerolls alone, so a new player usually finishes in the top 4.
 - **Changed** Bots value Isengard for the breeding pits: more the earlier in the game they can start it, and more for each stack already in their pits, so a bot that starts it early keeps it.
 - **Changed** A bot keeping the unit the Nazgûl would hunt out of its front row counts its breeding pits stacks in working out which unit that is.
 
@@ -107,6 +107,7 @@ What changes in the game for the people who play it: new content, changed rules 
 - **Changed** The top bar's buttons look the same on the menu as in a game.
 - **Fix** Ticks in the settings and the name of the chosen battle music can be read in a game again.
 - **New** The first game: Play asks "First game?" until you finish a game or choose a normal one, and Learn to play starts one at any time. Nothing moves on until you are Ready, the bots play gentler, and Gandalf gives lessons: short lines the first time something comes up, such as your first pair of copies or your first Council, each pointing at what it is about with a dashed frame or ring, with Got it and No more lessons.
+- **New** The first game: Play asks "First game?" until you finish a game or choose a normal one, and Learn to play starts one at any time. Nothing moves on until you pick or press Ready, the bots play gentler, and Gandalf gives lessons: short lines the first time something comes up, such as your first pair of copies or your first Council, each pointing at what it is about with a dashed frame or ring, with Got it and No more lessons.
 - **Changed** Gifts have metallic frames in their tier colour. Gift choices, the Codex, damage meter and About screen share the shop’s dark panels and fine borders. Both Compendium looks use the same headings and search controls. Lórien keeps its light pages.
 - **Changed** The round tracker, player list, traits, level, gold, timer and tooltips now match the shop. A gold rim marks the current round.
 - **Changed** The lobby and shop now share the Council’s lighting. Shop cards have thinner frames and more room for long names, and the item tray and recipes use matching dark panels.
@@ -140,7 +141,7 @@ What changes in the game for the people who play it: new content, changed rules 
 - **New** A Wounded unit has a cracked heart among the icons on its label, and a unit card in a fight lists each poison on the unit, with its poisoner and damage a second, and Wounded, with how much less healing it receives.
 - **New** A poison's damage number has a drop of venom before it. The event log has lines for a poison, Wounded and each tick of a poison's damage, which names whose poison it was, and a heal on a Wounded unit says so; the damage meter counts a poison's damage for its poisoner, after its death too.
 - **New** The fight viewer has a lair board with all seven Mordor units, Shelob among them.
-- **Changed** The loading screen before your first game waits only for what round 1-1 can show: the 1-cost units and their portraits, the goblins, the arena, and the item components' and Smith's Tongs' art. Everything else loads behind it while you play, cheapest units first; a unit you see before its model has arrived stands in as a pawn for a moment.
+- **Changed** The loading screen before a game waits only for what round 1-1 can show: the 1-cost units and their portraits, the goblins, the arena, and the item components' and Smith's Tongs' art. Everything else loads behind it while you play, cheapest units first; a unit you see before its model has arrived stands in as a pawn for a moment.
 - **Changed** Browsers keep the game's models, arenas, portraits, item art and music between visits, and download them again only when they change, so the game starts much sooner the second time.
 - **Changed** Smith's Tongs are no longer in the item tray, where they looked like an item: they hang on an iron rack of their own beside it, under "Take off items", and the rack keeps their empty place, which says you have none, once they are used. Another player's are set apart after their items in the bar over their board.
 - **Changed** The board count moves from the top-left corner into the level's tile above the shop, beside your XP. While your board has room for more units in planning it turns red, pulses and says how many, such as "+1 free", even with nothing on the bench to fill them.
