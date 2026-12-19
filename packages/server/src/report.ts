@@ -50,7 +50,7 @@ export function matchReport(match: Match, info: { readonly version: string; read
 }
 
 export function fingerprint(state: GameState): string {
-  const view = matchView(state, 0, { kind: 'over', ms: null }, []);
+  const view = matchView(state, 0, { kind: 'over', ms: null }, [], false);
   const text = JSON.stringify({
     stage: state.stage,
     round: state.round,
@@ -104,6 +104,7 @@ export function replayRecord(record: MatchRecord, count = record.inputs.length):
     host,
     send: () => {},
     ...(record.testStart === undefined ? {} : { testStart: record.testStart }),
+    ...(record.firstGame === undefined ? {} : { firstGame: record.firstGame }),
   });
   const inputs = record.inputs.slice(0, count);
   for (let i = 0; i < inputs.length; i++) {
@@ -126,6 +127,7 @@ function checkRecord(record: MatchRecord): void {
     Array.isArray(record.people) &&
     Array.isArray(record.connected) &&
     (record.testStart === undefined || [record.testStart.stage, record.testStart.round, record.testStart.gold].every(Number.isInteger)) &&
+    (record.firstGame === undefined || typeof record.firstGame === 'boolean') &&
     Array.isArray(record.inputs) &&
     record.inputs.every((input) => typeof input === 'object' && input !== null && typeof input.kind === 'string' && typeof input.at === 'number');
   if (!ok) throw new Error('That is not a match record: it needs a seed, people, connected and inputs.');

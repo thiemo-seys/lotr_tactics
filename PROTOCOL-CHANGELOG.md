@@ -46,6 +46,10 @@ A client-only change, such as to a panel, a model or a sound, doesn't change the
 - **Rules** A player's shop rolls and Gift units leave out the units they own at 3★ on the bench or the board, with weight 0 and no draw added or taken away, so games in which someone owns a 3★ play out differently; Councils and the starting kit leave nothing out.
 - **Messages** New `ping`, client to server, with an `id`, a whole number from 0 to 2³² − 1, and `pong`, server to client, its answer with the same id, for the performance stats' round trip. The server answers a `ping` from a welcomed connection in a lobby or out of one and changes nothing else; a `ping` without such an id is malformed.
 - **Meaning** The fight step's `ms` (in `MatchView`, server to client) holds 6 seconds of results instead of 4; the client works out when every fight of the round has ended from it, less its results and slack.
+- **Messages** `create` (client to server) takes an optional `firstGame`, a boolean, that makes the lobby a first game (`docs/server-spec.md` section 5.5): a game against bots with gentler bots, whose steps wait for the person while they are connected. It goes with `seed` and `testStart` as they go with each other; a `firstGame` that isn't a boolean makes the `create` malformed.
+- **Messages** `MatchView` (in `state`, server to client) carries `firstGame`, true in a first game.
+- **Meaning** `StepView.ms` (in `MatchView`, server to client) is null in a first game while its step waits for the person: their Council turn, planning and the fight step, while they are connected and not idle. Once they are disconnected or idle, it counts down as in any game.
+- **Meaning** `refused` (server to client) for `join` has a new reason, "That game is for one person.", for a first game's lobby, before its start and after.
 
 ## Version 1 (game 0.1.0)
 

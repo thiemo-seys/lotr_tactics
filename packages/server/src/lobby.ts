@@ -22,6 +22,13 @@ function fail(reason: string): ActionResult {
   return { ok: false, reason };
 }
 
+export interface LobbySetup {
+  readonly testStart?: TestStart;
+  readonly firstGame?: boolean;
+}
+
+export const FIRST_GAME_ALONE = 'That game is for one person.';
+
 export function cleanName(name: string, seat: number): string {
   const clean = [...name.replace(/\p{Cc}/gu, '').trim()].slice(0, LOBBY.nameLength).join('').trim();
   return clean === '' ? `Player ${seat + 1}` : clean;
@@ -38,8 +45,12 @@ export class Lobby {
     private readonly host: Host,
     private readonly seed: GameSeed,
     private readonly log: Logger,
-    private readonly testStart?: TestStart,
+    private readonly setup: LobbySetup = {},
   ) {}
+
+  get firstGame(): boolean {
+    return this.setup.firstGame === true;
+  }
 
   get started(): boolean {
     return this.match !== null;
@@ -114,7 +125,8 @@ export class Lobby {
       host: this.host,
       send: (to, message) => this.members[to]?.client?.send(message),
       log: (entry) => this.log({ ...entry, lobby: this.code }),
-      ...(this.testStart === undefined ? {} : { testStart: this.testStart }),
+      ...(this.setup.testStart === undefined ? {} : { testStart: this.setup.testStart }),
+      ...(this.firstGame ? { firstGame: true } : {}),
     });
     this.broadcast();
     this.match.start();
