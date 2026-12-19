@@ -1,6 +1,7 @@
 import { BOT, type BotTuning } from '../data/bots.js';
 import { createGame, type Game, type GameState, type RoundReport } from '../game/game.js';
 import { Bot } from './bot.js';
+import type { GameSeed } from '../rng.js';
 
 const EVERY_SEAT = () => true;
 
@@ -10,7 +11,7 @@ export class Autopilot {
 
   constructor(
     private readonly game: Game,
-    seed: number,
+    seed: GameSeed,
     tuning: (seat: number) => BotTuning = () => BOT,
   ) {
     this.bots = Array.from({ length: game.state.players.length }, (_, seat) => new Bot(seat, seed, tuning(seat)));
@@ -51,7 +52,7 @@ export class Autopilot {
 }
 
 export function playBotGame(
-  seed: number,
+  seed: GameSeed,
   players = 8,
   afterPlanning?: (state: GameState) => void,
   tuning?: (seat: number) => BotTuning,

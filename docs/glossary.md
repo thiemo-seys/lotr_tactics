@@ -121,7 +121,7 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Due | Scheduled in the queue for a given tick. | `sim-spec.md` 6.4 |
 | Living | Alive: Health above 0. A living unit counts towards a fight going on, summons included. | `sim-spec.md` 9.1, 13 |
 | Move | One hex of movement, taking 15 ticks, and the verb for it. The unit claims the hex as it starts. See *step* in section 11. | `sim-spec.md` 11 |
-| Seeded generator | The fight's or game's random number generator (mulberry32), started from a seed. Each game-layer stream has its own generator. | `sim-spec.md` 4; `game-spec.md` 4 |
+| Seeded generator | A random number generator started from a seed: a fight's mulberry32, or each game-layer stream's SHA-256. | `sim-spec.md` 4; `game-spec.md` 4 |
 | Roll (chance) | One draw from the generator against a chance, such as a dodge or crit roll. It succeeds when `rng() < chance`. | `sim-spec.md` 4 |
 | Golden hash | A hash of the event logs of a kind of fight, keyed by its name such as `mirrors`, or of a whole bot game, pinned in a test snapshot so that a change that alters fights or games shows. Every snapshot entry in the sim's and the server's tests is one. | `sim-spec.md` 15 |
 | Golden trailer | The `Golden:` line with the other trailers at the end of a commit message, naming each golden hash the commit changes, by its key, and saying why. CI checks each commit of a pull request for it. | `sim-spec.md` 15 |

@@ -152,9 +152,9 @@ describe('golden hashes', () => {
     });
     expect(games).toMatchInlineSnapshot(`
       [
-        "87cd9558",
-        "76a1d01",
-        "fe3669e8",
+        "f9cbbaa0",
+        "88f77734",
+        "adc9cc5b",
       ]
     `);
   });

@@ -1,4 +1,4 @@
-import { RING_OF_POWER_IDS, UNIT_IDS, type GameState, type Phase } from '@lotr-tactics/sim';
+import { RING_OF_POWER_IDS, UNIT_IDS, isGameSeed, type GameState, type Phase } from '@lotr-tactics/sim';
 import type { Host } from './host.js';
 import { errorInfo, type ErrorInfo } from './log.js';
 import { Match, type MatchRecord } from './match.js';
@@ -122,7 +122,7 @@ function checkRecord(record: MatchRecord): void {
   const ok =
     typeof record === 'object' &&
     record !== null &&
-    Number.isInteger(record.seed) &&
+    isGameSeed(record.seed) &&
     Array.isArray(record.people) &&
     Array.isArray(record.connected) &&
     (record.testStart === undefined || [record.testStart.stage, record.testStart.round, record.testStart.gold].every(Number.isInteger)) &&

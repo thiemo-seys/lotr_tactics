@@ -1,3 +1,5 @@
+import { sha256 } from './sha256.js';
+
 export type Rng = () => number;
 
 export function createRng(seed: number): Rng {
@@ -15,11 +17,32 @@ export function roll(rng: Rng, chance: number): boolean {
   return rng() < chance;
 }
 
-export function deriveSeed(seed: number, stream: number): number {
-  let h = (seed ^ Math.imul(stream + 1, 0x9e3779b9)) >>> 0;
-  h = Math.imul(h ^ (h >>> 16), 0x85ebca6b);
-  h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
-  return (h ^ (h >>> 16)) >>> 0;
+export type GameSeed = number | string;
+
+const SEED_TEXT = /^[0-9A-Za-z-]{1,64}$/;
+const WORD_RANGE = 4294967296;
+
+export function isGameSeed(seed: unknown): seed is GameSeed {
+  if (typeof seed === 'number') return Number.isSafeInteger(seed);
+  return typeof seed === 'string' && SEED_TEXT.test(seed);
+}
+
+function asciiBytes(text: string): number[] {
+  return Array.from(text, (character) => character.charCodeAt(0));
+}
+
+export function createStreamRng(seed: GameSeed, stream: number): Rng {
+  const prefix = `${String(seed)}/${stream}/`;
+  let block = 0;
+  let words: number[] = [];
+  let next = 0;
+  return () => {
+    if (next === words.length) {
+      words = sha256(asciiBytes(`${prefix}${block++}`));
+      next = 0;
+    }
+    return words[next++]! / WORD_RANGE;
+  };
 }
 
 export function randomInt(rng: Rng, count: number): number {

@@ -1,3 +1,4 @@
+import { isGameSeed } from '@lotr-tactics/sim';
 import { PROTOCOL_VERSION, type ClientMessage, type ServerMessage, type TestStart } from '@lotr-tactics/server';
 import { checkVersions, type Versions } from './handshake.js';
 import { NetStats, utf8Bytes } from './net-stats.js';
@@ -14,7 +15,7 @@ export interface Connection {
   ping?(): void;
 }
 
-export function againstBots(name: string, seed: number | null = null, testStart: TestStart | null = null): ClientMessage[] {
+export function againstBots(name: string, seed: string | null = null, testStart: TestStart | null = null): ClientMessage[] {
   return [
     { type: 'create', name, ...(seed === null ? {} : { seed }), ...(testStart === null ? {} : { testStart }) },
     { type: 'start' },
@@ -32,10 +33,8 @@ export function linkTestStart(hash: URLSearchParams): TestStart | null {
   return { stage, round: inStage, gold: gold === null ? 0 : Number(gold) };
 }
 
-export function linkSeed(text: string | null): number | null {
-  if (text === null || !/^\d+$/.test(text)) return null;
-  const seed = Number(text);
-  return seed < 0x100000000 ? seed : null;
+export function linkSeed(text: string | null): string | null {
+  return text !== null && isGameSeed(text) ? text : null;
 }
 
 export const PAGE_VERSIONS: Versions = { protocol: PROTOCOL_VERSION, build: __BUILD_ID__ };

@@ -1,4 +1,4 @@
-import { Autopilot, createGame, type Action, type ActionResult, type Game } from '@lotr-tactics/sim';
+import { Autopilot, createGame, type Action, type ActionResult, type Game, type GameSeed } from '@lotr-tactics/sim';
 import { MATCH, TIMERS, longestShown } from './config.js';
 import { CouncilPace } from './council-pace.js';
 import type { Host } from './host.js';
@@ -7,7 +7,7 @@ import type { ServerMessage } from './protocol.js';
 import { matchView, roundRecord, type MatchView, type RoundRecord, type StepKind } from './view.js';
 
 export interface MatchOptions {
-  readonly seed: number;
+  readonly seed: GameSeed;
   readonly people: readonly boolean[];
   readonly connected: readonly boolean[];
   readonly host: Host;
@@ -33,7 +33,7 @@ export type MatchInput =
   | { readonly kind: 'step'; readonly at: number };
 
 export interface MatchRecord {
-  readonly seed: number;
+  readonly seed: GameSeed;
   readonly people: readonly boolean[];
   readonly connected: readonly boolean[];
   readonly testStart?: TestStart;

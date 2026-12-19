@@ -1,4 +1,4 @@
-import type { Action, ActionResult } from '@lotr-tactics/sim';
+import type { Action, ActionResult, GameSeed } from '@lotr-tactics/sim';
 import { LOBBY } from './config.js';
 import type { Host } from './host.js';
 import type { Logger } from './log.js';
@@ -36,7 +36,7 @@ export class Lobby {
   constructor(
     readonly code: string,
     private readonly host: Host,
-    private readonly seed: number,
+    private readonly seed: GameSeed,
     private readonly log: Logger,
     private readonly testStart?: TestStart,
   ) {}

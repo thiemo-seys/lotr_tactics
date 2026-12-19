@@ -9,7 +9,7 @@ import { COMPONENTS, type ItemId } from '../data/items.js';
 import { COUNCIL, MATCHMAKING, PLAYERS, STARTING_KIT, type RoundType } from '../data/rounds.js';
 import { FORGE } from '../data/traits.js';
 import { UNITS, type Cost, type UnitId } from '../data/units.js';
-import { createRng, deriveSeed, randomInt, randomSeed, shuffle, type Rng } from '../rng.js';
+import { createStreamRng, isGameSeed, randomInt, randomSeed, shuffle, type GameSeed, type Rng } from '../rng.js';
 import { pickGroups, rollCouncilOptions, type CouncilOption } from './council.js';
 import { pairPlayers } from './matchmaking.js';
 import { placeOf, unitAt, type Place } from './places.js';
@@ -24,7 +24,7 @@ import { nextRound, playerDamage, pveRound, roundType } from './schedule.js';
 export type { FightReport, RoundGold, RoundReport } from './reports.js';
 
 export interface GameConfig {
-  readonly seed: number;
+  readonly seed: GameSeed;
   readonly players: number;
 }
 
@@ -108,12 +108,12 @@ class GameImpl implements Game, GameState {
 
   constructor(config: GameConfig) {
     validate(config);
-    this.rng = createRng(deriveSeed(config.seed, GAME_STREAM));
+    this.rng = createStreamRng(config.seed, GAME_STREAM);
     const context = { pool: this.pool, ring: this.ring, nextUnitId: () => this.nextUnitId++ };
     this.players = Array.from(
       { length: config.players },
       (_, seat) =>
-        new Player(seat, context, createRng(deriveSeed(config.seed, SHOP_STREAM + seat)), createRng(deriveSeed(config.seed, GIFT_STREAM + seat))),
+        new Player(seat, context, createStreamRng(config.seed, SHOP_STREAM + seat), createStreamRng(config.seed, GIFT_STREAM + seat)),
     );
     this.giveStartingKits();
     this.startRound();
@@ -476,7 +476,7 @@ function remember(player: Player, opponent: number): void {
 }
 
 function validate(config: GameConfig): void {
-  if (!Number.isInteger(config.seed)) throw new Error(`The seed must be an integer, not ${config.seed}.`);
+  if (!isGameSeed(config.seed)) throw new Error(`The seed must be a safe integer or 1 to 64 letters, digits and hyphens, not ${String(config.seed)}.`);
   if (!Number.isInteger(config.players) || config.players < PLAYERS.min || config.players > PLAYERS.max) {
     throw new Error(`A game has ${PLAYERS.min} to ${PLAYERS.max} players, not ${config.players}.`);
   }
