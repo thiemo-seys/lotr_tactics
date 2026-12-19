@@ -1,4 +1,4 @@
-import type { Action } from '@lotr-tactics/sim';
+import { isGameSeed, type Action } from '@lotr-tactics/sim';
 import type { TestStart } from './match.js';
 import type { MatchView, RoundRecord } from './view.js';
 
@@ -8,7 +8,7 @@ export const DEV_BUILD = 'dev';
 
 export type ClientMessage =
   | { readonly type: 'hello'; readonly protocol: number }
-  | { readonly type: 'create'; readonly name: string; readonly seed?: number; readonly testStart?: TestStart }
+  | { readonly type: 'create'; readonly name: string; readonly seed?: string; readonly testStart?: TestStart }
   | { readonly type: 'join'; readonly code: string; readonly name: string }
   | { readonly type: 'rejoin'; readonly code: string; readonly token: string }
   | { readonly type: 'start' }
@@ -55,7 +55,7 @@ export function parseClientMessage(text: string): ClientMessage | null {
       return Number.isSafeInteger(data.protocol) ? { type: 'hello', protocol: data.protocol as number } : null;
     case 'create':
       if (!isText(data.name)) return null;
-      if (data.seed !== undefined && !isSeed(data.seed)) return null;
+      if (data.seed !== undefined && !isSeedText(data.seed)) return null;
       if (data.testStart !== undefined && !isTestStart(data.testStart)) return null;
       return {
         type: 'create',
@@ -72,7 +72,7 @@ export function parseClientMessage(text: string): ClientMessage | null {
     case 'ready':
       return { type: data.type };
     case 'ping':
-      return isSeed(data.id) ? { type: 'ping', id: data.id } : null;
+      return isPingId(data.id) ? { type: 'ping', id: data.id } : null;
     case 'act':
       return isRecord(data.action) && typeof data.action.type === 'string' ? { type: 'act', action: data.action as unknown as Action } : null;
     default:
@@ -84,7 +84,11 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function isSeed(value: unknown): value is number {
+function isSeedText(value: unknown): value is string {
+  return typeof value === 'string' && isGameSeed(value);
+}
+
+function isPingId(value: unknown): value is number {
   return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value < 0x100000000;
 }
 

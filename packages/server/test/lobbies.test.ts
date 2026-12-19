@@ -1,7 +1,9 @@
+import type { GameSeed } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
 import { LOBBY, SERVER, TIMERS } from '../src/config.js';
 import { Lobbies, OUT_OF_DATE } from '../src/lobbies.js';
 import { cleanName, type Client } from '../src/lobby.js';
+import type { LogEntry } from '../src/log.js';
 import { DEV_BUILD, PROTOCOL_VERSION, type ServerMessage } from '../src/protocol.js';
 import { FakeHost, last } from './helpers.js';
 
@@ -247,11 +249,11 @@ describe('closing lobbies', () => {
   it('plays a chosen seed only on a server that takes chosen seeds', () => {
     const { lobbies, say } = setup();
     const refused = new FakeClient();
-    say(refused, { type: 'create', name: 'Frodo', seed: 7 });
+    say(refused, { type: 'create', name: 'Frodo', seed: '7' });
     expect(refused.last('refused')).toEqual({ type: 'refused', request: 'create', reason: "This server doesn't take chosen seeds." });
     expect(lobbies.count).toBe(0);
 
-    const firstShop = (seed: number | undefined, randomSeed: number) => {
+    const firstShop = (seed: string | undefined, randomSeed: GameSeed) => {
       const lobbies = new Lobbies(new FakeHost(), { chosenSeeds: true, seed: () => randomSeed });
       const client = new FakeClient();
       lobbies.receive(client, JSON.stringify({ type: 'hello', protocol: PROTOCOL_VERSION }));
@@ -259,9 +261,22 @@ describe('closing lobbies', () => {
       lobbies.receive(client, JSON.stringify({ type: 'start' }));
       return client.last('state')!.state.me.shop;
     };
-    expect(firstShop(7, 1)).toEqual(firstShop(7, 2));
-    expect(firstShop(7, 1)).not.toEqual(firstShop(undefined, 1));
-    expect(firstShop(undefined, 7)).toEqual(firstShop(7, 1));
+    expect(firstShop('7', 1)).toEqual(firstShop('7', 2));
+    expect(firstShop('7', 1)).not.toEqual(firstShop(undefined, 1));
+    expect(firstShop(undefined, 7)).toEqual(firstShop('7', 1));
+  });
+
+  it("draws a game's seed as 16 bytes from random, in hex (section 4)", () => {
+    let draws = 0;
+    const host = { now: () => 0, random: () => (draws++ % 16) / 16, token: () => 'token' };
+    const logs: LogEntry[] = [];
+    const lobbies = new Lobbies(host, { log: (entry) => logs.push(entry) });
+    const client = new FakeClient();
+    lobbies.receive(client, JSON.stringify({ type: 'hello', protocol: PROTOCOL_VERSION }));
+    lobbies.receive(client, JSON.stringify({ type: 'create', name: 'Frodo' }));
+    lobbies.receive(client, JSON.stringify({ type: 'start' }));
+    const bytes = Array.from({ length: 16 }, (_, i) => (((LOBBY.codeLength + i) % 16) * 16).toString(16).padStart(2, '0'));
+    expect(logs.find((e) => e.event === 'match-started')?.seed).toBe(bytes.join(''));
   });
 
   it('plays a test start only on a server that takes chosen seeds', () => {
@@ -275,7 +290,7 @@ describe('closing lobbies', () => {
     const allowed = new Lobbies(new FakeHost(), { chosenSeeds: true });
     const client = new FakeClient();
     allowed.receive(client, JSON.stringify({ type: 'hello', protocol: PROTOCOL_VERSION }));
-    allowed.receive(client, JSON.stringify({ type: 'create', name: 'Frodo', seed: 7, testStart }));
+    allowed.receive(client, JSON.stringify({ type: 'create', name: 'Frodo', seed: '7', testStart }));
     allowed.receive(client, JSON.stringify({ type: 'start' }));
     const state = client.last('state')!.state;
     expect([state.stage, state.round, state.step.kind]).toEqual([3, 2, 'planning']);
@@ -330,10 +345,11 @@ describe('messages', () => {
       { type: 'join' },
       { type: 'join', code: 5, name: 'x' },
       { type: 'create', name: 'x'.repeat(201) },
-      { type: 'create', name: 'x', seed: 1.5 },
-      { type: 'create', name: 'x', seed: -1 },
-      { type: 'create', name: 'x', seed: 0x100000000 },
-      { type: 'create', name: 'x', seed: '7' },
+      { type: 'create', name: 'x', seed: 7 },
+      { type: 'create', name: 'x', seed: '' },
+      { type: 'create', name: 'x', seed: 'x'.repeat(65) },
+      { type: 'create', name: 'x', seed: '7/1' },
+      { type: 'create', name: 'x', seed: 'a b' },
       { type: 'create', name: 'x', testStart: { stage: 3, round: 2 } },
       { type: 'create', name: 'x', testStart: { stage: 0, round: 2, gold: 0 } },
       { type: 'create', name: 'x', testStart: { stage: 3, round: 2, gold: -1 } },

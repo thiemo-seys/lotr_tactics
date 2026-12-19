@@ -90,7 +90,7 @@ describe('bots', () => {
   });
 
   it('place by template and Range, not by class, and give items by template', () => {
-    const { game, bots } = botsUntil(6, 2, 1, 2);
+    const { game, bots } = botsUntil(16, 2, 1, 2);
     const me = playerOf(game, 0);
     const pool = poolOf(game);
     me.returnEverything();
@@ -114,7 +114,7 @@ describe('bots', () => {
   });
 
   it('give items to their attacker, caster and tank by role', () => {
-    const { game, bots } = botsUntil(6, 2, 1, 2);
+    const { game, bots } = botsUntil(38, 2, 1, 2);
     const me = playerOf(game, 0);
     const pool = poolOf(game);
     me.returnEverything();
@@ -136,7 +136,7 @@ describe('bots', () => {
 
   describe("use Smith's Tongs (section 11)", () => {
     function setup(tongs: number, held: Partial<Record<UnitId, ItemId[]>>, extra: UnitId[] = []) {
-      const { game, bots } = botsUntil(6, 2, 1, 2);
+      const { game, bots } = botsUntil(38, 2, 1, 2);
       const me = playerOf(game, 0);
       const pool = poolOf(game);
       me.returnEverything();
@@ -212,7 +212,7 @@ describe('bots', () => {
 
   describe('guard the unit that would be prey', () => {
     function setUp(opponent: readonly UnitId[], units: readonly UnitId[], carrier: UnitId) {
-      const game = createGame({ seed: 6, players: 2 });
+      const game = createGame({ seed: 9, players: 2 });
       skipTo(game, 2, 1);
       const me = playerOf(game, 0);
       me.returnEverything();
@@ -221,7 +221,7 @@ describe('bots', () => {
       me.gold = 0;
       units.forEach((id, i) => field(game, 0, id, { col: i % 7, row: i < 7 ? 0 : 1 }, id === carrier ? { items: ['blade', 'bow'] } : {}));
       opponent.forEach((id, col) => field(game, 1, id, { col, row: 3 }));
-      new Bot(0, 6).plan(game);
+      new Bot(0, 9).plan(game);
       const rows = boardRows(game, 0);
       expect(rows).toHaveLength(units.length);
       const prey = rows.find((b) => b.unit.unitId === carrier)!;

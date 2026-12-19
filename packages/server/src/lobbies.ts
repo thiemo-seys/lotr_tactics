@@ -1,3 +1,4 @@
+import type { GameSeed } from '@lotr-tactics/sim';
 import { LOBBY, SERVER } from './config.js';
 import type { Host } from './host.js';
 import { SILENT, errorInfo, type Logger } from './log.js';
@@ -6,7 +7,7 @@ import { DEV_BUILD, PROTOCOL_VERSION, parseClientMessage, type ClientMessage } f
 import type { GameReport } from './report.js';
 
 export interface LobbiesOptions {
-  readonly seed?: () => number;
+  readonly seed?: () => GameSeed;
   readonly chosenSeeds?: boolean;
   readonly log?: Logger;
   readonly version?: string;
@@ -15,6 +16,7 @@ export interface LobbiesOptions {
 
 export const BROKEN_GAME = 'Something went wrong with this game, and it has ended.';
 const SERVER_ERROR = 'Something went wrong on the server.';
+const SEED_BYTES = 16;
 export const OUT_OF_DATE = 'This page is out of date. Reload it to play.';
 
 export class Lobbies {
@@ -221,7 +223,7 @@ export class Lobbies {
     }
   }
 
-  private newSeed(): number {
-    return this.options.seed?.() ?? Math.floor(this.host.random() * 0x100000000);
+  private newSeed(): GameSeed {
+    return this.options.seed?.() ?? Array.from({ length: SEED_BYTES }, () => Math.floor(this.host.random() * 256).toString(16).padStart(2, '0')).join('');
   }
 }

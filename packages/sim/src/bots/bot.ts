@@ -26,7 +26,7 @@ import type { PlayerView } from '../game/player.js';
 import { copiesIn } from '../game/pool.js';
 import { addItem, checkAction } from '../game/rules.js';
 import { distance, fromPlacement, inFile } from '../hex.js';
-import { createRng, deriveSeed } from '../rng.js';
+import { createStreamRng, type GameSeed } from '../rng.js';
 import { TRAIT_IDS, focusTraits, traitsOf } from './focus.js';
 
 const BOT_STREAM = 100;
@@ -75,10 +75,10 @@ export class Bot {
 
   constructor(
     readonly seat: number,
-    seed: number,
+    seed: GameSeed,
     private readonly tuning: BotTuning = BOT,
   ) {
-    const rng = createRng(deriveSeed(seed, BOT_STREAM + seat));
+    const rng = createStreamRng(seed, BOT_STREAM + seat);
     this.taste = new Map(TRAIT_IDS.map((trait) => [trait, rng() * this.tuning.tasteWeight]));
   }
 

@@ -97,7 +97,7 @@ let loading = false;
 let connection: Connection | null = null;
 let botsGame = false;
 const test = { on: false, speed: 1 };
-let pendingBots: false | { readonly seed: number | null; readonly testStart: TestStart | null } = false;
+let pendingBots: false | { readonly seed: string | null; readonly testStart: TestStart | null } = false;
 const flow = new PlayFlow({
   send: (message) => connection?.send(message),
   fight: (playback, team) => scene.show(playback, team),
@@ -270,14 +270,14 @@ function startPage(): void {
   }
 }
 
-function playBots(seed: number | null = null, testStart: TestStart | null = null): void {
+function playBots(seed: string | null = null, testStart: TestStart | null = null): void {
   connection?.close();
   connection = null;
   flow.reset();
   pendingBots = { seed, testStart };
 }
 
-function startBots(seed: number | null, testStart: TestStart | null): void {
+function startBots(seed: string | null, testStart: TestStart | null): void {
   const socket = goOnline();
   botsGame = true;
   for (const message of againstBots(nameInput.value, seed, testStart)) socket.send(message);

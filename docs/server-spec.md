@@ -98,7 +98,7 @@ interface Host {
 
 - The Node server uses `performance.now`, `crypto.randomInt` and `crypto.randomUUID`.
 - Nothing has its own timers. The owner calls `update()` about every 100 ms, which runs anything whose time has come. Tests use a fake `Host` and move its clock forward.
-- A game's seed comes from `random`, unless the lobby was created with a chosen seed (section 9). It is never sent to clients.
+- A game's seed is 16 bytes from `random`, unless the lobby was created with a chosen seed (section 9). It is never sent to clients.
 
 ---
 
@@ -219,7 +219,7 @@ The protocol has a version of its own, `PROTOCOL_VERSION` in `protocol.ts`, sepa
 type ClientMessage =
   | { type: 'hello'; protocol: number }  // the first message on each connection
   | { type: 'create'; name: string; seed?: number; testStart?: { stage: number; round: number; gold: number } }
-      // seed: a whole number from 0 to 2³² − 1; testStart (section 5.4): stage and round whole numbers from 1 to 99, gold from 0 to 9999; both on a server that takes chosen seeds (section 9)
+      // seed: 1 to 64 letters, digits and hyphens; testStart (section 5.4): stage and round whole numbers from 1 to 99, gold from 0 to 9999; both on a server that takes chosen seeds (section 9)
   | { type: 'join'; code: string; name: string }
   | { type: 'rejoin'; code: string; token: string }
   | { type: 'start' }
@@ -345,7 +345,7 @@ The play page (`game-spec.md` section 12) talks to a `Connection`. The connectio
 
 ## 11. Known limits
 
-- **Fight seeds:** these come from the game generator (`game-spec.md` section 4). Someone with enough patience could search the 2³² seeds and predict shops. This is accepted for now. A fix is to draw fight seeds from a separate secret seed.
+- **Seeds:** the draws players see, fight seeds among them, give nothing away (`game-spec.md` section 4), and a server's 128-bit seeds are too many to search. A chosen seed (section 9) is as guessable as it is short.
 - **Clients are trusted to watch fights honestly:** a client can send `ready` at once. This only shortens the wait for everyone, which the timers allow anyway.
 
 ---
@@ -374,7 +374,7 @@ The play page (`game-spec.md` section 12) talks to a `Connection`. The connectio
 - A connection creating lobbies too quickly is refused, without holding up others, until time has passed.
 - Rejoining with a token, a wrong token, and dropping the older connection.
 - Idle lobbies closing.
-- A chosen seed refused by a server that doesn't take them, and on one that does, the same game for the same seed without drawing a seed of the server's own; seeds that aren't whole numbers from 0 to 2³² − 1 are malformed.
+- A chosen seed refused by a server that doesn't take them, and on one that does, the same game for the same seed without drawing a seed of the server's own; seeds other than 1 to 64 letters, digits and hyphens are malformed; a server's own is 32 hex digits.
 - A test start refused by a server that doesn't take chosen seeds, and on one that does, the game starting at that round's Council or planning with the gold given only to people; test starts out of range are malformed.
 - Malformed messages are refused without changing anything.
 - Every `hello` gets `welcome` with the server's protocol version and build; messages before a `hello` with the server's protocol version, or after one with another, are refused as out of date and open no lobby.

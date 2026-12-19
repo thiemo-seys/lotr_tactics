@@ -117,7 +117,9 @@ packages/sim/scripts/
   - each player's **shop generator**, used only for that player's shop rolls, so one player's rerolls don't change what another player's shop rolls;
   - the **game generator**, for the starting kits, matchmaking, fight seeds, Council options, their Rings of Power and pick order, loot, the forge of Erebor's components, automatic Council picks and ties for final places;
   - each player's **Gift generator**, for that player's Gift offers, rerolls, automatic picks and the random rewards of their Gifts.
-- Each stream's seed is `deriveSeed(seed, stream)`, a fixed integer hash of the game seed and the stream number: 0 for the game generator, 1 + seat for shop generators, 20 + seat for Gift generators. Bots use streams from 100 upwards for their own choices.
+- The game seed is a safe integer, read as its decimal digits, or 1 to 64 letters, digits and hyphens; the server's are 32 random hex digits (`server-spec.md` section 4).
+- Each stream is SHA-256 in counter mode: its block `n` is SHA-256 of the ASCII text `seed/stream/n`, whose eight big-endian 32-bit words, each over 2³², are its next eight numbers. Streams are 0 for the game generator, 1 + seat for shops, 20 + seat for Gifts, and from 100 up for bots.
+- Players see the game generator's draws, fight seeds among them, and their own shops and Gifts; SHA-256 keeps these from telling the seed, another stream or a later draw.
 - A fight's seed is a 32-bit integer drawn from the game generator.
 
 ---

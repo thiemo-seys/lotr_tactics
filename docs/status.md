@@ -17,7 +17,7 @@ Everything in scope in `sim-spec.md` section 1 is built.
 | Feature | State | Specified in | Main files |
 |---|---|---|---|
 | Hex maths | built | `sim-spec.md` 5 | `hex.ts` |
-| Seeded generator | built | `sim-spec.md` 4 | `rng.ts` |
+| Seeded generator | built | `sim-spec.md` 4 | `rng.ts`, `sha256.ts` |
 | Data files | built | `sim-spec.md` 2, 7 | `data/` |
 | Stats | built | `sim-spec.md` 7 | `combat/stats.ts` |
 | Combat loop: tick 0, action order, events, end of combat | built | `sim-spec.md` 6, 13, 14 | `combat/combat.ts`, `combat/events.ts`; its input, result and state types in `combat/interface.ts`, checking its input in `combat/validate.ts`, the queue and what a cast sets up in `combat/queue.ts`; units as they start a fight in `combat/fighters.ts`; damage amps, reductions and auras in `combat/modifiers.ts` |
@@ -70,7 +70,7 @@ The milestone in `server-spec.md` is built. Everything here but `server.ts` and 
 | Node server: WebSockets at `/ws`, the built client | built | `server-spec.md` 9 | `server.ts`, `main.ts` |
 | Caching: the client's files kept by browsers between visits, for good where their URL carries a hash of their content and revalidated otherwise, and text and models gzipped | built | `server-spec.md` 9, Caching | `server.ts`; the client's `assets.ts` and `vite.config.ts` |
 | Match records, logs and error reports: each match keeps its inputs, the server logs one line of JSON per event, an error closes only its own lobby with a report that plays the game again, and pages send their own reports with `POST /report`, shown in an error panel | built | `server-spec.md` 13; `game-spec.md` 12, Errors; `viewer-spec.md` 6 | `match.ts`, `report.ts`, `log.ts`, `lobbies.ts`, `server.ts`; `pnpm replay` in `scripts/replay.ts`; the client's `report.ts` and `ui/error-panel.ts` |
-| Chosen seeds: a server started with `--chosen-seeds`, as `pnpm dev`'s is, plays `play.html#bots&seed=7` from the same start again | built | `server-spec.md` 9 | `server.ts`, `main.ts`, `lobbies.ts` |
+| Chosen seeds: a server started with `--chosen-seeds`, as `pnpm dev`'s is, plays `play.html#bots&seed=7` from the same start | built | `server-spec.md` 9 | `server.ts`, `main.ts`, `lobbies.ts` |
 | Test starts: on such a server, `play.html#bots&seed=7&round=3-2&gold=50` starts a game against bots at round 3-2, the bots having played every seat up to it, with 50 gold more for the person | built | `game-spec.md` 12, Test starts; `server-spec.md` 5.4 | `match.ts`, `lobbies.ts`, `protocol.ts`, `Game.grantGold` in the sim, `connection.ts` |
 | Test mode: in a dev build, `play.html#bots&seed=7&test` adds the fight's speed (1×, 2×, 4×) and Skip, for the fight and then its results, to the play page's top bar; players' builds have neither | built | `game-spec.md` 12, Test mode | `test-mode.ts`, `play.ts`, `connection.ts` |
 | Deploying with Docker and Caddy | built | `README.md`, Deploying | `Dockerfile`, `compose.yaml`, `Caddyfile` |

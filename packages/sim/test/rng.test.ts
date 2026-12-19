@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { createRng, deriveSeed, pickWeighted, randomInt, randomSeed, roll, shuffle } from '../src/rng.js';
+import { createRng, createStreamRng, isGameSeed, pickWeighted, randomInt, randomSeed, roll, shuffle } from '../src/rng.js';
+import { sha256 } from '../src/sha256.js';
 
 function take(seed: number, count: number): number[] {
   const rng = createRng(seed);
@@ -59,19 +60,41 @@ describe('roll', () => {
   });
 });
 
-describe('deriveSeed', () => {
-  it('gives an unsigned 32-bit integer that depends on both the seed and the stream', () => {
-    const seeds = new Set<number>();
-    for (const seed of [0, 1, 2, -1]) {
-      for (let stream = 0; stream < 10; stream++) {
-        const derived = deriveSeed(seed, stream);
-        expect(Number.isInteger(derived) && derived >= 0 && derived < 2 ** 32).toBe(true);
-        seeds.add(derived);
-      }
+describe('createStreamRng, game-spec.md section 4', () => {
+  const ascii = (text: string) => Array.from(text, (c) => c.charCodeAt(0));
+  const words = (text: string) => sha256(ascii(text)).map((word) => word / 2 ** 32);
+
+  it('gives the words of SHA-256 of seed/stream/block, eight numbers to a block', () => {
+    const rng = createStreamRng('abc', 2);
+    const drawn = Array.from({ length: 10 }, () => rng());
+    expect(drawn).toEqual([...words('abc/2/0'), ...words('abc/2/1').slice(0, 2)]);
+  });
+
+  it('reads a whole number as its decimal digits', () => {
+    const fromNumber = createStreamRng(-7, 0);
+    const fromText = createStreamRng('-7', 0);
+    for (let i = 0; i < 20; i++) expect(fromNumber()).toBe(fromText());
+  });
+
+  it('gives a different sequence for another seed or another stream', () => {
+    const take = (seed: number | string, stream: number) => {
+      const rng = createStreamRng(seed, stream);
+      return Array.from({ length: 16 }, () => rng());
+    };
+    expect(take(123, 4)).toEqual(take(123, 4));
+    expect(take(123, 4)).not.toEqual(take(124, 4));
+    expect(take(123, 4)).not.toEqual(take(123, 5));
+  });
+});
+
+describe('isGameSeed, game-spec.md section 4', () => {
+  it('takes safe integers and 1 to 64 letters, digits and hyphens', () => {
+    for (const seed of [0, -1, Number.MAX_SAFE_INTEGER, '7', 'abc', 'A-1', '0123456789abcdef0123456789abcdef', 'x'.repeat(64)]) {
+      expect(isGameSeed(seed)).toBe(true);
     }
-    expect(seeds.size).toBe(40);
-    expect(deriveSeed(-1, 3)).toBe(deriveSeed(0xffffffff, 3));
-    expect(deriveSeed(123, 4)).toBe(deriveSeed(123, 4));
+    for (const seed of [1.5, Number.MAX_SAFE_INTEGER + 1, Number.NaN, '', 'x'.repeat(65), 'a b', '7/1', 'é', null, undefined, [7]]) {
+      expect(isGameSeed(seed)).toBe(false);
+    }
   });
 });
 
