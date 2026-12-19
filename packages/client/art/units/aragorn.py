@@ -5,7 +5,7 @@ import sys
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from clips import fit
+from clips import Body, Keys, arc, braced, fit, grounded
 from kit import (
     BOOTS,
     CLOTH,
@@ -27,7 +27,7 @@ from kit import (
     trim_material,
     tube,
 )
-from rig import Rig, hold, joint
+from rig import Clip, Rig, hold, joint
 
 SKIN = 0xC48C6C
 HAIR = 0x332D28
@@ -414,10 +414,43 @@ def banner():
         flat(name, points, TREE_FACES, M['mithril'], normal)
 
 
+def sword_cut(rig, rally=False):
+    b = Body(rig)
+    hit = rig.timing.release if rally else rig.timing.strike
+    end = hit + (18 if rally else 15)
+    k = Keys()
+    k.key(0, **b.still())
+
+    def blade_at(at, angle, yaw, tilt, roll=0):
+        axis, edge = arc(angle, yaw, tilt)
+        aim = rig.aim('r', axis, edge.lerp(edge.cross(axis), roll))
+        return b.arm('r', V(*at), aim, (0.85, 0.25, -0.65), world=1.0)
+
+    k.key(hit - 4, **blade_at((-0.41, 0.06, 1.25), -38 if rally else -22, 5, -24, 0.45),
+          hips=V(-2, 0, -6), spine=V(-6, 0, -14), head=V(5, 0, 13), cape=V(-5, 0, 0))
+    k.key(hit - 2, 'in', **blade_at((-0.4, -0.17, 1.23), 21, 8, -27, 0.2),
+          hips=V(1, 0, 2), spine=V(0, 0, -3), head=V(1, 0, 4))
+    k.key(hit - 1, 'linear', **blade_at((-0.32, -0.36, 1.13), 54, 11, -30))
+    k.key(hit, 'linear', **blade_at((-0.21, -0.48, 0.96), 90, 14, -30),
+          hips=V(3, 0, 6), spine=V(9, 0, 12), head=V(-7, 0, -11), cape=V(8, 0, 0))
+    k.key(hit + 3, 'out', **blade_at((-0.12, -0.43, 0.78), 119, 17, -30),
+          spine=V(12, 0, 17), head=V(-9, 0, -14), cape=V(12, 0, 0))
+    k.key(hit + 6, **blade_at((-0.15, -0.41, 0.77), 121, 15, -27))
+    k.key(hit + 9, **blade_at((-0.34, -0.27, 0.88), 92, 12, -22, 0.25),
+          hips=V(1, 0, 2), spine=V(6, 0, 5), head=V(-3, 0, -4), cape=V(4, 0, 0))
+    k.key(hit + 12, 'linear', **blade_at((-0.44, -0.16, 1.09), 37, 10, -14, 0.62))
+    k.key(end, **b.still())
+    if rally:
+        k.key(hit + 15, 'linear', **blade_at((-0.35, -0.09, 1.34), -5, 0, -6, 1),
+              spine=V(-7, 0, -3), head=V(-9, 0, 0), cape=V(5, 0, 0))
+        return Clip(end, grounded(rig, k), marks={'height': hit})
+    return braced(rig, Clip(end, k, marks={'strike': hit}))
+
+
 CLIPS = fit({
     'move': ('run', {'heavy': 0.3, 'lean': 10.0}),
-    'attack': ('chop', {'steep': 22.0, 'out': 40.0, 'lift': 40.0, 'clear': 0.4}),
-    'cast': ('rally', {'steep': 22.0, 'out': 40.0}),
+    'attack': sword_cut,
+    'cast': lambda rig: sword_cut(rig, rally=True),
     'stun': ('dazed', {'low': 1.0}),
     'death': ('knees', {}),
 }, pole='l', between=True)

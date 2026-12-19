@@ -1,18 +1,30 @@
 import { readFileSync } from 'node:fs';
-import { AnimationMixer, LoopOnce, SkinnedMesh, Vector3 } from 'three';
+import { TICKS_PER_SECOND } from '@lotr-tactics/sim';
+import { AnimationMixer, LoopOnce, Quaternion, SkinnedMesh, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { describe, expect, it } from 'vitest';
 import { HEX_SPACING } from '../src/layout.js';
 import { EFFECT_TICKS, lungeShare } from '../src/playback.js';
 import { smooth } from '../src/easing.js';
 
-async function sample(id: string, clip: string, parts: RegExp) {
+async function loadClip(id: string, clip: string) {
   const file = readFileSync(new URL(`../public/models/${id}.glb`, import.meta.url));
   const { scene, animations } = await new GLTFLoader().parseAsync(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength), '');
   const mixer = new AnimationMixer(scene);
   const action = mixer.clipAction(animations.find(a => a.name === clip)!);
   action.setLoop(LoopOnce, 1).play();
   action.clampWhenFinished = true;
+  const frames = Math.round(action.getClip().duration * TICKS_PER_SECOND);
+  const seek = (frame: number) => {
+    action.time = frame / TICKS_PER_SECOND;
+    mixer.update(0);
+    scene.updateMatrixWorld(true);
+  };
+  return { scene, frames, seek };
+}
+
+async function sample(id: string, clip: string, parts: RegExp) {
+  const { scene, seek } = await loadClip(id, clip);
   const vertices: { mesh: SkinnedMesh; index: number }[] = [];
   scene.traverse(mesh => {
     if (!(mesh instanceof SkinnedMesh)) return;
@@ -24,9 +36,7 @@ async function sample(id: string, clip: string, parts: RegExp) {
   expect(vertices.length).toBeGreaterThan(0);
   const point = new Vector3();
   return (frame: number) => {
-    action.time = frame / 30;
-    mixer.update(0);
-    scene.updateMatrixWorld(true);
+    seek(frame);
     let floor = Infinity;
     let reach = -Infinity;
     for (const { mesh, index } of vertices) {
@@ -39,6 +49,25 @@ async function sample(id: string, clip: string, parts: RegExp) {
 }
 
 describe('viewer spec 4–5 — contact and recovery in the shipped clips', () => {
+  it.each(['aragorn', 'aragorn-2'])('%s keeps the sword arm moving smoothly through both cuts', async id => {
+    for (const clip of ['attack', 'cast']) {
+      const { scene, frames, seek } = await loadClip(id, clip);
+      seek(0);
+      const arm = ['upper_arm_r', 'forearm_r', 'hand_r'].map(name => scene.getObjectByName(name)!);
+      const previous = arm.map(bone => bone.getWorldQuaternion(new Quaternion()));
+      const current = new Quaternion();
+      for (let frame = 1; frame <= frames; frame++) {
+        seek(frame);
+        arm.forEach((bone, i) => {
+          bone.getWorldQuaternion(current);
+          const limit = bone.name === 'hand_r' ? Math.PI / 3 : Math.PI / 4;
+          expect(previous[i]!.angleTo(current), `${clip} frame ${frame} ${bone.name}`).toBeLessThan(limit);
+          previous[i]!.copy(current);
+        });
+      }
+    }
+  });
+
   it.each(['aragorn', 'gothmog', 'boromir', 'merry', 'balin', 'gimli', 'gloin'])(
     '%s pulls the weapon back without a second thrust during recovery',
     async id => {
