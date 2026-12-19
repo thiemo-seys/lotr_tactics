@@ -459,7 +459,7 @@ Rules from `design.md` section 9. The rings are items in `data/items.ts`, with t
 
 ```ts
 interface GameConfig {
-  seed: number;      // 32-bit integer
+  seed: number | string;
   players: number;   // 2–8
 }
 
