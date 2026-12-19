@@ -218,7 +218,7 @@ The protocol has a version of its own, `PROTOCOL_VERSION` in `protocol.ts`, sepa
 ```ts
 type ClientMessage =
   | { type: 'hello'; protocol: number }  // the first message on each connection
-  | { type: 'create'; name: string; seed?: number; testStart?: { stage: number; round: number; gold: number } }
+  | { type: 'create'; name: string; seed?: string; testStart?: { stage: number; round: number; gold: number } }
       // seed: 1 to 64 letters, digits and hyphens; testStart (section 5.4): stage and round whole numbers from 1 to 99, gold from 0 to 9999; both on a server that takes chosen seeds (section 9)
   | { type: 'join'; code: string; name: string }
   | { type: 'rejoin'; code: string; token: string }
