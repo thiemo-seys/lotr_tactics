@@ -28,7 +28,8 @@ actor's likeness.
   split for the stride, laced bracers, a buckled sword belt and scabbard, and Andúril and the
   banner remade. It keeps the rig and every clip, and `../clash.py` finds 9 clashes against
   the old model's 14. `../units/aragorn.py` is `aragorn-a.py` with the game's file limit for him,
-  and `../units/aragorn-2.py` adds his steel spaulders to it, as it did to the old model.
+  `../units/aragorn-2.py` adds his steel spaulders to it, and `../units/aragorn-3.py` gives it the
+  winged crown and Arwen's standard, as the old models had them.
 - **b** is sculpted, decimated to about 13,000 triangles and shaded smooth, with a 2048² colour
   map for the figure and a 1024² one for the cloak. The light and the shadow in its folds are
   painted into those maps, as a hand-painted game character's are, so it reads the same under any
@@ -110,7 +111,6 @@ Python only, in Blender 4.5, with no textures, scans or meshes from outside.
 ## Choices left
 
 - a: Andúril's length, which the attack and cast clips would need re-tuning for; the hood
-  lining's colour; what to spend the 128 spare triangles on; and whether to remake his 3★ book
-  model in a's look, within its budget of 2,000 triangles.
+  lining's colour; and what to spend the 128 spare triangles on.
 - b and c: whether the game wants weighted skinning, image-based light and compressed models. Each
   is a change to the client and to `rig.py`, and they are what would let either go further.
