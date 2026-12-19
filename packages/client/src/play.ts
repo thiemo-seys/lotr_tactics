@@ -1,6 +1,9 @@
 import { ownedUnits } from '@lotr-tactics/sim';
-import { LOBBY, PROTOCOL_VERSION, type ServerMessage, type TestStart } from '@lotr-tactics/server';
-import { PAGE_VERSIONS, SocketConnection, againstBots, linkSeed, linkTestStart, saveTestMode, savedSeat, savedTestMode, socketUrl, takeUpdated, type Connection } from './connection.js';
+import { LOBBY, PROTOCOL_VERSION, type ServerMessage } from '@lotr-tactics/server';
+import { PAGE_VERSIONS, SocketConnection, againstBots, saveTestMode, savedSeat, savedTestMode, socketUrl, takeUpdated, type Connection } from './connection.js';
+import { linkedGame, type BotsGame } from './first-game.js';
+import { firstGameMenu, rememberTestStart, wasTestStart } from './play/first-game-menu.js';
+import { LessonCard } from './play/lesson-card.js';
 import { linkTestMode, nextSpeed, skip, skipLabel } from './test-mode.js';
 import { LastBoards, LastFight } from './end.js';
 import { fightHash, fightLink } from './fight-link.js';
@@ -97,7 +100,7 @@ let loading = false;
 let connection: Connection | null = null;
 let botsGame = false;
 const test = { on: false, speed: 1 };
-let pendingBots: false | { readonly seed: number | null; readonly testStart: TestStart | null } = false;
+let pendingBots: false | BotsGame = false;
 const flow = new PlayFlow({
   send: (message) => connection?.send(message),
   fight: (playback, team) => scene.show(playback, team),
@@ -132,11 +135,15 @@ hoverUnits(view, scene, (pick) => {
 });
 
 const gifts = new GiftOffer(flow, () => loading);
+const lessons = new LessonCard(scene, book);
 setUpCouncil();
 
 rememberName(nameInput);
-element('play-bots').addEventListener('click', () => playBots());
-element('create').addEventListener('click', () => goOnline().send({ type: 'create', name: nameInput.value }));
+const firstGame = firstGameMenu((first) => playBots({ seed: null, testStart: null, firstGame: first }));
+element('create').addEventListener('click', () => {
+  rememberTestStart(false);
+  goOnline().send({ type: 'create', name: nameInput.value });
+});
 element('join').addEventListener('click', () => {
   const code = codeInput.value.trim();
   if (code === '') {
@@ -144,6 +151,7 @@ element('join').addEventListener('click', () => {
     codeInput.focus();
     return;
   }
+  rememberTestStart(false);
   goOnline().send({ type: 'join', code, name: nameInput.value });
 });
 codeInput.addEventListener('keydown', (event) => {
@@ -238,7 +246,7 @@ requestAnimationFrame(function frame(now) {
   const seconds = Math.min(elapsed, 0.1);
   last = now;
   loading = (pendingBots !== false || flow.inGame) && !loadingGate.passes(loadProgress(), elapsed);
-  if (!loading && pendingBots !== false) startBots(pendingBots.seed, pendingBots.testStart);
+  if (!loading && pendingBots !== false) startBots(pendingBots);
   loadingScreen.render(loading ? loadProgress() : null);
   if (test.on && flow.show.kind === 'fight') flow.show.playback.speed = test.speed;
   flow.update(seconds, now);
@@ -262,7 +270,8 @@ function startPage(): void {
   const updated = takeUpdated();
   test.on = linkTestMode(hash, seat !== null && savedTestMode(), import.meta.env.DEV);
   saveTestMode(test.on);
-  if (hash.has('bots')) playBots(linkSeed(hash.get('seed')), linkTestStart(hash));
+  const linked = linkedGame(hash);
+  if (linked !== null) playBots(linked);
   else if (seat !== null) goOnline().send({ type: 'rejoin', ...seat });
   else {
     codeInput.value = hash.get('lobby') ?? '';
@@ -270,17 +279,18 @@ function startPage(): void {
   }
 }
 
-function playBots(seed: number | null = null, testStart: TestStart | null = null): void {
+function playBots(game: BotsGame = { seed: null, testStart: null, firstGame: false }): void {
   connection?.close();
   connection = null;
   flow.reset();
-  pendingBots = { seed, testStart };
+  pendingBots = game;
 }
 
-function startBots(seed: number | null, testStart: TestStart | null): void {
+function startBots({ seed, testStart, firstGame }: BotsGame): void {
   const socket = goOnline();
   botsGame = true;
-  for (const message of againstBots(nameInput.value, seed, testStart)) socket.send(message);
+  rememberTestStart(testStart !== null);
+  for (const message of againstBots(nameInput.value, seed, testStart, firstGame)) socket.send(message);
 }
 
 function goOnline(): Connection {
@@ -312,6 +322,9 @@ function backToMenu(message: string): void {
 
 function receive(message: ServerMessage): void {
   flow.receive(message, performance.now());
+  firstGame.see(flow.state, wasTestStart());
+  const seat = savedSeat();
+  lessons.see(flow.state, seat === null ? `${flow.lobby?.code ?? ''}:${flow.you}` : `${seat.code}:${seat.token}`);
   boards.see(flow.lobby?.code ?? null, flow.state?.players ?? null);
   lastFight.see(flow.lobby?.code ?? null, message.type === 'round' ? message.round : null, flow.you);
 }
@@ -371,6 +384,7 @@ function render(now: number): void {
   meter.render(inGame ? flow.meterFight() : null);
   if (!shopping || viewed !== null) drag.cancel();
   else drag.frame();
+  lessons.render(loading || drag.dragging || viewed !== null || (step.kind !== 'planning' && step.kind !== 'council'));
   let bannerShown = false;
 
   if (step.kind === 'menu') renderMenu(flow);

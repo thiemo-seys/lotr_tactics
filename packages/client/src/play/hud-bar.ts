@@ -185,7 +185,9 @@ export class HudBar {
     }
 
     const timer = timerView(flow.secondsLeft(now), flow.timerShare(now));
-    show(this.timer, timer !== null);
+    const untimed = timer === null && flow.show.kind === "planning" && flow.state!.step.ms === null;
+    show(this.timer, timer !== null || untimed);
+    toggle(this.timer, "untimed", untimed);
     if (timer !== null) {
       setText(this.seconds, `${timer.seconds}`);
       toggle(this.timer, "urgent", timer.urgent);

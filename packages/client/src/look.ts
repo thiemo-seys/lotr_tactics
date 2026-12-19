@@ -29,6 +29,8 @@ export const TEAM_COLOURS = { A: 0x4a90d9, B: 0xd9534f } as const;
 
 export const SIGILS = { size: 1.7, lift: 0.03, icons: 6, pixels: 512, turn: 0.25 } as const;
 
+export const MENTOR_RING = { size: 1.9, lift: 0.05, pixels: 256, colour: '#f4ecd8', ink: '#1b120a' } as const;
+
 export const BOARD_COLOURS = { A: [0xc9ac84, 0xbfa17a], B: [0x9e7a62, 0x94705a] } as const;
 
 export const BLUR = { inner: 11, outer: 20, maxRadius: 8 } as const;

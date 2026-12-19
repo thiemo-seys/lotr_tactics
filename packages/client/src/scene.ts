@@ -55,6 +55,7 @@ import { labelMarksInto, noMarks } from './label-marks.js';
 import { isLarge, modelStar } from './units.js';
 import { sync, type EffectView } from './view-sync.js';
 import { Sigils } from './sigils.js';
+import { MentorRing } from './mentor-ring.js';
 import { CameraHold } from './camera-hold.js';
 
 const HEX_TILE_RADIUS = HEX_RADIUS;
@@ -235,6 +236,7 @@ export class FightScene {
   private shadersReady = 0;
   readonly arena: ArenaStage;
   readonly highlight = new Sigils(() => this.redraws.change());
+  readonly mentorRing = new MentorRing(() => this.redraws.change());
   private readonly swaps = new ModelSwaps();
   private readonly redraws = new Redraws();
   private idlers = 0;
@@ -301,7 +303,7 @@ export class FightScene {
     this.buildBench();
     this.buildBenchNote();
     this.buildMarker();
-    this.scene.add(this.fightLayer, this.benchLayer, this.highlight.group);
+    this.scene.add(this.fightLayer, this.benchLayer, this.highlight.group, this.mentorRing.group);
     this.warmUp = new WarmUp(this.renderer, this.post.target, [this.fx.group, pawnBody(1).shell(this.shellMaterial).object], this.camera, this.scene, () => this.redraws.change());
     this.resize();
     new ResizeObserver(() => this.resize()).observe(container);
@@ -515,10 +517,8 @@ export class FightScene {
   fileBoxInto(out: Box): boolean {
     if (this.filePoints.length === 0) return false;
     const rect = this.renderer.domElement.getBoundingClientRect();
-    out.left = Infinity;
-    out.top = Infinity;
-    out.right = -Infinity;
-    out.bottom = -Infinity;
+    out.left = out.top = Infinity;
+    out.right = out.bottom = -Infinity;
     for (const point of this.filePoints) {
       for (let i = 0; i < 6; i++) {
         const angle = Math.PI / 6 + (i * Math.PI) / 3;

@@ -1,0 +1,18 @@
+{
+  "unit": "gandalf",
+  "lessons": {
+    "welcome": "Nothing moves on until you press Ready, so decide what to do with the time that is given us. The fights play themselves; your part is between them.",
+    "board": "Only units on the board will fight, as many as your level. Those on the bench must wait, patiently or otherwise.",
+    "shop": "Gold buys units here, and each round brings more gold and a fresh shop. Spend it wisely, but do spend it.",
+    "items": "Drag an item onto a unit to arm it; two components on one unit make a combined item. Even a wizard needs a staff.",
+    "merging": "{merge} copies of {unit} make one 2★, and a shop card glows when buying it would. Keep your eyes open.",
+    "traits": "Units that share a trait, as yours share {trait}, gain its bonus at each breakpoint. Point at its line to learn what.",
+    "hp": "Losing costs HP, and more for each enemy left standing. At 0 you are out, and I would rather not see that.",
+    "gifts": "Choose with care, for a Gift lasts the whole game. Pick it for the board you mean to build.",
+    "levels": "A level fits one more unit on the board and brings costlier ones to the shop. Gold kept earns interest, 1 for every {interestGold}.",
+    "selling": "A full bench helps nobody. Drop a unit on the shop, and it sells for all it cost.",
+    "council": "Lowest HP picks first here, {councilGroup} at a time. Each unit brings an item, and some bring a Ring of Power.",
+    "captains": "{unit} is a {trait:captain} and lifts the allies in its file. Point at {unit}, and the file will show itself.",
+    "one-ring": "The One Ring grows stronger each round it is worn, and so do its drawbacks. Nobody has to take it; I would not."
+  }
+}
