@@ -129,9 +129,12 @@ describe('the first game: lessons from a run of views (game-spec 12.19, 13)', ()
     expect(show('merging', withMe(base, { bench: onBench(base, unit('sam'), unit('sam')), giftOffer: ['shire-folk'] }))).toBeNull();
 
     const active = activeTrait();
-    const traits = show('traits', withMe(base, { board: onBoard(base, ...active.units.map((u) => unit(u))) }));
+    const traitBoard = withMe(base, { board: onBoard(base, ...active.units.map((u) => unit(u))) });
+    const traits = show('traits', traitBoard);
     expect(traits?.points).toEqual([{ kind: 'trait', trait: active.trait }]);
     expect(traits?.book).toEqual({ tab: 'traits', id: active.trait });
+    expect(show('traits', atStep(traitBoard, 'council'))).toBeNull();
+    expect(show('traits', withMe(traitBoard, { giftOffer: ['shire-folk'] }))).toBeNull();
 
     const hurt = { ...shownAll(['hp']), hurtIn: `${base.stage}-${base.round}` };
     expect(show('hp', base, hurt)?.book).toEqual({ tab: 'rules', id: 'Rounds' });
@@ -163,6 +166,8 @@ describe('the first game: lessons from a run of views (game-spec 12.19, 13)', ()
     const captain = unit(captainId);
     expect(show('captains', withMe(base, { board: onBoard(base, captain) }))?.points).toEqual([{ kind: 'units', units: [{ id: captain.id, place: { col: 0, row: 0 } }] }]);
     expect(show('captains', withMe(base, { bench: onBench(base, captain) }))).toBeNull();
+    expect(show('captains', atStep(withMe(base, { board: onBoard(base, captain) }), 'council'))).toBeNull();
+    expect(show('captains', withMe(base, { board: onBoard(base, captain), giftOffer: ['shire-folk'] }))).toBeNull();
   });
 
   it('show one at a time, keeping the one shown while its moment holds, and close it for good when its moment ends', () => {
