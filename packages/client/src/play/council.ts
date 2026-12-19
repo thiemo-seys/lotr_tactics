@@ -80,6 +80,7 @@ function sealView(seat: OrderSeat, options: readonly CouncilOptionView[], corrup
     face = el('span', `seal took cost-${UNITS[took.unitId].cost}`, portrait, broughtChip(took, corruption, 'sm'));
   }
   const view = el('li', classes, face, el('span', 'seat-name', seat.name));
+  view.dataset.seat = String(seat.seat);
   if (took !== null) {
     const what = `${UNITS[took.unitId].name} with ${broughtName(took)}`;
     view.setAttribute('aria-label', `${seat.name} took ${what}`);
