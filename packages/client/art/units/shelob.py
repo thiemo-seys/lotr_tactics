@@ -381,9 +381,9 @@ def idle(rig):
 
 
 def move(rig):
-    n = round(0.6 * FPS)
+    n = round(0.8 * FPS)
     first = {(1, 'l'), (3, 'l'), (2, 'r'), (4, 'r')}
-    duty = 0.4
+    duty = 1 / 3
     reach = HEX_SPACING * duty / 4
     rest = measured(rig).rest
 
@@ -397,14 +397,14 @@ def move(rig):
         p = fangs_open(p, 3, 0)
         for leg_n, side in LEG_IDS:
             claw = rest[(leg_n, side)][3]
-            v = (2 * f / n + (0 if (leg_n, side) in first else 0.5) - 0.04 * (leg_n - 1)) % 1
+            v = (2 * f / n + (0 if (leg_n, side) in first else 0.5) - (leg_n - 1) / 12) % 1
             if v < duty:
                 dy = -reach + HEX_SPACING * v / 2
                 dz = 0.0
             else:
                 k = (v - duty) / (1 - duty)
                 dy = reach * (1 - 2 * EASES['smooth'](k))
-                dz = (0.13 if leg_n in (1, 4) else 0.1) * math.sin(math.pi * k)
+                dz = (0.1 if leg_n in (1, 4) else 0.08) * math.sin(math.pi * k)
             dx = (0.055 if leg_n == 4 else -0.09) * claw.x
             p[('claw', leg_n, side)] = (dx, dy - 0.16 * claw.y, dz + 0.001)
             p[('foot', leg_n, side)] = (-130 * dz, 0, 0)

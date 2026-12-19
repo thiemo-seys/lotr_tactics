@@ -1,0 +1,68 @@
+import { readFileSync } from 'node:fs';
+import { AnimationMixer, LoopOnce, SkinnedMesh, Vector3 } from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { describe, expect, it } from 'vitest';
+import { HEX_SPACING } from '../src/layout.js';
+import { EFFECT_TICKS, lungeShare } from '../src/playback.js';
+import { smooth } from '../src/easing.js';
+
+async function sample(id: string, clip: string, parts: RegExp) {
+  const file = readFileSync(new URL(`../public/models/${id}.glb`, import.meta.url));
+  const { scene, animations } = await new GLTFLoader().parseAsync(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength), '');
+  const mixer = new AnimationMixer(scene);
+  const action = mixer.clipAction(animations.find(a => a.name === clip)!);
+  action.setLoop(LoopOnce, 1).play();
+  action.clampWhenFinished = true;
+  const vertices: { mesh: SkinnedMesh; index: number }[] = [];
+  scene.traverse(mesh => {
+    if (!(mesh instanceof SkinnedMesh)) return;
+    const skin = mesh.geometry.attributes.skinIndex!;
+    for (let index = 0; index < skin.count; index++) {
+      if (parts.test(mesh.skeleton.bones[skin.getX(index)]!.name)) vertices.push({ mesh, index });
+    }
+  });
+  expect(vertices.length).toBeGreaterThan(0);
+  const point = new Vector3();
+  return (frame: number) => {
+    action.time = frame / 30;
+    mixer.update(0);
+    scene.updateMatrixWorld(true);
+    let floor = Infinity;
+    let reach = -Infinity;
+    for (const { mesh, index } of vertices) {
+      mesh.getVertexPosition(index, point).applyMatrix4(mesh.matrixWorld);
+      floor = Math.min(floor, point.y);
+      reach = Math.max(reach, point.z);
+    }
+    return { floor, reach };
+  };
+}
+
+describe('viewer spec 4–5 — contact and recovery in the shipped clips', () => {
+  it.each(['aragorn', 'gothmog', 'boromir', 'merry', 'balin', 'gimli', 'gloin'])(
+    '%s pulls the weapon back without a second thrust during recovery',
+    async id => {
+      const pose = await sample(id, 'attack', /^hand_r$/);
+      const start = 7 + EFFECT_TICKS.lungeHold;
+      let closest = Infinity;
+      let extraReach = 0;
+      for (let frame = start - 1; frame < start + EFFECT_TICKS.lungeOut; frame += 0.5) {
+        const retreat = smooth((frame - start) / EFFECT_TICKS.lungeOut);
+        const tip = pose(frame).reach + HEX_SPACING * lungeShare(HEX_SPACING) * (1 - retreat);
+        closest = Math.min(closest, tip);
+        extraReach = Math.max(extraReach, tip - closest);
+      }
+      expect(extraReach).toBeLessThan(0.05 * HEX_SPACING);
+    },
+  );
+
+  it.each(['sauron', 'treebeard', 'eomer'])('%s pushes off and lands around the fast part of the return', async id => {
+    const pose = await sample(id, 'attack', /foot_[lr]$/);
+    const start = 7 + EFFECT_TICKS.lungeHold;
+    const end = start + EFFECT_TICKS.lungeOut;
+    expect(pose(7).floor).toBeCloseTo(0, 2);
+    expect(pose(start).floor).toBeCloseTo(0, 2);
+    expect(pose((start + end) / 2).floor).toBeGreaterThan(0.05);
+    expect(pose(end).floor).toBeCloseTo(0, 2);
+  });
+});

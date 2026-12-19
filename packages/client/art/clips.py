@@ -344,15 +344,19 @@ def chop(rig, hand='r', seconds=0.6, low=1.0, steep=0.0, out=0.0, wide=0.0, clea
     k.key(BLOW + 5, 'smooth', **blow(95 + 6 * low + steep, b.near(-0.24, -0.84, -0.2 * low), (0.6, 0.5, -0.5),
                                        yaw=6 + out),
           spine=V(13, 0, b.yaw(-10)), hips_at=V(0, -0.02, -0.075 * leg), head=V(-6, 0, b.yaw(4)))
-    k.key(BLOW + 9 + slow, 'smooth', **blow(lift, b.near(-0.05 + clear, -0.4, 0.15), (0.7, 0.4, -0.5)),
-          spine=V(6, 0, b.yaw(-4)), hips_at=V(0, -0.01, -0.04 * leg))
+    k.key(BLOW + 8, 'smooth', **blow(94 + steep, b.near(0.09 + clear * 0.32, -0.35, -0.14), (0.8, 0.4, -0.5),
+                                     yaw=8 + out * 0.85),
+          spine=V(9, 0, b.yaw(-6)), hips_at=V(0, -0.01, -0.05 * leg))
+    k.key(BLOW + 12 + slow, 'smooth', **blow(lift, b.near(0.14 + clear * 0.22, -0.12, 0.02), (0.8, 0.4, -0.5),
+                                             yaw=8 + out / 2),
+          spine=V(4, 0, b.yaw(-2)), hips_at=V(0, 0, -0.02 * leg))
     k.key(n, **b.still())
     k.key(n, **{f'hand_{hand}_world': 1.0})
     return Clip(n, k, marks={'strike': BLOW})
 
 
 @style('attack', 'swing')
-def swing(rig, hand='r', seconds=0.55, wide=0.0, ahead=0.0):
+def swing(rig, hand='r', seconds=0.55, wide=0.0, ahead=0.0, draw_back=False):
     b = Body(rig, hand)
     n = frames_for(seconds)
     leg = b.leg
@@ -373,6 +377,11 @@ def swing(rig, hand='r', seconds=0.55, wide=0.0, ahead=0.0):
               spine=V(4 if f >= BLOW else -4, 0, b.yaw(yaw)), hips=V(0, 0, b.yaw(yaw / 2)))
     k.key(BLOW, 'in', hips_at=V(0, -0.02, -0.07 * leg), head=V(-4, 0, b.yaw(8)),
           **b.arm(off, b.wrist(off, 0.08, 0.12, -0.02)))
+    if draw_back:
+        k.key(BLOW + 9, **b.arm(hand, b.near(0.61, -0.56, -0.22), b.aim((-0.6, -0.49, -0.39), (0.25, 0.5, -0.9)),
+                                (0.8, 0.35, -0.4), world=1.0), spine=V(5, 0, b.yaw(-10)))
+        k.key(BLOW + 12, **b.arm(hand, b.near(0.62, 0.12, -0.18), b.aim((0.2, -0.92, -0.1), (0.1, 0.3, -1)),
+                                 (0.85, 0.3, -0.4), world=1.0), spine=V(3, 0, b.yaw(-4)))
     k.key(n, **b.still())
     k.key(n, **{f'hand_{hand}_world': 1.0})
     return Clip(n, k, marks={'strike': BLOW})
@@ -823,27 +832,22 @@ def gallop(rig, hand='r', seconds=16 / 30, stride=0.55, fold=1.0, bob=1.0, bound
     m = Steed(rig)
     n = frames_for(seconds)
     h = m.height
-    duty = min(0.36, min(m.reach.values()) * (0.75 + stride * 0.4) / HEX_SPACING)
+    duty = round(n * min(0.36, min(m.reach.values()) * (0.75 + stride * 0.4) / HEX_SPACING)) / n
     lead = 0.08 * (1 - 0.6 * bound)
     lands = {'hind_l': 0.75, 'hind_r': 0.75 + lead, 'fore_l': 0.37, 'fore_r': 0.37 + lead}
 
-    def leg_at(leg, u):
-        u %= 1.0
+    def leg_at(leg, f):
+        u = ((f - round(n * lands[leg])) % n) / n
         reach = HEX_SPACING * duty / 2
         fore = leg.startswith('fore')
         if u < duty:
             return V(0, -reach + HEX_SPACING * u, m.lift(leg, 0)), 0
         k = (u - duty) / (1 - duty)
-        over = 0.12 * reach
-        if k < 0.85:
-            y = reach - (2 * reach + over) * EASES['smooth'](k / 0.85)
-        else:
-            y = -reach - over + over * EASES['smooth']((k - 0.85) / 0.15)
+        y = reach * (1 - 2 * EASES['smooth'](k)) + 0.12 * reach * math.sin(math.tau * k)
         high = (0.36 if fore else 0.24) * fold * m.reach[leg]
-        z = high * math.sin(math.pi * min(1.0, k / 0.9)) ** 1.3
+        z = high * math.sin(math.pi * k) ** 0.85
         flip = (82 if fore else 58) * fold
-        reaching = max(0.0, (k - 0.6) / 0.25) * (1 - max(0.0, (k - 0.85) / 0.15))
-        pitch = flip * math.sin(math.pi * min(1.0, k / 0.75)) - 14 * reaching
+        pitch = flip * math.sin(math.pi * min(1.0, k / 0.75)) - 14 * math.sin(math.pi * max(0.0, (k - 0.75) / 0.25))
         return V(0, y, z + max(0.0, m.lift(leg, pitch))), pitch
 
     def pose(f):
@@ -852,7 +856,7 @@ def gallop(rig, hand='r', seconds=16 / 30, stride=0.55, fold=1.0, bob=1.0, bound
         rise = math.cos(math.tau * (u - 0.25))
         ch = {}
         for leg in m.legs:
-            at, pitch = leg_at(leg, u - lands[leg])
+            at, pitch = leg_at(leg, f)
             at.y += m.top[leg].y - m.fetlock[leg].y
             ch.update(m.foot(leg, at, pitch))
         crouch = (0.06 + 0.04 * bound) * h
@@ -952,12 +956,12 @@ def spear_clip(rig, hand, seconds, strike, charge):
               **b.arm(off, b.wrist(off, 0.0, 0.08, 0.0)))
         k.key(strike + 2, 'out', **spear((0.29, -0.49, -0.23), (0.13, -0.81, -0.55), (0.6, 0.4, -0.3)),
               spine=V(14, 0, b.yaw(-7)))
-    recover = ((0.3, 0.45, 0.1), (0.2, -0.45, -0.87)) if charge else ((0.25, 0.18, -0.16), (0.04, -0.93, -0.36))
-    k.key(strike + 5, 'smooth', **spear(*recover, (0.8, 0.4, 0.1)),
+    recover = ((0.36, -0.28, -0.28), (0.28, -0.6, -0.75)) if charge else ((0.25, 0.18, -0.16), (0.04, -0.93, -0.36))
+    k.key(strike + (6 if charge else 5), 'smooth', **spear(*recover, (0.8, 0.4, 0.1)),
           spine=V(5, 0, b.yaw(-2)))
-    k.key(strike + 9, 'smooth', **spear((0.15, 0.6, -0.25), (-0.1, -0.99, 0.05), (0.8, 0.4, -0.3)),
+    k.key(strike + (10 if charge else 9), 'smooth', **spear((0.15, 0.6, -0.25), (-0.1, -0.99, 0.05), (0.8, 0.4, -0.3)),
           spine=V(2, 0, b.yaw(-1)))
-    k.key(strike + 12, 'smooth', **spear((0.1, 0.4, -0.15), (-0.05, -0.6, 0.8), (0.8, 0.4, -0.3)))
+    k.key(strike + (14 if charge else 12), 'smooth', **spear((0.1, 0.4, -0.15), (-0.05, -0.6, 0.8), (0.8, 0.4, -0.3)))
     k.key(n, **seated(b, m, legs=charge))
     k.key(n, **{f'hand_{hand}_world': 1.0})
     return Clip(n, k, marks={'height' if charge else 'strike': strike})
@@ -1482,6 +1486,42 @@ SUNK = -0.005
 GIVE = 0.005
 
 
+def bounding_step(rig, clip):
+    hit = clip.marks['strike']
+    mount = Steed(rig) if rig.mount else None
+    if mount:
+        feet = [(f'mount_{leg}_at', leg in mount.fore) for leg in mount.legs]
+        root = 'mount_body_at'
+    else:
+        front = min(('l', 'r'), key=lambda side: rig.joint(f'ankle_{side}').y)
+        feet = [(f'foot_{side}_at', side == front) for side in ('l', 'r')]
+        root = 'hips_at'
+    rest = rig.rest
+    contact = clip.pose(hit)
+    keys = Keys()
+    keys.key(hit - 4, body=0, front=V(0, 0, 0), rear=V(0, 0, 0))
+    keys.key(hit - 2, body=0.035, front=V(0, -0.07, 0.085), rear=V(0, 0.1, 0.065))
+    keys.key(hit, body=0, front=V(0, 0, 0), rear=V(0, 0, 0))
+    keys.key(hit + 5, body=-0.03, rear=V(0, 0, 0))
+    keys.key(hit + 6, front=V(0, 0, 0))
+    keys.key(hit + 7, front=V(0, -0.1, 0.02), rear=V(0, 0.075, 0.12))
+    keys.key(hit + 9, body=0.055, front=V(0, -0.055, 0.15), rear=V(0, 0.125, 0.17))
+    keys.key(hit + 11, front=V(0, 0.035, 0.1))
+    keys.key(hit + 12, body=-0.025, rear=V(0, 0.1, 0.01))
+    keys.key(hit + 13, body=0, front=V(0, 0, 0), rear=V(0, 0, 0))
+
+    def pose(f):
+        ch = clip.pose(f)
+        motion = keys(f)
+        ch[root] = Vector(ch[root]) + V(0, 0, motion['body'])
+        target = contact if hit <= f <= hit + 6 else ch
+        for key, leading in feet:
+            ch[key] = Vector(target.get(key, rest[key])) + motion['front' if leading else 'rear']
+        return ch
+
+    return clip.with_pose(mount_grounded(rig, mount, pose) if mount else grounded(rig, pose))
+
+
 def made(rig, clip, spec):
     if callable(spec):
         return spec(rig)
@@ -1490,11 +1530,13 @@ def made(rig, clip, spec):
     if name not in styles:
         raise RuntimeError(f'no "{name}" style for {clip}; the library has {", ".join(sorted(styles))}')
     options = dict(options)
+    long_step = clip == 'attack' and options.pop('long_step', False)
     begin = options.pop('begin', None) if clip in ('attack', 'cast') else None
     made_clip = styles[name](rig, **options)
     if begin is not None:
         made_clip.begin = begin
-    return timed(rig, clip, made_clip)
+    result = timed(rig, clip, made_clip)
+    return bounding_step(rig, result) if long_step else result
 
 
 BEGIN = 0.35
@@ -3178,7 +3220,7 @@ def lurk(rig, hand='r', paw='l', seconds=2.4, breath=1.0, look=8.0):
 
 
 @style('move', 'scuttle')
-def scuttle(rig, hand='r', paw='l', seconds=0.5, heavy=0.2, stride=0.32, lift=0.09, lean=6.0, reach=0.8, rise=0.08,
+def scuttle(rig, hand='r', paw='l', seconds=0.5, heavy=0.2, stride=0.32, lift=0.125, lean=6.0, reach=0.8, rise=0.08,
             splay=0.7, flat=0.3):
     clip = run(rig, hand, seconds, heavy=heavy, stride=stride, lift=lift, lean=lean, carry='high', off='steady')
     n = clip.frames
@@ -3198,7 +3240,9 @@ def scuttle(rig, hand='r', paw='l', seconds=0.5, heavy=0.2, stride=0.32, lift=0.
         for s in ('l', 'r'):
             pitch = ch[f'foot_{s}'].x
             ch[f'foot_{s}'] = V(flat * pitch, 0, 0)
-            ch[f'foot_{s}_at'] = ch[f'foot_{s}_at'] + V(0, 0, sole_lift(rig, s, flat * pitch) - sole_lift(rig, s, pitch))
+            clearance = sole_lift(rig, s, flat * pitch) - sole_lift(rig, s, pitch)
+            clearance += min(0.018, 0.003 * abs(pitch))
+            ch[f'foot_{s}_at'] = ch[f'foot_{s}_at'] + V(0, 0, clearance)
         u = (f / n - lands) % 1.0
         if u < ground:
             at = V(0, -span + 2 * span * u / ground, 0)

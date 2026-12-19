@@ -1,6 +1,6 @@
 import math
 
-from clips import Body, Keys, Steed, arc, fit, frames_for, mount_grounded, seated
+from clips import EASES, Body, Keys, Steed, arc, fit, frames_for, mount_grounded, seated
 from rig import Clip, V
 
 from character.common import bob
@@ -32,10 +32,12 @@ def tee_idle(rig, hand='r', seconds=3.2):
         theta += (150 - theta) * address + 8 * waggle
         at = (0.2 + 0.18 * address, -0.1 + 0.05 * address, 0.2 - 0.45 * address)
         if practice >= 0.0:
-            p = math.sin(math.pi * practice)
-            theta = 150 - 190 * math.sin(math.pi * practice) if practice < 0.5 else -40 + 60 * (practice - 0.5) * 2
-            at = (0.3, 0.1 * p, 0.0 + 0.35 * p)
-            yaw = 25 * p
+            pull = EASES['smooth'](min(1.0, practice / 0.32))
+            swing = EASES['smooth'](min(1.0, max(0.0, (practice - 0.32) / 0.36)))
+            back = EASES['smooth'](max(0.0, (practice - 0.68) / 0.32))
+            theta += 117 * pull - 177 * swing + 60 * back
+            at = (0.2 + 0.16 * (pull - back), -0.1 + 0.2 * (swing - back), 0.2 - 0.31 * pull + 0.46 * swing - 0.15 * back)
+            yaw += 15 * (pull - back)
         ch.update(club(b, theta, at, (0.8, 0.4, -0.2), yaw))
         ch['spine'] = V(6 * address, 0, b.yaw(8 * address))
         ch['head'] = V(8 * address - 4, 0, b.yaw(12 * address) + 6 * math.sin(math.tau * u))

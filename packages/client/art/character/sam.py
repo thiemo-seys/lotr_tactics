@@ -20,12 +20,12 @@ def grit_idle(rig, hand='r', seconds=2.8):
     rest = dict(hips_at=V(0, 0, -0.12 * leg), hips=V(3, 0, 0), spine=V(10, 0, 0), head=V(-8, 0, 0))
     k = Keys()
     k.key(0, **wide, **sword, **buckler, **rest)
-    k.key(9, **pan(b, -35, (0.55, 0.0, 0.45), (0.8, 0.3, -0.3), tilt=25), hips_at=V(0, 0.02 * leg, -0.08 * leg),
+    k.key(7, **pan(b, -35, (0.55, 0.0, 0.45), (0.8, 0.3, -0.3), tilt=25), hips_at=V(0, 0.02 * leg, -0.08 * leg),
           hips=V(0, 0, b.yaw(-6)), spine=V(-4, 0, b.yaw(-16)), head=V(-10, 0, b.yaw(8)),
           **blade(b, 40, b.near(0.25, -0.35, -0.1), (0.8, 0.3, -0.4)))
-    k.key(13, 'in', **pan(b, 100, (-0.1, -0.85, -0.15), (0.7, 0.4, -0.5), yaw=-25), hips_at=V(0, -0.04 * leg, -0.18 * leg),
+    k.key(14, 'smooth', **pan(b, 100, (-0.1, -0.85, -0.15), (0.7, 0.4, -0.5), yaw=-25), hips_at=V(0, -0.04 * leg, -0.18 * leg),
           hips=V(5, 0, b.yaw(6)), spine=V(20, 0, b.yaw(14)), head=V(0, 0, b.yaw(-8)))
-    k.key(16, 'out', **pan(b, 92, (-0.1, -0.8, -0.1), (0.7, 0.4, -0.5), yaw=-25), spine=V(18, 0, b.yaw(12)))
+    k.key(17, 'out', **pan(b, 92, (-0.1, -0.8, -0.1), (0.7, 0.4, -0.5), yaw=-25), spine=V(18, 0, b.yaw(12)))
     k.key(26, **sword, **buckler, **rest)
     for f in (32, 42):
         k.key(f, **blade(b, 70, b.near(0.15, -0.3, -0.05), (0.9, 0.3, -0.3)), hips_at=V(0, 0.02 * leg, -0.1 * leg),

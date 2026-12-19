@@ -416,7 +416,7 @@ def banner():
 
 CLIPS = fit({
     'move': ('run', {'heavy': 0.3, 'lean': 10.0}),
-    'attack': ('chop', {'steep': 22.0, 'out': 40.0}),
+    'attack': ('chop', {'steep': 22.0, 'out': 40.0, 'lift': 40.0, 'clear': 0.4}),
     'cast': ('rally', {'steep': 22.0, 'out': 40.0}),
     'stun': ('dazed', {'low': 1.0}),
     'death': ('knees', {}),

@@ -16,6 +16,7 @@ export const EFFECT_TICKS = {
   lungeIn: 4,
   lungeHold: 6,
   lungeOut: 7,
+  lungeCancel: 3,
   floatingText: 24,
 } as const;
 
@@ -117,21 +118,26 @@ export class Playback {
     out.x = 0;
     out.z = 0;
     const history = this.histories[unit];
-    const death = history?.death ?? null;
-    if (death !== null && time > death) time = death;
+    const death = history?.death ?? Infinity;
+    const sampled = Math.min(time, death);
+    const steps = history?.steps ?? NOTHING.steps;
     const lunges = history?.lunges ?? NO_LUNGES;
     const { lungeIn, lungeHold, lungeOut } = EFFECT_TICKS;
     let remaining = 1;
-    for (let i = lastStartedIndex(lunges, time); i >= 0 && remaining > 0; i--) {
+    for (let i = lastStartedIndex(lunges, sampled); i >= 0 && remaining > 0; i--) {
       const lunge = lunges[i]!;
       const hit = lunge.tick + lungeIn;
       if (time >= hit + lungeHold + lungeOut) break;
-      const approach = smooth((time - lunge.tick) / lungeIn);
+      const departure = steps[lastStartedIndex(steps, lunge.tick - 1) + 1];
+      const interrupted = Math.min(departure?.tick ?? Infinity, death);
+      const fade = 1 - smooth((time - interrupted) / EFFECT_TICKS.lungeCancel);
+      if (fade === 0) break;
+      const at = Math.min(time, hit, interrupted);
+      const approach = smooth((at - lunge.tick) / lungeIn);
       const recovery = smooth((time - hit - lungeHold) / lungeOut);
-      const at = Math.min(time, hit);
       const from = this.positionInto(lungeFrom, unit, at);
       const to = this.positionInto(lungeTo, lunge.target, at);
-      const share = remaining * approach * (1 - recovery) * lungeShare(pointDistance(from, to));
+      const share = remaining * fade * approach * (1 - recovery) * lungeShare(pointDistance(from, to));
       out.x += (to.x - from.x) * share;
       out.z += (to.z - from.z) * share;
       remaining *= 1 - approach;

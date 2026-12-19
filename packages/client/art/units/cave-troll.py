@@ -415,9 +415,9 @@ def arms():
 ELBOW = (0.6, 0.35, -0.5)
 OVERHEAD = [
     (0, 'smooth', (0.1, 0.3, 0.6), (-0.1, 0.6, 0.8), (0.7, 0.3, -0.2)),
-    (1, 'in', (0.1, 0.25, 0.65), (-0.05, -0.1, 0.99), (0.7, 0.3, -0.3)),
-    (2, 'in', (0.06, 0.1, 0.45), (-0.05, -0.75, 0.66), ELBOW),
-    (BLOW, 'in', (0.0, -0.18, -0.55), (-0.1, -0.55, -0.83), ELBOW),
+    (1, 'linear', (-0.16, -0.02, 0.65), (0.13, -0.63, 0.78), (0.7, 0.3, -0.3)),
+    (2, 'linear', (-0.31, -0.33, 0.46), (0.29, -0.87, -0.49), ELBOW),
+    (BLOW, 'linear', (-0.17, -0.25, -0.55), (-0.1, -0.55, -0.83), ELBOW),
     (BLOW + 2, 'out', (0.0, -0.17, -0.52), (-0.1, -0.56, -0.81), ELBOW),
     (BLOW + 5, 'smooth', (0.0, -0.16, -0.5), (-0.1, -0.55, -0.8), ELBOW),
     (BLOW + 8, 'smooth', (0.08, -0.13, -0.6), (-0.1, -0.2, -0.97), ELBOW),
@@ -426,22 +426,22 @@ OVERHEAD = [
 ]
 OVERHEAD_BODY = [
     (0, 'smooth', (-3, 0), (-12, 0), (8, 0)),
-    (1, 'in', (-2, 0), (-8, 0), (6, 0)),
-    (2, 'in', (2, 0), (6, 0), (0, 0)),
-    (BLOW, 'in', (3, 0), (11, 0), (-12, 0)),
+    (1, 'linear', (-2, 3), (-8, 11), (6, -5)),
+    (2, 'linear', (2, 6), (6, 21), (0, -4)),
+    (BLOW, 'linear', (3, 0), (11, 0), (-12, 0)),
     (BLOW + 2, 'out', (3, 0), (10, 0), (-10, 0)),
     (BLOW + 5, 'smooth', (3, 0), (9, 0), (-9, 0)),
     (BLOW + 8, 'smooth', (2, 0), (7, 0), (-6, 0)),
     (BLOW + 14, 'smooth', (1, 0), (4, 0), (-2, 0)),
 ]
-OVERHEAD_CROUCH = [(0, 'smooth', 0.0, 0.0), (2, 'in', 0.05, 0.02), (BLOW, 'in', 0.12, 0.06),
+OVERHEAD_CROUCH = [(0, 'smooth', 0.0, 0.0), (2, 'linear', 0.05, -0.07), (BLOW, 'linear', 0.12, 0.06),
                    (BLOW + 2, 'out', 0.11, 0.06), (BLOW + 5, 'smooth', 0.1, 0.05), (BLOW + 14, 'smooth', 0.03, 0.01)]
 SMASH = 4
 SLAM = [
     (0, 'smooth', (0.1, 0.32, 0.62), (-0.1, 0.55, 0.83), (0.7, 0.3, -0.2)),
-    (SMASH - 2, 'in', (0.1, 0.28, 0.68), (-0.05, 0.1, 0.99), (0.7, 0.3, -0.3)),
-    (SMASH - 1, 'in', (0.06, 0.12, 0.45), (-0.05, -0.7, 0.71), ELBOW),
-    (SMASH, 'in', (0.0, -0.2, -0.75), (-0.05, -0.35, -0.94), ELBOW),
+    (SMASH - 2, 'linear', (-0.16, 0.15, 0.65), (0.13, -0.48, 0.88), (0.7, 0.3, -0.3)),
+    (SMASH - 1, 'linear', (-0.31, -0.33, 0.46), (0.29, -0.84, -0.54), ELBOW),
+    (SMASH, 'linear', (-0.17, -0.27, -0.70), (-0.05, -0.35, -0.94), ELBOW),
     (SMASH + 3, 'out', (0.0, -0.19, -0.72), (-0.05, -0.36, -0.93), ELBOW),
     (SMASH + 12, 'smooth', (0.0, -0.19, -0.71), (-0.05, -0.36, -0.93), ELBOW),
     (SMASH + 15, 'smooth', (0.08, -0.13, -0.65), (-0.1, -0.2, -0.97), ELBOW),
@@ -450,24 +450,41 @@ SLAM = [
 ]
 SLAM_BODY = [
     (0, 'smooth', (-4, 0), (-16, 0), (10, 0)),
-    (SMASH - 2, 'in', (-5, 0), (-18, 0), (10, 0)),
-    (SMASH - 1, 'in', (2, 0), (6, 0), (0, 0)),
-    (SMASH, 'in', (9, 0), (26, 0), (-14, 0)),
+    (SMASH - 2, 'linear', (-5, 3), (-18, 11), (10, -5)),
+    (SMASH - 1, 'linear', (2, 6), (6, 21), (0, -4)),
+    (SMASH, 'linear', (9, 0), (26, 0), (-14, 0)),
     (SMASH + 3, 'out', (8, 0), (24, 0), (-13, 0)),
     (SMASH + 12, 'smooth', (8, 0), (23, 0), (-12, 0)),
     (SMASH + 18, 'smooth', (3, 0), (8, 0), (-4, 0)),
 ]
-SLAM_CROUCH = [(0, 'smooth', -0.02, -0.02), (SMASH - 2, 'in', -0.03, 0.0), (SMASH - 1, 'in', 0.05, 0.03),
-               (SMASH, 'in', 0.18, 0.08), (SMASH + 3, 'out', 0.16, 0.08), (SMASH + 12, 'smooth', 0.15, 0.07),
+SLAM_CROUCH = [(0, 'smooth', -0.02, -0.02), (SMASH - 2, 'linear', -0.03, 0.0), (SMASH - 1, 'linear', 0.05, -0.07),
+               (SMASH, 'linear', 0.18, 0.08), (SMASH + 3, 'out', 0.16, 0.08), (SMASH + 12, 'smooth', 0.15, 0.07),
                (SMASH + 18, 'smooth', 0.05, 0.02)]
 
 
+def club_swing(rig, name, blow):
+    clip = timed(rig, name, blow)
+    impact = clip.marks['strike' if name == 'attack' else 'height']
+    raised = impact - 4
+
+    def pose(f):
+        if f < raised:
+            return clip.pose(f * (impact - 2) / raised)
+        if f < impact:
+            ch = clip.pose(impact - (impact - f) / 2)
+            ch['hips_at'] = ch['hips_at'] + V(-0.09 * math.sin(math.pi * (f - raised) / 4), 0, 0)
+            return ch
+        return clip.pose(f)
+
+    return clip.with_pose(pose)
+
+
 def overhead(rig):
-    return timed(rig, 'attack', haft_blow(rig, 'r', 0.67, 'strike', BLOW, OVERHEAD, OVERHEAD_BODY, OVERHEAD_CROUCH))
+    return club_swing(rig, 'attack', haft_blow(rig, 'r', 0.67, 'strike', BLOW, OVERHEAD, OVERHEAD_BODY, OVERHEAD_CROUCH))
 
 
 def smash(rig):
-    return timed(rig, 'cast', haft_blow(rig, 'r', 0.8, 'height', SMASH, SLAM, SLAM_BODY, SLAM_CROUCH))
+    return club_swing(rig, 'cast', haft_blow(rig, 'r', 0.8, 'height', SMASH, SLAM, SLAM_BODY, SLAM_CROUCH))
 
 
 RAISED = 16
