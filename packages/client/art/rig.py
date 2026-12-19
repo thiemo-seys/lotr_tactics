@@ -289,7 +289,7 @@ class Clip:
 
 
 class Rig:
-    def __init__(self, clips, bones=None, kind: str = 'foot', mount=None):
+    def __init__(self, clips, bones=None, kind: str = 'foot', mount=None, max_bytes: int | None = None):
         if kind not in MAX_BONES:
             raise ValueError(f'a rig\'s kind is one of {", ".join(MAX_BONES)}, not "{kind}"')
         self.beast = kind in BEASTS
@@ -324,6 +324,7 @@ class Rig:
                 raise ValueError(f'"{name}" is one of the bones every model has, or its mount\'s')
             self.bones[name] = tuple(spec)
         self.kind = kind
+        self.max_bytes = max_bytes
         self.gear = False
         self.timing = None
         self.joints = {}
@@ -340,6 +341,11 @@ class Rig:
     def geared(self) -> 'Rig':
         self.gear = True
         return self
+
+    def byte_limit(self) -> int:
+        if self.max_bytes is None:
+            return (GEAR_BYTES if self.gear else MAX_BYTES)[self.kind]
+        return self.max_bytes * 9 // 8 if self.gear else self.max_bytes
 
 
     def read_joints(self) -> None:
@@ -936,7 +942,7 @@ class Rig:
             export_optimize_animation_keep_anim_object=False,
         )
         size = os.path.getsize(out)
-        limit = (GEAR_BYTES if self.gear else MAX_BYTES)[self.kind]
+        limit = self.byte_limit()
         print(f'MODEL {model.name}: {size / 1000:.1f} KB (limit {limit / 1000:g} KB)')
         if size >= limit:
             raise RuntimeError(f'{model.name}.glb is {size} bytes, over the limit of {limit}')
