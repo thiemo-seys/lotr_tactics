@@ -7,7 +7,7 @@ type Figure = { readonly id: UnitState['unitId']; readonly star: 1 | 2 | 3; read
 const FIGURES: readonly Figure[] = [
   { id: 'balrog', star: 1, at: [0.2, -5], scale: 1.7 },
   { id: 'gandalf', star: 3, at: [0, 0.6] },
-  { id: 'aragorn', star: 3, at: [-1.9, 0], turn: 0.3 },
+  { id: 'aragorn', star: 3, at: [-2.25, 0], turn: 0.35 },
   { id: 'legolas', star: 3, at: [1.9, -0.1], turn: -0.3 },
   { id: 'gimli', star: 3, at: [-1.05, 1.5], turn: 0.2 },
   { id: 'frodo', star: 3, at: [0.95, 1.7], turn: -0.2 },
