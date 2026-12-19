@@ -473,7 +473,7 @@ describe('game reports', () => {
     const t = testMatch(8, [0]);
     const record = matchReport(t.match, { version: '1', lobby: 'ABCDE' }).match!;
     expect(() => replayRecord(record)).not.toThrow();
-    for (const broken of [{ ...record, seed: 1.5 }, { ...record, seed: 'a b' }, { ...record, people: null }, { ...record, connected: undefined }, { ...record, inputs: [{ kind: 'start' }] }, { ...record, inputs: [null] }]) {
+    for (const broken of [{ ...record, seed: 1.5 }, { ...record, seed: 'a b' }, { ...record, people: null }, { ...record, connected: undefined }, { ...record, inputs: [{ kind: 'start' }] }, { ...record, inputs: [null] }, { ...record, firstGame: 'yes' }]) {
       expect(() => replayRecord(broken as never)).toThrow('That is not a match record');
     }
   });
