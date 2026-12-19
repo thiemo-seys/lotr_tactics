@@ -50,8 +50,8 @@ These are not in `design.md` yet. They were chosen to remove ambiguity and can b
 | Hidden information | Other players' shops, shop locks, XP and Gift offers, the pool and the seed |
 | Names | 1 to 20 characters. Bots are named Bot 1, Bot 2 and so on, in seat order |
 | Games against bots | A lobby on the server with one person in it, started at once, so bots take the other 7 seats. There are no offline games |
-| First game | A game against bots that nobody can join, whose steps wait for the person while they are connected, with gentler bots (section 5.5) |
-| Idle in a first game | 20 minutes in one step with nothing from the person, after which the match treats them as disconnected until their next `act`, or `ready` in planning |
+| First game | A game against bots that nobody can join (section 5.5) |
+| Idle in a first game | 20 minutes in one match step with nothing from the person, after which the match treats them as disconnected until their next `act`, or `ready` in planning |
 
 ---
 
@@ -105,7 +105,7 @@ interface Host {
 
 ## 5. Match runner
 
-`Match` runs one `Game` for 8 seats. Each seat is a person or a bot. Each seat also has a `Bot` (`game-spec.md` section 11), which plays it while no connected person is in it.
+`Match` runs one `Game` for 8 seats. Each seat is a person or a bot. Each seat also has a `Bot` (`game-spec.md` section 11), which plays it while no connected person is in it, or an idle one in a first game (section 5.5).
 
 ### 5.1 Steps
 
@@ -152,10 +152,10 @@ A match can be given a test start (`game-spec.md` section 12, Test starts): a ro
 
 A `create` with `firstGame` (section 8) makes a first game (`game-spec.md` section 12.19): a game against bots, started as one is, whose lobby refuses every `join` with "That game is for one person."
 
-- **Steps wait:** while the person is connected and not idle (below), their `council` turn waits for their pick, `planning` for their Ready, and `fight` for them to have finished watching; no `timeout` comes, and `StepView.ms` is null. The rest is as in any match: the bots in the person's Council group pick each `councilBotPick` after the last, and a Gift offer left unpicked when planning ends is picked at random.
-- **What the timers guarantee** is that every game ends. A first game keeps that: while the person is disconnected, or idle, its steps run on their usual timers and the seat's bot plays it (section 5.2), so a first game left behind ends, and its lobby closes (section 7). The person is idle after `TIMERS.firstGameIdle` (20 minutes *(placeholder)*) in one step since it began or their last `act` or `ready`, which comes as a `timeout` input: the seat's bot plans or picks at once, as on a disconnect, and the step ends. A `timeout` while a step waits is always this one, so replays need no clock. The steps wait again from the person's next `act`, or `ready` in planning: the page sends a fight step's `ready` itself.
+- **Steps wait:** while the person is connected and not idle (below), their `council` turn waits for their pick, `planning` for their Ready, and `fight` for them to have finished watching; no `timeout` comes, and `StepView.ms` is null. The rest is as in any match: other groups' Council turns keep their timer, bots in the person's group pick each `councilBotPick`, and a Gift offer left unpicked when planning ends is picked at random.
+- **What the timers guarantee** is that every game ends. A first game keeps that: while the person is disconnected, or idle, its steps run on their usual timers and the seat's bot plays it (section 5.2), so a first game left behind ends. The person is idle after `TIMERS.firstGameIdle` (20 minutes *(placeholder)*) in one step since it began or their last `act` or `ready`, which comes as a `timeout` input: the seat's bot plans or picks at once, as on a disconnect, and the step ends. A `timeout` while a step waits is always this one, so replays need no clock. The steps wait again from the person's next `act`, or `ready` in planning: the page sends a fight step's `ready` itself.
 - **Bots:** the 7 bots' seats play by the first game's numbers (`game-spec.md` section 11), the person's seat's bot by the usual ones.
-- **Views and records:** `MatchView.firstGame` says it is one, so a page that rejoins shows the lessons, and the match record keeps it (section 13.1).
+- **Views and records:** `MatchView.firstGame` says it is one, for a page that rejoins, and the match record keeps it (section 13.1).
 
 ---
 
@@ -374,7 +374,7 @@ The play page (`game-spec.md` section 12) talks to a `Connection`. The connectio
 - While the bots finish a game, a connected person who is out gets states but no rounds, even on rejoining in a fight step.
 - Lobbies share one budget of each update between every game the bots are finishing, and take them in turn, so each moves on.
 - A match with one person who is always Ready plays to the end.
-- A first game: its steps wait, with `ms` null, while the person is connected; they run on their timers, the seat's bot playing, while the person is disconnected or idle, and wait again from their next `act` or `ready`; its bots play by the first game's numbers; `join` is refused; and its record plays it again.
+- A first game: its steps wait, with `ms` null, while the person is connected; they run on their timers, the seat's bot playing, while the person is disconnected or idle, and wait again from their next `act`, or `ready` in planning; its bots play by the first game's numbers; `join` is refused; and its record plays it again.
 
 **Views**
 - A view hides other players' shops, shop locks, XP and Gift offers, the pool and the seed, and shows their items and Smith's Tongs.

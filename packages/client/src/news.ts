@@ -22,6 +22,7 @@ export const NEWS: readonly NewsPost[] = [
       'A new menu with key art and news, the Gift offer as a reveal, and the Council’s picks as wax seals.',
       'The Compendium, a book of every unit, trait, item and rule, opened with H; a Recipes grid beside your items; and a trait’s units marked while you hover it.',
       'Music as your fight is won or lost, much smoother fights, and a faster start.',
+      'A first game for newcomers, from Learn to play: no timers, gentler bots, and Gandalf’s lessons as you play.',
     ],
     units: ['olog-hai', 'arwen', 'shelob'],
   },

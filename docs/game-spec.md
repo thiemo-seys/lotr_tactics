@@ -68,7 +68,7 @@ These are not in `design.md` yet. They were chosen to remove ambiguity and can b
 | An eliminated player's Rings of Power | Back to the supply, while their other items are lost |
 | The forge of Erebor's components | Drawn after every player's PvE loot, for each player above 0 HP in seat order (9.9) |
 | The breeding pits' stacks | Raised with the forge's heat before the fights, in seat order, drawing nothing; a ghost fights with its owner's, monsters with none (9.4) |
-| A first game | The game's rules unchanged; only the bots' numbers (11) and the play page (12.19) differ. Each first game shows every lesson afresh |
+| A first game | The rules unchanged; only the bots' numbers (11), the timers (`server-spec.md` 5.5) and the play page (12.19) differ. Each first game shows every lesson afresh |
 
 ---
 
@@ -577,7 +577,7 @@ function createGame(config: GameConfig): Game;   // throws on an invalid config
 The play page, `play.html` in `packages/client`. Out of a game, its top bar's menu links to the fight viewer (`viewer-spec.md`), a tool for tuning, which links back. `server-spec.md` section 10 covers the menu, lobbies and how the page follows the server.
 
 - **Running the game:** every game runs on the game server's match runner, one against bots too. Play against bots makes a lobby with the person alone in seat 0 and starts it at once, so bots take the other seats. How bots pace their picks and plans, and finish a game the person is out of, is in `server-spec.md` section 5.1.
-- **Timers:** 30 seconds of planning (`design.md` section 9), or 45 with a Gift offer, ended early by Ready. 15 seconds for the person's Council pick, after which they get a random option. The match runner keeps them. A first game has none (12.19).
+- **Timers:** 30 seconds of planning (`design.md` section 9), or 45 with a Gift offer, ended early by Ready. 15 seconds for the person's Council pick, after which they get a random option. The match runner keeps them. A first game waits for the person (12.19).
 - **Seed:** random, from the game server, which never sends it (`server-spec.md` section 4). `play.html#bots` starts a game against bots, and `play.html#bots&seed=7` asks for seed 7, to play the same start again (`server-spec.md` section 10, Links).
 - **Desktops only:** the play page is for desktops and laptops, with a mouse and keyboard: no small-screen layout or touch gestures, since phones and tablets are to get apps of their own (`design.md` section 13, Phone and tablet apps). The page doesn't scroll; the board fills it. It draws at most two device pixels per CSS pixel (`viewer-spec.md` sections 2, 3 and 5).
 
@@ -789,11 +789,11 @@ A game against bots that teaches a new player (`design.md` section 9, The first 
 | The board | Planning, with a unit on the bench and room on the board | The board count | Only units on the board fight, as many as the level; the bench waits |
 | The shop | Planning, with gold for a shop card and nothing bought this game | The shop | Gold buys units, and each round brings more gold and a new shop |
 | Items | A component in the person's items | The item tray | An item dragged onto a unit arms it, and two components on one unit make a combined item. Compendium: Items |
-| Merging | Two 1★ copies of a unit owned | Both copies | A third copy makes a 2★, and a shop card glows when buying it would. Compendium: Rules, units and merging |
+| Merging | Two 1★ copies of a unit owned | Both copies | A third copy makes a 2★, and a shop card glows when buying it would. Compendium: Rules, Units |
 | Traits | A trait active on the person's board | Its line in the trait tracker | Units sharing a trait gain its bonus at each breakpoint, and pointing at the line says what. Compendium: that trait |
-| HP | Planning after a round that cost the person HP | HP | Losing costs HP, more for each enemy left standing, and at 0 the person is out. Compendium: Rules, the rounds and losing |
+| HP | Planning after a round that cost the person HP | HP | Losing costs HP, more for each enemy left standing, and at 0 the person is out. Compendium: Rules, Rounds |
 | Gifts | A Gift offer | The offer | A Gift lasts the whole game, so choose for the board |
-| Levels and interest | Planning, with Buy XP allowed and affordable | Buy XP, then the gold | A level fits one more unit and brings costlier ones; gold kept earns interest. Compendium: Rules, gold |
+| Levels and interest | Planning, with Buy XP allowed and affordable | Buy XP, then the gold | A level fits one more unit and brings costlier ones; gold kept earns interest. Compendium: Rules, Gold |
 | Selling | Planning, with a full bench | The shop bar | A unit dropped on the shop sells for all it cost |
 | The Council | The person's first Council | The options | Lowest HP picks first, two at a time, and each unit brings an item, some a Ring of Power |
 | Captains | A Captain on the person's board | That Captain | A Captain lifts the allies in its file, which pointing at it shows. Compendium: Captain |

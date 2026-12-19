@@ -41,7 +41,7 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Driver | Whatever calls the game's actions and ends planning: the server's match runner, the balance runner or a test. | `game-spec.md` 9.3 |
 | Balance target | A band the balance runner judges a figure against: either side of the pooled figure of the names it is compared with, or of about 30 minutes for the game length. A figure beyond it is **outside its target**: a name is strong or weak, and the game length too short or too long. A name with fewer appearances than the **minimum sample** is too few to judge. | `game-spec.md` 11 |
 | Game length at full timers | How long a game would take with every match step running its full time, worked out by the balance runner from the game's rounds and fights. | `game-spec.md` 11 |
-| First game | A game against bots for one person that teaches the game: its steps wait for the person, its bots play by gentler numbers, and the mentor gives lessons. Play offers one until the person gets a final place or declines it; Learn to play starts one. Not just the first game a page plays. | `design.md` 9; `game-spec.md` 11, 12.19; `server-spec.md` 5.5 |
+| First game | A game against bots for one person that teaches the game: its match steps wait for the person, its bots play by gentler numbers, and the mentor gives lessons. Play offers one until the person gets a final place or declines it; Learn to play starts one. Not just a page's first game. | `design.md` 9; `game-spec.md` 11, 12.19; `server-spec.md` 5.5 |
 
 ## 2. Players, the shop and owned units
 
@@ -385,7 +385,7 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Mentor | The character who gives a first game's lessons, Gandalf, with his unit's name and portrait. | `game-spec.md` 12.19 |
 | Lesson | One of the mentor's short lines in a first game, shown once at its moment in the person's view and pointing at what it is about with the mentor's mark: the one helper text that may say how to use the page. Not a tooltip, which the client's code calls a *tip*, nor a tooltip's hint. | `game-spec.md` 12.4, 12.19 |
 | Mentor's mark | How a lesson points: a dashed frame round an element of the page, or a dashed ring under a unit, with the mentor's rune. | `game-spec.md` 12.19 |
-| Idle (first game) | A connected person in a first game who has sent nothing for a while in one step: the match treats them as disconnected until an `act` or planning `ready`. | `server-spec.md` 5.5 |
+| Idle (first game) | A connected person in a first game who has sent nothing for a while in one match step: the match treats them as disconnected until an `act` or planning `ready`. | `server-spec.md` 5.5 |
 | Victor (results) | In a Defeat's results, the unit shown as having beaten the person: the other side's strongest survivor, by cost, then star level, then the first in action-slot order. Summons aren't survivors, so a win with only summons alive shows none. | `game-spec.md` 12 |
 
 ---
