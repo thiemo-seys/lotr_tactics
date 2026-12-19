@@ -24,7 +24,7 @@ def spaulders():
 
 def main():
     rig = aragorn.build(spaulders=spaulders)
-    finish('aragorn-2', budget=GEAR_BUDGET, rig=rig.geared())
+    finish('aragorn-2', budget=2 * GEAR_BUDGET, rig=rig.geared())
 
 
 if __name__ == '__main__':

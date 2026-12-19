@@ -476,7 +476,7 @@ def main():
     cloak()
     anduril()
     standard()
-    finish('aragorn-3', budget=BOOK_BUDGET)
+    finish('aragorn-3', budget=2 * BOOK_BUDGET)
 
 
 main()

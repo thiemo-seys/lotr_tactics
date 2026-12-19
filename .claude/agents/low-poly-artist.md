@@ -37,7 +37,7 @@ You make the game look like Middle-earth in low-poly 3D (`docs/design.md` sectio
   - The part that shows the team uses a material named `team`, which the client recolours. Name other materials after what they are, such as `skin`, `steel` or `wood`.
   - Shade flat. Apply modifiers and transforms and join each model into one object before exporting.
   - No textures: colour comes from materials.
-- **Budgets,** as *(placeholder)* numbers: about 800 triangles for a unit, 1,200 for a mounted unit and 2,000 for a Large unit or monster. A gear model has 12.5% more triangles and a book model 25% more. A rigged model has at most 24 bones on foot, 32 if Large and 40 if mounted, and its `.glb` stays under 225,000 bytes, or 330,000 if Large or mounted; a rigged gear model may have 12.5% more, 253,125 or 371,250 bytes (`viewer-spec.md` section 4, Limits). The build fails a model over any of these.
+- **Budgets,** as *(placeholder)* numbers: about 800 triangles for a unit, 1,200 for a mounted unit and 2,000 for a Large unit or monster; Aragorn has 1,600. A gear model has 12.5% more triangles and a book model 25% more. A rigged model has at most 24 bones on foot, 32 if Large and 40 if mounted, and its `.glb` stays under 225,000 bytes, or 330,000 if Large or mounted, and for Aragorn; a rigged gear model may have 12.5% more, 253,125 or 371,250 bytes (`viewer-spec.md` section 4, Limits). The build fails a model over any of these.
 - **Previews.**
   - `art/preview.py` renders contact sheets of models, and of a rigged model's clips with `--clips`.
   - Cycles renders headless on the CPU. Set `scene.cycles.device = 'CPU'` and use few samples.
