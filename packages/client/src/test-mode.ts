@@ -2,7 +2,7 @@ import type { PlayFlow, Show } from './flow.js';
 
 export function linkTestMode(hash: URLSearchParams, saved: boolean, dev: boolean): boolean {
   if (!dev) return false;
-  return hash.has('bots') ? hash.has('test') : saved;
+  return hash.has('bots') || hash.has('first') ? hash.has('test') : saved;
 }
 
 export function nextSpeed(speed: number): number {

@@ -12,6 +12,7 @@ import {
   bookUnits,
   recipeGrid,
   search,
+  type BookEntry,
   type BookHit,
   type BookIndex,
   type BookLook,
@@ -40,6 +41,7 @@ interface State {
 
 export interface Compendium {
   sync(inGame: boolean): void;
+  openAt(entry: BookEntry): void;
 }
 
 export function compendium(drawer: HTMLElement, button: HTMLButtonElement, menu: HTMLElement): Compendium {
@@ -133,6 +135,13 @@ export function compendium(drawer: HTMLElement, button: HTMLButtonElement, menu:
       available = inGame;
       button.hidden = !inGame;
       if (!inGame && open) setOpen(false);
+    },
+    openAt(entry: BookEntry) {
+      Object.assign(state, entry.id === null || entry.tab === 'rules' ? { tab: entry.tab, query: '' } : openHit({ tab: entry.tab, id: entry.id, name: '', kind: '' }));
+      searchBox.value = '';
+      if (open) draw();
+      else setOpen(true);
+      if (entry.id !== null) body.querySelector(`[data-rule="${entry.id}"]`)?.scrollIntoView({ block: 'start' });
     },
   };
 }
@@ -329,15 +338,20 @@ function statusesView(book: BookIndex, go: Go): Node[] {
   ];
 }
 
+function ruleSection(title: string, ...children: (Node | string | null)[]): HTMLElement {
+  const section = el('section', 'cm-rule-section', ...children);
+  section.dataset.rule = title;
+  return section;
+}
+
 function rulesView(): Node[] {
   return [
     el(
       'div',
       'cm-rules',
       ...bookRules().map((r) =>
-        el(
-          'section',
-          'cm-rule-section',
+        ruleSection(
+          r.title,
           el('h3', 'cm-rule-title', icon(r.icon), r.title),
           ...r.lines.map((line) => el('p', 'cm-text', line)),
           r.table === undefined

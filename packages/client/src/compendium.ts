@@ -292,3 +292,14 @@ function times(pct: number): string {
 function capital(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
+
+export interface BookEntry {
+  readonly tab: BookTab;
+  readonly id: string | null;
+}
+
+export function bookEntryName(entry: BookEntry): string {
+  if (entry.tab === 'traits' && entry.id !== null && Object.hasOwn(TRAITS, entry.id)) return TRAITS[entry.id as TraitId].name;
+  if (entry.tab === 'rules' && entry.id !== null) return `Rules › ${entry.id}`;
+  return TAB_NAMES[entry.tab];
+}

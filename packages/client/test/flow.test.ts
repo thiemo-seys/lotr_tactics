@@ -398,10 +398,30 @@ describe("while the person's fight plays", () => {
     const round = record(0, 1);
     const ms = 9000;
     const fightStep = { ...state('fight', 2, 1, 93), step: { kind: 'fight', ms } } as MatchView;
-    expect(allFoughtAt(round, fightStep, 100)).toBe(100 + ms - (TIMERS.results + TIMERS.slack) * 1000);
-    expect(allFoughtAt(round, state('planning', 2, 1, 100), 100)).toBe(Infinity);
-    expect(allFoughtAt(round, state('planning', 2, 2, 93), 100)).toBe(-Infinity);
-    expect(allFoughtAt(round, null, 100)).toBe(-Infinity);
+    expect(allFoughtAt(round, fightStep, 100, 90)).toBe(100 + ms - (TIMERS.results + TIMERS.slack) * 1000);
+    expect(allFoughtAt(round, state('planning', 2, 1, 100), 100, 90)).toBe(Infinity);
+    expect(allFoughtAt(round, state('planning', 2, 2, 93), 100, 90)).toBe(-Infinity);
+    expect(allFoughtAt(round, null, 100, 90)).toBe(-Infinity);
+  });
+
+  it("open a first game's results once the round's longest fight and its hold have played, its fight step having no time, then send Ready (server-spec 5.3, 5.5)", () => {
+    const { flow, calls } = recorded();
+    const one = record(0, 1);
+    const mine = one.fights[0]!;
+    const longer = { ...mine, home: 2, away: 3, result: { ...mine.result, finalTick: mine.result.finalTick + 300 } };
+    const round: RoundRecord = { ...one, fights: [mine, longer] };
+    const waiting = (kind: 'planning' | 'fight') => ({ ...state(kind, 2, 1, 93), step: { kind, ms: null } }) as MatchView;
+    flow.receive({ type: 'state', state: waiting('planning') }, 0);
+    flow.receive({ type: 'round', round }, 10);
+    flow.receive({ type: 'state', state: waiting('fight') }, 10);
+    const end = 10 + (fightLeadSeconds(simulateCombat(longer.input).events) + longer.result.finalTick / TICKS_PER_SECOND + TIMERS.fightHold) * 1000;
+    expect(allFoughtAt(round, flow.state, 10, 10)).toBe(end);
+    flow.update(1000, end - 1);
+    expect(flow.show.kind).toBe('fight');
+    flow.update(0, end);
+    expect(flow.show).toEqual({ kind: 'results', round, until: end + TIMERS.results * 1000 });
+    flow.update(0, end + TIMERS.results * 1000);
+    expect([flow.show.kind, calls.sent]).toEqual(['waiting', [{ type: 'ready' }]]);
   });
 
   it("skip in test mode: the fight to its results, leaving it as it was, then the results, so the person is Ready", () => {

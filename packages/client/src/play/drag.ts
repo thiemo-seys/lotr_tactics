@@ -57,6 +57,10 @@ export class DragAndDrop {
     return this.unit !== null && this.sale !== null;
   }
 
+  get dragging(): boolean {
+    return this.unit !== null || this.item !== null;
+  }
+
   get planned(): { readonly from: Place; readonly to: Place } | null {
     return this.moving;
   }

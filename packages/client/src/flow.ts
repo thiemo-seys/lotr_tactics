@@ -42,7 +42,7 @@ export type Show =
   | { kind: 'lobby' }
   | { kind: 'council' }
   | { kind: 'planning' }
-  | { kind: 'fight'; round: RoundRecord; fight: FightRecord; playback: Playback }
+  | { kind: 'fight'; round: RoundRecord; fight: FightRecord; playback: Playback; at: number }
   | { kind: 'results'; round: RoundRecord; until: number }
   | { kind: 'waiting'; round: RoundRecord }
   | { kind: 'over' };
@@ -194,7 +194,7 @@ export class PlayFlow {
     if (show.kind === 'fight') {
       const { combat } = show.playback;
       this.fightEvents = show.playback.advance(seconds);
-      if (combat.isOver() && show.playback.time >= combat.tick + FIGHT_END_TICKS && (show.playback.speed > 1 || now >= allFoughtAt(show.round, this.state, this.stateAt))) this.showResults(show.round, now);
+      if (combat.isOver() && show.playback.time >= combat.tick + FIGHT_END_TICKS && (show.playback.speed > 1 || now >= allFoughtAt(show.round, this.state, this.stateAt, show.at))) this.showResults(show.round, now);
     } else if (show.kind === 'results' || show.kind === 'waiting') {
       this.finished?.advance(seconds);
       if (show.kind === 'results' && now >= show.until) {
@@ -436,7 +436,7 @@ export class PlayFlow {
     this.recap = { round, events: replay.events };
     const playback = new Playback(createCombat(fight.input), FIGHT_OPENING);
     this.hooks.fight(playback, yourTeam(fight, this.you));
-    this.show = { kind: 'fight', round, fight, playback };
+    this.show = { kind: 'fight', round, fight, playback, at: now };
   }
 
   private roundChange(round: RoundRecord): RoundChange {

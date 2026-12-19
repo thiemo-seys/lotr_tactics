@@ -15,9 +15,9 @@ export interface Connection {
   ping?(): void;
 }
 
-export function againstBots(name: string, seed: string | null = null, testStart: TestStart | null = null): ClientMessage[] {
+export function againstBots(name: string, seed: string | null = null, testStart: TestStart | null = null, firstGame = false): ClientMessage[] {
   return [
-    { type: 'create', name, ...(seed === null ? {} : { seed }), ...(testStart === null ? {} : { testStart }) },
+    { type: 'create', name, ...(seed === null ? {} : { seed }), ...(testStart === null ? {} : { testStart }), ...(firstGame ? { firstGame } : {}) },
     { type: 'start' },
   ];
 }
