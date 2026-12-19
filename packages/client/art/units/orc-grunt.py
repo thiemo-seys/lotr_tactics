@@ -6,7 +6,7 @@ import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from clips import fit
+from clips import HEX_SPACING, Body, Keys, arc, fit, sole_lift, sweep_dir
 from kit import (
     BOOTS,
     CLOTH,
@@ -28,7 +28,7 @@ from kit import (
     tube,
     wind,
 )
-from rig import Rig, hold, joint
+from rig import Clip, Rig, hold, joint
 
 SKIN = 0x75705F
 IRON = 0x5D6166
@@ -390,10 +390,103 @@ def arms():
     arm('left', left, V(0.3, -0.3, 0.46), left + V(0.25, 0.1, -0.1), V(0, -1, 0))
 
 
+STRIDE_FRAMES = 24
+
+
+def low_run(rig, *, bound=False):
+    b = Body(rig)
+    contact = (5 if bound else 6) / STRIDE_FRAMES
+
+    def boot(s, phase):
+        ankle = rig.joint('ankle_' + s)
+        pitch = 0
+        height = 0
+        reach = HEX_SPACING * contact / 2
+        if phase < contact:
+            y = HEX_SPACING * phase - reach
+        else:
+            u = (phase - contact) / (1 - contact)
+            y = reach * (1 - 2 * u * u * (3 - 2 * u))
+            lift = math.sin(math.pi * u)
+            pitch = lift * (34 * math.cos(math.pi * u) + 13)
+            height = lift * (0.16 if bound else 0.135) + sole_lift(rig, s, pitch)
+        return V(b.sign(s) * 0.136, y + 0.015, ankle.z + height), V(pitch, 0, 0)
+
+    def pose(f):
+        phase = (f + 2) / STRIDE_FRAMES
+        stride_angle = math.tau * (phase - contact / 2)
+        low = math.cos(2 * stride_angle)
+        weight = math.cos(stride_angle)
+        twist = math.sin(stride_angle)
+        ch = {}
+        for s, offset in [('l', 0), ('r', 0.5)]:
+            ch[f'foot_{s}_at'], ch[f'foot_{s}'] = boot(s, (phase + offset) % 1)
+            ch[f'knee_{s}'] = V(0.25 * b.sign(s), -1, 0)
+        ch['hips_at'] = V(0.023 * weight, 0, -0.052 - (0.069 if bound else 0.028) * low)
+        ch['hips'] = V(1, -3 * weight, 8 * twist)
+        ch['spine'] = V((9 if bound else 5) + 3 * low, 5 * weight, -19 * twist)
+        ch['head'] = V(-5 - 2 * low, -2 * weight, 9 * twist)
+        pump = math.sin(stride_angle - 0.35)
+        ch.update(b.arm('l', b.wrist('l', 0.03, -0.46 * pump, 0.09 + 0.1 * pump), elbow=(0.6, 0.5, -0.6)))
+        if bound:
+            ch.update(b.arm('r', b.wrist('r', 0.16, 0.34 * pump, 0.16 - 0.1 * pump), b.tip(-26 - 18 * pump)))
+        else:
+            ch.update(b.arm('r', b.wrist('r', 0.02, 0.15 * pump, 0.06 - 0.05 * low), b.tip(-8 - 7 * pump)))
+        return ch
+
+    return Clip(STRIDE_FRAMES, pose, loop=True)
+
+
+def axe_strike(rig, *, sweep=False):
+    b = Body(rig)
+    hit = rig.timing.strike
+    k = Keys()
+    k.key(0, **b.still())
+    k.key(0, hips_at=V(0, 0, -0.04), spine=V(5, 0, 0), head=V(-4, 0, 0), hand_r_world=1.0)
+
+    def axe(frame, ease, wrist, angles):
+        aim, face = sweep_dir(*angles) if sweep else arc(*angles)
+        k.key(frame, ease, **b.arm('r', V(*wrist), rig.aim('r', aim, face), (0.8, 0.4, -0.5)))
+
+    def stance(frame, shift, lean, twist, guard):
+        k.key(frame, hips_at=V(*shift), hips=V(0, 0, twist * 0.35), spine=V(lean, 0, twist * 0.65),
+              head=V(-0.65 * lean, 0, -0.75 * twist), **b.arm('l', b.wrist('l', 0.08, guard, 0.1)))
+
+    stance(hit - 3, (-0.055, 0.045, -0.09 if sweep else -0.05), 4 if sweep else -10, -32, -0.29)
+    stance(hit, (0.04, -0.075, -0.085), 12, 32 if sweep else 18, 0.35)
+    stance(hit + 3, (0.045, -0.09, -0.10), 15, 41 if sweep else 23, 0.42)
+    stance(hit + 8, (0.02, -0.045, -0.065), 7, 18, 0.1)
+    if sweep:
+        axe(hit - 3, 'linear', (-0.43, 0.18, 0.68), (165, 42))
+        axe(hit - 2, 'in', (-0.54, -0.05, 0.73), (198, 29))
+        axe(hit - 1, 'in', (-0.43, -0.45, 0.76), (234, 17))
+        axe(hit, 'in', (-0.09, -0.70, 0.68), (277, 1))
+        axe(hit + 1, 'out', (0.05, -0.57, 0.61), (318, -38))
+        axe(hit + 2, 'out', (0.11, -0.58, 0.52), (339, -39))
+        axe(hit + 5, 'out', (0.12, -0.57, 0.51), (340, -41))
+        axe(hit + 10, 'smooth', (-0.28, -0.38, 0.53), (249, 19))
+    else:
+        axe(hit - 3, 'linear', (-0.46, 0.09, 1.01), (-58, 12))
+        axe(hit - 2, 'in', (-0.39, -0.13, 1.07), (-22, -4))
+        axe(hit - 1, 'in', (-0.35, -0.53, 1.01), (43, 5))
+        axe(hit, 'in', (-0.16, -0.72, 0.68), (92, 12))
+        axe(hit + 2, 'out', (-0.12, -0.69, 0.49), (112, 14))
+        axe(hit + 5, 'smooth', (-0.14, -0.66, 0.51), (106, 13))
+        axe(hit + 10, 'smooth', (-0.38, -0.45, 0.68), (47, -6))
+    k.key(hit - 1, foot_l_at=b.rest['foot_l_at'] + V(0, -0.065, 0.07))
+    k.key(hit, 'in', foot_l_at=b.rest['foot_l_at'] + V(0, -0.13, 0))
+    k.key(hit + 6, foot_l_at=b.rest['foot_l_at'] + V(0, -0.13, 0))
+    k.key(hit + 9, foot_l_at=b.rest['foot_l_at'] + V(0, -0.07, 0.05))
+    k.key(hit + 12, foot_l_at=b.rest['foot_l_at'])
+    k.key(hit + 15, **b.still())
+    k.key(hit + 15, hand_r_world=1.0)
+    return Clip(hit + 15, k, marks={'strike': hit})
+
+
 CLIPS = fit({
     'idle': ('ready', {'seconds': 2.0, 'crouch': 0.06}),
-    'move': ('run', {'seconds': 0.43, 'heavy': 0.7, 'stride': 0.3, 'lift': 0.25, 'lean': 6.0}),
-    'attack': ('chop', {'wide': 0.4, 'clear': 0.5}),
+    'move': low_run,
+    'attack': axe_strike,
     'stun': ('dazed', {}),
     'death': ('knees', {}),
     'victory': ('raise', {'out': 0.3}),

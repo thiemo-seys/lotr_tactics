@@ -343,13 +343,13 @@ describe('what is drawn', () => {
     expect(stacked).toBeGreaterThan(0);
   });
 
-  it('lunges a long-melee blow at a target 2 hexes away further, so it ends as close as a blow at a neighbour', () => {
+  it.each(['eomer', 'sauron'] as const)('keeps %s in reach through the follow-through at two hexes', (unit) => {
     const hex = Math.sqrt(3);
     expect(lungeShare(hex)).toBeCloseTo(0.3, 9);
     expect(lungeShare(1)).toBeCloseTo(0.3, 9);
     expect(lungeShare(2 * hex)).toBeCloseTo(0.65, 9);
     expect((1 - lungeShare(2 * hex)) * 2 * hex).toBeCloseTo((1 - lungeShare(hex)) * hex, 9);
-    const p = playback([placed('eomer', 3, 3)], [placed('legolas', 3, 0)]);
+    const p = playback([placed(unit, 3, 3)], [placed('legolas', 3, 0)]);
     p.playing = false;
     while (p.combat.tick < 38 && !p.combat.isOver()) p.step();
     const attack = p.combat.events.find((e) => e.type === 'attack' && e.unit === 0);
@@ -360,7 +360,15 @@ describe('what is drawn', () => {
     const lunge = p.lungeOffset(0, 38);
     expect(Math.hypot(to.x - from.x, to.z - from.z)).toBeCloseTo(2 * hex, 6);
     expect(Math.hypot(to.x - from.x - lunge.x, to.z - from.z - lunge.z)).toBeCloseTo(0.7 * hex, 6);
-    expect(p.lungeOffset(0, 38 - EFFECT_TICKS.lunge / 2 - 0.5)).toEqual({ x: 0, z: 0 });
+    expect(p.lungeOffset(0, 34)).toEqual({ x: 0, z: 0 });
+    for (let time = 38; time <= 44; time += 0.25) expect(p.lungeOffset(0, time)).toEqual(lunge);
+    let reach = Math.hypot(lunge.x, lunge.z);
+    for (let time = 44.25; time <= 51; time += 0.25) {
+      const { x, z } = p.lungeOffset(0, time);
+      expect(Math.hypot(x, z)).toBeLessThan(reach);
+      reach = Math.hypot(x, z);
+    }
+    expect(reach).toBe(0);
   });
 
   it('turns units to face a point, about the vertical axis', () => {

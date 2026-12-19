@@ -1,4 +1,5 @@
 import { TICKS_PER_SECOND, type Combat, type CombatEvent, type DisplaceEvent, type Outcome, type SpawnEvent, type Stats } from '@lotr-tactics/sim';
+import { clamp01, smooth } from './easing.js';
 import type { FloatingText, History, Lunge, Projectile, StepRecord, TextKind, UnitHistory } from './history.js';
 import { HEX_SPACING, hexToWorld, pointDistance, type Point } from './layout.js';
 import { Opening, type OpeningTimes } from './opening.js';
@@ -12,7 +13,9 @@ export interface MutablePoint {
 }
 
 export const EFFECT_TICKS = {
-  lunge: 6,
+  lungeIn: 4,
+  lungeHold: 6,
+  lungeOut: 7,
   floatingText: 24,
 } as const;
 
@@ -98,7 +101,7 @@ export class Playback {
     const death = history?.death ?? null;
     if (death !== null && time > death) time = death;
     const steps = history?.steps ?? NOTHING.steps;
-    const step = lastStarted(steps, time);
+    const step = steps[lastStartedIndex(steps, time)];
     if (step !== undefined && time < step.endTick) return along(out, step, time);
     const at = step?.to ?? steps[0]?.from ?? history?.home ?? hexToWorld(this.combat.state.units[unit]!.hex);
     out.x = at.x;
@@ -116,15 +119,23 @@ export class Playback {
     const history = this.histories[unit];
     const death = history?.death ?? null;
     if (death !== null && time > death) time = death;
-    const lunge = lastStarted(history?.lunges ?? NO_LUNGES, time);
-    if (lunge === undefined) return out;
-    const progress = (time - lunge.tick) / EFFECT_TICKS.lunge;
-    if (progress < 0 || progress >= 1) return out;
-    const from = this.positionInto(lungeFrom, unit, time);
-    const to = this.positionInto(lungeTo, lunge.target, time);
-    const share = Math.sin(Math.PI * progress) * lungeShare(Math.hypot(to.x - from.x, to.z - from.z));
-    out.x = (to.x - from.x) * share;
-    out.z = (to.z - from.z) * share;
+    const lunges = history?.lunges ?? NO_LUNGES;
+    const { lungeIn, lungeHold, lungeOut } = EFFECT_TICKS;
+    let remaining = 1;
+    for (let i = lastStartedIndex(lunges, time); i >= 0 && remaining > 0; i--) {
+      const lunge = lunges[i]!;
+      const hit = lunge.tick + lungeIn;
+      if (time >= hit + lungeHold + lungeOut) break;
+      const approach = smooth((time - lunge.tick) / lungeIn);
+      const recovery = smooth((time - hit - lungeHold) / lungeOut);
+      const at = Math.min(time, hit);
+      const from = this.positionInto(lungeFrom, unit, at);
+      const to = this.positionInto(lungeTo, lunge.target, at);
+      const share = remaining * approach * (1 - recovery) * lungeShare(pointDistance(from, to));
+      out.x += (to.x - from.x) * share;
+      out.z += (to.z - from.z) * share;
+      remaining *= 1 - approach;
+    }
     return out;
   }
 
@@ -180,7 +191,7 @@ export class Playback {
             const startTick = Math.min(e.tick + SHOT_DELAY_TICKS, e.hitTick - 1);
             this.projectiles.push({ source: e.unit, target: e.target, from: this.position(e.unit, e.tick), startTick, hitTick: e.hitTick });
           } else {
-            this.historyOf(e.unit).lunges.push({ tick: e.hitTick - EFFECT_TICKS.lunge / 2, target: e.target });
+            this.historyOf(e.unit).lunges.push({ tick: e.hitTick - EFFECT_TICKS.lungeIn, target: e.target });
           }
           this.addAction(e.unit, e.tick, false);
           break;
@@ -375,7 +386,7 @@ function along<T extends MutablePoint>(out: T, step: StepRecord, time: number): 
   return out;
 }
 
-function lastStarted<T extends { readonly tick: number }>(list: readonly T[], time: number): T | undefined {
+function lastStartedIndex(list: readonly { readonly tick: number }[], time: number): number {
   let low = 0;
   let high = list.length;
   while (low < high) {
@@ -383,9 +394,5 @@ function lastStarted<T extends { readonly tick: number }>(list: readonly T[], ti
     if (list[middle]!.tick <= time) low = middle + 1;
     else high = middle;
   }
-  return low > 0 ? list[low - 1] : undefined;
-}
-
-function clamp01(value: number): number {
-  return Math.min(1, Math.max(0, value));
+  return low - 1;
 }

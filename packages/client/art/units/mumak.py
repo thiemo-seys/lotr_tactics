@@ -428,7 +428,7 @@ def trunk_pose(clip, f, n, marks):
         return [(2, swing), (-curl, 0.6 * swing), (-1.5 * curl, 0.4 * swing)], ears
     if clip == 'move':
         swing = 7 * wave(f, n, 1, 0.1)
-        return [(6, swing), (-8, 0.5 * swing), (-10, 0.3 * swing)], -14 + 4 * wave(f, n, 2)
+        return [(10, swing), (14, 0.5 * swing), (26 + 6 * wave(f, n, 1, -0.15), 0.3 * swing)], -14 + 4 * wave(f, n, 2)
     if clip == 'stun':
         swing = 6 * wave(f, n, 1, 0.2)
         return [(4, swing), (3, 0.6 * swing), (2, 0.3 * swing)], -6 + 3 * wave(f, n, 1)

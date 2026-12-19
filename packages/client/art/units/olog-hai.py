@@ -523,7 +523,7 @@ BLOW_BODY = [
     (2, 'in', (-2, 3), (0, 1), (0.0, 0.05)),
     (BLOW, 'in', (14, -16), (5, -7), (0.05, 0.1)),
     (BLOW + 2, 'out', (13, -15), (5, -7), (0.04, 0.095)),
-    (BLOW + 5, 'smooth', (12, -14), (4, -6), (0.04, 0.09)),
+    (BLOW + 5, 'smooth', (10, -14), (4, -6), (0.0, 0.09)),
     (BLOW + 11, 'smooth', (2, -2), (0, -1), (0.01, 0.03)),
 ]
 
@@ -548,7 +548,7 @@ def hammer_blow(rig, seconds=0.6):
 
 
 CLIPS = fit({
-    'move': ('run', {'seconds': 0.6, 'heavy': 1.0, 'stride': 0.42, 'lift': 0.16, 'lean': 6.0, 'off': 'high'}),
+    'move': ('run', {'seconds': 0.6, 'heavy': 1.0, 'stride': 0.42, 'lift': 0.16, 'lean': 6.0, 'off': 'brace'}),
     'attack': hammer_blow,
     'cast': grip,
     'stun': ('dazed', {'seconds': 1.5, 'low': 1.0}),

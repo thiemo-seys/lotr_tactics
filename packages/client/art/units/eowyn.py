@@ -430,7 +430,7 @@ NECK = V(0, 0.012, 1.02)
 CROWN = V(0, 0.015, 1.414)
 
 CLIPS = fit({
-    'move': ('run', {'heavy': 0.3, 'lean': 10.0, 'off': 'high'}),
+    'move': ('run', {'heavy': 0.3, 'lead': 'r', 'lean': 10.0, 'off': 'high'}),
     'attack': ('chop', {'wide': 0.2, 'steep': 10.0, 'out': 25.0}),
     'cast': ('riposte', {}),
     'stun': ('dazed', {'low': 1.0}),

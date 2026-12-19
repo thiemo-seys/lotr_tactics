@@ -282,10 +282,11 @@ def move(rig):
     n = round(0.6 * FPS)
 
     def pose(f):
-        bends = writhe(f, n, 1, [4, 6, 8, 9], phase, run=0.18)
-        ahead = {k: [-6, -6, -5, -4] for k in range(1, len(ARMS) + 1)}
-        return channels(bends, body=(-3 + 1.5 * wave(f, n, 2), 0, 0), at=(0, 0.01, 0.014 + 0.012 * wave(f, n, 2, 0.25)),
-                        ahead=ahead)
+        bends = writhe(f, n, 1, [5, 8, 11, 14], phase, run=0.14)
+        surge = wave(f, n, 1)
+        ahead = {k: [-6 + 4 * surge, -6 + 2 * surge, -5, -4] for k in range(1, len(ARMS) + 1)}
+        return channels(bends, body=(-3 + 3 * surge, 2 * wave(f, n, 1, 0.25), 0),
+                        at=(0, 0.01 - 0.025 * surge, 0.018 + 0.016 * wave(f, n, 1, 0.25)), ahead=ahead)
 
     return Clip(n, kept(rig, pose), loop=True)
 
@@ -336,11 +337,11 @@ def attack(rig):
         flung[k] = v
         follow[k] = v
     keys = [
-        (0, 'smooth', drawn, {}, (-2, 0, 0), (0, 0.01, 0.012)),
+        (0, 'smooth', {**rest, 1: [(-6, 0), (-10, 0), (-8, 0), (-4, 0)]}, {}, (0, 0, 0), (0, 0, 0.012)),
         (2, 'smooth', drawn, {}, (-3, 0, 0), (0, 0.015, 0.016)),
         (3, 'in', flung, {}, (4, 0, 0), (0, -0.02, 0.012)),
-        (5, 'out', follow, {}, (5, 0, 0), (0, -0.025, 0.01)),
-        (10, 'smooth', {**rest, 1: [(6, 0), (8, 0), (4, 0), (0, 0)]}, {}, (1, 0, 0), (0, 0, 0.012)),
+        (6, 'out', follow, {}, (6, 0, 0), (0, -0.03, 0.006)),
+        (12, 'smooth', {**rest, 1: [(2, 0), (6, 0), (9, 0), (6, 0)]}, {}, (1, 0, 0), (0, 0, 0.012)),
         (n, 'smooth', rest, {}, (0, 0, 0), (0, 0, 0.012)),
     ]
     return Clip(n, keyed(keys, n, wedge=True, rig=rig), marks={'strike': 3},

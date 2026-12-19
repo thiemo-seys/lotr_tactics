@@ -45,6 +45,8 @@ export function victoryGap(unit: number): number {
   return VICTORY_GAP_TICKS + ((unit * 7) % 10) * VICTORY_STAGGER_TICKS;
 }
 
+const STEP_ATTACK_FADE_TICKS = 2;
+
 const DASH_PACE = 2;
 
 const SINK_SHARE = 0.5;
@@ -83,7 +85,13 @@ export function fightPoseInto(
   out.fromTime = 0;
   out.weight = 1;
   const into = time - now.shown;
-  if (into < FADE_TICKS && !cutsIn(now)) {
+  if (into < STEP_ATTACK_FADE_TICKS && now.clip === 'attack' && now.shown === now.start) {
+    const before = classify(previous, history, won, gap, lengths, now.start, true);
+    if (before.clip === 'move' && !before.dash && before.end === now.start) {
+      out.fromClip = 'move';
+      out.weight = into / STEP_ATTACK_FADE_TICKS;
+    }
+  } else if (into < FADE_TICKS && !cutsIn(now)) {
     const before = classify(previous, history, won, gap, lengths, now.shown, true);
     if (before.clip !== now.clip) {
       out.fromClip = before.clip;

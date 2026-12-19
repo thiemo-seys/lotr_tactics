@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/icons/icon.svg">
+  <title>Orc grunt · Combat study</title>
+  <link rel="stylesheet" href="./study.css">
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <div class="eyebrow">Animation study &nbsp; / &nbsp; Melee</div>
+        <h1>Orc grunt</h1>
+      </div>
+      <div class="buttons" id="mode" role="group" aria-label="Sequence">
+        <button value="full" aria-pressed="true">Run &amp; strike</button>
+        <button value="move">Run</button>
+        <button value="attack">Strike</button>
+      </div>
+    </header>
+    <section class="stages" aria-label="Synchronized comparison">
+      <article>
+        <canvas aria-label="Original Orc grunt"></canvas>
+        <h2><span>01</span>Original</h2>
+        <p>Short steps and a straight chop.</p>
+      </article>
+      <article>
+        <canvas aria-label="Low run and overhead chop"></canvas>
+        <h2><span>02</span>Heavy chop</h2>
+        <p>In game · Low stride and a planted finish.</p>
+      </article>
+      <article>
+        <canvas aria-label="Bounding run and cross-body sweep"></canvas>
+        <h2><span>03</span>Wide sweep</h2>
+        <p>A bounding run into a twisting, diagonal cut.</p>
+      </article>
+    </section>
+    <div id="status" role="status">Loading the three clips…</div>
+    <section class="transport" aria-label="Playback controls" hidden>
+      <div class="timeline">
+        <button id="play">Pause</button>
+        <input type="range" min="0" value="0" step="0.1" aria-label="Playback tick">
+        <output></output>
+        <button id="impact">Show impact</button>
+      </div>
+      <div class="settings">
+        <div id="rate" class="buttons" role="group" aria-label="Playback speed">
+          <button value="0.25">¼×</button><button value="0.5">½×</button><button value="1" aria-pressed="true">1×</button>
+        </div>
+        <button id="lunge" aria-pressed="true">Game lunge</button>
+        <div id="angle" class="buttons" role="group" aria-label="Camera">
+          <button value="three" aria-pressed="true">¾ view</button><button value="side">Side</button><button value="board">Board</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="./study.mjs"></script>
+</body>
+</html>
