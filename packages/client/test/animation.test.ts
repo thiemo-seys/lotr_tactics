@@ -473,7 +473,32 @@ describe('a melee attack', () => {
     const p = finished(withEvents(fight, [{ type: 'move', unit: 1, tick: 9, arriveTick: 24, from, to }]));
     expect(ticksOf(p, 'attack', 0)[0]).toBe(1);
     expect(p.position(1, 13)).not.toEqual(p.position(1, 8));
-    expect(p.lungeOffset(0, 13)).toEqual(p.lungeOffset(0, 8));
+    const impact = p.lungeOffset(0, 8);
+    expect(Math.hypot(impact.x, impact.z)).toBeGreaterThan(0);
+    expect(p.lungeOffset(0, 13)).toEqual(impact);
+    const halfway = p.lungeOffset(0, 14 + 7 / 2);
+    expect(halfway.x).toBeCloseTo(impact.x / 2, 9);
+    expect(halfway.z).toBeCloseTo(impact.z / 2, 9);
+  });
+
+  it.each(['move', 'dash', 'displace', 'death'] as const)('lets go of the lunge over three ticks on %s', (type) => {
+    const fight = combat([placed('sam', 3, 3)], [placed('gimli', 3, 3)]);
+    const from = fight.state.units[0]!.hex;
+    const to = { q: from.q + 1, r: from.r };
+    const move = { unit: 0, tick: 9, arriveTick: 24, from, to };
+    const event: CombatEvent = type === 'move' ? { type, ...move }
+      : type === 'dash' ? { type, ...move, kind: 'ability', departTick: 9 }
+      : type === 'displace' ? { type, ...move, kind: 'knockback', source: 1, path: [from, to], departTick: 9 }
+      : { type, unit: 0, tick: 9, executedBy: null };
+    const p = new Playback(withEvents(fight, [event]));
+    while (p.combat.tick < 24) p.step();
+    const hit = p.lungeOffset(0, 8);
+    expect(Math.hypot(hit.x, hit.z)).toBeGreaterThan(0);
+    expect(p.lungeOffset(0, 9)).toEqual(hit);
+    expect(p.lungeOffset(0, 10.5).x).toBeCloseTo(hit.x / 2, 9);
+    expect(p.lungeOffset(0, 10.5).z).toBeCloseTo(hit.z / 2, 9);
+    expect(p.lungeOffset(0, 12)).toEqual({ x: 0, z: 0 });
+    expect(p.lungeOffset(0, 18)).toEqual({ x: 0, z: 0 });
   });
 
   it('still lunges at the target, at its height when the blow lands, on its hitTick, 7 ticks into the attack', () => {

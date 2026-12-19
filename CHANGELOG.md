@@ -152,7 +152,7 @@ What changes in the game for the people who play it: new content, changed rules 
 
 ### Art and animation
 
-- **Changed** Units run more steadily and flow into attacks. Melee fighters now finish their swing before stepping back.
+- **Changed** Units run more steadily and flow into attacks. Melee fighters finish their swing before stepping back and recover sooner if they move away.
 - **Changed** The Gifts' marks at the start of a fight play more slowly, each in its own turn, so each reads: a stat Gift's sweep and rings, the fireworks, Light of Valinor's columns and the Horn's rings.
 - **Changed** Abilities that strike an area leave their marks longer: a telegraphed hex's flash as it lands, the shockwave and the ally wave, a signature strike's burning wave, dust and cracks, and a horn's blast, dust and columns.
 - **Changed** Summons erupt: the seams of their hex flash white-hot, a roaring column of fire bursts up with embers, rocks and a ring of fire, and the grunt rises out of the ground inside it, glowing and cooling. The Mordor trait's grunts and Gothmog's Unleash the Orcs come this way.

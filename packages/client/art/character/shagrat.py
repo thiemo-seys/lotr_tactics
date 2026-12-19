@@ -45,9 +45,9 @@ def hammers(rig, hand='r', seconds=2.4):
     k.key(0, **b.still())
     k.key(5, hips_at=V(0, 0, -0.06 * leg), spine=V(4, 0, b.yaw(6)), head=V(-4, 0, 0), **cocked, **held)
     for start in (5, 15, 25):
-        k.key(start + 5, 'in', hips_at=V(0, -0.02 * leg, -0.09 * leg), spine=V(10, 0, b.yaw(-6)), head=V(-8, 0, 0),
+        k.key(start + 5, 'smooth', hips_at=V(0, -0.02 * leg, -0.09 * leg), spine=V(10, 0, b.yaw(-6)), head=V(-8, 0, 0),
               **beat, **shoved)
-        k.key(start + 10, 'out', hips_at=V(0, 0, -0.06 * leg), spine=V(4, 0, b.yaw(6)), head=V(-4, 0, 0),
+        k.key(start + 10, 'smooth', hips_at=V(0, 0, -0.06 * leg), spine=V(4, 0, b.yaw(6)), head=V(-4, 0, 0),
               **cocked, **held)
     k.key(44, 'out', hips_at=V(0, 0, 0.0), spine=V(-12, 0, 0), head=V(-26, 0, 0), **axe_up(b, 0.98, 0),
           **shield_at(b, 0.05, -0.45, -0.15), **feet(b))

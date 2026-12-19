@@ -451,7 +451,7 @@ def reins(mount):
 
 CLIPS = tweened({
     'move': ('gallop', {}),
-    'attack': ('spear', {}),
+    'attack': ('spear', {'long_step': True}),
     'cast': ('spear', {}),
     'stun': ('reel', {}),
     'death': ('fall', {}),

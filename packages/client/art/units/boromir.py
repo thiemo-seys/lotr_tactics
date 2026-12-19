@@ -508,7 +508,7 @@ def horn():
 
 CLIPS = fit({
     'move': ('run', {'heavy': 0.3, 'lean': 10.0, 'off': 'high'}),
-    'attack': ('swing', {'ahead': 0.25}),
+    'attack': ('swing', {'draw_back': True, 'ahead': 0.25}),
     'cast': ('horn', {}),
     'stun': ('dazed', {'off_low': 1.0}),
     'death': ('knees', {'dropped': True}),

@@ -30,12 +30,12 @@ def itching_idle(rig, hand='r', seconds=2.4):
     rest = dict(hips_at=V(0, 0, -0.1 * leg), hips=V(2, 0, 0), spine=V(8, 0, 0), head=V(-6, 0, 0), cape=V(-2, 0, 0))
     k.key(0, **wide, **guard, **rest)
     for start in (0, 36):
-        k.key(start + 6, **cocked, hips_at=V(0, 0.02 * leg, -0.07 * leg), hips=V(0, 0, b.yaw(6)),
+        k.key(start + 5, **cocked, hips_at=V(0, 0.02 * leg, -0.07 * leg), hips=V(0, 0, b.yaw(6)),
               spine=V(-4, 0, b.yaw(16)), head=V(-12, 0, b.yaw(-10)), cape=V(4, 0, 0))
-        k.key(start + 10, 'in', **cut, hips_at=V(0, -0.05 * leg, -0.16 * leg), hips=V(5, 0, b.yaw(-4)),
+        k.key(start + 12, 'smooth', **cut, hips_at=V(0, -0.05 * leg, -0.16 * leg), hips=V(5, 0, b.yaw(-4)),
               spine=V(20, 0, b.yaw(-14)), head=V(2, 0, b.yaw(8)), cape=V(10, 0, 0))
-        k.key(start + 13, 'out', **after, spine=V(17, 0, b.yaw(-12)), hips_at=V(0, -0.04 * leg, -0.15 * leg))
-        k.key(start + 21, **guard, **rest)
+        k.key(start + 15, 'out', **after, spine=V(17, 0, b.yaw(-12)), hips_at=V(0, -0.04 * leg, -0.15 * leg))
+        k.key(start + 23, **guard, **rest)
     k.key(25, **shield_at(b, -0.12, -0.45, -0.42), spine=V(4, 0, b.yaw(10)), hips=V(0, 0, b.yaw(4)))
     k.key(29, 'in', **shield_at(b, -0.02, -0.92, -0.32), hips_at=V(0, -0.05 * leg, -0.13 * leg),
           spine=V(14, 0, b.yaw(-16)), hips=V(4, 0, b.yaw(-8)), head=V(-2, 0, b.yaw(10)))

@@ -597,7 +597,7 @@ def open_hand():
 
 CLIPS = swaying(swaying(fit({
     'move': ('run', {'carry': 'brace', 'seconds': 0.6, 'heavy': 1.0, 'stride': 0.45, 'lift': 0.18, 'lean': 6.0}),
-    'attack': ('swing', {'hand': 'l', 'ahead': 0.35}),
+    'attack': ('swing', {'long_step': True, 'hand': 'l', 'ahead': 0.35}),
     'cast': ('heave', {'begin': 1.0}),
     'stun': ('dazed', {'seconds': 1.5, 'low': 0.5}),
     'death': ('knees', {'slump': 0.8, 'back': 0.15}),
