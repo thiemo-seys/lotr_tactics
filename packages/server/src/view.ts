@@ -21,6 +21,7 @@ export interface MatchView {
   readonly council: CouncilState | null;
   readonly ring: RingView;
   readonly ready: readonly number[];
+  readonly firstGame: boolean;
 }
 
 export interface FightRecord {
@@ -73,6 +74,7 @@ export function matchView(
   you: number,
   step: StepView,
   ready: Iterable<number>,
+  firstGame: boolean,
 ): MatchView {
   const council = state.council;
   return {
@@ -100,6 +102,7 @@ export function matchView(
       hobbitFights: state.ring.hobbitFights,
     },
     ready: [...ready].sort((a, b) => a - b),
+    firstGame,
   };
 }
 

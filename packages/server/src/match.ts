@@ -1,4 +1,4 @@
-import { Autopilot, createGame, type Action, type ActionResult, type Game } from '@lotr-tactics/sim';
+import { Autopilot, BOT, FIRST_GAME_BOT_TUNING, createGame, type Action, type ActionResult, type Game } from '@lotr-tactics/sim';
 import { MATCH, TIMERS, longestShown } from './config.js';
 import { CouncilPace } from './council-pace.js';
 import type { Host } from './host.js';
@@ -14,6 +14,7 @@ export interface MatchOptions {
   readonly send: (seat: number, message: ServerMessage) => void;
   readonly log?: Logger;
   readonly testStart?: TestStart;
+  readonly firstGame?: boolean;
 }
 
 export interface TestStart {
@@ -37,6 +38,7 @@ export interface MatchRecord {
   readonly people: readonly boolean[];
   readonly connected: readonly boolean[];
   readonly testStart?: TestStart;
+  readonly firstGame?: boolean;
   readonly inputs: readonly MatchInput[];
   readonly complete: boolean;
 }
@@ -46,6 +48,7 @@ type Input = MatchInput extends infer I ? (I extends MatchInput ? Omit<I, 'at'> 
 interface Step {
   readonly kind: StepKind;
   readonly endsAt: number | null;
+  readonly startedAt: number;
 }
 
 const OK: ActionResult = { ok: true };
@@ -59,7 +62,7 @@ export class Match {
   private readonly autopilot: Autopilot;
   private readonly people: boolean[];
   private readonly connected: boolean[];
-  private step: Step = { kind: 'council', endsAt: null };
+  private step: Step = { kind: 'council', endsAt: null, startedAt: 0 };
   private round: RoundRecord | null = null;
   private readonly readySeats = new Set<number>();
   private readonly pace: CouncilPace;
@@ -69,13 +72,17 @@ export class Match {
   private handling: number | null = null;
   private readonly log: Logger;
   private finishLogged = false;
+  private readonly firstGame: boolean;
+  private readonly idle = new Set<number>();
+  private readonly activeAt = new Map<number, number>();
 
   constructor(private readonly options: MatchOptions) {
     const seats = options.people.length;
     this.madeAt = options.host.now();
     this.log = options.log ?? SILENT;
     this.game = createGame({ seed: options.seed, players: seats });
-    this.autopilot = new Autopilot(this.game, options.seed);
+    this.firstGame = options.firstGame === true;
+    this.autopilot = new Autopilot(this.game, options.seed, (seat) => (this.firstGame && !options.people[seat] ? FIRST_GAME_BOT_TUNING : BOT));
     this.people = [...options.people];
     this.connected = options.people.map((person, seat) => person && options.connected[seat] === true);
     this.pace = new CouncilPace(this.game, (seat) => this.botControlled(seat));
@@ -113,9 +120,9 @@ export class Match {
   }
 
   view(seat: number): MatchView {
-    const { kind, endsAt } = this.step;
-    const ms = endsAt === null ? null : Math.max(0, endsAt - this.options.host.now());
-    return matchView(this.game.state, seat, { kind, ms }, this.readySeats);
+    const due = this.awaited().length > 0 ? null : this.step.endsAt;
+    const ms = due === null ? null : Math.max(0, due - this.options.host.now());
+    return matchView(this.game.state, seat, { kind: this.step.kind, ms }, this.readySeats, this.firstGame);
   }
 
   record(): MatchRecord {
@@ -124,6 +131,7 @@ export class Match {
       people: [...this.options.people],
       connected: this.options.people.map((person, seat) => person && this.options.connected[seat] === true),
       ...(this.options.testStart === undefined ? {} : { testStart: this.options.testStart }),
+      ...(this.firstGame ? { firstGame: true } : {}),
       inputs: [...this.inputs],
       complete: this.complete,
     };
@@ -168,6 +176,7 @@ export class Match {
       const before = this.game.state.turn;
       const result = this.game.act(seat, action);
       if (!result.ok) return result;
+      this.heard(seat, true);
       if (this.game.state.turn !== before) this.enter();
       this.broadcast();
       return OK;
@@ -178,6 +187,7 @@ export class Match {
     if (this.step.kind !== 'planning' && this.step.kind !== 'fight') return fail('There is nothing to be Ready for now.');
     if (this.game.state.players[seat]?.placement !== null) return fail('You are out of the game.');
     return this.handle({ kind: 'ready', seat }, () => {
+      this.heard(seat, this.step.kind === 'planning');
       this.readySeats.add(seat);
       this.endEarly();
       this.broadcast();
@@ -230,8 +240,8 @@ export class Match {
       return;
     }
     while (this.step.kind === 'council' && this.pace.at !== null && this.options.host.now() >= this.pace.at) this.botPick();
-    const { endsAt } = this.step;
-    if (endsAt === null || this.options.host.now() < endsAt) return;
+    const due = this.dueAt();
+    if (due === null || this.options.host.now() < due) return;
     this.timeout();
   }
 
@@ -255,7 +265,12 @@ export class Match {
   private timeout(): void {
     if (this.step.kind === 'over') return;
     this.handle({ kind: 'timeout' }, () => {
-      this.endStep();
+      const step = this.step;
+      for (const seat of this.awaited()) {
+        this.idle.add(seat);
+        this.takeOver(seat);
+      }
+      if (this.step === step) this.endStep();
       this.broadcast();
     });
   }
@@ -293,14 +308,14 @@ export class Match {
       }
       if (this.game.state.phase === 'council') {
         if (this.everyoneOut() && this.autopilot.pick((seat) => this.botControlled(seat))) continue;
-        this.step = { kind: 'council', endsAt: this.after(TIMERS.councilPick) };
+        this.step = this.stepOf('council', TIMERS.councilPick);
         this.pace.start(this.options.host.now());
         return;
       }
       this.pace.stop();
       this.plan();
       const offers = this.game.state.players.some((p) => p.giftOffer !== null);
-      this.step = { kind: 'planning', endsAt: this.after(TIMERS.planning + (offers ? TIMERS.giftOffer : 0)) };
+      this.step = this.stepOf('planning', TIMERS.planning + (offers ? TIMERS.giftOffer : 0));
       return;
     }
   }
@@ -317,7 +332,7 @@ export class Match {
         const longest = longestShown(report.fights);
         this.readySeats.clear();
         this.round = record;
-        this.step = { kind: 'fight', endsAt: this.after(longest + TIMERS.fightHold + TIMERS.results + TIMERS.slack) };
+        this.step = this.stepOf('fight', longest + TIMERS.fightHold + TIMERS.results + TIMERS.slack);
         if (!this.everyoneOut()) for (const seat of this.audience()) this.options.send(seat, { type: 'round', round: record });
         return;
       }
@@ -337,7 +352,7 @@ export class Match {
   }
 
   private over(): void {
-    this.step = { kind: 'over', endsAt: null };
+    this.step = this.stepOf('over', null);
     this.pace.stop();
     if (this.finishLogged) return;
     this.finishLogged = true;
@@ -370,7 +385,41 @@ export class Match {
   }
 
   private botControlled(seat: number): boolean {
-    return !this.people[seat] || !this.connected[seat];
+    return !this.people[seat] || !this.connected[seat] || this.idle.has(seat);
+  }
+
+  private awaited(): number[] {
+    if (!this.firstGame) return [];
+    return this.seats().filter((seat) => !this.botControlled(seat) && this.inGame(seat) && this.owes(seat));
+  }
+
+  private owes(seat: number): boolean {
+    const { council } = this.game.state;
+    switch (this.step.kind) {
+      case 'council':
+        return council !== null && council.groups[council.group]!.includes(seat) && !council.options.some((o) => o.pickedBy === seat);
+      case 'planning':
+      case 'fight':
+        return !this.readySeats.has(seat);
+      case 'over':
+        return false;
+    }
+  }
+
+  private dueAt(): number | null {
+    const awaited = this.awaited();
+    if (awaited.length === 0) return this.step.endsAt;
+    const idleMs = TIMERS.firstGameIdle * 1000;
+    return Math.min(...awaited.map((seat) => Math.max(this.step.startedAt, this.activeAt.get(seat) ?? -Infinity) + idleMs));
+  }
+
+  private heard(seat: number, back: boolean): void {
+    this.activeAt.set(seat, this.options.host.now());
+    if (back) this.idle.delete(seat);
+  }
+
+  private stepOf(kind: StepKind, seconds: number | null): Step {
+    return { kind, endsAt: seconds === null ? null : this.after(seconds), startedAt: this.options.host.now() };
   }
 
   private inGame(seat: number): boolean {

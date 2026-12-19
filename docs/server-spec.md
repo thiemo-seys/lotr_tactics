@@ -51,7 +51,7 @@ These are not in `design.md` yet. They were chosen to remove ambiguity and can b
 | Names | 1 to 20 characters. Bots are named Bot 1, Bot 2 and so on, in seat order |
 | Games against bots | A lobby on the server with one person in it, started at once, so bots take the other 7 seats. There are no offline games |
 | First game | A game against bots that nobody can join, whose steps wait for the person while they are connected, with gentler bots (section 5.5) |
-| Idle in a first game | 20 minutes in one step with nothing from the person, after which the match treats them as disconnected until their next `act` or `ready` |
+| Idle in a first game | 20 minutes in one step with nothing from the person, after which the match treats them as disconnected until their next `act`, or `ready` in planning |
 
 ---
 
@@ -82,7 +82,6 @@ packages/server/
 
 - `pnpm dev` runs the client's Vite server and the game server together. Vite passes `/ws` on to the game server.
 - `pnpm start` builds the client, then runs the server, which serves `packages/client/dist` and `/ws` on one port (`PORT`, default 8080).
-- The server runs TypeScript directly with `tsx`, like the balance runner.
 
 ---
 
@@ -122,7 +121,7 @@ The match is always in one step:
 - **Entering a step:**
   - **Council:** bots in the current group pick one at a time, so people see each pick as it comes: in the group's own order, lowest HP first as the Council's seals show it (`game-spec.md` sections 9.6 and 12), each `TIMERS.councilBotPick` (1.5 seconds *(placeholder)*) after the turn starts or after the bot pick before it was due, which keeps the pace when updates come late. A person's pick in between doesn't change the bots' times. A bot that finds nothing it would take isn't asked again in that turn, and the turn's time running out picks for it (`advance()`). If the bots complete the group, the next group starts. Once every person is out, nobody watches, so the bots pick at once, those still to pick in the turn the last person leaves included (`council-pace.ts`).
   - **Planning:** bots plan, in an order that rotates by one seat each round.
-- **Early ends:** a step ends early only if at least one connected person still in the game counts towards it. With nobody connected, steps run on their timers.
+- **Early ends:** a step ends early only if at least one connected person still in the game counts towards it.
 - **Ready** applies to the current step and resets when the next one starts. In planning it means "end planning". In a fight step it means "I've finished watching". It can't be taken back.
 - **During a fight step** the game is in its fight phase (`game-spec.md` section 9.4): people can shop and use their bench, and the game's rules refuse anything that touches the board. Planning ends with `fight()`, and the fight step with `advance()`, which pays the fights' gold and loot and starts the next round: its income, and new shops.
 - **Everyone out:** once every seat with a person is out, the bots play the rest of the game, and the match goes to `over`. They play it in `update()`, not at once, so one game can't hold up the server:
@@ -151,10 +150,10 @@ A match can be given a test start (`game-spec.md` section 12, Test starts): a ro
 
 ### 5.5 The first game
 
-A `create` with `firstGame` (section 8) makes a first game (`game-spec.md` section 12.19): a game against bots, started as one is, whose lobby refuses every `join` with "That game is for one person.". `firstGame` and `MatchView.firstGame` are a protocol change (`PROTOCOL-CHANGELOG.md`).
+A `create` with `firstGame` (section 8) makes a first game (`game-spec.md` section 12.19): a game against bots, started as one is, whose lobby refuses every `join` with "That game is for one person."
 
-- **Steps wait:** while the person is connected and not idle (below), a `council` turn waits for their pick, `planning` for their Ready, and `fight` for them to have finished watching; no `timeout` comes, and `StepView.ms` is null. The rest is as in any match: the bots in the person's Council group pick each `councilBotPick` after the last, and a Gift offer left unpicked when planning ends is picked at random.
-- **What the timers guarantee** is that every game ends. A first game keeps that: while the person is disconnected, or idle, its steps run on their usual timers and the seat's bot plays it (section 5.2), so a first game left behind ends, and its lobby closes (section 7). The person is idle after `TIMERS.firstGameIdle` (20 minutes *(placeholder)*) in one step with no `act` or `ready` from them, which comes as a `timeout` input: the seat's bot plans or picks at once, as on a disconnect, and the step ends. The steps wait again from the person's next `act` or `ready`.
+- **Steps wait:** while the person is connected and not idle (below), their `council` turn waits for their pick, `planning` for their Ready, and `fight` for them to have finished watching; no `timeout` comes, and `StepView.ms` is null. The rest is as in any match: the bots in the person's Council group pick each `councilBotPick` after the last, and a Gift offer left unpicked when planning ends is picked at random.
+- **What the timers guarantee** is that every game ends. A first game keeps that: while the person is disconnected, or idle, its steps run on their usual timers and the seat's bot plays it (section 5.2), so a first game left behind ends, and its lobby closes (section 7). The person is idle after `TIMERS.firstGameIdle` (20 minutes *(placeholder)*) in one step since it began or their last `act` or `ready`, which comes as a `timeout` input: the seat's bot plans or picks at once, as on a disconnect, and the step ends. A `timeout` while a step waits is always this one, so replays need no clock. The steps wait again from the person's next `act`, or `ready` in planning: the page sends a fight step's `ready` itself.
 - **Bots:** the 7 bots' seats play by the first game's numbers (`game-spec.md` section 11), the person's seat's bot by the usual ones.
 - **Views and records:** `MatchView.firstGame` says it is one, so a page that rejoins shows the lessons, and the match record keeps it (section 13.1).
 
@@ -307,7 +306,6 @@ interface SeatView {
 - **Chosen seeds:** started with `--chosen-seeds`, the server lets `create` choose the game's seed, so a game's start (its shops, Councils and PvE rounds, and the bots) can be played again, for development and the playtester. The person's own actions still make each game its own. `pnpm dev` starts the server with it; for a built server, `pnpm --filter @lotr-tactics/server start --chosen-seeds`. The same flag lets `create` ask for a test start (section 5.4), which starts the game at a later round with extra gold. It is off otherwise, since the seed is hidden information (section 2) and a test start gives gold: a `create` with a seed or a test start is refused with "This server doesn't take chosen seeds." The seed is still never sent to clients.
 - `POST /report` takes the pages' error reports (section 13.3). Every other path takes only `GET` and `HEAD`, and another method gets 405.
 - A request's path is read without throwing: a target that isn't a URL path, such as `//[`, which Node lets through, is a path the server doesn't know, so it gets 404 (or 405), and a WebSocket upgrade to it is dropped.
-- Logs go to standard output, one line of JSON each (section 13.2).
 - SIGINT and SIGTERM close the server, which ends every game.
 - **Deployment:** the `Dockerfile` builds the client and runs the server from its source with `tsx`, as the `node` user, on `PORT`. `compose.yaml` runs it behind Caddy (`Caddyfile`), which serves HTTPS for the domain in `DOMAIN`, redirects HTTP, passes `/ws` through with its `Host` header, passes on the game server's caching headers and compressed files, compresses text and `.glb` models for a browser that takes another encoding but not gzip, and sends `Strict-Transport-Security` for a year, not preloaded and not for subdomains. `compose.yaml` passes `ALLOWED_ORIGINS` from `.env` to the game server. Only Caddy's ports 80 and 443 are open on the machine. The steps are in `README.md`. Docker keeps the game's logs in files of 20 MB, the last 5.
 
