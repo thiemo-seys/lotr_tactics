@@ -1,4 +1,4 @@
-import { createRng } from '@lotr-tactics/sim';
+import { createRng, type GameSeed } from '@lotr-tactics/sim';
 import type { Host } from '../src/host.js';
 import { Match } from '../src/match.js';
 import type { ServerMessage } from '../src/protocol.js';
@@ -31,7 +31,7 @@ export interface TestMatch {
   inbox: ServerMessage[][];
 }
 
-export function testMatch(seed: number, peopleSeats: number[], seats = 8): TestMatch {
+export function testMatch(seed: GameSeed, peopleSeats: number[], seats = 8): TestMatch {
   const host = new FakeHost();
   const inbox: ServerMessage[][] = Array.from({ length: seats }, () => []);
   const people = Array.from({ length: seats }, (_, seat) => peopleSeats.includes(seat));

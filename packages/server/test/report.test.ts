@@ -1,4 +1,4 @@
-import { Bot } from '@lotr-tactics/sim';
+import { Bot, type GameSeed } from '@lotr-tactics/sim';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MATCH } from '../src/config.js';
 import { Lobbies, BROKEN_GAME } from '../src/lobbies.js';
@@ -16,8 +16,8 @@ function timeless(t: TestMatch['match'], seat: number) {
   return { ...rest, step: step.kind };
 }
 
-function busyMatch(): TestMatch {
-  const t = testMatch(3, [0, 2]);
+function busyMatch(seed: GameSeed = 3): TestMatch {
+  const t = testMatch(seed, [0, 2]);
   const { match } = t;
   match.act(0, { type: 'equip', item: 0, to: { bench: 0 } });
   match.act(2, { type: 'buy', slot: 0 });
@@ -88,6 +88,15 @@ describe('match records', () => {
     expect(fingerprint(replay.match.game.state)).toBe(fingerprint(match.game.state));
     expect(replay.match.record()).toEqual(match.record());
     expect(timeless(replay.match, 0)).toEqual(timeless(match, 0));
+  });
+
+  it("play a match with a server's seed of 32 hex digits again, after a JSON round trip (section 13.4)", () => {
+    const { match } = busyMatch('0123456789abcdef0123456789abcdef');
+    const record = JSON.parse(JSON.stringify(match.record())) as ReturnType<typeof match.record>;
+    expect(record.seed).toBe('0123456789abcdef0123456789abcdef');
+    const replay = replayRecord(record);
+    expect(replay.error).toBeNull();
+    expect(fingerprint(replay.match.game.state)).toBe(fingerprint(match.game.state));
   });
 
   it('play a whole game again to the same places', () => {

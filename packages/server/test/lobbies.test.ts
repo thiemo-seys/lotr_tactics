@@ -268,14 +268,14 @@ describe('closing lobbies', () => {
 
   it("draws a game's seed as 16 bytes from random, in hex (section 4)", () => {
     let draws = 0;
-    const host = { now: () => 0, random: () => (draws++ % 16) / 16, token: () => 'token' };
+    const host = { now: () => 0, random: () => ((draws++ * 37) % 256) / 256, token: () => 'token' };
     const logs: LogEntry[] = [];
     const lobbies = new Lobbies(host, { log: (entry) => logs.push(entry) });
     const client = new FakeClient();
     lobbies.receive(client, JSON.stringify({ type: 'hello', protocol: PROTOCOL_VERSION }));
     lobbies.receive(client, JSON.stringify({ type: 'create', name: 'Frodo' }));
     lobbies.receive(client, JSON.stringify({ type: 'start' }));
-    const bytes = Array.from({ length: 16 }, (_, i) => (((LOBBY.codeLength + i) % 16) * 16).toString(16).padStart(2, '0'));
+    const bytes = Array.from({ length: 16 }, (_, i) => (((LOBBY.codeLength + i) * 37) % 256).toString(16).padStart(2, '0'));
     expect(logs.find((e) => e.event === 'match-started')?.seed).toBe(bytes.join(''));
   });
 
