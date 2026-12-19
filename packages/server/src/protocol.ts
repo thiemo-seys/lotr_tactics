@@ -8,7 +8,7 @@ export const DEV_BUILD = 'dev';
 
 export type ClientMessage =
   | { readonly type: 'hello'; readonly protocol: number }
-  | { readonly type: 'create'; readonly name: string; readonly seed?: string; readonly testStart?: TestStart }
+  | { readonly type: 'create'; readonly name: string; readonly seed?: string; readonly testStart?: TestStart; readonly firstGame?: boolean }
   | { readonly type: 'join'; readonly code: string; readonly name: string }
   | { readonly type: 'rejoin'; readonly code: string; readonly token: string }
   | { readonly type: 'start' }
@@ -57,11 +57,13 @@ export function parseClientMessage(text: string): ClientMessage | null {
       if (!isText(data.name)) return null;
       if (data.seed !== undefined && !isSeedText(data.seed)) return null;
       if (data.testStart !== undefined && !isTestStart(data.testStart)) return null;
+      if (data.firstGame !== undefined && typeof data.firstGame !== 'boolean') return null;
       return {
         type: 'create',
         name: data.name,
         ...(data.seed === undefined ? {} : { seed: data.seed }),
         ...(data.testStart === undefined ? {} : { testStart: { stage: data.testStart.stage, round: data.testStart.round, gold: data.testStart.gold } }),
+        ...(data.firstGame === undefined ? {} : { firstGame: data.firstGame }),
       };
     case 'join':
       return isText(data.code) && isText(data.name) ? { type: 'join', code: data.code, name: data.name } : null;

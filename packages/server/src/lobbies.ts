@@ -2,7 +2,7 @@ import type { GameSeed } from '@lotr-tactics/sim';
 import { LOBBY, SERVER } from './config.js';
 import type { Host } from './host.js';
 import { SILENT, errorInfo, type Logger } from './log.js';
-import { Lobby, type Client } from './lobby.js';
+import { FIRST_GAME_ALONE, Lobby, type Client } from './lobby.js';
 import { DEV_BUILD, PROTOCOL_VERSION, parseClientMessage, type ClientMessage } from './protocol.js';
 import type { GameReport } from './report.js';
 
@@ -133,7 +133,8 @@ export class Lobbies {
         if ((message.seed !== undefined || message.testStart !== undefined) && this.options.chosenSeeds !== true) return "This server doesn't take chosen seeds.";
         if (this.lobbies.size >= LOBBY.maxLobbies) return 'The server is full. Try again later.';
         if (!this.mayCreate(client)) return 'You are making new games too quickly. Wait a moment.';
-        const lobby = new Lobby(this.newCode(), this.host, message.seed ?? this.newSeed(), this.log, message.testStart);
+        const setup = { ...(message.testStart === undefined ? {} : { testStart: message.testStart }), ...(message.firstGame === true ? { firstGame: true } : {}) };
+        const lobby = new Lobby(this.newCode(), this.host, message.seed ?? this.newSeed(), this.log, setup);
         this.lobbies.set(lobby.code, lobby);
         this.made = lobby;
         this.log({ level: 'info', event: 'lobby-created', lobby: lobby.code, connection: client.id ?? null });
@@ -142,6 +143,7 @@ export class Lobbies {
       case 'join': {
         const lobby = this.lobbies.get(message.code.trim().toUpperCase());
         if (lobby === undefined) return 'There is no lobby with that code.';
+        if (lobby.firstGame) return FIRST_GAME_ALONE;
         return this.enter(client, lobby, lobby.join(client, message.name));
       }
       case 'rejoin': {

@@ -30,9 +30,9 @@ if (report.version !== version || report.protocol !== PROTOCOL_VERSION) {
   console.log(`  This checkout is version ${version}, protocol ${PROTOCOL_VERSION}: check out the report's version if the replay goes differently.`);
 }
 const people = record.people.flatMap((person, seat) => (person ? [seat] : []));
-console.log(`Game: seed ${record.seed}, ${record.people.length} seats, people in ${people.length === 0 ? 'none' : people.join(', ')}, ${record.inputs.length} inputs${record.complete ? '' : ' (the record was full, so it stops early)'}`);
+console.log(`Game: seed ${record.seed}, ${record.people.length} seats, people in ${people.length === 0 ? 'none' : people.join(', ')}, ${record.inputs.length} inputs${record.firstGame === true ? ', a first game' : ''}${record.complete ? '' : ' (the record was full, so it stops early)'}`);
 if (report.at !== null) console.log(`Reported at ${report.at.stage}-${report.at.round}, ${report.at.step}`);
-if (people.length === 1 && people[0] === 0) console.log(`Its start in the browser, on a server that takes chosen seeds (pnpm dev): play.html#bots&seed=${record.seed}`);
+if (people.length === 1 && people[0] === 0) console.log(`Its start in the browser, on a server that takes chosen seeds (pnpm dev): play.html#${record.firstGame === true ? 'first' : 'bots'}&seed=${record.seed}`);
 const failing = report.error?.input ?? null;
 if (report.error !== null) {
   console.log(`Threw ${report.error.name}: ${report.error.message}`);
