@@ -1,0 +1,280 @@
+import { Match, type Host, type MatchView, type TestStart } from '@lotr-tactics/server';
+import { BOARD_COLS, TEAM_ROWS, TRAITS, UNITS, UNIT_IDS, checkAction, createRng, isComponent, type Action, type OwnedUnit, type PlayerView, type TraitId, type UnitId } from '@lotr-tactics/sim';
+import { describe, expect, it } from 'vitest';
+import { isCaptain } from '../src/captain-file.js';
+import { FRESH_MEMORY, LESSON_IDS, Lessons, lessonAt, restoredMemory, type LessonId, type LessonMemory } from '../src/lessons.js';
+
+function firstMatch(seed: number, firstGame = true, testStart?: TestStart): { match: Match; host: Host & { time: number } } {
+  const rng = createRng(seed);
+  let tokens = 0;
+  const host: Host & { time: number } = { time: 0, now() { return this.time; }, random: () => rng(), token: () => `token-${++tokens}` };
+  const people = Array.from({ length: 8 }, (_, seat) => seat === 0);
+  const match = new Match({ seed, people, connected: people, host, send: () => {}, firstGame, ...(testStart === undefined ? {} : { testStart }) });
+  match.start();
+  return { match, host };
+}
+
+function tryAct(match: Match, action: Action): boolean {
+  return checkAction(match.view(0).me, match.view(0), action).ok && match.act(0, action).ok;
+}
+
+function plan(match: Match, seen: (view: MatchView) => void): void {
+  const step = () => seen(match.view(0));
+  const me = () => match.view(0).me;
+  if (me().giftOffer !== null && tryAct(match, { type: 'gift', option: 0 })) step();
+  for (let slot = 0; slot < me().shop.length; slot++) if (tryAct(match, { type: 'buy', slot })) step();
+  for (let bench = 0; bench < me().bench.length; bench++) {
+    for (let row = TEAM_ROWS - 1; row >= 0 && me().bench[bench] !== null; row--) {
+      for (let col = 0; col < BOARD_COLS && me().bench[bench] !== null; col++) {
+        if (me().board.some((u) => u !== null) && me().bench[bench] === null) break;
+        if (tryAct(match, { type: 'move', from: { bench }, to: { col, row } })) step();
+      }
+    }
+  }
+  const carrier = me().board.findIndex((u) => u !== null);
+  if (carrier >= 0 && me().items.length > 0 && tryAct(match, { type: 'equip', item: 0, to: { col: carrier % BOARD_COLS, row: Math.floor(carrier / BOARD_COLS) } })) step();
+}
+
+function playFirstGame(seed: number, lessons: Lessons, each: (view: MatchView) => void, gotIt: (id: LessonId) => boolean = () => false): void {
+  const { match, host } = firstMatch(seed);
+  const seen = (view: MatchView) => {
+    lessons.see(view);
+    each(view);
+    const current = lessons.current;
+    if (current !== null && gotIt(current.id)) {
+      lessons.gotIt();
+      each(view);
+    }
+  };
+  for (let i = 0; i < 4000 && !match.isOver() && match.view(0).me.placement === null; i++) {
+    seen(match.view(0));
+    const view = match.view(0);
+    const council = view.council;
+    if (view.step.kind === 'planning') {
+      plan(match, seen);
+      match.ready(0);
+    } else if (view.step.kind === 'council' && council !== null && council.groups[council.group]!.includes(0) && !council.options.some((o) => o.pickedBy === 0)) {
+      match.act(0, { type: 'pick', option: council.options.findIndex((o) => o.pickedBy === null) });
+    } else if (view.step.kind === 'fight') {
+      match.ready(0);
+    } else {
+      host.time += view.step.ms ?? 1000;
+      match.update();
+    }
+  }
+}
+
+function firstView(): MatchView {
+  return firstMatch(7).match.view(0);
+}
+
+let ids = 1000;
+const unit = (unitId: UnitId, star: 1 | 2 | 3 = 1): OwnedUnit => ({ id: ids++, unitId, star, items: [] });
+const quiet = (view: MatchView): MatchView => ({ ...view, me: { ...view.me, bench: view.me.bench.map(() => null), board: view.me.board.map(() => null), items: [], gold: 0 } });
+const withMe = (view: MatchView, me: Partial<PlayerView>): MatchView => ({ ...view, me: { ...view.me, ...me } });
+const atStep = (view: MatchView, kind: MatchView['step']['kind'], stage = view.stage, round = view.round): MatchView => ({ ...view, stage, round, step: { kind, ms: null } });
+const onBoard = (view: MatchView, ...units: OwnedUnit[]) => view.me.board.map((_, i) => units[i] ?? null);
+const onBench = (view: MatchView, ...units: OwnedUnit[]) => view.me.bench.map((_, i) => units[i] ?? null);
+const shownAll = (except: readonly LessonId[]): LessonMemory => ({ ...FRESH_MEMORY, firstPlanning: '1-1', shown: LESSON_IDS.filter((id) => !except.includes(id)) });
+
+function activeTrait(): { trait: TraitId; units: UnitId[] } {
+  for (const trait of Object.keys(TRAITS) as TraitId[]) {
+    const need = TRAITS[trait].breakpoints[0]!;
+    const units = UNIT_IDS.filter((id) => UNITS[id].origin === trait || (UNITS[id].classes as readonly TraitId[]).includes(trait)).slice(0, need);
+    if (units.length === need && need <= 3) return { trait, units };
+  }
+  throw new Error('No trait can be made active with 3 units.');
+}
+
+describe('the first game: lessons from a run of views (game-spec 12.19, 13)', () => {
+  it('show Welcome at the first planning and, on Got it, the first lesson in table order whose moment holds', () => {
+    const lessons = new Lessons();
+    const view = firstView();
+    expect(view.firstGame).toBe(true);
+    lessons.see(view);
+    expect(lessons.current?.id).toBe('welcome');
+    expect(lessons.current?.points).toEqual([{ kind: 'page', part: 'ready' }]);
+    lessons.gotIt();
+    const next = LESSON_IDS.find((id) => id !== 'welcome' && lessonAt(id, view, lessons.remembered) !== null);
+    expect(lessons.current?.id).toBe(next);
+    expect(lessons.remembered.shown).toEqual(['welcome', next]);
+  });
+
+  it('show each lesson at its moment, as the table writes it', () => {
+    const base = quiet(firstView());
+    const show = (id: LessonId, view: MatchView, memory: LessonMemory = shownAll([id])) => {
+      const lessons = new Lessons(memory);
+      lessons.see(view);
+      return lessons.current?.id === id ? lessons.current : null;
+    };
+    const free = withMe(base, { bench: onBench(base, unit('sam')), level: 1 });
+    expect(show('board', free)?.points).toEqual([{ kind: 'page', part: 'board-count' }]);
+    expect(show('board', withMe(free, { board: onBoard(base, unit('merry')) }))).toBeNull();
+
+    const cheapest = base.me.shop.filter((u) => u !== null).map((u) => UNITS[u].cost).sort((a, b) => a - b)[0]!;
+    expect(show('shop', withMe(base, { gold: cheapest }))?.points).toEqual([{ kind: 'page', part: 'shop' }]);
+    expect(show('shop', withMe(base, { gold: cheapest - 1 }))).toBeNull();
+    expect(show('shop', withMe(base, { gold: cheapest }), { ...shownAll(['shop']), bought: true })).toBeNull();
+
+    expect(show('items', withMe(base, { items: ['bow'] }))?.book).toEqual({ tab: 'items', id: 'bow' });
+    expect(isComponent('bow')).toBe(true);
+    expect(show('items', atStep(withMe(base, { items: ['bow'] }), 'council'))).toBeNull();
+
+    const pair = [unit('sam'), unit('sam')];
+    const merging = show('merging', withMe(base, { board: onBoard(base, pair[0]!), bench: onBench(base, pair[1]!) }));
+    expect(merging?.points).toEqual([{ kind: 'units', units: [{ id: pair[0]!.id, place: { col: 0, row: 0 } }, { id: pair[1]!.id, place: { bench: 0 } }] }]);
+    expect(merging?.subject).toEqual({ unit: 'sam' });
+    expect(show('merging', withMe(base, { bench: onBench(base, unit('sam'), unit('sam', 2)) }))).toBeNull();
+    expect(show('merging', withMe(base, { bench: onBench(base, unit('sam'), unit('sam')), giftOffer: ['shire-folk'] }))).toBeNull();
+
+    const active = activeTrait();
+    const traits = show('traits', withMe(base, { board: onBoard(base, ...active.units.map((u) => unit(u))) }));
+    expect(traits?.points).toEqual([{ kind: 'trait', trait: active.trait }]);
+    expect(traits?.book).toEqual({ tab: 'traits', id: active.trait });
+
+    const hurt = { ...shownAll(['hp']), hurtIn: `${base.stage}-${base.round}` };
+    expect(show('hp', base, hurt)?.book).toEqual({ tab: 'rules', id: 'Rounds' });
+    expect(show('hp', base)).toBeNull();
+
+    expect(show('gifts', withMe(base, { giftOffer: ['shire-folk', 'shire-folk', 'shire-folk'] }))?.points).toEqual([{ kind: 'page', part: 'gift-offer' }]);
+
+    const levelled = withMe(base, { level: 3, gold: 50 });
+    expect(checkAction(levelled.me, levelled, { type: 'buyXp' }).ok).toBe(true);
+    expect(show('levels', levelled)?.points).toEqual([{ kind: 'page', part: 'buy-xp' }, { kind: 'page', part: 'gold' }]);
+    expect(show('levels', withMe(levelled, { gold: 0 }))).toBeNull();
+
+    const full = withMe(base, { bench: base.me.bench.map(() => unit('sam', 2)) });
+    expect(show('selling', full)?.points).toEqual([{ kind: 'page', part: 'shop-bar' }]);
+    expect(show('selling', atStep(full, 'council'))).toBeNull();
+
+    const council = atStep({ ...base, council: { options: [{ unitId: 'sam', item: 'bow', ring: false, pickedBy: null }, { unitId: 'bilbo', item: null, ring: true, pickedBy: null }], groups: [[0, 1]], group: 0 } }, 'council', 2, 4);
+    expect(show('council', council, { ...shownAll(['council']), firstCouncil: '2-4' })?.points).toEqual([{ kind: 'page', part: 'council-options' }]);
+    expect(show('council', council, { ...shownAll(['council']), firstCouncil: '2-1' })).toBeNull();
+    expect(show('one-ring', council)?.points).toEqual([{ kind: 'page', part: 'ring-option' }]);
+    expect(show('one-ring', { ...council, council: { ...council.council!, options: council.council!.options.map((o) => ({ ...o, pickedBy: 3 })) } })).toBeNull();
+
+    const captainId = UNIT_IDS.find(isCaptain)!;
+    const captain = unit(captainId);
+    expect(show('captains', withMe(base, { board: onBoard(base, captain) }))?.points).toEqual([{ kind: 'units', units: [{ id: captain.id, place: { col: 0, row: 0 } }] }]);
+    expect(show('captains', withMe(base, { bench: onBench(base, captain) }))).toBeNull();
+  });
+
+  it('show one at a time, keeping the one shown while its moment holds, and close it for good when its moment ends', () => {
+    const base = quiet(firstView());
+    const lessons = new Lessons(shownAll(['items', 'board']));
+    lessons.see(withMe(base, { items: ['bow'] }));
+    expect(lessons.current?.id).toBe('items');
+    lessons.see(withMe(base, { items: ['bow'], bench: onBench(base, unit('sam')), level: 1 }));
+    expect(lessons.current?.id).toBe('items');
+    lessons.see(withMe(base, { items: [], bench: onBench(base, unit('sam')), level: 1 }));
+    expect(lessons.current?.id).toBe('board');
+    lessons.see(withMe(base, { items: ['bow'] }));
+    expect(lessons.current).toBeNull();
+    expect(lessons.remembered.shown.filter((id) => id === 'items')).toHaveLength(1);
+  });
+
+  it('never show one in a fight step, and close one left open when planning ends', () => {
+    const view = firstView();
+    const lessons = new Lessons();
+    lessons.see(atStep(view, 'fight'));
+    expect(lessons.current).toBeNull();
+    lessons.see(view);
+    expect(lessons.current?.id).toBe('welcome');
+    lessons.see(atStep(view, 'fight'));
+    expect(lessons.current).toBeNull();
+    lessons.see(view);
+    expect(lessons.current?.id).not.toBe('welcome');
+  });
+
+  it('show none after No more lessons, nor outside a first game', () => {
+    const lessons = new Lessons();
+    lessons.see(firstView());
+    lessons.stop();
+    expect(lessons.current).toBeNull();
+    lessons.see(withMe(firstView(), { items: ['bow'] }));
+    expect([lessons.current, lessons.remembered.off]).toEqual([null, true]);
+
+    const other = new Lessons();
+    const { match } = firstMatch(3, false);
+    other.see(match.view(0));
+    expect([match.view(0).firstGame, other.current]).toEqual([false, null]);
+  });
+
+  it('show none again after a reload, from the memory kept in session storage', () => {
+    const view = firstView();
+    const lessons = new Lessons();
+    lessons.see(view);
+    lessons.gotIt();
+    const shown = lessons.remembered.shown;
+    const kept = restoredMemory(JSON.parse(JSON.stringify(lessons.remembered)));
+    expect(kept).toEqual(lessons.remembered);
+    const reloaded = new Lessons(kept!);
+    reloaded.see(view);
+    expect(reloaded.current === null || !shown.includes(reloaded.current.id)).toBe(true);
+    expect(restoredMemory({ ...lessons.remembered, shown: ['nope'] })).toBeNull();
+    expect(restoredMemory('{}')).toBeNull();
+  });
+
+  it('learn from the run of views that something was bought, and that a round cost HP', () => {
+    const base = firstView();
+    const slot = base.me.shop.findIndex((u) => u !== null);
+    const lessons = new Lessons();
+    lessons.see(base);
+    lessons.see(atStep(withMe(base, { shop: base.me.shop.map(() => null) }), 'planning', base.stage, base.round + 1));
+    expect(lessons.remembered.bought).toBe(false);
+    lessons.see(withMe(base, { gold: base.me.gold - 1, shop: base.me.shop.map((u, i) => (i === slot ? null : u)) }));
+    expect(lessons.remembered.bought).toBe(false);
+    lessons.see(base);
+    lessons.see(withMe(base, { gold: base.me.gold - 1, shop: base.me.shop.map((u, i) => (i === slot ? null : u)) }));
+    expect(lessons.remembered.bought).toBe(true);
+
+    const hurt = new Lessons();
+    hurt.see(base);
+    hurt.see(atStep(withMe(base, { hp: base.me.hp - 5 }), 'fight'));
+    expect(hurt.remembered.hurtIn).toBeNull();
+    const next = atStep(withMe(base, { hp: base.me.hp - 5 }), 'planning', base.stage, base.round + 1);
+    hurt.see(next);
+    expect(hurt.remembered.hurtIn).toBe(`${next.stage}-${next.round}`);
+  });
+
+  it('through a whole first game: each lesson at its moment, in order, once, only in planning and Councils', () => {
+    for (const seed of [1, 7]) {
+      const lessons = new Lessons();
+      const order: LessonId[] = [];
+      let views = 0;
+      playFirstGame(
+        seed,
+        lessons,
+        (view) => {
+          views++;
+          const current = lessons.current;
+          if (current === null) {
+            for (const id of LESSON_IDS) if (!lessons.remembered.shown.includes(id)) expect(lessonAt(id, view, lessons.remembered)).toBeNull();
+            return;
+          }
+          expect(['planning', 'council']).toContain(view.step.kind);
+          expect(lessonAt(current.id, view, lessons.remembered)).toEqual(current);
+          if (order.at(-1) !== current.id) {
+            expect(order).not.toContain(current.id);
+            order.push(current.id);
+            const earlier = LESSON_IDS.slice(0, LESSON_IDS.indexOf(current.id));
+            for (const id of earlier) if (lessonAt(id, view, lessons.remembered) !== null) expect(lessons.remembered.shown).toContain(id);
+          }
+        },
+        (id) => id !== 'levels',
+      );
+      expect(views).toBeGreaterThan(50);
+      expect(order[0]).toBe('welcome');
+      expect(order).toEqual(lessons.remembered.shown);
+      expect(order.length).toBeGreaterThanOrEqual(10);
+      expect(order).toEqual(expect.arrayContaining(['board', 'items', 'traits', 'council']));
+    }
+  });
+
+  it("keep Welcome to the game's first planning, so a test start's first planning has it", () => {
+    const { match } = firstMatch(7, true, { stage: 3, round: 2, gold: 10 });
+    const lessons = new Lessons();
+    lessons.see(match.view(0));
+    expect(lessons.current?.id).toBe(match.view(0).step.kind === 'planning' ? 'welcome' : 'council');
+  });
+});

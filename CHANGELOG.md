@@ -97,6 +97,7 @@ What changes in the game for the people who play it: new content, changed rules 
 
 ### Bots
 
+- **New** In a first game the bots play gentler: they level a level later, roll later and less, chase one trait, and leave Captains' files, the Nazgûl's prey, Smith's Tongs and Gift rerolls alone, so a new player usually finishes in the top 4.
 - **Changed** Bots value Isengard for the breeding pits: more the earlier in the game they can start it, and more for each stack already in their pits, so a bot that starts it early keeps it.
 - **Changed** A bot keeping the unit the Nazgûl would hunt out of its front row counts its breeding pits stacks in working out which unit that is.
 
@@ -105,6 +106,7 @@ What changes in the game for the people who play it: new content, changed rules 
 - **Changed** Settings, a gear in place of the top bar's ☰, opens a panel with Sound, Display and Game tabs, and Leave game under each in a game. Free camera and Performance stats are under Advanced in the Game tab.
 - **Changed** The top bar's buttons look the same on the menu as in a game.
 - **Fix** Ticks in the settings and the name of the chosen battle music can be read in a game again.
+- **New** The first game: Play asks "First game?" until you finish a game or choose a normal one, and Learn to play starts one at any time. Nothing moves on until you are Ready, the bots play gentler, and Gandalf gives lessons: short lines the first time something comes up, such as your first pair of copies or your first Council, each pointing at what it is about with a dashed frame or ring, with Got it and No more lessons.
 - **Changed** Gifts have metallic frames in their tier colour. Gift choices, the Codex, damage meter and About screen share the shop’s dark panels and fine borders. Both Compendium looks use the same headings and search controls. Lórien keeps its light pages.
 - **Changed** The round tracker, player list, traits, level, gold, timer and tooltips now match the shop. A gold rim marks the current round.
 - **Changed** The lobby and shop now share the Council’s lighting. Shop cards have thinner frames and more room for long names, and the item tray and recipes use matching dark panels.

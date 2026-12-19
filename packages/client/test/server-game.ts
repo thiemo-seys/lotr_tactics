@@ -12,7 +12,7 @@ export class ServerGame implements Connection {
   private readonly lobbies: Lobbies;
   private readonly client: Client;
 
-  constructor(seed: number, events: ConnectionEvents, host: Host = fakeHost()) {
+  constructor(seed: number, events: ConnectionEvents, host: Host = fakeHost(), firstGame = false) {
     this.lobbies = new Lobbies(host, { seed: () => seed });
     this.client = {
       send: (message) => {
@@ -22,7 +22,7 @@ export class ServerGame implements Connection {
       },
     };
     this.send({ type: 'hello', protocol: PROTOCOL_VERSION });
-    for (const message of againstBots('You')) this.send(message);
+    for (const message of againstBots('You', null, null, firstGame)) this.send(message);
   }
 
   send(message: ClientMessage): void {

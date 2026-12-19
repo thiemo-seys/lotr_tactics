@@ -86,6 +86,7 @@
             <span data-icon="pvp"></span>
             <span class="play-text"><span class="play-label">Play</span><span class="play-sub">Against bots</span></span>
           </button>
+          <button id="learn" class="learn-button"><span data-icon="mentor"></span>Learn to play</button>
           <section class="online" aria-labelledby="online-title">
             <h2 id="online-title" class="online-title">Play online</h2>
             <div class="online-row">
@@ -104,6 +105,14 @@
         </aside>
         <p class="version"><span id="version"></span> · <button id="about-open" class="version-link" aria-controls="about">About</button></p>
       </section>
+      <dialog id="first-game" class="panel first-game" aria-labelledby="first-game-title">
+        <h2 id="first-game-title"><span data-icon="mentor"></span>First game?</h2>
+        <p class="first-game-text"></p>
+        <div class="first-game-actions">
+          <button id="first-learn" class="btn btn-primary"><span data-icon="mentor"></span>Learn as I play</button>
+          <button id="first-normal" class="btn btn-secondary"><span data-icon="pvp"></span>Normal game</button>
+        </div>
+      </dialog>
       <section id="about" class="panel" aria-labelledby="about-title" hidden>
         <h2 id="about-title">About</h2>
         <p class="about-notice">%GAME_NOTICE%</p>

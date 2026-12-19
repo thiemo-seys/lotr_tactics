@@ -56,7 +56,8 @@ export class ShopBar {
     setTip(this.ready, () => {
       if (flow.show.kind !== 'planning') return null;
       const isReady = flow.state!.ready.includes(flow.you);
-      return actionTip('Ready', isReady ? 'You are Ready. Planning ends once everyone is.' : 'End your planning now, before the timer runs out.', null, 'Space');
+      const untimed = flow.state!.step.ms === null;
+      return actionTip('Ready', isReady ? 'You are Ready. Planning ends once everyone is.' : untimed ? 'The fights start once you are Ready.' : 'End your planning now, before the timer runs out.', null, 'Space');
     });
   }
 
