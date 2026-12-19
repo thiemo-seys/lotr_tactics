@@ -1,35 +1,37 @@
 import type { MatchView } from '@lotr-tactics/server';
 import type { Place } from '@lotr-tactics/sim';
 import { bookEntryName } from '../compendium.js';
-import { FRESH_MEMORY, Lessons, restoredMemory, type Lesson, type LessonMemory, type PagePart, type PointedUnit, type Pointer } from '../lessons.js';
+import { FRESH_MEMORY, Lessons, restoredMemory, type Lesson, type LessonMemory, type PagePart, type Pointer } from '../lessons.js';
 import { MENTOR_UNIT, lessonLine, mentorName } from '../mentor.js';
+import { clampFrame, dockCard, docksOf, protectedOf, type CardShape } from '../lesson-dock.js';
 import type { FightScene } from '../scene.js';
-import { placeTip, type Box } from '../tip-place.js';
+import type { Box } from '../tip-place.js';
 import type { Compendium } from '../ui/compendium.js';
 import { el, icon, setText, show } from '../ui/dom.js';
 import { portraitOrEmblem } from '../ui/tip-card.js';
+import { readLayout, visibleRect } from './lesson-layout.js';
 import '../styles/first-game.css';
 
 const STORE_KEY = 'lotr-tactics-lessons';
 
-const PARTS: Readonly<Record<PagePart, string>> = {
-  ready: '#timer',
-  'board-count': '#stat-board',
-  shop: '#shop',
-  items: '#items',
-  hp: '#stat-hp',
-  'gift-offer': '#gift-options',
-  'buy-xp': '#buy-xp',
-  gold: '#stat-gold',
-  'shop-bar': '#shop-bar',
-  'council-options': '#options',
-  'ring-option': '#options .council-card.one-ring',
+const PARTS: Readonly<Record<PagePart, readonly string[]>> = {
+  ready: ['#timer'],
+  'board-count': ['#stat-board'],
+  shop: ['#shop'],
+  items: ['#items'],
+  hp: ['#stat-hp'],
+  'gift-offer': ['#gift-options', '#show-gifts'],
+  'buy-xp': ['#buy-xp'],
+  gold: ['#stat-gold'],
+  'shop-bar': ['#shop-bar'],
+  'council-options': ['#options', '#show-council'],
+  'ring-option': ['#options .council-card.one-ring'],
 };
 
+const HOLDS_THE_CARD: ReadonlySet<string> = new Set(['#options']);
 const FRAME_PAD = 5;
 const UNIT_BOX = { side: 44, above: 96, below: 24 } as const;
-const BOARD_GAP = 12;
-const FILLS_SCREEN = 0.5;
+const PLACE_EVERY_MS = 120;
 
 export class LessonCard {
   private lessons: Lessons | null = null;
@@ -41,9 +43,14 @@ export class LessonCard {
   private readonly book = el('button', 'lesson-book');
   private readonly bookName = el('span', '');
   private readonly frames: HTMLElement[] = [];
-  private readonly anchor: Box = { left: 0, top: 0, right: 0, bottom: 0 };
+  private readonly framed: Box = { left: 0, top: 0, right: 0, bottom: 0 };
+  private readonly view = { width: 0, height: 0 };
   private readonly places: Place[] = [];
-  private readonly tiles = document.getElementById('stat-level')!;
+  private readonly targets: Box[] = [];
+  private readonly heights = new Map<string, number>();
+  private placedAt = -Infinity;
+  private placedFor: Lesson | null = null;
+  private placedSize = 0;
 
   constructor(
     private readonly scene: FightScene,
@@ -87,30 +94,25 @@ export class LessonCard {
     const lesson = hidden ? null : (this.lessons?.current ?? null);
     if (lesson !== this.drawn) this.draw(lesson);
     if (lesson === null) return;
+    const view = this.view;
+    view.width = window.innerWidth;
+    view.height = window.innerHeight;
     let frames = 0;
-    let anchored = false;
     this.places.length = 0;
+    this.targets.length = 0;
     for (const pointer of lesson.points) {
       if (pointer.kind === 'units') {
         for (const unit of pointer.units) this.places.push(unit.place);
-        if (!anchored) anchored = this.unitsBox(pointer.units);
         continue;
       }
-      const target = document.querySelector(selectorOf(pointer));
-      const rect = target === null || target.getClientRects().length === 0 ? null : target.getBoundingClientRect();
-      if (rect === null || rect.width === 0) continue;
-      this.frame(frames++, rect);
-      if (!anchored) {
-        this.anchor.left = rect.left - FRAME_PAD;
-        this.anchor.top = rect.top - FRAME_PAD;
-        this.anchor.right = rect.right + FRAME_PAD;
-        this.anchor.bottom = rect.bottom + FRAME_PAD;
-        anchored = true;
-      }
+      const found = targetOf(pointer);
+      if (found === null) continue;
+      this.frame(frames++, clampFrame(found.rect, FRAME_PAD, view, this.framed));
+      if (!HOLDS_THE_CARD.has(found.selector)) this.targets.push(found.rect);
     }
     for (let i = frames; i < this.frames.length; i++) this.frames[i]!.hidden = true;
     this.scene.mentorRing.show(this.places);
-    this.place(anchored);
+    this.place(lesson, view);
   }
 
   private answer(button: HTMLButtonElement, act: (lessons: Lessons) => void): void {
@@ -129,6 +131,7 @@ export class LessonCard {
       return;
     }
     this.card.dataset.lesson = lesson.id;
+    this.heights.clear();
     setText(this.line, lessonLine(lesson.id, lesson.subject));
     show(this.book, lesson.book !== null);
     if (lesson.book !== null) {
@@ -138,7 +141,7 @@ export class LessonCard {
     }
   }
 
-  private frame(i: number, rect: DOMRect): void {
+  private frame(i: number, box: Box): void {
     let frame = this.frames[i];
     if (frame === undefined) {
       frame = el('div', 'mentor-frame', el('span', 'lesson-rune', icon('mentor')));
@@ -147,39 +150,51 @@ export class LessonCard {
       this.frames.push(frame);
     }
     frame.hidden = false;
-    const width = `${Math.round(rect.width + 2 * FRAME_PAD)}px`;
-    const height = `${Math.round(rect.height + 2 * FRAME_PAD)}px`;
-    const transform = `translate(${Math.round(rect.left - FRAME_PAD)}px, ${Math.round(rect.top - FRAME_PAD)}px)`;
+    const width = `${Math.round(box.right - box.left)}px`;
+    const height = `${Math.round(box.bottom - box.top)}px`;
+    const transform = `translate(${Math.round(box.left)}px, ${Math.round(box.top)}px)`;
     if (frame.style.width !== width) frame.style.width = width;
     if (frame.style.height !== height) frame.style.height = height;
     if (frame.style.transform !== transform) frame.style.transform = transform;
   }
 
-  private unitsBox(units: readonly PointedUnit[]): boolean {
-    if (units.length === 0) return false;
-    const a = this.anchor;
-    a.left = a.top = Infinity;
-    a.right = a.bottom = -Infinity;
-    for (const unit of units) {
-      const at = this.scene.placeOnScreen(unit.place);
-      a.left = Math.min(a.left, at.x - UNIT_BOX.side);
-      a.right = Math.max(a.right, at.x + UNIT_BOX.side);
-      a.top = Math.min(a.top, at.y - UNIT_BOX.above);
-      a.bottom = Math.max(a.bottom, at.y + UNIT_BOX.below);
-    }
-    return true;
+  private unitBox(place: Place): Box {
+    const at = this.scene.placeOnScreen(place);
+    return { left: at.x - UNIT_BOX.side, right: at.x + UNIT_BOX.side, top: at.y - UNIT_BOX.above, bottom: at.y + UNIT_BOX.below };
   }
 
-  private place(anchored: boolean): void {
-    const tiles = this.tiles.getClientRects()[0];
-    if (anchored && tiles !== undefined) this.anchor.top = Math.min(this.anchor.top, tiles.top);
-    const { width, height } = this.card.getBoundingClientRect();
-    const view = { width: window.innerWidth, height: window.innerHeight };
-    const a = this.anchor;
-    const inside = anchored && a.bottom - a.top > view.height * FILLS_SCREEN;
-    const at = inside ? { left: a.right - width - BOARD_GAP, top: a.bottom - height - BOARD_GAP } : anchored ? placeTip(a, { width, height }, view) : boardCorner();
-    const transform = `translate(${Math.round(at.left)}px, ${Math.round(at.top)}px)`;
+  private place(lesson: Lesson, view: { width: number; height: number }): void {
+    const now = performance.now();
+    const size = view.width * 100000 + view.height;
+    if (lesson === this.placedFor && size === this.placedSize && now - this.placedAt < PLACE_EVERY_MS) return;
+    if (size !== this.placedSize) this.heights.clear();
+    this.placedFor = lesson;
+    this.placedSize = size;
+    this.placedAt = now;
+    for (const place of this.places) this.targets.push(this.unitBox(place));
+    const page = readLayout(this.scene, this.targets);
+    const target = this.targets[0] ?? null;
+    const docked = dockCard(docksOf(page), (shape, width) => this.heightOf(shape, width), protectedOf(page), view, target);
+    this.shape(docked.shape, docked.width);
+    const transform = `translate(${docked.left}px, ${docked.top}px)`;
     if (this.card.style.transform !== transform) this.card.style.transform = transform;
+  }
+
+  private heightOf(shape: CardShape, width: number): number {
+    const key = `${shape}:${width}`;
+    let height = this.heights.get(key);
+    if (height === undefined) {
+      this.shape(shape, width);
+      height = this.card.offsetHeight;
+      this.heights.set(key, height);
+    }
+    return height;
+  }
+
+  private shape(shape: CardShape, width: number): void {
+    if (this.card.dataset.shape !== shape) this.card.dataset.shape = shape;
+    const px = `${width}px`;
+    if (this.card.style.width !== px) this.card.style.width = px;
   }
 
   private save(): void {
@@ -192,15 +207,14 @@ export class LessonCard {
   }
 }
 
-function selectorOf(pointer: Exclude<Pointer, { kind: 'units' }>): string {
-  return pointer.kind === 'trait' ? `#traits .trait-row[data-trait="${pointer.trait}"]` : PARTS[pointer.part];
-}
-
-function boardCorner(): { left: number; top: number } {
-  const board = document.getElementById('view')!.getBoundingClientRect();
-  const traits = document.getElementById('traits')!;
-  const left = traits.hidden ? board.left : traits.getBoundingClientRect().right;
-  return { left: left + BOARD_GAP, top: board.top + BOARD_GAP };
+function targetOf(pointer: Exclude<Pointer, { kind: 'units' }>): { selector: string; rect: Box } | null {
+  const selectors = pointer.kind === 'trait' ? [`#traits .trait-row[data-trait="${pointer.trait}"]`] : pointer.kind === 'seal' ? [`#council-order .seal-seat[data-seat="${pointer.seat}"] .seal`] : PARTS[pointer.part];
+  for (const selector of selectors) {
+    const element = document.querySelector(selector);
+    const rect = element === null ? null : visibleRect(element);
+    if (rect !== null) return { selector, rect };
+  }
+  return null;
 }
 
 function loadMemory(seat: string): LessonMemory | null {

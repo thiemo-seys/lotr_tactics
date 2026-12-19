@@ -2,7 +2,7 @@ import { Match, type Host, type MatchView, type TestStart } from '@lotr-tactics/
 import { BOARD_COLS, TEAM_ROWS, TRAITS, UNITS, UNIT_IDS, checkAction, createRng, isComponent, type Action, type OwnedUnit, type PlayerView, type TraitId, type UnitId } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
 import { isCaptain } from '../src/captain-file.js';
-import { FRESH_MEMORY, LESSON_IDS, Lessons, lessonAt, restoredMemory, type LessonId, type LessonMemory } from '../src/lessons.js';
+import { FRESH_MEMORY, LESSON_IDS, Lessons, lessonAt, restoredMemory, roundOf, type LessonId, type LessonMemory } from '../src/lessons.js';
 
 function firstMatch(seed: number, firstGame = true, testStart?: TestStart): { match: Match; host: Host & { time: number } } {
   const rng = createRng(seed);
@@ -114,7 +114,8 @@ describe('the first game: lessons from a run of views (game-spec 12.19, 13)', ()
     const cheapest = base.me.shop.filter((u) => u !== null).map((u) => UNITS[u].cost).sort((a, b) => a - b)[0]!;
     expect(show('shop', withMe(base, { gold: cheapest }))?.points).toEqual([{ kind: 'page', part: 'shop' }]);
     expect(show('shop', withMe(base, { gold: cheapest - 1 }))).toBeNull();
-    expect(show('shop', withMe(base, { gold: cheapest }), { ...shownAll(['shop']), bought: true })).toBeNull();
+    expect(show('shop', withMe(base, { gold: cheapest }), { ...shownAll(['shop']), boughtIn: roundOf(base) })).toBeNull();
+    expect(show('shop', withMe(base, { gold: cheapest }), { ...shownAll(['shop']), boughtIn: `${base.stage}-${base.round - 1}` })?.id).toBe('shop');
 
     expect(show('items', withMe(base, { items: ['bow'] }))?.book).toEqual({ tab: 'items', id: 'bow' });
     expect(isComponent('bow')).toBe(true);
@@ -142,16 +143,21 @@ describe('the first game: lessons from a run of views (game-spec 12.19, 13)', ()
     expect(checkAction(levelled.me, levelled, { type: 'buyXp' }).ok).toBe(true);
     expect(show('levels', levelled)?.points).toEqual([{ kind: 'page', part: 'buy-xp' }, { kind: 'page', part: 'gold' }]);
     expect(show('levels', withMe(levelled, { gold: 0 }))).toBeNull();
+    expect(show('levels', levelled, { ...shownAll(['levels']), boughtXp: true })).toBeNull();
 
     const full = withMe(base, { bench: base.me.bench.map(() => unit('sam', 2)) });
     expect(show('selling', full)?.points).toEqual([{ kind: 'page', part: 'shop-bar' }]);
     expect(show('selling', atStep(full, 'council'))).toBeNull();
 
     const council = atStep({ ...base, council: { options: [{ unitId: 'sam', item: 'bow', ring: false, pickedBy: null }, { unitId: 'bilbo', item: null, ring: true, pickedBy: null }], groups: [[0, 1]], group: 0 } }, 'council', 2, 4);
+    const picked = (view: MatchView, option: number, seat: number): MatchView => ({ ...view, council: { ...view.council!, options: view.council!.options.map((o, i) => (i === option ? { ...o, pickedBy: seat } : o)) } });
     expect(show('council', council, { ...shownAll(['council']), firstCouncil: '2-4' })?.points).toEqual([{ kind: 'page', part: 'council-options' }]);
     expect(show('council', council, { ...shownAll(['council']), firstCouncil: '2-1' })).toBeNull();
+    expect(show('council', picked(council, 1, 3), { ...shownAll(['council']), firstCouncil: '2-4' })?.id).toBe('council');
+    expect(show('council', picked(council, 0, base.you), { ...shownAll(['council']), firstCouncil: '2-4' })).toBeNull();
     expect(show('one-ring', council)?.points).toEqual([{ kind: 'page', part: 'ring-option' }]);
-    expect(show('one-ring', { ...council, council: { ...council.council!, options: council.council!.options.map((o) => ({ ...o, pickedBy: 3 })) } })).toBeNull();
+    expect(show('one-ring', picked(council, 1, 3))?.points).toEqual([{ kind: 'seal', seat: 3 }]);
+    expect(show('one-ring', { ...council, council: { ...council.council!, options: council.council!.options.filter((o) => !o.ring) } })).toBeNull();
 
     const captainId = UNIT_IDS.find(isCaptain)!;
     const captain = unit(captainId);
@@ -171,6 +177,62 @@ describe('the first game: lessons from a run of views (game-spec 12.19, 13)', ()
     lessons.see(withMe(base, { items: ['bow'] }));
     expect(lessons.current).toBeNull();
     expect(lessons.remembered.shown.filter((id) => id === 'items')).toHaveLength(1);
+  });
+
+  it('keep Shop for a later round when the person buys while another lesson is up', () => {
+    const base = withMe(quiet(firstView()), { gold: 10, bench: onBench(quiet(firstView()), unit('sam')), level: 1 });
+    const lessons = new Lessons(shownAll(['board', 'shop']));
+    lessons.see(base);
+    expect(lessons.current?.id).toBe('board');
+    const slot = base.me.shop.findIndex((u) => u !== null);
+    const boughtView = withMe(base, { gold: base.me.gold - UNITS[base.me.shop[slot]!].cost, shop: base.me.shop.map((u, i) => (i === slot ? null : u)) });
+    lessons.see(boughtView);
+    lessons.gotIt();
+    expect([lessons.remembered.boughtIn, lessons.current]).toEqual([roundOf(base), null]);
+    lessons.see(atStep(base, 'fight'));
+    lessons.see(atStep(base, 'planning', base.stage, base.round + 1));
+    expect(lessons.current?.id).toBe('shop');
+  });
+
+  it('close Levels and interest for good once the person buys XP, learned from the run of views', () => {
+    const base = withMe(quiet(firstView()), { level: 3, gold: 50 });
+    const lessons = new Lessons(shownAll(['levels']));
+    lessons.see(base);
+    expect(lessons.current?.id).toBe('levels');
+    lessons.see(withMe(base, { gold: base.me.gold - 4, xp: base.me.xp + 4 }));
+    expect([lessons.current, lessons.remembered.boughtXp]).toEqual([null, true]);
+    const later = new Lessons({ ...shownAll(['levels']), boughtXp: true });
+    later.see(atStep(base, 'planning', base.stage, base.round + 1));
+    expect(later.current).toBeNull();
+  });
+
+  it("keep The Council up until the person's pick, then show The One Ring at the seal of the bot that took it before the person's turn", () => {
+    const base = quiet(firstView());
+    const options = [
+      { unitId: 'sam', item: 'bow', ring: false, pickedBy: null },
+      { unitId: 'bilbo', item: null, ring: true, pickedBy: null },
+      { unitId: 'merry', item: 'cloak', ring: false, pickedBy: null },
+    ] as const;
+    const council = (pickedBy: readonly (number | null)[], group: number): MatchView =>
+      atStep({ ...base, council: { options: options.map((o, i) => ({ ...o, pickedBy: pickedBy[i]! })), groups: [[3, 4], [base.you, 5]], group } }, 'council', 2, 4);
+    const lessons = new Lessons(shownAll(['council', 'one-ring']));
+    lessons.see(council([null, null, null], 0));
+    expect(lessons.current?.id).toBe('council');
+    expect(lessons.remembered.firstCouncil).toBe('2-4');
+    lessons.see(council([null, 3, null], 0));
+    expect(lessons.current?.id).toBe('council');
+    lessons.see(council([null, 3, 4], 1));
+    expect(lessons.current?.id).toBe('council');
+    lessons.see(council([base.you, 3, 4], 1));
+    expect(lessons.current?.id).toBe('one-ring');
+    expect(lessons.current?.points).toEqual([{ kind: 'seal', seat: 3 }]);
+    expect(lessons.remembered.shown).toEqual([...shownAll(['council', 'one-ring']).shown, 'council', 'one-ring']);
+
+    const ringFirst = new Lessons(shownAll(['one-ring']));
+    ringFirst.see(council([null, null, null], 0));
+    expect(ringFirst.current?.points).toEqual([{ kind: 'page', part: 'ring-option' }]);
+    ringFirst.see(council([null, 3, null], 0));
+    expect([ringFirst.current?.id, ringFirst.current?.points]).toEqual(['one-ring', [{ kind: 'seal', seat: 3 }]]);
   });
 
   it('never show one in a fight step, and close one left open when planning ends', () => {
@@ -221,12 +283,15 @@ describe('the first game: lessons from a run of views (game-spec 12.19, 13)', ()
     const lessons = new Lessons();
     lessons.see(base);
     lessons.see(atStep(withMe(base, { shop: base.me.shop.map(() => null) }), 'planning', base.stage, base.round + 1));
-    expect(lessons.remembered.bought).toBe(false);
+    expect(lessons.remembered.boughtIn).toBeNull();
     lessons.see(withMe(base, { gold: base.me.gold - 1, shop: base.me.shop.map((u, i) => (i === slot ? null : u)) }));
-    expect(lessons.remembered.bought).toBe(false);
+    expect(lessons.remembered.boughtIn).toBeNull();
     lessons.see(base);
     lessons.see(withMe(base, { gold: base.me.gold - 1, shop: base.me.shop.map((u, i) => (i === slot ? null : u)) }));
-    expect(lessons.remembered.bought).toBe(true);
+    expect(lessons.remembered.boughtIn).toBe(roundOf(base));
+    expect(lessons.remembered.boughtXp).toBe(false);
+    lessons.see(withMe(base, { gold: base.me.gold - 5, xp: base.me.xp + 4 }));
+    expect(lessons.remembered.boughtXp).toBe(true);
 
     const hurt = new Lessons();
     hurt.see(base);

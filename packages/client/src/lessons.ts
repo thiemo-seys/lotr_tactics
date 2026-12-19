@@ -19,6 +19,7 @@ export interface PointedUnit {
 export type Pointer =
   | { readonly kind: 'page'; readonly part: PagePart }
   | { readonly kind: 'trait'; readonly trait: TraitId }
+  | { readonly kind: 'seal'; readonly seat: number }
   | { readonly kind: 'units'; readonly units: readonly PointedUnit[] };
 
 export interface LessonSubject {
@@ -38,12 +39,13 @@ export interface LessonMemory {
   readonly off: boolean;
   readonly firstPlanning: string | null;
   readonly firstCouncil: string | null;
-  readonly bought: boolean;
+  readonly boughtIn: string | null;
+  readonly boughtXp: boolean;
   readonly planningHp: { readonly round: string; readonly hp: number } | null;
   readonly hurtIn: string | null;
 }
 
-export const FRESH_MEMORY: LessonMemory = { shown: [], off: false, firstPlanning: null, firstCouncil: null, bought: false, planningHp: null, hurtIn: null };
+export const FRESH_MEMORY: LessonMemory = { shown: [], off: false, firstPlanning: null, firstCouncil: null, boughtIn: null, boughtXp: false, planningHp: null, hurtIn: null };
 
 type Moment = Omit<Lesson, 'id'> | null;
 
@@ -53,7 +55,7 @@ const lesson = (points: readonly Pointer[], book: BookEntry | null = null, subje
 const MOMENTS: Readonly<Record<LessonId, (view: MatchView, memory: LessonMemory) => Moment>> = {
   welcome: (view, memory) => (planning(view) && roundOf(view) === memory.firstPlanning ? lesson(page('ready')) : null),
   board: ({ me, step }) => (step.kind === 'planning' && me.bench.some((u) => u !== null) && hudStats(me).board.free > 0 ? lesson(page('board-count')) : null),
-  shop: ({ me, step }, memory) => (step.kind === 'planning' && !memory.bought && me.shop.some((u) => u !== null && UNITS[u].cost <= me.gold) ? lesson(page('shop')) : null),
+  shop: (view, memory) => (planning(view) && memory.boughtIn !== roundOf(view) && view.me.shop.some((u) => u !== null && UNITS[u].cost <= view.me.gold) ? lesson(page('shop')) : null),
   items: ({ me, step }) => {
     const component = me.items.find(isComponent);
     return step.kind !== 'planning' || component === undefined ? null : lesson(page('items'), { tab: 'items', id: component });
@@ -68,15 +70,20 @@ const MOMENTS: Readonly<Record<LessonId, (view: MatchView, memory: LessonMemory)
   },
   hp: (view, memory) => (planning(view) && memory.hurtIn === roundOf(view) ? lesson(page('hp'), { tab: 'rules', id: 'Rounds' }) : null),
   gifts: ({ me, step }) => (step.kind === 'planning' && me.giftOffer !== null ? lesson(page('gift-offer')) : null),
-  levels: (view) => (planning(view) && checkAction(view.me, view, { type: 'buyXp' }).ok ? lesson(page('buy-xp', 'gold'), { tab: 'rules', id: 'Gold' }) : null),
+  levels: (view, memory) => (planning(view) && !memory.boughtXp && checkAction(view.me, view, { type: 'buyXp' }).ok ? lesson(page('buy-xp', 'gold'), { tab: 'rules', id: 'Gold' }) : null),
   selling: ({ me, step }) => (step.kind === 'planning' && me.bench.every((u) => u !== null) ? lesson(page('shop-bar')) : null),
-  council: (view, memory) => (view.step.kind === 'council' && roundOf(view) === memory.firstCouncil ? lesson(page('council-options')) : null),
+  council: ({ step, council, you, stage, round }, memory) =>
+    step.kind === 'council' && council !== null && roundOf({ stage, round }) === memory.firstCouncil && !council.options.some((o) => o.pickedBy === you) ? lesson(page('council-options')) : null,
   captains: (view) => {
     const captain = boardInSight(view) ? ownedUnits(view.me).find((o) => !('bench' in o.place) && isCaptain(o.unit.unitId)) : undefined;
     if (captain === undefined) return null;
     return lesson([{ kind: 'units', units: [{ id: captain.unit.id, place: captain.place }] }], { tab: 'traits', id: 'captain' }, { unit: captain.unit.unitId, trait: 'captain' });
   },
-  'one-ring': ({ step, council }) => (step.kind === 'council' && council !== null && council.options.some((o) => o.ring && o.pickedBy === null) ? lesson(page('ring-option')) : null),
+  'one-ring': ({ step, council }) => {
+    const ring = step.kind === 'council' ? council?.options.find((o) => o.ring) : undefined;
+    if (ring === undefined) return null;
+    return lesson(ring.pickedBy === null ? page('ring-option') : [{ kind: 'seal', seat: ring.pickedBy }]);
+  },
 };
 
 export class Lessons {
@@ -132,7 +139,9 @@ export class Lessons {
     let memory = this.memory;
     if (view.step.kind === 'planning' && memory.firstPlanning === null) memory = { ...memory, firstPlanning: round };
     if (view.step.kind === 'council' && memory.firstCouncil === null) memory = { ...memory, firstCouncil: round };
-    if (!memory.bought && last !== null && roundOf(last) === round && bought(last.me, view.me)) memory = { ...memory, bought: true };
+    const sameRound = last !== null && roundOf(last) === round && last.step.kind === 'planning' && view.step.kind === 'planning';
+    if (sameRound && memory.boughtIn !== round && bought(last.me, view.me)) memory = { ...memory, boughtIn: round };
+    if (sameRound && !memory.boughtXp && boughtXp(last.me, view.me)) memory = { ...memory, boughtXp: true };
     if (view.step.kind === 'planning' && memory.planningHp?.round !== round) {
       const hurt = memory.planningHp !== null && view.me.hp < memory.planningHp.hp;
       memory = { ...memory, planningHp: { round, hp: view.me.hp }, hurtIn: hurt ? round : memory.hurtIn };
@@ -167,6 +176,10 @@ function bought(before: PlayerView, after: PlayerView): boolean {
   return after.gold < before.gold && before.shop.some((unit, slot) => unit !== null && after.shop[slot] === null);
 }
 
+function boughtXp(before: PlayerView, after: PlayerView): boolean {
+  return after.gold < before.gold && (after.level > before.level || (after.level === before.level && after.xp > before.xp));
+}
+
 function pairOf(me: PlayerView): { readonly unitId: UnitId; readonly units: readonly PointedUnit[] } | null {
   const firstStars = new Map<UnitId, PointedUnit[]>();
   for (const { unit, place } of ownedUnits(me)) {
@@ -186,6 +199,6 @@ export function restoredMemory(saved: unknown): LessonMemory | null {
   const hp = m.planningHp;
   const hpOk = hp === null || (typeof hp === 'object' && hp !== null && typeof (hp as { round: unknown }).round === 'string' && typeof (hp as { hp: unknown }).hp === 'number');
   if (!Array.isArray(m.shown) || !m.shown.every((id) => (LESSON_IDS as readonly unknown[]).includes(id))) return null;
-  if (typeof m.off !== 'boolean' || typeof m.bought !== 'boolean' || !key(m.firstPlanning) || !key(m.firstCouncil) || !key(m.hurtIn) || !hpOk) return null;
+  if (typeof m.off !== 'boolean' || typeof m.boughtXp !== 'boolean' || !key(m.boughtIn) || !key(m.firstPlanning) || !key(m.firstCouncil) || !key(m.hurtIn) || !hpOk) return null;
   return m as unknown as LessonMemory;
 }
