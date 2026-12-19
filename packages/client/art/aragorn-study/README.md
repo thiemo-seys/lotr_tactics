@@ -3,7 +3,8 @@
 Aragorn's 1★ model made three times, at three visual budgets, to see what each costs and what it
 buys on the board: the house style refined (a), a stylized hand-painted model (b), and a realistic
 one built the way console and PC games build their characters (c). This is a study, like
-`film-study/`: nothing here changes the game, and `public/models/aragorn.glb` is untouched.
+`film-study/`, kept as it was. Design a became his model (`../units/aragorn.py`); b and c change
+nothing in the game.
 
 All three keep the look the film study chose for him (Strider at Bree,
 `../film-study/designs.json`): shaggy shoulder-length dark hair, a short beard, a long dark leather
@@ -13,7 +14,7 @@ actor's likeness.
 
 ## The designs
 
-| | Today | a: Faceted | b: Stylized | c: Realistic |
+| | Before | a: Faceted | b: Stylized | c: Realistic |
 |---|---|---|---|---|
 | Style | Faceted | Faceted, more cuts | Smooth, painted | Physically based |
 | Triangles | 734 | 1,472 | 13,364 | 94,969 |
@@ -22,11 +23,12 @@ actor's likeness.
 | Rig | 17 bones, 7 clips | The same | None, posed | None, posed |
 | Build, on 4 cores | Seconds | Seconds | 12 minutes | 27 minutes |
 
-- **a** is `../units/aragorn.py` reworked within twice the unit budget (1,600): a cut face with
+- **a** reworks the model before it within twice the unit budget (1,600): a cut face with
   brows, cheekbones and a beard of planes, layered hair, a hood with a lining, the coat's skirts
   split for the stride, laced bracers, a buckled sword belt and scabbard, and Andúril and the
   banner remade. It keeps the rig and every clip, and `../clash.py` finds 9 clashes against
-  today's 14.
+  the old model's 14. `../units/aragorn.py` is `aragorn-a.py` with the game's file limit for him,
+  and `../units/aragorn-2.py` adds his steel spaulders to it, as it did to the old model.
 - **b** is sculpted, decimated to about 13,000 triangles and shaded smooth, with a 2048² colour
   map for the figure and a 1024² one for the cloak. The light and the shadow in its folds are
   painted into those maps, as a hand-painted game character's are, so it reads the same under any
@@ -52,8 +54,9 @@ actor's likeness.
   (`docs/viewer-spec.md` section 4, Models), and c keeps to that. Its steel and wet leather would
   need image-based light to look like c's genre, which costs a map per arena and a heavier shader.
 - **Files.** The client loads every unit's 1★ model at the start (`src/models.ts`); all 144 models
-  today come to 25 MB. a is over the foot rig's file limit by a fifth (`rig.MAX_BYTES`, raised in
-  `aragorn-a.py` for the study). b is about 6 times today's file and c about 63 times, so 144
+  came to 25 MB. a is over the foot rig's file limit by a fifth (`rig.MAX_BYTES`, raised in
+  `aragorn-a.py` for the study), so the game gave Aragorn a Large unit's (`docs/viewer-spec.md`
+  section 4, Limits). b is about 6 times the old model's file and c about 63 times, so 144
   models like c would come to about 1.8 GB. Textures are nearly two thirds of c, the hair atlas the
   largest at 2 MB; meshopt compression would take its geometry from 4.5 MB to about 1 MB.
 - **Livery.** The client multiplies the `team` material's colour by the livery, texture and all
@@ -97,16 +100,17 @@ Python only, in Blender 4.5, with no textures, scans or meshes from outside.
 - `stage.py`: renders a model on a studio stage with Cycles, as the renders here are:
   `blender -b -P stage.py -- <model.glb> <out dir> [--views=hero,back] [--closeup] [--format=webp]`.
 - `make.sh now a b c draft board`: builds the designs into `out/<letter>/aragorn.glb` and renders
-  them into `renders/<letter>/`; `now` renders today's model, and `board` lines the four up on the
-  game's board with `../board.mjs` into `out/board/`. b and c need xatlas in Blender's Python, which
+  them into `renders/<letter>/`; `now` renders the model a replaced, which it takes from git as
+  `main` had it before, and `board` lines the four up on the game's board with `../board.mjs` into
+  `out/board/`. b and c need xatlas in Blender's Python, which
   `make.sh` installs into `lib/`.
 - `renders/`: the renders, as `.webp`. The board's are copies of `out/board/`, and `a/sheet.webp`
   is `../preview.py`'s sheet of a. The models in `out/` and `lib/` are left out of git.
 
 ## Choices left
 
-- a: whether to raise the foot rig's file limit or trim a to fit (about 1,000 triangles would);
-  Andúril's length, which the attack and cast clips would need re-tuning for; the hood lining's
-  colour; and what to spend the 128 spare triangles on.
+- a: Andúril's length, which the attack and cast clips would need re-tuning for; the hood
+  lining's colour; what to spend the 128 spare triangles on; and whether to remake his 3★ book
+  model in a's look, within its budget of 2,000 triangles.
 - b and c: whether the game wants weighted skinning, image-based light and compressed models. Each
   is a change to the client and to `rig.py`, and they are what would let either go further.

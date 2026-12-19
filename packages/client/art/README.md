@@ -17,7 +17,7 @@ The game's 3D models of units, monsters and summons, in the Faceted style. Each 
 - `strike-study/`: the Orc grunt's Heavy chop and two alternatives.
 - `units/`: three scripts per unit, named by its id: `<id>.py`, `<id>-2.py` and `<id>-3.py`, one for each star level. Gimli (`gimli.py`) is the reference model and the reference rig, and each people has one that the others follow: Frodo for Hobbits, Legolas for Elves, Aragorn for Gondor, Éomer for Rohan, Gandalf for the Istari, Gorbag for Orcs and the Ringwraith for the Nazgûl. Monsters and summons have one script each, `<id>.py`, since they are always 1★ (Monsters and summons below).
 - `arena.py` and `arenas/`: the arenas the board stands in (Arenas below).
-- `arena-study/`, `style-study/`, `star-study/` and `film-study/`: the studies that built the arenas after the ruins, and chose the style, how star levels show and the film look of 19 units, kept as they were, each with its README. `aragorn-study/` tries Aragorn at three budgets.
+- `arena-study/`, `style-study/`, `star-study/`, `film-study/` and `aragorn-study/`: the studies that built the arenas after the ruins and Aragorn's model, and chose the style, how star levels show and the film look of 19 units, kept as they were, each with its README.
 
 ## Star levels
 
@@ -39,7 +39,7 @@ A rigged 2★ model is its unit's rigged 1★ model with its gear on, finished w
   - `build()` takes the gear as a keyword argument: a function that makes it. The build calls it where the gear goes, before the model is leaned, stooped or scaled, so the gear is posed with the parts it sits on.
   - With nothing passed, `build()` makes the 1★ model exactly as before, and its `.glb` comes out byte for byte the same.
   - Gimli's `build(cap=...)` makes what he wears on his head in place of the round cap, inside its `with bone('head'):`, and keeps the crown joint where the cap's point is.
-- **The 2★ script**, `units/gimli-2.py` in short below, adds `art/` and its own folder to `sys.path` for the kit and the 1★ script. It imports the 1★ script with `importlib`, which a name with a hyphen, such as `witch-king`, needs. It makes its piece with the 1★ module's materials (`M`, adding any of its own once the build has reset the scene). It binds each part of the piece to the bone it moves with: a helm on `head`, shoulder plates on `spine` or the upper arms, a mantle on `spine`, a shield strapped to a forearm on that forearm, branches on the bone of what they grow out of. It finishes with the gear budget and the 1★ model's rig, `geared()`, which gives it a gear model's size limit (`rig.GEAR_BYTES`, 12.5% more than the 1★ model's, as the triangles).
+- **The 2★ script**, `units/gimli-2.py` in short below, adds `art/` and its own folder to `sys.path` for the kit and the 1★ script. It imports the 1★ script with `importlib`, which a name with a hyphen, such as `witch-king`, needs. It makes its piece with the 1★ module's materials (`M`, adding any of its own once the build has reset the scene). It binds each part of the piece to the bone it moves with: a helm on `head`, shoulder plates on `spine` or the upper arms, a mantle on `spine`, a shield strapped to a forearm on that forearm, branches on the bone of what they grow out of. It finishes with the gear budget and the 1★ model's rig, `geared()`, which gives it a gear model's size limit, 12.5% more than the 1★ model's, as the triangles.
 
 ```python
 import importlib
@@ -130,7 +130,7 @@ Triangles, Budget and Rig are the 1★ model's; 2★ and 3★ are the triangles 
 | Dáin | Dwarf | `units/dain.py` | 792 | 800 | 17 bones, 7 clips | 864, rigged | 927 |
 | Gimli | Dwarf | `units/gimli.py` | 793 | 800 | 17 bones, 7 clips | 851, rigged | 857 |
 | Glóin | Dwarf | `units/gloin.py` | 719 | 800 | 17 bones, 7 clips | 815, rigged | 961 |
-| Aragorn | Gondor | `units/aragorn.py` | 734 | 800 | 17 bones, 7 clips | 862, rigged | 966 |
+| Aragorn | Gondor | `units/aragorn.py` | 1,472 | 1,600 | 17 bones, 7 clips | 1,600, rigged | 966 |
 | Beregond | Gondor | `units/beregond.py` | 793 | 800 | 17 bones, 7 clips | 847, rigged | 886 |
 | Boromir | Gondor | `units/boromir.py` | 784 | 800 | 17 bones, 7 clips | 862, rigged | 928 |
 | Faramir | Gondor | `units/faramir.py` | 742 | 800 | 18 bones, 7 clips | 840, rigged | 788 |
@@ -275,7 +275,7 @@ For a rigged model it also fails when:
 - a bone is misnamed or the bones are over the budget (`rig.MAX_BONES`), a part is bound to no bone of the rig, or a vertex doesn't follow exactly one bone with weight 1;
 - a clip is missing or extra (a `cast` for a fighter with no ability among them, Monsters and summons above), outside its length, or doesn't loop where it should, or a looping clip ends away from where it starts;
 - the attack doesn't strike, or the cast isn't at its height or doesn't strike or loose again, on the frames its unit's timing gives, or a cast whose ability dashes doesn't spring then (Timing below);
-- the `.glb` is over its size limit: `rig.MAX_BYTES` by its `Rig`'s kind, 225,000 bytes on foot and 330,000 for a Large, mounted or Large beast's model, and `rig.GEAR_BYTES` for a gear model, 253,125 and 371,250 (`docs/viewer-spec.md` section 4, Rigs and clips, Limits).
+- the `.glb` is over its size limit: its `Rig`'s `max_bytes`, as Aragorn's, or else `rig.MAX_BYTES` by its kind, with 12.5% more for a gear model (`docs/viewer-spec.md` section 4, Rigs and clips, Limits).
 
 It warns, naming the frames and the bone, when a frame of a clip reaches outside its room or under the ground (`FLOOR`, which is rounding), and when the death ends taller than four fifths of the model standing (`DEATH_LOW`). A clip's room is the hex (`kit.HEX_RADIUS`), or for `attack` and `cast`, up to `kit.AHEAD_REACH` ahead within `kit.AHEAD_ANGLE` of straight ahead and the hex to the sides and behind (`rig.crowding()`, `docs/viewer-spec.md` section 4, Size).
 

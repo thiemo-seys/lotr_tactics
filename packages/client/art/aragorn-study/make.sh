@@ -19,6 +19,11 @@ shoot() {
     || { echo "FAILED render $2" >&2; exit 1; }
   echo "RENDER renders/$2"
 }
+replaced() {
+  mkdir -p out/now
+  git show f2e186715c4245d9cd52a647d29c1da7e65dff48:packages/client/public/models/aragorn.glb > out/now/aragorn.glb \
+    || { echo "FAILED reading the replaced model from git" >&2; exit 1; }
+}
 build() {
   mkdir -p "out/$2"
   run "aragorn-$1.py" -- "out/$2/aragorn.glb" $3 || { echo "FAILED build $2" >&2; exit 1; }
@@ -27,12 +32,12 @@ build() {
 [ $# -gt 0 ] || set -- now a b c board
 for name in "$@"; do
   case $name in
-    now) shoot ../../public/models/aragorn.glb now ;;
+    now) replaced && shoot out/now/aragorn.glb now ;;
     a) build a a && shoot out/a/aragorn.glb a ;;
     b | c) library && build "$name" "$name" && shoot "out/$name/aragorn.glb" "$name" ;;
     draft) library && build c c-draft --draft && shoot out/c-draft/aragorn.glb c-draft ;;
     board)
-      node ../board.mjs out/board --lineup ../../public/models/aragorn.glb out/a/aragorn.glb \
+      replaced && node ../board.mjs out/board --lineup out/now/aragorn.glb out/a/aragorn.glb \
         out/b/aragorn.glb out/c/aragorn.glb --scale=2 || exit 1
       for shot in board board-zoom; do
         ffmpeg -loglevel error -y -i "out/board/$shot.png" -quality 88 "renders/$shot.webp" || exit 1
