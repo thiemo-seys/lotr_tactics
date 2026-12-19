@@ -11,6 +11,7 @@ export const TIMERS = {
   results: 6,
   slack: 2,
   firstGameIdle: 20 * 60,
+  firstGameRejoin: 15,
 } as const;
 
 export function giftTurns(events: readonly CombatEvent[]): number {

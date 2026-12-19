@@ -14,9 +14,9 @@ Implementation spec for online play: lobbies, a server that runs games authorita
 - Lobbies of 8 seats that people create and join with a code. When the lobby host starts, bots take the empty seats.
 - The match runner: it runs one game on the server (`createGame` from `game-spec.md` section 10), with the timers, the bots and the Ready votes.
 - What each player is allowed to see, and the messages between client and server.
-- Disconnecting and rejoining. A bot plays the seat while its person is away.
+- Disconnecting and rejoining, with a bot playing the seat meanwhile.
 - A Node server: WebSockets, plus the built client served from the same port.
-- The play page gains a menu, a lobby screen and online games. A game against 7 bots is a lobby on the server with one person in it, started at once.
+- The play page gains a menu, a lobby screen and online games.
 - Logs, error reports from the server and the pages, and replaying a game from a report (section 13).
 
 **Out of scope (later)**
@@ -43,7 +43,7 @@ These are not in `design.md` yet. They were chosen to remove ambiguity and can b
 | Council turn | 15 seconds for each group. Bots pick one at a time, each 1.5 seconds after the turn starts or the pick before it, while someone is still in the game to watch |
 | Planning | 30 seconds (`design.md` section 9), or 45 in a round with a Gift offer. It ends early once every connected person still in the game is Ready |
 | Fight step | The round's longest fight with its lead-in, plus 1 second, 6 seconds of results and 2 seconds of slack. It ends early once every connected person still in the game has finished watching |
-| Disconnecting | The seat's bot plays it until the person rejoins |
+| Disconnecting | The seat's bot plays it until the person rejoins; in a first game, only once a step's time runs out (section 5.5) |
 | Leaving a game | The seat's bot plays it for the rest of the game |
 | Everyone out | Once every person is out, the bots play the rest of the game, a step at a time in the server's updates |
 | Closing lobbies | At once when everyone has left, without the game playing on, or when the game is over and nobody is connected. Otherwise 60 seconds after the last person disconnects |
@@ -51,13 +51,13 @@ These are not in `design.md` yet. They were chosen to remove ambiguity and can b
 | Names | 1 to 20 characters. Bots are named Bot 1, Bot 2 and so on, in seat order |
 | Games against bots | A lobby on the server with one person in it, started at once, so bots take the other 7 seats. There are no offline games |
 | First game | A game against bots that nobody can join (section 5.5) |
-| Idle in a first game | 20 minutes in one match step with nothing from the person, after which the match treats them as disconnected until their next `act`, or `ready` in planning |
+| Idle in a first game | 20 minutes in one match step with nothing from the person, after which the seat's bot plays it until their next `act`, or `ready` in planning |
 
 ---
 
 ## 3. Package layout
 
-`packages/server`, the third package in `design.md` section 10. Everything except `server.ts` and `main.ts` uses neither Node nor the DOM, so the client can import it, for the protocol, the views and the timers, and its tests can run lobbies in-process. ESLint enforces this: no Node or `ws` imports and no `process`, `Buffer`, `Date` or timers outside those two files. Time and randomness come in through a `Host` object (section 4).
+`packages/server`, the third package in `design.md` section 10. Everything except `server.ts` and `main.ts` uses neither Node nor the DOM, so the client can import it, for the protocol, the views and the timers, and its tests can run lobbies in-process. ESLint enforces this. Time and randomness come in through a `Host` object (section 4).
 
 ```
 packages/server/
@@ -80,8 +80,7 @@ packages/server/
   test/
 ```
 
-- `pnpm dev` runs the client's Vite server and the game server together. Vite passes `/ws` on to the game server.
-- `pnpm start` builds the client, then runs the server, which serves `packages/client/dist` and `/ws` on one port (`PORT`, default 8080).
+- `pnpm dev`'s Vite server passes `/ws` on to the game server, and `pnpm start`'s server serves `packages/client/dist` too.
 
 ---
 
@@ -97,7 +96,6 @@ interface Host {
 }
 ```
 
-- The Node server uses `performance.now`, `crypto.randomInt` and `crypto.randomUUID`.
 - Nothing has its own timers. The owner calls `update()` about every 100 ms, which runs anything whose time has come. Tests use a fake `Host` and move its clock forward.
 - A game's seed is 16 bytes from `random`, unless the lobby was created with a chosen seed (section 9). It is never sent to clients.
 
@@ -105,7 +103,7 @@ interface Host {
 
 ## 5. Match runner
 
-`Match` runs one `Game` for 8 seats. Each seat is a person or a bot. Each seat also has a `Bot` (`game-spec.md` section 11), which plays it while no connected person is in it, or an idle one in a first game (section 5.5).
+`Match` runs one `Game` for 8 seats. Each seat is a person or a bot. Each seat also has a `Bot` (`game-spec.md` section 11), which plays it while no connected person is in it (sections 5.2 and 5.5).
 
 ### 5.1 Steps
 
@@ -115,7 +113,7 @@ The match is always in one step:
 |---|---|---|
 | `council` | When every member of the current group has picked, or after 15 seconds, when `advance()` picks for anyone who hasn't | The next group's `council` turn, or `planning` |
 | `planning` | After 30 seconds, or 45 if anyone has a Gift offer when it starts, or once every connected person still in the game is Ready. It ends with `fight()`, which runs the fights | `fight` |
-| `fight` | After the round's longest fight with its lead-in, plus 1, 4 and 2 seconds (section 2), or once every connected person still in the game has finished watching | The game's next phase: `council` or `planning` |
+| `fight` | After the round's longest fight with its lead-in, plus 1, 6 and 2 seconds (section 2), or once every connected person still in the game has finished watching | The game's next phase: `council` or `planning` |
 | `over` | When the lobby closes | |
 
 - **Entering a step:**
@@ -133,7 +131,7 @@ The match is always in one step:
 ### 5.2 Seats
 
 - A seat with a person is played by that person while they are connected.
-- **Disconnecting** passes the seat to its bot from that moment. If the seat is in planning, the bot plans at once. If it's the seat's Council turn, the bot picks at once.
+- **Disconnecting** passes the seat to its bot from that moment. If the seat is in planning, the bot plans at once. If it's the seat's Council turn, the bot picks at once. A first game waits instead (section 5.5).
 - **Rejoining** gives the seat back from that moment. Anything the bot did stays.
 - **Leaving** during a game gives the seat to its bot for good. The person's token stops working.
 - Seats keep the numbers they had in the lobby. Each bot has the seed and the seat, so a match with the same seed and the same people's actions plays out the same way. The match keeps a record of those actions and the rest of what moves it on (section 13.1).
@@ -153,7 +151,9 @@ A match can be given a test start (`game-spec.md` section 12, Test starts): a ro
 A `create` with `firstGame` (section 8) makes a first game (`game-spec.md` section 12.19): a game against bots, started as one is, whose lobby refuses every `join` with "That game is for one person."
 
 - **Steps wait:** while the person is connected and not idle (below), their `council` turn waits for their pick, `planning` for their Ready, and `fight` for them to have finished watching; no `timeout` comes, and `StepView.ms` is null. The rest is as in any match: other groups' Council turns keep their timer, bots in the person's group pick each `councilBotPick`, and a Gift offer left unpicked when planning ends is picked at random.
-- **What the timers guarantee** is that every game ends. A first game keeps that: while the person is disconnected, or idle, its steps run on their usual timers and the seat's bot plays it (section 5.2), so a first game left behind ends. The person is idle after `TIMERS.firstGameIdle` (20 minutes *(placeholder)*) in one step since it began or their last `act` or `ready`, which comes as a `timeout` input: the seat's bot plans or picks at once, as on a disconnect, and the step ends. A `timeout` while a step waits is always this one, so replays need no clock. The steps wait again from the person's next `act`, or `ready` in planning: the page sends a fight step's `ready` itself.
+- **Disconnecting** hands the bot nothing, so a reload costs nothing. Each step the person owes while disconnected times out at its usual deadline or `TIMERS.firstGameRejoin` (15 seconds *(placeholder)*) after the disconnect, whichever is later, and only then does the seat's bot play their part of it, planning or picking. One who reconnects before then finds the step as they left it, waiting again. A closed tab still ends the game.
+- **Idle:** after `TIMERS.firstGameIdle` (20 minutes *(placeholder)*) in one step since it began or the person's last `act`, `ready` or reconnect, a `timeout` makes them idle: the seat's bot plans or picks at once, and the step ends. The seat stays the bot's, as a disconnected one in any game (section 5.2), until the person's next `act`, or `ready` in planning: the page sends a fight step's `ready` itself.
+- **Replays:** a `timeout` finds whom it is for in what the inputs built: a connected person still owed becomes idle, a disconnected one gets the bot's part. Replays need no clock.
 - **Bots:** the 7 bots' seats play by the first game's numbers (`game-spec.md` section 11), the person's seat's bot by the usual ones.
 - **Views and records:** `MatchView.firstGame` says it is one, for a page that rejoins, and the match record keeps it (section 13.1).
 
