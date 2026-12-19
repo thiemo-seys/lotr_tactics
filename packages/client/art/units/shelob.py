@@ -5,7 +5,7 @@ import sys
 from mathutils import Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from clips import EASES, degrees_of, wave
+from clips import EASES, HEX_SPACING, degrees_of, wave
 from kit import (
     LARGE_BUDGET,
     V,
@@ -383,30 +383,31 @@ def idle(rig):
 def move(rig):
     n = round(0.6 * FPS)
     first = {(1, 'l'), (3, 'l'), (2, 'r'), (4, 'r')}
-    strides = {1: 0.07, 2: 0.12, 3: 0.12, 4: 0.07}
-    lift = 0.13
+    duty = 0.4
+    reach = HEX_SPACING * duty / 4
+    rest = measured(rig).rest
 
     def pose(f):
-        u = f / n
         p = {
-            'body': (0, 1.5 * wave(f, n, 1, 0.25), 2.5 * wave(f, n, 1)),
-            'body_at': (0, 0, -0.05 + 0.014 * wave(f, n, 2, 0.25)),
-            'abdomen': (-2 + 2 * wave(f, n, 2), 0, -3.5 * wave(f, n, 1, 0.1)),
-            'sting': (2 * wave(f, n, 2, 0.3), 0, 0),
+            'body': (0, 2.5 * wave(f, n, 2, 0.1), 2 * wave(f, n, 2)),
+            'body_at': (0, 0, -0.05 - 0.018 * wave(f, n, 4, -0.05)),
+            'abdomen': (-2 + 3 * wave(f, n, 4, -0.2), 0, -4 * wave(f, n, 2, -0.1)),
+            'sting': (3 * wave(f, n, 4, -0.35), 0, 0),
         }
         p = fangs_open(p, 3, 0)
         for leg_n, side in LEG_IDS:
-            stride = strides[leg_n]
-            v = (u + (0.0 if (leg_n, side) in first else 0.5)) % 1.0
-            if v < 0.5:
-                dy = -stride + 2 * stride * (v / 0.5)
+            claw = rest[(leg_n, side)][3]
+            v = (2 * f / n + (0 if (leg_n, side) in first else 0.5) - 0.04 * (leg_n - 1)) % 1
+            if v < duty:
+                dy = -reach + HEX_SPACING * v / 2
                 dz = 0.0
             else:
-                w = EASES['smooth']((v - 0.5) / 0.5)
-                dy = stride - 2 * stride * w
-                dz = lift * math.sin(math.pi * (v - 0.5) / 0.5) * (1.0 if leg_n in (1, 4) else 0.8)
-            p[('claw', leg_n, side)] = (0, dy, dz)
-            p[('foot', leg_n, side)] = (-18 * dz / lift, 0, 0)
+                k = (v - duty) / (1 - duty)
+                dy = reach * (1 - 2 * EASES['smooth'](k))
+                dz = (0.13 if leg_n in (1, 4) else 0.1) * math.sin(math.pi * k)
+            dx = (0.055 if leg_n == 4 else -0.09) * claw.x
+            p[('claw', leg_n, side)] = (dx, dy - 0.16 * claw.y, dz + 0.001)
+            p[('foot', leg_n, side)] = (-130 * dz, 0, 0)
         return channels(rig, p)
 
     return Clip(n, pose, loop=True)
@@ -427,7 +428,8 @@ def attack(rig):
     follow = fangs_open({'body': (11, 0, 0), 'body_at': (0, -0.2, -0.05), 'abdomen': (-4, 0, 0)}, -6, -6)
     follow = legs_set(follow, FORE, claw=(-0.06, -0.19, 0))
     follow = legs_set(follow, both(2), claw=(0, -0.08, 0))
-    keys = [(0, 'smooth', reared), (t - 3, 'out', high), (t, 'in', strike), (t + 3, 'out', follow),
+    keys = [(0, 'smooth', {}), (t - 4, 'smooth', reared), (t - 3, 'out', high),
+            (t, 'in', strike), (t + 4, 'out', follow),
             (n, 'smooth', {})]
     return Clip(n, keyed(rig, keys), marks={'strike': t})
 

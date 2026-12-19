@@ -424,7 +424,7 @@ def hammer_parts():
 
 
 CLIPS = hanging(both_hands(fit({
-    'move': ('run', {'heavy': 1.0}),
+    'move': ('run', {'carry': 'brace', 'heavy': 1.0}),
     'attack': ('smite', {'beard': True}),
     'cast': ('slam', {'beard': True}),
     'stun': ('dazed', {'low': 1.0}),

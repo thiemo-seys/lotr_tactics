@@ -231,54 +231,81 @@ def ready(rig, hand='r', seconds=2.4, breath=1.0, sway=1.0, crouch=0.04):
     return Clip(n, pose, loop=True)
 
 
-@style('move', 'run')
-def run(rig, hand='r', seconds=0.5, heavy=0.5, stride=0.34, lift=0.3, lean=12.0, carry='high', off='pump'):
-    b = Body(rig, hand)
-    n = frames_for(seconds)
-    leg = b.leg
-    ground = 0.40 + 0.06 * heavy
-    lands = {'r': 1 - ground / 2, 'l': 0.5 - ground / 2}
+HEX_SPACING = math.sqrt(3)
 
-    def foot(s, phase):
-        u = phase % 1.0
-        reach = stride * leg / 2
-        if u < ground:
-            k = u / ground
-            y = -reach + 2 * reach * k
-            pitch = -10 * (1 - k / 0.25) if k < 0.25 else 28 * max(0.0, (k - 0.6) / 0.4) ** 1.5
-            return V(0, y, sole_lift(rig, s, pitch)), pitch
+
+def running_cycle(leg, stride, n):
+    contact = min(0.36, leg * (0.78 + 0.24 * stride) / HEX_SPACING)
+    return max(3, round(n * contact)) / n
+
+
+def support(rig, ch, parent, limbs):
+    joint = rig.joint
+    pivot = joint(rig.bones[parent][1])
+    rotation = turn_of(ch[parent])
+    offset = ch[f'{parent}_at']
+    for limb, target in limbs:
+        upper = rig.limbs[limb][0]
+        top = pivot + offset + rotation @ (joint(rig.bones[upper][1]) - pivot)
+        gap = top - target
+        vertical = math.sqrt(max(0.0, (0.985 * rig.reach(limb)) ** 2 - gap.x ** 2 - gap.y ** 2))
+        offset.z -= max(0.0, gap.z - vertical)
+
+
+@style('move', 'run')
+def run(rig, hand='r', seconds=0.5, heavy=0.5, stride=0.34, lift=0.3, lean=12.0, carry='high', off='pump', lead='l'):
+    b = Body(rig, hand)
+    n = max(24 if lift >= 0.4 else 18, frames_for(seconds))
+    leg = b.leg
+    ground = running_cycle(leg, stride, n)
+    reach = HEX_SPACING * ground / 2
+    centres = {}
+    for s in ('l', 'r'):
+        ankle = rig.joint(f'ankle_{s}')
+        hip = rig.joint(f'hip_{s}')
+        centres[s] = V(0.6 * ankle.x + 0.4 * hip.x, hip.y, ankle.z)
+
+    def foot(s, u):
+        if u <= ground:
+            return centres[s] + V(0, HEX_SPACING * u - reach, sole_lift(rig, s, 0)), 0
         k = (u - ground) / (1 - ground)
-        y = reach - 2 * reach * k * k * (3 - 2 * k)
-        pitch = 28 * (1 - k) ** 2 - 22 * math.sin(math.pi * k) - 10 * k ** 4
-        z = lift * leg * math.sin(math.pi * k) + sole_lift(rig, s, pitch)
-        return V(0, y, z), pitch
+        arc_height = math.sin(math.pi * k)
+        y = reach * (1 - 2 * EASES['smooth'](k))
+        pitch = arc_height * (32 * math.cos(math.pi * k) + 12)
+        z = lift * leg * arc_height + sole_lift(rig, s, pitch)
+        return centres[s] + V(0, y, z), pitch
 
     def pose(f):
-        phi = f / n
-        low = math.cos(math.tau * 2 * phi)
-        swing = math.cos(math.tau * (phi - lands['r']))
-        rock = math.cos(math.tau * phi)
+        phase = (f + 2) / n + (0.5 if lead == 'r' else 0)
+        angle = math.tau * (phase - ground / 2)
+        low = math.cos(2 * angle)
+        weight = math.cos(angle)
+        twist = math.sin(angle)
         ch = {}
-        for s in ('l', 'r'):
-            offset, pitch = foot(s, phi - lands[s])
-            ch[f'foot_{s}_at'] = b.rest[f'foot_{s}_at'] + offset
+        for s, offset in (('l', 0), ('r', 0.5)):
+            at, pitch = foot(s, (phase + offset) % 1)
+            ch[f'foot_{s}_at'] = at
             ch[f'foot_{s}'] = V(pitch, 0, 0)
-        crouch = (0.06 + 0.06 * heavy) * leg
-        ch['hips_at'] = V(-0.04 * leg * heavy * rock, 0, -crouch - (0.04 + 0.07 * heavy) * leg * low)
-        ch['hips'] = V(2.0 * heavy * low, 3.0 + 3.0 * heavy * rock, 7.0 * swing)
-        ch['spine'] = V(lean + 3.5 * heavy * low, -(2.0 + 3.0 * heavy) * rock, -11.0 * swing)
-        ch['head'] = V(-0.7 * lean - 4.0 * heavy * low, (1.0 + 2.0 * heavy) * rock, 4.0 * swing)
+            ch[f'knee_{s}'] = V(0.28 * b.sign(s), -1, 0)
+        crouch = 0.075 + 0.05 * heavy
+        ch['hips_at'] = V(0.05 * leg * weight, 0, -leg * (crouch + (0.07 - 0.02 * heavy) * low))
+        ch['hips'] = V(1, -3 * weight, 8 * twist)
+        ch['spine'] = V(lean + 3 * low, 5 * weight, -18 * twist)
+        ch['head'] = V(-0.7 * lean - 2 * low, -2 * weight, 8 * twist)
+        support(rig, ch, 'hips', [(f'leg_{s}', ch[f'foot_{s}_at']) for s in ('l', 'r')])
         if 'cape' in rig.bones:
-            ch['cape'] = V(16 + 6 * math.cos(math.tau * 2 * (phi - 0.15)), -4.0 * rock, 4.0 * swing)
+            ch['cape'] = V(16 + 6 * math.cos(2 * angle - 1.1), 4 * weight, -4 * twist)
         for s in ('l', 'r'):
-            pump = swing if s == 'l' else -swing
-            if (carry if s == hand else off) == 'high':
-                ch.update(b.arm(s, b.wrist(s, 0.05, -0.1 + 0.08 * pump, 0.16 - 0.05 * low), b.tip(-6 + 8 * pump)))
-            elif (carry if s == hand else off) == 'steady':
+            pump = math.sin(angle - 0.35) * b.sign(s)
+            style = carry if s == hand else off
+            if style == 'high':
+                ch.update(b.arm(s, b.wrist(s, 0.05, -0.07 - 0.14 * pump, 0.12 - 0.045 * low), b.tip(-7 + 7 * pump)))
+            elif style == 'brace':
+                ch.update(b.arm(s, b.wrist(s, 0.06, -0.19 - 0.05 * pump, 0.08 - 0.035 * low), b.tip(-3 + 3 * pump)))
+            elif style == 'steady':
                 ch.update(b.arm(s, b.wrist(s)))
             else:
-                ch.update(b.arm(s, b.wrist(s, 0.04, -0.24 * pump, 0.06 + 0.08 * abs(pump) - 0.03 * low),
-                                b.tip(14 * pump)))
+                ch.update(b.arm(s, b.wrist(s, 0.04, -0.34 * pump, 0.09 + 0.09 * pump - 0.025 * low), b.tip(14 * pump)))
         return ch
 
     return Clip(n, pose, loop=True)
@@ -386,7 +413,7 @@ def thrust(rig, hand='r', seconds=0.55, guard=False, out=0.0, wide=0.0, rise=0.0
 @style('attack', 'shot')
 def shot(rig, bow='l', seconds=0.6, drawn=False, **drawn_options):
     if drawn:
-        return drawn_shot(rig, bow, seconds, BLOW, **{'jolt': 1.0, **drawn_options})
+        return drawn_shot(rig, bow, seconds, BLOW, **{'jolt': 0.65, **drawn_options})
     if drawn_options:
         raise TypeError(f'shot takes {", ".join(drawn_options)} only with drawn=True')
     draw = 'r' if bow == 'l' else 'l'
@@ -796,43 +823,43 @@ def gallop(rig, hand='r', seconds=16 / 30, stride=0.55, fold=1.0, bob=1.0, bound
     m = Steed(rig)
     n = frames_for(seconds)
     h = m.height
-    duty = 0.3
+    duty = min(0.36, min(m.reach.values()) * (0.75 + stride * 0.4) / HEX_SPACING)
     lead = 0.08 * (1 - 0.6 * bound)
     lands = {'hind_l': 0.75, 'hind_r': 0.75 + lead, 'fore_l': 0.37, 'fore_r': 0.37 + lead}
 
     def leg_at(leg, u):
         u %= 1.0
-        reach = stride * m.reach[leg] / 2
+        reach = HEX_SPACING * duty / 2
         fore = leg.startswith('fore')
         if u < duty:
-            k = u / duty
-            pitch = -8 * (1 - k / 0.2) if k < 0.2 else 24 * max(0.0, (k - 0.7) / 0.3) ** 2
-            return V(0, -reach + 2 * reach * k, m.lift(leg, pitch)), pitch
+            return V(0, -reach + HEX_SPACING * u, m.lift(leg, 0)), 0
         k = (u - duty) / (1 - duty)
-        over = 0.35 * reach
+        over = 0.12 * reach
         if k < 0.85:
             y = reach - (2 * reach + over) * EASES['smooth'](k / 0.85)
         else:
             y = -reach - over + over * EASES['smooth']((k - 0.85) / 0.15)
         high = (0.36 if fore else 0.24) * fold * m.reach[leg]
         z = high * math.sin(math.pi * min(1.0, k / 0.9)) ** 1.3
-        flip = (105 if fore else 70) * fold
+        flip = (82 if fore else 58) * fold
         reaching = max(0.0, (k - 0.6) / 0.25) * (1 - max(0.0, (k - 0.85) / 0.15))
         pitch = flip * math.sin(math.pi * min(1.0, k / 0.75)) - 14 * reaching
         return V(0, y, z + max(0.0, m.lift(leg, pitch))), pitch
 
     def pose(f):
-        u = f / n
+        u = (f % n) / n
         rock = math.cos(math.tau * (u - 0.56))
         rise = math.cos(math.tau * (u - 0.25))
         ch = {}
         for leg in m.legs:
             at, pitch = leg_at(leg, u - lands[leg])
+            at.y += m.top[leg].y - m.fetlock[leg].y
             ch.update(m.foot(leg, at, pitch))
         crouch = (0.06 + 0.04 * bound) * h
         pitch = (4 + 3 * bound) * rock
         ch.update(m.body(pitch, 0, 1.5 * math.sin(math.tau * (u - 0.4)),
                          at=V(0, 0, -crouch + (0.035 + 0.01 * bound) * h * bob * rise)))
+        support(rig, ch, 'mount_body', [(f'mount_{leg}', ch[f'mount_{leg}_at']) for leg in m.legs])
         ch['mount_neck'] = V(7 * rock - 4, 0, 0)
         ch['mount_head'] = V(-4 * rock + 3, 0, 0)
         if 'mount_tail' in rig.bones:
@@ -840,7 +867,7 @@ def gallop(rig, hand='r', seconds=16 / 30, stride=0.55, fold=1.0, bob=1.0, bound
         if b is None:
             return ch
         ch['hips'] = V(-2.5 * rock, 0, 0)
-        ch['spine'] = V(lean - 2.5 * rock + 1.5 * rise, 0, 0)
+        ch['spine'] = V(lean - 4 * rock + 2.5 * rise, 1.5 * rise, 0)
         ch['head'] = V(-0.6 * lean - 1.5 * rock, 0, 0)
         if 'cape' in rig.bones:
             ch['cape'] = V(18 + 6 * math.cos(math.tau * (u - 0.2)), 2 * math.sin(math.tau * u), 0)
@@ -915,17 +942,18 @@ def spear_clip(rig, hand, seconds, strike, charge):
         k.key(strike + 4, 'out', **spear((0.38, -0.46, -0.37), (0.3, -0.43, -0.85), (0.6, 0.4, -0.3)),
               **m.body(3, 0, 0, at=V(0, -0.01, -0.025)), spine=V(18, 0, b.yaw(-9)))
     else:
-        k.key(0, **spear((0.3, 0.15, 0.85), (0.2, -0.4, -0.89), (0.8, 0.4, 0.4)),
+        k.key(0, **spear((0.3, 0.33, 0.55), (0.08, -0.83, -0.56), (0.8, 0.4, 0.4)),
               spine=V(-6, 0, b.yaw(12)), hips=V(-2, 0, b.yaw(4)), head=V(6, 0, b.yaw(-6)), cape=V(-2, 0, 0),
               mount_neck=V(-3, 0, 0), **b.arm(off, b.wrist(off, 0.0, 0.04, 0.03)))
-        k.key(1, 'in', **spear((0.31, 0.05, 0.7), (0.22, -0.42, -0.88), (0.8, 0.4, 0.3)), spine=V(-3, 0, b.yaw(8)))
-        k.key(strike, 'in', **spear((0.4, -0.4, -0.3), (0.3, -0.45, -0.84), (0.6, 0.4, -0.3)),
+        k.key(1, 'in', **spear((0.31, 0.28, 0.42), (0.1, -0.86, -0.51), (0.8, 0.4, 0.3)), spine=V(-3, 0, b.yaw(8)))
+        k.key(strike, 'in', **spear((0.27, -0.56, -0.15), (0.1, -0.88, -0.46), (0.6, 0.4, -0.3)),
               spine=V(16, 0, b.yaw(-8)), hips=V(3, 0, b.yaw(-4)), head=V(-6, 0, b.yaw(6)), cape=V(10, 0, 0),
               mount_neck=V(-6, 0, 4), mount_head=V(-5, 0, 0), mount_tail=V(8, 0, 0),
               **b.arm(off, b.wrist(off, 0.0, 0.08, 0.0)))
-        k.key(strike + 2, 'out', **spear((0.4, -0.36, -0.27), (0.3, -0.46, -0.84), (0.6, 0.4, -0.3)),
+        k.key(strike + 2, 'out', **spear((0.29, -0.49, -0.23), (0.13, -0.81, -0.55), (0.6, 0.4, -0.3)),
               spine=V(14, 0, b.yaw(-7)))
-    k.key(strike + 5, 'smooth', **spear((0.3, 0.45, 0.1), (0.2, -0.45, -0.87), (0.8, 0.4, 0.1)),
+    recover = ((0.3, 0.45, 0.1), (0.2, -0.45, -0.87)) if charge else ((0.25, 0.18, -0.16), (0.04, -0.93, -0.36))
+    k.key(strike + 5, 'smooth', **spear(*recover, (0.8, 0.4, 0.1)),
           spine=V(5, 0, b.yaw(-2)))
     k.key(strike + 9, 'smooth', **spear((0.15, 0.6, -0.25), (-0.1, -0.99, 0.05), (0.8, 0.4, -0.3)),
           spine=V(2, 0, b.yaw(-1)))
@@ -1485,6 +1513,63 @@ def at_rest(rig, name, value):
     return V(0, 0, 0)
 
 
+def recoil(rig, clip):
+    hit = clip.marks['strike']
+    leg = min(rig.reach('leg_l'), rig.reach('leg_r'))
+    k = Keys()
+    k.key(0, shift=V(0, 0.02, -0.02))
+    k.key(hit - 1, shift=V(0, 0.055, -0.06))
+    k.key(hit, 'in', shift=V(0, 0, 0))
+    k.key(hit + 2, 'out', shift=V(0, -0.045, -0.035))
+    k.key(clip.frames, shift=V(0, 0, 0))
+
+    def loose(f):
+        ch = clip.pose(f)
+        ch['hips_at'] = Vector(ch.get('hips_at', (0, 0, 0))) + leg * k.value('shift', f)
+        return ch
+
+    return clip.with_pose(grounded(rig, loose))
+
+
+def braced(rig, clip):
+    hit = clip.marks['strike']
+    n = clip.frames
+    if rig.mount:
+        def mounted(f):
+            ch = clip.pose(f)
+            load = EASES['smooth'](min(f / (hit - 2), 1.0))
+            release = EASES['smooth'](min(1.0, max(0.0, (f - hit + 2) / 3)))
+            settle = EASES['smooth'](min(1.0, max(0.0, (f - hit - 2) / (n - hit - 2))))
+            ch['mount_neck'] = Vector(ch.get('mount_neck', (0, 0, 0))) + V(-5 * load + 9 * release - 4 * settle, 0, 0)
+            return ch
+        return clip.with_pose(mounted)
+
+    leg = min(rig.reach('leg_l'), rig.reach('leg_r'))
+    side = min(('l', 'r'), key=lambda s: rig.joint(f'ankle_{s}').y)
+    direction = 1 if side == 'l' else -1
+    foot = f'foot_{side}_at'
+    plant = rig.joint(f'ankle_{side}')
+    step = min(0.13, 0.23 * leg)
+    k = Keys()
+    k.key(0, shift=V(0, 0, 0), step=V(0, 0, 0))
+    k.key(hit - 3, shift=V(-0.065 * direction, 0.04, -0.06), step=V(0, 0, 0))
+    k.key(hit - 1, step=V(0, -0.45, 0.53))
+    k.key(hit, 'in', shift=V(0.055 * direction, -0.055, -0.07), step=V(0, -1, 0))
+    k.key(hit + 2, 'out', shift=V(0.065 * direction, -0.065, -0.09))
+    k.key(hit + 5, step=V(0, -1, 0))
+    k.key(hit + 8, step=V(0, -0.48, 0.32))
+    k.key(hit + 11, step=V(0, 0, 0))
+    k.key(n, shift=V(0, 0, 0))
+
+    def planted(f):
+        ch = clip.pose(f)
+        ch['hips_at'] = Vector(ch.get('hips_at', (0, 0, 0))) + min(leg, 0.55) * k.value('shift', f)
+        ch[foot] = plant + step * k.value('step', f)
+        return ch
+
+    return clip.with_pose(grounded(rig, planted))
+
+
 def timed(rig, clip, made_clip):
     t = rig.timing
     if t is None or clip not in ('attack', 'cast'):
@@ -1495,9 +1580,10 @@ def timed(rig, clip, made_clip):
         if not t.melee:
             if keyed != t.strike:
                 raise RuntimeError(f'a ranged attack is keyed to loose on frame {t.strike}, not {keyed}')
-            return made_clip
-        return retimed(rig, made_clip, keyed, t.strike, lead=t.strike - keyed, fast=keyed, last=keyed,
-                       longest=LONGEST[clip], marks={'strike': t.strike})
+            return made_clip if 'string' in rig.bones else recoil(rig, made_clip)
+        strike = retimed(rig, made_clip, keyed, t.strike, lead=t.strike - keyed, fast=keyed, last=keyed,
+                         longest=LONGEST[clip], marks={'strike': t.strike})
+        return braced(rig, strike)
     keyed = marks.get('off') if t.dash else marks['height']
     if keyed is None:
         raise RuntimeError(f'{t.unit}\'s ability sets off on a dash or charge at its release, so its cast style '
@@ -1529,15 +1615,20 @@ def retimed(rig, made_clip, keyed, at, lead, fast, last, longest, marks, hits=No
                 return s0 if f1 == f0 else s0 + (s1 - s0) * (f - f0) / (f1 - f0)
         return float(n)
 
-    share = BEGIN if made_clip.begin is None else made_clip.begin
+    melee = 'strike' in marks
+    hold = 0.045 if rig.kind == 'large' else 0.12
+    share = (0.12 if melee else BEGIN) if made_clip.begin is None else made_clip.begin
 
     def drawing_back(f):
-        u = share + (1 - share) * EASES['out'](f / lead)
+        u = share + (1 - share) * EASES['smooth' if melee else 'out'](f / lead)
         return {name: mix(name, start[name], value, u) for name, value in first.items()}
 
     drawing_back = mount_grounded(rig, Steed(rig), drawing_back) if rig.mount else grounded(rig, drawing_back)
 
     def retimed_pose(f):
+        if melee and at < f < frames:
+            u = (f - at) / (frames - at)
+            f = at + (frames - at) * (u - hold * math.sin(math.tau * u))
         return pose(keyed_frame(f)) if f >= lead else drawing_back(f)
 
     return Clip(frames, retimed_pose, made_clip.loop, marks, hits, muzzle=made_clip.muzzle)
@@ -1550,9 +1641,10 @@ def fit(clips, room=ROOM, pole=None, free=(), bow=None, between=False, **holding
         ahead = clip in ACTIONS
         if pole is not None and clip not in free:
             pose = holding(rig, clip, clip_, pole, **holding_options)
-        pose = kept(rig, pose, room, ahead)
+        limit = room - 0.025 if clip == 'attack' and rig.kind == 'large' else room
+        pose = kept(rig, pose, limit, ahead)
         if between:
-            pose = kept_between(rig, clip_.with_pose(pose), room, ahead=ahead)
+            pose = kept_between(rig, clip_.with_pose(pose), limit, ahead=ahead)
         if bow is not None:
             pose = strung(rig, clip, clip_.with_pose(pose), bow)
         return clip_.with_pose(pose)
@@ -1768,6 +1860,10 @@ def kept_between(rig, clip, room=ROOM, steps=BETWEEN, floor=SUNK, bend=150.0, ah
                         push(f, u, 'mount', floor - low + 1e-4)
         if not shifts:
             break
+        if clip.loop:
+            for g, key in list(shifts):
+                if g in (0, n):
+                    shifts[0, key] = shifts[n, key] = max(shifts.get((0, key), 0), shifts.get((n, key), 0))
         for (g, key), rise in sorted(shifts.items()):
             ch = frames[g]
             if key.startswith('hand_'):
@@ -2109,7 +2205,7 @@ def drawn_shot(rig, bow, seconds, loose, rise=0.0, recoil=1.0, string='string', 
     keyed = kept(rig, k, ahead=True)
 
     deep = deeper + JOLT_DRAW * j
-    s_keys = Keys().key(0, s=-0.6 * deep if j else 0.0).key(loose - 1, s=-deep).key(loose, 'linear', s=1.0)
+    s_keys = Keys().key(0, s=-0.25 * deep if j else 0.0).key(loose - 1, s=-deep).key(loose, 'linear', s=1.0)
     s_keys.key(nocked, s=1.0)
     s_keys.key(n - 1, 'smooth', s=0.0).key(n, s=0.0)
     released = w.wrist - (0.16 + 0.2 * j) * w.aim + V(0, 0, 0.05 + 0.05 * j) + b.out(0.1 * j, 0, 0, draw)
@@ -2463,9 +2559,9 @@ def beard_smite(strike):
         (0, 'smooth', (-0.04, -0.76, 0.33), (-0.56, 0.49, 0.67), (0.7, 0.3, -0.5)),
         (s - 2, 'in', (-0.02, -0.82, 0.31), (-0.73, 0.34, 0.59), (0.7, 0.3, -0.5)),
         (s - 1, 'in', (0.25, -0.89, 0.13), (-0.98, -0.05, 0.21), (0.6, 0.4, -0.5)),
-        (s, 'in', (0.23, -0.94, -0.03), (-0.9, 0.0, -0.43), (0.6, 0.4, -0.6)),
-        (s + 2, 'out', (0.23, -0.94, 0.0), (-0.91, 0.0, -0.41), (0.6, 0.4, -0.6)),
-        (s + 5, 'smooth', (0.23, -0.94, 0.0), (-0.91, 0.0, -0.4), (0.6, 0.4, -0.6)),
+        (s, 'in', (0.23, -0.94, -0.03), (-0.88, -0.27, -0.37), (0.6, 0.4, -0.6)),
+        (s + 2, 'out', (0.23, -0.94, 0.0), (-0.87, -0.25, -0.44), (0.6, 0.4, -0.6)),
+        (s + 5, 'smooth', (0.23, -0.94, 0.0), (-0.89, -0.23, -0.41), (0.6, 0.4, -0.6)),
         (s + 10, 'smooth', (0.18, -0.89, -0.11), (-0.95, -0.05, 0.32), (0.6, 0.4, -0.5)),
     ]
     body = [
@@ -3087,10 +3183,10 @@ def scuttle(rig, hand='r', paw='l', seconds=0.5, heavy=0.2, stride=0.32, lift=0.
     clip = run(rig, hand, seconds, heavy=heavy, stride=stride, lift=lift, lean=lean, carry='high', off='steady')
     n = clip.frames
     leg = min(rig.reach('leg_l'), rig.reach('leg_r'))
-    ground = 0.40 + 0.06 * heavy
-    lands = 1 - ground / 2 if paw == 'l' else 0.5 - ground / 2
+    ground = running_cycle(leg, stride, n) * reach
+    lands = (0.5 if paw == 'l' else 0.0) - 2 / n
     wrist = rig.joint(f'wrist_{paw}')
-    span = reach * stride * leg / 2
+    span = HEX_SPACING * ground / 2
     knees = {}
     for s in ('l', 'r'):
         pole = rig.rest[f'knee_{s}']
@@ -3111,6 +3207,7 @@ def scuttle(rig, hand='r', paw='l', seconds=0.5, heavy=0.2, stride=0.32, lift=0.
             at = V(0, span - 2 * span * k * k * (3 - 2 * k), rise * leg * math.sin(math.pi * k))
         pinned(rig, ch, paw)
         ch[f'hand_{paw}_at'] = wrist + at
+        ch[f'hand_{hand}_at'] += V(0, 0, 0.16 * leg)
         return ch
 
     return Clip(n, grounded(rig, pose), loop=True)
@@ -3450,18 +3547,17 @@ def smash_onto(rig, hand, seconds):
     k.key(0, **b.still())
     path = [
         (0, 'smooth', -45, (0.15, 0.3, 0.7), -4),
-        (1, 'in', -30, (0.05, 0.2, 0.82), -2),
-        (2, 'in', 20, (-0.16, 0.02, 0.96), -4),
+        (1, 'in', -12, (0.05, 0.2, 0.86), -2),
+        (2, 'in', 56, (-0.16, -0.19, 0.92), -4),
         (BLOW, 'in', 140, (-0.4, -0.88, 0.45), -5),
         (BLOW + 2, 'out', 132, (-0.4, -0.86, 0.5), -5),
-        (BLOW + 5, 'smooth', 135, (-0.38, -0.84, 0.43), -5),
+        (BLOW + 5, 'smooth', 130, (-0.38, -0.76, 0.4), -5),
+        (BLOW + 8, 'smooth', 108, (0.18, -0.40, 0.04), -20),
+        (BLOW + 11, 'smooth', 45, (0.24, -0.31, -0.32), -16),
     ]
     for f, ease, theta, at, yaw in path:
         aim, face = arc(theta, b.yaw(yaw))
         k.key(f, ease, **b.arm(hand, b.near(*at), b.rig.aim(hand, aim, face), (0.8, 0.2, -0.4), world=1.0))
-    for f, at, way in ((BLOW + 8, (-0.2, -0.82, -0.25), (-0.75, -0.25, -0.6)),
-                       (BLOW + 11, (-0.1, -0.75, -0.4), (-0.45, -0.35, 0.82))):
-        k.key(f, 'smooth', **b.arm(hand, b.near(*at), b.aim(way, (0, -1, 0)), (0.8, 0.2, -0.4), world=1.0))
     body = [
         (0, 'smooth', (-8, 14), (-2, 6), (-0.02, 0.03)),
         (1, 'in', (-10, 10), (-3, 5), (-0.02, 0.03)),

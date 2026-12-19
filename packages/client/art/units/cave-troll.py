@@ -495,7 +495,7 @@ def victory(rig):
 
 CLIPS = both_hands(fit({
     'idle': ('ready', {'seconds': 2.6, 'breath': 0.8, 'sway': 0.7, 'crouch': 0.04}),
-    'move': ('run', {'seconds': 0.6, 'heavy': 1.0, 'stride': 0.42, 'lift': 0.16, 'lean': 6.0}),
+    'move': ('run', {'carry': 'brace', 'seconds': 0.6, 'heavy': 1.0, 'stride': 0.42, 'lift': 0.16, 'lean': 6.0}),
     'attack': overhead,
     'cast': smash,
     'stun': ('dazed', {'seconds': 1.5, 'low': 1.0}),

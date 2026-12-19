@@ -501,7 +501,7 @@ def arms():
 
 
 CLIPS = fit({
-    'move': ('run', {'heavy': 0.3, 'lean': 10.0, 'off': 'high'}),
+    'move': ('run', {'heavy': 0.3, 'lead': 'r', 'lean': 10.0, 'off': 'high'}),
     'attack': ('thrust', {'guard': True, 'out': 25.0}),
     'cast': ('bash', {}),
     'stun': ('dazed', {}),

@@ -331,12 +331,34 @@ describe('an action', () => {
     expectPlaying(pose(p, 1, 96), 'attack', 0);
   });
 
-  it('cuts in at full weight as a step arrives, the step not fading out', () => {
+  it('blends from the last stride for two ticks as a step arrives', () => {
     const p = walkingDuel();
     expect(stepsOf(p, 0)[2]).toEqual([31, 46]);
     expect(ticksOf(p, 'attack', 0)[0]).toBe(46);
-    expectPlaying(pose(p, 0, 46), 'attack', 0);
-    expectPlaying(pose(p, 0, 47.5), 'attack', 0.05);
+    expectFading(pose(p, 0, 46), 'attack', 0, 'move', 0, 0);
+    expectFading(pose(p, 0, 47.5), 'attack', 0.05, 'move', 0, 0.75);
+    expectPlaying(pose(p, 0, 48), 'attack', 2 / 30);
+  });
+
+  it('finishes the blend before a ranged unit releases its shot', () => {
+    const p = finished(combat([placed('faramir', 0, 0)], [placed('dain', 6, 0)]));
+    const first = ticksOf(p, 'attack', 0)[0]!;
+    expect(stepsOf(p, 0).some(([, end]) => end === first)).toBe(true);
+    expectFading(pose(p, 0, first + 1), 'attack', 1 / 30, 'move', 0, 0.5);
+    expectPlaying(pose(p, 0, first + 3), 'attack', 3 / 30);
+  });
+
+  it('blends the Orc grunt’s arriving stride into the chop without delaying the hit or later attacks', () => {
+    const p = finished(combat([placed('gothmog', 3, 3)], [placed('dain', 3, 3)]));
+    const grunt = unitsOf(p).indexOf('orc-grunt');
+    expect(grunt).toBeGreaterThan(-1);
+    const [first, next] = ticksOf(p, 'attack', grunt);
+    expect(stepsOf(p, grunt)[0]?.[1]).toBe(first);
+    expectFading(pose(p, grunt, first!), 'attack', 0, 'move', 0, 0);
+    expectFading(pose(p, grunt, first! + 1), 'attack', 1 / 30, 'move', 0, 0.5);
+    expectPlaying(pose(p, grunt, first! + 2), 'attack', 2 / 30);
+    expectPlaying(pose(p, grunt, first! + 7), 'attack', 7 / 30);
+    expectPlaying(pose(p, grunt, next!), 'attack', 0);
   });
 
   it('cuts into a cast at full weight over the attack before it, and plays it until the clip ends', () => {
@@ -431,6 +453,29 @@ describe('an action', () => {
 });
 
 describe('a melee attack', () => {
+  it('stays forward when the next blow starts before the first one recovers', () => {
+    const fight = combat([placed('sam', 3, 0)], [placed('gimli', 3, 0)]);
+    const p = finished(withEvents(fight, [{ type: 'attack', unit: 0, target: 1, tick: 52, hitTick: 59, ranged: false }]));
+    expect(ticksOf(p, 'attack', 0).slice(0, 2)).toEqual([46, 52]);
+    const impact = p.lungeOffset(0, 53);
+    expect(Math.hypot(impact.x, impact.z)).toBeGreaterThan(0);
+    for (let t = 53; t <= 65; t += 0.25) {
+      expect(p.lungeOffset(0, t).x).toBeCloseTo(impact.x, 9);
+      expect(p.lungeOffset(0, t).z).toBeCloseTo(impact.z, 9);
+    }
+    expect(p.lungeOffset(0, 72)).toEqual({ x: 0, z: 0 });
+  });
+
+  it('keeps the impact offset when a target moves away after contact', () => {
+    const fight = combat([placed('sam', 3, 3)], [placed('gimli', 3, 3)]);
+    const from = fight.state.units[1]!.hex;
+    const to = { q: from.q + 1, r: from.r };
+    const p = finished(withEvents(fight, [{ type: 'move', unit: 1, tick: 9, arriveTick: 24, from, to }]));
+    expect(ticksOf(p, 'attack', 0)[0]).toBe(1);
+    expect(p.position(1, 13)).not.toEqual(p.position(1, 8));
+    expect(p.lungeOffset(0, 13)).toEqual(p.lungeOffset(0, 8));
+  });
+
   it('still lunges at the target, at its height when the blow lands, on its hitTick, 7 ticks into the attack', () => {
     const p = new Playback(combat([placed('sam', 3, 0)], [placed('gimli', 3, 0)]));
     p.playing = false;
@@ -444,7 +489,7 @@ describe('a melee attack', () => {
       const reach = Math.hypot(lunge.x, lunge.z);
       const [from, to] = [p.position(0), p.position(1)];
       if (reach > peak.reach) peak = { time: p.time, reach, toward: lunge.x * (to.x - from.x) + lunge.z * (to.z - from.z) };
-      if (p.time <= 50 || p.time >= 56) still &&= reach === 0;
+      if (p.time <= 49 || p.time >= 66) still &&= reach === 0;
     }
     const attack = p.combat.events.find((e) => e.type === 'attack' && e.unit === 0);
     expect(attack).toMatchObject({ tick: 46, target: 1, ranged: false, hitTick: 53 });
