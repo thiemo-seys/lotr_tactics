@@ -15,15 +15,15 @@ HEX_RADIUS = 0.94
 AHEAD_REACH = 1.3
 AHEAD_ANGLE = 30
 
-UNIT_BUDGET = 800
-MOUNTED_BUDGET = 1200
-LARGE_BUDGET = 2000
-GEAR_BUDGET = 900
-MOUNTED_GEAR_BUDGET = 1350
-LARGE_GEAR_BUDGET = 2250
-BOOK_BUDGET = 1000
-MOUNTED_BOOK_BUDGET = 1500
-LARGE_BOOK_BUDGET = 2500
+UNIT_BUDGET = 1600
+MOUNTED_BUDGET = 2400
+LARGE_BUDGET = 4000
+GEAR_BUDGET = 1800
+MOUNTED_GEAR_BUDGET = 2700
+LARGE_GEAR_BUDGET = 4500
+BOOK_BUDGET = 2000
+MOUNTED_BOOK_BUDGET = 3000
+LARGE_BOOK_BUDGET = 5000
 
 MAX_METALLIC = 0.15
 
@@ -170,6 +170,25 @@ def part(name, verts, faces, mats, face_mats=None, inside=None, outward=None):
     bpy.context.scene.collection.objects.link(obj)
     _bind(obj)
     return obj
+
+
+def mirror(p):
+    return V(-p.x, p.y, p.z)
+
+
+def flat(name, points, faces, mat, normal, lift=0.0):
+    normal = Vector(normal).normalized()
+    verts = [Vector(p) + lift * normal for p in points]
+    return part(name, verts, faces, mat, outward=normal)
+
+
+def strand(name, root, tip, width, out, mat, bulge=0.0, ridge=0.012):
+    root, tip, out = Vector(root), Vector(tip), Vector(out).normalized()
+    side = out.cross(tip - root).normalized()
+    middle = root.lerp(tip, 0.45) + bulge * out
+    verts = [root, middle - width * side, middle + ridge * out, middle + width * side, tip]
+    faces = [(0, 1, 2), (0, 2, 3), (1, 4, 2), (2, 4, 3)]
+    return part(name, verts, faces, mat, outward=out)
 
 
 def ellipse(cx, cy, z, rx, ry, n, phase=0.0, zs=None):
